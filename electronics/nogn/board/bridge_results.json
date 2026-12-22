@@ -538,6 +538,13 @@
   "safe": true,
   "why": "Q40's gate sits on its source: off, no start."
  },
+ "R1143": {
+  "value": "499k 1%",
+  "ends": "VWIDE (~) | L_VWIDE_A (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "As R943, for VWIDE. In series with R1144. One shorted: 3.3 V at 53 V on the pin behind 499k, too little current to harm it. The reading is wrong by a factor of two: too high, so a dead VWIDE still reads as dead."
+ },
  "R1034": {
   "value": "1M 1%",
   "ends": "V12 (~) | L_V12 (~)",

@@ -77,12 +77,14 @@ impl Chip {
     /// Call with true when Q1Probe says Shorted, even if the write to flash fails, and after `boot` with Log::q1. False only after `boot`: nothing in the running program clears it, no button, no time, no plug.
     pub fn stored_q1(&mut self, yes: bool) { self.q1 = yes }
     pub fn q1(&self) -> bool { self.q1 }
+    /// Q1Probe says NoRail: VWIDE or V12 doesn't come. As after DIP_START, only sooner: with a pack 48 V is held off, without one the head is off and Starts counts it.
+    pub fn no_rail(&mut self, pack: bool) { let trial = self.trial(); if pack || trial { if !self.hold { self.by = Held::Rail } self.hold = true; self.keep |= self.came || trial } if !pack && !self.off { self.stop(Why::NoRail) } }
 
     /// After each failed start and after `boot`, with pause_ms(Log::count). Only starts without a pack wait for it.
     pub fn pause(&mut self, ms: u32) { self.pause = ms }
 
     /// D70, the light for a head that can't speak: off, but 48 V is there. So many flashes, then a break. 0: dark.
-    /// 1 waiting (pause after a failed start, or robot battery too low), 2 ten failed starts, 3 over-voltage, 4 Q1 shorted, 5 off for another reason. The caller: one flash is 0.2 s on, 0.3 s off, the break 1.5 s, on TEST_HOT1 and only while RUN is low.
+    /// 1 waiting (pause after a failed start, or robot battery too low), 2 ten failed starts, 3 over-voltage, 4 Q1 shorted, 5 off for another reason. The caller: one flash is 0.2 s on, 0.3 s off, the break 1.5 s, on TEST_HOT1 and only while RUN is low, see Lamp.
     pub fn lamp(&self, i: &In, run: bool) -> u8 { if run || !i.v48 { 0 } else if self.q1 { 4 } else if self.off { match self.why { Why::Over => 3, Why::Starts => 2, Why::Request => 0, _ => 5 } } else { 1 } }
 
     /// Ten failed starts without a pack, see Starts and Log. Call when the tenth is written and, after `boot` and `stored`, when the flash says ten. Off, also after the memory is gone. Only the pack's button gets past it.
@@ -226,6 +228,16 @@ impl Button {
         if yes { self.last = Some(m.n); self.back = 0 } yes }
 }
 
+/// Makes D70's flashes from Chip::lamp. TEST_HOT1 also pulls the temperature cut to "hot", so U36 would read its own flash (audit): while `quiet`, keep the last answer of Heat::step and don't call it.
+#[derive(Default)]
+pub struct Lamp { t: u32, n: u8 }
+impl Lamp {
+    /// Every STEP. Returns TEST_HOT1.
+    pub fn step(&mut self, n: u8) -> bool { if n != self.n || self.t >= n as u32 * 500 + 1_200 { *self = Lamp { t: 0, n } } else { self.t += STEP } self.on() }
+    fn on(&self) -> bool { self.t < self.n as u32 * 500 && self.t % 500 < 200 }
+    pub fn quiet(&self) -> bool { self.n > 0 && self.t < self.n as u32 * 500 + 300 }
+}
+
 /// Two sensors, in 0.1 C. TH1 is also the comparator's (cut at 58.7 to 61.5 C), TH2 is this chip's own. None = open, shorted or no supply.
 /// The limits and the difference are starting points until the bench has compared both places.
 pub const T1_MAX: i16 = 650; // at least 1.9 C over the comparator at every tolerance: it should have cut by now
@@ -338,8 +350,9 @@ impl Q15Live {
 /// Is Q1 shorted (or U3 from its supply to the coil)? Asked before every closing of Q44, with a pack or without (coordinator, 2026-12-22).
 /// Q44 is closed for PULSE and opened again. Its gate rises slowly (C905), so U32 still blocks the converter: it needs less than 2.5 V across Q44. With Q1 good V12 stays where it is.
 /// If it rises by RISE_MV all the same, that came through Q1. A loose contact can't do that. Opened at once then, so V12 stays far under the over-voltage trip. Corners in tools/q1_probe_model.rs.
-/// Three closings with a rise: Shorted. After one with a rise it takes three clean ones to pass. Q1 and Q2 shorted together: V12 stays down, not seen here, U32's limit and the count of failed starts act.
-/// It proves nothing while RUN_OK is empty or CHUK_EN is open, because Q44 doesn't close then: so only from the end of Start::Probe on.
+/// Three closings with a rise: Shorted. After one with a rise it takes three clean ones to pass.
+/// **A clean one counts only if VWIDE is still up at the end of the watch** (audit, coordinator): that proves Q44 closed, and that nothing pulls VWIDE to ground, as Q1 and Q2 shorted together do. If it isn't: CHUK_EN open, RUN_OK empty, or a short to ground. Again after Q1_REST, FLATS times, then NoRail: a failed start that could be a loose contact.
+/// Then Q44 closes for good. If VWIDE is up and V12 doesn't come within FULL, or VWIDE doesn't get there within RAIL, it opens again. So a damaged converter never draws for seconds (was 4 s, up to 160 W).
 pub const PULSE: u32 = 8;
 pub const RISE_MV: u32 = 300;
 pub const Q1_EMPTY_MV: u32 = 1_000; // V12 before each closing
@@ -347,34 +360,47 @@ pub const Q1_WATCH: u32 = 40; // ms after each closing. A short of some 10 ohm s
 pub const Q1_WAIT: u32 = 2_500; // V12 empties through R994 alone, 1 s at most. Longer: something feeds it
 pub const Q1_BAD: u8 = 3;
 pub const Q1_MOST: u8 = 9; // closings in one round, then Shorted: it comes and goes
+pub const WIDE_MV: u32 = 1_500; // VWIDE after the watch, at least. The slowest gate brings it to 3 V
+pub const Q1_REST: u32 = 1_000; // the plug may still be on its way in, and everything cools down
+pub const FLATS: u8 = 4;
+pub const FULL_MV: u32 = 4_000; // VWIDE is up when it is this close to 48 V. U32 frees the converter at 1.25 V
+pub const FULL: u32 = 20; // ms. The converter's own start takes 5
+pub const RAIL: u32 = 200; // ms. The slowest gate needs 75 at 58 V
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Q1At { Due, Empty, Pulse, Watch, Good, Shorted, Fed }
-pub struct Q1Probe { pub at: Q1At, t: u32, base: u32, hit: bool, bad: u8, good: u8 }
+pub enum Q1At { Due, Empty, Pulse, Watch, Rest, Good, Shorted, Fed, NoRail }
+pub struct Q1Probe { pub at: Q1At, t: u32, base: u32, hit: bool, bad: u8, good: u8, flat: u8, up: bool, full: u32 }
 impl Q1Probe {
-    pub fn new() -> Self { Q1Probe { at: Q1At::Due, t: 0, base: 0, hit: false, bad: 0, good: 0 } }
-    /// Has to be asked again: at every start, and while RUN is low, without 48 V, or while Q44 is held open for another reason (Q15Live::busy, Chip::held). Not after Shorted or Fed, the caller has those from the call before.
+    pub fn new() -> Self { Q1Probe { at: Q1At::Due, t: 0, base: 0, hit: false, bad: 0, good: 0, flat: 0, up: false, full: 0 } }
+    /// Has to be asked again: while RUN is low, without 48 V, or while Q44 is held open for another reason (Q15Live::busy, Chip::held). Not in the same pass as an answer.
     pub fn due(&mut self) { *self = Self::new() }
     pub fn done(&self) -> bool { self.at == Q1At::Good }
     /// The start waits for it, and 48 V counts as untested.
-    pub fn busy(&self) -> bool { matches!(self.at, Q1At::Empty | Q1At::Pulse | Q1At::Watch) }
-    /// Every ms. `can`: 48 V is surely there, Starter::ready, not Q15Live::busy, not Chip::held. **Not hold48:** the short hold waits for this very answer. Returns whether Q44 may be closed, see sw_hold. Once Good it stays so until `due`.
-    /// Shorted: write Note::Short, then Chip::stored_q1. Fed: with a pack Chip::q3_fault, without one Chip::switch_fault.
-    pub fn ms(&mut self, can: bool, v12_mv: u32) -> bool {
+    pub fn busy(&self) -> bool { matches!(self.at, Q1At::Empty | Q1At::Pulse | Q1At::Watch | Q1At::Rest) }
+    /// Every ms. `can`: 48 V is surely there, Starter::ready, not Q15Live::busy, not Chip::held. **Not hold48:** the short hold waits for this very answer. `v48_mv`, `wide_mv`: 48 V before and VWIDE behind Q44.
+    /// Returns whether Q44 may be closed, see sw_hold. Once Good it stays so until `due`, except while V12 is still on its way.
+    /// Shorted: write Note::Short, then Chip::stored_q1. NoRail: Chip::no_rail. Fed: with a pack Chip::q3_fault, without one Chip::switch_fault.
+    pub fn ms(&mut self, can: bool, v12_mv: u32, v48_mv: u32, wide_mv: u32) -> bool {
         self.t += 1; let was = self.at; let up = v12_mv >= self.base + RISE_MV;
+        if was == Q1At::Good && !self.up { self.up = v12_mv >= V12_CAME_MV; self.full = if wide_mv + FULL_MV >= v48_mv { self.full + 1 } else { 0 } }
         self.at = match was {
-            Q1At::Good | Q1At::Shorted | Q1At::Fed => was,
+            Q1At::Shorted | Q1At::Fed | Q1At::NoRail => was,
+            Q1At::Good if self.up => was,
             _ if !can => Q1At::Due, // not counted, what was found before stays
+            Q1At::Good if self.full >= FULL => Q1At::NoRail,
+            Q1At::Good if self.t >= RAIL => self.again(),
             Q1At::Due => Q1At::Empty,
             Q1At::Empty if v12_mv < Q1_EMPTY_MV && self.t >= 10 => { self.base = v12_mv; self.hit = false; Q1At::Pulse }
             Q1At::Empty if self.t >= Q1_WAIT => Q1At::Fed,
             Q1At::Pulse if up => { self.hit = true; Q1At::Watch }
             Q1At::Pulse if self.t >= PULSE => Q1At::Watch,
-            Q1At::Watch => { self.hit |= up; if self.t < Q1_WATCH { was } else {
+            Q1At::Watch => { self.hit |= up; if self.t < Q1_WATCH { was } else if !self.hit && wide_mv < WIDE_MV { self.again() } else {
                 if self.hit { self.bad += 1; self.good = 0 } else { self.good += 1 }
                 if self.bad >= Q1_BAD || self.bad + self.good >= Q1_MOST { Q1At::Shorted } else if !self.hit && (self.bad == 0 || self.good >= Q1_BAD) { Q1At::Good } else { Q1At::Empty } } }
+            Q1At::Rest if self.t >= Q1_REST => Q1At::Empty,
             x => x };
-        if self.at != was { self.t = 0 }
+        if self.at != was { self.t = 0; self.full = 0 }
         matches!(self.at, Q1At::Pulse | Q1At::Good) }
+    fn again(&mut self) -> Q1At { self.flat += 1; if self.flat >= FLATS { Q1At::NoRail } else { Q1At::Rest } }
 }
 
 /// The pin SW_HOLD, every ms. `close`: what Q1Probe::ms returned in this pass.
@@ -489,7 +515,7 @@ pub fn may_run(q: Q15, v48: bool) -> bool { match q { Q15::Good => true, Q15::Sh
 pub enum Trip { Wait, Push, Fall, Clear, Back, Good, Bad }
 pub struct TripTest { pub at: Trip, t: u32, /** Bad because V12 didn't come back */ pub back: bool }
 /// The go-ahead is a 10 Hz square wave on TRIP_OK, not a level: the pin is a chip select and may idle high while the module boots (audit).
-/// Called once per ms, `high`: over 1.2 V. True after GO_EDGES changes in a row, each 30 to 80 ms after the last. Anything faster or slower starts over.
+/// Called once per ms, `high`: read upside down since 2026-12-22, Q75 turns it round. True after GO_EDGES changes in a row, each 30 to 80 ms after the last. Anything faster or slower starts over.
 pub const GO_EDGES: u8 = 6;
 #[derive(Default)]
 pub struct GoAhead { was: bool, t: u32, n: u8 }

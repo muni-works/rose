@@ -435,7 +435,7 @@
 [r "R1109" "14.7k 1%" "CHG_TS" "GND"]
 ;; The stop that needs no program (audit): U54 TPS3701 (SBVS240) sees VBAT over 10.81 to 11.05 V, 1 ms filter, and pulls U48's enable low through D68. hart's own limit is 11.07 V.
 ;; It stays off: OUTB low also turns Q71 on, which holds U54's input up from CHG2_ON. Only U36 letting go of CHG2_ON releases it, or a new start.
-;; Resistors: two above, two below. One of the upper two shorted, or a lower one open, trips early. A lower one shorted: blind, found by the test below. R1112 or R1113 OPEN: BLIND AND NOT FOUND by it (audit), so VBAT is raised by hand at the first build and every battery service (BENCH.md row 121).
+;; Resistors: two above, two below. One of the upper two shorted, or a lower one open, trips early. A lower one shorted: blind, found by the test below. R1112 or R1113 OPEN: BLIND AND NOT FOUND by it (audit), so it is checked by hand at the first build and every battery service (BENCH.md row 121).
 [part "U54" "nxhat:TPS3701" "TPS3701DDCR" "Package_TO_SOT_SMD:TSOT-23-6"
   #["5" "V12" "2" "GND" "3" "GND" "4" "CHG_OV_SNS" "6" "CHG_STOP_N"]]
 [c "C996" "100n 50V" "V12" "GND"]
@@ -462,6 +462,7 @@
 ;; Wakes an empty pack on the neck: 9 mA at 2.3 V while CHG_IN is up, about 1 mA at 10.65 V. U36 switches U48 on for a moment, once.
 [part "D32" "Device:D_Schottky" "B5819W" D123 #["1" "WAKE_K" "2" "CHG_IN"]]
 [part "R914" "Device:R" "1k 1% 1W" "Resistor_SMD:R_2512_6332Metric" #["1" "WAKE_K" "2" "VBAT"]]
+[part "R1147" "Device:R" "22k 1%" "Resistor_SMD:R_0805_2012Metric" #["1" "VBAT" "2" "GND"]]   ;; hart, 2026-12-22: leakage through a hot Q15 and through the pack's own switches would lift the contact over 0.8 V and wake a sleeping pack. 10 uA now make about 0.15 V. 0.5 mA from a pack that's on, nothing from one that sleeps
 [r "R1073" "10k" "HDQ_3V3" "L_HDQ"]   ;; pack data to PA1, which takes 5 V also without supply (TI). U36 only listens
 ;; Pack leads, soldered (MODULE_FIT.md). Wires lie flat on the back and leave over the x 85 edge, so nothing bends at the joint. GND sits between VBAT, charge and the signals.
 [part "J14" "Connector_Generic:Conn_01x08" "pack leads: 1-2 VBAT, 3-4 GND, 5 may charge, 6 GND, 7 gas, 8 data" "nxhat:Wire_Lap_6x20AWG_2x24AWG"
@@ -503,7 +504,7 @@
 [r "R1020" "100k" "+1V8_S2" "DOCK_OFF"]   ;; second board: an open contact reads "48 V gone"
 ;; Main board's half. The second board's half gets its own file when the netlist is split; there 1 and 29 are joined.
 ;; 0.5 A for one contact, 0.35 A when all carry current (Hirose, read by kore). So +3V3_S2 has three and +5V_S2 two (30 contacts since 2026-12-22, was 26). 27 is kept free for the gas wire (HEAD_LFP.md), not drawn. 2 and 4 stay empty: 48 V can touch CHUK_EN in the neck, and 0.2 mm to ground is too little (OPEN_SIGNATURES.md).
-[part "J60" "Connector_Generic_MountingPin:Conn_01x30_MountingPin" "Hirose FH12-30S-0.5SH(55), contacts at the bottom" "Connector_FFC-FPC:Hirose_FH12-30S-0.5SH_1x30-1MP_P0.50mm_Horizontal"
+[part "J60" "Connector_Generic_MountingPin:Conn_01x30_MountingPin" "Hirose FH12S-30S-0.5SH(55), contacts at the bottom, stronger lever, 2.4 mm high" "Connector_FFC-FPC:Hirose_FH12-30S-0.5SH_1x30-1MP_P0.50mm_Horizontal"
   #["1" "LOOP_IN" "3" "CHUK_EN" "5" "ESTOP_TOG" "6" "GND" "7" "CAN_TX" "8" "CAN_RX" "9" "GND" "10" "LAN_USB_DP" "11" "LAN_USB_DN" "12" "GND" "13" "HB_COUNT_1V8"
     "14" "LATCH_TX" "15" "DOCK_OFF" "16" "HB_VMOD" "17" "GND" "18" "+1V8_S2" "19" "GND" "20" "+5V_S2" "21" "+5V_S2" "22" "GND" "23" "+3V3_S2" "24" "+3V3_S2" "25" "+3V3_S2" "26" "GND" "28" "GND" "29" "LOOP_OUT" "30" "GND" "MP" "GND"]]
 [part "Q790" "Transistor_FET:BSS138" "FDV301N HDQ 1.8 <-> 3.3 V" "Package_TO_SOT_SMD:SOT-23" #["1" "+1V8" "2" "HDQ_1V8" "3" "HDQ_3V3"]]
@@ -860,9 +861,14 @@
 ;; Latch chip U36, TI MSPM0L1306 (SLASEX0D). Rules, conditions and start test: SAFETY_LATCH.md. A blank one starts its bootloader, which uses PA0, PA1, PA22, PA23 and
 ;; PA18: none of them makes the wave or LATCH_EN2, and PA23 high only forces "hot". All other pins are left without a drive until the program sets them, so R931 and R941 hold "off".
 ;; Programming only through TP1 to TP5. The module gets one line, PA0 to its UART1 receive: it can listen, not send.
-[part "U36" "nxhat:MSPM0L1306DGS28" "MSPM0L1306SDGS28R" "nxhat:Texas_DGS0028A_VSSOP-28_3x7.1mm_P0.5mm"
-  #["1" "L_VBAT" "2" "L_V48" "3" "L_VCORE" "4" "LATCH_TX" "5" "L_HDQ" "6" "L_NRST" "7" "LATCH_3V" "8" "GND" "9" "TEST_HOT1" "10" "CHG_OFF" "11" "L_FAN" "12" "CHG2_ON" "13" "RUN_WAVE" "14" "OV_CLEAR" "15" "OV_TEST" "16" "LATCH_EN2"
-    "17" "SW_HOLD" "18" "L_V12" "19" "L_VSYS" "20" "L_VMOD" "21" "L_TS2" "22" "L_SWDIO" "23" "L_SWCLK" "24" "L_TRIP_OK" "25" "L_TS1" "26" "TEST_HOT2" "27" "L_SDREQ" "28" "L_SYSPU"]]   ;; 28 pins instead of 20 for SW_HOLD and L_V12, all other signals on the same ports
+[part "U36" "nxhat:MSPM0L1306RHB32" "MSPM0L1306SRHBR" "Package_DFN_QFN:Texas_RHB0032E_VQFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm"
+  #["30" "L_VBAT" "31" "L_V48" "32" "L_VCORE" "1" "LATCH_TX" "2" "L_HDQ" "3" "L_NRST" "4" "LATCH_3V" "5" "GND" "6" "TEST_HOT1" "7" "CHG_OFF" "8" "L_FAN" "9" "CHG2_ON" "10" "RUN_WAVE" "13" "OV_CLEAR" "14" "OV_TEST" "15" "LATCH_EN2" "16" "L_TRIP_N"
+    "18" "SW_HOLD" "19" "L_V12" "20" "L_VSYS" "21" "L_VMOD" "22" "L_TS2" "23" "L_SWDIO" "24" "L_SWCLK" "25" "L_VWIDE" "26" "L_TS1" "27" "TEST_HOT2" "28" "L_SDREQ" "29" "L_SYSPU" "33" "GND"]]   ;; 32 pins since 2026-12-22 for VWIDE (audit). Every signal stays on its port, only TRIP_OK moved: PA21/A5 now reads VWIDE. 11, 12 and 17 (PA7, PA8, PA13) are spare, no analog among them
+;; VWIDE behind Q44. After each short closing it has to stay up: that proves Q44 closed and that Q1 and Q2 aren't both shorted (Q1Probe in tools/latch_rules.rs). Same divider as 48 V. Takes 57 uA from VWIDE at 58 V.
+[part "R1143" "Device:R" "499k 1%" R0805 #["1" "VWIDE" "2" "L_VWIDE_A"]]
+[part "R1144" "Device:R" "499k 1%" R0805 #["1" "L_VWIDE_A" "2" "L_VWIDE"]]
+[r "R1145" "33.2k 1%" "L_VWIDE" "GND"]
+[c "C999" "1.5n 50V C0G" "L_VWIDE" "GND"]
 ;; With a pack in, a neck contact that flickers onto a broken converter would close Q44 without end (audit). U36 sees 48 V without V12, and after three returns holds only Q44 off: the head runs on its pack.
 [r "R1034" "1M 1%" "V12" "L_V12"]
 [r "R1035" "200k 1%" "L_V12" "GND"]
@@ -880,8 +886,10 @@
 [r "R1040" "1k 1%" "OV_CLR_G" "GND"]
 [part "Q67" "Transistor_FET:BSS138" "FDV301N releases the over-voltage latch" "Package_TO_SOT_SMD:SOT-23" #["1" "OV_CLR_G" "2" "GND" "3" "OV12_ON"]]
 ;; The module's go-ahead for that test while it runs from the pack (hart: bit 3 set, 10 C or more, over "no new step"): U36 can't see any of that. Pin 97, SPI0_CS1* as GPIO, 10 Hz = yes. A steady level is a no: a chip select may idle high while the module boots (audit).
-;; Measured on PA21/A5, over 1.2 V counts: 1.8 V is too low for a digital input at 3 V. Stuck, open or module off = no test.
+;; Q75 turns it round and brings it to 3 V for PA12, because 1.8 V is too low for a digital input there. It's a square wave, so upside down doesn't matter. Stuck, open or module off = no test.
 [r "R1041" "10k" "TRIP_OK_1V8" "L_TRIP_OK"]
+[part "Q75" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "L_TRIP_OK" "2" "GND" "3" "L_TRIP_N"]]
+[r "R1146" "1M 1%" "LATCH_3V" "L_TRIP_N"]   ;; 3 uA, only while the module drives it high
 [r "R1042" "100k" "L_TRIP_OK" "GND"]
 [c "C957" "10n 50V" "L_TRIP_OK" "GND"]
 [c "C914" "100n 16V" "LATCH_3V" "GND"]
@@ -1270,6 +1278,8 @@
   #["R1008" "camera supply's limit, 0.425 to 0.575 A"] #["C998" "its delay"]
   #["C820" "camera supply's rise time"]
   #["R1142" "off light's current, about 1 mA"]
+  #["R1143" "VWIDE as the latch chip reads it"] #["R1144" "same"] #["R1145" "same"] #["C999" "its filter"]
+  #["R1147" "pack contact's voltage while the pack sleeps"]
   #["R818" "privacy LED's current"] #["R1141" "same"]
   #["R819" "privacy LED read-back level"] #["R997" "same"] #["R820" "same"]
   #["R1130" "left trigger's 1.8 V level"] #["R1131" "same"] #["R1133" "right trigger's 1.8 V level"] #["R1134" "same"]
@@ -1359,6 +1369,7 @@
 [EcadInClass "SW_OV_A" "HV48"]
 [EcadInClass "SW_OFF_A" "HV48"]
 [EcadInClass "L_V48_A" "HV48"]
+[EcadInClass "L_VWIDE_A" "HV48"]
 [EcadInClass "L_OV_A" "HV48"]
 [EcadInClass "V48F" "HV48"]
 [EcadInClass "SW48_D" "HV48"]
@@ -2639,4 +2650,11 @@
 [EcadPlace "D70" -180.00 -890.00 0.0]
 [EcadPlace "R1142" -170.00 -890.00 0.0]
 [EcadPlace "Q74" -160.00 -890.00 0.0]
+[EcadPlace "R1143" -150.00 -890.00 0.0]
+[EcadPlace "R1144" -140.00 -890.00 0.0]
+[EcadPlace "R1145" -130.00 -890.00 0.0]
+[EcadPlace "C999" -120.00 -890.00 0.0]
+[EcadPlace "Q75" -110.00 -890.00 0.0]
+[EcadPlace "R1146" -100.00 -890.00 0.0]
+[EcadPlace "R1147" -90.00 -890.00 0.0]
 ;; ---- end placement

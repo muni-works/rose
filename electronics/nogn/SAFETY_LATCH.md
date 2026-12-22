@@ -61,15 +61,34 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 - **How:** `U36` closes `Q44` for 8 ms at most and opens it again. `C905` makes its gate rise slowly, so `VWIDE` gets to 20 V at most and `U32` still blocks the converter: 12.5 V are left across `Q44`, under 2.5 V would be needed **[C]**. With a good `Q1` `V12` stays down. If it rises by 0.3 V, that came through `Q1`. A loose contact can't do that.
 - **Three closings with a rise, all in the first start: blocked and stored,** with a pack or without. That takes 1.5 s at most. After one with a rise it takes three clean ones in a row to pass.
 - **Harmless:** `Q44` opens as soon as `V12` moves, so `V12` reaches 5.4 V at most, where the latch trips at 13.27. `Q44` takes 45 mJ at most per closing, a whole start onto the short took 49 to 97 **[C]**. The converter never runs onto the short.
-- **Every tolerance corner in `tools/q1_probe_model.rs`,** 576 of them, TI's limits for gate current and threshold: found up to 30 Ω. At 50 Ω two corners slip through, at 1 kΩ a quarter. A good `Q1` always passes at the first closing. Costs a good start 60 ms.
+- **Every tolerance corner in `tools/q1_probe_model.rs`,** 576 of them, TI's limits for gate current and threshold: found in all of them up to 1 kΩ, with three to five closings. A good `Q1` always passes at the first closing. Costs a good start 60 ms.
 - **When:** at every start once `RUN_OK` is full, and with a pack after each `Q15` test. `SW_HOLD` stays high until the answer is there.
-- **Not seen:** `Q1` and `Q2` shorted together (`V12` stays down). `U32`'s limit and the ten failed starts act then. And `CHUK_EN` open during the question: `Q44` didn't close, so the answer is worth nothing. nerv raises `CHUK_EN` before or with 48 V.
+- **A clean answer needs proof that `Q44` really closed** (audit's hole, closed 2026-12-22): `U36` now reads `VWIDE` too (`R1143` to `R1145`, `C999`). 40 ms after the closing it still has to be at 1.5 V, a good board has 3.0 V or more **[C]**. If not, the closing doesn't count: again after 1 s, four in all, then a failed start. In the model `CHUK_EN` came at any millisecond of the question with `Q1` shorted, 2,972 cases: three short closings at most, never fully on.
+- **After "good" the converter has 20 ms to lift `V12` to 3 V,** counted from `VWIDE` within 4 V of 48 V. Before, it was up to 4 s. If `VWIDE` doesn't come up within 200 ms, it asks again.
+- **`Q1` and `Q2` both shorted** look the same as a `Q44` that didn't close: `VWIDE` is empty. See below.
+- **Not seen:** a `Q1` that breaks between "good" and the full closing, and one that only conducts above some 20 V. Then the limits below and the over-voltage trip act.
+- **`C905` open looks like a shorted `Q1`:** `Q44` closes too fast. So the service text says "`Q1`, `U3` or `C905`".
 
-**Blocked means:** `Q44` stays open. With a pack the head runs on from it, says "Q1 is shorted, service needed" and can't charge. Without one it's off. **Nothing a user can do ends it:** not the button, not the plug, not time, not a power cut (300,000 events in the model, a third cut in the middle).
+**One failed start with `Q1` and `Q2` both shorted, 58 V (coordinator's question):** all tolerance corners in `tools/q1_probe_model.rs`, four closings, 1 s apart. **[C], nothing measured, `Q44`'s safe area not checked by the audit or multisim yet.**
 
-**Service clears it without a pack,** in this order: head off its neck and pack, `Q1` and `U3` checked, ohms measured from `VWIDE` to `WB_SW`. 10 kΩ or more: write that figure with a programmer on `TP1` to `TP3` (`Log::service`). Less isn't accepted, and nothing is written if nothing is blocked. The next start asks again by itself, so a wrong figure only leads to the next block. The same step ends the ten failed starts. The programmer's tool isn't written.
+| Short to ground | Heat in the short, whole start | `Q44`, one closing |
+|---|---|---|
+| 5 mΩ | 0.7 mJ | 34.5 mJ |
+| 5 Ω | 45 mJ | 88 mJ |
+| 15 Ω, the worst | 244 mJ, 24 W at the peak | 126 mJ |
+| 60 Ω | 77 mJ | 71 mJ |
 
-**A head that's off says why: `D70`,** yellow, blinks while 48 V is there: 1 waiting (pause, or robot battery too low), 2 ten failed starts, 3 over-voltage, 4 `Q1` shorted, 5 another reason. It hangs on `L48_OUT`, so it can't empty `C890`. Place open, under the service cover beside `D58` if skul agrees. Without 48 V it's dark. nerv only sees that the head doesn't answer.
+- **Hottest part:** `Q44` takes 28 W for 8 ms at most, 0.8 °C/W to its case (TI): up to 22 °C over the board. A shorted `Q1` or `Q2` 24 W and 1.5 °C/W: up to 36 °C. With the board at 85 °C that's 107 and 121 °C. If only a small spot of a broken chip conducts, that spot gets hotter. It's broken already.
+- **Cold again before the next one:** a start puts 0.75 J at most into both together. Over the shortest pause, 5 s, that's 0.15 W on average, a few degrees. Ten starts: under 8 J in half an hour.
+- **Refused up to 600 Ω.** From about 1 kΩ it passes, and draws 3.4 W at most.
+- **Before this change it was not harmless:** a short of some 21 to 26 Ω drew up to 160 W for 4 s without reaching `U32`'s limit.
+- **Still open:** a double short that only conducts above some 20 V. Up to 160 W until the 20 ms are over, 7 to 9 J by hand. **Not shown to be harmless.**
+
+**Blocked means:** `Q44` stays open. With a pack the head runs on from it, says "`Q1`, `U3` or `C905`, service needed" and can't charge. Without one it's off. **Nothing a user can do ends it:** not the button, not the plug, not time, not a power cut (300,000 events in the model, a third cut in the middle).
+
+**Service clears it without a pack,** in this order: head off its neck and pack, `Q1`, `U3` and `C905` checked, ohms measured from `VWIDE` to `WB_SW`. 10 kΩ or more: write that figure with a programmer on `TP1` to `TP3` (`Log::service`). Less isn't accepted, and nothing is written if nothing is blocked. The next start asks again by itself, so a wrong figure only leads to the next block. The same step ends the ten failed starts. The programmer's tool isn't written.
+
+**A head that's off says why: `D70`,** yellow, blinks while 48 V is there: 1 waiting (pause, or robot battery too low), 2 ten failed starts, 3 over-voltage, 4 `Q1` shorted, 5 another reason. It hangs on `L48_OUT`, so it can't empty `C890`. Place: under the service cover, within about 10 mm of `D58`, a thin wall between them (skul, not drawn yet). While it flashes and shortly after, the program ignores "hot": it shares `TEST_HOT1`, which pulls the comparator's input (audit). Without 48 V it's dark. nerv only sees that the head doesn't answer.
 
 **Failed starts that could be a loose contact: ten, with a growing pause,** 5, 10, 20, 40, 80, 160, 320 s, then 10 minutes twice. The fastest way to ten took 34 minutes in the model. Only without a pack. After a power cut the pause starts anew.
 
@@ -694,29 +713,30 @@ From the makers' sheets, with `C890` at 70 µF real (estimate) from 2.8 V, witho
 
 ### The chip as drawn
 
-`U36`, **MSPM0L1306SDGS28R since 2026-12-22,** 28 pins instead of 20, for the reading of `V12` and `SW_HOLD`. All other signals stay on the same ports. **Pins and land pattern checked by the audit** (2026-12-22, SLASEX0D). The 20-pin version was: **Checked by the audit at 6eebab50:** pins, land pattern and supply parts, from TI's sheet. The pins changed since (13, 14, 17, 20) need a reread.
+`U36`, **MSPM0L1306SRHBR since 2026-12-22,** 32 pins, 5 × 5 mm, for the reading of `VWIDE`. Every signal stays on its port. Only `TRIP_OK` moved from PA21 to PA12, turned round by `Q75`. **Pins from TI's SLASEX0D, land pattern `RHB0032E` from KiCad. Neither checked by the audit yet.** The 28-pin version was checked. PA7, PA8 and PA13 are free, none of them can measure.
 
 | Pin | Net | Use | Held without a program by |
 |---|---|---|---|
-| 13 PA6 | `RUN_WAVE` | the wave | `R931` low: off |
-| 16 PA11 | `LATCH_EN2` | second switch | `R941` low: off |
-| 9 PA2, 26 PA23 | `TEST_HOT1`, `TEST_HOT2` | make one switch read "hot" | `R958`, `R959` low. High only means off |
-| 2 PA27, 1 PA26, 19 PA16 | 48 V, pack, `VSYS_OR` | measured | dividers |
-| 28 PA25 | `SYS_PU` | start test, measured | divider |
-| 20 PA17 | module supply | yes or no | divider |
-| 25 PA22 | `TSENS` | `TH1` | 470 kΩ in series |
-| 27 PA24 | `SHUTDOWN_REQ*` | low = request, only while the module's supply is good | divider |
-| 11 PA4 | `FAN_DEAD` | read | divider |
-| 4 PA0 | `LATCH_TX` | version and state to the module's UART1 | open drain, `R942` to 1.8 V |
-| 6 NRST | `TP3` | reset | `R934` high, `C916` |
-| 21 PA18 | `TH2`, and the bootloader request | second sensor | `R935` low |
-| 22, 23 | `TP1`, `TP2` | programming | chip's own pulls |
-| 7, 3 | supply, `VCORE` | `C914` 100 nF with `C890`; `C915` 470 nF | |
-| 18 PA15 | `V12` ahead of the ideal diode | measured | divider |
-| 15 PA10, 14 PA9 | `OV_TEST`, `OV_CLEAR` | test of the over-voltage trip; `OV_TEST` also tests `Q15` when 48 V comes back, through `D55` | open: `D51`, `R1053` and `R1040`, no effect |
-| 5 PA1, 10 PA3, 12 PA5 | `L_HDQ`, `CHG_FLOW_N`, `CHG2_ON` | second charging stop, `HEAD_POWER.md` | `R1063` low: no charging |
-| 24 PA21 | `L_TRIP_OK` | go-ahead for that test, measured | `R1042` low: no test |
-| 17 PA14 | `SW_HOLD` | opens only the 48 V switch, through `Q66` | `R1036` low: not held, but then there is no `RUN` either |
+| 10 PA6 | `RUN_WAVE` | the wave | `R931` low: off |
+| 15 PA11 | `LATCH_EN2` | second switch | `R941` low: off |
+| 6 PA2, 27 PA23 | `TEST_HOT1`, `TEST_HOT2` | make one switch read "hot" | `R958`, `R959` low. High only means off |
+| 31 PA27, 30 PA26, 20 PA16 | 48 V, pack, `VSYS_OR` | measured | dividers |
+| 29 PA25 | `SYS_PU` | start test, measured | divider |
+| 21 PA17 | module supply | yes or no | divider |
+| 26 PA22 | `TSENS` | `TH1` | 470 kΩ in series |
+| 28 PA24 | `SHUTDOWN_REQ*` | low = request, only while the module's supply is good | divider |
+| 8 PA4 | `FAN_DEAD` | read | divider |
+| 1 PA0 | `LATCH_TX` | version and state to the module's UART1 | open drain, `R942` to 1.8 V |
+| 3 NRST | `TP3` | reset | `R934` high, `C916` |
+| 22 PA18 | `TH2`, and the bootloader request | second sensor | `R935` low |
+| 23, 24 | `TP1`, `TP2` | programming | chip's own pulls |
+| 4, 32 | supply, `VCORE` | `C914` 100 nF with `C890`; `C915` 470 nF | |
+| 19 PA15 | `V12` ahead of the ideal diode | measured | divider |
+| 14 PA10, 13 PA9 | `OV_TEST`, `OV_CLEAR` | test of the over-voltage trip; `OV_TEST` also tests `Q15` when 48 V comes back, through `D55` | open: `D51`, `R1053` and `R1040`, no effect |
+| 2 PA1, 7 PA3, 9 PA5 | `L_HDQ`, `CHG_FLOW_N`, `CHG2_ON` | second charging stop, `HEAD_POWER.md` | `R1063` low: no charging |
+| 25 PA21 | `VWIDE` | measured | divider |
+| 16 PA12 | `L_TRIP_N` | go-ahead for the over-voltage test, upside down | `R1146` high: no test |
+| 18 PA14 | `SW_HOLD` | opens only the 48 V switch, through `Q66` | `R1036` low: not held, but then there is no `RUN` either |
 
 - **A blank chip** starts its bootloader. That uses PA0, PA1, PA22 and PA23. None of them can make the wave or drive `LATCH_EN2`.
 - **The module can only listen.** The one line between them ends at a pin the chip only drives. That pin is also the bootloader's data line, but its clock is on `TP3` only.

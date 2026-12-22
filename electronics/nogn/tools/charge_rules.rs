@@ -43,7 +43,7 @@ pub const RELEASES: u8 = 3;
 pub const PROVEN: u32 = 600_000;
 /// U54 lets go at 10.58 to 10.93 V. With the cells together over this a test that ends in "off" proves nothing: wait, don't count it (audit).
 pub const FULL_MV: u32 = 10_450;
-/// No message at all: the pack may be asleep or empty. U48 on for this long at most, once, so R914 and D32 can wake it. Then only its message counts. **On an open contact it's a pulse of some 10 to 40 ms:** R914 lifts it over U54's limit and U54 opens (audit). hart expects that to wake the pack, 2.25 V needed, not proven: bench. The end isn't a failure.
+/// No message at all: the pack may be asleep or empty. U48 on for this long at most, once, so R914 and D32 can wake it. Then only its message counts. **On an open contact it's a pulse of some 10 ms to WAKE:** R914 may lift it over U54's limit (audit), with R1147 just not. hart expects that to wake the pack, 2.25 V needed, not proven: bench. The end isn't a failure.
 /// Only from under WAKE_MV, or the pack doesn't see an edge (hart).
 pub const WAKE: u32 = 3_000;
 pub const WAKE_MV: u32 = 800;
