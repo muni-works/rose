@@ -293,6 +293,7 @@ So the worst real load keeps about 18 % at 27.8 V: 0.135 A, against 0.138 with t
 |---|---|
 | Bel 0685F0375: holds 0.375 A for 4 h, opens within 5 s at 0.75 A | just under 0.75 A: 35 / 40 W |
 | Schurter UMT 250 3403.0161.24, 0.315 A: opens within 120 s at 0.63 A | just under 0.63 A: 29 / 34 W |
+| **Schurter UMT 250 3403.0160.24, 0.25 A:** opens within 120 s at 0.5 A | just under 0.5 A: 24 / 28 W |
 
 **Larger tray: doesn't get there.** For 80 °C at the plastic with 5 K/W to metal it needs about 190 cm² for 15 W and about 540 cm² for 29 W. Today it's 37 cm².
 
@@ -309,19 +310,24 @@ So the worst real load keeps about 18 % at 27.8 V: 0.135 A, against 0.138 with t
 
 | Case | |
 |---|---|
-| **HIDDEN: the P-channel transistor shorted, or a gate wire touching ground,** then a half-shorted part | only the fuse is left, up to 29 to 40 W. Nothing notices it in use. A check at service is possible: open the plug of a thermal fuse, the panel has to go dark |
+| **HIDDEN: the P-channel transistor shorted, or a gate wire touching ground,** then a half-shorted part | only the fuse is left, up to 24 to 28 W. Nothing notices it in use. A check at service is possible: open the plug of a thermal fuse, the panel has to go dark |
 | One thermal fuse stuck closed | not noticed, but covered: this tray has two, and the module's tray has the limiter's 12 W and its 10 K/W |
 | Half short ahead of the transistor: plug, cable | only the fuse |
 
-**Which fuse then: the Schurter 0.315 A, in my view.** It's rated 125 V DC, so the 95 V spike is within its rating, Bel's 63 V aren't. And it's tougher. Share of the melting value, by hand:
+**Fuse: Schurter UMT 250, 0.25 A, `3403.0160.24`** (nerv's choice, `420afb4a`; audit has the last word). From its sheet, read by nerv: breaks 100 A at 125 V DC, carries 0.31 A for at least 60 min, opens within 120 s at 0.5 A and within 10 to 100 ms at 2.5 A.
+- **Not enough by itself:** between 0.31 and 0.5 A it promises nothing. 0.31 A for good is 15 to 17 W: 80 to 84 °C at the plastic with 3 K/W, 95 to 101 with 5. Just under 0.5 A it's 24 to 28 W: 95 to 101 °C and 117 to 128. **So the switch-off by heat is needed with this fuse too.**
+- **Not too small:** the worst real load is 0.14 A, 55 % of its rating. 0.206 A only flow in a fault, or for milliseconds at the start. Its derating in warm air still has to be read.
+- At most 0.8 V drop at 0.25 A, so about 0.4 V at 0.14 A. The worst load at 27.8 V stays at 0.14 A.
 
-| Event | A²s | Bel, 0.0007 | Schurter, 0.27 |
+**Why a Schurter and not the Bel:** it's rated 125 V DC, so the 95 V spike is within its rating, Bel's 63 V aren't. And it's tougher. Share of the melting value, by hand:
+
+| Event | A²s | Bel, 0.0007 | Schurter, 0.2 |
 |---|---:|---:|---:|
 | Plugging in, 100 nF ahead of the limiter | 0.00003 | 4 % | none |
 | nerv opens a short, 86 V for 10 us, through the clamp | 0.00008 | 11 % | none |
-| Planned worst, 95 V for 20 us | 0.0003 | **47 %** | 0.1 % |
+| Planned worst, 95 V for 20 us | 0.0003 | **47 %** | 0.2 % |
 
-"Quickly at 2 A" was for the voltage holder and is no longer needed. **Open:** its breaking capacity at DC (footnote not read) and a time at 1.25 times its rating.
+"Quickly at 2 A" was for the voltage holder and is no longer needed.
 
 ### Cut-off at the neck plate, 65 °C (required by the coordinator and hart, via rose, *not in the source*)
 
