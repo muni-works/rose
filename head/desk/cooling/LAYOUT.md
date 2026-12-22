@@ -1058,3 +1058,15 @@ Both chest gaps for a whole hand, tolerance 3.3 (with rose's skin). Needed after
 So the cell's parts make 0.16 to 0.22 Nm. **Without the cell 0.3 is likely met, not certain.** The counterweight of 660 g was wrong too: for the heavy head about 2 kg (hart is right), for the expected one about 850 g.
 
 **Cover and a falling head (hart):** 0.13 to 0.25 J need 7 to 13 mm of travel at 20 N, about 3 are there. A 55 mm neck with the base kept at 56 instead of 48 would give the cover about 8 mm more. Not checked.
+
+**How far the head can fall, no ring and no friction (by hand, balance 8 mm behind and 44 above the axis, so its highest point is about 10 degrees nodded down):**
+
+| | 47 visible, 35 / 22.5 | 55 visible, 30 / 16 |
+|---|---:|---:|
+| Robot upright: to the front / rear stop | 25 / 32 degrees | 20 / 26 degrees |
+| Energy upright at most, expected / heavy | 0.06 / 0.08 J | 0.04 / 0.05 J |
+| Robot lying or leaning far: stop to stop | 57.5 degrees | 46 degrees |
+| Energy then at most, expected / heavy | 0.38 / 0.52 J | 0.31 / 0.42 J |
+| Give at 20 N, lying | 19 / 26 mm | 16 / 21 mm |
+
+Upright 2 to 4 mm of give are enough, lying down no cover does it.
