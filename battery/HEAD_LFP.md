@@ -330,10 +330,24 @@ Every limit made for the old cells, from the library on main. **All new values a
       - **So 1.8 Nm at 30 mm, 60 N, is too much. But a weaker clutch isn't the answer:** 20 N there would be 0.6 Nm, hardly more than holding and nodding take, and the head would swing when the robot stumbles (skul: 1.0 Nm gives about 49° at 4 g for 50 ms).
       - **Requirement, not an option: the squeeze spot goes. The clutch stays at 1.8 Nm only then (Coordinator).** Either at least 25 mm stay free everywhere, in every position of the head, or a cover or skirt that never pushes back on a finger with more than 20 N. That counts under the chin too.
       - **Not met with today's neck (skul, by boxes, 2026-12-22):** between head and turn motor's edge 4 mm nodded fully down, 8 at the back, 19 level, 41 mm from the axis: about 60 N at 2.5 Nm, about 130 with a stuck clutch. skul's proposal: turn motor about 24 mm deeper, then about 28 mm before tolerances. The wedge at the stem above still needs a soft cover, room not checked. **Before that's decided: what it does to the body pack below,** heat, distance and air (rose, hart).
+
+        | spot, today's neck (skul, calculated) | gap | less 2.8 mm of tolerance (gryp, estimate) | from the nod axis | force at 2.8 Nm / stuck clutch, 5.8 Nm |
+        |---|---|---|---|---|
+        | chin to turn motor's edge | 4 mm | 1 | 41 mm | 68 / 141 N |
+        | underside to that edge, side | 18 | 15 | 18 | 156 / 322 N |
+        | underside to that edge, back | 8 | 5 | 38 | 74 / 153 N |
+        | hard-stop bars to gryp's holder, front and back | 0 | 0 | 23 to 26 | 122 / 252 N |
+        | underside to the slim stem, all round | narrow wedge | 0 | not calculated | |
+        | chin to chest | 31 | 28 | 49 | 57 / 118 N |
+        | back of the head to chest | 28 | 25 | 56 | 50 / 104 N |
+
+        - Only the two chest gaps have 25 mm, the back one with nothing to spare. The deeper motor solves the three edge spots. **The bars and the wedge still need the soft cover, and it isn't shown that one fits.**
+        - **A child's hand between head and chest is open.** For the Coordinator, with audit: a longer neck, less nodding, or no nodding near children. **hart's recommendation: with children around the nod is locked mechanically or has no power, until a neck exists that's safe for a child's hand.** Not by letting the robot recognise children, that's a program.
       - **The clutch isn't exact (gryp, 2026-12-22, a guess without a source): set to 1.8 Nm it slips anywhere from 1.3 to 2.5,** new, worn, cold or warm. hart's "never above 2.0" can't be promised and is withdrawn. Setting it to 1.4 would keep it under 2.0, but then it can slip at 1.0 and the head swings in a stumble.
       - **So the shape has to protect the finger, not the clutch.** Everything is judged and tested with the clutch at its highest, 2.5 Nm until it's measured (confirmed by the Coordinator), plus up to 0.3 Nm from the head's own weight: **with 2.8 Nm, 40 N are reached at 70 mm from the axis, 20 N at 140 mm.** Closer than that there's no place where a finger can be squeezed.
         - **"No place" means at least 25 mm free at the worst tolerance (audit). That still isn't enough for a child's hand:** skul lists every such spot with its gap and its distance from the axis.
         - **A stuck clutch lets the motor's 5.5 Nm through (audit).** A check at every start has to find it. **So the chin is designed against 5.5 Nm (Coordinator, audit):** a soft cover stays within 20 N in that case too.
+        - **gryp's check at every start, on paper (2026-12-22):** nobody near; head slowly onto its rear hard stop, torque up in steps; it has to hold at 1.2 Nm and slip by 2.5. Failed: stored, no nodding until a person clears it. **It only sees the motor's current, so about ± 20 %:** a clutch that really slips at 3.0 can pass. It doesn't see one that sticks later, warm, or in another position. So it comes on top of the shape and doesn't replace it; a spring scale at every service is the better measurement.
         - A soft cover must not be pressed flat at the end of the head's travel, or the clutch's whole force comes through.
       - gryp's program that gives way to 0.8 Nm after half a second helps, but doesn't count as protection.
       - **Test:** a force gauge with a finger-sized tip, an adult's and a child's, at every place it fits in.
