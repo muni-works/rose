@@ -43,3 +43,8 @@ None of these is in the netlist or the software. Each one is drawn and checked, 
 | Coating on the coil's joints, plastic sheet under it | bare 48 V at the lower edge | build notes, skul |
 | hart: precharge, fuse at the pack end, plug pull and heat tests | sparks, shorted lead | hart |
 | nerv: stop on silence alone, in writing | dead CAN chips on this board | nerv |
+| Stiffer `SYS_EN` line, own resistor for each EN pin | `U6`, `U7` or `U24` shorted from VIN to EN keeps the module on past both cuts | audit's answer |
+| `R20` as two resistors | one short puts 12.6 V on three EN pins (6.5 and 7 V) | audit's answer |
+| `R905` as two resistors | one short puts 48 V on `U32`'s over-voltage pin (7 V) | audit's answer |
+| USB-C limited to 15 V | `U18` or `Q19` shorted: 20 V on `V12`, up to 100 W into `D39` | coordinator |
+| "Battery swap" message to the pack | pack can't be switched off with the head closed | program, wiring to the data line |
