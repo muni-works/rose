@@ -46,7 +46,9 @@ hart takes 118 x 86 x 80 as the pack's largest size over its whole life, swellin
 
 ## Rail
 
-`rail.ts`, by hand. Nothing is drawn or measured, and no load for a fall of the whole robot is known.
+`rail.ts`, by hand. Nothing is drawn or measured. The coordinator has accepted the proposal for the first mini, which walks under the overhead support.
+
+**No fall load has been agreed.** Before the mini walks without the support there has to be a number, from a drop test or a measured impact.
 
 | Both rails | Sideways at the shoulder until it bends for good | Fore-aft, 60 mm outside the rail | Weight |
 |---|---:|---:|---:|
@@ -56,11 +58,29 @@ hart takes 118 x 86 x 80 as the pack's largest size over its whole life, swellin
 
 - **The proposal is about 15 % weaker sideways than today, about 10 % stronger in twist, and slightly lighter.** The weight leaves out nerv's tabs.
 - It stays inside the chest if its rear edge steps forward to x -32 below z 165, where the load is smaller.
-- **No rail here survives a free fall.** That's about 4.4 kN on average if the robot stops within 10 mm. After a fall the robot stays off until it's checked.
+- **No rail here survives a free fall.** That's about 4.4 kN if the robot stops within 10 mm. It's an average, so the peak is higher.
+- **Rule: after a fall the robot stays off until a person has checked it.** nerv is to notice the fall and hold it off; asked, not agreed yet.
+- **These figures assume that something holds the top of the rails.** If nothing does, the joints decide: about 1.8 kN for both rails together with
+  stiff joints at the waist deck and neck plate, only about 0.9 kN if the joints at the deck give. So the joints matter as much as the rail.
 - A rear lip turned outward would bring today's strength back, but its corner stands up to 11 mm outside the back of the chest.
 - A frame around the rear opening needs the same place as that lip: the opening is as wide as the space between the rails.
 - A hatch that carries load works on paper, but then nobody may move the robot with the hatch open. Not needed for the proposal.
 - **Open:** the shoulder motor's connector points to the front and low, where the front lip is. Only 0.7 mm between motor and lip. nerv's tabs.
+
+## What reaches the pack in a fall
+
+The pack has to stay whole, not the rail. By hand, from the boxes; no test.
+
+| Hit from | Gives way first | What can reach the pack | Needed there |
+|---|---|---|---|
+| **side, on a shoulder** | the rail at its 44 mm shoulder hole (z 184 to 228), or a joint at the deck, then the chest leans over | right: rail and motor come straight at the pack's upper edge, 2.8 mm away. Left: first the pack's plugs and the blowers | motor screws flush or with their heads outside. Hole edge rounded, and covered on the pack's side by a thin steel plate that reaches past the hole on all sides |
+| **front** | shell, then nerv's tabs | tab edges and screw ends behind nerv, 2 to 4 mm from the pack; the charge socket, 2 mm from it | screws that don't come through the tab. Rounded tabs. The socket rests on the waist deck, not on the pack. A plate in front of the pack |
+| **back** | the hatch | hatch, its screws and lock, 3 mm away | no screw or lock pointing inward across the pack |
+| **head** | the neck ring, then the lock's bolt | the 10 mm neck plate stays by hand. Below it the brake board with its solder pins, 3.5 mm above the pack | sheet between board and pack, no long pins |
+| **from below** | the waist | screws of the waist deck, 3 mm below | flat heads |
+
+**There's no room yet for a plate on the left:** the plugs and the slot leave 2.8 mm together, and the guide sheet needs that too. One steel sheet could do both.
+Whether a thin plate is enough, only a test with a dummy pack can show. hart has to say what the pack's housing takes.
 
 ## Air
 
@@ -73,17 +93,42 @@ hart takes 118 x 86 x 80 as the pack's largest size over its whole life, swellin
 | only from above, front of the blowers blocked | 1.8 to 2.3 CFM |
 | with an extra inlet in the rear hatch | 2.4 to 2.9 CFM |
 
-**The narrow layer costs about 15 %. A rear inlet hardly helps,** because the blowers and the other narrow places set the flow.
+The narrow layer costs about 15 %. An inlet in the rear hatch hardly adds flow, but it could bring the pack room air first, see below.
 
-**The heat is the bigger problem.** In a 30 C room, walking until temperatures settle:
+## Heat: how long it walks
 
-| | Heat | Chest air at 2.3 to 2.7 CFM |
+`heat.ts`, rough. From room temperature until the hottest cell reaches 55 C, where hart ends the walk.
+Aged means twice the cells' resistance. The hottest cell is taken 3 K above the average, a guess.
+
+| | New pack, 20 / 30 C room | Aged pack, 20 / 30 C room |
 |---|---:|---:|
-| usual: new pack | 39 W | about 50 C |
-| worst case: aged pack 38 W, nerv 20 W | 78 W | **about 70 C** |
+| as planned, the pack loses 0.25 W/K | 35 / 23 min | **15 / 10 min** |
+| duct from the chest past the pack, 0.8 W/K | 42 / 23 min | 14 / 9 min |
+| room air to the pack first, 0.25 W/K | 43 / 27 min | 17 / 12 min |
+| room air to the pack first, 0.8 W/K (more than hart expects now) | no limit / 87 min | 26 / 14 min |
+| blowers dead | 28 / 18 min | 13 / 9 min |
 
-- Worst case would need about 3.7 CFM to stay at 60 C, the highest air nerv has calculated its board for. These blowers don't reach that.
-- A walk ends after about 22 minutes, and the pack has to stop at 55 C in its hottest cell. So an aged pack ends the walk by heat before that.
-- hart counts the pack's heat with the effective (RMS) current. There's no such figure for walking yet, only an average.
+- **By charge, an aged pack walks only about 9 minutes (6 to 15) anyway** (hart). So heat and charge end its walk at about the same time.
+- **The cells set the limit, not nerv.** During such a walk the chest air reaches about 42 to 51 C, below nerv's 60 but at the 50 C allowed at the shoulder motors.
+  About 70 C is only where it would settle if an aged pack could walk on and on.
+- **A duct with chest air doesn't help:** the pack stores most of its heat, and the chest air is warm. Room air first does, if the cells can pass on heat better than now.
+- **Even a new pack can't stand air of 50 C for long:** at 0.25 W/K it would settle far above 60 C.
+
+**Limits, worked backwards:**
+
+| Part | Limit | Ends the walk |
+|---|---:|---|
+| hottest cell | 55 C, cut back from 60 (hart) | **first** |
+| air at the shoulder motors | 50 C | about the same time with an aged pack in a 30 C room |
+| rail at an RS02 shoulder | 60 C | only with the arms out |
+| air at nerv | 60 C (calculated up to there) | later |
+| plugs on motors and boards | **open** | |
+| outside of the chest, which a child can touch | **open.** The standard is ISO 13732-1; its tables have to be bought or borrowed | |
+
+**Order when it gets warm:** 1. walk slower, 2. warning, 3. sit down, 4. off. The sit has to be finished before the limit, so the warning goes by how fast the
+temperature really rises, not by a fixed value. **A sensor that gives no reading counts as too hot.** None of this is programmed.
+
+**If a cell vents:** out of the back of the pack toward the hatch (hart). The hatch opens or has a vent, and the 3 mm behind the pack stay free of cables and
+anything flammable. The blowers have to stop then, otherwise they pull the gas through the chest. The size is open.
 
 Not in the plan: the shoulder plates, screws, brackets for the two small boards, and the wires from nerv to the shoulders.

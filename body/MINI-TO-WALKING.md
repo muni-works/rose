@@ -23,6 +23,15 @@ Until the robot is proven to get down safely when its head computer dies, **it w
 - **The lifting point isn't drawn.** It has to be on the torso frame, for the mini and the full body. It waits for the chest layout.
 - **Never lift the robot by its head.** The neck is made to come apart.
 
+**Before it walks or sits without the support, all of this is needed.** None of it is done:
+1. A way to get down from mid-step when the head stops, proven.
+2. **A number for the load in a fall,** from a drop test or a measured impact. So far there's only an average of about 4.4 kN by hand; the peak is higher. See [`chest-plan/PLAN.md`](chest-plan/PLAN.md).
+3. **A warning that still sounds with the battery or its lead gone and the head silent,** such as a buzzer with its own small supply on the panel board. Test: pull the battery's lead, and it must be heard. It needs an opening for the sound.
+4. A test with a dummy battery that no edge, screw or broken rail is pushed into it in a fall.
+5. An answer for a robot left standing: nerv's timer cuts the legs 60 to 69 s after the head goes silent, also when the robot can't sit because an arm is blocked.
+
+**With or without the support: after a fall the robot stays off until a person has checked it.** nerv is to notice the fall and hold it off. Asked, not agreed or programmed yet.
+
 ## The order that gets it walking soonest
 "Us" means the rose worker. Steps 1 to 3 can start now.
 
