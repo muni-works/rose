@@ -254,6 +254,8 @@
   "MOD_ITMR": {"high":4,"fault":4,"why":"TI: capacitor sees up to 4 V"},
   "MOD_OVLO": {"high":1.1,"fault":2,"why":"divider; one of the pair shorted"},
   "MOD_OVLO_A": {"high":6.9,"fault":12.7,"why":"middle of the divider; upper resistor shorted"},
+  "OFF_LED_A": {"high":3.7,"fault":5.6,"why":"off light, from L48_OUT, D37 clamps"},
+  "OFF_LED_K": {"high":3.7,"fault":5.6,"why":"the same, Q74 off"},
   "OR1_CAP": {"high":27.6,"fault":36.5,"why":"up to 15 V over the FET source, LM74700 absolute limit","short":{"seconds":0.01,"lasting":28.7,"worst":"as V12, plus 15 V"}},
   "OR1_G": {"high":27.6,"fault":36.5,"why":"up to 15 V over the FET source, LM74700 absolute limit","short":{"seconds":0.01,"lasting":28.7,"worst":"as V12, plus 15 V"}},
   "OR2_CAP": {"high":27.6,"fault":36.5,"why":"up to 15 V over the FET source, LM74700 absolute limit","short":{"seconds":0.01,"lasting":28.7,"worst":"as V12, plus 15 V"}},

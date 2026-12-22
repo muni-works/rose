@@ -11,7 +11,7 @@ pub const LONG: u32 = 10_000;
 /// DIPS tries in all, running doesn't give them back. Then off until 48 V was away for LONG or the pack comes back.
 pub const DIP_WAIT: u32 = 1000;
 pub const WENT: u32 = STEP; // the step of the loss and one more: after any cut U32 opens by itself, 29 ms later at the earliest (audit)
-/// Running this long with 48 V but nothing behind the switch: the converter or Q44 is broken, CHUK_EN is open, or the over-voltage latch Q60/Q61 holds. NoRail: held like Over, but with its own text, "48 V is there, but no 12 V". The start test takes 1.7 s of it.
+/// Running this long with 48 V but nothing behind the switch: the converter or Q44 is broken, CHUK_EN is open, or the over-voltage latch Q60/Q61 holds. NoRail: held like Over, but with its own text, "48 V is there, but no 12 V". Counted only once Q1Probe has let Q44 close.
 pub const DIP_START: u32 = 4000;
 pub const DIPS: u8 = 3;
 /// So many returns of 48 V with RUN on and the module's supply still missing: a contact that flickers onto a fault (audit). Counts as NoRail.
@@ -25,7 +25,7 @@ pub const FED: u32 = 300; // V12 falls under 9 V in 0.1 s when 48 V goes. Still 
 pub const SETTLE: u32 = 300; // ignore "hot" and "fan stopped" this soon after the input supply came back
 
 #[derive(Clone, Copy, Default, Debug)]
-pub struct In { pub v48: bool, pub pack: bool, pub vsys: bool, pub hot: bool, pub low: bool, pub sdreq_n: bool, pub good: bool, pub fan_dead: bool, pub sensor: bool, pub over: bool, pub sag: bool, /** V12 ahead of the ideal diode, over V12_MV */ pub v12: bool, /** TripTest::busy: the gap in V12 is ours */ pub testing: bool, /** 48 V is there but too low to say whether Q44 is on, see v48_level */ pub low48: bool, /** Diode::step: a FET carries the load on its body diode and the head hasn't shut down */ pub diode: bool, /** 48 V is back but Q15 hasn't passed its test since: Q15Live::busy */ pub untested: bool, /** 48 V under START48_MV: too low for a start without a pack */ pub weak48: bool, /** 48 V under STEADY_MV in this step: U32 may have opened (audit) */ pub drop48: bool, /** V12 over V12_CAME_MV in any fast sample of this step, also one only 5 ms long */ pub rose: bool, /** Button::step: a person pressed the pack's button. Only this clears what waits for a person */ pub press: bool }
+pub struct In { pub v48: bool, pub pack: bool, pub vsys: bool, pub hot: bool, pub low: bool, pub sdreq_n: bool, pub good: bool, pub fan_dead: bool, pub sensor: bool, pub over: bool, pub sag: bool, /** V12 ahead of the ideal diode, over V12_MV */ pub v12: bool, /** TripTest::busy: the gap in V12 is ours */ pub testing: bool, /** 48 V is there but too low to say whether Q44 is on, see v48_level */ pub low48: bool, /** Diode::step: a FET carries the load on its body diode and the head hasn't shut down */ pub diode: bool, /** 48 V is back but Q15 or Q1 hasn't passed its test since: Q15Live::busy or not Q1Probe::done */ pub untested: bool, /** 48 V under START48_MV: too low for a start without a pack */ pub weak48: bool, /** 48 V under STEADY_MV in this step: U32 may have opened (audit) */ pub drop48: bool, /** V12 over V12_CAME_MV in any fast sample of this step, also one only 5 ms long */ pub rose: bool, /** Button::step: a person pressed the pack's button. Only this clears what waits for a person */ pub press: bool }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Why { None, Request, Heat, Fan, Empty, Cut, Memory, Switch, Sensor, Over, Dip, NoRail, Diode, Starts }
@@ -36,22 +36,22 @@ const WHY: [Why; 14] = [Why::None, Why::Request, Why::Heat, Why::Fan, Why::Empty
 pub enum Held { Rail, Trip, Q15, Q3 }
 
 /// `cuts` counts hardware cuts in a row: heat, fan, or the module's supply lost while RUN is on and a supply is there.
-pub struct Chip { off: bool, pub why: Why, ran: bool, was_good: bool, steady: u32, cuts: u8, gone48: u32, gonep: u32, armed: bool, dips: u8, dip_t: u32, slip: bool, went: bool, flicks: u8, kept: bool, hold: bool, n12: u8, t12: u32, ok12: u32, falls: u8, p48: bool, gap12: bool, soft: bool, long: [u32; TEN], capped: bool, fed: bool, pub by: Held, came: bool, keep: bool, flash48: bool, proof: u32 }
+pub struct Chip { off: bool, pub why: Why, ran: bool, was_good: bool, steady: u32, cuts: u8, gone48: u32, gonep: u32, armed: bool, dips: u8, dip_t: u32, slip: bool, went: bool, flicks: u8, kept: bool, hold: bool, n12: u8, t12: u32, ok12: u32, falls: u8, p48: bool, gap12: bool, soft: bool, long: [u32; TEN], capped: bool, fed: bool, pub by: Held, came: bool, keep: bool, flash48: bool, proof: u32, q1: bool, pause: u32 }
 
 const MARK: u32 = 0x4E40_0000;
 impl Chip {
-    pub fn new() -> Self { Chip { off: false, why: Why::None, ran: false, was_good: false, steady: 0, cuts: 0, gone48: 0, gonep: 0, armed: false, dips: 0, dip_t: 0, slip: false, went: false, flicks: 0, kept: false, hold: false, n12: 0, t12: 0, ok12: 0, falls: 0, p48: false, gap12: true, soft: false, long: [HOUR; TEN], capped: false, fed: false, by: Held::Rail, came: false, keep: false, flash48: false, proof: 0 } }
+    pub fn new() -> Self { Chip { off: false, why: Why::None, ran: false, was_good: false, steady: 0, cuts: 0, gone48: 0, gonep: 0, armed: false, dips: 0, dip_t: 0, slip: false, went: false, flicks: 0, kept: false, hold: false, n12: 0, t12: 0, ok12: 0, falls: 0, p48: false, gap12: true, soft: false, long: [HOUR; TEN], capped: false, fed: false, by: Held::Rail, came: false, keep: false, flash48: false, proof: 0, q1: false, pause: 0 } }
 
     /// Two opposite copies for the memory that has to survive.
     pub fn save(&self) -> [u32; 2] {
-        let w = MARK | self.off as u32 | (self.ran as u32) << 1 | (self.armed as u32) << 2 | (self.cuts as u32) << 3 | (self.why as u32) << 5 | (self.dips as u32) << 9 | (self.hold as u32) << 11 | (self.capped as u32) << 12 | (self.long.iter().filter(|&&a| a < HOUR).count() as u32) << 13 | (self.by as u32) << 17 | (self.keep as u32) << 19; [w, !w] }
+        let w = MARK | self.off as u32 | (self.ran as u32) << 1 | (self.armed as u32) << 2 | (self.cuts as u32) << 3 | (self.why as u32) << 5 | (self.dips as u32) << 9 | (self.hold as u32) << 11 | (self.capped as u32) << 12 | (self.long.iter().filter(|&&a| a < HOUR).count() as u32) << 13 | (self.by as u32) << 17 | (self.keep as u32) << 19 | (self.q1 as u32) << 20; [w, !w] }
 
     /// After any reset. `lost_power`: the reset cause is the chip's own supply (POR or BOR), so both supplies were gone until C890 was empty.
     /// Good memory is used. Bad memory after a power loss is a fresh start. Bad memory after anything else means latched off.
     pub fn boot(m: [u32; 2], lost_power: bool) -> Self {
         let mut c = Self::new(); let w = m[0];
-        if w == !m[1] && w & 0xFFF0_0000 == MARK && w >> 3 & 3 < 3 && w >> 5 & 15 < 14 && w >> 13 & 15 <= TEN as u32 {
-            c.off = w & 1 != 0; c.ran = w & 2 != 0; c.armed = w & 4 != 0; c.cuts = (w >> 3 & 3) as u8; c.why = WHY[(w >> 5 & 15) as usize]; c.dips = (w >> 9 & 3) as u8; c.hold = w >> 11 & 1 != 0; c.capped = w >> 12 & 1 != 0; c.keep = w >> 19 & 1 != 0; c.by = [Held::Rail, Held::Trip, Held::Q15, Held::Q3][(w >> 17 & 3) as usize]; for k in 0..(w >> 13 & 15) as usize { c.long[k] = 0 } // the count survives, its times don't: all count as just now
+        if w == !m[1] && w & 0xFFE0_0000 == MARK && w >> 3 & 3 < 3 && w >> 5 & 15 < 14 && w >> 13 & 15 <= TEN as u32 {
+            c.off = w & 1 != 0; c.ran = w & 2 != 0; c.armed = w & 4 != 0; c.cuts = (w >> 3 & 3) as u8; c.why = WHY[(w >> 5 & 15) as usize]; c.dips = (w >> 9 & 3) as u8; c.hold = w >> 11 & 1 != 0; c.capped = w >> 12 & 1 != 0; c.keep = w >> 19 & 1 != 0; c.q1 = w >> 20 & 1 != 0; c.by = [Held::Rail, Held::Trip, Held::Q15, Held::Q3][(w >> 17 & 3) as usize]; for k in 0..(w >> 13 & 15) as usize { c.long[k] = 0 } // the count survives, its times don't: all count as just now
             // reset while the head was running: the power went with it, so it counts as a hardware cut
             if !c.off && c.ran && !lost_power { c.stop(Why::Cut) }
         } else if !lost_power { c.off = true; c.why = Why::Memory }
@@ -73,6 +73,18 @@ impl Chip {
     pub fn clear48(&self) -> bool { self.trial() && self.proof >= GOOD12 }
     fn trial(&self) -> bool { self.flash48 && !self.keep }
 
+    /// Q1 was found shorted by Q1Probe (coordinator, 2026-12-22). Q44 stays open for good. With a pack the head runs on from it, says "Q1 is shorted, service needed" and can't charge. Without one it's off and D70 blinks, see lamp.
+    /// Call with true when Q1Probe says Shorted, even if the write to flash fails, and after `boot` with Log::q1. False only after `boot`: nothing in the running program clears it, no button, no time, no plug.
+    pub fn stored_q1(&mut self, yes: bool) { self.q1 = yes }
+    pub fn q1(&self) -> bool { self.q1 }
+
+    /// After each failed start and after `boot`, with pause_ms(Log::count). Only starts without a pack wait for it.
+    pub fn pause(&mut self, ms: u32) { self.pause = ms }
+
+    /// D70, the light for a head that can't speak: off, but 48 V is there. So many flashes, then a break. 0: dark.
+    /// 1 waiting (pause after a failed start, or robot battery too low), 2 ten failed starts, 3 over-voltage, 4 Q1 shorted, 5 off for another reason. The caller: one flash is 0.2 s on, 0.3 s off, the break 1.5 s, on TEST_HOT1 and only while RUN is low.
+    pub fn lamp(&self, i: &In, run: bool) -> u8 { if run || !i.v48 { 0 } else if self.q1 { 4 } else if self.off { match self.why { Why::Over => 3, Why::Starts => 2, Why::Request => 0, _ => 5 } } else { 1 } }
+
     /// Ten failed starts without a pack, see Starts and Log. Call when the tenth is written and, after `boot` and `stored`, when the flash says ten. Off, also after the memory is gone. Only the pack's button gets past it.
     /// Its own text: "12 V failed ten times. Take the head off. To try again, put a pack in and press its button".
     pub fn ten_failed(&mut self) { if !(self.off && self.why == Why::Over) { self.off = true; self.armed = false; self.why = Why::Starts } self.kept = true }
@@ -80,9 +92,9 @@ impl Chip {
     /// Keep only the 48 V switch Q44 open, the head runs on from the pack. Reason to show: "48 V is there, but no 12 V. Running on the battery" (audit).
     /// With a pack the module's supply never goes, so the rules above don't see a contact that flickers onto a broken converter.
     /// Ends when 48 V was away for LONG or the pack's button was pressed, after a rail that had been up only by the button, see store48. If the pack goes while it's on: NoRail after DIP_START.
-    pub fn hold48(&self) -> bool { self.hold || self.soft || self.capped }
+    pub fn hold48(&self) -> bool { self.hold || self.soft || self.capped || self.q1 }
     /// Only the lasting one: message and memory.
-    pub fn held(&self) -> bool { self.hold || self.capped }
+    pub fn held(&self) -> bool { self.hold || self.capped || self.q1 }
     /// Its own text: "48 V or 12 V came and went ten times in an hour. Running on the battery. Check the neck contacts, then press the pack's button".
     pub fn capped(&self) -> bool { self.capped }
 
@@ -116,7 +128,7 @@ impl Chip {
         let lost = self.was_good && !i.good; self.was_good = i.good;
         // any of three readings, so one stuck low can't make the chip ignore heat and fan stops
         self.steady = if i.v48 || i.low48 || i.pack || i.vsys { (self.steady + STEP).min(SETTLE) } else { 0 };
-        if i.press { self.cuts = 0 }
+        if i.press { self.cuts = 0; self.pause = 0 } self.pause = self.pause.saturating_sub(STEP);
         // over-voltage on V12: no returning supply clears it, only both supplies gone until the memory is lost
         if i.over { self.stop(Why::Over) }
         // NoRail too: with a pack too low for output the head is off here, and only its message can end it (hart)
@@ -141,10 +153,10 @@ impl Chip {
             if self.ok12 >= SETTLE && self.p48 && i.v48 && !i.v12 { self.falls = (self.falls + 1).min(FLICKS);
                 // one that runs over GOOD12 each time clears `falls`: ten in an hour, together with the gaps over LONG, and 48 V stays off at once (coordinator)
                 self.long.rotate_right(1); self.long[0] = 0; if self.long[TEN - 1] < HOUR { self.capped = true } }
-            self.ok12 = if i.v48 && i.v12 { (self.ok12 + STEP).min(GOOD12) } else { 0 }; self.t12 = if i.v48 && !i.v12 { self.t12 + STEP } else if !i.v48 || self.ok12 >= SETTLE { 0 } else { self.t12 }; // a converter that keeps restarting for less than SETTLE adds up (audit, t12.patch)
+            self.ok12 = if i.v48 && i.v12 { (self.ok12 + STEP).min(GOOD12) } else { 0 }; self.t12 = if i.v48 && !i.v12 { self.t12 + if i.untested { 0 } else { STEP } } else if !i.v48 || self.ok12 >= SETTLE { 0 } else { self.t12 }; // a converter that keeps restarting for less than SETTLE adds up (audit, t12.patch)
             if self.ok12 >= SETTLE && !self.trial() { self.n12 = 0 } if self.ok12 >= GOOD12 { self.falls = 0 }
-            let trial = self.trial() && self.came;
-            if self.falls >= FLICKS || self.n12 >= FLICKS || self.t12 >= DIP_START || (trial && (self.falls > 0 || self.n12 > 1 || self.t12 >= TRIAL)) { if !self.hold { self.by = Held::Rail; self.keep |= self.came } self.hold = true }
+            let trial = self.trial(); // also if V12 never came: a rail shorted outright, for example a clamp dead with Q1, never gets over 3 V (audit)
+            if self.falls >= FLICKS || self.n12 >= FLICKS || self.t12 >= DIP_START || (trial && (self.falls > 0 || self.n12 > 1 || self.t12 >= TRIAL)) { if !self.hold { self.by = Held::Rail; self.keep |= self.came || trial } self.hold = true }
         }
         if !i.v12 || !i.pack { self.fed = false } else if !i.v48 && !i.low48 && self.gone48 >= FED { self.fed = true }
         if self.fed && self.ran && !self.off { self.q3_fault() }
@@ -162,19 +174,20 @@ impl Chip {
         } else if self.ran {
             let mut c = if self.steady < SETTLE && (i.hot || i.fan_dead || i.sensor) { Why::None } else { Self::cause(&i) }; // no supply also reads as hot
             let dead = (i.v48 || i.low48) && !i.pack && !i.vsys && !i.good; // 48 V at the plug, nothing behind the switch. Also in the band: a damaged converter would draw on without end
-            self.dip_t = if dead { self.dip_t + STEP } else { 0 };
+            self.dip_t = if dead { self.dip_t + if i.untested { 0 } else { STEP } } else { 0 }; // Q44 is held open while Q1Probe asks
             // the contact broke: seen as a drop, or 48 V is still away
             self.slip = !i.good && (self.slip || (lost && !i.pack && (i.sag || !i.v48)));
             if c == Why::None && lost && (i.v48 || i.low48) && !i.pack && i.sag { c = Why::Dip }
             if c == Why::None && self.dip_t >= DIP_START { c = if self.slip { Why::Dip } else { Why::NoRail } }
             if i.good || i.pack { self.flicks = 0 } else if ret48 { self.flicks += 1; if c == Why::None && (self.flicks >= FLICKS || self.trial()) { c = Why::NoRail } }
+            if c == Why::None && self.q1 && !i.pack && !i.vsys && !i.good { c = Why::Cut } // Q44 stays open: nothing will come, so RUN goes off and D70 can blink
             if c == Why::None && lost && self.steady >= SETTLE { c = Why::Cut } // a separate cut or a supply fault acted
             if self.trial() && !i.pack && matches!(c, Why::Cut | Why::Dip | Why::NoRail) { c = Why::NoRail; self.keep = true; self.hold = true; self.by = Held::Rail }
             if c != Why::None { self.stop(c); self.went = !i.vsys }
             if self.off && self.why == Why::Cut && i.v48 && !i.pack && !i.vsys { self.dips = DIPS }
         }
         // no pack: starts only from START48 up. An almost empty robot waits, nothing is counted (coordinator, audit). Once running it may go lower
-        let wait = !self.ran && !i.pack && (!i.v48 || i.weak48);
+        let wait = !self.ran && !i.pack && (!i.v48 || i.weak48 || self.pause > 0 || self.q1);
         let run = !self.off && !wait && !i.hot && !i.sensor && !i.low; // before the first start hot or low only waits
         self.ran |= run; (run, self.cuts >= 2)
     }
@@ -288,10 +301,12 @@ pub enum Q15 { Good, Shorted, Dead }
 pub fn q15(held: u32, free: u32, pack_mv: u32) -> Q15 { if q15_opens(held, free) { Q15::Good } else if pack_mv >= held + Q15_MIN_MV { Q15::Dead } else { Q15::Shorted } }
 
 /// Test of Q15 on every return of 48 V while the head runs from the pack, before Q44 closes. hart's exception for his 15 V limit rests on it (rose#36): if this goes, the exception goes.
+/// The charger could hold the contact up, so it has to be off: pin 10 says so (`quiet`), or V12 has been under Q15_V12_MV for Q15_DRY. It only steps down, so it can't reach a pack of 7 V or more then, and C986 is empty through R1111. Otherwise a hot D66 or a shorted Q72 would end in "Q15 doesn't open" (audit).
 /// The short hold (`soft`) keeps Q44 open meanwhile. It has to be set within a few ms of V12 going: the program runs that rule every ms, U32 needs 29 ms or more to close by itself.
 /// Q3 shorted: V12 stays up on the pack and the pulse would never be allowed. After Q15_WAIT that ends in Fed, 48 V stays off (audit).
 /// OV_TEST high turns U15 off for Q15_PULSE. Good: VSYS_OR drops by the body diode, 0.35 to 0.75 V. Shorted: nothing. Compared with the reading before, so the dividers' error cancels. Finds a short under about 0.1 ohm at 2 A; the start test finds up to 30 ohm.
 pub const Q15_V12_MV: u32 = 6_000; // above 7.9 V the pulse could set the over-voltage latch
+pub const Q15_DRY: u32 = 100; // ms
 pub const Q15_PULSE: u32 = 8; // ms. The reading's filter has 1.7 ms
 pub const Q15_TRIES: u8 = 3;
 pub const Q15_WAIT: u32 = 600; // ms. V12 falls from 12.3 V to 6 V in 0.19 s through R994 alone
@@ -300,15 +315,15 @@ pub const Q15_WAIT: u32 = 600; // ms. V12 falls from 12.3 V to 6 V in 0.19 s thr
 pub fn q15_need(pack: bool, drop48: bool, v12: bool) -> bool { pack && (!v12 || drop48) }
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Live { Idle, Wait, Pulse, Rest, Good, Bad, Fed }
-pub struct Q15Live { pub at: Live, t: u32, n: u8, on: u32 }
+pub struct Q15Live { pub at: Live, t: u32, n: u8, on: u32, dry: u32 }
 impl Q15Live {
-    pub fn new() -> Self { Q15Live { at: Live::Idle, t: 0, n: 0, on: 0 } }
+    pub fn new() -> Self { Q15Live { at: Live::Idle, t: 0, n: 0, on: 0, dry: 0 } }
     /// Keep Q44 open.
     pub fn busy(&self) -> bool { matches!(self.at, Live::Wait | Live::Pulse | Live::Rest | Live::Bad | Live::Fed) }
     /// Every ms. `need`: q15_need. Bad: call Chip::q15_fault, Fed: Chip::q3_fault. `v48`: 48 V is surely there. Returns OV_TEST.
-    /// `quiet`: Charge::proven_off. The charger could hold VBAT up and hide a short (audit). Never quiet ends in Bad.
+    /// `quiet`: Charge::proven_off. The charger could hold VBAT up and hide a short (audit).
     pub fn ms(&mut self, need: bool, v48: bool, quiet: bool, v12_mv: u32, pack_mv: u32, vsys_mv: u32) -> bool {
-        let gap = |a: u32, b: u32| a.saturating_sub(b); self.t += 1; let was = self.at;
+        let gap = |a: u32, b: u32| a.saturating_sub(b); self.t += 1; let was = self.at; self.dry = if v12_mv < Q15_V12_MV { (self.dry + 1).min(Q15_DRY) } else { 0 }; let quiet = quiet || self.dry >= Q15_DRY;
         self.at = match was {
             _ if !v48 => { self.n = 0; if need || self.busy() { Live::Wait } else { Live::Idle } } // on its way up through the band it still has to be tested
             Live::Wait if v12_mv < Q15_V12_MV && quiet && self.t >= 10 => { self.on = gap(pack_mv, vsys_mv); Live::Pulse }
@@ -320,6 +335,51 @@ impl Q15Live {
         self.at == Live::Pulse }
 }
 
+/// Is Q1 shorted (or U3 from its supply to the coil)? Asked before every closing of Q44, with a pack or without (coordinator, 2026-12-22).
+/// Q44 is closed for PULSE and opened again. Its gate rises slowly (C905), so U32 still blocks the converter: it needs less than 2.5 V across Q44. With Q1 good V12 stays where it is.
+/// If it rises by RISE_MV all the same, that came through Q1. A loose contact can't do that. Opened at once then, so V12 stays far under the over-voltage trip. Corners in tools/q1_probe_model.rs.
+/// Three closings with a rise: Shorted. After one with a rise it takes three clean ones to pass. Q1 and Q2 shorted together: V12 stays down, not seen here, U32's limit and the count of failed starts act.
+/// It proves nothing while RUN_OK is empty or CHUK_EN is open, because Q44 doesn't close then: so only from the end of Start::Probe on.
+pub const PULSE: u32 = 8;
+pub const RISE_MV: u32 = 300;
+pub const Q1_EMPTY_MV: u32 = 1_000; // V12 before each closing
+pub const Q1_WATCH: u32 = 40; // ms after each closing. A short of some 10 ohm shows only then
+pub const Q1_WAIT: u32 = 2_500; // V12 empties through R994 alone, 1 s at most. Longer: something feeds it
+pub const Q1_BAD: u8 = 3;
+pub const Q1_MOST: u8 = 9; // closings in one round, then Shorted: it comes and goes
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Q1At { Due, Empty, Pulse, Watch, Good, Shorted, Fed }
+pub struct Q1Probe { pub at: Q1At, t: u32, base: u32, hit: bool, bad: u8, good: u8 }
+impl Q1Probe {
+    pub fn new() -> Self { Q1Probe { at: Q1At::Due, t: 0, base: 0, hit: false, bad: 0, good: 0 } }
+    /// Has to be asked again: at every start, and while RUN is low, without 48 V, or while Q44 is held open for another reason (Q15Live::busy, Chip::held). Not after Shorted or Fed, the caller has those from the call before.
+    pub fn due(&mut self) { *self = Self::new() }
+    pub fn done(&self) -> bool { self.at == Q1At::Good }
+    /// The start waits for it, and 48 V counts as untested.
+    pub fn busy(&self) -> bool { matches!(self.at, Q1At::Empty | Q1At::Pulse | Q1At::Watch) }
+    /// Every ms. `can`: 48 V is surely there, Starter::ready, not Q15Live::busy, not Chip::held. **Not hold48:** the short hold waits for this very answer. Returns whether Q44 may be closed, see sw_hold. Once Good it stays so until `due`.
+    /// Shorted: write Note::Short, then Chip::stored_q1. Fed: with a pack Chip::q3_fault, without one Chip::switch_fault.
+    pub fn ms(&mut self, can: bool, v12_mv: u32) -> bool {
+        self.t += 1; let was = self.at; let up = v12_mv >= self.base + RISE_MV;
+        self.at = match was {
+            Q1At::Good | Q1At::Shorted | Q1At::Fed => was,
+            _ if !can => Q1At::Due, // not counted, what was found before stays
+            Q1At::Due => Q1At::Empty,
+            Q1At::Empty if v12_mv < Q1_EMPTY_MV && self.t >= 10 => { self.base = v12_mv; self.hit = false; Q1At::Pulse }
+            Q1At::Empty if self.t >= Q1_WAIT => Q1At::Fed,
+            Q1At::Pulse if up => { self.hit = true; Q1At::Watch }
+            Q1At::Pulse if self.t >= PULSE => Q1At::Watch,
+            Q1At::Watch => { self.hit |= up; if self.t < Q1_WATCH { was } else {
+                if self.hit { self.bad += 1; self.good = 0 } else { self.good += 1 }
+                if self.bad >= Q1_BAD || self.bad + self.good >= Q1_MOST { Q1At::Shorted } else if !self.hit && (self.bad == 0 || self.good >= Q1_BAD) { Q1At::Good } else { Q1At::Empty } } }
+            x => x };
+        if self.at != was { self.t = 0 }
+        matches!(self.at, Q1At::Pulse | Q1At::Good) }
+}
+
+/// The pin SW_HOLD, every ms. `close`: what Q1Probe::ms returned in this pass.
+pub fn sw_hold(c: &Chip, q: &Q1Probe, close: bool) -> bool { !close || c.held() || (q.done() && c.hold48()) }
+
 /// Failed starts without a pack (coordinator, audit, 2026-12-22). A converter that works for a few seconds can put up to 150 W into one damaged spot, and after 13 s without 48 V the memory is gone. So the count is in flash.
 /// Counted: V12 had come up and the rail went, or V12 never came for DIP_START (NoRail: a damaged converter can draw up to 150 W that long, audit), while 48 V stood over STEADY_MV without a gap from CLEAN before the stop to CLEAN after it. So pulling the plug isn't counted: 48 V falls first or within CLEAN.
 /// An open CHUK_EN looks like NoRail and counts too, a good run takes it back. A healthy head on an almost empty robot isn't counted: it doesn't start under START48_MV, and after a dip under STEADY_MV nothing counts until 48 V was over V48_MV again.
@@ -328,9 +388,11 @@ pub const STARTS: u8 = 10;
 pub const PROOF: u32 = 360_000; // running this long on 48 V clears it: failures further apart are fewer than ten an hour anyway (audit)
 pub const STEADY_MV: u32 = 29_800; // U32 switches off at 28.9 V at the latest, the reading is 3 % off: over this Q44 stays on (audit)
 pub const CLEAN: u32 = 500;
+/// Pause before the next start without a pack, after `n` failed ones: 5, 10, 20, 40, 80, 160, 320 s, then 10 minutes. 30 minutes in all, so a loose cable can't use up ten in a few seconds (coordinator). Starts anew when the memory was lost. A press or a pack skips it.
+pub fn pause_ms(n: u8) -> u32 { if n == 0 { 0 } else { (5_000u32 << (n - 1).min(7)).min(600_000) } }
 pub const V12_CAME_MV: u32 = 3_000;
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Note { None, Failed, Clear }
+pub enum Note { None, Failed, Clear, /** Q1Probe found Q1 shorted */ Short }
 pub struct Starts { was: bool, came: bool, sure: bool, steady: u32, after: Option<u32>, gone: bool, good: u32 }
 impl Starts {
     pub fn new() -> Self { Starts { was: false, came: false, sure: false, steady: 0, after: None, gone: false, good: 0 } }
@@ -359,6 +421,10 @@ pub const WORDS: usize = 64;
 pub const BLANK: u64 = u64::MAX;
 const FAILED: u64 = 0x5AFA_11ED_A505_EE12;
 const CLEAR: u64 = 0xA505_EE12_5AFA_11ED;
+const SHORT: u64 = 0x0101_5C07_FEFE_A3F8;
+/// Service has measured Q1: this, then the ohms from VWIDE to WB_SW in kiloohm and their complement.
+const CHECKED: u64 = 0xC4EC_4ED1;
+pub const Q1_KOHM: u16 = 10; // at least, board without any supply. A shorted one reads under 1 ohm
 type Sector = [u64; WORDS];
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Op { Erase(usize), Write(usize, usize, u64) }
@@ -369,15 +435,26 @@ impl Log {
     /// Sector in use and its number. Neither valid: a new chip.
     fn current(f: &[Sector; 2]) -> Option<(usize, u32)> { match (Self::valid(&f[0]), Self::valid(&f[1])) { (Some(a), Some(b)) => Some(if a > b { (0, a) } else { (1, b) }), (Some(a), None) => Some((0, a)), (None, Some(b)) => Some((1, b)), _ => None } }
     fn end(s: &Sector) -> usize { (1..WORDS).rev().find(|&k| s[k] != BLANK).map_or(1, |k| k + 1) }
-    pub fn count(f: &[Sector; 2]) -> u8 { let Some((k, _)) = Self::current(f) else { return 0 }; if Self::end(&f[k]) == WORDS { return STARTS } /* only after some 40 half-written words without a Clear */ let mut n = 0; for &w in &f[k][1..] { if w == CLEAR { n = 0 } else if w == FAILED { n = (n + 1).min(STARTS) } } n }
+    pub fn count(f: &[Sector; 2]) -> u8 { let Some((k, _)) = Self::current(f) else { return 0 }; if Self::end(&f[k]) == WORDS { return STARTS } /* only after some 40 half-written words without a Clear */ let mut n = 0; for &w in &f[k][1..] { if w == CLEAR || Self::checked(w) { n = 0 } else if w == FAILED { n = (n + 1).min(STARTS) } } n }
+    fn checked(w: u64) -> bool { let k = (w >> 16) as u16; w >> 32 == CHECKED && w as u16 == !k && k >= Q1_KOHM }
+    /// Q1 was found shorted and service hasn't cleared it since. Blocks every closing of Q44, with a pack too, see Chip::stored_q1. No button and no time clears it.
+    pub fn q1(f: &[Sector; 2]) -> bool { let Some((k, _)) = Self::current(f) else { return false }; f[k][1..].iter().rev().find_map(|&w| if w == SHORT { Some(true) } else if Self::checked(w) { Some(false) } else { None }).unwrap_or(false) }
+    /// Service only, over the programming pads, by a person, no pack needed: Q1 and U3 checked with a meter, the reading typed in. The program in the chip never calls this. Clears Q1 and the ten failed starts, so it ends both kinds of block.
+    /// Nothing under Q1_KOHM is taken, and nothing if neither block is there. The next closing asks Q1Probe again all the same.
+    pub fn service(f: &[Sector; 2], kohm: u16) -> [Option<Op>; 3] {
+        let Some((k, n)) = Self::current(f) else { return [None; 3] }; if kohm < Q1_KOHM || !(Self::q1(f) || Self::count(f) >= STARTS) { return [None; 3] }
+        let end = Self::end(&f[k]); if end < WORDS { [Some(Op::Write(k, end, CHECKED << 32 | (kohm as u64) << 16 | !kohm as u64)), None, None] } else { [Some(Op::Erase(1 - k)), Some(Op::Write(1 - k, 0, Self::id(n + 1))), None] } }
     /// What to do in flash, in this order. Read everything again afterwards. `note` None: call it after every boot too, it repairs an interrupted change of sector.
     pub fn ops(f: &[Sector; 2], note: Note) -> [Option<Op>; 3] {
         let Some((k, n)) = Self::current(f) else { return [Some(Op::Erase(0)), Some(Op::Write(0, 0, Self::id(1))), None] };
-        let end = Self::end(&f[k]); let new = [Some(Op::Erase(1 - k)), Some(Op::Write(1 - k, 0, Self::id(n + 1)))];
+        let end = Self::end(&f[k]); let carry = if Self::q1(f) || note == Note::Short { Some(Op::Write(1 - k, 1, SHORT)) } else { None }; let new = [Some(Op::Erase(1 - k)), carry, Some(Op::Write(1 - k, 0, Self::id(n + 1)))]; // the number last: until then the old sector holds, with its block
         match note {
             Note::Failed if end < WORDS => [Some(Op::Write(k, end, FAILED)), None, None],
             Note::Clear if end < WORDS - 2 * STARTS as usize => [Some(Op::Write(k, end, CLEAR)), None, None],
-            Note::Clear => [new[0], new[1], None], // nearly full: the new sector is the clear
+            Note::Clear => new, // nearly full: the new sector is the clear
+            Note::Short if Self::q1(f) => [None; 3],
+            Note::Short if end < WORDS => [Some(Op::Write(k, end, SHORT)), None, None],
+            Note::Short => new,
             _ => [None; 3] } }
 }
 
@@ -458,23 +535,26 @@ const KILL: Out = Out { hot1: true, hot2: true, ..OFF };
 
 /// Start test of the two switches in series (Q40, Q54), each step with one thing holding SYS_PU off. Voltage on SYS_PU = that thing doesn't open.
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Start { Pack, Quiet, NoWave, NoEn2, Hot1, Gap, Hot2, On, Fault }
-const SEQ: [(Start, u32, Out); 7] = [
+pub enum Start { Pack, Quiet, NoWave, Probe, NoEn2, Hot1, Gap, Hot2, On, Fault }
+const SEQ: [(Start, u32, Out); 8] = [
     (Start::Pack, 800, Out { hot2: true, ..OFF }),                // 48 V switch off, U15 off: Q15 and Q44, see above
     (Start::Quiet, 500, OFF),                                    // both off, RUN_OK empties (needs 0.1 to 0.2 s)
     (Start::NoWave, 2, Out { en2: true, ..OFF }),                // Q40 or Q52 doesn't open
-    (Start::NoEn2, 300, Out { wave: true, ..OFF }),              // Q54 or Q56 doesn't open. RUN_OK fills
+    (Start::Probe, 300, Out { wave: true, ..OFF }),              // RUN_OK fills, SW_HOLD still high. At its end Q1Probe runs, the step waits for it. Then Q44 closes
+    (Start::NoEn2, 300, Out { wave: true, ..OFF }),              // Q54 or Q56 doesn't open. V12 comes up
     (Start::Hot1, 2, Out { wave: true, en2: true, hot1: true, hot2: false }), // Q41
     (Start::Gap, 2, Out { wave: true, en2: false, hot1: true, hot2: true }),  // both held while changing over
     (Start::Hot2, 2, Out { wave: true, en2: true, hot1: false, hot2: true }), // Q55
 ];
 
 /// Called once per ms. `sys_pu`: SYS_PU has voltage, read just before the call. `watchdog`: read back as running.
+/// `probing`: Q1Probe::busy. `ready`: RUN_OK is full, Q1Probe may close Q44. Until Q1Probe is Good SW_HOLD stays high, so without 48 V the start goes on and the question waits.
 /// Fault stays until the caller makes a new Starter, after the latch's own rules allow a start again.
 pub struct Starter { pub at: Start, n: usize, t: u32 }
 impl Starter {
     pub fn new() -> Self { Starter { at: Start::Pack, n: 0, t: 0 } }
-    pub fn ms(&mut self, run: bool, watchdog: bool, sys_pu: bool) -> Out {
+    pub fn ready(&self) -> bool { matches!(self.at, Start::NoEn2 | Start::Hot1 | Start::Gap | Start::Hot2 | Start::On) || (self.at == Start::Probe && self.t >= SEQ[self.n].1 - 1) }
+    pub fn ms(&mut self, run: bool, watchdog: bool, sys_pu: bool, probing: bool) -> Out {
         if self.at == Start::Fault { self.t += 1; return if self.t < KILL_MS { KILL } else { self.t = KILL_MS; OFF } }
         if !run && self.at != Start::Pack { *self = Self::new(); return KILL }
         if !run { self.t = 0; return OFF }
@@ -482,6 +562,7 @@ impl Starter {
         if self.at == Start::On { return Out { wave: true, en2: true, ..OFF } }
         // the first step may still see the voltage of a normal run that just ended
         if sys_pu && !(self.at == Start::Pack && self.t < SEQ[0].1 - 1) { self.at = Start::Fault; self.t = 0; return KILL }
+        if self.at == Start::Probe && probing && self.ready() { return SEQ[self.n].2 }
         self.t += 1;
         if self.t > SEQ[self.n].1 { self.n += 1; self.t = 1; self.at = if self.n < SEQ.len() { SEQ[self.n].0 } else { Start::On } }
         if self.at == Start::On { Out { wave: true, en2: true, ..OFF } } else { SEQ[self.n].2 }

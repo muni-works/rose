@@ -1,0 +1,49 @@
+//! Does a short closing of Q44 show a shorted Q1? By hand, for every corner: Q44 is told to close for a few ms, V12 is read, before U32 lets the 12 V converter run.
+//! Run: rustc -O -o /tmp/q1_probe tools/q1_probe_model.rs && /tmp/q1_probe
+//! From TI's sheets [D]: LM5069 gate current 10 to 22 uA, UVLO 2.45 to 2.55 V, 55 us to GATE high; CSD19532Q5B threshold 2.2 to 3.2 V, 1 uA at 80 V. Everything else is from nogn.loon, tolerances are my estimate. Nothing measured.
+// Three threads.
+#[path = "latch_rules.rs"] #[allow(dead_code)] mod latch_rules;
+use latch_rules::*;
+
+struct Part { v48: f64, ig: f64, c905: f64, vth: f64, cw: f64, c12: f64, csys: f64, plim: f64, tmr: f64, /** ohm from VWIDE to V12, Q1 or U3 shorted */ short: f64, /** A into V12 with everything good */ leak: f64, uv: f64 }
+/// What came of one probe: result, highest V12 and VWIDE, energy in Q44 (J), smallest voltage left across Q44, times U32's timer opened it, rounds of closing, ms
+struct Seen { good: bool, v12: f64, wide: f64, j: f64, vds: f64, timer: u32, pulses: u32, ms: u32, least: f64 }
+fn probe(p: &Part, wide0: f64, v12_0: f64, step: f64) -> Seen {
+    let (mut vw, mut v12, mut g, mut uv, mut adc, mut tm, mut off, mut late) = (wide0, v12_0, 0.0f64, 0.0f64, v12_0, 0.0f64, false, 0.0f64);
+    let mut q = Q1Probe::new(); q.due(); let mut close = false; let mut s = Seen { good: false, v12: 0.0, wide: 0.0, j: 0.0, vds: 99.0, timer: 0, pulses: 0, ms: 0, least: 99.0 }; let (mut j, mut top) = (0.0f64, 0.0f64);
+    let mut noise = 1u32; let slope = p.ig / (p.c905 + 0.05e-9);
+    for ms in 0..20_000u32 {
+        let dt = if close || g > 0.0 { step } else { 50e-6 }; // Q44 open: only slow things happen
+        for _ in 0..(1e-3 / dt + 0.5) as u32 {
+            // SW_UV: 71.4k over 6.98k and C902. U32 opens in 11 us and forgets its fault when it is low
+            let to = p.v48 * 6.98 / 78.38; uv = if close { uv + (to - uv) * dt / (6.36e3 * p.uv) } else { 0.0 }; if uv < 2.55 { late = 0.0; off = false; tm = 0.0 } else { late += dt }
+            let on = late > 55e-6 && !off; g = if on { (g + slope * dt).min(p.v48 + 12.0) } else { (g - 2e-3 / 15e-9 * dt).max(0.0) };
+            // Q44 as a follower, held by U32's power and current limits
+            let vds = (p.v48 - vw).max(0.0); let over = (g - vw - p.vth).max(0.0); let want = (20.0 * over).min(0.5 * p.cw * over / dt); /* never past its goal in one step */ let lim = (p.plim / vds.max(1.0)).min(2.2); let i = want.min(lim); let limited = want >= 0.95 * lim; if limited { g = g.min(vw + p.vth + lim / 20.0 + slope * dt) } // the limiter holds the gate
+            tm = if limited { tm + dt } else { (tm - dt * 0.03).max(0.0) }; if tm > p.tmr && !off { off = true; s.timer += 1 }
+            let c = p.c12 + if v12 > 0.5 { p.csys } else { 0.0 };
+            // the short is stiff against dt: share the charge exactly
+            let (a, b) = (p.cw, c); let end = (a * vw + b * v12) / (a + b); let k = (-dt / p.short * (1.0 / a + 1.0 / b)).exp(); vw = end + (vw - end) * k; v12 = end + (v12 - end) * k;
+            vw += (i - vw / 113.7e3) * dt / p.cw; v12 += (p.leak - v12 / 2000.0) * dt / c; adc += (v12 - adc) * dt / 1.67e-3; j += i * vds * dt; }
+        if close { s.vds = s.vds.min(p.v48 - vw) } s.v12 = s.v12.max(v12); s.wide = s.wide.max(vw); top = top.max(adc);
+        noise = noise.wrapping_mul(1_103_515_245).wrapping_add(12_345); let n = ((noise >> 16) % 61) as f64 / 1000.0 - 0.03;
+        let was = close; close = q.ms(true, ((adc + n).max(0.0) * 1000.0) as u32) && !q.done(); if close && !was { s.pulses += 1; if s.pulses > 1 { s.j = s.j.max(j) } j = 0.0; } if was && !close || ms == 0 { top = 0.0 } if q.at == Q1At::Empty && top > 0.0 { s.least = s.least.min(top); }
+        if q.done() || q.at == Q1At::Shorted || q.at == Q1At::Fed { s.good = q.done(); s.j = s.j.max(j); s.ms = ms; return s } }
+    s.ms = 20_000; s }
+
+fn main() {
+    let mut fails = 0; let mut ok = |n: &str, p: bool| { println!("{} {n}", if p { "ok  " } else { "FAIL" }); if !p { fails += 1 } };
+    let mut parts = vec![]; for v48 in [32.0, 40.0, 48.0, 58.0] { for ig in [10e-6, 16e-6, 22e-6] { for c905 in [8e-9, 11.5e-9] { for vth in [1.8, 3.5] { for (cw, c12, csys) in [(9e-6, 90e-6, 35e-6), (19e-6, 162e-6, 75e-6), (9e-6, 162e-6, 75e-6)] { for (plim, tmr) in [(15.0, 0.31e-3), (28.0, 0.82e-3)] { for uv in [12e-9, 18e-9] { parts.push((v48, ig, c905, vth, cw, c12, csys, plim, tmr, uv)) } } } } } } }
+    let at = |x: &(f64, f64, f64, f64, f64, f64, f64, f64, f64, f64), short: f64, leak: f64| Part { v48: x.0, ig: x.1, c905: x.2, vth: x.3, cw: x.4, c12: x.5, csys: x.6, plim: x.7, tmr: x.8, uv: x.9, short, leak };
+    println!("{} corners each. Closed for {PULSE} ms at most, V12 has to rise by {RISE_MV} mV", parts.len());
+    let (mut good, mut vds, mut wide, mut v12, mut ms) = (true, 99.0f64, 0.0f64, 0.0f64, 0); for x in &parts { for (w, leak) in [(0.0, 0.0), (0.0, 100e-6), (x.0 - 3.0, 100e-6)] { let s = probe(&at(x, 1e9, leak), w, 0.0, 4e-6); good &= s.good && s.pulses == 1; if w == 0.0 { vds = vds.min(s.vds); wide = wide.max(s.wide) } v12 = v12.max(s.v12); ms = ms.max(s.ms) } }
+    println!("Q1 good: VWIDE up to {wide:.1} V, at least {vds:.1} V left across Q44 (converter blocked over 2.5), V12 {:.0} mV, {ms} ms", v12 * 1000.0); ok("Q1 good: passes at the first closing, the converter never gets free", good && vds > 5.0);
+    println!("ohm, found in, V12 at most, reading at least, Q44's energy per closing at most, U32's timer opened, longest");
+    let (parts, at) = (&parts, &at); let one = move |r: f64| { let (mut f, mut v, mut j, mut t, mut ms, mut p, mut l) = (0, 0.0f64, 0.0f64, 0, 0, 0, 99.0f64); for x in parts { let s = probe(&at(x, r, 0.0), 0.0, 0.0, 2e-6); f += !s.good as u32; v = v.max(s.v12); j = j.max(s.j); t += (s.timer > 0) as u32; ms = ms.max(s.ms); p = p.max(s.pulses); l = l.min(s.least) } (r, f, v, j, t, ms, p, l) };
+    let mut all: Vec<_> = std::thread::scope(|sc| { let h: Vec<_> = [[0.002, 10.0, 100.0], [0.1, 30.0, 300.0], [1.0, 50.0, 1000.0]].into_iter().map(|g| sc.spawn(move || g.map(|r| one(r)))).collect(); h.into_iter().flat_map(|x| x.join().unwrap()).collect() }); all.sort_by(|a, b| a.0.total_cmp(&b.0));
+    for (r, f, v, j, t, ms, p, l) in all {
+        println!("{r:>7} {f:>4} of {} {v:>6.2} V {l:>6.2} V {:>7.2} mJ {t:>5} {ms:>6} ms, {p} closings", parts.len(), j * 1000.0);
+        if r <= 30.0 { ok(&format!("Q1 or U3 shorted with {r} ohm: always found, V12 under 7 V (trip 13.27)"), f == parts.len() as u32 && v < 7.0 && p <= Q1_MOST as u32) } }
+    let top = |step: f64| [0.1, 1.0, 30.0].iter().flat_map(|&r| parts.iter().step_by(7).map(move |x| probe(&at(x, r, 0.0), 0.0, 0.0, step).v12)).fold(0.0f64, f64::max); let (a, b) = (top(2e-6), top(0.5e-6)); ok(&format!("a time step four times finer: highest V12 {b:.2} instead of {a:.2} V"), (a - b).abs() < 0.3);
+    println!("\n{fails} failed"); if fails > 0 { std::process::exit(1) }
+}

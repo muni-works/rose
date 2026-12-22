@@ -18,7 +18,7 @@ pub const MA_MAX: i32 = 1500; // (1.2 A for 5 s). U48's limit allows 1.49 A at 7
 pub const MA_MAX_LOW: i32 = 600; // with a cell under CELL_LOW (0.5 A for 5 s)
 pub const UVP: u16 = 1 << 1; // the only fault bit that may be set: a charge is how an empty pack recovers
 pub const WANTS: u8 = 1; pub const SWAP: u8 = 4; pub const OUTPUT: u8 = 8; pub const STOPPED: u8 = 0x80;
-pub const BUTTON: u8 = 1; pub const TOO_LOW: u8 = 2; /** byte 30: the pack's "may charge" line is on. PROPOSED to hart, not agreed */ pub const LINE: u8 = 4;
+pub const BUTTON: u8 = 1; pub const TOO_LOW: u8 = 2; /** byte 30: the pack's "may charge" line is on, measured at its pin (hart, on paper) */ pub const LINE: u8 = 4;
 
 // Times in ms
 pub const SETTLE: u32 = 1000; // everything right this long before the test
@@ -28,19 +28,25 @@ pub const CLEAR: u32 = 50; // both let go, U54 releases
 pub const RISE: u32 = 200; // step 2: CHG_IN comes up while pin 10 is held low
 pub const PROVE: u32 = 100; // pin 10 let go, has to stay low by itself
 pub const EDGE: u32 = 3; // a level counts once it has stood this long
-/// The contact has to show the pack's voltage before the test, less this. With the pack's switches open R914 would lift the contact over U54's limit within some 30 ms and use up a release. A low pack talks for 5 s before it closes them (hart).
+/// The contact has to show the pack's voltage before the test, within this, above and below. Above: after a wake pulse an open contact stays near 10.8 V for seconds (audit). The sum comes from the message, PACK_MV of the latch rules plays no part: a pack of 6.0 V can start (hart).
+/// It doesn't prove that both of the pack's switches are closed: the diode of an open one drops only some 0.5 V here. The pack checks that itself (hart).
+/// With the pack's switches open R914 would lift the contact over U54's limit within some 30 ms and use up a release. A low pack talks for 5 s before it closes them (hart).
 pub const LESS_MV: u32 = 1_000;
+/// And it has to stand still by this much for SETTLE: after a wake pulse an open contact sinks through the band above, about 1 V per second (audit's c31).
+pub const STILL_MV: u32 = 150;
 pub const RETRY: u32 = 60_000;
 pub const TRIES: u8 = 5; // failed tries in a row, then LONG_WAIT
 pub const LONG_WAIT: u32 = 3_600_000;
 /// U54 has opened U48 while charging, or an overload has: they look the same. So many releases, then a person (audit).
 pub const RELEASES: u8 = 3;
-/// A charge that ended by itself after this long gives the releases back. PROPOSED, the audit hasn't read it. Without it three pack drop-outs in a year would end charging.
+/// A charge that the pack ended after this long, with no fault but undervoltage, gives the releases back (audit). Without it three pack drop-outs in a year would end charging.
 pub const PROVEN: u32 = 600_000;
 /// U54 lets go at 10.58 to 10.93 V. With the cells together over this a test that ends in "off" proves nothing: wait, don't count it (audit).
 pub const FULL_MV: u32 = 10_450;
-/// No message at all: the pack may be asleep or empty. U48 on for this long, once, so R914 and D32 can wake it. Then only its message counts.
+/// No message at all: the pack may be asleep or empty. U48 on for this long at most, once, so R914 and D32 can wake it. Then only its message counts. **On an open contact it's a pulse of some 10 to 40 ms:** R914 lifts it over U54's limit and U54 opens (audit). hart expects that to wake the pack, 2.25 V needed, not proven: bench. The end isn't a failure.
+/// Only from under WAKE_MV, or the pack doesn't see an edge (hart).
 pub const WAKE: u32 = 3_000;
+pub const WAKE_MV: u32 = 800;
 pub const DUMB: u32 = 10_000; // no message for this long before that
 /// All charging with a cell under CELL_LOW together. hart: two rounds of 30 minutes, then never again. This one is the backup, for the case that its count is lost.
 /// Kept in flash. Only a cell over RECOVERED at rest clears it: while charging, a worn cell reads too high. No button gives more: the pack's leads are soldered, so there is no "other empty pack" (was 65 minutes twice more).
@@ -96,12 +102,13 @@ pub struct Out { pub on: bool, pub low: bool }
 
 /// Reported to the computer. NotOff: "charger doesn't switch off, or its sensor says so" (U48 or Q72 shorted, or D66 and D32 leak when hot), ends by itself when the pin goes high.
 /// Broken: "charger's cut-off failed its test" (U54, D68 or U48), until the button. Gave: "charger switched itself off three times", until the button.
+/// Both are forgotten when this chip restarts. Accepted (audit): every start tests again, and the pack stops first.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum At { Off, Pause, Block, Clear, Rise, Prove, On, NotOff, Broken, Gave }
 
-pub struct Charge { pub at: At, rx: Rx, pack: Option<Pack>, /** the frame that arrived in this pass, for Button and pack_there */ pub got: Option<Pack>, age: u16, t: u32, hi: u32, lo: u32, tries: u8, wait: u32, low: u32, rest: u32, pub trips: u8, dumb: u32, woke: bool, wake: bool, out: Out, lost: bool, off: bool, v12: bool }
+pub struct Charge { pub at: At, rx: Rx, pack: Option<Pack>, /** the frame that arrived in this pass, for Button and pack_there */ pub got: Option<Pack>, age: u16, t: u32, hi: u32, lo: u32, tries: u8, wait: u32, low: u32, rest: u32, pub trips: u8, dumb: u32, woke: bool, wake: bool, out: Out, lost: bool, off: bool, v12: bool, still: u32 }
 impl Charge {
-    pub const fn new() -> Self { Charge { at: At::Off, rx: Rx::new(), pack: None, got: None, age: OLD, t: 0, hi: 0, lo: 0, tries: 0, wait: 0, low: 0, rest: 0, trips: 0, dumb: 0, woke: false, wake: false, out: Out { on: false, low: false }, lost: false, off: false, v12: false } }
+    pub const fn new() -> Self { Charge { at: At::Off, rx: Rx::new(), pack: None, got: None, age: OLD, t: 0, hi: 0, lo: 0, tries: 0, wait: 0, low: 0, rest: 0, trips: 0, dumb: 0, woke: false, wake: false, out: Out { on: false, low: false }, lost: false, off: false, v12: false, still: 0 } }
     /// Time on a low cell in steps of LOW_STEP, a started one counts whole. The caller writes it to flash when it changes, **before** it sets the pin in that pass.
     pub fn low_steps(&self) -> u8 { ((self.low + LOW_STEP - 1) / LOW_STEP) as u8 }
     /// After a reset, with the value from flash. An unreadable one counts as full.
@@ -130,7 +137,7 @@ impl Charge {
         let p = self.pack; let low = p.map_or(false, |p| p.min < CELL_LOW); let line = p.map_or(false, |p| p.flags & LINE != 0); let full = p.map_or(false, |p| p.sum >= FULL_MV);
         let may = i.run && i.v12 && !i.quiet;
         let ok = may && self.fresh() && p.map_or(false, |p| p.ok()) && !(low && self.low >= LOW_MAX);
-        let wake = may && p.is_none() && !self.woke && self.dumb >= DUMB;
+        let wake = may && p.is_none() && !self.woke && self.dumb >= DUMB && (i.vbat_mv < WAKE_MV || !matches!(self.at, At::Off));
         self.t = self.t.saturating_add(1);
         if self.charging() && low && (line || p.map_or(false, |p| p.ma > REST_MA)) && self.low < LOW_MAX { self.low += 1 }
 
@@ -139,20 +146,20 @@ impl Charge {
             At::NotOff => if self.hi >= SETTLE { self.go(At::Off) },
             At::Pause => { if self.wait > 0 { self.wait -= 1 } if self.wait == 0 { self.go(At::Off) } }
             // the test needs the pack's line off (audit). A pack that says nothing counts as off: dead, its line can't be on
-            At::Off => if i.v12 && self.t >= OFF_SEEN && self.lo >= OFF_SEEN { self.go(At::NotOff) } else if !i.v12 || !(ok && !line || wake) { self.t = self.t.min(OFF_SEEN); self.lost = true } else if !wake && p.map_or(true, |p| i.vbat_mv + LESS_MV < p.sum) { self.t = OFF_SEEN } else {
+            At::Off => if i.v12 && self.t >= OFF_SEEN && self.lo >= OFF_SEEN { self.go(At::NotOff) } else if !i.v12 || !(ok && !line || wake) { self.t = self.t.min(OFF_SEEN); self.lost = true } else if !wake && (i.vbat_mv.abs_diff(self.still) > STILL_MV || p.map_or(true, |p| i.vbat_mv.abs_diff(p.sum) > LESS_MV)) { self.still = i.vbat_mv; self.t = OFF_SEEN } else {
                 if self.lost { self.lost = false; self.t = OFF_SEEN } if self.t >= OFF_SEEN + SETTLE && self.hi >= EDGE { self.wake = wake; if wake { self.woke = true } self.go(At::Block) } },
             // from here on anything wrong opens it in this same call
             _ if !i.run || !i.v12 || i.quiet => self.go(At::Off), // the rail went, not the charger: nothing is counted
             _ if self.wake && p.is_some() => self.go(At::Off), // it's awake
             _ if !self.wake && !self.fresh() => self.fail(), // or a bad data contact closes U48 all day long (audit)
-            _ if !self.wake && !ok => { if self.at == At::On && self.t >= PROVEN && p.map_or(false, |p| p.state & WANTS == 0 && p.stop & STOPPED == 0) { self.trips = 0 } self.go(At::Off) }
+            _ if !self.wake && !ok => { if self.at == At::On && self.t >= PROVEN && p.map_or(false, |p| p.state & WANTS == 0 && p.stop & STOPPED == 0 && p.faults & !UVP == 0) { self.trips = 0 } self.go(At::Off) }
             _ if self.at != At::On && line => self.go(At::Off), // the line came on in the middle of the test
             // step 1: pin 10 high trips U54, so U48 has to stay off
             At::Block => if self.lo >= EDGE { self.go(At::Broken) } else if self.t >= BLOCK { self.go(At::Clear) },
             At::Clear => if self.t >= CLEAR { self.go(At::Rise) },
             At::Rise => if self.t >= RISE { self.go(At::Prove) },
             // the first ms of `hi` may still be the pin's own rise
-            At::Prove => if self.hi >= EDGE { if full { self.wait = RETRY; self.go(At::Pause) } else { self.fail() } } else if self.t >= PROVE { self.go(At::On); self.tries = 0 },
+            At::Prove => if self.hi >= EDGE { if self.wake { self.go(At::Off) } else if full { self.wait = RETRY; self.go(At::Pause) } else { self.fail() } } else if self.t >= PROVE { self.go(At::On); self.tries = 0 },
             At::On => if self.hi >= EDGE { if self.wake { self.go(At::Off) } else { self.trips += 1; if self.trips > RELEASES { self.go(At::Gave) } else { self.wait = RETRY; self.go(At::Pause) } } } else if self.wake && self.t >= WAKE { self.go(At::Off) },
         }
         self.out = Out { on: matches!(self.at, At::Block | At::Rise | At::Prove | At::On), low: matches!(self.at, At::Clear | At::Rise) };

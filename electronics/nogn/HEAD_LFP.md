@@ -153,7 +153,7 @@ Decided by the coordinator: hart's charger moves here, because hart's board does
 
 **The test only just reaches `U54`:** 0.44 to 0.49 V, 0.40 needed (audit). Void if `R1116`, `R1121`, `R1122` or the latch chip's 48 V supply change.
 
-- **"Pack there" only comes from the pack's message** while the charger may be on, because it holds `VBAT` up without a pack. Written 2026-12-22 (`pack_there`), not read by the audit.
+- **"Pack there" only comes from the pack's message** while the charger may be on, because it holds `VBAT` up without a pack. Written 2026-12-22 (`pack_there`), read by the audit, not signed.
 - **The program's rules are in `HEAD_POWER.md`,** "Charging stop in the latch chip".
 - **An empty pack** gets a few mA through `R914` and `D32` as soon as `U48` is on, 9 mA at 2.3 V, to wake its board. Once.
 - **5.9 to 7.35 V, agreed with hart:** the pack sets 2.5 V, goes down to 0.7 V at 7.1 V, two rounds of 30 min at most, counted by hart's board. Then its switches open, normal limit, start test. Until then the head doesn't run from the pack, and `U36` treats it, or a missing message, as "no pack".

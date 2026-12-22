@@ -844,6 +844,11 @@
 ;; Start test: the latch chip makes one switch at a time read "hot". These two can only pull toward "hot"
 [part "Q57" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "TEST_HOT1" "2" "GND" "3" "TEMP_G"]]
 [r "R958" "100k" "TEST_HOT1" "GND"]
+;; D70: the light for a head that is off and can't say why (coordinator, 2026-12-22): blocked for a shorted Q1, ten failed starts, over-voltage, or waiting. U36 blinks TEST_HOT1, which only ever means "off" (Chip::lamp in tools/latch_rules.rs).
+;; From L48_OUT, 48 V's own regulator, not LATCH_3V: behind D22 it can't empty C890. Dark without 48 V, then nothing is blocked either. About 1 mA. Place under the service cover beside D58, or as skul says.
+[part "D70" "Device:LED" "yellow, 48 V there but the head is off" "LED_SMD:LED_0603_1608Metric" #["2" "OFF_LED_A" "1" "OFF_LED_K"]]
+[r "R1142" "1.5k 1%" "L48_OUT" "OFF_LED_A"]
+[part "Q74" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "TEST_HOT1" "2" "GND" "3" "OFF_LED_K"]]
 [part "Q58" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "TEST_HOT2" "2" "GND" "3" "TEMP2_G"]]
 [r "R959" "100k" "TEST_HOT2" "GND"]
 [r "R894" "47k" "SYS_MID" "SYS_PU_G"]   ;; stiff enough for 19 uA of leakage in Q41 and Q52 before Q40 could start to conduct (audit); FDV301N: 10 uA at 55 C and 20 V
@@ -1264,6 +1269,7 @@
   #["R816" "cameras off when nothing drives them"] #["R821" "same, left"] #["R822" "same, right"]
   #["R1008" "camera supply's limit, 0.425 to 0.575 A"] #["C998" "its delay"]
   #["C820" "camera supply's rise time"]
+  #["R1142" "off light's current, about 1 mA"]
   #["R818" "privacy LED's current"] #["R1141" "same"]
   #["R819" "privacy LED read-back level"] #["R997" "same"] #["R820" "same"]
   #["R1130" "left trigger's 1.8 V level"] #["R1131" "same"] #["R1133" "right trigger's 1.8 V level"] #["R1134" "same"]
@@ -2630,4 +2636,7 @@
 [EcadPlace "R1140" -190.00 -870.00 0.0]
 [EcadPlace "R1141" -190.00 -880.00 0.0]
 [EcadPlace "D69" -190.00 -890.00 0.0]
+[EcadPlace "D70" -180.00 -890.00 0.0]
+[EcadPlace "R1142" -170.00 -890.00 0.0]
+[EcadPlace "Q74" -160.00 -890.00 0.0]
 ;; ---- end placement
