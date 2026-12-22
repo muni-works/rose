@@ -441,7 +441,20 @@ A joint's speed isn't the limit, 0.25 rad/s was only a stand-in. The sit may be 
 | the same with 20 uF at each limb port | 37 mJ | 7 ms |
 | this board connected but dead | 530 mJ | 106 ms |
 
-So short peaks count too. The motors' own capacitance comes on top, it isn't known.
+**KNOWN WEAKNESS: with this board unplugged there is almost no margin.** 10 W coming back for 2 ms are enough to reach 57 V. The motors' own capacitance comes on top, it isn't known.
+
+**What margin would cost (number only, no part planned):** every 100 uF real value takes 35 mJ, so 7 ms more at 10 W.
+
+| Added on nerv's side of the brake plugs | Energy up to 57 V | 10 W back lasts |
+|---|---|---|
+| nothing | 9 mJ | 2 ms |
+| 100 uF real | 44 mJ | 9 ms |
+| 300 uF real, one like the four here (470 uF, 100 V, old and cold) | 115 mJ | 23 ms |
+| 1,400 uF real, about five of them | 500 mJ | 100 ms |
+
+- It only helps on nerv's side of the plugs. The best place electrically is `BRK_BUS`: slowly precharged there, and still connected after a stop. On `VBUS48` it would be cut off after a stop and would slow nerv's precharge.
+- **The catch:** if it shorts, all limbs lose their supply. So it needs its own fuse or two in series. And 16 x 32 mm doesn't fit under nerv's 11 mm of height, so it would have to sit elsewhere on short wires. No safe place is known.
+- It helps against short peaks, not against a fall (170 J).
 
 **Budget 2, heat of the RS06 at the knee** (from the maker's stall table, about 1.26 kJ of winding loss from cold in 11 to 15 s). 8 N.m for good already bring it to its limit, so a walk uses up part of it. *Rough model, assumed: what's left is 1 - (walk / 8)^2.*
 
@@ -452,6 +465,15 @@ So short peaks count too. The motors' own capacitance comes on top, it isn't kno
 | 5 N.m | 61 % | 18 | 15 | 14 N.m |
 | 6 N.m | 44 % | 15 | 13 | 12 N.m |
 | 7 N.m | 23 % | 11 | 10 | 8 N.m |
+
+**This table is the figure most likely to be wrong.** It rests on two points of the maker's table, his heat sink, and an assumed law for the warm start. The motor in the leg cools worse or better, nobody knows. **What settles it, one RS06 on the bench, mounted as in the leg:**
+
+1. Hold the walking torque (rose's root mean square for the knee) until the temperature no longer rises.
+2. Straight after that, the torque of the slow sit for its whole length.
+3. Record: the temperature the motor reports itself, a thermometer on the case, and the winding's resistance right before and after. **The case alone isn't enough:** in 14 s the winding gets hot long before the case does.
+4. The same from cold, to check the 1.26 kJ. Stop at the maker's temperature limit.
+
+**If the knee needs more than 6 N.m in a long walk, the coordinator is told before the sit is reshaped.** It may decide whether this plan works at all.
 
 **Four numbers decide it (coordinator), once rose's 280 runs are in:** how many sit, how many fall, the highest bus voltage, the worst motor temperature from a warm start.
 
