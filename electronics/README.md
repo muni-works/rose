@@ -11,6 +11,8 @@
 | [`panel/`](panel) | **Plan only, nothing drawn.** Power button, light, sounder and chest fan on the robot's back ([`PLAN.md`](panel/PLAN.md)). |
 | [`brand/`](brand) | The Muni logo as SVG and KiCad footprints, for board art. |
 
+**Anything on the mini's 48 V: which net can reach which voltage is in [`BUS_VOLTAGE.md`](BUS_VOLTAGE.md).** Each board states its net and links there.
+
 Both boards build from their own folder:
 
 ```bash
