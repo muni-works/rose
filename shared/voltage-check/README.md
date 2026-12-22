@@ -29,6 +29,7 @@ Needs Node 22.18 or later. It has no dependencies.
 
 - **`high`** is the highest voltage to ground in normal use, **`fault`** the highest in any single fault, including a shorted chip or converter. `low` is the lowest it can be meanwhile, 0 when left out.
 - **`between`** is for two nets that move together: the most `a` can be above `b`. Without it the check can't tell a real fault from two nets that rise together, and reports the part as not checked.
+- **`short`** is for a fault that's over quickly, such as a clamp conducting: `"short": { "seconds": 0.001, "lasting": 60, "worst": "SMBJ58A at its full pulse current, highest tolerance, hot" }`. `seconds` is how long the fault voltage lasts at most, `lasting` the highest fault voltage that lasts longer. `worst` says how the clamp's tolerance and temperature are in the number: a typical clamp voltage doesn't count. It also works in `between`.
 - **`by` is empty in a draft.** A draft can show that a part is over its rating. It never passes.
 - Nets called ground are 0 V, unless a voltage is written for them. **`--low`** names a ground with another name, such as `B_NEG`.
 
@@ -39,7 +40,7 @@ Needs Node 22.18 or later. It has no dependencies.
 | Part | Normal voltage against | Fault voltage against |
 |---|---|---|
 | Chip, FET | recommended maximum, or the absolute one if the sheet gives no other | absolute maximum |
-| Ceramic capacitor | 80 % of the rating in its value | the same |
+| Ceramic capacitor | 80 % of the rating in its value | the same, or 100 % in a signed fault of at most 1 s |
 | Polymer or electrolytic capacitor | the rating in its value | the same |
 | Connector | 80 % of its rating, contact to ground | the same |
 | Clamp | its standoff voltage | not compared, because it's meant to conduct |
@@ -52,16 +53,17 @@ A capacitor's rating is read from its value in the Loon, such as `22u 25V X5R`. 
 |---|---|
 | Over | The voltage can go above the rating |
 | Not checked | No rating, no voltage, two live nets without a written difference, a rating whose pin names don't match the part, or nothing connected to measure to |
+| Over 80 % in a short fault | A ceramic capacitor between 80 and 100 % of its rating, only in a fault of at most 1 s signed by the owner. Allowed, but always listed |
 | Within by the draft only | Within, but nobody has signed the voltages |
 | Within | Within, by the owner's voltages and the maker's sheet |
 
 **No part disappears.** Each one gets a result, or is counted: parts of a kind it doesn't look at by kind, low-voltage chip pins without a rating by number, and parts with only ground connected by name.
 
-Exit code 0: everything it looks at is within. 1: something isn't. 64: nothing was checked, which isn't a pass. `--json` lists the parts that are within, too.
+Exit code 0: everything it looks at is within, or over 80 % only in a short fault. 1: something isn't. 64: nothing was checked, which isn't a pass. `--json` lists the parts that are within, too.
 
 **What it doesn't cover:**
 - resistors, coils, fuses, crystals and test points. It prints how many
 - chip pins that have no rating here and sit on a net below 6 V. It prints how many
 - negative voltages, and spikes nobody wrote down
 - the distance between copper areas or contacts
-- whether the written voltages are true. A person has to read those
+- whether the written voltages and times are true, or really the worst case. A person has to read those
