@@ -142,7 +142,8 @@ The THR 10-4811WI has pins and no screw holes. Proposal, by hand, nothing built:
 - **Distances:** 48 V copper at least 3 mm from posts, walls and 5 V copper. 5 V copper at least 2 mm from posts and walls: pin 4 is the closest, about 2.6 mm from pad to post. No copper under the module (maker's sheet). Pins 3 and 6 get a pad and nothing else.
 - **Wires** are soldered to the carrier's far side and tied to it next to the joint. Edges they pass get a grommet. The thermal fuses' plug is reachable with the lid off.
 - **Height:** about 18 mm from the outside of the sheet to the top of the carrier, 30 mm available.
-- **Open, brake:** the module has ferrite cores inside. For a coil that is magnetic material like steel, and the coil's field reaches the module too. So brake's 10 mm rule may apply to the module itself, not only to screws.
+- **Module and brake's coils:** the module has ferrite cores, which to a coil are magnetic material like steel. brake's estimate, nothing measured: the coils end at z 240, 8 to 10 mm below the module (6 with tolerance), which changes them by well under 1 %. Their field at the module is 2 to 3 mT at 25 A. **The stack stays this way up.** The other direction matters more: brake keeps its measuring resistors and their wires at least 15 mm from the module and hears it if the module moves lower or further over the brake board. Planned: x -60 to -34, y -28 to 23, long side along y
+- **Turning the stack over wouldn't cool the underside much:** the tray's walls conduct at about 0.5 K/W from top to bottom, so at 12 W it's 3 to 6 K
 - **Check at assembly:** module can't be moved by hand, pad squeeze worked out from the measured gap, no contact between any pin and the tray (more than 10 megohm, before the wires go on).
 
 ### The tray carries up to 12 W for good
@@ -549,7 +550,7 @@ The stop chain doesn't use this 5 V (audit read it in nerv's Loon). Panel, light
 - [ ] Bench, in the real tray: 3, 5, 10 and 14 W for good or until the cut, 50 W for 0.3 s; the module's case at 85 °C of air and 0.48 A (the maker's curve is for free air); output shorted and half shorted for an hour; start at the lowest battery voltage
 - [x] Source for the protection board, schematic only
 - [ ] Bench: the module's own peak when 0.14, 0.2 and 0.28 A go off, and when it starts (its sheet doesn't name an overshoot), cold and warm. By hand up to 5.22, 5.25 and 5.29 V
-- [ ] **Before layout (audit):** derating curve of the THR 10-4811WI, from another source or Cam's download list; multisim's start of this module against the 48 V limiter; audit's yes to "How the module is held", brake's answer about its ferrite cores
+- [ ] **Before layout (audit):** derating curve of the THR 10-4811WI, from another source or Cam's download list; multisim's start of this module against the 48 V limiter; audit's yes to "How the module is held"
 - [ ] **Bench (audit): crowbar fired, module on, hottest chest air, 2 hours.** No part, wire or plastic above its rating
 - [ ] audit: the 5 V cut-off, its stay-off and its test, new on 2026-12-22
 - [ ] Bench: steps to 6, 7 and 23 V at the module's wires, highest voltage at the panel under 6.5 V (audit)
