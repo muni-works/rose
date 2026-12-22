@@ -1384,6 +1384,20 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
   - nerv shows from the fuse's sheet that the 1,000 A hold for DC at 50.4 V with this circuit's inductance, 0.3 to 3 µH (estimated).
 - **The pack's own main fuse is now the MEGA 70 V, 100 A,** not the BF1: 24,000 A²s typical (sheet) instead of 42,500. By that it melts after about 40 ms at 775 A and 0.23 s at 320 A. The 24,000 are typical: nerv's fuse opens first only if its whole clearing I²t stays well under the MEGA's **lowest** melting value, which the sheet we have doesn't give. With our FETs failed closed it then has to break the full current alone.
 - **Our own trip, if it works** (195 to 207 A, only drawn, not on the board yet): open after about 8 µs and 730 A at worst with 0.3 µH and 50 mΩ, about 22 µs and 300 A with 3 µH and 65 mΩ. By hand, 2 µs for the gates assumed. With 3 µs for the gates and the slowest comparator about 10.5 µs and 830 A (audit).
+- **multisim, 2026-12-22, a short behind nerv with the AFE dead: our own trip alone ends it in all 24 runs that gave a result** (board `c908f2a8`, rose#95 `db718b1`, `hv_c908f2a8_short_577_840A.txt`). Slowest FET, 207 A unless noted, 85 °C, whole loop 60 to 87 mΩ, from 28 A. Predicted, nothing measured.
+
+  | loop | peak | current gone after | `Q5`: energy, share of its limit |
+  |---|---|---|---|
+  | 60 mΩ, 0.3 µH | 602 A | 15.4 µs | 34 mJ, 0.56 |
+  | 60 mΩ, 1 µH | 399 A | 13.2 µs | 11 mJ, 0.37 |
+  | 60 mΩ, 3 µH | 285 A | 21.5 µs | 5 mJ, 0.26 |
+  | 87 mΩ, 0.3 µH | 494 A | 12.5 µs | 27 mJ, 0.46 |
+  | 87 mΩ, 3 µH | 272 A | 22.8 µs | 5 mJ, 0.25 |
+
+  - **840 A is never reached,** the trip is faster: 603 A at most. By hand we had the peak too high and the time too short.
+  - **Not a clear pass at 0.3 µH.** The 0.56 treats the whole energy as one pulse at the highest power. The engine's stricter count gives **1.12 to 1.56 at 85 °C, over the limit,** 0.89 with 2 nH in each shunt, and 0.65 at 25 °C. Our mark is 0.7. At 1 and 3 µH it stays at 0.59 or less. audit has to say which count holds. **Until then this isn't solved.** `Q5` carries the current alone for 6 to 10 µs at up to 79 V; faster gates would help most.
+  - **Not shown:** that it stays off afterwards, above 85 °C, and from exactly 0 A (12 runs without a result; from 0.5 A it passes with 581 A, 13.7 µs).
+  - **A gap: nerv's breaker with only its shared gate line broken stays half on, 10 to 90 A for 0.1 to 0.5 ms. Neither our own trip (from 193 A) nor the AFE's short-circuit trip (from 136 A) sees that.** Ours acts once nerv's transistor has run away and about 200 A flow. With the gate itself open it stays fully on, up to 771 A if nobody ends it: that's the case in the table.
 
 **Plug opens for a moment under load and closes again:**
 - **nerv's surge of 284 A (300 µs break, 28 A, 300 µF) trips the pack,** its surge of 206 A probably doesn't; figures from nerv's real curves further down. Then the pack stays off until the whole start-up test. 75 to 96 A don't trip it.
