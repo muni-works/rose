@@ -39,10 +39,11 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | Both blowers starting or stuck, both at their limiters | up to 0.48 A |
 | Capacitors charging when the 5 V arrives (99 uF, at most 109 uF; nerv allows 120 uF) | up to nerv's full limit |
 
-- **nerv's limit has to go up.** Today (R263 66.5k) it limits from 0.35 A up, so one shorted blower could take this whole board down. **Proposed to nerv: 44.2k, 0.53 to 0.66 A,** about 10 % above the highest 0.48 A. Accepted by the coordinator on paper, audit checks it. nerv changes it only together with the converter.
+- **nerv's limit has to go up.** Today (R263 66.5k) it limits from 0.35 A up, so one shorted blower could take this whole board down. **Proposed to nerv: 44.2k, 0.53 to 0.66 A,** about 10 % above the highest 0.48 A. Accepted by the coordinator on paper, audit checks it. nerv: right by calculation, but **not with today's converter,** so R263 stays 66.5k for now and the two blowers can't run on it yet.
   - **What the limits include:** TI's lowest and highest values over temperature and between chips, plus 1 % for the resistors.
   - **What they don't include:** the 0.07 A for lights, sounder and chips is an estimate without a tolerance. It may grow to about 0.12 A before the two limits meet. To be added up from the sheets once the lights are chosen, then measured.
-- **nerv's converter has to deliver more** than today's 1.04 A: at least 1.08 A for the 20 % reserve the coordinator wants, and 1.21 A so that a short in this board's cable can't pull down nerv's whole 5 V. The coordinator wants it designed for the 1.21 A, or for 1.73 A if one bigger part covers that with little extra area. nerv decides.
+- **nerv's converter has to deliver more** than today's 1.04 A: at least 1.08 A for the 20 % reserve the coordinator wants, and 1.21 A so that a short in this board's cable can't pull down nerv's whole 5 V. The coordinator wants it designed for the 1.21 A, or for 1.73 A if one bigger part covers that with little extra area.
+- **nerv recommends a second small 5 V converter only for this board. Not decided, the coordinator decides.** A short here then can't touch the processor's 5 V, and the main converter keeps its signed calculations. It needs its own protection so that 48 V never reaches this board, and the board space is tight. From this board's side: at least 0.58 A for the chosen pair (0.48 A plus 20 %), 1.07 A for the stronger pair (0.89 A plus 20 %). If it comes, nerv's limit, the highest voltage and the start-up below have to be redone.
 - **A second light at the front** isn't in these sums.
 - **The stronger blower pair (0.30 A each) would need changes:** limiters 73.2k (0.32 to 0.41 A), up to 0.89 A for this board, nerv's converter at least 1.73 A. The single 5 V pin of J5 has to be checked for that.
 
@@ -116,7 +117,7 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 
 **Switching off, accepted by the coordinator, not programmed:** hold the button for 3 s. The robot puts its feet side by side, sits down, switches the motors off, then the head shuts down. Letting go earlier cancels it. If it can't sit, it holds and calls for help. There's no hard cut after a longer hold; the stop button is there for that. nerv itself stays on until the pack is off. Printed next to the button, proposed: "HOLD 3 S TO SIT DOWN AND SWITCH OFF".
 
-**A short press while the motors are enabled must do nothing** (coordinator). nerv has drawn the circuit for it: then a press does nothing, even with a brake board fault or the pack above 51.8 V. **Not in a pushed commit yet, not signed by audit, not tested.** On the board as it was before, a press with a brake board fault stops the robot at once and it drops. So until audit has signed and the bench has shown it, the robot runs only under the overhead support and the warning stays on the panel.
+**A short press while the motors are enabled must do nothing** (coordinator). nerv has drawn the circuit for it: then a press does nothing, even with a brake board fault or the pack above 51.8 V. **Drawn in nerv `6d532348`, not signed by audit, not tested.** It ignores a press only while both stop latches are armed. On the board as it was before, a press with a brake board fault stops the robot at once and it drops. So until audit has signed and the bench has shown it, the robot runs only under the overhead support and the warning stays on the panel.
 
 Decided: these six codes and no display. The "what to do" texts are proposed. If a step doesn't help, the head's message names the exact reason.
 
@@ -172,7 +173,7 @@ Agreed with the coordinator. None of it is written yet.
 - **Why 10 s:** walking without a fan, the chest air takes roughly 2 to 7 minutes from 43 to 50 C. rose has checked the sum. With loaded RS02 arms held out it's about half a minute, and air near the hot rails could pass 50 C almost at once. So the 10 s must not be stretched.
 
 ## To be solved before walking without the support
-- **The new power button circuit on nerv,** so that a press can't stop the robot while the motors are enabled: in a commit, signed by audit, shown on the bench.
+- **The new power button circuit on nerv,** so that a press can't stop the robot while the motors are enabled (drawn in `6d532348`): signed by audit, shown on the bench.
 - **No audible warning when head and panel are both gone.** Accepted for now, because the robot only walks with the overhead support and a person at the stop button.
 - The head's speaker warning needs nogn, which isn't built yet.
 
@@ -184,7 +185,7 @@ Agreed with the coordinator. None of it is written yet.
 - [x] The firmware duties above in FIRMWARE.md (99c75334)
 
 - [ ] R263 for this board's limit, 44.2k proposed, start-up checked again
-- [ ] Converter: at least 1.21 A
+- [ ] Second converter for this board, or a bigger main one (at least 1.21 A): coordinator decides
 
 **From audit**
 - [ ] A shorted blower, a shorted plug or a broken return wire must not disturb the power button, the stop contacts or the lights
