@@ -1047,3 +1047,14 @@ Both chest gaps for a whole hand, tolerance 3.3 (with rose's skin). Needed after
 - **gryp's newest heights at 47 visible:** edge 4, skirt rim 5, collar 6.5, cap 7, base 56 (lid over the motor 3 to 3.5 mm). Rear hard end 20 instead of 22.5 until the neck is chosen, about 27 after tolerance, enough for fingers only.
 - **Overspeed sensor (audit, nerv):** room inside the wire loop, r 8 and 5 deep, 8 if the friction ring has a hole of 17 or more.
 - **Overspeed sensor, told nerv:** magnet, gap, chip and board need about 5.5 mm by hand, 5 are there for certain, 8 with a hole of 17 in the friction ring. Flat cable only. Nearest magnets: nod motor about 10 mm (its stray field to be measured on a real one), fan motor 30 to 35, speaker 50. Steel right beside it: bearing and ring spring.
+
+**Correction, torque at the nod axis in any position (`lying.rs`, nothing weighed). The "0.53 with, 0.22 without the cell" above compared a heavy head with an expected one and is wrong:**
+
+| Nodding part | Light | Expected | Heavy |
+|---|---:|---:|---:|
+| With tray, gas way and cell | 685 g, 0.31 Nm | 916 g, **0.40** | 1,250 g, 0.54 |
+| Without them | 493 g, 0.18 | 676 g, **0.24** | 930 g, **0.32** |
+
+So the cell's parts make 0.16 to 0.22 Nm. **Without the cell 0.3 is likely met, not certain.** The counterweight of 660 g was wrong too: for the heavy head about 2 kg (hart is right), for the expected one about 850 g.
+
+**Cover and a falling head (hart):** 0.13 to 0.25 J need 7 to 13 mm of travel at 20 N, about 3 are there. A 55 mm neck with the base kept at 56 instead of 48 would give the cover about 8 mm more. Not checked.
