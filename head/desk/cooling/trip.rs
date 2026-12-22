@@ -1,0 +1,2 @@
+// inside air temperature at the moment the shell's outside reaches 48 C, for heat q flowing into skin area a (fan stopped, room 35)
+fn main(){for (n,a,w,ps) in [("mini",0.046f64,0.0024f64,[13.0f64,26.,33.]),("pro",0.097,0.0024,[16.,34.,54.])]{for q in ps{for h in [10.0f64,14.,18.]{let f=q/a;print!("{n} {q} W into shell, inside film {h}: air {:.0} C | ",48.+f*w/0.2/2.+f/h)}println!()}for h in [10.0f64,14.]{let f=10.5*13.;println!("{n} slowest case (steady, just reaching 48): air {:.0} C",48.+f*w/0.2+f/h)}}}
