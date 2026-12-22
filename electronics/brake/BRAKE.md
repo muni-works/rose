@@ -141,7 +141,8 @@ CSD19532Q5B, 100 V. While braking 5.5 W conduction plus up to 3.6 W switching at
 | at the far end of 20 cm of wire | 124 A | 2.6 us |
 | at the pads, without the choke, X ignored | 1,500 A | |
 
-- **X takes less than Y: IR allows 140 A pulsed.** With 10 V on the gate it passes about 102 A at 50 V (112 with the highest Zener) and then has nearly the full bus across it: 6 to 7 mJ, chip about +15 K. That's IR's typical curve (fig. 3), the sheet gives no maximum. With 12 V it would be 140 A. multisim checks whether the falling drain pushes the gate higher for a moment.
+- **Y ends the short, alone. After a hard short X may be dead, also stuck on** (audit). Even without any limit from X, Y sees at most 312 A of its 400. After any short-circuit trip nerv doesn't arm until the whole self-test has passed, X alone included.
+- **X takes less than Y: IR allows 140 A pulsed.** What follows is a bonus and not counted on. With 10 V on the gate it passes about 102 A at 50 V (112 with the highest Zener) and then has nearly the full bus across it: 6 to 7 mJ, chip about +15 K. That's IR's typical curve (fig. 3), the sheet gives no maximum. With 12 V it would be 140 A. multisim checks whether the falling drain pushes the gate higher for a moment.
 - TI allows 400 A pulsed in Y. What flows is about 0.02 A2s and warms neither copper nor wires noticeably. The choke then returns about 8 mJ through D35/D38.
 - **The choke isn't chosen, and the demand on it stays,** although X limits as well: X's limit is only a typical curve. Without both, 1,500 A would flow, far over the 400 of Y. No part before the maker's curve up to 310 A is in hand. It must keep 0.2 uH at 310 A and be at most 6 mm high. Coilcraft's sheet can't be downloaded automatically.
 - **Normal switching doesn't trip it:** with a shunt of 5 nH 71 mV arrive behind the filter, it trips at 79 to 86. Distributors give 0.5 to 5 nH for the WSK series, Vishay's own sheet is missing. **To be measured on the bench before the first run.**
@@ -193,6 +194,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 | One freewheel diode open | 0.4 mJ per switching go into Y instead, 1.3 J in a fall at 15 kHz, 2.7 J at 30 kHz. TI allows 274 mJ in one pulse | self-test, after step 4 |
 | **D311 or D511 open** | the gate of X gets more than the 20 V it takes and breaks: that channel is dead or X is stuck on. Y still decides | self-test, or at rest |
 | Cut-off trips wrongly | **robot falls.** Needs one failed part: a stuck light, U21, Q1 or C18 open. **Accepted by nerv on 2026-12-22 for everything in the overhead support only.** For walking without it the coordinator decides | nerv, before arming |
+| One of the two 10k in front of the light shorted | 5.4 mA through the light (50 allowed), 0.29 W in the other 10k, an 0805, for as long as the resistor is live. Fine for a fall (audit) | not found |
 | Light sensor slower than 60 us | less than 250 J pass, at 150 us only about 100 J | bench, before the first run |
 | Test amplifiers' supply gone | both channels lose their test reading at once | self-test: both failed |
 | Ground of J1 open | before arming 0.27 V across R16. While running, D2 and D3 carry the current through J2, **for one event.** S5BC: 100 A for 8.3 ms, 1.15 V at 5 A (Diodes DS16007) | U20, before arming |
@@ -228,7 +230,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 |---|---|
 | Polarity | 0 backwards, 19 diodes undecided |
 | Supply parts | 0 wrong, 5 of 21 chips partly checked, 16 without a rule |
-| Voltage (`brake.volts.json`) | 0 over, **55 parts not checked,** mostly without a rating in the shared list. **D311 and D511 are among them:** these Zeners hold the gate of X at 10 V and conduct on purpose. The 12 V type was marked red for that, the 10 V type isn't in the list, so this is no pass |
+| Voltage (`brake.volts.json`) | 0 over, **55 parts not checked,** mostly without a rating in the shared list. **D311 and D511 are among them:** these Zeners hold the gate of X at 10 V and conduct on purpose. The 12 V type was marked red for that, the 10 V type isn't in the list, so this is no pass. audit checked both by hand on 2026-12-22 and agrees, for the BZT52C10 with 2.2k only |
 | Bridges (`brake.bridges.json`) | 40 of 40 answered by the designer. U20, the diodes, J7 and the capacitors: see the table of failures |
 
 ```
