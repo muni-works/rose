@@ -1,8 +1,8 @@
 # Pack plug `J1`: pack voltage on the CAN lines
 
-Joint proposal of hart and nerv, version 1 (2026-12-22). **This is the only valid text; messages before it don't count.**
+Joint proposal of hart and nerv, version 2 (2026-12-22). **This is the only valid text; messages before it don't count.**
 
-**Status: proposal.** nerv still has to agree to the fuses. After that audit checks it, then the Coordinator decides. Nothing is drawn, simulated or measured. All figures are from the makers' sheets or calculated by hand. `J1` stays "not safe" until audit has read both boards' drawings.
+**Status: proposal.** hart and nerv agree. audit checks it next, then the Coordinator decides. nerv's open points 1 and 2 are not solved. Nothing is drawn, simulated or measured. All figures are from the makers' sheets or calculated by hand. `J1` stays "not safe" until audit has read both boards' drawings.
 
 ## The problem
 
@@ -13,13 +13,13 @@ Joint proposal of hart and nerv, version 1 (2026-12-22). **This is the only vali
 ## What the parts have to stand (audit)
 
 - **Up to 58.1 V, lasting: the CAN chips survive.** A full pack is 50.4 V. 58.1 V is the brake voltage if nerv's `Q1` has shorted and hart's FETs are off.
-- **Spikes above a chip's limit may kill it, but safely:** nothing burns, and no pack voltage reaches hart's logic, nerv's CAN controller or the 3.3 V. The peak isn't known. hart's TVS on plus starts at about 64 V and holds up to 93.6 V.
+- **Spikes above a chip's limit may kill it, but safely:** nothing burns, and no pack voltage reaches hart's logic, nerv's CAN controller or the 3.3 V. The peak isn't known. hart's TVS on plus starts at about 64 V and holds up to 93.6 V; inside nerv, spikes reach about 95 V for around 10 µs (nerv, calculated). Whether that shows at the plug, multisim has to say.
 
 ## nerv
 
 | | Proposal |
 |---|---|
-| CAN chip | TCAN1042HGV instead of the TCAN1044AV (`U31`): ±70 V per line and between the lines |
+| CAN chip | TCAN1042HGV-Q1 instead of the TCAN1044AV (`U31`): ±70 V per line and between the lines. Only the -Q1 sheet gives the second figure |
 | Clamp `D6` | removed. Nothing to ground that conducts below 70 V |
 | Dead chip | one small fuse in each line. nerv's ground is pack minus, so nothing else limits the current. Without `D6` a shorted chip draws 0.30 A (36 V) to 0.42 A (50.4 V) through a terminator, enough to open it |
 | Fuse part | open. DC rating above the peak at the plug, breaking current by the maker's sheet, carries the bus current for good. Ask kore, who has searched for small 125 V DC fuses |
@@ -44,8 +44,9 @@ Joint proposal of hart and nerv, version 1 (2026-12-22). **This is the only vali
 
 ## Open
 
-1. nerv: a half-dead `U31` that draws less than its fuse needs.
-2. nerv: what a dead `U31` passes to the CAN controller `U20` and the 3.3 V.
+1. **nerv, half-dead `U31`** that draws less than its fuse needs: at 58 V, 60 mA is already 3.5 W in the chip. Neither fuse nor firmware helps.
+2. **nerv, what a dead `U31` passes on:** its supply pins sit directly on +5V and +3V3. Until the fuse opens, pack voltage can get there and into `U20`; +3V3 also feeds the processor and latch 1. Latch 2 has its own supply. `J1` stays "not safe" until this is answered.
+   - **Option for 1 and 2 (hart, not agreed):** an isolated CAN chip on nerv too, with the same 10 kΩ and 10 nF from its CAN ground to nerv's ground. A dead chip then gets under 0.1 W, pack voltage stays behind the isolation, and the line fuses could go. Costs space, and multisim has to check the bus with both grounds behind 10 kΩ.
 3. If hart's 10 kΩ breaks open, CAN may go on working and nobody notices. That is on the safe side.
 4. The CAN chips' own current above 40 V: TI gives no figure.
 5. Which XT90 contacts mate first. The Amass sheets we have don't say.
