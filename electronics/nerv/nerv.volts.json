@@ -4341,9 +4341,9 @@
   {
    "a": "FT1_IP",
    "b": "FT1_P",
-   "high": 0.5,
-   "fault": 1.5,
-   "why": "the other way: a conducting diode or ohms"
+   "high": 0.1,
+   "fault": 0.7,
+   "why": "in use: 39 mV over the 10 ohm at 58 V, plus the shunt with 20 A flowing back. While the breaker opens, the shunt's inductance (up to 5 nH) lifts it further, held by the chip's own diode through 1k: current to be shown under 10 mA, OPEN"
   },
   {
    "a": "FT1_P",
@@ -4355,9 +4355,9 @@
   {
    "a": "FT1_TH",
    "b": "FT1_P",
-   "high": 0.5,
-   "fault": 1.5,
-   "why": "the other way: a conducting diode or ohms"
+   "high": 0,
+   "fault": 0.7,
+   "why": "in use 0.1 V below. 10 ohm supply resistor open: the chip's own diode carries part of the 5 V supply's current, 6.6 mA at most at 95 V"
   },
   {
    "a": "HS_SNSP",
@@ -4537,9 +4537,9 @@
   {
    "a": "FT2_IP",
    "b": "FT2_P",
-   "high": 0.5,
-   "fault": 1.5,
-   "why": "the other way: a conducting diode or ohms"
+   "high": 0.1,
+   "fault": 0.7,
+   "why": "in use: 39 mV over the 10 ohm at 58 V, plus the shunt with 20 A flowing back. While the breaker opens, the shunt's inductance (up to 5 nH) lifts it further, held by the chip's own diode through 1k: current to be shown under 10 mA, OPEN"
   },
   {
    "a": "FT2_P",
@@ -4551,9 +4551,9 @@
   {
    "a": "FT2_TH",
    "b": "FT2_P",
-   "high": 0.5,
-   "fault": 1.5,
-   "why": "the other way: a conducting diode or ohms"
+   "high": 0,
+   "fault": 0.7,
+   "why": "in use 0.1 V below. 10 ohm supply resistor open: the chip's own diode carries part of the 5 V supply's current, 6.6 mA at most at 95 V"
   },
   {
    "a": "FT2_SP",
@@ -4723,5 +4723,15 @@
    "fault": 90,
    "why": "1 M takes the rest"
   }
- ]
+ ],
+ "floats": {
+  "U73": {
+   "from": "V-",
+   "why": "5 V supply of the fast trip, hangs below the pack side of its shunt"
+  },
+  "U76": {
+   "from": "V-",
+   "why": "5 V supply of the fast trip, hangs below the pack side of its shunt"
+  }
+ }
 }
