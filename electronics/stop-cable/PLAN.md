@@ -122,7 +122,7 @@ Pressed must read both contacts open, released both closed. If only one changes,
 - **The printed wall is 3 mm thick and curved** there, so it needs a flat pad.
 - **Board:** 40 x 20 mm, two 2.7 mm holes in the middle of the short sides, 33 mm apart (provisional). Parts face the plate. Board top 5.7 mm from the plate, which leaves 3 mm of air above the tallest part and 6.1 mm between board and battery. If the bench shows too much heat, the posts can be 2 mm longer.
 - **Hot parts** at least 3 mm in from the board's edge and from the posts.
-- **Plate joined only to the robot's metal frame,** by a wire or screw contact. No connection to ground here, not even through a resistor: the whole robot has one tie between metal and battery minus, on nerv, where the frame's voltage is measured. A chafed STOP_NC wire then still meets only a high resistance. The board's ground must not touch the posts.
+- **Plate joined only to the robot's metal frame,** by a short wire to the rail beside it: ring lugs, each on its own screw with a toothed washer, on bare metal. The plate's own screws don't count as contact. The wire is long enough to take the plate off, or has a plug. No connection to ground here, not even through a resistor: the whole robot has one tie between metal and battery minus, on nerv, where the frame's voltage is measured. A chafed STOP_NC wire then still meets only a high resistance. The board's ground must not touch the posts.
 - **The plug's shell is aluminium,** and its halves connect when mated (ODU). The fixed half sits on the support frame, so the shell belongs to that frame, never to the shield or the robot.
 - **Wires behind the clamp:** 10 mm of slack, rubber or plastic bush, at least 5 mm bend radius (assumed). At most 1.33 mm thick, from the cable's 3.2 mm inner diameter; the 0.8 mm jacket is a retailer's figure.
 
@@ -131,9 +131,10 @@ Pressed must read both contacts open, released both closed. If only one changes,
 2. **48 V:** 50.4 and 60 V on each wire. Press the button with the voltage still connected, and measure the opened fuse's resistance at 60 V. Afterwards check the clamp and nerv's supplies.
 3. **48 V through a weak contact:** just below and just above what opens the fuse. Measure how hot the resistor and the clamp get, and what distance to the printed wall that needs.
 4. **Strain relief:** 142 N for 1 minute, straight out, up and sideways. The jacket moves less than 1 mm and the wires stay slack.
-5. **Stop time** for each contact alone.
-6. **Contact resistance** of the real button at 5 V, 2 mA.
-7. **Sideways pull on the robot** from the hanging cable, at rest and swinging.
+5. **Plate contact:** under 0.1 ohm from plate to rail and from plate to nerv's tie point, before and after the pull test.
+6. **Stop time** for each contact alone.
+7. **Contact resistance** of the real button at 5 V, 2 mA.
+8. **Sideways pull on the robot** from the hanging cable, at rest and swinging.
 
 ## Needed before drawing
 **From nerv**
@@ -150,7 +151,8 @@ Pressed must read both contacts open, released both closed. If only one changes,
 - [ ] Place for the protection board, 40 x 20 mm and at most 5 mm high, directly behind the cable's hole. The area fits in today's chest
 - [x] An opening of 44 x 24 mm: fits on paper in today's chest
 - [ ] Strength of plate, strips and wall at 142 N in all three directions
-- [ ] Connection from the cover plate to the metal frame: wire or screw contact, and where
+- [x] Connection from the cover plate to the metal frame: wire to the rail
+- [ ] Contact from the rail to nerv's one tie, planned with nerv in the chest drawing
 - [x] Wall thickness: 3 mm
 - [ ] How a hand reaches the plug at nerv with the chest closed
 - [ ] Route and length of the lead to nerv
