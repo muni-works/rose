@@ -509,7 +509,7 @@ By hand, under the 90 V limit; multisim gets 57 to 64 V by formula. Below 30.4 V
 
 multisim's blind test (2026-12-22): its tool caught 4 of 10 planted faults, gave up on 1 and missed 5, with no false alarms. **So a pass from it approves nothing.** These are the kinds of fault it missed. No order before every row has two readers, and the last row a meter.
 
-First reader: the hart worker, 2026-12-22. Read from KiCad 10.0.9's netlist of the committed schematic (111 pins, none wrong) against the makers' data sheets. **Second reader: nobody yet; the Loon audit is asked.** This covers the schematic only. The board file is older and has to be read again after the re-route.
+First reader: the hart worker, 2026-12-22. Read from KiCad 10.0.9's netlist of the committed schematic (111 pins, none wrong) against the makers' data sheets. **Second reader: the Loon audit (loon-sot), 2026-12-22**, at 7abf814 plus the two changes in e6d4abf. It agrees with every "right". It didn't have the makers' sheets for the zeners (BZX384, BZT52), MMBT5401/5551, BAS21, BAT54S, ES1D and 1N4148WS, so those rest on one reader. This covers the schematic only. The board file is older and has to be read again after the re-route.
 
 | what | as drawn | checked against | result |
 |---|---|---|---|
@@ -524,6 +524,7 @@ First reader: the hart worker, 2026-12-22. Read from KiCad 10.0.9's netlist of t
 | **Latch divider** | `R88` 470 kΩ, `R89` 30 kΩ: 3.0 V at 50.4 V, 4.9 V at the 82.4 V clamp | RP2350: 5 V tolerant when powered | right |
 | **5 V feedback** | `R92` 316 kΩ, `R93` 100 kΩ: 4.99 V | LM5164: 1.2 V reference | right |
 | **`PACK`, `LD`, `DSG` pins in a spike** | 10 kΩ and 68 V zeners; for `DSG` 1 kΩ and a 75 V zener | 85 V limit, P+ up to 93.6 V | `PACK`, `LD` right. **`DSG` failed, now fixed:** `D18` is an SMF60A instead of the 75 V zener, see below |
+| **`PACK`, `LD`, `DSG` pins with P+ below B−** | 10 kΩ into the 68 V zeners' forward direction; `DSG` through `R78` and `Q21` | the pins allow −0.3 V. After a short, `D25` lets P+ dip to −2.6 V (multisim, simulated) | **open, probably fails:** a zener's forward drop is about 0.6 V. Estimated here, not simulated; pin voltages asked of multisim |
 | **Supply feeds** | AFE: `D7`, `R23` 100 Ω. Buck: `D10`, `R90` **4.7 Ω, not kΩ**. Backup chip: `R26` 300 Ω. 5 V → `REGIN` and `BREG` | about 0.25 V lost in `R90` at full load; 85 V limit on the AFE and backup chip against the 82.4 V clamp | right, with only 2.6 V to spare |
 | **Unplug line `S3`** | 10 kΩ, then `Q23` (gate on +3.3 V, source on the chips' pin), then `D24` | pack voltage on `S3` when P− opens first | **failed, now fixed** with `Q23`, see below |
 | **XT30(2+2), head pack side and robot** | which contact is +, and the CAN_L / CAN_H order | Amass's sheets and photos have no marks; + follows from the shell's shape | **needs a meter on a real mated pair before any order.** The Coordinator will ask Cam once the plugs are here |
@@ -543,6 +544,7 @@ First reader: the hart worker, 2026-12-22. Read from KiCad 10.0.9's netlist of t
   - **Heat:** at 1 mA, the current its voltage is specified at, 0.06 W. That warms it by about 14 °C, which raises its voltage again.
   - **Reading error:** the current returns to B−, ahead of the shunts, so the current reading doesn't see it. That is at most 1 mA missing from the count.
   - **Not known:** how much current the chip's charge pump can give; TI doesn't say. If it is less than the clamp takes, the pin settles at the clamp's voltage, which is the case above.
+- **To check on the bench:** `DSG` at −20 °C with a full pack: at least 10 V above the pack, FETs fully on.
 - multisim's short-circuit runs reach 66.7 V at most. They don't include a long overvoltage on the bus, which is the case above.
 - `D17` on the charge side can stay: that rail is clamped at 82.4 V.
 
@@ -568,7 +570,7 @@ Every symbol and footprint we drew, on both boards, against the maker's datashee
 | LM5164DDAR | HV | KiCad library symbol and `Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias` | 8 pins and pad match. Land changed to TI's size (2.95 × 4.9 mm pad, 2.71 × 3.4 mm opening) after the Loon audit | TI SNVSAU4D |
 | R_2512_Kelvin | HV | footprint | not checked against the shunt's datasheet: no exact shunt part chosen | – |
 | M5_Lug, Busbar_BB1..BB4 | HV | footprint | our own metalwork, no datasheet; being redrawn with the lug layout | – |
-| ST HU3PAK (`D25`) | HV | footprint `ST_HU3PAK` | drawn from ST's land. Record in `lib/D25_STPST80H100_pins.md`, **waiting for a second check** | ST DS14555 |
+| ST HU3PAK (`D25`) | HV | footprint `ST_HU3PAK` | drawn from ST's land. Record in `lib/D25_STPST80H100_pins.md`, second check by the Loon audit, 2026-12-22: right | ST DS14555 |
 | Fab_Note, HV_Power_Keepouts | HV | footprint | no pins | – |
 | TDSON-8-1_GSD | HV | footprint | not used any more; remove | – |
 | BQ7718 | LV | symbol | matches | TI SLUSAX1L |
