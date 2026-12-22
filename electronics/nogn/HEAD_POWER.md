@@ -1,0 +1,201 @@
+# Head power: bigger feed or power cap
+
+Numbers for Cam's decision, 2026-12-22. Copper targets are in [POWER_COPPER.md](POWER_COPPER.md).
+
+Labels: **[D]** datasheet, **[C]** calculated, **[E]** estimate. **Nothing is measured, bought or tested.**
+
+## Short version
+
+- **Direction (2026-12-22): 3 A, option B below.** nerv reports this from the coordinator, with the contact design in rose#70. Nothing is approved for order.
+- **At 3 A, the 48 V feed covers every mode at any pack voltage.** Charging at full load would then hit the 12 V converter instead: it needs 90 W, and the converter is designed for 60 W and limits near 84 W.
+- **At today's 1.5 A limit, 40 W mode fits only part of a discharge.** A board at the low end of tolerance (1.37 A) runs it for about 60 % at a realistic load, and never at the worst case. 25 W mode fits throughout at a realistic load.
+- **JST GH has to go at `J15` and `J800` either way.** It is rated 50 V **[D]**; a full pack is 50.4 V, and nerv expects up to about 55 V on regen.
+- **The present chuk has one 48 V pin.** Mill-Max's current 0906 sheet says 8 A at 30 °C rise, 6.4 A derated, in free air **[D]**. An older distributor copy says 2 A, which gryp took as about 1 A worn. The 0.85 A column below covers that worst reading. Either way, one open pin cuts head power.
+
+## Loads
+
+Converters assumed 93 % each **[E]**. "Realistic" means sustained use, not a measurement.
+
+| Load | Worst case | Realistic | Basis |
+|---|---|---|---|
+| Orin NX module | 40 W | 40, 25, 20 or 15 W by mode | [E] NVIDIA's datasheet not read |
+| Speakers | 6.7 W | 1.5 W | [E] both |
+| Fan | 1 W | 0.5 W | [E] both |
+| Mic array | 1 W | 1 W | [E] both |
+| Hub, Ethernet, deserializer, sensors, CAN | 3 W | 2.5 W | [E] both |
+| NVMe SSD | 5 W | 2 W | [E] both, no drive chosen |
+| Wi-Fi, AX210 | 2 W average, 5 W peak | 1.5 W | peak [D], averages [E] |
+| Two GMSL2 cameras | 2.5 W | 2.5 W | [D] TechNexion part; e-con, our vendor, publishes none found |
+| Head pack charging | 24 W, only when allowed | 0 W | [D] 2 A limit |
+
+Input power at 48 V **[C]**, not charging:
+
+| Module mode | Worst case | Realistic |
+|---|---|---|
+| 40 W | 70.6 W | 59.3 W |
+| 25 W | 53.2 W | 42.0 W |
+| 20 W | 47.4 W | 36.2 W |
+| 15 W | 41.7 W | 30.4 W |
+
+A Wi-Fi peak adds about 3.5 W. Charging adds about 26 W, so the 40 W worst case becomes 96 W.
+
+## Power available against pack voltage
+
+Watts at the head's input **[C]**. The eFuse limit is 1.37 A minimum, 1.5 A typical and 1.64 A maximum, including the resistor's 1 % **[D]**.
+
+"Discharge used" is the share of charge already drawn, full to 36 V (3.0 V per cell). It comes from the Molicel P50B 0.2C curve **[D]**, read off the published graph, so allow a few percent.
+
+| Pack | Discharge used | 0.85 A, protects a worn pin | 1.37 A | 1.5 A | 1.64 A | 3 A |
+|---|---|---|---|---|---|---|
+| 50.4 V | 0 % | 43 | 69 | 76 | 83 | 151 |
+| 48.0 V | 19 % | 41 | 66 | 72 | 79 | 144 |
+| 45.6 V | 41 % | 39 | 62 | 68 | 75 | 137 |
+| 43.2 V | 62 % | 37 | 59 | 65 | 71 | 130 |
+| 40.8 V | 79 % | 35 | 56 | 61 | 67 | 122 |
+| 38.4 V | 91 % | 33 | 53 | 58 | 63 | 115 |
+| 36.0 V | 100 % | 31 | 49 | 54 | 59 | 108 |
+
+## How much of a discharge each mode covers
+
+**[C]**, robot idle. Walking at 5 A lowers the pro pack's voltage by about 0.8 V (157 mΩ, hart's provisional estimate), which takes up to 8 points off.
+
+| Module mode, load | 0.85 A | 1.37 A | 1.5 A | 1.64 A | 3 A |
+|---|---|---|---|---|---|
+| 40 W, worst case + charging | 0 % | 0 % | 0 % | 0 % | feed 100 %, 12 V converter too small |
+| 40 W, worst case | 0 % | 0 % | 26 % | 63 % | 100 % |
+| 40 W, realistic | 0 % | 60 % | 86 % | 99 % | 100 % |
+| 25 W, worst case | 0 % | 89 % | 100 % | 100 % | 100 % |
+| 25 W, realistic | 2 % | 100 % | 100 % | 100 % | 100 % |
+| 20 W, realistic | 66 % | 100 % | 100 % | 100 % | 100 % |
+| 15 W, worst case | 4 % | 100 % | 100 % | 100 % | 100 % |
+| 15 W, realistic | 100 % | 100 % | 100 % | 100 % | 100 % |
+
+The 40 W worst case also needs 66 W from the 12 V converter, slightly over its 60 W design but under its limit. That needs a thermal check.
+
+Firmware has to plan for 1.37 A, because any given board could be that low.
+
+## What limits the current
+
+| Part | Limit | Basis |
+|---|---|---|
+| JST GH, two 48 V contacts | 2 A; 1 A with one open; **50 V** | [D] at 26 AWG |
+| Chuk, one 0906 pin per net | 6.4 A derated by the current sheet, about 1 A worn by the old one; 0 A if it opens | [D] and [E]; needs a bench test |
+| Chuk, two 0853 pins per net (rose#70) | 4.8 A each, worn and enclosed | [E] gryp, from 9 A [D] |
+| nerv Port 5 | 1.74 to 1.96 A before the 3 A change, 3.45 to 3.9 A after | [C] nerv, proposed |
+| nogn eFuse | 1.37 to 1.64 A | [C] |
+| Wire, both sides | gauge and length not chosen | |
+
+## Options
+
+Pin prices are undated distributor listings.
+
+| | A. Power cap | B. 3 A, XT30(2+2) at nerv, Micro-Fit at nogn | C. JST PA, 10-way |
+|---|---|---|---|
+| Good for | 0.85 A | 3 A | 3 A |
+| Connector rating | must be above 55 V; part not chosen | XT30 15 A, 500 V withstand; Micro-Fit up to 8.5 A per contact, 600 V [D] | 3 A at 22 AWG, 250 V [D] |
+| With one 48 V contact open | off | nerv end off (one contact per pole); nogn end still on | still 3 A |
+| Chuk pins per net | 1 × 0906, as drawn | 2 × Mill-Max 0853 | 2 × Mill-Max 0853 |
+| Pogo pins, per head | about $5 to $6 | about $10 | about $10 |
+| Connector price | not priced | no reliable price found | about $1 for the header (RS Australia, $1.45 AUD) |
+| Wire | 26 to 24 AWG [E] | 20 AWG (10 A [D]) | 22 AWG |
+| nogn | new connector; eFuse limit to about 0.85 A | one 12-way connector, about 22 × 10 mm [E] against 17 × 6.4 mm now; **not laid out** (below) | about 22 mm wide against 17; not laid out |
+| nerv | new connector; one resistor sets port 5 to about 0.93 A | **doesn't fit the present spot:** needs about 26 mm of edge [E] and port 5's FETs moved; no placement tried. Shunt and limit resistors change | **doesn't fit:** 22 mm against 16 to 17 mm of edge |
+| gryp | contact strip as drawn | local bosses, or an adapter 4.5 mm deeper; new pad ring | same as B |
+| Module | 15 W mode; 20 W for about two thirds of the discharge | all modes; charging only at lower load | same as B |
+
+- **More pins on a GH doesn't solve it.** The 50 V rating rules it out whatever the count.
+- **Molex Micro-Fit 3.0 at nerv** was ruled out: probably too deep for its 6 mm **[E]**.
+- **XT30(2+2) stays outside the chuk.** gryp's cable channel is 3 mm high and the plug is 4.2 mm or more. It is also only rated for 100 mating cycles **[D]**, which is fine for a harness but not for head swaps.
+- **Not priced:** the deeper adapter, pad ring, harness and new boards.
+
+**Recommendation: B.** The connector has to change anyway, so the extra cost of 3 A is mostly the chuk and nerv's port 5 layout. It still needs a bench test of the pins and a nerv placement that fits.
+
+### `J800` on this board
+
+- **Don't use a second XT30PW(2+2) here.** `J12`, the 12 V head pack input, already is one. The neck cable would fit it and put 48 V on the pack input.
+- **Proposed instead:** one keyed 12-way Molex Micro-Fit 3.0: 48V ×2, GND ×2, CANH, CANL, EN, ESTOP, T1_P, T1_N, SEAT1, SEAT2. nerv agrees; gryp's answer is pending.
+- **SEAT1 and SEAT2** go to GND through 4.7 kΩ and 10 kΩ (1 %) on this board. nerv turns 48 V on only when it reads both.
+- **Not checked:** the Micro-Fit drawing, its derating at our wire gauge, and the T1 pair through it. Nothing is placed. Change `J800` only after nerv's placement trial.
+- **Not hot-pluggable: don't connect or disconnect `J800` with 48 V on.**
+
+### Raising the head's limit to 3 A
+
+- `R807` goes from 12 kΩ to 6 kΩ: 2.75 A minimum, 3 A typical, 3.28 A maximum **[C]**.
+- The eFuse then allows pulses near 6.6 A for up to 31 ms. nerv's planned trip is 3.45 to 3.9 A after at least 0.14 s, and about 10 A for a short circuit, so both fit.
+- The value stays at 1.5 A until the connector and pins change.
+
+## Firmware must shed load, whichever option wins
+
+The eFuse trips after 162 ms at its limit **[D]**, which reboots the head. Firmware should never get there.
+
+- **Rule:** keep input power under `0.95 × limit × pack voltage`, using the lowest limit in the chain. At 1.37 A and 36 V that is 47 W.
+- **Order:** head pack charging, then speaker volume, then module power mode, then SSD and Wi-Fi.
+- **Source:** nerv can send pack voltage and allowed power over CAN about every 10 ms **[E]**. This needs firmware and a protocol on both sides.
+- **If messages stop:** fall back to the module's 15 W mode with charging off.
+- **Gap:** nogn can't measure its own 48 V input today. The current output (`EF_IMON`) only reaches a test point. An input monitor on I2C would let the head shed load without nerv.
+
+## Undervoltage (proposed; hart's figures are estimates)
+
+| Point | Pack voltage | Basis |
+|---|---|---|
+| Firmware starts limiting power | 42 V, falling | [E] proposal |
+| Lowest voltage hart should allow under load | 36 V | [E] proposal, 1 V above the next line |
+| eFuse turns off | 34.1 V (33.1 to 35.0) | [C] as built |
+| eFuse turns back on | 36.5 V (35.8 to 37.2) | [C] as built |
+
+- **Keep the eFuse threshold.** Its 2.4 V hysteresis is enough.
+- **Capacitors only cover blips.** Today's 16 µF holds 71 W for about 0.24 ms. Each millisecond from 36 V costs about 130 µF at 71 W, or 76 µF at 42 W **[C]**. hart allows peaks of up to 1 s, which capacitors can't cover.
+- **Hold-up proposal: 1 ms.** It also needs a reverse-blocking FET, or the stored charge drains back into the bus.
+- **Long sags are hart's and nerv's to prevent.** hart agrees with 36 V as the target and will send a current limit that holds it, updated every 50 ms. It only works if nerv obeys it, and a sudden load can still dip lower.
+- **By hart's estimate, a 76 A peak on the max pack** stays above 36 V down to about 42 V resting, and above 34.1 V down to about 40 V.
+- **The pack won't cut off first.** Its cut is 30.4 V for about 250 ms, with recovery at 38.9 V (proposed), so the head drops out before the pack does.
+- **With a charged head pack fitted,** the head should ride through a bus dropout. Without one, it loses power within a millisecond, with no clean shutdown. Capacitors can't buy the seconds a shutdown needs.
+- **Turn-on is gentle.** The eFuse ramps its output over about 22 ms, which draws about 35 mA into 16 µF. The 12 V converter's soft start adds about 0.1 A **[C]**.
+
+## Head seating and `CHUK_EN`
+
+- **An open `CHUK_EN` is not guaranteed to turn the head off.** The eFuse pin can source up to 10 µA **[D]**. Through `R806` (100 kΩ) that is up to 1.0 V, and turn-off is only guaranteed below 0.8 V. **Fix: `R806` to 33 kΩ**, which gives 0.33 V at most and still about 2.4 V when enabled.
+- **There is no filter on it.** A brief contact bounce cuts power in about 1 µs **[D]**. Adding 22 nF with the 33 kΩ gives about 1 ms **[C]**, far quicker than a hand twist.
+- **The 48 V pin stays live with the head off today.** nerv plans to switch port 5 on only when it reads both SEAT resistors, which sit on this board.
+- **Head removal and ESTOP:** pulling the head opens ESTOP, which only nerv's MCU sees. What the body then does is not defined.
+- **Don't treat `J15` or `J800` as hot-pluggable.**
+
+### If GND opens while 48 V stays connected
+
+Head ground rises towards 48 V until nerv switches off, in about 5 ms.
+
+| Wire | What happens | Fix |
+|---|---|---|
+| ESTOP | `Q800`'s body diode puts nearly 48 V on nerv's input | 2.2 kΩ in series here, value from nerv; nerv raises its own to 10 kΩ |
+| EN | a few mA into nerv through `R805` | none needed, per nerv |
+| CAN | nogn's MCP2562FD bus pins are rated ±58 V **[D]**; nerv's clamp may push current through them | open, needs a look with nerv |
+| T1 | coupling capacitors `C881` and `C882` have no voltage rating set | specify 100 V |
+
+None of these fixes is in `nogn.loon` yet.
+
+## Head pack connector `J12`
+
+Agreed with hart: XT30PW(2+2)-M here, female on the pack lead. Looking into `J12` with the board below it:
+
+| Position | Pad | Net |
+|---|---|---|
+| Left power pin, far from the signals | 1 | `VBAT` |
+| Middle power pin, next to the signals | 2 | `GND` |
+| Upper signal pin, farther from the board | 3 | `PACK_CHG` |
+| Lower signal pin, nearer the board | 4 | `PACK_HDQ` |
+
+- **The signal contacts cross over inside the part**, which is easy to wire backwards. That would put up to 20 V on the HDQ pin.
+- **Check a real mated pair with a meter** before either board is ordered.
+- **`F1` has no part number**, so its trip current and time are unknown. Until it trips, a pinched `PACK_CHG` wire could see about 7 A.
+
+## Sources
+
+- TPS2663 eFuse: TI SLVSE94G
+- P50B cell: <https://cdn.shopify.com/s/files/1/0481/9678/0183/files/Product-Data-Sheet-of-INR-21700-P50B-80122.pdf>
+- XT30PW(2+2)-M: <https://atta.szlcsc.com/upload/public/pdf/source/20240112/A815AE62CB016131F8636555ECBDABF7.pdf>
+- JST PA: <https://www.farnell.com/datasheets/2322787.pdf>; price: <https://au.rs-online.com/web/p/pcb-headers/5128541>
+- JST GH: <https://www.mouser.com/datasheet/2/564/eGH-3476810.pdf> (read through search listings, 50 V and 1 A)
+- Micro-Fit 3.0: <https://www.molex.com/content/dam/molex/molex-dot-com/en_us/pdf/datasheets/987650-5984.pdf>
+- Mill-Max 0906: <https://www.mill-max.com/products/datasheet/0906-0-15-20-76-14-11-0>
+- MCP2562FD: Microchip DS20005284A, <https://cdn.sparkfun.com/assets/3/d/9/c/d/20005284a.pdf>
+- Mill-Max 085X: gryp. 0854 listing: <https://azcus.digikey.com/en/products/detail/mill-max-manufacturing-corp/0854-0-15-20-82-14-11-0/2732560>

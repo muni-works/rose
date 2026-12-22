@@ -21,4 +21,4 @@
 ## Open calls before fab release
 
 - Final KiCad visual inspection pass before committing generated fab outputs.
-- Optional BOM consolidation: `Q30` and `Q790` (`BSS138` on 1.8 V gates) can take the same `NX3008NBK` drop-in swap.
+- `Q30` and `Q790` are now `NX3008NBK` too (same footprint). `BSS138` is not specified at a 1.8 V gate, so the fan could ignore speed control and pack data could drop out. The 1.8 V rating comes from our own note on `Q800`; re-check it in the Nexperia sheet before ordering.

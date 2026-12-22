@@ -2,7 +2,7 @@
 
 Written before any copper moved (2026-12-22), after nerv's `POWER_COPPER.md` ([PR #50](https://github.com/muni-works/rose/pull/50)). A board that misses a target here is not orderable, even if DRC passes.
 
-**Status: targets, plus a placement sketch for the module 5 V stage. The board file is unchanged.** `nogn.loon` now holds the sketch, so it no longer matches `board/nogn_routed.kicad_pcb` until the re-route.
+**Status: targets, plus a placement and copper sketch for the main power rails. The board file is unchanged.** `nogn.loon` now holds the sketch, so it no longer matches `board/nogn_routed.kicad_pcb` until the re-route.
 
 Labels: **[D]** datasheet or vendor spec, **[C]** calculated or solved, **[E]** estimate. **Nothing here is measured:** no nogn board has been powered.
 
@@ -30,37 +30,15 @@ DC solve of the committed board, zones filled by KiCad 10.0.9, 20 °C, 0.05 mm g
 | `PACK_CHG` F1 → J12 | 60 mΩ | 20 mΩ |
 | `VBAT` J12 → Q15 | 5.1 mΩ | 3 mΩ |
 
-At 8 A, `M5_SW` alone would lose 0.8 V and 6.4 W. `GND` returns are not solved yet: that job hit its time limit.
+At 8 A, `M5_SW` alone would lose 0.8 V and 6.4 W. `GND` returns were not solved on this board: that job hit its time limit.
 
-**Placement causes much of this.** `U5` (module 5 V buck) sits about 22 mm from its inductor `L2`, and `L2`'s output capacitors `C35`-`C37` are another 25-40 mm away. `U6`/`L3` are about 21 mm apart. Wider copper alone won't fix that; the parts have to move.
+**Placement causes much of this.** `U5` (module 5 V buck) sits about 22 mm from its inductor `L2`, and `L2`'s output capacitors `C35`-`C37` are another 25-40 mm away. `U6`/`L3` are about 21 mm apart. The 12 V buck was worse than I first reported: `L1` sat about 17 mm from its FETs, and the input capacitors about 28 mm from `Q1`. Wider copper alone won't fix that; the parts have to move.
 
 ## Loads
 
-| Load | Rail | Power | Source |
-|---|---|---|---|
-| Orin NX module, 40 W mode | `+5V_MOD` | 40 W | [E] `DESIGN-nxhat.md`; NVIDIA's datasheet was not read |
-| Speakers, 2 × 3 W | `+5V` | 6.7 W | [E] 3 W each from `nogn.loon`, 90 % amplifier efficiency assumed |
-| Fan | `+5V` | 1 W | [E] no fan chosen |
-| Mic array (XVF3800) | `+5V` | 1 W | [E] |
-| Hub, Ethernet, deserializer, sensors, CAN | `+5V` → `+3V3` | 3 W | [E] |
-| NVMe SSD, 2230 | `+3V3_M2` | 5 W | [E] no drive chosen |
-| Wi-Fi, AX210 | `+3V3_M2` | 2 W average, 5 W peak | average [E]; peak [D] 1.54 A at 3.3 V, ADLINK EWK-M2-AX210, not Intel |
-| Cameras, 2 × AR0234 GMSL2 | `V12` | 2.5 W | [D] TechNexion, 1.25 W each at 1920 × 1200, 60 fps. e-con, our vendor, publishes none that I found |
-| Head pack charging | `V12` | 24 W | [D] 2 A limit, `hart-bms-lv/DESIGN.md` |
+Itemised worst-case and realistic loads, power against pack voltage, connector options and undervoltage are in [HEAD_POWER.md](HEAD_POWER.md). In short: 71 W worst case at the 48 V input, 59 W realistic with the module at 40 W, and 96 W with charging added.
 
-Converters assumed 93 % each **[E]**.
-
-| Case | At 12 V | At the 48 V input | 48 V | 36 V |
-|---|---|---|---|---|
-| Everything on, no charging | 66 W | **71 W** | 1.47 A | 1.96 A |
-| Everything on, plus charging | 90 W | 96 W | 2.0 A | 2.7 A |
-| Module at 25 W, no charging | 49 W | 53 W | 1.11 A | 1.48 A |
-
-This replaces the 59 W I gave nerv, which left out the cameras and Wi-Fi.
-
-- **Full load only just fits 1.5 A at 48 V**, and doesn't fit below about 47 V.
-- **At 36 V, 1.5 A gives about 50 W at 12 V.** That fits only with the module at 25 W, with almost nothing to spare.
-- **Charging can't run alongside full load at any pack voltage.** 90 W is also over the 12 V buck's 60 W (5 A) design.
+Charging can't run alongside the worst case. That needs 90 W from the 12 V buck, which is designed for 60 W.
 
 ## Targets
 
@@ -68,8 +46,8 @@ Copper only, pad to pad, 20 °C. FETs, inductors, the fuse and connector contact
 
 | Path | Current | Max R | Drop | Loss |
 |---|---|---|---|---|
-| `CHUK_48V` J800 → U800 | 1.5 A (3 A for 31 ms) | 20 mΩ | 30 mV | 45 mW |
-| `VWIDE` U800 → Q1 | 1.5 A | 20 mΩ | 30 mV | 45 mW |
+| `CHUK_48V` J800 → U800 | 3 A | 20 mΩ | 60 mV | 180 mW |
+| `VWIDE` U800 → Q1 | 3 A | 20 mΩ | 60 mV | 180 mW |
 | `WB_SW` Q1 / Q2 → L1 | 7 A | 2 mΩ | 14 mV | 98 mW |
 | `V12` L1 → Q3 | 7 A | 3 mΩ | 21 mV | 147 mW |
 | `V12` L1 → Q19 | 2 A | 10 mΩ | 20 mV | 40 mW |
@@ -86,26 +64,57 @@ Copper only, pad to pad, 20 °C. FETs, inductors, the fuse and connector contact
 | `VBAT` J12 → Q15 | 7.5 A | 3 mΩ | 23 mV | 169 mW |
 | `GND` module → L2 / U5 return | 8 A | 1 mΩ | 8 mV | 64 mW |
 | `GND` J12 → converters | 7.5 A | 2 mΩ | 15 mV | 113 mW |
-| `GND` buck Q2 → J800 | 1.5 A | 5 mΩ | 8 mV | 11 mW |
+| `GND` buck Q2 → J800 | 3 A | 5 mΩ | 15 mV | 45 mW |
+
+The 48 V copper is laid out for 3 A continuous. The eFuse stays at 1.5 A for now.
 
 7 A on `V12` is the buck's current limit, not a normal load. `VSYS_OR` and `VBAT` are sized for a 9 V head pack, where currents are highest. The limits are engineering choices, not from a standard.
 
-## Placement sketch 1: module 5 V stage (for review)
+## Placement sketch 2: main power rails (for review)
 
-Declared in `nogn.loon`. Signals are not routed. Copper, courtyards and pours: [front](place/power_sketch_F.svg), [back](place/power_sketch_B.svg).
+Declared in `nogn.loon`. Signals are not routed. Drawings: [front](place/power_sketch_F.svg), [back](place/power_sketch_B.svg), [In3](place/power_sketch_In3.svg), [In5](place/power_sketch_In5.svg), [In6](place/power_sketch_In6.svg).
 
-| Path | Today | Sketch | Target |
+| Path | Committed board | Sketch | Target |
 |---|---|---|---|
-| `M5_SW` U5 → L2 | 100 mΩ | 0.28 mΩ | 1.5 mΩ |
-| `+5V_MOD` L2 → module | 22 mΩ | 0.56 mΩ | 2 mΩ |
+| `CHUK_48V` J800 → U800 | 303 mΩ | 4.4 mΩ | 20 mΩ |
+| `VWIDE` U800 → Q1 | 117 mΩ | 5.2 mΩ | 20 mΩ |
+| `WB_SW` Q1 → L1 | 253 mΩ | 0.61 mΩ | 2 mΩ |
+| `V12` L1 → Q3 | 7.6 mΩ | 0.61 mΩ | 3 mΩ |
+| `V12` L1 → Q19 | 6.9 mΩ | 0.30 mΩ | 10 mΩ |
+| `VSYS_OR` Q3 → U5 | 405 mΩ | 1.3 mΩ | 5 mΩ |
+| `VSYS_OR` Q15 → U5 | 171 mΩ | **5.02 mΩ, misses** | 5 mΩ |
+| `VSYS_OR` Q3 → U6 | 211 mΩ | 4.8 mΩ | 8 mΩ |
+| `VSYS_OR` Q15 → U6 | not solved | 1.4 mΩ | 8 mΩ |
+| `VSYS_OR` Q3 → U7 | not solved | 6.2 mΩ | 8 mΩ |
+| `VSYS_OR` Q15 → U7 | not solved | 5.2 mΩ | 8 mΩ |
+| `M5_SW` U5 → L2 | 100 mΩ | 0.38 mΩ | 1.5 mΩ |
+| `+5V_MOD` L2 → module | 22 mΩ | 0.59 mΩ | 2 mΩ |
+| `P5_SW` U6 → L3 | not solved | 0.56 mΩ | 3 mΩ |
+| `M2_SW` U7 → L4 | not solved | 1.4 mΩ | 3 mΩ |
+| `+3V3_M2` L4 → J31 | 68 mΩ | 1.4 mΩ | 8 mΩ |
+| `+3V3_M2` L4 → J701 | not solved | 2.6 mΩ | 8 mΩ |
+| `CHG_VIN` Q19 → F1 | 70 mΩ | 18.9 mΩ | 20 mΩ |
+| `GND` Q2 → J800 | not solved | 0.70 mΩ | 5 mΩ |
+| `GND` U5 → J12 | not solved | 0.51 mΩ | 2 mΩ |
 
-Solved **[C]** as in "What is wrong today"; removing tracks under 0.3 mm changes nothing. These are best cases, because signal routing will cut into the pours.
+Solved **[C]** at 20 °C on a 0.1 mm grid. The sketch has no tracks, so thin tracks carry nothing. These are best cases: signal routing will cut into the pours.
 
-- **Moved:** `U5` now sits beside `L2`, and `C35`-`C37` sit below the module's 5 V pins. `U8`, `U11` and their small parts take `U5`'s old corner. 24 parts move in all.
-- **Cost:** `C21` and `C23`, two of the 12 V buck's six output capacitors, trade places with `U5`'s input capacitors. They end up about 25 mm away, so the 12 V stage sketch must bring them back or show they aren't needed.
-- **KiCad 10.0.9, zones refilled:** 0 `shorting_items`, 0 `clearance`, 0 `tracks_crossing`. Two `courtyards_overlap` remain, the module socket over `H1` and `H2`, as on today's board. 499 unconnected, as expected with nothing routed.
-- **Pours of different nets overlapping at equal priority:** none.
-- **Not covered yet:** `VSYS_OR` into `U5`, `GND` returns, temperature rise, and every other rail. Whether the signals still route is not known.
+- **12 V buck:** `Q1` and `Q2` now sit under `L1`, and three of the five input capacitors are beside them. All six output capacitors are back around `L1`, including `C21` and `C23`. The control parts sit behind `U3`.
+- **Other stages:** `Q3` sits between `L1` and `U5`, `L3` sits over `U6`, and `L5` sits beside `U8` (they were about 45 mm apart). `C53` and `C55` are closer to `U7` and `L4`.
+- **80 parts have moved** compared with the committed board.
+- **KiCad 10.0.9, zones refilled:** 0 `shorting_items`, 0 `tracks_crossing`, 0 `clearance`. Two `courtyards_overlap` remain (module socket over `H1` and `H2`), as on today's board. 499 unconnected, as expected with nothing routed.
+- **Equal-priority overlap between pours of different nets:** none. Every new pour has its own priority.
+
+**Weak points**
+
+- **`VSYS_OR` Q15 → U5 just misses its target** and has nothing left for routing, so it needs more copper. `CHG_VIN` is close too.
+- **`U7`'s small parts** (`C50`-`C52`, `R42`-`R46`) are still 6 to 11 mm away. The boot capacitor `C52` should move closer.
+- **The `GND` pour covers both outer layers,** including the antenna, camera, USB and T1 areas. Those need their own review before routing.
+- **`VSYS_OR` now uses part of In6,** a signal layer, and In3 and In5 carry power over the left half. Whether the signals still route is not known.
+- **The hot FETs sit under the M.2 card.** Clearance and heat there are not checked.
+- **`GND` from the module to `U5`** is not solved yet (target 1 mΩ).
+- **Not sketched:** `VBUS_C`, `VBUS_PD`, `PACK_CHG`, `VBAT` J12 → Q15, the fan and amplifier branches of `+5V`, the new `J800`, and the charging load switch.
+- **Temperature rise** isn't solved, only widths and resistance.
 
 ## Temperature rise: 20 °C or less
 
@@ -137,21 +146,22 @@ IPC-2221, k = 0.048 outer and 0.024 inner; vias on a 20 µm barrel **[C]**. Oute
 2. Every path above solved with torc's power solver on KiCad-filled copper, with and without tracks under 0.3 mm. Both must meet the target.
 3. No equal-priority overlap between pours of different nets.
 
-## Keeping charging off full load (proposal)
+## Keeping charging off full load (agreed, not in the netlist yet)
 
 Cutting the enable of `U18` is not enough: `Q19`'s body diode would still pass current into the charge path.
 
 - **Hardware:** a load switch in the `V12` leg ahead of `U18`, off by default. The TPS22810 already used for camera power is a candidate; its 2 A rating against a 2 A load needs checking.
-- **Firmware:** turns it on only when measured input current leaves room for 24 W.
+- **Firmware:** turns it on only when measured input current leaves room for 26 W.
 - **Backstop:** a comparator on the eFuse's current output (`EF_IMON`, a test point today) forces it off without software.
 
 ## Open
 
-- **Undervoltage:** waiting for hart's sag voltage and duration. For scale, holding 60 W from 34 V down to 14 V takes about 125 µF per millisecond **[C]**. A 10 ms sag would need about 1,250 µF, so capacitors alone suit only short sags. The eFuse has no reverse-blocking FET, so stored charge would also flow back to the bus.
 - **Module contacts:** `+5V_MOD` puts about 0.8 A through each of ten SO-DIMM contacts at 8 A. The socket's rating is not checked.
-- **`GND` returns:** baseline not solved.
+- **Head feed, undervoltage and seating:** see [HEAD_POWER.md](HEAD_POWER.md).
 
 ## Sources
+
+Datasheet links are in [HEAD_POWER.md](HEAD_POWER.md). Load sources:
 
 - ADLINK AX210 card: <https://www.mouser.com/datasheet/3/966/1/20230511_EWK_M2_AX210_Series.pdf>
 - TechNexion AR0234 GMSL2 camera: <https://www.technexion.com/wp-content/uploads/2025/10/product-brief_uvls-gm2-ar0234.pdf>
