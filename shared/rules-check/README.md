@@ -64,6 +64,7 @@ Working rule, decided by the coordinator on 2026-12-22, for nets that can reach 
 - **A chip with pads closer than that needs its own rule and a signed reason per part:** the maker's rating and land pattern, the solder mask between the pads, dirt and moisture.
 - **What counts is the voltage between the two pads,** as in the table, not the one to ground. The two pads of a gate resistor may be a few volts apart on a net at 50 V. Then a rule per group may allow less, signed with the largest difference a single fault can put there: over 50 V 0.5 mm, 31 to 50 V 0.4 mm, 16 to 30 V 0.25 mm. Such a rule names its parts and only covers their own two pads (`A.Parent == B.Parent`), or it lists both nets.
 - **A rule that allows less,** for such a chip or for inner layers, is open until it's signed by name: `"less": { "U3 pads": { "by": "name", "why": "" } }`.
+- **With protective coating** the table asks for 0.13 mm between leads up to 100 V. That counts only for parts named in [LOON.md](../../LOON.md), point 1, and on the conditions there. The signed reason says "coated".
 - **Bare outer copper isn't checked.** Where the mask is left open over tracks or areas, a person has to measure the 0.64 mm.
 
 ## In KiCad
