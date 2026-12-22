@@ -51,6 +51,7 @@
   thigh-upper-c-side thigh-lower-c-side shin-c-side
   shin-cranks-side shin-heims-side shin-pushrods-side ankle-yoke-side foot-frame-side
   leg-torc-bay-side leg-torc-standoffs-side leg-torc-bolts-side leg-bolts-side
+  leg-rs04-rings-side
 ]]
 
 ; ---- Cutaway clips (show locked PA12 shells behind/around the exposed 5052-H32 frame) ----
@@ -86,6 +87,8 @@
     ; --- CNC 6061-T6 compact billet hubs (only where bend radius / high moment requires) ---
     [part "cnc-hip-arm-l"       [hip-cnc-arm-side  1.0]    "al6061"]
     [part "cnc-hip-arm-r"       [hip-cnc-arm-side -1.0]    "al6061"]
+    [part "cnc-rs04-rings-l"    [leg-rs04-rings-side  1.0] "al6061"]
+    [part "cnc-rs04-rings-r"    [leg-rs04-rings-side -1.0] "al6061"]
     [part "cnc-neck-flange"     neck-chuk-flange           "al6061"]
     [part "cnc-ankle-yoke-l"    [ankle-yoke-side  1.0]     "al6061"]
     [part "cnc-ankle-yoke-r"    [ankle-yoke-side -1.0]     "al6061"]
@@ -183,6 +186,8 @@
     [instance "al-foot-r_i"          "al-foot-r"          0.0 0.0 0.0]
     [instance "cnc-hip-arm-l_i"      "cnc-hip-arm-l"      0.0 0.0 0.0]
     [instance "cnc-hip-arm-r_i"      "cnc-hip-arm-r"      0.0 0.0 0.0]
+    [instance "cnc-rs04-rings-l_i"   "cnc-rs04-rings-l"   0.0 0.0 0.0]
+    [instance "cnc-rs04-rings-r_i"   "cnc-rs04-rings-r"   0.0 0.0 0.0]
     [instance "cnc-neck-flange_i"    "cnc-neck-flange"    0.0 0.0 0.0]
     [instance "cnc-ankle-yoke-l_i"   "cnc-ankle-yoke-l"   0.0 0.0 0.0]
     [instance "cnc-ankle-yoke-r_i"   "cnc-ankle-yoke-r"   0.0 0.0 0.0]
@@ -251,6 +256,8 @@
     [instance "trim-ank-r_i"         "trim-ank-r"         0.0 0.0 0.0]
   ]
   #[
+    [fixed-joint "jr1" "al-pelvis-chassis_i" 0.0 0.0 0.0 "cnc-rs04-rings-l_i"   0.0 0.0 0.0]
+    [fixed-joint "jr2" "al-pelvis-chassis_i" 0.0 0.0 0.0 "cnc-rs04-rings-r_i"   0.0 0.0 0.0]
     [fixed-joint "j01" "al-pelvis-chassis_i" 0.0 0.0 0.0 "al-waist-turret_i"    0.0 0.0 0.0]
     [fixed-joint "j02" "al-pelvis-chassis_i" 0.0 0.0 0.0 "al-torso-spine_i"     0.0 0.0 0.0]
     [fixed-joint "j03" "al-pelvis-chassis_i" 0.0 0.0 0.0 "al-shoulder-bridge_i" 0.0 0.0 0.0]
