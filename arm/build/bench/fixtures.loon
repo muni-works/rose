@@ -7,7 +7,8 @@
 [let cx [fn [y z r x0 x1] [translate x0 y z [rotate 0.0 90.0 0.0 [cylinder-n r [- x1 x0] 48]]]]]
 
 ; ==== A. sideways pull on J1's bearing. The base plate is also the frame, so the pull stays inside it ====
-; base: steel, 7 thick, so the link's middle comes to z = 11, where the stop's lugs push. M3 countersunk from the front
+; base: steel, 7 thick, so the link's middle comes to z = 11, where the stop's lugs push. nine M3 x 12 flat heads, sunk flush from the front (90 degrees):
+; 5.0 into the RS02's front, counted from its front face, of 8
 [let a-base [difference [union [cz 23.0 -1.0 8.0] [union [holes RS02_FRONT_PTS 3.4 -1.0 9.0] [union [at 445.0 -40.0 4.5 -1.0 8.0] [at 445.0 40.0 4.5 -1.0 8.0]]]] [bx -60.0 -60.0 0.0 470.0 60.0 7.0]]]
 ; stub on the output: six M4 x 12 (7 under the head, so 5.0 into the output, counted from its surface, of 7), three 4 mm pins. Takes a 6807 bearing (35 x 47 x 7)
 [let a-stub [difference [union [union [holes RS02_OUT_PTS 4.4 3.0 20.0] [holes RS02_OUT_PTS 8.0 11.0 10.0]] [holes RS02_PIN_PTS 4.0 3.0 5.5]]

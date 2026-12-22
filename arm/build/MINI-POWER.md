@@ -227,13 +227,19 @@ The face decides, the forehead takes about 1.4 times the speed.
 - **A power failure:** the falling arm is far faster, whatever the speed was.
 - Edges, corners and hard or sharp things in the hand. Eyes. A head that moves toward the arm.
 
-**Second requirement: stop at the first touch** (coordinator, 2026-12-22). The speed covers the hit, the stop covers the press, one without the other isn't enough. **Calculated, not built, not tested.** nerv hasn't confirmed yet that it can do it.
+**Second requirement: stop at the first touch** (coordinator, 2026-12-22). The speed covers the hit, the stop covers the press, one without the other isn't enough. **Calculated, not built, not tested.** **nerv's written answer (2026-12-22): partly, not with J1 and J2 as planned today.** [FIRMWARE.md on #50](https://github.com/muni-works/rose/blob/68950c20/electronics/nerv/FIRMWARE.md), "Stop at the first touch". The numbers below stay as they are until friction is measured, [test and pass mark](MINI-BUILD.md#torque-reading-and-speed-limit-for-the-touch-stop).
 
 **It may not be the only protection.** It rests on the torque the motors report and on nerv's program, so a hung program or a wrong reading defeats it. **Until it's shown on a bench, the 1.5 m rule is what protects people** (2.5 m with something in the hand), and nothing about reach changes because this is written here.
 
 1. nerv or the computer works out which torque each joint needs for the arm's weight and compares it with what the motor reports.
 2. **More than 2.5 N·m unexplained at any joint (provisional until friction is measured), or a position that lags: stop.** Then only carry the arm's own weight, so that a person can push it away. Not drive back by itself, there may be something behind it.
 3. A person has to release it before it moves again.
+
+**From nerv's answer:**
+- **Load in the hand:** nerv can't see it, so everything between empty and 0.35 kg counts as explained. A push at J1 then shows at 2.5 to 4.1 N·m, at most about 16 N at the forearm. lymb agrees.
+- **Only valid while the body stands still.**
+- **Open, audit decides:** J1 and J2 are planned in position mode (CSP) because the motor itself then limits the speed. Carrying only the weight needs operation control mode. **lymb's proposal: the first tests stay in CSP.** Nobody is near the arm then, and that limit protects J1's stop from a controller fault. Changing it waits for test 2 on the linked page.
+- **Owed to nerv, once the narrow arm is drawn:** mass and centre of every arm part, the largest distances for the 0.1 m/s, and a zone in joint angles. Today's arm would give the wrong ones.
 
 | steady push, worst pose | at the hand, 0.47 m | at the forearm, 0.25 m | close to the shoulder, 0.15 m |
 |---|---:|---:|---:|

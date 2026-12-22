@@ -92,6 +92,17 @@ Proposed by the brake board, lymb and the coordinator agree (2026-12-22). **Rose
 
 *[Drawing](bench/motor_pair.loon), do not make. Cut lengthwise, left through the output screws, right through the coupling's pins. Dark blue: motors, RS02 below as the drive, RS06 above. Grey: plates, 140 × 140 × 8 mm. Green and orange: the coupling's halves. Black: six 8 mm pins. Yellow: urethane sleeves. Light blue: closed cover.* No overlaps found in the drawing (0.6 mm grid). At 34 N·m each pin carries about 260 N, a sleeve 3.2 MPa. Another motor needs another plate and coupling half, the RS00's are in the same file. About 1.2 kg without motors.
 
+**Screws into the motors** (audit asked for them, 2026-12-22; lengths by the drawing, not measured). Depth counts from the output's own surface or from the motor's front face. No washers. **Measure every hole and every screw first:** at most hole depth minus 1.5 mm at an output, minus 1.0 at a front.
+
+| motor | front | reaches in | output | reaches in |
+|---|---|---:|---|---:|
+| RS02 | nine M3 × 14 | 6.0 of 8 mm | six M4 × 10 | 5.0 of 7 mm |
+| RS06 | eight M3 × 14 | 6.0 of 8.5 | six M4 × 10, hub 6 mm thick under the heads | 4.0 of 6 |
+| RS00 | six M3 × 8, heads sunk 4 mm, raised ones would hit the hub | 4.0 of 5.5 (RobStride's STEP only) | six M3 × 8 | 3.0 of 5 |
+
+- **RS06 with 4.0 mm of thread, at 34 N·m:** 470 N across each screw, 54 MPa in the screw and about 30 MPa where the thread presses. That holds with plenty of room.
+- **Tightening is what the short thread limits.** By estimate it strips at about 2.7 kN if it's cut in aluminium, nobody knows the material. So by hand, about 1.2 N·m, and look for turned screws after the first run.
+
 **If the driving motor doesn't stop:**
 - **Hardly any energy is stored:** about 2 J at 13 rad/s, 5 with the most cautious guess for the rotors. If it ran away to its no-load speed (43 rad/s) it would be about 18 J, 55 at most. RobStride doesn't publish the rotors' inertia, so **measure it first,** by timing a run-up at a small known torque.
 - **What counts is the power it keeps pushing in:** 17 N·m at 13 rad/s is about 220 W, for as long as it runs. So it has to be cut, not waited out.

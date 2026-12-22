@@ -22,12 +22,13 @@
                                          [bx [- 0.0 hw] [- 0.0 hw] z0 hw hw [+ z0 t]]]]]
 [let spacers [difference [four 3.3 0.0 40.0] [four 8.0 t z2]]]
 
-; OUTPUT SCREWS: 5 mm of hub under the head. Depth counts from the OUTPUT'S surface: RS02 M4 x 10 reaches 5.0 of 7, RS00 M3 x 8 reaches 3.0 of 5,
-; RS06 M4 x 10 would reach 5.0 of 6, too deep: 0.8 washer, so 4.2. Measure thread depth and every screw first.
+; SCREWS INTO THE MOTORS. Depth counts from the surface the part sits on: the OUTPUT'S own surface, or the motor's front face. No washers. Measure hole and screw first.
+;   outputs: RS02 M4 x 10, 5 of hub, 5.0 of 7.  RS00 M3 x 8, 5 of hub, 3.0 of 5.  RS06 M4 x 10, 6 of hub, 4.0 of 6.
+;   fronts:  RS02 M3 x 14, 8 of plate, 6.0 of 8.  RS06 M3 x 14, 8 of plate, 6.0 of 8.5.  RS00 M3 x 8, sunk 4 so 4 of plate, 4.0 of 5.5 (STEP only)
 ; coupling. Hub 1 carries the pins, hub 2 has holes with 90A urethane sleeves, 14 outside, 8 inside
 [let hub-1 [fn [zo pts d head] [difference [union [holes pts d [- zo 1.0] 40.0] [holes pts head [+ zo 5.0] 40.0]]
                                            [union [cz 17.5 zo 11.0] [cz 32.0 10.0 18.0]]]]]
-[let hub-2 [fn [zo pts d head] [difference [union [six 7.0 19.0 31.0] [union [holes pts d 19.0 40.0] [holes pts head 10.0 [- [- zo 5.0] 10.0]]]]
+[let hub-2 [fn [zo pts d head seat] [difference [union [six 7.0 19.0 31.0] [union [holes pts d 19.0 40.0] [holes pts head 10.0 [- [- zo seat] 10.0]]]]
                                            [union [cz 17.5 29.0 zo] [cz 32.0 20.0 30.0]]]]]
 [let cpins   [six 4.0 10.0 30.0]]
 [let sleeves [difference [six 4.0 19.0 31.0] [six 7.0 20.0 30.0]]]
@@ -38,9 +39,18 @@
 [let plate-1 [plate 0.0 RS02_FRONT_PTS 21.55]]
 [let plate-2 [plate z2 RS06_FRONT_PTS 26.05]]
 [let h1 [difference [six 4.0 9.0 19.0] [hub-1 4.0 RS02_OUT_PTS 4.4 8.0]]]
-[let h2 [hub-2 [- ze 1.5] RS06_OUT_PTS 4.4 8.0]]
+[let h2 [hub-2 [- ze 1.5] RS06_OUT_PTS 4.4 8.0 6.0]]
+; screws, heads included
+[let s-front-1 [union [holes RS02_FRONT_PTS 3.0 -6.0 14.0] [holes RS02_FRONT_PTS 5.5 t 3.0]]]
+[let s-front-2 [union [holes RS06_FRONT_PTS 3.0 z2 14.0] [holes RS06_FRONT_PTS 5.5 [- z2 3.0] 3.0]]]
+[let s-out-1 [union [holes RS02_OUT_PTS 4.0 -1.0 10.0] [holes RS02_OUT_PTS 7.0 9.0 4.0]]]
+[let s-out-2 [union [holes RS06_OUT_PTS 4.0 [- ze 7.5] 10.0] [holes RS06_OUT_PTS 7.0 [- ze 11.5] 4.0]]]
 [let motor-1 [union [cz 39.25 -41.5 0.0] [union [cz 21.5 0.0 3.5] [cz 14.9 0.0 4.0]]]]
 [let motor-2 [union [cz 44.0 ze [+ ze 49.0]] [cz 26.0 [- ze 1.5] ze]]]
 ; RS00: plate with RS00_FRONT_PTS and a bore of 17.8 (no fixed ring, so centre it with two 3 mm pins), hub with zo 1.0, RS00_OUT_PTS, d 3.4, head 6.5
-[let plate-rs00 [plate 0.0 RS00_FRONT_PTS 17.8]]
+; front heads sunk 4, raised ones would hit the hub
+[let plate-rs00 [difference [holes RS00_FRONT_PTS 6.5 4.0 5.0] [plate 0.0 RS00_FRONT_PTS 17.8]]]
+[let motor-rs00 [union [cz 28.5 -51.1 0.0] [cz 17.5 0.0 1.0]]]
+[let s-front-rs00 [union [holes RS00_FRONT_PTS 3.0 -4.0 8.0] [holes RS00_FRONT_PTS 5.5 4.0 3.0]]]
+[let s-out-rs00 [union [holes RS00_OUT_PTS 3.0 -2.0 8.0] [holes RS00_OUT_PTS 5.5 6.0 3.0]]]
 [let h1-rs00 [difference [six 4.0 9.0 19.0] [hub-1 1.0 RS00_OUT_PTS 3.4 6.5]]]

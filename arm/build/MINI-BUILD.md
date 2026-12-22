@@ -80,7 +80,7 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
 | **J4 output, M3×12** | **4.05** | 5 | 3.5 | too deep |
 | **J4 back, M3×10** | **3.65** | 4 | 3.0 | too deep |
 | J7 back, M3×12 | 5.65 | 8 | 7.0 | fine |
-| **J7 output, M4×10** | **2.8** | 3 | | only 0.2 mm left, the rule leaves too little thread. Measure first |
+| **J7 output, M4×10** | **2.8** | 3 | | **no** (audit): only 0.2 mm left |
 | J2 and J3 fronts, M3×10 | 6.8 | 8 | 7.0 | fine |
 
 None of them would touch the bottom by the drawings, but the reserve is too small for an unmeasured motor. **No screw is bought from this table:** parts 3 to 5 get redrawn with other thicknesses, and the lengths are set then.
@@ -173,6 +173,18 @@ Thread locker (Loctite 243) on every screw into a motor.
 
 **The bearing test needs no supply and could be done early, but not with this motor.** Only a second RS02 would allow that. After step 5 the motor goes into no robot and drives no other test.
 
+### Torque reading and speed limit for the touch stop
+Written down 2026-12-22, not run. **Part of step 3 above: only with a supply, a written procedure, and Cam's and audit's yes.** After this the [touch stop](MINI-POWER.md#near-a-head-at-most-01-ms) isn't worked on any further on paper.
+
+| | measured | pass |
+|---|---|---|
+| **1. Torque reading, RS02** | the motor holds a lever with known weights, at 0, 2, 4 and 6 N·m. Each one reached slowly from above and from below, both directions, cold and warm. Reported torque against weight times lever arm | **never more than 1.5 N·m off.** Otherwise 2.5 N·m is too fine and has to go up |
+| **2. Speed limit in operation control mode** | output free, no lever. `limit_spd` at 1 rad/s written and read back, then a command for 2 rad/s | **never above 1.1 rad/s.** Otherwise the motor doesn't limit itself in that mode, and J1 stays in CSP |
+
+- 1.5 N·m leaves 1.0 for errors in the arm's weights and the angle. Both values are lymb's, audit hasn't seen them.
+- **Parts:** one RS02, a plate to bolt it to, a lever with weights up to 6 N·m, a catch under the lever, a supply, a USB-CAN adapter. The lever and the catch aren't drawn.
+- **The two RS00 can do test 2 first.** That tells about the RS00, the RS02 still needs its own.
+
 ### Sideways pull on J1's bearing
 Not run, needs an RS02. **The motor is used up either way:** an RS02 bought for this test is consumed, not borrowed (coordinator, 2026-12-22). **No power, no supply.**
 
@@ -199,8 +211,8 @@ On paper only, do not make, no price asked. [Drawing](bench/fixtures.loon), no o
 
 | | part | made by |
 |---|---|---|
-| **bearing test** | base plate, steel, 530 × 120 × 7, 3.4 kg | cut from plate, drilled, nine countersinks |
-| | stub, steel, 38 across | turned, drilled |
+| **bearing test** | base plate, steel, 530 × 120 × 7, 3.4 kg. Nine M3 × 12 flat heads into the RS02's front, 5.0 mm deep of 8, at most 7.0 | cut from plate, drilled, nine countersinks |
+| | stub, steel, 38 across. Six M4 × 12 into the output, 5.0 mm deep of 7, at most 5.5 | turned, drilled |
 | | link, steel, 7 thick, bore for the bearing | cut from plate, bored |
 | | end block, steel | sawn, drilled |
 | | bought: 6807 bearing, M12 rod, shackle, 300 kg scale. **Measure the scale first:** there are about 300 mm for it, shackle and nut | |
