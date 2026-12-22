@@ -188,7 +188,13 @@ Rubber pads first, then metal. All are on the parts that turn, so they act befor
 - The strap and everything it hangs from hold 1.2 kN steadily after the pins break and the body has dropped its 35 mm. That's the pull test.
 - The wires have enough slack for the drop: 100 mm spare, drawn.
 - 48 V goes off, the robot reports a broken neck, and **it won't enable until someone has replaced the pins.** nerv stores it when both SEAT lines open with the power on.
-- **Also if the neck breaks while the power is off: a thin break wire** through the cone joint, in series with one SEAT line. It tears with the pins and stays open until both are replaced. nerv needs no new pin. Agreed as an idea, not drawn.
+- **Also if the neck breaks while the power is off: a thin break wire** through the cone joint, in series with one SEAT line. It tears with the pins and stays open until both are replaced. nerv needs no new pin. **Drawn, not tested:**
+  - One insulated copper wire of 0.15 mm that carries the SEAT signal itself. It crosses the joint six times, in three loops between the pins (30°, 150°, 270°), so a slip in any direction tears it.
+  - Lacquer holds it on both sides of the joint. With 2 mm of free length it tears after about 0.4 mm of slip (estimate). It takes about 4 N, next to nothing beside the pins.
+  - **Torn ends that touch again don't make contact,** because the wire is insulated. For a false "all good" all six crossings would have to meet metal to metal.
+  - **It doesn't notice pins that break without the joint moving 0.4 mm.** Then the head still sits in the cone, and SEAT opens once it tips.
+  - An earlier idea, a tensioned thread with a spring contact, doesn't work: friction in the bends would hide a break further along.
+  - Replaced together with the pins. Space for a 2-pin plug is on the post's flange.
 - The label is on the robot.
 - The mini gets its own calculation. It's lighter, so an ordinary lift may be fine there.
 

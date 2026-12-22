@@ -102,7 +102,7 @@
 [let housing [union yaw-lug [difference slot [union [union [ring 27.0 29.5 [- TOP 0.5] -31.0] [union [ring 25.6 29.5 -33.0 -31.0] [ring 27.0 33.0 -31.4 -30.9]]] [ring 31.0 33.0 -31.2 -13.0]]]]]
 [let bearings [union [ring 25.0 31.0 -31.0 -25.0] [ring 25.0 31.0 -19.0 -13.0]]]
 [let PLUG_A 225.0]
-[let tube [yaw [difference [rotate 0 0 PLUG_A [box 10.0 -7.5 -13.0 40.0 7.5 -1.0]] [union [union yaw-teeth [union [ring 23.4 25.0 -33.4 -1.0] [ring 23.4 26.6 -35.4 -33.4]]] [union [cyl 25.0 -1.0 2.0] [difference [translate 0 0 1.9 [cone 20.1 23.1 5.2]] [cyl 25.0 1.5 7.0]]]]]]]  ; bolted to the EL05's back, 4x M3; window for its plug
+[let tube-solid [yaw [difference [rotate 0 0 PLUG_A [box 10.0 -7.5 -13.0 40.0 7.5 -1.0]] [union [union yaw-teeth [union [ring 23.4 25.0 -33.4 -1.0] [ring 23.4 26.6 -35.4 -33.4]]] [union [cyl 25.0 -1.0 2.0] [difference [translate 0 0 1.9 [cone 20.1 23.1 5.2]] [cyl 25.0 1.5 7.0]]]]]]]  ; bolted to the EL05's back, 4x M3; window for its plug
 [let on-axis [fn [s] [translate 0 0 AX [rotate 90 0 0 s]]]]
 ; Brake rim: r 36 from 3 deg below to 83 deg above straight ahead, so the head-side jaw stays on it from -20 to 45
 [let half-y [fn [a s] [intersection [rotate 0 0 a [box -60.0 0.0 -60.0 60.0 60.0 60.0]] s]]]
@@ -111,9 +111,21 @@
 [let lug-at [fn [a] [on-axis [rotate 0 0 a [box 21.0 -3.0 29.0 25.0 3.0 33.3]]]]]
 [let tilt-lugs [union [lug-at 77.5] [lug-at 191.5]]]
 [let tilt-pads [yaw [on-axis [union [rotate 0 0 77.5 [box 21.0 3.0 30.3 25.0 4.1 33.3]] [rotate 0 0 191.5 [box 21.0 -4.1 30.3 25.0 -3.0 33.3]]]]]]
-[let post [yaw [union [union rim tilt-lugs] [union [union [union [difference [cyl 5.5 1.0 8.0] [translate 0 0 2.1 [cone 20.0 22.9 5.0]]] [ring 5.5 22.9 7.0 10.0]] [box -13.0 -29.5 7.2 1.0 0.0 10.0]]   ; a 30 deg cone in the tube's cup, so it can't jam after the 6 radial shear pins at z 4.5 break
+[let post-solid [yaw [union [union rim tilt-lugs] [union [union [union [difference [cyl 5.5 1.0 8.0] [translate 0 0 2.1 [cone 20.0 22.9 5.0]]] [ring 5.5 22.9 7.0 10.0]] [box -13.0 -29.5 7.2 1.0 0.0 10.0]]   ; a 30 deg cone in the tube's cup, so it can't jam after the 6 radial shear pins at z 4.5 break
   [union [difference [translate 0 0 AX [rotate 90 0 0 [cyl 18.5 20.0 40.0]]] [union [box -13.0 -29.5 7.2 1.0 -25.5 AX] [translate 0 0 AX [rotate 90 0 0 [cyl 28.5 25.5 29.5]]]]]
          [union [union [union [box -8.0 19.0 9.0 4.0 22.0 32.0] [box -8.0 19.0 29.0 4.0 27.6 32.0]] [box -13.0 25.6 29.0 1.0 27.6 AX]] [translate 0 0 AX [rotate 90 0 0 [union [cyl 24.0 -27.6 -25.6] [cyl 5.0 -33.5 -27.6]]]]]]]]]]
+;; Tear wire: one enamelled copper wire, 0.15 mm, in series with a SEAT line. Between the shear pins (0, 60, 120 ... deg) it crosses the pin joint
+;; six times: in three loops at 30, 150 and 270 it runs from a groove on the post's flange down through the cone, out through the tube's wall and back 8 deg further.
+;; Fixed with lacquer on both sides of the joint, so any slip tears it. The insulation keeps torn ends open when they touch
+[let TEAR #[26.0 34.0 146.0 154.0 266.0 274.0]]
+[let at-tear [fn [s] [fold [rotate 0 0 [nth TEAR 0] s] [fn [u a] [union u [rotate 0 0 a s]]] TEAR]]]
+[let tear-slant [fn [r] [at-tear [translate 21.4 0 4.5 [rotate 0 -27.8 0 [cylinder r 6.4]]]]]]
+[let tear-out [fn [r x0 x1] [at-tear [translate x0 0 4.5 [rotate 0 90 0 [cylinder r [- x1 x0]]]]]]]
+[let tear-loops [fn [r0 r1 z0 z1] [intersection [union [rotate 0 0 30.0 [box 22.0 -1.8 3.0 27.0 1.8 6.0]] [union [rotate 0 0 150.0 [box 22.0 -1.8 3.0 27.0 1.8 6.0]] [rotate 0 0 270.0 [box 22.0 -1.8 3.0 27.0 1.8 6.0]]]] [ring r0 r1 z0 z1]]]]
+[let tube [difference [yaw [union [tear-out 0.4 20.5 26.0] [tear-loops 24.4 25.5 4.1 4.9]]] tube-solid]]
+[let post [difference [yaw [union [tear-out 0.4 20.9 23.0] [union [tear-slant 0.4] [ring 17.9 18.9 9.3 10.5]]]] post-solid]]
+[let tear-wire [yaw [union [ring 18.32 18.52 9.5 9.7] [union [tear-slant 0.1] [union [tear-out 0.1 21.4 24.8] [tear-loops 24.6 24.8 4.4 4.6]]]]]]
+[let tear-plug [yaw [box 12.0 -3.0 10.05 17.0 3.0 13.0]]]   ; space for its 2-pin plug, on top of the flange
 ;; Head: arm on the output (-y), arm with a 6800 bearing (10 x 19 x 5) on the post's stub (+y), feet on the skull's bottom plate
 ;; Feet 5 thick, reaching forward to skul's front screw post at x 18, y +-46, so the lift load goes straight into it
 ;; 5 mm thick up to y 47, then 2 mm to y 50 (skul's limit is z 50.5 there). The front M4 at skul (22, +-46) comes from below, so the top and underside stay flat

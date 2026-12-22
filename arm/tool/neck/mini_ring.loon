@@ -1,0 +1,34 @@
+;; Mini neck, option B: tilt motor (EL05), friction ring, idler bearing, balance spring and the ball that carries the head. SKETCH, DO NOT MAKE: shows that it fits, no screws, no split line.
+;; Frame: x forward, y along the tilt axis, z up, origin on the tilt axis (skul x 4, z 2.5). TILT is degrees down. neck_mini_ring.mjs moves it and checks for clashes.
+[let TILT 0.0]
+[let cyl [fn [r z0 z1] [translate 0 0 z0 [cylinder r [- z1 z0]]]]]
+[let ring [fn [r0 r1 z0 z1] [difference [cyl r0 [- z0 1.0] [+ z1 1.0]] [cyl r1 z0 z1]]]]
+[let box [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let on-y [fn [s] [rotate -90 0 0 s]]]      ; a part drawn along z then lies along +y
+[let head [fn [s] [rotate 0 TILT 0 s]]]
+;; ---- fixed to the chuk
+[let motor [on-y [cyl 23.0 -22.0 22.0]]]
+[let plug [box -6.6 10.0 -33.0 6.6 17.5 -23.0]]                                  ; XT30(2+2), points down
+;; Aluminium 7075, for the heat: plate 2 mm on the motor's back (4 M3 on r 19.25, sunk flush), a stub for bearing and ring, a foot on the chuk and two gussets beside the plug
+[let bracket [union [union [on-y [cyl 21.9 22.0 24.0]] [on-y [cyl 5.0 23.0 29.4]]]
+  [union [box -14.5 22.0 -37.0 14.5 24.0 -10.0] [union [box -14.5 -12.0 -37.0 14.5 24.0 -34.5]
+    [union [box -14.5 10.0 -35.0 -9.5 23.0 -23.6] [box 9.5 10.0 -35.0 14.5 23.0 -23.6]]]]]]
+[let screw-heads [on-y [ring 16.4 22.05 23.0 24.0]]]                              ; the ring the four sunk heads lie in
+[let bearing [on-y [ring 5.0 7.5 24.2 28.2]]]                                     ; 6700, 10 x 15 x 4
+[let linings [on-y [union [ring 10.0 15.0 24.0 24.8] [ring 10.0 15.0 26.8 27.6]]]]
+[let press-plate [on-y [ring 10.0 15.0 27.6 28.4]]]                               ; keyed to the cap, doesn't turn
+[let wave-spring [on-y [ring 10.3 13.6 28.4 29.4]]]
+[let cap [on-y [cyl 11.8 29.4 30.2]]]                                             ; screwed to the stub, sets the friction
+;; Balance spring: flat strip 1.4 x 2.2, 0.8 of a turn, from a pin in the motor's front ring to the ball's boss
+[let balance-spring [on-y [ring 17.5 18.9 -24.6 -22.4]]]
+[let spring-pin [rotate 0 90.0 0 [on-y [translate 20.75 0 -23.2 [cylinder 1.5 1.2]]]]]
+[let rim [ring 34.8 37.0 -4.5 8.5]]                                               ; the chest's edge
+[let chuk [cyl 30.0 -50.0 -37.0]]
+;; ---- tilts with the head: aluminium ball r 34, 1.5 thick, 1.0 over the ring. Its lower edges end 10 deg below level in front and 28 behind, so they stay clear of the bracket
+[let below [fn [a] [rotate 0 a 0 [box -60.0 -60.0 -60.0 60.0 60.0 0.0]]]]
+[let shell [difference [intersection [below 10.0] [below -28.0]] [difference [box -40.0 -40.0 27.5 40.0 40.0 40.0] [difference [sphere 32.5] [sphere 34.0]]]]]
+[let shell-cut [difference [on-y [ring 16.0 22.7 22.5 24.6]] [difference [intersection [sphere 33.0] [on-y [cyl 16.0 20.0 40.0]]] shell]]]
+[let disc [intersection [sphere 33.5] [on-y [union [ring 7.5 20.0 24.8 26.8] [ring 7.5 9.5 24.2 28.2]]]]]   ; runs between the linings
+[let boss [intersection [sphere 33.5] [on-y [cyl 16.0 -30.0 -22.0]]]]             ; bolted to the output, 6 M4 on r 12
+[let top-plate [cyl 18.5 24.0 26.5]]                                              ; carries the turn motor's post
+[let ball [head [union [union shell-cut disc] [union boss [intersection [sphere 33.5] [cyl 21.5 24.0 26.5]]]]]]

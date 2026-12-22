@@ -1,6 +1,6 @@
 # Mini neck: where does the tilt motor go?
 
-**Sketch, do not make.** Paper comparison only: no clash sweep, no brackets drawn. Cam picks, because some options change the look.
+**Sketch, do not make.** The comparison is on paper. Only the friction ring and the parts around it are drawn (`mini_ring.loon`). Cam picks, because some options change the look.
 
 **Recommended neck with chest option 2, beside today:**
 
@@ -18,7 +18,7 @@ It uses a motor and bus we already have and leaves the head's insides alone. **I
 | | A. small servo | **B. EL05 in the neck** | C. RS00 in the neck | D. EL05 in the chest, pushrod | E. the pro's neck |
 |---|---|---|---|---|---|
 | Neck width | 60, as today | **74 at the rim, 46 at the head** | 84 (+24) | 60, as today | 74 (+14) |
-| Fits with corners and wires? | yes | just | no, sticks out past the chin | not with the new chest options | no |
+| Fits with corners and wires? | yes | just; the wires past the tilt motor aren't proven | no, sticks out past the chin | not with the new chest options | no |
 | Tilt motor | Dynamixel XM430-W350 | EL05 | RS00 | EL05 | RS00 (EL05 turns) |
 | Torque needed, N·m, no spring / with spring, 45° lean | not worked out, a bit under B | **1.11 / 0.87** | about 1.1 / 0.8 | about 1.0 / 0.8 | about 0.3 |
 | Motor steady / peak, N·m | 0.82 (ROBOTIS's own estimate, 20 % of stall) / 4.1 stall at 12 V | 1.1 / 6 | 3.6 / 14 | 1.1 / 6 | 3.6 / 14 |
@@ -33,7 +33,7 @@ It uses a motor and bus we already have and leaves the head's insides alone. **I
 **No, neither the parts nor the look.** The pro's tilt motor hits both battery legs by almost 4 mm and its arms hit both plugs (skul). Bellows on B are already squeezed to 8 mm at 20° down; 38° would need about 12 mm more neck.
 
 ## B in numbers
-`node neck_mini_tilt.mjs <skul checkout>` prints these. Nothing in B is drawn yet: no arms, screws, spring or bracket.
+`node neck_mini_tilt.mjs <skul checkout>` prints these. Bracket, ball, ring and springs are drawn, without screws. The turn stage and the wires aren't.
 
 **Fit.** Tilt axis at skul z 2.5. A ball cover of r 34 around it, cut off at z 30 where it is r 20.
 - 3 mm to the head's base at every tilt and yaw. The ball tilts with the head and doesn't turn with it.
@@ -90,7 +90,7 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 **Rules the risk was accepted on.** They belong in the controller, not in the motion software. Not written yet.
 
 1. **No fresh passed check, no lean past 25°.** The check is one nod to 25° down or more. A broken spring only shows while the head moves, and only away from about 10° down: 0.10 N·m missing at 15°, 0.29 at 25°, 0.54 at 38°. So a head standing still at 45° lean hides it.
-2. **A check stays valid for 10 minutes** (proposal). Every normal nod to 25° or more renews it. It's void at once after a restart, a power loss or **any knock over 2 g** on the motion sensor (guess, to be set from tests). If it runs out while the body leans past 25°, the head nods there or the body comes back to 25°.
+2. **A check stays valid for 10 minutes** (proposal). Every normal nod to 25° or more renews it. It's void at once after a restart, a power loss or **any knock over 2 g** on the motion sensor (guess; walking alone may reach it. rose has no walking simulation for the mini, so it gets measured on the real robot before it goes into software). **A knock never stops the robot** (rose); it only limits the lean until the next check. If a check runs out while the body leans past 25°, the head nods there or the body comes back to 25°.
 3. **After a failed check:** head no lower than 15° down, no lean past 25°, and the robot says so. Then the head stays up even at 45° lean.
 4. **Ring measured below 0.77 N·m:** same as a failed spring. Below that a good spring no longer holds the head at 45°.
 5. **Motor at 100 °C while leaning:** it lets go only if the ring holds. **If the head creeps, catching it wins over protecting the motor,** up to the motor's own cut-out at 135 °C, while the body straightens up first.
@@ -98,7 +98,20 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 **Ring data**
 - **Allowed range: 0.77 to 1.03 N·m.** Below that a good spring no longer holds the head at 45° lean.
 - **Wear (estimate):** two linings of 10 to 15 mm radius, pressed with about 240 N. 2,000 nods of 30° a day for 5 years make about 24 km. For the 1.4 ring that was 0.01 to 0.2 mm, here about a third less. A wave spring takes that up. **Needs a life test.**
-- **Room:** it only just fits beside the bearing, with a 2 mm steel arm instead of 3.5 mm. **Not drawn, so not proven. Nothing on this neck counts as done until it's drawn with its bearing and arm.** If it doesn't fit, the choice goes back to the coordinator.
+- **It fits: drawn with its bearing and arm, no clashes** from 20° back to 38° down (`node neck_mini_ring.mjs`, four angles, 0.2 mm grid). Smallest gaps to the ball: motor 0.7 mm, cap 0.6, clamp spring 0.6, balance spring's pin 0.35. Tight, so the parts need real tolerances before anyone makes them.
+
+![Friction ring, cut two ways](mini_ring.png)
+
+**What the drawing changed**
+- **The ball itself carries the head.** There's only 0.7 mm between the motor's corners and the ball, so no separate arm can pass. The ball has to be aluminium, not plastic: 1.5 mm thick, 1.0 over the ring. The 2 mm arm is now a disc inside the ball that runs between the two linings.
+- **The clamping force stays inside the stub:** linings, pressure plate, wave spring and cap sit on it. The cap sets the friction. 180 to 300 N, depending on the lining.
+- **Balance spring:** one flat strip, 1.4 x 2.2 mm, 0.8 of a turn on the motor's other side. About 780 MPa at 38° down.
+- **The ball's lower edge** has to end 10° below level in front and 28° behind. Cut off straight, as in the overview pictures, it would hit the bracket.
+- **Bracket:** 7075, 2 mm behind the motor. About 2.3 K/W from motor to chuk (estimate). It bends at about 10 N·m sideways, so the mini's break pins must let go well below that. They aren't designed yet.
+- The ball has to be split to be assembled. Where isn't decided.
+
+**Open, and it can still sink B: the wires past the tilt motor.** Between 20° back and 38° down they need about 28 mm of slack (58° at r 28). There's 9 mm between motor and ball, too little for a loop there. The slack would have to lie under the motor, in about 29 x 20 x 11 mm. Not drawn.
+
 - Bellows or a wider ball don't keep fingers out of the gap, and a damper strong enough has no room.
 
 **Spring and ring check at every start.** The head nods slowly down and up with the body upright. Half the sum of the two torques is the load, half the difference is the friction. So the ring doesn't fool the spring check, and the same nod finds a worn ring.
