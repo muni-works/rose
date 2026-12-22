@@ -69,7 +69,9 @@ What the barrier has to stand, from the figures above:
 
 **We found no test of a high-nickel 21700 in a small plastic pack with a barrier. Not good enough, so a lab test has to decide.** Until then: assume that all cells of a pack go off, one after the other.
 
-## Lab test, if Cam wants one
+## Lab test
+
+Written out in [`GAS_TEST.md`](GAS_TEST.md). In short:
 
 Our real cells in the real holder and case, full and at 45 °C. Heat one cell until it goes off. Measure the pressure in the case, the temperature of the neighbours and of the outside, film where the gas comes out. Repeat it, because the end that opens changes from cell to cell. Not requested from anybody.
 

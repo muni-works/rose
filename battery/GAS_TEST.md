@@ -1,0 +1,58 @@
+# Gas test: one cell goes off on purpose
+
+2026-12-22, by hart, for the Coordinator and Cam. One page, for the chest pack and the head pack. **No lab has been contacted, nothing ordered.** Background: [`HOT_GAS.md`](HOT_GAS.md).
+
+**When:** before live cells go near people, for each pack by itself. The electronics can be built and tested without it. The case has to be nearly final, because the test is about the case.
+
+**Question:** if one cell goes off, does it stay at one cell, and does everything that comes out go where nobody is?
+
+## Setup
+
+| | chest pack | head pack |
+|---|---|---|
+| Cells | 12 Molicel P50B, as built in | 3 Lithium Werks APR18650M1B, as built in |
+| Around them | the real case, rose's real openings and skin, a dummy board | skul's real tunnel with its flap and a dummy head board |
+| State | full, 45 °C | full, 48 °C |
+
+- **Set one cell off** with a thin heating foil around it, about 5 to 10 K a minute. Its neighbours stay unheated.
+- **Which cell:** the one with the most neighbours, and one at the end nearest to a person. Once with the vent end towards the worse opening, once the other way round.
+- **A spark at each opening, running all the time.** Otherwise the gas may not burn by luck, and the test looks better than it is.
+- **First two single cells of each type** in a closed vessel with a known hole. That gives the flow nobody has published, before a case is used up.
+
+**Number of runs:** 2 single cells and 3 cases per pack, so 10 in all. Three, because the end that bursts changes from cell to cell. That doesn't prove it for good, but it finds the obvious.
+
+## What gets measured
+
+- Pressure inside the case, at least 5,000 readings a second, at two places.
+- Temperature of every cell, of the case outside, of the nearest skin a person could touch, and of the board's place.
+- Voltage of every cell.
+- Film from two sides, one of them fast (1,000 pictures a second), and a heat camera.
+- Weight before and after. The gas from the single cells: amount, CO, H2, HF.
+
+## Pass and fail
+
+| | pass | fail |
+|---|---|---|
+| **Next cell** | none goes off, watched for 1 hour. Stays under 85 °C | any second cell goes off |
+| **Pressure** | at most half of what rose or skul calculated the case to hold | above that |
+| **Case** | stays closed except at its openings | a crack, a lost part, a hole burnt through |
+| **Openings** | open by themselves and stay open | stuck or blocked by pieces |
+| **Flame and gas** | only out of the planned opening and in the planned direction | towards face, hands, the other pack or a blower |
+| **Outside** | under 60 °C where a person touches the robot, for the first minute | above that |
+
+- **All runs have to pass.** One fail means change the case and repeat all three.
+- 85 °C, half the pressure and 60 °C are my proposals. The neighbour limit comes from tests in which self-heating began at 86 to 95 °C, on another 21700. For the LFP cells it's cautious.
+- **If the chest pack fails only at "next cell":** more distance or a barrier between the cells, not a bigger opening.
+
+## Rough cost
+
+**About 10,000 to 40,000 dollars for both packs, a guess.** The only published figures we found are a vendor's blog on a larger standard test (UL 9540A): 8,000 to 20,000 dollars for cells alone, 15,000 to 40,000 for a module [1]. Ours is smaller and needs no certificate. A real figure needs a lab's quote, and nobody gets asked before Cam says yes.
+
+- **Cheaper order:** the four single cells first. If their flow is far above our plan, the cases change before any get burnt.
+- Our own parts: 6 cases with openings, about 60 cells, heating foils.
+
+## Not at home, not in the workshop
+
+The gas is poisonous (CO, HF), it can explode in a room, and a P50B gives a jet of over 700 °C. This belongs in a lab with extraction and a fire crew's equipment.
+
+[1] [Sunlith Energy, UL 9540A guide](https://sunlithenergy.com/2025/09/page/2/), read as a search extract, not checked.
