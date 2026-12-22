@@ -178,22 +178,30 @@ Brakes: [Kendrion Slim PM](https://www.kendrion.com/fileadmin/user_upload/Downlo
 **Cam likes this direction (2026-12-22). A check with simple sums: nothing drawn, no tolerances.** Mini with the mix above, J1's face 78.5 mm from the middle, J1's face to J2's axis 63 to 71 mm instead of 89.
 
 **J1's stop: a flat ring, half in front of the motor's face.** The first idea, a coil 28 mm deep behind the face, hits the battery (rose). This one goes around the cable layer instead. **Corrected on 2026-12-22:** the first ring, 120 mm across, left no room for the plate's hub around the motor. This one does.
-- **Room it needs: about 126 mm across,** from **7 mm behind J1's face** to 13.5 mm in front of it, with the plate under the ring included. The bracket's disc goes on top, up to 16.5 mm. Rose cleared 126 mm down to 8 mm behind the face earlier, but the chest's skin only over 122. It would now need about 128.
-- **Wire 8 mm radial × 4.8 along the axis,** three layers, 1.6 turns, 48.4 mm mean radius, about 0.16 kg, both ends bent outward.
-- **It catches the unbraked fall with 0.35 kg:** simulated with its own torque curve, the arm feels up to 30 N·m with the robot leaning 20°, 35 in the stricter sum, the spring up to 38 of the 40 it has at its hard end. **So hardly any travel is left in the worst case.** The wire gets about 850 MPa, 910 at the hard end.
-- **The chest's plate gets a step:** level with the output inside 41.5 mm radius, 7 mm lower under the ring, with a wall about 2 mm thick between motor and ring. By hand, 4 mm of 6061, held firmly 58 to 70 mm from the axis: the flat part sees 50 to 70 MPa at 105 N·m of tilting load. **The wall is the weak point:** 95 to 140 MPa at 50 N·m, which is fine, but 200 to 290 at 105, and 6061 yields at about 240. So 2 mm do for the first tests and a braked arm, **not for an unbraked fall from overhead.** 3 mm would (90 to 130), and make the ring about 2 mm bigger. **Not included:** the screws, the cable's slot, the corner's notch and the chest behind it.
-- **The lugs** get about 700 to 800 N, about 60 MPa at 8 × 12 mm. No problem.
-- The bracket's disc has to vanish under the chest's skin (Cam: no disc at the shoulder). Rose has room for it, the look isn't decided. Range as planned, −75 to +180°.
+- **Room it needs: about 130 mm across,** from **7 mm behind J1's face** to 13.5 mm in front of it, with the plate under the ring included. The bracket's disc goes on top, up to 16.5 mm. Rose has cleared 128 with the skin closed over it and the battery 11.7 mm away (hart wants 10). **The last 2 mm aren't confirmed yet.**
+- **Wire 9 mm radial × 4.8 along the axis,** three layers, 1.6 turns, 49.9 mm mean radius, about 0.18 kg, both ends bent outward.
+- **It catches the unbraked fall with 0.35 kg, with about 20 % of its torque to spare.** Simulated with each ring's own torque curve, robot leaning up to 20°, wall 3 mm:
+
+| wire | across | torque at the hard end | spring, worst fall | arm feels, stricter sum | stress at the hard end |
+|---|---:|---:|---:|---:|---:|
+| 8 mm | 128 mm | 39 N·m | 38 | 35 | 890 MPa |
+| 8.5 | 129 | 47 | 41 | 38 | 940 |
+| **9** | **130** | **55** | **44** | **41** | **990** |
+
+- **First tests: J1 no higher than +90°, robot leaning at most 20°** (my proposal). A limp arm can swing back onto the stop even from +45°, so no limit keeps it off completely. J2's 60° limit doesn't help here at all. But from +90° the spring gets at most about 31 N·m, from +60° about 28, with 0.35 kg and up to 1.5 rad/s at the start (stop taken as an even spring, 36 N·m at 25°). The 38 only come from poses near straight up.
+- **The chest's plate gets a step:** level with the output inside 42.5 mm radius, 7 mm lower under the ring, with a wall **3 mm** thick between motor and ring (coordinator and rose). By hand, 4 mm of 6061, held firmly 58 to 70 mm from the axis: the flat part sees 50 to 70 MPa at 105 N·m of tilting load. The wall sees 40 to 60 MPa at 50 N·m and 90 to 130 at 105. 6061 yields at about 240. With 2 mm it would have been up to 290. **Not included:** the screws, the cable's slot, the corner's notch and the chest behind it.
+- **The lugs** get about 800 N, about 60 MPa at 8 × 12 mm. No problem.
+- The bracket's disc has to vanish under the chest's skin (Cam: no disc at the shoulder). Rose has room for it with a chest about 140 mm deep at the shoulders. The look isn't decided. Range as planned, −75 to +180°.
 - **Straight springs only in front of and behind the motor don't work for full range.** They take up so much of the circle that about 30° or more are lost.
 
 **Against a published spring guide** ([Handbook chapter at Victory Spring](https://victoryspring.ca/wp-content/uploads/2021/01/comprehensive-spring-design.pdf)), no maker asked:
 
 | | guide | J1's ring | J2's ring |
 |---|---|---|---|
-| bending stress, chrome silicon at 8 mm | 75 % of 245 ksi, **about 1,260 MPa** (I had used 1,320) | 910 | 965 |
-| mean diameter to wire | 6.5 to 10 where possible, for round wire | 12, a bit above: more waste, no stress problem | 8 |
+| bending stress, chrome silicon, 8 to 9 mm | 75 % of 245 ksi, **about 1,260 MPa** (I had used 1,320) | 990 | 965 |
+| mean diameter to wire | 6.5 to 10 where possible, for round wire | 11, a bit above: more waste, no stress problem | 8 |
 | direction | a wound spring has to close under load | closes | **opens, so don't wind it** |
-| how much wider than thick, wound on edge | not found in anything I could read | 1.7 | not wound |
+| how much wider than thick, wound on edge | not found in anything I could read | 1.9 | not wound |
 | bending the ends outward on edge | not found | **open, only a spring maker can say** | none |
 
 **J2's stop: a C-shaped ring around the cable, on one side of the shoulder.** Laid out in sums, not drawn. It replaces the springs below the motors, which were never shown to fit.
@@ -219,11 +227,11 @@ Brakes: [Kendrion Slim PM](https://www.kendrion.com/fileadmin/user_upload/Downlo
 | limp arm, no braking, worst pose | J1's stop | J2's stop |
 |---|---:|---:|
 | empty | 13 N·m | 41 N·m, about 5 J |
-| **0.35 kg** | **up to 30, 35 in the stricter sum (38 in the spring), about 8 J** | **58 to 69, up to 105 in the stricter sum, about 9 J** |
+| **0.35 kg** | **up to 35, 41 in the stricter sum (44 in the spring), about 8 J** | **58 to 69, up to 105 in the stricter sum, about 9 J** |
 | 0.35 kg, from at most 60° outward | | 25, about 2.5 J |
 | 0.35 kg, a quarter of the calculated braking | | 34, up to 50 |
 
-- **J1's ring takes all of it,** also without braking, just.
+- **J1's ring takes all of it,** also without braking.
 - **J2's stop doesn't take an unbraked fall from overhead.** That was so before, and there's no room for a larger one. So above 60° outward it still depends on the RS02's brake test.
 
 **The hand hits the thigh before J2's stop has done its work.** The arm rests at −12.5°, but the spring gives by up to 10°, and one degree is about 7.5 mm at the hand. Simulated where the arm would touch the thigh, J1 within 8° of hanging, 18 falls per case:
@@ -278,7 +286,7 @@ What padding has to be squeezed to bring that down to a given force, if it pushe
 **So 71 is the better figure.** The 8 mm go into tolerances, a stiffer bracket and the cable.
 
 ### J2 to 184°: two ways
-**Mine: a plain far stop, a software limit that knows both joints, and padding on the chest.** Beyond −135° the arm can hit the chest when J1 points up or back. Something has to prevent that, or make it harmless.
+**Decided (coordinator, 2026-12-22): B, for later. The long cable goes in from the start.** A plain far stop, a software limit that knows both joints, and padding on the chest.** Beyond −135° the arm can hit the chest when J1 points up or back. Something has to prevent that, or make it harmless.
 
 | | A. stop that depends on J1 | **B. plain stop at 184°, software, padding** |
 |---|---|---|
@@ -301,13 +309,18 @@ What padding has to be squeezed to bring that down to a given force, if it pushe
 
 **Why B:** A protects against a case that B can pad, and it costs the width Cam wants gone. **The price of B:** the chest gets hit now and then, and padding protects the robot, not a finger in between.
 
+**The head isn't protected by the stop** (rose, by hand): at −204° about 14 mm stay beside a head that looks straight ahead. A turned head would be hit, its corners reach about 88 mm from the middle and the arm is at about 75.
+
 **Before J2 goes beyond 115°:**
 1. The RS02's brake test, passed. J2's stop needs it anyway above 60°.
 2. The two-joint limit, tested on nerv, and it refuses to enable when an angle is missing.
 3. Rose checks chest and new head with J2 at −204°, and says where the arm hits. By my sum about 5 mm stay between the upper arm and the shoulder's skin.
 4. Padding there, and what force the chest's cover takes.
+5. A software rule with the head's angle for poses above roughly vertical.
 
-**Missing for the last 14°, from 170 to 184:** nothing in the cable any more. Only the shorter ring and the four points above.
+Nobody within 1.5 m stays the rule, because the padding doesn't protect a finger.
+
+**Missing for the last 14°, from 170 to 184:** nothing in the cable any more. Only the shorter ring and the five points above.
 
 ## If the slim arm is picked: one motor at J2
 **Cam likes it best, if the shoulders can move closer to the body (2026-12-22). Nothing drawn.** One RS06 at J2 instead of two RS02, and an RS00 at J3. With no second motor as a backup, J2's stop has to catch an unbraked fall from overhead with 0.35 kg by itself. Calculated, 36 falls per set and design, upright body:
