@@ -38,6 +38,26 @@ export const ROWS = {
   load60firstUp: { arm: both(60, 0, 0), objects: loaded, ...FIRST_UP },
   load45firstUp: { arm: both(45, 0, 0), objects: loaded, ...FIRST_UP },
   load90firstUpSlow: { arm: both(90, 0, 0), objects: loaded, delay: 5.56, armTimes: { j1: 5, j2: 1, j4: 1, wait: -5.5 }, straighten: [0.06, 5] },
+  // a hand is blocked or held on its way down (blocked: below), or somebody pushes with 10 N for 1 s
+  ...Object.fromEntries(
+    Object.entries({
+      now30: { arm: both(30, 0, 0) }, // the furthest forward the rule allows, hands empty
+      hang: { arm: both(0, 20, 90) }, // upper arm hanging, forearm level, hands empty
+      up90: { arm: both(90, 0, 0), objects: loaded, ...FIRST_UP },
+    }).flatMap(([name, row]) => [
+      [name + 'Table1', { ...row, blocked: { sides: ['l'], kind: 'table', react: 'press' } }],
+      [name + 'Table2', { ...row, blocked: { sides: ['l', 'r'], kind: 'table', react: 'press' } }],
+      [name + 'Limp', { ...row, blocked: { sides: ['l'], kind: 'table', react: 'limp' } }],
+      [name + 'Limp01', { ...row, blocked: { sides: ['l'], kind: 'table', react: 'limp', after: 0.1 } }],
+      [name + 'Limp02', { ...row, blocked: { sides: ['l'], kind: 'table', react: 'limp', after: 0.2 } }],
+      [name + 'Soft', { ...row, blocked: { sides: ['l'], kind: 'table', react: 'soft', after: 0.1 } }],
+      [name + 'Hold', { ...row, blocked: { sides: ['l'], kind: 'table', react: 'hold' } }],
+      [name + 'Held1', { ...row, blocked: { sides: ['l'], kind: 'held', react: 'press' } }],
+      [name + 'Held2', { ...row, blocked: { sides: ['l', 'r'], kind: 'held', react: 'press' } }],
+      [name + 'HeldLimp', { ...row, blocked: { sides: ['l'], kind: 'held', react: 'limp' } }],
+      [name + 'Push', { ...row, pushed: 10 }],
+    ]),
+  ),
   // elbow bent, upper arm hanging: J4 90 = forearm level
   level: { arm: both(0, 20, 90), objects: loaded },
   up45: { arm: both(0, 20, 135), objects: loaded },
@@ -53,8 +73,14 @@ else {
   const reference = run(robot, { ...UNDISTURBED, arm: both(0, 10, 0), rest: 6 }).end
   const nextStart = randomStarts(+seed)
   for (let i = 0; i < +runs; i++) {
-    const { end } = run(robot, { ...nextStart(), fr: 2, armTorque: TORQUE, ...ROWS[row], rest: 30 })
+    const { blocked, pushed, ...rest } = ROWS[row]
+    const start = { ...nextStart(), fr: 2, armTorque: TORQUE, ...rest, rest: 30 }
+    // the hand meets the obstacle at the start, after 30 or after 60 % of J1's way
+    if (blocked) start.block = { ...blocked, at: [0, 0.3, 0.6][i % 3] }
+    // the push starts somewhere between the first move and the power going off, 5 s later at the latest
+    if (pushed) start.push = { F: pushed, dir: i * 2.4, at: -((i * 0.618) % 1) * 4 }
+    const { end, hand } = run(robot, start)
     const kind = judgeSitting(end, reference)
-    console.log(JSON.stringify({ row, s: +seed, i, kind, lean: rounded(end.lean), arm: end.touching.arm }))
+    console.log(JSON.stringify({ row, s: +seed, i, kind, lean: rounded(end.lean), arm: end.touching.arm, ...(blocked && { hand: rounded(hand) }) }))
   }
 }

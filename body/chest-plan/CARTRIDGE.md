@@ -1,0 +1,51 @@
+# The battery is its own back door
+
+**On paper only. DO NOT MAKE.** Cam wants no separate lid: the pack slides in from the back like a cartridge, and its outer face is the robot's skin. Nothing is drawn, built or measured.
+**Cam picked chest shape E on 2026-12-22.** That sets the direction, not the final depth: the battery may still need up to 20 mm more.
+
+## How it's built up, from outside in
+1. **Skin plate,** about 114 x 126 mm, 3 mm. It rests on the back edges of both side rails, so a fall on the back goes into the rails. The rails need a lip for that, since only about 1 to 2 mm overlap now.
+2. **5 to 6 mm of free space** to be crushed.
+3. **The pack's case,** at most 118 (perhaps 124) x 86 x 80 mm, 1.25 kg without the skin (hart, estimate). It takes 100 N and a 1 mm dent, no more.
+4. **Soft stop at the front** that touches only the edges of the case.
+
+## Guided, latched, sealed
+| | Plan | Open |
+|---|---|---|
+| Guides | two strips along the full length, left and right, 0.5 mm play, tapered at the front end | they must not cover the side that carries heat to the frame |
+| Latch | two steel bolts at the top into the rails, two hooks at the bottom. Planned for **1 kN** pulling outward: about 80 times the pack's weight, and well above the 215 N that gas at 0.15 bar puts on the skin | the real jolt in a fall isn't known. Drop test with a dummy pack |
+| Opening it | two movements, so it can't open by accident. **Only when the robot sits,** because pulling the pack while walking drops the robot. On a dead robot with a tool | how the lock knows that the robot sits |
+| Seal | soft strip around the skin, against dust and splashes. A second one around the case keeps gas away from boards and blowers | not drawn |
+| Grip | a loop that folds out of the skin, about 90 mm wide. **The slot in the sketches is only a placeholder:** behind the skin there are 5 to 6 mm, too shallow for fingers | shape goes to Cam |
+
+## The plug meets blind and doesn't arc
+Order when pulling: 1. the latch switch opens and the pack turns its output off, 2. the short signal contact opens a few ms ahead, in case the switch failed, 3. the power contacts part.
+Pushing in runs the other way round, and the pack first charges the robot's capacitors slowly.
+
+- **Pack side: hart's signal line `S3` does the switching off.** How fast isn't measured, and there's no firmware yet.
+- **"Off" isn't surely dead:** a transistor in the pack can fail closed, and the robot side keeps charge in its capacitors. So both sides are covered against fingers.
+- Room for the plug: 19 mm wide, up to about 90 tall, and 34 / 44 / 39 mm deep in C / D / E, mated and with its wires. **No suitable plug has been found yet** (hart is looking).
+- Plug mount floats by about 1 mm, so guides and plug don't fight.
+
+## Hot gas and pressure
+**The cells stand upright** (decided with hart, 2026-12-22), so they burst up or down, not toward the front. That keeps the chest at about the depth of the sketch. hart still has to try whether the pack's board fits.
+
+- **Way out:** the space above and the space below the cells both lead straight back, each to its own field in the skin, about 82 mm wide. The gas then has to be turned down, away from a person standing behind.
+- **Free area per end:** 11.5 cm2 with a case 118 mm high (14 mm of space), 14 cm2 with 124 mm (17 mm). hart's planning figure for one cell is 14.
+- **Kept out of it:** nerv in front, the blowers on the left and the brake board above. The case is closed on those sides. The wall toward the pack's own board has to be metal or mineral, and no cable runs through the gas space.
+- **A gas test has to prove** that one full cell, once at the top and once at the bottom, opens the field, stays under the pressure below, doesn't set off its neighbour and sends no flame toward nerv, the blowers or a person.
+
+**Pressure: 0.15 bar, with a margin of at least 2.** By hand, flat plates resting on their four edges, at the doubled load of 0.3 bar:
+
+| Part | 3 mm printed PA12 | 1.5 mm 6061 | 2 mm 6061 |
+|---|---|---|---|
+| Skin, 114 x 126 | margin 3.6 more, bends 4.9 mm | 4.8, 1.0 mm | 8.6, 0.4 mm |
+| Case front or back, 86 x 118 | 4.0, 2.8 mm | 5.4, 0.5 mm | 9.6, 0.2 mm |
+| Case side, 118 x 80 | 4.7, 2.1 mm | 6.2, 0.4 mm | 11, 0.2 mm |
+
+- **The walls don't break, but printed ones bend too far:** a seal opens, and there are only 1 to 2 mm around the case. Plastic also gets soft in hot gas. **So every wall that sees gas should be metal, 1.5 to 2 mm.** A 2 mm sheet behind the skin weighs about 80 g.
+- **Not included:** the holes for the two fields, which weaken the skin, and heat.
+- **Latch:** the gas pushes the skin out with 215 N, 430 N doubled. The planned 1 kN covers that.
+- **Seal:** has to stay closed while the skin moves by about 0.4 mm. The two fields must open well before 0.15 bar.
+
+Guides, latch and seal aren't worked out further until the board fits.

@@ -477,6 +477,48 @@ export function run(robot, start) {
     meter.lean(leanNow() / DEG)
   }
 
+  // start.block = { sides, at, kind, react }: something stops a hand when J1 has done that share of its way, until 10 s after the power goes off.
+  // kind "table" only stops it from going down, "held" keeps it where it is, both ways. The arm then keeps "press"ing with its full torque,
+  // goes "limp", or "hold"s the angles it has, or presses on "soft"ly with at most 2 N.m per joint;
+  // start.block.after = s until it does so, 0.2 for "hold" if not given, otherwise 0. Needs a robot with elbows. result.hand = largest force on a hand, N
+  const HAND = { stiffness: 3000, damping: 60 } // N/m, N s/m
+  const blocked = {}
+  let handForce = 0
+  const armStart = start.delay + armTimes.wait
+  const blockStep = (t) => {
+    const block = start.block
+    if (!block || t < armStart + block.at * armTimes.j1) return
+    for (const side of block.sides) {
+      const b = body(side + 'object')
+      const now = [0, 1, 2].map((k) => d.xpos[3 * b + k])
+      const state = (blocked[side] ??= { t, anchor: now, last: now })
+      let force = now.map((x, k) => HAND.stiffness * (state.anchor[k] - x) - (HAND.damping * (x - state.last[k])) / dt)
+      if (block.kind === 'table') force = now[2] < state.anchor[2] ? [0, 0, Math.max(0, force[2])] : [0, 0, 0]
+      if (t > tOff + 10) force = [0, 0, 0]
+      state.last = now
+      handForce = Math.max(handForce, Math.hypot(...force))
+      for (let k = 0; k < 3; k++) d.xfrc_applied[6 * b + k] = force[k]
+      if (powered && block.react !== 'press' && t >= state.t + (block.after ?? (block.react === 'hold' ? 0.2 : 0))) {
+        state.held ??= qi.map((i) => q[i])
+        NAMES.forEach((name, i) => {
+          if (name[0] !== side || !isArm(name)) return
+          if (block.react === 'soft') {
+            m.actuator_forcerange[2 * ai[i]] = -2
+            m.actuator_forcerange[2 * ai[i] + 1] = 2
+            return
+          }
+          if (block.react === 'hold') command[i] = stiffness[i] * state.held[i]
+          else {
+            m.actuator_biasprm[NBIAS * ai[i] + 1] = 0
+            m.actuator_biasprm[NBIAS * ai[i] + 2] = -0.05
+            command[i] = 0
+          }
+          d.ctrl[ai[i]] = command[i]
+        })
+      }
+    }
+  }
+
   const pushStep = (t) => {
     const p = start.push
     const since = t - tOff - (p.at ?? 6)
@@ -541,6 +583,7 @@ export function run(robot, start) {
       turn[phase] = Math.max(turn[phase], Math.hypot(d.qvel[3], d.qvel[4]) / DEG)
     }
     if (start.push && pushStep(t)) break
+    blockStep(t)
     mj.mj_step(m, d)
 
     if (t >= tEnd - 5 && step % 25 === 0) {
@@ -596,7 +639,7 @@ export function run(robot, start) {
     speed,
     margin: balanceMargin(m, d, geom('lfoot'), pelvisPos, leftFoot, rightFoot),
   }
-  const result = { end, pushed, turn, rose: rising || risen, brokenOff: risen, top: plan?.top, fell: fallSide(end) }
+  const result = { end, pushed, turn, hand: handForce, rose: rising || risen, brokenOff: risen, top: plan?.top, fell: fallSide(end) }
   if (rise) {
     const feet = footXY()
     Object.assign(result, meter.result(), load.result(), {

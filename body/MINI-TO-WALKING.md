@@ -10,8 +10,8 @@
 | Who | Decision | Holds up | Suggested |
 |---|---|---|---|
 | Cam | Motor that turns the leg at the hip | thigh frame, thigh covers | C, the RS06 |
-| Cam | Chest layout, 1 or 2 | torso frame, battery and board mounts, chest cover | 2 |
-| Cam | Shoulder motor, RS02 or RS03 | torso side rails, arms | RS03 if the arm needs it; lymb to advise |
+| done | Chest shape: **Cam picked E** on 2026-12-22. The depth can still grow by up to 20 mm for the battery | torso frame, battery and board mounts, chest cover | settled. A to D are closed |
+| Cam | Shoulder motor | torso side rails, arms | **decided: RS02.** The chest has to carry its heat away with both arms loaded, otherwise arms down after about a minute |
 | Cam | Neck layout | neck flange, chest top | not needed for first steps |
 | Coordinator | First steps without covers, head and arms, with weights in their place? | the order below | **decided: yes.** The weights go where the real parts sit. The computer rides on the torso or beside the robot |
 | Cam | Buy one RS06, one RS02 and one RS00 to measure first? | cutting any metal | yes: nobody has measured a real motor |
@@ -29,7 +29,7 @@ Until the robot is proven to get down safely when its head computer dies, **it w
 3. **A warning that still sounds with the battery or its lead gone and the head silent,** such as a buzzer with its own small supply on the panel board. Test: pull the battery's lead, and it must be heard. It needs an opening for the sound.
 4. A test with a dummy battery that no edge, screw or broken rail is pushed into it in a fall.
 5. **An answer for the battery switching itself off in mid-step.** Any one of a dozen or so small parts in the pack's new protection can do that when it fails, without a warning (hart, from audit). Then the robot falls, whatever the software does.
-6. A way to sit down with the arms forward or something in the hands. For now it sits only with the upper arms hanging or up to 30 degrees forward and nothing in the hands (coordinator).
+6. A way to sit down with the arms forward or something in the hands. For now it sits only with the upper arms hanging or up to 30 degrees forward and nothing in the hands (coordinator). **Nor with somebody holding its hand:** in simulation it then mostly falls. A blocked arm has to go limp ([`sit/SIT.md`](sit/SIT.md)).
 7. An answer for a robot left standing: nerv's timer cuts the legs 60 to 69 s after the head goes silent, also when the robot can't sit because an arm is blocked.
 8. **A jammed leg joint has no way down.** In 108 simulated rises with a hip, knee or ankle jammed it fell in 96 when nerv did nothing, and in 102 when nerv noticed the joint and went back down. For now the support catches that.
 9. **An answer for wrong angles from the head while walking.** For getting up and sitting down nerv uses its own stored path. For walking the angles have to come from the head, and 50 ms of wrong ones can tip it over.
@@ -52,7 +52,7 @@ Until the robot is proven to get down safely when its head computer dies, **it w
 | 2 | **Ankle rods, collars, rod ends** | the rods look usable; the rod ends are bought, not made | the cranks and yokes |
 | 3 | **Thigh frames** x2, upper half | loose pieces, no motor holes | us |
 | 4 | **Thigh frames** x2, lower half | loose pieces, no mount for the hip-yaw motor | Cam: hip motor. Then us |
-| 5 | **Torso side rails** x2 | shoulder motor can't be bolted on; corners stick out of the chest | Cam: chest and shoulder motor. Then us |
+| 5 | **Torso side rails** x2 | shoulder motor can't be bolted on; corners stick out of the chest | Cam: chest. Then us |
 | 5 | **Torso lower deck** | no holes to the waist motor or the rails | Cam: chest. Then us |
 | 5 | **Battery tray, board and brake mounts** | not drawn | Cam: chest; outlines from hart and nerv. Then us |
 | 6 | Torso upper deck, neck flange | nothing bolts them together | Cam: neck. Then gryp and us |

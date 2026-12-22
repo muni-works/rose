@@ -1,6 +1,7 @@
 # Mini chest, option A (33 mm deeper): space plan
 
-**Depends on option A, which Cam hasn't chosen yet.**
+**Out of date in its outer shape: Cam rejected option A (and B) on 2026-12-22.** **Cam picked shape E.** In it the pack is its own hatch, see [`CARTRIDGE.md`](CARTRIDGE.md).
+Part sizes, strength, air and heat below still hold. Positions along x, the rear hatch and the chest wall don't.
 
 Boxes on paper. **Do not make anything from this.** Positions are good to about 2 mm, and several part heights are still guesses.
 `node plan.ts` prints the list in `gaps.txt`; `node plan.ts pictures` also redraws `top.svg` and `side.svg`.
@@ -103,17 +104,38 @@ the waist deck and about 260 at the waist motor.
 
 | Bearing | Safety at 0.9 / 1.8 kN | Weight | Room |
 |---|---:|---:|---|
-| **60 x 76 x 8** | 1.9 / 0.9 | 90 g | just fits inside today's waist cover: 38 mm radius plus a 3 mm seat, the cover is 43 outside at the front |
-| 70 x 86 x 8 | 2.3 / 1.2 | 100 g | the cover would have to grow by about 5 mm at the front and back. That's a visible change, so it would go to Cam |
+| **60 x 76 x 8** (THK RA6008C) | 1.9 / 0.9 | 90 g | just fits inside today's waist cover: 38 mm radius plus a 3 mm seat, the cover is 43 outside at the front |
+| 70 x 86 x 8 (THK RA7008C) | 2.3 / 1.2 | 100 g | the cover would have to grow by about 5 mm at the front and back. That's a visible change, so it would go to Cam |
 
 - **My pick is the smaller one.** Safety below 1 means dents in the bearing, not that it breaks, and after a fall a person checks the robot anyway.
-- Ratings are from sellers' pages ([60](https://www.lily-bearing.com/products/ra6008c/), [70](https://www.lily-bearing.com/products/ra7008c/)), not from a maker's data sheet.
+- **Ratings are the maker's** ([THK catalog 510E](https://cdn.shopify.com/s/files/1/1148/4670/files/Cross_Roller_Ring_-_Catalog.pdf)): 8.68 and 9.80 kN static, pitch diameter 67 and 77 mm. By the usual sum, rating x half the pitch
+  diameter, that is 291 and 377 N·m, against 220 at the deck and about 247 at the bearing. **THK asks for a safety of at least 1 to 2 in normal use and 2 to 3 with impacts.** Neither bearing reaches that at 1.8 kN; at 0.9 kN the larger one does.
 - The bearing's seat is milled into the bracket. The motor's nine flat screws go in first, then the bearing over them.
 - **Motor and bearing mustn't fight each other:** between them goes a part that turns stiffly but gives in tilt and height, such as a thin disc. Not drawn.
 - The 19 mm between bracket and deck are enough for bearing, clamp ring and disc on paper. Clamp ring and its screws have no place yet.
 - It also closes part of the 18 mm gap at the waist where fingers could get in.
-- **Weight: very roughly 0.3 kg more** (bearing 90 g, seat and clamps about 60, thicker deck about 100, bracket about 55). That uses up more than half of what is left before 25 kg.
-- **Front and back stay open.** In a fall forward the chest's lower edge or the head may hit first, not the shoulders. So this needs the drop test before more metal goes in.
+- **Lighter decks, above the bearing, at 1.8 kN** (`waist.ts`; weights as if the deck were like that all over, 84 g today):
+
+  | Deck | Margin | Weight |
+  |---|---:|---:|
+  | 7 mm solid, 6061-T6 | 1.6 | 183 g |
+  | **3 mm with ribs 5 x 9 mm below, 6061-T6** | 1.8 | 149 g |
+  | 5 mm solid, 7075-T6 | 1.5 | 131 g |
+
+  The ribs need 12 mm of height; whether they clear the bearing and its clamp isn't drawn. The 5 mm plate is the simplest and lightest.
+- **Bracket, push from front or back at 1.8 kN** (block model, 194 g today). A thicker foot alone hardly helps. What helps is a boxed foot: thicker walls and a gusset at top and bottom.
+
+  | Bracket | Margin, screws hold firmly / cautious | Weight |
+  |---|---:|---:|
+  | as drawn | 0.6 / 0.3 | 194 g |
+  | foot 14 mm thick | 0.65 | 217 g |
+  | boxed foot, lighter | 0.9 | 265 g |
+  | **boxed foot, walls 7, top 8, foot 12, gussets 35 long** | **1.0 / 0.5** | 299 g |
+
+  So the boxed foot takes about 1.0 to 1.8 kN from front or back, depending on how firmly the screws hold. Its ears on the pelvis plate have a margin of about 1.3 at 1.8 kN, by hand.
+- **Weight of the whole waist: about 0.3 kg more** (bearing 90 g, seat and clamps about 60, deck 47 to 100, bracket 70 to 105). That uses up more than half of what is left before 25 kg.
+- **How big the load really is, isn't known.** All of this assumes that the legs hold still. A robot that is hit while falling freely gives way, so the waist sees less, very roughly 100 N·m by hand.
+- **Front and back stay open.** In a fall forward the chest's lower edge or the head may hit first, not the shoulders. This needs the drop test before more metal goes in.
 - The bracket model gives a margin of 1.54 for the old load, where `PELVIS.md` has 1.6. With wider supports at the screws it gives 2.3, so its figures depend on how firmly the screws hold.
 
 **So the figure to count on stays 0.9 kN sideways, and only once deck and bearing are done as above. From front or back it's about 0.7 kN.**

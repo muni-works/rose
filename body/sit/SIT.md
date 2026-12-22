@@ -165,7 +165,30 @@ Script `arms.ts`: 40 random starts per row, the same ones in every row, 2 N.m of
 - **Why:** with the arms out, the robot leans back a little to keep its weight over the feet. When the arms come down, that lean is too much and it tips over backwards.
 - "Other": a foot tilted by more than 3 degrees, a joint not quite at its end pose, or not at rest yet.
 - 23 passed runs were redrawn; all of them really sit. Three of them are from the last block.
-- **Not covered:** an arm that meets resistance on the way down, a push at the same time, an object that is dropped or swings, somebody holding on to a hand, a robot that isn't standing still at the start.
+- **Not covered:** an object that is dropped or swings, a robot that isn't standing still at the start.
+
+### An arm is blocked or held on the way down, or somebody pushes
+**A blocked arm has to go limp. If it keeps pressing, or stops and holds, the robot mostly falls.** Same script and rules, 40 runs per case, arm torque at lymb's full limits. The hand is blocked at the start, after 30 % or after 60 %
+of the arm's way, and freed 10 s after the power goes off.
+
+| What happens | Sits, of 40: empty, 30 degrees forward | forearm level, empty | straight out, 0.35 kg, arms first |
+|---|---:|---:|---:|
+| **one arm blocked from below, goes limp at once** | **35** | **36** | **28** |
+| one arm blocked, keeps pressing | 4 | 2 | 0 |
+| both arms blocked, keep pressing | 22 | 18 | 8 |
+| one arm blocked, stops after 0.2 s and holds | 2 | 3 | 4 |
+| one hand held fast, arm keeps pulling | 0 | 0 | 0 |
+| both hands held fast, arms keep pulling | 0 | 2 | 3 |
+| **one hand held fast, arm goes limp at once** | **0** | 12 | 23 |
+| pushed at the body with 10 N for 1 s | 33 | 33 | 37 |
+
+- **"Doesn't sit" isn't always a fall:** with one arm pressing, the legs often slide apart. With a limp blocked arm it fell in 2 of 120 runs. The other failures there are mostly a tilted foot or a joint off its end pose.
+- **Nobody may hold the robot's hand while it sits down.** Going limp doesn't solve that one: with the arms 30 degrees forward none of 40 sat, and 26 fell.
+- **The push matters less, but isn't harmless:** 11 of 120 fell.
+- Limp from the first moment is the best case. How a blocked arm is noticed, and how fast it can go limp, is open.
+- The held hand doesn't give way at all (3,000 N/m), which is worse than a person. The table has no friction.
+- 12 passed runs were redrawn; all of them really sit.
+- **The sitting rule above stays:** upper arms hanging or up to 30 degrees forward, hands empty, and now also nobody holding on and nothing under the hands.
 
 
 ## Pushing the sitting robot

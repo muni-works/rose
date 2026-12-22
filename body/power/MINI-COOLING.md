@@ -23,7 +23,7 @@
 | Arms straight out, empty | 32 | 7 |
 | Arms straight out, 0.35 kg each | 57 | 13 |
 
-Calculated by lymb. Cam hasn't chosen the shoulder motor.
+Calculated by lymb. Cam has chosen the RS02. Condition: the chest carries its heat away with both arms loaded, or the arms go down in time.
 
 ## What it reaches in a 35 C room, after a long time
 **Closed chest, or fan dead: about 82 C air just walking.** A closed chest sheds only about 0.6 W per degree, the low end of `../../battery/DESIGN.md`'s figure for a sealed box. The robot has to notice a dead fan and sit down or be carried off, not carry on.

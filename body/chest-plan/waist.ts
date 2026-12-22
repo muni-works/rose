@@ -30,13 +30,27 @@ for (const F of [900, 1800]) {
     console.log(`  deck to ${name}: ${n(thick(3.175))} MPa in 3.175 mm, ${n(thick(7))} in 7 mm; margin 1.5 needs ${n(Math.sqrt((6 * bending * 1.5) / (50 * YIELD)), 1)} mm`)
   }
 
+  // lighter decks above the bearing. Average thickness of the strip gives the weight, deck about 9,700 mm2
+  const pull30 = corner * 30
+  const flat = (t: number) => (50 * t * t) / 6
+  const [skin, rib, height, ribs] = [3, 5, 9, 3] // ribs hanging below a skin
+  const area = 50 * skin + ribs * rib * height
+  const centre = (50 * skin * (skin / 2) + ribs * rib * height * (skin + height / 2)) / area
+  const inertia = (50 * skin ** 3) / 12 + 50 * skin * (centre - skin / 2) ** 2 + (ribs * rib * height ** 3) / 12 + ribs * rib * height * (skin + height / 2 - centre) ** 2
+  for (const [name, section, strength, mean] of [
+    ['7 mm solid, 6061-T6', flat(7), YIELD, 7],
+    ['5 mm solid, 7075-T6', flat(5), 500, 5],
+    ['3 mm with three ribs 5 x 9 per 50 mm, 6061-T6', inertia / (skin + height - centre), YIELD, area / 50],
+  ] as [string, number, number, number][])
+    console.log(`  deck ${name}: ${n(pull30 / section)} MPa, margin ${n((strength * section) / pull30, 1)}, about ${n(mean * 9700 * 2.7e-3)} g if it were like that all over`)
+
   // six M4 into the output disc, tipping about the disc's edge
   const arms = [0, 60, 120, 180, 240, 300].map((a) => 14.9 + 12 * Math.cos((a * Math.PI) / 180))
   const pull = (moment(F, MOTOR_OUT) * Math.max(...arms)) / arms.reduce((sum, a) => sum + a * a, 0)
   console.log(`  no extra bearing: ${n(pull)} N on the most loaded output screw (proof load M4: 8.8 ${n(SCREW_M4 * 600)}, 12.9 ${n(SCREW_M4 * 970)}), and the motor's bearing gets it all. No rating for it`)
 
-  // crossed roller bearing: P0 = Fr + 2M/dp + 0.44 Fa
-  for (const [size, pitch, rating] of [['60 x 76 x 8', 68, 8680], ['70 x 86 x 8', 78, 9800]] as [string, number, number][]) {
+  // crossed roller bearing: P0 = Fr + 2M/dp + 0.44 Fa. Pitch diameters and ratings: THK catalog 510E, RA6008C and RA7008C
+  for (const [size, pitch, rating] of [['60 x 76 x 8', 67, 8680], ['70 x 86 x 8', 77, 9800]] as [string, number, number][]) {
     const load = F + (2 * moment(F, BEARING)) / pitch + 0.44 * UPPER_BODY
     console.log(`  crossed roller bearing ${size}: ${n(load)} N against ${rating}: safety ${n(rating / load, 1)}`)
   }
