@@ -1,4 +1,5 @@
 ;; Mini neck: turn stop that gives way. SKETCH, DO NOT MAKE: shows that it fits and moves. neck_mini_stop.mjs moves it and checks for clashes.
+;; TOO STRONG as drawn: with the head nodded down its twist would break the break bolt. See MINI-TILT.md
 ;; Frame as mini_ring.loon, head level: z up, origin on the tilt axis. Angles count from the dog's middle at yaw 0.
 ;; A soft stainless strap lies in a groove round the turn motor's post, held in the middle, with a lug at each end. The dog on the motor's body turns with the head. At 57.5 deg it meets a lug and
 ;; pulls the strap longer. After 9 deg the lug's root meets the end of its window: from there on it's solid
