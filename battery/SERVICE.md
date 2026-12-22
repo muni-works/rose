@@ -75,7 +75,11 @@ Decided by the Coordinator, 2026-12-22.
 
 **Rule (Coordinator, 2026-12-22). A head pack with cells goes in only after audit has signed the charging AND multisim has passed the board.** Until then it couldn't be recharged or fully serviced.
 
-- Until then the head runs without a pack: nothing at the pack's contact, supply only through nogn's board. **Proposed, nogn to confirm: first a current-limited bench supply at the neck's input,** through the keyed lead, because it limits what a fault can do. The body's supply over the neck only once that has gone well.
+- Until then the head runs without a pack: nothing at the pack's contact, supply only through nogn's board. **First a current-limited bench supply at the neck's input** (agreed with nogn, its bench row 126), because it limits what a fault can do. The body's supply over the neck only once that has gone well.
+  - **48.0 V, only through the keyed lead. First without computer module and second board: 0.3 A. Then with the module: 1.5 A.** nogn's values, by hand. The head should stay under 41 W, about 0.9 A.
+  - **If the supply limits or the yellow light blinks: switch off and look for the reason.** After three failed starts the head stays off until it's serviced.
+  - Pack contact: open, tied to nothing, pads covered.
+  - Before that: system image written, system read-only, logs in memory or on a separate part, no updates during these tests, and shut down properly before switching off. A sudden loss can damage the drive's data. *None of that is set up yet.*
 - **Without a pack the head has no buffer.** Every break of the 48 V, also a short one in the neck contact, takes its computer down at once, in the middle of whatever it does. Nothing gets saved, and a crash at that moment may go unreported: then it counts as one.
 - **So the robot has to sit down, or drop into the support, without the head.** **That isn't covered yet, so the robot hangs in the support and its legs carry nothing** (nerv agrees, 2026-12-22). No nerv board has been built and none of this is programmed or tested. Planned:
   - Head silent, legs with power: nerv reacts after 50 ms and sits by itself, but only with the feet side by side and the body upright. From a half step, on one leg, with a limp leg or without its tilt sensor it only damps, **and then the robot falls.**

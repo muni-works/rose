@@ -240,9 +240,9 @@ The pack never surprises the bus.
 - The protocol is documented in this file so firmware sessions can implement it. Encodings: little-endian; V in mV, I in 10 mA signed (+ = discharge), temperature in 0.1 °C.
 
 **lv variant:** the same register map over HDQ (head pack, nogn S2) or I²C (mini, parked). Data is read on demand, with no periodic broadcast. Regen doesn't apply to the head; kywy servos are too small to matter.
-- **Battery service on the head's data line** *(proposed, 2026-12-22; not in the firmware, see `battery/SERVICE.md`)*:
+- **Battery service on the head's data line** *(agreed on paper with nogn, 2026-12-22; not in the firmware, see `battery/SERVICE.md`)*:
   - **Head → pack,** in the same gap after our frame as "battery swap", 6 bytes: `0x5D`, kind u8, value u16, counter u8, CRC-8. Kind 2 = date (days since 2026-01-01, 0xFFFF unknown). Kind 3 = crash report number (1 to 255). As with "battery swap", two with different counters within a second have to agree. One kind per gap, repeated until confirmed, at any time while the pack is awake.
-  - **Pack → head,** the telemetry frame with a new first byte `0xAA` and 8 bytes more before the CRC, 38 in all, 39.6 ms on the wire (31.3 today, so both sides' windows move): service state u8 (as in 0x368), days left u8, starts left u8, confirmed crash number u8, last accepted date u16 (0xFFFF none), missing steps u16. Crash number and date are the confirmations.
+  - **Pack → head,** the telemetry frame `0xAA`, **40 bytes, 41.7 ms on the wire** (30 and 31.3 today, so both sides' windows move; corrected by nogn, an earlier version forgot bytes 29 and 30). 0 to 28 as in `0xA9`, 29 number of the last press, 30 flags (started by button, too low, "may charge" line on). New: 31 service state (as in 0x368), 32 days left, 33 starts left, 34 confirmed crash number, 35 and 36 last accepted date u16 (0xFFFF none), 37 and 38 missing steps u16, 39 CRC-8. Crash number and date are the confirmations.
 
 ## 7. Firmware
 
