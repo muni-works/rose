@@ -60,8 +60,9 @@
 
 | | |
 |---|---|
-| Goes | `U12`, `U13`, `U11`, `U17`, `Q18`, `D12`, `D44`, `R994`, 19 small parts. 27 in all |
-| Comes | two 5.1 kΩ resistors on CC, a small spark protection for the four signal wires |
+| Goes | `U12`, `U13`, `U17`, `Q18`, `D12`, `D44`, `R994`, 19 small parts. 26 in all |
+| Comes | two 5.1 kΩ resistors on CC |
+| 20 V from a faulty charger or cable | on the supply pin: goes nowhere. On CC: 4 mA and 0.08 W in the resistor **[C]**, so size 0603. On the data lines: **`U11` stays for that,** it takes 24 V at the socket **[D]**, but runs from +3V3 then instead of from `U12`. A plain spark protection would let 20 V reach the module. Not checked yet: `U11` without supply, head off |
 | Stays | the socket and USB 2.0 data to the module, for programming |
 | A laptop's 5 V | **ends at the socket.** The pins connect to nothing on the board, so nothing can be fed from it. The two CC resistors only tell the laptop that something is plugged in. A PD charger stays at 5 V, because nobody asks for more |
 | Open faults that disappear | `U12`; `C94`; USB-C's 20 V reaching the 12 V rail; 20 V at `U19`, it then sees the 12 V rail only |
