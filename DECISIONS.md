@@ -73,5 +73,5 @@ These hold until a line below says otherwise. The safety lead (audit) decides wh
 | Date | Decision | Who | Why |
 |---|---|---|---|
 | 2026-12-22 | **No ribbed soft cover at the neck.** The protection there gets redrawn | Cam | doesn't like the look |
-| 2026-12-22 | **Neck: direction B, flared, one smooth piece.** Not final | Cam | picked from skul's drawings |
-| 2026-12-22 | **The desk base has to be much thinner than 56 mm** | Cam | too thick as drawn |
+| 2026-12-22 | **Neck: direction B, flared, one smooth piece.** Not final: Cam then asked for "a more elegant neck", so its shape is still open | Cam | picked from skul's drawings |
+| 2026-12-22 | **Desk base: the flat 20 mm disc.** Replaces "much thinner than 56 mm" | Cam, via skul | chosen from skul's drawings: "2, with a more elegant neck" |
