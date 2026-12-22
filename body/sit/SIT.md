@@ -489,6 +489,7 @@ Ten passed runs were redrawn, five without the sensor and five with the leg chec
 | notices it (10 degrees behind the path for 50 ms), brakes and goes back down | 102 |
 
 - Noticing it took 0.1 to 0.8 s. The jammed joint can't go back, so going back down pulls the robot over as well.
+- **A joint that brakes instead of jamming** because its drive has a short isn't simulated: [`../MINI-TO-WALKING.md`](../MINI-TO-WALKING.md), jammed leg joint.
 - **That's a case for the support** (agreed with the coordinator). Checking the joints before each rise lowers the odds, but doesn't solve it.
 
 #### The path up, narrow body, for nerv
