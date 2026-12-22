@@ -46,7 +46,15 @@ From its sheet of 2022-03-21:
 - **It opens at 20 A within 2 minutes, guaranteed by its sheet.** A frozen, aged P28A pack at −20 °C gives only 22 A into a short; that now opens too.
 - 16 × 5.4 mm and about 5.4 mm high, so about 90 mm² against 43 for the 0456020.
 - **The slow trip stays at 10 A for 1 s.** nogn's answer: if the 48 V goes while the head runs in 40 W mode, the pack gets 7.4 to 7.8 A at once, and nothing in hardware limits how long. A trip there switches the head off while the robot walks.
-- **Proposed instead, a second, slower step: 8 A for 10 s,** in the firmware, on top of the 10 A. A steady 8.4 to 10 A at 60 °C would age the fuse; 10 s of it doesn't. The pack's voltage can't fall much below 9.0 V under load: undervoltage switches off at 2.985 V per cell after 1 s. So 70 W is 7.8 A at most, under the step.
+- **Decided (Coordinator, 2026-12-22): a second, slower step on top of it, 8 A for 10 s,** in the firmware. A steady 8.4 to 10 A at 60 °C would age the fuse; 10 s of it doesn't. The pack's voltage can't fall much below 9.0 V under load: undervoltage switches off at 2.985 V per cell after 1 s. So 70 W is 7.8 A at most, 0.2 A under the step.
+- **Does `F1` stand that often enough at 60 °C?** By hand, yes, several thousand times. Heat takes 16 % off its rating, so the pulse counts as if it were 19 % larger:
+
+  | pulse | energy, corrected to 23 °C | share of what melts it at the earliest | |
+  |---|---|---|---|
+  | 10 A for 1 s | 142 A²s | about 40 % | |
+  | 8 A for 10 s | 907 A²s | about 45 % | |
+
+  A rule of thumb from fuse makers allows about 1,000 pulses at 38 % and more below that. **So count on several hundred to a thousand trips, not more,** each with time to cool. A trip is a fault that ends with a person at the button, so that's plenty. The sheet gives no number of pulses.
 - If the 40 W mode ever runs from the pack: the 12.5 A type (3403.0285, 1,000 A at 125 V DC, 7.9 A at 60 °C).
 
 **Looked at:**
@@ -93,8 +101,8 @@ Worst case: the discharge FET `Q2` has failed shut, or the AFE is dead with its 
 
 **One plug contact broken as well:**
 - **With a healthy pack it's covered:** at most 10 A for 1 s, and 8 A for longer than 10 s, on the remaining contact, against 12 to 14 A.
-- **20 A on one contact needs three faults at once:** a broken contact, `Q2` shorted or the AFE dead, and an overload up to 20 A that nogn's own protection lets through. The Coordinator offered to accept that; it's written here for confirmation.
-- **Two of the three can hide.** A broken contact shows only in the plug check at a pack swap. A shorted `Q2` shows nowhere yet: **the firmware has to look at every start whether the output is dead before it switches on, and refuse if it isn't.** Not written yet.
+- **20 A on one contact needs three faults at once:** a broken contact, `Q2` shorted or the AFE dead, and an overload up to 20 A that nogn's own protection lets through. The Coordinator has accepted that, on condition of the check below.
+- **Two of the three can hide.** A broken contact shows only in the plug check at a pack swap. A shorted `Q2` shows nowhere yet: **the firmware looks at every start, and after every stop, whether the output is dead before it switches on, and refuses if it isn't** (own pull request, tested in simulation only).
 
 ## Ways not taken
 

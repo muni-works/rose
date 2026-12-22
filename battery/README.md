@@ -193,6 +193,8 @@ Draft shop records: `shop/hart-*.yaml` (not in muni-shop; not validated against 
 ## User instructions must say
 - **Charge an empty pack within a month.** Left longer, its own electronics can drain the cells until the
   pack is dead for good. Worked out by hand, not measured (`electronics/hart-bms-hv/PROTECTION_REVIEW.md`, "Storage").
+- **Never store a robot pack empty. Charge it to about half first.** Left at 3.0 V a cell, today's board can drain it past saving
+  in about 2.5 weeks. By hand and partly guessed (`electronics/hart-bms-hv/PROTECTION_REVIEW.md`, "5 V supply and isolated CAN").
 - **Storing a head or a spare pack: leave it about half full, 60 % on the display, switch it off, and bring it back to
   60 % every 6 months.** Half full ages the cells less than full. Kept that way it takes about a year until a cell is down
   to 3.0 V. By hand and partly guessed, see "Storage" there. **A warm store shortens it:** keep it cool. **It has to be switched off:** a head that's only unplugged
