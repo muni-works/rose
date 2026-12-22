@@ -470,7 +470,7 @@
 [part "D77" "Device:D" "BAV21WS (test path 1)" SOD323 #["1" "STOP_G" "2" "STOP_T1"]]
 [part "D78" "Device:D" "BAS316 (test path 2; not the same type as D77)" SOD323 #["1" "STOP2_G" "2" "STOP_T2"]]
 [r "R176" "10k" "STOP_NC" "STOP_G"]
-;; Firmware reads both J5 contacts and refuses to arm unless both are closed. 470k, so a pin driven low by mistake leaves 2.7 V on an open contact: still a stop.
+;; Firmware reads both J5 contacts and refuses to arm unless both are closed. 470k, so a pin driven low by mistake leaves 3.2 V on an open contact: still a stop.
 [r "R180" "470k (contact 1 readback)" "STOP_NC" "STOP_R1"]
 [r "R181" "470k (contact 2 readback)" "STOP2_NC" "STOP_R2"]
 ;; J7's stop has its own transistor. Wired in parallel with J5, a HAT or shunt on J7 would hold the real button's contact 1 closed.

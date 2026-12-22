@@ -18,7 +18,7 @@
 | TVS | **SMBJ58A** (64.4 V min breakdown) | Doesn't conduct in the brake band. Check the clamp (93.6 V) against every 48 V part's abs max: TPS48111 100 V, INA228 85 V (**fails, needs a series R / zener on its VBUS pin**), LM5155 / TPS23881 TBD |
 
 ## Battery lead and the breaker's voltage spike (mini, 2026-12-22, *proposed*)
-- **Pack lead plus panel plug plus the lead to `J1`: 1.0 uH at most in total.** Target at most 80 V at `VIN_F` when `Q2`/`Q3` open a dead short.
+- **Pack, pack lead, panel plug and the lead to `J1`: 1.0 uH at most in total.** With 0.3 uH assumed for the pack and its plugs (hart to confirm), that leaves about **500 mm of lead in all**, plus and minus side by side or twisted (0.06-0.12 uH per 100 mm, calculated). Target at most 80 V at `VIN_F` when `Q2`/`Q3` open a dead short.
 - `D1` + `D79` (5.0SMDJ54CA) take part of the energy and `D72` (SMF58A) turns `Q2`/`Q3` partly on above that. By hand estimate one FET alone reaches 0.33-0.75 of its safe area from 85 °C; up to 0.90 if the clamps are twice as resistive as assumed. **multisim has to confirm it.**
 - The TPS48111's 60 V/us limit is met on VS (`R177`/`C183`) but not on CS+, CS- and ISCP. Question for TI is open.
 

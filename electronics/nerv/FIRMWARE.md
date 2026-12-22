@@ -65,7 +65,9 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 - If the head goes silent (10 ms heartbeat, gone after 100 ms), nerv sends every leg and waist joint damping only: position gain 0, speed 0, extra torque 0, at 100 Hz. Then it opens the ports.
 - A stored sit is allowed only near the known standing pose and while the IMU shows the robot upright. Otherwise damping.
 - The E-stop still cuts everything at once.
-- Hand estimate: 1.3 s to sink at 8 N·m·s/rad per knee, 61 W peak and about 31 J into the brake. **Damping alone probably lets the robot topple**: an unheld robot goes from 2 to 30 degrees in about 0.8 s.
+- *Proposed* damping (N·m·s/rad at the output): hip roll 12, hip pitch 8, hip yaw 5, knee 8, each ankle motor 5, waist 5. Each drive's allowed range still has to be checked.
+- Hand estimate, two legs: 1.3 s to sink, 67 W peak and about 32 J into the brake. On one leg: 0.6 s and 134 W. 100 Hz to six motors is about 19 % of a 1 Mbit/s bus.
+- A bus that fails completely: its motors stop on their own 100 ms timeout, so that leg goes limp and the robot falls. One missing motor: the others keep damping. **Damping alone probably lets the robot topple**: an unheld robot goes from 2 to 30 degrees in about 0.8 s.
 
 ## Brake channels
 Test each of the three at start and regularly while standing. A dead or stuck channel: no walking, controlled sit, and the status line names the channel. Cutting motor damping above 56 V is only an extra. Don't count on the RobStride drives limiting returned power.
