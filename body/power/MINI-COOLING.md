@@ -80,7 +80,10 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
   - **With one dead, air runs back through it:** only about 2 CFM is left. With a light flap on each outlet it's about 3.3.
   - Not checked: room for the second one next to the shoulder motor's screws and wires; whether the Sunon comes with speed control and a speed signal; its sheet is an old one.
 - **A bigger outlet helps for free:** it causes about half of the resistance.
-- Quiet matters while standing or sitting: about 29 dB(A) at 1 m, because of the head's microphones. It may be louder when walking or holding something. So it needs speed control: a few fixed speeds, slow changes.
+- **Noise, agreed with skul: at most 35 dB(A) at 1 m for the pair** whenever the robot should understand someone. All estimated. About 3000 rpm at rest and 4000 when walking or holding something, which gives roughly 4 CFM: enough for walking, borderline for arms out again and again.
+  - About 5000 rpm only when the chest is really hot, and lower again while someone speaks. Temperature always wins. **The robot hears badly then.**
+  - The two run at least 10 % apart in speed, and their tones at least 10 % from the head fan's. They change slowly and together. If the head goes silent, both go to a safe speed; if one fails, the other ignores the noise limit.
+  - Each has its own speed signal and a light flap.
 - Current: 0.14 A at 5 V at most, running and starting (nerv). Needed from the maker's sheet: current at 5.25 V and at start, highest voltage, flow against pressure.
 - Slots: 5 mm wide at most, with a lip and a coarse filter, and nothing live straight below. Closed at the back, where the head's warm air comes out.
 
