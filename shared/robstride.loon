@@ -18,11 +18,14 @@
 ;          Unmarked numbers are dimensions on the manual's drawing. (STEP) = measured in the STEP file.
 ;          (READ) = scaled off the drawing, which doesn't dimension it: +-1 mm at best.
 ;
-; CHECKED  Read by the lymb worker, 2026-12-22. The coordinator separately read the RS02, RS04 and RS06 drawings.
+; CHECKED  Read by the lymb worker, 2026-12-22. The coordinator separately read all six drawings and the
+;          RS02, RS03 and RS04 stall tables. The rose worker read all six drawings and STEPs and disputed no number.
 ;          Nobody has measured a real motor. Measure one of each before ordering parts that bolt to it.
 ;
 ; BACK MOUNTS   RS00, RS04 and EL05 have threads for mounting at the back. RS02, RS03 and RS06 DON'T: the small screws
 ;               there hold the back cover on. Mount those three by the front.
+;               Their STEPs also show open holes at the back (RS02: 6 on 73 mm; RS03 and RS06: 4 each, read by the rose worker).
+;               The manuals don't mention them, so don't mount on them.
 ; TURNING PARTS "OUT" is the disc that turns, "RING" the fixed ring around it. Which is which is read from the gap between
 ;               them in the STEP. On RS03 and RS06 they are flush, so a flat plate wider than the output disc rubs.
 ;               Put a spacer no wider than OUT_R between them.
