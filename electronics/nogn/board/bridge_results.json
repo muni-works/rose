@@ -212,14 +212,14 @@
  "R34": {
   "value": "100k 1%",
   "ends": "P5_OUT (~) | P5_FB (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "5 V on U6's FB pin, which reads it as too high: U6 stops, +5V gone, ESTOP to stop."
  },
  "R36": {
   "value": "1k",
   "ends": "P5_OUT (~) | P5_FF (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "Only damps the loop. C40 keeps DC away from FB."
  },
@@ -233,14 +233,14 @@
  "U45": {
   "value": "TPS259474LRPWR",
   "ends": "P5_OUT (IN) | +5V (OUT), F5_DVDT (DVDT), F5_EN (EN/UVLO), F5_ILIM (ILM), F5_ITMR (ITIMER), F5_OV (OVLO), F5_PG_NC (PG)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "IN to OUT: +5V as normal, the cut is lost. Hidden, matters only together with a dead U6. U43 still protects the second board then. IN to OVLO: 5 V on a pin for 6.5 V, it opens."
  },
  "R1045": {
   "value": "36.5k 0.1%",
   "ends": "P5_OUT (~) | F5_OV (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "5 V on U45's OVLO pin, which takes 6.5 V: it opens, +5V gone, ESTOP to stop."
  },
@@ -249,19 +249,19 @@
   "ends": "M2_SW (SW), VSYS_OR (VIN) | EN_M2 (EN), M2_BOOT (BOOT), M2_FB (FB)",
   "by": "nogn",
   "safe": false,
-  "why": "VIN to SW, or L4 shorted as well: up to 13.6 V in front of U46. U46 opens at 3.55 to 3.67 V and stays open: +3V3_M2 reaches 3.9 V at worst with TI's typical 1.2 us, 4.9 V with 3 us [C]. The SSD may die at 3 us, nothing keeps feeding it. VIN to EN is covered as with U6. Drawn, not accepted by the audit yet, U46's time not measured (bench row 86)."
+  "why": "VIN to SW, or L4 shorted as well: up to 13.6 V in front of U46. U46 opens at 3.66 to 3.80 V and stays open: +3V3_M2 reaches 4.1 V at worst with TI's typical 1.2 us, 5.2 V with 3 us [C]. The SSD may die, nothing keeps feeding it. VIN to EN is covered as with U6. Drawn, not accepted by the audit yet, U46's time not measured (bench row 86)."
  },
  "R44": {
-  "value": "100k 1%",
+  "value": "100k 0.1%",
   "ends": "M2_OUT (~) | M2_FB (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "3.3 V on U7's FB pin: U7 stops, no SSD supply."
  },
  "R46": {
   "value": "1k",
   "ends": "M2_OUT (~) | M2_FF (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "Only damps the loop. C50 keeps DC away from FB."
  },
@@ -275,16 +275,51 @@
  "U46": {
   "value": "TPS259474LRPWR",
   "ends": "M2_OUT (IN) | +3V3_M2 (OUT), FM_DVDT (DVDT), FM_EN (EN/UVLO), FM_ILIM (ILM), FM_ITMR (ITIMER), FM_OV (OVLO), FM_PG_NC (PG)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "IN to OUT: +3V3_M2 as normal, the cut is lost. Hidden, matters only together with a dead U7. IN to OVLO: it opens."
  },
  "R1049": {
-  "value": "20k 0.1%",
+  "value": "21k 0.1%",
   "ends": "M2_OUT (~) | FM_OV (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "3.3 V on U46's OVLO pin, which takes 6.5 V: it opens, no SSD supply."
+ },
+ "U8": {
+  "value": "TPS629210DRLR",
+  "ends": "L33_OUT (VOS), L33_SW (SW) | +5V (VIN), L33_EN (EN), L33_FB (FB/VSET), L33_PG (PG)",
+  "by": "nogn",
+  "safe": false,
+  "why": "VIN to SW, or L5 shorted as well: 5 V in front of U47, 5.7 V while U6 is also at its limit. U47 opens at 3.66 to 3.80 V and stays open: +3V3 reaches 4.0 V at worst with TI's typical 1.2 us, 4.6 V with 3 us [C]. Then +3V3 is gone, U37 stops and ESTOP goes to stop. Drawn, not read by the audit yet, U47's time not measured (bench row 86)."
+ },
+ "R51": {
+  "value": "453k 0.1%",
+  "ends": "L33_OUT (~) | L33_FB (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "3.3 V on U8's FB pin: U8 stops, +3V3 gone, ESTOP to stop."
+ },
+ "R53": {
+  "value": "100k",
+  "ends": "L33_OUT (~) | L33_PG (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Only a status pin that nothing reads."
+ },
+ "U47": {
+  "value": "TPS259474LRPWR",
+  "ends": "L33_OUT (IN) | +3V3 (OUT), F3_DVDT (DVDT), F3_EN (EN/UVLO), F3_ILIM (ILM), F3_ITMR (ITIMER), F3_OV (OVLO), F3_PG_NC (PG)",
+  "by": "nogn",
+  "safe": true,
+  "why": "IN to OUT: +3V3 as normal, the cut is lost. Hidden, matters only together with a dead U8. U44 still protects the second board then. IN to OVLO: it opens."
+ },
+ "R1055": {
+  "value": "21k 0.1%",
+  "ends": "L33_OUT (~) | F3_OV (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "3.3 V on U47's OVLO pin, which takes 6.5 V: it opens, +3V3 gone, ESTOP to stop."
  },
  "J11": {
   "value": "USB-C PD in (20 V / 5 A, e-marked cable for 100 W)",
@@ -298,7 +333,7 @@
   "ends": "PD_DRAIN (DRAIN, DRAIN_PAD), VBUS_C (VBUS_IN), VBUS_PD (PPHV) | CC1 (CC1), CC2 (CC2), PDC_IRQ (~{I2Cc_IRQ}), PDC_SCL (I2Cc_SCL), PDC_SDA (I2Cc_SDA), PD_1V5 (ADCIN2, LDO_1V5), PD_3V3 (ADCIN1, LDO_3V3), PD_IRQ (~{I2Ct_IRQ}), PD_SCL (I2Ct_SCL), PD_SDA (I2Ct_SDA), PD_VBUS5 (VBUS), PD_VIN3 (VIN_3V3)",
   "by": "nogn",
   "safe": false,
-  "why": "20 V on its own 3.3 V pin stops at D54 (60 V Schottky), +3V3 only gets its leakage. U12 dies, and U11 and U13 on PD_3V3 with it, all three only serve USB-C. A dead U12 may short USB-C's 20 V to ground: only the charger limits that, to 5 A or a little more. Its data pins to the module's I2C bus sit behind 2.2k to +3V3. Drawn, not accepted by the audit yet."
+  "why": "PD_SCL, PD_SDA and PD_IRQ go straight to the module, so 20 V in a dead U12 can reach its pins (audit). 20 V on its own 3.3 V pin stops at D54 (60 V Schottky), +3V3 only gets its leakage. U12 dies, and U11 and U13 on PD_3V3 with it, all three only serve USB-C. A dead U12 may short USB-C's 20 V to ground: only the charger limits that, to 5 A or a little more. Drawn, not accepted by the audit yet."
  },
  "U17": {
   "value": "LM74700QDBVRQ1 PD->CHG",

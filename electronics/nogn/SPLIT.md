@@ -53,7 +53,7 @@ skul accepts that at the front spot.
 
 **Limiters, drawn:** `U43` for 5 V and `U44` for 3.3 V, 0.425 to 0.575 A **[D]**, and `R1017`, 15 Ω, for 1.8 V, 0.12 A into a short. Everything on the second board hangs on its own nets behind them (`+5V_S2`, `+3V3_S2`, `+1V8_S2`). **The contacts have to take 0.6 A or more;** the connector's type is still open.
 
-**They also open on over-voltage** (2026-12-22): TPS259474L, 28 V, instead of TPS2553, 7 V. If `U6` fails, up to 12.6 V reaches the main board's 5 V. `U43` opens at 5.84 to 6.24 V, `U44` at 3.50 to 3.72 V **[C]**, in about 1.2 µs **[D]**. So the two CAN chips and the heartbeat chip don't see it and can't block the neck bus for the motors. ESTOP then goes to stop and nerv sees silence. After a short or an over-voltage they may stay off until the supply is cycled. **The main board's own 5 V now has the same cut in front** (`U45`, `SAFETY_LATCH.md`). **`R1052`, 0.22 Ω, sits behind `U44`** (multisim): with `U8` shorted the second board's 3.3 V stays at 3.73 V or less even if `U44` needs 5 µs, 4.09 V without it; `U37` takes 4.0 V. **Not covered:** `U8` shorted puts about 5 V on everything directly on the main board's +3V3, with a peak of 5.5 V (multisim).
+**They also open on over-voltage** (2026-12-22): TPS259474L, 28 V, instead of TPS2553, 7 V. If `U6` fails, up to 12.6 V reaches the main board's 5 V. `U43` opens at 5.84 to 6.24 V, `U44` at 3.50 to 3.72 V **[C]**, in about 1.2 µs **[D]**. So the two CAN chips and the heartbeat chip don't see it and can't block the neck bus for the motors. ESTOP then goes to stop and nerv sees silence. After a short or an over-voltage they may stay off until the supply is cycled. **The main board's own 5 V now has the same cut in front** (`U45`, `SAFETY_LATCH.md`). **`R1052`, 0.22 Ω, sits behind `U44`** (multisim): with `U8` shorted the second board's 3.3 V stays at 3.73 V or less even if `U44` needs 5 µs, 4.09 V without it; `U37` takes 4.0 V. **For the main board's own +3V3** `U47` does the same since 2026-12-22 (`SAFETY_LATCH.md`).
 
 | No. | Net | Driven by | Rests at, resistor on | Open | Shorted to a neighbour | Shifted by one |
 |---|---|---|---|---|---|---|
@@ -108,7 +108,7 @@ skul accepts that at the front spot.
 
 **Holder (skul):** two plastic rails on the long edges, z 96 and z 126, 40 mm each. 2 mm free of parts and copper on both sides there, and 5 mm along the middle of the y 22 edge for a clip. Cable connector on the y -18 edge. Signal plug near y -15, about 5 mm above the lower edge, facing the face, 3.4 mm high at most.
 
-**Mini, since 2026-12-22 (skul):** main board 1 mm lower, x_n = z − 46.5. Second board z 96 to 126. The full-size head has x_n = z − 68.
+**Mini, since 2026-12-22 (skul):** main board 1 mm lower, x_n = z − 46.5. Second board z 94.5 to 124.5, x 12 to 21, y −18 to 22. Both cable connectors have their middle at z 104.5, x_n 58.0. Rails: the lower one z 91.5 to 94.5, the upper one to 126.5. Nothing of the plug or its wires below z 94.5. The full-size head has x_n = z − 68.
 
 ## Bridge results
 

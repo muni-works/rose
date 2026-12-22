@@ -35,7 +35,7 @@ impl World {
         let th = |t: f64| if p { Some((t * 10.0) as i16) } else { None };
         let (chip_hot, sensor) = self.heat.step(th(self.temp), if self.open2 { None } else { th(self.temp + self.off2) }, good);
         let fed = self.pack || (self.v48 && !self.u32_off && !self.shorted && self.run_low < 0.3); self.down = if fed { 0.0 } else { self.down + DT }; self.sag = (self.sag - DT).max(0.0);
-        let mut i = In { testing: false, low48: false, diode: false, v12: self.v48 && !self.u32_off && !self.shorted && self.run_low < 0.3, over: self.ov && self.v48, sag: self.sag > 0.0, sensor, vsys: fed || (self.down <= self.lag && self.t > 1.0), v48: self.v48, pack: self.pack, hot: chip_hot, /* no supply reads as hot */ low: self.vsys_low && !self.v48, good,
+        let mut i = In { testing: false, low48: false, diode: false, untested: false, v12: self.v48 && !self.u32_off && !self.shorted && self.run_low < 0.3, over: self.ov && self.v48, sag: self.sag > 0.0, sensor, vsys: fed || (self.down <= self.lag && self.t > 1.0), v48: self.v48, pack: self.pack, hot: chip_hot, /* no supply reads as hot */ low: self.vsys_low && !self.v48, good,
             sdreq_n: !(self.want_off && self.up > 5.0), fan_dead: dead };
         if let (Some((k, v)), true) = (self.stick, self.t > self.stick_at) { stick(&mut i, k, v) }
         let (run, rep) = self.chip.as_mut().map_or((false, false), |c| c.step(i)); self.report = rep;
@@ -330,6 +330,58 @@ fn main() {
         let r = In { pack: true, vsys: true, good: true, sdreq_n: true, ..In::default() }; let mut c = Chip::new(); for _ in 0..40 { c.step(r); } c.step(In { diode: true, ..r }); let off = (0..200).all(|_| !c.step(r).0) && c.why == Why::Diode; let d = Chip::boot(c.save(), true); ok("cut: stays off, reason survives a reset", off && d.why == Why::Diode);
         for _ in 0..30 { c.step(In { pack: false, vsys: false, good: false, ..r }); } ok("the pack's button lets it try again, the start test then says no", c.step(r).0); }
 
+    println!("\n## Q15 tested on every return of 48 V, before Q44 closes");
+    { // 1 ms. Pack 9 to 12.6 V, 0.45 to 5 A, 60 uF, reading filter 1.7 ms, dividers up to 0.3 V apart. V12 falls through R994 with 0.26 s. short: ohm across Q15
+        let go = |pack: f64, amp: f64, short: f64, err: f64, gap: u32| { let (mut q, mut c) = (Q15Live::new(), Chip::new()); let g = In { v48: true, pack: true, vsys: true, good: true, sdreq_n: true, v12: true, ..In::default() }; for _ in 0..200 { c.step(g); }
+            let (mut v12, mut fs, mut fb, mut push, mut closed, mut trip, mut low) = (12.3f64, pack, pack, false, None, false, 99.0f64);
+            for t in 0..6000u32 { let v48 = t >= gap; let on = closed.is_some(); if on { v12 = 12.3 } else { v12 *= (-0.001f64 / 0.26).exp() }
+                let drop = if push { f64::min(0.55 + 0.04 * amp, amp * short) } else { 0.01 }; let vsys = pack - 0.02 * amp - drop; low = low.min(vsys); trip |= push && v12 / 13.27 * 0.4 + 0.162 >= 0.4;
+                fs += (vsys + err - fs) / 1.7; fb += (pack - fb) / 1.7; let mv = |v: f64| (v * 1000.0) as u32;
+                push = q.ms(v12 < 9.0 && !on, v48, mv(v12), mv(fb), mv(fs)); if q.at == Live::Bad { c.q15_fault() }
+                if t % 50 == 0 { c.step(In { v48, v12: v12 >= 9.0, untested: q.busy(), ..g }); } if v48 && !c.hold48() && v12 < 9.0 && closed.is_none() { closed = Some(t - gap) } }
+            (closed, trip, low, c.held()) };
+        let (mut good, mut bad, mut latch, mut late, mut low) = (true, true, false, 0, 99.0f64);
+        for pack in [9.0, 11.0, 12.6] { for amp in [0.45, 1.8, 5.0] { for err in [-0.3, 0.0, 0.3] { for gap in [101u32, 200, 600, 3000] { let (c, t, l, h) = go(pack, amp, 1e9, err, gap); good &= c.is_some() && !h; late = late.max(c.unwrap_or(9999)); latch |= t; low = low.min(l - pack);
+            for r in [0.001, 0.03] { let (c, t, _, h) = go(pack, amp, r, err, gap); bad &= c.is_none() && h; latch |= t } } } } }
+        println!("good Q15: 48 V back in use {late} ms after its return at the latest, VSYS_OR {:.2} V under the pack for 8 ms", -low);
+        ok("good Q15: passes and Q44 closes", good); ok("shorted Q15: Q44 never closes, held off and said so", bad); ok("the pulse can't set the over-voltage latch", !latch);
+        let mut q = Q15Live::new(); for t in 0..400 { q.ms(true, t > 9, 0, 12_000, 12_000); } ok("a failed test alone keeps Q44 open too", q.at == Live::Bad && q.busy()); }
+
+    println!("\n## Failed starts without a pack, counted in flash");
+    { let mut seed = 7u64; let mut rnd = move || { seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17; seed };
+        // cut: the power goes during this operation (0, 1, 2), then random bits are done. Returns false if it was cut
+        fn apply(f: &mut [[u64; WORDS]; 2], note: Note, cut: Option<usize>, rnd: &mut dyn FnMut() -> u64) -> bool { let ops = Log::ops(f, note); for (k, op) in ops.iter().enumerate() { let torn = cut == Some(k); match *op { None => {}
+            Some(Op::Erase(s)) => for w in f[s].iter_mut() { *w = if torn { *w | rnd() } else { BLANK } }, Some(Op::Write(s, i, w)) => { assert!(torn || f[s][i] == BLANK, "written twice"); f[s][i] &= if torn { w | rnd() } else { w } } } if torn { return false } } true }
+        // one head without a pack. alive: ms the rail stands after RUN, then it fails with 48 V there. Returns starts in so many steps with 48 V gone `away` steps after `on` steps
+        let day = |steps: u32, alive: Option<u32>, away: u32, on: u32, rnd: &mut dyn FnMut() -> u64| { let mut f = [[BLANK; WORDS]; 2]; let mut c = Chip::new(); let mut s = Starts::new(); let (mut was, mut n, mut since, mut gone, mut last) = (false, 0, 0u32, 0u32, 0u32);
+            for k in 0..steps { let v = k % (on + away) >= away; if v && gone > 260 { was = false; c = Chip::boot([0, 0], true); s = Starts::new(); apply(&mut f, Note::None, None, rnd); if Log::count(&f) >= STARTS { c.ten_failed() } } gone = if v { 0 } else { gone + 1 };
+                let rail = was && v && alive.map_or(true, |a| since * STEP < a); let i = In { v48: v, sdreq_n: true, vsys: rail, v12: rail, good: rail && since > 34, sag: !v, ..In::default() }; if gone > 260 { continue }
+                let (r, _) = c.step(i); let note = s.step(r, c.why, &i, if v { 50_000 } else { 0 }, if rail { 12_000 } else { 0 }, Log::count(&f)); if note != Note::None { apply(&mut f, note, None, rnd); if Log::count(&f) >= STARTS { c.ten_failed() } }
+                if r && !was { n += 1; since = 0; last = k } else { since += 1 } was = r } (n, Log::count(&f), last * STEP / 60_000) };
+        let mut worst = (0, 0); for alive in [200u32, 2_000, 4_000, 20_000, 55_000] { for away in [201u32, 250, 261, 400] { for on in [100u32, 400, 1_300] { if on * STEP < alive + 2_000 { continue } let (n, c, last) = day(288_000, Some(alive), away, on, &mut rnd); if n > 13 { println!("not stopped: {alive} ms, away {away}, on {on}: {n} starts, count {c}") } worst = (worst.0.max(n), worst.1.max(last)); } } }
+        println!("rail lives 0.2 to 55 s: at most {} starts in 4 h, the last one after {} min", worst.0, worst.1); ok("ten failed starts, then off for good, also over lost memory", worst.0 <= 13);
+        let (n, c, _) = day(1_728_000, None, 261, 100, &mut rnd); println!("healthy head, plug pulled every 5 s: {n} starts, count {c}"); ok("healthy head, plug pulled every 5 s for a day: never counted", c == 0 && n > 4_000);
+        // healthy, one start: plug pulled t ms after RUN, 48 V reads `fall` steps longer than the rail lives; or CHUK_EN open with 48 V there
+        let pull = |t: u32, early: u32, back: Option<u32>| { let (mut c, mut s) = (Chip::new(), Starts::new()); let (mut out, mut on) = (false, true); for k in 0..400u32 { let ms = k * STEP; let off = ms >= t; let back_on = back.map_or(false, |b| ms >= t + b); let rail = on && (!off || back_on); let v = !off || ms < t + early || back.map_or(false, |b| ms >= t + b);
+            let i = In { v48: v, sdreq_n: true, vsys: rail, v12: rail, good: rail && ms > 1_700 && (!off || ms > t + back.unwrap_or(0) + 1_700), ..In::default() }; let (r, _) = c.step(i); on = r; out |= s.step(r, c.why, &i, if v { 50_000 } else { 0 }, if rail { 12_000 } else { 0 }, 0) == Note::Failed; } out };
+        let mut never = true; for t in (0..12_000).step_by(50) { for early in [0u32, 50, 200, 400] { for back in [None, Some(early + 50), Some(early + 300), Some(early + 3_000)] { never &= !pull(t, early, back) } } } ok("plug pulled at any moment of a start, enable contact up to 0.4 s before 48 V, put back or not: never counted", never);
+        ok("the same failure with 48 V there all the time counts", pull(3_000, 60_000, None));
+        let never12 = { let (mut c, mut s, mut o) = (Chip::new(), Starts::new(), false); for _ in 0..400 { let i = In { v48: true, sdreq_n: true, ..In::default() }; let (r, _) = c.step(i); o |= s.step(r, c.why, &i, 50_000, 0, 0) == Note::Failed } o || c.why != Why::NoRail }; ok("CHUK_EN open, V12 never came: head off, not counted", !never12);
+        // button and proof
+        let run = |n: u8, pack_at: u32, secs: u32| { let (mut c, mut s) = (Chip::new(), Starts::new()); (0..secs * 20).map(|k| { let i = In { v48: true, v12: true, vsys: true, good: true, sdreq_n: true, pack: k * STEP >= pack_at, ..In::default() }; let (r, _) = c.step(i); s.step(r, c.why, &i, 50_000, 12_000, n) }).any(|x| x == Note::Clear) };
+        ok("60 s of good running clears nine, not ten", run(9, u32::MAX, 61) && !run(9, u32::MAX, 59) && !run(10, u32::MAX, 600)); ok("the pack's button clears ten", run(10, 5_000, 6));
+        let mut c = Chip::boot([0, 0], true); c.ten_failed(); let g = In { v48: true, sdreq_n: true, ..In::default() }; let mut off = (0..2_000).all(|k| !c.step(In { v48: k % 700 > 300, ..g }).0); let d = Chip::boot(c.save(), false); off &= d.why == Why::Starts; ok("ten: 48 V away and back doesn't start it, reason survives a reset", off);
+        c.step(In { pack: true, ..g }); c.step(In { pack: true, ..g }); ok("the pack's button does", c.step(In { pack: true, ..g }).0);
+        // flash
+        let mut f = [[BLANK; WORDS]; 2]; apply(&mut f, Note::None, None, &mut rnd); let mut erases = 0; for k in 0..100_000u32 { let note = if k % 10 == 9 { Note::Clear } else { Note::Failed }; let ops = Log::ops(&f, note); erases += ops.iter().flatten().filter(|o| matches!(o, Op::Erase(_))).count(); apply(&mut f, note, None, &mut rnd); assert_eq!(Log::count(&f) as u32, (k + 1) % 10) } println!("10,000 rounds of nine failures and a clear: {erases} erases over two sectors"); ok("wear: under 5,000 erases of 100,000", erases < 5_000);
+        { let mut f = [[BLANK; WORDS]; 2]; apply(&mut f, Note::None, None, &mut rnd); for w in f[0][1..].iter_mut() { *w = 0 } let full = Log::count(&f); let not = Log::ops(&f, Note::Failed) == [None; 3]; apply(&mut f, Note::Clear, None, &mut rnd); let clear = Log::count(&f);
+            apply(&mut f, Note::Failed, None, &mut rnd); ok("sector full of damaged words reads ten, a clear gets out of it, the newer sector counts", full == STARTS && not && clear == 0 && Log::count(&f) == 1); }
+        let (mut up, mut down, mut lost) = (0, 0, 0); let mut f = [[BLANK; WORDS]; 2]; apply(&mut f, Note::None, None, &mut rnd);
+        for _ in 0..300_000u32 { let was = Log::count(&f) as i32; let note = if was >= 10 || (was > 0 && rnd() % 4 == 0) { Note::Clear } else { Note::Failed }; let cut = if rnd() % 3 == 0 { Some((rnd() % 3) as usize) } else { None };
+            let whole = apply(&mut f, note, cut, &mut rnd); let now = Log::count(&f) as i32; let want = if note == Note::Clear { 0 } else { (was + 1).min(10) };
+            if now > want.max(was) { up += 1 } if whole && now != want { lost += 1 } if !whole && now < was && now != 0 { down += 1 } if !whole { apply(&mut f, Note::None, None, &mut rnd); if (Log::count(&f) as i32) != now { down += 1 } } }
+        println!("300,000 events, a third with the power cut in the middle: count too high {up}, jumped {down}, wrong without a cut {lost}"); ok("a power cut while writing: old or new count, never more, nothing else lost", up == 0 && down == 0 && lost == 0); }
+
     println!("\n## Neck contact open for more than 10 s, again and again, pack in");
     { let g = In { v48: true, pack: true, vsys: true, good: true, sdreq_n: true, v12: true, ..In::default() };
         // away, on in steps; up: V12 stands this many steps after each closing. Most closings in any hour of three, and whether it says so at the end
@@ -346,7 +398,7 @@ fn main() {
         let d = Chip::boot([0, 0], true); ok("both supplies gone until the memory is lost: count starts again, the pack was off too", !d.capped());
         for _ in 0..30 { c.step(In { pack: false, ..g }); } c.step(g); ok("the pack's button does", !c.capped() && !c.hold48());
         let mut c = Chip::new(); for _ in 0..200 { c.step(g); } for _ in 0..12 { one(&mut c, 1); for _ in 0..7_600 { c.step(g); } } ok("nine swaps an hour for a while: never held off", !c.capped()); }
-    // the same without a pack: nothing limits it (audit is asked whether that can overheat anything). keep: how long the chip remembers without any supply, 13 s when hot, longer when cool. up: the rail stands this many steps after each closing, then fails
+    // the same without a pack, by the rules of Chip alone. What stops it is the count in flash, see Starts. keep: how long the chip remembers without any supply, 13 s when hot, longer when cool. up: the rail stands this many steps after each closing, then fails
     for keep in [260u32, u32::MAX] { for up in [0u32, 4, 40, 200] { let mut worst = (0, 0, 0); for away in [201u32, 210, 230, 250, 261, 300] { for on in [2u32, 10, 20, 30, 40, 60, 100, 600] { let mut c = Chip::new(); let (mut n, mut was, mut since, mut gone) = (0, false, 0u32, 0u32);
             for k in 0..72_000u32 { let v = k % (on + away) >= away; if v && gone > keep { c = Chip::boot([0, 0], true) } gone = if v { 0 } else { gone + 1 }; let rail = was && v && since < up;
                 let (r, _) = c.step(In { v48: v, sdreq_n: true, vsys: rail, v12: rail, good: rail && since > 34, sag: !v, ..In::default() }); let q = v && r && !c.hold48(); if q && !was { n += 1; since = 0 } else { since += 1 } was = q } if n > worst.0 { worst = (n, away * STEP, on * STEP) } } }

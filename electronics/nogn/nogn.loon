@@ -242,9 +242,9 @@
 [cfp "C45" "22u 25V X5R" C1210 "P5_OUT" "GND"]
 [cfp "C966" "22u 25V X5R" C1210 "P5_OUT" "GND"]   ;; 25 V: with U6 shorted this side rings up to 22 V [C]
 ;; Cut for the main board's 5 V and 3.3 V M.2 (coordinator: "nothing burns, because the current is limited until the power is cut"). If U6 or U7 shorts from VIN to SW, or the coil shorts, up to 13.6 V comes out here.
-;; U45 opens at 5.50 to 5.69 V, U46 at 3.55 to 3.67 V [C], after 1.2 us (TI, typical, no maximum given: bench row 86). They stay open while the fault is there, because the voltage in front doesn't fall. Two other ways to open: over the current limit for 1.8 ms, and at once from twice the limit.
+;; U45 opens at 5.50 to 5.69 V, U46 and U47 at 3.66 to 3.80 V [C], after 1.2 us (TI, typical, no maximum given: bench row 86). They stay open while the fault is there, because the voltage in front doesn't fall. Two other ways to open: over the current limit for 1.8 ms, and at once from twice the limit.
 ;; Feedback stays in front of the switch: behind it, an open switch would drive the converter to full voltage. SYS_EN also switches them, so both cuts reach +5V even if U6 no longer listens.
-;; They can stay open after a single false trip, because release (5.00 to 5.19 V, 3.23 to 3.35 V) lies around the normal voltage. Then the head is off until SYS_EN was low once. Accepted: that's the safe side.
+;; They can stay open after a single false trip, because release (5.00 to 5.19 V, 3.33 to 3.47 V) lies around the normal voltage. Then the head is off until SYS_EN was low once. Accepted: that's the safe side.
 [part "U45" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
   #["1" "F5_EN" "2" "F5_OV" "3" "F5_PG_NC" "4" "GND" "5" "P5_OUT" "6" "+5V" "7" "F5_DVDT" "8" "GND" "9" "F5_ILIM" "10" "F5_ITMR"]]
 [r "R1044" "47k" "SYS_EN" "F5_EN"]
@@ -259,8 +259,8 @@
 
 [part "U7" "nxhat:LMR51440" "LMR51440SDRRR 3V3 M.2" "nxhat:Texas_DRR0012G_WSON-12_3x3mm"
   #["10" "VSYS_OR" "11" "VSYS_OR" "12" "VSYS_OR" "9" "EN_M2" "6" "GND" "8" "GND" "13" "GND" "1" "M2_SW" "2" "M2_SW" "3" "M2_SW" "4" "M2_BOOT" "7" "M2_FB"]]   ;; PG open: TI allows it
-[r "R44" "100k 1%" "M2_OUT" "M2_FB"]
-[r "R45" "31.6k 1%" "M2_FB" "GND"]
+[r "R44" "100k 0.1%" "M2_OUT" "M2_FB"]
+[r "R45" "31.6k 0.1%" "M2_FB" "GND"]
 [r "R46" "1k" "M2_OUT" "M2_FF"]
 [c "C50" "22p 50V C0G" "M2_FF" "M2_FB"]
 [c "C52" "100n 16V" "M2_BOOT" "M2_SW"]
@@ -275,7 +275,7 @@
   #["1" "FM_EN" "2" "FM_OV" "3" "FM_PG_NC" "4" "GND" "5" "M2_OUT" "6" "+3V3_M2" "7" "FM_DVDT" "8" "GND" "9" "FM_ILIM" "10" "FM_ITMR"]]
 [r "R1048" "47k" "SYS_EN" "FM_EN"]
 [c "C963" "10n 50V" "FM_EN" "GND"]
-[r "R1049" "20k 0.1%" "M2_OUT" "FM_OV"]
+[r "R1049" "21k 0.1%" "M2_OUT" "FM_OV"]   ;; 20k opened from 3.55 V, a full load drop reaches 3.53 V (audit)
 [r "R1050" "10k 0.1%" "FM_OV" "GND"]
 [r "R1051" "750R 1%" "FM_ILIM" "GND"]
 [c "C964" "1n 50V C0G" "FM_DVDT" "GND"]
@@ -285,19 +285,29 @@
 
 ;; +3V3 logic: TPS629210 (SLVSGE0B) from +5V, MODE low = auto PFM, external FB: 0.6*(1+453k/100k) = 3.32 V
 [part "U8" "nxhat:TPS629210" "TPS629210DRLR" "Package_TO_SOT_SMD:SOT-583-8"
-  #["6" "+5V" "7" "L33_EN" "8" "GND" "5" "GND" "4" "L33_SW" "3" "+3V3" "1" "L33_FB" "2" "L33_PG"]]
+  #["6" "+5V" "7" "L33_EN" "8" "GND" "5" "GND" "4" "L33_SW" "3" "L33_OUT" "1" "L33_FB" "2" "L33_PG"]]
 [r "R50" "100k" "+5V" "L33_EN"]
-[r "R51" "453k" "+3V3" "L33_FB"]
-[r "R52" "100k" "L33_FB" "GND"]
-[r "R53" "100k" "+3V3" "L33_PG"]
+[r "R51" "453k 0.1%" "L33_OUT" "L33_FB"]
+[r "R52" "100k 0.1%" "L33_FB" "GND"]
+[r "R53" "100k" "L33_OUT" "L33_PG"]
 ;; L5: TI designs U8 for 2.2 uH (Table 9-3, 9-4). DFE252012PD-2R2M is on TI's list: 2.8 A at 30 % drop, 84 mOhm, 1.2 mm high. U8 limits at 2.1 A at most,
 ;; about 2.3 A with its 50 ns delay (Eq 1, coil 20 % low and 30 % saturated). Land: generic 1008, compare with Murata's drawing before ordering.
 ;; Output: C61 plus about 29 uF spread over the rail, 51 uF nominal. TI's largest entry at 2.2 uH without extra ESR is 47 uF, counted to +20 % = 56 uF real (audit). C62 is gone for that.
 ;; Don't add more than 5 uF to +3V3 without checking this.
 [part "L5" "Device:L" "DFE252012PD-2R2M=P2 2.2u" "Inductor_SMD:L_1008_2520Metric"
-  #["1" "L33_SW" "2" "+3V3"]]
+  #["1" "L33_SW" "2" "L33_OUT"]]
 [cfp "C60" "10u 10V" C0603 "+5V" "GND"]
-[cfp "C61" "GCM21BD70J226ME36L 22u 6.3V X7T" C0805 "+3V3" "GND"]
+[cfp "C61" "22u 25V X5R" C1210 "L33_OUT" "GND"]   ;; 25 V: with U8 shorted this side rings up to about 10 V [C]
+;; If U8 shorts from VIN to SW, 5 V would stay on +3V3 with up to 3.35 A, and U12 takes 4 V there (audit). Same cut as U45 and U46: opens at 3.66 to 3.80 V. 1.1k: 2.7 to 3.35 A, over what U8 can give, so it only cuts on a short.
+[part "U47" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
+  #["1" "F3_EN" "2" "F3_OV" "3" "F3_PG_NC" "4" "GND" "5" "L33_OUT" "6" "+3V3" "7" "F3_DVDT" "8" "GND" "9" "F3_ILIM" "10" "F3_ITMR"]]
+[r "R1054" "47k" "SYS_EN" "F3_EN"]
+[c "C968" "10n 50V" "F3_EN" "GND"]
+[r "R1055" "21k 0.1%" "L33_OUT" "F3_OV"]
+[r "R1056" "10k 0.1%" "F3_OV" "GND"]
+[r "R1057" "1.1k 1%" "F3_ILIM" "GND"]
+[c "C969" "1n 50V C0G" "F3_DVDT" "GND"]
+[c "C970" "2.2n 50V" "F3_ITMR" "GND"]
 [flag "PF8" "+3V3"]
 
 ;; +1V8 for the module-side IO of the translators, mute status, fan tach
@@ -505,7 +515,11 @@
 ;; EN comes from VSYS_OR, not VBAT: a pack plugged in fills VSYS_OR through the body diode, that turns U15 on. So there is no path from VSYS_OR's 21.5 V to the pack. EN takes 65 V. Q62 stuck on: Q15 stays off, the test sees that too.
 [r "R995" "2.2k 1%" "VSYS_OR" "U15_EN_A"]   ;; pair: one shorted gives 5.7 mA through Q62, not a short of VSYS_OR (audit)
 [r "R998" "2.2k 1%" "U15_EN_A" "U15_EN"]
-[part "Q62" "Transistor_FET:BSS138" "DMN62D0U-7, 60 V: sees the 12 V rail" "Package_TO_SOT_SMD:SOT-23" #["1" "TEST_HOT2" "2" "GND" "3" "U15_EN"]]
+;; Q15 is also tested on every return of 48 V while the head runs from its pack, before Q44 closes (hart, coordinator). TEST_HOT2 can't do that, it would switch the head off. So OV_TEST turns U15 off too: 8 ms, only
+;; with V12 under 6 V, where it can't reach U42's trip point (7.9 V at worst [C]). Q15's diode carries the head meanwhile. Gate about 2.0 V at the lowest LATCH_3V, cold [C].
+[part "D55" "Diode:BAV70" "BAV70" "Package_TO_SOT_SMD:SOT-23" #["1" "TEST_HOT2" "2" "OV_TEST" "3" "U15_OFF"]]
+[r "R1053" "100k" "U15_OFF" "GND"]
+[part "Q62" "Transistor_FET:BSS138" "DMN62D0U-7, 60 V: sees the 12 V rail" "Package_TO_SOT_SMD:SOT-23" #["1" "U15_OFF" "2" "GND" "3" "U15_EN"]]
 ;; Q15: a start without the pack's precharge sends up to 202 A through its body diode (multisim, hart). TI allows this one 400 A pulsed; the CSD17578Q5A before it 132 A.
 ;; 40 V because VSYS_OR reaches 21.5 V when Q1 or U3 shorts, 28.8 V with the clamp used before, and with the pack out all of it is across Q15. Gate 11.4 nF at most: C790 has to be 114 nF or more.
 [part "Q15" "Transistor_FET:CSD17578Q5A" "CSD18510Q5B 40V 1 mR" "nxhat:Texas_Q5B_SON-8_5x6mm"
@@ -513,13 +527,14 @@
 [cfp "C790" "220n 25V X7R" C0603 "OR2_CAP" "VBAT"]   ;; TI wants 100 nF real (audit)
 [flag "PF14" "VBAT"]
 ;; ======================================================================= head peripherals
-;; mic mute: DPDT slide. Pole A drives the TPS22918 ON (XVF3800 power), no GPIO in the path.
+;; mic mute: DPDT slide. Pole A drives U20's ON (XVF3800 power), no GPIO in the path.
 ;; Pole B reports to a module GPIO through 1k (read-only status). Muted = unpowered.
 [part "SW1" "nxhat:SW_DPDT" "mic mute DPDT slide" "Button_Switch_SMD:SW_DPDT_CK_JS202011JCQN"
   #["2" "MIC_ON" "1" "+3V3" "5" "MUTE_SW" "4" "GND" "6" "+1V8"]]
 [r "R110" "100k" "MIC_ON" "GND"]
 [r "R111" "1k" "MUTE_SW" "MUTE_STATUS"]
-[part "U20" "nxhat:TPS22918" "TPS22918DBVR" "Package_TO_SOT_SMD:SOT-23-6"
+;; TPS22810 (SLVSDH0), 20 V, same pins as the TPS22918 used before, which takes only 6 V: a fault in U6 lifts +5V to 6.0 V or more for an instant (audit). A U20 shorted that way would also have switched the muted microphones on. ON needs 1.3 V, gets 3.3 V.
+[part "U20" "nxhat:TPS22918" "TPS22810DBVR" "Package_TO_SOT_SMD:SOT-23-6"
   #["1" "+5V" "3" "MIC_ON" "2" "GND" "6" "MIC_5V" "5" "MIC_5V"]]
 [c "C110" "1u 10V" "+5V" "GND"]
 [cfp "C111" "1u 10V" C0402 "MIC_5V" "GND"]
@@ -1843,7 +1858,7 @@
 [EcadPlaceBack "C27" 12.40 34.83 0.0]
 [EcadPlaceBack "C28" 38.68 28.60 270.0]
 [EcadPlace "C60" 1.32 36.60 270.0]
-[EcadPlaceBack "C61" 5.40 45.85 270.0]
+[EcadPlace "C61" -80.00 -520.00 0.0]   ;; parked: now a 1210
 [EcadPlace "C63" 48.81 27.56 0.0]
 [EcadPlaceBack "C64" 49.49 27.89 0.0]
 [EcadPlaceBack "C70" 16.65 35.90 0.0]
@@ -2515,4 +2530,14 @@
 [EcadPlace "C967" 250.00 -510.00 0.0]
 [EcadPlace "R1052" 260.00 -510.00 0.0]
 [EcadPlace "D54" 270.00 -510.00 0.0]
+[EcadPlace "D55" 290.00 -510.00 0.0]
+[EcadPlace "R1053" 300.00 -510.00 0.0]
+[EcadPlace "U47" -160.00 -520.00 0.0]
+[EcadPlace "R1054" -150.00 -520.00 0.0]
+[EcadPlace "C968" -140.00 -520.00 0.0]
+[EcadPlace "R1055" -130.00 -520.00 0.0]
+[EcadPlace "R1056" -120.00 -520.00 0.0]
+[EcadPlace "R1057" -110.00 -520.00 0.0]
+[EcadPlace "C969" -100.00 -520.00 0.0]
+[EcadPlace "C970" -90.00 -520.00 0.0]
 ;; ---- end placement
