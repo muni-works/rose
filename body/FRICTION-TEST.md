@@ -22,18 +22,26 @@ Written by brake, read by rose and audit. **Not run.** (For the agents: the limi
 - A folded towel or foam, and a few wooden blocks
 - For the warm round: a sealable bag, a heater, and a thermometer that can touch the motor's case (kitchen or infrared)
 
-**Maybe to buy, a few dollars:** M3 screws, 14 and 16 mm long, about ten each, with washers. The right length depends on your board and bar, see step 3.
+**Maybe to buy, a few dollars:** M3 screws, 14 and 16 mm long, about ten each, with at least 20 washers. The right length depends on your board and bar, see step 3.
 
 **Leave everything unplugged and put tape over the motor's open plug,** so that no contact touches metal. A shorted plug makes the motor brake itself, and the number is wrong.
 
 ## Prepare, 1 hour
 
 1. **Label the motors A and B** and write down both serial numbers. Which is which: the one with a visible or audible defect is B, otherwise the higher serial number.
-2. **Measure the holes with the calipers before screwing anything in.** Expected: back 4 x M3 on a 38 mm circle, 4 mm deep. Output 6 x M3 on a 27 mm circle, 5 mm deep.
-3. **Screw length. This is the one step that could break the motor.** A screw may go **2.5 to 3.2 mm** into it, never to the bottom of the hole.
-   - Measure the board and the bar with the calipers **right where the screw goes.** A "12 mm" board is often thinner.
-   - Push the screw through with its washer and measure how far the tip sticks out. More than 3.2 mm: add a washer. Less than 2.5: a longer screw. A 12 mm board usually needs 16 mm, a 10 mm bar 14.
-   - **Tighten by hand, no power tool,** just snug, so the washer doesn't sink into the wood. If a screw gets tight before its head touches, take it out.
+2. **Measure the holes first, position and depth.** Expected: back 4 x M3 on a 38 mm circle, 4 mm deep. Output 6 x M3 on a 27 mm circle, 5 mm deep.
+3. **HARD LIMIT FOR EVERY SCREW, before the first one goes in.** A screw that's too long breaks the motor.
+
+   | | Sticks out at most | At least |
+   |---|---|---|
+   | **Motor's back** (hole 4 mm deep) | **3.0 mm** | 2.5 mm |
+   | **Output** (hole 5 mm deep) | **3.5 mm** | 2.5 mm |
+
+   - **Measure every single screw with the calipers:** put it through the washer and the board or bar, press it on firmly, measure how far the tip sticks out.
+   - **More than the maximum: that screw doesn't go in.** Add a washer and measure again. Less than 2.5 mm: take a longer screw.
+   - **If a hole is less deep than expected,** the maximum is its measured depth minus 1.0 mm at the back, minus 1.5 mm at the output. If that leaves less than 2.5 mm: stop and ask.
+   - Tighten by hand, no power tool, just snug, so the washer doesn't sink into the wood. If a screw gets tight before its head touches, take it out.
+   - As a start: 12 mm of board and a 16 mm screw usually need two washers, a 10 mm bar and a 14 mm screw one.
 4. **Bar:** one line across the exact middle. On it, two holes 27 mm apart, 13.5 to each side of the centre. At each end one hole exactly **100 mm from the centre.** Lay it across a pencil at the centre line: it has to balance. If not, stick tape on the lighter side.
 5. Drill four 3.4 mm holes on a 38 mm circle into the board and screw the motor's back to it. Clamp the board **upright** to the edge of a table, so that the shaft is level and the bar can swing freely in front of the table.
 6. Screw the bar to the output. Tape a sheet of paper behind it with three lines: level, 15 degrees up, 15 degrees down.
@@ -54,7 +62,7 @@ Written by brake, read by rose and audit. **Not run.** (For the agents: the limi
 
 **a. When does it start to turn?**
 1. Bar level, empty bottle on one end.
-2. Pour in 100 ml at a time, wait 5 seconds each time. From the first sign of movement on, use 50 ml steps in the next tries.
+2. Pour in 100 ml at a time, wait 5 seconds each time. Once you know roughly where it moves, use 50 ml steps near it.
 3. **If the full bottle (2 kg) doesn't move it, give the bar a light push.** Does it stop again: write "over 2 kg" for a and b, that's a clear pass, go to the next position. Does it keep turning: go on with b.
 4. When the bar goes down by itself: take the bottle off, weigh it **with cord and water.** That's the first number.
 
@@ -81,9 +89,9 @@ Written by brake, read by rose and audit. **Not run.** (For the agents: the limi
 
 Photo of the set-up, the film, and one line per reading:
 
-| Motor | Position | Direction | Case temperature | a1 | a2 | a3 | b | Remarks |
-|---|---|---|---|---|---|---|---|---|
-| A | 1 | left | | kg | kg | kg | kg | |
+| Motor | Position | Direction | Case temperature | a, starts | b, keeps turning | Remarks |
+|---|---|---|---|---|---|---|
+| A | 1 | left | | kg | kg | |
 
 ## What the number means
 
