@@ -4,7 +4,7 @@
 ;   - 3.175 mm (1/8") folded 5052-H32 aluminum skeleton (zero welds, zero T-slot joints)
 ;   - CNC 6061-T6 compact hubs (hip-roll->pitch arms, ankle yokes, neck chuk flange)
 ;   - RobStride actuators (RS04 / RS03 / RS02) + stainless bolt circles
-;   - Confirmed Muni electronics bays (hart 14S, nerv mainboard, torc max/pro/mini)
+;   - Confirmed Muni electronics bays (hart 12S, nerv mainboard, torc max/pro/mini)
 
 ; ---- Materials (matching lymb_v11_folded.loon industrial palette) ----
 [material "al5052"        0.745 0.760 0.780 0.88 0.28]  ; 3.175 mm bent 5052-H32 sheet metal
@@ -17,7 +17,7 @@
 [material "satin_black"   0.071 0.071 0.075 0.00 0.55]  ; sole pad / dark trim
 [material "accent_orange" 1.000 0.144 0.000 0.00 0.35]  ; Muni orange chuk / ankle rings
 [material "torc_pcb"      0.060 0.062 0.070 0.18 0.42]  ; black Muni torc boards
-[material "hart_pack"     0.120 0.200 0.320 0.25 0.45]  ; hart 14S battery bay
+[material "hart_pack"     0.120 0.200 0.320 0.25 0.45]  ; hart 12S battery bay
 [material "nerv_pcb"      0.055 0.260 0.160 0.20 0.40]  ; nerv main compute board
 [material "brass_stand"   0.820 0.670 0.300 0.90 0.26]  ; brass/Al hex PCB standoffs
 

@@ -99,6 +99,12 @@
 [let HIP_PITCH_LO -110.0]
 [let HIP_PITCH_HI   50.0]
 
+; ---- Joint speed limit ----
+; SAFETY: the brake that absorbs motor braking energy is sized for joints at or below this speed (its power grows with
+; speed squared). Enforce it in each motor's drive, not only in the commands. A fall or a person can still push a joint
+; past it: about 10 rad/s (estimated). Both brake channels must then be working. See body/power/POWER.md.
+[let JOINT_SPEED_MAX 6.0]   ; rad/s, every joint
+
 ; ---- Geometry helpers ----
 
 ; Superellipse 2D polyline points in XY: centre (cx, cy), semi-axes (ax, ay), exponent n, k vertices.
