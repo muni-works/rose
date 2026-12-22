@@ -92,8 +92,11 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
 ## 5. With nogn's board
 
 - **Taking over:** our 11 V are always there while the robot walks, and the output switch lets nothing back. So there's no switching in the moment the neck fails.
-- **nogn's 10 to 15 mF sit at our contact.** At first power-up the output switch raises the voltage slowly: at 1 A about 0.17 s. Faster isn't needed.
-- **They keep about 11 V on the contact after we switch off.** So "contact dead" needs a discharge resistor or a switch on nogn's side. 15 mF hold about 0.9 J.
+- **nogn's 10 to 15 mF move behind `Q15`, away from our contact** (nogn, 2026-12-22). So the contact is dead when we switch off, and we don't have to start into them.
+- **Charger:** another key at the plug, and the parts of the 10.65 V charger aren't fitted on a head board for one cell (nogn).
+- **If the computer hangs when the neck fails, the head stays at 23 to 26 W** and our switch may turn it off after 1.1 to 3.2 s. nerv has to sit alone then anyway.
+- **"You can lift it" only after our own reading has been under 18 W for 1 s,** because the limit in the hand may be as low as 18.8 W.
+- **"Refused: too cold or too old" is a message of its own,** not a fault, so the head can say "no walking and no swap until it's warmer".
 - Idle, converter and switch take some milliwatts from the cell. Until charging is allowed, it's charged outside the head.
 
 ## 6. Open
@@ -101,7 +104,7 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
 1. audit: point 2 (limit by the neck switches, 3.2 s on the neck) and the table in 4.
    - gryp, skul, nogn: where the two neck switches sit, and their wires to our board.
 2. Converter: two in parallel or a controller. Then heat: at 26 W about 3 W are lost, at 18 W 2 W, in a closed box.
-3. nogn: 11.0 V, dead contact with 15 mF, another plug for the charger.
+3. nogn: do the computer's peaks fit under the limit in the hand? 11.0 V, the dead contact and the charger's key are settled on paper.
 4. rose: is 14 W enough for walking?
 5. Resistance of an aged and a cold cell: measured on real ones, no order yet.
 6. Cold charging: a second stop without a program.
