@@ -12,7 +12,7 @@
   1. High-current copper pours & stitching: filled all 25 zones including `P1_SRC`–`P5_SRC` and `P1_SH`–`P5_SH` (`P2_SH` 22.9 mm², `P5_SH` 18.7 mm²) with multi-via stitching on `P2_SH`.
   2. Full 8-layer `JLC08161H-3313` stackup populated in `nerv_card_fin.kicad_pcb` (`F.Cu`/PP-3313/`In1.Cu`/Core/`In2.Cu`/PP-2116/`In3.Cu`/Core/`In4.Cu`/PP-2116/`In5.Cu`/Core/`In6.Cu`/PP-3313/`B.Cu`).
   3. Tightened `.kicad_pro` DRC rules to JLCPCB 8L spec (`min_hole_to_hole = 0.254 mm`, `min_hole_clearance = 0.19 mm`, `min_via_diameter = 0.35 mm`, `min_via_annular_width = 0.10 mm`).
-  4. Regenerated `nerv.kicad_sch`, `vcad.kicad_sym`, `erc.rpt`, `SPEC.md`, and `STATUS.md` from `nerv.loon`; documented `LM74700` (65 V abs max) vs `SMBJ58A` (93.6 V clamp) recommending `LM5050-1-Q1` (100 V) + `BAV21` for rev B, and verified `XT90PW(2+2)`/`XT30(2+2)` polarity against `hart` and `torc`.
+  4. Regenerated `nerv.kicad_sch`, `vcad.kicad_sym`, `erc.rpt`, `SPEC.md`, and `STATUS.md` from `nerv.loon`; documented `LM74700` (65 V abs max) vs `SMBJ58A` (93.6 V clamp) recommending `LM5050-1-Q1` (100 V) + `BAV21` for rev B, and "verified" the XT90PW(2+2) and XT30PW(2+2) pinouts. **That check was wrong (found 2026-12-22):** J1 had + and - reversed, and J11-J14 had CAN_H and CAN_L swapped against RobStride. Both are in A2 and the first A3; fixed in `nerv.loon`.
   5. Mechanical/placement fixes: moved `F1` to `(42.93, 24.00)` mm (> 1.0 mm gap to `J1`), labeled `J6` `"TC2030 SWD (front)"` on `F.Cu`, confirmed `J4` outward orientation & low-profile back-side height (~2.9 mm).
   6. Added `klik` v0.1 HAT parallel stacking header `J7` (`Samtec ESW-104-12-x-D`, 2×4 2.54 mm THT vertical female, Pin 1 = `(73.50, 9.00)` mm, 1.00 mm drill / 1.45 mm pad) wired 1:1 with `J5` (`GND`, `STOP_NC`, `BTN_PWR`, `+5V`, `I2C_SDA`, `I2C_SCL`, `PANEL_INT`, `ARM_STAT`), NC fail-safe inverter (`Q7` `2N7002` + `R90` `100k` → `STOP_PRE`), hardware-direct `ARM_STAT` bypass (`U4` Pin 3 `STOP_QN` via `R68` `330 Ω`), and silkscreen bench-shunt legend (`SHUNT 1-2 / RUN w/o klik`).
 
@@ -33,7 +33,7 @@
 - **Now:** both FETs are on PU/PD, which is TI's back-to-back drive (§9.1). FET A cuts forward current, FET B blocks backfeed from a live chain. G is unused (INP_G = GND); the datasheet calls it a pre-charge driver with only 100 µA source.
 - **The second path is now the whole bus, not per port.** The MCU's BUS_CUT (via Q10) and the STOP latch (via D9) both pull the input hot-swap EN low. A port whose FETs fail short is still cut, but every port goes down with it. **Cam OK'd the whole-bus cut (2026-12-17).** This differs from SPEC's "per-port" second path.
 - **STOP fix.** STOP now also cuts the bus, so a shorted port FET can't defeat it.
-- **EN/UVLO threshold is 1.0 V** (Table 5-1), not 1.2 V. The input divider changed to 470k / 16.2k, which is 30 V on. Port ENs (3.0 V from the MCU, ~0.35 V when STOP pulls them through a BAT54) clear the threshold both ways.
+- **EN/UVLO threshold is 1.18 V rising, 1.11 V falling** (SLUSEE5E electrical characteristics). The earlier 1.0 V reading was wrong: 470k / 16.2k gave 35.4 V on, not 30 V. The input divider is now 470k / 20.0k: 28.9 V on, 27.2 V off (2026-12-22, agreed with hart, whose UV cutoff is 30.4 V). R21 = 5.36k starts the logic buck at 29.5 V and stops it at 27.5 V typical. Port ENs (3.0 V from the MCU, ~0.35 V when STOP pulls them through a BAT54) clear the threshold both ways.
 - Frees 4 MCU pins (the old per-port CUT pins).
 
 ## Boost calculated 2026-12-17 (LM5122, SNVS954H §8.2.2)
@@ -104,7 +104,7 @@ Design point: VIN(min) 30 V, 54 V out, 95 W. The full working is in the nerv.loo
 ## Head port reworked for the chuk (2026-12-18, Cam: "rework it"; nogn's message, gryp owns the chuk)
 - Removed: Bel RJ45 (J2), PoE PSE (TPS23881B1, LM5122 54 V boost, VPSE54 net and its In3 island). In3 is one VBUS48 plane.
 - Ethernet is now DP83TC812S-Q1 (U21), RMII Leader (it clocks the H723), T1 leader. MDI per TI Table 9-1. PHY_INT on pin 64 (was PSE_INT).
-- Neck J15 = JST GH-10 mirroring nogn: 48V 48V GND GND CANH CANL EN ESTOP T1_P T1_N. Port 5 re-limited for it: 10 mΩ shunt, IOC 2.5 A, ISC 5 A.
+- Neck J15 = 12-way Molex Nano-Fit, 3 A, off unless the head is seated (2026-12-22). Pin order shared with nogn and gryp; see SPEC.md and VALUES.md.
 - New MCU I/O: HEAD_EN on PE7 (pin 37), HEAD_ESTOP on PE9 (pin 39). Not on v0.3's GPIO list; check pin conflicts in firmware.
 - OPEN:
   - CLOSED (nogn 2026-12-18): NECK_EN 3.3 V through 1 kΩ gives ~2.97 V at nogn's TPS26631 SHDN (10k/100k there). nogn fitted its split CAN terminator and strapped its PHY as T1 follower; the GH-10 order matches.

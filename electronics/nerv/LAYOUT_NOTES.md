@@ -40,8 +40,8 @@ These are lessons from nerv v0.3 (`../limb-controller/v03`, retired) and nx-hat.
 |---|---|---|
 | 1 | power, (0, 0), far from the signals | VBUS48 |
 | 2 | power, (0, 5.0), next to the signals | GND |
-| 3 | signal, 1.23 from the hole row (rear) | CAN_H |
-| 4 | signal, 3.23 from the hole row (toward the face) | CAN_L |
+| 3 | signal, 1.23 from the hole row (rear) | CAN_L |
+| 4 | signal, 3.23 from the hole row (toward the face) | CAN_H |
 
   torc's own source flags the 1.23/3.23 offsets as read from an ambiguous dimension. **Meter-check a mated pair before the first fab.** If torc changes, nerv must follow.
 

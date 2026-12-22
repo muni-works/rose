@@ -12,9 +12,9 @@ Power entry and distribution, safety (hardware stop, reflexes, limp/hold while n
 - **JLCPCB 8L DRC rules (`nerv_card_fin.kicad_pro`):** min track/clearance 0.10 mm, min via 0.35 mm / 0.15 mm drill (0.10 mm annular ring), min hole-to-hole 0.254 mm, min hole clearance 0.19 mm, HV netclass clearance 0.20 mm (outer HV copper pours kept ≥ 0.52 mm).
 
 ## Connectors & Operator Panel (`klik` v0.1 HAT)
-- **Battery input (`J1`):** `XT90PW(2+2)-M` on `F.Cu` (pinout verified against `hart`: Pin 1 `+48V / VIN_RAW`, Pin 2 `GND`, Pin 3 `HART_CANH` [0.65 mm hole], Pin 4 `HART_CANL` [4.65 mm hole]). Input fuse `F1` (`0456040.DR`, 40 A) placed at `(42.93, 24.00)` mm with > 1.0 mm mechanical clearance to `J1`.
-- **Actuator ports (`J11`–`J14`):** 4× `XT30PW(2+2)-M` on left/right edges (pinout verified against `torc`: Pin 1 `VBUS48`, Pin 2 `GND`, Pin 3 `CAN_H`, Pin 4 `CAN_L`).
-- **Neck port (`J15`):** JST GH-10 (`48V, 48V, GND, GND, CANH, CANL, EN, ESTOP, T1_P, T1_N`) mirroring `nogn`, fed via Port 5 (10 mΩ shunt, 2.5 A IOC / 5 A ISC).
+- **Battery input (`J1`):** `XT90PW(2+2)-M` on `F.Cu` (Pin 1 `+48V / VIN_RAW` on the right seen from above with the mating face pointing away, Pin 2 `GND`; checked against the Amass sheet p. 3 and KiCad's XT90PW-M. A2 and the first A3 had + and - reversed. Pins 3 and 4 are hart CAN, order to be agreed with hart). Input fuse `F1` (`0456040.DR`, 40 A) placed at `(42.93, 24.00)` mm with > 1.0 mm mechanical clearance to `J1`.
+- **Actuator ports (`J11`–`J14`):** 4× `XT30PW(2+2)-M` on left/right edges. Pin 1 `VBUS48`, Pin 2 `GND`, Pin 3 `CAN_L` (1.23 mm hole), Pin 4 `CAN_H` (3.23 mm hole, the contact nearest the board). This is RobStride's order (RS02 manual 260713 p. 11). A2 and the first A3 had CAN_H and CAN_L swapped.
+- **Neck port (`J15`):** 12-way Molex Nano-Fit right angle (1053141112), 3 A, fed by Port 5. Pins: 1 48V, 2 GND, 3 CANH, 4 EN, 5 SEAT1, 6 T1_P, 7 48V, 8 GND, 9 CANL, 10 ESTOP, 11 SEAT2, 12 T1_N (n sits across from n+6; shared with `nogn` J800 and `gryp`). **Not hot-pluggable: don't connect or disconnect with 48 V on.** 48 V is off unless the head is seated, decided in hardware. See `VALUES.md`.
 - **USB-C (`J3`):** logic-only +5 V bench/flashing/black-box supply (OR'd with buck `+5V` via Schottky diodes `D4`/`D5`).
 - **Aux I/O (`J4`):** JST GH-4 (`SM04B-GHS-TB`) on `B.Cu` (`+5V, GND, UART4_TX, UART4_RX`), oriented outward toward the board edge (low-profile height ~2.9 mm on back side, clear of chassis ribs; suitable for an external ELRS or telemetry receiver).
 - **SWD (`J6`):** Tag-Connect `TC2030-IDC-NL` on `F.Cu`, silkscreened `"TC2030 SWD (front)"`.
@@ -32,7 +32,7 @@ Power entry and distribution, safety (hardware stop, reflexes, limp/hold while n
 
 ## Power & Safety Notes
 - Pack in: 12S `hart` (36–50.4 V) or any third-party 48 V source with no CAN (bench supply).
-- Input chain: `F1` (40 A fuse) → `D1` (`SMBJ58CA` bidirectional 58 V TVS, ±93.6 V clamp) → `U1` (`LM5050Q1MK-1/NOPB`, 100 V abs max ideal-diode controller, `R1` 100 Ω + `C2` 100 nF 100 V `VS` RC filter, `D10` `BAV21WS-7-F` 250 V reverse-polarity GND blocking diode) + `Q1` (`IPT015N10N5`) → `RS1` (`WSK25121L000FEA`, 1 mΩ since rev A3) / `U2` (`INA228` V/I/energy) → `TPS48111` input hot-swap (`Q2`/`Q3` + pre-charge `Q4` `PSMN5R5-100YSF` / `R10` `CRGP2512F47R`) → `In3.Cu` `VBUS48` plane (`C7` `47 µF 100 V` `RVT2A470M1010` bulk aluminum electrolytic, 10 × 10.2 mm) → 5× `TPS48111` per-port eFuses (`Q11`–`Q15`/`Q21`–`Q25` `PSMN5R5-100YSF`, `RS11`–`RS14` `WSK25122L000FEA`, `RS15` `WSK2512R0100FEA`, `P1_SRC`–`P5_SRC` and `P1_SH`–`P5_SH` high-current copper pours + multi-via stitching).
+- Input chain: `F1` (40 A fuse) → `D1` (`SMBJ58CA` bidirectional 58 V TVS, ±93.6 V clamp) → `U1` (`LM5050Q1MK-1/NOPB`, 100 V abs max ideal-diode controller, `R1` 100 Ω + `C2` 100 nF 100 V `VS` RC filter, `D10` `BAV21WS-7-F` 250 V reverse-polarity GND blocking diode) + `Q1` (`IPT015N10N5`) → `RS1` (`WSK25121L000FEA`, 1 mΩ since rev A3) / `U2` (`INA228` V/I/energy) → `TPS48111` input hot-swap (`Q2`/`Q3` + pre-charge `Q4` `PSMN5R5-100YSF` / `R10` `CRGP2512F47R`) → `In3.Cu` `VBUS48` plane (`C7` `47 µF 100 V` `RVT2A470M1010` bulk aluminum electrolytic, 10 × 10.2 mm) → 5× `TPS48111` per-port eFuses (`Q11`–`Q15`/`Q21`–`Q25` `PSMN5R5-100YSF`, `RS11`–`RS14` `WSK25122L000FEA`, `RS15` `WSK2512R0250FEA`, `P1_SRC`–`P5_SRC` and `P1_SH`–`P5_SH` high-current copper pours + multi-via stitching).
 - Hardware STOP latch (`U4` `SN74AUP1G74`): cuts whole-bus hot-swap EN (`D9`) and all 5 port ENs with zero firmware in the path; `STOP_NC` fail-safe trips automatically if `klik` is unplugged or a cable breaks.
 
 ## Control
@@ -40,3 +40,5 @@ Power entry and distribution, safety (hardware stop, reflexes, limp/hold while n
 
 ## Fab
 Conformal coat (keep out of connectors/buttons/J7/J6). XT30PW(2+2) consigned to CircuitHub (Cam handles it). No upload, quote, or order without Cam's go.
+
+**One nerv per max pack.** Two max packs in parallel are not allowed until there is a fuse rated for that fault current (up to about 2,400 A, calculated).

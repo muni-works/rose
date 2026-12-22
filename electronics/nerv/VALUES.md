@@ -9,11 +9,13 @@
 ## Pack input
 | Item | Value | Why |
 |---|---|---|
-| Fuse | **40 A, ≥ 60 V DC, slow-blow** (Littelfuse 456 NANO2 class, SMD) | Last-resort backup only; the hot-swap limits first |
-| Hot-swap limit (LM5069) | **30 A continuous circuit-breaker, 50 A trip after 0.5 s** | XT90 rating, and lets hart's 50 A peaks through |
-| Inrush | **dv/dt start into ≤ 1 mF at ~1 A: ~50 ms, ~1.3 J in the FET** | nerv bulk + PoE input. Ports start one by one behind their own eFuses, so 5 torcs (~0.55 mF) never land on the main FET at once |
-| UV / OV | **UV 30 V on / 27 V off; OV 60 V** | Rides through hart's 28–32 V sag near empty; OV is above the 55 V brake band |
-| TVS | **SMBJ58A** (64.4 V min breakdown) | Doesn't conduct in the brake band. Check the clamp (93.6 V) against every 48 V part's abs max: LM5069 100 V, TPS48111 100 V, INA228 85 V (**fails, needs a series R / zener on its VBUS pin**), LM5155 / TPS23881 TBD |
+| Fuse | **OPEN, see "F1" below.** Fitted today: Littelfuse `0456040.DR`, 40 A, 72 V, very fast, 600 A at 60 V DC | Last-resort backup only; the hot-swap limits first. Slow-blow is not needed: inrush is about 1 A |
+| Hot-swap limit (`U2`, TPS48111) | **30 A continuous circuit-breaker, 50 A trip after 0.5 s** | XT90 rating, and lets hart's 50 A peaks through |
+| Inrush | **Pre-charge through `Q4` and `R10` (47 Ω), then `Q2`/`Q3` turn on with almost no voltage across them** | At most 48 V / 47 Ω ≈ 1 A. `Q2`/`Q3` must never start the bus linearly: at 48 V the IPT015N10N5 is only good for about 1 A for 10 ms (datasheet SOA, 25 °C case), so the old "1 A for 50 ms in the FET" is outside its limits. Ports start one by one behind their own eFuses |
+| UV | **28.9 V on / 27.2 V off** (R11 470k, R12 20.0k). Worst case 27.9-30.0 V on, 26.4-28.2 V off (1 % parts, SLUSEE5E limits) | Below hart's 30.4 V trip |
+| Logic start | **29.5 V on / 27.5 V off** (R20 100k, R21 5.36k). Worst case 28.0-31.0 V on, 26.0-28.8 V off (1 % parts, LM5164 limits) | Holds the logic off until the bus is nearly charged |
+| OV | **None.** The TPS48111 has no OV pin | See "Regen" below: nothing on nerv holds the bus down |
+| TVS | **SMBJ58A** (64.4 V min breakdown) | Doesn't conduct in the brake band. Check the clamp (93.6 V) against every 48 V part's abs max: TPS48111 100 V, INA228 85 V (**fails, needs a series R / zener on its VBUS pin**), LM5155 / TPS23881 TBD |
 
 ## Rev A3: input shunt RS1 = 1 mΩ (Cam OK 2026-12-22)
 The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121L000FEA`** (1 mΩ ±1 %, 2512 4-terminal, same land, LCSC C4248455). The hot-swap and INA228 values were re-derived for it.
@@ -33,16 +35,33 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
 - The 0.5 mΩ part dissipated half of this (0.45 W at 30 A). Doubling RSNS also doubles the sense-path drop (30 mV at 30 A) and the INA228 signal, which helps resolution.
 
 ## Ports (TPS48111 + back-to-back FETs + shunt)
-**All five ports are identical**, with one land pattern and one set of values. Any port can be the neck.
+Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:** a 30 A trip doesn't protect the neck's contacts or 20 AWG wire. Same circuit and land pattern, different values.
 
 | Port | Continuous | Peak (blanked) | Hard trip | Inrush |
 |---|---|---|---|---|
-| ×5 | **10 A** | 20 A for ≤ 200 ms | 30 A instant | ~110 µF at 0.5 A → ~11 ms |
+| 1-4 | **10 A** | 20 A for ≤ 200 ms | 30 A instant | ~110 µF at 0.5 A → ~11 ms |
+| 5 (neck) | **3 A** | 3.7 A typ for ≥ 0.14 s | 8 A instant | nogn's own eFuse |
 
 - The limb numbers match torc's chain rating.
-- **Neck: 5 A continuous / 10 A peak, enforced in firmware** from that port's IMON. The 30 A hardware trip is the backstop, as on every port.
-- Shunt: 2 mΩ on every port (0.2 W at 10 A).
-- Sum: 4×10 + 5 = 45 A worst case, above the 30 A input limit. The firmware must budget, and the input breaker is the backstop.
+- **Neck port, 3 A (2026-12-22):** `J15` is one 12-way latched Molex Nano-Fit (1053141112). **Not hot-pluggable: never connect or disconnect it with 48 V on.** Its hot current rating at 12 circuits isn't confirmed yet, and that blocks the order.
+  - `RS15` 25 mΩ, `R702` (RIWRN) 13.0k: 3.7 A typical, 3.46-3.9 A. `R701` (RISCP) 12.4k: 8 A, 7.0-9.1 A. `R703` (RIMON) 2.0k: 0.45 V/A. Timer 15 µF, at least 0.14 s.
+  - **Off by default, on only with the head seated.** Two contacts, SEAT1 4.7k and SEAT2 10k to the head's GND. `U33` holds the port off in hardware unless SEAT1 is 0.95-1.35 V and SEAT2 is 1.50-1.90 V. The MCU must ask as well, so a dead or blank MCU also means off.
+  - Room for 250 mV of ground lift in the head: 1.23 V and 1.78 V.
+  - `R101`/`R102` bleed the output below 10 V in about 100 ms and let the MCU check that it is really off before each enable.
+- Shunt: 2 mΩ on ports 1-4 (0.2 W at 10 A), 25 mΩ on port 5 (0.23 W at 3 A).
+- Sum: 4×10 + 3 = 43 A worst case, above the 30 A input limit. The firmware must budget, and the input breaker is the backstop.
+
+## F1: 0456040.DR is not good enough (open)
+- **Speed is fine.** The datasheet curve opens in 0.5 s at about 110 A and takes about 1000 s at 50 A, so 50 A for 0.5 s can repeat.
+- **30 A continuous has no margin.** 40 A × 0.75 = 30 A at 25 °C, and about 28 A at 60 °C.
+- **Interrupt rating is too low for `max`.** hart's estimates at 50.4 V, before nerv's cable: `pro` 320-610 A, one `max` 630-1,200 A, two `max` packs 1,270-2,400 A. The fuse is rated 600 A at 60 V DC. hart's short-circuit trip has no setting or measured time yet, and with a shorted FET hart's own BF1 is slower than F1, so F1 has to break the full current.
+- A replacement needs ≥ 50 A, ≥ 60 V DC, and an interrupt rating above 1,200 A for one `max` or 2,400 A for two.
+
+## Regen: nothing on nerv catches it (OPEN, safety)
+- **There is no brake on nerv**, in hardware or firmware.
+- **Regen can't reach the pack either.** Q1 with the LM5050-1 is an ideal diode, so it blocks current from VIN back to VIN_F, whether or not hart's charge FETs are on. Any braking power the robot itself doesn't use raises VBUS48.
+- What limits VBUS48 today: torc's own brake (needs its firmware) and `D3`, an SMBJ58A. D3 starts to conduct at 64.4-71.2 V and can clamp as high as 93.6 V. It is a 600 W, 1 ms pulse part, good for roughly 1 J, not for a braking leg.
+- This needs a decision before the board is ordered: a hardware brake on VBUS48, or an input that lets current back into the pack, or both.
 
 ## PoE PSE
 - **Budget:** boost to 54 V at ~95 W out (90 W PSE + margin), ~2 A. At 36 V in, that's ~2.8 A from the pack.
