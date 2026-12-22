@@ -426,6 +426,13 @@ So two of them can stay hidden while walking. **Test pulses while standing with 
 - Both separate plugs in the first version. With today's single plug audit doesn't accept it.
 - Bench, in the support: this board unplugged, sit at 0.25 rad/s, highest voltage on `VBUS48` recorded.
 
+**Damping alone doesn't carry the robot (rose, 2026-12-22):** a knee with 20 N.m would sink at nearly 5 rad/s, and simulated with damping only it toppled every time. **So: normal position control, slowly, with the damping always on top.** While a joint sinks, both brake together, the torque is at least the damping torque, and nothing comes back. Only when the control pushes the other way at that moment, for example after a push, a little can.
+
+- rose's controller has at least these values already: RS06 5, RS02 3 to 5, ankles 6.7 per joint (two RS00).
+- First three simulated sits (one with a 10 N push): all sat, 0.0 W back, about 14 s. Too few to judge, 280 more are running.
+- Joints briefly reach 0.56 to 0.72 rad/s when settling onto the end stops. One RS06 returns at most 0.5 W at that speed. Asked audit whether returned power can be the limit instead of every joint's speed.
+- **Heat, new:** RobStride allows an RS06 standing still 17 N.m for 15 s and 20 N.m for 11 s (cold start, on its heat sink). A slow sit takes about 14 s with up to 20 N.m at the knee. So what counts is the torque over the whole sit, and how warm the motor is after walking.
+
 **Way 1 only counts once (coordinator):**
 
 - nerv agrees
