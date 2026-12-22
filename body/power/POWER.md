@@ -9,7 +9,7 @@ Current per limb, pack current and braking energy, for sizing nerv, the pack lea
 
 Treat all of it as +/-30 %. Assumed weight and height: mini 24.5 kg / 1.06 m, full 45 kg / 1.7 m.
 
-**The full body's numbers are too low.** Its parts add up to 57 kg, not 45, and its tables are not redone yet; [`../mass/MASS.md`](../mass/MASS.md) shows how much the main ones change. The mini tables use its added-up weight.
+**The full body's numbers are too low.** Its parts add up to 60 kg, not 45, and its tables are not redone yet; [`../mass/MASS.md`](../mass/MASS.md) shows how much the main ones change. The mini tables use its design weight, 24.5 kg. Its parts now add up to 22.3 kg, which leaves room for changes.
 
 ## One nerv design does not cover both bodies
 The current nerv is for the **mini**. The full body needs its own power layout, not designed yet. Its inputs:
