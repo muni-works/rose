@@ -750,3 +750,20 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 - **Two switches that feel the neck** (hart `fe226ea4`): at the lock, gryp's place. Inside the head their wires need a way to the battery board.
 
 **High opening, hart's answer:** the resting poses meet the 15 mm. New rule proposed, audit has to agree: with half the edge covered 6.4 cm2 stay free. A flush cover is out. Foil that tears at about 0.05 bar with a second weak line, edge of metal (gas about 450 C), gas leaves backwards and up. **Idea: a long shadow gap under the crown's edge** (`band.rs`): at z 130 a band round the back is 185 mm long behind x -10, so 7 mm x 185 is just possible. The gas comes up in the middle 66 mm and has to spread sideways behind the shell: 6 to 13 cm2 there up to y 42, before walls. Not drawn, not for Cam before audit's answer.
+
+**RobStride neck, version A (gryp, `arm/tool/short-neck/ROBSTRIDE.md` on #234): turn motor upright in the neck, its top 26 mm over the chest's skin, nod motor held by the neck, axis at head z 50.** All by boxes and formulas (`shoulder.rs`, `hold.rs`, `fangap.rs`, `side.rs`). Visible neck is skin to underside:
+
+| Visible | Desk base (gryp) | Head to chest, smallest, nod -22.5 to 32.5, turn up to 90 | Neck's shoulder to the head's underside: at rest, nodding back, nodding down |
+|---:|---:|---:|---|
+| 40 | 30 | 22 (26 straight ahead) | 14, 5, 1 |
+| 43 | 27 | about 25 | 17, 8, 4 |
+| 47 | 23 | 29 | 21, 12, 8 |
+
+- **The chest gap is safe for fingers from about 43 mm on, the gap under the chin at none of these heights.** A skirt needs room for its folds: 1 mm at 40, 8 at 47. **skul's pick: 47 visible, base 23, soft skirt.** Or 40 with the turn motor 7 mm lower, then the base is about 37.
+- Base 23 high weighs roughly 3.1 kg, all 4.7, tips at about 19 N at the crown (goal 20).
+- **Slot in the floor:** a half barrel round the nod axis, r 26, fixed to the neck, keeps it closed with an even gap. The SSD is 1 mm from it and has to move a little.
+- **A skirt or barrel closes the fan's inlet round the neck** (2,000 mm2 were counted there). New inlet needed. Candidates: lower rim of the round side covers, underside beside and behind the neck. Not checked.
+- **Fan between motor and chamber, by formula, warmest room at 36 W, clean / dirty / pessimistic:** free 37 / 36 / 26. With 4 mm below and 3 above 32 / 31 / 20. With 5 and 6 mm 35 / 33 / 23. So 5 to 6 mm each are wanted: axis at z 46 with the second board 5 mm lower, or a chamber 34 high. A mock-up has to confirm.
+- **Shadow gap for the gas, 7 x 185 at z 130:** all 12.9 cm2, 6.5 with the middle half covered. Sideways way inside its own steel wall at least 7 cm2 per side up to y 38, then it closes quickly. 8 mm gives 7.4. A first render looks like a headband and cuts the round side covers, so it has to follow the crown's edge.
+- **Until Cam decides about the cell** (hart `b89acb29`): a closed aluminium box of 25 x 79 x 32, 1.5 mm thick, fills the bay and weighs 40 g like the cell. Screwed from inside, marked.
+- **hart's board** (about 50 x 22 x 9, outside the chamber): upright beside the computer, where 23 x 10 x 70 is free. Hardly any air left. The two neck switches end there on two separate plugs.
