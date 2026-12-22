@@ -71,6 +71,8 @@ For the controller, when the current has to come down or the arm is jammed (coor
 **The pose** is the arm hanging straight, 10° outward from vertical, because rose's mini shoulder is drawn tilted down by 10°. It takes about 0.6 N·m at each J2 motor and 0.5 at J4.
 - **Clearance:** about 40 mm to rose's drawn body with the legs straight down, using a 100 to 110 mm thick round envelope for the arm and gripper. That model's chest is about to change, so check it again.
 - **Legs:** a leg rolled 15° outward still clears by about 22 mm. **At about 20° it touches.** Limit the hip roll, or move the arm further out.
+- **In rose's deep squat** (hips 101°, knees 124°, trunk leaning 20° forward, shoulder about 540 mm up) **use J2 = −45° instead, before the squat starts.** At −20° the arm clears the leg by about 57 mm, but the empty gripper ends only about 43 mm above the floor, and an object sticking out 50 mm touches it. At −45° it's about 108 mm empty and 69 mm with that object, and the leg is about 160 mm away. Each J2 motor then needs about 2 N·m, within its holding limit.
+- **If the arm loses power in the squat,** it can swing down to about 24 mm above the floor empty, and an object can hit it.
 - **If the new shoulder isn't tilted,** the same angles put the arm 20° out. It still clears by about 44 mm, and each J2 motor needs about 1.1 N·m.
 - **Don't use J2 = 0°.** With the tilted shoulder it swings the hand into the hip.
 - **The way there isn't checked.** Move J2 outward first, then lower J1, then straighten J3 and J4. An arm bent across the chest can still hit the body.

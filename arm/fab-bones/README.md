@@ -29,6 +29,11 @@
 > - `lymb-mini/j4-out-knuckle`, `lymb-mini/j6-body-knuckle`: **DO NOT MAKE, and don't use any STL or STEP already exported from them.** Wall surfaces are missing where the cross-holes go through the tube walls (z about 115 and 145), so the mesh has gaps around the holes. It was the same in all 8 of vcad's exports. vcad prints "returning face unsplit" and still writes the file.
 > - `lymb-mini/elbow-bone`: the export didn't finish in 110 s, so it's unchecked.
 
+> **SUSPECT, don't use any existing export (vcad, 2026-12-22): every part with two or more cross-holes through one thin round tube.** That alone can fill a hole or leave gaps around it.
+> - All three sizes: `forearm-tube`, `j4-out-knuckle`, `j6-body-knuckle`.
+> - `lymb` and `lymb-pro`: `upper-tube`, `j3-out-knuckle`, `j4-body-knuckle`.
+> - Also `forearm-tube` in `../fab-kit/lymb` and `../fab-kit/lymb-mini`.
+
 > **DO NOT MAKE these from their STEP: wrong geometry in export (2026-12-22).**
 >
 > | STEP | what's wrong |
