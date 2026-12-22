@@ -37,6 +37,23 @@ Everything is simulated, with the worst of three loads and no gearbox friction. 
 
 **True for all of them:** a motor still pushing at full torque when it reaches the stop isn't covered. The software has to keep J1 off the stops.
 
+## J1 pushing into its stop
+Hand sums for spring C (0.9 N·m per degree, hard end at 35°). The arm starts at rest against the spring; no gravity, no friction. **An arm that arrives moving is worse.**
+
+| J1 pushes with | what happens |
+|---|---|
+| 14 N·m (the RS03's limit) | the spring stops it at about 31°, and the arm feels about 28 N·m. **Nothing to spare:** arriving at any speed goes over |
+| 17 N·m (RS02 at its peak) | would need about 38°, so it touches the hard end with about 1 J left: about what the arm can take |
+| 20 N·m | hits the hard end with about 3 J left. The arm can take about 1 J, so it probably bends |
+| **60 N·m (RS03, limit lost)** | **goes straight through the spring and hits the hard end with about 27 J. The arm bends,** and the lug and stop see about 1 kN |
+
+- **No spring of this size can stop 60 N·m.** The torque limit and the software range have to.
+- If the arm is jammed against something solid instead, it bends as soon as J1 passes about 42 N·m.
+- **A weak point that could work: a slipping clutch between J1 and part 2,** set to about 28 N·m. With a ±30% spread it slips between 20 and 36, above the 14 N·m limit and below the 42 that bends the arm.
+  It would make the shoulder wider, and after a slip J1's angle no longer matches the arm. It protects against a slow push; a hard hit isn't worked out.
+- A shear pin is worse: once it breaks, the arm falls.
+- Not drawn. It waits for Cam's motor choice, and an RS02 doesn't need it against its own push.
+
 ## Rules for drawing C
 - **The spring is captive on a guide rod.** If it breaks it can't fly out, and the pieces still push over most of the travel. That should soften the failure in the table, which assumes the push is gone; work it out when it's drawn.
 - **Size it for low stress,** well inside the spring's rated travel.
