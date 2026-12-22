@@ -1018,3 +1018,12 @@ B is out. A works only with a low collar, about 1 mm to spare instead of 3. The 
 **Balance (hart: at most 0.3 Nm in any position):** the nodding part, about 1.26 kg, has its balance point about 43 mm over the nod axis, 0.53 Nm lying down. 0.3 needs 24 mm. A counterweight about 12 mm below the axis would weigh about 660 g. The heavy parts (tray, cell, gas way, about 240 g, 40 to 80 over the axis) have no place lower down. Without cell parts it would be about 0.22 Nm (680 g, 33 mm). A spring helps upright only, not lying down.
 
 **Two sunk buttons at the rear sides:** right fits. Left 5 to 9 mm behind the shell, enough only for a flat switch sunk 2 to 3 mm, best at x -42. Not settled: the outlet's way forward needs the same space on both sides.
+
+**Rear stop counts as NOT met (audit, coordinator, 22 December).** 25.1 mm after tolerance against 25 is no margin. Any "met on paper" above for it no longer holds, until a cover is measured.
+
+Both chest gaps for a whole hand, tolerance 3.3 (with rose's skin). Needed after tolerance: 37 for the hand and about 4 for flat foam, 41.
+
+| | Today, after tolerance | Edge set back, after tolerance | From the nod axis | Force at 2.8 / 5.8 Nm |
+|---|---:|---:|---:|---:|
+| Chin, 35 down | 30, 27 | 32, 29 | 50 | 56 / 116 N |
+| Back, 22.5 back | 28.4, 25.1 | 30 to 32, 27 to 29 | 57 | 49 / 102 N |
