@@ -18,6 +18,16 @@
 | Seal | soft strip around the skin, against dust and splashes. A second one around the case keeps gas away from boards and blowers | not drawn |
 | Grip | a loop that folds out of the skin, about 90 mm wide. **The slot in the sketches is only a placeholder:** behind the skin there are 5 to 6 mm, too shallow for fingers | shape goes to Cam |
 
+### Handle, so that nobody needs the block at the head
+**Required (audit, 2026-12-22).** If all of this is met, the battery comes out with the brace alone ([`../SUPPORT.md`](../SUPPORT.md)). **Until it's drawn, measured on the real part and the brace is tested, nobody pulls a battery with the head on.**
+1. **At least 200 mm from the handle's upper edge to the nearest gap that can close,** head at its worst position, also fallen back onto its rear stop.
+2. **A place for both hands down there:** a handle for two hands, or a marked second grip, also at least 200 mm from the gap.
+3. **It comes out straight back or downward,** never up toward the head.
+4. **The pull is measured** and goes into the brace's test: twice that force, at least 100 N.
+5. **The pack doesn't drop:** its weight is held until both hands have it.
+
+**What that means for the sketch:** the chest's top is at z 350, so the handle's upper edge is at about z 150 or lower. The pack's face runs from z 90 to 212. The planned loop is 90 mm wide, one hand. So a second grip beside or below it is needed. The bolts and the switch stay near the top, so the handle needs a link up to them. Not drawn. The shape goes to Cam.
+
 ## The plug meets blind and doesn't arc
 Order when pulling: 1. the latch switch opens and the pack turns its output off, 2. the short signal contact opens a few ms ahead, in case the switch failed, 3. the power contacts part.
 Pushing in runs the other way round, and the pack first charges the robot's capacitors slowly.
