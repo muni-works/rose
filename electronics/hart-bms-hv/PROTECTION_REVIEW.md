@@ -651,8 +651,18 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 - **The rough rise isn't possible yet,** at any voltage: nerv's breaker may open after 0.44 s. nerv needs new port transistors before a longer delay. rose itself is fine with 33 V, and nerv's logic with 30.5 V.
 - **At most 14.5 A per leg for 2 s** (nerv's port trips), so both legs have to carry about the same.
 - **At most 4 s above 26 A.** Our slow trip can start at 27 A and opens after 4.9 s at the earliest, so a rise that takes longer has to stay under 26 A.
-- **Walking, 1,300 W for 1 s, with 35 V at the input and the 15 %: 42.1 V new, 45.8 V aged.** The table above gives 38.7 and 42.2 V, because it lets the pack fall to 32.4 V, leaves out the lead and has no margin. **Proposed to the Coordinator.** With a reserve of 1,000 W it would be 40.4 and 43.3 V; whether that is enough is rose's to say.
-- **nerv's breaker limits walking too (nerv, calculated):** a full second at 1,300 W only fits with about 43 V or more under load at the robot's input. Below that the robot may draw more than 29 A through the breaker for at most 0.3 s, until the breaker waits longer. So the 1,300 W are a reserve in the pack, not something the robot can use for a second today.
+- **Walking needs two reserves (rose; partly guessed, not simulated):** 1,300 W for 0.3 s to catch a stumble, and 1,000 W for 1 s for everything longer. Voltage at rest, with the 15 % and the lead:
+
+  | reserve | lowest input | new, room temperature | aged, 10 °C or more |
+  |---|---|---|---|
+  | 1,300 W for 0.3 s | 33 V | **40.5 V** (39 A) | **44.4 V** (39 A) |
+  | 1,000 W for 1 s | 35 V | 40.4 V (29 A) | 43.3 V (29 A) |
+
+  - **The higher one counts: 40.5 V new, 44.4 V aged. Proposed to the Coordinator,** instead of 38.7 and 42.2 V in the table above, which lets the pack fall to 32.4 V, leaves out the lead and has no margin.
+  - **33 V only for the 0.3 s, and only with a charged head pack,** which walking needs anyway: the head's 48 V switch may open in the dip, and the head then runs from its own pack. At 35 V it would be 42.1 and 45.8 V.
+  - Both rows use the resistance after about 1 s. The pack sags less in 0.3 s, but there is no figure for our cells. **Bench: resistance after 0.3 s and after 1 s.** If it's 10 % lower after 0.3 s, the lower row decides for aged cells.
+  - Open with nerv: whether two stumbles 1 to 2 s apart add up in its breaker's timer. In the pack they don't: the slow timer starts again below 27 A.
+- **nerv's breaker limits walking too (nerv, calculated):** more than 29 A through it for at most 0.3 s, until it may wait longer.
 - **Our other trips aren't in the way:** 29 to 59 A opens after 4.9 to 6.1 s, undervoltage at 30.4 V. nerv wants a new transistor before it gives its breaker a longer delay.
 
 **Warming the mini's pack before walking.** Calculated from 0 °C surroundings, with about 1.2 kJ/K for the pack (1.2 kg) and 0.75 W/K lost to the frame. The energy comes from the pack.
