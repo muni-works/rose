@@ -1,4 +1,4 @@
-//! Every setting's address, size and range, taken from the rows of TI's SLUUBY2B Table 13-52 and not from `bq76952.rs`.
+//! Every setting's address, size and range, taken from the rows of TI's SLUUBY2B Table 13-37 and not from `bq76952.rs`.
 //! The driver's own read-back can't catch a wrong address: it reads the same wrong address back.
 
 mod common;
@@ -48,6 +48,9 @@ const MANUAL: &[(u16, &str, usize, bool, i32, i32)] = &[
     (0x92A0, "OTF: Threshold", 1, false, 0, 150),
     (0x92A1, "OTF: Delay", 1, false, 0, 255),
     (0x92A2, "OTF: Recovery", 1, false, 0, 150),
+    (0x92A3, "OTINT: Threshold", 1, true, -40, 120),
+    (0x92A4, "OTINT: Delay", 1, false, 0, 255),
+    (0x92A5, "OTINT: Recovery", 1, true, -40, 120),
     (0x92A6, "UTC: Threshold", 1, true, -40, 120),
     (0x92A8, "UTC: Recovery", 1, true, -40, 120),
     (0x92A9, "UTD: Threshold", 1, true, -40, 120),

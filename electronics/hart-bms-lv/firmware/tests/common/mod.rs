@@ -64,6 +64,7 @@ fn afe_defaults() -> HashMap<u16, u8> {
     b(&mut r, CHG_FET_A, &[0x98, 0xD5, 0x56]);
     b(&mut r, 0x9269, &[0xE4, 0xE6, 0xE2]);
     b(&mut r, 0x929A, &[55, 2, 50]); // OTC
+    b(&mut r, 0x92A3, &[85, 2, 80]); // OTINT
     b(&mut r, 0x92A6, &[0, 2, 5]); // UTC
     b(&mut r, 0x929D, &[60, 2, 55]); // OTD
     b(&mut r, 0x92A9, &[0, 2, 5]); // UTD
