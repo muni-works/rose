@@ -4,6 +4,11 @@
 
 The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](../stop-cable/PLAN.md).
 
+**Proposed by rose, not agreed yet: no fans on this board any more.** One 5 V fan is too weak. Two 12 V blowers would get their own board next to them, fed from 48 V, and this board would only send and read signals. Everything below still describes the 5 V fans.
+- Fan chip EMC2302-2: two open-drain outputs at 26 kHz, two speed inputs. One flat plug, 5 or 6 pins, instead of the fan plugs.
+- **The blower board must run at a safe speed on any steady signal, high or low.** When nerv is silent the fan chip goes to a steady high after 4 s. An unplugged cable looks the same. A dead chip or a shorted wire can hold it low.
+- **Open:** isolated signals, so that neither blower current nor 48 V can reach this board through the cable (audit). The safe speed when the head is silent has to come from nerv. Who draws the blower board.
+
 ## Plug to nerv (J5, JST SM08B-GHS-TB, nerv's commit 99c75334)
 | Pin | Signal | Used here |
 |---|---|---|
