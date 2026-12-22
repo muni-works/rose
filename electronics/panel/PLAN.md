@@ -17,14 +17,15 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 ## Parts, no firmware on the board
 | Function | How | Part |
 |---|---|---|
-| Power button | pulls nerv's wire down through 1k and a diode | sealed, gold contact, **type open** |
+| Power button | pulls nerv's wire down through 1k and a diode | **C&K KSC4 with gold contacts (code LFG),** soldered to the board, see below |
 | Button cross-check | the output chip senses the contact itself, so a shorted cable wire can't imitate a press | diode, 100k, one input |
 | Light, sounder | set by nerv through an output chip, address 0x20 | TCA6408A; PUI SMI-1027 |
 | No contact with nerv | a timer resets the output chip after about 1 s, and an oscillator flashes red | SN74LVC1G123, SN74LVC1G132 (planned) |
 | Fan | fan chip, address 0x2F; full speed after 4 s without messages, once nerv has turned that on | EMC2301 |
 | Fan supply | own current limit, always on | TPS2553 |
-| 3.3 V supply for the chips | a small regulator from the 5 V. nerv's bus runs at 3.3 V, and a chip on 5 V needs at least 3.5 V to read a high | **type open** |
-| Two temperature sensors on 2-wire leads | measuring chip, address 0x48. A third input measures the sensors' supply, so its error cancels | TLA2024; 10k sensors, 1 % in resistance and curve, 10k 0.1 % pull-ups |
+| 3.3 V supply for the chips | a small regulator from the 5 V. nerv's bus runs at 3.3 V, and a chip on 5 V needs at least 3.5 V to read a high | **TPS70933** behind a 68 ohm resistor, see below |
+| Fan chip for two fans, if there are two | in place of the EMC2301, same address 0x2F | EMC2302-2 |
+| Two temperature sensors on 2-wire leads | measuring chip, address 0x48. A third input measures the sensors' supply, so its error cancels | TLA2024; **Vishay NTCLE413E2103F102L,** 10k, 1 % in resistance and curve, 1 m lead; 10k 0.1 % pull-ups |
 | Second light at the front | plug | open |
 
 **Current from nerv's 5 V, calculated.** nerv's switch limits it to 0.36 to 0.52 A.
@@ -34,7 +35,7 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | Two fans at full speed (NF-A4x20 5V PWM, 0.1 A each at most), all lights, sounder, chips | about 0.27 A. nerv plans for 0.3 A |
 | One fan shorted, held by its limiter | up to 0.32 A |
 | Both fans starting or stuck, both at their limiters | up to 0.37 A. **Not measured** |
-| Capacitors charging when the 5 V arrives (100 uF, at most 120 uF with 20 % tolerance) | up to nerv's full limit, 0.52 A, for about 1.2 ms. At 0.36 A about 1.7 ms |
+| Capacitors charging when the 5 V arrives (99 uF, at most 109 uF; nerv allows 120 uF) | up to nerv's full limit, 0.52 A, for about 1.2 ms. At 0.36 A about 1.7 ms |
 
 A second light at the front has to fit in the remaining 0.03 A. Two fans need a two-fan chip and one limiter each.
 
@@ -45,9 +46,9 @@ A second light at the front has to fit in the remaining 0.03 A. Two fans need a 
 | **Fan, NF-A4x20 5V PWM** | **5.5 V, highest operating voltage** ([Noctua](https://www.noctua.at/en/products/nf-a4x20-5v-pwm/specifications)). No absolute limit given. The lowest of all |
 | Fan limiter TPS2553 | 7 V (TI) |
 | Sounder SMI-1027-TW-5V-R | works from 4 to 7 V ([PUI](https://www.mouser.com/datasheet/2/334/SMI-1027-TW-5V-R-958809.pdf)) |
-| 3.3 V regulator, type open | must take 6.5 V or more |
+| 3.3 V regulator TPS70933 | 30 V, 32 V absolute ([TI](https://www.ti.com/lit/ds/symlink/tps709.pdf)) |
 
-**56 uF at the panel's input and 22 uF behind each fan limiter,** 100 uF in all, at most 120 uF with tolerance. nerv confirms that its start-up copes with this and the 0.52 A: its converter delivers at least 1.04 A, 0.95 A is needed (calculated, nerv's bench test 21 measures it). The voltages below are calculated, not measured, with nerv's 5 V falling only 5 to 10 mV per us after the peak:
+**55 uF at the panel's input (33 + 22) and 22 uF behind each fan limiter,** 99 uF in all, 109 uF at most; nerv allows 120 uF. The table was calculated for 56 + 22 + 22 uF, each 20 % low, which is less than these parts have when new. nerv confirms that its start-up copes with this and the 0.52 A: its converter delivers at least 1.04 A, 0.95 A is needed (calculated, nerv's bench test 21 measures it). The voltages below are calculated, not measured, with nerv's 5 V falling only 5 to 10 mV per us after the peak:
 
 | | Fans on | Fans off |
 |---|---|---|
@@ -57,6 +58,22 @@ A second light at the front has to fit in the remaining 0.03 A. Two fans need a 
 With all 100 uF at the input, the worst case would be 5.51 V for about 0.1 ms. Capacitors are counted 20 % low, so they must really keep 45 and 18 uF at 5 V. The other chips run on 3.3 V.
 
 **The panel gets its 5 V later than nerv,** at least 18 ms and about 0.1 s. nerv doesn't count failed first readings as "panel lost".
+
+## Part choices
+From the makers' sheets, on paper. Nothing is bought or measured, and stock and prices aren't checked.
+
+- **3.3 V: TPS70933 behind 68 ohm, 1 %, at least 0.75 W.** I found no small regulator that promises to stay under 150 mA when shorted (this one limits at 200 to 500 mA), so the resistor does it: 76 mA at 5.1 V, 0.39 W. At 5 mA the regulator still gets 4.16 V from a 4.5 V feed, at 10 mA 3.81 V. **So only the chips and sensors run on 3.3 V,** estimated under 5 mA. Lights and sounder run on 5 V. A regulator shorted through isn't stopped by the resistor.
+- **Capacitors: KEMET T520, 10 V, 10 % types** ([sheet](https://content.kemet.com/datasheets/KEM_T2076_T52X-530.pdf)).
+  - Input 33 + 22 uF, behind each fan limiter 22 uF: 99 uF in all, 109 uF at most. New, that keeps 49.5 and 19.8 uF, against 45 and 18 needed.
+  - Height 1.2 mm for 33 uF (T520T336, 3528-12), about 1.8 mm for 22 uF (T520A226, 3216-18).
+  - **Ageing:** the sheet allows 20 % less after 2000 h at full voltage and 85 or 105 C. That would leave 39.6 and 15.8 uF, too little. Here they see half the voltage and far less heat, but the loss there isn't stated.
+- **Sensor: NTCLE413E2103F102L** ([sheet](https://www.vishay.com/docs/29078/ntcle413.pdf)): 0.51 C at 45 C, 0.58 C at 50 C, 0.85 C at 70 C, up to 105 C. Self-heating under 0.1 C with the sheet's 3 mW/K, which is only a guide value. With pull-ups and measuring chip about 0.8 C at 48 C, within the 1 C. At 70 C about 1.2 C.
+- **Button: C&K KSC4, gold** ([sheet](https://www.tti.com/content/dam/ttiinc/manufacturers/c-k-components/products/pdfs/KSC_Series_Datasheet.pdf)): needs at least 0.1 mA and 20 mV, takes 10 mA. nerv's 10k pull-up gives about 0.28 mA. 5.2 mm high, IP67, -40 to 125 C. The silver version needs 1 mA and doesn't fit. **The IP67 is only the switch:** the chest still needs a sealed cap over it, from rose. A panel-mounted one like APEM's IP series is the alternative, but I found no minimum load for it, nor its depth.
+- **Fan chip EMC2301 or EMC2302-2** ([sheet](https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/EMC2301-2-3-5-Data-Sheet-DS20006532A.pdf)):
+  - **4 V at most on its supply.** A regulator shorted through destroys it.
+  - Without supply its bus pins draw at most 5 uA, so it doesn't pull nerv's bus down.
+  - **The fan's speed signal must be pulled up to 3.3 V, never to 5 V:** without supply the chip only takes 3.6 V there.
+  - The sheet doesn't say what its control output does without supply. To be measured with a real fan.
 
 ## Light and sounder
 | State | Light | Sound |
@@ -96,10 +113,10 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 |---|---|
 | +5V open or shorted to ground | light, sounder and **fan off.** nerv treats it as "panel lost" |
 | One GND open | not noticed, the other carries it |
-| 3.3 V regulator dead or its output shorted | light and sounder dark, no red flash. "Panel lost". Its own current limit, at most 150 mA, must leave the fan enough. Fan at full speed, if it does that with an open control wire |
+| 3.3 V regulator dead or its output shorted | light and sounder dark, no red flash. "Panel lost". The 68 ohm resistor ahead of it holds a shorted output to about 76 mA, so the fan keeps enough. Fan at full speed, if it does that with an open control wire |
 | 3.3 V too low | nerv reads it on the measuring chip's third input: below 3.0 V counts as "panel lost". Too low for the bus: also "panel lost" |
 | 3.3 V too high, at most the 5 V from nerv (regulator shorted through) | above 3.6 V counts as "panel lost", if nerv can still read it. On 5 V the chips may no longer understand nerv's bus: also "panel lost". The fan chip may be destroyed. **nerv's bus is safe:** the panel has no pull-ups, and nerv's buffer U57 works up to 5.5 V and survives 7 V, by TI's sheet |
-| Regulator's input shorted to ground | like +5V shorted |
+| Regulator's input shorted to ground | behind the 68 ohm resistor: like a dead regulator, about 76 mA. Ahead of it: like +5V shorted |
 | SDA or SCL open, or shorted to each other or to ground | nerv lets go of the panel. Red flash, fan at full speed |
 | ARM_STAT or PANEL_INT open, or shorted to a neighbour | nothing |
 | BTN_PWR open | can't arm |
@@ -156,12 +173,15 @@ Agreed with the coordinator. None of it is written yet.
 - [ ] Brightness and look of the light, from a picture
 
 **Mine**
-- [ ] Button type
+- [x] Button type: C&K KSC4 with gold contacts
+- [ ] Exact button part number: force and travel, once rose has the cap
 - [ ] Peak at J5 and at the fan with these capacitors, on the bench as the second step of nerv's test 15
-- [ ] Capacitor types: 45 uF and 2 x 18 uF left at 5 V, and their height
+- [x] Capacitor types and heights: KEMET T520, 33 + 22 uF and 2 x 22 uF, 10 %
+- [ ] Their loss over the years at 5 V and chest temperature
 - [x] nerv's yes to the long blink before each code: red, 1 s on, 1 to 6 short blinks, 2 s pause
-- [ ] 3.3 V regulator with a current limit of at most 150 mA
-- [ ] The fan chip's highest supply voltage, and whether it pulls the bus or the fan's control wire down when it has no supply
-- [ ] Temperature sensor type, within 1 C with its lead and self-heating
+- [x] 3.3 V regulator: TPS70933, held to 76 mA by 68 ohm
+- [x] The fan chip's highest supply voltage, 4 V, and the bus when it has no supply: not pulled down
+- [ ] Whether the fan chip pulls the fan's control wire down when it has no supply: the sheet doesn't say
+- [x] Temperature sensor type: NTCLE413E2103F102L, about 0.8 C at 48 C
 - [ ] Plug heights with cables plugged in, against the 8 mm
 - [ ] Limits of every chip against its sheet, and the two-fan chip's address if needed
