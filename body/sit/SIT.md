@@ -1,8 +1,6 @@
 # Can the mini get down when its head computer dies?
 
-> **All counts of "end sitting" on this page are withdrawn and being rerun.** The test stopped 1.6 s after the power went off, and the simulated joint friction crept, so robots that would have tipped later were counted as sitting. The rerun waits 10 s, removes the creep and uses nerv's real sensor timing.
-
-**From standing: probably, with a squat that ends resting on the joints' end stops and then needs no power.** In simulation 232 of 232 runs end sitting. **That holds only if each unpowered joint has about 2 N.m of friction,** which nobody has measured, and with a foot and end stops that aren't drawn yet.
+**From standing: mostly, with a squat that ends resting on the joints' end stops and then needs no power.** In simulation 198 of 210 random runs end sitting (90 to 97 %). One of the 12 failures is a fall, the others have a tilted foot or don't quite come to rest. **That holds only if each unpowered joint has about 2 N.m of friction,** which nobody has measured, and with a foot and end stops that aren't drawn yet.
 
 **In mid-step: no.** Both feet must be side by side.
 
@@ -14,46 +12,81 @@ So walking stays under an overhead support that can carry the whole robot, and n
 | End stops | **ankle 45, knee 124, hip 99 degrees** (drawn now: 35, 128, 110) |
 | Foot | **15 mm longer in front, 10 mm at the heel** (171 mm). Not drawn yet |
 | Time | 2.8 s. Power must stay on for at least 3.5 s after the start |
-| Impact | none planned: only the feet touch the floor |
-| Peak torque per leg, hip / knee / ankle | 20 / 23 / 19.5 N.m. The ankle is capped there, 15 % under its 23 |
+| Impact | none planned: only the feet touch the floor. An arm can come to rest on a leg |
+| Peak torque per leg, hip / knee / ankle | 18 / 26 / 19.5 N.m, in the runs without a fall. The ankle is capped there, 15 % under its 23 |
 | Load on each end stop at rest, hip / knee / ankle | about 11 / 12 / 7 N.m, by hand calculation |
 | Needs | **nerv's own tilt sensor,** for a small correction at the ankles |
 
+### What counts as sitting
+30 s after the power goes off (10 s in the power-cut table):
+- hip pitch, knee and ankle pitch within 4 degrees of their end stops; hip roll, hip yaw, ankle roll and waist within 5 degrees of straight
+- the pelvis where it is in an undisturbed run: 20 mm in height, 35 forward or back, 25 sideways
+- both feet touch the floor and are tilted by 3 degrees at most; nothing else has touched the floor
+- in the last 5 s no joint moves more than 0.2 degrees and the pelvis no more than 1 mm
+
+**Anything else is a failure.** "Touches" means at least one contact point per foot. Before these tables the test wrongly asked for two.
+
+The counts that stood here before (232 of 232 and others) were wrong: they also counted robots whose legs had slid apart sideways, and stopped watching too early.
+
 ### How often it works
-Everything varied together: mass +-8 %, balance +-20 mm, floor friction 0.4 to 1, slope up to 3 degrees in any direction, each end stop +-2 degrees, stiffness +-15 %, tilt sensor +-1 degree, start off-centre (15 to 50 mm ahead of the ankle), drifting at up to 0.1 m/s and with twisted hips, arms from hanging to 60 degrees forward.
+**Every table assumes its joint friction. None of it is measured until the bench test in [`../BENCH.md`](../BENCH.md), section 2.**
 
-| Joint friction, foot, fault | End sitting | 95 % range |
-|---|---:|---:|
-| **2 N.m, longer foot** | **232 of 232** | 98 to 100 % |
-| 1.5 N.m, longer foot | 153 of 155 | 95 to 100 % |
-| 0.5 to 1 N.m, longer foot | 57 of 68 | 73 to 91 % |
-| 1.5 N.m, longer foot, stops +-3 degrees, one arm limp | 43 of 47 | 80 to 97 % |
-| 2 N.m only at hip roll and ankle roll, 0.3 elsewhere, longer foot | 198 of 210 | 90 to 97 % |
-| 3 N.m only there, 0.3 elsewhere, longer foot | **208 of 210** | 97 to 100 % |
-| 2 N.m, foot as drawn | 229 of 240 | 92 to 97 % |
-| same, one arm limp | 225 of 239 | 90 to 96 % |
-| same, left arm and waist limp | 222 of 235 | 91 to 97 % |
-| same, no tilt sensor | 130 of 240 | 48 to 60 % |
-| 0 to 1 N.m, foot as drawn | 191 of 240 | 74 to 84 % |
+Everything varied together: mass +-8 %, balance +-20 mm, floor friction 0.4 to 1, slope up to 3 degrees in any direction, each end stop +-2 degrees, stiffness +-15 %, tilt sensor +-3 degrees and 2 degrees/s, one 20 ms gap in the sensor data, start off-centre (15 to 50 mm ahead of the ankle), drifting at up to 0.1 m/s and with twisted hips, arms from hanging to 60 degrees forward. All rows use the same random starts.
 
-Uneven numbers of runs: some were stopped by a time limit.
+| Friction in every joint, longer foot | Sits | 95 % range | With an arm on a leg | Fell | Legs slid apart | Foot tilted | Other |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 3 N.m | 201 of 210 | 92 to 98 % | 0 | 1 | 0 | 5 | 3 |
+| **2 N.m (chosen)** | **198 of 210** | 90 to 97 % | 2 | 1 | 0 | 9 | 2 |
+| 1.5 N.m | 187 of 210 | 84 to 93 % | 108 | 1 | 8 | 8 | 6 |
+| 1 N.m | 65 of 210 | 25 to 38 % | 34 | 1 | 130 | 2 | 12 |
+| 0.5 N.m | 0 of 210 | 0 to 2 % | 0 | 1 | 209 | 0 | 0 |
 
-- **With the longer foot, nearly all failures tip sideways after the power goes off,** mostly on a side slope. The bent legs can sway, because nothing stops the roll joints. If the motors turn out too easy to turn, **hip roll and ankle roll need a friction ring of about 3 N.m.** Keep space for it either way.
-- **Such a ring costs heat in walking,** by rough estimate: while a joint moves against it, up to about 20 W more in each hip-roll motor and in each ankle motor. The ankle motors would then go past what they can hold for long. So only fit it if the bench says so.
-- **With the foot as drawn,** most failures are forward or back, near the end of the movement.
+"Other": still moving, or a joint more than its limit away from the end pose. **At 1.5 N.m the robot sits mostly with an arm on a leg.** That's help nobody should count on.
+
+| More friction only in some joints, longer foot | Sits | 95 % range | With an arm on a leg | Main failures |
+|---|---:|---:|---:|---|
+| **hip roll and ankle roll 3, all others 1** | **101 of 105** | 91 to 99 % | 51 | foot tilted 3 |
+| hip roll and ankle roll 2, all others 1 | 98 of 105 | 87 to 97 % | 48 | apart 2, foot tilted 2 |
+| hip roll, ankle roll and hip yaw 2, all others 0.3 | 95 of 105 | 83 to 95 % | 89 | foot tilted 5, end pose 4 |
+| hip roll and ankle roll 4, all others 0.3 | 190 of 210 | 86 to 94 % | 187 | foot tilted 16 |
+| hip roll and ankle roll 3, all others 0.3 | 189 of 210 | 85 to 93 % | 188 | foot tilted 16 |
+| hip roll and ankle roll 2, all others 0.3 | 134 of 210 | 57 to 70 % | 133 | apart 49 |
+| hip roll and ankle roll 1.5, all others 0.3 | 13 of 210 | 4 to 10 % | 13 | apart 195 |
+| pitch joints, knee and hip yaw 2, all others 0.3 | 40 of 105 | 29 to 48 % | 36 | apart 62 |
+| only hip roll 3, all others 0.3 | 28 of 105 | 19 to 36 % | 28 | fell back 69 |
+| only ankle roll 3, all others 0.3 | 0 of 105 | 0 to 4 % | 0 | apart 105 |
+
+**The four roll joints decide it.** A friction ring there works if all other joints keep at least 1 N.m.
+
+| Faults | Sits | 95 % range | Main failures |
+|---|---:|---:|---|
+| 2 N.m, longer foot, arms start 0.5 s late and slower | 195 of 210 | 89 to 96 % | foot tilted 8, still moving 5 |
+| 2 N.m, longer foot, left arm and waist limp | 192 of 210 | 87 to 95 % | foot tilted 10 |
+| 1.5 N.m, longer foot, stops +-3 degrees, one arm limp | 115 of 210 | 48 to 61 % | apart 38, end pose 25, foot tilted 21 |
+| 2 N.m, foot as drawn | 170 of 210 | 75 to 86 % | fell 15, foot tilted 15 |
+| same, left arm and waist limp | 174 of 210 | 77 to 87 % | fell 18, foot tilted 15 |
+| same, one arm limp | 163 of 210 | 72 to 83 % | fell 23, foot tilted 19 |
+| same, no tilt sensor | 104 of 210 | 43 to 56 % | fell 98 |
+| 0 to 1 N.m, foot as drawn | 6 of 210 | 1 to 6 % | apart 191 |
+
+- **Looked at:** 113 passed runs, up to 5 random ones from every row with passes, each redrawn from start to end. All of them are really sitting.
+- **More friction never gives fewer passes in total.** Single runs do change: comparing neighbouring rows, 5 runs passed with less friction and failed with more. Three still moved at the end, two had a foot tilted by 3.05 and 3.09 degrees, just over the limit.
+- **A tilted foot means less room to the front.** In the chosen case 30 of the 198 sitting robots have a foot tilted by more than 1 degree. They would tip forward after 55 mm (middle value; least 30), the others after 72 (least 34). The 9 that fail for a tilted foot stand still too, with 24 to 48 mm left.
+- **Changed starts:** in 47 of the 210 starts an arm began inside a leg, so it was moved outward first.
+- **Half the time step** gives 199 of 210.
+- **The backward fall:** in earlier runs the robot fell back when its weight sat 16 to 19 mm too far back, its tilt sensor read 2.4 to 2.7 degrees too far forward and its arms started 40 to 55 degrees forward, all at once. A longer heel or a stronger ankle correction helped there. Neither has been tested on new random runs yet.
+- **A friction ring costs heat in walking,** by rough estimate: while a joint moves against it, up to about 20 W more in each hip-roll motor and in each ankle motor. The ankle motors would then go past what they can hold for long. So only fit it if the bench says so, but keep space for it.
 - **An earlier version (stops at 45, 124 and 101, 1.8 s, no tilt sensor) looked perfect** when one thing varied at a time and passed 2 of 20 with everything varied. Don't trust single variations.
 
 ### Power cut on the way down
 2 N.m of friction, longer foot, 24 runs at each moment:
 
-| Cut at | Still end sitting |
+| Cut at | Still ends sitting |
 |---|---:|
-| 0 to 1.5 s | 7 of 144 |
-| 1.8 s | 5 of 24 |
-| 2.1 and 2.4 s | 18 of 48 |
-| 2.7 s | 17 of 24 |
-| 3.0 s | 23 of 24 |
-| 3.3 s | 24 of 24 |
+| 0 to 2.4 s | 0 of 216 |
+| 2.7 s | 1 of 24 |
+| 3.0 s | 22 of 24 |
+| 3.3 s | 23 of 24 |
 
 **So the battery and nerv must keep the motors powered to the end.** nerv holds power for 4 s. If power fails earlier, only the overhead support helps.
 
@@ -78,9 +111,8 @@ Degrees, smoothly blended between rows. Hip negative brings the thigh forward, k
 - **Stiffness** 300 N.m/rad and damping 5 at hips and knees; 90 and 5 at the waist; 268 and 6.7 for ankle pitch and roll, both motors together.
 
 ### Not checked yet
-- somebody leaning on the sitting robot, a fall onto the stops, wear of the stops
+- a push or somebody leaning on the sitting robot, a fall onto the stops, wear of the stops
 - **pinch points:** hip and knee close to 99 and 124 degrees with up to 23 N.m. Hands stay away; guards come with the covers.
-- tilt data at 100 to 200 Hz instead of every 2 ms
 - first steps without arms and head, where the balance differs
 - whether thigh, calf and foot clear each other at these angles
 
@@ -131,4 +163,4 @@ This was tried first. Every joint follows a stored table to a crouch over 2 s, k
 - Each impact speed is one body's speed just before its first contact.
 
 ## Run it
-`npm install`, then `node damping.ts 0` (0 to 4: nerv, knee 5, knee 12, left leg limp, waist limp) or `node stored.ts 2 '{"delay":0.3}'`. `node squat.ts 1 20 '{"fr":2}'` runs 20 varied squats with random seed 1 and 2 N.m of friction; add `'{"toe":0,"heel":0}'` for the foot as drawn. The searches aren't included.
+`npm install`, then `node damping.ts 0` (0 to 4: nerv, knee 5, knee 12, left leg limp, waist limp) or `node stored.ts 2 '{"delay":0.3}'`. `node squat.ts 911 35 '{"fr":2}'` runs 35 varied squats with random seed 911 and 2 N.m of friction. The tables use seeds 911 to 916 (rows of 105: 911 to 913), 35 runs each; the power cuts use 48 each with `'{"fr":2,"rest":10}' '{"cuts":1}'`. Other options: `'{"fr":1,"frr":3,"frj":["roll","aroll"]}'` for more friction in some joints, `"limp":"R"` or `"LW"` for faults, and `'{"toe":0,"heel":0}'` as the last one for the foot as drawn. `LIST=1` in front prints every run. The searches aren't included.

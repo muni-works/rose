@@ -50,8 +50,13 @@ Hip pitch, yaw, knee and ankle still have to be swept again with the redrawn fra
 - **CAN timeout:** set in every drive and read back before enabling it.
 - **Total pack current under 55 A.** Cut motor power as the voltage falls.
 - **Each leg port: 35 A at most.** Limit the leg's torque so that its calculated power stays under 35 A times the measured pack voltage. Reason and cost: [`power/POWER.md`](power/POWER.md).
-- **Whole robot: above 30 A only for 0.3 s at a time.** nerv's input breaker trips above about 32 A, at the earliest after 0.44 s, and then everything drops. If the current stays high longer while getting up, stop rising and lower the load.
-- **Before getting up, check the pack:** it must be able to give 1,560 W for 1 s. That's the calculated need plus 30 % for the legs, with 144 W for electronics and head and 60 W for arms and waist. If it can't, or below 10 °C, stay seated. The voltages for this come from hart.
+- **Whole robot: above 30 A only for 0.3 s at a time.** nerv's input breaker trips above about 32 A, at the earliest after 0.44 s, and then everything drops.
+- **Getting up, all of this together.** Calculated, not simulated yet, so only with the overhead support taking part of the weight:
+  1. Only from the squat, both feet side by side, in 3 s at most. No rough rise: 1.5x load needs about 1,470 W and trips nerv's breaker.
+  2. Tell nerv first, wait for its bit "keep charging off", then 1 s more. Then port 5 must be below 48 W and the head's pack message must allow walking. Otherwise stay seated. nerv proposed this; the messages aren't written yet.
+  3. The pack must be able to give 1,000 W for 2 s: at rest 41.3 V new and warm, 44.0 V aged or at 10 °C (hart, calculated). Below 10 °C stay seated.
+  4. **Limit the torque from the start:** each leg under 14 A, all motors under 28 A, at the measured voltage. Stopping or sinking doesn't help in time, because holding the weight takes most of the current.
+  5. If nerv still measures more for 0.1 s, lower the limits step by step. nerv's limits: all motors 29 A for 0.3 s, one leg 14.5 A for 0.6 s, at least 35 V.
 - **Ankles:** two motors drive pitch and roll together through rods. As drawn, pitch gets about 0.82 of the motors' torque. This linkage will be redrawn.
 
 ## What the controller must guard, for the whole robot
@@ -96,7 +101,6 @@ Open: the low-torque pose for legs and waist.
 - **Hips, knees and ankles get new end stops at 99, 124 and 45 degrees** for that squat.
 - **Carrying pose for the arms, with RS02 shoulders:** upper arm hanging, forearm level and straight forward, not inward. J1 then holds about 2.8 N.m instead of 6.3 and stays much cooler (lymb, calculated). Whether the robot can squat from this pose hasn't been simulated.
 - **Never get up on one leg.** It needs about 41 N.m at the knee, and the motor's peak is 36 (calculated, [`power/POWER.md`](power/POWER.md)).
-- **Getting up takes 1.5 s at most, or doesn't start on a low pack.** Slower at high load, nerv's port trip (0.85 s at the earliest) could cut a leg. When nerv warns that a port has been above 14 A for 0.6 s, lower the load at once.
 - **Arm poses to avoid while walking and before a planned sit:** hand low (J1 below 45 degrees) with the elbow bent 30 degrees or more toward the middle of the body. A rising thigh can catch it. Details: [`../arm/build/MINI-POWER.md`](../arm/build/MINI-POWER.md).
 - **No motor of the whole robot is enabled until a stop button on a cable exists,** for the person standing 1.5 m away. kore and nerv design it.
 - **Nobody within 1.5 m of the robot's feet, in any direction, while its motors are enabled.** The person with the stop button stands outside it too.

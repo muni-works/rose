@@ -1,5 +1,7 @@
 # Mini motor bench: what to measure, in this order
 
+**The most important number: does every joint have at least 2 N.m of friction when its motor has no power?** The squat that lets the robot sit without power depends on it, and so far it's an assumption ([`sit/SIT.md`](sit/SIT.md)). To pass, the bench has to show 2.5. Limits for each joint: section 2.
+
 **Keep clear:** a motor on the bench needs the distance in its own section. **For a whole robot, nobody stands within 1.5 m of its feet, in any direction, while motors are enabled,** the person with the stop button included.
 
 For one RS06, one RS02 and one RS00. **None are bought yet; that is Cam's decision.** No frame part is cut until section 1 is done.
@@ -22,7 +24,20 @@ All three motors:
 1. **RS06 holding torque near standstill,** bolted to a plate the size of the real one, with temperature over time. The hip yaw needs 7.3 to 7.7 N.m on average, and the maker gives 8 for a stalled motor.
 2. Supply power at known torques, and winding resistance, cold and warm.
 3. What the drive does when CAN messages stop, with no load on the output.
-4. **Friction of an unpowered motor, RS06 and RS00:** torque to start turning and to keep turning, both directions, cold and warm, at several output positions, and again after some hours of running. **The lowest reading counts.** The squat without power (`sit/SIT.md`) needs about 2 N.m at each joint. If it's less than 1.5, hip roll and ankle roll need a friction ring.
+4. **Friction of an unpowered motor, RS06, RS02 and RS00:** torque to start turning and to keep turning, both directions, cold and warm, at several output positions, and again after some hours of running. **The lowest reading counts.**
+
+| Joint | Motor | Simulated with, at the joint | **Pass: lowest reading at the motor** |
+|---|---|---:|---:|
+| Hip roll, hip pitch, knee | RS06 | 2 N.m | **2.5 N.m** |
+| Hip yaw, waist | RS02 | 2 N.m | **2.5 N.m** |
+| Ankle pitch and roll | two RS00 through rods | 2 N.m | **1.5 N.m each** |
+
+- **The pass limit has a quarter on top** for wear, temperature and spread between motors. That quarter is a guess, so measure more than one motor of each type if there is one.
+- **Ankles:** the two motors share the load, and as drawn the rods pass on 0.82 of their torque. So 1.5 N.m each gives about 2.5 at the joint.
+- **Below the pass limit but above 2 N.m** (1.2 at each ankle motor): don't decide by feel. Rerun the squat with the measured numbers.
+- **Below that:** friction rings at hip roll and ankle roll, made to give at least 3 N.m when worn. That only works if every other joint reads at least 1.25 N.m (0.75 at each ankle motor). In simulation that sits in 101 of 105 runs, about half of them with an arm resting on a leg.
+- **If the other joints read less than that,** rings at the rolls alone aren't enough, and the squat needs another answer.
+- **1.5 N.m everywhere is a fail,** even though 187 of 210 runs sit: in most of them an arm rests on a leg.
 
 ## 3. Does an unpowered motor brake itself? (RS02; RS03 when there is one)
 Motor bolted down, lever and known weight on the output. Let it fall and log speed and voltage, up to 10 rad/s. **Keep people clear of the lever.** At steady speed, braking torque is weight x lever arm at that angle, minus friction.

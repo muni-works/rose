@@ -61,7 +61,7 @@ The current nerv is for the **mini**. The full body needs its own power layout, 
 
 nerv plans a trip at 14.9 to 16.5 A after about 1.6 s, 0.85 s at the earliest. It has to reset as soon as the current drops, because walking passes 14 A many times. The recordings have one value every 20 ms, so shorter spikes are missing.
 
-**Getting up can trip it if the real currents are 30 % higher than this:** at 1.5x load over 3 s, a leg stays above 14.9 A for 1.25 s at 36 V and 1.04 s at 40 V. Over 1.5 s it's 0.69 s. **So getting up takes 1.5 s at most, or doesn't start on a low pack.** The final limit waits for measured currents.
+**Getting up can trip it if the real currents are 30 % higher than this:** at 1.5x load over 3 s, a leg stays above 14.9 A for 1.25 s at 36 V and 1.04 s at 40 V. Over 1.5 s it's 0.69 s.
 
 **Highest current one leg port needs** (same formulas as `load.ts`; the pull is a fixed power, so a low pack means more current):
 
@@ -82,6 +82,15 @@ nerv plans a trip at 14.9 to 16.5 A after about 1.6 s, 0.85 s at the earliest. I
 | Same, in 3 s | 0.75 s | 1.11 s | 1.32 s |
 
 So with 30 % more it can trip. A stumble stays above 32 A for 0.3 s, with a guessed load.
+
+**So the robot only gets up calmly for now.** With 1.2x load, 30 % more for the legs, 54 W for head and nerv without charging, 20 W for idle motors and 60 W for arms and waist, rising in 2 s:
+
+| | Whole robot | One leg at 35 V | All motors at 35 V |
+|---|---:|---:|---:|
+| **Calm, 1.2x load** | **1,000 W** | 12.2 A | 26.7 A |
+| Rough, 1.5x load | 1,470 W | 19.0 A | 40.3 A |
+
+nerv allows 14.5 A per leg and 29 A for all motors. In a calm rise one leg may carry up to 55 % of that load. **How uneven it really gets hasn't been simulated.** Rising more slowly doesn't lower the peak, because holding the weight on bent knees takes most of the power. The rules are in [`../WALKING-SOFTWARE.md`](../WALKING-SOFTWARE.md).
 
 **Never get up on one leg:** it needs 41 N.m at the knee, and the motor's peak is 36.
 
