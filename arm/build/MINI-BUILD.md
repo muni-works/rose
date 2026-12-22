@@ -128,6 +128,7 @@ Thread locker (Loctite 243) on every screw into a motor.
 3. **Part 5's J7 end**: SendCutSend has to confirm holes that close beside a narrow bend.
 4. **Shoulder on rose.** The turret is 103 mm wide over the cheeks in the sketch, up from 93.
 5. **Joint limits** in software: J3 about −190° to +90° for the cable. J2 between −60 and −4° on rose, at 2.5 rad/s, for the first tests ([why](../study/mini-j1-stop/HIDDEN.md#j2s-own-stop)). J1 stays **between −75 and +90°** in the first tests, at 8.5 N·m and 2.5 rad/s ([MINI-POWER.md](MINI-POWER.md)). **Until its spring is fitted: −60 to +60°** and 1.5 rad/s, with the elbow strapped and the padded block (above). The upper limits are the coordinator's (2026-12-22), −75° is 5° before the turned stop's spring begins, and −60° is agreed too, with the block and the swing test in section 4. **These belong in nerv's program, not only on paper. It isn't written yet, so today nothing enforces them.** **No powered arm test before these limits are written and tested,** in nerv or in a separate bench program (coordinator, 2026-12-22). J1 also needs a **soft end stop**: a limp fall into a rigid one bends part 4.
+   - **Near a head no part of the arm moves faster than 0.1 m/s** ([requirement](MINI-POWER.md#near-a-head-at-most-01-ms)). Not in any program yet either.
    - **After a hit on J1's stop the arm doesn't move until a person has checked the rings,** and with one broken not before it's repaired (coordinator, 2026-12-22). [How to check](../study/arm-range/README.md#how-a-broken-ring-gets-noticed). **Every hit counts toward the rings' life, first tests too.** [How many are allowed](../study/arm-range/README.md#when-the-rings-get-replaced): none until the bench test has run.
    - **Angles after power-on:** a RobStride counts from 0 to 360° by default, so an arm at −10° reads 350°, and every limit is wrong. **Set `zero_sta` to 1 on all arm motors,** save it and read it back before enabling (manual, section 4.2.2). Then it counts from −180 to +180°. J3 goes to −190°, which then reads as +170: anything above its +90° end has to be taken as minus 360°.
    - **Reading the angle while a motor isn't enabled:** by the manual the answer to the stop command (type 4) carries it. **Not tried on a real motor yet.** Test it on the first RS00: power off, turn it by hand to several angles, power on, compare.
@@ -213,10 +214,11 @@ For test 1 in `electronics/brake/BENCH.md`, which can't run without it. On paper
   - **90 × 85:** RobStride's own test plate, the good case. Its thickness isn't in the manual, 4 mm is my choice.
   - **Pass on the small plate, rose's value, brake still checks it:** motor case at most 60 °C in a 25 °C room. It has to be that low because the bench doesn't show the heat from the knee motor and the second ankle motor.
   - **Write the plate's size next to every result.** Better still, later: both RS00 on one plate, both running.
-- **Screws, class 12.9:** six M3 × 16 into the output, 3.0 mm deep as drawn, and six M3 × 14 into the housing, 3.8 mm. Measure the threads first: 5 mm deep at the output by the drawing, 5.5 in the front by RobStride's STEP only.
+- **These lengths are only for this stop.** The friction test (`body/FRICTION-TEST.md`) screws other parts to the same motor and has its own depths: back 2.5 mm, output 3.0. For that test only its own page counts.
+- **Screws for the temperature test's stop, class 12.9:** six M3 × 16 into the output, 3.0 mm deep as drawn, and six M3 × 14 into the housing, 3.8 mm. Measure the threads first: 5 mm deep at the output by the drawing, 5.5 in the front by RobStride's STEP only.
 - **Audit's conditions before it's used** (2026-12-22, read at `ad7e720c`: holds 28 N·m on paper):
   - **Output: only about 3 mm of thread in an unknown material.** Tighten by hand with a short key, not to the full torque of a 12.9 screw.
-  - **Measure every screw,** as in the friction test: at most 3.5 mm into the output, into the front at most the measured depth minus 1.0 mm.
+  - **Measure every screw** with the calipers before it goes in: at most 3.5 mm into the output, into the front at most the measured depth minus 1.0 mm.
   - **After the first 1 N·m and after every stage:** look for cracks, loose strips and turned screws. G10 can settle under a screw, so check that they're still tight.
   - **Cover on whenever there's power.** Power off before it comes off.
 - **Always push the same way, and log the position.** One degree at the output is 140° electrical (28 poles, 10:1), so a small shift puts the load on another phase, and the hottest one changes.
@@ -237,7 +239,7 @@ For test 1 in `electronics/brake/BENCH.md`, which can't run without it. On paper
 **RS02 and RS06 later (34 and 72 N·m):** same layout, but bigger, with their own frame, lever and disc. At 72 N·m each of the RS06's six M4 takes about 1,000 N, so its three pins have to share the load. Not drawn.
 
 ### Input capacitance of a motor
-Not done yet. **For the two RS00 it becomes a step in `body/FRICTION-TEST.md` (#236),** same motors, same afternoon (coordinator, 2026-12-22). An RS02 later gets the same step.
+Not done yet. **For the two RS00 it becomes a step in `body/FRICTION-TEST.md` ,** same motors, same afternoon (coordinator, 2026-12-22). An RS02 later gets the same step.
 - **At 3 V at most, no bench supply:** two AA cells and 10 kΩ, or a capacitance meter. That the drive stays off at 3 V is my assumption. 10 kΩ instead of the 1 kΩ first planned, because that would be too fast to time by hand.
 - **The figure may be too high for 48 V, hardly too low:** ceramic capacitors lose capacitance as the voltage rises, electrolytic ones hardly. For nerv's transistors that's the safe side. **Where the motor's capacitance would help, don't count on it.**
 

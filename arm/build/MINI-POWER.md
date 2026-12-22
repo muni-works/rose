@@ -205,7 +205,30 @@ The sit move starts without warning and is over in about the time it takes to re
   Hits against the body or the floor aren't in it, and they can be harder.
 - The 1.5 m from the feet stays for empty hands. Where both apply, the larger distance counts.
 
-**Poses to avoid while walking and before a planned sit:** hand low and elbow bent toward the middle of the body. That's all three together:
+#### Near a head: at most 0.1 m/s
+**Requirement** (coordinator, 2026-12-22: speed is what protects, a soft layer isn't). The value is lymb's, calculated, not tested. **Nothing enforces it yet: it belongs in nerv's program.**
+1. **No point of the arm, hand or load moves faster than 0.1 m/s near a head,** a person's or the robot's own. With all joints added up: if only J1 turns and the arm is straight, that's about 0.2 rad/s.
+2. **Near the robot's own head means within 0.2 m of it,** proposed. The arm has to be slow already when it gets there. From 2.5 rad/s J1 needs up to about 0.25 m at the hand just to stop, by a rough sum.
+3. **A person's head: nothing on the robot reliably knows where one is.** So as soon as a person may be within reach, the limit holds everywhere. **That isn't permission to be there:** the 1.5 m and 2.5 m rules stay.
+4. **If the speed can't be read or the limit isn't confirmed, the arm doesn't move there.**
+5. **The 10 mm soft layer on the forearm is the second line of defence.** No limit may be raised because of it.
+
+**Where 0.1 comes from:** the hit on a hard, bare arm, with 0.35 kg in the hand (0.22 kg·m² about the shoulder) and a head of 4.4 kg that can move away. Limits and stiffness of the head from ISO/TS 15066 as quoted in [a paper](https://arxiv.org/pdf/2311.13814), table 1; I haven't read the standard itself: 65 N for the face, 130 N for the forehead.
+
+| hit with | face, reaches 65 N at | at 0.1 m/s | at 2.5 rad/s |
+|---|---:|---:|---:|
+| the hand, 0.47 m from the shoulder | 0.26 m/s | 25 N | 290 N |
+| the forearm, 0.25 m from the shoulder | 0.17 m/s | 38 N | 240 N |
+
+The face decides, the forehead takes about 1.4 times the speed.
+
+**What this doesn't cover:**
+- **Pressing. This isn't solved.** With today's limits J2's two motors can push with about 48 N at the forearm, and the arm's weight adds up to about 25. Together that's more than the face's 65 N. So near a head the arm also needs lower torque limits, or it has to stop at the first touch. Neither is worked out.
+- **A power failure:** the falling arm is far faster, whatever the speed was.
+- Edges, corners and hard or sharp things in the hand. Eyes. A head that moves toward the arm.
+
+### Poses to avoid
+**While walking and before a planned sit:** hand low and elbow bent toward the middle of the body. That's all three together:
 - J1 below 45°
 - elbow bent 30° or more
 - forearm pointing inward (J3 near 0°, J4 positive), or forward and inward (J3 near −45° on the left arm or +45° on the right, J4 positive)

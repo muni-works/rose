@@ -142,7 +142,8 @@ Brakes: [Kendrion Slim PM](https://www.kendrion.com/fileadmin/user_upload/Downlo
 - **A lighter load helps a little:** the hand is hardly slower, but the energy halves from 0.35 kg to empty.
 - **Moving slowly above the shoulder doesn't help in a fall.** Starting at 0.5 or 2.5 rad/s gives 2.6 and 2.7 m/s. **It helps a lot while the motors have power:** at 0.5 rad/s the hand moves at about 0.24 m/s with about 0.03 J, at 2.5 rad/s at 1.2 m/s with about 0.7 J.
 - **A soft hand and forearm help most, but it takes a lot.** Foam has to be about 1.5 times as thick as it's squeezed, so 35 mm for the empty hand. 130 N is the limit for forehead and skull in ISO/TS 15066, for steady pressing, as quoted in [a paper](https://arxiv.org/pdf/2311.13814); the face gets 65 N, so twice the foam. I haven't read the standard itself. The sum assumes that all the energy goes into the foam and that it pushes back evenly harder.
-- **All three together still aren't enough next to a head.** What would be: a brake that holds, or never raising a hand above a person's reach zone.
+- **While the motors have power, speed is what protects:** [at most 0.1 m/s near a head](../../build/MINI-POWER.md#near-a-head-at-most-01-ms). The soft layer comes second.
+- **In a fall, all three together still aren't enough next to a head.** What would be: a brake that holds, or never raising a hand above a person's reach zone.
 - **So:** a raised arm only with nobody within 1.5 m, or [2.5 m with something in the hand](../../build/MINI-POWER.md#something-in-the-hand-25-m). Near people the hand stays below shoulder height, even once the test has passed. How low is safe isn't calculated.
 
 ## Slim arm with both J2 motors: the better mix
