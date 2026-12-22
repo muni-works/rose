@@ -53,6 +53,9 @@ Until this is measured, no design may count on the drive limiting what it return
 
 - **First printed chest shell, before the neck goes in:** measure the edge round the neck opening, its shape (0.3 mm allowed) and its position to the neck plate (0.5 mm allowed). The ball needs 1.97 mm of gap and has 2.0. If the shell is worse than that, the edge becomes a separate ring pinned to the neck plate.
 
+- **Every assembled neck:** a 1.2 mm gauge has to fit between ball and edge all the way round.
+- **Edge round the neck, knock test:** on a test piece, break the bolt with a knock of 3 J, three times. **Pass:** no loose piece, no sharp edge a finger can reach, nothing fallen into the neck. The edge itself may be damaged and gets replaced.
+
 Keep clear of the line of pull and wear eye protection: parts can fly when something breaks. Details: `arm/tool/neck/BENCH.md`, pull request #70.
 
 ## 7. Bonding contacts: 50 A for half a second. No motor power
