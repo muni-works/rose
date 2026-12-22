@@ -23,7 +23,9 @@
   [difference pin-holes]
   [difference [circular-pattern 0 0 0 0 0 1 6 360 [rotate 0 0 30.0 [translate 12.0 0 34.0 [cylinder 3.6 4.0]]]]]]]
 [let keeper [ring 16.5 18.6 35.4 35.7]]           ; thin washer that keeps the ring up; how it's held isn't drawn
-[let guard [ring 12.3 27.0 35.05 35.35]]          ; thin plastic disc between the stop and the coil: catches chips and covers the hub screws. Its fixing isn't drawn
+;; Thin disc between the stop and the coil: catches chips, covers the hub screws and closes the hole in the head's base. Glass fibre 0.2 with a 0.1 film under it, whose hole is 0.1 smaller than the post, so it's a soft lip (drawn just open).
+;; It turns with the head but isn't fixed to it: the post keeps it in the middle. Its edge lies on a ledge of the head with soft foam, and a notch takes it along. Ledge, foam and notch aren't drawn
+[let guard [union [ring 12.15 27.0 35.15 35.35] [ring 12.02 27.0 35.05 35.15]]]
 [let strip [both-ways [sector 14.0 166.0 [ring 16.42 17.08 Z0 Z1]]]]
 [let LUG 117.5]  [let LUG-W 10.0]  [let LUG-TOP 38.2]          ; 0.75 under the motor, or they grind on each other above the coil
 [let lug [fn [a0 a1] [sector a0 a1 [ring 18.0 23.2 Z0 LUG-TOP]]]]
