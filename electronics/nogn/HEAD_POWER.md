@@ -486,7 +486,7 @@ Current from the pack at 9.0 V, worst-case estimates from the load table **[C]**
   - Without 48 V, without +1.8 V, or with an open `Q69`: silent. The amplifiers are off for certain below 0.08 V at that pin **[D]**, and `Q69`'s leakage makes under 0.05 V at 10 µA **[C]**.
   - **Quiet at start:** without +1.8 V they are off. After that they stay in standby, outputs open, until the computer sends an audio clock **[D]** (MAX98357A, rev 13). Whether the module sends one while it boots is for the bench.
   - `Q69` shorted: the speakers aren't muted, the software still has to. It can't fake "48 V good": `R1074` keeps `DOCK_OFF` over 1.4 V **[C]**.
-  - **Consequence: on the pack alone the head can't speak.** "Sit not finished, support the robot" and the other spoken warnings are then silent. The earlier idea, a steady pulse from the software that turns them on again, needs more parts and isn't drawn. **Open, for the coordinator:** who warns the person then, nerv's panel or the head.
+  - **Consequence: on the pack alone the head can't speak.** "Sit not finished, support the robot" and the other spoken warnings are then silent. **nerv's panel gives the warning** (coordinator, 2026-12-22), by itself, also when the head is dead. So the steady pulse that would turn the speakers on again isn't drawn. The panel is only a plan so far, with a light and a sounder. It runs from nerv's 5 V: **with the whole 48 V gone nobody warns.**
 - **If the software does nothing:** without the speakers it's about 6.6 A, 7.0 A in a Wi-Fi peak, but these are estimates. Near empty the pack may also go off by its lowest cell. Then the head loses power without warning. The robot must stay safe in that case through nerv, not through this rule.
 - Charging from `V12` stops by itself, because `V12` is gone.
 
@@ -499,13 +499,27 @@ Current from the pack at 9.0 V, worst-case estimates from the load table **[C]**
 |---|---|---|
 | fresh, "legs have power" | only the head lost its feed | sit, stay up until "sit finished", 30 s at most. Then a clean shutdown if the current is still 7 A or more |
 | fresh, "legs have no power" | nothing to sit with | clean shutdown at once |
-| none for 300 ms | whole 48 V gone, or the neck's data line open. **The head can't tell which** | save now, clean shutdown after 1 s without a message. It can't ask for a sit then either. If nerv still has power it does its own sit 50 ms after the head's heartbeat stops |
+| none for 300 ms | whole 48 V gone, or the neck's data line open. **The head can't tell which** | save now, clean shutdown after 1 s without a good message. It can't ask for a sit then either. What the legs do: next table |
 
 - **"Legs have power" doesn't exist yet.** `0x011` only carries port 5's own voltage. Asked nerv for it, 2026-12-22. Until it's there, a fresh message without it counts as "no power".
 - Not during a battery swap or a pack test: nerv says so in bits 4 and 6, and the motors are off then.
-- The 30 s are rose's limit for a sit in nerv's list. Asked rose whether they hold here too. The 1 s without a message is my proposal.
+- The 30 s are rose's limit for a sit in nerv's list. Asked rose whether they hold here too.
+- **1 s = 10 missed messages in a row,** nerv sends one every 100 ms. Counted from the last good one: right checksum and version, sequence moved on. Every good message starts the count again, so a loose contact with shorter gaps doesn't shut the head down. Once the shutdown has started it's finished, also if messages come back (coordinator: fine on paper).
 - **The control loop keeps counting until "sit finished".** The heartbeat stops only when the shutdown starts, otherwise nerv would start its own sit in the middle of ours.
-- **Under 7 A again by then: the head stays on** as long as its battery allows, as after any sit ("No pack, no walking"). Reason: a silent head starts nerv's 60 s timer. Then the legs lose power and the crouching robot rolls back. A shutdown at 7 A or more has that same end, so it's only for the overhead support. For the coordinator to confirm.
+- **Under 7 A again by then: the head stays on** (coordinator confirmed, 2026-12-22). Reason: a silent head starts nerv's 60 s timer. Then the legs lose power and the crouching robot rolls back. A shutdown at 7 A or more has that same end, so it's only for the overhead support. While it stays on:
+  - **The robot stays seated.** No getting up until the 48 V is back, nerv allows it and a person has enabled again. The control loop keeps "wants to get up or walk" (`0x012`) at 0 until then.
+  - **Clean shutdown in time,** by the rule agreed with hart (`MODULE_FIT.md`, "When the pack runs low"): `cell < 3.085 V + (5.25 A − current) × resistance`. It counts with an aged, cold pack and leaves room for a 47 W step, 80 s at 30 W and a second step, with the lowest cell at 3.02 V or more in the model **[C]**.
+  - **That rule only covers 5.25 A.** So the head stays on only with the 20 W mode read back and the current at 5.25 A or less. Between 5.25 and 7 A, or without the mode read back: 7 A takes the place of 5.25 A in the rule. Proposed, asked hart.
+  - **Cold, it hardly stays on:** aged at -10 °C the rule already asks for the shutdown at 4.07 V per cell, with about 87 % left. The robot doesn't walk below 10 °C, but it may stand or sit there.
+
+**nerv silent for the head, but the legs still have power.** From nerv's plan (`FIRMWARE.md`, "Head goes silent"), simulated by rose, nothing tested. Asked nerv to confirm.
+
+| Case | What the legs do |
+|---|---|
+| Data line open both ways | nerv misses the head's heartbeat and acts after 50 ms, long before the head's 1 s. **Feet side by side and upright: nerv's own sit. Otherwise: damping,** the joints give way slowly, and the robot falls into the support within 0.6 to 1.6 s |
+| Only nerv's messages to the head missing | nerv still hears the head, nothing changes for 1 s. The heartbeat stops with the head's shutdown, then as above. **So the control loop ends any step and puts the feet side by side as soon as messages are 300 ms late** |
+| nerv itself hangs, legs powered | no commands any more. The motors stop by their own timeout after 100 ms. **Whether they then brake or let go isn't known,** nerv has it on its bench list |
+| All of them, 60 to 69 s after the head went silent | nerv's backup timer cuts the legs' power, the motors let go. A crouching robot rolls back |
 
 ### When the pack warns it is hot
 
