@@ -1187,3 +1187,15 @@ Upright 2 to 4 mm of give are enough, lying down no cover does it.
 
 - Foot 75 for all. Not checked for 3 and 4: clutch, bearing and wire loop beside the wider joint (gryp).
 - skul's view: 3 for the front, but the bare joint and the flat underside still make the neck look long. Next idea for Cam: the head's lower edge comes down over the joint. Changes the head and needs audit's look at the gap inside.
+
+**Cam, 22 December: "1 is still best. maybe just needs more chin to make the face proportionate?"** Neck stays 1. Face reshaped in the picture only (bent mesh, no source changed), eyes, mouth and crown stay:
+
+| Chin, longer below the mouth | Chin edge, lowest point against the old underside | To the neck at 20 down | Lowest point over the chest at 20 down |
+|---|---:|---:|---:|
+| 0 | bevel starts 14 above | 2.4 | 48.4 |
+| about 12 | 2 below | 2.4 | 41.4 |
+| about 18 | 8 below | 2.4 | 36.4 |
+
+- skul's pick: 12. The jaw line rises straight from the chin to under the ear.
+- By points of the bent mesh, no tolerance. A whole hand needs about 40 to the chest: 18 does not leave that. rose's own check (stops at 35 / 20) was for the old chin.
+- Room inside, cameras, camera view downward and audit's look at the gap between chin and neck: not checked.
