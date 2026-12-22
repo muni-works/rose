@@ -405,6 +405,7 @@ Every limit made for the old cells, from the library on main. **All new values a
                 | without them | 0.18 | **0.24** | 0.32 |
 
                 - Taken out: tray 120 g at 60 mm above the axis, gas way 80 g at 80, cell 40 g at 60. **Without them 0.3 is likely, not certain.** Only weighed parts settle it. Until then hart calculates with the heavy head.
+                - **Nothing has been weighed (skul).** From the drawing's volume: shell 183 g, base 23. By hand from sheet area: tray and gas way. The rest is guessed, about 430 g. The frame is the biggest unknown, 46 to 122 g. Computer module, SSD, camera, speaker and fan can be weighed if there's one on the shelf, the others only once they're made.
                 - **Counterweight: no.** About 850 g for the expected head, 2 kg for the heavy one (skul, hart).
                 - Moving tray, cell and gas way down: no place. Computer 8 mm lower: under a tenth of what's needed. Cell below the turn motor: upright it reaches the body pack, lying it's too wide. A spring only helps while the robot stands upright.
                 - A ring that holds 0.65 for sure: over the about 0.7 at most from the motor's limit once its spread is added, and more force to free a finger. No.
@@ -439,6 +440,8 @@ Every limit made for the old cells, from the library on main. **All new values a
 
                   - **Upright a cover can do it, just. Lying down none can:** the fall has to be braked, or "nobody within reach" stays.
                   - **hart's proposal, for rose and the Coordinator: design the cover for up to 15° of lean in any direction, people allowed within reach up to there.** With 11 mm of give the limit would be about 27° backwards and 33° forwards, without any margin. rose says how far the mini leans when it stands, walks and picks something up. A robot that falls over is a different case.
+                  - **skul: at 55 mm there's room for it on paper,** the turn motor stays as deep as at 47. In front, the tightest spot, 37.6 mm less 2.8 tolerance, 8 folds (a guess) and 16 finger leave about 10.8 mm of give, 7 needed. Whether it stays under 20 N is up to the material.
+                  - **Closer than 27 mm (skul's idea, not drawn): a smooth round shield of about r 30 round the nod axis, fixed to the stem.** The head's floor glides past with about 1 mm of gap, the same in every position, so nothing closes on a finger. Room is short: 3 mm to the second board, 1 to the SSD. hart adds: a gap that stays the same can still pull in a thin finger, cloth or hair, so that's tried with a child-sized tip too. The wedge at the stem below it still needs the soft cover.
                   - A head landing on somebody from outside isn't covered by it. "Nobody within reach" stays for leaning and lying down, until the test has passed.
             - It isn't rigid: a child can push the head by hand. Accepted, a rigid pin would hold a finger caught.
             - The ring's friction comes off the force the motor can put on a finger, but it's no protection to count on.
