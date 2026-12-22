@@ -669,10 +669,13 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
     - **Nod:** nogn's board holds the lock and opens its own switch. nerv sends no movement either.
     - **Turn: nerv holds the lock,** because on the robot that motor hangs on port 6 without a switch of nogn's.
       - *Not known:* nerv doesn't enable the turn motor and sends it no movement.
-      - **Port 6 at "not known": open, with audit.** *nerv's proposal:* off after every start. On only once a person has enabled the head's start test by hand, before anything else moves, with the turn motor not enabled. Test failed or stopped = off again. Without port 6 the test has no power and the state never becomes "known".
+      - **Port 6 at "not known":** may be on, turn motor not enabled (audit 2026-12-22), because the head's start test needs its power. *nerv keeps it stricter:* off after every start, on only once a person has enabled that test by hand, before anything else moves. Test failed or stopped = off again.
       - *Slipped, or no valid `0x016` for 150 ms:* no movement at once and port 6 off. That takes the nod's power too. Port 6 comes back only after a person has enabled it, and the turn then starts at "not known".
       - **The breaker cuts the power in hardware, but only nerv's program decides to.** Audit accepts that for the first robot, in the support, nobody within reach of the head; 150 ms too (about 11° at 75°/s). **Next to people it isn't enough:** before that, port 6 needs a way off that doesn't depend on nerv's program. No new wire through the neck for now.
-      - **The turn motor stays off until gryp's turning clutch (at most 0.63 N·m) and end stops are fitted and tested.** They're what's left if the program is wrong.
+      - **Until gryp's turning clutch (at most 0.63 N·m) and end stops are fitted and tested, the turn motor is unplugged whenever port 6 has power** (audit 2026-12-22). Not enabling it isn't enough. The clutch and the stops are what's left if the program is wrong.
+        - A person unplugs it with port 6 off and ticks that before every powered test with port 6.
+        - nerv expects no answer from it then. **If the turn motor answers although it should be unplugged: port 6 off and reported.** Only an extra check; a silent motor is no proof that it's unplugged.
+        - *To check (gryp, nogn):* it must be possible to unplug it alone, without cutting power, data or bus termination to the nod motor.
       - **After a restart of nerv or the head the position is unknown,** even if a valid message comes right away. Only the head's start test changes that.
       - **A repeated old message counts as missing:** the sequence has to move on, otherwise the 150 ms keep running.
       - **Only port 6 goes off.** The leg ports stay as they are, and a silent head doesn't stop a sit that's already running.
@@ -1194,6 +1197,7 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
 - [ ] Meter on diode test, **plus on `VIN_F` (`F1`, the end toward `Q1`), minus on `VIN` (`F3`, the end toward `Q1`): 0.3 to 0.7 V.** Written down: ____ V
 - [ ] **The other way round, plus on `VIN`, minus on `VIN_F`:** climbs and ends at "open" or above 1.5 V. Give it 30 s, capacitors charge first. Written down: ____
 - [ ] Near 0 both ways: `Q1` is shorted. **"Open" both ways: `Q1` or a joint is broken.** Either way: no power, board out.
+- [ ] **Neck turn motor unplugged,** until its slip clutch and end stops are fitted and tested (audit 2026-12-22). Not enabling it isn't enough.
 - [ ] Both brake plugs back in, before the pack.
 - [ ] **The person with the stop button watches the legs the whole time and presses at the first leg that gives way, sticks or shakes** (audit 2026-12-22). nerv doesn't notice a leg motor that still answers but is limp or jammed. Nobody else notices it either. This line belongs in every written procedure for a powered run.
 
