@@ -1025,7 +1025,7 @@
   (symbol "TLV7042_DSG" (exclude_from_sim no) (in_bom yes) (on_board yes)
     (property "Reference" "U" (at 0 8.89 0) (effects (font (size 1.27 1.27))))
     (property "Value" "TLV7042_DSG" (at 0 -8.89 0) (effects (font (size 1.27 1.27))))
-    (property "Footprint" "Package_SON:WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Footprint" "Package_SON:Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "TI TLV7042, DSG pin table" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (symbol "TLV7042_DSG_0_1" (rectangle (start -7.62 7.62) (end 7.62 -7.62) (stroke (width 0.254) (type default)) (fill (type background))))
     (symbol "TLV7042_DSG_1_1"

@@ -403,9 +403,9 @@
 ;; U19's limit has two steps: R840 alone 0.425 to 0.575 A [D]. CHG_FAST from the module adds R1059 through Q68, 1.27k together: 2.31 to 2.89 A. Whatever a hung or wrong program does, it stays under that.
 [r "R840" "6.65k 1%" "CHG_ILM" "GND"]
 [r "R1059" "1.58k 1%" "CHG_ILM" "CHG_ILM_F"]
-[part "Q68" "Transistor_FET:BSS138" "DMG1012UW-7 0.5 A -> 2.3 A" "Package_TO_SOT_SMD:SOT-323_SC-70" #["1" "CHG_FAST_G" "2" "GND" "3" "CHG_ILM_F"]]
+[part "Q68" "Transistor_FET:BSS138" "DMN3730U-7 0.5 A -> 2.3 A" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_FAST_G" "2" "GND" "3" "CHG_ILM_F"]]
 [r "R1060" "1k" "CHG_FAST_1V8" "CHG_FAST_G"]
-[r "R1061" "10k" "CHG_FAST_G" "GND"]   ;; module off or open: 0.5 A. Q68 has 1.0 V at most as threshold and 0.75 ohm at 1.8 V [D], against 1.58k in series
+[r "R1061" "10k" "CHG_FAST_G" "GND"]   ;; module off or open: 0.5 A. Q68: 30 V, because U19 shorted from IN to ILM puts up to 21 V on its drain (audit). Threshold 0.95 V at most, 0.73 ohm at 1.8 V [D], against 1.58k in series
 [r "R841" "90.9k 1%" "CHG_MID" "CHG_OVLO_A"]
 [r "R992" "90.9k 1%" "CHG_OVLO_A" "CHG_OVLO"]
 [r "R842" "10k 1%" "CHG_OVLO" "GND"]
@@ -437,7 +437,7 @@
 ;; "Current flows": U49 compares both switches' current outputs (182 uA per A) with 40 mV. Low if either one sees current: over 0.08 to 0.29 A, U19 at the 0.5 A step from 0.015 to 0.055 A (audit, with offset and hysteresis).
 ;; Two sensors, so a dead switch can't hide itself: with U48 off, U19's output shows current through a shorted U48, and the other way round. Open drain: no +3V3 or an open wire reads "no current" = off.
 ;; 100k in front of each input: the ILM pins take less than 50 pF.
-[part "U49" "nxhat:TLV7042_DSG" "TLV7042DSGR charge current seen" "Package_SON:WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm"
+[part "U49" "nxhat:TLV7042_DSG" "TLV7042DSGR charge current seen" "Package_SON:Texas_DSG0008A_WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm"
   #["8" "+3V3" "4" "GND" "9" "GND" "3" "CHG_FREF" "2" "CHG2_ILM_S" "1" "CHG_FLOW_N" "5" "CHG_FREF" "6" "CHG_ILM_S" "7" "CHG_FLOW_N"]]
 [c "C975" "100n 16V" "+3V3" "GND"]
 [r "R1068" "100k" "CHG2_ILM" "CHG2_ILM_S"]

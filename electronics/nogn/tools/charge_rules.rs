@@ -27,11 +27,15 @@ pub const OPEN: u32 = 50; // U48 off this long in its test
 pub const U19_WIN: (u32, u32) = (300, 900);
 pub const U19_OFF: u32 = 20;
 pub const RETRY: u32 = 60_000; // after a start without current, or a charge that lost it
+pub const U19_TRIES: u8 = 3; // no gap in U19's test this often in a row: Fault19. A busy computer may be late once (audit)
 pub const TRIES: u8 = 5; // then LONG_WAIT
 pub const LONG_WAIT: u32 = 3_600_000;
-pub const LOW_MAX: u32 = 65 * 60_000; // all charging with a cell under CELL_LOW together
+/// All charging with a cell under CELL_LOW together. Only a cell over RECOVERED clears it. A person gets another 65 minutes twice, for another empty pack.
+/// No more, because the pack also comes back by itself when the head wakes it, and that looks like its button.
+pub const LOW_MAX: u32 = 65 * 60_000;
+pub const LOW_MORE: u8 = 2;
+pub const LOW_STEP: u32 = 5 * 60_000; // the time is kept in flash in these steps, see low_steps
 pub const RECOVERED: u16 = 3100; // mV, lowest cell: LOW_MAX starts again
-pub const NEW_PACK: u32 = 60_000; // no data this long: a different pack may be in, LOW_MAX starts again
 
 pub fn crc8(mut c: u8, x: u8) -> u8 { c ^= x; let mut n = 0; while n < 8 { c = if c & 0x80 != 0 { c << 1 ^ 7 } else { c << 1 }; n += 1 } c }
 
@@ -76,22 +80,27 @@ pub struct In { pub byte: Option<u8>, pub err: bool, /** CHG_FLOW_N low: current
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum At { Off, Pause, See, Test48, See2, Test19, Gap19, On, Fault48, Fault19 }
 
-pub struct Charge2 { pub at: At, rx: Rx, pack: Option<Pack>, age: u16, t: u32, gone: u32, seen: u32, tries: u8, wait: u32, low: u32, away: u32 }
+pub struct Charge2 { pub at: At, rx: Rx, pack: Option<Pack>, age: u16, t: u32, gone: u32, seen: u32, tries: u8, wait: u32, low: u32, more: u8, late: u8 }
 impl Charge2 {
-    pub const fn new() -> Self { Charge2 { at: At::Off, rx: Rx::new(), pack: None, age: OLD, t: 0, gone: 0, seen: 0, tries: 0, wait: 0, low: 0, away: 0 } }
+    pub const fn new() -> Self { Charge2 { at: At::Off, rx: Rx::new(), pack: None, age: OLD, t: 0, gone: 0, seen: 0, tries: 0, wait: 0, low: 0, more: 0, late: 0 } }
+    /// Time on a low cell in steps of LOW_STEP, a started one counts whole. The caller writes it to flash when it changes, **before** it sets the pin in that pass.
+    pub fn low_steps(&self) -> u8 { ((self.low + LOW_STEP - 1) / LOW_STEP) as u8 }
+    /// After a reset, with the value from flash. An unreadable one counts as full.
+    pub fn stored_low(&mut self, steps: Option<u8>) { self.low = (steps.unwrap_or(u8::MAX) as u32 * LOW_STEP).min(LOW_MAX * (1 + LOW_MORE as u32)); self.more = (self.low.saturating_sub(1) / LOW_MAX) as u8 }
+    fn low_full(&self) -> bool { self.low >= LOW_MAX * (1 + self.more as u32) }
     /// Returns the level of CHG2_ON.
     pub fn ms(&mut self, i: In) -> bool {
         self.age = self.age.saturating_add(1);
         if let Some(p) = self.rx.ms(i.byte, i.err) { self.pack = Some(p); self.age = 0 }
-        self.away = if self.age < OLD { 0 } else { (self.away + 1).min(NEW_PACK) }; if self.away >= NEW_PACK || self.pack.map_or(false, |p| p.min >= RECOVERED) { self.low = 0 }
+        if self.pack.map_or(false, |p| p.min >= RECOVERED) { self.low = 0; self.more = 0 }
         if self.age >= OLD { self.pack = None; self.rx.count = NONE; self.rx.same = SAME }
-        if i.person { self.tries = 0; self.wait = 0; if matches!(self.at, At::Fault48 | At::Fault19 | At::Pause) { self.go(At::Off) } }
+        if i.person { self.tries = 0; self.wait = 0; self.late = 0; if self.low_full() && self.more < LOW_MORE { self.more += 1 } if matches!(self.at, At::Fault48 | At::Fault19 | At::Pause) { self.go(At::Off) } }
 
         let low = self.pack.map_or(false, |p| p.min < CELL_LOW);
-        let ok = i.run && self.rx.same < SAME && self.pack.map_or(false, |p| p.ok()) && !(low && self.low >= LOW_MAX);
+        let ok = i.run && self.rx.same < SAME && self.pack.map_or(false, |p| p.ok()) && !(low && self.low_full());
         self.t = self.t.saturating_add(1);
         self.gone = if i.flow { 0 } else { self.gone.saturating_add(1) }; self.seen = if i.flow { self.seen.saturating_add(1) } else { 0 };
-        if self.on() && low { self.low = (self.low + 1).min(LOW_MAX) }
+        if self.on() && low && !self.low_full() { self.low += 1 } // never past the limit, or a restart would read it as the next 65 minutes
 
         match self.at {
             At::Fault48 | At::Fault19 => {}
@@ -104,12 +113,12 @@ impl Charge2 {
             At::See | At::See2 => if self.seen >= SEEN { self.go(if self.at == At::See { At::Test48 } else { At::Test19 }) } else if self.t >= SEE + SEEN || (self.t >= SEE && !i.flow) { self.fail() },
             // U48 is off: the current has to stop within LOST and stay away
             At::Test48 => if self.t > LOST && i.flow { self.go(At::Fault48) } else if self.t >= OPEN { self.go(At::See2) },
-            At::Test19 => if self.gone >= LOST { if self.t < U19_WIN.0 { self.fail() } else { self.go(At::Gap19) } } else if self.t >= U19_WIN.1 { self.go(At::Fault19) },
-            At::Gap19 => if i.flow && self.t < U19_OFF { self.fail() } else if self.seen >= SEEN { self.go(At::On); self.tries = 0 } else if self.t >= SEE + SEEN { self.fail() },
+            At::Test19 => if self.gone >= LOST { if self.t < U19_WIN.0 { self.fail() } else { self.go(At::Gap19) } } else if self.t >= U19_WIN.1 { self.late += 1; if self.late >= U19_TRIES { self.go(At::Fault19) } else { self.wait = RETRY; self.go(At::Pause) } },
+            At::Gap19 => if i.flow && self.t < U19_OFF { self.fail() } else if self.seen >= SEEN { self.go(At::On); self.tries = 0; self.late = 0 } else if self.t >= SEE + SEEN { self.fail() },
             At::On => if self.gone >= LOST { self.fail() },
         }
         self.on() }
     pub fn on(&self) -> bool { matches!(self.at, At::See | At::See2 | At::Test19 | At::Gap19 | At::On) }
-    fn go(&mut self, a: At) { self.at = a; self.t = 0 }
+    fn go(&mut self, a: At) { self.at = a; self.t = 0; self.seen = 0 } // current counts afresh: U48 may need a moment to open (audit)
     fn fail(&mut self) { self.tries += 1; if self.tries >= TRIES { self.tries = 0; self.wait = LONG_WAIT } else { self.wait = RETRY } self.go(At::Pause) }
 }

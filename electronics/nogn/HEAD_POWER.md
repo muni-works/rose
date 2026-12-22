@@ -331,7 +331,7 @@ Calculated for the mini's P28A with guessed resistances for aged cells, nothing 
 
 **Highest current whatever a program does: 2.89 A [C].** hart accepts that as a fault, not as a normal current: its charger takes 2.0 A plus tolerance, its planned fuse carries about 2.27 A for good.
 
-**Not good enough yet (hart): both switches are the same type behind the same clamp,** and the pack's charge switch doesn't protect the contact. It goes straight to the charger chip (30 V at most) and to `D2`, which overheats above about 21 V. **Accepted by the coordinator, not drawn: `U48` becomes a TPS26600.** To be drawn after Cam's answer on USB-C. 62 V **[D]**, so a surge that kills `U19` leaves it alive. Its limit is 2.11 to 2.35 A **[D]**, so the highest current falls from 2.89 to 2.35 A. It has its own over-voltage input. It costs about 17 mm² more, about 120 in all with routing, accepted.
+**Not good enough yet (hart): both switches are the same type behind the same clamp,** and the pack's charge switch doesn't protect the contact. It goes straight to the charger chip (30 V at most) and to `D2`, which overheats above about 21 V. **Accepted by the coordinator, not drawn: `U48` becomes a TPS26600.** To be drawn after Cam's answer on USB-C. 62 V **[D]**, so a surge that kills `U19` leaves it alive. Its limit is 2.11 to 2.35 A **[D]**, so the highest current falls from 2.89 to 2.35 A. It has its own over-voltage input. It costs about 17 mm² more, about 125 in all with routing (120 were accepted, before `Q68` grew again).
 - **Cut-off voltage:** without USB-C charging 14.3 to 15.5 V would do for both switches. With USB-C at 20 V no cut-off fits between 21.0 V (20 V + 5 %) and hart's 21 V. **Then the head asks for 15 V at most** (coordinator), and nothing may ever let 20 V reach hart's 21 V limit.
 - **Its switch-off pin works the other way round:** left open, TI's part holds SHDN at 2.0 to 3.4 V, which is **on** **[D]**. Off needs under 0.55 V at worst, with 10 µA out of the pin **[D]**. So the pull-down decides everything there, see the table below.
 
@@ -340,7 +340,7 @@ Calculated for the mini's P28A with guessed resistances for aged cells, nothing 
 - **hart's frame `0xAA`, agreed 2026-12-22, not on hart's main yet:** as `0xA9`, but bits 4 to 7 of byte 26 count up with every frame. Ten frames with the same count: hung pack, open. Equal frames alone prove nothing, at a steady charge they are normal (hart). `U36` takes only `0xAA`.
 - **Above 4.10 V or outside 5 to 43 °C the pack stops asking at an interruption** and doesn't start again (hart). No fault: `U36` opens and waits until it asks.
 - Closed only with valid pack data at most 1 s old that allow charging, no `stop`, and the pack's current, voltage and temperature inside `U36`'s own limits. A wrong checksum, a frame that doesn't change, a dead line, no program: open.
-- No current for 10 ms: open (hart's condition for the live contact). 65 minutes on a low cell, all charges together: open, until the cells are over 3.1 V or the data was gone for a minute. After a `stop` with 0x80 only the pack's button.
+- No current for 10 ms: open (hart's condition for the live contact). 65 minutes on a low cell, all charges together: open, until the cells are over 3.1 V. Data that comes and goes clears nothing (audit). The time is kept in `U36`'s flash in 5 minute steps, so a restart clears nothing either. The pack's button, or another empty pack, gives 65 minutes more, twice at most, so 195 in all. **Why a limit there too:** a pack that went dark also comes back when the head wakes it, and `U36` can't tell that from its button. hart's own firmware has no such time limit; asked. After a `stop` with 0x80 only the pack's button.
 - **Fails to "not charging"** in the tests: dead line, a first frame alone, noise, wrong bit, old format, half frames, frame errors, the pack's count standing still (1 s), old data (1 s), chip reset, stuck sensor either way, plug pulled (10 ms), computer hung (10 ms). A blank chip never drives the pin, a hung one lets go after 8 ms.
 - **After a start without current:** a minute's wait, after five an hour. In three hours 15 closings of 1 s each.
 - **The charging code can't hold up the shutdown latch:** the latch's rules run first in every pass, the charging step has a fixed length and no waiting. If the pass takes too long, the wave leaves its window and the head goes off.
@@ -350,7 +350,7 @@ Calculated for the mini's P28A with guessed resistances for aged cells, nothing 
 **Test at the start of every charge,** at the 0.5 A step, with a pack that takes current. Neither switch can hide its own fault, because the other one's current output shows it:
 1. Both on: current. Otherwise the sensor or the pack is at fault, no charging.
 2. `U48` off, `U19` on: no current within 10 ms, or `U48` is shorted.
-3. `U48` on, `U19` off: no current within 10 ms, or `U19` is shorted. **The computer opens `U19` for 100 ms, 500 ms after `U36` reports "waiting for `U19`".** `U36` accepts only a gap that begins 300 to 900 ms after its report. No gap: `U48` opens and stays open. A pack that stops by itself just then would hide a shorted `U19` once; the test comes back at every start.
+3. `U48` on, `U19` off: no current within 10 ms, or `U19` is shorted. **The computer opens `U19` for 100 ms, 500 ms after `U36` reports "waiting for `U19`".** `U36` accepts only a gap that begins 300 to 900 ms after its report. No gap: `U48` opens, and after a minute it tries again. The third miss in a row counts as a shorted `U19`, open until a person acts. So a computer that is late once causes no fault (audit). A pack that stops by itself just then would hide a shorted `U19` once; the test comes back at every start.
 
 A failed test: both off, the head says so, only a person starts it again. **Also not found (audit): a dead half of `U49`.** It takes a second fault to matter. **Not found:** a comparator that always says "current". Step 2 and 3 then fail too, so that ends in "off".
 
@@ -370,7 +370,7 @@ A failed test: both off, the head says so, only a person starts it again. **Also
 
 **Module pin 120 (CAM1_PWDN) for `CHG_FAST_1V8`:** its state at boot isn't checked. High at boot only means the 2.31 to 2.89 A limit, not that charging starts.
 
-**Space:** 63 mm² of courtyards (measured in the export), about 94 mm² with routing at the usual factor of 1.5 **[E]**, with `U49` in its 2 × 2 mm package and `Q68` as SOT-323. Nothing on the board is placed for charging yet, so nothing that is already routed has to move. `U48`, `F1` and `U19` belong in one row at the pack leads, `U49` beside them.
+**Space:** 66 mm² of courtyards (measured in the export), about 100 mm² with routing at the usual factor of 1.5 **[E]**, with `U49` in its 2 × 2 mm package. `Q68` is back in SOT-23: a DMN3730U, 30 V **[D]**, because `U19` shorted from IN to ILM puts up to 21 V on it (audit). With a TPS26600 about 125 mm² **[E]**. Nothing on the board is placed for charging yet, so nothing that is already routed has to move. `U48`, `F1` and `U19` belong in one row at the pack leads, `U49` beside them.
 
 ## If the SSD fails
 
