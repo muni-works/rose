@@ -202,11 +202,23 @@ The metal frame is tied to pack minus **only on nerv**: 1.41 Mohm to minus, 0.94
 - Never add a pull-up to 5 V on the panel's side of `U57`.
 - **Temperatures** (rose, provisional; all four are settings): neck air 45 C arms down, 48 C sit; neck plate 65 C arms down, 70 C sit, **which means a reading of 63.7 and 68.7 C,** because that sensor can read up to 1.3 C too low at 70 C (kore, calculated; coordinator). Sit 10 s after the limit. Use the ratio to the third input. A missing or shorted sensor counts as too hot.
 
+- **Panel's blowers** (kore, next board): after three failed restarts of one, switch that one off for good until the next start, and say so.
+- **Panel's 5 V** comes from its own converter on the next board. If it fails, treat the panel as lost; the board's own 5 V stays.
+
 ## Brake signal missing while running
 Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s timer is only the backup. rose: a sit or hold returns about 0.02 J, but a caught fall with every joint braking up to **170 J at 750 W** (a ceiling, `body/power/POWER.md`). 1 J already needs 1.9 mF to stay below 60 V, so capacitors can't solve it. **So keep a voltage limit that acts by itself:** if the bus climbs towards 60 V, reduce damping, then let the motors go soft. **Open.**
 
 ## Neck motors (with gryp and nogn) *proposed*
-- Tilt torque: clamp every command to **1.5 N·m**, and write the drive's own limit (`0x700B`) to 1.5 and read it back. Off at 2.0 N·m for 50 ms, 3.0 N·m for 10 ms, or no replies. The head can give way slowly with the body leaning about 75° forward, or 45° back looking fully down: a position error there is not a motor fault. Slow nods down while the body leans far forward.
+- Tilt torque (gryp 2026-12-22, replaces 1.5 and 2.0; design figures, nothing measured): clamp every command to **2.4 N·m**, and write the drive's own limit (`0x700B`) to 2.4 and read it back. Off at 2.8 N·m for 50 ms, 3.0 N·m for 10 ms, or no replies. The head can give way slowly with the body leaning about 75° forward, or 45° back looking fully down: a position error there is not a motor fault. Slow nods down while the body leans far forward.
+- **The nod must not pinch fingers** (coordinator, gryp 2026-12-22; target below 50 N at first touch, calculated, not measured):
+  - **Range: 30° down, 20° back. Fixed, not a setting.** A mechanical stop is planned about 1.5° behind each limit.
+  - **Near the ends, closing** (from 15° down, from 12° back): at most **0.3 N·m above** what ring and load need at that moment, and at most **10° a second.** Opening isn't limited by this.
+  - **In between:** 0.4 N·m above need, 30° a second. Start slowing down at 13° down and 10° back. Braking isn't limited, but it only works against the movement and ends at standstill.
+  - **Send a torque with a ceiling near the ends, never a position:** against a finger, or if this program hangs, the torque then can't climb.
+  - **Need** = load from nod angle and body tilt (nerv's own motion sensor `U26`, not the head's) plus friction. Friction from the nod check at every start, less 0.1 N·m, never more than 0.77 N·m until the bench has numbers. 0.1 N·m too much costs a finger up to 9 N.
+  - **Nod angle, body tilt or the friction check missing or not plausible: no closing torque** towards either end.
+  - **Reading above 33° down or 23° back:** the zero or the stop is wrong. Fault, no closing torque.
+  - The trip at 2.8 N·m is only the second net: at 2.8 a finger would get 86 to 114 N.
 - **Turn motor: EL05** (coordinator 2026-12-22, for planning), **with gryp, *proposed*:** position mode CSP (`run_mode` 5), `limit_spd` 3 rad/s, `limit_torque` 1.0 N·m, soft stop at 50° each way. Written and read back before every enable; everything is lost when port 6 loses power. **Own 5 ms cycle:** every write is answered with the speed. Above 4 rad/s in two readings in a row: `P6_ENM` low. That takes about 12 ms, calculated. The end stop has to survive a hung processor and a motor that ignores one of its limits by itself; gryp is designing it so that it gives way. **Bench:** are the limits kept if they are written before the enable, and what does the head do when the 100 ms CAN timeout strikes in CSP?
 - **Turn motor hot** (gryp, coordinator 2026-12-22; thresholds calculated, *proposed*). nerv does this alone, whatever the head asks for:
 
@@ -334,6 +346,17 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 - **A single leg at low pack voltage** needs about a 35 A cap: at 36 V its peak would be 40 A, above the low end of the port's 39-50 A trip.
 - **Hot battery plug:** `U42` next to `J1` reads the board temperature. Lower the current well before 90 C at the contacts; the offset between the two isn't measured.
 
+**Cell temperature** (hart, *proposed*; hottest cell from `0x310`):
+- **Start walking** only at 45 °C or below, and only if at least 5 minutes of walking are expected.
+- **While walking, 55 °C:** finish the step and sit. The same if it warms 1.5 times faster than expected over 3 minutes.
+- **From 60 °C** the pack gives less current, but at least 20 A until the robot sits. No walking then, only sitting down from standing.
+- **Missing, not plausible, or hart's measurement counter standing still for 2 s** counts as too hot.
+- **Standing:** keep calculating the walking time that's left. Below 5 minutes: sit down.
+
+**Charger plugged in while armed** (hart, *proposed*): no new walk, sit, both latches stopped, then tell hart "motors blocked". Only if both latches read stopped, `VBUS48` is near 0 V and every motor port reads near 0 V. After unplugging, a person arms again.
+
+**Getting up** (rose, simulated): 3 to 5 s, never faster. Never command a joint past its end stop.
+
 ## Just under the port trip
 Until 2026-12-22 a limb port could carry almost 20 A forever, but its XT30 plug is rated 15 A continuous (30 A for 1 minute). **New, *proposed*:** the hardware trips at 16 A (14.9-16.5 A) after about 1.6 s (0.85-2.4 s). rose's longest simulated times above 14 A: 0.16 s walking, 0.3 s in a stumble (guessed), 0.61 s getting up at 1.5 times the load.
 - **Warn first:** a port above 14 A for 0.6 s tells the control loop to lower the load, before the hardware cuts a leg.
@@ -380,9 +403,17 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
 2. Brake board answers with its square wave, and each channel passes its self-test: current pulse right, and each of its two switches proven to block alone. Leave time between channels to recharge: a 100 us pulse takes about 4.4 V out of 1,000 uF.
 3. **Breaker or port stuck on** (audit; *proposed*):
    - **Breaker:** whenever the robot is disarmed, `VBUS48` (measured by `U3` behind the breaker) must be near 0 V. At start before the precharge, and after every stop once the capacitors are empty. Above 5 V after 10 s (*times to be measured*): `Q2`, `Q3` or `Q4` is stuck. Store it, no arming.
-   - **Ports 1-4 and 6:** after the precharge with all ports off, every output must read near 0 V. nerv can't measure these outputs itself, only port 5 (`P5_VS`). They go to the brake board divided by 21, so **this check only works once that board exists. No walking until then** (coordinator 2026-12-22). On the bench a person measures ports 1-4, 6 and 7 before every arming. **Port 7 has no reading at all yet;** it gets one on nerv together with the new port transistors.
+   - **Ports 1-4 and 6:** after the precharge with all ports off, every output must read near 0 V. On the boards up to now nerv can't measure these outputs itself, only port 5 (`P5_VS`): **no walking with them** (coordinator 2026-12-22), and on the bench a person measures ports 1-4, 6 and 7 before every arming. **The next board** reads all of them itself, see "Port test".
    - **Requirement for the brake board:** read every port's output, the waist port included, and report any that has voltage while it's switched off. nerv then refuses to arm.
    - The second transistor of a port (blocks backfeed) stuck on isn't found by either.
+   - **Port test (next board; drawn, not signed by audit, not simulated).** `U65` (ADS7128, I2C address `0x10`) reads ports 1-4, 6, 7 on AIN0-AIN5, port 5 on `P5_VSM`. `PT_ON` (AIN7) switches a small test current on, at most 27 mA for all motor ports together. The order:
+     1. **While stopped, `PT_ON` low:** every motor port must read near 0 V. Otherwise wait for it to empty, then fault.
+     2. **Still stopped, `PT_ON` high:** the motor ports must **stay** near 0 V, because the stop line blocks the source. Any voltage: a switch of the source is stuck, no arming.
+     3. **Port 5, before it is switched on:** `PT_ON` high, it must rise. It has its own branch, which a stop doesn't switch off.
+     4. **After both latches are armed, every port still off:** `PT_ON` high. Each port must first read low, rise above 10 V at a plausible speed (twice as fast = a shorted resistor), and fall again after `PT_ON` goes low.
+     5. High before the test, no rise, or no fall: that port stays off until a new arming, with a message. **Never run it on a port that is on, and never use it to call such a port safe.**
+   - **What it can't see:** a short that lets the port rise above 10 V, and any short that appears later. So, **after closing, one port at a time: current above standby = port off** (coordinator 2026-12-22). The same check at every standstill with the motors commanded to zero. The limit is conservative until rose has measured the standby current of each motor type. This is against heat only; no stop depends on it.
+   - **While the other ports are on,** a port that is switched off must read near 0 V. Voltage there: fault, no new arming.
 4. Each limb diode: with ports off and the brake bus charged, every limb output must read near 0 V (not shorted). With one port on at a time, a brake pulse must draw current through that port (not open).
 5. Every RobStride reads back its CAN timeout (task 9b).
 6. `USB_SEEN` low, and the frame reading tested and normal.
@@ -455,5 +486,11 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
     - **Compare:** measure how long the pack side stays above 51.18 V after 40 A is cut off.
 31. **Panel plugged in without its 5 V** (kore), hot and cold, button released and pressed: `BTN_PWR` must stay at 2.5 V or more when released (kore, calculated with 3.3 V at 3.0 V), and `U50` must never read a press nobody made.
     - *Proposed* (kore): a sit that started because the panel was lost is finished even if the panel comes back.
+    - Also measure `BTN_F` and `BTN_F2`, on a **hot** board (audit, kore).
+32. **Port test source** (next board), with a real motor of every type connected, at 36, 50 and 58 V:
+    - **After every kind of stop** each motor port must read near 0 V, also with `PT_ON` held high.
+    - **Both source switches bridged:** the motor must neither move nor hold. Measure voltage and current at the plug; expected at most the pack's voltage and 27 mA.
+    - **A resistor of 100, 250, 500 and 1000 ohm on each port:** note which ones the test refuses at 36 and at 58 V.
+33. **Nod near its ends** (gryp): force on a finger dummy, first touch and held, robot upright and leaning, ring new and worn. Below 50 N.
 
 **"Cold" in this list means -10 C or colder, measured at `Q7`.** This is the coordinator's working number (2026-12-22) until Cam says where the robots will be used. An ordinary freezer at about -18 C is enough. Seal the board in a bag with a drying agent, and let it dry before anyone powers it in warm air. It's only the test temperature for the stop electronics and doesn't allow walking in the cold: the pack's 10 C limit stays.

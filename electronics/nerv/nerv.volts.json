@@ -16,6 +16,16 @@
    "fault": 5.7,
    "why": "behind U28 from +5V_BK"
   },
+  "+5VP": {
+   "high": 5.1,
+   "fault": 5.9,
+   "why": "behind U64 when U63 shorts: 5.62 V, 5.73 V in the strictest reading (audit's program with these values, not signed)"
+  },
+  "+5VP_RAW": {
+   "high": 5.1,
+   "fault": 20,
+   "why": "as +5V_RAW: D122 holds under 20 V until F4 opens"
+  },
   "+5V_BK": {
    "high": 5.1,
    "fault": 5.7,
@@ -27,9 +37,9 @@
    "why": "U5 5.0 V with 0.1 % divider; U5 shorted: SMBJ12A holds under 20 V until F3 opens (calculated 18.2-19.3 V); feedback lost: about 8 V"
   },
   "ARM2_D": {
-   "high": 3.4,
-   "fault": 5.1,
-   "why": "3.3 V logic; 5.1 V if U6 shorts"
+   "high": 3.0,
+   "fault": 6.4,
+   "why": "+3V3 x 0.91, held by D117 and D118"
   },
   "ARM2_Q": {
    "high": 3.4,
@@ -130,6 +140,51 @@
    "high": 5.1,
    "fault": 5.9,
    "why": "swings between 0 and +5V"
+  },
+  "BK3_BST": {
+   "high": 55.9,
+   "fault": 100.5,
+   "why": "5.5 V above BK3_SW"
+  },
+  "BK3_EN": {
+   "high": 2.7,
+   "fault": 95,
+   "why": "VPN_IN x 0.0509; R341 open: full input voltage"
+  },
+  "BK3_FB": {
+   "high": 1.22,
+   "fault": 4.8,
+   "why": "as BK1_FB"
+  },
+  "BK3_OVB": {
+   "high": 1,
+   "fault": 15,
+   "why": "behind D123"
+  },
+  "BK3_OVZ": {
+   "high": 1,
+   "fault": 15,
+   "why": "behind D123"
+  },
+  "BK3_RIPP": {
+   "high": 5.1,
+   "fault": 20,
+   "why": "sits at +5VP_RAW through C237"
+  },
+  "BK3_RON": {
+   "high": 1.3,
+   "fault": 2,
+   "why": "set resistor to ground"
+  },
+  "BK3_SW": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "swings between 0 and VPN_IN"
   },
   "BOOT0": {
    "high": 3.4,
@@ -242,14 +297,14 @@
    "why": "signal of the brake board; its own supply is 5 V at most (fixed interface)"
   },
   "BTN_F": {
-   "high": 3.4,
+   "high": 3.3,
    "fault": 5.9,
-   "why": "button line behind its filter"
+   "why": "button line behind its filter; crushed panel cable"
   },
   "BTN_F2": {
-   "high": 3.4,
-   "fault": 5.9,
-   "why": "button line behind its filter"
+   "high": 3.3,
+   "fault": 6.4,
+   "why": "behind R252, held by D115 and D116"
   },
   "BTN_PWR": {
    "high": 3.4,
@@ -290,6 +345,11 @@
    "high": 3.4,
    "fault": 5.1,
    "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "BUS_CUT_G": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "logic behind 10k"
   },
   "CAN1_RX": {
    "high": 3.4,
@@ -442,14 +502,29 @@
    "why": "0.66 V normal, held by D106 at +3V3 + 0.6 V"
   },
   "HART_CANH": {
-   "high": 5,
-   "fault": 53.2,
-   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+   "high": 7,
+   "fault": 60.6,
+   "why": "J1: pack voltage on a line, at most 58.1 V; 60.6 V in multisim's worst case"
   },
   "HART_CANL": {
-   "high": 5,
-   "fault": 53.2,
-   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+   "high": 7,
+   "fault": 60.6,
+   "why": "J1: pack voltage on a line, at most 58.1 V; 60.6 V in multisim's worst case"
+  },
+  "HCAN_5V": {
+   "high": 7,
+   "fault": 63.4,
+   "why": "5 V above HCAN_GND"
+  },
+  "HCAN_GM": {
+   "high": 2,
+   "fault": 58.1,
+   "why": "isolated CAN ground: follows the plug with pack voltage on both lines, at most 58.1 V (multisim, hart PACK_PLUG_CAN.md)"
+  },
+  "HCAN_GND": {
+   "high": 2,
+   "fault": 58.1,
+   "why": "isolated CAN ground: follows the plug with pack voltage on both lines, at most 58.1 V (multisim, hart PACK_PLUG_CAN.md)"
   },
   "HEAD_EN": {
    "high": 3.4,
@@ -726,6 +801,21 @@
    "fault": 45,
    "why": "behind R320: carries the same lift as ID_GND at most"
   },
+  "ID_GZ": {
+   "high": 25,
+   "fault": 95,
+   "why": "middle of the two 30 V Zeners; one shorted gives VIN_F"
+  },
+  "ID_OUT": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "VIN behind 1k"
+  },
   "ID_VS": {
    "high": 50.4,
    "fault": 95,
@@ -808,13 +898,18 @@
   },
   "KILL_G": {
    "high": 3.3,
-   "fault": 3.6,
-   "why": "STOP_KILL behind R324"
+   "fault": 6.4,
+   "why": "STOP_KILL behind 470k and 100k"
   },
   "KILL_R": {
-   "high": 3.4,
-   "fault": 5.1,
-   "why": "3.3 V logic; 5.1 V if U6 shorts"
+   "high": 3.3,
+   "fault": 6.4,
+   "why": "STOP_KILL behind 470k and 100k"
+  },
+  "L2_HOLD": {
+   "high": 3.3,
+   "fault": 5.4,
+   "why": "open-drain outputs on +3V3L, D119 blocks"
   },
   "L2_R": {
    "high": 27,
@@ -843,13 +938,13 @@
   },
   "P1_CANH": {
    "high": 5,
-   "fault": 53.2,
-   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
   },
   "P1_CANL": {
    "high": 5,
-   "fault": 53.2,
-   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
   },
   "P1_CSP": {
    "high": 53.2,
@@ -861,6 +956,16 @@
    },
    "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
   },
+  "P1_CXH": {
+   "high": 5,
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
+  },
+  "P1_CXL": {
+   "high": 5,
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
+  },
   "P1_DIODE": {
    "high": 5,
    "fault": 93.6,
@@ -869,7 +974,7 @@
   "P1_EN": {
    "high": 2.3,
    "fault": 4.2,
-   "why": "dead port chip: 93.6 V through 47k into 2.2k, processor pin floating = 4.19 V"
+   "why": "dead port chip: 93.6 V through 470k into 22k, processor pin floating = 4.19 V"
   },
   "P1_ENM": {
    "high": 3.4,
@@ -900,6 +1005,11 @@
    "high": 66,
    "fault": 107,
    "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P1_GC": {
+   "high": 66,
+   "fault": 107,
+   "why": "as the gate, behind 470 ohm"
   },
   "P1_IMON": {
    "high": 5,
@@ -996,6 +1106,11 @@
    "fault": 93.6,
    "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
   },
+  "P1_VS": {
+   "high": 2.6,
+   "fault": 3.6,
+   "why": "divider behind 47k: 25 uA into the input diodes of U65 at 93.6 V"
+  },
   "P2_BST": {
    "high": 66,
    "fault": 107,
@@ -1003,13 +1118,13 @@
   },
   "P2_CANH": {
    "high": 5,
-   "fault": 53.2,
-   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
   },
   "P2_CANL": {
    "high": 5,
-   "fault": 53.2,
-   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
   },
   "P2_CSP": {
    "high": 53.2,
@@ -1021,6 +1136,16 @@
    },
    "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
   },
+  "P2_CXH": {
+   "high": 5,
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
+  },
+  "P2_CXL": {
+   "high": 5,
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
+  },
   "P2_DIODE": {
    "high": 5,
    "fault": 93.6,
@@ -1029,7 +1154,7 @@
   "P2_EN": {
    "high": 2.3,
    "fault": 4.2,
-   "why": "dead port chip: 93.6 V through 47k into 2.2k, processor pin floating = 4.19 V"
+   "why": "dead port chip: 93.6 V through 470k into 22k, processor pin floating = 4.19 V"
   },
   "P2_ENM": {
    "high": 3.4,
@@ -1060,6 +1185,11 @@
    "high": 66,
    "fault": 107,
    "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P2_GC": {
+   "high": 66,
+   "fault": 107,
+   "why": "as the gate, behind 470 ohm"
   },
   "P2_IMON": {
    "high": 5,
@@ -1156,6 +1286,11 @@
    "fault": 93.6,
    "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
   },
+  "P2_VS": {
+   "high": 2.6,
+   "fault": 3.6,
+   "why": "divider behind 47k: 25 uA into the input diodes of U65 at 93.6 V"
+  },
   "P3_BST": {
    "high": 66,
    "fault": 107,
@@ -1163,13 +1298,13 @@
   },
   "P3_CANH": {
    "high": 5,
-   "fault": 53.2,
-   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
   },
   "P3_CANL": {
    "high": 5,
-   "fault": 53.2,
-   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
   },
   "P3_CSP": {
    "high": 53.2,
@@ -1181,6 +1316,16 @@
    },
    "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
   },
+  "P3_CXH": {
+   "high": 5,
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
+  },
+  "P3_CXL": {
+   "high": 5,
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
+  },
   "P3_DIODE": {
    "high": 5,
    "fault": 93.6,
@@ -1189,7 +1334,7 @@
   "P3_EN": {
    "high": 2.3,
    "fault": 4.2,
-   "why": "dead port chip: 93.6 V through 47k into 2.2k, processor pin floating = 4.19 V"
+   "why": "dead port chip: 93.6 V through 470k into 22k, processor pin floating = 4.19 V"
   },
   "P3_ENM": {
    "high": 3.4,
@@ -1220,6 +1365,11 @@
    "high": 66,
    "fault": 107,
    "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P3_GC": {
+   "high": 66,
+   "fault": 107,
+   "why": "as the gate, behind 470 ohm"
   },
   "P3_IMON": {
    "high": 5,
@@ -1316,6 +1466,11 @@
    "fault": 93.6,
    "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
   },
+  "P3_VS": {
+   "high": 2.6,
+   "fault": 3.6,
+   "why": "divider behind 47k: 25 uA into the input diodes of U65 at 93.6 V"
+  },
   "P4_BST": {
    "high": 66,
    "fault": 107,
@@ -1323,13 +1478,13 @@
   },
   "P4_CANH": {
    "high": 5,
-   "fault": 53.2,
-   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
   },
   "P4_CANL": {
    "high": 5,
-   "fault": 53.2,
-   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
   },
   "P4_CSP": {
    "high": 53.2,
@@ -1341,6 +1496,16 @@
    },
    "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
   },
+  "P4_CXH": {
+   "high": 5,
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
+  },
+  "P4_CXL": {
+   "high": 5,
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
+  },
   "P4_DIODE": {
    "high": 5,
    "fault": 93.6,
@@ -1349,7 +1514,7 @@
   "P4_EN": {
    "high": 2.3,
    "fault": 4.2,
-   "why": "dead port chip: 93.6 V through 47k into 2.2k, processor pin floating = 4.19 V"
+   "why": "dead port chip: 93.6 V through 470k into 22k, processor pin floating = 4.19 V"
   },
   "P4_ENM": {
    "high": 3.4,
@@ -1380,6 +1545,11 @@
    "high": 66,
    "fault": 107,
    "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P4_GC": {
+   "high": 66,
+   "fault": 107,
+   "why": "as the gate, behind 470 ohm"
   },
   "P4_IMON": {
    "high": 5,
@@ -1476,6 +1646,11 @@
    "fault": 93.6,
    "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
   },
+  "P4_VS": {
+   "high": 2.6,
+   "fault": 3.6,
+   "why": "divider behind 47k: 25 uA into the input diodes of U65 at 93.6 V"
+  },
   "P5_ARM": {
    "high": 3.4,
    "fault": 5.1,
@@ -1493,13 +1668,13 @@
   },
   "P5_CANH": {
    "high": 5,
-   "fault": 53.2,
-   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
   },
   "P5_CANL": {
    "high": 5,
-   "fault": 53.2,
-   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put 48 V on it"
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
   },
   "P5_CSP": {
    "high": 53.2,
@@ -1511,6 +1686,16 @@
    },
    "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
   },
+  "P5_CXH": {
+   "high": 5,
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
+  },
+  "P5_CXL": {
+   "high": 5,
+   "fault": 58.1,
+   "why": "CAN 0-5 V; a crushed cable or a 2+2 plug can put pack or brake voltage on it"
+  },
   "P5_DIODE": {
    "high": 5,
    "fault": 93.6,
@@ -1519,7 +1704,7 @@
   "P5_EN": {
    "high": 2.3,
    "fault": 4.2,
-   "why": "dead port chip: 93.6 V through 47k into 2.2k, processor pin floating = 4.19 V"
+   "why": "dead port chip: 93.6 V through 470k into 22k, processor pin floating = 4.19 V"
   },
   "P5_ENM": {
    "high": 3.4,
@@ -1560,6 +1745,11 @@
    "high": 66,
    "fault": 107,
    "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P5_GC": {
+   "high": 66,
+   "fault": 107,
+   "why": "as the gate, behind 470 ohm"
   },
   "P5_IMON": {
    "high": 5,
@@ -1707,9 +1897,9 @@
    "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
   },
   "P5_VS": {
-   "high": 1.6,
-   "fault": 3,
-   "why": "P5_OUT / 33.4"
+   "high": 2.6,
+   "fault": 3.6,
+   "why": "divider behind 47k: 25 uA into the input diodes of U65 at 93.6 V"
   },
   "P5_VSM": {
    "high": 1.6,
@@ -1741,6 +1931,11 @@
    "fault": 5.1,
    "why": "3.3 V logic; 5.1 V if U6 shorts"
   },
+  "P6_CLRI": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "logic behind 10k"
+  },
   "P6_CSP": {
    "high": 53.2,
    "fault": 93.6,
@@ -1759,7 +1954,7 @@
   "P6_EN": {
    "high": 2.3,
    "fault": 4.2,
-   "why": "dead port chip: 93.6 V through 47k into 2.2k, processor pin floating = 4.19 V"
+   "why": "dead port chip: 93.6 V through 470k into 22k, processor pin floating = 4.19 V"
   },
   "P6_ENM": {
    "high": 3.4,
@@ -1790,6 +1985,11 @@
    "high": 66,
    "fault": 107,
    "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P6_GC": {
+   "high": 66,
+   "fault": 107,
+   "why": "as the gate, behind 470 ohm"
   },
   "P6_IMON": {
    "high": 5,
@@ -1886,6 +2086,11 @@
    "fault": 93.6,
    "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
   },
+  "P6_VS": {
+   "high": 2.6,
+   "fault": 3.6,
+   "why": "divider behind 47k: 25 uA into the input diodes of U65 at 93.6 V"
+  },
   "P7_BST": {
    "high": 66,
    "fault": 107,
@@ -1909,7 +2114,7 @@
   "P7_EN": {
    "high": 2.3,
    "fault": 4.2,
-   "why": "dead port chip: 93.6 V through 47k into 2.2k, processor pin floating = 4.19 V"
+   "why": "dead port chip: 93.6 V through 470k into 22k, processor pin floating = 4.19 V"
   },
   "P7_ENM": {
    "high": 3.4,
@@ -1940,6 +2145,11 @@
    "high": 66,
    "fault": 107,
    "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P7_GC": {
+   "high": 66,
+   "fault": 107,
+   "why": "as the gate, behind 470 ohm"
   },
   "P7_IMON": {
    "high": 5,
@@ -1991,6 +2201,11 @@
    "fault": 107,
    "why": "gate supply, up to 13 V above the SRC net (between list)"
   },
+  "P7_S": {
+   "high": 2.6,
+   "fault": 8.5,
+   "why": "port 7 divided by 21"
+  },
   "P7_SH": {
    "high": 53.2,
    "fault": 93.6,
@@ -2031,15 +2246,25 @@
    },
    "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
   },
+  "P7_T": {
+   "high": 27,
+   "fault": 93.6,
+   "why": "middle of the port 7 divider; one shorted gives P7_OUT"
+  },
   "P7_TMR": {
    "high": 5,
    "fault": 93.6,
    "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
   },
+  "P7_VS": {
+   "high": 2.6,
+   "fault": 3.6,
+   "why": "divider behind 47k: 25 uA into the input diodes of U65 at 93.6 V"
+  },
   "PANEL_5V": {
    "high": 5.1,
    "fault": 5.9,
-   "why": "behind U56 from +5V"
+   "why": "behind U64 when U63 shorts: 5.62 V, 5.73 V in the strictest reading (audit's program with these values, not signed)"
   },
   "PANEL_INT": {
    "high": 3.4,
@@ -2181,6 +2406,121 @@
    "fault": 5.1,
    "why": "3.3 V logic; 5.1 V if U6 shorts"
   },
+  "PT_B": {
+   "high": 0.8,
+   "fault": 0.9,
+   "why": "base of Q61 or Q63"
+  },
+  "PT_B2": {
+   "high": 0.8,
+   "fault": 0.9,
+   "why": "base of Q61 or Q63"
+  },
+  "PT_BUS": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "behind 2.2k; at most VIN"
+  },
+  "PT_BUS5": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "behind 2.2k; at most VIN"
+  },
+  "PT_C": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "behind R357"
+  },
+  "PT_C2": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "behind R357"
+  },
+  "PT_D": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "port test source, from VIN"
+  },
+  "PT_D2": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "port test source, from VIN"
+  },
+  "PT_G": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "port test source, from VIN"
+  },
+  "PT_G2": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "port test source, from VIN"
+  },
+  "PT_M": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "port test source, from VIN"
+  },
+  "PT_ON": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "PT_S": {
+   "high": 1.7,
+   "fault": 3.6,
+   "why": "two diode drops; D142 open: U65 output"
+  },
+  "Q1_NTC": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
   "Q2_G": {
    "high": 66,
    "fault": 107,
@@ -2190,6 +2530,11 @@
    "high": 66,
    "fault": 107,
    "why": "gate supply, up to 13 V above VBUS48 (between list)"
+  },
+  "Q59_G": {
+   "high": 66,
+   "fault": 107,
+   "why": "as Q2_G"
   },
   "SEAT1": {
    "high": 3.4,
@@ -2322,9 +2667,9 @@
    "why": "between the two filter capacitors: up to STOP_G if one is shorted"
   },
   "STOP_KILL": {
-   "high": 3.4,
-   "fault": 5.1,
-   "why": "3.3 V logic; 5.1 V if U6 shorts"
+   "high": 3.3,
+   "fault": 6.4,
+   "why": "pull-up to +3V3; +3V3 at 58 V: up to 40 mA through the port enables, held by D114"
   },
   "STOP_NC": {
    "high": 5.1,
@@ -2335,6 +2680,11 @@
    "high": 3.4,
    "fault": 5.1,
    "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "STOP_QG": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "logic behind 10k"
   },
   "STOP_QN": {
    "high": 3.4,
@@ -2350,6 +2700,11 @@
    "high": 2.1,
    "fault": 4.0,
    "why": "stop wires x 0.4125: 2.97 V at 7.2 V; 9.6 V would give 3.96 V, C209/C210 keep it lower"
+  },
+  "STOP_RB2": {
+   "high": 2.2,
+   "fault": 6.4,
+   "why": "middle of the contact 2 readback, held by D120 and D121"
   },
   "STOP_T1": {
    "high": 3.4,
@@ -2460,6 +2815,41 @@
    "high": 3.4,
    "fault": 5.1,
    "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "U64_EN": {
+   "high": 1.38,
+   "fault": 5.41,
+   "why": "+5VP_RAW / 3.7"
+  },
+  "U64_ILM": {
+   "high": 0.6,
+   "fault": 1,
+   "why": "set resistor to ground"
+  },
+  "U64_OUT": {
+   "high": 5.1,
+   "fault": 5.9,
+   "why": "behind U64 when U63 shorts: 5.62 V, 5.73 V in the strictest reading (audit's program with these values, not signed)"
+  },
+  "U64_OV": {
+   "high": 1.14,
+   "fault": 4.46,
+   "why": "+5VP_RAW / 4.48"
+  },
+  "U64_SR": {
+   "high": 10,
+   "fault": 25,
+   "why": "as U58_SR"
+  },
+  "U64_TST": {
+   "high": 1.14,
+   "fault": 4.46,
+   "why": "as U64_OV"
+  },
+  "U65_CAP": {
+   "high": 1.8,
+   "fault": 2,
+   "why": "U65 makes 1.8 V"
   },
   "USB_CC1": {
    "high": 1.2,
@@ -2585,6 +2975,61 @@
     "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
    },
    "why": "full 12S pack 50.4 V; behind Q1 or a small resistor from VIN, so the same spike as VIN_F"
+  },
+  "VPN_F": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "behind F4 from VIN"
+  },
+  "VPN_IN": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "behind F4 from VIN"
+  },
+  "VPN_R": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "behind F4 from VIN"
+  },
+  "WCH_HI3": {
+   "high": 0.36,
+   "fault": 6.3,
+   "why": "+3V3 / 9.25; 58.1 V on +3V3 gives 6.3 V"
+  },
+  "WCH_HI5": {
+   "high": 0.35,
+   "fault": 4.0,
+   "why": "+5V / 14.7; 58.1 V on +5V gives 4.0 V"
+  },
+  "WCH_LO": {
+   "high": 0.52,
+   "fault": 1.2,
+   "why": "ARM2_D x 0.17"
+  },
+  "WCH_T3": {
+   "high": 0.36,
+   "fault": 6.3,
+   "why": "+3V3 / 9.25; 58.1 V on +3V3 gives 6.3 V"
+  },
+  "WCH_T5": {
+   "high": 0.35,
+   "fault": 4.0,
+   "why": "+5V / 14.7; 58.1 V on +5V gives 4.0 V"
   },
   "WD_DIS": {
    "high": 3.4,
@@ -2900,6 +3345,48 @@
    "why": "U5 makes 5 V for its high-side drive (SNVSAU4D)"
   },
   {
+   "a": "BK3_BST",
+   "b": "BK3_SW",
+   "high": 5.2,
+   "fault": 5.5,
+   "why": "U63 makes 5 V for its high-side drive"
+  },
+  {
+   "a": "HCAN_5V",
+   "b": "HCAN_GND",
+   "high": 5.2,
+   "fault": 5.5,
+   "why": "U62 output, 5.0 V +/-4 %; it clamps and stops at 5.5 V (TI SLUSFK1E)"
+  },
+  {
+   "a": "HART_CANH",
+   "b": "HCAN_GND",
+   "high": 5.3,
+   "fault": 60.6,
+   "why": "both on the isolated side; the lines take 70 V against it"
+  },
+  {
+   "a": "HART_CANL",
+   "b": "HCAN_GND",
+   "high": 5.3,
+   "fault": 60.6,
+   "why": "both on the isolated side; the lines take 70 V against it"
+  },
+  {
+   "a": "ID_OUT",
+   "b": "ID_GND",
+   "high": 50.4,
+   "fault": 84,
+   "why": "R382 and D138"
+  },
+  {
+   "a": "ID_VS",
+   "b": "ID_GND",
+   "high": 50.4,
+   "fault": 84,
+   "why": "R1 and D139"
+  },
+  {
    "a": "ID_G",
    "b": "VIN_F",
    "high": 13,
@@ -2965,6 +3452,13 @@
   {
    "a": "BK1_SW",
    "b": "BK1_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "BK3_SW",
+   "b": "BK3_BST",
    "high": 0.3,
    "fault": 1,
    "why": "the bootstrap diode in the chip conducts"
