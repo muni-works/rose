@@ -345,7 +345,7 @@ So the worst real load keeps about 18 % at 27.8 V: 0.135 A, against 0.138 with t
 
 **Fuse: Schurter UMT 250, 0.25 A, `3403.0160.24`** (nerv's choice, `420afb4a`; audit has the last word). From its sheet, read by nerv: breaks 100 A at 125 V DC, carries 0.31 A for at least 60 min, opens within 120 s at 0.5 A and within 10 to 100 ms at 2.5 A.
 - **Not enough by itself:** between 0.31 and 0.5 A it promises nothing. 0.31 A for good is 15 to 17 W: 80 to 84 °C at the plastic with 3 K/W, 95 to 101 with 5. Just under 0.5 A it's 24 to 28 W: 95 to 101 °C and 117 to 128. **So the switch-off by heat is needed with this fuse too.**
-- **Not too small:** highest normal current 0.14 A, at 27.8 V with both blowers at full speed. 0.14 / 0.25 = 56 % of its rating. **So it fits as long as the fuse keeps more than 56 % of its rating in the warm air around it on nerv.** That factor isn't read yet; nerv takes it from the sheet at 60 and 70 °C. 0.206 A only flow in a fault, or for milliseconds at the start.
+- **Not too small:** highest normal current about 0.09 A at 27.8 V (0.35 A on the 5 V side, by hand). With both blowers starting or stuck and all lights on 0.14 A, and that's the one counted: 0.14 / 0.25 = 56 % of its rating. **So it fits as long as the fuse keeps more than 56 % of its rating in the warm air around it on nerv.** That factor isn't read yet; nerv takes it from the sheet at 60 and 70 °C. 0.206 A only flow in a fault, or for milliseconds at the start.
 - At most 0.8 V drop at 0.25 A, so about 0.4 V at 0.14 A. The worst load at 27.8 V stays at 0.14 A.
 
 **Why a Schurter and not the Bel:** it's rated 125 V DC, so the 95 V spike is within its rating, Bel's 63 V aren't. And it's tougher. Share of the melting value, by hand:
