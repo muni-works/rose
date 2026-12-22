@@ -1,5 +1,5 @@
 # Flat lock for neck 2a, rough section
-**Not a drawing to build from. Do not make.** Nominal sizes, by hand, one cut from side to side, nothing checked in 3D. The finished drawing starts once Cam has said yes to the neck and audit has answered on the head's underside. It then replaces `lock_and_catch.loon`.
+**Not a drawing to build from. Do not make.** Nominal sizes, by hand, one cut from side to side, nothing checked in 3D. The finished drawing starts once Cam has picked the neck. audit has answered on the head's underside. It then replaces `lock_and_catch.loon`.
 
 ![Rough section: desk, robot, hard fall](flat_lock_section.png)
 
@@ -83,10 +83,10 @@
 audit says yes for the first robot on the bench, and looks at it again before it walks free. nerv has said yes too.
 1. **A latch that isn't fully up gets noticed.** Switch A feels the latch's tongue, switch B the last bit of the turn. If either is missing: no 48 V on the pads and no start. While running, the head's power goes and the nod stops. Possible on paper: the tongue reaches through a notch in the head's hub.
 2. **Without the latch the head doesn't turn out by itself: at least 4 Nm,** measured with the latch taken out, on the worn and greased lock after at least 500 swaps. With one of three springs removed still 2 Nm. A runaway motor isn't counted, because switch A cuts its power. Three flat springs that snap into notches in the head's hub (audit agrees), see "Side by side". No broken piece may jam the lock or reach the contacts, and service checks and replaces them.
-3. **At least 20 ms from switch B opening until the first power contact parts,** with switch A stuck closed, at the fastest turn by hand. The power pads have to run on for about 20 degrees for that. By estimate that gives about 40 ms at a quick turn of 8 rad/s, and 20 ms at 15. To measure: how fast people really turn it, and how long the pads take to go dead on both halves. It only holds for turning, so the lock has to prevent pulling off or tipping.
+3. **At least 20 ms from switch B opening until the first power contact parts,** with switch A stuck closed, at the fastest turn by hand. The power pads run on for 26 degrees for that, see "Side by side". To measure: how fast people really turn it, and how long the pads take to go dead on both halves. It only holds for turning, so the lock has to prevent pulling off or tipping.
    - nerv reads A and B separately. At every swap both have to open, A before B, otherwise no start until a person has looked at it. A new or unknown head, or 10 starts without seeing both open: one press and turn with the ports off.
    - While turning, no contact may slide over a neighbour with a different voltage. Holds on paper, see "Side by side".
-   - **The 20 ms mean no current,** that takes 5 ms at most (nerv, by hand). **Voltage:** below 10 V before the head can be lifted off, after 1 s at most (audit). By hand, port 5 takes about 0.1 s to get below 10 V on both halves, about 0.5 s if both of nogn's switches are shorted. Port 6 has next to nothing on the head's pads while nogn's switch is open (not drawn yet). If that one is shorted, the motors' capacitors stay on the pads, about 0.5 J, for an unknown time. nogn adds a resistor that empties the pads.
+   - **The 20 ms mean no current,** that takes 5 ms at most (nerv, by hand). **Voltage:** below 10 V before the head can be lifted off, after 1 s at most (audit). By hand, port 5 takes about 0.1 s to get below 10 V on both halves, about 0.5 s if both of nogn's switches are shorted. Port 6 has next to nothing on the head's pads while nogn's switch is open (not drawn yet). If that one is shorted, the motors' capacitors stay on the pads, about 0.5 J, for an unknown time. nogn's resistor has to empty them to under 10 V within about 10 s in that case, and nogn's start test has to find the shorted switch at every start (audit).
    - **The bolt follows the voltage at the pads, never a fixed time.** A shorted switch then only keeps the lock locked longer.
    - A on `SEAT1`, B on `SEAT2` with the tear wire for a hard fall in series. Both only open their wire, never to ground.
 4. **Service list:** press the latch with voltage on the pads, it must not move.
@@ -95,18 +95,19 @@ If 5 Nm turn out too low after wear, a deeper notch or thicker lugs come first (
 
 ## Side by side: contacts, springs, latch
 By hand and with `lock_layout.mjs`, angles only, no tolerances. **They fit.**
-- **Contacts:** 11 connections on three rings (r 16, 11.5, 7), the four power ones doubled. Each pin only leaves its own pad, at least 1.0 mm stays to other nets. The power pads run on for 20 degrees, so the 20 ms hold up to 15 rad/s.
+- **Contacts:** 11 connections on three rings (r 16, 11.5, 7), the four power ones doubled. Each pin only leaves its own pad, at least 1.0 mm stays to other nets. **The power pads run on for 26 degrees** (audit asked for 22). Switch B opens at 3 degrees, with tolerances perhaps only at 6. Then 23 ms are left at 15 rad/s, about twice a quick hand by guess.
+- **For the finished drawing (audit):** at least 0.5 mm to other nets with all tolerances, a worn bearing and a slightly bent pin. No bare copper between the rings.
+- **Switch B:** 13 x 5 mm, across the two inner rings where no pins are, r 6.5 to 11.5, its post just ahead of it. 3 degrees are only 0.47 mm there, so it needs a precise switch or an adjustable post. Only 0.3 mm to switch A.
 - **Latch:** its tongue sits in the part that no pin and no lug passes while it's up. While turning it's down.
 - **Springs:** 0.7 mm thick, about 15 mm long, one in each gap between the lugs. Notch 0.37 mm deep. By hand 7.3 Nm for all three, 4.9 with one missing, 5.3 with the notch worn by 0.1 mm. Friction and grease aren't in it, and at this depth every tenth of a millimetre counts. Each one gets a closed pocket.
 
 **Switches for hart's battery**
 - **First heads, without a cell:** none, for nogn neither. A and B only go to nerv. Room stays for swapping in switches with a second contact.
-- **Later heads with a cell: A and B each get a second, separate contact for hart. audit still has to agree to the sharing.** They tell the battery whether the head is on a neck, they don't switch it off. Pressed = closed, 0.3 mA at 3.3 V, so contacts made for small signals. No terminal shared with nerv, two separate plugs, and the desk base presses both too.
+- **Later heads with a cell: A and B each get a second, separate contact for hart. audit agrees, with conditions, and reads hart's page before the switch is chosen.** They tell the battery whether the head is on a neck, they don't switch it off. Pressed = closed, 0.3 mA at 3.3 V, so contacts made for small signals. No terminal shared with nerv, two separate plugs, and the desk base presses both too. If A and B disagree at hart, or hart and nerv read different things: no start, nothing from the cell to the neck. "Head on a neck" alone never puts the cell's voltage on the pads, it takes a second sign.
 
 **Coil (requirements, none chosen):** fed from both ports, a diode for each, sits in torso or disc. At most 0.05 A at full voltage, pulls in at 27 V at the latest, lets go below 10 V. A diode across it.
 
 ## Not solved
-- Where switch B and its post sit. There is room on the two inner rings of contacts.
 - Whether switches, bolt with coil and the edge against pulling off fit, with real parts.
 - The maker's own rating for the bearing.
 - The plug's wires within r 33, with a real plug.
