@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "e75027b619cf38d43b348db6d4309ceb6301888533bfb77977eb01d0d74cd659",
+  "part": "TI UCC33420RAQR",
+  "drawing": "TI 4230399/A, land pattern and stencil, SLUSFK1E pages 35 and 36; pin numbers page 4",
+  "date": "2026-12-22",
+  "drawn_by": "nerv worker (Claude agent)",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
+}

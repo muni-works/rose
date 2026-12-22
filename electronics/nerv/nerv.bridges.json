@@ -4,21 +4,21 @@
   "ends": "VIN_RAW (Pin_1) | HART_CANH (Pin_4), HART_CANL (Pin_3)",
   "by": "",
   "safe": false,
-  "why": "Pack voltage on a CAN line: the clamp (PESD2CANFD24LT) conducts first and may burn short, the terminator burns, this bus is lost. Neither latch hangs on it. Afterwards the line can be at the port's voltage: 50.4 V from the pack, up to 58.1 V while braking (torc, valid only while the brake works), against 58 V for the transceiver (Microchip MCP2562FD, absolute maximum). So the transceiver may die too; what a dead one does to its processor pins isn't checked yet. What limits the current through the clamp: NOTHING ON THIS BOARD. J1 sits before F1, only the pack's own breaker is left (29-59 A for about 5 s, hart). Open: a small fuse in each of the two lines."
+  "why": "Pack voltage on a CAN line stops at U31 (ISO1042: 70 V on the bus side, isolated from nerv). Its bus side hangs on nerv's ground only through R337 + R338, 30k: 1.9 mA. NOT SAFE until multisim has run it with U62 = UCC33420 and audit has agreed."
  },
  "U1": {
   "value": "LM5050Q1MK-1/NOPB (100V ideal diode)",
-  "ends": "ID_VS (VS), VIN (OUT), VIN_F (IN) | ID_G (GATE)",
+  "ends": "VIN_F (IN) | ID_G (GATE), ID_OUT (OUT), ID_VS (VS)",
   "by": "",
   "safe": true,
-  "why": "ID_G ends at U1 and Q1, no logic on it. Two things are lost and nobody notices: the protection against a reversed battery and, if U1 dies with Q1 off, Q1 itself: the pack current then runs through its body diode, about 20 W at 30 A. audit withdrew the signature on 2026-12-22. Open: something has to notice it (voltage across Q1 or its temperature)."
+  "why": "ID_G ends at Q1, ID_VS and ID_OUT go back to VIN through 1k each. No logic on them. The protection against a reversed battery is lost, and if Q1 is then off, its body diode carries the pack current: TH1 beside Q1 shows the heat, that is the only sign."
  },
  "Q1": {
   "value": "IPT015N10N5 100V 1.5mR (ideal diode)",
   "ends": "VIN (D), VIN_F (S) | ID_G (G)",
   "by": "",
   "safe": true,
-  "why": "ID_G ends at U1 and Q1, no logic on it. Two things are lost and nobody notices: the protection against a reversed battery and, if U1 dies with Q1 off, Q1 itself: the pack current then runs through its body diode, about 20 W at 30 A. audit withdrew the signature on 2026-12-22. Open: something has to notice it (voltage across Q1 or its temperature)."
+  "why": "Drain on gate puts VIN on ID_G, which ends at U1. U1 may die. The protection against a reversed battery is lost. No logic on this net. TH1 shows the heat if Q1 stays off."
  },
  "U2": {
   "value": "TPS48111LQDGXRQ1 (input)",
@@ -88,14 +88,14 @@
   "ends": "INA_N (Vin-), INA_P (Vin+) | INA_AL (~{Alert}), INA_SCL (SCL), INA_SDA (SDA), INA_VBUS (Vbus), INA_VS (VS)",
   "by": "",
   "safe": true,
-  "why": "Dead, its pins can carry pack voltage: SDA and SCL stop at Q54 and Q55 (100 V), ALERT ends behind 47k at a pull-up that nobody reads, VS at D103 (100 V). Pack current reading lost."
+  "why": "Dead, its pins can carry pack voltage: SDA and SCL stop at Q54 and Q55 (100 V), VS at D103 (100 V). ALERT isn't connected to anything any more. Pack current reading lost, which is noticed."
  },
  "R14": {
   "value": "1k",
   "ends": "VBUS48 (1) | INA_VBUS (2)",
   "by": "",
   "safe": true,
-  "why": "INA_VBUS only reaches U3 (85 V) and D2. At 93.6 V D2 may burn. A dead U3 can put pack voltage on its other pins: SDA and SCL stop at Q54 and Q55 (100 V), ALERT ends behind 47k at a pull-up that nobody reads, VS at D103 (100 V). Pack current reading lost."
+  "why": "INA_VBUS only reaches U3 (85 V) and D2. At 93.6 V D2 may burn. A dead U3 is covered in its own row."
  },
  "U11": {
   "value": "TPS48111LQDGXRQ1 (port)",
@@ -358,10 +358,10 @@
  },
  "J20": {
   "value": "waist: 1 48V, 2 GND, 3 CANH, 4 CANL (Micro-Fit 3.0 43650-0410 SMT)",
-  "ends": "P7_OUT (Pin_1) | P1_CANH (Pin_3), P1_CANL (Pin_4)",
+  "ends": "P7_OUT (Pin_1) | P1_CXH (Pin_3), P1_CXL (Pin_4)",
   "by": "",
   "safe": true,
-  "why": "Pack voltage on a CAN line: the clamp (PESD2CANFD24LT) conducts first and may burn short, the terminator burns, this bus is lost. Neither latch hangs on it. Afterwards the line can be at the port's voltage: 50.4 V from the pack, up to 58.1 V while braking (torc, valid only while the brake works), against 58 V for the transceiver (Microchip MCP2562FD, absolute maximum). So the transceiver may die too; what a dead one does to its processor pins isn't checked yet. What limits the current through a shorted clamp: this port's own breaker, at once from 38.6-50.7 A (J11-J14) or about 15 A (J20), else its slow trip."
+  "why": "Pack voltage on a CAN line: the chip (TCAN1042HGV) takes 70 V per line and between them, powered or not (TI), against at most 58.1 V while the brake works. No clamp conducts below that. Its supply pins see nothing. If the chip dies all the same, the 125 mA fuse in that line (Littelfuse 0466.125, 125 V DC) limits the current; what then reaches +3V3 is held by the voltage watch and the clamps, both latches stop. Above 70 V, which takes a failed brake as well, that is the path that counts. The waist shares port 1's CAN lines, so port 1 is lost with it."
  },
  "U16": {
   "value": "TPS48111LQDGXRQ1 (port)",
@@ -414,38 +414,38 @@
  },
  "J11": {
   "value": "XT30PW(2+2)-M.G.B port 1",
-  "ends": "P1_OUT (Pin_1) | P1_CANH (Pin_4), P1_CANL (Pin_3)",
+  "ends": "P1_OUT (Pin_1) | P1_CXH (Pin_4), P1_CXL (Pin_3)",
   "by": "",
   "safe": true,
-  "why": "Pack voltage on a CAN line: the clamp (PESD2CANFD24LT) conducts first and may burn short, the terminator burns, this bus is lost. Neither latch hangs on it. Afterwards the line can be at the port's voltage: 50.4 V from the pack, up to 58.1 V while braking (torc, valid only while the brake works), against 58 V for the transceiver (Microchip MCP2562FD, absolute maximum). So the transceiver may die too; what a dead one does to its processor pins isn't checked yet. What limits the current through a shorted clamp: this port's own breaker, at once from 38.6-50.7 A (J11-J14) or about 15 A (J20), else its slow trip."
+  "why": "Pack voltage on a CAN line: the chip (TCAN1042HGV) takes 70 V per line and between them, powered or not (TI), against at most 58.1 V while the brake works. No clamp conducts below that. Its supply pins see nothing. If the chip dies all the same, the 125 mA fuse in that line (Littelfuse 0466.125, 125 V DC) limits the current; what then reaches +3V3 is held by the voltage watch and the clamps, both latches stop. Above 70 V, which takes a failed brake as well, that is the path that counts."
  },
  "J12": {
   "value": "XT30PW(2+2)-M.G.B port 2",
-  "ends": "P2_OUT (Pin_1) | P2_CANH (Pin_4), P2_CANL (Pin_3)",
+  "ends": "P2_OUT (Pin_1) | P2_CXH (Pin_4), P2_CXL (Pin_3)",
   "by": "",
   "safe": true,
-  "why": "Pack voltage on a CAN line: the clamp (PESD2CANFD24LT) conducts first and may burn short, the terminator burns, this bus is lost. Neither latch hangs on it. Afterwards the line can be at the port's voltage: 50.4 V from the pack, up to 58.1 V while braking (torc, valid only while the brake works), against 58 V for the transceiver (Microchip MCP2562FD, absolute maximum). So the transceiver may die too; what a dead one does to its processor pins isn't checked yet. What limits the current through a shorted clamp: this port's own breaker, at once from 38.6-50.7 A (J11-J14) or about 15 A (J20), else its slow trip."
+  "why": "Pack voltage on a CAN line: the chip (TCAN1042HGV) takes 70 V per line and between them, powered or not (TI), against at most 58.1 V while the brake works. No clamp conducts below that. Its supply pins see nothing. If the chip dies all the same, the 125 mA fuse in that line (Littelfuse 0466.125, 125 V DC) limits the current; what then reaches +3V3 is held by the voltage watch and the clamps, both latches stop. Above 70 V, which takes a failed brake as well, that is the path that counts."
  },
  "J13": {
   "value": "XT30PW(2+2)-M.G.B port 3",
-  "ends": "P3_OUT (Pin_1) | P3_CANH (Pin_4), P3_CANL (Pin_3)",
+  "ends": "P3_OUT (Pin_1) | P3_CXH (Pin_4), P3_CXL (Pin_3)",
   "by": "",
   "safe": true,
-  "why": "Pack voltage on a CAN line: the clamp (PESD2CANFD24LT) conducts first and may burn short, the terminator burns, this bus is lost. Neither latch hangs on it. Afterwards the line can be at the port's voltage: 50.4 V from the pack, up to 58.1 V while braking (torc, valid only while the brake works), against 58 V for the transceiver (Microchip MCP2562FD, absolute maximum). So the transceiver may die too; what a dead one does to its processor pins isn't checked yet. What limits the current through a shorted clamp: this port's own breaker, at once from 38.6-50.7 A (J11-J14) or about 15 A (J20), else its slow trip."
+  "why": "Pack voltage on a CAN line: the chip (TCAN1042HGV) takes 70 V per line and between them, powered or not (TI), against at most 58.1 V while the brake works. No clamp conducts below that. Its supply pins see nothing. If the chip dies all the same, the 125 mA fuse in that line (Littelfuse 0466.125, 125 V DC) limits the current; what then reaches +3V3 is held by the voltage watch and the clamps, both latches stop. Above 70 V, which takes a failed brake as well, that is the path that counts."
  },
  "J14": {
   "value": "XT30PW(2+2)-M.G.B port 4",
-  "ends": "P4_OUT (Pin_1) | P4_CANH (Pin_4), P4_CANL (Pin_3)",
+  "ends": "P4_OUT (Pin_1) | P4_CXH (Pin_4), P4_CXL (Pin_3)",
   "by": "",
   "safe": true,
-  "why": "Pack voltage on a CAN line: the clamp (PESD2CANFD24LT) conducts first and may burn short, the terminator burns, this bus is lost. Neither latch hangs on it. Afterwards the line can be at the port's voltage: 50.4 V from the pack, up to 58.1 V while braking (torc, valid only while the brake works), against 58 V for the transceiver (Microchip MCP2562FD, absolute maximum). So the transceiver may die too; what a dead one does to its processor pins isn't checked yet. What limits the current through a shorted clamp: this port's own breaker, at once from 38.6-50.7 A (J11-J14) or about 15 A (J20), else its slow trip."
+  "why": "Pack voltage on a CAN line: the chip (TCAN1042HGV) takes 70 V per line and between them, powered or not (TI), against at most 58.1 V while the brake works. No clamp conducts below that. Its supply pins see nothing. If the chip dies all the same, the 125 mA fuse in that line (Littelfuse 0466.125, 125 V DC) limits the current; what then reaches +3V3 is held by the voltage watch and the clamps, both latches stop. Above 70 V, which takes a failed brake as well, that is the path that counts."
  },
  "J15": {
   "value": "neck, Nano-Fit 2x6 RA (Molex 1053141112, LCSC C916259)",
-  "ends": "P5_OUT (Pin_1, Pin_7) | NECK_EN (Pin_4), NECK_ESTOP (Pin_10), P5_CANH (Pin_3), P5_CANL (Pin_9), SEAT1 (Pin_5), SEAT2 (Pin_11), T1_N (Pin_12), T1_P (Pin_6)",
+  "ends": "P5_OUT (Pin_1, Pin_7) | NECK_EN (Pin_4), NECK_ESTOP (Pin_10), P5_CXH (Pin_3), P5_CXL (Pin_9), SEAT1 (Pin_5), SEAT2 (Pin_11), T1_N (Pin_12), T1_P (Pin_6)",
   "by": "",
   "safe": true,
-  "why": "Pack voltage on a CAN line: port 5 has no clamp there on purpose, and its transceiver U30 (TCAN1042HGV) takes 70 V, against 50.4 V from the pack and up to 58.1 V while braking. The terminator R610 burns and this bus is lost; port 5's breaker (3.5-3.9 A after 0.14 s, about 8 A at once) and F2 limit the current. Neither latch hangs on it. T1: C86 and C87 (100 V) block it; the choke side and R44/R45 may burn. SEAT: 10k 1206 and 22k with a clamp to +3V3, 5 mA. ESTOP: 10k with D44. EN: 47 mA through R80 into the processor pin, so the processor is lost and R80 burns; that is less than +3V3's own load, so the rail doesn't rise, and the watchdog stops latch 1. Latch 2 has its own supply."
+  "why": "Pack voltage on a CAN line: port 5 has no clamp there on purpose, and its transceiver U30 (TCAN1042HGV) takes 70 V, against 50.4 V from the pack and up to 58.1 V while braking. Its CAN lines now have a 125 mA fuse each. The terminator R610 burns and this bus is lost; port 5's breaker (3.5-3.9 A after 0.14 s, about 8 A at once) and F2 limit the current. Neither latch hangs on it. T1: C86 and C87 (100 V) block it; the choke side and R44/R45 may burn. SEAT: 10k 1206 and 22k with a clamp to +3V3, 5 mA. ESTOP: 10k with D44. EN: 47 mA through R80 into the processor pin, so the processor is lost and R80 burns; that is less than +3V3's own load, so the rail doesn't rise, and the watchdog stops latch 1. Latch 2 has its own supply."
  },
  "R101": {
   "value": "11k 0805 0.5W (P5 bleed; two in series, so one short can't reach the MCU)",
@@ -455,11 +455,11 @@
   "why": "R206 (11k) is in series: P5_VS gets 3.1 V at 53.2 V, 5.5 V at 93.6 V, and the processor pin sits behind another 47k."
  },
  "R208": {
-  "value": "18k 0805 0.5W (latch 2 supply)",
+  "value": "10k 0805 0.5W (latch 2 supply)",
   "ends": "VIN (1) | L2_R (2)",
-  "by": "loon-sot",
+  "by": "",
   "safe": true,
-  "why": "R209 (18k) is in series: 2.6 mA at 50.4 V, 5 mA at 93.6 V. U54 takes 15 mA in operation (TI's LM4040 sheet)."
+  "why": "R209 (10k) is in series: 5 mA at 50.4 V, 9 mA at 93.6 V. U54 takes 15 mA in operation (TI's LM4040 sheet)."
  },
  "U5": {
   "value": "LM5164DDAR 48 V -> 5 V",
@@ -488,5 +488,131 @@
   "by": "",
   "safe": true,
   "why": "Not between a high and a logic net, listed by hand (audit). Shorted, C219 alone filters contact 1: the stop comes about twice as slow and still works. The self-test may not notice (accepted by the coordinator)."
+ },
+ "R382": {
+  "value": "1k 1206 (U1 OUT)",
+  "ends": "VIN (1) | ID_OUT (2)",
+  "by": "",
+  "safe": true,
+  "why": "U1's OUT then sees VIN directly. Nothing changes in normal use; a reversed pack with a charged bus can break U1 (100 V). No logic on this net. Nobody notices it."
+ },
+ "R1": {
+  "value": "1k 1206 (VS filter, reversed pack)",
+  "ends": "VIN (2) | ID_VS (1)",
+  "by": "",
+  "safe": true,
+  "why": "U1's VS then sees VIN directly. As R382. Nobody notices it."
+ },
+ "D111": {
+  "value": "BZX384-C30 30V (U1 ground follows the spike, 1 of 2)",
+  "ends": "VIN_F (K) | ID_GZ (A)",
+  "by": "",
+  "safe": true,
+  "why": "One 30 V Zener (D140) is left: U1's ground then follows 30 V below VIN_F, about 9 mA at 50 V through R320. U1 keeps working from 30 V. No logic on these nets. Nobody notices it."
+ },
+ "Q59": {
+  "value": "DNP IPT015N10N5 (NOT FITTED, room for a third)",
+  "ends": "VBUS48 (S), VIN_S (D) | Q59_G (G)",
+  "by": "",
+  "safe": true,
+  "why": "Not fitted. If it is ever fitted: as Q2 and Q3, and this row has to be read again."
+ },
+ "Q60": {
+  "value": "ZXMP10A13FTA 100V P-FET (port test source)",
+  "ends": "PT_D (D), VIN (S) | PT_G (G)",
+  "by": "",
+  "safe": true,
+  "why": "Drain on source: the source is always on. Q62 still keeps it off the motor ports; port 5 gets 6 mA at most. The start test finds it, because port 5 reads high before it is tested. Drain or source on gate: PT_G ends at R357 (160k) and Q61 (160 V). No logic."
+ },
+ "R356": {
+  "value": "47k (test source off)",
+  "ends": "VIN (1) | PT_G (2)",
+  "by": "",
+  "safe": true,
+  "why": "Q60 can't switch on: every port fails its test, no arming."
+ },
+ "Q62": {
+  "value": "ZXMP10A13FTA 100V P-FET (motor port test, off with STOP)",
+  "ends": "PT_D (S), PT_D2 (D) | PT_G2 (G)",
+  "by": "",
+  "safe": true,
+  "why": "Drain on source: Q60 still keeps the source off, and the start test finds it (stopped, PT_ON high, motor ports must stay low). Drain or source on gate: PT_G2 ends at R387 (160k) and Q63 (160 V). No logic."
+ },
+ "R386": {
+  "value": "47k (motor port test off)",
+  "ends": "PT_D (1) | PT_G2 (2)",
+  "by": "",
+  "safe": true,
+  "why": "Q62 can't switch on: every motor port fails its test, no arming."
+ },
+ "R355": {
+  "value": "1.1k 2512 2W (port test current)",
+  "ends": "PT_D2 (1) | PT_M (2)",
+  "by": "",
+  "safe": true,
+  "why": "R384 is in series: 53 mA instead of 27. The ports charge twice as fast, which the test looks for. No logic on these nets."
+ },
+ "R384": {
+  "value": "1.1k 2512 2W (port test current)",
+  "ends": "PT_BUS (2) | PT_M (1)",
+  "by": "",
+  "safe": true,
+  "why": "As R355."
+ },
+ "U63": {
+  "value": "LM5164DDAR 48 V -> 5 V (panel)",
+  "ends": "VPN_IN (VIN) | BK3_BST (BST), BK3_EN (EN/UVLO), BK3_FB (FB), BK3_RON (RON), BK3_SW (SW)",
+  "by": "",
+  "safe": true,
+  "why": "SW: D122 holds +5VP_RAW below 20 V, U64 opens, F4 opens. Only the panel and its blowers hang on it, never the board's own 5 V. EN: 100k. FB, BST, RON reach no logic. Peak on the panel's 5 V 5.45 V, 5.53 V in the strictest reading (audit's program, calculated)."
+ },
+ "R340": {
+  "value": "100k",
+  "ends": "VPN_IN (1) | BK3_EN (2)",
+  "by": "",
+  "safe": true,
+  "why": "BK3_EN only reaches U63's EN (100 V) and R341, which burns open. U63 then starts at any pack voltage."
+ },
+ "R390": {
+  "value": "100k 0.1% (port 1 sense, top 1)",
+  "ends": "P1_OUT (1) | P1_T (2)",
+  "by": "",
+  "safe": true,
+  "why": "The second 100k stays in series: 0.94 mA at 93.6 V into U65's input diodes and +3V3, far below that rail's load. The port reads double: fault, no arming. Touches neither the brake board's lines nor a latch."
+ },
+ "R392": {
+  "value": "100k 0.1% (port 2 sense, top 1)",
+  "ends": "P2_OUT (1) | P2_T (2)",
+  "by": "",
+  "safe": true,
+  "why": "The second 100k stays in series: 0.94 mA at 93.6 V into U65's input diodes and +3V3, far below that rail's load. The port reads double: fault, no arming. Touches neither the brake board's lines nor a latch."
+ },
+ "R394": {
+  "value": "100k 0.1% (port 3 sense, top 1)",
+  "ends": "P3_OUT (1) | P3_T (2)",
+  "by": "",
+  "safe": true,
+  "why": "The second 100k stays in series: 0.94 mA at 93.6 V into U65's input diodes and +3V3, far below that rail's load. The port reads double: fault, no arming. Touches neither the brake board's lines nor a latch."
+ },
+ "R396": {
+  "value": "100k 0.1% (port 4 sense, top 1)",
+  "ends": "P4_OUT (1) | P4_T (2)",
+  "by": "",
+  "safe": true,
+  "why": "The second 100k stays in series: 0.94 mA at 93.6 V into U65's input diodes and +3V3, far below that rail's load. The port reads double: fault, no arming. Touches neither the brake board's lines nor a latch."
+ },
+ "R398": {
+  "value": "100k 0.1% (port 6 sense, top 1)",
+  "ends": "P6_OUT (1) | P6_T (2)",
+  "by": "",
+  "safe": true,
+  "why": "The second 100k stays in series: 0.94 mA at 93.6 V into U65's input diodes and +3V3, far below that rail's load. The port reads double: fault, no arming. Touches neither the brake board's lines nor a latch."
+ },
+ "R377": {
+  "value": "100k 0.1% (port 7 sense, top 1)",
+  "ends": "P7_OUT (1) | P7_T (2)",
+  "by": "",
+  "safe": true,
+  "why": "The second 100k stays in series: 0.94 mA at 93.6 V into U65's input diodes and +3V3, far below that rail's load. The port reads double: fault, no arming. Touches neither the brake board's lines nor a latch."
  }
 }

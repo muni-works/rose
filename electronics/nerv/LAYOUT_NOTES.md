@@ -50,10 +50,10 @@ These are lessons from nerv v0.3 (`../limb-controller/v03`, retired) and nx-hat.
 - **Rating:** power 30 A rated / 60 A for 1 min, signal 3 A, 500 V DC, creepage 1.5 mm.
 - **Land:**
   - 2× Ø3.80 power holes 10.90 apart, 0.65 mm from the board-edge datum.
-  - 2× Ø1.80 signal holes on the centreline between them, 0.65 and 4.55 mm from the power row, on the mating-face side (Amass sheet p. 3).
+  - 2× Ø1.80 signal holes on the centreline between them, 0.65 and 4.65 mm from the power row, on the mating-face side (Amass sheet XT90PW(2+2)-M.G.*, p. 2; an earlier reading said 4.55).
   - 2× 1.50 × 0.6 slotted holding tabs, 18.90 apart, 15.20 back.
 - **Polarity:** the housing is moulded with **+ and −**. Seen from the mating face, + is at the top and − at the bottom in the drawing, so the board footprint must put VIN on the + pin.
-- **Signal pins:** no H/L labels on the part. Agreed with hart 2026-12-22: the 0.65 mm hole (rear, the contact farther from the board) is CAN_L, and the 4.55 mm hole (toward the mating face, the contact nearer the board) is CAN_H. Same rule as the XT30. No CAN ground pin: hart joins its CAN ground to P- in the pack plug.
+- **Signal pins:** no H/L labels on the part. Agreed with hart 2026-12-22: the 0.65 mm hole (rear, the contact farther from the board) is CAN_L, and the 4.65 mm hole (toward the mating face, the contact nearer the board) is CAN_H. Same rule as the XT30. No CAN ground pin: hart joins its CAN ground to P- in the pack plug.
 
 ## Open before layout
 - hart XT90 (2+2) signal-pin H/L: check against hart's harness.

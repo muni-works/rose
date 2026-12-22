@@ -19,7 +19,7 @@
   "+5VP": {
    "high": 5.1,
    "fault": 5.9,
-   "why": "behind U64 when U63 shorts: 5.62 V, 5.73 V in the strictest reading (audit's program with these values, not signed)"
+   "why": "behind U64 when U63 shorts: 5.45 V, 5.53 V in the strictest reading with a third 100 uF (audit, not signed)"
   },
   "+5VP_RAW": {
    "high": 5.1,
@@ -38,7 +38,7 @@
   },
   "ARM2_D": {
    "high": 3.0,
-   "fault": 6.4,
+   "fault": 6.1,
    "why": "+3V3 x 0.91, held by D117 and D118"
   },
   "ARM2_Q": {
@@ -303,8 +303,8 @@
   },
   "BTN_F2": {
    "high": 3.3,
-   "fault": 6.4,
-   "why": "behind R252, held by D115 and D116"
+   "fault": 6.1,
+   "why": "behind R252, held by D115 and D116: 5.88 V at 20 mA plus 0.12 V at 85 C (onsemi, typical curve)"
   },
   "BTN_PWR": {
    "high": 3.4,
@@ -1101,15 +1101,20 @@
    },
    "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
   },
+  "P1_T": {
+   "high": 27,
+   "fault": 93.6,
+   "why": "middle of a port divider; one shorted gives the port"
+  },
   "P1_TMR": {
    "high": 5,
    "fault": 93.6,
    "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
   },
   "P1_VS": {
-   "high": 2.6,
-   "fault": 3.6,
-   "why": "divider behind 47k: 25 uA into the input diodes of U65 at 93.6 V"
+   "high": 2.8,
+   "fault": 4.5,
+   "why": "port / 21: 4.46 V at 93.6 V without U65; U65 leads at most 0.9 mA into +3V3 through its input diodes"
   },
   "P2_BST": {
    "high": 66,
@@ -1281,15 +1286,20 @@
    },
    "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
   },
+  "P2_T": {
+   "high": 27,
+   "fault": 93.6,
+   "why": "middle of a port divider; one shorted gives the port"
+  },
   "P2_TMR": {
    "high": 5,
    "fault": 93.6,
    "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
   },
   "P2_VS": {
-   "high": 2.6,
-   "fault": 3.6,
-   "why": "divider behind 47k: 25 uA into the input diodes of U65 at 93.6 V"
+   "high": 2.8,
+   "fault": 4.5,
+   "why": "port / 21: 4.46 V at 93.6 V without U65; U65 leads at most 0.9 mA into +3V3 through its input diodes"
   },
   "P3_BST": {
    "high": 66,
@@ -1461,15 +1471,20 @@
    },
    "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
   },
+  "P3_T": {
+   "high": 27,
+   "fault": 93.6,
+   "why": "middle of a port divider; one shorted gives the port"
+  },
   "P3_TMR": {
    "high": 5,
    "fault": 93.6,
    "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
   },
   "P3_VS": {
-   "high": 2.6,
-   "fault": 3.6,
-   "why": "divider behind 47k: 25 uA into the input diodes of U65 at 93.6 V"
+   "high": 2.8,
+   "fault": 4.5,
+   "why": "port / 21: 4.46 V at 93.6 V without U65; U65 leads at most 0.9 mA into +3V3 through its input diodes"
   },
   "P4_BST": {
    "high": 66,
@@ -1641,15 +1656,20 @@
    },
    "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
   },
+  "P4_T": {
+   "high": 27,
+   "fault": 93.6,
+   "why": "middle of a port divider; one shorted gives the port"
+  },
   "P4_TMR": {
    "high": 5,
    "fault": 93.6,
    "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
   },
   "P4_VS": {
-   "high": 2.6,
-   "fault": 3.6,
-   "why": "divider behind 47k: 25 uA into the input diodes of U65 at 93.6 V"
+   "high": 2.8,
+   "fault": 4.5,
+   "why": "port / 21: 4.46 V at 93.6 V without U65; U65 leads at most 0.9 mA into +3V3 through its input diodes"
   },
   "P5_ARM": {
    "high": 3.4,
@@ -1897,9 +1917,9 @@
    "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
   },
   "P5_VS": {
-   "high": 2.6,
-   "fault": 3.6,
-   "why": "divider behind 47k: 25 uA into the input diodes of U65 at 93.6 V"
+   "high": 1.6,
+   "fault": 3,
+   "why": "P5_OUT / 33.4"
   },
   "P5_VSM": {
    "high": 1.6,
@@ -2081,15 +2101,20 @@
    },
    "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
   },
+  "P6_T": {
+   "high": 27,
+   "fault": 93.6,
+   "why": "middle of a port divider; one shorted gives the port"
+  },
   "P6_TMR": {
    "high": 5,
    "fault": 93.6,
    "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
   },
   "P6_VS": {
-   "high": 2.6,
-   "fault": 3.6,
-   "why": "divider behind 47k: 25 uA into the input diodes of U65 at 93.6 V"
+   "high": 2.8,
+   "fault": 4.5,
+   "why": "port / 21: 4.46 V at 93.6 V without U65; U65 leads at most 0.9 mA into +3V3 through its input diodes"
   },
   "P7_BST": {
    "high": 66,
@@ -2201,11 +2226,6 @@
    "fault": 107,
    "why": "gate supply, up to 13 V above the SRC net (between list)"
   },
-  "P7_S": {
-   "high": 2.6,
-   "fault": 8.5,
-   "why": "port 7 divided by 21"
-  },
   "P7_SH": {
    "high": 53.2,
    "fault": 93.6,
@@ -2249,7 +2269,7 @@
   "P7_T": {
    "high": 27,
    "fault": 93.6,
-   "why": "middle of the port 7 divider; one shorted gives P7_OUT"
+   "why": "middle of a port divider; one shorted gives the port"
   },
   "P7_TMR": {
    "high": 5,
@@ -2257,14 +2277,14 @@
    "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
   },
   "P7_VS": {
-   "high": 2.6,
-   "fault": 3.6,
-   "why": "divider behind 47k: 25 uA into the input diodes of U65 at 93.6 V"
+   "high": 2.8,
+   "fault": 4.5,
+   "why": "port / 21: 4.46 V at 93.6 V without U65; U65 leads at most 0.9 mA into +3V3 through its input diodes"
   },
   "PANEL_5V": {
    "high": 5.1,
    "fault": 5.9,
-   "why": "behind U64 when U63 shorts: 5.62 V, 5.73 V in the strictest reading (audit's program with these values, not signed)"
+   "why": "behind U64 when U63 shorts: 5.45 V, 5.53 V in the strictest reading with a third 100 uF (audit, not signed)"
   },
   "PANEL_INT": {
    "high": 3.4,
@@ -2703,7 +2723,7 @@
   },
   "STOP_RB2": {
    "high": 2.2,
-   "fault": 6.4,
+   "fault": 6.1,
    "why": "middle of the contact 2 readback, held by D120 and D121"
   },
   "STOP_T1": {
@@ -2829,7 +2849,7 @@
   "U64_OUT": {
    "high": 5.1,
    "fault": 5.9,
-   "why": "behind U64 when U63 shorts: 5.62 V, 5.73 V in the strictest reading (audit's program with these values, not signed)"
+   "why": "behind U64 when U63 shorts: 5.45 V, 5.53 V in the strictest reading with a third 100 uF (audit, not signed)"
   },
   "U64_OV": {
    "high": 1.14,

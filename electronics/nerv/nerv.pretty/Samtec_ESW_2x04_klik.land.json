@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "d0c5d5e6deee72c403b5414ac7878a8d0109a432f6c523db5720dc5474de5795",
+  "part": "Samtec ESW-104-12-G-D",
+  "drawing": "Samtec print ESW-1XX-XX-X-X-XX-XX revision BL, sheets 1 and 2 (row spacing, pitch, numbering); hole 1.0 mm compared only with the pin, 0.79 x 0.41 mm, because the print has no hole layout",
+  "date": "2026-12-22",
+  "drawn_by": "nerv_rev_a2 (nerv, PR #26)",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
+}

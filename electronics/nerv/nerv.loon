@@ -144,8 +144,8 @@
 [part "Q3" "Transistor_FET:IPT015N10N5" "IPT015N10N5 100V 1.5mR (parallel)" TOLL
   #["1" "Q3_G" "2" "VBUS48" "3" "VIN_S"]]
 ;; ROOM ONLY (coordinator 2026-12-22): third breaker FET, fitted only if multisim's run of the input breaker asks for it.
-[r "R383" "2.2 (only with Q59)" "HS_G" "Q59_G"]
-[part "Q59" "Transistor_FET:IPT015N10N5" "IPT015N10N5 100V 1.5mR (third, NOT DECIDED)" TOLL #["1" "Q59_G" "2" "VBUS48" "3" "VIN_S"]]
+[r "R383" "DNP 2.2 (NOT FITTED, only with Q59)" "HS_G" "Q59_G"]
+[part "Q59" "Transistor_FET:IPT015N10N5" "DNP IPT015N10N5 (NOT FITTED, room for a third)" TOLL #["1" "Q59_G" "2" "VBUS48" "3" "VIN_S"]]
 [part "Q4" "nerv:NMOS_LFPAK56" "PSMN5R5-100YSF 100V 5.6mR (pre-charge)" LFPAK
   #["4" "HS_PCG" "1" "PC_S" "2" "PC_S" "3" "PC_S" "5" "VIN_S"]]
 [part "R10" "Device:R" "100 2512 2W pulse (TE CRGP2512F100R; 25 W into a short, TE curve allows about 33 W for 50 ms every 10 s)" R2512
@@ -317,21 +317,31 @@
 [part "D135" "Diode:BAV99" "BAV23S 2x 250V in series (test current, port 5)" "Package_TO_SOT_SMD:SOT-23" #["1" "PT_BUS5" "2" "P5_OUT"]]
 [part "D136" "Diode:BAV99" "BAV23S 2x 250V in series (test current, port 6)" "Package_TO_SOT_SMD:SOT-23" #["1" "PT_BUS" "2" "P6_OUT"]]
 [part "D137" "Diode:BAV99" "BAV23S 2x 250V in series (test current, port 7)" "Package_TO_SOT_SMD:SOT-23" #["1" "PT_BUS" "2" "P7_OUT"]]
-;; U65 measures ports 1-4, 6 and 7 itself (up to now only the brake board did, and nobody measured port 7) and drives the test. 47k in front of each input: 93.6 V on a port gives 4.5 V
-;; at the divider and 25 uA into U65. Ratio 1:21, 3.3 V = 69 V. U65's address is 0x10 with ADDR open. It takes no part in the stop chain.
+;; U65 measures ports 1-4, 6 and 7 itself and drives the test. Each port has its OWN divider, 100k + 100k over 10k. Nothing of nerv's logic may touch BRK_S1 to BRK_S6 (audit 2026-12-22):
+;; a dead U65 on those lines would have started the brake too late or kept it on. Ratio 1:21, 93.6 V gives 4.5 V: at most 0.5 mA into U65's own input diodes, 0.9 mA with one 100k shorted.
+;; U65's address is 0x10 with ADDR open. It takes no part in the stop chain.
 [part "U65" "nerv:ADS7128RTE" "ADS7128IRTER (port voltages, Q1 temperature, port test)" "Package_DFN_QFN:WQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm"
   #["15" "P1_VS" "16" "P2_VS" "1" "P3_VS" "2" "P4_VS" "3" "P6_VS" "4" "P7_VS" "5" "Q1_NTC" "6" "PT_ON" "7" "+3V3" "10" "+3V3" "8" "U65_CAP" "13" "I2C_SCL" "14" "I2C_SDA" "9" "GND" "17" "GND"]]
 [c "C247" "1u 10V X5R (U65 AVDD, DVDD)" "+3V3" "GND"]
 [c "C248" "1u 10V X5R (U65 DECAP)" "U65_CAP" "GND"]
-[r "R371" "47k (port 1 reading)" "BRK_S1" "P1_VS"]
-[r "R372" "47k (port 2 reading)" "BRK_S2" "P2_VS"]
-[r "R373" "47k (port 3 reading)" "BRK_S3" "P3_VS"]
-[r "R374" "47k (port 4 reading)" "BRK_S4" "P4_VS"]
-[r "R376" "47k (port 6 reading)" "BRK_S6" "P6_VS"]
+[rhv "R390" "100k 0.1% (port 1 sense, top 1)" "P1_OUT" "P1_T"]
+[rhv "R391" "100k 0.1% (port 1 sense, top 2)" "P1_T" "P1_VS"]
+[r "R371" "10k 0.1% (port 1 sense, bottom)" "P1_VS" "GND"]
+[rhv "R392" "100k 0.1% (port 2 sense, top 1)" "P2_OUT" "P2_T"]
+[rhv "R393" "100k 0.1% (port 2 sense, top 2)" "P2_T" "P2_VS"]
+[r "R372" "10k 0.1% (port 2 sense, bottom)" "P2_VS" "GND"]
+[rhv "R394" "100k 0.1% (port 3 sense, top 1)" "P3_OUT" "P3_T"]
+[rhv "R395" "100k 0.1% (port 3 sense, top 2)" "P3_T" "P3_VS"]
+[r "R373" "10k 0.1% (port 3 sense, bottom)" "P3_VS" "GND"]
+[rhv "R396" "100k 0.1% (port 4 sense, top 1)" "P4_OUT" "P4_T"]
+[rhv "R397" "100k 0.1% (port 4 sense, top 2)" "P4_T" "P4_VS"]
+[r "R374" "10k 0.1% (port 4 sense, bottom)" "P4_VS" "GND"]
+[rhv "R398" "100k 0.1% (port 6 sense, top 1)" "P6_OUT" "P6_T"]
+[rhv "R399" "100k 0.1% (port 6 sense, top 2)" "P6_T" "P6_VS"]
+[r "R376" "10k 0.1% (port 6 sense, bottom)" "P6_VS" "GND"]
 [rhv "R377" "100k 0.1% (port 7 sense, top 1)" "P7_OUT" "P7_T"]
-[rhv "R378" "100k 0.1% (port 7 sense, top 2)" "P7_T" "P7_S"]
-[r "R379" "10k 0.1% (port 7 sense, bottom)" "P7_S" "GND"]
-[r "R380" "47k (port 7 reading)" "P7_S" "P7_VS"]
+[rhv "R378" "100k 0.1% (port 7 sense, top 2)" "P7_T" "P7_VS"]
+[r "R379" "10k 0.1% (port 7 sense, bottom)" "P7_VS" "GND"]
 ;; Q1's temperature: Q1 carries the whole pack current in its body diode if U1 dies, and nothing else would notice. Reading open or shorted = fault, no arming.
 [part "TH1" "Device:Thermistor_NTC" "100k 1% B4250 0603 NCP18WF104F03RC (beside Q1)" R0603 #["1" "Q1_NTC" "2" "GND"]]
 [r "R381" "100k 1% (Q1 temperature)" "+3V3" "Q1_NTC"]
@@ -628,8 +638,8 @@
 ;; Latch 1 has to see a press first (audit 2026-12-22): otherwise, with only latch 2 stopped, latch 2 arms, Q57 lets go of the block and latch 1 stays
 ;; armed without permission. Shorted: latch 2 never arms.
 [cfp "C222" "4.7u 16V X7R 10% (latch 2 sees a press after latch 1)" C0805 "BTN_F2" "GND"]
-[part "D115" "Device:D_Zener" "BZX384-B6V2 (U55 input, 1 of 2)" SOD323 #["1" "BTN_F2" "2" "GND"]]
-[part "D116" "Device:D_Zener" "BZX384-B6V2 (U55 input, 2 of 2)" SOD323 #["1" "BTN_F2" "2" "GND"]]
+[part "D115" "Device:D_Zener" "MMSZ5232BT1G 5.6V (U55 input, 1 of 2)" "Diode_SMD:D_SOD-123" #["1" "BTN_F2" "2" "GND"]]
+[part "D116" "Device:D_Zener" "MMSZ5232BT1G 5.6V (U55 input, 2 of 2)" "Diode_SMD:D_SOD-123" #["1" "BTN_F2" "2" "GND"]]
 [c "C197" "100n 16V" "+3V3L" "GND"]
 ;; Fed from +5V_BK, the converter's own 5 V BEFORE the USB changeover (coordinator 2026-12-22): 5 V lost = contact 2 reads open = latch 2 stops, even with
 ;; a USB cable keeping the logic alive. +5V_BK too high: pressing still takes STOP2_NC to 0 V (kore 2026-12-22).
@@ -642,11 +652,11 @@
 [part "U48" "74xGxx:74AUP1G74" "SN74LVC1G74DCUR (second STOP latch)" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
   #["1" "STOP_ARM2" "2" "ARM2_D" "7" "+3V3L" "6" "STOP2_CLRB" "5" "ARM2_Q" "3" "ARM2_QN" "8" "+3V3L" "4" "GND"]]
 ;; D comes from +3V3, not +3V3L: if only +3V3 dies, BTN_F falls and U55 makes an arm edge. With D low that edge stops instead of arming (audit).
-[rhv "R311" "47k (latch 2 arms only with +3V3)" "+3V3" "ARM2_D"]
+[rhv "R311" "22k (latch 2 arms only with +3V3; U48 leaks up to 5 uA)" "+3V3" "ARM2_D"]
 [r "R312" "412k 1% (+3V3 too low, top)" "ARM2_D" "WCH_LO"]
 [r "R329" "84.5k 1% (+3V3 too low, bottom)" "WCH_LO" "GND"]
-[part "D117" "Device:D_Zener" "BZX384-B6V2 (U48 D input, 1 of 2)" SOD323 #["1" "ARM2_D" "2" "GND"]]
-[part "D118" "Device:D_Zener" "BZX384-B6V2 (U48 D input, 2 of 2)" SOD323 #["1" "ARM2_D" "2" "GND"]]
+[part "D117" "Device:D_Zener" "MMSZ5232BT1G 5.6V (U48 D input, 1 of 2)" "Diode_SMD:D_SOD-123" #["1" "ARM2_D" "2" "GND"]]
+[part "D118" "Device:D_Zener" "MMSZ5232BT1G 5.6V (U48 D input, 2 of 2)" "Diode_SMD:D_SOD-123" #["1" "ARM2_D" "2" "GND"]]
 [c "C184" "100n 16V" "+3V3L" "GND"]
 ;; Schmitt buffer: C185 rises slowly and U48's inputs need fast edges (audit). D78 sits before it, so the self-test covers it.
 [part "U51" "74xGxx:74LVC1G17" "SN74LVC1G17DCKR (squares up STOP2_CLR)" "Package_TO_SOT_SMD:SOT-353_SC-70-5" #["2" "STOP2_CLR" "4" "STOP2_CLRB" "5" "+3V3L" "3" "GND"]]
@@ -707,8 +717,8 @@
 [rhv "R181" "28.0k 0.1% (contact 2 readback, processor side)" "STOP_RB2" "STOP_R2"]
 [r "R336" "19.1k 0.1% (contact 2 readback, contact side)" "STOP2_NC" "STOP_RB2"]
 ;; 58 V out of a dead processor pin: held at 6.3 V here, so U51 sees at most 0.5 V with the button pressed (needs under 0.99). Before, it could hold contact 2 closed.
-[part "D120" "Device:D_Zener" "BZX384-B6V2 (readback, 1 of 2)" SOD323 #["1" "STOP_RB2" "2" "GND"]]
-[part "D121" "Device:D_Zener" "BZX384-B6V2 (readback, 2 of 2)" SOD323 #["1" "STOP_RB2" "2" "GND"]]
+[part "D120" "Device:D_Zener" "MMSZ5232BT1G 5.6V (readback, 1 of 2)" "Diode_SMD:D_SOD-123" #["1" "STOP_RB2" "2" "GND"]]
+[part "D121" "Device:D_Zener" "MMSZ5232BT1G 5.6V (readback, 2 of 2)" "Diode_SMD:D_SOD-123" #["1" "STOP_RB2" "2" "GND"]]
 [r "R267" "33k 0.1% (divider)" "STOP_R1" "GND"]
 [r "R268" "33k 0.1% (divider)" "STOP_R2" "GND"]
 ;; 0.43 ms at the pins: a 48 V touch peaks for about 0.16 ms until kore's fuse opens (kore 2026-12-22). Not in the latches' path.
@@ -770,7 +780,8 @@
 ;; KILL_R low proves Q6 or Q52 conducts, whichever latch is being tested; VBUS48 falling no longer proves it.
 [r "R184" "100k" "+3V3" "STOP_KILL"]
 ;; +3V3 at 58 V: up to 40 mA through the port enables. Held at 6.3 V here, so Q6, Q52 and the diodes stay inside their 30 V. Shorted = stop. A press needs only Q52.
-[part "D114" "Device:D_Zener" "BZX384-B6V2 (30 V parts on STOP_KILL)" SOD323 #["1" "STOP_KILL" "2" "GND"]]
+[part "D114" "Device:D_Zener" "BZX384-B6V2 (30 V parts on STOP_KILL, 1 of 2)" SOD323 #["1" "STOP_KILL" "2" "GND"]]
+[part "D143" "Device:D_Zener" "BZX384-B6V2 (30 V parts on STOP_KILL, 2 of 2: an open one stays hidden)" SOD323 #["1" "STOP_KILL" "2" "GND"]]
 [r "R185" "100k (readback)" "STOP_KILL" "KILL_R"]
 
 
@@ -969,7 +980,7 @@
 ;; HCAN_GND goes ONLY to U31, U62, their capacitors, C228 and R337. Pack voltage then finds 30k to nerv's ground: 1.9 mA, under 0.1 W in a dead chip. No fuse, no clamp:
 ;; nothing on these lines may conduct to nerv's ground below 70 V. Copper of the two sides at least 2 mm apart, on every layer (coordinator 2026-12-22; audit has to confirm it), and none at all under U62.
 ;; U31 has no standby pin; nerv's CAN_STBY doesn't reach it. +5V: 50 mA with no load, about 125 mA while sending a dominant bit, 245 mA with a shorted output (TI).
-[part "U31" "nerv:ISO1042DWV" "ISO1042DWVR (isolated CAN to the pack)" "Package_SO:SOIC-8_7.5x5.85mm_P1.27mm"
+[part "U31" "nerv:ISO1042DWV" "ISO1042DWVR (isolated CAN to the pack)" "nerv:TI_DWV0008A_SOIC-8W_9.1mm"
   #["1" "+3V3" "2" "U20_TXCAN" "3" "U20_RXCAN" "4" "GND" "8" "HCAN_5V" "7" "HART_CANH" "6" "HART_CANL" "5" "HCAN_GND"]]
 [c "C93" "100n 16V (U31 logic side)" "+3V3" "GND"]
 [c "C229" "100n 16V (U31 bus side)" "HCAN_5V" "HCAN_GND"]
@@ -1155,6 +1166,7 @@
 [c "C244" "10n 50V X7R (U64 slew)" "U64_SR" "GND"]
 [cfp "C245" "100u 10V X5R CL32A107MPVNNN" C1210 "+5VP" "GND"]
 [cfp "C246" "100u 10V X5R CL32A107MPVNNN" C1210 "+5VP" "GND"]
+[cfp "C249" "100u 10V X5R CL32A107MPVNNN" C1210 "+5VP" "GND"]
 [flag "PF24" "+5VP"]
 [part "U56" "nerv:TPS2553DBV" "TPS2553DBVR (panel 5 V, 0.53-0.66 A limit; 1 IN 2 GND 3 EN 4 FAULT 5 ILIM 6 OUT)" "Package_TO_SOT_SMD:SOT-23-6" #["1" "+5VP" "2" "GND" "3" "PNL_EN" "4" "PNL_FLT" "5" "PNL_ILIM" "6" "PANEL_5V"]]
 [r "R317" "220k (panel waits for the 5 V)" "+5V" "PNL_EN"]
@@ -1261,7 +1273,7 @@
   #["R263" "panel 5 V current limit, 0.53-0.66 A"]
   #["R180" "stop contact 1 reading"]
   #["R181" "stop contact 2 reading"]
-  #["R198" "button filter, 47 ms: bounce cannot arm"]
+  #["R198" "button filter, 48 ms: bounce cannot arm"]
   #["C187" "same"]
   #["R200" "logic supply fault current"]
   #["RS1" "every input breaker current limit, and the current meter: 1 mOhm shunt"]
@@ -1471,6 +1483,7 @@
   #["R326" "stop parts behind a dead processor"]
   #["R327" "stop parts behind a dead U4"]
   #["D114" "30 V parts on STOP_KILL"]
+  #["D143" "same"]
   #["R328" "stop parts behind a dead U53"]
   #["D115" "latch 2 clock behind a wrecked +3V3"]
   #["D116" "same"]
@@ -1505,6 +1518,7 @@
   #["C244" "U64 ramp"]
   #["C245" "panel 5 V peak when U63 shorts"]
   #["C246" "same"]
+  #["C249" "same"]
   #["R355" "port test current"]
   #["R384" "same"]
   #["R385" "same, port 5"]

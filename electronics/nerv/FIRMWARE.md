@@ -412,6 +412,7 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
      3. **Port 5, before it is switched on:** `PT_ON` high, it must rise. It has its own branch, which a stop doesn't switch off.
      4. **After both latches are armed, every port still off:** `PT_ON` high. Each port must first read low, rise above 10 V at a plausible speed (twice as fast = a shorted resistor), and fall again after `PT_ON` goes low.
      5. High before the test, no rise, or no fall: that port stays off until a new arming, with a message. **Never run it on a port that is on, and never use it to call such a port safe.**
+   - **For the service notes: a port plug can carry the pack's voltage after a stop** if both switches of the source are stuck. Measure before touching.
    - **What it can't see:** a short that lets the port rise above 10 V, and any short that appears later. So, **after closing, one port at a time: current above standby = port off** (coordinator 2026-12-22). The same check at every standstill with the motors commanded to zero. The limit is conservative until rose has measured the standby current of each motor type. This is against heat only; no stop depends on it.
    - **While the other ports are on,** a port that is switched off must read near 0 V. Voltage there: fault, no new arming.
 4. Each limb diode: with ports off and the brake bus charged, every limb output must read near 0 V (not shorted). With one port on at a time, a brake pulse must draw current through that port (not open).
@@ -487,9 +488,10 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
 31. **Panel plugged in without its 5 V** (kore), hot and cold, button released and pressed: `BTN_PWR` must stay at 2.5 V or more when released (kore, calculated with 3.3 V at 3.0 V), and `U50` must never read a press nobody made.
     - *Proposed* (kore): a sit that started because the panel was lost is finished even if the panel comes back.
     - Also measure `BTN_F` and `BTN_F2`, on a **hot** board (audit, kore).
+    - **Voltage watch** (next board): `TP3` and `TP4` test only its "too high" half. **The "+3V3 too low" half has no test point:** lower `+3V3` on the bench and check that latch 2 stops and stays stopped.
 32. **Port test source** (next board), with a real motor of every type connected, at 36, 50 and 58 V:
     - **After every kind of stop** each motor port must read near 0 V, also with `PT_ON` held high.
-    - **Both source switches bridged:** the motor must neither move nor hold. Measure voltage and current at the plug; expected at most the pack's voltage and 27 mA.
+    - **Both source switches bridged:** the motor must neither move nor hold, also when it gets a command on CAN (audit). Measure voltage and current at the plug; expected at most the pack's voltage and 27 mA.
     - **A resistor of 100, 250, 500 and 1000 ohm on each port:** note which ones the test refuses at 36 and at 58 V.
 33. **Nod near its ends** (gryp): force on a finger dummy, first touch and held, robot upright and leaning, ring new and worn. Below 50 N.
 
