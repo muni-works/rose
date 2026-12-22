@@ -38,6 +38,17 @@
 - **No play in the latch:** a switch open for more than 30 ms while walking drops the robot.
 - **The latch still opens only when the robot sits.** The rest is for when somebody gets past it. The pack can't warn a walking robot in time: a sit takes up to 16 s.
 
+**Requirement for plug, latch and frame: no brief breaks (Coordinator, 2026-12-22).** Nothing chosen, nothing tested.
+
+Why: signal contacts open for 0.28 to 0.39 ms or longer switch the pack off for good, and a power contact that opens for 0.1 ms or more gives a surge that can stop the robot. Both drop it. "Momentary" means up to 0.28 ms.
+
+- **In a shake and drop test no signal contact opens for more than 0.1 ms, no power contact for more than 20 µs.**
+- **Prefer a plug whose sheet states such a test,** often 1 µs, with the vibration and shock it was done at.
+- **Test it as it will be used:** contacts worn by the planned number of swaps, the pack's real weight on it, dust, moisture. A new plug on the bench proves little.
+- **Frame and latch carry the pack's weight, never the contacts.**
+- **At least two power contacts in parallel per pole,** spaced so that one jolt doesn't open both. Each has to carry the full current alone for as long as the other is open. The maker has to allow sharing. One that stays open goes unnoticed, so it's measured at every service (`battery/SERVICE.md`, step 3). nerv shows with multisim that a break of one alone does nothing.
+- **Open, audit: ignoring a signal break for 2 ms while the latch still says "closed".** By hand it isn't clean: with the latch broken, a pull at 1 m/s parts the power contacts 1.9 ms after the signals, at 2 m/s after 0.95. Until audit says otherwise it stays at 0.28 ms.
+
 **Wear and shaking**
 - 200 matings is Amphenol's figure for this family. What wears is the gold on both halves; after that the resistance rises and the contact gets warm. Everyday charging goes over its own socket, so only swaps count.
 - **Both halves have to be replaceable:** on the robot a floating panel part on cables (Amphenol lists such), on the pack a small board of its own with the two soldered leads, not this board. The pack counts its matings through `S3` and warns from 150.
