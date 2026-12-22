@@ -119,7 +119,7 @@ Decided by the coordinator: hart's charger moves here, because hart's board does
 
 **Three ways to stop it, none needs the Orin**
 1. **`U36` opens `U48`:** no fresh message from the pack, wrong temperature, "full".
-2. **The pack's own line** (contact 5 of `J14`) sets the current. Dead pack or cut wire: off. The pull-down is 44.8 kΩ now, hart works its levels out again.
+2. **The pack's own line** (contact 5 of `J14`) sets the current. Dead pack or cut wire: off. The pull-down is 44.8 kΩ now. hart gets its own divider, so it may change later, but not under 30 kΩ.
 3. **`U54` (TPS3701), without any program:** `VBAT` over 10.81 to 11.05 V for about 1 ms opens `U48`. hart's own limit is 11.07 V. **It stays off** until `U36` lets go of `CHG2_ON`, or a new start.
 
 **Who releases `U54`, and how often (audit):** `U36` only, with a fresh message from the pack and the pack's line off, three times at most, then a person. A pack that drops out while charging is expected to trip it, because the charger can't stop within microseconds. That does no harm, the head runs on from the neck.
@@ -133,7 +133,7 @@ Decided by the coordinator: hart's charger moves here, because hart's board does
 | `R1099` shorted, or one of the lower two open | reads too high: off, or 6 V at most | |
 | `R1102` shorted, or `R1103` open | asks for up to 3 A | `U48`, 1.49 A at 7.5 V |
 | `R1102` open, or `R1103` shorted | off | |
-| **`R1098` (40 mΩ) shorted** | charger sees no current, `U48` alone limits: **up to about 1.9 A into a pack at 5.9 V** (audit) | hart takes the line away after 5 s. **hart has to accept those 5 s** |
+| **`R1098` (40 mΩ) shorted** | charger sees no current, `U48` alone limits: **up to about 1.9 A into a pack at 5.9 V** (audit) | hart takes the line away after 5 s, and accepts those 5 s: under 3 mAh, the cell's sheet allows 4 A |
 | `R1104` to `R1107`, any one | off, or opens a little earlier or later. At most 2.5 V on a pin that takes 7 V | |
 | `D66` shorted | charges as before. With `Q1` shorted as well, 21.5 V on pins that take 20 V | nobody notices, two faults |
 | `U54`, `D68` dead, `R1112` or `R1113` open, `R1114` or `R1115` shorted | charges as before | the test below, at every charge start |
