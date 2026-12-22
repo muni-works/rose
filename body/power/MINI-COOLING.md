@@ -38,6 +38,10 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
 
 **How long both arms may stay out with RS02 and 0.35 kg: 1 minute,** lymb's limit from the motor's windings. The rails alone would take about 10 minutes to reach 75 C. After that the robot lowers its arms; it doesn't switch them off.
 
+**Suspended until the blower is chosen (coordinator, 2026-12-22):** the rule below assumes 5 CFM, and no blower for that has been found yet.
+
+**In any case, a limit in software:** the time the arms may stay out, and how hard they may hold, follow the measured motor temperature and go down when a motor gets too warm. That also has to work with a dead blower. The arms are lowered, never switched off. Not written yet.
+
 **Again and again: 1 minute out, then 4 minutes down.** By this sum the rails then swing between about 54 and 57 C. With 1 out and 3 down they peak at 59, just under lymb's 60. Up to about 60 % of the time out would still keep gryp's plate at 75 C, but not the shoulder motors. Not checked: whether the windings cool enough in 4 minutes, the pack's own limit, and how much hotter the rail is right at the motor.
 
 ## Limits
@@ -59,11 +63,24 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
   | | At 2 CFM | Flow needed to stay at 50 C |
   |---|---:|---:|
   | Walking, arms hanging | 52 to 61 C | 2.3 to 3.4 CFM |
-  | 0.35 kg each, 1 minute out, 4 down, RS02 | 58 to 71 C | 3.7 to 4.8 CFM |
+  | 0.35 kg each, 1 minute out, 4 down (suspended), RS02 | 58 to 71 C | 3.7 to 4.8 CFM |
   | Both arms straight out, empty, for long, RS02 | 70 to 90 C | 6.3 to 7.4 CFM |
 
-  50 C is the limit for air at the shoulder motors. They sit partway along the path, so they see somewhat less than these numbers. **Until a stronger blower or a second one is found, plan on 5 CFM and don't rely on the 1 minute out, 4 down rule in a warm room.**
-- Quiet matters: about 29 dB(A) at 1 m or less, because of the head's microphones. One or a few fixed speeds, slow changes.
+  50 C is the limit for air at the shoulder motors. They sit partway along the path, so they see somewhat less than these numbers. **So the plan stays at 5 CFM, and the blower's type is open again.**
+- **Best so far: two blowers of this size, one above the other in the slot, with speed control.** Not chosen, nothing ordered. The chest's resistance at 5 CFM is guessed at 20 to 43 Pa, mostly from the outlet and a dusty filter. Expected flow with that resistance and only 5 mm of room in front of the inlet:
+
+  | Pair | Flow | Noise, both | Needs |
+  |---|---:|---:|---|
+  | [Sunon MF50151V1](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/5342/Sunon_DC_Brushless_Fan__26_Blower__240_E_-2487579[1].pdf), full speed | 5.2 to 6.1 CFM | 43 dB(A) | 12 V, 0.10 A each |
+  | the same at about 3000 rpm (figures of its slow sister V3) | 2.7 to 3.3 CFM | 26 dB(A) | 12 V, about 0.03 A each |
+  | [Same Sky CBM-5015BF-055-391-22](https://www.sameskydevices.com/product/thermal-management/dc-fans/centrifugal-blowers/cbm-5015bf-055-391-22), full speed | 4.5 to 5.1 CFM | 42 dB(A) | 5 V, 0.30 A each |
+
+  - The pair's noise is one blower's figure plus 3. The flow curves are taken as straight lines.
+  - **No single blower that fits reaches 5 CFM.** The strongest gives 4.0 to 4.3 at 42 dB(A).
+  - **With one dead, air runs back through it:** only about 2 CFM is left. With a light flap on each outlet it's about 3.3.
+  - Not checked: room for the second one next to the shoulder motor's screws and wires; whether the Sunon comes with speed control and a speed signal; its sheet is an old one.
+- **A bigger outlet helps for free:** it causes about half of the resistance.
+- Quiet matters while standing or sitting: about 29 dB(A) at 1 m, because of the head's microphones. It may be louder when walking or holding something. So it needs speed control: a few fixed speeds, slow changes.
 - Current: 0.14 A at 5 V at most, running and starting (nerv). Needed from the maker's sheet: current at 5.25 V and at start, highest voltage, flow against pressure.
 - Slots: 5 mm wide at most, with a lip and a coarse filter, and nothing live straight below. Closed at the back, where the head's warm air comes out.
 

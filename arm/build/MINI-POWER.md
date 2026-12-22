@@ -166,7 +166,7 @@ Scaled from RobStride's stall table (manual 260713, p. 10). **Rough, not measure
 - **These times are optimistic for us:** RobStride's plate is far heavier than our rails, which warm up in minutes.
 - **The rule with an RS02 at J1, until it's measured (coordinator, 2026-12-22):**
   - **Only while the robot hangs in its support or the arm is on the bench,** because of the sudden sit.
-  - Straight out with 0.35 kg for **at most 1 minute** at a time, and only starting with the mount below 60 °C. Keep the mount below 60 °C if an empty arm has to stay out.
+  - Straight out with 0.35 kg for **at most 1 minute** at a time, and only starting with the mount below 60 °C. Keep the mount below 60 °C if an empty arm has to stay out. **Repeating it, 1 minute out and 4 down, is suspended until the chest blower is chosen** ([why](../../body/power/MINI-COOLING.md)); until then the measured motor temperature decides.
   - **The controller lowers the arm by itself, in time,** and keeps it down until the mount is cool again. It doesn't wait for a person.
   - **It must never run into RobStride's cut-off,** because then the arm drops.
   - Not written yet: no controller does this.
