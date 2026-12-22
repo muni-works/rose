@@ -92,13 +92,27 @@ The stop chain doesn't use this 5 V (audit read it in nerv's Loon). By nerv's pl
 - **Size:** about 420 mm² of parts, 530 to 570 with the 48 V limiter, surge clamp and crowbar. nerv's estimate was 34 x 34 mm on one side for 520, so **it's tight;** small parts may have to go on the back. Settled only by the layout. Planned: 2 holes for M2.5. The limit is 38 x 38 mm.
 - **Height: about 13 mm with the board,** 1 mm more than nerv estimated. **rose agrees** (box check, no tolerances counted). About 10 mm of air then stay to the chest's skin; they stay free, no cables over the module.
 - **Place (rose):** upright, left of nerv, above the battery plug, both plugs on the top edge, 15 mm for plug and bend. The room is 38 mm wide and 53 high, 4 mm to spare each way. **Limit: not further left than y 58, and not above z 231 with the plugs** (rose's coordinates), because the new shoulder spring starts there.
-- **Heat, estimated:** 0.5 to 0.6 W running, about 0.8 W at the panel limiter's highest current, 0.1 W of it in the 48 V limiter. nerv checks it with the blowers stopped. The module's case may reach 100 °C. **It sits right under the shoulder motor, and how warm the air gets there isn't known.** It has to stay cool enough with the blowers stopped, so no moving air is counted on. Traco rates it for natural convection, about 0.1 m/s.
+- **Heat, estimated:** 0.5 to 0.6 W running, about 0.8 W at the panel limiter's highest current, 0.1 W of it in the 48 V limiter. nerv checks it with the blowers stopped. The module's case may reach 100 °C.
+- **Air at the place with both blowers dead: plan with 85 °C** (rose, a guess; up to about 95 right under the shoulder motor if nerv's load steps don't work). No moving air is counted on.
+
+What the module may give in still air (0.1 m/s), read by eye from Traco's curve for this model: full load up to about 68 °C, then falling in a straight line to nothing at 100 °C. The sheet's 84 °C holds only with moving air.
+
+| Panel | Load | Air up to about |
+|---|---|---|
+| Both blowers switched off, lights and chips only | about 0.07 A | 98 °C |
+| Normal, both running | 0.35 A | 90 °C |
+| Both blowers stuck, at their limiters | 0.48 A | 87 °C |
+| At the panel limiter's highest current | 0.66 A | 82 °C |
+
+**So 85 °C is enough on paper, with little margin while both blowers are stuck. At 95 °C the blowers must be off.** *Proposed to nerv:* a blower that doesn't turn after its three tries stays off. The panel with its warning light and sound then keeps working up to about 98 °C. The heat switch must sit above all of this, or it takes the warning away in a hot chest.
 
 ## Open
 
 - [ ] nerv: surges at the tap, time until the bus is empty, `F4` 0.5 A and `R339` 10 ohm, heat, panel off and on without `PNL_EN`, does `BTN_PWR` take 5.5 V
 - [ ] rose: no plastic close to the board and the battery plug below it
-- [ ] rose, nerv: highest air temperature at the place, blowers stopped
+- [ ] rose: measure the air at the place, blowers stopped (sensor planned in the chest's bench test)
+- [ ] nerv: both blowers off when both don't turn
+- [ ] Traco's filter for class B uses 4.7 uF capacitors at the input, more than the 2.2 uF planned. Only behind the 48 V limiter, if at all
 - [ ] audit: 48 V limiter and heat switch, crowbar
 - [ ] Question for Traco, not sent, Cam decides: what does the output do if regulation fails, and how much power does a shorted module draw?
 - [ ] nogn: the head speaks when the panel is gone
@@ -107,4 +121,4 @@ The stop chain doesn't use this 5 V (audit read it in nerv's Loon). By nerv's pl
 - [ ] Buzzer that sounds with the pack gone: not planned here, there may be room on the back
 - [ ] After audit's yes: source in Loon in this folder, then the row for `U63` in `CONVERTER_FAULTS.md` changes
 
-Sources: Traco TMR 6WI (8 Oct 2026), TEN 8WI; TI TPS2553, TPS25947 (SLVSFC9C), LM5069; nerv's `SECOND_BOARD.md`, `VALUES.md` and `nerv.loon` on `nerv-power-copper`; brake's `BRAKE.md` on `claude/brake-board`.
+Sources: Traco TMR 6WI (8 Oct 2026), its characteristic curves (page 11) and EMC note, TEN 8WI; TI TPS2553, TPS25947 (SLVSFC9C), LM5069; nerv's `SECOND_BOARD.md`, `VALUES.md` and `nerv.loon` on `nerv-power-copper`; brake's `BRAKE.md` on `claude/brake-board`.
