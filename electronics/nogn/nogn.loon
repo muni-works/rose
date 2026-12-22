@@ -49,7 +49,7 @@
     "131" "PCIE_RX0_N" "133" "PCIE_RX0_P" "134" "PCIE_TX0_N" "136" "PCIE_TX0_P" "137" "PCIE_RX1_N" "139" "PCIE_RX1_P"
     "140" "PCIE_TX1_N" "142" "PCIE_TX1_P" "148" "PCIE_TX2_N" "149" "PCIE_RX2_N" "150" "PCIE_TX2_P" "151" "PCIE_RX2_P"
     "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
-    "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_TOG"
+    "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_TOG" "205" "LATCH_TX" "233" "SHUTDOWN_REQ"
     "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "127" "DOCK_OFF" "128" "PD_IRQ"
     "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "130" "CHG_TOG" "228" "CHG_ON_1V8" "230" "CHG_PG_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
@@ -131,13 +131,15 @@
 
 ;; ======================================================================= rails from VSYS_OR (9-12.6 V)
 ;; Hold-off for the head pack's precharge (hart: at least 1 s, under 4 mA until then). TPS3760A015 (SBVS420A): UV,
-;; open drain, 0.8 V sense, 5 % hysteresis. R852/R853: off below 7.1 V, on above 7.5 V, over the converters' own cut-off.
+;; open drain, 0.8 V sense, 5 % hysteresis. R852/R853: R938 from +5V widens the gap (coordinator): starts at 10.3 V or more, stops under 7.15 V once +5V is up (9.8 V before that).
+;; Tolerance about 3 %. The gap has to cover an empty pack's rebound without load; the numbers are still to be agreed with hart.
 ;; Delay (Eq 1-3): 2.8 s typ; min 1.17 x 877k x 1.68 uF = 1.7 s with C850 10 % low and X7R at -15 %; max 3.9 s.
 ;; C850 needs about 5 % of the delay (0.15-0.2 s) with the rail down to discharge, or the next delay is short.
 [part "U23" "nxhat:TPS3760" "TPS3760A015DYYR" "nxhat:Texas_DYY0014A_SOT-23-THIN-14_4.2x2mm_P0.5mm"
   #["1" "VSYS_OR" "3" "HOLD_SNS" "6" "SYS_EN" "9" "HOLD_CTR" "8" "GND" "13" "GND"]]
 [r "R852" "78.7k 1%" "VSYS_OR" "HOLD_SNS"]
-[r "R853" "10k 1%" "HOLD_SNS" "GND"]
+[r "R853" "7.32k 1%" "HOLD_SNS" "GND"]
+[r "R938" "147k 1%" "+5V" "HOLD_SNS"]
 [cfp "C850" "2.2u 10V X7R" C0603 "HOLD_CTR" "GND"]
 [c "C852" "470n 10V" "SYS_EN" "GND"]   ;; covers U23's first 2 ms, before TI guarantees its output (audit)
 [c "C851" "100n 25V" "VSYS_OR" "GND"]
@@ -618,12 +620,11 @@
 [c "C895" "100p" "TSENS_H" "GND"]
 [part "U28" "Comparator:LM393" "TLV7042DGKR temperature cut" "Package_SO:VSSOP-8_3x3mm_P0.65mm"
   #["8" "TEMP_3V" "4" "GND" "3" "TSENS_H" "2" "TREF_HOT" "1" "TEMP_OK" "5" "TREF_OPEN" "6" "TSENS" "7" "TEMP_OK"]]
-[r "R893" "10k" "TEMP_3V" "TEMP_OK"]
+[r "R893" "4.7k" "TEMP_3V" "TEMP_OK"]   ;; feeds two gate dividers, 100k together
 ;; Under 1.6 V U28's output lets go and would read "cool" (audit). U33 holds TEMP_OK low until TEMP_3V has been over 2.25 V for 0.2 s; valid from 1.1 V.
 [part "U33" "Power_Supervisor:TPS3839DBZ" "TLV803ZDBZR 2.25 V, open drain" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "TEMP_OK" "3" "TEMP_3V"]]
 ;; The latch's "run" (SAFETY_LATCH.md): RUN_WAVE has to be a square wave of 0.3 to 1 kHz from LATCH_3V. C911 and D34 pump it into C912, R932 and C913 stop anything over about 10 kHz. RUN_OK reaches about 1.8 V
 ;; and falls within about 0.2 s once the wave stops. A single edge gives 0.35 V at most, too little for Q52 and Q53. Latch chip blank, missing, hung or stuck: off.
-;; RUN_WAVE has one pin until the latch chip is drawn. So as drawn the head can't start, on purpose.
 [r "R932" "4.7k" "RUN_WAVE" "RUN_LP"]
 [c "C913" "22n X7R" "RUN_LP" "GND"]
 [c "C911" "22n X7R" "RUN_LP" "RUN_PUMP"]
@@ -633,13 +634,64 @@
 [r "R933" "1M" "RUN_OK" "GND"]   ;; two, so one open resistor doesn't keep the head on
 [r "R931" "100k" "RUN_WAVE" "GND"]
 ;; Q40 feeds SYS_EN's divider only while TEMP_OK is high and RUN_OK is there.
-[part "Q40" "Transistor_FET:BSS84" "BSS84" "Package_TO_SOT_SMD:SOT-23" #["1" "SYS_PU_G" "2" "VSYS_OR" "3" "SYS_PU"]]
-[r "R894" "220k" "VSYS_OR" "SYS_PU_G"]
+[part "Q40" "Transistor_FET:BSS84" "BSS84" "Package_TO_SOT_SMD:SOT-23" #["1" "SYS_PU_G" "2" "SYS_MID" "3" "SYS_PU"]]
+;; Q54 in series with Q40, with its own gate parts, so one shorted part can't defeat the temperature cut. They carry only SYS_EN's 0.1 mA, not the head's current.
+[part "Q54" "Transistor_FET:BSS84" "BSS84" "Package_TO_SOT_SMD:SOT-23" #["1" "SYS_PU2_G" "2" "VSYS_OR" "3" "SYS_MID"]]
+[r "R936" "220k" "VSYS_OR" "SYS_PU2_G"]
+[r "R937" "100k" "SYS_PU2_G" "SYS_PU2_D"]
+[part "Q55" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP2_G" "2" "SYS2_RUN" "3" "SYS_PU2_D"]]
+[r "R939" "100k 1%" "TEMP_OK" "TEMP2_G"]
+[r "R940" "100k 1%" "TEMP2_G" "GND"]
+[part "Q56" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "LATCH_EN2" "2" "GND" "3" "SYS2_RUN"]]   ;; LATCH_EN2 low = off
+[r "R941" "100k" "LATCH_EN2" "GND"]
+;; Start test: the latch chip makes one switch at a time read "hot". These two can only pull toward "hot"
+[part "Q57" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "TEST_HOT1" "2" "GND" "3" "TEMP_G"]]
+[r "R958" "100k" "TEST_HOT1" "GND"]
+[part "Q58" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "TEST_HOT2" "2" "GND" "3" "TEMP2_G"]]
+[r "R959" "100k" "TEST_HOT2" "GND"]
+[r "R894" "220k" "SYS_MID" "SYS_PU_G"]
 [r "R895" "100k" "SYS_PU_G" "SYS_PU_D"]
 [part "Q41" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP_G" "2" "SYS_RUN" "3" "SYS_PU_D"]]
 [part "Q52" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "RUN_OK" "2" "GND" "3" "SYS_RUN"]]   ;; no RUN_OK = Q40 off = SYS_EN low: module, U6, U7 off
 [r "R927" "100k 1%" "TEMP_OK" "TEMP_G"]   ;; half of TEMP_OK: under 1.1 V, where U33 isn't specified, Q41 stays off
 [r "R928" "100k 1%" "TEMP_G" "GND"]   ;; gate at least 1.33 V when cool; 1 uA of gate leakage moves it by 0.05 V
+;; Latch chip U36, TI MSPM0L1306 (SLASEX0D). Rules, conditions and start test: SAFETY_LATCH.md. A blank one starts its bootloader, which uses PA0, PA1, PA22, PA23 and
+;; PA18: none of them makes the wave or LATCH_EN2, and PA23 high only forces "hot". All other pins are left without a drive until the program sets them, so R931 and R941 hold "off".
+;; Programming only through TP1 to TP5. The module gets one line, PA0 to its UART1 receive: it can listen, not send.
+[part "U36" "nxhat:MSPM0L1306DGS20" "MSPM0L1306SDGS20R" "Package_SO:Texas_DGS0020A_TSSOP-20_3x5.1mm_P0.5mm"
+  #["1" "L_VBAT" "2" "L_V48" "3" "L_VCORE" "4" "LATCH_TX" "5" "L_NRST" "6" "LATCH_3V" "7" "GND" "8" "TEST_HOT1" "9" "L_FAN" "10" "RUN_WAVE" "11" "LATCH_EN2"
+    "12" "L_VSYS" "13" "L_COOL" "14" "L_BSL" "15" "L_SWDIO" "16" "L_SWCLK" "17" "L_SYSPU" "18" "TEST_HOT2" "19" "L_SDREQ" "20" "L_VMOD"]]
+[c "C914" "100n" "LATCH_3V" "GND"]
+[c "C915" "470n 16V X7R" "L_VCORE" "GND"]
+[r "R934" "47k" "LATCH_3V" "L_NRST"]
+[c "C916" "10n" "L_NRST" "GND"]
+[r "R935" "100k" "L_BSL" "GND"]   ;; low = no bootloader on a programmed chip
+[r "R942" "10k" "+1V8" "LATCH_TX"]   ;; PA0 is open drain, so nothing feeds an unpowered module
+;; Analog inputs, each 1M over its lower resistor: 48 V reads 1.66 V at 51.6 V and 3.2 V at 100 V, the others 2.1 V at 12.6 V. The chip measures against its own reference.
+[part "R943" "Device:R" "1M 1%" R0805 #["1" "V48F" "2" "L_V48"]]
+[r "R944" "33.2k 1%" "L_V48" "GND"]
+[c "C917" "10n" "L_V48" "GND"]
+[r "R945" "1M 1%" "VBAT" "L_VBAT"]
+[r "R946" "200k 1%" "L_VBAT" "GND"]
+[c "C918" "10n" "L_VBAT" "GND"]
+[r "R947" "1M 1%" "VSYS_OR" "L_VSYS"]
+[r "R948" "200k 1%" "L_VSYS" "GND"]
+[c "C919" "10n" "L_VSYS" "GND"]
+[r "R949" "1M 1%" "VMOD" "L_VMOD"]
+[r "R950" "200k 1%" "L_VMOD" "GND"]
+[c "C920" "10n" "L_VMOD" "GND"]
+[r "R951" "1M 1%" "SYS_PU" "L_SYSPU"]   ;; start test of Q40 and Q54. No capacitor: it has to be read within 1 ms
+[r "R952" "200k 1%" "L_SYSPU" "GND"]
+[r "R953" "1M 1%" "SHUTDOWN_REQ" "L_SDREQ"]   ;; pulled up to VMOD inside the module, low = request. Counts only while VMOD is good
+[r "R954" "200k 1%" "L_SDREQ" "GND"]
+[r "R955" "100k" "TEMP_OK" "L_COOL"]
+[r "R956" "100k 1%" "FAN_DEAD" "L_FAN"]
+[r "R957" "130k 1%" "L_FAN" "GND"]   ;; 5.25 V gives 2.97 V
+[part "TP1" "Connector:TestPoint" "SWDIO" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "L_SWDIO"]]
+[part "TP2" "Connector:TestPoint" "SWCLK" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "L_SWCLK"]]
+[part "TP3" "Connector:TestPoint" "NRST" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "L_NRST"]]
+[part "TP4" "Connector:TestPoint" "LATCH_3V" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "LATCH_3V"]]
+[part "TP5" "Connector:TestPoint" "GND" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "GND"]]
 ;; Fan timer (SAFETY_LATCH.md), from +5V, so it only runs while the module can. A blocked fan twitches, so single pulses must not count:
 ;; each pulse puts a little charge on C900 and C906 (C896, D26), R897 drains it, and U31 holds U29 in reset only above 1.25 V, a steady 25-40 Hz or more.
 ;; Under that, Q14 goes high after 8192 clocks: 43 s, 40.3-50.8 s, plus up to 3 s for C900. 0.13-0.25 s later Q42 cuts SYS_EN. tools/fan_timer_model.rs
@@ -836,7 +888,7 @@
   #["R16" "its current limit, 7 A"] #["C15" "same"]
   #["L1" "its ripple and peak current"]
   #["R17" "level of its power-good signal"] #["R870" "same"]
-  #["R852" "pack hold-off: off under 7.1 V, on over 7.5 V"] #["R853" "same"]
+  #["R852" "start over 10.3 V, stop under 7.15 V"] #["R853" "same"] #["R938" "same"]
   #["C850" "pack hold-off time, 1.7 to 3.9 s"]
   #["C852" "keeps SYS_EN low until U23 works"]
   #["R854" "module supply's overvoltage trip, 13.5 to 15.4 V"] #["R855" "same"]
@@ -895,7 +947,9 @@
   #["R891" "temperature cut's restart, 48 to 50.5 C"] #["R892" "same"]
   #["C894" "temperature cut's filters"] #["C895" "same"]
   #["R893" "temperature cut's output level"]
-  #["R894" "Q40 off when hot or without supply"] #["R895" "same"]
+  #["R894" "Q40 off when hot or without supply"] #["R895" "same"] #["R936" "Q54 the same"] #["R937" "same"] #["R939" "same"] #["R940" "same"] #["R941" "Q54 off without the latch chip"]
+  #["R943" "48 V as the latch chip reads it"] #["R944" "same"] #["R945" "pack voltage, same"] #["R946" "same"] #["R947" "VSYS_OR, same"] #["R948" "same"] #["R949" "module supply, same"] #["R950" "same"]
+  #["R951" "start test level"] #["R952" "same"] #["R953" "shutdown request level"] #["R954" "same"] #["R956" "fan-stopped level at the latch chip"] #["R957" "same"] #["R934" "latch chip's reset time"] #["C916" "same"]
   #["R927" "Q41 off while the temperature chip's supply is too low"] #["R928" "same"]
   #["R896" "fan-turning detector's lowest speed, 750 to 1,200 rpm"] #["C896" "same"] #["R897" "same"] #["C900" "same"] #["R898" "same"] #["R902" "same"]
   #["C906" "fan timer's reset at power-up"] #["R926" "same"]
@@ -1732,6 +1786,50 @@
 [EcadPlace "C912" -148.00 -245.00 0.0]
 [EcadPlace "R930" -142.00 -245.00 0.0]
 [EcadPlace "R931" -136.00 -245.00 0.0]
+[EcadPlace "U36" -160.00 -262.00 0.0]
+[EcadPlace "Q54" -153.00 -262.00 0.0]
+[EcadPlace "Q55" -146.00 -262.00 0.0]
+[EcadPlace "Q56" -139.00 -262.00 0.0]
+[EcadPlace "R934" -132.00 -262.00 0.0]
+[EcadPlace "R935" -125.00 -262.00 0.0]
+[EcadPlace "R936" -118.00 -262.00 0.0]
+[EcadPlace "R937" -111.00 -262.00 0.0]
+[EcadPlace "R938" -104.00 -262.00 0.0]
+[EcadPlace "R939" -97.00 -262.00 0.0]
+[EcadPlace "R940" -90.00 -262.00 0.0]
+[EcadPlace "R941" -83.00 -262.00 0.0]
+[EcadPlace "R942" -76.00 -262.00 0.0]
+[EcadPlace "R943" -69.00 -262.00 0.0]
+[EcadPlace "R944" -160.00 -271.00 0.0]
+[EcadPlace "R945" -153.00 -271.00 0.0]
+[EcadPlace "R946" -146.00 -271.00 0.0]
+[EcadPlace "R947" -139.00 -271.00 0.0]
+[EcadPlace "R948" -132.00 -271.00 0.0]
+[EcadPlace "R949" -125.00 -271.00 0.0]
+[EcadPlace "R950" -118.00 -271.00 0.0]
+[EcadPlace "R951" -111.00 -271.00 0.0]
+[EcadPlace "R952" -104.00 -271.00 0.0]
+[EcadPlace "R953" -97.00 -271.00 0.0]
+[EcadPlace "R954" -90.00 -271.00 0.0]
+[EcadPlace "R955" -83.00 -271.00 0.0]
+[EcadPlace "R956" -76.00 -271.00 0.0]
+[EcadPlace "R957" -69.00 -271.00 0.0]
+[EcadPlace "C914" -160.00 -280.00 0.0]
+[EcadPlace "C915" -153.00 -280.00 0.0]
+[EcadPlace "C916" -146.00 -280.00 0.0]
+[EcadPlace "C917" -139.00 -280.00 0.0]
+[EcadPlace "C918" -132.00 -280.00 0.0]
+[EcadPlace "C919" -125.00 -280.00 0.0]
+[EcadPlace "C920" -118.00 -280.00 0.0]
+[EcadPlace "TP1" -111.00 -280.00 0.0]
+[EcadPlace "TP2" -104.00 -280.00 0.0]
+[EcadPlace "TP3" -97.00 -280.00 0.0]
+[EcadPlace "TP4" -90.00 -280.00 0.0]
+[EcadPlace "TP5" -83.00 -280.00 0.0]
+[EcadPlace "Q57" -160.00 -289.00 0.0]
+[EcadPlace "R958" -153.00 -289.00 0.0]
+[EcadPlace "Q58" -146.00 -289.00 0.0]
+[EcadPlace "R959" -139.00 -289.00 0.0]
 [EcadPlace "R932" -160.00 -252.00 0.0]
 [EcadPlace "C913" -154.00 -252.00 0.0]
 [EcadPlace "R933" -148.00 -252.00 0.0]

@@ -99,7 +99,7 @@ Whole-head load, steady voltage after a step **[C]**. The resistance covers the 
 | 34 W mode | 8.0 V, 6.3 A | 7.7 V, 6.6 A | **6.7 V, 7.6 A** |
 | 15 W mode | 8.5 V, 3.5 A | 8.3 V, 3.6 A | 7.9 V, 3.8 A |
 
-- **At 300 mΩ the head reboots in a loop.** `U23` switches off at 7.1 V, the pack recovers to 9 V, and the head starts again about 3 s later.
+- **At 300 mΩ the head reboots in a loop.** `U23` switches off at 7.15 V and the pack recovers to 9 V. Since 2026-12-22 it needs 10.3 V to start again, so that case no longer repeats. The latch chip also blocks it.
 - **The current also exceeds the pack's 5 A** (hart's notes) in every 34 W case above.
 
 ### When the pack runs low
@@ -151,7 +151,7 @@ These limits come from the 8 V rail and 5 A alone. The shutdown rule above is st
 
 1. **The mode follows the pack before the load does.** Software knows the pack's resting voltage and measures its resistance. It allows a mode only if the rail would stay above 8.0 V and the current within hart's limit. At 300 mΩ, 34 W would need 9.9 V at rest for the voltage alone.
 2. **A comparator on the rail, at about 8.6 V,** interrupts the module, which drops to 15 W at once. It catches what the estimate misses. The design guide shows no hardware throttle pin, so this last step is software.
-3. **No restart loop:** after a low-voltage switch-off the head must need a clearly higher voltage to start again: 0.3 V above the limit, see "When the pack runs low", or 48 V. `U23` alone can't do that, because its hysteresis is 5 %. This goes into the latch circuit.
+3. **No restart loop:** after a low-voltage switch-off the head must need a clearly higher voltage to start again: 0.3 V above the limit, see "When the pack runs low", or 48 V. `U23` now starts at 10.3 V and stops at 7.15 V, and the latch chip holds the rule.
 
 ### Heat without `U5`
 

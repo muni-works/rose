@@ -34,10 +34,18 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 16 | Charging an empty, sleeping pack | wakes, replies, charges | works without pressing the button, unless in ship mode |
 | 17 | 10-way pulled while charging | charge off at once | under 10 ms |
 | 18 | hart's charger on a weak source: 1 kΩ from 12 V and 20 V | may switch on and off | the pack still wakes and replies within 2 s |
-| 19 | Latch memory with 48 V and pack gone | 18 s | over 1 s, under 60 s, cold and hot |
+| 19 | Latch memory with 48 V and pack gone | 13 s at 85 °C, longer when cool | over 1 s, under 2 min, cold and hot |
 | 20 | Both fans blocked by hand for 5 min: pulses on the speed wire | short bursts | off after 40 to 54 s anyway |
 | 21 | `U26`: output against input while 48 V is unplugged, with and without a pack, at 0 and 25 °C | under 0.3 V | never over 0.3 V |
 | 22 | Longest gap between heartbeats: full load, a program restart, CAN errors, bus-off | 10 to 12 ms | never over 30 ms |
 | 23 | Longest gap in the module's own reports, same conditions | not known | sets the limit for "main computer is slow" |
 | 24 | Neck contacts with 20 AWG, 1.27 mm wire: crimp pull test | in Molex's range, under the recommended size | Molex's pull force |
 | 25 | Module temperature with the fan stopped, highest load, until the cut | not calculated; the module also protects itself | under NVIDIA's limit |
+| 26 | Fan blocked and the latch chip held in reset after a start: highest temperature over 30 min of repeated 43 s runs | the head can't start without the chip, so force `RUN_OK` and `LATCH_EN2` | the temperature cut acts before any part reaches its limit |
+| 27 | Latch chip blank, missing, held in reset | off | head never starts, `SYS_PU` 0 V |
+| 28 | Latch chip's clock stopped while running; `RUN_WAVE` held high, held low | off in 0.1 to 0.2 s | under 0.3 s |
+| 29 | Test programs that loop too fast, too slow, or skip the watchdog's start | reset, or no wave at all | head goes off, stays off |
+| 30 | `Q40`, `Q41`, `Q52`, `Q54`, `Q55`, `Q56` bridged one at a time | start refused | all six refused, and the reason reported |
+| 31 | `SYS_PU`, `SYS_EN` and the module's supply during a good start test, on 48 V and on the pack | 0 V | nothing over 0.3 V before the start |
+| 32 | `U23`: start and stop voltage, cold and hot; pack's rebound without load after an empty stop | 10.3 V, 7.15 V; rebound 0.85 V warm, up to 2 V cold | no repeated starts |
+| 33 | Dips of the latch chip's supply, 1 ms to 60 s, while on and while latched off | the reset table | never starts from a latched state |
