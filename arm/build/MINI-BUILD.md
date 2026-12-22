@@ -145,15 +145,31 @@ Thread locker (Loctite 243) on every screw into a motor.
 | J1's torque reading against a luggage scale, at about 2.4 and 5 N·m, slowly in and out | whether the motor itself can notice a missing ring in the stop (nerv) |
 | Input capacitance of an RS00, later an RS02, [at 3 V at most](#input-capacitance-of-a-motor) | nerv chooses the port transistors with it. **Until then no real motor on nerv's arm and leg ports** (coordinator): use another supply |
 
+### Fixed order for the one RS02
+**Not a preference** (coordinator, 2026-12-22). Each step only starts when the ones above it are done and written down. Mark the motor with a label that says which step it has reached.
+
+| | test | power |
+|---|---|---|
+| 1 | [input capacitance](#input-capacitance-of-a-motor) | 3 V at most |
+| 2 | friction, then [braking without power](BRAKE-TEST.md), runs a and b | none |
+| 3 | heat at J1, torque reading against the scale, brake runs a2, c and d | supply, **only after Cam's yes** |
+| 4 | [60 V test](BRAKE-TEST.md#the-60-v-test-a-second-motor-no-weight), first as the drive for the RS06, then as the tested motor | same |
+| 5 | **[sideways pull on the bearing](#sideways-pull-on-j1s-bearing), always last.** It may ruin the motor, and it gets opened afterwards | none |
+
+**The bearing test needs no supply and could be done early, but not with this motor.** Only a second RS02 would allow that. After step 5 the motor goes into no robot and drives no other test.
+
 ### Sideways pull on J1's bearing
 Not run, needs an RS02. **No power, no supply.** For the [107 mm stop](../study/arm-range/README.md#narrow-shoulder-where-the-end-stops-go).
 - **What it needs besides the motor:** a steel plate about 10 mm thick with the RS02's nine M3 holes, clamped to a solid bench. A steel stub on the output (six M4, three 4 mm pins) with a ball bearing on it, its middle 11 mm in front of the face, so the output can turn under load. A frame or a second plate to pull against, a threaded rod with a shackle, a **hanging scale for 300 kg**, a dial gauge that reads 0.01 mm, a luggage scale for the turning torque, a closed box.
 - **Before and after every step:** play at the stub, pushed both ways by hand with 50 N, and the torque it takes to turn the output slowly.
 - **Steps:** 300, 600, 900, 1,300 N, the last one 20 times (133 kg on the scale). Turn the output by 30° between pulls. Then 1,600 once (163 kg), then 2,200 once (224 kg).
-- **Passes if** play grew by at most 0.02 mm and the turning torque by at most 20 %, with no rough spot. Both limits are guesses. Rough or loose after 1,300 N: the stop can't be used with this bearing. Only after 2,200: it can, but the motor gets replaced after bare metal contact.
+- **Limits: play grown by at most 0.02 mm, turning torque by at most 20 %. Both are guesses,** RobStride gives nothing. A bearing can stay inside them and still be damaged. So they can only fail it, not pass it alone:
+  - **If it feels wrong, it has failed,** whatever the figures say: a rough or notchy spot, a click, a sound that wasn't there before, or a pull that changes as it turns. Turn it slowly by hand through at least three full turns before and after, the same person both times, and write down what they notice before looking at the figures.
+  - **If the figures pass and it feels right, the motor gets opened** and the bearing's tracks looked at under a magnifier. Dents or bright marks at the balls' spacing: failed. Only without them has it passed. The motor is used up then, which is one more reason for doing this last.
+  - Failed at 1,300 N or below: the stop can't be used with this bearing. Failed only after 1,600 or 2,200: it can, but the motor gets replaced after such a hit. To know which step did it, check by hand after each one.
 - **Nobody in line with the rod.** A rod under 2,200 N that lets go flies. Tighten it with a long key from the side.
 - **It pulls slowly, a fall hits within about a tenth of a second.** For dents in the balls' tracks that's close enough, by judgement, not by a source.
-- **Do it last with this motor.** Heat, brake and capacitance tests come first, because this one may ruin it. So one RS02 is enough for all of them, except as the drive in the 60 V test afterwards.
+- **Always the last test on that motor,** see the [fixed order](#fixed-order-for-the-one-rs02).
 
 ### Input capacitance of a motor
 Coordinator, 2026-12-22: at low voltage only, no bench supply. Not done yet.
