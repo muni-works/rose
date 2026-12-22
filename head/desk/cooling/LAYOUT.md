@@ -33,3 +33,23 @@ Largest box per side on the mini, wires' bend included in the length. 1.5 mm to 
 | With aged battery, 90 mOhm per cell | 21 C |
 
 The cell resistances are guesses until a real cell is measured.
+
+| Mini, 10 W mode, 25% less air | New battery | Aged battery |
+| --- | --- | --- |
+| Realistic load, 28 W with slow head motion | 32 C room | 26 C room |
+| Worst case, 39 W (nogn's 36 W and slow head motion) | 22 C room | 13 C room |
+
+## Getting the electronics into the mini shell
+
+`slide.rs` moves the spine, with motor, battery, board, heatsink and fan, up into the shell.
+
+- **Shell in #62: it doesn't go in.** The fan hits the two rear base posts at x -51 by 5 mm, and the chin stop by 3 mm.
+- **Trial shell, not committed:** no rear base posts, no chin stop, front spine posts at x 19.5. It goes in, but with only 0.2 mm at the rear corners of the base opening. Those corners need about 1.5 mm more.
+- The base would then be held at the back by the rear spine screws instead of its own two.
+- The pro hasn't been checked.
+
+## Shutdown
+
+- The computer that plans the body's motion sits in the head. If the head goes dark, the body can't finish a sit.
+- Shut down only after "done" from a sit. Wait for a confirmation at most 3 s.
+- Fan stopped: start the sit at once, cancel it if the fan comes back. Head off by 30 s, nogn's hardware cut at 40 s or later.
