@@ -59,6 +59,7 @@ export const parts: Part[] = [
   r('nerv upper plugs', .8, 'front', F + 14.6, F + 25.6, -42, -8, 209.5, 234.5),
   r('nerv battery plug', .8, 'front', F + 14.6, F + 25.6, 24, 74, 152, 175),
   r('nerv right plugs', .8, 'front', F + 14.6, F + 25.6, -71, -56, 133, 158),
+  r('nerv J23 plug, on the back', .8, 'front', F + 8.7, F + 13, -71, -56, 131, 142),
   r('waist plug', .8, 'front', F + 6, F + 13, 24, 49, 121.5, 138.5),
   r('charge switch board', .8, 'front', F + 13, F + 21, 31, 47, 93, 148),
   r('button and blower board', .8, 'front', F + 13, F + 25, 27, 65, 178, 231),

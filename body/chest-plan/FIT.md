@@ -26,6 +26,7 @@
 - **The right rail ends at the front plate, x 30, over its whole height.** nerv's board has parts and plug cables along that whole edge (`J5`, `J22`, and `J23` on the back at about z 131 to 142), and board and rail overlapped by 1 mm.
   - By hand (`rail.ts`), with the motor's hole: alone it yields at 0.4 kN sideways instead of 1.4. With the front plate screwed on as its edge the sum gives about 6 kN, **which only counts once the screws and the buckling of the 2 mm plate are calculated.**
   - Fore-aft it's 0.5 kN instead of 0.7, or 1.1 at 5 mm thickness. A closed rail, with the motor 7 mm further out, also gives 1.1.
+- **Room for those plugs:** 4.3 mm off the board and 15 mm past its edge for each of the three, cable bend included (nerv, from distributors, not measured). `J22`'s cable goes to the USB-C socket and mustn't be bent tighter. A real plug with its cable has to be measured before the frame is final.
 - **Capacitor 4 has to stay clear of those cables as well,** not only of the shoulder motor.
 
 ## Would another battery help? (sizes and times from hart, rough)
