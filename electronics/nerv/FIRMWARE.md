@@ -172,10 +172,11 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 ## Neck motors (with gryp and nogn) *proposed*
 - Tilt torque: clamp every command to **1.5 N·m**, and write the drive's own limit (`0x700B`) to 1.5 and read it back. Off at 2.0 N·m for 50 ms, 3.0 N·m for 10 ms, or no replies. The head can give way slowly with the body leaning about 75° forward, or 45° back looking fully down: a position error there is not a motor fault. Slow nods down while the body leans far forward.
 - **Turn motor (EL05), with gryp 2026-12-22, *proposed*:** position mode CSP (`run_mode` 5), `limit_spd` 3 rad/s, `limit_torque` 1.0 N·m, soft stop at 50° each way. Written and read back before every enable; everything is lost when port 6 loses power. **Own 5 ms cycle:** every write is answered with the speed. Above 4 rad/s in two readings in a row: `P6_ENM` low. That takes about 12 ms, calculated. The end stop has to survive a hung processor and a motor that ignores one of its limits by itself; gryp is designing it so that it gives way. **Bench:** are the limits kept if they are written before the enable, and what does the head do when the 100 ms CAN timeout strikes in CSP?
+- **Turn past 60°:** store it in flash and don't enable port 6 until a person confirms that the end stop was replaced (gryp). Normal is 50°, 57.5° by hand. nerv only sees it while it and the motor have power; otherwise only the wire over the stop, in `SEAT2`, shows it. **Open:** does the EL05 know its true angle after a power cycle?
 - `damper` (`0x702A`) read back as 0, `0x7028` read back as 2000, or don't enable.
 - E-stop: limp at once. Damping for up to 1.0 s only on a commanded stop, ending early after 200 ms below 0.1 rad/s.
 - **SEAT opens while running:** one open wire is enough to switch ports 5 and 6 off in hardware, and neither comes back by itself. nerv does the sit without the head, by the rules under "Head goes silent". **If the body already leans too far or has fallen: damping only, never the sit.**
-- **What opened it:** gryp puts the release button's lever in `SEAT1` and the bolt's tear wire in `SEAT2`; the strip has one wire along each edge. Store which opened first and what is open after 20 ms, and report the likely cause: only `SEAT1` = button, only `SEAT2` = bolt, both = lock turned, plug open or head off. A strip torn on one edge looks like the button or the bolt.
+- **What opened it:** gryp puts the release button's lever in `SEAT1` and the bolt's tear wire in `SEAT2`; the strip has one wire along each edge. Store which opened first and what is open after 20 ms, and report the likely cause: only `SEAT1` = button, only `SEAT2` = bolt or end stop (part broke, replace it), both = lock turned, plug open or head off. A strip torn on one edge looks like the button or the bolt.
 - **Every one of them** is stored in flash as "neck opened under power" and blocks arming, also after a power cycle, until a person confirms: "replace or check the shear pins and look at the chuk's claws".
 - **The head restarts by itself** (nogn): after a short contact break it tries again after about 1 s, a few times. That gives no control back. A sit that has started is finished, and a person must enable again. More than 3 returns within a minute: neck fault, no arming, port 5 stays on (*proposed*). Port 5's trips are above the 2.2-2.8 A of such a restart.
 - **Head's 48 V switch** (agreed with nogn 2026-12-22): if "48 V good" falls while `HEAD_EN` is high, **don't touch `HEAD_EN` for 20 s;** the head's switch retries by itself for about 15 s. Then one pulse: `HEAD_EN` low for **12 s**, then high. Under 10 s the head takes it for a loose contact and may ignore it. **One pulse only,** then stay off and report. **Never after a short on port 5** (its breaker tripped, or `P5_VS` didn't rise). More than three returns of "48 V good" in a minute = report a neck fault.
@@ -208,12 +209,23 @@ Without its own pack the head goes dark when the neck opens, and a controlled si
 - **Start walking** only with bits 0 and 1. The head works out the levels from hart's numbers; nerv has no table.
 - **Bit 0 or 2 lost while walking:** finish the step, feet side by side, controlled sit, own reason on the panel ("head battery too low", "head battery too cold", ...). No new step.
 - Walking comes back only when a person enables it again.
+- **Head's power** (nogn: walking only up to 47 W): nerv measures port 5 itself, `P5_IMON` x `P5_VS`, about +/-5 % (calculated: 23 to 33 mV at the shunt). Above **44 W** as a 1 s average for 5 s: no new step (*proposed*). It includes whatever the head takes to charge its pack.
 - Software on both sides. **The overhead support stays until bench test 25 has passed.**
 
-## Battery swap (with nogn and hart; the full sequence will be in nogn's `SWAP.md`) *proposed*
-1. nerv sends two bits: "motors off and sit finished" and "a person confirmed the support". There is no sensor for the support.
+**nerv's status for the head, every 100 ms, 8 bytes,** identifier `0x011` (*provisional*):
+
+| Byte | Content |
+|---|---|
+| 0 | bit 0: sit finished. Bit 1: motors off. Bit 2: a person confirmed the support. Bit 3: neck below 10 V. Bit 4: port 5 held off for a swap. Bit 5: neck didn't fall below 10 V within 3 s |
+| 1-2 / 3-4 | port 5 power in 0.1 W / voltage in 10 mV |
+| 5 / 6 / 7 | format version / sequence / checksum as in the heartbeat |
+
+"Sit finished" doesn't mean "motors off": the crouch still needs power. The head's own shutdown waits for "sit finished", 30 s at most.
+
+## Battery swap (with nogn and hart; the full sequence is in `electronics/nogn/SWAP.md`) *proposed*
+1. nerv sends "motors off" and "a person confirmed the support" (status message above). There is no sensor for the support.
 2. A person chooses "battery swap" and the head asks. nerv accepts only with both bits set. It **first stores "battery swap" so that it survives a restart of the processor,** then switches port 5 off.
-3. nerv reports "neck below 10 V" from `P5_VS`: about 1.1 s with nogn's 19.5 uF, calculated. Not after 3 s: report a fault, and the head doesn't tell the pack to switch off.
+3. nerv reports "neck below 10 V" from `P5_VS`: about 1.1 s with nogn's 19.5 uF, calculated. Not after 3 s: report a fault, and the head doesn't tell the pack to switch off. Port 5 then comes back only when a person asks for it.
 4. Port 5 stays off, with no restart pulse and no "head doesn't start", until a person starts it or the robot is switched off and on.
 - **Expected side effect:** without the head, port 6 goes off and the 60 s timer sets STOP.
 
@@ -318,6 +330,7 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
 13. **Dead short on `VBUS48`** with the full 1.0 uH battery lead: `VIN_F` at most 95 V, above 80 V for at most 10 us and above 60 V for at most 20 us, `Q2`/`Q3` unhurt.
 14. **Motor housings,** each type (lymb's list): unplugged, housing to minus, plus and both CAN pins, leads both ways round; output disc to housing at several angles; capacitance to minus; powered at 48 V through a current limit, voltage from housing to minus. No high-voltage test on a complete motor.
 15. **5 V cut-off (order gate, before the chips behind `U58` are fitted):** peak on `+5V_BK` at the capacitors with `U5` bridged from input to coil, at 54.8 V, with the coil at no load and at 1 A. Once with the capacitors at about 85 C, once at -10 C or colder. With the fast trip working, and without it if possible. **Above 5.7 V the chips aren't fitted.** An ordinary board should read about 5.2 V, at most 5.43 V (audit, calculated). Above 5.45 V: stop and recalculate, even though it's below 5.7 V. Also with `R23` lifted.
+    - Second step, only if the first passed: fit `U28` and `U56` alone and measure the peak at `J5` with kore's 100 uF. The panel's fan is only rated for 5.5 V.
     - Then, with the chips fitted: `TP1` to `TP2`. 5 V lost with a USB cable in: breaker and ports 1-4 and 6 must open. Every row of "Each supply alone", dying and coming back.
 16. **Plugs:** `J4`, `J5`, `J18` and `J20` with real parts, forced and turned round.
 17. **Stop readings:** `STOP_R1` and `STOP_R2` in every state of the table, hot and cold, and with 48 V on a wire through kore's lead board.
