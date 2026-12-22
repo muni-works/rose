@@ -205,7 +205,7 @@
 ;; ---- Heartbeat gone: both FETs go off without the processor or the AFE (Coordinator, 2026-12-22). NOT SIMULATED, values are for multisim to set.
 ;; The processor turns HEARTBEAT over once in every pass of its main loop (1 ms), after the checks have run. Never from a timer, PWM, PIO or DMA. Each edge
 ;; pumps a little charge into C68. U9 compares that with its own 0.4 V reference and holds Q15 off while SUP_H is over 1.0 V. A pin that stands still, high,
-;; low or open, lets C68 run empty: 0.25 to 0.6 s by hand, everything in. It needs at least 400 edges a second to stay up. A restart of the processor has to be shorter, or it cuts the head off.
+;; low or open, lets C68 run empty: 0.23 to 0.6 s by hand, everything in. It needs at least 400 edges a second to stay up. A restart of the processor has to be shorter, or it cuts the head off.
 ;; U9 lives on the pack (1.8 to 18 V), not on the 3.3 V, and lets go of Q15 if its own supply is missing.
 ;; Then the live output itself turns Q15 on through R72 and R82. It doesn't matter how high the gates stand. In normal running nothing hangs on the gates.
 ;; Q17 keeps Q15 on from the cells until the heartbeat is back.
@@ -249,17 +249,21 @@
 [part "D34" "Device:D_Zener" "5.6V BZT52C5V6S (+3V3_RAW too high)" "Diode_SMD:D_SOD-323" #["1" "+3V3_RAW" "2" "RAW_HI"]]
 [r "R80" "1k" "RAW_HI" "SUP_OVB"]
 [r "R81" "4.7k" "SUP_OVB" "GND"]
-;; Half-on FETs (Coordinator, 2026-12-22): a gate that stands too low, whatever the reason, makes Q2 hot. Q19 conducts while the discharge gate is 4 to 7 V or more
+;; Half-on FETs (Coordinator, 2026-12-22): a gate that stands too low, whatever the reason, makes Q2 hot. Q19 conducts while the discharge gate is 2.5 to 6 V or more
 ;; above the output (TI promises 8 V), and U9's other comparator then leaves the heartbeat alone. If not, it pulls the heartbeat's input down, and with the output
 ;; live the FETs go off within about 10 ms. It measures against the output itself, so a load step or a sagging pack can't set it off.
-;; After a trip the gate is low, so this would hold itself for good. An edge on GATE_ARM gives about 5 ms of grace: before each switching on, never otherwise.
-;; Only edges get through C74, so a stuck pin can't hold it off.
+;; After a trip the gate is low, so this would hold itself for good. A rising edge on GATE_ARM gives grace, about 3 ms more after the pin falls, at most about 17 ms
+;; while it stays high: before each switching on, never otherwise. D40 makes a pump of it, as in the heartbeat: a falling edge does nothing and pin 3 stays above 0 V.
+;; Two resistors in series, because one alone would put the gate's 20 V on pin 3 (7 V) if it shorts.
 [part "D39" "Device:D_Zener" "3.0V BZT52C3V0S (gate high enough)" "Diode_SMD:D_SOD-323" #["1" "DSG_GB" "2" "GOK_S"]]
 [part "Q19" "Transistor_FET:Q_PMOS_GSD" "ZXMP10A13F 100V P-ch (gate high enough)" "Package_TO_SOT_SMD:SOT-23" #["1" "VBAT_OUT" "2" "GOK_S" "3" "GOK_D"]]
-[r "R87" "2.2M" "GOK_D" "GOK_IN"]
+[r "R87" "1.1M" "GOK_D" "GOK_R"]
+[r "R90" "1.1M" "GOK_R" "GOK_IN"]
 [r "R88" "200k" "GOK_IN" "GND"]
-[r "R89" "220k" "GATE_ARM" "GOK_A"]
-[c "C74" "10n 50V X7R" "GOK_A" "GOK_IN"]
+[c "C75" "10n 50V X7R" "GOK_IN" "GND"]
+[r "R89" "2.2k" "GATE_ARM" "GOK_A"]
+[c "C74" "47n 25V X7R" "GOK_A" "GOK_P"]
+[part "D40" "Diode:BAV99" "BAV199-7-F low leakage (gate high enough, grace)" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "3" "GOK_P" "2" "GOK_IN"]]
 [part "Q18" "Transistor_BJT:Q_NPN_BEC" "MMBT5551 160V NPN (3.3 V too high)" "Package_TO_SOT_SMD:SOT-23" #["1" "SUP_OVB" "2" "GND" "3" "SUP_H"]]
 
 ;; Current sense differential + common-mode RC filter (BQ76952 §18.1)
@@ -605,7 +609,7 @@
   #["R2"  "every current limit: 2 mOhm shunt"]
   #["R58" "processor supply off in shutdown"] #["R59" "spikes at the processor supply's input, with C60; fault current if U7 shorts"]
   #["R62" "3.3 V cut-off at 3.5 V"] #["R63" "same"] #["C69" "cut-off lets go after its test"] #["C70" "same"] #["R67" "3.3 V peak while the cut-off opens"] #["R68" "cut-off's start-up test finds R62 open"]
-  #["R72" "FETs off without heartbeat: delay, with C67"] #["R82" "same"] #["C67" "same"] #["R76" "same: holding on"] #["R77" "same"] #["R78" "same"] #["R79" "same: how long after the last pulse"] #["R84" "same, and its threshold"] #["C68" "same"] #["R73" "same: at which output voltage"] #["R87" "FETs off when the gate is too low"] #["R88" "same"] #["R89" "same: grace while switching on"] #["C74" "same"] #["C71" "same"] #["C72" "same"]
+  #["R72" "FETs off without heartbeat: delay, with C67"] #["R82" "same"] #["C67" "same"] #["R76" "same: holding on"] #["R77" "same"] #["R78" "same"] #["R79" "same: how long after the last pulse"] #["R84" "same, and its threshold"] #["C68" "same"] #["R73" "same: at which output voltage"] #["R87" "FETs off when the gate is too low"] #["R90" "same"] #["C75" "same: delay and grace"] #["R88" "same"] #["R89" "same: grace while switching on"] #["C74" "same"] #["C71" "same"] #["C72" "same"]
   #["R74" "same: how hard the gates are pulled down"] #["R75" "same"] #["R80" "FETs off at 6.0 to 7.3 V on the 3.3 V line"] #["R81" "same"]
   #["R13" "short-circuit delay, with C14"] #["R14" "same"] #["C14" "same"]
   #["R16" "charge FET's speed"] #["R18" "discharge FET's turn-off"] #["R60" "same"] #["R61" "how fast the charger pins let go in a short"]

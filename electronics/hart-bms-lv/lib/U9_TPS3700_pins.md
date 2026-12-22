@@ -3,7 +3,7 @@
 - **Datasheet:** TI SBVS187G (February 2012, revised February 2019), section 5, DDC package, top view.
 - **Symbol:** `hart_bms:TPS3700`, ours. **Footprint:** KiCad `Package_TO_SOT_SMD:TSOT-23-6`.
 - **Drawn by:** hart worker, 2026-12-22.
-- **Checked by:** open. The land against TI's DDC drawing too.
+- **Checked by:** loon-sot, 2026-12-22, at `a244fdd2`. The land against TI's DDC drawing 4214841/E too: pads 3.6 mm outside to outside instead of 3.8, leads 3.05 mm at most.
 
 | pin and pad | datasheet name | function in the datasheet | our symbol | our net |
 |---|---|---|---|---|

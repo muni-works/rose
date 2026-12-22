@@ -444,7 +444,10 @@
 ;; ---- 5 V gone or too high: both FET banks go off without the processor, the AFE or any 5 V (Coordinator 2026-12-22). NOT SIMULATED YET.
 ;; While +5V is there, Q39 holds Q40 off. Without it R147 turns Q40 on from B_FUSED, and SUP_N goes low: it sets the own trip's latch through D42, so the
 ;; discharge FETs stay off even when the 5 V comes back, and holds the charge FETs off through D43 the way the overvoltage latch does.
-;; With +5V falling it acts between about 3.4 and 1.7 V, 0.2 ms later. With +5V_RAW above about 7.5 V Q38 does it at once.
+;; U12 (TPS3700, threshold 0.387 to 0.400 V falling) pulls SUP_H down as soon as +5V is under 3.89 to 4.05 V, and lets go at 4.09 V at most. FETs off while the
+;; short-circuit trip U10 still has its supply: without U12 it took until about 1.0 V, and a short in between failed (multisim). It has to have pulled by 3.5 V.
+;; Its output stays low down to 0.8 V, also under its own 1.7 V. C98 then holds for 0.26 ms or more, so the trip's latch is set before anything can come back.
+;; Without U12, +5V falling acts between about 3.4 and 1.7 V. With +5V_RAW above about 7.5 V Q38 does it at once.
 ;; It sets the latch every time the cells are joined, before the 5 V is up. FIRMWARE: outputs off and read back first, then TRIP_RST; and leave
 ;; the latch clear before shutdown, because set it draws 90 uA.
 ;; R147 / R148 take 19 uA for good. Q40's gate gets 5.3 V at 30 V, 14.5 V at the 82.4 V clamp (20 V allowed).
@@ -453,7 +456,11 @@
 [part "Q39" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (5 V is there)" SOT23 #["1" "SUP_H" "2" "B_NEG" "3" "SUP_G"]]
 [r "R149" "330k" "+5V" "SUP_H"]
 [r "R150" "470k" "SUP_H" "B_NEG"]
-[c "C98" "1n 50V" "SUP_H" "B_NEG"]
+[c "C98" "4.7n 50V X7R 10%" "SUP_H" "B_NEG"]
+[part "U12" "hart_bms:TPS3700" "TPS3700DDCR (5 V too low: FETs off)" "Package_TO_SOT_SMD:TSOT-23-6" #["1" "SUP_H" "2" "B_NEG" "3" "SUP_LOW" "4" "B_NEG" "5" "+5V"]]
+[r "R160" "316k 0.1%" "+5V" "SUP_LOW"]
+[r "R161" "34.8k 0.1%" "SUP_LOW" "B_NEG"]
+[c "C102" "100n 16V" "+5V" "B_NEG"]
 [part "Q40" "Transistor_FET:Q_NMOS_GSD" "BSS123 100V 0.17A (5 V gone: FETs off)" SOT23 #["1" "SUP_G" "2" "B_NEG" "3" "SUP_N"]]
 [part "D42" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "TRIP_N" "1" "SUP_N"]]
 [rfp "R151" "470k" R0603 "CHG_OFF" "SUP_CPD"]
@@ -755,7 +762,7 @@
   #["R91" "5 V buck's on-time"] #["R92" "5 V buck's output"] #["R93" "same"] #["R90" "buck's input spikes, fault current through F1"]
   #["R138" "5 V cut-off at 5.8 V"] #["R139" "same"] #["R143" "5 V peak while the cut-off opens"] #["R142" "cut-off's current limit"] #["C94" "cut-off's slow start"]
   #["R144" "5 V converter off when its feedback is lost"] #["R145" "same"] #["R146" "same"]
-  #["R147" "FETs off without 5 V"] #["R148" "same"] #["R149" "same: at which voltage"] #["R150" "same"] #["C98" "same: delay"] #["R151" "same, charge FETs"]
+  #["R147" "FETs off without 5 V"] #["R148" "same"] #["R149" "same: at which voltage"] #["R150" "same"] #["C98" "same: how long it stays off"] #["R160" "FETs off under 3.9 V on the 5 V"] #["R161" "same"] #["R151" "same, charge FETs"]
   #["R152" "FETs off when the 5 V is too high"] #["R153" "same"] #["R154" "cut-off's start-up test finds R138 open"]
   #["R98" "current from S3 into the board"] #["R53" "S3 reads unplugged when open"]
 ]]
