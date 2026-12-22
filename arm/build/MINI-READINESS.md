@@ -146,7 +146,7 @@ With an RS02 at J4, J3 becomes the next limit at about 0.6 kg after the gripper,
 
 **J1 as RS03:** 500 g more per arm on the torso side, and about $78 more per arm at Robotics Center's prices ($306 against $228, read 2026-12-22).
 What changes in the shoulder, from `shared/robstride.loon`:
-- **Size:** the body is 54.1 mm long instead of 41.5, and 107.2 mm across instead of 78.5. Each shoulder gets up to 12.6 mm wider, or the motor goes that much deeper into the chest. Rose has to check it against the neck column.
+- **Size:** the body is 54.1 mm long instead of 41.5, and 107.2 mm across instead of 78.5. **The shoulders get about 25 mm wider in total,** 12.6 mm per side. The motor can't go deeper into the chest instead: it would hit the neck plate by 5 to 10 mm and the pack by about 4 mm (rose, by hand, 2026-12-22). Not final until the chest is drawn; plugs, the motor's bracket and the shell aren't checked.
 - **Mount:** 8× M4 on 98 mm instead of 9× M3 on 73 mm, front only for both motors.
 - **Output:** 6× M4 on 30.36 mm, flush with the fixed ring around it, so part 2 needs a thin spacer. Its sketch already has both hole patterns.
 - **Cable:** XT30 for power and a separate GH1.25 plug for CAN, instead of one XT30(2+2).
