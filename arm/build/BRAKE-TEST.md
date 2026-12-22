@@ -76,5 +76,6 @@ Settled speed, read over the last 0.2 m:
 ## Can it be decided without a motor?
 **No.** Read 2026-12-22: RobStride's manuals and product page say nothing about reverse-polarity protection at the input or give a braking figure, and a search found no teardown and no measurement by anyone. The manuals do name the power transistors, and six plain transistors would let current back through. What sits between them and the plug isn't shown.
 **Two RS00 are already here (2026-12-22), and they can tell part of it without buying anything.** Runs a and b show whether an RS00's input lets current through without power, and how hard it brakes. That counts for J4, and for J3 if the slim arm is picked. **It says nothing certain about the RS02 or RS06.**
-- Calculated, input shorted, friction taken off: about 2.5 rad/s at 1 N·m (1 kg on the 100 mm drum) and 3.9 at 2 N·m (2 kg). How fast is still acceptable for the RS00 isn't decided.
-- Same rules and the same cage as above. Start with 0.5 kg, no more than 2 kg. Front: 6 × M3 on 50 mm; drum on 6 × M3 on 27 mm, at most 4 mm deep. Measure the holes first.
+- **Pass mark, set before any result (2026-12-22):** input shorted, 2 kg on the 100 mm drum on top of the weight that just makes up for friction: at most 6.3 rad/s, all three runs. That's half the calculated braking, about as for the RS02. As calculated it's 3.9.
+- Friction comes off first because it may be as large as 1.5 N·m. **Never more than 4 kg in all,** no supply at any step, weight in a closed box, 1.5 m of distance is enough here (coordinator).
+- Front: 6 × M3 on 50 mm; drum on 6 × M3 on 27 mm, at most 4 mm deep. Measure the holes first.
