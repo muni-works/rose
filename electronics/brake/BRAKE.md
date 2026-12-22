@@ -426,7 +426,36 @@ So two of them can stay hidden while walking. **Test pulses while standing with 
 - Both separate plugs in the first version. With today's single plug audit doesn't accept it.
 - Bench, in the support: this board unplugged, sit at 0.25 rad/s, highest voltage on `VBUS48` recorded.
 
-**Damping alone doesn't carry the robot (rose, 2026-12-22):** a knee with 20 N.m would sink at nearly 5 rad/s, and simulated with damping only it toppled every time. **So: normal position control, slowly, with the damping always on top.** While a joint sinks, both brake together, the torque is at least the damping torque, and nothing comes back. Only when the control pushes the other way at that moment, for example after a push, a little can.
+**The rule for sitting without a brake (direction from the coordinator, 2026-12-22, audit hasn't signed it):** at every point of the sit
+
+1. **the bus stays below 57 V** (*my proposal for the mark*, the same limit as at nerv's ports). The clamp diodes only start at 64 V, so they stay idle and inside their rating.
+2. **every motor stays inside what its maker allows, from a warm start** after a long walk, not from cold.
+
+A joint's speed isn't the limit, 0.25 rad/s was only a stand-in. The sit may be shaped: slow where much comes back, faster where the robot is low and little does.
+
+**Budget 1, the bus** (`slowsit.ts`, calculated): nerv's own load takes about 5 W. What comes back above that lifts the bus from 50.4 to 57 V with only
+
+| | Energy | 10 W back lasts |
+|---|---|---|
+| this board unplugged, only C7, old and cold (25 uF) | 9 mJ | 2 ms |
+| the same with 20 uF at each limb port | 37 mJ | 7 ms |
+| this board connected but dead | 530 mJ | 106 ms |
+
+So short peaks count too. The motors' own capacitance comes on top, it isn't known.
+
+**Budget 2, heat of the RS06 at the knee** (from the maker's stall table, about 1.26 kJ of winding loss from cold in 11 to 15 s). 8 N.m for good already bring it to its limit, so a walk uses up part of it. *Rough model, assumed: what's left is 1 - (walk / 8)^2.*
+
+| Torque while walking, root mean square | left | allowed over 8 s | 11 s | 14 s |
+|---|---|---|---|---|
+| cold | 100 % | 23 | 20 | 18 N.m |
+| 4 N.m | 75 % | 20 | 17 | 15 N.m |
+| 5 N.m | 61 % | 18 | 15 | 14 N.m |
+| 6 N.m | 44 % | 15 | 13 | 12 N.m |
+| 7 N.m | 23 % | 11 | 10 | 8 N.m |
+
+**Four numbers decide it (coordinator), once rose's 280 runs are in:** how many sit, how many fall, the highest bus voltage, the worst motor temperature from a warm start.
+
+**DAMPING ALONE DOESN'T WORK. It topples the robot every time, please don't propose it again** (rose, simulated, within about 1.6 s). A knee with 20 N.m would sink at nearly 5 rad/s. **So: normal position control, slowly, with the damping always on top.** While a joint sinks, both brake together, the torque is at least the damping torque, and nothing comes back. Only when the control pushes the other way at that moment, for example after a push, a little can.
 
 - rose's controller has at least these values already: RS06 5, RS02 3 to 5, ankles 6.7 per joint (two RS00).
 - First three simulated sits (one with a 10 N push): all sat, 0.0 W back, about 14 s. Too few to judge, 280 more are running.
