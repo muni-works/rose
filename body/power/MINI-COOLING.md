@@ -84,13 +84,14 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
   - About 5000 rpm only when the chest is really hot, and lower again while someone speaks. Temperature always wins. **The robot hears badly then.**
   - The two run at least 10 % apart in speed, and their tones at least 10 % from the head fan's. They change slowly and together. If the head goes silent, both go to a safe speed; if one fails, the other ignores the noise limit.
   - Each has its own speed signal and a light flap.
-- Current: 0.14 A at 5 V at most, running and starting (nerv). Needed from the maker's sheet: current at 5.25 V and at start, highest voltage, flow against pressure.
+- **Supply: 12 V from a small board of its own at the blowers,** not from nerv's board, which has no 12 V, no room, and too little 5 V to spare. It holds a 48 to 12 V converter and one current-limited switch per blower, so a short in one doesn't stop the other. A dead converter stops both. Still open: where its 48 V comes from and which fuse (nerv), and whether the panel board can carry the signals (kore).
+- Needed from the maker's sheet before choosing a type: start current, highest voltage, what it does when blocked, flow against pressure, blade count, speed control.
 - Slots: 5 mm wide at most, with a lip and a coarse filter, and nothing live straight below. Closed at the back, where the head's warm air comes out.
 
 - it stays off the pack; the outlet doesn't blow on the pack, on a person's hands, or back toward the inlet
 - slots small enough to keep fingers and loose screws out, and nothing that drips in from above
 - the fan's speed signal plus a temperature sensor show a failed or blocked fan
-- 5 V fan, run by a controller on the panel board; full speed if that controller hears nothing
+- speed set by a controller on the panel board; a safe speed if that controller hears nothing or its cable comes off
 
 ## Three measurements that would help most
 1. **A shoulder motor holding 4.7 N.m,** bolted to a rail-sized plate: input power and plate temperature over time.
