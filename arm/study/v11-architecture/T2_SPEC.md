@@ -75,6 +75,52 @@ Findings:
   Also not covered: J1 / J3 / J5 / J7 roll stops (harness soft stops, V11_ENGINEERING) and internal actuator fit
   (below).
 
+## Option A vs option B (2026-12-22, for Cam to pick)
+- **A** = the geometry above, unchanged (`t2_arm.loon`): elbow -124/+64, wrist -110/+71.
+- **B** = A with the two pitch cups trimmed (`t2_arm_b.loon`; A's files are untouched). B is A intersected with a
+  keep-prism through Y, so the section sides are not re-lofted. At the centre plane the new outline is the js cup
+  polygon with new lip angles: the crease line, then the cup arc from aB up to the tip at aT.
+  - Elbow cup (rI 60): lip tip aT 115 -> 122 deg, crease end aB 185 -> 175 deg.
+  - Wrist cup (rI 42): lip tip aT 115 -> 122 deg, crease unchanged.
+  - The angles came from a dense 2D sweep: each deg of aT buys 1 deg of extension, and aB 175 frees elbow flex.
+
+| joint | spec | A (touch) | B (touch) | B (200 mm³) |
+|---|---|---|---|---|
+| shoulder | -18..+180 | -18..+180 | -18..+180 | -19..+180 |
+| elbow | -130/+70 | -124/+64 | **-131/+72** | -132/+76 |
+| wrist | -110/+76 | -110 (-114)/+71 | **-110 (-114)/+78** | -116/+82 |
+
+B: `t2_kin_b_free` / `_up` / `_tuck` (same poses as A's). With the upper arm up, elbow extension is +71. In the
+tuck pose, with the elbow at B's -130 stop, wrist flex is limited to -85 because the tool hits the upper arm. A at
+-124 allows -107: B folds the elbow 6 deg further, so the tool sits closer to the upper arm.
+
+What B costs (solid massing volumes, both halves; B + removed = A to 0.1 mm³):
+
+| | A | B | change |
+|---|---|---|---|
+| elbow cup removed | - | 17.0 cm³ | 3.4 % of the cup end (x 185..300) |
+| elbow lip wrap (aB..aT) | 70 deg | 53 deg | -24 %: covers 17 deg less of the knob |
+| elbow section depth at the crease end (x 240) | 67.4 mm | 57.0 mm | -15 %: about -28 % bending stiffness for a constant-wall shell (I ~ d²), -39 % if solid (I ~ d³) |
+| elbow lip tip wall | 7.6 mm | 11.1 mm | thicker: the tip now ends further down the arc |
+| wrist cup removed | - | 1.5 cm³ | 0.8 % of the cup end; the lip tip plus a sub-mm loft-facet sliver along the arc |
+| wrist lip wrap | 70 deg | 63 deg | -10 % |
+| wrist lip tip wall | 1.9 mm | 4.3 mm | thicker |
+
+The cups are skin: joint loads go through the actuator bearings. So the cost is the elbow shell's stiffness and
+how well it hides the knob, not the arm's load path. The 15 % shallower section at the elbow crease is the only
+real stiffness loss, and it sits where the upper-arm shell is deepest.
+
+Renders (`renders/`, vcad photoreal, `--camera 90,0` = side view from +Y). Pose views have the upper arm vertical
+(J2 +90) and no desk. A is at its own touch stops, B at the spec stops:
+- `t2-{A,B}-elbow-flex.png` (A -124, B -130), `t2-{A,B}-elbow-ext.png` (A +64, B +70)
+- `t2-{A,B}-wrist-flex.png` (-110 both), `t2-{A,B}-wrist-ext.png` (A +71, B +76)
+- `t2-{A,B}-{elbow,wrist}-cup.png`: centre-plane section close-ups. The cup is dark, the child knob is light grey,
+  and the material B removes is orange.
+
+Scenes are `t2_view_*.loon` and `t2_cupview.loon`. Under `--photoreal`, vcad ignores `--azimuth` / `--elevation` /
+`--distance` (the output is byte-identical to the default view). Only `--camera az,el` and `--preset` take effect,
+and framing is always auto-fit, so the close-ups are scenes that contain only the cup.
+
 ## Fit checks to make
 - J3 RS03 (107 OD) at x 128: about 123 mm of depth there.
 - J4 RS03 in the forearm knob: 114 x 88 mm.

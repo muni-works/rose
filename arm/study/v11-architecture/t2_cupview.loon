@@ -1,0 +1,28 @@
+; t2_cupview.loon -- close-up section scenes of the T2 pitch cups for option A (t2_arm.loon) vs B (t2_arm_b.loon).
+; Each scene is cut on the centre plane (y <= 0 kept) so the cut face shows the cup wall profile, in the child
+; joint's frame (joint at the origin). Parts: the parent cup (skin), the child knob (knob), and for B the material
+; B removes from A (removed, orange). Used by t2_view_{A,B}_{elbow,wrist}_cup.loon for the renders.
+[use t2_arm [upper-dist fore-local wrist-local L_UP L_FO]]
+[use t2_arm_b [upper-dist-b fore-local-b upper-removed fore-removed]]
+
+[let half-y [fn [x0 x1 s] [intersection s [translate x0 -200.0 -200.0 [cube [- x1 x0] 200.0 400.0]]]]]
+
+; which: "elbow" or "wrist"; b?: show option B (with the removed material) instead of A.
+[let cup-view [fn [which b?]
+  [let elbow? [= which "elbow"]]
+  [let L    [if elbow? L_UP L_FO]]
+  [let pa   [translate [- 0.0 L] 0.0 0.0 [if elbow? upper-dist fore-local]]]
+  [let pb   [translate [- 0.0 L] 0.0 0.0 [if elbow? upper-dist-b fore-local-b]]]
+  [let kid  [if elbow? fore-local wrist-local]]
+  [let x0   [if elbow? -115.0 -75.0]]
+  [let cup  [half-y x0 30.0 [if b? pb pa]]]
+  [let knob [half-y -80.0 [if elbow? 35.0 25.0] kid]]
+  [let gone [half-y x0 30.0 [translate [- 0.0 L] 0.0 0.0 [if elbow? upper-removed fore-removed]]]]
+  [assembly
+    [concat #[[part "cup" cup "skin"] [part "knob" knob "knob"]]
+            [if b? #[[part "removed" gone "removed"]] #[]]]
+    [concat #[[instance "cup_i" "cup" 0.0 0.0 0.0] [instance "knob_i" "knob" 0.0 0.0 0.0]]
+            [if b? #[[instance "removed_i" "removed" 0.0 0.0 0.0]] #[]]]
+    [concat #[[fixed-joint "f_k" "cup_i" 0.0 0.0 0.0 "knob_i" 0.0 0.0 0.0]]
+            [if b? #[[fixed-joint "f_r" "cup_i" 0.0 0.0 0.0 "removed_i" 0.0 0.0 0.0]] #[]]]
+    "cup_i"]]]
