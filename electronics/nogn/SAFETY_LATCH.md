@@ -39,7 +39,8 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 - **Without a pack: ten failed starts, then off** (coordinator, audit, 2026-12-22). A converter that works for 2 s and fails can put up to 150 W into one damaged spot. Without this rule that came back up to 298 times an hour, because the memory is lost after 13 s. So the count is in the chip's flash (`Starts`, `Log` in `tools/latch_rules.rs`). In the model such a head stops for good after 11 starts at most, 13 minutes with the fastest unplugging.
   - **Counted:** the rail went after `V12` had come up, or `V12` never came for 4 s. The second case matters because a damaged converter can draw 105 to 150 W for those 4 s without delivering anything (audit). 48 V has to stay over 33.5 V without a gap from 0.5 s before the stop to 0.5 s after it: `U32` never switches off above 32.7 V, so `Q44` was on for sure. Heat, fan and shutdown requests don't count.
   - **A healthy head isn't counted:** pulling the plug takes 48 V away first or within 0.5 s. The model pulls it at every 50 ms of a start, with the enable contact opening up to 0.4 s earlier, put back or not. And 4,787 starts in a day, none counted. **Two exceptions:** a contact break too short for the 48 V reading (0.25 ms), and an open `CHUK_EN`, for example a plug left half out. Each counts once. It takes ten without six good minutes in between to stop a head.
-  - **Almost empty robot:** without a pack the head starts only from 40 V up, 3.1 V per cell. Below that it waits and nothing is counted, so a healthy head isn't locked out. It says "robot battery too low to start the head without its own pack". Once running it may go lower. After a dip under 33.5 V nothing counts until 48 V was over 37 V again, because `U32` may not switch on in between. If the rail is missing for 4 s there, the head switches off uncounted.
+  - **This relies on nerv** (agreed 2026-12-22): `HEAD_EN` goes high before or together with port 5, and port 5 goes off if it has to stay low for more than 3 s. No restart pulse under 41 V at port 5. Each pulse onto a broken head counts too, at most one per event.
+  - **Almost empty robot:** without a pack the head starts only from 40 V up, 3.33 V per cell. Below that it waits and nothing is counted, so a healthy head isn't locked out. It says "robot battery too low to start the head without its own pack". Once running it may go lower. After a dip under 33.5 V nothing counts until 48 V was over 37 V again, because `U32` may not switch on in between. If the rail is missing for 4 s there, the head switches off uncounted.
   - **Cleared by a person: a pack goes in, or its button is pressed.** After the tenth nothing else helps, not time, not unplugging. Under ten, six minutes of running on 48 V clear it too. Failures further apart than that are fewer than ten an hour anyway (audit). It is the converter's proof that it works, and it takes the two exceptions back.
   - **Shown:** "12 V failed ten times. To try again, put a pack in and press its button".
   - **Flash wear:** ten failures cost no erase, each writes a new word. 10,000 rounds of nine failures and a clear cost 2,000 erases over two sectors, each good for 100,000 **[D]**.
@@ -212,7 +213,7 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 
 **`U46` and `U47` with room to normal voltage:** the SSD's 3.3 V reaches 3.53 V after a full load drop (audit), the first values opened from 3.55 V. Now 21 kΩ instead of 20, and 0.1 % for the converters' own dividers.
 
-**`U20`, the microphones' switch, is a TPS22810 now:** 20 V **[D]**, same pins. The TPS22918 took 6 V. A shorted one would also have powered the microphones while muted.
+**`U20`, the microphones' switch, is a TPS22810 now:** 20 V **[D]**, same pins. The TPS22918 took 6 V. A shorted one would also have powered the microphones while muted. **Stock unknown:** none at TI, distributors not readable. Second choice with the same pins: TPS22810-Q1 (TPS22810TDBVRQ1), the car version (TI: same pins; ratings to be read before use). No other maker found with these pins.
 
 **The SSD can't be saved in this fault.** M.2 allows 3.3 V ± 5 %, so 3.465 V at most, and any switch that doesn't open in normal use lets more through. No sheet read so far states an absolute limit. The SSD counts as a part that may die. It holds no safety function.
 
@@ -226,9 +227,11 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 | `U701`, ISM330DHCX | 4.8 V **[D]** | ok | ok |
 | `U9` AP2112K, `U703` 24AA02 | 6.5 V **[D]** | ok | ok |
 | `U20`'s ON pin, `U41`, `U44` | 20 V and more **[D]** | ok | ok |
-| `U702` LTR-303, `U810` MAX9296A | sheets not read | open | open |
+| `U702` LTR-303 | 3.8 V **[S]**, supply and data pins | **over** | **over** |
+| `U810` MAX9296A | no public sheet found, maker's site refuses automated access | open | open |
 
-**None of them has a safety job.** They serve sensors, the cameras, the hub and USB-C. The latch chip and the comparator run from `LATCH_3V` and `TEMP_3V`. The heartbeat chip and both CAN chips sit behind `U44`, which opens at 3.50 to 3.72 V, before `U47`; multisim had 3.73 V there at worst, they take 4.0 V. `U9` survives, so +1V8 stays right until +3V3 is gone. Then ESTOP goes to stop and nerv hears silence. The loudspeaker chips' limit is about 6 V [E, sheet not readable here]; they may die first.
+**None of them has a safety job.** They serve sensors, the cameras, the hub and USB-C. The latch chip and the comparator run from `LATCH_3V` and `TEMP_3V`. The heartbeat chip and both CAN chips sit behind `U44`, which opens at 3.50 to 3.72 V, before `U47`; multisim had 3.73 V there at worst, they take 4.0 V. `U9` survives, so +1V8 stays right until +3V3 is gone. Then ESTOP goes to stop and nerv hears silence. The loudspeaker chips' limit is about 6 V [E, sheet not readable here]; they may die first. **The light sensor may die as well,** and a dead one could block the I²C line it shares.
+- **multisim's own runs** (`9359c4f0`, rose `8d05258`): with `U8` shorted `+3V3` reaches 3.88 V when `U47` opens after 1.2 µs, 4.01 V after 3 µs and 4.14 V after 5 µs, up to 4.29 V with weak capacitors. With `U6` shorted `+5V` reaches 5.90, 6.53 and 7.49 V at worst with 12.6 V in, so 7 V holds up to 3 µs. In front of `U46` 23.6 V at 12.6 V in. The 26.0 V it found need 13.6 V on `V12`, a second fault; the capacitors there are 25 V. **1.2 µs is TI's typical value, so all of it depends on bench row 86.**
 - **Why behind the converter:** in front of it, the input capacitors alone could lift +5V to about 7 V **[C]**.
 - **The output capacitors are 25 V parts now,** three of 22 µF each, because this side rings up to about 22 V in the fault **[C]**.
 - **Heat and latch cuts reach the rails directly:** `SYS_EN` also switches `U45` and `U46`.
@@ -236,7 +239,7 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 - **Cost at 3 A:** up to 0.14 V on the SSD's 3.3 V. In the worst case 3.12 V are left, M.2 asks for 3.135 V. The 3 A are an estimate.
 - **USB-C chip `U12`:** its 3.3 V supply comes through `D54`. If USB-C's 20 V gets onto that pin, it stops there. `U12` dies. If it then shorts 20 V to ground, only the charger limits the current.
 
-The peaks come from my own short calculation, not from multisim.
+The table above comes from my own short calculation, multisim's runs came later.
 
 ## 48 V on the 12 V rail
 
@@ -246,10 +249,20 @@ The peaks come from my own short calculation, not from multisim.
 - **Then nothing is stored and only `U36` keeps the head off.** Without a pack it switches on once more in the model, whether 48 V dropped or not, then stays off: as "no 12 V", or as over-voltage once the latch sets. With a pack, 48 V is held off after 4 s. A start onto a shorted `Q1` lets `V12` creep to 13.6 to 13.8 V, the latch sets after about 11 ms, the clamps carry nothing and `Q44` takes 49 to 97 mJ. 100 starts 15 s apart add up to under 1 °C. That is not yet a check against `Q44`'s safe area.
 - **No false trips:** plugging in at 48 to 58 V with 20 bounces, load steps from 41 W to 1 W, 48 V gone for 0.05 to 3 ms.
 - **Not covered (audit):** `U3`'s feedback pin during the step, the charger side behind `D44`, the module side behind `U24`, the ringing on the switch pins of `U6` and `U7`.
-- **`Q1` and `Q15` both shorted:** the pack's contact peaks at 18.5 V with the pack's FETs off and stays over 15 V for up to 1.7 ms, 1.4 ms with a pack in, at a load of 0.3 W (multisim). **hart's 1 ms stays the limit.** An exception is agreed but not valid yet (hart, coordinator, rose#36): up to 5 ms over 15 V and 19 V at most, if all three hold:
-  1. The 48 V source is off and stays off without automatic retry, also when 48 V goes and comes back. **Not shown, and not so in every case today:** after 10 s without 48 V, `Q44` may close again, at most ten times an hour with a pack. hart accepts that if every such closing stays under 15 V, ends by itself and puts 5 A or less into the pack, or more for under 0.1 s. Such a start lifted `V12` to 13.8 V at most in multisim's runs, with everything empty before.
-  2. 18.5 V is the worst case over tolerances, cold and hot. **Not shown.**
-  3. **`Q15` is tested at every start, and on every return of 48 V before `Q44` closes** (hart's first option, drawn 2026-12-22). The exception rests on these tests. If one is dropped or changed, the exception ends.
+- **`Q1` and `Q15` both shorted: hart's 1 ms stays the limit until every condition below is met** (hart, coordinator, 2026-12-22, `PROTECTION_REVIEW.md` on hart's branch). The exception would allow 5 ms over 15 V and **19 V at most at the pack's contact, 21 V at hart's output for at most 50 µs.** multisim's 203 runs, `9359c4f0`, rose `8d05258`, predicted:
+
+  | | Result | |
+  |---|---|---|
+  | Contact, fault while running, worst corner | 18.76 V at 54 V in, 18.98 V at 58 V, over 15 V for 3.8 ms | only just, **and only if `L1` keeps 0.5 µH at 100 A.** With 0.3 µH 19.23 V |
+  | hart's output, pack's FETs off | 20.6 V at 54 V in, 20.9 V at 58 V | time over 19 V not known yet |
+  | Into the pack, FETs on | 24 to 99 A for up to 16 µs | hart: no damage expected, stay under 150 A |
+  | 48 V returns onto the fault | contact 13.99 V at most, 0.9 A into the pack, off by itself within 11 ms, 99 of 99 runs | met |
+
+  **`L1` can't be proven:** the maker's figures end far below 100 A. **Proposed instead: a third clamp, SMC30J13A, beside `D39` and `D47`.** By hand 113 A over three instead of two gives about 0.8 V less **[C]**. multisim is asked for the lowest `L1` it then holds with. Not drawn yet. Costs about 60 mm².
+
+  1. The 48 V source is off and stays off without automatic retry, also when 48 V goes and comes back. **Shown for a dead short in `Q15` (table), not yet for 0.1 and 1 Ω, which hart asks for.** After 10 s without 48 V, `Q44` may close again, at most ten times an hour with a pack. hart accepts that if every such closing stays under 15 V, ends by itself and puts 5 A or less into the pack, or more for under 0.1 s. Such a start lifted `V12` to 13.8 V at most in multisim's runs, with everything empty before.
+  2. The limits hold over all tolerances, cold and hot. **Not shown** as long as `L1` decides it.
+  3. **`Q15` is tested at every start, and on every return of 48 V before `Q44` closes** (hart's first option, drawn 2026-12-22). The exception rests on these tests. If one is dropped or changed, the exception ends. **What they find:** under 0.1 Ω across `Q15` while running, up to 30 Ω at head start. That is enough for hart if the runs pass with 0.1 and 1 Ω too.
 
 **Drawn since 2026-12-22:**
 
@@ -496,9 +509,9 @@ The chip measures `SYS_PU` while exactly one thing holds it off. Over a quarter 
   - **`Q15`:** `TEST_HOT2` also turns `U15` off through `Q62` and loads `VSYS_OR` with 2.8 mA through `R995` and `R998`. A good `Q15` then drops 0.35 to 0.7 V in its body diode. The chip compares `VSYS_OR` before and after with the same divider, so the divider's error cancels. Under 0.2 V: shorted, found up to 30 Ω **[C]**.
   - **If `Q15` is shorted,** the head runs from the pack only while no 48 V is there, and says so. With 48 V it stays off. If the neck is plugged in meanwhile, the switch can stay on for the 0.1 to 0.2 s that `RUN_OK` needs to empty. That only matters if `Q1` or `U3` shorts in the same moment.
   - **Tested again on every return of 48 V** while the head runs from its pack, before `Q44` closes (`Q15Live`, hart and coordinator, 2026-12-22). `OV_TEST` now also turns `U15` off, through `D55`, for 8 ms. A good `Q15` lets `VSYS_OR` drop by 0.35 to 0.75 V, a shorted one doesn't. Three tries, then 48 V stays off and the head says why. Takes 0.2 s at most in the model, `VSYS_OR` 0.85 V lower for 8 ms. It waits until `V12` is under 6 V, because the pulse could set the over-voltage latch from 7.9 V up.
-    - **Also after a break of a few ms.** The first version waited until `V12` was gone, so after a break under about 0.1 s `Q44` closed untested. Now 48 V under 29.5 V is enough: `U32` has opened then, and `Q44` stays open until the test has passed, also if 48 V comes back slowly.
+    - **Also after a break of a few ms.** The first version waited until `V12` was gone, so after a break under about 0.1 s `Q44` closed untested. Now one sample of 48 V under 33.5 V is enough: `U32` opens at 30.2 to 32.7 V, so it may have opened (audit; my 29.5 V missed dips to 31 V), and `Q44` stays open until the test has passed, also if 48 V comes back slowly.
     - **`Q3` shorted** (audit): the pack then holds `V12` up and `Q15` can't be tested. If `V12` hasn't fallen 0.3 s after 48 V went, or 0.6 s after it came back, 48 V stays off: "12 V switch doesn't open, the pack feeds the 12 V rail". The start test looks for it too: `V12` has to be under 3 V while 48 V is held off (`q3_opens()`). Then the head runs from the pack only without 48 V, as with a shorted `Q15`.
-    - **Left open:** `Q3` shorts while the head runs and the next dip of 48 V ends between 29.5 and 37 V. `Q44` may then close untested once. It takes `Q15` and `Q1` shorted as well to matter.
+    - **Every dip in the audit's `cases12.rs` is tested now** (28, 31 and 32.5 V, 40 to 300 ms), and a shorted `Q3` always ends in "held off". That also closes the case with `Q3`, `Q15` and `Q1` shorted.
     - **It finds less than the start test:** a short under about 0.1 Ω at 2 A, the start test up to 30 Ω.
     - **For the program:** the short hold (`soft`) has to be set within a few ms of `V12` going. `U32` closes by itself after 29 ms.
   - **Not covered:** a pack plugged in while the head already runs on the neck. The next return of 48 V or the next start tests it.

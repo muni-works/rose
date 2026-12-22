@@ -51,7 +51,7 @@
     "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
     "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_TOG" "205" "LATCH_TX" "203" "HB_COUNT_1V8" "233" "SHUTDOWN_REQ"
     "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "127" "DOCK_OFF" "128" "PD_IRQ"
-    "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "101" "HDQ_1V8" "99" "PACK_TX" "120" "CHG_FAST_1V8" "97" "TRIP_OK_1V8" "130" "CHG_TOG" "228" "CHG_ON_1V8" "230" "CHG_PG_1V8"
+    "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "101" "HDQ_1V8" "99" "PACK_TX" "120" "CHG_FAST_1V8" "97" "TRIP_OK_1V8" "130" "CHG_TOG" "228" "CHG_ON_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
     "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "118" "CAM_FSYNC_1V8" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8"]]
 [r "R1" "100k" "POWER_EN" "GND"]
@@ -398,23 +398,20 @@
 ;; F1 backs up U19 if it fails shorted: Littelfuse 885, breaks 1,500 A at 125 V DC (coordinator, hart). 3.15 A: 2.27 A at 70 C, carries
 ;; 3.9 A for 1 h or more and 6.3 A for 2 min (hart; not read here). Size the copper for 6.3 A. Keep it away from U19's heat. Same part as hart's pack-end fuse, which protects the lead from the pack side.
 [part "U19" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
-  #["1" "CHG_EN" "2" "CHG_OVLO" "3" "CHG_PG_1V8" "4" "CHG_PGTH" "5" "CHG_MID" "6" "CHG_SW" "7" "CHG_DVDT" "8" "GND" "9" "CHG_ILM" "10" "CHG_ITMR"]]
+  #["1" "CHG_EN" "2" "CHG_OVLO" "3" "CHG_PG_NC" "4" "GND" "5" "CHG_MID" "6" "CHG_SW" "7" "CHG_DVDT" "8" "GND" "9" "CHG_ILM" "10" "CHG_ITMR"]]
 [part "F1" "Device:Fuse" "08853.15DR 3.15A" "Fuse:Fuse_Littelfuse-NANO2-885" #["1" "CHG_SW" "2" "PACK_CHG"]]
 ;; U19's limit has two steps: R840 alone 0.425 to 0.575 A [D]. CHG_FAST from the module adds R1059 through Q68, 1.27k together: 2.31 to 2.89 A. Whatever a hung or wrong program does, it stays under that.
 [r "R840" "6.65k 1%" "CHG_ILM" "GND"]
 [r "R1059" "1.58k 1%" "CHG_ILM" "CHG_ILM_F"]
-[part "Q68" "Transistor_FET:BSS138" "FDV301N 0.5 A -> 2.3 A" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_FAST_G" "2" "GND" "3" "CHG_ILM_F"]]
+[part "Q68" "Transistor_FET:BSS138" "DMG1012UW-7 0.5 A -> 2.3 A" "Package_TO_SOT_SMD:SOT-323_SC-70" #["1" "CHG_FAST_G" "2" "GND" "3" "CHG_ILM_F"]]
 [r "R1060" "1k" "CHG_FAST_1V8" "CHG_FAST_G"]
-[r "R1061" "10k" "CHG_FAST_G" "GND"]   ;; module off or open: 0.5 A
+[r "R1061" "10k" "CHG_FAST_G" "GND"]   ;; module off or open: 0.5 A. Q68 has 1.0 V at most as threshold and 0.75 ohm at 1.8 V [D], against 1.58k in series
 [r "R841" "90.9k 1%" "CHG_MID" "CHG_OVLO_A"]
 [r "R992" "90.9k 1%" "CHG_OVLO_A" "CHG_OVLO"]
 [r "R842" "10k 1%" "CHG_OVLO" "GND"]
 [r "R843" "10k 1%" "CHG_EN" "GND"]
-[r "R846" "100k" "+1V8" "CHG_PG_1V8"]   ;; small on purpose: unpowered, U19 can't pull PG fully low. Ignore PG unless a charge source is present
 [r "R847" "1k 1% DNP" "CHG_FULL" "CHG_EN"]   ;; U19 gets 1.64 V at 1.8 V, needs 1.223 V at most
-[r "R848" "49.9k 1%" "CHG_SW" "CHG_PGTH_A"]
-[r "R993" "49.9k 1%" "CHG_PGTH_A" "CHG_PGTH"]   ;; PG high above about 10.4 V out
-[r "R849" "13k 1%" "CHG_PGTH" "GND"]
+;; U19's PG is open on purpose (audit): shorted to VIN it would put 20 V on a module input. U49 shows whether current flows.
 [c "C840" "3.3n 50V" "CHG_DVDT" "GND"]   ;; about 0.6 V/ms
 [c "C841" "2.2n 50V" "CHG_ITMR" "GND"]   ;; overcurrent blanking, about 1.8 ms
 [cfp "C842" "1u 35V" C0603 "CHG_MID" "GND"]
@@ -437,11 +434,11 @@
 [c "C973" "2.2n 50V" "CHG2_ITMR" "GND"]
 [cfp "C974" "1u 35V" C0603 "CHG_VIN" "GND"]
 [flag "PF19" "CHG_MID"]
-;; "Current flows": U49 compares both switches' current outputs (182 uA per A) with 40 mV. Low if either one sees current: over 0.12 to 0.3 A, U19 at the 0.5 A step from 0.03 to 0.06 A [C].
+;; "Current flows": U49 compares both switches' current outputs (182 uA per A) with 40 mV. Low if either one sees current: over 0.08 to 0.29 A, U19 at the 0.5 A step from 0.015 to 0.055 A (audit, with offset and hysteresis).
 ;; Two sensors, so a dead switch can't hide itself: with U48 off, U19's output shows current through a shorted U48, and the other way round. Open drain: no +3V3 or an open wire reads "no current" = off.
 ;; 100k in front of each input: the ILM pins take less than 50 pF.
-[part "U49" "Comparator:LM393" "TLV7042DDFR charge current seen" "Package_TO_SOT_SMD:TSOT-23-8"
-  #["8" "+3V3" "4" "GND" "3" "CHG_FREF" "2" "CHG2_ILM_S" "1" "CHG_FLOW_N" "5" "CHG_FREF" "6" "CHG_ILM_S" "7" "CHG_FLOW_N"]]
+[part "U49" "nxhat:TLV7042_DSG" "TLV7042DSGR charge current seen" "Package_SON:WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm"
+  #["8" "+3V3" "4" "GND" "9" "GND" "3" "CHG_FREF" "2" "CHG2_ILM_S" "1" "CHG_FLOW_N" "5" "CHG_FREF" "6" "CHG_ILM_S" "7" "CHG_FLOW_N"]]
 [c "C975" "100n 16V" "+3V3" "GND"]
 [r "R1068" "100k" "CHG2_ILM" "CHG2_ILM_S"]
 [r "R1069" "100k" "CHG_ILM" "CHG_ILM_S"]
@@ -731,7 +728,7 @@
 [part "R908" "Device:R" "22m 1% 1W, separate sense traces" "Resistor_SMD:R_1206_3216Metric" #["1" "V48F" "2" "SW48_D"]]
 [part "Q44" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V, 12 mm or more from Q1" "nxhat:Texas_Q5B_SON-8_5x6mm"
   #["1" "VWIDE" "2" "VWIDE" "3" "VWIDE" "4" "SW_G" "5" "SW48_D"]]
-;; R903, R910, R943, R854, R841, R848 are pairs: one of them shorted would otherwise put 48 V, 20 V or the pack straight on a small pin. With the second one in place every pin stays inside its limit.
+;; R903, R910, R943, R854, R841 are pairs: one of them shorted would otherwise put 48 V, 20 V or the pack straight on a small pin. With the second one in place every pin stays inside its limit.
 [part "R903" "Device:R" "59k 1%" R0805 #["1" "V48F" "2" "SW_UV_A"]]
 [part "R988" "Device:R" "59k 1%" R0805 #["1" "SW_UV_A" "2" "SW_UV"]]
 [r "R904" "10.2k 1%" "SW_UV" "GND"]
@@ -1223,7 +1220,7 @@
   #["R843" "charge switch off when nothing drives it"]
   #["R847" "charge link, not fitted: charging off"] #["R999" "charge toggle, and current into the chip if +1V8 is lifted"] #["R1000" "same, charge on"]
   #["R913" "wake link, not fitted: charging off"]
-  #["R848" "charge power-good level, 10.4 V"] #["R849" "same"]
+
   #["C840" "charge voltage slope"]
   #["C841" "charge overcurrent delay, 1.8 ms"]
   #["R915" "\"pack plugged in\" level, and current if the contact sees pack voltage"] #["R916" "same"] #["R917" "same"]
@@ -2197,7 +2194,6 @@
 [EcadPlace "R990" -110.00 -390.00 0.0]
 [EcadPlace "R991" -102.00 -390.00 0.0]
 [EcadPlace "R992" -94.00 -390.00 0.0]
-[EcadPlace "R993" -86.00 -390.00 0.0]
 [EcadPlace "U6" -126.00 -410.00 0.0]
 [EcadPlace "L3" -116.00 -410.00 0.0]
 [EcadPlace "C40" -106.00 -410.00 0.0]
@@ -2309,15 +2305,12 @@
 [EcadPlace "R841" -32.00 -10.00 0.0]
 [EcadPlace "R842" -38.00 -10.00 0.0]
 [EcadPlace "R843" -44.00 -10.00 0.0]
-[EcadPlace "R846" -62.00 -10.00 0.0]
 [EcadPlace "C840" -74.00 -10.00 0.0]
 [EcadPlace "C841" -80.00 -10.00 0.0]
 [EcadPlace "C842" -86.00 -10.00 0.0]
 [EcadPlace "C843" -92.00 -10.00 0.0]
 [EcadPlace "D18" -98.00 -10.00 0.0]
 [EcadPlace "R847" -114.00 -10.00 0.0]
-[EcadPlace "R848" -120.00 -10.00 0.0]
-[EcadPlace "R849" -126.00 -10.00 0.0]
 [EcadPlace "H1" 3.50 3.50 0.0]
 [EcadPlace "H2" 81.50 3.50 0.0]
 [EcadPlace "H3" 3.50 52.50 0.0]

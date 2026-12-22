@@ -35,7 +35,7 @@ impl World {
         let th = |t: f64| if p { Some((t * 10.0) as i16) } else { None };
         let (chip_hot, sensor) = self.heat.step(th(self.temp), if self.open2 { None } else { th(self.temp + self.off2) }, good);
         let fed = self.pack || (self.v48 && !self.u32_off && !self.shorted && self.run_low < 0.3); self.down = if fed { 0.0 } else { self.down + DT }; self.sag = (self.sag - DT).max(0.0);
-        let mut i = In { testing: false, low48: false, diode: false, untested: false, weak48: false, v12: self.v48 && !self.u32_off && !self.shorted && self.run_low < 0.3, over: self.ov && self.v48, sag: self.sag > 0.0, sensor, vsys: fed || (self.down <= self.lag && self.t > 1.0), v48: self.v48, pack: self.pack, hot: chip_hot, /* no supply reads as hot */ low: self.vsys_low && !self.v48, good,
+        let mut i = In { testing: false, low48: false, diode: false, untested: false, weak48: false, drop48: !self.v48, v12: self.v48 && !self.u32_off && !self.shorted && self.run_low < 0.3, over: self.ov && self.v48, sag: self.sag > 0.0, sensor, vsys: fed || (self.down <= self.lag && self.t > 1.0), v48: self.v48, pack: self.pack, hot: chip_hot, /* no supply reads as hot */ low: self.vsys_low && !self.v48, good,
             sdreq_n: !(self.want_off && self.up > 5.0), fan_dead: dead };
         if let (Some((k, v)), true) = (self.stick, self.t > self.stick_at) { stick(&mut i, k, v) }
         let (run, rep) = self.chip.as_mut().map_or((false, false), |c| c.step(i)); self.report = rep;
@@ -337,7 +337,7 @@ fn main() {
             for t in 0..6000u32 { let v48 = t >= gap; let on = closed.is_some(); if on { v12 = 12.3 } else if q3 { v12 = pack - 0.05 } else { v12 *= (-0.001f64 / 0.26).exp() }
                 let drop = if push { f64::min(0.55 + 0.04 * amp, amp * short) } else { 0.01 }; let vsys = pack - 0.02 * amp - drop; low = low.min(vsys); trip |= push && v12 / 13.27 * 0.4 + 0.162 >= 0.4;
                 fs += (vsys + err - fs) / 1.7; fb += (pack - fb) / 1.7; let mv = |v: f64| (v * 1000.0) as u32;
-                push = q.ms(!on && q15_need(true, v48, false, v12 >= 9.0), v48, mv(v12), mv(fb), mv(fs)); if q.at == Live::Bad { c.q15_fault() } if q.at == Live::Fed { c.q3_fault() }
+                push = q.ms(!on && q15_need(true, !v48, v12 >= 9.0), v48, mv(v12), mv(fb), mv(fs)); if q.at == Live::Bad { c.q15_fault() } if q.at == Live::Fed { c.q3_fault() }
                 if t % 50 == 0 || t == 0 || t == gap { c.step(In { v48, v12: v12 >= 9.0, untested: q.busy(), ..g }); } if v48 && !c.hold48() && closed.is_none() { closed = Some(t - gap) } }
             (closed, trip, low, c.held()) };
         let (mut good, mut bad, mut fed, mut latch, mut late, mut low) = (true, true, true, false, 0, 99.0f64);
@@ -348,12 +348,22 @@ fn main() {
         ok("good Q15: passes and Q44 closes", good); ok("shorted Q15: Q44 never closes, held off and said so", bad); ok("shorted Q3, Q15 good or shorted: the same, also after 1 ms without 48 V", fed); ok("the pulse can't set the over-voltage latch", !latch);
         let mut q = Q15Live::new(); for t in 0..400 { q.ms(true, t > 9, 0, 12_000, 12_000); } ok("a failed test alone keeps Q44 open too", q.at == Live::Bad && q.busy()); }
 
+    { // a dip into the band where U32 may open, 30.2 to 32.7 V, or not (audit, cases12.rs). U32 closes by itself 29 ms after 48 V is back
+        let (mut untested, mut held, mut back) = (0, true, true); for low in (28_000u32..=33_250).step_by(250) { for ms in [1u32, 10, 40, 60, 80, 120, 300] { for off in [0u32, 17, 49] { for q3 in [false, true] {
+            let (mut q, mut c) = (Q15Live::new(), Chip::new()); let g = In { v48: true, pack: true, vsys: true, good: true, sdreq_n: true, v12: true, ..In::default() }; for _ in 0..200 { c.step(g); } let (mut v12, mut push, mut tested, mut open, mut closed, mut mn) = (12.3f64, false, false, false, None, 99_000u32);
+            for t in 0..4_000u32 { let mv48 = if t < ms { low } else { 45_000 }; mn = mn.min(mv48); open |= t < ms || c.hold48() || q.busy(); if open && t >= ms + 29 && !c.hold48() && !q.busy() { open = false; if closed.is_none() { closed = Some(tested) } }
+                v12 = if !open { 12.3 } else if q3 { 11.9 } else { v12 * (-0.001f64 / 0.26).exp() }; let is = v12 >= 9.0;
+                push = q.ms(q15_need(true, mv48 < STEADY_MV, is) && (open || mv48 < V48_MV), mv48 >= V48_MV, (v12 * 1000.0) as u32, 12_000, if push { 11_370 } else { 11_950 }); tested |= push; if q.at == Live::Bad { c.q15_fault() } if q.at == Live::Fed { c.q3_fault() }
+                if t % 50 == off { let (v48, low48) = v48_level(mn); c.step(In { v48, low48, drop48: mn < STEADY_MV, v12: is, untested: q.busy(), ..g }); mn = 99_000 } }
+            if closed == Some(false) { untested += 1 } if q3 { held &= c.held() && closed.is_none() } else { back &= closed == Some(true) } } } } }
+        println!("dips to 28 to 33.25 V: Q44 closed untested {untested} times"); ok("dip into the band: Q15 tested before Q44 closes, whatever U32 did", untested == 0 && back); ok("the same with Q3 shorted: held off", held); }
+
     { // good converter and good Q15, contact breaks for a few ms every 3 s, for 10 minutes
         let mut bad = 0; for gap in [1u32, 30, 90, 150] { let (mut q, mut c) = (Q15Live::new(), Chip::new()); let g = In { v48: true, pack: true, vsys: true, good: true, sdreq_n: true, v12: true, ..In::default() }; for _ in 0..200 { c.step(g); } let (mut v12, mut push, mut up) = (12.3f64, false, 999u32);
             for t in 1..600_000u32 { let v48 = t % 3_000 >= gap; let on = v48 && !c.hold48(); up = if on { up + 1 } else { 0 }; if up > 30 { v12 = 12.3 } else { v12 *= (-0.001f64 / 0.26).exp() } let is = v12 >= 9.0;
-                push = q.ms(q15_need(true, v48, false, is) && !on, v48, (v12 * 1000.0) as u32, 12_000, if push { 11_400 } else { 11_990 }); if t % 50 == 0 || t % 3_000 == 0 { c.step(In { v48, v12: is, untested: q.busy(), ..g }); } if c.held() { bad += 1; break } } }
+                push = q.ms(q15_need(true, !v48, is) && !on, v48, (v12 * 1000.0) as u32, 12_000, if push { 11_400 } else { 11_990 }); if t % 50 == 0 || t % 3_000 == 0 { c.step(In { v48, v12: is, untested: q.busy(), ..g }); } if c.held() { bad += 1; break } } }
         let mut q = Q15Live::new(); let mut c = Chip::new(); let g = In { v48: true, pack: true, vsys: true, good: true, sdreq_n: true, v12: true, ..In::default() }; for _ in 0..200 { c.step(g); } let (mut v12, mut pushed, mut early) = (12.3f64, false, false);
-        for t in 0..400u32 { let (v48, low48) = v48_level(if t < 20 { 0 } else if t < 50 { 35_000 } else { 48_000 }); v12 *= (-0.001f64 / 0.26).exp(); let is = v12 >= 9.0; pushed |= q.ms(q15_need(true, v48, low48, is), v48, (v12 * 1000.0) as u32, 12_000, 11_990); if t % 10 == 0 { c.step(In { v48, low48, v12: is, untested: q.busy(), ..g }); } early |= v48 && !pushed && !c.hold48() }
+        for t in 0..400u32 { let m = if t < 20 { 0 } else if t < 50 { 35_000 } else { 48_000 }; let (v48, low48) = v48_level(m); v12 *= (-0.001f64 / 0.26).exp(); let is = v12 >= 9.0; pushed |= q.ms(q15_need(true, m < STEADY_MV, is), v48, (v12 * 1000.0) as u32, 12_000, 11_990); if t % 10 == 0 { c.step(In { v48, low48, v12: is, untested: q.busy(), ..g }); } early |= v48 && !pushed && !c.hold48() }
         ok("48 V gone for 20 ms, then back through 35 V: still tested first", pushed && !early);
         ok("good parts, contact breaks 1 to 150 ms long, 200 times: tested each time, 48 V never held off", bad == 0); }
 

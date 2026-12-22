@@ -317,7 +317,7 @@ Calculated for the mini's P28A with guessed resistances for aged cells, nothing 
 
 ### Second charging stop
 
-**Drawn 2026-12-22 (coordinator, audit). Not placed, not read by the audit, its program not written, nothing measured.** Charging stays off in hardware: `R847`, `R913` and now `R1062` aren't fitted.
+**Drawn 2026-12-22 (coordinator, audit). The audit accepts the circuit. Its rules are written and tested on the computer (`tools/charge_rules.rs`, `tools/charge2_model.rs`), not read by the audit. Not placed, nothing measured.** Charging stays off in hardware: `R847`, `R913` and now `R1062` aren't fitted.
 
 | | First stop | Second stop |
 |---|---|---|
@@ -329,21 +329,27 @@ Calculated for the mini's P28A with guessed resistances for aged cells, nothing 
 | program hangs | toggle stops, off after 0.1 s | watchdog resets the chip in 8 ms, its pin lets go, off |
 | shorted switch | `U19` shorted: `U48` opens | `U48` shorted: `U19` opens |
 
-**Highest current whatever a program does: 2.89 A [C].** hart still has to say whether the pack accepts that at worst.
+**Highest current whatever a program does: 2.89 A [C].** hart accepts that as a fault, not as a normal current: its charger takes 2.0 A plus tolerance, its planned fuse carries about 2.27 A for good.
+
+**Not good enough yet (hart): both switches are the same type behind the same clamp,** and the pack's charge switch doesn't protect the contact. It goes straight to the charger chip (30 V at most) and to `D2`, which overheats above about 21 V. **Proposal, not drawn: `U48` becomes a TPS26600.** 62 V **[D]**, so a surge that kills `U19` leaves it alive. Its limit is 2.11 to 2.35 A **[D]**, so the highest current falls from 2.89 to 2.35 A. It has its own over-voltage input. It costs about 17 mm² more, about 120 in all with routing, over the 110 I was given.
+- **Cut-off voltage:** without USB-C charging 14.3 to 15.5 V would do for both switches. With USB-C at 20 V no cut-off fits between 21.0 V (20 V + 5 %) and hart's 21 V. Then the head should ask for 15 V at most.
 
 **Rules for `U36`'s program:**
+- **Own limits:** each cell 2.0 to 4.2 V, 0 to 45 °C, 2.5 A into the pack at most, 0.6 A with a cell under 3.0 V, no fault bit but "undervoltage". The pack stops at the same or tighter values by itself.
 - Closed only with valid pack data at most 1 s old that allow charging, no `stop`, and the pack's current, voltage and temperature inside `U36`'s own limits. A wrong checksum, a frame that doesn't change, a dead line, no program: open.
-- No current for 10 ms: open (hart's condition for the live contact). 65 minutes on a low cell: open. After a `stop` with 0x80 only the pack's button.
+- No current for 10 ms: open (hart's condition for the live contact). 65 minutes on a low cell, all charges together: open, until the cells are over 3.1 V or the data was gone for a minute. After a `stop` with 0x80 only the pack's button.
+- **Fails to "not charging"** in the tests: dead line, noise, wrong bit, old format, half frames, frame errors, the same frame again and again (5.2 s), old data (1 s), chip reset, stuck sensor either way, plug pulled (10 ms), computer hung (10 ms). A blank chip never drives the pin, a hung one lets go after 8 ms.
+- **After a start without current:** a minute's wait, after five an hour. In three hours 15 closings of 1 s each.
 - **The charging code can't hold up the shutdown latch:** the latch's rules run first in every pass, the charging step has a fixed length and no waiting. If the pass takes too long, the wave leaves its window and the head goes off.
 
-**"Current flows":** `U49` compares both switches' current outputs with 40 mV: over 0.12 to 0.3 A, or 0.03 to 0.06 A while `U19` is at its 0.5 A step **[C]**. TI gives the output's accuracy only from 0.5 A up. **So the computer goes back to the 0.5 A step before the charge current falls under 0.4 A,** or `U36` stops too early at the end of a charge.
+**"Current flows":** `U49` compares both switches' current outputs with 40 mV: over 0.08 to 0.29 A, or 0.015 to 0.055 A while `U19` is at its 0.5 A step (audit, with offset and hysteresis). TI gives the output's accuracy only from 0.5 A up. **So the computer goes back to the 0.5 A step before the charge current falls under 0.4 A,** or `U36` stops too early at the end of a charge. It also stays at 0.5 A during the start test and with a cell under 3.0 V.
 
 **Test at the start of every charge,** at the 0.5 A step, with a pack that takes current. Neither switch can hide its own fault, because the other one's current output shows it:
 1. Both on: current. Otherwise the sensor or the pack is at fault, no charging.
 2. `U48` off, `U19` on: no current within 10 ms, or `U48` is shorted.
-3. `U48` on, `U19` off: no current within 10 ms, or `U19` is shorted.
+3. `U48` on, `U19` off: no current within 10 ms, or `U19` is shorted. **The computer opens `U19` for 100 ms, 500 ms after `U36` reports "waiting for `U19`".** `U36` accepts only a gap that begins 300 to 900 ms after its report. No gap: `U48` opens and stays open. A pack that stops by itself just then would hide a shorted `U19` once; the test comes back at every start.
 
-A failed test: both off, the head says so, only a person starts it again. **Not found:** a comparator that always says "current". Step 2 and 3 then fail too, so that ends in "off".
+A failed test: both off, the head says so, only a person starts it again. **Also not found (audit): a dead half of `U49`.** It takes a second fault to matter. **Not found:** a comparator that always says "current". Step 2 and 3 then fail too, so that ends in "off".
 
 **What both share:** the pack's data line with its protection parts, the charge supply, `F1`, `D12` and the switch type. A dead data line stops both. **Over 28 V from USB-C both may short.** Then only `F1` and the pack's own charge switch are left; hart is asked what they take. Without USB-C charging that surge can't happen.
 
@@ -351,7 +357,7 @@ A failed test: both off, the head says so, only a person starts it again. **Not 
 
 **Module pin 120 (CAM1_PWDN) for `CHG_FAST_1V8`:** its state at boot isn't checked. High at boot only means the 2.31 to 2.89 A limit, not that charging starts.
 
-**Space:** 73 mm² of courtyards (measured in the export), about 110 mm² with routing at the usual factor of 1.5 **[E]**. With `U49` in the 2 × 2 mm package and a smaller `Q68` about 58 and 87 mm². Nothing on the board is placed for charging yet, so nothing that is already routed has to move. `U48`, `F1` and `U19` belong in one row at the pack leads, `U49` beside them.
+**Space:** 63 mm² of courtyards (measured in the export), about 94 mm² with routing at the usual factor of 1.5 **[E]**, with `U49` in its 2 × 2 mm package and `Q68` as SOT-323. Nothing on the board is placed for charging yet, so nothing that is already routed has to move. `U48`, `F1` and `U19` belong in one row at the pack leads, `U49` beside them.
 
 ## If the SSD fails
 
@@ -369,7 +375,7 @@ A failed test: both off, the head says so, only a person starts it again. **Not 
 
 - **Nothing on this board is needed for the sit.** nerv plays the stored sit by itself.
 - **But only with the feet side by side and upright.** From a half step or on one leg nerv can only damp, and the robot falls (nerv's `FIRMWARE.md`, rose's simulation). That holds for every way the head can stop, not only for the SSD. So walking stays under the overhead support.
-- **For the head's software (no owner yet):** the control loop runs from locked memory and never waits for the disk. A disk error or a write that takes over 1 s ends walking and starts the normal sit.
+- **For the head's software:** requirement and design are in [HEAD_SUPERVISOR.md](HEAD_SUPERVISOR.md). The control loop runs from locked memory and never waits for the disk. A disk error or a write that takes over 1 s ends walking and starts the normal sit.
 
 ## Head pack connector `J12`
 

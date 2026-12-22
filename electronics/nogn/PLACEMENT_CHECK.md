@@ -62,11 +62,17 @@
 |---|---|
 | Goes | `U12`, `U13`, `U17`, `Q18`, `D12`, `D44`, `R994`, 19 small parts. 26 in all |
 | Comes | two 5.1 kΩ resistors on CC |
-| 20 V from a faulty charger or cable | on the supply pin: goes nowhere. On CC: 4 mA and 0.08 W in the resistor **[C]**, so size 0603. On the data lines: **`U11` stays for that,** it takes 24 V at the socket **[D]**, but runs from +3V3 then instead of from `U12`. A plain spark protection would let 20 V reach the module. Not checked yet: `U11` without supply, head off |
+| 20 V from a faulty charger or cable | on the supply pin: goes nowhere. On CC: 4 mA and 0.08 W in the resistor **[C]**, so size 0603. On the data lines: **`U11` stays for that,** it takes 24 V at the socket **[D]**, but runs from +3V3 then instead of from `U12`. A plain spark protection would let 20 V reach the module. **Head off:** checked in TI's sheet, see below |
 | Stays | the socket and USB 2.0 data to the module, for programming |
 | A laptop's 5 V | **ends at the socket.** The pins connect to nothing on the board, so nothing can be fed from it. The two CC resistors only tell the laptop that something is plugged in. A PD charger stays at 5 V, because nobody asks for more |
 | Open faults that disappear | `U12`; `C94`; USB-C's 20 V reaching the 12 V rail; 20 V at `U19`, it then sees the 12 V rail only |
 | Open faults that stay | all others, also the live charge contact if `U19` shorts |
+
+**`U11` with the head off (TPD6S300A, SLVSEL8) [D]:**
+- **20 V on a data line, no supply:** TI states the leakage for 0 V and 3.3 V supply with 24 V on the socket side: at most 1 µA comes out towards the module, 0.4 mA flows into the socket pin.
+- **A laptop can't feed the board backwards:** the same switches are off without supply, whatever the line carries up to 24 V. 1 µA lifts nothing. The laptop's 5 V ends at the socket, its CC pull-ups end in the two 5.1 kΩ resistors.
+- **Head on:** they open at 4.35 to 4.7 V. In TI's plug-in test up to 8 V got through for a moment. Whether the module's USB pins take that is in NVIDIA's sheet, not read.
+- **Not stated by TI:** supply between 0 and 2.5 V, so while the head starts or stops. Bench row 92.
 
 **Second round, after skul's answer.** The mini's only spot for a second board takes 45 × 30 × 9 mm and 0.7 W, so the 48 V part can't go there, and 95 mm doesn't fit either. All rows with the XAL6030 coils. "Hub gone" means `U30` is dropped and its two devices use the module's own USB ports.
 

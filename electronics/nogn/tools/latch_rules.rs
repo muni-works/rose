@@ -24,7 +24,7 @@ pub const FED: u32 = 300; // V12 falls under 9 V in 0.1 s when 48 V goes. Still 
 pub const SETTLE: u32 = 300; // ignore "hot" and "fan stopped" this soon after the input supply came back
 
 #[derive(Clone, Copy, Default, Debug)]
-pub struct In { pub v48: bool, pub pack: bool, pub vsys: bool, pub hot: bool, pub low: bool, pub sdreq_n: bool, pub good: bool, pub fan_dead: bool, pub sensor: bool, pub over: bool, pub sag: bool, /** V12 ahead of the ideal diode, over V12_MV */ pub v12: bool, /** TripTest::busy: the gap in V12 is ours */ pub testing: bool, /** 48 V is there but too low to say whether Q44 is on, see v48_level */ pub low48: bool, /** Diode::step: a FET carries the load on its body diode and the head hasn't shut down */ pub diode: bool, /** 48 V is back but Q15 hasn't passed its test since: Q15Live::busy */ pub untested: bool, /** 48 V under START48_MV: too low for a start without a pack */ pub weak48: bool }
+pub struct In { pub v48: bool, pub pack: bool, pub vsys: bool, pub hot: bool, pub low: bool, pub sdreq_n: bool, pub good: bool, pub fan_dead: bool, pub sensor: bool, pub over: bool, pub sag: bool, /** V12 ahead of the ideal diode, over V12_MV */ pub v12: bool, /** TripTest::busy: the gap in V12 is ours */ pub testing: bool, /** 48 V is there but too low to say whether Q44 is on, see v48_level */ pub low48: bool, /** Diode::step: a FET carries the load on its body diode and the head hasn't shut down */ pub diode: bool, /** 48 V is back but Q15 hasn't passed its test since: Q15Live::busy */ pub untested: bool, /** 48 V under START48_MV: too low for a start without a pack */ pub weak48: bool, /** 48 V under STEADY_MV in this step: U32 may have opened (audit) */ pub drop48: bool }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Why { None, Request, Heat, Fan, Empty, Cut, Memory, Switch, Sensor, Over, Dip, NoRail, Diode, Starts }
@@ -119,7 +119,7 @@ impl Chip {
             self.gap12 |= !i.v12;
             // V12 gone while 48 V isn't surely there: Q44 stays open until the reading says "there", so every closing is counted (audit).
             // Also with V12 still up once 48 V is surely gone: U32 has opened then, and after a gap under 0.1 s it would close again without Q15's test
-            if i.v48 { self.soft &= i.untested } else if !i.v12 || !i.low48 { self.soft = true }
+            if i.v48 { self.soft &= i.untested } else if !i.v12 || !i.low48 || i.drop48 { self.soft = true }
             // a converter that starts and fails again (audit, falls.patch): V12 goes after SETTLE while 48 V stays. Shorter ones are in n12 already, and V12 may still be draining when a loose contact returns
             if self.ok12 >= SETTLE && self.p48 && i.v48 && !i.v12 { self.falls = (self.falls + 1).min(FLICKS);
                 // one that runs over GOOD12 each time clears `falls`: ten in an hour, together with the gaps over LONG, and 48 V stays off at once (coordinator)
@@ -189,7 +189,7 @@ pub const VSYS_MV: u32 = 9_000;
 /// It counts as gone under 29.5 V: U32 switches off at 30.2 to 32.7 V. In between nobody can tell: a dip while the robot catches a stumble, or an aged pack (nerv). Then no fault is counted and it isn't a person either.
 pub const V48_MV: u32 = 37_000;
 pub const V48_GONE_MV: u32 = 29_500;
-/// Without a pack the head starts only from here up (3.1 V per cell of the robot's pack). U32 is then surely on (36.2 V), and the 2.8 A a damaged converter can draw don't pull the neck under STEADY_MV. So every failed start can be counted.
+/// Without a pack the head starts only from here up (3.33 V per cell of the robot's pack). U32 is then surely on (36.2 V), and the 2.8 A a damaged converter can draw don't pull the neck under STEADY_MV. So every failed start can be counted.
 /// Text while waiting: "robot battery too low to start the head without its own pack".
 pub const START48_MV: u32 = 40_000;
 /// Lowest sample of the step. Returns (v48, low48).
@@ -243,7 +243,8 @@ pub const Q15_PULSE: u32 = 8; // ms. The reading's filter has 1.7 ms
 pub const Q15_TRIES: u8 = 3;
 pub const Q15_WAIT: u32 = 600; // ms. V12 falls from 12.3 V to 6 V in 0.19 s through R994 alone
 /// 48 V has to be tested in again: the head runs from its pack and Q44 has surely opened, or V12 is gone.
-pub fn q15_need(pack: bool, v48: bool, low48: bool, v12: bool) -> bool { pack && (!v12 || (!v48 && !low48)) }
+/// `drop48`: lowest sample under STEADY_MV. U32 opens at 30.2 to 32.7 V, so a dip to 31 V can open Q44 too, and it closes by itself 29 ms later (audit).
+pub fn q15_need(pack: bool, drop48: bool, v12: bool) -> bool { pack && (!v12 || drop48) }
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Live { Idle, Wait, Pulse, Rest, Good, Bad, Fed }
 pub struct Q15Live { pub at: Live, t: u32, n: u8, on: u32 }

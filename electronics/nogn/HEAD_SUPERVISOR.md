@@ -1,0 +1,108 @@
+# The head's supervisor
+
+**Requirement and design, 2026-12-22. No code yet, nothing tested.** nogn owns it for now (coordinator). It covers what runs on the head's computer. The walking software itself is rose's, see `body/WALKING-SOFTWARE.md`. Code will be in Rust.
+
+## Requirement
+
+1. **The heartbeat comes only from the control loop.** The loop raises its counter once per cycle, and only after it has checked all of this in that same cycle:
+   - every input it needs is fresh: at most 20 ms old, right checksum, sequence moved on
+   - its own timing holds
+   - its commands were handed to the CAN bus, and the bus took the previous ones
+2. **No other thread, timer or program may raise the counter** or drive the ESTOP toggle.
+3. **Nothing in the loop can wait for storage, logging, network, or another program.**
+4. **After the start the loop doesn't need the disk any more.** It runs on with the disk dead, pulled or full.
+5. **A dead disk leads to a controlled sit while the head still works.** Not to a stopped heartbeat: from a half step nerv can only damp then, and the robot falls.
+6. **If the supervisor dies, walking ends in order.** If the loop dies, the heartbeat stops. Neither can hide the other.
+7. **The head never sends a frame to a motor of the neck.** It asks nerv for an angle (gryp, nerv).
+8. **None of this replaces a hardware protection.** `U37`, `U36`, the ESTOP line and nerv's own limits hold whatever the computer does.
+
+## Two kinds of fault
+
+| | The loop can't be trusted | The loop works, something else doesn't |
+|---|---|---|
+| Examples | sensor old, cycle too long, commands not taken, loop hung or crashed | disk dead, log full, cameras gone, supervisor gone, memory short, too hot |
+| Counter | stops at once | goes on |
+| Who acts | `U37` after 40 ms, nerv after 50 ms | the loop itself: finish the step, feet side by side, sit |
+| In mid-step | **the robot falls into the support** | it sits in order |
+
+**So a fault goes in the left column only if the loop really can't steer any more.** Everything else goes right.
+
+## Design
+
+| Part | Core and priority | Does | May wait for |
+|---|---|---|---|
+| **Control loop** | own core, top real-time priority | sensors, balance, commands, counter, ESTOP toggle, the sit | nothing but its own 5 ms clock and the sensor bus, with a time limit |
+| **Supervisor** | another core, lower real-time priority | collects states, decides "may walk", "end walking", "shut down" | nothing on the disk |
+| **Disk check** | normal | writes and syncs a small file every 0.5 s, writes the logs | the disk, for ever if need be |
+| Cameras, speech, arm policy | normal | | anything |
+
+**Control loop, each 5 ms:**
+1. Read the sensors. Too old: keep the last commands for this cycle, don't raise the counter.
+2. Read the supervisor's word: a plain value in shared memory with a sequence. Never a lock.
+3. Calculate, limit, send.
+4. Check: inputs fresh, last cycle at most 20 ms ago, bus took the last commands, result finite and within limits.
+5. All right: raise the counter once and send it to `U37`, and move the ESTOP toggle. Otherwise neither.
+6. Put one record into a fixed ring in memory. Full: the oldest is overwritten. The disk check empties it, or doesn't.
+
+**The loop decides on the sit by itself.** The supervisor's word is "walking allowed until" a time 200 ms ahead, renewed every 50 ms. If it isn't renewed, the loop ends walking. So a hung supervisor, a crashed one and a "no" all lead to the same thing.
+
+**Timing**
+
+| | |
+|---|---|
+| Cycle | 5 ms |
+| Longest pause that still counts | 20 ms |
+| Over 7 ms five times within 1 s | end walking, in order |
+| `U37` goes to stop | 40 ms without a new count |
+| nerv acts | 50 ms |
+
+5 ms and 20 ms are rose's proposal, 7 ms and "five times" are mine. All to be measured on a real module.
+
+**Free of the disk after the start:**
+- Program, libraries, policy weights and all buffers are loaded, touched once and locked in memory before the loop may raise its first count. No swap.
+- Every file, socket and device it needs is open by then. It opens, starts and loads nothing later.
+- No memory allocation, no log call, no system service in the loop.
+- The sit is part of the loop's own program, with its data in memory. So is the request to `U36` for a shutdown.
+- **Open: the graphics part.** If the policy runs there, its driver has to survive a dead disk as well. Unknown until tested. If it doesn't, the policy runs on the processor.
+
+## Disk
+
+- **Dead means:** a write or sync takes over 1 s or returns an error, the file system turned read-only, or the drive left the bus. The disk check stamps each success with a time. **The supervisor only looks at the age of that stamp,** so a check that hangs in the kernel counts as dead too.
+- **Full** counts as a warning first (under 1 GB), then as dead.
+- **Then:** no new walking. If walking: finish the step, feet side by side, sit. At the latest 1.5 s after the disk died the loop knows **[C]**: 0.5 s until the next write, 1 s of waiting.
+- **After "sit finished":** the head stays on and says "storage failed". It doesn't restart by itself, because it couldn't start again.
+- **Shutdown with a dead disk:** a normal shutdown may hang, because its programs can't be loaded. The loop's program then asks `U36` for the cut itself, over the line it has open since the start, and only after "sit finished". `U36` doesn't wait for the disk.
+- **Logs of the last minutes are lost** then, except for what fits into nerv's messages. Accepted, the alternative would be to wait for the disk.
+
+## What must be true for "may walk"
+
+All of it, each at most 200 ms old in the supervisor, pack data at most 1 s:
+
+- pack message to nerv: bits 0 and 2 (`HEAD_POWER.md`)
+- 20 W mode read back, all start tests passed, no message from `U36` that ends walking
+- nerv's status fresh, no sit, no motors off. Neck state "hold only", "limp" or missing: no turns, but walking may go on
+- disk alive, over 1 GB free, loop on time for the last 10 s
+- real-time set-up checked at the start: own core, priority, memory locked
+
+One missing: the loop ends walking. **A person has to enable again.**
+
+## Tests before the first step
+
+| | Test | Passes if |
+|---|---|---|
+| 1 | SSD made to fail while the loop runs: driver unbound, then an adapter with a switch in its supply. 20 times each, also while a log is written | no missed count, sit starts within 1.5 s plus the step, head stays on |
+| 2 | Disk full; file system read-only; a write that hangs for 60 s | the same |
+| 3 | Supervisor killed, stopped, and running wild at full load | end of walking 200 ms later, no missed count |
+| 4 | Loop stopped by a debugger, killed, in an endless loop, sensor plug pulled | no further count in every case; `U37` reports stop at 40 to 41 ms |
+| 5 | 24 h at full load from cameras, speech, network and disk | longest pause under 20 ms, written down |
+| 6 | Memory filled by another program | that program dies, not the loop |
+| 7 | CAN cable pulled and shorted | count stops, although the loop itself runs |
+
+Tests 1 to 7 first with the motors off, then in the overhead support.
+
+## Open
+
+- **A stop in mid-step still ends in a fall** (accepted for now, walking stays under the support; rose is asked whether nerv could finish a step).
+- Loop, policy and sensors are rose's. rose has to confirm the 20 ms, the split between loop and supervisor, and that the sit can run inside the loop.
+- Which program sends which CAN message (`0x010`, `0x012`) isn't settled. Proposal: only the supervisor's, never the loop's thread.
+- What a dying SSD does to the module's PCIe isn't known. If the module goes down with it, that is a stopped heartbeat, the left column.
