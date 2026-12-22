@@ -401,6 +401,7 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
   - A shorted direct diode at port 5: neither port arms (audit). While running nothing switches off and an open seat still works; the next start shows it.
   - Stays hidden: an open direct diode, one shorted 2.2k, a shorted diode at the processor pin (harmful only with wrong firmware on top).
   - **Intended:** a seat break alone no longer restarts port 6's 150 ms wait. A head stop still does (`Q47` empties `C179`).
+- **Three figures, don't mix them** (2026-12-22): as drawn today up to about 4.5 to 5 ms for both ports; with the fix and today's fast filter 0.12 to 0.16 ms; with the slower seat check on top about 3.3 ms, a maximum audit has withdrawn until the fix is drawn. **All three mean current gone, not voltage gone:** `R101`/`R102` take about 100 ms to bring port 5 under 10 V, and port 6 keeps whatever the neck motors' capacitors hold (not measured).
 - **Seat open to current gone, with the fix, worst parts by hand:** filter 72 us (10 nF C0G; X7R 87), `U33` 5, 470k at EN 26 with 50 pF (not in TI's sheet, measure), chip 6, gate 1, cable 10. **About 0.12 ms, up to 0.16.**
 - **Only the 48 V pins open** (there are two in parallel): the head's 16 uF empties and is refilled when the contact closes. Port 5 trips when it has dropped by about 2 to 2.5 V: after about 0.05 to 0.1 ms at 48 to 20 W. It latches off. From about 1 ms on the 16 uF is empty and the peak could reach about 140 A.
 - **Missing in this estimate** (nogn): `L11` (15 uH, 4.7 ohm beside it) and `U32`, which cuts at 3.6-5.9 A. nogn expects `U32` to open first and port 5 to stay closed. multisim has to show it.
@@ -519,7 +520,22 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
 
 - The first transistor reaches 102 to 109 V below about 0.1 uH, `CS-` -19 V (allowed -1). Ports 6 and 7 about the same.
 - **With a gate clamp as at the breaker:** `SRC` -26.0 V at the limbs, -27.2 at port 6, -27.6 at port 7; at most 87 V; `CS-` still -15.6 V. The first transistor takes up to 10 mJ, not judged against its safe area.
-- **Audit's first choice: a fixed coil per port, behind the port clamp, towards the plug.** At least 0.5 uH left at 200 A. *Being worked out, nothing drawn* until multisim has run 0.5, 0.7 and 1.0 uH.
+- **Audit's first choice: a fixed coil per port, behind the port clamp, towards the plug.** At least 0.5 uH left at 200 A. *Nothing drawn* until multisim has run 0.5, 0.7 and 1.0 uH.
+  - **Which coil, first look by hand** (Wheeler's formula for a round air coil, copper hot at 1.35 x its cold resistance, plain DC, nothing measured). No core, so it can't saturate. A catalogue part for this current hasn't been found: Coilcraft's 2929SQ at 0.5 uH is listed by a distributor at 4.3 A only.
+
+    | Coil, 12 mm mean diameter | uH | Size about | mohm hot | at 10 A | at 16 A (limb's slow trip) |
+    |---|---|---|---|---|---|
+    | 1.6 mm wire, 9 turns | 0.55 | 15 x 14 x 14 mm | 3.9 | 0.39 W | 1.0 W |
+    | 1.6 mm wire, 10 turns | 0.63 | 17 x 14 x 14 mm | 4.4 | 0.44 W | 1.1 W |
+    | 2.0 mm wire, 10 turns | 0.54 | 21 x 14 x 14 mm | 2.8 | 0.28 W | 0.7 W |
+
+    - **Price:** the four limb coils take about 850 to 1200 mm2 of the board's 9900 and 1.1 to 1.8 W with 10 A in each. That heat isn't in any budget yet. About 11 g for one 2 mm coil: it needs glue or a clip against shaking.
+    - **It has a stray field.** Current is measured with shunts here, not with magnetic sensors, but 200 A next to a sense pair can still couple in. Neighbours at right angles, no sense pair underneath. Distance not worked out.
+    - A powder-core coil would be smaller but has to show 0.5 uH at 200 A in its own sheet. None checked.
+  - **Behind the port today, all on one net:** 2.2 uF, the 58 V clamp, 47k, the diode to the brake bus, two dividers (brake board, `U65`), the port test's diode, then the plug.
+  - **Proposed order:** FET, clamp, coil, plug. Diode to the brake bus, dividers and port test stay on the FET's side, under the clamp. **The 2.2 uF is open:** on the FET's side it empties into the short through the coil; on the plug's side it rings with the coil at about 150 kHz. multisim tries both.
+  - **When the port opens,** the coil's current (about 200 A, 10 mJ at 0.5 uH) runs on through the clamp in forward direction. `SMBJ58A` isn't checked for that.
+  - **Copper between FET and coil isn't protected by the coil.** Proposed: coil's pad right at the clamp and `FET B`, on the outer layer only, ground cut out below it, nothing of another net within the 48 V distance, coated.
 
 **Provisional (multisim 2026-12-22): every earlier pass of the port switch-off, the 22 nF and 470 ohm included,** assumed no inductance at the port's clamp and never looked at `SRC` (-30 V). multisim runs it again at 5, 10 and 20 nH. No layout on it. Not affected: the 100 ohm and 1 uF at `VS`, the bus clamps sharing 1.9 kW.
 

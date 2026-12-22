@@ -581,6 +581,11 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **Never write or erase the processor's own flash while a motor is enabled:** the program can stand still meanwhile, longer than these timeouts. Faults go to the separate flash chip.
 - E-stop: limp at once, by hardware. A stop the program or the head asks for: ["Which reaction in which case"](#which-reaction-in-which-case), row 3.
 - **SEAT opens while running:** one open wire is enough to switch ports 5 and 6 off in hardware, and neither comes back by itself. nerv does the sit without the head, by the rules under "Head goes silent". **If the body already leans too far or has fallen:** ["Which reaction in which case"](#which-reaction-in-which-case), row 7.
+- **Mini's flat lock, new use of the two wires** (gryp and audit 2026-12-22, `FLAT_LOCK.md` on #234, *nerv agrees, nothing drawn or written*): `SEAT1` = switch A, the latch is fully up. `SEAT2` = switch B, the last 3° of the turn. **Either one open: ports 5 and 6 off, no start.** Both only open their wire, they never pull it low, so the head's request on `SEAT2` stays unmistakable.
+  - **Every swap has to show A open before B.** One of them not opened, or B first: no start until a person has looked. Stored in flash.
+  - **Tear wire for a hard fall: in series with B** (nerv's proposal). Torn, B opens while A stays closed. A stuck A looks the same at that moment; both mean "person looks". Afterwards they differ: with the lock closed again a torn wire stays open, a stuck A doesn't.
+  - **Head swapped without power** (nerv's proposal, audit decides): nerv can't have seen A and B. So at every start with a head serial number other than the stored one, or none, it asks for one press and turn with ports 5 and 6 off. The same head taken off and put back isn't noticed; a switch stuck since then shows at the next swap with power.
+  - The next point describes the older use of the wires and is replaced for the mini.
 - **What opened it:** gryp puts the release button's lever in `SEAT1` and the bolt's tear wire in `SEAT2`; the strip has one wire along each edge. Store which opened first and what is open after 20 ms, and report the likely cause: only `SEAT1` = button, only `SEAT2` = bolt or end stop (part broke, replace it), both = lock turned, plug open or head off. **48 V on a seat wire** looks the same at first, because nerv reads 3.3 V for "open" and for 48 V. The difference comes after the switch-off: if the wire reads "seated" again once `P5_VS` and port 6 are empty, and nobody touched the neck, report "48 V touches a seat wire" and never try again by itself. A strip torn on one edge looks like the button or the bolt.
 - **Every one of them** is stored in flash as "neck opened under power" and blocks arming, also after a power cycle, until a person confirms: "replace the shear pins and look at the chuk's claws". **If the plates came apart under power:** "replace all 48 V and ground pins and pads, both halves, head and neck motors" (gryp 2026-12-22).
 - **The head restarts by itself** (nogn): after a short contact break it tries again after about 1 s, a few times. That gives no control back. A sit that has started is finished, and a person must enable again. More than 3 returns within a minute: neck fault, no arming, port 5 stays on (*proposed*). Port 5's trips are above the 2.2-2.8 A of such a restart.
@@ -660,6 +665,15 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
   - **Between two rows a and b:** a + (b - a) x u² x (3 - 2u). At most 31°/s, at the knee in the last piece (recalculated).
   - **Expected lean forward** = -(hip + knee + ankle), from the blended angles. **Added to both ankles:** 0.5 x (lean - expected lean) + **0.05 s** x lean rate. With 0.1 s it shook.
   - **Start from the real pose:** the difference to the first row is added to hip and ankle, the lean difference to the expected lean. All three fade out from 7.2 to 8.4 s. **The knee the same way, each leg with its own difference,** never past a stop (rose 2026-12-22). That isn't simulated, every run started at exactly 25°. **So the sit path is armed only with both knees between 20 and 30°** (rose's provisional choice).
+  - **A sit is needed outside that** (rose 2026-12-22, none of it simulated): **start no path in any of the three cases until it has run.**
+
+    | When | Planned later |
+    |---|---|
+    | feet side by side, a knee under 20° | first to the path's first row over 2.8 s, then sit |
+    | feet side by side, knees over 30° | don't stand up; join the path at the row with that knee angle, differences per leg as above |
+    | in the middle of a step | no path works, only the overhead support helps |
+
+    *Suggested for now, audit decides:* nerv ignores the head, holds the last angles it **measured itself** (not the last ones sent), and raises the alarm. A person takes the weight with the support and switches off. How long it may hold, and what ends it, is open.
   - **Motors off 0.4 s after the last row,** so 8.8 s in all, once the sitting proof below has passed. Roll, yaw, waist, arms and stiffness as before, with their old times.
   - **Stored as data, not in the program:** path, times, gains and the end stops it was made for, with version and checksum. nerv compares the body's stops with its own setting. Checksum wrong, or path and body don't match: no arming.
   - **Only for the narrow body with the hip stop at 95°.** The last row is 1° before each stop.
