@@ -122,7 +122,7 @@ The voltage holder costs up to about 2.5 V, that's included.
 
 ### How the module is held
 
-The THR 10-4811WI has pins and no screw holes. Proposal, by hand, nothing built:
+The THR 10-4811WI has pins and no screw holes. **audit accepts the principle** (2026-12-22, from a description, not a drawing) and added five points, worked in here. By hand, nothing built:
 
 ```
   lid, 1.5 mm aluminium
@@ -130,21 +130,26 @@ The THR 10-4811WI has pins and no screw holes. Proposal, by hand, nothing built:
   carrier board 56 x 39 x 1.6 mm, on four aluminium posts, 12.5 mm
   module, pins up, base flat against the carrier, soldered
   soft heat pad 25 x 25 mm, thickness chosen per module
-  tray floor, 1.5 mm aluminium
+  tray floor, 2 mm aluminium, screw heads countersunk from below
   insulating sheet, up to 1 mm, fixed to the tray
 ```
 
-- **Solder isn't what holds it.** The module sits between carrier and floor and can only move as far as the pad gives. The posts stand about 1 mm beside its long sides. If all six joints broke it would still lie where it is. The posts are screwed to the floor, the carrier to the posts.
-- **The pad is chosen after measuring the module.** Its height is 11 ± 0.75 mm, so the gap under it is anywhere from 0.75 to 2.25 mm. Rule: pad squeezed by 20 to 40 %. Example: 1.5 mm gap, 2 mm pad.
-- **Force:** 30 to 75 N with a soft pad of that size (assumed 50 to 120 kPa, no sheet read). The module's own weight at 50 g is 20 N. A bigger or harder pad would bend the carrier.
-- **Heat:** 0.4 to 1.2 K/W through the pad (3 W/mK assumed), so at 12 W the case is 5 to 14 K above the floor. That comes on top of the tray figures below.
+- **Solder isn't what holds it.** The module sits between carrier and floor and can only move as far as the pad gives. The posts stand about 1 mm beside its long sides.
+- **Lengthwise the pins hold it, even with every joint broken and the pad gone.** The module can then drop by at most 2.25 mm. Its pins are at least 5.25 mm long, so they still go right through the 1.6 mm carrier and stick out 1.4 mm. To leave the holes the carrier would have to lift at least 3 mm.
+- **The pad's push goes into the carrier, not into the joints:** the module's body is pressed flat against the carrier while it is soldered, and checked with a feeler gauge afterwards. No copper at all lies under it.
+- **Eight screws,** four from below into the posts, four through the carrier. All with thread lock, and a paint mark on the four that can be seen. The four from below go in before the insulating sheet and are covered by it. **With any one missing** the other three posts still hold the carrier. The pad sits in the middle, so its push lies on the line between two of them. By hand; the shake test shows it.
+- **Pad: Bergquist GAP PAD HC 3.0** (today sold as Henkel TGP HC3000; [sheet](https://www.farnell.com/datasheets/4788148.pdf)). 3.0 W/mK, V-0, −60 to 200 °C, breakdown above 5,000 V AC at its thinnest, glass fibre inside against tearing, 0.5 to 3.2 mm thick.
+- **Its thickness is chosen after measuring the module.** The height is 11 ± 0.75 mm, so the gap is anywhere from 0.75 to 2.25 mm. Rule: squeezed by 10 to 40 %, which 1.0, 1.5, 2.0, 2.5 and 3.2 mm cover without a hole. Example: 1.5 mm gap, 2 mm pad, 25 %.
+- **Force: about 7 to 28 N** at 10 to 40 %, from the sheet's stiffness (110 kPa, measured at 10 % after 5 minutes). It gets stiffer the more it is squeezed, so the top end is too low by an unknown amount. Measure it: pad on kitchen scales, pressed to the real gap. **Pass: at most 75 N.** The module's own weight at 50 g is 20 N. Not Laird HD300: about 160 N at 40 %, and its sheet gives no breakdown voltage.
+- **Heat: 0.5 to 1.3 K/W through the pad,** from the sheet's values for 1 mm (0.59, 0.51 and 0.45 K/W on this area at 10, 20 and 30 %), thicker ones scaled by hand. At 12 W the case is 6 to 16 K above the floor. That comes on top of the tray figures below.
 - **No steel:** posts aluminium, screws M2.5 brass or aluminium with thread lock. Not stainless, it can be slightly magnetic.
 - **Distances:** 48 V copper at least 3 mm from posts, walls and 5 V copper. 5 V copper at least 2 mm from posts and walls: pin 4 is the closest, about 2.6 mm from pad to post. No copper under the module (maker's sheet). Pins 3 and 6 get a pad and nothing else.
-- **Wires** are soldered to the carrier's far side and tied to it next to the joint. Edges they pass get a grommet. The thermal fuses' plug is reachable with the lid off.
-- **Height:** about 18 mm from the outside of the sheet to the top of the carrier, 30 mm available.
+- **Wires** are soldered to the carrier's far side and held there twice: at the joint, and again a few mm further along. A wire that breaks off at its joint can't reach the tray or the other side. 48 V wires leave at one short end, 5 V wires at the other. Edges they pass get a grommet. The thermal fuses' plug is reachable with the lid off.
+- **Height:** about 18.5 mm from the outside of the sheet to the top of the carrier, 30 mm available.
 - **Module and brake's coils:** the module has ferrite cores, which to a coil are magnetic material like steel. brake's estimate, nothing measured: the coils end at z 240, 8 to 10 mm below the module (6 with tolerance), which changes them by well under 1 %. Their field at the module is 2 to 3 mT at 25 A. **The stack stays this way up.** The other direction matters more: brake keeps its measuring resistors and their wires at least 15 mm from the module and hears it if the module moves lower or further over the brake board. Planned: x -60 to -34, y -28 to 23, long side along y
 - **Turning the stack over wouldn't cool the underside much:** the tray's walls conduct at about 0.5 K/W from top to bottom, so at 12 W it's 3 to 6 K
 - **Check at assembly:** module can't be moved by hand, pad squeeze worked out from the measured gap, no contact between any pin and the tray (more than 10 megohm, before the wires go on).
+- **Shake test, before a tray goes into a robot** (audit). Module running on a bench supply, 5 V on the oscilloscope set to catch dips, lid closed. Shake it by hand and knock it on wood in all six directions. Then the same with one carrier screw taken out, on the first tray only. **Pass:** 5 V never leaves 4.75 to 5.25 V, nothing rattles, the module can't be moved, paint marks unmoved. Needs: supply for 48 V, load of about 1 A, oscilloscope
 
 ### The tray carries up to 12 W for good
 
@@ -550,7 +555,7 @@ The stop chain doesn't use this 5 V (audit read it in nerv's Loon). Panel, light
 - [ ] Bench, in the real tray: 3, 5, 10 and 14 W for good or until the cut, 50 W for 0.3 s; the module's case at 85 °C of air and 0.48 A (the maker's curve is for free air); output shorted and half shorted for an hour; start at the lowest battery voltage
 - [x] Source for the protection board, schematic only
 - [ ] Bench: the module's own peak when 0.14, 0.2 and 0.28 A go off, and when it starts (its sheet doesn't name an overshoot), cold and warm. By hand up to 5.22, 5.25 and 5.29 V
-- [ ] **Before layout (audit):** derating curve of the THR 10-4811WI, from another source or Cam's download list; multisim's start of this module against the 48 V limiter; audit's yes to "How the module is held"
+- [ ] **Before layout (audit):** derating curve of the THR 10-4811WI, from another source or Cam's download list; multisim's start of this module against the 48 V limiter
 - [ ] **Bench (audit): crowbar fired, module on, hottest chest air, 2 hours.** No part, wire or plastic above its rating
 - [ ] audit: the 5 V cut-off, its stay-off and its test, new on 2026-12-22
 - [ ] Bench: steps to 6, 7 and 23 V at the module's wires, highest voltage at the panel under 6.5 V (audit)
