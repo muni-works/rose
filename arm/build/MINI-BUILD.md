@@ -15,7 +15,7 @@ rose's shoulder without the base (part 1).
 | what | until |
 |---|---|
 | **The new end-stop range (limp swing back to −145°) while the robot hangs in its support** | rose has placed the lifting eyes and straps and checked that the arm clears them. The arm may touch the straps |
-| **J1 above +60° or faster than 1.5 rad/s** | the end-stop spring is fitted (section 4, step 0) |
+| **J1 beyond ±60° or faster than 1.5 rad/s, or with the elbow free.** The elbow is strapped straight and the block at +65° has soft padding (section 4) | the end-stop spring is fitted (section 4, step 0) |
 | **J1 above +90°, the robot leaning more than 20°, or more than 0.35 kg in the hand,** with the spring fitted | the first tests are done and the coordinator changes the rule ([why](../study/arm-range/README.md#narrow-shoulder-where-the-end-stops-go)). **Coordinator's rule, 2026-12-22.** J2's 60° limit doesn't protect J1's stop |
 | **Sitting down with the arms further forward than 30°, or with anything in the hands** | the coordinator changes the rule ([MINI-POWER.md](MINI-POWER.md#when-the-robot-sits-down-at-once)) |
 | **J2 more than 5° inward** (toward the body) | never: at 10° the arm touches the cover of J1's spring. **Once J2's [own stop](../study/mini-j1-stop/HIDDEN.md#j2s-own-stop) is fitted, the software limit is −4°** |
@@ -79,18 +79,24 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
    **With the arm on rose, keep 1.5 m from the robot's feet instead:** the arm swings out without warning when the robot sits down at once ([MINI-POWER.md](MINI-POWER.md)).
    **With anything in the hand: nobody within 2.5 m of the shoulder, at any arm height** (coordinator, 2026-12-22). On the bench too. In tests the load is tied to the arm with a short cord and is soft or unbreakable. [Why, and when it ends](MINI-POWER.md#something-in-the-hand-25-m).
    **Nobody within reach of the arm while it's powered,** or while it's raised or propped up without power: it can still fall and swing. **A hand can get crushed** between the upper arm and the back of the chest, neck or head, between the arm and the support's frame or straps, and inside the folding elbow. With the [planned end stop](../study/mini-j1-stop/HIDDEN.md) a limp arm also swings up behind the body, as far as −145°.
-   **Until J1 has its end-stop spring, only on the bench or hanging in the support** (coordinator, 2026-12-22): J1 never above +60° and at most 1.5 rad/s. Nobody lifts the limp arm past +60°. A limp fall from higher up into a solid stop bends the arm, and no speed or torque limit helps once the power is off.
+   **Until J1 has its end-stop spring, only on the bench or hanging in the support** (coordinator, 2026-12-22): J1 never beyond ±60°, at most 1.5 rad/s, **elbow strapped straight and a softly padded block at +65°.** ±60° counts only with both. Nobody lifts the limp arm past +60°. A limp fall from higher up into a solid stop bends the arm, and no speed or torque limit helps once the power is off.
    These are software limits, so a fault can still drive J1 higher. **Clamp a solid, padded block in its way at about +65°, to the bench and not to the arm.** It has to take a driven hit: 42 N·m at J1, about 170 N at 250 mm from its axis, with a safety factor of 2.
    **J1 also stays above −60°** (coordinator, 2026-12-22). **±60° alone doesn't keep a limp arm off the block:** with a bent elbow it swings further than where it started, up to about 125° if nothing is in the way (calculated, no friction). What the block and the arm then get, 0.35 kg or empty, started at up to 1.5 rad/s:
 
-   | elbow when the power goes | soft padding: block / arm | hard padding, three times stiffer: block / arm |
+   | elbow | soft padding: block / arm | hard padding, three times stiffer: block / arm |
    |---|---:|---:|
-   | straight | 10 / 3 N·m | 19 / 7 |
-   | **up to 45°** | **23 / 11** | 43 / 21 |
-   | up to 105° | 30 / 18 | 52 / 34, **the bent arm starts to yield at 31** |
+   | **strapped straight** | **doesn't reach it** | **doesn't reach it** |
+   | strapped, but 10° bent | 7 / 5 N·m | 13 / 11 |
+   | strapped at 45° | 21 / 17 | 35 / **31, where the bent arm starts to yield** |
+   | limp, within 45° when the power goes, moving at up to 2.5 rad/s | 25 / 11 | 46 / 24 |
+   | same, moving at its full 7.6 rad/s | 29 / 18 | 52 / **35** |
+   | limp, up to 105° | 30 / 18 | 52 / **34** |
 
-   - **So until the spring is fitted, the elbow (J4) stays within ±45°** (lymb's proposal). Soft padding here means it gives about 60 mm at 250 mm from J1's axis under the hit.
-   - **Swing test before any power,** block fitted and checked by hand: let the unpowered arm go with a line from outside the keep-clear circle. Start empty at −30° with a straight elbow, then −45°, then −60°. Then the same with the elbow at 45°, and only then with 0.35 kg (2.5 m keep-clear, load tied on). Write down how far it goes. **Stop as soon as it hits the block hard, then the limit gets smaller.** A straight arm from −30 or −45° shouldn't reach the block at all.
+   - **So for the first tests the elbow is strapped straight, within 10°, with J4 not enabled.** A strap doesn't depend on a program. Better a splint along both sides than a loose band: by a rough guess it has to hold about 10 N·m, not calculated.
+   - **Without the strap, later but still before the spring:** J4 within ±45° and at most 2.5 rad/s, and only after the swing test's last step. Soft padding either way: it gives about 60 mm at 250 mm from J1's axis under the hit (coordinator, 2026-12-22).
+   - The figures are for a flat swing with J2 and J3 held. With J2 limp the arm can also swing sideways, that isn't in them.
+   - **Swing test before any power,** block fitted and checked by hand, elbow strapped straight: let the unpowered arm go with a line from outside the keep-clear circle. Empty from −30°, then −45°, then −60°, then the same with 0.35 kg (2.5 m keep-clear, load tied on). It shouldn't touch the block. **Last step, only before tests without the strap:** elbow limp, let go from 20° and then 45° bent, in the same order.
+   - **After every swing** write down how far it went and look at the padding. **Stop at the first sign of a hard hit,** then the limit gets smaller.
    - Nothing may stand behind the arm either: from +60° it swings back just as far.
    **J2's motors also get a 2.5 rad/s limit,** set and read back the same way ([MINI-POWER.md](MINI-POWER.md)).
    **On the first RS02, measure the bearing play before the end stops are final:** clamp the body, push and pull with 20 N at 100 mm from the output face, and read a dial gauge there. More than about 0.5 mm in all (0.3°) uses up the stop's reserve; then stop and recalculate.
@@ -121,7 +127,7 @@ Thread locker (Loctite 243) on every screw into a motor.
 2. **Rated payload.** On rose, after the gripper: 0.35 kg with the elbow bent, 0 kg straight out for long, and 0.35 kg straight out for 1 minute at most. On a desk J4 limits it to 1.20 kg at the bare flange, or 0.35 to 0.4 kg after the gripper. A stronger J4 is costed in [MINI-READINESS.md](MINI-READINESS.md), not designed.
 3. **Part 5's J7 end**: SendCutSend has to confirm holes that close beside a narrow bend.
 4. **Shoulder on rose.** The turret is 103 mm wide over the cheeks in the sketch, up from 93.
-5. **Joint limits** in software: J3 about −190° to +90° for the cable. J2 between −60 and −4° on rose, at 2.5 rad/s, for the first tests ([why](../study/mini-j1-stop/HIDDEN.md#j2s-own-stop)). J1 stays **between −75 and +90°** in the first tests, at 8.5 N·m and 2.5 rad/s ([MINI-POWER.md](MINI-POWER.md)). **Until its spring is fitted: −60 to +60°** and 1.5 rad/s. The upper limits are the coordinator's (2026-12-22), −75° is 5° before the turned stop's spring begins, and −60° is agreed too, with the block and the swing test in section 4. **These belong in nerv's program, not only on paper. It isn't written yet, so today nothing enforces them.** **No powered arm test before these limits are written and tested,** in nerv or in a separate bench program (coordinator, 2026-12-22). J1 also needs a **soft end stop**: a limp fall into a rigid one bends part 4.
+5. **Joint limits** in software: J3 about −190° to +90° for the cable. J2 between −60 and −4° on rose, at 2.5 rad/s, for the first tests ([why](../study/mini-j1-stop/HIDDEN.md#j2s-own-stop)). J1 stays **between −75 and +90°** in the first tests, at 8.5 N·m and 2.5 rad/s ([MINI-POWER.md](MINI-POWER.md)). **Until its spring is fitted: −60 to +60°** and 1.5 rad/s, with the elbow strapped and the padded block (above). The upper limits are the coordinator's (2026-12-22), −75° is 5° before the turned stop's spring begins, and −60° is agreed too, with the block and the swing test in section 4. **These belong in nerv's program, not only on paper. It isn't written yet, so today nothing enforces them.** **No powered arm test before these limits are written and tested,** in nerv or in a separate bench program (coordinator, 2026-12-22). J1 also needs a **soft end stop**: a limp fall into a rigid one bends part 4.
 6. **Cable thickness, loops and plug size.** The cable is drawn 5 mm thick, but needs about **7.5 mm** with its sleeve. The shell opening near the elbow has to grow with it. Loop lengths aren't drawn (about 25 mm inside bend radius), and the plug size is a guess.
 7. **Shells** need styling and a turret opening.
 
