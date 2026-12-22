@@ -434,7 +434,7 @@ Every limit made for the old cells, from the library on main. **All new values a
                   - Other dampers: silicone oil brakes every nod as well, too much for clutch and cell. Magnet and copper: far too weak.
                 - **A test with a falling head takes the place of the 0.3 Nm, for adults (hart's proposal, audit agrees, 2026-12-22).** For children nothing changes.
                   - Let go from the highest point, robot leaning and lying, **without the ring and without the gears' friction,** because the ring may be worn or oily.
-                  - **20 N at most as the peak,** finger-sized tip, at every spot where a finger gets in. Cover new, aged, cold and warm. At the two chest gaps also with a hand-sized block; if a hand has room at the hard stop, that's solved too.
+                  - **As the peak: over 40 N it fails, 20 N is what we want (audit; adults only),** finger-sized tip, at every spot where a finger gets in. Cover new, aged, cold and warm. At the two chest gaps also with a hand-sized block; if a hand has room at the hard stop, that's solved too.
                   - **How hard it falls (skul, by hand, heavy head, without ring and gears; hart gets the same).** Give is what the cover needs at 20 N, measured with a finger in it. Today it has 3 mm; about 8 more if the turn motor stays as deep as with the 47 mm neck, not checked.
 
                     | robot | 47 mm neck | 55 mm neck |
@@ -460,18 +460,15 @@ Every limit made for the old cells, from the library on main. **All new values a
 
                     | step | what is done | pass |
                     |---|---|---|
-                    | **1. material, on the table** | a folded piece as it will sit in the gap, pressed slowly with a round tip of 16 mm (adult) and one of 10 mm (child, a guess); force over travel; at 10, 23 and 45 °C | at most 20 N after 8 mm of give, and not solid there |
-                    | **2. ageing** | the same piece after as many nods as gryp expects in its life, and after a week at 45 °C; then step 1 again | the same, no tear, no loose edge |
-                    | **3. falling head** | dummy head with 0.54 Nm or the real one if heavier; ring out, motor uncoupled; let go from the highest point and from each stop; body upright, 23° forward, 20° back; both tips, at every spot where a finger gets in; 5 times each, new and aged cover, cold and warm | **peak at most 20 N,** every time |
-                    | **4. near the axis** | both tips pushed in with 50 N (a guess) in every position of the head, head turned too | never closer than 27 mm to the nod axis, nothing pulled in while it moves |
-                    | **5. whole hand at the chest** | a hand-sized block (size from audit) in both chest gaps, head at each hard stop | it lies there without being pressed |
-                    | **6. motor pushing** | clutch at its highest, then stuck, up to the limits in force by then | 20 N at the cover; blow and pressing under 40 N everywhere else |
+                    | 1 and 2. material and ageing | for a cover that's no longer planned (Cam) | to be rewritten for the new shape |
+                    | **3. falling head** | dummy head with 0.54 Nm or the real one if heavier; ring out, motor uncoupled; let go from the highest point and from each stop; body upright, 23° forward, 20° back; 16 mm tip, at every spot where a finger gets in; 5 times each, new and aged, cold and warm | **peak over 40 N: fails. 20 N is what we want.** Every time |
+                    | **4. near the axis** | 16 mm tip pushed in with 50 N (our own figure, audit agrees) in every position of the head, head turned too | never closer than 27 mm to the nod axis, nothing pulled in while it moves |
+                    | **5. whole hand at the chest** | a block 40 mm thick (37 mm hand, 95th percentile, plus rounding; audit) and 100 mm wide (a guess), long enough to reach right through, in both chest gaps, head at each hard stop | it lies there without being pressed |
+                    | **6. motor pushing** | clutch at its highest, then stuck, up to the limits in force by then | blow and pressing under 40 N everywhere, 20 N wanted |
 
                     - **Needs:** a force sensor that shows a peak of a few milliseconds for steps 3 and 6. A kitchen scale does for step 1 only. Dummy head, tips and tilting stand can be printed or made of wood.
-                    - **Sample for step 1 (skul's judgement, nothing compared):** silicone sheet about 0.5 mm, around Shore A 30, six folds about 6 mm deep. **As a ring for the push-back,** a strip gives way to the side and looks too soft; a strip is enough for the thickness of the folds. Also pull a hair and a fingertip across the folds: thin silicone grips skin and hair, and tears once it has a nick. Second choice: a thin, stretchy, coated fabric.
-                    - Glued folds come out thicker and stiffer than moulded ones. A pass is a good sign, a narrow fail doesn't rule out the moulded part. The final material has to be flame-retardant, and then steps 1 to 4 are done with that one.
                     - Written down each time: weight and balance point of the head, material and its batch, temperature, highest value.
-                    - A new material, a heavier head, another neck or more lean: steps 1 to 4 again.
+                    - A heavier head, another neck or more lean: do it again. **Children: not allowed near it, so there's no child's tip (audit).**
                   - **PARKED here (Coordinator, 2026-12-22).** The next facts are skul's new neck shape, weighed head parts, and the braking test on a motor. No more sums until one of them is in.
                   - A head landing on somebody from outside isn't covered by it. "Nobody within reach" stays for leaning and lying down, until the test has passed.
             - It isn't rigid: a child can push the head by hand. Accepted, a rigid pin would hold a finger caught.
