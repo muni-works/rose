@@ -17,6 +17,8 @@ use crate::w25q32::FlightLogStore;
 pub const CHARGER_WATCHDOG_PERIOD_MS: u32 = 10_000;
 /// Wait between attempts to set up the pack chip again after it lost its settings.
 pub const RECONFIGURE_PERIOD_MS: u32 = 1_000;
+/// Times to ask the pack chip about a cut-off in one setup before leaving that for the next one.
+const SETUP_POLL_TRIES: usize = 3;
 /// Every charging condition must hold this long before the charger starts.
 pub const CHARGE_SETTLE_MS: u32 = 1_000;
 
@@ -195,10 +197,10 @@ impl BmsController {
     /// Set up the pack chip. Its FETs are handed back only without a heat stop, saved or going on right now.
     fn setup_afe<B: I2cBus, F: NorFlash>(&mut self, bus: &mut B, flash: &mut F) -> Result<(), BusError> {
         self.heat.load(flash);
-        // Setting up may clear what the chip knows about a cut-off, so ask first.
-        if let Ok(r) = self.afe.poll(bus) {
-            self.note_heat_stop(&r);
-        }
+        // Setting up may clear what the chip knows about a cut-off, so ask first. Without an answer leave the chip
+        // alone: a running head keeps running, a stopped one stays stopped, and `keep_afe_ready` tries again.
+        let r = (1..SETUP_POLL_TRIES).fold(self.afe.poll(bus), |r, _| r.or_else(|_| self.afe.poll(bus)))?;
+        self.note_heat_stop(&r);
         let stopped = self.heat.stop().is_some();
         self.fets_held = false;
         self.afe.configure(bus, &self.profile, !stopped)?;
