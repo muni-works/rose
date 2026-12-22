@@ -31,7 +31,7 @@ The counts that stood here before (232 of 232 and others) were wrong: they also 
 ### How often it works
 **Every table assumes its joint friction. None of it is measured until the bench test in [`../BENCH.md`](../BENCH.md), section 2.**
 
-Everything varied together: mass +-8 %, balance +-20 mm, floor friction 0.4 to 1, slope up to 3 degrees in any direction, each end stop +-2 degrees, stiffness +-15 %, tilt sensor +-3 degrees and 2 degrees/s, one 20 ms gap in the sensor data, start off-centre (15 to 50 mm ahead of the ankle), drifting at up to 0.1 m/s and with twisted hips, arms from hanging to 60 degrees forward. All rows use the same random starts.
+Everything varied together: mass 24.5 kg +-8 % (22.5 to 26.5 kg), balance +-20 mm, floor friction 0.4 to 1, slope up to 3 degrees in any direction, each end stop +-2 degrees, stiffness +-15 %, tilt sensor +-3 degrees and 2 degrees/s, one 20 ms gap in the sensor data, start off-centre (15 to 50 mm ahead of the ankle), drifting at up to 0.1 m/s and with twisted hips, arms from hanging to 60 degrees forward. All rows use the same random starts.
 
 | Friction in every joint, longer foot | Sits | 95 % range | With an arm on a leg | Fell | Legs slid apart | Foot tilted | Other |
 |---|---:|---:|---:|---:|---:|---:|---:|

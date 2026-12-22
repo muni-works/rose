@@ -50,7 +50,22 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
 | Pack surface, printed parts, wires, anything a person can touch | **open** | pack: the lower of 60 C and what hart gives |
 
 ## Air path, planned
-Fresh air goes through a duct to the neck plate and neck first, then down past nerv and the rails, and leaves lower down.
+**The blower sucks** (accepted on paper, 2026-12-22). Room air comes in through slots round the neck, at the front and sides only. It passes the neck motor and plate first, then nerv, pack and rails, and leaves low at one side, under the shoulder. The chest then has slightly less pressure than the room, so its warm air doesn't rise into the head's own inlet.
+
+- **A 40 mm fan has no place.** A flat blower of about 51 x 52 x 15 mm fits beside the pack, in a 20 mm slot that also holds the pack's plug.
+- **Not confirmed: about 40 to 41 C at the neck in a 35 C room.** That's a rough sum for a bit under 2 CFM, against gryp's limit of 45. gryp asks for at least 2 CFM there, so this blower only just misses or meets it. It stays unconfirmed until there's a maker's sheet and the test in [`../BENCH.md`](../BENCH.md), section 6.
+- **This blower is too weak for carrying.** The tables above assume 5 CFM; the quiet type gives 2.2 with nothing in the way, so less once it's built in. Air leaving the chest in a 35 C room, as rough sums (first number: the walls shed heat like a closed box; second: they shed nothing):
+
+  | | At 2 CFM | Flow needed to stay at 50 C |
+  |---|---:|---:|
+  | Walking, arms hanging | 52 to 61 C | 2.3 to 3.4 CFM |
+  | 0.35 kg each, 1 minute out, 4 down, RS02 | 58 to 71 C | 3.7 to 4.8 CFM |
+  | Both arms straight out, empty, for long, RS02 | 70 to 90 C | 6.3 to 7.4 CFM |
+
+  50 C is the limit for air at the shoulder motors. They sit partway along the path, so they see somewhat less than these numbers. **Until a stronger blower or a second one is found, plan on 5 CFM and don't rely on the 1 minute out, 4 down rule in a warm room.**
+- Quiet matters: about 29 dB(A) at 1 m or less, because of the head's microphones. One or a few fixed speeds, slow changes.
+- Current: 0.14 A at 5 V at most, running and starting (nerv). Needed from the maker's sheet: current at 5.25 V and at start, highest voltage, flow against pressure.
+- Slots: 5 mm wide at most, with a lip and a coarse filter, and nothing live straight below. Closed at the back, where the head's warm air comes out.
 
 - it stays off the pack; the outlet doesn't blow on the pack, on a person's hands, or back toward the inlet
 - slots small enough to keep fingers and loose screws out, and nothing that drips in from above
