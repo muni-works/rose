@@ -1,6 +1,8 @@
 # kywy fab package: prototype 0
 
-**Status: not ready to print anything that touches a servo.** The shells, head, bill, eyes and feet can be printed as look-and-feel parts now. Everything that bolts to an LX-225 uses placeholder hole patterns. Nothing has been ordered or printed.
+**kywy is parked. don't print or make any of these parts yet: the exported shapes haven't been checked against the design.**
+
+Everything that bolts to an LX-225 uses placeholder hole patterns. Nothing has been ordered or printed.
 
 Regenerate from `kywy/` with native Loon and vcad (no Python):
 `for p in egg_cap egg_belly hip_frame u_bracket link_thigh link_shin foot head_front head_back bill eye; do vcad export loon/fab-$p.loon fab/stl/$p.stl; done`
@@ -22,7 +24,7 @@ The committed 11-part set (`stl/`, `parts.csv`) is exported from `loon/fab.loon`
 | bill | 1 | translucent PETG or clear SLA | Solid light pipe with a 5 mm LED pocket at the root. |
 | eye | 2 | warm black | Press fit. |
 
-**Don't print `hip_frame`, `u_bracket`, `link_thigh` or `link_shin`.** The horn holes follow the drawing (8 on a 14 mm circle), but their 2.2 mm diameter is a guess: `HORN_HOLE` in `loon/params.loon`. The case and ear holes are still placeholders. The `print` column in `parts.csv` says which parts are usable as look-and-feel prints.
+The horn holes follow the drawing (8 on a 14 mm circle), but their 2.2 mm diameter is a guess: `HORN_HOLE` in `loon/params.loon`. The case and ear holes are still placeholders.
 
 How the shells and links join:
 
