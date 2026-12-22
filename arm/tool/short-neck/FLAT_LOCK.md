@@ -123,7 +123,7 @@ Cam wants it, audit's limits are in `DECISIONS.md` (#261), the common design in 
 
 | | nodding | turning |
 |---|---|---|
-| Slip clutch | 0.36 Nm nominal, 0.26 to 0.50 with a guessed scatter of -28/+39 % | 0.45 nominal, 0.32 to 0.63. **audit hasn't agreed to it yet** |
+| Slip clutch | 0.36 Nm nominal, 0.26 to 0.50 with a guessed scatter of -28/+39 % | 0.45 nominal, 0.32 to 0.63. audit wants it, at most 0.7 |
 | Balance | three flat spiral springs, together 0.55 Nm per radian, centred on 10 degrees down | none |
 | Most at the axis | 0.6 Nm, 0.68 with one spring broken | 0.63 Nm |
 | Inertia of what moves | 0.0056 kg m2 | 0.0026 to 0.0041, estimated |
@@ -133,7 +133,7 @@ Cam wants it, audit's limits are in `DECISIONS.md` (#261), the common design in 
 - **Broken spring:** at every start the head nods slowly near both ends. The motor's torque averaged over up and down then differs by about 0.11 Nm between the ends. A worn clutch doesn't show there but in the slip test.
 - **Why turning needs a clutch:** nogn's power limit doesn't hold back what's in the motor's capacitors. Without a clutch a finger would get about 49 to 54 N.
 - **On the robot** the nod's weakest clutch slips when the body leans about 17 degrees or at a sideways jolt of 0.3 g.
-- **Not checked:** room for the springs beside bearing and wire loop (15 mm). Rough idea: the strips, each 8 x 0.5 x 95 mm, lie as a ring from r 14 to about r 18 around the bearing, so about 6 mm of width stay for the wire loop, room for the turning clutch above the motor (perhaps 5 mm more height), every scatter.
+- **Not checked:** room for the springs beside bearing and wire loop (15 mm). Rough idea: the strips, each 8 x 0.5 x 95 mm, lie as a ring from r 14 to about r 18 around the bearing, so about 6 mm of width stay for the wire loop, room for the turning clutch above the motor. By hand a flat ring from r 15 to 21, lining on both sides, wave spring, about 6 to 7 mm more height, middle free for the cables. The end stops go on the head's side of it. skul has been asked whether the neck can take the height, every scatter.
 
 ## Hard stops of the nod (audit, through rose)
 For the chin 12 mm longer that Cam chose. Not drawn: the nod joint is open until it's clear how the head may turn and nod by motor next to people.
