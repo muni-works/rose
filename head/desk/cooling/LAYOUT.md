@@ -449,3 +449,38 @@ ROUGH, do not print. `loon/skul-mini-frame-low.loon`. Calculated, nothing measur
 - **Cameras, agreed with nogn:** IMX219 head on the 200 mm cable (Arducam B0439), test on the dev kit first. Better a wide-angle head that replaces the Pi V2 one, size still to find. Small camera boards (2 of 25 x 24) lie beside the head board on a plastic holder. No common trigger for now. FRAMOS with lens is 33.6 deep (nogn), not about 22 as estimated above.
 - **48 V from the neck twice, wires apart up to one plug** (nogn, J800 has two contacts each). A broken half is measured and stops the next start: planned.
 - **Off slot:** three wires, a light at the button, no light guide. Text: "Hold until the light goes out."
+
+**22 Dec, evening: the skull direction is stopped (Cam).** The shape is open again. The values above for a skull-shaped head aren't settled, no size or weight is.
+
+**Heat with the 16 GB module at 20 or 25 W (`heat20.rs`), for any head shape. Calculated, nothing measured. Replaces the room limits above.**
+- **The old tables were too kind.** They took 41 W for the whole head, but 8 W of that were neck motors, so only 33 W were heat in the head. nogn's figures at the plug are electronics only: all of it is heat in the head. The turn motor and the cells come on top.
+- Warmest room, 8 mm fins, today's fan at full rated speed, fed by the body. First figure clean, second with a quarter less air for dust:
+
+| At the plug | Good air path | Worse air path |
+| --- | --- | --- |
+| 20 W module, realistic, 36 W | 29 / 20 C | 18 / 7 C |
+| 20 W module, worst case, 47 W | 24 / 14 C | 11 C / not at all |
+| 25 W module, realistic, 42 W | 18 / 8 C | 6 C / not at all |
+| 25 W module, worst case, 53 W | 15 / 3 C | 0 C / not at all |
+
+- What limits it: mostly the module's outside at 75 C (a target without a source), in the 47 W case the air at the fan, 55 C. The cells aren't the limit while the body feeds the head. On battery it isn't calculated.
+- 30 W for a moment: each extra watt makes the module's outside about 1.9 C warmer if it lasts.
+- **Air needed,** a quarter lost to dust already included, 12 mm fins. Today's fan gives about 1.5 l/s clean on the good path:
+
+| Room | 20 W, realistic | 20 W, worst | 25 W, realistic | 25 W, worst |
+| --- | --- | --- | --- | --- |
+| 25 C | 1.5 l/s | 1.9 | 1.9 | 2.2 |
+| 30 C | 1.8 | 2.3 | 2.3 | 2.6 |
+| 35 C | 2.2 | 2.9 | 2.9 | 3.3 |
+
+- So the next head needs 12 mm fins and a bigger fan or bigger openings from the start. No such fan is chosen or calculated yet.
+
+**Camera depth, for any head shape (`heat20.rs`).** How far forward the face has to be at the eye, so that the camera clears turn motor and second board. 3 mm for wall and cover, 1 mm of air, eyes 44 mm apart. Today's face is at x 46.8 there.
+
+| Camera | Eyes up to z 98 (today 88) | Eyes at z 102 or higher |
+| --- | --- | --- |
+| 11 wide, 10 deep | x 39 | x 35 |
+| 26 wide, 20 deep | x 53 | x 45 |
+| 26 wide, 25 deep | x 58 | x 50 |
+
+Simple boxes. Not in it: the bend of the cable behind the camera, the inner frame, the view past the face.
