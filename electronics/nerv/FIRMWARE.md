@@ -725,7 +725,8 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
         The motor's current can be off by 10 %, that's in the 0.85 and 0.70. Slipping on the way = clutch too weak, test failed.
       - *Catch:* whether a new `limit_torque` acts while the motor is enabled in CSP isn't known (bench test above). If it doesn't: stop at the stop, disable, write the higher value, read it back, enable again.
       - **Speed 5°/s. The turn goes to the nearer stop:** at most 95° there and 95° back, about 38 s of the 45. The nod gets 30 s: about 16 to both ends, to find a broken spring, plus the slip test. **If it runs out in practice, raise the time, not the speed** (audit).
-      - Sensor's angle at the stop still plausible: **±2° nod, ±3° turn** (gryp, *proposed*, nogn to confirm the sensor's part). More = axis stays locked.
+      - Sensor's angle at the stop still plausible: **±2° nod, ±3° turn** (gryp, *proposed*). More = axis stays locked. *nogn:* nod only provisionally, the chip (TMAG5170) alone is off by up to 2.1° in TI's example, about 1° after adjusting it per head, **so ±2° needs that adjustment.** The turn stays open until its sensor is chosen.
+      - The higher torque at the stop is only what the program asks for. nogn's hardware limits are the same at every angle (audit).
   - **Nothing on the first robot may depend on the head holding its gaze.** Nothing in this file does so knowingly.
 - **To measure:** at least 30 minutes of the hardest motion we have, never more than two bad readings in a row, as for the motors (audit agrees). And once with the robot standing still, that six equal readings in a row never happen.
 
