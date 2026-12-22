@@ -2,7 +2,7 @@
 
 Every pin of the BQ76952, BQ77216 (HV), BQ7718 (LV) and SFH-1212A fuse (LV), checked in the loon against the maker's datasheet. Paper review only: nothing here has been built, simulated or measured. Not reviewed: the LV charger (BQ25713) beyond its pin numbers.
 
-Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ7718), TI SLLSFF7B (ISOW1044), SNVSAU4D (LM5164), SLUSC16B (BQ76200), Sony/Dexerials SFH-1212A/1412A (03/08/22), Diodes DS33596 rev 6 (ZXMP10A13F).
+Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ7718), TI SLLSF09F (ISO1042), SNVSB38D (UCC12050), SNVSAU4D (LM5164), SLUSC16B (BQ76200), Sony/Dexerials SFH-1212A/1412A (03/08/22), Diodes DS33596 rev 6 (ZXMP10A13F).
 
 **The main FETs are high-side** on both boards: N-channel, drains joined at `FET_MID`, driven above pack voltage by the BQ76952's charge pump. `battery/BMS.md` said low-side; corrected.
 
@@ -1025,7 +1025,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 
 - **What was wrong (multisim, from the netlist):** `Q26` was an NPN and left `TRIP_N` at about 3.4 V. In a short the output is near 0 V, so the gates stayed about 3 V above it and the FETs half on for 130 to 220 µs, with either FET. The earlier figures assumed a pull straight to B− and are withdrawn. The self-test didn't show it, because there the output is at 50 V.
 - **What changed:** `Q26` is a BSS123, `R116` is gone, `Q22` gets its own 47 kΩ (`R132`), the filter was 6 µs (now 4), `Q5` and `Q6` are IAUTN10S7N009, and a new reading, `TRIP_LOW`, shows whether `TRIP_N` really gets low.
-- **multisim's run of that drawing (`6d7ca4eb`), with all tolerances: passes at 68 mΩ, fails at 50 mΩ.** Changed since, not run again yet:
+- **multisim's run of that drawing (`6d7ca4eb`), with all tolerances: passes at 68 mΩ, fails at 50 mΩ.** Changed since; the new run is below:
 
   | dead short, 85 °C start, one slow FET, worst of all corners | 68 mΩ | 50 mΩ |
   |---|---|---|
@@ -1042,19 +1042,27 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   - Everywhere else 0.7 stays.
 - **Also changed:** `C90` is out. `R135` (47 kΩ) holds `Q36`'s base at 3.3 V: without it `D39`'s leakage lifts the base to 37 V in the simulation, 5 V allowed. `Q26` has to be onsemi's BSS123L, threshold 2.0 V at most (sheet Rev. 2, 1 mA, 25 °C; about 0.1 V more at −20 °C). Other makers go up to 2.8 V.
 - **Shown by multisim:** the latch holds without firmware and without 3.3 V, the reset clears it, steps on P+ do neither. **The new self-test fails on the old circuit (`f08bc721`), as the Coordinator asked:** `TRIP_LOW` stays at 0 V there.
-- **Still to come:** the same grid from the new drawing, and the limb short and false trips with nerv's new breaker values.
+- **multisim's run of `d9dcd079` (rose `a0d430d3`): it meets the Coordinator's marks.** All at 85 °C: 0.2, 0.3 and 0.5 µH, `Q12` gain 20 and 100, `Q26` threshold 1.0 and 2.15 V, trip fast and slow. Cold isn't repeated, and the model isn't accurate to 0.01.
+
+  | dead short, worst corner | 50 mΩ | 60 mΩ | 68 mΩ | 70 mΩ |
+  |---|---|---|---|---|
+  | share of the safe area | **0.71** (allowed 0.72) | 0.62 | 0.61 | 0.60 |
+  | highest voltage on a FET (allowed 90 V) | 87.8 V | 85.2 V | 83.7 V | 83.3 V |
+
+- **Changed after that run: `R117` from 10 to 5.1 kΩ.** multisim's worst case at 50 mΩ falls to 0.68 and 87.7 V, so the exception wouldn't be needed any more. **It stays in force until the whole grid has been run again with 5.1 kΩ,** cold included. `R80` stays: with 1 kΩ it fails by far.
+- **Gates after the self-test (multisim):** 8.7 V at the lowest, above 9 V after 7 ms. At −20 °C with a weak gate supply (50 µA, a guess) they stay at 8.4 V. That is enough: the makers specify the FETs down to 7 V (`Q5`/`Q6`, 1.02 instead of 0.88 mΩ at most) and 6 V (the others, 2.0 instead of 1.5 mΩ). **Lower limit before the robot may draw current: 7 V.**
 
 | step | how |
 |---|---|
 | sense | `R108` to `R111`, 20 Ω from each sense pad, and 2 × 100 nF C0G: **4 µs** (±6 %). Not shared with the AFE's filter |
 | compare | `U10`, TI INA301A1, amplifier and comparator in one; `R112` 24.9 kΩ sets 199 A. **By hand 195 to 207 A** with a 1 % shunt and TI's limits (SBOS713A), without the shunt's drift. Answers in 1 µs, 1.5 at most |
 | supply | +3.3 V. It draws 0.5 mA, so it has to be off in storage. TI gives its accuracy at 5 V |
-| pull | `Q26` lifts the 6 V alert pin to the gate stage's level and pulls `TRIP_N` to about 1 V. `Q14` then ties the gates to the output through `R117`, 10 kΩ; `Q22` takes the AFE off through `R132`, 47 kΩ |
+| pull | `Q26` lifts the 6 V alert pin to the gate stage's level and pulls `TRIP_N` to about 1 V. `Q14` then ties the gates to the output through `R117`, 5.1 kΩ (10 until 2026-12-22); `Q22` takes the AFE off through `R132`, 47 kΩ |
 | remember | twice: `U10`'s own latch at once, then `Q27`/`Q28` from `B_FUSED` within about 1 ms (by hand). **The second needs neither the 3.3 V nor the processor.** About 90 µA while it's set |
 | tell the processor | `TRIP_LOW`, high = `TRIP_N` under about 2 V (`Q36`). `TRIP_SENSE_N`, low = tripped. `DSG_SENSE_N`, low = the discharge gates really are up |
 | reset | a rising edge on `TRIP_RST` clears both, through `C89`, so a pin stuck high can't hold them open |
 
-- **Why through `Q14` and not to B−:** with 50 V staying on the output, a pull to B− takes 2.5 A, and later the gates come back to 7.9 V and switch on again. Through `Q14` it's 5 mA for as long as it lasts, and the gates stay under 0.4 V (multisim).
+- **Why through `Q14` and not to B−:** with 50 V staying on the output, a pull to B− takes 2.5 A, and later the gates come back to 7.9 V and switch on again. Through `Q14` it's 10 mA for as long as it lasts, and the gates stay under 0.4 V (multisim).
 - **Earlier, by filter time, not the worst case:** multisim, one corner only, changes made to the netlist by hand (IAUTN on `Q5`/`Q6`, filter 6 % long, 207 A, slowest comparator, 0 nH, `Q12` gain 20, 0.3 µH, 85 °C, the AFE staying on; limit 0.7):
 
   | filter | 68 mΩ | 50 mΩ |
@@ -1070,7 +1078,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   - **`Q12`:** 0.9 to 1.7 A for a moment, rated 2 A peak.
   - Infineon has no simulation model for this FET. multisim built one from the datasheet's curves, read by eye.
 - **After a trip or a self-test the AFE's gate supply is empty** (multisim, from TI's start-up time). `R132` takes about 1.2 mA, the supply makes about 86 µA: 5 ms after a trip the charge gates are off too, and 30 ms after the reset the gates are only back to 5.5 V. The short itself is cut long before that. **To write (firmware):** switch the AFE's outputs off right after reading the self-test, and wait at least 100 ms before switching on again. TI doesn't say how that supply behaves when overloaded: bench.
-- **Found on the way:** `R117` takes 0.25 W for as long as something outside holds the output at 50 V. It's a 1206 with 0.5 W now.
+- **Found on the way:** `R117` takes 0.5 W for as long as something outside holds the output at 50 V, 0.66 W at 58 V. It's a 2512 with 1 W now.
 - **Self-test at every start, before the robot may draw current.** After the precharge the discharge FETs go on, then:
   1. `TRIP_T1_N` low: worth 165 A (157 to 173). It must not trip.
   2. `TRIP_T2_N` low as well: worth 240 A (229 to 252). It must trip, **`TRIP_LOW` has to be high when read 50 to 100 µs after the test trip, and `DSG_SENSE_N` has to go high.** Earlier there can be a short false high. `DSG_SENSE_N` reads the gates themselves. `TRIP_LOW` shows that they'd also go low with the output at 0 V, which the gates can't show here. It has to be read before the latch `Q27` helps, from about 155 µs on (multisim). Nothing else may hold P+ up meanwhile.
@@ -1090,7 +1098,9 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   | dead short on nerv's own bus | trips: over 500 A, no filter time tells the two apart |
   | live into 55 µF or more (nerv's hot-swap failed short, or a torc without nerv) | trips. The precharge keeps this from happening in normal use |
 
-  At 4 µs multisim's earlier readings for the limb short were 104 to 132 A, so there is still room to 195 A.
+  **At 4 µs, slowest to fastest filter (`d9dcd079`):**
+  - Live into 4.5 µF: 110 A at most. Live into 10 µF: 122 A without shunt inductance, **164 A with 2 nH per shunt, only about 30 A under the lowest trip.**
+  - Limb short with nerv's new breaker and 55 A already flowing: 104 A, 132 A with 2 nH. Only nerv's port opens.
 
 - **The FET, IAUTN10S7N009, on `Q5` and `Q6`:** required, approved by the Coordinator (2026-12-22).
   - **Own footprint** with Infineon's land and paste (`lib/Q5_IAUTN10S7N009_pins.md`). KiCad's fits the pins and pads, but prints a third less solder under the tab (audit). The IPT015N10N5 stays on KiCad's: its tab is smaller, so the new land isn't for it. Not checked until we have Infineon's PG-HSOF-8 drawing.
@@ -1141,7 +1151,8 @@ Every symbol and footprint we drew, on both boards, against the maker's datashee
 | BQ77216 | HV | symbol | was wrong; corrected here. Second check by the Loon audit, 2026-12-22: all 24 pins match, and the BQ7721603 has the same pins | TI SLUSE36L |
 | IAUTN10S7N009 (`Q5`, `Q6`) | HV | KiCad symbol, our footprint `Infineon_PG-HSOF-8-9` | drawn from Infineon's page 10, record in `lib/Q5_IAUTN10S7N009_pins.md`. Second check by the Loon audit, 2026-12-22: right |
 | INA301 (`U10`) | HV | our symbol, KiCad's `VSSOP-8_3x3mm_P0.65mm` | drawn from TI's pin table, record in `lib/U10_INA301_pins.md`. Second check by the Loon audit, 2026-12-22: right, land too | TI SBOS713A |
-| ISOW1044DFMR | HV | KiCad library symbol, our footprint `TI_DFM0020A_SOIC-20W_8.1mm` | symbol's 20 pins match. Land now drawn from TI's: 8.1 mm between the rows, KiCad's had 7.25. Record in `lib/U5_ISOW1044_pins.md`. Second check by the Loon audit, 2026-12-22: land and pins right | TI SLLSFF7B |
+| ISO1042DWVR (`U5`) | HV | our symbol, our footprint `TI_DWV0008A_SOIC-8W_9.1mm` | drawn from TI's pin table and land, record in `lib/U5_ISO1042_pins.md`. **Second check open** | TI SLLSF09F |
+| UCC12050DVER (`U6`) | HV | our symbol, our footprint `TI_DVE0016A_SOIC-16W_8.1mm` | drawn from TI's pin table and land, record in `lib/U6_UCC12050_pins.md`. **Second check open** | TI SNVSB38D |
 | LM5164DDAR | HV | KiCad library symbol and `Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias` | 8 pins and pad match. Land changed to TI's size (2.95 × 4.9 mm pad, 2.71 × 3.4 mm opening) after the Loon audit | TI SNVSAU4D |
 | R_2512_Kelvin | HV | footprint | not checked against the shunt's datasheet: no exact shunt part chosen | – |
 | M5_Lug, Busbar_BB1..BB4 | HV | footprint | our own metalwork, no datasheet; being redrawn with the lug layout | – |
@@ -1324,9 +1335,9 @@ In the loon, not simulated or built.
 
 - **`U7` LM5164**, 100 V buck, 5.0 V, 303 kHz. Feeds the AFE's `REGIN` (which makes 3.3 V) and the CAN part. Replaces `Q10`, which would have run about 2 W in a SOT-23.
 - **Input surge.** `R90` (4.7 Ω) with 4.4 µF is well damped against 1 µH of wiring (about 1 Ω would be enough), so plugging in shouldn't ring towards 100 V. `D21..D23` hold the cell side near 82 V. The part's limit is 100 V.
-- **`U5` ISOW1044** replaces `U5` + `U6`: transceiver and isolated supply in one part, 3.55 mm tall instead of 10.16 mm.
-- **Storage.** The buck idles at 10.5 µA typical, 25 µA maximum, and stays on. The CAN part would draw 0.23 mA even when disabled, so `Q17` cuts its supply until the MCU turns it on.
-- **Isolation:** the `In1.Cu` plane still runs under `U5`. It has to be cut back in the layout.
+- **`U5` ISO1042 and `U6` UCC12050** replace the ISOW1044 (2026-12-22): its 45 V between the CAN lines isn't enough if pack voltage gets on one, see `PACK_PLUG_CAN.md`. `U5` is 2.8 mm tall, `U6` 2.65.
+- **Storage.** The buck idles at 10.5 µA typical, 25 µA maximum, and stays on. The CAN supply `U6` would draw 0.1 mA even when disabled and about 50 mA when idle, so `Q17` cuts its supply until the MCU turns it on.
+- **Isolation:** the `In1.Cu` plane still runs under `U5` and `U6`. It has to be cut back in the layout.
 
 ## Still planned, not in the loon
 

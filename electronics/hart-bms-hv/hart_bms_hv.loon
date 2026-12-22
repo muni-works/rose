@@ -7,7 +7,7 @@
 ;;   - Power stage: High-side back-to-back 100V IPT015N10N5 TOLL bank (2+2 pro / 4+4 max) + PDSG soft-precharge
 ;;   - Shunt:       1x 1.0 mOhm 2512 Kelvin (pro) / 2x 1.0 mOhm parallel = 0.5 mOhm (max)
 ;;   - MCU:         RP2350A (QFN-60) + W25Q32JVSSIQ 4 MB QSPI flight recorder (shared hart-bms-fw stack)
-;;   - Comms:       TI ISOW1044 5 kVrms isolated CAN (classic 250k, PIO on RP2350) with its isolated supply built in
+;;   - Comms:       TI ISO1042 5 kVrms isolated CAN, bus pins +-70 V (classic 250k, PIO on RP2350), isolated supply UCC12050
 ;;   - External:    Amass AS150U (2+4): P+, P-, CAN_H, CAN_L, S3 First-Break Sense, S4 CAN_GND/Wake
 ;;
 ;; Build:
@@ -350,11 +350,11 @@
 [part "Q26" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (trip, level shift)" SOT23 #["1" "+3V3" "2" "TRIP_ALERT_N" "3" "TRIP_C"]]
 ;; Without D38 the latch would pull ALERT low through Q26's own diode.
 [part "D38" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "TRIP_N" "1" "TRIP_C"]]
-;; What TRIP_N pulls: Q14 through 10k (470k is too slow), and Q22 through 47k, which takes the AFE off (R101's 470k is too slow as well). One
-;; diode each: with P+ at 0 V and no diode, the latch below would set itself through R80. R117 takes 0.25 W if something holds P+ at 50 V.
+;; What TRIP_N pulls: Q14 through 5.1k (470k is too slow; with 10k the short came to 0.71 of the safe area, with 5.1k 0.68, multisim), and Q22 through 47k, which takes the AFE off (R101's 470k is too slow as well). One
+;; diode each: with P+ at 0 V and no diode, the latch below would set itself through R80. R117 takes 0.5 W if something holds P+ at 50 V.
 ;; R132 draws about 1.2 mA from the AFE's gate supply, which makes about 86 uA: empty after 5 ms (multisim). So after a trip or a self-test the
 ;; firmware switches the outputs off, and waits at least 100 ms before it switches them on again.
-[rfp "R117" "10k 0.5W" R1206 "DSG_OFF" "TRIP_PD"]
+[rfp "R117" "5.1k 1W" R2512 "DSG_OFF" "TRIP_PD"]
 [rfp "R132" "47k" R0603 "DSG_SWB" "TRIP_SWPD"]
 [part "D35" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "TRIP_PD" "1" "TRIP_N"]]
 [part "D36" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "TRIP_SWPD" "1" "TRIP_N"]]
@@ -521,26 +521,29 @@
 ;; 6. 5 kVrms ISOLATED CAN (classic 2.0B 250 kbit/s) + AMASS AS150U (2+4) EXTERNAL PACK CONNECTOR
 ;; ============================================================================
 
-;; TI ISOW1044: 5 kVrms isolated CAN transceiver with its own isolated 5 V converter, 3.55 mm tall (pins: SLLSFF7B)
-;; Its VDD goes through Q17, off until the MCU asks for it: a stored pack must not feed the converter. C69 and R96 slow the turn-on.
+;; TI ISO1042: isolated CAN transceiver, +-70 V per line and between the lines (SLLSF09F). It replaces the ISOW1044, whose 45 V between
+;; the lines can be exceeded with pack voltage on a line (multisim, PACK_PLUG_CAN.md). U6 makes its 5 V: TI UCC12050, 2.65 mm tall at most.
+;; U6's supply goes through Q17, off until the MCU asks for it: a stored pack must not feed the converter. C69 and R96 slow the turn-on.
 [part "Q17" "Transistor_FET:Q_PMOS_GSD" "AO3401A 30V P-ch (CAN supply)" SOT23 #["1" "CAN_PG" "2" "+5V" "3" "+5V_CAN"]]
 [r "R95" "100k" "+5V" "CAN_PG"]
 [c "C69" "100n" "+5V" "CAN_PG"]
 [r "R96" "10k" "CAN_PG" "CAN_PGD"]
 [part "Q18" "Transistor_FET:Q_NMOS_GSD" "2N7002 (CAN supply on)" SOT23 #["1" "CAN_PWR_EN" "2" "B_NEG" "3" "CAN_PGD"]]
 [r "R97" "4.7k" "CAN_PWR_EN" "B_NEG"]
-[part "U5" "Interface_CAN_LIN:ISOW1044" "ISOW1044DFMR 5kV CAN + supply" "hart_bms_hv:TI_DFM0020A_SOIC-20W_8.1mm"
-  #["1" "+3V3" "2" "B_NEG" "3" "CAN_TX" "4" "B_NEG" "5" "CAN_RX" "6" "B_NEG" "9" "+5V_CAN" "10" "B_NEG"
-    "11" "CAN_GND" "12" "+5V_ISO" "13" "+5V_ISO" "15" "CAN_GND" "16" "CAN_GND" "17" "CAN_GND"
-    "18" "CAN_L" "19" "CAN_H" "20" "+5V_ISO"]]
-[cfp "C31" "22u 10V" C0805 "+5V_CAN" "B_NEG"]
-[cfp "C70" "1u 10V"  C0402 "+5V_CAN" "B_NEG"]
-[cfp "C71" "10n (within 1mm of U5.9)"  C0402 "+5V_CAN" "B_NEG"]
-[cfp "C32" "22u 10V" C0805 "+5V_ISO" "CAN_GND"]
+[part "U5" "hart_bms_hv:ISO1042DWVR" "ISO1042DWVR 5kV CAN, +-70V bus" "hart_bms_hv:TI_DWV0008A_SOIC-8W_9.1mm"
+  #["1" "+3V3" "2" "CAN_TX" "3" "CAN_RX" "4" "B_NEG" "5" "CAN_GND" "6" "CAN_L" "7" "CAN_H" "8" "+5V_ISO"]]
+;; SEL on VISO: 5.0 V (4.7 to 5.3). SYNC on ground: own clock. Pin 5 stays open. The NC pins go to their own side's ground (TI).
+[part "U6" "hart_bms_hv:UCC12050" "UCC12050DVER isolated 5V 0.1A" "hart_bms_hv:TI_DVE0016A_SOIC-16W_8.1mm"
+  #["1" "+5V_CAN" "2" "B_NEG" "3" "+5V_CAN" "4" "B_NEG" "6" "B_NEG" "7" "B_NEG" "8" "B_NEG"
+    "9" "CAN_GND" "10" "CAN_GND" "11" "CAN_GND" "12" "CAN_GND" "13" "+5V_ISO" "14" "+5V_ISO" "15" "CAN_GND" "16" "CAN_GND"]]
+[cfp "C31" "10u 16V X7R" C0805 "+5V_CAN" "B_NEG"]
+[cfp "C71" "100n 16V (at U6.3)" C0402 "+5V_CAN" "B_NEG"]
+;; U6 wants 5 to 20 uF on its output, counted at 5 V.
+[cfp "C32" "10u 16V X7R" C0805 "+5V_ISO" "CAN_GND"]
+[cfp "C73" "100n 16V (at U6.14)" C0402 "+5V_ISO" "CAN_GND"]
+[cfp "C33" "100n 16V (at U5.1)" C0402 "+3V3" "B_NEG"]
+[cfp "C34" "100n 16V (at U5.8)" C0402 "+5V_ISO" "CAN_GND"]
 [cfp "C72" "1u 10V"  C0402 "+5V_ISO" "CAN_GND"]
-[cfp "C73" "10n (within 1mm of U5.12)" C0402 "+5V_ISO" "CAN_GND"]
-[cfp "C33" "100n 16V" C0402 "+3V3" "B_NEG"]
-[cfp "C34" "100n 16V" C0402 "+5V_ISO" "CAN_GND"]
 ;; Split 120 Ohm CAN termination (optional DNP jumper if mid-bus). Pack plus sits beside the CAN contacts in the plugs, so a line
 ;; can end up on pack voltage (PACK_PLUG_CAN.md). No clamp on the bus, on purpose: a CAN clamp conducts from about 26 V.
 ;; R51 / R52: 0.8 W each for good. Nothing sensitive beside them.
@@ -593,7 +596,7 @@
 [let power-copper-oz #[1.0 2.0 2.0 1.0]]
 [let power-nets #[
   #["+5V"      0.6 "L2.2" "Q17.2"]
-  #["+5V_CAN"  0.4 "Q17.3" "U5.9"]
+  #["+5V_CAN"  0.4 "Q17.3" "U6.3"]
   #["BUCK_SW"  1.0 "U7.8" "L2.1"]
   #["PDSG_RES" 0.1 "Q9.3" "R40.1"]
 ]]
@@ -997,19 +1000,19 @@
 [EcadPlace "D4" 68.00 63.50 0.0]
 [EcadPlace "D5" 72.00 63.50 0.0]
 
-;; ---- Isolated CAN (ISOW1044) with its supply switch, CAN termination, S3 clamp: provisional spots
-[EcadPlace "U5" 95.00 7.30 0.0]
-[EcadPlace "C33" 88.10 1.30 0.0] [EcadPlace "R96" 87.20 2.40 0.0] [EcadPlace "R95" 87.20 3.45 0.0]
-[EcadPlace "Q17" 86.90 6.45 0.0] [EcadPlace "Q18" 86.90 9.95 0.0]
-[EcadPlace "C71" 88.10 12.20 0.0] [EcadPlace "C70" 88.10 13.20 0.0] [EcadPlace "C31" 87.00 14.70 0.0]
-[EcadPlace "R97" 85.60 12.20 0.0] [EcadPlace "C69" 85.60 13.25 0.0]
-[EcadPlace "C34" 102.00 1.60 0.0] [EcadPlace "C32" 103.20 9.00 0.0]
-[EcadPlace "C72" 102.00 10.70 0.0] [EcadPlace "C73" 102.00 11.75 0.0]
+;; ---- Isolated CAN (ISO1042) and its supply U6 with switch, CAN termination, S3 clamp: provisional spots
+[EcadPlace "U6" 95.00 6.05 0.0] [EcadPlace "U5" 93.10 14.90 0.0]
+[EcadPlace "C71" 88.00 1.35 0.0] [EcadPlace "C31" 87.20 3.40 0.0]
+[EcadPlace "Q17" 86.90 6.20 0.0] [EcadPlace "Q18" 86.90 9.70 0.0]
+[EcadPlace "R95" 83.95 8.00 0.0] [EcadPlace "R96" 83.95 9.00 0.0] [EcadPlace "C69" 83.95 10.00 0.0]
+[EcadPlace "R97" 85.40 12.10 0.0] [EcadPlace "C33" 85.40 13.20 0.0]
+[EcadPlace "C73" 102.00 1.60 0.0] [EcadPlace "C32" 103.00 4.10 0.0]
+[EcadPlace "C34" 101.20 12.90 0.0] [EcadPlace "C72" 101.20 13.95 0.0]
 ;; R136 / R137 / C91 right at J6 pin 4: static goes from U5 through C91 to that pin, short and wide.
 [EcadPlace "C91" 107.20 14.60 0.0] [EcadPlace "R136" 107.20 12.30 0.0] [EcadPlace "R137" 107.20 10.00 0.0]
 [EcadPlace "R98" 105.40 6.30 0.0] [EcadPlace "R53" 107.90 6.30 0.0] [EcadPlace "D24" 106.70 3.20 0.0]
 ;; R51 / R52 can get hot or burn open with pack voltage on one line: 1.4 mm between the two lines and to J6. Only C35 is closer.
-[EcadPlace "R51" 95.35 16.90 180.0] [EcadPlace "R52" 95.35 21.70 0.0] [EcadPlace "C35" 90.50 19.30 90.0]
+[EcadPlace "R51" 95.35 20.10 180.0] [EcadPlace "R52" 87.30 22.10 90.0] [EcadPlace "C35" 90.50 20.10 90.0]
 ;; ---- 5 V buck (LM5164): provisional spots, clear strip on the top edge
 [EcadPlace "L2" 29.45 4.50 0.0]
 [EcadPlace "C67" 35.20 1.75 90.0] [EcadPlace "C68" 35.20 5.22 90.0]

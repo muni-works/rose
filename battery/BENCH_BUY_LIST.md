@@ -46,7 +46,7 @@ Once the hold is lifted, upload the **newly made** Gerber zip, never the current
 | Mating | Amass XT30(2+2)-F Wire Plug (for `skul`/`kywy` harnesses) | `C19268028` (`XT30(2+2)-F.G.B`) | 12 | $0.38 | [LCSC C19268028](https://www.lcsc.com/category/1842.html) |
 | `J2` | JST-GH 6-pin R/A 1.25 mm Balance Header | `C133065` (`SM06B-GHS-TB(LF)(SN)`) | 12 | $0.45 | [LCSC C133065](https://www.lcsc.com/product-detail/C133065.html) |
 | `SW1,2` | Omron 3x2.5x1.6 mm Top Tactile Switch | `C231329` (`B3U-1000P`) | 24 | $0.16 | [LCSC C231329](https://www.lcsc.com/product-detail/C231329.html) |
-| HV CAN | **Replaced by ISOW1044, don't buy.** TI 5 kVrms Isolated CAN FD Transceiver (for `hart-bms-hv`) | `C484409` (`ISO1042DWVR`) | 6 | $2.80 | [LCSC C484409](https://datasheet.lcsc.com/datasheet/pdf/e599439d75f91d05dad499836f24edc6.pdf?productCode=C484409) |
+| HV CAN | TI 5 kVrms Isolated CAN FD Transceiver (for `hart-bms-hv`) | `C484409` (`ISO1042DWVR`) | 6 | $2.80 | [LCSC C484409](https://datasheet.lcsc.com/datasheet/pdf/e599439d75f91d05dad499836f24edc6.pdf?productCode=C484409) |
 
 ---
 
@@ -63,7 +63,7 @@ Once the hold is lifted, upload the **newly made** Gerber zip, never the current
 | `head` | 2.2 uH 2.0 mm Molded Inductor (`L1`) | `XGL5020-222MEC` (alt `SPM5020T-2R2M-LR`) | Coilcraft Direct / DigiKey | 10 | $2.55 | [Coilcraft XGL5020](https://www.coilcraft.com/en-us/products/power/shielded-inductors/molded-inductor/xgl/xgl5020/) (alt [TDK SPM5020T](https://product.tdk.com/en/search/inductor/inductor/smd/info?part_no=SPM5020T-2R2M-LR)) |
 | `head`/`mini` | 12 A 3-Term Chemical Fuse (`F5`, 7.4–13.8 V heater) | `SFH-1212A` | Dexerials / broker | 10 | $1.20 | [Dexerials SFH-1212A](https://www.zagroselec.ir/stfiles/getappdocument/1/true/f9f80df5-f005-45e2-84b5-10b9a8a719e2.pdf) |
 | `pro`/`max` | TI 3–16S Single-IC Secondary OVP (`hart-bms-hv`, 4.30 V / 2 s) | `BQ7721603PWR` | TI / DigiKey | 6 | not checked | [TI BQ77216](https://www.ti.com/product/BQ77216) |
-| `pro`/`max` | TI 5 kVrms Isolated CAN with isolated supply (`hart-bms-hv`) | `ISOW1044DFMR` | TI | 6 | not checked | [TI ISOW1044](https://www.ti.com/product/ISOW1044) |
+| `pro`/`max` | TI isolated 5 V supply for the CAN chip (`hart-bms-hv` `U6`) | `UCC12050DVER` | TI | 6 | not checked | [TI UCC12050](https://www.ti.com/product/UCC12050) |
 
 ---
 

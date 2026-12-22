@@ -63,6 +63,13 @@ From the P28A sheet's discharge curves at 2.8 A, compared with its curve at 23 Â
 
 Agreed with skul, not drawn: closed plastic all round every cell, 1.2 mm wall (V-0), 21.6 mm outside at most, tolerances included. The pack is held only by its housing, on two shoulders on the box: one to stand on, one for the bar that holds it down. Fall: calculate with 150 times gravity, the shock from the UN 38.3 transport test for small batteries, about 325 N at 220 g, and twice that for the plastic.
 
+**Answer to skul's first drawing (2026-12-22, two seats at z 70, x -28 to -20). By hand, nothing drawn or tested:**
+
+- **The seats are too far back.** The pack's balance point is near x -13, about 7 mm in front of them, so it tips forward. The seats have to reach from behind x -13 to well in front of it.
+- **The plain 1.2 mm wall can't carry a shoulder.** 325 N, 4 to 8 mm away from the wall, bends it with roughly 150 MPa or more, several times what printed plastic takes, and presses it onto the cell. The shoulder has to be a rib that joins leg, middle cell housing and box.
+- **Bar:** two hard pads on the box, over ribs that go down past the board. Never on the tops of the legs, where the welds are.
+- **Trapped wire:** height alone doesn't show a 1.0 mm wire, because the tolerances add up to more. So each seat is a post in a pocket of the housing, with less gap at the side than a wire is thick. A wire across it keeps the pack up by the depth of the pocket.
+
 ## Measuring a cell
 
 Needs: 3 cells of each type, an electronic load with separate sense wires, a voltmeter that shows 1 mV, a thermocouple, and a warm box. Do it on a surface that can't burn, with someone present. Stop at 60 Â°C on the cell or 2.8 V.

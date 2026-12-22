@@ -44,7 +44,7 @@ cells ─┬─ BQ76952 AFE (V/cell, I, 3× NTC, FET drive, balance) ── I²C
 P− ── shunt ── pack P−
 P+ ── MIDI fuse (pro BF1 100 A / max BF1 125 A, DESIGN.md §3) ── 3-term fuse (lv only) ── CHG FETs ⇄ DSG FETs (high-side, common drain) ── AS150U P+
 precharge: P-FET + 1.5 kΩ into the robot input, 500 ms timeout (proposed), before DSG on
-RP2350 (PIO CAN) ── isolated CAN (ISOW1044) ── classic CAN 2.0B 250 kbit/s to nerv ; S3 = first-break sense ; S4 = CAN_GND, joined to P− with S3 inside the robot-side plug
+RP2350 (PIO CAN) ── isolated CAN (ISO1042) ── classic CAN 2.0B 250 kbit/s to nerv ; S3 = first-break sense ; S4 = CAN_GND, joined to P− with S3 inside the robot-side plug
 ```
 
 - **AFE:** BQ76952. It covers 3–16S, has a built-in coulomb counter, and drives the CHG/DSG FETs directly, with hardware OV/UV/OC/SC protection that does not depend on the MCU. Short-circuit trip is under 200 µs [TI datasheet class].
@@ -98,7 +98,7 @@ The pack never surprises the bus.
 
 - **Classic CAN 2.0B, 250 kbit/s, 8-byte frames, 11-bit IDs** in the hart block 0x300–0x37F; pack index n = 0..3 (two-bay robots use 0/1). *Locked by Cam 2026-12-22.*
   - **Its own bus.** It runs from nerv's hart port (`J1` signal pins, MCP251863 `U20`) to the pack(s). It is not one of nerv's 1 Mbit/s limb buses. nerv relays the limit to torc (§12).
-  - **Why classic and not FD:** hart-bms-hv's MCU is an RP2350, which has no CAN controller. Its CAN runs on PIO, and the PIO CAN implementations that exist (can2040-class) are classic CAN 2.0 only. Everything else on the link can do classic: nerv's MCP251863 (CAN-FD controller, also classic) and the pack's ISOW1044 transceiver (FD-capable). 250 kbit/s is what nerv (`nerv.loon`, SPEC) and torc (`a25-concept.md`) already document for hart.
+  - **Why classic and not FD:** hart-bms-hv's MCU is an RP2350, which has no CAN controller. Its CAN runs on PIO, and the PIO CAN implementations that exist (can2040-class) are classic CAN 2.0 only. Everything else on the link can do classic: nerv's MCP251863 (CAN-FD controller, also classic) and the pack's ISO1042 transceiver (FD-capable). 250 kbit/s is what nerv (`nerv.loon`, SPEC) and torc (`a25-concept.md`) already document for hart.
   - **Bus load:** about 5 kbit/s per pack, so under 5% of the bus with two packs.
   - **Moving to FD later:** this needs a CAN-FD controller on hart (e.g. an MCP251863 on SPI, the same part nerv uses). nerv's hardware wouldn't change.
 - Messages:
@@ -132,7 +132,7 @@ The pack never surprises the bus.
 | BQ76952 | $3.50 | $3.50 |
 | BQ7718 + 3-term fuse | $3.00 | $2.00 (fuse only on head) |
 | RP2350 + flash | $1.50 | $1.50 |
-| isolated CAN transceiver with iso 5 V (ISOW1044) | $3.50 | — |
+| isolated CAN transceiver (ISO1042) and iso 5 V supply (UCC12050) | not checked | — |
 | FETs | $8.00 (8×) | $1.00 |
 | shunt, precharge, NTCs, passives | $3.00 | $1.00 |
 | PCB (4-layer, 2 oz; hv 2 oz outer) + assembly | $6.00 | $2.50 |
