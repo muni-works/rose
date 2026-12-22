@@ -35,7 +35,11 @@ Pushing in runs the other way round, and the pack first charges the robot's capa
 - **Switch in the latch:** the first of the two movements opens it while the bolts still hold. Closed means latched, so a broken wire switches the pack off. About 15 x 8 x 8 mm reserved near the upper bolts, an assumption; the latch isn't drawn. Open: it must not drop out while walking.
 - **Hard requirements for that switch (coordinator, hart, 2026-12-22):** it opens at least 100 ms before the power contacts part, also with a fast pull. It stays open whenever the pack is out, also with the handle folded back. And it never opens for more than 30 ms while walking, or the robot drops.
   - **No solution yet for the 100 ms:** two movements in a row only fix the order, not the time.
-  - Direction (not drawn, not measured): a quarter turn, then the pull. The switch opens in the first few degrees, and the bolt lets go of the pack only at the end of the turn. A printed dummy and a 240 fps video have to show how fast a quick hand does it. If that is under 100 ms, a damper or a second grip is added.
+  - Direction (coordinator, hart; not drawn, not measured): turn the handle, it comes back, and only then a catch frees the pack. The bolt and the switch stay open when the handle is back. They close only with the pack fully in and locked on purpose. An open bolt shows a red mark.
+  - A printed dummy and a 240 fps video measure the time from "switch opens" to "pack is free", done as fast as possible. If it is under 100 ms, the return gets a damper.
+  - **Until the 100 ms are proven, nobody pulls the pack under load.**
+  - Pack play: the signal contacts overlap by only about 2.6 to 3.9 mm (hart, from a seller's listing, plug not chosen). If the pack moves further than that, the robot drops. So no play, and the shaking test measures the real movement.
+  - Once a rail exists: film how fast a person can pull the pack out. The contacts alone are enough up to about 2 to 2.7 m/s (hart).
   - hart could shorten the board's filter so that about 35 ms would do. Only a fallback: it needs a shaking test with the real latch and the coordinator's yes.
   - Idea for the second: it closes only when a fixed tab on the frame and the closed bolt both press it.
 
