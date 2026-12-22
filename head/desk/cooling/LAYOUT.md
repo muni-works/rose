@@ -949,3 +949,11 @@ Gap between the stem's wall (r 17) and the head at the hard ends:
 - **Cover held on the motor's edge (r 25, 4 over the skin), foot r 33 under the head:** shortest straight length 30 in front at 35 down, 34 at the back at 22.5. Longest 68. Less 2.8 of tolerance 27 are left. Folds pressed together about 8 (guess), an adult's finger 16: 24. So it is not pressed solid, 3 mm to spare. For a child's finger of 6 mm 13.
 - **Pushing in sideways is the open part.** A finger has to be kept out of the narrow part above about 24 mm. Idea: stiff hoops in the folds, soft in between, so it folds easily but does not give inwards. Force, material and ageing only by test.
 - It has to stretch from about 8 to 68 mm. Not proven with any material.
+
+**After gryp's and hart's answers:**
+
+- **Stem 24 mm longer holds by hand:** 17-4PH tube r 10, 2 mm wall, 140 MPa in the hard fall. The holder at its top stays 30 wide. **The lock is the hard part:** ring, lip and the plate's hole about 5 mm bigger across, or about 66 mm deep below the plate instead of 42. Not drawn or checked by gryp.
+- **Body pack (hart):** at least 15.5 mm between the neck and the pack, 20.5 wanted, shield between, plus the motor's heat. To settle with rose.
+- **Skirt over the bars and the wedge:** with the deeper motor it goes round both. The bars reach 29 mm from the neck's axis with the head level, the foot sits at 33, so 4 mm less the skirt's thickness. By geometry it fits, under 20 N is unproven.
+- **Slats at the back outlet (`slats.rs`, hart accepts them: a spring for each, each position seen, 2 mm between moving edges, metal):** room for a band 60 x 12, 6 high, 2.0 mm to the parts. Two slats of 5 leave about 5 cm2 before springs, bearings and sensors, about 5 are needed. **Too tight to count on.** Otherwise the outlet moves, about 5 C of room temperature.
+- **Children (hart's recommendation):** no nodding near them, locked mechanically or without power, until the neck is safe for a child's hand.
