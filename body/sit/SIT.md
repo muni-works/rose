@@ -6,6 +6,13 @@
 
 So walking stays under an overhead support that can carry the whole robot, and nobody should count on this yet. Simulated only, in MuJoCo 4.2.0.
 
+**Parking: it sits, it doesn't lie down (Cam, 2026-12-22).** Lying down was only looked at on paper, nothing was simulated. What spoke against it:
+- **On its back** the battery's hot gas would go into the floor, and the button, the light and the stop cable's exit are planned there.
+- **On its side** the shoulder would carry about 12 kg for hours, which is not cleared.
+- A sitting robot can still tip, so it is never left free: support, stand, or someone within reach.
+
+**A fall can still put it on its back.** hart asks for spacers there that keep 30 mm free behind both gas openings, with the robot's weight on them (estimate, see `HOT_GAS.md` in #36). Still to be checked whether they fit.
+
 ## The squat
 | | |
 |---|---|
