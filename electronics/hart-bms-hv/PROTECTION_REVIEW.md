@@ -742,6 +742,7 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 
 **Temperature of the mini's pack while walking (with rose; limits accepted by the Coordinator until measured, 2026-12-22). By hand, nothing measured.**
 
+- **In the mini's chest the air may reach about 70 °C with an aged pack** (rose, 2026-12-22, rough sum with our worst case of 38 W; 0.31 Ω × I² for other currents). So the forecast of walking time has to follow how fast the hottest cell really warms up, not only the current, and the 5-minute warning has to come for heat as well as for charge. Firmware requirement.
 - **Heat at 11 A:** about 18 W new (13 mΩ a cell), 28 W aged (20 mΩ). The cells alone store 0.85 kJ/K, the whole pack 1.0 to 1.2.
 - **Cooling hardly helps during a walk:** about 0.2 to 0.3 W/K from the cells to the air (both steps are guesses). Air is the weaker step, so thermal pads don't fix it. The frame can't take the heat: its rail reaches 45 to 60 °C, so the pack stays clear of it, and the 0.75 W/K into the frame, used above, no longer holds.
 
@@ -1143,6 +1144,16 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   - **Cold, 50 mΩ fails our 90 V limit.** The FETs are rated for 100 V. It happens only with the slow trip and `Q12` at a gain of 100, which is unlikely in the cold; at 20 it passes.
   - A pack with 50 mΩ at −20 °C is unlikely too: cells get more resistance in the cold, and the public sheet's 6.5 mΩ (AC) a cell already makes 78 mΩ for twelve. **Not measured.** **Decided (Coordinator, 2026-12-22):** if 60 mΩ at −20 °C passes, 60 mΩ is the design limit in the cold and 50 mΩ when warm. The resistance measured before a short test decides, and the temperature is written down with it.
   - `R80` stays: with 1 kΩ it fails by far.
+  - **Where 60 mΩ comes from (by hand, lowest case, nothing measured).** Asked by the Coordinator, 2026-12-22; until it's accepted 50 mΩ stays, and multisim runs −10 °C next.
+
+    | part | mΩ | basis |
+    |---|---|---|
+    | 12 cells, warm, 20 % under typical | 62 | public sheet: 6.5 mΩ AC typical, no minimum given; the 20 % are our allowance |
+    | wiring: main fuse, bars, shunt, FETs, leads, lowest | 3 to 4 | estimated |
+    | **sum, warm** | **about 65** | |
+    | the same at −10 °C | 65 or more | the cells' part rises in the cold; the copper's falls by about 15 %, 0.5 mΩ |
+
+    The first microseconds see the AC figure. The DC figure (12.8 mΩ a cell, 154 for the pack) comes later. **At 60 °C the cells may be lower than typical,** which is why 50 mΩ stays the warm limit.
 - **Gates after the self-test (multisim):** 8.7 V at the lowest, above 9 V after 7 ms. At −20 °C with a weak gate supply (50 µA, a guess) they stay at 8.4 V. That is enough: the makers specify the FETs down to 7 V (`Q5`/`Q6`, 1.02 instead of 0.88 mΩ at most) and 6 V (the others, 2.0 instead of 1.5 mΩ). **Lower limit before the robot may draw current: 7 V.**
 
 | step | how |
@@ -1467,21 +1478,32 @@ In the loon, not simulated or built.
   3. Outputs off and read back, then clear the latch with `TRIP_RST`.
   - **Not found by it, so on the list for checking by hand** (*proposed:* first power-up, every 3 months, after any 5 V fault): `Q39` shorted or `D43` / `R151` open, `D40` open, `Q37` dead. Bridge `D41` with the pack disarmed: the output has to go off and stay off.
   - **The latch sets itself every time the cells are joined,** because the 5 V isn't up yet. It has to be clear before the pack is stored: set, it draws 90 µA.
-- **Cost in storage, calculated: about 0.09 mA more from the cells, 0.12 at most.** `U11` alone takes 0.43 mA on the 5 V side, 0.61 at most. That is 0.8 to 1.0 Ah a year. The converter idled at 0.01 to 0.025 mA before.
+- **HV pack in storage, calculated:** about 0.11 mA from the cells, 0.16 at most (the cut-off's share is 0.08 to 0.11; the converter alone 0.01 to 0.025). The self-switch-off doesn't stop this, because the converter stays on.
+
+  | the mini's 5 Ah pack, down to 2.0 V a cell, where it must not be charged again | new, typical | aged (80 %), highest draw and 10 µA self-discharge |
+  |---|---|---|
+  | stored at 50 % | about 2.5 years | **about 16 months** |
+  | **left empty, at 3.0 V a cell** | about 7 weeks | **about 2.5 weeks** |
+
+  The empty row is the problem. It assumes 160 mAh between 3.0 and 2.0 V, 80 aged, scaled from the P28A: a guess. **Proposed for the re-route:** the converter switches off when the AFE shuts down, held on by the AFE's own 1.8 V. That leaves about 0.02 mA, and an empty pack lasts months again. Then a thriftier cut-off chip isn't needed. Until then: never store it empty.
 - **If `U9` (5 V to 3.3 V) shorts,** the 3.3 V line gets 5 V. The processor (3.63 V) is lost; the AFE's lines and the short-circuit trip take it. The AFE's own watchdog opens both FET banks after 5 s, provided the firmware had set it.
-- **LV's `U7`, same question (worked out 2026-12-22, open): nothing stops it either.** The 3.3 V line goes to the pack's voltage less one diode, about 12.3 V. By hand:
+- **LV's `U7`, same fault: cut-off and FETs-off path drawn (2026-12-22, not simulated, not placed).** Without them the 3.3 V line passed the processor's 3.63 V (absolute maximum) in under 1 µs, 6 V after about 0.1 ms, and ended at about 12 V. That could have damaged the AFE through its data lines, with the FETs left on.
+  - **Cut-off `U8`,** the same chip, opens the 3.3 V line. With everything at its worst:
 
-  | 3.3 V line | after |
-  |---|---|
-  | above 3.63 V, the processor's limit | under 1 µs: `C60` empties through the shorted part |
-  | above 6 V, the limit of the AFE's data lines | 0.07 to 0.17 ms |
-  | above 10 V | 0.4 to 1 ms |
-  | about 12 V | a few ms, and stays |
+    | | V |
+    |---|---|
+    | highest from `U7` in normal use (1 %, line 10 mV, load 50 mV) | 3.39 |
+    | `U8` opens at the earliest / latest (its reference, both resistors at 0.1 %, leakage) | 3.43 / 3.57 |
+    | **highest on +3.3 V,** `U8` at three times TI's typical 1.2 µs, capacitors at a third | **3.58** |
+    | processor's absolute maximum | 3.63 |
 
-  - **Lost:** the processor, most likely the flash, and the charger's logic pins (5.5 and 7 V). The AFE's `SDA`, `SCL` and `ALERT` go over 6 V through 4.7 and 10 kΩ.
-  - **What the FETs do:** the AFE has its own supply from the cells, so it doesn't lose power. If it survives its data lines, it still trips on a short, overcurrent and temperature, and its watchdog opens both FETs after 5 s. **If it doesn't survive, nobody can say: they may stay on.** Left then: `F1`, and the overvoltage chip with `F5`.
-  - **Heat:** `R59` lets 0.56 A through at most. If the processor shorts, `R59` takes up to 6.9 W in an 0805 and burns open.
-  - **Proposed, not drawn:** the same cut-off chip behind `U7`, opening at 3.43 to 3.55 V, with `C60` cut to 100 nF and 22 µF ahead of the chip. By hand the line then peaks at 3.58 V, only 0.05 V under the processor's limit. The AFE isn't touched any more, so its watchdog and trips do their job.
+    0.05 V are left, but now with the worst case instead of the typical one. It holds because `R59` lets only 0.4 A through once `C60` is down to 100 nF: the line climbs by about 0.02 V per µs. TI gives no maximum for the delay, so the bench decides. **At the other end only 0.04 V are left to a false cut-off,** plus what the regulator overshoots when the load drops. That has to be measured too.
+  - **AFE's data lines:** at most those 3.58 V, limit 6 V. `D26` also keeps the pack's voltage off `REG1` if `U7` shorts to its enable pin.
+  - **3.3 V gone or too high: both FETs go off without processor or AFE.** `Q15` pulls both gates down 7 to 18 ms after the reset line drops (by hand, 12.6 and 8.5 V pack), even against an AFE that keeps driving them: its gate supply gives about 0.1 mA, `R74`/`R75` take 2 mA each. `Q17` holds it from the cells until the 3.3 V is back. If `U8` is shorted as well, `Q18` does it from about 6.5 V.
+  - **Storage can't trigger it:** it only starts if the gates are being driven, about 11 V above the pack, while the 3.3 V is missing. Shut down they aren't, so nothing starts, and it draws only leakage from the cells. To check: that the gates are really down within 7 ms when the AFE shuts down.
+  - **Coming back:** `Q15` lets go 6 to 30 ms after the reset line rises. The firmware has to have switched the AFE's outputs off by then. If not, the head gets connected without precharge for a moment.
+  - **Start-up test:** the processor opens `U8` for 0.1 ms and has to see its own supply sink against `+3V3_RAW`. No change: the FETs stay off, and the LEDs say why. **Not tested by it, on the hand-check list:** `Q15`, `Q17`, `Q18` and what hangs on them.
+  - **Costs:** 39 parts, about 150 to 200 mm² by estimate, and about 0.6 mA more while awake (22 mA today). The next layout has to find the room.
 - **`U7` LM5164**, 100 V buck, 5.0 V, 303 kHz. Feeds the AFE's `REGIN` (which makes 3.3 V) and the CAN part. Replaces `Q10`, which would have run about 2 W in a SOT-23.
 - **Input surge.** `R90` (2.2 Ω) with 4.4 µF is damped against 1 µH of wiring (about 1 Ω would be enough), so plugging in shouldn't ring towards 100 V. `D21..D23` hold the cell side near 82 V. The part's limit is 100 V.
 - **`U5` ISO1042 and `U6` UCC12050** replace the ISOW1044 (2026-12-22): its 45 V between the CAN lines isn't enough if pack voltage gets on one, see `PACK_PLUG_CAN.md`. `U5` is 2.8 mm tall, `U6` 2.65.

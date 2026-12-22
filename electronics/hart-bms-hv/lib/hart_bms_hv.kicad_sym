@@ -121,7 +121,7 @@
 		(exclude_from_sim no) (in_bom yes) (on_board yes)
 		(property "Reference" "U" (at 0 10.16 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "TPS259470A" (at 0 -10.16 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "nerv:Texas_RPW0010A_VQFN-HR-10" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "hart_bms_hv:Texas_RPW0010A_VQFN-HR-10" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(symbol "TPS259470A_0_1"
 			(rectangle (start -10.16 7.62) (end 10.16 -7.62) (stroke (width 0.254) (type default)) (fill (type background)))
 		)

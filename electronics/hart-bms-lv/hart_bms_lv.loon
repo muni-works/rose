@@ -21,6 +21,7 @@
 [let C0402 "Capacitor_SMD:C_0402_1005Metric"]
 [let C0603 "Capacitor_SMD:C_0603_1608Metric"]
 [let C0805 "Capacitor_SMD:C_0805_2012Metric"]
+[let C1206 "Capacitor_SMD:C_1206_3216Metric"]
 [let F0805 "Fuse:Fuse_0805_2012Metric"]
 [let SON56 "Package_TO_SOT_SMD:TDSON-8-1"]
 
@@ -159,13 +160,70 @@
 ;; switches this regulator on, and U7 feeds everything on +3V3: 3.20 to 3.39 V with all of TI's tolerances (SBVS186H).
 ;; With the AFE shut down REG1 is off and U7 draws 0.15 uA typical (TI gives no maximum). EN pulls itself up, hence R58.
 ;; It takes its power ahead of Q10, so an empty 6 V pack is still enough. R59 and C60 keep short spikes off its 30 V input.
+;; C60 is only 100 nF: if U7 shorts, it empties through U7 at once, and that has to stay small.
 [rfp "R59" "22" R0805 "BREG_COL" "LDO_IN"]
-[cfp "C60" "2.2u 50V X7R" C0805 "LDO_IN" "GND"]
+[cfp "C60" "100n 50V X7R" C0603 "LDO_IN" "GND"]
 [flag "PF20" "LDO_IN"]
 [part "U7" "Regulator_Linear:TLV75533PDRV" "TPS70933DRVR (3.3V 1%, 150mA)" "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"
-  #["1" "+3V3" "3" "GND" "4" "AFE_REG1" "6" "LDO_IN" "7" "GND"]]
-[r "R58" "220k" "AFE_REG1" "GND"]
-[cfp "C61" "2.2u 10V X7R" C0603 "+3V3" "GND"]
+  #["1" "+3V3_RAW" "3" "GND" "4" "LDO_EN" "6" "LDO_IN" "7" "GND"]]
+;; D26 keeps the pack's voltage off REG1 (6 V at most) if U7 shorts to its enable pin.
+[part "D26" "Device:D" "BAS16HT1G 100V 0.2A (REG1 to enable)" "Diode_SMD:D_SOD-323" #["2" "AFE_REG1" "1" "LDO_EN"]]
+[r "R58" "220k" "LDO_EN" "GND"]
+[cfp "C61" "2.2u 25V X7R" C0805 "+3V3_RAW" "GND"]
+
+;; ---- 3.3 V cut-off (Coordinator 2026-12-22, as on hart-bms-hv): if U7 shorts, about 12 V would reach the processor (3.63 V at most) and the AFE's data
+;; lines (6 V). U8 opens at 3.43 to 3.57 V, all of TI's and the resistors' tolerances in; U7 gives 3.39 V at most. Highest +3V3 3.58 V, by hand, with
+;; U8 taking three times TI's typical 1.2 us (TI gives no maximum) and the capacitors at a third. R59 keeps it slow: 0.4 A. NOT SIMULATED.
+[map [fn [n] [cfp n "22u 25V X5R CL31A226KAHNNN (sees 12 V if U7 shorts)" C1206 "+3V3_RAW" "GND"]] #["C63" "C64"]]
+[part "U8" "hart_bms:TPS259470A" "TPS259470ARPWR (3.3 V cut-off)" "hart_bms:Texas_RPW0010A_VQFN-HR-10"
+  #["1" "CUT_EN" "2" "CUT_OV" "5" "+3V3_RAW" "6" "CUT_OUT" "7" "CUT_SR" "8" "GND" "9" "CUT_ILM"]]
+[r "R62" "19.1k 0.1% (3.3 V cut-off)" "+3V3_RAW" "CUT_OV"]
+[r "R63" "10.0k 0.1% (3.3 V cut-off)" "CUT_OV" "GND"]
+[r "R64" "120k 1%" "+3V3_RAW" "CUT_EN"]
+[r "R65" "100k 1%" "CUT_EN" "GND"]
+[r "R66" "6.65k 1% (0.5 A limit)" "CUT_ILM" "GND"]
+[c "C65" "10n 50V X7R (slow start)" "CUT_SR" "GND"]
+[rfp "R67" "0.33 1%" R0805 "CUT_OUT" "+3V3"]
+[flag "PF21" "+3V3"]
+;; Start-up test, FETs off: CUT_TEST high for 0.1 ms has to open U8. +3V3 then sinks under the processor while +3V3_RAW stays, so CUT_ADC (a quarter
+;; of +3V3_RAW, measured against +3V3) rises by about 5 %. No rise = U8 or R63 shorted or R62 open. R68 is sized so that the test alone, without
+;; R62, doesn't reach the threshold.
+[r "R69" "4.7k" "CUT_TEST" "GND"]
+[part "D27" "Device:D" "BAS416 75V low leakage" "Diode_SMD:D_SOD-323" #["2" "CUT_TEST" "1" "CUT_TD"]]
+[r "R68" "22k 1%" "CUT_TD" "CUT_OV"]
+[r "R70" "300k 1%" "+3V3_RAW" "CUT_ADC"]
+[r "R71" "100k 1%" "CUT_ADC" "GND"]
+[c "C66" "100p" "CUT_ADC" "GND"]
+
+;; ---- 3.3 V gone or too high: both FETs go off without the processor or the AFE. NOT SIMULATED.
+;; Q16 holds Q15 off while the processor's reset line is high. If that goes low with the FETs still driven, D29 (their gate drive stands about 11 V
+;; above the pack) turns Q15 on after about 20 ms. Q17 then keeps Q15 on from the cells until the 3.3 V is back.
+;; Shut down for storage the gates aren't driven, so nothing starts and it draws nothing from the cells but leakage.
+;; Q15 takes the charge gate and the discharge stage's input to B-. An AFE stuck on can't hold them: its gate supply gives about 0.1 mA, 4.7k need more.
+[part "D28" "Device:D_Zener" "15V BZT52C15S (gates driven?)" "Diode_SMD:D_SOD-323" #["1" "AFE_CHG" "2" "SUP_T"]]
+[part "D29" "Device:D_Zener" "15V BZT52C15S (gates driven?)" "Diode_SMD:D_SOD-323" #["1" "AFE_DSG" "2" "SUP_T"]]
+[r "R72" "2.2M" "SUP_T" "SUP_G"]
+[r "R73" "10M" "SUP_G" "GND"]
+[c "C67" "10n 50V" "SUP_G" "GND"]
+[part "Q15" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (FETs off)" "Package_TO_SOT_SMD:SOT-23" #["1" "SUP_G" "2" "GND" "3" "SUP_N"]]
+[rfp "R74" "4.7k" R0603 "CHG_G" "SUP_CD"]
+[part "D30" "Device:D" "BAS21HT1G 250V 0.2A" "Diode_SMD:D_SOD-323" #["2" "SUP_CD" "1" "SUP_N"]]
+[rfp "R75" "4.7k" R0603 "DSG_DRV" "SUP_DD"]
+[part "D31" "Device:D" "BAS21HT1G 250V 0.2A" "Diode_SMD:D_SOD-323" #["2" "SUP_DD" "1" "SUP_N"]]
+[part "Q17" "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (holds Q15 on)" "Package_TO_SOT_SMD:SOT-23" #["1" "SUP_PB" "2" "B_PROT" "3" "SUP_HOLD"]]
+[r "R76" "100k" "B_PROT" "SUP_PB"]
+[r "R77" "1M" "SUP_PB" "SUP_PBD"]
+[part "D32" "Device:D" "BAS21HT1G 250V 0.2A" "Diode_SMD:D_SOD-323" #["2" "SUP_PBD" "1" "SUP_N"]]
+[r "R78" "100k" "SUP_HOLD" "SUP_G"]
+[part "Q16" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (3.3 V is there)" "Package_TO_SOT_SMD:SOT-23" #["1" "SUP_H" "2" "GND" "3" "SUP_G"]]
+;; Up 6 to 30 ms after the reset line, so the firmware can switch the AFE's outputs off first; down at once through D33.
+[r "R79" "1M" "MCU_RUN" "SUP_H"]
+[c "C68" "22n" "SUP_H" "GND"]
+[part "D33" "Device:D_Schottky" "BAT54HT1G" "Diode_SMD:D_SOD-323" #["2" "SUP_H" "1" "MCU_RUN"]]
+;; U7 shorted and U8 shorted too: +3V3_RAW over about 6.5 V does the same through Q18.
+[r "R80" "100k 1%" "+3V3_RAW" "SUP_OVB"]
+[r "R81" "11k 1%" "SUP_OVB" "GND"]
+[part "Q18" "Transistor_BJT:Q_NPN_BEC" "MMBT5551 160V NPN (3.3 V too high)" "Package_TO_SOT_SMD:SOT-23" #["1" "SUP_OVB" "2" "GND" "3" "SUP_H"]]
 
 ;; Current sense differential + common-mode RC filter (BQ76952 §18.1)
 [r "R13" "100" "B_NEG" "AFE_SRP"]
@@ -265,7 +323,7 @@
     "33" "LED_STAT"    "34" "LED_SOC2"
     "35" "LED_SOC3"    "36" "LED_SOC4"
     "37" "BTN_SENSE"
-    "40" "CHG_IBAT_ADC"]]
+    "40" "CHG_IBAT_ADC" "12" "CUT_TEST" "41" "CUT_ADC"]]
 
 ;; Core regulator from the RP2350 datasheet, 6.3.8 and figure 25: COUT 4.7 uF +-20 % (not more), CIN at least 4.7 uF left at 3.3 V, a second
 ;; 4.7 uF at DVDD pin 23, VREG_AVDD through 33 Ohm and 4.7 uF, and a coil marked for polarity, dot at the output.
@@ -487,7 +545,7 @@
 ]]
 ;; Looked at: gates, sense taps behind 0.5 A fuses, logic, small supplies.
 [let not-power #[
-  "+1V1" "+3V3" "AFE_BREG" "AFE_REG1" "AFE_REGIN" "LDO_IN" "AFE_TS1" "AFE_TS2_WAKE" "AFE_TS_LEG1" "AFE_TS_LEG2" "B1_F" "B2_F" "B3_F" "BOOTSEL_BTN" "BREG_COL"
+  "+1V1" "+3V3" "AFE_BREG" "AFE_REG1" "AFE_REGIN" "LDO_IN" "LDO_EN" "+3V3_RAW" "CUT_OUT" "SUP_N" "SUP_CD" "SUP_DD" "SUP_HOLD" "AFE_TS1" "AFE_TS2_WAKE" "AFE_TS_LEG1" "AFE_TS_LEG2" "B1_F" "B2_F" "B3_F" "BOOTSEL_BTN" "BREG_COL"
   "CHG_BATDRV" "CHG_G" "CHG_HIDRV1" "CHG_HIDRV2" "CHG_LODRV1" "CHG_LODRV2" "CHG_SRP_S" "CHG_SRN_S" "CHG_SR_G" "DSG_DRV" "DSG_G" "DSG_GB" "EXT_SCL" "EXT_SDA_HDQ" "FUSE_GATE"
   "MCU_RUN" "PACK_HDQ" "SWCLK" "SWDIO" "TAP_B1" "TAP_B2" "TAP_B3" "VREG_AVDD" "VREG_LX" "WAKE_G"
 ]]
@@ -496,7 +554,10 @@
 ;; value here moves a protection level without any error showing up.
 [let sets-limit #[
   #["R2"  "every current limit: 2 mOhm shunt"]
-  #["R58" "processor supply off in shutdown"] #["R59" "spikes at the processor supply's input, with C60"]
+  #["R58" "processor supply off in shutdown"] #["R59" "spikes at the processor supply's input, with C60; fault current if U7 shorts"]
+  #["R62" "3.3 V cut-off at 3.5 V"] #["R63" "same"] #["R67" "3.3 V peak while the cut-off opens"] #["R68" "cut-off's start-up test finds R62 open"]
+  #["R72" "FETs off without 3.3 V: delay, with C67"] #["C67" "same"] #["R76" "same: holding on"] #["R77" "same"] #["R78" "same"] #["R79" "same: letting go"] #["C68" "same"]
+  #["R74" "same: how hard the gates are pulled down"] #["R75" "same"] #["R80" "FETs off at 6.5 V on the 3.3 V line"] #["R81" "same"]
   #["R13" "short-circuit delay, with C14"] #["R14" "same"] #["C14" "same"]
   #["R16" "charge FET's speed"] #["R18" "discharge FET's turn-off"] #["R60" "same"] #["R61" "how fast the charger pins let go in a short"]
   #["R3"  "backup overvoltage chip's supply"] #["R4" "its reading"] #["R5" "same"] #["R6" "same"]
