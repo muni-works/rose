@@ -1,54 +1,75 @@
-;; Short mini neck: lock and catch ring in the torso. DRAWING ONLY, DO NOT MAKE: plain round shapes, no gaps between the lugs, no springs, coil winding, threads or wires.
-;; z = 0 is the chuk's top face, up is +z, x is to the side, y to the front. Figures: body/chest-plan/NARROW.md, "Short neck, sizes for drawing".
+;; Short mini neck: lock and catch ring in the torso. DRAWING ONLY, DO NOT MAKE, DOES NOT MEET THE FINGER REQUIREMENT UNDER THE CHIN (README.md): plain round shapes, no springs, coil winding, threads or wires.
+;; z = 0 is the chuk's top face, up is +z, x is to the side, y to the front. Version A in ROBSTRIDE.md: two RS05, 47 mm visible, base 30, nod axis 17 over the head's floor.
 ;; In a hard fall the lock leans about the near edge of the lip and the far side squeezes the crush ring. The lip and its legs stand still.
-[let LEAN 0.0]          ; deg, 10.8 is the ring's limit
-[let FRONT 0.0]         ; 0 leans to the side (+x), 1 to the front (+y), -1 to the back, where the latch is
+[let LEAN 0.0]          ; deg, 15.3 is the limit with 1.9 kg above the lock (head 1.5)
+[let FRONT 0.0]         ; 0 leans to the side (+x), 1 to the front (+y), -1 to the back, -0.5 to the back right, where the latch is
 [let TURN 0.0]          ; head's half turned out of the lock, deg. It comes off at 45
 [let PRESS 0.0]         ; latch pressed down, mm. 3 is its stop
 [let BOLT 1.0]          ; 1 while the pads are live: the coil holds it up. 0 without voltage: a spring pulls it down
+[let NOD 0.0]            ; deg, 32.5 is fully down, -19.5 fully back. The hard ends are at 35 and -22.5
 [let CUT 0.0]           ; for pictures: 1 cuts everything open along the x axis, 2 along the y axis, through latch and bolt
 [let tube [fn [r0 r1 z0 z1] [difference [translate 0 0 [- z0 1.0] [cylinder r0 [+ [- z1 z0] 2.0]]] [translate 0 0 z0 [cylinder r1 [- z1 z0]]]]]]
 [let disc [fn [r z0 z1] [translate 0 0 z0 [cylinder r [- z1 z0]]]]]
 [let box [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let half-space [fn [a z0 z1] [rotate 0 0 a [translate -60.0 0 [- z0 1.0] [cube 120.0 60.0 [+ [- z1 z0] 2.0]]]]]]
+[let sector [fn [r0 r1 z0 z1 mid half] [intersection [half-space [- [+ mid half] 180.0] z0 z1] [intersection [half-space [- mid half] z0 z1] [tube r0 r1 z0 z1]]]]]
+[let three [fn [r0 r1 z0 z1 half] [union [sector r0 r1 z0 z1 30.0 half] [union [sector r0 r1 z0 z1 150.0 half] [sector r0 r1 z0 z1 270.0 half]]]]]
 [let show [fn [s] [if [> CUT 1.5] [difference [box -90.0 -90.0 -90.0 0.0 90.0 90.0] s] [if [> CUT 0.5] [difference [box -90.0 -90.0 -90.0 90.0 0.0 90.0] s] s]]]]
 [let PX 33.0]  [let PZ -20.0]
-[let leaning [fn [s] [if [> LEAN 0.01] [rotate 0 0 [* 90.0 FRONT] [translate PX 0 PZ [rotate 0 LEAN 0 [translate [- 0.0 PX] 0 [- 0.0 PZ] s]]]] s]]]
+[let leaning [fn [s] [if [> LEAN 0.01] [rotate 0 0 [* 90.0 FRONT] [translate PX 0 PZ [rotate 0 LEAN 0 [translate [- 0.0 PX] 0 [- 0.0 PZ] [rotate 0 0 [* -90.0 FRONT] s]]]]] s]]]
 ;; ---- comes off with the head
 [let turned [fn [s] [if [> TURN 0.01] [rotate 0 0 TURN s] s]]]
 [let BOLT-Y 17.0]
-[let head-round [union [tube 33.0 35.0 -9.5 0.0] [union [tube 24.0 33.0 -10.5 -9.5] [union [tube 24.0 25.5 -21.0 -10.5] [union [tube 25.5 31.0 -16.8 -13.6] [disc 25.5 -22.5 -21.0]]]]]]
-;; notch for the latch in the ring's lower edge at the back, hole for the bolt in the floor
-[let head-half [turned [difference [box -5.2 -36.0 -9.6 5.2 -32.0 -6.7] [difference [translate 0 BOLT-Y -23.0 [cylinder 2.7 3.0]] head-round]]]]
+[let head-round [union [tube 33.0 35.0 -9.5 0.0] [union [tube 24.0 33.0 -10.5 -9.5] [union [tube 24.0 25.5 -23.0 -10.4] [union [disc 25.5 -24.0 -22.5] [three 25.4 31.0 -16.8 -13.6 20.0]]]]]]
+;; plug of the turn motor, in the wide gap between two lugs at the front. Wires turned down flat, so it ends at r 33 at its corners
+[let plug [turned [rotate 0 0 -22.5 [box -8.0 22.5 -16.7 8.0 32.3 -10.7]]]]
+;; two switches that feel the neck, in the other two gaps. A claw's side presses them, only once the head is locked
+[let switches [turned [union [rotate 0 0 97.5 [box -6.5 25.6 -16.8 6.5 30.3 -11.0]] [rotate 0 0 217.5 [box -6.5 25.6 -16.8 6.5 30.3 -11.0]]]]]
+[let at-latch [fn [s] [rotate 0 0 45.0 s]]]     ; back right, away from the leg
+;; notch for the latch in the ring's lower edge, hole for the bolt in the floor
+[let head-half [turned [difference [at-latch [box -5.2 -36.0 -9.6 5.2 -32.0 -6.7]] [difference [rotate 0 0 -22.5 [box -8.3 20.0 -17.0 8.3 34.0 -10.45]] [difference [translate 0 BOLT-Y -24.5 [cylinder 2.7 2.0]] head-round]]]]]
 [let bearing [tube 25.0 33.0 -9.5 -1.5]]
-[let turning [union [tube 24.0 25.0 -9.4 14.0] [disc 23.9 -8.0 -6.0]]]
-[let motor-nod [translate 11.25 0 2.7 [cylinder 11.0 47.3]]]
-[let motor-turn [translate -11.25 0 -6.0 [cylinder 11.0 41.0]]]
-[let ring-gear [tube 20.3 23.9 -15.0 -10.0]]
-[let small-gear [translate -11.25 0 -15.0 [cylinder 9.0 5.0]]]
-;; No board below the motors: with one there the pins sit 7 mm deeper and the inner tube gets too wide to lean inside the lip
-[let coil [tube 6.0 23.0 -20.5 -15.5]]
+;; steps in above the turn motor, so the head's underside keeps clear when it nods (skul). Holder 30 wide, a piece of a barrel r 26 round the nod axis
+[let AXIS 60.0]
+[let across [fn [r l] [translate [/ l -2.0] 0 AXIS [rotate 0 90 0 [cylinder r l]]]]]
+;; piece of a barrel round the nod axis, 30 long. 0 deg is straight down, + is to the front
+[let barrel [fn [r0 r1 mid half] [translate 0 0 AXIS [rotate 0 90 0 [sector r0 r1 -15.0 15.0 mid half]]]]]
+[let holder [union [barrel 23.1 26.0 0.0 36.0] [difference [across 23.1 44.0] [box -13.0 -9.0 27.5 13.0 9.0 37.0]]]]
+;; fixed hard ends, on the head: two steel bars that meet the holder's edges. Rubber sits in front of them, not drawn
+[let nod-stops [union [barrel 23.4 26.0 [- 76.0 NOD] 5.0] [barrel 23.4 26.0 [- -63.5 NOD] 5.0]]]
+;; two rims with a 2 mm groove between them hold the skirt that goes up to the head (skul), groove 20 mm over the skin
+[let skirt-rims [union [tube 24.5 26.0 13.5 15.0] [tube 24.5 26.0 17.0 18.5]]]
+[let turning [difference [box 10.7 -8.3 27.4 17.3 8.3 37.6] [union skirt-rims [union [tube 24.0 25.0 -9.4 24.0] [union [tube 15.8 25.0 22.5 24.0] [union [tube 15.8 17.0 23.5 26.0] [union [tube 14.8 16.2 25.5 27.2] [union [disc 15.2 26.7 28.0] holder]]]]]]]]
+[let motor-turn [turned [disc 23.0 -21.7 22.3]]]
+[let motor-nod [across 23.0 44.0]]
+[let coil [tube 8.0 14.6 22.5 26.5]]
+;; the nod motor's plug points straight down into the holder, near its closed end on the robot's right (skul). Wires leave it flat
+[let plug-nod [box 11.0 -8.0 27.7 17.0 8.0 37.5]]
 ;; ---- the torso's half of the lock, leans too. Claw rim above the lugs, floor, tube down through the lip, flange under the crush ring
-[let torso-round [union [tube 31.4 33.0 -20.0 -10.6] [union [tube 26.0 33.0 -13.4 -10.6] [union [tube 26.0 33.0 -20.0 -17.0] [union [tube 26.0 27.5 -24.0 -20.0] [union [tube 23.5 27.5 -26.0 -23.5] [union [tube 23.5 25.0 -45.2 -26.0] [tube 23.5 30.5 -45.2 -41.2]]]]]]]]
-;; two cheeks at the back guide the latch
-[let cheek [box 6.3 -36.8 -19.9 9.0 -31.0 -11.0]]
-[let torso-half [union torso-round [difference [disc 32.2 -21.0 -10.0] [union cheek [translate -15.3 0 0 cheek]]]]]
+[let torso-round [union [difference [box -40.0 0.0 -16.9 40.0 40.0 -9.0] [tube 31.4 33.0 -20.0 -10.6]] [union [sector 31.4 33.0 -20.0 -10.6 15.0 33.0] [union [sector 31.4 33.0 -20.0 -10.6 165.0 33.0]
+  [union [sector 33.4 35.0 -19.0 -10.6 90.0 46.0] [union [sector 31.4 35.0 -19.0 -17.0 90.0 46.0] [union [three 26.0 32.0 -13.4 -10.6 18.5] [union [tube 26.0 33.0 -20.0 -17.0]
+  [union [tube 26.0 27.5 -24.8 -19.5] [union [tube 23.6 27.5 -26.4 -24.2] [union [union [tube 23.6 24.7 -32.2 -26.0] [union [tube 22.4 24.7 -32.2 -31.0] [tube 22.4 23.7 -50.3 -31.5]]] [tube 22.4 30.5 -50.3 -46.3]]]]]]]]]]]]
+;; two cheeks guide the latch
+[let cheek [box 6.3 -36.2 -19.9 8.6 -31.0 -11.0]]
+[let torso-half [union torso-round [difference [disc 32.2 -21.0 -10.0] [at-latch [union cheek [translate -14.9 0 0 cheek]]]]]]
 ;; latch: one steel piece that slides straight down. Its tongue sits in the notch, its tab ends level with the ring's top
-[let latch [translate 0 0 [- 0.0 PRESS] [difference [disc 33.2 -20.0 1.0] [union [box -5.0 -35.0 -16.0 5.0 -32.5 -7.0] [union [box -6.0 -37.3 -12.0 6.0 -35.3 0.0] [box -5.0 -35.5 -12.0 5.0 -34.5 -10.2]]]]]]
+[let latch [at-latch [translate 0 0 [- 0.0 PRESS] [difference [disc 33.2 -20.0 1.0] [union [box -5.0 -35.0 -16.0 5.0 -32.5 -7.0] [union [box -6.0 -37.3 -12.0 6.0 -35.3 0.0] [box -5.0 -35.5 -12.0 5.0 -34.5 -10.2]]]]]]]
 ;; bolt under the head's floor, with room for its coil in the empty tube below the pins
-[let bolt [translate 0 BOLT-Y [- [* 2.0 BOLT] 2.0] [translate 0 0 -30.0 [cylinder 2.5 8.8]]]]
-[let bolt-coil [box -7.0 10.0 -44.0 7.0 21.0 -32.2]]
-[let pins [difference [translate 0 BOLT-Y -30.0 [cylinder 2.7 9.0]] [disc 23.3 -29.1 -22.6]]]
-;; ---- stands still: lip with two legs, neck plate with a hole 77 across. Its top is 4 mm under the chuk's face, so the ring stands proud (skul). A notch at the back leaves room for the latch while leaning
-[let leg [union [box -12.0 38.5 -28.0 12.0 48.0 -14.0] [difference [disc 30.0 -29.0 -19.0] [box -12.0 25.0 -28.0 12.0 39.0 -20.0]]]]
-[let lip [union [tube 28.0 33.0 -28.0 -20.0] [union leg [rotate 0 0 180.0 leg]]]]
-[let plate [difference [box -10.0 -42.0 -15.0 10.0 -30.0 -3.0] [difference [disc 38.5 -15.0 -3.0] [box -60.0 -58.0 -14.0 60.0 58.0 -4.0]]]]
-[let crush [tube 28.4 30.4 -41.2 -28.0]]
-;; ---- nearest metal of the shoulder motors, from rose's box check, 4 mm lower because the chuk stands proud
-[let shoulder [union [box 41.0 -18.0 -24.0 60.0 18.0 -18.4] [union [box 39.0 -18.0 -34.0 60.0 18.0 -24.0] [box 38.0 -18.0 -49.0 60.0 18.0 -34.0]]]]
+[let bolt [translate 0 BOLT-Y [- [* 2.0 BOLT] 2.0] [translate 0 0 -31.5 [cylinder 2.5 8.7]]]]
+[let bolt-coil [box -7.0 10.0 -46.0 7.0 21.0 -34.0]]
+[let pins [difference [translate 0 BOLT-Y -32.0 [cylinder 2.7 9.0]] [disc 23.3 -30.6 -24.1]]]
+;; ---- stands still: lip with two legs, neck plate with a hole 78 across, 80 in the skin. Skin 4 mm thick on top of it, and the ring stands 4 mm proud of the skin (skul, rose). A notch leaves room for the latch while leaning
+[let leg [union [box -12.0 38.5 -28.0 12.0 48.0 -18.0] [difference [disc 30.0 -29.0 -19.0] [box -12.0 25.0 -28.0 12.0 39.0 -20.0]]]]
+[let lip [union [tube 28.2 33.0 -28.0 -20.0] [union leg [rotate 0 0 180.0 leg]]]]
+[let plate [difference [at-latch [box -11.0 -43.0 -19.0 11.0 -30.0 -3.0]] [difference [union [disc 40.0 -8.0 -3.0] [disc 39.0 -19.0 -7.0]] [box -60.0 -58.0 -18.0 60.0 58.0 -4.0]]]]
+[let crush [tube 28.4 30.4 -46.3 -28.0]]
+;; ---- nearest metal of the shoulder motors for the neck plate at +110: upper edge 31 mm under the plate's top (rose), widths from rose's older box check, 25 mm lower
+[let shoulder [union [box 41.0 -18.0 -53.0 60.0 18.0 -39.0] [union [box 39.0 -18.0 -63.0 60.0 18.0 -53.0] [box 38.0 -18.0 -78.0 60.0 18.0 -63.0]]]]
 [material "steel" 0.62 0.66 0.70 0.8 0.35]
 [material "gold" 0.86 0.62 0.18 0.5 0.4]
 [material "red" 0.80 0.25 0.20 0.2 0.5]
 [material "blue" 0.25 0.45 0.75 0.3 0.5]
+[material "green" 0.20 0.55 0.35 0.1 0.6]
 [material "dark" 0.25 0.26 0.28 0.3 0.6]
 [material "pale" 0.80 0.82 0.84 0.3 0.6]
 [root [show [leaning head-half]] "blue"]
@@ -56,11 +77,13 @@
 [root [show [leaning turning]] "pale"]
 [root [show [leaning motor-nod]] "dark"]
 [root [show [leaning motor-turn]] "dark"]
-[root [show [leaning ring-gear]] "steel"]
-[root [show [leaning small-gear]] "steel"]
 [root [show [leaning coil]] "gold"]
+[root [show [leaning nod-stops]] "red"]
 [root [show [leaning torso-half]] "gold"]
 [root [show [leaning pins]] "pale"]
+[root [show [leaning plug]] "green"]
+[root [show [leaning plug-nod]] "green"]
+[root [show [leaning switches]] "green"]
 [root [show [leaning latch]] "red"]
 [root [show [leaning bolt]] "red"]
 [root [show [leaning bolt-coil]] "dark"]
