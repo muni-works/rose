@@ -113,7 +113,11 @@ For the controller, when the current has to come down or the arm is jammed (coor
 - **Torque, rough estimate with 0.35 kg:** 1 s needs up to 3.8 N·m at each J2 motor and 3.4 at J4, inside the holding limits. 0.6 s needs up to 5 and 4.5, so it only works at the normal limits.
 
 ### Keep clear: the arm is a hazard during this move
-**Nobody within 1.5 m of the robot's feet, in any direction, while its motors are enabled.** The circle moves with the robot. It starts without warning, and the move is over in about the time it takes to react.
+**Nobody within 1.5 m of the robot's feet, in any direction, while its motors are enabled.** The circle moves with the robot. The same goes for an arm that is raised or propped up without power: it can still fall and swing.
+
+**A hand can get crushed** between the upper arm and the back of the chest, neck or head, between the arm and the support's frame or straps, and inside the folding elbow. With the [planned end stop](../study/mini-j1-stop/HIDDEN.md) a limp arm also swings up behind the body, as far as −145°.
+
+The sit move starts without warning and is over in about the time it takes to react.
 
 | calculated, worst scanned pose | J2 and J4 in 0.6 s | in 1 s |
 |---|---:|---:|
