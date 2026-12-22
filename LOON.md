@@ -104,6 +104,21 @@ Our RS02 motor model shows why: it had a mounting pattern of four M4 on a 52 mm 
 
 The order package records the result of each check, the sampling spacing, the shop limits used and the hash of the file. If the file changes, the record is void.
 
+## Before a part can touch a person
+
+**Our own mark (coordinator, 2026-12-22): the force on a finger never exceeds 20 N where children can be near, or 40 N where only adults are.** It's the highest force ever reached at the tightest spot a finger can get into. Not an average, not a nominal value, and it holds for a new, worn, cold and warm robot.
+
+- **These are upper bounds, never targets.** Less is always better where it costs nothing.
+- **They are about pain, not injury.** The 40 N come from one study: 109 adults had a finger clamped in a car window until they said stop. On average that was 43 N (spread 20) at the middle joint of the index finger and 37 N (spread 18) at the front joint. [Hohendorff and others, 2011](https://wbldb.lievers.net/10023916.html), J. Biomech. 44(11), 2158. Only the summary was read.
+- **No standard we found gives a number for children.** The study says thinner fingers stand less. The 20 N are our choice, about the average minus the spread. Limits for trained adults at work don't count here.
+- **Pressure counts too.** Every edge that can squeeze has a radius of at least 5 mm or a soft cover. That's a judgement, not from a source.
+
+**First remove the spot where a finger can be squeezed. That's a requirement, not one option among several.** At least 25 mm stay free everywhere a finger gets in, in every position up to both hard stops, with play, wear and tolerances taken off. Or a soft cover keeps fingers out and never pushes back with more than the limit above. 25 mm protects fingers, not a hand or a wrist: those spots are listed with their gap and highest force.
+
+A clutch or a motor limit isn't made weaker instead, if that makes a part swing further in a stumble. First case: the mini's head keeps its 1.8 N·m nod clutch, and the squeeze spot under the chin goes.
+
+A clutch limits the motor, not the moving part. So its speed near people needs a limit of its own.
+
 ## Before a board can be ordered
 
 Matching the source is not enough. nerv, nogn, hart and torc were each called clean while their power paths ran through signal-width tracks. A board is orderable only when all of these hold:
