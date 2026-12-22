@@ -57,7 +57,7 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
      - `CELL_BATPRESZ` divider (`R43` 82 kΩ / `R44` 100 kΩ = 54.95% `VDDA` → **3S** default).
      - `IADPT` `R45` = 137 kΩ (2.2 µH inductance setting).
      - `COMP1`/`COMP2` network per SLUSD83C Fig 10-1.
-   - Before enabling charge it sets the input limits: 1.8 A, and 11.0 V on a 12 V source or 18 V on 20 V USB-C (firmware not written). RP2350A programs `ChargeVoltage = 12.45 V` (4.15 V/cell), `ChargeCurrent ≤ 2 A` (256 mA with a cell under 3.0 V; none under 2.0 V, or outside 0 to 45 °C on the `TS1` middle-cell NTC), and services the BQ25713 watchdog.
+   - Before enabling charge it sets the input limits: 1.8 A, and 10.5 V on the neck's 12 V (in the firmware library). RP2350A programs `ChargeVoltage = 12.45 V` (4.15 V/cell), `ChargeCurrent ≤ 2 A` (256 mA with a cell under 3.0 V, none under 2.0 V; off outside 0 to 45 °C by the hottest and coldest cell sensor, on again from 5 to 43 °C after at least 5 minutes; the BQ76952 opens the charge FET by itself at 52 °C), and services the BQ25713 watchdog.
 
 5. **Rev B physical, electrical, and firmware upgrades:**
    - **Zero-wire 21700 structural top-cap:** 4 perimeter SMD weld-tab pads (`TP_B0`–`TP_B3`, `hart_bms:WeldTab_21700_3x1.5mm`) on `B_NEG`, `TAP_B1`, `TAP_B2`, `CELL_P` allow direct nickel-strip spot-welding onto the PCB while retaining `J1`/`J2` as wired fallback.

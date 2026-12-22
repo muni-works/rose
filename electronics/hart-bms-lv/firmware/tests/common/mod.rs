@@ -78,6 +78,8 @@ fn afe_defaults() -> HashMap<u16, u8> {
     b(&mut r, CHG_FET_A, &[0x98, 0xD5, 0x56]);
     b(&mut r, 0x9269, &[0xE4, 0xE6, 0xE2]);
     b(&mut r, 0x929A, &[55, 2, 50]); // OTC
+    b(&mut r, 0x9273, &[50, 0]); // Body Diode Threshold
+    b(&mut r, 0x9308, &[0x0D]); // FET Options
     b(&mut r, 0x92A3, &[85, 2, 80]); // OTINT
     b(&mut r, 0x92A6, &[0, 2, 5]); // UTC
     b(&mut r, 0x929D, &[60, 2, 55]); // OTD
@@ -168,6 +170,21 @@ impl Sim {
         if enabled && opens_charge && s >= self.dm16(HWD_DELAY) {
             self.hwd_fault = true;
         }
+        self.charger_silence(s);
+    }
+
+    /// The same for the charger alone. Its watchdog (ChargeOption0 bits 14:13, SLUSD83C 9.3.10.1) clears ChargeCurrent.
+    /// The latest each step can take, from the electrical table.
+    pub fn charger_silence(&mut self, s: u16) {
+        let latest = [u16::MAX, 7, 105, 210][(self.chg[&0x00] >> 13 & 3) as usize];
+        if s >= latest {
+            self.chg.insert(0x02, 0);
+        }
+    }
+
+    /// The chip's own cell temperature stop: does the charge FET open at this temperature, whatever the firmware does?
+    pub fn chip_stops_charge_at(&self, deg_c: i16) -> bool {
+        self.dm8(0x9262) & 0x10 != 0 && self.dm8(0x9266) & 0x10 != 0 && deg_c >= self.dm8(0x929A) as i8 as i16
     }
 
     /// The charger's registers are bytes: low at the even address, high at the odd one.

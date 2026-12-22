@@ -73,22 +73,30 @@ fn flashes(r: &mut Rig, ms: u32) -> u32 {
     n
 }
 
+/// Two tests, so the two simulated hours run side by side.
+fn switches_off_after_an_hour(adapter: bool) {
+    let mut r = booted(adapter);
+    trip(&mut r, SCDL);
+    assert_eq!(r.run(STOP_OFF_MS - 1_000), 0, "no charging");
+    assert!(!r.sim.shut_down);
+    assert_eq!(stop(&r), active(StopReason::ShortCircuit));
+    r.run(1_000);
+    assert!(r.sim.shut_down, "adapter: {adapter}");
+    wake(&mut r, false); // plugging in or out woke it
+    r.run(10_000);
+    assert!(!r.sim.fets_on());
+    assert_eq!(r.sim.charge_ma(), 0);
+    assert_eq!(stop(&r), active(StopReason::ShortCircuit));
+}
+
 #[test]
-fn switches_off_after_an_hour_with_or_without_a_charger() {
-    for adapter in [false, true] {
-        let mut r = booted(adapter);
-        trip(&mut r, SCDL);
-        assert_eq!(r.run(STOP_OFF_MS - 1_000), 0, "no charging");
-        assert!(!r.sim.shut_down);
-        assert_eq!(stop(&r), active(StopReason::ShortCircuit));
-        r.run(1_000);
-        assert!(r.sim.shut_down, "adapter: {adapter}");
-        wake(&mut r, false); // plugging in or out woke it
-        r.run(10_000);
-        assert!(!r.sim.fets_on());
-        assert_eq!(r.sim.charge_ma(), 0);
-        assert_eq!(stop(&r), active(StopReason::ShortCircuit));
-    }
+fn switches_off_after_an_hour_without_a_charger() {
+    switches_off_after_an_hour(false);
+}
+
+#[test]
+fn switches_off_after_an_hour_with_a_charger() {
+    switches_off_after_an_hour(true);
 }
 
 #[test]

@@ -7,3 +7,7 @@ description = "RP2350A flight-recorder BMS core firmware for hart-bms-lv (3S1P M
 [lib]
 name = "hart_bms_fw"
 path = "src/lib.rs"
+
+# The tests simulate hours in 1 ms steps. Overflow checks stay on.
+[profile.test]
+opt-level = 1

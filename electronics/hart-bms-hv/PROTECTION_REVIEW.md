@@ -296,7 +296,7 @@ It goes in the loon only once nogn and skul agree.
     - **No new step, sit down:** below 3.10 V + (8.3 A − current) × resistance.
     - **Start walking:** above that plus 0.15 V.
     - **Resistance by the coldest cell:** 71 mΩ at 10 °C, 2 mΩ less per °C, 45 mΩ from 23 °C up. If the pack measured more, the measured value counts.
-    - **No walking** without a measured value, with one more than 30 % above these, under 10 °C, or from 44 °C up (back at 42 °C; goes away once rose#162 is merged).
+    - **No walking** without a measured value, with one more than 30 % above these, or under 10 °C. The limit at 44 °C is gone since rose#162.
 
     | coldest cell | no new step, at rest | start walking, at rest |
     |---|---|---|
@@ -325,7 +325,7 @@ It goes in the loon only once nogn and skul agree.
     - Undervoltage counts only after 1 s in a row, so a short dip doesn't matter, only the level that stays.
     - Overcurrent needs 10 A for 1 s, 20 A for 0.1 s or 40 A for 30 µs. The jump is 5 A at 47 W, 8 A at 71 W. nogn's capacitors are still at the neck's 12 V, above the pack, so they take no surge.
     - **Only with the pack's output already on.** One that's off or precharging can't take over.
-    - **If the charge FET is open** (cells over 45 °C or too full), the current first runs through its body diode, about 0.7 to 1 V less at the plug and up to 8 W in the FET, until the chip closes it. TI has that on from the factory, above 50 mA (about 25 mA real); the manual gives no time, the chip decides every 250 ms. Setting and reading it back is in rose#162. A merely full pack doesn't open the FET, only one above 4.20 V a cell.
+    - **If the charge FET is open** (cells over 45 °C or too full), the current first runs through its body diode, about 0.7 to 1 V less at the plug and up to 8 W in the FET, until the chip closes it. TI has that on from the factory, above 50 mA (about 25 mA real); the manual gives no time, the chip decides every 250 ms. The firmware sets it, reads it back and keeps the FETs off without it (rose#162). A merely full pack doesn't open the FET, only one above 4.20 V a cell.
     - **Bench:** cut the neck under 47 and 71 W, warm and at 10 °C, also with charging blocked, with a scope on the plug.
   - **Not below 10 °C cell temperature,** as for the robot's own pack. The head pack at 0 °C would need about 4.0 V, almost full.
   - **At most 47 W, already while walking.** 71 W, nogn's worst case in 40 W mode, is about 8 A. The pack is made for 5 A.
@@ -337,7 +337,7 @@ It goes in the loon only once nogn and skul agree.
 - **Three sensors:** one on the cell beside the motor in each leg, one on the middle cell. In the loon: `J2` pins 5 to 7, AFE pins 21, 31 and 32. The AFE cuts off on the hottest by itself.
 - **In the firmware library (#124):** the head gets the hottest, the coldest counts for the cold limits. A missing or shorted one means no charging and a fault to the head, and the AFE opens the pack after its delay. **No pack goes into a head without all three.**
 - **Which room temperatures are allowed:** only skul's table counts, `head/desk/cooling/LAYOUT.md`. **Withdrawn:** the 31 °C and the 24 to 28 °C that stood here.
-- **Charging stops at 45 °C,** by the firmware. The chip's own stop is the backup and goes from 45 to 52 °C with rose#162 (draft), which also holds the maker's limit and the sum. With the air there near 40 °C (35 °C room), that leaves almost nothing while the motor works.
+- **Charging stops at 45 °C,** by the firmware. The chip's own stop is the backup and is at 52 °C since rose#162, which also holds the maker's limit and the sum. With the air there near 40 °C (35 °C room), that leaves almost nothing while the motor works.
 
 **Heat, agreed with skul (2026-12-22).** The power steps by hottest cell are in the same file, from "charging off" at 45 °C to a clean shutdown at 54 °C. At 57 °C we cut off after 20 s. From 54 °C a cell needs about 100 s to 57 °C even with no cooling at all (47 W, 45 mΩ), so the 20 s shutdown fits. That is for normal heat; a failing cell can be faster, and then our cut comes first.
 
@@ -636,16 +636,20 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 
 **Getting up (rose and nerv, 2026-12-22; calculated).** Voltage at rest, with 15 % more pack resistance than guessed and 10 mΩ for lead, FETs and fuse (estimate). A full pack is at 49.8 V.
 
-| the robot needs | cells | 36 V at its input | 33 V at its input |
+| the robot needs | cells | 36 V at its input | 35 V, the lowest allowed for now |
 |---|---|---|---|
-| 1,070 W for 2 s: calm rise, feet side by side | new, room temperature | 41.7 V (30 A) | 39.2 V (32 A) |
-| | aged, 10 °C or more | **44.6 V** | 42.4 V |
-| 1,560 W for 1 s: rough rise | new, room temperature | 44.3 V (43 A) | 42.0 V (47 A) |
-| | aged, 10 °C or more | 48.5 V | 46.7 V |
+| 1,070 W for 2 s: calm rise, feet side by side | new, room temperature | 41.7 V (30 A) | 40.8 V (31 A) |
+| | aged, 10 °C or more | **44.6 V** | 43.8 V |
+| 1,560 W for 1 s: rough rise | new, room temperature | 44.3 V (43 A) | 43.5 V (45 A) |
+| | aged, 10 °C or more | 48.5 V | 47.9 V |
 
 - New cells at 10 °C: use the aged row, there is no figure for them.
-- **rose's proposal, not final:** under the first row the robot stays seated. From there on only the calm rise, capped at 1,070 W; the rough one only with 1,560 W. rose still has to simulate whether the calm rise is enough.
-- **Use the 36 V column for now.** 33 V is enough for the robot (rose, nerv: nothing drops out above 29.1 V, 30.5 V planned at the lowest instant). But at 33 V the calm rise draws 32 A, and nerv's breaker may open after 0.44 s above about 32 A.
+- **rose's proposal, not final:** under the first row the robot stays seated. From there on only the calm rise, capped at 1,070 W. rose still has to simulate whether that is enough.
+- **Use the 36 V column. 35 V is the limit, for two reasons (nerv):**
+  - nerv's breaker passes 29 A for ever, but may open from 29.8 A on. The calm rise puts 28.2 A through it at 36 V and 29.0 A at 35 V. The head and nerv's logic don't count.
+  - The head needs 34 V at its own plug, 35 V at nerv's, unless its own pack is charged.
+- **The rough rise isn't possible yet,** at any voltage: nerv's breaker may open after 0.44 s. nerv needs new port transistors before a longer delay. rose itself is fine with 33 V, and nerv's logic with 30.5 V.
+- **At most 14.5 A per leg for 2 s** (nerv's port trips), so both legs have to carry about the same.
 - **At most 4 s above 26 A.** Our slow trip can start at 27 A and opens after 4.9 s at the earliest, so a rise that takes longer has to stay under 26 A.
 - **Walking, 1,300 W for 1 s, with 33 V at the input:** 39.6 V new and 43.0 V aged, 40.5 and 44.4 V with the 15 %. The table above gives 38.7 and 42.2 V, because it lets the pack fall to 32.4 V, leaves out the lead and has no margin. **Proposed to the Coordinator: the values with the 15 %.**
 - **Our other trips aren't in the way:** 29 to 59 A opens after 4.9 to 6.1 s, undervoltage at 30.4 V. nerv wants a new transistor before it gives its breaker a longer delay.
