@@ -109,7 +109,7 @@ The pack never surprises the bus.
 | average over 60 s too high | `overload` at 27 A | off at 28 A, depends on the load |
 
 - **60 s is provisional:** it has to be at least 1.5 times putting a load down plus sitting, so 21 to 24 s. **Decided: 10 s after the warning both arms are down, load put down or not,** then the robot sits. The gripper may let go if there's nowhere to put it, hand as low as it gets, never over a person. 60 s at 15 A cost about 5 % of the charge.
-- **During the first 20 s of it the pack allows, as running averages, 18 A over any 10 s, 23 A over any 4 s and 26 A over 0.3 s.** After that 15 A over any 10 s. **With an aged pack at 48 °C and 18 A for all 20 s, by hand: 50 °C at the end (52 with one bad cell), and 36.9 V at nerv now, 34.5 V with set B.** rose's simulated worst case: 14.4 A while the arms come down, then 15.3 A while sitting, 24.5 A for 0.2 s if both arms jam. Only then the limit goes to 0 and the FETs open. If the robot reports that it sits, sooner.
+- **During the first 20 s of it the pack allows, as running averages, 19 A over any 10 s, 23 A over any 4 s, 26 A over 0.3 s and 28 A over 0.2 s** (19 and 28 asked for by rose; no more than 630 W over 10 s and 900 W over 0.2 s). After that 15 A over any 10 s. **With an aged pack at 48 °C and 18 A for all 20 s, by hand: 50 °C at the end (52 with one bad cell), and 36.9 V at nerv now, 34.5 V with set B.** rose's simulated worst case: 14.4 A while the arms come down, then 15.3 A while sitting, 24.5 A for 0.2 s if both arms jam. Only then the limit goes to 0 and the FETs open. If the robot reports that it sits, sooner.
 - **For overload no warning can be long enough to sit.** The answer to it is less current, within 3 s.
 
 **No warning possible, off at once:** short circuit; 59 to 77 A for 0.4 s; 71 to 89 A for 0.1 s; a cell under 2.53 V for 0.25 s; a cell over 4.30 V for 2 s; the pack's 5 V or, later, 3.3 V gone; an average of 38 to 45 A over 3 s (so at most 1 s above 38 A); the pack pulled out; a fuse; any broken part in series. **So the robot has to survive a sudden loss of power anyway.**
@@ -161,6 +161,8 @@ The pack never surprises the bus.
     | voltage at nerv | 34.6 / 34.4 V | 31.7 / 31.2 V |
     | current | 24.9 / 25.0 A | 27.1 / 27.5 A |
     | 30.7 V reached at | 45 / 38 A | 33 / 29 A |
+
+    **900 W for 0.2 s, the new limit:** set B aged ends at 30.8 V and 29.2 A, new at 31.5 V. That's the edge, nothing more fits. **Both arms jamming during the sit without lowered arm limits (rose: 36.2 A, 1,160 W) doesn't fit:** 26.6 V with set B aged. So nerv has to lower the arms' torque limits before anything moves.
 
     30.7 V is where the head's input switch may let go. B was 0.5 V lower before, and an aged pack would have ended at 30.6 V. None of the pack's stops trips: the first needs 27 A for 4.9 s.
   - **Under 10 °C this doesn't hold.** With the guessed 723 mΩ even a full pack gives only about 630 W at 30.7 V. So under 10 °C: no walking, **no getting up and no load on the arms,** and `sit_now` if it gets that cold while standing. Until the resistance is measured in the cold.
