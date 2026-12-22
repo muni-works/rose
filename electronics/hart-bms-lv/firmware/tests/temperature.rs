@@ -76,6 +76,18 @@ fn hot_or_broken_fet_sensor_is_handled_too() {
     }
 }
 
+/// A FET sensor that comes off reads cold, so OTF can't trip. The chip's own temperature is the backup.
+#[test]
+fn chip_temperature_backs_up_a_missing_fet_sensor() {
+    const OTINT: u8 = 0x40;
+    let mut r = booted(25);
+    assert!(r.sim.dm8(ENABLED_B) & OTINT != 0 && r.sim.dm8(DSG_FET_B) & OTINT != 0);
+    assert_eq!((i8_at(&r, 0x92A3), r.sim.dm8(0x92A4), i8_at(&r, 0x92A5)), (85, 20, 80));
+    r.sim.safety_b = OTINT;
+    r.run(1_200);
+    assert!(told(&r).contains(FaultFlags::OTD));
+}
+
 #[test]
 fn warning_stays_until_the_cells_have_cooled() {
     let mut r = booted(53);
