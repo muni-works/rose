@@ -548,9 +548,12 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
   | Supply, undervoltage, overvoltage | 15 to 60 V, 12 V, 60 V | same |
   | Addresses of `run_mode`, `limit_torque`, `limit_spd`, `limit_cur`, `canTimeout`, `zero_sta` | same | same |
 
-  **The limits nerv sets are ours and lie far below what the motor can do, so the new type alone doesn't change them.** *Still from the EL05 or the former neck, new values from gryp:* the heat estimate and everything calculated from it, the soft stop and the end stop angles, and `limit_spd`: 3 rad/s is about 172°/s, while audit reckoned with 75°/s (1.3 rad/s).
-- **Turn motor: RS05, with gryp, *proposed*:** position mode CSP (`run_mode` 5), `limit_spd` 3 rad/s, `limit_torque` 1.0 N·m, soft stop at 50° (former neck, new value from gryp) each way. Written and read back before every enable; everything is lost when port 6 loses power. **Own 5 ms cycle:** every write is answered with the speed. Above 4 rad/s in two readings in a row: `P6_ENM` low. That takes about 12 ms, calculated. The end stop has to survive a hung processor and a motor that ignores one of its limits by itself; gryp is designing it so that it gives way. **Bench:** are the limits kept if they are written before the enable, and what does the head do when the 100 ms CAN timeout strikes in CSP?
-- **Turn motor hot** (gryp, coordinator 2026-12-22; thresholds calculated, *proposed*). nerv does this alone, whatever the head asks for:
+  **The limits nerv sets are ours and lie far below what the motor can do.** They follow from the slip clutch and the speed near people, see the next point.
+- **Turn motor: RS05, with gryp, *proposed*:** position mode CSP (`run_mode` 5), values from gryp 2026-12-22, by hand, nothing measured: `limit_spd` 0.7 rad/s (40°/s; normal is about 25), `limit_torque` 0.45 N·m, soft stop at 90° each way (hard stops drawn at 95°, strength not calculated). Written and read back before every enable; everything is lost when port 6 loses power. **Own 5 ms cycle:** every write is answered with the speed. Above 1.0 rad/s in two readings in a row: `P6_ENM` low (*nerv's proposal,* was 4; 75°/s or 1.3 rad/s is the most that may be reached in a fault). That takes about 12 ms, calculated. The end stop has to survive a hung processor and a motor that ignores one of its limits by itself; gryp is designing it so that it gives way. **Bench:** are the limits kept if they are written before the enable, and what does the head do when the 100 ms CAN timeout strikes in CSP?
+  - **Why 0.45 N·m:** the weakest clutch slips at 0.32 and about 0.13 are lost in the motor. Turning may need up to 0.35, so it's tight both ways: if less is lost in the motor, a weak clutch slips in normal use, and port 6 goes off.
+  - **Slip test: up to 0.85 N·m,** only while it runs and only against the stop (table under "How the position is found"). Both are software settings and don't replace the clutch.
+- **Turn motor hot** (gryp, coordinator 2026-12-22; thresholds calculated, *proposed*). nerv does this alone, whatever the head asks for.
+  **This whole point was made for the EL05 at 1.0 N·m. Don't build it in before gryp has gone through it.** At 0.45 N·m held for ever the winding gets only about 20 K warmer, so the steps with 0.4 N·m, giving way and the centring budget may no longer be needed. The temperature limits stay, because the heat can also come from outside. Old text:
 
   | Motor's temperature (type 2 answer) | nerv | Way back (gryp, skul) |
   |---|---|---|
@@ -565,7 +568,14 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
   - The heat estimate counts for 85 °C just like the reading.
   - The 0.4 N·m also applies when the tilt sensor is missing (skul).
   - Reading missing or not plausible (outside -20 to 120 °C, or a jump of more than 10 °C) five times in a row: 0.4 N·m at once, limp after 1 s.
-  - **Heat estimate against a stuck sensor** (gryp, by hand from the **EL05** manual 260713, page 10; **has to be redone for the RS05,** don't build these numbers in): the winding heats 72 K above the case per (N·m)², time constant 24 s up, 90 s down. The case: about an hour. When the motor isn't turning, count the heat 1.4 times, because one phase carries it all. Estimate far above the reading counts as hot.
+  - **Heat estimate against a stuck sensor** (gryp 2026-12-22, by hand from the two tables on page 10 of the RS05 manual; the old "72 K, 24 s, 90 s" is out). Rise above the surroundings = torque² x (fast part + slow part):
+
+    | | fast | slow | for ever |
+    |---|---|---|---|
+    | standing still | 8 K per (N·m)², about 2 s | 75 K per (N·m)², about 240 s | 83 K per (N·m)² |
+    | turning | 6 K, about 4 s | 41 K, about 240 s | 47 K per (N·m)² |
+
+    Fits the tables to about -17 / +16 %, so add 20 %. Cooling isn't in the manual: at least 240 s. The tables hold for a 70 x 70 mm aluminium plate at 25 °C, up to 145 °C; in the neck the slow part gets larger, by an unknown amount. **Don't build in until measured in the neck.**
   - **After any restart of nerv or the motor** (gryp, *proposed*): start at 0.4 N·m and 1 rad/s, estimate as if 80 °C. Before every enable write `limit_torque`, `limit_spd` and the CAN timeout and read them back; no match, no enable. The first reading counts at once: from 90 °C no enable, no reading counts as hot.
   - **Centring budget:** after three fresh, plausible readings in a row below 70 °C (about 15 ms), 1.0 N·m is allowed until torque² x time reaches **3 (N·m)²·s** (3 s at 1.0, 6.5 s at 0.68 N·m). One budget per start, the next one 60 s later at the earliest. Keep that note in memory that survives a reset.
   - **Cold start:** the estimate may start at the turn motor's reading if the tilt motor also gives three fresh readings, both are below 45 °C and at most 15 K apart, **and the last run had shown that the turn motor's reading moves with load** (stored in flash, agreed with gryp).
@@ -576,7 +586,7 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **After every seating of a head, not only at the robot's start: start test 2** (nogn, *proposed*; audit still to agree), because a head can come with a stuck `Q44`. Robot sitting, all motors off. The head lives from its cells for 5 to 10 s meanwhile. Not passed: no port 6, no arming.
 - **Test of the head's switch for the neck motors through `SEAT1`** (nogn, *proposed*): the head does it itself, `SEAT1` stays good for nerv, port 5 stays on. Port 6 off, the motors' capacitors still full, so bit 6 in `0x013` must be 0 first. The switch opens, the pads fall below 5 V, bit 6 goes to 1. Port 6's voltage can only be read on the next board.
 - **Restart pulse for the head** only above 41 V at port 5; below that sit and report "battery too low to restart the head" (nogn: without a pack it starts from 40 V). `HEAD_EN` goes high before or with port 5; low for more than 3 s: port 5 off first.
-- **The limits in this point belong to the former neck with the ring.** gryp plans the new end stops at about 95° to each side, because rose needs 90° (hart 2026-12-22, not decided or drawn). New limits come from gryp; don't build these in.
+- **The limits in the next point belong to the former neck with the ring, don't build them in.** New: soft stop 90°, hard stops drawn at 95° (gryp 2026-12-22). From which angle a stop counts as damaged comes from gryp once its strength is calculated.
 - **Turn past 60°:** store it in flash and don't enable port 6 until a person confirms that the end stop was replaced (gryp). From **58.5°**: store it and report "check the end stop", no block. Normal is 50°, 57.5° by hand (stop fully squeezed); beyond that the ring slips, solid end at 66.5°. nerv only sees it while it and the motor have power; otherwise only the wire over the stop, in `SEAT2`, shows it. **Open:** does the RS05 know its true angle after a power cycle? The manual says "14bit (absolute turn)", not on which side of the gear.
 - **`zero_sta` (`0x7029`) = 1 on the turn motor,** saved with type 22 and read back before every enable: otherwise a head at -5° reads 355° after power-on. **Bench:** switch off, turn by hand to several angles, switch on, compare. Until that passes, the 60° memory doesn't count as protection.
 - **J1's end stop, broken ring** (lymb, coordinator 2026-12-22, *proposed, not written*). Per arm, a lock in the separate flash chip that survives a restart:
@@ -684,11 +694,11 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
       - **Port 6 (audit 2026-12-22):** off after every start. On only once a person has enabled the head's start test by hand, before anything else moves. Off again if the test fails or is stopped, on a slip, or after 150 ms without a valid message.
       - **The start test has two parts, and is over only when both have passed** (audit):
         1. Nod, turn motor not enabled.
-        2. Turn: its clutch has to slip once at every start too. Only with a plausible angle from its sensor, slowly, with the motor's lowest useful torque limit (it has to be above the clutch's 0.63 N·m; value from gryp). Everyone still out of reach.
+        2. Turn: its clutch has to slip once at every start too. Only with a plausible angle from its sensor, slowly, with the motor's lowest useful torque limit (values below). Everyone still out of reach.
         - **Part 2 can't run today:** the turn's sensor hasn't been chosen. Until then the turn motor stays unplugged.
         - **Slip on purpose** (agreed with nogn 2026-12-22, `U37_NOD_LOCK.md`): `0x016` byte 3, bit 4 nod and bit 5 turn = "slip test running".
           - While it's 1, "slipped" on that axis doesn't switch port 6 off; on the other axis it does.
-          - It only counts in a start test a person has enabled, for at most **20 s (nod) and 45 s (turn),** *provisional, not timed; settings, easy to change*. After that: port 6 off.
+          - It only counts in a start test a person has enabled, for at most **30 s (nod, gryp; was 20) and 45 s (turn),** *provisional, not timed; settings, easy to change*. After that: port 6 off.
           - In the message where it goes back to 0 the state must be "known". Anything else = test failed, port 6 off.
         - "Known" after a start only comes once the slip test has confirmed the position, also with an angle sensor.
       - *Slipped, or no valid `0x016` for 150 ms:* no movement at once and port 6 off. That takes the nod's power too. Port 6 comes back only after a person has enabled it, and the turn then starts at "not known".
@@ -706,13 +716,22 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
     - **Nod and turn each get an angle sensor past the clutch** (audit 2026-12-22). For the turn the kind is open until a bench test (bench row 140), so the turn motor stays unplugged until then. Until the sensors exist both states stay at "not known" and **the neck doesn't move by motor at all.**
     - The angles in `0x015` are marked as not valid while the state isn't "known". Marked with the fixed value **`0x7FFF`** in place of each angle that isn't valid (nogn).
   - **How the position is found: decided** (audit 2026-12-22). The sensor gives the angle, but the position counts as **known only after the slip test at the stop,** not at the sensor's first angle.
-    - **Fallback, for the nod only:** a slow run to both stops, on the robot only standing still in the support, started by a person, nobody within reach of the head, no new command to the leg motors. Light push, torque value from gryp.
+    - **Fallback, for the nod only:** a slow run to both stops, on the robot only standing still in the support, started by a person, nobody within reach of the head, no new command to the leg motors. Light push, nod's torque value from gryp.
     - **None for the turn motor.** Its sensor missing or not plausible = it doesn't move.
     - **The slip test may move an axis before "known"** (nerv's proposal, audit agreed 2026-12-22), one axis at a time and only while all of this holds: a person has enabled the start test; its bit "slip test running" is 1; its sensor gives a plausible angle (turn: always; nod: except in the fallback); the time limit hasn't run out. One of them drops out, or the test ends without "known": port 6 off. Nothing else moves the axis before that.
-      - **Two torques** (audit): on the way only what the head needs to move, so something in the way gets pushed gently. The higher test torque, enough to make the clutch slip, **only once the sensor shows the stop's angle.** Both values from gryp.
+      - **Two torques** (audit): on the way only what the head needs to move, so something in the way gets pushed gently. The higher test torque, enough to make the clutch slip, **only once the sensor shows the stop's angle.** As the motor's setting, gryp 2026-12-22, by hand from guessed clutch scatter, to be set again after measuring; about 0.13 N·m of each is lost in the motor:
+
+        | | turn | nod |
+        |---|---|---|
+        | On the way, 5°/s | 0.35 N·m | 0.34 N·m |
+        | The weakest clutch slips from | 0.45 | 0.39 |
+        | **At the stop, slips for certain** | **0.85 N·m** | **0.70 N·m** (audit's limit for the nod test) |
+        | The strongest clutch slips at | 0.76 | 0.63 |
+
+        The motor's current can be off by 10 %, that's in the 0.85 and 0.70. Slipping on the way = clutch too weak, test failed.
       - *Catch:* whether a new `limit_torque` acts while the motor is enabled in CSP isn't known (bench test above). If it doesn't: stop at the stop, disable, write the higher value, read it back, enable again.
-      - **Speed 5°/s. The turn goes to the nearer stop:** at most 95° there and 95° back, about 38 s of the 45. The nod needs about 16 s of its 20 plus the slip test, which is tight. **If it runs out in practice, raise the time, not the speed** (audit).
-      - How far a sensor's angle may be off and still count as plausible: gryp and nogn.
+      - **Speed 5°/s. The turn goes to the nearer stop:** at most 95° there and 95° back, about 38 s of the 45. The nod gets 30 s: about 16 to both ends, to find a broken spring, plus the slip test. **If it runs out in practice, raise the time, not the speed** (audit).
+      - Sensor's angle at the stop still plausible: **±2° nod, ±3° turn** (gryp, *proposed*, nogn to confirm the sensor's part). More = axis stays locked.
   - **Nothing on the first robot may depend on the head holding its gaze.** Nothing in this file does so knowingly.
 - **To measure:** at least 30 minutes of the hardest motion we have, never more than two bad readings in a row, as for the motors (audit agrees). And once with the robot standing still, that six equal readings in a row never happen.
 
