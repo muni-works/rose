@@ -1,0 +1,7 @@
+; t2_kin_folded.loon -- upper arm at J2 +45, elbow folded to -130 (at the -131 stop) on the desk, wide limits: shoulder sweep with the forearm tucked under the upper arm.
+;   vcad check-joint-range t2_kin_folded.loon --joints j2_shoulder,j4_elbow,j6_wrist --step 2
+[use t2_arm [t2-assembly WIDE_LIM]]
+[material "skin" 0.840 0.840 0.832 0.00 0.55]
+[material "tool" 0.580 0.590 0.610 0.88 0.30]
+[material "desk" 0.300 0.300 0.300 0.00 0.65]
+[t2-assembly 45.0 0.0 -130.0 0.0 WIDE_LIM true]
