@@ -70,7 +70,7 @@ Until this is measured, no design may count on the drive limiting what it return
 - **First edge ring, before the neck goes in:** the edge round the neck is its own part, pinned to the neck plate and not part of the chest shell: a hard ring with a soft ring on top. Measure its shape (0.3 mm allowed) and its position to the neck plate (0.5 mm allowed). The ball needs 1.97 mm of gap and has 2.0.
 
 - **Every assembled neck:** a 1.2 mm gauge has to fit between ball and edge all the way round, without pushing the edge aside: its top 13.5 mm is a soft ring that gives way under a finger. Check once more with the ring warm, at 45 °C.
-- **Edge round the neck, sagging:** measure its height and outside diameter new, and again after four weeks with the head on, once at room temperature and once warm. If it settles upward or outward, the gap to the nodding head gets smaller. **Pass:** the gap at the largest allowed nod is still what gryp needs (number to come). Until then the head nods to 30 degrees at most
+- **Edge round the neck, sagging:** measure its height and outside diameter new, and again after four weeks with the head on, once at room temperature and once warm. If it settles upward or outward, the gap to the nodding head gets smaller. **Pass:** aged and warm, it has grown by at most 0.5 mm outward or upward, in front and behind (gryp). The mini's head nods to 30 degrees at most, that's decided
 - **Edge round the neck, knock test:** on a test piece, break the bolt with a knock of 3 J, three times. **Pass:** no loose piece, no sharp edge a finger can reach, nothing fallen into the neck. That goes for the hard ring under the soft one too: by gryp's estimate up to 2 J can reach it. Both rings may be damaged and get replaced after such a knock; the neck plate and the chest shell may not be damaged. Then look at the coil and the strips next to it: with the head nodded down, the coil can touch the ring.
 - **Lock with its release button fitted.** Weigh the button's moving parts: 4 g at most. Press at the rod's end: 13 N at most when the lever is fully pressed, and never more than 40 N, however hard the button is pushed. Then knock the test piece as in a forward fall, 200 g measured on it, ten times. **Pass:** the switch SEAT never opens and the latch stays shut. The limits come from hand calculations by gryp and rose.
 
@@ -79,7 +79,7 @@ Until this is measured, no design may count on the drive limiting what it return
   - **Air at the neck: at most 10 C above the room.** Both inlets, chest and head, stay within 1 C of the room.
   - **One blower stopped,** with and without the flaps: flow, and air at the neck and leaving the chest. Then both stopped: how fast the chest warms up.
   - **Control wire open, shorted to minus and shorted to plus:** the blower must run at full speed each time. Also start current, current when blocked, and whether it starts again by itself.
-- **RS06, and every other motor type: current it draws when enabled and holding nothing,** at 48 V. We plan with 18 mA. For the RS06 that's a guess; we haven't found the figure in a public manual.
+- **RS06, and every other motor type: current it draws when enabled and commanded to zero,** at 36, 48 and 50 V, and at 5 to 10 V. nerv uses it to notice a hidden fault in a port. We plan with 18 mA. For the RS06 that's a guess; we haven't found the figure in a public manual.
 
 Keep clear of the line of pull and wear eye protection: parts can fly when something breaks. Details: `arm/tool/neck/BENCH.md`, pull request #70.
 
