@@ -52,7 +52,7 @@ console.log(`bracket heat path: ${(.016 / (130 * 80e-6) + .011 / (130 * 188e-6) 
 const T = { 'ball, milled': .05, 'motor outline (not measured)': .1, 'ball on the output': .05, 'stub on the motor (screws, no dowel)': .1, 'idler bearing play': .02, "play in the motor's output (unknown)": .05, "ball's split": .05, 'heat, 20 K between motor and ball': .01, 'bending in a hard knock, 200 N': .1 }
 const v = Object.values(T); console.log(`tolerances: ${v.reduce((a, b) => a + b).toFixed(2)} mm if all are at their worst, ${Math.hypot(...v).toFixed(2)} mm likely`)
 // Turning coil: length, tightest bend and smallest gap between neighbouring turns (strips 1.2 thick together)
-for (const y of [-57, 0, 57]) { const T = (450 + y) * Math.PI / 180, w = 2 - 3 * (161 / T - 12.9) / 15.6, r = u => 12.9 + 15.6 * (w * u * u + (1 - w) * (2 * u - u * u)); let L = 0, gap = 99, hi = 0
+for (const y of [-57, 0, 57]) { const T = (540 + y) * Math.PI / 180, w = 2 - 3 * (192 / T - 12.9) / 15.6, r = u => 12.9 + 15.6 * (w * u * u + (1 - w) * (2 * u - u * u)); let L = 0, gap = 99, hi = 0
   for (let i = 0; i < 2000; i++) { const u = i / 2000, v = u + 1 / 2000; L += Math.hypot(r(v) - r(u), (r(u) + r(v)) / 2 * T / 2000); hi = Math.max(hi, r(v)); const n = u + 2 * Math.PI / T; if (n <= 1) gap = Math.min(gap, r(n) - r(u) - 1.2) }
   console.log(`coil at yaw ${y}: ${L.toFixed(0)} mm long, largest r ${hi.toFixed(1)}, ${gap.toFixed(1)} mm between turns`) }
 for (const t of [-20, 0, 38]) { const l = (f, c) => ((110 - f) * 23.45 + (c - f) * 31.05) * Math.PI / 180; console.log(`tilt ${t}: moving strip behind ${l(72 - .572 * t, 113 - t).toFixed(2)} mm, in front ${l(73 + .572 * t, 95 + t).toFixed(2)} mm (has to stay the same); fold r ${((31.2 - 23.3) / 2 - .15).toFixed(1)}`) }

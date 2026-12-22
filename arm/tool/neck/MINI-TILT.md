@@ -101,7 +101,7 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 - **It fits: drawn with its bearing and arm, no clashes** from 20° back to 38° down (`node neck_mini_ring.mjs`, seven angles, 0.25 mm grid). The ball is now r 35 instead of 34. **So the neck is 76 mm wide, not 74:** rose keeps the chest's edge 2.2 mm thick, because the head hits it in a knock.
 - **Tolerances:** the smallest gap is 1.35 mm, at the balance spring's pin; the motor's corners have 1.7. All errors at their worst add up to about 0.5 mm, likely 0.2: milling, motor outline, screws, bearing play, the ball's split, heat and a hard knock. These are guesses; nobody has measured a motor.
 - **The ball is one piece again.** In the r 35 drawing its shell and disc no longer touched. The clash check can't see that, so the script now also checks that the ball hangs together (68 g in aluminium).
-- **Getting skul's base off:** its hole (r 31.5) doesn't pass over the ball. It can come down 15.2 mm exactly, about 13.6 with tolerances, at every tilt. skul shortens the front screw posts by 2 mm, so 12 is enough. Split in two halves, it then comes off sideways past ball, strips and chuk, checked with a plain ring in place of skul's real shape. The halves have to be joined round the neck between 12 and 13.6 mm down, and only by pushing them straight together sideways. skul is still working on their stiffness at the rear.
+- **Getting skul's base off:** its hole (r 31.5) doesn't pass over the ball. It can come down 15.2 mm exactly, about 13.6 with tolerances, at every tilt. skul shortens the front screw posts by 2 mm, so 12 is enough. Split in two halves, it then comes off sideways past ball, strips and chuk, checked with a plain ring in place of skul's real shape. The halves have to be joined round the neck between 12 and 13.6 mm down, and only by pushing them straight together sideways. skul is still working on their stiffness at the rear. **Counts as working only after a try on a printed dummy.**
 
 ![Friction ring, cut two ways](mini_ring.png)
 
@@ -123,7 +123,7 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 
 **What fits:** two flexible printed strips, 20 mm wide, signals behind the motor and power in front.
 - Each runs from the chuk up along the motor, folds over in a U and comes back down along the ball. When the head nods, the fold rolls along by a bit over half the angle, like the cable behind a steering wheel. Nothing slides and no slack is left over: the length stays the same within 0.2 mm.
-- For turning the head, the strips stand on edge and wind 1.25 times round the post, 162 mm long and 4.6 mm high, not 8.5. That clears the chest's edge. Turns never come closer than 7 mm.
+- For turning the head, the strips stand on edge and wind 1.5 times round the post, 192 mm long and 4.6 mm high, not 8.5. That clears the chest's edge. The outer end sits at -y, beside skul's wire guide. Both ends are cut as an L in the flat strip, so the strip goes up to the guide without a twist or fold. A quarter twist over the 15 to 20 mm there would stretch the edges by 1 to 2 %, too much for copper.
 - **No clashes at seven tilt angles, each with the head turned 57° left, straight and 57° right.** The same check with the round coil finds the clash with the chest's edge.
 - Copper 0.012 mm thick at the fold. Power: 48 V and GND about 9 mm wide each, roughly 0.3 W at 3 A over 10 cm (estimate).
 - The strips lie on the motor case, so they get as hot as it does. They need polyimide and a 0.3 mm spacer, which is in the drawing.
@@ -131,8 +131,10 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 **Rules for the strips**
 - Copper in the middle of the strip's thickness. No vias, joints or changes of width in the part that moves.
 - **A tear must switch the power off before it reaches the 48 V.** One SEAT loop runs up one edge and down the other, with GND between it and the 48 V, so a crushed strip can't feed 48 V into SEAT. An open SEAT switches the head's 48 V off in well under 1 ms (nerv's estimate).
-- **The turn motor's supply runs in the same strip,** because that motor sits above the tilt axis. It's a separate supply (nerv's port 6) that SEAT doesn't switch off directly. **nerv has to solve that before a tear is safe.** Until this round I had left these wires out of the strips.
-- Order across the power strip: SEAT, GND, head's 48 V, turn motor's 48 V, GND, SEAT. The turn motor's two CAN wires go in the signal strip.
+- **The turn motor's supply runs in the same strip,** because that motor sits above the tilt axis. It's a separate supply (nerv's port 6) that SEAT doesn't switch off directly. The coordinator has asked nerv to switch it off in hardware too. **Until that's drawn, a torn strip counts as unsafe.** Until this round I had left these wires out of the strips.
+- Order across the power strip: SEAT, GND, head's 48 V, head's 48 V, turn motor's 48 V, GND, SEAT. SEAT is outermost, because a strip starts to tear at its edge. A tear has to cross SEAT and GND before it reaches the 48 V.
+- **Each of the head's two 48 V conductors must carry the full 3 A alone,** if the other fails (nogn); the same goes for GND. At about 3 mm wide and 0.012 thick that's roughly 35 °C above its surroundings, about 15 in normal use (estimate, the turn motor's current is unknown). **At 75 °C that comes to about 110 °C in the fault case.** Needs measuring; thicker copper bends worse.
+- CANH/CANL and T1_P/T1_N each run as a pair. T1 needs 100 ohms, which isn't calculated yet: metal lies close behind the strip, and its distance changes as it rolls. The turn motor's two CAN wires go in the signal strip.
 - The inside of the ball gets an insulating film where the strips run, so a torn strip can't touch metal.
 - **The ball needs a known voltage.** Bearings don't conduct reliably, so one trace in the signal strip ties it to the robot's metal frame. The frame is tied to pack minus at one place only, on nerv, through a high resistance (coordinator). So the trace must not touch GND in the strip or at either plug. If 48 V touches the ball, hardly any current flows and nerv sees it.
 - **A broken trace goes unnoticed.** Service check: measure from the ball to the frame's metal, under 10 ohms. The head's own metal has to be tied to the frame too, or be fully covered.
@@ -140,19 +142,19 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 **Clamps, and swapping a strip**
 - Each strip goes round a 1.5 mm rod at the ball's lower edge. Two M1.6 screws from outside hold the rod.
 - At the bottom each strip plugs into a small board on the bracket's foot, at the top into one on the ball. The coil is soldered to the upper board.
-- **On paper a strip comes out with the motor in place:** head off at the chuk, base off, both plugs open, rod out, then pull the strip down through its slot. Both ends and the screws can be reached from the side. The pulling out itself isn't checked, only the space it sits in.
-- **The coil can't be swapped like that.** For it the turn motor's hub has to come off the ball.
+- **On paper a strip comes out with the motor in place:** head off at the chuk, base off, both plugs open, rod out, then pull the strip down through its slot. Both ends and the screws can be reached from the side. The pulling out itself isn't checked, only the space it sits in. It gets checked once real connectors are chosen.
+- **The coil can't be swapped like that.** For it the turn motor's hub has to come off the ball. The coordinator accepts that if its life test passes with a clear margin. **It has to survive 4 million turns of the head** (guess: 2,000 a day for 5 years), so test to 8 million.
 - The connectors are only boxes, 3.7 to 4.7 mm deep and 2 mm high. No part chosen; it has to carry 3.9 A for the head plus the turn motor, at 75 °C.
 
 
 **How many nods?** No maker's figure for this shape. The fold has r 3.8 mm, the most the space allows, about 25 times the strip's 0.15 mm. Design guides disagree: [one](https://jlcpcb.com/blog/flexible-pcb-bend-radius) asks for 100 times for constant movement, [another](https://resources.altium.com/p/dynamic-flex-vs-static-flex) for about 10. The copper stretches by about 0.16 % at each pass. **Target: 4 million nods** (2,000 a day for 5 years). It needs a life test, and the strip should be a part that can be swapped.
 
-**Not drawn yet:** the clamp for the coil's outer end (on skul's spine, at the back) and the way from there to nogn's plug.
+**Not drawn yet:** the clamp for the coil's outer end and a small board there, on skul's spine at -y. Short wires go from that board to a 12-way Micro-Fit plug (nogn), others to the turn motor.
 
 ## How hot does it get outside, and with a plate at 85 °C?
 - **Plate at 85 °C (rose's worst case):** the head stays up without a time limit **only because the ring holds it.** If the motor held 25° of lean itself, its winding would reach 105 to 116 °C and its case 99, both over our limits. For that the plate may be at most 69 to 80 °C.
 - Upright, the head could then only be moving 14 to 25 % of the time. At 75 °C it's 23 to 42 %. **75 °C at our plate is now a limit rose has to meet** (coordinator).
-- **The motor's maker allows 50 °C around it at most** (EL05 manual 260713). Our 60 °C is already over that. **Needed at the neck: 45 °C, never above 50.** The fan's fresh air reaches our plate and neck first. rose calculates 40 °C in a 35 °C room with 2 CFM of real flow past the neck, 44 with 1 CFM. No fan or duct is drawn, and **rose can't promise the 75 °C plate yet.**
+- **The motor's maker allows 50 °C around it at most** (EL05 manual 260713). Our 60 °C is already over that. **Needed at the neck: 45 °C, never above 50.** The fan's fresh air reaches our plate and neck first. rose calculates 40 °C in a 35 °C room with 2 CFM of real flow past the neck, 44 with 1 CFM. No fan or duct is drawn, and **rose can't promise the 75 °C plate yet.** After a dead fan the plate still climbs for 2 to 3 minutes: to 63 to 69 °C if the arm-time rule is kept, to 76 to 99 if it's broken (rose, rough, ±50 % on the rise). So software has to enforce that rule.
 - **Outside of the ball, with plate and air at those limits** (rough estimate):
 
 | | limit | as drawn | insulated motor output | and shiny inside |

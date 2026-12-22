@@ -34,6 +34,9 @@ Nothing here has been done. Nothing is ordered.
 | **Mini: how smooth is it?** | rings of 0.6, 0.9 and 1.4 N·m, slow glances of 1 to 3° on video | choose the strongest one that looks natural |
 | **Mini: how hard is a knock?** | log nerv's motion sensor unfiltered while walking in the support, squatting, getting up and on a gentle push (rose has it on the list too) | sets the knock limit, 2 g until then |
 | **Mini: flexible strips** | three strips folded to r 3.8 mm, rolled through 58° of tilt 4 million times at 85 °C with 3 A on power | none opens, resistance within 10 % |
+| **Mini: turning coil** | the real strips on edge, turned 57° each way 8 million times at 75 °C with 3 A on power | none opens, resistance within 10 % |
+| **Mini: heat in the power strip** | 3 A through one 48 V conductor alone, strip in place, 75 °C around it | under 120 °C (proposal) |
+| **Mini: joining the base halves** | printed ball, base halves and posts: join them round the neck, ten times | works without force in the 12 to 13.6 mm window |
 | **Mini: ball temperature** | motor case at 55 and 75 °C, insulated output, shiny inside, one hour, thermocouple on the ball | 48 °C or less at 55 in a 25 °C room, 54 at 75 in a 35 °C room; **needed before the design is final** |
 | **Mini: broken spring** | take the spring out, nod from 10 to 38° down at 30° a second | noticed before 25° down |
 | **Mini: motor reading against winding** | hold 0.9 N·m from cold, winding temperature from its resistance | shows how far the reading lags, sets the 100 °C limit |
