@@ -222,21 +222,21 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **Turn motor: EL05** (coordinator 2026-12-22, for planning), **with gryp, *proposed*:** position mode CSP (`run_mode` 5), `limit_spd` 3 rad/s, `limit_torque` 1.0 N·m, soft stop at 50° each way. Written and read back before every enable; everything is lost when port 6 loses power. **Own 5 ms cycle:** every write is answered with the speed. Above 4 rad/s in two readings in a row: `P6_ENM` low. That takes about 12 ms, calculated. The end stop has to survive a hung processor and a motor that ignores one of its limits by itself; gryp is designing it so that it gives way. **Bench:** are the limits kept if they are written before the enable, and what does the head do when the 100 ms CAN timeout strikes in CSP?
 - **Turn motor hot** (gryp, coordinator 2026-12-22; thresholds calculated, *proposed*). nerv does this alone, whatever the head asks for:
 
-  | Motor's temperature (type 2 answer) | nerv |
-  |---|---|
-  | below 80 °C | 1.0 N·m, 3 rad/s |
-  | from 80 °C | 0.4 N·m, 1 rad/s |
-  | from 90 °C | holds only |
-  | from 95 °C | limp, warning on the panel |
-  | back to normal | below 70 °C, starting from the head's real position |
+  | Motor's temperature (type 2 answer) | nerv | Way back (gryp, skul) |
+  |---|---|---|
+  | below 80 °C | 1.0 N·m, 3 rad/s | |
+  | from 80 °C | 0.4 N·m, 1 rad/s | normal below 70 °C, starting from the head's real position |
+  | from 90 °C | holds only | 0.4 N·m below 83 °C |
+  | from 95 °C | limp, warning on the panel | holds only below 83 °C |
 
+  - **Until the bench shows that a new `limit_torque` acts while the motor is enabled in CSP: limp from 90 °C,** back below 83 °C at 0.4 N·m. The manual doesn't say whether it does.
+  - The 0.4 N·m also applies when the tilt sensor is missing (skul).
   - Reading missing or not plausible (outside -20 to 120 °C, or a jump of more than 10 °C) five times in a row: 0.4 N·m at once, limp after 1 s.
-  - **After any restart of nerv or the motor** (gryp, *proposed*): start at 0.4 N·m and 1 rad/s. Before every enable write `limit_torque` and `limit_spd` and read both back; no match, no enable. The first reading counts at once: from 90 °C no enable (until the bench shows more), no reading counts as hot.
-  - **Normal limits only after three fresh, plausible readings in a row below 70 °C** (about 15 ms). A cold motor needs up to 0.68 N·m to centre the head, so 0.4 is not enough for that.
-  - **Motor restarted by itself:** its answers say "not running", or three answers in a row are missing (about 15 ms). Disable it, forget its limits, start again as above. A restart it reports only once must count too: compare the state in every answer. **Bench:** pull its supply for 1 ms to 1 s and see what it answers.
-  - **The heat estimate starts at the hot end** (as if 80 °C). It may allow normal limits for centring only, for a time gryp still has to give.
-  - Stuck sensor: add up current squared with a slow decay; far above the reading counts as hot. Time constant from the bench, on the safe side.
-  - **Bench:** does a new `limit_torque` act while the motor is enabled in CSP? The manual doesn't say. **Until shown: limp from 90 °C.**
+  - **Heat estimate against a stuck sensor** (gryp, by hand from the EL05 manual 260713, page 10): the winding heats 72 K above the case per (N·m)², time constant 24 s up, 90 s down. The case: about an hour. When the motor isn't turning, count the heat 1.4 times, because one phase carries it all. Estimate far above the reading counts as hot.
+  - **After any restart of nerv or the motor** (gryp, *proposed*): start at 0.4 N·m and 1 rad/s, estimate as if 80 °C. Before every enable write `limit_torque`, `limit_spd` and the CAN timeout and read them back; no match, no enable. The first reading counts at once: from 90 °C no enable, no reading counts as hot.
+  - **Centring budget:** after three fresh, plausible readings in a row below 70 °C (about 15 ms), 1.0 N·m is allowed until torque² x time reaches **3 (N·m)²·s** (3 s at 1.0, 6.5 s at 0.68 N·m). One budget per start, the next one 60 s later at the earliest. Keep that note in memory that survives a reset.
+  - **Cold start:** the estimate may start at the turn motor's reading if the tilt motor also gives three fresh readings, both are below 45 °C and at most 15 K apart, **and the last run had shown that the turn motor's reading moves with load** (stored in flash; nerv's addition, waiting for gryp).
+  - **Motor restarted by itself:** every answer carries the running state in bits 22 and 23 (0 reset, 2 running) and undervoltage in bit 16 (EL05 manual, read by gryp). Not running, or three answers in a row missing (about 15 ms): disable it, start again as above. Type 18 writes are lost with the power. **Bench:** pull its supply for 1 ms to 1 s and see what it answers.
   - `0x013` to the head every 20 ms: state, real turn and nod angle (layout from nogn, *proposed*).
 - **Restart pulse for the head** only above 41 V at port 5; below that sit and report "battery too low to restart the head" (nogn: without a pack it starts from 40 V). `HEAD_EN` goes high before or with port 5; low for more than 3 s: port 5 off first.
 - **Turn past 60°:** store it in flash and don't enable port 6 until a person confirms that the end stop was replaced (gryp). From **58.5°**: store it and report "check the end stop", no block. Normal is 50°, 57.5° by hand (stop fully squeezed); beyond that the ring slips, solid end at 66.5°. nerv only sees it while it and the motor have power; otherwise only the wire over the stop, in `SEAT2`, shows it. **Open:** does the EL05 know its true angle after a power cycle?
