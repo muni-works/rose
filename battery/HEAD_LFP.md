@@ -704,12 +704,24 @@ Asked by the Coordinator, 2026-12-22, after skul's box check: eight in boxes don
 
 | | swap | neck fails while walking | beside a person | in the head |
 |---|---|---|---|---|
-| **capacitors, 4 × 100 F or 8 × 50 F** | 90 s asleep | sits, saves, no clean shutdown when aged | vapour if one bursts, test needed | 40.5 × 78.5 × 50, skul checks |
+| **capacitors, 4 × 100 F or 8 × 50 F** | 90 s asleep | sits, saves, no clean shutdown when aged | vapour if one bursts, test needed | doesn't fit in one box, see below |
 | **a short lead, plugged in before lifting, no store** | as long as you like, awake | **dark at once** | nothing stored, no gas | a second supply input |
 | nothing | restarts on the new robot | dark at once | nothing | nothing |
 | one LFP cell | 18 W about 4 min | dark at once when aged | gas at 450 °C, HF | about 25 cm³, last choice |
 
-**hart's recommendation: four's worth of capacitors, as eight small ones in one closed box, if skul can place 40.5 × 78.5 × 50 mm. If not, the lead,** and no bigger head for it. **With the lead a neck that fails leaves the robot without its head, so it needs legs that sit by themselves before it walks freely.** The first heads run without a store anyway, so nothing waits for this.
+**Coordinator's conclusion, 2026-12-22, with Cam: the first heads get the short lead and no store.** It keeps the head awake, stores nothing and needs no burst test. Capacitors are a later step, once it's shown that no single fault makes one burst. **The legs have to sit without the head before any free walking, in both cases** (nerv, not programmed yet).
+
+**The box for eight doesn't fit either** (skul's free spaces, 2026-12-22, by boxes; they overlap, so only one of them). By hand:
+
+| free, outside | what goes in with 1.5 mm walls | against the eight |
+|---|---|---|
+| 46 × 86 × 24 mm, flat | 4 of 50 F lying, only 1 mm for the vent | half |
+| 30 × 78 × 47 mm, upright | 4 of 50 F, 2 mm for the vent | half |
+| **32 × 86 × 40 mm, upright** | **7 of 35 F, 16 × 31.5 mm, in a zigzag, 3.5 mm for the vent** | **about 60 %** |
+
+- **Seven of 35 F, aged: 100 to 108 s asleep at 5 W, 70 to 76 s at 7 W, and no sit.** The legs have to do that alone anyway. So it's enough for 90 s only if the head really stays near 5 W. Resistance of this size may go up four times [16]; then it's 94 to 102 s and 64 to 70 s.
+- Single cans in different directions would fit (four of 22 × 46), but only in thin sleeves. That's not enough for a can that bursts.
+- **Keep 32 × 86 × 40 mm free, if it costs nothing.** Whether it's worth it depends on the measured watts asleep and the wall from the burst test. A thicker wall means fewer cans.
 | drop test, no use after a drop | stay. **New: after a drop it's emptied to 0 V at once.** Whether 24 h are then still needed, the test shows |
 | test at the face, 0.5 m | stays: acetonitrile, cyanide, HF, CO |
 | nobody there or overnight | not decided. Cam, after the tests |
