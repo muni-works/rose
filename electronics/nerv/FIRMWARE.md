@@ -621,7 +621,7 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 | 3 | Stop asked for by the program or the head | slow sit. The 1.0 s of damping is gone | as rows 7, 7b | as row 5 |
 | 3b | Stop button, STOP latch | limp at once, by hardware. **Falls** | the same | doesn't need any |
 | 4 | One motor or a whole bus fails: **arm or waist** | slow sit | as rows 7, 7b | the 2.8 s squat: 192 of 210 sat with the left arm and waist limp |
-| 4b | The same, **in a leg** | **falls** in about 0.6 s. The others hold their angles | the same | falls: shown for damping. Holding: nothing yet |
+| 4b | The same, **in a leg** | **falls** in about 0.6 s. The others hold their angles. **During a sit: all motors off at once** (audit 2026-12-22) | the same | falls: shown for damping. Holding: nothing yet |
 | 5 | Brake board dead or one channel gone | slow sit, bus below 57 V, every motor within its maker's limits from a warm start (`BRAKE.md`) | as rows 7, 7b, **and the bus isn't protected** | 3 slow sits so far, 280 running |
 | 6 | Bus voltage climbs | keep both gains, stop the targets: a joint that stands still returns nothing. Then slow sit. **Never less damping, never a lower torque limit:** both return more (brake) | as rows 7, 7b | nothing yet |
 | 7 | Leans too far to be caught | - | damping only, at least the values below. **Falls** | falls, 7 starts |
@@ -675,10 +675,20 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
     | feet side by side, knees over 30° | don't stand up; join the path at the row with that knee angle, differences per leg as above |
     | in the middle of a step | no path works, only the overhead support helps |
 
-    **OPEN for a held squat (rose, audit 2026-12-22): the 60 s hold and the drop below count only for standing and mid-step.** From a squat a knee comes too close to the floor in newer simulated falls, with little joint friction even at 20 mm of slack. **rose's proposal, audit decides, no firmware before that** (`body/SUPPORT.md` on #192, simulated only):
-    - *Held squat:* knees at most 80°, and only once a person has tightened the strap and the load cell shows a pull; then off. Alarm text: "tighten the strap first". Knees past 80°: never held on purpose. **An unattended drop from a squat isn't covered.**
-    - *A sit that stops halfway:* head silent, or an arm or waist motor failed: finish the sit. **A leg motor limp or jammed: motors off,** the support catches it, knees may touch the floor; so only in squat tests with their own procedure, padded floor and dummy head. All motors work but it can't go on: hold, alarm, a person tightens the strap, then off, 60 s at most. Never back up from halfway.
-    - *Open (nerv):* what happens after 60 s if nobody has come, because that drop isn't covered; and nerv has no input for the load cell, so it can't know that the strap is tight.
+    **DECIDED for squat and sit (audit 2026-12-22, `DECISIONS.md` in #261, from rose's simulations in `body/SUPPORT.md` on #192; *not written, not tested*).** No powered run without the written procedure and both yeses.
+    - **Stop always acts at once.** nerv never asks back and never waits.
+    - **At every squat and every sit one person stands at the winch with the stop button in hand,** nobody within 1.5 m. That belongs in the procedure; nerv can't check it. The person tightens the strap, looks at the load cell and presses stop. nerv has no input for the load cell.
+
+    | A sit that goes wrong | nerv does |
+    |---|---|
+    | head silent, or an arm or waist motor failed | finish the sit |
+    | a leg motor limp or jammed | motors off at once. Knees may touch the floor, so only in squat tests with their own procedure, padded floor and dummy head (rose) |
+    | all motors fine, but it can't go on | hold the last angles it measured itself, alarm **"tighten the strap, then stop"**, off after at most 60 s, earlier at a motor's heat limit or the pack's lower limit |
+    | own readings not valid | off at once |
+
+    - **Nobody comes within 60 s: motors off, also in a squat.** That drop isn't covered by the simulations and can damage the robot; it hurts nobody because nobody is near.
+    - **A hold never starts again after its 60 s,** not until a person has cleared it. nerv stores why it stopped.
+    - Never back up from halfway. Knees past 80° are never held on purpose; stuck there: the same hold and the same alarm.
     **Until then: hold, only under the overhead support** (audit 2026-12-22, *not written*). nerv ignores the head, holds the last angles it **measured itself**, alarm at once. Own readings not valid: switch off straight away.
     **At most 60 s,** earlier at a motor's heat limit or the pack's lower limit. A person pulls the support tight, then switches off, from outside the 1.5 m. Nobody reaches in. **Nobody comes: nerv switches the motors off after 60 s and the robot drops into the support,** so before the first walk the support is set and tested to catch it. Setting and drop test: rose's `SUPPORT.md` on #192, pass marks still need audit's yes. No support, no walk.
   - **Motors off 0.4 s after the last row,** so 8.8 s in all, once the sitting proof below has passed. Roll, yaw, waist, arms and stiffness as before, with their old times.
