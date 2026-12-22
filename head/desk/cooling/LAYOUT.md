@@ -694,3 +694,10 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 - Shock indicator has to sit in the head, 90 to 100 mm above the chuk or more (gryp): flat space z 124 to 138, 62 x 70 x 14 without battery.
 - nogn's two capacitors of 16 x 25 for 10 ms fit above the fan as long as no battery is in, not next to the wall.
 - Base board (nogn): 60 x 40 x 12 or 80 x 30, under 2 W, a button and a light outside.
+
+**First heads: short supply lead, no store (hart and coordinator, now with Cam). Box checks (`sleeve.rs`, `together.rs`, `space.rs`):**
+
+- **hart's box for eight small cans, 40.5 x 78.5 x 50: does not fit,** 4.5 mm missing. It would fit with the cameras 5 mm further forward and `Q44` not above `Q1`. Not pursued.
+- **Kept free at no cost: 32 x 86 x 40** (x -21 to 11, y -43 to 43, z 90 to 130). Together with it fit the shock indicator behind it, standing (12 x 30 x 30, x -34 to -22, z 106 to 136), and nogn's two 16 x 25 cans one above the other between the cameras (x 13 to 38), 50 mm and more from the board's face.
+- **Socket for the lead:** under the edge at the back there are only about 5 mm of depth, the board and heatsink are behind it, and the fan's air leaves there. **Facing down in the head's underside, left beside the neck opening:** 12 x 12 with 22 depth at about x -31 to -19, y 28 to 40. 20 x 12 does not fit. The other side has only 12 to 15 mm of depth because of the wall.
+- Between head and torso there are about 44 mm, less when the head nods back: low or angled plug. A lead hanging down pulls the plug straight out when the head is lifted. So a hook or clip for the cable beside the socket, on the head's frame, and enough length.
