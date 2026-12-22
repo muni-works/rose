@@ -1,6 +1,6 @@
 # kore v0 routing handoff (2026-12-18)
 
-Branch `claude/kore-v0-8e0d1a`, not pushed. Last code commit: 3a5ef3b (decap vias on ball positions).
+Branch `claude/kore-v0-8e0d1a` is merged to main (#25). Updated 2026-12-22 for the vcad-main reroute; see "DRC" below.
 
 ## Regenerate the board
 ```bash
@@ -14,9 +14,9 @@ Always run place.py then fanout.py after build.sh.
 ## Route DDR
 Two binaries:
 - **Old local one:** `~/Developer/vcad/.frog/worktrees/tang-expr-bump/target/release/vcad`. Its escape covers ALL signal nets, so non-DDR stubs block the DDR. Don't use it for DDR.
-- **Current one, on mew:** `mew:~/fanout/target/release/vcad`, built from vcad branch `claude/sweet-cannon-e07c59` (commit 22c1d86b6, PR muni-works/vcad#1299) with `cargo build --release`.
+- **Current one, on mew:** `mew:~/fanout/target-main/release/vcad`, built from vcad main at 510680c3d (`~/fanout/vcad-main` worktree, `CARGO_TARGET_DIR=~/fanout/target-main cargo build --release --bin vcad`). Main has the BGA fanout (#1299) and the escape field-flow weighting (#1316, squash 800e9b0d1). The field-flow fix landed through #1316, not the `claude/router-regime-pr` branch (draft #1313, not needed). The older `~/fanout/target/release/vcad` (sweet-cannon 22c1d86b6) and `~/fanout/vcad-lg` (5f7ef373d) are pre-fix.
   - `--only` also limits `--escape` to those nets, and `--fanout fanout.json` lays the ball fanout from a spec.
-  - The vcad-fanout session (local_38791df5) ran these on mew and copied the boards and logs back to its scratchpad, `/private/tmp/claude-501/s/101692268066/scratchpad/`. I never ran mew myself, so I don't know its exact launch and fetch commands. Ask that session or check vcad PR #1299.
+  - Inputs and launch: `~/fanout/run_main_bench.sh` on mew. It routes `kore_lean.nofan.loon` (the committed kore.loon minus the 2918 fanout.py lines) with `fanout.json` in `~/fanout/boards/kore/electronics/kore/v0/`.
 
 Flags:
 ```
@@ -37,6 +37,23 @@ Renders: `kicad-cli pcb export svg -l "F.Cu,In2.Cu,In5.Cu,Edge.Cuts" --mode-sing
 | ddr-full-4-rs | edge decaps | Rust, DDR-only escape | **16.2%** (fast 13.5%) | 0 |
 | ddr-fast-5-rs-decap | ae3f5cb decaps | Rust | 10.8% | 25 (In8 took 5, was 27) |
 
+## DRC (2026-12-22)
+`drc.rpt` at a78d5ba says 2419 violations, against 233 in the report before it. The field-flow fix didn't cause that jump. The two reports checked different boards under different rules:
+- **233** came from the committed `kore.kicad_pcb`, which is an export from before the fanout (2 vias, 3 zones), checked with kore.kicad_pro rules (edge 0.3).
+- **2419** came from a routed vcad output. `fanout.json` adds 1330 vias at 0.25/0.10 and 1158 pour rects as zones. That run had no project file, so KiCad used its default rules: via 0.5, hole 0.3, edge 0.5.
+- **Same inputs, same rules:** kicad-cli 9.0.3 (docker `kicad/kicad:9.0.3`, `--severity-all`) with each run's own kicad_pro. Inputs are the same lean loon, `fanout.json` and flags.
+
+| board | DRC total | zones_intersect | clearance + shorting + crossing | routed |
+|---|---|---|---|---|
+| D0 pre-fix (5f7ef373d) | 2391 | 1062 | 28 | 37.8% |
+| D0 main (510680c3d) | 2385 | 1062 | 32 | 28.4% |
+| D1 pre-fix (5f7ef373d) | 2388 | 1062 | 34 | 21.6% |
+| D1 main (510680c3d) | 2387 | 1062 | 33 | 23.0% |
+
+- **The 199s are KiCad's per-type report cap, not counts.** `via_diameter`, `drill_out_of_range`, `annular_width` and `via_dangling` all stop at 199, but the board has 1330 vias at 0.25/0.10. KiCad treats these as blind (for example In7–B.Cu) and checks them against `min_via_diameter` 0.4 and `min_through_hole_diameter` 0.2. Fix: give kore.kicad_pro rules for these vias, or a netclass or custom rule. `copper_edge_clearance` and `lib_footprint_issues` hit the cap too. `unconnected_items` is 499 on every board, which also looks capped.
+- **zones_intersect 1062:** the In3/In6 rail pour rects come out as separate zones with the same priority. They need merging or distinct priorities.
+- **The committed `drc.rpt` (a78d5ba) is not comparable** with older reports. Rerun it with the kicad_pro next to the board.
+
 The ~3290 "trimmed leaf copper" traces are escape stubs of nets that never routed, not lost routing.
 
 ## Via-move state (3a5ef3b)
@@ -56,7 +73,7 @@ The ~3290 "trimmed leaf copper" traces are escape stubs of nets that never route
 
 ## Uncommitted / elsewhere
 - **rose:** nothing is uncommitted.
-- **mew only:** the Rust vcad build.
+- **mew only:** the Rust vcad builds and the route outputs `~/fanout/boards/kore/electronics/kore/v0/ddr_lean_d{0,1}{,_main}.{kicad_pcb,log}`. DRC reports are in `/tmp/kore-drc/` (temporary).
 - **vcad-fanout's scratchpad:** ddr_rs / ddr_decap boards and logs.
 - **My scratchpad** (`/private/tmp/claude-501/s/378573558582/scratchpad/`): ddr3.kicad_pcb and kore_decap.kicad_pcb, all reproducible.
 
