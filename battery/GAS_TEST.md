@@ -40,7 +40,7 @@
 | **Openings** | open by themselves and stay open | stuck or blocked by pieces |
 | **Flame and gas** | only out of the planned opening and in the planned direction | towards face, hands, the other pack or a blower |
 | **Outside** | under 60 °C where a person touches the robot, for the first minute | above that |
-| **Poison at the face, head pack** | HF for adults at most 5 mg/m³ and no flame or jet to the front, anywhere with children 1.5 mg/m³ over 15 minutes (Coordinator; source in `HEAD_LFP.md` 6b, #221); CO never over 200 ppm. Limits for healthy workers, stricter ones for others are open | above that |
+| **Poison at the face, head pack** | HF for adults never over 5 mg/m³, not even for a moment, and no flame or jet to the front, anywhere with children 1.5 mg/m³ over 15 minutes as well (Coordinator). **Our own mark, stricter than its source on purpose, not to be loosened;** reasons in `HEAD_LFP.md` 6b, #221; CO never over 200 ppm. Limits for healthy workers, stricter ones for others are open | above that |
 | **Fire, head pack** | nothing else in the head goes on burning | boards, plastic or cables burn on |
 
 - **All runs have to pass.** One fail means change the case and repeat all three.
