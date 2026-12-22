@@ -1,6 +1,6 @@
 # Next layout: everything for both boards in one list
 
-So that each board changes only once (Coordinator, 2026-12-22). **Nothing here is in the Loon yet:** multisim is about to run HV as of `c908f2a8` and LV as of `d48c49e9`, and those stay as they are until then. What multisim finds gets added here. By reading and sums only. **Audit has read the pads and agrees** (2026-12-22); the reread of `LAT` with 47 kΩ is open.
+So that each board changes only once (Coordinator, 2026-12-22). **Nothing here is in the Loon yet:** multisim is about to run HV as of `c908f2a8` and LV as of `d48c49e9`, and those stay as they are until then. What multisim finds gets added here. By reading and sums only. **Audit has read the pads and agrees** (2026-12-22), `LAT` with 47 kΩ too; multisim is open there.
 
 | # | board | what | from |
 |---|---|---|---|
@@ -8,7 +8,7 @@ So that each board changes only once (Coordinator, 2026-12-22). **Nothing here i
 | 2 | HV | trigger and reset for the backup latch: pads `VC1` and `LAT` | Coordinator, audit |
 | 3 | HV | **second `D40` in parallel,** each with its own joints and its own way to `+5V_RAW` and minus | audit |
 | 4 | HV | `TP1`, `TP2`, `TP3` go: bare pack voltage. `TP4` and `TP5` go too, `LAT` and minus replace them | rule: no pad with bare pack voltage |
-| 5 | both | what multisim finds. To run for this list: `LAT` with 47 kΩ, cleared by 9 V reversed, and setting with the pad shorted to minus | open |
+| 5 | both | what multisim finds. To run for this list: `LAT` with 47 kΩ, cleared by 9 V reversed, and setting with the pad shorted to minus. `U2`'s `COUT` while clearing, once holding low and once open | open |
 | 6 | HV | layout notes already collected in `PROTECTION_REVIEW.md` and as `LAYOUT` in the Loon | – |
 
 ## Service test pads
@@ -54,5 +54,10 @@ So that each board changes only once (Coordinator, 2026-12-22). **Nothing here i
 **`CUT_TEST` can't be held for a multimeter** (audit): it opens `U11`, and the processor's 3.3 V comes from behind it. So `D44` and `D46` get tested asleep, with 9 V from outside.
 
 **The backup's test covers `U2`'s comparator for cell 1, its delay, its output, the latch and both gate stages.** 9.0 V, not more: from about 12 V on the chip's input is over the 5 V per cell TI recommends. The 10 mA limit doesn't protect it.
+
+**Clearing pulls about 70 µA out of `U2`'s `COUT` pin.** Harmless while `U2` is powered and holds it low: a few tens of mV by audit's estimate, TI gives no figure for this direction. If it doesn't hold, `COUT` could go to about -1 V, and -0.3 V is the limit.
+- **First board: measure `COUT` against minus while clearing.** It has to stay above -0.3 V, better above -0.1 V.
+- Only if multisim or that measurement fails: a small Schottky from minus to `COUT`. Not planned now.
+- `SEC_TRIP_N` high only says that `COUT` is under `Q25`'s threshold, 1 to 2.5 V. It shows that `U2` has let go, not how low the pin really is.
 
 **Space:** 20 pads with their resistors. Not checked against the free area, LV's is small.
