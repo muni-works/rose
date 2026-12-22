@@ -10,6 +10,7 @@ use crate::hdq::{
     SWAP_ACCEPTED, WANTS_CHARGE,
 };
 use crate::heat_latch::{HeatLatch, StopReason};
+use crate::low_charge::LowCharge;
 use crate::recorder::FaultRecorder;
 use crate::rint::RintEstimator;
 use crate::ui::{PackUi, UiAction};
@@ -56,6 +57,11 @@ pub const DEAD_CELL_REST_MA: u32 = 100;
 /// Below this, charge at `LOW_CELL_CHARGE_MA` only.
 pub const CELL_LOW_MV: u16 = 3_000;
 pub const LOW_CELL_CHARGE_MA: u16 = 256;
+/// Such a charge counts towards `low_charge::LIMIT_MIN` from this current into the cells on, in mA.
+pub const LOW_CELL_COUNT_MA: i32 = 50;
+/// The count starts again from 0 when every cell has stayed at this for this long without charging.
+pub const LOW_CELL_RECOVERED_MV: u16 = 3_100;
+pub const LOW_CELL_RECOVERED_MS: u32 = 600_000;
 /// The charger only sees the total, so stop on the highest cell here, and start again below the second value.
 pub const CELL_STOP_MV: u16 = 4_170;
 pub const CELL_RESTART_MV: u16 = 4_100;
@@ -194,6 +200,10 @@ pub struct BmsController {
     hot_since: Option<u32>,
     sensor_bad_since: Option<u32>,
     heat: HeatLatch,
+    low_charge: LowCharge,
+    low_sync_ms: Option<u32>,
+    /// Since when the cells have been well above empty without charging.
+    recovered_since: Option<u32>,
     /// The pack chip was told to hold its FETs off, for a heat stop or a damaged cell.
     fets_held: bool,
     /// A cell read below `CELL_REFUSE_MV` when the chip was set up, and hasn't read above it since.
@@ -258,6 +268,9 @@ impl BmsController {
             hot_since: None,
             sensor_bad_since: None,
             heat: HeatLatch::new(),
+            low_charge: LowCharge::new(),
+            low_sync_ms: None,
+            recovered_since: None,
             fets_held: false,
             low_at_setup: false,
             last_save_ms: None,
@@ -536,6 +549,28 @@ impl BmsController {
         !self.heat.unsaved() && (timeout || done || told)
     }
 
+    /// Count the time a cell under `CELL_LOW_MV` is being charged, and end the pack's life when it is used up.
+    fn limit_low_charge<F: NorFlash>(&mut self, now_ms: u32, flash: &mut F, r: &AfeReading) {
+        let min = r.cell_mv[..self.profile.series_cells as usize].iter().copied().min().unwrap_or(0);
+        let low = min < CELL_LOW_MV;
+        self.low_charge.tick(now_ms, low && r.pack_ma >= LOW_CELL_COUNT_MA);
+
+        let due = self.low_sync_ms.is_none_or(|t| now_ms.wrapping_sub(t) >= RECONFIGURE_PERIOD_MS);
+        if self.low_charge.pending() && due {
+            self.low_sync_ms = self.low_charge.sync(flash).is_err().then_some(now_ms);
+        }
+        if self.low_charge.used_up() && low {
+            self.stop_for(StopReason::WontCharge);
+        }
+
+        if min < LOW_CELL_RECOVERED_MV || r.pack_ma >= LOW_CELL_COUNT_MA || self.low_charge.is_zero() {
+            self.recovered_since = None;
+        } else if now_ms.wrapping_sub(*self.recovered_since.get_or_insert(now_ms)) >= LOW_CELL_RECOVERED_MS {
+            self.recovered_since = None; // if writing fails, try again after the next 10 minutes
+            let _ = self.low_charge.reset(flash);
+        }
+    }
+
     /// Forget earlier shorts once the output has been on for `PROVEN_MS`.
     fn prove_shorts<F: NorFlash>(&mut self, now_ms: u32, flash: &mut F) {
         if !self.afe_ready || self.heat.stop().is_some() || self.must_hold_fets() {
@@ -573,6 +608,7 @@ impl BmsController {
             && !self.cell_refused
             && !s.faults.intersects(CHARGE_BLOCKERS)
             && min >= CELL_REFUSE_MV
+            && (min >= CELL_LOW_MV || self.low_charge.may_charge())
             && max < stop_mv
             && (temp.0..=temp.1).contains(&s.temp_dc[0])
             && self.coldest_dc >= temp.0;
@@ -794,6 +830,7 @@ impl BmsController {
             Ok(r) => r,
             Err(e) => {
                 self.recheck = true;
+                self.recovered_since = None;
                 self.rint.interrupt();
                 self.cell_low_since = None;
                 self.dead_since = None;
@@ -809,12 +846,13 @@ impl BmsController {
         self.note_trip(&reading);
         self.finish_clearing(now_ms, flash, reading.faults);
         self.confirm_dead_cell(now_ms, &reading);
+        self.limit_low_charge(now_ms, flash, &reading);
         self.hold_heat_stop(now_ms, bus, flash);
         self.hold_dead_cell(now_ms, bus, &reading.cell_mv);
         self.prove_shorts(now_ms, flash);
         let stopped = match self.heat.stop() {
             // For the head both mean: replace the pack. `stop` tells them apart.
-            Some(StopReason::DeadCell | StopReason::ShortedOften) => FaultFlags::DEAD_CELL,
+            Some(StopReason::DeadCell | StopReason::ShortedOften | StopReason::WontCharge) => FaultFlags::DEAD_CELL,
             Some(StopReason::ShortCircuit) => FaultFlags::SCD,
             Some(StopReason::Overcurrent) => FaultFlags::OCD2,
             Some(_) => FaultFlags::OTD,

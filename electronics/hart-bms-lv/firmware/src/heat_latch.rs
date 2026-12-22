@@ -6,7 +6,8 @@
 //! A dead cell is kept in the same record, but for good: nothing in this firmware clears it. That takes a tool on
 //! the board's debug pads that erases `STOP_SECTOR`, after the cell has been measured or replaced.
 //! A record that can't be read is not a dead cell: it is an `Unknown` stop, which the button clears.
-//! The same goes for a pack that keeps shorting (`MAX_SHORTS`): off for good.
+//! The same goes for a pack that keeps shorting (`MAX_SHORTS`), and for a cell that doesn't come back above 3.0 V
+//! (`low_charge`): off for good.
 
 use crate::hal::{BusError, NorFlash};
 use crate::hdq::crc8_smbus;
@@ -52,6 +53,8 @@ pub enum StopReason {
     Overcurrent = 9,
     /// `MAX_SHORTS` shorts in a row. Permanent, like a dead cell.
     ShortedOften = 10,
+    /// A cell stayed under 3.0 V through a whole hour of charging. Permanent: don't charge, replace the pack.
+    WontCharge = 11,
 }
 
 impl StopReason {
@@ -67,6 +70,7 @@ impl StopReason {
             8 => Self::ShortCircuit,
             9 => Self::Overcurrent,
             10 => Self::ShortedOften,
+            11 => Self::WontCharge,
             _ => return None,
         })
     }
@@ -78,14 +82,14 @@ impl StopReason {
         match self {
             Self::Overcurrent => 0,
             Self::ShortCircuit => 1,
-            Self::DeadCell | Self::ShortedOften => 3,
+            Self::DeadCell | Self::ShortedOften | Self::WontCharge => 3,
             _ => 2,
         }
     }
 
     /// No button clears it: don't use this pack.
     pub const fn is_final(self) -> bool {
-        matches!(self, Self::DeadCell | Self::ShortedOften)
+        matches!(self, Self::DeadCell | Self::ShortedOften | Self::WontCharge)
     }
 }
 
@@ -236,6 +240,8 @@ impl HeatLatch {
                 rec.last = Some((c * CHUNK / ENTRY + i, [e[0], e[1], e[2], e[3]]));
                 if e == entry(STOPPED, StopReason::DeadCell) {
                     rec.end = Some(StopReason::DeadCell);
+                } else if e == entry(STOPPED, StopReason::WontCharge) {
+                    rec.end = rec.end.or(Some(StopReason::WontCharge));
                 } else if e == entry(STOPPED, StopReason::ShortedOften) {
                     rec.end = rec.end.or(Some(StopReason::ShortedOften));
                     rec.count_short();
