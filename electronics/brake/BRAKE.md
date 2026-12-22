@@ -384,22 +384,15 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 ## Can the 94 V be ended at the source? (brake and nerv, for the coordinator, 2026-12-22)
 
-**Draft by brake, nerv hasn't confirmed it yet.** From nerv's circuit at `64f4594c` and by hand. Nothing simulated, nothing measured.
+**Joint answer, nerv agreed (`420afb4a`).** By hand from nerv's circuit. Nothing simulated, nothing measured.
 
-**Short answer: with today's parts no. The bus behind nerv's `Q1` can't be held below 60 V once this board is gone. But the pack's side of `Q1` never sees it, so the panel and the head don't have to be built for it.**
+**Short answer: with today's parts no. The bus behind nerv's `Q1` can't be held below 60 V once this board is gone. But the pack's side of `Q1` never sees it, so the panel and the head don't have to be built for it.** That rests on `Q1` being whole, and nothing checks that today. nerv has proposed a start test.
 
-**1. State it once, by net, not for the whole robot:**
+**1. Which net sees what: [`electronics/BUS_VOLTAGE.md`](../BUS_VOLTAGE.md), the only place for it** (rule by the coordinator, 2026-12-22). This board hangs on the motor side.
 
-| Where | With the brake board dead | What hangs there |
-|---|---|---|
-| `VIN_RAW`, `VIN_F` (ahead of `Q1`) | **the pack's voltage,** at most 58.1 V in a pack fault. Separately, 95 V for 20 us when the breaker opens a short | `F1`, `F2`, the head (port 5). **The panel's `F4`, once it moves here (kore's version C)** |
-| `VIN`, `VIN_S`, `VBUS48`, `BRK_BUS`, motor ports 1-4, 6, 7 | **64 to 94 V, no guaranteed end** | `F3`, the breaker, every motor drive, this board |
+**2. 94 V ISN'T A GUARANTEED CEILING. It only holds while nerv's clamp diodes live, and a fall destroys them.** After that the ceiling is unknown. Every "takes 94 V" on this page rests on that.
 
-- `Q1` passes current from the pack to the bus only. The left column's voltage gets ahead of it only with three faults at once: brake gone, `Q1` shorted, and the pack's own breaker open (kore). With `Q1` shorted alone the pack holds the voltage.
-- **`F1` (72 V) is fine where it is.** `F3` (63 V) isn't: nerv swaps it for a 125 V type. It should stay on `VIN`, so that nerv keeps running for a moment when the pack goes.
-- Opening nerv's breaker doesn't end it: the body diodes of `Q2`/`Q3` still lead from the bus to `VIN`.
-
-**2. 94 V isn't a safe upper end either.** It's the clamp diodes' voltage at their rated pulse. An SMBJ58A takes about 0.6 J in 1 ms, a fall returns up to 170 J. After that they fail: normally short (breaker opens, robot limp), but nobody guarantees it. If one fails open, nothing on paper holds the voltage. **So "built for 94 V" covers short events on the bus side, not a fall.**
+- `F1` (72 V) is fine where it is. `F3` (63 V) isn't: nerv swaps it for a 125 V type. It should stay on `VIN`, so that nerv keeps running for a moment when the pack goes.
 
 **3. What could end it:**
 
@@ -410,18 +403,11 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 | **Third brake channel inside nerv** | **about 60 V, the only way.** 2.35 ohm takes 1.5 kW at 60 V, as much as the worst fall in the model | yes, as long as it works. It needs its own test at every start |
 | Drives switch themselves off at 60 V | no, a short peak above it: 61 to 82 V, a guess | yes, if the bench shows it. All joints limp |
 
-The third channel isn't free: about 6 cm2 and a resistor's heat, and **the 6 cm2 only fit if nerv becomes 90 x 110 mm instead of 80 x 110.** So that size has to stay possible until the bench test has passed. It has to sit between this board's 56.1 V peak and 60 V, and react within about 4 us at 1000 W with only nerv's 25 uF, 18 us with the four planned port capacitors. Not designed.
+The third channel isn't free: about 6 cm2 and a resistor's heat, both decided: nerv is 90 x 110 mm now and keeps the 6 cm2 free (coordinator, 2026-12-22). It has to sit between this board's 56.1 V peak and 60 V, and react within about 4 us at 1000 W with only nerv's 25 uF, 18 us with the four planned port capacitors. Not designed.
 
-**4. Does the bench test at 60 V settle it? It decides whether the third channel is needed, but it doesn't remove the bus side's rating.** Per motor type it has to show:
+**4. Does the bench test at 60 V settle it? It decides whether the third channel is needed, but it doesn't remove the bus side's rating.** Steps and limits for each motor type: [`BENCH.md`](BENCH.md#test-2-what-does-the-drive-do-at-60-v). All types pass: a peak of known height and length. One fails: the third channel gets built.
 
-- at which voltage the bridge switches off, how fast, and how high the bus still goes, with this board unplugged and the smallest capacitance
-- that it **stays** off. A drive that comes back by itself makes a new peak each time
-- the same at the highest speed of a fall, 13 rad/s. A switched-off motor returns nothing below 33 to 50 rad/s
-- which firmware was on the drive. A different version means testing again
-
-Passed for all types: a peak of known height and length, so a condition with an end. Failed for one: the third channel gets built.
-
-**Proposal:** kore draws version C on `VIN_F` and doesn't wait for the bench. The bus side stays "64 to 94 V, no guaranteed end" until the bench has spoken. **No run outside the support before that.**
+**So:** kore draws version C on `VIN_F` (nerv agreed) and doesn't wait for the bench. The bus side stays "64 to 94 V, no guaranteed end" until the bench has spoken. **No run outside the support before that.**
 
 ## Brake gone and a stumble: last resort (for the coordinator, 2026-12-22)
 
@@ -508,7 +494,7 @@ A joint's speed isn't the limit, 0.25 rad/s was only a stand-in. The sit may be 
 
 **KNOWN WEAKNESS: with this board unplugged there is almost no margin.** 10 W coming back for 1 ms are enough to reach 57 V. The motors' own capacitance comes on top, it isn't known.
 
-**audit's "at least twice what comes back" now means 0.75 W at most, lasting.** The ceiling at 0.25 rad/s is 0.7 W, so that just fits. **If the panel moves to `VIN_F` (version C), its share drops out of the load on `VIN`,** and the 1.5 W may shrink. nerv has to say by how much.
+**audit's "at least twice what comes back" now means 0.75 W at most, lasting.** The ceiling at 0.25 rad/s is 0.7 W, so that just fits. The panel isn't part of the 1.5 W, so moving it to `VIN_F` changes nothing here (nerv).
 
 **What margin would cost (number only, no part planned):** every 100 uF real value takes 35 mJ, so 4 ms more at 10 W.
 
@@ -569,7 +555,7 @@ The other windows are in `slowsit.ts`. **When nerv has to end the walk:** a sit 
 
 **These tables are the figure most likely to be wrong.** They rest on two points of the maker's table, the maker's heat sink, and an assumed law for the warm start. A second model by audit allows a little more (13.7 instead of 12 N.m over 14 s after 6 N.m). The motor in the leg cools worse or better, nobody knows. **What settles it, one RS06 on the bench, mounted as in the leg:**
 
-0. **First of all, before any sit (coordinator): is the reported temperature real?** Read the reported value, `motorTemp`, `mcuTemp` and `boardTemp` together, against the winding's resistance: cold, at a steady warm state, and during a fast rise standing still (17 N.m, 15 s at most from cold). Result: which value it is, how far off, how many seconds late. RS02 and RS00 too.
+0. **First of all, before any sit (coordinator): is the reported temperature real?** Test 1 in [`BENCH.md`](BENCH.md), starting with the RS00 that's already here.
 1. Hold the walking torque (rose's root mean square for the knee) until the temperature no longer rises.
 2. Straight after that, the torque of the slow sit for its whole length.
 3. Record: the temperature the motor reports itself, a thermometer on the case, and the winding's resistance right before and after. **The case alone isn't enough:** in 14 s the winding gets hot long before the case does.
@@ -610,7 +596,7 @@ The other windows are in `slowsit.ts`. **When nerv has to end the walk:** a sit 
 
 - a bench test for each motor type shows (a) from which damping on nothing comes back, over speed and temperature, (b) what the drive really does at overvoltage and how fast, (c) how hot the winding gets over one full slow sit
 
-**Room for way 4: none reserved.** The 6 cm2 only fit on a 90 x 110 mm nerv, not on 80 x 110 (nerv, 2026-12-22; the coordinator decides). **If the bench shows that the drives keep feeding at 60 V, way 4 gets built** (audit and coordinator, 2026-12-22). 
+**Room for way 4: 6 cm2 stay free on nerv, now 90 x 110 mm** (coordinator, 2026-12-22). **If the bench shows that the drives keep feeding at 60 V, way 4 gets built** (audit and coordinator, 2026-12-22). 
 
 ## Checklist: assembly and before every run
 
