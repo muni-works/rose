@@ -24,7 +24,8 @@ pub struct TelemetryFrame {
     pub cell_temp_c: i8,
     /// The last heat or sensor stop: a `StopReason` code, plus `STOP_ACTIVE`. 0 is none.
     pub stop: u8,
-    /// Measurements behind `rint_tenths_mohm`, up to 255. At 0 it's only the new-cell default.
+    /// Measurements behind `rint_tenths_mohm`, up to 255. At 0 it's only the new-cell default. Goes back to 0 when
+    /// the pack restarts, and when the cells get 10 degC warmer or colder than when they were measured.
     pub rint_updates: u8,
 }
 

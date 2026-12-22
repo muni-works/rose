@@ -374,8 +374,14 @@ fn head_gets_the_cell_temperature_and_knows_if_the_resistance_was_measured() {
     r.sim.ts1_dk = 2732 + 95;
     r.run(200);
     assert_eq!((frame(&r).cell_temp_c, frame(&r).rint_updates), (9, 0));
+    r.run(1_500);
     r.sim.pack_ma = -4000;
     r.sim.cells = HEALTHY.map(|c| c - 80);
-    r.run(200);
+    r.run(1_500);
     assert_eq!(frame(&r).rint_updates, 1);
+    assert!(frame(&r).rint_tenths_mohm.iter().all(|r| (195..=205).contains(r)), "80 mV at 4 A is 20 mOhm");
+    // It warms up: that value no longer holds.
+    r.sim.ts1_dk = 2732 + 200;
+    r.run(200);
+    assert_eq!(frame(&r).rint_updates, 0);
 }
