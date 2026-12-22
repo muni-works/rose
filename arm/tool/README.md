@@ -1,5 +1,12 @@
 # chuk (tool changer) + knub (ball end) + gryp + gryp mini: design for review
 
+> **DO NOT MAKE: wrong geometry in export (2026-12-22).** vcad drops or mangles cuts in these files. Don't slice, quote or order from them, or from any export of them:
+> - `chuk_el05.loon`, `chuk_rs00.loon`, `knub_lymb.loon`, `knub_mini.loon`, `knub_pro.loon`: a cut in the shared `chuk_ring` is missed, so material that should be gone is still there. vcad warns ("the cut was missed") but still reports ok.
+> - `proto/chuk3_base.loon` and everything made from it (`proto/stl/chuk3_base.stl`, `proto/chuk3_base.gcode.3mf`, `proto/chuk3_round1_kit.3mf`): see `proto/PROTO.md`. No warning at all.
+>
+> The design is unchanged. Once vcad is fixed: re-export, check volume, open edges and a section view against the design, then remove this note.
+> `chuk3_el05.loon` and `chuk3_rs00.loon` give no warning, but nobody has checked their geometry yet.
+
 Status: design only. Nothing built, bought, quoted or cut. Names locked by Cam (2026-12-16): the tool changer is **chuk** (as in a drill chuck). The line brief called it "nub",
 and earlier commits on this branch called it "knub". **knub** is now the ball end: the arm's default end effector
 when no tool is fitted, a round ball like the Booster K1's hands.
