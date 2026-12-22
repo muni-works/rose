@@ -2,7 +2,13 @@
 
 Generated from `electronics/badj/badj.loon`, `electronics/badj/badj.kicad_sch`, and `electronics/badj/badj.kicad_pcb` using `vcad 0.11.0` and KiCad 9.0.3 (`kicad/kicad:9.0.3`). Board silkscreen code: `FEEAC9F`.
 
-> **DO NOT UPLOAD, QUOTE, OR ORDER WITHOUT CAM'S EXPLICIT GO. Fab is held.**
+> **DO NOT ORDER badj v0.1. On fab hold since 2026-12-22. Don't upload it or get a quote either.**
+> No fault is known in the design, but the order gate in [`LOON.md`](../../../LOON.md) hasn't been passed:
+> - The files in this folder and both reports named below come from KiCad 9.0.3. The gate counts only KiCad 10.0.9 with the zones refilled.
+> - The copper, 391 traces and 98 vias, is only in `badj.kicad_pcb`, not in `badj.loon`, so the board can't be made again from its source.
+> - The display cable hasn't been checked on a real `GDEY0213Z98`, see "Open pre-fab findings" below.
+>
+> Lift this only when the copper is in the Loon, the display cable has been checked, the gate has passed with KiCad 10.0.9 on a board made from it, new fab files are made, and Cam approves the order.
 
 ---
 
