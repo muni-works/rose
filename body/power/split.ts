@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 const k = (o: number, kt: number) => 1.5 * o / kt ** 2 * 1.3, K: Record<string, number> = { RS00: k(1.5, 1.48), RS02: k(.55, 1.22), RS06: k(.23, 1.09), RS03: k(.39, 2.36), RS04: k(.16, 2.1) }
 const PK: Record<string, number> = { RS00: 14, RS02: 17, RS06: 36, RS03: 60, RS04: 120 }, J = ['Hip_Pitch', 'Hip_Roll', 'Hip_Yaw', 'Knee_Pitch', 'Ankle_Pitch', 'Ankle_Roll']
-const cl = (x: number, m: number) => Math.max(-m, Math.min(m, x)), s = 23 * 1.06 / (19.67 * .95), sw = Math.sqrt(.95 / 1.06), avg = (a: number[]) => a.reduce((p, x) => p + x, 0) / a.length
+const cl = (x: number, m: number) => Math.max(-m, Math.min(m, x)), s = 24.5 * 1.06 / (19.67 * .95), sw = Math.sqrt(.95 / 1.06), avg = (a: number[]) => a.reduce((p, x) => p + x, 0) / a.length
 const R = process.argv.slice(2).flatMap(f => { const L = readFileSync(f, 'utf8').trim().split('\n'), c = L[1].replace(/^# /, '').split('\t'); return L.slice(2).filter(l => !l.startsWith('#')).map(l => { const v = l.split('\t').map(Number); return Object.fromEntries(c.map((x, i) => [x, v[i]])) as Record<string, number> }) })
 for (const [lab, S] of [['walking', R.filter(x => x.vx !== 0 || x.wz !== 0)], ['zero command', R.filter(x => x.vx === 0 && x.wz === 0)]] as [string, Record<string, number>[]][]) {
   const cu = Object.fromEntries(['hip pitch', 'hip roll', 'hip yaw', 'knee', 'ankles'].map(n => [n, 0])) as Record<string, number>, bias: Record<string, number> = {}; let pos = 0, neg = 0, tr = 0

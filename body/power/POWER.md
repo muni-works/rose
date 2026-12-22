@@ -7,9 +7,9 @@ Current per limb, pack current and braking energy, for sizing nerv, the pack lea
 - **calculated**: statics for an assumed motion
 - **guessed**: the motion itself is a guess
 
-Treat all of it as +/-30 %. Assumed weight and height: mini 23 kg / 1.06 m, full 45 kg / 1.7 m.
+Treat all of it as +/-30 %. Assumed weight and height: mini 24.5 kg / 1.06 m, full 45 kg / 1.7 m.
 
-**Both weights are too low.** The parts add up to 24.5 kg and 57 kg. The numbers below are not redone yet; [`../mass/MASS.md`](../mass/MASS.md) shows how much the main ones change. The full body changes most.
+**The full body's numbers are too low.** Its parts add up to 57 kg, not 45, and its tables are not redone yet; [`../mass/MASS.md`](../mass/MASS.md) shows how much the main ones change. The mini tables use its added-up weight.
 
 ## One nerv design does not cover both bodies
 The current nerv is for the **mini**. The full body needs its own power layout, not designed yet. Its inputs:
@@ -37,13 +37,14 @@ The current nerv is for the **mini**. The full body needs its own power layout, 
 ## Mini
 | Leg port at 44 V | Peak | 1 s | 10 s |
 |---|---:|---:|---:|
-| Walking (scaled) | 31 A | 7.2 A | 4.1 A |
-| Stairs (calculated) | 13 A | 6.2 A | 3.3 A |
+| Walking (scaled) | 32 A | 7.9 A | 4.6 A |
+| Stairs (calculated) | 15 A | 7.0 A | 3.7 A |
 | Stumble (guessed) | 33 A for 0.3 s | 14 A | 1.4 A |
 
 | Mini pack | 50 V | 36 V |
 |---|---:|---:|
-| Slow walking, average | 8.1 A | 11.3 A |
+| Slow walking, average | 8.8 A | 12.3 A |
+| Slow walking, rms | 10.1 A | 14.0 A |
 | Worst: one leg catching a stumble, the other stepping, both arms fast, 0.3 s | 46 A | 64 A |
 | Same, over 0.5 s | 35 A | 48 A |
 
@@ -52,25 +53,25 @@ The current nerv is for the **mini**. The full body needs its own power layout, 
 Limiting the leg to 25 A at 44 V would leave knee and hip pitch 31 of 36 N.m in a stumble. Longest wire runs, estimated: leg 1.2 m, arm 1.0 m.
 
 ## Mini: walking time and minimum charge
-**About 24 minutes of slow walking on a new pack, about 19 on an aged one** (80 % of its capacity left). This stops at the minimum charge below, not at empty. It assumes 80 % of the 216 Wh is usable by then, which is a guess until the cells are measured. These times are hart's; `reserve.ts` gives 25 and 20.
+**About 22 minutes of slow walking on a new pack, about 17 on an aged one** (80 % of its capacity left). This stops at the minimum charge below, not at empty. It assumes 80 % of the 216 Wh is usable by then, which is a guess until the cells are measured. `reserve.ts` gives 23 and 18; hart's own figures ran about a minute lower, so the lower ones are quoted.
 
 | Average pack power, walking at 0.2 m/s | W |
 |---|---:|
-| Heat in the leg motors from holding torque (hip roll 68, knees 68, hip yaw 59, ankles 53, hip pitch 17) | 265 |
-| Leg motion, gears and drivers | 21 |
+| Heat in the leg motors from holding torque (hip roll 77, knees 77, hip yaw 66, ankles 60, hip pitch 19) | 299 |
+| Leg motion, gears and drivers | 22 |
 | Computers, sensors, idle motors (guess) | 60 |
 | Arms and waist holding still (guess) | 60 |
-| **Total** | **406** |
+| **Total** | **441** |
 
-Standing still takes about 340 W, so standing is not a rest. Sitting with the leg motors off is.
+Standing still takes about 370 W, so standing is not a rest. Sitting with the leg motors off is.
 
 | One change | Total | New / aged, minutes (`reserve.ts`) |
 |---|---:|---:|
-| Today | 406 W | 25 / 20 |
-| **Leg torques 20 % lower, by posture and gait** | 310 W | **33 / 26** |
-| RS03 at knees and hip roll, +1.0 kg | 335 W | 30 / 24 |
-| Computers at 30 W | 376 W | 27 / 21 |
-| RS06 at hip yaw, or RS02 at the ankles | 388 W | 26 / 21 |
+| Today | 441 W | 23 / 18 |
+| **Leg torques 20 % lower, by posture and gait** | 333 W | **30 / 24** |
+| RS03 at knees and hip roll, +1.0 kg | 360 W | 28 / 22 |
+| Computers at 30 W | 411 W | 24 / 20 |
+| RS06 at hip yaw, or RS02 at the ankles | 421 W | 24 / 19 |
 
 Agreed with hart: the robot decides by the power the pack can give for 1 s, plus a charge floor.
 
@@ -88,25 +89,30 @@ When power runs short, it is taken from the arms first (they drop to holding), t
 
 | Pack gives | Knee and hip pitch, each, at 4 rad/s | Deepest one-leg knee bend it can catch |
 |---:|---:|---:|
-| 2,000 W | 36 N.m (motor peak) | 68 deg |
-| 1,300 W | 31 N.m | 57 deg |
-| 500 W | 13 N.m | 24 deg |
+| 2,000 W | 36 N.m (motor peak) | 63 deg |
+| 1,300 W | 31 N.m | 53 deg |
+| 1,000 W | 25 N.m | 43 deg |
+| 750 W | 20 N.m | 34 deg |
+| 500 W | 13 N.m | 23 deg |
 
 Calculated for 1.5x body weight on one leg, with 220 W kept for everything else. A stumble that bends the knee further than this ends in a fall. At 500 W it can stand on a nearly straight leg, but it can't catch a real stumble.
 
 ## Braking energy
 | | Mini | Full |
 |---|---:|---:|
-| Peak into the bus, all limbs, calculated | 480 W | 2,090 W |
-| Peak to design for | 750 W | 3,000 W |
-| Fall onto both arms with the legs braking | 760 W | 3,700 W |
-| Energy in one worst event, upper limit | 160 J | 480 J |
+| Every joint braking at once, at the speed limit below | 590 W (650 W cold) | 2,900 W (3,200 W cold) |
+| Fall past the speed limit, onto both arms with the legs braking | 780 W (860 W cold) | 3,700 W |
+| **Load to design for** | **750 W** | 3,000 W |
+| **Brake must absorb, with any one channel failed** | **1,000 W** | not set |
+| Energy in one worst event, upper limit | 170 J | 480 J |
 | Average, a squat every 2 s | 1 W | 12 W |
-| Downhill 10 degrees at 1 m/s, upper limit | 39 W | 77 W |
+| Downhill 10 degrees at 1 m/s, upper limit | 42 W | 77 W |
+
+Powers are electrical, at the 48 V bus, for all joints together. Only winding loss is taken off, so the real ones should be lower. If every mini joint braked at 13 rad/s at the same instant it would be about 1,700 W. That is not a design case, but it is why the bus also needs overvoltage protection.
 
 **Joint speed limit: 7.6 rad/s mini, 6 rad/s full.** The brake is sized on it, because braking power grows with speed squared. It is `JOINT_SPEED_MAX` in each body's `params.loon`.
 - **Enforce it in the drive.** Limiting commands isn't enough: a fall can push joints to about 13 (mini) or 10 rad/s (full), estimated.
-- **Past the limit,** the motor keeps feeding the bus. Both brake channels must be working, and the drive has to limit the power it sends back.
+- **Past the limit,** the motor keeps feeding the bus. The drive has to limit the power it sends back.
 - **A motor that is off** returns nothing below its no-load speed (RS04 20.9 rad/s, RS02 42.9, RS06 50.3, RS00 33).
 
 ## Full ankles: two RS02 are not enough
@@ -120,7 +126,7 @@ Each ankle motor, 1:1 linkage, walking slowly (scaled):
 
 - The drawn linkage makes it worse: 28 mm cranks push rods only 22 and 24 mm from the ankle axis, so pitch gets about 0.82 of the motor torque.
 - **Best candidate: RS06 at 1.5:1.** It is 88 mm across against 78.5, and about 0.24 kg heavier each, so the calf probably changes shape.
-- Samples needing more than 17 N.m per motor: 10 %. The mini's RS00 pair is fine (4.0 N.m rms, 9.8 at 99 %).
+- Samples needing more than 17 N.m per motor: 10 %. The mini's RS00 pair is fine (4.3 N.m rms, 10.5 at 99 %).
 
 ## What would shrink the +/-30 % most
 1. **RS04 and RS06 on a bench:** supply power at a few known torques, holding and moving, cold and warm. It replaces the winding resistance and the 85 % gear and driver guess.
