@@ -99,7 +99,7 @@ Proposed by the brake board, lymb and the coordinator agree (2026-12-22). **Rose
 - **One switch in reach cuts the driving motor's supply,** by hand and without any program. It doesn't cut the tested motor's supply at the same time: its brake circuit has to stay able to take the energy. How that side gets switched off is the brake board's to say.
 - **First run without a tested load:** the switch, then the timeout, each has to stop the drive at 3 rad/s before anything faster.
 
-**Rules as for every powered bench run** (coordinator): nobody in the plane of rotation, that's to the side of the pair, in line with the coupling. Cover closed before power, 1.5 m away, eye protection. Motors off, supply unplugged and below 1 V on a meter before anyone opens the cover.
+**Rules as for every powered bench run** (coordinator): nobody in the plane the coupling turns in. Stand behind one of the motors, not beside the pair. Cover closed before power, 1.5 m away, eye protection. Motors off, supply unplugged and below 1 V on a meter before anyone opens the cover.
 
 ## Can it be decided without a motor?
 **No.** Read 2026-12-22: RobStride's manuals and product page say nothing about reverse-polarity protection at the input or give a braking figure, and a search found no teardown and no measurement by anyone. The manuals do name the power transistors, and six plain transistors would let current back through. What sits between them and the plug isn't shown.
