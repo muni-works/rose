@@ -173,7 +173,7 @@ fn chain(n: &dyn Fn(&str, f64) -> f64, bus_short: bool) {
     let l1 = k.add(Device::Inductor { p: pack, n: a, l: lp });
     k.add(Device::Resistor { p: a, n: inp, r: rp });
     let c0 = k.add(Device::Capacitor { p: inp, n: 0, c: n("cin", 1.0) * 1e-6 });
-    k.add(Device::Power(PowerDevice::Clamp { a: 0, k: inp, model: ClampModel::tvs(64.4, 1e-3, 93.6, 53.0) }));
+    let d1 = k.add(Device::Power(PowerDevice::Clamp { a: 0, k: inp, model: ClampModel::tvs(n("dvbr", 64.4), 1e-3, 93.6, n("dipp", 53.0)) }));
     let fet = |r: f64| SwitchModel { r_on_25: r, alpha: 0.0, t_j: 25.0, r_off: 1e6, diode: ClampModel { v_br: 100.0, i_test: 1e-3, r_br: 0.02, v_f0: 1e6, r_f: 1.0 }, on: true };
     let s1 = k.add(Device::Power(PowerDevice::Switch { d: inp, s: bus, model: fet(4e-3) }));
     k.add(Device::Resistor { p: bus, n: bulk, r: n("esr", 350.0) * 1e-3 });
@@ -199,6 +199,7 @@ fn chain(n: &dyn Fn(&str, f64) -> f64, bus_short: bool) {
     let (atrip, atau, aq) = (n("atrip", 136.0), n("atau", 15.0) * 1e-6, n("aq", 15e-9)); // V.s of overdrive on 0.5 mohm
     let (mut pov, mut pop, mut iov, mut iop, mut fi, mut fa, mut acc, mut at) = (None, None, None, None, 0.0, 0.0, 0.0f64, None);
     let (mut pk, mut fam, mut fim, mut ipo, mut iio, mut t_pk, mut im) = (0.0f64, 0.0f64, 0.0f64, 0.0, 0.0, 0.0, 0.0f64);
+    let (mut dp, mut dv, mut de, mut dt, mut fv, mut fe) = (0.0f64, 0.0f64, 0.0, 0.0, 0.0f64, 0.0);
     for s in 0..(n("span", 150.0) * 1e-6 / h) as usize {
         let t = s as f64 * h;
         let o = e.step();
@@ -210,18 +211,97 @@ fn chain(n: &dyn Fn(&str, f64) -> f64, bus_short: bool) {
         fi += (ii - fi) * h / (itau + h); fim = fim.max(fi); im = im.max(ii);
         acc = (acc + (fa - atrip) * 0.5e-3 * h).max(0.0);
         if at.is_none() && acc >= aq { at = Some((t, i)); }
+        if iop.is_some() { let (c, v) = (-o.device_currents[d1], o.node_voltages[inp]); dp = dp.max(c); dv = dv.max(v); de += c * v * h; let q = o.device_currents[s1]; let w = v - o.node_voltages[bus]; fv = fv.max(w); fe += q * w * h; if c > 1.0 { dt += h; } }
         let ip = o.device_currents[l2];
         if pov.is_none() && ip > ptrip { pov = Some(t); }
         if pop.is_none() && pov.is_some_and(|x| t - x >= pwait) { pop = Some(t); ipo = ip; e.set_value(s2, 0.0); e.mark_discontinuity(); }
         if fi > itrip { iov = iov.or(Some(t)); } else { iov = None; }
         if iop.is_none() && iov.is_some_and(|x| t - x >= iwait) { iop = Some(t); iio = ii; e.set_value(s1, 0.0); e.mark_discontinuity(); }
     }
+    if bus_short { println!("input clamp: peak {dp:.0} A, {dv:.1} V, {:.0} mJ in {:.1} us; input FETs {fv:.1} V, {:.1} mJ", de * 1e3, dt * 1e6, fe * 1e3); }
     let us = |x: Option<f64>| x.map_or("stays".into(), |t| format!("{:.1} us", t * 1e6));
     println!("port {} ({ipo:.0} A) | input {} ({iio:.0} A; peak {im:.0}, filtered {fim:.0} A) | pack peak {pk:.0} A at {:.1} us, filtered {fam:.0} A = {:.0} % of trip, {}", us(pop), us(iop), t_pk * 1e6, fam / atrip * 100.0, at.map_or("STAYS ON".into(), |(t, i): (f64, f64)| format!("PACK TRIPS {:.1} us at {i:.0} A", t * 1e6)));
+}
+
+/// A fall feeding constant power into every joint at once, with 4.7 ohm channels at staggered thresholds.
+fn fall(n: &dyn Fn(&str, f64) -> f64) {
+    let (p0, joules, ramp, tt) = (n("p", 1910.0), n("j", 170.0), n("ramp", 0.0) * 1e-3, n("tt", 0.0));
+    let (np, res, h) = (n("ports", 4.0), n("res", 4.7 * 1.05), n("step", 100.0) * 1e-9);
+    let (on, stag, band, delay, tau) = (n("on", 53.2 * 1.012), n("stag", 0.4), n("band", 0.6), n("delay", 2.0) * 1e-6, n("tau", 1.0) * 1e-6);
+    let (esr, open, pack, v0) = (n("esr", 9.0) * 1e-3, n("open", 0.0) as usize, n("pack", 0.0) > 0.0, n("v0", 50.4));
+    let mut k = Circuit::new();
+    let (m, me, y, p, q, b, x, nb, nx, u, src) = (k.node(), k.node(), k.node(), k.node(), k.node(), k.node(), k.node(), k.node(), k.node(), k.node(), k.node());
+    let feed = k.add(Device::ISource { p: m, n: 0, i: 0.0 });
+    k.add(Device::Resistor { p: m, n: me, r: 5e-3 / np });
+    let mut caps = vec![(k.add(Device::Capacitor { p: me, n: 0, c: 20e-6 * np }), v0)];
+    k.add(Device::Inductor { p: m, n: y, l: 0.8e-6 / np });
+    k.add(Device::Resistor { p: y, n: p, r: 32e-3 / np });
+    caps.push((k.add(Device::Capacitor { p, n: 0, c: 1.1e-6 * np }), v0));
+    // SMBJ58A: 64.4 V (lowest) or 71.2 V (highest) breakdown, 93.6 V at 6.4 A.
+    let one = ClampModel::tvs(n("vbr", 64.4), 1e-3, 93.6, 6.4);
+    let port = k.add(Device::Power(PowerDevice::Clamp { a: 0, k: p, model: ClampModel { r_br: one.r_br / np, i_test: 1e-3 * np, ..one } }));
+    k.add(Device::Power(PowerDevice::Clamp { a: p, k: q, model: ClampModel::rectifier(0.42, 0.012 / np) }));
+    k.add(Device::Capacitor { p: q, n: 0, c: 10e-9 });
+    k.add(Device::Resistor { p: q, n: b, r: 3e-3 });
+    k.add(Device::Resistor { p: b, n: x, r: esr });
+    caps.push((k.add(Device::Capacitor { p: x, n: 0, c: n("c", 470.0) * 1e-6 }), v0 - 0.4));
+    // nerv's own bus behind the port FETs, with its bulk capacitor, clamp and the pack.
+    k.add(Device::Resistor { p, n: nb, r: 18e-3 / np });
+    k.add(Device::Resistor { p: nb, n: nx, r: 0.35 });
+    caps.push((k.add(Device::Capacitor { p: nx, n: 0, c: 47e-6 }), v0));
+    caps.push((k.add(Device::Capacitor { p: nb, n: 0, c: 4.4e-6 }), v0));
+    let bus = k.add(Device::Power(PowerDevice::Clamp { a: 0, k: nb, model: one }));
+    k.add(Device::Inductor { p: nb, n: u, l: 0.6e-6 });
+    let feedback = k.add(Device::Resistor { p: u, n: src, r: if pack { n("rp", 84.0) * 1e-3 } else { 1e6 } });
+    k.add(Device::VSource { p: src, n: 0, v: v0 });
+    let sw: Vec<(usize, usize)> = (1..=3).map(|j| {
+        let d = k.node();
+        let r = k.add(Device::Resistor { p: b, n: d, r: if j == open { 1e7 } else { res } });
+        (r, k.add(Device::Power(PowerDevice::Switch { d, s: 0, model: SwitchModel { r_on_25: 0.01, alpha: 0.0, t_j: 25.0, r_off: 1e6, diode: ClampModel::rectifier(1e6, 1.0), on: false } })))
+    }).collect();
+    let mut e = CircuitEnv::new(k, h);
+    e.set_newton_tolerance(1e-6);
+    for (id, v) in caps { e.precharge(id, v); }
+    let (mut t, mut sense, mut vm, mut fed) = (0.0, v0, v0, 0.0);
+    let (mut want, mut is, mut ej, mut ppk) = ([false; 3], [false; 3], [0.0; 3], [0.0f64; 3]);
+    let (mut hm, mut hn, mut hb, mut over58, mut over60, mut over56) = (0.0f64, 0.0f64, 0.0f64, 0.0, 0.0, 0.0);
+    let (mut e_port, mut e_bus, mut i_port, mut e_pack, mut i_pack) = (0.0, 0.0, 0.0f64, 0.0, 0.0f64);
+    let mut queue: Vec<(f64, usize, bool)> = vec![];
+    let mut avg = (0.0, 0.0);
+    while fed < joules * 0.985 && t < 1.0 {
+        let shape = if tt > 0.0 { (-2.0 * t / tt).exp() } else { 1.0 } * if ramp > 0.0 { (t / ramp).min(1.0) } else { 1.0 };
+        let i = p0 * shape / vm;
+        e.set_value(feed, i);
+        let o = e.step(); t += h;
+        if !o.converged { println!("ABORTED: did not converge at {:.3} ms", t * 1e3); std::process::exit(2); }
+        let v = &o.node_voltages;
+        fed += i * v[m] * h;
+        vm = v[m];
+        sense += (v[p] - sense) * h / (tau + h);
+        for j in 0..3 {
+            let th = on + stag * j as f64;
+            let w = if sense > th { true } else if sense < th - band { false } else { want[j] };
+            if w != want[j] { want[j] = w; queue.push((t + delay, j, w)); }
+        }
+        while queue.first().is_some_and(|q| q.0 <= t) {
+            let (_, j, w) = queue.remove(0);
+            if w != is[j] { is[j] = w; e.set_value(sw[j].1, w as u8 as f64); e.mark_discontinuity(); }
+        }
+        for j in 0..3 { let c = o.device_currents[sw[j].0]; let w = c * c * if j + 1 == open { 0.0 } else { res }; ej[j] += w * h; ppk[j] = ppk[j].max(w); }
+        hm = hm.max(vm); hn = hn.max(v[p]); hb = hb.max(v[b]);
+        if vm > 58.0 { over58 += h; } if vm > 60.0 { over60 += h; } if v[p].max(v[nb]) > 56.0 { over56 += h; }
+        if t > 5e-3 { avg = (avg.0 + vm * h, avg.1 + h); }
+        let (cp, cb) = (-o.device_currents[port], -o.device_currents[bus]);
+        e_port += cp * v[p] / np * h; e_bus += cb * v[nb] * h; i_port = i_port.max(cp / np);
+        let ip = o.device_currents[feedback]; e_pack += ip * v0 * h; i_pack = i_pack.max(ip);
+    }
+    let r = |a: [f64; 3], d: f64| a.map(|x| (x * d).round() / d);
+    println!("motors {hm:.2} V (mean {:.2}), nerv port {hn:.2}, brake bus {hb:.2} | over 58 V {:.2} ms, over 60 V {:.2} ms, port over 56 V {:.2} ms | {:.0} J in {:.0} ms | resistors {:?} J, peak {:?} W | port clamp {e_port:.2} J {i_port:.2} A each, bus clamp {e_bus:.2} J | pack {:.0} J, {i_pack:.0} A  {}",
+        avg.0 / avg.1, over58 * 1e3, over60 * 1e3, over56 * 1e3, fed, t * 1e3, r(ej, 10.0), r(ppk, 1.0), if pack { e_pack } else { 0.0 }, if hm > 58.0 { "OVER 58" } else { "under 58" });
 }
 
 fn main() {
     let a: A = std::env::args().skip(1).map(|x| { let (k, v) = x.split_once('=').expect("key=value"); (k.into(), v.into()) }).collect();
     let n = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap());
-    if a.contains_key("three") { brake3(&n) } else if a.contains_key("limb") { chain(&n, false) } else if a.contains_key("bus") { chain(&n, true) } else if a.contains_key("port") { port(&n) } else { brake(&n) }
+    if a.contains_key("fall") { fall(&n) } else if a.contains_key("three") { brake3(&n) } else if a.contains_key("limb") { chain(&n, false) } else if a.contains_key("bus") { chain(&n, true) } else if a.contains_key("port") { port(&n) } else { brake(&n) }
 }
