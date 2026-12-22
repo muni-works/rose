@@ -79,7 +79,7 @@
 
 ;; ==== 2.13" BWR E-Ink panel (GDEY0213Z98, SSD1680) + 24-pin 0.5 mm FPC socket ====
 ;; Panel pins verified vs GDEY0213Z98 datasheet Section 5 (BS1=L -> 4-wire SPI).
-;; PROPOSED PART (Cam's decision): GUOCONN 0.5K-GX-24PWB-R, LCSC C53223211. Contacts on both sides, so it
+;; Approved 2026-12-22, needs a real-panel check before fab: GUOCONN 0.5K-GX-24PWB-R, LCSC C53223211. Contacts on both sides, so it
 ;; takes the tail whichever side its contacts face; accepts 3.0 mm min exposed contact (tail: 3.36 worst case).
 ;; PIN ORDER IS REVERSED: J3 pad = 25 - panel pin. The tail folds around the left edge, so panel pin 1 stays
 ;; at the top (y 22.25), while J3 faces that edge, which puts its pad 1 at the bottom (y 33.75).
