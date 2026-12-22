@@ -26,4 +26,7 @@ for (const v of [12, 15, 30, 48, 64, 68.6]) { let o = 5; for (let i = 0; i < 400
   console.log(`bus ${v} V: ${o.toFixed(1)} V supply, reference ${o > 6 ? `works, ${((o - 5) / 10).toFixed(2)} mA (needs 0.1)` : "NOT YET"}`) }
 console.log(`empty from 68.6 to 5 V, 170 uF: ${(15e3 * 170e-6 * Math.log(68.6 / 5)).toFixed(1)} s by the 15k alone`)
 console.log(`follower shorted: ${(68.6 - 15).toFixed(0)} mA into the 15 V Zener (${((68.6 - 15) * .015).toFixed(1)} W), ${((68.6 - 15) ** 2 / 1e3).toFixed(1)} W in the 1k`)
-console.log(`gate through 10 ohm: ${(98e-9 / (7 / 12.8) * 1e6).toFixed(2)} us. Relay: base ${(47 / 22).toFixed(1)} mA, light gives at least ${((12 - 1.4) / 1.8 / 2).toFixed(1)} mA to take it away`)
+console.log(`gate through 10 ohm: ${(98e-9 / (7 / 12.8) * 1e6).toFixed(2)} us. Relay: base ${(47 / 22).toFixed(1)} mA, light at least ${((12 - 1.4) / 1.8 * 2).toFixed(1)} mA at 5 V (200 %), so ${((12 - 1.4) / 1.8 * 2 / 2.15).toFixed(1)} times that; coil needs a gain of ${(27 / 2.15).toFixed(0)} from Q1, the sheet gives 30`)
+// S1 off: C21 (at most 9.9 V) through 1k and a diode, against 220k from A_H. The window needs 2.5 V
+console.log(`S1 off: C21 below 1 V after ${(1e3 * 2.2e-6 * 1.05 * Math.log((9.9 - .6) / (1 - .6 - .05)) * 1e3).toFixed(0)} ms`)
+console.log(`Q1 while the coil empties: ${(52 + 47 * 1.06 + 1).toFixed(0)} V of 300`)

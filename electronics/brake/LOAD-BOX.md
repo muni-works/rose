@@ -1,6 +1,6 @@
 # Load box for the 60 V test
 
-It catches the energy if the motor under test doesn't switch off at 60 V. **Paper only: drawn in `loadbox.loon` on 2026-12-22, nothing bought or built, nothing measured. Audit hasn't read the drawing.** Numbers from `loadbox.ts` (power and heat), `loadbox-leads.ts` (leads, chatter) and `loadbox-parts.ts` (tolerances, timing).
+It catches the energy if the motor under test doesn't switch off at 60 V. **Paper only: drawn in `loadbox.loon` on 2026-12-22, nothing bought or built, nothing measured. Audit read the circuit on 2026-12-22 at `7338718e`: right, with three changes. They are drawn now, audit still has to pass them.** Numbers from `loadbox.ts` (power and heat), `loadbox-leads.ts` (leads, chatter) and `loadbox-parts.ts` (tolerances, timing).
 
 **Without it the bus would go past 140 V within 10 ms** (RS00, 46 W on 50 uF). No person and no command is fast enough for that.
 
@@ -15,10 +15,10 @@ It catches the energy if the motor under test doesn't switch off at 60 V. **Pape
 | Highest bus voltage, tolerances and leads included | 65.0 V | **69.1 V, if channel 1 is dead** |
 
 - **54 V is the resting state.** 64 V only comes for a window of 0.2 to 0.4 s and then goes back by itself: a capacitor ends it, however long the signal stays. A broken wire means 54 V.
-- **The box starts the window by itself.** The switch S1 only arms it. It starts once channel 1 has been switching at 54 V for 0.14 to 0.24 s. That can only happen if the motor really feeds the box, so no connection means no 64 V. One window per arming; for the next one S1 has to go off and on.
+- **The box starts the window by itself.** The switch S1 only arms it. It starts once channel 1 has been switching at 54 V for 0.14 to 0.24 s. That can only happen if the motor really feeds the box, so no connection means no 64 V. One window per arming; for the next one S1 has to go off and on, and the proof at 54 V starts again from zero.
 - **Two channels that share nothing but the terminals and the metal plate:** each has its own divider, reference, comparator, switch, resistor and 12 V. A single failed part never leaves the bus without a load.
 - **Each makes its 12 V from the bus itself.** No battery to forget: when the bus is up, the box works.
-- **If either channel conducts during the 64 V window, a relay cuts the drive motor's supply and stays off** until someone resets it by hand. Channel 2 trips it at any time, channel 1 from 35 to 176 ms after the window starts and until S1 is off. (Before that, the signal from the 54 V is still fading.) Add about 50 ms for the relay, a guess with its diode: under 40 J from the worst RS06. So the energy ends after a fraction of a second. **If the relay and all other limits fail:** the drive motor gives at most 221 W at the shaft, and a part of that stays in the winding. Counted in full, 3 s are 660 J: the plate gets less than 1 C warmer, each resistor sees about its rated 100 W. A minute would be about 15 C at the plate. **The resistors take that:** TT's sheet for the WH100 gives 10 times its rating for 1 s, about 5 times for 5 s, once for good. Even all 221 W in one resistor is 2.2 times, by the curve good for about 35 s. *That holds on the maker's reference heatsink; our plate is judged by its weight, not measured.* With one of the two resistors open, channel 1 takes only 205 W at 64 V; the bus then climbs to at most 69.1 V, where channel 2 helps.
+- **If either channel conducts during the 64 V window, a relay cuts the drive motor's supply and stays off** until someone resets it by hand. Channel 2 trips it at any time, channel 1 from 35 to 176 ms after the window starts and until S1 is off. (Before that, the signal from the 54 V is still fading.) The relay itself has to drop within 9 ms (Finder: 5 ms without a diode; a 47 V Zener keeps it fast): about 30 J from the worst RS06. So the energy ends after a fraction of a second. **If the relay and all other limits fail:** the drive motor gives at most 221 W at the shaft, and a part of that stays in the winding. Counted in full, 3 s are 660 J: the plate gets less than 1 C warmer, each resistor sees about its rated 100 W. A minute would be about 15 C at the plate. **The resistors take that:** TT's sheet for the WH100 gives 10 times its rating for 1 s, about 5 times for 5 s, once for good. Even all 221 W in one resistor is 2.2 times, by the curve good for about 35 s. *That holds on the maker's reference heatsink; our plate is judged by its weight, not measured.* With one of the two resistors open, channel 1 takes only 205 W at 64 V; the bus then climbs to at most 69.1 V, where channel 2 helps.
 
 ## Parts
 
@@ -49,7 +49,7 @@ It catches the energy if the motor under test doesn't switch off at 60 V. **Pape
 
 1. **Nothing between the motor under test and the box: no fuse, no switch, no plug that can come off. Each channel has its own plus and minus lead** (audit), screwed, 0.3 m at most, joined as close to the motor's connector as possible. So that connector is the only joint both share. It's checked by hand and meter before every run, and under load in every run: the window only starts once channel 1 has been switching at 54 V.
 2. The fuse and the diode sit in the supply's lead only.
-3. The oscilloscope measures at the motor's terminals, not in the box.
+3. The oscilloscope measures at the motor's terminals, not in the box. **A grounded probe on a test point inside the box joins two of the separate grounds** (audit): inside only with a differential probe or a battery-powered meter.
 4. Metal lid. Bus and resistors can't be touched. The capacitor is below 5 V within 10 s of switching off (6.7 s at 170 uF).
 
 ## What a failed part does
@@ -77,7 +77,7 @@ The bench supply at 0.2 A, the drive's supply at 48 V. **The drive motor isn't c
 3. Supply's limit to 66 V, S1 on. On the oscilloscope: the bus jumps to 63.2 to 64.7 V, **after 0.2 to 0.4 s it's back at 54 V by itself. Green goes out and stays out.** S1 off.
 4. S3: green on. **S2 to TEST:** green goes out, S3 doesn't bring it back, yellow comes on. Raise the supply: channel 2 on between 67.2 and 68.8 V, **yellow goes out.** Supply down, **S2 to RUN, repeat step 2.**
 5. Green is still out until someone presses S3.
-6. Measure all four resistors: 20 ohm +-5 %.
+6. Measure all four resistors: 20 ohm +-5 %, with everything off and unplugged.
 7. All leads to the motor: under 20 mohm, pull on each by hand.
 8. **Supply's voltage limit back to 62 V, checked with a meter, before the motor is connected** (audit).
 
@@ -87,9 +87,9 @@ The bench supply at 0.2 A, the drive's supply at 48 V. **The drive motor isn't c
 
 | Check | Result |
 |---|---|
-| Polarity | 0 backwards. 10 diodes undecided by the program, read by hand by brake |
+| Polarity | 0 backwards. 12 diodes undecided by the program, read by hand by brake |
 | Supply parts | **8 chips, no rule for any of them.** Not a pass |
-| Voltage (`loadbox.volts.json`) | 0 over, **41 parts not checked by the program,** most of them because it doesn't know the type |
+| Voltage (`loadbox.volts.json`) | 0 over, **43 parts not checked by the program,** most of them because it doesn't know the type |
 | Bridges (`loadbox.bridges.json`) | 18 of 18 answered by the designer |
 
 **Found while drawing, all three fixed:** comparator inputs swapped, the window's holding circuit kept the "channel 1 conducts" signal high (the relay would have dropped after every good run), film capacitors for 100 V too tight.
@@ -98,9 +98,11 @@ The bench supply at 0.2 A, the drive's supply at 48 V. **The drive motor isn't c
 
 ## Open
 
-- **audit has to read the drawing.** It agreed with the principle on 2026-12-22, that's not a pass
+- **audit has to pass the three changes** (stronger light for the relay, faster relay, S1 empties C21)
+- **Once, after building, before anything else: how long does the relay take to drop?** From Q1 switching off until contacts 13-14 and 23-24 are both open. Pass: under 9 ms, ten times in a row. If not, the signal A_H, B_H has to last longer
+- Not covered by audit: the 41 open ratings, clamp, fuses, 10 A diode, the 18 bridge answers. To be closed before anything is bought
 - Sheet of the clamp 1.5KE75CA. Types of the two fuses and the 10 A diode
-- Relay's release time with its diode, inductance of the resistors, and whether the leads ring as calculated: only a measurement shows it
+- Inductance of the resistors, and whether the leads ring as calculated: only a measurement shows it
 - After a good run the bus has to fall from 60 V to below 53 V before the window ends, or channel 1 comes on and trips the relay without reason. The box alone draws about 15 mA: under 0.1 s even with 172 uF
 - Building it needs its own yes (coordinator, Cam). So does every powered test of it
 

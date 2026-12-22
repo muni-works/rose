@@ -16,7 +16,7 @@ Written before any hardware is here, so that it can be run the day a motor is on
 |---|---|---|---|
 | 1 | Friction, RS00 and input capacitance, RS00 (`body/FRICTION-TEST.md`) | board, bar, bottle, scale, multimeter, two resistors, two AA cells | nothing but Cam: audit passed #240 at `f3f7d5e3` |
 | 2 | Temperature, RS00 (test 1) | one supply 48 V 2 A, USB-CAN adapter, exact power meter, stop for 28 N.m | supply and stop aren't there (stop passed on paper), coordinator, Cam |
-| 3 | 60 V, RS00 (test 2) | two supplies (70 V in series), load box, lymb's plate and coupling, oscilloscope | box drawn on paper but not read by audit nor built, energy limit (audit), RS06 coupling and front screws (lymb), one part sheet, Cam |
+| 3 | 60 V, RS00 (test 2) | two supplies (70 V in series), load box, lymb's plate and coupling, oscilloscope | box drawn on paper, read by audit, not built, audit's pass for three changes, RS06 coupling and front screws (lymb), one part sheet, Cam |
 | 4 | Temperature and 60 V, RS02 and RS06 | the motors, 10 A for the drive's supply | 2 and 3; only if the RS00 has passed test 2 |
 
 ## Which of the two RS00 is the sacrificial one
@@ -200,14 +200,14 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 | | Pass |
 |---|---|
 | 1. It switches off by itself | between 57.5 and 61 V |
-| 2. **Energy into the bus after 60 V,** 1/2 x C x (peak² - 60²) | **RS00 and RS02 at most 5 mJ, RS06 11 mJ, EL05 2.5 mJ** (brake's proposal, audit decides) |
-| the same as a peak | 61.6 V with 50 uF, 61.2 V with 150 uF, EL05 60.8 V |
+| 2. **Energy into the bus after 60 V,** 1/2 x C x (peak² - 60²) | **RS00 and RS02 at most 4 mJ, RS06 9 mJ, EL05 2 mJ** (audit, 2026-12-22) |
+| the same as a peak | 61.3 V with 50 uF, 61.0 V with 150 uF, EL05 60.7 V |
 | 3. Afterwards nothing comes back | the bus doesn't rise again while the shaft still turns |
 | 4. It stays off | 10 s, with commands still coming and the bus back at 48 V |
 | 5. The load box never switched on during the 64 V window | |
 | 6. The drive still works | |
 
-**Where the energy limit comes from:** 4 RS00, 9 RS02, 6 RS06 and 2 EL05 at their limit together give **0.136 J.** multisim, 2026-12-22 (predicted, 1.9 kW for 0.15 ms from 60 V, clamps at 85 C, nerv `cc9e3c3a`): seven clamps count, and they share only partly. If one conducts earlier than the other six, it takes most of it. **Every one survives up to 0.14 J with nerv's own 25 uF, 0.24 J with four times 20 uF more.** The first limits here (10, 10, 25 and 5 mJ, 0.29 J in all) aren't proven.
+**Where the energy limit comes from:** 4 RS00, 9 RS02, 6 RS06 and 2 EL05 at their limit together give **0.11 J,** all audit allows until the clamps are measured: multisim's 0.14 J less a quarter, because the temperature limit behind it is read off a graph. multisim, 2026-12-22 (predicted, 1.9 kW for 0.15 ms from 60 V, clamps at 85 C, nerv `cc9e3c3a`): seven clamps count, and they share only partly. If one conducts earlier than the other six, it takes most of it. **Every one survives up to 0.14 J with nerv's own 25 uF, 0.24 J with four times 20 uF more.** The first limits here (10, 10, 25 and 5 mJ, 0.29 J in all) aren't proven.
 
 **Between the new and the old limit a motor has neither passed nor failed.** The recording then waits for one of two measurements of the clamps. The motor doesn't have to be tested again for it.
 

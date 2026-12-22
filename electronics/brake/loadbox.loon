@@ -77,9 +77,9 @@
     [r [str "R" n 16] "150" [str k "_HD"] [str k "_H"]]
     [c [str "C" n 7] "22n 50V C0G" CD [str k "_H"] G]
     [r [str "R" n 17] "330k" [str k "_H"] G]
-    ;; light to the drive's relay. 6 mA. The other end differs, see below
+    ;; light to the drive's relay. 6 mA. It has to take 2.15 mA from Q1's base at about 0.5 V, aged too, so not the plain 50 % type (audit). The other end differs, see below
     [r [str "R" n 18] "1.8k" [str k "_12"] [str k "_TA"]]
-    [part [str "U" n 3] "Isolator:PC817" "PC817 (trips the relay)" "Package_DIP:DIP-4_W7.62mm" #["1" [str k "_TA"] "2" [str k "_TK"] "4" "D_BASE" "3" "D_GND"]]
+    [part [str "U" n 3] "Isolator:PC817" "PC817 rank C, 200 % or more (trips the relay)" "Package_DIP:DIP-4_W7.62mm" #["1" [str k "_TA"] "2" [str k "_TK"] "4" "D_BASE" "3" "D_GND"]]
     [tp [str "TP" n 1] [str k "_DR"]] [tp [str "TP" n 2] [str k "_REF"]] [tp [str "TP" n 3] [str k "_12"]] [tp [str "TP" n 4] G]
     [flag [str "#FLG" n 1] V] [flag [str "#FLG" n 2] G] [flag [str "#FLG" n 3] [str k "_12"]]]]]
 
@@ -89,7 +89,10 @@
   #["8" "A_12" "4" "A_GND" "3" "A_S" "2" "A_REF" "1" "A_DR" "5" "A_T" "6" "A_HALF" "7" "A_OW"]]
 ;; Window. S1 (guarded) arms it. It then starts BY ITSELF once channel 1 has been switching at 54 V for about 0.17 s. That can only happen if the motor really
 ;; feeds this box, so no connection means no 64 V. One window per arming: A_OW holds itself until S1 is off.
-[part "S1" "Switch:SW_SPST" "arm the 64 V window (guarded, in the lid)" "" #["1" "A_12" "2" "A_ARM"]]
+;; Off, S1 empties C21 through D18 and R210. Else switching it off and on again within 0.8 s would start a window without the proof at 54 V (audit).
+[part "S1" "Switch:SW_SPDT" "arm the 64 V window (guarded, in the lid, break before make)" "" #["2" "A_ARM" "1" "A_12" "3" "A_GND"]]
+[d "D18" "1N4148 (C21 empties)" DS "A_T" "A_TE"]
+[r "R210" "1k (C21 empties)" "A_TE" "A_ARM"]
 [r "R21" "4.7k" "A_ARM" "A_OW"]
 [r "R22" "22k (no window while S1 is off)" "A_OW" "A_GND"]
 ;; D17: without it A_OW would hold A_H high through R24 and R23, and the relay would trip after every good run (loadbox-parts.ts)
@@ -134,7 +137,9 @@
 [part "F2" "Device:Fuse" "10A, 80V DC or more (type open)" "" #["1" "D_SUP" "2" "D_48"]]
 [part "K1" "Relay:Relay_DPST-NO" "Finder 62.32.9.048.4800 (48 V coil, blow-out magnet, 16 A at 48 V DC)" "" #["13" "D_48" "14" "D_OUT" "23" "D_48" "24" "D_HOLD" "A1" "D_HOLD" "A2" "D_COIL"]]
 [part "S3" "Switch:SW_Push" "reset (in the lid)" "" #["1" "D_48" "2" "D_HOLD"]]
-[d "D3" "1N4004 (coil)" DL "D_COIL" "D_HOLD"]
+;; The Zener empties the coil fast: the relay has to drop within the 9 ms that the shortest signal lasts, else one short pulse wouldn't trip it (audit). Q1 sees about 100 V.
+[d "D3" "1N4004 (coil)" DL "D_COIL" "D_HZ"]
+[z "D6" "BZX85C47 47V 1.3W (relay drops fast)" "D_HZ" "D_HOLD"]
 ;; S2 is the "jumper": a guarded switch with two poles. TEST: pole 1 turns channel 1 off, pole 2 takes the coil's current away, so the drive is off and can't be
 ;; reset. The test lamp then shows in the coil's place whether channel 2 would trip the relay.
 [part "S2" "brake:SW_DPDT_1P" "RUN / TEST (guarded, in the lid, break before make)" "" #["2" "A_DR" "3" "A_GND" "5" "D_SW" "4" "D_COIL" "6" "D_LK"]]

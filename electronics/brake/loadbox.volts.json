@@ -96,16 +96,6 @@
    "fault": 60,
    "why": "drive motor's supply: 48 V, 60 V at most by its own setting. The coil's kick goes through D3"
   },
-  "D_SW": {
-   "high": 52,
-   "fault": 60,
-   "why": "drive motor's supply: 48 V, 60 V at most by its own setting. The coil's kick goes through D3"
-  },
-  "D_COIL": {
-   "high": 52,
-   "fault": 60,
-   "why": "drive motor's supply: 48 V, 60 V at most by its own setting. The coil's kick goes through D3"
-  },
   "D_LA": {
    "high": 52,
    "fault": 60,
@@ -120,6 +110,21 @@
    "high": 52,
    "fault": 60,
    "why": "drive motor's supply: 48 V, 60 V at most by its own setting. The coil's kick goes through D3"
+  },
+  "D_COIL": {
+   "high": 103,
+   "fault": 111,
+   "why": "coil emptying into the 47 V Zener on top of 52 V, for a few ms (loadbox-parts.ts). Fault: 60 V supply"
+  },
+  "D_SW": {
+   "high": 103,
+   "fault": 111,
+   "why": "coil emptying into the 47 V Zener on top of 52 V, for a few ms (loadbox-parts.ts). Fault: 60 V supply"
+  },
+  "D_HZ": {
+   "high": 103,
+   "fault": 111,
+   "why": "coil emptying into the 47 V Zener on top of 52 V, for a few ms (loadbox-parts.ts). Fault: 60 V supply"
   },
   "D_BASE": {
    "high": 0.8,
@@ -202,6 +207,11 @@
    "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
   },
   "A_ARM": {
+   "high": 13.3,
+   "fault": 16,
+   "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
+  },
+  "A_TE": {
    "high": 13.3,
    "fault": 16,
    "why": "follower on a 13 V Zener. Fault: follower shorted, 15 V Zener holds 16 V at most (loadbox-parts.ts: 54 mA, 0.8 W)"
