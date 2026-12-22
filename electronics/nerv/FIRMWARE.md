@@ -549,26 +549,25 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
   | Addresses of `run_mode`, `limit_torque`, `limit_spd`, `limit_cur`, `canTimeout`, `zero_sta` | same | same |
 
   **The limits nerv sets are ours and lie far below what the motor can do.** They follow from the slip clutch and the speed near people, see the next point.
-- **Turn motor: RS05, with gryp, *proposed*:** position mode CSP (`run_mode` 5), values from gryp 2026-12-22, by hand, nothing measured: `limit_spd` 0.7 rad/s (40°/s; normal is about 25), `limit_torque` 0.45 N·m, soft stop at 90° each way (hard stops drawn at 95°, strength not calculated). Written and read back before every enable; everything is lost when port 6 loses power. **Own 5 ms cycle:** every write is answered with the speed. Above 1.0 rad/s in two readings in a row: `P6_ENM` low (*nerv's proposal,* was 4; 75°/s or 1.3 rad/s is the most that may be reached in a fault). That takes about 12 ms, calculated. The end stop has to survive a hung processor and a motor that ignores one of its limits by itself; gryp is designing it so that it gives way. **Bench:** are the limits kept if they are written before the enable, and what does the head do when the 100 ms CAN timeout strikes in CSP?
+- **Turn motor: RS05, with gryp, *proposed*:** position mode CSP (`run_mode` 5), values from gryp 2026-12-22, by hand, nothing measured: `limit_spd` 0.7 rad/s (40°/s; normal is about 25), `limit_torque` 0.45 N·m, soft stop at 90° each way (hard stops drawn at 95°, strength not calculated). Written and read back before every enable; everything is lost when port 6 loses power. **Own 5 ms cycle:** every write is answered with the speed. Above 1.0 rad/s in two readings in a row: `P6_ENM` low (gryp agrees; was 4). **Only an extra layer, never counted for a finger:** 12 ms are too slow, a runaway program is long past 75°/s by then (gryp). nogn's hardware cut-off is for that, on the desk at 30°/s at most, and it trips first there. That takes about 12 ms, calculated. The end stop has to survive a hung processor and a motor that ignores one of its limits by itself; gryp is designing it so that it gives way. **Bench:** are the limits kept if they are written before the enable, and what does the head do when the 100 ms CAN timeout strikes in CSP?
   - **Why 0.45 N·m:** the weakest clutch slips at 0.32 and about 0.13 are lost in the motor. Turning may need up to 0.35, so it's tight both ways: if less is lost in the motor, a weak clutch slips in normal use, and port 6 goes off.
   - **Slip test: up to 0.85 N·m,** only while it runs and only against the stop (table under "How the position is found"). Both are software settings and don't replace the clutch.
-- **Turn motor hot** (gryp, coordinator 2026-12-22; thresholds calculated, *proposed*). nerv does this alone, whatever the head asks for.
-  **This whole point was made for the EL05 at 1.0 N·m. Don't build it in before gryp has gone through it.** At 0.45 N·m held for ever the winding gets only about 20 K warmer, so the steps with 0.4 N·m, giving way and the centring budget may no longer be needed. The temperature limits stay, because the heat can also come from outside. Old text:
+- **Turn motor hot** (simplified for the RS05 at 0.45 N·m, nerv and gryp 2026-12-22, *proposed*). nerv does this alone, whatever the head asks for:
 
-  | Motor's temperature (type 2 answer) | nerv | Way back (gryp, skul) |
+  | Motor's temperature (type 2 answer) | nerv | Way back |
   |---|---|---|
-  | below 80 °C | 1.0 N·m, 3 rad/s | |
-  | from 80 °C | 0.4 N·m, 1 rad/s | normal below 70 °C, starting from the head's real position |
-  | from 85 °C (head battery above it, skul: motor case at most 75 °C) | holds only: the target angle stays still | 0.4 N·m below 81 °C |
-  | from 95 °C | limp, warning on the panel | holds only below 81 °C |
+  | below 80 °C | 0.45 N·m, 0.7 rad/s | |
+  | from 80 °C | half speed, 0.35 rad/s | normal once it has cooled down to 70 °C, starting from the head's real position |
+  | from 85 °C (head battery above it, skul: motor case at most 75 °C) | holds only: the target angle stays still | half speed below 81 °C |
+  | from 90 °C | limp, warning on the panel | holds only below 81 °C |
 
-  - **Until the bench shows that a new `limit_torque` acts while the motor is enabled in CSP: 0.4 N·m isn't available on the move. Then: slower (1 rad/s) from 80 °C, holds only from 85, limp from 90,** back to holding only below 81 °C. The manual doesn't say whether it does. Holding needs no new `limit_torque`, nerv just keeps sending the same angle. The motor may then still use up to 1.0 N·m to hold.
-  - **Give way instead of pushing back** (gryp, *proposed*; only while the limit can't be lowered with the motor enabled): from 80 °C, reported torque above 0.4 N·m for 0.5 s in one direction: target angle = current angle, never past the soft stop at 50°. Moved by more than 10° in total: tell the head the real angle. 0.5 s and 10° are gryp's guesses. A missing reading doesn't count as "no push". **Only switched on once the bench has compared the reported torque and its sign with a scale;** until then limp at 90 °C has to do. Why: at 1.0 N·m against a steady push the winding goes from 85 to 90 °C in about 2 s, and an hour of pushing brings the case to 77 to 78 °C (gryp, by hand).
-  - In the harsh case it alternates between turning and holding every few minutes. That's intended (gryp).
-  - The heat estimate counts for 85 °C just like the reading.
-  - The 0.4 N·m also applies when the tilt sensor is missing (skul).
-  - Reading missing or not plausible (outside -20 to 120 °C, or a jump of more than 10 °C) five times in a row: 0.4 N·m at once, limp after 1 s.
-  - **Heat estimate against a stuck sensor** (gryp 2026-12-22, by hand from the two tables on page 10 of the RS05 manual; the old "72 K, 24 s, 90 s" is out). Rise above the surroundings = torque² x (fast part + slow part):
+  - **Open, asked of audit: a touch limit.** The neck is thin metal right around the motor and people touch it (gryp). At 80 °C inside, the outside may be too hot to touch. The steps may have to be lower.
+  - Held for ever at 0.45 N·m the winding gets only about 20 K warmer by hand, and nothing pulls on this motor while the robot stands upright. So these steps are mainly for heat from outside. The former steps with 0.4 N·m, giving way, the centring budget and the cold start rule are out.
+  - Reading missing or not plausible (outside -20 to 120 °C, or a jump of more than 10 °C) five times in a row: holds only at once, limp after 1 s.
+  - **After any restart of nerv or the motor:** before every enable write `limit_torque`, `limit_spd` and the CAN timeout and read them back; no match, no enable. The first reading counts at once: from 90 °C no enable, no reading counts as hot.
+  - **A temperature sensor stuck at a low value isn't noticed.** The former check compared it with the estimate, but at 0.45 N·m the motor hardly warms itself. By hand its own heat isn't dangerous; heat from outside would go unnoticed. Open.
+  - **Bench (gryp):** loss inside the motor, cold and warm, together with the clutch. Less than 0.13 N·m: a weak clutch slips in normal use. More: the head may not turn at all at 0.45. Also the cooling time and, in the real neck, how hot the outside gets.
+  - **Heat estimate, for reference only** (gryp 2026-12-22, by hand from the two tables on page 10 of the RS05 manual; the old "72 K, 24 s, 90 s" is out). Rise above the surroundings = torque² x (fast part + slow part):
 
     | | fast | slow | for ever |
     |---|---|---|---|
@@ -576,11 +575,6 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
     | turning | 6 K, about 4 s | 41 K, about 240 s | 47 K per (N·m)² |
 
     Fits the tables to about -17 / +16 %, so add 20 %. Cooling isn't in the manual: at least 240 s. The tables hold for a 70 x 70 mm aluminium plate at 25 °C, up to 145 °C; in the neck the slow part gets larger, by an unknown amount. **Don't build in until measured in the neck.**
-  - **After any restart of nerv or the motor** (gryp, *proposed*): start at 0.4 N·m and 1 rad/s, estimate as if 80 °C. Before every enable write `limit_torque`, `limit_spd` and the CAN timeout and read them back; no match, no enable. The first reading counts at once: from 90 °C no enable, no reading counts as hot.
-  - **Centring budget:** after three fresh, plausible readings in a row below 70 °C (about 15 ms), 1.0 N·m is allowed until torque² x time reaches **3 (N·m)²·s** (3 s at 1.0, 6.5 s at 0.68 N·m). One budget per start, the next one 60 s later at the earliest. Keep that note in memory that survives a reset.
-  - **Cold start:** the estimate may start at the turn motor's reading if the tilt motor also gives three fresh readings, both are below 45 °C and at most 15 K apart, **and the last run had shown that the turn motor's reading moves with load** (stored in flash, agreed with gryp).
-  - **Is the reading alive?** Compared over one run; the thresholds are gryp's guess until the bench. Reading and estimate both up by 10 K or more: alive, set the note. Estimate up by 25 K or more, reading by less than 5: stuck, clear the note. Anything else: leave it. The estimate counts 0.86 W into the case whenever the motor has power, enabled or not. **Stuck for 60 s:** 0.4 N·m at once, limp when the estimate reaches 90 °C.
-  - **Bench (gryp):** output held, 1.0 N·m for 10 s from room temperature, then 5 minutes at zero, then 0.4 N·m for 10 minutes. Log the reading, with a second thermometer on the case.
   - **Motor restarted by itself:** every answer carries the running state in bits 22 and 23 (0 reset, 2 running) and undervoltage in bit 16 (same in the RS05 manual). Not running, or three answers in a row missing (about 15 ms): disable it, start again as above. Type 18 writes are lost with the power. **Bench:** pull its supply for 1 ms to 1 s and see what it answers.
   - `0x015` to the head every 20 ms: state, real turn and nod angle (layout from nogn, *proposed*; was wrongly called `0x013` here).
 - **After every seating of a head, not only at the robot's start: start test 2** (nogn, *proposed*; audit still to agree), because a head can come with a stuck `Q44`. Robot sitting, all motors off. The head lives from its cells for 5 to 10 s meanwhile. Not passed: no port 6, no arming.
