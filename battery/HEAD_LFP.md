@@ -389,8 +389,9 @@ Every limit made for the old cells, from the library on main. **All new values a
               | 0.3 Nm | no | 8 N | about 105 N |
 
               - **So 0.4 is enough upright, not leaning or lying down.** There "without power" doesn't count as safe. About 60 N is over the 40 for adults too.
-              - **Standing rule (Coordinator, 2026-12-22): nobody within reach of the head when the robot leans far over or lies down,** until this is solved.
+              - **Standing rule (Coordinator, 2026-12-22): nobody within reach of the head when the robot leans far over or lies down,** until this is solved. **"Far" becomes a number once rose has given the lean figures. Until then it means: anything but standing or sitting upright (hart).**
               - **A tighter ring doesn't solve it (hart):** at 0.8 the motor needs up to 0.53 + 0.8 = 1.33 Nm to lift the head while leaning, and the clutch may slip at 1.3.
+              - **The cell stays in (Cam, 2026-12-22, asked by the Coordinator with the figures below): keep pursuing it.** No money is approved by that. **So the gap is closed with the cell in:** weigh the parts, 55 mm neck, brake the fall without power, a cover that passes the falling-head test, fingers kept out altogether near the axis. All five are open.
               - **Balancing the head would, but not with the cell in it (skul, 2026-12-22, by hand, nothing weighed).** Wanted: its weight never pulls more than 0.3 Nm in any position. **skul's corrected table, the earlier 0.22 compared a light head with a heavy one:**
 
                 | nodding part | light | expected | heavy |
@@ -1278,7 +1279,22 @@ Asked by the Coordinator, 2026-12-22. **Yes. No standard I could look into measu
 
 **Line C on the lab page, the flow of one cell, is worth more than when it was written (Coordinator, 2026-12-22):** the pressure in the head's gas way rests on an estimate, and in the bad case the floor would burst. Only that measurement can replace it. **hart recommends taking it with A and B.** **Price, a guess without a quote: 4,000 to 12,000 dollars together with A and B, up to 20,000 alone.** Only one public figure was found, a seller's guide with 8,000 to 20,000 for a whole test on one kind of cell with gas analysis [32]. C needs no gas analysis. It isn't in the sum below. **A and B are six cells now, so 12,000 to 25,000 instead of the 8,000 to 15,000 for three, also a guess.**
 
-That's about 23,000 to 49,000 dollars, both ranges guesses. The filter is no longer a condition then. **In this head shape there is none.** **What Cam would accept with it: in the rare case that a cell burns, it's as bad for people beside it as a burning phone. Put it down, get out, air the room.** With children there I'd still want step 4, the measurement at the face, before saying yes.
+**What it costs, all in one place (2026-12-22). All guesses, no quote, nothing approved, nobody asked:**
+
+| line | what it buys | dollars |
+|---|---|---:|
+| lab, lines A and B, six single cells | how much gas, HF and heat one cell gives, and how fast | 12,000 to 25,000 |
+| lab, line C, together with A and B | how fast the gas flows. The gas way's pressure rests on an estimate until then | 4,000 to 12,000 |
+| lab, step 3, three runs in the real tray | flame and gas go out only at the back, nothing else catches fire | 8,000 to 15,000 |
+| usual tests for a battery product (IEC 62133-2, UN 38.3) | may be sold and shipped. Perhaps less, if the cell's own certificates count | 7,000 to 19,000 |
+| **together** | | **31,000 to 71,000** |
+| step 4, only for homes with children: HF at a dummy's face | will most likely fail in this head shape, see below | 15,000 to 35,000 |
+
+- **The first two lines, 16,000 to 37,000, come first and can stop the rest.** If one cell gives far more than planned, nothing else is spent.
+- **No figure at all yet for:** the dangerous-goods review after the lab, skul's own test-gas rig, the hot-floor test, trays and heads that get used up, and approval of the whole robot.
+- This replaces the earlier 23,000 to 49,000, which had three cells instead of six and no line C.
+
+The filter is no longer a condition then. **In this head shape there is none.** **What Cam would accept with it: in the rare case that a cell burns, it's as bad for people beside it as a burning phone. Put it down, get out, air the room.** With children there I'd still want step 4, the measurement at the face, before saying yes.
 
 **audit has read this page (2026-12-22, at `fe226ea4`): agreed, with conditions. It lifts nothing: no cells near people, in the hand or charging indoors until the tests have passed.**
 
