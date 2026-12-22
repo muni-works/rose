@@ -13,6 +13,8 @@ So that each board changes only once (Coordinator, 2026-12-22). **Nothing here i
 | 7 | HV | layout notes already collected in `PROTECTION_REVIEW.md` and as `LAYOUT` in the Loon | – |
 | 8 | LV | *proposed:* beeper and light for "gas" that run without the head's computer, on our side of the wall. In the hand and on the desk there's no robot to give the alarm (`battery/HEAD_LFP.md`, 6b, in #221) | Cam's one head for robot and desk |
 | 9 | LV | *proposed:* a line from nogn's board that has to be held up, or both switches open in hardware within 1 s, also with the head off the neck. And the lock after "gas" stored in the pack | audit, 2026-12-22 |
+| 10 | HV | *proposed:* a sounder on the pack, driven by its processor, heard through the closed chest. With nerv dead it's the only way to warn a person before the pack switches off (`PROTECTION_REVIEW.md`, "Dead chest blowers") | Coordinator's question, 2026-12-22 |
+| 11 | HV | *proposed:* `R78` for 0.5 W or more, or less current through it: at a lasting 94 V on the output it gets about 0.4 W and burns (`PROTECTION_REVIEW.md`, "When the charge switches open by themselves"). By hand | brake's question, 2026-12-22 |
 | – | LV | **on hold:** Cam may choose a smaller head pack (`HEAD_LFP.md`, 6d). Then most of this board starts again | Coordinator |
 
 ## Service test pads

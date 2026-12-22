@@ -1160,6 +1160,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 - **Changed after that run: `R117` from 10 to 5.1 kΩ. multisim ran the whole grid again (`9ca51d1f`).** Limits: 0.7 of the safe area and 90 V.
 
   **OPEN, not a pass (audit, 2026-12-22).** In all 142 rows of the warm and cold grid the printed share is only the peak current against the chart's 1 µs line, not the energy. multisim runs them again with audit's count. The voltages stand.
+  **multisim, 2026-12-22: audit's ten worst corners of this grid (`9ca51d1f`) run again with that count: 0.55 to 0.68, under the mark of 0.7.** Whether that closes the other 132 rows is audit's call; until then they stay open.
 
   | dead short, worst corner | 50 mΩ | 60 mΩ | 68 mΩ | 70 mΩ |
   |---|---|---|---|---|
@@ -1388,6 +1389,18 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 - **Our own trip, if it works** (195 to 207 A, only drawn, not on the board yet): open after about 8 µs and 730 A at worst with 0.3 µH and 50 mΩ, about 22 µs and 300 A with 3 µH and 65 mΩ. By hand, 2 µs for the gates assumed. With 3 µs for the gates and the slowest comparator about 10.5 µs and 830 A (audit).
 - **multisim, 2026-12-22, a short behind nerv with the AFE dead: our own trip alone ends it in all 24 runs that gave a result** (board `c908f2a8`, rose#95 `db718b1`, `hv_c908f2a8_short_577_840A.txt`). Slowest FET, 207 A unless noted, 85 °C, whole loop 60 to 87 mΩ, from 28 A. Predicted, nothing measured.
 
+  **Result with audit's count (multisim, 2026-12-22): it passes, no run turned into a fail.** Predicted, nothing measured. 85 °C, 207 A, the worst of all counts, mark 0.7, board `c908f2a8`:
+
+  | loop | 0.3 µH | 0.2 µH |
+  |---|---|---|
+  | **60 mΩ, our rule** | **0.56** | **0.63** |
+  | 50 mΩ, ruled out by our rule | 0.60 | 0.69 |
+
+  - `Q12`'s gain of 20 or 100 gives the same, because the peak current decides. The 1.56 below sat in the tail, at 0.6 A and 12.6 µs: not a real load.
+  - **Inside the 60 mΩ rule there's a tenth to spare, at 50 mΩ nothing.** So the pass hangs on every pack being measured at 60 mΩ or more.
+  - **So no change to the circuit:** no second `Q12`, no coil. If more room is ever needed, the coil helps and speed doesn't: 0.5 µH gives 0.47, 0.7 µH 0.42.
+  - Still to run: staying off for a few ms afterwards, nerv's surge curves. The text below is how we got here.
+
   | loop | peak | current gone after | `Q5`: energy, share of its limit |
   |---|---|---|---|
   | 60 mΩ, 0.3 µH | 602 A | 15.4 µs | 34 mJ, 0.56 |
@@ -1400,7 +1413,6 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
   - **Not a clear pass at 0.3 µH.** **The 0.56 isn't an energy count (audit, corrected 2026-12-22):** it's the peak current against the chart's 1 µs line, 602 A of 1,790 × 0.6 at 85 °C. A count with the whole energy as one pulse exists too, it came out lower. The engine's stricter count gives **1.12 to 1.56 at 85 °C, over the limit,** 0.89 with 2 nH in each shunt, and 0.65 at 25 °C. Our mark is 0.7. At 1 and 3 µH it stays at 0.59 or less. **So this isn't solved.**
     - **audit, 2026-12-22, by reading the code and by hand: neither number is right.** The stricter one very likely overstates: it divides all energy so far by the power of the moment, so the last 1 or 2 A become a pulse of 200 to 400 µs, although everything is over after about 15. multisim has to confirm that this is the instant.
     - **The count that holds: the strict one, but the pulse is never longer than the time that has really passed since the transistor started to carry voltage.** Mark 0.7. audit's upper bound with it: **0.71 at 60 mΩ, 0.66 at 87, 0.67 with 2 nH.** The real value should be lower. **So it may pass today, with little to spare.** 50 mΩ and 0.2 µH aren't in that.
-    - Until multisim has run it, the stricter count stays the working mark and the drawing doesn't change.
     - **The shares in the earlier HV tables of this page probably come from the peak current too,** by the same sum: 734 A at 50 mΩ and 0.2 µH gives their 0.68. So those passes have to be run again with this count.
     `Q5` carries the current alone for 6 to 10 µs at up to 79 V; faster gates would help most.
   - **What a faster switch-off costs in voltage** (hart, read from multisim's earlier runs of `9ca51d1f` and `6d7ca4eb`; nothing new simulated). 60 mΩ, trip at 207 A, slowest FET:
@@ -1497,14 +1509,28 @@ Coordinator, rose and nerv, 2026-12-22. **On paper. No firmware for it exists on
 - **nerv** reads the blowers' speeds and the air, sits the robot down, knows from joint angles and its own tilt sensor that it's sitting, and opens all ports and its breaker after 15 minutes. Its own supply and the panel sit ahead of the breaker, 5 W and more. **Only the pack can cut those.**
 - **First and second way are the plan, together. The third is the last resort and stays last (Coordinator, 2026-12-22).**
 - **First way, the normal one: nerv asks over CAN.** The pack switches its discharge side off if all three hold: nerv says "sitting, breaker open", the message is fresh and complete (counter, checksum, several in a row), and the pack itself has measured under **0.8 A** for 10 s. **Never on the message alone,** or one wrong message drops a standing robot.
-- **Second way, works with nerv dead: the pack by itself.** A cell at 50 °C or more **and** under 0.8 A without a break for 15 minutes: off.
+- **Second way, works with nerv dead: the pack by itself.** A cell at **48 °C** or more **and** under 0.8 A without a break for 15 minutes: off. (Corrected 2026-12-22: it said 50 °C, but there the pack already cuts, see the third way. Proposed, for the Coordinator and audit.)
 - **Neither can act while the robot stands:** standing on its own takes at least 3 A, probably 7 to 12 (nerv, estimated). With the breaker open nerv and the panel take 0.2 to 0.3 A. The 0.8 A lie between, a factor of 2.7 to the lower side and about 4 to the upper. Both ends to be measured. Hanging in the support it may draw less; switching off is harmless there.
-- **No surprise:** one minute before, the pack says over CAN that it's going off, and its light shows it. Whichever way comes first ends it, the other then does nothing. Neither ever switches back on.
-- **Third way: the cut by cell temperature at 55 °C at the latest, whatever the robot is doing. Then the legs lose all power at once. A standing or crouching robot collapses, without holding itself. Nobody may be under it or right beside it.** The loud warning before that says so.
+- **The 0.8 A don't count until both ends are measured (Coordinator, 2026-12-22):** sitting with the breaker open, and the lowest current of a robot standing on its own, also leaning or with locked joints. Same bench list as the friction. Until then neither way is switched on in firmware, or a wrong number could drop a standing robot.
+- **One minute before, there's a warning. Who can notice it (Coordinator's question, 2026-12-22):**
+
+  | way | how a person is told | if that's missing |
+  |---|---|---|
+  | **1, nerv asks** | nerv, over the panel's sounder and light. The panel hangs ahead of the breaker, so it still has power. Which tone: nerv and the panel page, not chosen | sounder broken: silent. The robot has been sitting with its ports off for 15 minutes by then |
+  | **2, nerv dead** | **nobody is told today.** The panel gets its 5 V from nerv, so it's dark and silent. The pack's four lights are on its board, inside the chest | at under 0.8 A nothing holds the legs any more, once that's measured. So nothing falls, but nobody is told either |
+  | **3, too hot** | nerv alive: panel sounder and red light from `sit_now` at 48 °C. **nerv dead: nobody is told today** | **the robot may be standing, and then it collapses without warning** |
+
+  - The head's speaker is planned, not built, so it doesn't count here.
+  - **Proposed: a sounder on the pack itself,** driven by the pack's processor, loud enough through the closed chest. It's the only channel that works with nerv dead. On the list in `NEXT_LAYOUT.md`, not decided. **Until it exists and has been heard, ways 2 and 3 have no warning when nerv is dead: only in the overhead support, nobody near.**
+- Whichever way comes first ends it, the other then does nothing. Neither ever switches back on.
+- **Third way: the cut by cell temperature, whatever the robot is doing. At 50 °C, but not in the first 20 s after `sit_now`; from 55 °C at once** (`battery/BMS.md` §5a). **Then the legs lose all power at once. A standing or crouching robot collapses, without holding itself. Nobody may be under it or right beside it.**
 - After any of the three it stays off until a person starts it, with the whole start-up test. The pack stores which way it was.
 - Both new ways are firmware. If the pack's program hangs, only the last one is left, in the AFE.
+- **The blowers can also be off on purpose:** with a cell in the head, "gas" stops them for good (kore and the Coordinator, 2026-12-22, on paper). Then the chest warms up the same way, and the same ways switch the pack off.
+- **Sensing dead blowers besides their speed (rose, 2026-12-22, proposed):** one sensor in the air at the top, under the neck plate between the shoulder motors, 55 °C for a minute; one beside the pack. Up to about 45 °C is expected in normal walking, by hand. The heated-box test sets the real value.
 - **"Sitting" for nerv means all of this, read by itself (nerv, 2026-12-22, not programmed):** its own sitting motion has reached the end; hips, knees and ankles of both legs within 4° of rose's end pose; its tilt sensor is still; for 10 s nothing moves and hardly any current flows; **and the proof: it takes the torque away slowly, and the robot stays put.** Only then do the 15 minutes start. In doubt: not sitting, legs stay powered, loud warning.
 - **Decided (Coordinator, 2026-12-22): the sit has to end in a pose that holds without power and without relying on friction:** by its shape, a hard stop or the floor. rose has it. Friction changes with wear and warmth, so nothing may depend on it. It's measured all the same (today's pose needs about 2 N·m per joint, by simulation), on the bench list with rose and brake.
+  - **Today's pose doesn't meet it (rose, 2026-12-22):** forward and back it rests on end stops, sideways only friction holds it. rose's idea is legs apart until both hips lean on their outer stops, to be simulated with no friction at all. If that fails, it needs a lock or a support.
 - **Until that pose exists:** the legs stay powered, there's a loud warning, and if nobody comes the third way ends it, with a robot that collapses. **So until then only in the overhead support.**
 
 ### Off stays off
@@ -1533,6 +1559,31 @@ Coordinator and audit, 2026-12-22. From the drawing, the settings and TI's manua
 5. **After an AFE reset: FETs off, treated as a trip.** The factory setting does that: `Mfg Status Init` 0x0040, so `FET_EN` is 0 and no FET goes on without a test command. Body diode protection works in that state too, but it needs one FET already on, and both are off (audit).
 6. **One way remains that no time stops: the AFE's body diode protection.** With discharge off, the charge FETs on and enough charging current it switches discharge on by itself, for as long as that current flows (SLUUBY2B, end of 5.2.3.1). Only our own latch holds against it. After a short circuit it can't happen as long as the charge FETs open too: `SCD` in `CHG FET Protections A` (bit 7, on at the factory, 0x98) stays on and is read back. After overcurrent and undervoltage they stay on, so there it takes a charging current from outside. For that nerv's input diode has to have failed: a second fault, not impossible (audit).
 7. **Bench, before anyone is near:** each trip once under load, with the processor running and once stopped. The output must not come back within 5 minutes. If 1 or 2 doesn't work there, it needs hardware.
+
+## When the charge switches open by themselves
+
+For `electronics/BUS_VOLTAGE.md` (brake and audit asked, 2026-12-22). `Q1`–`Q4` let current into the cells. **From the drawing and the planned settings. No HV firmware exists, nothing is simulated or measured.**
+
+| cause | opens at | after | who does it |
+|---|---|---|---|
+| **cells warm** | **over 45 °C, under −10 °C** | the firmware's reading, about 1 s, then 0.5 s of warning over CAN | firmware. The AFE's own backup temperature and delay: **not set for HV yet** (LV: 52 °C) |
+| one cell too full | 4.25 V, really 4.235 to 4.265 V (chip at 0 to 60 °C), 4.225 to 4.275 V outside that | 0.5 s | AFE, without the processor once it's been set up |
+| backup, one cell too full | 4.30 V, really 4.28 to 4.32 V, 4.25 to 4.35 V outside that | 1.8 to 2.2 s | `U2` and its latch, alone. **Opens the discharge side too, stays off** |
+| a cell-sense wire broken | – | about 4 s | `U2`, the same |
+| too much charge current | 25 A (`battery/BMS.md`) | 1 s | **not in the HV settings yet** |
+| short circuit, FETs or chip too hot, processor hung, the pack's 5 V gone | – | short circuit: µs, processor: 20 to 24 s, 5 V: under 1 ms | several, mostly both sides |
+
+`U2` doesn't measure temperature: its input for that sits on a fixed resistor.
+
+- **The common case is a warm pack, not a full one.** Walking is allowed up to 48 °C, but above 45 °C charging is blocked. While the robot draws current the AFE closes the charge switches anyway, to spare their body diodes. When the current turns round it opens them again; TI gives no time, it decides every 250 ms. **So with cells between 45 and 50 °C the pack doesn't hold the voltage down, at any charge level.**
+- **A full pack, by hand, 20 mΩ a cell:** a cell resting at 4.15 V passes 4.25 V from about 5 A inwards. 5 A for 0.5 s is about 130 J. **So one fall with 170 J can just do it,** an aged or cold pack sooner. A short, hard burst is over before the 0.5 s, and then the cells take it.
+- **So don't count on the pack as a clamp.** Healthy, cool and not full it takes energy; nothing guarantees that.
+
+**What 64 to 94 V from outside do then:**
+- **The cells are safe as long as `Q1`–`Q4` hold:** they block the difference, about 44 V with a full pack and 64 V with an empty one, and are rated 100 V. The discharge switches don't help: their body diodes conduct inwards.
+- **`D1` (SMDJ58A) sits right on the pack's output, whatever the switches do.** It starts at 64.4 to 71.2 V and reaches 93.6 V at its rated current. It's made for a pulse of about 1 ms, **not for 170 J.** Then it fails, probably short, as brake writes about nerv's. A short there pulls the pack side down; the pack's own short trip cuts the cells off, and nerv's side has to break its own current. If it fails open, nothing on our side limits the voltage.
+- **Not good for a lasting 94 V: `R78`.** With the discharge side off or on, about 19 mA run from the output through it into `D18`: about 0.4 W in a part for 0.1 W. It burns, most likely open, and then the discharge side stays off. `PACK` and `LD` get about 3 mA and stand it. The other parts on the output haven't been checked for a lasting 94 V, only for a short spike.
+- **Nothing else in the pack takes energy.** The clamps `D21`–`D23` sit on the cells' side, behind the open switches.
 
 ## Backup overvoltage latch
 

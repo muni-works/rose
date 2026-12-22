@@ -59,7 +59,7 @@ RP2350 (PIO CAN) ── isolated CAN (ISO1042) ── classic CAN 2.0B 250 kbit/
 
 | fault | level 1 (AFE + FW, recoverable) | level 2 (HW, permanent) |
 |---|---|---|
-| cell OV | 4.20 V → CHG off (after a regen warning, §5) | lv: 4.30 V → BQ7718 blows the 3-term fuse. hv: 4.30 V, 2 s → BQ77216 latches both FET banks off; the robot loses power |
+| cell OV | lv: 4.20 V, 0.25 s → CHG off. hv: 4.25 V, 0.5 s, because the charger's full setting of 50.4 V is 4.20 V a cell. Regen is told to stop at 4.18 V before that (§5) | lv: 4.30 V → BQ7718 blows the 3-term fuse. hv: 4.30 V, 2 s → BQ77216 latches both FET banks off; the robot loses power |
 | cell UV | 3.0 V at rest → DSG off after a warning (hv: §5a), by hart's own firmware (nerv has none yet, so nothing else holds this limit); AFE opens at 2.53 V without firmware; 2.5 V → ship mode | — |
 | charge OC | 25 A pro / 50 A max for 1 s | MIDI fuse |
 | discharge OC | 28 A / 5 s (really 27.0–29.0 A, 4.9–6.1 s); pro 68 A / 0.4 s, 80 A / 100 ms; max 104 A / 0.4 s, 120 A / 100 ms. hv also has an own stop at an average of 33 A ± 2 over about 3 s, without AFE or processor (drawn, not simulated). **The robot loses power and may fall** | MIDI fuse |
