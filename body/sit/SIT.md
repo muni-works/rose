@@ -56,7 +56,14 @@ Everything varied together: mass 24.5 kg +-8 % (22.5 to 26.5 kg), balance +-20 m
 | only hip roll 3, all others 0.3 | 28 of 105 | 19 to 36 % | 28 | fell back 69 |
 | only ankle roll 3, all others 0.3 | 0 of 105 | 0 to 4 % | 0 | apart 105 |
 
-**The four roll joints decide it.** A friction ring there works if all other joints keep at least 1 N.m.
+Two more cases, with other random starts than the rows above (seeds 921 to 926, and 921 to 923), so compare them only roughly:
+
+| Friction, longer foot | Sits | 95 % range | With an arm on a leg | Main failures |
+|---|---:|---:|---:|---|
+| hip roll and ankle roll 3, all others 0.6 | 200 of 210 | 91 to 97 % | 66 | foot tilted 7, fell back 1 |
+| hip yaw 0.6, all others 2 | 95 of 105 | 83 to 95 % | 1 | apart 5, end pose 5 |
+
+**The four roll joints decide it.** A friction ring there works in the simulation if all other joints keep at least 0.6 N.m. But with 0.6 to 1 N.m in the others, a third to a half of the runs lean an arm on a leg, and that is help nobody should count on. The joints' real friction is still not measured.
 
 | Faults | Sits | 95 % range | Main failures |
 |---|---:|---:|---|
