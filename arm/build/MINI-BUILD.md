@@ -207,8 +207,12 @@ For test 1 in `electronics/brake/BENCH.md`, which can't run without it. On paper
 
 - **The torque stays inside:** housing, six M3, frame, lever, output. The posts only carry the weight. Works in both directions, with 0.7° of play each way.
 - **Calculated for 28 N·m,** twice the RS00's peak: 350 N at each end of the lever, about 33 MPa in the lever where it meets its round middle. 350 N on each of the six output screws and 190 N on each housing screw. The output screws bend a little in the soft disc, about 350 MPa with friction and tightening not counted, so 12.9 screws.
-- **Hardly any heat leaves through it:** frame, lever and disc are glass-fibre epoxy (G10). By estimate the frame costs the metal plate about a tenth of its cooling. What leaves through the lever isn't calculated in detail, a few percent.
-- **The metal plate is a stand-in:** 90 × 85 × 3.2 mm aluminium. 90 × 85 is RobStride's own test plate, the thickness is my guess. Rose gives the ankle's real mounting. It carries no torque worth mentioning, so it can be swapped without changing the rest. If the ankle holds the motor by its back, the plate goes there and the frame stays in front.
+- **Hardly any heat leaves through it:** frame, lever and disc are glass-fibre epoxy (G10). By estimate the frame costs the large metal plate about a tenth of its cooling, the small one about a seventh. So the motor gets a little warmer than on the bare plate. What leaves through the lever isn't calculated in detail, a few percent.
+- **Two metal plates to swap, both 3 mm aluminium, both stand-ins.** The ankle's mounting isn't decided; rose plans to hold the motor by its front, both ankle motors on one shin.
+  - **90 × 85:** RobStride's own test plate, the good case.
+  - **60 × 60:** rose's guess at one motor's share. If the motor stays cool enough on this one, the shin's size doesn't matter for heat. If only on the large one, rose knows how much metal the shin needs.
+  - **Write the plate's size next to every result.** Neither one shows the heat that comes from the knee motor and the second ankle motor.
+  - They only pass the torque from housing to frame through their screw holes, so another size changes nothing else.
 - **Measure first:** depth of the threads in the motor's front (5.5 mm in RobStride's STEP, not on the drawing) and at the output (5 mm). Screws reach 4.2 and 2.5 mm in as drawn. Ready-made lengths may need a washer; the output's limit is 3.5 mm.
 - **Always push the same way, and log the position.** One degree at the output is 140° electrical (28 poles, 10:1), so a small shift puts the load on another phase, and the hottest one changes.
 
@@ -217,7 +221,7 @@ For test 1 in `electronics/brake/BENCH.md`, which can't run without it. On paper
 | frame, G10, 132 × 70 × 12.7 | milled: slot, 12 holes, six of them sunk |
 | lever, G10, 92 long, 9.5 thick | milled, six holes, sunk |
 | disc, G10, 34 across, 4 thick | milled or turned, six holes |
-| plate, aluminium, size from rose | sawn, bored, eight holes |
+| two plates, aluminium, 90 × 85 × 3 and 60 × 60 × 3 | sawn, bored, eight holes each |
 | cover, polycarbonate, 132 × 70 × 3 | sawn, four holes |
 | posts, wood; four strips of hard urethane, 1.5 thick | by hand |
 

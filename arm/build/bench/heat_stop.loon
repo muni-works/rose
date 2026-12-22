@@ -4,11 +4,11 @@
 ; The lever sits in a slot of the frame. Motor housing -> six M3 -> frame -> lever -> output: the torque never leaves these parts.
 ; Frame, lever and disc are glass-fibre epoxy (G10), so hardly any heat leaves through them. Only heat-plate cools the motor.
 [use shared.robstride [holes ring-pts]]
-[let th  3.2]                    ; heat-plate's thickness, STAND-IN until rose gives the ankle's real mounting
-[let hx 45.0] [let hy 42.5]      ; heat-plate 90 x 85, RobStride's own test plate, STAND-IN as well
+[let th  3.0]                    ; both heat plates' thickness. STAND-INS: the ankle's mounting isn't decided (rose, 2026-12-22)
+[let hx 45.0] [let hy 42.5]      ; large one 90 x 85, RobStride's own test plate
 [let ts 12.7]                    ; frame
 [let zs [+ th ts]]               ; frame's front
-[let zl [+ th 1.8]]              ; lever's underside
+[let zl [+ th 2.0]]              ; lever's underside
 [let zt [+ zl 9.5]]              ; lever's top
 ; the lever lies between two housing screws, so the RS00's patterns are turned by -30 degrees here
 [let front [ring-pts 6 25.0 -30.0 60.0]]
@@ -19,8 +19,11 @@
 [let cz [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 128]]]]
 [let corners [fn [d z0 z1] [holes #[#[56.0 27.0] #[-56.0 27.0] #[56.0 -27.0] #[-56.0 -27.0]] d z0 [- z1 z0]]]]
 
-[let heat-plate [difference [union [cz 18.5 -1.0 [+ th 1.0]] [union [holes front 3.4 -1.0 [+ th 2.0]] [holes loc 3.0 -1.0 [+ th 2.0]]]]
-                            [bx [- 0.0 hx] [- 0.0 hy] 0.0 hx hy th]]]
+[let heat-pl [fn [hx hy] [difference [union [cz 18.5 -1.0 [+ th 1.0]] [union [holes front 3.4 -1.0 [+ th 2.0]] [holes loc 3.0 -1.0 [+ th 2.0]]]]
+                            [bx [- 0.0 hx] [- 0.0 hy] 0.0 hx hy th]]]]
+[let heat-plate [heat-pl hx hy]]
+; small one 60 x 60, rose's guess at one ankle motor's share of the shin. Swapped for the large one
+[let heat-plate-small [heat-pl 30.0 30.0]]
 ; frame: bore for the lever's middle, slot for its arms, six M3 heads sunk 6.5
 [let frame [difference [union [union [cz 20.0 [- th 1.0] [+ zs 1.0]] [bx -48.0 -8.0 [- th 1.0] 48.0 8.0 [+ zs 1.0]]]
                               [union [union [holes front 3.4 [- th 1.0] [+ ts 2.0]] [holes front 6.5 [- zs 6.5] 10.0]]
