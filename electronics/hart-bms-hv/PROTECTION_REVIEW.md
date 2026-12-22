@@ -843,6 +843,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 - **Space:** parts now cover about 58 % of both sides of a 63 × 24 mm board, 50 % before.
 - **Pass:** 0.7 of the safe area or less for the worst single part, every pin inside its limits, and again with a second short 1 s later. Fuses don't count.
 - **The layout may start as far as the short is concerned.** It waits for the final plug and the precharge parts.
+- **For the new layout: every power net's copper areas are drawn in the loon** (Coordinator's rule, from audit, 2026-12-22). The committed board has 10 that exist only there: `B_NEG` (front and back), `B_FUSED`, `B_PROT`, `FET_MID`, `VBAT_OUT` (two), `CHG_VSYS`, `CHG_SW1`, `CHG_SW2`. The new board has to pass `shared/copper-check`. `CHG_BAT` and the other power nets in the loon's list need the same look.
 
 **HV pro, fails.** With one whole 15 µs step of extra AFE delay, multisim gets 0.56 to 0.69 at 84 mΩ, but 0.79 to **0.81 at 70 mΩ, against a limit of 0.7**. The 84 mΩ comes from the P50B's *typical* 6.5 mΩ, and no maker gives a minimum. With cells 20 % better it is about 68 mΩ, so 70 mΩ is the case that counts. **Blocks an order.**
 - **A shorter filter doesn't help (multisim, `f2218688`).** Worst share over 0.3 to 2 µH at 85 °C:
