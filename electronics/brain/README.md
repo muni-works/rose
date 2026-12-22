@@ -1,5 +1,7 @@
 # brain
 
+> **Superseded by [nogn](../nogn/SPEC.md); kept for reference.** nogn is the brain (Cam's decision of 2026-12-18, recorded in [`nerv/SPEC.md`](../nerv/SPEC.md)). Don't delete this folder: kore reuses its power tree, and the footprints and scripts it shares with `limb-controller/` are still needed.
+>
 > **Unrouted. Do not order.** None of the boards in this folder is finished. KiCad 10.0.9 with zones refilled, 2026-12-22:
 >
 > | board | unconnected | shorts | clearance errors |
