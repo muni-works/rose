@@ -652,6 +652,7 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 - **At most 14.5 A per leg for 2 s** (nerv's port trips), so both legs have to carry about the same.
 - **At most 4 s above 26 A.** Our slow trip can start at 27 A and opens after 4.9 s at the earliest, so a rise that takes longer has to stay under 26 A.
 - **Walking, 1,300 W for 1 s, with 33 V at the input:** 39.6 V new and 43.0 V aged, 40.5 and 44.4 V with the 15 %. The table above gives 38.7 and 42.2 V, because it lets the pack fall to 32.4 V, leaves out the lead and has no margin. **Proposed to the Coordinator: the values with the 15 %.**
+- **nerv's breaker limits walking too (nerv, calculated):** a full second at 1,300 W only fits with about 43 V or more under load at the robot's input. Below that the robot may draw more than 29 A through the breaker for at most 0.3 s, until the breaker waits longer. So the 1,300 W are a reserve in the pack, not something the robot can use for a second today.
 - **Our other trips aren't in the way:** 29 to 59 A opens after 4.9 to 6.1 s, undervoltage at 30.4 V. nerv wants a new transistor before it gives its breaker a longer delay.
 
 **Warming the mini's pack before walking.** Calculated from 0 °C surroundings, with about 1.2 kJ/K for the pack (1.2 kg) and 0.75 W/K lost to the frame. The energy comes from the pack.
