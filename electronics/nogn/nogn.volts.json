@@ -103,8 +103,8 @@
   "CUT_GH": {"high":10.5,"fault":12,"why":"behind D72 and D73: D72 keeps at least 1 V, where it only leaks 5 uA; D72 shorted"},
   "CUT_HOLD": {"high":11.5,"fault":12,"why":"D71 holds the rail, 10.6 V at 25 C and up to 11.5 hot; R1151 or R1152 shorted: warmer, 12 V. D71 open: up to 46 V, U57 and Q81 die, the start test finds it. Not in this number"},
   "CUT_OUT": {"high":11.5,"fault":12,"why":"D71 holds the rail, 10.6 V at 25 C and up to 11.5 hot; R1151 or R1152 shorted: warmer, 12 V. D71 open: up to 46 V, U57 and Q81 die, the start test finds it. Not in this number"},
-  "CUT_REF07": {"high":2.4,"fault":10.6,"why":"divider from the rail; one part open"},
-  "CUT_REF2": {"high":2.4,"fault":10.6,"why":"divider from the rail; one part open"},
+  "CUT_REF07": {"high":2.4,"fault":12,"why":"divider from the rail; one part open"},
+  "CUT_REF2": {"high":2.4,"fault":12,"why":"divider from the rail; one part open"},
   "CUT_REF6": {"high":11.5,"fault":12,"why":"D71 holds the rail, 10.6 V at 25 C and up to 11.5 hot; R1151 or R1152 shorted: warmer, 12 V. D71 open: up to 46 V, U57 and Q81 die, the start test finds it. Not in this number"},
   "CUT_SEAT": {"high":3.4,"fault":54,"why":"SEAT2 behind 1k, 48 V on the neighbouring contact"},
   "CUT_T": {"high":11.5,"fault":12,"why":"D71 holds the rail, 10.6 V at 25 C and up to 11.5 hot; R1151 or R1152 shorted: warmer, 12 V. D71 open: up to 46 V, U57 and Q81 die, the start test finds it. Not in this number"},
@@ -587,7 +587,11 @@
    "shorted": 6.3
   },
   "hottest": 85,
-  "why": "keeps Q77 off until the output is 3.3 V up. R1167 shorted: only R1151 and R1152 hold it, 58 V, everything behind it at ground"
+  "why": "keeps Q77 off until the output is 3.3 V up. R1167 shorted: only R1151 and R1152 hold it, 58 V, everything behind it at ground",
+  "signed": {
+   "by": "loon-sot",
+   "print": "0a144c38a71c"
+  }
  }
 ],
  "leaks": {
