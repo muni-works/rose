@@ -24,7 +24,7 @@ It passes only with nothing wrong and nothing open.
 
 - **Classes in the board file come first.** If the `.kicad_pcb` has any `net_class`, KiCad 10.0.9 ignores the classes in the `.kicad_pro`. They're gone once KiCad saves the board, and then the project's count. So both have to be right.
 - **The limits** (smallest clearance, track, hole and ring, copper to edge, hole to hole) come from the `.kicad_pro`, unless the board's `setup` has old ones such as `trace_min`. With even one there, KiCad ignores all of the project's. That's wrong here.
-- **Rules in the `.kicad_dru` win over the classes.** One that switches a distance off is wrong. One that allows less than the widest class is open, for a person to read.
+- **Rules in the `.kicad_dru` win over the classes.** One that switches a distance off is wrong. One that allows less than the widest class, or than the bare pads of any high-voltage net here need (0.5 or 0.4 mm), is open for a person to read. The check doesn't work out a rule's condition, so that can also hit a rule for tracks or inner layers.
 
 **Only the Loon is the source, never the project file.** A script or a save in KiCad can write a new project file without the classes, whichever program made the board. So run the check on every board, and again after every save.
 
@@ -62,6 +62,7 @@ Working rule, decided by the coordinator on 2026-12-22, for nets that can reach 
     (constraint clearance (min 0.5mm)))
   ```
 - **A chip with pads closer than that needs its own rule and a signed reason per part:** the maker's rating and land pattern, the solder mask between the pads, dirt and moisture.
+- **What counts is the voltage between the two pads,** as in the table, not the one to ground. The two pads of a gate resistor may be a few volts apart on a net at 50 V. Then a rule per group may allow less, signed with the largest difference a single fault can put there: over 50 V 0.5 mm, 31 to 50 V 0.4 mm, 16 to 30 V 0.25 mm. Such a rule names its parts and only covers their own two pads (`A.Parent == B.Parent`), or it lists both nets.
 - **A rule that allows less,** for such a chip or for inner layers, is open until it's signed by name: `"less": { "U3 pads": { "by": "name", "why": "" } }`.
 - **Bare outer copper isn't checked.** Where the mask is left open over tracks or areas, a person has to measure the 0.64 mm.
 
