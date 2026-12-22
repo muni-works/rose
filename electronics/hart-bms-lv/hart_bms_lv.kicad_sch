@@ -12918,7 +12918,7 @@
 					)
 				)
 			)
-			(property "Value" "10n 50V X7R"
+			(property "Value" "4.7n 50V X7R"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -13132,7 +13132,7 @@
 					)
 				)
 			)
-			(property "Value" "47n 25V X7R"
+			(property "Value" "22n 25V X7R"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -38087,7 +38087,7 @@
 				)
 			)
 		)
-		(property "Value" "10n 50V X7R"
+		(property "Value" "4.7n 50V X7R"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -38183,7 +38183,7 @@
 				)
 			)
 		)
-		(property "Value" "47n 25V X7R"
+		(property "Value" "22n 25V X7R"
 			(at 0 -3.81 0)
 			(effects
 				(font

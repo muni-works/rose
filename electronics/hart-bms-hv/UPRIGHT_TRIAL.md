@@ -47,6 +47,13 @@ That leaves about 4 mm for the plate against hot gas, insulation and the heat pa
 
 **How it was done:** large parts by hand, the rest by a program that shortens the connections, outlines from the footprints of KiCad 10.0.9, 0.2 mm between outlines. The two bars are cut to length. Two starts out of six gave a placement without overlaps, the other four had one or two parts overlapping. The four large leads leave less spare room than the first version had.
 
+## How the board lies in the chest (rose's proposal, agreed on paper)
+
+- **Flat, below the upright cells, parts facing down,** the edge with button and lights towards the robot's back. Then `J5` and `J3` are at the robot's left, where the pack's plug is. "Left" and "right" elsewhere in this file mean looking at the parts.
+- **Heat:** the back of the board, and with it the empty window behind the transistors, then faces the cells. **No heat pad there:** it would warm the cells. At 11 A it's about 0.3 W, at 30 A 2.2 W for seconds. If anything is needed, a soft pad from the tops of the four transistors to the metal floor. Insulation between floor and parts everywhere else.
+- **Both cell leads come down through the plate,** plus at the robot's right, minus at the left, both near the front edge (13 to 14 mm from the board's front edge). The plate has to be tight around them. rose shows where they pass between the cells.
+- **Button, lights and debug plug behind a tight cover** in the back of the case, reached with the pack pulled out or the skin off.
+
 ## The big robot's pack: parked
 
 This board can't carry it. It would need: four more transistors (`Q3`, `Q4`, `Q7`, `Q8`) with their gate resistors, longer bars, lugs or thicker leads for 60 to 100 A, about 30 × 28 mm more on the front, and its own short-circuit runs. The 110 × 66 mm board in the loon was meant for both.

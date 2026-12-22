@@ -1658,22 +1658,36 @@ In the loon, not simulated or built.
     - **Circuit:** each edge pumps a little charge through `R83`, `C71`, `C72`, `D36` and `D37` into `C68`. `U9` (TPS3700), two comparators with their own 0.4 V reference, holds `Q15` off while `C68` stands above 1.0 V. Without pulses `C68` runs empty through `R79` and `R84`, `U9` lets go, and `Q15` pulls both gates down through `R74` and `R75`, 2 mA each against the AFE's 0.1 mA. `Q17` holds it from the cells until the heartbeat is back.
     - **`U9` lives on the pack,** 1.8 to 18 V through `R86` and `C73`, not on the 3.3 V. With no supply its output is open, so the FETs go off (TI SBVS187G).
     - **What starts `Q15` is the live output, not the gates:** through `R72` and `R82` from `VBAT_OUT`, from about 2.6 V up, about 3 V with 0.5 µA of leakage at its gate. In normal running nothing of it loads the gates.
-    - **How long after the last pulse: 0.23 to 0.6 s,** by hand, with the diodes, `C68` (10 %, X7R over temperature), the resistors and TI's threshold all at their limits.
+    - **How long after the last pulse: 0.20 to 0.6 s,** by hand (was 0.23; `U10`'s leakage on the same line takes 0.03 s, audit), with the diodes, `C68` (10 %, X7R over temperature), the resistors and TI's threshold all at their limits.
     - **Gate check for half-on FETs (`D39`, `Q19`, `U9`'s second comparator):** it measures `Q2`'s own gate against the output. TI promises 8 V. If it's less than 2.5 to 6 V (audit; `D39` leaks before its 3 V), `U9` shuts out the heartbeat and the FETs are off within about 10 ms (`C75` and `R88`, about 3 ms of it). **Between 2.5 and 4 V `Q2` could be half on unseen:** multisim runs the heat there. If that's too hot: a P-FET with a tighter threshold and a higher zener. The reason doesn't matter: a sagging AFE supply or a worn-out gate drive inside `U1`. It replaces the second version's look at the AFE's supply.
       - **A load step, a motor start or a sagging pack can't set it off by hand,** because it measures against the output itself, which moves with them. A short can: then off is right. multisim checks all four.
       - **It loads the gate with about 10 µA.** Whether `U1`'s pump carries that easily is for multisim.
-      - **`GATE_ARM` for switching on:** the gate is still low then, so the check would lock itself out. A rising edge on that pin charges `C75` through `R89`, `C74` and `D40` (BAV199). The grace lasts about 3 ms after the pin falls again, and about 17 ms at most if it stays high (by hand). A falling edge does nothing, and `U9`'s pin 3 never goes below 0 V. multisim sets `C74` and `C75`.
+      - **`GATE_ARM` for switching on:** the gate is still low then, so the check would lock itself out. A rising edge on that pin charges `C75` through `R89`, `C74` and `D40` (BAV199). The grace lasts 1.3 to 2.0 ms after a short pulse and 7 to 11 ms if the pin stays high (audit, by hand, with `C75` 4.7 nF and `C74` 22 nF). A falling edge does nothing, and `U9`'s pin 3 never goes below 0 V. multisim sets `C74` and `C75`.
       - **`Q1`'s gate has the same check of its own (drawn 2026-12-22, not simulated, not audited):** `D41`, `Q20` and a second TPS3700, `U10`. It measures `Q1`'s gate against `B_PROT` and pulls the heartbeat's input down (`SUP_HD`) if it stands less than 2.5 to 6 V above. By hand about 10 ms, against limits of 0.22 s at 8 A and 37 ms at 20 A. Before, only the firmware saw it, after 0.6 s.
         - **`Q1` off with the output live can be right** (a cell full, too hot, too cold). So it has its own quiet pin, `CHG_ARM` (processor pin 16), through `R94`, `C77` and `D42`. `Q2`'s check never gets quieted by it.
-        - **While the pack gives current `Q1` has to be on anyway:** the AFE closes it by itself to protect its body diode. So quieting is only allowed while the AFE says `Q1` is off and less than 1 A flows out. Whether the AFE closes it faster than the check acts when a load comes: **for multisim and the bench,** otherwise the head goes dark at that moment.
+        - **While the pack gives current `Q1` has to be on anyway:** the AFE closes it by itself to protect its body diode. TI gives no time for that in normal running, asleep it looks every 12 ms. The rule below gives it 100 ms. **Bench:** load steps of 1, 3 and 8 A with `Q1` off, awake and asleep, scope on `CHG_G` (audit).
         - It loads the gate drive with another 10 µA or so. multisim: do both together still leave 8 V?
         - 13 parts. `U10`'s other half isn't used, input on ground. Another 6 µA all the time, 13 at most, on top of the storage table.
-        - *Proposed for `Q2` in the same run:* `C75` 4.7 nF and `C74` 22 nF, for under 5 ms. Not drawn.
+        - **`Q2`'s check is faster now:** `C75` 4.7 nF and `C74` 22 nF, drawn 2026-12-22, agreed by audit on paper. `Q1`'s keeps 10 and 47 nF, the slower time helps there. By hand (audit):
+
+          | time until it acts | `Q1`'s check | `Q2`'s check |
+          |---|---|---|
+          | gate falls, no pulses | 0.7 to 2.0 ms | 0.3 to 0.9 ms |
+          | after a short pulse | 2.7 to 4.3 ms | 1.3 to 2.0 ms |
+          | pin stays high | 15.6 to 24.4 ms | 7.3 to 11.4 ms |
+
+          The 4 ms at 20 A are met, except with the pin stuck high.
     - **Rules for the firmware:**
-      - One edge in each pass of the main loop (1 ms), and only after the checks have run. **Lowest rate: 400 edges a second.** Below that it isn't sure to hold. Never from a timer, PWM, PIO or DMA.
+      - One edge in each pass of the main loop (1 ms), and only after the checks have run. **Lowest rate: 500 edges a second** (400 before `U10`). Below that it isn't sure to hold. Never from a timer, PWM, PIO or DMA.
       - **After any start: no edge on `HEARTBEAT` before the checks have run,** and setting the pin high for the test counts as an edge.
       - `GATE_ARM`: rising edges only during the start-up test and just before switching on, then low. Otherwise low and still.
-      - `CHG_ARM`: the same, and also every 2 ms while `Q1` is off on purpose. The firmware reads that from the AFE's FET status and from the reason (cell full, too hot, too cold), both not older than 0.3 s. More than 1 A out, or no reason: no edge.
+      - **`CHG_ARM` (rule rewritten after audit, 2026-12-22; the first one would have switched the head off on a full cell):** the same during the start-up test and just before switching on. While `Q1` is off on purpose, a rising edge every 1 ms, low and high again in the same pass, with these rules:
+        1. **The pulses start before `Q1` opens.** The firmware opens it itself through `AFE_CFETOFF`, after the first pulse, at limits a little under the AFE's: 30 mV per cell, 2 K, 0.3 A. As a second way it reads the AFE's early warning: TI's `Safety Alert` is set when a limit is crossed, the trip only follows after the set delay (reference manual SLUUBY2, charge overcurrent and cell overvoltage tables). So those delays have to be 250 ms or more, and the alert has to be on the `AFE_ALERT` pin.
+        2. They go on for as long as the reason stands, also while the status says "on" for a moment.
+        3. They end when more than 1 A has flowed out for 100 ms and `Q1` is still off. Not at the first reading, or the check can beat the AFE.
+        4. Readings no older than one loop, 63 ms, and current from the AFE's fast reading (CC2). Then it's 0.17 to 0.19 s until the FETs are off, under the 0.22 s at 8 A.
+        - **At 20 A (37 ms) it isn't fast enough while `Q1` is off on purpose.** The head draws 8.6 A at most.
+        - If the AFE opens `Q1` for a reason the firmware didn't see coming, the head goes dark. That's the safe side.
       - **Before the FETs close: set the AFE's gate supply to 11 V and read it back** (audit). With 5.5 V TI only promises 3.5 to 4.5 V of gate drive, and asleep with "source follower" none. Either would trip the gate check.
       - If `SUP_SENSE_N` goes low, stop the heartbeat at once and store the reason. The output only comes back through the whole start-up test and precharge.
       - **Restarts (Coordinator):** the head comes back by itself only after the start-up checks have passed. **After three restarts without 10 minutes of clean running in between, it stays off until somebody presses the button.** No heartbeat at all from then on. The count sits in flash, is raised at each start before the first edge, and is cleared by 10 minutes of clean running or the button. That needs no clock, and it survives a lost supply. A normal switch-off and wake-up doesn't count. The 10 minutes are our choice.
@@ -1689,16 +1703,16 @@ In the loon, not simulated or built.
         - A half-open `Q1` that drops less than the limit isn't seen: up to about 1.6 W at 8 A, 4.6 W at 20 A. `TH1` has to see that. The 15 mΩ is set again for the real board.
         - It also sees `Q2`, slower than the gate check. If `U1` doesn't answer at all, the heartbeat stops anyway.
       - **Going to sleep:** output under 1 V, pins still, `SUP_SENSE_N` has to be high. If it's low: pulse both pins until it's high, stop, look again after 1 s, three tries. If it stays low, store the fault and shut down anyway, because staying awake drains far more; the pack then has about a month. **Needs its own firmware test (Coordinator),** with the pin low at the start, on the second look, and for good.
-      - No flash erase while the output is live, or it has to be shorter than 0.23 s together with everything else.
-      - A restart of the processor has to be shorter than 0.23 s, or it cuts the head off. Accepted, that's the safe side (Coordinator). A restart through the reset line takes 120 to 280 ms by itself, so it usually cuts the head off. Not measured.
+      - No flash erase while the output is live, or it has to be shorter than 0.20 s together with everything else.
+      - A restart of the processor has to be shorter than 0.20 s, or it cuts the head off. Accepted, that's the safe side (Coordinator). A restart through the reset line takes 120 to 280 ms by itself, so it usually cuts the head off. Not measured.
     - **Start-up test, before the head draws anything.** `Q2` is off throughout. Any step that fails: no start. Not written yet, and whether the AFE can precharge this board that way isn't checked.
       1. Output at 0 V, pins still: `SUP_SENSE_N` has to be high. If it's low, `Q15` is still held: pulse both pins until it's high, stop, wait 1 s so `C68` runs empty, start again. This is after the checks, never before.
       2. Precharge, pins still: `SUP_SENSE_N` has to go low and stay low.
-      3. Heartbeat, and a rising edge on `GATE_ARM` every 2 ms: it has to go high.
+      3. Heartbeat, and a rising edge on `GATE_ARM` and `CHG_ARM` every 1 ms, low and high again in the same pass: it has to go high.
       4. Heartbeat goes on, `GATE_ARM` stops, once high and once low: it has to go low within 10 ms with the pin low and 30 ms with it high, because `Q2`'s gate really is low. That tests the gate check.
-      5. Both again until it's high, then only the heartbeat stops: measure the time until it's low. 0.2 to 0.7 s, or no start. The firmware also compares it with the board's first value.
+      5. Both again until it's high, then only the heartbeat stops: measure the time until it's low. 0.17 to 0.7 s, or no start. The firmware also compares it with the board's first value.
       4b. The same with `CHG_ARM` alone stopped while `GATE_ARM` goes on, `Q1` off: it has to go low within the same times. **In step 4 `CHG_ARM` goes on, so each check has to pull it low by itself.** If one doesn't: no start.
-      6. Both again, last rising edge on `GATE_ARM`, `Q2` on, pin low 3 ms later: `SUP_SENSE_N` has to stay high.
+      6. Both again, `Q1` and `Q2` on, both read back as on, then the last rising edge on `GATE_ARM` and `CHG_ARM`, both pins low 1 ms later: `SUP_SENSE_N` has to stay high. `CHG_ARM` never stops before `Q1` is on.
     - **One part or the pin fails** (by reading the circuit). "Test" is the start-up test, "hand check" is at the first build and **at every battery service**:
 
       | what | open | shorted |
@@ -1739,6 +1753,7 @@ In the loon, not simulated or built.
       |---|---|---|
       | `U10` | pin 1 or pin 3: **this check gone or unsure; test, step 4b.** Supply or ground: the same | pin 1 to ground: FETs off. Supply to ground: FETs off, `U9` loses its supply too |
       | `U10`, pins 4–5 bridged | – | pin 4 is on ground, so `SUP_VDD` goes to ground through `R86`: FETs off |
+      | **`U10` broken inside, its supply on pin 1** | – | **up to the pack's voltage on `SUP_HD` through `R86`: the heartbeat looks alive for good, and `U9`'s pin 4 gets more than its 7 V. Test, step 5, at the next start, not before** (audit) |
       | `C78` | harmless | FETs off |
       | `CHG_ARM` keeps pulsing | **`Q1`'s check asleep.** Only by a program that pulses it wrongly and still makes the heartbeat. `Q2`'s stays awake | – |
 
@@ -1751,7 +1766,7 @@ In the loon, not simulated or built.
       | only `Q1`'s gate low, 8 A | 0.45 s | **0.22 s** |
       | the same, 20 A | 74 ms | **37 ms** |
 
-      - **Not met:** the gate check's 10 ms is enough at 8 A, not at 20 A. The heartbeat alone (0.23 to 0.6 s) is too late everywhere. The firmware's look at `Q1` (0.6 s) is too late too. **For `Q1`'s driver alone there's now a check in hardware, about 10 ms by hand; open until audit and multisim have been through it.**
+      - **Not met:** the gate check's 10 ms is enough at 8 A, not at 20 A. The heartbeat alone (0.20 to 0.6 s) is too late everywhere. The firmware's look at `Q1` (0.6 s) is too late too. **For `Q1`'s driver alone there's now a check in hardware, about 10 ms by hand; open until audit and multisim have been through it.**
       - **On hold (Coordinator):** nothing gets reworked until it's decided whether the head keeps cells, see `battery/HEAD_BATTERY_OPTIONS.md`.
     - **Storage:** off, the AFE pulls the output to 0 V through 80 kΩ, so nothing starts. `U9` draws 6 µA from the cells all the time, 13 at most; it's in the table under "Storage". The firmware may only shut down once the output is under 1 V. If `Q15` is set anyway, for example with the head's supply still on the plug, or through leakage in `Q17` (audit: about 0.4 µA is enough; its sheet says 0.05 µA at 25 °C and 50 µA at 100 °C), that draws about 30 µA more until the next wake-up. The FETs are off then anyway.
     - **To measure on the bench:** the time after the last pulse, cold and warm, and the gate voltage at which the gate check acts.

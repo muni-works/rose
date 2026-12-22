@@ -162,7 +162,7 @@ The pack never surprises the bus.
     | current | 24.9 / 25.0 A | 27.1 / 27.5 A |
     | 30.7 V reached at | 45 / 38 A | 33 / 29 A |
 
-    **900 W for 0.2 s, the new limit:** set B aged ends at 30.7 V and 29.3 A, new at 31.4 V. **No margin left there;** with set B the head's own cells carry a dip like that, which is why it's allowed. Set A stays at 33.9 V or more. **Both arms jamming during the sit without lowered arm limits (rose: 36.2 A, 1,160 W) doesn't fit:** 26.6 V with set B aged. So nerv lowers the arms' torque limits at the start of the sit and reads them back, 10 to 20 ms (nerv). Then it's about 23.6 A at 32 V. lymb: with the lower limits the arms still get down in 3 to 6 s, simulated.
+    **900 W for 0.2 s, the new limit:** set B aged ends at 30.7 V and 29.3 A, new at 31.4 V. **No margin left there;** with set B the head's own cells carry a dip like that, which is why it's allowed. Set A stays at 33.9 V or more. **Both arms jamming during the sit without lowered arm limits (rose: 36.2 A, 1,160 W) doesn't fit:** 26.6 V with set B aged. So nerv lowers the arms' torque limits at the start of the sit and reads them back, 10 to 20 ms (nerv). Then it's between 23.6 A (nerv, 755 W) and 27.7 A (rose's worst case, 887 W) at 32 V. The 900 W stay the limit. lymb: with the lower limits the arms still get down in 3 to 6 s, simulated.
 
     **nerv accepts 30.7 V for 0.2 s only with charged cells in the head** (2026-12-22): the head's 48 V switch is at its edge there. Cells empty or missing: 35 V, set A.
 
@@ -188,20 +188,24 @@ The pack never surprises the bus.
 
 **Open before the robot walks freely (Coordinator, 2026-12-22): the whole robot off instead of one limb**
 - Accepted only while it hangs from its overhead support. nerv opens a limb's port before the pack's earliest trip where it can.
-- **What's left with the planned 35 A stop:** a faulty limb that pulls the total over 31 A. By hand, from 26 A before:
+- **How long the pack holds at the least with the planned 35 A stop,** by hand:
 
-  | total | the pack may open from | nerv's port takes up to 2.4 s |
-  |---|---|---|
-  | 27 to 31 A | 4.9 s | in time |
-  | 33 A | 2.9 s | in time |
-  | 34 A | 2.3 s | **may be too late** |
-  | 36 A | 1.6 s | **may be too late** |
-  | 40 A | 1.0 s | **may be too late** |
-  | 55 A | 0.44 s | **may be too late** |
+  | total | from 11 A before, walking | from 18 A | from 26 A |
+  |---|---|---|---|
+  | 33 A | 5.5 s | 4.6 s | 2.9 s |
+  | 36 A | 3.7 s | 2.9 s | 1.6 s |
+  | 40 A | 2.7 s | 2.1 s | 1.0 s |
+  | 45 A | 2.0 s | 1.5 s | 0.7 s |
+  | 55 A | 1.4 s | 1.0 s | 0.44 s |
 
-  **So from about 34 A up.** From 11 A before, walking, the pack waits 2.8 s at 40 A and 1.4 s at 55. How long nerv's port really takes at each current is nerv's to add; the 2.4 s is its worst case.
-- **Two stumbles of 55 A within 3 s, starting from 26 A, trip the pack.** How often that happens in rose's simulation: *asked, number goes here.*
-- **The arms' torque limits have to go down before anything moves.** The Coordinator wants that as a check in nerv's start-up: no confirmed lowering, no start. nerv plans to write and read them back at the start of the sit; the legs don't wait for it. lymb proposes that the low limits always apply. **To settle between them.**
+  From 27 A up the AFE opens after 4.9 s at the least.
+- **nerv shortens its limb ports from 2.4 to 1.1 s at most** (planned, one capacitor; not drawn). A port only counts for one limb over 14.9 to 16.5 A. **So one faulty limb is off first up to about 39 A in all, from 26 A before;** from walking up to 55 A.
+- **What's left open:**
+  - from about 39 A in all the pack or nerv's input breaker (0.44 s at the least, from about 30 to 34 A behind it) can go first;
+  - several limbs together, each under 15 A: no port opens at any total. Only the firmware's torque limits help;
+  - nerv's ports can't get faster, a stumble of 0.3 s has to pass.
+- **Two stumbles of 55 A within 3 s, starting from 26 A, trip the pack.** rose: **stumble guessed, frequency unknown, needs the walking simulation and tests in the support.** Getting up and sitting stay at 22 A or less in all of rose's runs.
+- **The arms' torque limits have to go down before anything moves.** nerv writes the low limits before every enable and reads them back: **no match, no start.** lymb and nerv propose that they always stay low; the Coordinator decides.
 
 ## 6. CAN protocol (hart-can v0)
 

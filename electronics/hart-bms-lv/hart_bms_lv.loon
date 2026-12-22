@@ -205,7 +205,7 @@
 ;; ---- Heartbeat gone: both FETs go off without the processor or the AFE (Coordinator, 2026-12-22). NOT SIMULATED, values are for multisim to set.
 ;; The processor turns HEARTBEAT over once in every pass of its main loop (1 ms), after the checks have run. Never from a timer, PWM, PIO or DMA. Each edge
 ;; pumps a little charge into C68. U9 compares that with its own 0.4 V reference and holds Q15 off while SUP_H is over 1.0 V. A pin that stands still, high,
-;; low or open, lets C68 run empty: 0.23 to 0.6 s by hand, everything in. It needs at least 400 edges a second to stay up. A restart of the processor has to be shorter, or it cuts the head off.
+;; low or open, lets C68 run empty: 0.20 to 0.6 s by hand, everything in. It needs at least 500 edges a second to stay up. A restart of the processor has to be shorter, or it cuts the head off.
 ;; U9 lives on the pack (1.8 to 18 V), not on the 3.3 V, and lets go of Q15 if its own supply is missing.
 ;; Then the live output itself turns Q15 on through R72 and R82. It doesn't matter how high the gates stand. In normal running nothing hangs on the gates.
 ;; Q17 keeps Q15 on from the cells until the heartbeat is back.
@@ -252,7 +252,7 @@
 ;; Half-on FETs (Coordinator, 2026-12-22): a gate that stands too low, whatever the reason, makes Q2 hot. Q19 conducts while the discharge gate is 2.5 to 6 V or more
 ;; above the output (TI promises 8 V), and U9's other comparator then leaves the heartbeat alone. If not, it pulls the heartbeat's input down, and with the output
 ;; live the FETs go off within about 10 ms. It measures against the output itself, so a load step or a sagging pack can't set it off.
-;; After a trip the gate is low, so this would hold itself for good. A rising edge on GATE_ARM gives grace, about 3 ms more after the pin falls, at most about 17 ms
+;; After a trip the gate is low, so this would hold itself for good. A rising edge on GATE_ARM gives grace, 1.3 to 2.0 ms after a short pulse (audit), at most about 11 ms
 ;; while it stays high: before each switching on, never otherwise. D40 makes a pump of it, as in the heartbeat: a falling edge does nothing and pin 3 stays above 0 V.
 ;; Two resistors in series, because one alone would put the gate's 20 V on pin 3 (7 V) if it shorts.
 [part "D39" "Device:D_Zener" "3.0V BZT52C3V0S (gate high enough)" "Diode_SMD:D_SOD-323" #["1" "DSG_GB" "2" "GOK_S"]]
@@ -260,15 +260,15 @@
 [r "R87" "1.1M" "GOK_D" "GOK_R"]
 [r "R90" "1.1M" "GOK_R" "GOK_IN"]
 [r "R88" "200k" "GOK_IN" "GND"]
-[c "C75" "10n 50V X7R" "GOK_IN" "GND"]
+[c "C75" "4.7n 50V X7R" "GOK_IN" "GND"]
 [r "R89" "2.2k" "GATE_ARM" "GOK_A"]
-[c "C74" "47n 25V X7R" "GOK_A" "GOK_P"]
+[c "C74" "22n 25V X7R" "GOK_A" "GOK_P"]
 [part "D40" "Diode:BAV99" "BAV199-7-F low leakage (gate high enough, grace)" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "3" "GOK_P" "2" "GOK_IN"]]
 ;; The same for Q1 (2026-12-22), NOT SIMULATED. Its driver alone can die, and then its body diode carries the head: 7 W at 8 A, 18 W at 20 A. Limit 0.22 s and
 ;; 37 ms (multisim); the firmware needs 0.6 s to see it. Q20 conducts while the charge gate is 2.5 to 6 V or more above the cells. If not, U10 pulls the heartbeat's
 ;; input down like U9 does, within about 10 ms.
-;; Q1 off with the output live can be right: a cell full, too hot or too cold. So this check has its own quiet pin: rising edges on CHG_ARM while the firmware has read
-;; that the AFE keeps Q1 off on purpose, and before switching on. Never GATE_ARM for it, so Q2's check stays awake. The AFE closes Q1 by itself when the pack gives current.
+;; Q1 off with the output live can be right: a cell full, too hot or too cold. So this check has its own quiet pin: rising edges on CHG_ARM every 1 ms,
+;; starting BEFORE Q1 is opened on purpose, and before switching on. The full rule is in PROTECTION_REVIEW.md. Never GATE_ARM for it, so Q2's check stays awake. The AFE closes Q1 by itself when the pack gives current.
 ;; A chip of its own, so nothing that fails here can blind Q2's check. Its other half isn't used: input on GND, output open.
 [part "D41" "Device:D_Zener" "3.0V BZT52C3V0S (charge gate high enough)" "Diode_SMD:D_SOD-323" #["1" "CHG_G" "2" "COK_S"]]
 [part "Q20" "Transistor_FET:Q_PMOS_GSD" "ZXMP10A13F 100V P-ch (charge gate high enough)" "Package_TO_SOT_SMD:SOT-23" #["1" "B_PROT" "2" "COK_S" "3" "COK_D"]]
