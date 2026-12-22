@@ -58,9 +58,13 @@ A printed holder takes the pins, a plated board stands in for the head's pads, a
 | Optional: ENIG pad board | 1 order | $20 | $20 | estimate |
 
 - **Gold edge fingers can probably stand in for the pads.** PCBWay plates them in hard gold, up to 50 µin, near the board edge and up to 40 mm long. The pin slides 14.5 mm in a straight line instead of an arc. No published price, so it still needs a quote. JLCPCB doesn't do hard gold fingers.
-- **The pad board is drawn, do not make:** [pad_board/pad_board.loon](pad_board/pad_board.loon), 112 x 48 mm, two layers, copper only on top. 16 gold fingers, 0.5 mm from the edge. The pins rest 2.5 mm in and slide 14.5 mm straight, off the shorter fingers onto bare laminate, **so the opening order is tested too.** Every finger has its own force and sense connection at the resting point.
+- **The pad board is drawn, do not make:** [pad_board/pad_board.loon](pad_board/pad_board.loon), 120 x 48 mm, two layers, copper only on top. 16 gold fingers, 0.5 mm from the edge. The pins rest 2.5 mm in and slide 14.5 mm straight, off the shorter fingers onto bare laminate, **so the opening order is tested too.** Every finger has its own force and sense connection at the resting point.
   - `node pad_board/check.mjs <folder>` builds it, compares it with the design point by point and runs KiCad 10.0.9: no errors, 26 warnings. 24 are labels printed over pads, 2 are header footprints that differ slightly from KiCad's.
-  - **When ordering: no bevel on the edge, and no silkscreen,** because vcad puts the labels on the gold. J1 pins 1 to 8 are the sense lines of fingers 1 to 8. J2 has sense and force for fingers 9 to 16, in pairs.
+  - loon-sot has checked the netlist (first version, 112 mm wide). On their advice 48 V and GND traces now keep 0.85 mm.
+  - **The motor pins slide 14.5 mm here, 9.4 on the robot.** A pass counts. A failure may only come from the extra 5 mm.
+  - **The opening order isn't to scale for the motor pins:** SEAT1 leads 48V_M1 by 1.5 mm here, roughly half of the robot's lead (loon-sot). If M1 fails the 10 ms, recalculate before blaming the design.
+  - **The board warms up too:** the 48 V traces by about 9 °C at 4.8 A (IPC-2221 formula, 35 µm copper). Measure the trace as well as the pin.
+  - **When ordering: 1 oz (35 µm) copper or more, no bevel on the edge, and no silkscreen,** because vcad puts the labels on the gold. J1 pins 1 to 8 are the sense lines of fingers 1 to 8. J2 has sense and force for fingers 9 to 16, in pairs.
   - Nothing made with vcad goes out until its shape fault is cleared (coordinator, 2026-12-22).
 - **Hard gold:** JLCPCB doesn't offer it. PCBWay lists it, but gives the price only in its order system. I found no published price for a small order.
 - **Digi-Key and StepperOnline block automated reading,** so someone has to check those three prices by hand.

@@ -30,6 +30,7 @@ Nothing here has been done. Nothing is ordered.
 | **Catch spring, regular check** | every 3 months and after any knock, power off, body upright: push the head down and let go | it rises to about 16° by itself. If not, replace the spring |
 | Tilt motor heat | hold 1.5 N·m for an hour in the real bracket, warm room | stays below its limits, head doesn't sag |
 | **Mini: EL05 cutting out** | let it trip or cut its power while it holds 0.5 N·m, time the fall | shows whether the driver brakes or lets go |
+| **Mini: friction ring** | torque new and after 2 million nods of 30°, warm and cold | 1.2 to 1.6 N·m the whole time |
 | Break wire | break the pins with the power off, stand the head back up, power on | SEAT stays open, robot won't enable |
 | Broken neck | break the pins, then try to enable | robot reports it and refuses until the pins are replaced |
 | Damping before the power cut | same load, Kp 0, speed 0, Kd 5 for 1.0 s, then cut | expected about 0.2 rad/s while powered |

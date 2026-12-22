@@ -11,7 +11,7 @@ mkdirSync(out, { recursive: true }); cpSync(join(here, 'PadBoard.pretty'), join(
 const pcb = join(out, 'pad_board.kicad_pcb')
 const P = [['GND_A1', 18], ['48V_A1', 6.8], ['GND_A2', 18], ['48V_A2', 11.4], ['GND_M1', 18], ['48V_M1', 5.1], ['GND_M2', 18], ['48V_M2', 8.1]]
 const S = [['SEAT1', 3.6], ['CHUK_EN', 3.6], ['SEAT2', 4], ['ESTOP', 6.8], ['CANH', 6.8], ['CANL', 6.8], ['T1_P', 6.8], ['T1_N', 6.8]]
-const F = [...P.map(([net, l], i) => ({ net, l, w: 3.5, x: 11 + 7 * i })), ...S.map(([net, l], j) => ({ net, l, w: 2.5, x: 67.5 + 5 * j }))]
+const F = [...P.map(([net, l], i) => ({ net, l, w: 3.5, x: 11 + 8 * i })), ...S.map(([net, l], j) => ({ net, l, w: 2.5, x: 75.5 + 5 * j }))]
 // a small --current keeps vcad from adding copper fills of its own: they would cover laminate the pins slide over
 execFileSync(VCAD, ['route', join(here, 'pad_board.loon'), pcb, '--no-cache', ...P.flatMap(([n]) => ['--current', `${n}=0.1`])], { env: { ...process.env, VCAD_KICAD_FOOTPRINTS: `${here}:${KICAD_LIBS}` }, stdio: 'pipe' })
 const parse = s => { const st = [[]]; for (const t of s.match(/"(?:[^"\\]|\\.)*"|[()]|[^\s()]+/g)) { if (t === '(') st.push([]); else if (t === ')') { const l = st.pop(); st[st.length - 1].push(l) } else st[st.length - 1].push(t.replace(/^"|"$/g, '')) } return st[0][0] }
@@ -33,10 +33,24 @@ F.forEach((f, i) => {
 })
 const want = { J1: P.map(p => p[0]), J2: S.flatMap(s => [s[0], s[0]]) }
 for (const [ref, list] of Object.entries(want)) list.forEach((n, i) => { const p = pads.find(q => q.ref === ref && q.pin === String(i + 1)); ok(p && p.net === n && segs.some(s => s.net === n && dist(s, p.x, p.y) < 0), `${ref}.${i + 1} should be ${n} with a trace on it`) })
-P.forEach(([n], i) => { const p = pads.find(q => q.ref === `W${i + 1}`); ok(p && p.net === n && near(p.x, 11 + 7 * i) && near(p.y, 27), `W${i + 1}`) })
+P.forEach(([n], i) => { const p = pads.find(q => q.ref === `W${i + 1}`); ok(p && p.net === n && near(p.x, 11 + 8 * i) && near(p.y, 27), `W${i + 1}`) })
+// every hand-laid trace is there, whole, and nothing was added: vcad route can shorten or drop them (vcad, 2026-12-22)
+const laid = [], lay = (net, w, ...p) => p.slice(1).forEach((b, i) => laid.push({ net, w, a: p[i], b }))
+P.forEach(([net], i) => { const x = 11 + 8 * i, j = 28 + 2.54 * i
+  lay(net, .3, [x, 2.5], [x - 2.2, 2.5], [x - 2.2, 31], [j, 41], [j, 43])
+  net.startsWith('GND') ? lay(net, 3, [x, 17], [x, 27]) : lay(net, 2.8, [x, 2.5], [x + 3.4, 2.5], [x + 3.4, 20.5], [x, 24], [x, 27]) })
+S.forEach(([net], j) => { const x = 75.5 + 5 * j, s = 73.4 + 5.08 * j
+  lay(net, .3, [x, 2.5], [x - 1.7, 2.5], [x - 1.7, 22], [s, 26], [s, 30]); lay(net, .5, [x, 2.5], [x + 1.8, 2.5], [x + 1.8, 22], [s + 2.54, 26], [s + 2.54, 30]) })
+const pt = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 2e-3, same = (l, s) => l.net === s.net && near(l.w, s.w) && ((pt(l.a, s.a) && pt(l.b, s.b)) || (pt(l.a, s.b) && pt(l.b, s.a)))
+const show = s => `${s.net} ${s.w} mm (${s.a}) to (${s.b})`
+laid.filter(l => !segs.some(s => same(l, s))).forEach(l => bad.push('missing or changed: ' + show(l))); // vcad may add a short stub inside a pad of the same net; that changes no copper
+const inPad = s => pads.some(p => p.net === s.net && [s.a, s.b].every(q => Math.hypot(q[0] - p.x, q[1] - p.y) + s.w / 2 <= Math.min(...p.size) / 2 + 1e-6))
+segs.filter(s => !laid.some(l => same(l, s))).forEach(s => inPad(s) ? console.log('added by vcad inside a pad, harmless: ' + show(s)) : bad.push('not in the source: ' + show(s)))
+// 48 V and GND traces side by side keep 0.8 mm, so a scratched mask can't decide the 100 V test
+for (const s of segs) if (s.net.startsWith('48V')) for (const o of segs) if (o.net.startsWith('GND')) for (let k = 0; k <= 40; k++) { const x = s.a[0] + (s.b[0] - s.a[0]) * k / 40, y = s.a[1] + (s.b[1] - s.a[1]) * k / 40; if (dist(o, x, y) - s.w / 2 < 0.8) { bad.push(`${s.net} to ${o.net}: ${(dist(o, x, y) - s.w / 2).toFixed(2)} mm`); break } }
 ok(all(tree, 'zone').length === 0, 'copper fills present'); ok(all(tree, 'via').length === 0, 'vias present'); ok(segs.every(s => s.layer === 'F.Cu'), 'traces on the back')
 ok(pads.length === 16 + 8 + 24 + 4, `${pads.length} pads`)
-console.log(bad.length ? `DESIGN CHECK FAILED\n${[...new Set(bad)].slice(0, 20).join('\n')}` : `design check: 16 fingers, 24 header pins, 8 wire holes, ${segs.length} traces as designed, every slide clear`)
+console.log(bad.length ? `DESIGN CHECK FAILED\n${[...new Set(bad)].slice(0, 20).join('\n')}` : `design check: 16 fingers, 24 header pins, 8 wire holes, ${laid.length} hand-laid traces all there and unchanged, every slide clear`)
 writeFileSync(join(out, 'fp-lib-table'), '(fp_lib_table (version 7) (lib (name "PadBoard")(type "KiCad")(uri "${KIPRJMOD}/PadBoard.pretty")(options "")(descr "")))')
 execFileSync('docker', ['run', '--rm', '-v', `${out}:/w`, 'kicad/kicad:10.0.9', 'kicad-cli', 'pcb', 'drc', '--refill-zones', '--severity-all', '--format', 'json', '-o', '/w/drc.json', '/w/pad_board.kicad_pcb'], { stdio: 'pipe' })
 const d = JSON.parse(readFileSync(join(out, 'drc.json'), 'utf8')), n = {}

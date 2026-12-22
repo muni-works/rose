@@ -2,32 +2,32 @@
 ;; 16 hard-gold fingers on one edge stand in for the head plate's pads. The pins rest 2.5 mm from the edge and slide 14.5 mm
 ;; straight in (+y), off the shorter fingers and onto bare laminate, so the opening order is tested too.
 ;; Every finger is its own net with two connections at the resting point: force (wide) on one side, sense (thin) on the other.
-;; Top copper only. No diodes or other one-way parts. KiCad view, y down, mm. The fab must not bevel the edge.
+;; Top copper only, 1 oz (35 um) or more. 48 V to GND traces keep 0.85 mm, so a scratch in the mask does not decide the 100 V test. No diodes or other one-way parts. KiCad view, y down, mm. The fab must not bevel the edge.
 [let part [fn [ref val fp net pins] #[[EcadComponent ref val fp 0.0 0.0 0.0] [map [fn [p] [EcadConn net [str ref "." p]]] pins]]]]
 [let trace [fn [x1 y1 x2 y2 w net] [EcadTrace x1 y1 x2 y2 w "FCu" net]]]
 [let REST 2.5]   ; pin's resting point from the edge
 [let WIRE-Y 27.0]
-[let J1-X 28.0] [let J1-Y 40.0]   ; sense of the power fingers
-[let J2-X 65.4] [let J2-Y 30.0]   ; signals: sense, force, sense, force ...
+[let J1-X 28.0] [let J1-Y 43.0]   ; sense of the power fingers
+[let J2-X 73.4] [let J2-Y 30.0]   ; signals: sense, force, sense, force ...
 
-[EcadBoard 0.0 0.0 112.0 48.0 1.0 1.6 2.0]
+[EcadBoard 0.0 0.0 120.0 48.0 1.0 1.6 2.0]
 [EcadRules 0.3 0.25 0.8 0.4 0.5 0.5]
 
-;; Power fingers, pitch 7. 48 V: the force trace runs down beside the finger, clear of the pin's path, then to the wire hole
+;; Power fingers, pitch 8. 48 V: the force trace runs down beside the finger, clear of the pin's path, then to the wire hole
 [let power-sense [fn [i x net] #[
   [trace x REST [- x 2.2] REST 0.3 net] [trace [- x 2.2] REST [- x 2.2] 31.0 0.3 net]
-  [trace [- x 2.2] 31.0 [+ J1-X [* 2.54 i]] 38.0 0.3 net] [trace [+ J1-X [* 2.54 i]] 38.0 [+ J1-X [* 2.54 i]] J1-Y 0.3 net]]]]
+  [trace [- x 2.2] 31.0 [+ J1-X [* 2.54 i]] 41.0 0.3 net] [trace [+ J1-X [* 2.54 i]] 41.0 [+ J1-X [* 2.54 i]] J1-Y 0.3 net]]]]
 [let gnd [fn [i net]
-  [let x [+ 11.0 [* 7.0 i]]]
+  [let x [+ 11.0 [* 8.0 i]]]
   #[[part [str "F" [+ i 1]] net "PadBoard:P_GND" net #["1"]] [EcadPlace [str "F" [+ i 1]] x REST 0.0]
     [part [str "W" [+ i 1]] net "PadBoard:WIRE" net #["1"]] [EcadPlace [str "W" [+ i 1]] x WIRE-Y 0.0]
     [trace x 17.0 x WIRE-Y 3.0 net] [power-sense i x net]]]]
 [let p48 [fn [i net fp]
-  [let x [+ 11.0 [* 7.0 i]]]
+  [let x [+ 11.0 [* 8.0 i]]]
   #[[part [str "F" [+ i 1]] net fp net #["1"]] [EcadPlace [str "F" [+ i 1]] x REST 0.0]
     [part [str "W" [+ i 1]] net "PadBoard:WIRE" net #["1"]] [EcadPlace [str "W" [+ i 1]] x WIRE-Y 0.0]
-    [trace x REST [+ x 3.2] REST 2.4 net] [trace [+ x 3.2] REST [+ x 3.2] 20.5 2.4 net]
-    [trace [+ x 3.2] 20.5 x 24.0 2.4 net] [trace x 24.0 x WIRE-Y 2.4 net] [power-sense i x net]]]]
+    [trace x REST [+ x 3.4] REST 2.8 net] [trace [+ x 3.4] REST [+ x 3.4] 20.5 2.8 net]
+    [trace [+ x 3.4] 20.5 x 24.0 2.8 net] [trace x 24.0 x WIRE-Y 2.8 net] [power-sense i x net]]]]
 [gnd 0 "GND_A1"] [p48 1 "48V_A1" "PadBoard:P_48A1"]
 [gnd 2 "GND_A2"] [p48 3 "48V_A2" "PadBoard:P_48A2"]
 [gnd 4 "GND_M1"] [p48 5 "48V_M1" "PadBoard:P_48M1"]
@@ -35,7 +35,7 @@
 
 ;; Signal fingers, pitch 5
 [let signal [fn [j net fp]
-  [let x [+ 67.5 [* 5.0 j]]] [let ref [str "F" [+ j 9]]]
+  [let x [+ 75.5 [* 5.0 j]]] [let ref [str "F" [+ j 9]]]
   [let sx [+ J2-X [* 5.08 j]]] [let fx [+ sx 2.54]]
   #[[part ref net fp net #["1"]] [EcadPlace ref x REST 0.0]
     [EcadConn net [str "J2." [+ [* 2 j] 1]]] [EcadConn net [str "J2." [+ [* 2 j] 2]]]
@@ -51,4 +51,4 @@
 [EcadPlace "J2" J2-X J2-Y 270.0]
 
 [map [fn [h] #[[EcadComponent [nth h 0] "M3" "MountingHole:MountingHole_3.2mm_M3" 0.0 0.0 0.0] [EcadPlace [nth h 0] [nth h 1] [nth h 2] 0.0]]]
-  #[#["H1" 3.8 6.0] #["H2" 108.2 6.0] #["H3" 3.8 44.0] #["H4" 108.2 44.0]]]
+  #[#["H1" 3.8 6.0] #["H2" 116.2 6.0] #["H3" 3.8 44.0] #["H4" 116.2 44.0]]]
