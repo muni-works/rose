@@ -95,19 +95,19 @@
   "CUSB_DN": {"high":3.6,"fault":5.5,"why":"not beside VBUS in the plug: the CC and SBU contacts lie between, which covers a worn or wet plug. NOT COVERED: metal dirt or a bent contact across them, 20 V would kill U11"},
   "CUSB_DP": {"high":3.6,"fault":5.5,"why":"not beside VBUS in the plug: the CC and SBU contacts lie between, which covers a worn or wet plug. NOT COVERED: metal dirt or a bent contact across them, 20 V would kill U11"},
   "CUT_10A": {"high":32.3,"fault":86,"why":"middle of R1151/R1152; R1151 shorted","short":{"seconds":0.001,"lasting":68,"worst":"100 V for 10 us at the plug, one of D27/D28 open, the other at +75 K, L11 and its saturation 20 % low. U32 switches off above 61.4 to 68 V"}},
-  "CUT_10V": {"high":10.6,"fault":12,"why":"D71 holds the rail, R1151 or R1152 shorted: warmer, 12 V. D71 open: up to 46 V, U57 and Q81 die, the start test finds it. Not in this number"},
+  "CUT_10V": {"high":11.5,"fault":12,"why":"D71 holds the rail, 10.6 V at 25 C and up to 11.5 hot; R1151 or R1152 shorted: warmer, 12 V. D71 open: up to 46 V, U57 and Q81 die, the start test finds it. Not in this number"},
   "CUT_F": {"high":1.3,"fault":4.1,"why":"0.024 of V48F; one of the pair shorted: 0.048"},
   "CUT_FA": {"high":27.7,"fault":86,"why":"R1156/R1157/R1158 from V48F; R1156 shorted","short":{"seconds":0.001,"lasting":68,"worst":"100 V for 10 us at the plug, one of D27/D28 open, the other at +75 K, L11 and its saturation 20 % low. U32 switches off above 61.4 to 68 V"}},
-  "CUT_G": {"high":7,"fault":12,"why":"behind D72 and D73; D72 shorted"},
-  "CUT_GA": {"high":7,"fault":12,"why":"behind D72 and D73; D72 shorted"},
-  "CUT_GH": {"high":7,"fault":12,"why":"behind D72 and D73; D72 shorted"},
-  "CUT_HOLD": {"high":10.6,"fault":12,"why":"D71 holds the rail, R1151 or R1152 shorted: warmer, 12 V. D71 open: up to 46 V, U57 and Q81 die, the start test finds it. Not in this number"},
-  "CUT_OUT": {"high":10.6,"fault":12,"why":"D71 holds the rail, R1151 or R1152 shorted: warmer, 12 V. D71 open: up to 46 V, U57 and Q81 die, the start test finds it. Not in this number"},
-  "CUT_REF07": {"high":2.2,"fault":10.6,"why":"divider from the rail; one part open"},
-  "CUT_REF2": {"high":2.2,"fault":10.6,"why":"divider from the rail; one part open"},
-  "CUT_REF6": {"high":10.6,"fault":12,"why":"D71 holds the rail, R1151 or R1152 shorted: warmer, 12 V. D71 open: up to 46 V, U57 and Q81 die, the start test finds it. Not in this number"},
+  "CUT_G": {"high":10.5,"fault":12,"why":"behind D72 and D73: D72 keeps at least 1 V, where it only leaks 5 uA; D72 shorted"},
+  "CUT_GA": {"high":10.5,"fault":12,"why":"behind D72 and D73: D72 keeps at least 1 V, where it only leaks 5 uA; D72 shorted"},
+  "CUT_GH": {"high":10.5,"fault":12,"why":"behind D72 and D73: D72 keeps at least 1 V, where it only leaks 5 uA; D72 shorted"},
+  "CUT_HOLD": {"high":11.5,"fault":12,"why":"D71 holds the rail, 10.6 V at 25 C and up to 11.5 hot; R1151 or R1152 shorted: warmer, 12 V. D71 open: up to 46 V, U57 and Q81 die, the start test finds it. Not in this number"},
+  "CUT_OUT": {"high":11.5,"fault":12,"why":"D71 holds the rail, 10.6 V at 25 C and up to 11.5 hot; R1151 or R1152 shorted: warmer, 12 V. D71 open: up to 46 V, U57 and Q81 die, the start test finds it. Not in this number"},
+  "CUT_REF07": {"high":2.4,"fault":10.6,"why":"divider from the rail; one part open"},
+  "CUT_REF2": {"high":2.4,"fault":10.6,"why":"divider from the rail; one part open"},
+  "CUT_REF6": {"high":11.5,"fault":12,"why":"D71 holds the rail, 10.6 V at 25 C and up to 11.5 hot; R1151 or R1152 shorted: warmer, 12 V. D71 open: up to 46 V, U57 and Q81 die, the start test finds it. Not in this number"},
   "CUT_SEAT": {"high":3.4,"fault":54,"why":"SEAT2 behind 1k, 48 V on the neighbouring contact"},
-  "CUT_T": {"high":10.6,"fault":12,"why":"D71 holds the rail, R1151 or R1152 shorted: warmer, 12 V. D71 open: up to 46 V, U57 and Q81 die, the start test finds it. Not in this number"},
+  "CUT_T": {"high":11.5,"fault":12,"why":"D71 holds the rail, 10.6 V at 25 C and up to 11.5 hot; R1151 or R1152 shorted: warmer, 12 V. D71 open: up to 46 V, U57 and Q81 die, the start test finds it. Not in this number"},
   "CUT_TST": {"high":6.5,"fault":18.5,"why":"0.12 of SW_MID; one of the pair shorted: 0.21","short":{"seconds":0.001,"lasting":14.6,"worst":"as V48F"}},
   "CUT_W": {"high":6.5,"fault":18.5,"why":"0.12 of SW_MID; one of the pair shorted: 0.21","short":{"seconds":0.001,"lasting":14.6,"worst":"as V48F"}},
   "CUT_WA": {"high":30.3,"fault":86,"why":"R1153/R1154/R1155 from SW_MID; R1153 shorted","short":{"seconds":0.001,"lasting":68,"worst":"100 V for 10 us at the plug, one of D27/D28 open, the other at +75 K, L11 and its saturation 20 % low. U32 switches off above 61.4 to 68 V"}},
@@ -404,9 +404,9 @@
   "SPKR_N": {"high":5.1,"fault":6.8,"why":"on +5V"},
   "SPKR_P": {"high":5.1,"fault":6.8,"why":"on +5V"},
   "SW48_D": {"high":54,"fault":86,"why":"behind L11: neck supply; one of D27/D28 open and a 100 V spike: 86 V or less. OV12_OFF: latch open, R980 pulls it up","short":{"seconds":0.001,"lasting":68,"worst":"100 V for 10 us at the plug, one of D27/D28 open, the other at +75 K, L11 and its saturation 20 % low. U32 switches off above 61.4 to 68 V"}},
-  "SW_ASK_G": {"high":7.5,"fault":12,"why":"0.69 of the rail; R1172 open. Q81 shorted from gate to drain lifts SW_ASK_G to 98 V, Q81 is lost then anyway, R1174 stops it"},
-  "SW_ASK_M": {"high":7.5,"fault":12,"why":"0.69 of the rail; R1172 open. Q81 shorted from gate to drain lifts SW_ASK_G to 98 V, Q81 is lost then anyway, R1174 stops it"},
-  "SW_ASK_N": {"high":7.5,"fault":12,"why":"0.69 of the rail; R1172 open. Q81 shorted from gate to drain lifts SW_ASK_G to 98 V, Q81 is lost then anyway, R1174 stops it"},
+  "SW_ASK_G": {"high":8,"fault":12,"why":"0.69 of the rail; R1172 open. Q81 shorted from gate to drain lifts SW_ASK_G to 98 V, Q81 is lost then anyway, R1174 stops it"},
+  "SW_ASK_M": {"high":8,"fault":12,"why":"0.69 of the rail; R1172 open. Q81 shorted from gate to drain lifts SW_ASK_G to 98 V, Q81 is lost then anyway, R1174 stops it"},
+  "SW_ASK_N": {"high":8,"fault":12,"why":"0.69 of the rail; R1172 open. Q81 shorted from gate to drain lifts SW_ASK_G to 98 V, Q81 is lost then anyway, R1174 stops it"},
   "SW_ASK_R": {"high":3.6,"fault":7.5,"why":"RUN_OK through 1M; Q80 shorted from drain to gate"},
   "SW_DV": {"high":66.6,"fault":98.6,"why":"Q44's gate drive, up to 12.6 V over VWIDE (LM5069 sheet)"},
   "SW_DVB": {"high":66.6,"fault":98.6,"why":"Q44's gate drive, up to 12.6 V over VWIDE (LM5069 sheet)"},
@@ -551,11 +551,11 @@
   {"a":"L33_SW","b":"+5V","high":0.3,"fault":0.7,"why":"U8 switches it itself, body diode of its upper FET"},
   {"a":"SW_G78","b":"SW_MID","high":12.6,"fault":15.6,"why":"U32 drives up to 12.6 V, D74 clamps"},
   {"a":"SW_UV","b":"SW_ASK_M","high":5,"fault":8.9,"why":"Q79 on: source at ground through Q80; R903 or R988 shorted"},
-  {"a":"SW_ASK_M","b":"SW_UV","high":7.5,"fault":12,"why":"both FETs off: SW_ASK_M may float up to SW_ASK_N"},
+  {"a":"SW_ASK_M","b":"SW_UV","high":8,"fault":12,"why":"both FETs off: SW_ASK_M may float up to SW_ASK_N"},
   {"a":"SW_MID","b":"SW_G78","high":0.7,"fault":5,"why":"D74 forward; multisim shows 4.3 V for one step of its ideal switch, not a real voltage by its guess"},
   {"a":"SW_G","b":"SW_MID","high":12.6,"fault":16.5,"why":"as SW_G over VWIDE"},
   {"a":"SW_MID","b":"SW_G","high":0.3,"fault":0.7,"why":"as VWIDE over SW_G"},
-  {"a":"CUT_OUT","b":"CUT_GA","high":3.5,"fault":10.6,"why":"D72 conducts from 3.1 to 3.5 V; open: the whole rail"}
+  {"a":"CUT_OUT","b":"CUT_GA","high":3.5,"fault":12,"why":"D72 conducts from 3.1 to 3.5 V; open: the whole rail"}
  ],
  "conducts": [
  {
@@ -569,7 +569,11 @@
    "shorted": 10.5
   },
   "hottest": 85,
-  "why": "holds the 10 V rail of the cut. 58 V at the neck, resistors 1 % low, Zener at 9.4 V, U57 drawing nothing"
+  "why": "holds the 10 V rail of the cut. 58 V at the neck, resistors 1 % low, Zener at 9.4 V, U57 drawing nothing",
+  "signed": {
+   "by": "loon-sot",
+   "print": "c791d2961af6"
+  }
  },
  {
   "ref": "D72",
@@ -579,7 +583,7 @@
    "R1152"
   ],
   "mA": {
-   "normal": 0.35,
+   "normal": 0.55,
    "shorted": 6.3
   },
   "hottest": 85,

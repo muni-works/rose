@@ -29,8 +29,9 @@
 - **Requirements for swapping the head (gryp, audit, 2026-12-22):**
   - it opens by itself when port 6 goes off. Then the pads only see the motors' capacitors if it's shorted
   - **the start test finds it shorted, at every start**
-  - **a resistor at the pads empties them to under 10 V within about 10 s, also with the motors' capacitors on them:** 19 kΩ at most for 300 µF from 57.6 V, about 0.2 W all the time (audit). The 300 µF are assumed and get measured first. **Open: whose side, and whether 10 s are enough** (nerv has asked the audit). Not drawn until then, and only one. On the body's side it does nothing once the head is off: if the latch breaks and the switch is shorted, the head's pads stay charged. So this board's side is the better one
-  - gryp's bolt follows the voltage at the pads, not a time
+  - **a resistor on this board, directly at the pads, empties them to under 10 V within 10 s, also with the switch shorted** (decided by the audit, 2026-12-22; nerv agrees, it has none on its side). 19 kΩ at most for 300 µF from 57.6 V, 0.5 W or more. The 300 µF are assumed: once they're measured the value follows, the 10 s stay
+  - **the start test finds that resistor open:** the switch opens, and the voltage at the pads has to fall as fast as the resistor makes it
+  - gryp's bolt stays shut until the pads are under 10 V. It follows the voltage, not a time
 - **2 A for both motors, in hardware.** A stuck motor with a failed program could draw 5 A, both 10 (gryp, calculated).
 
 ## Limit, for the cell above the motor
