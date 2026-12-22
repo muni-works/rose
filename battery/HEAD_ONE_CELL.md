@@ -19,7 +19,7 @@ Coordinator, 2026-12-22. **The head is built so that it works fully without the 
 | start on neck or base | nogn's board has to start from the 48 V alone, with nothing on our contact |
 
 **So that nobody fits a cell into an empty bay by accident:**
-1. **A solid block fills the bay,** screwed from inside, marked "no battery, don't open". No loose cell fits beside it.
+1. **A block fills the bay,** screwed from inside, marked "no battery, don't open". No loose cell fits beside it. skul agrees (2026-12-22): a closed aluminium box, 25 × 79 × 32 mm, 1.5 mm walls, about 40 g like the cell. **Welded or glued shut for good,** because an 18650 would fit inside it. It touches only the steel, no wire and no other metal.
 2. **Our board, its leads and the plug for them aren't fitted.** Not only unplugged. nogn's contact for us stays unpopulated and covered.
 3. **No holder, no bare 18650 clip,** ever. The later cell comes only as a finished unit with its board and a plug of its own shape. No shop cell fits.
 4. **nogn's input for our 11 V stays off in hardware** until a part is fitted that only the battery version has. A program setting isn't enough.
@@ -137,7 +137,7 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
 - **"Refused: too cold or too old" is a message of its own,** not a fault, so the head can say "no walking and no swap until it's warmer".
 - Idle, converter and switch take some milliwatts from the cell. Until charging is allowed, it's charged outside the head.
 
-**Where our board sits:** outside the cell's chamber, beside nogn's boards, close to the cell because up to 13 A flow between them. In the chamber are only the cell, its heat sensor and, if it fits, the fuse at its tab. Plus and minus go through the wall in a gland each ([`HEAD_LFP.md`](HEAD_LFP.md) 6b). **Size, a rough guess by part area:** about 50 × 22 or 36 × 30 mm, parts on both sides, 9 mm thick. The converter isn't chosen, and it decides.
+**Where our board sits:** outside the cell's chamber, beside nogn's boards, close to the cell because up to 13 A flow between them. In the chamber are only the cell, its heat sensor and, if it fits, the fuse at its tab. Plus and minus go through the wall in a gland each ([`HEAD_LFP.md`](HEAD_LFP.md) 6b). **Size, a rough guess by part area:** about 50 × 22 or 36 × 30 mm, parts on both sides, 9 mm thick. The converter isn't chosen, and it decides. **The only place skul sees is upright beside the computer, 23 × 10 × 70 mm** (2026-12-22, by boxes). 50 × 22 × 9 fits with 1 mm to spare, 36 × 30 doesn't. About 2 to 3 W of heat go in there, right beside the computer.
 
 ## 6. Open
 
