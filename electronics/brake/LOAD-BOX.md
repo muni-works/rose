@@ -94,6 +94,8 @@ The bench supply at 0.2 A, the drive's supply at 48 V. **The drive motor isn't c
 
 **Found while drawing, all three fixed:** comparator inputs swapped, the window's holding circuit kept the "channel 1 conducts" signal high (the relay would have dropped after every good run), film capacitors for 100 V too tight.
 
+**Before it's wired from a printed drawing:** compare that drawing's connections pin by pin with `loadbox.loon`.
+
 ## Open
 
 - **audit has to read the drawing.** It agreed with the principle on 2026-12-22, that's not a pass

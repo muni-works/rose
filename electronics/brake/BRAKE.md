@@ -546,6 +546,17 @@ From a cold start each time, after that the motor has to cool down. Hip roll end
 
 **So hip roll has the higher torque, but the ankle and the knee run out first,** because the sit needs nothing from hip roll. With the ankle a small change counts a lot: at 5 N.m 11 minutes, at 5.2 only 4. **The bench needs a warm RS00 too, not only an RS06.**
 
+**rose's 105 simulated sits (2026-12-22, narrow body, hip stop 95 degrees, 2 N.m of friction, 14.1 s, random starts): 99 sit by the strict rule, 6 stay upright, none falls. Highest bus voltage 50.45 V.** Heat per motor against the budgets above (`slowsit.ts`, part 7), 10 points on top:
+
+| Joint, worst single motor | sit needs, typical / worst start | walk of 4.5 min before it fits up to, worst start | mount 15 % worse |
+|---|---|---|---|
+| Knee RS06 | 19 / 42 % | 10.4 N.m | 8.9 N.m |
+| Hip pitch RS06 | 6 / 23 % | 12.4 | 10.5 |
+| Hip yaw RS02 | 4 / 17 % | 8.5 | 7.2 |
+| **Ankle RS00** | **9 / 63 %** | **3.1** | **2.7** |
+
+**Cold everything fits. After a walk the typical start fits too, the worst one doesn't:** the ankle needs 3.4 to 5.2 N.m for walking, the knee 5 to 11. So the 4.5 minutes don't cover every start. The required sit is now about 8 s instead of 14, which heats less; those numbers are missing. Rough model, the lasting limits aren't measured. **More sums won't settle it: a warm RS00 on the bench will** (test 1, then its warm step).
+
 **In a warm leg it gets much tighter** (audit's point: the maker's 8 N.m hold on a 130 x 155 mm aluminium plate). Highest torque, root mean square over any 15 s:
 
 | Walk | holds 8 N.m for good | 7 N.m | 6 N.m |

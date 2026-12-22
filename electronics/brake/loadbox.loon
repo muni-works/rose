@@ -3,6 +3,7 @@
 ;; Four islands. They only meet at the connector of the motor under test, or not at all:
 ;;   A_  channel 1 (54 V, 64 V in the window), own pair of leads      B_  channel 2 (68 V), own pair of leads
 ;;   BUS/GND  supply, added capacitor, clamp, third pair of leads     D_  drive motor's supply and its relay, only touched by light (U3, U13)
+;; LM2903 and S2 use one-piece symbols from lib/ (same pin numbers), so the drawing shows each part once.
 ;; Wired by hand on a board with holes, so parts with leads. Resistors, transistors, relay and switches sit on the plate or in the lid.
 
 [let RQ "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"]    ;; 0.25 W, 250 V
@@ -84,7 +85,7 @@
 
 ;; ==== channel 1: 54 V at rest, 64 V in the window ====
 [channel "A" 1 "10k 0.1% 25ppm (sense, bottom 1: 54 V)" "274 1% (sense, bottom 2)"]
-[part "U14" "Comparator:LM2903" "LM2903BIP (1: threshold, 2: window)" "Package_DIP:DIP-8_W7.62mm"
+[part "U14" "brake:LM2903_1P" "LM2903BIP (1: threshold, 2: window)" "Package_DIP:DIP-8_W7.62mm"
   #["8" "A_12" "4" "A_GND" "3" "A_S" "2" "A_REF" "1" "A_DR" "5" "A_T" "6" "A_HALF" "7" "A_OW"]]
 ;; Window. S1 (guarded) arms it. It then starts BY ITSELF once channel 1 has been switching at 54 V for about 0.17 s. That can only happen if the motor really
 ;; feeds this box, so no connection means no 64 V. One window per arming: A_OW holds itself until S1 is off.
@@ -112,7 +113,7 @@
 
 ;; ==== channel 2: 68 V, always. Conducts at any time: the relay trips ====
 [channel "B" 3 "7.87k 0.1% 25ppm (sense, bottom 1: 68 V)" "100 1% (sense, bottom 2)"]
-[part "U34" "Comparator:LM2903" "LM2903BIP" "Package_DIP:DIP-8_W7.62mm"
+[part "U34" "brake:LM2903_1P" "LM2903BIP" "Package_DIP:DIP-8_W7.62mm"
   #["8" "B_12" "4" "B_GND" "3" "B_S" "2" "B_REF" "1" "B_DR" "5" "B_GND" "6" "B_REF"]]
 [nmos "Q33" "2N7000 (channel 2 conducts)" "B_H" "B_TK" "B_GND"]
 
@@ -136,7 +137,7 @@
 [d "D3" "1N4004 (coil)" DL "D_COIL" "D_HOLD"]
 ;; S2 is the "jumper": a guarded switch with two poles. TEST: pole 1 turns channel 1 off, pole 2 takes the coil's current away, so the drive is off and can't be
 ;; reset. The test lamp then shows in the coil's place whether channel 2 would trip the relay.
-[part "S2" "Switch:SW_DPDT_x2" "RUN / TEST (guarded, in the lid, break before make)" "" #["2" "A_DR" "3" "A_GND" "5" "D_SW" "4" "D_COIL" "6" "D_LK"]]
+[part "S2" "brake:SW_DPDT_1P" "RUN / TEST (guarded, in the lid, break before make)" "" #["2" "A_DR" "3" "A_GND" "5" "D_SW" "4" "D_COIL" "6" "D_LK"]]
 [rp "R2" "10k 1W" "D_48" "D_LA"]
 [part "D4" "Device:LED" "yellow, in the lid (test lamp: goes out = channel 2 trips)" "LED_THT:LED_D5.0mm" #["2" "D_LA" "1" "D_LK"]]
 [part "Q1" "Transistor_BJT:Q_NPN_ECB" "MJE340G 300V (relay)" "Package_TO_SOT_THT:TO-126-3_Vertical" #["2" "D_SW" "3" "D_BASE" "1" "D_GND"]]
