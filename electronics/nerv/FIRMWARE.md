@@ -684,8 +684,8 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
       - **Port 6 (audit 2026-12-22):** off after every start. On only once a person has enabled the head's start test by hand, before anything else moves. Off again if the test fails or is stopped, on a slip, or after 150 ms without a valid message.
       - **The start test has two parts, and is over only when both have passed** (audit):
         1. Nod, turn motor not enabled.
-        2. Turn: its clutch has to slip once at every start too. Only once its position is known, slowly, with the motor's lowest useful torque limit (it has to be above the clutch's 0.63 N·m; value from gryp). Everyone still out of reach.
-        - **Part 2 can't run today:** how the turn's position becomes known is open (hart is comparing). Until then the turn motor stays unplugged and nerv has no exception for it.
+        2. Turn: its clutch has to slip once at every start too. Only with a plausible angle from its sensor, slowly, with the motor's lowest useful torque limit (it has to be above the clutch's 0.63 N·m; value from gryp). Everyone still out of reach.
+        - **Part 2 can't run today:** the turn's sensor hasn't been chosen. Until then the turn motor stays unplugged.
         - **Slip on purpose** (agreed with nogn 2026-12-22, `U37_NOD_LOCK.md`): `0x016` byte 3, bit 4 nod and bit 5 turn = "slip test running".
           - While it's 1, "slipped" on that axis doesn't switch port 6 off; on the other axis it does.
           - It only counts in a start test a person has enabled, for at most **20 s (nod) and 45 s (turn),** *provisional, not timed; settings, easy to change*. After that: port 6 off.
@@ -703,12 +703,12 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
       - **A repeated old message counts as missing:** the sequence has to move on, otherwise the 150 ms keep running.
       - **Only port 6 goes off.** The leg ports stay as they are, and a silent head doesn't stop a sit that's already running.
       - **Required test before the first run with the neck powered:** pull the head's data line; send a slip; send one old message again and again. Port 6 has to go off each time, stay off until a person enables it, and leave the leg ports alone. *Not done.*
-    - **No angle sensor behind either clutch is planned yet** (nogn), so both states stay at "not known" and **the neck doesn't move by motor at all.**
+    - **Nod and turn each get an angle sensor past the clutch** (audit 2026-12-22). For the turn the kind is open until a bench test (bench row 140), so the turn motor stays unplugged until then. Until the sensors exist both states stay at "not known" and **the neck doesn't move by motor at all.**
     - The angles in `0x015` are marked as not valid while the state isn't "known". Marked with the fixed value **`0x7FFF`** in place of each angle that isn't valid (nogn).
-  - **How the position is found: open, don't build it yet.**
-    - *First choice, being checked by gryp and nogn (coordinator):* an absolute angle sensor on the head's side of each clutch. Gives the angle after every start and slip without movement and without `U26`.
-    - *Otherwise a slow run to the stops at every start* (hart, `HEAD_LFP.md` 6b; audit's conditions 2026-12-22): on the robot only standing still in the support, enabled by a person, nobody within reach of the head, and **the leg motors get no new command during it.** Slip test first, then the zero with a light push and the head standing still. Only the torque can protect the stop, because the angle isn't known yet; both values from gryp. nerv would need a narrow exception from "no movement".
-    - *Or* a person sets the head to a mark by hand.
+  - **How the position is found: decided** (audit 2026-12-22). The sensor gives the angle, but the position counts as **known only after the slip test at the stop,** not at the sensor's first angle.
+    - **Fallback, for the nod only:** a slow run to both stops, on the robot only standing still in the support, started by a person, nobody within reach of the head, no new command to the leg motors. Light push, torque value from gryp.
+    - **None for the turn motor.** Its sensor missing or not plausible = it doesn't move.
+    - **Open, asked of audit:** the slip test itself needs movement while the state is still "not known". *nerv's proposal:* movement of that one axis is allowed only while its bit "slip test running" is 1, a person has enabled the start test, its sensor gives a plausible angle (turn: always; nod: except in the fallback), and the time limit hasn't run out. Slowly and with gryp's test torque. Nothing else moves it before "known".
   - **Nothing on the first robot may depend on the head holding its gaze.** Nothing in this file does so knowingly.
 - **To measure:** at least 30 minutes of the hardest motion we have, never more than two bad readings in a row, as for the motors (audit agrees). And once with the robot standing still, that six equal readings in a row never happen.
 
