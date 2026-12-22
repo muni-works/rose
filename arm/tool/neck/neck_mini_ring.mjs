@@ -1,5 +1,5 @@
 // Does the 0.9 N·m friction ring fit in the mini's ball? Clash check of mini_ring.loon over the tilt range, and the hand numbers for ring, balance spring, bracket.
-//   VCAD=.. CLASH=.. node neck_mini_ring.mjs [step 0.2]
+//   VCAD=.. CLASH=.. node neck_mini_ring.mjs [step 0.2] [round: with a coil of round wires instead of flat strips]
 import { execFile } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,11 +9,11 @@ import { treeSum } from './tree_sum.mjs'
 const { VCAD, CLASH } = process.env, step = process.argv[2] || '0.2', dir = mkdtempSync(join(tmpdir(), 'miniring-'))
 if (!VCAD || !CLASH) throw Error('set VCAD and CLASH')
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'mini_ring.loon'), 'utf8')
-const N = ['motor', 'plug', 'bracket', 'screw_heads', 'bearing', 'linings', 'press_plate', 'wave_spring', 'cap', 'balance_spring', 'spring_pin', 'rim', 'chuk', 'ball']
+const N = ['motor', 'plug', 'bracket', 'screw_heads', 'bearing', 'linings', 'press_plate', 'wave_spring', 'cap', 'balance_spring', 'spring_pin', 'flex_back', 'flex_front', 'rim', 'chuk', 'ball', 'turn_post', 'head_base', process.argv[3] === 'round' ? 'coil_round' : 'coil_flex']
 const asm = `\n[material "a" 0.5 0.5 0.5 0.1 0.5]\n[assembly #[${N.map(n => `[part "${n}" ${n.replace('_', '-')} "a"]`).join('\n')}] #[${N.map(n => `[instance "${n}" "${n}" 0 0 0]`).join(' ')}] #[${N.slice(1).map(n => `[fixed-joint "${n}_m" "motor" 0 0 0 "${n}" 0 0 0]`).join(' ')}] "motor"]\n`
 const run = (c, a, ok = []) => new Promise((res, rej) => execFile(c, a, { maxBuffer: 1e8 }, (e, o, err) => e && !ok.includes(e.code) ? rej(Error((err || e.message).slice(-900))) : res(o)))
 const joined = new Set(['screw_heads / bracket', 'bracket / screw_heads']) // the heads lie in the plate
-await Promise.all([-20, 0, 20, 38].map(async t => {
+await Promise.all([-20, -10, 0, 10, 20, 30, 38].map(async t => {
   const f = join(dir, `t${t}`); writeFileSync(f + '.loon', src.replace('[let TILT 0.0]', `[let TILT ${t.toFixed(1)}]`) + asm)
   await run(VCAD, ['export', f + '.loon', f + '.vcad'])
   const c = JSON.parse(await run(CLASH, ['--step', step, '--half', '52', '--cell', '0.7', f + '.vcad'], [1])).clashes.filter(c => !joined.has(`${c.a} / ${c.b}`) && c.mm3 > 0)

@@ -33,13 +33,15 @@ Nothing here has been done. Nothing is ordered.
 | **Mini: friction ring, 0.9 N·m** | torque new and after 2 million nods of 30°, warm and cold | 0.77 to 1.03 N·m the whole time |
 | **Mini: how smooth is it?** | rings of 0.6, 0.9 and 1.4 N·m, slow glances of 1 to 3° on video | choose the strongest one that looks natural |
 | **Mini: how hard is a knock?** | log nerv's motion sensor unfiltered while walking in the support, squatting, getting up and on a gentle push (rose has it on the list too) | sets the knock limit, 2 g until then |
+| **Mini: flexible strips** | three strips folded to r 3.4 mm, rolled through 58° of tilt 4 million times at 85 °C with 3 A on power | none opens, resistance within 10 % |
+| **Mini: ball temperature** | motor case at 65 and 85 °C, one hour, thermocouple on the ball | under 48 °C, else no bare metal there |
 | **Mini: broken spring** | take the spring out, nod from 10 to 38° down at 30° a second | noticed before 25° down |
 | **Mini: motor reading against winding** | hold 0.9 N·m from cold, winding temperature from its resistance | shows how far the reading lags, sets the 100 °C limit |
 | **Chuk leaf springs** | press the lugs down on a scale to a 0.65, 0.75 and 0.85 mm gap, 1,000 locks | 283, 163, 124 N, within 20 %; no lasting bend |
 | **Chuk seat heat** | 5 W through a locked chuk, temperature on both sides | 2 K/W or less |
 | Tear wire | break the pins with the power off, stand the head back up and wiggle it, power on, ten times | SEAT stays open every time, robot won't enable |
 | Tear wire, false alarms | 2 g of shaking for an hour and a week of normal nodding | it doesn't tear |
-| Tear wire, first slip | pins out, slide the joint slowly on a gauge, in three directions | open after 0.5 mm at most |
+| Tear wire, first slip | at least five samples, pins out, slide the joint slowly on a gauge, in three directions | open after 0.5 mm at most |
 | Broken neck | break the pins, then try to enable | robot reports it and refuses until the pins are replaced |
 | Damping before the power cut | same load, Kp 0, speed 0, Kd 5 for 1.0 s, then cut | expected about 0.2 rad/s while powered |
 | `limit_torque` (0x700B) = 1.5 | in operation-control mode, push the output on a scale | never above 1.5 N·m |

@@ -18,7 +18,7 @@ It uses a motor and bus we already have and leaves the head's insides alone. **I
 | | A. small servo | **B. EL05 in the neck** | C. RS00 in the neck | D. EL05 in the chest, pushrod | E. the pro's neck |
 |---|---|---|---|---|---|
 | Neck width | 60, as today | **74 at the rim, 46 at the head** | 84 (+24) | 60, as today | 74 (+14) |
-| Fits with corners and wires? | yes | just; the wires past the tilt motor aren't proven | no, sticks out past the chin | not with the new chest options | no |
+| Fits with corners and wires? | yes | just, with flat flexible strips instead of round wires | no, sticks out past the chin | not with the new chest options | no |
 | Tilt motor | Dynamixel XM430-W350 | EL05 | RS00 | EL05 | RS00 (EL05 turns) |
 | Torque needed, N·m, no spring / with spring, 45° lean | not worked out, a bit under B | **1.11 / 0.87** | about 1.1 / 0.8 | about 1.0 / 0.8 | about 0.3 |
 | Motor steady / peak, N·m | 0.82 (ROBOTIS's own estimate, 20 % of stall) / 4.1 stall at 12 V | 1.1 / 6 | 3.6 / 14 | 1.1 / 6 | 3.6 / 14 |
@@ -33,7 +33,7 @@ It uses a motor and bus we already have and leaves the head's insides alone. **I
 **No, neither the parts nor the look.** The pro's tilt motor hits both battery legs by almost 4 mm and its arms hit both plugs (skul). Bellows on B are already squeezed to 8 mm at 20° down; 38° would need about 12 mm more neck.
 
 ## B in numbers
-`node neck_mini_tilt.mjs <skul checkout>` prints these. Bracket, ball, ring and springs are drawn, without screws. The turn stage and the wires aren't.
+`node neck_mini_tilt.mjs <skul checkout>` prints these. Bracket, ball, ring and springs are drawn, without screws. So are the wires past the motor. The turn stage isn't.
 
 **Fit.** Tilt axis at skul z 2.5. A ball cover of r 34 around it, cut off at z 30 where it is r 20.
 - 3 mm to the head's base at every tilt and yaw. The ball tilts with the head and doesn't turn with it.
@@ -98,7 +98,7 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 **Ring data**
 - **Allowed range: 0.77 to 1.03 N·m.** Below that a good spring no longer holds the head at 45° lean.
 - **Wear (estimate):** two linings of 10 to 15 mm radius, pressed with about 240 N. 2,000 nods of 30° a day for 5 years make about 24 km. For the 1.4 ring that was 0.01 to 0.2 mm, here about a third less. A wave spring takes that up. **Needs a life test.**
-- **It fits: drawn with its bearing and arm, no clashes** from 20° back to 38° down (`node neck_mini_ring.mjs`, four angles, 0.2 mm grid). Smallest gaps to the ball: motor 0.7 mm, cap 0.6, clamp spring 0.6, balance spring's pin 0.35. Tight, so the parts need real tolerances before anyone makes them.
+- **It fits: drawn with its bearing and arm, no clashes** from 20° back to 38° down (`node neck_mini_ring.mjs`, seven angles, 0.2 mm grid). Smallest gaps to the ball: motor 0.7 mm, cap 0.6, clamp spring 0.6, balance spring's pin 0.35. Tight, so the parts need real tolerances before anyone makes them.
 
 ![Friction ring, cut two ways](mini_ring.png)
 
@@ -110,7 +110,31 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 - **Bracket:** 7075, 2 mm behind the motor. About 2.3 K/W from motor to chuk (estimate). It bends at about 10 N·m sideways, so the mini's break pins must let go well below that. They aren't designed yet.
 - The ball has to be split to be assembled. Where isn't decided.
 
-**Open, and it can still sink B: the wires past the tilt motor.** Between 20° back and 38° down they need about 28 mm of slack (58° at r 28). There's 9 mm between motor and ball, too little for a loop there. The slack would have to lie under the motor, in about 29 x 20 x 11 mm. Not drawn.
+## The wires past the tilt motor
+**Round wires don't work. Flat flexible strips fit, but how long they last isn't known.** They bend tighter than the common design rule allows, so B needs a life test before anyone relies on it.
+
+**Why not round wires** (12 of them, 4 of 1.47 mm and 8 of 1.3 mm, 12.6 x 3.15 mm as a bundle)
+- Between 20° back and 38° down they need 28 mm of slack. A loop under the motor could only bend to about r 4, less than three times the wire. They'd break early.
+- The coil for turning the head has a second problem: **past about 31° down the chest's front edge reaches into it,** by about 3 mm. Earlier checks missed this, because they only looked at the head's outline.
+- Through or beside the tilt axis there's no room: ring and bearing on one side, motor output on the other.
+
+**What fits:** two flexible printed strips, 20 mm wide, signals behind the motor and power in front.
+- Each runs up along the motor, folds over in a U and comes back down along the ball. When the head nods, the fold rolls along by half the angle, like the cable behind a steering wheel. Nothing slides and no slack is left over: the length stays the same within 0.2 mm.
+- For turning the head, the strips stand on edge and wind round the post in a coil 4.6 mm high, not 8.5. That clears the chest's edge. The model keeps the whole ring free that the coil can fill at any turn up to 57° each way; the coil itself isn't drawn.
+- **No clashes at seven tilt angles.** The same check with the round coil finds the clash with the chest's edge.
+- Copper 0.012 mm thick at the fold. Power: 48 V and GND about 9 mm wide each, roughly 0.3 W at 3 A over 10 cm (estimate).
+- The strips lie on the motor case, so they get as hot as it does. They need polyimide and a 0.3 mm spacer, which is in the drawing.
+
+**How many nods?** No maker's figure for this shape. The fold has r 3.4 mm, about 22 times the strip's 0.15 mm. Design guides disagree: [one](https://jlcpcb.com/blog/flexible-pcb-bend-radius) asks for 100 times for constant movement, [another](https://resources.altium.com/p/dynamic-flex-vs-static-flex) for about 10. The copper stretches by about 0.18 % at each pass. **Target: 4 million nods** (2,000 a day for 5 years). It needs a life test, and the strip should be a part that can be swapped.
+
+**Not drawn yet:** the way from the motor's underside to the chuk, the clamps, the change from tilt strip to turning coil, and the joint to nogn's plug.
+
+## How hot does it get outside, and with a plate at 85 °C?
+- **Plate at 85 °C (rose's worst case):** the head stays up without a time limit **only because the ring holds it.** If the motor held 25° of lean itself, its winding would reach 105 to 116 °C and its case 99, both over our limits. For that the plate may be at most 69 to 80 °C.
+- Upright, the head could then only be moving 14 to 25 % of the time. At 75 °C it's 23 to 42 %. **Asked rose for 75 °C at most.**
+- **The motor's maker allows 50 °C around it at most** (EL05 manual 260713). Our 60 °C is already over that.
+- **The ball gets too hot to hold in the worst case:** about 56 to 75 °C with the motor at 85 °C in a 35 °C room, 42 to 57 °C with the motor at 65 °C in a 25 °C room (rough estimate). The coordinator's limit is 48.
+- A thin cover hardly lowers that, because the ball sheds so little heat. A plastic washer at the motor's output and a shiny inside help most. In the worst case even both together aren't enough, so the chest has to stay cooler.
 
 - Bellows or a wider ball don't keep fingers out of the gap, and a damper strong enough has no room.
 

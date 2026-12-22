@@ -24,11 +24,32 @@
 [let spring-pin [rotate 0 90.0 0 [on-y [translate 20.75 0 -23.2 [cylinder 1.5 1.2]]]]]
 [let rim [ring 34.8 37.0 -4.5 8.5]]                                               ; the chest's edge
 [let chuk [cyl 30.0 -50.0 -37.0]]
+;; Wires past the motor: two flexible printed strips, 20 wide, one behind (signals), one in front (power). From the chuk each runs up along the motor, folds over and comes
+;; back down along the ball to a clamp near the ball's lower edge. From there it runs, fixed to the ball, up to the top plate. Both ends lie below the fold, so when the head
+;; nods the fold rolls along by a bit over half the angle and the length stays the same. Angles count from straight up, towards the strip's side, at most 150
+[let on-strip [fn [s] [intersection [box -60.0 -10.0 -60.0 60.0 10.0 60.0] s]]]
+[let sector [fn [a0 a1 s] [intersection [rotate 0 a0 0 [box 0.0 -60.0 -60.0 60.0 60.0 60.0]] [intersection [rotate 0 a1 0 [box -60.0 -60.0 -60.0 0.0 60.0 60.0]] s]]]]
+[let U_IN 23.3]  [let U_OUT 30.2]                ; inside of the layer on the motor, outside of the moving layer; strip drawn 0.3 thick
+[let U_MID [/ [+ U_IN U_OUT] 2.0]]
+[let U_R [/ [- U_OUT U_IN] 2.0]]
+[let u-strip [fn [fold clamp top] [on-strip [union [union
+  [sector fold 150.0 [on-y [ring U_IN [+ U_IN 0.3] -10.0 10.0]]]
+  [sector fold clamp [on-y [ring [- U_OUT 0.3] U_OUT -10.0 10.0]]]] [union
+  [rotate 0 fold 0 [translate 0 0 U_MID [intersection [box -9.0 -10.0 -9.0 0.0 10.0 9.0] [on-y [ring [- U_R 0.3] U_R -10.0 10.0]]]]]
+  [sector top clamp [on-y [ring 30.5 30.8 -10.0 10.0]]]]]]]]
+;; fold moves by U_OUT / (U_IN + U_OUT) = 0.565 of the tilt; clamp 5 deg above the ball's edge
+[let flex-back [rotate 0 0 180.0 [u-strip [- 72.0 [* 0.565 TILT]] [- 113.0 TILT] [- 40.0 TILT]]]]
+[let flex-front [u-strip [+ 73.0 [* 0.565 TILT]] [+ 95.0 TILT] [+ 40.0 TILT]]]
 ;; ---- tilts with the head: aluminium ball r 34, 1.5 thick, 1.0 over the ring. Its lower edges end 10 deg below level in front and 28 behind, so they stay clear of the bracket
 [let below [fn [a] [rotate 0 a 0 [box -60.0 -60.0 -60.0 60.0 60.0 0.0]]]]
-[let shell [difference [intersection [below 10.0] [below -28.0]] [difference [box -40.0 -40.0 27.5 40.0 40.0 40.0] [difference [sphere 32.5] [sphere 34.0]]]]]
+[let shell [difference [intersection [below 10.0] [below -28.0]] [difference [box -40.0 -40.0 26.5 40.0 40.0 40.0] [difference [sphere 32.5] [sphere 34.0]]]]]
 [let shell-cut [difference [on-y [ring 16.0 22.7 22.5 24.6]] [difference [intersection [sphere 33.0] [on-y [cyl 16.0 20.0 40.0]]] shell]]]
 [let disc [intersection [sphere 33.5] [on-y [union [ring 7.5 20.0 24.8 26.8] [ring 7.5 9.5 24.2 28.2]]]]]   ; runs between the linings
 [let boss [intersection [sphere 33.5] [on-y [cyl 16.0 -30.0 -22.0]]]]             ; bolted to the output, 6 M4 on r 12
 [let top-plate [cyl 18.5 24.0 26.5]]                                              ; carries the turn motor's post
 [let ball [head [union [union shell-cut disc] [union boss [intersection [sphere 33.5] [cyl 21.5 24.0 26.5]]]]]]
+;; Above the ball, tilting with it: post for the turn motor's hub, the head's base plate (hole r 31.5), and the whole ring the wire coil can fill at any yaw up to 57 deg each way
+[let turn-post [head [union [cyl 12.0 26.5 35.4] [cyl 17.0 35.4 38.9]]]]
+[let head-base [head [ring 31.5 45.0 30.5 33.5]]]
+[let coil-round [head [ring 12.0 29.5 26.7 35.2]]]      ; 12 round wires, 8.5 high
+[let coil-flex [head [ring 12.0 29.5 30.6 35.2]]]       ; flat strips on edge, 4.6 high
