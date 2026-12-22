@@ -271,6 +271,18 @@ Every limit made for the old cells, from the library on main. **All new values a
   - **The temperature switch goes outside on the case,** beside the driver, with its contacts in the hardware cut-off. The case lags behind the winding, so it switches lower than 100 °C. **About 80 °C is a guess.** The motor's own temperature reading is a program, so it's only an extra.
   - **Test before any cell goes in:** the motor blocked and held right at its limit until the temperature stands still, fan off, warmest allowed room. The cell stays under 50 °C.
   - **Not a battery question, but open: fingers.** A power limit isn't a force limit. A geared motor can push hard while standing still on little power. **skul owns it,** with gryp for the gap and nerv for a torque limit in the drive. A limit only in a program doesn't count as the protection (Coordinator).
+- **Hot neck plate under the head (rose's question, 2026-12-22, by hand, nothing measured).** 10 mm of aluminium, shared with the shoulder motors, 45 to 55 °C while walking (rose). About 50 mm of air to the head, 100 mm down to the body pack.
+
+  | plate | the head's cell gets warmer by | so in a 30 °C room at most | body pack warmer by |
+  |---|---|---|---|
+  | 55 °C | 1 to 3 K | 45 °C | under 1 K |
+  | 65 °C | 2 to 6 K | 48 °C | about 1 to 2 K |
+  | 81 °C | 3.5 to 10 K | **52 °C: over our warning at 50, 1 K under the cut at 53** | 1.5 to 3 K |
+
+  - Assumed: the cell at 42 °C without the plate, the top of skul's 37 to 42; 100 to 150 cm² facing each other; 0.04 to 0.1 W/K through the neck; the head gives off 0.6 to 1.2 W/K. **The neck's figure is a guess and counts for a lot.**
+  - **Limits at the plate: 55 °C for as long as you like, 65 °C in a fault, cut in hardware.** Not "until somebody switches off": the source of the heat switches itself off.
+  - **Not in these figures:** hot air that the head sucks in at the neck, warm air from the chest blowers, and rooms over 30 °C, which add their part one to one. The body pack's column is only what the plate radiates, not the chest's air.
+  - Test: plate held at 55 and at 65 °C until the temperature stands still, with a dummy cell in the head.
 - **Motor inside the neck post instead (skul's idea, 2026-12-22): the same rules.** Current limit, switch at the winding and gas test at that spot stay, because the air inlet beside it can pull gas down there. The floor stays as well, for the fan. What gets easier is the heat: 52 to 64 mm and a floor in between. The hour at 100 °C is still done once. **New there: people touch the post.** The switch then has to act early enough for skul's 45 °C touch limit, or the post is insulated. **The switch can't guarantee the surface (audit): motor at its current limit in the warmest allowed room until the temperature stands still, post under 45 °C.** On the desk both have to work without nerv.
 - **Where the pack's leads leave the steel tray (skul asked, 2026-12-22):**
   - **Best from our boards' own compartment,** which the inner wall closes off from the tunnel, not from the tunnel itself. Upper back wall: yes. Not opposite a cell's end, not beside an opening.
