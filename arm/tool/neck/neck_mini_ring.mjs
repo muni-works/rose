@@ -9,13 +9,13 @@ import { treeSum } from './tree_sum.mjs'
 const { VCAD, CLASH } = process.env, step = process.argv[2] || '0.2', dir = mkdtempSync(join(tmpdir(), 'miniring-'))
 if (!VCAD || !CLASH) throw Error('set VCAD and CLASH')
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'mini_ring.loon'), 'utf8')
-const N = ['motor', 'plug', 'bracket', 'screw_heads', 'bearing', 'linings', 'press_plate', 'wave_spring', 'cap', 'balance_spring', 'spring_pin', 'flex_back', 'flex_front', 'rim', 'chuk', 'break_bolt', 'low_board', 'top_board', 'rods', 'bands', 'ball', 'turn_post', 'yaw_motor', 'head_base', `coil_${process.argv[3] || 'flex'}`]
+const N = ['motor', 'plug', 'bracket', 'screw_heads', 'bearing', 'linings', 'press_plate', 'wave_spring', 'cap', 'balance_spring', 'spring_pin', 'flex_back', 'flex_front', 'rim', 'chuk', 'break_bolt', 'low_board', 'top_board', 'rods', 'bands', 'ball', 'hard_ring', 'neck_plate', 'button_rod', 'stop_pin', 'head_base', `coil_${process.argv[3] || 'flex'}`]
 const asm = `\n[material "a" 0.5 0.5 0.5 0.1 0.5]\n[assembly #[${N.map(n => `[part "${n}" ${n.replace('_', '-')} "a"]`).join('\n')}] #[${N.map(n => `[instance "${n}" "${n}" 0 0 0]`).join(' ')}] #[${N.slice(1).map(n => `[fixed-joint "${n}_m" "motor" 0 0 0 "${n}" 0 0 0]`).join(' ')}] "motor"]\n`
 const run = (c, a, ok = []) => new Promise((res, rej) => execFile(c, a, { maxBuffer: 1e8 }, (e, o, err) => e && !ok.includes(e.code) ? rej(Error((err || e.message).slice(-900))) : res(o)))
 const joined = new Set(['screw_heads / bracket', 'bracket / screw_heads']) // the heads lie in the plate
 const yaws = process.argv[4] ? process.argv[4].split(',').map(Number) : [0]
 // Two poses at a time. clash takes every core it sees, so start this with `taskset -c 0-5`
-const poses = yaws.flatMap(y => [-20, -10, 0, 10, 20, 30, 38].map(t => [t, y]))
+const poses = yaws.flatMap(y => [-21, -10, 0, 10, 20, 31].map(t => [t, y]))
 const check = async ([t, y]) => {
   const f = join(dir, `t${t}_${y}`); writeFileSync(f + '.loon', src.replace('[let TILT 0.0]', `[let TILT ${t.toFixed(1)}]`).replace('[let YAW 0.0]', `[let YAW ${y.toFixed(1)}]`) + asm)
   await run(VCAD, ['export', f + '.loon', f + '.vcad'])
@@ -24,7 +24,7 @@ const check = async ([t, y]) => {
 }
 await Promise.all([0, 1].map(async () => { while (poses.length) await check(poses.shift()) }))
 // Is the ball one piece? Fill it from the boss on a 0.4 mm grid; the shell, the disc and the top plate all have to be reached
-{ const f = join(dir, 'ball'); writeFileSync(f + '.loon', src.slice(0, src.indexOf('[let turn-post')).replace(/;; Above the ball.*/, '') + '\n[material "a" 0.5 0.5 0.5 0.1 0.5]\n[root ball "a"]\n'); await run(VCAD, ['export', f + '.loon', f + '.vcad'])
+{ const f = join(dir, 'ball'); writeFileSync(f + '.loon', src.slice(0, src.indexOf('[let head-base')).replace(/;; Above the ball.*/, '') + '\n[material "a" 0.5 0.5 0.5 0.1 0.5]\n[root ball "a"]\n'); await run(VCAD, ['export', f + '.loon', f + '.vcad'])
   const doc = JSON.parse(readFileSync(f + '.vcad')), g = Math.PI / 180
   const solid = i => { const o = doc.nodes[i].op, L = () => solid(o.left), M = () => solid(o.right), C = () => solid(o.child)
     switch (o.type) {

@@ -13,15 +13,15 @@
 [let both-ways [fn [s] [union s [rotate 0 0 180.0 s]]]]
 [let Z0 35.75]  [let Z1 37.6]                     ; ring's height
 [let FACE 38.95]                                  ; turn motor's front face
-;; Turn motor EL05 (maker's model): r 23, 44 long, three 4 mm pins on r 8.87, 3 long. Six M4 on r 12, low heads 7 across. How a tool reaches them past the post isn't solved
+;; Turn motor EL05 (maker's model): r 23, 44 long, three 4 mm pins on r 8.87, 3 long. Six M4 on r 12, heads 7 across and 2.6 high (ISO 14580), flush with the post, or they touch the coil. How a tool reaches them past the post isn't solved
 [let pins [circular-pattern 0 0 0 0 0 1 3 360 [translate 8.87 0 [- FACE 3.0] [cylinder 2.0 3.5]]]]
 [let yaw-motor [union pins [cyl 23.0 FACE 82.95]]]
-[let screws [circular-pattern 0 0 0 0 0 1 6 360 [rotate 0 0 30.0 [translate 12.0 0 35.0 [cylinder 3.5 2.9]]]]]
+[let screws [circular-pattern 0 0 0 0 0 1 6 360 [rotate 0 0 30.0 [translate 12.0 0 35.4 [cylinder 3.5 2.55]]]]]
 [let pin-holes [circular-pattern 0 0 0 0 0 1 3 360 [translate 8.87 0 35.7 [cylinder 2.1 4.0]]]]
 [let post [pipe [union [cyl 12.0 26.5 35.4] [cyl 16.4 35.4 38.9]]
   [difference [both-ways [sector -13.2 13.2 [ring 14.5 20.0 35.0 [+ Z1 0.1]]]]]
   [difference pin-holes]
-  [difference [circular-pattern 0 0 0 0 0 1 6 360 [rotate 0 0 30.0 [translate 12.0 0 34.0 [cylinder 3.6 3.95]]]]]]]
+  [difference [circular-pattern 0 0 0 0 0 1 6 360 [rotate 0 0 30.0 [translate 12.0 0 34.0 [cylinder 3.6 4.0]]]]]]]
 [let keeper [ring 16.5 18.6 35.4 35.7]]           ; thin washer that keeps the ring up; how it's held isn't drawn
 [let strip [both-ways [sector 14.0 166.0 [ring 16.42 17.08 Z0 Z1]]]]
 [let LUG 117.5]  [let LUG-W 10.0]
