@@ -10,23 +10,26 @@ const { VCAD, CLASH } = process.env, step = process.argv[2] || '0.1', here = dir
 if (process.argv[2] !== 'order' && (!VCAD || !CLASH)) throw Error('set VCAD and CLASH')
 const src = ['mini_lock.loon', 'mini_contacts.loon'].map(f => readFileSync(join(here, f), 'utf8')).join('\n')
 // chest_half and head_plate stand in for the lock's body and head_half
-const N = ['chest_half', 'head_plate', 'head_board', 'blocks', 'power_pins', 'signal_pins', 'sig_boards', 'tooth', 'lever', 'pivot_pin', 'spring', 'leaf', 'contact', 'switch_base']
+const N = ['chest_half', 'head_plate', 'head_board', 'pads', 'blocks', 'power_pins', 'signal_pins', 'sig_boards', 'tooth', 'lever', 'pivot_pin', 'spring', 'leaf', 'contact', 'switch_base']
 const asm = `\n[material "a" 0.5 0.5 0.5 0.1 0.5]\n[assembly #[${N.map(n => `[part "${n}" ${n.replaceAll('_', '-')} "a"]`).join('\n')}] #[${N.map(n => `[instance "${n}" "${n}" 0 0 0]`).join(' ')}] #[${N.slice(1).map(n => `[fixed-joint "${n}_m" "chest_half" 0 0 0 "${n}" 0 0 0]`).join(' ')}] "chest_half"]\n`
 const run = (c, a, ok = []) => new Promise((res, rej) => execFile(c, a, { maxBuffer: 1e8 }, (e, o, err) => e && !ok.includes(e.code) ? rej(Error((err || e.message).slice(-900))) : res(o)))
 const set = (s, k, v) => { const a = `[let ${k} 0.0]`; if (!s.includes(a)) throw Error('no ' + a); return s.replace(a, `[let ${k} ${v.toFixed(2)}]`) }
 // When does each contact open? Same places as in the drawing: [name, r, pin's angle, where its pad begins, travel left when seated, tip's radius]
 { const D = Math.PI / 180, SEAT = [['SEAT1', 12.5, 126, 121, .508, .533], ['SEAT2', 21.5, 300, 295, .508, .533]]
-  const HOT = [['head A', 18.5, 140, 125, .9, .635], ['head B', 18.5, 154, 125, 1.4, .635], ['motor A', 12, 157, 142, .9, .635], ['motor B', 12, 247, 232, 1.4, .635]]
-  // Turning: the pad's edge passes the middle of the tip at the latest for SEAT, but a 48 V tip may let go a tip's width sooner
-  const late = ([, , a, p]) => a - p, soon = ([, r, a, p, , t]) => a - p - t / r / D
-  console.log('turning opens: ' + [...SEAT, ...HOT].map(c => `${c[0]} ${soon(c).toFixed(1)} to ${late(c).toFixed(1)}`).join(', ') + ' deg')
-  const lead = Math.min(...HOT.map(soon)) - Math.max(...SEAT.map(late)); console.log(`SEAT is ahead by ${lead.toFixed(1)} deg at least: ${(lead / 450 * 1e3).toFixed(0)} ms at 450 deg/s, a fast hand; nerv needs 3.3 ms, so up to ${(lead / 3.3e-3).toFixed(0)} deg/s`)
-  // Tipping over the seat's edge (r 23.3), every direction, every SEAT pin up to 0.3 mm late. One SEAT pin open is enough; a pole is dead when both its pins are open, but the first 48 V pin counts too
-  const arm = (r, a, h) => 23.3 - r * Math.cos((a - h) * D), go = (name, S, late) => { let first = 0, pole = 0, w = 1e9; for (let h = 0; h < 360; h++) {
-    const t = c => c[4] / arm(c[1], c[2], h), s = Math.min(...S.map(c => (c[4] + late) / arm(c[1], c[2], h))), [a, b, m, n] = HOT.map(t), p = Math.min(Math.max(a, b), Math.max(m, n)); if (Math.min(a, b, m, n) <= s) first++; if (p <= s) pole++; w = Math.min(w, p - s) }
-    console.log(`${name}, ${late} late: a 48 V pin before SEAT in ${first} of 360 directions, a whole pole in ${pole}; smallest lead ${(w * 46.6).toFixed(2)} mm on the far side`); return pole }
-  const old = [['SEAT1', 21.5, 330, 0, .508], SEAT[1]]
-  if (!go('as on the pro (control, has to fail)', old, .3)) throw Error('the control should fail'); go('as drawn', SEAT, 0); if (go('as drawn', SEAT, .3)) throw Error('a pole opens before SEAT')
+  const POLE = { 'head 48 V': [[18.5, 140, 125, 1.4], [18.5, 163, 148, .9]], 'head GND': [[18.5, 72, 57, .9], [18.5, 95, 80, 1.4]], 'motor 48 V': [[12, 157, 142, .9], [12, 247, 232, 1.4]], 'motor GND': [[12, 67, 52, .9], [12, 337, 322, 1.4]] }
+  // Turning: SEAT at the latest, when the tip's last edge leaves the pad; power at the earliest, when its first edge does
+  const late = ([, r, a, p, , t]) => a - p + t / r / D, soon = ([r, a, p]) => a - p - .635 / r / D, all = Object.values(POLE).flat()
+  const lead = Math.min(...all.map(soon)) - Math.max(...SEAT.map(late))
+  console.log(`turning: SEAT open at ${SEAT.map(late).map(v => v.toFixed(1)).join(' and ')} deg at the latest, the first power pin at ${Math.min(...all.map(soon)).toFixed(1)} at the earliest: ${lead.toFixed(1)} deg, ${(lead / 450 * 1e3).toFixed(0)} ms at 450 deg/s, a fast hand; nerv needs 3.3 ms, so up to ${(lead / 3.3e-3).toFixed(0)} deg/s`)
+  // Tipping over the seat's edge (r 23.3), every direction. One SEAT pin open is enough. The current of a pole stops when both its pins are open, 48 V or GND. Far side: 46.6 from the edge
+  const arm = (r, a, h) => 23.3 - r * Math.cos((a - h) * D)
+  const go = (name, S, P, late, early = 0) => { let n = 0, w = 1e9, who; for (let h = 0; h < 360; h++) { const s = Math.min(...S.map(c => (c[4] + late) / arm(c[1], c[2], h))); let first = false
+    for (const [pole, pins] of Object.entries(P)) { const v = Math.max(...pins.map(([r, a, , d]) => (d - early) / arm(r, a, h))); if (v <= s) first = true; if (v - s < w) { w = v - s; who = pole } } n += first }
+    console.log(`${name}, SEAT ${late} late${early ? `, power ${early} early` : ''}: a whole pole before SEAT in ${n} of 360 directions; smallest lead ${(w * 46.6).toFixed(2)} mm on the far side (${who})`); return n }
+  if (!go('SEAT as on the pro (control, has to fail)', [['', 21.5, 330, 0, .508], SEAT[1]], POLE, .3)) throw Error('the control should fail')
+  go('as drawn', SEAT, POLE, 0); if (go('as drawn', SEAT, POLE, .3)) throw Error('a pole opens before SEAT'); go('as drawn', SEAT, POLE, .3, .3)
+  { let d = 0; const ok = x => { for (let h = 0; h < 360; h++) { const s = Math.min(...SEAT.map(c => (c[4] + x) / arm(c[1], c[2], h))); for (const pins of Object.values(POLE)) if (Math.max(...pins.map(([r, a, , t]) => t / arm(r, a, h))) <= s) return false } return true }; while (ok(d + .01)) d += .01; console.log(`SEAT may stand up to ${d.toFixed(2)} mm late against the power pins, everything together`) }
+  for (const k of [0, 1]) { const P = Object.fromEntries(Object.entries(POLE).map(([n, p]) => [n, [p[k]]])); go(`only pin ${k + 1} of each pole alive`, SEAT, P, .3) }
   // Wires over the break bolt's joint: up from the window (18.3 behind the axis), out to 28, round, back to the board (7.6). 1.5 thick, 3.5 between the layers
   const out = 28 - .75 - 1.75 - 18.3, long = out + Math.PI * 1.75 + (28 - .75 - 1.75 - 7.6), taut = Math.hypot(18.3 - 7.6, 3.5); console.log(`wires over the bolt: ${long.toFixed(1)} mm long, ${taut.toFixed(1)} straight, so ${(long - taut).toFixed(1)} of slack`)
   // The SEAT wires there: 15.6 to either side, 2.55 mm free, foot tips over its pad's edge (r 14.5). The better of the two in the worst direction
