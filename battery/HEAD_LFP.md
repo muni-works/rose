@@ -391,7 +391,11 @@ The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
   - **So: one cell in a normal room is around the 15-minute limit, all three or a small room are over it, and right at the head it can be immediately dangerous.** Leaving the room at once is what helps.
   - **So I expect it to fail its own pass mark (audit, I agree).** 5 mg/m³ in 30 m³ is 150 mg in all, in the first cubic metre it's 5 mg. One cell gives at least 87 by the figures above. No battery that can run the head is small enough for that. **So either a filter or duct that catches about 95 % is part of the design from the start, or there are no cells beside people.** A filter isn't known to work here (6c).
 - **The gas test for this head also measures at a seated person's face,** 0.5 m in front, beside, behind and above, sitting and standing height. Closed room of a stated size, no ventilation, fan on and off, with and without the spark. **Pass:**
-  - **HF at most 1.5 mg/m³ averaged over 15 minutes (Coordinator, 2026-12-22), and never over 25.** The review [2] calls 1.5 the UK's short limit. In the UK's own list it's the one for 8 hours, the short one is 2.5 [12]. So the pass mark is stricter than both, which is right for people who aren't workers.
+  - **HF, the mark (Coordinator, 2026-12-22):**
+    > Adults: at most 5 mg/m³ HF at the face, no flame or jet to the front. Source: NIOSH pocket guide, 15-minute ceiling, 6 ppm (5 mg/m³), read 2026-12-22 [7]. Anywhere with children: 1.5 mg/m³ over 15 minutes. The mark isn't moved to make a test pass.
+
+    Read strictly here: 5 is never exceeded, not even for a moment, also where children are. The earlier "never over 25" is withdrawn: 30 ppm, about 25 mg/m³, is NIOSH's "immediately dangerous" level.
+  - On the 1.5: the review [2] calls 1.5 the UK's short limit. In the UK's own list it's the one for 8 hours, the short one is 2.5 [12]. So the pass mark is stricter than both, which is right for people who aren't workers.
   - **CO never over 200 ppm (229 mg/m³)** [8].
   - The other poisonous gases are measured as well, limits to be set with the lab.
   - These limits are for healthy workers. For children and visitors somebody has to set stricter ones.
@@ -818,7 +822,7 @@ The ranges for small cells are for 50 to 110 mΩ per cell when new, twice that w
 | one of today's, 123 to 294 mg | 63 to 85 % | 88 to 95 % | 99 % |
 | three small ones together | 77 to 90 % | 92 to 97 % | over 99 % |
 
-Never over 25 mg/m³ in the first cubic metre takes 62 to 84 % for one small cell. **Aim for 98 %** (audit): with 95 %, 3 to 8 mg of a small cell's HF are left, too much if it stays in the first cubic metre for 15 minutes. How it really mixes, only the test at the face shows. The filter is sized after step 1. **Whether it's a must is part of 6i.**
+Staying at 5 mg/m³ in the first cubic metre takes 92 to 97 % for one small cell. **Aim for 98 %** (audit): with 95 %, 3 to 8 mg of a small cell's HF are left, too much if it stays in the first cubic metre for 15 minutes. How it really mixes, only the test at the face shows. The filter is sized after step 1. **Whether it's a must is part of 6i.**
 
 | way | HF | CO | what I think |
 |---|---|---|---|
@@ -976,7 +980,7 @@ That's about 23,000 to 49,000 dollars, both ranges guesses. The filter is no lon
   **So in this shape there's most likely no battery near children.** Fresh air lowers it, standing close raises it. The study's own chamber fits: up to 50 ppm, about 41 mg/m³.
 - The total can be higher: nobody measured the gases with phosphorus and fluorine.
 - **The comparison with a phone is fair for the amount, not for how likely it is.** A phone's pack is tested and made in millions, ours is built by hand.
-- **Adults need a mark that can be met, or step 4 decides nothing.** At the face, 0.5 m, in 30 m³, and no jet, flame or hot part towards the front. audit proposed never over 25 mg/m³ HF. **The Coordinator didn't accept that and proposed about 5 over 15 minutes; audit is checking the figure.** Near children 1.5 stays.
+- **Adults need a mark that can be met, or step 4 decides nothing.** **Decided: at most 5 mg/m³, near children 1.5.** The mark and its source are in 6b.
   - **At 5 a room of 10 m³ fails in every case,** 12 to 29 mg/m³. 30 m³ can go either way, 4 to 10. Spread evenly and without fresh air it takes 25 to 59 m³ to get down to 5, and 82 to 196 m³ for 1.5.
   - **A mark that only holds in a big room isn't a pass for a home (Coordinator).** Bathrooms, small bedrooms and halls are often about 10 to 30 m³.
 - **The three runs in the shell are done full and half full,** so six. With one cell they no longer show "stays at one cell" but where gas, flame and heat go. The costs above count three.
