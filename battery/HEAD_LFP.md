@@ -768,7 +768,7 @@ The ranges for small cells are for 50 to 110 mΩ per cell when new, twice that w
 
 **2. Can one cell be kept from setting off the next?**
 
-**Probably yes, and it's the most promising path. Only a test shows it.**
+**Possible, and it's the most promising path. Only a test shows it** (audit). The gas is planned for every cell in the pack going off, as the worse case beside the single one.
 
 - **For it:** a study with 14500, 18650 and 26650 LFP cells found at most about 275 °C on the cell and a start of runaway at about 150 °C [18, summary only]. LFP cells of 18650 size opened at 157 to 168 °C [3].
 - **By hand:** a cell that goes off in the middle, from 48 °C, only through the filling between them. Highest temperature of a neighbour, with bad and good cooling to the tray:
@@ -780,10 +780,12 @@ The ranges for small cells are for 50 to 110 mΩ per cell when new, twice that w
   | **5 mm mineral blanket (0.05 W/mK)** | **70 to 86 °C** | **83 to 108 °C** |
   | 8 mm blanket | 67 to 82 °C | 78 to 102 °C |
 
+- **audit's own model is hotter:** 77 to 97 °C with 5 mm of insulation and a cell at 300 °C, 95 to 125 at 450. **So with a cell at 450 °C the 85 °C aren't met by hand.** Blanket also leads heat better when it's hot or pressed.
+- **A nickel strip of 5 × 0.15 mm, 15 mm long, carries about half as much heat as the whole blanket.** It isn't in either sum.
 - **So 5 mm of blanket, not board.** Board leads heat four times better. A thin steel sheet in the middle holds the blanket and carries heat to the tray.
 - **What this leaves out decides it:** hot gas that blows on a neighbour, a flame, the metal strips between the cells, and glowing pieces. So each cell gets its own closed channel to the outside at both ends, thin strips and a fuse link per cell.
 - **With six cells two in parallel feed a shorted one.** So each needs its own fuse link.
-- Our pass mark stays: neighbour under 85 °C and none goes off within an hour. The good case above only just meets it.
+- Our pass mark stays: neighbour under 85 °C and none goes off within an hour. Only the good cases above meet it.
 
 **3. Filter or duct**
 
@@ -795,7 +797,7 @@ The ranges for small cells are for 50 to 110 mΩ per cell when new, twice that w
 | one of today's, 123 to 294 mg | 63 to 85 % | 88 to 95 % | 99 % |
 | three small ones together | 77 to 90 % | 92 to 97 % | over 99 % |
 
-Never over 25 mg/m³ in the first cubic metre takes 62 to 84 % for one small cell. **So plan for 95 % and never without a filter.** How it really mixes, only the test at the face shows.
+Never over 25 mg/m³ in the first cubic metre takes 62 to 84 % for one small cell. **Aim for 98 %** (audit): with 95 %, 3 to 8 mg of a small cell's HF are left, too much if it stays in the first cubic metre for 15 minutes. How it really mixes, only the test at the face shows. The filter is sized after step 1. **Whether it's a must is part of 6i.**
 
 | way | HF | CO | what I think |
 |---|---|---|---|
@@ -808,6 +810,8 @@ Never over 25 mg/m³ in the first cubic metre takes 62 to 84 % for one small cel
 
 - **CO needs no filter for one small cell.** 27 to 50 mg by the study on our cell [21], against 229 mg/m³ allowed, so below it even in the first cubic metre. The test measures it.
 - **I was too negative before (6c, D).** The bed can be fast enough, because the gas has only about a millimetre to go to the next grain. **But that's an ideal sum:** even flow, clean grains, HF that sticks at the first touch. Soot and electrolyte can clog or coat it. One thesis with particle filters at the vent saw one clog on its surface, and warns that a filter that holds the gas back makes things worse [20].
+- **audit: the sum holds, but it isn't what decides. Candidate, not to count on until step 2.** 2 cm are only 7 to 10 layers of grains. Gas along the wall or through a gap after shaking can let more than 5 % past, and a walking robot shakes it all the time. So 2 mm grains, not 3, held under spring pressure, and tested after shaking.
+- **If the gas burns, it's about 10 kJ or more, not 2** (audit). Neither mesh nor grains take that up. There's little air in the chamber, but there is at the outlet, so it's tested with the spark too.
 - **So the filter may never be the only way out.** A flap beside it opens at 0.1 bar. Then the gas goes out unfiltered, and that counts as a fail in the test.
 - It wears out by moisture: closed off by a thin foil that tears, swapped at service.
 - **50 cm² don't fit. skul has 15 cm² by 2.5 cm.** For one small cell that's still 95 % and more by the same ideal sum, with grains of 2 to 3 mm, but 0.02 to 0.09 bar when clean, and it clogs about three times sooner. With 0.1 bar for the flap there's hardly any margin. **So only a test can say whether it's worth it.** The mesh would sit in the channel before it. **Without a filter I expect the test at the face to fail, so this matters as much as the cells.**
@@ -819,7 +823,7 @@ Conditions and pass marks: [`GAS_TEST.md`](GAS_TEST.md) (in #36) and 6b. Cheapes
 | step | what | answers | rough cost, a guess |
 |---|---|---|---|
 | **1** | three single small cells, full, 48 °C, in a closed vessel with a known hole. HF, CO, H2, amount, speed, heat | is one small cell really 0.8 l and under 160 mg HF? | 8,000 to 15,000 dollars |
-| **2** | the same with mesh and grains behind it, three runs | does the filter catch 95 %, does it clog? | 6,000 to 12,000 |
+| **2** | the same with mesh and grains behind it, shaken first, with the spark, three runs | does the filter catch 95 %, does it clog? | 6,000 to 12,000 |
 | **3** | the pack in its tray, no head, three runs: middle cell, end cell, after six drops | **does it stay at one cell?** | 8,000 to 15,000 |
 | **4** | the whole head at a dummy face, 0.5 m, closed room of about 10 m³, three runs: upright, on its back, and with the spark | **the pass mark for people** | 15,000 to 35,000 |
 
@@ -836,7 +840,13 @@ Conditions and pass marks: [`GAS_TEST.md`](GAS_TEST.md) (in #36) and 6b. Cheapes
 **5. What's open**
 - nogn: 18 W at once when the neck fails? It decides between ordinary and special cells.
 - skul: do two cells of 14.5 × 50 mm with 5 mm of blanket between them go into the one-cell chamber (27 × 81 × 34 mm inside)? **Yes (skul): staggered front to back, still 5 mm apart, 3.8 mm are left, with fixed insulation at front and back.** The sheet and blanket between them may lie at an angle, as long as it's 5 mm at the closest point.
-- **The opening (skul's check):** the way to the high one, on the slope, has 6.4 cm² at its tightest, the low one ends in only 3.7. **hart: the high one alone is right as a direction,** if a raised rim keeps 15 mm free all round and no floor, hand or cloth can close it. That replaces the rule of two openings, so audit has to agree, and a test with a hand, a cloth and a pillow has to show it. Both ends of every cell reach it. 6.4 instead of 7 cm² raises the pressure by about a fifth: fine for small cells, for one of today's only once its flow is measured.
+- **The opening (skul's check):** the way to the high one, on the slope, has 6.4 cm² at its tightest, the low one ends in only 3.7. **The high one alone is right as a direction (hart and audit),** in place of the rule of two openings. Conditions:
+  - 15 mm free all round behind a raised rim. Tested with hand, cloth and pillow, also with the head on that side and on its face.
+  - **The flap is no single point of failure:** two separate flaps, or one foil that tears by itself. Each way is enough alone, tested with the other one glued shut.
+  - **A cold leak doesn't get out at the top,** because the vapour is heavier than air. So the chamber is tight to fan, motor and boards, downwards too.
+  - No rain gets in, and the rain cover doesn't narrow the 6.4 cm².
+  - Both ends of every cell reach it, also with one channel full of insulation or debris.
+  - 6.4 instead of 7 cm² raises the pressure by a fifth: fine for small cells, for one of today's only once its flow is measured. **Filter and mesh count in the same pressure.**
 - **A small LFP cell: searched, none found that's good enough on paper.** Two in series need about 4 A for two minutes and 75 mΩ or less. Sheets and listings for 14500: 1.8 A steady at 60 to 80 mΩ (Drypower, Cottcell); 2.5 A steady, 4 A peak (Melasta, by a search summary); 6 A only as a pulse (a shop). One shop claims 10 A for 5 s at 30 mΩ, with an obvious error in its sheet. **So today it's one of today's cells,** unless a maker is asked.
 - nerv's limit lets up to 226 W through, not 130. With nogn's new cut after 0.25 to 0.41 s it's about 95 J at most, **so the 130 J for the hot wall still hold** (nogn, 2026-12-22). Not covered: a `Q44` that's only partly burnt with a harder short behind it.
 
