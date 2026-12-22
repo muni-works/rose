@@ -1,5 +1,9 @@
 # rose (body / compute) — Folded Sheet-Metal & Fastener Audit
 
+> **Do not make any metal part or buy motor screws from this file: the motor mounts are wrong.** RS02, RS03 and RS04 mounting sides, the RS04 output pattern, and fasteners F1-F12 don't match the RobStride manuals. Details are at the top of the `*_mech.loon` files. With 3.175 mm plate, M4x10 into the RS04 rear holes (6 mm deep) and M5x12 into its output (6.5 mm) would also bottom out.
+
+> **Do not make the torso / chest shell (`cover-chest`): wrong geometry in export.** vcad exports it as an open mesh without an error. Don't slice, quote or order it until vcad is fixed and the re-export passes the checks at the top of `body/loon/torso.loon`.
+
 **Native Loon models:** `body/loon/full_mech.loon` (cutaway skeleton + hardware) and `body/loon/full_mech_kin.loon` (15-DOF kinematic assembly verified with `vcad check-joint-range`).
 **Locked shells:** Option D solid rear pelvis + low-clavicle pec-ledge torso + Option C legs (`35b8b86`, untouched).
 

@@ -1,5 +1,13 @@
 # hart-bms-hv — Unified 12S Smart BMS (`pro` 12S1P & `max` 12S2P)
 
+> **SAFETY: do not build from this schematic.** The precharge FET `Q9` is the wrong type. The BQ76952 `PDSG` pin drives a high-side **P-channel** FET: it sits at pack voltage when off and about 8.4 V below it when on (datasheet SLUSE13B). `Q9` is an N-channel part, so after any trip (short circuit, overcurrent, undervoltage, unplug) it can keep conducting and leave the pack output live through `R40` with the main FETs off. `R40` (33 Ω, 5 W) would then see up to about 77 W into a shorted output.
+> The review found more faults on `main`:
+> - The second-level overvoltage chip `U2` (BQ77216) is drawn with the wrong pin numbers: supply, ground, cell inputs and output all land on the wrong pins. **There is no working backup overvoltage protection.**
+> - `U5` (ISO1042) has `TXD` and `RXD` swapped, so CAN can't work.
+> - `C24` on the BQ76952's `REG18` pin is 220 nF; the datasheet minimum is 1.8 µF.
+>
+> The fix (100 V P-channel FET, gate-source resistor, about 1.5 kΩ `R40`) and a full pin-by-pin protection review are in progress on PR #36. Until that merges, nothing on `main` for this board is safe to order or assemble.
+
 Status: **schematic only** (`hart_bms_hv.loon` and exported `hart_bms_hv.kicad_sch`). There is no PCB layout, routing, fab package, or firmware variant yet; the 110 × 66 mm board and stackup below are design targets, not a placed board.
 
 Target: one `110 x 66 mm` 4-layer heavy-copper PCB serving both high-voltage Muni pack tiers, sized as a drop-in replacement for the placeholder Daly K-series pocket in `battery/cad/pack-pro-open.loon` and `battery/cad/pack-max-open.loon`.
@@ -11,7 +19,10 @@ Target: one `110 x 66 mm` 4-layer heavy-copper PCB serving both high-voltage Mun
 | Target robots | `frog mini`, `frog pro` | `frog max`, `rose mini`, 2x in `rose full` (ideal-diode ORing) |
 | Energy & voltage | 216 Wh, 43.2 V nom / 49.8 V robot-full / 50.4 V max / 36.0 V cutoff | 432 Wh, same 12S voltage stack |
 | Why 12S (not 13S) | Leaves **5.2 V regen headroom** below `nerv`'s 60 V brake ceiling (`50.4 -> 55.6 -> 60 V`) | Same bus ceiling across all Muni 48 V robots |
-| Continuous / Peak current | 60 A cont / 150 A peak (3 s) | 100 A cont / 250 A peak (3 s) |
+| Pack thermal limit, continuous (est) | 7.3 A | 12.2 A |
+| BMS trip, 1 s / 100 ms (`battery/BMS.md` §4) | 60 / 80 A | 100 / 150 A |
+| Connector (AS150U, Amass sheet) | 80 A; 100 A for up to 1 min | same |
+| Board copper, design target (not built or tested) | 60 A steady, 150 A peak | 100 A steady, 250 A peak |
 | Primary fuse (external bolt-down) | Littelfuse BF1 58 V `142.5631.6102` (100 A, M5, 1 kA @ 58 VDC) | Littelfuse BF1 58 V `142.5631.6122` (125 A, M5, 1 kA @ 58 VDC) |
 | High-side 100 V FET bank (`IPT015N10N5`, 1.5 mOhm TOLL) | **2+2 FIT** (`Q1,Q2` CHG + `Q5,Q6` DSG; `Q3,Q4,Q7,Q8` DNP) | **4+4 FIT** (`Q1..Q4` CHG + `Q5..Q8` DSG) |
 | Current shunt (Kelvin 2512) | **1x 1.0 mOhm** (`R2` FIT, `R3` DNP -> 3.6 W @ 60 A) | **2x 1.0 mOhm parallel = 0.5 mOhm** (`R2,R3` FIT -> 5.0 W @ 100 A) |

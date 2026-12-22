@@ -1,0 +1,2 @@
+kywy is parked. don't print or make any of these parts yet: the exported shapes haven't been checked against the design.
+egg_cap, egg_belly: wrong geometry in export, do not make. files removed.

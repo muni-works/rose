@@ -2,7 +2,13 @@
 
 Generated from `electronics/badj/badj.loon`, `electronics/badj/badj.kicad_sch`, and `electronics/badj/badj.kicad_pcb` using `vcad 0.11.0` and KiCad 9.0.3 (`kicad/kicad:9.0.3`). Board silkscreen code: `FEEAC9F`.
 
-> **DO NOT UPLOAD, QUOTE, OR ORDER WITHOUT CAM'S EXPLICIT GO. Fab is held.**
+> **DO NOT ORDER badj v0.1. On fab hold since 2026-12-22. Don't upload it or get a quote either.**
+> No fault is known in the design, but the order gate in [`LOON.md`](../../../LOON.md) hasn't been passed:
+> - The files in this folder and both reports named below come from KiCad 9.0.3. The gate counts only KiCad 10.0.9 with the zones refilled.
+> - The copper, 391 traces and 98 vias, is only in `badj.kicad_pcb`, not in `badj.loon`, so the board can't be made again from its source.
+> - The display cable hasn't been checked on a real `GDEY0213Z98`, see "Open pre-fab findings" below.
+>
+> Lift this only when the copper is in the Loon, the display cable has been checked, the gate has passed with KiCad 10.0.9 on a board made from it, new fab files are made, and Cam approves the order.
 
 ---
 
@@ -111,14 +117,18 @@ Parts, nets, placement, the outline and the panel window are generated from `bad
 
 - all copper: 391 traces and 98 vias
 - the stackup, solder-mask and silkscreen colours, and ENIG finish
-- the board-wide silkscreen art (`BADJ_SILK_ART`)
+- the placement of the board-wide silkscreen art (its source is `badj.pretty/BADJ_SILK_ART.kicad_mod`)
 
 The `J3` land pattern and the art under the panel are KiCad footprints in `badj.pretty/`, placed by Loon. To regenerate, add `electronics/badj` to `VCAD_KICAD_FOOTPRINTS`.
 
 ### Open pre-fab findings
 
-- **FAB-BLOCKING: check the display cable on a real `GDEY0213Z98` before ordering.** The cable path below comes from drawings only. Confirm that panel pin 1 is at the top with the tail to the left, which side the contacts face, the exposed contact length, and that the tail survives the fold. No panel is on hand to test with, so none of this has been checked. Not caught by ERC, DRC or the parity checks.
+- **FAB-BLOCKING: check the display cable on a real `GDEY0213Z98` before ordering.** The cable path below comes from drawings only. Confirm that panel pin 1 is at the top with the tail to the left, which side the contacts face, the exposed contact length, and that the tail survives the fold. No panel is on hand to test with, so none of this has been checked. The panel drawing puts the contacts on the front of the tail, so after the fold they should face away from the board. The `J3` drawing appears to show contacts on both sides but doesn't say so in words, so test that the panel makes contact this way round. Not caught by ERC, DRC or the parity checks.
 - **`J3` part and the off-centre display: approved 2026-12-22, needs a real-panel check before fab.** GUOCONN `0.5K-GX-24PWB-R` replaces Hirose `FH12-24S-0.5SH(55)`.
+- **FAB-BLOCKING: choose the board-edge and hole limits.** `badj.kicad_pro` uses 0.30 mm copper to edge, 0.15 mm copper to hole and 0.25 mm hole to hole, but nobody chose these for this board. Take them from the fab's published limits and put them in `badj.loon` with the fab's page as the source. Also check that 0.30 mm to the edge is enough for how the board gets separated (routed or V-cut): copper sits at exactly 0.30 mm in 4 places.
+- **FAB-BLOCKING: widen the power traces and add a ground pour.** `+5V`, `+3V3` and nearly all of `GND` run at the 0.15 mm minimum width, and there is no ground plane. At the 150 mA limit in `SPEC.md`, heating isn't expected to be a problem. The concern is noise and voltage drop around the display's boost circuit. DRC can't flag this, because no separate width is set for power nets.
+
+The last two can change the copper, so do them together once the panel has been tested, then check the board once.
 
 Not fab-blocking:
 
@@ -222,3 +232,22 @@ Rotation columns: PCB footprint angle and exported CPL angle (`-90` = `270`). Pi
 - **`R1`:** Yageo `RC0603FR-072R2L` (2.2 Ω 1%, `RESE`); **`R2, R3`:** Yageo `RC0402FR-0710KL` (10 kΩ 1%).
 - **Capacitors:** Murata `GRM188R61A105KA61D` (1 µF 10 V X5R 0603), TDK `C1608X5R1H105K080AB` (1 µF 50 V X5R 0603), Murata `GCM188R71E105KA64D` (1 µF 25 V X7R 0603), Murata `GRM155R71C104KA88D` (100 nF 16 V X7R 0402), Samsung Electro-Mechanics `CL05A475MP5NRNC` (4.7 µF 10 V X5R 0402).
 - **`H1–H4`:** non-populated 3.2 mm plated M3 mounting holes (`MountingHole_3.2mm_M3_Pad_Via`).
+
+## Polarity, supply-parts, copper and bridge checks
+
+Required before any order: [LOON.md](../../../LOON.md), "Before a board can be ordered", items 6 to 9. A blank or outdated row blocks the order. If the board changes, run them again.
+
+| Check | Board commit | Check's commit | Result | Read by |
+|---|---|---|---|---|
+| `shared/polarity-check` | 8c8e645 | 6303643 | 0 backwards, 0 on the wrong symbol, 0 undecided after reading `D1` and `D2`, 4 ok | loon-sot, [`polarity_readings.json`](polarity_readings.json) |
+| multisim `hart-check run=clamps` | 8c8e645 | da26f0a (`claude/multisim-boards`) | 0 wrong, 3 not decided by the program: `D1`, `D2`, `D3`. All three read by hand and right | loon-sot: same circuit as SSD1680 rev 0.14, figure 13-1. `D3` runs from the pump capacitor to ground there too |
+| `shared/supply-parts` | 8c8e645 | 8318880 | **Not finished:** 0 wrong, 3 ok (`U2`, `U5`, `U6`), **1 not checked: `U1`** (STM32G031). ST's sheet hasn't been read | – |
+| `shared/bridge-check` | – | – | Doesn't apply: the board has no pack voltage | – |
+| `shared/copper-check` | 8c8e645 | 05b1057 | No copper is laid by hand in the Loon. All 98 vias, 391 traces of the board are in the fab files. No copper areas | – |
+
+**The panel's own circuit** (`J3`, chip SSD1680 on the panel), read by hand against its sheet, rev 0.14, figure 13-1 and table 13-1 (loon-sot, 2026-12-22). All 24 contacts and every part match, except:
+
+- **`L1` not checked:** the sheet wants 47 µH for 500 mA. The maker's sheet for `PNR3015-470M` hasn't been read. The alternate `FNR3015S470MT` is listed at 440 mA, so don't use it without a check.
+- **`C10` not checked:** at least 0.25 µF has to be left at 18 V. The maker's curve hasn't been read.
+- **`Q1`** (AO3400A) may need up to 1.45 V at its gate; the sheet asks for 1.3 V at most. Its resistance at 2.5 V is far below the limit, so I expect it to work. Test it on the first board.
+- **`C16`** on VPP isn't in the sheet's circuit, which leaves that pin open.

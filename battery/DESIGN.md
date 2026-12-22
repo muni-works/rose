@@ -16,7 +16,7 @@ Numbers: `out/sizing.txt`, `out/design.txt`; CAD sources: `cad/pack-*.loon`.
 | D6 | spares: mini $79, pro $349, max $649, only with or after a robot, US ground only |
 | D7 | **off-the-shelf CAN BMS** for pro/max: Daly smart BMS + CAN (protocol publicly documented [page]); decoder on nerv |
 
-Superseded 2026-12-18/19: own BMS design in `BMS.md`; head and mini use `hart-bms-lv` rev C (`electronics/hart-bms-lv`), pro/max target `hart-bms-hv` (schematic only, no layout/fab). Daly/JK remain bench bridges.
+Superseded 2026-12-18/19: own BMS design in `BMS.md`; head uses `hart-bms-lv` rev C (`electronics/hart-bms-lv`; the mini variant is parked, `BMS.md` §2), pro/max target `hart-bms-hv` (schematic only, no layout/fab). Daly/JK remain bench bridges.
 
 ## 1. Cell: why 21700, why P50B
 
@@ -43,14 +43,14 @@ qualify Samsung 50S as a second source (same can, lower current) [unverified].
 | pack R [est] | 31 mΩ | 45 | 157 | 79 |
 | continuous, thermal (sealed, +15 K) | 9.8 A | 8.0 | **7.3 A** | **12.2 A** |
 | short burst | 22 s at 50 A to +10 K | — | 26 s at 50 A | 103 s at 50 A |
-| BMS limit cont / peak | 15 A protect board [est] | head board | 60 A [est, Daly 12S 60 A class] | 100 A [est] |
+| BMS trip, 1 s / 100 ms (`BMS.md` §4) | parked | 10 / 20 A | 60 / 80 A | 100 / 150 A |
 | short-circuit current (fuse duty) | 298 A | 302 | 325 | 646 |
 | fits bay | kywy: grows from 72×38×20 (2×18650) | head/SPEC.md | frog PACK 150×96×48 [repo]: **10 mm longer, 18 taller** | rose mini 4×3×2 upright bay [repo k1_structure]: matches layout |
 
 **Continuous rating is thermal, not the cell's 60 A.** A sealed box sheds ~0.6–0.8 W/K; at 157 mΩ the pro
 holds 7.3 A for +15 K. Walking RMS is 2.5–4.9 A (sizing), so continuous duty fits with margin; hops and
-stand-ups are seconds long and the cells' thermal mass carries them. Datasheet/BMS ratings (60 A) are what
-the electronics allow, not what the pack sustains. Publish neither as a claim.
+stand-ups are seconds long and the cells' thermal mass carries them. The BMS figures (60 A pro, 100 A max) are 1 s trip
+levels: what the electronics allow briefly, not what the pack sustains. Publish neither as a claim.
 
 ## 3. Electrical
 
@@ -85,7 +85,7 @@ pack V/I/SOC, 0x91 cell min/max, 0x92 temps, 0x93 FET state, 0x95 cell V, 0x96 t
 [page: powermon daly_can]. Protections OV/UV/charge-OC/discharge-OC/short/temperature; balancing passive
 [unverified current]. **Board dimensions, standby current and peak limits not found — modelled 110 × 66 × 11 mm,
 300 µA** (→ ~350 days 50 %→0 % for pro). Freeze the exact Daly part before UN38.3: a BMS swap later is a new design.
-**mini** (rev D; superseded by `hart-bms-lv` mini variant, BMS.md): off-the-shelf 2S protection board (OV/UV/OC/short) + **BQ34Z100-G1** gauge on I²C to kywy's carrier through a 2-pin JST-GH (SDA, SCL; GND comes through the XT30). No CAN (kywy has none on its servo side).
+**mini** (rev D; the `hart-bms-lv` mini variant meant to replace this is parked, `BMS.md` §2): off-the-shelf 2S protection board (OV/UV/OC/short) + **BQ34Z100-G1** gauge on I²C to kywy's carrier through a 2-pin JST-GH (SDA, SCL; GND comes through the XT30). No CAN (kywy has none on its servo side).
 - **Why this gauge:** the head pack (rev C) already uses the BQ34Z100-G1 over HDQ, so mini and head share one IC, one P50B golden image and one set of lab work. It supports I²C and HDQ, 2–4 cells and above, Impedance Track, 100 mAh–32 Ah, < 145 µA normal and < 30 µA full sleep, 14-pin TSSOP [page: ti.com/product/BQ34Z100-G1, 2026-12-19]. TI lists a newer drop-in, BQ34Z100-R2, aimed at larger batteries and PbA/NiMH; no gain for 2S Li-ion.
 - **Sense resistor:** 2 mΩ. TI lists charge/discharge to 32 A with standard configuration; mini peaks at 40 A, so scale the current-gain settings and check on the bench [unverified].
 - **Chemistry:** P50B is probably not in TI's chemistry table. Use the closest Li-ion ID, then run one learning cycle (charge, rest, discharge, rest), or run TI's chemistry-matching tool on a P50B discharge log [unverified]. Set terminate voltage to 3.5 V per cell (7.0 V) to match nerv's floor.
@@ -96,7 +96,7 @@ pack V/I/SOC, 0x91 cell min/max, 0x92 temps, 0x93 FET state, 0x95 cell V, 0x96 t
 **Precharge**: none in the pack; nerv has its own hot-swap inrush limit [repo]. The ORing board also limits.
 **Switch / ship mode**: BMS FETs off via button (hold 3 s) or CAN; ships in that mode at ~30 % SOC (spares).
 
-**Connector** (pro/max, one part): Amass AS150U, 2 power + 4 signal, DC 500 V; resellers list 70–75 A continuous, 140 A peak [search result pages, 2026-12-16; signal-pin current not published]. That covers pro/max continuous (7–12 A thermal) and robot peaks (≤ 76 A est). It is not blind-mate by design: the bay holds the plug on a floating mount with lead-in:
+**Connector** (pro/max, one part): Amass AS150U, 2 power + 4 signal, DC 500 V. Amass's sheet for the board-mount version (AS150UPB) rates the power pins at 80 A (under 60 °C rise after 4 h, 8 AWG) and 100 A for up to 1 min, signal pins at 3 A [page, SOURCES.md]. Resellers list 70–75 A continuous and 140 A peak with no duration. That covers pro/max continuous (7–12 A thermal) and robot peaks (≤ 76 A est). The 150 A / 100 ms trip on max is above every published figure, so 120 A is proposed instead (`BMS.md` §4). It is not blind-mate by design: the bay holds the plug on a floating mount with lead-in:
 | pin | use |
 |---|---|
 | P+ / P− | pack power |

@@ -1,0 +1,11 @@
+; sum.loon -- adds up a mass budget. Used by mini.loon and full.loon.
+; A line is #[name quantity grams-each low-each high-each basis]. Basis: measured | sheet (maker) | model (our CAD) | estimate (a colleague's) | guess.
+[pub let total [fn [k ls] [fold 0.0 [fn [s l] [+ s [* [nth l 1] [nth l k]]]] ls]]]
+[pub let of-basis [fn [b ls] [filter [fn [l] [= [nth l 5] b]] ls]]]
+; likely range: each line's error is independent, so half-widths add as squares
+[let sq [fn [x] [* x x]]]
+[pub let spread [fn [a b ls] [sqrt [fold 0.0 [fn [s l] [+ s [sq [* [nth l 1] [- [nth l b] [nth l a]]]]]] ls]]]]
+[pub let report [fn [ls] [do
+  [each [fn [b] [do [println b] [println [total 2 [of-basis b ls]]]]] #["measured" "sheet" "model" "estimate" "guess"]]
+  [println "TOTAL g, likely low, likely high, every line at its low, every line at its high"]
+  [println [total 2 ls]] [println [- [total 2 ls] [spread 3 2 ls]]] [println [+ [total 2 ls] [spread 2 4 ls]]] [println [total 3 ls]] [println [total 4 ls]]]]]

@@ -1,3 +1,4 @@
+; DO NOT PRINT: old head pack, plug opening about 4.3 mm off, see pack_head_parts.loon.
 ; Printable top lid for hart-head (3S1P P50B + hart-bms-lv rev C)
 ; Export: vcad export battery/cad/pack-head-shell-lid.loon battery/fab/skul/case-lid.stl
 ; Print orientation: upside-down flat on Z=30 crown (--orientation -z, zero supports).

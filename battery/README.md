@@ -1,6 +1,6 @@
 # hart — the muni battery line: hart mini / hart pro / hart max
 
-> **rev D (2026-12-20):** detailed design in `DESIGN.md`, own BMS in `BMS.md` (`electronics/hart-bms-lv` for head/mini,
+> **rev D (2026-12-20):** detailed design in `DESIGN.md`, own BMS in `BMS.md` (`electronics/hart-bms-lv` for head; mini parked,
 > `hart-bms-hv` schematic for pro/max), head pack in `SKUL-PACK.md`, Cleveland line in `BUILD.md`, `BOM.csv`, CAD sources in
 > `cad/*.loon`, renders `renders/render-*-{closed,open,fab}.png`. Where DESIGN.md differs from this file, DESIGN.md wins.
 
@@ -18,8 +18,10 @@ Numbers: `out/sizing.txt` and `out/sizing.json`.
 | energy (nameplate) | 36 Wh | 216 Wh | 432 Wh |
 | mass | 0.24 kg [est] | 1.24 kg [est] | 2.23 kg [est] |
 | nominal / max / cutoff | 7.2 / 8.4 / 7.0 V (3.5 V/cell, see 2) | 43.2 / 50.4 / 36.0 V | 43.2 / 50.4 / 36.0 V |
-| continuous (BMS-limited) | 20 A | 60 A | 100 A |
-| peak (≤ 1 s, BMS) | 40 A | 150 A | 250 A |
+| pack thermal limit, continuous (sealed, +15 K) [est, DESIGN.md §2] | 9.8 A | 7.3 A | 12.2 A |
+| BMS trip after 1 s (BMS.md §4) | parked, see BMS.md §2 | 60 A | 100 A |
+| BMS trip after 100 ms (BMS.md §4) | parked | 80 A | 150 A (120 A proposed) |
+| connector, continuous | XT30 ~30 A [unverified] | AS150U 80 A, 100 A for up to 1 min [page, SOURCES.md] | same as pro |
 | brick size (model) | 62 × 86 × 36 mm (model reuses the 86 mm width; real mini is ~76 × 44 × 23) | 172 × 86 × 58 mm | 172 × 86 × 102 mm |
 | connector | XT30-class keyed LV (must not mate HV) | AS150U-class + 2 signal | same as pro |
 | US ground regime | 49 CFR 173.185(c) small battery | 173.185(c)(1)(iv) highway-only ≤ 300 Wh | **Class 9 fully regulated** |
@@ -65,7 +67,7 @@ The cortex head charges from the body pack through the dock pads (20 V / 5 A) [r
 | regen headroom option | — | charge to 4.15 V/cell (49.8 V) by default: brake at 54.8 V, 5.2 V margin, better cycle life [est] |
 | 13S? | — | **no**: 54.6 V full → 60 V brake threshold, zero headroom. 12S is the ceiling |
 | regen is charge current | yes | P50B charge limit is far below its 60 A discharge [unverified: check sheet]. BMS charge-OC trip must sit above nerv's regen cap (~26 A at 57 V on J3 [repo]) or the BMS opens mid-regen. When the BMS opens, only the brake holds the bus — and the self-tracking brake is "idea only" in decisions.md. **Firmware regen cap ≤ 1C (5 A pro, 10 A max) of sustained charge; brake takes the rest.** |
-| connector current | XT30 ~30 A [unverified] > 20 A cont | nerv input is XT60 [repo] (~60 A, unverified) at ~45 A hot-swap per board. Pack side AS150U (~150 A [unverified]) feeds a harness splitting to one XT60 per nerv |
+| connector current | XT30 ~30 A [unverified] > 20 A cont | nerv input is XT60 [repo] (~60 A, unverified) at ~45 A hot-swap per board. Pack side AS150U (80 A continuous, 100 A for up to 1 min [page]) feeds a harness splitting to one XT60 per nerv |
 | S12 (no HV into servos) | LV pack connector physically different from HV | HV connector does not mate LV |
 
 Multi-pack robots (rose full, or frog max on 2 pro): **ideal-diode ORing per bay** in the robot harness
@@ -105,10 +107,10 @@ if the BMS protocol is proprietary, nerv firmware carries a decoder per BMS.
 | Daly smart BMS 7–17S, 40–100 A, CANBUS + BT | pro | CANBUS | $42.80–63.90 | bmsdaly.com, 2026-12-16 [page] |
 | Orion BMS Jr (1–16S, 60 V max) | dev reference: programmable, documented CAN | CAN 2.0B | $460 with CAN, sensor extra | orionbms.com, 2026-12-16 [page] |
 | ENNOID Master-LV + LTC681x | open source, VESC-tool CAN | isolated CAN | orders halted until Jan 2027 | ennoid.me, 2026-12-16 [page] |
-| 2S BMS + BQ34Z100-G1 gauge (2 mΩ shunt, I²C) | mini | none (gauge over I²C to kywy carrier) | gauge IC price behind TI login | ti.com, 2026-12-19 [page]; superseded by hart-bms-lv mini variant |
+| 2S BMS + BQ34Z100-G1 gauge (2 mΩ shunt, I²C) | mini | none (gauge over I²C to kywy carrier) | gauge IC price behind TI login | ti.com, 2026-12-19 [page]; was to be replaced by a hart-bms-lv mini variant, now parked (BMS.md §2) |
 
-Pick (superseded 2026-12-18/19): **own BMS in `BMS.md`** — `hart-bms-lv` rev C for head and mini (fab package in
-`electronics/hart-bms-lv/fab/`), `hart-bms-hv` schematic for pro/max (no layout/fab yet). Daly/JK remain bench
+Pick (superseded 2026-12-18/19): **own BMS in `BMS.md`** — `hart-bms-lv` rev C for head (fab package in
+`electronics/hart-bms-lv/fab/`, on fab hold; mini parked, BMS.md §2), `hart-bms-hv` schematic for pro/max (no layout/fab yet). Daly/JK remain bench
 bridges only; regen contract and hart-can v0 are in `BMS.md` §5–6.
 
 ## 5. Chargers (no price page could be read; all [unverified])

@@ -1,3 +1,4 @@
+;; DO NOT MAKE: wrong geometry in export (the outer wall beside the button slot is damaged). See PROTO.md.
 ;; chuk3_base.loon — zero-undercut adapter base (RS00), print-ready (+Z up, face down on z=0)
 ;; Mates with chuk3_claw_ring.loon via 3x M2.5 bolts in the dead-zone bosses (57.5, 177.5, 297.5 deg).
 ;; 100% support-free FDM & 2-op 3-axis CNC (no T-slot cutter).

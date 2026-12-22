@@ -1,3 +1,4 @@
+; DO NOT PRINT: jig for the old head pack with 21700 cells, replaced by the P28A pack (18650). Its STL is deleted, commit b2c627c1 had it.
 ; skul head pack 3S1P 21700 weld/glue jig — native Loon source for battery/fab/skul/jig.stl
 ; Holds 3 x 21700 cells flat at 21.0 mm pitch (63.4 mm inner width, 70.4 mm inner length, 4.0 mm wall, 3.0 mm floor)
 ; with open ends for spot-welding the 0.15 x 8.0 mm nickel strips.
