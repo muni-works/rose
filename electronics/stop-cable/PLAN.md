@@ -13,7 +13,7 @@ This holds for everyone nearby, also for whoever holds the button. Only with the
 - **The press test is part of every start:** both contacts, checked one by one. nerv reads each contact itself and refuses to arm if one is missing.
 
 ## Starting: stop stays pressed while anyone is near the robot
-Decided by the coordinator, 2026-12-22, for the first runs. The power button is on the robot, so whoever presses it stands too close. The stop box gets a **start button,** and only that one can switch on nerv's stop latches. **Nothing is drawn, no firmware is written, audit hasn't signed.**
+Decided by the coordinator, 2026-12-22, for the first runs. The power button is on the robot, so whoever presses it stands too close. The stop box gets a **start button,** and only that one can switch on nerv's stop latches. **Nothing is drawn and no firmware is written.** audit signed this plan on paper at `413ee014`: start order, press test, voltage levels and order of the wires. **Not covered:** nerv's circuit, the firmware, box, buttons, cable, clamp and plug fit, 48 V on START, static, and every bench test.
 
 1. **At the stop box:** press stop. While it's pressed, press start once and let go. This is the press test. **Leave stop pressed.** From here on, don't touch the cable's plug. **Plug touched after the press test: start again at step 1.**
 2. **At the robot:** support attached, arms hanging down. Hold the power button for 1 s and let go. This only sets a mark. If stop isn't pressed, nerv refuses.
@@ -51,19 +51,19 @@ Calculated with [`tools/levels.ts`](tools/levels.ts), worst case:
 | 48 V on START | as normal | as normal | held by the clamp | stop works, no start. **Not proven** |
 
 - **Two shorts can look like a press: START to `STOP2_RET` and START to `STOP2_NC`** (the second found by kore; those two wires are neighbours in the cable). Until the light comes, `ARM_HOLD` keeps latch 1 off. If one appears after the light, it switches the latches on but doesn't let go after 1 s, so nerv stops them again. **That part is only firmware.** A short that comes and goes in just the right rhythm would pass.
-- **What the press test checks, with stop held the whole time:** both stop contacts open. START near 0 V, then 4.3 V or more while start is pressed, then near 0 V again.
+- **What the press test checks, with stop held the whole time:** both stop contacts open. START near 0 V, then **4.2 V or more** while start is pressed, then near 0 V again. A good cable reads at least 4.38 V, the highest wrong value with start let go is 4.08 V. So the reading may be off by at most 0.12 V (audit).
 - **Until stop is released both contacts must stay open without a break, then close together.** One closing alone is a fault. How far apart they may close is measured on the real button.
 - **Not found:** plug pulled after the press test, stop released, plug put back. To nerv that looks like a release, and a clamp shorted by static stays hidden until the next press test. That's why the plug mustn't be touched.
 - **START's clamp shorted, or its fuse open:** no start, the stop isn't affected.
 
 ## How it works
-One latching button with two separate normally-closed contacts, four wires, 5 V, about 2 mA. The start button adds a fifth, see above. No chip or firmware anywhere in the button, box, cable or protection board.
+One latching stop button with two separate normally-closed contacts on four wires, 5 V, about 2 mA. The start button adds a fifth wire, see above. No chip or firmware anywhere in the button, box, cable or protection board.
 
 - **Contact 1** joins `STOP_NC` to ground. When it opens, latch 1 on nerv stops the robot at once. **A filter against brief breaks is drawn in nerv `6d532348` and signed by audit on paper (`11e4c4d8`, circuit and parts, not the layout),** see "Filter on contact 1" below. With it, about 1.1 ms, at most 2.5 ms at 4.75 V and -10 C (calculated by audit, with 50 uA of clamp leakage). Contact 2 stays the slower one, so the worst case of the whole stop doesn't change.
 - **Contact 2** joins `STOP2_NC` to the 5 V wire `STOP2_RET`. When it opens, latch 2 stops the robot about 5 to 8 ms later (nerv; 7 to 8 ms by audit's calculation).
 - **Releasing the button never arms anything.** That takes a new press of the start button.
 
-From the person to nerv: button box, 10 m cable, breakaway plug at the frame, slack, hole in the back wall, protection board, short lead, nerv's 4-pin stop plug.
+From the person to nerv: button box, 10 m cable, breakaway plug at the frame, slack, hole in the back wall, protection board, short lead, nerv's 5-pin stop plug `J4`.
 
 | Part | Choice | State |
 |---|---|---|
@@ -206,7 +206,10 @@ A solid contact at 50 to 60 V gives about 1 to 3 A before the fuse opens. The sh
   - IEC 60127-1 asks for at least 0.1 Mohm after the breaking test, but I found no 62 or 63 mA surface-mount fuse with 125 V DC that promises it. Not every maker's sheet could be opened.
   - So 0451.062 stays, and bench test 2 measures the opened fuse. Asking the makers needs Cam's approval.
 
-**Pin order at every connector:** STOP2_RET, STOP_NC, STOP2_NC, GND. The two shorts that hide a contact are then never between neighbours. In a round plug those pairs sit opposite each other.
+**Pin order, five wires:**
+- **nerv's plug `J4` and the protection board, in a row:** 1 STOP2_RET, 2 STOP_NC, 3 STOP2_NC, 4 GND, 5 START.
+- **Break-away plug, in a ring:** 1 STOP2_NC, 2 STOP_NC, 3 STOP2_RET, 4 GND, 5 START, 6 shield. **Not the same order as `J4`.**
+- In both, the two shorts that hide a stop contact are never between neighbours.
 
 **Press test, motors off: before every start, after every plugging in and after 4 hours switched on.** nerv enforces it and it can't be skipped. It's the only thing that finds a shorted contact.
 
@@ -310,7 +313,7 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 - [x] Box, buttons and five-wire cable chosen from sheets (kore), nothing bought
 - [ ] Depth of the start button's contact block in the box
 - [ ] Order and colours of the wires, on a cut piece of cable
-- [ ] audit: start button, levels and order of the wires
+- [x] audit: start button, levels and order of the wires, on paper at `413ee014`
 - [ ] Cable entry of the button box: does it hold 142 N?
 - [x] audit: static on a dragged cable, see below
 - [ ] Strap length, anchor height and frame size, for the slack and to confirm the 10 m
