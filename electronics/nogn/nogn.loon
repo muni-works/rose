@@ -336,7 +336,7 @@
 [flag "PF8" "+3V3"]
 
 ;; +1V8 for the module-side IO of the translators, mute status, fan tach
-;; Two in series: the module's 1.8 V pins take 2.3 V at most (NVIDIA DS-10712-001 v0.4, table 27). U9 shorted from IN to OUT leaves U50's 2.03 to 2.14 V, U50 shorted leaves U9 in control.
+;; Two in series: the module's 1.8 V pins take 2.3 V at most (NVIDIA DS-10712-001 v0.4, table 27). U9 shorted from IN to OUT leaves U50's 2.12 to 2.19 V, U50 shorted leaves U9 in control.
 ;; A cut like U47 would switch on and off here, because +1V8 falls after it. TPS7A91 (SBVS282A): 1 A, 1 % from -40 to 125 C, at most 200 mV of drop at 1 A.
 ;; No chip with a bias pin here: shorted inside, it would pass 3.3 or 5 V to +1V8 around U50.
 ;; They take 1 A, U8 gives 1 A for everything on +3V3. So +1V8 can't have the whole 1 A, see SAFETY_LATCH.md.
