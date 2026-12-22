@@ -305,7 +305,16 @@ So the worst real load keeps about 18 % at 27.8 V: 0.135 A, against 0.138 with t
 **Switch-off by heat: 43 parts here and the diode on nerv, 44 in all.** That's 10 more than C. Half of it answers audit's points.
 - One P-channel transistor (Diodes DMP10H400SK3, 100 V, DPAK, gate threshold 1 to 3 V; stock not checked) ahead of everything on this board.
 - **Four thermal fuses in series, two in each tray, hold a small second transistor off.** If one opens, that transistor shorts the first one's gate, and everything behind it is off for good.
-- **Why not simply in the gate's path to ground:** the open fuse would then see up to 58 V and is rated 50 V DC (audit). Here it sees about 0.6 V. A zener diode in that path was audit's other way: by hand it works too, with 41 parts, but the transistor would then be held off with only about 0.2 V to spare when hot, and it adds about 0.3 W in the tray.
+- **Why not simply in the gate's path to ground:** the open fuse would then see up to 58 V and is rated 50 V DC (audit). Here it sees about 0.6 V, unless something else has failed first, see below. A zener diode in that path was audit's other way: by hand it works too, with 41 parts, but the transistor would then be held off with only about 0.2 V to spare when hot, and it adds about 0.3 W in the tray.
+- **When could a thermal fuse still see the full 58 V? Only if it opens after something else has already failed:**
+
+| First fault | Then a fuse opens | Matters? |
+|---|---|---|
+| None | about 0.6 V | the normal case |
+| Small transistor `Q5` or its resistor `R19` open (hidden, service check) | up to 58 V, at most 0.02 mA through `R18` | the switch-off is already dead then. The fuse protects nothing any more |
+| The string's far end touches ground | up to 58 V, at most 6 mA through `R17` | everything behind `Q4` is already off and stays off, whether the fuse breaks this or not |
+
+  For audit to judge. A 15 V zener diode across the string would cover the first row only as long as `R19` is good, so it isn't in.
 - **A wire touching ground also switches off,** so that fault shows itself. Before, it would have stayed hidden.
 - A zener diode holds the gate at 15 V in a surge, 20 are allowed.
 - **Thermal fuse: SCHOTT SM092A,** opens at 89 to 95 °C. The one planned on the module so far (128 °C, in the limiter's gate wire) and its resistor go.
@@ -336,7 +345,7 @@ So the worst real load keeps about 18 % at 27.8 V: 0.135 A, against 0.138 with t
 
 **Fuse: Schurter UMT 250, 0.25 A, `3403.0160.24`** (nerv's choice, `420afb4a`; audit has the last word). From its sheet, read by nerv: breaks 100 A at 125 V DC, carries 0.31 A for at least 60 min, opens within 120 s at 0.5 A and within 10 to 100 ms at 2.5 A.
 - **Not enough by itself:** between 0.31 and 0.5 A it promises nothing. 0.31 A for good is 15 to 17 W: 80 to 84 °C at the plastic with 3 K/W, 95 to 101 with 5. Just under 0.5 A it's 24 to 28 W: 95 to 101 °C and 117 to 128. **So the switch-off by heat is needed with this fuse too.**
-- **Not too small:** the worst real load is 0.14 A, 55 % of its rating. 0.206 A only flow in a fault, or for milliseconds at the start. Its derating in warm air still has to be read.
+- **Not too small:** highest normal current 0.14 A, at 27.8 V with both blowers at full speed. 0.14 / 0.25 = 56 % of its rating. **So it fits as long as the fuse keeps more than 56 % of its rating in the warm air around it on nerv.** That factor isn't read yet; nerv takes it from the sheet at 60 and 70 °C. 0.206 A only flow in a fault, or for milliseconds at the start.
 - At most 0.8 V drop at 0.25 A, so about 0.4 V at 0.14 A. The worst load at 27.8 V stays at 0.14 A.
 
 **Why a Schurter and not the Bel:** it's rated 125 V DC, so the 95 V spike is within its rating, Bel's 63 V aren't. And it's tougher. Share of the melting value, by hand:

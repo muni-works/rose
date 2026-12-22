@@ -238,6 +238,44 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 
 **Sensor 1** hangs in the air stream just past the neck plate, close to the tilt motor. It touches no metal and stays at least 10 mm from the rails. It must be within 1 C. Calculated at 48 C: at most 0.84 C from the parts. Self-heating adds about 0.15 C at 3.3 V (assumed 1.5 mW/K), always toward too warm, the safe side. Sensor 2 at 70 C: at most 1.3 C.
 
+## Gas: the blowers stop and stay off
+**Decided by the coordinator, 2026-12-22. The circuit is on paper only: not drawn, not checked by audit.**
+
+**Gas goes before "no contact means full speed".** Blowing during a cell event drives hot gas through the chest and out at a person's height, which is what the whole gas design is there to prevent. Overheating from stopped blowers is slow and the thermal cuts catch it. Gas is fast and nothing else catches it.
+
+- **It latches.** The blowers don't come back because nerv went quiet or the signal cleared. Only a person switching the pack off and on restarts them.
+- **The session is over:** the robot sits and powers down. It doesn't carry on with the blowers off.
+- **Only for a robot with a cell in the head.** Without one these parts stay off the board and the blowers work as before. **This is no reason to fit a cell.**
+- **Price of a false signal: a stopped robot and a service call.** A seat wire chafed to ground is enough for that. Accepted.
+
+**Why the existing switch-off isn't enough:** if nerv falls silent for about 1 s, the output chip resets and both blowers get their supply back. The latch doesn't hang on that chip or its reset.
+
+**Circuit, 10 small parts:**
+
+| Part | Count |
+|---|---:|
+| Flip-flop SN74LVC1G74 on the panel's 5 V, and its capacitor | 2 |
+| Resistor and capacitor: starts with "no gas" at power-up | 2 |
+| Small transistor that sets it, from a 3.3 V output of the chip | 1 |
+| Its gate: series resistor, capacitor against short pulses, resistor to ground (chip reset or dead = not set) | 3 |
+| Pull-up at the set input | 1 |
+| Double transistor: pulls the enable of both fan limiters down, beside nerv's own two | 1 |
+
+It takes one output. Counted from this plan the chip then has all 8 ports in use: three colours, sounder, contact, two blowers, gas. **None is left.**
+
+**What it doesn't close:**
+
+| Case | |
+|---|---|
+| **HIDDEN: latch dead or never set** | nerv's own switch-off still stops the blowers as long as nerv talks. Both have to fail. **Service check "gas latch":** nerv sets the latch, then takes the signal and its own switch-off away. Both blowers must stay at 0 until the pack has been off and on. Before first use, after any work on the panel, every 3 months. Write the result down |
+| **nerv falls silent before it has passed the gas on** | the latch isn't set and the blowers go to full speed. Possible way out: nerv's own gas latch drives the free wire 6 of the panel cable directly, without firmware. Not decided, asked of nerv |
+| 5 V gone and back with the pack still on | the latch starts at "no gas". nerv sets it again in its next round, at most 0.5 s |
+| Latch stuck at "gas" | blowers off. nerv sees both speeds at 0, the robot sits |
+
+To check before drawing: the flip-flop's limit is 6.5 V absolute, 5.5 V in lasting use; whether its clear input takes the slow edge of a resistor and capacitor.
+
+**Light and sound, proposed:** red and blue in turn, 0.25 s each. Three tones of 0.5 s, 1.5 s pause, repeated until the power is gone. No other state alternates two colours. What a person should do then is for hart to say.
+
 ## What nerv's firmware must do
 Agreed with the coordinator. None of it is written yet.
 - **Talk to the panel at least every 0.5 s.** After any gap, write all settings again and read them back. Turn on the fan chip's continuous watchdog.
@@ -245,7 +283,7 @@ Agreed with the coordinator. None of it is written yet.
 - **Panel lost** (no answer for 2 s): arms down, no new movements, warning through the head, **controlled sit right away** (coordinator, 2026-12-22).
 - **Fan lost** (below half its set speed for 5 s): arms down, no new movements, warning through the head. Controlled sit 10 s later.
 - **A blower without a speed signal:** the other one goes to full speed at once. After the 5 s, during the 10 s before the sit, nerv switches the lost one off for 1 s and on for 2 s, three times at most (accepted). If it runs again, the sit is cancelled. If not, that blower stays off until the next start, sit and report it.
-- **Gas reported by the head: both blowers off** (asked by hart through nerv, *proposed, not decided*). nerv switches both blowers' supplies off through the output chip, not only their speed to zero: then they stand still whatever the fan chip does. **nerv has to keep talking to the panel.** If it falls silent for about 1 s, the output chip resets and the blowers get their supply back; after 4 s the fan chip asks for full speed. That's the rule "no contact means full speed", and with gas it's the wrong way round. Whether gas goes first is the coordinator's decision. Without blowers the robot sits.
+- **Gas reported by the head: both blowers off, and they stay off** (decided by the coordinator, 2026-12-22). See "Gas" below. nerv sets the gas latch **and** switches both supplies off, and repeats that in every round. Two rules above don't apply then: no full speed when the head is silent, and no attempts to restart a lost blower.
 - **Full speed when the head is silent:** this board can't notice that, nerv has to command it.
 - **Read the panel's 3.3 V** at every round: below 3.0 V or above 3.6 V counts as "panel lost" (proposed).
 - **The temperature sensors alone must be able to trigger the sit.** Provisional, from rose, until a real fan has been measured in the chest. **Keep them easy to change:** the plate's 65 and 70 C may still go down.
