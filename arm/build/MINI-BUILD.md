@@ -90,7 +90,7 @@ Thread locker (Loctite 243) on every screw into a motor.
 | Hold straight out for 30 min at the rated payload, case under 80 °C | the payload claim |
 | Sag at 0 and rated payload, in line and with J3 rolled 90° | the channels' sideways stiffness |
 | J1 bearing: 1.25× its worst bending moment for an hour, then check play | whether the RS02 is enough at J1 |
-| J1 bearing, side load from the end stop: 770 N sideways, about 15 mm in front of J1's face, 20 times. Then check play and turning torque | whether the first coiled stop is allowed to push on it. RobStride gives no limit. **The [smaller coil](../study/mini-j1-stop/HIDDEN.md) needs about 1,040 N** |
+| J1 bearing, side load from the end stop: 770 N sideways, about 15 mm in front of J1's face, 20 times. Then check play and turning torque | whether the first coiled stop is allowed to push on it. RobStride gives no limit. **The [smaller coil](../study/mini-j1-stop/HIDDEN.md) needs about 960 N** |
 
 The scripts in `measure/` were written for earlier arms and haven't been checked against this one.
 The kit-frame build plan this replaces is in git history (last at 8f7bb7f).
