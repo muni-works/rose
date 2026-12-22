@@ -128,6 +128,8 @@ A board's own checker can add to this evidence. It never replaces it: hart-bms-l
 
 **Every check starts from the full part list and says what it left out.** A report names the board's commit, then sorts every part into right, wrong, partly checked and not checked. The last two never count as passes. nogn's backwards clamps passed several reviews because nobody had listed them.
 
+**The coverage list is an order gate.** No board is ordered while a part that carries power, protects something or sits in a stop path is partly checked or not checked. Connectors and test points may be waived, each by name, with who waived it. Resistors, capacitors and coils whose value sets a limit, a time, a voltage or a current are marked in Loon by the board's owner, and each marked value is checked too.
+
 **Gate-drive check, not built yet.** A pin that drives a FET gate declares the channel it drives (N or P) and its gate voltage when on and off. A FET declares its channel, its maximum gate voltage, and the lowest gate voltage its on-resistance is specified at. The schematic check fails if the channels differ, if the drive is above the maximum or below the specified voltage, or if either side declares nothing. Two known faults make the failing tests: hart's N-channel FET on the BQ76952's PDSG pin, which drives a P-channel, and torc's Q9, driven at 3.3 V but specified from 4.5 V. Loon's part form has no fields for this yet, so until it does, the check is done by hand.
 
 KiCad is moving from 9.0.3 to 10.0.9. Each product names the version it uses. A package already in review keeps the version it was checked with, and gets a 10.0.9 check before any order.
