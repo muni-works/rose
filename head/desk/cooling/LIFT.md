@@ -29,5 +29,6 @@ The printed post would have about 2.4 times the front load, on guessed strengths
 
 - Strips 5 mm thick, or a foot screw within a few mm of the front post so the strip hardly bends.
 - Front posts: metal insert or through-bolt. The rear ones are lightly loaded.
-- **Pull test:** one printed post in the final material and print direction, with its wall and web, pulled along the screw. Hold 920 N (twice the front load) for a minute, then pull until it breaks. Three samples. Repeat one at 60 C.
+- **Test of the whole path:** the assembled head, feet, strips, spine and shell, lifted with 1.2 kN and held for a minute. The two front screws together see about 920 N of that, 460 N each.
+- **Before that, one post alone:** one printed post in the final material and print direction, with its wall and web, pulled along the screw. Hold 920 N (twice the 460 N on one front screw) for a minute, then pull until it breaks. Three samples. Repeat one at 60 C.
 - Not covered: how the lifting force gets into the shell, the shell wall itself, ageing, and the mini.

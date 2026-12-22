@@ -23,20 +23,22 @@ Space per side on the mini for a loose plug pushed up last, from z 37 to 90, wir
 
 ## Heat
 
-- Charging always stops first. Then the module slows, then 10 W mode with slow head motion, then cameras off.
+- Charging always stops first. Then the module slows, then 10 W mode with slow head motion, then slow motion with pauses, then no head motion at all, then cameras off.
 - Cameras go off only after nerv confirms the robot stands still or sits.
 - Back up one step only after the cells have cooled about 3 C.
 - Clean shutdown at a cell reading of 54 C. hart's pack cuts off at 57 C after 20 s, whatever else happens.
 
 Working cell for the mini: Molicel P28A, 30 mOhm new and 45 mOhm aged. The aged figure is a guess, and no cell has been measured. `p28.rs`.
 
-| Mini, no charging, 25% less air | Battery load | Air and module allow | New cells allow | Aged cells allow | Room limit, new / aged |
-| --- | --- | --- | --- | --- | --- |
-| 15 W mode, everything on, 33 W heat in the head | 41 W | 26 C | 34 C | 31 C | **26 / 26 C** |
-| 10 W mode, realistic, 28 W | 36 W | 34 C | 37 C | 34 C | **34 / 34 C** |
-| 10 W mode, worst case, 39 W | 47 W | 25 C | 31 C | 26 C | **25 / 25 C** |
+**The one room table for the mini.** No charging, 25% less air, aluminium plate on the yaw motor, middle guesses for the motor's heat. Rounded down.
 
-Rounded down. With this cell the airflow sets the limit, also with an aged pack; the two are about equal at 28 W.
+| Case | Battery load | Air and module allow | Cells allow, new / aged | Room limit, new / aged | Room limit with pauses in slow motion |
+| --- | --- | --- | --- | --- | --- |
+| 15 W mode, everything on, 33 W heat in the head | 41 W | 26 C | 30 / 27 C | **26 / 26 C** | 26 / 26 C |
+| 10 W mode, realistic, 28 W | 36 W | 34 C | 33 / 30 C | **33 / 30 C** | 34 / 32 C |
+| 10 W mode, worst case, 39 W | 47 W | 25 C | 27 / 22 C | **25 / 22 C** | 25 / 24 C |
+
+The cells next to the motor count, about 4 C warmer from it in slow motion and 2 C when it only holds. Without the plate it's about 7 C.
 
 Run time at 47 W, from hart, down to nogn's clean shutdown: about 31 min new and 25 aged with the pack's measured resistance, 21 and 17 with nogn's interim limit of 3.60 V per cell.
 
@@ -54,8 +56,9 @@ Run time at 47 W, from hart, down to nogn's clean shutdown: about 31 min new and
 - The guesses matter a lot: kind ones give 37 C for slow motion in a 25 C room, harsh ones 79 C.
 - **45 C can't be promised.** In a 35 C room the air beside the motor is already near 40 C.
 - An insulating sheet in the 1.5 mm gap takes only about a quarter off, because still air already insulates well. Taking the heat away through a metal mounting plate helps more.
-- With the middle guesses, slow motion without a break lowers the room limits of the cells by about 7 C: at 36 W from the battery to about 30 C new and 27 aged, at 41 W to 27 and 24, at 47 W to 24 and 19. The table above does not include this yet.
-- Wanted: aluminium mounting plate, a cell temperature sensor on the leg next to the motor, no slow motion without breaks when the cells are warm. Measure one RS00 on the bench before the pack is fixed.
+- Aluminium mounting plate: yes. It must give its heat to moving air or to metal in the base, not towards the pack. It needs about 60 cm2 on each side in moving air. Its place isn't drawn yet.
+- The temperature sensor on the cell next to the motor decides, not the one on the middle cell.
+- Measure one RS00 on the bench before the pack is fixed.
 
 ## Can it be put in and taken out?
 
@@ -93,7 +96,24 @@ Check every layout, mini and pro, with fan, plugs and cables in place:
 - The computer that plans the body's motion sits in the head. The head does the sit before it shuts down.
 - Shut down only after "done" from a sit: nerv's "joints still" and the head's "sitting". Wait for nerv's confirmation 3 s in total, not per try.
 - Fan stopped: start the sit at once, cancel it if the fan comes back. Head off by 30 s, nogn's hardware cut after 40 to 53 s.
+- The fault message for a stopped fan says "let the head cool". A spot on the shell may briefly reach 50 to 52 C.
 - `fanstop.rs`, 35 C room, highest load kept up to the cut at 53 s: the shell's average rises to about 46 C on the mini and 43 C on the pro. A hot spot may be about 6 C higher on the mini, so briefly around 52 C. With the load dropped to 20 W it's about 44 and 50. The later cut adds about 1 C.
 - Cell at 54 C: up to 50 s for the sit and 20 s for the shutdown.
 - All these times are unproven. Nobody has measured a sit or a shutdown.
 - Until a safe end without the head is proven, the robot walks only with an overhead support.
+
+## Base stiffness, mini one-piece base
+
+`basestiff.rs`, beam estimates by hand. 50 N push, printed PC, 60 C. The base carries no neck load on the mini: the neck holds the yaw motor on the spine.
+
+| 3 mm plate | Gives way by | Stress |
+| --- | --- | --- |
+| Rear edge with air holes, no ribs | 1.1 mm | 42 MPa, too close to what a print holds |
+| Rear edge with air holes, three ribs 3 x 4 mm | 0.1 mm | 10 MPa |
+| Strips beside the neck hole, no ribs | 3.7 mm | 25 MPa |
+| Strips beside the neck hole, one rib 3 x 4 mm each | 0.7 mm | 13 MPa |
+
+- **So: ribs 3 mm wide and 4 mm high on the inside,** three across the rear and one on each side. ASA gives about 15% more.
+- They reach z 40. The battery legs start at 41.5, so there's 1.5 mm left. Ribs must leave the two plug openings and the neck wires free.
+- The factors for the holes are guesses. Not drawn yet.
+- The pro isn't covered: there the load goes through metal strips, see `LIFT.md`.
