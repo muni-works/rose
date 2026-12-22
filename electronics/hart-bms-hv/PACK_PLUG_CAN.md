@@ -1,8 +1,8 @@
 # Pack plug `J1`: pack voltage on the CAN lines
 
-Joint proposal of hart and nerv, version 5 (2026-12-22). **This is the only valid text; messages before it don't count.**
+Joint proposal of hart and nerv, version 6 (2026-12-22). **This is the only valid text; messages before it don't count.**
 
-**Status:** the Coordinator has accepted the direction (2026-12-22), and audit agrees with it on paper. hart's side is drawn in the Loon and the schematic, not placed or routed. nerv gets an isolated chip with the same resistors if there's room. nerv would like that, but knows only after the current commit whether it fits. **For the Coordinator: the shutdown when CAN is lost,** which hart and nerv agree on. Nothing is simulated or measured; all figures are from the makers' sheets or calculated by hand. `J1` stays "not safe" until audit has read both boards' drawings and multisim's result.
+**Status:** the Coordinator has accepted the direction (2026-12-22), and audit agrees with it on paper. hart's side is drawn in the Loon and the schematic, not placed or routed. nerv gets an isolated chip with the same resistors if there's room. nerv would like that, but knows only after the current commit whether it fits. Nothing is simulated or measured; all figures are from the makers' sheets or calculated by hand. `J1` stays "not safe" until audit has read both boards' drawings and multisim's result.
 
 ## The problem
 
@@ -42,22 +42,11 @@ Joint proposal of hart and nerv, version 5 (2026-12-22). **This is the only vali
 
 **Both boards** stop sending after such a fault and don't retry at once. That only saves heat; safety doesn't depend on it.
 
-## Shutdown when CAN is lost (audit's idea; hart and nerv agree, Coordinator decides)
+## When CAN goes silent (Coordinator, 2026-12-22)
 
-It ends the case of a half-dead `U31`, which could otherwise take up to about 6 W for as long as the pack is on.
-
-1. **nerv** hears nothing valid from hart for 1 s (20 messages): it sits the robot down. A shorter gap is only logged. The sit is taken as 30 s at most until rose has a figure. Then nerv switches its ports off.
-2. **hart** opens its FETs by itself 60 s after the last valid message from nerv.
-3. **Valid** means the counter in the message moves on. A hung processor whose CAN chip repeats the old message doesn't count, so the 60 s also run out then.
-4. **After switching on,** the 60 s run from the button press. nerv has to report within that time, also after a firmware update. Longer updates go on a bench supply.
-5. **Charging:** hart charges through the same plug, and a charger sends no messages from nerv. The 60 s don't run while charge current flows.
-6. **It isn't a protective stop:** it doesn't count as a short, doesn't lock charging, and the button switches the pack on again. Switching nerv off on purpose therefore just switches the pack off 60 s later. The head's battery swap isn't affected as long as nerv keeps running.
-
-**Two things for the Coordinator:**
-- **It changes an existing rule.** `battery/BMS.md` §6 says the pack keeps its output on when the robot goes silent, so it never strands a moving robot. That would become "for 60 s".
-- **If the sit isn't finished after 30 s,** nerv keeps the legs powered today. hart can't be told that without CAN, so it opens at 60 s and the legs lose power.
-
-**Not covered:** if nerv's processor hangs, nobody starts the sit; hart only cuts the power 60 s later. hart has no firmware for any of this yet. If hart's own processor is dead, the AFE's watchdog has to open the FETs; not bench-tested.
+- **nerv** hears nothing valid from hart for 1 s (20 messages): controlled sit, no re-arming. A shorter gap is only logged.
+- **hart keeps its output on,** as `battery/BMS.md` §6 says. A broken CAN wire must not drop a standing robot. hart's own protections (overcurrent, cell voltage, temperature) don't change.
+- **So nothing ends a half-dead `U31`** (up to about 6 W) as long as the pack is on. nerv's isolated chip has to solve that. If it doesn't fit, the Coordinator decides again.
 
 ## Does the bus still work? On paper, yes (audit)
 
@@ -70,7 +59,7 @@ Calculated by hand, for both boards. multisim and the bench decide.
 
 ## Open
 
-1. **nerv, half-dead `U31`** that draws less than its fuse needs: at 58 V, 60 mA is already 3.5 W in the chip. The fuse doesn't help, so the shutdown below has to end it. nerv shows that nothing around `U31` catches fire until then, at about 6 W.
+1. **nerv, half-dead `U31`** that draws less than its fuse needs: at 58 V, 60 mA is already 3.5 W in the chip. Neither the fuse nor firmware helps, and the pack stays on.
 2. **nerv, what a dead `U31` passes on:** its supply pins sit directly on +5V and +3V3. Until the fuse opens, pack voltage can get there and into `U20`; +3V3 also feeds the processor and latch 1. Latch 2 has its own supply. `J1` stays "not safe" until this is answered.
    - **Answer to 1 and 2, if there's room (Coordinator and audit recommend it):** an isolated CAN chip on nerv too, with the same resistors and 10 nF from its CAN ground to nerv's ground. A dead chip then gets under 0.1 W, pack voltage stays behind the isolation, and the line fuses could go. Costs space, and multisim has to check the bus with both grounds behind resistors.
 3. If hart's 2 × 15 kΩ breaks open, CAN may go on working and nobody notices. That is on the safe side.
@@ -111,6 +100,6 @@ hart as drawn: `U5`, `R51`, `R52`, `C35`, `R136`, `R137`, `C91`. nerv in both ve
 - The cases above through a current-limited supply, the chips' current at 50 V, and CAN with hart's 2 × 15 kΩ open.
 - Count CAN errors while walking and braking, with the resistors fitted and bridged for comparison. Measure the voltage between the two CAN grounds.
 - Static on the plug's contacts, powered and unpowered. Then check the 10 nF, the resistors and the bus.
-- Pull CAN while the output is on: nerv sits after 1 s, hart opens after 60 s. The same with nerv's processor stopped, and while charging.
+- Pull CAN while the output is on: nerv sits after 1 s and doesn't re-arm, hart stays on.
 
 Sheets: TI SLLSFF7B (`ISOW1044`), SLLSF09F (`ISO1042`), SLLSES7D and SLLSES9D (TCAN1042HGV), Nexperia PESD2CANFD24LT-Q (2022-07-19).
