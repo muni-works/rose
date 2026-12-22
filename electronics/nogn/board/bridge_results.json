@@ -1,10 +1,10 @@
 {
  "U1": {
   "value": "Jetson Orin Nano/NX module (BYO)",
-  "ends": "VMOD (VDD_IN) | ALS_INT_1V8 (GPIO10), CAM0_CK_N (CSI1_CLK_N), CAM0_CK_P (CSI1_CLK_P), CAM0_D0_N (CSI0_D0_N), CAM0_D0_P (CSI0_D0_P), CAM0_D1_N (CSI0_D1_N), CAM0_D1_P (CSI0_D1_P), CAM0_SCL (CAM_I2C_SCL), CAM0_SDA (CAM_I2C_SDA), CAM1_CK_N (CSI2_CLK_N), CAM1_CK_P (CSI2_CLK_P), CAM1_D0_N (CSI2_D0_N), CAM1_D0_P (CSI2_D0_P), CAM1_D1_N (CSI2_D1_N), CAM1_D1_P (CSI2_D1_P), CAM_FSYNC_1V8 (GPIO01/CLK), CAN_RX (CAN_RX), CAN_TX (CAN_TX), CHG_ON_1V8 (GPIO13/PWM), CHG_PG_1V8 (GPIO14/PWM), CHG_TOG (GPIO06), DBG_RX (UART2_RXD), DBG_TX (UART2_TXD), DESER_PWDN_1V8 (GPIO12/PWM), DOCK_OFF (GPIO04), ESTOP_TOG (USB_VBUS_EN0/GPIO00), FAN_PWM_1V8 (GPIO07/PWM), FAN_TACH (Fan_Tach/GPIO08), FORCE_REC (FORCE_RECOVERY~), HB_COUNT_1V8 (UART1_TXD), HDQ_1V8 (UART0_RXD, GPIO09/AUD_MCLK), HUB_UP_DN (USB1_D_N), HUB_UP_DP (USB1_D_P), I2S_DOUT (I2S0_DOUT), I2S_FS (I2S0_FS), I2S_SCLK (I2S0_SCLK), IMU_INT_1V8 (GPIO02), LATCH_TX (UART1_RXD), MUTE_STATUS (GPIO03), PCIE1_CLKREQ (PCIE1_CLKREQ~), PCIE1_CLK_N (PCIE1_CLK_N), PCIE1_CLK_P (PCIE1_CLK_P), PCIE1_RST (PCIE1_RST~), PCIE1_RX_N (PCIE1_RX0_N), PCIE1_RX_P (PCIE1_RX0_P), PCIE1_TX_N (PCIE1_TX0_N), PCIE1_TX_P (PCIE1_TX0_P), PCIE_CLKREQ (PCIE0_CLKREQ~), PCIE_CLK_N (PCIE0_CLK_N), PCIE_CLK_P (PCIE0_CLK_P), PCIE_RST (PCIE0_RST~), PCIE_RX0_N (PCIE0_RX0_N), PCIE_RX0_P (PCIE0_RX0_P), PCIE_RX1_N (PCIE0_RX1_N), PCIE_RX1_P (PCIE0_RX1_P), PCIE_RX2_N (PCIE0_RX2_N), PCIE_RX2_P (PCIE0_RX2_P), PCIE_RX3_N (PCIE0_RX3_N), PCIE_RX3_P (PCIE0_RX3_P), PCIE_TX0_N (PCIE0_TX0_N), PCIE_TX0_P (PCIE0_TX0_P), PCIE_TX1_N (PCIE0_TX1_N), PCIE_TX1_P (PCIE0_TX1_P), PCIE_TX2_N (PCIE0_TX2_N), PCIE_TX2_P (PCIE0_TX2_P), PCIE_TX3_N (PCIE0_TX3_N), PCIE_TX3_P (PCIE0_TX3_P), PCIE_WAKE (PCIE_WAKE~), PD_IRQ (GPIO05), PD_SCL (I2C1_SCL), PD_SDA (I2C1_SDA), PMIC_BBAT (PMIC_BBAT), POWER_EN (POWER_EN), PRIV_LED_1V8 (GPIO11/CLK), SHUTDOWN_REQ (SHUTDOWN_REQ~), USBC_DN (USB0_D_N), USBC_DP (USB0_D_P)",
+  "ends": "VMOD (VDD_IN) | ALS_INT_1V8 (GPIO10), CAM0_CK_N (CSI1_CLK_N), CAM0_CK_P (CSI1_CLK_P), CAM0_D0_N (CSI0_D0_N), CAM0_D0_P (CSI0_D0_P), CAM0_D1_N (CSI0_D1_N), CAM0_D1_P (CSI0_D1_P), CAM0_SCL (CAM_I2C_SCL), CAM0_SDA (CAM_I2C_SDA), CAM1_CK_N (CSI2_CLK_N), CAM1_CK_P (CSI2_CLK_P), CAM1_D0_N (CSI2_D0_N), CAM1_D0_P (CSI2_D0_P), CAM1_D1_N (CSI2_D1_N), CAM1_D1_P (CSI2_D1_P), CAM_FSYNC_1V8 (GPIO01/CLK), CAN_RX (CAN_RX), CAN_TX (CAN_TX), CHG_ON_1V8 (GPIO13/PWM), CHG_PG_1V8 (GPIO14/PWM), CHG_TOG (GPIO06), DBG_RX (UART2_RXD), DBG_TX (UART2_TXD), DESER_PWDN_1V8 (GPIO12/PWM), DOCK_OFF (GPIO04), ESTOP_TOG (USB_VBUS_EN0/GPIO00), FAN_PWM_1V8 (GPIO07/PWM), FAN_TACH (Fan_Tach/GPIO08), FORCE_REC (FORCE_RECOVERY~), HB_COUNT_1V8 (UART1_TXD), HDQ_1V8 (UART0_RXD, GPIO09/AUD_MCLK), HUB_UP_DN (USB1_D_N), HUB_UP_DP (USB1_D_P), I2S_DOUT (I2S0_DOUT), I2S_FS (I2S0_FS), I2S_SCLK (I2S0_SCLK), IMU_INT_1V8 (GPIO02), LATCH_TX (UART1_RXD), MUTE_STATUS (GPIO03), PACK_TX (UART0_TXD), PCIE1_CLKREQ (PCIE1_CLKREQ~), PCIE1_CLK_N (PCIE1_CLK_N), PCIE1_CLK_P (PCIE1_CLK_P), PCIE1_RST (PCIE1_RST~), PCIE1_RX_N (PCIE1_RX0_N), PCIE1_RX_P (PCIE1_RX0_P), PCIE1_TX_N (PCIE1_TX0_N), PCIE1_TX_P (PCIE1_TX0_P), PCIE_CLKREQ (PCIE0_CLKREQ~), PCIE_CLK_N (PCIE0_CLK_N), PCIE_CLK_P (PCIE0_CLK_P), PCIE_RST (PCIE0_RST~), PCIE_RX0_N (PCIE0_RX0_N), PCIE_RX0_P (PCIE0_RX0_P), PCIE_RX1_N (PCIE0_RX1_N), PCIE_RX1_P (PCIE0_RX1_P), PCIE_RX2_N (PCIE0_RX2_N), PCIE_RX2_P (PCIE0_RX2_P), PCIE_RX3_N (PCIE0_RX3_N), PCIE_RX3_P (PCIE0_RX3_P), PCIE_TX0_N (PCIE0_TX0_N), PCIE_TX0_P (PCIE0_TX0_P), PCIE_TX1_N (PCIE0_TX1_N), PCIE_TX1_P (PCIE0_TX1_P), PCIE_TX2_N (PCIE0_TX2_N), PCIE_TX2_P (PCIE0_TX2_P), PCIE_TX3_N (PCIE0_TX3_N), PCIE_TX3_P (PCIE0_TX3_P), PCIE_WAKE (PCIE_WAKE~), PD_IRQ (GPIO05), PD_SCL (I2C1_SCL), PD_SDA (I2C1_SDA), PMIC_BBAT (PMIC_BBAT), POWER_EN (POWER_EN), PRIV_LED_1V8 (GPIO11/CLK), SHUTDOWN_REQ (SHUTDOWN_REQ~), USBC_DN (USB0_D_N), USBC_DP (USB0_D_P)",
   "by": "nogn",
   "safe": false,
-  "why": "VMOD on one of its signal pins kills the module, which can neither hold ESTOP at run (Q59 needs U37) nor stop the temperature cut or the latch chip. U36 hangs on it only through 1M (R953) and U37 through U38 to U40. A dying chip can then lift a logic supply. Charging can't switch on through that: U34 and U35 run from their own supply (U41, D45, D46), which a lifted +1V8 or +3V3 can't raise over 5 V. R847 and R913 stay unfitted until the audit has read it."
+  "why": "VMOD on one of its signal pins kills the module, which can neither hold ESTOP at run (Q59 needs U37) nor stop the temperature cut or the latch chip. U36 hangs on it only through 1M (R953) and U37 through U38 to U40. A dying chip can then lift a logic supply. Charging can't switch on through that: U34 and U35 run from their own supply (U41, D45, D46), which a lifted +1V8 or +3V3 can't raise over 5 V."
  },
  "R3": {
   "value": "22k 1%",
@@ -18,7 +18,7 @@
   "ends": "VWIDE (VIN), WB_SW (SW) | DOCK_PGOOD (PGOOD), WB_BST (BST), WB_COMP (COMP), WB_FB (FB), WB_HO (HO), WB_ILIM (ILIM), WB_LO (LO), WB_RT (RT), WB_SS (SS/TRK), WB_UVLO (EN/UVLO), WB_VCC (VCC)",
   "by": "nogn",
   "safe": false,
-  "why": "48 V then reaches V12: D39 holds it to 26.0 V (calculated), the latch Q60/Q61 opens Q44 and keeps it open. 48 V on DOCK_PGOOD stops at R976 and Q801. U6 and U7 take 38 V now. U814, U19 and 25 V capacitors are still too weak; multisim has to confirm the peak."
+  "why": "48 V then reaches V12: D39 and D47 hold it to 21.5 V at worst (multisim, simulated before this was drawn), U42 trips the latch Q60/Q61, which opens Q44 and keeps it open. 48 V on DOCK_PGOOD stops at R976 and Q801. All parts on V12 and VSYS_OR take 28 V or more now. Not safe until multisim has run the circuit as drawn."
  },
  "R10": {
   "value": "100k",
@@ -60,7 +60,7 @@
   "ends": "VWIDE (D), WB_SW (S) | WB_HO (G)",
   "by": "nogn",
   "safe": false,
-  "why": "48 V then reaches V12: D39 holds it to 26.0 V (calculated), the latch Q60/Q61 opens Q44 and keeps it open. Gate to drain shorted kills U3, same result. Not safe until U814, U19 and the 25 V capacitors are settled and multisim has confirmed it."
+  "why": "48 V then reaches V12: D39 and D47 hold it to 21.5 V at worst (multisim, simulated before this was drawn), U42 trips the latch Q60/Q61, which opens Q44 and keeps it open. Gate to drain shorted kills U3, same result. Not safe until multisim has run the circuit as drawn."
  },
  "Q2": {
   "value": "CSD19537Q3 100V LS",
@@ -69,12 +69,40 @@
   "safe": false,
   "why": "Drain to source: 12 V gone, U32 cuts. Drain to gate: 48 V on LO, which takes 14 V. U3 dies, then the same as U3."
  },
- "D40": {
-  "value": "BZT52C13",
-  "ends": "V12 (K) | OV12_A (A)",
+ "U42": {
+  "value": "TLV6710DDCR",
+  "ends": "V12 (VDD) | OV12_CMP (OUTB), OV12_NC (OUTA), OV12_SNS (INB-)",
   "by": "nogn",
   "safe": true,
-  "why": "The latch Q60/Q61 trips at normal 12 V. 48 V switch off, head runs from the pack."
+  "why": "Output or input pulled wrong: the latch trips at normal 12 V, 48 V off, head runs from the pack. Dead with its output open: the latch is lost and only D39 and D47 are left. Hidden, matters only together with a V12 fault."
+ },
+ "R1001": {
+  "value": "162k 0.1% 25ppm",
+  "ends": "V12 (~) | OV12_SNS_A (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "In series with R1002. One shorted: 0.75 V on INB, the latch trips, 48 V off. The pin takes 7 V."
+ },
+ "R1004": {
+  "value": "10k 1%",
+  "ends": "V12 (~) | OV12_QB (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Q63 stays off, the latch can't trip. Hidden, matters only together with a V12 fault."
+ },
+ "Q63": {
+  "value": "MMBTA92 PNP 300 V",
+  "ends": "OV12_A (C), V12 (E) | OV12_QB (B)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Emitter to collector: the latch trips, 48 V off. Base to emitter: as R1004. Base to collector: Q63 conducts through R1005, trips too."
+ },
+ "R977": {
+  "value": "4.7k 1%",
+  "ends": "OV12_B (~) | OV12_ON (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "V12 less two diodes reaches Q60's base through Q63 only once U42 has tripped. Q60 may die then: shorted it keeps Q44 off, open it loses the latch. Second fault."
  },
  "Q61": {
   "value": "MMBTA92 PNP 300 V",
@@ -96,6 +124,13 @@
   "by": "nogn",
   "safe": true,
   "why": "Q61's collector drives Q60's base directly, only once the latch has tripped. Already off then."
+ },
+ "R1006": {
+  "value": "1.1M 1%",
+  "ends": "OV12_PC (~) | L_OV_A (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "In series with R1007. One shorted: under 50 uA into U36's pin, and only while the latch holds. The reading is off by about 4 %."
  },
  "U4": {
   "value": "LM74700QDBVRQ1",
@@ -207,7 +242,7 @@
   "ends": "PD_DRAIN (DRAIN, DRAIN_PAD), VBUS_C (VBUS_IN), VBUS_PD (PPHV) | +3V3 (VIN_3V3), CC1 (CC1), CC2 (CC2), PDC_IRQ (~{I2Cc_IRQ}), PDC_SCL (I2Cc_SCL), PDC_SDA (I2Cc_SDA), PD_1V5 (ADCIN2, LDO_1V5), PD_3V3 (ADCIN1, LDO_3V3), PD_IRQ (~{I2Ct_IRQ}), PD_SCL (I2Ct_SCL), PD_SDA (I2Ct_SDA), PD_VBUS5 (VBUS)",
   "by": "nogn",
   "safe": false,
-  "why": "20 V on +3V3 kills U37, both CAN chips and U9. Power cuts don't depend on +3V3. ESTOP goes to stop, because Q59 needs 20 kHz. +1V8 may rise too. Charging can't switch on through that: U34 and U35 run from their own supply (U41, D45, D46), which a lifted +1V8 or +3V3 can't raise over 5 V. R847 and R913 stay unfitted until the audit has read it."
+  "why": "20 V on +3V3 kills U37, both CAN chips and U9. It probably also gets onto +5V, backwards through U8, and so to the fan timer, a 7 V part (audit). The temperature cut has its own supply. Power cuts don't depend on +3V3. ESTOP goes to stop, because Q59 needs 20 kHz. +1V8 may rise too. Charging can't switch on through that: U34 and U35 run from their own supply (U41, D45, D46), which a lifted +1V8 or +3V3 can't raise over 5 V."
  },
  "U17": {
   "value": "LM74700QDBVRQ1 PD->CHG",
@@ -326,7 +361,7 @@
   "ends": "VSYS_OR (IN) | PMIC_BBAT (OUT)",
   "by": "nogn",
   "safe": false,
-  "why": "12.6 V on the module's clock battery pin kills the module, which can neither hold ESTOP at run (Q59 needs U37) nor stop the temperature cut or the latch chip. U706 itself takes 30 V. A dying chip can then lift a logic supply. Charging can't switch on through that: U34 and U35 run from their own supply (U41, D45, D46), which a lifted +1V8 or +3V3 can't raise over 5 V. R847 and R913 stay unfitted until the audit has read it."
+  "why": "12.6 V on the module's clock battery pin kills the module, which can neither hold ESTOP at run (Q59 needs U37) nor stop the temperature cut or the latch chip. U706 itself takes 30 V. A dying chip can then lift a logic supply. Charging can't switch on through that: U34 and U35 run from their own supply (U41, D45, D46), which a lifted +1V8 or +3V3 can't raise over 5 V."
  },
  "J800": {
   "value": "43045-1200 neck: chuk head plate",
@@ -476,11 +511,18 @@
   "why": "In series with R996. One shorted: VMOD still comes through 499k, too little current to harm the pin or lift +3V3. The reading is wrong by a factor of two."
  },
  "U814": {
-  "value": "TPS22810DBVR",
-  "ends": "CAM_PWR (VOUT, QOD), V12 (VIN) | CAM_CT (CT), CAM_PWR_EN (EN/UVLO)",
+  "value": "TPS259474LRPWR",
+  "ends": "CAM_PWR (OUT), V12 (IN) | CAM_DVDT (DVDT), CAM_ILM (ILM), CAM_ITMR (ITIMER), CAM_OVLO (OVLO), CAM_PG_NC (PG), CAM_PWR_EN (EN/UVLO)",
   "by": "nogn",
-  "safe": false,
-  "why": "V12 on the camera supply is normal, V12 on CAM_PWR_EN goes through R817 to the module side. But it takes 20 V only: fails in the 26 V fault. Lower clamp or TPS26600."
+  "safe": true,
+  "why": "V12 on the camera supply is normal, the LED shows it. V12 on EN goes through R817, 100k, about 0.1 mA towards the module side, and R816 takes most of it. The part takes 28 V, V12 reaches 21.5 V in its worst fault. OVLO opens it over 15 V."
+ },
+ "R1009": {
+  "value": "56.2k 1%",
+  "ends": "V12 (~) | CAM_OVLO_A (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "In series with R1010. One shorted: OVLO trips at about 8 V, cameras off. The pin takes 6.5 V."
  },
  "D810": {
   "value": "privacy LED (red)",
@@ -501,13 +543,13 @@
   "ends": "COAXA (~) | SIOA_P (~)",
   "by": "nogn",
   "safe": false,
-  "why": "12 V camera supply on the deserializer input: cameras lost, that chip dies. Both power cuts and ESTOP don't depend on it. A dying chip can then lift a logic supply. Charging can't switch on through that: U34 and U35 run from their own supply (U41, D45, D46), which a lifted +1V8 or +3V3 can't raise over 5 V. R847 and R913 stay unfitted until the audit has read it."
+  "why": "12 V camera supply on the deserializer input: cameras lost, that chip dies. Both power cuts and ESTOP don't depend on it. A dying chip can then lift a logic supply. Charging can't switch on through that: U34 and U35 run from their own supply (U41, D45, D46), which a lifted +1V8 or +3V3 can't raise over 5 V."
  },
  "C825": {
   "value": "100n 50V",
   "ends": "COAXB (~) | SIOB_P (~)",
   "by": "nogn",
   "safe": false,
-  "why": "12 V camera supply on the deserializer input: cameras lost, that chip dies. Both power cuts and ESTOP don't depend on it. A dying chip can then lift a logic supply. Charging can't switch on through that: U34 and U35 run from their own supply (U41, D45, D46), which a lifted +1V8 or +3V3 can't raise over 5 V. R847 and R913 stay unfitted until the audit has read it."
+  "why": "12 V camera supply on the deserializer input: cameras lost, that chip dies. Both power cuts and ESTOP don't depend on it. A dying chip can then lift a logic supply. Charging can't switch on through that: U34 and U35 run from their own supply (U41, D45, D46), which a lifted +1V8 or +3V3 can't raise over 5 V."
  }
 }

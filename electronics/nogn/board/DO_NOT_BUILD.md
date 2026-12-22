@@ -13,8 +13,8 @@ The next board gets a new placement. Until it exists and passes its checks, nogn
 
 - **Waits on hart:** the pack must stay off after an empty cut until its button or a charger. PR #124, merged as `8c8e6459`. Not yet tested on a real pack.
 - **NVIDIA's module data sheet** (Cam's list). Unchecked until then: its power-down sequence after a hardware cut, and its temperature limits against ours.
-- **48 V on `V12` if `Q1` or `U3` shorts:** clamp and switch-off are drawn. Worst case 28.8 V as drawn (multisim, simulated). Planned: two SMC30J13A, 20.0 to 21.5 V. **Blocks until:** those are drawn and simulated, hart's plus contact is shown to be under 15 V within 1 ms (pack out, asleep, FETs off), and the parts still too weak are replaced or protected: `U814` (20 V), 25 V capacitors on `V12` and `VSYS_OR`. `U19` (28 V) is too close. `U6` and `U7` are replaced, they take 38 V now.
-- **Bridge check** (`shared/bridge-check`): 73 parts, results in [bridge_results.json](bridge_results.json). **25 are not safe yet:** `U1`, `R3`, `U3`, `R13`, `Q1`, `Q2`, `C24`, `U24`, `U6`, `L3`, `U7`, `L4`, `U12`, `C94`, `C95`, `U19`, `Q15`, `C790`, `U706`, `J800`, `U32`, `Q44`, `U814`, `C823`, `C825`. The audit accepts 44 of the others (2026-12-22); `R968`, `R819` and `R995` are new and not read yet. Run it with `--high CHUK_48V --high VWIDE --high V12 --high VSYS_OR --high VBAT --high VBUS_C --high VBUS_PD --high PD_DRAIN --high PACK_CHG --high CHG_SW --high CHG_VIN --high VMOD --high VMOD_SW --high LBAT_IN --high L48_IN --high CAM_PWR --high P5_SW --high M2_SW`.
+- **48 V on `V12` if `Q1` or `U3` shorts:** two SMC30J13A, an exact trip point, the latch and a 28 V camera switch are drawn. 20.0 to 21.5 V at worst (multisim, simulated before it was drawn). **Blocks until:** multisim has run the circuit as drawn, hart's plus contact is shown to be under 15 V within 1 ms, also with `Q15` shorted, and the audit has read it.
+- **Bridge check** (`shared/bridge-check`): 79 parts, results in [bridge_results.json](bridge_results.json). **24 are not safe yet:** `U1`, `R3`, `U3`, `R13`, `Q1`, `Q2`, `C24`, `U24`, `U6`, `L3`, `U7`, `L4`, `U12`, `C94`, `C95`, `U19`, `Q15`, `C790`, `U706`, `J800`, `U32`, `Q44`, `C823`, `C825`. The audit accepts 44 of the others (2026-12-22); `R968`, `R819`, `R995`, `U42`, `R1001`, `R1004`, `Q63`, `R977`, `R1006`, `R1009` and `U814` are new or changed and not read yet. Run it with `--high CHUK_48V --high VWIDE --high V12 --high VSYS_OR --high VBAT --high VBUS_C --high VBUS_PD --high PD_DRAIN --high PACK_CHG --high CHG_SW --high CHG_VIN --high VMOD --high VMOD_SW --high LBAT_IN --high L48_IN --high CAM_PWR --high P5_SW --high M2_SW`.
 - `R812` to `R815`, maker's sheets for `D27`/`D28` and Molex's contacts, `L5`'s land, the pins of `U6` and `U7`, the coil's part number (audit).
 - **Precharge in hart's pack is required.** Without it up to 202 A flow into this board (multisim). `Q15` is now a CSD18510Q5B, which TI allows 400 A pulsed, so one missed precharge should do no damage here **[C]**. Blocker until the audit has checked the part and a bench start without precharge has shown it.
 - **No `vcad route` or `vcad fab-prep` until vcad's via fix is merged** (audit): both can delete hand-placed vias. After every route: `shared/copper-check` (rose#128).
@@ -28,7 +28,7 @@ None of these is in the netlist or the software. Each one is drawn and checked, 
 
 | Protection | Against | Waits on |
 |---|---|---|
-| Lower clamp with an exact trip point, 13.3 to 13.6 V, **or** higher-rated `U19`, `U814` (TPS26600) and 35 V capacitors | the same, for the parts that take 20 to 25 V | multisim: 19.5 V or less with all tolerances |
+| Lower clamp with an exact trip point: **drawn** | the same | multisim on the circuit as drawn, audit, bench rows 52 and 71 |
 | FET that pulls `POWER_EN` low | `U24` shorted: the module keeps running past the temperature cut | NVIDIA's sheet, to confirm the pin |
 | `U6` and `U7` wait for `SYS_RESET*`, and `POWER_EN` for a stable supply | feeding an unpowered module | NVIDIA's sheet |
 | Fan supply that goes to 12 V without firmware | fan stops with a hung module | design |
@@ -44,7 +44,7 @@ None of these is in the netlist or the software. Each one is drawn and checked, 
 | hart: precharge, fuse at the pack end, plug pull and heat tests | sparks, shorted lead | hart |
 | nerv: stop on silence alone, in writing | dead CAN chips on this board | nerv |
 | `TH1` and a second thermistor for the air steps on a cable behind the fan, with protection against 12 V from the fan's plug | heat that the board doesn't see | skul: place, plug, size. Then drawing |
-| "Battery swap" message to the pack | pack can't be switched off with the head closed | program, wiring to the data line, order of steps (`HEAD_POWER.md`) |
+| "Battery swap" message to the pack: send path **drawn** | pack can't be switched off with the head closed | program, no owner yet. Sequence in [SWAP.md](../SWAP.md) |
 | No pack, no walking (coordinator, 2026-12-22) | a break in the neck contact while walking turns the head off | program here and on nerv. The overhead support stays until it is tested |
 | Report: over 5 V at the neck input 3 s after the neck is gone | `Q3` shorted, pack voltage on open contacts | chip program. Reports only, blocks nothing |
 | Text in the instructions: "An empty head can't be started from USB-C. Put it on the neck." And: "Store it at 60 % on the display, switched off, and bring it back to 60 % every 6 months." And: charge an empty pack within a month (hart) | someone using the head without the body (accepted by the coordinator on these conditions, 2026-12-22) | hart: proof that the neck alone brings back every empty pack |

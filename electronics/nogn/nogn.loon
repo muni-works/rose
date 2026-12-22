@@ -51,7 +51,7 @@
     "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
     "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_TOG" "205" "LATCH_TX" "203" "HB_COUNT_1V8" "233" "SHUTDOWN_REQ"
     "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "127" "DOCK_OFF" "128" "PD_IRQ"
-    "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "101" "HDQ_1V8" "130" "CHG_TOG" "228" "CHG_ON_1V8" "230" "CHG_PG_1V8"
+    "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "101" "HDQ_1V8" "99" "PACK_TX" "130" "CHG_TOG" "228" "CHG_ON_1V8" "230" "CHG_PG_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
     "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "118" "CAM_FSYNC_1V8" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8"]]
 [r "R1" "100k" "POWER_EN" "GND"]
@@ -117,21 +117,35 @@
 [cfp "C21" "22u 35V X5R" C1210 "V12" "GND"]
 [cfp "C22" "22u 35V X5R" C1210 "V12" "GND"]
 [cfp "C23" "22u 35V X5R" C1210 "V12" "GND"]
-;; Q1 or U3 shorted: 48 V on V12 (audit). 1. D39 clamps, ST DS8598: 17.8-19.6 V at 1 mA, 26 V at 115 A. Model with all tolerances: 26.0 V at most, 96 A and 21 mJ in D39.
-;; 2. Hardware latch, no firmware: over about 13.0-15.6 V, D40 turns on Q60, Q60 turns on Q61, and the two hold each other from V48F. D42 then keeps U32's UVLO pin at about 1 V, so Q44 stays off until 48 V is unplugged.
+;; Q1 or U3 shorted: 48 V on V12 (audit). 1. D39 and D47 clamp together: 20.0 to 21.5 V at worst (multisim, simulated with this pair). One alone, SMC30J16A, gave 28.8 V.
+;; 2. Hardware latch, no firmware: U42 compares V12 with its own 0.4 V reference and trips at 13.44 V, 13.27 to 13.61 V with every tolerance. Its output pulls Q63 on, Q63 turns on Q60, Q60 turns on Q61, and the two hold each other from V48F.
+;;    About 10 us in U42 (TI, typical) plus 6 us to fill C934 [C]; 20 us are allowed. D42 then keeps U32's UVLO pin at about 1 V, so Q44 stays off until 48 V is unplugged.
 ;;    It used to lift the OVLO pin. That let U32 switch on again and again into the short (audit). D41 keeps an empty V12 from draining the latch. C934 and R977 ride through a load step. 0.25 mA from V48F once latched, nothing before.
-;; 3. U36 sees VSYS_OR over 14 V and keeps the head off until everything was unplugged (tools/latch_rules.rs, Over). Parts on V12 and VSYS_OR still rated under 26 V: see board/DO_NOT_BUILD.md.
-[part "D39" "Device:D_Zener" "SMC30J16A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMC" #["1" "V12" "2" "GND"]]
-[part "D40" "Device:D_Zener" "BZT52C13" D123 #["1" "V12" "2" "OV12_A"]]
+;; 3. U36 sees VSYS_OR over 14 V and keeps the head off until everything was unplugged (tools/latch_rules.rs, Over). Every part on V12 and VSYS_OR has to take 21.5 V.
+[part "D39" "Device:D_Zener" "SMC30J13A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMC" #["1" "V12" "2" "GND"]]
+[part "D47" "Device:D_Zener" "SMC30J13A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMC" #["1" "V12" "2" "GND"]]   ;; right beside D39, same copper to Q1 and L1, so they share
+;; U42 TLV6710 (SNVSAV4B): 40 V supply, 28 V outputs, threshold 397-403 mV over temperature. INB over 0.4 V = OUTB low. Half A unused: input to GND, output open.
+[part "U42" "nxhat:TLV6710" "TLV6710DDCR" "Package_TO_SOT_SMD:TSOT-23-6" #["1" "OV12_NC" "2" "GND" "3" "GND" "4" "OV12_SNS" "5" "V12" "6" "OV12_CMP"]]
+[c "C944" "100n 50V X7R" "V12" "GND"]   ;; at U42
+[r "R1001" "162k 0.1% 25ppm" "V12" "OV12_SNS_A"]   ;; pair: one shorted trips at once, 48 V off. Neither can put V12 on INB, which takes 7 V
+[r "R1002" "164k 0.1% 25ppm" "OV12_SNS_A" "OV12_SNS"]
+[r "R1003" "10k 0.1% 25ppm" "OV12_SNS" "GND"]
+[c "C945" "100p 50V C0G" "OV12_SNS" "GND"]   ;; 1 us, against switching noise
+[r "R1004" "10k 1%" "V12" "OV12_QB"]
+[r "R1005" "10k 1%" "OV12_QB" "OV12_CMP"]
+[part "Q63" "Transistor_BJT:MMBTA92" "MMBTA92 PNP 300 V" "Package_TO_SOT_SMD:SOT-23" #["1" "OV12_QB" "2" "V12" "3" "OV12_A"]]
 [part "D41" "Device:D" "1N4148W" D123 #["1" "OV12_B" "2" "OV12_A"]]
 [r "R977" "4.7k 1%" "OV12_B" "OV12_ON"]
 [r "R978" "10k 1%" "OV12_ON" "GND"]
-[c "C934" "10n 50V" "OV12_ON" "GND"]
+[c "C934" "22n 50V X7R" "OV12_ON" "GND"]   ;; 22 nF so that a fast rise on V48F can't start the latch (multisim)
 [part "Q60" "Transistor_BJT:MMBTA42" "MMBTA42LT1G NPN 300 V" "Package_TO_SOT_SMD:SOT-23" #["1" "OV12_ON" "2" "GND" "3" "OV12_OFF"]]
 [part "Q61" "Transistor_BJT:MMBTA92" "MMBTA92 PNP 300 V" "Package_TO_SOT_SMD:SOT-23" #["1" "OV12_PB" "2" "V48F" "3" "OV12_PC"]]
 [r "R979" "10k 1%" "V48F" "OV12_PB"]   ;; stiff: 48 V arriving fast pushes current through Q60's capacitance, that must not start the latch
 [part "R980" "Device:R" "220k 1%" R0805 #["1" "OV12_PB" "2" "OV12_OFF"]]
 [part "R981" "Device:R" "150k 1%" R0805 #["1" "OV12_PC" "2" "OV12_ON"]]
+;; U36 reads the latch itself: while it holds, OV12_PC sits at V48F and lifts L_VSYS over 14 V (V48F 31 V or more), so U36 always gets its three readings, also after a short pulse (audit). At most 25 uA into the pin.
+[r "R1006" "1.1M 1%" "OV12_PC" "L_OV_A"]   ;; pair, one shorted: still under 50 uA
+[r "R1007" "1.1M 1%" "L_OV_A" "L_VSYS"]   ;; latch open: loads the divider, L_VSYS = VSYS_OR x 0.1557 instead of 0.1667. The program has to use that
 [part "D42" "Device:D" "BAV21W, 200 V" D123 #["1" "OV12_OFF" "2" "SW_UV"]]   ;; blocks V48F from the UVLO divider while the latch is open
 [flag "PF3" "VWIDE"]
 [flag "PF4" "V12"]
@@ -400,18 +414,21 @@
 [part "R929" "Device:R" "1k 1% 0.25W" "Resistor_SMD:R_1206_3216Metric" #["1" "PACK_HDQ" "2" "HDQ_3V3"]]
 [part "D33" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "HDQ_3V3" "2" "GND"]]
 [r "R797" "33k" "HDQ_1V8" "+1V8"]   ;; agreed with hart: serial 9600 baud 8N1, pack to head only, into UART0_RXD (pin 101). Pin 211 stays an input
+;; "Battery swap" to the pack (coordinator, 2026-12-22): UART0_TXD can only pull the line low, through D48 and Q790. High or unpowered it's out of the way. The head hears its own bytes and drops them.
+;; Low at the pack about 0.4 V [C]. A pin stuck low makes the pack's data unreadable: no charging, no walking, never a switch-off (that takes two matching messages with a checksum, hart).
+[part "D48" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "PACK_TX" "2" "HDQ_1V8"]]
 ;;   ;; with 1 k here and 1 k in the pack (hart) a low reaches 0.28 V; with 10 k pull-ups it was 0.73 V, too high for 1.8 V
 [part "D17" "Device:D_Zener" "SMBJ15A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMB" #["1" "VBAT" "2" "GND"]]
 ;; pack VBAT -> VSYS_OR ideal diode
 [part "U15" "Power_Management:LM74700" "LM74700QDBVRQ1 pack->VSYS" "Package_TO_SOT_SMD:SOT-23-6"
   #["6" "VBAT" "4" "VSYS_OR" "5" "OR2_G" "3" "U15_EN" "1" "OR2_CAP" "2" "GND"]]
 ;; Start test of Q15 (tools/latch_rules.rs, Start::Pack): TEST_HOT2 high turns U15 off through Q62 and loads VSYS_OR with R995 + R998, 2.8 mA. A good Q15 then drops 0.35 to 0.7 V in its body diode, a shorted one nothing.
-;; EN comes from VSYS_OR, not VBAT: a pack plugged in fills VSYS_OR through the body diode, that turns U15 on. So there is no path from VSYS_OR's 26 V to the pack. EN takes 65 V. Q62 stuck on: Q15 stays off, the test sees that too.
+;; EN comes from VSYS_OR, not VBAT: a pack plugged in fills VSYS_OR through the body diode, that turns U15 on. So there is no path from VSYS_OR's 21.5 V to the pack. EN takes 65 V. Q62 stuck on: Q15 stays off, the test sees that too.
 [r "R995" "2.2k 1%" "VSYS_OR" "U15_EN_A"]   ;; pair: one shorted gives 5.7 mA through Q62, not a short of VSYS_OR (audit)
 [r "R998" "2.2k 1%" "U15_EN_A" "U15_EN"]
 [part "Q62" "Transistor_FET:BSS138" "DMN62D0U-7, 60 V: sees the 12 V rail" "Package_TO_SOT_SMD:SOT-23" #["1" "TEST_HOT2" "2" "GND" "3" "U15_EN"]]
 ;; Q15: a start without the pack's precharge sends up to 202 A through its body diode (multisim, hart). TI allows this one 400 A pulsed; the CSD17578Q5A before it 132 A.
-;; 40 V because VSYS_OR reaches 26.0 V when Q1 or U3 shorts (tools/v12_fault_model.rs), and with the pack out all of it is across Q15. Gate 11.4 nF at most: C790 has to be 114 nF or more.
+;; 40 V because VSYS_OR reaches 21.5 V when Q1 or U3 shorts, 28.8 V with the clamp used before, and with the pack out all of it is across Q15. Gate 11.4 nF at most: C790 has to be 114 nF or more.
 [part "Q15" "Transistor_FET:CSD17578Q5A" "CSD18510Q5B 40V 1 mR" "nxhat:Texas_Q5B_SON-8_5x6mm"
   #["4" "OR2_G" "1" "VBAT" "2" "VBAT" "3" "VBAT" "5" "VSYS_OR"]]
 [cfp "C790" "220n 25V X7R" C0603 "OR2_CAP" "VBAT"]   ;; TI wants 100 nF real (audit)
@@ -975,10 +992,17 @@
 
 ;; camera power over coax: V12 -> TPS22810 (on by module GPIO, 1.8 V logic OK) -> CAM_PWR -> PoC filter per link.
 ;; The privacy LED is lit by CAM_PWR itself; PRIV_LED_1V8 reads it back (divider). Software cannot run the eyes dark.
-[part "U814" "Power_Management:TPS22810DBV" "TPS22810DBVR" "Package_TO_SOT_SMD:SOT-23-6"
-  #["1" "V12" "2" "GND" "3" "CAM_PWR_EN" "4" "CAM_CT" "5" "CAM_PWR" "6" "CAM_PWR"]]   ;; QOD to VOUT: quick output discharge on
+;; TPS259474L (28 V, was TPS22810 with 20 V), the same part as U19. 0.67 A limit (R1008), off over 14.4 to 15.0 V at V12, so a 12 V fault doesn't reach the cameras. Stays off after a short until CAM_PWR_EN goes low.
+;; EN sees 1.8 V through R817, needs 1.223 V at most. No output discharge: the LED empties C822 in under 0.1 s, so the LED stays the true sign.
+[part "U814" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
+  #["1" "CAM_PWR_EN" "2" "CAM_OVLO" "3" "CAM_PG_NC" "4" "GND" "5" "V12" "6" "CAM_PWR" "7" "CAM_DVDT" "8" "GND" "9" "CAM_ILM" "10" "CAM_ITMR"]]
+[r "R1008" "4.99k 1%" "CAM_ILM" "GND"]
+[r "R1009" "56.2k 1%" "V12" "CAM_OVLO_A"]   ;; pair: one shorted trips at about 8 V, cameras off
+[r "R1010" "56.2k 1%" "CAM_OVLO_A" "CAM_OVLO"]
+[r "R1011" "10k 1%" "CAM_OVLO" "GND"]
+[c "C946" "2.2n 50V" "CAM_ITMR" "GND"]
 [r "R817" "100k" "DESER_PWDN_1V8" "CAM_PWR_EN"]   ;; cameras power with the deserializer
-[c "C820" "1n 50V" "CAM_CT" "GND"]
+[c "C820" "3.3n 50V" "CAM_DVDT" "GND"]   ;; about 0.6 V/ms
 [c "C821" "1u 50V" "V12" "GND"]
 [cfp "C822" "10u 25V" C0805 "CAM_PWR" "GND"]
 [part "D810" "Device:LED" "privacy LED (red)" "LED_SMD:LED_0603_1608Metric" #["2" "CAM_PWR" "1" "PRIV_K"]]
@@ -1982,7 +2006,6 @@
 [EcadPlace "R973" -97.00 -318.00 0.0]
 [EcadPlace "R974" -130.00 -330.00 0.0]
 [EcadPlace "D39" -80.00 -330.00 0.0]
-[EcadPlace "D40" -70.00 -330.00 0.0]
 [EcadPlace "D41" -62.00 -330.00 0.0]
 [EcadPlace "R977" -54.00 -330.00 0.0]
 [EcadPlace "R978" -126.00 -340.00 0.0]
@@ -2283,4 +2306,22 @@
 [EcadPlaceBack "Y810" 73.83 27.08 0.0]
 [EcadPlace "Y850" 80.18 46.11 0.0]
 [EcadPlace "Y851" 51.75 52.25 0.0]
+[EcadPlace "D47" -180.00 -470.00 0.0]
+[EcadPlace "U42" -170.00 -470.00 0.0]
+[EcadPlace "C944" -160.00 -470.00 0.0]
+[EcadPlace "R1001" -150.00 -470.00 0.0]
+[EcadPlace "R1002" -140.00 -470.00 0.0]
+[EcadPlace "R1003" -130.00 -470.00 0.0]
+[EcadPlace "C945" -120.00 -470.00 0.0]
+[EcadPlace "R1004" -110.00 -470.00 0.0]
+[EcadPlace "R1005" -100.00 -470.00 0.0]
+[EcadPlace "Q63" -90.00 -470.00 0.0]
+[EcadPlace "R1006" -80.00 -470.00 0.0]
+[EcadPlace "R1007" -70.00 -470.00 0.0]
+[EcadPlace "R1008" -60.00 -470.00 0.0]
+[EcadPlace "R1009" -50.00 -470.00 0.0]
+[EcadPlace "R1010" -40.00 -470.00 0.0]
+[EcadPlace "R1011" -30.00 -470.00 0.0]
+[EcadPlace "C946" -20.00 -470.00 0.0]
+[EcadPlace "D48" -10.00 -470.00 0.0]
 ;; ---- end placement

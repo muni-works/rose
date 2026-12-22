@@ -224,27 +224,41 @@ Calculated, not measured. For hart's battery swap list, gryp's plug and skul's s
 - **USB-C:** `Q19` and `D44` both have to fail.
 - So: no bare contacts on the head's half, a sleeve on the wires, and nobody touches the contacts while the head is on.
 
-### Battery swap: everything off before the head is lifted
+### Battery swap
 
-**Proposed 2026-12-22, hart and nerv still have to agree.**
-
-1. The robot sits or is on its support, nerv confirms that to the head.
-2. A person chooses "battery swap", on the head or in the app.
-3. The head stops charging, sends "battery swap" until the pack reports it accepted, and shuts down.
-4. The pack switches off once it sees under 100 mA for 1 s, after 30 s in any case. If it couldn't switch off by then, the request lapses, the pack charges again and the head may ask again (hart, rose#159, simulated).
-5. nerv switches the neck's 48 V off. Maybe before step 4, if it keeps the pack awake.
-6. The head is dark. Only then is it lifted.
-
-Open: the computer's shutdown time against the 30 s, and how a person sees that the pack is really off.
+Everything is switched off before the head is lifted: see [SWAP.md](SWAP.md).
 
 ### No pack, no walking
 
-**Decided by the coordinator, details proposed to nerv 2026-12-22.** Without a pack, a short break in the neck contact turns the head off, and a robot in mid-step then falls.
+**Decided by the coordinator, 2026-12-22. Not programmed.** Without a pack, a short break in the neck contact turns the head off, and a robot in mid-step then falls. **The overhead support stays until this is built and tested.**
 
 - nerv allows walking only while the head reports a pack that is in, switched on, not stopped and able to carry the head alone. No message, an old one or an unclear one counts as "no pack".
-- Proposed: every 100 ms, too old after 300 ms, pack data too old after 1 s. Start from 30 % charge, no new step under 20 %. hart hasn't confirmed the two levels.
-- Pack lost while walking: finish the step, feet side by side, controlled sit, no new step. A person has to enable again.
+- **Message to nerv,** every 100 ms, 8 bytes: bits, charge in %, lowest cell in mV (2 bytes), age of the pack's data in 10 ms, format version, sequence, checksum. Too old after 300 ms, pack data too old after 1 s.
+- **Bits:** 0 pack is fine, 1 may start walking, 2 may take another step, 3 battery swap wanted, 4 to 6 why not (battery too low, too cold, no pack, pack stopped, no valid data, power limit not set). nerv shows the reason to the person.
+- Bit 0 or 2 gone while walking: finish the step, feet side by side, controlled sit, no new step. A person has to enable again.
+- **A sit-down that has started goes before the head's clean shutdown** (hart, coordinator): drop the load, sit, then shut down. The pack's own cut at 2.985 V stays the last line.
 - Without a pack the head stays under 41 W, by software.
+
+**Levels (hart, approved by the coordinator).** For each cell, with the resistance rule from `MODULE_FIT.md`:
+
+- **No new step:** `cell voltage < 3.10 V + (8.3 A − pack current) × resistance`
+- **Start walking:** 0.15 V above that.
+- **No walking with cells under 10 °C.**
+
+| Aged pack, cell at rest | No new step | Start |
+|---|---|---|
+| 23 °C | 3.47 V | 3.62 V |
+| 10 °C | 3.69 V | 3.84 V |
+
+Calculated for the mini's P28A with guessed resistances for aged cells, nothing measured. They leave about 2 minutes for sitting down; nerv still has to say how long it takes.
+
+**At most 47 W while walking:** the computer runs in its 20 W mode (47 W for the head in the worst case, 36 W realistic, from the table above).
+
+- **"May start walking" only after the mode has been read back** and the measured power is under 47 W. More than 47 W for 5 s, as a 1 s average: "no new step". hart calculates that the pack holds 71 W for 30 s.
+- **Nothing in hardware holds the 47 W.** The module's switch `U24` trips at 7 to 9 A.
+- **Who measures it? Not settled.** On the neck the pack's current says nothing. Proposed: nerv measures the current of port 5, because that is the whole head and doesn't depend on the head's computer. On the pack: the pack's own current reading. `U24` has a current output too (`R859`, 0.24 V per ampere), but it only covers the module, TI specifies it from 3 A up, and no pin reads it.
+
+**Open requirement, no owner yet (coordinator):** the walking work must run in the 20 W mode, measured on a real module, before the robot walks without the overhead support. If it needs 25 W, charging, cameras or speakers have to be held back while walking.
 
 ## Head pack connector `J12`
 

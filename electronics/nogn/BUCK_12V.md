@@ -154,7 +154,7 @@ If the top FET fails shorted, 48 V reaches `V12`. **Correction:** earlier versio
 | Part | Limit | Survives 24 V |
 |---|---|---|
 | `U6`, `U7` LMR51440, since 2026-12-22 | 38 V **[D]** | yes |
-| `U814` camera switch, TPS22810 | 20 V **[D]** | **no**, and it would pass the surge to the cameras |
+| `U814` camera switch, was TPS22810 (20 V), now TPS259474L | 28 V **[D]** | yes, and it opens at 14.4 to 15.0 V, so the surge stays off the cameras |
 | `U706` clock supply, TPS70930, since 2026-12-22 | 30 V **[D]** | yes |
 | `U19` charging eFuse | 28 V **[D]** | yes |
 | `Q3`, `Q15`, `Q18`, `Q19` | 30 V | yes |

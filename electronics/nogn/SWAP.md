@@ -1,0 +1,70 @@
+# Battery swap: how the head switches itself off
+
+**A plan. No software exists, nothing is tested.** Whoever writes the head's software builds from this page. Until then the pack's own button is the way (coordinator, 2026-12-22).
+
+**The idea:** everything is dead before anyone lifts the head. The neck's 48 V goes off first, then the computer, then the pack. Order from hart and nerv, 2026-12-22.
+
+## Steps
+
+| | Step | Who | Goes on when | Limit | If it fails |
+|---|---|---|---|---|---|
+| 1 | Robot sits on its support | person, nerv | nerv reports **both**: "motors off, sit finished" and "a person confirmed the support" | none | swap isn't offered |
+| 2 | "Battery swap" is chosen, on the head or in the app | person | | | |
+| 3 | Is the pack really on? Fresh data, output on, no stop active | head | yes | 1 s | **no:** go to "Pack isn't on" below |
+| 4 | Charging off, then ask nerv to switch the neck's 48 V off | head, nerv | nerv reports "neck below 10 V" | 5 s | cancel, ask nerv for 48 V again, tell the person |
+| 5 | Close all programs, save, mark a clean shutdown on disk | head | done | 60 s | end them by force, go on |
+| 6 | Send "battery swap" to the pack until its data says "accepted" | head | state bit 2 is set | 3 s | no switch-off by command: tell the person, then power down anyway. The pack stays on |
+| 7 | Power down | head | computer off | **20 s**, to be measured | the pack switches off 30 s after "accepted" in any case |
+| 8 | The head draws under 100 mA for 1 s, the pack switches off | pack | head is dark | | see below |
+| 9 | Switch the robot off, wait 3 s, lift the head | person | | | |
+| 10 | Inside lifted out: tap the pack's button, all four lights blink slowly together | person | that is the proof that the pack is off | | **no blinking: the pack is still on.** Hold its button |
+
+- The lights in step 10 are planned at hart, not built. **The battery plug counts as live even then.**
+- nerv gives no restart pulse during a swap, and doesn't report "head doesn't start". The head's heartbeat stops in step 7. nerv then cuts the neck motors and stops the robot after 60 s. That's fine, the motors are off.
+- **Don't touch the neck contacts while the head is on.** One shorted part (`Q3`) would put 11 to 12 V from the pack on them. "Neck below 10 V" never comes then, so step 4 stops the swap.
+
+## Pack isn't on
+
+No fresh data, output off, or a stop is active: the head can't run without the neck, so the 48 V must stay until the computer is down.
+
+1. Close programs and power down first. **No message to the pack.**
+2. Tell the person before the screen goes dark: "The battery isn't on. Switch the robot off now, then lift the head."
+
+## Messages
+
+| From, to | What | Details |
+|---|---|---|
+| head to nerv | "battery swap wanted" | bit 3 in the pack message (`HEAD_POWER.md`) |
+| nerv to head | the two bits of step 1, "neck below 10 V" | nerv defines them. nerv counts 50 ms per µF plus 0.1 s, the head has 19.5 µF at most, so about 1.1 s |
+| head to pack | `0x5C`, `0x01`, counter, CRC-8 over the first three | 9600 baud, 5 to 30 ms after the end of the pack's frame, once per frame, counter goes up each time. The pack acts on **two** matching messages within 1 s (hart) |
+| head to pack | the same with `0x00` | cancels |
+| pack to head | state bit 2, "accepted" | byte 26 of the 29-byte frame, every 250 ms |
+
+- **"Battery swap" goes out only after the programs are closed.** The pack's 30 s then cover the power-down alone. A hung computer that keeps sending can't stretch them.
+- Send path: `UART0_TXD`, module pin 99, through `D48`. It can only pull the line low. The head hears its own bytes and drops them.
+
+## No wake pulse after "accepted"
+
+Otherwise the head would wake the pack it has just switched off.
+
+- **Set** when the pack has accepted. Stored on disk, so a restart of the computer or of a chip doesn't lose it.
+- **While it is set:** no wake try, no charging.
+- **Ends** when the neck's 48 V comes back after having been away. In this sequence it's already away when the pack accepts, and that counts. So a new pack gets woken as usual.
+- If the 48 V is on by mistake when the block is set, it has to go away once first.
+- With the computer off nothing can send a wake pulse anyway: `CHG_FULL` and the wake path need edges from the module. **Not proven yet,** bench row 68.
+
+## What the person sees
+
+| When | Text |
+|---|---|
+| step 1 not met | "Put the robot on its support and confirm it." |
+| step 4 failed | "The neck power didn't go off. Don't lift the head." |
+| steps 5 to 7 | "Switching off. Wait until the head is dark." |
+| step 6 failed | "The battery didn't answer. It's still on. Use its button before you unplug it." |
+| the pack lets go after 30 s, still on (rose#159) | "The battery couldn't switch off. Try again." Only if the head still runs |
+
+## Open
+
+- How long the computer takes to power down (bench row 69). Near 20 s, hart asks for more than 30 s.
+- Which screen or app offers the choice, and what shows a text while the computer goes down.
+- nerv's message format for its three bits.

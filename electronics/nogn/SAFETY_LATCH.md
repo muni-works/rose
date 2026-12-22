@@ -182,7 +182,15 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 
 ## 48 V on the 12 V rail
 
-Calculated with `tools/v12_fault_model.rs`, 53 V in, `U3` dead, no help from firmware. 17,280 combinations of tolerances and loads for the peak, 480 for the switch. **multisim hasn't confirmed it yet, and nothing is measured.**
+**New since 2026-12-22, drawn, not simulated as drawn, not measured:**
+
+- **Two clamps, `D39` and `D47`, SMC30J13A:** 20.0 to 21.5 V at worst (multisim, simulated with this pair). One SMC30J16A would have let 28.8 V through, more than the 26.0 V in the table below.
+- **Exact trip point:** `U42` (TLV6710) trips at 13.44 V, 13.27 to 13.61 V with every tolerance **[C]**. It replaces the Zener `D40`, which tripped anywhere from 13.0 to 15.6 V. About 16 µs to the latch, 20 are allowed.
+- **`U36` reads the latch itself** through `R1006` and `R1007`: while it holds, `L_VSYS` stays over 14 V. No pulse is too short to be noticed any more.
+- **`U814` takes 28 V** and keeps the surge off the cameras.
+- **Still open:** the pulse that empties `VSYS_OR` for hart's 15 V limit. It waits for multisim's run with `Q1` and `Q15` both shorted.
+
+**The earlier circuit, for comparison.** Calculated with `tools/v12_fault_model.rs`, 53 V in, `U3` dead, no help from firmware. 17,280 combinations of tolerances and loads for the peak, 480 for the switch. multisim found higher peaks.
 
 | Fault | `V12` at most | `D39` at most | `U32` open after, worst load |
 |---|---|---|---|
@@ -195,7 +203,7 @@ Calculated with `tools/v12_fault_model.rs`, 53 V in, `U3` dead, no help from fir
 | 300 Ω, 0.2 W | 18 V | under 1 A | 2.8 ms |
 
 - **The load hardly matters for the peak:** 26.0 V at 0.2 W, 25.7 V at 76 W.
-- **It stays open without firmware.** Over about 13.0 to 15.6 V on `V12`, `D40` starts a latch made of `Q60` and `Q61`. It holds `U32`'s UVLO pin low until 48 V is unplugged. The first version used the over-voltage pin instead; the audit found that `U32` would then switch on again and again into the short.
+- **It stays open without firmware.** Over the trip point on `V12`, `U42` starts a latch made of `Q60` and `Q61`. It holds `U32`'s UVLO pin low until 48 V is unplugged. The first version used the over-voltage pin instead; the audit found that `U32` would then switch on again and again into the short.
 - **A fault with even more resistance** never lifts `V12` over that limit, because the load takes the current. Nothing is overloaded then, and nothing cuts.
 - **`Q44` takes 25 mJ at most** before it opens, then nothing.
 - **At a light load `V12` stays above 15 V for longer than 6 ms,** because nothing empties its capacitors. The pack's contact doesn't follow:
