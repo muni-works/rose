@@ -9,7 +9,7 @@
 | pin and pad | datasheet name | function in the datasheet | our symbol | our net |
 |---|---|---|---|---|
 | 1 | VS | supply, 2.7 to 5.5 V | VS | `TRIP_VS` |
-| 2 | OUT | amplifier output | OUT | open |
+| 2 | OUT | amplifier output | OUT | `TRIP_OUT` (new 2026-12-22, to be checked again) |
 | 3 | LIMIT | alert threshold | LIMIT | `TRIP_LIMIT` |
 | 4 | GND | ground | GND | `B_NEG` |
 | 5 | RESET | transparent (low) or latch (high) | RESET | `TRIP_ARM` |

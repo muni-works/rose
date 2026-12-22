@@ -375,7 +375,7 @@
 ;; Amplifier (x20) and comparator in one. R112 x 80 uA = 1.99 V, so 199 A in 0.5 mOhm. On 3.3 V, not 5 V: it draws 0.5 mA and
 ;; has to be off in storage. Its own latch holds ALERT low until RESET goes low; the latch behind it takes over within 1 ms.
 [part "U10" "hart_bms_hv:INA301" "INA301A1IDGKR (short trip)" "Package_SO:VSSOP-8_3x3mm_P0.65mm"
-  #["1" "TRIP_VS" "3" "TRIP_LIMIT" "4" "B_NEG" "5" "TRIP_ARM" "6" "TRIP_ALERT_N" "7" "TRIP_INN" "8" "TRIP_INP"]]
+  #["1" "TRIP_VS" "2" "TRIP_OUT" "3" "TRIP_LIMIT" "4" "B_NEG" "5" "TRIP_ARM" "6" "TRIP_ALERT_N" "7" "TRIP_INN" "8" "TRIP_INP"]]
 [r "R112" "24.9k 0.1%" "TRIP_LIMIT" "B_NEG"]
 [r "R113" "10" "+3V3" "TRIP_VS"]
 [cfp "C86" "1u 16V" C0603 "TRIP_VS" "B_NEG"]
@@ -444,9 +444,9 @@
 ;; ---- 5 V gone or too high: both FET banks go off without the processor, the AFE or any 5 V (Coordinator 2026-12-22). NOT SIMULATED YET.
 ;; While +5V is there, Q39 holds Q40 off. Without it R147 turns Q40 on from B_FUSED, and SUP_N goes low: it sets the own trip's latch through D42, so the
 ;; discharge FETs stay off even when the 5 V comes back, and holds the charge FETs off through D43 the way the overvoltage latch does.
-;; U12 (TPS3700, threshold 0.387 to 0.400 V falling) pulls SUP_H down as soon as +5V is under 3.89 to 4.05 V, and lets go at 4.09 V at most. FETs off while the
+;; U12 (TPS3700, threshold 0.387 to 0.400 V falling) pulls SUP_H down as soon as +5V is under 4.06 to 4.23 V, and lets go at 4.28 V at most. FETs off while the
 ;; short-circuit trip U10 still has its supply: without U12 it took until about 1.0 V, and a short in between failed (multisim). It has to have pulled by 3.5 V.
-;; Its output stays low down to 0.8 V, also under its own 1.7 V. C98 then holds for 0.26 ms or more, so the trip's latch is set before anything can come back.
+;; Its output stays low down to 0.8 V, also under its own 1.7 V. C98 then holds for 0.2 ms or more, hot too (audit), so the trip's latch is set before anything can come back.
 ;; Without U12, +5V falling acts between about 3.4 and 1.7 V. With +5V_RAW above about 7.5 V Q38 does it at once.
 ;; It sets the latch every time the cells are joined, before the 5 V is up. FIRMWARE: outputs off and read back first, then TRIP_RST; and leave
 ;; the latch clear before shutdown, because set it draws 90 uA.
@@ -456,12 +456,23 @@
 [part "Q39" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (5 V is there)" SOT23 #["1" "SUP_H" "2" "B_NEG" "3" "SUP_G"]]
 [r "R149" "330k" "+5V" "SUP_H"]
 [r "R150" "470k" "SUP_H" "B_NEG"]
-[c "C98" "4.7n 50V X7R 10%" "SUP_H" "B_NEG"]
-[part "U12" "hart_bms:TPS3700" "TPS3700DDCR (5 V too low: FETs off)" "Package_TO_SOT_SMD:TSOT-23-6" #["1" "SUP_H" "2" "B_NEG" "3" "SUP_LOW" "4" "B_NEG" "5" "+5V"]]
-[r "R160" "316k 0.1%" "+5V" "SUP_LOW"]
+[c "C98" "10n 50V X7R 10%" "SUP_H" "B_NEG"]
+[part "U12" "hart_bms:TPS3700" "TPS3700DDCR (5 V too low: FETs off)" "Package_TO_SOT_SMD:TSOT-23-6" #["1" "SUP_H" "2" "B_NEG" "3" "SUP_LOW" "4" "OVL_IN" "5" "+5V" "6" "OVL_OUT"]]
+[r "R160" "332k 0.1%" "+5V" "SUP_LOW"]
 [r "R161" "34.8k 0.1%" "SUP_LOW" "B_NEG"]
 [c "C102" "100n 16V" "+5V" "B_NEG"]
-[part "Q40" "Transistor_FET:Q_NMOS_GSD" "BSS123 100V 0.17A (5 V gone: FETs off)" SOT23 #["1" "SUP_G" "2" "B_NEG" "3" "SUP_N"]]
+;; Slow overload stop without the AFE or the processor (Coordinator, 2026-12-22): U10 gives out 10 mV per A, R164 and C103 average it over 10 s, and U12's other
+;; comparator pulls SUP_H down above 38 to 43 A. The AFE's own 28 A for 5 s comes first. The start-up test runs it with TRIP_T1_N (165 A): 2 to 4 s.
+[r "R164" "470k 1%" "TRIP_OUT" "OVL_IN"]
+[cfp "C103" "22u 10V X7R" C1206 "OVL_IN" "B_NEG"]
+;; Pin 6 sits beside +5V: with R165 a solder bridge there can't hold SUP_H up against U12, Q38 or the heartbeat (audit).
+[r "R165" "2.2k" "OVL_OUT" "SUP_H"]
+;; Test of U12, all FETs off (audit): LOW_TEST high turns Q42 on, R162 moves the threshold to 5.6 to 5.8 V, and U12 has to set the latch at the normal 5 V.
+;; Through a FET, not straight from the pin: a pin stuck high would lift the input and blind U12. Stuck on this way, the pack stays off.
+[r "R162" "82k 1%" "SUP_LOW" "LOW_T"]
+[part "Q42" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (tests U12)" SOT23 #["1" "LOW_TEST" "2" "B_NEG" "3" "LOW_T"]]
+[r "R163" "4.7k" "LOW_TEST" "B_NEG"]
+[part "Q40" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (5 V gone: FETs off)" SOT23 #["1" "SUP_G" "2" "B_NEG" "3" "SUP_N"]]
 [part "D42" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "TRIP_N" "1" "SUP_N"]]
 [rfp "R151" "470k" R0603 "CHG_OFF" "SUP_CPD"]
 [part "D43" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "SUP_CPD" "1" "SUP_N"]]
@@ -537,7 +548,8 @@
     "37" "BTN_SENSE"    "12" "LAT_SENSE_N"    "13" "CAN_PWR_EN"
     "14" "TRIP_SENSE_N"   "15" "DSG_SENSE_N"
     "16" "TRIP_RST"       "17" "TRIP_T1_N"     "18" "TRIP_T2_N"
-    "19" "TRIP_LOW"       "31" "CUT_TEST"      "32" "SUP_TEST"      "40" "SUP_ADC"]]
+    "19" "TRIP_LOW"       "31" "CUT_TEST"      "32" "SUP_TEST"      "40" "SUP_ADC"
+    "27" "LOW_TEST"]]
 
 ;; RP2350A support: core regulator, decoupling, 12 MHz crystal, SWD
 ;; Core regulator from the RP2350 datasheet, 6.3.8 and figure 25: COUT 4.7 uF +-20 % (not more), CIN at least 4.7 uF left at 3.3 V, a second
@@ -606,7 +618,7 @@
 ;; TI ISO1042: isolated CAN transceiver, +-70 V per line and between the lines (SLLSF09F). It replaces the ISOW1044, whose 45 V between
 ;; the lines can be exceeded with pack voltage on a line (multisim, PACK_PLUG_CAN.md). U6 makes its 5 V: TI UCC12050, 2.65 mm tall at most.
 ;; U6's supply goes through Q17, off until the MCU asks for it: a stored pack must not feed the converter. C69 and R96 slow the turn-on: with 100n and 10k
-;; +5V dipped to 3.9 to 4.1 V while C31 charged (by calculation), and U12 switches the FETs off at 4.05 V. Now 4.3 V.
+;; +5V dipped to 3.9 to 4.1 V while C31 charged (by calculation), and U12 switches the FETs off at 4.23 V. Now 4.3 V. Only with the FETs off, all the same.
 [part "Q17" "Transistor_FET:Q_PMOS_GSD" "AO3401A 30V P-ch (CAN supply)" SOT23 #["1" "CAN_PG" "2" "+5V" "3" "+5V_CAN"]]
 [r "R95" "100k" "+5V" "CAN_PG"]
 [c "C69" "1u 16V X7R" "+5V" "CAN_PG"]
@@ -763,7 +775,7 @@
   #["R91" "5 V buck's on-time"] #["R92" "5 V buck's output"] #["R93" "same"] #["R90" "buck's input spikes, fault current through F1"]
   #["R138" "5 V cut-off at 5.8 V"] #["R139" "same"] #["R143" "5 V peak while the cut-off opens"] #["R142" "cut-off's current limit"] #["C94" "cut-off's slow start"]
   #["R144" "5 V converter off when its feedback is lost"] #["R145" "same"] #["R146" "same"]
-  #["R147" "FETs off without 5 V"] #["R148" "same"] #["R149" "same: at which voltage"] #["R150" "same"] #["C98" "same: how long it stays off"] #["R160" "FETs off under 3.9 V on the 5 V"] #["R161" "same"] #["R151" "same, charge FETs"]
+  #["R147" "FETs off without 5 V"] #["R148" "same"] #["R149" "same: at which voltage"] #["R150" "same"] #["C98" "same: how long it stays off"] #["R160" "FETs off under 4.1 V on the 5 V"] #["R161" "same"] #["R162" "test of the 5 V monitor"] #["R164" "slow overload stop: averaging time"] #["C103" "same"] #["R165" "same: solder bridge"] #["R151" "same, charge FETs"]
   #["R152" "FETs off when the 5 V is too high"] #["R153" "same"] #["R154" "cut-off's start-up test finds R138 open"]
   #["R98" "current from S3 into the board"] #["R53" "S3 reads unplugged when open"]
 ]]

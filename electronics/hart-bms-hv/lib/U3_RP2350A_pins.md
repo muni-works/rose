@@ -39,7 +39,7 @@
 | 24 | SWCLK | debug clock | SWCLK | `SWCLK` |
 | 25 | SWDIO | debug data | SWDIO | `SWDIO` |
 | 26 | RUN | reset when low, pulled up inside | RUN | `MCU_RUN` |
-| 27 | GPIO16 | digital input and output | GPIO16 | open |
+| 27 | GPIO16 | digital input and output | GPIO16 | `LOW_TEST` (new 2026-12-22, to be checked again) |
 | 28 | GPIO17 | digital input and output | GPIO17 | open |
 | 29 | GPIO18 | digital input and output | GPIO18 | open |
 | 30 | IOVDD | supply for the digital pins, 1.8 to 3.3 V | IOVDD | `+3V3` |
