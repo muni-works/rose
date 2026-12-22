@@ -20,4 +20,15 @@ for (const [name, s] of Object.entries(strips)) {
 const Rs = RHO / (.12 * CU) * L * 3; console.log(`each SEAT wire, three passes: ${Rs.toFixed(1)} ohm (nerv allows 50 for everything added)`)
 const bend = CU / 2 * Math.abs(57 * Math.PI / 180) / (L * 1e3); console.log(`copper stretch from turning 57 deg: ${(bend * 100).toFixed(3)} %`)
 { const R = RHO / (.15 * CU), I = amps.GND / 4; console.log(`four guards tied at both ends would each take about ${I.toFixed(1)} A if the GND strip broke: ${(I * I * R).toFixed(0)} W per metre in 0.15 mm. So guards are tied to GND at the lower end only`) }
+// Two of everything (planned): head's and turn motor's 48 V side by side in each of two strips, GND in two more. If one strip tears, its twin still carries the current, so there's hardly any voltage across the tear and no arc.
+// Every strip has SEAT along both edges, so the tear still switches off.
+{ const T = .5, two = { '48 V, each of 2': [.12, .12, .15, .2, null, .2, .15, .2, T, .2, .15, .12, .12], 'GND, each of 2': [.12, .2, null, .2, .12] }
+  for (const [name, s] of Object.entries(two)) {
+    const wide = H - 2 * EDGE - s.reduce((a, w) => a + (w ?? 0), 0), R = RHO / (wide * CU) * L, I = name[0] === '4' ? amps['48V_HEAD'] : amps.GND; if (wide < 1) bad++
+    const heat = i => i * i * R, dT = i => heat(i) / L / (2 * H * 1e-3 * 10)
+    console.log(`split, ${name}: ${wide.toFixed(2)} mm wide, both whole ${(I / 2).toFixed(1)} A and about ${dT(I / 2).toFixed(0)} °C warmer; twin torn ${I} A, ${heat(I).toFixed(2)} W, about ${dT(I).toFixed(0)} °C warmer in free air, ${(I * R).toFixed(2)} V across the tear from this length`) }
+  const Rt = RHO / (T * CU) * L; console.log(`split, turn motor's 48 V: ${T} mm wide, ${amps['48V_TURN']} A in one: ${(amps['48V_TURN'] ** 2 * Rt).toFixed(2)} W, ${(amps['48V_TURN'] * Rt).toFixed(2)} V across the tear`) }
+// Wires that open SEAT when something turns or nods too far, before a strip runs out (3.3 ms to off, nerv)
+{ const F = [(73 - 95) / (1 - .572), (113 - 72) / (1 - .572)] // nod at which a strip's fold reaches its clamp (mini_ring.loon)
+  for (const [at, end] of [[-25, F[0]], [36, F[1]]]) { const mm = Math.abs(end - at) * Math.PI / 180 * 31; if (mm < 11.9) bad++; console.log(`nod wire opens SEAT at ${at} deg, strip runs out at ${end.toFixed(0)}: ${mm.toFixed(0)} mm ahead, 11.9 needed at 3 m/s`) } }
 console.log(bad ? 'NOT AS WANTED' : 'every tear meets SEAT first'); process.exit(bad ? 1 : 0)

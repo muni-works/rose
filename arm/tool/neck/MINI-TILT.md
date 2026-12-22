@@ -167,6 +167,20 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 - **The ball needs a known voltage.** Bearings don't conduct reliably, so one trace in the signal strip ties it to the robot's metal frame. The frame is tied to pack minus at one place only, on nerv, through a high resistance (coordinator). So the trace must not touch GND in the strip or at either plug. If 48 V touches the ball, hardly any current flows and nerv sees it.
 - **A broken trace goes unnoticed.** Service check: measure from the ball to the frame's metal, under 10 ohms. The head's own metal has to be tied to the frame too, or be fully covered.
 
+**An arc in the coil or the ball could light gas from a failed cell in the head** (skul can't rule out that gas gets there; the 45 mm further down don't cover this place). nerv's current limit never sees an arc across a torn trace, because less current flows, and an open SEAT takes up to 3.3 ms to switch off. **Plan, on paper, not drawn or tested** (`node neck_mini_strips.mjs`):
+- **Two strips for everything that carries power,** in the coil and in the ball: both supplies' 48 V in each of two strips, GND in two more. If one tears, its twin carries on, and across the tear there's only about 0.2 V per strip length instead of 48. No arc. The torn strip's SEAT edge still switches off. SEAT stays on both edges of every strip, 48 V in the middle.
+  - The coil then has five strips instead of four, about 1.5 mm thick together instead of 1.2. One of the two alone gets about 32 °C warmer than the air around it, if it has to carry everything for long.
+  - In the ball half of the power has to move to the signal strip behind the motor. Whether T1 stands that isn't calculated (nogn).
+- **SEAT wires that tear by travel, before both strips can go:** at the bolt (above), at the turn stop's ring (there already), a new one that opens when the head nods past 25° back or 36° down, 14 mm or more before a strip runs out, and in the coil a separate SEAT strip at least 12 mm shorter than the others, for a head pulled off the turn motor.
+- **Not covered:** both twins torn at the same moment without any travel, a crushed neck for example.
+- **What notices a chafed wire:**
+  - at an edge: SEAT, before the 48 V
+  - on a face, down to the ball or other metal tied to the frame: nerv should see it against the frame (to be confirmed)
+  - on a face, against GND: nerv's current limit, within microseconds if the contact is hard, up to 0.3 s if it isn't
+  - a trace broken in the middle, with SEAT whole: **nobody,** because its twin carries on. So each of the pair has to be measured on its own, at service or at every start (open, nerv and nogn)
+- **How long the coil lasts:** the bending is small, the copper stretches by about 0.02 % between both ends of the turn. By that it should reach the 8 million turns of the test. **Rubbing decides, and for that there's no figure.** Until the test is passed it has no stated life.
+- **Can the hole in the head's base be sealed? The wires yes, because their outer end doesn't move against the head.** The turning gap can get a soft lip on the post, r 12, about 0.03 N·m of friction. The plastic disc over the coil could carry it, if it turns with the head and gets about 0.35 mm more height, which isn't there yet. **It keeps gas inside the head away from the coil, not gas from outside:** the coil's space stays open to the gap round the neck.
+
 **Clamps, and swapping a strip**
 - Each strip goes round a 1.5 mm rod at the ball's lower edge. Two M1.6 screws from outside hold the rod.
 - At the bottom each strip plugs into a small board on the bracket's foot, at the top into one on the ball. The coil is soldered to the upper board.
@@ -231,11 +245,11 @@ Drawn, not tested. Numbers from `neck_mini_ring.mjs`, strengths are typical valu
   - the thin SEAT wire across the joint tears before any 48 V wire, within the first 8 mm. The 48 V then has the 12 mm it needs at 3 m/s, 2 of them for tolerances (guess)
   - in the lock one SEAT pin beside the 48 V pins and one opposite, so SEAT opens first whichever way the plates tip. By calculation there's room at r 12.5, 126° (angles as in `neck_pins.loon`), with the other at 300°. SEAT is then ahead by only about 0.4 to 0.8 ms at 1 m/s, so plates torn apart still make an arc
   - the two pins of each pole at different depths, 0.9 and 1.4 mm (nogn)
-  - to look at: a separate, shorter SEAT wire beside the coil and the strips in the ball, in series with the existing one, that tears at least 12 mm before the strip (audit)
+  - power doubled in two strips and SEAT wires that tear by travel, for coil and ball: see the wires' part above
 - **If the head is torn off with the power on, an arc at the lock or the bolt stays at least 45 mm from the head's nearest gas opening or cell** (agreed with skul, calculated). The nearest wires above the bolt are 49 mm from the hole in the head's base at worst, the lock's contacts 70. **This only holds if:**
   - the head's cell tunnel is tight and no gas opening points down or at that hole (skul, hart)
   - the head's own 48 V wires are held at its base, because they run closer than that (skul)
-  - SEAT switches off before a 48 V wire tears in the coil or inside the ball. **Not met for a sudden tear:** SEAT and 48 V lie less than 0.5 mm apart in the same strip, and nerv needs up to 3.3 ms. Open. A slow tear is still caught. An arc there isn't covered, nor are flying drops of hot metal or a head that tips while tearing off
+  - a tear in the coil or inside the ball makes no arc. **Not met as drawn:** SEAT and 48 V lie less than 0.5 mm apart in the same strip, and nerv needs up to 3.3 ms. There's a plan (power doubled in two strips), not drawn. The 45 mm don't cover an arc there, nor are flying drops of hot metal or a head that tips while tearing off
 
 ## Taking the head off for a battery swap
 A plan. Only the latch and its lever are drawn (`mini_lock.loon`). Without tools. hart's list (`battery/README.md`, rose#36) puts switching the head off before step 1, and says: don't touch the contacts under the head. **They're flat pads that a finger can reach,** and with one broken part in the head 11 to 12 V from the battery could be on them (nogn, calculated).
