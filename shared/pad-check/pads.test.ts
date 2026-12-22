@@ -109,6 +109,20 @@ test("something the check can't read is never a pass", () => {
   one(after(FRONT, '(pad "5"', '(fp_text user "A" (at 0 0) (layer "F.Cu")) (pad "5"'), /^drawn not checked: can't read fp_text on F.Cu$/);
 });
 
+const AREA = '(zone (net 0) (net_name "") (layer "F.Cu") (polygon (pts (xy 0 0) (xy 1 0) (xy 1 1))))';
+const KEEPOUT = AREA.replace("(polygon", "(keepout (tracks not_allowed) (vias not_allowed) (pads allowed) (copperpour not_allowed) (footprints allowed)) (polygon");
+const inside = (part: string, zone: string) => part.replace('(pad "5"', `${zone} (pad "5"`);
+test("a copper area inside a footprint is never a pass, on either side or both", () => {
+  for (const [board, source] of [[inside(FRONT, AREA), SOURCE], [FRONT, inside(SOURCE, AREA)], [inside(FRONT, AREA), inside(SOURCE, AREA)]])
+    one(run(board, source).map((r) => `${r.pad} ${r.status}: ${r.why}`), /^area not checked: copper area inside the footprint/);
+});
+test("keepouts inside a footprint: the same number is a note, another number is wrong", () => {
+  const both = check(`(kicad_pcb ${inside(FRONT, KEEPOUT)})`, () => ({ text: inside(SOURCE, KEEPOUT) }));
+  assert.deepEqual([both.rows, both.keepouts], [[], ["t:odd"]]);
+  one(run(FRONT, inside(SOURCE, KEEPOUT)).map((r) => `${r.pad} ${r.status}: ${r.why}`), /^keepout wrong: 0 on the board, 1 in the source$/);
+  one(run(inside(FRONT, KEEPOUT)).map((r) => `${r.pad} ${r.status}: ${r.why}`), /^keepout wrong: 1 on the board, 0 in the source$/);
+});
+
 test("the footprint's name, place, side and turn come from the Loon", () => {
   const loon = (more = {}) => [{ ref: "U4", footprintName: "t:odd", position: { x: 110, y: 20 }, rotation: 160, front: false, ...more }];
   const rows = (parts: ReturnType<typeof loon>) => check(`(kicad_pcb ${BACK})`, () => ({ text: SOURCE }), parts).rows.map((r) => r.why);

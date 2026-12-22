@@ -1,8 +1,10 @@
 # Panel board: plan
 
-**Nothing is drawn, bought or measured.** A small board on the robot's upper back with the power button, light and sounder. It also runs the chest fan. Drawing starts when nerv has committed its side.
+**Nothing is drawn, bought or measured. Do not order.** A small board on the robot's upper back with the power button, light and sounder. It also runs the two chest blowers. Drawing starts when Cam has picked the chest and nerv has drawn the panel's own converter.
 
 The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](../stop-cable/PLAN.md).
+
+**Decided for the first mini (coordinator): two quiet 5 V blowers, Same Sky CBM-5015BF-035-293-22,** driven by this board, each with its own limiter. Planned with the maker's 0.14 A each. **They don't run on today's nerv.** nerv first needs a converter only for this board, see below. "Fan" below means one of these blowers.
 
 ## Plug to nerv (J5, JST SM08B-GHS-TB, nerv's commit 99c75334)
 | Pin | Signal | Used here |
@@ -17,37 +19,59 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 ## Parts, no firmware on the board
 | Function | How | Part |
 |---|---|---|
-| Power button | pulls nerv's wire down through 1k and a diode | sealed, gold contact, **type open** |
-| Button cross-check | the output chip senses the contact itself, so a shorted cable wire can't imitate a press | diode, 100k, one input |
+| Power button | pulls nerv's wire down through 1k and a diode | **C&K KSC2 with gold contacts (code LFG),** soldered to the board, see below |
+| Button cross-check | the output chip senses the contact itself, so a shorted cable wire can't imitate a press. **220k in series ahead of the chip's input,** so a chip without supply can't pull the button's wire down | diode, 220k pull-up to the panel's 3.3 V, 220k in series, one input |
 | Light, sounder | set by nerv through an output chip, address 0x20 | TCA6408A; PUI SMI-1027 |
 | No contact with nerv | a timer resets the output chip after about 1 s, and an oscillator flashes red | SN74LVC1G123, SN74LVC1G132 (planned) |
-| Fan | fan chip, address 0x2F; full speed after 4 s without messages, once nerv has turned that on | EMC2301 |
-| Fan supply | own current limit, always on | TPS2553 |
-| 3.3 V supply for the chips | a small regulator from the 5 V. nerv's bus runs at 3.3 V, and a chip on 5 V needs at least 3.5 V to read a high | **type open** |
-| Two temperature sensors on 2-wire leads | measuring chip, address 0x48. A third input measures the sensors' supply, so its error cancels | TLA2024; 10k sensors, 1 % in resistance and curve, 10k 0.1 % pull-ups |
+| Fan | fan chip, address 0x2F; full speed after 4 s without messages, once nerv has turned that on | EMC2302-2 |
+| Fan supply | own current limit per blower, on by itself. nerv can switch each one off through a spare output and a small transistor. The second starts about 1 s after the first | 2 x TPS2553 with 154k: 150 to 204 mA |
+| Fan control wires | a small transistor per wire, gate on 3.3 V, chip on its source. **It must not invert:** the fan chip's steady high after 4 s has to reach the blower as high, or it would stop. Without 3.3 V the wire is open, and a pull-up to 5 V keeps it high (the blower takes 2.7 to 5.5 V as high). 1k in series in control and speed wires | open |
+| 3.3 V supply for the chips | a small regulator from the 5 V. nerv's bus runs at 3.3 V, and a chip on 5 V needs at least 3.5 V to read a high | **TPS70933** behind a 68 ohm resistor, see below |
+| Two temperature sensors on 2-wire leads | measuring chip, address 0x48. A third input measures the sensors' supply, so its error cancels | TLA2024; **Vishay NTCLE413E2103F102L,** 10k, 1 % in resistance and curve, 1 m lead; 10k 0.1 % pull-ups |
 | Second light at the front | plug | open |
 
-**Current from nerv's 5 V, calculated.** nerv's switch limits it to 0.36 to 0.52 A.
+**Current from nerv's 5 V, calculated.**
 
 | State | Current |
 |---|---|
-| Two fans at full speed (NF-A4x20 5V PWM, 0.1 A each at most), all lights, sounder, chips | about 0.27 A. nerv plans for 0.3 A |
-| One fan shorted, held by its limiter | up to 0.32 A |
-| Both fans starting or stuck, both at their limiters | up to 0.37 A. **Not measured** |
-| Capacitors charging when the 5 V arrives (100 uF, at most 120 uF with 20 % tolerance) | up to nerv's full limit, 0.52 A, for about 1.2 ms. At 0.36 A about 1.7 ms |
+| Both blowers at full speed (0.14 A each at most), all lights, sounder, chips | about 0.35 A |
+| One blower shorted, held by its limiter, the other running | up to 0.41 A |
+| Both blowers starting or stuck, both at their limiters | up to 0.48 A |
+| Capacitors charging when the 5 V arrives (99 uF, at most 109 uF; nerv allows 120 uF) | up to nerv's full limit |
 
-A second light at the front has to fit in the remaining 0.03 A. Two fans need a two-fan chip and one limiter each.
+- **nerv's limit has to go up.** Today (R263 66.5k) it limits from 0.35 A up, so one shorted blower could take this whole board down. **Proposed to nerv: 44.2k, 0.53 to 0.66 A,** about 10 % above the highest 0.48 A. Accepted by the coordinator on paper, audit checks it. nerv: right by calculation, but **not with today's converter,** so R263 stays 66.5k on today's board and the two blowers can't run on it.
+  - **What the limits include:** TI's lowest and highest values over temperature and between chips, plus 1 % for the resistors.
+  - **What they don't include:** the 0.07 A for lights, sounder and chips is an estimate without a tolerance. It may grow to about 0.12 A before the two limits meet. To be added up from the sheets once the lights are chosen, then measured.
+- **A second small 5 V converter on nerv, only for this board and its blowers. Decided by the coordinator, not drawn, not signed.** A short here then can't pull down the processor's 5 V. nerv plans to start it after the main 5 V. The stop contacts and the power button must not depend on it. **LM5164, at least 1.04 A, with its own overvoltage cut-off: confirmed by the coordinator.** That is 117 % above need for the quiet pair, and 17 % for the stronger one instead of the 20 % asked for.
+- **The limits follow the blowers fitted:**
 
-**Highest voltage on the 5 V.** If nerv's converter shorts, up to 5.61 V can reach the panel for some microseconds. nerv asks that every part takes 6 V.
+| | Quiet pair (decided) | Stronger pair (0.30 A each) |
+|---|---|---|
+| Limiter per blower on this board | 154k, 0.150 to 0.204 A | 73.2k, 0.32 to 0.41 A |
+| This board, running / both limiters at work | 0.35 / 0.48 A | 0.67 / 0.89 A |
+| Converter, with 20 % reserve | at least 0.58 A | at least 1.07 A |
+| nerv's limit for this board (R263) | 44.2k, 0.53 to 0.66 A | 24.3k, 0.98 to 1.16 A, calculated, new |
+| Works on the planned 1.04 A | yes | only with 17 % reserve and a second 5 V pin on J5 |
+
+  - Changing to the stronger pair means changing R263 and both limiters together.
+  - **A dead short in the cable** draws up to R263's highest value: 0.66 A with the quiet pair, within the converter's 1.04 A, or 1.16 A with the stronger one, which may be over it. This board loses its 5 V, nothing else does. nerv tests on the bench that the converter survives that and comes back.
+  - **J5's single 5 V pin is enough for the quiet pair, not for the stronger one.** JST rates GH for 1.0 A per pin with AWG 26 wire (from distributors' data and search extracts, JST's own sheet refused the download). R263 at 24.3k lets up to 1.16 A through. A lower limit doesn't solve it: 28.7k stays under 1.0 A but may cut in at 0.83 A, below the 0.89 A needed. So the stronger pair needs a second 5 V pin.
+  - **The new converter needs its own overvoltage cut-off,** like U58 on nerv's main 5 V (audit's condition; nerv plans it). Without one, a converter shorted through puts up to 58 V on this board, and from here it could reach nerv's 3.3 V over the bus wires.
+  - **Wire for +5V and GND: AWG 26.** Thinner wire fits the plug, but I have no rating for it.
+  - **Cold:** a distributor lists this plug for -25 to 85 C. Planned for -10 C until Cam says otherwise, so it fits. If it ever gets colder than -25 C, J4 and J5 need another plug.
+- **A second light at the front** isn't in these sums.
+- **Still to be redone for the new converter:** highest voltage and start-up below. nerv sends its figures.
+
+**Highest voltage on the 5 V.** Asked of the new converter: **4.5 to 5.5 V at the blowers in lasting use,** and under 6 V in a fault, only briefly. More than 5.5 V for long is outside the blower's range. nerv plans 4.9 to 5.1 V in use and a cut-off at 5.30 to 5.48 V, so that fits. Peak and duration in a fault still have to be calculated for the new converter. The figures below are for today's converter: if it shorts, up to 5.61 V can reach the panel for some microseconds.
 
 | Part on the 5 V | Maker's limit |
 |---|---|
-| **Fan, NF-A4x20 5V PWM** | **5.5 V, highest operating voltage** ([Noctua](https://www.noctua.at/en/products/nf-a4x20-5v-pwm/specifications)). No absolute limit given. The lowest of all |
+| **Blower CBM-5015BF-035-293-22** | **4.5 to 5.5 V, operating range** ([Same Sky](https://www.sameskydevices.com/product/resource/cbm-50bf.pdf)). No absolute limit given. The lowest of all |
 | Fan limiter TPS2553 | 7 V (TI) |
 | Sounder SMI-1027-TW-5V-R | works from 4 to 7 V ([PUI](https://www.mouser.com/datasheet/2/334/SMI-1027-TW-5V-R-958809.pdf)) |
-| 3.3 V regulator, type open | must take 6.5 V or more |
+| 3.3 V regulator TPS70933 | 30 V, 32 V absolute ([TI](https://www.ti.com/lit/ds/symlink/tps709.pdf)) |
 
-**56 uF at the panel's input and 22 uF behind each fan limiter,** 100 uF in all, at most 120 uF with tolerance. nerv confirms that its start-up copes with this and the 0.52 A: its converter delivers at least 1.04 A, 0.95 A is needed (calculated, nerv's bench test 21 measures it). The voltages below are calculated, not measured, with nerv's 5 V falling only 5 to 10 mV per us after the peak:
+**55 uF at the panel's input (33 + 22) and 22 uF behind each fan limiter,** 99 uF in all, 109 uF at most; nerv allows 120 uF. The table was calculated for 56 + 22 + 22 uF, each 20 % low, which is less than these parts have when new. nerv confirms that its start-up copes with this and the 0.52 A: its converter delivers at least 1.04 A, 0.95 A is needed. **To be redone with the higher limit.** The voltages below are calculated, not measured, with nerv's 5 V falling only 5 to 10 mV per us after the peak:
 
 | | Fans on | Fans off |
 |---|---|---|
@@ -58,6 +82,27 @@ With all 100 uF at the input, the worst case would be 5.51 V for about 0.1 ms. C
 
 **The panel gets its 5 V later than nerv,** at least 18 ms and about 0.1 s. nerv doesn't count failed first readings as "panel lost".
 
+## Part choices
+From the makers' sheets, on paper. Nothing is bought or measured, and stock and prices aren't checked.
+
+- **3.3 V: TPS70933 behind 68 ohm, 1 %, at least 0.75 W.** I found no small regulator that promises to stay under 150 mA when shorted (this one limits at 200 to 500 mA), so the resistor does it: 76 mA at 5.1 V, 0.39 W. At 5 mA the regulator still gets 4.16 V from a 4.5 V feed, at 10 mA 3.81 V. **So only the chips and sensors run on 3.3 V,** estimated under 5 mA. Lights and sounder run on 5 V. A regulator shorted through isn't stopped by the resistor.
+- **Capacitors: KEMET T520, 10 V, 10 % types** ([sheet](https://content.kemet.com/datasheets/KEM_T2076_T52X-530.pdf)).
+  - Input 33 + 22 uF, behind each fan limiter 22 uF: 99 uF in all, 109 uF at most. New, that keeps 49.5 and 19.8 uF, against 45 and 18 needed.
+  - Height 1.2 mm for 33 uF (T520T336, 3528-12), about 1.8 mm for 22 uF (T520A226, 3216-18).
+  - **Ageing:** the sheet allows 20 % less after 2000 h at full voltage and 85 or 105 C. That would leave 39.6 and 15.8 uF, too little. Here they see half the voltage and far less heat, but the loss there isn't stated.
+- **Sensor: NTCLE413E2103F102L** ([sheet](https://www.vishay.com/docs/29078/ntcle413.pdf)): 0.51 C at 45 C, 0.58 C at 50 C, 0.85 C at 70 C, up to 105 C. Self-heating under 0.1 C with the sheet's 3 mW/K, which is only a guide value. With pull-ups and measuring chip about 0.8 C at 48 C, within the 1 C. At 70 C about 1.2 C.
+- **Button: C&K KSC2, gold** ([sheet](https://www.tti.com/content/dam/ttiinc/manufacturers/c-k-components/products/pdfs/KSC_Series_Datasheet.pdf)): needs at least 0.1 mA and 20 mV, takes 10 mA. nerv's 10k pull-up gives about 0.28 mA. 3.5 mm high, IP67, -40 to 125 C. The silver version needs 1 mA and doesn't fit.
+  - **Version: 3.5 N (2.6 to 4.4 N), like KSC241.** It clicks after 0.3 to 0.7 mm. The maker says not every combination exists, so the exact number in gold is open. The sheet gives neither the total travel nor the largest force it may take.
+  - **Depth, settled with rose:** the 8 mm from the wall's inside include the board, its parts and plugs, with 2 mm spare behind. With a 1.6 mm board that leaves 2.9 mm for gap and stem. 0.7 mm gap and at most 0.7 mm to the click need 1.4 mm. The board stays 1.6 mm, a thinner one bends more. The taller KSC4 (5.2 mm) would leave only 1.2 mm.
+  - **The IP67 is only the switch.** rose seals the hole with a soft one-piece cap, recessed in the wall so that a bump can't reach the button. A finger or a pen can. A hard stop takes a strong push instead of the switch; its height stays open until the maker gives travel and force.
+  - **Place:** at the end of the board, between the two M2.5 screws there, about 12 mm from each.
+- **Fan chip EMC2302-2,** 26 kHz, inside the blower's 5 to 50 kHz ([sheet](https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/EMC2301-2-3-5-Data-Sheet-DS20006532A.pdf)):
+  - **4 V at most on its supply.** A regulator shorted through destroys it.
+  - Without supply its bus pins draw at most 5 uA, so it doesn't pull nerv's bus down.
+  - **The fan's speed signal must be pulled up to 3.3 V, never to 5 V:** without supply the chip only takes 3.6 V there.
+  - The sheet doesn't say what its control output does without supply. To be measured with a real fan.
+- **What the blower's sheet doesn't say,** to be measured on a real one: highest running, start and blocked current, what it does with the control wire open and shorted to ground, and whether it restarts after its supply was off and on. This version doesn't restart by itself after a block.
+
 ## Light and sounder
 | State | Light | Sound |
 |---|---|---|
@@ -65,6 +110,8 @@ With all 100 uF at the input, the worst case would be 5.51 V for about 0.1 ms. C
 | Ready to arm | white, slow blink | none |
 | Armed | green, steady | one beep |
 | Press test due, from 3.5 hours | light unchanged | two beeps every 5 minutes |
+| Button held while running, under 3 s | yellow, steady | one beep per second |
+| Held for 3 s: sitting down | yellow, blinking, as for "Sitting soon" | one longer beep, then slow beeps |
 | Sitting soon | yellow, blinking | slow beeps |
 | Last 20 s before power is cut | red, fast blink | fast beeps |
 | Fault, or arming refused | red, **one long blink, then 1 to 6 short ones,** pause. The count gives the reason | three beeps |
@@ -83,23 +130,48 @@ With all 100 uF at the input, the worst case would be 5.51 V for about 0.1 ms. C
 | no light at all | Panel | Switch off. Check the panel's cable | no 5 V, or panel dead |
 | one short flash every 2 s, no long blink | No contact with nerv | Switch off. Check the panel's cable | cable, or nerv not running |
 
+**Switching off, accepted by the coordinator, not programmed:** hold the button for 3 s. The robot puts its feet side by side, sits down, switches the motors off, then the head shuts down. Letting go earlier cancels it. If it can't sit, it holds and calls for help. There's no hard cut after a longer hold; the stop button is there for that. nerv itself stays on until the pack is off. Printed next to the button, proposed: "HOLD 3 S TO SIT DOWN AND SWITCH OFF".
+
+**A short press while the motors are enabled must do nothing** (coordinator). nerv has drawn the circuit for it: then a press does nothing, even with a brake board fault or the pack above 51.8 V. **Drawn in nerv `6d532348`, signed by audit on paper (`11e4c4d8`), not tested.** It ignores a press only while both stop latches are armed. On the board as it was before, a press with a brake board fault stops the robot at once and it drops. So until the bench has shown it (nerv's test 30), the robot runs only under the overhead support and the warning stays on the panel.
+
 Decided: these six codes and no display. The "what to do" texts are proposed. If a step doesn't help, the head's message names the exact reason.
 
 **The long blink first** keeps the codes apart from "Stopped" (two short flashes) and "No contact" (one short flash) without having to see the colour. If several reasons apply, the panel shows the lowest number and the head gets all of them.
 
 Every state has its own pattern, so nobody has to tell colours apart. Brightness and look go to Cam as a picture.
 
-**Next to the button:** "PRESSING THIS WHILE THE ROBOT RUNS CAN STOP IT AT ONCE. IT DROPS."
+**Next to the button:** "PRESSING THIS WHILE THE ROBOT RUNS CAN STOP IT AT ONCE. IT DROPS." This text stays until nerv's bench test 30 has passed. audit has signed the circuit on paper.
+
+## When this board's 5 V is missing
+| What | Without 5 V |
+|---|---|
+| Light | **dark.** The red "no contact" flash is dark too, it needs the 5 V |
+| Sounder | **silent.** No "Sitting soon" beeps and no beeps in the last 20 s |
+| Blowers | stop |
+| Temperature sensors | no readings |
+| Stop button | **works as before.** Its contacts have their own plug J4 and run on nerv's main 5 V |
+| Power button | its wire hangs on nerv's 3.3 V, so holding it for 3 s still sits down and switches off. **Arming is refused,** because nerv can't check the contact |
+
+- **While running:** nerv counts it as "panel lost" after 2 s. Arms down, no new movements, controlled sit 10 s later. This board can't warn, so **the warning has to come from the head.** Its speaker isn't built yet: until then the only sign is the dark light and the robot sitting down. So a person watches it, under the overhead support.
+- **If the 5 V comes back:** the board starts with lights and sounder off, and the red flash runs until nerv has written all settings again. A sit that has started is finished anyway (nerv takes that into its firmware notes).
+- **At start:** no light at all means "Switch off. Check the panel's cable", printed on the label.
+- **Too low, not gone:** the 3.3 V reading below 3.0 V or a slow blower reports it.
+
+**Can this board disturb the power button's wire?** Calculated, not measured:
+- **Without 5 V, yes, as planned until now.** The output chip's inputs conduct into its own dead supply (TI's sheet allows a clamp current above VCCP). That could pull the wire to about 0.7 to 1.4 V. U50 may count anything from 0.84 to 1.16 V down as pressed. **220k in series fixes it:** the wire stays at about 2.7 V, even with the diode shorted, and U50 needs at most 1.87 V (TI, both at 3.0 V). audit accepted the resistor on paper, and suggested 220k instead of 100k for more room.
+- **5 V too high or on the 3.3 V: no.** The diode blocks. If the diode is shorted as well, the wire rises by about 0.2 V.
+- **What's left:** U50 and U55 leak through nerv's two 100k filter resistors. TI only promises 5 uA each, and by audit's sum about 4 uA would already be too much with a healthy panel. Real parts normally leak far less. If it happens, the button looks pressed and arming may fail. audit found no way for it to stop a running robot with both latches armed.
+- **Bench:** measure at BTN_F and BTN_F2 on nerv too, not only on the wire. Panel plugged in without 5 V, hot and cold, button released and pressed: the wire must read released, then pressed (nerv's test 31).
 
 ## Every single fault
 | Fault | What happens |
 |---|---|
-| +5V open or shorted to ground | light, sounder and **fan off.** nerv treats it as "panel lost" |
+| +5V open or shorted to ground | light, sounder and **fan off.** nerv treats it as "panel lost". See above |
 | One GND open | not noticed, the other carries it |
-| 3.3 V regulator dead or its output shorted | light and sounder dark, no red flash. "Panel lost". Its own current limit, at most 150 mA, must leave the fan enough. Fan at full speed, if it does that with an open control wire |
+| 3.3 V regulator dead or its output shorted | light and sounder dark, no red flash. "Panel lost". The 68 ohm resistor ahead of it holds a shorted output to about 76 mA, so the fan keeps enough. Fan at full speed, if it does that with an open control wire |
 | 3.3 V too low | nerv reads it on the measuring chip's third input: below 3.0 V counts as "panel lost". Too low for the bus: also "panel lost" |
 | 3.3 V too high, at most the 5 V from nerv (regulator shorted through) | above 3.6 V counts as "panel lost", if nerv can still read it. On 5 V the chips may no longer understand nerv's bus: also "panel lost". The fan chip may be destroyed. **nerv's bus is safe:** the panel has no pull-ups, and nerv's buffer U57 works up to 5.5 V and survives 7 V, by TI's sheet |
-| Regulator's input shorted to ground | like +5V shorted |
+| Regulator's input shorted to ground | behind the 68 ohm resistor: like a dead regulator, about 76 mA. Ahead of it: like +5V shorted |
 | SDA or SCL open, or shorted to each other or to ground | nerv lets go of the panel. Red flash, fan at full speed |
 | ARM_STAT or PANEL_INT open, or shorted to a neighbour | nothing |
 | BTN_PWR open | can't arm |
@@ -108,8 +180,11 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | Output chip dead | light wrong or dark. "Panel lost" |
 | Fan chip dead, output open | fan at full speed, if the fan does that with an open control wire. "Panel lost" |
 | Fan chip dead, output stuck low | fan slow or stopped. "Panel lost" |
-| Fan shorted | its limiter holds it. Panel and button keep working |
-| Fan blocked or unplugged | no speed signal. "Fan lost" |
+| Blower or its plug shorted | its limiter holds it at 0.15 to 0.20 A. The other blower, light, sounder and button keep working, **once the panel has its own converter and nerv's limit is raised** (audit agrees, on paper). About 1 W in the limiter: it switches itself off and on from heat. nerv switches this blower off for good after its three tries. The limiter stays away from the measuring chip |
+| Blower's return wire broken | it stops: "fan lost". 1k in its control and speed wires keeps the current through them at 5 mA or less (audit agrees, on paper) |
+| Blower's control wire open | full speed, **if the blower does that. To be measured** |
+| Blower's control wire shorted to ground | assume it stops: "fan lost". The coordinator's "no signal means full speed" isn't met for this short |
+| Blower blocked or unplugged | no speed signal. "Fan lost", nerv tries to restart it |
 | Temperature sensor open or shorted | impossible reading, treated as hot |
 | Sounder or one colour dead | not noticed by nerv. All lights and a beep at every start, and the person checks |
 
@@ -118,20 +193,23 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 ## What nerv's firmware must do
 Agreed with the coordinator. None of it is written yet.
 - **Talk to the panel at least every 0.5 s.** After any gap, write all settings again and read them back. Turn on the fan chip's continuous watchdog.
-- **Arming:** refused if the panel doesn't answer. Ports turn on only after a hold of 1 s and a release within 5 s, **and** fresh readings from the panel that show the contact pressed, then released. Never an old reading. If the panel can't be read, no port turns on.
+- **Arming:** the press must last at least 0.4 s with nerv's new circuit. A shorter one may arm only one latch, and then nothing moves. The 1 s below covers that. For the manual: "hold for 1 s, then let go". Refused if the panel doesn't answer. Ports turn on only after a hold of 1 s and a release within 5 s, **and** fresh readings from the panel that show the contact pressed, then released. Never an old reading. If the panel can't be read, no port turns on.
 - **Panel lost** (no answer for 2 s) **or fan lost** (below half its set speed for 5 s): arms down, no new movements, warning through the head. Controlled sit 10 s later.
+- **A blower without a speed signal:** the other one goes to full speed at once. After the 5 s, during the 10 s before the sit, nerv switches the lost one off for 1 s and on for 2 s, three times at most (accepted). If it runs again, the sit is cancelled. If not, that blower stays off until the next start, sit and report it.
+- **Full speed when the head is silent:** this board can't notice that, nerv has to command it.
 - **Read the panel's 3.3 V** at every round: below 3.0 V or above 3.6 V counts as "panel lost" (proposed).
 - **The temperature sensors alone must be able to trigger the sit.** Provisional, from rose, until a real fan has been measured in the chest. **Keep them easy to change:** the plate's 65 and 70 C may still go down.
 
 | Sensor | Arms down, warning | Controlled sit, 10 s later | Why |
 |---|---|---|---|
 | 1, air at the neck | 45 C | 48 C | gryp's tilt motor allows 50 C air. rose expects 38 to 40 C there in a 35 C room |
-| 2, on the neck plate | 65 C | 70 C | the plate may reach 75 C |
+| 2, on the neck plate, **counted 1.3 C too warm** | 65 C, a reading of 63.7 C | 70 C, a reading of 68.7 C | the plate may reach 75 C |
 
 - **A missing or shorted sensor counts as too hot.** The fan's speed signal stays the first warning, because the air sensor notices a dead fan late.
 - **Why 10 s:** walking without a fan, the chest air takes roughly 2 to 7 minutes from 43 to 50 C. rose has checked the sum. With loaded RS02 arms held out it's about half a minute, and air near the hot rails could pass 50 C almost at once. So the 10 s must not be stretched.
 
 ## To be solved before walking without the support
+- **The new power button circuit on nerv,** so that a press can't stop the robot while the motors are enabled (signed on paper, `11e4c4d8`): shown on the bench, test 30.
 - **No audible warning when head and panel are both gone.** Accepted for now, because the robot only walks with the overhead support and a person at the stop button.
 - The head's speaker warning needs nogn, which isn't built yet.
 
@@ -142,10 +220,25 @@ Agreed with the coordinator. None of it is written yet.
 - [ ] 0.53 V on BTN_PWR while pressed: checked against U50's sheet
 - [x] The firmware duties above in FIRMWARE.md (99c75334)
 
+- [ ] R263 for this board's limit: 44.2k with the quiet pair, 24.3k only with the stronger one. Start-up checked again
+- [x] Second converter only for this board (coordinator)
+- [x] Its size: LM5164, at least 1.04 A, own cut-off (coordinator)
+- [ ] Converter drawn, with highest voltage in use and in a fault, current limit and start-up order
+
+**From audit**
+- [x] A shorted blower, a shorted plug or a broken return wire doesn't disturb the power button, the stop contacts or the lights: true on paper **with the panel's own converter, not with today's**
+- [ ] The new converter once nerv has drawn it: highest voltage in a fault, start-up, short in this board's cable
+- [x] The resistor ahead of the button sense input, on paper
+- [ ] Bench: short a blower's plug while it runs. Watch this board's 5 V and 3.3 V, BTN_PWR and the lights. The limiter needs about 2 us, the current is higher until then
+
+**Before an order review**
+- [ ] `shared/pad-check/pads.ts` with `--loon` on the current board, against KiCad 10.0.9's footprints
+
 **From rose**
-- [ ] Outline, thickness and holes. Provisional: 60 x 30 mm, 8 mm in all, four M2.5 holes at 54 x 24. With the stop cable's board beside it, it moves 21 mm sideways, to y -53 to 7 and z 192 to 222. There it has 8 mm and 2 mm in reserve. Only 2 mm remain to the cable board's opening, so no plugs or wires on that side
-- [ ] One fan or two, and which one
-- [ ] From a real fan: current at start, and whether it runs at full speed with the control wire open
+- [ ] Outline, thickness and holes. Provisional: 60 x 30 mm, 8 mm in all, four M2.5 holes at 54 x 24. If Cam picks chest A, rose plans it 33 mm deeper, which leaves about 4.4 mm spare behind the board (box sums, ±2 mm). The 8 mm stay. With the stop cable's board beside it, it moves 21 mm sideways, to y -53 to 7 and z 192 to 222. There it has 8 mm and 2 mm in reserve. Only 2 mm remain to the cable board's opening, so no plugs or wires on that side
+- [x] Two blowers, CBM-5015BF-035-293-22
+- [ ] On the bench, with the blower running at full and at low speed: cut the control wire, it must go to full speed. Then short it to ground and note what it does; a stop is accepted, nerv must notice it and the robot sit
+- [ ] From a real blower, the rest of the list under "Part choices". Buying two for the bench is Cam's decision
 - [ ] Coordinates of both temperature sensors and their lead length
 - [ ] Place and cable for the front light
 - [x] Check of the 2 to 7 minutes and the half minute
@@ -156,12 +249,18 @@ Agreed with the coordinator. None of it is written yet.
 - [ ] Brightness and look of the light, from a picture
 
 **Mine**
-- [ ] Button type
+- [x] Button type: C&K KSC2 with gold contacts, 3.5 N
+- [ ] Exact button part number in gold, its total travel and largest force: not in the sheet
+- [x] The 8 mm include the board, 1.6 mm thick (rose)
+- [x] Switching off: press and hold. A short press must never cut the power while motors are enabled (coordinator)
+- [x] Hold time: 3 s, accepted. No forced-off after a longer hold
 - [ ] Peak at J5 and at the fan with these capacitors, on the bench as the second step of nerv's test 15
-- [ ] Capacitor types: 45 uF and 2 x 18 uF left at 5 V, and their height
+- [x] Capacitor types and heights: KEMET T520, 33 + 22 uF and 2 x 22 uF, 10 %
+- [ ] Their loss over the years at 5 V and chest temperature
 - [x] nerv's yes to the long blink before each code: red, 1 s on, 1 to 6 short blinks, 2 s pause
-- [ ] 3.3 V regulator with a current limit of at most 150 mA
-- [ ] The fan chip's highest supply voltage, and whether it pulls the bus or the fan's control wire down when it has no supply
-- [ ] Temperature sensor type, within 1 C with its lead and self-heating
-- [ ] Plug heights with cables plugged in, against the 8 mm
+- [x] 3.3 V regulator: TPS70933, held to 76 mA by 68 ohm
+- [x] The fan chip's highest supply voltage, 4 V, and the bus when it has no supply: not pulled down
+- [ ] Whether the fan chip pulls the fan's control wire down when it has no supply: the sheet doesn't say
+- [x] Temperature sensor type: NTCLE413E2103F102L, about 0.8 C at 48 C
+- [ ] Plug heights with cables plugged in: at most 6.4 mm above the board. J5's plug about 4.3 mm by distributors, JST's sheet still to be read. Fan and sensor plugs not chosen
 - [ ] Limits of every chip against its sheet, and the two-fan chip's address if needed

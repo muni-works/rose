@@ -158,6 +158,8 @@ pub struct BmsController {
     ui: PackUi,
     last_wdog_ms: u32,
     last_telem_ms: u32,
+    /// `count` of the last frame.
+    frame_count: u8,
     soc_pct: u8,
     /// The pack chip holds every setting, as read back.
     afe_ready: bool,
@@ -233,6 +235,7 @@ impl BmsController {
             ui: PackUi::new(),
             last_wdog_ms: 0,
             last_telem_ms: 0,
+            frame_count: 0,
             soc_pct: 100,
             afe_ready: false,
             last_setup_ms: 0,
@@ -876,6 +879,10 @@ impl BmsController {
         let mut telemetry_published = false;
         if now_ms.wrapping_sub(self.last_telem_ms) >= TELEMETRY_PERIOD_MS {
             let burst_w = self.rint.max_burst_watts(sample.cell_mv, self.profile.max_discharge_ma as u32);
+            // After an unclear answer it stands still, which is the safe side.
+            if self.afe.new_scan(bus).unwrap_or(false) {
+                self.frame_count = (self.frame_count + 1) & 0x0F;
+            }
             let whole_deg = |t: i16| if cells_known { t.div_euclid(10) as i8 } else { NO_TEMP };
             let frame = TelemetryFrame {
                 soc_pct: self.soc_pct,
@@ -889,6 +896,7 @@ impl BmsController {
                 stop: self.stop_code(),
                 rint_updates: self.rint.shown_count(),
                 state: self.state(&sample, io.chg_ok(), reading.fets_on),
+                count: self.frame_count,
                 shorts_total: self.heat.shorts_total(),
                 coldest_cell_c: whole_deg(reading.coldest_dc),
             };

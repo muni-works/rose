@@ -1,5 +1,7 @@
 # kore v0 routing handoff (2026-12-18)
 
+> **Made with a wrong memory footprint (rows 0.65 mm apart, the chip has 0.7).** The routed percentages compare routers with each other, they aren't kore's result, see [FOOTPRINTS.md](FOOTPRINTS.md).
+
 Branch `claude/kore-v0-8e0d1a` is merged to main (#25). Updated 2026-12-22 for the vcad-main reroute; see "DRC" below.
 
 ## Regenerate the board

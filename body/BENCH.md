@@ -73,6 +73,13 @@ Until this is measured, no design may count on the drive limiting what it return
 - **Edge round the neck, knock test:** on a test piece, break the bolt with a knock of 3 J, three times. **Pass:** no loose piece, no sharp edge a finger can reach, nothing fallen into the neck. That goes for the hard ring under the soft one too: by gryp's estimate up to 2 J can reach it. Both rings may be damaged and get replaced after such a knock; the neck plate and the chest shell may not be damaged. Then look at the coil and the strips next to it: with the head nodded down, the coil can touch the ring.
 - **Lock with its release button fitted.** Weigh the button's moving parts: 4 g at most. Press at the rod's end: 13 N at most when the lever is fully pressed, and never more than 40 N, however hard the button is pushed. Then knock the test piece as in a forward fall, 200 g measured on it, ten times. **Pass:** the switch SEAT never opens and the latch stays shut. The limits come from hand calculations by gryp and rose.
 
+- **Chest air, both quiet 5 V blowers, before the chest cover is final:** in a printed chest with foam filter, outlet and the neck's wires in, 31 W of heaters and the head's fan running.
+  - **Flow and noise of the pair,** with the head straight, looking up 20 degrees and turned to both sides. Expected about 3 CFM and 32 dB(A) at 1 m; only an estimate until there's a maker's sheet. **Pass:** at least 2.5 CFM and at most 35 dB(A). Under 2.5, ask the coordinator.
+  - **Air at the neck: at most 10 C above the room.** Both inlets, chest and head, stay within 1 C of the room.
+  - **One blower stopped,** with and without the flaps: flow, and air at the neck and leaving the chest. Then both stopped: how fast the chest warms up.
+  - **Control wire open, shorted to minus and shorted to plus:** the blower must run at full speed each time. Also start current, current when blocked, and whether it starts again by itself.
+- **RS06, and every other motor type: current it draws when enabled and holding nothing,** at 48 V. We plan with 18 mA. For the RS06 that's a guess; we haven't found the figure in a public manual.
+
 Keep clear of the line of pull and wear eye protection: parts can fly when something breaks. Details: `arm/tool/neck/BENCH.md`, pull request #70.
 
 ## 7. Bonding contacts: 50 A for half a second. No motor power
@@ -84,6 +91,10 @@ On a test piece with the real parts: bare plate, 1 mm2 wire, crimped lug, toothe
 **Pass:** lug to plate 3 milliohm or less, chuk ring 10 or less, housing to plate under 100. None may rise by more than a fifth, and nothing is burnt, welded or loose. The 3 milliohm, the fifth and the three repeats are lymb's proposals.
 
 ## 8. Whole robot, under the overhead support
+**A separate way to cut the pack, for all first tests** (required by the coordinator). A switch or pull-out plug in the pack lead, outside the robot, within reach of a person who does nothing else. It has to break the full current at 58 V DC, not just carry it. Before each session: pull it once with a small load and check that the motors lose power. The robot's own stop button doesn't replace it. **This goes for every test on this page that uses a pack.**
+
+- **For choosing the part later:** 40 A lasting (nerv's fuse), 58 V DC. A dead short can reach several hundred amps, but the fuse has to break that, not the switch. An ordinary battery plug isn't rated for being pulled under load.
+
 **Not before a stop button on a cable exists,** used from outside the 1.5 m circle. Test it first, with the motors unloaded: press it, and also pull its plug. Both must stop the robot.
 
 - **Before 48 V goes into the robot: is all its metal joined?** Motors and bearings don't count as a contact between two parts.

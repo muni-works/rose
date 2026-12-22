@@ -14,7 +14,7 @@ The likely range assumes the errors of the lines are independent. It doesn't cov
 
 Another 0.6 kg came from lines nobody had counted: deeper chest, fan, neck ball and plate, longer feet, end stops. All guesses. Friction rings at the hips and ankles would add about 0.15 kg.
 
-**24.5 kg, with 26 as the high case, only still holds with RS02 shoulders. With RS03 it would have to be about 25.5 and 27.** The plan stays 24.5 / 26, with RS02 recommended for the first mini; Cam decides. **23.6 kg contains guesses, so speak up when the sum passes 24.** The tightest joint is the hip yaw: with option C it needs 7.7 N.m on average at 26 kg and about 8.0 at 27, against 8 when stalled. So 27 kg leaves it nothing.
+**24.5 kg, with 26 as the high case, only still holds with RS02 shoulders. With RS03 it would have to be about 25.5 and 27.** The plan stays 24.5 / 26, with RS02 recommended for the first mini; Cam decides. **23.6 kg contains guesses, so speak up before the sum passes 25** (was 24; see "Mini: what still comes on top"). The tightest joint is the hip yaw: with option C it needs 7.7 N.m on average at 26 kg and about 8.0 at 27, against 8 when stalled. So 27 kg leaves it nothing.
 
 The tables below are still for 24.5 kg. The earlier 24.5 used the weight of the mini's old arm. An RS03 at each shoulder instead of an RS02 adds 1.0 kg.
 
@@ -31,6 +31,23 @@ The grippers are counted empty.
 **Biggest items, full:** both arms 20.1 kg with their shoulder motors (33 %), eleven RS04 motors in the legs and waist 15.6 kg (26 %), two battery packs 4.5 kg. **Mini:** both arms 7.0 kg with their shoulder motors (31 %), the thirteen motors in the legs and waist 6.1 kg (27 %).
 
 Not settled: the mini's shoulder motor (RS02 assumed), whether the full body carries one pack or two (assumed two; one saves 2.3 kg), and the mini's chest, which grows when Cam picks a layout.
+
+## Mini: what still comes on top
+**Working number: 24.5 kg** (coordinator, 2026-12-22). Speak up before the sum passes 25. Nothing has been weighed.
+
+| Item | Weight |
+|---|---|
+| Parts list with RS02 shoulders | 23.6 kg |
+| Coiled end stop at each shoulder (lymb, estimate) | +0.6 kg for both |
+| **Sum so far** | **24.2 kg** |
+| Deeper chest cover, 33 mm with squarer corners, if Cam picks it | open |
+| J1's plates, 4 mm instead of 3.2 | open, small |
+| Two blowers, their holder and flaps | open, about 0.1 kg (guess) |
+| Charge socket and its wires | open |
+| Lifting eyes and what holds them | open |
+| Holder for the pack's plug, wires across the waist | open, small |
+
+The sit runs use 24.5 kg +-8 %, so 22.5 to 26.5 kg. The support is worked out for 26 kg.
 
 ## What it changes
 | Mini | At 23 kg | At 24.5 kg, the design weight |
