@@ -17252,7 +17252,7 @@
 					)
 				)
 			)
-			(property "Footprint" "hart_bms:AMASS_XT30PW_2+2_M"
+			(property "Footprint" "hart_bms:AMASS_XT30PW22_M"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -31653,7 +31653,7 @@
 				)
 			)
 		)
-		(property "Footprint" "hart_bms:AMASS_XT30PW_2+2_M"
+		(property "Footprint" "hart_bms:AMASS_XT30PW22_M"
 			(at 0 0 0)
 			(effects
 				(font

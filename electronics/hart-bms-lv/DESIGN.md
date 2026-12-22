@@ -17,7 +17,7 @@
 > Lift this only when the placement and power copper, `F5` and the firmware's protection setup are fixed, the charging rules have passed on a real pack, the pack-end charge fuse is in, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
 
 Schematic & placement source: `hart_bms_lv.loon` (exported to `hart_bms_lv.kicad_sch` via `vcad`, 167 parts, 111 nets; 66 × 20 mm 4-layer PCB `hart_bms_lv.kicad_pcb`).
-Custom symbols & footprints: `lib/hart_bms.kicad_sym` and `lib/hart_bms.pretty/` (`SFH_1212A`, `WeldTab_21700_3x1.5mm`, `AMASS_XT30PW_2+2_M`, `PowerPad_1x02_P3.0mm`, `SWD_Pogo_1x06_P1.27mm`).
+Custom symbols & footprints: `lib/hart_bms.kicad_sym` and `lib/hart_bms.pretty/` (`SFH_1212A`, `WeldTab_21700_3x1.5mm`, `AMASS_XT30PW22_M`, `PowerPad_1x02_P3.0mm`, `SWD_Pogo_1x06_P1.27mm`).
 
 ## Scope and build options
 
@@ -67,7 +67,7 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
 
 6. **Rev C mechanical pack-fit and routing upgrades (skul 72 × 66 × 26 mm envelope):**
    - **Outward-facing balance connector (`J2`):** Flipped `JST_GH_SM06B-GHS-TB` 180° at `(8.0, 2.5)` so the cable mouth exits flush off the `-Y` board edge instead of into the interior passives.
-   - **Low-profile right-angle output (`J3`) & inductor (`L1`):** Replaced vertical 9.2 mm `XT30PB` with right-angle 5.0 mm `AMASS_XT30PW_2+2_M` exiting sideways (`+X`) at `(62.2, 14.35, 90°)`, and swapped 4.5 mm `SRN6045TA` to 2.0 mm molded `Coilcraft XAL5020` (`5.3 × 5.5 × 2.0 mm`) at `(54.6, 5.0)`. Total board stack height fits cleanly inside the 26 mm `skul` pack envelope above the 21.0 mm 21700 cells.
+   - **Low-profile right-angle output (`J3`) & inductor (`L1`):** Replaced vertical 9.2 mm `XT30PB` with right-angle 5.0 mm `AMASS_XT30PW22_M` exiting sideways (`+X`) at `(60.2, 14.35)`, and swapped 4.5 mm `SRN6045TA` to 2.0 mm molded `Coilcraft XAL5020` (`5.3 × 5.5 × 2.0 mm`) at `(54.6, 5.0)`. Total board stack height fits cleanly inside the 26 mm `skul` pack envelope above the 21.0 mm 21700 cells.
    - **Flat underside (`B.Cu` < 1.6 mm) and zero-overhang SMD pads:** Moved `SW1`/`SW2` to `F.Cu` as 1.6 mm Omron `B3U-1000P` micro tactile switches; converted `J1` to flat SMD `PowerPad_1x02_P3.0mm`, `J4` to 0 mm ENIG `SWD_Pogo_1x06_P1.27mm` target pads along the top edge, and `J5` to DNP 1.27 mm SMD pads on `B.Cu`. Re-indexed `TP_B0`–`TP_B3` weld tabs to match the 3S1P 21700 cell positions.
    - **RP2350A right-edge GPIO pinout and 4-layer route:** Moved `CHG_OK`, `CHG_PROCHOT`, `LED_STAT`, `LED_SOC2..4`, and `BTN_SENSE` to right-edge GPIOs `19..25` (pins `31..37`) facing `U5` and the LED bar. Built with the 5-step Rust pipeline (`vcad route` → `hart-route --post-only` → `finish_4l` → `fill_zones` → `drc_render`): 3,286 segments, 484 vias, 11 filled zones (1,218.3 mm²). **Correction (2026-12-22):** this line used to claim 0 unconnected nets, 0 shorts and 0 clearance errors. That came from our own `drc_render`, which never compares pads with pads, so it missed every overlapping-parts short. KiCad 10.0.9 finds 14 shorts, 3 clearance errors and 65 unconnected items; see the notice at the top.
 
@@ -80,6 +80,11 @@ skul's pack box, 2026-12-22: 26.4 mm wide, 67.2 mm long (y −31 to 36.2), 11 mm
   - `TH1` goes between `Q7` and `Q2`.
   - **No layout before the output stage passes the short-circuit simulation.**
   - Tall parts have to stay on one side for the 11 mm.
+- **`J3`'s footprint was wrong** (audit, 2026-12-22): signal holes 2.2 mm off, power holes too small, body too small. Now the same drawing as nerv's. The body ends 5.9 mm past the board edge; that stays, because the plug goes in the next layout.
+- **Cell connections in the next layout (decided after kore's review):**
+  - **No weld tabs.** `TP_B0` to `TP_B3` were for the old 21700 lid, which isn't to be printed, and welding straight onto board copper is untested.
+  - **`J1` becomes two plated holes** for stranded 14 AWG silicone wire (conductor about 1.9 mm), at least 6 mm apart, each marked + or − in the silkscreen, with a strain relief. Today's pads are 1.0 mm apart, unmarked, and ahead of `F1`.
+  - A B− wire between the top cell tap and the first sensor on `J2`.
 - The output lead and the cell taps leave at the +y end or the long sides, not at the −y end.
 
 ## Storage, and a dead cell

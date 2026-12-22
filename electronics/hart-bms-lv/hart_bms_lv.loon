@@ -337,7 +337,7 @@
 ;;   2 = GND
 ;;   3 (S1) = PACK_CHG in (5-20 V, <=2 A, nogn 2 A polyfuse)
 ;;   4 (S2) = PACK_HDQ (3.3 V single-wire, 10k pull-up on nogn)
-[part "J3" "Connector_Generic:Conn_01x04" "XT30PW(2+2) VBAT GND PACK_CHG HDQ" "hart_bms:AMASS_XT30PW_2+2_M"
+[part "J3" "Connector_Generic:Conn_01x04" "XT30PW(2+2) VBAT GND PACK_CHG HDQ" "hart_bms:AMASS_XT30PW22_M"
   #["1" "VBAT_OUT" "2" "GND" "3" "PACK_CHG" "4" "PACK_HDQ"]]
 [flag "PF7" "PACK_CHG"]
 
@@ -517,7 +517,9 @@
 
 ;; ---- Power & external connectors (Rev C low-profile Z-stack)
 [EcadPlace "J1"  2.40 11.20   0.0]
-[EcadPlace "J3" 62.20 14.35 270.0]
+;; Opens at the right edge. Row at x 60.2, so the body ends at 71.9, 5.9 mm past the board. Not moved further in: the real
+;; body would cover parts, and the next layout has the Molex Ultra-Fit instead.
+[EcadPlace "J3" 60.20 14.35 180.0]
 
 ;; ---- Direct-weld 21700 cell-tab pads (aligned to 3S1P C1/C2/C3 geometry)
 [EcadPlace "TP_B0"  2.40 18.85   0.0]

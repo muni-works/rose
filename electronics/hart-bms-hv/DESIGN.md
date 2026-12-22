@@ -112,6 +112,11 @@ For rose to check against the body. **Estimates:** JST's GH sheet couldn't be op
 
 Counted from the board's edge: about 4 mm of plug, the wires bent with a 5 mm radius, 1 mm spare. To pull it: 4 mm of travel, 20 mm for a finger and thumb. `J2` and `J7` are only opened with the pack open; so the 25 mm may be outside the housing. The wires never carry the pull: tie them down within 30 mm.
 
+**It doesn't fit the body yet** (rose, 2026-12-22). The whole pack may take 118 × 86 × 80 mm, so 114 × 82 mm inside a 2 mm housing. With closed plugs the board needs 120 × 86 mm: **6 mm too long, 4 mm too wide.** The space can't grow. To solve at the re-route:
+- `J6` goes to a long edge or back from the short one.
+- `J2` or `J7` moves 4 mm inward. Or upright plugs, if the height allows.
+- Pulling a plug by hand only works with the pack out of the robot. That's enough: none of the three has to come off inside it.
+
 **No condensation in the housing.** The spacing around the pack plug's pads on nerv (`J1`, 2 mm) is signed by the audit only on that condition, and it applies here too: no open slot that breathes warm wet air, and a cold pack warms up dry and closed before it's plugged in.
 
 ## Layout status (draft)

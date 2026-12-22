@@ -111,6 +111,7 @@ The pack never surprises the bus.
 | 0x350+4n+k | 500 ms | full cell array, k = 0..2: cells 4k..4k+3 as u16 mV (12S in 3 classic frames) |
 | 0x330+n | on event | fault code, latched faults, timestamp |
 | 0x340+n | on request | identity: serial, hw rev, fw version, capacity, auth challenge/response |
+| 0x378 | nerv → all packs, 100 ms | "motors blocked": state, running number, checksum. Proposed, see `electronics/hart-bms-hv/CHARGE_SOCKET.md` |
 | 0x370+n | robot → pack | commands: ship mode, robot/storage charge target, clear fault (only if no hard fault), wake ack |
 
 - **Heartbeat:** if a robot's 0x370 heartbeat stops for over 1 s while discharging, the pack keeps DSG on (never strand a moving robot) but drops `charge_limit_A` to the safe default.
