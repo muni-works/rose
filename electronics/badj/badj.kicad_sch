@@ -725,7 +725,7 @@
 					)
 				)
 			)
-			(property "Value" "TSW-204-07-G-D (mates nerv J7)"
+			(property "Value" "TSW-104-07-G-D (mates nerv J7)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -6050,7 +6050,7 @@
 				)
 			)
 		)
-		(property "Value" "TSW-204-07-G-D (mates nerv J7)"
+		(property "Value" "TSW-104-07-G-D (mates nerv J7)"
 			(at 0 -3.81 0)
 			(effects
 				(font

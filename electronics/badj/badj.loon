@@ -38,7 +38,7 @@
   #["1" "I2C_SCL" "2" "PANEL_INT" "3" "GND" "4" "ARM_STAT" "5" "GND"
     "6" "GND" "7" "ARM_STAT" "8" "GND" "9" "PANEL_INT" "10" "I2C_SCL"]]
 
-[part "J2" "Connector_Generic:Conn_02x04_Odd_Even" "TSW-204-07-G-D (mates nerv J7)" "Connector_PinHeader_2.54mm:PinHeader_2x04_P2.54mm_Vertical"
+[part "J2" "Connector_Generic:Conn_02x04_Odd_Even" "TSW-104-07-G-D (mates nerv J7)" "Connector_PinHeader_2.54mm:PinHeader_2x04_P2.54mm_Vertical"
   #["1" "GND" "2" "STOP_NC" "3" "BTN_PWR" "4" "+5V" "5" "I2C_SDA" "6" "I2C_SCL" "7" "PANEL_INT" "8" "ARM_STAT"]]
 
 [flag "PF1" "GND"]

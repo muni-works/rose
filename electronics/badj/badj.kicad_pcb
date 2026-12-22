@@ -475,7 +475,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "TSW-204-07-G-D (mates nerv J7)"
+		(property "Value" "TSW-104-07-G-D (mates nerv J7)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-000000000018")
