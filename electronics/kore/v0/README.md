@@ -1,5 +1,13 @@
 # kore v0: RK3588 on an SO-DIMM 260
 
+> **Unrouted. Do not order.** The committed `kore.kicad_pcb`, checked with KiCad 10.0.9 with zones refilled, 2026-12-22:
+>
+> - **Unrouted:** no tracks, and at least 499 unconnected items (KiCad stops counting at 499).
+> - **No power copper:** the only pours are three GND planes. Nothing carries VDD_IN, whose eFuse limit is set for about 4 A [E].
+> - **0 shorts,** which means little until the board is routed.
+>
+> `kore.loon` has newer power and decap copper that this board file predates. It isn't ready to order either: the DDR is unrouted and the power rails on In3 are split.
+
 kore v0 is muni's compute module: an RK3588 board, 69.6 × 45 mm, in the Jetson / Turing RK1 pin map. It drops into nogn in place of the RK1. It is the dry run for kore v1 (RK3668); see `../SPEC.md` §12.
 
 Status, 2026-12-17: **schematic exported (`kore.kicad_sch`, `kore.pdf`), not laid out.**
