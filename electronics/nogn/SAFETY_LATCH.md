@@ -96,7 +96,7 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 - **The dividers for 48 V and `VWIDE` are both 0.1 %,** so the two readings are about 0.5 % apart **[C]**.
 - **12 V gone while 48 V is there:** after 10 ms `Q44` opens and the question starts again, with a pack too. Before, a 26 Ω short that came up while running drew 130 W for up to 4 s, about 520 J.
 - **A neck voltage that moves says nothing** (audit, 2026-12-22). Moved by more than 0.3 V during a step: open, same step again. After 8 of them or 5 s: "supply not steady", open for 20 s, then 40, 80 and so on up to 10 minutes. **Not counted,** but the tenth round in a row is: a short could move the neck itself. In the model good parts never failed with the neck sagging by up to 6 V. **At 5 sags a second or more they don't get through,** the head then waits. How steady the neck really is has to be measured (bench row 124).
-- **Cut off in the middle by a bad contact:** not counted. From the fourth time on the same growing pauses, 15 in the first hour in the model. The number is reported.
+- **Cut off in the middle by a bad contact:** not counted. From the third time on growing pauses, 40 s first, then doubling: **ten in the first hour in the model,** the coordinator's limit. The number is reported.
 - Costs a good start about 1.5 s, 1.8 s with a sagging neck. If `VWIDE` is still charged, up to 3.5 s more.
 
 Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V never comes, a thinned set of corners **[C]**:
@@ -141,28 +141,44 @@ Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V 
 
 **Signal: `SEAT2` to ground, `SEAT1` stays good** (nerv's proposal, `99fcb679` on #50, better than my first one with `SEAT1`). nerv's hardware switches port 5 off after 3.3 ms at most and locks it after 20 ms. Its program can't clear the lock. **The neck motors stay on,** if the audit agrees. `SEAT1` to ground stays "gas". A broken wire reads 3.3 V there: port off, but no lock.
 
-**When:** `Q44` is told to be open, the neck has more than about 28 V, and `VWIDE` still stands over 85 % of it. All that for 0.6 to 0.9 s without a gap.
+**Second version, after the audit's reading of the first (2026-12-22). The audit hasn't read this one.** It needs `Q78`, the second FET behind `Q44` ([PEDESTAL.md](PEDESTAL.md)), and measures at `SW_MID`, the point between the two.
+
+**When:** `Q44` is told to be open, the neck has more than about 28 V, and `SW_MID` still has more than **20 %** of it. All that for **0.25 to 0.41 s** without a gap.
+
+**Why 20 % and not 85 % any more:** `SW_MID` has almost no capacitance and its own 47k to ground, so with a good `Q44` it's empty after about 20 ms. `VWIDE` took up to 0.36 s to fall under 85 %. **The low limit also catches a `Q44` that is only half shorted,** the larger gap the audit found (5 Ω in it, 26 Ω behind: 84 %, never cut). And the timer can be shorter than the 787k the audit asked for.
 
 | Part | Job |
 |---|---|
-| `U57`, LM2901B, four comparators | 1: `VWIDE` against 48 V. 2: 48 V over 28 V. 3: `SW_UV` low, so `Q44` is told to be open. 4: the timer |
-| two dividers, 2 × 475k with 32.4k and 27.4k | they meet at `VWIDE` = 0.85 × 48 V |
+| `U57`, LM2901B, three of four comparators | 1: `SW_MID` against 48 V. 2: 48 V over 28 V. 3: the timer. One spare |
+| two dividers, 2 × 475k with 130k and 23.7k | they meet at `SW_MID` = 0.20 × 48 V |
+| 47k from `SW_MID` to ground, split in two | empties it, also against 100 µA of leakage in a hot `Q44`. 0.07 W |
 | 10 V zener behind 2 × 6.2k from `V48F` | its own supply, in front of `Q44`. No 12 V, no 3.3 V, no `U36` |
-| 845k and 1 µF | the time. Comparators 1 to 3 hold it empty |
-| `Q77`, BSS123, 100 V, 10k at its gate, 1k at its drain | pulls `SEAT2` down, to 0.3 V (nerv needs under 0.6) |
+| 365k and 1 µF | the time. Comparators 1 and 2 and the pair below hold it empty |
+| two small FETs in series across the timer, gates at `SW_UV` and `RUN_OK`, 1M in front of the second | they hold it empty **only while both say "closed".** One of them gone is enough to count as "told to open" (audit) |
+| `Q77`, BSS123, 100 V, 10k at its gate, 1k at its drain | pulls `SEAT2` down, to 0.3 V |
 | 220 nF and 1M at the gate, behind a diode | keeps pulling for 128 ms or more after the 48 V has gone. nerv needs 50 |
 | 3.3 V zener in the gate's path | `Q77` stays off while the supply comes up |
 
-- **With `Q1` burning and 3.3 V gone** it still works: without `RUN_OK`, `Q46` pulls `SW_UV` low, fed from the 48 V.
-- **In the model** (`tools/stuck_model.rs`, 1,296 corners): trips after 581 to 929 ms, 30 to 61 V, with 15 Ω behind it or nothing, also with the neck sagging by 4 V. nerv's cut comes on top: 3.3 ms.
+- **`Q46` open or `Q53` shorted:** `RUN_OK` goes, `Q44` stays on by one fault, `SW_UV` stays high. The first version took that for "wanted". Now it's cut, about 0.1 s later because `RUN_OK` falls slowly.
+- **The 1M is needed:** without it a shorted FET could feed `RUN_OK` from the timer and keep the head on.
+- **With `Q1` burning and 3.3 V gone** it still works: `RUN_OK` goes.
+- **In the model** (`tools/stuck_model.rs`, 2,592 corners, with 10 MΩ of dirt across the timer): trips after 251 to 411 ms, 30 to 61 V, with 0 to 5,000 Ω left in `Q44` and 10 Ω or more behind it, also with the neck sagging by 4 V. nerv's cut comes on top: 3.3 ms.
 - **No trip in the model:** normal opening from any voltage, neck sagging or falling 10 %, plug pulled, port 5 off, 48 V back after 0.1 to 2 s, bouncing contact, `Q1Probe`'s steps, normal running.
-- **False trip only through a broken part:** `U57` itself, or its timer. While `Q44` is told to be closed comparator 3 holds the timer empty. How likely that is I haven't calculated. The robot then goes into its sit for "head power lost".
+- **False trip only through a broken part:** `U57` itself, its timer, or **`Q78` shorted:** then `VWIDE` holds `SW_MID` up after opening, and the first normal switch-off cuts and locks. Safe, and the head needs service anyway, but the message has to name `Q78`.
+- **How much heat until the cut:** nerv's fixed limit lets 3.45 to 3.9 A through, so up to 226 W at 58 V, not only the 130 W of the 26 Ω case. At 0.41 s that's about **95 J. With the first version's 0.93 s it would have been 210 J, more than the 130 J hart plans with.**
+- **Level:** 0.3 V, and 0.25 V of ground lift on top is 0.55. nerv's lock now takes anything under 0.8 V (`30621fa7` on #50, audit); the next real level is 1.29.
 - **Heat:** 0.05 to 0.2 W in the two 6.2k, always.
 - **`Q77` stuck on:** the head never gets 48 V. **Leaking:** `SEAT2` moves by 5 mV per µA, its window is 1.50 to 1.90 V; onsemi's 60 µA is for 125 °C and 100 V.
-- **Not covered:** `Q44` only half shorted with a hard short behind it. `VWIDE` then stays low and `Q44` itself gets hot. Only nerv's current limit sees that (audit).
+- **Still not covered:** `Q44` half shorted with much less behind it, under about a quarter of its own ohms. 20 Ω and 1 Ω draw 2.8 A, 153 W in `Q44` itself. Only nerv's program sees that (90 W for 50 ms, or 0.3 A while the head says "off"). **Slower help from `U36`** (audit's idea, not in the rules yet): `VWIDE` still over a few volts 3 s after opening, then it sets off the same path through pin 17. A pack behind a shorted `Q3` puts 7 to 11 V there too, so that has to be told apart first. After 3.4 s it's about 500 J, so it doesn't replace anything.
+- **Neck motors with a head without a store:** the port goes, the head is dark, `ESTOP` lets go and nerv stops port 6 as well. **So on the first heads the neck goes limp** (audit). The coordinator has accepted a limp neck.
 - **With 48 V gone it has no supply, and needs none:** then the neck feeds nothing. **A part burning from the pack is not its job,** only hart's switches can end that.
 
-**Test at every start.** nerv would like a pull of under 10 ms while port 5 is off. **That doesn't work:** this circuit has no supply then, and once it pulls it goes on for 128 ms or more. My counter-proposal: nerv switches port 5 on with `EN` low. `U36` sees 48 V without `EN` for 0.3 s, after at least 1 s without 48 V, and lifts comparator 1's input from its spare pin 17 through a diode and 1k. The real timer, output and `Q77` then run, and nerv has to see port 5 fall within 1.2 s by itself. **nerv's lock may not set while `EN` is low;** port 5 goes off all the same. After that nerv switches it on again with `EN` high. Didn't fall: no start, message. Only the upper divider on `VWIDE` isn't in that test. **Doesn't work without nerv's program,** and needs nerv's yes.
+**Test at every start.** nerv would like a pull of under 10 ms while port 5 is off. **That doesn't work:** this circuit has no supply then, and once it pulls it goes on for 128 ms or more. My counter-proposal: nerv switches port 5 on with `EN` low. `U36` sees 48 V without `EN` for 0.3 s, after at least 1 s without 48 V, and lifts comparator 1's input from its spare pin 17 through a diode and 1k. The real timer, output and `Q77` then run, and nerv has to see port 5 fall within 0.9 s by itself. After that nerv switches it on again with `EN` high. Didn't fall: no start, message. Only the upper divider on `SW_MID` isn't in that test. **nerv and the audit agree** (`30621fa7` on #50). No answer from the test: no walking. **Doesn't work without nerv's program.** The conditions:
+- only the lock ignores `EN` low, port 5 goes off all the same
+- after a fault nerv never takes `EN` away before the lock has had its second
+- `SEAT2` low with `EN` low outside the test: nerv writes its flash lock
+- `EN` broken in the cable: the head starts the test while nerv has `EN` high, nerv locks. The message names the cable
+- nerv tests the lock itself separately
 
 **Port 5 off because nerv cut it** looks like a pulled plug here, so it isn't counted as a failed start. That's only fine because the port stays off until a person has looked (audit).
 

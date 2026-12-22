@@ -392,7 +392,7 @@ pub struct Q1Probe { pub at: Q1At, t: u32, base: u32, hit: bool, bad: u8, good: 
 impl Q1Probe {
     pub fn new() -> Self { Q1Probe { at: Q1At::Due, t: 0, base: 0, hit: false, bad: 0, good: 0, flat: 0, up: false, low: 0, aim: 0, peak: 0, extra: 0, rise: 0, first: 0, first_mv: 1, due: 0, short: false, lo: 0, hi: 0, full: false, redo: 0, redo_t: 0, rounds: 0, pause: 0, unsteady: false, breaks: 0, blind: false, stuck: false } }
     /// Has to be asked again: while RUN is low, without 48 V, or while Q44 is held open for another reason (Q15Live::busy, Chip::held). Not in the same pass as an answer.
-    /// Questions cut off are remembered: a real fault can hide behind a bad contact (audit). Not a failed start, but from the fourth on they take growing pauses, about ten an hour.
+    /// Questions cut off are remembered: a real fault can hide behind a bad contact (audit). Not a failed start, but from the third on they take growing pauses, ten in the first hour at most, about ten an hour.
     pub fn due(&mut self) { let b = self.cut(); *self = Self::new(); self.breaks = b }
     fn cut(&self) -> u8 { self.breaks.saturating_add(matches!(self.at, Q1At::High | Q1At::Hold | Q1At::Again) as u8) }
     pub fn done(&self) -> bool { self.at == Q1At::Good }
@@ -412,7 +412,7 @@ impl Q1Probe {
             Q1At::Good if self.up => was,
             _ if !can => { self.breaks = self.cut(); Q1At::Due } // not counted, what was found before stays
             Q1At::Good if self.t >= self.rise + FULL => Q1At::NoRail,
-            Q1At::Due if self.breaks > 3 => { self.pause = pause_ms(self.breaks - 3); self.unsteady = true; Q1At::Unsteady }
+            Q1At::Due if self.breaks >= 2 => { self.pause = pause_ms(self.breaks.saturating_add(2)); /* 40 s before the third, then doubling: ten in the first hour at most (coordinator's limit) */ self.unsteady = true; Q1At::Unsteady }
             Q1At::Due => Q1At::Empty,
             Q1At::Empty if v12_mv < Q1_EMPTY_MV && wide_mv < WIDE_LOW_MV && self.t >= 10 => { self.base = v12_mv; self.hit = false; Q1At::Pulse }
             Q1At::Empty if self.t >= Q1_WAIT && v12_mv >= Q1_EMPTY_MV => Q1At::Fed,

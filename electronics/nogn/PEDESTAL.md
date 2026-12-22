@@ -125,8 +125,9 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 
 **Decided by the coordinator, same day:**
 - **"Ok" first is the rule for the base,** and for the robot too if nerv can do it at port 5 without much work. Locked after gas, a burnt part or a hard knock: no pattern.
-- **10 ms hold-up: yes, if** audit accepts the 2.3 J and skul finds the room. How long port 5 waits is settled with nerv. A real short must still cut at once.
+- **Hold-up: yes, but nerv never waits.** Port 5 goes off at once when a seat contact opens and comes back by itself once the seat has been closed for about 1 ms. The capacitors bridge that gap. Several in a short time: loose plug, controlled sit.
 - **Chip for `Q78`:** only one with which a healthy head is surely accepted. An open `Q78` is to be found without a calibration per board if possible, otherwise at service.
+- **For a swap the coordinator now proposes a supply lead to Cam,** see "A supply lead". Capacitors only later. Sleep stays on the list, the first heads don't need it.
 - **Before the base is drawn:** one fault that hits both fuses, and the braking energy of the neck motors, both solved on paper.
 
 ### Second FET behind `Q44`: dead contacts
@@ -143,6 +144,7 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 | `Q78` open | its body diode carries the current: 0.6 to 0.8 V less behind it, up to 1.6 W | message. **Close to what the two readings can tell apart,** needs a calibration per board |
 
 - **Why not settled:** TI's sheet says about 3 mA can run back from the output into the chip when its input is dead but its supply isn't. While `Q44` is open that could cost `VWIDE` about 13 V in 40 ms **[C]**. `Q1Probe` allows 7 % and would refuse a healthy head. Its supply has to hang on the input side, or TI's extra parts against that leakage are needed, or another chip. **That comes before drawing.** The same leakage would shorten the test for a shorted `Q78`.
+- **`SW_MID`,** the point between the two FETs, gets 47k to ground. The cut in [SAFETY_LATCH.md](SAFETY_LATCH.md) measures there.
 - Without a store the check has to finish while `C890` still carries the latch chip, about a second.
 
 ### Hold-up for 10 ms, first heads without a store
@@ -159,9 +161,23 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 - **Not on the 12 V side:** there it takes over 10,000 µF, and the converter would have to fill them at its start.
 - **Inrush at port 5: under 60 mA.** They fill through 1 kΩ and are 90 % full after about 3 s. That path only closes after `Q1Probe` has said "good", otherwise it would look like a short. They give back through a diode.
 - **Contacts:** `Q78` keeps the charge away from them. Inside the head up to 2.3 J stay: running empties them to 10 V in about 40 ms, otherwise a resistor in over a minute.
-- **The price:** if `Q1` and `Q2` burn through, up to 2.3 J more go into them at once. **audit has to accept that.**
+- **The price:** if `Q1` and `Q2` burn through, up to 2.3 J more go into them at once. **audit accepts it for heads without a store,** it goes into bench row 127.
+- **They have to be empty before `Q1Probe` asks** (audit), otherwise "it holds" only shows the capacitors, and that would take over a minute. So 2.2 kΩ and a FET empty them whenever `Q44` is told to open: under 5 V after 8 s at worst. That's how long a new start then waits. FET stuck on: 1.5 W in the resistors, made for it. Before "good" they are never charged.
+- **Place (skul):** between the two cameras, 50 mm or more from the board. Close enough: the ceramics on `VWIDE` carry the first moment.
 - **The board has to sit still for 10 ms:** today `U32` opens 0.1 ms after the 48 V goes, and my rules ask about `Q1` again after every break, 1.5 s or more. `U32`'s filter, `EN`'s filter and the rule "48 V away" all have to wait about 12 ms, but only for a loose contact: told to open, `Q44` opens at once as today. When the 48 V comes back, `U32` limits the current to 2.2 to 2.8 A for under 0.3 ms.
-- **On the robot it doesn't help alone:** nerv switches port 5 off for good after a break of about 0.05 ms, today's seat filter included. **nerv would have to wait 10 ms as well.** On the desk base we decide that ourselves.
+- **On the robot it doesn't help alone:** nerv switches port 5 off for good after a break of about 0.05 ms, today's seat filter included. **Waiting is out** (audit, nerv): the power contacts would part under current, gryp counts on about 0.36 ms between seat and power. **Instead the port comes back by itself** (coordinator):
+
+| Gap, at 47 W | |
+|---|---|
+| contact open | up to about 2 ms |
+| seat steady | 1 ms |
+| port 5 back up, 40 V per ms (nerv, estimated) | 0.8 ms at 33 V, 1.2 ms at 48 V |
+| nerv's hardware switching on again | 0.5 ms assumed |
+| **Together** | **about 4.5 ms.** The capacitors give 6 ms at 33 V, 15 ms at 48 V |
+
+  With a nearly empty robot 1.5 ms are left over. A third capacitor would make it 9 ms.
+- **On my side `Q44` has to stay closed through the gap.** If it opens, `U32` needs about 40 ms to close it again (7 ms start delay, about 30 ms for the gate) and the bridge is useless. Today `V48F` has only 100 nF and is empty after about 1.5 ms **[C]**. **It needs about 2.2 µF, 100 V.** Then `U32` keeps its supply for 5 ms or more. Up to 4 mJ more into a short, nothing beside the 2.3 J.
+- **Only a power contact bounces, seat stays good:** port 5 stays on. Today it trips there because it has to refill the head's 16 µF. Behind `Q78` with the capacitors these are hardly empty, and `U32` limits the refill to 2.2 to 2.8 A.
 - **With hart's capacitors in, this isn't needed.** So it should be a part that can be left out.
 
 ### Sleeping during a swap: what has to change
@@ -183,11 +199,12 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 A head without a store is dark, so it can't say anything before it has power. **So it gets a little first:**
 
 1. Both seat contacts good: the base gives **24 V, 20 mA at most.** That's under the 28 V at which `Q44` may close, so nothing but the latch chip runs.
-2. `U36` reads its flash: no gas, no burnt part, no hard fall, not locked. Then it pulls `SEAT2` low for 2 ms, about 50 times a second.
+2. `U36` reads its flash: no gas, no burnt part, no hard fall, not locked. Then it pulls `SEAT2` low for 10 ms, 25 times a second. Not 2 ms: the seat filter would swallow that (nerv). The lock takes 20.
 3. **Only while that pattern comes, for 0.5 s, the base gives the full 48 V.** No pattern, a steady level, a broken or shorted wire: no power.
 
+- **Audit's conditions:** flash can't be read: silent. The base checks the rate too, so a bouncing contact isn't a pattern. The pattern ends before the 48 V come. Seats good before the 24 V.
 - Same idea as our wave for `RUN_OK`: a broken part can't fake a pattern.
-- **It would work for nerv too,** and answers "a dropped head must not start on another robot" for a head whose store is empty.
+- **On the robot I'd leave it out for now.** nerv's board gives 4 to 5 mA today, and two of the audit's rules are against more. **It gains little there:** a locked head keeps `Q44` open by itself with 48 V on, and a stuck `Q44` is found by the start test and cut in under half a second. Audit and coordinator decide.
 - **Hard knock stored: no pattern, so no power,** also without a store (coordinator). Who clears it, and how, is open: a dark head can't be cleared over its own computer.
 - **nerv needs one bit "hard fall stored" before it switches port 5 on** (nerv, through gryp). `U37` has no power then, unless the 24 V or the store feed it. With this pattern the head simply stays silent instead. **Charging never starts by itself with that mark;** it's locked in hardware anyway.
 - `U36`'s last free pin is already planned for the cut's start test. I think one pin can do both, not worked out.
@@ -195,12 +212,50 @@ A head without a store is dark, so it can't say anything before it has power. **
 ### Desk base: protection that survives any one fault
 
 - **Certified supply first:** by the standard it should stay at 60 V or less with one fault inside. **Not checked** for a real one.
-- **For each output two electronic fuses in series, TPS2660 class,** 60 V in use, 62 V limit, each with its own over-voltage and current limit **[D]**. One dead: the other still switches.
+- **For each output two electronic fuses in series, of two kinds** (audit: two TPS2660 aren't enough, one over-voltage kills both). First, towards the supply, one for 100 V: LM5069 with a 100 V FET, as on the head, off above about 56 V. Behind it the TPS2660, 60 V in use, 62 V limit **[D]**. **More than 62 V from the supply then stops at the first and never reaches the second.** One dead: the other still switches. Not worked out, how fast the first has to be is open.
 - **Limits:** head about 1.5 A, so 72 W. At a steady 48 V the limit can sit close, much closer than on the robot. Motors about 1.2 A. **So the 40 W mode doesn't go together with charging there.**
 - **Both are allowed only by hardware:** seats good, "ok" pattern, lock not set. A small chip may only test and light the lamp, it can't switch anything on by itself.
 - **At every start each fuse is opened once alone:** if the voltage behind it stays, it's broken, no power.
 - **Lock:** set by `SEAT1` low (gas), `SEAT2` low over 20 ms (stuck `Q44`) or a fuse that tripped. Set after every power-up of the base. Only the button clears it.
-- **Not solved:** energy from braking neck motors, and one fault that hits both fuses at once, such as over 62 V.
+- **Energy from braking neck motors:** Cam has picked two slim 24 V motors with their drivers in the neck (2026-12-22). A converter makes the 24 V there. **If it can't feed back, nothing reaches the base,** and the energy has to stay in the neck board. That's a requirement for that board, gryp's figures come.
+- **Not solved:** what the real supply does with a fault inside still has to be shown (audit).
+
+## A supply lead for swapping, instead of a store
+
+**The coordinator's proposal to Cam (2026-12-22), on paper only.** The lead is plugged into the head before it's lifted and pulled after it sits on its new neck. No cells, no capacitors, no sleep.
+
+**Where the 48 V come in**
+
+| | A: USB-C socket in the head | B: lead from the desk base, round sealed plug |
+|---|---|---|
+| To carry along | supply and cable | supply, cable and the base's box |
+| New in the head | socket, request chip, both fuses and the second input | only the second input |
+| "Ok" first | the supply gives 5 V until it's asked for 48 V. A locked head doesn't ask | the base's 24 V and pattern, as at the neck |
+| Cut within 1 s | the head opens the socket's CC wires and the supply switches off. From memory the standard allows it up to 0.65 s for that. With my 0.41 s **that's over 1 s** | `SEAT2` to ground, the base cuts after ms |
+| Limits | have to be built into the head | the base's, about 1.5 A |
+| Mix-ups | looks like the service socket beside it | fits nowhere else |
+| Rain | open contacts under a cover | sealed types exist, with a cap |
+
+**I'd take B:** no second set of protection in the head, and one circuit to test instead of two. Five contacts: 48 V, ground, `SEAT1`, `SEAT2`, `EN`. **Plug:** 48 V, 58 V at most, limit about 1.5 A. skul has 12 × 12 mm, 22 mm deep, in the underside beside the neck. M8 with five contacts is only sold for 30 V **[S]**, so no; with four it's 60 V and 4 A **[S]**, one contact short. Left: small push-pull plugs with five contacts, IP68, 5 to 6.5 A **[S]**. Voltage in use and outer size not read yet, **no part chosen.** **Two heads on one base,** one on the chuk and one on the lead: the seat resistors are then in parallel, outside the window, so it stays off.
+
+**Changing over without a break**
+
+1. Lead in. The base checks the seats, gives 24 V, hears "ok", gives 48 V.
+2. The head tests the lead's own two FETs and closes them. Both inputs are on now, the higher voltage carries.
+3. The head opens `Q44`. **There's no gap:** the lead's `Q78` conducts through its body diode at once. If the 12 V don't hold, `Q44` closes again and the message is "don't lift".
+4. nerv switches port 5 and 6 off. The head sees its own neck contacts fall under 5 V.
+5. **Only then "you can lift it now".** Without that message the head isn't lifted.
+6. Back the same way round: neck checked, neck carries, lead opened. The base goes off when it sees under 10 mA for 2 s, so the plug is dead when it's pulled.
+
+**Neither input can feed the other or the open neck contacts:** each has two FETs back to back, `Q44` and `Q78` and a second pair for the lead. **It takes two broken parts,** and step 4 finds them before anyone lifts the head. The lead's plug in the head is dead the same way while the head stands on the robot. The cut for a stuck `Q44` measures between the pair, so the lead's voltage behind it can't set it off.
+
+**The same for the lead:** its own cut circuit on the lead's `SEAT2`, the same lock, no charging, no plugging with 48 V on.
+
+**What it costs in the head:** two FETs, two driver chips, a second cut circuit, a plug, about 40 parts **[E]**. **`U36` has no free pins for a second input,** it needs a larger chip or a second one. That's the largest open point. Place for the plug: head's underside, left beside the neck opening, facing down (skul). A clip on the frame takes the pull.
+
+**Rain:** cap on a strap, sealed with the plug in or the cap on. Swapping only in the dry. A wet plug is dead until the head has said "ok".
+
+**What stays:** if the lead is torn out while the head is in the hand, it goes dark hard, without saving. So short, 2 to 3 m, and held against pulling. Neck motors are dead in the hand.
 
 ## Open risks
 
@@ -219,4 +274,5 @@ A head without a store is dark, so it can't say anything before it has power. **
 
 - [TPS26750, TI](https://www.ti.com/product/tps26750), [FSP240-A2AR3](https://www.fsp-ps.de/en/product/adapter/1729004950-1788.html), [240 W adapter, ETL named by the shop](https://www.newegg.com/p/16J-02CB-01YM1?item=9SIC7P6M9W6045), [price guide, not checked](https://electronics.alibaba.com/buyingguides/usb-c-240w-guide-what-you-actually-need)
 - [Orin NX data sheet, preliminary copy at Connect Tech](https://connecttech.com/ftp/pdf/jetson_orin_nx_datasheet.pdf), [idle, a user's reading](https://forums.developer.nvidia.com/t/orin-nx-se-hardware-engine-and-power-consumption/292675), [sleep and wake times, Orin Nano, a user's reading](https://forums.developer.nvidia.com/t/sleep-and-wakeup-latency/332242)
+- Plugs, search results only: [M8, Same Sky and others](https://docs.rs-online.com/8af7/A700000013654185.pdf), [M9 push-pull, RS Pro](https://int.rsdelivers.com/product/rs-pro/rs-pro-circular-connector-5-contacts-panel-mount/2406418), [JBX size 0, Souriau](https://www.eaton.com.cn/cn/zh-cn/skuPage.JBXHC0G05FPSDSR.html)
 - [DP83TC812, TI](https://www.ti.com/lit/ds/symlink/dp83tc812s-q1.pdf), USB2514B DS00001692E and LAN7800 DS00001992F, Microchip
