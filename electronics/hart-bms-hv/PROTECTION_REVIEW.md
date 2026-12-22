@@ -1431,24 +1431,61 @@ They share the FET type, but not the driver, clamp, supply filter or place on th
 
 In the loon, not simulated or built.
 
-- **If the upper transistor inside `U7` shorts, nothing stops it (found 2026-12-22, open).** The 5 V line rises to the pack's 50 V and stays there. By hand, `B_FUSED` at 50.4 V, coil from 47 µH down to 0.5 µH saturated:
+- **5 V cut-off, for `U7`'s upper transistor shorting (drawn 2026-12-22, not simulated, not placed).** Without it the 5 V line passes 6 V after 1 to 10 µs, reaches about 49 V after 1.5 ms and stays there. That takes the AFE, the processor and our own short-circuit trip with it. The circuit is nerv's, with values for this board:
 
-  | 5 V line | after |
+  | part | does | why not nerv's value |
+  |---|---|---|
+  | `F1` Bel 0685F1250-01 | opens the feed. 63 V DC, breaks 50 A at that voltage | same part |
+  | `R90` 2.2 Ω, pulse-proof 2512 | keeps the fault under 24 A at 58 V, half of what `F1` breaks | nerv's 1 Ω would allow 48 A here |
+  | `D40` SMBJ12A | holds `+5V_RAW` under 20 V until `F1` opens; sees the converter side only, never 58 V | same part |
+  | `U11` TPS259470A | opens at 5.30 to 5.48 V | same part and divider; limit 1 A, not 2 |
+  | `R143` 1 Ω behind it | holds the current back while `U11` opens | nerv has 50 mΩ, for 1 A of load. We need about 0.27 A, so more fits |
+  | capacitors | 5 × 22 µF ahead, 4 × 22 µF behind, all 25 V | nerv has 5 × 22 and 4 × 100 |
+  | `D41`, `Q37` | switch `U7` off above about 7.5 V if its feedback is lost | same idea |
+
+  **Highest 5 V, by hand: 5.44 V.** The weakest chips take 6 V: the AFE's `REGIN` and `U6`. Counted at 58 V, coil saturated to 0.5 µH, input capacitors full and 10 % over, only the over-voltage input acting.
+
+  | case | highest 5 V |
   |---|---|
-  | above 6 V, the most the AFE's `REGIN` takes | 1 to 10 µs |
-  | above 10 V, the rating of `C67`/`C68` | 2 to 28 µs |
-  | above 30 V | 0.06 to 0.2 ms |
-  | about 49 V | 1.5 ms, and stays |
+  | `U11` reacts in 2.4 µs, twice TI's typical. Capacitors ahead 40 µF, behind 24 µF, about a third of what's printed on them | 5.44 V |
+  | three times TI's typical, 3.6 µs, same capacitors | 5.83 V |
+  | its fast current trip works too (1 µs) | 5.33 V |
 
-  - The input capacitors make the first jump, up to about 110 A through the saturated coil. After that `R90` (4.7 Ω) lets up to 10.6 A through.
-  - **There's no clamp and no fuse of its own.** The main fuse is 100 A or more. It ends when `R90` or `U7` burns open: 530 W in a 1206 resistor if something on the 5 V line shorts.
-  - **Lost with one fault:** the AFE, the processor and probably the short-circuit trip, which is fed from the same line. What the FETs do then can't be predicted. **Left:** the backup overvoltage chip, which has its own supply from the cells and its own latch, and the main fuse.
-  - **Proposed, not drawn:** a switch rated 100 V between converter and 5 V line that opens above about 5.5 V in under 1 µs, plus a small fuse for 72 V DC or more ahead of `R90`. A clamp diode alone doesn't hold the line under 6 V.
-  - LV has the same question in small: if its regulator `U7` shorts, the 3.3 V line gets up to 12.6 V. Not worked out yet.
+  - **"With the maker's worst times" can't be met on paper:** TI gives 1.2 µs typical and no maximum. As for nerv, twice that is assumed and a bench test decides, before `U1` is fitted.
+  - **Hot and cold are only covered through the capacitor values assumed above.** audit has Samsung's curves for this capacitor; the table needs them.
+  - Lowest 5 V: about 4.6 V, `U6` wants 4.5.
+  - `R90` takes about 0.1 J in 0.1 ms while `F1` opens. The resistor type isn't chosen; its maker's pulse curve has to allow that.
+- **FETs off without 5 V, processor or AFE (drawn 2026-12-22, not simulated).** `Q39` holds `Q40` off for as long as +5V is there. Without it `R147` turns `Q40` on straight from the cells:
+  - **Discharge:** through `D42` it sets the latch of our own short-circuit trip, so the FETs stay off when the 5 V comes back.
+  - **Charge:** through `D43`, the way the overvoltage latch does it. No latch of its own.
+  - **5 V too high:** `Q38` does the same at once, at about 7.5 V ahead of the cut-off, while the 3.3 V is still up.
+  - **5 V fading:** it acts between about 3.4 and 1.7 V, 0.2 ms later.
+  - **A short in that state:** the FETs are off, so none flows. In between, for about 1 ms by hand while the 5 V fades below what our own trip needs, there's only the AFE's trip, which runs from the cells. That's not enough on its own for the FETs (see "our own hardware short trip"); then it's the main fuse.
+- **Start-up test, at every start with the FETs off** (firmware, none exists yet):
+  1. `CUT_TEST` high for 0.3 ms: `U11` has to open, so +5V drops by 0.2 to 0.4 V (by hand), read on `SUP_ADC`. No drop means `U11` or `R139` is shorted or `R138` is open: no start.
+  2. `SUP_TEST` high: the trip's latch has to set, `TRIP_SENSE_N` low. That proves `Q38`, `Q40` and `D42`.
+  3. Outputs off and read back, then clear the latch with `TRIP_RST`.
+  - **Not found by it, so on the list for checking by hand** (*proposed:* first power-up, every 3 months, after any 5 V fault): `Q39` shorted or `D43` / `R151` open, `D40` open, `Q37` dead. Bridge `D41` with the pack disarmed: the output has to go off and stay off.
+  - **The latch sets itself every time the cells are joined,** because the 5 V isn't up yet. It has to be clear before the pack is stored: set, it draws 90 µA.
+- **Cost in storage, calculated: about 0.09 mA more from the cells, 0.12 at most.** `U11` alone takes 0.43 mA on the 5 V side, 0.61 at most. That is 0.8 to 1.0 Ah a year. The converter idled at 0.01 to 0.025 mA before.
+- **If `U9` (5 V to 3.3 V) shorts,** the 3.3 V line gets 5 V. The processor (3.63 V) is lost; the AFE's lines and the short-circuit trip take it. The AFE's own watchdog opens both FET banks after 5 s, provided the firmware had set it.
+- **LV's `U7`, same question (worked out 2026-12-22, open): nothing stops it either.** The 3.3 V line goes to the pack's voltage less one diode, about 12.3 V. By hand:
+
+  | 3.3 V line | after |
+  |---|---|
+  | above 3.63 V, the processor's limit | under 1 µs: `C60` empties through the shorted part |
+  | above 6 V, the limit of the AFE's data lines | 0.07 to 0.17 ms |
+  | above 10 V | 0.4 to 1 ms |
+  | about 12 V | a few ms, and stays |
+
+  - **Lost:** the processor, most likely the flash, and the charger's logic pins (5.5 and 7 V). The AFE's `SDA`, `SCL` and `ALERT` go over 6 V through 4.7 and 10 kΩ.
+  - **What the FETs do:** the AFE has its own supply from the cells, so it doesn't lose power. If it survives its data lines, it still trips on a short, overcurrent and temperature, and its watchdog opens both FETs after 5 s. **If it doesn't survive, nobody can say: they may stay on.** Left then: `F1`, and the overvoltage chip with `F5`.
+  - **Heat:** `R59` lets 0.56 A through at most. If the processor shorts, `R59` takes up to 6.9 W in an 0805 and burns open.
+  - **Proposed, not drawn:** the same cut-off chip behind `U7`, opening at 3.43 to 3.55 V, with `C60` cut to 100 nF and 22 µF ahead of the chip. By hand the line then peaks at 3.58 V, only 0.05 V under the processor's limit. The AFE isn't touched any more, so its watchdog and trips do their job.
 - **`U7` LM5164**, 100 V buck, 5.0 V, 303 kHz. Feeds the AFE's `REGIN` (which makes 3.3 V) and the CAN part. Replaces `Q10`, which would have run about 2 W in a SOT-23.
-- **Input surge.** `R90` (4.7 Ω) with 4.4 µF is well damped against 1 µH of wiring (about 1 Ω would be enough), so plugging in shouldn't ring towards 100 V. `D21..D23` hold the cell side near 82 V. The part's limit is 100 V.
+- **Input surge.** `R90` (2.2 Ω) with 4.4 µF is damped against 1 µH of wiring (about 1 Ω would be enough), so plugging in shouldn't ring towards 100 V. `D21..D23` hold the cell side near 82 V. The part's limit is 100 V.
 - **`U5` ISO1042 and `U6` UCC12050** replace the ISOW1044 (2026-12-22): its 45 V between the CAN lines isn't enough if pack voltage gets on one, see `PACK_PLUG_CAN.md`. `U5` is 2.8 mm tall, `U6` 2.65.
-- **Storage.** The buck idles at 10.5 µA typical, 25 µA maximum, and stays on. The CAN supply `U6` would draw 0.1 mA even when disabled and about 50 mA when idle, so `Q17` cuts its supply until the MCU turns it on.
+- **Storage.** The buck idles at 10.5 µA typical, 25 µA maximum, and stays on. The 5 V cut-off adds about 90 µA (above). The CAN supply `U6` would draw 0.1 mA even when disabled and about 50 mA when idle, so `Q17` cuts its supply until the MCU turns it on.
 - **Isolation:** the `In1.Cu` plane still runs under `U5` and `U6`. It has to be cut back in the layout.
 
 ## Still planned, not in the loon

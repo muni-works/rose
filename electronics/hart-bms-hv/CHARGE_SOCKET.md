@@ -56,7 +56,7 @@ charger ── lead ── socket ── fuse ── switch board ── P+ / P�
 ## Where
 
 - **Chest front, just below nerv's board, from the middle to 28 mm left, 92 to 120 mm up** (rose): 28 × 28 mm, 30 mm deep, if Cam picks chest A. The pelvis has no room.
-- **The switch board has no place yet.** 25 × 35 mm doesn't fit. Proposed: long and narrow, in the lead, about 16 × 55 × 8 mm (a guess, nothing drawn).
+- **The switch board has a place on paper** (rose, 2026-12-22, rose#192, ±2 mm): upright just left of the charge socket, 55 × 16 × 8 mm, x 58..66, y 31..47, z 93..148. The size is our guess, nothing is drawn.
 - **The charge wires join in the pack's lead,** on the robot's side of the pack plug and not on nerv, so the pack can still be swapped. With their own fuse at that point.
 - Not near nerv's or the motors' angle sensors, because of the magnets.
 
@@ -125,11 +125,19 @@ Coordinator, 2026-12-22: nerv's CAN message "motors blocked" is accepted for thi
 
 **Bench:** plug in while armed, once with nerv's message blocked and once with a false one. The charge switch must stay off or go off both times.
 
-**The two inputs, agreed with nerv on paper:** two optocouplers on the switch board, one for the loop and one for the socket's voltage. Each conducts only while there's **no** charger.
-- **The common wire carries nerv's 3.3 V,** through a resistor and a diode, to both collectors. The emitters go to "loop free" and "voltage free". So a wire shorted to ground blocks arming too.
-- 0.3 mA per signal; nerv counts above about 2 V as free. Still to check on the part: at least 0.3 mA at the end of its life with 0.3 V at most across it, and under 0.02 mA of leakage when hot.
-- 3-pin JST GH, the common wire in the middle, so that the two signals can't easily touch. nerv compares both inputs with the pack's CAN message.
-- A robot without a charge socket gets a labelled bridge plug.
+**The two inputs, agreed with nerv on paper** (changed 2026-12-22 after audit: a crushed cable could have made both read "no charger"). Two outputs on the switch board, each conducting only while there's **no** charger:
+
+| path | while no charger is there | free on nerv |
+|---|---|---|
+| A, "loop free" | joins signal A to nerv's 3.3 V | high |
+| B, "voltage free" | joins signal B to nerv's GND | low |
+
+- If the two signal wires touch they have the same level, so at least one path blocks. A torn wire blocks too.
+- **Four wires, in this order: A, B, 3.3 V, GND.** The GND is nerv's, isolated from the pack's minus. JST GH with 5 pins, one empty: a 4-pin one would fit the stop button's socket.
+- **The two outputs sit in separate packages, and each has its own measurement,** with no shared part whose failure would switch both on (audit). audit checks it once it's drawn.
+- About 0.3 mA per signal. Still to check on the part: at least 0.3 mA at the end of its life with 0.3 V at most across it, and under 0.02 mA of leakage when hot. nerv's resistor values follow.
+- **Self-test:** both signals have to change every time a charger is plugged in, and match the pack's CAN message.
+- A robot without a charge socket gets a labelled bridge plug: A to 3.3 V, B to GND.
 - The switch board needs a little power from the pack for it, all the time.
 
 **CAN identifier proposed for "motors blocked": 0x378**, nerv to all packs, every 100 ms.
