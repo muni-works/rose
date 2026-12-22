@@ -239,7 +239,7 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
     5. The conditions above stay, `Q15`'s test included.
   - **nogn's third clamp, one of the three open, `Q1` shorted and `Q15` good (multisim, predicted; nogn, 2026-12-22):** our output reaches 20.67 V with our FETs off and 19.97 V with them on, over 19 V for at most 3.7 µs. Inside our 21 V and 50 µs. At most 24 A into the cells for microseconds.
     - **nogn's contact reaches 21.4 V,** over its 19 V limit for 2.2 µs. No objection from this side; the limit is the Coordinator's.
-    - **With our FETs off our own `C17` can keep the contact over 15 V past 0.4 ms.** Harmless for our parts, but "below 15 V within 1 ms" isn't shown for that case. Needs a longer run.
+    - **With our FETs off our own `C17` can keep the contact over 15 V past 0.4 ms.** Harmless for our parts, but "below 15 V within 1 ms" isn't shown for that case. **New run (multisim, by way of nogn, 2026-12-22):** with nogn's board nearly off the contact stays at 15.5 to 17.4 V for more than 1.5 ms, about 3 mJ, nothing feeds it. No objection from this side for any length of time. Whether it's under 15 V within the exception's 5 ms isn't shown yet; longer goes to the Coordinator.
   - **What our output allows, FETs off** (loon, with J3 as drawn; from the sheets, by hand):
 
     | Part | Allowed upwards | Remark |
