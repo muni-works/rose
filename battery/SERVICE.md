@@ -66,7 +66,7 @@ The limits in 9 and 10 are calculated by hand. The first board sets the real one
 Decided by the Coordinator, 2026-12-22.
 
 - **The pack stores it as "partial", with the missing steps by number.** The robot's panel or computer shows that at every start.
-- **Only for tests in the overhead support, with somebody present. Never walking freely.** The pack can't know whether the robot hangs in the support. If the robot can't tell either, a person confirms it at every start.
+- **Only for tests in the overhead support, with somebody present. Never walking freely.** The pack can't know whether the robot hangs in the support. The robot can't tell either (nerv, 2026-12-22), so a person confirms it at every start and nerv never stores that. No confirmation: it stays seated.
 - **It lasts 1 month,** not 3, because less was checked. Warning from 7 days before *(proposed)*. A crash, water and so on end it at once, as with the complete one. Without a valid date: the same 10 starts or 20 hours. In all, a third of the complete one's: 50 starts or 67 hours *(proposed)*.
 - **Every step that can be done is done each time.** Only steps that can't be done on that board may be missing: step 9 on the body pack, step 10 on the head pack. A step that failed is never "missing".
 - **It ends for good with the boards that have pads:** from then on only the complete service counts. **A board without pads never gets a complete one,** so it never walks freely. The program knows the board's version and can't be told otherwise.
@@ -77,7 +77,11 @@ Decided by the Coordinator, 2026-12-22.
 
 - Until then the head runs without a pack: nothing at the pack's contact, supply only through nogn's board. **Proposed, nogn to confirm: first a current-limited bench supply at the neck's input,** through the keyed lead, because it limits what a fault can do. The body's supply over the neck only once that has gone well.
 - **Without a pack the head has no buffer.** Every break of the 48 V, also a short one in the neck contact, takes its computer down at once, in the middle of whatever it does. Nothing gets saved, and a crash at that moment may go unreported: then it counts as one.
-- **So the robot has to sit down, or drop into the support, without the head.** nerv has to do that alone. *Not confirmed by nerv yet, and until it is tested the robot hangs in the support so that its legs carry nothing.*
+- **So the robot has to sit down, or drop into the support, without the head.** **That isn't covered yet, so the robot hangs in the support and its legs carry nothing** (nerv agrees, 2026-12-22). No nerv board has been built and none of this is programmed or tested. Planned:
+  - Head silent, legs with power: nerv reacts after 50 ms and sits by itself, but only with the feet side by side and the body upright. From a half step, on one leg, with a limp leg or without its tilt sensor it only damps, **and then the robot falls.**
+  - While getting up it goes back down the same way (rose, simulated: 176 of 180 end sitting, none falls). "Arm blocked" doesn't count once the head is silent.
+  - It stays stopped until a person enables it again, also when the head comes back.
+  - **All 48 V gone: motors off. Only the support holds the robot.**
 - nogn's rule "no pack, no walking" stays as it is.
 
 ## Cells
