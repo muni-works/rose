@@ -18,7 +18,7 @@ fn soa(t: f64, v: f64) -> f64 {
 
 fn main() {
     let a: BTreeMap<String, String> = std::env::args().skip(1).map(|x| { let (k, v) = x.split_once('=').expect("name=value"); (k.into(), v.into()) }).collect();
-    let known = ["run", "vin", "lp", "rp", "c1", "tvs", "vbr", "dr", "vz", "rz", "vt1", "vt2", "tj", "tz", "choke", "ltol", "trip", "tau", "td", "rs", "rh", "vh", "th", "fwv", "fw", "lfw", "cuta", "cutus", "plugus", "gck", "gckr", "gckn", "srcc", "srcl", "load", "wait", "r6", "u2", "bolt", "lbus", "cbus", "esr", "resr", "span", "h", "trace", "strike", "dz", "lclamp", "holdoff", "amp", "khz", "mid", "one", "fast", "u2trip", "u2tau", "u2d", "cp", "limb", "ptrip", "pwait", "trip2", "td2", "vh2", "ks", "rg", "gopen", "zf", "stuck", "cm", "resrm", "regen", "far", "lfar", "rdn", "snub", "snubr", "snubl", "sd", "sg", "rsg", "gres", "zp", "b0", "lsh", "rsh", "rgs", "gfloat", "long", "cdist", "sdist", "nhmm", "cpkg", "spkg", "pnp", "bf", "rpc"];
+    let known = ["run", "vin", "lp", "rp", "c1", "tvs", "vbr", "dr", "vz", "rz", "vt1", "vt2", "tj", "tz", "choke", "ltol", "trip", "tau", "td", "rs", "rh", "vh", "th", "fwv", "fw", "lfw", "cuta", "cutus", "plugus", "gck", "gckr", "gckn", "gckx", "gearly", "rbs", "rbb", "rbbx", "srcc", "srcl", "load", "wait", "r6", "u2", "bolt", "lbus", "cbus", "esr", "resr", "span", "h", "trace", "strike", "dz", "lclamp", "holdoff", "amp", "khz", "mid", "one", "fast", "u2trip", "u2tau", "u2d", "cp", "limb", "ptrip", "pwait", "trip2", "td2", "vh2", "ks", "rg", "gopen", "zf", "stuck", "cm", "resrm", "regen", "far", "lfar", "rdn", "snub", "snubr", "snubl", "sd", "sg", "rsg", "gres", "zp", "b0", "lsh", "rsh", "rgs", "gfloat", "long", "cdist", "sdist", "nhmm", "cpkg", "spkg", "pnp", "bf", "rpc"];
     for k in a.keys() { assert!(known.contains(&k.as_str()), "unknown option {k}"); }
     let n = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap());
     let run = a.get("run").map_or("short", |s| s.as_str()); assert!(["short", "close", "after", "ripple", "stuck", "start", "brake", "stop", "cut", "plug"].contains(&run), "run={run}"); let after = run == "after" || run == "start"; let ripple = run == "ripple" || run == "brake" || run == "stuck"; let close = run == "close" || after;
@@ -45,14 +45,14 @@ fn main() {
     // rsh= mohm: both shunts, one behind the other.
     let sh = k.add(Device::Resistor { p: vin, n: vs, r: n("rsh", 1.0) * 1e-3 });
     // one=1: the second transistor is open, only vt1= carries current.
-    let mut left = None; let mut fets = vec![]; let mut pads = vec![]; let one = n("one", 0.0) > 0.0; let warm = 1.0 + 0.006 * (tj - 25.0);
+    let mut left = None; let mut fets = vec![]; let mut pads = vec![]; let mut pnps: Vec<[usize; 2]> = vec![]; let one = n("one", 0.0) > 0.0; let warm = 1.0 + 0.006 * (tj - 25.0);
     for vt in [n("vt1", 2.2), n("vt2", 3.8)] {
         let (gi, di, rg, gt) = (k.node(), k.node(), k.node(), k.node());
         // pnp=1: a BC857C at each pad (emitter pad, collector source, base on the shared line), 1 M from base to source, a diode from the line to the pad. bf= gain, rpc= ohm in its collector: a stand-in for its gain falling away, 40 lets about 0.25 A through (sheet: 0.2 A peak). With gopen= the line to that transistor breaks at the moment of the short. pnp=2: the same, but that PNP is open.
-        let pnp = n("pnp", 0.0); if pnp > 0.0 { let (ln, dk) = (k.node(), k.node()); let own = n("gopen", 0.0) as usize == fets.len() + 1; let l = k.add(Device::Resistor { p: g, n: ln, r: 1e-3 }); if own { left = Some(l); }
+        let pnp = n("pnp", 0.0); if pnp > 0.0 { let (ln, dk) = (k.node(), k.node()); let own = n("gopen", 0.0) as usize == fets.len() + 1; let early = own && n("gearly", 0.0) > 0.0; let l = k.add(Device::Resistor { p: g, n: ln, r: if early { 1e10 } else { 1e-3 } }); if own { left = Some(l); }
             k.add(Device::Resistor { p: ln, n: dk, r: n("rg", 2.2) }); k.add(Device::Power(PowerDevice::Clamp { a: dk, k: rg, model: ClampModel::rectifier(0.65 - 2e-3 * (tj - 25.0), 1.0) }));
-            k.add(Device::Resistor { p: ln, n: src, r: 1e6 }); k.add(Device::Capacitor { p: rg, n: ln, c: 10e-12 }); k.add(Device::Capacitor { p: ln, n: src, c: 5e-12 });
-            if pnp < 2.0 || !own { let cc = k.node(); k.add(Device::Resistor { p: cc, n: src, r: n("rpc", 40.0) }); k.add(Device::Bjt { c: cc, b: ln, e: rg, model: BjtModel { is: 2e-14 * ((tj - 25.0) / 12.0).exp(), beta_f: n("bf", 250.0), beta_r: 4.0, polarity: Polarity::P } }); } } else {
+            k.add(Device::Resistor { p: ln, n: src, r: n("rbs", 1000.0) * 1e3 }); k.add(Device::Capacitor { p: rg, n: ln, c: 10e-12 }); k.add(Device::Capacitor { p: ln, n: src, c: 5e-12 });
+            if pnp < 2.0 || !own { let cc = k.node(); k.add(Device::Resistor { p: cc, n: src, r: n("rpc", 40.0) }); let (em, ba) = (k.node(), k.node()); pnps.push([k.add(Device::VSource { p: rg, n: em, v: 0.0 }), { let bb = k.node(); k.add(Device::Resistor { p: bb, n: ln, r: if n("rbbx", 0.0) as usize == fets.len() + 1 { 1e9 } else { n("rbb", 1e-3) } }); k.add(Device::VSource { p: ba, n: bb, v: 0.0 }) }]); k.add(Device::Bjt { c: cc, b: ba, e: em, model: BjtModel { is: 2e-14 * ((tj - 25.0) / 12.0).exp(), beta_f: n("bf", 250.0), beta_r: 4.0, polarity: Polarity::P } }); } } else {
         k.add(Device::Resistor { p: g, n: rg, r: if n("gopen", 0.0) as usize == fets.len() + 1 { 1e8 } else { n("rg", 2.2) } }); }
         // gfloat=1 with gopen=: the joint at the gate itself is gone, so neither strike, hold nor Zener reach it.
         let lost = n("gfloat", 0.0) > 0.0 && n("gopen", 0.0) as usize == fets.len() + 1;
@@ -71,8 +71,11 @@ fn main() {
     // zp=1: a 15 V Zener of its own from every transistor's pad to the source, instead of the common one (set dz=0 with it).
     if n("zp", 0.0) > 0.0 { for &p in &pads { k.add(Device::Power(PowerDevice::Clamp { a: src, k: p, model: ClampModel { v_br: 15.0, i_test: 5e-3, r_br: 3.0, v_f0: 0.7, r_f: 0.1 } })); } }
     // gck= V: a Zener and a diode from ground to every gate pad: when the source swings below ground, the pad stays at -gck and the transistor itself catches the source. gckr= ohm in series.
+    // rbb= ohm in series with each PNP's base, rbbx= 1 or 2: that one is open.
+    // rbs= kohm from each PNP's base to the source.
+    // gckx= 1 or 2: that pad's Zener is shorted, only its diode is left. gearly=1 with gopen= and pnp=1: the line broke long before, that gate starts empty.
     // gckn= how many pads have one (all by default): 1 = one of them cracked.
-    let gcks: Vec<usize> = if n("gck", 0.0) > 0.0 { pads.iter().take(n("gckn", 9.0) as usize).map(|&p| k.add(Device::Power(PowerDevice::Clamp { a: p, k: 0, model: ClampModel { v_br: n("gck", 0.0) + 0.7, i_test: 5e-3, r_br: n("gckr", 1.0) + 1.0, v_f0: 1e6, r_f: 1.0 } }))).collect() } else { vec![] }; let mut gcki = 0.0f64;
+    let gcks: Vec<usize> = if n("gck", 0.0) > 0.0 { pads.iter().take(n("gckn", 9.0) as usize).enumerate().map(|(i, &p)| k.add(Device::Power(PowerDevice::Clamp { a: p, k: 0, model: ClampModel { v_br: if n("gckx", 0.0) as usize == i + 1 { 0.7 } else { n("gck", 0.0) + 0.7 }, i_test: 5e-3, r_br: n("gckr", 1.0) + 1.0, v_f0: 1e6, r_f: 1.0 } }))).collect() } else { vec![] }; let mut gcki = 0.0f64;
     // srcc= uF ceramic from the source to ground, srcl= nH in series, 5 mohm.
     let srcc = if n("srcc", 0.0) > 0.0 { let (x, y) = (k.node(), k.node()); k.add(Device::Inductor { p: src, n: x, l: n("srcl", 1.5) * 1e-9 }); k.add(Device::Resistor { p: x, n: y, r: 5e-3 }); Some(k.add(Device::Power(PowerDevice::Mlcc { p: y, n: 0, model: MlccModel { c0: n("srcc", 0.0) * 1e-6, c_inf: 0.25e-6 * n("srcc", 0.0), v_half: 40.0 } }))) } else { None };
     // D72 with its series diode, drain to gate; the 15 V Zener gate to source, both directions.
@@ -133,7 +136,7 @@ fn main() {
     if stuck == "hold" { held[0] = true; e.set_value(holds[0], 1.0); e.mark_discontinuity(); }
     let (mut pk, mut pi, mut psrc, mut pb, mut idz, mut ed, mut ef, mut pf, mut relit, mut wf, mut gmax) = (0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0, 0.0, 0.0f64, 0.0f64, 0.0f64, 0.0f64);
     let mut pe = vec![(0.0f64, 0.0f64); each.len()]; let mut ps = vec![(0.0f64, 0.0f64); strs.len()];
-    let mut q = [[0.0f64; 5]; 2]; let mut fo = [[0.0f64; 5]; 2]; let mut log: Vec<(f64, [(f64, f64); 2])> = vec![]; let every = n("trace", 0.0) * 1e-6; let mut nx = 0.0;
+    let mut q = [[0.0f64; 5]; 2]; let mut fo = [[0.0f64; 5]; 2]; let mut pi_ = [[(0.0f64, 0.0f64, 0.0f64); 2]; 2]; let (mut car, mut pre, mut vg0) = ([0.0f64; 2], [0.0f64; 2], [-99f64; 2]); let mut log: Vec<(f64, [(f64, f64); 2])> = vec![]; let every = n("trace", 0.0) * 1e-6; let mut nx = 0.0;
     // run=ripple: the load jumps between two values, amp= A apart, khz=, half the time each. mid=1: load= is the average, else the lower value.
     let (amp, half, lo) = (n("amp", 57.0), 0.5e-3 / n("khz", 20.0), load - if n("mid", 0.0) > 0.0 { n("amp", 57.0) / 2.0 } else { 0.0 }); let mut iold = load; let (mut high, mut fm, mut shorted) = (false, 0.0f64, !after);
     while t < n("span", if ripple { 600.0 } else { 80.0 }) * 1e-6 {
@@ -172,8 +175,8 @@ fn main() {
         pk = pk.max(v[vin]); pi = pi.max(i); psrc = psrc.min(v[src]); pb = pb.max(v[bus]); idz = idz.max(-c[dz]); let wd = (-c[d1] * v[kd]).max(0.0); ed += wd * h; wf = wf.max(wd);
         if let Some(d) = dfw { pf = pf.max(c[d]); ef += (c[d] * -v[fa]).max(0.0) * h; }
         for (y, d) in pe.iter_mut().zip(&each) { let i = (-c[*d]).max(0.0); y.0 = y.0.max(i); y.1 += i * h; } for (y, d) in ps.iter_mut().zip(&strs) { let i = c[*d].max(0.0); y.0 = y.0.max(i); y.1 += i * h; }
-        let (mut now, mut tot) = ([(0.0, 0.0); 2], 0.0);
-        for j in 0..2 { let (ch, av, heat, di, gi) = fets[j]; let (ic, ia, vd) = (c[ch], -c[av], v[di] - v[src]); let w = (vd * (ic + ia)).max(0.0); tot += ic; gmax = gmax.max((v[gi] - v[src]).abs());
+        let (mut now, mut tot) = ([(0.0, 0.0); 2], 0.0); for (j, p) in pnps.iter().enumerate() { for q in 0..2 { let i = c[p[q]].abs(); let m = &mut pi_[j][q]; m.0 = m.0.max(i); if i > 0.2 { m.1 += h; } m.2 += i * h; } } let vgs = [0, 1].map(|j: usize| v[fets[j].4] - v[src]);
+        for j in 0..2 { let (ch, av, heat, di, gi) = fets[j]; let (ic, ia, vd) = (c[ch], -c[av], v[di] - v[src]); let w = (vd * (ic + ia)).max(0.0); tot += ic; if struck.is_none() { pre[j] = pre[j].max(ic); vg0[j] = vg0[j].max(vgs[j]); } else if ic > 5.0 { car[j] += h; } gmax = gmax.max((v[gi] - v[src]).abs());
             q[j][2] += if vd > 5.0 { w * h } else { 0.0 }; q[j][0] = q[j][0].max(ic + ia); q[j][1] = q[j][1].max(vd); if vd > 5.0 { q[j][3] += ia.max(0.0) * vd * h; } now[j] = (log.last().map_or(0.0, |l| l.1[j].0) + w * h, vd);
             let mut r = 0.0; for (x, (rr, tau)) in fo[j].iter_mut().zip(ZTH) { *x += h * (w * rr - *x) / tau; r += *x; } q[j][4] = q[j][4].max(r); en[j] += w * h; for (d, lim) in dead[j].iter_mut().zip([175.0, 300.0]) { if d.is_none() && tj + r > lim { *d = Some((t, en[j], ic)); } } if long && j == 1 && every > 0.0 && t + h >= nx { println!("      energy {:.3} {:.3} J, rise {:.0} {:.0} C, VDS {:.1} V", en[0], en[1], q[0][4], q[1][4], vd); } e.set_value(heat, 6e-3 * r); }
         log.push((t, now));
@@ -182,6 +185,8 @@ fn main() {
         if every > 0.0 && t >= nx { nx = t + every; println!("   {:7.3} us  shunt {i:6.1}  filt {f:6.1}  VIN {:5.1}  src {:6.1}  G-S {:6.2}  choke {:6.1}  bus {:5.1}  Q {:5.1} {:5.1}  D72 {:.2} hold {held:?}", t * 1e6, v[vin], v[src], v[g] - v[src], c[lk], v[bus], c[fets[0].0], c[fets[1].0], -c[dz]); }
         if !long && gone.is_some_and(|x| t > x + 15e-6) && c[l1].abs() < 5.0 { break }
     }
+    for (j, _) in pnps.iter().enumerate() { let (e, b) = (pi_[j][0], pi_[j][1]); println!("  PNP {}: emitter {:.2} A peak, {:.2} us over 0.2 A, {:.0} nC; base {:.2} A peak, {:.2} us over 0.2 A, {:.0} nC", j + 1, e.0, e.1 * 1e6, e.2 * 1e9, b.0, b.1 * 1e6, b.2 * 1e9); }
+    println!("  Q2/Q3: carries over 5 A for {:.2}/{:.2} us after the strike; before it at most {:.0}/{:.0} A, gate-source at most {:.2}/{:.2} V", car[0] * 1e6, car[1] * 1e6, pre[0], pre[1], vg0[0], vg0[1]);
     if long { for j in 0..2 { println!("  Q{}: {:.3} J in all; 175 C {:?}, 300 C {:?} (s, J, A)", j + 2, en[j], dead[j][0], dead[j][1]); } }
     let m = log.len(); let stride = (m / 500).max(1); let mut out = String::new();
     for (j, y) in q.iter().enumerate() {
