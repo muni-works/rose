@@ -53,7 +53,7 @@ type Setting = (u16, u16, usize);
 /// Every BQ76952 setting this firmware relies on (addresses: SLUUBY2B Table 13-37).
 /// Discharge levels are for the 2 mOhm shunt and the head pack; the parked 2S pack's still need their own review.
 /// A trip latches: SCD clears itself after 5 s and OCD after 3 s, but their latches (SCDL, OCDL) hold the FETs off.
-const fn settings(p: &PackProfile) -> [Setting; 51] {
+const fn settings(p: &PackProfile) -> [Setting; 52] {
     // The chip is left calibrated for 1 mOhm, so it reads twice the real current.
     let ocd3 = if p.max_discharge_ma > 16_384 { -32_768 } else { -2 * p.max_discharge_ma };
     [
@@ -75,7 +75,8 @@ const fn settings(p: &PackProfile) -> [Setting; 51] {
         (0x9295, 1, 1),                 // SCDL: latch on the first trip
         (0x9296, 6, 1),                 // SCDL counter, s: above SCD's 5 s recovery. The button takes this long to act
         (0x9269, 0xE4, 1),              // DSG FET opens on SCD, OCD, CUV
-        (0x923F, CELL_REFUSE_MV, 2),    // the chip shuts itself down 1 s after a cell falls below this
+        (0x923F, CELL_REFUSE_MV, 2),    // the chip shuts itself down when a cell stays below this...
+        (0x9243, 30, 1),                // ... for this long, s: the firmware has to confirm a dead cell first
         (0x9304, p.vcell_mode_mask, 2), // VCell Mode
         (0x92FD, 0x07, 1),              // TS1: thermistor, cell temperature
         (0x92FF, 0x0F, 1),              // TS3: thermistor, FET temperature
@@ -122,6 +123,8 @@ const READY_TRIES: usize = 1000;
 pub struct AfeReading {
     /// Active cell voltages in mV (`[c1, c2, c3]`; `c3 == 0` on 2S `mini`).
     pub cell_mv: [u16; 3],
+    /// The whole stack, measured separately, in mV.
+    pub stack_mv: u16,
     /// Signed CC2 current in mA (positive = charge, negative = discharge; 2 mOhm shunt -> 0.5 mA/LSB scaling).
     pub pack_ma: i32,
     /// `[middle_cell_ntc_dc, mosfet_ntc_dc]` in 0.1 degC.
@@ -317,6 +320,10 @@ impl Bq76952 {
             (self.read_u16(bus, cmd::CELL16_VOLTAGE)?, 0)
         };
 
+        // A cell driven backwards reads negative. That's a flat cell, not one at 65 V.
+        let cell_mv = [c1, c2, c3].map(|c| (c as i16).max(0) as u16);
+        let stack_mv = self.read_u16(bus, cmd::STACK_VOLTAGE)?.saturating_mul(10); // factory unit: 10 mV
+
         // BQ76952 CC2 default userA = 1 mA with 1 mOhm; on our 2 mOhm Kelvin shunt, 1 LSB = 0.5 mA.
         let cc2_raw = self.read_u16(bus, cmd::CC2_CURRENT)? as i16;
         let pack_ma = (cc2_raw as i32) / 2;
@@ -334,7 +341,8 @@ impl Bq76952 {
         let faults = decode_safety_status(sa, sb, sc);
 
         Ok(AfeReading {
-            cell_mv: [c1, c2, c3],
+            cell_mv,
+            stack_mv,
             pack_ma,
             temp_dc,
             die_dc,

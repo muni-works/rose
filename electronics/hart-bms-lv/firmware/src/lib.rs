@@ -42,6 +42,8 @@ impl FaultFlags {
     /// Switched off by heat or a broken sensor, and still off until a person presses the button.
     /// `OTP` only means too hot to charge.
     pub const OTD: Self = Self(1 << 12);
+    /// A cell went flat below 2.0 V: off for good, replace the pack. The button doesn't clear it.
+    pub const DEAD_CELL: Self = Self(1 << 13);
 
     #[inline]
     pub const fn is_empty(self) -> bool {
