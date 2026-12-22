@@ -736,3 +736,5 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 - **Lid 76 x 22 standing 5 mm off the shell:** slot of 8.9 cm2 all round. It looks like a spoiler, not good. A rim of 15 mm would be worse.
 - Better for the look: a flush cover with a fine seam like the side covers. A flat hand can close that one. hart has to say.
 - **gryp's change (`07903217`):** ring 4 mm proud, chest skin and base top end at -4, base 29 high plus ring, ring r 35, hole in the chest 77 across. No round board below: driver boards stand upright in front of and behind the clutch, up to +67. They stay inside the 26 x 52 post, so nothing changes outside.
+- **Bridge capacitors (nogn):** the reserve places at the front (x 19..35, y +-28..44, z 70..95) are free again. nogn suggests dropping the capacitors, the coordinator decides. If they stay, all three go in the empty battery chamber, 80 to 100 mm of wire is all right.
+- **10 to 15 mF on the 12 V side (nogn, for the time with a battery):** 10 or more flat capacitors of about 7 x 4 x 3 mm. nogn tries to fit them on the head's own boards. No space set aside, nothing chosen.
