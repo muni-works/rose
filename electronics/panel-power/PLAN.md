@@ -22,6 +22,8 @@ Nothing is drawn or ordered. **The Loon source waits until the choice below is m
 1. rose finds a place for 53 x 34 x 26.5 mm in a metal tray. The old place is only 13 mm deep, but it's open again anyway.
 2. There's a heat cut rated for our voltage. Otherwise audit says whether something smaller does it, for example only the thyristor with one pair of sensors on the case. The potting spreads the heat, so far fewer sensors should be needed; that isn't calculated.
 
+**audit's front timer (below) helps here too:** set to about 0.22 A right behind the fuse, it would end everything above about 14 W, also inside the finished module. **The rest, up to 14 W, still needs a heat cut:** the maker names 3.1 K/W for the case, but its own derating curve looks more like 17 (by hand), and that would be over 200 K. Where timer and heat cut would sit, on nerv or on a small board in the tray, is open. So the finished module wouldn't be quite as free of our own parts as the table says.
+
 If either fails, our own board stays, in a closed metal tray with a mineral sheet towards the plastic (coordinator). Everything below describes that board.
 
 **Open for both: the plastic.** rose allows at most 70 °C for good and 80 °C for a minute (softest candidate, PETG; the material isn't chosen). **rose's own guess for the chest's air with both blowers dead is 85 to 95 °C. That's already above it,** without any fault in this supply.
@@ -63,15 +65,15 @@ At `F4`'s tap, from nerv (`30621fa7`), by hand and simulation, not measured:
 - **What it doesn't solve:** its sheet names no overvoltage protection at the output. If its regulation fails, the 5 V could rise. So a crowbar and a cut-off stay behind it.
 - **Why not the TEN 8-4811WI,** which has its own output limit (6.2 V typical): 31.8 x 20.3 mm. With the rest that's about 950 mm² or more, too much for one side of 34 x 34. Its 100 V surge is also only allowed for 0.1 s.
 
-Order of parts: fuse and 10 ohm on nerv → cable → SMCJ58A, 2.2 uF, bleed, two thyristors → current timer → module → crowbar → cut-off → panel limiter → panel.
+Order of parts: fuse and 10 ohm on nerv → cable → **current timer** → SMCJ58A, 2.2 uF, bleed, two thyristors → module → crowbar → cut-off → panel limiter → panel.
 
 ## Protection
 
 | Fault | What handles it |
 |---|---|
 | Short on the 48 V cable or at this board's input | **`F4` 0.5 A, 100 V DC or more** (part open, nerv) instead of 1.25 A, **`R339` 10 ohm** instead of 1, flameproof, both on nerv (audit). About 5 A flow in a short |
-| Bad part drawing more than about 0.25 A | **Current timer:** after about 0.3 s it fires a thyristor, which shorts the board's own input. `F4` opens |
-| Bad part drawing less, or one ahead of the timer | **Heat sensors** at 110 °C fire a thyristor the same way |
+| Bad part drawing more than about 0.22 A | **Current timer:** after about 0.3 s it fires a thyristor, which shorts the board's own input. `F4` opens |
+| Bad part drawing less | **Heat sensors** at 110 °C fire a thyristor the same way |
 | Module puts out too much | **Crowbar** shorts the output at about 7 to 8 V, so the module goes into its permitted short. Behind it the cut-off at 5.30 to 5.48 V. The module may restart and the crowbar fire again, so capacitors ahead of the cut-off take 16 V or more. No 12 V clamp: it would burn at 10 W for good (audit) |
 | Short or overload on the panel side | **TPS2553-1**, 0.53 to 0.66 A. Off after 3 to 11 ms, stays off until its supply has been gone (audit confirmed) |
 | 48 V minus broken | Module goes off, no way back through the panel, because the two minuses don't meet here |
@@ -91,16 +93,22 @@ Between 0.5 and 1 A the fuse may never open: 25 to 50 W for good. So the board m
 |---|---|---|
 | Parts ahead of it covered | no | **yes, all on this board** |
 | Works with one own part failed | **no:** a shorted transistor or dead chip, and nothing cuts | **yes, with two separate channels** |
-| Lowest limit | 0.485 to 0.615 A, about 36 W | about 0.25 A by the timer, about 14 W |
+| Lowest limit | 0.485 to 0.615 A, about 36 W | about 0.22 A by the timer, about 14 W |
 | Small parts, estimated | about 25, and about twice that for two channels | about 35 with both channels and the timer |
 
 **Chosen: thyristor and fuse.**
 
 - **Two heat channels, A and B,** each with its own supply from the 48 V side, its own sensors, transistor, thyristor and series resistor. One dead part leaves the other channel. Sensor: TI TMP390, 110 °C, within 2.5 by its sheet. Thyristor: ST TS420-600B, 600 V, 4 A.
-- **Current timer** on channel A's thyristor: about 2.7 ohm and a 150 V transistor. It acts from about 0.18 A (95 °C) to 0.28 A (-20 °C), by hand. Normal use needs at most 0.14 A at 30 V. 0.3 s is much longer than a start (30 ms typical).
+- **Current timer, right behind the 48 V plug** (audit), ahead of clamp, 2.2 uF, bleed and thyristors: a shunt of 1 ohm or less and **a comparator with a reference,** about 0.22 A within 10 %, hot and cold, for 0.3 s. It fires channel A. Its own supply comes from the 48 V. The 2.7 ohm and single transistor planned before could have tripped from 0.12 A when hot. Need at 30 V (audit): 0.07 A normal, 0.10 with both blowers stuck, 0.13 at the panel limiter's top.
+  - Its input has to take about 5 A when plugging in.
+  - It also opens the fuse when the brake board is dead and the clamp carries current for longer than 0.3 s. That's wanted.
+  - Trip current at 30 V with 1 ohm: about 1.73 A. Bel's 0.2 s hold from 1.5 A. Check again with the new fuse.
+- **The two channels share only** the plug, `F4`, `R339` and the 2.2 uF. No common supply, no common gate line.
+- **TMP390:** version A2 (within 2.5 °C from 2.5 V up; A3 only 3.5). 6 V at most on its supply, so its voltage has to stay limited at 94 V, also with one part there failed. What it does with a broken setting resistor isn't clear from TI's sheet: trip test.
+- **Thyristor:** ST's 5 V/us hold only with 220 ohm from gate to cathode. Check that the gate drive still fires it at -20 °C with that. The 4.7 ohm in series: pulse-proof, up to about 60 W until the fuse is open.
 - **Without the timer** (its part failed) both heat channels still work.
 
-**How fast, by a small heat model** (board 34 x 37 mm, copper on 60 % of both sides, still air, sensor at 112.5 °C; rough, not checked by anyone):
+**How fast, by a small heat model** (board 34 x 37 mm, copper on 60 % of both sides, still air, sensor at 112.5 °C, **timer still in its old place**). Rough. audit's own simple model gives similar values, up to about 1,000 °C at the far corner with cut-up copper:
 
 | Fault | Time to the cut, air 20 / 85 °C | Hottest spot by then |
 |---|---|---|
@@ -109,18 +117,20 @@ Between 0.5 and 1 A the fuse may never open: 25 to 50 W for good. So the board m
 | Module, 14.5 W, sensor right under it | 71 / 24 s | about 160 / 145 °C |
 | **Far corner, 14.5 W, no sensor near** | 74 / 32 s | **about 850 / 800 °C: not acceptable** |
 
+- **600 to 750 °C at the input isn't acceptable (audit). With the timer in front** 50 W there last 0.3 s, and audit's model gives about 180 to 260 °C. Below the timer's limit the heat channels are alone: about 270 to 460 °C locally. That goes to the bench.
 - **One sensor for the whole board doesn't work.** So each channel gets three: at the input, under the module, at the module's output. **Layout rule: no part that can take 48 V or the module's full output sits further than about 8 mm from a sensor of each channel.**
-- **At a hot spot the solder melts and the part may drop off or burn before the cut.** The model can't show that. Ahead of the timer only the clamp, the 2.2 uF, the bleed and the thyristors' own parts sit there. The 2.2 uF has soft ends, or is two of 4.7 uF in series.
-- **The module's case doesn't stay under audit's 125 °C in this model.** With a heat pad between module and board it would reach about 120, but the pad sits across the isolation gap. **Open, audit.**
+- **At a hot spot the solder melts and the part may drop off or burn before the cut.** The model can't show that. Ahead of the timer only the plug, the shunt and the timer's supply sit there. The 2.2 uF has soft ends, or is two of 4.7 uF in series.
+- **The module's case doesn't stay under 125 °C in this model.** That stays the aim, but it's a storage limit, not one for fire. Above it audit accepts: no smoke, no flame, and afterwards at least 1,000 Mohm between input and output at 500 V DC. The module is used up either way.
+- **Heat pad under the module: allowed** (audit), about 120 °C then. Insulating by its own sheet, at least 1 kV through its thickness, V-0, 150 °C or more, no glue that takes up water. Under it solder mask, no vias, no copper in the gap. It lifts the module: tell rose.
 - **What the heat does to the plastic nearby isn't calculated.** Bench decides: 3, 10, 25, 36 and 50 W, at the input and at the module, until the cut. **Pass: no plastic over its own limit, no smoke, no flame** (audit). rose: at most 70 °C for good, 80 °C for up to a minute, measured on the plastic's side facing the board.
 
 **What could cause a false trip while walking,** and what stands against it:
 
 | Cause | Against it |
 |---|---|
-| Fast voltage step on the 48 V fires the thyristor by itself (from 5 V/us at 125 °C, ST) | 10 ohm and 2.2 uF: about 2.6 V/us when plugging in, less for a surge. The 2.2 uF sits right at the thyristors. **If it's missing or broken, plugging in can blow the fuse** |
+| Fast voltage step on the 48 V fires the thyristor by itself (from 5 V/us at 125 °C with 220 ohm at the gate, ST) | 10 ohm and 2.2 uF: about 2.6 V/us when plugging in, less for a surge. The 2.2 uF sits right at the thyristors. **If it's missing or broken, plugging in can blow the fuse** |
 | Chest air above about 105 °C | robot should sit long before (nerv: arms down at 70, sit at 80) |
-| Current above 0.18 A for 0.3 s in normal use | highest need 0.14 A at 30 V. Below about 20 V it could reach it: only while the pack goes off |
+| Current above about 0.2 A for 0.3 s in normal use | highest need 0.13 A at 30 V. Below about 20 V it comes close: only while the pack goes off |
 | A sensor failing "hot", or a disturbed signal | short wires, a filter at each thyristor's gate. A sensor failing this way can't be ruled out. Either two of three have to agree, or it's accepted openly: panel dark, robot sits, it doesn't fall (coordinator) |
 | Thyristor failing short or leaking when hot | rated to 125 °C, 600 V |
 
@@ -182,7 +192,7 @@ What the module may give in still air (0.1 m/s), read by eye from Traco's curve 
 
 - [ ] nerv: a part for `R339` that opens by itself without a flame (2.5 to 10 W may stay in it). `BTN_PWR` at 5.5 V isn't shown to be safe; nerv plans 10k in series
 - [ ] nerv: 0.5 A fuse for 100 V DC or more; how long the 64 to 94 V last. Then audit checks clamp and module
-- [ ] audit: two heat channels and the timer, the heat model, heat pad under the module
+- [ ] audit has agreed to the two heat channels on paper, with the timer in front
 - [ ] rose: new place, also for 53 x 34 x 26.5 mm; plastic against the hot chest air
 - [ ] rose: no plastic close to the board and the battery plug below it
 - [ ] rose: measure the air at the place, blowers stopped (sensor planned in the chest's bench test)
