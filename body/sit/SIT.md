@@ -56,7 +56,7 @@ So walking stays under an overhead support that can carry the whole robot, and n
     | | Forward, most | Typical | Back, most | Sideways, most |
     |---|---:|---:|---:|---:|
     | On the way down and just after | **27** | 17 | **20** | 7 |
-    | Sitting still | 20 | 15 | never back | 6 |
+    | Sitting still | 20 | 15 | never back | 7 |
     | Getting up | 24 | 23 | never back | 7 |
 - **End stops at hip, knee and ankle within +-1 degree of the drawn angle,** and left and right within 1 degree of each other (rose). With ankle stops 4 degrees apart a robot tipped over sideways without friction. By lymb: about 0.5 degrees is possible with milled stops directly between the leg parts, never through the motor's screws. Shims for setting, both legs measured against each other. No rubber.
 - **Balance damping on the way down: 0.05 s, NOT 0.1 s. Don't put it back.**
