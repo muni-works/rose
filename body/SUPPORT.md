@@ -53,6 +53,17 @@ Highest simulated pull with the allowed strap 1,279 N, times 1.29 for what the s
 - **Wheels locked or removed.** The first walking stays within **0.25 m** of the middle: further out, the strap's slack is used up. Longer walks need a rail or trolley above, which isn't designed.
 - **The stop cable** hangs from the top of the frame with a loop of slack. It must not pull on the robot by its weight or when the robot swings.
 
+## Brace for taking off the head or pulling the battery
+**Required (audit, 2026-12-22), not drawn, not built. Until brace and block exist, nobody takes a head off a robot or pulls a battery with the head on.** The robot can't stand upright on the straps with its motors off, and a sitting one can tip at 20 N.
+
+**Order:** robot sits, motors and battery off, brace on, block in, only then the head or the battery.
+
+- **It holds the trunk front, back and sideways.** Both straps stay on.
+- **It goes on from the side or back,** without anybody reaching between head, neck and chest.
+- **Test before use:** pull at shoulder height in every direction with twice the force that head and battery really need to come out, at least 100 N (audit's own figure). The trunk must not tip or slide.
+- **It fits the sitting pose:** trunk 10 to 25 degrees forward, up to 8 sideways, simulated figures plus margin. The block at the head has to fit the same range. **Measure the lean on the real robot before anybody relies on the block.**
+- **It may only press on frame metal,** not on skin, neck or arms, and must not cover the battery's face, its gas openings or the stop cable's plug. Where it grips is open.
+
 ## Strap and winch
 | Device | Verdict |
 |---|---|
