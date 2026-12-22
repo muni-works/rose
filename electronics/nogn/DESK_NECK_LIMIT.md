@@ -186,6 +186,8 @@ By hand with [`tools/desk_cutoff_model.rs`](tools/desk_cutoff_model.rs), nothing
 - **At 45 mm the slow press alone gives 38 N,** so 40 isn't held there with 300 µF. With 250 µF it's 38 to 39, with 150 it's 33 to 34. The capacitor decides here too.
 - A random search finds bad programs, it doesn't prove there's no worse one.
 
+**Decided (audit), turning:** 34 N at 74 mm is enough on paper, the 6 N to 40 are room for a worse program. The hit test decides. **Until the capacitor is known, nothing that catches or closes on a finger within 55 mm of the turning axis,** 45 mm again at 150 µF or less.
+
 **Decided (audit): no exception for the nod.** First the capacitor gets measured. About 100 µF or less: fits. More: first the shape, nothing that closes on a finger within 50 mm of the nod axis, with a lower voltage if the motor starts on 16 V. A second clutch last. A soft cover alone doesn't count. **Until then nothing more on paper.**
 
 ## Angle sensor behind the clutch (hart, 2026-12-22, checked, not drawn)
