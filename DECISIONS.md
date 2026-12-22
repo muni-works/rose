@@ -1,0 +1,64 @@
+# Decisions
+
+**One line per decision: date, what, who, why. A decision that isn't here doesn't exist.** Whoever decides adds it by pull request. If a decision changes, strike the old line through and add a new one, so nobody has to guess which one holds. Details stay in the linked files.
+
+"Lead" is whoever decides on a subject: audit for safety, rose for the body and how it moves. Cam decides on money, orders, looks, outside contact and what gets published.
+
+## Safety: standing rules
+
+These hold until a line below says otherwise. The safety lead (audit) decides whether a condition is met.
+
+| Date | Decision | Who | Why |
+|---|---|---|---|
+| 2026-12-22 | **The first robot is for adults only, on the bench and under the overhead support.** Anything with children near is not allowed | Cam | keeps the first robot small enough to finish |
+| 2026-12-22 | **Nobody within reach of the head on the robot, in any pose, motors on or off,** until the protection at the neck has passed a real test | Coordinator | without power the head can fall to its stop and squeeze a finger ([`SIT.md`](body/sit/SIT.md)) |
+| 2026-12-22 | **Nobody within 1.5 m of the feet while motors are enabled,** in any direction, the person with the stop button included. 2.5 m if the robot holds something | Coordinator | a fall or a swing reaches that far ([`BENCH.md`](body/BENCH.md)) |
+| 2026-12-22 | **Nothing gets power without a written procedure and a yes from Cam and from audit** | Cam | nothing has been measured yet |
+| 2026-12-22 | **Highest force on a finger: 40 N with adults, 20 N where children can be near.** The peak counts, not the average. Upper bounds, never targets | Coordinator | pain limit from one study of adults, rest is our own judgement ([`LOON.md`](LOON.md)) |
+| 2026-12-22 | **On paper the average stays under 20 N until a peak is measured** | Coordinator | the peak can be about twice the average |
+| 2026-12-22 | **A hidden fault plus a new one counts as one fault.** It has to stay under the limits too | Coordinator | nobody notices the hidden one before the second comes |
+| 2026-12-22 | **A protection that exists only in a program or only in text doesn't count** as the only protection | Coordinator | programs hang, text does nothing |
+| 2026-12-22 | **When the next useful fact is a measurement, the owner writes the test and work on paper stops** | Cam | paper figures were corrected again and again |
+
+## Safety: head and neck
+
+| Date | Decision | Who | Why |
+|---|---|---|---|
+| 2026-12-22 | **The nod axis is locked by default.** A person enables it for one session. Locked again at every power-up, after any stop and after every head swap | Coordinator | nobody has to remember it |
+| 2026-12-22 | **Nodding ends after 2 hours at most, and after 30 minutes without interaction. No restart:** a person enables it again with the two buttons. The robot's program can't restart either clock | Coordinator | both times are chosen, not calculated |
+| 2026-12-22 | **A cut-off in hardware ends too much nod speed,** independent of any program | Coordinator | a clutch limits the motor, not the moving head |
+| 2026-12-22 | **Nod at 60°/s, cut-off at 70, never above 80.** Working figure, Cam decides on the look | Coordinator | lower speed, less force, no extra part |
+| 2026-12-22 | **No finger closer than 27 mm to the nod axis,** also when it pushes. A soft cover alone doesn't count there | Coordinator | close to the axis the same torque presses hardest |
+| 2026-12-22 | **A second chip in the head can lock the nod by itself** | Coordinator | one hung program must not keep it moving |
+| 2026-12-22 | **Powered nodding near adults waits for a measured peak force** of 40 N or less, in every run | audit | [#246](https://github.com/muni-works/rose/pull/246) has the test. Parked until the motor exists |
+| 2026-12-22 | **Parked on paper: nod force, friction ring, balance of the head** | Coordinator | only a measurement moves them now |
+| 2026-12-22 | **No battery cells in a head near people, in the hand or charging indoors** until the full gas test has passed | Coordinator | a failing cell gives off toxic gas |
+
+## Safety: arms
+
+| Date | Decision | Who | Why |
+|---|---|---|---|
+| 2026-12-22 | **Near a head no part of the arm moves faster than 0.1 m/s, and it stops at the first touch.** Both are needed. Until that's shown on a bench, only the 1.5 m distance protects people | Coordinator | speed covers the hit, the stop covers the press |
+| 2026-12-22 | **In normal use the arm doesn't touch the robot's own head** | Coordinator | a push goes straight to the neck |
+
+## Safety: power
+
+| Date | Decision | Who | Why |
+|---|---|---|---|
+| 2026-12-22 | **A motor port that has cut off stays off until a person acts** | Coordinator | the fault may still be there |
+| 2026-12-22 | **No single contact may end all braking** | Coordinator | one loose plug must not raise the bus voltage |
+| 2026-12-22 | **OPEN, no firmware for it: what "damping only" does,** until nerv, brake and rose have one answer in one place | Coordinator | three documents disagree |
+
+## Safety: parts screwed into motors
+
+| Date | Decision | Who | Why |
+|---|---|---|---|
+| 2026-12-22 | **Screw depth is recalculated from the drawing, never from the text,** and counted from the surface the part sits on | Coordinator | a stop was passed with screws 1 mm deeper than its text said |
+| 2026-12-22 | **At most the hole's depth minus 1.5 mm at an output, minus 1.0 at a front or back,** without counting on a washer | audit | a screw that touches the bottom breaks the motor |
+| 2026-12-22 | **The stop for the temperature test passes on paper** at `aa0d2d58`, 3.0 mm in the output | audit | recalculated from the drawing |
+
+## Looks
+
+| Date | Decision | Who | Why |
+|---|---|---|---|
+| 2026-12-22 | **No ribbed soft cover at the neck.** The protection there gets redrawn | Cam | doesn't like the look |
