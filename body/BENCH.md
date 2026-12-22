@@ -51,6 +51,8 @@ Until this is measured, no design may count on the drive limiting what it return
 - **Tilt motor's bearing, pull test:** a real EL05, held by its case, pulled straight at its output with 360 N for one minute. The head hangs on that bearing when both the bolt and the bracket are broken.
 - **Break bolt, shake test:** 5.1 N.m sideways, 10,000 times, on five bolts. **Pass:** none breaks or comes loose.
 
+- **First printed chest shell, before the neck goes in:** measure the edge round the neck opening, its shape (0.3 mm allowed) and its position to the neck plate (0.5 mm allowed). The ball needs 1.97 mm of gap and has 2.0. If the shell is worse than that, the edge becomes a separate ring pinned to the neck plate.
+
 Keep clear of the line of pull and wear eye protection: parts can fly when something breaks. Details: `arm/tool/neck/BENCH.md`, pull request #70.
 
 ## 7. Bonding contacts: 50 A for half a second. No motor power
