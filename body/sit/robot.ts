@@ -312,10 +312,11 @@ export function run(robot, start) {
   // ---- times ----
   const stand = table(25, { x: 0.03 })
   const standRow = [stand.h / DEG, stand.k / DEG, stand.a / DEG]
+  const slower = start.slower ?? 1 // the whole way down takes so many times longer
   const rows = [
     [0, ...standRow],
     [start.delay, ...standRow],
-    ...storedRows().map(([t, ...pose]) => [t + start.delay, ...pose]),
+    ...storedRows().map(([t, ...pose]) => [t * slower + start.delay, ...pose]),
   ]
   const rise = start.rise ?? null
   const plan = rise && risePlan(rise)
@@ -360,12 +361,12 @@ export function run(robot, start) {
   const armTimes = { j1: 1, j2: 0.6, j4: 0.6, wait: 0, j1Wait: 0, ...start.armTimes }
   const squatStep = (t) => {
     // The start pose leans back to balance arms held forward. straighten [from, seconds]: give that up earlier, while the arms come down.
-    const [fadeFrom, fadeTime] = start.straighten ?? [start.delay + BALANCE_FADES_FROM, 0.4]
+    const [fadeFrom, fadeTime] = start.straighten ?? [start.delay + BALANCE_FADES_FROM * slower, 0.4 * slower]
     const keep = 1 - smooth((t - fadeFrom) / fadeTime)
     const wanted = -(stored(t, 1) + stored(t, 2) + stored(t, 3)) * DEG + (lean0 - storedLean0) * keep
     const error = leanNow() + start.imu * DEG - wanted
     const rate = d.qvel[4] + start.rb * DEG
-    const balance = SQUAT_GAIN.angle * error + SQUAT_GAIN.rate * rate
+    const balance = (start.gain?.angle ?? SQUAT_GAIN.angle) * error + (start.gain?.rate ?? SQUAT_GAIN.rate) * rate
     sendCommand() // what was worked out one step ago
     command = NAMES.map((_, i) => {
       const target = {

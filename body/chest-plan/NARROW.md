@@ -128,7 +128,7 @@ With the neck 25 mm higher and the correction at 0.6:
 
 **So the higher neck costs nothing here, and slower is better.** Still not the pass mark.
 
-**Why it falls forward: the end pose.** The same few starts fail each time, on a floor that slopes down forward by 2 degrees or more. The higher, heavier upper body then sits too close to its toes: 57 mm of margin on a flat floor instead of 66, and 40 instead of 51 at 2.5 degrees. **With the hip's end stop at 95 instead of 99 degrees it's 70 and 53,** and at least 83 to the back. The full runs with that are going, with 1.9 kg above the lock (skul's upper 1.5 for the head, gryp's 0.4).
+**Why it falls forward: the end pose.** The same few starts fail each time, on a floor that slopes down forward by 2 degrees or more. The higher, heavier upper body then sits too close to its toes: 57 mm of margin on a flat floor instead of 66, and 40 instead of 51 at 2.5 degrees. **With the hip's end stop at 95 instead of 99 degrees it's 70 and 53,** and at least 83 to the back. **The full 105 with that, neck plate at +110 and 1.9 kg above the lock, 2 N.m of friction: 102 sit, none falls.** The other 3 stay upright, but two still creep a little and one foot is tipped by more than the rule allows. Today's body: 103 and 0. So the falls are gone, and the count is one short of the pass mark.
 
 **The weight sits higher, so it tips forward more easily.** Getting up from sitting: 18 of 20 stand, the other 2 hadn't sat down properly before. Those used a neck 20 mm lower and weren't repeated with today's body.
 
