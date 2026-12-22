@@ -35,6 +35,7 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 - **The rail vanishes while 48 V stays:** the budget is used up at once. A broken converter, a short, or an over-voltage nobody read then stays off, also after 1.2 s without the contact.
 - **48 V there for 4 s and nothing behind the switch:** "48 V is there, but no 12 V", a reason of its own. Off until the memory is gone, like an over-voltage. An open `CHUK_EN` ends here too. A real short gets two tries at most, one if it was there from the start.
 - **A flickering contact onto a fault** (audit): three returns of 48 V while the module's supply is still missing end the same way. Before this rule it could switch onto the fault 1,090 times in an hour, now 5 at most in the audit's cases.
+- **The same with a pack in** (audit, `cases3.rs`): the pack keeps the module alive, so the rule above never saw it, 1,088 closings of `Q44` an hour. Now `U36` also measures `V12`. Three returns of 48 V without `V12`, or 4 s of 48 V without it: **only the 48 V switch is held open, the head runs on from its pack** and says "48 V is there, but no 12 V. Running on the battery". At most 3 closings in the model over 42 patterns, 4 in the audit's cases, which also count the first one. It ends when 48 V was away for 10 s or the pack's button was pressed, and survives a reset of the chip. The reading of 48 V has to count as "away" if any sample within a step was low.
 - **Known limit, accepted by the coordinator:** without any power the memory lasts 13 s at worst. After that every count is gone, and a broken converter is switched on once more. The hardware latch `Q60`/`Q61` then has to stop it. Condition: multisim shows that repeated starts don't damage the clamps, the latch or `Q44`.
 - **A detected over-voltage is stored in the chip's flash,** no extra part. The next start then refuses, however long the power was gone. Only the pack's button gets past it, pack off and on again. It's erased after 60 s of normal running from the neck. TI: 1.62 V, 2.5 mA and 0.3 ms are enough to write it **[D]**, and 48 V is still there at that moment.
 
@@ -360,24 +361,26 @@ From the makers' sheets, with `C890` at 70 µF real (estimate) from 2.8 V, witho
 
 ### The chip as drawn
 
-`U36`, MSPM0L1306SDGS20R. **Checked by the audit at 6eebab50:** pins, land pattern and supply parts, from TI's sheet. The pins changed since (13, 14, 17, 20) need a reread.
+`U36`, **MSPM0L1306SDGS28R since 2026-12-22,** 28 pins instead of 20, for the reading of `V12` and `SW_HOLD`. All other signals stay on the same ports. Pins and land pattern are from TI's sheet, not checked by the audit yet. The 20-pin version was: **Checked by the audit at 6eebab50:** pins, land pattern and supply parts, from TI's sheet. The pins changed since (13, 14, 17, 20) need a reread.
 
 | Pin | Net | Use | Held without a program by |
 |---|---|---|---|
-| 10 PA6 | `RUN_WAVE` | the wave | `R931` low: off |
-| 11 PA11 | `LATCH_EN2` | second switch | `R941` low: off |
-| 8 PA2, 18 PA23 | `TEST_HOT1`, `TEST_HOT2` | make one switch read "hot" | `R958`, `R959` low. High only means off |
-| 2 PA27, 1 PA26, 12 PA16 | 48 V, pack, `VSYS_OR` | measured | dividers |
-| 20 PA25 | `SYS_PU` | start test, measured | divider |
-| 13 PA17 | module supply | yes or no | divider |
-| 17 PA22 | `TSENS` | `TH1` | 470 kΩ in series |
-| 19 PA24 | `SHUTDOWN_REQ*` | low = request, only while the module's supply is good | divider |
-| 9 PA4 | `FAN_DEAD` | read | divider |
+| 13 PA6 | `RUN_WAVE` | the wave | `R931` low: off |
+| 16 PA11 | `LATCH_EN2` | second switch | `R941` low: off |
+| 9 PA2, 26 PA23 | `TEST_HOT1`, `TEST_HOT2` | make one switch read "hot" | `R958`, `R959` low. High only means off |
+| 2 PA27, 1 PA26, 19 PA16 | 48 V, pack, `VSYS_OR` | measured | dividers |
+| 28 PA25 | `SYS_PU` | start test, measured | divider |
+| 20 PA17 | module supply | yes or no | divider |
+| 25 PA22 | `TSENS` | `TH1` | 470 kΩ in series |
+| 27 PA24 | `SHUTDOWN_REQ*` | low = request, only while the module's supply is good | divider |
+| 11 PA4 | `FAN_DEAD` | read | divider |
 | 4 PA0 | `LATCH_TX` | version and state to the module's UART1 | open drain, `R942` to 1.8 V |
-| 5 PA1/NRST | `TP3` | reset | `R934` high, `C916` |
-| 14 PA18 | `TH2`, and the bootloader request | second sensor | `R935` low |
-| 15, 16 | `TP1`, `TP2` | programming | chip's own pulls |
-| 6, 3 | supply, `VCORE` | `C914` 100 nF with `C890`; `C915` 470 nF | |
+| 6 NRST (PA1 is pin 5 now, open) | `TP3` | reset | `R934` high, `C916` |
+| 21 PA18 | `TH2`, and the bootloader request | second sensor | `R935` low |
+| 22, 23 | `TP1`, `TP2` | programming | chip's own pulls |
+| 7, 3 | supply, `VCORE` | `C914` 100 nF with `C890`; `C915` 470 nF | |
+| 18 PA15 | `V12` ahead of the ideal diode | measured | divider |
+| 17 PA14 | `SW_HOLD` | opens only the 48 V switch, through `Q66` | `R1036` low: not held, but then there is no `RUN` either |
 
 - **A blank chip** starts its bootloader. That uses PA0, PA1, PA22 and PA23. None of them can make the wave or drive `LATCH_EN2`.
 - **The module can only listen.** The one line between them ends at a pin the chip only drives. That pin is also the bootloader's data line, but its clock is on `TP3` only.

@@ -475,6 +475,13 @@
   "safe": true,
   "why": "Q40's gate sits on its source: off, no start."
  },
+ "R1034": {
+  "value": "1M 1%",
+  "ends": "V12 (~) | L_V12 (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "V12 on a pin of U36: as R945."
+ },
  "R943": {
   "value": "499k 1%",
   "ends": "V48F (~) | L_V48_A (~)",

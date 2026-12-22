@@ -789,9 +789,15 @@
 ;; Latch chip U36, TI MSPM0L1306 (SLASEX0D). Rules, conditions and start test: SAFETY_LATCH.md. A blank one starts its bootloader, which uses PA0, PA1, PA22, PA23 and
 ;; PA18: none of them makes the wave or LATCH_EN2, and PA23 high only forces "hot". All other pins are left without a drive until the program sets them, so R931 and R941 hold "off".
 ;; Programming only through TP1 to TP5. The module gets one line, PA0 to its UART1 receive: it can listen, not send.
-[part "U36" "nxhat:MSPM0L1306DGS20" "MSPM0L1306SDGS20R" "Package_SO:Texas_DGS0020A_TSSOP-20_3x5.1mm_P0.5mm"
-  #["1" "L_VBAT" "2" "L_V48" "3" "L_VCORE" "4" "LATCH_TX" "5" "L_NRST" "6" "LATCH_3V" "7" "GND" "8" "TEST_HOT1" "9" "L_FAN" "10" "RUN_WAVE" "11" "LATCH_EN2"
-    "12" "L_VSYS" "13" "L_VMOD" "14" "L_TS2" "15" "L_SWDIO" "16" "L_SWCLK" "17" "L_TS1" "18" "TEST_HOT2" "19" "L_SDREQ" "20" "L_SYSPU"]]
+[part "U36" "nxhat:MSPM0L1306DGS28" "MSPM0L1306SDGS28R" "nxhat:Texas_DGS0028A_VSSOP-28_3x7.1mm_P0.5mm"
+  #["1" "L_VBAT" "2" "L_V48" "3" "L_VCORE" "4" "LATCH_TX" "6" "L_NRST" "7" "LATCH_3V" "8" "GND" "9" "TEST_HOT1" "11" "L_FAN" "13" "RUN_WAVE" "16" "LATCH_EN2"
+    "17" "SW_HOLD" "18" "L_V12" "19" "L_VSYS" "20" "L_VMOD" "21" "L_TS2" "22" "L_SWDIO" "23" "L_SWCLK" "25" "L_TS1" "26" "TEST_HOT2" "27" "L_SDREQ" "28" "L_SYSPU"]]   ;; 28 pins instead of 20 for SW_HOLD and L_V12, all other signals on the same ports
+;; With a pack in, a neck contact that flickers onto a broken converter would close Q44 without end (audit). U36 sees 48 V without V12, and after three returns holds only Q44 off: the head runs on its pack.
+[r "R1034" "1M 1%" "V12" "L_V12"]
+[r "R1035" "200k 1%" "L_V12" "GND"]
+[c "C955" "10n 50V" "L_V12" "GND"]
+[part "Q66" "Transistor_FET:BSS138" "FDV301N 48 V held off" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_HOLD" "2" "GND" "3" "SW_UV"]]   ;; beside Q46
+[r "R1036" "100k" "SW_HOLD" "GND"]   ;; blank or missing chip: not held, but then there's no RUN either and Q46 keeps Q44 off
 [c "C914" "100n 16V" "LATCH_3V" "GND"]
 [cfp "C923" "10u 10V X7R" C0805 "LATCH_3V" "GND"]   ;; within a few mm of U36 with C914 and C915; C890 may sit further away
 [c "C915" "470n 16V X7R" "L_VCORE" "GND"]
@@ -2415,4 +2421,9 @@
 [EcadPlace "C952" 160.00 -490.00 0.0]
 [EcadPlace "C953" 170.00 -490.00 0.0]
 [EcadPlace "C954" 180.00 -490.00 0.0]
+[EcadPlace "R1034" -130.00 -510.00 0.0]
+[EcadPlace "R1035" -120.00 -510.00 0.0]
+[EcadPlace "C955" -110.00 -510.00 0.0]
+[EcadPlace "Q66" -100.00 -510.00 0.0]
+[EcadPlace "R1036" -90.00 -510.00 0.0]
 ;; ---- end placement

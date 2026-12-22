@@ -35,7 +35,7 @@ impl World {
         let th = |t: f64| if p { Some((t * 10.0) as i16) } else { None };
         let (chip_hot, sensor) = self.heat.step(th(self.temp), if self.open2 { None } else { th(self.temp + self.off2) }, good);
         let fed = self.pack || (self.v48 && !self.u32_off && !self.shorted && self.run_low < 0.3); self.down = if fed { 0.0 } else { self.down + DT }; self.sag = (self.sag - DT).max(0.0);
-        let mut i = In { over: self.ov && self.v48, sag: self.sag > 0.0, sensor, vsys: fed || (self.down <= self.lag && self.t > 1.0), v48: self.v48, pack: self.pack, hot: chip_hot, /* no supply reads as hot */ low: self.vsys_low && !self.v48, good,
+        let mut i = In { v12: self.v48 && !self.u32_off && !self.shorted && self.run_low < 0.3, over: self.ov && self.v48, sag: self.sag > 0.0, sensor, vsys: fed || (self.down <= self.lag && self.t > 1.0), v48: self.v48, pack: self.pack, hot: chip_hot, /* no supply reads as hot */ low: self.vsys_low && !self.v48, good,
             sdreq_n: !(self.want_off && self.up > 5.0), fan_dead: dead };
         if let (Some((k, v)), true) = (self.stick, self.t > self.stick_at) { stick(&mut i, k, v) }
         let (run, rep) = self.chip.as_mut().map_or((false, false), |c| c.step(i)); self.report = rep;
@@ -149,6 +149,18 @@ fn main() {
         let mut s = Sag::default(); for _ in 0..5000 { s.ms(52_000); } ok("Sag: a pack falling 1 V per s doesn't count", (0..15_000u32).all(|k| !s.ms(52_000 - k))); }
     { let mut c = Chip::new(); let r = In { v48: true, vsys: true, sdreq_n: true, good: true, ..In::default() }; let x = In { vsys: false, good: false, sag: true, ..r }; for _ in 0..40 { c.step(r); } for _ in 0..3 { c.step(x); while !c.step(x).0 {} for _ in 0..40 { c.step(r); } }
         let mut d = Chip::boot(c.save(), true); d.step(x); for _ in 0..20 { d.step(r); } d.step(x); ok("the count survives a dip of the chip's own supply", (0..2000).all(|_| !d.step(x).0)); }
+    { // audit, cases3.rs: pack in, converter dead, the neck contact flickers. Every closing of Q44 counts
+        let g = In { v48: true, pack: true, vsys: true, sdreq_n: true, good: true, v12: true, ..In::default() };
+        let mut most = 0; let mut off = false;
+        for on in [1, 2, 10, 40, 60, 100, 160] { for away in [1, 2, 6, 24, 100, 198] { let mut c = Chip::new(); for _ in 0..200 { c.step(g); } let mut n = 0; let mut was = true;
+            for k in 0..72_000u32 { let v = k % (on + away) >= away; if v && !was && !c.hold48() { n += 1 } was = v; off |= !c.step(In { v48: v, v12: false, ..g }).0; } most = most.max(n) } }
+        println!("pack in, dead converter, flickering contact: at most {most} closings an hour"); ok("pack in, dead converter, flickering contact: at most 3 closings, the head runs on", most <= 3 && !off);
+        let mut c = Chip::new(); for _ in 0..200 { c.step(g); } let mut h = false; for k in 0..72_000u32 { let v = k % 66 >= 6; h |= !c.step(In { v48: v, v12: v && k % 66 >= 8, ..g }).0 || c.hold48(); } ok("good converter, flickering contact: 48 V is never held off", !h);
+        let mut c = Chip::new(); for _ in 0..200 { c.step(g); } for _ in 0..40 { c.step(In { v12: false, ..g }); } ok("the 2 s check of Q44 doesn't trip it", !c.hold48());
+        for _ in 0..90 { c.step(In { v12: false, ..g }); } ok("48 V without 12 V for 4 s, pack in: 48 V held off, head runs", c.hold48() && c.step(g).0);
+        let d = Chip::boot(c.save(), true); ok("held off survives a reset of the chip", d.hold48());
+        for _ in 0..199 { c.step(In { v48: false, v12: false, ..g }); } c.step(In { v12: false, ..g }); ok("48 V away for 9.95 s doesn't release it", c.hold48());
+        for _ in 0..200 { c.step(In { v48: false, v12: false, ..g }); } c.step(In { v12: false, ..g }); ok("10 s do", !c.hold48()); }
     { let r = In { v48: true, vsys: true, sdreq_n: true, good: true, ..In::default() }; let mut c = Chip::new(); for _ in 0..40 { c.step(r); } c.step(In { over: true, ..r }); let s = c.store();
         let boot = || { let mut d = Chip::boot([0, 0], true); d.stored(true); d }; let mut d = boot(); let mut any = false; for k in 0..4000u32 { any |= d.step(In { v48: k % 400 > 250, vsys: false, good: false, ..r }).0 }
         ok("stored over-voltage: memory gone, 48 V taken away and back ten times, still off", s && !any && d.why == Why::Over && !d.store());
