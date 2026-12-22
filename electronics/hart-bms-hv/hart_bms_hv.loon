@@ -548,7 +548,7 @@
 [r "R174" "100k" "HB_CLR" "B_NEG"]
 [part "D48" "Device:D_Schottky" "BAT54HT1G (heartbeat)" D323 #["2" "B_NEG" "1" "HB_CLR"]]
 [part "Q43" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (heartbeat gone: FETs off)" SOT23 #["1" "HB_OFF" "2" "B_NEG" "3" "SUP_H"]]
-;; Clock and counter are watched too: once a minute the firmware holds the heartbeat back until HB_SEEN goes high (1.5 s at most), then goes on, and it has
+;; Clock and counter are watched too: once a minute the firmware holds the heartbeat back until HB_SEEN goes high (1.7 s at most), then goes on, and it has
 ;; to go low. Otherwise: sit down, pack off, no next start. At every start the full 20 to 24 s run, FETs off.
 [r "R176" "3.3k" "HB_C1" "HB_SEEN"]
 [r "R177" "4.7k" "HB_SEEN" "B_NEG"]

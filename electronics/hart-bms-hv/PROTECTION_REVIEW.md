@@ -1587,12 +1587,12 @@ In the loon, not simulated or built.
     - **Then about 0.02 mA by hand:** AFE, `U2`, the switched-off converter (3 µA, 15 at most), leakage. Without the converter's maximum an aged, empty pack lasts months. To be measured.
     - **If the 5 V dies while the gates are driven,** the latch and `Q48` stay on and draw about 0.11 mA, as before.
     - **New ways to lose the 5 V while walking,** all to the safe side for the battery: `Q49`, `Q50`, `R144`, `R192` or `R193` open, `R194` or `R195` shorted. **New ways to blind the whole cut-off:** `Q46` and `Q34` both dead, `Q47`, `Q48`, `R187` or `R190` open, `R188`, `R189` or `C113` shorted. Steps 2 to 6 find each of them at the next start.
-    - **`Q39` to `Q41`: right on paper again (audit),** signed together with the heartbeat once its new clock is read. multisim has to rerun the timing.
+    - **`Q39` to `Q41` with their new supply: signed by audit on paper at `788d4cea`,** together with the heartbeat, conditions there.
 
   **An empty pack that sat too long** must refuse to be charged for good, below the maker's lowest voltage, and say so. LV's firmware does that at 2.0 V a cell; HV has no firmware yet, so it's a requirement.
 
   Until it's built and measured: never store it empty.
-- **Heartbeat on HV: FETs off 20 to 24 s after the processor's last sign (Coordinator; second version drawn 2026-12-22, not simulated; audit reads the new clock).** Long, because the robot has to sit down first (16 s at most).
+- **Heartbeat on HV: FETs off 20 to 24 s after the processor's last sign (Coordinator; second version drawn 2026-12-22, signed by audit on paper, not simulated).** Long, because the robot has to sit down first (16 s at most).
   - **Circuit (second version, 2026-12-22):** `U14` (TI TPL5010) ticks every 1.42 s, `U15` (74HCT4040) counts the ticks, and every rising edge on `HEARTBEAT` sets `U15` back to zero. At 16 `Q43` pulls `SUP_H` low, which sets the latch. `U18` (SN74LVC1G97 as an OR) then holds the clock, so it stays there until the processor is back.
   - **Audit found a fault in the first version: its clock would never have started.** `U14` only sends WAKE if it got a DONE before (SNAS651A 8.3.1), and DONE hung on WAKE. It would have failed to the safe side, no start. **Now DONE is on ground and the pulses on RSTn get counted:** without a DONE `U14` pulls RSTn low for 0.32 s, waits 1.096 s and does it again. **To try on a breadboard before the re-route.**
   - **20.4 to 23.6 s, by hand, all added up:** 15 to 16 ticks; per tick 0.6 % setting, 0.5 % clock, 1.8 % over temperature (TI's maximum, 25 ± 45 °C), 0.7 % step, 0.24 % ageing, the resistor next to nothing. Allowed: 19.8 to 24.2 s. **TI gives no limits for the 0.32 s;** 10 % off would make it 19.9 to 24.1 s. Bench, and step 6 at every start.
@@ -1601,7 +1601,7 @@ In the loon, not simulated or built.
   - **No restart by itself:** the latch stays until the firmware's `TRIP_RST`, and that only comes after the whole start-up test.
   - **A pin that's stuck, high or low, doesn't count as a sign,** because the edges go through `C108` and `C109`. Two, so that one may short.
   - **What if the clock or the counter stops? (Coordinator's question)** Then nothing would count, so it's watched:
-    - **Once a minute** the firmware holds the heartbeat back until `HB_SEEN` goes high (count 1, 1.5 s at most), goes on, and `HB_SEEN` has to go low. That proves clock, counter and reset. During that second a hang cuts after 18.9 s at the earliest instead of 20.4.
+    - **Once a minute** the firmware holds the heartbeat back until `HB_SEEN` goes high (count 1, **1.7 s at most;** a good board needs up to 1.51 s if the 0.32 s is 10 % off, audit), goes on at once, and `HB_SEEN` has to go low. That proves clock, counter and reset. During that second a hang cuts after 18.9 s at the earliest instead of 20.4.
     - **If it fails: the pack asks the robot to sit, then switches off, and doesn't start again** until the test passes. The processor is alive in that case, so all its other protection works meanwhile.
     - **At every start** the whole count is measured, step 6. Only that finds a dead stage 2 to 5 of the counter, `Q43`, or `Q44`'s side partly: `Q44` needs a charge current, so it's on the list for the bench.
     - **Not covered:** the clock dies and the processor hangs within the same minute, or a dead stage 2 to 5 and a hang in the same run. Then the AFE's own trips, `U10`, the overload stop and the 5 V and 3.3 V watch are left.
@@ -1618,6 +1618,13 @@ In the loon, not simulated or built.
     | `D48` open | the counter's reset pin goes below ground, limited by `R173` | not by itself |
     | `U17` output stuck high, `D49` open | cuts after 1.4 to 3.0 s also while driving | not by itself: bench list |
     | `U17` output stuck low, `D49` shorted, `R175` open | while charging 20 to 24 s | bench list |
+  - **Signed by audit on paper (2026-12-22, `788d4cea`):** `U14`, `U15`, `U18`, `Q43`, `Q44`, `U17`, and `Q39` to `Q41` with `Q46` to `Q48`. By reading and sums. Conditions:
+    1. **Breadboard before the re-route:** `U14`, `U18` and `U15` together. They have to start at every power-up, also with a slowly rising and a briefly dipping 5 V. 20 to 24 s, cold and warm. Measure the 0.32 s. Look at `HB_CLR` and `HB_C1` with a scope: `HB_CLR` falls over about 0.5 ms, TI wants under 500 ns there. By audit's judgement one tick shifts at worst.
+    2. multisim reruns the timing of `Q39` to `Q41`.
+    3. The start-up test, the list for checking by hand and `SFMODE_SLEEP` as written above. That firmware doesn't exist yet.
+    - **Not part of it:** the layout, anything measured, the netlist comparison, and the bench list for `D49`, `U17` and `U18` pin 6.
+    - **Void if** `U14`, `U15`, `U18`, `R169`, `R171`, `C108`, `C109`, `R174`, `R175`, `C98`, `R147` to `R149` or `R186` to `R190` change, or anything new joins `SUP_H`, `SUP_G` or `SUP_N`.
+    - **Not signed, only right on paper:** the 3.3 V watch and the overload stop (`U16`, `U12`, `U13`, `C103`) until multisim has run them; `U7`'s switch (`Q49`, `Q50`) until the bench has compared the cell readings.
 - **3.3 V watch (`U16`, drawn 2026-12-22, right on paper by audit's reading, not signed, not simulated).** Below 2.90 to 3.00 V on +3V3 it pulls `SUP_H` low; it lets go at 3.03 V at most. `U9` gives 3.20 V or more, `U10` needs 2.7 V. So the case "AFE dead, FETs on, no 3.3 V" cuts at once, and the robot falls. `R182` open or `R183` shorted: FETs off. `R183` open, `R182` shorted or `U16` dead: step 5 finds it. A TPS3700 of its own, because `U12` has no comparator left.
 - **For the re-route:** `C103` is 10 × 7 mm with its pads and 5 mm high, too tall for the 4.1 mm the front has in the upright trial now. All in all 57 more parts than before. **`C103` takes only 210 °C inside while soldering (WIMA), less than a lead-free oven:** soldered by hand afterwards, 260 °C and 3 s a side, unless the assembler confirms the 210. Its land is checked by audit (`WIMA_SMD-PPS_2824.land.json`). `R193` right at `U1` pin 24. **The upright trial has to be placed again.**
 - **If `U9` (5 V to 3.3 V) shorts,** the 3.3 V line gets 5 V. The processor (3.63 V) is lost; the AFE's lines (6 V) and the short-circuit trip take it. The AFE's own watchdog opens both FET banks after 5 s. **Accepted by the Coordinator (2026-12-22) on these conditions:**
