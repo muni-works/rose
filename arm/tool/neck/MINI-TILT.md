@@ -232,9 +232,12 @@ A plan. Only the latch and its lever are drawn (`mini_lock.loon`). Without tools
 | Size, mass, price | 46 mm, 242 g, $82 | 57 mm, 310 g, $152 |
 | Rating of the output bearing | none from the maker | none |
 
+  - **The EL05 has three 4 mm pins on its output,** on r 8.9, sticking out 3 mm (maker's 3D model, checked by skul and me). The turn post and the ball's boss on the tilt motor need holes for them. Neither has them yet, and the clash check doesn't see it, because it draws the motor as a plain cylinder.
+  - Its four back M3 are 90° apart on r 19.25, turned 14.5° against the nearest front hole.
+
 - **Power limit for the turn motor, on paper** (agreed with the coordinator; no firmware). A hot-swap controller such as TI's LM5069-1 ([datasheet](https://www.ti.com/lit/ds/symlink/lm5069.pdf)): with 0.1 ohm it limits the current to 0.48 to 0.61 A, and after 1.3 to 4.2 ms at the limit (47 nF) it switches off and stays off until port 6 is switched off and on.
   - **What's left then:** a motor that ignores both its limits brings about 0.35 J, with either motor and also when nerv hangs.
-  - **Normal use** takes about 8 W (guess, the winding's resistance isn't known), 0.22 A at 36 V. That's under half the lowest limit.
+  - **Normal use** takes at most about 10 W at the full 1.0 N·m and 3 rad/s with a hot winding, 0.27 A at 36 V. The lowest limit is 1.8 times that. Calculated with 1.36 ohm for each phase, as for the tilt motor; to be measured.
   - **Switching on:** charging 100 uF at the limit would take 10 ms and trip it. So the voltage has to rise slowly, in about 0.1 s. The motor's real capacitance isn't known (nerv's test 7).
   - **A failed limiter isn't noticed at power-up.** If its transistor fails short, nothing shows it, because there's no spare contact for a signal. The 3 A fuse stays for that case. Needs a check at every service.
   - **Space:** about 15 x 10 mm by estimate, on a lower board with roughly 19 x 18 mm between its connectors, less the bolt's head. Not laid out.
