@@ -166,14 +166,15 @@
 ;; EN: one net for all three, held low by U23; SS 22n.
 ;; Module supply (MODULE_FIT.md): VSYS_OR -> U24 -> L10 -> VMOD, 9-12.6 V. Orin NX/Nano only, no 5 V-only modules.
 ;; U24 TPS25983 (SLVSHH5C), circuit breaker. No reverse blocking FET on purpose: NVIDIA doesn't want reverse current blocked.
-;; OVLO R854/R855: 1 + 113/10 = 12.3, so trips at 13.5-15.4 V (VOV(R) 1.10-1.25 V). V12 must stay under 13.5 V.
+;; OVLO R854/R855: 1 + 112.4/10 = 12.24, so trips at 13.5-15.4 V (VOV(R) 1.10-1.25 V). V12 must stay under 13.5 V.
 ;; EN: SYS_EN, shared with U6 and U7. ILIM 182R: 7.1-9.0 A. ITIMER 4.7n: about 2 ms.
 ;; dVdt 10n: 0.46 V/ms (Eq 4), about 27 ms to 12.6 V, 70 mA into 144 uF. RETRY_DLY to GND: latches off after a fault.
 [part "U24" "nxhat:TPS25983" "TPS259830ONRGER" "nxhat:Texas_RGE0024M_VQFN-24_4x4mm_P0.5mm_2EP"
   #["1" "VSYS_OR" "2" "VSYS_OR" "3" "VSYS_OR" "16" "VSYS_OR" "25" "VSYS_OR" "4" "GND" "5" "GND" "14" "GND" "26" "GND"
     "17" "VMOD_SW" "18" "VMOD_SW" "19" "VMOD_SW" "20" "VMOD_SW" "21" "VMOD_SW" "22" "VMOD_SW" "23" "VMOD_SW" "24" "VMOD_SW"
     "6" "EN_MOD" "7" "MOD_ITMR" "8" "MOD_ILIM" "9" "MOD_IMON" "10" "GND" "11" "GND" "12" "MOD_OVLO" "13" "POWER_EN" "15" "MOD_DVDT"]]
-[r "R854" "113k 0.1%" "VSYS_OR" "MOD_OVLO"]
+[r "R854" "56.2k 0.1%" "VSYS_OR" "MOD_OVLO_A"]
+[r "R991" "56.2k 0.1%" "MOD_OVLO_A" "MOD_OVLO"]
 [r "R855" "10k 0.1%" "MOD_OVLO" "GND"]
 [r "R20" "5.1k 1%" "SYS_PU" "SYS_EN_A"]   ;; from VSYS_OR through Q40, which only conducts while the sensor says cool
 [r "R983" "5.1k 1%" "SYS_EN_A" "SYS_EN"]   ;; two in series: one shorted gives 3.8 V, not 12.6 V on pins that take 6.5 V (audit)
@@ -339,12 +340,14 @@
   #["1" "CHG_EN" "2" "CHG_OVLO" "3" "CHG_PG_1V8" "4" "CHG_PGTH" "5" "CHG_VIN" "6" "CHG_SW" "7" "CHG_DVDT" "8" "GND" "9" "CHG_ILM" "10" "CHG_ITMR"]]
 [part "F1" "Device:Fuse" "08853.15DR 3.15A" "Fuse:Fuse_Littelfuse-NANO2-885" #["1" "CHG_SW" "2" "PACK_CHG"]]
 [r "R840" "1.27k 1%" "CHG_ILM" "GND"]
-[r "R841" "180k 1%" "CHG_VIN" "CHG_OVLO"]
+[r "R841" "90.9k 1%" "CHG_VIN" "CHG_OVLO_A"]
+[r "R992" "90.9k 1%" "CHG_OVLO_A" "CHG_OVLO"]
 [r "R842" "10k 1%" "CHG_OVLO" "GND"]
 [r "R843" "10k 1%" "CHG_EN" "GND"]
 [r "R846" "100k" "+1V8" "CHG_PG_1V8"]   ;; small on purpose: unpowered, U19 can't pull PG fully low. Ignore PG unless a charge source is present
 [r "R847" "0R DNP" "CHG_FULL" "CHG_EN"]
-[r "R848" "100k 1%" "CHG_SW" "CHG_PGTH"]   ;; PG high above about 10.4 V out
+[r "R848" "49.9k 1%" "CHG_SW" "CHG_PGTH_A"]
+[r "R993" "49.9k 1%" "CHG_PGTH_A" "CHG_PGTH"]   ;; PG high above about 10.4 V out
 [r "R849" "13k 1%" "CHG_PGTH" "GND"]
 [c "C840" "3.3n 50V" "CHG_DVDT" "GND"]   ;; about 0.6 V/ms
 [c "C841" "2.2n" "CHG_ITMR" "GND"]   ;; overcurrent blanking, about 1.8 ms
@@ -570,7 +573,9 @@
 [part "R908" "Device:R" "22m 1% 1W, separate sense traces" "Resistor_SMD:R_1206_3216Metric" #["1" "V48F" "2" "SW48_D"]]
 [part "Q44" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V, 12 mm or more from Q1" "nxhat:Texas_Q5B_SON-8_5x6mm"
   #["1" "VWIDE" "2" "VWIDE" "3" "VWIDE" "4" "SW_G" "5" "SW48_D"]]
-[part "R903" "Device:R" "118k 1%" R0805 #["1" "V48F" "2" "SW_UV"]]
+;; R903, R910, R943, R854, R841, R848 are pairs: one of them shorted would otherwise put 48 V, 20 V or the pack straight on a small pin. With the second one in place every pin stays inside its limit.
+[part "R903" "Device:R" "59k 1%" R0805 #["1" "V48F" "2" "SW_UV_A"]]
+[part "R988" "Device:R" "59k 1%" R0805 #["1" "SW_UV_A" "2" "SW_UV"]]
 [r "R904" "10.2k 1%" "SW_UV" "GND"]
 [c "C902" "10n" "SW_UV" "GND"]
 [part "R905" "Device:R" "49.9k 1%" R0805 #["1" "V48F" "2" "SW_OV_A"]]   ;; two in series: one shorted reads as over-voltage, 4.0 V at 54 V, and switches off (audit). R906 open still puts 48 V through 100k on a 7 V pin
@@ -592,7 +597,8 @@
 [c "C809" "22n X7R" "SW_EN" "GND"]
 [part "Q45" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_EN" "2" "SW_RUN" "3" "SW_OFF"]]
 [part "Q53" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "RUN_OK" "2" "GND" "3" "SW_RUN"]]   ;; no RUN_OK = Q46 on = 48 V switch off
-[part "R910" "Device:R" "1M 1%" R0805 #["1" "V48F" "2" "SW_OFF"]]
+[part "R910" "Device:R" "499k 1%" R0805 #["1" "V48F" "2" "SW_OFF_A"]]
+[part "R989" "Device:R" "499k 1%" R0805 #["1" "SW_OFF_A" "2" "SW_OFF"]]
 [r "R911" "75k 1%" "SW_OFF" "GND"]
 [part "Q46" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_OFF" "2" "GND" "3" "SW_UV"]]
 ;; CAN-FD: TCAN1042HGV (pin-compatible with the MCP2562 symbol), VIO 3.3 V: kore CAN pads are in 1.8 V banks (kore 2026-12-18;
@@ -716,7 +722,8 @@
 [c "C921" "100n" "L_TS2" "GND"]
 [r "R942" "10k" "+1V8" "LATCH_TX"]   ;; PA0 is open drain, so nothing feeds an unpowered module
 ;; Analog inputs, each 1M over its lower resistor: 48 V reads 1.66 V at 51.6 V and 3.2 V at 100 V, the others 2.1 V at 12.6 V. The chip measures against its own reference.
-[part "R943" "Device:R" "1M 1%" R0805 #["1" "V48F" "2" "L_V48"]]
+[part "R943" "Device:R" "499k 1%" R0805 #["1" "V48F" "2" "L_V48_A"]]
+[part "R990" "Device:R" "499k 1%" R0805 #["1" "L_V48_A" "2" "L_V48"]]
 [r "R944" "33.2k 1%" "L_V48" "GND"]
 [c "C917" "10n" "L_V48" "GND"]
 [r "R945" "1M 1%" "VBAT" "L_VBAT"]
@@ -1997,6 +2004,12 @@
 [EcadPlace "U11" -126.00 -370.00 0.0]
 [EcadPlace "C940" -118.00 -370.00 0.0]
 [EcadPlace "C941" -110.00 -370.00 0.0]
+[EcadPlace "R988" -126.00 -390.00 0.0]
+[EcadPlace "R989" -118.00 -390.00 0.0]
+[EcadPlace "R990" -110.00 -390.00 0.0]
+[EcadPlace "R991" -102.00 -390.00 0.0]
+[EcadPlace "R992" -94.00 -390.00 0.0]
+[EcadPlace "R993" -86.00 -390.00 0.0]
 [EcadPlace "Q60" -110.00 -340.00 0.0]
 [EcadPlace "Q61" -102.00 -340.00 0.0]
 [EcadPlace "R979" -94.00 -340.00 0.0]

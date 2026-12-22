@@ -1,0 +1,506 @@
+{
+ "U1": {
+  "value": "Jetson Orin Nano/NX module (BYO)",
+  "ends": "VMOD (VDD_IN) | ALS_INT_1V8 (GPIO10), CAM0_CK_N (CSI1_CLK_N), CAM0_CK_P (CSI1_CLK_P), CAM0_D0_N (CSI0_D0_N), CAM0_D0_P (CSI0_D0_P), CAM0_D1_N (CSI0_D1_N), CAM0_D1_P (CSI0_D1_P), CAM0_SCL (CAM_I2C_SCL), CAM0_SDA (CAM_I2C_SDA), CAM1_CK_N (CSI2_CLK_N), CAM1_CK_P (CSI2_CLK_P), CAM1_D0_N (CSI2_D0_N), CAM1_D0_P (CSI2_D0_P), CAM1_D1_N (CSI2_D1_N), CAM1_D1_P (CSI2_D1_P), CAM_FSYNC_1V8 (GPIO01/CLK), CAN_RX (CAN_RX), CAN_TX (CAN_TX), CHG_ON_1V8 (GPIO13/PWM), CHG_PG_1V8 (GPIO14/PWM), CHG_TOG (GPIO06), DBG_RX (UART2_RXD), DBG_TX (UART2_TXD), DESER_PWDN_1V8 (GPIO12/PWM), DOCK_OFF (GPIO04), ESTOP_TOG (USB_VBUS_EN0/GPIO00), FAN_PWM_1V8 (GPIO07/PWM), FAN_TACH (Fan_Tach/GPIO08), FORCE_REC (FORCE_RECOVERY~), HB_COUNT_1V8 (UART1_TXD), HDQ_1V8 (UART0_RXD, GPIO09/AUD_MCLK), HUB_UP_DN (USB1_D_N), HUB_UP_DP (USB1_D_P), I2S_DOUT (I2S0_DOUT), I2S_FS (I2S0_FS), I2S_SCLK (I2S0_SCLK), IMU_INT_1V8 (GPIO02), LATCH_TX (UART1_RXD), MUTE_STATUS (GPIO03), PCIE1_CLKREQ (PCIE1_CLKREQ~), PCIE1_CLK_N (PCIE1_CLK_N), PCIE1_CLK_P (PCIE1_CLK_P), PCIE1_RST (PCIE1_RST~), PCIE1_RX_N (PCIE1_RX0_N), PCIE1_RX_P (PCIE1_RX0_P), PCIE1_TX_N (PCIE1_TX0_N), PCIE1_TX_P (PCIE1_TX0_P), PCIE_CLKREQ (PCIE0_CLKREQ~), PCIE_CLK_N (PCIE0_CLK_N), PCIE_CLK_P (PCIE0_CLK_P), PCIE_RST (PCIE0_RST~), PCIE_RX0_N (PCIE0_RX0_N), PCIE_RX0_P (PCIE0_RX0_P), PCIE_RX1_N (PCIE0_RX1_N), PCIE_RX1_P (PCIE0_RX1_P), PCIE_RX2_N (PCIE0_RX2_N), PCIE_RX2_P (PCIE0_RX2_P), PCIE_RX3_N (PCIE0_RX3_N), PCIE_RX3_P (PCIE0_RX3_P), PCIE_TX0_N (PCIE0_TX0_N), PCIE_TX0_P (PCIE0_TX0_P), PCIE_TX1_N (PCIE0_TX1_N), PCIE_TX1_P (PCIE0_TX1_P), PCIE_TX2_N (PCIE0_TX2_N), PCIE_TX2_P (PCIE0_TX2_P), PCIE_TX3_N (PCIE0_TX3_N), PCIE_TX3_P (PCIE0_TX3_P), PCIE_WAKE (PCIE_WAKE~), PD_IRQ (GPIO05), PD_SCL (I2C1_SCL), PD_SDA (I2C1_SDA), PMIC_BBAT (PMIC_BBAT), POWER_EN (POWER_EN), PRIV_LED_1V8 (GPIO11/CLK), SHUTDOWN_REQ (SHUTDOWN_REQ~), USBC_DN (USB0_D_N), USBC_DP (USB0_D_P)",
+  "by": "nogn",
+  "safe": true,
+  "why": "VMOD on one of its signal pins kills the module, which can neither hold ESTOP at run (Q59 needs U37) nor stop the temperature cut or the latch chip. U36 hangs on it only through 1M (R953) and U37 through U38 to U40."
+ },
+ "R3": {
+  "value": "22k 1%",
+  "ends": "VMOD (~) | POWER_EN (~)",
+  "by": "nogn",
+  "safe": false,
+  "why": "12.6 V on POWER_EN: kills the module, and U24's PG pin takes 7 V. A damaged U24 may stay on, and nothing can stop that until the planned FET on POWER_EN."
+ },
+ "U3": {
+  "value": "LM5145RGYR",
+  "ends": "VWIDE (VIN), WB_SW (SW) | DOCK_PGOOD (PGOOD), WB_BST (BST), WB_COMP (COMP), WB_FB (FB), WB_HO (HO), WB_ILIM (ILIM), WB_LO (LO), WB_RT (RT), WB_SS (SS/TRK), WB_UVLO (EN/UVLO), WB_VCC (VCC)",
+  "by": "nogn",
+  "safe": false,
+  "why": "48 V then reaches V12: D39 holds it to 26.0 V (calculated), the latch Q60/Q61 opens Q44 and keeps it open. 48 V on DOCK_PGOOD stops at R976 and Q801. U6 and U7 take less than 26 V and are still to be replaced; multisim has to confirm the peak."
+ },
+ "R10": {
+  "value": "100k",
+  "ends": "VWIDE (~) | WB_UVLO (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "48 V on WB_UVLO. LM5145 EN/UVLO takes 105 V, U32 PGD 100 V. Only the start delay is lost."
+ },
+ "R13": {
+  "value": "140k",
+  "ends": "V12 (~) | WB_FB (~)",
+  "by": "nogn",
+  "safe": false,
+  "why": "12 V on U3's FB, which takes 6 V. U3 stops switching first, but may die: then the same as U3."
+ },
+ "R18": {
+  "value": "5.23k",
+  "ends": "V12 (~) | WB_RC3 (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "C28 (C0G) is in series with it, no direct path to FB. The control loop may ring, V12 keeps its level."
+ },
+ "C13": {
+  "value": "100n 25V",
+  "ends": "WB_SW (~) | WB_BST (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Q1's gate drive has no supply, Q1 stays off, no 12 V. The head runs from the pack."
+ },
+ "R16": {
+  "value": "357",
+  "ends": "WB_SW (~) | WB_ILIM (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "ILIM takes 105 V. U3 loses its current limit, U32 still limits the input to 2.8 A."
+ },
+ "Q1": {
+  "value": "CSD19537Q3 100V HS",
+  "ends": "VWIDE (D), WB_SW (S) | WB_HO (G)",
+  "by": "nogn",
+  "safe": false,
+  "why": "48 V then reaches V12: D39 holds it to 26.0 V (calculated), the latch Q60/Q61 opens Q44 and keeps it open. Gate to drain shorted kills U3, same result. Not safe until U6 and U7 are replaced and multisim has confirmed it."
+ },
+ "Q2": {
+  "value": "CSD19537Q3 100V LS",
+  "ends": "WB_SW (D) | WB_LO (G)",
+  "by": "nogn",
+  "safe": false,
+  "why": "Drain to source: 12 V gone, U32 cuts. Drain to gate: 48 V on LO, which takes 14 V. U3 dies, then the same as U3."
+ },
+ "D40": {
+  "value": "BZT52C13",
+  "ends": "V12 (K) | OV12_A (A)",
+  "by": "nogn",
+  "safe": true,
+  "why": "The latch Q60/Q61 trips at normal 12 V. 48 V switch off, head runs from the pack."
+ },
+ "Q61": {
+  "value": "MMBTA92 PNP 300 V",
+  "ends": "OV12_PC (C), V48F (E) | OV12_PB (B)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Emitter to collector: turns Q60 on, 48 V off. Base to emitter: the latch can't hold any more. Hidden, matters only together with a V12 fault."
+ },
+ "R979": {
+  "value": "10k 1%",
+  "ends": "V48F (~) | OV12_PB (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Q61 can't turn on, the latch doesn't hold. Hidden, matters only together with a V12 fault. No voltage gets anywhere new."
+ },
+ "R981": {
+  "value": "150k 1%",
+  "ends": "OV12_PC (~) | OV12_ON (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Q61's collector drives Q60's base directly, only once the latch has tripped. Already off then."
+ },
+ "U4": {
+  "value": "LM74700QDBVRQ1",
+  "ends": "V12 (EN, ANODE), VSYS_OR (CATHODE) | OR1_CAP (VCAP), OR1_G (GATE)",
+  "by": "nogn",
+  "safe": true,
+  "why": "V12 and VSYS_OR joined: the pack also feeds V12 at 12.6 V, all parts there take it."
+ },
+ "C24": {
+  "value": "220n 25V X7R",
+  "ends": "V12 (~) | OR1_CAP (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Q3 stays off and its diode carries the current, about 4 W. Hot, the temperature cut covers it. The pack takes part of the load."
+ },
+ "Q3": {
+  "value": "CSD17578Q5A 30V",
+  "ends": "V12 (S), VSYS_OR (D) | OR1_G (G)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Same as U4. Gate shorts: diode only, or always on."
+ },
+ "R974": {
+  "value": "47k",
+  "ends": "SYS_PU (~) | HOLD_VDD (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "U23 takes 70 V on VDD, no harm. If U23 then shorts too, that's a second fault."
+ },
+ "R852": {
+  "value": "78.7k 1%",
+  "ends": "VSYS_OR (~) | HOLD_SNS (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "U23's SENSE takes 70 V. The low-voltage stop is lost, the latch chip still sees a supply that fails."
+ },
+ "U24": {
+  "value": "TPS259830ONRGER",
+  "ends": "VMOD_SW (OUT), VSYS_OR (IN, IN (Pad 1)) | EN_MOD (EN/UVLO), MOD_DVDT (dVdt/BGATE), MOD_ILIM (ILIM), MOD_IMON (IMON), MOD_ITMR (ITIMER), MOD_OVLO (OVLO), POWER_EN (PG)",
+  "by": "nogn",
+  "safe": false,
+  "why": "VIN to OUT: the module stays on past both cuts. The latch chip sees and reports it. VIN to PG kills the module. Needs the planned FET on POWER_EN, waits for NVIDIA's sheet."
+ },
+ "R854": {
+  "value": "56.2k 0.1%",
+  "ends": "VSYS_OR (~) | MOD_OVLO_A (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "In series with R991. One shorted: 1.9 V on OVLO, U24 opens. The pin takes 7 V."
+ },
+ "R20": {
+  "value": "5.1k 1%",
+  "ends": "SYS_PU (~) | SYS_EN_A (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "In series with R983. One shorted: 3.8 V on SYS_EN, the EN pins take 6.5 and 7 V."
+ },
+ "U6": {
+  "value": "TPS56C215RNNR 5V0 periph",
+  "ends": "P5_SW (SW), VSYS_OR (VIN) | EN_P5 (EN), P5_BOOT (BOOT), P5_FB (FB), P5_MODE (MODE), P5_PG (PGOOD), P5_SS (SS), P5_VREG (VREG5)",
+  "by": "nogn",
+  "safe": false,
+  "why": "VIN to EN is covered: R985 lets SYS_EN rise to 0.57 V only. VIN to SW: 12.6 V on +5V, both CAN chips die, U8 takes it. Power cuts work. U37 should end run when it can no longer send (bus-off rule), not shown for a dead CAN chip. Also under 26 V."
+ },
+ "C42": {
+  "value": "100n",
+  "ends": "P5_SW (~) | P5_BOOT (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "U6 can't turn its upper FET on, +5V missing. CAN silent, U8 without input, +3V3 gone, so U37 stops and ESTOP goes to stop."
+ },
+ "L3": {
+  "value": "1.5u 12A",
+  "ends": "P5_SW (1) | +5V (2)",
+  "by": "nogn",
+  "safe": false,
+  "why": "+5V gets the switching node directly. U6's current limit should stop it. Peak on +5V not calculated."
+ },
+ "U7": {
+  "value": "TPS56C215RNNR 3V3 M.2",
+  "ends": "M2_SW (SW), VSYS_OR (VIN) | EN_M2 (EN), M2_BOOT (BOOT), M2_FB (FB), M2_MODE (MODE), M2_PG (PGOOD), M2_SS (SS), M2_VREG (VREG5)",
+  "by": "nogn",
+  "safe": false,
+  "why": "VIN to EN is covered by R986. VIN to SW: 12.6 V on the SSD and through it into the module. Both die, both cuts work. Under 26 V, to be replaced."
+ },
+ "C52": {
+  "value": "100n",
+  "ends": "M2_SW (~) | M2_BOOT (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "U7 can't turn on, no SSD supply."
+ },
+ "L4": {
+  "value": "1u 12A",
+  "ends": "M2_SW (1) | +3V3_M2 (2)",
+  "by": "nogn",
+  "safe": false,
+  "why": "As L3, for +3V3_M2. Not calculated."
+ },
+ "J11": {
+  "value": "USB-C PD in (20 V / 5 A, e-marked cable for 100 W)",
+  "ends": "VBUS_C (VBUS) | CUSB_DN (D-), CUSB_DP (D+), C_CC1 (CC1), C_CC2 (CC2)",
+  "by": "nogn",
+  "safe": true,
+  "why": "VBUS on CC or data in the plug: U11 (TPD6S300A) takes 24 V there. VBUS_C itself is clamped by D12."
+ },
+ "U12": {
+  "value": "TPS25751DREFR",
+  "ends": "PD_DRAIN (DRAIN, DRAIN_PAD), VBUS_C (VBUS_IN), VBUS_PD (PPHV) | +3V3 (VIN_3V3), CC1 (CC1), CC2 (CC2), PDC_IRQ (~{I2Cc_IRQ}), PDC_SCL (I2Cc_SCL), PDC_SDA (I2Cc_SDA), PD_1V5 (ADCIN2, LDO_1V5), PD_3V3 (ADCIN1, LDO_3V3), PD_IRQ (~{I2Ct_IRQ}), PD_SCL (I2Ct_SCL), PD_SDA (I2Ct_SDA), PD_VBUS5 (VBUS)",
+  "by": "nogn",
+  "safe": false,
+  "why": "20 V on +3V3 kills U37, both CAN chips and U9. Power cuts don't depend on +3V3. ESTOP goes to stop, because Q59 needs 20 kHz. Open: +1V8 may rise too and switch the charging on, once R847 and R913 are fitted."
+ },
+ "U17": {
+  "value": "LM74700QDBVRQ1 PD->CHG",
+  "ends": "CHG_VIN (CATHODE), VBUS_PD (EN, ANODE) | OR3_CAP (VCAP), OR3_G (GATE)",
+  "by": "nogn",
+  "safe": true,
+  "why": "USB-C and charge input joined. While charging from the neck, about 11.5 V then sits on VBUS_PD, and U12 blocks it towards the plug."
+ },
+ "Q18": {
+  "value": "CSD17578Q5A 30V",
+  "ends": "CHG_VIN (D), VBUS_PD (S) | OR3_G (G)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Same as U17. Gate shorts: diode only, about 1.4 W, or always on."
+ },
+ "U18": {
+  "value": "LM74700QDBVRQ1 dock->CHG",
+  "ends": "CHG_N12 (CATHODE), V12 (EN, ANODE) | OR4_CAP (VCAP), OR4_G (GATE)",
+  "by": "nogn",
+  "safe": true,
+  "why": "USB-C's 20 V stops at D44. V12 can still feed the charge input, as intended."
+ },
+ "Q19": {
+  "value": "CSD17578Q5A 30V",
+  "ends": "CHG_N12 (D), V12 (S) | OR4_G (G)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Same as U18."
+ },
+ "C94": {
+  "value": "220n 25V X7R",
+  "ends": "VBUS_PD (~) | OR3_CAP (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Q18 stays off, its diode carries at most 1.8 A, about 1.4 W."
+ },
+ "C95": {
+  "value": "220n 25V X7R",
+  "ends": "V12 (~) | OR4_CAP (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Q19 stays off, its diode carries at most 1.8 A, about 1.4 W, plus D44."
+ },
+ "U19": {
+  "value": "TPS259474LRPWR",
+  "ends": "CHG_SW (OUT), CHG_VIN (IN) | CHG_DVDT (DVDT), CHG_EN (EN/UVLO), CHG_ILM (ILM), CHG_ITMR (ITIMER), CHG_OVLO (OVLO), CHG_PGTH (PGTH), CHG_PG_1V8 (PG)",
+  "by": "nogn",
+  "safe": false,
+  "why": "VIN to OUT: the charge contact is live all the time, only F1 limits it. VIN to PG: 20 V on a module input. The coordinator's 10 ms stop doesn't work then. Both power cuts still do."
+ },
+ "R841": {
+  "value": "90.9k 1%",
+  "ends": "CHG_VIN (~) | CHG_OVLO_A (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "In series with R992. One shorted: 2.0 V on OVLO at 20 V, U19 opens. The pin takes 6 V."
+ },
+ "R848": {
+  "value": "49.9k 1%",
+  "ends": "CHG_SW (~) | CHG_PGTH_A (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "In series with R993. One shorted: 4.1 V on PGTH at 20 V. Only the \"good\" signal comes too early."
+ },
+ "J14": {
+  "value": "pack leads: 1-2 VBAT, 3-4 GND, 5 charge, 6 GND, 7 plugged in, 8 data",
+  "ends": "PACK_CHG (Pin_5), VBAT (Pin_1, Pin_2) | PACK_HDQ (Pin_8), PACK_IN (Pin_7)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Plus on data: R929 1k and D33. Plus on \"plugged in\": R915 10k and D31. Plus on charge: U19 blocks backwards, D32 and R914 the wake path."
+ },
+ "R923": {
+  "value": "100k",
+  "ends": "CHG_VIN (~) | WAKE_PG (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Q51's gate sits on its source: Q51 off, no wake pulse."
+ },
+ "Q51": {
+  "value": "BSS84",
+  "ends": "CHG_VIN (S), WAKE_SW (D) | WAKE_PG (G)",
+  "by": "nogn",
+  "safe": true,
+  "why": "The wake current stays on, limited to 20 mA by R914. Gate shorted: off or the same."
+ },
+ "U15": {
+  "value": "LM74700QDBVRQ1 pack->VSYS",
+  "ends": "VBAT (EN, ANODE), VSYS_OR (CATHODE) | OR2_CAP (VCAP), OR2_G (GATE)",
+  "by": "nogn",
+  "safe": false,
+  "why": "The pack loses its only barrier against V12. A 48 V fault would then reach it. Harmless alone, but nothing notices it. Test at every start is planned."
+ },
+ "Q15": {
+  "value": "CSD18510Q5B 40V 1 mR",
+  "ends": "VBAT (S), VSYS_OR (D) | OR2_G (G)",
+  "by": "nogn",
+  "safe": false,
+  "why": "Same as U15."
+ },
+ "C790": {
+  "value": "220n 25V X7R",
+  "ends": "VBAT (~) | OR2_CAP (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Q15 stays off, its diode carries the head's current: 6 A, about 5 W. Hot, the temperature cut covers it, and the contact check sees 0.6 V."
+ },
+ "U706": {
+  "value": "TPS70930DBVR 3.0 V, 30 V in",
+  "ends": "VSYS_OR (IN) | PMIC_BBAT (OUT)",
+  "by": "nogn",
+  "safe": true,
+  "why": "12.6 V on the module's clock battery pin kills the module, which can neither hold ESTOP at run (Q59 needs U37) nor stop the temperature cut or the latch chip. U706 itself takes 30 V."
+ },
+ "J800": {
+  "value": "43045-1200 neck: chuk head plate",
+  "ends": "CHUK_48V (Pin_1, Pin_7) | CANH (Pin_3), CANL (Pin_9), CHUK_EN (Pin_4), ESTOP (Pin_10), SEAT1 (Pin_5), SEAT2 (Pin_11), T1_N (Pin_12), T1_P (Pin_6)",
+  "by": "nogn",
+  "safe": false,
+  "why": "48 V on CAN: TCAN1042HGV takes 70 V. On CHUK_EN: R805. On ESTOP: Q800 may die, tested at start. On the T1 pair: no clamp drawn, the T1 chip can die and pass it on."
+ },
+ "U32": {
+  "value": "LM5069MM-1/NOPB",
+  "ends": "SW48_D (SENSE), V48F (VIN), VWIDE (OUT) | SW_G (GATE), SW_OV (OVLO), SW_PWR (PWR), SW_TMR (TIMER), SW_UV (UVLO), WB_UVLO (PGD)",
+  "by": "nogn",
+  "safe": false,
+  "why": "Q44 may stay on for good. The head works normally, but the 48 V cut-off is gone and nothing notices it. A check at start is planned."
+ },
+ "Q44": {
+  "value": "CSD19532Q5B 100V, 12 mm or more from Q1",
+  "ends": "SW48_D (D), VWIDE (S) | SW_G (G)",
+  "by": "nogn",
+  "safe": false,
+  "why": "Same as U32."
+ },
+ "R903": {
+  "value": "59k 1%",
+  "ends": "V48F (~) | SW_UV_A (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "In series with R988. One shorted: 7.8 V on SW_UV. U32 takes 100 V there, Q46 25 V. The low-voltage limit moves down."
+ },
+ "R905": {
+  "value": "49.9k 1%",
+  "ends": "V48F (~) | SW_OV_A (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "In series with R987. One shorted: 4.0 V at 54 V on OVLO, U32 switches off. The pin takes 7 V."
+ },
+ "R910": {
+  "value": "499k 1%",
+  "ends": "V48F (~) | SW_OFF_A (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "In series with R989. One shorted: 6.9 V at 53 V on Q46's gate, which takes 8 V. 48 V off."
+ },
+ "U26": {
+  "value": "TPS7A4001DGNR",
+  "ends": "L48_IN (IN, EN) | L48_FB (FB), L48_OUT (OUT)",
+  "by": "nogn",
+  "safe": true,
+  "why": "R882 limits to 7 mA, D37 clamps to about 5 V. The comparator takes 7 V. The latch chip may die, then no wave: off."
+ },
+ "D25": {
+  "value": "BAT46W, 100 V",
+  "ends": "L48_IN (K) | L48_OUT (A)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Same path as U26."
+ },
+ "U27": {
+  "value": "TPS70933DBVR",
+  "ends": "LBAT_IN (IN) | LBAT_EN (EN), LBAT_OUT (OUT)",
+  "by": "nogn",
+  "safe": true,
+  "why": "R975 limits, D38 clamps to about 5 V. As U26."
+ },
+ "R885": {
+  "value": "1M 1%",
+  "ends": "VBAT (~) | LBAT_EN (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "12.6 V on U27's EN, which takes 7 V: U27 may die. As U27. The latch chip then runs from 48 V, or is off."
+ },
+ "Q40": {
+  "value": "BSS84",
+  "ends": "SYS_MID (S), SYS_PU (D) | SYS_PU_G (G)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Q54 is in series and cuts alone. The start test finds a shorted one."
+ },
+ "Q54": {
+  "value": "BSS84",
+  "ends": "SYS_MID (D), VSYS_OR (S) | SYS_PU2_G (G)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Q40 is in series and cuts alone. The start test finds a shorted one."
+ },
+ "R936": {
+  "value": "47k",
+  "ends": "VSYS_OR (~) | SYS_PU2_G (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Q54's gate sits on its source: off, no start."
+ },
+ "R894": {
+  "value": "47k",
+  "ends": "SYS_MID (~) | SYS_PU_G (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Q40's gate sits on its source: off, no start."
+ },
+ "R943": {
+  "value": "499k 1%",
+  "ends": "V48F (~) | L_V48_A (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "In series with R990. One shorted: 3.3 V at 53 V on the pin behind 499k, too little current to harm it. The reading is wrong by a factor of two."
+ },
+ "R945": {
+  "value": "1M 1%",
+  "ends": "VBAT (~) | L_VBAT (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Pack voltage on a pin of U36: it dies, the wave stops, the head goes off. D22 and D23 keep it from the comparator's supply."
+ },
+ "R947": {
+  "value": "1M 1%",
+  "ends": "VSYS_OR (~) | L_VSYS (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "VSYS_OR on a pin of U36: as R945."
+ },
+ "R949": {
+  "value": "1M 1%",
+  "ends": "VMOD (~) | L_VMOD (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "VMOD on a pin of U36: as R945. The module's supply then goes, and with it this source."
+ },
+ "R951": {
+  "value": "1M 1%",
+  "ends": "SYS_PU (~) | L_SYSPU (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "SYS_PU on a pin of U36: as R945. SYS_PU goes away with it."
+ },
+ "R962": {
+  "value": "100k DNP",
+  "ends": "VMOD (~) | SHUTDOWN_REQ (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Not fitted. If fitted and shorted: VMOD on the module's own request pin, the module dies."
+ },
+ "R968": {
+  "value": "1M 1%",
+  "ends": "VMOD (~) | HB_VMOD (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "VMOD on a pin of U37: it dies, no more 20 kHz, ESTOP goes to stop."
+ },
+ "U814": {
+  "value": "TPS22810DBVR",
+  "ends": "CAM_PWR (VOUT, QOD), V12 (VIN) | CAM_CT (CT), CAM_PWR_EN (EN/UVLO)",
+  "by": "nogn",
+  "safe": false,
+  "why": "V12 on the camera supply is normal, V12 on CAM_PWR_EN goes through R817 to the module side. But it takes 20 V only: fails in the 26 V fault. Lower clamp or TPS26600."
+ },
+ "D810": {
+  "value": "privacy LED (red)",
+  "ends": "CAM_PWR (A) | PRIV_K (K)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Its resistor limits the current, only the light is lost."
+ },
+ "R819": {
+  "value": "100k",
+  "ends": "CAM_PWR (~) | PRIV_LED_1V8 (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "12 V on a module input kills the module, which can neither hold ESTOP at run (Q59 needs U37) nor stop the temperature cut or the latch chip."
+ },
+ "C823": {
+  "value": "100n",
+  "ends": "COAXA (~) | SIOA_P (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "12 V camera supply on the deserializer input: cameras lost, that chip dies. Both power cuts and ESTOP don't depend on it."
+ },
+ "C825": {
+  "value": "100n",
+  "ends": "COAXB (~) | SIOB_P (~)",
+  "by": "nogn",
+  "safe": true,
+  "why": "Same as C823."
+ }
+}
