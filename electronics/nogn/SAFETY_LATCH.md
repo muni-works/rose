@@ -243,6 +243,8 @@ The table above comes from my own short calculation, multisim's runs came later.
 
 ## 48 V on the 12 V rail
 
+**The 18.2 V in this section are not proven (coordinator, 2026-12-22):** they rest on a coil that keeps its inductance. multisim is running it again with the coil fully saturated and one clamp open. Everything compared with 18.3 V waits for that.
+
 **Simulated as drawn (multisim, netlist `1e2d0d7`, 2026-12-22), not measured:** with `Q1` shorted `V12` reaches 18.2 V at worst (18.3 V in the audit's reading), over 17 V for 10 µs and over 15 V for up to 34 µs. The limits stay at 21.5 V. The audit has compared the chips on the rail with 18.3 V.
 
 - **The latch doesn't always set.** If `U32` limits the current first, `V12` falls under 13.6 V before `U42` has reacted. `U32`'s own timer then opens `Q44` after 4.4 to 4.9 ms and it stays off. `Q44` takes 13 mJ instead of about 1. Otherwise the latch opens it after 77 to 116 µs.
@@ -271,7 +273,7 @@ The table above comes from my own short calculation, multisim's runs came later.
   With all three it takes 0.7 µH at 58 V. With one open even 1.0 µH isn't enough, and the coordinator's condition was that it holds with one open. "One open" is also what the two clamps drawn today give.
   - **A single stronger clamp** would need, hot and with its leads and traces: at 0.1 µH 18 mΩ if it starts at 13.5 V, 12 mΩ at 14.5 V, 6 mΩ at 15.5 V, for 208 to 235 A and 11 mJ. At 0.3 µH 28, 18 and 10 mΩ. No number of SMC30J13A does it at 0.1 µH, its highest start is 16.6 V. No part chosen.
   - **Pass rule (coordinator):** both limits hold with one clamp fewer than fitted, hot and cold, 54 and 58 V. If the maker's curve ends below the fault current, the coil counts as fully saturated. Bench row 94 can only relax that later.
-  - **A second switch in the 48 V feed doesn't do it,** see "Second switch, compared on paper" below.
+  - **A second switch in the 48 V feed doesn't do it,** see "Second switch or isolated converter" below.
   - **Next, all open:** `L1`'s real curve (bench row 94), and damping at hart's output, since the last 2 to 3 V there are ringing. Neither has been run or measured.
 
   1. The 48 V source is off and stays off without automatic retry, also when 48 V goes and comes back. **Shown for a dead short in `Q15` (table), not yet for 0.1 and 1 Ω, which hart asks for.** After 10 s without 48 V, `Q44` may close again, at most ten times an hour with a pack. hart accepts that if every such closing stays under 15 V, ends by itself and puts 5 A or less into the pack, or more for under 0.1 s. Such a start lifted `V12` to 13.8 V at most in multisim's runs, with everything empty before.
@@ -280,7 +282,7 @@ The table above comes from my own short calculation, multisim's runs came later.
 
 **Drawn since 2026-12-22:**
 
-- **Two clamps, `D39` and `D47`, SMC30J13A:** 18.2 V at worst (multisim, as drawn). One SMC30J16A would have let 28.8 V through, more than the 26.0 V in the table below.
+- **Two clamps, `D39` and `D47`, SMC30J13A:** 18.2 V at worst (multisim, as drawn), **not proven for a saturated coil.** One SMC30J16A would have let 28.8 V through, more than the 26.0 V in the table below.
 - **Exact trip point:** `U42` (TLV6710) trips at 13.44 V, 13.27 to 13.61 V with every tolerance **[C]**. It replaces the Zener `D40`, which tripped anywhere from 13.0 to 15.6 V. About 16 µs to the latch, 20 are allowed.
 - **`U36` reads the latch itself** through `R1006` and `R1007`: while it holds, `L_VSYS` stays over 14 V. No pulse is too short to be noticed any more. **One of the two shorted:** at most 46 µA into the pin, its clamp takes that. **On the latch itself:** open, they add about 1 µA and 10 mV at `Q60`'s base, which needs 550; closed, they take 25 µA of the more than 4 mA `Q61` can give **[C]**.
 - **`U814` takes 28 V** and keeps the surge off the cameras.
@@ -303,31 +305,45 @@ The table above comes from my own short calculation, multisim's runs came later.
 - **`Q44` takes 25 mJ at most** before it opens, then nothing.
 - **At a light load `V12` stays above 15 V for longer than 6 ms,** because nothing empties its capacitors. The pack's contact doesn't follow:
 
-**hart's order condition: the pack's plus contact is back below 15 V within 1 ms.** `U15` turns `Q15` off within 0.75 µs of the first reverse current **[D]**, and `V12` has risen about 0.2 V by then. `Q15`'s own capacitance adds up to 1.3 V during the rise. So the contact reaches about 14.1 V at most **[C, by hand]**, with the pack unplugged, asleep or its FETs off. After that only leakage is left: 1 µA at 25 °C **[D]**, no figure for hot. **A `Q15` that is already shorted breaks this,** and nothing finds that today.
+**hart's order condition: the pack's plus contact is back below 15 V within 1 ms.** `U15` turns `Q15` off within 0.75 µs of the first reverse current **[D]**, and `V12` has risen about 0.2 V by then. `Q15`'s own capacitance adds up to 1.3 V during the rise. So the contact reaches about 14.1 V at most **[C, by hand]**, **too low: it leaves out how late `U15` sees the reverse current, see "Second switch or isolated converter"**, with the pack unplugged, asleep or its FETs off. After that only leakage is left: 1 µA at 25 °C **[D]**, no figure for hot. **A `Q15` that is already shorted breaks this,** and nothing finds that today.
 
-## Second switch, compared on paper
+## Second switch or isolated converter, compared on paper
 
-Asked by the coordinator, 2026-12-22. Nothing drawn. The fault: `Q1` and `Q15` both shorted while running. Hand model `tools/second_switch_model.rs`, 58 V, coil at 0.05 µH as "fully saturated" **[E]**. It reads up to 1.8 V higher than multisim at the contact and up to 5.5 V higher at hart's output, so use it to compare places, not as proof.
+Asked by the coordinator, 2026-12-22. Nothing drawn, nothing measured. The fault: `Q1` and `Q15` both shorted while running. Limits: 19 V at the contact, 21 V at hart's output, **also for the few µs** (hart). Hand model `tools/second_switch_model.rs`, 58 V, one clamp working, coil at 0.05 µH as "fully saturated" **[E]**. It reads up to 1.8 V higher than multisim at the contact and up to 5.5 V higher at hart's output, so use it to compare, not as proof.
 
-| | A: second switch in the 48 V feed, before the converter | B: second FET in the pack's path, behind `Q15` |
+| | A: second switch in the 48 V feed | B: second FET in the pack's path, behind `Q15` | C: isolated converter |
+|---|---|---|---|
+| **Holds the limits whatever the coil does?** | **No.** 21.40 V at the contact even if it opens at once, 21.44 if not. **Dropped (coordinator)** | **Not at the contact, by this model:** 21 to 23 V. hart's output stays at 17 to 19.5 V | **One shorted transistor can't put 48 V on the rail.** The converter's own control failing is another fault: it relies on the module's over-voltage protection, whose voltage isn't on the maker's sheet |
+| Why | the converter's input capacitors hold about 1000 µC and empty through `Q1` | it sees the fault late, see below | a transformer in between |
+| Area | about 130 mm² **[E]** | 72 mm² of courtyards, about 110 with routing **[E]** | module 755 mm² **[D]**, less about 295 mm² for what goes: **about 460 mm² more** |
+| Height | | about 1 mm | **10.5 mm** **[D]**. Under the module there are 5.4 mm, on the back 5.0 |
+| Heat at 60 W | none | under 0.1 W | about 5 W at 92 % **[D, typical]**. Today about 4.5 W at 93 %, about 2.5 W with option D |
+| Input | | | **36 to 75 V** **[D]**. Today the head runs down to about 31 V |
+| Cost class **[S]** | a few dollars | a few dollars | $20 to $30, from a seller's old listing of a similar module |
+| One failure in itself | shorted: unnoticed without its own test | shorted: `Q15` still protects. Open or no gate: the pack runs through its diode, 3 to 4 W | shorted on the input side: `U32` opens, the head runs on its pack |
+
+**A correction for B:** the first version of this page had it open after 0.75 µs. That's only the LM74700's delay after it has seen reverse current. **It first needs 2 to 17 mV backwards across the FET** **[D]**, so 6.5 A at worst with 5 A from the pack before the fault, and the lead's inductance delays that current. **It opens after 1.8 to 2.6 µs** with the coil saturated:
+
+| Coil | contact / hart's output, pack at 5 A before | the same at 1.3 A |
 |---|---|---|
-| **Holds the limits whatever the coil does?** | **No.** Even if it opens at once: 21.40 V at the contact instead of 21.44 | **For hart's 1 ms rule yes, by this model:** the contact is over 15 V for a few µs at most. For 19 and 21 V only if it opens in about 1 µs |
-| Why | the converter's own input capacitors hold about 1000 µC and empty through `Q1`. The feed adds under 100 µC in the first 5 µs, because `L11` slows it | it separates the pack from the rail, so clamps and coil no longer decide |
-| Reaction time | sensing at 12 V about 16 µs, then the gate. The peak is over by then | the same kind of chip as `U15`: 0.75 µs after reverse current **[D]**. The slowest case with this FET isn't checked |
-| Area | about 130 mm² **[E]** | 72 mm² of courtyards, about 110 with routing **[E]** |
-| One failure in itself | shorted: unnoticed without its own test. Open: head off or on its pack | shorted: `Q15` still protects, but it needs its own test. Open or no gate: the pack runs through its diode, 3 to 4 W, as with `Q15` today |
-| Still helps when | `Q44` is shorted and `Q1` too | `Q15` is shorted and `Q1` too |
+| 0.05 µH | 22.8 / 19.5 V | 21.2 / 16.9 V |
+| 0.1 µH | 21.9 / 17.8 V | 19.4 / 15.4 V |
+| 0.3 µH | 19.9 / 20.0 V | 16.8 / 14.0 V |
 
-**B at 58 V, one clamp working, contact / hart's output:** opens after 0.75 µs 15.3 / 13.3 V, after 1.5 µs 20.5 / 20.3 V, after 3 µs 23.0 / 29.1 V. With the coil at 0.3 µH and 1.5 µs 14.6 / 14.1 V.
+**The same delay is in today's `Q15`.** So `Q1` shorted alone also lets a short peak through to the pack: 19.0 to 21.4 V at the contact with both clamps and a coil at 0.1 µH or less, over 15 V for about 2 µs. "About 14.1 V at most" above didn't count that delay. hart's 1 ms rule holds, 19 V doesn't.
 
-**Recommended: B, if anything is added.** Open points before drawing:
-1. **Testing it by itself.** `Q15` and the new FET need separate "off" lines, otherwise the start test can't tell which one is shorted. `U36` has no free pin.
-2. The controller's slowest turn-off with a CSD18510Q5B, from TI's sheet, and on the bench.
-3. How hart's 1 ms rule treats a peak of a few µs. If 19 and 21 V stay the limits, B has to open in about 1 µs.
-4. Both FETs hang on the same rail and must survive its peak. They are 40 V parts.
-5. multisim has to confirm it.
+**C, a real part:** Advanced Energy AVD120-48S12, 12 V, 10 A, 33.0 × 22.9 × 10.5 mm, isolated 1500 V, over-voltage protection with automatic restart, starts into a charged output (maker's sheet, 2020). Not on it: the over-voltage limit, the start and stop voltages, derating with little air. Delta's 60 W V36SE12005 is 8.0 mm high **[S]**, its sheet sits behind terms of use and isn't read.
 
-**New, and separate from the pack: `V12` itself with a fully saturated coil.** Today's 18.2 V for `Q1` alone, which the audit compared the chips with, isn't proven for a coil at 0.05 µH. The hand model gives 21.6 V with both clamps and 23.2 V with one, against a limit of 21.5 V. It reads high, so this shows a question and not yet a failure. Neither A nor B changes it. multisim is asked.
+**C doesn't fit this board.** The parts already don't fit on 85 × 56 mm (`PLACEMENT_CHECK.md`: 67 to 71 % of the free area, 40 to 50 % should stay free for copper). C adds about 6 points. Only the lower end on the module's side has 10 mm of height, and `L11` needs that. The mini's second board has 9 mm of height, takes 0.7 W, and is smaller than C with its capacitors. A low isolated converter from single parts would need a transformer of its own, not looked into.
+
+**Recommended:**
+1. **C is the clean answer, but only with a bigger board or another place in the head.** That's a decision for the coordinator and skul, not a part change.
+2. **On this board, B only together with something faster than an LM74700,** or with a coil proven to keep about 0.3 to 0.5 µH. B alone isn't enough.
+3. **Cheapest thing to know first: the coil.** Bench row 94 on five parts would show whether "fully saturated" is far too strict. A coil with a softer core and a published curve up to 100 A could also help. None chosen.
+
+**B's open points:** its own "off" line for the start test, and `U36` has no free pin. The contact goes below 0 V when it opens, because the lead keeps the current going; `D17` carries it, to about -0.8 V **[E]**. On the pack alone it's on without the 12 V rail, as `Q15` is today, and a load step of the head flows forwards, so it can't open it. multisim is asked for all of that, with hart's FETs on and off.
+
+**`V12` itself with a fully saturated coil: not proven any more.** The 18.2 V for `Q1` alone, which the audit compared the chips with, rests on a coil that keeps its inductance. The hand model gives 21.6 V with both clamps and 23.2 V with one, against a limit of 21.5 V. It reads high, so this is a question and not yet a failure. B doesn't change it, C would. multisim runs this first.
 
 ## Second sensor, in the latch chip
 

@@ -118,7 +118,8 @@ Agreed with the coordinator on 2026-12-22. The circuits and their pin checks com
 | lower edge, x 0 | | whole width | nothing past the edge, both sides |
 
 - **In the way today:** `J31` with the SSD (4.2 mm, y 0.5 to 18 at the socket), `SW1`, `J35`, `J811`, and `J800`, which leaves the board anyway. `U8` and four 0402 parts are flat enough.
-- **The SSD can't just move down:** socket and card are about 39 mm long, the fins leave 31. **Turned by 90° it just fits by its outline,** about x 9.5 to 48.5, y 15 to 41, beside the USB-C socket `J11`. The Wi-Fi card then moves 1 to 2 mm towards x 85, and the fan plug `J30` has to go elsewhere. Not placed or routed yet. Fallback, asked of skul: a gap in the fin at x 7 to 34.
+- **The SSD can't just move down:** socket and card are about 39 mm long, the fins leave 31. **Turned by 90° it just fits by its outline,** about x 9.5 to 48.5, y 15 to 41, beside the USB-C socket `J11`. The Wi-Fi card then moves 1 to 2 mm towards x 85, and the fan plug `J30` has to go elsewhere. Not placed or routed yet. **Better, if the coordinator agrees to skul's steel strip: gaps in the fins at x 7 to 34, and the SSD stays upright.** It then has to move about 2.5 mm inwards, see the heights below. The card needs 0.5 mm of air at worst, room to put it in, and its screw (coordinator). skul's posts win if there's a conflict.
+- **Highest part on the back, x 0 to 70 (skul, tolerance taken off):** y 0 to 1: 3.0 mm, 1 to 2: 3.7, 2 to 3: 4.4, 3 to 18: 5.0. The same from the other edge.
 - `J12` is gone, see `MODULE_FIT.md`. The pack leads leave over x 85, at y 6 to 28.
 
 **Plug openings (audit, 2026-12-22, read at `19d277eb`). To fix in the new placement, the audit looks again afterwards:**
