@@ -13,7 +13,7 @@ for (const [script, args] of [
   ["copper-check/copper.ts", ["b.vcad", "b.kicad_pcb"]],
 ] as const) {
   test(`${script} stops on an unknown option, or one with nothing after it`, () => {
-    for (const wrong of [["--logc", "+3V3"], [script.startsWith("copper") ? "--fab" : "--low"]]) {
+    for (const wrong of [["--logc", "+3V3"], [script.startsWith("copper") ? "--signal" : "--low"]]) {
       const r = run(script, ...args, ...wrong);
       assert.equal(r.status, 64);
       assert.match(r.stderr, new RegExp(wrong[0]));
