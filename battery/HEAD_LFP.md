@@ -457,7 +457,7 @@ Nominal = (power × time + 1 Wh for a sit and clean shutdown, nogn's figure) ÷ 
 
 ## 6d. One of today's cells or three small ones?
 
-**Parked (Coordinator, 2026-12-22) until Cam has answered the question about capacitors.**
+**Continued in 6h, with Cam's decision for a battery and with real small cells.**
 
 Asked by the Coordinator, 2026-12-22, together with skul. By hand with a small step model, nothing measured. **Assumed:** 26 mΩ per cell after minutes, new; double when aged, with 80 % of the capacity; three times the aged value at 10 °C and six times at 0 °C (guesses, no sheet has cold curves); converter 90 %; the cell heats without any cooling, from 35 °C (25 °C room) or 40 °C (30 °C room), off at 53 °C; under 2.5 V counts as empty; 1 Wh kept back. **The small cells are assumed to be as good as today's for their size. Usually small ones are worse, and none has been looked for.**
 
@@ -715,7 +715,7 @@ Asked by the Coordinator, 2026-12-22, after skul's box check: eight in boxes don
 | nothing | restarts on the new robot | dark at once | nothing | nothing |
 | one LFP cell | 18 W about 4 min | dark at once when aged | gas at 450 °C, HF | about 25 cm³, last choice |
 
-**Coordinator's conclusion, 2026-12-22, with Cam: the first heads get the short lead and no store.** It keeps the head awake, stores nothing and needs no burst test. Capacitors are a later step, once it's shown that no single fault makes one burst. **The legs have to sit without the head before any free walking, in both cases** (nerv, not programmed yet).
+**Replaced the same day: Cam wants a battery (6h). The lead is dropped, first heads go dark when moved.** **Coordinator's conclusion, 2026-12-22, with Cam: the first heads get the short lead and no store.** It keeps the head awake, stores nothing and needs no burst test. Capacitors are a later step, once it's shown that no single fault makes one burst. **The legs have to sit without the head before any free walking, in both cases** (nerv, not programmed yet).
 
 **The box for eight doesn't fit either** (skul's free spaces, 2026-12-22, by boxes; they overlap, so only one of them). By hand:
 
@@ -728,6 +728,116 @@ Asked by the Coordinator, 2026-12-22, after skul's box check: eight in boxes don
 - **Seven of 35 F, aged: 100 to 108 s asleep at 5 W, 70 to 76 s at 7 W, and no sit.** The legs have to do that alone anyway. So it's enough for 90 s only if the head really stays near 5 W. Resistance of this size may go up four times [16]; then it's 94 to 102 s and 64 to 70 s. Cans at the low end of their tolerance (-10 %) leave 92 to 98 s and 62 to 68 s, **so at 5 W it's only just enough.** Seven in series are 19.6 V full, so the converter has to go down as well.
 - Single cans in different directions would fit (four of 22 × 46), but only in thin sleeves. That's not enough for a can that bursts.
 - **skul keeps 32 × 86 × 40 mm free, at no cost,** above the fan in the middle of the head. In the first heads nogn's two small capacitors may go there. Whether it's worth it depends on the measured watts asleep and the wall from the burst test. A thicker wall means fewer cans.
+
+## 6h. Cam wants a battery: which one, and what comes out at a face
+
+**Cam's decision, 2026-12-22: a battery in the head. Capacitors (6e to 6g) and the supply lead are off.** The first heads have no store and go dark when moved. **No cells in a head near people, in the hand or charging indoors until the full gas test has passed.** Legs that sit without the head stay a must. Everything here is by hand, nothing measured, no maker or lab asked.
+
+**1. Small cells or one bigger one?**
+
+The worst case is what counts at a face. If one cell can't set off the next, that's **one cell**, however many there are. So small cells win, and more of them cost space, not gas.
+
+| | **one of today's, 3.6 Wh** | **two small, 1.9 Wh each** | **three small, 1.9 Wh each** | six small, 3 × 2 | three of today's |
+|---|---|---|---|---|---|
+| gas, one cell, planned | 1.5 l | **0.8 l** | **0.8 l** | **0.8 l** | 1.5 l |
+| HF, one cell (24 to 52 mg/Wh) | 87 to 189 mg | **46 to 99 mg** | **46 to 99 mg** | **46 to 99 mg** | 87 to 189 mg |
+| if all go off after all | the same | 1.6 l, 92 to 198 mg | 2.4 l, 137 to 296 mg | 4.8 l, 276 to 600 mg | 4.5 l, 260 to 570 mg |
+| swap at 18 W, aged | 3.5 min | 2 to 4 min, up to 75 mΩ | 4.5 to 11 min | 21 to 26 min | 24 min |
+| swap at 36 W, aged | no | no | 0 to 2.5 min | 4 to 12 min | 10 min |
+| neck fails, 3 s at 47 W, then sit and shut down at 36 W, aged | **no** | **no** | **only with a good cell, see below** | yes | yes |
+| space with floor, gaps and tunnel, about | 30 × 30 × 92 mm | 30 × 44 × 78 mm | **63 × 25 × 78 mm** | 63 × 44 × 78 mm | 76 × 30 × 92 mm |
+| **fits (skul, by boxes)** | **yes,** chamber 32 × 86 × 40 mm | not checked, by hand just about in the same chamber | **no** | no, bigger than three | not in the free space |
+| weight of the cells | 40 g | 36 g | 54 g | 108 g | 119 g |
+
+The ranges for small cells are for 50 to 110 mΩ per cell when new, twice that when aged.
+
+- **There's no good small cell yet.** The only sheet I've read for a 14500 LFP (14 × 50 mm, 600 mAh) gives 80 mΩ at 1 kHz and allows 1.8 A [17]. We need 5 to 6 A at 47 W with three, and about 4 A at 18 W with two. **So this cell isn't good enough for either.** Shops name 35 to 85 mΩ and 1 to 10 times the capacity per hour, not one with a test I'd trust.
+- **Leaving out the sit doesn't make the pack smaller.** A swap of 90 s and a shutdown need about 1 Wh. But the first 3 s at 47 W decide, and they need the same current:
+
+  | what nogn can promise when the neck fails | three in series need, per cell, new | two in series need |
+  |---|---|---|
+  | 47 W for 3 s, then 36 W | **50 mΩ at most, wires counted apart**, a special power cell | far less, I know of none |
+  | **18 W at once, in hardware** | about 140 mΩ, ordinary cells do | **about 75 mΩ, a good one. One of today's alone does too** |
+
+- **So nogn's 18 W is worth more than any other step.**
+- **Recommendation: two small cells in series, if nogn gets to 18 W at once and the cell has 75 mΩ or less.** Half the gas of the bigger cell in the worst case, about the same energy, and by hand they just go into the chamber skul has room for. They need a converter from about 5 to 7 V up to 10 V.
+- **Without the 18 W, nothing that fits keeps an aged head on when the neck fails.** The legs sit without it anyway, so it would be a swap battery only: the person asks, the head goes to 18 W, then it's lifted.
+- **Second choice: one of today's cells.** It fits and has a sheet, but twice the gas, so the filter has to catch more.
+- Three or six small ones only with a bigger head.
+
+**2. Can one cell be kept from setting off the next?**
+
+**Probably yes, and it's the most promising path. Only a test shows it.**
+
+- **For it:** a study with 14500, 18650 and 26650 LFP cells found at most about 275 °C on the cell and a start of runaway at about 150 °C [18, summary only]. LFP cells of 18650 size opened at 157 to 168 °C [3].
+- **By hand:** a cell that goes off in the middle, from 48 °C, only through the filling between them. Highest temperature of a neighbour, with bad and good cooling to the tray:
+
+  | between the cells | cell at 300 °C | at 450 °C |
+  |---|---|---|
+  | 3 mm mineral board (0.2 W/mK) | 99 to 112 °C | 129 to 151 °C |
+  | 5 mm mineral board | 94 to 109 °C | 122 to 146 °C |
+  | **5 mm mineral blanket (0.05 W/mK)** | **70 to 86 °C** | **83 to 108 °C** |
+  | 8 mm blanket | 67 to 82 °C | 78 to 102 °C |
+
+- **So 5 mm of blanket, not board.** Board leads heat four times better. A thin steel sheet in the middle holds the blanket and carries heat to the tray.
+- **What this leaves out decides it:** hot gas that blows on a neighbour, a flame, the metal strips between the cells, and glowing pieces. So each cell gets its own closed channel to the outside at both ends, thin strips and a fuse link per cell.
+- **With six cells two in parallel feed a shorted one.** So each needs its own fuse link.
+- Our pass mark stays: neighbour under 85 °C and none goes off within an hour. The good case above only just meets it.
+
+**3. Filter or duct**
+
+**How much has to be caught,** for the pass mark of 1.5 mg/m³ over 15 minutes, if it mixes evenly:
+
+| | in 30 m³ | in 10 m³ | in the first 1 m³ |
+|---|---|---|---|
+| **one small cell, 46 to 99 mg HF** | 2 to 55 % | **67 to 85 %** | 97 to 98 % |
+| one of today's, 87 to 189 mg | 48 to 76 % | 83 to 92 % | 98 to 99 % |
+| three small ones together | 67 to 85 % | 89 to 95 % | 99 % |
+
+Never over 25 mg/m³ in the first cubic metre takes 46 to 75 % for one small cell. **So plan for 95 % and never without a filter.** How it really mixes, only the test at the face shows.
+
+| way | HF | CO | what I think |
+|---|---|---|---|
+| **up and backwards, away from the face** | later and thinner, not less | the same | **needed, not enough.** It spreads in the room |
+| **steel mesh first, about 50 g** | little | none | **yes.** By hand it takes up the heat of one small cell's gas (about 2 kJ) for about 70 to 80 K. Halves the volume, stops flames, catches droplets and soot |
+| **then a bed of lime or alumina grains,** 2 to 3 mm, 50 cm² × 2 cm, 100 cm³ | **by hand over 95 %** | none | **the real candidate.** Under 0.02 bar when clean, 3 to 8 ms in the bed. A third of a gram of lime would be enough for the HF itself |
+| slower release: a room or bag of 2 to 3 l | gives the filter time | the same | no room in the head. A bag that comes out is an idea, not a plan |
+| hopcalite for CO | none | in dry air yes | **no.** Moisture stops it, and it soaks up solvents that can explode later [19] |
+| duct or extraction at the desk | yes, there | yes, there | only for charging at a fixed place, not in the hand |
+
+- **CO needs no filter for one small cell.** About 40 mg by the median, 230 at the very worst (a quarter of 0.8 l), against 229 mg/m³ allowed. All in the first cubic metre that's just at the limit, in a room far below. The test measures it.
+- **I was too negative before (6c, D).** The bed can be fast enough, because the gas has only about a millimetre to go to the next grain. **But that's an ideal sum:** even flow, clean grains, HF that sticks at the first touch. Soot and electrolyte can clog or coat it. One thesis with particle filters at the vent saw one clog on its surface, and warns that a filter that holds the gas back makes things worse [20].
+- **So the filter may never be the only way out.** A flap beside it opens at 0.1 bar. Then the gas goes out unfiltered, and that counts as a fail in the test.
+- It wears out by moisture: closed off by a thin foil that tears, swapped at service.
+- **There's no room found for it yet.** With the mesh it needs about 120 cm³, any shape with about 50 cm² across, and the chamber takes the last big free space. **Without a filter I expect the test at the face to fail, so this matters as much as the cells.**
+
+**4. Gas test: steps, what a lab needs, rough cost**
+
+Conditions and pass marks: [`GAS_TEST.md`](GAS_TEST.md) (in #36) and 6b. Cheapest first, and each step can stop the next.
+
+| step | what | answers | rough cost, a guess |
+|---|---|---|---|
+| **1** | three single small cells, full, 48 °C, in a closed vessel with a known hole. HF, CO, H2, amount, speed, heat | is one small cell really 0.8 l and under 100 mg HF? | 8,000 to 15,000 dollars |
+| **2** | the same with mesh and grains behind it, three runs | does the filter catch 95 %, does it clog? | 6,000 to 12,000 |
+| **3** | the pack in its tray, no head, three runs: middle cell, end cell, after six drops | **does it stay at one cell?** | 8,000 to 15,000 |
+| **4** | the whole head at a dummy face, 0.5 m, closed room of about 10 m³, three runs: upright, on its back, and with the spark | **the pass mark for people** | 15,000 to 35,000 |
+
+- **About 37,000 to 77,000 dollars in all.** The only published figure we have is a vendor's blog: 8,000 to 20,000 for a single-cell test, 2 to 4 weeks. More than in `GAS_TEST.md`, because the filter and the face are new. Only a quote gives a real figure, and nobody is asked before Cam says yes.
+- **Step 1 alone is a fair start.** If one small cell gives far more than planned, the rest is saved.
+- **What the lab needs from us:**
+  - about 40 cells of one batch, with their sheet, safety sheet and transport test report (UN 38.3);
+  - 3 filters for step 2, 4 trays with everything in for step 3, 4 heads with dummy boards for step 4;
+  - how to charge them, where the heating foil sits, holes for sensors and pressure;
+  - our pass marks in writing, and who decides on the spot.
+- **What we need from the lab:** a method for HF that doesn't lose it in hoses (short heated line, wash bottles as a second one), a room of about 10 m³ with a stated air change, film, extraction, and the right to use the figures.
+- **A pass counts for exactly this cell, this tray, this filter and this head.** Changing one of them means repeating the step that tests it.
+
+**5. What's open**
+- nogn: 18 W at once when the neck fails? It decides between ordinary and special cells.
+- skul: do two cells of 14.5 × 50 mm with 5 mm of blanket between them go into the one-cell chamber (27 × 81 × 34 mm inside)? **And where can about 120 cm³ of filter go?**
+- **The opening (skul's check):** the way to the high one, on the slope, has 6.4 cm² at its tightest, the low one ends in only 3.7. **hart: the high one alone is right as a direction,** if a raised rim keeps 15 mm free all round and no floor, hand or cloth can close it. That replaces the rule of two openings, so audit has to agree, and a test with a hand, a cloth and a pillow has to show it. Both ends of every cell reach it. 6.4 instead of 7 cm² raises the pressure by about a fifth: fine for small cells, for one of today's only once its flow is measured.
+- A small LFP cell with a sheet that gives current and resistance. The search goes on, no maker asked.
+- nerv's limit lets up to 226 W through, not 130. With nogn's new cut after 0.25 to 0.41 s it's about 95 J at most, **so the 130 J for the hot wall still hold** (nogn, 2026-12-22). Not covered: a `Q44` that's only partly burnt with a harder short behind it.
 
 ## 7. A cell that lets gas out: noticing it, and what then
 
@@ -848,3 +958,11 @@ A sensor that's broken or unplugged reads out of range. That's a fault with a me
 [15] **Read only as a search summary.** The 2 to 13 h are from a review of cases; the UK incident guide gives 3 to 12 h after swallowing: <https://assets.publishing.service.gov.uk/media/6749d89324108edc3c8cecb6/Incident_management_acetonitrile.pdf>. For breathing it in there's little.
 
 [16] CDE (Knowles) DSF series, 3 V: <https://www.cde.com/resources/catalogs/DSF.pdf>. Sizes, weight, resistance, end of life after 1,000 h at 65 °C and 3 V: 30 % less capacitance, twice the resistance from 100 F up; for the smaller ones the sheet allows up to four times.
+
+[17] Cottcell IFR14500, 600 mAh, sold by Conrad: <https://asset.conrad.com/media10/add/160267/c1/-/en/001890082DS01/datenblatt-1890082-beltrona-fr14500-spezial-akku-14500-lifepo-4-32-v-600-mah.pdf>. Read in part.
+
+[18] **Summary only, paper not read.** Comparative study on 14500, 18650 and 26650 LiFePO4 batteries, Journal of Energy Storage: <https://www.sciencedirect.com/science/article/abs/pii/S2352152X19312976>.
+
+[19] **Search summary only.** Catalytic oxidation of CO at high humidity, US report ADA087206: <https://apps.dtic.mil/sti/tr/pdf/ADA087206.pdf>.
+
+[20] Thesis, KTH, read in part: <https://kth.diva-portal.org/smash/get/diva2:1798314/FULLTEXT01.pdf>.
