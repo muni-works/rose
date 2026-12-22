@@ -561,6 +561,59 @@ nerv's values: hip roll 12, hip pitch 8, hip yaw 5, knee 8, each ankle motor 5, 
 - **78 other damping settings:** the best still hits its head at 3.9 m/s from one start.
 - **Returned power is almost nothing,** 20 W at most. At these speeds the motors burn more in their windings than the fall gives them. **They draw up to about 1,300 W from the pack instead.** So this damping needs a connected pack.
 
+## A leg motor that answers but is limp or jammed: how nerv can see it
+Asked by nerv and audit, 22 December. Simulated with the narrow body and the final settings, joint friction 0.3 and 2 N.m, all joints controlled, 3 s watched after the fault. The head is fixed in these runs. **Walking isn't simulated, so there are no limits for walking.** "Step" means standing still with one foot in front. Small numbers of runs, no sensor noise: starting values, not final ones.
+
+**Good runs, and how much they show.** Pushed at 0 to 0.5 m/s from any side, only runs that stayed up count:
+
+| | Standing | Held step | Sitting down, 8.4 s |
+|---|---:|---:|---:|
+| Good runs, of them pushed | 76, 46 | 64, 36 | 42, 24 |
+| Trunk leans forward / back / sideways | 16 / 12 / 3 degrees | 16 / 9 / 6 | 28 / 17 / 5 |
+| **Off the planned lean, forward / back** | 6.1 / 3.8 | 7.4 / 2.7 | 4.5 / 6.1 |
+| Tilt rate forward / back / sideways | 53 / 42 / 24 degrees/s | 44 / 34 / 25 | 62 / 40 / 32 |
+| **Largest error of a leg joint, held for 50 ms** | 4.8 | 5.2 | 4.7 |
+
+Pushes above about 0.4 m/s mostly topple it, in a held step some from 0.16.
+
+**Starting limits, just outside that:** a leg joint 6 degrees off its target for 50 ms, OR the trunk 8.5 degrees off its planned lean or 7 sideways, OR a tilt rate over 70 forward, 47 back, 36 sideways.
+
+**One leg joint fails** (counted with nearly the same limits, set separately for each of the three cases; held steps that fell by themselves left out):
+
+| | Fell within 3 s | Joint error shows it after at most | Tilt after at most | Then lowest knee / head |
+|---|---:|---:|---:|---:|
+| Standing, knee limp | 1 of 17 | 0.3 s | 0.6 s | 204 / 884 mm |
+| Standing, ankle limp | 4 of 17 | 0.6 | 1.2 | 190 / 866 |
+| Standing, anything jammed | 0 of 80 | not seen | not seen | |
+| Held step, knee limp | 5 of 12 | 1.6 | 1.9 | 177 / 857 |
+| Held step, ankle limp | 4 of 14 | 1.4 | 1.4 | 179 / 853 |
+| Sitting down, knee limp | 6 of 8 | 0.3 | 1.0 | 168 / 703 |
+| Sitting down, hip jammed | 4 of 8 | 0.3 | 1.6 | 171 / 728 |
+| Sitting down, **knee jammed** | **8 of 8** | 0.7 | 0.9 | 172 / 691 |
+| Sitting down, ankle jammed | 3 of 8 | 1.0 | **2.5** | 187 / 788 |
+
+- **Good runs and falls don't overlap:** every fall after a fault went past both, and the lowest knee was still 168 mm up. Whether the support then still catches it with 60 mm to spare isn't simulated: those drops started upright, not already falling.
+- **The joint error is earlier than the tilt in most cases.** Use both, either one switches off.
+- **What neither sees: a limp or jammed joint that doesn't topple the robot within 3 s,** most of them while it stands still.
+- A limp knee grows by 5 to 6 degrees in 0.2 to 0.3 s, a jammed one while sitting down by 7 to 11 in 0.8 s.
+
+**Check before every squat, sit or first step (audit's idea).** One joint alone can't do it: with both feet on the floor a hip or ankle moves sideways by only 0.1 of 2 degrees. **So both legs move together, three movements of 1.3 s:**
+1. knees bend by 4 degrees and come back, hips and ankles 2 each,
+2. hips shift sideways by 2, ankles against it,
+3. both hips twist by 2.
+
+| Healthy joint moves at least | Knee | Hip | Ankle | Hip sideways | Ankle sideways | Twist |
+|---|---:|---:|---:|---:|---:|---:|
+| 2 degrees asked (knee 4) | 3.7 | 1.5 | 1.7 | 1.9 | 1.3 | 1.0 |
+| 1 degree asked (knee 2), 2 N.m of friction | 1.6 | 0.5 | 0.7 | 0.7 | 0.4 | **0.1** |
+
+- **A jammed joint moves at most 0.06 degrees. Rule: under 0.5 degrees means no start.** With one jammed joint its neighbours move less too, down to 0.3, so it doesn't say which joint it is.
+- **2 degrees is the smallest useful size** (4 at the knee). At 1 the twist drowns in friction.
+- **The robot stayed up in all 12 healthy runs and all 24 with a jammed joint** at 2 degrees, at most 5 degrees off its planned lean.
+- **It doesn't find a limp joint:** the other leg moves it along, by 0.1 to 3.7 degrees where the robot stayed up. In 3 of 24 runs with a limp joint the robot toppled. **So the strap is tight during the check,** and a limp joint has to be found by the motor's own torque (nerv).
+
+The scripts aren't in the repo yet.
+
 ## Stopping halfway, at a powered crouch
 This was tried first. Every joint follows a stored table to a crouch over 2 s, knees at 110 degrees, using joint angles only. Stiffness 300 N.m/rad at hips and knees and 200 at each ankle motor; damping 5.
 
