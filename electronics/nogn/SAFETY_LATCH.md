@@ -241,6 +241,26 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 
 The table above comes from my own short calculation, multisim's runs came later.
 
+## Every net's voltage against its parts
+
+`nogn.volts.json` now has the highest voltage of every net, in normal use and in any single fault, and the audit's voltage check compares them with the makers' sheets. From the circuit, nothing measured. The 21.5 V on the 12 V side wait for multisim.
+
+**Wrong and changed, 2026-12-22, drawn, not placed, not read by the audit:**
+
+| Found | Now |
+|---|---|
+| `C15`, 50 V part on the converter's switch node, 54 V in normal use | 100 V |
+| 48 V on `CHUK_EN` (loose strand in the neck plug): 44 V at `Q45`'s gate, it takes 8 V | `D62` holds 5.4 V, `R805` is a 0.5 W part |
+| 48 V on `ESTOP`: `Q800` and `Q59` take 25 V. **Both dead could have left ESTOP at "run"** | both DMN62D0U-7, 60 V |
+| `R885` shorted: pack voltage on `U27`'s enable, 12.6 V, it takes 7 V. A dead `U27` then takes `U36` with it | pair `R885`/`R1086`, 5.5 V with one shorted. `U27` starts from about 3.3 V instead of 2.2 V **[C]** |
+| `U7` shorted: 7.6 V for an instant on `U46`'s trip pin, it takes 6.5 V. **The part that has to save the SSD's supply could have died first** | `D63` holds about 5.5 V, divider ten times stiffer. Costs about 0.14 µs of delay **[E]** |
+| `C890` 6.3 V part at 5.9 V if `U27` shorts | 10 V, same size. Stock not checked |
+
+**Still over, 21 rows on 20 parts:**
+- **The chip on that row is dead or shorted itself:** `U3` with `C10`, `C14`, `Q2`, `Q801`; `U12` with `U11`, `C72`, `C74`, `C78`, `C941`; `U32` with `C904`; `U8`, `U24`, `U706`, `U814`. Each one needs the audit's signature as "damage after a dead chip".
+- **Known and open:** `U36` is lost if `U26` or `U27` shorts. `U704`, `U705`, `U812`, `U813` see 4.6 V instead of 4.0 V if `U47` takes 3 µs.
+- **102 parts are not checked,** mostly because no rating is in the shared list yet: diodes, small transistors, plugs, sensors.
+
 ## Small regulators shorted from input to output
 
 For the audit's table `electronics/CONVERTER_FAULTS.md` (rose#195). From the circuit and the makers' sheets, nothing measured. The large converters `U3`, `U6`, `U7` and `U8` have their own sections.
@@ -257,7 +277,7 @@ For the audit's table `electronics/CONVERTER_FAULTS.md` (rose#195). From the cir
 - **`U9` and `U50`, two TLV75801 in series.** A cut like `U47` doesn't suit this place: +1V8 falls after the cut, so it would switch on and off for ever.
   - `U9` shorted: `U50` holds 2.14 V or less against 2.3 V. In that figure: TI's reference 1.5 % high (up to 125 °C), both 0.1 % resistors against us with 0.25 % for heat, line regulation and feedback current. The 2.3 V is the preliminary sheet's. `U50` shorted: `U9` regulates from 3.3 to 3.8 V, it takes 6.0 V **[D]**. **Both shorted: 3.3 V, not covered.**
   - Normal: +1V8 is 1.774 to 1.830 V **[C]**, so the sums for `DOCK_OFF` and ESTOP that use 1.77 V stay valid. `U9` needs 0.185 V of headroom at 0.5 A **[D]** and has at least 0.2 V.
-  - **The first fault isn't noticed in operation.** Measure `PRE_1V8` and +1V8 at every service, at `TP9` and `TP10` against `TP11`. **They have to be reachable without taking the board out of the frame,** see `PLACEMENT_CHECK.md`. Good: 2.03 to 2.14 V and 1.77 to 1.83 V.
+  - **The first fault isn't noticed in operation.** Measure `PRE_1V8` and +1V8 at every service, at `TP9` and `TP10` against `TP11`. **They have to be reachable without taking the board out of the frame,** see `PLACEMENT_CHECK.md`. Good: 2.03 to 2.14 V and 1.77 to 1.83 V. **Part of the battery swap steps** (coordinator), because the head is open then.
   - Open: the real current on +1V8, mostly cameras. The parts give at least 0.53 A **[D]**. Stock not checked.
 - **`U36` over 4.1 V may die.** Then its square wave stops and the head goes off (`RUN_OK`, two switches). A dead chip could only keep the head on by still making 0.3 to 1 kHz. The temperature cut works without it.
 - **A tighter clamp isn't simple:** `U26` and `U27` make 3.3 to 3.6 V, and a clamp under 4.1 V already draws current there. That would drain the pack.

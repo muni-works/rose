@@ -132,13 +132,13 @@ Agreed with the coordinator on 2026-12-22. The circuits and their pin checks com
   - **USB-C cable:** USB 2.0 only, 100 mm or less, shielded, data pair twisted **[E]**. Socket shell and shield are the board's ground and may not touch frame, ball or neck.
 - `J12` is gone, see `MODULE_FIT.md`. The pack leads leave over x 85, at y 6 to 28.
 
-**`TP9` to `TP11`** (`PRE_1V8`, +1V8, ground) have to be reachable with a probe while the board sits in the frame, at every service (coordinator). **Place (skul): module side, KiCad x 79 to 84, y 30 to 42,** at least 10 mm from every 48 V part and the pack leads, 3 mm from the edge. Reachable once the inside is out of the shell, as for a battery swap, not on the robot. None of the three carries more than 3.8 V. Not placed.
+**`TP9` to `TP11`** (`PRE_1V8`, +1V8, ground) have to be reachable with a probe while the board sits in the frame, at every service (coordinator). **Place (skul): module side, KiCad x 79 to 84, y 30 to 42,** at least 10 mm from every 48 V part and the pack leads, 3 mm from the edge. Reachable once the inside is out of the shell, as for a battery swap, not on the robot. None of the three carries more than 4.6 V. Printed beside them: "2.03-2.14" and "1.77-1.83". At least 3 mm of bare board between them and to any other open metal, so a probe can't slip onto a neighbour. Not placed.
 
-**`TX1` and `D61`** (Orin NX only, wrong module) go beside the module, readable with it in.
+**`TX1` and `D61`** (Orin NX only, wrong module): module side, KiCad x 79 to 84, y 6 to 28 (skul). Readable from behind once the inside is out. This needs the module's edge to stay at x 77.5 or lower, and no metal tab of `U1`'s socket in the strip. Its outline reaches x 82 in places: to check.
 
-**48 V clearance, 0.2 mm (2026-12-22):** the rule covered only `CHUK_48V` and `VWIDE`. **The list now comes from [nogn.volts.json](nogn.volts.json):** every net over 25 V in normal use, 21 nets. `tools/hv_class.ts` fails if one is missing in the class, or if a new net touches the 48 V side without a written voltage. My first list by hand had missed nine.
+**48 V clearance, 0.2 mm (2026-12-22):** the rule covered only `CHUK_48V` and `VWIDE`. **The list now comes from [nogn.volts.json](nogn.volts.json):** every net over 25 V in normal use, 21 nets. Since every net has a voltage it's 32 nets, with the gates of the diode switches. `tools/hv_class.ts` fails if one is missing in the class, or if a new net touches the 48 V side without a written voltage. My first list by hand had missed nine.
 
-The classes really apply in KiCad 10.0.9: with vcad's own class blocks taken out of a copy and the 48 V class at 5 mm, all 21 nets gave errors. At the real 0.2 mm KiCad 10.0.9 finds five places on the parked board:
+The classes really apply in KiCad 10.0.9: with vcad's own class blocks taken out of a copy and the 48 V class at 5 mm, all of the first 21 nets gave errors. At the real 0.2 mm KiCad 10.0.9 finds five places on the parked board:
 - **Two real ones, to fix in the new placement:** ground vias at 17.9/33.2 and 21.1/33.2, 0.165 mm from `L1`'s switch-node pad.
 - **Three inside the makers' own footprints:** `Q1` pin 4 to 3, 0.14 mm, gate against switch node, so only the gate voltage. `U26` pins 5 and 8 to its unconnected pins 6 and 7, 0.15 mm.
 

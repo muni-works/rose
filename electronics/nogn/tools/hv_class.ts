@@ -19,7 +19,7 @@ const sch = file ? find(JSON.parse(readFileSync(file, "utf8"))) : undefined;
 if (!sch) { console.error("usage: node tools/hv_class.ts board.vcad"); process.exit(64); }
 
 const written = JSON.parse(readFileSync(here + "nogn.volts.json", "utf8"));
-// `neighbours`: low in normal use, no fault voltage written yet, so the voltage check doesn't read them.
+// `neighbours` is gone since the whole board has voltages; read if somebody adds it again.
 const volts: Record<string, { high: number }> = { ...written.nets, ...written.neighbours };
 const inClass = [...readFileSync(here + "nogn.loon", "utf8").matchAll(/^\[EcadInClass "([^"]+)" "HV48"\]/gm)].map((m) => m[1]);
 const high = Object.keys(volts).filter((n) => volts[n].high > LIMIT);

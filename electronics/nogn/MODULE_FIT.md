@@ -48,7 +48,7 @@ The coordinator agreed on 2026-12-22, on conditions. It is a drawing choice unti
 **Three things keep a wrong module out. Drawn, not placed, not tested:**
 
 1. **Silkscreen `TX1`:** "ORIN NX ONLY, NO ORIN NANO". It has to be readable with the socket empty and with the module in.
-2. **Assembly step, before the module goes in:** read its label. It has to say Orin NX. Then look for the red light `D61` at the first power-on.
+2. **Assembly step, before the module goes in:** read its label. It has to say Orin NX. Then power on before the head is closed: `D61` has to stay dark. **The fan and sensor plug must be connected for that,** otherwise the head stays off because the open sensor reads as hot. On the pack alone, off the neck, a minute at most, nothing touching the board.
 3. **Lock without software:** `MODULE_ID`, pin 217, is open on modules for 5 to 20 V and tied to ground on 5 V ones (DS-10712-001 v0.4, tables 21 and 26, preliminary) **[D]**. `D60` then holds `U24`'s enable at 0.75 V or less **[C]**, it needs 1.18 V **[D]**. The 9 to 12.6 V never reach the module.
    - **ASSUMED: tied with 47 kΩ or less.** The sheet doesn't say how strongly. From about 100 kΩ on the lock is no longer certain.
    - **An open contact at pin 217 looks like an NX.** An open `D60` isn't noticed either. A shorted `U24` passes the voltage on in spite of the lock.
@@ -161,9 +161,10 @@ Each run ends with a 47 W step, 80 s at 30 W and a second step. The lowest cell 
 
 **"Dead cell, replace the pack":** stop code 7 in the frame, `0x87` while active, and fault bit 13. Permanent; the button doesn't clear it. The head shows it and doesn't try to charge.
 
-**"The pack can't switch its output off any more, replace the pack":** stop code 12, `0x8C` while active, with fault bit 13 (hart, 2026-12-22, rose#199, draft, simulation only). The discharge FET is shorted and only the fuse protects. The pack looks for it at every start and after every stop.
+**"The pack can't switch its output off any more, remove and replace the pack":** stop code 12, `0x8C` while active, with fault bit 13 (hart, 2026-12-22, rose#199, draft, simulation only). The discharge FET is shorted and only the fuse protects. The pack looks for it at every start and after every stop, and reports it too if more than 0.1 A flows with both FETs off.
 - **On the pack alone: shut down at once,** cleanly, message first.
-- **On 48 V:** the pack carries nothing then, so finish in order: end walking, sit, then shut down. A sudden shutdown would drop a standing robot. **hart is asked.**
+- **On 48 V:** the pack carries nothing then, so finish in order: end walking, sit, then shut down. A sudden shutdown would drop a standing robot. hart agrees. **If the 48 V goes meanwhile: shut down at once.** The current then runs through the charge FET's body diode, about 3 W at 4.7 A.
+- **Then the pack has to come out.** It can't disconnect the head any more, so the head's rest current keeps emptying it, below its lowest voltage too. The message says so.
 - No charging: 0x80 blocks that already.
 
 **Codes 8 (short on the output) and 9 (overcurrent)** stay in the frame for 10 minutes after the restart, without bit 0x80 (hart, draft rose#131). The head shows and logs them in plain words: "the pack switched off because of a short circuit", "the pack switched off because of too much current". A start without precharge usually shows up as 8. **A code the software doesn't know is logged as a number and the rest of the frame is used:** only the first byte, the length and the checksum decide whether a frame is valid.

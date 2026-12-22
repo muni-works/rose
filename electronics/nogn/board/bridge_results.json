@@ -280,9 +280,9 @@
   "why": "IN to OUT: +3V3_M2 as normal, the cut is lost. Hidden, matters only together with a dead U7. IN to OVLO: it opens."
  },
  "R1049": {
-  "value": "21k 0.1%",
+  "value": "2.1k 0.1%",
   "ends": "M2_OUT (~) | FM_OV (~)",
-  "by": "loon-sot",
+  "by": "nogn",
   "safe": true,
   "why": "3.3 V on U46's OVLO pin, which takes 6.5 V: it opens, no SSD supply."
  },
@@ -466,7 +466,7 @@
   "ends": "CHUK_48V (Pin_1, Pin_7) | CANH (Pin_3), CANL (Pin_9), CHUK_EN (Pin_4), ESTOP (Pin_10), SEAT1 (Pin_5), SEAT2 (Pin_11), T1_N (Pin_12), T1_P (Pin_6)",
   "by": "nogn",
   "safe": false,
-  "why": "48 V on CAN: TCAN1042HGV takes 70 V. On CHUK_EN: R805. On ESTOP: Q800 may die, tested at start. On the T1 pair: 100 nF, 100 V block steady 48 V, about 0.5 mA goes through R881. The step carries 8 to 10 uC at most: D52 takes it, but clamps at 5 to 6.5 V and the T1 chip's pins take 4 V, so the chip may still die. Even all of it on +3V3_S2 lifts that by about 0.4 V with C958 and C959 if they keep 15 uF, under 4 V. Estimated. D52 accepted by the audit, the capacitors' real value is open."
+  "why": "48 V on CAN: TCAN1042HGV takes 70 V. On CHUK_EN: R805 and D62 hold Q45's gate at 5.4 V. On ESTOP: Q800 and Q59 take 60 V now. On the T1 pair: 100 nF, 100 V block steady 48 V, about 0.5 mA goes through R881. The step carries 8 to 10 uC at most: D52 takes it, but clamps at 5 to 6.5 V and the T1 chip's pins take 4 V, so the chip may still die. Even all of it on +3V3_S2 lifts that by about 0.4 V with C958 and C959 if they keep 15 uF, under 4 V. Estimated. D52 accepted by the audit, the capacitors' real value is open."
  },
  "U32": {
   "value": "LM5069MM-1/NOPB",
@@ -525,11 +525,11 @@
   "why": "R975 limits, D38 clamps to about 5 V. As U26."
  },
  "R885": {
-  "value": "1M 1%",
-  "ends": "VBAT (~) | LBAT_EN (~)",
+  "value": "562k 1%",
+  "ends": "VBAT (~) | LBAT_EN_A (~)",
   "by": "nogn",
   "safe": true,
-  "why": "12.6 V on U27's EN, which takes 7 V: U27 may die. As U27. The latch chip then runs from 48 V, or is off."
+  "why": "Pair with R1086 now: 5.5 V on U27's EN at 12.6 V, it takes 7 V."
  },
  "Q40": {
   "value": "BSS84",

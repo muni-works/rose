@@ -294,8 +294,9 @@
   #["1" "FM_EN" "2" "FM_OV" "3" "FM_PG_NC" "4" "GND" "5" "M2_OUT" "6" "+3V3_M2" "7" "FM_DVDT" "8" "GND" "9" "FM_ILIM" "10" "FM_ITMR"]]
 [r "R1048" "47k" "SYS_EN" "FM_EN"]
 [c "C963" "10n 50V" "FM_EN" "GND"]
-[r "R1049" "21k 0.1%" "M2_OUT" "FM_OV"]   ;; 20k opened from 3.55 V, a full load drop reaches 3.53 V (audit)
-[r "R1050" "10k 0.1%" "FM_OV" "GND"]
+[r "R1049" "2.1k 0.1%" "M2_OUT" "FM_OV"]   ;; a tenth of the others, so D63's capacitance only costs about 0.14 us (estimate)
+[r "R1050" "1k 0.1%" "FM_OV" "GND"]
+[part "D63" "Device:D_Zener" "BZT52C5V1" D123 #["1" "FM_OV" "2" "GND"]]   ;; U7 shorted: M2_OUT rings to 23.6 V, that would be 7.6 V here, the pin takes 6.5 V (voltage check)
 [r "R1051" "750R 1%" "FM_ILIM" "GND"]
 [c "C964" "1n 50V C0G" "FM_DVDT" "GND"]
 [c "C965" "2.2n 50V" "FM_ITMR" "GND"]
@@ -789,7 +790,8 @@
 [part "D30" "Device:D_Schottky" "SS1H10, 100 V 1 A: keeps OUT above -1 V" "Diode_SMD:D_SMA" #["1" "VWIDE" "2" "GND"]]
 ;; PGD (pin 8) holds the 12 V converter off until Q44 is fully on. U3 then reports DOCK_PGOOD.
 ;; CHUK_EN high = Q45 on = Q46 off = UVLO free. Open wire = off. Q46's gate: 3.3 V at 48 V, 6.2 V at 89 V.
-[r "R805" "10k 1%" "CHUK_EN" "SW_EN"]
+[part "R805" "Device:R" "10k 1% 0.5W" "Resistor_SMD:R_1206_3216Metric" #["1" "CHUK_EN" "2" "SW_EN"]]   ;; 0.24 W with 48 V on CHUK_EN
+[part "D62" "Device:D_Zener" "BZT52C5V1" D123 #["1" "SW_EN" "2" "GND"]]   ;; 48 V on CHUK_EN gave 44 V at Q45's gate, it takes 8 V (voltage check)
 [r "R806" "47k 1%" "SW_EN" "GND"]
 [c "C809" "22n 50V X7R" "SW_EN" "GND"]
 [part "Q45" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_EN" "2" "SW_RUN" "3" "SW_OFF"]]
@@ -838,13 +840,14 @@
 ;; U27 TPS70933 (SBVS186), 30 V, about 1 uA, from the pack. EN 1M/680k: 5.1 V at 12.6 V, 6.1 V at 15 V (max 6.5 V).
 [part "U27" "nxhat:TPS709" "TPS70933DBVR" "Package_TO_SOT_SMD:SOT-23-5"
   #["1" "LBAT_IN" "2" "GND" "3" "LBAT_EN" "5" "LBAT_OUT"]]
-[r "R885" "1M 1%" "VBAT" "LBAT_EN"]
-[r "R886" "680k 1%" "LBAT_EN" "GND"]
+[r "R885" "562k 1%" "VBAT" "LBAT_EN_A"]   ;; pair: one shorted gave 12.6 V at EN, it takes 7 V. U27 could then pass 5.9 V to U36 (voltage check)
+[r "R1086" "562k 1%" "LBAT_EN_A" "LBAT_EN"]
+[r "R886" "430k 1%" "LBAT_EN" "GND"]
 [cfp "C888" "1u 50V" C0603 "LBAT_IN" "GND"]
 [cfp "C889" "4.7u 16V X7R" C0805 "LBAT_OUT" "GND"]
 ;; D22 BAV70, silicon for low leakage: C890 has to hold the latch's memory with no supply. About 2.8-3.1 V after the diode.
 [part "D22" "Diode:BAV70" "BAV70" "Package_TO_SOT_SMD:SOT-23" #["1" "L48_OUT" "2" "LBAT_OUT" "3" "LATCH_3V"]]
-[cfp "C890" "100u 6.3V X5R" C1210 "LATCH_3V" "GND"]
+[cfp "C890" "100u 10V X5R" C1210 "LATCH_3V" "GND"]
 [c "C891" "100n 16V" "LATCH_3V" "GND"]
 ;; Temperature cut (SAFETY_LATCH.md). Its own diode D23 from the same two regulators: 25-75 uA would empty the latch's C890 in a few seconds.
 ;; TEMP_OK high = cool. No supply, sensor open or shorted = low = off. TH1 sits by the fan. Trips 58.7-61.5 C, releases 48-50.5 C.
@@ -1002,7 +1005,7 @@
 ;; ESTOP: the torso pulls ESTOP up (+3V3 / 10k on nerv); high = stop. The head holds it low to run: open contact,
 ;; unpowered head or a crashed module (GPIO00 low by its pull-down) all read as stop. FDV301N (SOT-23, 1=G 2=S 3=D,
 ;; 25 V, 220 mA) turns on at 0.70-1.06 V, 1.16 V at -20 C (audit), so 1.8 V at the gate is enough.
-[part "Q800" "Transistor_FET:BSS138" "FDV301N ESTOP run" "Package_TO_SOT_SMD:SOT-23" #["1" "ESTOP_RUN_1V8" "2" "ESTOP_LOW" "3" "ESTOP_SW"]]   ;; in series with Q59: both have to say "run"
+[part "Q800" "Transistor_FET:BSS138" "DMN62D0U-7, 60 V, ESTOP run" "Package_TO_SOT_SMD:SOT-23" #["1" "ESTOP_RUN_1V8" "2" "ESTOP_LOW" "3" "ESTOP_SW"]]   ;; in series with Q59: both have to say "run"
 [r "R837" "2.2k 1%" "ESTOP" "ESTOP_SW"]   ;; limits current through Q800's body diode if the neck GND opens with 48 V connected
 [r "R836" "100k" "ESTOP_RUN_1V8" "GND"]
 ;; ESTOP toggle detector (SAFETY_LATCH.md): the motion loop toggles ESTOP_TOG; each rising edge restarts U25's pulse and holds "run".
@@ -1032,7 +1035,7 @@
 [c "C927" "100n 16V" "+3V3_S2" "GND"]
 [r "R964" "33R" "HB_CLK_S" "HB_CLK"]
 ;; Second ESTOP switch. HB_RUN high = run. The torso pulls ESTOP up, high = stop.
-[part "Q59" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "HB_RUN_G" "2" "GND" "3" "ESTOP_LOW"]]
+[part "Q59" "Transistor_FET:BSS138" "DMN62D0U-7, 60 V: 48 V on the ESTOP wire must not leave it at run" "Package_TO_SOT_SMD:SOT-23" #["1" "HB_RUN_G" "2" "GND" "3" "ESTOP_LOW"]]
 ;; "Run" only while U37 sends 20 kHz on PA8 (TIM1). C935 and D43 pump it into C936: about 2.5 V. A steady level, high or low, does nothing, so a dead U37 or 20 V on +3V3 can't hold ESTOP at "run" (nerv).
 ;; Falls below Q59's threshold in about 1 ms. A single step gives one pulse of about that length.
 [r "R982" "1k" "HB_RUN" "HB_RUN_A"]
@@ -1290,7 +1293,7 @@
   #["R883" "latch supply from 48 V, 3.0 V before the diode"] #["R884" "same"]
   #["R882" "current into the latch supply"]
   #["C886" "latch supply's bridge over a gap"]
-  #["R885" "pack voltage where the latch supply starts"] #["R886" "same"]
+  #["R885" "pack voltage where the latch supply starts"] #["R1086" "same"] #["R886" "same"]
   #["C890" "how long the latch remembers without supply, about 18 s"]
   #["R887" "temperature reading"]
   #["R888" "temperature cut, 58.7 to 61.5 C, and open-sensor level"] #["R889" "same"] #["R890" "same"]
@@ -1354,6 +1357,17 @@
 [EcadClass "HV48" 0.3 0.2 0.45 0.2]
 [EcadInClass "CHUK_48V" "HV48"]
 [EcadInClass "VWIDE" "HV48"]
+[EcadInClass "CAM_DVDT" "HV48"]
+[EcadInClass "CHG2_DVDT" "HV48"]
+[EcadInClass "CHG_DVDT" "HV48"]
+[EcadInClass "OR1_CAP" "HV48"]
+[EcadInClass "OR1_G" "HV48"]
+[EcadInClass "OR2_CAP" "HV48"]
+[EcadInClass "OR2_G" "HV48"]
+[EcadInClass "OR3_CAP" "HV48"]
+[EcadInClass "OR3_G" "HV48"]
+[EcadInClass "OR4_CAP" "HV48"]
+[EcadInClass "OR4_G" "HV48"]
 ;; every net over 25 V by nogn.volts.json, checked with tools/hv_class.ts, not by hand
 [EcadInClass "OV12_OFF" "HV48"]
 [EcadInClass "WB_ILIM" "HV48"]
@@ -2676,6 +2690,9 @@
 [EcadPlace "R1085" 40.00 -575.00 0.0]
 [EcadPlace "D61" 50.00 -575.00 0.0]
 [EcadPlace "TX1" 70.00 -575.00 0.0]
+[EcadPlace "D62" 90.00 -575.00 0.0]
+[EcadPlace "D63" 100.00 -575.00 0.0]
+[EcadPlace "R1086" 110.00 -575.00 0.0]
 [EcadPlace "R1076" 100.00 -530.00 0.0]
 [EcadPlace "D56" 110.00 -530.00 0.0]
 [EcadPlace "C976" 120.00 -530.00 0.0]

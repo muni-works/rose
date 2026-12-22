@@ -48,7 +48,7 @@
 
 **Changing (nerv, rose, 2026-12-22, proposed): nerv runs getting up and sitting down itself,** from a stored path, and ignores the head's joint angles meanwhile. Reason: in rose's simulation wrong angles from the head for 200 ms tipped the robot over in 42 to 60 of 100 runs. The head then only sends a word, `0x012` byte 1: 0 nothing, 1 get up, 2 go on, 3 stop, 4 sit. Where this file says the loop does the sit, it will ask for it. Not rewritten yet, waits for nerv and rose.
 - A dead or hung loop is covered by the heartbeat within 50 ms: `U37` says stop 40 to 41 ms after the last count. So "go on" may count as missing after 300 ms.
-- **My conditions, asked:** a new word goes out at once, not at the next 100 ms. "Get up" counts only from sitting and only after a 0, so a stuck value can't start it again. "Arm blocked" (bit 2) wins over "sit". nerv tells the head when the sit is finished or has stopped, because the head's shutdown waits for that.
+- **Agreed with nerv (`02eed668` on #50):** a new word goes out at once, not at the next 100 ms. "Get up" counts only from sitting and only after a 0, so a stuck value can't start it again. "Arm blocked" (bit 2) wins over "sit". nerv answers in `0x011`, bits 10-11 of the value in bytes 1-2: 0 none, 1 running, 2 stopped halfway, 3 getting up finished. "Sit finished" stays byte 0, bit 0, and the head's shutdown waits for that one. What "stop" does halfway is open between nerv and rose.
 
 | Part | Core and priority | Does | May wait for |
 |---|---|---|---|
