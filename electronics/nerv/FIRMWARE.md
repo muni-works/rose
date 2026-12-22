@@ -206,6 +206,7 @@ For audit. Read from the circuit 2026-12-22, **nothing tested. As drawn the answ
 - **(d) Motor bus gone = both latches stop.** A comparator watches `VBUS48` at about 20 V. When it falls below, one short pulse on `STOP_BOTH`. Only the falling edge counts, so an empty bus before arming blocks nothing. About 11 small parts. In running nothing is lost by it: without the bus the legs have no power anyway.
   - **Requirement (coordinator): "A short at one leg must not drop the whole robot."** (d) only passes once multisim has shown that a dead short at any single port, at the lowest and the highest pack voltage, trips that port and neither of the two latches.
   - **Starting values, *proposed*:** falling 22 V, rising 25 V, so the output edge is fast however slowly the bus falls. Filter about 10 us. By hand the bus takes 20 to 60 us from there to 3 V, a port short should be over in a few.
+  - **All delays count, not only the filter** (audit). By estimate, no comparator chosen: comparator 1 to 5 us, filter 10, emptying `C185` through its diode 2 to 10, latch under 1. **13 to 26 us together, against 20 us in the worst case: not enough margin yet.** Ways out: a shorter filter or a higher threshold, whichever multisim's port short allows. `C11` doesn't add to it: its 470 ohm sits between it and the latch.
   - **For multisim** (audit): longest dip in a port short against the fastest collapse of the bus down to 3.1 V, where the port chips forget. If they overlap, raise the threshold: a dip that stays above 3.1 V does no harm. **Also true today: does the tripped port's own chip keep its trip when the short pulls its supply below 2.65 V?** If not, it comes back into the short.
   - **Pulse:** long enough to empty `C11` through 470 ohm and `C185`, coldest and with the largest values.
 
@@ -276,18 +277,32 @@ The metal frame is tied to pack minus **only on nerv**: 1.41 Mohm to minus, 0.94
   - **Head silent:** nerv commands full speed itself.
 - **Tilt motor of the neck** at 80 °C with the head still, 85 °C while it moves: arms down. A missing reading counts as hot.
 - **After any gap in the answers, however short:** write all settings again (lights, fan, temperature chip) and read them back. The chips may have restarted.
-- **Fan chip watchdog:** switch on its continuous mode at every start and after every gap; it is off after power-up. Then the fan runs at full speed if nerv goes silent.
+- **Fan chip watchdog:** switch on its continuous mode at every start and after every gap; it is off after power-up. Then the fan runs at full speed if nerv goes silent. **Order: continuous mode first, then the speed.** The chip also has a watchdog of its own right after power-up: nobody sets a speed for 4 s = full speed (Microchip DS20006532A, 4.11.1). Writing a speed ends that one for good, so a nerv that dies between the two steps would leave the fan at whatever it had.
+- **No power to the legs until both blowers report speed** (rose, kore, coordinator 2026-12-22; **a requirement, not written yet**). Before arming, and in this order:
+  1. The panel answers, its settings are written and read back, the last good answer is at most 0.5 s old.
+  2. Both blowers have run at half their set speed or more for 5 s.
+  3. nerv changes the set speed once, and both readings follow. That catches a reading that is stuck.
+  - One missing: no arming, and say which blower. **There is no way round it in the robot.** A bench test without a panel needs its own bench program.
+  - It is firmware. **nerv dead from the moment of switching on:** every port enable has a pull-down and arming needs `ARM_HOLD` and enables from the program, so ports 1-7 stay off (read from the circuit, not tested). That doesn't cover a shorted port transistor.
 - **Panel's 3.3 V:** read it every round on the third input of `0x48`. Below 3.0 V or above 3.6 V counts as panel lost.
 - Never add a pull-up to 5 V on the panel's side of `U57`.
-- **Temperatures** (rose, provisional; all four are settings): neck air 45 C arms down, 48 C sit; neck plate 65 C arms down, 70 C sit (**too late now:** hart allows the plate 65 C at most, also in a fault. *Proposed:* arms down at 60, sit at 63, readings of 58.7 and 61.7. rose accepts that the arms may then come down early now and then; final after the heated-box test), **so far a reading of 63.7 and 68.7 C,** because that sensor can read up to 1.3 C too low at 70 C (kore, calculated; coordinator). Sit 10 s after the limit. Use the ratio to the third input. A missing or shorted sensor counts as too hot.
+- **Temperatures** (rose, provisional; all four are settings): neck air 45 C arms down, 48 C sit; **neck plate 55 C for one minute = arms down and warning, 60 C = sit** (hart's limits, 2026-12-22; they replace 65/70 and 60/63). **As read: 53.7 and 58.7 C,** because that sensor can read up to 1.3 C too low (kore, calculated). The robot has to be down before 65 C. False warnings are possible, the heated-box test decides. Sit 10 s after the limit. Use the ratio to the third input. A missing or shorted sensor counts as too hot.
+  - **The plate's sensor stays on the panel** (nerv 2026-12-22). nerv reads it straight over I2C, without the head, so it works with the head silent. If the panel is lost, the robot sits anyway. The sensor stays on the plate even if the supply's module moves.
+  - ***Proposed* by rose, hart hasn't agreed yet:** broken or shorted plate sensor = arms down, warning, no new walk and no new arming, but no sit. Until hart agrees it counts as too hot, with a sit.
 
 - **Panel's blowers** (kore, next board): after three failed restarts of one, switch that one off for good until the next start, and say so. **The same when both are lost: both off, panel stays on** (kore 2026-12-22), and the sit starts 10 s later as above. The fan chip's watchdog must not start them again: keep serving it.
 - **Panel's 5 V** comes from its own converter on the next board. If it fails, treat the panel as lost; the board's own 5 V stays. **The sit starts after the three missed answers, at the latest 2 s after the last good one** (coordinator), **and never waits for a temperature** (audit): without blowers the breaker heads for the 95 °C stop, and then the robot drops.
 
+### Pack switches off within a minute
+Announced by the pack (hart). Panel: red, slow blink, **four quick beeps every 3 s,** then the last 20 s as they are (kore, nerv 2026-12-22). One beep per second was taken: button held while running.
+
 ### Gas from the head
 **Only for a head with a cell. Gas goes before "no contact means full speed"** (coordinator 2026-12-22, kore `00ce9480`, *not written, not drawn*). Once gas has stopped the blowers they stay off until a person unplugs and replugs the pack. The panel has a latch for it.
 - **nerv, on `SEAT1` = gas:** set the panel's gas output and switch both blower supplies off, repeated in every round. Then no full speed because of a silent head and no restarting of a lost blower. Sit down.
-- **Without firmware, *proposed*:** pin 6 of `J5` (today `ARM_STAT`, not used by the panel) carries "`SEAT1` below 0.8 V" directly from the comparator, for as long as it lasts. **nerv needs no memory for it, the panel's latch keeps it.** Low = gas, open = no gas, the pull-up is on the panel, which counts a low after 20 to 80 ms. **Next nerv board only:** today pin 6 is low whenever the robot is stopped, so the panel leaves it unconnected there. A broken wire reads as "no gas", so the service check has to include it: nerv sets its own latch, the panel must see the low. Gas while nerv has no 3.3 V isn't covered. nerv without supply: open. While nerv starts it may be low for a moment, so the panel only counts 20 ms or more.
+- **Without firmware, *proposed*:** pin 6 of `J5` (today `ARM_STAT`, not used by the panel) carries "`SEAT1` below 0.8 V" directly from the comparator, for as long as it lasts. **nerv needs no memory for it, the panel's latch keeps it.** Low = gas, open = no gas, the pull-up is on the panel, which counts a low after 20 to 80 ms. **Next nerv board only:** today pin 6 is low whenever the robot is stopped, so the panel leaves it unconnected there. **A broken wire reads as "no gas" and nobody notices. That is only acceptable because the program sets the panel's gas output as well, so it takes two faults** (audit). Service check B covers the wire: every 3 months **and every time that plug was opened.**
+  - ***Proposed,* so a broken wire shows** (audit's idea, other levels): pull-up on the panel, an equal pull-down on nerv. **Healthy about 1.65 V, gas near 0, open 3.3 V.** Open = "wire fault": no arming, the blowers keep running. With the pull-down on the panel instead, open would look like gas. The panel's latch must then not count 1.65 V as low, and the panel needs an input to measure the level (kore to say).
+  - **Named gap: gas while nerv has no 3.3 V isn't covered** (audit).
+  - nerv without supply: open. While nerv starts it may be low for a moment, so the panel only counts 20 ms or more.
 - **Two service functions** (steps: `electronics/SERVICE_CHECKS.md`), not armed, robot in its support. **A:** the program sets the panel's latch, then takes the signal and its own switch-off away. **B:** the program pulls the filtered `SEAT1` low for 200 ms and tells the panel nothing, so only the wire acts. In both the blowers must stop and stay at 0. **Clearing after B:** `SEAT1` low also locks ports 5 and 6 in hardware. Unplug the pack, wait until the panel is dark, plug it in again. In a service function nerv writes no gas lock to flash, so nothing else has to be cleared.
 - **After real gas** the lock is in flash as well: unplugging isn't enough, a person clears it on purpose.
 
@@ -734,6 +749,18 @@ Until 2026-12-22 a limb port could carry almost 20 A forever, but its XT30 plug 
 - At 15-16 A forever the two FETs make about 3-4.5 W and the plug is just above its rating. The 10 A average over 10 s (task 9a) stays firmware's job.
 - Getting up on one leg alone would hold more than 16 A for up to 1.6 s: forbidden (rose; it also needs more torque than the knee has).
 
+## List of joints (torc drives, not the mini)
+**nerv owns it** (coordinator 2026-12-22), nogn brings the message to a person. Needed before any session with torc drives, *nothing written*. What a drive sends: ecto/torc PR #24, `firmware/torc-a27/REPORTS.md`.
+
+- **One entry per joint:** port and bus, node number, motor serial number, name ("left knee"). Kept in nerv's flash, two copies with checksums. Both bad or empty: no arming. **A new nerv board starts empty,** so swapping nerv includes entering the list, checked joint by joint.
+- **Entered by a person only,** motors off, with the head's screen or a service tool. nerv shows an unknown serial number, it never takes it over.
+- **At every start, before arming:** wait up to 3 s for number and condition of every listed joint. Wrong serial number, two serial numbers on one node, a drive that isn't in the list, or silence: **no arming of the whole robot,** and the joint's name is said. A robot with one leg joint missing can't stand.
+- **While running, 3 s is only for the message.** Losing contact is handled at once by the rules for a lost motor, much earlier than 3 s.
+- **"Move neither" holds only while the motors are off.** Two serial numbers on one node, or a wrong one, seen while standing: no torque is cut, slow sit, then no new start. Cutting it would drop the robot.
+- **A drive that restarted while running** has to show its serial number again before it gets a command. Until then it counts as lost.
+
+**Swapping a motor or drive:** power off and swap; give the new one its record with this joint's node number; **enter the new serial number for this joint only;** power on, the robot names the joint and the person checks it's the one they worked on; done when no message is left for it. Two motors that changed places are two swaps.
+
 ## Limb messages (nerv to torc)
 **The mini has no torc drives, all its joints are RobStride** (coordinator 2026-12-22). This table is for later. The current draft is in ecto/torc PR #12, "Supply current limits": two limits and a counter inside each command, at least every 10 ms, fallback after 30 ms, raising only 40 ms after the cuts and once the drive has confirmed them.
 
@@ -845,10 +872,11 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
 
 ## Required before every powered test
 **Tick every line, with name and date. One line missing: no power** (coordinator 2026-12-22). Until nerv's own start test for `Q1` exists.
-- [ ] Pack and both brake plugs are unplugged. `VIN_F`, `VIN` and `VBUS48` each measure below 5 V against GND.
+- [ ] Pack unplugged for at least 10 minutes, both brake plugs unplugged. `VIN_F`, `VIN` and `VBUS48` each measure below 5 V against GND.
 - [ ] Meter on diode test, **plus on `VIN_F` (`F1`, the end toward `Q1`), minus on `VIN` (`F3`, the end toward `Q1`): 0.3 to 0.7 V.** Written down: ____ V
 - [ ] **The other way round, plus on `VIN`, minus on `VIN_F`:** climbs and ends at "open" or above 1.5 V. Give it 30 s, capacitors charge first. Written down: ____
 - [ ] Near 0 both ways: `Q1` is shorted. **"Open" both ways: `Q1` or a joint is broken.** Either way: no power, board out.
+- [ ] Both brake plugs back in, before the pack.
 
 *The voltage ranges are proposed and still have to be checked on a good board.* **nerv's own start test is a requirement** (coordinator), in before free walking (audit). Its limit has to follow from the smallest current at that moment, because the diode's drop depends on it.
 
@@ -860,7 +888,7 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
 4. **Restart in 50 ms,** first command holds the measured angles: no torque step.
 5. **`limit_spd` (`0x7017`)** in operation control mode, and damping past 7.6 rad/s at several Kd values: torque and bus power.
 6. **Unpowered motor on a live CAN bus,** and what voltage its CAN pins take.
-7. **Input capacitance** of each motor type, and of each complete limb at its plug. The label's 10 minutes (kore), the port's switch-on and the 300 uF on the bus depend on it.
+7. **Input capacitance** of each motor type, and of each complete limb at its plug. **From two AA cells (about 3 V) through 10 kohm, starting at 0 V, no bench supply;** 100 kohm if that is too fast to film (lymb, coordinator; last step of brake's friction test, #236). Cell voltage, resistor, three times and the end voltage are written down: well below 3 V means a diode in the way, and the figure doesn't count. The label's 10 minutes (kore), the port's switch-on and the 300 uF on the bus depend on it.
 8. **XT30(2+2)** at 35 A for 0.3 s, repeated. **Reversed battery** at -50 V, current-limited.
 9. **E-stop:** press the button and time every port and `VBUS48` down to zero, hot and cold, then again with one part failed at a time (`Q7`, `U5`, `U58`, `Q6`, `Q52`, `U4`, `U48`, `D9`, `D82`, `D83`, each contact shorted, the cable grounded). No release may restart anything.
 10. **CAN timeout (100 ms) on a loaded bus:** it must never trip in normal running.
