@@ -42,9 +42,9 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 
 **37 parts,** with the thermal fuse, without the plugs and what sits on nerv. Two more than the coordinator approved: the zener diode audit asked for and a second resistor for the power limit. Size: more likely 35 x 25 mm than 30 x 25, with both sides used.
 
-**Test at every start, without a wire or a part:** the limiter waits before it turns the module on. **If the panel answers nerv within 0.6 s of the 48 V coming on, the transistor is shorted,** and nerv doesn't arm. nerv agrees to the test; the 0.6 s are my proposal, and nerv still has to measure how soon after the 48 V it's listening.
+**Test at every start, without a wire or a part:** the limiter waits before it turns the module on. **If the panel answers within 0.6 s of nerv's processor start, or is already talking then, the transistor is shorted,** and nerv doesn't arm. nerv agrees. The bench has to show that nerv's processor starts within 0.4 s of the 48 V, otherwise the two times overlap.
 
-- **Delay, by hand:** 330k and 10 uF from the chip's own 4 V reference: 1.4 s typical, **0.7 to 1.8 s** with all tolerances and only 10 s off before. With a shorted transistor the panel should answer after about 0.3 s, estimated.
+- **Delay, by hand:** 470k and 10 uF from the chip's own 4 V reference: 1.9 s typical, **1.0 to 2.6 s** with all tolerances and only 10 s off before. It was 330k and 0.7 s at the earliest; nerv only starts listening about 0.3 s after the 48 V (its estimate) and counts its 0.6 s from there, so a healthy panel could have looked shorted. With a shorted transistor the panel should answer after about 0.3 s, estimated.
 - Fed from the battery voltage, as planned first, the delay would have varied from about 1.5 to 6 s.
 - After a mere restart of nerv's processor the panel is already on: no test then.
 
@@ -284,6 +284,42 @@ So the worst real load keeps about 18 % at 27.8 V. A faulty panel that draws 0.6
 - **The tray still needs its metal:** about 3 K/W or better. With 5 K/W it doesn't hold.
 - The tray itself reaches 115 to 132 °C after 120 s at 0.63 A.
 - The thermal fuse on the module and the short pulse of the surge stay to be tested as before.
+
+### Cut-off at the neck plate, 65 °C (required by the coordinator and hart, via rose, *not in the source*)
+
+The module's supply switches off before the plate reaches 65 °C, in hardware, without the main computer.
+
+- **Circuit, proposed:** a temperature switch on a tiny board, clamped under the screw that joins the aluminium tab to the plate. TI TMP390, set to 60 °C, trips between 57.5 and 62.5 °C (sheet), back on about 5 °C lower. It runs from the limiter chip's 4 V reference and releases that chip's enable pin. About 5 parts more. Off comes up to a few seconds late because of the start capacitor, that doesn't matter here.
+- **Fails to off:** supply or signal wire broken, plug out. **A broken ground wire might not,** so it gets two. **A sensor that lifts off the plate but stays connected can't be noticed electrically.** That's why it sits under the tab's own screw.
+- **Bench:** warm the sensor with the panel running: the panel has to go dark by 62.5 °C at the plate. Each wire pulled once.
+- **THE PRICE: the shoulder motors heat the same plate.** If they alone bring it to about 58 °C, the panel goes dark and the robot sits, without a beep. In normal use the limit is 55 °C, so there are only 2.5 °C in between.
+
+**The module's heat with that cut-off,** by hand, tab 3 K/W, plate at its end of 65 °C:
+
+| Module gives off | Air | Tray | Plastic |
+|---|---|---|---|
+| 5 W | 45 °C | 70 °C | 61 °C |
+| 5 W | 55 °C | 73 | 66 |
+| 12 W | 45 °C | 85 | 70 |
+| 12 W | 55 °C | 87 | **75** |
+
+After that it cools down. 12 W can only last where the plate stays below the cut-off by itself, and then nothing gets hotter than in this table.
+
+**In normal use the module gives off 0.5 to 0.7 W** (0.42 to 0.53 A at 5.1 V, 80 % efficiency), up to 1.2 W if the efficiency is only 70 % in the cold.
+
+### Second tray without 2.5 K/W (rose can't confirm the right side rail)
+
+**In version C nothing in this tray heats for good in normal use,** under 0.5 W. The 9 W belonged to the voltage holder. What's left is a half-shorted part, limited only by `F4`. Tray and plastic for good, 50.4 V, metal and air at 55 °C:
+
+| `F4` | Heat | 3 K/W | 4 K/W | 5 K/W |
+|---|---|---|---|---|
+| 0.25 A | 12 W | 88 / 76 °C | 98 / 82 | 107 / **88** |
+| 0.315 A | 15 W | 97 / 81 | 109 / **89** | 120 / **96** |
+| 0.5 A (nerv's choice so far) | 24 W | 120 / 96 | 139 / 107 | 157 / 119 |
+
+- **4 K/W works with 0.315 A, 5 K/W with 0.25 A, both without real reserve.** A fuse that carries 1.25 times its rating for good takes that away again.
+- The rail itself has a limit of 60 °C (rose). Whether it takes 12 to 15 W for good besides the cells' heat isn't calculated.
+- **nerv has found no 0.315 A fuse with a stated time yet.** The 0.5 A Schurter guarantees only 120 s at 1 A.
 
 ### To check before the source
 

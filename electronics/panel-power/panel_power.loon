@@ -62,9 +62,9 @@
 [c "C1" "100n 100V X7R (U1 supply, right at R2)" C0603 "+48V_H" "GND48"]
 ;; Sense lines short, straight from the pads of R2.
 [r "R2" "0.27 1% 0.25W (current limit)" R1206 "+48V_H" "+48V_S"]
-;; Start delay 0.7 to 1.8 s: 1.35 V reached from 4 V. An answer of the panel before 0.6 s means Q2 is shorted.
+;; Start delay 1.0 to 2.6 s: 1.35 V reached from 4 V. An answer within 0.6 s of nerv's processor start (about 0.3 s after the 48 V) means Q2 is shorted.
 ;; Bench: does VREF run while EN is low? TI only says it is up once the supply is.
-[r "R3" "330k 1% (start delay)" R0402 "LIM_VREF" "LIM_EN"]
+[r "R3" "470k 1% (start delay)" R0402 "LIM_VREF" "LIM_EN"]
 [c "C2" "10u 16V X7R (start delay)" C1206 "LIM_EN" "GND48"]
 ;; Power limit of Q2: 10 x 0.185 A x 0.82 V = about 1.5 W. PROVISIONAL: multisim has to run the module's start against it.
 [r "R4" "39k 1% (power limit)" R0402 "LIM_VREF" "LIM_PROG"]

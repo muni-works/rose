@@ -1480,7 +1480,7 @@
 					)
 				)
 			)
-			(property "Value" "330k 1% (start delay)"
+			(property "Value" "470k 1% (start delay)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -6005,7 +6005,7 @@
 				)
 			)
 		)
-		(property "Value" "330k 1% (start delay)"
+		(property "Value" "470k 1% (start delay)"
 			(at 0 -3.81 0)
 			(effects
 				(font
