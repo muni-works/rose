@@ -754,7 +754,7 @@ Until 2026-12-22 a limb port could carry almost 20 A forever, but its XT30 plug 
 
 - **One entry per joint:** port and bus, node number, motor serial number, name ("left knee"). Kept in nerv's flash, two copies with checksums. Both bad or empty: no arming. **A new nerv board starts empty,** so swapping nerv includes entering the list, checked joint by joint.
 - **Entered by a person only,** motors off, with the head's screen or a service tool. nerv shows an unknown serial number, it never takes it over.
-- **At every start, before arming:** wait up to 3 s for number and condition of every listed joint. Wrong serial number, two serial numbers on one node, a drive that isn't in the list, or silence: **no arming of the whole robot,** and the joint's name is said. A robot with one leg joint missing can't stand.
+- **At every start, once the ports are on and before any motor is enabled** (the drives have no power earlier): wait up to 3 s for number and condition of every listed joint. Wrong serial number, two serial numbers on one node, a drive that isn't in the list, or silence: **no motor of the whole robot is enabled, the motor ports go off again,** and the joint's name is said. A robot with one leg joint missing can't stand.
 - **While running, 3 s is only for the message.** Losing contact is handled at once by the rules for a lost motor, much earlier than 3 s.
 - **"Move neither" holds only while the motors are off.** Two serial numbers on one node, or a wrong one, seen while standing: no torque is cut, slow sit, then no new start. Cutting it would drop the robot.
 - **A drive that restarted while running** has to show its serial number again before it gets a command. Until then it counts as lost.
