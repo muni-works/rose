@@ -1001,3 +1001,20 @@ Smallest gap over the nod 22.5 back to 35 down, with the distance from the nod a
 | B, edge raised to 10 | 25.7, 22.9 | 21.8 |
 
 B is out. A works only with a low collar, about 1 mm to spare instead of 3. The cap (r 17 up to 8) is then the highest hard part, 25 to the head. The foot stays at r 33 because the bars reach 29.
+
+**Whole hand between head and chest, hard edge set back with foam in front (audit's idea, `hand.rs`, boxes): does not fit.**
+
+- **Hand:** NASA Anthropometric Source Book 1978, as reprinted in a US guideline: thickness at the middle knuckle, men 1.3 +- 0.1, read as inches. That makes about 37 mm for a large man (95th percentile, own calculation from those two numbers). With the thumb about 50, from a course handout without a source, not reliable.
+- **Hard gap needed:** 37, about 4 for foam pressed flat (guess), 3 of tolerance: about 44.
+
+| At the hard end | Gap today | Hard gap possible with today's parts | Missing to 44 | In the way |
+|---|---:|---:|---:|---|
+| Chin, 35 down | 30 | 32 | 12 | second board, then the speaker |
+| Back, 22.5 back | 28 | 30 to 32 | 12 to 14 | hart's board, then the heatsink |
+
+  3 mm of wall and 1 of air counted. On the chest there are only about 4 mm between skin and neck plate.
+- **Ways that remain, rough:** neck about 16 longer (63 visible), or about 8 longer (55) with 25 down and 15 back, or no powered nod near people.
+
+**Balance (hart: at most 0.3 Nm in any position):** the nodding part, about 1.26 kg, has its balance point about 43 mm over the nod axis, 0.53 Nm lying down. 0.3 needs 24 mm. A counterweight about 12 mm below the axis would weigh about 660 g. The heavy parts (tray, cell, gas way, about 240 g, 40 to 80 over the axis) have no place lower down. Without cell parts it would be about 0.22 Nm (680 g, 33 mm). A spring helps upright only, not lying down.
+
+**Two sunk buttons at the rear sides:** right fits. Left 5 to 9 mm behind the shell, enough only for a flat switch sunk 2 to 3 mm, best at x -42. Not settled: the outlet's way forward needs the same space on both sides.
