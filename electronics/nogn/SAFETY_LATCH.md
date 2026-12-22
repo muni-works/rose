@@ -128,7 +128,7 @@ The software must never confirm by itself. The latch can't check that.
 
 **Limits:**
 
-- With a dead fan the module has 45 s to start and report. How long it takes to start isn't measured. If that is too short, the report has to be sent before the first shutdown.
+- With a dead fan the module has 45 s to start and report. How long it takes to start isn't measured. So sending the report comes before anything else at start-up, and it is also saved, before the first shutdown and again at start.
 - Without a pack, about 30 s with no 48 V also clears it.
 
 ## The sit time

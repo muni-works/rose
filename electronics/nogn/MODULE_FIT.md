@@ -153,7 +153,11 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
 - **SEAT2 runs through the power plug to `R839`, 10 kΩ to GND.** nerv's hardware accepts 1.50 to 1.90 V, and 10 kΩ gives 1.65 V. A loose plug or broken wire reads 3.3 V and a short to GND reads 0 V. Either one switches off ports 5 and 6 without firmware. Agreed with nerv; calculated, not bench tested.
 - **"48 V good" in the heartbeat: 1 = good, 0 = gone.** nerv also treats 100 ms without a valid heartbeat as gone. On this board, module pin 127 is the other way round: low = good, high = gone.
 - **nerv's port 5:** 51.6 V steady; design for 60 V. Short peak not calculated: assume up to 100 V for a few µs. See the next section.
-- **Charging needs the 10-way plugged in.** Its "plugged in" contact is tied to GND in the lead and pulled up on the board: low allows charging. Not battery voltage, because an empty pack shows none and could then never be charged (hart). A valid HDQ reply is needed as well. Not drawn yet.
+- **Charging starts in two steps,** because a sleeping pack only wakes when voltage arrives on its charge contact, so it can't reply first:
+  1. The 10-way's "plugged in" contact is low (tied to GND in the lead, pulled up on the board). Then a small wake current is allowed, about 20 mA through a resistor.
+  2. Full charge only while the pack sends valid HDQ replies. If they stop, back to the wake current. If the 10-way is pulled, nothing.
+
+  `tools/charge_model.rs` tests this with empty, sleeping and missing packs. The two earlier rules fail in it: battery voltage first, and reply first. The pack's behaviour is read from hart's design notes and hart still has to confirm it. Not drawn yet.
 - **With only the 4-way in,** the board must not charge. Its charge contact can be live if a FET in the pack has shorted, so the charge switch has to block reverse current. With only the 10-way in, the loose end carries pack voltage behind a 10 A fuse and needs a covered housing.
 - Not settled: Molex's hot ratings at 4, 8 and 10 circuits, the fit in the head, and the Micro-Fit's mated length.
 
@@ -182,7 +186,7 @@ Assumed: 100 V at the plug for a few µs, on top of 51.6 V. nerv will send the r
 
 **Today's eFuse `U800` (TPS26631) has to be replaced.** It is rated 67 V, or 75 V for 10 ms at 25 °C only. No option above keeps it under 67 V at 6 µs.
 
-**Proposed: LM5069 controller with an external 100 V FET.** It works from 9 to 80 V and is rated 100 V absolute maximum (TI). It still needs the SMC clamp, about 10 µH, and about 4 µF that is really there at 50 V. That leaves 22 V at 6 µs and 12 V at 10 µs.
+**Proposed: LM5069 controller with an external 100 V FET.** It works from 9 to 80 V and is rated 100 V absolute maximum (TI). It still needs the SMC clamp and about 10 µH. **No large capacitors in front of the switch:** the coil and the clamp alone hold it to 73 V at 3 µs, 80 V at 6 µs and 87 V at 10 µs **[C]**. Another 4 µF would only save 4 to 7 V, and would push about 1,000 A through the FET in a short on the board. Only 0.1 µF stays there.
 
 Agreed by the coordinator. The coil and clamp sizes stay open until nerv sends the real spike; reserve area for the larger set.
 
@@ -223,8 +227,6 @@ TI asks for at least 1.3 ×. FET limits are read off the chart by eye and rounde
 
 **Turn-off with the gate capacitor fitted:** TI's circuit (LM5069 figure 27) feeds the capacitor through a diode and empties it to ground through a small PNP transistor with a 1 kΩ base resistor. So it isn't on the turn-off path. Worst case about 3.3 µs: 1.2 µs to react, 1.6 µs to empty the FET's gate at TI's lowest 45 mA, and about 0.5 µs for the transistor's base current **[E]**. Connected directly, the capacitor would add about 1.8 µs. The diode, transistor and capacitor need 100 V ratings.
 
-**The spike filter's input capacitors need 1 Ω in series.** Without it they would push about 1,000 A through the FET in a short on the board. With it, 58 A for under 3 µs. It also lowers the spike: 74 V at 6 µs, 83 V at 10 µs **[C]**. The resistor must survive that pulse.
-
 ### Where the FET goes
 
 **At least 12 mm from `Q1`'s edge, better 15 mm.** The heat model with `Q1` at 126 °C (40 W, no plate) gives 94 °C at worst at 12 mm and 88 °C at 15 mm; at 10 mm it is 103 °C. The FET itself adds almost nothing. It gets a temperature test point beside it.
@@ -236,7 +238,6 @@ The keyed plug is the only protection. No series FET is added, to save area and 
 Still to do before it is drawn:
 
 - a second reading of the FET chart
-- the 1 Ω resistor's pulse rating
 - damping for the coil and capacitor against the 12 V converter, and what they do when the port switches on
 - board area for the coil, clamp, capacitors and FET
 
