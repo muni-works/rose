@@ -626,3 +626,11 @@ Fans compared first (`layouts.rs`; dirty filter, a quarter less air, worse path;
 - **Poisonous gas (HF) near a face is not solved by any opening.** The gas test also measures at a seated person's face. If that fails, these cells are out next to people.
 
 **Coordinator, 22 December, late:** the first heads run without cells, from torso or pedestal, until the gas test has passed. So the tray has to be easy to leave out, and air path, frame and wall have to work without it. Room for a beeper and a light of the head's own. Drop test 1.5 m onto concrete. hart checks how small the pack can get if it only covers a swap: do not freeze the tray's size.
+
+**Slim motors in the post (gryp from Faulhaber's sheets, skul `ovalpost.rs`; on paper):**
+
+- 2214 BXT H with 22GPT 108:1, 22 across: 0.76 Nm steady, about 1.7 peak. With a bevel gear about 62 mm down from the nod axis, 46 are free above the big turn motor: the neck would get 16 to 20 mm longer.
+- **gryp's idea: turn motor of the same kind, both side by side, neck stays at 47.** A round post of 30 in the head's opening is too narrow for that. The post turns with the head, so it can be wide across without costing nod room: **26 front to back, 52 across.** Second board and SSD stay 6 mm away, a 50 x 10 fan 3.9 mm. The opening in the head's floor gets about 56 wide.
+- **Correction:** the earlier checks took the wall behind the power parts against the motor's space only, not against the post. With the head nodding back the 30 mm post touches the wall's lower front edge. It fits with the post at 26 and `Q1`, `Q2` 4 mm higher (board x 27.5, head z 72): 0.7 mm more than the wall's own 3 mm of air, 1.6 with the post at 24. Cells then 26 mm from the parts.
+- Not checked: cables, bearing, gear ring, driver boards, gear noise, wobble (0.8 degrees plus bevel gear, about 1.4 mm at 100 mm from the axis).
+- With RS05 or EL05 as turn motor the desk base would need 33 mm of height, not 28. The Damiao is out (bus voltage).
