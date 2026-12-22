@@ -814,7 +814,7 @@ Never over 25 mg/m³ in the first cubic metre takes 62 to 84 % for one small cel
 - **If the gas burns, it's about 10 kJ or more, not 2** (audit). Neither mesh nor grains take that up. There's little air in the chamber, but there is at the outlet, so it's tested with the spark too.
 - **So the filter may never be the only way out.** A flap beside it opens at 0.1 bar. Then the gas goes out unfiltered, and that counts as a fail in the test.
 - It wears out by moisture: closed off by a thin foil that tears, swapped at service.
-- **50 cm² don't fit. skul has 15 cm² by 2.5 cm.** For one small cell that's still 95 % and more by the same ideal sum, with grains of 2 to 3 mm, but 0.02 to 0.09 bar when clean, and it clogs about three times sooner. With 0.1 bar for the flap there's hardly any margin. **So only a test can say whether it's worth it.** The mesh would sit in the channel before it. **Without a filter I expect the test at the face to fail, so this matters as much as the cells.**
+- **In this head no filter fits (skul, 2026-12-22).** At most 13.5 cm² at 2.5 cm depth, in the middle of the gas's own way out. There'd be no room for a way round it, so a clogged filter would block the gas. **That's ruled out, so with this head shape there's no filter.** If the test at the face needs one, the head can't have cells near people in this shape.
 
 **4. Gas test: steps, what a lab needs, rough cost**
 
@@ -887,7 +887,7 @@ Asked by the Coordinator, 2026-12-22. **Yes. No standard I could look into measu
 
 | | a phone | our head |
 |---|---|---|
-| cell | made in millions, tested to IEC 62133-2. An estimate: one internal short in 5 to 10 million cells [28]; a patent says 1 to 5 in a million | a maker's cell. **Which certificates it has: not checked** |
+| cell | made in millions, tested to IEC 62133-2. An estimate: one internal short in 5 to 10 million cells [28]; a patent says 1 to 5 in a million | a maker's cell. **By the maker's documents it's tested to UL 1642 and IEC 62133-2** [30]. A person has to open the certificates |
 | protection | two stages, tested with faults | on paper, two stages and a fuse. **Nothing built** |
 | charging | tested with one fault | on paper. Off in hardware until audit signs |
 | strength | drops from 1 m with a full battery | six drops from 1.5 m planned. **Nothing tested** |
@@ -920,11 +920,23 @@ Asked by the Coordinator, 2026-12-22. **Yes. No standard I could look into measu
 - B's prices are one battery seller's. Suppliers' lists start lower, others go to 40,000 and more.
 - **B isn't "certified cell and done".** The certificate covers the cell, not our pack around it. A pack that's opened or changed loses its own.
 
-**hart's view: neither alone. B, plus the two parts of A that B leaves out and that our design rests on:**
+**Option C: a finished, certified small LFP pack** (Coordinator, 2026-12-22). It would take away our biggest weakness, the own pack. **Searched in public sheets, none found that does the job:**
+
+| | why not |
+|---|---|
+| Honcell 1S2P, 12.8 Wh, sheet names IEC 62133-2 and UN 38.3 [31] | 2 A steady. 18 W need about 6 |
+| 6.4 V, 600 mAh packs of two 14500, several sellers | 0.6 to 1.2 A steady, one seller says 3 A. 18 W need about 3.5. None with a certificate I could see |
+| medical and industrial standard packs (RRC and others) | certified, but not LFP and 44 to 98 Wh |
+
+- **It isn't a surprise:** small LFP packs are made for emergency lights, not for power.
+- A maker could build and certify one round our cell. **Then it's their certificate for exactly that pack,** which is B with somebody else's hands. Nobody is asked before Cam says yes.
+- **What helps already: our cell seems to have the cell tests.** So B wouldn't have to repeat them, only the pack's.
+
+**hart's view, agreed by the Coordinator and with Cam now: neither alone. B, plus the two parts of A that B leaves out and that our design rests on:**
 1. three single cells (step 1), so we know what we have;
 2. **three runs with the pack in its shell (step 3): it stays at one cell, and flame and gas go out only at the back.**
 
-That's about 23,000 to 49,000 dollars, both ranges guesses. The filter then becomes "as good as fits" instead of a condition. **What Cam would accept with it: in the rare case that a cell burns, it's as bad for people beside it as a burning phone. Put it down, get out, air the room.** With children there I'd still want step 4, the measurement at the face, before saying yes.
+That's about 23,000 to 49,000 dollars, both ranges guesses. The filter is no longer a condition then. **In this head shape there is none.** **What Cam would accept with it: in the rare case that a cell burns, it's as bad for people beside it as a burning phone. Put it down, get out, air the room.** With children there I'd still want step 4, the measurement at the face, before saying yes.
 
 ## 7. A cell that lets gas out: noticing it, and what then
 
@@ -1071,3 +1083,7 @@ A sensor that's broken or unplugged reads out of range. That's a fault with a me
 [28] **Search summary only.** <https://www.sciencedirect.com/science/article/abs/pii/S0378775311006185>. An estimate, not counted.
 
 [29] A battery seller's guide, 2026: <https://www.ufinebattery.com/blog/essential-guide-to-battery-certification-types-costs-timeframes-and-standards/>.
+
+[30] **Search summary only, documents not opened.** LithiumWerks' UL 1642 certificate and EU declaration for the APR18650M1B, both on lithiumwerks.com.
+
+[31] Honcell 1S2P 3.2 V 4,000 mAh pack: <https://www.honcell.com/Public/Uploads/uploadfile/files/20240823/DATASHEETHCF18650ZC1S2P3.2V4000mAhPACK2024EDRE01.pdf>. Read in part.
