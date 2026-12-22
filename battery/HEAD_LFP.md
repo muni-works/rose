@@ -9,7 +9,7 @@
 - **Cell: Lithium Werks APR18650M1B, three in series, one in parallel.**
 - **Run time about 10 minutes at 47 W, plus a reserve to sit down and shut down.** Aged about 7. At 25 W 20 and 15.
 - **It carries nogn's 70 W peak, new and aged, down to 20 % charge at room temperature.** Cold isn't known.
-- **The neck charges, USB-C doesn't.** 10.65 V, 1 A, only from 0 to 45 °C.
+- **The neck charges, USB-C doesn't.** 10.65 V, 0.7 A, only from 0 to 45 °C.
 - **Nearly every voltage limit in the pack's firmware is wrong for these cells.** Two of them are dangerous, two would switch the head off in normal use. One chip on the board changes.
 - **The charger moves to nogn's board, ours is split in two.** By skul's sums both fit in the "whale" head; in the other two the front one has to be 60 mm long, which it can be.
 - **On the do-not-use list until it's measured: walking with cells under 10 °C.**
@@ -92,7 +92,7 @@ Every limit made for the old cells, from the library on main. **All new values a
 | `CELL_STOP_MV` | 4,170 | **3,600** | highest cell |
 | `cell_ovp_mv` (AFE) | 4,200 | **3,694** (73 steps) | under `U2`'s 3.85 V |
 | `CELL_RESTART_MV` | 4,100 | **by counted charge: under 95 %** | a full cell rests at 3.33 V, so voltage can't say "charge again" |
-| `charger_ibat_ma` | 2,000 | **1,000, by the level on the "may charge" line** | sheet: 1.5 A recommended, 4 A at most |
+| `charger_ibat_ma` | 2,000 | **700, by the level on the "may charge" line** | sheet: 1.5 A recommended, 4 A at most |
 | new: 0 to 10 °C | the same as warm | **300 mA** | our choice |
 | `OCC` (AFE), charging too hard | 5 A | **3 A** | over the cell's 4 A today |
 | `OTD` (AFE), discharge off | 57 °C | **53 °C,** back at 48 | **over the sheet's 55 °C today** |
@@ -128,7 +128,8 @@ Every limit made for the old cells, from the library on main. **All new values a
 
 **Has to be adjusted with them:**
 - `DEAD_CELL_RANGE_MV`: top from 4,300 to **3,900.**
-- `low_charge::LIMIT_MIN`, 60 minutes for a cell under 3.0 V: **20 minutes** under 2.5 V. An hour at 0.3 A is a quarter of these cells' charge. 20 is an estimate, the bench decides.
+- `low_charge::LIMIT_MIN`, 60 minutes for a cell under 3.0 V: **30 minutes a round, two rounds at most, counted in flash.** nogn's charger gives only about 0.07 A down there and stops by itself after 30 minutes. About 0.05 A reaches the cells, 24 mAh a round. The order of steps is in `PROTECTION_REVIEW.md` (#36), "Charging a very empty pack". The bench decides whether two rounds are enough.
+- **New: warn early that it's getting too warm for the rest (asked by skul).** Once a second: temperature expected at 20 % charge = hottest cell + current² × resistance × time left ÷ heat capacity, without any cooling. Aged cells assumed until the resistance is measured. A flag on CAN from an expected 46 °C, off again under 44.
 - **`EMPTY_CUT_MS`, 1 s, matters more now.** After an empty cut the AFE lets go by itself at 3.13 V after 3 s. An LFP cell recovers past that every time. So the pack has to be off before those 3 s, or the head starts and stops for ever. Needs its own test.
 - **The old three-cell setting comes out of the firmware altogether.** On these cells it would charge to 4.15 V, and only `U2` would stop it, by blowing the fuse for good.
 - The rules for walking and the pack test in `PROTECTION_REVIEW.md` (3.10 V plus current times resistance, the resistance by temperature) and the storage advice ("60 % on the display") are void for this pack. New: charge counted, resistance measured, 10 °C or more.
@@ -152,17 +153,17 @@ Every limit made for the old cells, from the library on main. **All new values a
 | | 5.8 A for a minute | 8.4 V or more down to 10 % [C] |
 | Start of the head | `U23` starts at 8.8 to 9.5 V, after two new resistors | a pack rests at 9.6 V or more from about 10 % up [E]. **Not checked in the cold** |
 | `U23` lets go | 6.8 to 7.4 V | our cut comes first: 7.9 V at the cells after 1 s, about 7.6 V at the plug |
-| Who charges | the neck only | **agreed.** 10.65 V, 1 A, about 12 W. USB-C is for data and service |
-| Charging in the cold | | none under 0 °C, 0.3 A up to 10 °C, 1 A up to 45 °C |
-| Charge time | | about 75 minutes from empty [C] |
+| Who charges | the neck only | **agreed.** 10.65 V, 0.7 A, about 8 W. USB-C is for data and service |
+| Charging in the cold | | none under 0 °C, 0.2 A up to 10 °C, 0.7 A up to 45 °C |
+| Charge time | | about 1.7 h from empty (nogn, by hand). Slower than planned, because nogn's limit has to hold 1.5 A at 7.5 V |
 | In the message | counted charge, "enough for a sit" | yes, both |
 | Button to the outside | two wires to a slot | yes, **three:** button, ground, and 3.3 V for its light |
 
 - **Charger fault (agreed with nogn):** at worst 15.3 V at our output, with two faults on nogn's side.
   - `Q1` blocks it, 40 V type. The AFE opens it at 3.69 V per cell without our program. If `Q1` is shorted, `U2` blows `F5` at 3.85 V. **None of the three needs nogn's board or a program.**
   - Program hung: both switches open, by the heartbeat within 0.6 s (drawn, not simulated), by the AFE after 5 s.
-- **"May charge" line:** 0 V off, **about 0.7 V for 0.3 A,** about 2.5 V for 1 A (nogn's levels, 31 kΩ to ground on their side; stuck at 3.3 V gives 1.3 A). It comes from our 3.3 V through a switch that only the living heartbeat holds closed. Dead pack, hung program, cut wire: off. The program takes it down under 0 and over 45 °C, by our sensors at the cells.
-- **Charger's current setting failed (nogn): 0.9 A instead of 0.3, or 1.3 instead of 1.** The program sees it: it knows what it asked for and measures through the 2 mΩ shunt. **More than 0.5 A when it asked for 0.3, or more than 1.2 A at 1 A, for 5 s: line off, stays off until a person looks. Only if current still flows 1 s later the charge switch opens, and then the whole pack goes off** (its gate check, see #36). The AFE alone doesn't see it, its lowest charge-current limit is about 2 A here. nogn's input switch alone would let up to 1.85 A through at 7.5 V (their audit); nogn sets it lower, so that no more than 1.5 A reaches the pack, the cell sheet's recommended charge current. It does stop charging under 0 °C and at 3.69 V per cell by itself.
+- **"May charge" line:** 0 V off, **about 0.7 V for 0.2 A,** about 2.5 V for 0.7 A (nogn's levels, 31 kΩ to ground on their side; until 2026-12-22 0.3 and 1 A). Below about 7.35 V the charger gives a tenth. It comes from our 3.3 V through a switch that only the living heartbeat holds closed. Dead pack, hung program, cut wire: off. The program takes it down under 0 and over 45 °C, by our sensors at the cells.
+- **Charger's current setting failed (nogn's earlier figures: 0.9 A instead of 0.3, or 1.3 instead of 1).** The program sees it: it knows what it asked for and measures through the 2 mΩ shunt. **More than 0.5 A when it asked for 0.2, or more than 1.2 A at 0.7, for 5 s: line off, stays off until a person looks. Only if current still flows 1 s later the charge switch opens, and then the whole pack goes off** (its gate check, see #36). The AFE alone doesn't see it, its lowest charge-current limit is about 2 A here. nogn's input switch alone would let up to 1.85 A through at 7.5 V (their audit); nogn sets it lower, so that no more than 1.5 A reaches the pack, the cell sheet's recommended charge current. It does stop charging under 0 °C and at 3.69 V per cell by itself.
 - **"Fully off", also with a hung program (nogn's proposal, accepted):** the button held for 2 s drives `RST_SHUT`. After 1 s more the AFE opens the switches and cuts our 3.3 V (TI SLUSE13B, 12.6).
   - The button may only give `TS2` a short pulse, and bouncing on release mustn't wake it. `LD` has to be under about 0.8 V, so the body goes off first.
   - **Its light needs no program:** an LED from 3.3 V to the button's line. Lit while somebody holds the button, dark when the 3.3 V are gone. Text: "Hold until the light goes out."
@@ -259,7 +260,7 @@ The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
 
 ## 7. A cell that lets gas out: noticing it, and what then
 
-2026-12-22, asked by skul and the Coordinator. On paper, nothing measured. **nerv and skul agree; nogn agrees to the wire; its levels changed again after audit's review and nogn hasn't seen them yet. Audit rereads it before anyone builds on it (Coordinator).**
+2026-12-22, asked by skul and the Coordinator. On paper, nothing measured. **nerv, skul and nogn agree, audit says yes on paper with two additions (below). Not released until multisim and nogn are through too (Coordinator).**
 
 **A slow, cold leak isn't noticed. The head has to be safe without any alarm: no spark and no fan where the gas can reach. The alarm only comes on top.** And even that isn't everything: the cell itself can light its gas.
 
@@ -317,16 +318,17 @@ A sensor that's broken or unplugged reads out of range. That's a fault with a me
 | **1.7 to 2.15 V (1.92)** | **gas** | everything off |
 | over 2.15 V (2.87) | maybe | fan off, 30 s at most |
 
-- **Made by a small two-channel buffer, not by the processor's own pins.** Reason 1: a pin of this processor without a driver can sit at about 2.2 V by itself (RP2350 sheet, erratum E9), and that would be "gas". Reason 2: only a separate chip can lose its supply with the heartbeat. Candidate: TI SN74LVC2G34, which allows signals on its inputs while it has no supply; its two inputs and its two outputs aren't neighbours. Inputs with 4.7 kΩ to ground. *Sheet to check.*
+- **Made by a small two-channel buffer, not by the processor's own pins.** Reason 1: a pin of this processor without a driver can sit at about 2.2 V by itself (RP2350 sheet, erratum E9), and that would be "gas". Reason 2: only a separate chip can lose its supply with the heartbeat. Candidate: TI SN74LVC2G34, which allows signals on its inputs while it has no supply; its two inputs and its two outputs aren't neighbours. Inputs with 4.7 kΩ to ground. Sheet read by audit: signals allowed at 0 V supply, 10 µA at most each.
+- **Its supply has to go away quickly (audit):** on the way down "maybe" passes through "gas", between 2.47 and 1.95 V of supply. Less than 5 ms for that, so a discharge resistor and only a small capacitor there.
 - **`A` through 2 kΩ, `B` through two 2 kΩ side by side, 4.7 kΩ to ground, on our side of the plug.** Fine: A high, B low. Gas: A low, B high. Maybe: both high. With 1 % resistors, 3 % on the supply and nogn's 100 kΩ: 0.92 to 1.00, 1.87 to 1.96, 2.79 to 2.96 V.
 - **Why the 4.7 kΩ sit on our side:** then a bad contact in the plug hardly changes the level at nogn. With them at nogn 1.5 kΩ of contact would turn "gas" into "fine" (audit).
 - **Single faults, by hand (audit's table, with the doubled resistor):** none turns "fine" into "gas". One of the two resistors at `B` open: 1.35 V, a fault. The two outputs shorted together: 1.45 V, a fault. Wire to 3.3 V: maybe.
 - **What still looks "fine": `A` stuck high or `B` stuck low.** Then "gas" comes out as "maybe" or "dead", and the fan still stops. Only the test at each start finds them.
 - **A hung program reads as "dead" after 0.20 to 0.6 s,** because the buffer hangs on the heartbeat's switch. **The main loop may only make its heartbeat if the gas readings are fresh, 0.5 s at most.** Otherwise a hung sensor reading would say "fine" for ever.
 - **From nogn:** a window of two comparators for "gas", because it's a middle level now, and the 10 ms delay in hardware. The program that measures the wire has to be behind a buffer or a low resistance too, so that its own pin can't lift a cut wire.
-- **"Maybe" and then "dead" within 1 s is gas:** needs a small memory in nogn's hardware, or it depends on `U36`. Open, nogn to say. It's the second way only.
+- **"Maybe" and then "dead" within 1 s is gas:** nogn does it by program (`U36` or `U37`), no memory in hardware. It's the second way only, and the fan is already off. Audit still has to agree.
 - **Not beside the "may charge" wire in the plug,** which can sit at 2.5 V. What a short between the two does gets worked out once both circuits exist.
-- **Test at each start, without a bypass:** our board sends "gas" for 5 ms, then "maybe" for 5 ms, both shorter than nogn's 10 ms, so nogn's hardware must not react. Our processor measures the voltage on our side, nogn's `U37` on theirs. Both have to be inside the window. **It doesn't test nogn's comparators and their delay;** those need their own test with nerv's agreement. Open.
+- **Test at each start, without a bypass:** our board sends "gas" for 5 ms, then "maybe" for 5 ms, both shorter than nogn's 10 ms, so nogn's hardware must not react. Our processor measures the voltage on our side, nogn's `U37` on theirs. Our side checks against narrow limits, 0.92 to 1.00, 1.87 to 1.96 and 2.79 to 2.96 V (audit): an open 4.7 kΩ gives 1.09 V, which looks fine at nogn, but then "gas" arrives as "maybe". Our pulses are 4 to 6 ms, nogn's delay at least 7 ms at its worst. nogn wants to test its comparators at every start and proposes how. **It doesn't test nogn's comparators and their delay;** those need their own test with nerv's agreement. Open.
 - "Gas" needs three readings in a row, 0.1 s apart.
 - One weak sign that stays, such as a flap left open, gives "maybe" once and then only a message.
 - **What stays charged on nogn's board: about 43 mJ** (nogn), enough to light this gas if something shorts. No contact opens there.
