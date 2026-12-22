@@ -62,10 +62,10 @@ RP2350 (PIO CAN) ── isolated CAN (ISO1042) ── classic CAN 2.0B 250 kbit/
 | cell OV | 4.20 V → CHG off (after a regen warning, §5) | lv: 4.30 V → BQ7718 blows the 3-term fuse. hv: 4.30 V, 2 s → BQ77216 latches both FET banks off; the robot loses power |
 | cell UV | 3.0 V at rest → DSG off after a warning (hv: §5a), by hart's own firmware (nerv has none yet, so nothing else holds this limit); AFE opens at 2.53 V without firmware; 2.5 V → ship mode | — |
 | charge OC | 25 A pro / 50 A max for 1 s | MIDI fuse |
-| discharge OC | 28 A / 5 s (really 27.0–29.0 A, 4.9–6.1 s); pro 68 A / 0.4 s, 80 A / 100 ms; max 104 A / 0.4 s, 120 A / 100 ms. hv also has an own stop at an average of 38 to 44 A over about 3 s, without AFE or processor. **The robot loses power and may fall** | MIDI fuse |
+| discharge OC | 28 A / 5 s (really 27.0–29.0 A, 4.9–6.1 s); pro 68 A / 0.4 s, 80 A / 100 ms; max 104 A / 0.4 s, 120 A / 100 ms. hv also has an own stop at an average of 38 to 45 A over about 3 s, without AFE or processor. **The robot loses power and may fall** | MIDI fuse |
 | short | AFE SCD under 200 µs | MIDI fuse |
 | temp, charge | under 0 °C: limit to C/10 (P50B allows −20 °C); under −10 °C: CHG off; over 45 °C: CHG off | — |
-| temp, discharge | hv: warning at 50 °C, DSG off at 55 °C in the hottest cell (§5a); lv: 57 °C | — |
+| temp, discharge | hv: `sit_now` at 48 °C, DSG off at 50 °C in the hottest cell (§5a); lv: 57 °C | — |
 | FET over-temperature | NTC on the FET plane, over 100 °C → off | — |
 
 ## 5. Regen contract (the main reason this exists)
@@ -103,8 +103,8 @@ The pack never surprises the bus.
 | reason | what the robot sees first | from there to off |
 |---|---|---|
 | empty, or the weakest cell low | `discharge_limit_A` falls for minutes, then `sit_now` | **60 s or more** |
-| cells too hot | `sit_now` at 50 °C | **60 s or more,** then off at 55 °C. From 60 °C at once |
-| pack's processor hung | its messages stop. nerv counts 300 ms | **40 s at most, nerv may count on 31 s.** 20 s is being looked at |
+| cells too hot | a 5-minute heat warning, then `sit_now` at 48 °C | **60 s or more,** then off at 50 °C (Coordinator). From 55 °C at once |
+| pack's processor hung | its messages stop. nerv counts 300 ms | **20 s at least, under 24 s** (decided, once lymb has confirmed the arms' time; was 40 s) |
 | more than 28 A | `overload`, within about 0.5 s | **about 4 s, from the 28 A on.** Going under 27 A cancels it |
 | average over 60 s too high | `overload` at 27 A | off at 28 A, depends on the load |
 
@@ -112,7 +112,7 @@ The pack never surprises the bus.
 - **During the 60 s the pack goes on allowing 23 A for 4 s and 15 A otherwise,** so the robot can sit (nerv: 21 to 23 A at the peak). Only then the limit goes to 0 and the FETs open. If the robot reports that it sits, sooner.
 - **For overload no warning can be long enough to sit.** The answer to it is less current, within 3 s.
 
-**No warning possible, off at once:** short circuit; 59 to 77 A for 0.4 s; 71 to 89 A for 0.1 s; a cell under 2.53 V for 0.25 s; a cell over 4.30 V for 2 s; the pack's 5 V or, later, 3.3 V gone; an average of 38 to 44 A over 3 s (so at most 1 s above 38 A); the pack pulled out; a fuse; any broken part in series. **So the robot has to survive a sudden loss of power anyway.**
+**No warning possible, off at once:** short circuit; 59 to 77 A for 0.4 s; 71 to 89 A for 0.1 s; a cell under 2.53 V for 0.25 s; a cell over 4.30 V for 2 s; the pack's 5 V or, later, 3.3 V gone; an average of 38 to 45 A over 3 s (so at most 1 s above 38 A); the pack pulled out; a fuse; any broken part in series. **So the robot has to survive a sudden loss of power anyway.**
 
 **Drawing**
 - **26 A for as long as it likes, at most 4 s above it, at most 1 s above 38 A, never more than 55 A.** Less when empty, old or cold.
@@ -132,6 +132,16 @@ The pack never surprises the bus.
 - **So `sit_now` comes while the sit's 23 A are still possible:** at 39.8 V at rest new and 42.1 V aged, half a volt of it for the 60 s (estimate). That replaces 36.0 and 38.0 V as the point where the robot has to be sitting. Walking stops at 42.1 and 45.8 V as before.
 - **No limit from the pack (no message):** nerv may go on with its last value for 300 ms, then sit with at most 23 A in all, so about 19 A for the motors. **24 A isn't safe then:** an aged pack at 42 V only allows 24 A in all.
 - **Lowest voltage at nerv's input with a healthy pack and the robot inside its limit: 35 V, later 33 V for 0.3 s.** Aged, cold and nearly empty too, because the limit falls instead. **At the pack's own plug a few tenths more.** If the measured resistance is off by more than the 15 %, lower: 31.9 V is the floor the cells set.
+
+- **What sitting earlier costs, read off the public P50B curve, ±3 points:**
+
+  | | charge left at the new point | at the old one | cost |
+  |---|---|---|---|
+  | new, 39.8 instead of 36.0 V | 24 % | 9 % | **15 % of a charge** |
+  | aged, 42.1 instead of 38.0 V | 39 % | 17 % | **22 %** |
+
+  **Walking loses nothing by it,** because it stops at 42.1 and 45.8 V anyway. Standing and arm work lose it. The walking limits themselves already contain the 35 V: with 33 V for stumbles walking gains about 3 minutes (20 to 23 new, 9 to 12 aged). nerv is asked where the 35 V come from.
+- **When normal walking reaches 48 °C, by hand:** 11 A warms the cells by 1.0 to 1.3 K a minute new, 1.6 to 1.9 aged. With cells at room temperature at the start, a whole walk down to the voltage limit (20 min new, 9 aged) fits **up to about 22 to 28 °C new and 31 to 34 °C aged.** Above that heat ends the walk first. A pack that comes warm off the charger has less.
 
 **Charging back (braking)**
 - **Today 0 A.** nerv's input blocks it. The table in §5 (5 A at most, falling to 0 when full, cold or over 45 °C) counts only once nerv lets current in.

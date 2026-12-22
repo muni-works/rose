@@ -755,6 +755,8 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 - **Heat at 11 A:** about 18 W new (13 mΩ a cell), 28 W aged (20 mΩ). The cells alone store 0.85 kJ/K, the whole pack 1.0 to 1.2.
 - **Cooling hardly helps during a walk:** about 0.2 to 0.3 W/K from the cells to the air (both steps are guesses). Air is the weaker step, so thermal pads don't fix it. The frame can't take the heat: its rail reaches 45 to 60 °C, so the pack stays clear of it, and the 0.75 W/K into the frame, used above, no longer holds.
 
+**The stop is at 50 °C since 2026-12-22 (Coordinator), so take off about a fifth.**
+
 | walking until 55 °C, no cooling counted | new | aged |
 |---|---|---|
 | start at 30 °C | **19 to 25 min** | **13 to 16 min** |
@@ -763,7 +765,7 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 **Charge can end the walk sooner.** At today's voltage limits (42.1 and 45.8 V) that's about 20 min new (14 to 30) and **about 9 min aged** (6 to 15), see the run time table above. The shorter of the two counts.
 
 **Rules**
-- **Hottest cell at 55 °C:** the robot finishes the step and sits. No new walk.
+- **Hottest cell at 48 °C (was 55):** the robot finishes the step and sits. No new walk.
 - **Start allowed up to 45 °C.** nerv works out the expected walking time from temperature, charge and the pack's age, tells the person, and refuses under 5 minutes. Getting up counts as part of the walk, with its higher current.
 - **Warming faster than expected:** stop earlier and report it. Proposed: over 1.5 times what current and measured resistance predict, over 3 minutes.
 - **From 60 °C less current, but never under 20 A** while the robot isn't sitting. That still covers sitting down: at 20 A an empty pack gives about 660 W, and sitting needs up to about 500 W (rose), 650 with 30 % on top. It doesn't cover a stumble, so by then only sitting down from standing is allowed.
@@ -1505,11 +1507,11 @@ In the loon, not simulated or built.
     - **No monitor:** `R161` open, `R160` shorted, `U12` dead with an open output, its pin 2 or 5 open. **That gap is wider than before `U12` came in,** because `C98` delays `Q39` too: about 1 to 4 ms after +5V has gone (audit). So the start-up test looks for it now, step 3 below. `Q42` or `R162` open: the test fails, no start.
     - **`Q42` leaking when hot** would raise the threshold, about 0.3 V per µA (audit). It only sees 0.5 V. Bench, hot.
     - **`Q17` (CAN supply) may only be switched on while the FETs are off.** Then clear the latch and read it back. `Q17` also switches off slowly, 0.1 to 0.2 s (audit). With the output live that leaves 0.37 V, from 4.6 V. Bench: the lowest +5V with CAN busy, hot and cold.
-    - **Not simulated with the real part.** Signed by audit on paper at `eba2d8d5`: `U12`'s pins and nets, `U10` pin 2, `U3` pin 27, `R160`, `Q42`, `R162`, `R163`, `R165`, `Q39` and `Q40` for their steady levels. Not signed: the timing, and `R164`, `R166` and `C103` (new values since).
+    - **Not simulated with the real part.** Signed by audit on paper at `eba2d8d5`: `U12`'s pins and nets, `U10` pin 2, `U3` pin 27, `R160`, `Q42`, `R162`, `R163`, `R165`, `Q39` and `Q40` for their steady levels. At `99762bd2` also `R164`, `R166`, `C103` and `OVL_MID`, if the threshold measured hot stays at 45 A or less. Not signed: the timing.
   - **A short in that state:** the FETs are off, so none flows.
 - **Slow overload stop without AFE or processor (Coordinator; drawn 2026-12-22, not simulated).** `U10` gives out 10 mV per A. `R164`, `R166` and `C103` average it over 3 s (2.3 to 3.8), and `U12`'s second comparator pulls `SUP_H` low, which sets the latch.
-  - **It opens at an average of 38.3 to 44.2 A,** by hand with every tolerance added up: `U12` 0.396 to 0.404 V, `U10` and shunts 1.6 %, 15 nA into the pin (0.45 A), 0.2 A of offset, and `C103`'s leakage hot.
-  - **`C103`: Samsung CL31B106KAHNNNE, 10 µF, 25 V, X7R, 10 %.** *Its leakage isn't confirmed:* we have no sheet for it, and a sister part from another maker promises only 50 MΩ at 10 µF, 500 MΩ × µF at room temperature. Audit allows a factor of 10 for heat, so 50 MΩ × µF: **+2.5 A, in the 44.2 A.** Audit's limit is 45 A. At 0.4 V a 25 V part should leak far less; the hot measurement of the threshold decides.
+  - **It opens at an average of 38 to 45 A,** by hand with every tolerance added up (audit: 38.2 to 41.9 A without leakage, 44.4 hot, 45.1 with `C103` at its upper limit too): `U12` 0.396 to 0.404 V, `U10` and shunts 1.6 %, 15 nA into the pin (0.45 A), 0.2 A of offset, and `C103`'s leakage hot.
+  - **`C103`: Samsung CL31B106KAHNNNE, 10 µF, 25 V, X7R, 10 %.** *Its leakage isn't confirmed:* we have no sheet for it, and a sister part from another maker promises only 50 MΩ at 10 µF, 500 MΩ × µF at room temperature. Audit allows a factor of 10 for heat, so 50 MΩ × µF, about +2.5 A. Audit's limit is 45 A, so it's right on it. At 0.4 V a 25 V part should leak far less. **The threshold gets measured hot and cold before any cells are connected (Coordinator, audit).** Still looking for a capacitor whose sheet gives its leakage, or a circuit that doesn't depend on it.
   - **3 s instead of the first 10 s:** the leakage error grows with the averaging time, and nerv's loads don't need more (2026-12-22, rose's estimates): 42 A for 0.3 s averages 28 A, 68 A for 0.3 s 31 A, 55 A for 1 s 36 A, getting up at 32 A for 5 s 31 A. **Above 38 A the robot may stay 1 s at most.** The earlier "55 A for 4 s" would trip.
   - **What the cells take until the processor's cut-off,** just under the stop, by hand, one P50B in parallel, 63 J/K, no heat leaves:
 
@@ -1519,9 +1521,9 @@ In the loon, not simulated or built.
     | **one bad cell, 40 mΩ (twice an aged one)** | **110 °C** | **85 °C** | **105 °C** | **80 °C** |
 
     - Self-heating starts at 86 to 95 °C. 60 °C is today's 55 °C stop plus 5 K for the reading, 55 °C is a 50 °C stop plus the same.
-    - **So 20 s holds, with 14 K for an aged cell and 1 K for a bad one. A 50 °C stop alone doesn't.** Both together leave 6 K for the bad one. Decided once nerv, rose and lymb have confirmed 20 s.
+    - **Decided (Coordinator): both, 20 s and a 50 °C discharge stop.** The 20 s wait for lymb's time. Either one alone is too little for the bad cell. rose needs 20 s as a *minimum*, so the heartbeat's tolerance comes on top: at 45 A and 24 s an aged cell ends at 70 °C, the bad one at 86 °C. **So its upper end has to stay under 24 s.**
     - **After the cut nothing much flows in:** the heat arises evenly inside the cell. The welds and strips add about 1 K (about 1 mΩ assumed); a bad cell loses heat to its neighbours. In 12S1P nothing shares the current, so a bad cell means more resistance, not more current. The pack should refuse a cell above 30 mΩ (firmware, *proposed*).
-  - **Above it,** from 26 A before: 45 A opens after 2 to 12 s, 60 A 1 to 3 s, 80 A 0.6 to 1.6 s, 135 A 0.3 to 0.7 s, 195 A 0.2 to 0.4 s. **Between about 45 and 59 A it comes before the AFE's 5 s.** That's harmless: both open and stay open.
+  - **Above it,** from 26 A before: 45 A opens after 2 to 12 s, 60 A 1 to 3 s, 80 A 0.6 to 1.6 s, 135 A 0.3 to 0.7 s, 195 A 0.2 to 0.4 s. **Between about 45 and 59 A it comes before the AFE's 5 s.** That's harmless: both open and stay open. **It can also come before nerv's breaker (audit):** at 94 A for up to 0.69 s. On pro the AFE does that anyway; on max it's new. The robot loses power.
   - **Dirt on the board (audit):** 100 MΩ from the pack to `OVL_IN` moves the stop down by about 15 A. Same rules as `GSN_L`: no pack voltage beside it, not under the coating, short track, the four parts right at pin 4, ground around it.
   - **Blind without +3V3,** because `U10` is. So it only counts together with the 3.3 V watch that comes with the heartbeat (condition (a) there).
   - **`R165`, 2.2 kΩ:** pin 6 sits beside +5V. A solder bridge there can't hold `SUP_H` up against `U12`, `Q38` or the heartbeat (audit).
@@ -1533,7 +1535,7 @@ In the loon, not simulated or built.
   **Before each of the next steps:** `TRIP_RST`, and read back that the latch is clear. Otherwise a latch that step 1 has set lets step 2 pass with a broken path (audit).
   2. `SUP_TEST` high: the trip's latch has to set, `TRIP_SENSE_N` low. That proves `Q38`, `Q40` and `D42`.
   3. `LOW_TEST` high: `U12` has to set the latch at the normal 5 V, because its threshold is 5.6 to 5.8 V then. No latch: no start.
-  4. `TRIP_T1_N` low, still with the FETs off: worth 165 A at `U10`, so the overload stop has to set the latch after 0.6 to 1.2 s. **Earlier fails too:** `C103` open or too small, `R164` or `R166` shorted. Later or never: one of them open, `C103` shorted, `U12` or `R165` open. No start. `TRIP_T1_N` stuck low trips the pack, so it can't blind the stop.
+  4. `TRIP_T1_N` low, still with the FETs off: worth 165 A at `U10`, so the overload stop has to set the latch. **First build:** 0.5 to 1.4 s (0.59 to 1.27 for a good circuit, audit); under 0.7 s check both resistors by hand. The time is stored. **From then on ±25 % of it,** because one shorted resistor halves it. **Earlier fails too:** `C103` open or too small, `R164` or `R166` shorted. Later or never: one of them open, `C103` shorted, `U12` or `R165` open. No start. `TRIP_T1_N` stuck low trips the pack, so it can't blind the stop.
   5. All test pins low, outputs off and read back. Wait until `SUP_H` has come up again, then clear the latch with `TRIP_RST` and read it back. **No standing up or walking for another 10 s,** until `C103` has drained.
   - **A failed test means the pack doesn't switch on. At least once a day,** when the robot sits or hangs in its support. This firmware has to exist before the first power-up with cells (Coordinator).
   - **Signed by audit on paper** (loon-sot, 2026-12-22, `c41d6a5c`): `U11`, its divider, the start-up test and `Q37` to `Q41`. Not simulated, not measured, not the layout. Void if `R138`, `R139`, `R154`, `R143`, the capacitors, `U7`'s divider or `L2` change.
