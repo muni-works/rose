@@ -34,7 +34,7 @@ if (process.argv[1]?.endsWith("peaks.ts")) {
   const pick = (a: number, b: number) => { const q = u(); return q < .35 ? a : q < .7 ? b : a + (b - a) * u() }
   const rows: [string, number, number, number, number, number[]][] = [ // name, capacitors, resistance factor low/high, capacity low, choke uH, capacitance high
     ["four, new, 20 C", 4, .7, 1.2, .8, [.7, 1.2]], ["four, old, -10 C", 4, 3.6, 8.8, .8, [.7, 1.2]], ["one open, old, -10 C", 3, 3.6, 8.8, .8, [.7, 1.2]],
-    ["one open, old, -10 C, capacity -45 %", 3, 3.6, 8.8, .55, [.7, 1.2]], ["one open, old, -10 C, choke 0.25-0.4 uH", 3, 3.6, 8.8, .8, [.25, .4]]]
+    ["one open, old, -10 C, capacity -45 %", 3, 3.6, 8.8, .55, [.7, 1.2]], ["one open, old, -10 C, choke 0.2-0.25 uH", 3, 3.6, 8.8, .8, [.2, .25]], ["four, new, 20 C, choke 0.2-0.25 uH", 4, .7, 1.2, .8, [.2, .25]]]
   const make: ((p: P, r: typeof rows[0]) => void)[] = [
     p => { p.P = pick(200, 1000) }, (p, r) => { p.c = pick(r[4], 1.2) }, (p, r) => { p.esr = pick(r[2], r[3]) }, p => { p.Lw = pick(20e-9, 60e-9) }, p => { p.Cb = pick(5e-6, 10e-6) },
     p => { p.rb = pick(.05, .065) }, p => { p.Rch = [pick(2.12, 2.87) + .06, u() < .4 ? 1e9 : pick(2.12, 2.87) + .06] }, (p, r) => { p.Lc = pick(r[5][0], r[5][1]) * 1e-6 },

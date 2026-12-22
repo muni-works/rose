@@ -178,10 +178,10 @@ CSD19532Q5B, 100 V. While braking 5.5 W conduction plus up to 3.6 W switching at
   - **Heat:** +1.6 K in the longest fall. At 250 W for 5 s in one channel +6 K. The 5 A only count for longer than the rail lasts anyway
   - **Stray field on its axis at 25 A:** 1.1 mT at 10 mm, 0.14 at 20 mm, 0.04 at 30 mm, 0.01 at 50 mm (the earth's: 0.05). In a hard short 12 times that for about 1 us
   - **Short-circuit sensing:** a loop of 10 mm2 picks up 7.5 mV behind the filter at 10 mm, 2.2 at 15 mm, 0.9 at 20 mm. It trips at 79. So at least 15 mm away, axis not pointing at the shunt, sense wires as a tight pair. The light sensor's signal is a slow 2.85 V and isn't bothered by that
-  - **Motor encoders:** at least 50 mm away. What field an RS motor's encoder takes isn't known
+  - **Motor encoders:** at least 50 mm away. In rose's present place the shoulder motor's housing is only about 21 mm from the board's edge, so the coils belong in the rear right corner or need a shield. What field an RS motor's encoder takes isn't known
   - **Height:** 5.7 mm of the about 6.4 above a 1.6 mm board. **Shaking:** two solder joints aren't enough for a coil on its own, so glue it down along its length
 
-   The bus peaks don't get worse with 0.25 to 0.4 uH (`peaks.ts`). With a shunt of 5 nH normal switching reaches 80 mV and could trip the short-circuit switch-off (79 at the lowest), so the shunt must then stay at 3 nH or less
+   The bus peaks don't get worse with 0.2 to 0.25 uH (`peaks.ts`). With a shunt of 5 nH normal switching reaches 80 mV and could trip the short-circuit switch-off (79 at the lowest), so the shunt must then stay at 3 nH or less
 - **Normal switching doesn't trip it:** with a shunt of 5 nH 71 mV arrive behind the filter, it trips at 79 to 86. Distributors give 0.5 to 5 nH for the WSK series, Vishay's own sheet is missing. **To be measured on the bench before the first run.**
 - The latch can only hold from about 8 to 9.5 V of supply up (D39), because TI promises the comparator's output from 3.3 V only.
 
@@ -251,7 +251,16 @@ On paper only, goes into the circuit after multisim's run.
 
 **Two contacts hide each other's fault, so each plus gets its own check while running:** one N-channel transistor between each plus contact and the bus, its body diode toward the bus. Normally on. About once a second U20 switches one off for a few milliseconds. With a good contact the plug side stays at the bus, held by the other plug. With an open one 100k pull it to 0. **It fails safe:** switched off or dead, its body diode still lets braking current through, at about 0.8 V more. Then nerv finishes the step and sits.
 
-Open: the gate supply (10 V above the bus), the ground contacts (an open one of two isn't found this way), the second socket on nerv, room for both plugs, bridge and voltage checks for the new parts.
+**audit's conditions (2026-12-22), all still to be drawn and calculated:**
+
+- **Margin:** a shared gate supply that fails would send everything through both body diodes, 0.8 V more: 56.8 becomes 57.6 V, and the best row leaves only 0.3 V. So **each transistor gets its own gate supply.** One failed supply then leaves the other plug fully on, and the 0.8 V need two faults. To be proven on the drawing.
+- **Ground contacts the same way, mirrored:** one N-channel transistor per ground contact, source at the board's ground, drain at the plug, 100k pulling the plug side up. Gates from the 12 V of two different deciders. Off, it costs up to 0.8 V as well.
+- **Transistor shorted or open:** hidden from the once-a-second check. Found before each start, motors off, with the pulse of step 4: both off, the bus must stay a diode drop below the plug side. Each one on in turn, it must come back up. Only the change counts, because the dividers' tolerance is larger than 0.6 V. **Whether U20 can resolve that isn't shown yet.**
+- **Bad but not open contact:** against 100k even 1 kohm looks good. About 50 mA of load during the check finds some tens of ohms and more. **Not found: anything below that.**
+- Threshold from the transistor's hot leakage: 100 uA already lift an open plug side to 10 V.
+- A gate resistor each, 100 V parts, one body diode with 19 A for a whole fall (15 to 19 W for 0.2 s).
+- With both power grounds open the signal cable's ground would carry the braking current (today D2 and D3).
+- Open as well: the second socket on nerv, room for both plugs.
 
 ### Single failures that can drop the robot, or end all braking
 
@@ -263,9 +272,9 @@ For Cam's decision about free walking. Each one is a single part or contact.
 | U20 sends the "ground touched" code (8 %) twice without reason | nerv switches the ports off: **robot falls** |
 | One electrolytic capacitor or its wires shorted | brake bus shorted, ports off: **robot falls** |
 | Plus wire behind X, or the film near its plus end, touches ground during a fall | X dies, ports off. The robot is already falling |
-| Plus of J1 opens | **no braking at all.** Noticed after 50 ms, only once the firmware exists. To be designed out, see above |
+| Plus of J1 opens | **no braking at all.** Noticed after 50 ms, only once the firmware exists. To be designed out, see above. Until then a **remaining risk:** nerv reacts after about 70 ms and sits down slowly. At 1 rad/s all body motors together return at most 11 W, idle motors take about 20 W (rose's guess), nerv and the head about 54 W more while the breaker is closed (nerv, `VALUES.md`). A stumble or fall in those seconds isn't covered |
 | Ground of J1 opens | braking goes on through D2 and D3, for one event |
-| U20, U1 or D1 dead while walking | braking goes on, `BRK_OK` stops. nerv (planned, not programmed): limbs stay on, finish the step, no joint above about 1 rad/s, sit, then off. No new start until a person has checked |
+| U20, U1 or D1 dead while walking | braking goes on, `BRK_OK` stops. nerv (planned, not programmed): limbs stay on, finish the step, no joint above about 1 rad/s, sit, then off. No new start until a person has checked, also if the signals come back (audit) |
 
 A dead decider, switch, choke or resistor costs one channel only, the other holds 1,000 W.
 
@@ -273,8 +282,26 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 **Never plug J1 in while nerv is live.** nerv's J17 is live as soon as the pack is connected, even with every port off. So: pack unplugged **and** brake bus measured below 5 V. With the bus arriving at once, the deciders say "on" for about 1.5 ms with only 3.3 to 4.7 V on the gates (audit). The empty capacitors would also short nerv's bus. With nerv's precharge neither happens.
 
+## After multisim's run: changes collected so far
+
+`brake.loon` stays as it is until then. None of these is drawn.
+
+| Change | Why |
+|---|---|
+| **R324, R524: two 150k in series. R325, R525: two 200k in parallel** | found by audit: with 300k shorted or 100k open the shutdown pin of Y's comparator gets 12 V once the short-circuit latch trips, it takes 5.5. U20 gets the same 12 V through 1M. Hidden until a hard short, so it takes two faults. With the change one failed resistor gives 4.96 V at most, 3.0 V in normal use. **U20 must read A_OCM and B_OCM as plain inputs without pull resistors,** never with its converter (4 V at most then) |
+| **47k between `LIVE` and U20's pin 3** | audit: that pin failing low blinds the cut-off at once. With 47k it can't. Failing high it only lifts `LIVE` to 0.5 V, the cut-off trips from 1.58 V on: one single failure less that drops the robot |
+| R91 to R94: 0.15 instead of 0.22 ohm | margin to 57 V |
+| Air coil instead of the powder core | conditions below |
+| Second brake plug with a check of each plus contact | one open contact ends all braking |
+| Comment at D39, D59 | the latch holds from about 9 to 9.5 V of supply up, not 6 (audit) |
+
+**Air coil, audit's conditions:** at least 0.2 uH as built, one measured on the finished board. No copper under it on any layer, distance to the metal plate. The 3 nH of the shunt include what the coil couples into the sense wires: 1 nH adds about 15 mV, and with the wrong direction it delays the trip. About 330 A at 0.2 uH, the switch's 400 A are reached near 0.17 uH. **Distances count from the coil's centre,** and the fields of both coils add up at each shunt. **Metal close above it lowers the inductance:** what the cover over the board is made of is open, to be measured with it on. A 270 nH type of the same series would leave more room (about 270 A calculated), if its height fits. Peaks with 0.2 to 0.25 uH are no higher (56.5 V with one capacitor open, 56.7 V new).
+
+**Self-test, step 6, after it (audit):** U20 pulls `CUT_T` low for about 1 us, makes it an input without pull resistors and reads it within a few microseconds. High means D4 is shorted: no arming. Read time to be confirmed on the bench, hot too.
+
 ## For the layout
 
+- **No place is settled:** Cam wants the shoulders closer to the body, which may move this board somewhere else (rose, 2026-12-22). All four capacitors fit from 8 mm more chest width on, not from 5.
 - **Not before Cam has chosen the chest size and rose has given new places.** The board then moves back about 15 mm (x -54.5 to 25.5 for now). Where tall parts can go is open again.
 - **Height 8 mm, not more.** At 122 mm of pack it fits with nothing to spare: 1.2 mm to the strip and 1.3 mm to the neck plate, both used up by tolerances (rose).
 - Both wires of each resistor: away from ground copper, insulated twice, fixed at both ends.
@@ -301,7 +328,7 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 |---|---|
 | Polarity | 0 backwards, 19 diodes undecided |
 | Supply parts | 0 wrong, 5 of 21 chips partly checked, 16 without a rule |
-| Voltage (`brake.volts.json`) | 0 over, **27 parts not checked** (55 before 2026-12-22, see below). **D311 and D511 are among them:** these Zeners hold the gate of X at 10 V and conduct on purpose. The 12 V type was marked red for that, the 10 V type isn't in the list, so this is no pass. audit checked both by hand on 2026-12-22 and agrees, for the BZT52C10 with 2.2k only |
+| Voltage (`brake.volts.json`) | **2 over: U42 and U62, shutdown pin** (audit's finding, to be fixed, see "After multisim's run"). **27 parts not checked by the program** (55 before 2026-12-22, see below). **D311 and D511 are among them:** these Zeners hold the gate of X at 10 V and conduct on purpose. The 12 V type was marked red for that, the 10 V type isn't in the list, so this is no pass. audit checked both by hand on 2026-12-22 and agrees, for the BZT52C10 with 2.2k only |
 | Bridges (`brake.bridges.json`) | 38 of 38 answered by the designer. U37 and U57 aren't listed since both their pins sit behind 10k: see the table of failures. audit agreed by name on 2026-12-22 (`25963a7e`) to U37, U57, R346, R347, R546 and R547. **That is void if R21, D5, D1, R1, R2 or one of these 10k change, or if anything else feeds the 2.85 V.** U20, the diodes, J7 and the capacitors: see the table of failures |
 
 **The 27 that are left:**
@@ -311,9 +338,9 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 | Q31, Q41, Q51, Q61 (NX3008NBKW) | sheet missing | Nexperia's sheet |
 | J1 (XT30PW-F), J7 (JST PH) | sheet missing. Amass gives 500 V for the plug half XT30PW-M | both sheets |
 | J3, J5, J8 to J11 | solder pads, no maker's rating. The capacitors on J8 to J11 take 100 V (Rubycon ZLH) | wire chosen, distances in the layout |
-| U31, U41, U51, U61, D1 | references: the sheet limits their current, not a voltage. 0.14 mA and 10 mA, 20 allowed | second reader |
-| U32, U35, U42, U52, U55, U62 (TLV1805) | supply and shutdown pins pass. Inputs may be 0.3 V above the supply, or more below 10 mA. Before the 12 V is up at most 0.3 mA flow in | second reader |
-| D39, D59, D311, D511 | Zeners that conduct on purpose. The check can't say that | D311, D511: audit agreed. D39, D59: second reader |
+| U31, U41, U51, U61, D1 | references: the sheet limits their current, not a voltage. 0.14 mA (R39 and its likes shorted: 10.6) and at most 11 mA (U1 shorted). 15 mA lasting, 20 absolute | **passed by audit** |
+| U32, U35, U42, U52, U55, U62 (TLV1805) | supply and shutdown pins pass. Inputs may be 0.3 V above the supply, or more below 10 mA. Before the 12 V is up at most 0.5 mA flow in | **passed by audit.** Shutdown pins: see below |
+| D39, D59, D311, D511 | Zeners that conduct on purpose. The check can't say that | all four **passed by audit** by hand |
 
 ```
 VCAD_KICAD_SYMBOLS=<KiCad symbols + lib> VCAD_KICAD_FOOTPRINTS=<KiCad footprints + lib> vcad export brake.loon brake.vcad --no-cache
