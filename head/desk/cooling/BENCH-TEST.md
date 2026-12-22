@@ -1,0 +1,31 @@
+# Mini cooling bench test
+
+Nothing is ordered. The shell print waits for vcad's check of the shell, and for Cam's choice of openings.
+
+## Measure, in this order
+
+1. **Air drawn back in.** Probes in the room air, at the intake and at the outlet. Share drawn back = (intake - room) / (outlet - room). Repeat with smoke, and with a wall 50 mm behind the head.
+2. Fan speed needed for 33 W, and for 26 W, with clean foam and with a quarter of the foam taped over.
+3. Outlet air temperature at the head board's top corner (design limit 55 C) and shell temperature.
+4. Fan stopped at full heat: time until the shell reaches 48 C, and the temperature at the board's top corner at that moment. This sets nogn's 57 and 60 C limits.
+5. Noise at 1 m, if a sound meter is at hand.
+
+## Parts
+
+Prices seen on 22 December 2026, before shipping. "Guess" means no price was looked up.
+
+| Part | For | Price |
+| --- | --- | --- |
+| Mini shell and base, ASA, about 170 cm3 | the head | about $6 of filament (guess) |
+| Sunon MF50100V1-1000U-G99 | the real fan | $3.83, TME, from a search result |
+| 5 aluminium-cased resistors, 10 ohm 25 W | heat | $15.19, Walmart |
+| Heatsink 40 x 57 mm, 2 mm base, 4 mm fins | the real heatsink, cut to size | about $15 (guess) |
+| 30 ppi filter foam, 1/4 inch, half sheet | dust filter | $6.99, The Foam Factory |
+| Small adjustable converter | fan voltage | about $5 (guess) |
+| Incense or smoke pen | item 1 | about $5 (guess) |
+| 4-channel thermometer with logging and 4 probes | temperatures | $144.87, Gain Express on eBay |
+| Bench supply 30 V 5 A | heat | $52.99, Wanptek on eBay |
+
+About $57 without the thermometer and supply, about $255 with both.
+
+Heat at 12.2 V: one resistor on the heatsink gives 15 W. Two pairs in series on a dummy board give 7.5 W each. 30 W in total at 2.5 A. Raise to 12.9 V for 33 W.
