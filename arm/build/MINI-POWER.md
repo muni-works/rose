@@ -238,7 +238,7 @@ The face decides, the forehead takes about 1.4 times the speed.
 **From nerv's answer:**
 - **Load in the hand:** nerv can't see it, so everything between empty and 0.35 kg counts as explained. A push at J1 then shows at 2.5 to 4.1 N·m, at most about 16 N at the forearm. lymb agrees.
 - **Only valid while the body stands still.**
-- **Open, audit decides:** J1 and J2 are planned in position mode (CSP) because the motor itself then limits the speed. Carrying only the weight needs operation control mode. **lymb's proposal: the first tests stay in CSP.** Nobody is near the arm then, and that limit protects J1's stop from a controller fault. Changing it waits for test 2 on the linked page.
+- **Decided by audit (2026-12-22): J1 and J2 stay in position mode (CSP) for the first tests, with nobody within reach of the arm.** There the motor itself limits the speed, which protects J1's stop from a controller fault. **Operation control mode is a condition for any movement near a head,** because only there can a joint carry just its weight. It comes only after tests 2a to 2d on the linked page. If they fail, the arm doesn't move near a head.
 - **Owed to nerv, once the narrow arm is drawn:** mass and centre of every arm part, the largest distances for the 0.1 m/s, and a zone in joint angles. Today's arm would give the wrong ones.
 
 | steady push, worst pose | at the hand, 0.47 m | at the forearm, 0.25 m | close to the shoulder, 0.15 m |

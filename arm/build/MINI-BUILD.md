@@ -178,12 +178,19 @@ Written down 2026-12-22, not run. **Part of step 3 above: only with a supply, a 
 
 | | measured | pass |
 |---|---|---|
-| **1. Torque reading, RS02** | the motor holds a lever with known weights, at 0, 2, 4 and 6 N·m. Each one reached slowly from above and from below, both directions, cold and warm. Reported torque against weight times lever arm | **never more than 1.5 N·m off.** Otherwise 2.5 N·m is too fine and has to go up |
-| **2. Speed limit in operation control mode** | output free, no lever. `limit_spd` at 1 rad/s written and read back, then a command for 2 rad/s | **never above 1.1 rad/s.** Otherwise the motor doesn't limit itself in that mode, and J1 stays in CSP |
+| **1. Torque reading, RS02** | the motor holds a lever with known weights, at 0, 2, 4 and 6 N·m. Each one reached slowly from above and from below, both directions, cold and warm. Reported torque against weight times lever arm | **never more than 1.5 N·m off.** Otherwise 2.5 N·m is too fine and has to go up. At the mark the worst real push is 4 N·m, about 27 N close to the shoulder (audit) |
+| **2a. Speed limit in operation control mode, first try** | output free, no lever. `limit_spd` at 1 rad/s written and read back, then a command for 2 rad/s | **never above 1.1 rad/s** |
+| **2b. The same, slow** (audit) | `limit_spd` at 0.2 rad/s, because 0.1 m/s at the hand is only about 0.2 rad/s | **never above 0.22 rad/s** |
+| **2c. Wrong target** (audit) | limit at 0.2, then suddenly a target far away, at the full allowed torque | same |
+| **2d. Pulling weight** (audit) | limit at 0.2, lever with a weight that pulls in the direction it moves | same |
 
-- 1.5 N·m leaves 1.0 for errors in the arm's weights and the angle. Both values are lymb's, audit hasn't seen them.
+- **The highest single value counts,** overshoot included (audit).
+- **If 2a to 2d don't all pass, the arm doesn't move near a head** (audit). Then it needs another protection, not just nerv's program.
+- **J1 and J2 together** must stay under 0.1 m/s at the hand, so each one alone gets less than 0.2 rad/s.
+- 1.5 N·m leaves 1.0 for errors in the arm's weights and the angle. Audit agrees with the marks (2026-12-22).
+- **Parked until there's an RS02 and a supply.**
 - **Parts:** one RS02, a plate to bolt it to, a lever with weights up to 6 N·m, a catch under the lever, a supply, a USB-CAN adapter. The lever and the catch aren't drawn.
-- **The two RS00 can do test 2 first.** That tells about the RS00, the RS02 still needs its own.
+- **The two RS00 can do tests 2a to 2d first.** That tells about the RS00, the RS02 still needs its own.
 
 ### Sideways pull on J1's bearing
 Not run, needs an RS02. **The motor is used up either way:** an RS02 bought for this test is consumed, not borrowed (coordinator, 2026-12-22). **No power, no supply.**
