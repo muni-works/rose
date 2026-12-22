@@ -881,3 +881,15 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 
 - A clutch that holds nothing any more: the head falls onto its front stop, crown about 0.6 m/s.
 - The motor's own sensor does not see a slip. Only an angle sensor on the head's side does, compared with the motor's. **So that sensor is a must.**
+
+**Tray's closure, back to the gas way as screwed lid (hart's figures for the seal, `e64fef85`):**
+
+- **The cap in the small end does not fit.** The seal needs about 2.4 kN there (5 N/mm2 on 120 x 4 mm). An inner frame 4 mm wide leaves an opening of 19 x 26, the cell with its insulation is about 20 thick. With 3 mm it just passes, but frame, seal, cap and lip against the jet take about 7 of the 8 mm in front of the cell, and 6 have to stay free.
+- **Lid:** 210 x 4 mm need about 4.2 kN, 12 screws at 350 N. Nuts welded on outside the gas space. A rib at each end, where no screw is. Lip against the jet. New seal at every opening. Tested hot with the real seal and screws.
+- **Marking on the tray: draft text from hart, not to be printed before a trained person has confirmed it. Taking damaged cells back is promised to nobody.**
+
+**Air outlet with a cell: not straight below the gas slot (hart), the rule counts for outlets too.** The slot goes round the whole back to x -10, so every place at the back or the rear sides is below it.
+
+- Forward along the sides to in front of x 10: only about 2.6 cm2 per side, half of today's outlet. Costs about 5 C of room temperature and blows near the inlet.
+- **Proposal: outlet stays at the back and gets a flap that is held open by power and closed by a spring,** with a switch that reports it, and a lip under the gas slot. A flap moved by the air alone will not do: the fan pushes with a few hundredths of a newton, less than the flap weighs. Room not checked. Only for the head with a cell.
+- 65 C air: with a cell the head goes off as soon as the robot sits, not after 15 minutes (cell 56 to 58 C, its sheet allows 55 in use).
