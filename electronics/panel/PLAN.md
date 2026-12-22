@@ -108,7 +108,7 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 
 **Switching off, accepted by the coordinator, not programmed:** hold the button for 3 s. The robot puts its feet side by side, sits down, switches the motors off, then the head shuts down. Letting go earlier cancels it. If it can't sit, it holds and calls for help. There's no hard cut after a longer hold; the stop button is there for that. nerv itself stays on until the pack is off. Printed next to the button, proposed: "HOLD 3 S TO SIT DOWN AND SWITCH OFF".
 
-**A short press does nothing while running, with one exception in nerv's hardware:** if the pack side is above 51.8 V or the brake board reports a fault at that moment, any press stops the robot at once and it drops. **That doesn't meet the coordinator's rule** that a short press must never cut the power while motors are enabled. **The circuit change comes with the brake board, not now (coordinator).** Until then the exception is accepted only under the overhead support, and it must be closed before the robot walks without it. By nerv's calculation the voltage part hardly matters: at most 50.4 V where it's measured, against a limit of at least 51.18 V, also when the motors feed energy back. Only for 10 to 20 us after a sudden drop in current could it reach about 56 V (estimated). The brake board's fault is the only real case left.
+**A short press while the motors are enabled must do nothing** (coordinator). nerv has drawn the circuit for it: then a press does nothing, even with a brake board fault or the pack above 51.8 V. **Not in a pushed commit yet, not signed by audit, not tested.** On the board as it was before, a press with a brake board fault stops the robot at once and it drops. So until audit has signed and the bench has shown it, the robot runs only under the overhead support and the warning stays on the panel.
 
 Decided: these six codes and no display. The "what to do" texts are proposed. If a step doesn't help, the head's message names the exact reason.
 
@@ -116,7 +116,7 @@ Decided: these six codes and no display. The "what to do" texts are proposed. If
 
 Every state has its own pattern, so nobody has to tell colours apart. Brightness and look go to Cam as a picture.
 
-**Next to the button:** "PRESSING THIS WHILE THE ROBOT RUNS CAN STOP IT AT ONCE. IT DROPS." This text stays until the circuit change that comes with the brake board is drawn, signed by audit and tested.
+**Next to the button:** "PRESSING THIS WHILE THE ROBOT RUNS CAN STOP IT AT ONCE. IT DROPS." This text stays until audit has signed nerv's new button circuit and the bench has shown it.
 
 ## Every single fault
 | Fault | What happens |
@@ -145,7 +145,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 ## What nerv's firmware must do
 Agreed with the coordinator. None of it is written yet.
 - **Talk to the panel at least every 0.5 s.** After any gap, write all settings again and read them back. Turn on the fan chip's continuous watchdog.
-- **Arming:** refused if the panel doesn't answer. Ports turn on only after a hold of 1 s and a release within 5 s, **and** fresh readings from the panel that show the contact pressed, then released. Never an old reading. If the panel can't be read, no port turns on.
+- **Arming:** the press must last at least 0.4 s with nerv's new circuit. A shorter one may arm only one latch, and then nothing moves. The 1 s below covers that. For the manual: "hold for 1 s, then let go". Refused if the panel doesn't answer. Ports turn on only after a hold of 1 s and a release within 5 s, **and** fresh readings from the panel that show the contact pressed, then released. Never an old reading. If the panel can't be read, no port turns on.
 - **Panel lost** (no answer for 2 s) **or fan lost** (below half its set speed for 5 s): arms down, no new movements, warning through the head. Controlled sit 10 s later.
 - **Read the panel's 3.3 V** at every round: below 3.0 V or above 3.6 V counts as "panel lost" (proposed).
 - **The temperature sensors alone must be able to trigger the sit.** Provisional, from rose, until a real fan has been measured in the chest. **Keep them easy to change:** the plate's 65 and 70 C may still go down.
@@ -159,7 +159,7 @@ Agreed with the coordinator. None of it is written yet.
 - **Why 10 s:** walking without a fan, the chest air takes roughly 2 to 7 minutes from 43 to 50 C. rose has checked the sum. With loaded RS02 arms held out it's about half a minute, and air near the hot rails could pass 50 C almost at once. So the 10 s must not be stretched.
 
 ## To be solved before walking without the support
-- **A short press stops the robot at once if the brake board reports a fault.** Circuit change together with the brake board, then audit's signature and a test.
+- **The new power button circuit on nerv,** so that a press can't stop the robot while the motors are enabled: in a commit, signed by audit, shown on the bench.
 - **No audible warning when head and panel are both gone.** Accepted for now, because the robot only walks with the overhead support and a person at the stop button.
 - The head's speaker warning needs nogn, which isn't built yet.
 
