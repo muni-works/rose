@@ -1,0 +1,10 @@
+[package]
+name = "brake-check"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[workspace]
+[dependencies]
+vcad-ecad-sim = { git = "https://github.com/muni-works/vcad", rev = "fbb67af17" }
+[profile.release]
+debug = 1
