@@ -1,10 +1,8 @@
 # chuk v3: in-house prototype (FDM + desktop CNC)
 
-> **DO NOT PRINT `chuk3_base`: wrong geometry in export (2026-12-22, vcad `990ec30`).** This covers `stl/chuk3_base.stl`, `chuk3_base.gcode.3mf` and `chuk3_round1_kit.3mf` (the base is on that plate).
-> - **What's wrong:** beside the release-button slot, from about 5° to 42°, the outer wall slopes away instead of standing straight. At 30°, r 29.2 the STL is solid to z 7.49; the design is 8.60. The cause is vcad's mesh repair when it writes the STL, not the `btn_bore` cut, as this note said before.
-> - **STEP: on hold too,** also for round 2. It's written without that repair, so it may be right, but nobody has compared it with the design yet.
-> - **vcad says nothing:** the export reports ok, and `vcad check` still says PRINTABILITY PASS. That check covers printability, not whether the shape matches the design.
-> - **The other six STLs match the design** in a point-by-point comparison (0.2 mm XY grid, 0.05 mm for the button; differences under 0.06 mm ignored).
+> **DO NOT MAKE `chuk3_base`: wrong geometry in export (2026-12-22).** This covers `stl/chuk3_base.stl`, `chuk3_base.gcode.3mf` and `chuk3_round1_kit.3mf` (the base is on that plate).
+> - **STEP: on hold, do not make parts from it,** also for round 2.
+> - **The other six STLs match the design** in a point-by-point comparison.
 > - **To clear this:** wait for the vcad fix for this part, re-export, and pass a point-by-point check against the design (volume, open edges and a section aren't enough). Then re-slice the base and rebuild the kit. The STEP needs its own check before anything is milled.
 
 Goal: prove the lens-mount motion, clamp, contact order and wear before paying for turned parts. Nothing here is measured yet.
