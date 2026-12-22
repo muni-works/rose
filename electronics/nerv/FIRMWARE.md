@@ -669,7 +669,12 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
     - **Nod:** nogn's board holds the lock and opens its own switch. nerv sends no movement either.
     - **Turn: nerv holds the lock,** because on the robot that motor hangs on port 6 without a switch of nogn's.
       - *Not known:* nerv doesn't enable the turn motor and sends it no movement.
-      - **Port 6 at "not known":** may be on, turn motor not enabled (audit 2026-12-22), because the head's start test needs its power. *nerv keeps it stricter:* off after every start, on only once a person has enabled that test by hand, before anything else moves. Test failed or stopped = off again.
+      - **Port 6 (audit 2026-12-22):** off after every start. On only once a person has enabled the head's start test by hand, before anything else moves. Off again if the test fails or is stopped, on a slip, or after 150 ms without a valid message.
+      - **The start test has two parts, and is over only when both have passed** (audit):
+        1. Nod, turn motor not enabled.
+        2. Turn: its clutch has to slip once at every start too. Only once its position is known, slowly, with the motor's lowest useful torque limit (it has to be above the clutch's 0.63 N·m; value from gryp). Everyone still out of reach.
+        - **Part 2 can't run today:** how the turn's position becomes known is open (hart is comparing). Until then the turn motor stays unplugged and nerv has no exception for it.
+        - **Open, asked of nogn:** the test makes each clutch slip on purpose, and "slipped" switches port 6 off. So an intended slip has to be reported differently from a real one.
       - *Slipped, or no valid `0x016` for 150 ms:* no movement at once and port 6 off. That takes the nod's power too. Port 6 comes back only after a person has enabled it, and the turn then starts at "not known".
       - **The breaker cuts the power in hardware, but only nerv's program decides to.** Audit accepts that for the first robot, in the support, nobody within reach of the head; 150 ms too (about 11° at 75°/s). **Next to people it isn't enough:** before that, port 6 needs a way off that doesn't depend on nerv's program. No new wire through the neck for now.
       - **Until gryp's turning clutch (at most 0.63 N·m) and end stops are fitted and tested, the turn motor is unplugged whenever port 6 has power** (audit 2026-12-22). Not enabling it isn't enough. The clutch and the stops are what's left if the program is wrong.
