@@ -1432,7 +1432,15 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 
 - **Aim before that (Coordinator):** nothing trips on a stumble or a bounce of the plug, and in a real short nerv's breaker comes first. Better to make the surge smaller than to move our trip up.
 - **For a surge: peaks up to 130 A trip neither, however long they last under 100 ms, if they stay under 70 A after that.** Higher ones depend on how fast they die away.
-- **A dead short right on nerv's bus trips ours as well,** in a few µs. There no order is possible with these times.
+- **A dead short right on nerv's bus: with nerv's next breaker nerv opens first** (`electronics/nerv/TRIP_ORDER.md`, nerv's own simulation, not confirmed by multisim). Before that it would have tripped ours as well. nerv's peaks of 169 to 216 A, zero after 3 to 11 µs, put through our filters by hand as a triangle, 0.3 to 2 µH, from up to 64 A: **at most 181 A at our own trip (acts from 193) and 112 A at the AFE (from 136). Only 6 % in hand at 2 µH.**
+- **nerv's two plug curves through our filters (by hand, shunts at 0 and 2 nH):**
+
+  | break | peak | at our own trip, 193 to 207 A | at the AFE, 136 to 184 A | pack |
+  |---|---|---|---|---|
+  | 100 µs, no motor capacitors, 28 A | 206 A | 158 to 174 A | 109 to 111 A | stays on, 10 % in hand |
+  | 300 µs, 300 µF, 28 A | 284 A | 263 to 272 A | 229 to 230 A | **trips for sure** if nerv doesn't cut the surge short |
+- **So the plug decides, not the trips:** nerv asks for no break over 10 µs and at least 300 µF on the bus (`UPRIGHT_TRIAL.md`).
+- **Inductance:** nerv's planned fuse is tested with a time constant of up to 50 µs (nerv, from the maker's sheet). At our lowest 60 mΩ that's 3 µH for the whole loop. **Goal 2.5 µH: at most 1 µH for the pack up to its plug, 1.5 for the rest.** Assumed, to be measured on the first pack.
 
 ### Off stays off
 
