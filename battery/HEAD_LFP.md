@@ -932,7 +932,12 @@ Asked by the Coordinator, 2026-12-22. **Yes. No standard I could look into measu
 - A maker could build and certify one round our cell. **Then it's their certificate for exactly that pack,** which is B with somebody else's hands. Nobody is asked before Cam says yes.
 - **What helps already: our cell seems to have the cell tests.** So B wouldn't have to repeat them, only the pack's.
 
-**hart's view, agreed by the Coordinator and with Cam now: neither alone. B, plus the two parts of A that B leaves out and that our design rests on:**
+**Cam's answer, 2026-12-22: "thats fine. we need a battery".** The question was whether "very unlikely to burn, but about as bad as a burning phone if it does" is good enough for a head near people, without a filter, in the shape Cam picked. **So the way below is the plan.** What that doesn't change:
+- **No cells in a head near people, in the hand or charging indoors until the tests below have passed** and audit has read this page.
+- Before children come near: measured at the face first. If that fails, no battery near people in this shape.
+- No lab or maker is asked and nothing is ordered on the strength of this answer. Cam gets asked for that separately.
+
+**The way, by hart and the Coordinator: neither A nor B alone. B, plus the two parts of A that B leaves out and that our design rests on:**
 1. three single cells (step 1), so we know what we have;
 2. **three runs with the pack in its shell (step 3): it stays at one cell, and flame and gas go out only at the back.**
 
