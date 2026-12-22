@@ -389,8 +389,8 @@ RobStride: one command and one answer per motor and cycle, 131-160 bits each.
 | Bus | Content | Load |
 |---|---|---|
 | Leg, 6 motors at 200 Hz | 1 Mbit/s | 31-38 % |
-| Left arm and waist, 6 motors at 200 Hz | | 31-38 % |
-| Right arm, 5 motors at 200 Hz | | 26-32 % |
+| Left arm (6 with the gripper, lymb) and waist, 7 motors at 200 Hz | | 37-45 % |
+| Right arm, 6 motors at 200 Hz | | 31-38 % |
 | Leg at 250 Hz | | 39-48 % |
 | Leg at 500 Hz | | 79-96 %, not possible |
 | Neck: targets and joint data, 18 frames every 5 ms (rose, nogn) | shared with the neck motors | 49 % |
@@ -413,7 +413,7 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 | Average | 25 A rms over 60 s |
 | In any state (coordinator 2026-12-22) | never above 38 A for more than 1 s |
 | Getting up | everything together below 26 A; the motors at most **22 A, 12 A per leg**. rose's simulated 3 s rise draws at most 15.4 A in all and 9.5 A in one leg at 36 V, limits agreed with rose |
-| Sitting down | hart's value for the whole robot; for the first 20 s after `sit_now` (hart 2026-12-22): 18 A on average over 10 s, 23 A over 4 s, 26 A for up to 0.3 s; after that 15 A over 10 s. The pack's message only carries the 10 s value, 23 and 26 A are fixed in nerv. The 22 A of getting up don't apply. lymb's and rose's figures give about 13 A on average, 19 A for 0.3 s and 24 A for 0.2 s at 32 V: they fit. Over it for a moment nothing opens, the voltage only falls further. Over the limit for 0.1 s (*proposed*, lymb): **once the legs move, the arms are neither slowed nor cut,** late arms hit the legs more often (17 of about 610 poses instead of 4). While the arms still come down first, nerv may slow them, as long as they're down within 10 s |
+| Sitting down | hart's value for the whole robot; for the first 20 s after `sit_now` (hart 2026-12-22): 18 A on average over 10 s, 23 A over 4 s, 26 A for up to 0.3 s; after that 15 A over 10 s. The pack's message only carries the 10 s value, 23 and 26 A are fixed in nerv. The 22 A of getting up don't apply. lymb's and rose's figures give about 13 A on average, 19 A for 0.3 s and 24 A for 0.2 s at 32 V: they fit. **Both arms jamming while the legs sit down would be about 32 A** (head and nerv at 70 W, not charging). So at the start of the sit nerv lowers `limit_torque` (`0x700B`) of both arms, written and read back (lymb, *proposed*): J1 8.5, J2 4.5 per motor, J3 4, J4 4, J7 1, gripper 0.6 N·m, then about 23.5 A. About 10 ms for both arms, 20 ms with a repeat, estimated; the legs don't wait, a motor that doesn't confirm is only reported. Normal limits come back at the next enable. Over it for a moment nothing opens, the voltage only falls further. Over the limit for 0.1 s (*proposed*, lymb): **once the legs move, the arms are neither slowed nor cut,** late arms hit the legs more often (17 of about 610 poses instead of 4). While the arms still come down first, nerv may slow them, as long as they're down within 10 s |
 | hart's value missing | everything together at most 23 A, the motors 19 A or hart's last value less 4 A if that is lower, and only to sit down |
 
 **Lowest voltage under load at nerv's plug.** 35 V came from the head's input switch. nogn has lowered it (`a1559099`, calculated, not built): at nerv's plug it now surely stays on down to 30.7 V and is surely on again from 33.0 V (before: 34.2 and 37.8 V). nerv's logic can go off from 28.8 V down, the input breaker from 28.2 V, and may need 30.0 V to start. hart's hardware trip is at 30.4 V. The motors are specified from 24 V.
@@ -672,5 +672,22 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
 33. **Nod near its ends** (gryp): force on a finger dummy, first touch and held, robot upright and leaning, ring new and worn. Below 50 N.
 34. **Battery plug `J1`:** measure a real mated plug with its cable and bend from the board edge (coordinator). Planned: 50 mm. Same for the waist plug `J20` (height behind the board; distributor figure 7.0 mm, rose has room for 7), `J4` and `J18` (4.3 mm, distributor).
 35. **Current ripple of the motors** (coordinator): current probe on the battery lead and at a limb port, every motor type, **a real RS06 first** (it decides the breaker's trip level), standing, walking on the support and stalled at its limit. Note frequency and height above the average. Compare with multisim's table before the breaker's trip level is fixed.
+36. **Returned energy of one motor** (coordinator 2026-12-22; one of the first tests, much rests on it). A real RS06, because knee and hip carry the most.
+    1. **Set-up:** motor fixed, output on a drum of 50 mm radius, rope, weight, 0.7 m of travel over foam, nobody under it. 48 V lab supply through a diode, so nothing flows back into it. **Behind the diode 100 ohm, 50 W or more, across the supply:** it takes 23 W all the time, more than one motor can return at these speeds. The robot's brake isn't needed.
+    2. **Limits before power goes on:** speed limit 4 rad/s, torque limit 6 N·m, CAN timeout on, stop button in reach, and a mechanical stop at the end of the travel. If the bus goes above 55 V: stop.
+    3. **Record** bus voltage and motor current between resistor and motor, in both directions, at least 1,000 samples a second, to 5 mA. Also speed, torque and winding temperature.
+    4. **Zero run:** motor enabled, no weight, at 1, 2 and 3 rad/s. Its own consumption is subtracted.
+    5. **Runs:** 2.3, 4.6 and 6.9 kg (1.1, 2.3 and 3.4 N·m), each lowered at 1, 2 and 3 rad/s, five times. All once with a cold motor (room temperature) and once above 60 °C. The cold one counts: it loses less.
+    6. **Pass mark, set beforehand,** from rose's assumed losses (0.377 W per (N·m)², gear 85 %). Returned power, average over the steady part, at most:
+
+       | Load | 1 rad/s | 2 rad/s | 3 rad/s |
+       |---|---|---|---|
+       | 1.1 N·m | 0.5 W | 1.4 W | 2.4 W |
+       | 2.3 N·m | 0 W | 1.9 W | 3.8 W |
+       | 3.4 N·m | 0 W | 1.4 W | 4.3 W |
+
+       Plus 0.3 W for measuring errors (*proposed*).
+    7. **Above that:** rose recalculates the sits with the measured losses. **Above 0.9 / 3.5 / 7.8 W** at 1 / 2 / 3 rad/s, nerv's ceiling is wrong as well: stop, and check every figure that rests on it.
+    8. Then the same with an RS02 and an RS00, with their own losses and pass marks.
 
 **"Cold" in this list means -10 C or colder, measured at `Q7`.** This is the coordinator's working number (2026-12-22) until Cam says where the robots will be used. An ordinary freezer at about -18 C is enough. Seal the board in a bag with a drying agent, and let it dry before anyone powers it in warm air. It's only the test temperature for the stop electronics and doesn't allow walking in the cold: the pack's 10 C limit stays.
