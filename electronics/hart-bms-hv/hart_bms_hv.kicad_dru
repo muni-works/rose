@@ -464,6 +464,9 @@
   (severity ignore)
   (condition "A.Type == 'Via' && A.NetName == 'FET_MID' && A.Position_X > 79.390mm && A.Position_X < 79.410mm && A.Position_Y > 45.790mm && A.Position_Y < 45.810mm")
   (constraint disallow via))
+(rule "bare pads"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && (A.NetClass == 'PACK' || B.NetClass == 'PACK' || A.NetClass == 'HV' || B.NetClass == 'HV')")
+  (constraint clearance (min 0.5mm)))
 (rule "bus side to pack side"
   (condition "(A.NetName == 'CAN_H' || A.NetName == 'CAN_L' || A.NetName == 'CAN_SPLIT' || A.NetName == 'CAN_GND' || A.NetName == 'CAN_GND_PLUG' || A.NetName == 'CAN_GND_MID' || A.NetName == '+5V_ISO') && B.NetName != 'CAN_H' && B.NetName != 'CAN_L' && B.NetName != 'CAN_SPLIT' && B.NetName != 'CAN_GND' && B.NetName != 'CAN_GND_PLUG' && B.NetName != 'CAN_GND_MID' && B.NetName != '+5V_ISO' && B.NetName != '' && !(A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent)")
   (constraint clearance (min 1.4mm)))

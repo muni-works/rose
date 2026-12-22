@@ -655,14 +655,28 @@
 [EcadRules 0.09 0.09 0.40 0.20 0.30 0.25]
 
 ;; Net classes [name track clearance via-dia via-drill]. Pack current itself runs in the bars and pours
-;; below; PACK sets the width of any track the router adds on those nets. 0.18 mm clearance is above the
-;; 0.13 mm IPC-2221 asks of coated conductors at 51-100 V. B_NEG is also logic ground (0.4 mm-pitch QFN
+;; below; PACK sets the width of any track the router adds on those nets. B_NEG is also logic ground (0.4 mm-pitch QFN
 ;; pads), so it cannot take the PACK width.
-[EcadClass "PACK"   0.50 0.18 0.60 0.30]
+;; 0.3 mm for every net that can reach 31 to 100 V in a fault: outer layers under solder mask (Coordinator, 2026-12-22, from IPC-2221C table 6-1,
+;; second-hand: compare with the standard before the first order). Bare pads need 0.5 mm, see `bare-pads`. Bare outer copper: 0.64 mm, measured by a person.
+;; Not a safety isolation distance: `bus-gap` below stays. Chips with closer pads and inner layers under 0.3 mm need their own rule, each signed.
+[EcadClass "PACK"   0.50 0.30 0.60 0.30]
+[EcadClass "HV"     0.15 0.30 0.40 0.20]
 [EcadClass "RETURN" 0.20 0.09 0.40 0.20]
 [EcadClass "KELVIN" 0.15 0.09 0.40 0.20]
 [map [fn [n] [EcadInClass n "PACK"]] #["B_FUSED" "FET_MID" "PACK_POS" "PACK_NEG" "PDSG_RES"]]
 [EcadInClass "B_NEG" "RETURN"]
+;; Everything else that can stand 31 V or more above B-: taps from cell 8 up, gates and their drivers, both latches, the 5 V converter's input side, and
+;; the robot plug's signal pin, which sits beside plus.
+[map [fn [n] [EcadInClass n "HV"]] #[
+  "TAP_8" "TAP_9" "TAP_10" "TAP_11" "TAP_12" "VC8" "VC9" "VC10" "VC11" "VC16" "SEC_V8" "SEC_V9" "SEC_V10" "SEC_V11"
+  "SEC_V12" "SEC_VDD" "AFE_BAT" "AFE_BAT_D" "AFE_CP1" "AFE_CHG" "AFE_DSG" "AFE_PDSG" "AFE_LD" "AFE_PACK" "PDSG_G" "CHG_DRV" "CHG_GB" "CHG_OFF"
+  "CHG_PD" "CHG_G1" "CHG_G2" "CHG_G3" "CHG_G4" "DSG_DRV" "DSG_GB" "DSG_OFF" "DSG_PD" "DSG_G1" "DSG_G2" "DSG_G3" "DSG_G4" "DSG_SW"
+  "DSG_SWB" "DSG_SWG" "DSG_SWPD" "GSN_D" "GSN_G" "LAT_N" "LAT_PB" "LAT_PD" "LAT_HOLD" "TRIP_N" "TRIP_C" "TRIP_PB" "TRIP_PBD" "TRIP_PD"
+  "TRIP_HOLD" "TRIP_SWPD" "TRIP_RD" "SUP_N" "SUP_CPD" "BUCK_F" "BUCK_D" "BUCK_VIN" "BUCK_EN" "BUCK_SW" "BUCK_BST" "BUCK_RA" "S3_PIN" "S3_Q"]]
+;; Pad to pad in mm, for these classes. `tools/hand_copper.rs --rules` turns it into a KiCad rule. The class value alone only asks for 0.3.
+[let bare-pads 0.5]
+[let bare-pads-classes #["PACK" "HV"]]
 ;; What each power net has to carry, checked on the filled board by `./build.sh fill`: net, amps, then the pads that
 ;; must be joined by copper wide enough for it (IPC-2221, 30 K).
 [let power-copper-oz #[1.0 2.0 2.0 1.0]]

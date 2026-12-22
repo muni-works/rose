@@ -110,14 +110,28 @@ fn not_ours(loon: &str, pcb: &str, tsv: &str) -> (usize, Vec<String>) {
 fn rules(loon: &str) -> String {
     let near = |axis: &str, v: f64| format!("A.Position_{axis} > {:.3}mm && A.Position_{axis} < {:.3}mm", v - 0.01, v + 0.01);
     let one = |d: &Via| format!("(rule \"hand-laid via {} {} {}\"\n  (severity ignore)\n  (condition \"A.Type == 'Via' && A.NetName == '{}' && {} && {}\")\n  (constraint disallow via))\n", d.net, d.x, d.y, d.net, near("X", d.x), near("Y", d.y));
-    format!("(version 1)\n# Made from the loon by tools/hand_copper.rs --rules. Don't edit. Silences only keepouts, only for these vias.\n{}{}", declared(loon).0.iter().map(one).collect::<String>(), bus_rule(loon))
+    format!("(version 1)\n# Made from the loon by tools/hand_copper.rs --rules. Don't edit. Silences only keepouts, only for these vias.\n{}{}{}", declared(loon).0.iter().map(one).collect::<String>(), pads_rule(loon), bus_rule(loon))
+}
+
+/// The words after `head`, up to the next `]`.
+fn after(loon: &str, head: &str) -> Option<Vec<String>> {
+    loon.split_once(head).map(|(_, r)| tokens(r.split(']').next().unwrap_or("")))
+}
+
+/// `[let bare-pads 0.5]` and `[let bare-pads-classes #["HV" ...]]`: at least that gap between two pads when one of them is in such a class.
+/// Pads of one part count too: a part with closer pads needs its own signed rule. Goes before the bus rule, because KiCad takes the last one that fits.
+fn pads_rule(loon: &str) -> String {
+    let (Some(gap), Some(classes)) = (after(loon, "\n[let bare-pads "), after(loon, "\n[let bare-pads-classes ")) else { return String::new() };
+    let gap: f64 = gap[0].parse().expect("bare-pads: a number in mm");
+    let any = classes.iter().filter(|c| *c != "#").map(|c| format!("A.NetClass == '{c}' || B.NetClass == '{c}'")).collect::<Vec<_>>().join(" || ");
+    assert!(!any.is_empty(), "bare-pads-classes: no classes");
+    format!("(rule \"bare pads\"\n  (condition \"A.Type == 'Pad' && B.Type == 'Pad' && ({any})\")\n  (constraint clearance (min {gap}mm)))\n")
 }
 
 /// `[let bus-gap 1.4]` and `[let bus-side #["CAN_H" ...]]`: at least that gap between those nets and all others. Two pads of one
 /// part are left out: the part sets their distance.
 fn bus_rule(loon: &str) -> String {
-    let after = |head: &str| loon.split_once(head).map(|(_, r)| tokens(r.split(']').next().unwrap_or("")));
-    let (Some(gap), Some(nets)) = (after("\n[let bus-gap "), after("\n[let bus-side ")) else { return String::new() };
+    let (Some(gap), Some(nets)) = (after(loon, "\n[let bus-gap "), after(loon, "\n[let bus-side ")) else { return String::new() };
     let gap: f64 = gap[0].trim_start_matches('#').parse().expect("bus-gap: a number in mm");
     let nets: Vec<&String> = nets.iter().filter(|n| *n != "#").collect();
     assert!(!nets.is_empty(), "bus-side: no nets");
@@ -192,6 +206,15 @@ mod tests {
         assert!(r.contains("A.NetName == 'M' && A.Position_X > 0.990mm && A.Position_X < 1.010mm && A.Position_Y > 1.990mm && A.Position_Y < 2.010mm"));
         assert_eq!(r.matches('(').count(), r.matches(')').count());
         assert!(!r.contains("clearance"), "no bus side in this loon");
+    }
+
+    #[test]
+    fn bare_pads_get_their_own_gap_before_the_bus_rule() {
+        let r = rules("\n[let bus-gap 1.4]\n[let bus-side #[\"H\"]]\n[let bare-pads 0.5]\n[let bare-pads-classes #[\"P\" \"Q\"]]\n");
+        assert!(r.contains("A.Type == 'Pad' && B.Type == 'Pad' && (A.NetClass == 'P' || B.NetClass == 'P' || A.NetClass == 'Q' || B.NetClass == 'Q')"), "{r}");
+        assert!(r.contains("(constraint clearance (min 0.5mm))"));
+        assert!(r.find("bare pads") < r.find("bus side"), "KiCad takes the last rule that fits");
+        assert_eq!(r.matches('(').count(), r.matches(')').count());
     }
 
     #[test]
