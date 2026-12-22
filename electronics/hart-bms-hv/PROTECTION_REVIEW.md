@@ -207,8 +207,8 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
   - **So nogn's board has to be back below 15 V within 1 ms by itself: an order condition for nogn** (Coordinator), also with our pack unplugged, asleep or its FETs off.
 - The pack doesn't send data yet, so none of this is tested.
 
-**Message format, agreed with nogn (2026-12-22). Not built.**
-- **Pack to head,** every 100 ms: today's 27 bytes plus one `state` byte before the checksum, first byte `0xA8`.
+**Message format, agreed with nogn (2026-12-22). The pack's side is in the firmware library, tested in simulation only.**
+- **Pack to head,** every 100 ms: 29 bytes, first byte `0xA8`: the old 27 plus a `state` byte and the total count of shorts, both before the checksum.
 
   | bit of `state` | meaning |
   |---|---|
