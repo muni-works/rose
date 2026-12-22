@@ -64,7 +64,7 @@ Both use kicad-cli 9.0.3 with `--severity-all`. Any 199, and the 499 unconnected
 - **Zone overlaps, 1062 to 0:** needs vcad#1330 (open), which merges the pour rects when it writes the KiCad file. The Loon rects don't change.
 - **Microvias, fixed:** 627 single-layer microvias (0.25/0.10) failed the 0.40/0.20 through-via rule. `kore.kicad_dru` gives them their own limits.
 - **Deep blind vias, open:** 670 vias at 0.25/0.10 cross 2, 3, 5 or 6 dielectrics (242 / 191 / 8 / 229). A single 0.10 hole that deep is not a normal laser via, and STACKUP.md assumes through-vias plus at most one laser layer. They stay as errors. Either the stackup becomes stacked microvias (more expensive) or the fanout changes.
-- **Real shorts and crossings, open:** three in the decap copper: GND to VDDQ_DDR_S0 near (56.8, 14.3) and (22.2, 14.0), and GND to VDD_CPU_BIG1_S0 near (38.7, 16.6). Two via or pad overlaps: VDD_NPU_S0 to VDDQ near (47.2, 26.1), and GND to VDD_CPU_LIT_S0 at C144. D0B_DQ14 also shorts to D0B_DQ12 and D0B_WCK1_c on In2 in this route.
+- **Real shorts and crossings, open:** three in the decap copper: GND to VDDQ_DDR_S0 near (56.8, 14.3) and (22.2, 14.0), and GND to VDD_CPU_BIG1_S0 near (38.7, 16.6). Two via or pad overlaps: VDD_NPU_S0 to VDDQ near (47.2, 26.1), and GND to VDD_CPU_LIT_S0 at C144. D0B_DQ14 also shorts to D0B_DQ12 and D0B_WCK1_c on In2 in this route. **The power shorts are in the committed `kore.loon`** (written by fanout.py), so every board made from it has them; only the D0B_DQ14 ones come from vcad. `kore.kicad_pcb` is clean because it predates that copper.
 
 ### KiCad 10.0.9 baseline (zones filled)
 Fleet decision: check with kicad-cli 10.0.9 and `--refill-zones`, on copies only. Don't commit a board saved by 10; 9.0.3 can't open it.
