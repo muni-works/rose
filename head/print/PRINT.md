@@ -1,9 +1,10 @@
 # Cortex head: desk fit print
 
-> **DO NOT PRINT the full head's tub and floor (2026-12-22). Their export is being checked.**
-> - This covers `stl/cortex-full-tub.stl`, `stl/cortex-full-floor.stl` and the plates `3mf/cortex-full-1-tub.3mf` and `3mf/cortex-full-2-floor.3mf`.
-> - Don't accept a slicer's repair of the tub: its mesh has open and doubled edges.
-> - "Print the FULL head first" below waits until both files are exported again and checked.
+> **DO NOT PRINT these for now (2026-12-22). Their export is being checked.**
+> - **Full head:** tub, floor and exhaust grille: `stl/cortex-full-tub.stl`, `-floor.stl`, `-exhaust-grille.stl`, and the plates `3mf/cortex-full-1-tub.3mf`, `-2-floor.3mf`, `-4-grilles.3mf`.
+> - **Mini head:** tub, floor and ear grilles: `stl/cortex-mini-tub.stl`, `-floor.stl`, `-ear-grilles.stl`, and the plates `3mf/cortex-mini-1-tub.3mf`, `-2-floor.3mf`, `-4-grilles.3mf`.
+> - Don't accept a slicer's repair of any of them.
+> - "Print the FULL head first" below waits until they are exported again and checked.
 
 Goal: print a cortex head and fit Cam's Jetson Orin NX on its **Seeed reComputer J401** carrier, on the desk, then iterate. Printer: Bambu P1S (256 mm bed, enclosed), **PETG**.
 
@@ -71,7 +72,7 @@ Regenerate the STLs with `./make_print.sh head-print-full.loon full` (or with no
 | `stl/cortex-mini-ear-grilles.stl`, `-exhaust-grille.stl` | Inner face down | **0.12 mm layers** for the 1.4 mm holes, 2 walls, no supports. Contrast colour (the colorway accent) if you have it. |
 | `stl/cortex-mini-glass.stl` (optional) | Face down | Smoke PETG, or skip and tape on 3 mm smoked acrylic cut to the opening |
 
-- Mesh repair: Bambu Studio may offer to repair the tub, floor and exhaust grille (a few open edges from the booleans). Accept it.
+- Mesh repair: if Bambu Studio offers to repair a part, don't accept it and don't print the file. See the note at the top.
 - Assembly: the floor drops into the tub. Tape it for now. M3 self-tap bosses (Ø2.6 pilots) come in the next pass.
 
 ## 3. Jetson: the bare reComputer Super carrier
