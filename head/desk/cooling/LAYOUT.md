@@ -1093,3 +1093,11 @@ Upright 2 to 4 mm of give are enough, lying down no cover does it.
 - Nod speed for now 60 degrees a second, cut-off at 70.
 
 **Parked until something is measured (coordinator, 22 December): no more millimetres on cover and forces.** Nobody within reach of the head in any pose until the cover has passed. First test, hart's `HEAD_LFP.md` 6b: folded sample, two round tips, kitchen scale. Material to try first: silicone sheet about 0.5 mm, about Shore A 30, six folds 6 deep, as a ring (skul's judgement, not compared). Second: thin coated stretch fabric. Nothing ordered.
+
+**Cam, 22 December: "i don't want the flexi-neck".** The ribbed soft cover is out, and with it every figure that rests on it (give, catching a falling head, folds, collar, the sample). 47 or 55 is still open. Three smooth necks shown to Cam, looks only: A slim post, B flared neck, C smooth stretch sleeve.
+
+- **What the hard ones (A, B) cost:** the wedge between floor and stem closes to about 1 mm at 30 down, so no powered nod with people in reach. C could protect it, only after a test.
+- **Ball joint over the whole neck (hart):** the axes cross, but a ball that leaves no wedge needs about r 45, and the boards start 32 from the axis. No.
+- **Barrel and shield (gryp, by hand):** a 1.5 mm stainless shield bends about 1.3 mm at 100 N, more than the gap, so 2 mm or bent edges. The nod motor's plug reaches r 33 on the right, 11 to 17 from the middle: slot wider there, or a flatter plug (bench list). With B the barrel sits on the neck, so no slot and no shield are needed. Not checked how the head is then held.
+- **nogn:** SSD 4.5 mm up at most, with trouble, 12 no. The nod motor's circuit needs its own board, about 45 x 25, parts on both sides, near the motor. 48 V wires at y 43 to 56 instead of 36 to 50, not run.
+- **Fleet rules of 22 December apply:** first robot adults only, nothing designed for children, no refining on paper where a measurement is next.
