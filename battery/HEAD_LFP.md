@@ -232,8 +232,10 @@ Every limit made for the old cells, from the library on main. **All new values a
 - **Weight:** about 215 g.
 - **The head's look is still open** (skul, 2026-12-22). Side opening for the gas with a light cover, air inlet elsewhere, probably front and low: agreed as a direction, no places or sizes yet.
 - **Air inlet: not on the same side face as a gas opening, nor straight above or below one** (2026-12-22). No distance on the head is safe by itself: thinning 1.5 l of gas to 1.1 % takes about 136 l of air. Both ends of every cell count as vent ends. skul's CO2 test decides.
-- **Cover over the gas opening, proposed to skul 2026-12-22, by hand, not agreed, Cam hasn't picked it:**
+- **Cover over the gas opening, 2026-12-22, by hand. skul takes it as the basis; Cam hasn't picked a look, nothing is drawn:**
   - **Free area 14 cm² per side,** counted with the cover open and any bars taken off. For example 38 × 38 mm, centred on the cells. **Never under 7:** that covers a cell that empties three times faster than assumed, at 700 °C and 0.1 bar. Anything under 14 needs the Coordinator's yes.
+  - **First check against a rough sketch of the mini (skul):** a hole of 42.2 mm fits outside, and that's exactly 14.0 cm² with nothing in it. So the finger bars go into the end of the tunnel (about 16 cm² there, 14.4 with two bars of 2 mm), steel edge, mica and hinge beside the hole, and the cover gets about 45 mm. The tunnel's end has to widen about 5 mm downwards.
+  - In front of the cell ends 8 mm free, 6 at the tightest point: that leaves one cell 3.6 cm² round its end, 2.3 are needed in the bad case. Whether the cover clears shoulder and arm at 45° isn't checked.
   - **Opens by itself at 0.02 bar at most.** On 14 cm² that's 2.8 N in the middle, or 1.4 N at the free edge, about 140 g. Kitchen scale is enough to check it.
   - Hinge at the front edge, so the gas goes backwards. At least 45° at the first push. Held on a tether, 10 g at most, no motor or latch with power.
   - Gap of about 0.5 mm all round, no glue, paint or tape across it. Not airtight: a slow leak may get out.
