@@ -159,6 +159,45 @@ nerv: nothing in hardware ends it. **The coordinator's mark:** the panel may go 
 - **Where the heat goes:** pad, board, tray, aluminium tab, neck plate. **Hard conditions: at most 3 K/W from pad to tray and 2.5 K/W from tray to metal,** in `LAYOUT_NOTES.md` with what happens if a board misses them. With 5 K/W to the metal the last row would be at about 140 °C.
 - **The last row needs a second fault,** a module that draws up to 11 W at the same time. That's about 20 W in all, so the two trays must not share their metal path. **That's why there is no time limit:** with only the brake board dead it's 2.4 to 3.5 W, and 9 W needs a second, independent fault. If the bench doesn't confirm the heat path, the time limit comes back. The sheet's curve doesn't say whether it was measured or calculated from heat alone: bench.
 
+### Voltage holder shorted, bus at 64 to 85 V: the plastic does not hold on paper
+
+Asked by the coordinator and audit. By hand, nothing measured. Closed tray, 55 °C air and metal, 2.5 K/W from tray to metal, clamp to tray 15 to 30 K/W (assumed), `R339` 4.7 ohm. Ranges run over the clamp's tolerance.
+
+**1. As long as the clamp stays whole, it limits itself.** Its voltage rises by 0.1 % per °C, so its current falls as it heats up:
+
+| Bus | At first | `F4` | After half an hour | Tray |
+|---|---|---|---|---|
+| 66 V | 0 | never opens | 0 | 55 °C |
+| 70 V | 0 to 0.6 A, 0 to 38 W | never opens | 0 to 3 W, clamp up to 110 °C | up to 62 |
+| 75 V | 0.2 to 1.4 A, 18 to 95 W | not certain to open | 1 to 7 W, clamp up to **185** | up to 72 |
+| 80 V | 1.1 to 2.2 A, 79 to 154 W | not certain to open | 3 to 12 W, clamp up to **260** | up to 81 |
+| 85 V | 1.9 to 3 A, 143 to 214 W | not certain to open | clamp dies after about 1 s (up to 140 J), or 5 to 9 W at 210 °C | up to 76 |
+
+**So there is no voltage in this range from which `F4` is certain to open.** The current drops below 1 A too soon, and only from 1 A on do we know a limit for the 0.5 A Schurter fuse: 120 s, read by nerv. From about 75 V the clamp is above its permitted 150 °C, so it may fail.
+
+**2. If it then fails half shorted, it's a heater, and `F4` may carry the current for good:**
+
+| `F4` | Current | 58 V | 70 V | 85 V |
+|---|---|---|---|---|
+| 0.5 A (Schurter; Littelfuse's curve not read) | 0.5 A, for good | 28 W, plastic 95 °C | 34 W, **103** | 41 W, **114** |
+| | 1 A, up to 120 s or longer | 53 W, **131** | 65 W, **148** | 80 W, **170** |
+| 0.315 A (no sheet read) | 0.315 A, for good | 18 W, 80 °C | 22 W, 86 | 26 W, **93** |
+| | 0.63 A, time unknown | 35 W, **105** | 42 W, **115** | 52 W, **129** |
+
+Temperatures are the final ones; the tray gets there within a few minutes, so 120 s saves little. The polycarbonate's 90 °C are reached at **25 W** with 2.5 K/W to the metal, at 13 W with 5 K/W. **It doesn't hold, with either fuse. The circuit has to change (audit's rule).**
+
+**Proposed, not decided, not in the source:**
+
+| | What | Parts | Closes |
+|---|---|---:|---|
+| **A** | a second voltage holder in series, with its own zener diodes and resistor; the clamp goes | 40 | the case above: one shorted holder no longer matters, and nothing conducts at 64 to 94 V. The chip's gate also stays at about 68 V instead of 93 |
+| **B** | A, plus a resistor ahead of each holder's gate, and a second thermal fuse on this tray that switches both holders off | 45 | also **every other half-shorted part behind the holders,** the limiter chip for one. That gap exists on a healthy bus too: up to about 30 W at 58 V with the 0.5 A fuse, more above |
+
+- **The voltage drop stays at about 2.5 V** if both gates hang on the bus ahead of the first holder.
+- **Heat stays the same in total,** but each holder has to be able to carry the 9 W alone.
+- **Cost:** a third power transistor, so roughly 40 x 25 mm instead of 35 x 25. B depends on how well an opened thermal fuse insulates, the same open question as for the first one.
+- Without the clamp, multisim has to show that the holders catch the 95 V, 20 us surge.
+
 ### To check before the source
 
 - **TPS2490:** the sheet names no largest sense resistor, but no example this small a current either. Rated to 85 °C of air and 80 V lasting. **Its gate sits up to 16 V above the input, 100 V is its limit:** with the voltage holder and the 7.5 V zener diode that's about 68 V. With the holder shorted it's up to 93 V, see "Brake board dead".
