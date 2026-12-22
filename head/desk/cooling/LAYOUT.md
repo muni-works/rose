@@ -572,3 +572,13 @@ Fans compared first (`layouts.rs`; dirty filter, a quarter less air, worse path;
 - With a wall towards the cells (hart): 9 mm, 2 mm mineral board, 0.5 mm stainless steel, 3 mm of air to the cell. 14.5 mm in all, no seam or cable hole in front of the parts. The 9 mm may still grow.
 - **In the layout with the neck at x 4:** motor case about 14.6 mm behind the parts, 10.6 if 4 mm round the motor are kept free. So 20 mm free do not fit, the shield just about, not with 4 mm of air at the motor. Lower rear cell about 27 mm away as a box, the nearest one: 20 mm are kept there without a wall.
 - **With the head 9 mm further forward** the motor case would be only about 5.6 mm away. The board has to move back or the motor has to change. Open.
+
+**Neck idea from Cam, 22 December, night: nod motor in the head, turn motor in the neck.** A slim post without a ball, ending in the chuk, on a low clean base for the desk. "Beautiful, but the neck is too long. The pedestal can be slightly taller too, apple-style." Base height and use on rose are still open. Sketch only.
+
+- Nod axis x -5, z 60 (head 9 mm forward), EL05 across. Holding torque about 0.15 Nm at most instead of 0.42, for 1.09 kg and the old inside. Calculated.
+- Opening in the head's floor 33 behind to 40 in front of the neck axis, 38 wide, for 32.5 down and 22.5 up with 2 mm of gap. It needs a cover.
+- Neck shorter: the turn motor sinks into the base through the chuk. gryp has to say if that works.
+- **First box check (`nodfit.rs`):** nod motor with 4 mm of air and its bracket (guessed), three cells, computer with 12 mm fins, nogn's shield (12.5 mm behind the board, plus sheet), second board and speaker go together with at least 1 mm, if the back grows 5 mm. With 16 mm fins 9 mm. The old neck plugs are left out: the chuk would have to do their job.
+- **No fan fits yet.** No room for 40 x 40 x 20, 60 x 60 x 15 or 60 x 60 x 25; 40 x 40 x 10 only in a few places away from the heatsink.
+- Not checked: gas path (its opening comes nearer to the motor's coil, by hand about 41 mm at the edge, hart asks for 45), wires, frame, screws, rest position without power, pinching, motor heat.
+- Two Noctua NF-A4x20 blowing straight along the fins (`noctua.rs`) are weak: with 20 mm fins 33 C room at 36 W with a dirty filter, 21 C in the pessimistic sum.
