@@ -362,7 +362,7 @@ Circuit in the head, nogn's board; `battery/HEAD_LFP.md` 6b (#221, `7bb94763`). 
 
 | Byte | Content |
 |---|---|
-| 0 | bit 0: **nod is locked,** read from both memories and from the voltage behind both switches, under 10 V. **With port 6 on it stays 0 until the start test is through.** Bit 1: nod is enabled. Bit 2: neck switch open, motors still fed. Bit 3: a cut-off has tripped, a person has to look. Bit 4: start test passed since port 6 came on, always 0 while it's off. **Bit 5: I hear nerv right now,** last valid `0x013` at most 0.3 s old. Rest 0 |
+| 0 | bit 0: **nod is locked,** read from both memories and from the voltage behind both switches, under 10 V. **With port 6 on it stays 0 until the start test is through.** Bit 1: nod is enabled. Bit 2: neck switch open, motors still fed. Bit 3: a cut-off has tripped, a person has to look. Bit 4: start test passed since port 6 came on, always 0 while it's off. Only the electrical part: both switches, both measuring inputs, and the discharge once it exists. **Bit 5: I hear nerv right now,** last valid `0x013` at most 0.3 s old. **Bit 6: clutch check passed,** 0 = not checked, always 0 until that check exists. Bit 7: 0 |
 | 1 | why it was locked last: 0 unknown, 1 start, 2 port 6 gone, 3 bit 3 from nerv, 4 nerv silent or restarted, 5 button, 6 time over, 7 too fast, 8 too much current, 9 current without movement, 10 the computer, 11 test failed, 12 the two memories differ or one doesn't lock (a fault, bit 3 is 1 with it, only a person clears it) |
 | 2 | low byte of the start number last heard from nerv: shows that `U37` hears nerv |
 | 3-4 | 0 |
@@ -373,10 +373,11 @@ Circuit in the head, nogn's board; `battery/HEAD_LFP.md` 6b (#221, `7bb94763`). 
 - Not locked 1 s after bit 3 went to 1: port 6 off. **Also while the start test is still running.** Not seen locked since port 6 was last on: no arming.
 - **After port 6 comes on nerv accepts bit 0 = 0** (nogn, audit 2026-12-22; otherwise nothing could ever arm):
   - **nerv doesn't enable the nod motor and sends it no movement until bit 4 is 1.** The turn motor isn't affected.
-  - **The nod is enabled (bit 1) and bit 4 still isn't 1 after 2 s** with port 6 on (*proposed*; nogn's model takes 0.3 s): port 6 off, reported, no second try without a person.
+  - **The nod is enabled (bit 1) and bit 4 still isn't 1 after 2 s** with port 6 on (nogn agrees, on paper; filling the motor's capacitors takes up to 0.35 s each time): port 6 off, reported, no second try without a person.
   - **Nobody enabled the nod:** no time limit, it stays locked. The buttons only work while port 6 is under 10 V, so it stays that way until the next start. "Locked" is then never proven, so a sit switches port 6 off after 1 s. Harmless by rose's first runs.
   - Bit 4 falls back to 0 while port 6 is on: nod motor off, then the same 2 s.
-- **Port 6 is never switched on again before bit 6 has been 1 in at least three messages.** Otherwise a short off would keep an old test result alive.
+- **Bit 6 of `0x016` is 0:** nerv lets the nod make the clutch check's own movement and nothing else (*proposed*). `U37` can't see the clutch, so whoever moves the nod for the check reports the result to it. Who that is stays open until the nod has its new shape.
+- **Port 6 is never switched on again before bit 6 of `0x013` has been 1 in at least three messages.** Otherwise a short off would keep an old test result alive.
 - At least 5 ms between two `0x016`.
 
 **`0x017`, head to nerv: a person's answers before arming** (agreed with nogn 2026-12-22), every 100 ms while valid. Bytes 0-1: nerv's start number. 2-3: number of valid presses at the moment of the answer, both copied from `0x013`. 4: bit 0 floor checked, bit 1 support confirmed. 5-7: version, sequence, checksum as above. **Good for one arming only:** the next press raises the number, so an old answer no longer fits. Missing or not matching = "no".
