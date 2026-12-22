@@ -1,5 +1,7 @@
 # nogn: power-copper targets
 
+**`U800` in this file is the old 48 V eFuse.** Since 2026-12-22 the netlist has `U32` (LM5069-1) and `Q44` in its place, see `MODULE_FIT.md`.
+
 Written before any copper moved (2026-12-22), after nerv's `POWER_COPPER.md` ([PR #50](https://github.com/muni-works/rose/pull/50)). A board that misses a target here is not orderable, even if DRC passes.
 
 **Status: targets, plus a placement and copper sketch for the main power rails. The board file is unchanged.** `nogn.loon` now holds the sketch, so it no longer matches `board/nogn_routed.kicad_pcb` until the re-route.

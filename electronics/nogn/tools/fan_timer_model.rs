@@ -35,6 +35,7 @@ fn main() {
     for hz in [5.0, 10.0, 20.0] { ok(&format!("only {hz} Hz ({} rpm): reported as stopped", hz * 30.0), range(&|| Box::new(steady(hz))).is_some()) }
     for (n, every) in [(2, 2.0), (6, 2.0), (12, 2.0), (6, 5.0), (12, 5.0), (12, 10.0), (20, 10.0)] { for hz in [30.0, 100.0, 200.0] {
         ok(&format!("blocked, {n} pulses at {hz} Hz every {every} s: reported"), range(&|| Box::new(bursts(n, hz, every))).is_some_and(|r| r.1 < 54.0)) } }
+    ok("power-up: C906 lifts the voltage, U29 is reset for at least 0.5 s", cs.iter().all(|p| p.r * p.cs * (5.0 * 0.55 / p.vth).ln() > 0.5)); // 1u / (1u + 470n), both +-10 %, is over 0.55
     ok("signal stuck: reported between 40 and 51 s", range(&|| Box::new(|_| false)).is_some_and(|r| r.0 >= 40.0 && r.1 <= 51.0));
     let (mut lo, mut hi) = (1e9f64, 0.0f64); for p in &cs { for hz in [45.0, 173.0, 250.0] { let mut s = steady(hz); if let Some(t) = run(*p, 120.0, 0.0, |t| t < 20.0 && s(t)) { lo = lo.min(t - 20.0); hi = hi.max(t - 20.0) } } }
     println!("     fan stops after running: reported {lo:.1} to {hi:.1} s later"); ok("that is 40 to 54 s", lo >= 40.0 && hi <= 54.0);

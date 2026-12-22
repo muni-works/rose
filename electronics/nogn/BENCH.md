@@ -21,7 +21,7 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 3 | 48 V switch: short on the board side at 60 V, FET at 100 °C | off for good within 0.82 ms, FET margin 1.6 × | FET still works after 10 shorts, stays off until reset |
 | 4 | 48 V switch: turn-off time in a short | 3.3 µs | 5 µs or less |
 | 5 | 48 V switch: start-up into the empty converter input | 27 to 60 ms, 37 mA at most | no trip in 100 starts, cold and hot |
-| 6 | 48 V switch: spike at the plug, once nerv gives its size | 81 V at the switch for 100 V, 10 µs; 89 V with one clamp removed | 95 V or less, also with one clamp removed |
+| 6 | 48 V switch: spike at the plug, once nerv gives its size | 92 V at the switch for 100 V, 10 µs; 97 V with one clamp removed; 80 V or less for nerv's 85 V | 90 V or less with nerv's real spike, also with one clamp removed |
 | 7 | 48 V switch FET temperature at 40 W, 35 °C room | 94 °C at worst | under 100 °C |
 | 8 | Module: power-on to first report sent and saved | not known | under 40 s, worst of 20 starts, fan unplugged |
 | 9 | Module: clean shutdown | not known | under 20 s, worst of 20 runs |
@@ -36,4 +36,4 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 18 | hart's charger on a weak source: 1 kΩ from 12 V and 20 V | may switch on and off | the pack still wakes and replies within 2 s |
 | 19 | Latch memory with 48 V and pack gone | 18 s | over 1 s, under 60 s, cold and hot |
 | 20 | Both fans blocked by hand for 5 min: pulses on the speed wire | short bursts | off after 40 to 54 s anyway |
-| 21 | `U26`: output against input while 48 V is unplugged, with and without a pack | under 0.3 V | never over 0.3 V |
+| 21 | `U26`: output against input while 48 V is unplugged, with and without a pack, at 0 and 25 °C | under 0.3 V | never over 0.3 V |

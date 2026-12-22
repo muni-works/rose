@@ -63,6 +63,8 @@ The software toggles it only when the motion control loop completes a cycle.
 **Drawn, pin check still to come.** `TH1` (100 kΩ thermistor) sits by the fan, `U28` (TLV7042) compares.
 
 - **Cuts between 58.7 and 61.5 °C, lets go between 48 and 50.5 °C [C]**, worst case over 1 % thermistor, 0.1 % resistors, TI's ±8 mV offset and 3 to 25 mV hysteresis.
+- **`U33` holds the signal at "hot" until the supply has been over 2.25 V for 0.2 s.** Below 1.6 V `U28` lets go of its output, which would read "cool" (audit).
+- After every supply dropout the head therefore starts only below about 50 °C, not 60 °C.
 - "Cool" is a high level. No supply, or the sensor open or shorted: low, so off. Below about −24 °C it also reads as open.
 - **It cuts by itself:** `Q40` feeds the module switch and the 5 V and 3.3 V converters' enable only while the signal says cool. The latch chip is not needed for that. It hears about it and turns off the rest.
 - **It has its own supply diode, not the latch's.** It draws 40 to 75 µA, which would empty the latch's memory in a few seconds instead of 18.
@@ -77,7 +79,7 @@ One adjustable supply for both heads, 4.5 to 12 V. It has to go to the full 12 V
 
 **Drawn, pin check still to come.** Fan pulses hold `U29` in reset, a CD74HC4060 counter with its own RC clock. Without pulses it reports "stopped" after 43 s, **40.3 to 50.8 s** over 5 % capacitor, 1 % resistors, 30 to 70 % switching level and 1 µA leakage **[C]**. It never fires before 40 s, because the software needs that time for a clean shutdown. 0.13 to 0.25 s later `Q42` cuts the enable by itself.
 
-It runs from +5V, so it starts from zero when the module starts, and the fan has 40 s to begin. A signal stuck high or low counts as stopped. If +5V fails, the timer is dead and only the temperature cut is left.
+It runs from +5V and is reset by `C906` at power-up, so it starts from zero when the module starts, and the fan has 40 s to begin. A signal stuck high or low counts as stopped. **It isn't complete without the latch:** its cut also removes its own supply, so after about a second the head would start again for another 43 s. The latch's "run" signal has to keep it off. If +5V fails, the timer is dead and only the temperature cut is left.
 
 **A blocked fan twitches, so a few pulses must not count.** Each pulse puts a little charge on `C900`, which drains in about 1.5 s, and `U31` lets the counter reset only above a level. From `tools/fan_timer_model.rs` **[C]**, over tolerances:
 

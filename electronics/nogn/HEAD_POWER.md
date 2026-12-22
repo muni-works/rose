@@ -200,9 +200,9 @@ Head ground rises as the board discharges its own input. gryp's peaks assume it 
 | 55.6 V | 22 V | 32 V | 55.6 V |
 | 60 V | 26 V | 37 V | 60 V |
 
-`U800`'s threshold is 33.1 to 35.0 V. nerv switches off within 5 ms. Design to the worst case.
+These figures are for the old eFuse `U800`. The new switch `U32` turns off at 30.2 to 32.7 V, so its row needs a new run. `U800`'s threshold was 33.1 to 35.0 V. nerv switches off within 5 ms. Design to the worst case.
 
-**`D808` can't take a steady 60 V.** It is an SMAJ51A, which starts to conduct between 56.7 and 62.7 V **[D]**. If the brake ceiling is really 60 V for more than a short pulse, it overheats. Its replacement has to stay under `U800`'s limits, so this is open until the length of the 60 V event is known.
+**A steady 60 V:** the old clamp `D808` (SMAJ51A) could start to conduct at 56.7 V. Its replacement, two SMCJ54A, starts between 60 and 66.3 V, so 60 V is just inside. The switch turns off at 61.4 to 68 V.
 
 | Wire | What happens | Fix |
 |---|---|---|

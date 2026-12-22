@@ -111,11 +111,11 @@ Whole-head load, steady voltage after a step **[C]**. The resistance covers the 
 - 3.085 V is hart's cut (2.985 V in any cell for 1 s) plus 0.1 V per cell in reserve. 5.25 A is a 47 W step, the worst case for the mini (skul). That is just over the pack's 5 A continuous, so the head must not stay there on the pack. If the current is already higher, the second part is zero.
 - **Resistance** is the highest of: the pack's own measurement, the aged-cell figure for the reported temperature (45 mΩ at 23 °C, 90 mΩ at 0 °C, 190 mΩ at −20 °C), and below 5 °C a third more, because the first minutes are worse. So a reading that is too low can't bring the limit under the aged-cell case.
 - **Anything missing, invalid or not measured enough: 98 mΩ.** That is 3.6 V per cell at rest, **10.8 V for the pack**. Below 5 °C the cold figure applies if it's higher.
-- Valid means: checksum right, reading 10 to 249 mΩ, temperature present, and **at least 8 measurements**. hart's average starts at 15 mΩ and moves a quarter of the way each time, so after one measurement a real 120 mΩ reads as 41 mΩ. **Until hart's new firmware is in, no measured value counts at all:** the current one compares readings 1 ms apart, while the pack chip updates cell voltages only every 63 ms (hart). After that, 3 measurements are enough.
-- **Load step for measuring,** at start-up, neck and body off, not while charging: 1 s steady, 15 to 20 W more for 2 s, 2 s pause, three times, about 12 s.
+- Valid means: checksum right, reading 10 to 249 mΩ, temperature present, **first byte 0xA7, and at least 3 measurements.** 0xA6 is hart's firmware of today: use it for everything except resistance. Any other first byte is no valid frame. The count goes back to 0 when the pack restarts or its cells change by 10 °C (hart).
+- **Load step for measuring,** at start-up, neck and body off, not while charging: 1 s steady, 15 to 20 W more for 2 s, 2 s pause, three times, about 12 s. The current has to stay within 0.3 A while it holds. Fewer than 3 readings: repeat, or stay on the table.
 - hart's cut at 2.985 V stays the last line and doesn't depend on any of this.
 
-What it gives **[C]**, from `tools/low_battery_model.rs` (28 cases). The charge left uses a typical discharge curve, a guess:
+What it gives **[C]**, from `tools/low_battery_model.rs` (over 25 cases). The charge left uses a typical discharge curve, a guess:
 
 | Pack | Stops at, per cell at rest | Charge left |
 |---|---|---|
@@ -182,6 +182,9 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
 | Battery, 2.00 mm, 10-way | 4 × VBAT, 4 × GND, HDQ, "plugged in" | pack plug, hart is choosing (Molex Ultra-Fit is the candidate) |
 | Charge, 2.00 mm, 4-way | 3 × charge, 1 × GND | the same pack plug |
 
+- **Place of the neck plug on the mini (skul, from the drawing, not built):** upright beside the yaw motor on the −y side, 19.5 × 10 mm, mated pair 35 mm long at z 57 to 92. The head's half is held on the spine, gryp's half is pushed on from below. Only 0.35 mm is spare in thickness, so a latch that sticks out past 9.65 mm would not fit.
+- **On the mini the neck wires therefore leave at the board's top end, y 56, −y side,** in a strip of at most 3.5 × 19 mm. 7 power and 10 thin wires on top of each other come to about 3.6 mm, so side by side where possible. The battery leads leave at the same end; keep them apart. Whether the pro can use the same connector places is open: it needs that edge clear.
+- **The fan is fixed in the shell on both heads,** so it needs a small plug that can be reached while the shell goes on. Its speed wire may see at most 6 V and 5 mA (Sunon's general catalogue); ours is pulled up to 1.8 V.
 - **SEAT2 runs through the power plug to `R839`, 10 kΩ to GND.** nerv's hardware accepts 1.50 to 1.90 V, and 10 kΩ gives 1.65 V. A loose plug or broken wire reads 3.3 V and a short to GND reads 0 V. Either one switches off ports 5 and 6 without firmware. Agreed with nerv; calculated, not bench tested.
 - **"48 V good" in the heartbeat: 1 = good, 0 = gone.** nerv also treats 100 ms without a valid heartbeat as gone. On this board, module pin 127 is the other way round: low = good, high = gone.
 - **nerv's port 5:** 51.6 V steady; design for 60 V. Short peak not calculated: assume up to 100 V for a few µs. See the next section.
@@ -218,16 +221,17 @@ Assumed: 100 V at the plug for a few µs, on top of 51.6 V. nerv will send the r
 
 | At the switch input | 3 µs | 6 µs | 10 µs |
 |---|---|---|---|
-| Today: SMAJ51A, 0.1 µF | 124 V | 124 V | 124 V |
+| Before: SMAJ51A, 0.1 µF | 124 V | 124 V | 124 V |
 | Larger clamp only, SMCJ51A | 100 V | 100 V | 100 V |
-| **Chosen: two SMCJ54A, 10 µH, 0.1 µF** | 72 V | 76 V | 81 V |
-| The same with one of the two open | 77 V | 84 V | 89 V |
-| SMCJ51A, 10 µH, 4 µF | 68 V | 78 V | 88 V |
-| SMCJ51A, 22 µH, 4 µF | 65 V | 70 V | 77 V |
+| **Drawn: two SMCJ54A, 10 µH that saturates at 15 A, 0.1 µF** | 72 V | 81 V | 92 V |
+| The same with one of the two open | 77 V | 86 V | 97 V |
+| The same with a coil that saturates at 8 A | 76 V | 89 V | 95 V |
 
-**Today's eFuse `U800` (TPS26631) has to be replaced.** It is rated 67 V, or 75 V for 10 ms at 25 °C only. No option above keeps it under 67 V at 6 µs.
+**With nerv's clamp the spike is 73 to 85 V** (simulated, not measured). For 85 V and 10 µs the switch then sees 76 V, or 80 V with one clamp open. An ideal coil gave 11 V less in the worst case, so the coil's saturation current matters: 15 A or more.
 
-**Proposed: LM5069 controller with an external 100 V FET.** It works from 9 to 80 V and is rated 100 V absolute maximum (TI). It still needs the SMC clamp and about 10 µH. **No large capacitors in front of the switch:** the coil and the clamps alone are enough, see the table **[C]**. Another 4 µF would only save 4 to 7 V, and would push about 1,000 A through the FET in a short on the board. Only 0.1 µF stays there.
+**The old eFuse `U800` (TPS26631) is replaced.** It is rated 67 V, or 75 V for 10 ms at 25 °C only. No option above keeps it under 67 V at 6 µs.
+
+**Drawn, pin check still to come: LM5069-1 controller `U32` with an external 100 V FET, `Q44`.** It works from 9 to 80 V and is rated 100 V absolute maximum (TI). It still needs the SMC clamp and about 10 µH. **No large capacitors in front of the switch:** the coil and the clamps alone are enough, see the table **[C]**. Another 4 µF would only save 4 to 7 V, and would push about 1,000 A through the FET in a short on the board. Only 0.1 µF stays there.
 
 Agreed by the coordinator. The coil and clamp sizes stay open until nerv sends the real spike; reserve area for the larger set.
 

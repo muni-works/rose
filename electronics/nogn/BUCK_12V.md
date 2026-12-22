@@ -1,5 +1,7 @@
 # nogn 12 V converter: carrying 66.5 W
 
+**`U800` in this file is the old 48 V eFuse.** Since 2026-12-22 the netlist has `U32` (LM5069-1) and `Q44` in its place, see `MODULE_FIT.md`.
+
 Paper study, 2026-12-22, fourth version. Nothing here is measured. The netlist still has the old converter. **[D]** datasheet, **[C]** calculated, **[E]** estimate, **[S]** search result, not checked on the seller's page.
 
 **Requirement:** 66.5 W at 12 V, 5.54 A, from 36 to 52.2 V, in a closed head in a 35 °C room. Charging isn't included. The 25 W module mode is ruled out.

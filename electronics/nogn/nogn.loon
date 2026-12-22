@@ -9,6 +9,7 @@
 
 [let R0402 "Resistor_SMD:R_0402_1005Metric"]
 [let R0603 "Resistor_SMD:R_0603_1608Metric"]   ;; 75 V working: anything on VWIDE / dock / VBAT
+[let R0805 "Resistor_SMD:R_0805_2012Metric"]
 [let C0402 "Capacitor_SMD:C_0402_1005Metric"]
 [let C0603 "Capacitor_SMD:C_0603_1608Metric"]
 [let C0805 "Capacitor_SMD:C_0805_2012Metric"]
@@ -94,7 +95,7 @@
 [cfp "C14" "1u 25V" C0603 "WB_VCC" "GND"]
 [r "R16" "357" "WB_ILIM" "WB_SW"]
 [c "C15" "18p" "WB_ILIM" "GND"]
-;; 48 V missing: DOCK_PGOOD (U3 and U800, both open drain) is pulled up from U3's own VCC, not 3.3 V, so it falls when 48 V goes.
+;; 48 V missing: DOCK_PGOOD (U3, open drain) is pulled up from U3's own VCC, not 3.3 V, so it falls when 48 V goes.
 ;; Q801 turns it into DOCK_OFF for the module: low = 48 V good, high = missing. No current into an unpowered module.
 [r "R17" "100k 1%" "WB_VCC" "DOCK_PGOOD"]
 [r "R870" "47k 1%" "DOCK_PGOOD" "GND"]   ;; 7.5 V -> 2.4 V at the gate
@@ -481,31 +482,43 @@
   #["1" "CHUK_48V" "2" "GND" "3" "CANH" "4" "CHUK_EN" "5" "SEAT1" "6" "T1_P" "7" "CHUK_48V" "8" "GND" "9" "CANL" "10" "ESTOP" "11" "SEAT2" "12" "T1_N"]]
 [r "R838" "4.7k 1%" "SEAT1" "GND"]
 [r "R839" "10k 1%" "SEAT2" "GND"]
-;; SMAJ51A (D_SMA): Vrwm=51 V, Vbr=56.7-62.7 V clears 12S pack (50.4 V) and torc brake band (52.5-55 V),
-;; Vc<=73 V at Port 5 IOC (2.5 A) stays under TPS26631 75 V 10 ms transient abs max (full 4.9 A 10/1000us surge
-;; reaches 82.4 V; hard <67 V DC clamp at high surge would need an SMC foldback TVS like SMDJ51CA-N on rev B).
-[part "D808" "Device:D_Zener" "SMAJ51A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMA" #["1" "CHUK_48V" "2" "GND"]]
-[cfp "C804" "100n 100V" C0603 "CHUK_48V" "GND"]
-;; 60 V eFuse, TPS26631 (SLVSDG2, auto-retry): IN CHUK_48V -> OUT VWIDE (feeds the LM5145 as before).
-;; EN from chuk (mate-last) drives SHDN: off until the plate is fully seated. UVLO on ~36 V (1.2 V ref:
-;; 300k/10.2k), OVP ~59 V (470k/9.76k), limit ~1.5 A. ILIM/dVdT/IMON/PGTH values: verify vs SLVSDG2 (OPEN).
-;; No reverse-blocking FET (B_GATE/DRV open): VWIDE has no other source; check LM5145 back-boost at shutdown (OPEN).
-[part "U800" "Power_Management:TPS26631RGE" "TPS26631RGER 60V 6A eFuse" "Package_DFN_QFN:Texas_RGE0024H_VQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm_ThermalVias"
-  #["1" "CHUK_48V" "2" "CHUK_48V" "5" "CHUK_48V" "17" "VWIDE" "18" "VWIDE" "6" "EF_UVLO" "7" "EF_OVP" "12" "EF_SHDN"
-    "11" "GND" "9" "EF_DVDT" "10" "EF_ILIM" "13" "EF_IMON" "14" "EF_FLT" "15" "EF_PGTH" "16" "DOCK_PGOOD" "8" "GND" "25" "GND"]]
-[r "R801" "300k" "CHUK_48V" "EF_UVLO"]
-[r "R802" "10.2k 1%" "EF_UVLO" "GND"]
-[r "R803" "470k" "CHUK_48V" "EF_OVP"]
-[r "R804" "9.76k 1%" "EF_OVP" "GND"]
-[r "R805" "10k 1%" "CHUK_EN" "EF_SHDN"]
-[r "R806" "47k 1%" "EF_SHDN" "GND"]   ;; open EN = off: the pin sources up to 10 uA, so 0.48 V max against 0.8 V min (SLVSE94)
-[c "C809" "22n X7R" "EF_SHDN" "GND"]   ;; rides through contact bounce; sits at U800
-[c "C805" "22n" "EF_DVDT" "GND"]   ;; inrush slope: t = 20.8e3 x 48 V x 22n = 22 ms (SLVSE94 Eq 2; C min 10 nF)
-[r "R807" "12k 1%" "EF_ILIM" "GND"]   ;; I_OL = 18 / R(kohm) A (SLVSE94 Table 6.5: 3k 6 A, 9k 2 A, 30k 0.6 A): 12k = 1.5 A; TPS26631 pulses 2x I_OL
-[r "R808" "10k" "EF_IMON" "GND"]   ;; IMON is a test point only: 27.9 uA/A x 10k = 0.28 V/A (V max 4 V, R min 1k)
-[r "R809" "10k" "+3V3" "EF_FLT"]
-[r "R830" "300k" "VWIDE" "EF_PGTH"]
-[r "R831" "10.2k 1%" "EF_PGTH" "GND"]
+;; 48 V input and switch (MODULE_FIT.md): J800 -> L11 -> V48F (clamps) -> R908 -> Q44 -> VWIDE. Everything on V48F is rated 100 V.
+;; D27/D28 SMCJ54A, one-way: pin 1 = cathode = supply. Either one alone holds 100 V, 10 us at the plug to 97 V or less, both to 92 V (coil saturating at 15 A).
+[part "L11" "Device:L" "10u, saturates above 15 A (PN open)" "Inductor_SMD:L_Coilcraft_XAL1010-XXX" #["1" "CHUK_48V" "2" "V48F"]]
+[part "D27" "Device:D_Zener" "SMCJ54A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMC" #["1" "V48F" "2" "GND"]]
+[part "D28" "Device:D_Zener" "SMCJ54A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMC" #["1" "V48F" "2" "GND"]]
+[cfp "C901" "100n 200V X7R" C0805 "V48F" "GND"]   ;; no larger capacitor here: it would dump into a short behind Q44
+;; U32 LM5069-1 (SNVS452G), latches off after a fault. Reset: UVLO low (CHUK_EN, later the latch) or 48 V off.
+;; R908 22m: limit 2.2-2.8 A, breaker 3.6-5.9 A. R907: power limit 21.8 W (Eq in 9.2). C904: fault timer 0.31-0.82 ms.
+;; UVLO R903/R904: off at 31.4 V (30.2-32.7), on at 31.6-36.2 V. OVLO R905/R906: off at 61.4-68 V, C903 rides through a 10 us spike.
+[part "U32" "nxhat:LM5069" "LM5069MM-1/NOPB" "Package_SO:VSSOP-10_3x3mm_P0.5mm"
+  #["1" "SW48_D" "2" "V48F" "3" "SW_UV" "4" "SW_OV" "5" "GND" "6" "SW_TMR" "7" "SW_PWR" "8" "WB_UVLO" "9" "VWIDE" "10" "SW_G"]]
+[part "R908" "Device:R" "22m 1% 1W, separate sense traces" "Resistor_SMD:R_1206_3216Metric" #["1" "V48F" "2" "SW48_D"]]
+[part "Q44" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V, 12 mm or more from Q1" "Package_TO_SOT_SMD:TDSON-8-1"
+  #["1" "VWIDE" "2" "VWIDE" "3" "VWIDE" "4" "SW_G" "5" "SW48_D"]]
+[part "R903" "Device:R" "118k 1%" R0805 #["1" "V48F" "2" "SW_UV"]]
+[r "R904" "10.2k 1%" "SW_UV" "GND"]
+[c "C902" "10n" "SW_UV" "GND"]
+[part "R905" "Device:R" "100k 1%" R0805 #["1" "V48F" "2" "SW_OV"]]
+[r "R906" "4.02k 1%" "SW_OV" "GND"]
+[c "C903" "22n" "SW_OV" "GND"]
+[r "R907" "53.6k 1%" "SW_PWR" "GND"]
+[c "C904" "10n C0G" "SW_TMR" "GND"]
+;; Slow start by gate slope, LM5069 figure 27: C905 charges through D29 and is emptied by Q48, so it doesn't slow the turn-off.
+[part "D29" "Device:D" "BAV21W, 200 V" D123 #["1" "SW_DV" "2" "SW_G"]]
+[cfp "C905" "10n 200V X7R" C0805 "SW_DV" "GND"]
+[part "Q48" "Transistor_BJT:MMBTA92" "MMBTA92 PNP 300 V" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_DVB" "2" "SW_DV" "3" "GND"]]
+[r "R909" "1k" "SW_G" "SW_DVB"]
+[part "D30" "Device:D_Schottky" "SS1H10, 100 V 1 A: keeps OUT above -1 V" "Diode_SMD:D_SMA" #["1" "VWIDE" "2" "GND"]]
+;; PGD (pin 8) holds the 12 V converter off until Q44 is fully on. U3 then reports DOCK_PGOOD.
+;; CHUK_EN high = Q45 on = Q46 off = UVLO free. Open wire = off. Q46's gate: 3.3 V at 48 V, 6.2 V at 89 V.
+[r "R805" "10k 1%" "CHUK_EN" "SW_EN"]
+[r "R806" "47k 1%" "SW_EN" "GND"]
+[c "C809" "22n X7R" "SW_EN" "GND"]
+[part "Q45" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_EN" "2" "GND" "3" "SW_OFF"]]
+[part "R910" "Device:R" "1M 1%" R0805 #["1" "V48F" "2" "SW_OFF"]]
+[r "R911" "75k 1%" "SW_OFF" "GND"]
+[part "Q46" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_OFF" "2" "GND" "3" "SW_UV"]]
 ;; CAN-FD: TCAN1042HGV (pin-compatible with the MCP2562 symbol), VIO 3.3 V: kore CAN pads are in 1.8 V banks (kore 2026-12-18;
 ;; CAN2_M0 balls AH26 RX / AH25 TX, kore 399c993). STBY low = always on. Split termination 2x 60.4R + 4.7n: fitted: the head is the far end (nerv terminates its end, 2026-12-18).
 [part "U801" "Interface_CAN_LIN:MCP2562-E-SN" "TCAN1042HGVDR" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
@@ -525,13 +538,13 @@
 [r "R835" "60.4R 1%" "CAN_SPLIT" "CANL"]
 [c "C808" "4.7n" "CAN_SPLIT" "GND"]
 ;; Latch supply LATCH_3V (SAFETY_LATCH.md): stays up when the converters are latched off. Two small regulators, joined by D22; either one is enough.
-;; U26 TPS7A4001 (SBVS162), 7-100 V, 105 V abs max, from CHUK_48V before the switch; R882/C886 filter the short spike. 1.173 x (1 + 23.7k/11.5k) = 3.59 V.
+;; U26 TPS7A4001 (SBVS162), 7-100 V, 105 V abs max, from V48F, behind the clamps and before the switch; R882/C886 filter the short spike. 1.173 x (1 + 23.7k/11.5k) = 3.59 V.
 ;; FB divider 102 uA: TI wants 10 uA or more for stability with no load, the rest is for D25.
 [part "U26" "nxhat:TPS7A4001" "TPS7A4001DGNR" "Package_SO:HVSSOP-8-1EP_3x3mm_P0.65mm_EP1.57x1.89mm"
   #["8" "L48_IN" "5" "L48_IN" "4" "GND" "9" "GND" "1" "L48_OUT" "2" "L48_FB"]]
 ;; OUT may be at most 0.3 V over IN and U26 has no reverse protection (audit). D24 keeps the 48 V net from pulling IN down; D25 discharges
 ;; OUT into IN at the end. D25's hot leakage goes into the divider, 102 uA, so it can't lift OUT.
-[part "D24" "Device:D" "BAV21W, 200 V" D123 #["1" "L48_A" "2" "CHUK_48V"]]
+[part "D24" "Device:D" "BAV21W, 200 V" D123 #["1" "L48_A" "2" "V48F"]]
 [part "R882" "Device:R" "1k 1%" "Resistor_SMD:R_1206_3216Metric" #["1" "L48_A" "2" "L48_IN"]]
 [cfp "C886" "2.2u 100V X7R" C1210 "L48_IN" "GND"]
 [part "D25" "Device:D_Schottky" "BAT46W, 100 V" D123 #["1" "L48_IN" "2" "L48_OUT"]]
@@ -567,20 +580,24 @@
 [part "U28" "Comparator:LM393" "TLV7042DGKR temperature cut" "Package_SO:VSSOP-8_3x3mm_P0.65mm"
   #["8" "TEMP_3V" "4" "GND" "3" "TSENS_H" "2" "TREF_HOT" "1" "TEMP_OK" "5" "TREF_OPEN" "6" "TSENS" "7" "TEMP_OK"]]
 [r "R893" "47k" "TEMP_3V" "TEMP_OK"]
+;; Under 1.6 V U28's output lets go and would read "cool" (audit). U33 holds TEMP_OK low until TEMP_3V has been over 2.25 V for 0.2 s; valid from 1.1 V.
+[part "U33" "Power_Supervisor:TPS3839DBZ" "TLV803ZDBZR 2.25 V, open drain" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "TEMP_OK" "3" "TEMP_3V"]]
 ;; Q40 feeds SYS_EN's divider only while TEMP_OK is high. The latch's RUN goes in series with Q41 later.
 [part "Q40" "Transistor_FET:BSS84" "BSS84" "Package_TO_SOT_SMD:SOT-23" #["1" "SYS_PU_G" "2" "VSYS_OR" "3" "SYS_PU"]]
 [r "R894" "220k" "VSYS_OR" "SYS_PU_G"]
 [r "R895" "100k" "SYS_PU_G" "SYS_PU_D"]
 [part "Q41" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP_OK" "2" "GND" "3" "SYS_PU_D"]]
 ;; Fan timer (SAFETY_LATCH.md), from +5V, so it only runs while the module can. A blocked fan twitches, so single pulses must not count:
-;; each pulse puts a little charge on C900 (C896, D26), R897 drains it, and U31 holds U29 in reset only above 1.25 V, a steady 26-38 Hz or more.
+;; each pulse puts a little charge on C900 and C906 (C896, D26), R897 drains it, and U31 holds U29 in reset only above 1.25 V, a steady 26-38 Hz or more.
 ;; Under that, Q14 goes high after 8192 clocks: 43 s, 40.3-50.8 s, plus up to 3 s for C900. 0.13-0.25 s later Q42 cuts SYS_EN. tools/fan_timer_model.rs
+;; Not complete without the latch: SYS_EN low takes +5V away, so after about a second it would start again. The latch's RUN keeps it off.
 [part "Q43" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "FAN_TACH" "2" "GND" "3" "TACH_INV"]]
 [r "R896" "10k" "+5V" "TACH_INV"]
 [cfp "C896" "12n C0G 5%" C0603 "TACH_INV" "TACH_AC"]
 [part "D26" "Diode:BAT54S" "BAT54S" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "TACH_DC" "3" "TACH_AC"]]
 [r "R897" "1M 1%" "TACH_DC" "GND"]
-[cfp "C900" "1.5u 16V X7R" C0603 "TACH_DC" "GND"]
+[cfp "C900" "470n 16V X7R" C0603 "TACH_DC" "GND"]
+[cfp "C906" "1u 16V X7R" C0603 "+5V" "TACH_DC"]   ;; lifts TACH_DC to about 3.3 V when +5V rises: resets U29 at power-up
 [r "R898" "300k 1%" "+5V" "TACH_REF"]
 [r "R902" "100k 1%" "TACH_REF" "GND"]
 [part "U31" "Comparator:TLV7031DBV" "TLV7031DBVR fan pulse rate" "Package_TO_SOT_SMD:SOT-23-5"
@@ -1432,8 +1449,6 @@
 [EcadPlace "C793" 30.20 31.50 90.0]
 [EcadPlaceBack "C794" 56.23 19.18 0.0]
 [EcadPlace "C795" 53.51 21.47 0.0]
-[EcadPlaceBack "C804" 51.84 33.32 0.0]
-[EcadPlace "C805" 52.77 27.11 0.0]
 [EcadPlace "C806" 49.56 34.98 0.0]
 [EcadPlaceBack "C807" 43.25 30.00 270.0]
 [EcadPlace "C808" 2.12 9.77 270.0]
@@ -1480,7 +1495,6 @@
 [EcadPlace "C883" 47.75 40.50 270.0]
 [EcadPlace "D12" 15.30 39.04 0.0]
 [EcadPlace "D17" 17.51 50.80 90.0]
-[EcadPlaceBack "D808" 40.97 28.01 90.0]
 [EcadPlaceBack "D810" 32.27 34.95 270.0]
 [EcadPlace "F1" -195.00 -10.00 0.0]
 [EcadPlace "U19" -20.00 -10.00 0.0]
@@ -1564,6 +1578,35 @@
 [EcadPlace "C900" -140.00 -120.00 0.0]
 [EcadPlace "R902" -152.00 -120.00 0.0]
 [EcadPlace "U31" -164.00 -120.00 0.0]
+[EcadPlace "U33" -176.00 -120.00 0.0]
+[EcadPlace "C906" -188.00 -120.00 0.0]
+[EcadPlace "L11" -20.00 -140.00 0.0]
+[EcadPlace "D27" -35.00 -140.00 0.0]
+[EcadPlace "D28" -50.00 -140.00 0.0]
+[EcadPlace "Q44" -65.00 -140.00 0.0]
+[EcadPlace "R908" -80.00 -140.00 0.0]
+[EcadPlace "U32" -95.00 -140.00 0.0]
+[EcadPlace "C901" -110.00 -140.00 0.0]
+[EcadPlace "R903" -125.00 -140.00 0.0]
+[EcadPlace "R904" -140.00 -140.00 0.0]
+[EcadPlace "C902" -155.00 -140.00 0.0]
+[EcadPlace "R905" -20.00 -155.00 0.0]
+[EcadPlace "R906" -35.00 -155.00 0.0]
+[EcadPlace "C903" -50.00 -155.00 0.0]
+[EcadPlace "R907" -65.00 -155.00 0.0]
+[EcadPlace "C904" -80.00 -155.00 0.0]
+[EcadPlace "D29" -95.00 -155.00 0.0]
+[EcadPlace "C905" -110.00 -155.00 0.0]
+[EcadPlace "Q48" -125.00 -155.00 0.0]
+[EcadPlace "R909" -140.00 -155.00 0.0]
+[EcadPlace "D30" -155.00 -155.00 0.0]
+[EcadPlace "R805" -20.00 -170.00 0.0]
+[EcadPlace "R806" -35.00 -170.00 0.0]
+[EcadPlace "C809" -50.00 -170.00 0.0]
+[EcadPlace "Q45" -65.00 -170.00 0.0]
+[EcadPlace "R910" -80.00 -170.00 0.0]
+[EcadPlace "R911" -95.00 -170.00 0.0]
+[EcadPlace "Q46" -110.00 -170.00 0.0]
 [EcadPlace "R840" -26.00 -10.00 0.0]
 [EcadPlace "R841" -32.00 -10.00 0.0]
 [EcadPlace "R842" -38.00 -10.00 0.0]
@@ -1673,13 +1716,6 @@
 [EcadPlaceBack "R703" 44.75 41.33 0.0]
 [EcadPlaceBack "R796" 27.50 52.00 0.0]
 [EcadPlaceBack "R797" 6.23 11.56 270.0]
-[EcadPlaceBack "R801" 50.38 29.73 270.0]
-[EcadPlaceBack "R802" 52.18 29.76 0.0]
-[EcadPlace "R803" 51.11 29.58 0.0]
-[EcadPlace "R804" 53.45 29.04 0.0]
-[EcadPlaceBack "R805" 51.84 27.39 270.0]
-[EcadPlaceBack "R806" 53.78 27.01 0.0]
-[EcadPlaceBack "C809" 53.80 28.00 0.0]
 [EcadPlace "R838" 45.75 48.75 0.00]
 [EcadPlace "U802" 38.50 3.25 0.00]
 [EcadPlaceBack "U803" 44.25 26.75 270.00]
@@ -1687,9 +1723,6 @@
 [EcadPlace "C802" 45.00 27.25 270.00]
 [EcadPlace "R839" 43.50 39.75 180.00]
 [EcadPlaceBack "R837" 46.35 32.80 90.0]
-[EcadPlace "R807" 52.41 30.97 0.0]
-[EcadPlace "R808" 55.04 26.81 0.0]
-[EcadPlaceBack "R809" 54.61 23.49 270.0]
 [EcadPlace "R810" 62.52 28.99 270.0]
 [EcadPlace "R811" 60.82 25.94 0.0]
 [EcadPlaceBack "R812" 62.14 21.73 0.0]
@@ -1703,8 +1736,6 @@
 [EcadPlaceBack "R820" 6.63 14.35 270.0]
 [EcadPlace "R821" 1.50 7.86 0.0]
 [EcadPlace "R822" 8.33 3.42 0.0]
-[EcadPlace "R830" 50.86 32.56 0.0]
-[EcadPlaceBack "R831" 51.12 31.72 0.0]
 [EcadPlace "R833" 53.42 32.39 0.0]
 [EcadPlace "R834" 52.03 34.06 0.0]
 [EcadPlace "R835" 51.46 36.16 270.0]
@@ -1748,7 +1779,6 @@
 [EcadPlaceBack "U704" 48.38 22.76 270.0]
 [EcadPlace "U705" 30.00 2.50 0.0]
 [EcadPlaceBack "U706" 48.87 18.18 0.0]
-[EcadPlace "U800" 40.18 22.46 270.0]
 [EcadPlace "U801" 39.95 28.52 0.0]
 [EcadPlace "U810" 66.44 23.48 0.0]
 [EcadPlace "U811" 67.56 29.89 0.0]
