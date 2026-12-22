@@ -7,9 +7,9 @@
 
 | pin and pad | datasheet name | function in the datasheet | our symbol | our net |
 |---|---|---|---|---|
-| 1 | OUTA | open drain, low while INA+ is below the threshold | OUTA | open |
+| 1 | OUTA | open drain, low while INA+ is below the threshold | OUTA | `SUP_HD` |
 | 2 | GND | ground | GND | `GND` |
-| 3 | INA+ | input of the first comparator | INA+ | `GND` (not used) |
+| 3 | INA+ | input of the first comparator | INA+ | `GOK_IN` |
 | 4 | INB– | input of the second comparator | INB- | `SUP_HD` |
 | 5 | VDD | supply, 1.8 to 18 V, 20 V at most | VDD | `SUP_VDD` |
 | 6 | OUTB | open drain, low while INB– is above the threshold; open below 1.3 to 1.7 V of supply | OUTB | `SUP_G` |

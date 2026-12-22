@@ -205,7 +205,7 @@
 ;; ---- Heartbeat gone: both FETs go off without the processor or the AFE (Coordinator, 2026-12-22). NOT SIMULATED, values are for multisim to set.
 ;; The processor turns HEARTBEAT over once in every pass of its main loop (1 ms), after the checks have run. Never from a timer, PWM, PIO or DMA. Each edge
 ;; pumps a little charge into C68. U9 compares that with its own 0.4 V reference and holds Q15 off while SUP_H is over 1.0 V. A pin that stands still, high,
-;; low or open, lets C68 run empty: 0.25 to 0.6 s by hand, everything in. A restart of the processor has to be shorter, or it cuts the head off.
+;; low or open, lets C68 run empty: 0.25 to 0.6 s by hand, everything in. It needs at least 400 edges a second to stay up. A restart of the processor has to be shorter, or it cuts the head off.
 ;; U9 lives on the pack (1.8 to 18 V), not on the 3.3 V, and lets go of Q15 if its own supply is missing.
 ;; Then the live output itself turns Q15 on through R72 and R82. It doesn't matter how high the gates stand. In normal running nothing hangs on the gates.
 ;; Q17 keeps Q15 on from the cells until the heartbeat is back.
@@ -218,7 +218,7 @@
 [r "R82" "330k" "SUP_TV" "SUP_G"]
 [r "R73" "2.2M" "SUP_G" "GND"]
 [c "C67" "10n 50V" "SUP_G" "GND"]
-[part "Q15" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (FETs off)" "Package_TO_SOT_SMD:SOT-23" #["1" "SUP_G" "2" "GND" "3" "SUP_N"]]
+[part "Q15" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max, not BSS123LT1G (FETs off)" "Package_TO_SOT_SMD:SOT-23" #["1" "SUP_G" "2" "GND" "3" "SUP_N"]]
 [rfp "R74" "4.7k" R0603 "CHG_G" "SUP_CD"]
 [part "D30" "Device:D" "BAS21HT1G 250V 0.2A" "Diode_SMD:D_SOD-323" #["2" "SUP_CD" "1" "SUP_N"]]
 [rfp "R75" "4.7k" R0603 "DSG_DRV" "SUP_DD"]
@@ -228,7 +228,7 @@
 [r "R77" "1M" "SUP_PB" "SUP_PBD"]
 [part "D32" "Device:D" "BAS21HT1G 250V 0.2A" "Diode_SMD:D_SOD-323" #["2" "SUP_PBD" "1" "SUP_N"]]
 [r "R78" "100k" "SUP_HOLD" "SUP_G"]
-[part "U9" "hart_bms:TPS3700" "TPS3700DDCR (heartbeat is there)" "Package_TO_SOT_SMD:TSOT-23-6" #["2" "GND" "3" "GND" "4" "SUP_HD" "5" "SUP_VDD" "6" "SUP_G"]]
+[part "U9" "hart_bms:TPS3700" "TPS3700DDCR (heartbeat is there)" "Package_TO_SOT_SMD:TSOT-23-6" #["1" "SUP_HD" "2" "GND" "3" "GOK_IN" "4" "SUP_HD" "5" "SUP_VDD" "6" "SUP_G"]]
 [r "R86" "10k" "B_PROT" "SUP_VDD"]
 [c "C73" "100n 50V X7R" "SUP_VDD" "GND"]
 [flag "PF22" "SUP_VDD"]
@@ -241,7 +241,7 @@
 [cfp "C68" "1u 25V X7R 10%" C0603 "SUP_H" "GND"]
 [r "R79" "300k 1%" "SUP_H" "SUP_HD"]
 [r "R84" "200k 1%" "SUP_HD" "GND"]
-;; Low while Q15 is on. The firmware stops the heartbeat as soon as it goes low, or the FETs could come back on without precharge. For the start-up test: no heartbeat yet, output live, this has to go low.
+;; Low while Q15 is on. The firmware stops the heartbeat as soon as it goes low. For the start-up test: no heartbeat yet, output live, this has to go low.
 [part "D38" "Device:D" "BAS16HT1G 100V 0.2A (Q15 reading)" "Diode_SMD:D_SOD-323" #["2" "SUP_SENSE_N" "1" "SUP_N"]]
 [r "R85" "10k" "+3V3" "SUP_SENSE_N"]
 ;; U7 shorted and U8 shorted too: +3V3_RAW over 6.0 to 7.3 V does the same through Q18. The zener keeps Q18's base at 0 V in normal use: with a divider it
@@ -249,15 +249,17 @@
 [part "D34" "Device:D_Zener" "5.6V BZT52C5V6S (+3V3_RAW too high)" "Diode_SMD:D_SOD-323" #["1" "+3V3_RAW" "2" "RAW_HI"]]
 [r "R80" "1k" "RAW_HI" "SUP_OVB"]
 [r "R81" "4.7k" "SUP_OVB" "GND"]
-[c "C74" "1u 10V X7R" "SUP_OVB" "GND"]
-;; Fast path: if the AFE breaks, its supply can sag while it goes on driving. Its gates then stand too low and the FETs are half on and hot. As soon as
-;; its supply is 5 V or less than that under the pack's (TI promises 8 V of gate drive at low supply, so 3 V are left), Q19 sets off Q18, and the FETs
-;; are off within about 10 ms. In normal running the difference is 0.3 to 0.7 V. C74 rides out short spikes.
-[part "D39" "Device:D_Zener" "3.9V BZT52C3V9S (AFE's supply sags)" "Diode_SMD:D_SOD-323" #["1" "SAG_B" "2" "AFE_BAT"]]
-[r "R87" "22k" "SAG_PB" "SAG_B"]
-[r "R88" "470k" "B_PROT" "SAG_PB"]
-[part "Q19" "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (AFE's supply sags)" "Package_TO_SOT_SMD:SOT-23" #["1" "SAG_PB" "2" "B_PROT" "3" "SAG_C"]]
-[r "R89" "10k" "SAG_C" "SUP_OVB"]
+;; Half-on FETs (Coordinator, 2026-12-22): a gate that stands too low, whatever the reason, makes Q2 hot. Q19 conducts while the discharge gate is 4 to 7 V or more
+;; above the output (TI promises 8 V), and U9's other comparator then leaves the heartbeat alone. If not, it pulls the heartbeat's input down, and with the output
+;; live the FETs go off within about 10 ms. It measures against the output itself, so a load step or a sagging pack can't set it off.
+;; After a trip the gate is low, so this would hold itself for good. An edge on GATE_ARM gives about 5 ms of grace: before each switching on, never otherwise.
+;; Only edges get through C74, so a stuck pin can't hold it off.
+[part "D39" "Device:D_Zener" "3.0V BZT52C3V0S (gate high enough)" "Diode_SMD:D_SOD-323" #["1" "DSG_GB" "2" "GOK_S"]]
+[part "Q19" "Transistor_FET:Q_PMOS_GSD" "ZXMP10A13F 100V P-ch (gate high enough)" "Package_TO_SOT_SMD:SOT-23" #["1" "VBAT_OUT" "2" "GOK_S" "3" "GOK_D"]]
+[r "R87" "2.2M" "GOK_D" "GOK_IN"]
+[r "R88" "200k" "GOK_IN" "GND"]
+[r "R89" "220k" "GATE_ARM" "GOK_A"]
+[c "C74" "10n 50V X7R" "GOK_A" "GOK_IN"]
 [part "Q18" "Transistor_BJT:Q_NPN_BEC" "MMBT5551 160V NPN (3.3 V too high)" "Package_TO_SOT_SMD:SOT-23" #["1" "SUP_OVB" "2" "GND" "3" "SUP_H"]]
 
 ;; Current sense differential + common-mode RC filter (BQ76952 §18.1)
@@ -358,7 +360,7 @@
     "33" "LED_STAT"    "34" "LED_SOC2"
     "35" "LED_SOC3"    "36" "LED_SOC4"
     "37" "BTN_SENSE"
-    "40" "CHG_IBAT_ADC" "12" "CUT_TEST" "13" "HEARTBEAT" "14" "SUP_SENSE_N" "41" "CUT_ADC"]]
+    "40" "CHG_IBAT_ADC" "12" "CUT_TEST" "13" "HEARTBEAT" "14" "SUP_SENSE_N" "15" "GATE_ARM" "41" "CUT_ADC"]]
 
 ;; Core regulator from the RP2350 datasheet, 6.3.8 and figure 25: COUT 4.7 uF +-20 % (not more), CIN at least 4.7 uF left at 3.3 V, a second
 ;; 4.7 uF at DVDD pin 23, VREG_AVDD through 33 Ohm and 4.7 uF, and a coil marked for polarity, dot at the output.
@@ -603,7 +605,7 @@
   #["R2"  "every current limit: 2 mOhm shunt"]
   #["R58" "processor supply off in shutdown"] #["R59" "spikes at the processor supply's input, with C60; fault current if U7 shorts"]
   #["R62" "3.3 V cut-off at 3.5 V"] #["R63" "same"] #["C69" "cut-off lets go after its test"] #["C70" "same"] #["R67" "3.3 V peak while the cut-off opens"] #["R68" "cut-off's start-up test finds R62 open"]
-  #["R72" "FETs off without heartbeat: delay, with C67"] #["R82" "same"] #["C67" "same"] #["R76" "same: holding on"] #["R77" "same"] #["R78" "same"] #["R79" "same: how long after the last pulse"] #["R84" "same, and its threshold"] #["C68" "same"] #["R73" "same: at which output voltage"] #["C74" "FETs off when the AFE's supply sags: delay"] #["R87" "same"] #["R88" "same"] #["R89" "same"] #["C71" "same"] #["C72" "same"]
+  #["R72" "FETs off without heartbeat: delay, with C67"] #["R82" "same"] #["C67" "same"] #["R76" "same: holding on"] #["R77" "same"] #["R78" "same"] #["R79" "same: how long after the last pulse"] #["R84" "same, and its threshold"] #["C68" "same"] #["R73" "same: at which output voltage"] #["R87" "FETs off when the gate is too low"] #["R88" "same"] #["R89" "same: grace while switching on"] #["C74" "same"] #["C71" "same"] #["C72" "same"]
   #["R74" "same: how hard the gates are pulled down"] #["R75" "same"] #["R80" "FETs off at 6.0 to 7.3 V on the 3.3 V line"] #["R81" "same"]
   #["R13" "short-circuit delay, with C14"] #["R14" "same"] #["C14" "same"]
   #["R16" "charge FET's speed"] #["R18" "discharge FET's turn-off"] #["R60" "same"] #["R61" "how fast the charger pins let go in a short"]
