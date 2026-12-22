@@ -204,7 +204,8 @@ Draft shop records: `shop/hart-*.yaml` (not in muni-shop; not validated against 
      - The robot sits, arms hanging, motors off. Switch it off and wait 10 seconds for the voltage to fade (nerv's estimate). The head keeps running on its pack.
      - Turn the head to its stop with flat hands behind the ear holes, without pressing anything. The direction isn't fixed yet.
      - Press the button deep in the chest's back with a fingertip or a pen, and start turning with the other hand. After about 3 degrees let go of the button and turn the rest, up to 45 degrees, with both hands.
-     - Lift the head straight up, about 1.7 kg, not by the two halves of the base.
+     - **If the head pushes back or moves by itself, let go** and check that the robot is really off.
+     - Lift the head straight up, about 1.7 kg, not by the two halves of the base. **Don't touch the contacts under the head while it's still on:** whether its battery can feed them isn't settled (gryp is asking nogn).
   2. Lay the head upside down in a soft ring, base still on. It keeps running on its pack.
   3. Choose "battery swap" on the head. It shuts down and switches the pack off, 30 seconds at most. Check that it's dark. **Only then open it.** If this can't be chosen while the head lies upside down (still open), do it before step 2.
   4. Open the base: undo its six screws, three per half. Lift both halves together about 12 to 13 mm, then pull them apart sideways; they don't pass over the neck's ball in one piece. Lift out the loose dust foam. **From here the head must not stand upright:** without its base the inside would hang on two small ears.
