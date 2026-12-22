@@ -244,7 +244,7 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
   - The trip at 2.8 N·m is only the second net: at 2.8 a finger would get 86 to 114 N.
 - **Test of the seat check before every arming** (audit, nerv 2026-12-22, *not written yet, needs the circuit fix in `VALUES.md`*): hold `SEAT_OK` low, raise `P5_ENM`, then `P6_ENM`. Each port must stay off, also after `SEAT_OK` is let go. Otherwise no arming.
 - **Breaker too warm: less load first, then sit** (rose, coordinator 2026-12-22, *proposed, not written*). Two sensors at `Q2`/`Q3`, the higher one counts:
-  - **70 °C:** warning, arms down slowly, head's charging off, both blowers at full speed, no new walk and no getting up. A walk that is under way slows down and ends within 30 s, feet side by side.
+  - **70 °C:** warning, arms down slowly, head's charging off, both blowers at full speed, no new walk and no getting up. A walk that is under way slows down and ends within 30 s, feet side by side. **The 30 s are a requirement for the walking software, not a fact** (rose): stopping from a walk isn't simulated yet, only the sit from standing (198 of 210 runs, with enough friction). Not ended after 30 s: nerv keeps waiting for a standing pose until 80 °C, then the rules under "Head goes silent" apply.
   - **80 °C, or still rising 60 s after the warning by more than 3 K:** sit at once. It starts from the feet side by side; from a step, finish the step first.
   - **After the sit:** leg motors off. New start only below 60 °C and by a person.
   - **95 °C:** hardware stops both latches, without firmware. The robot then drops. Everything above exists so that this never happens.
