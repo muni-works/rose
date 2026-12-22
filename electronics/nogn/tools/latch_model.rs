@@ -8,10 +8,10 @@ const FAN_T: f64 = 45.0; // no fan edge for this long = stopped (never under 40 
 const HOLD: f64 = 30.0; // latch memory without power (100 uF, 5 uA, 3.3 V to 1.8 V: 30 s)
 
 #[derive(Clone, Copy, Default, Debug)]
-struct In { v48: bool, pack: bool, hot: bool, low: bool, sdreq_n: bool, good: bool, fan_dead: bool }
-const NAMES: [&str; 7] = ["V48_OK", "PACK_OK", "HOT", "LOW", "SDREQ_N", "MOD_GOOD", "FAN_DEAD"];
+struct In { v48: bool, pack: bool, hot: bool, low: bool, sdreq_n: bool, good: bool, fan_dead: bool, ack: bool }
+const NAMES: [&str; 8] = ["V48_OK", "PACK_OK", "HOT", "LOW", "SDREQ_N", "MOD_GOOD", "FAN_DEAD", "ACK"];
 impl In { fn stick(&mut self, i: usize, v: bool) {
-    *[&mut self.v48, &mut self.pack, &mut self.hot, &mut self.low, &mut self.sdreq_n, &mut self.good, &mut self.fan_dead][i] = v } }
+    *[&mut self.v48, &mut self.pack, &mut self.hot, &mut self.low, &mut self.sdreq_n, &mut self.good, &mut self.fan_dead, &mut self.ack][i] = v } }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Why { None, Request, Heat, Fan, Empty, Cut }
@@ -20,9 +20,9 @@ const SETTLE: f64 = 0.3; // ignore a lost module supply this soon after the inpu
 const COUNT_CUTS: bool = true; // false = the older rule, only heat counts and an unexplained cut is not latched
 
 /// Chip state. `cuts` counts hardware cuts in a row: heat, fan, or the module's supply lost while RUN is on and a supply is there.
-struct Chip { off: bool, why: Why, ran: bool, was_good: bool, steady: f64, cuts: u8, gone48: f64, gonep: f64, armed: bool }
+struct Chip { off: bool, why: Why, ran: bool, was_good: bool, steady: f64, ackt: f64, acklow: bool, cuts: u8, gone48: f64, gonep: f64, armed: bool }
 impl Chip {
-    fn new() -> Self { Chip { off: false, why: Why::None, ran: false, was_good: false, steady: 0.0, cuts: 0, gone48: 0.0, gonep: 0.0, armed: false } }
+    fn new() -> Self { Chip { off: false, why: Why::None, ran: false, was_good: false, steady: 0.0, ackt: 0.0, acklow: false, cuts: 0, gone48: 0.0, gonep: 0.0, armed: false } }
     /// Priority of causes: heat, empty, fan, request.
     fn cause(i: &In) -> Why {
         if i.hot { Why::Heat } else if i.low { Why::Empty } else if i.fan_dead { Why::Fan } else if i.good && !i.sdreq_n { Why::Request } else { Why::None } }
@@ -32,6 +32,11 @@ impl Chip {
         self.gone48 = if i.v48 { 0.0 } else { self.gone48 + DT }; self.gonep = if i.pack { 0.0 } else { self.gonep + DT };
         let lost = self.was_good && !i.good; self.was_good = i.good;
         self.steady = if i.v48 || i.pack { self.steady + DT } else { 0.0 };
+        // ACK: a person confirmed on the module's screen or app. Only in report mode, only after ACK was seen low, held 5 s, cool, fan turning.
+        if self.cuts < 2 || !i.good { self.acklow = false; self.ackt = 0.0 } else {
+            if !i.ack { self.acklow = true; self.ackt = 0.0 } else if self.acklow && !i.hot && !i.fan_dead { self.ackt += DT }
+            if self.ackt >= 5.0 { self.cuts = 0 }
+        }
         if backp { self.cuts = 0 } // a person pressed the pack's button
         if self.off {
             if back48 || backp { self.armed = true } // remembered until it is cool and charged enough
@@ -53,10 +58,10 @@ impl Chip {
 /// The board around the chip. The temperature cut and the fan timer are separate parts. The timer runs from the module's own
 /// supply, so it can only say "dead" while the module is powered. It tells the chip, which latches, and after 0.2 s also cuts power itself.
 /// `timer: false` is the older design: the timer sat in the chip and only ran while MOD_GOOD was high.
-struct World { v48: bool, pack: bool, temp: f64, vsys_low: bool, fan_ok: bool, want_off: bool,
+struct World { v48: bool, pack: bool, temp: f64, vsys_low: bool, fan_ok: bool, want_off: bool, ack: bool,
     chip: Option<Chip>, unpowered: f64, hot: bool, up: f64, on: bool, report: bool, stick: Option<(usize, bool)>, timer: bool, nofan: f64, streak: f64, longest: f64, t: f64, starts: u32, bad: u32 }
 impl World {
-    fn new() -> Self { World { v48: false, pack: false, temp: 35.0, vsys_low: false, fan_ok: true, want_off: false, chip: None, unpowered: 1e9, hot: false,
+    fn new() -> Self { World { v48: false, pack: false, temp: 35.0, vsys_low: false, fan_ok: true, want_off: false, ack: false, chip: None, unpowered: 1e9, hot: false,
         up: 0.0, on: false, report: false, stick: None, timer: true, nofan: 0.0, streak: 0.0, longest: 0.0, t: 0.0, starts: 0, bad: 0 } }
     fn run(&mut self, secs: f64) -> &mut Self { for _ in 0..(secs / DT).round() as usize { self.tick() } self }
     fn tick(&mut self) {
@@ -69,7 +74,7 @@ impl World {
         self.nofan = if self.fan_ok || !self.on || (!self.timer && !good_pin) { 0.0 } else { self.nofan + DT };
         let dead = self.nofan >= FAN_T;
         let mut i = In { v48: self.v48, pack: self.pack, hot: self.hot, low: self.vsys_low && !self.v48, good,
-            sdreq_n: !(self.want_off && self.up > 5.0), fan_dead: dead };
+            sdreq_n: !(self.want_off && self.up > 5.0), fan_dead: dead, ack: self.ack };
         if let Some((k, v)) = self.stick { i.stick(k, v) }
         let (run, rep) = self.chip.as_mut().map_or((false, false), |c| c.step(i)); self.report = rep;
         let on = run && !self.hot && p && !(self.timer && self.nofan >= FAN_T + 0.2); // the separate cuts
@@ -118,7 +123,7 @@ fn main() {
 
     println!("\n## One input stuck: what the head does\n\ninput = value | starts on 48 V | clean shutdown holds | heat stop | after cooling, 10 min | dead fan");
     let mut unsafe_ = 0;
-    for k in 0..7 { for v in [false, true] {
+    for k in 0..8 { for v in [false, true] {
         let mk = || { let mut w = World::new(); w.stick = Some((k, v)); w.v48 = true; w.run(200.0); w };
         let w = mk(); let a = w.on; unsafe_ += w.bad;
         let mut w = mk(); w.want_off = true; w.run(10.0); w.run(60.0); let b = !w.on;
@@ -131,7 +136,7 @@ fn main() {
     println!("\n## Stopped fan with one input stuck: longest time powered without a fan, over 10 min");
     let fan = |k: usize, v: bool, timer: bool| { let mut w = World::new(); w.timer = timer; w.stick = Some((k, v)); w.v48 = true; w.run(10.0); w.fan_ok = false; w.run(600.0); (w.longest, w.starts) };
     let mut worst: f64 = 0.0;
-    for k in 0..7 { for v in [false, true] { let (l, s) = fan(k, v, true); worst = worst.max(l); println!("{} = {} | {:.0} s | {} starts", NAMES[k], v as u8, l, s) } }
+    for k in 0..8 { for v in [false, true] { let (l, s) = fan(k, v, true); worst = worst.max(l); println!("{} = {} | {:.0} s | {} starts", NAMES[k], v as u8, l, s) } }
     ok("OLD DESIGN: \"supply good\" stuck low hides a stopped fan (must be caught without the separate timer)", fan(5, false, false).0 > 500.0);
     ok("separate timer: \"supply good\" stuck low, fan stopped: off within 50 s and stays off", { let (l, s) = fan(5, false, true); l < 50.0 && s == 1 });
     ok("separate timer: no stuck input leaves it powered more than 50 s at a time without a fan", worst < 50.0);
@@ -146,5 +151,14 @@ fn main() {
     ok("50 short 48 V dropouts without a pack: not taken for a cut", w.on && !w.report);
     let mut w = World::new(); w.v48 = true; w.run(10.0); for _ in 0..2 { w.fan_ok = false; w.run(60.0); w.fan_ok = true; w.v48 = false; w.run(2.0); w.v48 = true; w.run(5.0); }
     ok("two fan stops in a row: report mode", w.on && w.report);
+    println!("\n## Report mode: running and leaving it");
+    let rep = |stick: Option<(usize, bool)>| { let mut w = World::new(); w.stick = stick; w.v48 = true; w.run(10.0); for _ in 0..2 { w.temp = 61.0; w.run(1.0); w.temp = 40.0; w.v48 = false; w.run(2.0); w.v48 = true; w.run(5.0); } w };
+    let mut w = rep(None); w.run(600.0); ok("the module runs in report mode for as long as it needs", w.on && w.report);
+    w.ack = true; w.run(3.0); w.ack = false; w.run(1.0); ok("confirmation held 3 s: not enough", w.report);
+    w.ack = true; w.run(6.0); w.ack = false; w.run(1.0); ok("confirmation held 5 s: leaves report mode, keeps running", w.on && !w.report);
+    let mut w = rep(Some((7, true))); w.run(600.0); ok("confirmation line stuck high: stays in report mode", w.on && w.report);
+    let mut w = rep(None); w.temp = 61.0; w.run(1.0); ok("too hot in report mode: still cut", !w.on);
+    let mut w = rep(None); w.want_off = true; w.run(10.0); w.want_off = false; w.run(600.0); ok("shut down from report mode: stays off", !w.on);
+    let mut w = rep(None); w.fan_ok = false; w.run(40.0); let a = w.on; w.run(6.0); ok("LIMIT: with a dead fan it has 45 s to report", a && !w.on);
     println!("\n{} failed", fails); if fails > 0 { std::process::exit(1) }
 }

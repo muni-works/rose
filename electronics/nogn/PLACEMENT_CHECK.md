@@ -45,3 +45,5 @@ Agreed with the coordinator on 2026-12-22. The circuits and their pin checks com
 2. **Reserved from the start:** the fan and its supply, and the temperature sensor's corner with its slot.
 3. **The limits above are pass rules.** If something doesn't fit, report what would have to be dropped. Don't stretch a limit.
 4. **To show before the real board changes:** a picture, these distances, and every fast signal pair whose length or layer changed.
+
+**48 V switch FET:** at least 12 mm from `Q1`'s edge, better 15 mm, to keep it under 100 °C. Temperature test point beside it. See `MODULE_FIT.md`.

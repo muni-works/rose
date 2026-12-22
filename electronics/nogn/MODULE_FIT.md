@@ -147,13 +147,15 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
 |---|---|---|
 | Neck power, 2.00 mm, 8-way, **rating unconfirmed** | in order: 48 V, 48 V, 48 V, empty, GND, GND, GND, SEAT2 | 12-way Micro-Fit, 43020-1201 preferred |
 | Neck signals, 1.50 mm, 12-way or smaller | CAN, `CHUK_EN`, ESTOP, SEAT1, T1, grounds | the same Micro-Fit |
-| Battery, 2.00 mm, 10-way | 4 × VBAT, 4 × GND, HDQ, 1 spare | pack plug, 6-way Mini-Fit proposed by hart |
+| Battery, 2.00 mm, 10-way | 4 × VBAT, 4 × GND, HDQ, "plugged in" | pack plug, hart is choosing (Molex Ultra-Fit is the candidate) |
 | Charge, 2.00 mm, 4-way | 3 × charge, 1 × GND | the same pack plug |
 
 - **SEAT2 runs through the power plug to `R839`, 10 kΩ to GND.** nerv's hardware accepts 1.50 to 1.90 V, and 10 kΩ gives 1.65 V. A loose plug or broken wire reads 3.3 V and a short to GND reads 0 V. Either one switches off ports 5 and 6 without firmware. Agreed with nerv; calculated, not bench tested.
 - **"48 V good" in the heartbeat: 1 = good, 0 = gone.** nerv also treats 100 ms without a valid heartbeat as gone. On this board, module pin 127 is the other way round: low = good, high = gone.
 - **nerv's port 5:** 51.6 V steady; design for 60 V. Short peak not calculated: assume up to 100 V for a few µs. See the next section.
-- Not settled: Molex's hot ratings at 4, 8 and 10 circuits, the fit in the head, hart's yes to the 10 + 4 split, and the Micro-Fit's mated length.
+- **Charging needs the 10-way plugged in.** Its "plugged in" contact is tied to GND in the lead and pulled up on the board: low allows charging. Not battery voltage, because an empty pack shows none and could then never be charged (hart). A valid HDQ reply is needed as well. Not drawn yet.
+- **With only the 4-way in,** the board must not charge. Its charge contact can be live if a FET in the pack has shorted, so the charge switch has to block reverse current. With only the 10-way in, the loose end carries pack voltage behind a 10 A fuse and needs a covered housing.
+- Not settled: Molex's hot ratings at 4, 8 and 10 circuits, the fit in the head, and the Micro-Fit's mated length.
 
 skul's two round battery legs run along both long edges of the back. Tall parts there have to stay between y 4.9 and 51.1 mm. Both connectors break that where they are now.
 
@@ -199,19 +201,33 @@ Agreed by the coordinator. The coil and clamp sizes stay open until nerv sends t
 
 **Reset after a fault:** the LM5069-1 stays off until its under-voltage pin is pulled low or its supply goes away. So a 48 V cycle, re-seating the head (`CHUK_EN`) or a permitted latch restart clears it. The latch must not pulse that pin at any other time. With the pack in, the head keeps running on the pack and 48 V stays off.
 
+### Current limit
+
+**22 mΩ, so 2.2 to 2.8 A.** The 1.5 A limit of the old switch is too low now that a fault latches off: 63 W at 40 V already needs 1.6 A, and 76 W at 37 V needs 2.1 A. nerv's port trips slowly from 3.45 A, above this.
+
+Load steps of the 12 V converter, 15 W to 76 W at 37 to 50 V **[C]**: the current rings up to 3.3 A, but stays over 2.2 A for 0.03 ms at most. The fault timer needs at least 0.31 ms, and the fast breaker acts at 3.6 A or more. That leaves only 8 % to the breaker in the worst case, so it needs a bench test.
+
 ### A short at 60 V, FET hot
 
-**Start slowly, so the fault timer can be short.** A capacitor on the FET's gate limits the start-up current to 17 to 37 mA with 10 nF. Start-up takes 27 to 60 ms and never reaches the power limit, so the fault timer no longer has to cover it. It drops from 17 ms at most to 1.8 ms (22 nF) **[C]**.
+A capacitor on the gate (10 nF) limits start-up to 17 to 37 mA over 27 to 60 ms. The fault timer (10 nF) runs 0.31 to 0.82 ms.
 
-**The power limit is very loose at our size.** TI specifies it only at 25 mV across the sense resistor: ±6 mV. With 33 mΩ, 9 W is just 5 mV. If the whole ±6 mV applies there, the real limit is anywhere from 0 to 20 W. At 0 it might not start. So I set 8 mV: 14.5 W nominal, 3.6 to 25 W by that reading. The start-up current needs 1.2 mV at most. This replaces the earlier guess of twice the set power.
+TI gives the power limit only at 25 mV across the sense resistor: ±6 mV. I set 8 mV and take the whole ±6 mV as error.
 
-Margin with 25 W, 1.8 ms, 60 V, limits read off TI's chart by eye and rounded down:
+| | Low end | High end |
+|---|---|---|
+| Power limit | 5.5 W | 38 W |
+| Start-up at 60 V | 91 mA allowed, 37 mA at most needed: the limit is never touched | the same |
+| Short, CSD19532Q5B at 90 / 100 / 110 °C | easier | 1.9 × / 1.6 × / 1.3 × |
 
-| FET | 70 °C | 90 °C | 110 °C | 120 °C |
-|---|---|---|---|---|
-| CSD19532Q5B, 5 × 6 mm, flat | 3.0 × | 2.3 × | 1.5 × | 1.1 × |
+TI asks for at least 1.3 ×. FET limits are read off the chart by eye and rounded down. PSMN4R8-100YSE stays the preferred part if its chart is better.
 
-TI asks for at least 1.3 ×, so **this FET works if it stays below about 110 °C.** Keep it away from `Q1`, which is estimated at up to 126 °C. The D2PAK isn't needed. Nexperia's PSMN4R8-100YSE stays the preferred part if its chart is better.
+**Turn-off with the gate capacitor fitted:** TI's circuit (LM5069 figure 27) feeds the capacitor through a diode and empties it to ground through a small PNP transistor with a 1 kΩ base resistor. So it isn't on the turn-off path. Worst case about 3.3 µs: 1.2 µs to react, 1.6 µs to empty the FET's gate at TI's lowest 45 mA, and about 0.5 µs for the transistor's base current **[E]**. Connected directly, the capacitor would add about 1.8 µs. The diode, transistor and capacitor need 100 V ratings.
+
+**The spike filter's input capacitors need 1 Ω in series.** Without it they would push about 1,000 A through the FET in a short on the board. With it, 58 A for under 3 µs. It also lowers the spike: 74 V at 6 µs, 83 V at 10 µs **[C]**. The resistor must survive that pulse.
+
+### Where the FET goes
+
+**At least 12 mm from `Q1`'s edge, better 15 mm.** The heat model with `Q1` at 126 °C (40 W, no plate) gives 94 °C at worst at 12 mm and 88 °C at 15 mm; at 10 mm it is 103 °C. The FET itself adds almost nothing. It gets a temperature test point beside it.
 
 ### Reversed supply
 
@@ -219,7 +235,8 @@ The keyed plug is the only protection. No series FET is added, to save area and 
 
 Still to do before it is drawn:
 
-- a second reading of the FET chart, and a check that 12 V converter load steps don't trip the short timer
+- a second reading of the FET chart
+- the 1 Ω resistor's pulse rating
 - damping for the coil and capacitor against the 12 V converter, and what they do when the port switches on
 - board area for the coil, clamp, capacitors and FET
 

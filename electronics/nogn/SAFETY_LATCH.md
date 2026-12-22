@@ -86,7 +86,7 @@ Each pulse from the fan restarts a 45 s timer. It must never run out before 40 s
 
 ## The rules as a runnable test
 
-`tools/latch_model.rs` holds the rules, prints the full truth table and tests them. All 38 checks pass. Rules broken on purpose, or taken out, were each caught. **It tests the rules, not a chip:** the chip's own design has to be tested against it, including brown-out.
+`tools/latch_model.rs` holds the rules, prints the full truth table and tests them. All 45 checks pass. Rules broken on purpose, or taken out, were each caught. **It tests the rules, not a chip:** the chip's own design has to be tested against it, including brown-out.
 
 **What a stuck input does** (starting on 48 V):
 
@@ -113,11 +113,31 @@ No stuck input keeps the head on at 60 °C, because the temperature cut is a sep
 - The restart level is set to 50 °C in the model. skul has to confirm it.
 - The count of heat stops is lost after about 30 s with no supply at all. The pack's button also clears it, because a person pressed it.
 
+## Report mode, and the way out
+
+After the second hardware cut in a row the head starts, but the latch raises a "report" signal. The module runs normally and can send its report. Neck and body stay off. The temperature cut still works.
+
+**A person gets out of it in one of two ways:**
+
+1. **On the head pack:** switch it off with its button, wait 1 s, switch it on.
+2. **On screen or in the app:** confirm. The module then holds a "confirmed" line high for 5 s. It counts only if the line was low first, the head is cool and the fan turns. A line stuck high does nothing.
+
+The software must never confirm by itself. The latch can't check that.
+
+**Limits:**
+
+- With a dead fan the module has 45 s to start and report. How long it takes to start isn't measured. If that is too short, the report has to be sent before the first shutdown.
+- Without a pack, about 30 s with no 48 V also clears it.
+
+## The sit time
+
+One setting, in one place in the software, left open until nerv and rose have an answer. The hardware cut doesn't depend on it: it fires 40 to 50 s after the last fan pulse, whether the robot is down or not.
+
 ## Candidate chip: TI TPLD1202
 
 From TI's sheet SCPS289B: one-time programmable, 1.71 to 5.5 V, -40 to 125 °C, all pins high-impedance until it has started. Unused pins get a 1 MΩ pull-down.
 
-- **Fits:** 7 inputs and 2 outputs on its 10 pins.
+- **Fits exactly:** 8 inputs and 2 outputs on its 10 pins, with none left over.
 - **Version:** printed on a label and checked at programming. No readback over I2C (coordinator).
 - **Caution:** TI says the outputs are unpredictable until start-up is done. `U23` keeps the converters and the module's switch off for 1.7 s at power-up. The charge switch and the 48 V converter need the same protection.
 - **A wrongly loaded chip** could drive "run" high, and a pull resistor can't stop that. A second condition outside the chip is required.

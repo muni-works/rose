@@ -292,11 +292,11 @@
 ;; OVLO 180k/10k: 22.1-23.7 V (abs max 28 V). To clear a latch, EN must go below 0.45 V or CHG_VIN to 0 V.
 ;; CHARGING IS OFF IN HARDWARE: R843 holds EN low and nothing that drives EN is fitted. Fit nothing until hart's pack firmware runs.
 ;;   module control later: fit R847. USB-C turn-on with the module off: fit D19, R844, R845 instead (about 13-14 V).
-;; F1 backs up U19 if it fails shorted: Littelfuse 885, breaks 1,500 A at 125 V DC (coordinator, hart). hart now favours 3.15 A:
-;; change to that once hart gives the part number. Time and 70 C derating not read here. Keep it away from U19's heat. Same part as hart's pack-end fuse, which protects the lead from the pack side.
+;; F1 backs up U19 if it fails shorted: Littelfuse 885, breaks 1,500 A at 125 V DC (coordinator, hart). 3.15 A: 2.27 A at 70 C, carries
+;; 3.9 A for 1 h or more and 6.3 A for 2 min (hart; not read here). Size the copper for 6.3 A. Keep it away from U19's heat. Same part as hart's pack-end fuse, which protects the lead from the pack side.
 [part "U19" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
   #["1" "CHG_EN" "2" "CHG_OVLO" "3" "CHG_PG_1V8" "4" "CHG_PGTH" "5" "CHG_VIN" "6" "CHG_SW" "7" "CHG_DVDT" "8" "GND" "9" "CHG_ILM" "10" "CHG_ITMR"]]
-[part "F1" "Device:Fuse" "0885004.DR 4A" "Fuse:Fuse_Littelfuse-NANO2-885" #["1" "CHG_SW" "2" "PACK_CHG"]]
+[part "F1" "Device:Fuse" "08853.15DR 3.15A" "Fuse:Fuse_Littelfuse-NANO2-885" #["1" "CHG_SW" "2" "PACK_CHG"]]
 [r "R840" "1.27k 1%" "CHG_ILM" "GND"]
 [r "R841" "180k 1%" "CHG_VIN" "CHG_OVLO"]
 [r "R842" "10k 1%" "CHG_OVLO" "GND"]
