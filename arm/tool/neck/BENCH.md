@@ -37,8 +37,11 @@ Nothing here has been done. Nothing is ordered.
 | **Mini: turning coil** | the real strips on edge, turned 57° each way 8 million times at 75 °C with 3 A on power | none opens, resistance within 10 % |
 | **Mini: heat in the power strip** | 3 A for the head through one 48 V conductor alone, plus 3 A for the turn motor, strip in place, 75 °C around it | under 120 °C (proposal) |
 | **Mini: joining the base halves** | printed ball, base halves and posts: join them round the neck, ten times | works without force in the 12 to 13.6 mm window |
-| **Mini: break bolt** | ten from one batch, foot tipped to four sides; then five more shaken 10,000 times at 5.1 N·m | all break between 5.0 and 7.6 N·m; none of the five breaks or comes loose |
-| **Mini: catch bands** | break the bolt with a swung 1.65 kg dummy at 2 m/s from four sides, then 360 N straight pull for a minute, with the real motor | head stays on, both supplies off before the wires pull tight |
+| **Mini: break bolt** | ten from one batch, foot tipped to four sides, **with the real chest edge in place;** then five more shaken 10,000 times at 5.1 N·m | all break between 5.0 and 7.6 N·m and before the ball touches the edge; none of the five breaks or comes loose |
+| **Mini: EL05's top speed** | no load, full voltage, output speed | shows what the hard stop would see if every limit failed |
+| **Mini: turn motor's limits** | `run_mode` 5, `limit_spd` 3, `limit_torque` 1.0: push it with a scale, command a jump; then cut the power, restore it and read all three back | never above 3 rad/s or 1.0 N·m; shows what is lost at power-off |
+| **Mini: turn motor's hard stop** | head dummy with the real inertia against the stop at 4 rad/s, 1,000 times; then 30 N·m once | no crack, no play |
+| **Mini: catch bands** | once with the chest edge, once without: break the bolt with a swung 1.65 kg dummy at 2 m/s from four sides, then 360 N straight pull for a minute, with the real motor | head stays on, both supplies off before the wires pull tight |
 | **Mini: Ethernet through the strip** | link up, neck rolling through its whole range, error counter on nogn's chip (nogn has it too) | no errors in an hour (proposal) |
 | **Mini: ball temperature** | motor case at 55 and 75 °C, insulated output, shiny inside, one hour, thermocouple on the ball | 48 °C or less at 55 in a 25 °C room, 54 at 75 in a 35 °C room; **needed before the design is final** |
 | **Mini: broken spring** | take the spring out, nod from 10 to 38° down at 30° a second | noticed before 25° down |
