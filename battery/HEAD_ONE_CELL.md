@@ -109,7 +109,7 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
 | 8 | **output switch** | TI TPS259474L: 2.7 to 23 V, limit ±10 %, adjustable timer, stays off, never lets current back in [2] | overvoltage off at 12.5 V, limit, contact dead when it's off |
 | 9 | processor, straight from the cell | as on the body boards | measures, tests, talks |
 | 10 | two temperature sensors: cell, converter. The cell's also on a comparator of its own | | heat opens `QD` without a program |
-| 11 | gas line, heat line, own beeper and light, run from the cell | as planned | work without nogn and nerv |
+| 11 | gas line, heat line, own beeper and light, run from the cell | as planned. **On `SEAT1` 1.05 V means robot, 2.25 V desk base (nogn, 2026-12-22), 0 V gas:** our part of it only pulls to 0 V and must neither load nor clamp the 2.25 V; if it reads the line, gas is under 0.5 V. Not drawn | work without nogn and nerv |
 
 **The converter is the hard part.** The Coordinator, 2026-12-22: a finished module or two chips in parallel, whatever has the known way of failing. No hurry. TI's TPS61288 fits by voltage (from 2.0 V, up to 18 V), **but only 12 A of its 15 A limit are certain** [5]. An aged cell at 26 W needs 10.9 A on average and about 12.2 A at the peak, at 30 W 14.6. **So one isn't enough.** Either two side by side, if they can share the load (not in its sheet), or a controller with switches of its own. Not chosen.
 
