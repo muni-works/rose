@@ -11,7 +11,7 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 | | Needed | Module |
 |---|---|---|
 | **Input** | 30 to 58 V lasting; 95 V for 20 us (nerv) | 18 to 75 V; 100 V for 1 s |
-| **Output** | 0.35 A running, 0.48 A with both blowers stuck, 0.66 A at the panel limiter's top | 5.1 V, 1.2 A |
+| **Output** | 0.35 A running, 0.48 A with both blowers stuck, 0.69 A at the 5 V chip's top | 5.1 V, 1.2 A |
 | **In still air** (maker's curve, by eye) | | 0.96 A at 85 °C, 0.72 at 90, 0.48 at 95 |
 | **Waste heat** | | about 0.4 W running, 0.7 W at 0.66 A |
 
@@ -20,7 +20,7 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 | Place | Parts |
 |---|---|
 | **nerv, at the tap** | `F4` 0.5 A for at least 100 V DC (part open), `R339` 10 ohm, flameproof and pulse-proof (part open) |
-| **Tray: module** | with two heat sensors on its case |
+| **Tray: module** | with a one-time thermal fuse on its case |
 | **Tray: protection board** | everything below, 24 parts, or 28 with a crowbar |
 | **Panel's own board** | only a plug for the 5 V |
 
@@ -30,15 +30,15 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 
 | Block | Parts | Count |
 |---|---|---:|
-| **48 V limiter** | TI TPS2490, one transistor (150 V or more), 0.27 ohm. **Above 0.17 to 0.20 A it switches off within milliseconds and stays off** until the pack has been off. Replaces timer, thyristors and their supplies. Two resistors and a capacitor for its start (30 V, about 1 s delay), one capacitor each for timer and supply, two small resistors | 11 |
+| **48 V limiter** | TI TPS2490, one transistor (150 V or more), 0.27 ohm. **Above 0.17 to 0.20 A it switches off within milliseconds and stays off** until the pack has been off. Replaces timer, thyristors and their supplies. Two resistors and a capacitor for its start (30 V, about 1 s delay), one capacitor each for timer and supply, two small resistors | 10 |
 | **Clamp** | SMCJ58A ahead of it | 1 |
-| **Heat link** | a one-time thermal fuse on the module's case, in the transistor's **gate wire,** plus one resistor. When it opens, the transistor closes for good, whatever the chip does. It carries microamps at about 12 V, never the 48 V | 2 |
+| **Heat link** | a one-time thermal fuse on the module's case, in the transistor's **gate wire,** plus one resistor. When it opens, the transistor switches off for good, whatever the chip does. It carries microamps at about 12 V, never the 48 V | 2 |
 | **Module input** | 2.2 uF, two bleed resistors | 3 |
 | **5 V side** | TI TPS259472L: holds the output at 5.0 to 6.1 V if the module gives more, limits at 0.51 to 0.69 A, stays off after overheating. Takes up to 23 V. One chip for cut-off and limiter, so the cable is behind it | 6 |
 | **Between the two sides** | 1 Mohm, 1 nF | 2 |
 | *Crowbar, if wanted* | shorts the module's output below 23 V | *+4* |
 
-Without the thermal fuse, the plugs and what sits on nerv: 24 parts. Size: roughly 30 x 25 mm with both sides used, estimated.
+**24 parts,** with the thermal fuse, without the plugs and what sits on nerv. Size: roughly 30 x 25 mm with both sides used, estimated.
 
 **Test at every start, without a wire or a part:** the limiter waits about 1 s before it turns the module on. **If the panel answers nerv earlier than that, the transistor is shorted,** and nerv doesn't arm. nerv has to agree.
 
