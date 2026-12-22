@@ -2,8 +2,8 @@
 
 > **DO NOT ORDER nogn, any variant (head, nerv or mini). On fab hold since 2026-12-22.**
 > The power nets are joined almost entirely by 0.1 mm tracks, with no pours. The 48 V input (`J800` to `U800`) is a single chain of 0.1 mm tracks and 0.2 mm-drill vias; its inner sections suit about 0.17 A (IPC-2221, 20 °C rise, calculated) against a 1.5 A limit. `V12`, `VSYS_OR`, `+5V_MOD` (about 8 A, estimate), `+5V`, `+3V3_M2` and the charger path have the same fault.
-> DRC passes because it checks connection and minimum width, not current capacity. All three variants are stuffing options of the same board file. Mini leaves out the 48 V input parts (`J800`, `U800`), so that net is unused there, but its other power nets have the fault.
-> The board also has 3 shorts, all from the through-hole conversion in #18: `GND` vias on `U1` pad 187 (module `I2C0_SDA`), `U851` pin 19 and `J31`'s mounting pad. There are 57 clearance errors too (22 distinct pairs), including `WB_COMP` 0.007 mm from `WB_CZ` (12 V buck compensation) and `VWIDE` (48 V) 0.032 mm from `PCIE_RX3_P` (module PCIe lane). Source: KiCad 10.0.9 DRC, zones refilled. `vcad fab-prep` does not report these.
+> No DRC checks current capacity, so none of them flagged this. All three variants are stuffing options of the same board file. Mini leaves out the 48 V input parts (`J800`, `U800`), so that net is unused there, but its other power nets have the fault.
+> The board also has 3 shorts, all from the through-hole conversion in #18: `GND` vias on `U1` pad 187 (module `I2C0_SDA`), `U851` pin 19 and `J31`'s mounting pad. There are 57 clearance errors too (22 distinct pairs), including `WB_COMP` 0.007 mm from `WB_CZ` (12 V buck compensation) and `VWIDE` (48 V) 0.032 mm from `PCIE_RX3_P` (module PCIe lane). Source: KiCad 10.0.9 DRC, zones refilled. `vcad` DRC and `fab-prep` miss them, so they are not evidence that this board is clean.
 > Also open: the 48 V input turns off at about 34 V (calculated), so a deep pack sag can reboot the head.
 > Lift this only when the power-copper pass is verified and Cam approves the order.
 
@@ -23,7 +23,8 @@
   - Moved `C55` out of `J810` keepout (`(38.87, 2.70)` rot 270° / KiCad 90°), jogged `PCIE_RX0_P`, routed `+3V3_M2` around keepout, and stitched `C55.2` with a through-hole GND via.
   - Stripped stale pre-routing `In1.Cu`/`In4.Cu` `filled_polygon` caches so KiCad refills cleanly on `B` and `vcad fab-prep` pours fresh copper planes.
 - **Verification**:
-  - `vcad fab-prep --skip-routing --skip-prune --skip-svg` (zero waivers; misses the shorts listed above): `0` route-attributable violations, `connectivity: complete`, `through_vias_only: true`, 29-file fab package (fresh `In1_Cu.gbr`/`In4_Cu.gbr`, single `drill.drl` through-hole drill file with 0.20 mm min drill and 0 blind drill files, BOM, PnP).
+  - **Fails.** KiCad 10.0.9 DRC, zones refilled, scratch copy, 2026-12-22: 3 `shorting_items`, 57 `clearance`, 4 `hole_clearance`, 4 `solder_mask_bridge`, 2 `courtyards_overlap`, 0 `tracks_crossing`, 0 unconnected. `lib_footprint_issues` is listed at 199, KiCad's reporting cap, so that count is a minimum.
+  - The earlier `vcad fab-prep` result (0 route-attributable violations) is withdrawn as DRC evidence.
 
 ## Open calls before fab release
 
