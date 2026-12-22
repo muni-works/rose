@@ -1167,3 +1167,9 @@ Upright 2 to 4 mm of give are enough, lying down no cover does it.
 - **Tipping with 22 thick (`tip22.mjs`), light head, crown 207:** 202 across 22.1 N, 204 22.9, 210 25.1. So **204 is enough** for audit's 22.
 - **Joint 48 wide holds the head on paper** (gryp), closed all round. Right side needs about 15 mm for bearing, wire loop and friction ring: 2 mm more in the head to be checked.
 - **audit:** no bulge to the sides needed. A spot is free if nothing that stands still is within 25 mm of the moving surface in any direction, or if the gap is always 4 mm or less and does not change. **The shoulder closing to about 1 mm at 20 down is a squeeze spot.** Suggestion: shoulder round about the nod axis, floor hollowed to match, joint as wide as the neck. To be drawn once Cam has picked, with the smallest gaps from stop to stop for audit.
+
+**Cam on the lymb-shaped neck, 22 December: "close. how could we make it more elegant?"** Shown next to it, looks only, by hand, disc 22 thick and 204 across:
+
+- **1, one long curve:** no straight part, disc edge rounded all round. Height over the desk : radius: 22 : 38.6, 27.5 : 35, 33 : 31.9, 40 : 29.4, 48 : 27.7, 56 : 26.7, 61 : 26.1, 66.3 : 23.8, 69.8 : 19.2, 72.4 : 12.8. gryp has not seen this outline yet.
+- **2, the same with a black joint** under the head. skul's pick.
+- Nod 20 down: sideways gap 2.4 (lymb curve 1.3), touches at 22. Tips at 23.1 N, light head, worst lean.
