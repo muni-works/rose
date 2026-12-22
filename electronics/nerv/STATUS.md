@@ -1,3 +1,14 @@
+**Do not use (mini, coordinator 2026-12-22).** Each line stays until the test named in it has passed.
+
+- **No sits, no lowering of loads and no walking without the overhead support until the brake board is built and tested.** How much energy a sit returns isn't settled (`VALUES.md`).
+- **Nothing falls, walks freely or moves fast** before the brake board is built and tested. Nothing arms without it.
+- **Pack switching off in the middle of a sit drops the robot,** and no circuit helps: only in the support until hart's warning time is tested on hardware.
+- **No walking without Ethernet** until rose has shown that a step can be finished on CAN targets every 10 ms.
+- **Below 35 V at nerv's plug: not allowed** until bench row 82 has passed, and never with empty or missing cells in the head.
+- **No handovers.** Empty hands during a sit, nobody within 1.5 m of the feet while the motors are enabled (lymb).
+- **After a head has come off under power: no arming,** also not after a restart, until a person has replaced the 48 V and ground contacts on both halves and confirmed it.
+- **No torc on this brake** before its higher voltage levels are merged (ecto/torc PR #6).
+
 **Next board, circuit only (2026-12-22): NOT PLACED, NOT ROUTED, NOT SIGNED. Do not order.** `nerv.loon` holds the new circuit, but the placement, copper and outline (85 x 72 mm) in it are still the old ones, and the new parts have no place. The outline will be 88.5 mm high and 80 mm wide (coordinator).
 
 - **Stop chain:** fixes from audit's last reading, voltage watch `U60`/`U61`, slower button filter. Clamps at the 6.5 V inputs are `D115`, `D117`, `D120`: two separate 5.6 V Zeners in one package each (MMBZ5232BS, Diodes DS31039), both on the same net, as audit allows. 5.88 V at most, about 6.0 V at 85 °C. **Before the order:** the sheet is from 2008, so check that the part is still made.

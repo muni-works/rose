@@ -400,7 +400,7 @@ RobStride: one command and one answer per motor and cycle, 131-160 bits each.
 | Pack, 250 kbit/s | | below 5 % |
 
 - **So the limbs run at 200 Hz.** Reading extra values costs about 1-2 % more.
-- **Neck, *proposed*:** the same 18 frames over CAN every 10 ms instead of 5 brings it to about 39 %. Ethernet carries them every 5 ms as well; nerv uses the newest valid one by its counter. The CAN copy always runs, so nothing has to switch over. Accepted by the coordinator if rose confirms that 10 ms is enough to finish a step. **One counter for both ways,** plus the head's start number, so an old number can't win after a restart.
+- **Neck, *proposed*:** the same 18 frames over CAN every 10 ms instead of 5 brings it to about 39 %. Ethernet carries them every 5 ms as well; nerv uses the newest valid one by its counter. The CAN copy always runs, so nothing has to switch over. rose: sitting down and standing up work with 10 ms in simulation (10 of 10 so far). **Finishing a step and walking aren't simulated, so no walking without Ethernet:** its targets missing = no new step, finish this one, stand, sit; only in the support until it's shown. nerv adds at most about 7 ms (5 ms cycle, 2 ms leg bus), covered by rose's runs with 10 ms extra for sitting and getting up. *Planned:* start the cycle when a target arrives, then about 2 ms. It waits for nothing else: the first copy of a new counter value counts. With 30 ms more delay the total current reaches the 22 A limit in rose's runs. **One counter for both ways,** plus the head's start number, so an old number can't win after a restart.
 - CAN FD can't be used there while the neck motors share the bus.
 
 ## Pack limits (mini, 12S1P on a 30 A lead)
@@ -412,7 +412,7 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 | Longer | never above 26 A for more than 4 s |
 | Average | 25 A rms over 60 s |
 | In any state (coordinator 2026-12-22) | never above 38 A for more than 1 s |
-| Getting up | everything together below 26 A; the motors at most **22 A, 12 A per leg**. rose's simulated 3 s rise draws at most 15.4 A in all and 7.8 A in one leg at 36 V |
+| Getting up | everything together below 26 A; the motors at most **22 A, 12 A per leg**. rose's simulated 3 s rise draws at most 15.4 A in all and 9.5 A in one leg at 36 V, limits agreed with rose |
 | hart's value missing | everything together at most 23 A, the motors 19 A or hart's last value less 4 A if that is lower, and only to sit down |
 
 **Lowest voltage under load at nerv's plug.** 35 V came from the head's input switch. nogn has lowered it (`a1559099`, calculated, not built): at nerv's plug it now surely stays on down to 30.7 V and is surely on again from 33.0 V (before: 34.2 and 37.8 V). nerv's logic can go off from 28.8 V down, the input breaker from 28.2 V, and may need 30.0 V to start. hart's hardware trip is at 30.4 V. The motors are specified from 24 V.
@@ -595,7 +595,7 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
 6. `USB_SEEN` low, and the frame reading tested and normal.
 7. Every torc reports its fixed bus-current limit and limb position. The sum per port must be 38 A or less. **Gap:** RobStride has no bus-current limit that we know of, so this can't be guaranteed on a mixed port.
 
-**Brake fault while moving:** don't cut the limbs, because moving motors still return energy. Tell nogn, slow every joint to about 1 rad/s and sit the robot down, then disarm. **Don't lower a feedback or damping limit before it sits** (2026-12-22): a joint that isn't allowed to brake drops its load. At 1 rad/s all joints together return at most about 11 W, less than the idle motors use (`VALUES.md`). Do this at the **first** failed channel, RobStrides first. If the second channel fails during that stop, nothing holds the bus under the RobStrides' 60 V rating. *The exact sequence is still to be agreed with torc firmware and nogn.*
+**Brake fault while moving:** don't cut the limbs, because moving motors still return energy. Tell nogn, slow every joint to about 1 rad/s and sit the robot down, then disarm. **Don't lower a feedback or damping limit before it sits** (2026-12-22): a joint that isn't allowed to brake drops its load. How much a sit returns isn't settled (`VALUES.md`), so this is only for the overhead support until the brake board exists. Do this at the **first** failed channel, RobStrides first. If the second channel fails during that stop, nothing holds the bus under the RobStrides' 60 V rating. *The exact sequence is still to be agreed with torc firmware and nogn.*
 
 ## Gaps: still depend on firmware, or not covered
 1. **Regen.** Until the brake board exists, nothing absorbs it: the input diode blocks it from the pack.

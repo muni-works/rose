@@ -186,7 +186,9 @@ A motor at speed w can return at most w²/4k, whatever it carries (k = winding l
 | 7.6 rad/s (speed limit) | about 650 W |
 
 - **Taken up at the same time:** idle motors about 20 W (rose's guess), head and nerv about 54 W while the input breaker is closed. The input diode blocks the pack, not the head.
-- **So a slow sit needs no brake,** rose's simulated sit returns about 0.02 J (0.4 V on 1 mF). An older, faster one returned up to 50 W for moments: covered with the head on, not with the breaker open.
+- **Not settled** (rose, 30 simulated sits, 2026-12-22): joints reach 3.0 rad/s (ankle pitch), knee 2.5, hip pitch 1.9, J2 2.7. The braking motors alone return up to **75 W over 10 ms, 53 W over 0.1 s, 44 J per sit.** That's as much as idle motors, head and nerv take up together, so no margin. These are torque times speed, **winding loss not taken off** (rose), so an upper bound. By the ceiling above at most about 46 W could come back at those speeds. rose is rerunning the sits with losses, also for each limb alone.
+- rose's "nothing is left over in sum" counted 54 W for head and nerv and was averaged over 0.1 s, so it doesn't prove it for the motors alone. **If the pushing motors and the head were off,** 1 mF would reach 60 V in about 10 ms.
+- **Until that's settled and multisim has run it: sitting down without the brake board only in the overhead support.**
 - **A fall or a fast stop does need it:** 50.4 to 60 V is only 0.53 J on 1 mF, less than 1 ms at 750 W.
 - **Pack gone in the middle of a sit:** the voltage falls instead of rising. The sit draws power, 1 mF holds about 0.8 J, a few milliseconds. The motors go off and the robot drops. No brake helps there, only the support. A motor that is off returns nothing below its no-load speed.
 
