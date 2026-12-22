@@ -71,7 +71,7 @@ nerv plans a trip at 14.9 to 16.5 A after about 1.6 s, 0.85 s at the earliest. I
 | Stumble, knee and hip pitch at 36 N.m and 4 rad/s (guessed) | 1,440 W | 33 A | 36 A | 40 A |
 | Same, with both ankle motors at 7 N.m | 1,570 W | 36 A | 39 A | 44 A |
 
-**So the software keeps each leg at 35 A or less at the measured pack voltage.** In that stumble with ankles, this leaves knee and hip pitch 35 N.m each at 44 V, 33 at 40 V and 31 at 36 V. Calculated currents can be off and the limit acts with a delay, so nerv's port should never trip at 40 A for 0.3 s. That figure is asked for, not agreed yet.
+**So the software keeps each leg at 32 A or less at the measured pack voltage.** In that stumble with ankles, this leaves knee and hip pitch 34 N.m each at 44 V, 32 at 40 V, 30 at 36 V and 28 at 33 V. Real currents can go past that for a moment: calculations can be off and the limit acts with a delay. nerv's port opens at once from 38.6 A at the earliest today (calculated), about 20 % higher. With new FETs that becomes 40.3 A, and the 32 A can be set again.
 
 **nerv's input breaker (above about 32 A, 0.44 s at the earliest) against getting up,** both legs, 1.5x load, 120 W for the rest, calculated. Longest time above 32 A:
 
