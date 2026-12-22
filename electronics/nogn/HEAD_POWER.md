@@ -171,11 +171,11 @@ The eFuse trips after 162 ms at its limit **[D]**, which reboots the head. Firmw
 
 | nerv output | Ground lift | At the pin, 47 kΩ **[C]** | With 33 kΩ |
 |---|---|---|---|
-| 3.2 V (expected) | 250 mV | 2.31 V | 2.11 V |
+| 3.2 V, about 3.09 V at the connector (nerv, worked out from ST's figure) | 250 mV | 2.29 V | 2.10 V |
 | 2.8 V (nerv's paper minimum) | none | 2.24 V | 2.07 V |
 | 2.8 V | 250 mV | **1.99 V, just short** | 1.82 V |
 
-- nerv is asked to confirm at least 3.0 V at 0.1 mA, which removes that last row. This is why the value is 47 kΩ and not the 33 kΩ first proposed.
+- The last two rows use ST's guaranteed level at 8 mA. The load here is under 0.1 mA, so nerv expects the first row. The extra margin is why the value is 47 kΩ and not the 33 kΩ first proposed.
 - **`C809`, 22 nF, rides through contact bounce** for roughly 0.2 to 1 ms **[C]**, depending on where the pin's threshold falls. Without it, power cuts in about 1 µs.
 - **The 48 V pin stays live with the head off today.** nerv plans to switch port 5 on only when it reads both SEAT resistors, which sit on this board.
 - **Head removal and ESTOP:** pulling the head opens ESTOP, which only nerv's MCU sees. What the body then does is not defined.
@@ -189,7 +189,7 @@ Head ground rises towards 48 V until nerv switches off, in about 5 ms.
 |---|---|---|
 | ESTOP | `Q800`'s body diode puts nearly 48 V on nerv's input | done here: `R837`, 2.2 kΩ 1 %. nerv raises its own to 10 kΩ and adds a clamp |
 | EN | a few mA into nerv through `R805` | none needed, per nerv |
-| CAN | both transceivers' bus pins are rated ±58 V **[D]**. nerv's 24 V clamp would push current through nogn's driver; nogn has no clamp | nerv fits a higher-voltage part (asked) |
+| CAN | both transceivers' bus pins are rated ±58 V **[D]**. A 24 V clamp at nerv would have pushed current through nogn's driver | nerv leaves its clamp (`D25`) unfitted; nogn has none |
 | T1 | the 48 V step reaches the coupling capacitors | done here: `C881`, `C882` are 100 V, as on nerv. The effect on the PHY pins is not analysed |
 
 **ESTOP levels with `R837`:** low reads 0.59 to 0.63 V, or 0.79 to 0.84 V with 250 mV of ground lift. nerv's limit is 0.3 × its supply, 0.96 to 1.03 V. So the margin is at least 0.17 V **[C]**. High (open) is pulled to 3.3 V and means stop.
