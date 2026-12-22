@@ -16,7 +16,7 @@ Coordinator, 2026-12-22. **The head is built so that it works fully without the 
 | our own beeper and light | not needed for gas, because there's no cell. For heat on nogn's board see the next line |
 | **heat line on nogn's board** | was to run from the cell. **It has to work from the neck's 48 V alone,** and cut it. Today it doesn't: `Q44` only opens through a program. nogn's proposal: three sensors in series at `Q1`, `Q2`, `Q44`, fed from in front of `Q44`; heat or a broken wire opens `Q44` and pulls `SEAT2`, nerv locks. **A hardware heat line is a must for the first version (Coordinator, 2026-12-22). audit: yes with changes, nogn may draw it.** It has to act within 1 s at 130 W, 6 s at 21 W, 26 s at 5 W, also in pulses; the bench shows it. Open: nerv's half, and how fast nerv ends it below about 22 V at the neck |
 | the computer's clock | stops off the neck, gets the time from the network after a start (nogn) |
-| `SEAT1`, the two neck switches | nogn reads them, our board isn't there. Pins are there, not drawn yet |
+| `SEAT1`, the two neck switches | nogn reads `SEAT1`. **No switch contacts for the battery in the first heads (hart, 2026-12-22):** nerv gives 48 V only with the flat lock's switches A and B both made, and without the cell nothing else feeds the head. nogn still has to say whether its board needs them. Only the space for the later contacts is kept |
 | start on neck or base | nogn's board has to start from the 48 V alone, with nothing on our contact. Yes by the drawing, bench row 126 shows it |
 
 **So that nobody fits a cell into an empty bay by accident:**
@@ -68,6 +68,11 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
 - **Over about twice the limit the switch opens at once** and tries again after 30 µs with the current held. nogn's capacitors do carry that gap.
 - **The head doesn't start in the hand.** Nobody knows what the computer draws while booting. Only both switches at "seated" allow a start. If it goes dark in the hand, it stays dark until it's back on a neck, also after a trip. In a normal swap it stays on (Coordinator agrees, 2026-12-22).
 - **How the switch knows:** two small switches in the head feel the neck itself, not over its plug. gryp has places for them in the head's half of the lock (2026-12-22): two separate gaps, about 13 × 5 × 6 mm each, pressed by the claws only once the head is fully locked. No part chosen, no wires drawn. Each one drives a small transistor on our board, and those change the limit's resistor and the timer's capacitor, without a program. **The long wires never go to the limit pin itself:** noise or a second reader there would shift the limit. Nothing connected means the lower limit. A neck whose supply fails still counts as seated. nogn reads both lines too, each through a resistor of its own, big enough that neither 0 V, 3.3 V nor a dead chip on its side can make "seated": 100 kΩ there, our pull-up 10 kΩ or less (nogn). `SEAT1` comes to us through about 220 kΩ, if audit agrees, because the gas signal runs on that line too.
+
+  **With the flat lock (gryp, #234, 2026-12-22; proposed by hart, audit hasn't seen it):** nerv reads switch A (latch fully up) and B (last bit of the turn) and wants nothing else on those wires. For the head with a cell, A and B each get a second, separate contact for our board. No third and fourth switch. nerv's message can't replace them: in the hand there's no nerv, and the limit has to work without a program.
+  - **One that sticks sticks for nerv and for us. That's acceptable here:** A and B feel different things, so ours then disagree (table below: no start), and nerv finds it at the next swap, where both have to open.
+  - **Conditions:** the two contacts in a switch share no terminal; pressed = closed; good for 0.3 mA at 3.3 V (small-signal contacts, such as gold); A and B on two separate plugs, as before; the desk base presses both too.
+  - Pressing the latch opens A first. The limit stays at 28 W until B opens as well.
 
   | the two say | limit |
   |---|---|
