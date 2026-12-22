@@ -202,6 +202,8 @@ So nerv's board moves about 1 mm to the left, and lymb takes the plate's lower r
 ## Room under the neck plate, for a RobStride turn motor
 **Deeper turn motor (skul, gryp):** the neck's base goes 24 mm deeper, to about 50 mm below the plate's top. Checked with gryp's outline in all directions up to 15.3 degrees of lean: **7.4 mm of least air to the shoulder motors at the catch ring,** 10.4 at the turn motor. 5 are needed: 3 in the worst position (hart) and 2 of tolerance. Holes 80 mm in the plate, 82 in the skin. The shoulder motors' shape is from the drawing, not measured. From the motor down to the pack 84 mm.
 
+**Not final (22 December): the neck is being redrawn, so the plate's height and hole and the skin near the neck can still move.**
+
 **The plate must come off upward with the head off,** because gryp's catch only comes out together with it. Screws from above, the arms supported first. Not drawn.
 
 Script `neck_room.ts`, middle of the chest, nominal sizes. The stop rings sit outside the shoulder motors and take nothing away here.
@@ -246,11 +248,13 @@ Script `places.ts`: boxes, nominal sizes, against pack, shield, boards, posts, s
 - **The panel has to stand upright.** Lying, as planned before, it doesn't fit beside tray 1.
 - **Way for the jammed bolt (gryp):** 15 mm wide from the rear hatch to the middle, z 277 to 290, right above tray 1. A pull wire is enough.
 - **No cross strip at the back at z 268 to 276.** The posts' strength is worked out without it.
+- **Room kept for tray 2 to grow:** 50 x 40 x 18 mm.
+- **Under tray 1 it can get hot:** about 65 to 70 C in 55 C air without a metal path, and about 105 C for a while in a fault (kore, by hand). So it needs an aluminium tab to cooler metal.
 - **Not settled:** heat of tray 1 (brake board below, shoulder motors beside it), its metal so close over the brake board, cables, and how the trays are held. 2 mm is as much as the worst tolerances use up. **brake's conditions for tray 1:** aluminium only, no steel within 10 mm of a coil, a fixed insulating sheet under it for 94 V, and it can't sag.
 
 ## Heat at the neck plate
 By hand. While walking 45 to 55 C, a guess, because the shoulder motors heat the same metal.
-- **At most 55 C in normal use and 65 in a fault** (hart, for the head's battery). kore's module switches itself off before 65, without the main computer, and measures at the plate. The motors need a limit of their own for the same 65.
+- **At most 55 C in normal use and 65 in a fault** (hart, for the head's battery). kore's module isn't on this plate any more, and the thermal fuses in its tray only open at 89 to 95 C, so **they don't protect the plate.** The panel's sensor on the plate reports to nerv, and nerv acts at 55 and 60 C. The motors need a limit of their own for the same 65.
 - **No surface a person can reach may burn** (requirement). The plate stays covered. Skin lying right on it would get about 52 C at 55. **With 5 mm of foam and a small air gap about 40, and 44 at 65,** in a 30 C room. skul's limit is 45. In a 35 C room about 3 more. The neck's metal ring isn't covered by this.
 - The chest sucks its air in round the neck, so warm air doesn't rise into the head while the blowers run. Those slots aren't drawn for the new neck.
 

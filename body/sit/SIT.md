@@ -27,6 +27,8 @@ So walking stays under an overhead support that can carry the whole robot, and n
 | Needs | **nerv's own tilt sensor,** for a small correction at the ankles |
 
 ### Required since 22 December (coordinator)
+**No more simulations of the sit until joint friction is measured** ([`../BENCH.md`](../BENCH.md), section 2). Then `slowrun.ts` and `norest.ts` run again with that figure. All friction values here are guesses.
+
 - **Forward falls: 0 of 105, mark met.** Narrow body, hip stop 95 degrees, neck plate +110, heavy head, 2 N.m of friction. **Sitting: 102 of 105, the aim of 103 missed by one.** All three others stay upright. Script `slowrun.ts`:
 
   | Start | Misses the strict rule because | Floor |
