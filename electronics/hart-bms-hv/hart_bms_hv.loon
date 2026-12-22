@@ -567,11 +567,11 @@
 [part "Q44" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (heartbeat gone, charging)" SOT23 #["1" "HB_CG" "2" "B_NEG" "3" "SUP_H"]]
 
 ;; ---- 3.3 V watch: U10 and the processor hang on +3V3, U12 only sees the 5 V. U16 pulls SUP_H down at 2.90 to 3.00 V and lets go at 3.03 V at most; U9 gives 3.20 V
-;; or more, U10 needs 2.7. Test like U12's: V33_TEST high moves it above 3.7 V. Its second comparator is unused, input on ground.
+;; or more, U10 needs 2.7. Test like U12's: V33_TEST high moves it above 3.7 V. Its second comparator watches the latch switch, see S3B / LSW.
 [r "R182" "64.9k 0.1%" "+3V3" "V33_LOW"]
 [r "R183" "10.0k 0.1%" "V33_LOW" "B_NEG"]
 [c "C111" "1n 50V C0G" "V33_LOW" "B_NEG"]
-[part "U16" "hart_bms:TPS3700" "TPS3700DDCR (3.3 V too low: FETs off)" "Package_TO_SOT_SMD:TSOT-23-6" #["1" "SUP_H" "2" "B_NEG" "3" "V33_LOW" "4" "B_NEG" "5" "+5V"]]
+[part "U16" "hart_bms:TPS3700" "TPS3700DDCR (3.3 V too low: FETs off)" "Package_TO_SOT_SMD:TSOT-23-6" #["1" "SUP_H" "2" "B_NEG" "3" "V33_LOW" "4" "LSW_T" "5" "+5V" "6" "LSW_OUT"]]
 [c "C112" "100n 16V" "+5V" "B_NEG"]
 [r "R184" "30k 1%" "V33_LOW" "V33_T"]
 [part "Q45" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (tests U16)" SOT23 #["1" "V33_TEST" "2" "B_NEG" "3" "V33_T"]]
@@ -636,7 +636,8 @@
     "14" "TRIP_SENSE_N"   "15" "DSG_SENSE_N"
     "16" "TRIP_RST"       "17" "TRIP_T1_N"     "18" "TRIP_T2_N"
     "19" "TRIP_LOW"       "31" "CUT_TEST"      "32" "SUP_TEST"      "40" "SUP_ADC"
-    "27" "LOW_TEST"       "28" "HEARTBEAT"     "29" "HB_SEEN"       "41" "V33_TEST"]]
+    "27" "LOW_TEST"       "28" "HEARTBEAT"     "29" "HB_SEEN"       "41" "V33_TEST"
+    "42" "UNP_TEST"       "43" "UNP_SENSE"]]
 
 ;; RP2350A support: core regulator, decoupling, 12 MHz crystal, SWD
 ;; Core regulator from the RP2350 datasheet, 6.3.8 and figure 25: COUT 4.7 uF +-20 % (not more), CIN at least 4.7 uF left at 3.3 V, a second
@@ -746,13 +747,54 @@
 [part "Q23" "Transistor_FET:Q_NMOS_GSD" "BSS123 100V 0.17A (S3 cut-off)" SOT23 #["1" "+3V3" "2" "S3_DFETOFF" "3" "S3_Q"]]
 [part "D24" "Diode:BAT54S" "BAT54S (S3 clamp)" SOT23 #["1" "B_NEG" "2" "+3V3" "3" "S3_DFETOFF"]]
 
+;; ---- Pulled under load: FETs off without the AFE and the processor (Coordinator, 2026-12-22). NOT SIMULATED, NOT AUDITED. Two lines, each with a filter of its own:
+;; S3B, short signal contacts of their own in the pack's plug, joined to P- in the robot's half: open for 0.28 to 0.39 ms, then U19 pulls SUP_H down. FETs off after about 0.5 ms at most (by hand).
+;; LSW, a switch in the pack's latch, closed = latched: open for 30 to 64 ms, then U16's second comparator does the same. Slow, so a bouncing switch can't drop the robot.
+;; Either one is enough. Not in series on one wire: a switch stuck closed would never be noticed, and both would need the slow filter.
+;; It latches: SUP_H low sets the own trip's latch, only TRIP_RST clears it. S3 goes to the AFE as before and shares nothing with these lines but the FETs and what turns them off.
+;; Q51 / Q53 keep pack voltage out, like Q23. Q52 / Q54 sit the other way round, for the test: a body diode conducts from source to drain, so one FET alone couldn't open the line.
+;; BAV199, not BAT54S: 100k can't hold a hot Schottky diode's leakage. Contacts and switch carry 33 uA: gold contacts only.
+[r "R196" "100k" "+3V3" "S3B_L"]
+[rfp "R197" "4.7k" R0603 "S3B_PIN" "S3B_Q"]
+[part "Q51" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (S3B cut-off)" SOT23 #["1" "UNP_G" "2" "S3B_M" "3" "S3B_Q"]]
+[part "Q52" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (S3B test)" SOT23 #["1" "UNP_G" "2" "S3B_M" "3" "S3B_L"]]
+[part "D53" "Diode:BAV99" "BAV199-7-F low leakage (S3B clamp)" SOT23 #["1" "B_NEG" "3" "S3B_L" "2" "+3V3"]]
+[r "R198" "300k 1%" "S3B_L" "S3B_T"]
+[r "R199" "100k 1%" "S3B_T" "B_NEG"]
+[c "C116" "4.7n 50V C0G 5%" "S3B_T" "B_NEG"]
+[part "U19" "hart_bms:TPS3700" "TPS3700DDCR (unplugged: FETs off)" "Package_TO_SOT_SMD:TSOT-23-6" #["2" "B_NEG" "3" "B_NEG" "4" "S3B_T" "5" "+5V" "6" "UNP_OUT"]]
+[c "C118" "100n 16V" "+5V" "B_NEG"]
+[r "R207" "2.2k" "UNP_OUT" "SUP_H"]
+[r "R200" "100k" "+3V3" "LSW_L"]
+[rfp "R201" "4.7k" R0603 "LSW_PIN" "LSW_Q"]
+[rfp "R204" "4.7k" R1206 "LSW_RTN" "B_NEG"]
+[part "Q53" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (latch switch cut-off)" SOT23 #["1" "UNP_G" "2" "LSW_M" "3" "LSW_Q"]]
+[part "Q54" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (latch switch test)" SOT23 #["1" "UNP_G" "2" "LSW_M" "3" "LSW_L"]]
+[part "D54" "Diode:BAV99" "BAV199-7-F low leakage (latch switch clamp)" SOT23 #["1" "B_NEG" "3" "LSW_L" "2" "+3V3"]]
+[r "R202" "300k 1%" "LSW_L" "LSW_T"]
+[r "R203" "100k 1%" "LSW_T" "B_NEG"]
+[cfp "C117" "680n 16V X7R 10%" C0805 "LSW_T" "B_NEG"]
+[r "R208" "2.2k" "LSW_OUT" "SUP_H"]
+;; Start-up test: UNP_TEST high opens both lines at once. Through a FET, so a pin stuck low blinds nothing; stuck high, the pack stays off.
+[r "R205" "10k" "+3V3" "UNP_G"]
+[part "Q55" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (tests the unplug lines)" SOT23 #["1" "UNP_TEST" "2" "B_NEG" "3" "UNP_G"]]
+[r "R206" "4.7k" "UNP_TEST" "B_NEG"]
+;; Both lines on one analogue pin, before the filters: 3.3 V both closed, 2.27 only S3B open, 1.65 only the latch open, 1.35 both. Finds a contact or switch stuck closed.
+[r "R209" "10k" "+3V3" "UNP_SENSE"]
+[r "R210" "10k 1%" "UNP_SENSE" "LSW_S"]
+[r "R211" "22k 1%" "UNP_SENSE" "S3B_S"]
+[part "Q56" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (S3B open)" SOT23 #["1" "S3B_L" "2" "B_NEG" "3" "S3B_S"]]
+[part "Q57" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (latch open)" SOT23 #["1" "LSW_L" "2" "B_NEG" "3" "LSW_S"]]
+
 ;; Amass AS150U (2+4) external pack receptacle is cable-mounted (pigtail). Its P+ / P- leads ring-lug
 ;; to J3 (P+) and J5.2 (P-); its four signal leads land on J6:
 ;;   1=CAN_H, 2=CAN_L, 3=S3 (first-break), 4=CAN ground, behind R136 / R137 (joined to P- inside the robot-side plug)
+;; New: 5=S3B (first-break, own contacts), 6 / 7=latch switch and its return. The AS150U has no contact left for S3B and no latch switch: with it, or on a bench, S3B is
+;; joined to S3 in the pack's wiring and 6 to 7. The mini's plug (UPRIGHT_TRIAL.md) has both.
 [part "J3" "Connector_Generic:Conn_01x01" "M5 lug P+ (PACK_POS)" "hart_bms_hv:M5_Lug_1x01"
   #["1" "PACK_POS"]]
-[part "J6" "Connector_Generic:Conn_01x04" "AS150U signal pigtail CAN_H/CAN_L/S3/CAN_GND" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
-  #["1" "CAN_H" "2" "CAN_L" "3" "S3_PIN" "4" "CAN_GND_PLUG"]]
+[part "J6" "Connector_Generic:Conn_01x07" "pack plug signals CAN_H/CAN_L/S3/CAN_GND/S3B/latch/latch return" "Connector_JST:JST_GH_SM07B-GHS-TB_1x07-1MP_P1.25mm_Horizontal"
+  #["1" "CAN_H" "2" "CAN_L" "3" "S3_PIN" "4" "CAN_GND_PLUG" "5" "S3B_PIN" "6" "LSW_PIN" "7" "LSW_RTN"]]
 
 ;; ============================================================================
 ;; 7. BOARD OUTLINE (110 x 66 mm), STACKUP, POURS, AND PLACEMENT
@@ -786,7 +828,7 @@
   "CHG_PD" "CHG_G1" "CHG_G2" "CHG_G3" "CHG_G4" "DSG_DRV" "DSG_GB" "DSG_OFF" "DSG_PD" "DSG_G1" "DSG_G2" "DSG_G3" "DSG_G4" "DSG_SW"
   "DSG_SWB" "DSG_SWG" "DSG_SWPD" "GSN_D" "GSN_G" "LAT_N" "LAT_PB" "LAT_PD" "LAT_HOLD" "TRIP_N" "TRIP_C" "TRIP_PB" "TRIP_PBD" "TRIP_PD"
   "TRIP_HOLD" "TRIP_SWPD" "TRIP_RD" "SUP_N" "SUP_CPD" "SUP_S" "CSN_G" "CSN_D" "SNS_D" "SNS_G" "SNS_K" "SNS_PB" "LAT_G" "TRIP_H" "GSN_L" "SUP_G" "TRIP_RB" "TAP_7" "VC7" "SEC_V7"
-  "CAN_H" "CAN_L" "CAN_SPLIT" "CAN_GND" "CAN_GND_PLUG" "CAN_GND_MID" "+5V_ISO" "BUCK_F" "BUCK_D" "BUCK_VIN" "BUCK_EN" "BUCK_ENS" "BUCK_PB" "BUCK_PD" "BUCK_SW" "BUCK_BST" "BUCK_RA" "S3_PIN" "S3_Q"]]
+  "CAN_H" "CAN_L" "CAN_SPLIT" "CAN_GND" "CAN_GND_PLUG" "CAN_GND_MID" "+5V_ISO" "BUCK_F" "BUCK_D" "BUCK_VIN" "BUCK_EN" "BUCK_ENS" "BUCK_PB" "BUCK_PD" "BUCK_SW" "BUCK_BST" "BUCK_RA" "S3_PIN" "S3_Q" "S3B_PIN" "S3B_Q" "LSW_PIN" "LSW_Q" "LSW_RTN"]]
 ;; Pad to pad in mm, for these classes. `tools/hand_copper.rs --rules` turns it into a KiCad rule. The class value alone only asks for 0.3.
 [let bare-pads 0.5]
 [let bare-pads-classes #["PACK" "HV"]]
@@ -827,7 +869,7 @@
   "B_FUSED" "FET_MID" "PACK_POS" "B_NEG" "PACK_NEG"
   "+1V1" "+3V3" "AFE_REG1" "AFE_TS1" "AFE_TS3" "AFE_TS_C3" "AFE_TS_C4" "CAN_GND" "CAN_GND_PLUG" "CAN_GND_MID" "CAN_H" "CAN_L" "CAN_PG" "CAN_PGD" "CAN_PWR_EN" "CHG_G1" "CHG_G2"
   "CHG_G3" "CHG_G4" "DSG_G1" "DSG_G2" "DSG_G3" "DSG_G4" "LAT_B" "LAT_HOLD" "LAT_N" "LAT_PB" "MCU_RUN" "PDSG_G"
-  "QSPI_SS" "S3_DFETOFF" "S3_PIN" "S3_Q" "SWCLK" "SWDIO" "TAP_1" "TAP_10" "TAP_11" "TAP_12" "TAP_2" "TAP_3" "TAP_4" "TAP_5" "TAP_6"
+  "QSPI_SS" "S3_DFETOFF" "S3_PIN" "S3_Q" "S3B_PIN" "S3B_Q" "S3B_L" "S3B_M" "LSW_PIN" "LSW_Q" "LSW_L" "LSW_M" "LSW_RTN" "UNP_G" "UNP_OUT" "LSW_OUT" "SWCLK" "SWDIO" "TAP_1" "TAP_10" "TAP_11" "TAP_12" "TAP_2" "TAP_3" "TAP_4" "TAP_5" "TAP_6"
   "TAP_7" "TAP_8" "TAP_9" "VREG_AVDD" "VREG_LX"
   "TRIP_VS" "TRIP_H" "TRIP_HOLD" "TRIP_PB" "TRIP_PBD" "TRIP_PD" "TRIP_N" "TRIP_C" "TRIP_SWPD" "TRIP_RB" "TRIP_RD" "GSN_G" "GSN_D"
   "AFE_DSG" "CHG_DRV" "CHG_GB" "CHG_OFF" "DSG_DRV" "DSG_GB" "DSG_OFF" "DSG_SW" "DSG_SWB" "DSG_SWG"
@@ -870,6 +912,9 @@
   #["R182" "FETs off under 2.95 V on the 3.3 V"] #["R183" "same"] #["R184" "test of the 3.3 V watch"]
   #["R187" "5 V watch armed while the gates are driven"] #["R188" "same"] #["R190" "same"] #["R189" "same"] #["C113" "same: not when the cells are joined"]
   #["R98" "current from S3 into the board"] #["R53" "S3 reads unplugged when open"]
+  #["R196" "pulled under load: 0.28 to 0.39 ms"] #["R198" "same"] #["R199" "same"] #["C116" "same"] #["R207" "same: solder bridge"]
+  #["R200" "latch opened: 30 to 64 ms"] #["R202" "same"] #["R203" "same"] #["C117" "same"] #["R208" "same: solder bridge"]
+  #["R197" "current from S3B into the board"] #["R201" "same, latch switch"] #["R204" "same, its return"]
 ]]
 
 ;; Solid pack-negative reference plane on In1.Cu

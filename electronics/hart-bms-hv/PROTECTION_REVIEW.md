@@ -437,6 +437,8 @@ The first production RP2350 (A2) has a fault, erratum E9: an input that is somew
 | HV, GPIO18 | `HB_SEEN` | `U15` through 3.3 kΩ, 5 V side: 2.6 to 3.2 V when high | **4.7 kΩ down** | 0.23 V |
 | HV, GPIO17 | `HEARTBEAT` | our output, into two capacitors | none needed | – |
 | HV, GPIO27 | `V33_TEST` | our output | **4.7 kΩ down** | 0.56 V |
+| HV, GPIO28 | `UNP_TEST` | our output | **4.7 kΩ down** | 0.56 V |
+| HV, GPIO29 | `UNP_SENSE` | `Q56`, `Q57` through 22 and 10 kΩ, analogue: digital input off | **10 kΩ up** | 1.35 V at the lowest |
 | HV, GPIO12 | `TRIP_RST` | our output, into a capacitor | none needed | – |
 | HV, GPIO13/14 | `TRIP_T1_N`, `TRIP_T2_N` | our outputs, self-test, low = on | **4.7 kΩ up each** | driven |
 | HV, GPIO9 | `CAN_PWR_EN` | our output | **4.7 kΩ down** (was 100) | 0.56 V |
@@ -1553,6 +1555,7 @@ In the loon, not simulated or built.
   3. `LOW_TEST` high: `U12` has to set the latch at the normal 5 V, because its threshold is 5.6 to 5.8 V then. No latch: no start.
   4. `TRIP_T1_N` low: worth 165 A at `U10`, so the overload stop has to set the latch. **0.5 to 0.9 s by hand,** 0.67 for a good circuit. The time is stored; **from then on ±25 % of it,** because one shorted resistor halves it. **Earlier fails too:** `C103` open or too small, `R164` or `R166` shorted. Later or never: one of them open, `C103` shorted, `U13`, `U12` or `R165` open. No start. `TRIP_T1_N` stuck low trips the pack, so it can't blind the stop.
   5. `V33_TEST` high: `U16` has to set the latch at the normal 3.3 V. No latch: no start.
+  5b. The unplug lines, `UNP_TEST`: see "Pack pulled under load" below.
   6. **Heartbeat, the whole 20 to 24 s:** stop with the pin high and measure until the latch sets. 20.0 to 24.0 s, or no start. It has to be high, because that also finds `R174` open. **So every start takes about 25 s longer.** A quicker test would need a pin that can feed the clock, and one that sticks high would stop the clock.
   7. All test pins low, outputs off and read back. Wait until `SUP_H` has come up again, then clear the latch with `TRIP_RST` and read it back. **No standing up or walking for another 10 s,** until `C103` has drained.
   - **A failed test means the pack doesn't switch on. At least once a day,** when the robot sits or hangs in its support. This firmware has to exist before the first power-up with cells (Coordinator).
@@ -1623,9 +1626,40 @@ In the loon, not simulated or built.
     2. multisim reruns the timing of `Q39` to `Q41`.
     3. The start-up test, the list for checking by hand and `SFMODE_SLEEP` as written above. That firmware doesn't exist yet.
     - **Not part of it:** the layout, anything measured, the netlist comparison, and the bench list for `D49`, `U17` and `U18` pin 6.
-    - **Void if** `U14`, `U15`, `U18`, `R169`, `R171`, `C108`, `C109`, `R174`, `R175`, `C98`, `R147` to `R149` or `R186` to `R190` change, or anything new joins `SUP_H`, `SUP_G` or `SUP_N`.
+    - **Void since the unplug lines (`R207`, `R208` on `SUP_H`) were drawn,** until audit has read them. **Void if** `U14`, `U15`, `U18`, `R169`, `R171`, `C108`, `C109`, `R174`, `R175`, `C98`, `R147` to `R149` or `R186` to `R190` change, or anything new joins `SUP_H`, `SUP_G` or `SUP_N`.
     - **Not signed, only right on paper:** the 3.3 V watch and the overload stop (`U16`, `U12`, `U13`, `C103`) until multisim has run them; `U7`'s switch (`Q49`, `Q50`) until the bench has compared the cell readings.
 - **3.3 V watch (`U16`, drawn 2026-12-22, right on paper by audit's reading, not signed, not simulated).** Below 2.90 to 3.00 V on +3V3 it pulls `SUP_H` low; it lets go at 3.03 V at most. `U9` gives 3.20 V or more, `U10` needs 2.7 V. So the case "AFE dead, FETs on, no 3.3 V" cuts at once, and the robot falls. `R182` open or `R183` shorted: FETs off. `R183` open, `R182` shorted or `U16` dead: step 5 finds it. A TPS3700 of its own, because `U12` has no comparator left.
+- **Pack pulled under load: FETs off in hardware (Coordinator, drawn 2026-12-22, not simulated, not audited).** Until now `S3` only went to the AFE, and TI gives no time for that pin. `S3` stays as it is; two new lines pull `SUP_H` low, each with its own filter.
+
+  | line | opens | filter | part | then |
+  |---|---|---|---|---|
+  | **`S3B`**, short signal contacts of its own in the plug | about 1.9 mm before the power contacts | **0.28 to 0.39 ms** (`R196`, `R198`, `R199`, `C116`) | `U19`, a new TPS3700 | FETs off after **about 0.5 ms at most** |
+  | **`LSW`**, a switch in the pack's latch, closed = latched | when somebody starts to open the latch | **30 to 64 ms** (`R200`, `R202`, `R203`, `C117`) | `U16`'s second comparator | same |
+
+  - **All times by hand,** tolerances added up. 0.5 ms = filter 0.39, comparator 0.04 (TI only gives 18 µs typical), `C98` 0.03, `SUP_G` 0.02, gates 0.01.
+  - **Two lines, not one wire in series.** One wire would need the switch's slow filter for the plug as well, and a switch stuck closed would go unnoticed. Either line alone is enough.
+  - **1. Both directions of the filter.** `S3B`: 0.95 ms until the power contacts part at 2 m/s, 1.9 ms at 1 m/s (speeds assumed, the 1.9 mm without tolerances). Against bouncing: 0.28 ms, connectors are normally tested for gaps over 1 µs. Two or three contacts side by side. `LSW`: 30 ms against a bouncing switch; **the latch has to open the switch at least 100 ms before the power contacts part.** What remains: a contact really open for longer than that drops a walking robot. On nerv's list for free walking.
+  - **2. Full current.** 55 A at 50.4 V, by hand:
+    - Cell side, 1 µH: 1.5 mJ in the wiring, about 8 to 10 mJ in the six clamps together, because the cells push on meanwhile. Each is good for joules in one pulse (5 kW, 1 ms).
+    - Voltage across the FETs: about 70 V hot with the six sharing, about 86 V if one hot clamp took everything. Limit 100 V, our mark 90.
+    - Robot side, 3 µH of cable: 4.5 mJ, runs out through `D25` in about 4 µs against the robot's charged capacitors, in about 0.2 ms if the robot is shorted. The contacts have to stay closed that long.
+    - multisim has to run exactly this, hot, with the slowest FET.
+  - **3. It latches.** `SUP_H` low sets the own trip's latch through `Q40` and `D42`. Plugging in again or a bounce doesn't clear it, only `TRIP_RST` after the whole start-up test. **The charge FETs come back by themselves** once both lines are closed again; the output stays off.
+  - **4. What it shares with the AFE's own switch-off:** the FETs `Q1`, `Q2`, `Q5`, `Q6` and the transistors that pull their gates down. **One of those FETs shorted defeats both.** The two new lines share with each other: `SUP_H`, `Q39`, `Q40`, `D42`, +5V, +3V3 and the test node `UNP_G`. `U16` dead leaves `S3B`, `U19` dead leaves `LSW`.
+  - **5. Start-up test, new step 5b,** plugged in, discharge FETs off, latch cleared before:
+    1. `UNP_SENSE` has to read 3.3 V, both lines closed. Otherwise no start.
+    2. `UNP_TEST` high for 300 ms: both lines count as open. `UNP_SENSE` goes to 1.35 V. **The latch has to set after 0.2 to 0.7 ms.** Later or never: `S3B`'s path is broken. Earlier: `C116` is open.
+    3. `UNP_TEST` low, `TRIP_RST` after 8 ms: **the latch must *not* clear,** because `LSW`'s filter still holds for 20 to 45 ms, while `S3B`'s is long done and `SUP_H` is back after 3 ms at most. If it clears, `LSW`'s path is broken.
+    4. `TRIP_RST` again after 80 ms: now it has to clear.
+    - It proves everything from the cut-off transistors to the latch, not the contacts, the switch or their wires.
+  - **6. Switch or contact stuck closed.** `UNP_SENSE` tells which line is open: 3.3 V none, 2.27 V `S3B`, 1.65 V latch, 1.35 V both. **At every removal with the processor awake it has to see the latch first, then `S3B` and `S3`.** One missing: stored, no start until service. `S3B` works alone meanwhile. **Not noticed:** a removal while the pack sleeps, and a fault that comes after the last removal.
+  - **One part fails and the robot falls while walking:** `R197`, `R201`, `R204`, `Q51` to `Q54` or `R205` open, `C98`, `Q55` or an output of `U19` shorted, either wire broken. Two more wires that can do that; they need the same care as `S3`.
+  - **One part fails and a line is blind,** the other one stays, found at the next start: `R196`/`R200`, `R198`/`R202`, `R207`/`R208` open; `R199`/`R203`, `C116`/`C117`, `D53`/`D54` (to ground), `Q56`/`Q57` (gate to source) shorted; `U19`. **A wire chafed through to ground is only found at the next removal.**
+  - **Why two transistors per line:** `Q51`/`Q53` keep pack voltage out, like `Q23`. Their body diode conducts towards the plug, so switched off they couldn't open a closed line. `Q52`/`Q54` sit the other way round for the test.
+  - **Contacts and switch carry 33 µA:** gold contacts only.
+  - **`J6` now has 7 pins:** 5 `S3B`, 6 latch switch, 7 its return through `R204`. The big robot's AS150U has no contact left and no latch switch: `S3B` joined to `S3`, 6 to 7. It then has one contact for both and no early warning.
+  - **Charging or testing outside the robot** needs a mating plug that joins `S3` and `S3B` to P−, and the latch in its closed position.
+  - **To check, not changed:** `D24` at the old `S3` is a BAT54S on a 100 kΩ pull-up. Hot, its leakage could keep an open `S3` from being read as open. The new lines use BAV199 for that reason. Proposed: the same for `D24`.
 - **For the re-route:** `C103` is 10 × 7 mm with its pads and 5 mm high, too tall for the 4.1 mm the front has in the upright trial now. All in all 57 more parts than before. **`C103` takes only 210 °C inside while soldering (WIMA), less than a lead-free oven:** soldered by hand afterwards, 260 °C and 3 s a side, unless the assembler confirms the 210. Its land is checked by audit (`WIMA_SMD-PPS_2824.land.json`). `R193` right at `U1` pin 24. **The upright trial has to be placed again.**
 - **If `U9` (5 V to 3.3 V) shorts,** the 3.3 V line gets 5 V. The processor (3.63 V) is lost; the AFE's lines (6 V) and the short-circuit trip take it. The AFE's own watchdog opens both FET banks after 5 s. **Accepted by the Coordinator (2026-12-22) on these conditions:**
   1. **The firmware sets the watchdog and reads it back before the FETs may close.** The order is fixed in "Two safety rules that rest on firmware". HV has no firmware yet.

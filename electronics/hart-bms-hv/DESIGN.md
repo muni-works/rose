@@ -27,7 +27,7 @@ Target: one `110 x 66 mm` 4-layer PCB with soldered busbars serving both high-vo
 - **Level-2 Hardware OVP (`U2`, `BQ7721603PWR`):** Single-IC 3–16S secondary voltage protector (TSSOP-24, 4.30 V OVP / 2 s delay, zero daisy-chaining). Sets a hardware latch that opens both FET banks without the AFE or MCU: the robot loses power and may fall. Also drives the AFE's `CFETOFF`. Not simulated yet. A charge FET that fails short is still not covered (see `PROTECTION_REVIEW.md`).
 - **MCU & Flight Recorder (`U3` `RP2350A` + `U4` `W25Q32JVSSIQ`):** Shared Rust `#![no_std]` codebase with `hart-bms-lv` (1 kHz pre/post-trigger fault ring buffer to QSPI NOR flash, online per-cell DC \(R_{\text{int}}\), 1-button `SW1` + 4-LED SoC bar).
 - **Isolated CAN (`U5` `ISO1042DWVR`, its isolated 5 V from `U6` `UCC12050DVER`, powered through `Q17`):** Classic CAN 2.0B at 250 kbit/s on hart's own bus to nerv. The RP2350 has no CAN controller, so CAN runs on PIO (classic only). The ISO1042 can do FD, so moving to FD later needs only a CAN-FD controller here. Its bus pins stand ±70 V, because pack plus sits beside them in the plug (`PACK_PLUG_CAN.md`). See `battery/BMS.md` §6. 5 kVrms isolation between pack negative (`B_NEG`) and the CAN ground (`CAN_GND`), which returns to pack negative only through 30 kΩ and the robot side of the plug.
-- **First-Break Hot-Plug Interlock (`AS150U` `S3`):** Short-pin `S3` breaks before main power blades separate on unplug, asserting `RP2350A` GPIO + `BQ76952` `DFETOFF` so MOSFETs interrupt load current in <100 us before mechanical contact separation (zero arc pitting).
+- **First-Break Hot-Plug Interlock (`AS150U` `S3`):** Short-pin `S3` breaks before main power blades separate on unplug, asserting `RP2350A` GPIO + `BQ76952` `DFETOFF` so MOSFETs open before the power contacts part. TI gives no time for that pin, so a second contact (`S3B`) and a switch in the latch open them in hardware, in about 0.5 ms by hand (`PROTECTION_REVIEW.md`, "Pack pulled under load"; drawn, not simulated).
 - **Muni §5 Dynamic Regen / Charge-Limit Contract:** `hart-bms-hv` broadcasts `max_charge_current_a` and `max_discharge_current_a` over isolated CAN at 20 Hz, every 50 ms (`0 A` regen when max cell >= 4.18 V or pack temp outside `-20..55 C`). Today no regen reaches the pack: nerv has no brake and its input diode blocks reverse current, so the limits are a requirement for a later two-way input. `nerv` would then enforce the motor torque/regen limit on `torc` and enables its active brake-chopper resistor when regen exceeds the advertised charge limit. 20 Hz is locked (Cam, 2026-12-22): torc treats the relayed limit as stale after 100 ms, so one lost frame is tolerated. `battery/BMS.md` §5–6 now match.
 
 ## Stackup & thermal target (`110 x 66 mm`)
@@ -108,7 +108,7 @@ For rose to check against the body. **Estimates:** JST's GH sheet couldn't be op
 |---|---|---|---|
 | `J2`, cell taps, 15-way | board edge at y = 0 | 10 mm | 25 mm |
 | `J7`, cell sensors, 4-way | board edge at y = 66 | 10 mm | 25 mm |
-| `J6`, CAN and sense, 4-way | board edge at x = 110 | 10 mm | 25 mm |
+| `J6`, CAN, sense and latch switch, 7-way (4-way on the routed board) | board edge at x = 110 | 10 mm | 25 mm |
 
 Counted from the board's edge: about 4 mm of plug, the wires bent with a 5 mm radius, 1 mm spare. To pull it: 4 mm of travel, 20 mm for a finger and thumb. `J2` and `J7` are only opened with the pack open; so the 25 mm may be outside the housing. The wires never carry the pull: tie them down within 30 mm.
 

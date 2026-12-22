@@ -12,18 +12,15 @@
 **The pack's plug, open, still decides the chest's width (2026-12-22, on paper, no drawing read):**
 - **Place: beside the pack, on its left** (rose). In front of it is out: nerv's lower plugs can't leave. Top and bottom are out: gas.
 - **Kind: flat rack power plug, 2 power + 24 signal contacts,** TE MULTI-BEAM XLE (43.6 mm long, 14.1 to 14.6 mm thick, 43 to 50 A a contact by TE's pages) or Amphenol PwrBlade (200 matings). Not confirmed: size with guides, stock, which halves fit.
-- **Length front to back about 47 mm, rose has 51** with the blowers 6 mm further forward: pack's half 29.2, robot's half 12.7, its board 2, clipped pins and insulation 3. Wires soldered flat above the plug, about 70 mm high in all, 90 are there.
+- **Length front to back about 47 mm, rose has 49** with the blowers 4 mm further forward: pack's half 29.2, robot's half 12.7, its board 2, clipped pins and insulation 3. Wires soldered flat above the plug, about 70 mm high in all, 90 are there.
 - **Width about 18.5 mm:** the pack's half lies on a small board of its own, receptacle 14.1, board 2.1, pins 1.3, insulation. The robot's half needs 16.6 with 1 mm of float, held only at the top and bottom. So the chest would get about 6.5 mm wider. **rose plans with 8 until the drawings are there.**
 - This board's compartment stays at 14 mm. The leads from `J3` and `J5` go to the plug's board.
 
-**Pulling the pack under load: not safe yet with today's drawing (Coordinator's question, 2026-12-22, by hand).**
-- **Time there is:** the signals open about 1.9 mm before the power (Amphenol, difference of the two minimum overlaps, so tolerances may take some of it). At 1 m/s that's 1.9 ms, at a jerk of 2 m/s about 0.9 ms. Both speeds are assumed, no measurement found.
-- **Time we need: unknown.** `S3` only goes to the AFE's `DFETOFF` pin. TI says "quickly" and gives no time (SLUSE13B 12.7, SLUUBY2B table 6-9). Other things in that chip are looked at every 250 ms. That would be far too slow.
-- **Two changes proposed, neither drawn:**
-  1. **A switch in the pack's latch, in series with `S3`.** It opens as soon as somebody starts to open the latch, long before the pack can move. No extra wire.
-  2. **`S3` also pulls `SUP_H` low through a transistor of its own,** like `Q43`, with about 0.3 ms of filter against a bouncing contact. Goal: FETs off in under 0.5 ms, without the AFE and the program. For audit and multisim.
-- **`S3` over three signal contacts side by side,** so one that bounces while walking doesn't drop the robot. All three short ones.
-- **The latch still opens only when the robot sits.** The rest is for when somebody gets past it.
+**Pulling the pack under load: hardware switch-off drawn (2026-12-22), not simulated, not audited.** Circuit, times and faults: `PROTECTION_REVIEW.md`, "Pack pulled under load".
+- **Plug:** short signal contacts for `S3` and, separately, for `S3B`, two or three each. They open about 1.9 mm before the power (Amphenol, difference of the two minimum overlaps, so tolerances may take some of it): 0.95 ms at 2 m/s, 1.9 ms at 1 m/s, both assumed. The FETs need about 0.5 ms (by hand).
+- **Latch:** a switch in the pack, gold contacts, closed only when really latched, two wires to `J6`. **Its first movement opens the switch while the bolts still hold; at least 100 ms before the power contacts part** (the board needs 30 to 64 ms). rose has about 15 × 8 × 8 mm for it near the upper bolts.
+- **No play in the latch:** a switch open for more than 30 ms while walking drops the robot.
+- **The latch still opens only when the robot sits.** The rest is for when somebody gets past it. The pack can't warn a walking robot in time: a sit takes up to 16 s.
 
 **Wear and shaking**
 - 200 matings is Amphenol's figure for this family. What wears is the gold on both halves; after that the resistance rises and the contact gets warm. Everyday charging goes over its own socket, so only swaps count.
