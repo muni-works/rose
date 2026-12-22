@@ -16,6 +16,7 @@ rose's shoulder without the base (part 1).
 |---|---|
 | **The new end-stop range (limp swing back to −145°) while the robot hangs in its support** | rose has placed the lifting eyes and straps and checked that the arm clears them. The arm may touch the straps |
 | **J1 above +60° or faster than 1.5 rad/s** | the end-stop spring is fitted (section 4, step 0) |
+| **J1 above +90°, the robot leaning more than 20°, or more than 0.35 kg in the hand,** with the spring fitted | the first tests are done and the coordinator changes the rule ([why](../study/arm-range/README.md#narrow-shoulder-where-the-end-stops-go)). **Coordinator's rule, 2026-12-22.** J2's 60° limit doesn't protect J1's stop |
 | **Sitting down with the arms further forward than 30°, or with anything in the hands** | the coordinator changes the rule ([MINI-POWER.md](MINI-POWER.md#when-the-robot-sits-down-at-once)) |
 | **J2 more than 5° inward** (toward the body) | never: at 10° the arm touches the cover of J1's spring. **Once J2's [own stop](../study/mini-j1-stop/HIDDEN.md#j2s-own-stop) is fitted, the software limit is −4°** |
 | **An arm more than 60° outward (J2 below −60°), also not in the support** | the arm is strong enough for a limp fall from there ([what that costs](../study/mini-j1-stop/HIDDEN.md#what-a-stronger-arm-would-cost)). **Coordinator's rule for the first tests, 2026-12-22** |
@@ -109,7 +110,7 @@ Thread locker (Loctite 243) on every screw into a motor.
 2. **Rated payload.** On rose, after the gripper: 0.35 kg with the elbow bent, 0 kg straight out for long, and 0.35 kg straight out for 1 minute at most. On a desk J4 limits it to 1.20 kg at the bare flange, or 0.35 to 0.4 kg after the gripper. A stronger J4 is costed in [MINI-READINESS.md](MINI-READINESS.md), not designed.
 3. **Part 5's J7 end**: SendCutSend has to confirm holes that close beside a narrow bend.
 4. **Shoulder on rose.** The turret is 103 mm wide over the cheeks in the sketch, up from 93.
-5. **Joint limits** in software: J3 about −190° to +90° for the cable. J2 between −60 and −4° on rose, at 2.5 rad/s, for the first tests ([why](../study/mini-j1-stop/HIDDEN.md#j2s-own-stop)). J1 stays at 8.5 N·m and 2.5 rad/s ([MINI-POWER.md](MINI-POWER.md)). J1 also needs a **soft end stop**: a limp fall into a rigid one bends part 4.
+5. **Joint limits** in software: J3 about −190° to +90° for the cable. J2 between −60 and −4° on rose, at 2.5 rad/s, for the first tests ([why](../study/mini-j1-stop/HIDDEN.md#j2s-own-stop)). J1 goes no higher than +90° in the first tests, **as a limit in nerv's program, not only on paper** (coordinator, 2026-12-22), and stays at 8.5 N·m and 2.5 rad/s ([MINI-POWER.md](MINI-POWER.md)). Until its spring is fitted: +60° and 1.5 rad/s. J1 also needs a **soft end stop**: a limp fall into a rigid one bends part 4.
 6. **Cable thickness, loops and plug size.** The cable is drawn 5 mm thick, but needs about **7.5 mm** with its sleeve. The shell opening near the elbow has to grow with it. Loop lengths aren't drawn (about 25 mm inside bend radius), and the plug size is a guess.
 7. **Shells** need styling and a turret opening.
 
