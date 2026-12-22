@@ -266,7 +266,7 @@ Every limit made for the old cells, from the library on main. **All new values a
   - **Not covered: a fall that breaks the tunnel and tears the coil at the same time.** The drop test has to show that the tunnel stays tight. If it can't, the Coordinator decides about what's left.
 - **A RobStride as nod motor, 46 × 44 mm, case about 28 mm under the cell (skul's question, 2026-12-22, hart's answer on paper):** **28 mm are the plan. audit agrees on paper (2026-12-22, by reading), with the four conditions and five points more.** It lifts nothing: no cell goes in before the tests. If the motor or its place changes, this yes is gone. The four together: tight steel floor, current limit outside the motor, temperature switch on the case, heat test before any cell.
   - **audit's five points:**
-    1. **A number for the current limit,** or nothing can be tested. Just above the most the motor needs for nodding, latching, off until a person has looked. gryp's figures for the RS05 at 48 V (2026-12-22, by hand from its manual, not measured, without the motor's own electronics and idle losses):
+    1. **A number for the current limit,** or nothing can be tested. Just above the most the motor needs for nodding, latching, off until a person has looked. **The numbers aren't fixed yet: a corrected figure for a stuck motor is coming from gryp.** gryp's figures for the RS05 at 48 V (2026-12-22, by hand from its manual, not measured, without the motor's own electronics and idle losses):
 
        | | power | for |
        |---|---|---|
@@ -903,6 +903,8 @@ Conditions and pass marks: [`GAS_TEST.md`](GAS_TEST.md) (in #36) and 6b. Cheapes
       | 3.4 cm², as drawn now | 0.3 bar, over audit's mark | 0.6 bar |
 
     - **The Coordinator would rather spend on the way out than on a stronger floor:** a smoother way lowers everything behind it too. skul gives the cost of both.
+    - **skul's answer (2026-12-22, by hand): both. Everything built for 0.6 bar, and a smooth way.** Smooth brings the four places to act like about 4 cm², so about 0.23 bar instead of 0.3, **still a little over audit's 0.2.** 6 cm² needs a bigger head. 0.6 bar then holds 2.6 times that. Cost: 1.0 mm of steel with beads, half a millimetre of height, about 100 g more in all. Seams and glands are the harder part. Floor and way stay in both versions of the head.
+    - **Hot steel (hart, by hand):** the highest pressure lasts under a second, and 1 mm of steel warms by about 20 K per second in 700 °C gas, about 80 where the jet hits. **Plan: 300 °C everywhere at full pressure, 600 °C in front of the cell's ends for 30 s with hardly any pressure.** At 300 °C stainless steel has roughly 60 % of its cold strength, a figure to be looked up. So 0.6 bar hot is about 1 bar in a cold pressure test, and by thickness alone 1.1 mm; the beads have to bring the rest.
     - **Test with air, no cell needed (audit):** the covered head, pressure at the cell's place against flow.
     - Floor: By thickness alone, cold (skul for 0.4 bar, the same rule for 0.6): 0.7 mm of stainless steel for 0.4 bar, about 0.9 for 0.6, instead of 0.5. **Hot steel is weaker and that isn't in it,** so more or beads. "Our estimate is cautious" doesn't count as margin.
     - **Only a measured flow replaces this estimate:** line C in [`SINGLE_CELL_LAB.md`](SINGLE_CELL_LAB.md).
