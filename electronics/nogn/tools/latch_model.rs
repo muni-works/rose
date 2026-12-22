@@ -1,0 +1,120 @@
+//! Shutdown latch: behaviour model and tests. This is the rule set a logic chip has to match, not the chip's own design.
+//! Run: rustc -O -o /tmp/latch_model tools/latch_model.rs && /tmp/latch_model
+//! Prints the truth table, the restart rules and what each stuck input does. Exits 1 if a rule fails.
+
+const DT: f64 = 0.05; // s
+const ABSENT: f64 = 1.0; // a supply must be gone this long before its return counts
+const FAN_T: f64 = 45.0; // no fan edge for this long = stopped (never under 40 s with tolerance)
+const HOLD: f64 = 30.0; // latch memory without power (100 uF, 5 uA, 3.3 V to 1.8 V: 30 s)
+
+#[derive(Clone, Copy, Default, Debug)]
+struct In { v48: bool, pack: bool, hot: bool, low: bool, sdreq_n: bool, good: bool, fan: bool }
+const NAMES: [&str; 7] = ["V48_OK", "PACK_OK", "HOT", "LOW", "SDREQ_N", "MOD_GOOD", "FAN edges"];
+impl In { fn stick(&mut self, i: usize, v: bool) {
+    *[&mut self.v48, &mut self.pack, &mut self.hot, &mut self.low, &mut self.sdreq_n, &mut self.good, &mut self.fan][i] = v } }
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Why { None, Request, Heat, Fan, Empty }
+
+/// Chip state. `heats` counts heat stops in a row.
+struct Chip { off: bool, why: Why, ran: bool, heats: u8, gone48: f64, gonep: f64, armed: bool, nofan: f64, lastfan: bool }
+impl Chip {
+    fn new() -> Self { Chip { off: false, why: Why::None, ran: false, heats: 0, gone48: 0.0, gonep: 0.0, armed: false, nofan: 0.0, lastfan: false } }
+    /// Priority of causes: heat, empty, fan, request.
+    fn cause(i: &In, fan_dead: bool) -> Why {
+        if i.hot { Why::Heat } else if i.low { Why::Empty } else if i.good && fan_dead { Why::Fan } else if i.good && !i.sdreq_n { Why::Request } else { Why::None } }
+    /// Returns (RUN, REPORT).
+    fn step(&mut self, i: In) -> (bool, bool) {
+        let back48 = i.v48 && self.gone48 >= ABSENT; let backp = i.pack && self.gonep >= ABSENT;
+        self.gone48 = if i.v48 { 0.0 } else { self.gone48 + DT }; self.gonep = if i.pack { 0.0 } else { self.gonep + DT };
+        if i.fan != self.lastfan || !i.good { self.nofan = 0.0 } else { self.nofan += DT } self.lastfan = i.fan;
+        if backp { self.heats = 0 } // a person pressed the pack's button
+        if self.off {
+            if back48 || backp { self.armed = true } // remembered until it is cool and charged enough
+            if self.armed && !i.hot && !i.low { self.off = false; self.armed = false; self.ran = false; self.why = Why::None }
+        } else if self.ran {
+            let c = Self::cause(&i, self.nofan >= FAN_T);
+            if c != Why::None {
+                if c == Why::Heat { self.heats = (self.heats + 1).min(2) }
+                if c == Why::Request && self.heats < 2 { self.heats = 0 }
+                self.off = true; self.why = c; self.armed = false;
+            }
+        }
+        let run = !self.off && !i.hot && !i.low; // before the first start hot or low only waits
+        self.ran |= run; (run, self.heats >= 2)
+    }
+}
+
+/// The board around the chip. The temperature cut is a separate part in series with RUN.
+struct World { v48: bool, pack: bool, temp: f64, vsys_low: bool, fan_ok: bool, want_off: bool,
+    chip: Option<Chip>, unpowered: f64, hot: bool, up: f64, on: bool, report: bool, stick: Option<(usize, bool)>, t: f64, starts: u32, bad: u32 }
+impl World {
+    fn new() -> Self { World { v48: false, pack: false, temp: 35.0, vsys_low: false, fan_ok: true, want_off: false, chip: None, unpowered: 1e9, hot: false,
+        up: 0.0, on: false, report: false, stick: None, t: 0.0, starts: 0, bad: 0 } }
+    fn run(&mut self, secs: f64) -> &mut Self { for _ in 0..(secs / DT).round() as usize { self.tick() } self }
+    fn tick(&mut self) {
+        self.t += DT; let p = self.v48 || self.pack;
+        if self.temp >= 60.0 { self.hot = true } else if self.temp <= 50.0 { self.hot = false } // 60 C cut, 50 C restart (skul to confirm)
+        self.unpowered = if p { 0.0 } else { self.unpowered + DT };
+        if self.unpowered > HOLD { self.chip = None } else if p && self.chip.is_none() { self.chip = Some(Chip::new()) }
+        let good = self.up > 0.05;
+        let mut i = In { v48: self.v48, pack: self.pack, hot: self.hot, low: self.vsys_low && !self.v48, good,
+            sdreq_n: !(self.want_off && self.up > 5.0), fan: self.fan_ok && self.on && (self.t / DT) as u64 % 2 == 0 };
+        if let Some((k, v)) = self.stick { i.stick(k, v) }
+        let (run, rep) = self.chip.as_mut().map_or((false, false), |c| c.step(i)); self.report = rep;
+        let on = run && !self.hot && p; // the separate cut
+        if on && !self.on { self.starts += 1 }
+        self.up = if on { self.up + DT } else { 0.0 }; self.on = on;
+        if on && self.temp >= 60.0 { self.bad += 1 }
+    }
+}
+
+fn main() {
+    let mut fails = 0;
+    let mut ok = |name: &str, pass: bool| { println!("{} {}", if pass { "ok  " } else { "FAIL" }, name); if !pass { fails += 1 } };
+    println!("## Truth table: chip running, supplies present\n\nHOT LOW FAN_DEAD GOOD SDREQ_N -> action");
+    for n in 0..32u8 { let b = |k: u8| n >> k & 1 == 1; let i = In { hot: b(4), low: b(3), good: b(1), sdreq_n: b(0), ..In::default() };
+        let c = Chip::cause(&i, b(2)); println!(" {}   {}     {}      {}      {}    -> {}", b(4) as u8, b(3) as u8, b(2) as u8, b(1) as u8, b(0) as u8, if c == Why::None { "run".into() } else { format!("off, {:?}", c) }); }
+
+    println!("\n## Rules");
+    let mut w = World::new(); w.pack = true; w.run(10.0); ok("first power-up on the pack starts", w.on);
+    let mut w = World::new(); w.v48 = true; w.run(10.0); ok("first power-up on 48 V starts", w.on);
+    w.want_off = true; w.run(10.0); ok("clean shutdown turns off", !w.on); w.want_off = false; w.run(600.0); ok("and stays off for 10 min", !w.on);
+    w.v48 = false; w.run(0.5); w.v48 = true; w.run(5.0); ok("48 V gone 0.5 s: stays off", !w.on);
+    w.v48 = false; w.run(1.2); w.v48 = true; w.run(5.0); ok("48 V gone 1.2 s: starts", w.on);
+    let mut w = World::new(); w.v48 = true; w.pack = true; w.run(10.0); w.want_off = true; w.run(10.0); w.want_off = false; w.pack = false; w.run(2.0); w.pack = true; w.run(5.0);
+    ok("pack switched on again: starts", w.on);
+    w.want_off = true; w.run(10.0); w.want_off = false; w.v48 = false; w.run(60.0); ok("off, then 48 V removed with pack in: stays off", !w.on);
+
+    let mut w = World::new(); w.temp = 65.0; w.v48 = true; w.run(60.0); ok("power-up while hot: waits", !w.on); w.temp = 55.0; w.run(60.0); ok("still waits at 55 C", !w.on);
+    w.temp = 45.0; w.run(5.0); ok("starts below the restart level", w.on);
+    w.temp = 61.0; w.run(1.0); ok("heat stop", !w.on); w.temp = 40.0; w.run(600.0); ok("cooling alone doesn't restart it", !w.on);
+    w.temp = 55.0; w.hot = true; w.v48 = false; w.run(2.0); w.v48 = true; w.run(5.0); ok("48 V back while hot: waits", !w.on);
+    w.temp = 40.0; w.run(5.0); ok("then starts once cool", w.on); ok("no report mode after one heat stop", !w.report);
+    w.temp = 61.0; w.run(1.0); w.temp = 40.0; w.v48 = false; w.run(5.0); w.v48 = true; w.run(5.0); ok("second heat stop in a row: starts in report mode", w.on && w.report);
+    w.want_off = true; w.run(10.0); w.want_off = false; w.v48 = false; w.run(5.0); w.v48 = true; w.run(5.0); ok("report mode survives a 48 V cycle of 5 s", w.report);
+    w.v48 = false; w.run(40.0); w.v48 = true; w.run(5.0); ok("KNOWN LIMIT: report mode is lost after 40 s with no supply at all", !w.report);
+    let mut w = World::new(); w.v48 = true; w.pack = true; w.run(10.0); for _ in 0..2 { w.temp = 61.0; w.run(1.0); w.temp = 40.0; w.v48 = false; w.run(2.0); w.v48 = true; w.run(5.0); }
+    let r = w.report; w.pack = false; w.run(2.0); w.pack = true; w.run(1.0); ok("the pack's button clears report mode", r && !w.report);
+    let mut w = World::new(); w.temp = 61.0; w.v48 = true; w.run(5.0); w.v48 = false; w.run(120.0); w.v48 = true; w.run(5.0); ok("hot after a total power loss: waits", !w.on);
+
+    let mut w = World::new(); w.v48 = true; w.run(10.0); w.fan_ok = false; w.run(40.0); ok("fan stopped 40 s: still on", w.on); w.run(6.0); ok("fan stopped 46 s: off", !w.on);
+    let mut w = World::new(); w.pack = true; w.run(10.0); w.vsys_low = true; w.run(1.0); ok("empty pack: off", !w.on); w.vsys_low = false; w.run(60.0); ok("rebound alone doesn't restart it", !w.on);
+    w.v48 = true; w.run(3.0); ok("48 V arriving starts it", w.on);
+    let mut w = World::new(); w.pack = true; w.run(10.0); w.want_off = true; w.run(10.0); w.want_off = false;
+    for _ in 0..200 { w.pack = false; w.run(0.2); w.pack = true; w.run(0.1); } ok("bouncing contact, 200 times 0.2 s: stays off", !w.on);
+    let mut w = World::new(); w.v48 = true; w.run(3600.0); ok("one hour of normal running: one start, no stop", w.on && w.starts == 1);
+
+    println!("\n## One input stuck: what the head does\n\ninput = value | starts on 48 V | clean shutdown holds | heat stop | after cooling, 10 min | dead fan");
+    let mut unsafe_ = 0;
+    for k in 0..7 { for v in [false, true] {
+        let mk = || { let mut w = World::new(); w.stick = Some((k, v)); w.v48 = true; w.run(200.0); w };
+        let w = mk(); let a = w.on; unsafe_ += w.bad;
+        let mut w = mk(); w.want_off = true; w.run(10.0); w.run(60.0); let b = !w.on;
+        let mut w = mk(); w.temp = 65.0; w.run(5.0); let c = !w.on; unsafe_ += w.bad; w.temp = 40.0; w.run(600.0); let d = w.on;
+        let mut w = World::new(); w.stick = Some((k, v)); w.v48 = true; w.run(10.0); w.fan_ok = false; w.run(60.0); let e = !w.on;
+        println!("{} = {} | {} | {} | {} | {} | {}", NAMES[k], v as u8, if a { "yes" } else { "no" }, if b { "yes" } else { "NO" }, if c { "off" } else { "ON" }, if d { "RESTARTS" } else { "stays off" }, if e { "off" } else { "STAYS ON" });
+    } }
+    ok("no stuck input keeps the head on at 60 C (the separate cut does this)", unsafe_ == 0);
+    println!("\n{} failed", fails); if fails > 0 { std::process::exit(1) }
+}
