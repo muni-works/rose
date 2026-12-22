@@ -67,7 +67,7 @@ Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LV
 
 **Contact 1 and contact 2 both shorted make the button useless.** That's why the press test is required.
 
-**nerv's 5 V faults** (nerv's commit 51fb01c0, calculated, not measured). **audit hasn't confirmed them yet. This blocks drawing.** The full table is in nerv's FIRMWARE.md. **With a USB cable plugged into nerv, a lost 5 V doesn't stop the robot,** because the board keeps running on USB (audit). Pressing the button still opens both contacts.
+**nerv's 5 V faults** (nerv's commit 51fb01c0, calculated, not measured). **audit hasn't confirmed them yet. This blocks drawing.** The full table is in nerv's FIRMWARE.md. **With a USB cable plugged into nerv, a lost 5 V doesn't stop the robot,** because the board keeps running on USB (audit). Pressing the button still opens both contacts. **Decided:** nerv refuses to arm while USB power is present. Plugged in while running: warning and controlled sit. nerv has yet to confirm that it can detect USB.
 
 | 5 V supply | Without pressing | Button pressed |
 |---|---|---|

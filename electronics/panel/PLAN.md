@@ -41,6 +41,8 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | Fault | red, blink count gives the reason | three beeps |
 | No contact with nerv | red, one short flash every 2 s | none |
 
+**USB cable plugged into nerv:** no arming, and the reason must be clear (decided). The panel has no display, so it gets its own code: **red, 2 blinks, pause** (proposed). A printed label beside the light lists the codes in words, "2 = USB cable plugged in". The head also says it aloud, once its speaker works.
+
 Every state has its own pattern, so nobody has to tell colours apart. Brightness and look go to Cam as a picture.
 
 **Next to the button:** "PRESSING THIS WHILE THE ROBOT RUNS CAN STOP IT AT ONCE. IT DROPS."
@@ -111,6 +113,7 @@ Agreed with the coordinator. None of it is written yet.
 
 **Mine**
 - [ ] Button type
+- [ ] List of all blink codes with nerv, for the printed label
 - [ ] 3.3 V regulator with a current limit of at most 150 mA
 - [ ] The fan chip's highest supply voltage, and whether it pulls the bus or the fan's control wire down when it has no supply
 - [ ] Temperature sensor type, within 1 C with its lead and self-heating
