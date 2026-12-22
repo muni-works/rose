@@ -10,11 +10,11 @@
 | Item | Value | Why |
 |---|---|---|
 | Fuse | **OPEN, see "F1" below.** Fitted today: Littelfuse `0456040.DR`, 40 A, 72 V, very fast, 600 A at 60 V DC | Last-resort backup only; the hot-swap limits first. Slow-blow is not needed: inrush is about 1 A |
-| Hot-swap limit (`U2`, TPS48111) | **30 A continuous circuit-breaker, 50 A trip after 0.5 s** | XT90 rating, and lets hart's 50 A peaks through |
-| Inrush | **Pre-charge through `Q4` and `R10` (47 Ω), then `Q2`/`Q3` turn on with almost no voltage across them** | At most 48 V / 47 Ω ≈ 1 A. `Q2`/`Q3` must never start the bus linearly: at 48 V the IPT015N10N5 is only good for about 1 A for 10 ms (datasheet SOA, 25 °C case), so the old "1 A for 50 ms in the FET" is outside its limits. Ports start one by one behind their own eFuses |
+| Hot-swap limit (`U2`, TPS48111) | **About 32 A after 0.69 s (0.44 s at the low end), 80 A (70-90 A) at once** | Mini: rose's worst stumble is 64 A for 0.3 s at 36 V. Keeping below the pack's own limits is firmware (`FIRMWARE.md`, "Pack limits") |
+| Inrush | **Pre-charge through `Q4` and `R10` (100 Ω), one ~50 ms pulse per ~10 s (`U34`), then `Q2`/`Q3` turn on with almost no voltage across them** | At most about 0.5 A. `Q2`/`Q3` must never start the bus linearly: at 48 V the IPT015N10N5 is only good for about 1 A for 10 ms (datasheet SOA, 25 °C case), so the old "1 A for 50 ms in the FET" is outside its limits. Ports start one by one behind their own eFuses |
 | UV | **28.9 V on / 27.2 V off** (R11 470k, R12 20.0k). Worst case 27.9-30.0 V on, 26.4-28.2 V off (1 % parts, SLUSEE5E limits) | Below hart's 30.4 V trip |
 | Logic start | **29.5 V on / 27.5 V off** (R20 100k, R21 5.36k). Worst case 28.0-31.0 V on, 26.0-28.8 V off (1 % parts, LM5164 limits) | Holds the logic off until the bus is nearly charged |
-| OV | **None.** The TPS48111 has no OV pin | See "Regen" below: nothing on nerv holds the bus down |
+| Voltage too high | **Arming blocked above 51.8 V (51.2-52.4 V). Head port off above 54.8 V (54.1-55.4 V)** (`U37`, `U38`) | Read on the pack side, so regen can't trigger it |
 | TVS | **SMBJ58A** (64.4 V min breakdown) | Doesn't conduct in the brake band. Check the clamp (93.6 V) against every 48 V part's abs max: TPS48111 100 V, INA228 85 V (**fails, needs a series R / zener on its VBUS pin**), LM5155 / TPS23881 TBD |
 
 ## Rev A3: input shunt RS1 = 1 mΩ (Cam OK 2026-12-22)
@@ -39,7 +39,7 @@ Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:**
 
 | Port | Continuous | Peak (blanked) | Hard trip | Inrush |
 |---|---|---|---|---|
-| 1-4 | **10 A** | 20 A for ≤ 200 ms | 30 A instant | ~110 µF at 0.5 A → ~11 ms |
+| 1-4 | **10 A** average, 17 A for 1 s | 35 A for 0.3 s; above 20 A it opens after 0.48 s (0.31 s at the low end) | 44 A (39-50 A) instant | ~110 µF at 0.5 A → ~11 ms |
 | 5 (neck) | **3 A** | 3.7 A typ for ≥ 0.14 s | 8 A instant | nogn's own eFuse |
 
 - The limb numbers match torc's chain rating.
@@ -49,6 +49,7 @@ Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:**
   - Room for 250 mV of ground lift in the head: 1.23 V and 1.78 V.
   - `R101`/`R102` bleed the output below 10 V in about 100 ms and let the MCU check that it is really off before each enable.
 - Shunt: 2 mΩ on ports 1-4 (0.2 W at 10 A), 25 mΩ on port 5 (0.23 W at 3 A).
+- **Heat at the new limb trip (estimated):** a 50 A overload for 0.7 s warms each port FET by about 60 K. 35 A for 0.3 s puts under 1 % of the heat into the XT30 contacts that Amass allows at 30 A for a minute. Both are on the bench list.
 - Sum: 4×10 + 3 = 43 A worst case, above the 30 A input limit. The firmware must budget, and the input breaker is the backstop.
 
 ## F1: 0456040.DR is not good enough (open)
@@ -59,13 +60,18 @@ Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:**
 
 ## FET heat above 30 A
 - **Q2/Q3:** with the worst mismatch, 62 % of the current goes through one FET. At 40 A that is about 25 A and 1.6 W, roughly 125 °C at 60 °C ambient (limit 175 °C). Calculated with 40 K/W, not measured.
-- **Q1 carries the whole input current alone** and would overheat at a steady 40 A. It is protected because the input breaker opens after about 0.48 s above about 32 A. Don't raise that trip without changing Q1.
+- **Q1 carries the whole input current alone** and would overheat at a steady 40 A. It is protected because the input breaker opens after about 0.69 s above about 32 A. Don't raise that trip without changing Q1.
 
-## Regen: nothing on nerv catches it (OPEN, safety)
-- **There is no brake on nerv**, in hardware or firmware.
-- **Regen can't reach the pack either.** Q1 with the LM5050-1 is an ideal diode, so it blocks current from VIN back to VIN_F, whether or not hart's charge FETs are on. Any braking power the robot itself doesn't use raises VBUS48.
-- What limits VBUS48 today: torc's own brake (needs its firmware) and `D3`, an SMBJ58A. D3 starts to conduct at 64.4-71.2 V and can clamp as high as 93.6 V. It is a 600 W, 1 ms pulse part, good for roughly 1 J, not for a braking leg.
-- This needs a decision before the board is ordered: a hardware brake on VBUS48, or an input that lets current back into the pack, or both.
+## Regen: a separate brake board (not designed yet)
+**Until that board exists, nothing catches regen.** The input diode keeps it out of the pack. All values here are for the mini, calculated.
+
+- **nerv's part, in `nerv.loon`:** each limb and the neck motors feed the brake bus through their own 100 V diode (`D51`-`D54`, `D56`), ahead of the port switch. A cut port still has the brake.
+- **Levels:** on at 53.2 V +/-1.2 % (52.56-53.84 V), off about 0.6 V lower. torc: 56.4 / 57.5 / 58.1 V, valid only while the brake works.
+- **Two channels, 3.3 ohm each.** One channel holds 779 W in the worst case, both 1,559 W. rose's design peak is 750 W, a fall onto both arms about 760 W.
+- **Precharge:** `D50` with 2 x 4.7k from the pack side. A shorted brake bus takes about 0.54 W in each 2 W resistor, for as long as it lasts.
+- **Clamps:** `D61`-`D66` on every port output. When a port opens into a short, its output swings to about -60 V without one, and the TPS48111's SRC pin takes -30 V (multisim). Final values come from multisim.
+
+For the full body (own design later): 1.2 ohm per channel holds 2,144 W, both 4,287 W, against 3,000 W design and 3,700 W in a fall.
 
 ## PoE PSE
 - **Budget:** boost to 54 V at ~95 W out (90 W PSE + margin), ~2 A. At 36 V in, that's ~2.8 A from the pack.

@@ -1,3 +1,12 @@
+**2026-12-22: nerv for the mini, 85 x 66 mm. Placed, NOT routed, NOT orderable.** Picture: `renders/nerv_mini_placement.png`.
+- `nerv.loon` holds the new circuit and placement. **The schematic, board, BOM and fab files in this folder are still the old 85 x 56 mm ones** and are do-not-order.
+- New: a plug, diodes and precharge for a separate brake board; head supply on its own fuse, diode and second switch; neck motor port; arming blocked above about 51.8 V or without a healthy brake board; ports held about 200 ms through an MCU reset.
+- KiCad 10.0.9 on the placed board: 0 shorts, 0 overlaps, 436 parts all present. 6 starved thermals and 499+ unconnected remain, because nothing is routed. That the signals can be routed is **not shown yet**.
+- `J1`, `J15` and `J4` moved 10 mm with the battery edge. `H1`-`H4` and `J7` haven't moved, so klik still fits.
+- Open: brake board not designed; F1's data sheet; second controller for a hung MCU has reserved space only.
+
+---
+
 **2026-12-22: rev A3 (JLC-stock build). Layout and fab files regenerated; NOT orderable.**
 - **Blocker, also in A2:** high-current nets are joined by ~0.11 mm tracks, including the 30 A input `F1` → `Q1`. Measured table in `fab/FAB_README.md`. Needs a power-copper pass.
 - ERC 0 errors, DRC 0 errors / 0 unconnected on a KiCad refill, parity and BOM/CPL clean.
