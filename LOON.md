@@ -110,6 +110,7 @@ The order package records the result of each check, the sampling spacing, the sh
 
 - **These are upper bounds, never targets.** Less is always better where it costs nothing.
 - **They are about pain, not injury.** The 40 N come from one study: 109 adults had a finger clamped in a car window until they said stop. On average that was 43 N (spread 20) at the middle joint of the index finger and 37 N (spread 18) at the front joint. [Hohendorff and others, 2011](https://wbldb.lievers.net/10023916.html), J. Biomech. 44(11), 2158. Only the summary was read.
+- **The study clamped a finger that was already in the gap. It says nothing about a moving part that strikes a hand.** A clutch limits the motor, not the moving part, so its speed near people needs a limit of its own.
 - **No standard we found gives a number for children.** The study says thinner fingers stand less. The 20 N are our choice, about the average minus the spread. Limits for trained adults at work don't count here.
 - **Pressure counts too.** Every edge that can squeeze has a radius of at least 5 mm or a soft cover. That's a judgement, not from a source.
 
@@ -118,8 +119,6 @@ The order package records the result of each check, the sampling spacing, the sh
 **The mini's nod axis is locked by default** (coordinator, 2026-12-22). A person enables nodding on purpose, for one session. It falls back to locked at every power-up, after any stop and after every head swap. With a child in the room it stays locked, full stop, until there is a neck that's safe for a child's hand. It must not depend on somebody remembering to lock it, nor on the robot recognising a child: that's a program, and a program is not a guard. While locked, the head can't sag onto a finger. How it's locked is still open.
 
 A clutch or a motor limit isn't made weaker instead, if that makes a part swing further in a stumble. First case: the mini's head keeps its 1.8 N·m nod clutch, and the squeeze spot under the chin goes.
-
-A clutch limits the motor, not the moving part. So its speed near people needs a limit of its own.
 
 ## Before a board can be ordered
 
