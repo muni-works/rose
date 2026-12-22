@@ -676,7 +676,7 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
     | in the middle of a step | no path works, only the overhead support helps |
 
     **Until then: hold, only under the overhead support** (audit 2026-12-22, *not written*). nerv ignores the head, holds the last angles it **measured itself**, alarm at once. Own readings not valid: switch off straight away.
-    **At most 60 s,** earlier at a motor's heat limit or the pack's lower limit. A person pulls the support tight, then switches off, from outside the 1.5 m. Nobody reaches in. **Nobody comes: nerv switches the motors off after 60 s and the robot drops into the support,** so before the first walk the support is set and tested to catch it. No support, no walk.
+    **At most 60 s,** earlier at a motor's heat limit or the pack's lower limit. A person pulls the support tight, then switches off, from outside the 1.5 m. Nobody reaches in. **Nobody comes: nerv switches the motors off after 60 s and the robot drops into the support,** so before the first walk the support is set and tested to catch it. Setting and drop test: rose's `SUPPORT.md` on #192, pass marks still need audit's yes. No support, no walk.
   - **Motors off 0.4 s after the last row,** so 8.8 s in all, once the sitting proof below has passed. Roll, yaw, waist, arms and stiffness as before, with their old times.
   - **Stored as data, not in the program:** path, times, gains and the end stops it was made for, with version and checksum. nerv compares the body's stops with its own setting. Checksum wrong, or path and body don't match: no arming.
   - **Only for the narrow body with the hip stop at 95°.** The last row is 1° before each stop.
