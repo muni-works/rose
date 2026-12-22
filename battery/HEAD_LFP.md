@@ -162,7 +162,7 @@ Every limit made for the old cells, from the library on main. **All new values a
   - `Q1` blocks it, 40 V type. The AFE opens it at 3.69 V per cell without our program. If `Q1` is shorted, `U2` blows `F5` at 3.85 V. **None of the three needs nogn's board or a program.**
   - Program hung: both switches open, by the heartbeat within 0.6 s (drawn, not simulated), by the AFE after 5 s.
 - **"May charge" line:** 0 V off, **about 0.7 V for 0.3 A,** about 2.5 V for 1 A (nogn's levels, 31 kΩ to ground on their side; stuck at 3.3 V gives 1.3 A). It comes from our 3.3 V through a switch that only the living heartbeat holds closed. Dead pack, hung program, cut wire: off. The program takes it down under 0 and over 45 °C, by our sensors at the cells.
-- **Charger's current setting failed (nogn): 0.9 A instead of 0.3, or 1.3 instead of 1.** The program sees it: it knows what it asked for and measures through the 2 mΩ shunt. **More than 0.5 A when it asked for 0.3, or more than 1.2 A at 1 A, for 5 s: line off, charge switch open, stays off until a person looks.** The AFE alone doesn't see it, its lowest charge-current limit is about 2 A here. It does stop charging under 0 °C and at 3.69 V per cell by itself.
+- **Charger's current setting failed (nogn): 0.9 A instead of 0.3, or 1.3 instead of 1.** The program sees it: it knows what it asked for and measures through the 2 mΩ shunt. **More than 0.5 A when it asked for 0.3, or more than 1.2 A at 1 A, for 5 s: line off, charge switch open, stays off until a person looks.** The AFE alone doesn't see it, its lowest charge-current limit is about 2 A here. nogn's input switch alone would let up to 1.85 A through at 7.5 V (their audit); nogn sets it lower, so that no more than 1.5 A reaches the pack, the cell sheet's recommended charge current. It does stop charging under 0 °C and at 3.69 V per cell by itself.
 - **"Fully off", also with a hung program (nogn's proposal, accepted):** the button held for 2 s drives `RST_SHUT`. After 1 s more the AFE opens the switches and cuts our 3.3 V (TI SLUSE13B, 12.6).
   - The button may only give `TS2` a short pulse, and bouncing on release mustn't wake it. `LD` has to be under about 0.8 V, so the body goes off first.
   - **Its light needs no program:** an LED from 3.3 V to the button's line. Lit while somebody holds the button, dark when the 3.3 V are gone. Text: "Hold until the light goes out."
@@ -299,13 +299,13 @@ A sensor that's broken or unplugged reads out of range. That's a fault with a me
 | when | who | what |
 |---|---|---|
 | 0 | our board | the gas wire goes to "gas" |
-| at once | nogn | switches everything off, straight from the wire: fan, `U37`, amplifiers. Pulls a seat wire to ground |
+| at once | nogn | straight from the wire: fan off, a seat wire to ground. `U37` sends "gas" on CAN, the rest of the head goes off about 0.3 s later |
 | a few ms later | nerv | its hardware switches the head's 48 V and the neck motors off (3.3 ms, nerv confirms), so the neck coil is dead too. **By CAN as a second way, within 0.2 s.** It stays off across a restart, until a person confirms |
-| 0.5 s | our board | opens both switches, without current by then |
+| 0.5 s, not earlier | our board | opens both switches, without current by then |
 | after that | nerv | **stops walking, arms down, sits down where it is.** The chest pack is fine, so there's time: nerv's own hardware timer cuts the limbs after 60 s. *Proposed by nerv, I agree:* the body's blowers go off too, so they don't spread the gas |
 | at once | nerv or body | "keep away": **the head is dark and silent by then, so light or sound has to come from the body.** nerv drives the panel's light and beeper by itself, no text. The pattern is for nerv and kore to agree. Dark if the chest pack fails too |
 
-**The wire: one more in the pack's lead, four levels (nogn's idea, my order of the levels, not agreed yet)**
+**The wire: one more in the pack's lead, four levels (agreed with nogn)**
 
 | level | meaning | how our board makes it |
 |---|---|---|
@@ -314,7 +314,7 @@ A sensor that's broken or unplugged reads out of range. That's a fault with a me
 | **about 2.2 V** | **gas** | pin A low, pin B high |
 | 3.3 V | maybe: fan off for 30 s at most (nogn's fan timer allows no more) | both high |
 
-- Two processor pins, two resistors of 1 to 2. **From "fine" to "gas" both pins have to change,** so one stuck pin or a short to 3.3 V gives "maybe" at worst, never "gas". nogn's proposal had "gas" at 3.3 V, where one stuck pin would do it.
+- Two processor pins, `A` through 6.8 kΩ, `B` through 3.3 kΩ. With nogn's 100 kΩ to ground: 1.06 and 2.17 V. Their limits: 0.45, 1.6 and 2.75 V. Contact 7 of the lead. **From "fine" to "gas" both pins have to change,** so one stuck pin or a short to 3.3 V gives "maybe" at worst, never "gas". nogn's proposal had "gas" at 3.3 V, where one stuck pin would do it.
 - **Both pins get their supply through the heartbeat's switch,** so a hung program reads as "pack dead", not as "fine" for ever.
 - "Gas" needs three readings in a row, 0.1 s apart. So about 0.3 s on top of the sensor's own second. nogn's side ignores anything under 10 ms, because the change passes through another level.
 - "Maybe" followed by "pack dead" within 1 s counts as "gas": the cell may have killed our board.
