@@ -60,6 +60,7 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
    **Before enabling any motor, at every start, set its CAN timeout and read it back** ([MOTOR-TIMEOUT.md](MOTOR-TIMEOUT.md)). The arm falls when it fires, so keep a rest under it.
    **Set each motor's torque limit and read it back the same way,** and do the current tests before the arm shares a port ([MINI-POWER.md](MINI-POWER.md)).
    **Keep-clear circle for all bench work and first tests: nobody within 1 m of J1 while a motor is enabled or the arm is propped up.** A limp arm hanging from J1 swings back up several times off its end stop. It reaches 0.47 m with the gripper; the rest is margin (E).
+   **With the arm on rose, keep 1.5 m from the robot's feet instead:** the arm swings out without warning when the robot sits down at once ([MINI-POWER.md](MINI-POWER.md)).
 1. On the bench: one part 3 onto the front of each J2 motor, centred on its ring, with 3 mm pins in the three plain holes.
 2. Bring the two halves together around J3 and screw both onto J3's front. J2's backs end up 2 mm apart.
 3. Spacer and part 4 onto J3's output, **before J4 goes on**.
