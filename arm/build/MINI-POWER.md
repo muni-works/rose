@@ -44,12 +44,38 @@ Do this at every start, whatever the bench says about power-off.
 
 **Not written yet:** neither `measure/robstride.py` nor any controller sets these limits or watches the average.
 
+## Holding limits and the low-torque pose
+For the controller, when the current has to come down or the arm is jammed (coordinator, 2026-12-22): lower the limits to the ones below, then move slowly to the pose. If the arm doesn't move, hold and report.
+**Calculated, not measured.**
+
+| joint | needed for 0.35 kg, worst pose | **holding limit, each motor** | low-torque pose |
+|---|---:|---:|---:|
+| J1 | 6.3 N·m | **8.5** | 0° |
+| J2, two motors | 3.2 | **4.5** | **−20°** |
+| J3 | 2.8 | **4** | 0° |
+| J4 | 2.8 | **4** | 0° |
+| J7 | about 0.2 (guess) | **1** | as it is |
+| gripper | about 0.2 | **0.6** | keep holding |
+
+- **Margin:** 1.3 × the load plus 0.3 N·m, for Kt tolerance and friction. Both are guesses. J7's and the gripper's limits are simply set well above their need.
+- **These hold the arm. They aren't enough for fast moves,** and nobody has shown that they are enough to lift from the worst pose.
+- **Current with every motor stalled at them:** about 3.1 A, or 2.2 A with an RS03 at J1.
+- **Angles:** all zeros is the arm straight, at right angles to J1's axis. J1 0° is hanging and + is forward. **J2 negative is away from the body, on both arms.** Check every sign on the real robot first.
+
+**The pose** is the arm hanging straight, 10° outward from vertical, because rose's mini shoulder is drawn tilted down by 10°. It takes about 0.6 N·m at each J2 motor and 0.5 at J4.
+- **Clearance:** about 40 mm to rose's drawn body with the legs straight down, using a 100 to 110 mm thick round envelope for the arm and gripper. That model's chest is about to change, so check it again.
+- **Legs:** a leg rolled 15° outward still clears by about 22 mm. **At about 20° it touches.** Limit the hip roll, or move the arm further out.
+- **If the new shoulder isn't tilted,** the same angles put the arm 20° out. It still clears by about 44 mm, and each J2 motor needs about 1.1 N·m.
+- **Don't use J2 = 0°.** With the tilted shoulder it swings the hand into the hip.
+- **The way there isn't checked.** Move J2 outward first, then lower J1, then straighten J3 and J4. An arm bent across the chest can still hit the body.
+
 ## Bench list
 Do all of these before the arm and the waist ever share a port:
 1. **Limits after power-off:** write `0x700B`, cut the power, restore it, read it back. Each motor type.
 2. **Do the limits hold** in every control mode we use? One motor against a load, commanded past its limit.
-3. **Supply current of one motor** at a few known torques, holding and moving, cold and warm. This replaces the guesses above.
-4. **Supply current of the whole arm** in fast work, in a stall, and jammed against something solid. Log peak, 1 s and 10 s.
+3. **Change the limit while the motor is enabled and loaded.** Does the torque jump or drop out? The manuals don't say.
+4. **Supply current of one motor** at a few known torques, holding and moving, cold and warm. This replaces the guesses above.
+5. **Supply current of the whole arm** in fast work, in a stall, and jammed against something solid. Log peak, 1 s and 10 s.
 
 ## If the arm loses power while holding 0.35 kg
 This applies on any port: how far, how fast and what it can hit is in [MOTOR-TIMEOUT.md](MOTOR-TIMEOUT.md#what-the-arm-does-when-it-fires).
