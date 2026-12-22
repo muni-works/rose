@@ -246,7 +246,9 @@ Every limit made for the old cells, from the library on main. **All new values a
 - **Nod motor and fan under the cells (skul's layout, 2026-12-22, hart's ruling on paper, audit still has to agree):**
   - **Neither without a gas-tight floor between them and the cells.** Near the cells the gas can always burn, so 45 mm of open air wouldn't make a motor safe either. The 45 mm were for the arc at the neck coil and stay there.
   - **A brushless motor doesn't spark in normal use, but it can when a winding, plug or its electronics fail.** A sealed winding alone isn't enough.
-  - **With the floor, 23 mm from the winding to the cell are fine.** Floor: 0.5 mm stainless steel towards the cells, 2 mm mineral board towards the fan, 3 mm of air from steel to cell. 5.5 mm in all.
+  - **With the floor and the two cut-offs below, 23 mm from the winding to the cell are enough.** Without any of the three the motor has to move.
+  - **Against heat, in hardware and not only in a program:** a fuse or current limit of its own in the motor's supply, so that a fault brings at most 130 J more than normal use (26 W for 5 s, for example; all of it in one cell would be about 3 °C). And a temperature switch at the winding for the slow fault that stays under the limit, off at about 100 °C. The head then has to come to rest on its stop without power.
+  - Floor: 0.5 mm stainless steel towards the cells, 2 mm mineral board towards the fan, 3 mm of air from steel to cell. 5.5 mm in all.
   - **Tight all round,** joined to the tunnel's walls and to the wall behind nogn's parts. No hole, cable or screw through it. Seams folded or welded; a soft seal only where the hot gas doesn't reach it. It holds 0.2 bar, about 80 N on 60 × 70 mm, so it needs beads or supports, and it may not touch cell or fan then.
   - **Proof:** skul's test gas in the tunnel, fan at full speed and no alarm helping: under 1.1 % at motor, fan and boards. Again after the shake and drop test. The gas test is done with this floor.
   - **Air inlet at the neck, facing down: allowed if the same test passes.** There's no distance that's safe by itself. The gas opening points backwards with a lip, never down.
