@@ -27,7 +27,7 @@ One arm, one person. Everything a hardware hour needs is here; generated files c
 
 4. Cut the four nested sheets: `fab/nest/3.2mm_sheet{1,2,3}.dxf`, `6.3mm_sheet1.dxf`. 1/8" single-flute, tabs on.
    Deburr; check one tab-and-slot pair fits before cutting the rest.
-5. Cut the calibration plate from the 1/4" offcut: `measure/cal_plate.dxf` (layers: CUT outline and Ø6.6 foot holes,
+5. **On hold: `cal_plate.dxf` is out of date (foot holes on Ø152, the foot is Ø144). Re-run `poses.py` first.** Cut the calibration plate from the 1/4" offcut: `measure/cal_plate.dxf` (layers: CUT outline and Ø6.6 foot holes,
    DRILL3_CSK6 seats = Ø3 through then 90° countersink to Ø6.0, REAM6 riser dowels). Two risers from 2" bar, seat cone
    on top, height measured with calipers into `BLOCK_H` in `poses.py`, then re-run it.
 6. Turn the sleeves: RS04 x2 (+1 for the rig), RS02 x1, per SLEEVES.md. Print hub caps and the base collar (PETG).
