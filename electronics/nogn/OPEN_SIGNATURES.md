@@ -1,6 +1,6 @@
 # Open signatures before the placement
 
-2026-12-22, one list for the audit. From the circuit and the makers' sheets, nothing measured. Nothing here is signed unless it says so.
+2026-12-22, one list for the audit. From the circuit and the makers' sheets, nothing measured. Nothing here is signed unless it says so. **Signed by the audit on 2026-12-22 (read at `8b380a47`): `HV48`, `HVSIG` and the four slope capacitors.**
 
 ## 1. Distances, in `nogn.signed.json`
 
@@ -8,9 +8,9 @@ Values from IPC-2221C table 6-1, second-hand, still to be compared with the stan
 
 | Rule | Smallest gap | Largest difference between own pads | Where and in which fault |
 |---|---|---|---|
-| class `HV48` | 0.3 mm | 100 V | 32 nets, outer layers under solder mask |
-| class `HVSIG` | 0.3 mm | 86 V | 27 nets, the same |
-| own pads of the slope capacitors `C820`, `C840`, `C854`, `C972` | 0.40 mm | 33 V | slope pin to ground, chip at its own limit |
+| class `HV48`, **signed**, void from 101 V | 0.3 mm | 100 V | 32 nets, outer layers under solder mask |
+| class `HVSIG`, **signed** | 0.3 mm | 86 V | 27 nets, the same |
+| own pads of the slope capacitors `C820`, `C840`, `C854`, `C972`, **signed**; again if `U19` or `U48` changes | 0.40 mm | 33 V | slope pin to ground, chip at its own limit |
 | `U3` | 0.26 mm | **54 V all the time,** 86 V for 10 µs | `VWIDE` to the ground pad, 48 V jumping at the plug. A shorted `U3` puts 54 V on its small pins |
 | `U32` | 0.20 mm | **54 V all the time,** 86 V for 10 µs | `V48F` to `SW_UV`, `VWIDE` to `WB_UVLO` |
 | `Q1`, `Q2` | 0.14 mm | 14 V, 54 V with a dead `U3` | gate to source |
@@ -30,7 +30,7 @@ Values from IPC-2221C table 6-1, second-hand, still to be compared with the stan
 | `U8`, `U51`, switch pins | 0.7 V over the supply, allowed 0.3 V | the chip's own body diode, always so in a converter |
 | `Q45`, source over gate | 0.7 V, allowed 0.3 V | leakage only, the gate's own protection carries it |
 | `Q48`, base over emitter | 1.2 V, takes 5 V. **With `D29` open it breaks down,** at 22 µA at most | no damage expected |
-| `U851`, line pins | 6.5 V, takes 4 V | may die. `U37` then stops the robot or works on, `SAFETY_LATCH.md` |
+| `U851`, line pins | 6.5 V, takes 4 V | **no signature** (coordinator), the audit has to read the answer. May die. `U37` then stops the robot or works on, `SAFETY_LATCH.md` |
 | `U704`, `U705`, `U812`, `U813` | 4.6 V, take 4.0 V, if `U47` needs 3 µs | waits for bench row 86 |
 | `U36` | 5.9 V, takes 4.1 V, if `U26` or `U27` shorts | accepted by the coordinator |
 | `U3` on `WB_VCC` and `WB_FB`, `C14`, `Q2`'s gate | 54 V with a dead `U3` | no draft, as agreed |
@@ -41,7 +41,7 @@ Values from IPC-2221C table 6-1, second-hand, still to be compared with the stan
 
 - **Dead chips:** eight rows signed by the audit, entered. `U24` now names `R1087`, 0.019 W.
 - **`leaks`:** `D37`, `D38`, `D50`, `D56`, `D62`, `D65`. **`between`:** `Q40`, `Q54`, `Q61`, `Q63`, `Q790`, `Q800`.
-- **`U9`, `U50`** with TPS7A91, and the capacitors on +3V3: 41 µF without extra resistance, 59 µF behind `R1052`.
+- **`U9`, `U50`** with TPS7A91 and the capacitors on +3V3: read by the audit at `8b380a47`, right on paper.
 - **`R838`, `R839`, `R1088`** and the case "`U851` dies".
 - **`U51`, for the converter table:** shorted, not fitted today. 5.1 V at `U811`'s input, stays; `U811` holds 1.2 V or switches off when hot; takes 6 V (TI SBVS322C). +1V8 isn't touched as long as `R1089` is out. Cameras lost at worst.
 - **`U811`:** `U9` shorted gives 2.19 V now, not 2.14 V.

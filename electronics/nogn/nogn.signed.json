@@ -3,20 +3,20 @@
   "HV48": {
    "clearance": 0.3,
    "upTo": 100,
-   "by": "",
+   "by": "loon-sot",
    "why": "working rule of 2026-12-22 from IPC-2221C table 6-1, second-hand, not yet compared with the standard; outer layers under solder mask, bare pads by their own rule"
   },
   "HVSIG": {
    "clearance": 0.3,
    "upTo": 86,
-   "by": "",
+   "by": "loon-sot",
    "why": "working rule of 2026-12-22 from IPC-2221C table 6-1, second-hand, not yet compared with the standard; outer layers under solder mask, bare pads by their own rule"
   }
  },
  "less": {
   "own pads of the slope capacitors, 33 V": {
-   "by": "",
-   "why": "C820, C840, C854, C972: slope pin to ground, 33 V at most in one fault, 50 V parts, 0402 pads 0.40 mm apart. 31 to 50 V needs 0.4 mm. Only their own two pads. Same second-hand source, not yet compared with the standard"
+   "by": "loon-sot",
+   "why": "C820, C840, C854, C972: slope pin to ground, 33 V at most in one fault, 50 V parts, 0402 pads 0.40 mm apart. 31 to 50 V needs 0.4 mm. Only their own two pads. Same second-hand source, not yet compared with the standard. Void for C840 and C972 if U19 or U48 becomes another chip"
   },
   "U3 pads": {
    "by": "",

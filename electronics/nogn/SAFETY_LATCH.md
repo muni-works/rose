@@ -276,7 +276,7 @@ The table above comes from my own short calculation, multisim's runs came later.
 **`U851` dying from 48 V on the Ethernet pair, what `U37` sees** (audit). `U851`'s line pins take 4 V and may see more, it's on the same +3V3_S2:
 - **It ends as a short:** `U44` limits at 0.425 to 0.575 A, +3V3_S2 falls. `U37` and both CAN chips lose their supply. The 20 kHz stop, `Q59` opens, ESTOP goes to "stop" and nerv hears nothing. In between `U37` either still works properly or its own brown-out reset holds it.
 - **It ends as a partial short under the limit:** +3V3_S2 stays, `U37` works on. `U851` gets up to 1.9 W hot, the link is dead.
-- **The jolt lifts the supply:** 100 nF charged to 54 V is 5.4 µC for each wire. Into 59 µF that's 0.09 V, 0.18 V for both. So 3.6 V at most, `U37` takes 4.0 V **[C]**.
+- **The jolt lifts the supply:** 100 nF charged to 54 V is 5.4 µC for each wire. Into 59 µF that's 0.09 V, 0.18 V for both. So 3.6 V at most, and 3.8 V if voltage has halved the capacitors **[C]**. `U37` takes 4.0 V. More can't come: the pair only reaches `U851` through these two capacitors. `U44` doesn't help here, the current comes in behind it.
 - **So no part added.** A lost link is on no stop path. Not covered: `C881` or `C882` already shorted, then 48 V stays.
 
 **Still over: 21 parts of 785.** New because honest figures are written now: `U6`, `U7`, `U8`, `U51` and `Q45`, see [OPEN_SIGNATURES.md](OPEN_SIGNATURES.md). `C11`, `C12`, `C28` and the feedback pins of `U9` and `U50` are gone from the list.
