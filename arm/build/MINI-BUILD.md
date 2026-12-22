@@ -1,10 +1,10 @@
 # Lymb mini: build guide, folded frame (2026-12-22)
 
 **Decision (Cam, 2026-12-22): the mini is built on the folded frame, `arm/lymb_mini_folded.loon`.** It replaces the kit frame
-(`fab-kit/lymb-mini/`) and the billet frame (`fab-bones/lymb-mini/`). The lymb and lymb max keep the kit.
+(`fab-kit/lymb-mini/`) and the billet frame (`fab-bones/lymb-mini/`). The lymb and lymb max kits are parked for a redesign.
 
 > **NOT READY TO MAKE.** Nothing is quoted, uploaded or ordered, and nothing will be without Cam's OK. There are no cut files yet.
-> The model needs changes before there can be: see [MINI-READINESS.md](MINI-READINESS.md).
+> What is left to settle first: [MINI-READINESS.md](MINI-READINESS.md).
 
 Numbers are marked **C** calculated, **E** estimated, **Q** quoted (there are none).
 
@@ -12,18 +12,19 @@ Numbers are marked **C** calculated, **E** estimated, **Q** quoted (there are no
 rose's shoulder without the base (part 1).
 
 ## 1. Parts
-All folded parts are 3.175 mm (1/8") 5052-H32, inside bend radius 3.175 mm. Masses are from the model, before screw holes (C).
+All are 5052-H32 sheet except the flange. Masses are from the model with holes cut (C).
 
-| # | part | bends | mass (C) |
-|---|---|---:|---:|
-| 1 | Base hat-channel (desk only) | 4 | 213 g |
-| 2 | Turret U-bracket, J1 to J2 | 2 | 123 g |
-| 3 | Upper proximal channel, J2 to J3 | 3 | 77 g |
-| 4 | Upper distal channel, J3 to J4 | 3 | 52 g |
-| 5 | Forearm channel, J4 to J7 | 3 | 78 g |
-| 6 | Tool flange Ø46 × 6.5, 6061-T6, CNC | 0 | 29 g |
+| # | part | sheet | bends | qty | mass each (C) |
+|---|---|---|---:|---:|---:|
+| 1 | Base hat-channel (desk only). **On hold, still drawn with the wrong motor holes** | 3.175 mm | 4 | 1 | 213 g |
+| 2 | Turret, J1 to J2. **On hold, sketch only** | 3.175 mm | 1 | 2 | 68 g |
+| 3 | Upper proximal, J2 to J3: one flat blank, one bent each way | 3.175 mm | 1 | 2 | 70 g |
+| 4 | Upper distal, J3 to J4 | 4.75 mm (.187") | 1 | 1 | 79 g |
+| 5 | Forearm, J4 to J7 | 4.75 mm (.187") | 1 | 1 | 99 g |
+| 6 | Tool flange Ø48 × 7.2, 6061-T6, CNC | | 0 | 1 | 30 g |
+| 7 | Output spacer Ø29, for J2 (2) and J3 (1) | 1.6 mm (.063") | 0 | 3 | 2 g |
 
-Total 573 g with the base; 237 g of it moves past J2. The printed shells are drawn, but there are no print files for this frame.
+354 g of this moves past J2. The shells are drawn for clearance only; there are no print files for this frame.
 
 ## 2. Motors
 | joint | motor | mass |
@@ -36,47 +37,45 @@ Total 573 g with the base; 237 g of it moves past J2. The printed shells are dra
 
 Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
 
-## 3. Fasteners (from the design; confirm lengths before buying)
+## 3. Fasteners (from the design; confirm lengths against a real motor before buying)
 | joint | screw | qty |
 |---|---|---:|
 | Base to desk | M6×16 SHCS | 4 |
-| J1 back to base; J1 output to turret | M4×10 SHCS | 4 + 6 |
-| J2 outputs to turret cheeks | M4×10 SHCS | 12 |
-| J2 backs to part 3's web (**unresolved**, section 5) | M4×10 SHCS | 4 |
-| J3 back to part 3; J3 output to part 4 | M4×10 SHCS | 4 + 6 |
-| J4 back to part 4; J4 output to part 5 | M3×8 SHCS | 4 + 6 |
-| J7 back to part 5 | M3×8 SHCS | 4 |
-| J7 output to tool flange | M4×10 FHCS | 6 |
-| Tool to flange | M5×10 SHCS | 4 |
+| J1 | on hold until its motor is chosen | |
+| J2 fronts to part 3 | M3×10 flat head | 18 |
+| J2 outputs to turret, through spacers | M4×10 SHCS | 12 |
+| J3 front to part 3 | M3×10 flat head | 6 |
+| J3 output to part 4, through a spacer | M4×12 SHCS | 6 |
+| J4 back to part 4 | M3×8 flat head. **Not a longer one**: the thread is only 4 mm deep. Tighten to 0.6 N·m | 4 |
+| J4 output to part 5 | M3×8 SHCS | 6 |
+| J7 back to part 5 | M3×10 SHCS | 4 |
+| J7 output to tool flange | M4×10 flat head | 6 |
+| Tool to flange | M5×10 SHCS, on a **38 mm** circle (was 34, which cut into the M4 heads). No tool uses it yet: the chuk's arm half bolts straight to the EL05 | 4 |
 | Base skirt | M3×8 BHCS + M3 PEM nut | 4 + 4 |
-| Shells to channels | M2.5×14 SHCS + brass insert | 6 + 6 |
-
-**Don't buy the RS02 screws yet.** An M4×10 through 3.175 mm leaves 6.8 mm in the motor (C). The RS02's thread depth hasn't been
-measured; the assumed figure is 6 mm (E), and at that depth the screw bottoms out before it clamps.
+| Shells to tapped holes in parts 3, 4 and 5 | M3×8 | 8 |
 
 ## 4. Order of assembly
 0. **Bench each motor alone** on a 48 V current-limited supply with an e-stop in line. Set CAN IDs and measure thread depth on every motor face.
-1. Press the M3 PEM nuts into the base legs, and the M2.5 inserts into the shells.
-2. J1's back onto the base deck, then the turret's floor onto J1's output.
-3. On the bench: both J2 motors onto part 3's web, then J3's back onto part 3's bulkhead.
-4. Lower that into the turret. Both J2 outputs onto the cheeks.
-5. Part 4 onto J3's output; J4's back onto part 4.
-6. Part 5 onto J4's output; J7's back onto part 5; tool flange onto J7.
-7. Harness: 48 V + CAN up through the base bore and along the channels, with a service loop at J1, J3 and J7. CAN is terminated at both ends.
+1. On the bench: one part 3 onto the front of each J2 motor, centred on its ring, with 3 mm pins in the three plain holes.
+2. Bring the two halves together around J3 and screw both onto J3's front. J2's backs end up 2 mm apart.
+3. Spacer and part 4 onto J3's output, **before J4 goes on**.
+4. J4's back onto part 4.
+5. On the bench: J7's back onto part 5, then the tool flange onto J7. Then part 5 onto J4's output.
+6. J1 and turret: on hold. In the sketch, both turret brackets go onto J1's output first, then the arm drops between the cheeks with its two spacers.
+7. Harness: one trunk with a short branch to each motor, and slack at J1 to J4 (the motors aren't hollow). CAN is terminated at both ends.
 8. Power up without shells. Check all six motors answer, set zeros, and jog each joint ±10° looking for rubbing.
 9. Shells last.
 
 Thread locker (Loctite 243) on every screw into a motor.
 
 ## 5. Still undecided
-1. **Part 3 can't be folded as drawn.** Nearly half of J3's bulkhead is on the wrong side of its bend.
-2. **How the two J2 motors bolt to one web.** The four screw heads are drawn inside the second motor's body.
-3. **Turret cheeks** are too tall for SendCutSend's U-channel rule. Split the part, change the shape, or use another shop.
-4. **J1 on rose.** With the RS02 the arm can hold about 0.4 to 0.5 kg straight out there (C, from an estimated motor rating). An RS03 would lift that limit. Bench test open.
-5. **Shell fit.** The forearm channel pokes 2.5 mm through its own shell near J7, and the turret cheeks run through the upper shell.
-6. **Joint limits** aren't set for this frame.
-7. **Harness** isn't drawn: no cable path, connector clearance or loop length.
-8. **Rated payload** isn't agreed for this frame.
+1. **J1's motor.** On rose, after the gripper, the arm holds about 0 kg with an RS02 and 0.35 to 0.4 kg with an RS03. Parts 1 and 2 wait for this.
+2. **Rated payload.** On a desk J4 limits it to 1.20 kg at the bare flange, or 0.35 to 0.4 kg after the gripper. A stronger J4 is costed in [MINI-READINESS.md](MINI-READINESS.md), not designed.
+3. **Part 5's J7 end**: SendCutSend has to confirm holes that close beside a narrow bend.
+4. **Shoulder on rose.** The turret is 103 mm wide over the cheeks in the sketch, up from 93.
+5. **Joint limits** in software: J3 about −190° to +90° for the cable. With an RS03, cap J1 at 20 N·m.
+6. **Cable loops and plug size.** The path is drawn; loop lengths aren't, and the plug size is a guess.
+7. **Shells** need styling and a turret opening.
 
 ## 6. Measure on the first arm
 | test | what it settles |
