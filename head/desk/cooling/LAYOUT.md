@@ -557,3 +557,10 @@ Fans compared first (`layouts.rs`; dirty filter, a quarter less air, worse path;
 - **Next idea: a flat blower, 60 x 60 x 15** (`blower.rs`). It draws air through the fins and blows out at its lower edge into the gap under the back edge, which faces the ground. By the same sum about as cool as the 60 x 15 fan (35 / 29 C), but about 11 dB louder for the same job. Figures from a dealer's listing (Orion ODB6015-12HHB), straight-line curve. Openings of 1,300 in and 1,000 out are assumed, not drawn. Inlet place open: under the chin, facing down.
 - **Forward by 9 mm does not fit yet:** the neck motor would run into the parts on the computer board. Needs a new inside.
 - Cameras 1 mm higher give 1.5 mm over the motor, if 6 mm are enough for the cable behind them (nogn to confirm). Plugs 3 mm higher and the shell 3 mm wider low at the sides leave 2.6 mm. Both for the old neck position.
+
+**For the next round (coordinator, 22 December), once Cam has answered on the 9 mm:**
+
+- Rain from above and from the side, standing, looking down and looking up. No hose, no puddles. How much rain is meant is being asked. Every opening gets a drip edge, a way that runs uphill inside and a drain at the lowest point, also with the head tilted: air in and out, mouth grille with speaker, side covers, camera lenses, neck gap, neck plugs. No water on the cells or the head board.
+- The cells' gas keeps its own free way out. No rain seal may close it.
+- Before choosing the blower: a slower, bigger fan behind hidden openings in the style of the mouth grille or the side rings, and spreading heat into the shell or the neck's metal (45 C touch limit; the neck motor's case itself may reach 75 C). hart allows no air inlet on the side face with the gas opening.
+- What the computer really needs, and the steps above the room limit: slow down before anything gets too hot; if that isn't enough, the robot sits first. The limits in the table are for a dirty filter and a quarter less air.
