@@ -90,7 +90,7 @@ Still to do: run this in the circuit simulator, and measure it on the first boar
 
 ## Precharge
 
-**Gate limit.** `Q9` allows ±20 V; `PDSG` drives 9.7 V at most. At pack plug-in `FET_MID` can step 50 V before the AFE is up, so `D6` clamps at 15 V with `R60` (100 kΩ) in series. The 1 MΩ `R59` draws 10 µA of the driver's 30 µA. In a load dump the TVS clamps the bus at up to 93.6 V; gate to source stays clamped, but that is above the AFE's 85 V pin limit, so the bus must be held lower by nerv's brake (60 V).
+**Gate limit.** `Q9` allows ±20 V; `PDSG` drives 9.7 V at most. At pack plug-in `FET_MID` can step 50 V before the AFE is up, so `D6` clamps at 15 V with `R60` (100 kΩ) in series. The 1 MΩ `R59` draws 10 µA of the driver's 30 µA. In a load dump the TVS clamps the bus at up to 93.6 V; gate to source stays clamped, but that is above the AFE's 85 V pin limit, so the bus must be held lower. nerv has no brake today, so nothing does that yet.
 
 **Reverse current.** `Q9`'s body diode points from `R40` to `FET_MID`, so a charger can feed `FET_MID`. It can't reach the cells: the charge FETs' body diodes point the other way. So with the charge FETs off there is no charging path, and no series diode is needed. The main discharge FETs' body diodes already do the same thing. This fails only if a charge FET shorts (fault 5).
 
@@ -148,12 +148,54 @@ Both variants now use 0.5 mΩ, so one table covers both.
 - **Pro:** set to 60 A, trips at 61.6 A at most. Its 100 A MEGA carries 75 A at 85 °C.
 - **Not covered:** a load that keeps dipping below 66 A restarts the 10 s timer, so a pulsing load can average more than 70 A. Firmware has to add a running heat estimate for that.
 - **When max's trip opens, the robot loses power and may fall.** The pack sends a CAN warning when the timer starts, at most about 1.5 s after the current crosses 66 A, so nerv has about 8 s to cut the load. nerv has no firmware for this yet.
-- **Coming back:** the AFE closes discharge again only when it sees charging current, and nerv's input diode blocks that. It needs a charger or a reset from our firmware.
+- **Coming back:** the AFE closes discharge again only when it sees charging current, and nerv's input diode blocks that. It needs a charger, or a reset from our firmware that a person asked for. No automatic retry.
 
 **Where the settings live.** Production: programmed into the AFE's one-time memory at end-of-line test, then read back. It can be written only once, so it waits until the values have been tested. Until then the firmware writes every setting, reads it back, and leaves the FETs off if anything differs.
 
 
 The normal cutoff stays 3.0 V/cell (36 V), held in firmware through `discharge_limit_A`. The AFE's 2.53 V is the hardware backstop, just above the P50B's 2.5 V limit.
+
+## Packs on a 30 A lead (proposal, not final)
+
+The Coordinator decided that the pack backs up the lead when it ends in nerv's XT90(2+2). **Not final until rose gives the real motoring current for mini and full.** If rose needs more than about 28 A on average, the connector gets bigger; the trip doesn't go up.
+
+**Rating.** Amass gives both halves, nerv's XT90PW(2+2)-M and the cable's XT90(2+2)-F, the same figures: 30 A (under 60 °C rise after 4 h; the cable half on 12 AWG), 60 A for 1 min (under 80 °C), 0.40 mΩ, −20 to 120 °C. Another Amass sheet gives 45 A on 10 AWG; we use the lower.
+
+| tier | pro | max | real trip, with tolerance |
+|---|---|---|---|
+| sustained, `OCD3` | 28 A for 5 s | same | 27.0–29.0 A, 4.9–6.1 s |
+| about 0.4 s, `OCD2` | 68 A (34 mV) | 104 A (52 mV) | pro 59–77 A, max 94–114 A |
+| about 0.1 s, `OCD1` | 80 A | 120 A | pro 71–89 A |
+
+**Why not the first basis (28 A for 50 s, 60 A for 0.4 s):**
+- A 60 A `OCD2` really trips anywhere from 51 to 69 A. Its delay can't exceed 0.425 s, and nerv's breaker takes about 0.48 s, so the pack would drop the robot first.
+- 69 A for 52 s is about 15 % more heat (I²t) than 60 A for 1 min.
+
+**Against the rating, by hand (I²t scaling, not measured):**
+
+| case | connector |
+|---|---|
+| 29.0 A for ever | under 30 A. About 56 °C rise, so good to about 64 °C around it |
+| max, nerv's limits all failed: 114 A for 6.1 s | 37 % of the 1 min heat |
+| pro, same: 77 A for 6.1 s | 17 % |
+| max, same, starting hot from 29 A | about 86 °C rise in total: reaches 120 °C if the air around it is above about 34 °C |
+
+The last row needs nerv's firmware limit and its breaker to have both failed. Reading "under 80 °C" as a rise, the 60 A for 1 min rating itself only holds up to about 40 °C.
+
+**Order.** nerv acts first; the pack is the last resort, because **its trip drops the robot**.
+- nerv's breaker opens after about 0.48 s above about 32 A, and at once at about 80 A (up to 90 A).
+- On max the pack's fast tier starts above that. On pro it doesn't: above 59 A the pack can open first. The P50B is rated 60 A with no pulse rating, so nerv has to keep peaks under 59 A on pro.
+- Between 27 A and nerv's 32 A only nerv's firmware is in the way: it must not stay above 27 A for more than 4 s. That firmware isn't written.
+
+**Average.** A load that dips below 28 A restarts the 5 s timer. So nerv's firmware and ours both have to track a running average of I² over 60 s: nerv limits at 25 A rms, the pack warns at 27 A and opens at 28 A. The pack also warns when the 5 s timer starts, which leaves about 3 s.
+
+**Matching lead and pack.** The setting belongs to the lead:
+- Every pack's one-time memory holds the 30 A-lead setting. A pack that can't read its lead uses that.
+- Firmware raises it to 60 / 66 A only for a lead that identifies itself: `S3` through about 1 kΩ to P− instead of a plain joint. A short reads as a 30 A lead, an open wire as unplugged. This needs an ADC reading of `S3`, and a check that 1 kΩ still reads as low at the AFE. Not in the loon.
+- Labels: "30 A" on the lead at both ends, and "30 A unless the lead is marked 60 A" by the pack's connector.
+- No lead for more than 30 A exists today.
+
+**Coming back after a trip** takes a deliberate action: a charger, or a reset asked for by a person at the pack. Never an automatic retry, and never over CAN. The AFE recovers by itself only when it sees charging current.
 
 ## Custom symbols and footprints
 
@@ -246,7 +288,16 @@ Now in the loon, **not simulated**: a local PNP turn-off transistor per bank (`Q
 **Head pack.** Same limit, so its `U2` changes from BQ771806 (4.35 V) to BQ771800DPJR: 4.30 V, 4 s, same package, same pins and same active-high output.
 - Highest trip 4.324 V at 60 °C and 4.344 V at −40 °C. By interpolation it stays under 4.35 V up to about 100 °C; TI's figure at 110 °C is 4.354 V.
 - It covers 2 to 5 cells; our 3-cell wiring is TI's.
-- The charger is set to 12.45 V ±0.5 %, at most 4.17 V a cell. If firmware never sets it, its 3-cell default (12.6 V) gives at most 4.22 V. The lowest trip at 0–60 °C is 4.276 V, so there is 55 mV or more if the cells are equal. A cell that runs higher than the others uses that up, and this trip blows the fuse for good.
+- The charger is set to 12.45 V ±0.5 %, at most 4.17 V a cell. If firmware never sets it, its 3-cell default (12.6 V) gives at most 4.22 V. The lowest trip at 0–60 °C is 4.276 V, so there is 55 mV or more if the cells are equal. This trip blows the fuse for good, so imbalance matters:
+
+| charger setting | charger's highest total | a cell trips the backup if it runs above the other two by |
+|---|---|---|
+| 12.45 V, set by firmware | 12.512 V | 158 mV |
+| 12.6 V, chip default | 12.663 V | 82 mV |
+
+- **The charger doesn't react to one high cell.** The BQ25713 sees only the total, so it keeps charging.
+- **What should stop it first:** the AFE opens charge at 4.25 V after 0.5 s, well before the backup's 4 s, and balances at about 50 mA. The LV firmware doesn't set or check that protection yet (fault 13).
+- **Firmware to add:** cut the charge current when the highest cell reaches 4.17 V, and refuse to charge above 50 mV of imbalance until balancing has brought it down. The 50 mV is our choice.
 
 ## Stopping charge permanently
 
@@ -254,7 +305,7 @@ For a charge FET that has failed short. The interrupting fuse is Littelfuse MEGA
 
 **Decided (Coordinator, 2026-12-22): a second charge switch, on both packs,** instead of a Setfuse. The Setfuse couldn't be shown safe on max: it may open before the MEGA, above its 1,000 A rating.
 
-**Open item: the MEGA's time constant.** Its sheet gives none for the 2,500 A at 70 V rating. Our worst L/R is about 24 µs (1 µH and 42 mΩ, both assumed). DC fuses are usually tested with time constants in milliseconds, which is harder on them, but that isn't stated for this part, so it proves nothing. Ask Littelfuse when Cam allows it.
+**Open item: the MEGA's time constant.** Its sheet gives none for the 2,500 A at 70 V rating. Our worst L/R is about 24 µs (1 µH and 42 mΩ, both assumed). DC fuses are usually tested with time constants in milliseconds, which is harder on them, but that isn't stated for this part, so it proves nothing. **24 µs is not a pass:** the simulation has to run a range, up to milliseconds. Ask Littelfuse when Cam allows it.
 
 ## Second charge switch
 
@@ -297,11 +348,17 @@ Designed on paper. **Not in the loon yet:** it splits the B+ bar, so it goes in 
 | B+ kicks up to about 82 V as the short opens | AFE pins limited by 4.7 kΩ and 75 V zeners (85 V maximum) | `U8` limited by 100 Ω and a 75 V zener (`BAT` 86 V maximum, because its output sits 14 V higher and may reach 100 V) |
 | surge or wrong charger on P+, up to 93.6 V at `D1` | one switch may take all of it: about 63 V with the pack at 30.4 V, FETs rated 100 V | same |
 
-They share the FET type, but not the driver, clamp, supply filter or place on the board. **By hand only: simulation has to show that one event can't short both.**
+They share the FET type, but not the driver, clamp, supply filter or place on the board. **The shared FET type is a weakness:** a surge that kills one can kill the other. By hand only so far. Simulation has to show that one event can't short both, and has to run the surge again with one FET already shorted.
 
 **Cost:** about $8–9 a pack at 100. Two FETs at $3.23 (DigiKey, undated listing), driver $0.5–2 (LCSC to Mouser listings), small parts about $0.5 [est].
 **Loss:** 0.1 W at 12 A; about 3.3 W cold and 5 W hot at 66 A.
-**Board space:** the FETs need about 21 × 12.5 mm. The block x 2–27, y 29–42 mm holds them once `D21..D23` move out. The driver needs about 8 × 8 mm more. Where `D21..D23` go isn't solved; they have to stay close to B+.
+**Board space:** the FETs need about 21 × 12.5 mm. A home for everything, on paper only, not tried in the layout tool:
+
+| part | place (mm) | what has to move |
+|---|---|---|
+| clamps `D21..D23` | stacked at x 2–12, y 30–50, between the B+ and B− lugs | `R55`. Tight: the B− eye starts at y 51.4 |
+| `Q19`, `Q20` | stacked at x 15–27, y 18–39; current runs left to right into `BB1` | – |
+| driver `U8` and its parts | x 22–27, y 40–52 | `D9`, `R39`, `R34` |
 
 ## 5 V supply and isolated CAN
 

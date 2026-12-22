@@ -133,5 +133,5 @@ Still open before fab:
 6. **CAN termination.** With two packs on a robot, the bus gets three 120 Ω terminations (two packs plus nerv). Make pack termination switchable or leave it off.
 7. **Harness.** The lugs moved (see above). `S3` and `S4` end in the robot-side AS150U plug, joined to P−; nerv gets only `CAN_H` and `CAN_L`. Which physical signal pin is which isn't known yet.
 8. **Simulation** of the short circuit, latch, buck input and second charge switch.
-9. **nerv's XT90(2+2)** is rated 30 A, 60 A for 1 min: below this pack's trips.
+9. **nerv's XT90(2+2)** is rated 30 A, 60 A for 1 min: below this pack's trips. A lower setting for that lead is proposed in `PROTECTION_REVIEW.md`; it waits for rose's motoring current, and needs a way to read which lead is fitted.
 10. **Protection settings** are proposed in `PROTECTION_REVIEW.md`, not yet agreed with nerv.
