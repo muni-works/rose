@@ -3,7 +3,7 @@
 Covers one complete prototype bring-up batch across all four Muni pack tiers:
 - **`head`** (`skul` / `nogn`): 3S1P P50B (54 Wh, 10.8 V nom / 12.45 V full), `hart-bms-lv` (head variant)
 - **`mini`** (`kywy`): 2S1P P50B (36 Wh, 7.2 V nom / 8.3 V full), `hart-bms-lv` (mini variant — **supersedes standalone `BQ34Z100-G1` gauge board**, fits `pack-mini-open.loon`'s `69 x 20 mm` BMS pocket with `13.5 mm` wall-to-cell depth)
-- **`pro`** (`frog mini` / `frog pro`): 12S1P P50B (216 Wh, 43.2 V nom / 49.8 V robot-full / 50.4 V max), `hart-bms-hv` (pro variant: 2+2 FETs, trips at 60 A for 1 s / 80 A for 100 ms; Daly K-series 12S 60 A optional bench bridge)
+- **`pro`** (`frog mini` / `frog pro`): 12S1P P50B (216 Wh, 43.2 V nom / 49.8 V robot-full / 50.4 V max), `hart-bms-hv` (pro variant: 2+2 FETs, trips at 28 A for 5 s / 68 A for 0.4 s / 80 A for 100 ms; Daly K-series 12S 60 A optional bench bridge)
 - **`max`** (`frog max` / `rose mini` / 2x in `rose full`): 12S2P P50B (432 Wh, 12S stack), `hart-bms-hv` (max variant: 4+4 FETs, trips at 100 A for 1 s / 120 A for 100 ms; Daly K-series 12S 100 A optional bench bridge)
 
 All prices and stock verified 2026-12-20.
@@ -14,7 +14,7 @@ All prices and stock verified 2026-12-20.
 - **Primary fuses across all 4 tiers:**
   - `head` (3S1P, 10 A): **Littelfuse `0453010.MR`** (10 A, 125 V, NANO2 10.1 x 3.12 mm) — note the 456 series starts at 20 A, so `head` uses the pin-compatible 453 series.
   - `mini` (2S1P, 20 A): **Littelfuse `0456020.ER`** (20 A, 125 V, NANO2 456 series, 1,000 A @ 32 VDC interrupting rating).
-  - `pro` (12S1P, BMS trips at 60 A / 1 s, 80 A / 100 ms): **Littelfuse BF1 58 V `142.5631.6102`** (100 A, M5 stud, 1 kA @ 58 VDC).
+  - `pro` (12S1P, BMS trips at 28 A / 5 s, 68 A / 0.4 s, 80 A / 100 ms): **Littelfuse BF1 58 V `142.5631.6102`** (100 A, M5 stud, 1 kA @ 58 VDC).
   - `max` (12S2P, BMS trips at 100 A / 1 s, 120 A / 100 ms): **Littelfuse BF1 58 V `142.5631.6122`** (125 A, M5 stud, 1 kA @ 58 VDC — 150 A BF1 is short-circuit-only).
 - **`L1` buck-boost inductor (`head` charger):** Coilcraft `XAL5020` maxes out at 1.2 uH; order **Coilcraft `XGL5020-222MEC`** (2.2 uH, 5.3 x 5.5 x 2.0 mm, 7.6 A Isat, 10.7 A Irms) or **TDK `SPM5020T-2R2M-LR`** (2.2 uH, 5.4 x 5.1 x 2.0 mm, 7.0 A Isat).
 

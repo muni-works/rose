@@ -3,7 +3,7 @@
 - **Datasheet:** TI SBVS187G (February 2012, revised February 2019), section 5, DDC package, top view.
 - **Symbol:** `hart_bms:TPS3700`, ours. **Footprint:** KiCad `Package_TO_SOT_SMD:TSOT-23-6`. Both the same as LV's `U9`, checked by loon-sot on 2026-12-22 (`../../hart-bms-lv/lib/U9_TPS3700_pins.md`).
 - **Drawn by:** hart worker, 2026-12-22.
-- **Checked by:** open. loon-sot signed pins and nets on 2026-12-22 at `5cb1e71e`; void since pins 4 and 6 have nets.
+- **Checked by:** loon-sot, 2026-12-22, all six pins and nets, at `eba2d8d5`.
 
 | pin and pad | datasheet name | function in the datasheet | our symbol | our net |
 |---|---|---|---|---|

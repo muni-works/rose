@@ -541,21 +541,19 @@ The peaks assume 157 / 79 mΩ and 1 µH, and ignore the FETs' turn-on time, whic
 
 ## Proposed AFE settings (HV), to be agreed with nerv
 
-Both variants now use 0.5 mΩ, so one table covers both.
-
-**Out of date for the overcurrent rows.** Every pack on a 30 A lead trips at 28 A for 5 s, 68 A (pro) or 104 A (max) for 0.4 s, see "Packs on a 30 A lead" below.
+Both variants now use 0.5 mΩ, so one table covers both. Overcurrent: every pack on a 30 A lead, see "Packs on a 30 A lead" below. The old rows, 60 A for 1 s (pro) and 66 A for 10 s with 100 A for 0.4 s (max), are withdrawn (2026-12-22); max gets its own values with a bigger connector.
 
 | protection | pro | max | register |
 |---|---|---|---|
-| overcurrent, sustained | 60 A for 1 s | 66 A for 10 s | `OCD3` (AFE hardware, average of 250 ms) |
-| overcurrent, about 0.4 s | – | 100 A (50 mV) | `OCD2`, threshold code 25, delay code 127 |
+| overcurrent, sustained | 28 A for 5 s | same | `OCD3` (AFE hardware, average of 250 ms) |
+| overcurrent, about 0.4 s | 68 A (34 mV) | 104 A (52 mV) | `OCD2`, threshold code 17 / 26, delay code 127 |
 | overcurrent, about 100 ms | 80 A (40 mV) | 120 A (60 mV) | `OCD1`, threshold code 20 / 30, delay code 28 |
 | short circuit | **160 A (80 mV)**, was 120 A | 200 A (100 mV) | `SCD`, fastest setting; the 15 µs shunt filter is the delay. In simulation, see the short-circuit section |
 | undervoltage, 251 ms | 2.53 V/cell (30.4 V) | same | `CUV` code 50, delay code 74 |
 | undervoltage recovery | 3.24 V/cell (38.9 V) | same | hysteresis code 14 |
 | host watchdog, `CFETOFF`, `DFETOFF` | on | on | all off from the factory |
 
-**Sustained current against the connector (70 A).** The pack side of the connector, Amass AS150U-F, is rated 70 A on 8 AWG (under 60 °C rise after 4 h) and 140 A for 1 min. Its own wiring table says 80 A, and the board-mount half is rated 80 A; we use the lowest.
+**Sustained current against the connector (70 A), for a later max with the AS150U and the withdrawn 66 A for 10 s.** The pack side of the connector, Amass AS150U-F, is rated 70 A on 8 AWG (under 60 °C rise after 4 h) and 140 A for 1 min. Its own wiring table says 80 A, and the board-mount half is rated 80 A; we use the lowest.
 
 | error | size | at 66 A |
 |---|---|---|
@@ -575,10 +573,7 @@ Both variants now use 0.5 mΩ, so one table covers both.
 **Where the settings live.** Production: programmed into the AFE's one-time memory at end-of-line test, then read back. It can be written only once, so it waits until the values have been tested. Until then the firmware writes every setting, reads it back, and leaves the FETs off if anything differs.
 
 
-**Near empty, three steps in this order (*firmware not written; delays not decided*):**
-1. **`discharge_limit_A` falls** with charge, temperature and age (0x300, every 50 ms). nerv passes it on and the robot has to keep to it. It should have sat down long before step 2.
-2. **At 3.0 V in the weakest cell (36 V in an even pack) our firmware opens the discharge FETs.** *Proposed:* the voltage at rest, worked back from current and resistance, because the falling limit allows 2.7 V a cell under load; first a warning on CAN and a limit of 0 A. **How long between warning and opening isn't decided.**
-3. **The AFE opens by itself** at 2.53 V in any cell for 251 ms, just above the P50B's 2.5 V limit.
+**Near empty:** `discharge_limit_A` falls, then a warning, then our firmware opens the FETs at 3.0 V at rest in the weakest cell (36 V in an even pack), then the AFE by itself at 2.53 V in any cell for 251 ms, just above the P50B's 2.5 V limit. Times and currents: `battery/BMS.md`, "Limits and warnings for the robot".
 
 ## Packs on a 30 A lead: mini only (approved basis, not final)
 
@@ -1500,7 +1495,7 @@ In the loon, not simulated or built.
     - **What failed without it:** a dead short in that gap reached 0.94 of the safe area at 85 °C (limit 0.70) and up to 91.5 V at 25 °C. Just before it, between 3.3 and 2.85 V, up to **1.78:** `U10` trips, but loses its supply before the latch has set, and the gates come back up into the short.
     - **The part: TI TPS3700,** the same as LV's `U9`. Falling threshold 0.387 to 0.400 V, rising 0.404 at most, −40 to 125 °C (SBVS187G p. 6). With `R160` and `R161` (0.1 %) and 25 nA into its input: off at 4.06 to 4.23 V, on again at 4.28 V at most. (`R160` was 316 kΩ at first: 3.89 to 4.05 V, too little time.)
     - **Its output stays low down to 0.8 V,** also when its own supply is too low (same page, note 3). A reset chip such as TI's TLV803E doesn't fit: 4.2 V ±2 % reaches into the normal dips, and the next one down is 3.3 V. Diodes' APX803S at 4.00 V would fit, but takes only 6 V and is made for 85 °C.
-    - **Fast enough by hand, not guaranteed. Worst case to run: 54 µs, three times typical (Coordinator).** With about 15 µs for the slowly growing overdrive and 5 µs until `R147` has charged `Q40`'s gate (audit), that's 74 µs: +5V is at 3.54 V by then. It falls by about 7 mV per µs (0.3 A, capacitors at half their value, multisim). From 3.4 V up multisim still saw everything pass, that's 94 µs. From about 3.3 V down, 108 µs, `U10` can lose its supply before the latch sets, and the short fails as before. TI gives 18 µs typical and no maximum. **`Q40` has to be onsemi's BSS123L** (21.5 pF, 2.0 V at most); others take 10 to 25 µs or more there. **If +5V itself is shorted it falls much faster; a short on the output in the same moment isn't covered.**
+    - **Fast enough by hand, not guaranteed. Worst case to run: 54 µs, three times typical (Coordinator).** With about 15 µs for the slowly growing overdrive, 5 µs until `U12` has emptied `C98` and 5 µs until `R147` has charged `Q40`'s gate (audit), that's 79 µs: +5V is at 3.5 V by then. **If multisim's worst corner leaves under 10 µs, the circuit changes (Coordinator).** It falls by about 7 mV per µs (0.3 A, capacitors at half their value, multisim). From 3.4 V up multisim still saw everything pass, that's 94 µs. From about 3.3 V down, 108 µs, `U10` can lose its supply before the latch sets, and the short fails as before. TI gives 18 µs typical and no maximum. **`Q40` has to be onsemi's BSS123L** (21.5 pF, 2.0 V at most); others take 10 to 25 µs or more there. **If +5V itself is shorted it falls much faster; a short on the output in the same moment isn't covered.**
     - **Normal dips stay above it, narrowly:** with the output live +5V is 4.6 V or more, against 4.23: 0.37 V. The start-up test (0.2 to 0.4 V lower) and `Q17` can reach the threshold, but both only run with the FETs off.
     - **The CAN supply would have set it off (own calculation, 2026-12-22):** when `Q17` switched on, `C31` charged with 0.9 to 3 A and +5V dipped to 3.87 to 4.10 V. `C69` is 1 µF and `R96` 22 kΩ now: 4.32 V at the lowest, 0.09 V of margin, and only with the FETs off. Assumed: 4.9 V ahead of `R143`, 0.17 A of other load, 30 µF left of the four capacitors, `U11` at its lowest limit (0.85 A), FET figures from memory with a wide range, `U6` at TI's 245 mA for a shorted output, which is a typical value; TI gives no inrush figure. multisim and the bench have to confirm.
     - **Coming back:** `C98` is 10 nF now (audit) and holds the FETs off for at least 0.2 ms after `U12` lets go, also hot, where `Q39` turns on at 0.4 V already (audit's estimate). The trip's latch needs 0.15 ms at 30 V by hand. multisim has to confirm both. The discharge side only comes back through the firmware's `TRIP_RST`. **The charge side has no latch and comes back by itself,** as before.
@@ -1510,21 +1505,24 @@ In the loon, not simulated or built.
     - **No monitor:** `R161` open, `R160` shorted, `U12` dead with an open output, its pin 2 or 5 open. **That gap is wider than before `U12` came in,** because `C98` delays `Q39` too: about 1 to 4 ms after +5V has gone (audit). So the start-up test looks for it now, step 3 below. `Q42` or `R162` open: the test fails, no start.
     - **`Q42` leaking when hot** would raise the threshold, about 0.3 V per µA (audit). It only sees 0.5 V. Bench, hot.
     - **`Q17` (CAN supply) may only be switched on while the FETs are off.** Then clear the latch and read it back. `Q17` also switches off slowly, 0.1 to 0.2 s (audit). With the output live that leaves 0.37 V, from 4.6 V. Bench: the lowest +5V with CAN busy, hot and cold.
-    - **Not simulated with the real part.** Audit signed `Q39` and `Q40` again for their steady levels (`5cb1e71e`). `U12`'s signature is void since pins 4 and 6 are in use. Not signed: that, the timing, `Q42` and the overload stop below.
+    - **Not simulated with the real part.** Signed by audit on paper at `eba2d8d5`: `U12`'s pins and nets, `U10` pin 2, `U3` pin 27, `R160`, `Q42`, `R162`, `R163`, `R165`, `Q39` and `Q40` for their steady levels. Not signed: the timing, and `R164`, `R166` and `C103` (new values since).
   - **A short in that state:** the FETs are off, so none flows.
-- **Slow overload stop without AFE or processor (Coordinator; drawn 2026-12-22, not simulated).** `U10` gives out 10 mV per A. `R164` and `C103` average it over 8 to 12 s, and `U12`'s second comparator pulls `SUP_H` low, which sets the latch.
-  - **It opens at an average of 38 to 43 A,** by hand with every tolerance added up: `U12` 0.396 to 0.404 V, `U10` and shunts 1.6 %, 15 nA into the pin, and 2 % for `C103`'s own leakage. **`C103` has to have 500 MΩ × µF or more by its sheet; many small 22 µF types give a tenth.** Bench, hot: the real threshold.
-  - **Why not 80 or 70 A, as first planned:** just under the threshold nothing opens for up to 40 s (hung processor), and the cells take that. By hand, one P50B in parallel, no cooling:
+- **Slow overload stop without AFE or processor (Coordinator; drawn 2026-12-22, not simulated).** `U10` gives out 10 mV per A. `R164`, `R166` and `C103` average it over 3 s (2.3 to 3.8), and `U12`'s second comparator pulls `SUP_H` low, which sets the latch.
+  - **It opens at an average of 38.3 to 44.2 A,** by hand with every tolerance added up: `U12` 0.396 to 0.404 V, `U10` and shunts 1.6 %, 15 nA into the pin (0.45 A), 0.2 A of offset, and `C103`'s leakage hot.
+  - **`C103`: Samsung CL31B106KAHNNNE, 10 µF, 25 V, X7R, 10 %.** *Its leakage isn't confirmed:* we have no sheet for it, and a sister part from another maker promises only 50 MΩ at 10 µF, 500 MΩ × µF at room temperature. Audit allows a factor of 10 for heat, so 50 MΩ × µF: **+2.5 A, in the 44.2 A.** Audit's limit is 45 A. At 0.4 V a 25 V part should leak far less; the hot measurement of the threshold decides.
+  - **3 s instead of the first 10 s:** the leakage error grows with the averaging time, and nerv's loads don't need more (2026-12-22, rose's estimates): 42 A for 0.3 s averages 28 A, 68 A for 0.3 s 31 A, 55 A for 1 s 36 A, getting up at 32 A for 5 s 31 A. **Above 38 A the robot may stay 1 s at most.** The earlier "55 A for 4 s" would trip.
+  - **What the cells take until the processor's cut-off,** just under the stop, by hand, one P50B in parallel, 63 J/K, no heat leaves:
 
-    | steady current, 40 s | new, 12.8 mΩ | aged, 20 mΩ | from 60 °C, aged |
-    |---|---|---|---|
-    | **43 A, just under this stop** | 15 K | 23 K | **83 °C** |
-    | 66 A | 35 K | 55 K | 115 °C |
-    | 79 A | 50 K | 79 K | 139 °C |
+    | cells | 40 s, from 60 °C | 20 s, from 60 °C | 40 s, from 55 °C | 20 s, from 55 °C |
+    |---|---|---|---|---|
+    | aged, 20 mΩ | 85 °C | **72 °C** | 80 °C | 68 °C |
+    | **one bad cell, 40 mΩ (twice an aged one)** | **110 °C** | **85 °C** | **105 °C** | **80 °C** |
 
-    Self-heating starts at 86 to 95 °C, and discharge stops at 55 °C in the hottest cell; 60 °C leaves 5 K for the reading. So 43 A holds with 3 K to spare, nothing higher does.
-  - **Above it,** from 26 A before: 45 A opens after 17 to 25 s, 60 A 5.5 to 8 s, 80 A 3 to 4.5 s, 135 A 1.4 to 2 s, 195 A 0.8 to 1.3 s. The cells warm by at most 16 K.
-  - **Normal peaks don't reach it, by hand:** 55 A for 4 s on top of 26 A averages 34 to 37 A. rose's worst is 64 A for 0.3 s (mini). nerv still has to confirm its longest loads. With the AFE alive, its 28 A for 5 s comes first up to about 60 A, and 68 A for 0.4 s above that. Same values for max.
+    - Self-heating starts at 86 to 95 °C. 60 °C is today's 55 °C stop plus 5 K for the reading, 55 °C is a 50 °C stop plus the same.
+    - **So 20 s holds, with 14 K for an aged cell and 1 K for a bad one. A 50 °C stop alone doesn't.** Both together leave 6 K for the bad one. Decided once nerv, rose and lymb have confirmed 20 s.
+    - **After the cut nothing much flows in:** the heat arises evenly inside the cell. The welds and strips add about 1 K (about 1 mΩ assumed); a bad cell loses heat to its neighbours. In 12S1P nothing shares the current, so a bad cell means more resistance, not more current. The pack should refuse a cell above 30 mΩ (firmware, *proposed*).
+  - **Above it,** from 26 A before: 45 A opens after 2 to 12 s, 60 A 1 to 3 s, 80 A 0.6 to 1.6 s, 135 A 0.3 to 0.7 s, 195 A 0.2 to 0.4 s. **Between about 45 and 59 A it comes before the AFE's 5 s.** That's harmless: both open and stay open.
+  - **Dirt on the board (audit):** 100 MΩ from the pack to `OVL_IN` moves the stop down by about 15 A. Same rules as `GSN_L`: no pack voltage beside it, not under the coating, short track, the four parts right at pin 4, ground around it.
   - **Blind without +3V3,** because `U10` is. So it only counts together with the 3.3 V watch that comes with the heartbeat (condition (a) there).
   - **`R165`, 2.2 kΩ:** pin 6 sits beside +5V. A solder bridge there can't hold `SUP_H` up against `U12`, `Q38` or the heartbeat (audit).
 - **When `U12` itself dies, both halves go:**
@@ -1535,8 +1533,9 @@ In the loon, not simulated or built.
   **Before each of the next steps:** `TRIP_RST`, and read back that the latch is clear. Otherwise a latch that step 1 has set lets step 2 pass with a broken path (audit).
   2. `SUP_TEST` high: the trip's latch has to set, `TRIP_SENSE_N` low. That proves `Q38`, `Q40` and `D42`.
   3. `LOW_TEST` high: `U12` has to set the latch at the normal 5 V, because its threshold is 5.6 to 5.8 V then. No latch: no start.
-  4. `TRIP_T1_N` low, still with the FETs off: worth 165 A at `U10`, so the overload stop has to set the latch after 2 to 4 s (2.3 to 3.4 by hand). Earlier: `C103` open or too small. Later or never: `R164` open, `C103` shorted, `U12` or `R165` open. No start. `TRIP_T1_N` stuck low trips the pack, so it can't blind the stop.
+  4. `TRIP_T1_N` low, still with the FETs off: worth 165 A at `U10`, so the overload stop has to set the latch after 0.6 to 1.2 s. **Earlier fails too:** `C103` open or too small, `R164` or `R166` shorted. Later or never: one of them open, `C103` shorted, `U12` or `R165` open. No start. `TRIP_T1_N` stuck low trips the pack, so it can't blind the stop.
   5. All test pins low, outputs off and read back. Wait until `SUP_H` has come up again, then clear the latch with `TRIP_RST` and read it back. **No standing up or walking for another 10 s,** until `C103` has drained.
+  - **A failed test means the pack doesn't switch on. At least once a day,** when the robot sits or hangs in its support. This firmware has to exist before the first power-up with cells (Coordinator).
   - **Signed by audit on paper** (loon-sot, 2026-12-22, `c41d6a5c`): `U11`, its divider, the start-up test and `Q37` to `Q41`. Not simulated, not measured, not the layout. Void if `R138`, `R139`, `R154`, `R143`, the capacitors, `U7`'s divider or `L2` change.
   - **If a step fails, the pack stays off and says why:** a stop code of its own on CAN and on the LEDs.
   - **Not found by it, so on the list for checking by hand** (*proposed:* first power-up, every 3 months, after any 5 V fault): 
@@ -1731,7 +1730,7 @@ In the loon, not simulated or built.
       - **Condition (a) isn't met as drawn:** `U10` runs on +3V3, and `U9` makes that only while the AFE's `REG1` is on. If the AFE dies with its FETs on and `REG1` off, `U10` is dead too, and `U12` doesn't see it, because it only watches the 5 V. *Approved (Coordinator), drawn together with the heartbeat:* the heartbeat's own TPS3700 has a second comparator free; it watches +3V3 and pulls `SUP_H` down under about 3 V. Then this case cuts at once and the robot falls.
       - **Not an accepted risk (Coordinator): AFE dead, FETs on, slow overload,** under `U10`'s lowest trip of about 195 A. The pro's fuse (MEGA 70 V, 100 A) by its sheet: never at 100 A, 120 to 1,800 s at 135 A, 20 to 450 s at 150 A, 1 to 15 s at 200 A.
       - **By hand that's too much for the cells in 40 s, so the fuse doesn't cover it.** P50B, one in parallel, 12.8 mΩ, 70 g, no cooling, about 0.9 J per gram and kelvin (assumed): about 30 K warmer after 40 s at 60 A, 50 K at 80 A, 150 K at 135 A, 300 K at 195 A. From about 80 A up a cell can go off before the fuse opens. nerv's own limit is 26 A, so it takes a fault outside as well.
-      - **So there's a slow overload stop now, at 38 to 43 A averaged over about 10 s** (drawn, not simulated), see "Slow overload stop" above. It needs the 3.3 V watch.
+      - **So there's a slow overload stop now, at 38 to 44 A averaged over about 3 s** (drawn, not simulated), see "Slow overload stop" above. It needs the 3.3 V watch: **no layout without it (Coordinator).**
       - LV's values can't be copied anyway: at 58 V the voltage across each of `R72` and `R82`, at `Q15`'s gate (20 V at most) and across `Q17`'s parts has to be checked, also with one part failed.
   - **One part that fails and switches a running head off,** all to the safe side for the battery: `U7`, `U8`, `R59` or `R67` open; `C34`, `Q15` or `Q18` shorted; `U6`; the reset pin on the debug plug; and the heartbeat's parts as in its table.
   - **A short while the AFE is dead: `F1`'s job.** LV has no short-circuit trip of its own, and the heartbeat is far too slow for it. The UMT-H 10 A opens at the latest after 6 ms at 400 A, 90 ms at 100 A, 0.55 s at 60 A and 1.1 s at 50 A; from 20 A within 2 minutes. Below that nothing opens.

@@ -272,7 +272,7 @@
 ;; ============================================================================
 
 ;; Common-drain high-side bank: B_FUSED -> CHG FETs (Q1..Q4) -> FET_MID -> DSG FETs (Q5..Q8) -> PACK_POS
-;; pro populates Q1,Q2,Q5,Q6 (trips at 60 A / 1 s, 80 A / 100 ms); max populates all Q1..Q8 (66 A / 10 s, 100 A / 0.4 s, 120 A / 100 ms), see battery/BMS.md §4
+;; pro populates Q1,Q2,Q5,Q6 (28 A / 5 s, 68 A / 0.4 s, 80 A / 100 ms); max populates all Q1..Q8 (28 A / 5 s, 104 A / 0.4 s, 120 A / 100 ms), see battery/BMS.md §4
 ;; TOLL: pin 1 = gate, 2 to 8 = source, tab = drain (pad 3 here).
 ;; Q5 and Q6 have to be the IAUTN10S7N009: when a short is cut, about 3 V stay on the gates, and the IPT015N10N5 still conducts there.
 [part "Q1" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (CHG1 FIT)" TOLL #["1" "CHG_G1" "2" "B_FUSED" "3" "FET_MID"]]
@@ -461,10 +461,13 @@
 [r "R160" "332k 0.1%" "+5V" "SUP_LOW"]
 [r "R161" "34.8k 0.1%" "SUP_LOW" "B_NEG"]
 [c "C102" "100n 16V" "+5V" "B_NEG"]
-;; Slow overload stop without the AFE or the processor (Coordinator, 2026-12-22): U10 gives out 10 mV per A, R164 and C103 average it over 10 s, and U12's other
-;; comparator pulls SUP_H down above 38 to 43 A. The AFE's own 28 A for 5 s comes first. The start-up test runs it with TRIP_T1_N (165 A): 2 to 4 s.
-[r "R164" "470k 1%" "TRIP_OUT" "OVL_IN"]
-[cfp "C103" "22u 10V X7R" C1206 "OVL_IN" "B_NEG"]
+;; Slow overload stop without the AFE or the processor (Coordinator, 2026-12-22): U10 gives out 10 mV per A, R164, R166 and C103 average it over 3 s, and U12's other
+;; comparator pulls SUP_H down above 38 to 44 A. The start-up test runs it with TRIP_T1_N (165 A): 0.6 to 1.2 s. Two resistors, so that one that shorts
+;; can't hang C103 on U10's output (500 pF allowed). C103: 10 % part, 50 MOhm x uF or more hot, or the stop moves over 45 A.
+;; LAYOUT: OVL_IN short, all four parts at pin 4, ground around it, no pack voltage beside it, not under the coating (audit).
+[r "R164" "150k 1%" "TRIP_OUT" "OVL_MID"]
+[r "R166" "150k 1%" "OVL_MID" "OVL_IN"]
+[cfp "C103" "10u 25V X7R 10% CL31B106KAHNNNE" C1206 "OVL_IN" "B_NEG"]
 ;; Pin 6 sits beside +5V: with R165 a solder bridge there can't hold SUP_H up against U12, Q38 or the heartbeat (audit).
 [r "R165" "2.2k" "OVL_OUT" "SUP_H"]
 ;; Test of U12, all FETs off (audit): LOW_TEST high turns Q42 on, R162 moves the threshold to 5.6 to 5.8 V, and U12 has to set the latch at the normal 5 V.
@@ -775,7 +778,7 @@
   #["R91" "5 V buck's on-time"] #["R92" "5 V buck's output"] #["R93" "same"] #["R90" "buck's input spikes, fault current through F1"]
   #["R138" "5 V cut-off at 5.8 V"] #["R139" "same"] #["R143" "5 V peak while the cut-off opens"] #["R142" "cut-off's current limit"] #["C94" "cut-off's slow start"]
   #["R144" "5 V converter off when its feedback is lost"] #["R145" "same"] #["R146" "same"]
-  #["R147" "FETs off without 5 V"] #["R148" "same"] #["R149" "same: at which voltage"] #["R150" "same"] #["C98" "same: how long it stays off"] #["R160" "FETs off under 4.1 V on the 5 V"] #["R161" "same"] #["R162" "test of the 5 V monitor"] #["R164" "slow overload stop: averaging time"] #["C103" "same"] #["R165" "same: solder bridge"] #["R151" "same, charge FETs"]
+  #["R147" "FETs off without 5 V"] #["R148" "same"] #["R149" "same: at which voltage"] #["R150" "same"] #["C98" "same: how long it stays off"] #["R160" "FETs off under 4.1 V on the 5 V"] #["R161" "same"] #["R162" "test of the 5 V monitor"] #["R164" "slow overload stop: averaging time"] #["R166" "same"] #["C103" "same"] #["R165" "same: solder bridge"] #["R151" "same, charge FETs"]
   #["R152" "FETs off when the 5 V is too high"] #["R153" "same"] #["R154" "cut-off's start-up test finds R138 open"]
   #["R98" "current from S3 into the board"] #["R53" "S3 reads unplugged when open"]
 ]]

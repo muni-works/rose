@@ -43,13 +43,13 @@ qualify Samsung 50S as a second source (same can, lower current) [unverified].
 | pack R [est] | 31 mΩ | 45 | 157 | 79 |
 | continuous, thermal (sealed, +15 K) | 9.8 A | 8.0 | **7.3 A** | **12.2 A** |
 | short burst | 22 s at 50 A to +10 K | — | 26 s at 50 A | 103 s at 50 A |
-| BMS trip, 1 s / 100 ms (`BMS.md` §4) | parked | 10 / 20 A | 60 / 80 A | 100 / 120 A |
+| BMS trip (`BMS.md` §4) | parked | 10 / 20 A | 28 A for 5 s, 80 A for 0.1 s | 28 A for 5 s, 120 A for 0.1 s |
 | short-circuit current (fuse duty) | 298 A | 302 | 325 | 646 |
 | fits bay | kywy: grows from 72×38×20 (2×18650) | head/SPEC.md | frog PACK 150×96×48 [repo]: **10 mm longer, 18 taller** | rose mini 4×3×2 upright bay [repo k1_structure]: matches layout |
 
 **Continuous rating is thermal, not the cell's 60 A.** A sealed box sheds ~0.6–0.8 W/K; at 157 mΩ the pro
 holds 7.3 A for +15 K. Walking RMS is 2.5–4.9 A (sizing), so continuous duty fits with margin; hops and
-stand-ups are seconds long and the cells' thermal mass carries them. The BMS figures (60 A pro, 100 A max) are 1 s trip
+stand-ups are seconds long and the cells' thermal mass carries them. The BMS figures (`BMS.md` §4) are trip
 levels: what the electronics allow briefly, not what the pack sustains. Publish neither as a claim.
 
 ## 3. Electrical
@@ -64,7 +64,7 @@ needs a welder rated for it (kWeld/DC welder class) [unverified]; fallback 2 × 
 |---|---|---|
 | **primary** | Littelfuse BF1 58V **142.5631.6102** (100 A, M5 two-hole) | Littelfuse BF1 58V **142.5631.6122** (125 A, M5 two-hole) |
 | alternate | OptiFuse MIDA-100A | OptiFuse MIDA-125A |
-| BMS peak it must not nuisance-blow on | 80 A for 100 ms, 60 A for 1 s | 120 A for 100 ms, 100 A for 1 s |
+| BMS peak it must not nuisance-blow on | 80 A for 100 ms, 68 A for 0.4 s | 120 A for 100 ms, 104 A for 0.4 s |
 | cold R / typ. drop | 0.44 mΩ / 70 mV | 0.34 mΩ / 70 mV |
 | typ. I²t | 42,500 A²s | 62,500 A²s |
 | rating at 65 °C ambient | 90 A | 112 A |

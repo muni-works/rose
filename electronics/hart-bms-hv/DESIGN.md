@@ -14,7 +14,7 @@ Target: one `110 x 66 mm` 4-layer PCB with soldered busbars serving both high-vo
 | Energy & voltage | 216 Wh, 43.2 V nom / 49.8 V robot-full / 50.4 V max / 36.0 V cutoff | 432 Wh, same 12S voltage stack |
 | Why 12S (not 13S) | 50.4 V at most, below torc's 56 V fault; 13S would reach 54.6 V. nerv has no brake today | Same |
 | Pack thermal limit, continuous (est) | 7.3 A | 12.2 A |
-| BMS trip, 1 s / 100 ms (`battery/BMS.md` §4) | 60 / 80 A | 66 A for 10 s, 100 A for 0.4 s, 120 A for 0.1 s |
+| BMS trip (`battery/BMS.md` §4) | 28 A for 5 s, 68 A for 0.4 s, 80 A for 0.1 s | 28 A for 5 s, 104 A for 0.4 s, 120 A for 0.1 s |
 | Connector (AS150U-F, pack side, Amass sheet) | 70 A; 140 A for 1 min | same |
 | Board copper, design target (not built or tested) | 60 A steady, 150 A peak | 100 A steady, 250 A peak |
 | Primary fuse (external bolt-down) | Littelfuse BF1 58 V `142.5631.6102` (100 A, M5, 1 kA @ 58 VDC) | Littelfuse BF1 58 V `142.5631.6122` (125 A, M5, 1 kA @ 58 VDC) |
@@ -139,6 +139,7 @@ Counted from the board's edge: about 4 mm of plug, the wires bent with a 5 mm ra
   - **Before coating:** everything that's measured or tested by hand on these pads. Afterwards compare voltages, currents and temperatures with the values from before.
   - **Gate point of its own:** a named person records it done. Without that no pack goes on.
   - **Leakage at 100 MΩ, checked by hand:** harmless on the nets that end at coated pads. The weakest are the charge gates' 10 MΩ (`R38`), which end at `Q1` to `Q4`, not coated, and the discharge gates' 470 kΩ (`R39`) at `Q5` to `Q8`: up to 0.6 µA there. `TS2` of `U1` has about 5 MΩ inside while asleep; its neighbours stand at 1.8 V or less.
+  - **`OVL_IN` (300 kΩ, 0.4 V) belongs to this list too (audit, 2026-12-22).**
   - **`GSN_D`, `GSN_L` (4.7 MΩ and 820 kΩ), `SUP_G`, `TRIP_PB` and `TRIP_H` have no pad on a coated part.** They may not get under the coating either: 100 MΩ from the pack to `GSN_L` alone would put 0.5 V on `Q35`'s gate, half of what switches it. So keep `R128` to `R130`, `Q34` and `Q35` away from the coated places in the re-route.
 - **Placement:** 125 footprints, 0 pad-bbox overlaps, all inside the 110 × 66 mm outline.
 - **DRC** (`tools/drc_check.rs`: exact pad shapes, via-span aware, zone-aware connectivity, KiCad anchor rules, 0.09 mm rule):

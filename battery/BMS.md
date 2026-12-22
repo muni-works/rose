@@ -15,7 +15,7 @@ The Daly K-series boards stay on the prototype packs until a hart BMS passes the
 
 | variant | packs | cells | FETs | trip, 1 s / 100 ms (§4) | interface |
 |---|---|---|---|---|---|
-| hart-bms-hv | pro, max | 12S | 4+4 high-side N-channel, back-to-back | pro 60 / 80 A, max 66 A for 10 s, 100 A for 0.4 s, 120 A; same board, pro has fewer FETs and a lower fuse | isolated classic CAN 250 kbit/s + AS150U |
+| hart-bms-hv | pro, max | 12S | 4+4 high-side N-channel, back-to-back | 28 A for 5 s on a 30 A lead, pro 68 / 80 A, max 104 / 120 A; same board, pro has fewer FETs and a lower fuse | isolated classic CAN 250 kbit/s + AS150U |
 | hart-bms-lv | head (mini parked, below) | 3S | 1+1 | 10 / 20 A | HDQ/I²C + XT30 (head: nogn rev C pinout) |
 
 Both variants use the same AFE, MCU and firmware, with different build options. The head pack's charger (BQ25713) stays a separate block on hart-bms-lv. It is fitted only on head boards.
@@ -31,7 +31,7 @@ Both variants use the same AFE, MCU and firmware, with different build options. 
 | pack, continuous (sealed, +15 K) | 7.3 A | 12.2 A | estimate, `DESIGN.md` §2 |
 | connector (AS150U-F, pack side) | 70 A; 140 A for 1 min | same | Amass sheet, `SOURCES.md`; the board-mount half is 80 A / 100 A |
 | board copper, design target (not built or tested) | 60 A steady, 150 A peak | 100 A steady, 250 A peak | `electronics/hart-bms-hv/DESIGN.md` |
-| BMS trip | 60 A / 1 s, 80 A / 100 ms | 66 A / 10 s, 100 A / 0.4 s, 120 A / 100 ms | §4 |
+| BMS trip, on a 30 A lead | 28 A / 5 s, 68 A / 0.4 s, 80 A / 100 ms | 28 A / 5 s, 104 A / 0.4 s, 120 A / 100 ms | §4 |
 
 The sustained trips keep the connector under 70 A with tolerance (`electronics/hart-bms-hv/PROTECTION_REVIEW.md`). nerv's own XT90(2+2) is rated only 30 A, 60 A for 1 min, so on a nerv robot the lead is the weakest part. Packs on that lead get a lower setting, 28 A for 5 s, and for now every pack is fixed at it; not final until nerv's limits exist (same file, "Packs on a 30 A lead"). Mini only: the full robot gets its own power layout and a bigger connector later.
 
@@ -60,12 +60,12 @@ RP2350 (PIO CAN) ── isolated CAN (ISO1042) ── classic CAN 2.0B 250 kbit/
 | fault | level 1 (AFE + FW, recoverable) | level 2 (HW, permanent) |
 |---|---|---|
 | cell OV | 4.20 V → CHG off (after a regen warning, §5) | lv: 4.30 V → BQ7718 blows the 3-term fuse. hv: 4.30 V, 2 s → BQ77216 latches both FET banks off; the robot loses power |
-| cell UV | 3.0 V → DSG off, by hart's own firmware (nerv has none yet, so nothing else holds this limit); AFE opens at 2.53 V without firmware; 2.5 V → ship mode | — |
+| cell UV | 3.0 V at rest → DSG off after a warning (hv: §5a), by hart's own firmware (nerv has none yet, so nothing else holds this limit); AFE opens at 2.53 V without firmware; 2.5 V → ship mode | — |
 | charge OC | 25 A pro / 50 A max for 1 s | MIDI fuse |
-| discharge OC | pro 60 A / 1 s, 80 A / 100 ms; max 66 A / 10 s, 100 A / 0.4 s, 120 A / 100 ms. **The robot loses power and may fall**; on max the pack warns over CAN about 8 s before the 10 s trip | MIDI fuse |
+| discharge OC | 28 A / 5 s (really 27.0–29.0 A, 4.9–6.1 s); pro 68 A / 0.4 s, 80 A / 100 ms; max 104 A / 0.4 s, 120 A / 100 ms. hv also has an own stop at an average of 38 to 44 A over about 3 s, without AFE or processor. **The robot loses power and may fall** | MIDI fuse |
 | short | AFE SCD under 200 µs | MIDI fuse |
 | temp, charge | under 0 °C: limit to C/10 (P50B allows −20 °C); under −10 °C: CHG off; over 45 °C: CHG off | — |
-| temp, discharge | over 60 °C: derate; over 70 °C: DSG off | — |
+| temp, discharge | hv: warning at 50 °C, DSG off at 55 °C in the hottest cell (§5a); lv: 57 °C | — |
 | FET over-temperature | NTC on the FET plane, over 100 °C → off | — |
 
 ## 5. Regen contract (the main reason this exists)
@@ -93,6 +93,60 @@ The pack never surprises the bus.
    - These assume 20 mΩ per cell when warm (the sheet says 12.8 mΩ at half charge) and 60 mΩ from 0 to 10 °C. The cold figure is a guess: measure it before use.
    - Whatever the table says, the limit goes to 0 at once when any cell reads 4.18 V, and comes back below 4.15 V. The 20 mV to 4.20 V covers the AFE's reading error.
 5. **A full or cold pack takes almost nothing.** The robot must be able to stop safely with `charge_limit_A` = 0. A missing or stale frame also means 0.
+
+## 5a. Limits and warnings for the robot (hv, the mini's 12S1P pack)
+
+*Proposed by hart, 2026-12-22, for torc, nerv and rose. No firmware, nothing measured. Every current is at the pack, with the head and nerv's own logic in it (about 4 A).*
+
+**Warning before switching off**
+
+| reason | what the robot sees first | from there to off |
+|---|---|---|
+| empty, or the weakest cell low | `discharge_limit_A` falls for minutes, then `sit_now` | **60 s or more** |
+| cells too hot | `sit_now` at 50 °C | **60 s or more,** then off at 55 °C. From 60 °C at once |
+| pack's processor hung | its messages stop. nerv counts 300 ms | **40 s at most, nerv may count on 31 s.** 20 s is being looked at |
+| more than 28 A | `overload`, within about 0.5 s | **about 4 s, from the 28 A on.** Going under 27 A cancels it |
+| average over 60 s too high | `overload` at 27 A | off at 28 A, depends on the load |
+
+- **60 s is provisional:** it has to be at least 1.5 times putting a load down plus sitting. lymb and rose are giving those times. 60 s at 15 A cost about 5 % of the charge.
+- **During the 60 s the pack goes on allowing 23 A for 4 s and 15 A otherwise,** so the robot can sit (nerv: 21 to 23 A at the peak). Only then the limit goes to 0 and the FETs open. If the robot reports that it sits, sooner.
+- **For overload no warning can be long enough to sit.** The answer to it is less current, within 3 s.
+
+**No warning possible, off at once:** short circuit; 59 to 77 A for 0.4 s; 71 to 89 A for 0.1 s; a cell under 2.53 V for 0.25 s; a cell over 4.30 V for 2 s; the pack's 5 V or, later, 3.3 V gone; an average of 38 to 44 A over 3 s (so at most 1 s above 38 A); the pack pulled out; a fuse; any broken part in series. **So the robot has to survive a sudden loss of power anyway.**
+
+**Drawing**
+- **26 A for as long as it likes, at most 4 s above it, at most 1 s above 38 A, never more than 55 A.** Less when empty, old or cold.
+- **New: the limit keeps nerv's input at 35 V or more,** and at 33 V for 0.3 s only after the bench test nerv and nogn asked for. The table in `PROTECTION_REVIEW.md` ("Falling limit") allows 2.7 V a cell, so **31.9 V** at nerv, too low for nerv and the head. It stays only as the cells' own limit.
+
+  | pack at rest | new, warm (157 mΩ) | aged, 10 °C or more (243 mΩ) | 0 to 10 °C (723 mΩ, a guess): no walking |
+  |---|---|---|---|
+  | 48 V | 55 A | 45 A | 15 A |
+  | 46 V | 55 A | 38 A | 13 A |
+  | 44 V | 47 A | 31 A | 11 A |
+  | 42 V | 37 A | 24 A | 8 A |
+  | 40 V | 26 A | 17 A | 6 A |
+  | 38 V | 16 A | 10 A | 4 A |
+  | 36 V | 5 A | 3 A | 1 A |
+
+  (rest voltage − 35 V) / (1.15 × resistance + 10 mΩ for lead, FETs and fuse). 157 and 723 mΩ are 13 and 60 a cell, 243 is 20.
+- **So `sit_now` comes while the sit's 23 A are still possible:** at 39.8 V at rest new and 42.1 V aged, half a volt of it for the 60 s (estimate). That replaces 36.0 and 38.0 V as the point where the robot has to be sitting. Walking stops at 42.1 and 45.8 V as before.
+- **No limit from the pack (no message):** nerv may go on with its last value for 300 ms, then sit with at most 23 A in all, so about 19 A for the motors. **24 A isn't safe then:** an aged pack at 42 V only allows 24 A in all.
+- **Lowest voltage at nerv's input with a healthy pack and the robot inside its limit: 35 V, later 33 V for 0.3 s.** Aged, cold and nearly empty too, because the limit falls instead. **At the pack's own plug a few tenths more.** If the measured resistance is off by more than the 15 %, lower: 31.9 V is the floor the cells set.
+
+**Charging back (braking)**
+- **Today 0 A.** nerv's input blocks it. The table in §5 (5 A at most, falling to 0 when full, cold or over 45 °C) counts only once nerv lets current in.
+
+**How fast the limits fall**
+
+| | falls | rises |
+|---|---|---|
+| `discharge_limit_A`, charge, temperature, age | at most 2 A per second | at most 2 A per second |
+| the same, with `sit_now` | in one step to 23 A for 4 s, 15 A otherwise | not before a restart |
+| the same, at the end of the warning | to 0, 500 ms before the FETs open | |
+| `charge_limit_A` | may drop to 0 in one step, 500 ms before the FETs open | at most 1 A per second |
+
+- **The robot should follow within 300 ms.** Frames come every 50 ms. No frame: charging 0 after 100 ms, drawing: sit after 300 ms.
+- **Two new flags in 0x300,** five of its eight are in use. *Proposed:* bit 5 `sit_now`, bit 6 `overload`, bit 7 stays free.
 
 ## 6. CAN protocol (hart-can v0)
 
