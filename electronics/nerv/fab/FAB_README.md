@@ -1,5 +1,9 @@
 # nerv Rev A3 — Fabrication & Assembly Package
 
+> **DO NOT ORDER: rev A2 and rev A3 are both unbuildable as drawn (2026-12-22).**
+> The 30 A input net `VIN_F` (`F1` to `Q1`) is joined only by 0.11 mm tracks, about 0.3 Ω or more: roughly 9 V lost and 270 W of heat at 30 A. Several port nets have the same fault. KiCad DRC passes because it checks connection, not current capacity.
+> Details and the fix: [PR #45](https://github.com/muni-works/rose/pull/45).
+
 Generated from `electronics/nerv/nerv.loon`, `electronics/nerv/nerv.kicad_sch`, and `electronics/nerv/place/nerv_card_fin.kicad_pcb` using `vcad` (pure Rust routing & copper-pour engine) + KiCad 9.0.3 (`kicad/kicad:9.0.3`) and verified end-to-end with `ngspice-39`.
 
 > **DO NOT UPLOAD, QUOTE, OR ORDER WITHOUT CAM'S EXPLICIT GO.**
@@ -11,7 +15,7 @@ Generated from `electronics/nerv/nerv.loon`, `electronics/nerv/nerv.kicad_sch`, 
 
 **Do not order this board.** Several high-current nets are joined only by ~0.11 mm signal tracks. KiCad DRC passes because each net *is* connected; it does not check ampacity. The 30 A pack input from `F1` to `Q1` runs through a single 0.11 mm track on `B.Cu`.
 
-DC solve on the final copper (0.05 mm grid, 1 oz outer / 0.5 oz inner, 20 µm via plating, 20 °C). It slightly understates the resistance of the thinnest tracks.
+DC solve on the final copper (0.05 mm grid, 1 oz outer / 0.5 oz inner, 20 µm via plating, 20 °C). These are low estimates where the path is a thin track: the `VIN_F` row rises from 299.7 to 305 and 324 mΩ on 0.025 and 0.0125 mm grids.
 
 | Path | Current | A2 | A3 | A3 loss at that current |
 |---|---|---|---|---|
