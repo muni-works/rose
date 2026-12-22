@@ -1,0 +1,27 @@
+; skul-mini-frame-low.loon -- ROUGH, TRIAL, not approved, do not print. Lower half of the mini's inner frame: motor cage, two rear uprights with the seats for the battery, four ears.
+; Missing: the bar over the battery, board and second-board holders, cable clips, plug cover.
+; Frame: +x face, +z crown, y = 0 mid-sagittal (mm).
+; The battery comes down from above and stands on two seats at z 70 with a shoulder on the inner side of each leg. Those two seats are the only places where it rests on the frame.
+
+[use skul-lib [union-all]]
+[use skul-mini-motor-cage [bored slot plug-gap plate-holes ear-holes PLUG]]
+
+[material "pc" 0.25 0.25 0.27 0.0 0.6]
+
+[let SEAT 70.0]
+[let box [fn [x0 x1 y0 y1 z0 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let sbox [fn [s x0 x1 y0 y1 z0 z1] [if [> s 0.0] [box x0 x1 y0 y1 z0 z1] [box x0 x1 [- 0.0 y1] [- 0.0 y0] z0 z1]]]]
+; upright under the shoulder, a guide beside it, and a foot to the rear ear, under the board and past the battery leg
+[let upright [fn [s] [union [sbox s -28.0 -20.0 12.0 21.4 42.63 SEAT] [union [sbox s -28.2 -16.6 7.4 14.4 42.71 83.3]
+  [translate -26.0 [* s 17.0] 42.55 [rotate 0 0 [* s 139.5] [translate 0 -3.6 0 [cube 21.6 7.2 3.2]]]]]]]]
+[let ear [fn [s] [translate -42.4 [* s 31.0] 40.0 [cylinder-n 4.2 4.0 48]]]]
+[let AX 4.0]
+[let cyl [fn [r z0 z1] [translate AX 0 z0 [cylinder-n r [- z1 z0] 144]]]]
+[let outer [difference [cyl 24.7 30.0 100.0] [union [union [upright -1.0] [upright 1.0]] [union [ear -1.0] [ear 1.0]]]]]
+; windows as in the motor cage, without the four behind the uprights
+[let cuts [concat [map [fn [k] [slot [+ PLUG [* 18.0 k]]]] #[1 2 3 6 9 10 11 12 13 14 15 16 17 18 19]] [concat #[plug-gap] [concat plate-holes ear-holes]]]]
+[let cage [fold bored [fn [p c] [difference c p]] cuts]]
+[let ear-hole [fn [s] [translate -42.4 [* s 31.0] 39.0 [cylinder-n 1.7 6.0 32]]]]
+[let skul-mini-frame-low [difference [ear-hole -1.0] [difference [ear-hole 1.0] [union cage outer]]]]
+
+[root skul-mini-frame-low "pc"]
