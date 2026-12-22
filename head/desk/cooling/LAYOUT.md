@@ -1173,3 +1173,5 @@ Upright 2 to 4 mm of give are enough, lying down no cover does it.
 - **1, one long curve:** no straight part, disc edge rounded all round. Height over the desk : radius: 22 : 38.6, 27.5 : 35, 33 : 31.9, 40 : 29.4, 48 : 27.7, 56 : 26.7, 61 : 26.1, 66.3 : 23.8, 69.8 : 19.2, 72.4 : 12.8. gryp has not seen this outline yet.
 - **2, the same with a black joint** under the head. skul's pick.
 - Nod 20 down: sideways gap 2.4 (lymb curve 1.3), touches at 22. Tips at 23.1 N, light head, worst lean.
+- **gryp on the long curve: fine, but the foot back to 75 across.** At 77 only 0.15 mm to the skin's 84 hole in a hard fall, at 75 1.2. New lower end: 22 : 37.5, 24.5 : 36.6, 27.5 : 35.1 (not slimmer there, plug), rest as above. At least 26.5 from 50 to 57 for the slide ring. Cam's picture still has 77, too little to see.
+- **Soft ring in the chest's skin: works for gryp,** may not press on the foot, with an opening for the latch's tab (12 wide, r 38.5 to 41.5, back right). On the desk the tab comes up in the disc right beside the foot.
