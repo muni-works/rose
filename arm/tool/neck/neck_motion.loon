@@ -1,0 +1,101 @@
+;; neck_motion.loon: the neck through its motion, with cables, for the clash check only. PROPOSAL, not for fabrication.
+;; Frame: skul's (head/desk/skul3_full_cad.rs neck_meshes, internals_meshes) with the neck axis at x = y = 0.
+;; The torso is lined up at the collar seam: skul z -27 = CHEST_NECK_Z 536, so skul z = torso z - 563.
+;; neck_motion.mjs sets PITCH, YAW and DROP and runs the check. Pitch + tips the face down.
+;; Motors, column, post and rings are skul's simple blocks, not real parts.
+[use neck_pins [body shroud bosses flange torc wires sig-wires plate ridge]]
+
+[let PITCH 0.0]
+[let YAW 0.0]
+[let DROP 0.0]       ; how much deeper than today the chuk, flange and torc mini sit in the torso (CHUK_DEPTH 18 + DROP)
+[material "a" 0.5 0.5 0.5 0.1 0.5]
+
+[let SEAT [- -45.0 DROP]]   ; fixed half's back face: torso z 518 - DROP
+[let TOP [+ SEAT 11.0]]     ; top of the head plate
+[let AX -12.0]
+[let cyl [fn [r z0 z1] [translate 0 0 z0 [cylinder r [- z1 z0]]]]]
+[let ring [fn [r0 r1 z0 z1] [difference [cyl r0 [- z0 1.0] [+ z1 1.0]] [cyl r1 z0 z1]]]]
+[let box [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let both [fn [s] [union s [rotate 0 0 180.0 s]]]]
+
+;; Fixed in the torso: the real parts from neck_pins.loon, turned head-up
+[let up [fn [s] [translate 0 0 SEAT [rotate 180 0 0 s]]]]
+[let chuk [up [union body shroud]]]
+[let boss-pair [up bosses]]
+[let flange-up [up flange]]
+[let torc-up [up torc]]
+[let torso-cables [up [union wires sig-wires]]]
+[let torso-pocket [union [ring 30.0 34.0 SEAT -31.5] [ring 34.4 38.0 -31.5 -27.0]]]
+
+;; Turns with nothing below the tilt motor
+[let head-plate [up [union plate ridge]]]
+[let notch [fn [z0 z1] [both [box -4.5 26.0 z0 4.5 31.0 z1]]]]     ; 9 x 3 cable channel, both sides
+[let column [difference [notch -80.0 0.0] [cyl 29.0 TOP -24.0]]]
+[let tilt-motor [translate 0 25.5 AX [rotate 90 0 0 [cylinder 28.5 51.0]]]]
+
+;; Turns with the tilt
+[let tilt [fn [s] [translate 0 0 AX [rotate 0 PITCH 0 [translate 0 0 12.0 s]]]]]
+[let post [cyl 24.0 12.0 40.0]]
+[let top-chuk [difference [notch 30.0 60.0] [cyl 29.5 40.0 46.0]]]
+;; Turns with the yaw as well
+[let yoke-ring [ring 29.0 34.0 52.0 56.0]]
+[let back-plate [ring 34.0 46.0 48.0 51.5]]
+[let yaw-motor [cyl 28.5 52.0 103.0]]
+
+;; Head cables, 48V + GND + CAN one side and signals the other: single wires side by side, 7 x 1.8, centred
+;; on y = +-27.6 so they cross the tilt axis and only bend there. Straight, bend, straight.
+[let lower [both [box -3.5 26.7 [+ TOP 0.1] 3.5 28.5 AX]]]
+[let bend [both [translate 0 28.5 AX [rotate 90 0 0 [cylinder 3.5 1.8]]]]]
+[let upper [tilt [both [box -3.5 26.7 -12.0 3.5 28.5 47.0]]]]
+;; Past the yaw motor: rises just outside it, held by the head, YAW away from the post
+[let yaw-cable [tilt [rotate 0 0 YAW [both [box -3.5 30.6 47.0 3.5 32.4 62.0]]]]]
+[let yawed [fn [s] [tilt [rotate 0 0 YAW s]]]]
+
+[assembly #[
+ [part "chuk" chuk "a"]
+ [part "bosses" boss-pair "a"]
+ [part "torso_pocket" torso-pocket "a"]
+ [part "flange" flange-up "a"]
+ [part "torc" torc-up "a"]
+ [part "torso_cables" torso-cables "a"]
+ [part "head_plate" head-plate "a"]
+ [part "column" column "a"]
+ [part "tilt_motor" tilt-motor "a"]
+ [part "post" [tilt post] "a"]
+ [part "top_chuk" [tilt top-chuk] "a"]
+ [part "yoke_ring" [yawed yoke-ring] "a"]
+ [part "back_plate" [yawed back-plate] "a"]
+ [part "yaw_motor" [yawed yaw-motor] "a"]
+ [part "head_cable" [union [union lower bend] upper] "a"]
+ [part "yaw_cable" yaw-cable "a"]]
+ #[[instance "chuk" "chuk" 0 0 0]
+ [instance "bosses" "bosses" 0 0 0]
+ [instance "torso_pocket" "torso_pocket" 0 0 0]
+ [instance "flange" "flange" 0 0 0]
+ [instance "torc" "torc" 0 0 0]
+ [instance "torso_cables" "torso_cables" 0 0 0]
+ [instance "head_plate" "head_plate" 0 0 0]
+ [instance "column" "column" 0 0 0]
+ [instance "tilt_motor" "tilt_motor" 0 0 0]
+ [instance "post" "post" 0 0 0]
+ [instance "top_chuk" "top_chuk" 0 0 0]
+ [instance "yoke_ring" "yoke_ring" 0 0 0]
+ [instance "back_plate" "back_plate" 0 0 0]
+ [instance "yaw_motor" "yaw_motor" 0 0 0]
+ [instance "head_cable" "head_cable" 0 0 0]
+ [instance "yaw_cable" "yaw_cable" 0 0 0]]
+ #[[fixed-joint "bosses_m" "chuk" 0 0 0 "bosses" 0 0 0]
+ [fixed-joint "torso_pocket_m" "chuk" 0 0 0 "torso_pocket" 0 0 0]
+ [fixed-joint "flange_m" "chuk" 0 0 0 "flange" 0 0 0]
+ [fixed-joint "torc_m" "chuk" 0 0 0 "torc" 0 0 0]
+ [fixed-joint "torso_cables_m" "chuk" 0 0 0 "torso_cables" 0 0 0]
+ [fixed-joint "head_plate_m" "chuk" 0 0 0 "head_plate" 0 0 0]
+ [fixed-joint "column_m" "chuk" 0 0 0 "column" 0 0 0]
+ [fixed-joint "tilt_motor_m" "chuk" 0 0 0 "tilt_motor" 0 0 0]
+ [fixed-joint "post_m" "chuk" 0 0 0 "post" 0 0 0]
+ [fixed-joint "top_chuk_m" "chuk" 0 0 0 "top_chuk" 0 0 0]
+ [fixed-joint "yoke_ring_m" "chuk" 0 0 0 "yoke_ring" 0 0 0]
+ [fixed-joint "back_plate_m" "chuk" 0 0 0 "back_plate" 0 0 0]
+ [fixed-joint "yaw_motor_m" "chuk" 0 0 0 "yaw_motor" 0 0 0]
+ [fixed-joint "head_cable_m" "chuk" 0 0 0 "head_cable" 0 0 0]
+ [fixed-joint "yaw_cable_m" "chuk" 0 0 0 "yaw_cable" 0 0 0]] "chuk"]
