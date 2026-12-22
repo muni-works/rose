@@ -239,7 +239,7 @@ Everything is switched off before the head is lifted: see [SWAP.md](SWAP.md).
   - Bit 3 of this message is something else: "battery swap wanted" (nerv).
 - **Bits:** 0 pack is fine, 1 may start walking, 2 may take another step, 3 battery swap wanted, 4 to 6 why not (battery too low, too cold, no pack, pack stopped, no valid data, power limit not set). nerv shows the reason to the person.
 - Bit 0 or 2 gone while walking: finish the step, feet side by side, controlled sit, no new step. A person has to enable again.
-- **A sit-down that has started goes before the head's clean shutdown** (hart, coordinator): drop the load, sit, and shut down only once nerv reports "sit finished": 6 to 7 s expected, 30 s at most. **Missing after 30 s:** the head stays on and says "sit not finished, support the robot". nerv keeps the legs powered. For the pack, plan with 70 s in all. **Exception:** lowest cell under 3.02 V for 0.3 s. The pack is about to cut off at 2.985 V then, so save what you can.
+- **A sit-down that has started goes before the head's clean shutdown** (hart, coordinator): drop the load, sit, and shut down only once nerv reports "sit finished": about 13 s after the request, a few seconds more from walking, 30 s at most, counted from the request (rose, 2026-12-22, added up; only the lowering itself is simulated). It starts about 9 s after the request: warning, wait, arms down, second warning. **Missing after 30 s:** the head stays on and says "sit not finished, support the robot". nerv keeps the legs powered. For the pack, plan with 70 s in all. **Exception:** lowest cell under 3.02 V for 0.3 s. The pack is about to cut off at 2.985 V then, so save what you can.
 - **Dropped when a sit starts:** charging, speakers, microphones. That leaves 36 W at the pack in the 20 W mode, 58 W if the mode limit has failed (worst-case estimates, 93 % converters). **hart calculates that both hold** from "no new step" with an aged pack: 58 W for 381 s at 10 °C and 141 s at 23 °C, and still 76 s with worse cells. If nothing gets dropped, 71 W, don't count on more than 15 s at 10 °C. With cells 30 % over the assumed resistance 71 W cuts off at once at 10 and 15 °C, so the pack's own measured resistance always counts when it's higher.
 - **After "sit finished" the head stays on as long as the battery allows,** warns loudly, and shuts down only when the battery demands it or a person has confirmed the support (nerv). **Reason:** the crouch holds without the head, but the head's silence starts nerv's 60 s timer. Then the legs lose power and the robot rolls back, and its head hits at 4.2 m/s (rose, calculated). By design, not programmed or tested.
 - **No charging while walking.**
@@ -515,7 +515,7 @@ Lowest cell voltage at rest **[C]**, a full cell has about 4.18 V. Not even the 
 
 **Still 7 A or more after 3 s** (coordinator, 2026-12-22). No current reading from the pack for 1 s counts as 7 A or more.
 
-1. **Heavy loads off first, always:** graphics programs, cameras, Wi-Fi, microphones. The control loop runs on the processor and needs none of them. A sit takes 6 to 7 s, 10 s at worst (rose), and hart's 10 s above 8 A have been running since the start, so above 8 A the sit alone would come too late. Above 10 A the pack goes off after 1 s, no software is fast enough.
+1. **Heavy loads off first, always:** graphics programs, cameras, Wi-Fi, microphones. The control loop runs on the processor and needs none of them. A sit takes about 13 s from the request (rose). hart allows 10 s above 8 A, so above 8 A the pack would go off in the middle of it. Above 10 A the pack goes off after 1 s, no software is fast enough.
 2. **Then it depends on the legs. nerv says so, the head doesn't guess:**
 
 | nerv's `0x011` | Meaning | The head |
@@ -527,7 +527,12 @@ Lowest cell voltage at rest **[C]**, a full cell has about 4.18 V. Not even the 
 - **"Legs have power" is bit 15 of the value in bytes 1-2 of `0x011`** (nerv, 2026-12-22, proposed). Port 5's power is only bits 0 to 9 of it now, 1023 = that or more. The bit is 1 only with the bus there behind the breaker, no STOP latch set, and the leg ports on and measured on.
 - **"Can't measure" counts as "no power": clean shutdown** (coordinator). **On nerv's boards of today that's always the case,** because they can't measure the leg ports. The legs may well have power then: the head's silence makes nerv sit or damp, and the legs lose power 60 to 69 s later. So only under the overhead support. nerv is asked for a separate bit that says so.
 - Not during a battery swap or a pack test: nerv says so in bits 4 and 6, and the motors are off then.
-- The 30 s are rose's limit for a sit in nerv's list. Asked rose whether they hold here too.
+- The 30 s hold here too, counted from the request to sit (rose).
+- **An arm that meets resistance stops the sit** (rose): the robot stands and calls for help, and "sit finished" never comes.
+  - Under 7 A the head stays on, as after any sit that isn't finished.
+  - At 7 A or more it has to shut down after 30 s. **Before that it must tell nerv "arm blocked, don't sit",** or nerv takes the silence as a reason for its own sit, against the arm. No message for it exists yet, rose is settling it with nerv.
+  - **Telling the person nearby has to come from nerv's panel,** the head is muted without 48 V.
+  - Not solved: 60 to 69 s after the head goes silent nerv's timer cuts the legs of a standing robot. So only under the overhead support.
 - **1 s = 10 missed messages in a row,** nerv sends one every 100 ms. Counted from the last good one: right checksum and version, sequence moved on. Every good message starts the count again, so a loose contact with shorter gaps doesn't shut the head down. Once the shutdown has started it's finished, also if messages come back (coordinator: fine on paper).
 - **The control loop keeps counting until "sit finished".** The heartbeat stops only when the shutdown starts, otherwise nerv would start its own sit in the middle of ours.
 - **Under 7 A again by then: the head stays on** (coordinator confirmed, 2026-12-22). Reason: a silent head starts nerv's 60 s timer. Then the legs lose power and the crouching robot rolls back. A shutdown at 7 A or more has that same end, so it's only for the overhead support. While it stays on:
@@ -553,6 +558,7 @@ Conditions that touch the head. The robot neither walks nor sits without the sup
 - The walking work runs in the 20 W mode, measured on a real module (above, no owner yet).
 - "No pack, no walking" is programmed and tested on both sides (above).
 - nerv's board measures the leg ports, so "legs have power" can be trusted.
+- An arm that meets resistance during the sit: nerv knows it and doesn't sit against it, also after the head has gone silent (rose, nerv).
 - Bench rows 97 to 101 passed.
 
 ### When the pack warns it is hot

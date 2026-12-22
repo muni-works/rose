@@ -147,7 +147,7 @@ The supervisor brings the pack's current below 7 A within 3 s (`HEAD_POWER.md`, 
 
 | | Test | Passes if |
 |---|---|---|
-| 1 | SSD made to fail while the loop runs: driver unbound, then an adapter with a switch in its supply. 20 times each, also while a log is written | no missed count, sit starts within 1.5 s plus the step, head stays on |
+| 1 | SSD made to fail while the loop runs: driver unbound, then an adapter with a switch in its supply. 20 times each, also while a log is written | no missed count, sit requested within 1.5 s plus the step (the robot starts to go down about 9 s later, rose), head stays on |
 | 1b | **Disk pulled while the robot stands under the support,** motors on, cameras and arm policy running on the graphics part. Then the graphics driver frozen on purpose | the loop keeps counting and sits in order. If the whole machine hangs: `U37` says stop at 40 to 41 ms, nerv acts at 50 ms |
 | 2 | Disk full; file system read-only; a write that hangs for 60 s | the same |
 | 3 | Supervisor killed, stopped, and running wild at full load; while walking, standing and getting up | end of walking 200 ms later, no missed count, "squatting" reaches nerv at least 0.2 s before the legs bend |
@@ -162,7 +162,7 @@ All tests first with the motors off, then in the overhead support.
 ## Open
 
 - **A stop in mid-step still ends in a fall** (accepted for now, walking stays under the support; rose is asked whether nerv could finish a step).
-- **What the loop needs on the neck's CAN (rose, through nerv, 2026-12-22, a proposal):** 12 leg joints, waist and tilt sensor every 5 ms, nothing older than 20 ms counted from the measurement. Arms and neck every 20 ms, up to 200 ms old. nerv packs several joints into each frame: 11 frames up and 7 down, about 47 % of classic CAN at 1 Mbit/s. CAN FD is tried first (bench row 98), packed classic CAN is the fallback.
+- **What the loop needs on the neck's CAN (rose, through nerv, 2026-12-22, a proposal):** 12 leg joints, waist and tilt sensor every 5 ms, nothing older than 20 ms counted from the measurement. Arms and neck every 20 ms, up to 200 ms old. nerv packs several joints into each frame: 11 frames up and 7 down, about 47 % of classic CAN at 1 Mbit/s. CAN FD is tried first (bench row 98), packed classic CAN is the fallback. No firmware packs frames yet, and nerv still has to count the motors per CAN line before "all motors read within 1 ms" can be claimed (rose).
 - Loop, policy and sensors are rose's. rose has confirmed the split, the 20 ms and that the sit runs inside the loop.
 - The pack message `0x010` comes from the supervisor, `0x012` from the loop.
 - **Counter stops while the robot is getting up:** nerv would start its stored sit from a half-risen pose. Not simulated, on rose's list. Until then it counts as a fall into the support.
