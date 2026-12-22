@@ -213,7 +213,7 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 
 | Clamp measurement (SMBJ58A, no motor) | How | Then |
 |---|---|---|
-| 1. Voltage at 1 mA of all seven, before they're fitted | bench supply and a resistor | within 1 V of each other: 0.29 J passes, with little margin (limit about 0.31) |
+| 1. Voltage at 1 mA of all seven, before they're fitted | **about 80 V** with a current limit, and a resistor: they start at 64.4 V or more, so one 60 V supply isn't enough (nerv). Steps: nerv's `FIRMWARE.md`, "Before the clamps are fitted" | within 1 V of each other: 0.29 J passes, with little margin (limit about 0.31) |
 | 2. Slope of one | charge a capacitor, 5 to 15 A for about 50 us through the diode, read volts and amps | 1.5 ohm or more: just alive at 0.29 J, no margin |
 
 Not covered: a second pulse before they've cooled, a damaged clamp, drives that don't switch off. Highest bus voltage with the clamps alive: 80 to 90 V in this pulse. **A drive may switch off within 57.5 to 61 V and still fail on energy: the stricter one counts.**
