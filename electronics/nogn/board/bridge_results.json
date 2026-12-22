@@ -14,18 +14,18 @@
   "why": "In series with R1021. One shorted: D50 holds POWER_EN near 5 V at 0.6 mA. U24's PG pin takes 7 V. Not safe until NVIDIA's sheet says what the module's pin takes."
  },
  "R1022": {
-  "value": "1M 1%",
-  "ends": "VSYS_OR (~) | PWREN_OFF (~)",
+  "value": "499k 1%",
+  "ends": "VSYS_OR (~) | PWREN_OFF_A (~)",
   "by": "nogn",
   "safe": true,
-  "why": "VSYS_OR on Q64's gate: over 8 V it breaks. Held low or dead short, the module stays off; dead open, only the second way to stop it is lost, U24 still opens."
+  "why": "In series with R1037. One shorted: 5.0 V on Q64's gate at 12.6 V, it takes 8 V."
  },
  "R1024": {
-  "value": "1M 1%",
-  "ends": "SYS_PU (~) | PWREN_ON (~)",
+  "value": "499k 1%",
+  "ends": "SYS_PU (~) | PWREN_ON_A (~)",
   "by": "nogn",
   "safe": true,
-  "why": "SYS_PU on Q65's gate: over 8 V it breaks. Then Q64 either holds the module off or can no longer stop it; U24 still opens."
+  "why": "In series with R1038. One shorted: 5.0 V on Q65's gate at 12.6 V, it takes 8 V."
  },
  "U3": {
   "value": "LM5145RGYR",
@@ -86,35 +86,35 @@
  "U42": {
   "value": "TLV6710DDCR",
   "ends": "V12 (VDD) | OV12_CMP (OUTB), OV12_NC (OUTA), OV12_SNS (INB-)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "Output or input pulled wrong: the latch trips at normal 12 V, 48 V off, head runs from the pack. Dead with its output open: the latch is lost and only D39 and D47 are left. Hidden, matters only together with a V12 fault."
  },
  "R1001": {
   "value": "162k 0.1% 25ppm",
   "ends": "V12 (~) | OV12_SNS_A (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "In series with R1002. One shorted: 0.75 V on INB, the latch trips, 48 V off. The pin takes 7 V."
  },
  "R1004": {
   "value": "10k 1%",
   "ends": "V12 (~) | OV12_QB (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "Q63 stays off, the latch can't trip. Hidden, matters only together with a V12 fault."
  },
  "Q63": {
   "value": "MMBTA92 PNP 300 V",
   "ends": "OV12_A (C), V12 (E) | OV12_QB (B)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
-  "why": "Emitter to collector: the latch trips, 48 V off. Base to emitter: as R1004. Base to collector: Q63 conducts through R1005, trips too."
+  "why": "Emitter to collector: the latch trips, 48 V off. Base to emitter: as R1004. Base to collector: trips through R1004."
  },
  "R977": {
   "value": "4.7k 1%",
   "ends": "OV12_B (~) | OV12_ON (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "V12 less two diodes reaches Q60's base through Q63 only once U42 has tripped. Q60 may die then: shorted it keeps Q44 off, open it loses the latch. Second fault."
  },
@@ -142,7 +142,7 @@
  "R1006": {
   "value": "1.1M 1%",
   "ends": "OV12_PC (~) | L_OV_A (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "In series with R1007. One shorted: under 50 uA into U36's pin, and only while the latch holds. The reading is off by about 4 %."
  },
@@ -352,7 +352,7 @@
  "R995": {
   "value": "2.2k 1%",
   "ends": "VSYS_OR (~) | U15_EN_A (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "In series with R998. One shorted: 5.7 mA through Q62 in the start test, which it takes. The test still works."
  },
@@ -527,7 +527,7 @@
  "R968": {
   "value": "499k 1%",
   "ends": "VMOD (~) | HB_VMOD_A (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "In series with R996. One shorted: VMOD still comes through 499k, too little current to harm the pin or lift +3V3. The reading is wrong by a factor of two."
  },
@@ -535,13 +535,13 @@
   "value": "TPS259474LRPWR",
   "ends": "CAM_PWR (OUT), V12 (IN) | CAM_DVDT (DVDT), CAM_ILM (ILM), CAM_ITMR (ITIMER), CAM_OVLO (OVLO), CAM_PG_NC (PG), CAM_PWR_EN (EN/UVLO)",
   "by": "nogn",
-  "safe": true,
-  "why": "V12 on the camera supply is normal, the LED shows it. V12 on EN goes through R817, 100k, about 0.1 mA towards the module side, and R816 takes most of it. The part takes 28 V, V12 reaches 21.5 V in its worst fault. OVLO opens it over 15 V."
+  "safe": false,
+  "why": "V12 on the camera supply is normal, the LED shows it. V12 on EN goes through R817, 100k, about 0.1 mA towards the module side, and R816 takes most of it. The part takes 28 V, V12 reaches 21.5 V in its worst fault. OVLO opens it at 14.2 to 15.25 V. Not accepted by the audit until multisim has run the circuit as drawn: V12 counts as 28.8 V until then."
  },
  "R1009": {
   "value": "56.2k 1%",
   "ends": "V12 (~) | CAM_OVLO_A (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
   "why": "In series with R1010. One shorted: OVLO trips at about 8 V, cameras off. The pin takes 6.5 V."
  },
@@ -555,9 +555,9 @@
  "R819": {
   "value": "49.9k 1%",
   "ends": "CAM_PWR (~) | PRIV_LED_A (~)",
-  "by": "nogn",
+  "by": "loon-sot",
   "safe": true,
-  "why": "In series with R997. One shorted: 12 V still comes through 49.9k, 0.2 mA, on top of R820."
+  "why": "In series with R997. One shorted: 12 V still comes through 49.9k, 0.2 mA, on top of R820: about 2.8 V behind 50k on a 1.8 V module pin, under 0.1 mA into it."
  },
  "C823": {
   "value": "100n 50V",

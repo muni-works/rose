@@ -58,6 +58,9 @@ impl Chip {
     /// Ends when 48 V was away for LONG or the pack's button was pressed. If the pack goes while it's on: NoRail after DIP_START.
     pub fn hold48(&self) -> bool { self.hold }
 
+    /// The trip test failed: same as above, with its own text, "over-voltage protection failed its test".
+    pub fn trip_fault(&mut self) { self.hold = true }
+
     /// A switch that didn't open in the start test. Off until a supply returns, then it tests again.
     pub fn switch_fault(&mut self) { self.stop(Why::Switch) }
 
@@ -184,6 +187,36 @@ pub fn q15_opens(held: u32, free: u32) -> bool { free >= held + Q15_MIN_MV }
 pub fn q44_opens(held: u32, pack_mv: u32) -> bool { held < 6_000 || held < pack_mv + 300 }
 /// A shorted Q15 lets a 12 V rail fault into the pack. So with that fault the head runs from the pack only while no 48 V is there, and says why.
 pub fn may_run(q15_bad: bool, v48: bool) -> bool { !(q15_bad && v48) }
+
+/// Test of the over-voltage trip and of Q44, once after each start and after each return of 48 V that follows LONG without it. Called once per ms.
+/// `go`: Start::On, 48 V there, and either the module isn't supplied yet or a charged pack is in. `latched`: L_VSYS reads over 14 V. The caller must not pass that on as over-voltage while `busy`.
+/// The hardware latch works on its own all the time. Bad: 48 V is held off. A latch that doesn't let go again reads as over-voltage afterwards, head off.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Trip { Wait, Push, Fall, Clear, Back, Good, Bad }
+pub struct TripTest { pub at: Trip, t: u32 }
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct TripOut { pub push: bool, pub clear: bool }
+impl TripTest {
+    pub fn new() -> Self { TripTest { at: Trip::Wait, t: 0 } }
+    pub fn busy(&self) -> bool { matches!(self.at, Trip::Push | Trip::Fall | Trip::Clear | Trip::Back) }
+    pub fn ms(&mut self, go: bool, v12_mv: u32, latched: bool) -> TripOut {
+        self.t += 1; let (was, t) = (self.at, self.t);
+        self.at = match was {
+            Trip::Wait if !go || v12_mv < V12_MV => { self.t = 0; was }
+            Trip::Wait if t >= 200 => Trip::Push,
+            Trip::Push if latched => Trip::Fall,
+            Trip::Push if t >= 20 => Trip::Bad, // U42, Q63, Q60 or Q61 dead
+            Trip::Fall if v12_mv < 6_000 => Trip::Clear,
+            Trip::Fall if t >= 500 => Trip::Bad, // Q44 stays on. V12 falls with 0.26 s through R994 alone
+            Trip::Clear if t >= 5 => Trip::Back,
+            Trip::Back if !latched && v12_mv >= V12_MV => Trip::Good,
+            Trip::Back if t >= 1000 => Trip::Bad,
+            _ => was };
+        if self.at != was { self.t = 0 }
+        // 48 V went away meanwhile: that proves nothing, start over
+        if self.busy() && !go { self.at = Trip::Wait; self.t = 0; return TripOut { push: false, clear: true } }
+        TripOut { push: self.at == Trip::Push, clear: self.at == Trip::Clear } }
+}
 
 /// Outputs. `wave` allows RUN_WAVE to toggle: one step per complete pass of the main loop, never a timer, DMA or interrupt.
 /// `en2` drives LATCH_EN2. `hot1` and `hot2` make one switch at a time read "hot".

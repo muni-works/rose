@@ -36,6 +36,10 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 - **48 V there for 4 s and nothing behind the switch:** "48 V is there, but no 12 V", a reason of its own. Off until the memory is gone, like an over-voltage. An open `CHUK_EN` ends here too. A real short gets two tries at most, one if it was there from the start.
 - **A flickering contact onto a fault** (audit): three returns of 48 V while the module's supply is still missing end the same way. Before this rule it could switch onto the fault 1,090 times in an hour, now 5 at most in the audit's cases.
 - **The same with a pack in** (audit, `cases3.rs`): the pack keeps the module alive, so the rule above never saw it, 1,088 closings of `Q44` an hour. Now `U36` also measures `V12`. Three returns of 48 V without `V12`, or 4 s of 48 V without it: **only the 48 V switch is held open, the head runs on from its pack** and says "48 V is there, but no 12 V. Running on the battery". At most 3 closings in the model over 42 patterns, 4 in the audit's cases, which also count the first one. It ends when 48 V was away for 10 s or the pack's button was pressed, and survives a reset of the chip. The reading of 48 V has to count as "away" if any sample within a step was low.
+- **The over-voltage trip is tested** (audit: `U42`'s open output or a shorted `R1004` would go unnoticed). `TripTest` in `tools/latch_rules.rs`, once after every start and after every return of 48 V that follows 10 s without it. `U36` pushes `U42`'s input up a little (`OV_TEST`, `R1039`, `D51`), the latch `Q60`/`Q61` has to hold, `Q44` has to open and `V12` has to fall under 6 V. Then a pulse of about 1 ms releases the latch (`OV_CLEAR`, `Q67`). Takes about 0.3 s after 0.2 s of steady `V12` **[C]**. **It checks `Q44` at the same time.**
+  - Only before the module gets its supply (`U23` waits 1.7 s or more), or with a charged pack in. How charged is open.
+  - Failed: 48 V is held off, the head runs from the pack and says why. A latch that doesn't let go reads as over-voltage, head off.
+  - A steady level on either pin can't disable the trip. Not seen: a trip point that has drifted by less than about 12 %.
 - **Known limit, accepted by the coordinator:** without any power the memory lasts 13 s at worst. After that every count is gone, and a broken converter is switched on once more. The hardware latch `Q60`/`Q61` then has to stop it. Condition: multisim shows that repeated starts don't damage the clamps, the latch or `Q44`.
 - **A detected over-voltage is stored in the chip's flash,** no extra part. The next start then refuses, however long the power was gone. Only the pack's button gets past it, pack off and on again. It's erased after 60 s of normal running from the neck. TI: 1.62 V, 2.5 mA and 0.3 ms are enough to write it **[D]**, and 48 V is still there at that moment.
 
@@ -380,6 +384,7 @@ From the makers' sheets, with `C890` at 70 µF real (estimate) from 2.8 V, witho
 | 22, 23 | `TP1`, `TP2` | programming | chip's own pulls |
 | 7, 3 | supply, `VCORE` | `C914` 100 nF with `C890`; `C915` 470 nF | |
 | 18 PA15 | `V12` ahead of the ideal diode | measured | divider |
+| 15 PA10, 14 PA9 | `OV_TEST`, `OV_CLEAR` | test of the over-voltage trip | open: `D51` and `R1040`, no effect |
 | 17 PA14 | `SW_HOLD` | opens only the 48 V switch, through `Q66` | `R1036` low: not held, but then there is no `RUN` either |
 
 - **A blank chip** starts its bootloader. That uses PA0, PA1, PA22 and PA23. None of them can make the wave or drive `LATCH_EN2`.

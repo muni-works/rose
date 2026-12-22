@@ -70,10 +70,12 @@
 ;; until SYS_PU is there; Q65 then releases it. No SYS_PU = hot, latch says off, or either switch open. Only pulls to 0 V, so it fits a 1.8, 3.3 or 5 V input.
 ;; That low means "off" is still to be confirmed with NVIDIA's data sheet. Gates: 3.1 V at 12.6 V, 5.3 V at 21.5 V, FDV301N takes 8 V.
 [part "Q64" "Transistor_FET:BSS138" "FDV301N holds POWER_EN low" "Package_TO_SOT_SMD:SOT-23" #["1" "PWREN_OFF" "2" "GND" "3" "POWER_EN"]]
-[r "R1022" "1M 1%" "VSYS_OR" "PWREN_OFF"]
+[r "R1022" "499k 1%" "VSYS_OR" "PWREN_OFF_A"]   ;; pairs (audit): one shorted leaves 5.0 V at 12.6 V on the gate, 8.6 V at 21.5 V needs a second fault
+[r "R1037" "499k 1%" "PWREN_OFF_A" "PWREN_OFF"]
 [r "R1023" "330k 1%" "PWREN_OFF" "GND"]
 [part "Q65" "Transistor_FET:BSS138" "FDV301N releases it" "Package_TO_SOT_SMD:SOT-23" #["1" "PWREN_ON" "2" "GND" "3" "PWREN_OFF"]]
-[r "R1024" "1M 1%" "SYS_PU" "PWREN_ON"]
+[r "R1024" "499k 1%" "SYS_PU" "PWREN_ON_A"]
+[r "R1038" "499k 1%" "PWREN_ON_A" "PWREN_ON"]
 [r "R1025" "330k 1%" "PWREN_ON" "GND"]
 [r "R4" "13k 1%" "POWER_EN" "GND"]
 
@@ -790,7 +792,7 @@
 ;; PA18: none of them makes the wave or LATCH_EN2, and PA23 high only forces "hot". All other pins are left without a drive until the program sets them, so R931 and R941 hold "off".
 ;; Programming only through TP1 to TP5. The module gets one line, PA0 to its UART1 receive: it can listen, not send.
 [part "U36" "nxhat:MSPM0L1306DGS28" "MSPM0L1306SDGS28R" "nxhat:Texas_DGS0028A_VSSOP-28_3x7.1mm_P0.5mm"
-  #["1" "L_VBAT" "2" "L_V48" "3" "L_VCORE" "4" "LATCH_TX" "6" "L_NRST" "7" "LATCH_3V" "8" "GND" "9" "TEST_HOT1" "11" "L_FAN" "13" "RUN_WAVE" "16" "LATCH_EN2"
+  #["1" "L_VBAT" "2" "L_V48" "3" "L_VCORE" "4" "LATCH_TX" "6" "L_NRST" "7" "LATCH_3V" "8" "GND" "9" "TEST_HOT1" "11" "L_FAN" "13" "RUN_WAVE" "14" "OV_CLEAR" "15" "OV_TEST" "16" "LATCH_EN2"
     "17" "SW_HOLD" "18" "L_V12" "19" "L_VSYS" "20" "L_VMOD" "21" "L_TS2" "22" "L_SWDIO" "23" "L_SWCLK" "25" "L_TS1" "26" "TEST_HOT2" "27" "L_SDREQ" "28" "L_SYSPU"]]   ;; 28 pins instead of 20 for SW_HOLD and L_V12, all other signals on the same ports
 ;; With a pack in, a neck contact that flickers onto a broken converter would close Q44 without end (audit). U36 sees 48 V without V12, and after three returns holds only Q44 off: the head runs on its pack.
 [r "R1034" "1M 1%" "V12" "L_V12"]
@@ -798,6 +800,13 @@
 [c "C955" "10n 50V" "L_V12" "GND"]
 [part "Q66" "Transistor_FET:BSS138" "FDV301N 48 V held off" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_HOLD" "2" "GND" "3" "SW_UV"]]   ;; beside Q46
 [r "R1036" "100k" "SW_HOLD" "GND"]   ;; blank or missing chip: not held, but then there's no RUN either and Q46 keeps Q44 off
+;; Test of the whole over-voltage trip (audit: U42's output open or R1004 shorted would never be noticed). OV_TEST adds 46 to 162 mV to U42's 0.36 V, so it trips at normal V12; without R1001/R1002's share it wouldn't.
+;; D51 only lets the pin push: stuck low it changes nothing, stuck high it trips. Then Q60/Q61 hold, Q44 opens, V12 falls. OV_CLEAR lets go of them again, only as a pulse of about 1 ms, so a stuck pin can't disable the latch.
+[r "R1039" "150k 1%" "OV_TEST" "OV_TEST_A"]
+[part "D51" "Diode:BAT54S" "BAV199, low leakage" "Package_TO_SOT_SMD:SOT-23" #["1" "OV_TEST_A" "2" "OV12_SNS" "3" "OV12_SNS"]]   ;; 2 and 3 joined: second diode unused. At U42
+[c "C956" "100n 16V X7R" "OV_CLEAR" "OV_CLR_G"]
+[r "R1040" "10k 1%" "OV_CLR_G" "GND"]
+[part "Q67" "Transistor_FET:BSS138" "FDV301N releases the over-voltage latch" "Package_TO_SOT_SMD:SOT-23" #["1" "OV_CLR_G" "2" "GND" "3" "OV12_ON"]]
 [c "C914" "100n 16V" "LATCH_3V" "GND"]
 [cfp "C923" "10u 10V X7R" C0805 "LATCH_3V" "GND"]   ;; within a few mm of U36 with C914 and C915; C890 may sit further away
 [c "C915" "470n 16V X7R" "L_VCORE" "GND"]
@@ -1052,7 +1061,7 @@
 
 ;; camera power over coax: V12 -> TPS22810 (on by module GPIO, 1.8 V logic OK) -> CAM_PWR -> PoC filter per link.
 ;; The privacy LED is lit by CAM_PWR itself; PRIV_LED_1V8 reads it back (divider). Software cannot run the eyes dark.
-;; TPS259474L (28 V, was TPS22810 with 20 V), the same part as U19. 0.67 A limit (R1008), off over 14.4 to 15.0 V at V12, so a 12 V fault doesn't reach the cameras. Stays off after a short until CAM_PWR_EN goes low.
+;; TPS259474L (28 V, was TPS22810 with 20 V), the same part as U19. 0.67 A limit (R1008), off over 14.2 to 15.25 V at V12, so a 12 V fault doesn't reach the cameras. Stays off after a short until CAM_PWR_EN goes low.
 ;; EN sees 1.8 V through R817, needs 1.223 V at most. No output discharge: the LED empties C822 in under 0.1 s, so the LED stays the true sign.
 [part "U814" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
   #["1" "CAM_PWR_EN" "2" "CAM_OVLO" "3" "CAM_PG_NC" "4" "GND" "5" "V12" "6" "CAM_PWR" "7" "CAM_DVDT" "8" "GND" "9" "CAM_ILM" "10" "CAM_ITMR"]]
@@ -2426,4 +2435,11 @@
 [EcadPlace "C955" -110.00 -510.00 0.0]
 [EcadPlace "Q66" -100.00 -510.00 0.0]
 [EcadPlace "R1036" -90.00 -510.00 0.0]
+[EcadPlace "R1037" -80.00 -510.00 0.0]
+[EcadPlace "R1038" -70.00 -510.00 0.0]
+[EcadPlace "R1039" -60.00 -510.00 0.0]
+[EcadPlace "D51" -50.00 -510.00 0.0]
+[EcadPlace "C956" -40.00 -510.00 0.0]
+[EcadPlace "R1040" -30.00 -510.00 0.0]
+[EcadPlace "Q67" -20.00 -510.00 0.0]
 ;; ---- end placement

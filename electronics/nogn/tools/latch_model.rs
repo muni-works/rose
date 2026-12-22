@@ -149,6 +149,17 @@ fn main() {
         let mut s = Sag::default(); for _ in 0..5000 { s.ms(52_000); } ok("Sag: a pack falling 1 V per s doesn't count", (0..15_000u32).all(|k| !s.ms(52_000 - k))); }
     { let mut c = Chip::new(); let r = In { v48: true, vsys: true, sdreq_n: true, good: true, ..In::default() }; let x = In { vsys: false, good: false, sag: true, ..r }; for _ in 0..40 { c.step(r); } for _ in 0..3 { c.step(x); while !c.step(x).0 {} for _ in 0..40 { c.step(r); } }
         let mut d = Chip::boot(c.save(), true); d.step(x); for _ in 0..20 { d.step(r); } d.step(x); ok("the count survives a dip of the chip's own supply", (0..2000).all(|_| !d.step(x).0)); }
+    { // trip test on a simple board: V12 with 0.26 s, latch Q60/Q61, Q44 back 60 ms after the latch lets go
+        let sim = |dead_trip: bool, q44_stuck: bool, no_clear: bool, gone_at: u32| { let mut x = TripTest::new(); let (mut v, mut l, mut back, mut n) = (12_300f64, false, 0u32, 0u32);
+            for k in 0..4000u32 { let v48 = k < gone_at || k > gone_at + 300; if !v48 { l = false }
+                let o = x.ms(v48, v as u32, l); if o.push && !dead_trip && v > 9e3 { l = true } if o.clear && !no_clear { l = false }
+                back = if l || !v48 { 60 } else { back.saturating_sub(1) }; let on = q44_stuck || back == 0; if on { v = 12_300.0 } else { v -= v / 260.0 } if l { n += 1 } }
+            (x.at, l, n) };
+        let g = sim(false, false, false, 9999); println!("trip test: good board, latch on for {} ms", g.2); ok("trip test: good board passes, latch released", g.0 == Trip::Good && !g.1);
+        ok("trip test: dead comparator or driver found", sim(true, false, false, 9999).0 == Trip::Bad); ok("trip test: Q44 stuck on found", sim(false, true, false, 9999).0 == Trip::Bad);
+        ok("trip test: latch that doesn't let go found, stays off", { let r = sim(false, false, true, 9999); r.0 == Trip::Bad && r.1 });
+        ok("trip test: 48 V lost at any moment of it: no wrong fault", (0..1000).step_by(7).all(|g| sim(false, false, false, g).0 == Trip::Good));
+        let r = In { v48: true, pack: true, vsys: true, sdreq_n: true, good: true, v12: true, ..In::default() }; let mut c = Chip::new(); for _ in 0..40 { c.step(r); } for _ in 0..30 { c.step(In { v12: false, ..r }); } ok("the test's gap in V12 isn't a fault", !c.hold48()); c.trip_fault(); ok("failed trip test: 48 V held off, head runs from the pack", c.step(r).0 && c.hold48()); }
     { // audit, cases3.rs: pack in, converter dead, the neck contact flickers. Every closing of Q44 counts
         let g = In { v48: true, pack: true, vsys: true, sdreq_n: true, good: true, v12: true, ..In::default() };
         let mut most = 0; let mut off = false;
