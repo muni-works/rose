@@ -1,8 +1,16 @@
 # badj v0.1 — Fabrication & Assembly Package
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../../../electronics/BEFORE_FIRST_SESSION.md).
+
 Generated from `electronics/badj/badj.loon`, `electronics/badj/badj.kicad_sch`, and `electronics/badj/badj.kicad_pcb` using `vcad 0.11.0` and KiCad 9.0.3 (`kicad/kicad:9.0.3`). Board silkscreen code: `FEEAC9F`.
 
-> **DO NOT UPLOAD, QUOTE, OR ORDER WITHOUT CAM'S EXPLICIT GO. Fab is held.**
+> **DO NOT ORDER badj v0.1. On fab hold since 2026-12-22. Don't upload it or get a quote either.**
+> No fault is known in the design, but the order gate in [`LOON.md`](../../../LOON.md) hasn't been passed:
+> - The files in this folder and both reports named below come from KiCad 9.0.3. The gate counts only KiCad 10.0.9 with the zones refilled.
+> - The copper, 391 traces and 98 vias, is only in `badj.kicad_pcb`, not in `badj.loon`, so the board can't be made again from its source.
+> - The display cable hasn't been checked on a real `GDEY0213Z98`, see "Open pre-fab findings" below.
+>
+> Lift this only when the copper is in the Loon, the display cable has been checked, the gate has passed with KiCad 10.0.9 on a board made from it, new fab files are made, and Cam approves the order.
 
 ---
 
@@ -111,14 +119,18 @@ Parts, nets, placement, the outline and the panel window are generated from `bad
 
 - all copper: 391 traces and 98 vias
 - the stackup, solder-mask and silkscreen colours, and ENIG finish
-- the board-wide silkscreen art (`BADJ_SILK_ART`)
+- the placement of the board-wide silkscreen art (its source is `badj.pretty/BADJ_SILK_ART.kicad_mod`)
 
 The `J3` land pattern and the art under the panel are KiCad footprints in `badj.pretty/`, placed by Loon. To regenerate, add `electronics/badj` to `VCAD_KICAD_FOOTPRINTS`.
 
 ### Open pre-fab findings
 
-- **FAB-BLOCKING: check the display cable on a real `GDEY0213Z98` before ordering.** The cable path below comes from drawings only. Confirm that panel pin 1 is at the top with the tail to the left, which side the contacts face, the exposed contact length, and that the tail survives the fold. No panel is on hand to test with, so none of this has been checked. Not caught by ERC, DRC or the parity checks.
+- **FAB-BLOCKING: check the display cable on a real `GDEY0213Z98` before ordering.** The cable path below comes from drawings only. Confirm that panel pin 1 is at the top with the tail to the left, which side the contacts face, the exposed contact length, and that the tail survives the fold. No panel is on hand to test with, so none of this has been checked. The panel drawing puts the contacts on the front of the tail, so after the fold they should face away from the board. The `J3` drawing appears to show contacts on both sides but doesn't say so in words, so test that the panel makes contact this way round. Not caught by ERC, DRC or the parity checks.
 - **`J3` part and the off-centre display: approved 2026-12-22, needs a real-panel check before fab.** GUOCONN `0.5K-GX-24PWB-R` replaces Hirose `FH12-24S-0.5SH(55)`.
+- **FAB-BLOCKING: choose the board-edge and hole limits.** `badj.kicad_pro` uses 0.30 mm copper to edge, 0.15 mm copper to hole and 0.25 mm hole to hole, but nobody chose these for this board. Take them from the fab's published limits and put them in `badj.loon` with the fab's page as the source. Also check that 0.30 mm to the edge is enough for how the board gets separated (routed or V-cut): copper sits at exactly 0.30 mm in 4 places.
+- **FAB-BLOCKING: widen the power traces and add a ground pour.** `+5V`, `+3V3` and nearly all of `GND` run at the 0.15 mm minimum width, and there is no ground plane. At the 150 mA limit in `SPEC.md`, heating isn't expected to be a problem. The concern is noise and voltage drop around the display's boost circuit. DRC can't flag this, because no separate width is set for power nets.
+
+The last two can change the copper, so do them together once the panel has been tested, then check the board once.
 
 Not fab-blocking:
 

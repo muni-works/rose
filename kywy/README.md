@@ -4,7 +4,7 @@
 >
 > **Approved direction:** a low-voltage (2S) body board plus a smaller pack case. Neither is started. Requirements: [LOW-VOLTAGE.md](LOW-VOLTAGE.md).
 >
-> **Printable for looks only:** egg cap, egg belly, head front and back, bill, eyes, feet. **Don't print** the hip frame, U-bracket or links: their servo holes aren't confirmed.
+> **kywy is parked. don't print or make any of these parts yet: the exported shapes haven't been checked against the design.**
 >
 > **Blockers:**
 > - The current pack case and nogn don't both fit in the egg.
@@ -189,7 +189,7 @@ So the nerv LV stuffing needs a ≤ 110 mm length target, which has been sent to
 ## Fab status (2026-12-16)
 
 The prototype print set, sizing and BOM are in `fab/README.md`.
-- **Not ready to print servo-touching parts:** they use placeholder LX-225 hole patterns.
+- **kywy is parked. don't print or make any of these parts yet: the exported shapes haven't been checked against the design.**
 - **LX-225 is adequate:** the binding case is 32 % of peak with ×2 dynamics.
 - **BOM ≈ $719 at q1, ≈ $498 at q100.** That's above the $200–400 gateway brief, and the servos are 55 % of it.
 

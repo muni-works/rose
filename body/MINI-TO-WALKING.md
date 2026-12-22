@@ -1,5 +1,7 @@
 # rose mini: what stands between the drawings and a walking robot
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../electronics/BEFORE_FIRST_SESSION.md).
+
 **Nothing on the mini body can be made today.** Most of what blocks it is our own redraw, and most of that can start now. State of 2026-12-22, main at `bf5fe61`, updated the same day for the pelvis.
 
 - **Every frame part has to be redrawn.** Apart from four holes in the neck flange, no metal part has a screw hole. The thigh frame is drawn as five separate pieces and the shin as three, with gaps between them.
@@ -17,7 +19,9 @@
 | Cam | Buy one RS06, one RS02 and one RS00 to measure first? | cutting any metal | yes: nobody has measured a real motor |
 
 ## Safety: walk only under an overhead support
-Until the robot is proven to get down safely when its head computer dies, **it walks only under an overhead support that can carry its whole weight.**
+Until the robot is proven to get down safely when its head computer dies, **it walks only under an overhead support that can carry its whole weight.** What that support has to do: [`SUPPORT.md`](SUPPORT.md).
+- **If the head stops in mid-step, the robot falls.** nerv can then only hold or damp the joints; the stored squat needs both feet side by side. The support has to catch it.
+- **This stays so until a way to get down from mid-step is proven.** An idea to simulate later: a short fixed routine on nerv that puts the swinging foot down, brings the feet side by side and then sits, using only what nerv measures itself. Nothing of it exists yet.
 - **The lifting point isn't drawn.** It has to be on the torso frame, for the mini and the full body. It waits for the chest layout.
 - **Never lift the robot by its head.** The neck is made to come apart.
 

@@ -1,5 +1,7 @@
 # Arm controller board - design v0.1 (2026-10-13)
 
+> **Not maintained, not checked against the current gate, do not order; needs an owner first.** Applies to `arm_controller`, the board in this folder (coordinator, 2026-12-22). The gate is in [`LOON.md`](../../LOON.md).
+>
 > **DO NOT ORDER, superseded by [nerv](../nerv/SPEC.md) (2026-12-22).** Keep this folder: `brain/` builds with its footprints and scripts.
 > - **What nerv replaces:** `nerv/SPEC.md` names only v0.3, the unmerged next revision of this board. The board in this folder is the version before v0.3, so it is superseded through v0.3.
 > - **The power path can't carry its current.** The pours on `VIN`, `VBUS_SW` and `VBUS` are joined only by 0.15 mm tracks, good for about 1.4 A even on 2 oz copper (IPC-2221, 20 °C rise, calculated). This design calls for 10 A continuous and 40 A peak.

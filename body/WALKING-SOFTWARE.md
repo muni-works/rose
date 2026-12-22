@@ -51,14 +51,18 @@ Hip pitch, yaw, knee and ankle still have to be swept again with the redrawn fra
 - **Total pack current under 55 A.** Cut motor power as the voltage falls.
 - **Each leg port: 32 A at most.** Limit the leg's torque so that its calculated power stays under 32 A times the measured pack voltage. nerv's port may open at once from 38.6 A. Stays at 32 A until nerv has new port FETs and peaks have been measured. Reason and cost: [`power/POWER.md`](power/POWER.md).
 - **Whole robot: above 30 A only for 0.3 s at a time.** nerv's input breaker trips above about 32 A, at the earliest after 0.44 s, and then everything drops.
+- **Head running on its own pack because 48 V is gone:** no new walking. Finish the step, put the feet side by side and stand. If 48 V is back within 10 s and the head allows another step, go on. Otherwise sit.
 - **For 5 s after a peak above 30 A: all motors under 28 A, and stop.** The 28 A apply at once when the 0.3 s peak ends, not only when the robot stands. Finish the step, put the feet side by side and stand still. nerv can't rule out that its breaker adds up two peaks close together and cuts the power. With 28 A a second stumble gets about 25 N.m at knee and hip pitch instead of about 30, enough for a knee bend of about 43 degrees instead of 53 (calculated). That's a weaker catch, but the legs keep their power. The 5 s can go once nerv's bench test 22 has measured it.
-- **Getting up, all of this together.** Calculated, not simulated yet, so only with the overhead support taking part of the weight:
-  1. Only from the squat, both feet side by side, in 3 s at most. No rough rise: 1.5x load needs about 1,470 W and trips nerv's breaker.
+- **Getting up, all of this together.** Simulated ([`sit/SIT.md`](sit/SIT.md), "Getting up again"), not measured, so still only under the overhead support:
+  1. Only from the squat, both feet side by side, **in 3 to 5 s, not faster.** At 2 s it draws half as much again and 1 of 77 simulated rises fell. No rough rise: 1.5x load needs about 1,470 W and trips nerv's breaker.
   2. Tell nerv first, wait for its bit "keep charging off", then 1 s more. Then port 5 must be below 48 W and the head's pack message must allow walking. Otherwise stay seated. nerv proposed this; the messages aren't written yet.
   3. The pack must be able to give 1,000 W for 2 s: at rest 41.3 V new and warm, 44.0 V aged or at 10 °C (hart, calculated). Below 10 °C stay seated.
   4. **Limit the torque from the start:** each leg under 14 A, all motors under 28 A, at the measured voltage. Stopping or sinking doesn't help in time, because holding the weight takes most of the current.
-  5. If nerv still measures more for 0.1 s, lower the limits step by step. nerv's limits: all motors 29 A for 0.3 s, one leg 14.5 A for 0.6 s, at least 35 V.
-- **Pack reserve while walking:** 1,300 W for 0.3 s and 1,000 W for 1 s. If either is missing, finish the step and sit down. By hart's calculation that's **42.1 V at rest new and warm, 45.8 V aged or at 10 °C.** It becomes 40.6 and 44.4 V only after a bench test: the head gets through 100 dips to 33 V each, with a cold, aged head pack. nerv says when it has passed. The coordinator still has to accept the limits.
+  5. **Never command a joint past its end stop:** pressing against the hip stop doubled the power in the first simulation.
+  6. If nerv still measures more for 0.1 s, lower the limits step by step. nerv's limits: all motors 29 A for 0.3 s, one leg 14.5 A for 0.6 s, at least 35 V.
+  7. **If the head computer stops on the way up,** nerv brakes over 0.3 s and goes back down the same path to the joint angles it noted before the rise, then switches the power off. In simulation 176 of 180 end sitting and none falls. nerv needs the path up and about 3.6 s of power for that. Proposed, not programmed.
+- **A sitting robot isn't safe to leave free:** in simulation a push of 20 N at shoulder height tipped it over in 4 of 152 cases, and the weakest start tips at 18 N. Keep it on the overhead support or against a stand, or stay within reach.
+- **Pack reserve while walking:** 1,300 W for 0.3 s and 1,000 W for 1 s. If either is missing, finish the step and sit down. By hart's calculation that's **42.1 V at rest new and warm, 45.8 V aged or at 10 °C.** It becomes 40.6 and 44.4 V only after a bench test: the head gets through 100 dips to 33 V each, with a cold, aged head pack. nerv says when it has passed.
 - **Ankles:** two motors drive pitch and roll together through rods. As drawn, pitch gets about 0.82 of the motors' torque. This linkage will be redrawn.
 
 ## What the controller must guard, for the whole robot
@@ -84,6 +88,23 @@ nerv starts the stored squat when the control loop is silent for 50 ms with moto
 - **The loop itself raises a counter,** once per cycle, only after it has read fresh sensor data and sent its commands. No separate timer or thread. A reading older than 20 ms isn't fresh.
 - **Timing budget, a proposal:** one cycle every 5 ms, longest allowed pause 20 ms. The microcontroller passes the counter on every 10 ms, so 50 ms still leaves about 20 ms spare.
 - **To keep pauses that short:** a real-time kernel; the loop on its own processor core with top priority and locked memory; no disk, network, logging or memory allocation inside it. Cameras, speech and the arm policy run on other cores.
+- **What must be fresh, and what happens if it isn't.** Split between the loop and nogn's supervisor (`electronics/nogn/HEAD_SUPERVISOR.md`, on nogn's branch). A proposal; the ages for walking come from sums, not from a walking simulation:
+
+  | Input | Oldest allowed, walking, standing, rising and sitting down | If it's older |
+  |---|---|---|
+  | Tilt sensor in the body | 20 ms | the loop can't steer: counter stops |
+  | Position and speed of every leg and waist motor | 20 ms | the same |
+  | Foot contact, if the gait needs it | 20 ms | end the walk in order, if the loop can finish the step without it; otherwise counter stops |
+  | Next step from the walking policy | two of its own cycles | the same |
+  | Pack voltage and nerv's currents, for the torque limits | 200 ms | count with 35 V, end the walk in order |
+  | nerv's status, pack message, supervisor's word | 200 ms, pack 1 s | end the walk in order |
+  | Arm and neck motors | 200 ms | hold them if possible, end the walk in order |
+
+  - Standing gets no looser limit, because the robot also falls over standing. Only after "sit finished", with the leg motors off, none of these matter for the balance.
+  - **Checked for rising and standing only:** with the tilt reading 20 to 80 ms old, 6 of 6 simulated rises stood; at 100 ms one kept swaying. The highest leg current rose by up to about a third at 40 ms. Only the tilt reading was delayed, not the motors' own. So 20 ms has room there. For walking nothing is shown.
+  - **"End the walk in order" while rising:** finish the rise, stand, then sit. While sitting down: finish the sit. Neither is simulated as a fault yet.
+  - **The walking policy runs on the processor, inside the loop,** not on the graphics part, so nothing has to take over when that part hangs. Proposed limit: 1 ms at worst on the real module. By hand, 80 inputs and layers of 512, 256 and 128 take about 0.4 ms. There's no policy for the mini yet. Anything with cameras only gives it a wish, such as speed and direction.
+  - **The loop itself sends "squatting",** so a sit is still announced when the supervisor is dead.
 - **The squat only works with both feet side by side, and isn't ready to rely on.** In mid-step it topples, with or without the delay. See [`sit/SIT.md`](sit/SIT.md).
 - **Feet not side by side, or nerv's tilt sensor lost or not plausible: nerv doesn't sit.** It holds every joint stiffly and calls for help. Only the 60 s timer or the stop button switches the motors off.
 - **Then the robot drops into the overhead support,** so the support must hold a full drop, not only steady it. See [`BENCH.md`](BENCH.md), section 8.

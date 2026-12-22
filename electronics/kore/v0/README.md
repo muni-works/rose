@@ -1,9 +1,12 @@
 # kore v0: RK3588 on an SO-DIMM 260
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../../../electronics/BEFORE_FIRST_SESSION.md).
+
 > **Unrouted. Do not order.** The committed `kore.kicad_pcb`, checked with KiCad 10.0.9 with zones refilled, 2026-12-22:
 >
 > - **Unrouted:** no tracks, and at least 499 unconnected items (KiCad stops counting at 499).
 > - **No power copper:** the only pours are three GND planes. Nothing carries VDD_IN, whose eFuse limit is set for about 4 A [E].
+> - **Three footprints are wrong:** the memory's rows are 0.65 mm apart instead of 0.7, every finger of the module edge misses its contact, and U4 would short IN to OUT. See [FOOTPRINTS.md](FOOTPRINTS.md).
 > - **0 shorts,** which means little until the board is routed.
 >
 > `kore.loon` has newer power and decap copper that this board file predates. It isn't ready to order either: the DDR is unrouted and the power rails on In3 are split.

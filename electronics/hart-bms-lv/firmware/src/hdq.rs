@@ -5,7 +5,8 @@ use crate::FaultFlags;
 /// `0xA6` had today's layout, but its resistance values can't be trusted, whatever `rint_updates` says.
 /// `0xA7` had neither `state` nor `shorts_total`.
 /// `0xA8` had neither `CAN_TAKE_OVER` nor `coldest_cell_c`.
-pub const HDQ_MAGIC: u8 = 0xA9;
+/// `0xA9` had no `count`: those bits were always 0.
+pub const HDQ_MAGIC: u8 = 0xAA;
 /// Fixed wire size of one `PACK_HDQ` telemetry frame in bytes.
 pub const HDQ_FRAME_BYTES: usize = 30;
 const CRC_AT: usize = HDQ_FRAME_BYTES - 1;
@@ -43,6 +44,9 @@ pub struct TelemetryFrame {
     pub rint_updates: u8,
     /// `WANTS_CHARGE`, `LOW_CELL_CHARGING`, `SWAP_ACCEPTED`, `CAN_TAKE_OVER`.
     pub state: u8,
+    /// Goes up when the pack chip has finished a new round of measurements since the last frame, 0 to 15 and round again.
+    /// Sent in bits 4 to 7 of the `state` byte. The head takes ten frames with the same count for a hung pack.
+    pub count: u8,
     /// Shorts in the pack's whole life, up to 255. From the third on the head says "check the wiring".
     pub shorts_total: u8,
     /// The coldest cell, like `cell_temp_c`. The levels for walking depend on it.
@@ -67,7 +71,7 @@ impl TelemetryFrame {
         b[23] = self.cell_temp_c as u8;
         b[24] = self.stop;
         b[25] = self.rint_updates;
-        b[26] = self.state;
+        b[26] = self.state & 0x0F | self.count << 4;
         b[27] = self.shorts_total;
         b[28] = self.coldest_cell_c as u8;
         b[CRC_AT] = crc8_smbus(&b[..CRC_AT]);
@@ -97,7 +101,8 @@ impl TelemetryFrame {
             cell_temp_c: b[23] as i8,
             stop: b[24],
             rint_updates: b[25],
-            state: b[26],
+            state: b[26] & 0x0F,
+            count: b[26] >> 4,
             shorts_total: b[27],
             coldest_cell_c: b[28] as i8,
         })
@@ -188,12 +193,12 @@ mod tests {
     #[test]
     fn frames_from_older_firmware_are_told_apart() {
         let mut wire = [0; HDQ_FRAME_BYTES];
-        for old in [0xA5, 0xA6, 0xA7, 0xA8] {
+        for old in [0xA5, 0xA6, 0xA7, 0xA8, 0xA9] {
             wire[0] = old;
             wire[CRC_AT] = crc8_smbus(&wire[..CRC_AT]);
             assert_eq!(TelemetryFrame::decode(&wire), None);
         }
-        wire[0] = 0xA9;
+        wire[0] = 0xAA;
         wire[CRC_AT] = crc8_smbus(&wire[..CRC_AT]);
         assert!(TelemetryFrame::decode(&wire).is_some());
     }
@@ -212,10 +217,12 @@ mod tests {
             stop: 0x81,
             rint_updates: 3,
             state: WANTS_CHARGE | LOW_CELL_CHARGING,
+            count: 13,
             shorts_total: 7,
             coldest_cell_c: -12,
         };
         let mut wire = f.encode();
+        assert_eq!(wire[26], 0xD3);
         assert_eq!(TelemetryFrame::decode(&wire), Some(f));
         wire[10] ^= 0x80;
         assert_eq!(TelemetryFrame::decode(&wire), None);

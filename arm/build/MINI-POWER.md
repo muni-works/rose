@@ -120,7 +120,8 @@ For the controller, when the current has to come down or the arm is jammed (coor
 
 - **If the limits have been lowered, start J1 0.5 s after J2 and J4 (proposed).** Otherwise J1 swings the forearm into the thigh before J2 has moved it out of the way. Rose has to check that the robot still doesn't tip.
   - **Don't use the delay for now.** See the next point.
-- **Never stand or walk with the arms straight forward and a load in the hands, unless the robot hangs in its support (rose's simulation, 2026-12-22).** It isn't safe for the sudden sit: with 0.35 kg in each hand the robot fell backward in 5 of 24 runs at normal limits, and in 22 of 35 with J1 0.5 s late and lowered limits. Rose is still checking whether the pose or the delay causes it. Use the carry pose instead (see "Heat").
+- **Never stand or walk with the arms straight forward and a load in the hands, unless the robot hangs in its support (rose's simulation, 2026-12-22).** The robot fell backward in some of those runs. The counts came from an older, less strict test, so they are withdrawn; rose will redo them. Until then the rule stays. Use the carry pose instead (see "Heat").
+- **Rose's new sit counts ([SIT.md](../../body/sit/SIT.md)) don't cover our load cases yet.** With empty, straight arms starting between hanging and 60° forward, 198 of 210 simulated runs end sitting, and 195 of 210 with the arms late and slower. That needs about 2 N·m of friction in every unpowered joint, which nobody has measured. Weight in the hands, bent elbows and the carry pose aren't in it.
 - **Elbow bent straight forward or outward:** always cleared, if the arm moves.
 - **Torque, rough estimate with 0.35 kg:** 1 s needs up to 3.8 N·m at each J2 motor and 3.4 at J4, inside the holding limits. 0.6 s needs up to 5 and 4.5, so it only works at the normal limits.
 
@@ -165,7 +166,7 @@ Scaled from RobStride's stall table (manual 260713, p. 10). **Rough, not measure
 - **These times are optimistic for us:** RobStride's plate is far heavier than our rails, which warm up in minutes.
 - **The rule with an RS02 at J1, until it's measured (coordinator, 2026-12-22):**
   - **Only while the robot hangs in its support or the arm is on the bench,** because of the sudden sit.
-  - Straight out with 0.35 kg for **at most 1 minute** at a time, and only starting with the mount below 60 °C. Keep the mount below 60 °C if an empty arm has to stay out.
+  - Straight out with 0.35 kg for **at most 1 minute** at a time, and only starting with the mount below 60 °C. Keep the mount below 60 °C if an empty arm has to stay out. **Repeating it, 1 minute out and 4 down, is suspended until the chest blower is chosen** ([why](../../body/power/MINI-COOLING.md)); until then the measured motor temperature decides.
   - **The controller lowers the arm by itself, in time,** and keeps it down until the mount is cool again. It doesn't wait for a person.
   - **It must never run into RobStride's cut-off,** because then the arm drops.
   - Not written yet: no controller does this.

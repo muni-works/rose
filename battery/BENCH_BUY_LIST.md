@@ -34,7 +34,7 @@ Build target for initial bench run: **2x `head` (6 cells) + 2x `mini` (4 cells) 
 ## Cart 2 — JLCPCB + LCSC (`hart-bms-lv` rev C Turnkey PCBA + Connectors)
 > **DO NOT ORDER the `hart-bms-lv` boards (head or mini).** On fab hold since 2026-12-22: the board shorts the protection FET drive pins. See `electronics/hart-bms-lv/fab/FAB_README.md`. Hold the parts in this cart that are only for that board too.
 
-Once the hold is lifted, upload the **newly made** Gerber zip, never an old copy of `hart_bms_lv_revc_gerbers.zip`, which was wrong and is deleted (4L, 1.6 mm, 2 oz outer / 1 oz inner, ENIG, Matte Black) with the new head BOM and CPL (qty 5). No `mini` boards: that variant is parked.
+Once the hold is lifted, upload the **newly made** Gerber zip from KiCad 10.0.9, never an old copy of `hart_bms_lv_revc_gerbers.zip`, which was wrong and is deleted (4L, 1.6 mm, 2 oz outer / 1 oz inner, ENIG, Matte Black) with the new head BOM and CPL (qty 5). No `mini` boards: that variant is parked.
 
 | Ref | Part | LCSC / MPN | Qty (10 boards) | Est. Unit | Link |
 |---|---|---|---:|---:|---|
@@ -74,7 +74,7 @@ Once the hold is lifted, upload the **newly made** Gerber zip, never an old copy
 | `pro`/`max` | Amass AS150U (2+4) Anti-Spark Pair | 70 A cont (cable half), 140 A for 1 min, 2 power + 4 signal | 4 pairs | $12.00 | [Upgrade Energy AS150U-M](https://www.upgradeenergytech.com/products/amass-as150u-male) / [Rotorama Pair](https://www.rotorama.com/product/amass-as150u-1-par) |
 | `head`/`mini` | Pure Nickel Strip | `0.15 x 8.0 mm`, 99.96% Ni, 10 m roll | 1 | $15.00 | Standard battery-pack supplier |
 | `pro`/`max` | Copper-Nickel Sandwich Strip | `0.3 mm Cu + 0.1 mm Ni` (`10 mm` pro / `14 mm` max) | 1 roll ea | $35.00 | Sized for the 60 A (`pro`) and 100 A (`max`) 1 s trip levels |
-| `all` | Insulation & Wrap | 0.2 mm fishpaper rings + 25 mm Kapton + 110 mm / 150 mm PVC shrink | 1 kit | $25.00 | `battery/cad/skul-weld-jig.loon` -> `battery/fab/skul/jig.stl` (print PETG/ABS) |
+| `all` | Insulation & Wrap | 0.2 mm fishpaper rings + 25 mm Kapton + 110 mm / 150 mm PVC shrink | 1 kit | $25.00 | no jig to print: the old head pack's was deleted with that pack, the P28A pack's isn't drawn yet |
 | `pro`/`max` (optional bridge) | Daly K-Series 12S Smart BMS (CAN) | 12S 60 A (`pro`) + 12S 100 A (`max`) | 1 ea | $64 / $90 | Only needed if bringing up `pro`/`max` packs before `hart-bms-hv` PCB arrives |
 | `all` (bench) | Programmable Multi-Voltage Charger | Grin Cycle Satiator Standard 8 A | 1 | $335.00 | Set profiles: 12.45 V (`head` bench), 8.30 V (`mini`), 49.80 V (`pro`/`max` robot-full) |
 

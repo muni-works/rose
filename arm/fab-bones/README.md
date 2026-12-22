@@ -1,5 +1,7 @@
 # fab-bones: the billet frame, superseded by `../fab-kit/`
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../../electronics/BEFORE_FIRST_SESSION.md).
+
 > **DO NOT ORDER OR MAKE ANYTHING IN THIS FOLDER (2026-12-22).** vcad can export a wrong part without any message. Until its fix is merged
 > and every file is exported again and measured, every part is do-not-make, whether or not it is named below.
 
@@ -43,7 +45,7 @@
 > | `j4-body-knuckle` | the same dents near x 231; lymb's also has 30 open edges |
 > | `j4-out-knuckle` | a 0.65 mm dent in the top face, near x 367.75, z 152.9 |
 >
-> A plain STL export prints nothing about these. `lymb/shoulder-bone` exported clean, but its motor holes are still wrong. Still being measured: lymb-mini's elbow-bone and shoulder-bone, and both j3-out-knuckles.
+> A plain STL export prints nothing about these. `lymb/shoulder-bone` exported clean, but its motor holes are still wrong. **Also do not make:** lymb-mini's elbow-bone and shoulder-bone, and both j3-out-knuckles. Their exports failed the check (2026-12-22).
 
 > **SUSPECT, don't use any existing export (vcad, 2026-12-22): every part with two or more cross-holes through one thin round tube.** That alone can fill a hole or leave gaps around it.
 > - All three sizes: `forearm-tube`, `j4-out-knuckle`, `j6-body-knuckle`.

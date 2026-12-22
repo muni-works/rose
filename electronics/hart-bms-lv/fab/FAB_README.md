@@ -2,6 +2,8 @@
 
 **The package was deleted on 2026-12-22 (Gerbers, drill files, zip, BOM and CPL): its files were wrong in themselves and the board has shorts. Commit `b2c627c1` had it.** Below: why, and what still applies to the next one.
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../../../electronics/BEFORE_FIRST_SESSION.md).
+
 > **DO NOT ORDER hart-bms-lv rev C, either variant (head or mini). On fab hold since 2026-12-22.**
 > **Safety issue, not just a dead board:** the SWD pad row `J4` sits on top of `U1`'s pins and shorts the pins that drive the protection FETs: `AFE_CHG` to `+3V3` and `AFE_DSG` to `GND`. `AFE_FUSE`, which fires the backup chemical fuse, is shorted to `SWDIO`. Pack protection can't be trusted. Don't connect cells to a board built from these files.
 > - KiCad 10.0.9 DRC (zones refilled) finds 14 shorts, all between overlapping pads: seven are `J4` on `U1`; the rest are `J1`/`SW2`, `R37` and `Y1` on `TP_B2`, `R34`/`D2`, and `D8`/`D10`/`D11`/`D12`. It also finds 65 unconnected items, 15 courtyard overlaps, 15 hole-to-hole errors, 4 copper-to-edge errors and 3 clearance errors (`J4` on unused `U1` pins).
@@ -27,7 +29,7 @@ The deleted files came from `hart_bms_lv.kicad_pcb` through our own `fab_export`
 - **Surface finish:** **ENIG-RoHS** (required for QFN-60 0.4 mm pitch `U3`, `J4` SWD pogo pads, and `TP_B0..B3` weld tabs)
 - **Solder mask / Silkscreen:** Matte Black / White (Muni board family standard)
 - **Min trace / space:** `0.10 / 0.10 mm` (`4 / 4 mil`), min via drill `0.25 mm` (`0.45 mm` pad)
-- **Verify before upload:** Spot-check the new zip in JLCPCB Gerber Viewer, confirming the 4 `F.Mask` busbar relief bars over `B_NEG`, `B_FUSED`, `FET_MID`, and `VBAT_OUT` appear exposed for reflowed busbar/heavy solder fillet.
+- **Verify before upload:** Spot-check the new Gerber zip from KiCad in JLCPCB Gerber Viewer, confirming the 4 `F.Mask` busbar relief bars over `B_NEG`, `B_FUSED`, `FET_MID`, and `VBAT_OUT` appear exposed for reflowed busbar/heavy solder fillet.
 
 ## Assembly variants (`head` vs `mini`)
 

@@ -1,10 +1,12 @@
 # kore v0: stackup, fanout and area
 
+> **Made with a wrong memory footprint (rows 0.65 mm apart, the chip has 0.7).** The fanout and area figures at the memories have to be redone, see [FOOTPRINTS.md](FOOTPRINTS.md).
+
 ## Constraints
 - **Card thickness ≈ 1.2 mm** [E]. Jetson SO-DIMM modules use a DDR4-SO-DIMM-style 260-pin edge, and the socket wants a 1.2 mm card. Check against the Orin Nano module mechanical drawing before ordering.
 - **No 0.4 mm HDI.** The finest pitches are:
   - RK3588: 0.65 × 0.65 mm
-  - LPDDR5 315-ball: 0.8 (columns) × 0.65 (rows) [E: from the 12.4 × 15 body and the 15 × 21 grid; read Micron Fig. 14]
+  - LPDDR5 315-ball: 0.8 (columns) × 0.7 (rows) [S: Micron, package DS]. The footprint still has 0.65
   - eMMC: 0.5 mm, but only ~35 of its 153 balls carry signals
 - **LPDDR5:** 6400 MT/s on the RK3588 [S, Rockchip brief], WCK at up to 3.2 GHz. DQ, WCK and RDQS need tight length and skew matching. This drives layer count more than the BGA pitch does.
 
@@ -37,7 +39,7 @@
   - The diagonal gap is 0.92 mm, so a 0.40 pad leaves ~0.26 mm clearance per side [E]. Fine at 4/4 mil.
   - One 0.075 mm (3 mil) trace passes between two 0.30 mm pads: 0.35 mm gap, 0.1375 mm clearance per side. Rows 1–2 escape on L1 and the inner rows by via.
   - If DRC shows the inner DDR rows can't escape, use **via-in-pad (VIPPO) on those balls only, mechanical 0.15 mm drill**, as brain did with laser vias. A 1+8+1 laser layer is the fallback.
-- **LPDDR5 315-ball:** same dog-bone in 0.65 mm row pitch.
+- **LPDDR5 315-ball:** same dog-bone, planned for a 0.65 mm row pitch. The chip has 0.7, to be redone.
   - Place the DRAMs on **top, either side of the SoC, CH0 left and CH1 right**, so the byte lanes run straight across L3/L6.
   - Bits are 1:1 by name, as on [5B+]. Rockchip allows no DQ or CA swaps, and no full D0 route was found with the present gap; see [`ORDER.md`](ORDER.md).
 - **Decoupling:** 0201 100n on the bottom under the SoC and DRAM ball fields; bulk 22u/47u at the PMIC/RK860 outputs.

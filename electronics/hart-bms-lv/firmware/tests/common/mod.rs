@@ -5,7 +5,7 @@ use hart_bms_fw::board::PackVariant;
 use hart_bms_fw::controller::BmsController;
 use hart_bms_fw::hal::{BoardIo, BusError, I2cBus, NorFlash};
 use hart_bms_fw::hdq::{crc8_smbus, HDQ_FRAME_BYTES};
-use hart_bms_fw::heat_latch::STOP_SECTOR;
+use hart_bms_fw::low_charge::LOW_CHARGE_SECTOR;
 use hart_bms_fw::ui::LedBar;
 use std::collections::HashMap;
 
@@ -22,7 +22,9 @@ pub const HWD_DELAY: u16 = 0x92B2;
 
 pub struct Sim {
     pub cells: [u16; 3],
+    /// A load draws only while the FETs are on, unless one leaks.
     pub pack_ma: i32,
+    pub leaks: bool,
     /// How far the stack's own reading is off the sum of the cells.
     pub stack_error_mv: i32,
     pub ts1_dk: u16,
@@ -47,9 +49,22 @@ pub struct Sim {
     pub hwd_fault: bool,
     /// A trip really holds the FETs off, whatever the status bytes say.
     pub trip_held: bool,
+    /// The chip keeps its FETs on, whatever it's told.
+    pub ignores_off: bool,
+    /// The processor's own way to the gates, past the chip.
+    pub held_by_pin: bool,
+    /// The discharge FET is shorted.
+    pub dsg_shorted: bool,
+    /// Voltage left on the head's capacitors, in mV.
+    pub head_mv: i32,
     /// The chip ignores the command to let go of a trip.
     pub keeps_trip: bool,
     pub afe_dead: bool,
+    /// The chip still answers but has stopped measuring.
+    pub scan_stuck: bool,
+    round: u32,
+    /// `Alarm Status`, only its FULLSCAN bit.
+    alarm: u16,
     /// Reads of the pack chip that fail before one works again.
     pub afe_fail_reads: usize,
     cfg_mode: bool,
@@ -87,6 +102,7 @@ fn afe_defaults() -> HashMap<u16, u8> {
     b(&mut r, 0x929D, &[60, 2, 55]); // OTD
     b(&mut r, 0x92A9, &[0, 2, 5]); // UTD
     b(&mut r, HWD_DELAY, &[60, 0]);
+    b(&mut r, 0x926D, &[0x00, 0xF8]); // Default Alarm Mask
     b(&mut r, 0x925F, &[0x02, 0x00]); // Protection Configuration
     b(&mut r, 0x9275, &[50, 74, 0]); // CUV
     b(&mut r, 0x927B, &[2]);
@@ -105,6 +121,7 @@ impl Sim {
         Self {
             cells,
             pack_ma: 0,
+            leaks: false,
             stack_error_mv: 0,
             ts1_dk: 2982,
             leg_dk: [2982; 2],
@@ -123,8 +140,15 @@ impl Sim {
             chg_open: false,
             hwd_fault: false,
             trip_held: false,
+            ignores_off: false,
+            held_by_pin: false,
+            dsg_shorted: false,
+            head_mv: 0,
             keeps_trip: false,
             afe_dead: false,
+            scan_stuck: false,
+            round: 0,
+            alarm: 0,
             afe_fail_reads: 0,
             cfg_mode: false,
             sel: 0,
@@ -155,7 +179,12 @@ impl Sim {
     }
 
     pub fn fets_on(&self) -> bool {
-        self.fet_en && !self.fets_blocked && !self.hwd_fault && !self.trip_held && !self.cfg_mode
+        self.drives_fets() && !self.held_by_pin
+    }
+
+    /// What the chip does with its outputs, and reports.
+    fn drives_fets(&self) -> bool {
+        self.ignores_off || self.fet_en && !self.fets_blocked && !self.hwd_fault && !self.trip_held && !self.cfg_mode
     }
 
     /// The chip loses power and comes back with factory settings.
@@ -199,6 +228,14 @@ impl Sim {
         *w = if addr & 1 == 0 { *w & 0xFF00 | b as u16 } else { *w & 0x00FF | (b as u16) << 8 };
     }
 
+    /// A full round of measurements is three loops of 63 ms, and is reported only if the alarm mask asks for it.
+    fn scan(&mut self, now_ms: u32) {
+        let round = now_ms / 189; // some tests take steps of many ms
+        if core::mem::replace(&mut self.round, round) != round && !self.scan_stuck {
+            self.alarm |= self.dm16(0x926D) & 0x80;
+        }
+    }
+
     fn cov_fault(&self) -> bool {
         let mv = self.dm8(COV_THRESHOLD) as u32 * 506 / 10;
         self.dm8(ENABLED_A) & 0x08 != 0 && self.cells.iter().any(|&c| c as u32 > mv)
@@ -238,6 +275,7 @@ impl Sim {
                 self.sel = u16::from_le_bytes([d[0], d[1]]);
                 self.buf = d[2..].to_vec();
             }
+            (0x62, 2) => self.alarm &= !u16::from_le_bytes([d[0], d[1]]),
             (0x60, 2) => {
                 let sum = self.sel.to_le_bytes().iter().chain(&self.buf).fold(0u8, |a, x| a.wrapping_add(*x));
                 assert_eq!(d[0], !sum, "data memory checksum");
@@ -261,17 +299,27 @@ impl Sim {
             0x16 => v(self.cells[1]),
             0x32 => v(self.cells[2]),
             0x34 => v(((self.cells.iter().map(|&c| c as i16 as i32).sum::<i32>() + self.stack_error_mv) / 10) as u16),
-            0x3A => v((self.pack_ma * 2) as i16 as u16),
+            // Through a shorted discharge FET the charge FET's body diode is still in the way.
+            0x36 => {
+                let stack = self.cells.iter().map(|&c| c as i16 as i32).sum::<i32>();
+                let through = if self.fets_on() { stack } else if self.dsg_shorted { stack - 700 } else { 0 };
+                v((through.max(self.head_mv) / 10) as u16)
+            }
+            0x3A => {
+                let flows = self.fets_on() || self.leaks || self.pack_ma > 0;
+                v((if flows { self.pack_ma } else { 0 } * 2) as i16 as u16)
+            }
             0x70 => v(self.ts1_dk),
             0x74 => v(self.ts3_dk),
             // A pin that isn't set up as a cell thermistor measures nothing.
             0x78 => v(if self.ram.get(&0x9301) == Some(&0x07) { self.leg_dk[0] } else { 0 }),
             0x7A => v(if self.ram.get(&0x9302) == Some(&0x07) { self.leg_dk[1] } else { 0 }),
             0x68 => v(self.die_dk),
+            0x62 => v(self.alarm),
             0x03 => vec![self.safety_a | if self.cov_fault() { 0x08 } else { 0 }],
             0x05 => vec![self.safety_b],
             0x07 => vec![self.safety_c],
-            0x7F => vec![if !self.fets_on() { 0 } else if self.chg_open { 0x04 } else { 0x05 }],
+            0x7F => vec![if !self.drives_fets() { 0 } else if self.chg_open { 0x04 } else { 0x05 }],
             0x12 => v(self.cfg_mode as u16),
             0x3E => v(self.sel),
             0x40 if self.sel == 0x0057 => v((self.fet_en as u16) << 4),
@@ -344,37 +392,47 @@ pub struct Flash {
 
 impl Flash {
     pub fn new() -> Self {
-        Self { mem: vec![0xFF; 65 * 4096], erases: 0, stop_erases: 0, fail_reads: false, fail_writes: 0, fail_reports: 0 }
+        Self { mem: vec![0xFF; 66 * 4096], erases: 0, stop_erases: 0, fail_reads: false, fail_writes: 0, fail_reports: 0 }
     }
 }
 
 impl Flash {
     /// What the bench tool does over the debug pads.
     pub fn bench_erase(&mut self) {
-        self.mem[..4096].fill(0xFF);
+        self.mem[4096..8192].fill(0xFF);
     }
 
     /// The `i`-th entry of the stop record.
     pub fn entry(&mut self, i: usize) -> &mut [u8] {
-        &mut self.mem[i * 4..i * 4 + 4]
+        &mut self.mem[4096 + i * 4..4096 + i * 4 + 4]
+    }
+
+    /// Entries used in the count of low-cell charging.
+    pub fn low_charge_entries(&self) -> usize {
+        self.mem[..4096].chunks(4).filter(|e| *e != [0xFF; 4]).count()
+    }
+
+    /// Overwrite the `i`-th entry of that count.
+    pub fn corrupt_low_charge(&mut self, i: usize) {
+        self.mem[i * 4..i * 4 + 4].copy_from_slice(&[0x12, 0x34, 0x56, 0x78]);
     }
 
     /// Overwrite the `i`-th entry of the stop record.
     pub fn corrupt(&mut self, i: usize) {
-        self.mem[i * 4..i * 4 + 4].copy_from_slice(&[0x12, 0x34, 0x56, 0x78]);
+        self.mem[4096 + i * 4..4096 + i * 4 + 4].copy_from_slice(&[0x12, 0x34, 0x56, 0x78]);
     }
 }
 
 impl NorFlash for Flash {
     fn erase_sector(&mut self, addr: u32) -> Result<(), BusError> {
-        let off = (addr - STOP_SECTOR) as usize;
+        let off = (addr - LOW_CHARGE_SECTOR) as usize;
         self.mem[off..off + 4096].fill(0xFF);
         self.erases += 1;
-        self.stop_erases += (off == 0) as usize;
+        self.stop_erases += (off == 4096) as usize;
         Ok(())
     }
     fn write_page(&mut self, addr: u32, data: &[u8]) -> Result<(), BusError> {
-        let off = (addr - STOP_SECTOR) as usize;
+        let off = (addr - LOW_CHARGE_SECTOR) as usize;
         if self.fail_writes > 0 {
             self.fail_writes -= 1;
             return Err(BusError::Timeout);
@@ -388,7 +446,7 @@ impl NorFlash for Flash {
         Ok(())
     }
     fn read(&mut self, addr: u32, out: &mut [u8]) -> Result<(), BusError> {
-        let off = (addr - STOP_SECTOR) as usize;
+        let off = (addr - LOW_CHARGE_SECTOR) as usize;
         if self.fail_reads {
             return Err(BusError::Timeout);
         }
@@ -402,6 +460,7 @@ pub struct Io {
     /// An adapter is connected.
     pub chg_ok: bool,
     pub rst_shut: bool,
+    pub afe_dead: bool,
     pub last_telem: Option<[u8; HDQ_FRAME_BYTES]>,
     pub leds: LedBar,
     /// Bytes on the data line that the firmware hasn't read yet.
@@ -412,7 +471,7 @@ pub struct Io {
 
 impl Default for Io {
     fn default() -> Self {
-        Self { btn: false, chg_ok: true, rst_shut: false, last_telem: None, leds: LedBar::default(), rx: Default::default(), sent_frames: 0 }
+        Self { btn: false, chg_ok: true, rst_shut: false, afe_dead: false, last_telem: None, leds: LedBar::default(), rx: Default::default(), sent_frames: 0 }
     }
 }
 
@@ -422,6 +481,7 @@ impl BoardIo for Io {
     fn chg_ok(&self) -> bool { self.chg_ok }
     fn set_leds(&mut self, bar: LedBar) { self.leds = bar; }
     fn set_afe_rst_shut(&mut self, asserted: bool) { self.rst_shut = asserted; }
+    fn set_afe_dead(&mut self, dead: bool) { self.afe_dead = dead; }
     fn publish_telemetry(&mut self, frame: &[u8; HDQ_FRAME_BYTES]) {
         self.last_telem = Some(*frame);
         self.sent_frames += 1;
@@ -454,6 +514,7 @@ impl Rig {
     pub fn restart_firmware(&mut self) {
         self.fw = BmsController::new(PackVariant::Head3S);
         self.now = 0;
+        (self.io.afe_dead, self.sim.held_by_pin) = (false, false); // the pin is low at reset
         let _ = self.fw.init(&mut self.sim, &mut self.flash);
     }
 
@@ -462,7 +523,9 @@ impl Rig {
         let mut peak = self.sim.charge_ma();
         for _ in 0..ms {
             self.now += 1;
+            self.sim.scan(self.now);
             let _ = self.fw.tick_1ms(self.now, &mut self.sim, &mut self.flash, &mut self.io);
+            self.sim.held_by_pin = self.io.afe_dead;
             peak = peak.max(self.sim.charge_ma());
         }
         peak

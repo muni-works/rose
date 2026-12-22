@@ -18,6 +18,8 @@ otherwise. Muni's overall plan, and where rose sits in it, is at
 | ![rose mini](body/renders/body-node/mini-34.png) | ![rose full](body/renders/body-node/full-34.png) |
 | rose mini with the cortex head (render) | rose full, same design language (render) |
 
+**Before you switch a robot on for a session:** tick [`PRE_SESSION.md`](PRE_SESSION.md). **Before you make or order anything:** the hold list, [`electronics/BEFORE_FIRST_SESSION.md`](electronics/BEFORE_FIRST_SESSION.md).
+
 ## Layout
 
 | path | what it is |

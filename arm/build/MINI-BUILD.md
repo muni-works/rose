@@ -61,6 +61,8 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
    **Set each motor's torque limit and read it back the same way,** and do the current tests before the arm shares a port ([MINI-POWER.md](MINI-POWER.md)).
    **Keep-clear circle for all bench work and first tests: nobody within 1 m of J1 while a motor is enabled or the arm is propped up.** A limp arm hanging from J1 swings back up several times off its end stop. It reaches 0.47 m with the gripper; the rest is margin (E).
    **With the arm on rose, keep 1.5 m from the robot's feet instead:** the arm swings out without warning when the robot sits down at once ([MINI-POWER.md](MINI-POWER.md)).
+   **Until J1 has its end-stop spring, only on the bench or hanging in the support** (coordinator, 2026-12-22): J1 never above +60° and at most 1.5 rad/s. Nobody lifts the limp arm past +60°. A limp fall from higher up into a solid stop bends the arm, and no speed or torque limit helps once the power is off.
+   These are software limits, so a fault can still drive J1 higher. **Clamp a solid, padded block in its way at about +65°, to the bench and not to the arm.** It has to take a driven hit: 42 N·m at J1, about 170 N at 250 mm from its axis, with a safety factor of 2.
 1. On the bench: one part 3 onto the front of each J2 motor, centred on its ring, with 3 mm pins in the three plain holes.
 2. Bring the two halves together around J3 and screw both onto J3's front. J2's backs end up 2 mm apart.
 3. Spacer and part 4 onto J3's output, **before J4 goes on**.
@@ -79,7 +81,7 @@ Thread locker (Loctite 243) on every screw into a motor.
 3. **Part 5's J7 end**: SendCutSend has to confirm holes that close beside a narrow bend.
 4. **Shoulder on rose.** The turret is 103 mm wide over the cheeks in the sketch, up from 93.
 5. **Joint limits** in software: J3 about −190° to +90° for the cable. With an RS03, cap J1 at 20 N·m. J1 also needs a **soft end stop**: a limp fall into a rigid one bends part 4.
-6. **Cable loops and plug size.** The path is drawn; loop lengths aren't, and the plug size is a guess.
+6. **Cable thickness, loops and plug size.** The cable is drawn 5 mm thick, but needs about **7.5 mm** with its sleeve. The shell opening near the elbow has to grow with it. Loop lengths aren't drawn (about 25 mm inside bend radius), and the plug size is a guess.
 7. **Shells** need styling and a turret opening.
 
 ## 6. Measure on the first arm
@@ -88,6 +90,7 @@ Thread locker (Loctite 243) on every screw into a motor.
 | Hold straight out for 30 min at the rated payload, case under 80 °C | the payload claim |
 | Sag at 0 and rated payload, in line and with J3 rolled 90° | the channels' sideways stiffness |
 | J1 bearing: 1.25× its worst bending moment for an hour, then check play | whether the RS02 is enough at J1 |
+| J1 bearing, side load from the end stop: 770 N sideways, about 15 mm in front of J1's face, 20 times. Then check play and turning torque | whether the [coiled stop](../study/mini-j1-stop/COIL.md) is allowed to push on it. RobStride gives no limit |
 
 The scripts in `measure/` were written for earlier arms and haven't been checked against this one.
 The kit-frame build plan this replaces is in git history (last at 8f7bb7f).

@@ -1,5 +1,7 @@
 # kore v0: DDR escape without deep blind vias (paper check, 2026-12-22)
 
+> **Made with a wrong memory footprint (rows 0.65 mm apart, the chip has 0.7).** The result at DRAM0 has to be redone, see [FOOTPRINTS.md](FOOTPRINTS.md). The processor's footprint is right.
+
 **Result: all 74 D0 signals can leave both the SoC and DRAM0 using only staggered single-layer microvias and normal through vias.** No stacked microvias are needed to escape. This doesn't show that the channel can be routed: see "Not checked".
 
 **Rule** (coordinator, 2026-12-22, for now): every blind via crosses one dielectric. Use staggered microvias plus through vias. Consider stacked microvias only if a routing run proves this can't work, and then with a fab price.

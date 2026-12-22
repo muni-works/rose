@@ -216,7 +216,8 @@
      [union [cyl-y32 x-el y5 z-sh 23.0 t6]
      [union [bx x-el y5 [- z-sh h5] 285.0 [+ y5 t6] [+ z-sh h5]] [bx 285.0 y5 [- z-sh hb5] xb5 [+ y5 t6] [+ z-sh hb5]]]]]]
   [let back [difference
-     [at-j7 [holes EL05_BACK_PTS 3.4 -52.0 10.0]]
+     [union [at-j7 [holes EL05_BACK_PTS 3.4 -52.0 10.0]]
+            [bx [- [- x7b t6] 1.0] [- y5 ri6] [- z-sh hb5] [+ x7b 1.0] 30.0 [+ z-sh hb5]]]                       ; the disc stops where the bend starts
      [union [bx [- x7b t6] 0.0 [- z-sh hb5] x7b [- y5 ri6] [+ z-sh hb5]]
      [intersection [bx [- x7b t6] -23.0 100.0 x7b 18.0 170.0] [cyl-x32 [- x7b t6] 0.0 z-sh 23.0 t6]]]]]
   [let notch [union [bx [- x7b 8.0] 8.7 [+ z-sh hb5] [+ x7b 1.0] 30.0 [+ z-sh 10.6]] [bx [- x7b 8.0] 8.7 [- z-sh 10.6] [+ x7b 1.0] 30.0 [- z-sh hb5]]]]
@@ -258,6 +259,8 @@
 ; 9. CABLE: one trunk, 48 V + CAN, with a short branch to each motor. Drawn at zero pose, 5 mm square
 ; ==================================================================
 ; The motors aren't hollow, so the trunk crosses every joint outside the can. The plug size (16 x 8, reaching r 47) is a guess: measure one.
+; TO FIX when drawing restarts: 5 mm is too thin. The bundle is about 7.5 mm with its sleeve (two 16 AWG, CAN pair, 1 mm2 bonding wire).
+; Metal and motors leave room (6 mm or more from the cable's centre). The upper arm's shell near the elbow doesn't: 2 mm. Widen its opening.
 ; J3: the trunk crosses at -50 deg. Part 4's edge reaches it at about +95 and -195 deg of J3, so stop J3 short of that.
 [let cable [fn [pts]             ; square links between points, each along x, y or z
   [fold-u [map [fn [k]

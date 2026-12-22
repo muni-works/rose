@@ -1,5 +1,7 @@
 # hart — the muni battery line: hart mini / hart pro / hart max
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../electronics/BEFORE_FIRST_SESSION.md).
+
 > **rev D (2026-12-20):** detailed design in `DESIGN.md`, own BMS in `BMS.md` (`electronics/hart-bms-lv` for head; mini parked,
 > `hart-bms-hv` schematic for pro/max), head pack in `SKUL-PACK.md`, Cleveland line in `BUILD.md`, `BOM.csv`, CAD sources in
 > `cad/*.loon`, renders `renders/render-*-{closed,open,fab}.png`. Where DESIGN.md differs from this file, DESIGN.md wins.

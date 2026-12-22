@@ -1,5 +1,7 @@
 # body
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../electronics/BEFORE_FIRST_SESSION.md).
+
 > **The real rose bodies are the Loon files in [`loon/`](loon) (full) and [`loon/mini/`](loon/mini).** The Python body described below, with its plates and shells in [`fab/`](fab) and its exports in [`vcad/`](vcad), is superseded: don't make it. [`fab/README.md`](fab/README.md) lists what it has that the Loon bodies still lack. [`MINI-TO-WALKING.md`](MINI-TO-WALKING.md) says what the mini still needs before anything is made.
 
 The rose humanoid: mini (100 cm, 22 DoF) and a full-size variant in the same design
@@ -23,6 +25,7 @@ The scripts form one flat Python package: run them from this folder.
 | `vcad_export.py` | Exports mini and full to vcad as loon assemblies, in [`vcad/`](vcad). |
 | [`MINI-TO-WALKING.md`](MINI-TO-WALKING.md) | **Start here for the mini:** every part that can't be made yet, what it waits for, and in what order. |
 | [`BENCH.md`](BENCH.md) | What to measure on the first three motors, in order. |
+| [`SUPPORT.md`](SUPPORT.md) | What the overhead support for the mini must hold and do, and the order of the first squats. Do not make. |
 | [`WALKING-SOFTWARE.md`](WALKING-SOFTWARE.md) | Weights, joint limits and motor limits the mini's walking software needs. |
 | [`power/`](power/POWER.md) | Motor current per limb, pack current and braking energy, for mini and full. |
 | `lymb_arms.py`, `lymb_check.py`, `lymb_rom.py` | The full body's arms are two Lymb Pros from [`../arm`](../arm): placement, masses and shoulder / waist loads, and the arm sweep against the body. See [`LYMB.md`](LYMB.md). |
