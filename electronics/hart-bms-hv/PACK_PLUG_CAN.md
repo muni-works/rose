@@ -12,7 +12,7 @@ Joint proposal of hart and nerv, version 9 (2026-12-22). **This is the only vali
 
 ## At this plug: the pack has to measure 60 mΩ or more
 
-**The whole short-circuit loop, cells included, must be 60 mΩ or more.** At 50 mΩ and 0.2 µH the pack's `Q5` is at 0.69 of 0.70 (multisim, rose#95 `f35ba09`), so there's no room. **Every pack is measured here, at the plug, before it goes on a robot:** 1 kHz, warm and full. No value written down, no robot. Better cells, a second pack in parallel or a shorter, thicker lead inside the pack lower it. How: `PROTECTION_REVIEW.md`, "a pack under 60 mΩ".
+**The whole short-circuit loop, cells included, must be 60 mΩ or more.** At 50 mΩ and 0.2 µH the pack's `Q5` is at 0.69 of 0.70 (multisim, rose#95 `f35ba09`), so there's no room. **It carries the voltage limit too (multisim, 2026-12-22):** at 50 mΩ and −10 or −20 °C, 11 rows reach 90.0 to 92.7 V, over our 90 V; from 60 mΩ up none does. **Every pack is measured here, at the plug, before it goes on a robot:** 1 kHz, warm and full. No value written down, no robot. Better cells, a second pack in parallel or a shorter, thicker lead inside the pack lower it. How: `PROTECTION_REVIEW.md`, "a pack under 60 mΩ".
 
 ## What the parts have to stand (audit)
 
