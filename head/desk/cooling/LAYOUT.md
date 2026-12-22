@@ -342,3 +342,9 @@ ROUGH, do not print. `loon/skul-mini-frame-low.loon`. Calculated, nothing measur
 **Bumpers into the shell** (`shellpush.rs`), pads at z 113 to 121, below the 45 degree slope; shell held at its four posts. Across the layers: 670 N front 13 MPa, back 11, 400 N side 14 with a 32 mm pad (24 with 14 mm). About 1.5 mm of give.
 
 **Battery above the motor:** at 35 C room and 25 W the hottest cell is near 46 C without the motor's new place. By hand, a motor case at 70, 75, 80 C brings it to about 52, 54, 55 C. Aim 70, limit 75.
+
+**Decided by the coordinator (22 Dec):** gap in both fins, 2.0 mm cage wall, no stop on the base. Strips in 2 mm titanium (Ti-6Al-4V, at least 825 MPa proof strength on RS PRO's sheet for 2 mm) if the calculation with loose screws holds (`framescrews.rs`); spring steel 1.4310 is listed only up to 0.8 mm by Matthey and Alleima, and is magnetic when rolled hard.
+
+**Weight (`minimass2.rs`):** 1.09 kg expected, 0.92 to 1.30, balance point x -10, y -1, z 84. gryp and rose design with 1.30 until parts are weighed.
+
+**USB-C, recovery pinhole, microphone switch:** Cam decides from `portpic.rs`'s picture. Assumed until then: back, z 49, USB-C at y 0, pinhole y -13, switch y +30.
