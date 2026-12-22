@@ -1,1 +1,2 @@
-chuk3_base.stl, ../chuk3_base.gcode.3mf and ../chuk3_round1_kit.3mf: DO NOT MAKE, wrong geometry in export. See ../PROTO.md.
+chuk3_base.stl: wrong shape, do not make.
+Source: ../chuk3_base.loon. See ../PROTO.md.

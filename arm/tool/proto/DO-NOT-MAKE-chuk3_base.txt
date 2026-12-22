@@ -1,0 +1,2 @@
+chuk3_base.gcode.3mf and chuk3_round1_kit.3mf: wrong shape, do not make.
+Source: chuk3_base.loon. See PROTO.md.
