@@ -1,0 +1,7 @@
+// Horizontal section through an STL: total area cut and a coarse map, by crossing count along x AND along y. Where the two disagree the mesh is broken. usage: section x.stl z
+use std::convert::TryInto;
+fn main(){let a:Vec<String>=std::env::args().collect();let b=std::fs::read(&a[1]).unwrap();let z:f64=a[2].parse().unwrap();let n=(b.len()-84)/50;let mut s:Vec<[f64;4]>=vec![];
+for i in 0..n{let o=84+i*50+12;let f=|k:usize|f32::from_le_bytes(b[o+k*4..o+k*4+4].try_into().unwrap()) as f64;let p=[[f(0),f(1),f(2)],[f(3),f(4),f(5)],[f(6),f(7),f(8)]];let mut v=vec![];for k in 0..3{let(q,r)=(p[k],p[(k+1)%3]);if (q[2]<z)!=(r[2]<z){let t=(z-q[2])/(r[2]-q[2]);v.push([q[0]+t*(r[0]-q[0]),q[1]+t*(r[1]-q[1])]);}}if v.len()==2{s.push([v[0][0],v[0][1],v[1][0],v[1][1]]);}}
+let ins=|x:f64,y:f64,ax:usize|{let mut c=0;for e in &s{let(u0,w0,u1,w1)=if ax==0{(e[1],e[0],e[3],e[2])}else{(e[0],e[1],e[2],e[3])};let(u,w)=if ax==0{(y,x)}else{(x,y)};if (u0<u)!=(u1<u)&&w0+(u-u0)/(u1-u0)*(w1-w0)>w{c+=1}}c%2==1};
+let mut ar=[0.0f64;2];let mut dis=0;let st=0.5;for j in 0..180{let y=-44.87+j as f64*st;let mut l=String::new();for i in 0..204{let x=-58.13+i as f64*st;let(p,q)=(ins(x,y,0),ins(x,y,1));if p{ar[0]+=st*st}if q{ar[1]+=st*st}if p!=q{dis+=1}if j%4==0&&i%2==0{l.push(if p!=q{'?'}else if p{'#'}else{'.'})}}if j%4==0&&a.len()>3{println!("{l}")}}
+println!("{} z {z}: solid area {:.0} / {:.0} mm2 (counted along x / y), {:.0} mm2 where they disagree",a[1],ar[0],ar[1],dis as f64*st*st);}

@@ -4,7 +4,12 @@ Calculated, not measured. Positions are in the head frame: +x face, +z crown, ne
 
 ## Plugs the user opens
 
-- **Mini:** neck plug on the -y side of the yaw motor, battery plug on the +y side. The board's half of each stays fixed on the spine and goes into the shell with it. The other half is pushed on from below, with the base off.
+- **Mini, neck plug:** on the -y side of the yaw motor. The board's half stays fixed on the spine, the other half is pushed on from below with the base off.
+- **Mini, battery plug (6-way Ultra-Fit, accepted by the coordinator):** lies on top of the pack box under the dome, housings x -31.5 to 10, y -15 to -0.5, z 128 to 141, latch up. 1.7 mm to the exported shell, only if the front wires may bend after 6 mm (hart checks). It opens only with the inside lifted out. Pack, plug and head board come out as one piece on the spine, so lifting puts no pull on it. Calculated, `plugtop.rs`.
+  - Leads about 60 mm to the pack and 80 mm to the head board, plus about 15 mm each to pull the halves apart. Cradle on the spine, a rounded clip within 20 mm on each side. **Open:** where the extra loop lies, and that nothing is pinched on the way in.
+  - The pack's button (sunk) and four LEDs: top of the box, x -15 to 0, y 8 to 33. They must be visible before unplugging.
+  - **Open: how the pack is fastened.** It must stay put in a fall and come out without a tool near the live plug.
+  - The space beside the motor in the table below is too small for it (58 x 18.8 x 12.2 mm).
 - **Mini, neck plug (Micro-Fit 43020-1201 stays, positions open until nogn and gryp confirm):** upright. Space x -8 to 11.9, y -41 to -30, z 37 to 92, so 1.0 mm spare in width and 1.3 mm in thickness over 18.85 x 9.65. The latch isn't known yet. The mated pair takes z 57 to 92, and below it is room for the neck wires' bend. The battery plug has the same space on the +y side.
 - **Mini, neck wires to the board:** up from the plug at y -41 to -37.5, then over the battery leg and the board's y 56 edge at board x 69 to 78. hart ends the pack box at y -31 on this side, which gives 67 mm2. With thin-wall wire (nogn: up to 1.32 mm outside for 7 power wires in 20 AWG, 0.99 mm for 10 signal wires in 24 AWG, SAE AS22759/32, from the maker's sheet) the wires need about 39 mm2 including room to put them in. Ordinary wire (I took 2.3 and 1.3 mm) needs about 95 and does not fit. The pack box keeps its +y end and long sides open for hart's wires. Keep at least 45 mm2 free, in case the power wires become 1.5 mm. Thin-wall wire only above the plug; through the neck gryp uses flexible fine-stranded wire.
 - **Pro, neck wires:** over the same edge at board x 62 to 85 (z 130 to 153), then down between bulkhead and battery plug, x -44 to -36.5, y -40 to -29, to the plug under the board.
@@ -23,23 +28,41 @@ Space per side on the mini for a loose plug pushed up last, from z 37 to 90, wir
 
 ## Heat
 
-- **Steps by the hottest cell** (three sensors: the cell beside the motor in each leg, and the middle one). Agreed with nogn and hart, calculated, not measured:
+- **Claim: works up to 30 C, about 24 C at full power (calculated), reduced above that.** Sizing case: a 35 C room at 25 W, safe but not claimed. The head has no room thermometer. It tells the user whenever it reduces power, not that the room is warm.
+- **Steps by the hottest cell** (three sensors: the cell beside the motor in each leg, and the middle one). With nogn and hart, calculated, not measured:
 
-| Hottest cell | Head does |
-| --- | --- |
-| 42 to 46 C | fan ramps up to full |
-| 45 | charging off |
-| 46 | pauses in slow head motion |
-| 48 | module at 10 W, or its lowest clocks if it started above 15 W (no restart); no head motion. Whole head about 25 W |
-| 50 | lowest power that keeps the cameras on, about 18 W; asks the body to sit |
-| 52, hart's warning | cameras off, only once nerv confirms the body sits or stands still |
-| 54 | clean shutdown, 20 s |
-| 57 | hart's pack cuts off after 20 s, whatever else happens |
+| Hottest cell | Head does | Whole head | Back up at |
+| --- | --- | --- | --- |
+| 42 to 46 C | fan ramps up to full | 41 W | |
+| 45 | charging off. *Limit from the cell maker's sheet still to come from hart* | | 42 |
+| 47 | module to a 10 W mode, head says "reduced". *Unproven: NVIDIA's own 10 W mode needs a restart, nogn plans another one* | 36 W | 44 |
+| 48 | head moves half of the time, not at half speed | 30 W | 45 |
+| 49 | no head movements | 25 W | 46 |
+| 50 | lowest power that keeps the cameras on; asks the body to sit | 18 W | 47 |
+| 52, hart's warning | cameras off, only once nerv confirms the body sits or stands still | | 49 |
+| 54 | clean shutdown, 20 s | | |
+| 57 | hart's pack cuts off after 20 s, whatever else happens | | |
 
-- Back up one step only after 3 C of cooling. hart rounds the temperature down, so 54 can be 54.9.
-- With a pack plugged in, missing readings count as 50. No pack goes into a head without all three sensors.
-- At 25 W and standing still an aged cell settles about 10 C above the room, at 18 W about 7 C. So in a 35 C room the 48 step is enough while air flows. The later steps are for faults.
-- From 54 to 57 C the cells need about 100 s at 47 W (hart) and at least 8 minutes at 25 W.
+- **No flicker:** up again one step at a time, only at the return temperature and after at least 10 minutes in the lower step. Down at once. The 10 minutes are a proposal.
+- With a pack plugged in, missing readings count as 50. No pack goes into a head without all three sensors. hart rounds the temperature down, so 54 can be 54.9.
+
+Where the hottest cell settles, aged battery, 25% less air, 900 mm2 of foam working (`settle.rs`):
+
+| Room | 41 W | 36 W | 30 W | 25 W | 35.5 W: half the movements, 10 W mode saves nothing | 30 W: no movements, 10 W mode saves nothing |
+| --- | --- | --- | --- | --- | --- | --- |
+| 24 C | 46.6 | 43.1 | 38.4 | 34.6 | 41.8 | 37.4 |
+| 30 C | 52.6 | 49.1 | 44.4 | 40.6 | 47.8 | 43.4 |
+| 35 C | 57.6 | 54.1 | 49.4 | 45.6 | 52.8 | 48.4 |
+
+**Sensor error moves the full-power limit by the same amount.** Warmest room without the 47 step, aged battery. hart's real tolerance is still to come:
+
+| Sensor reads | 2 C too high | 1 C too high | right | 1 C too low | 2 C too low |
+| --- | --- | --- | --- | --- | --- |
+| Full power up to | 22.4 C | 23.4 C | 24.4 C | 25.4 C | 26.4 C |
+
+- At 30 C the 30 W step still holds with 2 C of error either way. At 35 C and 25 W too.
+- **Open: the module itself.** At 41 W in a 24 C room it is calculated at 74 to 76 C, and I sized for 75 without a source for that figure. If the 10 W mode saves nothing it reaches 80 C at 30 C. nogn is asked for the limit and for steps on the module's own temperature.
+- **Fan failed, or 25 W isn't enough:** the steps go on to 50, 52 and 54, and 54 is a clean shutdown of 20 s. From 54 to 57 C the cells need about 100 s at 47 W (hart) and at least 8 minutes at 25 W, so the shutdown ends before the pack cuts off. If a sensor reads 2 C low, the pack reads the same sensor, so the order stays.
 
 Working cell for the mini: Molicel P28A, 30 mOhm new and 45 mOhm aged. The aged figure is a guess, and no cell has been measured. `p28.rs`.
 
@@ -161,10 +184,10 @@ By hand, not tried. The two rear screws hold base, spine and shell together. Wit
 
 Steps:
 
-1. Robot sitting or supported. Shut the head down and wait until it's off.
-2. Open the neck plug and take the head off the neck. *How that works is up to gryp's neck and still open.*
+1. Robot sitting or supported. The head may stay on until step 5.
+2. Take the head off the neck. **Open, with gryp:** the neck plug can only be reached with the base off, but with the base off the head must not stay upright. Either a second plug or joint below the base, or a way to hold the head while the base slides down the neck.
 3. Lay the head upside down in a soft ring or a folded towel, so that it can't roll.
 4. Remove the four base screws and lift the base off.
-5. Unplug the battery first, then anything else.
-6. For more than the plugs: remove the two front spine screws and lift the inside out, opening the fan plug on the way.
-7. Going back: inside, two front spine screws, neck and battery plugs, base, four base screws. Only then turn the head upright.
+5. Choose "battery swap" on the head. It shuts down and switches the pack off (planned, nothing built). hart's list in `battery/README.md` is the one for users.
+6. Remove the two front spine screws and lift the inside out, opening the fan plug on the way. Lay it on a soft cloth on its side. Tap the pack's button: four LEDs blinking slowly together mean off. Handle the battery plug as live all the same.
+7. Going back: battery plug into its cradle, inside with the fan plug, two front spine screws, neck plug, base, four base screws. Only then turn the head upright. Order of neck plug and base as in step 2, open.

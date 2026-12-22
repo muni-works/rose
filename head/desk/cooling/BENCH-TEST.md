@@ -15,7 +15,9 @@ Nothing is ordered. The shell print waits for vcad's check of the shell, and for
 9. **Yaw motor.** One RS00 in the mini shell, powered: housing temperature after an hour standing still, holding 0.5 N m and turning slowly, and the temperature of a dummy cell 1.5 mm beside it.
    Also measure the housing on the side facing the battery legs, standing still and in slow motion, first with the printed spine, then with a metal plate.
 10. **Heatsink 3.5 mm off the fan's centre.** Repeat item 2 with the heatsink centred and shifted.
-11. **Knock on the chin.** Printed shell and base in the final material and print direction, screwed together, with 1.4 kg in total, held at the neck. A 0.5 kg steel ball (about 50 mm) swings on a string against the lowest front edge, from 100, 200 and 400 mm of height: 0.5, 1 and 2 J. Three hits each, at room temperature and after an hour at 60 C. Why: a 1.4 kg head walked into a door frame at 1 m/s brings 0.7 J, so 1 J covers that and 2 J is about three times as much. Pass: no crack at 1 J. At 2 J cracks are allowed, but nothing may come off, and the base stays held.
+11. **Knock on the chin.** Printed shell and base in the final material and print direction, screwed together, with 1.4 kg in total, held at the neck. A 0.5 kg steel ball (about 50 mm) swings on a string against the lowest front edge, from 100, 200 and 400 mm of height: 0.5, 1 and 2 J. Three hits each, at room temperature and again still warm, straight after an hour at 60 C, because warm plastic is weaker. The warm base must take 1 J. Why: a 1.4 kg head walked into a door frame at 1 m/s brings 0.7 J, so 1 J covers that and 2 J is about three times as much. Pass: no crack at 1 J. At 2 J cracks are allowed, but nothing may come off, and the base stays held.
+
+12. **Battery leads.** Pull each soldered lead bundle at its clip with 20 N for a minute. The joints on the board must not move.
 
 ## Parts
 
