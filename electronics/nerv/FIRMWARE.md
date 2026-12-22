@@ -243,6 +243,13 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
   - **Reading above 33° down or 23° back:** the zero or the stop is wrong. Fault, no closing torque.
   - The trip at 2.8 N·m is only the second net: at 2.8 a finger would get 86 to 114 N.
 - **Test of the seat check before every arming** (audit, nerv 2026-12-22, *not written yet, needs the circuit fix in `VALUES.md`*): hold `SEAT_OK` low, raise `P5_ENM`, then `P6_ENM`. Each port must stay off, also after `SEAT_OK` is let go. Otherwise no arming.
+- **Breaker too warm: less load first, then sit** (rose, coordinator 2026-12-22, *proposed, not written*). Two sensors at `Q2`/`Q3`, the higher one counts:
+  - **70 °C:** warning, arms down slowly, head's charging off, both blowers at full speed, no new walk and no getting up. A walk that is under way slows down and ends within 30 s, feet side by side.
+  - **80 °C, or still rising 60 s after the warning by more than 3 K:** sit at once. It starts from the feet side by side; from a step, finish the step first.
+  - **After the sit:** leg motors off. New start only below 60 °C and by a person.
+  - **95 °C:** hardware stops both latches, without firmware. The robot then drops. Everything above exists so that this never happens.
+  - A sensor missing, or the two more than 10 K apart: like 80 °C.
+  - How much current each step saves isn't known before the bench. Standing takes nearly as much as walking (370 against 406 W, rose), so **standing still doesn't cool the board: only sitting does.**
 - **Head draws too much, or draws while it says it doesn't** (nogn 2026-12-22, *proposed, not written*). The head's own 48 V switch can fail closed with a short behind it that takes less than port 5's 3.46 A trip, up to about 130 W. nerv switches port 5 off, and it stays off until a person has looked, also across a restart:
   - above **90 W for 50 ms** (nogn's guess, the real peak has to be measured), or
   - the head reports "48 V held off" and more than 0.3 A flows for 0.3 s, or
