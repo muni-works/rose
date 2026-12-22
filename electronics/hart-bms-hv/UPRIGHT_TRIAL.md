@@ -56,7 +56,16 @@ That leaves about 4 mm for the plate against hot gas, insulation and the heat pa
 - **Both cell leads come down through the plate and through the gas space below the cells,** about 15 mm. **Each in its own tube: steel with an insulating lining, or ceramic, tight at the plate.** A silicone or glass sleeve alone isn't enough (rose). The gas test has to show that plus and minus don't short.
   - minus at the robot's left, 6 mm from the board's side edge and 14 mm from its front edge: a free gap there (rose);
   - plus at the robot's right, 6 mm from the side edge and **28 mm from the front edge,** moved there because a cell stands at the old place.
-- **How the cells stand (proposal to rose):** four rows of three, staggered. The cell is up to 21.55 mm thick; with sleeve and a little room for swelling I plan **22.0 mm from centre to centre at the least.** Spread over the spare width, 23.6 mm within a row and 18.6 mm from row to row, the block is 81 × 77.6 mm. With 0.5 mm of insulation on each wall and 1 mm of tolerance: **80 mm of depth inside, 83 outside,** 3 more than today. **Decided by rose's drawing:** whether 86 × 83 mm outside stays inside the chest Cam picked (E).
+- **How the cells stand (proposal to rose):** four rows of three, staggered. The cell is up to 21.55 mm thick; with sleeve and a little room for swelling I plan **22.0 mm from centre to centre at the least.** Spread over the spare width, 23.6 mm within a row and 18.6 mm from row to row, the block is 81 × 77.6 mm. With 0.5 mm of insulation on each wall and 1 mm of tolerance: **80 mm of depth inside, 83 outside,** 3 more than today. **rose's check (2026-12-22): it doesn't fit the chest Cam picked (E).** 86 × 83 mm needs 4 mm more depth so that nothing touches, 8 with room to crush; with a barrier 20 to 24. **Cam chooses the size, and until then the board isn't placed again.** Height is fixed at 122 mm.
+- **Other layouts, rough, by hand,** outside, without barrier. Walking at 11 A to the voltage limit, 33 V version, new / aged:
+
+  | | width × depth × height | walking | |
+  |---|---|---|---|
+  | 12 P50B, 4 rows of 3 (this one) | 86 × 83 × 122 mm | 23 / 12 min | |
+  | **12 P50B, 3 rows of 4** | 104 × 65 × 122 mm | 23 / 12 min | board about 98 × 59 mm, plug elsewhere |
+  | 12 P30B (18650), 4 rows of 3 | 72 × 74 × 117 mm | about 11 / 3 min | 60 % of the energy, ±3 min |
+  | 12 P50B in two layers | 82 × 46 × about 200 mm | 23 / 12 min | |
+  | 10 P50B | 93 × 65 × 122 mm | – | voltage too low for this robot |
 - **What a barrier between the cells would cost (by hand, asked by the Coordinator):**
 
   | | gap | centre to centre | inside, width × depth | outside |
@@ -67,7 +76,7 @@ That leaves about 4 mm for the plate against hot gas, insulation and the heat pa
 
   5 mm because the published tests used that gap (`battery/HOT_GAS.md`), and even there no barrier surely stopped it. The lead points have to be checked again then.
 - **The board sits at the front, 1.5 mm from the front wall (rose).** Then both leads are free: plus has 5.3 mm to the nearest cells, minus 4.9 mm. Tubes 8 mm outside. If the board moves back by 3 mm, minus has only 2 mm.
-- **Height 122 instead of 124 mm (rose):** about 16 mm of gas space per end instead of 17. Over an 82 mm wide opening that's 13 cm² instead of 14, so about 13 % more pressure. That stays inside the case's margin. The worst case in `battery/HOT_GAS.md`, 27 cm², isn't met with either. The gas test decides.
+- **Height 122 instead of 124 mm (rose, fixed):** about 16 mm of gas space per end instead of 17. Over an 82 mm wide opening that's 13 cm² instead of 14, so about 13 % more pressure. That stays inside the case's margin. The worst case in `battery/HOT_GAS.md`, 27 cm², isn't met with either. The gas test decides.
 - **Button, lights and debug plug behind a tight cover** in the back of the case, reached with the pack pulled out or the skin off.
 
 ## The big robot's pack: parked
