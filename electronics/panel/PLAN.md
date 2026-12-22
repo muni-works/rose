@@ -17,7 +17,7 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 ## Parts, no firmware on the board
 | Function | How | Part |
 |---|---|---|
-| Power button | pulls nerv's wire down through 1k and a diode | **C&K KSC4 with gold contacts (code LFG),** soldered to the board, see below |
+| Power button | pulls nerv's wire down through 1k and a diode | **C&K KSC2 with gold contacts (code LFG),** soldered to the board, see below |
 | Button cross-check | the output chip senses the contact itself, so a shorted cable wire can't imitate a press | diode, 100k, one input |
 | Light, sounder | set by nerv through an output chip, address 0x20 | TCA6408A; PUI SMI-1027 |
 | No contact with nerv | a timer resets the output chip after about 1 s, and an oscillator flashes red | SN74LVC1G123, SN74LVC1G132 (planned) |
@@ -68,12 +68,11 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
   - Height 1.2 mm for 33 uF (T520T336, 3528-12), about 1.8 mm for 22 uF (T520A226, 3216-18).
   - **Ageing:** the sheet allows 20 % less after 2000 h at full voltage and 85 or 105 C. That would leave 39.6 and 15.8 uF, too little. Here they see half the voltage and far less heat, but the loss there isn't stated.
 - **Sensor: NTCLE413E2103F102L** ([sheet](https://www.vishay.com/docs/29078/ntcle413.pdf)): 0.51 C at 45 C, 0.58 C at 50 C, 0.85 C at 70 C, up to 105 C. Self-heating under 0.1 C with the sheet's 3 mW/K, which is only a guide value. With pull-ups and measuring chip about 0.8 C at 48 C, within the 1 C. At 70 C about 1.2 C.
-- **Button: C&K KSC4, gold** ([sheet](https://www.tti.com/content/dam/ttiinc/manufacturers/c-k-components/products/pdfs/KSC_Series_Datasheet.pdf)): needs at least 0.1 mA and 20 mV, takes 10 mA. nerv's 10k pull-up gives about 0.28 mA. 5.2 mm high, IP67, -40 to 125 C. The silver version needs 1 mA and doesn't fit.
-  - **The IP67 is only the switch.** rose seals the hole with a soft one-piece cap, its stem above the button, sunk slightly below the wall's outside. Air gap at rest, first guess 0.7 mm. A hard stop takes a strong push instead of the switch. No button screwed into the wall.
-  - **Version: 4 N (3 to 5 N), KSC44x with 70SH actuator.** It clicks after 0.75 mm, 0.5 to 1.0 mm. Silver is KSC441; gold would be KSC443 with LFG. The maker says not every combination exists, so the exact number is open. The sheet gives neither the total travel nor the largest force it may take.
+- **Button: C&K KSC2, gold** ([sheet](https://www.tti.com/content/dam/ttiinc/manufacturers/c-k-components/products/pdfs/KSC_Series_Datasheet.pdf)): needs at least 0.1 mA and 20 mV, takes 10 mA. nerv's 10k pull-up gives about 0.28 mA. 3.5 mm high, IP67, -40 to 125 C. The silver version needs 1 mA and doesn't fit.
+  - **Version: 3.5 N (2.6 to 4.4 N), like KSC241.** It clicks after 0.3 to 0.7 mm. The maker says not every combination exists, so the exact number in gold is open. The sheet gives neither the total travel nor the largest force it may take.
+  - **Depth, settled with rose:** the 8 mm from the wall's inside include the board, its parts and plugs, with 2 mm spare behind. With a 1.6 mm board that leaves 2.9 mm for gap and stem. 0.7 mm gap and at most 0.7 mm to the click need 1.4 mm. The board stays 1.6 mm, a thinner one bends more. The taller KSC4 (5.2 mm) would leave only 1.2 mm.
+  - **The IP67 is only the switch.** rose seals the hole with a soft one-piece cap, recessed in the wall so that a bump can't reach the button. A finger or a pen can. A hard stop takes a strong push instead of the switch; its height stays open until the maker gives travel and force.
   - **Place:** at the end of the board, between the two M2.5 screws there, about 12 mm from each.
-  - **Depth is tight.** If the 8 mm include the board, a 1.6 mm board leaves 1.2 mm for gap and stem, a 1.0 mm board 1.8 mm. The hard stop has to allow the gap plus at least 1.0 mm of travel.
-  - **Flatter, if the depth isn't there: KSC2,** 3.5 mm high, same sheet and gold limits. The 3.5 N version (KSC241, 2.6 to 4.4 N) clicks after 0.3 to 0.7 mm. Even with a 1.6 mm board inside the 8 mm that leaves 2.9 mm. Decided by the coordinator: a flatter button before a thinner cap.
 - **Fan chip EMC2301 or EMC2302-2** ([sheet](https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/EMC2301-2-3-5-Data-Sheet-DS20006532A.pdf)):
   - **4 V at most on its supply.** A regulator shorted through destroys it.
   - Without supply its bus pins draw at most 5 uA, so it doesn't pull nerv's bus down.
@@ -185,9 +184,9 @@ Agreed with the coordinator. None of it is written yet.
 - [ ] Brightness and look of the light, from a picture
 
 **Mine**
-- [x] Button type: C&K KSC4 with gold contacts
+- [x] Button type: C&K KSC2 with gold contacts, 3.5 N
 - [ ] Exact button part number in gold, its total travel and largest force: not in the sheet
-- [ ] Whether the 8 mm include the board, and the board's thickness (with rose)
+- [x] The 8 mm include the board, 1.6 mm thick (rose)
 - [x] Switching off: press and hold. A short press must never cut the power while motors are enabled (coordinator)
 - [x] Hold time: 3 s, accepted. No forced-off after a longer hold
 - [ ] Peak at J5 and at the fan with these capacitors, on the bench as the second step of nerv's test 15
@@ -198,5 +197,5 @@ Agreed with the coordinator. None of it is written yet.
 - [x] The fan chip's highest supply voltage, 4 V, and the bus when it has no supply: not pulled down
 - [ ] Whether the fan chip pulls the fan's control wire down when it has no supply: the sheet doesn't say
 - [x] Temperature sensor type: NTCLE413E2103F102L, about 0.8 C at 48 C
-- [ ] Plug heights with cables plugged in, against the 8 mm
+- [ ] Plug heights with cables plugged in: at most 6.4 mm above the board. J5's plug about 4.3 mm by distributors, JST's sheet still to be read. Fan and sensor plugs not chosen
 - [ ] Limits of every chip against its sheet, and the two-fan chip's address if needed
