@@ -2,25 +2,75 @@
 
 **Nothing is drawn, bought or measured.** Voltages are calculated. Drawing starts when nerv has committed its side.
 
-For a person standing at least 1.5 m from the robot, only with the robot attached to the overhead support. Pressing it turns the motors off at once and **the robot drops into the support.**
+**Where the person stands** (coordinator, through rose, 2026-12-22), measured along the floor:
+- **Robot's hands empty:** at least 1.5 m from its feet.
+- **Anything in a hand:** at least 2.5 m from that hand's shoulder, at any arm height.
 
-**This is the stop for all first runs of the mini** (coordinator, through nerv, 2026-12-22). klik comes off, and with it nerv's plug `J7` and its extra stop input. `J4` and its pins stay as they are.
+This holds for everyone nearby, also for whoever holds the button. Only with the robot attached to the overhead support. Pressing it turns the motors off at once and **the robot drops into the support.**
+
+**This is the stop for all first runs of the mini** (coordinator, through nerv, 2026-12-22). klik comes off, and with it nerv's plug `J7` and its extra stop input. `J4` gets a fifth pin for the start button (coordinator).
 - **As long as this is the only stop, the robot stays in its support.** Before it walks without the support it needs a stop on its back, a wireless one, or both. Cam chooses then; nothing is planned yet.
 - **The press test is part of every start:** both contacts, checked one by one. nerv reads each contact itself and refuses to arm if one is missing.
 
+## Starting: stop stays pressed while anyone is near the robot
+Decided by the coordinator, 2026-12-22, for the first runs. The power button is on the robot, so whoever presses it stands too close. The stop box gets a **start button,** and only that one can switch on nerv's stop latches. **Nothing is drawn and no firmware is written.** audit signed this plan on paper at `413ee014`: start order, press test, voltage levels and order of the wires. **Not covered:** nerv's circuit, the firmware, box, buttons, cable, clamp and plug fit, 48 V on START, static, and every bench test.
+
+1. **At the stop box:** press stop. While it's pressed, press start once and let go. This is the press test. **Leave stop pressed.** From here on, don't touch the cable's plug. **Plug touched after the press test: start again at step 1.**
+2. **At the robot:** support attached, arms hanging down. Hold the power button for 1 s and let go. This only sets a mark. If stop isn't pressed, nerv refuses.
+3. **Walk out,** look that nobody is inside the distances above, then release stop. Nothing starts.
+4. **Wait for two quick beeps and the blue light, about 3 s. Then hold start for 1 s and let go.** Both repeat until start is pressed (panel, `../panel/PLAN.md`). Only one of them: don't start, press stop.
+5. **The robot beeps, at least 5 s,** while it tests itself. Then the motor ports come on, still without torque, and the last checks run. No beep heard: press stop.
+6. **The first movement is slow.**
+
+- **Until start is pressed, both latches hold the motors off in hardware.** After that only firmware does, until the beeps end. By then everyone is outside.
+- **Pressing stop at any moment ends the start,** in hardware, also with start held down. So does losing the head, or a press on the robot. Then again from step 1.
+- **No start within 2 minutes of letting go of the power button:** the mark expires.
+- **Releasing stop never starts anything. Plugging the cable in doesn't either.** After every plugging in: press test, motors off. For the test press stop, never pull the plug instead: to nerv both look alike, and a short in the cable would stay hidden.
+- **A robot that walks without the cable needs another way to start.** Not in this version.
+
+nerv's exact rules are in its `FIRMWARE.md`.
+
+## The start button
+- **Normally open, between the 5 V wire `STOP2_RET` and a new wire `START`.** nerv pulls `START` down with 10k (two of 20k, so one open joint can't let it float). So a wire that touches ground or the shield, a broken wire or an unplugged cable can't start anything.
+- **Different colour, recessed or with a guard ring, clearly apart from stop.** Label: see "On the box" below.
+- **Plug, contacts 1 to 6 in one ring** (kore, ODU sheet page 33): STOP2_NC, STOP_NC, STOP2_RET, GND, START, shield. No harmful pair is adjacent there.
+- **Protection board:** the same fuse, 43 ohm and clamp in the new wire. **nerv's stop plug:** a fifth pin, `START`, beside GND.
+- **Order of the five wires around the cable:** STOP2_NC, STOP_NC, STOP2_RET, GND, START. The two wires of one contact are never neighbours, and START lies between GND, which can't start anything, and STOP2_NC, the milder of the two that can look like a press. Whether all five wires lie in one ring has to be seen on a cut piece of cable (kore).
+
+Calculated with [`tools/levels.ts`](tools/levels.ts), worst case:
+
+| State | STOP_NC | STOP2_NC | START | What happens |
+|---|---|---|---|---|
+| Nothing pressed | 0.24 to 0.34 V | 2.96 to 3.34 V | 0 V | |
+| Start pressed | same | 2.81 to 3.20 V | 3.21 to 3.61 V | |
+| Both pressed | at least 4.51 V | 0 V | 4.38 to 4.80 V | stops, both latches |
+| START to ground or shield | as normal | as normal | 0 V | can't start. Pressing start stops latch 2 |
+| START to `STOP_NC` | as normal, 3.61 to 4.12 V with stop pressed | as normal | follows `STOP_NC` | stop works on both latches. The press test finds it with stop pressed and start let go: START reads 3.57 to 4.08 V instead of 0 V. With both pressed it looks normal (4.40 V or more) |
+| START to `STOP2_NC` | as normal | as normal | 2.87 to 3.27 V without a press | stop works. With start held down only latch 1 stops, so the press test finds it: contact 2 reads 3.0 V or more instead of 0. When stop is released latch 2 switches on by itself, latch 1 still holds the motors off. nerv stops latch 2 again, checks it and ends the start |
+| START to `STOP2_RET` | as normal | as normal | 3.21 V or more without a press | stop works. nerv sees the voltage and refuses |
+| 48 V on START | as normal | as normal | held by the clamp | stop works, no start. **Not proven** |
+
+- **Two shorts can look like a press: START to `STOP2_RET` and START to `STOP2_NC`** (the second found by kore; those two wires are neighbours in the cable). Until the light comes, `ARM_HOLD` keeps latch 1 off. If one appears after the light, it switches the latches on but doesn't let go after 1 s, so nerv stops them again. **That part is only firmware.** A short that comes and goes in just the right rhythm would pass.
+- **What the press test checks, with stop held the whole time:** both stop contacts open. START near 0 V, then **4.2 V or more** while start is pressed, then near 0 V again. A good cable reads at least 4.38 V, the highest wrong value with start let go is 4.08 V. So the reading may be off by at most 0.12 V (audit).
+- **Until stop is released both contacts must stay open without a break, then close together.** One closing alone is a fault. How far apart they may close is measured on the real button.
+- **Not found:** plug pulled after the press test, stop released, plug put back. To nerv that looks like a release, and a clamp shorted by static stays hidden until the next press test. That's why the plug mustn't be touched.
+- **START's clamp shorted, or its fuse open:** no start, the stop isn't affected.
+
 ## How it works
-One latching button with two separate normally-closed contacts, four wires, 5 V, about 2 mA. No chip or firmware anywhere in the button, box, cable or protection board.
+One latching stop button with two separate normally-closed contacts on four wires, 5 V, about 2 mA. The start button adds a fifth wire, see above. No chip or firmware anywhere in the button, box, cable or protection board.
 
 - **Contact 1** joins `STOP_NC` to ground. When it opens, latch 1 on nerv stops the robot at once. **A filter against brief breaks is drawn in nerv `6d532348` and signed by audit on paper (`11e4c4d8`, circuit and parts, not the layout),** see "Filter on contact 1" below. With it, about 1.1 ms, at most 2.5 ms at 4.75 V and -10 C (calculated by audit, with 50 uA of clamp leakage). Contact 2 stays the slower one, so the worst case of the whole stop doesn't change.
 - **Contact 2** joins `STOP2_NC` to the 5 V wire `STOP2_RET`. When it opens, latch 2 stops the robot about 5 to 8 ms later (nerv; 7 to 8 ms by audit's calculation).
-- **Releasing the button never arms anything.** That takes a new press of the power button.
+- **Releasing the button never arms anything.** That takes a new press of the start button.
 
-From the person to nerv: button box, 5 m cable, breakaway plug at the frame, slack, hole in the back wall, protection board, short lead, nerv's 4-pin stop plug.
+From the person to nerv: button box, 10 m cable, breakaway plug at the frame, slack, hole in the back wall, protection board, short lead, nerv's 5-pin stop plug `J4`.
 
 | Part | Choice | State |
 |---|---|---|
-| Button in a box | IDEC FB1W-XW1E-BV402MR | [Sheet](https://www.farnell.com/datasheets/2621840.pdf): contacts open if the block comes loose; minimum load 5 V, 1 mA (reference value) |
-| Cable | Canare L-4E5C, 4.8 mm, four wires and shield | [Canare](https://www.canare.co.jp/en/products/cables/index.php?tid=4_001): AWG 26, 13 ohm per 100 m, insulation tested at 500 V AC. No maker's bend radius; plan 40 mm fixed, 60 mm moving |
+| Box | IDEC FB2W-211Z | [Sheet](https://www.farnell.com/datasheets/3430230.pdf): two 22 mm holes 50 mm apart, 140 x 76 x 59.5 mm, IP65, -25 to +60 C, comes empty |
+| Stop button | IDEC XW1E-BV402M-R, two contacts that open | Fits the box by IDEC's note 4 (kore). Only one wire terminal per pole, so the box resistors need their own joints. From [the ready-made box's sheet](https://www.farnell.com/datasheets/2621840.pdf): contacts open if the block comes loose; minimum load 5 V, 1 mA (reference value) |
+| Start button | IDEC HW1B-M1F10-G, flush, momentary, **with gold contacts (suffix MAU)** | START carries only 0.3 to 0.5 mA, too little to trust silver. Wants AWG 22 or thicker, so ferrules or short thicker leads. **Open:** whether its block fits behind the 3 mm cover, no depth found (kore) |
+| Cable | Helukabel SUPERTRONIC-C-PURO 49656, 5 x 0.14 mm2, shield, **5.3 mm** | [Sheet](https://docs.rs-online.com/071a/A700000013423631.pdf), read by kore: may be bent at -30 C, made for constant movement, bend radius 40 mm moving and 21 mm fixed; plan 60 and 40 mm. No resistance given: about 14 ohm per 100 m from the copper, 1.7 ohm for 12 m. **"Without tensile stress",** so measure all five wires again after the pull tests |
 | Plug | ODU AMC NP, break-away, 5 of 6 contacts, one for the shield | [Sheet](https://www.farnell.com/datasheets/3928297.pdf): opens at 58 N +-13. **Cable fit open** |
 | Box resistors | 60 ohm at contact 1, 150 ohm at contact 2 | so a shorted cable reads differently from a closed button |
 | Protection board | in each stop wire a 62 mA fuse (Littelfuse 0451.062, [sheet](https://www.farnell.com/datasheets/1788341.pdf)) and 43 ohm, in the ground wire the same fuse and 16 ohm, one 1SMB5921B clamp per stop wire. Both cables soldered on, plug only at nerv's end. Board and cable are replaced as one part | clamp leakage: at most 50 uA at 5.25 V over temperature. The sheet gives 5 uA at 5.2 V, 25 C |
@@ -30,6 +80,8 @@ From the person to nerv: button box, 5 m cable, breakaway plug at the frame, sla
 **In the cable, the two wires of one contact lie diagonally opposite.** A crush is then more likely to join the two loops, which stops the robot.
 
 **On the box:** "STOP. MOTORS OFF AT ONCE. THE ROBOT DROPS INTO THE OVERHEAD SUPPORT. Use only with the support attached. Releasing this does not restart the robot. BUTTON STUCK? PULL THE PLUG."
+
+**Beside the start button:** "NOBODY NEAR THE ROBOT? RELEASE STOP. WAIT FOR TWO QUICK BEEPS AND THE BLUE LIGHT. HOLD START 1 SECOND. NO TONES: PRESS STOP."
 
 ## Voltages at nerv, worst case
 From [`tools/levels.ts`](tools/levels.ts): `node --experimental-strip-types levels.ts 5v`. nerv's parts: R90 2.2k, R188 560, R174 1.5k.
@@ -154,9 +206,12 @@ A solid contact at 50 to 60 V gives about 1 to 3 A before the fuse opens. The sh
   - IEC 60127-1 asks for at least 0.1 Mohm after the breaking test, but I found no 62 or 63 mA surface-mount fuse with 125 V DC that promises it. Not every maker's sheet could be opened.
   - So 0451.062 stays, and bench test 2 measures the opened fuse. Asking the makers needs Cam's approval.
 
-**Pin order at every connector:** STOP2_RET, STOP_NC, STOP2_NC, GND. The two shorts that hide a contact are then never between neighbours. In a round plug those pairs sit opposite each other.
+**Pin order, five wires:**
+- **nerv's plug `J4` and the protection board, in a row:** 1 STOP2_RET, 2 STOP_NC, 3 STOP2_NC, 4 GND, 5 START.
+- **Break-away plug, in a ring:** 1 STOP2_NC, 2 STOP_NC, 3 STOP2_RET, 4 GND, 5 START, 6 shield. **Not the same order as `J4`.**
+- In both, the two shorts that hide a stop contact are never between neighbours.
 
-**Press test, motors off: before every session, after every power-up and after 4 hours switched on.** nerv enforces it and it can't be skipped. It's the only thing that finds a shorted contact.
+**Press test, motors off: before every start, after every plugging in and after 4 hours switched on.** nerv enforces it and it can't be skipped. It's the only thing that finds a shorted contact.
 
 - **The 4 hours are decided, but they're a judgement, not a calculation.** There's no failure rate for this button and cable.
 - **When time runs out it never cuts the motors.** Warning from 3.5 hours, clear enough that the person can stop in good time: two beeps every 5 minutes, and for the last 5 minutes the panel's "Sitting soon" light and sound (pattern proposed). Controlled sit at 4 hours, then no arming until the test has passed. If the feet aren't side by side at that moment, rose's rule applies: hold and call for help.
@@ -164,14 +219,29 @@ A solid contact at 50 to 60 V gives about 1 to 3 A before the fuse opens. The sh
 Pressed must read both contacts open, released both closed. nerv checks latch 1 only 10 ms after the press, because of the filter. If only one changes, nerv names it and refuses to arm.
 
 ## Cable and support, from rose
-- **Anchor on the support's frame,** never on the strap or the robot, made for 350 N. The plug sits there, on a swivel, pointing down and out toward the person.
+- **Length from button box to plug: 10 m** (was 5 m). Estimated, because the anchor's height and the frame's size are open: about 1.8 m down from the plug, 1.2 m up to the hand, the rest along the floor.
+  - Straight behind the robot, 2.5 m from the shoulder: about 5 m, so the old cable had no slack.
+  - In front of it, with the cable led around the robot at 1.5 m: about 9 to 9.5 m.
+  - A wire then has 1.4 ohm, about 1.7 with the part behind the plug. The voltage table allows 3 ohm, so its values stay. kore ran `levels.ts` with 6 ohm: no level moves by more than 0.04 V.
+  - **No frame is chosen yet** (rose). With the plug near the top at about 2.1 m the front needs up to 9.8 m, so 10 m only just holds. With the plug low on the leg it needs about 8 m.
+  - Lay the cable around the robot, never through the space where it can step or drop. If it doesn't reach, the person stands at the back or side. They don't step closer.
+- **Anchor on the support's frame,** never on the strap or the robot, made for 350 N. The plug itself sits low on the leg, see below.
 - **Slack from wall to anchor:** 0.5 m longer than the strap, hung above the head. More if the support follows the robot less closely than 0.2 m.
+- **A trip has to open the plug, not pull on the frame** (kore). So no clip between plug and floor. **The plug sits 10 to 20 cm above the floor on the frame's leg, on the person's side** (rose; exact height and leg once a frame is picked). The cable above it is fixed to the frame, and the robot's side stays anchored at the top. rose's conditions:
+  - It points away from the frame, along the cable, with no clip, hook or crossbar between plug and floor.
+  - It's outside what the robot can reach when it falls or kicks, and not where a wheel or foot of the frame can pinch the cable.
+  - The frame holds the fixed half, not the wires.
+- **Don't tape the cable down.** Pulling the plug has to work from where the person stands. A floor cover is fine if the cable slides freely in it.
+- **Spare cable** lies in a loose coil beside the person, not on the route. People and the winch crank stay off the route.
+- **Plug the cable in before power-up.** A long cable dragged while unplugged can carry a static charge. It can open or weaken a 62 mA fuse, which stops the robot (audit, kore: rough sums). **Worse: it can short contact 1's clamp. Contact 1 is then blind without any sign,** and only contact 2 stops. So a press test after every plugging in, and plug in only with the motors off.
+- **Strain relief at the button box: 142 N too,** so the plug opens before the wires tear. The M20 gland in the box only seals: kore found none that promises 142 N on 5.3 mm. **A separate jacket clamp inside the box holds the cable,** like at the robot.
 - **At most 3 N sideways on the robot,** cable weight and swing included. On one foot it tips at about 10 N.
 - **The frame must not tip at 71 N:** 23 to 43 kg of its own weight, depending on height and foot spread.
 
 - **Strain relief at the robot: 142 N,** twice the plug's highest opening force. The solder joints take none of it.
-- **The cable's jacket ends at the wall.** It's 4.8 mm thick, so it can't lie on a 1 mm board within 5 mm, and it can't make a 40 mm bend in an 8 mm gap. The jacket is clamped at the wall, and only the four thin wires and the shield's lead go on to the board.
+- **The cable's jacket ends at the wall.** It's 5.3 mm thick, so it can't lie on a 1 mm board within 5 mm, and it can't make a 40 mm bend in an 8 mm gap. The jacket is clamped at the wall, and only the five thin wires and the shield's lead go on to the board.
 - **Metal cover plate, idea from rose, not drawn:** jacket clamp outside, protection board on two posts inside, screwed over an opening in the wall. Plate, clamp, cable and board come out as one part.
+- **The jacket clamp lies flat on the plate** (agreed with rose 2026-12-22, not drawn): the cable runs along the wall from the start and only the thin wires turn through the plate. Then plate, pad, cable and clamp stick out about 15 mm instead of about 60 (both estimates), which also helps if the robot falls on its back. The exit stays on the back; which way the cable runs is settled in rose's next chest layout.
 - **Opening 44 x 24 mm, plate 46 wide x 44 mm high** (rose, on paper in today's mini chest, strength not calculated). The board comes straight out with the plate.
 - **Screws:** four M3, 36 mm apart sideways, 34 mm in height, into two metal strips inside, above and below the opening.
 - **Place** (y sideways from the robot's middle, z height): opening y 9 to 53, z 195 to 219. The panel ends 2 mm beside it. The plate ends 0.8 mm before the rail.
@@ -183,7 +253,7 @@ Pressed must read both contacts open, released both closed. nerv checks latch 1 
 - **Sleeving over the shield's lead** where it passes the plate. **The board's ground copper** stays at least 3 mm from posts and screw heads.
 - **The wire from plate to rail is short and wide.**
 - **The plug's shell is aluminium,** and its halves connect when mated (ODU). The fixed half sits on the support frame, so the shell belongs to that frame, never to the shield or the robot.
-- **Wires behind the clamp:** 10 mm of slack, rubber or plastic bush, at least 5 mm bend radius (assumed). At most 1.33 mm thick, from the cable's 3.2 mm inner diameter; the 0.8 mm jacket is a retailer's figure.
+- **Wires behind the clamp:** 10 mm of slack, rubber or plastic bush, at least 5 mm bend radius (assumed). Their thickness has to be measured on the new cable.
 
 ## Static, from audit
 Calculated by hand, only the bench test settles it. **On paper, one discharge can't disable both latches as long as nerv keeps R175 and R176 at 10k (0603 or larger) and C185 at 470 nF.** Both wires share one cable, so damage to both inputs can't be ruled out completely.
@@ -195,16 +265,17 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 ## Bench tests before first use on a robot
 **Cold:** tests 1, 2, 7 and 8 also at -10 C or colder, measured at nerv's Q7 or on the protection board. That's the coordinator's working number until Cam says where the robots will be used. A freezer at about -18 C is enough, with the board sealed in a bag with a drying agent. Also bend the cold cable: it must not crack or stiffen so much that it pulls on the robot.
 
-1. **Plug:** 10 pulls each from straight on, 30 degrees left and right, and with the cable on the floor. All must open at 45 to 71 N and the frame may not move. Repeat after many unpluggings.
+1. **Plug:** 10 pulls each from straight on, 30 degrees left and right, and with the cable on the floor. All must open at 45 to 71 N and the frame may not move. Repeat after many unpluggings. **Also pulled from the button's end, with all 10 m laid around the robot and the floor cover on:** friction in the bends may keep the plug shut. **And at floor level, straight and from both sides at about 45 degrees** (rose): the plug opens each time, the motors go off, the frame doesn't move.
 2. **48 V:** 50.4 and 60 V on each wire. Press the button with the voltage still connected, and measure the opened fuse's resistance at 60 V. Afterwards check the clamp and nerv's supplies.
 3. **48 V through a weak contact:** just below and just above what opens the fuse. Measure how hot the resistor and the clamp get, and what distance to the printed wall that needs.
-4. **Strain relief:** 142 N for 1 minute, straight out, up and sideways. The jacket moves less than 1 mm and the wires stay slack.
+4. **Strain relief,** at the robot and at the button box: 142 N for 1 minute, straight out, up and sideways. The jacket moves less than 1 mm and the wires stay slack.
 5. **Plate contact:** under 0.1 ohm from plate to rail and from plate to nerv's tie point, before and after the pull test.
-6. **Static:** 8 kV contact and 15 kV air, both polarities, 10 each on the plate, the plug's shell and every open contact. Then test each contact alone and measure the clamps' leakage.
+6. **Static:** 8 kV contact and 15 kV air, both polarities, 10 each on the plate, the plug's shell and every open contact. Then test each contact alone and measure the clamps' leakage. **Also charge the 10 m cable to +8 and -8 kV and plug it in ten times each,** then press test, fuse resistance and clamp leakage (audit).
 7. **Stop time** for each contact alone.
-8. **Contact resistance** of the real button at 5 V, 2 mA.
+8. **Contact resistance** of the real stop button at 5 V, 2 mA, and of the start button at 0.3 mA.
 9. **Sideways pull on the robot** from the hanging cable, at rest and swinging.
-10. **Brief breaks:** with the robot hanging on its support, shake the cable and press on the plug, the button box and nerv's stop plug from all sides. Record both contacts with a scope: any break counts, even if the robot doesn't stop.
+10. **Brief breaks:** with the robot hanging on its support, shake the cable and press on the plug, the button box and nerv's stop plug from all sides. Record both contacts with a scope: any break counts, even if the robot doesn't stop. **Also with a handheld radio and a phone along the cable, and with the motors switching.**
+11. **Start button, no motors connected:** start before stop is released, held too long, too short, twice, held while the cable is plugged in, held while stop is pressed. Hang and restart nerv at every step, unplug the panel during the beeps. No motor port may come on in any of them.
 
 ## Needed before drawing
 **From nerv**
@@ -238,7 +309,16 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 - [x] Wall thickness: 3 mm
 - [ ] How a hand reaches the plug at nerv with the chest closed
 - [ ] Route and length of the lead to nerv
-- [ ] Strap length and anchor height, for the slack and the cable's total length
+- [x] rose: plug low on the frame's leg
+- [x] Coordinator: start button on the box instead of a typed code
+- [x] Box, buttons and five-wire cable chosen from sheets (kore), nothing bought
+- [ ] Depth of the start button's contact block in the box
+- [ ] Order and colours of the wires, on a cut piece of cable
+- [x] audit: start button, levels and order of the wires, on paper at `413ee014`
+- [ ] Cable entry of the button box: does it hold 142 N?
+- [x] audit: static on a dragged cable, see below
+- [ ] Strap length, anchor height and frame size, for the slack and to confirm the 10 m
+- [ ] Before the first run: walk the cable to 2.5 m from each shoulder, in front too, with slack left on the floor
 
 **From Cam**
 - [ ] Which chest the mini gets
@@ -247,7 +327,7 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 **Mine**
 - [ ] Measure the cable's single wires: thickness, and bend at 5 mm radius
 - [x] audit's check of static on the plate, joined only to the metal frame: with the additions above
-- [ ] ODU: does the plug take a 4.8 mm cable, at what pulling angle does it open, price and minimum order
+- [ ] ODU: does the plug take a 5.3 mm cable, at what pulling angle does it open, price and minimum order
 - [ ] Pulse rating of the 43 and 16 ohm resistors, and the fuse against static
 - [ ] Clamp leakage over temperature
 - [ ] Copper for the clamp: at most 80 K/W on a 40 x 20 mm board. If it doesn't fit, a bigger clamp package before a bigger board

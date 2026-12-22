@@ -18,9 +18,9 @@
 | **Brake board dead while the motors brake** | **the pack's voltage** | **64 to 94 V, no guaranteed end, and 94 only while the clamps live** |
 
 - **Why the pack side stays low:** `Q1` lets current through from the pack to the motors only. Braking voltage gets ahead of it only with three faults at once: brake board dead, `Q1` shorted, and the pack's own breaker open (kore). With only the first two, the pack holds the voltage.
-- **A shorted `Q1` isn't found by anything today** (nerv). It could stay hidden for good, so only two faults are left in practice. nerv has proposed a test at every start, not drawn. **The left column needs it.**
+- **A shorted `Q1` isn't found by anything today** (nerv). It could stay hidden for good, so only two faults are left in practice. **A test of `Q1` at every start is a requirement** (coordinator, 2026-12-22), nerv owns it, not drawn yet. **Until it exists: measure `Q1` by hand before every test with power.** Without that the left column doesn't count.
 - **Not in the table:** a pack plugged in backwards, and the swing below zero when a port opens into a short. nerv has both in `VALUES.md`.
 - **Opening nerv's breaker doesn't end it:** the body diodes of `Q2` and `Q3` still lead from `VBUS48` to `VIN`.
-- **What can end it:** a third brake channel inside nerv, about 60 V. nerv is 90 x 110 mm now and keeps 6 cm2 free for it (coordinator). Whether it's built is decided by the [60 V bench test](brake/BENCH.md#test-2-what-does-the-drive-do-at-60-v). Reasons and other ways: [`brake/BRAKE.md`](brake/BRAKE.md).
+- **What can end it:** a third brake channel inside nerv, about 60 V. nerv is 90 x 110 mm now and keeps 6 cm2 free for it (coordinator). Whether it's built is decided by the 60 V bench test in `electronics/brake/BENCH.md` ([#222](https://github.com/muni-works/rose/pull/222), not merged yet). Reasons and other ways: `electronics/brake/BRAKE.md`, same place.
 
 **What each page has to say:** "hangs on `<net>`, see `electronics/BUS_VOLTAGE.md`", and which row its parts are rated for.
