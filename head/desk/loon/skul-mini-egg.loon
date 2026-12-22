@@ -1,0 +1,27 @@
+; skul-mini-egg.loon -- the skul mini egg and its lining, and where a hole meets the surface.
+; Frame: +x face, +z crown, y = 0 mid-sagittal (mm). A ring is #[z #[x y x y ...]], 96 points, counterclockwise.
+
+[use skul-mini-rings [SKUL_MINI_RINGS]]
+[use skul-lib [max2 sq ring-z ring-xy map-xy finish loft-from outline-of reach-of face-frame-of crown-frame-of]]
+
+[let Z_FLAT 33.0]        ; flat base
+; brow shelf: height, lift, softness, fade up, fade-in from x, over, width, centre x
+[let BROW #[100.7 1.93 2.07 12.4 16.5 12.4 40.0 2.8]]
+[let egg-rings [finish SKUL_MINI_RINGS 87.5 120.0 BROW 0.3]]
+
+; ---- lining: the egg pulled in, with a 45 degree vault above z 122 so the crown prints without supports ----
+[let line-ring [fn [r]
+  [let z [- [ring-z r] [* 2.4 [max2 0.0 [/ [- [ring-z r] 96.0] 61.0]]]]]
+  [let rx [max2 4.0 [- 53.5 [- z 122.0]]]] [let ry [max2 4.0 [- 45.0 [- z 122.0]]]]
+  #[z [map-xy [fn [x y]
+    [let bx [+ -14.0 [* 0.96 [+ x 14.0]]]] [let by [* 0.955 y]]
+    [let u [if [> z 122.0] [sqrt [+ [sq [/ [+ bx 14.2] rx]] [sq [/ by ry]]]] 0.0]]
+    [if [> u 1.0] #[[+ -14.2 [/ [+ bx 14.2] u]] [/ by u]] #[bx by]]] [ring-xy r]]]]]
+
+[let egg [loft-from Z_FLAT egg-rings]]
+[let lining-from [fn [z] [loft-from z [map line-ring egg-rings]]]]
+
+[let outline [fn [z] [outline-of egg-rings z]]]
+[let reach [fn [ox oy z dx dy] [reach-of egg-rings ox oy z dx dy]]]
+[let face-frame [fn [ox oy z dx dy] [face-frame-of egg-rings ox oy z dx dy]]]
+[let crown-frame [fn [x y] [crown-frame-of egg-rings -12.0 125.0 156.8 x y]]]

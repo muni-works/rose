@@ -40,15 +40,15 @@ fn unit(a: P) -> P {
     [a[0] / n, a[1] / n, a[2] / n]
 }
 
-// ---------- V3 loft shell from skul3_loft.loon ----------
+// ---------- V3 loft shell from loon/skul-mini-rings.loon ----------
 fn loft_rings() -> Vec<Vec<P>> {
-    let src = include_str!("skul3_loft.loon");
-    src.split("[sketch 0 0 ")
+    let src = include_str!("loon/skul-mini-rings.loon");
+    src.split("\n  #[")
         .skip(1)
         .map(|s| {
             let z: f64 = s.split_whitespace().next().unwrap().parse().unwrap();
             let xy: Vec<f64> = s
-                .split("polygon #[")
+                .split("#[")
                 .nth(1)
                 .unwrap()
                 .split(']')

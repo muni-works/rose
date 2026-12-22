@@ -1,0 +1,67 @@
+; skul-mini-base-proposal.loon -- PROPOSAL, not approved: backplate and occipital cap as one part, held by four M3 screws.
+; Frame: +x face, +z crown, y = 0 mid-sagittal (mm). Prints flat on z = 33, posts up. Goes straight up into the shell.
+; The shell needs two extra front screw bosses (front-fittings, front-pilots).
+
+[use skul-lib [sq map-xy flat post web union-all]]
+[use skul-mini-egg [Z_FLAT egg lining-from outline reach]]
+[use skul-mini-shell [OPENING PLATE_BOSSES SPINE_BOSSES bare-with holes BITE]]
+
+[material "pla" 0.86 0.86 0.84 0.0 0.5]
+
+[let GAP 0.25]            ; clearance per side to the shell
+[let TOP 36.0]            ; plate is 3 thick, z 33 to 36
+[let FRONT_BOSSES #[#[28.7 -29.5 46.0] #[28.7 29.5 46.0]]]
+
+; ---- shell side: two front bosses like the rear ones, tied to the wall ----
+[let front-web [fn [b]
+  [let dx 0.643] [let dy [* 0.766 [if [> [nth b 1] 0.0] 1.0 -1.0]]]
+  [let far [fn [z] [- [reach [nth b 0] [nth b 1] z dx dy] BITE]]]
+  [web b dx dy 2.2 #[0.0 46.5 [far 47.0] 46.5 [far 55.5] 56.0 0.0 56.0]]]]
+[let front-fittings [union-all [flatten [map [fn [b] #[[post b 4.0 10.0] [front-web b]]] FRONT_BOSSES]]]]
+[let front-pilots [union-all [map [fn [b] [translate [nth b 0] [nth b 1] 45.0 [cylinder 1.3 12.0]]] FRONT_BOSSES]]]
+[let shell-proposal [difference holes [bare-with front-fittings front-pilots]]]
+
+; ---- the opening, pulled in by GAP on every side (counterclockwise polygon) ----
+[let pt [fn [i] [let k [% [+ i 17] 17]] #[[nth OPENING [* 2 k]] [nth OPENING [+ 1 [* 2 k]]]]]]
+[let edge-line [fn [i]                                     ; inward normal and offset of edge i -> i+1
+  [let a [pt i]] [let b [pt [+ i 1]]]
+  [let ex [- [nth b 0] [nth a 0]]] [let ey [- [nth b 1] [nth a 1]]] [let l [sqrt [+ [sq ex] [sq ey]]]]
+  [let nx [/ [- 0.0 ey] l]] [let ny [/ ex l]]
+  #[nx ny [+ GAP [* nx [nth a 0]] [* ny [nth a 1]]]]]]
+[let opening-in [flatten [map [fn [i]
+  [let p [edge-line [- i 1]]] [let q [edge-line i]]
+  [let d [- [* [nth p 0] [nth q 1]] [* [nth p 1] [nth q 0]]]]
+  #[[/ [- [* [nth p 2] [nth q 1]] [* [nth p 1] [nth q 2]]] d]
+    [/ [- [* [nth p 0] [nth q 2]] [* [nth p 2] [nth q 0]]] d]]] [range 0 17]]]]
+; the lining's outline at the base, pulled in the same way (toward x = -10)
+[let floor-in [map-xy [fn [x y]
+  [let lx [+ -14.0 [* 0.96 [+ x 14.0]]]] [let ly [* 0.955 y]] [let l [sqrt [+ [sq [+ lx 10.0]] [sq ly]]]]
+  [let s [/ [- l [+ GAP 0.05]] l]] #[[+ -10.0 [* s [+ lx 10.0]]] [* s ly]]] [outline 33.001]]]
+
+; ---- the part ----
+[let up [fn [z h xy] [extrude 0.0 0.0 h [flat z xy]]]]
+[let above-plate [intersection [translate -100.0 -100.0 TOP [cube 200.0 200.0 60.0]] [lining-from 28.0]]]
+[let body [intersection egg
+  [union [up 28.0 [- TOP 28.0] floor-in]
+         [difference above-plate [up 28.0 32.0 opening-in]]]]]
+[let SCREWS [concat PLATE_BOSSES FRONT_BOSSES]]
+[let posts [union-all [map [fn [b] [translate [nth b 0] [nth b 1] 34.0 [cylinder 4.5 [- 45.9 34.0]]]] SCREWS]]]
+; M3 x 12: head sits 9 up inside the post, 8 of thread in the shell
+[let screw-holes [union-all [flatten [map [fn [b] #[
+  [translate [nth b 0] [nth b 1] 30.0 [cylinder 1.7 20.0]]
+  [translate [nth b 0] [nth b 1] 30.0 [cylinder 3.2 12.0]]]] SCREWS]]]]
+[let neck-hole [translate 4.0 0.0 28.0 [cylinder 31.5 40.0]]]
+; slots where the shell's spine gussets reach the base
+[let slot [fn [b dx dy half]
+  [let bot [- [reach [nth b 0] [nth b 1] 33.5 dx dy] BITE]]
+  [let s0 [- [* bot [/ [- 45.0 [+ TOP 0.4]] 12.0]] 0.4]]
+  [web b dx dy [+ half 0.35] #[s0 27.0 40.0 27.0 40.0 37.0 s0 37.0]]]]
+[let slots [union-all [flatten [map [fn [b]
+  [let sy [if [> [nth b 1] 0.0] 1.0 -1.0]] [let sx [if [> [nth b 0] 0.0] 0.55 -0.55]]
+  [let l [sqrt [+ [sq sx] [sq 0.835]]]]
+  #[[slot b 0.0 sy 2.2] [slot b [/ sx l] [/ [* 0.835 sy] l] 1.8]]] SPINE_BOSSES]]]]
+; front: relief for the chin stop, and a notch for the toe of the speaker ramp
+[let chin-relief [union [translate 37.5 -8.0 28.0 [cube 8.0 16.0 10.0]] [translate 39.0 -13.4 34.5 [cube 8.0 26.8 3.0]]]]
+[let skul-mini-base [difference slots [difference chin-relief [difference neck-hole [difference screw-holes [union posts body]]]]]]
+
+[root skul-mini-base "pla"]
