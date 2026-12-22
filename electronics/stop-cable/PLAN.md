@@ -27,6 +27,8 @@ Decided by the coordinator, 2026-12-22, for the first runs. The power button is 
 - **Releasing the stop button never starts anything.**
 - **The code is typed by the person holding the stop button,** after looking that nobody is inside. Never by a script, never from another room.
 
+**Not final: the stop button should stay pressed while anyone is near the robot** (coordinator, 2026-12-22). Then the hardware holds the motors off, not firmware. nerv's latches as drawn can't do that together with the steps above: while stop is pressed, a press on the robot arms nothing, and after stop is released only a new press on the robot does. *Proposed by nerv,* not decided: a start button on the box, on the plug's sixth contact and one more wire. It would replace the code.
+
 nerv's exact rules are in its `FIRMWARE.md`.
 
 ## How it works
@@ -191,9 +193,12 @@ Pressed must read both contacts open, released both closed. nerv checks latch 1 
   - A wire then has 1.3 ohm, about 1.6 with the part behind the plug. The voltage table allows 3 ohm, so its values stay. kore ran `levels.ts` with 6 ohm: no level moves by more than 0.04 V.
   - **No frame is chosen yet** (rose). With the plug near the top at about 2.1 m the front needs up to 9.8 m, so 10 m only just holds. With the plug low on the leg it needs about 8 m.
   - Lay the cable around the robot, never through the space where it can step or drop. If it doesn't reach, the person stands at the back or side. They don't step closer.
-- **Anchor on the support's frame,** never on the strap or the robot, made for 350 N. The plug sits there, on a swivel, pointing down and out toward the person.
+- **Anchor on the support's frame,** never on the strap or the robot, made for 350 N. The plug itself sits low on the leg, see below.
 - **Slack from wall to anchor:** 0.5 m longer than the strap, hung above the head. More if the support follows the robot less closely than 0.2 m.
-- **A trip has to open the plug, not pull on the frame** (kore). So no clip between plug and floor. *Proposed,* rose decides: the plug 10 to 20 cm above the floor on the frame's leg, on the person's side, and the cable above it fixed to the frame. The robot's side stays anchored at the top.
+- **A trip has to open the plug, not pull on the frame** (kore). So no clip between plug and floor. **The plug sits 10 to 20 cm above the floor on the frame's leg, on the person's side** (rose; exact height and leg once a frame is picked). The cable above it is fixed to the frame, and the robot's side stays anchored at the top. rose's conditions:
+  - It points away from the frame, along the cable, with no clip, hook or crossbar between plug and floor.
+  - It's outside what the robot can reach when it falls or kicks, and not where a wheel or foot of the frame can pinch the cable.
+  - The frame holds the fixed half, not the wires.
 - **Don't tape the cable down.** Pulling the plug has to work from where the person stands. A floor cover is fine if the cable slides freely in it.
 - **Spare cable** lies in a loose coil beside the person, not on the route. People and the winch crank stay off the route.
 - **Plug the cable in before power-up.** A long cable dragged while unplugged can carry a static charge. By kore's rough sum it could open a 62 mA fuse, which stops the robot but costs a new protection board. audit still has to check this.
@@ -227,7 +232,7 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 ## Bench tests before first use on a robot
 **Cold:** tests 1, 2, 7 and 8 also at -10 C or colder, measured at nerv's Q7 or on the protection board. That's the coordinator's working number until Cam says where the robots will be used. A freezer at about -18 C is enough, with the board sealed in a bag with a drying agent. Also bend the cold cable: it must not crack or stiffen so much that it pulls on the robot.
 
-1. **Plug:** 10 pulls each from straight on, 30 degrees left and right, and with the cable on the floor. All must open at 45 to 71 N and the frame may not move. Repeat after many unpluggings. **Also pulled from the button's end, with all 10 m laid around the robot and the floor cover on:** friction in the bends may keep the plug shut.
+1. **Plug:** 10 pulls each from straight on, 30 degrees left and right, and with the cable on the floor. All must open at 45 to 71 N and the frame may not move. Repeat after many unpluggings. **Also pulled from the button's end, with all 10 m laid around the robot and the floor cover on:** friction in the bends may keep the plug shut. **And at floor level, straight and from both sides at about 45 degrees** (rose): the plug opens each time, the motors go off, the frame doesn't move.
 2. **48 V:** 50.4 and 60 V on each wire. Press the button with the voltage still connected, and measure the opened fuse's resistance at 60 V. Afterwards check the clamp and nerv's supplies.
 3. **48 V through a weak contact:** just below and just above what opens the fuse. Measure how hot the resistor and the clamp get, and what distance to the printed wall that needs.
 4. **Strain relief,** at the robot and at the button box: 142 N for 1 minute, straight out, up and sideways. The jacket moves less than 1 mm and the wires stay slack.
@@ -270,7 +275,8 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 - [x] Wall thickness: 3 mm
 - [ ] How a hand reaches the plug at nerv with the chest closed
 - [ ] Route and length of the lead to nerv
-- [ ] rose: plug low on the frame's leg, yes or no
+- [x] rose: plug low on the frame's leg
+- [ ] Coordinator: start button on the box instead of the code
 - [ ] Cable entry of the button box: does it hold 142 N?
 - [ ] audit: the start with a typed code, and static on a dragged cable
 - [ ] Strap length, anchor height and frame size, for the slack and to confirm the 10 m
