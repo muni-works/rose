@@ -83,6 +83,12 @@ Until this is measured, no design may count on the drive limiting what it return
   - **Air at the neck: at most 10 C above the room.** Both inlets, chest and head, stay within 1 C of the room.
   - **One blower stopped,** with and without the flaps: flow, and air at the neck and leaving the chest. Then both stopped: how fast the chest warms up.
   - **Control wire open, shorted to minus and shorted to plus:** the blower must run at full speed each time. Also start current, current when blocked, and whether it starts again by itself.
+- **Heated box for nerv's board, before the breaker is final.** No board of ours, no motor. A fake board, 80 x 110 mm, with 11 resistors: 6 W at 12.1 V, 1.1 W of it on the breaker's 40 x 25 mm. In a cardboard channel, 11 mm of air in front and 10 behind, with the air arriving at the breaker first.
+  - **Air:** 3 CFM and 2 CFM, each all in front and split front and back. Measured by the time a 30 litre bag takes to fill: 21 and 32 s.
+  - **Result:** how much warmer the spot is than the incoming air. **Pass:** at most 28 C, that's 70 C with 42 C air in the chest. Over 38 C the robot would sit down by itself.
+  - **Blower off:** time until the spot is 28, 38 and 53 C above the incoming air (70, 80, 95 C in the robot).
+  - **If that's too warm:** the same with the front plate 8 and 18 C above the air (50 and 60 C in the robot), with and without the raised spot and its pad.
+  - Not covered: 28 A for 5 s, nerv still gives the heat for that.
 - **RS06, and every other motor type: current it draws when enabled and commanded to zero,** at 36, 48 and 50 V, and at 5 to 10 V. nerv uses it to notice a hidden fault in a port. We plan with 18 mA. For the RS06 that's a guess; we haven't found the figure in a public manual.
 - **Every motor type on 58 V through 2.2 kilohm** (at most 27 mA), output free and then turned by hand: it must neither move nor hold. A double fault in nerv's port test could leave that on a plug after a stop
 

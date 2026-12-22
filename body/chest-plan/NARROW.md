@@ -6,13 +6,13 @@
 |---|---|
 | Torso | 55 mm longer, legs unchanged, 1.07 m tall |
 | Shoulder motor's face | 78.5 mm from the middle, above the battery |
-| From there to the upper arm's axis | about 63 mm (89 before), same motors |
-| Across the shoulders | about 367 mm |
+| From there to the upper arm's axis | **71 mm** (89 before), same motors. 63 has no tolerance at all (lymb) |
+| Across the shoulders | **about 383 mm** |
 | Neck | skul's slim neck, its turn motor in the top of the chest. So the shoulder motors don't move further in |
 | Battery | keeps its 10 mm per side for the barriers |
 
 ## Order
-1. **The end stop that catches a falling arm. Open, lymb. Without one, no narrow shoulder.**
+1. **The end stop that catches a falling arm. lymb has a place for both, but the first one doesn't fit in the chest yet, see below. Without one, no narrow shoulder.**
 2. Shoulder: motors, bearing, cable loop over the full range. Open, lymb.
 3. Chest: gas path, cooling air, nerv's board, brake board. Open.
 4. Arm against the body: first result below.
@@ -32,6 +32,32 @@ Script `narrow.ts`. Simple shapes, no tolerances, hand counted as wide as the fo
 - **Fingers can get pinched:** 15 mm between upper arm and chest is less than the 25 mm we ask for elsewhere. Either about 20 mm more in total width, or a soft or closed gap there. Open.
 - **Not counted yet:** legs moving outward, a real gripper, thick clothes on the arm, twisting the upper arm near the chest, the arm while sitting.
 
+## End stops, first result
+From lymb, calculated, nothing laid out (`arm/study/arm-range/README.md`, #218). Limp arm, no braking, worst pose:
+
+| | Forward and back (J1) | Outward (J2) |
+|---|---|---|
+| Must catch, 0.35 kg in the hand | up to 31 N.m, about 8 J | up to 105 N.m, about 9 J |
+| Spring gives by | 25 degrees | 10 degrees |
+| Place | a coil around the shoulder motor, inside the chest | below the motors, where the upper arm begins |
+| Good enough? | yes, if it fits | **up to 60 degrees outward.** Above that only after the brake test |
+
+**lymb needs 125 mm across, from the motor's face to 28 mm behind it. That doesn't fit** (script `stop_room.ts`, no tolerances): with a 55 mm longer torso the coil would sit 9 mm inside the battery. The torso would have to be 67 to 85 mm longer, depending on how much air the battery gets.
+
+What would fit with 55 mm, 20 mm above the battery kept free:
+
+| Coil's depth behind the motor's face | Widest, battery alone | Widest, with its 10 mm barrier at the side |
+|---:|---:|---:|
+| 20 mm | 115 mm | nothing fits |
+| 15 mm | 126 mm | nothing fits |
+| 10 mm | 126 mm | 114 mm |
+
+- **How high the barrier at the battery's side really is** decides between the two columns. Open, hart.
+- Idea for lymb: springs only in front of and behind the motor instead of all round. There's about 25 mm between motor and chest wall there, and no battery below. Not checked against nerv's board.
+- The coil's top reaches z 327, above the neck plate at 290. So the plate has to be narrower there, and the shoulder's cover gets higher.
+- **In a fall the hand hits the thigh before the stop has caught the arm:** the spring gives up to 10 degrees, about 7.5 mm at the hand per degree. Plan: padding on thigh and hand, rest at 2.5 degrees outward.
+- **Cable:** a flat spiral for J1 covers the full range by its length. J2's cable isn't solved for 120 degrees yet, so 115 outward isn't promised.
+
 ## Above the battery, first result
 Script `above_pack.ts`. Nothing has a tolerance yet, except 1.5 mm between board and motor. Heights from the pack's top.
 
@@ -44,6 +70,7 @@ Script `above_pack.ts`. Nothing has a tolerance yet, except 1.5 mm between board
 
 - **hart wants 15 mm of empty air over the pack, at least 10,** and over that a closed steel sheet with mineral board. With the brake board there, that's **about 5 to 8 mm too little** (sheet and board guessed at 3 to 6). Either the torso gets that much longer (60 to 63 instead of 55), or the brake board goes elsewhere. Open.
 - The board can't stand upright behind the shoulder motors: it is 68 mm high there and only about 50 are free.
+- **Steel above and below the brake board is fine** (brake, calculated): at least 1 mm of air under its coils after tolerances, no steel screw or edge within about 10 mm beside a coil, and the 50 mm to all three encoders are a real minimum. Cables to nerv short, plus and minus side by side.
 - **Nothing is left over for a bigger gas opening** at the pack's top.
 - **The upper gas opening blows out right below the shoulders:** no cable, motor or burnable skin behind or above it, and a steel lip that turns the gas backwards (hart).
 - **Brake resistors stay on the left rail.** The shoulder motor is now about 50 mm above them instead of 6.
@@ -61,7 +88,9 @@ nerv asks for **80 x 110 mm** (88.5 high before), the same thickness, and about 
 
   Without a guide it can mix with the leaving air, up to 50 or 55 C at 3 CFM. A gap 80 mm wide and 11 deep gives about 1.6 m/s at 3 CFM and 1.1 at 2, if all of it goes through there.
 - **A raised spot on the front plate, about 40 x 25 mm, takes 5 W out of the board** through a soft pad. The plate passes that on to the rails at about 4 K, the pad adds 2 to 5.
-- **But the shoulder motors heat the same metal.** For walking with the arms down I'd expect 45 to 55 C at the plate, a guess. With the arms held out it goes toward the rails' limit of 60, and then the spot doesn't help. Open: keep nerv's plate apart from the shoulder motors' mount, or limit the arm time. Bench: the heated box, with the breaker's 5 W and warm rails.
+- **But the shoulder motors heat the same metal.** For walking with the arms down I'd expect 45 to 55 C at the plate, a guess. With the arms held out it goes toward the rails' limit of 60, and then the spot doesn't help. Open: keep nerv's plate apart from the shoulder motors' mount, or limit the arm time. Bench: the heated box, see [`../BENCH.md`](../BENCH.md).
+- **Still too warm in the worst case:** nerv gets about 75 C at the breaker in a 35 C room without help from the plate, and its first warning comes at 70. In a 30 C room about 70.
+- **nerv lowers the load in steps before anything trips** (planned, not written): 70 C warning, arms down, a walk ends within 30 s; 80 C sit; 95 C the hardware switches off and the robot drops. Whether a walk always ends within 30 s isn't simulated.
 
 **Battery plug, latch and frame (coordinator, hart):** in a shake and drop test no signal contact opens for more than 0.1 ms and no power contact for more than 20 microseconds, also with worn contacts, dust and moisture. Frame and latch carry the pack's whole weight, never the contacts. The robot's half of the plug floats and moves with the pack.
 
