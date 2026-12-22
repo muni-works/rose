@@ -824,3 +824,12 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 - **Coordinator, 22 December:** tray, gas way and block stay in all first heads, cell or not, so there is one head to test. If Cam rules the cell out for good, all 240 g come out in one change.
 - **The nod motor's 1.1 A does not count.** Whoever used it has to use gryp's new figure.
 - **Gas way, audit's rule now as a pressure:** middle half or any half covered, never over 0.2 bar in the bad case, everything round it holds twice what it can get to. Needs an acting area of 4.2 cm2, about 4 are there by estimate. Walls: 300 C at full pressure under 1 s, 600 C in front of the cell's ends for 30 s with hardly any. About 1.1 mm plain or 1.0 with beads (hart, strength at 300 C to be looked up). Cold test of tray, seams and glands at about 1 bar. Air test without a cell: blow in at the cell's place, pressure against flow.
+
+**Weights for safety (coordinator, 22 December): 1.5 kg stays for lock, falls and tipping until parts are weighed. No better estimate replaces it, only real weights.** Gas way and tray exist only because of the cell: draw them to the pressure rule, get the weight, move on.
+
+**Tray, seams first (`seam.rs`, boxes; decided: smooth way and 0.6 bar, tested as the finished tray with seams, glands, cable and foil, for leaks too):**
+
+- **A screwed lid does not fit.** The tray is 3.8 mm from the outside, 3 of it shell. A 4 mm flange all round the top or at an end would leave 0.2 to 1.4. Only front and back edges have room, the ends have none.
+- **Proposal: no lid.** Tray and gas way are one welded part, closed for good after the cell is in, swapped as a whole. Left are the weld, three glands and the foil at the slot. Welding near the cell needs hart's yes.
+- **Glands** (plus, minus, thin wires): upper back wall above z 120, where the wall behind the power parts ends, side by side and not opposite a cell's end.
+- **Acting area with the middle half covered, estimate:** 4.0 cm2 smooth, 4.2 with the way in past the cell rounded, 4.2 with a guide sheet in the sideways bend, **4.5 with both, about 0.17 bar.** No extra room needed. The air test has to show it.
