@@ -1,6 +1,6 @@
 # How hard is an unpowered RS00 to turn?
 
-**The first test on real hardware. No power, nothing electrical, one afternoon.** For the two RS00 already here. Everything you need is on this page.
+**The first test on real hardware. No power supply, one afternoon.** The only electricity is two AA cells, in the last step. For the two RS00 already here. Everything you need is on this page.
 
 **It only answers for the ankle.** The RS00 sits there, two per joint. Hips and knees have other motors, so this says nothing about them.
 
@@ -20,11 +20,12 @@ Written by brake, read by rose and audit. **Not run.** (For the agents: the limi
 - Kitchen or luggage scale that shows 10 or 20 g
 - Calipers, phone, tape, felt pen, a drill with a 3.4 mm bit, a pencil
 - A folded towel or foam, and a few wooden blocks
+- For the last step: a multimeter, two AA cells in a holder, a 10 kilohm and a 100 kilohm resistor, thin clip leads or a matching XT30(2+2) cable plug
 - For the warm round: a sealable bag, a heater, and a thermometer that can touch the motor's case (kitchen or infrared). Infrared reads too low on bare metal: stick a piece of matte tape on the case and aim at that
 
-**Maybe to buy, a few dollars:** M3 screws, 14 and 16 mm long, about ten each, with 40 ordinary M3 washers (7 mm across). The right length depends on your board and bar, see step 3.
+**Maybe to buy, a few dollars:** M3 screws, 16 mm long, about ten, and a few of 14 and 20 mm in case your board or bar is thinner or thicker. 50 ordinary M3 washers (7 mm across). The right length depends on your board and bar, see step 3.
 
-**Leave everything unplugged and put tape over the motor's open plug,** so that no contact touches metal. A shorted plug makes the motor brake itself, and the number is wrong.
+**Leave everything unplugged and put tape over the motor's open plug,** so that no contact touches metal. It stays on until the last step. A shorted plug makes the motor brake itself, and the number is wrong.
 
 ## Prepare, 1 hour
 
@@ -32,16 +33,17 @@ Written by brake, read by rose and audit. **Not run.** (For the agents: the limi
 2. **Measure the holes first, position and depth.** Expected: back 4 x M3 on a 38 mm circle, 4 mm deep. Output 6 x M3 on a 27 mm circle, 5 mm deep.
 3. **HARD LIMIT FOR EVERY SCREW, before the first one goes in.** A screw that's too long breaks the motor.
 
-   | | Sticks out at most | At least |
-   |---|---|---|
-   | **Motor's back** (hole 4 mm deep) | **3.0 mm** | 2.5 mm |
-   | **Output** (hole 5 mm deep) | **3.5 mm** | 2.5 mm |
+   | | **Aim for** | Goes in only between | Never more than |
+   |---|---|---|---|
+   | **Motor's back** (hole 4 mm deep) | **2.5 mm** | 2.2 and 2.8 mm | 3.0 mm |
+   | **Output** (hole 5 mm deep) | **3.0 mm** | 2.7 and 3.3 mm | 3.5 mm |
 
-   - **Measure every single screw with the calipers:** put it through everything that will sit between its head and the motor (washer, board or bar, and for the bar the spacer washers from step 6), press it on firmly, measure how far the tip sticks out.
-   - **More than the maximum: that screw doesn't go in.** Add a washer and measure again. Less than 2.5 mm: take a longer screw.
-   - **If a hole is less deep than expected,** the maximum is its measured depth minus 1.0 mm at the back, minus 1.5 mm at the output. If that leaves less than 2.5 mm: stop and ask.
+   - **The middle is the aim, so that one thin washer can't break the motor.**
+   - **Measure every single screw with the calipers:** put it through everything that will sit between its head and the motor (washers, board or bar, and for the bar the spacer washers from step 6), press it on firmly, measure how far the tip sticks out. **Leave those washers on that screw.**
+   - **Too long: add a washer. Too short: take one off.** One washer changes it by about 0.5 mm. If it won't land in the range, that screw doesn't go in: take another length.
+   - **If a hole is less deep than expected,** aim for its measured depth minus 1.5 mm at the back, minus 2 mm at the output. If that's less than 2.2 mm: stop and ask.
    - Tighten by hand, no power tool, with a short key, just snug. **Always a washer under the head on wood,** or the head sinks in and the screw reaches deeper than measured. If a screw gets tight before its head touches, take it out.
-   - As a start: 12 mm of board and a 16 mm screw usually need two washers, a 10 mm bar with its spacers a 16 mm screw and one.
+   - As a start, with 16 mm screws: a board of exactly 12 mm needs three washers under the head. A 10 mm bar needs two under the head, plus its four spacers.
 4. **Bar:** one line across the exact middle. On it, two holes 27 mm apart, 13.5 to each side of the centre. At each end one hole exactly **100 mm from the centre.** Lay it across a pencil at the centre line: it has to balance. If not, stick tape on the lighter side.
 5. Drill four 3.4 mm holes on a 38 mm circle into the board and screw the motor's back to it. Clamp the board **upright** to the edge of a table, so that the shaft is level and the bar can swing freely in front of the table.
 6. Screw the bar to the output, **with a gap, or it rubs on the housing and you measure that instead:** the output stands only 1 mm in front of it.
@@ -96,7 +98,39 @@ Photo of the set-up, the film, and one line per reading:
 |---|---|---|---|---|---|---|
 | A | 1 | left | | kg | kg | |
 
-## What the number means
+## Last step: how much charge the motor's input holds, 20 minutes
+
+**Only after all friction readings on both motors are done.** Bar and bottle off, motor lying still. Nobody turns it during this step.
+
+**Why:** nerv picks its transistors with this number. The measurement is lymb's.
+
+**Never more than these two AA cells, about 3 V. No power supply, no charger, no battery pack.**
+
+1. Measure the resistor and the two cells with the meter. Write both down. The cells' voltage is **B.**
+2. Take the tape off the plug. The two **big** contacts are plus (VBAT+) and minus (GND). Leave the two small ones (CAN) alone. The clips must not touch each other.
+3. Meter on the two big contacts, DC volts. More than 0.05 V: connect the resistor across them until it's below that, then take it off again.
+4. Start filming the meter. Cells' minus to GND, cells' plus **through the 10 kilohm resistor** to VBAT+.
+5. Wait until the voltage stops rising, 2 minutes at least. That's the end voltage **E.**
+6. In the film, find the time from connecting to **0.63 x E** (1.9 V if E is 3.0). That's **t,** in seconds.
+7. Cells off, empty it as in 3, and repeat. Three times per motor.
+
+**Capacitance in microfarads = 100 x t x B / E.** With B and E the same, 1 second is 100 microfarads.
+
+- **Faster than 2 seconds:** use 100 kilohm, then it's 10 x t x B / E.
+- **E only 0.3 to 0.7 V:** plus and minus are probably swapped. Take it off, check, start again. At most 0.3 mA flows, so it does no harm.
+- **E clearly below B otherwise:** the motor's electronics draw current. The formula allows for it if E is steady. Write it down, it's less exact.
+- **A meter that measures capacitance** up to a few thousand microfarads also works: empty it first, nothing else connected, write down what it shows.
+
+| Motor | B, V | Resistor, kilohm | E, V | t1 | t2 | t3 |
+|---|---|---|---|---|---|---|
+| A | | | | | | |
+| B | | | | | | |
+
+**Afterwards take everything off and tape the plug again.** If a friction reading is ever repeated, the plug has to be open, or the motor brakes itself.
+
+The number is probably a bit too high for 48 V. That's the safe side for nerv's transistors, but nobody may count on it where capacitance would help. **The steps haven't been tried on a motor.**
+
+## What the friction number means
 
 **The lowest of all readings counts, a or b, warm ones too, for the weaker of the two motors.** Once a joint moves, b is what holds it, and it's usually lower than a.
 
@@ -113,4 +147,5 @@ Photo of the set-up, the film, and one line per reading:
 - **New motors only.** After some hours of running it has to be repeated, that needs power and comes later.
 - **It isn't a pass for the robot.** No pose is allowed to rely on friction, whatever comes out. rose is working on one that holds by its shape.
 - **How exact:** about 5 %. The scale gives 10 to 20 g, the bar's length 1 %. Sideways pull on the bearing comes along, a small part.
+- The capacitance goes to nerv and lymb.
 - b goes to lymb, who subtracts it in the brake test.
