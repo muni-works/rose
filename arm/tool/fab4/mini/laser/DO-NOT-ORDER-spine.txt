@@ -1,0 +1,5 @@
+DO NOT ORDER spine_2.032mm_5052.dxf yet.
+
+Its bend is laid out with an inside radius of 2.03 mm and K 0.45, both guesses (arm/tool/fab4.py).
+vcad's copy of the SendCutSend table lists 0.97 mm and K 0.48 for 5052 at 2.03 mm. The flat would then be about 0.55 mm longer.
+Check the shop's current bending table first, then regenerate the file. The other parts in this folder have no bend.
