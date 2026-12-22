@@ -56,6 +56,40 @@ All of them, in every single run. An average of runs doesn't count.
 
 **No person's finger, ever, not even as a last check.** The rig stands behind a guard, and everyone stays out of the head's reach while the motor has power. A separate switch cuts the supply by hand.
 
+## On the desk: nodding and turning next to adults
+
+**Only for the head on its upright desk base** (audit's limits, 2026-12-22, `DECISIONS.md`). The pass marks above hold for both axes. **These figures replace the 60 and 70°/s above for the desk.** The robot keeps its own.
+
+| | Nodding | Turning |
+|---|---|---|
+| Normal speed | about 25°/s, never over 40 | about 25°/s, never over 40 |
+| Cut-off trips at | 30°/s at most | 30°/s at most |
+| Highest speed in a fault, everything included | 50°/s | 75°/s |
+| Slip clutch, scatter included | at most 0.50 Nm, at most 0.6 at the axis with the weight left over | at most 0.7 Nm, 0.63 planned |
+| Inertia on paper | 0.0056 kg·m² | 0.0026 to 0.0041 kg·m², estimated |
+
+**Nodding: where.** As above, but nothing may close within 40 mm of the nod axis, instead of 27.
+
+**Turning: where.** The finger stands against a fixed block, at the outermost point of the head (74 mm from the axis with the head level) and at the hardest surface. Both directions.
+
+**Turning: runs.** A to E as above, clutch at its highest slip torque and blocked solid, plus:
+
+| | Clutch | What happens | Counts for |
+|---|---|---|---|
+| F | highest slip torque | program hangs at the speed where the cut-off trips, head hits the finger | marks 1, 2, 4 |
+| G | highest slip torque | slow pressing as in E, with the power limit in the base bypassed | marks 1, 4 |
+| H | highest slip torque | the same, with the power limit in the head bypassed | marks 1, 4 |
+
+- **Never bypass both power limits at once.**
+- **By hand, a blocked turning clutch fails run C:** about 49 to 54 N, because the motor's capacitors still push. If the measurement says so too, the slip test at every start has to keep that from happening, and audit decides whether that's enough. A pass mark isn't lowered for it.
+
+**Nodding: extra runs**
+- **One balance spring taken out,** A and B again. By hand just under 40 N at 40 mm.
+- **Power gone:** the supply is cut at both ends of the nod, all springs in and with one taken out, motor warm so its friction is lowest. The head has to stay put or land on the finger with at most 40 N.
+- **Before all of this, without power:** rods of 4 and 25 mm through every gap between head and neck, over the whole nod.
+
+**Slip test at every start, both axes.** Check that it locks the axis with a clutch that's too weak, one that's too strong, a blocked one and a sensor stuck at zero. For nodding also with one spring taken out.
+
 ## Write down
 
 Peak, stopping distance, time from fault to cut-off, and speed at contact, for every run, with the raw files. Also the parts' versions, temperature, voltage and limits.
