@@ -72,6 +72,6 @@ Work: most. Cells fit most tightly.
 
 Doesn't fit the chest, says rose."
 t $B 20 0xB32020 20 $((Y+468)) "SKETCH, DO NOT MAKE. No live cells in any head yet."
-t $R 18 $M 20 $((Y+502)) "All three: neck mount, camera height and spacing, and crown microphones stay as today. Cameras sit up to 8 mm further back (owl) or 6 mm further forward (whale). Heads are 11 to 14 mm wider and about 10 mm
+t $R 18 $M 20 $((Y+502)) "All three: neck mount, camera height and spacing, and crown microphones stay as today. Cameras sit 7 mm further back (owl) or 7 mm further forward (whale). Heads are 11 to 14 mm wider and 4 to 10 mm
 deeper than today, for the cells and a deeper cooler (fins 8 mm instead of 4). Weight about the same as today, near 1.1 kg. Gas openings: 17 to 19 cm² per side, planned need 14. The inner frame has to be redrawn."
 ./compose sheet.ppm; nice -n 15 ffmpeg -loglevel error -y -i sheet.ppm -vf "null$F" -frames:v 1 sheet.png
