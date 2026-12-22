@@ -1,6 +1,6 @@
 # Second board for panel power (on paper, 2026-12-22)
 
-**Decided (coordinator):** the panel's 5 V leaves nerv. **Everything else here is a proposal.** No drawing, nothing ordered. Areas in mm², both sides, measured from the parts.
+**Decided (coordinator):** the panel's 5 V leaves nerv. The USB-C socket too, as long as nerv can be flashed and debugged with this board unplugged: `J6` (SWD) stays on nerv and nerv powers itself from the pack. The klik header only if audit agrees that its stop contact isn't needed. The tab areas count as lost. **Everything else here is a proposal.** No drawing, nothing ordered. Areas in mm², both sides, measured from the parts.
 
 ## What can move
 
@@ -9,7 +9,7 @@
 | **Panel and blower 5 V** (`U63`, `U64`, `U56`) | 381 | 103 (2-pin 48 V plug) | 278 | Blowers and panel out, robot sits down |
 | **klik header `J7`** | 83 | 0 (signals go through `J5`) | 83 | klik out. **It must lose its stop contact** |
 | **USB-C socket** (`J3`, `U24`) | 127 | 70 (5-pin plug) | 57 | No USB service, robot runs on |
-| *Ethernet to the head* (`U21`) | 181 | *can't move* | 181 | *Only by leaving it out. nogn and Cam decide* |
+| *Ethernet to the head* (`U21`) | 181 | *can't move* | 181 | *Stays (coordinator). No safety function uses it (nogn); leaving it out would be Cam's decision, and only if the board can't grow* |
 
 **Looked at and left on nerv:**
 - **Panel bus buffer `U57`:** it keeps a broken panel cable from blocking nerv's own bus.
@@ -32,6 +32,14 @@ Room at 84.4 % filling: 11,167. **With the tab areas counted as lost (201): 11,0
 - **Moving alone doesn't reach 150 with the tabs at their worst.** It takes Ethernet out, or about 1.2 mm more on the 78 mm side (149 per mm; 132 per mm on the 88.5 mm side).
 - If `Q59` is needed, 151 less in every row.
 
+**Asked of rose: 3 mm more on the 78 mm side,** 88.5 x 81 mm. That's 447 more at the same filling. With Ethernet kept, the tabs lost and 33 for protection on nerv (below):
+
+| Moved | to spare at 88.5 x 81 |
+|---|---|
+| Panel 5 V and USB-C, klik stays | 317 |
+| and klik | 400 |
+| Panel 5 V and USB-C, klik stays, `Q59` needed | 166 |
+
 ## The board
 
 - **Size, estimated:** about 50 x 35 mm, parts on one side, 12 mm high. **Place: asked rose.**
@@ -51,6 +59,6 @@ Room at 84.4 % filling: 11,167. **With the tab areas counted as lost (201): 11,0
 
 ## Open
 
-- **48 V now sits on the same board as the lines of `J5`.** Today the panel only has 5 V. A fault there could put 48 V on nerv's bus buffer, `ARM_STAT` and the power button. Needs wide spacing there, and audit's word on whether nerv needs clamps as well. **Those clamps aren't in the area above.**
+- **48 V now sits on the same board as the lines of `J5`.** Today the panel only has 5 V. The protection goes onto this board, at its plug, with distance between the 48 V side and the signals (coordinator). Estimate, not a circuit: **about 80 here** (a resistor and a clamp for each of 4 lines, one bigger clamp), **33 on nerv** (4 resistors 0603 and 2 paired clamps). audit is asked whether that's needed.
 - `J7`'s stop contact: without it one part of stop contact 1's chain goes away. audit has to agree.
 - Blowers: which parts get too hot without them, and how fast (kore, skul, rose).
