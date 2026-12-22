@@ -25,7 +25,7 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 |---|---|---|
 | Power button | pulls nerv's wire down through 1k and a diode | **C&K KSC2 with gold contacts (code LFG),** soldered to the board, see below |
 | Button cross-check | the output chip senses the contact itself, so a shorted cable wire can't imitate a press. **220k in series ahead of the chip's input,** so a chip without supply can't pull the button's wire down | diode, 220k pull-up to the panel's 3.3 V, 220k in series, one input |
-| Light, sounder | set by nerv through an output chip, address 0x20 | TCA6408A; PUI SMI-1027 |
+| Light, sounder | set by nerv through an output chip, address 0x20 | **TCA6416A,** 16 ports (was TCA6408A with 8), see "Output chip"; PUI SMI-1027 |
 | No contact with nerv | a timer resets the output chip after about 1 s, and an oscillator flashes red | SN74LVC1G123, SN74LVC1G132 (planned) |
 | Fan | fan chip, address 0x2F; full speed after 4 s without messages, once nerv has turned that on | EMC2302-2 |
 | Fan supply | own current limit per blower, on by itself. nerv can switch each one off through a spare output and a small transistor. The second starts about 1 s after the first | 2 x TPS2553 with 154k: 150 to 204 mA |
@@ -108,6 +108,14 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
   - **The fan's speed signal must be pulled up to 3.3 V, never to 5 V:** without supply the chip only takes 3.6 V there.
   - The sheet doesn't say what its control output does without supply. To be measured with a real fan.
 - **What the blower's sheet doesn't say,** to be measured on a real one: highest running, start and blocked current, what it does with the control wire open and shorted to ground, and whether it restarts after its supply was off and on. This version doesn't restart by itself after a block.
+
+## Output chip: 16 ports instead of 8
+**Changed 2026-12-22, while the board is still on paper: TI TCA6416A instead of TCA6408A** ([sheet SCPS194F](https://www.ti.com/lit/ds/symlink/tca6416a.pdf)). With the gas latch the small one is full.
+
+- **What a full chip would have cost:** no way to read the gas latch back, no own signals for a second light at the front, no fault wires from the two fan limiters, and a new board for anything found later.
+- **First use of a free port: read the gas latch back.** nerv then sees at once whether it was set, and at every start whether it's stuck. A dead latch still only shows in the service check. How the latch's 5 V reaches the 3.3 V chip is open; two resistors more at most.
+- **The price:** 24 pins instead of 16, a body of 7.8 x 4.4 mm. No additional part. It has the same kind of reset input, address 0x20 and two supply pins. All ports start as inputs, so nothing switches on by itself.
+- nerv's firmware has to write two bytes instead of one; none of it exists yet.
 
 ## Light and sounder
 | State | Light | Sound |
@@ -261,13 +269,13 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | Pull-up at the set input | 1 |
 | Double transistor: pulls the enable of both fan limiters down, beside nerv's own two | 1 |
 
-It takes one output. Counted from this plan the chip then has all 8 ports in use: three colours, sounder, contact, two blowers, gas. **None is left.**
+**It takes one output, and that would have been the last one.** Counted from this plan, the TCA6408A then has all 8 in use: three colours, sounder, contact, two blowers, gas. So the board gets the next size up, see "Output chip" below.
 
 **What it doesn't close:**
 
 | Case | |
 |---|---|
-| **HIDDEN: latch dead or never set** | nerv's own switch-off still stops the blowers as long as nerv talks. Both have to fail. **Service check "gas latch":** nerv sets the latch, then takes the signal and its own switch-off away. Both blowers must stay at 0 until the pack has been off and on. Before first use, after any work on the panel, every 3 months. Write the result down |
+| **HIDDEN: latch dead or never set** | nerv's own switch-off still stops the blowers as long as nerv talks. Both have to fail. **Service check "gas latch"** in [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md), step by step |
 | **nerv falls silent before it has passed the gas on** | the latch isn't set and the blowers go to full speed. Possible way out: nerv's own gas latch drives the free wire 6 of the panel cable directly, without firmware. Not decided, asked of nerv |
 | 5 V gone and back with the pack still on | the latch starts at "no gas". nerv sets it again in its next round, at most 0.5 s |
 | Latch stuck at "gas" | blowers off. nerv sees both speeds at 0, the robot sits |

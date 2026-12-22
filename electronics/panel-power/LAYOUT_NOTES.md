@@ -12,14 +12,6 @@ No layout before rose has fixed the place. These conditions are fixed before tha
    Both wires of that pair are insulated twice and fixed at both ends (audit).
 6. **The plug of that pair sits at the far end, in the module's tray,** and must be reachable with the trays in the robot. At this board the wires are soldered.
 
-## Service check "heat switch": is Q4 shorted, is Q5 dead?
+## Service check "heat switch"
 
-Nothing notices that in use. **When (audit):** at the first power-up of a board, after every opening of a tray, and every 3 months at the latest. Write down both results.
-
-1. Switch the robot off, unplug the battery, wait 10 minutes.
-2. Pull the plug of the thermal fuses in the module's tray.
-3. Plug the battery in, switch on, don't arm. **The panel has to stay completely dark for 10 seconds.** If any light comes on, Q4 is shorted, Q5 is dead or the two wires touch each other: swap the board and check the wires, don't use the robot.
-4. Switch off, unplug the battery, wait 10 minutes, plug it back in.
-5. Battery in, switch on. **The panel has to light up as usual.** If it stays dark: the plug, a wire, a thermal fuse or Q4 is open, or a wire touches ground.
-
-**What this doesn't show:** whether a thermal fuse would open when hot. That can't be tested without using it up. Each tray therefore has two.
+Moved to [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md), together with "gas latch".

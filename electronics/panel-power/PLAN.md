@@ -19,28 +19,46 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 
 | Place | Parts |
 |---|---|
-| **nerv, at the tap** | `F4` 0.5 A for at least 100 V DC (part open: the two candidates are slower than audit wants, or their sheet isn't read), `R339` 4.7 ohm, 5 W, flameproof (*proposed by nerv,* instead of 10 ohm) |
+| **nerv, at the tap** | `F4` Schurter 0.25 A, 125 V DC, `3403.0160.24` (its value in warm air still to be read), one diode, `R339` 4.7 ohm, 5 W, flameproof (*proposed by nerv,* instead of 10 ohm) |
 | **Tray: module** | with a one-time thermal fuse on its case |
 | **Tray: protection board** | version C with the switch-off by heat, 43 parts. Source: `panel_power.loon` |
 | **Panel's own board** | only a plug for the 5 V |
 
-## Protection board (decided: version B; audit: yes on paper, pins and lands still to be checked)
+## Protection board (version C with the switch-off by heat; audit is checking the source)
 
 **Rule (coordinator):** it survives any one fault, plus a protection part that had already failed unnoticed. What is tested at every start doesn't count as unnoticed.
 
 | Block | Parts | Count |
 |---|---|---:|
-| **48 V limiter** | TI TPS2490, one transistor (150 V or more), 0.27 ohm. **Above 0.17 to 0.20 A it switches off within about 30 ms and stays off** until the pack has been off. Replaces timer, thyristors and their supplies. A resistor and a capacitor for its start delay, one capacitor each for timer and supply, one gate resistor, two for the transistor's power limit (about 1.5 W, *provisional*) | 10 |
-| **Voltage holder,** new | a second transistor (200 V, low gate voltage) ahead of clamp and limiter, its gate held at 56 V by a zener diode and a resistor. **Whatever the bus does, at most about 59 V come out.** A second zener diode from gate to source | 4 |
-| **Clamp** | SMCJ58A, between the voltage holder and the limiter | 1 |
-| **Heat link** | a one-time thermal fuse on the module's case, in the transistor's **gate wire,** plus one resistor and a 7.5 V zener diode at the transistor. When it opens, the transistor switches off for good, whatever the chip does. It carries microamps, never the full current | 3 |
+| **48 V limiter** | TI TPS2490, one transistor (200 V), 0.27 ohm. **Above 0.17 to 0.20 A it switches off within about 30 ms and stays off** until the pack has been off. A resistor and a capacitor for its start delay, one capacitor each for timer and supply, one gate resistor, two for the transistor's power limit (about 1.5 W, *provisional*) | 10 |
+| **Clamp and gate protection** | SMCJ58A; 7.5 V zener diode at the limiter's transistor | 2 |
 | **Module input** | 2.2 uF, two bleed resistors | 3 |
-| **5 V side** | TI TPS259472L: holds the output at 5.0 to 6.1 V if the module gives more, limits at 0.51 to 0.69 A, stays off after overheating. Takes up to 23 V. One chip for cut-off and limiter, so the cable is behind it | 6 |
-| **Second 5 V chip** | the same again, in series. If one is shorted, the other still limits voltage and current | 4 |
 | **Between the two sides** | 1 Mohm, 1 nF | 2 |
+| **Two 5 V chips in series** | TI TPS259472L: holds the output at 5.0 to 6.1 V if the module gives more, limits at 0.51 to 0.69 A, stays off after overheating. Takes up to 23 V. If one is shorted, the other still limits voltage and current | 10 |
 | **Crowbar** | shorts the module's output somewhere between 8 and 20 V, before the 5 V chips' 23 V. The module may stay shorted for good | 4 |
+| **Switch-off by heat** | four thermal fuses, two transistors, a zener diode, five resistors | 12 |
+| **On this board and in the trays** | without plugs | **43** |
+| **On nerv** | the diode at the tap | 1 |
+| **In all** | | **44** |
 
-**37 parts,** with the thermal fuse, without the plugs and what sits on nerv. Two more than the coordinator approved: the zener diode audit asked for and a second resistor for the power limit. Size: more likely 35 x 25 mm than 30 x 25, with both sides used.
+### Why a status panel's supply has 44 parts
+
+It also feeds the two blowers that cool the chest, from a battery bus of up to 58 V. Each step answers a fault that somebody found:
+
+| Step | Change | Total | What it bought |
+|---|---:|---:|---|
+| Own converter board | | 45 to 50 | dropped: a finished module does the conversion |
+| Module with a lean protection board | | **24** | limits current on both sides, stops surges, switches off when the module gets hot |
+| Crowbar | +4 | 28 | a module that gives too much voltage, with the 5 V chip already dead |
+| Second 5 V chip | +4 | **32** | an overloaded cable or panel, with the first chip already shorted |
+| Start delay from the chip's own reference | -1 | **31** | nothing given up: the delay no longer depends on the battery voltage |
+| Voltage holder | +4 | **35** | up to 94 V on the bus when the brake board is dead |
+| Zener diode at its gate (audit), second resistor for the power limit | +2 | **37** | the holder's gate stays within its rating; the power limit can be set |
+| Version C: tap behind nerv's `Q1` | -4, +1 on nerv | **34** | the 94 V no longer get here, so the holder goes. Price: the panel goes dark at once if the pack fails |
+| Switch-off by heat, first circuit | +7, -2 | **39** | a half-shorted part that draws too little for the fuse: neither tray stays above 95 °C. The old thermal fuse and its resistor go |
+| Switch-off by heat, second circuit (audit) | +5 | **44** | no thermal fuse at 58 V in normal use, a wire on ground shows itself, the gate is protected in a surge |
+
+Size: not worked out again since 37 parts (35 x 25 mm, both sides used).
 
 **Test at every start, without a wire or a part:** the limiter waits before it turns the module on. **If the panel answers within 0.6 s of nerv's processor start, or is already talking then, the transistor is shorted,** and nerv doesn't arm. nerv agrees. The bench has to show that nerv's processor starts within 0.4 s of the 48 V, otherwise the two times overlap.
 
@@ -51,6 +69,8 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 **Why not a TPS2553-1 as the second limiter** (that would be one part fewer): it takes 7 V at most. With the first chip shorted, the crowbar would have to trip exactly between 5.5 and 7 V. With the same chip twice, anything between 8 and 20 V will do.
 
 ### Against the rule
+
+*Written for version B. "Heat link" is now the switch-off by heat, and the brake board row no longer applies.*
 
 | Fault | Protection already dead, unnoticed | What ends it |
 |---|---|---|
@@ -339,7 +359,7 @@ So the worst real load keeps about 18 % at 27.8 V: 0.135 A, against 0.138 with t
 
 | Case | |
 |---|---|
-| **HIDDEN: the P-channel transistor shorted, the small one dead, or the two wires to the module's tray touching each other,** then a half-shorted part | only the fuse is left, up to 24 to 28 W. Nothing notices it in use. **Service check "heat switch"** in `LAYOUT_NOTES.md`, step by step. Enough for audit, because it takes a second fault to heat anything |
+| **HIDDEN: the P-channel transistor shorted, the small one dead, or the two wires to the module's tray touching each other,** then a half-shorted part | only the fuse is left, up to 24 to 28 W. Nothing notices it in use. **Service check "heat switch"** in [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md), step by step. Enough for audit, because it takes a second fault to heat anything |
 | One thermal fuse stuck closed | not noticed, but covered: each tray has two |
 | Half short ahead of the transistor: plug, cable | only the fuse |
 
