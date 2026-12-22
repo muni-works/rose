@@ -4,4 +4,4 @@
 [material "skin" 0.840 0.840 0.832 0.00 0.55]
 [material "tool" 0.580 0.590 0.610 0.88 0.30]
 [material "desk" 0.300 0.300 0.300 0.00 0.65]
-[t2-assembly 90.0 0.0 -124.0 0.0 WIDE_LIM true]
+[t2-assembly 90.0 0.0 -130.0 0.0 WIDE_LIM true]

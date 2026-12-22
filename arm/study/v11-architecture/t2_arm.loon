@@ -6,8 +6,10 @@
 ;     width (Y); profiles use the same cosine-smoothed interpolation as t2_profiles.js
 ;   - knob ends are solids of revolution about the pitch axis whose profile across the width is the same n = 3
 ;     superellipse, so the knob matches the link section at x = 0
-;   - pitch cups follow the js polygon: lip arc on rI about the child joint from 115 deg to 185 deg (top/back),
-;     a straight crease back to the underside at cx, flexor side open
+;   - pitch cups follow the js polygon: lip arc on rI about the child joint, a straight crease back to the
+;     underside at cx, flexor side open. Lofted with the js angles (lip 115 deg, crease end 185 deg) then trimmed
+;     to the locked option B: elbow lip 122 / crease 175 deg, wrist lip 122 deg (see "cup trim" below).
+;     The untrimmed option A is kept as `t2-assembly-a` for the comparison record.
 ;   - shoulder: narrow saddle (r 76, +-13 deg) on a short neck down to y -86 (js COL polygon), on the J1 puck
 ;
 ; Assumed (not in T2_SPEC, flagged in the results):
@@ -18,7 +20,7 @@
 ;
 ; Frames: X along the arm at zero pose, Z up, Y = pitch axes. Pitch joints use axis -Y so + lifts the distal
 ; link (+Z) exactly like the js sweep: shoulder +, elbow -/+ and wrist -/+ match T2_SPEC's ranges.
-; `t2-assembly` takes a static pre-pose for J2 / J3 / J4 / J6 (deg) and the swept limits, so a scenario file can
+; `t2-assembly` (the design) takes a static pre-pose for J2 / J3 / J4 / J6 (deg) and the swept limits, so a scenario file can
 ; sweep one joint with the others held anywhere (check-joint-range sweeps from the assembly's zero).
 
 [let PI 3.141592653589793]
@@ -127,19 +129,70 @@
 [let WR_R   #[#[0.0 40.0] #[42.0 27.0] #[62.0 31.0]]]
 [let WR_W   #[#[0.0 78.0] #[42.0 60.0] #[62.0 66.0]]]
 
-[let upper-local
+; Untrimmed cup-link lofts: option A, kept as the comparison record (t2-assembly-a, renders/t2-A-*).
+[let upper-local-a
   [cup-link [fn [x] [interp UP_TOP x]] [fn [x] [interp UP_BOT x]]
             [fn [x] [- 100.0 [* 7.0 [/ x L_UP]]]]
             200.0 L_UP 60.0]]
+[let fore-local-a
+  [cup-link [fn [x] [interp FO_R x]] [fn [x] [interp FO_R x]] [fn [x] [interp FO_W x]]
+            155.0 L_FO 42.0]]
+
+; ------------------------------------------------------------------ cup trim (option B, locked 2026-12-22) ----
+; Cam picked B: the cups are trimmed so the elbow reaches -131/+72 and the wrist +78 (T2_SPEC, "Ranges").
+;   elbow cup (rI 60): lip tip aT 115 -> 122 deg, crease end aB 185 -> 175 deg
+;   wrist cup (rI 42): lip tip aT 115 -> 122 deg, crease unchanged (aB 185)
+; At the centre plane the trimmed outline is the js cup polygon with those angles: the crease line from
+; (cx, ycx) to the lip point at aB, then the cup arc (rI about the child joint) from aB up to the tip at aT.
+; The trim is a prism through Y, so the rest of each section is untouched.
+; vcad booleans on these lofts are only reliable when the tool faces cross the loft: difference with the loft as
+; the first operand returns cut - link, and an intersection with a box that swallows the loft comes back empty.
+; So the trimmed link is the loft intersected with a keep prism, and the removed part is the loft intersected
+; with the cut prism. Both were reported to vcad.
+[let EL_AT 122.0]
+[let EL_AB 175.0]
+[let WR_AT 122.0]
+[let WR_AB 185.0]
+
+[let arc-pts [fn [xe rI a0 a1]
+  [let n [max2 1 [floor [absv [- a1 a0]]]]]
+  [flatten [map [fn [i]
+    [let a [* D2R [+ a0 [* [- a1 a0] [/ [* 1.0 i] [* 1.0 n]]]]]]
+    #[[+ xe [* rI [cos a]]] [* rI [sin a]]]]
+    [range 0 [+ n 1]]]]]]
+[let prism-xz [fn [pts]
+  [extrude 0.0 400.0 0.0 [sketch 0.0 -200.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon pts]]]]]]
+; c = #[xe rI cx ycx aT aB]; cx / ycx: crease start on the underside, from the T2 profiles.
+[let keep [fn [c]
+  [let xe [nth c 0]] [let rI [nth c 1]] [let cx [nth c 2]] [let ycx [nth c 3]] [let aT [nth c 4]] [let aB [nth c 5]]
+  [let xt [+ xe [* rI [cos [* aT D2R]]]]]
+  [prism-xz [flatten #[
+    #[-400.0 -400.0  cx -400.0  cx ycx]
+    [arc-pts xe rI aB aT]
+    #[xt 400.0  -400.0 400.0]]]]]]
+[let cut [fn [c]
+  [let xe [nth c 0]] [let rI [nth c 1]] [let cx [nth c 2]] [let ycx [nth c 3]] [let aT [nth c 4]] [let aB [nth c 5]]
+  [let xt [+ xe [* rI [cos [* aT D2R]]]]]
+  [prism-xz [flatten #[
+    #[cx ycx  cx -400.0  400.0 -400.0  400.0 400.0  xt 400.0]
+    [arc-pts xe rI aT aB]]]]]]
+[let EL_CUT #[L_UP 60.0 200.0 -47.0 EL_AT EL_AB]]
+[let WR_CUT #[L_FO 42.0 155.0 -38.6 WR_AT WR_AB]]
+
+; The design links (trimmed), and what the trim takes off A (close-up renders and volumes).
+[let upper-local   [intersection upper-local-a [keep EL_CUT]]]
+[let fore-local    [intersection fore-local-a  [keep WR_CUT]]]
+[let upper-removed [intersection upper-local-a [cut EL_CUT]]]
+[let fore-removed  [intersection fore-local-a  [cut WR_CUT]]]
 
 ; J3 roll seam (3 mm flat cut in the spec, modelled as a plain split): the distal upper arm + elbow cup roll with J3.
 [let X_J3 95.0]
-[let upper-prox [intersection upper-local [translate -200.0 -200.0 -200.0 [cube [+ 200.0 X_J3] 400.0 400.0]]]]
-[let upper-dist [intersection upper-local [translate X_J3 -200.0 -200.0 [cube 400.0 400.0 400.0]]]]
-
-[let fore-local
-  [cup-link [fn [x] [interp FO_R x]] [fn [x] [interp FO_R x]] [fn [x] [interp FO_W x]]
-            155.0 L_FO 42.0]]
+[let split-prox [fn [s] [intersection s [translate -200.0 -200.0 -200.0 [cube [+ 200.0 X_J3] 400.0 400.0]]]]]
+[let split-dist [fn [s] [intersection s [translate X_J3 -200.0 -200.0 [cube 400.0 400.0 400.0]]]]]
+[let upper-prox   [split-prox upper-local]]
+[let upper-dist   [split-dist upper-local]]
+[let upper-prox-a [split-prox upper-local-a]]
+[let upper-dist-a [split-dist upper-local-a]]
 
 [let wrist-local
   [union
@@ -189,14 +242,15 @@
 ; p2 / p3 / p4 / p6: static pre-pose (deg) of shoulder pitch, upper-arm roll, elbow, wrist.
 ; lim: #[sh-lo sh-hi el-lo el-hi wr-lo wr-hi] swept limits, relative to that pre-pose.
 ; desk?: include the desk slab (z < 0). Without it the foot is the root and only the arm and its base are checked.
-[let t2-assembly [fn [p2 p3 p4 p6 lim desk?]
+; up-p / up-d / fo: proximal upper arm, distal upper arm (with the elbow cup), forearm (with the wrist cup).
+[let t2-assembly-with [fn [up-p up-d fo p2 p3 p4 p6 lim desk?]
   ; local -> world chains
   [let wrist-chain [fn [s]
     [pitch-at 0.0 p2 [roll-x p3 [pitch-at L_UP p4 [pitch-at [+ L_UP L_FO] p6
       [translate [+ L_UP L_FO] 0.0 Z_SH s]]]]]]]
-  [let p-upper [pitch-at 0.0 p2 [translate 0.0 0.0 Z_SH upper-prox]]]
-  [let p-upd   [pitch-at 0.0 p2 [roll-x p3 [translate 0.0 0.0 Z_SH upper-dist]]]]
-  [let p-fore  [pitch-at 0.0 p2 [roll-x p3 [pitch-at L_UP p4 [translate L_UP 0.0 Z_SH fore-local]]]]]
+  [let p-upper [pitch-at 0.0 p2 [translate 0.0 0.0 Z_SH up-p]]]
+  [let p-upd   [pitch-at 0.0 p2 [roll-x p3 [translate 0.0 0.0 Z_SH up-d]]]]
+  [let p-fore  [pitch-at 0.0 p2 [roll-x p3 [pitch-at L_UP p4 [translate L_UP 0.0 Z_SH fo]]]]]
   [let p-wrist [wrist-chain wrist-local]]
   [let p-tool  [wrist-chain [translate 2.0 0.0 0.0 tool-local]]]
   ; joint points / axes in world (axis -Y in each link frame)
@@ -238,6 +292,10 @@
       [fixed-joint "f_tool" "wrist_i" 0.0 0.0 0.0 "tool_i" 0.0 0.0 0.0]]]
     [if desk? "desk_i" "foot_i"]]]]
 
-; Limits from T2_SPEC (2D side-profile sweep) and a wide set to find the true 3D stops.
-[let SPEC_LIM #[-18.0 180.0 -130.0 70.0 -110.0 76.0]]
+; The design (trimmed cups, option B) and option A (untrimmed, comparison record).
+[let t2-assembly   [fn [p2 p3 p4 p6 lim desk?] [t2-assembly-with upper-prox upper-dist fore-local p2 p3 p4 p6 lim desk?]]]
+[let t2-assembly-a [fn [p2 p3 p4 p6 lim desk?] [t2-assembly-with upper-prox-a upper-dist-a fore-local-a p2 p3 p4 p6 lim desk?]]]
+
+; Locked T2 ranges (T2_SPEC, 3D first touch) and a wide set to find the true 3D stops.
+[let SPEC_LIM #[-18.0 180.0 -131.0 72.0 -110.0 78.0]]
 [let WIDE_LIM #[-120.0 180.0 -175.0 175.0 -175.0 175.0]]

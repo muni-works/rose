@@ -9,7 +9,8 @@ figure here is modelled (massing). Cam picked the default crown, exponent 3.0.
 - Mono shell, the whole arm black OR white. The only accent is the orange tool ring, plus the metal tool face.
 - Pitch joints are T2 cups. The parent link ends in a cup (inner radius = knob + 3 mm gap) that wraps the child's round
   knob on the BACK side only: the cup arc runs 120 deg..180 deg about the joint axis, and the lip tapers to a tip over the
-  last 28 mm. The inner (flexor) side is creased open. The child knob holds the joint motor.
+  last 28 mm. The inner (flexor) side is creased open. The child knob holds the joint motor. Locked angles
+  (2026-12-22, option B): elbow cup 122..175 deg, wrist cup 122..185 deg (see Ranges).
 - No forks, no side turret. The shoulder is centred: the upper arm's knob sits in a narrow saddle (r 76 mm, +-13 deg) on a
   short neck over the J1 puck.
 
@@ -22,104 +23,82 @@ Each link is a loft along its axis. At every x the section is a superellipse, ex
 | upper (U 300) | top 71@0, 66@70, 63@160, 62@275; bottom 71@0, 64@50, 55@150, 47@200 -> crease to the cup | 100 -> 93 | J3 at x 95 |
 | forearm (200) | 57@0 knob, 40@66 neck, 45@115 belly (J5 RS02), 38@160 neck, 40@180 | 88/76/82/74/80 | J5 at x 115 |
 | wrist link | knob 40, 27@42, 31@62, then the tool | 78/60/66 | - |
-| cups | elbow rI 60 (forearm knob 57); wrist rI 42 (wrist knob 40) | | |
+| cups | elbow rI 60 (forearm knob 57), lip arc 175 -> 122 deg; wrist rI 42 (wrist knob 40), lip arc 185 -> 122 deg (locked option B, see Ranges) | | |
 
-## Ranges (2D side-profile sweep, `node t2_profiles.js`)
-Shoulder -18..+180, elbow -130/+70, wrist -110/+76. **Superseded by the 3D check below.** The js sweep only tests
-every other polygon vertex, at 2 deg steps, so it misses shallow edge crossings. Re-run densely (0.5 mm edge
-sampling, 0.5 deg steps), the same 2D profiles give shoulder -18.5..+182, elbow -124/+64, wrist -110/+70.
+## Ranges (locked 2026-12-22, option B, 3D)
+**Shoulder -18..+180, elbow -131/+72, wrist -110/+78.** These are 3D first-touch angles: the first 1 deg step
+with more than 1 mm³ of new overlap, at 0.5 mm pitch. Model: `t2_arm.loon`. Check: `vcad check-joint-range`.
 
-## Ranges, 3D (2026-12-22, `t2_arm.loon` + `vcad check-joint-range`)
-Model: `t2_arm.loon` lofts the T2 profiles above to 3D: n 3 superellipse sections, knob ends as solids of
-revolution, js cup/crease polygon. The J3 seam splits the upper arm at x 95, so the elbow cup rolls with J3. Joints
-are J1 yaw, J2, J4 and J6, with axis -Y so the signs match the js (+ lifts the distal link). Base assumptions (not in
-this spec): desk top z 0, J2 axis z 150 (v11 desk Z_SH), saddle + neck 100 mm wide, J1 puck Ø130 over z 30..64,
-tulip foot Ø190 -> Ø140 over z 0..30. J7 + tool is an assumed envelope: Ø62 x 45 mm, then a Ø63 x 8 mm ISO-50 flange.
+Cam picked option B: the two pitch cups trimmed from the js cup geometry, which still gives the profiles above.
+- **Elbow cup (rI 60):** lip tip aT 115 -> 122 deg, crease end aB 185 -> 175 deg.
+- **Wrist cup (rI 42):** lip tip aT 115 -> 122 deg, crease unchanged.
 
-Each sweep moves one joint with the others held at the scenario pose. Angles below are absolute. "Touch" = the first
-step with new overlap > 1 mm³ (step 1 deg, 0.5 mm pitch). "200" = the vcad default 200 mm³ interference threshold.
+At the centre plane the trimmed outline is the js cup polygon with those angles. The trim is a prism through Y, so
+the rest of each section is untouched.
 
-| joint | spec (2D) | 3D touch | 3D 200 mm³ | what hits | usable limit |
-|---|---|---|---|---|---|
-| shoulder down | -18 | **-18** | -19 | upper arm on the J1 puck (not the neck) | **-18** |
-| shoulder up | +180 | +192 | +195 | upper arm on the saddle | **+180** (12 deg spare) |
-| elbow flex | -130 | **-124** | -128 | forearm on the upper-arm cup (distal of J3) | **-124** |
-| elbow extend | +70 | **+64** | +69 | forearm on the upper-arm cup (distal of J3) | **+64** |
-| wrist flex | -110 | -114 | -116 | wrist on the forearm cup | **-110** (4 deg spare) |
-| wrist extend | +76 | **+71** | +76 | wrist on the forearm cup | **+71** |
+| joint | locked (touch) | 200 mm³ interference | what stops it |
+|---|---|---|---|
+| shoulder down | **-18** | -19 | upper arm on the J1 puck (not the saddle neck) |
+| shoulder up | **+180** | +180 | free to the limit; the knob touches the saddle at +192 |
+| elbow flex | **-131** | -132 | forearm on the upper-arm cup (distal of J3) |
+| elbow extend | **+72** | +76 | forearm on the upper-arm cup lip |
+| wrist flex | **-110** | -116 | the wrist touches the forearm cup at -114, so -110 holds 4 deg spare |
+| wrist extend | **+78** | +82 | wrist on the forearm cup lip |
 
-Scenario files (all `--joints j2_shoulder,j4_elbow,j6_wrist --step 1 --threshold 1 --resolution 0.5`):
+### Tradeoffs of the trim (accepted with B)
+- **Cup wrap:** the elbow cup covers 17 deg less of the forearm knob (lip arc 70 -> 53 deg). The wrist cup covers
+  7 deg less (70 -> 63 deg).
+- **Stiffness at the crease end:** the elbow section depth at the crease end (x 240) drops from 67.4 to 57.0 mm
+  (-15 %). That is about 28 % lower bending stiffness for a constant-wall shell (I ~ d²), or 39 % lower if solid
+  (I ~ d³). The cups are skin and joint loads go through the actuator bearings, so this is shell stiffness and how
+  well the shell hides the knob, not the arm's load path.
+- **Folded-elbow wrist flex is limited to -85.** At the elbow stop (-130), the guessed tool envelope (Ø62 x 45 mm
+  J7 body + Ø63 x 8 mm flange) hits the upper arm at wrist -85. The untrimmed A allowed -107 at its own -124 stop.
+  This number moves with the real tool length.
+- **Material:** 17.0 cm³ off the elbow cup (3.4 % of the cup end) and 1.5 cm³ off the wrist cup (0.8 %). The
+  lip tips end up thicker: elbow 7.6 -> 11.1 mm, wrist 1.9 -> 4.3 mm.
+
+### Scenarios (`--joints j2_shoulder,j4_elbow,j6_wrist --step 1 --threshold 1 --resolution 0.5`)
+Each sweep moves one joint with the others held at the scenario pose. The angles below are absolute.
 
 | file | pose | result |
 |---|---|---|
-| `t2_kin_free.loon` | zero, no desk | the joint stops above |
-| `t2_kin_up.loon` | J2 +90 (upper arm vertical), desk | elbow / wrist identical to free: the desk never limits them with the upper arm up |
-| `t2_kin_roll90.loon` | J3 +90 (elbow bends sideways), desk | elbow / wrist identical to free (sanity check on the J3 split) |
-| `t2_kin_folded.loon` | J2 +45, elbow -124, desk | shoulder can drop to +34 before the tool lands on the desk. **Wrist flex stops at -107**: the tool hits the upper arm |
-| `t2_kin_tuck.loon` | J2 +90, elbow -124, desk | same: shoulder down to +34 (tool on desk), wrist -107 (tool on upper arm) |
-| `t2_kin.loon` | zero, desk, spec limits | the straight arm meets the desk at shoulder -11 / elbow -22 (tool on desk). That is the workspace, not a joint stop |
+| `t2_kin_free.loon` | zero, no desk | the locked stops above |
+| `t2_kin_up.loon` | J2 +90 (upper arm vertical), desk | elbow / wrist the same as free (elbow extend +71): the desk never limits them with the upper arm up |
+| `t2_kin_roll90.loon` | J3 +90 (elbow bends sideways), desk | elbow / wrist the same as free (sanity check on the J3 split) |
+| `t2_kin_folded.loon` | J2 +45, elbow -130, desk | the shoulder can drop to +35 before the tool lands on the desk; wrist flex -85 (tool on upper arm) |
+| `t2_kin_tuck.loon` | J2 +90, elbow -130, desk | same: shoulder down to +35 (tool on desk), wrist flex -85 |
+| `t2_kin.loon` | zero, desk, locked limits | the straight arm reaches the desk at shoulder -11 / elbow -22 (tool on desk). That is the workspace, not a joint stop |
+| `t2_kin_a_free.loon` | option A, zero, no desk | the record: elbow -124/+65, wrist -110 (-114)/+71 |
 
-Findings:
-- **Shoulder holds the spec.** The -18 stop is the J1 puck, not the saddle neck. At -18 the 3D puck and the 2D
-  neck happen to agree. Going up, the knob clears the saddle to +192.
-- **Elbow is short by 6 deg each way: -124/+64, not -130/+70.** Both stops are the forearm against the upper-arm cup (rI 60 around the
-  r 57 knob). It is not a 3D effect: the dense 2D sweep agrees. Getting -130/+70 back means trimming the cup (lip
-  arc aT / aB, crease) and re-sweeping. Not done here.
-- **Wrist extend is +71, not +76.** Flex keeps -110 with 4 deg spare. The dense 2D sweep says exactly -110; the 3D
-  sections are rounded across the width, which buys the extra.
-- **With the elbow folded, wrist flex drops to -107**, because the tool envelope meets the upper arm. That limit
-  depends on the assumed J7/tool length.
-- **On the desk at Z_SH 150,** a straight arm reaches the desk at shoulder -11. With the elbow folded, the shoulder
-  can't go below +34. Treat the desk as a workspace plane in firmware, not as joint limits.
-- Not covered: the rose torso. T2 has no flank mount defined; the full still carries lymb_v11 slim with J1 RS03.
-  Also not covered: J1 / J3 / J5 / J7 roll stops (harness soft stops, V11_ENGINEERING) and internal actuator fit
-  (below).
+Base assumptions (not in this spec): desk top z 0, J2 axis z 150 (v11 desk Z_SH), saddle + neck 100 mm wide, J1
+puck Ø130 over z 30..64, tulip foot Ø190 -> Ø140 over z 0..30. J7 + tool is an assumed envelope (above). The desk
+is a workspace plane for firmware, not a joint limit.
 
-## Option A vs option B (2026-12-22, for Cam to pick)
-- **A** = the geometry above, unchanged (`t2_arm.loon`): elbow -124/+64, wrist -110/+71.
-- **B** = A with the two pitch cups trimmed (`t2_arm_b.loon`; A's files are untouched). B is A intersected with a
-  keep-prism through Y, so the section sides are not re-lofted. At the centre plane the new outline is the js cup
-  polygon with new lip angles: the crease line, then the cup arc from aB up to the tip at aT.
-  - Elbow cup (rI 60): lip tip aT 115 -> 122 deg, crease end aB 185 -> 175 deg.
-  - Wrist cup (rI 42): lip tip aT 115 -> 122 deg, crease unchanged.
-  - The angles came from a dense 2D sweep: each deg of aT buys 1 deg of extension, and aB 175 frees elbow flex.
+Not covered: the rose torso (T2 has no flank mount defined; the full still carries lymb_v11 slim with J1 RS03),
+J1 / J3 / J5 / J7 roll stops (harness soft stops, V11_ENGINEERING), and internal actuator fit (below).
 
-| joint | spec | A (touch) | B (touch) | B (200 mm³) |
-|---|---|---|---|---|
-| shoulder | -18..+180 | -18..+180 | -18..+180 | -19..+180 |
-| elbow | -130/+70 | -124/+64 | **-131/+72** | -132/+76 |
-| wrist | -110/+76 | -110 (-114)/+71 | **-110 (-114)/+78** | -116/+82 |
+### History: how the ranges got here
+- **2D (`node t2_profiles.js`):** shoulder -18..+180, elbow -130/+70, wrist -110/+76. This was optimistic. The js
+  sweep only tests every other polygon vertex at 2 deg steps, so it misses shallow edge crossings. A dense re-run
+  of the same profiles (0.5 mm edge sampling, 0.5 deg steps) gives elbow -124/+64 and wrist -110/+70.
+- **Option A** (untrimmed js cups, in 3D): elbow -124/+64, wrist -110/+71. This agrees with the dense 2D sweep.
+  A is kept as `t2-assembly-a` in `t2_arm.loon` and as the `renders/t2-A-*` comparison record.
+- **Option B** (trimmed, locked): the dense 2D sweep picked the angles. Each deg of lip tip buys 1 deg of
+  extension, and aB 175 frees elbow flex. 3D confirmed them, above.
 
-B: `t2_kin_b_free` / `_up` / `_tuck` (same poses as A's). With the upper arm up, elbow extension is +71. In the
-tuck pose, with the elbow at B's -130 stop, wrist flex is limited to -85 because the tool hits the upper arm. A at
--124 allows -107: B folds the elbow 6 deg further, so the tool sits closer to the upper arm.
-
-What B costs (solid massing volumes, both halves; B + removed = A to 0.1 mm³):
-
-| | A | B | change |
-|---|---|---|---|
-| elbow cup removed | - | 17.0 cm³ | 3.4 % of the cup end (x 185..300) |
-| elbow lip wrap (aB..aT) | 70 deg | 53 deg | -24 %: covers 17 deg less of the knob |
-| elbow section depth at the crease end (x 240) | 67.4 mm | 57.0 mm | -15 %: about -28 % bending stiffness for a constant-wall shell (I ~ d²), -39 % if solid (I ~ d³) |
-| elbow lip tip wall | 7.6 mm | 11.1 mm | thicker: the tip now ends further down the arc |
-| wrist cup removed | - | 1.5 cm³ | 0.8 % of the cup end; the lip tip plus a sub-mm loft-facet sliver along the arc |
-| wrist lip wrap | 70 deg | 63 deg | -10 % |
-| wrist lip tip wall | 1.9 mm | 4.3 mm | thicker |
-
-The cups are skin: joint loads go through the actuator bearings. So the cost is the elbow shell's stiffness and
-how well it hides the knob, not the arm's load path. The 15 % shallower section at the elbow crease is the only
-real stiffness loss, and it sits where the upper-arm shell is deepest.
-
-Renders (`renders/`, vcad photoreal, `--camera 90,0` = side view from +Y). Pose views have the upper arm vertical
-(J2 +90) and no desk. A is at its own touch stops, B at the spec stops:
+### Renders (`renders/`, vcad photoreal, `--camera 90,0` = side view from +Y)
+Pose views have the upper arm vertical (J2 +90) and no desk. A is at its own stops, B at the spec stops.
 - `t2-{A,B}-elbow-flex.png` (A -124, B -130), `t2-{A,B}-elbow-ext.png` (A +64, B +70)
 - `t2-{A,B}-wrist-flex.png` (-110 both), `t2-{A,B}-wrist-ext.png` (A +71, B +76)
 - `t2-{A,B}-{elbow,wrist}-cup.png`: centre-plane section close-ups. The cup is dark, the child knob is light grey,
-  and the material B removes is orange.
+  and the material B removes is orange. In the B wrist close-up, most of the orange is a sub-mm loft-facet sliver
+  along the inner arc; the tip trim is the small block at the top.
 
 Scenes are `t2_view_*.loon` and `t2_cupview.loon`. Under `--photoreal`, vcad ignores `--azimuth` / `--elevation` /
 `--distance` (the output is byte-identical to the default view). Only `--camera az,el` and `--preset` take effect,
-and framing is always auto-fit, so the close-ups are scenes that contain only the cup.
+and framing is always auto-fit, so the close-ups are scenes that contain only the cup. Reported to vcad, along
+with the loft boolean bugs worked around in `t2_arm.loon`.
 
 ## Fit checks to make
 - J3 RS03 (107 OD) at x 128: about 123 mm of depth there.

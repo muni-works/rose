@@ -1,8 +1,8 @@
-; t2_view_B_elbow_ext.loon -- render scene: option B, elbow 70.0 / wrist 0.0 (first-touch stop), upper arm vertical (J2 +90), no desk.
-[use t2_arm_b [t2b-assembly WIDE_LIM]]
+; t2_view_B_elbow_ext.loon -- render scene: option B (the design), elbow 70.0 / wrist 0.0 (first-touch stop), upper arm vertical (J2 +90), no desk.
+[use t2_arm [t2-assembly WIDE_LIM]]
 [material "skin" 0.090 0.090 0.095 0.00 0.55]
 [material "knob" 0.500 0.505 0.515 0.00 0.50]
 [material "removed" 1.000 0.144 0.000 0.00 0.35]
 [material "tool" 0.580 0.590 0.610 0.88 0.30]
 [material "desk" 0.300 0.300 0.300 0.00 0.65]
-[t2b-assembly 90.0 0.0 70.0 0.0 WIDE_LIM false]
+[t2-assembly 90.0 0.0 70.0 0.0 WIDE_LIM false]
