@@ -151,7 +151,7 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 | 1 | Stop button | Check the plug, press stop, do the press test. Still there: switch off, don't use the robot | press test missing or older than 4 hours, a contact open, plug loose (brief openings pile up), R188 shorted, foreign voltage, latch or backup timer test failed |
 | 2 | USB cable plugged in | Unplug the USB cable | USB power seen |
 | 3 | Battery | Switch off. Check the battery's charge and temperature before you charge it. Still there: don't use it | too high, too low, too cold, battery warning, breaker tripped, precharge failed |
-| 4 | Brake | Switch off. Check the brake board's two plugs | board silent or unplugged, channel failed, limb diode shorted or open |
+| 4 | Brake | Don't use the robot. Unplug the battery, wait 10 minutes, have the brake board and its two plugs checked | board silent or unplugged, channel failed, limb diode shorted or open |
 | 5 | Wiring or motor | Switch off. Don't use the robot until the fault is found | nerv's 5 V too low at the press test, frame reading, port tripped, neck, CAN timeout, motor or torc missing, current limits |
 | 6 | Panel or cooling | Let it cool down. Check the fan | its 3.3 V, fan, too hot, temperature sensor |
 | 7 | Head | Writing a new system? Let it finish first. Otherwise switch off and on once. Still there: head needs service | head doesn't start; module has no power (wrong module or fault) |
@@ -163,6 +163,8 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 **Until then, "switch off" means, everywhere on this panel and its label:** lower the robot into its support, press stop, then switch off the pack. In that order, because the stop button drops the robot. The label needs this text for the first runs.
 
 **A short press while the motors are enabled must do nothing** (coordinator). nerv has drawn the circuit for it: then a press does nothing, even with a brake board fault or the pack above 51.8 V. **Drawn in nerv `6d532348`, signed by audit on paper (`11e4c4d8`), not tested.** It ignores a press only while both stop latches are armed. On the board as it was before, a press with a brake board fault stops the robot at once and it drops. So until the bench has shown it (nerv's test 30), the robot runs only under the overhead support and the warning stays on the panel.
+
+**Code 4 never tells the user to touch the brake board's plugs** (brake, 2026-12-22). Switching off isn't enough: they stay live as long as the battery is plugged in. After that the capacitors hold dangerous voltage for about 4 minutes, and it takes over 5 minutes until they're below 5 V (calculated, not measured). Whoever checks the plugs first measures the brake bus: below 5 V.
 
 Decided: these seven codes and no display (code 7: coordinator and nerv, 2026-12-22). **Seven is the limit:** nobody counts further, so anything new shares one of them. Code 7 covers two of nerv's messages, "Head doesn't start" and "Module has no power". For service only: open the head and look at the light inside. The "what to do" texts are proposed. If a step doesn't help, the head's message names the exact reason.
 
