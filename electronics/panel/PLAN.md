@@ -91,7 +91,7 @@ Agreed with the coordinator. None of it is written yet.
 - [ ] The firmware duties above in FIRMWARE.md
 
 **From rose**
-- [ ] Outline, thickness and holes. Provisional: 60 x 30 mm, 8 mm in all, four M2.5 holes at 54 x 24. With the stop cable's board beside it, it moves 21 mm sideways, where there's 8.3 mm
+- [ ] Outline, thickness and holes. Provisional: 60 x 30 mm, 8 mm in all, four M2.5 holes at 54 x 24. With the stop cable's board beside it, it moves 21 mm sideways, to y -53 to 7 and z 192 to 222. There it has 8 mm and 2 mm in reserve. Only 2 mm remain to the cable board's opening, so no plugs or wires on that side
 - [ ] One fan or two, and which one
 - [ ] From a real fan: current at start, and whether it runs at full speed with the control wire open
 - [ ] Coordinates of both temperature sensors and their lead length

@@ -116,8 +116,11 @@ Pressed must read both contacts open, released both closed. If only one changes,
 - **Strain relief at the robot: 142 N,** twice the plug's highest opening force. The solder joints take none of it.
 - **The cable's jacket ends at the wall.** It's 4.8 mm thick, so it can't lie on a 1 mm board within 5 mm, and it can't make a 40 mm bend in an 8 mm gap. The jacket is clamped at the wall, and only the four thin wires and the shield's lead go on to the board.
 - **Metal cover plate, idea from rose, not drawn:** jacket clamp outside, protection board on two posts inside, screwed over an opening in the wall. Plate, clamp, cable and board come out as one part.
-- **Opening 44 x 24 mm, proposed.** The board is 20 mm deep and parallel to the plate, so it can't come out through an 8 mm slot.
-- **Board:** 40 x 20 mm, two 2.7 mm holes in the middle of the short sides, 33 mm apart (provisional). Parts face the plate. Board top 5.7 mm from the plate, which leaves 3 mm of air above the tallest part.
+- **Opening 44 x 24 mm, plate 46 wide x 44 mm high** (rose, on paper in today's mini chest, strength not calculated). The board comes straight out with the plate.
+- **Screws:** four M3, 36 mm apart sideways, 34 mm in height, into two metal strips inside, above and below the opening.
+- **Place** (y sideways from the robot's middle, z height): opening y 9 to 53, z 195 to 219. The panel ends 2 mm beside it. The plate ends 0.8 mm before the rail.
+- **The printed wall is 3 mm thick and curved** there, so it needs a flat pad.
+- **Board:** 40 x 20 mm, two 2.7 mm holes in the middle of the short sides, 33 mm apart (provisional). Parts face the plate. Board top 5.7 mm from the plate, which leaves 3 mm of air above the tallest part and 6.1 mm between board and battery. If the bench shows too much heat, the posts can be 2 mm longer.
 - **Hot parts** at least 3 mm in from the board's edge and from the posts.
 - **Plate joined only to the robot's metal frame,** by a wire or screw contact. No connection to ground here, not even through a resistor: the whole robot has one tie between metal and battery minus, on nerv, where the frame's voltage is measured. A chafed STOP_NC wire then still meets only a high resistance. The board's ground must not touch the posts.
 - **The plug's shell is aluminium,** and its halves connect when mated (ODU). The fixed half sits on the support frame, so the shell belongs to that frame, never to the shield or the robot.
@@ -145,9 +148,10 @@ Pressed must read both contacts open, released both closed. If only one changes,
 
 **From rose**
 - [ ] Place for the protection board, 40 x 20 mm and at most 5 mm high, directly behind the cable's hole. The area fits in today's chest
-- [ ] Cover plate with jacket clamp for 142 N, and an opening of 44 x 24 mm
+- [x] An opening of 44 x 24 mm: fits on paper in today's chest
+- [ ] Strength of plate, strips and wall at 142 N in all three directions
 - [ ] Connection from the cover plate to the metal frame: wire or screw contact, and where
-- [ ] Wall thickness: at least 1.7 mm, to keep 3 mm of air to the battery
+- [x] Wall thickness: 3 mm
 - [ ] How a hand reaches the plug at nerv with the chest closed
 - [ ] Route and length of the lead to nerv
 - [ ] Strap length and anchor height, for the slack and the cable's total length
