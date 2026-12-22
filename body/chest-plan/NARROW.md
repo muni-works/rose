@@ -133,95 +133,37 @@ With the neck 25 mm higher and the correction at 0.6:
 **The weight sits higher, so it tips forward more easily.** Getting up from sitting: 18 of 20 stand, the other 2 hadn't sat down properly before. Those used a neck 20 mm lower and weren't repeated with today's body.
 
 ### Short neck, sizes for drawing (gryp)
-**Cam has chosen this one: 47 mm, two slim motors.** RS05 and EL05 are out for the neck. These heights replace the ones above. By hand and from data sheets, not drawn. **Nothing is final before noise and price are known, so keep room for another motor of about this size.** Heights from the chuk's top face, x is to the side.
+**Two RobStride RS05, both come off with the head. 47 mm visible, base 30 mm.** Cam wants RobStride motors only, so the two slim motors are out. The coordinator confirmed the height, Cam can still choose shorter: 40 with a base of 37, or 33 with 44. Reasons, currents and open points: `arm/tool/short-neck/ROBSTRIDE.md`, draft [#234](https://github.com/muni-works/rose/pull/234). Heights from the lock's top face, **the skin's top is at -4, the neck plate's top at -8.**
 
-**Turning with the neck**
+| Part | Height | Size |
+|---|---|---|
+| Nod motor, lying across | axis at +60 | 46 mm across, 44 long |
+| Turn motor, upright | -21.7 to +22.3 | 46 mm across |
+| Neck round it | up to +24 | r 25, rims for the skirt r 26, groove 20 mm above the skin |
+| Cap | up to +28 | steps from r 17 to 15.2 |
+| Visible ring | 0 to -9.5 | r 35 |
+| Hard ends of the nod | | 35 degrees down, 25.5 back, fixed. The rear one may still move |
 
-| Part | Height | Place and size | Room for another one |
-|---|---|---|---|
-| Nod motor with gearbox, 108:1, shaft up | +2.7 to +50, shaft to +66.3 | 22 mm across, middle at x +11.25 | down to -4, so 54 mm long instead of 47.3 |
-| Turn motor with gearbox, 44:1, shaft down | -6 to +35, shaft to -22.3 | 22 mm across, middle at x -11.25 | up to +59, so 65 mm long instead of 41 |
-| Second bearing of the small bevel gear | +51 to +56 | r 8 round x +11.25 | |
-| Small bevel gear, module 1, 16 teeth | +57 to +67 | r 9 round x +11.25 | |
-| Tube inside the neck's bearing | 0 to -10 | r 24 to 25 | |
-| Small gear of the turn, 26 teeth, module 0.75 | -10 to -15 | r 10.5 round x -11.25 | |
-| ~~Round board~~ | moves up above the turn motor | see "Lock and catch ring" | |
+### Lock and catch ring (gryp)
+Drawing only, `arm/tool/short-neck`. **Neck plate at +110 assumed.** By hand, sized for 1.9 kg above the lock (skul's head at 1.5 kg), 1.56 expected.
 
-**On the nod axis (+71), from the nod motor's side across.** The shaft is 6 mm, thicker at the ends, and moves with the head.
+| | |
+|---|---:|
+| Centre of the 1.9 kg above skin / plate | 79 / 83 mm |
+| Energy at the full 4.6 m/s | 20.1 J |
+| Ring starts to fold / limit | 25 / 80 Nm |
+| Lean | 15.3 degrees |
+| **Hole in the plate / in the skin** | **78 / 80 mm across** |
+| Notch for the latch | back right, 45 degrees from the back, 22 mm wide, out to r 43 |
+| Legs of the lip, front and back | r 38.5 to 48, 24 mm wide, under the plate |
+| **Lowest point below the plate's top** | **42 mm** |
+| Least air to the shoulder motors, at about 11 degrees | 6.0 mm, their upper edge 31 mm below the plate's top |
 
-| Part | x | Radius |
-|---|---|---:|
-| Cheek of the post with bearing | +26 to +22 | 12 |
-| Free | +22 to +20 | |
-| Large bevel gear, on the far side of the small one | +3 to -2 | 9 |
-| Clutch, slips at 2 Nm | -2 to -10 | 9.5 |
-| Angle sensor, magnet fixed to the shaft, so on the head's side | -10.5 to -14.5 | 9.5 |
-| Loop for the wires, strips up to 6 mm wide | -15 to -22 | 12 |
-| Other cheek with bearing | -22 to -26 | 12 |
-
-- **Top of the post:** about +84, round about the nod axis.
-- **Free above the turn motor:** 22 x 22 mm, from +35 to about +60. Good for drivers, converter or their capacitors. **They have to fit there: with a round board below the motors, the lock can't lean inside the lip and the desk base gets about 7 mm higher.** Boards of 16 x 27 mm can stand upright in front of and behind the clutch.
-- **Cells:** the turn motor's winding now ends 36 mm below the nod axis instead of 22.
-- **Wires:** up from the chuk through the two gaps between the motors, about 55 mm2 each, front and back, strips up to 8 mm. Above +35 through the free room, then round the nod axis.
-- **Soft stop:** one rubber strip in front and one behind, about 20 x 5 x 5 mm, fixed to the head at +51 to +56 (skul), meeting the post's flat faces.
-
-**Standing still with the chuk, leaves with the head**
-
-| Part | Height | Radius |
-|---|---|---:|
-| Visible ring with lip | 0 to -9.5 | 35 |
-| Neck bearing, 50 x 66 x 8 | -1.5 to -9.5 | 25 to 33 |
-| Ring gear, 56 teeth inside | -10 to -15 | 20 to 24 |
-| Lugs | -10 to -18 | up to 31 |
-| Cable coil | -15.5 to -20.5 | up to 23 |
-| Floor with the flat pads, facing down | -21 to -22.5 | pads up to 23 |
-
-**The ring gear has to sit below the bearing.** Above it, as in the first version, it couldn't have been fastened to anything that stands still.
-
-**Fixed half, space to cut into the desk base**
-- **The ring stands 4 mm proud (skul), as in the picture Cam chose.** So the base's top is at -4 and it's 29 mm high.
-- Round hole r 36 down to -10, r 33 from -10 to -20, r 31 from there to -30, plus a 3 mm floor.
-- Screws and latch at front and back, up to r 39 from -10 to -20. The pins stand in the middle under the pads, -22.6 to -29.
-- The torso's half looks different below, because of the catch ring. In the desk base the ring isn't needed.
-
-### Lock and catch ring, first drawing (gryp)
-Drawing only, on branch `gryp/short-neck-chuk`, `arm/tool/short-neck`. Plain round shapes, neck plate 20 mm higher assumed. Heights from the chuk's top face, **the plate's top is at -4.** This replaces the "ring down to -37" and the point 20 mm down in the middle.
-
-- **How it works:** the lock leans about the lip's near edge. On the far side a flange under the lip comes up and folds a crush ring, 25 Nm at the start, 80 at the limit. Then flange and lip lie on each other, metal on metal.
-- **Lip:** r 28 to 33, 8 mm high, from -20 to -28, on two legs at front and back from r 37.5 outwards. In 17-4PH about 440 MPa where it meets the legs, factor 2.3 by hand. At 6 mm height it's only 1.4.
-- **Flange:** r 30.5, its underside at -45.4, so **41 mm below the plate's top.** It never goes lower while leaning.
-- **Lean at the full 4.6 m/s:** 10.8 degrees, 11.9 mm of travel at the far side, 35 mm at the crown.
-
-| Leaning, furthest out | r | Air to the shoulder motor |
-|---|---:|---:|
-| Visible ring at the plate's top | 38.0 | the plate's hole there needs r 38.5 |
-| Lock's claws | 34.9 | about 6 |
-| Flange on the far side | 34.1 | **about 5, the smallest** |
-| Crush ring if it bulges by 3 mm, a guess | 33.4 | about 5 |
-
-- **So the hole in plate and skin is 77 mm across, straight.** Clash check at 0, 4, 8 and 10.8 degrees, to the side and to the front, 0.2 mm grid: no clashes.
-- **Not in it:** tolerances, the lugs' gaps, latch, bolt, wires, how the ring really folds, and how the used ring gets swapped as one part. The flange has to come off from below for that.
-
-**Quiet gearbox: 22GPT LN, same length, "up to 10 dB" quieter than the normal one (maker), first stage in plastic.** It may carry less: 1.1 Nm steady and 1.45 for a moment in 108:1. Holding is still limited by the motor (factor 2.5). At the peak:
-
-| Jolt during a fast nod | Quiet | Normal |
-|---|---:|---:|
-| 1 g | 2.0 | 2.5 |
-| 2 g | 1.4 | 1.7 |
-| 3 g | 1.05 | 1.3 |
-
-The motor's own weakness at high speed isn't in there, so the speed limits above stay. **So the quiet one is the first choice.**
-
-**Drivers:** the maker sells one that fits, MC 3001 B RS/CO: 16 x 27 mm, under 2.6 high, 6 to 30 V, 1.3 A steady at 24 V and 5 A for 2 s, CANopen, -40 to +85 C. Its sheet doesn't name a safe switch-off input. No price in the shop. The earlier line that bought drivers don't fit was wrong.
-
-**Price, public:** motor 2214S024BXTH in the maker's shop EUR 204.60 for a single one, without VAT. Gearboxes and driver have no public price, delivery time only on request. The gearbox is only sold mounted to a motor.
-
-**Without power:** if the windings are shorted, the head sinks at about 20 degrees/s instead of dropping. The turn stays put while the body is upright. Leaning at 45 degrees the head pulls with about 0.19 Nm, more than the motor's friction of about 0.06, so it may turn by itself.
-
-**Shock indicator:** the usual 50 g clips are too long for skul's 30 x 30 x 12 mm (36 to 47 mm). A bare tube fits: Wan-Yo Impact Tube, 2.4 x 19 mm, 50 g +-15 %, -25 to +80 C. It counts for only 2 years, so it's swapped at the service. Not stated: at how many ms the 50 g apply, which directions it feels, and the price. +-15 % is 42 to 58 g, between the hard set-down (33 to 36) and the ring's limit (72 to 78).
-
-- Also tried: weight aimed 5 mm further back alone, 95 sit and 6 fall.
-- **Pass mark (coordinator):** no worse than today's body on the same 105 starts, and no fall forward. Next: heavy parts lower or further back. Until then every sit happens under the support.
+- **How it works:** the lock leans about the lip's near edge. On the far side a flange comes up and folds the crush ring. Then flange and lip lie on each other, metal on metal.
+- **Clash check, 0.2 mm grid:** 0, 4, 8 and 15.3 degrees to the side, front, back and toward the latch, no clashes. Tolerances aren't in it, and neither is how the ring folds.
+- **An earlier version checked the latch in the wrong place** when leaning to front or back. Fixed and repeated.
+- **Open:** how the used part gets out (97 x 66 x 42 mm, longer than the hole), a third and fourth leg at front left and front right, a cover on the visible ring because the plate gets hot.
+- **Shock indicator:** with this weight the ring's limit gives about 62 g at the crown, and a 50 g tube may need up to 58. So the bent ring is the main sign.
 
 ## Posts round the shoulder motors
 Script `frame_posts.ts`, nominal sizes, tolerances below. The side rails stay up to about z 215, above that four posts carry the shoulder plates and the neck plate.
@@ -341,7 +283,7 @@ Heights from the chuk's top face, up is plus.
 | Nod axis | +71 mm | skul |
 | Crown | about +164 mm | skul |
 | Chin at its lowest, every nod | about +27 mm | skul |
-| Weight above the chuk | about 1.3 kg, of it 0.95 nodding | skul, estimate |
+| Weight above the chuk | 1.9 kg to size for, 1.56 expected, see "Lock and catch ring" | skul, gryp, estimate |
 | Balance of the nodding part | 8 mm behind the neck axis, 26 above the nod axis | skul, estimate |
 | Chuk, ring you see | about 70 mm across with the neck's bearing in it (66 without), 78 if the contacts don't fit inside the ring | gryp, estimate |
 | Chuk's fixed half in torso or base | within r 33 to the sides, up to r 39 at front and back for screws and latch, 0 to about -20 mm | rose's limit, gryp |
@@ -415,6 +357,8 @@ Heights from the chuk's top face, up is plus.
 - **Seeing whether it's locked:** a mark that lines up only in the locked position, and power only comes on once it's locked. **The contacts never open or close under 48 V** (coordinator): the seat contacts switch it off before the power contacts part. Not drawn.
 
 ## Two slim motors instead of the big one, one round (gryp)
+**Outdated: Cam wants RobStride motors only. Kept as a record, see "Short neck".**
+
 **On paper it keeps the neck at 47 mm, but the post gets wide instead of round, and both motors need drivers we'd have to build.** The boards only fit below the motors, and that costs depth. By hand and from data sheets. Not drawn, no parts asked for or ordered.
 
 Both motors are Faulhaber 2214 BXT H with a 22GPT gearbox, 22 mm across, upright, side by side across the neck. One nods through a bevel gear, one turns the neck on a gear ring (26 to 56 teeth).
