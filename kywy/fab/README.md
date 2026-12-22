@@ -8,12 +8,12 @@ Sources: `loon/fab.loon` (parametric parts) and one entry per part `loon/fab-*.l
 
 ## Parts (`stl/`, `parts.csv`, plate: `../renders/kywy-fab-plate.png`)
 
-The committed 11-part set (`stl/`, `parts.csv`) is watertight and fits a 250 mm bed. The Loon port in `loon/fab.loon` matches the bounds and solid volumes in `parts.csv` within tessellation. Solid mass is about 575 g with the ×1.2 egg (485 g before it). Slicer infill will cut the thick parts.
+The committed 11-part set (`stl/`, `parts.csv`) is exported from `loon/fab.loon`, passes `tools/stlcheck.rs` and fits a 250 mm bed. The plate render shows the older parts. Solid mass is about 569 g. Slicer infill will cut the thick parts.
 
 | part | qty | material | notes |
 |---|---:|---|---|
 | egg_cap | 1 | ASA, warm paper | 2.5 mm wall. 4 magnet posts at the seam (6 × 3 mm N52). Lifts off by hand for battery access. |
-| egg_belly | 1 | ASA, warm black | Alignment lip, 4 magnet posts, 2 leg openings, USB-C slot, 7 vent slots at the back seam. |
+| egg_belly | 1 | ASA, warm black | Alignment lip, 4 magnet posts, 2 leg openings, USB-C slot with 3 vents each side at the back (`../renders/kywy-belly-back.png`). |
 | hip_frame | 1 | PETG | The chassis: hip yaw servo pockets, M3 bosses to the belly. The pack and nerv sit on it. |
 | u_bracket | 7 | PETG | Generic servo U: hip roll/pitch, ankle, neck. **Placeholder horn pattern.** |
 | link_thigh / link_shin | 2 + 2 | PETG | Servo cradle + spar + horn plate. **Placeholder.** |
@@ -22,7 +22,9 @@ The committed 11-part set (`stl/`, `parts.csv`) is watertight and fits a 250 mm 
 | bill | 1 | translucent PETG or clear SLA | Solid light pipe with a 5 mm LED pocket at the root. |
 | eye | 2 | warm black | Press fit. |
 
-**The committed `stl/` set is out of date: don't print the egg shells or links from it.** Its magnet bosses are loose bodies, its belly lip hangs on a 0.01 mm face, and its links have a sealed void. `loon/fab.loon` fixes all three; the STLs and `parts.csv` haven't been re-exported yet. In the Loon source:
+**Don't print `hip_frame`, `u_bracket`, `link_thigh` or `link_shin`.** Their LX-225 hole patterns are placeholders. The `print` column in `parts.csv` says which parts are usable as look-and-feel prints.
+
+How the shells and links join:
 
 - The magnet pads sit against the wall (their y follows it) and overlap it by 1 mm.
 - The belly lip has a root fused into the wall below the seam, 0.2 mm clearance to the cap, and notches where the cap's pads come down.
@@ -33,8 +35,10 @@ The committed 11-part set (`stl/`, `parts.csv`) is watertight and fits a 250 mm 
 
 Still wrong, not fixed:
 
-- **USB-C slot:** the cut is above the seam at the back, so it misses the belly and there is no slot.
-- **Link horn plates:** the horn holes cut the spar and never reach the plate, so the plate has no holes.
+- **Link horn plates:** the horn holes cut the spar and never reach the plate, so the plate has no holes. Waiting for the LX-225 drawing.
+- **nerv sits inside the hip frame:** the carrier envelope in `tools/packing.rs` (z -25 to -17) overlaps the hip frame plate (z -24 to -20). The packing check doesn't model the hip frame.
+
+**USB-C height is provisional** (`USB_Z` in `loon/fab.loon`, z = -45). The 14 × 8 mm slot passes the largest overmould the USB-C spec allows (12.35 × 6.5 mm). It can't line up with a connector on the carrier: the carrier can't go below z = -25 over the hip servos, and at that height the back wall belongs to the cap. So `tools/packing.rs` reserves 20 × 18 × 10 mm behind the slot for a receptacle on its own small board, wired to the carrier. No such board exists yet.
 
 ## Sizing (`../tools/sizing.rs`): LX-225 is adequate
 

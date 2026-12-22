@@ -21,7 +21,7 @@ fn main() {
         ("wiring, fasteners, speaker, LED", 80.0),
     ];
     let m_total: f64 = masses.iter().map(|(_, g)| g).sum::<f64>() / 1000.0;
-    // One leg below the hip yaw: 5 servos, 3 u_brackets + thigh + shin (71 g, parts.csv), foot.
+    // One leg below the hip yaw: 5 servos, 3 u_brackets + thigh + shin (71 g before the link pockets were opened), foot.
     let m_leg = (5.0 * 63.0 + 71.0 + 20.0) / 1000.0;
     let m_upper = m_total - 2.0 * m_leg;
 
