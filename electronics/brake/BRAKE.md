@@ -27,7 +27,8 @@ BRK_BUS --+-- resistor A --- switch AX --- switch AY --- shunt --- GND
 | Own consumption at 50 V | 2.7 mA | |
 | Capacitors from 50 to 10 V with everything off | 2 min | |
 
-- **nerv's aim of 55 V at the ports is missed by up to 0.6 V** in a normal fall, more in the short peaks. The motors' 60 V limit holds.
+- **nerv's aim of 55 V at the ports is missed by up to 0.6 V** in a normal fall, more in the short peaks. nerv accepts 55.6 V with peaks up to 57 V, and no more.
+- **With aged or cold capacitors the peaks reach 58.3 V at the ports, over what nerv accepted.** The limb cable adds up to 0.7 V (nerv), so about 59 V at the motor against its limit of 60 V. Open, multisim has to confirm the peaks with real wire lengths.
 - While braking, the bus also swings down to about 49 V for microseconds. A quiet bus below 52.1 V never starts braking.
 - **Right after a switch opens, its threshold is up to 4.8 V higher, fading with 22 us.** Without that, 36 of 180 random sets chattered at up to 490 kHz. With it none did as designed, and 1 of 180 with aged capacitors reached 46 kHz.
 
