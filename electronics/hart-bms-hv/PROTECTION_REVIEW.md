@@ -1395,9 +1395,23 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
   | 87 mΩ, 3 µH | 272 A | 22.8 µs | 5 mJ, 0.25 |
 
   - **840 A is never reached,** the trip is faster: 603 A at most. By hand we had the peak too high and the time too short.
-  - **Not a clear pass at 0.3 µH.** The 0.56 treats the whole energy as one pulse at the highest power. The engine's stricter count gives **1.12 to 1.56 at 85 °C, over the limit,** 0.89 with 2 nH in each shunt, and 0.65 at 25 °C. Our mark is 0.7. At 1 and 3 µH it stays at 0.59 or less. audit has to say which count holds. **Until then this isn't solved.** `Q5` carries the current alone for 6 to 10 µs at up to 79 V; faster gates would help most.
+  - **Not a clear pass at 0.3 µH.** The 0.56 treats the whole energy as one pulse at the highest power. The engine's stricter count gives **1.12 to 1.56 at 85 °C, over the limit,** 0.89 with 2 nH in each shunt, and 0.65 at 25 °C. Our mark is 0.7. At 1 and 3 µH it stays at 0.59 or less. **The stricter count is the working mark until audit says otherwise (Coordinator, 2026-12-22), so this isn't solved.** `Q5` carries the current alone for 6 to 10 µs at up to 79 V; faster gates would help most.
+  - **What a faster switch-off costs in voltage** (hart, read from multisim's earlier runs of `9ca51d1f` and `6d7ca4eb`; nothing new simulated). 60 mΩ, trip at 207 A, slowest FET:
+
+    | `Q12`'s gain | 0.2 µH, 85 °C | 0.3 µH, 85 °C | highest at −10 and −20 °C |
+    |---|---|---|---|
+    | weak, 20 | gone after 7.8 µs, 75.6 V | gone after 9.4 µs, 79.7 V | |
+    | strong, 100 | gone after 2.6 µs, 82.7 V | **gone after 2.2 µs, 84.8 V** | **89.5 V** |
+
+    - **So the slowness is the weak `Q12`, and speed costs 5 to 7 V.** The strong one is already at 89.5 V in the cold, with our mark at 90 and the FETs rated for 100. **There's no room to make every board faster, only to bring the weak ones up to the strong ones.**
+    - **Smaller gate resistors are the wrong way:** 4.7 instead of 10 Ω adds 4 to 8 V and saves the weak case only about 0.6 µs (50 mΩ).
+    - **The direction to try:** more drive for the weak case, a second `Q12` beside the first or a stronger `Q14`, whose current feeds it. `R34`/`R35` stay at 10 Ω or go up a little, so the strong case doesn't get faster.
+    - **That alone probably isn't enough.** By hand the stricter count then comes to about 0.8 to 0.9, not under 0.7, because the first microseconds carry 600 A either way. That's an estimate from the ratio of the two counts in multisim's short runs.
+    - **What would help more: inductance.** At 1 µH the stricter count passes with today's circuit, 0.53 to 0.59. So a floor of about 1 µH for the loop, next to the ceiling of 2.5. It doesn't help a short right at the pack's own plug unless it sits inside the pack.
+    - A shorter filter than 4 µs lowers the current too, but then a bounce of the plug trips more easily.
+    - **Next: multisim runs these with both counts.** Nothing is changed in the drawing before that.
   - **Not shown:** that it stays off afterwards, above 85 °C, and from exactly 0 A (12 runs without a result; from 0.5 A it passes with 581 A, 13.7 µs).
-  - **A gap: nerv's breaker with only its shared gate line broken stays half on, 10 to 90 A for 0.1 to 0.5 ms. Neither our own trip (from 193 A) nor the AFE's short-circuit trip (from 136 A) sees that.** Ours acts once nerv's transistor has run away and about 200 A flow. With the gate itself open it stays fully on, up to 771 A if nobody ends it: that's the case in the table.
+  - **A gap: nerv's breaker with only its shared gate line broken stays half on, 10 to 90 A for 0.1 to 0.5 ms. Neither our own trip (from 193 A) nor the AFE's short-circuit trip (from 136 A) sees that.** Ours acts once nerv's transistor has run away and about 200 A flow. With the gate itself open it stays fully on, up to 771 A if nobody ends it: that's the case in the table. **nerv holds each gate at its own pad now, multisim runs that case again. The half-on state has to be gone there;** our trips don't have to see it (Coordinator).
 
 **Plug opens for a moment under load and closes again:**
 - **nerv's surge of 284 A (300 µs break, 28 A, 300 µF) trips the pack,** its surge of 206 A probably doesn't; figures from nerv's real curves further down. Then the pack stays off until the whole start-up test. 75 to 96 A don't trip it.
