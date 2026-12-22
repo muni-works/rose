@@ -213,11 +213,14 @@
 [r "R51" "453k" "+3V3" "L33_FB"]
 [r "R52" "100k" "L33_FB" "GND"]
 [r "R53" "100k" "+3V3" "L33_PG"]
-[part "L5" "Device:L" "0.47u 2A" "Inductor_SMD:L_0805_2012Metric"
+;; L5: TI designs U8 for 2.2 uH (Table 9-3, 9-4). DFE252012PD-2R2M is on TI's list: 2.8 A at 30 % drop, 84 mOhm, 1.2 mm high. U8 limits at 2.1 A at most,
+;; about 2.3 A with its 50 ns delay (Eq 1, coil 20 % low and 30 % saturated). Land: generic 1008, compare with Murata's drawing before ordering.
+;; Output: C61 and C62 plus about 29 uF spread over the rail, 73 uF nominal. TI allows 10 to 100 uF at 2.2 uH, each good for -50 to +20 %, so 5 to 120 uF real.
+[part "L5" "Device:L" "DFE252012PD-2R2M=P2 2.2u" "Inductor_SMD:L_1008_2520Metric"
   #["1" "L33_SW" "2" "+3V3"]]
 [cfp "C60" "10u 10V" C0603 "+5V" "GND"]
-[cfp "C61" "22u 6.3V" C0805 "+3V3" "GND"]
-[cfp "C62" "22u 6.3V" C0805 "+3V3" "GND"]
+[cfp "C61" "GCM21BD70J226ME36L 22u 6.3V X7T" C0805 "+3V3" "GND"]
+[cfp "C62" "GCM21BD70J226ME36L 22u 6.3V X7T" C0805 "+3V3" "GND"]
 [flag "PF8" "+3V3"]
 
 ;; +1V8 for the module-side IO of the translators, mute status, fan tach
@@ -293,6 +296,7 @@
 ;; OVLO 180k/10k: 22.1-23.7 V (abs max 28 V). To clear a latch, EN must go below 0.45 V or CHG_VIN to 0 V.
 ;; CHARGING IS OFF IN HARDWARE: R847 and R913 aren't fitted. Fit them only after hart's pack firmware has been tested on a real pack.
 ;; Interlock (MODULE_FIT.md): U34 gives CHG_ALIVE only while the pack's 10-way is in AND the module keeps toggling CHG_TOG (every 20 ms or faster).
+;; If CHG_TOG is stuck high, plugging the pack in gives one CHG_ALIVE pulse of about 61 ms, no more (audit). A short from J12 pin 9 to pin 8 reads as "plugged in"; the toggle is still needed.
 ;; CHG_ALIVE alone: wake current through R914. CHG_ALIVE and CHG_ON_1V8: U35 turns U19 on, full charge. Module off, hung or in reset: neither.
 ;; F1 backs up U19 if it fails shorted: Littelfuse 885, breaks 1,500 A at 125 V DC (coordinator, hart). 3.15 A: 2.27 A at 70 C, carries
 ;; 3.9 A for 1 h or more and 6.3 A for 2 min (hart; not read here). Size the copper for 6.3 A. Keep it away from U19's heat. Same part as hart's pack-end fuse, which protects the lead from the pack side.
@@ -345,8 +349,11 @@
 [part "D32" "Device:D_Schottky" "B5819W" D123 #["1" "WAKE_K" "2" "WAKE_SW"]]
 [part "R914" "Device:R" "1k 1% 1W" "Resistor_SMD:R_2512_6332Metric" #["1" "WAKE_K" "2" "PACK_CHG"]]
 [r "R925" "10k" "PACK_CHG" "GND"]   ;; bleed: the pack wakes only on a rising edge, after the line was under 0.5 V for 0.5 s
-[part "Q790" "Transistor_FET:BSS138" "NX3008NBK HDQ 1.8 <-> 3.3 V" "Package_TO_SOT_SMD:SOT-23" #["1" "+1V8" "2" "HDQ_1V8" "3" "PACK_HDQ"]]
-[r "R796" "10k" "PACK_HDQ" "+3V3"]
+[part "Q790" "Transistor_FET:BSS138" "NX3008NBK HDQ 1.8 <-> 3.3 V" "Package_TO_SOT_SMD:SOT-23" #["1" "+1V8" "2" "HDQ_1V8" "3" "HDQ_3V3"]]
+[r "R796" "10k" "HDQ_3V3" "+3V3"]
+;; If the pack's GND contact opens, the head's ground rises by up to the pack voltage and HDQ becomes the way back. R929 limits that to about 13 mA, D33 carries it.
+[part "R929" "Device:R" "1k 1% 0.25W" "Resistor_SMD:R_1206_3216Metric" #["1" "PACK_HDQ" "2" "HDQ_3V3"]]
+[part "D33" "Device:D_Schottky" "BAT54, one-way: pin 1 = cathode" D123 #["1" "HDQ_3V3" "2" "GND"]]
 [r "R797" "10k" "HDQ_1V8" "+1V8"]
 [part "D17" "Device:D_Zener" "SMBJ15A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMB" #["1" "VBAT" "2" "GND"]]
 ;; pack VBAT -> VSYS_OR ideal diode
@@ -610,7 +617,7 @@
 [c "C895" "100p" "TSENS_H" "GND"]
 [part "U28" "Comparator:LM393" "TLV7042DGKR temperature cut" "Package_SO:VSSOP-8_3x3mm_P0.65mm"
   #["8" "TEMP_3V" "4" "GND" "3" "TSENS_H" "2" "TREF_HOT" "1" "TEMP_OK" "5" "TREF_OPEN" "6" "TSENS" "7" "TEMP_OK"]]
-[r "R893" "47k" "TEMP_3V" "TEMP_OK"]
+[r "R893" "10k" "TEMP_3V" "TEMP_OK"]
 ;; Under 1.6 V U28's output lets go and would read "cool" (audit). U33 holds TEMP_OK low until TEMP_3V has been over 2.25 V for 0.2 s; valid from 1.1 V.
 [part "U33" "Power_Supervisor:TPS3839DBZ" "TLV803ZDBZR 2.25 V, open drain" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "TEMP_OK" "3" "TEMP_3V"]]
 ;; Q40 feeds SYS_EN's divider only while TEMP_OK is high. The latch's RUN goes in series with Q41 later.
@@ -618,8 +625,8 @@
 [r "R894" "220k" "VSYS_OR" "SYS_PU_G"]
 [r "R895" "100k" "SYS_PU_G" "SYS_PU_D"]
 [part "Q41" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP_G" "2" "GND" "3" "SYS_PU_D"]]
-[r "R927" "1M 1%" "TEMP_OK" "TEMP_G"]   ;; half of TEMP_OK: under 1.1 V, where U33 isn't specified, Q41 stays off
-[r "R928" "1M 1%" "TEMP_G" "GND"]
+[r "R927" "100k 1%" "TEMP_OK" "TEMP_G"]   ;; half of TEMP_OK: under 1.1 V, where U33 isn't specified, Q41 stays off
+[r "R928" "100k 1%" "TEMP_G" "GND"]   ;; gate at least 1.33 V when cool; 1 uA of gate leakage moves it by 0.05 V
 ;; Fan timer (SAFETY_LATCH.md), from +5V, so it only runs while the module can. A blocked fan twitches, so single pulses must not count:
 ;; each pulse puts a little charge on C900 and C906 (C896, D26), R897 drains it, and U31 holds U29 in reset only above 1.25 V, a steady 25-40 Hz or more.
 ;; Under that, Q14 goes high after 8192 clocks: 43 s, 40.3-50.8 s, plus up to 3 s for C900. 0.13-0.25 s later Q42 cuts SYS_EN. tools/fan_timer_model.rs
@@ -702,7 +709,7 @@
     "26" "RG_RXD0" "25" "RG_RXD1" "24" "RG_RXD2" "23" "RG_RXD3" "15" "RG_RXCTL" "27" "RG_RXC_S"
     "5" "T1_XI" "4" "T1_XO" "36" "T1_MDIO" "1" "T1_MDC" "3" "T1_RST" "2" "T1_INT"
     "12" "T1_TRD_P" "13" "T1_TRD_M" "8" "T1_WAKE" "10" "T1_INH"
-    "11" "+3V3" "7" "+3V3" "34" "+3V3" "22" "+3V3" "21" "T1_P21" "9" "T1_P21" "17" "GND" "18" "GND" "37" "GND"]]
+    "11" "+3V3" "7" "+3V3" "34" "T1_VIO" "22" "T1_VIO" "21" "T1_P21" "9" "T1_P21" "17" "GND" "18" "GND" "37" "GND"]]
 [r "R866" "2.49k 1%" "+3V3" "RG_RXD2"]
 [r "R867" "2.2k" "+3V3" "T1_MDIO"]
 [r "R868" "10k" "+3V3" "T1_INT"]
@@ -715,11 +722,15 @@
 [c "C873" "12p" "T1_XO" "GND"]
 [cfp "C874" "2.2u" C0603 "T1_P21" "GND"]
 [c "C875" "100n" "T1_P21" "GND"]
+;; U851's supply pins, TI table 6-1: C876 and C877 at VDDA (11), C880 at VSLEEP (7). VDDIO (34) and VDDMAC (22) share FB1: C878 and C879 at 22, C910 at 34.
 [c "C876" "470n" "+3V3" "GND"]
 [c "C877" "10n" "+3V3" "GND"]
-[c "C878" "470n" "+3V3" "GND"]
-[c "C879" "10n" "+3V3" "GND"]
 [c "C880" "100n" "+3V3" "GND"]
+[part "FB1" "Device:FerriteBead" "BLM18PG121SN1D 120R at 100 MHz, 2 A" "Inductor_SMD:L_0603_1608Metric" #["1" "+3V3" "2" "T1_VIO"]]
+[c "C878" "470n" "T1_VIO" "GND"]
+[c "C879" "10n" "T1_VIO" "GND"]
+[c "C910" "10n" "T1_VIO" "GND"]
+[flag "PF851" "T1_VIO"]
 ;; MDI (Table 9-1 values; topology per 9.2.1.1, verify vs SNLA389): 100n DC block -> CMC 200uH (DLW32MH201) ->
 ;; GH-10; 1k 1% each line to a common node, 4.7n to GND, 100k ESD shunt. No metal under the CMC.
 [c "C881" "100n 100V" "T1_TRD_P" "T1_MP"]
@@ -799,6 +810,93 @@
 [r "R822" "49.9R 1%" "SIOB_T" "GND"]
 [part "L812" "Device:L" "4.7uH (PoC)" "Inductor_SMD:L_0805_2012Metric" #["1" "COAXB" "2" "POCB"]]
 [part "L813" "Device:L" "100uH (PoC)" "Inductor_SMD:L_1210_3225Metric" #["1" "POCB" "2" "CAM_PWR"]]
+
+;; Resistors, capacitors and coils that set a limit, a time, a voltage or a current: reference, what it sets. Same form as hart's board.
+;; Data only, for whoever checks the values. "same" repeats the entry before it. R812 to R815 have no value yet, so they aren't here.
+[let sets-limit #[
+  #["R3" "POWER_EN level for the module"] #["R4" "same"] #["R1" "same"]
+  #["R10" "12 V converter's under-voltage start and stop, 10 V and 9 V"] #["R11" "same"]
+  #["R12" "12 V converter's frequency"]
+  #["C10" "its soft start"]
+  #["R13" "its output voltage, 12.0 V"] #["R14" "same"]
+  #["R15" "its loop"] #["C11" "same"] #["C12" "same"] #["R18" "same"] #["C28" "same"]
+  #["R16" "its current limit, 7 A"] #["C15" "same"]
+  #["L1" "its ripple and peak current"]
+  #["R17" "level of its power-good signal"] #["R870" "same"]
+  #["R852" "pack hold-off: off under 7.1 V, on over 7.5 V"] #["R853" "same"]
+  #["C850" "pack hold-off time, 1.7 to 3.9 s"]
+  #["C852" "keeps SYS_EN low until U23 works"]
+  #["R854" "module supply's overvoltage trip, 13.5 to 15.4 V"] #["R855" "same"]
+  #["R20" "SYS_EN level"] #["R21" "same"]
+  #["R858" "module supply's current limit, 7.1 to 9.0 A"]
+  #["R859" "module current reading"]
+  #["C853" "module supply's overcurrent delay, 2 ms"]
+  #["C854" "module supply's rise time"]
+  #["C40" "5 V soft start"]
+  #["R32" "5 V mode and current limit"] #["R33" "same"]
+  #["R34" "5 V output voltage"] #["R35" "same"]
+  #["L3" "5 V ripple and peak current"]
+  #["C50" "M.2 3.3 V soft start"]
+  #["R42" "M.2 3.3 V mode and current limit"] #["R43" "same"]
+  #["R44" "M.2 3.3 V output voltage"] #["R45" "same"]
+  #["L4" "M.2 3.3 V ripple and peak current"]
+  #["R51" "3.3 V output voltage"] #["R52" "same"]
+  #["L5" "3.3 V ripple and peak current"]
+  #["R840" "charge current limit, 2.31 to 2.89 A"]
+  #["R841" "charge overvoltage trip, 22.1 to 23.7 V"] #["R842" "same"]
+  #["R843" "charge switch off when nothing drives it"]
+  #["R847" "charge link, not fitted: charging off"]
+  #["R913" "wake link, not fitted: charging off"]
+  #["R848" "charge power-good level, 10.4 V"] #["R849" "same"]
+  #["C840" "charge voltage slope"]
+  #["C841" "charge overcurrent delay, 1.8 ms"]
+  #["R915" "\"pack plugged in\" level, and current if the contact sees pack voltage"] #["R916" "same"] #["R917" "same"]
+  #["R918" "how long charging lasts without a toggle from the module"] #["C907" "same"]
+  #["R919" "charging off when nothing drives it"] #["R920" "same"] #["R921" "same"] #["R922" "same"]
+  #["R923" "wake switch's gate level"] #["R924" "same"]
+  #["R914" "wake current, 20 mA at most"]
+  #["R925" "lets the pack's wake line fall between tries"]
+  #["R929" "HDQ current if the pack's GND opens"]
+  #["R838" "neck seat contact 1's level at nerv"]
+  #["R839" "neck seat contact 2's level at nerv, 1.65 V"]
+  #["L11" "48 V spike height and inrush"]
+  #["R912" "damping of L11: load-step peak under the breaker"]
+  #["R908" "48 V current limit 2.2 to 2.8 A and breaker 3.6 to 5.9 A"]
+  #["R903" "48 V under-voltage: off 30.2 to 32.7 V, on 31.6 to 36.2 V"] #["R904" "same"]
+  #["C902" "its filter"]
+  #["R905" "48 V overvoltage: off 61.4 to 68 V"] #["R906" "same"]
+  #["C903" "its filter"]
+  #["R907" "48 V switch's power limit, 21.8 W"]
+  #["C904" "48 V switch's fault time, and its reset time"]
+  #["C905" "48 V start-up slope"] #["R909" "same"]
+  #["R805" "CHUK_EN level at Q45"] #["R806" "same"]
+  #["C809" "CHUK_EN filter"]
+  #["R910" "Q46's gate level: 48 V off with an open wire"] #["R911" "same"]
+  #["R883" "latch supply from 48 V, 3.0 V before the diode"] #["R884" "same"]
+  #["R882" "current into the latch supply"]
+  #["C886" "latch supply's bridge over a gap"]
+  #["R885" "pack voltage where the latch supply starts"] #["R886" "same"]
+  #["C890" "how long the latch remembers without supply, about 18 s"]
+  #["R887" "temperature reading"]
+  #["R888" "temperature cut, 58.7 to 61.5 C, and open-sensor level"] #["R889" "same"] #["R890" "same"]
+  #["R891" "temperature cut's restart, 48 to 50.5 C"] #["R892" "same"]
+  #["C894" "temperature cut's filters"] #["C895" "same"]
+  #["R893" "temperature cut's output level"]
+  #["R894" "Q40 off when hot or without supply"] #["R895" "same"]
+  #["R927" "Q41 off while the temperature chip's supply is too low"] #["R928" "same"]
+  #["R896" "fan-turning detector's lowest speed, 750 to 1,200 rpm"] #["C896" "same"] #["R897" "same"] #["C900" "same"] #["R898" "same"] #["R902" "same"]
+  #["C906" "fan timer's reset at power-up"] #["R926" "same"]
+  #["R899" "fan timer, 40.4 to 52.7 s"] #["R900" "same"] #["C897" "same"]
+  #["R901" "fan cut's delay and filter"] #["C899" "same"]
+  #["R837" "ESTOP current if the neck GND opens"]
+  #["R836" "ESTOP off when nothing drives it"] #["R873" "same"]
+  #["R872" "how long ESTOP stays at run without a toggle"] #["C884" "same"]
+  #["R816" "cameras off when nothing drives them"]
+  #["C820" "camera supply's rise time"]
+  #["R818" "privacy LED's current"]
+  #["R819" "privacy LED read-back level"] #["R820" "same"]
+  #["R120" "fan speed setting when nothing drives it"]
+]]
 
 ;; ======================================================================= mechanical
 ;; 85 x 56 standard (../STANDARD.md): 4x M3 at (3.5,3.5) (81.5,3.5) (3.5,52.5) (81.5,52.5), pads to GND.
@@ -1615,6 +1713,10 @@
 [EcadPlace "U33" -176.00 -120.00 0.0]
 [EcadPlace "R912" -30.00 -190.00 0.0]
 [EcadPlace "J12" -65.00 -190.00 0.0]
+[EcadPlace "R929" -65.00 -205.00 0.0]
+[EcadPlace "FB1" -45.00 -205.00 0.0]
+[EcadPlace "C910" -40.00 -205.00 0.0]
+[EcadPlace "D33" -58.00 -205.00 0.0]
 [EcadPlace "J13" -100.00 -190.00 0.0]
 [EcadPlace "R915" -30.00 -215.00 0.0]
 [EcadPlace "R916" -44.00 -215.00 0.0]
@@ -1703,7 +1805,7 @@
 [EcadPlace "L1" 19.70 32.14 270.0]
 [EcadPlace "L3" 27.66 38.77 90.0]
 [EcadPlaceBack "L4" 37.53 15.20 270.0]
-[EcadPlaceBack "L5" 3.00 48.40 0.0]
+[EcadPlace "L5" -50.00 -205.00 0.0]   ;; parked: the 2.2 uH part is larger than the old one, U8's area is laid out again
 [EcadPlace "L810" 1.74 15.28 270.0]
 [EcadPlaceBack "L811" 11.60 18.10 0.0]
 [EcadPlaceBack "L812" 35.72 1.35 0.0]

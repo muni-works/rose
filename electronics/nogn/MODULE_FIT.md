@@ -177,22 +177,24 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
 
 | Board plug | Contacts | Goes to |
 |---|---|---|
-| Neck power, 2.00 mm, 8-way, **rating unconfirmed** | in order: 48 V, 48 V, 48 V, empty, GND, GND, GND, SEAT2 | 12-way Micro-Fit, 43020-1201 preferred |
-| Neck signals, 1.50 mm, 12-way or smaller | CAN, `CHUK_EN`, ESTOP, SEAT1, T1, grounds | the same Micro-Fit |
+| Neck power, 2.00 mm, 8-way, **rating unconfirmed** | in order: 48 V, 48 V, empty, empty, empty, GND, GND, SEAT2 | 12-way Micro-Fit, 43020-1201 preferred |
+| Neck signals, 1.50 mm, 12-way or smaller | CANH, CANL, `CHUK_EN`, ESTOP, SEAT1, T1_P, T1_N | the same Micro-Fit |
 | Battery, 2.00 mm, 10-way | 4 × VBAT, 4 × GND, HDQ, "plugged in" | pack plug, hart is choosing (Molex Ultra-Fit is the candidate) |
 | Charge, 2.00 mm, 4-way | 3 × charge, 1 × GND | the same pack plug |
 
 - **Place of the neck plug on the mini (skul, from the drawing, not built):** upright beside the yaw motor on the −y side, 19.5 × 10 mm, mated pair 35 mm long at z 57 to 92. The head's half is held on the spine, gryp's half is pushed on from below. 1.3 mm is spare in thickness and 1.0 mm in width. Molex's drawing has to show how far the latch sticks out.
-- **One place works for both heads (skul): the neck wires leave over the y 56 edge at x 69 to 78.** On the mini the battery leads leave over the top end, x 85, at y 0 to 28; the pro's aren't fixed. hart ends the pack box 5 mm earlier, so 67 mm² is free there (skul). Ordinary wire needs about 95 mm², so **the mini needs thin-wall wire**, see the next point. gryp still has to check the path past the turn motor. **So the connector places aren't final.**
-- **Neck wire: SAE AS22759/32, 7 × 20 AWG and 10 × 24 AWG.** Diameters 1.27 ± 0.05 and 0.94 ± 0.05 mm (maker's sheet). At the largest size that needs about 39 mm² on skul's basis [C].
-  - **22 AWG of this type is too thin for the board plug:** it is 1.09 mm, and the 2.00 mm Pico-Lock contact 205342 takes 1.20 to 1.50 mm insulation. 20 AWG is inside that range, but Molex's hand-tool sheet recommends 1.40 to 1.50 mm for the best crimps. So a crimp pull test comes first. A 1.5 mm wire would also fit, at about 45 mm².
+- **One place works for both heads (skul): the neck wires leave over the y 56 edge at x 69 to 78.** On the mini the battery leads leave over the top end, x 85, at y 0 to 28; the pro's aren't fixed. hart ends the pack box 5 mm earlier, so 67 mm² is free there (skul). Ordinary wire needs about 95 mm², so **the mini needs thin-wall wire**, see the next point. gryp modelled the path under the yaw motor and out through the neck hole with a 20 mm bend: it fits, not tested.
+- **12 wires, one for each contact of the neck plug.** An earlier count of 17 had three wires each way for power and three extra grounds, which would need splices. Two wires each way are enough: 1.5 A each, 3 A if one fails, against 5 A for the Micro-Fit. The board plug's hot rating is still open.
+- **Neck wire: SAE AS22759/32, 5 × 20 AWG (48 V, GND, SEAT2) and 7 × 24 AWG.** Diameters 1.27 ± 0.05 and 0.94 ± 0.05 mm (maker's sheet). At the largest size that needs about 27 mm² on skul's basis [C].
+  - **22 AWG of this type is too thin for the board plug:** it is 1.09 mm, and the 2.00 mm Pico-Lock contact 205342 takes 1.20 to 1.50 mm insulation. 20 AWG is inside that range, but Molex's hand-tool sheet recommends 1.40 to 1.50 mm for the best crimps. So a crimp pull test comes first. A 1.5 mm wire would also fit.
   - The 1.50 mm contact 504052-0098 takes 24 to 28 AWG and 0.8 to 1.1 mm. The Micro-Fit contact 43030-0001 takes 20 to 24 AWG and up to 1.85 mm. Both from sellers' listings.
-  - **Heat [C]:** 3 A shared by three wires each way gives about 3 °C in the bundle. All 3 A in one wire each way gives about 8 °C. Still air assumed; the wire is rated 150 °C. The contacts' hot rating is still open.
+  - **Heat [C]:** 3 A shared by two wires each way gives about 4 °C in the bundle. All 3 A in one wire each way gives about 8 °C. Still air assumed; the wire is rated 150 °C. The contacts' hot rating is still open.
 - **The fan is fixed in the shell on both heads,** so it needs a small plug that can be reached while the shell goes on. Its speed wire may see at most 6 V and 5 mA (Sunon's general catalogue); ours is pulled up to 1.8 V.
 - **SEAT2 runs through the power plug to `R839`, 10 kΩ to GND.** nerv's hardware accepts 1.50 to 1.90 V, and 10 kΩ gives 1.65 V. A loose plug or broken wire reads 3.3 V and a short to GND reads 0 V. Either one switches off ports 5 and 6 without firmware. Agreed with nerv; calculated, not bench tested.
 - **"48 V good" in the heartbeat: 1 = good, 0 = gone.** nerv also treats 100 ms without a valid heartbeat as gone. On this board, module pin 127 is the other way round: low = good, high = gone.
 - **nerv's port 5:** 51.6 V steady; design for 60 V. Short peak not calculated: assume up to 100 V for a few µs. See the next section.
 - **Charging: wake, then ask, with retries.** A sleeping pack wakes only on a rising edge on its charge contact, after that line was under 0.5 V for about 0.5 s (hart). So it can't reply first, and holding the voltage on doesn't wake it a second time:
+  **Data line:** if the pack's GND contact opens, the head's ground rises by up to the pack voltage. `R929`, 1 kΩ, and `D33` keep that current, about 13 mA, away from the module.
   1. The 10-way's "plugged in" contact is low (tied to GND in the lead, pulled up on the board). Then the wake current is allowed: 1 kΩ from the 12 to 20 V charge supply, 20 mA at most. 5 V isn't enough through 1 kΩ, so there is no charging from 5 V.
   2. **A valid HDQ reply: full charge within 0.5 s.** An empty pack goes dark after 10 s otherwise.
   3. No reply within 2 s: off, a 10 kΩ bleed takes the line under 0.5 V for 0.6 s, and the next try starts.
@@ -245,7 +247,8 @@ Assumed: 100 V at the plug for a few µs, on top of 51.6 V. nerv will send the r
 | The same, and the coil saturates 20 % early | **87 V** |
 
 - From sellers' listings **[S]**, not from the makers' sheets: the clamp's 87.1 V at 57.5 A ([Digi-Key](https://www.digikey.co.uk/en/products/detail/littelfuse-inc/5-0SMDJ54A/2024340)), the coil's 15.5 A saturation ([Farnell](https://uk.farnell.com/coilcraft/xal1010-153med/inductor-15uh-13-8a-20-9mhz-reel/dp/2298060)).
-- The coil is about 10 × 11 × 10 mm, so it can't sit under the module. Its place is open.
+- The coil is about 10 × 11 × 10 mm, so it can't sit under the module. **Its place comes before anything else in the placement (coordinator): the lower end, x 0, module side, with the module about 3.5 mm nearer x 85** (skul, from the drawings). There are 10 mm of height there on both heads, 14 mm on the mini between y 8 and 48. The coil is up to 10 mm tall, so the pro has no spare height yet. Heatsink and fan have to move with the module; skul hasn't checked that. On the back the mini has 3.4 mm at most. A flatter Bourns SRP1265A-150M (13.5 × 12.5 × 6.2 mm, 12.5 A, sellers' listings) gives 85 to 89 V in the same simulation.
+- **Coming back after a trip:** nerv drops `CHUK_EN` and raises it again, twice at most. It has to stay low for 100 ms or more: `U32`'s timer needs up to 35 ms to empty.
 - **`R912`, 4.7 Ω across the coil, is needed.** Without it a 15 to 76 W load step at 37 V rings up to 6.3 A and trips the switch. With it: 3.1 A, against 3.6 A for the breaker.
 - With the switch on, `VWIDE`'s capacitors hold the voltage down, so the controller's gate pin stays at 74 V or less (limit 100 V).
 
@@ -347,7 +350,7 @@ Not designed. The plan:
 - **This is enough on its own.** Both the 48 V feed and the pack come through this board. What stays live after the cut is well under 1 W, apart from the pack's charging path, which is off.
 - **The neck motors drop too:** with the module unpowered, ESTOP goes high, and nerv is adding a hardware cut on that signal.
 - **ESTOP is to stay at "run" only while the module toggles a signal.** A stuck level, high or low, reads as stop within 100 ms (nerv's proposal). The wire to nerv doesn't change.
-- **The same software task sends the CAN heartbeat:** every 10 ms, with a session number and a counter. nerv cuts the neck motors after 100 ms without a new count.
+- **The CAN heartbeat, being changed:** nerv wants to act after 50 ms of silence, because the robot only sits down safely if that starts within 0.1 s. Software on the module can't guarantee that. So a small microcontroller on this board is to send it every 10 ms, with the time since the module last reported (coordinator: not held up by the main load). Not drawn. NVIDIA's guide for the Orin's own small processor (SPE, r36.4) doesn't list CAN as supported. **`ESTOP_TOG` and `CHG_TOG` have the same weakness:** a gap in the module's software longer than about 50 ms sets ESTOP to stop.
 - **Fan, software first (skul):** no speed signal for 2 s means lowest mode and one restart try. If that fails, a clean shutdown starts 5 s later, with the controlled stop sent to nerv first.
 - **Fan, hardware backup:** a detector cuts the head after about 20 s without a speed signal. That covers a hung module, and leaves time for the software steps. The mini has about a minute. The 20 s is a proposal.
 - **Fan supply:** skul's pick for the mini, not approved yet, needs an adjustable supply and no PWM. From our 5 V a small linear regulator can give about 3.5 to 4.8 V.

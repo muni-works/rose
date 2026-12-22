@@ -37,3 +37,7 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 19 | Latch memory with 48 V and pack gone | 18 s | over 1 s, under 60 s, cold and hot |
 | 20 | Both fans blocked by hand for 5 min: pulses on the speed wire | short bursts | off after 40 to 54 s anyway |
 | 21 | `U26`: output against input while 48 V is unplugged, with and without a pack, at 0 and 25 °C | under 0.3 V | never over 0.3 V |
+| 22 | Longest gap between heartbeats: full load, a program restart, CAN errors, bus-off | 10 to 12 ms | never over 30 ms |
+| 23 | Longest gap in the module's own reports, same conditions | not known | sets the limit for "main computer is slow" |
+| 24 | Neck contacts with 20 AWG, 1.27 mm wire: crimp pull test | in Molex's range, under the recommended size | Molex's pull force |
+| 25 | Module temperature with the fan stopped, highest load, until the cut | not calculated; the module also protects itself | under NVIDIA's limit |
