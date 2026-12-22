@@ -11,6 +11,10 @@
 
 **Above that:** not covered. Which way the limit fails then has to be shown with the chosen parts. Off is the aim, not proven.
 
+**Agreed by hart (2026-12-22, `HEAD_LFP.md` 6b):** 39 W through and 45 W off, slow step 0.26 A minus 2.6 mA per volt, steady 0.1 A for filling, `SEAT1` at 2.25 V on the desk base. hart's part only pulls `SEAT1` to 0 V for gas, doesn't load it otherwise, and reads gas under 0.5 V. **Open:** gryp (clutch check under 39 W with a hot motor), nerv (jumps of port 6, and both switches shorted: then only nerv's port protection is left).
+
+**No more refining on paper.** The limit can be drawn once the audit has read it. **The brake contact isn't drawn before the braking test on a motor.** No powered nod near people for now.
+
 ## The chain
 
 `port 6 pad → neck motors' switch → turn motor` and from there `→ shunt → switch A → switch B → nod motor`
@@ -21,7 +25,7 @@
 
 ## Limit, for the cell above the motor
 
-**Fast step (hart, nerv, gryp, 2026-12-22, replaces "about 1.25 A"):** 45 W at most with tolerance, both switches open within 0.3 ms, latches, clears both memories, turns on the discharge resistor. 40 W have to get through for 0.5 s.
+**Fast step (hart, nerv, gryp, 2026-12-22, replaces "about 1.25 A"):** 45 W at most with tolerance, both switches open within 0.3 ms, latches, clears both memories, turns on the discharge resistor. 39 W have to get through for 0.5 s (first 40).
 
 **Can that be built? 0.3 ms yes, 40 to 45 W only just.** By hand **[C]**, no parts chosen:
 - **The threshold is a straight line,** 1.84 A minus 19.6 mA per volt: 1.13 A at 36 V, 0.90 at 48, 0.71 at 57.6. A line isn't a constant power. Between 36 and 57.6 V that alone uses up 5 % of the room.
@@ -30,7 +34,7 @@
 | Must let through | Tolerance left | |
 |---|---|---|
 | 40 W | ± 3.2 % | shunt 0.5 %, resistors 0.1 %, reference 0.2 %, all warm and aged. Possible, no reserve |
-| **39 W,** the nod itself | **± 4.4 %** | **my proposal** |
+| **39 W,** the nod itself | **± 4.4 %** | **agreed with hart** |
 | 38 W | ± 5.7 % | ordinary good parts |
 
 - **Above 57.6 V it allows less** (32 W at 70 V, nothing at 94), so it fails to "off".
