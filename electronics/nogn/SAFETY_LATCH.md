@@ -195,7 +195,7 @@ The coordinator chose a microcontroller over the TPLD1202 on 2026-12-22, separat
 | | Current at rest, 25 °C max | 85 °C max | Stops at | Memory at 85 °C **[C]** |
 |---|---|---|---|---|
 | STM32G031, Stop 1 | 16 µA | 120 µA | 2.08 V | 0.4 s |
-| MSPM0L1306, standby with its timer | 1.7 µA | 12 µA | 1.61 V | 6 s |
+| MSPM0L1306, standby with its timer | 1.7 µA | 6.2 µA | 1.61 V | 13 s |
 
 From the makers' sheets, with `C890` at 70 µF real (estimate) from 2.8 V, without the short wake-ups. The memory has to last over 1 s. **Its watchdog is started by the program, not by a setting,** so a chip that hangs before that has no watchdog. The run path covers this: no wave, no power.
 
