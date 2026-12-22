@@ -35,9 +35,9 @@
     "176" "GND" "177" "GND" "19" "GND" "2" "GND" "20" "GND" "200" "GND"
     "201" "GND" "208" "FAN_TACH" "214" "FORCE_REC" "231" "GND" "237" "POWER_EN" "241" "GND"
     "242" "GND" "243" "GND" "244" "GND" "245" "GND" "246" "GND" "247" "GND"
-    "248" "GND" "249" "GND" "25" "GND" "250" "GND" "251" "+5V_MOD" "252" "+5V_MOD"
-    "253" "+5V_MOD" "254" "+5V_MOD" "255" "+5V_MOD" "256" "+5V_MOD" "257" "+5V_MOD" "258" "+5V_MOD"
-    "259" "+5V_MOD" "26" "GND" "260" "+5V_MOD" "31" "GND" "32" "GND" "37" "GND"
+    "248" "GND" "249" "GND" "25" "GND" "250" "GND" "251" "VMOD" "252" "VMOD"
+    "253" "VMOD" "254" "VMOD" "255" "VMOD" "256" "VMOD" "257" "VMOD" "258" "VMOD"
+    "259" "VMOD" "26" "GND" "260" "VMOD" "31" "GND" "32" "GND" "37" "GND"
     "38" "GND" "43" "GND" "44" "GND" "49" "GND" "50" "GND" "55" "GND"
     "56" "GND" "61" "GND" "62" "GND" "67" "GND" "68" "GND" "7" "GND"
     "73" "GND" "74" "GND" "79" "GND" "8" "GND" "80" "GND" "85" "GND"
@@ -49,7 +49,7 @@
     "140" "PCIE_TX1_N" "142" "PCIE_TX1_P" "148" "PCIE_TX2_N" "149" "PCIE_RX2_N" "150" "PCIE_TX2_P" "151" "PCIE_RX2_P"
     "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
     "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_RUN_1V8"
-    "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "127" "PWR_HOLD" "128" "PD_IRQ"
+    "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "128" "PD_IRQ"
     "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "228" "CHG_ON_1V8" "230" "CHG_PG_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
     "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "118" "CAM_FSYNC_1V8" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8"]]
@@ -57,22 +57,13 @@
 [part "J1" "Connector_Generic:Conn_01x02" "force recovery (short to enter)" "Connector_PinHeader_1.27mm:PinHeader_1x02_P1.27mm_Vertical"
   #["1" "FORCE_REC" "2" "GND"]]
 [flag "PF1" "GND"]
-[flag "PF2" "+5V_MOD"]
+[flag "PF2" "VMOD"]
 
-;; wake: module 5 V up (pack on, USB-C PD or chuk 48 V, after U23's delay) OR the 12 V buck up (DOCK_PGOOD) OR module hold -> POWER_EN
-[part "D1" "Device:D_Schottky" "BAT54" D123
-  #["2" "VSYS_OK" "1" "POWER_EN"]]
-[r "R3" "16.9k" "+5V_MOD" "VSYS_OK"]   ;; from the module's 5 V, not VSYS_OR: no wake until U23 has let U5 start
-[r "R4" "39k" "VSYS_OK" "GND"]   ;; 5.0 V -> 3.5 V
-[part "D2" "Device:D_Schottky" "BAT54" D123
-  #["2" "DOCK_PGOOD" "1" "POWER_EN"]]
-[part "D3" "Device:D_Schottky" "BAT54" D123
-  #["2" "PWR_HOLD3" "1" "POWER_EN"]]
-[part "U2" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 PWR_HOLD 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
-  #["1" "+1V8" "2" "PWR_HOLD" "3" "GND" "4" "PWR_HOLD3" "5" "+3V3"]]
-[r "R2" "100k" "PWR_HOLD" "GND"]
-[c "C1" "100n" "+1V8" "GND"]
-[c "C2" "100n" "+3V3" "GND"]
+;; POWER_EN: the module starts once U24's output is fully up. U24's PG (open drain) holds POWER_EN low until then, as NVIDIA
+;; asks (DG-10931 6.1). R3/R4 with R1 and the module's own 100k: 2.5 V at 8 V in, 4.0 V at 12.6 V. The module's threshold isn't in the
+;; design guide: check it in the data sheet. SHUTDOWN_REQ* and the latch will also pull POWER_EN low (SAFETY_LATCH.md, not here yet).
+[r "R3" "22k 1%" "VMOD" "POWER_EN"]
+[r "R4" "13k 1%" "POWER_EN" "GND"]
 
 ;; ======================================================================= wide buck 9-58 V -> 12 V, LM5145
 ;; SNVSAI4B: fsw 300 kHz (Eq 3: RRT = 1e4/300 = 33.2k); UVLO on 10 V / off 9 V (Eq 1-2: RUV1 = 1 V/10 uA
@@ -145,28 +136,34 @@
 [c "C852" "470n 10V" "SYS_EN" "GND"]   ;; covers U23's first 2 ms, before TI guarantees its output (audit)
 [c "C851" "100n 25V" "VSYS_OR" "GND"]
 ;; TPS56C215 (SLVSD05): VREF 0.6 V; MODE RM_H 82k / RM_L 51k = DCM, ILIM, 800 kHz (Table 6-3);
-;; EN: one net for all three, held low by U23; SS 22n. +5V_MOD feeds VDD_IN (5 V: safe for Nano and NX).
-[part "U5" "nxhat:TPS56C215" "TPS56C215RNNR 5V0 VDD_IN" "Package_DFN_QFN:Texas_RNN0018A"
-  #["2" "VSYS_OR" "11" "VSYS_OR" "15" "SYS_EN" "14" "M5_SS" "18" "M5_MODE" "13" "M5_FB" "12" "GND"
-    "1" "M5_BOOT" "6" "M5_SW" "7" "M5_SW" "17" "M5_VREG" "16" "M5_PG" "3" "GND" "4" "GND" "5" "GND" "8" "GND" "9" "GND" "10" "GND"]]
+;; EN: one net for all three, held low by U23; SS 22n.
+;; Module supply (MODULE_FIT.md): VSYS_OR -> U24 -> L10 -> VMOD, 9-12.6 V. Orin NX/Nano only, no 5 V-only modules.
+;; U24 TPS25983 (SLVSHH5C), circuit breaker. No reverse blocking FET on purpose: NVIDIA doesn't want reverse current blocked.
+;; OVLO R854/R855: 1 + 113/10 = 12.3, so trips at 13.5-15.4 V (VOV(R) 1.10-1.25 V). V12 must stay under 13.5 V.
+;; EN: SYS_EN, shared with U6 and U7. ILIM 182R: 7.1-9.0 A. ITIMER 4.7n: about 2 ms.
+;; dVdt 10n: 0.46 V/ms (Eq 4), about 27 ms to 12.6 V, 70 mA into 144 uF. RETRY_DLY to GND: latches off after a fault.
+[part "U24" "nxhat:TPS25983" "TPS259830ONRGER" "nxhat:Texas_RGE0024M_VQFN-24_4x4mm_P0.5mm_2EP"
+  #["1" "VSYS_OR" "2" "VSYS_OR" "3" "VSYS_OR" "16" "VSYS_OR" "25" "VSYS_OR" "4" "GND" "5" "GND" "14" "GND" "26" "GND"
+    "17" "VMOD_SW" "18" "VMOD_SW" "19" "VMOD_SW" "20" "VMOD_SW" "21" "VMOD_SW" "22" "VMOD_SW" "23" "VMOD_SW" "24" "VMOD_SW"
+    "6" "SYS_EN" "7" "MOD_ITMR" "8" "MOD_ILIM" "9" "MOD_IMON" "10" "GND" "11" "GND" "12" "MOD_OVLO" "13" "POWER_EN" "15" "MOD_DVDT"]]
+[r "R854" "113k 0.1%" "VSYS_OR" "MOD_OVLO"]
+[r "R855" "10k 0.1%" "MOD_OVLO" "GND"]
 [r "R20" "100k" "VSYS_OR" "SYS_EN"]
-[r "R21" "22k" "SYS_EN" "GND"]   ;; 12.6 V -> 2.3 V plus the three pins' pull-ups; EN abs max 6.5 V
-[c "C30" "22n" "M5_SS" "GND"]
-[r "R22" "82k" "M5_VREG" "M5_MODE"]
-[r "R23" "51k" "M5_MODE" "GND"]
-[cfp "C31" "4.7u" C0603 "M5_VREG" "GND"]
-[c "C32" "100n" "M5_BOOT" "M5_SW"]
-[r "R24" "73.2k" "+5V_MOD" "M5_FB"]
-[r "R25" "10k" "M5_FB" "GND"]
-[r "R26" "100k" "+5V_MOD" "M5_PG"]
-[part "L2" "Device:L" "1.5u 12A (XAL6030-152 class)" "Inductor_SMD:L_Coilcraft_XAL6030-XXX"
-  #["1" "M5_SW" "2" "+5V_MOD"]]
-[cfp "C33" "10u 25V" C1206 "VSYS_OR" "GND"]
-[cfp "C34" "10u 25V" C1206 "VSYS_OR" "GND"]
-[cfp "C35" "47u 10V" C1210 "+5V_MOD" "GND"]
-[cfp "C36" "47u 10V" C1210 "+5V_MOD" "GND"]
-[cfp "C37" "47u 10V" C1210 "+5V_MOD" "GND"]
-
+[r "R21" "22k" "SYS_EN" "GND"]   ;; 12.6 V -> 2.3 V plus the converters' own pull-ups; EN abs max 6.5 V (U6, U7) and 7 V (U24)
+[r "R858" "182R 1%" "MOD_ILIM" "GND"]
+[r "R859" "1k 1%" "MOD_IMON" "GND"]
+[c "C853" "4.7n" "MOD_ITMR" "GND"]
+[c "C854" "10n 50V" "MOD_DVDT" "GND"]
+[cfp "C855" "1u 50V" C0603 "VSYS_OR" "GND"]   ;; at U24's IN
+[part "D20" "Device:D_Schottky" "40 V 5 A Schottky (B540C class, PN open)" "Diode_SMD:D_SMC" #["1" "VMOD_SW" "2" "GND"]]   ;; carries L10's current when U24 opens
+[part "L10" "Device:L" "3.3u XAL7030-332" "Inductor_SMD:L_Coilcraft_XAL7030-332" #["1" "VMOD_SW" "2" "VMOD"]]
+[cfp "C856" "22u 25V X5R" C1210 "VMOD" "GND"]
+[cfp "C857" "22u 25V X5R" C1210 "VMOD" "GND"]
+[part "C858" "Device:C_Polarized" "100u 25V polymer, 20-40 mR (PN open)" "Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D" #["1" "VMOD" "2" "GND"]]
+[c "C859" "100n 50V" "VMOD" "GND"]
+[part "D21" "nxhat:TVS2200" "TVS1400DRVR" "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"
+  #["4" "VMOD" "5" "VMOD" "6" "VMOD" "1" "GND" "2" "GND" "3" "GND" "7" "GND"]]   ;; same pins as TVS2200. 19.3 V max at 35 A, 125 C
+[flag "PF18" "VMOD_SW"]
 [part "U6" "nxhat:TPS56C215" "TPS56C215RNNR 5V0 periph" "Package_DFN_QFN:Texas_RNN0018A"
   #["2" "VSYS_OR" "11" "VSYS_OR" "15" "SYS_EN" "14" "P5_SS" "18" "P5_MODE" "13" "P5_FB" "12" "GND"
     "1" "P5_BOOT" "6" "P5_SW" "7" "P5_SW" "17" "P5_VREG" "16" "P5_PG" "3" "GND" "4" "GND" "5" "GND" "8" "GND" "9" "GND" "10" "GND"]]
@@ -687,33 +684,11 @@
 [EcadPour "GND" "In4.Cu"]
 ;; power copper, module 5 V stage (POWER_COPPER.md)
 [EcadClass "PWR8" 0.5 0.15 0.45 0.2]
-[EcadInClass "+5V_MOD" "PWR8"]
-[EcadInClass "M5_SW" "PWR8"]
-[EcadPourRect "M5_SW" "B.Cu" 3.00 21.40 8.70 26.90 3.0]
-[EcadPourRect "+5V_MOD" "B.Cu" 1.80 17.00 9.00 20.60 4.0]
-[EcadPourRect "+5V_MOD" "F.Cu" 2.00 13.20 20.00 19.30 3.0]
-[EcadPourRect "+5V_MOD" "F.Cu" 8.50 5.00 11.60 13.20 4.0]
-[EcadVia 2.80 17.50 0.45 0.20 "+5V_MOD"]
-[EcadVia 3.60 17.50 0.45 0.20 "+5V_MOD"]
-[EcadVia 4.40 17.50 0.45 0.20 "+5V_MOD"]
-[EcadVia 5.20 17.50 0.45 0.20 "+5V_MOD"]
-[EcadVia 6.00 17.50 0.45 0.20 "+5V_MOD"]
-[EcadVia 6.80 17.50 0.45 0.20 "+5V_MOD"]
-[EcadVia 2.80 18.30 0.45 0.20 "+5V_MOD"]
-[EcadVia 3.60 18.30 0.45 0.20 "+5V_MOD"]
-[EcadVia 4.40 18.30 0.45 0.20 "+5V_MOD"]
-[EcadVia 5.20 18.30 0.45 0.20 "+5V_MOD"]
-[EcadVia 6.00 18.30 0.45 0.20 "+5V_MOD"]
-[EcadVia 6.80 18.30 0.45 0.20 "+5V_MOD"]
-[EcadVia 2.80 19.10 0.45 0.20 "+5V_MOD"]
-[EcadVia 3.60 19.10 0.45 0.20 "+5V_MOD"]
-[EcadVia 4.40 19.10 0.45 0.20 "+5V_MOD"]
-[EcadVia 5.20 19.10 0.45 0.20 "+5V_MOD"]
-[EcadVia 6.00 19.10 0.45 0.20 "+5V_MOD"]
-[EcadVia 6.80 19.10 0.45 0.20 "+5V_MOD"]
 ;; power copper, sketch 3: 48 V (3 A), 12 V buck, OR-ing, 5 V periph, M.2 3.3 V, charge path, pack
 [EcadClass "PWR5" 0.3 0.13 0.45 0.2]
 [EcadInClass "V12" "PWR5"]
+[EcadInClass "VMOD" "PWR8"]
+[EcadInClass "VMOD_SW" "PWR8"]
 [EcadInClass "VSYS_OR" "PWR5"]
 [EcadInClass "WB_SW" "PWR5"]
 [EcadInClass "VBAT" "PWR5"]
@@ -1284,8 +1259,6 @@
 [EcadVia 42.45 19.67 0.45 0.20 "GND"]
 [EcadVia 43.05 19.97 0.45 0.20 "GND"]
 [EcadVia 41.91 19.82 0.45 0.20 "GND"]
-[EcadPlace "C1" 57.53 1.37 0.0]
-[EcadPlace "C2" 59.93 1.37 0.0]
 [EcadPlaceBack "C10" 37.10 32.10 0.0]
 [EcadPlaceBack "C11" 37.10 29.10 0.0]
 [EcadPlaceBack "C12" 37.10 31.10 0.0]
@@ -1305,14 +1278,6 @@
 [EcadPlace "C26" 31.25 53.50 0.0]
 [EcadPlaceBack "C27" 12.40 34.83 0.0]
 [EcadPlaceBack "C28" 38.68 28.60 270.0]
-[EcadPlaceBack "C30" 2.40 27.30 0.0]
-[EcadPlace "C31" 1.85 21.20 270.0]
-[EcadPlace "C32" 1.50 24.55 270.0]
-[EcadPlaceBack "C33" 11.50 26.90 0.0]
-[EcadPlaceBack "C34" 10.88 22.51 270.0]
-[EcadPlace "C35" 10.20 17.70 0.0]
-[EcadPlace "C36" 14.90 17.70 0.0]
-[EcadPlace "C37" 19.60 17.70 0.0]
 [EcadPlaceBack "C40" 27.00 43.10 0.0]
 [EcadPlace "C41" 29.32 50.74 0.0]
 [EcadPlace "C42" 23.50 42.40 270.0]
@@ -1429,9 +1394,6 @@
 [EcadPlace "C881" 55.50 44.10 0.0]
 [EcadPlace "C882" 54.65 42.29 270.0]
 [EcadPlace "C883" 47.75 40.50 270.0]
-[EcadPlaceBack "D1" 44.17 12.87 0.0]
-[EcadPlaceBack "D2" 46.00 8.65 270.0]
-[EcadPlace "D3" 49.83 2.58 0.0]
 [EcadPlace "D12" 15.30 39.04 0.0]
 [EcadPlace "D17" 17.51 50.80 270.0]
 [EcadPlaceBack "D808" 40.97 28.01 270.0]
@@ -1444,6 +1406,21 @@
 [EcadPlace "C850" -168.00 -10.00 0.0]
 [EcadPlace "C851" -174.00 -10.00 0.0]
 [EcadPlace "C852" -180.00 -10.00 0.0]
+[EcadPlace "U24" -20.00 -30.00 0.0]
+[EcadPlace "R854" -32.00 -30.00 0.0]
+[EcadPlace "R855" -44.00 -30.00 0.0]
+[EcadPlace "R858" -80.00 -30.00 0.0]
+[EcadPlace "R859" -92.00 -30.00 0.0]
+[EcadPlace "C853" -104.00 -30.00 0.0]
+[EcadPlace "C854" -116.00 -30.00 0.0]
+[EcadPlace "C855" -128.00 -30.00 0.0]
+[EcadPlace "D20" -140.00 -30.00 0.0]
+[EcadPlace "L10" -152.00 -30.00 0.0]
+[EcadPlace "C856" -20.00 -45.00 0.0]
+[EcadPlace "C857" -32.00 -45.00 0.0]
+[EcadPlace "C858" -44.00 -45.00 0.0]
+[EcadPlace "C859" -56.00 -45.00 0.0]
+[EcadPlace "D21" -68.00 -45.00 0.0]
 [EcadPlace "R840" -26.00 -10.00 0.0]
 [EcadPlace "R841" -32.00 -10.00 0.0]
 [EcadPlace "R842" -38.00 -10.00 0.0]
@@ -1479,7 +1456,6 @@
 [EcadPlaceBack "J810" 41.39 3.00 0.0]
 [EcadPlaceBack "J811" 41.65 8.44 0.0]
 [EcadPlace "L1" 19.70 32.14 270.0]
-[EcadPlaceBack "L2" 5.20 20.86 270.0]
 [EcadPlace "L3" 27.66 38.77 90.0]
 [EcadPlaceBack "L4" 37.53 15.20 270.0]
 [EcadPlaceBack "L5" 3.00 48.40 0.0]
@@ -1499,7 +1475,6 @@
 [EcadPlace "Q790" 25.88 52.00 0.0]
 [EcadPlace "Q800" 46.18 32.52 0.0]
 [EcadPlaceBack "R1" 6.61 8.40 270.0]
-[EcadPlace "R2" 60.46 3.03 0.0]
 [EcadPlaceBack "R3" 39.96 19.70 0.0]
 [EcadPlace "R4" 36.67 20.99 270.0]
 [EcadPlaceBack "R10" 34.90 35.60 0.0]
@@ -1513,11 +1488,6 @@
 [EcadPlaceBack "R18" 38.68 30.50 270.0]
 [EcadPlace "R20" 1.65 31.05 270.0]
 [EcadPlace "R21" 1.30 33.50 270.0]
-[EcadPlace "R22" 1.60 26.55 0.0]
-[EcadPlace "R23" 1.35 28.55 270.0]
-[EcadPlaceBack "R24" 2.40 25.30 0.0]
-[EcadPlaceBack "R25" 2.40 26.30 0.0]
-[EcadPlace "R26" 1.12 39.97 270.0]
 [EcadPlaceBack "R32" 28.50 50.25 270.0]
 [EcadPlaceBack "R33" 27.03 49.77 270.0]
 [EcadPlaceBack "R34" 28.50 43.75 270.0]
@@ -1613,10 +1583,8 @@
 [EcadPlace "R881" 46.75 40.50 270.0]
 [EcadPlaceBack "SW1" 3.09 12.11 270.0]
 [EcadPlace "U1" 42.50 18.43 90.0]
-[EcadPlace "U2" 54.48 2.02 0.0]
 [EcadPlace "U3" 34.02 30.33 180.0]
 [EcadPlace "U4" 18.68 23.55 270.0]
-[EcadPlaceBack "U5" 6.30 26.95 0.0]
 [EcadPlaceBack "U6" 26.29 40.37 0.0]
 [EcadPlaceBack "U7" 44.03 17.22 270.0]
 [EcadPlaceBack "U8" 3.00 46.05 0.0]
