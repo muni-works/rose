@@ -6,11 +6,11 @@ Labels: **[D]** datasheet, **[C]** calculated, **[E]** estimate. **Nothing is me
 
 ## Short version
 
-- **Direction (2026-12-22): 3 A, option B below.** nerv reports this from the coordinator, with the contact design in rose#70. Nothing is approved for order.
+- **Design basis (coordinator, 2026-12-22): 3 A, option B below.** It counts only once the chuk pins pass a bench test at 3 A and nerv's `J15` placement fits. Nothing is approved for ordering.
 - **At 3 A, the 48 V feed covers every mode at any pack voltage.** Charging at full load would then hit the 12 V converter instead: it needs 90 W, and the converter is designed for 60 W and limits near 84 W.
 - **At today's 1.5 A limit, 40 W mode fits only part of a discharge.** A board at the low end of tolerance (1.37 A) runs it for about 60 % at a realistic load, and never at the worst case. 25 W mode fits throughout at a realistic load.
 - **JST GH has to go at `J15` and `J800` either way.** It is rated 50 V **[D]**; a full pack is 50.4 V, and nerv expects up to about 55 V on regen.
-- **The present chuk has one 48 V pin.** Mill-Max's current 0906 sheet says 8 A at 30 °C rise, 6.4 A derated, in free air **[D]**. An older distributor copy says 2 A, which gryp took as about 1 A worn. The 0.85 A column below covers that worst reading. Either way, one open pin cuts head power.
+- **The present chuk has one 48 V pin.** Mill-Max's own 0906-0-15-20-76-14-11-0 sheet says 8 A at 30 °C rise, 6.4 A derated, one pin in free air **[D]**. The sheet prints no revision; this copy was generated on 2026-12-22. An older 0906 sheet (Farnell, last modified 2018-06-22) says 2 A continuous, 3 A peak, which gryp took as about 1 A worn. The 0.85 A column below covers that worst reading. Either way, one open pin cuts head power.
 
 ## Loads
 
@@ -92,7 +92,7 @@ Pin prices are undated distributor listings.
 | | A. Power cap | B. 3 A, XT30(2+2) at nerv, Micro-Fit at nogn | C. JST PA, 10-way |
 |---|---|---|---|
 | Good for | 0.85 A | 3 A | 3 A |
-| Connector rating | must be above 55 V; part not chosen | XT30 15 A, 500 V withstand; Micro-Fit up to 8.5 A per contact, 600 V [D] | 3 A at 22 AWG, 250 V [D] |
+| Connector rating | must be above 55 V; part not chosen | XT30 15 A, 500 V withstand; Micro-Fit 5 A per contact at 12 circuits and 20 AWG, 600 V [D] | 3 A at 22 AWG, 250 V [D] |
 | With one 48 V contact open | off | nerv end off (one contact per pole); nogn end still on | still 3 A |
 | Chuk pins per net | 1 × 0906, as drawn | 2 × Mill-Max 0853 | 2 × Mill-Max 0853 |
 | Pogo pins, per head | about $5 to $6 | about $10 | about $10 |
@@ -113,9 +113,21 @@ Pin prices are undated distributor listings.
 ### `J800` on this board
 
 - **Don't use a second XT30PW(2+2) here.** `J12`, the 12 V head pack input, already is one. The neck cable would fit it and put 48 V on the pack input.
-- **Proposed instead:** one keyed 12-way Molex Micro-Fit 3.0: 48V ×2, GND ×2, CANH, CANL, EN, ESTOP, T1_P, T1_N, SEAT1, SEAT2. nerv agrees; gryp's answer is pending.
+- **Agreed with nerv and gryp:** one 12-way Molex Micro-Fit 3.0 right-angle header, 43045-1200, 20 AWG for the four power wires. nerv uses a Nano-Fit 1053141112 at `J15`, because the Micro-Fit overlaps its `J14`. The cable has a different plug at each end, wired pin number to pin number.
 - **SEAT1 and SEAT2** go to GND through 4.7 kΩ and 10 kΩ (1 %) on this board. nerv turns 48 V on only when it reads both.
-- **Not checked:** the Micro-Fit drawing, its derating at our wire gauge, and the T1 pair through it. Nothing is placed. Change `J800` only after nerv's placement trial.
+- **Pin order,** the same at both ends. Pin n sits across from n+6:
+
+| Column | Pin | Net | Pin | Net |
+|---|---|---|---|---|
+| 1 | 1 | 48V | 7 | 48V |
+| 2 | 2 | GND | 8 | GND |
+| 3 | 3 | CANH | 9 | CANL |
+| 4 | 4 | EN | 10 | ESTOP |
+| 5 | 5 | SEAT1 | 11 | SEAT2 |
+| 6 | 6 | T1_P | 12 | T1_N |
+
+- **Micro-Fit rating:** 5 A per contact for 12 circuits at 20 AWG, all powered, 30 °C rise **[D]** (PS-44300-001 L3, 2016, interpolated by Molex; PS-43045 M1, 2007, also gives 5 A at 20 AWG). 600 V UL, 250 V TUV, 105 °C maximum including the rise. By I², 3 A through one contact is about 11 °C of rise **[E]**. Both sheets are old revisions; the current one couldn't be downloaded. The Nano-Fit figure is with nerv.
+- **Space:** 23.2 mm of edge by 13.7 mm deep, from KiCad's footprint, not Molex's drawing. About 29 mm of edge is free, but 24 to 34 small parts must move. **No placement trial yet.** The T1 pair through this connector isn't checked either.
 - **Not hot-pluggable: don't connect or disconnect `J800` with 48 V on.**
 
 ### Raising the head's limit to 3 A
@@ -154,8 +166,17 @@ The eFuse trips after 162 ms at its limit **[D]**, which reboots the head. Firmw
 
 ## Head seating and `CHUK_EN`
 
-- **An open `CHUK_EN` is not guaranteed to turn the head off.** The eFuse pin can source up to 10 µA **[D]**. Through `R806` (100 kΩ) that is up to 1.0 V, and turn-off is only guaranteed below 0.8 V. **Fix: `R806` to 33 kΩ**, which gives 0.33 V at most and still about 2.4 V when enabled.
-- **There is no filter on it.** A brief contact bounce cuts power in about 1 µs **[D]**. Adding 22 nF with the 33 kΩ gives about 1 ms **[C]**, far quicker than a hand twist.
+- **An open `CHUK_EN` now turns the head off by design.** The eFuse pin can source up to 10 µA and needs less than 0.8 V **[D]**. The old 100 kΩ at `R806` allowed 1.0 V. It is now **47 kΩ, 1 %**: 0.48 V at most **[C]**, on limits that hold from -40 to 125 °C.
+- **It still turns on.** The pin needs 2.0 V **[D]**. nerv drives it from 3.3 V through 1 kΩ, and this board adds 10 kΩ in series:
+
+| nerv output | Ground lift | At the pin, 47 kΩ **[C]** | With 33 kΩ |
+|---|---|---|---|
+| 3.2 V (expected) | 250 mV | 2.31 V | 2.11 V |
+| 2.8 V (nerv's paper minimum) | none | 2.24 V | 2.07 V |
+| 2.8 V | 250 mV | **1.99 V, just short** | 1.82 V |
+
+- nerv is asked to confirm at least 3.0 V at 0.1 mA, which removes that last row. This is why the value is 47 kΩ and not the 33 kΩ first proposed.
+- **`C809`, 22 nF, rides through contact bounce** for roughly 0.2 to 1 ms **[C]**, depending on where the pin's threshold falls. Without it, power cuts in about 1 µs.
 - **The 48 V pin stays live with the head off today.** nerv plans to switch port 5 on only when it reads both SEAT resistors, which sit on this board.
 - **Head removal and ESTOP:** pulling the head opens ESTOP, which only nerv's MCU sees. What the body then does is not defined.
 - **Don't treat `J15` or `J800` as hot-pluggable.**
@@ -166,12 +187,14 @@ Head ground rises towards 48 V until nerv switches off, in about 5 ms.
 
 | Wire | What happens | Fix |
 |---|---|---|
-| ESTOP | `Q800`'s body diode puts nearly 48 V on nerv's input | 2.2 kΩ in series here, value from nerv; nerv raises its own to 10 kΩ |
+| ESTOP | `Q800`'s body diode puts nearly 48 V on nerv's input | done here: `R837`, 2.2 kΩ 1 %. nerv raises its own to 10 kΩ and adds a clamp |
 | EN | a few mA into nerv through `R805` | none needed, per nerv |
-| CAN | nogn's MCP2562FD bus pins are rated ±58 V **[D]**; nerv's clamp may push current through them | open, needs a look with nerv |
-| T1 | coupling capacitors `C881` and `C882` have no voltage rating set | specify 100 V |
+| CAN | both transceivers' bus pins are rated ±58 V **[D]**. nerv's 24 V clamp would push current through nogn's driver; nogn has no clamp | nerv fits a higher-voltage part (asked) |
+| T1 | the 48 V step reaches the coupling capacitors | done here: `C881`, `C882` are 100 V, as on nerv. The effect on the PHY pins is not analysed |
 
-None of these fixes is in `nogn.loon` yet.
+**ESTOP levels with `R837`:** low reads 0.59 to 0.63 V, or 0.79 to 0.84 V with 250 mV of ground lift. nerv's limit is 0.3 × its supply, 0.96 to 1.03 V. So the margin is at least 0.17 V **[C]**. High (open) is pulled to 3.3 V and means stop.
+
+`R805`, `R806`, `C809`, `R837` and the 100 V ratings are in `nogn.loon`, not in `board/nogn_routed.kicad_pcb` or `nogn.kicad_sch`.
 
 ## Head pack connector `J12`
 
@@ -186,7 +209,21 @@ Agreed with hart: XT30PW(2+2)-M here, female on the pack lead. Looking into `J12
 
 - **The signal contacts cross over inside the part**, which is easy to wire backwards. That would put up to 20 V on the HDQ pin.
 - **Check a real mated pair with a meter** before either board is ordered.
-- **`F1` has no part number**, so its trip current and time are unknown. Until it trips, a pinched `PACK_CHG` wire could see about 7 A.
+- **`F1` has no part number yet**, so the board isn't orderable. See below.
+
+### Protecting `PACK_CHG`
+
+The line carries up to 2 A at 5 to 20 V.
+
+| Option | Holds at 23 °C | at 60 °C | at 70 °C | at 85 °C | Trips | Fits |
+|---|---|---|---|---|---|---|
+| Any 1812 polyfuse, 2 A (today's footprint) | 2.0 A | 1.5 A | 1.45 A | 1.29 A | 3.5 to 4 A | yes |
+| Bourns MF-LSMF300/24X, 2920 size | 3.0 A | 2.15 A | 1.85 A | 1.5 A | 5.2 A at 23 °C; about 5 s at 7 A, 1.5 s at 10 A | no, needs a new spot |
+| **TI TPS25947 eFuse, about 1.4 kΩ limit resistor** | 2.15 A | 2.15 A | 2.15 A | 2.15 A | limits at 2.15 to 2.63 A, under 1 µs on a short | 2 × 2 mm |
+
+- Figures are **[D]**, except the eFuse limit, scaled from its 1.65 kΩ row and ±10 % accuracy **[C]**. The case temperature isn't known; 60 to 70 °C is a guess **[E]**.
+- **Recommended: the TPS25947.** It also blocks reverse current and has an enable pin, so it does the charging switch's job as well. It would be on when USB-C supplies more than about 13 V, or when firmware allows charging from the 12 V rail. **Not approved and not in the netlist.**
+- **Until this is settled, size the `PACK_CHG` wire for 7 A.**
 
 ## Sources
 
@@ -196,6 +233,11 @@ Agreed with hart: XT30PW(2+2)-M here, female on the pack lead. Looking into `J12
 - JST PA: <https://www.farnell.com/datasheets/2322787.pdf>; price: <https://au.rs-online.com/web/p/pcb-headers/5128541>
 - JST GH: <https://www.mouser.com/datasheet/2/564/eGH-3476810.pdf> (read through search listings, 50 V and 1 A)
 - Micro-Fit 3.0: <https://www.molex.com/content/dam/molex/molex-dot-com/en_us/pdf/datasheets/987650-5984.pdf>
+- Micro-Fit derating: <https://file.aichiplink.com/r/datasheets/molex-0430310004-datasheets-8054.pdf>, <https://datasheet.octopart.com/43030-0006-Molex-datasheet-17720638.pdf>
+- MF-LSMF polyfuse, rev S 09/26: <https://www.bourns.com/docs/product-datasheets/mf-lsmf.pdf>; 1812 derating: <https://www.vishay.com/docs/29258/pptc1812e3.pdf>
+- TPS25947: TI SLVSFC9C, <https://www.ti.com/lit/ds/symlink/tps25947.pdf>; BQ25713: <https://www.ti.com/lit/ds/symlink/bq25713.pdf>
+- NX3008NBK, Nexperia's sheet of 5 November 2022, distributor-hosted copy: <https://store.comet.bg/download-file.php?id=15652>
+- Mill-Max 0906, older sheet: <https://www.farnell.com/datasheets/2625423.pdf>
 - Mill-Max 0906: <https://www.mill-max.com/products/datasheet/0906-0-15-20-76-14-11-0>
 - MCP2562FD: Microchip DS20005284A, <https://cdn.sparkfun.com/assets/3/d/9/c/d/20005284a.pdf>
 - Mill-Max 085X: gryp. 0854 listing: <https://azcus.digikey.com/en/products/detail/mill-max-manufacturing-corp/0854-0-15-20-82-14-11-0/2732560>

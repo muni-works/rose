@@ -70,7 +70,7 @@ The 48 V copper is laid out for 3 A continuous. The eFuse stays at 1.5 A for now
 
 7 A on `V12` is the buck's current limit, not a normal load. `VSYS_OR` and `VBAT` are sized for a 9 V head pack, where currents are highest. The limits are engineering choices, not from a standard.
 
-## Placement sketch 2: main power rails (for review)
+## Placement sketch 3: main power rails (for review)
 
 Declared in `nogn.loon`. Signals are not routed. Drawings: [front](place/power_sketch_F.svg), [back](place/power_sketch_B.svg), [In3](place/power_sketch_In3.svg), [In5](place/power_sketch_In5.svg), [In6](place/power_sketch_In6.svg).
 
@@ -81,12 +81,12 @@ Declared in `nogn.loon`. Signals are not routed. Drawings: [front](place/power_s
 | `WB_SW` Q1 → L1 | 253 mΩ | 0.61 mΩ | 2 mΩ |
 | `V12` L1 → Q3 | 7.6 mΩ | 0.61 mΩ | 3 mΩ |
 | `V12` L1 → Q19 | 6.9 mΩ | 0.30 mΩ | 10 mΩ |
-| `VSYS_OR` Q3 → U5 | 405 mΩ | 1.3 mΩ | 5 mΩ |
-| `VSYS_OR` Q15 → U5 | 171 mΩ | **5.02 mΩ, misses** | 5 mΩ |
-| `VSYS_OR` Q3 → U6 | 211 mΩ | 4.8 mΩ | 8 mΩ |
+| `VSYS_OR` Q3 → U5 | 405 mΩ | 1.1 mΩ | 5 mΩ |
+| `VSYS_OR` Q15 → U5 | 171 mΩ | 3.1 mΩ | 5 mΩ |
+| `VSYS_OR` Q3 → U6 | 211 mΩ | 3.0 mΩ | 8 mΩ |
 | `VSYS_OR` Q15 → U6 | not solved | 1.4 mΩ | 8 mΩ |
-| `VSYS_OR` Q3 → U7 | not solved | 6.2 mΩ | 8 mΩ |
-| `VSYS_OR` Q15 → U7 | not solved | 5.2 mΩ | 8 mΩ |
+| `VSYS_OR` Q3 → U7 | not solved | 4.5 mΩ | 8 mΩ |
+| `VSYS_OR` Q15 → U7 | not solved | 4.7 mΩ | 8 mΩ |
 | `M5_SW` U5 → L2 | 100 mΩ | 0.38 mΩ | 1.5 mΩ |
 | `+5V_MOD` L2 → module | 22 mΩ | 0.59 mΩ | 2 mΩ |
 | `P5_SW` U6 → L3 | not solved | 0.56 mΩ | 3 mΩ |
@@ -94,6 +94,11 @@ Declared in `nogn.loon`. Signals are not routed. Drawings: [front](place/power_s
 | `+3V3_M2` L4 → J31 | 68 mΩ | 1.4 mΩ | 8 mΩ |
 | `+3V3_M2` L4 → J701 | not solved | 2.6 mΩ | 8 mΩ |
 | `CHG_VIN` Q19 → F1 | 70 mΩ | 18.9 mΩ | 20 mΩ |
+| `PACK_CHG` F1 → J12 | not solved | 3.2 mΩ | 20 mΩ |
+| `VBAT` J12 → Q15 | not solved | 0.17 mΩ | 3 mΩ |
+| `+5V` L3 → U21, U22 (amplifiers) | not solved | 4.2, 5.8 mΩ | 15 mΩ |
+| `+5V` L3 → U8, U20 | not solved | 8.9, 6.1 mΩ | 15 mΩ |
+| `+5V` L3 → J30 (fan) | not solved | 5.9 mΩ | 30 mΩ |
 | `GND` Q2 → J800 | not solved | 0.70 mΩ | 5 mΩ |
 | `GND` U5 → J12 | not solved | 0.51 mΩ | 2 mΩ |
 | `GND` module → U5 | not solved | 0.65 mΩ | 1 mΩ |
@@ -108,13 +113,34 @@ Solved **[C]** at 20 °C on a 0.1 mm grid. The sketch has no tracks, so thin tra
 
 **Weak points**
 
-- **`VSYS_OR` Q15 → U5 just misses its target** and has nothing left for routing, so it needs more copper. `CHG_VIN` is close too.
+- **`VBUS_C` and `VBUS_PD` have no copper yet, and need a placement change first.** `U12` is about 23 mm from its USB-C connector, and its supply and bulk capacitors (`C72`-`C76`, `C98`, `C791`) are up to 20 mm from it. Moving that group next to `J11` is the next job.
+- **`CHG_VIN` is just inside its target,** with nothing left for routing. It gets re-planned with that move.
 - **`U7`'s small parts** (`C50`-`C52`, `R42`-`R46`) are still 6 to 11 mm away. The boot capacitor `C52` should move closer.
 - **The `GND` pour covers both outer layers,** including the antenna, camera, USB and T1 areas. Those need their own review before routing.
-- **`VSYS_OR` now uses part of In6,** a signal layer, and In3 and In5 carry power over the left half. Whether the signals still route is not known.
+- **`VSYS_OR` now fills much of the left side of In3 and In6,** and In5 carries power there too. In6 is a signal layer, so signals have less room. Whether they still route is not known.
 - **The hot FETs sit under the M.2 card.** Clearance and heat there are not checked.
-- **Not sketched:** `VBUS_C`, `VBUS_PD`, `PACK_CHG`, `VBAT` J12 → Q15, the fan and amplifier branches of `+5V`, the new `J800`, and the charging load switch.
-- **Temperature rise** isn't solved, only widths and resistance.
+- **Not sketched:** `VBUS_C`, `VBUS_PD`, the new `J800`, and the charging switch.
+
+### Copper temperature rise
+
+Hottest point of the copper above its end pads **[C]**. This is an upper bound: it assumes no heat leaves through the board, so real figures are lower. It uses `ΔT = V²/(8kρ)`, with the solved resistance raised 24 % for 80 °C.
+
+| Path | Current | Rise, at most |
+|---|---|---|
+| `CHUK_48V` | 3 A | 4 °C |
+| `VWIDE` | 3 A | 6 °C |
+| `V12` L1 → Q3 | 7 A | under 1 °C |
+| `VSYS_OR` Q15 → U5 | 5 A | 6 °C |
+| `VSYS_OR` Q15 → U7 | 2 A | 2 °C |
+| `+5V_MOD` | 8 A | under 1 °C |
+| `WB_SW` | 7 A | under 1 °C |
+| `+3V3_M2` L4 → J701 | 3.5 A | 2 °C |
+| `+5V` L3 → U8 | 2 A | 7 °C |
+| `VBAT` | 7.5 A | under 1 °C |
+| `PACK_CHG` | 2 A | under 1 °C |
+| `CHG_VIN` | 2 A | 33 °C |
+
+The 20 °C limit holds everywhere except `CHG_VIN`, where the bound is too coarse to say. **This does not cover how hot the pads get** from the FETs, inductors and converters, which needs a thermal model or a bench test.
 
 ## Temperature rise: 20 °C or less
 
@@ -150,9 +176,11 @@ IPC-2221, k = 0.048 outer and 0.024 inner; vias on a 20 µm barrel **[C]**. Oute
 
 Cutting the enable of `U18` is not enough: `Q19`'s body diode would still pass current into the charge path.
 
-- **Hardware:** a load switch in the `V12` leg ahead of `U18`, off by default. The TPS22810 already used for camera power is a candidate; its 2 A rating against a 2 A load needs checking.
+- **Hardware (proposed, replaces the separate switch and `F1`):** one TPS25947 eFuse in the `CHG_VIN` → `PACK_CHG` line, off by default. See [HEAD_POWER.md](HEAD_POWER.md).
 - **Firmware:** turns it on only when measured input current leaves room for 26 W.
-- **Backstop:** a comparator on the eFuse's current output (`EF_IMON`, a test point today) forces it off without software.
+- **Backstop:** a comparator on the eFuse's current output (`EF_IMON`, a test point today) forces it off without software. Proposed trip about 1.25 A at 48 V, which is 45 W at 36 V and 63 W at 50.4 V. It needs hysteresis wider than the 0.6 A step charging makes, or it will cycle on and off.
+- **If both fail:** the 12 V buck reaches its current limit (about 7 A, 84 W) and `V12` drops. The pack's charger (BQ25713) cuts its own input current once its input falls to a set voltage, so it would back off first if hart sets that to about 11 V for a 12 V source. Its reset default is 1.28 V below the no-load input **[D]**. Not agreed with hart yet.
+- **Without charging,** the 40 W worst case still puts about 66 W on a 60 W design. That overlap of peaks needs a check of the buck's limits.
 
 ## Open
 
