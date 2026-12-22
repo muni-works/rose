@@ -23,6 +23,7 @@ Power entry and distribution, safety (hardware stop, reflexes, limp/hold while n
 - **Parallel `klik` v0.1 HAT stacking header (`J7`) & cable header (`J5`):**
   - `J7`: Samtec `ESW-104-12-x-D` (2×4 2.54 mm THT vertical female, 11.05 mm body, 1.00 mm drill / 1.45 mm pad) on `F.Cu`, horizontal 4 columns (`+X`) × 2 rows (`+Y`), Pin 1 at `(73.50, 9.00)` mm. Shares every panel signal with `J5` (JST GH-10) **except the stop contact**. **The real E-stop button goes on `J4` only; `J7` is an extra stop input, never the only one** (coordinator 2026-12-22). Silkscreen: `E-STOP HERE` at `J4`, `EXTRA STOP ONLY. NO HAT: SHUNT 1-2` at `J7`.
   - `J5` = panel, JST GH-8: 1 +5V (0.4 A limit, `U56`), 2 GND, 3 SDA, 4 SCL (buffered, `U57`), 5 GND, 6 ARM_STAT, 7 open, 8 BTN_PWR. **No stop contact.** Both older GH-10 pinouts are withdrawn: don't build them.
+  - **Open requirement** (coordinator 2026-12-22): before the robot walks without the overhead support, a press of the power button while running must do nothing (circuit drawn, not signed or tested), and the brake board must read every port's output, the waist included.
   - **Cam-approved `klik` v0.1 pinout (`J7` Pins 1–8):**
     1. `GND` (Pin 1)
     2. `STOP7_NC` (Pin 2, through `Q51`; the text below described the old shared circuit) — **normally-closed fail-safe** (closed to `GND` = RUN; open/unplugged = STOP). Inverted via `Q7` (`2N7002`) + `R90` (`100k` pull-up to `+3V3`) → `STOP_PRE`. Bench shunt across Pins 1–2 (`SHUNT 1-2 / RUN w/o klik` in silkscreen) allows running `nerv` standalone without `klik`.

@@ -1,3 +1,22 @@
+**2026-12-22, latest: contact 1 filter, power button, Ethernet clamp. Placed, NOT routed, DO NOT ORDER.** All on paper. Only `nerv.loon`, `nerv.volts.json` and `nerv.bridges.json` are current; schematic, board and fab files are older.
+
+- **Contact 1 filter:** `C219` and `C220`, 680 nF in series at `Q7`'s gate, 8 mm apart and turned 90 degrees; `R321` 1k in the self-test line. **This voids audit's signature for contact 1 (low side) until audit has signed this commit.**
+- **Power button:** a press while both latches are armed does nothing (`Q57`, `D113`, `R322` to `R325`, `C222`). **Not signed, not tested;** the panel's warning stays, the robot runs only under the overhead support. It can be taken out alone.
+  - `HV_BLOCK` lost its processor pin to `ARM_D_M`; it still works in hardware.
+  - Single gates `U40`, `U41`, `U50`, `U51`, `U53` and `U55` are now SC-70, same chips, to make room.
+- **Ethernet:** `D112` ESDS312DBVR at the PHY's side of the pair, `C221` 22 uF more on +3V3 (48.7 uF in all, the end of TI's range: add nothing more).
+- **`U3`:** 100 ohm and 1 uF per input instead of 1k and 100 nF (1k would read 2 % low).
+- **5 V cut-off:** the two far 100 uF are closer: `C202` and `C206` are within about 5 mm of `U28` (were 17 and 22). `C211` is 17 mm from `U58`, wanted 12.
+- **Checks:** KiCad 10.0.9 with refilled zones: 0 shorts, 0 crossings, 0 clearance errors, 25 starved thermals, 5 isolated copper warnings. 80 of 80 hand-laid vias kept, no pours of different nets overlapping at equal priority. 18 distances over their limit (21 before). Longest: `U54` to `U48` 42 mm, wanted 15; `U48` has its own capacitor. Voltage check 248 within, 93 over, 81 open, 22 short. Polarity 0 backwards, 56 undecided. Shorted-part check 57 safe, 11 open. Nothing is routed.
+- **Open safety gaps, before the robot walks without the support:**
+  - **Pack voltage on +3V3** (a dead CAN chip on ports 1-4 or the waist): the stop button may not stop latch 2, because the readback of contact 2 can hold it closed (audit). Requirement (coordinator): the button cuts the legs whatever +3V3 does. Three options are being compared.
+  - **`U1`:** a reversed pack with the bus still charged puts up to 127 V on a 100 V pin (multisim, predicted). A dead `U1` overheats `Q1` unnoticed; audit withdrew its signature for both rows.
+  - **Limb ports:** the 22 nF at the gate keeps the transistors half on when a port opens into a dead short, 6 to 26 times over their safe area (multisim, predicted for the planned part, likely for the drawn one). Switching on into a dead short fails too, at every speed tried; a small test current first is the planned answer.
+  - **Input breaker:** opening into a dead short exceeds the safe area of `Q2`/`Q3` with a short battery lead (multisim, predicted: up to 1.6 against 0.7 allowed). `D72` holds them half on.
+  - **`J1` CAN lines:** not safe against pack voltage. An isolated CAN chip is planned if there is room.
+
+---
+
 **2026-12-22, late: more 5 V reserve, spike protection for `U1` and `U3`. Placed, NOT routed, DO NOT ORDER.** Only `nerv.loon`, `nerv.volts.json` and `nerv.bridges.json` are current; schematic, board, BOM and fab files are still the old board. Everything below is calculated, nothing measured.
 - **5 V:** converter at 295 kHz (`R22` 42.2k, `R84` 150k, audit's values), at least 1.04 A. With the processor at 400 MHz at most the load is 0.82 A: 27 % reserve. Nothing else on the 5 V changed.
 - **5 V high side signed** for commit 9673b8b6, 2026-12-22, by: loon-sot. Circuit and parts, **not the layout.** Calculated from typical curves, so bench tests 15 and 21 decide. Void if anything changes on `+5V_RAW`, `+5V_BK`, `U5`, `L1`, or `U58` and its divider. **Not covered:** `D111`, `R320`, `D81`, `R3`, `C166`, `U3`'s filters, `R165` and the shorted-part list.
@@ -122,7 +141,12 @@ Design point: VIN(min) 30 V, 54 V out, 95 W. The full working is in the nerv.loo
 - **Still placeholders:**
   - **ELRS RP1 land:** no vendor drawing exists; measure a module.
 - **Footprints:** XT30 signal offsets (meter-check, shared with torc); XT90 signal-hole offsets.
-- **Power button 10 s hard cut:** firmware only for now. A hardware push-button controller is open.
+- **Power button:** no 10 s hard cut any more; holding it 3 s sits the robot down and switches the motors off (`FIRMWARE.md`, *proposed*).
+- **Before the robot walks without the overhead support** (coordinator 2026-12-22):
+  - A press of the power button while running must do nothing: circuit drawn (`Q57`), **not signed by audit, not tested.**
+  - The brake board must read every port's output, the waist included, and nerv must refuse to arm if one has voltage while off.
+  - A dead `U1` lets the pack current run through `Q1`'s body diode (about 20 W at 30 A) and nobody notices: needs a detector or a part that limits it.
+  - `J1`'s CAN lines need a fuse or limit against pack voltage: open with hart.
 - **No OV cut-off on the input.** TVS + INA228 alert only.
 - **Coverage gap:** `netcheck.py` reads literal `part`/`r`/`c` forms only. The function-generated port, CAN and LED blocks were spot-checked against the KiCad netlist by hand.
 

@@ -3,349 +3,356 @@
   "value": "XT90PW(2+2)-M.G.Y pack in (LCSC C3040694)",
   "ends": "VIN_RAW (Pin_1) | HART_CANH (Pin_4), HART_CANL (Pin_3)",
   "by": "",
-  "safe": true,
-  "why": "Pack voltage on a CAN line: the transceiver's bus pins take 58 V and the pack gives at most 50.4 V (53.2 V when the brake starts). The terminator burns and this bus is lost. Neither latch hangs on it. The pack bus: nerv loses the pack's messages."
+  "safe": false,
+  "why": "Pack voltage on a CAN line: the clamp (PESD2CANFD24LT) conducts first and may burn short, the terminator burns, this bus is lost. Neither latch hangs on it. Afterwards the line can be at the port's voltage: 50.4 V from the pack, up to 58.1 V while braking (torc, valid only while the brake works), against 58 V for the transceiver (Microchip MCP2562FD, absolute maximum). So the transceiver may die too; what a dead one does to its processor pins isn't checked yet. What limits the current through the clamp: NOTHING ON THIS BOARD. J1 sits before F1, only the pack's own breaker is left (29-59 A for about 5 s, hart). Open: a small fuse in each of the two lines."
  },
  "U1": {
   "value": "LM5050Q1MK-1/NOPB (100V ideal diode)",
   "ends": "ID_VS (VS), VIN (OUT), VIN_F (IN) | ID_G (GATE)",
   "by": "",
   "safe": true,
-  "why": "ID_G ends at U1 and Q1, no logic on it. What is lost is the protection against a reversed battery, and nobody notices."
+  "why": "ID_G ends at U1 and Q1, no logic on it. Two things are lost and nobody notices: the protection against a reversed battery and, if U1 dies with Q1 off, Q1 itself: the pack current then runs through its body diode, about 20 W at 30 A. audit withdrew the signature on 2026-12-22. Open: something has to notice it (voltage across Q1 or its temperature)."
  },
  "Q1": {
   "value": "IPT015N10N5 100V 1.5mR (ideal diode)",
   "ends": "VIN (D), VIN_F (S) | ID_G (G)",
   "by": "",
   "safe": true,
-  "why": "ID_G ends at U1 and Q1, no logic on it. What is lost is the protection against a reversed battery, and nobody notices."
+  "why": "ID_G ends at U1 and Q1, no logic on it. Two things are lost and nobody notices: the protection against a reversed battery and, if U1 dies with Q1 off, Q1 itself: the pack current then runs through its body diode, about 20 W at 30 A. audit withdrew the signature on 2026-12-22. Open: something has to notice it (voltage across Q1 or its temperature)."
  },
  "U2": {
   "value": "TPS48111LQDGXRQ1 (input)",
   "ends": "HS_CSM (CS-), HS_CSP (CS+), HS_VS (VS), VBUS48 (SRC) | HS_BST (BST), HS_DIODE (DIODE), HS_ENP (EN/UVLO), HS_FLT (FLT_I), HS_FLT_T (FLT_T), HS_IMON (IMON), HS_INPC (INP), HS_INP_GC (INP_G), HS_ISCP (ISCP), HS_IWRN (IWRN), HS_PCG (G), HS_PD (PD), HS_PU (PU), HS_TMR (TMR)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
-  "why": "EN: 47k to HS_EN, at most 1.7 mA, led by D82 and D83 into the latch outputs. INP and INP_G: 47k into 2.2k, 4.3 V at 95 V. FLT: D67 and D92 (100 V) block. FLT_T, IMON, IWRN, TMR, DIODE reach no logic. The breaker may stay on: both latches also switch ports 1-4 and 6 off directly."
+  "why": "EN: 47k to HS_EN, at most 1.7 mA, led by D82 and D83 into the latch outputs. INP and INP_G: 47k into 2.2k, 4.3 V at 95 V. FLT: D67 and D92 (100 V) block. FLT_T, IMON, IWRN, TMR, DIODE reach no logic. The breaker may stay on: both latches also switch ports 1-4, 6 and 7 off directly."
  },
  "R3": {
-  "value": "4.64k (RISCP, 80 A)",
+  "value": "6.81k (RISCP, 114 A)",
   "ends": "HS_SNSP (1) | HS_ISCP (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Only sets the instant trip. Shorted, the chip trips far too early: port or breaker off."
  },
  "C166": {
-  "value": "1n 50V C0G (input trip delay, 4.6 us)",
+  "value": "680p 50V C0G (input trip delay, about 4.6 us with R3 6.81k)",
   "ends": "HS_SNSN (2) | HS_ISCP (1)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Shorted, U2's instant trip is not reliable any more. The 0.44-0.69 s trip and F1 remain. No logic on this net. Nobody notices it."
  },
  "C5": {
   "value": "1u 25V X7R (CBST; about 77 ms BST start: firmware waits 150 ms)",
   "ends": "VBUS48 (2) | HS_BST (1)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Shorted, the chip has no gate supply: port or breaker off. No logic on this net."
  },
  "D72": {
   "value": "SMF58A (drain-gate clamp, about 0.6 A for 10 us; above D1/D79 so they conduct first)",
   "ends": "VIN_S (K) | HS_CL (A)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
-  "why": "Pack voltage gets onto the breaker's gate and into U2, see U2. The breaker can't open any more; both latches still switch ports 1-4 and 6 off directly."
+  "why": "Pack voltage gets onto the breaker's gate and into U2, see U2. The breaker can't open any more; both latches still switch ports 1-4, 6 and 7 off directly."
  },
  "Q2": {
   "value": "IPT015N10N5 100V 1.5mR",
   "ends": "VBUS48 (S), VIN_S (D) | Q2_G (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
-  "why": "Pack voltage gets onto the breaker's gate and into U2, see U2. The breaker can't open any more; both latches still switch ports 1-4 and 6 off directly."
+  "why": "Pack voltage gets onto the breaker's gate and into U2, see U2. The breaker can't open any more; both latches still switch ports 1-4, 6 and 7 off directly."
  },
  "Q3": {
   "value": "IPT015N10N5 100V 1.5mR (parallel)",
   "ends": "VBUS48 (S), VIN_S (D) | Q3_G (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
-  "why": "Pack voltage gets onto the breaker's gate and into U2, see U2. The breaker can't open any more; both latches still switch ports 1-4 and 6 off directly."
+  "why": "Pack voltage gets onto the breaker's gate and into U2, see U2. The breaker can't open any more; both latches still switch ports 1-4, 6 and 7 off directly."
  },
  "Q4": {
   "value": "PSMN5R5-100YSF 100V 5.6mR (pre-charge)",
   "ends": "PC_S (S), VIN_S (D) | HS_PCG (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
-  "why": "Pack voltage gets onto the breaker's gate and into U2, see U2. The breaker can't open any more; both latches still switch ports 1-4 and 6 off directly."
+  "why": "Pack voltage gets onto the breaker's gate and into U2, see U2. The breaker can't open any more; both latches still switch ports 1-4, 6 and 7 off directly."
  },
  "R11": {
   "value": "237k 1%",
   "ends": "VIN (1) | HS_ENM (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "R189 (232k) is in series: HS_EN gets 0.41 mA at 95 V, led into the latch outputs by D82 and D83. The undervoltage switch-off moves to about 15 V, so only the pack's own cut-off remains. Nobody notices it."
+ },
+ "U3": {
+  "value": "INA228AIDGSR",
+  "ends": "INA_N (Vin-), INA_P (Vin+) | INA_AL (~{Alert}), INA_SCL (SCL), INA_SDA (SDA), INA_VBUS (Vbus), INA_VS (VS)",
+  "by": "",
+  "safe": true,
+  "why": "Dead, its pins can carry pack voltage: SDA and SCL stop at Q54 and Q55 (100 V), ALERT ends behind 47k at a pull-up that nobody reads, VS at D103 (100 V). Pack current reading lost."
  },
  "R14": {
   "value": "1k",
   "ends": "VBUS48 (1) | INA_VBUS (2)",
   "by": "",
   "safe": true,
-  "why": "INA_VBUS only reaches U3 (85 V) and D2. At 93.6 V D2 may burn. Then as U3."
+  "why": "INA_VBUS only reaches U3 (85 V) and D2. At 93.6 V D2 may burn. A dead U3 can put pack voltage on its other pins: SDA and SCL stop at Q54 and Q55 (100 V), ALERT ends behind 47k at a pull-up that nobody reads, VS at D103 (100 V). Pack current reading lost."
  },
  "U11": {
   "value": "TPS48111LQDGXRQ1 (port)",
   "ends": "P1_CSP (CS+), P1_SNN (CS-), P1_SRC (SRC), VBUS48 (VS) | P1_BST (BST), P1_DIODE (DIODE), P1_ENP (EN/UVLO), P1_FLT (FLT_I), P1_FLTT (FLT_T), P1_IMON (IMON), P1_INP (INP), P1_ISCP (ISCP), P1_IWRN (IWRN), P1_PD (PD), P1_PU (PU), P1_TMR (TMR)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Its logic pins (EN, INP, FLT, IMON) each go through their own 47k: at 93.6 V EN reaches 4.2 V at its 2.2k, PORT_FLT and IMONF stay at 3.9 V (D108-D110), INP pushes 1.9 mA into +3V3, far below its load. TMR, IWRN, DIODE and FLT_T end at local parts. The port may stay on; both latches still work and open the input breaker."
  },
  "R301": {
   "value": "5.23k (RISCP, 44 A)",
   "ends": "P1_SNP (1) | P1_ISCP (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Only sets the instant trip. Shorted, the chip trips far too early: port or breaker off."
  },
  "C302": {
   "value": "1u 25V (CBST)",
   "ends": "P1_SRC (2) | P1_BST (1)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Shorted, the chip has no gate supply: port or breaker off. No logic on this net."
  },
  "Q11": {
   "value": "PSMN5R5-100YSF 100V 5.6mR (FET A)",
   "ends": "P1_SH (D), P1_SRC (S) | P1_GB (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "Q21": {
   "value": "PSMN5R5-100YSF 100V 5.6mR (FET B)",
   "ends": "P1_OUT (D), P1_SRC (S) | P1_GB (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "U12": {
   "value": "TPS48111LQDGXRQ1 (port)",
   "ends": "P2_CSP (CS+), P2_SNN (CS-), P2_SRC (SRC), VBUS48 (VS) | P2_BST (BST), P2_DIODE (DIODE), P2_ENP (EN/UVLO), P2_FLT (FLT_I), P2_FLTT (FLT_T), P2_IMON (IMON), P2_INP (INP), P2_ISCP (ISCP), P2_IWRN (IWRN), P2_PD (PD), P2_PU (PU), P2_TMR (TMR)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Its logic pins (EN, INP, FLT, IMON) each go through their own 47k: at 93.6 V EN reaches 4.2 V at its 2.2k, PORT_FLT and IMONF stay at 3.9 V (D108-D110), INP pushes 1.9 mA into +3V3, far below its load. TMR, IWRN, DIODE and FLT_T end at local parts. The port may stay on; both latches still work and open the input breaker."
  },
  "R401": {
   "value": "5.23k (RISCP, 44 A)",
   "ends": "P2_SNP (1) | P2_ISCP (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Only sets the instant trip. Shorted, the chip trips far too early: port or breaker off."
  },
  "C402": {
   "value": "1u 25V (CBST)",
   "ends": "P2_SRC (2) | P2_BST (1)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Shorted, the chip has no gate supply: port or breaker off. No logic on this net."
  },
  "Q12": {
   "value": "PSMN5R5-100YSF 100V 5.6mR (FET A)",
   "ends": "P2_SH (D), P2_SRC (S) | P2_GB (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "Q22": {
   "value": "PSMN5R5-100YSF 100V 5.6mR (FET B)",
   "ends": "P2_OUT (D), P2_SRC (S) | P2_GB (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "U13": {
   "value": "TPS48111LQDGXRQ1 (port)",
   "ends": "P3_CSP (CS+), P3_SNN (CS-), P3_SRC (SRC), VBUS48 (VS) | P3_BST (BST), P3_DIODE (DIODE), P3_ENP (EN/UVLO), P3_FLT (FLT_I), P3_FLTT (FLT_T), P3_IMON (IMON), P3_INP (INP), P3_ISCP (ISCP), P3_IWRN (IWRN), P3_PD (PD), P3_PU (PU), P3_TMR (TMR)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Its logic pins (EN, INP, FLT, IMON) each go through their own 47k: at 93.6 V EN reaches 4.2 V at its 2.2k, PORT_FLT and IMONF stay at 3.9 V (D108-D110), INP pushes 1.9 mA into +3V3, far below its load. TMR, IWRN, DIODE and FLT_T end at local parts. The port may stay on; both latches still work and open the input breaker."
  },
  "R501": {
   "value": "5.23k (RISCP, 44 A)",
   "ends": "P3_SNP (1) | P3_ISCP (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Only sets the instant trip. Shorted, the chip trips far too early: port or breaker off."
  },
  "C502": {
   "value": "1u 25V (CBST)",
   "ends": "P3_SRC (2) | P3_BST (1)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Shorted, the chip has no gate supply: port or breaker off. No logic on this net."
  },
  "Q13": {
   "value": "PSMN5R5-100YSF 100V 5.6mR (FET A)",
   "ends": "P3_SH (D), P3_SRC (S) | P3_GB (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "Q23": {
   "value": "PSMN5R5-100YSF 100V 5.6mR (FET B)",
   "ends": "P3_OUT (D), P3_SRC (S) | P3_GB (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "U14": {
   "value": "TPS48111LQDGXRQ1 (port)",
   "ends": "P4_CSP (CS+), P4_SNN (CS-), P4_SRC (SRC), VBUS48 (VS) | P4_BST (BST), P4_DIODE (DIODE), P4_ENP (EN/UVLO), P4_FLT (FLT_I), P4_FLTT (FLT_T), P4_IMON (IMON), P4_INP (INP), P4_ISCP (ISCP), P4_IWRN (IWRN), P4_PD (PD), P4_PU (PU), P4_TMR (TMR)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Its logic pins (EN, INP, FLT, IMON) each go through their own 47k: at 93.6 V EN reaches 4.2 V at its 2.2k, PORT_FLT and IMONF stay at 3.9 V (D108-D110), INP pushes 1.9 mA into +3V3, far below its load. TMR, IWRN, DIODE and FLT_T end at local parts. The port may stay on; both latches still work and open the input breaker."
  },
  "R601": {
   "value": "5.23k (RISCP, 44 A)",
   "ends": "P4_SNP (1) | P4_ISCP (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Only sets the instant trip. Shorted, the chip trips far too early: port or breaker off."
  },
  "C602": {
   "value": "1u 25V (CBST)",
   "ends": "P4_SRC (2) | P4_BST (1)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Shorted, the chip has no gate supply: port or breaker off. No logic on this net."
  },
  "Q14": {
   "value": "PSMN5R5-100YSF 100V 5.6mR (FET A)",
   "ends": "P4_SH (D), P4_SRC (S) | P4_GB (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "Q24": {
   "value": "PSMN5R5-100YSF 100V 5.6mR (FET B)",
   "ends": "P4_OUT (D), P4_SRC (S) | P4_GB (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "R121": {
   "value": "100k 0.1% (limb sense, top 1)",
   "ends": "P1_OUT (1) | BRK_T1 (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "The second 100k is in series: the brake plug gets 8.5 V at 93.6 V instead of 4.5 V, through 100k. Reaches no logic on nerv."
  },
  "R122": {
   "value": "100k 0.1% (limb sense, top 1)",
   "ends": "P2_OUT (1) | BRK_T2 (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "The second 100k is in series: the brake plug gets 8.5 V at 93.6 V instead of 4.5 V, through 100k. Reaches no logic on nerv."
  },
  "R123": {
   "value": "100k 0.1% (limb sense, top 1)",
   "ends": "P3_OUT (1) | BRK_T3 (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "The second 100k is in series: the brake plug gets 8.5 V at 93.6 V instead of 4.5 V, through 100k. Reaches no logic on nerv."
  },
  "R124": {
   "value": "100k 0.1% (limb sense, top 1)",
   "ends": "P4_OUT (1) | BRK_T4 (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "The second 100k is in series: the brake plug gets 8.5 V at 93.6 V instead of 4.5 V, through 100k. Reaches no logic on nerv."
  },
  "Q38": {
   "value": "WSF45P10 100V 58mR P-FET (port 5 series switch; LCSC C148443)",
   "ends": "P5_IN (D), P5_PK (S) | P5_SG (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "P5_SG only reaches Q39 (160 V) through R131 (47k). Q38 then stays on or off; Q15 still switches port 5."
  },
  "D46": {
   "value": "BZT52C12 (gate clamp)",
   "ends": "P5_PK (K) | P5_SG (A)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "P5_SG only reaches Q39 (160 V) through R131 (47k). Q38 then stays on or off; Q15 still switches port 5."
  },
  "R130": {
   "value": "47k (gate off)",
   "ends": "P5_PK (1) | P5_SG (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "P5_SG only reaches Q39 (160 V) through R131 (47k). Q38 then stays on or off; Q15 still switches port 5."
  },
  "U15": {
   "value": "TPS48111LQDGXRQ1 (port)",
   "ends": "P5_CSP (CS+), P5_IN (VS), P5_SNN (CS-), P5_SRC (SRC) | P5_BST (BST), P5_DIODE (DIODE), P5_ENP (EN/UVLO), P5_FLT (FLT_I), P5_FLTT (FLT_T), P5_IMON (IMON), P5_INP (INP), P5_ISCP (ISCP), P5_IWRN (IWRN), P5_PD (PD), P5_PU (PU), P5_TMR (TMR)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Its logic pins (EN, INP, FLT, IMON) each go through their own 47k: at 93.6 V EN reaches 4.2 V at its 2.2k, PORT_FLT and IMONF stay at 3.9 V (D108-D110), INP pushes 1.9 mA into +3V3, far below its load. TMR, IWRN, DIODE and FLT_T end at local parts. The port may stay on; both latches still work and open the input breaker."
  },
  "R701": {
   "value": "12.4k (RISCP, 8 A)",
   "ends": "P5_SNP (1) | P5_ISCP (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Only sets the instant trip. Shorted, the chip trips far too early: port or breaker off."
  },
  "C702": {
   "value": "1u 25V (CBST)",
   "ends": "P5_SRC (2) | P5_BST (1)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Shorted, the chip has no gate supply: port or breaker off. No logic on this net."
  },
  "Q15": {
   "value": "BSZ146N10LS5 100V 14.6mR (FET A)",
   "ends": "P5_SH (D), P5_SRC (S) | P5_GB (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "Q25": {
   "value": "BSZ146N10LS5 100V 14.6mR (FET B)",
   "ends": "P5_OUT (D), P5_SRC (S) | P5_GB (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "U49": {
   "value": "TPS48111LQDGXRQ1 (port)",
   "ends": "P7_CSP (CS+), P7_SNN (CS-), P7_SRC (SRC), VBUS48 (VS) | P7_BST (BST), P7_DIODE (DIODE), P7_ENP (EN/UVLO), P7_FLT (FLT_I), P7_FLTT (FLT_T), P7_IMON (IMON), P7_INP (INP), P7_ISCP (ISCP), P7_IWRN (IWRN), P7_PD (PD), P7_PU (PU), P7_TMR (TMR)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Its logic pins (EN, INP, FLT, IMON) each go through their own 47k: at 93.6 V EN reaches 4.2 V at its 2.2k, PORT_FLT and IMONF stay at 3.9 V (D108-D110), INP pushes 1.9 mA into +3V3, far below its load. TMR, IWRN, DIODE and FLT_T end at local parts. The port may stay on; both latches still work and open the input breaker."
  },
  "R901": {
   "value": "9.09k (RISCP, 15 A)",
   "ends": "P7_SNP (1) | P7_ISCP (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Only sets the instant trip. Shorted, the chip trips far too early: port or breaker off."
  },
  "C902": {
   "value": "1u 25V (CBST)",
   "ends": "P7_SRC (2) | P7_BST (1)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Shorted, the chip has no gate supply: port or breaker off. No logic on this net."
  },
  "Q17": {
   "value": "BSZ146N10LS5 100V 14.6mR (FET A)",
   "ends": "P7_SH (D), P7_SRC (S) | P7_GB (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "Q27": {
   "value": "BSZ146N10LS5 100V 14.6mR (FET B)",
   "ends": "P7_OUT (D), P7_SRC (S) | P7_GB (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
@@ -354,54 +361,54 @@
   "ends": "P7_OUT (Pin_1) | P1_CANH (Pin_3), P1_CANL (Pin_4)",
   "by": "",
   "safe": true,
-  "why": "Pack voltage on a CAN line: the transceiver's bus pins take 58 V and the pack gives at most 50.4 V (53.2 V when the brake starts). The terminator burns and this bus is lost. Neither latch hangs on it."
+  "why": "Pack voltage on a CAN line: the clamp (PESD2CANFD24LT) conducts first and may burn short, the terminator burns, this bus is lost. Neither latch hangs on it. Afterwards the line can be at the port's voltage: 50.4 V from the pack, up to 58.1 V while braking (torc, valid only while the brake works), against 58 V for the transceiver (Microchip MCP2562FD, absolute maximum). So the transceiver may die too; what a dead one does to its processor pins isn't checked yet. What limits the current through a shorted clamp: this port's own breaker, at once from 38.6-50.7 A (J11-J14) or about 15 A (J20), else its slow trip."
  },
  "U16": {
   "value": "TPS48111LQDGXRQ1 (port)",
   "ends": "P6_CSP (CS+), P6_SNN (CS-), P6_SRC (SRC), VBUS48 (VS) | P6_BST (BST), P6_DIODE (DIODE), P6_ENP (EN/UVLO), P6_FLT (FLT_I), P6_FLTT (FLT_T), P6_IMON (IMON), P6_INP (INP), P6_ISCP (ISCP), P6_IWRN (IWRN), P6_PD (PD), P6_PU (PU), P6_TMR (TMR)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Its logic pins (EN, INP, FLT, IMON) each go through their own 47k: at 93.6 V EN reaches 4.2 V at its 2.2k, PORT_FLT and IMONF stay at 3.9 V (D108-D110), INP pushes 1.9 mA into +3V3, far below its load. TMR, IWRN, DIODE and FLT_T end at local parts. The port may stay on; both latches still work and open the input breaker."
  },
  "R801": {
   "value": "10.7k (RISCP, 7 A)",
   "ends": "P6_SNP (1) | P6_ISCP (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Only sets the instant trip. Shorted, the chip trips far too early: port or breaker off."
  },
  "C802": {
   "value": "1u 25V (CBST)",
   "ends": "P6_SRC (2) | P6_BST (1)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Shorted, the chip has no gate supply: port or breaker off. No logic on this net."
  },
  "Q16": {
   "value": "BSZ146N10LS5 100V 14.6mR (FET A)",
   "ends": "P6_SH (D), P6_SRC (S) | P6_GB (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "Q26": {
   "value": "BSZ146N10LS5 100V 14.6mR (FET B)",
   "ends": "P6_OUT (D), P6_SRC (S) | P6_GB (G)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "R126": {
   "value": "100k 0.1% (limb sense, top 1)",
   "ends": "P6_OUT (1) | BRK_T6 (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "The second 100k is in series: the brake plug gets 8.5 V at 93.6 V instead of 4.5 V, through 100k. Reaches no logic on nerv."
  },
  "R140": {
   "value": "187k 0.1% 0805",
   "ends": "VIN_F (1) | HV_T0 (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "2.49k is in series: about 20 mA into U38's input and through it into +5V, below that rail's load. R141 burns open. U38 is lost, and with it the 51.8 V arming block and port 5's overvoltage switch-off. Neither latch is touched, but U38 can also fail in a way nobody notices."
  },
@@ -410,76 +417,76 @@
   "ends": "P1_OUT (Pin_1) | P1_CANH (Pin_4), P1_CANL (Pin_3)",
   "by": "",
   "safe": true,
-  "why": "Pack voltage on a CAN line: the transceiver's bus pins take 58 V and the pack gives at most 50.4 V (53.2 V when the brake starts). The terminator burns and this bus is lost. Neither latch hangs on it."
+  "why": "Pack voltage on a CAN line: the clamp (PESD2CANFD24LT) conducts first and may burn short, the terminator burns, this bus is lost. Neither latch hangs on it. Afterwards the line can be at the port's voltage: 50.4 V from the pack, up to 58.1 V while braking (torc, valid only while the brake works), against 58 V for the transceiver (Microchip MCP2562FD, absolute maximum). So the transceiver may die too; what a dead one does to its processor pins isn't checked yet. What limits the current through a shorted clamp: this port's own breaker, at once from 38.6-50.7 A (J11-J14) or about 15 A (J20), else its slow trip."
  },
  "J12": {
   "value": "XT30PW(2+2)-M.G.B port 2",
   "ends": "P2_OUT (Pin_1) | P2_CANH (Pin_4), P2_CANL (Pin_3)",
   "by": "",
   "safe": true,
-  "why": "Pack voltage on a CAN line: the transceiver's bus pins take 58 V and the pack gives at most 50.4 V (53.2 V when the brake starts). The terminator burns and this bus is lost. Neither latch hangs on it."
+  "why": "Pack voltage on a CAN line: the clamp (PESD2CANFD24LT) conducts first and may burn short, the terminator burns, this bus is lost. Neither latch hangs on it. Afterwards the line can be at the port's voltage: 50.4 V from the pack, up to 58.1 V while braking (torc, valid only while the brake works), against 58 V for the transceiver (Microchip MCP2562FD, absolute maximum). So the transceiver may die too; what a dead one does to its processor pins isn't checked yet. What limits the current through a shorted clamp: this port's own breaker, at once from 38.6-50.7 A (J11-J14) or about 15 A (J20), else its slow trip."
  },
  "J13": {
   "value": "XT30PW(2+2)-M.G.B port 3",
   "ends": "P3_OUT (Pin_1) | P3_CANH (Pin_4), P3_CANL (Pin_3)",
   "by": "",
   "safe": true,
-  "why": "Pack voltage on a CAN line: the transceiver's bus pins take 58 V and the pack gives at most 50.4 V (53.2 V when the brake starts). The terminator burns and this bus is lost. Neither latch hangs on it."
+  "why": "Pack voltage on a CAN line: the clamp (PESD2CANFD24LT) conducts first and may burn short, the terminator burns, this bus is lost. Neither latch hangs on it. Afterwards the line can be at the port's voltage: 50.4 V from the pack, up to 58.1 V while braking (torc, valid only while the brake works), against 58 V for the transceiver (Microchip MCP2562FD, absolute maximum). So the transceiver may die too; what a dead one does to its processor pins isn't checked yet. What limits the current through a shorted clamp: this port's own breaker, at once from 38.6-50.7 A (J11-J14) or about 15 A (J20), else its slow trip."
  },
  "J14": {
   "value": "XT30PW(2+2)-M.G.B port 4",
   "ends": "P4_OUT (Pin_1) | P4_CANH (Pin_4), P4_CANL (Pin_3)",
   "by": "",
   "safe": true,
-  "why": "Pack voltage on a CAN line: the transceiver's bus pins take 58 V and the pack gives at most 50.4 V (53.2 V when the brake starts). The terminator burns and this bus is lost. Neither latch hangs on it."
+  "why": "Pack voltage on a CAN line: the clamp (PESD2CANFD24LT) conducts first and may burn short, the terminator burns, this bus is lost. Neither latch hangs on it. Afterwards the line can be at the port's voltage: 50.4 V from the pack, up to 58.1 V while braking (torc, valid only while the brake works), against 58 V for the transceiver (Microchip MCP2562FD, absolute maximum). So the transceiver may die too; what a dead one does to its processor pins isn't checked yet. What limits the current through a shorted clamp: this port's own breaker, at once from 38.6-50.7 A (J11-J14) or about 15 A (J20), else its slow trip."
  },
  "J15": {
   "value": "neck, Nano-Fit 2x6 RA (Molex 1053141112, LCSC C916259)",
   "ends": "P5_OUT (Pin_1, Pin_7) | NECK_EN (Pin_4), NECK_ESTOP (Pin_10), P5_CANH (Pin_3), P5_CANL (Pin_9), SEAT1 (Pin_5), SEAT2 (Pin_11), T1_N (Pin_12), T1_P (Pin_6)",
   "by": "",
   "safe": true,
-  "why": "Pack voltage on a CAN line: the transceiver's bus pins take 58 V and the pack gives at most 50.4 V (53.2 V when the brake starts). The terminator burns and this bus is lost. Neither latch hangs on it. T1: C86 and C87 (100 V) block it; the choke side and R44/R45 may burn. SEAT: 10k 1206 and 22k with a clamp to +3V3, 5 mA. ESTOP: 10k with D44. EN: 47 mA through R80 into the processor pin, so the processor is lost and R80 burns; that is less than +3V3's own load, so the rail doesn't rise, and the watchdog stops latch 1. Latch 2 has its own supply."
+  "why": "Pack voltage on a CAN line: port 5 has no clamp there on purpose, and its transceiver U30 (TCAN1042HGV) takes 70 V, against 50.4 V from the pack and up to 58.1 V while braking. The terminator R610 burns and this bus is lost; port 5's breaker (3.5-3.9 A after 0.14 s, about 8 A at once) and F2 limit the current. Neither latch hangs on it. T1: C86 and C87 (100 V) block it; the choke side and R44/R45 may burn. SEAT: 10k 1206 and 22k with a clamp to +3V3, 5 mA. ESTOP: 10k with D44. EN: 47 mA through R80 into the processor pin, so the processor is lost and R80 burns; that is less than +3V3's own load, so the rail doesn't rise, and the watchdog stops latch 1. Latch 2 has its own supply."
  },
  "R101": {
   "value": "11k 0805 0.5W (P5 bleed; two in series, so one short can't reach the MCU)",
   "ends": "P5_OUT (1) | P5_BL (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "R206 (11k) is in series: P5_VS gets 3.1 V at 53.2 V, 5.5 V at 93.6 V, and the processor pin sits behind another 47k."
  },
  "R208": {
   "value": "18k 0805 0.5W (latch 2 supply)",
   "ends": "VIN (1) | L2_R (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
-  "why": "R209 (18k) is in series: 2.6 mA at 50.4 V, 5 mA at 93.6 V. U54 takes 15 mA (TI's LM4040 sheet, to be reread)."
+  "why": "R209 (18k) is in series: 2.6 mA at 50.4 V, 5 mA at 93.6 V. U54 takes 15 mA in operation (TI's LM4040 sheet)."
  },
  "U5": {
   "value": "LM5164DDAR 48 V -> 5 V",
   "ends": "VIN_BUCK (VIN) | BK1_BST (BST), BK1_EN (EN/UVLO), BK1_FB (FB), BK1_PG (PGOOD), BK1_RON (RON), BK1_SW (SW)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "SW: D86 holds +5V_RAW below 20 V, U58 opens (peak 5.61 V at worst, calculated), F3 opens. EN: 100k and Q56 (160 V). PG: 100k to +3V3, 0.8 mA. FB, BST, RON reach no logic. If U58 is already shorted, unnoticed, +5V and +3V3 are lost; latch 2 has its own supply."
  },
  "R20": {
   "value": "100k",
   "ends": "VIN_BUCK (1) | BK1_EN (2)",
-  "by": "",
+  "by": "loon-sot",
   "safe": true,
   "why": "BK1_EN reaches U5's EN (100 V) and Q56 (160 V), and 5.36k R21, which burns open. U5 then starts at any pack voltage."
  },
- "R318": {
-  "value": "1k 0.1% (U3 input filter)",
-  "ends": "HS_SNSP (1) | INA_P (2)",
+ "C219": {
+  "value": "680n 25V X7R 10%",
+  "ends": "STOP_G, STOP_GM",
   "by": "",
   "safe": true,
-  "why": "Shorted, U3's input loses its filter: at the 95 V spike U3 (85 V) may die. A dead U3 can put pack voltage on its other pins: SDA and SCL stop at Q54 and Q55 (100 V), ALERT ends behind 47k at a pull-up that nobody reads, VS at D103 (100 V). Pack current reading lost."
+  "why": "Not between a high and a logic net, listed by hand (audit). Shorted, C220 alone filters contact 1: the stop comes about twice as slow and still works. The self-test may not notice (accepted by the coordinator)."
  },
- "R319": {
-  "value": "1k 0.1% (U3 input filter)",
-  "ends": "HS_SNSN (1) | INA_N (2)",
+ "C220": {
+  "value": "680n 25V X7R 10%",
+  "ends": "STOP_GM, GND",
   "by": "",
   "safe": true,
-  "why": "Shorted, U3's input loses its filter: at the 95 V spike U3 (85 V) may die. A dead U3 can put pack voltage on its other pins: SDA and SCL stop at Q54 and Q55 (100 V), ALERT ends behind 47k at a pull-up that nobody reads, VS at D103 (100 V). Pack current reading lost."
+  "why": "Not between a high and a logic net, listed by hand (audit). Shorted, C219 alone filters contact 1: the stop comes about twice as slow and still works. The self-test may not notice (accepted by the coordinator)."
  }
 }

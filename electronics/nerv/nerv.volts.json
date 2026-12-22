@@ -46,10 +46,25 @@
    "fault": 5.1,
    "why": "3.3 V logic; 5.1 V if U6 shorts"
   },
+  "ARM_D": {
+   "high": 3.3,
+   "fault": 3.6,
+   "why": "latch 1 data input behind R322; about 0.4 V while Q57 holds it (calculated)"
+  },
+  "ARM_D_M": {
+   "high": 3.3,
+   "fault": 3.6,
+   "why": "ARM_D behind R325"
+  },
   "ARM_HOLD": {
    "high": 3.4,
    "fault": 5.1,
    "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "ARM_HOLDL": {
+   "high": 3.3,
+   "fault": 3.6,
+   "why": "between D113 and Q57"
   },
   "ARM_STAT": {
    "high": 3.4,
@@ -759,12 +774,12 @@
   "INA_N": {
    "high": 50.4,
    "fault": 70,
-   "why": "1k and 100 nF from the shunt: the 10 us spike to 95 V becomes about 60 V (calculated)"
+   "why": "100 ohm and 1 uF from the shunt: the 10 us spike to 95 V becomes about 62 V (calculated, a third of the 1 uF left)"
   },
   "INA_P": {
    "high": 50.4,
    "fault": 70,
-   "why": "1k and 100 nF from the shunt: the 10 us spike to 95 V becomes about 60 V (calculated)"
+   "why": "100 ohm and 1 uF from the shunt: the 10 us spike to 95 V becomes about 62 V (calculated, a third of the 1 uF left)"
   },
   "INA_SCL": {
    "high": 3.4,
@@ -790,6 +805,11 @@
    "high": 3.4,
    "fault": 5.1,
    "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "KILL_G": {
+   "high": 3.3,
+   "fault": 3.6,
+   "why": "STOP_KILL behind R324"
   },
   "KILL_R": {
    "high": 3.4,
@@ -2296,6 +2316,11 @@
    "fault": 9.6,
    "why": "STOP_NC behind 10k"
   },
+  "STOP_GM": {
+   "high": 5.1,
+   "fault": 9.6,
+   "why": "between the two filter capacitors: up to STOP_G if one is shorted"
+  },
   "STOP_KILL": {
    "high": 3.4,
    "fault": 5.1,
@@ -2330,6 +2355,11 @@
    "high": 3.4,
    "fault": 5.1,
    "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "STOP_T1D": {
+   "high": 3.3,
+   "fault": 5.3,
+   "why": "test pin behind R321; D77 blocks the gate side"
   },
   "STOP_T2": {
    "high": 3.4,
