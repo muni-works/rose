@@ -32,7 +32,7 @@ From [`tools/levels.ts`](tools/levels.ts): `node --experimental-strip-types leve
 |---|---|---|---|
 | Closed | 0.24 to 0.35 V | 2.96 to 3.45 V | no |
 | Pressed | at least 4.55 V | 0 V | yes, both latches |
-| The two loops shorted together | up to 0.96 V | up to 0.78 V | yes, latch 2 |
+| The two loops shorted together | up to 0.97 V | up to 0.78 V | yes, latch 2 |
 | Contact 1 shorted | 0.13 to 0.20 V | as closed | **no** |
 | Contact 2 shorted | as closed | 3.19 to 3.68 V | **no** |
 
