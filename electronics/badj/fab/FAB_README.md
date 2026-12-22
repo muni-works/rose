@@ -223,12 +223,13 @@ Rotation columns: PCB footprint angle and exported CPL angle (`-90` = `270`). Pi
 - **Capacitors:** Murata `GRM188R61A105KA61D` (1 µF 10 V X5R 0603), TDK `C1608X5R1H105K080AB` (1 µF 50 V X5R 0603), Murata `GCM188R71E105KA64D` (1 µF 25 V X7R 0603), Murata `GRM155R71C104KA88D` (100 nF 16 V X7R 0402), Samsung Electro-Mechanics `CL05A475MP5NRNC` (4.7 µF 10 V X5R 0402).
 - **`H1–H4`:** non-populated 3.2 mm plated M3 mounting holes (`MountingHole_3.2mm_M3_Pad_Via`).
 
-## Polarity and supply-parts checks
+## Polarity, supply-parts and copper checks
 
-Required before any order: [LOON.md](../../../LOON.md), "Before a board can be ordered", items 6 and 7. A blank or outdated row blocks the order. If the board changes, run them again.
+Required before any order: [LOON.md](../../../LOON.md), "Before a board can be ordered", items 6 to 8. A blank or outdated row blocks the order. If the board changes, run them again.
 
 | Check | Board commit | Check's commit | Result | Read by |
 |---|---|---|---|---|
 | `shared/polarity-check` | – | – | **not run on this package** | – |
 | multisim `hart-check run=clamps` | – | – | **not run on this package** | – |
 | `shared/supply-parts` | – | – | **not run on this package** | – |
+| `shared/copper-check` | 8c8e645 | 05b1057 | No copper is laid by hand in the Loon. All 98 vias, 391 traces of the board are in the fab files. Copper areas not checked | – |
