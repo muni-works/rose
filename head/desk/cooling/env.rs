@@ -1,0 +1,3 @@
+// Space the head sweeps at 47 mm visible: largest distance from the neck's axis per height over the skin, whole nod with 3 degrees more, any turn. Zero for z: chuk's top face (skin -4).
+fn main(){let b=std::fs::read("/tmp/skul-loon/full/head.bin").unwrap();let f:Vec<f32>=b.chunks(4).map(|c|f32::from_le_bytes(c.try_into().unwrap())).collect();let mut m=vec![0f32;30];let mut top=0f32;for c in f.chunks(19){for k in 0..3{let(x,y,z)=(c[3*k]+5.,c[3*k+1],c[3*k+2]-50.);let mut n=-25.5f32;while n<=35.6{let(s,q)=n.to_radians().sin_cos();let(a,h)=(x*q+z*s,z*q-x*s+60.);let r=a.hypot(y);top=top.max(h);if h>0.{let i=(h/10.) as usize;if i<30{m[i]=m[i].max(r)}}n+=1.}}}
+ for(i,r)in m.iter().enumerate(){if *r>0.{println!("z {}..{}: r {:.0}",i*10,i*10+10,r)}}println!("top {top:.0}")}

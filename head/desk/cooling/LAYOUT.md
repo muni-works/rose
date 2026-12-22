@@ -856,3 +856,12 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 - **Rim round the neck against water (rose, 3 mm):** fine up to about 45 mm from the neck's axis, further out it eats into the finger gap.
 - **Air:** both intakes are at the neck and suck. The head blows out under its back edge, about 70 mm over the skin, where rose's slots are closed. With the chest's blowers dead the head breathes up to about 65 C for up to 15 minutes: **above what the head can cool at any power, so it has to throttle or shut down too.**
 - **Marking on the tray itself:** what to do alone with a damaged head, hart's rules in 6h.
+
+**gryp's new neck top, end bars and clutch (`bars.rs`, boxes; nod axis head x -5, z 50):**
+
+- Stepped cap: 2.6 mm to the chin fully down, 1.4 at the hard end of 35 degrees. Shoulder 5.2 and 4.0. Back 7.4 and 6.2.
+- Hard-end bars on the head: they fit. Front 7 mm to the second board, rear 5 to the SSD. About 1,200 N each in a hard fall: goes into the frame's redraw. The half barrel at r 26 is dropped, it would run into them. The skirt closes the slot.
+- Slipping clutch on the shaft side (left): 40 across fits, up to about y 36, so 14 mm from the motor's face instead of 8. 7 mm to the SSD. It sticks 3 mm out of the underside, inside the skirt.
+- **The rear hard end at 25.5 degrees is what 47 mm rests on.** Mechanical, fixed.
+- **Arm against head:** an arm that comes up from the side or across the body can reach the head, no neck height prevents that. Needs the arm's real poses (rose) and a keep-out space round the head. The head sweeps the space in `env.rs`.
+- **Hot chest air is a requirement now (coordinator):** the head throttles or switches off by itself, on a report from the chest or by its own sensor in the inlet.
