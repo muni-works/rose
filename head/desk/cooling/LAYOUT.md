@@ -642,3 +642,17 @@ Fans compared first (`layouts.rs`; dirty filter, a quarter less air, worse path;
 - **Open:** the fan's air leaves under the same back edge. Gas and air need separate ways with a tight wall, and there may not be room for both. 5 to 7 cm2 per opening for small cells (1.2 to 1.9 Wh), 14 for today's.
 - **Steel tray:** no screw, standoff, motor or fan housing or cable shield may tie it to minus or the frame. Fixed insulation between cells and steel, or 3 mm left after the drop test. It needs insulated, heat-proof mounts, not drawn.
 - Pack size is with the coordinator and Cam.
+
+**Two necks for Cam (gryp's check in rose's NARROW.md; `neckpair.rs`; on paper, boxes):**
+
+| | Short, two slim motors | Taller, slim nod motor and RS05 |
+|---|---|---|
+| Neck | 47 mm | 63 to 67 mm, drawn 65 |
+| Post in the head | 26 deep, 52 wide | 26 deep, 31 wide. A round 31 would leave only 1 mm to the wall's steel, 3 are wanted |
+| Opening in the floor | 56 long, 56 wide | 56 long, 35 wide |
+| Post to the wall's steel, power parts at z 72 | 3.5 mm | 3.5 mm |
+| Windings to the cells | nod 74, turn 52 mm | nod 74 mm |
+
+- Desk base about 33 mm high in both, it can still grow because of the catch. Driver boards of our own: two for the short one, one for the taller one. Nodding noise unknown. Nod speed: 30 degrees in 0.25 s standing, 0.4 s walking (gryp).
+- **Gas openings:** none behind the side covers (coordinator). Proposal to hart: one high on the slope between back and crown, one low under the back edge (`gastop.rs`, `gasback.rs`). Only a floor against the flat back leaves both under 30 mm, 19 and 18. Low there are 7.6 cm2 in the middle, not enough for gas and fan air together. By hart's own hand sum one of today's cells needs 6.8 cm2 with both margins. Open until hart answers.
+- **One cell or three small ones:** at 3.6 Wh each way the worst case is 1.5 l of gas in both, but one cell has no neighbour to set off. skul's pick: one of today's cells.
