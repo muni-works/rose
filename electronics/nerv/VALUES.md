@@ -68,16 +68,28 @@ The limits are fixed here first, so that the result can't move them. `Q2` and `Q
 | Working layout | strings 0.1 to 12.6 mm from the choke | the places were chosen for the drop, not for the inductance |
 
 **2. Not affected, by these runs:** the freewheel path does nothing until the breaker opens.
-- Highest `VIN`: 83.3 V at 5 nH, 83.4 at 20. So everything that only depends on `VIN` keeps its figures (clamp energy, 100 V parts on `VIN`).
 - When it trips and at what current: the same to 0.01 us and 1 A. So the lower end of the window, 107 A of normal use and `TRIP_ORDER.md` rows 1 to 11 stay. In row 12 only the tripping stays, not "both within their limits".
-- Short in a limb: the breaker stays closed, no current in the freewheel path. So the port chips' supply filter and "motor bus gone" stay as audit decided them.
+- Short in a limb **where the port really opens first** (0.5 uH of cable or more): the breaker stays closed, no current in the freewheel path. So the port chips' supply filter and "motor bus gone" stay as audit decided them, for limb shorts. *A short right at a port's plug is a breaker case and belongs to 1.*
 - Closing onto a dead short: the breaker never turns on.
 - Heat, losses, `F1`, inrush at the ports, sharing of the bus clamps: no opening breaker in them.
 
-**3. Not known, *asked of multisim*:** everything where the current stops in another way.
-- **An ordinary stop under load** (stop button, latch, 28 and 64 A). `U2` switches off more slowly there, but it happens far more often than a short. Never looked at for `SRC`.
-- hart's trip or `F1` opens while nerv's breaker stays on (`TRIP_ORDER.md` rows 13 and 14).
-- The plug opens for a moment under load (rows 6 to 10): the current figures stay, `SRC` was never read.
+**3. Not confirmed, multisim has to run it, in this order** (audit 2026-12-22). The figures are nerv's own first look, same model as above, `C1` 2 uF unless noted.
+1. **An ordinary stop under load** (button or latch, `U2` switches off through `R7`). **It isn't safe either.** Lowest `SRC`, each time for only about 0.02 us:
+
+   | | 5 nH | 10 nH | 20 nH |
+   |---|---|---|---|
+   | 28 A, 125 / -10 °C | -8 / -8 V | -8 / -8 | -24 / **-32** |
+   | 64 A, 125 / -10 °C | -11 / -12 V | -25 / **-36** | **-39 / -43** |
+
+   The mark is -27 V. So multisim's fix has to cover this case too.
+2. **Highest `VIN` and the clamps' energy.** There is a second assumed 5 nH, in series with every input clamp (audit). With 10 and 20 nH there, one clamp missing, 0 and 64 A: **84.1 and 84.3 V, 86.4 V with only 1 uF left at `C1`.** Energy unchanged (25 to 27 mJ hot, 35 to 37 cold). At 40 nH 85.3 and 89.1 V. So it should hold; until multisim confirms it, the 100 V parts on `VIN` count as open.
+3. **How far the motor bus goes below zero** (condition for the supply filter and "motor bus gone").
+   - **When the breaker opens: hardly.** At most -6 V, below -1 V for up to 5.3 us (short behind 50 nH; behind 5 nH -2 V and 0.5 us).
+   - **Before that, from the short itself: -22 V after 0.6 us,** below -1 V for about 1.2 us (5 nH), -9 V and up to 6.6 us in all with 50 nH. The bus capacitors swing through the short. **The breaker can't change that.**
+   - Probably too bad: `D3`'s forward direction isn't in this model. The port chips allow -1 V.
+   - An ordinary stop never takes the bus below zero.
+4. hart's trip or `F1` opens while nerv's breaker stays on (`TRIP_ORDER.md` rows 13 and 14).
+5. The plug opens for a moment under load (rows 6 to 10): the current figures stay, `SRC` was never read.
 
 ### A new input breaker, *proposed* 2026-12-22 (nothing drawn)
 **Voltage and share figures below are withdrawn, see the list above.**
