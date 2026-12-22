@@ -223,13 +223,21 @@ Rotation columns: PCB footprint angle and exported CPL angle (`-90` = `270`). Pi
 - **Capacitors:** Murata `GRM188R61A105KA61D` (1 µF 10 V X5R 0603), TDK `C1608X5R1H105K080AB` (1 µF 50 V X5R 0603), Murata `GCM188R71E105KA64D` (1 µF 25 V X7R 0603), Murata `GRM155R71C104KA88D` (100 nF 16 V X7R 0402), Samsung Electro-Mechanics `CL05A475MP5NRNC` (4.7 µF 10 V X5R 0402).
 - **`H1–H4`:** non-populated 3.2 mm plated M3 mounting holes (`MountingHole_3.2mm_M3_Pad_Via`).
 
-## Polarity, supply-parts and copper checks
+## Polarity, supply-parts, copper and bridge checks
 
-Required before any order: [LOON.md](../../../LOON.md), "Before a board can be ordered", items 6 to 8. A blank or outdated row blocks the order. If the board changes, run them again.
+Required before any order: [LOON.md](../../../LOON.md), "Before a board can be ordered", items 6 to 9. A blank or outdated row blocks the order. If the board changes, run them again.
 
 | Check | Board commit | Check's commit | Result | Read by |
 |---|---|---|---|---|
-| `shared/polarity-check` | – | – | **not run on this package** | – |
-| multisim `hart-check run=clamps` | – | – | **not run on this package** | – |
-| `shared/supply-parts` | – | – | **not run on this package** | – |
+| `shared/polarity-check` | 8c8e645 | 6303643 | 0 backwards, 0 on the wrong symbol, 0 undecided after reading `D1` and `D2`, 4 ok | loon-sot, [`polarity_readings.json`](polarity_readings.json) |
+| multisim `hart-check run=clamps` | 8c8e645 | da26f0a (`claude/multisim-boards`) | 0 wrong, 3 not decided by the program: `D1`, `D2`, `D3`. All three read by hand and right | loon-sot: same circuit as SSD1680 rev 0.14, figure 13-1. `D3` runs from the pump capacitor to ground there too |
+| `shared/supply-parts` | 8c8e645 | 8318880 | **Not finished:** 0 wrong, 3 ok (`U2`, `U5`, `U6`), **1 not checked: `U1`** (STM32G031). ST's sheet hasn't been read | – |
+| `shared/bridge-check` | – | – | Doesn't apply: the board has no pack voltage | – |
 | `shared/copper-check` | 8c8e645 | 05b1057 | No copper is laid by hand in the Loon. All 98 vias, 391 traces of the board are in the fab files. Copper areas not checked | – |
+
+**The panel's own circuit** (`J3`, chip SSD1680 on the panel), read by hand against its sheet, rev 0.14, figure 13-1 and table 13-1 (loon-sot, 2026-12-22). All 24 contacts and every part match, except:
+
+- **`L1` not checked:** the sheet wants 47 µH for 500 mA. The maker's sheet for `PNR3015-470M` hasn't been read. The alternate `FNR3015S470MT` is listed at 440 mA, so don't use it without a check.
+- **`C10` not checked:** at least 0.25 µF has to be left at 18 V. The maker's curve hasn't been read.
+- **`Q1`** (AO3400A) may need up to 1.45 V at its gate; the sheet asks for 1.3 V at most. Its resistance at 2.5 V is far below the limit, so I expect it to work. Test it on the first board.
+- **`C16`** on VPP isn't in the sheet's circuit, which leaves that pin open.
