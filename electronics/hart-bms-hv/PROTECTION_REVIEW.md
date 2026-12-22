@@ -39,8 +39,8 @@ Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ771
 | 27 | both | RP2350A core supply: no filter on `VREG_AVDD`, 22 µF instead of 4.7 µF at the output, 1 µF instead of 4.7 µF at the input, unmarked coil | processor may be unstable | fixed in the loon from the RP2350 datasheet, 6.3.8. Layout has to follow its figure 26 |
 | 28 | both | pull-downs too weak for the RP2350 A2 (erratum E9) | "latched", "tripped" or "unplugged" could stay on after the cause has gone | fixed in the loon. See "Processor inputs" |
 | 29 | LV | `Q7` (SOT-23) drops the difference between 9.2 V and the pack while an empty pack charges | 0.82 W at 6.0 V and 256 mA, 1.04 W with tolerances: too hot | fixed: a bigger FET in the loon, and firmware that sets the charger just above a low pack (#124). See "`Q7`'s heat" |
-| 30 | LV | with fault 24 fixed, the charger's `SRN` and `SRP` pins (−0.3 V allowed) sit on `VBAT_OUT` with only 10 Ω | a short pulls them to −2.2 to −3.7 V (multisim) | fixed in the loon, simulated from a parts list, to be run again from the netlist. **Blocks an order until it passes there.** Part of fault 31 |
-| 31 | LV | a short on the output: about 40 µs before the AFE acts, and `Q1`/`Q2` rated 132 A | 217 to 234 A at 60 mΩ in total (multisim), about 360 A at 35 mΩ (by hand); `Q2` far outside its safe area; `DSG` pin at −0.7 to −0.8 V | fixed in the loon, simulated from a parts list, to be run again from the netlist. **Blocks an order and the layout until it passes there.** See "LV: short on the output" |
+| 30 | LV | with fault 24 fixed, the charger's `SRN` and `SRP` pins (−0.3 V allowed) sit on `VBAT_OUT` with only 10 Ω | a short pulls them to −2.2 to −3.7 V (multisim) | fixed in the loon, passes in simulation from the drawn board (0.0 V lowest). Not measured. Part of fault 31 |
+| 31 | LV | a short on the output: about 40 µs before the AFE acts, and `Q1`/`Q2` rated 132 A | 217 to 234 A at 60 mΩ in total (multisim), about 360 A at 35 mΩ (by hand); `Q2` far outside its safe area; `DSG` pin at −0.7 to −0.8 V | fixed in the loon, passes in simulation from the drawn board. **Still blocks an order** until the firmware has the precharge and the faster trip. See "LV: short on the output" |
 | 32 | LV | the data line's ESD diode `D9` sits right on the contact | a battery wire touching it burns `D9` | open, to be fixed with the final plug |
 | 33 | HV | joining the cells to the board, with a discharge FET of low threshold: the BAS21s' capacitance half opens it for 1 to 3 ms | 1.25 of its limit at 2 pF, 2.36 at 5 pF; the part allows 5 pF (multisim) | fixed in the loon: `R107`, 470 kΩ from `DSG_DRV` to P+. multisim: 0.34 at 5 pF and 60 °C, 0.39 at 7 pF and 60 °C, 0.59 with a weak `Q12`. Simulated, not tested |
 | 34 | both | the crystal was not named (HV) or one for 18 pF and up to 120 Ω (LV), with parts chosen for 10 pF and 50 Ω | may start badly | fixed in the loon: ABM8-272-T3, Raspberry Pi's own part |
@@ -809,19 +809,57 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 
 - **The head has to say why it was off.** It gets no power during a trip, so it can only read the reason after a person has pressed the button. The pack now keeps it: code 8 for a short, 9 for overcurrent, in the frame's `stop` byte for 10 minutes after the restart. During the trip the pack's own LED blinks three times.
 - **A start without the precharge is safe too:** 333 of 333 cases (multisim, `9dde267`), 23 to 85 µF, -20 and 85 °C. 202 A at most and 0.23 of the safe area, 0.42 when closing onto a dead short with a slow gate. The AFE will usually trip on such a start: a false trip, no damage.
-- **In the loon now:** `Q1`, `Q2`, `Q11` (the diode), `D17`/`D18`, `R18`, `D19`, `Q12`, `R60`, `D20`, `D21`, `Q13`/`Q14`, `D22`/`D23`, `C14`. multisim still has to run it from the drawn netlist.
+- **In the loon now:** `Q1`, `Q2`, `Q11` (the diode), `D17`/`D18`, `R18`, `D19`, `Q12`, `R60`, `D20`, `D21`, `Q13`/`Q14`, `D22`/`D23`, `C14`.
+- **Passes as drawn (multisim, tool `13d75af`, our `f2218688`, read from the loon; nothing measured).** 576 shorts (26 to 60 mΩ, 0.1 to 1 µH, −20 and 85 °C, AFE 3 and 8 µs, 192 of them with a second short after 1 s) and 333 starts, no failure:
+
+  | | worst | limit |
+  |---|---|---|
+  | `Q2`, share of its safe area, AFE 3 / 8 µs | 0.39 / 0.50 | 0.7 |
+  | same, at a start | 0.37 | 0.7 |
+  | `FET_MID` | 28.7 V | 40 V |
+  | `SRP` to `SRN` | 0.43 V | 0.5 V |
+  | `SRP`, `SRN` lowest | 0.0 V | −0.3 V |
+  | `DSG` / `PACK` and `LD` lowest | −0.16 / −0.07 V | −0.3 V |
+  | output, highest | 18.4 V | 25 V |
+
+  Not in that model: `U7` with `R59`/`C60`, `F5`, `D3`, `D4`, `Q6`, and the insides of `U1` and `U5`.
+- **`Q13`, `Q14` allow 20 V between gate and source** (audit), and the output reached 18.4 V. Still to show: the highest output voltage when a load is cut off. A zener with a 10 kΩ gate resistor would protect them, but it also slows their turn-off to several µs, and that turn-off is what keeps the charger's pins above −0.3 V in a short.
 - **The precharge also protects the head's board:** its battery FET (`Q15` there) allows 132 A, and a start without precharge pushes up to 202 A through it (nogn). nogn is looking for a stronger one.
 - **Goes together with** the precharge and the AFE's fastest trip in the firmware. Neither is done: the firmware still sets 30 µs. With the new filter and 30 µs the short has not been simulated, so **no board without both.**
 - **Not known:** the leakage of `D17`/`D18` at 12.6 V. They sit on the cells all the time, so it counts in storage. Littelfuse's sheet wouldn't download.
 - **Not in the model:** the spread between two BAT54, trace inductance in the FET loop, nogn's own input parts, bounce in the plug.
 - **Space:** parts now cover about 58 % of both sides of a 63 × 24 mm board, 50 % before.
 - **Pass:** 0.7 of the safe area or less for the worst single part, every pin inside its limits, and again with a second short 1 s later. Fuses don't count.
-- **No LV layout before this passes.**
+- **The layout may start as far as the short is concerned.** It waits for the final plug and the precharge parts.
 
 **HV pro, fails.** With one whole 15 µs step of extra AFE delay, multisim gets 0.56 to 0.69 at 84 mΩ, but 0.79 to **0.81 at 70 mΩ, against a limit of 0.7**. The 84 mΩ comes from the P50B's *typical* 6.5 mΩ, and no maker gives a minimum. With cells 20 % better it is about 68 mΩ, so 70 mΩ is the case that counts. **Blocks an order.**
-- **First:** a shorter shunt filter (4 to 10 µs, now 15), as long as a shorted limb still doesn't trip the pack.
-- **If that isn't enough: a stronger FET.** Two more in parallel hardly help: four gave 0.46 to 0.63 where two gave 0.46 to 0.67, because the slow one takes nearly all the current.
+- **A shorter filter doesn't help (multisim, `f2218688`).** Worst share over 0.3 to 2 µH at 85 °C:
+
+  | `C1`–`C3` (filter) | 68 mΩ, AFE 15 µs late | 70 mΩ, 15 µs late | 68 mΩ, not late | 70 mΩ, not late |
+  |---|---|---|---|---|
+  | 100 nF (15 µs, today) | 0.85 | 0.83 | 0.75 | 0.73 |
+  | 68 nF (10 µs) | 0.85 | 0.83 | 0.70 | 0.69 |
+  | 47 nF (7 µs) | 0.85 | 0.82 | 0.66 | 0.65 |
+  | 27 nF (4 µs) | 0.85 | 0.82 | 0.60 | 0.59 |
+
+  15 µs late, the current is already at its final 720 A. **Today's 15 µs filter fails even with an AFE that isn't late.**
+- **Not below 7 µs:** with a shorted limb on top of 64 A the AFE then reads up to 105 A against the 136 A trip, 118 A with 2 nH in the sense loop. At 4 µs, 2 nH trips the pack.
+- **What the FET needs** at 25 °C case, 175 °C part: 1 µs line at least 1,750 A, flat to about 75 V; 10 µs line at least 285 A at 80 V. One FET ends up with all the current, because the one with the lower threshold turns off last. More in parallel hardly helps.
+- **Candidate: Infineon IAUTN10S7N009,** 100 V, 0.88 mΩ, same package family (data sheet rev 1.0, 2026-03-17; curves read by eye):
+
+  | | needed | IAUTN10S7N009 | IPT015N10N5, today |
+  |---|---|---|---|
+  | 1 µs line | 1,750 A to 75 V | 1,790 A to about 65 V, about 1,500 A at 75 V | 1,412 A |
+  | 10 µs line at 80 V | 285 A | **about 190 A** | about 227 A |
+  | gate threshold | – | 2.3 to 3.2 V | wider |
+
+  **It doesn't meet both lines, so on paper it isn't enough.** Its narrower threshold spread shares the current better, which only a run can show. Asked multisim.
+- **Or show that the AFE isn't late.** TI gives 0.6 µs typical and no maximum. Under about 1 µs, 47 nF passes with today's FET (0.66 when not late, 0.73 at 2 µs late). It takes a BQ76952 evaluation board, several chips and temperature. A measurement of a few chips is no guarantee for all of them.
+- **Or a hardware trip that doesn't wait for the AFE:** a comparator on the shunt that pulls the gate line down and latches. An idea only, not drawn or simulated.
+- **Helps, but doesn't replace it:** a stronger freewheel path takes the junction from 143 to 123 °C and raises the voltage to 87 V, against our 90 V limit.
 - The real delay goes on the bench list for the first board, behind a current-limited or fused supply.
+- **Joining the cells at −20 °C:** `PACK` and `LD` reach −0.39 and −0.40 V for 0.1 µs, behind 10 kΩ. The clamp's bias isn't up yet at that moment. Accepted as it is, but outside TI's −0.3 V.
+- **multisim hasn't approved HV yet:** its pin check doesn't know `U9`.
 
 ## Storage
 
