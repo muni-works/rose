@@ -244,7 +244,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 
 On paper only, goes into the circuit after multisim's run. **Two plus and two ground contacts, four wires, one common bus.** Each contact alone has to carry 19 A for a whole fall (0.23 s).
 
-- **nerv's end: one locking 2x2 plug in J17's place** (nerv's proposal, two XT30 don't fit there). Candidate Molex Mega-Fit, 5.7 mm pitch, right angle, 76825-0004. Molex's family sheet says 30 A per circuit, shops say 23 to 27, so 19 A is covered even for good. **Mated it stands 16.8 mm above the board** (drawing 768250004, "REF"). nerv has to check height and room. Molex's product specification with the derating is missing.
+- **nerv's end: two XT30 as well, one plus and one ground each,** cable clip right beside each (nerv, 2026-12-22, planned, no place yet: on hold until the chest is decided). The locking Molex Mega-Fit 2x2 is out: mated it stands 16.8 mm high, nerv has 11. **XT30 have no latch,** so the clips have to hold them.
 - **This board's end: two XT30PW-F side by side,** because only 8 mm of height are allowed. Each carries one plus and one ground. Rated 15 A for good and 30 A for a minute (Amass, plug half).
 - **Not one plug per channel:** with one open, the other channel has only two capacitors, up to 57.3 V.
 
@@ -261,9 +261,11 @@ On paper only, goes into the circuit after multisim's run. **Two plus and two gr
 - **Test before the start, motors off but nerv's ports on:** the 80 us pulse of step 4 pulls the bus down, and the pack refills it through the contacts. Calculated 9 to 15 A in all, for about 0.2 ms: 9 to 15 mV per contact when both are good, 0 and 18 to 30 mV when one is open.
 - **While walking** a contact that opens stays unnoticed until the next braking. The other one carries everything until then, so ending braking takes two failed contacts.
 - `BRK_STAT` 72 % (nerv's choice): one contact open. Finish the step, sit, no new start. A failed channel goes first and sends its own value.
-- **Open:** whether nerv can have the ports on during the test; the amplifiers on the plus side have to take the full bus, 93.6 V for a short time (no part chosen, no sheet read); U20 needs four more measuring inputs, and it has none free; whether it catches 0.2 ms cleanly; a plug at nerv that isn't pushed in fully could open both contacts of a pair, the latch and this test have to cover that.
+- **When (nerv):** after the start code and 5 s of beeps the ports come on, then this test, then the motors. If it fails, all ports go off. The rest of the self-test runs earlier with the ports off.
+- **How U20 tells the two tests apart (proposal to nerv):** by the length of the pulse on `BRK_TEST`, about 10 ms for the self-test, about 50 ms for the plug test. nerv enables the motors only after it has seen 20 % and then 35 % following the long pulse.
+- **Open:** the amplifiers on the plus side have to take the full bus, 93.6 V for a short time (no part chosen, no sheet read); U20 needs four more measuring inputs, and it has none free; whether it catches 0.2 ms cleanly.
 
-**audit's reading (2026-12-22): no single contact and no single part on this board ends braking. One thing still can: nerv's one 2x2 plug.** If its latch breaks or it isn't pushed in fully, all four contacts can go together, also after a good test. Help: a latch that is visibly closed, the cable fixed close to the plug, a pull test at assembly. Two separate plugs would solve it. **Decided (coordinator, 2026-12-22): one secured plug is accepted in the overhead support only. Free walking needs two separate plugs at nerv.** nerv plans the space for both from the start.
+**audit's reading (2026-12-22): no single contact and no single part on this board ends braking. One thing still could: a single 2x2 plug at nerv.** If its latch breaks or it isn't pushed in fully, all four contacts can go together, also after a good test. Help: a latch that is visibly closed, the cable fixed close to the plug, a pull test at assembly. Two separate plugs would solve it. **Decided (coordinator, 2026-12-22): one secured plug is accepted in the overhead support only. Free walking needs two separate plugs at nerv.** nerv plans the space for both from the start.
 
 **What the test has to do as well (audit):**
 - compare the sum of a pair with what the bus's rise calls for, and plus with ground, so equal faults on both contacts show
@@ -287,7 +289,7 @@ For Cam's decision about free walking. Each one is a single part or contact.
 | U20 sends the "ground touched" code (8 %) twice without reason | nerv switches the ports off: **robot falls** |
 | One electrolytic capacitor or its wires shorted | brake bus shorted, ports off: **robot falls** |
 | Plus wire behind X, or the film near its plus end, touches ground during a fall | X dies, ports off. The robot is already falling |
-| Plus of J1 opens | **no braking at all.** Noticed after 50 ms, only once the firmware exists. To be designed out, see above. Until then a **remaining risk:** nerv reacts after about 70 ms and sits down slowly. At 1 rad/s all body motors together return at most 11 W, idle motors take about 20 W (rose's guess), nerv and the head about 54 W more while the breaker is closed (nerv, `VALUES.md`). **So the head and nerv stay on until the robot sits** (audit): their 54 W alone are enough. A stumble or fall in those seconds isn't covered |
+| Plus of J1 opens | **no braking at all.** Noticed after 50 ms, only once the firmware exists. To be designed out, see above. Until then a **remaining risk:** nerv reacts after about 70 ms and sits down slowly. At 1 rad/s all body motors together return at most 11 W, nerv and the head take about 54 W while the breaker is closed (nerv, `VALUES.md`). Idle motors don't count. With the head already off nerv alone takes only about 5 W, for that case nerv proposes at most 0.25 rad/s. **So the head and nerv stay on until the robot sits** (audit): their 54 W alone are enough. A stumble or fall in those seconds isn't covered |
 | Ground of J1 opens | braking goes on through D2 and D3, for one event |
 | U20, U1 or D1 dead while walking | braking goes on, `BRK_OK` stops. nerv (planned, not programmed): limbs stay on, finish the step, no joint above about 1 rad/s, sit, then off. No new start until a person has checked, also if the signals come back (audit) |
 
@@ -322,8 +324,8 @@ For work in the overhead support. **Not usable yet: the board, the plug and the 
 
 | | Check | Checked by, date |
 |---|---|---|
-| [ ] | Brake plug at nerv pushed in, **latch visibly closed** | |
-| [ ] | **Pull test** on that plug: it stays in, the latch stays closed (force from the maker's sheet, open) | |
+| [ ] | Both brake plugs at nerv pushed in fully (with a single plug: **latch visibly closed**) | |
+| [ ] | **Pull test** on each plug with its clip closed: it doesn't move (force open) | |
 | [ ] | Cable **fixed right beside the plug**, no pull on the contacts | |
 | [ ] | Both XT30 on the brake board fully in, cables fixed | |
 | [ ] | Four wires of the same length and size | |
@@ -335,7 +337,7 @@ For work in the overhead support. **Not usable yet: the board, the plug and the 
 | | Check | Checked by, date |
 |---|---|---|
 | [ ] | Robot hangs in the overhead support | |
-| [ ] | Latch of the brake plug still closed, looked at | |
+| [ ] | Brake plugs fully in, clips closed, looked at | |
 | [ ] | Start test passed: `BRK_STAT` 35 %, all four contacts good | |
 
 ## Before free walking (this board's part)
