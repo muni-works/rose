@@ -44,8 +44,7 @@ console.log(`3. one fall: ${170 / 2} J and ${1000 / 2} W for 170 ms in each of t
 console.log(`   plate alone, no heat to the metal below: +${f(85 / (m * cp), 0)} K`)
 const rail = 100 // J/K, rose: BRAKE-ROOM.md. Limit 60 C, starts at 50 C
 console.log(`   5 falls of 170 J into rose's rail, no cooling: +${f(850 / rail, 1)} K; 10 falls: +${f(1700 / rail, 0)} K; allowed +10 K`)
-const sit = 44 / 10
-console.log(`   sitting down every 10 s: 44 J each = ${f(sit, 1)} W; plate +${f(44 / 2 / (m * cp), 0)} K per sit in one channel. Rail without cooling: +10 K after ${f(10 * rail / 44, 0)} sits (${f(10 * rail / sit / 60, 1)} min). To stay within +10 K for good, the rail must lose heat at ${f(10 / sit, 1)} K/W or better`)
+console.log(`   sitting down: 0.4 J each (rose, after the motors' losses): rail +${f(100 * .4 / rail, 1)} K after 100 sits without cooling`)
 console.log(`   average at one fall every 10 s: ${170 / 10} W, every 30 s: ${f(170 / 30, 1)} W`)
 
 // ---- 4. switches ----

@@ -41,16 +41,22 @@ Per channel two **TT WDBR1/2-4R7KLW** in parallel: 2.35 ohm +-10 %, plates of 32
 | Fall of 170 J into one channel | 85 J and 500 W for 0.17 s each. TT's curve, read off the graph: about 180 J and 1.1 kW at 0.16 s |
 | Steel plate in that fall | +26 K. The film itself gets hotter, roughly +180 to 200 K (estimate, for the bench) |
 | 5 falls, 30 s apart | rail +8.5 K of the 10 K allowed (50 to 60 C), no cooling counted |
-| **Sitting down every 10 s, 44 J** | 4.4 W on average, plate +7 K each time. No problem for the resistor, **but the rail alone is 10 K warmer after 23 sits (4 min).** To go on for good it has to lose heat at 2.3 K/W or better. Open, rose |
+| Sitting down | at most 0.4 J comes back per sit after the motors' losses (rose, 2026-12-22; the 44 J from before were without losses). Warms nothing |
 
-The film side is live at 50 V and needs a cover.
+The film side is live at 50 V. For the mounting (rose):
+
+- fixed cover that can't be pushed onto the plate, about 20 mm to the chest's skin
+- **M2 screws must not stick out on the inside:** the rail is 3.2 mm thick, and the pack's plug sits about 1 mm behind it
+- the rail is frame metal, so the insulation of the plate has to hold the bus. TT gives 2.5 kV
 
 ## Capacitors
 
-**Two Rubycon 100ZLH470MEFC16X31.5** (470 uF, 100 V) lying end to end in rose's 76 x 19 x 17 mm: 940 uF. Both bodies together are up to 67 mm long, plus the bent leads, so 76 mm is tight. **They are 16.5 mm thick at most, rose said about 16.** They don't fit in 60 mm.
+**Two Rubycon 100ZLH470MEFC16X31.5** (470 uF, 100 V) lying end to end, 940 uF, each at most 16.5 mm thick and 33.5 mm long. **rose: fits on paper** at x -54 to 22, 76 x 19 x 17 mm, not settled before it's in rose's drawing. Condition: capacitors clamped to the left rail, battery cable below clamped too.
+
+- Both lead ends face each other in the middle and leave toward the board: 9 mm for the leads of both. To be checked in the drawing.
 
 - Each has its own pair of wires. One open joint loses half the capacitance, and the self-test finds it.
-- **At most 100 nH from the board to each capacitor,** as wide strips or a tight pair, a few centimetres long. Between 100 and 150 nH the bus reached 62 V in one of about 340 sets.
+- **At most 100 nH from the board to each capacitor.** rose has about 30 mm of way, as a wide strip or tight pair: roughly 20 to 30 nH plus the capacitor's own (estimate). Between 100 and 150 nH the bus reached 62 V in one of about 340 sets.
 - They carry about 11 A of ripple together for 0.2 s. Rubycon allows 2.4 A each for good.
 - The board has four strings of 0.22 ohm and two ceramics against the ringing of these wires. The resistors belong there.
 
@@ -102,7 +108,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 3. S5BC (D2, D3) surge current, BZT52C15 and WSK2512 values are from memory: the makers' sheets couldn't be downloaded. Also the 4.7 uF 100 V ceramics, assumed to keep 5 to 10 uF for all four strings together.
 4. The TLV1805 and TPS7A4001 symbols are our own. Someone else has to compare their pins with TI's sheets.
 5. TLV1805's own hysteresis is 14 mV typical without limits. 0 to 28 mV is assumed.
-6. rose: rail cooling for repeated sitting, 16.5 mm thickness, length with bent leads against 76 mm.
+6. rose: capacitors and resistors in the drawing. All gaps are 1 to 1.5 mm without tolerances.
 7. Firmware for U20 isn't written.
 
 **Label on the capacitors and the board: 50 V stays on them for 2 minutes after switching off, over 3 minutes to 5 V.** Distances: 0.3 mm under mask, 0.5 mm between bare pads. Coating doesn't replace them here: rose#213 allows that only for named parts, and none is on this board.
