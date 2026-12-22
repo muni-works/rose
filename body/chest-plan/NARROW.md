@@ -254,7 +254,8 @@ Script `places.ts`: boxes, nominal sizes, against pack, shield, boards, posts, s
 - **The panel has to stand upright.** Lying, as planned before, it doesn't fit beside tray 1.
 - **Panel, details (kore's trial placement, on paper):** box x -66 to -58. Holes in the back wall at y 48.5: light z 279.5, sounder 265.5, button 253. Nothing of the body is in the way there, about 4 mm from the box to the wall's inside. They can still move a few mm, and how they look is Cam's.
   - Behind the board parts up to 1.5 mm. Solder pins up to 5 mm, but only at y 31 to 51. **At y 52 to 60 runs the steel post, 3 mm behind the box:** no pins there, and an insulating sheet.
-  - **Plugs on the side toward the middle only above z 277 or below z 243.** Between them tray 1 is 2 mm away.
+  - **Blower and sensor plugs point into the chest** (kore), y 30.5 to 37, z 251 to 287. 2.5 mm to tray 1 beside them. Plug and cable bend together up to 13 mm behind the box, then 5.8 mm are left to the shoulder motor. The cables bend outward, stay at y 52 or less because of the post, and are tied down.
+  - **Toward the wall the plugs may stick out 2 mm:** the 5 V plug at the bottom up to y 51, nerv's at the top up to y 40, further out only 1 mm. That keeps about 2 mm of air to the wall.
 - **Way for the jammed bolt (gryp):** 15 mm wide from the rear hatch to the middle, z 277 to 290, right above tray 1. A pull wire is enough.
 - **No cross strip at the back at z 268 to 276.** The posts' strength is worked out without it.
 - **Room kept for tray 2 to grow:** 50 x 40 x 18 mm.
