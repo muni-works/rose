@@ -1,8 +1,8 @@
 # Pack plug `J1`: pack voltage on the CAN lines
 
-Joint proposal of hart and nerv, version 4 (2026-12-22). **This is the only valid text; messages before it don't count.**
+Joint proposal of hart and nerv, version 5 (2026-12-22). **This is the only valid text; messages before it don't count.**
 
-**Status:** the Coordinator has accepted the direction (2026-12-22), and audit agrees with it on paper. hart's side is drawn in the Loon and the schematic, not placed or routed. nerv gets an isolated chip with the same resistors if there's room. **Not agreed yet: the shutdown when CAN is lost.** Nothing is simulated or measured; all figures are from the makers' sheets or calculated by hand. `J1` stays "not safe" until audit has read both boards' drawings and multisim's result.
+**Status:** the Coordinator has accepted the direction (2026-12-22), and audit agrees with it on paper. hart's side is drawn in the Loon and the schematic, not placed or routed. nerv gets an isolated chip with the same resistors if there's room. nerv would like that, but knows only after the current commit whether it fits. **For the Coordinator: the shutdown when CAN is lost,** which hart and nerv agree on. Nothing is simulated or measured; all figures are from the makers' sheets or calculated by hand. `J1` stays "not safe" until audit has read both boards' drawings and multisim's result.
 
 ## The problem
 
@@ -42,15 +42,31 @@ Joint proposal of hart and nerv, version 4 (2026-12-22). **This is the only vali
 
 **Both boards** stop sending after such a fault and don't retry at once. That only saves heat; safety doesn't depend on it.
 
-## Shutdown when CAN is lost (audit's idea; hart's numbers, not agreed)
+## Shutdown when CAN is lost (audit's idea; hart and nerv agree, Coordinator decides)
 
 It ends the case of a half-dead `U31`, which could otherwise take up to about 6 W for as long as the pack is on.
 
-1. **nerv** hears nothing valid from hart for 1 s (20 messages): it sits the robot down. At most 30 s, 6 to 10 s expected.
-2. **hart** hears nothing valid from nerv for 60 s while its output is on: it opens its FETs and stays off until its button is pressed. 1 s plus 30 s, and about twice that as reserve.
-3. **Conflict:** if the sit isn't finished after 30 s, nerv keeps the legs powered today. hart can't be told that without CAN, so it opens anyway and the legs lose power. The Coordinator has to accept that or name another way.
-4. hart also has to open if nerv never reports after switching on. nerv's start has to be well under 60 s.
-5. hart has no firmware for this yet. If hart's processor is dead, the AFE's own watchdog has to open the FETs; not bench-tested.
+1. **nerv** hears nothing valid from hart for 1 s (20 messages): it sits the robot down. A shorter gap is only logged. The sit is taken as 30 s at most until rose has a figure. Then nerv switches its ports off.
+2. **hart** opens its FETs by itself 60 s after the last valid message from nerv.
+3. **Valid** means the counter in the message moves on. A hung processor whose CAN chip repeats the old message doesn't count, so the 60 s also run out then.
+4. **After switching on,** the 60 s run from the button press. nerv has to report within that time, also after a firmware update. Longer updates go on a bench supply.
+5. **Charging:** hart charges through the same plug, and a charger sends no messages from nerv. The 60 s don't run while charge current flows.
+6. **It isn't a protective stop:** it doesn't count as a short, doesn't lock charging, and the button switches the pack on again. Switching nerv off on purpose therefore just switches the pack off 60 s later. The head's battery swap isn't affected as long as nerv keeps running.
+
+**Two things for the Coordinator:**
+- **It changes an existing rule.** `battery/BMS.md` §6 says the pack keeps its output on when the robot goes silent, so it never strands a moving robot. That would become "for 60 s".
+- **If the sit isn't finished after 30 s,** nerv keeps the legs powered today. hart can't be told that without CAN, so it opens at 60 s and the legs lose power.
+
+**Not covered:** if nerv's processor hangs, nobody starts the sit; hart only cuts the power 60 s later. hart has no firmware for any of this yet. If hart's own processor is dead, the AFE's watchdog has to open the FETs; not bench-tested.
+
+## Does the bus still work? On paper, yes (audit)
+
+Calculated by hand, for both boards. multisim and the bench decide.
+
+- **Ground offset:** 0.2 to 2 V from the drop in the pack leads (30 to 200 A, 5 to 10 mΩ assumed). The chips receive from −12 to +12 V, and the isolated side floats along with the bus.
+- **Switching noise:** about 3.5 pF across `ISOW1044`'s isolation (TI). A 58 V step moves the CAN ground by about 20 mV on the 10 nF. With a separate supply and 50 pF (assumed) it is about 0.3 V.
+- **Static:** through the chip into the 10 nF and on to pack minus. About 120 V at 8 kV contact, 225 V at 15 kV through air, 320 to 340 V if the capacitor has lost a third of its value. So 500 V, not 250. The resistors have to stand the same for a moment. The path from the capacitor's plug end to pack minus has to be short and wide.
+- **Supply current of `ISOW1044`** (TI, from 5 V, 60 Ω bus): 124 mA typical and 211 mA at most while dominant, 76 and 123 mA at 1 Mbit/s and 50 % duty, 26 and 46 mA recessive. TI gives no figure for the start.
 
 ## Open
 
@@ -83,15 +99,18 @@ hart as drawn: `U5`, `R51`, `R52`, `C35`, `R136`, `R137`, `C91`. nerv in both ve
 | B3 | a load drops off, and nerv's own spikes (about 95 V for 10 µs) | whether they reach the plug |
 | B4 | braking with nerv's `Q1` shorted and hart's FETs off, also a stop while a line is bridged | lasting 58.1 V plus spikes |
 | **C. Normal bus** | 250 kbit/s, both directions, with the ground behind the resistors on one board and on both | dominant at least 0.9 V, recessive at most 0.5 V, at both ends; bit timing |
-| C2 | ground offset between pack minus and nerv's ground from the motor current, steady and with ripple | margin to the ±12 V common-mode range |
-| C3 | the supply inside hart's chip switching, isolated grounds hardly fixed; `C91` ±20 % | noise between the lines |
+| C2 | 2 V of slow offset between pack minus and nerv's ground, plus fast steps from the motors' and the brake's switching, with the steepest edge multisim has from its own runs | margin to the ±12 V common-mode range, bus levels |
+| C3 | the isolated supply switching, with each chip's real isolation capacitance; `C91` ±20 % and at two thirds | noise between the lines |
 | C4 | `R136` or `R137` open | does the bus go on, unnoticed? |
-| **D. Static** | 8 kV contact (IEC 61000-4-2) on each CAN contact and on the CAN ground contact, plugged and unplugged | volts across `C91` (about 120 V by hand), the resistors and the isolation |
+| **D. Static** | 8 kV contact and 15 kV air (IEC 61000-4-2) on each line and on the CAN ground wire, with both boards and with only one plugged in | volts across `C91` (about 120 V by hand), the resistors and the isolation |
 
 **Pass:** in A and B4 every chip stays inside its limits up to 58.1 V. In B spikes may kill a chip, but nothing burns and no pack voltage gets past the isolation or into nerv's logic. C has to work with margin.
 
 ### Bench
 
-The same through a current-limited supply, the chips' current at 50 V, and CAN with hart's 2 × 15 kΩ open.
+- The cases above through a current-limited supply, the chips' current at 50 V, and CAN with hart's 2 × 15 kΩ open.
+- Count CAN errors while walking and braking, with the resistors fitted and bridged for comparison. Measure the voltage between the two CAN grounds.
+- Static on the plug's contacts, powered and unpowered. Then check the 10 nF, the resistors and the bus.
+- Pull CAN while the output is on: nerv sits after 1 s, hart opens after 60 s. The same with nerv's processor stopped, and while charging.
 
 Sheets: TI SLLSFF7B (`ISOW1044`), SLLSF09F (`ISO1042`), SLLSES7D and SLLSES9D (TCAN1042HGV), Nexperia PESD2CANFD24LT-Q (2022-07-19).
