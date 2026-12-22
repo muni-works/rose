@@ -54,6 +54,7 @@ Run time at 47 W, from hart, down to nogn's clean shutdown: about 31 min new and
 - The guesses matter a lot: kind ones give 37 C for slow motion in a 25 C room, harsh ones 79 C.
 - **45 C can't be promised.** In a 35 C room the air beside the motor is already near 40 C.
 - An insulating sheet in the 1.5 mm gap takes only about a quarter off, because still air already insulates well. Taking the heat away through a metal mounting plate helps more.
+- With the middle guesses, slow motion without a break lowers the room limits of the cells by about 7 C: at 36 W from the battery to about 30 C new and 27 aged, at 41 W to 27 and 24, at 47 W to 24 and 19. The table above does not include this yet.
 - Wanted: aluminium mounting plate, a cell temperature sensor on the leg next to the motor, no slow motion without breaks when the cells are warm. Measure one RS00 on the bench before the pack is fixed.
 
 ## Can it be put in and taken out?
@@ -67,7 +68,7 @@ Check every layout, mini and pro, with fan, plugs and cables in place:
 | Shell | Result |
 | --- | --- |
 | Mini in #62 | Doesn't go in: fan against rear base posts and chin stop |
-| Mini on this branch | Goes in with 1.5 mm to spare by the numbers. Same by the fresh mesh, with pack box, wires and the board's halves of both plugs in place, and 1 to 1.5 mm rounding on the top corners of pack box and board. For the wire bundle alone the numbers check says 1.0 mm, because it counts square corners |
+| Mini on this branch | Goes in with 1.5 mm to spare by the fresh mesh, with pack box, wires and the board's halves of both plugs in place, and 1 to 1.5 mm rounding on the top corners of pack box and board. The numbers check now says 1.0 mm at the wire bundle and 1.25 at the board's top corner. It grows every part as a square block, which is too strict at slanted walls, so the mesh figure is the true distance there |
 | Pro in #62 | Doesn't go in: a 60 x 60 x 25 fan behind the cooler hits the rear base posts by about 7 mm |
 | Pro on this branch | Goes in with 1.5 mm to spare, plugs attached, by the numbers and by the fresh mesh |
 
