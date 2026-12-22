@@ -10,6 +10,7 @@ Each file is standalone: `rustc -O --edition 2021 NAME.rs`. The fit checks take 
 - `stack8`, `edgeconn`: mini depth with the 8.0 mm module socket, connector height at the board edge
 - `sink`, `room25`, `final`, `trip`: fins as an air path, room temperature, noise for the drawn openings, cut-off temperature
 - `LIFT.md`: first estimate of the 1.2 kN lift path through the pro
+- `yawheat`, `fanstop`: yaw motor beside the battery legs, shell temperature after a fan stop
 - `p28`: room limits with the Molicel P28A cell
 - `putin`, `putin2`: can the assembled inside go into the shell and out again, by mesh and by the Loon numbers
 - `rearpic`: before and after picture of the rear bottom edge. `rim`: wall left at the opening's corners

@@ -6,7 +6,7 @@ Calculated, not measured. Positions are in the head frame: +x face, +z crown, ne
 
 - **Mini:** neck plug on the -y side of the yaw motor, battery plug on the +y side. The board's half of each stays fixed on the spine and goes into the shell with it. The other half is pushed on from below, with the base off.
 - **Mini, neck plug (Micro-Fit 43020-1201 stays, positions open until nogn and gryp confirm):** upright. Space x -8 to 11.9, y -41 to -30, z 37 to 92, so 1.0 mm spare in width and 1.3 mm in thickness over 18.85 x 9.65. The latch isn't known yet. The mated pair takes z 57 to 92, and below it is room for the neck wires' bend. The battery plug has the same space on the +y side.
-- **Mini, neck wires to the board:** up from the plug at y -41 to -37.5, then over the battery leg as a bundle, y -44 to -37, z 116.5 to 125, and over the board's y 56 edge at board x 69 to 78. **Not solved yet:** 17 wires need about 65 mm2 there, and only about 50 are free beside the pack box. It works if the pack box ends at y -31 on this side instead of -36.2. `wirepath.rs`.
+- **Mini, neck wires to the board:** up from the plug at y -41 to -37.5, then over the battery leg and the board's y 56 edge at board x 69 to 78. hart ends the pack box at y -31 on this side, which gives 67 mm2. With thin-wall wire (nogn: 1.2 mm outside for 7 power wires, 0.9 mm for 10 signal wires, from memory) the wires need about 32 mm2 including room to put them in. Ordinary wire (I took 2.3 and 1.3 mm) needs about 95 and does not fit. The pack box keeps its +y end and long sides open for hart's wires.
 - **Pro, neck wires:** over the same edge at board x 62 to 85 (z 130 to 153), then down between bulkhead and battery plug, x -44 to -36.5, y -40 to -29, to the plug under the board.
 - **Fan:** its lead has a plug at the fan, on both sizes. Assembly: fan and collar into the shell, spine up to just below its seat, join the fan plug, push home, four spine screws, neck and battery plugs, base. Taking the fan out is the reverse. Open the fan plug before pulling the parts apart, never pull on the wires.
 - **Pro:** battery plug beside the head board on the -y side, x -60 to -45, y -40.5 to -29, z 73 to 128. Neck plug under the board, x -60 to -37, y -5 to 35, z 49 to 67.
@@ -40,6 +40,22 @@ Rounded down. With this cell the airflow sets the limit, also with an aged pack;
 
 Run time at 47 W, from hart, down to nogn's clean shutdown: about 31 min new and 25 aged with the pack's measured resistance, 21 and 17 with nogn's interim limit of 3.60 V per cell.
 
+## Yaw motor beside the battery legs, mini
+
+`yawheat.rs`. From RobStride's manual: standby at most 0.9 W, 1.48 N m per A. Guessed: heat loss at the housing, air 5 C above the room beside the motor, friction when turning slowly. Heat flowing into the neck is left out, which makes the result too warm.
+
+| Middle guesses | Motor heat | Housing, 25 C room | Housing, 35 C room | Cell beside it |
+| --- | --- | --- | --- | --- |
+| Standing still | 0.9 W | 38 C | 48 C | +3 C |
+| Holding a leaning head, worst case 0.48 N m | 1.2 W | 41 C | 51 C | +4 C |
+| Slow motion without a break | 2.1 W | 50 C | 60 C | +7 C |
+| Slow motion, with an aluminium mounting plate of 60 cm2 a side | 2.1 W | 41 C | 51 C | +4 C |
+
+- The guesses matter a lot: kind ones give 37 C for slow motion in a 25 C room, harsh ones 79 C.
+- **45 C can't be promised.** In a 35 C room the air beside the motor is already near 40 C.
+- An insulating sheet in the 1.5 mm gap takes only about a quarter off, because still air already insulates well. Taking the heat away through a metal mounting plate helps more.
+- Wanted: aluminium mounting plate, a cell temperature sensor on the leg next to the motor, no slow motion without breaks when the cells are warm. Measure one RS00 on the bench before the pack is fixed.
+
 ## Can it be put in and taken out?
 
 Check every layout, mini and pro, with fan, plugs and cables in place:
@@ -51,7 +67,7 @@ Check every layout, mini and pro, with fan, plugs and cables in place:
 | Shell | Result |
 | --- | --- |
 | Mini in #62 | Doesn't go in: fan against rear base posts and chin stop |
-| Mini on this branch | Goes in with 1.5 mm to spare by the numbers. By the fresh mesh 1.3 mm, at the pack box corner, and 1.4 mm at the board's top corner. A small rounding of both corners gives 1.5. With the board's halves of both plugs in place |
+| Mini on this branch | Goes in with 1.5 mm to spare by the numbers. Same by the fresh mesh, with pack box, wires and the board's halves of both plugs in place, and 1 to 1.5 mm rounding on the top corners of pack box and board. For the wire bundle alone the numbers check says 1.0 mm, because it counts square corners |
 | Pro in #62 | Doesn't go in: a 60 x 60 x 25 fan behind the cooler hits the rear base posts by about 7 mm |
 | Pro on this branch | Goes in with 1.5 mm to spare, plugs attached, by the numbers and by the fresh mesh |
 
@@ -75,7 +91,8 @@ Check every layout, mini and pro, with fan, plugs and cables in place:
 
 - The computer that plans the body's motion sits in the head. The head does the sit before it shuts down.
 - Shut down only after "done" from a sit: nerv's "joints still" and the head's "sitting". Wait for nerv's confirmation 3 s in total, not per try.
-- Fan stopped: start the sit at once, cancel it if the fan comes back. Head off by 30 s, nogn's hardware cut at 40 s or later.
+- Fan stopped: start the sit at once, cancel it if the fan comes back. Head off by 30 s, nogn's hardware cut after 40 to 53 s.
+- `fanstop.rs`, 35 C room, highest load kept up to the cut at 53 s: the shell's average rises to about 46 C on the mini and 43 C on the pro. A hot spot may be about 6 C higher on the mini, so briefly around 52 C. With the load dropped to 20 W it's about 44 and 50. The later cut adds about 1 C.
 - Cell at 54 C: up to 50 s for the sit and 20 s for the shutdown.
 - All these times are unproven. Nobody has measured a sit or a shutdown.
 - Until a safe end without the head is proven, the robot walks only with an overhead support.
