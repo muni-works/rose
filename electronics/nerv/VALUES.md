@@ -143,6 +143,37 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
     - **Comparator inputs:** at 243 A the shunt has 0.24 V, more than the 0.2 V the inputs may go above their supply. So each comparator gets its plus supply from the **pack side of its own shunt,** through 10 ohm and with its own 1 uF. The inputs then always sit below it, and the two supplies aren't shared. *To be drawn and simulated.* The delay at small overdrive (just above the threshold) isn't in the 0.35 us; such a current rises slowly and is no dead short.
     - **Still shared by both copies:** `Q2`/`Q3`, the source node, ground, the choke, the freewheel strings, heat from both shunts, the comparator type. `HS_G` no longer for the strike, still for the holds. Copy 2 clears latch 2 directly. `U2` and `U3` both measure on copy 1's shunt, `RS1`.
     - **Rule for every motor controller on this bus** (audit, *proposed*): lowest switching frequency 20 kHz, written into its specification and measured on the first one. RobStride doesn't publish theirs.
+  - **COORDINATOR'S CONDITIONS, late 2026-12-22, *proposed, by hand unless it says simulated*.** Not drawn.
+    - **Heat stop without firmware: allowed as the last resort.** Two sensors, one on each of `Q2`'s and `Q3`'s drain copper right at the transistor.
+      - **Firmware warns at 75 °C and starts the sit at 85 °C. Hardware stops both latches at 100 °C** (110 was too high). At most 125 at the junction: 100 + 3 sensor and comparator + 2 threshold spread + 8 from sensor to junction at a lasting 28 A (a quarter of the own rise, *assumed*) + 5 for lag in a fast rise = **118 °C.** Distance and lag have to be measured.
+      - **Does the sit finish first?** The zone round the breaker holds about 9 J/K, the whole board about 35 (estimated from its size). A sit at 19 A for 10 s: +3 K there. A minute at 11 A first, then the sit: up to +12 K. The gap is 15 K, so yes, **but with little left.**
+      - **Dead sensor:** open or shorted reads outside its range. Before a start: no start. While running: warn and sit, no drop. Both must agree within 10 K at every start. A sensor that sticks at a believable value is only found by that comparison.
+    - **Losses, resistances at the sheet's highest and hot:**
+
+      | Part | 11 A | 22 A | 28 A | What helps |
+      |---|---|---|---|---|
+      | `Q1` | 0.33 W | 1.31 W | 2.12 W | **a second one in parallel: 1.12 W at 28 A.** Biggest single gain |
+      | `Q2` + `Q3` | 0.17 | 0.69 | 1.12 | leave: other types change the short-circuit result |
+      | two shunts | 0.24 | 0.98 | 1.58 | leave: half the value doubles the comparator's error in amps |
+      | choke | 0.19 | 0.77 | 1.25 | place it away from `Q2`/`Q3` |
+      | `F1` today | 0.19 | 0.77 | 1.25 | the new fuse: 0.70 to 0.78 W at 28 A |
+      | **together** | **1.1** | **4.5** | **7.3** | **with both changes 5.7 to 5.9 W at 28 A, 0.9 at 11 A** |
+
+      **At 11 A these parts make only about 1.1 of the board's 5 W.** The other 4 W come from the supplies, the logic, the ports and copper; they aren't listed part by part yet. So better breaker parts help at high current and hardly at all when walking. **Walking needs a way out for the heat.**
+    - **Way out: a soft pad from the board's hot area to the metal frame** (rose). 40 x 25 mm, 1.5 mm thick, 3 W/mK: 0.5 K/W, plus about 3 K/W through the board. At 11 A the hot area then sits about 5 K above the rail, at 28 A about 20 K. The pad has to insulate 58 V, also when pressed or cut. **The rail itself reaches 46 to 59 °C, and more when the arms stay out too long.**
+    - **Target of the coordinator: at most 60 °C at 11 A,** 25 K below the sit limit. Air from rose (+-50 % on the rise): 42 °C expected and 55 at most with 3 CFM in a 35 °C room, 64 with 2 CFM.
+      - **Without the pad: missed.** 42 + 45 = 87 °C even in the expected case.
+      - **With it: about 55 to 65 °C, so not shown.** Only a heated box on the bench decides it, before the breaker is chosen.
+    - **One or both blowers dead:** kore's and rose's sit starts within a minute, both dead within about 15 s. The air is then at about 70 °C (rose's judgement). In a minute the board gains at most about 10 K, so with the pad the sit comes first. **Without the pad it doesn't: 85 °C is reached before.** Walking on at 95 °C air isn't allowed.
+    - **Limits for long current, *proposed*, firmware:** 20 A rms over 60 s, 15 A rms over 10 min, next to hart's. hart's own 25 A rms over 60 s would add about 30 K round the breaker.
+    - **`F1`: Eaton 2822HC, 50 or 60 A, breaks 1,000 A at 72 and 80 V DC** (Eaton ELX1147, read only as an extract on a parts site, original still missing). 7.7 x 6.0 x 4.3 mm. **For one pro pack only:** hart calculates 320 to 610 A. The 1,200 to 1,450 A in the model came from 30 mohm for pack and lead; with the pack's real 83 mohm it's **577 A (simulated), with 7 mohm of lead 536 A.** Not enough for `max`. Open: hart's lowest cell resistance, melting curve against 55 A for 1 s, heat.
+    - **Brief break at the pack's plug: must not stop the robot** (coordinator). Simulated with 90 mohm, 50.4 V: 20 us at 28 A gives 96 A at most, fine. **100 us at 28 A without motor capacitors: 206 A. 300 us at 28 A with 300 uF: 284 A. Both trip.** With 1000 uF 81 A. A longer break empties the bus in any case. No electrical fix without raising the trip limit. So it takes a plug that can't open: a latch, and a shake test under current. With hart.
+    - **Hidden double faults, what the start test finds:**
+      - **Shorted strike diode: yes, on paper.** After the gates go off and the bus falls, the strike transistor's drain keeps its voltage for a moment if both diodes are good, and falls with the gate if one is shorted. Needs one more measuring line per copy.
+      - **Dead hold: yes,** by the start test per copy.
+      - **Shorted turns in the choke: no.** Down to 70 % of its nominal inductance everything passes (0.67, simulated), at 60 % only with 0.27 us of delay (0.68, otherwise 0.72), at 50 % not. With the real pack resistance 50 % gives 0.70, exactly the limit. *Proposed:* measure the inductance of every choke at 1 kHz once before it's fitted and once on the board, and two chokes of half the value in series, so one bad one takes away less.
+    - **Reference: TI REF35, 2.5 V.** 0.05 %, 12 ppm/K to 105 °C: about 0.25 % in all instead of 1 %. The LM4040 is out: 1.5 % over -40 to 125 °C. **Trip window then 132 to 162 A.** Starts in 2 ms, so the copy must hold the gates off until then.
+    - **Strike diode: onsemi ES1D** (200 V, 30 A surge for 8.3 ms, 7 pF, 15 ns recovery; sheet rev. 5). Fits.
   - **Extra area, estimate:** about 500 mm2 with 10 clamps, 650 with 12. The board is full. Whether it can grow is with rose.
 - **multisim must also show for A:** the choke's real saturation curve at 225 A; ringing against the bus capacitors at plug-in, at a load step and with motors that draw constant power; the ripple case with tolerances and temperature, or a lowest trip of about 150 A; the latch at power-up and with a fading supply (hart's fast trip lost its supply before its latch had set, and closed onto the short again); the freewheel diode open and shorted.
 - **Choke:** Vishay IHLP6767GZER1R0M01 (sheet 34000), second source Bourns SRP1770TA-1R0M with practically the same pads. Read off the makers' graphs, which end at 75-80 A; the rest is extrapolated:
