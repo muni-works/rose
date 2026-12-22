@@ -5,7 +5,7 @@
 **Out of date since the evening of 2026-12-22:** the 33 A stop, the heartbeat, the 3.3 V watch and the storage change add 57 parts to the drawing. One of them, `C103`, is 5 mm high and doesn't fit under the 4.1 mm of the front. It has to be placed again; the figures below are without them.
 
 **Cam's choice (Coordinator, evening of 2026-12-22): the pack with barriers, 95 × 97.5 × 122 mm outside,** 92 × 94.5 mm inside, 5 mm between the cells. Shoulders go out about 10 mm each. **The outer size isn't locked yet:** rose draws the whole robot first, for Cam's yes on the proportions. After that the board gets placed again.
-- **Open again (rose, same evening): Cam wants the shoulders closer to the body, so layout, plug and board places all wait for Cam's decision.** Other layouts of the same 12 cells with 5 mm barriers, by hand, ±3 mm, plus 14 mm for this board and 18.5 mm for the plug on one side each:
+- **Open again (rose, same evening): Cam wants the shoulders closer to the body. Until Cam has decided, 95 × 97.5 × 122 stays and none of the shapes below gets drawn (Coordinator).** rose's pick is a torso 55 mm longer with the shoulder motors above the pack. If not: 81 × 108 first. The gas goes out to the back, and rose sees no way along the long side. Other layouts of the same 12 cells with 5 mm barriers, by hand, ±3 mm, plus 14 mm for this board and 18.5 mm for the plug on one side each:
 
   | | width × depth × height | walking, new / aged | |
   |---|---|---|---|

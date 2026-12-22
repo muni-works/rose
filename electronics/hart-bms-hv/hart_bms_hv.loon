@@ -217,7 +217,7 @@
     "17" "B_NEG" "18" "AFE_SRP" "20" "AFE_SRN"
     "21" "AFE_TS1" "22" "AFE_TS2_WAKE" "23" "AFE_TS3"
     "24" "AFE_REG18" "25" "AFE_ALERT" "26" "I2C_SCL" "27" "I2C_SDA"
-    "28" "AFE_TS_C3" "29" "SEC_OVP_TRIP" "30" "S3_DFETOFF" "31" "AFE_TS_FET" "32" "AFE_TS_C4" "33" "AFE_RST_SHUT"
+    "28" "AFE_TS_C3" "29" "SEC_OVP_TRIP" "30" "AFE_DFETOFF" "31" "AFE_TS_FET" "32" "AFE_TS_C4" "33" "AFE_RST_SHUT"
     "35" "AFE_REG1" "36" "+5V" "37" "+5V"
     "39" "AFE_PDSG" "41" "AFE_LD" "42" "AFE_PACK"
     "43" "AFE_DSG" "45" "AFE_CHG"]]
@@ -681,7 +681,10 @@
 
 ;; Tactile button SW1 (wake TS2 + MCU BTN_SENSE) + 4-LED SoC edge bar + 6-pin SWD pogo pads
 [part "SW1" "Switch:SW_Push" "B3U-1000P Wake/SoC/Ship" "Button_Switch_SMD:SW_SPST_B3U-1000P" #["1" "WAKE_BTN" "2" "B_NEG"]]
-[r "R45" "1k"  "AFE_TS2_WAKE" "WAKE_BTN"]
+;; D56 keeps Q58's wake pulse off the button line: otherwise a broken S3W wire would look like a press, and a press clears the lock after a short (audit). It leaves
+;; about 0.5 V on TS2 while the button is held, TI wakes for sure below 0.7: bench, cold.
+[part "D56" "Device:D" "BAS416 75V low leakage" D323 #["2" "AFE_TS2_WAKE" "1" "TS2_BTN"]]
+[r "R45" "1k"  "TS2_BTN" "WAKE_BTN"]
 ;; D34 lets the button pull BTN_SENSE low and passes nothing the other way: asleep, the AFE holds TS2 up through 4.6 MOhm
 ;; only, so 1 uA into an unpowered RP2350A would wake the pack. Low is 0.71 V at most at -20 C (0.8 V allowed).
 [r "R46" "100k" "+3V3" "BTN_SENSE"]
@@ -742,10 +745,14 @@
 ;; First-break hot-plug interlock on AS150U S3: joined to P- inside the robot-side plug, floats high on unplug -> DFETOFF.
 ;; If the P- contact opens first, S3 rises to pack voltage. Q23 then turns off (its gate sits at +3.3 V), so nothing flows
 ;; into +3.3 V, which a sleeping board couldn't use up. Plugged in, Q23 is on and S3 pulls the pin low. R98 and D24 are backup.
-[r "R53" "100k"  "+3V3" "S3_DFETOFF"]
-[rfp "R98" "4.7k" R0603 "S3_PIN" "S3_Q"]
-[part "Q23" "Transistor_FET:Q_NMOS_GSD" "BSS123 100V 0.17A (S3 cut-off)" SOT23 #["1" "+3V3" "2" "S3_DFETOFF" "3" "S3_Q"]]
-[part "D24" "Diode:BAT54S" "BAT54S (S3 clamp)" SOT23 #["1" "B_NEG" "2" "+3V3" "3" "S3_DFETOFF"]]
+;; D24 is a BAV199 now (audit): hot, a BAT54S leaked as much as R53 gives, and an open S3 could have been missed. It clamps later, up to 1.0 V, so R216 and R217 keep
+;; the current into the pins small. R217 is only 1k and R98 3.3k, because the RP2350's inputs can push out 120 uA (erratum E9): together 4.3k, 0.62 V when low. LAYOUT: R216, R217 at D24.
+[r "R53" "100k"  "+3V3" "S3_L"]
+[rfp "R98" "3.3k" R0603 "S3_PIN" "S3_Q"]
+[r "R216" "10k" "S3_L" "AFE_DFETOFF"]
+[r "R217" "1k" "S3_L" "S3_DFETOFF"]
+[part "Q23" "Transistor_FET:Q_NMOS_GSD" "BSS123 100V 0.17A (S3 cut-off)" SOT23 #["1" "+3V3" "2" "S3_L" "3" "S3_Q"]]
+[part "D24" "Diode:BAV99" "BAV199-7-F low leakage (S3 clamp)" SOT23 #["1" "B_NEG" "3" "S3_L" "2" "+3V3"]]
 
 ;; ---- Pulled under load: FETs off without the AFE and the processor (Coordinator, 2026-12-22). NOT SIMULATED, NOT AUDITED. Two lines, each with a filter of its own:
 ;; S3B, short signal contacts of their own in the pack's plug, joined to P- in the robot's half: open for 0.28 to 0.39 ms, then U19 pulls SUP_H down. FETs off after about 0.5 ms at most (by hand).
@@ -767,7 +774,8 @@
 [r "R207" "2.2k" "UNP_OUT" "SUP_H"]
 [r "R200" "100k" "+3V3" "LSW_L"]
 [rfp "R201" "4.7k" R0603 "LSW_PIN" "LSW_Q"]
-[rfp "R204" "4.7k" R1206 "LSW_RTN" "B_NEG"]
+;; 0.75 W: with P+ on the latch switch's wire it takes 0.54 W for good (audit).
+[rfp "R204" "4.7k 0.75W CRCW12064K70FKEAHP" R1206 "LSW_RTN" "B_NEG"]
 [part "Q53" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (latch switch cut-off)" SOT23 #["1" "UNP_G" "2" "LSW_M" "3" "LSW_Q"]]
 [part "Q54" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (latch switch test)" SOT23 #["1" "UNP_G" "2" "LSW_M" "3" "LSW_L"]]
 [part "D54" "Diode:BAV99" "BAV199-7-F low leakage (latch switch clamp)" SOT23 #["1" "B_NEG" "3" "LSW_L" "2" "+3V3"]]
@@ -791,10 +799,11 @@
 ;; Not on S3B: awake, Q51 holds that line at 2.6 V, and every time the pack fell asleep unplugged it would wake itself again. Two resistors, so one short isn't pack voltage on the plug.
 [rfp "R212" "10M" R0805 "B_FUSED" "WK_M"]
 [rfp "R213" "10M" R0805 "WK_M" "S3W_PIN"]
-[cfp "C119" "10n 100V X7R" C0603 "S3W_PIN" "WK_G"]
+[r "R215" "100k" "S3W_PIN" "WK_C"]
+[cfp "C119" "10n 100V X7R" C0603 "WK_C" "WK_G"]
 [rfp "R214" "10M" R0603 "WK_G" "B_NEG"]
-;; Plugging in pushes WK_G below ground. Low leakage, or it would eat the pulse when hot.
-[part "D55" "Device:D" "BAS416 75V low leakage" D323 #["2" "B_NEG" "1" "WK_G"]]
+;; D55: gate 20 V at most, also with R212 or R213 shorted or P+ on the contact, and not below ground when plugged in (audit). R215 limits the current in both.
+[part "D55" "Device:D_Zener" "BZT52C12S 12V (wake gate)" D323 #["1" "WK_G" "2" "B_NEG"]]
 [part "Q58" "Transistor_FET:BSS138" "BSS138 (wakes the AFE when the pack is pulled)" SOT23 #["1" "WK_G" "2" "B_NEG" "3" "AFE_TS2_WAKE"]]
 
 ;; Amass AS150U (2+4) external pack receptacle is cable-mounted (pigtail). Its P+ / P- leads ring-lug
@@ -839,7 +848,7 @@
   "CHG_PD" "CHG_G1" "CHG_G2" "CHG_G3" "CHG_G4" "DSG_DRV" "DSG_GB" "DSG_OFF" "DSG_PD" "DSG_G1" "DSG_G2" "DSG_G3" "DSG_G4" "DSG_SW"
   "DSG_SWB" "DSG_SWG" "DSG_SWPD" "GSN_D" "GSN_G" "LAT_N" "LAT_PB" "LAT_PD" "LAT_HOLD" "TRIP_N" "TRIP_C" "TRIP_PB" "TRIP_PBD" "TRIP_PD"
   "TRIP_HOLD" "TRIP_SWPD" "TRIP_RD" "SUP_N" "SUP_CPD" "SUP_S" "CSN_G" "CSN_D" "SNS_D" "SNS_G" "SNS_K" "SNS_PB" "LAT_G" "TRIP_H" "GSN_L" "SUP_G" "TRIP_RB" "TAP_7" "VC7" "SEC_V7"
-  "CAN_H" "CAN_L" "CAN_SPLIT" "CAN_GND" "CAN_GND_PLUG" "CAN_GND_MID" "+5V_ISO" "BUCK_F" "BUCK_D" "BUCK_VIN" "BUCK_EN" "BUCK_ENS" "BUCK_PB" "BUCK_PD" "BUCK_SW" "BUCK_BST" "BUCK_RA" "S3_PIN" "S3_Q" "S3B_PIN" "S3B_Q" "LSW_PIN" "LSW_Q" "LSW_RTN" "S3W_PIN" "WK_M"]]
+  "CAN_H" "CAN_L" "CAN_SPLIT" "CAN_GND" "CAN_GND_PLUG" "CAN_GND_MID" "+5V_ISO" "BUCK_F" "BUCK_D" "BUCK_VIN" "BUCK_EN" "BUCK_ENS" "BUCK_PB" "BUCK_PD" "BUCK_SW" "BUCK_BST" "BUCK_RA" "S3_PIN" "S3_Q" "S3B_PIN" "S3B_Q" "LSW_PIN" "LSW_Q" "LSW_RTN" "S3W_PIN" "WK_M" "WK_C"]]
 ;; Pad to pad in mm, for these classes. `tools/hand_copper.rs --rules` turns it into a KiCad rule. The class value alone only asks for 0.3.
 [let bare-pads 0.5]
 [let bare-pads-classes #["PACK" "HV"]]
@@ -880,7 +889,7 @@
   "B_FUSED" "FET_MID" "PACK_POS" "B_NEG" "PACK_NEG"
   "+1V1" "+3V3" "AFE_REG1" "AFE_TS1" "AFE_TS3" "AFE_TS_C3" "AFE_TS_C4" "CAN_GND" "CAN_GND_PLUG" "CAN_GND_MID" "CAN_H" "CAN_L" "CAN_PG" "CAN_PGD" "CAN_PWR_EN" "CHG_G1" "CHG_G2"
   "CHG_G3" "CHG_G4" "DSG_G1" "DSG_G2" "DSG_G3" "DSG_G4" "LAT_B" "LAT_HOLD" "LAT_N" "LAT_PB" "MCU_RUN" "PDSG_G"
-  "QSPI_SS" "S3_DFETOFF" "S3_PIN" "S3_Q" "S3B_PIN" "S3B_Q" "S3B_L" "S3B_M" "LSW_PIN" "LSW_Q" "LSW_L" "LSW_M" "LSW_RTN" "UNP_G" "UNP_OUT" "LSW_OUT" "S3W_PIN" "WK_M" "WK_G" "SWCLK" "SWDIO" "TAP_1" "TAP_10" "TAP_11" "TAP_12" "TAP_2" "TAP_3" "TAP_4" "TAP_5" "TAP_6"
+  "QSPI_SS" "S3_DFETOFF" "AFE_DFETOFF" "S3_L" "S3_PIN" "S3_Q" "S3B_PIN" "S3B_Q" "S3B_L" "S3B_M" "LSW_PIN" "LSW_Q" "LSW_L" "LSW_M" "LSW_RTN" "UNP_G" "UNP_OUT" "LSW_OUT" "S3W_PIN" "WK_M" "WK_C" "WK_G" "SWCLK" "SWDIO" "TAP_1" "TAP_10" "TAP_11" "TAP_12" "TAP_2" "TAP_3" "TAP_4" "TAP_5" "TAP_6"
   "TAP_7" "TAP_8" "TAP_9" "VREG_AVDD" "VREG_LX"
   "TRIP_VS" "TRIP_H" "TRIP_HOLD" "TRIP_PB" "TRIP_PBD" "TRIP_PD" "TRIP_N" "TRIP_C" "TRIP_SWPD" "TRIP_RB" "TRIP_RD" "GSN_G" "GSN_D"
   "AFE_DSG" "CHG_DRV" "CHG_GB" "CHG_OFF" "DSG_DRV" "DSG_GB" "DSG_OFF" "DSG_SW" "DSG_SWB" "DSG_SWG"

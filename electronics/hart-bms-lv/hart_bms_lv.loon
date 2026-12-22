@@ -272,7 +272,7 @@
 ;; input down like U9 does, within about 10 ms.
 ;; Q1 is never opened on purpose while the output is live: charging stops at the charger (audit, 2026-12-22). Its own quiet pin CHG_ARM only pulses in the
 ;; start-up test and just before switching on. SLEEPCHG has to be 1. The full rule is in PROTECTION_REVIEW.md. Never GATE_ARM for it, so Q2's check stays awake. The AFE closes Q1 by itself when the pack gives current.
-;; A chip of its own, so nothing that fails here can blind Q2's check. Its other half isn't used: input on GND, output open.
+;; A chip of its own, so nothing that fails here can blind Q2's check. Its other half switches Q15's second source, below.
 [part "D41" "Device:D_Zener" "3.0V BZT52C3V0S (charge gate high enough)" "Diode_SMD:D_SOD-323" #["1" "CHG_G" "2" "COK_S"]]
 [part "Q20" "Transistor_FET:Q_PMOS_GSD" "ZXMP10A13F 100V P-ch (charge gate high enough)" "Package_TO_SOT_SMD:SOT-23" #["1" "B_PROT" "2" "COK_S" "3" "COK_D"]]
 [r "R91" "1.1M" "COK_D" "COK_R"]
@@ -282,8 +282,23 @@
 [r "R94" "2.2k" "CHG_ARM" "COK_A"]
 [c "C77" "47n 25V X7R" "COK_A" "COK_P"]
 [part "D42" "Diode:BAV99" "BAV199-7-F low leakage (charge gate high enough, grace)" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "3" "COK_P" "2" "COK_IN"]]
-[part "U10" "hart_bms:TPS3700" "TPS3700DDCR (charge gate is high enough)" "Package_TO_SOT_SMD:TSOT-23-6" #["1" "SUP_HD" "2" "GND" "3" "COK_IN" "4" "GND" "5" "SUP_VDD"]]
+[part "U10" "hart_bms:TPS3700" "TPS3700DDCR (charge gate is high enough)" "Package_TO_SOT_SMD:TSOT-23-6" #["1" "SUP_HD" "2" "GND" "3" "COK_IN" "4" "FEED_IN" "5" "SUP_VDD" "6" "FEED_G"]]
 [c "C78" "100n 50V X7R" "SUP_VDD" "GND"]
+;; Second source for Q15's gate, from +3V3 (Coordinator, 2026-12-22). NOT SIMULATED, NOT AUDITED. The live output alone isn't enough: with a weak pack and a partial short it stands
+;; at 2.5 V and Q2 stayed half on for good (multisim). Q22 closes only while +3V3 is above 2.6 to 2.8 V, so a sleeping pack isn't drained and nothing gets back
+;; into the 3.3 V. D43 and D44 in series: one of them shorted changes nothing. One of them open: only this source is gone, step 1 of the start-up test finds it.
+;; By hand it still gives Q15 2.0 V or more down to +3V3 = 2.7 V, so to a pack of about 3.4 V under load.
+;; FEED_TEST high switches it off: to test the way from the output, and before going to sleep. FIRMWARE: low at all other times.
+[r "R96" "576k 1%" "+3V3" "FEED_IN"]
+[r "R97" "100k 1%" "FEED_IN" "GND"]
+[c "C79" "1n 50V C0G" "FEED_IN" "GND"]
+[r "R95" "100k" "+3V3" "FEED_G"]
+[part "Q22" "Transistor_FET:Q_PMOS_GSD" "AO3401A 30V P-ch (Q15's second source)" "Package_TO_SOT_SMD:SOT-23" #["1" "FEED_G" "2" "+3V3" "3" "FEED_S"]]
+[r "R99" "100k" "FEED_S" "FEED_D"]
+[part "D43" "Device:D" "BAS416 75V low leakage" "Diode_SMD:D_SOD-323" #["2" "FEED_D" "1" "FEED_K"]]
+[part "D44" "Device:D_Schottky" "BAT54HT1G" "Diode_SMD:D_SOD-323" #["2" "FEED_K" "1" "SUP_G"]]
+[part "Q21" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max, not BSS123LT1G (second source off)" "Package_TO_SOT_SMD:SOT-23" #["1" "FEED_TEST" "2" "GND" "3" "FEED_IN"]]
+[r "R98" "4.7k" "FEED_TEST" "GND"]
 [part "Q18" "Transistor_BJT:Q_NPN_BEC" "MMBT5551 160V NPN (3.3 V too high)" "Package_TO_SOT_SMD:SOT-23" #["1" "SUP_OVB" "2" "GND" "3" "SUP_H"]]
 
 ;; Current sense differential + common-mode RC filter (BQ76952 §18.1)
@@ -385,7 +400,7 @@
     "33" "LED_STAT"    "34" "LED_SOC2"
     "35" "LED_SOC3"    "36" "LED_SOC4"
     "37" "BTN_SENSE"
-    "40" "CHG_IBAT_ADC" "12" "CUT_TEST" "13" "HEARTBEAT" "14" "SUP_SENSE_N" "15" "GATE_ARM" "16" "CHG_ARM" "41" "CUT_ADC"]]
+    "40" "CHG_IBAT_ADC" "12" "CUT_TEST" "13" "HEARTBEAT" "14" "SUP_SENSE_N" "15" "GATE_ARM" "16" "CHG_ARM" "17" "FEED_TEST" "41" "CUT_ADC"]]
 
 ;; Core regulator from the RP2350 datasheet, 6.3.8 and figure 25: COUT 4.7 uF +-20 % (not more), CIN at least 4.7 uF left at 3.3 V, a second
 ;; 4.7 uF at DVDD pin 23, VREG_AVDD through 33 Ohm and 4.7 uF, and a coil marked for polarity, dot at the output.
@@ -631,6 +646,7 @@
   #["R58" "processor supply off in shutdown"] #["R59" "spikes at the processor supply's input, with C60; fault current if U7 shorts"]
   #["R62" "3.3 V cut-off at 3.5 V"] #["R63" "same"] #["C69" "cut-off lets go after its test"] #["C70" "same"] #["R67" "3.3 V peak while the cut-off opens"] #["R68" "cut-off's start-up test finds R62 open"]
   #["R72" "FETs off without heartbeat: delay, with C67"] #["R82" "same"] #["C67" "same"] #["R76" "same: holding on"] #["R77" "same"] #["R78" "same"] #["R79" "same: how long after the last pulse"] #["R84" "same, and its threshold"] #["C68" "same"] #["R73" "same: at which output voltage"] #["R87" "FETs off when the gate is too low"] #["R90" "same"] #["C75" "same: delay and grace"] #["R88" "same"] #["R91" "same, for the charge gate"] #["R92" "same"] #["R93" "same"] #["C76" "same: delay and grace"] #["R94" "same: grace"] #["C77" "same"] #["R89" "same: grace while switching on"] #["C74" "same"] #["C71" "same"] #["C72" "same"]
+  #["R96" "second source for that, only above 2.7 V on the 3.3 V"] #["R97" "same"] #["R99" "same"] #["R95" "same"]
   #["R74" "same: how hard the gates are pulled down"] #["R75" "same"] #["R80" "FETs off at 6.0 to 7.3 V on the 3.3 V line"] #["R81" "same"]
   #["R13" "short-circuit delay, with C14"] #["R14" "same"] #["C14" "same"]
   #["R16" "charge FET's speed"] #["R18" "discharge FET's turn-off"] #["R60" "same"] #["R61" "how fast the charger pins let go in a short"]

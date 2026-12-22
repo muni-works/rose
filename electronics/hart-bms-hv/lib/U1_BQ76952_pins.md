@@ -42,7 +42,7 @@
 | 27 | SDA | I2C data or SPI MISO | SDA | `I2C_SDA` |
 | 28 | HDQ | HDQ, SPI MOSI, thermistor, ADC or digital output | HDQ | `AFE_TS_C3` (since 2026-12-22, thermistor) |
 | 29 | CFETOFF | charge FET off, SPI CS, thermistor, ADC or digital output | CFETOFF | `SEC_OVP_TRIP` |
-| 30 | DFETOFF | discharge or both FETs off, thermistor, ADC or digital output | DFETOFF | `S3_DFETOFF` |
+| 30 | DFETOFF | discharge or both FETs off, thermistor, ADC or digital output | DFETOFF | `AFE_DFETOFF` |
 | 31 | DCHG | DCHG output, thermistor, ADC or digital output | DCHG | `AFE_TS_FET` |
 | 32 | DDSG | DDSG output, thermistor, ADC or digital output | DDSG | `AFE_TS_C4` (since 2026-12-22, thermistor) |
 | 33 | RST_SHUT | reset or shutdown input | RST_SHUT | `AFE_RST_SHUT` |

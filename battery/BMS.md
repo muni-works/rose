@@ -225,6 +225,7 @@ The pack never surprises the bus.
 | 0x320+n | 500 ms | cell V min/max + index |
 | 0x350+4n+k | 500 ms | full cell array, k = 0..2: cells 4k..4k+3 as u16 mV (12S in 3 classic frames) |
 | 0x330+n | on event | fault code, latched faults, timestamp |
+| 0x360+n | 1 s, and at once after waking | removal check, for nerv's start (agreed on paper with nerv, 2026-12-22): serial number u32, state u8 (0 unknown, 1 removed and checked fine, 2 not removed since the last start, 3 removed and check failed), running number u8, checksum u8, 1 byte free |
 | 0x340+n | on request | identity: serial, hw rev, fw version, capacity, auth challenge/response |
 | 0x378 | nerv → all packs, 100 ms | "motors blocked": state, running number, checksum. Proposed, see `electronics/hart-bms-hv/CHARGE_SOCKET.md` |
 | 0x370+n | robot → pack | commands: ship mode, robot/storage charge target, clear fault (only if no hard fault), wake ack |
