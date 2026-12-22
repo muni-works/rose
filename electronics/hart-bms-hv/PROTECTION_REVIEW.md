@@ -556,7 +556,8 @@ Both variants now use 0.5 mΩ, so one table covers both. Overcurrent: every pack
 | short circuit | **160 A (80 mV)**, was 120 A | 200 A (100 mV) | `SCD`, fastest setting; the 15 µs shunt filter is the delay. In simulation, see the short-circuit section |
 | undervoltage, 251 ms | 2.53 V/cell (30.4 V) | same | `CUV` code 50, delay code 74 |
 | undervoltage recovery | 3.24 V/cell (38.9 V) | same | hysteresis code 14 |
-| host watchdog, `CFETOFF`, `DFETOFF` | on | on | all off from the factory |
+| host watchdog, `CFETOFF` | on | on | all off from the factory |
+| `DFETOFF` | **off** from the next layout on, on today's drawing on | same | "Off stays off" below |
 
 **Sustained current against the connector (70 A), for a later max with the AS150U and the withdrawn 66 A for 10 s.** The pack side of the connector, Amass AS150U-F, is rated 70 A on 8 AWG (under 60 °C rise after 4 h) and 140 A for 1 min. Its own wiring table says 80 A, and the board-mount half is rated 80 A; we use the lowest.
 
@@ -819,7 +820,7 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 
 1 F would be smaller, but with 1 Ω the bus collapses at 42 V, and even with low resistance the pack still peaks at 42 to 70 A.
 
-**Coming back after a trip** takes a deliberate action: a charger, or a reset asked for by a person at the pack. Never an automatic retry, and never over CAN. The AFE recovers by itself only when it sees charging current.
+**Coming back after a trip** takes a deliberate action: a charger, or a reset asked for by a person at the pack. Never an automatic retry, and never over CAN. **Corrected (audit, 2026-12-22): that only holds for overcurrent.** After a short circuit, undervoltage, heat or a watchdog fault the AFE can come back by itself, see "Off stays off".
 
 ## HV short circuit: fails as drawn
 
@@ -1387,7 +1388,7 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 **Plug opens for a moment under load and closes again:**
 - **nerv's surge of 284 A (300 µs break, 28 A, 300 µF) can set off our own trip:** through its 4 µs filter about 200 to 220 A arrive if the surge dies away in 27 to 40 µs (90 mΩ and 300 µF), and it acts from 193 A. **The AFE's own trip can go too:** 150 to 170 A arrive behind its 15 µs filter, and it acts from 136 A. Then the pack stays off until the whole start-up test. 206 A only trips if it dies away slower than about 0.25 ms; 75 to 96 A don't. **To simulate with nerv's real curves.**
 - **Signal contacts open as well for more than 0.28 to 0.39 ms: `S3B` switches the pack off for good.** No surge then, but the robot falls.
-- **Gap found: `S3` has no filter.** It goes straight to the AFE's `DFETOFF`. TI gives no time for that pin, and says the AFE switches the FETs on again by itself once the pin is back (SLUUBY2B 6.5). **So a short break of `S3` alone could make our own pack open under load and close again, onto an empty bus and without precharge: just the surge nerv is worried about.** Fix in `NEXT_LAYOUT.md`.
+- **Gap found, fix chosen ("Off stays off" below): `S3` has no filter.** It goes straight to the AFE's `DFETOFF`. TI gives no time for that pin, and says the AFE switches the FETs on again by itself once the pin is back (SLUUBY2B 6.5). **So a short break of `S3` alone could make our own pack open under load and close again, onto an empty bus and without precharge: just the surge nerv is worried about.** Fix in `NEXT_LAYOUT.md`.
 
 **Trip current over time, for nerv's and our order** (by hand; from 28 A, then a constant current; the time until the filter reaches the trip level). For the FETs to open add 1 to 4.5 µs on our own trip. On the AFE's add its delay, for which TI gives no maximum, and up to 20 µs for the gates.
 
@@ -1429,6 +1430,33 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
 - **Aim before that (Coordinator):** nothing trips on a stumble or a bounce of the plug, and in a real short nerv's breaker comes first. Better to make the surge smaller than to move our trip up.
 - **For a surge: peaks up to 130 A trip neither, however long they last under 100 ms, if they stay under 80 A after that.** Higher ones depend on how fast they die away.
 - **A dead short right on nerv's bus trips ours as well,** in a few µs. There no order is possible with these times.
+
+### Off stays off
+
+Coordinator and audit, 2026-12-22. From the drawing, the settings and TI's manual (SLUUBY2B). **No firmware for it exists, nothing is simulated or measured.**
+
+**`S3` comes off the AFE's `DFETOFF`.** It can open alone: a worn contact, a broken wire, `J6` pin 3, `Q23` or `R98`. Then only `S3B` and the latch switch cut, and both latch.
+- `S3B` never acts under 0.28 ms and always from 0.39 ms (by hand). **A break of 1 ms still drops the robot, for good.** A longer filter isn't possible: the pack has to be off before the power contacts part.
+- **A third way stays, in the program:** `UNP_SENSE` says `S3B` or the latch switch is open, and `DSG_SENSE_N` says the gates are still on a few ms later: `DSG_PDSG_OFF()` to the AFE. It needs neither `SUP_H` nor the latch.
+- `S3` alone open: report it, the robot sits down, no new start until it's found.
+
+**The AFE's own trips:**
+
+| trip | comes back by itself |
+|---|---|
+| `OCD1` to `OCD3` | only with charging current, if the recovery threshold is set that way |
+| **`SCD`** | **after its recovery time alone** (factory: 5 s) |
+| **`CUV`** | when all cells are over 3.24 V, which they can reach without load |
+| temperature, host watchdog | when the cause is gone |
+
+**So:**
+1. **Every AFE trip that opens discharge sets our own latch.** The processor sees `AFE_ALERT`, sends `DSG_PDSG_OFF()`, then `LOW_TEST` or `UNP_TEST` high until `TRIP_SENSE_N` is low.
+2. **`Protections:Recovery:Time` and `SCD:Recovery Time` to 255 s,** the most the AFE takes. With the processor hung, the heartbeat sets the latch after 24 s at most, 40 with every allowance (audit), long before. This is what makes it independent of the program. The first one also delays coming back after charging and temperature faults, from 3 to 255 s: fine, our own rule waits 5 minutes there anyway.
+3. **`SCDL` on, latch limit 1.** `SCDL_CURR_RECOV` and load detection off, `Counter Dec Delay` 255 s. To check: whether the counter running down lets it go by itself.
+4. All read back before every start. Anything different: FETs stay off.
+5. **After an AFE reset: FETs off, treated as a trip.** The factory setting does that: `Mfg Status Init` 0x0040, so `FET_EN` is 0 and no FET goes on without a test command.
+6. **One way remains that no time stops: the AFE's body diode protection.** With discharge off, the charge FETs on and enough charging current it switches discharge on by itself, for as long as that current flows (SLUUBY2B, end of 5.2.3.1). Only our own latch holds against it. nerv's input diode blocks such a current today.
+7. **Bench, before anyone is near:** each trip once under load, with the processor running and once stopped. The output must not come back within 5 minutes. If 1 or 2 doesn't work there, it needs hardware.
 
 ## Backup overvoltage latch
 
