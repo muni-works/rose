@@ -49,6 +49,10 @@ pub struct Sim {
     pub hwd_fault: bool,
     /// A trip really holds the FETs off, whatever the status bytes say.
     pub trip_held: bool,
+    /// The chip keeps its FETs on, whatever it's told.
+    pub ignores_off: bool,
+    /// The processor's own way to the gates, past the chip.
+    pub held_by_pin: bool,
     /// The discharge FET is shorted.
     pub dsg_shorted: bool,
     /// Voltage left on the head's capacitors, in mV.
@@ -58,6 +62,7 @@ pub struct Sim {
     pub afe_dead: bool,
     /// The chip still answers but has stopped measuring.
     pub scan_stuck: bool,
+    round: u32,
     /// `Alarm Status`, only its FULLSCAN bit.
     alarm: u16,
     /// Reads of the pack chip that fail before one works again.
@@ -135,11 +140,14 @@ impl Sim {
             chg_open: false,
             hwd_fault: false,
             trip_held: false,
+            ignores_off: false,
+            held_by_pin: false,
             dsg_shorted: false,
             head_mv: 0,
             keeps_trip: false,
             afe_dead: false,
             scan_stuck: false,
+            round: 0,
             alarm: 0,
             afe_fail_reads: 0,
             cfg_mode: false,
@@ -171,7 +179,12 @@ impl Sim {
     }
 
     pub fn fets_on(&self) -> bool {
-        self.fet_en && !self.fets_blocked && !self.hwd_fault && !self.trip_held && !self.cfg_mode
+        self.drives_fets() && !self.held_by_pin
+    }
+
+    /// What the chip does with its outputs, and reports.
+    fn drives_fets(&self) -> bool {
+        self.ignores_off || self.fet_en && !self.fets_blocked && !self.hwd_fault && !self.trip_held && !self.cfg_mode
     }
 
     /// The chip loses power and comes back with factory settings.
@@ -217,7 +230,8 @@ impl Sim {
 
     /// A full round of measurements is three loops of 63 ms, and is reported only if the alarm mask asks for it.
     fn scan(&mut self, now_ms: u32) {
-        if now_ms % 189 == 0 && !self.scan_stuck {
+        let round = now_ms / 189; // some tests take steps of many ms
+        if core::mem::replace(&mut self.round, round) != round && !self.scan_stuck {
             self.alarm |= self.dm16(0x926D) & 0x80;
         }
     }
@@ -305,7 +319,7 @@ impl Sim {
             0x03 => vec![self.safety_a | if self.cov_fault() { 0x08 } else { 0 }],
             0x05 => vec![self.safety_b],
             0x07 => vec![self.safety_c],
-            0x7F => vec![if !self.fets_on() { 0 } else if self.chg_open { 0x04 } else { 0x05 }],
+            0x7F => vec![if !self.drives_fets() { 0 } else if self.chg_open { 0x04 } else { 0x05 }],
             0x12 => v(self.cfg_mode as u16),
             0x3E => v(self.sel),
             0x40 if self.sel == 0x0057 => v((self.fet_en as u16) << 4),
@@ -446,6 +460,7 @@ pub struct Io {
     /// An adapter is connected.
     pub chg_ok: bool,
     pub rst_shut: bool,
+    pub afe_dead: bool,
     pub last_telem: Option<[u8; HDQ_FRAME_BYTES]>,
     pub leds: LedBar,
     /// Bytes on the data line that the firmware hasn't read yet.
@@ -456,7 +471,7 @@ pub struct Io {
 
 impl Default for Io {
     fn default() -> Self {
-        Self { btn: false, chg_ok: true, rst_shut: false, last_telem: None, leds: LedBar::default(), rx: Default::default(), sent_frames: 0 }
+        Self { btn: false, chg_ok: true, rst_shut: false, afe_dead: false, last_telem: None, leds: LedBar::default(), rx: Default::default(), sent_frames: 0 }
     }
 }
 
@@ -466,6 +481,7 @@ impl BoardIo for Io {
     fn chg_ok(&self) -> bool { self.chg_ok }
     fn set_leds(&mut self, bar: LedBar) { self.leds = bar; }
     fn set_afe_rst_shut(&mut self, asserted: bool) { self.rst_shut = asserted; }
+    fn set_afe_dead(&mut self, dead: bool) { self.afe_dead = dead; }
     fn publish_telemetry(&mut self, frame: &[u8; HDQ_FRAME_BYTES]) {
         self.last_telem = Some(*frame);
         self.sent_frames += 1;
@@ -498,6 +514,7 @@ impl Rig {
     pub fn restart_firmware(&mut self) {
         self.fw = BmsController::new(PackVariant::Head3S);
         self.now = 0;
+        (self.io.afe_dead, self.sim.held_by_pin) = (false, false); // the pin is low at reset
         let _ = self.fw.init(&mut self.sim, &mut self.flash);
     }
 
@@ -508,6 +525,7 @@ impl Rig {
             self.now += 1;
             self.sim.scan(self.now);
             let _ = self.fw.tick_1ms(self.now, &mut self.sim, &mut self.flash, &mut self.io);
+            self.sim.held_by_pin = self.io.afe_dead;
             peak = peak.max(self.sim.charge_ma());
         }
         peak

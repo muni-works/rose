@@ -217,8 +217,10 @@ fn an_old_reading_does_not_count() {
     let mut r = r.boot();
     r.run(10_000);
     assert!(!r.sim.fets_on());
+    assert_eq!(frame(&r).stop, StopReason::AfeDead as u8 | STOP_ACTIVE);
     r.sim.scan_stuck = false;
-    r.run(START_MS);
+    press(&mut r);
+    r.run(1_000);
     assert!(r.sim.fets_on());
 }
 
