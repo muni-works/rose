@@ -656,3 +656,23 @@ Fans compared first (`layouts.rs`; dirty filter, a quarter less air, worse path;
 - Desk base about 33 mm high in both, it can still grow because of the catch. Driver boards of our own: two for the short one, one for the taller one. Nodding noise unknown. Nod speed: 30 degrees in 0.25 s standing, 0.4 s walking (gryp).
 - **Gas openings:** none behind the side covers (coordinator). Proposal to hart: one high on the slope between back and crown, one low under the back edge (`gastop.rs`, `gasback.rs`). Only a floor against the flat back leaves both under 30 mm, 19 and 18. Low there are 7.6 cm2 in the middle, not enough for gas and fan air together. By hart's own hand sum one of today's cells needs 6.8 cm2 with both margins. Open until hart answers.
 - **One cell or three small ones:** at 3.6 Wh each way the worst case is 1.5 l of gas in both, but one cell has no neighbour to set off. skul's pick: one of today's cells.
+
+**Capacitors in place of the cells (hart 6e and 6f on #221, Cam has not answered). Tray, tunnel and gas openings are parked. Box check (`cans.rs`, `groups.rs`): eight do not fit.**
+
+The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under it, neck motors in the post, wall behind the power parts. A random search finds packings, it does not prove that nothing better exists.
+
+| 22 x 46 cans | Shell as picked |
+|---|---|
+| bare, 0.5 mm apart, no holder or box | 7 |
+| 23 x 47 (hart's largest size), 0.5 mm apart | 4 |
+| with 1.5 mm of holder all round and room for the leads | 3 |
+| closed box for a pair | 1 box |
+| closed box for four, 50 x 50 x 55 | none: 45.5 mm free between computer board and cameras, 50 needed |
+| closed block of eight | none |
+
+- Shell 6 mm bigger all round: eight bare 23 x 47 cans, but still no box for four. 12 mm: two boxed pairs.
+- Leaving the fan out does not help the boxes, it is the space between board and cameras that is short.
+- **Frees up:** the 5.5 mm floor. The fan does not get bigger from it: 60 x 15 still lacks width between wall and speaker.
+- Temperature there: by hand about 40 C in a 30 C room at 36 W, up to 50 at 47 W or with a dirty filter. A guess.
+- **`Q44`** 12 to 15 mm above `Q1` and `Q2` (board x about 41) under a wall up to head z 104: not sideways, the SSD is there.
+- **Shock indicator** (gryp, coordinator): 50 g, mechanical, on the head's side of the chuk, seen from outside through a small sealed window at the back.
