@@ -554,37 +554,68 @@ Lowest cell voltage at rest **[C]**, a full cell has about 4.18 V. Not even the 
   - **Below about -3 °C no shutdown level helps if the mode isn't confirmed:** even a full aged pack can't carry 70 W and cuts off. There only the lowest mode from boot protects ("In the cold 3 s are too long").
   - **Cold, it hardly stays on:** aged at -10 °C the rule already asks for the shutdown at 4.07 V per cell, with about 87 % left. The robot doesn't walk below 10 °C, but it may stand or sit there.
 
-#### Down to about 18 W, how fast? (coordinator, hart, 2026-12-22)
+#### Down to 18 W when the neck fails (coordinator, hart, 2026-12-22)
 
-**It decides how small the battery may be. By hand, nothing measured, nothing programmed.**
+**It decides how small the battery may be: a single small cell, when aged, gives 25 W for 1.5 to 2 minutes and 47 W not at all (hart, `HEAD_LFP.md` 6h).** By hand, nothing drawn, programmed or measured.
 
-**Not in hardware.** The module has its own hardware brake, but it only acts on its own power (25 W on average, 30 W for a moment) or on a supply under about 4.5 V, and I found no pin for it. NVIDIA warns against changing those limits. So it's fast firmware, and the wire is there already: `DOCK_OFF` tells the module that the 48 V is gone.
+**Short answer**
+- **Hardware alone gets from 47 to about 32 W within about 1 ms.** What's left is mostly the computer.
+- **I know of no way to slow the computer down against its own software.** Its hardware brake only watches its own power (25 W on average, 30 W for a moment) or a supply under about 4.5 V. I found no pin for it, and NVIDIA warns against changing the limits. From outside it can only be switched off.
+- **So the computer has to be slow before the neck fails, not after. While walking it runs in an own mode of about 14 W. Then hardware alone gets the head under 25 W in about 1 ms,** without any software. Software then goes on to 18 W.
 
-| Step | Time | |
-|---|---|---|
-| speakers off | at once | hardware, `Q69` |
-| 48 V missing reaches the module | 1 to 5 ms | `DOCK_OFF` |
-| a small driver in the system's core caps CPU and GPU at a low clock | **5 to 20 ms** | a normal program: 10 to 50 ms, more under load |
-| cameras, Wi-Fi, microphones off | 0.1 to 1 s | driver and software |
-| **Together: most of it within about 50 ms, 18 W after about 1 s** | | **all [E]** |
+| At the pack's plug, computer in our 20 W mode, worst case | Now | Hardware | Then software |
+|---|---|---|---|
+| Computer | 21.5 W | 21.5 W | 11 W, clocks at their lowest |
+| Speakers | 7.2 W | 0, `Q69`, drawn | 0 |
+| Cameras | 2.7 W | 0, **new:** `DOCK_OFF` pulls `CAM_ON` down | 0 |
+| Wi-Fi with its peak | 5.4 W | about 0.5 W, **new:** `DOCK_OFF` pulls the card's radio-off pin (`WIFI_WDIS1`). How fast the card obeys isn't known | 0.5 W |
+| Microphones | 1.1 W | 1.1 W | 0 |
+| SSD | 5.4 W | 5.4 W | 2 W |
+| Hub, network, sensors, both small chips | 3.2 W | 3.2 W | 2.5 W |
+| Fan | 1.1 W | 1.1 W. **It stays on:** without it the fan timer switches the head off after 40 s | 1.1 W |
+| **Together** | **about 47 W** | **about 33 W** | **about 17 W** |
+| **The same with the computer at 14 W** | 41 W | **about 26 W, with a normally busy SSD 23 W** | 17 W |
 
-The driver only sets the clocks. NVIDIA's guide lists both limits as changeable while running **[D]**. The number of GPU units stays, that needs a restart.
+All **[E]**, 93 % for the converters behind the plug.
 
-| What stays on | At the pack |
+**How long**
+
+| | Time |
 |---|---|
-| Computer, clocks down, control loop on one core, saving to the SSD | 10 W **[E].** One user reports about 6 W idle |
-| SSD, Wi-Fi chip idle | 1.5 to 2.5 W |
-| Network chips, hub, neck link, both small chips, sensors, one light | 1.6 W |
-| Fan, full speed | 0.8 W |
-| Converters, 88 % | 2 W |
-| **Together** | **16 to 17 W, plan with 18.** No cameras, no speech, no Wi-Fi traffic, no arms by vision |
+| `DOCK_OFF` reports the missing 48 V. It comes when the 12 V start to sag, at 47 W about 0.5 ms after the neck is gone **[C]** | under 1 ms, to be measured |
+| speakers, cameras off | under 1 ms more |
+| clocks down, by a small driver in the system's core | 5 to 20 ms **[E]** |
+| the same by a normal program | 10 to 50 ms, more under load **[E]** |
+| SSD quiet, microphones off | up to about 1 s |
 
-**It can fail, so a second line is needed.** A hung or busy system never lowers its clocks. **Proposal: with the neck gone, more than about 25 W for longer than 0.5 s switches the head off,** in the pack, in hardware (hart's 2.5 A limit). nerv then does the sit alone, as it has to anyway when the head goes silent. **So the battery needs 47 W only for 0.5 s,** 24 J, about 6 A at 8 V, instead of 3 s. The pack must not sag under its own limit in that time, above all cold and aged. That's hart's.
+**What I can promise in hardware, once it's drawn and measured: walking mode, under about 26 W after 2 ms.** The computer's own short peaks aren't known (bench row 101), up to 30 W for a moment by NVIDIA's limit. **In the 20 W mode I can't promise under 33 W.** Lower than that only by software.
 
-- **This changes an older rule:** until now the head should stay up for the sit even at 7 A. That needs the coordinator's yes and rose's answer to what sitting needs from the head.
-- **Clean shutdown at 18 W:** 60 s cost about 0.3 Wh.
-- **The rule "only a mode the pack could take over" stays.** The computer walks in the 20 W mode anyway.
-- **Measure first:** bench row 132.
+**What capacitors have to bridge,** when hart's converter gives 25 W and no more. Usable from 10 to 8.5 V, half of it lost to age and resistance not counted:
+
+| Case | Missing | Capacitance |
+|---|---|---|
+| 47 to 25 W, 2 ms | 44 mJ | 3 mF: a few polymer capacitors |
+| the computer's peaks, 15 W over for 10 ms | 0.15 J | 11 mF |
+| 20 W mode, 8 W over until the driver acts, 50 ms | 0.4 J | 29 mF |
+| the same, normal program, 0.3 s | 2.4 J | 170 mF: five small supercapacitors in series |
+
+**I'd plan 10 to 15 mF and the walking mode, and no supercapacitors.**
+
+**If it doesn't work out** (system hung, peaks too high): hart's converter holds 25 W, the voltage sags, and under 7.15 V the head switches off by itself. nerv then has to sit alone, which works from standing with the feet together, not from every step. **That's why the walking case must not hang on software.** Standing or on the desk the 20 W mode is allowed, because a dark head does no harm there.
+
+**What stays on at 18 W:** control loop, network and neck link, both small chips, sensors, fan, SSD for saving. No cameras, speech or Wi-Fi.
+
+**A planned swap is easy:** the head goes to 18 W while it's still on the neck. nerv measures it at port 5. **Only after 5 s under 19 W there does "you can lift it now" come.** Otherwise no swap. By program, but checked before anything depends on it.
+
+**A pack at about 10 V, 25 W at most in hardware (hart's proposal), on this board:**
+- **Taking over works.** **Starting on the pack alone doesn't:** `U23` starts at 10.3 V. 10.8 to 11.2 V would do both, and stays under hart's own 11.5 V.
+- It has to hold 25 W under overload, not switch off or restart, for at least 0.5 s.
+- **A burning part on this board that takes under 25 W is fed from it until the cell is empty.** Today's plan has the same gap. The heat sensor would have to see it.
+- **Our charger makes 10.65 V and must never reach a single cell.** Charging stays locked off, and the whole charging part has to be redone for it.
+
+**Needs a yes:** rose, whether the walking loop runs in about 14 W without cameras for the last seconds. **By rose's estimate it takes 1 of every 5 ms on one core,** so it should.
+
+**Measure first:** bench rows 101 and 132.
 
 **nerv silent for the head, but the legs still have power.** From nerv's plan (`FIRMWARE.md`, "Head goes silent"), simulated by rose, nothing tested. Confirmed by nerv, 2026-12-22.
 

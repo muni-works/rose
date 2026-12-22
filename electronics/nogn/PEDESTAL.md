@@ -144,7 +144,7 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 | `Q78` open | its body diode carries the current: 0.6 to 0.8 V less behind it, up to 1.6 W | message. **Close to what the two readings can tell apart,** needs a calibration per board |
 
 - **Why not settled:** TI's sheet says about 3 mA can run back from the output into the chip when its input is dead but its supply isn't. While `Q44` is open that could cost `VWIDE` about 13 V in 40 ms **[C]**. `Q1Probe` allows 7 % and would refuse a healthy head. Its supply has to hang on the input side, or TI's extra parts against that leakage are needed, or another chip. **That comes before drawing.** The same leakage would shorten the test for a shorted `Q78`.
-- **`SW_MID`,** the point between the two FETs, gets 47k to ground. The cut in [SAFETY_LATCH.md](SAFETY_LATCH.md) measures there.
+- **`SW_MID`,** the point between the two FETs, gets 22k to ground. The cut in [SAFETY_LATCH.md](SAFETY_LATCH.md) measures there.
 - Without a store the check has to finish while `C890` still carries the latch chip, about a second.
 
 ### Hold-up for 10 ms, first heads without a store
@@ -164,6 +164,7 @@ The 3 to 4 s are one user's report for an Orin Nano, not our module.
 - **The price:** if `Q1` and `Q2` burn through, up to 2.3 J more go into them at once. **audit accepts it for heads without a store,** it goes into bench row 127.
 - **They have to be empty before `Q1Probe` asks** (audit), otherwise "it holds" only shows the capacitors, and that would take over a minute. So 2.2 kΩ and a FET empty them whenever `Q44` is told to open: under 5 V after 8 s at worst. That's how long a new start then waits. FET stuck on: 1.5 W in the resistors, made for it. Before "good" they are never charged.
 - **Place (skul):** in the empty battery chamber, 15 to 40 mm from the board, with room for a third.
+- **I'd drop them** (2026-12-22): gryp has measured nothing yet and says a contact can stay open for tens of ms while the lock is turned or leans in a fall. 6 ms don't help there, and once a battery is in they aren't needed. They'd also bring 2.3 J more into a burning `Q1`.
 - **Only if nerv's port can come back in hardware within 1.5 ms without weakening the cut** (coordinator). Otherwise a loose plug means a dark head and a controlled sit, and none of this gets built.
 - **The board has to sit still for 10 ms:** today `U32` opens 0.1 ms after the 48 V goes, and my rules ask about `Q1` again after every break, 1.5 s or more. `U32`'s filter, `EN`'s filter and the rule "48 V away" all have to wait about 12 ms, but only for a loose contact: told to open, `Q44` opens at once as today. When the 48 V comes back, `U32` limits the current to 2.2 to 2.8 A for under 0.3 ms.
 - **On the robot it doesn't help alone:** nerv switches port 5 off for good after a break of about 0.05 ms, today's seat filter included. **Waiting is out** (audit, nerv): the power contacts would part under current, gryp counts on about 0.36 ms between seat and power. **Instead the port comes back by itself** (coordinator):
@@ -213,7 +214,7 @@ A head without a store is dark, so it can't say anything before it has power. **
 ### Desk base: protection that survives any one fault
 
 - **Certified supply first:** by the standard it should stay at 60 V or less with one fault inside. **Not checked** for a real one.
-- **For each output two electronic fuses in series, of two kinds** (audit: two TPS2660 aren't enough, one over-voltage kills both). First, towards the supply, one for 100 V: LM5069 with a 100 V FET, as on the head, off above about 56 V. Behind it the TPS2660, 60 V in use, 62 V limit **[D]**. **More than 62 V from the supply then stops at the first and never reaches the second.** One dead: the other still switches. Not worked out, how fast the first has to be is open.
+- **For each output two electronic fuses in series, of two kinds** (audit: two TPS2660 aren't enough, one over-voltage kills both). First, towards the supply, one for 100 V: LM5069 with a 100 V FET, as on the head, off above about 56 V. Behind it the TPS2660, 60 V in use, 62 V limit **[D]**. **More than 62 V from the supply then stops at the first and never reaches the second.** TI allows 0.1 Ω at most for its shunt (audit). One dead: the other still switches. Not worked out, how fast the first has to be is open.
 - **Limits:** head about 1.5 A, so 72 W. At a steady 48 V the limit can sit close, much closer than on the robot. Motors about 1.2 A. **So the 40 W mode doesn't go together with charging there.**
 - **Both are allowed only by hardware:** seats good, "ok" pattern, lock not set. A small chip may only test and light the lamp, it can't switch anything on by itself.
 - **At every start each fuse is opened once alone:** if the voltage behind it stays, it's broken, no power.
