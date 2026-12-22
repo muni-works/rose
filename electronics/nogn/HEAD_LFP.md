@@ -99,6 +99,30 @@ hart's estimates, lead and board included: **about 105 mΩ new and 180 mΩ aged,
 | Cut when empty | 2.985 V per cell | **agreed: 2.63 V for 1 s.** Lower, and our `U23` lets go first |
 | Charge left | voltage is enough | **agreed: hart counts it,** plus "enough for a sit and a shutdown" with 2 Wh |
 
+### The charger on our board (proposal, 2026-12-22)
+
+Decided by the coordinator: hart's charger moves here, because hart's board doesn't fit in the head otherwise. **Nothing is drawn, the audit has read none of this.**
+
+**A plain step-down charger, not hart's BQ25713.** That one can also step up, so a fault could drive the pack above our rail. A step-down one can't pass on more than it gets.
+
+| Fault | Most at the pack's contact |
+|---|---|
+| Charger regulates wrong, or its upper switch is shorted | the 12 V rail, 12.3 V, 13.6 V at the trip point |
+| The rail itself is too high as well | about 15.3 V: `U48` opens at 14.2 to 15.3 V |
+| `U48` shorted as well | the rail's worst, 21.5 V for microseconds. Three faults |
+
+hart's output takes 21 V. With one fault hart's own chip opens its charge switch first, at 3.69 V per cell. The fuse only goes if that switch fails too.
+
+- **Path:** `V12` → `U48` (TPS26600, as for the cameras: current limit, over-voltage cut, blocks backwards) → charger → `VBAT`. `U19`, `F1` and the charge contact's own line go.
+- **Candidate: TI BQ24172** (SLUSAD2C) **[D]:** switches inside, 5.5 × 3.5 mm, input 4.5 to 17 V, 20 V at most, voltage by two resistors (2.1 V at the pin, 0.5 %), 97 % duty, enough for 10.65 from about 12 V. Current by one voltage: under 40 mV off, over 120 mV on. **To check:** its battery pins take 20 V, the contact's worst case today is 21 V. TI's sheet doesn't name LFP. Its own "full" and restart don't suit LFP (restart at 10.4 V, a full pack rests at 10.0), so the pack says when to stop. Stock and price not looked up.
+- **Room: yes, on paper.** About 105 mm² of parts **[E]**, against hart's 470. `U19` with its small parts and the USB-C charging supply go, together over 400 mm² by their outlines **[C]**. **That doesn't solve the board's own shortage:** it already needed the 48 V part on a second board.
+- **Heat while charging, 1 A:** about 0.7 W in the charger, 0.3 W in `U48`, 0.6 W more in the 12 V converter, 1.6 W in all **[E]**. Only sitting or standing, not in the 40 W mode, not under 36 V at the plug.
+- **Who controls it: two separate ways to stop, neither needs the Orin.**
+  1. `U36` switches `U48`. It reads the pack's message itself: no fresh message, wrong temperature, "full" or `VBAT` over 10.9 V means off.
+  2. **The freed charge contact becomes the pack's own "you may charge" line** and sets the charger's current: none, 0.3 or 1 A. Dead pack or cut wire: off.
+- **New trap: the charger holds `VBAT` up even without a pack.** So "pack there" may only come from its message, and the tests of `Q15` and `Q3` need the charger off. `tools/latch_rules.rs` has to change for that.
+- **Waking an empty pack on the neck:** one short pulse of a few mA from `U36` onto `VBAT` when 48 V arrives, once. It replaces the pulse on the charge contact.
+
 ## A hung head: restart without the body
 
 With cells, nerv can't restart the head by cutting its 48 V any more. **`U36`, the latch chip, does it** (coordinator, 2026-12-22). It runs without the Orin, has its own supply and its own watchdog. On paper, times are proposals.
@@ -180,6 +204,7 @@ Nothing was drawn. The buffer in `HEAD_WITHOUT_PACK.md`, its charging limiter, t
 
 ## Still open with hart
 
+0. The charger here: the part, the two ways to stop it, and the freed contact.
 1. The cell's voltage under load at 10 and 0 °C, new and aged. Measured, not from the sheet.
-2. A way to the shipping state when the pack's program hangs.
+2. A way to the shipping state when the pack's program hangs. **My proposal:** the button, held for 3 s, drives hart's BQ76952 on its `RST_SHUT` pin by a small delay circuit. After 1 s high the chip shuts down by itself, opens its switches and takes the processor's supply away (TI, section 12.6) **[D]**. No program on either side is needed. Two conditions from the same sheet: `TS2` low wakes it, so the button may only give `TS2` a short pulse through a capacitor. And it waits while voltage is on its output, so our charger has to stop, which it does without the pack's line. **While the neck feeds, the head stays on.**
 3. The 10 A fuse with the new cell's short-circuit current.
