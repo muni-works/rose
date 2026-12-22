@@ -15,8 +15,19 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. Noth
 
 ## Highest voltage at the input
 
-- **Lasting:** 57.6 V by brake's sum at nerv's limb ports, 56.5 V with brake's planned changes.
-- **Surges:** nerv's bus clamp (SMBJ58A) starts at 64.4 V and can let up to 93.6 V through. Height and duration at this board's tap: **open, asked nerv.**
+At `F4`'s tap, from nerv (`30621fa7`), by hand and simulation, not measured:
+
+| From | Height | How long |
+|---|---|---|
+| Full pack | 50.4 V | lasting |
+| Fault in the pack | up to 58.1 V | lasting |
+| Braking | up to 57.6 V (brake) | up to seconds |
+| nerv's breaker opening a dead short | up to 86 V. **Plan for 95 V, 20 us** | about 10 us |
+| Plugging the pack in | under 66 V, estimated | microseconds |
+| **Brake board dead while braking** | 64 to 94 V | until the fault reaction |
+
+- **95 V for 20 us:** the module is rated for 100 V for 1 s, and this board's own clamp behind the 10 ohm lowers it further.
+- **Brake board dead: the fuse should open.** By hand, at 94 V about 2 to 3 A flow through the 10 ohm into the clamp, five times the fuse's rating. The panel is then lost until service and the robot sits. **To check:** the clamp has to survive until the fuse opens, also at 65 to 75 V, where less flows and the fuse may stay closed.
 - The proposed module takes 18 to 75 V lasting and 100 V for 1 s. **93.6 V is too close to that** (audit): it's the clamp's figure at 25 °C, and a hot one lets more through.
 - **So this board gets its own SMBJ58A behind a 10 ohm resistor.** By audit's hand sum under 2 A flow in it then, and the module sees under about 80 V. If it fails short, the fuse opens. Parts on the 48 V side: rated 100 V.
 
@@ -43,8 +54,8 @@ Order of parts: fuse and 10 ohm on nerv → cable → bleed and SMBJ58A → 48 V
 
 - **The two minuses** (audit agreed) meet only through GND in the panel's signal cable. 1 Mohm and 1 nF, 100 V or more, join them here so the 5 V side doesn't float with that cable off. No copper under the module on any layer.
 - **Start:** the cut-off chip raises the 5 V slowly, about 20 ms, so the panel's 100 uF and the blowers don't trip the panel limiter. Simulate, then bench, also with a low battery.
-- **Restart after a short:** switch off, wait, switch on. How long: **asked nerv.** The panel's texts get that time.
-- **How nerv switches the panel off and on is open:** `PNL_EN` stays behind on nerv, and no signal may run here.
+- **Restart after a short or a heat trip:** pack off, **wait 10 s,** pack on (nerv: under 5 V after about 4 s, by hand). The stop button and the power button don't empty the 48 V. The panel's texts get that time.
+- **nerv doesn't switch the panel off and on.** `PNL_EN` and `PNL_FLT` go (nerv).
 
 ### Why a 48 V limiter as well as the smaller fuse (audit agreed)
 
@@ -102,7 +113,7 @@ The stop chain doesn't use this 5 V (audit read it in nerv's Loon). By nerv's pl
 - **Place (rose):** upright, left of nerv, above the battery plug, both plugs on the top edge, 15 mm for plug and bend. The room is 38 mm wide and 53 high. Pushed to the top, 7 mm stay to the battery plug; there rose plans a steel plate of about 1 mm with 3 mm of air on both sides.
 - **Plastic nearby, as drawn today (rose):** chest skin about 9 mm, blowers about 15, nerv's board edge about 3, this board's own plug and cable 0. **Not enough if 25 to 50 W can stay on.** Up to about 36 W can stay until the heat switch acts. Which distance or sheet is enough: open, audit.
 - **Limits: not further left than y 58, and not above z 231 with the plugs** (rose's coordinates), because the new shoulder spring starts there.
-- **Heat, estimated:** 0.5 to 0.6 W running, about 0.8 W at the panel limiter's highest current, 0.1 W of it in the 48 V limiter. nerv checks it with the blowers stopped. The module's case may reach 100 °C.
+- **Heat, estimated:** 0.5 to 0.6 W running, about 0.8 W at the panel limiter's highest current, 0.1 W of it in the 48 V limiter. **nerv: only all right after nerv in the air stream, never ahead of it.** The module's case may reach 100 °C.
 - **Air at the place with both blowers dead: plan with 85 °C** (rose, a guess; up to about 95 right under the shoulder motor if nerv's load steps don't work). No moving air is counted on.
 
 What the module may give in still air (0.1 m/s), read by eye from Traco's curve for this model: full load up to about 68 °C, then falling in a straight line to nothing at 100 °C. The sheet's 84 °C holds only with moving air.
@@ -118,13 +129,15 @@ What the module may give in still air (0.1 m/s), read by eye from Traco's curve 
 
 ## Open
 
-- [ ] nerv: surges at the tap, time until the bus is empty, `F4` 0.5 A and `R339` 10 ohm, heat, panel off and on without `PNL_EN`, does `BTN_PWR` take 5.5 V
+- [ ] nerv: a part for `R339` that opens by itself without a flame (2.5 to 10 W may stay in it). `BTN_PWR` at 5.5 V isn't shown to be safe; nerv plans 10k in series
+- [ ] rose: does the air reach nerv first and this board after it?
+- [ ] audit: clamp and fuse with the brake board dead, 64 to 94 V
 - [ ] rose: no plastic close to the board and the battery plug below it
 - [ ] rose: measure the air at the place, blowers stopped (sensor planned in the chest's bench test)
 - [ ] nerv: both blowers off when both don't turn
 - [ ] Traco's filter for class B uses 4.7 uF capacitors at the input, more than the 2.2 uF planned. Only behind the 48 V limiter, if at all
 - [ ] audit: distance or metal sheet to the plastic nearby
-- [ ] No layout before nerv has confirmed `F4`, `R339` and the surges, and the air temperature is known
+- [ ] No layout before `R339` has a part and the air temperature is known. `F4` and the surges: nerv has answered
 - [ ] Question for Traco, not sent, Cam decides: what does the output do if regulation fails, and how much power does a shorted module draw?
 - [ ] nogn: the head speaks when the panel is gone
 - [ ] Not checked by audit yet: Traco's EMC note, module pinout and land, plugs, heat in place
