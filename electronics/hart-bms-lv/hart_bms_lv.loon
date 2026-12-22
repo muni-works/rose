@@ -267,8 +267,8 @@
 ;; The same for Q1 (2026-12-22), NOT SIMULATED. Its driver alone can die, and then its body diode carries the head: 7 W at 8 A, 18 W at 20 A. Limit 0.22 s and
 ;; 37 ms (multisim); the firmware needs 0.6 s to see it. Q20 conducts while the charge gate is 2.5 to 6 V or more above the cells. If not, U10 pulls the heartbeat's
 ;; input down like U9 does, within about 10 ms.
-;; Q1 off with the output live can be right: a cell full, too hot or too cold. So this check has its own quiet pin: rising edges on CHG_ARM every 1 ms,
-;; starting BEFORE Q1 is opened on purpose, and before switching on. The full rule is in PROTECTION_REVIEW.md. Never GATE_ARM for it, so Q2's check stays awake. The AFE closes Q1 by itself when the pack gives current.
+;; Q1 is never opened on purpose while the output is live: charging stops at the charger (audit, 2026-12-22). Its own quiet pin CHG_ARM only pulses in the
+;; start-up test and just before switching on. SLEEPCHG has to be 1. The full rule is in PROTECTION_REVIEW.md. Never GATE_ARM for it, so Q2's check stays awake. The AFE closes Q1 by itself when the pack gives current.
 ;; A chip of its own, so nothing that fails here can blind Q2's check. Its other half isn't used: input on GND, output open.
 [part "D41" "Device:D_Zener" "3.0V BZT52C3V0S (charge gate high enough)" "Diode_SMD:D_SOD-323" #["1" "CHG_G" "2" "COK_S"]]
 [part "Q20" "Transistor_FET:Q_PMOS_GSD" "ZXMP10A13F 100V P-ch (charge gate high enough)" "Package_TO_SOT_SMD:SOT-23" #["1" "B_PROT" "2" "COK_S" "3" "COK_D"]]

@@ -199,13 +199,13 @@ The pack never surprises the bus.
   | 55 A | 1.4 s | 1.0 s | 0.44 s |
 
   From 27 A up the AFE opens after 4.9 s at the least.
-- **nerv shortens its limb ports from 2.4 to 1.1 s at most** (planned, one capacitor; not drawn). A port only counts for one limb over 14.9 to 16.5 A. **So one faulty limb is off first up to about 39 A in all, from 26 A before;** from walking up to 55 A.
+- **nerv shortens its limb ports from 2.4 to 1.1 s at most, 0.62 s at the least** (planned, not drawn; whether the timer empties between two stumbles is open). A port only counts for one limb over 14.9 to 16.5 A. **So one faulty limb is off first up to about 39 A in all, from 26 A before;** from walking up to 55 A.
 - **What's left open:**
   - from about 39 A in all the pack or nerv's input breaker (0.44 s at the least, from about 30 to 34 A behind it) can go first;
   - several limbs together, each under 15 A: no port opens at any total. Only the firmware's torque limits help;
   - nerv's ports can't get faster, a stumble of 0.3 s has to pass.
 - **Two stumbles of 55 A within 3 s, starting from 26 A, trip the pack.** rose: **stumble guessed, frequency unknown, needs the walking simulation and tests in the support.** Getting up and sitting stay at 22 A or less in all of rose's runs.
-- **The arms' torque limits have to go down before anything moves.** nerv writes the low limits before every enable and reads them back: **no match, no start.** lymb and nerv propose that they always stay low; the Coordinator decides.
+- **The arms' torque limits have to go down before anything moves.** nerv writes the low limits before every enable and reads them back: **no match, no start.** **They stay low all the time (Coordinator), for the support, sitting and first tests.** For lifting later lymb has to show what the arm still carries, and nerv may only raise them by a deliberate, checked step, never while a warning is on.
 
 ## 6. CAN protocol (hart-can v0)
 

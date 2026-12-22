@@ -2,9 +2,9 @@
 
 2026-12-22, by hart. **Do not order, do not build. Nothing is routed, simulated or measured.** It only answers whether the parts have room, before rose builds a chest around it.
 
-**Result: they do.** All 358 parts of the mini's version fit on 80 × 74 mm with parts on both sides. Front 60 % full, back 27 %. KiCad 10.0.9 finds no overlapping parts, no shorts, and no pads of two parts closer than 0.5 mm where the 48 V rule asks for it. **Second version, same day: soldered leads instead of the M5 lugs, which are too tall, and three spots corrected by hand.**
+**Result: they do.** All 358 parts of the mini's version fit on 80 × 74 mm with parts on both sides. Front 61 % full, back 27 %. KiCad 10.0.9 finds no overlapping parts, no shorts, and no pads of two parts closer than 0.5 mm where the 48 V rule asks for it. **Third version, same day** (cells' plus lead moved, turn-off transistors at the gates). The second one had soldered leads instead of the M5 lugs, which are too tall, and three spots corrected by hand.
 
-**Mistake in the first version, corrected here:** all four transistors were turned the wrong way, their source leads facing away from the bars. The "short current path" I reported wasn't one. Now the sources sit at their bars and the drains face each other in the middle.
+**Mistake in the first version, corrected here:** all four transistors were turned the wrong way, their source leads facing away from the bars. **The "short current path" reported with it was wrong, don't use it.** Now the sources sit at their bars and the drains face each other in the middle.
 
 ![front](renders/upright-trial-front.png)
 ![back, seen through the board](renders/upright-trial-back.png)
@@ -38,20 +38,24 @@ That leaves about 4 mm for the plate against hot gas, insulation and the heat pa
 
 ## What isn't good yet
 
-- **Gate resistors: done.** All four sit within 2.5 mm of their gate pin. **The turn-off transistors `Q11` and `Q12` don't yet:** `Q11` is about 14 mm from `Q1`'s gate and 26 from `Q2`'s, `Q12` 5 and 17 mm from `Q5`'s and `Q6`'s. multisim has to say how much track they may have.
-- **The shunts are 43 mm from the measuring chip `U1`,** 40 today. As a pair of its own through the board that should work. multisim has to include it.
+- **Gate resistors: done.** All four sit within 2.5 mm of their gate pin. **The turn-off transistors too, since the third version:** `Q11` and `Q12` sit on the back, each between its two gates, 6 to 6.5 mm from each (centre to pin, was up to 26). Room for that came from the window behind the transistors, which no longer needs to be free for a heat pad. Only the strip behind the drain tabs stays empty.
+- **The shunts are 41 mm from the measuring chip `U1`,** 40 today. As a pair of its own through the board that should work. multisim has to include it.
 - **The 5 V converter: done.** Both input capacitors sit right at `U7`'s pins 1 and 2 on the same side, the coil beside it.
 - **`U1` and the backup chip `U2` need all 13 cell lines from one plug.** Drawn close together, but the lines cross.
 - **Lights, button and debug plug: done,** in one row at the bottom edge between the two plugs. Whether the case has an opening there is rose's to say.
 - Fixing: four free corners of 7 × 7 mm. **Leads: `J5` (cells minus, robot minus) and `J3` (robot plus) on the right, seen from the front. `J1` (cells plus) on the left.** So one lead from the cells has to come to the left side.
 
-**How it was done:** large parts by hand, the rest by a program that shortens the connections, outlines from the footprints of KiCad 10.0.9, 0.2 mm between outlines. The two bars are cut to length. Two starts out of six gave a placement without overlaps, the other four had one or two parts overlapping. The four large leads leave less spare room than the first version had.
+**How it was done:** large parts by hand, the rest by a program that shortens the connections, outlines from the footprints of KiCad 10.0.9, 0.2 mm between outlines. The two bars are cut to length. Five starts out of eight gave a placement without overlaps, the other three had two parts overlapping.
 
 ## How the board lies in the chest (rose's proposal, agreed on paper)
 
 - **Flat, below the upright cells, parts facing down,** the edge with button and lights towards the robot's back. Then `J5` and `J3` are at the robot's left, where the pack's plug is. "Left" and "right" elsewhere in this file mean looking at the parts.
 - **Heat:** the back of the board, and with it the empty window behind the transistors, then faces the cells. **No heat pad there:** it would warm the cells. At 11 A it's about 0.3 W, at 30 A 2.2 W for seconds. If anything is needed, a soft pad from the tops of the four transistors to the metal floor. Insulation between floor and parts everywhere else.
-- **Both cell leads come down through the plate,** plus at the robot's right, minus at the left, both near the front edge (13 to 14 mm from the board's front edge). The plate has to be tight around them. rose shows where they pass between the cells.
+- **Both cell leads come down through the plate and through the gas space below the cells,** about 15 mm. **Each in its own tube: steel with an insulating lining, or ceramic, tight at the plate.** A silicone or glass sleeve alone isn't enough (rose). The gas test has to show that plus and minus don't short.
+  - minus at the robot's left, 6 mm from the board's side edge and 14 mm from its front edge: a free gap there (rose);
+  - plus at the robot's right, 6 mm from the side edge and **28 mm from the front edge,** moved there because a cell stands at the old place.
+- **How the cells stand (proposal to rose):** four rows of three, staggered. The cell is up to 21.55 mm thick; with sleeve and a little room for swelling I plan **22.0 mm from centre to centre at the least.** Spread over the spare width, 23.6 mm within a row and 18.6 mm from row to row, the block is 81 × 77.6 mm. With 0.5 mm of insulation on each wall and 1 mm of tolerance: **80 mm of depth inside, 83 outside,** 3 more than today. No barrier between the cells is counted in. If the gas test asks for one, it gets bigger.
+- **Height 122 instead of 124 mm (rose):** about 16 mm of gas space per end instead of 17. Over an 82 mm wide opening that's 13 cm² instead of 14, so about 13 % more pressure. That stays inside the case's margin. The worst case in `battery/HOT_GAS.md`, 27 cm², isn't met with either. The gas test decides.
 - **Button, lights and debug plug behind a tight cover** in the back of the case, reached with the pack pulled out or the skin off.
 
 ## The big robot's pack: parked
