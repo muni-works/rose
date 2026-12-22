@@ -91,7 +91,7 @@ test("no voltage and no class is open, and so is a distance nobody signed", () =
   const open = (volts?: Parameters<typeof compare>[3], d?: NonNullable<Parameters<typeof compare>[5]>["distances"]) => compare(loon, board(), project(), volts, "", { distances: d }).open.join("\n");
   assert.match(open(), /^no voltages/);
   assert.match(open({ VIN: v(58) }), /no class and no voltage, so not checked: GND/);
-  const volts = { VIN: v(58), GND: v(0) };
+  const volts = { VIN: v(58), P1_OUT: v(58), GND: v(0) };
   assert.match(open(volts), /^class HV: 0.2 mm for 58 V: nobody has written why/);
   const signed = { clearance: 0.2, upTo: 60, by: "name", why: "standard" };
   assert.equal(open(volts, { HV: signed }), "");
@@ -149,4 +149,15 @@ test("an arc has its real length, and nets by name are read too", () => {
   assert.match(widths(loon, pcb).wrong.join(), /3\.1 of 3\.1 mm/);
   const long = '(kicad_pcb (arc (start 1 0) (mid -1 0) (end 0 -1) (width 0.1) (layer "F.Cu") (net "VIN")))';
   assert.match(widths(loon, long).wrong.join(), /4\.7 of 4\.7 mm/);
+});
+
+test("a forgotten net shows up on the parts it shares with the high-voltage side", () => {
+  const v = (fault: number) => ({ high: fault, fault });
+  const pins = { VIN: ["R1.1", "J2.1"], SENSE: ["R1.2"], CABLE: ["J2.2"], GND: ["C1.2"] };
+  const run = (volts: Parameters<typeof compare>[3]) => compare(loon, board("", ["VIN", "P1_OUT", "SENSE", "CABLE", "GND"]), project(), volts, "", {}, pins);
+  const r = run({ VIN: v(58) });
+  assert.match(r.open.join("\n"), /but without a voltage: P1_OUT\nno voltage, but on a part with a high-voltage net: SENSE \(R1\)\nno class and no voltage, so not checked: CABLE GND/);
+  assert.ok(!run({ VIN: v(58), SENSE: v(3) }).open.some((o) => o.includes("on a part with")));
+  assert.match(run({ VIN: v(58), OLD: v(5) }).wrong.join(), /has a voltage, but isn't on the board: OLD/);
+  assert.match(run({ VIN: v(58), P1_OUT: v(12) }).notes.join(), /under 30 V: P1_OUT/);
 });

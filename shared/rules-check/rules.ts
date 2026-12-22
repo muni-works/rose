@@ -62,7 +62,7 @@ const classIn = (source: Source, net: string) => {
 const topLevel = (boardText: string) => (parseSexp(boardText)[0] as Sexp[]) ?? [];
 const netsOf = (board: Sexp[]) => [...new Set(all(board, "net").map((n) => n.at(-1)).filter((n): n is string => typeof n === "string" && n !== "" && !n.startsWith("unconnected-(")))];
 
-export const compare = (loon: LoonRules, boardText: string, project: Project, volts?: Volts, dru = "", signed: Signed = {}): Report => {
+export const compare = (loon: LoonRules, boardText: string, project: Project, volts?: Volts, dru = "", signed: Signed = {}, pins: Record<string, string[]> = {}): Report => {
   const wrong: string[] = [];
   const open: string[] = [];
   const notes: string[] = [];
@@ -147,7 +147,19 @@ export const compare = (loon: LoonRules, boardText: string, project: Project, vo
     const high = nets.filter((n) => (volts[n]?.fault ?? 0) >= HIGH);
     const without = high.filter((n) => !want.has(loonClass.get(n) ?? ""));
     if (without.length) wrong.push(`${HIGH} V or more, but in no class in the Loon: ${without.map((n) => `${n} ${volts[n].fault} V`).join(", ")}`);
-    const unknown = nets.filter((n) => !volts[n] && !loonClass.has(n));
+    const gone = Object.keys(volts).filter((n) => !known.has(n));
+    if (gone.length) wrong.push(`has a voltage, but isn't on the board: ${gone.join(" ")}`);
+    const highClasses = new Set(high.map((n) => loonClass.get(n)).filter((c) => c !== undefined));
+    const silent = nets.filter((n) => !volts[n] && highClasses.has(loonClass.get(n)!));
+    if (silent.length) open.push(`in a high-voltage class, but without a voltage: ${silent.join(" ")}`);
+    const low = nets.filter((n) => volts[n] && volts[n].fault < HIGH && highClasses.has(loonClass.get(n)!));
+    if (low.length) notes.push(`in a high-voltage class, but under ${HIGH} V: ${low.join(" ")}`);
+    // A net that shares a part with a high one is where a forgotten net hides. Plugs join everything, so they're left out.
+    const refs = (n: string) => (pins[n] ?? []).map((p) => p.slice(0, p.lastIndexOf("."))).filter((r) => !/^J\d/.test(r));
+    const highParts = new Set(high.flatMap(refs));
+    const beside = nets.filter((n) => !volts[n] && !loonClass.has(n) && !/^(GND|AGND|PGND)$/.test(n)).flatMap((n) => refs(n).filter((r) => highParts.has(r)).slice(0, 1).map((r) => `${n} (${r})`));
+    if (beside.length) open.push(`no voltage, but on a part with a high-voltage net: ${beside.join(" ")}`);
+    const unknown = nets.filter((n) => !volts[n] && !loonClass.has(n) && !beside.some((b) => b.startsWith(`${n} (`)));
     if (unknown.length) open.push(`no class and no voltage, so not checked: ${unknown.join(" ")}`);
     for (const [name, c] of want) {
       const top = Math.max(0, ...high.filter((n) => loonClass.get(n) === name).map((n) => volts[n].fault));
@@ -400,16 +412,18 @@ const main = async (argv: string[]) => {
     console.error("usage: node rules.ts board.vcad board.kicad_pcb [--volts FILE] [--signed FILE] [--kicad] [--json]");
     return 64;
   }
-  const find = (o: unknown, depth = 0): LoonRules | undefined => {
+  const find = <T,>(o: unknown, is: (o: object) => boolean, depth = 0): T | undefined => {
     if (!o || typeof o !== "object" || depth > 8) return undefined;
-    if ("defaultRules" in o) return o as LoonRules;
+    if (is(o)) return o as T;
     for (const v of Object.values(o)) {
-      const r = find(v, depth + 1);
+      const r = find<T>(v, is, depth + 1);
       if (r) return r;
     }
     return undefined;
   };
-  const loon = find(JSON.parse(readFileSync(vcad, "utf8")));
+  const doc = JSON.parse(readFileSync(vcad, "utf8"));
+  const loon = find<LoonRules>(doc, (o) => "defaultRules" in o);
+  const pins = find<{ nets: Record<string, string[]> }>(doc, (o) => "components" in o && "nets" in o && !Array.isArray(o.nets))?.nets;
   const [pro, dru] = ["pro", "dru"].map((e) => pcb.replace(/pcb$/, e));
   if (!loon || !existsSync(pro)) {
     console.error(loon ? `${pro}: missing, so KiCad would use its own rules` : `${vcad}: no design rules in it`);
@@ -419,7 +433,7 @@ const main = async (argv: string[]) => {
   const json = (f?: string) => (f ? JSON.parse(readFileSync(f, "utf8")) : undefined);
   const v = json(named["--volts"]);
   const signed: Signed = json(named["--signed"]) ?? {};
-  const r = compare(loon, read[0].text, JSON.parse(read[1].text), v?.nets, read[2]?.text, signed);
+  const r = compare(loon, read[0].text, JSON.parse(read[1].text), v?.nets, read[2]?.text, signed, pins);
   const w = widths(loon, read[0].text, signed);
   r.wrong.push(...w.wrong);
   r.open.push(...w.open);

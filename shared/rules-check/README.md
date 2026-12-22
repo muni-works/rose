@@ -28,7 +28,7 @@ It passes only with nothing wrong and nothing open.
 
 ## Voltages, not only names
 
-`--volts` is the file the [voltage check](../voltage-check/README.md) uses. Every net that can reach 30 V or more in a fault must be in a class. A net with no voltage and no class is open.
+`--volts` is the file the [voltage check](../voltage-check/README.md) uses. Every net that can reach 30 V or more in a fault must be in a class. A net with no voltage and no class is open, and one that shares a part with a high-voltage net is listed first: that's where a forgotten net hides. A net in a high-voltage class without a voltage is open too, and a voltage for a net the board doesn't have is wrong.
 
 Every class with such a net needs a signed reason for its distance, in the file for `--signed`:
 
