@@ -74,6 +74,10 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
   - So far only a short while running was run with 10 clamps: 87.0-88.4 V with the Vishay choke, share at most 0.56. **Not a pass.**
   - **Start onto a dead short:** gates commanded on and still more than about 8 V across the breaker for 1 to 3 ms pulls `STOP_BOTH` low. No firmware in it.
   - Drop of the freewheel diodes at 225 A: not known, no curve that far.
+  - **First look (multisim, not complete, tables not committed yet):** short while running, everything intact, 10 clamps: 168 runs within the limits, worst 88.5 V and 0.46. **Two single tries fail:** fast trip dead 95.7 V / 0.76, hold dead 0.85. Fitting both twice is *proposed*, with the coordinator.
+  - multisim assumes 5 nH in series with each of 10 clamps, package and copper together. How much more passes is still open; it decides how far away they may sit.
+  - **Fast trip to gates off through `U2`:** about 9 us with 20 pF at the EN pin, 12 with 50, 17 with 100 (by hand). The strike must therefore last about 30 us, not 10.
+  - **`STOP_BOTH` must be pulled by a transistor, not through a diode:** strike diode plus `D88` or `D93` in series leave about 0.7 to 1.0 V at the latch when cold, 0.9 V is the limit. Same for the new start timer.
   - **Extra area, estimate:** about 500 mm2 with 10 clamps, 650 with 12. The board is full. Whether it can grow is with rose.
 - **multisim must also show for A:** the choke's real saturation curve at 225 A; ringing against the bus capacitors at plug-in, at a load step and with motors that draw constant power; the ripple case with tolerances and temperature, or a lowest trip of about 150 A; the latch at power-up and with a fading supply (hart's fast trip lost its supply before its latch had set, and closed onto the short again); the freewheel diode open and shorted.
 - **Choke:** Vishay IHLP6767GZER1R0M01 (sheet 34000), second source Bourns SRP1770TA-1R0M with practically the same pads. Read off the makers' graphs, which end at 75-80 A; the rest is extrapolated:
