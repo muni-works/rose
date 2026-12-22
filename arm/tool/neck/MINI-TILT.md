@@ -233,7 +233,7 @@ A plan. Only the latch and its lever are drawn (`mini_lock.loon`). Without tools
 | Rating of the output bearing | none from the maker | none |
 
   - **The EL05 has three 4 mm pins on its output,** on r 8.9, sticking out 3 mm (maker's 3D model, checked by skul and me). The turn post and the ball's boss on the tilt motor need holes for them. Neither has them yet, and the clash check doesn't see it, because it draws the motor as a plain cylinder.
-  - Its four back M3 are 90° apart on r 19.25, turned 14.5° against the nearest front hole.
+  - Its four back M3 are 90° apart on r 19.25, 14.5° clockwise from a front hole, seen from the back of the motor (skul). The model stores the housing upside down, so check that on a real motor.
 
 - **Power limit for the turn motor, on paper** (agreed with the coordinator; no firmware). A hot-swap controller such as TI's LM5069-1 ([datasheet](https://www.ti.com/lit/ds/symlink/lm5069.pdf)): with 0.1 ohm it limits the current to 0.48 to 0.61 A, and after 1.3 to 4.2 ms at the limit (47 nF) it switches off and stays off until port 6 is switched off and on.
   - **What's left then:** a motor that ignores both its limits brings about 0.35 J, with either motor and also when nerv hangs.
