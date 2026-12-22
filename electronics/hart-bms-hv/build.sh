@@ -2,7 +2,7 @@
 # hart-bms-hv: loon -> KiCad schematic via vcad (no Python).
 set -e
 cd "$(dirname "$0")"
-VCAD=${VCAD:-/home/cam/fanout/target/release/vcad}
+VCAD=${VCAD:-/home/cam/fanout/target-main/release/vcad}  # vcad main build (>= #1301: through-only plane drops)
 KICAD_SYMS=${KICAD_SYMS:-/home/cam/fanout/kicad-symbols}
 KICAD_FPS=${KICAD_FPS:-/home/cam/fanout/kicad-footprints}
 
