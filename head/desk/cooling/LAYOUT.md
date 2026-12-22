@@ -62,7 +62,8 @@ Where the hottest cell settles, aged battery, 25% less air, 900 mm2 of foam work
 
 - At 30 C the 30 W step still holds with 2 C of error either way. At 35 C and 25 W too.
 - **Open: the module's outside.** At 41 W it is calculated at 74 to 76 C in a 24 C room and 80 to 82 C at 30 C. The target of 75 has no source, NVIDIA's module sheet is still missing.
-- **Air steps, proposed to nogn.** Their hardware cut switches everything off at 57.9 to 61.5 C at the sensor by the fan, and air warms up long before the cells do. Calculated air into the fan: 57.5 C at 41 W in a 30 C room, 62.5 at 35 C, 51.5 at 24 C; at 25 to 30 W and 35 C 48 to 52 C. So: 54 C as the 47 step, 55 half the movements, 56 none.
+- **Air steps, proposed to nogn.** Their hardware cut switches everything off at 57.9 to 61.5 C at the sensor by the fan, and air warms up long before the cells do. Calculated air into the fan: 57.5 C at 41 W in a 30 C room, 62.5 at 35 C, 51.5 at 24 C; at 25 to 30 W and 35 C 48 to 52 C. So: 54 C as the 47 step, 55 half the movements, 56 none. nogn agrees with the steps, but `TH1` is only good to 3.7 C, so they need a second, digital sensor (about 0.5 C, not drawn).
+- **Where the air sensors go:** not on the board. It sits before the fins, where the air is about 44 C when the fan gets 57.5. Proposal for the mini: both just behind the fan at x -67, y 0, z 108, on an arm of the fan holder, wires through the fan's plug. Not drawn, not agreed. No spot for the pro yet.
 - **Chip steps from nogn,** starting points to stay ahead of NVIDIA's 99 C: 85 fan at full, 90 as the 47 step, 94 as the 50 step, 97 clean shutdown. The highest step of cells, air and chip wins.
 - **On USB-C the 10 W mode starts at 44 C** and the head says "reduced so it can charge". Back at 41 C after at least 10 minutes (proposal).
 - **Fan failed, or 25 W isn't enough:** the steps go on to 50, 52 and 54, and 54 is a clean shutdown of 20 s. From 54 to 57 C the cells need about 100 s at 47 W (hart) and at least 8 minutes at 25 W, so the shutdown ends before the pack cuts off. If a sensor reads 2 C low, the pack reads the same sensor, so the order stays.
@@ -82,7 +83,7 @@ Hottest cell, aged battery, 25% less air, 900 mm2 of foam. "Paused" on the neck 
 | 35 C | 41 W | 57.6 | 50.2 | 50.6 | 47.3 |
 | 35 C | 25 W | 45.6 | 42.4 | 45.0 | 41.8 |
 
-- **USB-C doesn't fill the battery while the head works:** the cells still give 1.8 A at 41 W and about 0.3 A at 25 W.
+- **The USB-C column is outdated.** It assumes 2 A. nogn: the pack takes at most 1.8 A, which leaves about 32 W for head and cells at 20 V and 23 W at 15 V. Whether 15 V stays allowed is being decided, then it gets redone. Already clear: 36 W drains the battery even at 20 V.
 - **Trap at 30 C on USB-C:** once charging pauses at 45, the head runs on the cells alone, and even at 25 W they only cool to 40.6, not to 40. Charging never starts again and the battery runs down with the cable in. That is why USB-C has its own step at 44.
 
 Working cell for the mini: Molicel P28A, 30 mOhm new and 45 mOhm aged. The aged figure is a guess, and no cell has been measured. `p28.rs`.
