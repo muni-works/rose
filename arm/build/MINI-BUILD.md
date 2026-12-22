@@ -213,7 +213,12 @@ For test 1 in `electronics/brake/BENCH.md`, which can't run without it. On paper
   - **90 × 85:** RobStride's own test plate, the good case. Its thickness isn't in the manual, 4 mm is my choice.
   - **Pass on the small plate, rose's value, brake still checks it:** motor case at most 60 °C in a 25 °C room. It has to be that low because the bench doesn't show the heat from the knee motor and the second ankle motor.
   - **Write the plate's size next to every result.** Better still, later: both RS00 on one plate, both running.
-- **Measure first:** depth of the threads in the motor's front (5.5 mm in RobStride's STEP, not on the drawing) and at the output (5 mm). Screws reach 4.2 and 2.5 mm in as drawn. Ready-made lengths may need a washer; the output's limit is 3.5 mm.
+- **Screws, class 12.9:** six M3 × 16 into the output, 3.0 mm deep as drawn, and six M3 × 14 into the housing, 3.8 mm. Measure the threads first: 5 mm deep at the output by the drawing, 5.5 in the front by RobStride's STEP only.
+- **Audit's conditions before it's used** (2026-12-22, read at `ad7e720c`: holds 28 N·m on paper):
+  - **Output: only about 3 mm of thread in an unknown material.** Tighten by hand with a short key, not to the full torque of a 12.9 screw.
+  - **Measure every screw,** as in the friction test: at most 3.5 mm into the output, into the front at most the measured depth minus 1.0 mm.
+  - **After the first 1 N·m and after every stage:** look for cracks, loose strips and turned screws. G10 can settle under a screw, so check that they're still tight.
+  - **Cover on whenever there's power.** Power off before it comes off.
 - **Always push the same way, and log the position.** One degree at the output is 140° electrical (28 poles, 10:1), so a small shift puts the load on another phase, and the hottest one changes.
 
 | part | made by |
