@@ -541,10 +541,17 @@
 [cfp "C73" "10n (within 1mm of U5.12)" C0402 "+5V_ISO" "CAN_GND"]
 [cfp "C33" "100n 16V" C0402 "+3V3" "B_NEG"]
 [cfp "C34" "100n 16V" C0402 "+5V_ISO" "CAN_GND"]
-;; Split 120 Ohm CAN termination (optional DNP jumper if mid-bus) + ESD clamp
-[r "R51" "60.4" "CAN_H" "CAN_SPLIT"]
-[r "R52" "60.4" "CAN_SPLIT" "CAN_L"]
-[cfp "C35" "4.7n 50V" C0603 "CAN_SPLIT" "CAN_GND"]
+;; Split 120 Ohm CAN termination (optional DNP jumper if mid-bus). Pack plus sits beside the CAN contacts in the plugs, so a line
+;; can end up on pack voltage (PACK_PLUG_CAN.md). No clamp on the bus, on purpose: a CAN clamp conducts from about 26 V.
+;; R51 / R52: 0.8 W each for good. Nothing sensitive beside them.
+[rfp "R51" "60.4 1% 1W" R2512 "CAN_H" "CAN_SPLIT"]
+[rfp "R52" "60.4 1% 1W" R2512 "CAN_SPLIT" "CAN_L"]
+[cfp "C35" "4.7n 100V" C0603 "CAN_SPLIT" "CAN_GND"]
+;; The only way from the isolated side back to P-: 1.9 mA at 58 V, so a dead U5 stays under 0.03 W. Two, so that one shorted
+;; resistor doesn't bring the direct path back. C91 carries fast pulses and static. Close to J6, nothing else may bridge them.
+[rfp "R136" "15k 1%" R1206 "CAN_GND_PLUG" "CAN_GND_MID"]
+[rfp "R137" "15k 1%" R1206 "CAN_GND_MID" "CAN_GND"]
+[cfp "C91" "10n 500V X7R" "Capacitor_SMD:C_1206_3216Metric" "CAN_GND_PLUG" "CAN_GND"]
 
 ;; First-break hot-plug interlock on AS150U S3: joined to P- inside the robot-side plug, floats high on unplug -> DFETOFF.
 ;; If the P- contact opens first, S3 rises to pack voltage. Q23 then turns off (its gate sits at +3.3 V), so nothing flows
@@ -556,11 +563,11 @@
 
 ;; Amass AS150U (2+4) external pack receptacle is cable-mounted (pigtail). Its P+ / P- leads ring-lug
 ;; to J3 (P+) and J5.2 (P-); its four signal leads land on J6:
-;;   1=CAN_H, 2=CAN_L, 3=S3 (first-break), 4=CAN_GND (joined to P- inside the robot-side plug)
+;;   1=CAN_H, 2=CAN_L, 3=S3 (first-break), 4=CAN ground, behind R136 / R137 (joined to P- inside the robot-side plug)
 [part "J3" "Connector_Generic:Conn_01x01" "M5 lug P+ (PACK_POS)" "hart_bms_hv:M5_Lug_1x01"
   #["1" "PACK_POS"]]
 [part "J6" "Connector_Generic:Conn_01x04" "AS150U signal pigtail CAN_H/CAN_L/S3/CAN_GND" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
-  #["1" "CAN_H" "2" "CAN_L" "3" "S3_PIN" "4" "CAN_GND"]]
+  #["1" "CAN_H" "2" "CAN_L" "3" "S3_PIN" "4" "CAN_GND_PLUG"]]
 
 ;; ============================================================================
 ;; 7. BOARD OUTLINE (110 x 66 mm), STACKUP, POURS, AND PLACEMENT
@@ -594,7 +601,7 @@
 ;; sense taps, logic and small supplies.
 [let not-power #[
   "B_FUSED" "FET_MID" "PACK_POS" "B_NEG" "PACK_NEG"
-  "+1V1" "+3V3" "AFE_REG1" "AFE_TS1" "AFE_TS3" "CAN_GND" "CAN_H" "CAN_L" "CAN_PG" "CAN_PGD" "CAN_PWR_EN" "CHG_G1" "CHG_G2"
+  "+1V1" "+3V3" "AFE_REG1" "AFE_TS1" "AFE_TS3" "CAN_GND" "CAN_GND_PLUG" "CAN_GND_MID" "CAN_H" "CAN_L" "CAN_PG" "CAN_PGD" "CAN_PWR_EN" "CHG_G1" "CHG_G2"
   "CHG_G3" "CHG_G4" "DSG_G1" "DSG_G2" "DSG_G3" "DSG_G4" "LAT_B" "LAT_HOLD" "LAT_N" "LAT_PB" "MCU_RUN" "PDSG_G"
   "QSPI_SS" "S3_DFETOFF" "S3_PIN" "S3_Q" "SWCLK" "SWDIO" "TAP_1" "TAP_10" "TAP_11" "TAP_12" "TAP_2" "TAP_3" "TAP_4" "TAP_5" "TAP_6"
   "TAP_7" "TAP_8" "TAP_9" "VREG_AVDD" "VREG_LX"

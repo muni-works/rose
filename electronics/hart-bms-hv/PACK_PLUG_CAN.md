@@ -1,8 +1,8 @@
 # Pack plug `J1`: pack voltage on the CAN lines
 
-Joint proposal of hart and nerv, version 3 (2026-12-22). **This is the only valid text; messages before it don't count.**
+Joint proposal of hart and nerv, version 4 (2026-12-22). **This is the only valid text; messages before it don't count.**
 
-**Status: proposal.** hart and nerv agree on the parts, and audit agrees with the direction (paper only). Not agreed yet: the shutdown when CAN is lost. Then it goes to the Coordinator. Nothing is drawn, simulated or measured. All figures are from the makers' sheets or calculated by hand. `J1` stays "not safe" until audit has read both boards' drawings.
+**Status:** the Coordinator has accepted the direction (2026-12-22), and audit agrees with it on paper. hart's side is drawn in the Loon and the schematic, not placed or routed. nerv gets an isolated chip with the same resistors if there's room. **Not agreed yet: the shutdown when CAN is lost.** Nothing is simulated or measured; all figures are from the makers' sheets or calculated by hand. `J1` stays "not safe" until audit has read both boards' drawings and multisim's result.
 
 ## The problem
 
@@ -30,14 +30,14 @@ Joint proposal of hart and nerv, version 3 (2026-12-22). **This is the only vali
 
 | | Proposal |
 |---|---|
-| Dead chip | **Two 15 kΩ in series in the CAN ground wire, on the board between `J6` pin 4 and the isolated ground, with about 10 nF, 250 V or more, across the pair.** Two, so that one shorted resistor doesn't bring the direct path back unnoticed (audit). At 58.1 V: 1.9 mA, 0.03 W in the chip, 0.11 W in both resistors together, for good |
+| Dead chip | **Two 15 kΩ in series (`R136`, `R137`) in the CAN ground wire, on the board between `J6` pin 4 and the isolated ground, with 10 nF, 500 V (`C91`) across the pair.** The Coordinator accepted 10 kΩ; it is 30 kΩ in two parts because of the 45 V limit below. Two, so that one shorted resistor doesn't bring the direct path back unnoticed (audit). At 58.1 V: 1.9 mA, 0.03 W in the chip, 0.11 W in both resistors together, for good |
 | Why not a fuse there | a half-dead chip can draw just under its opening current forever: 6 W with 125 mA. The isolation's limit is 1.8 W at 25 °C and 0.95 W at 85 °C |
 | Only way back | in the Loon, `CAN_GND` goes only to `U5`, its supply capacitors, `C35` and `J6` pin 4 (confirmed by audit in the Loon at `06314098`; not checked in the layout). The way through the terminator into nerv is covered by nerv's fuses |
 | CAN chip | **`ISOW1044` stays if multisim confirms it:** ±58 V per line, ±45 V between them. Its input resistance (20 to 45 kΩ per line by TI, stated only for ±12 V) and the 30 kΩ form a divider, so part of the voltage stays on the chip for good. At 58.1 V: 15 to 25 V per line. With a terminator open, up to 35 V between the lines, or 44 V if one 15 kΩ has shorted too. With 2 × 4.7 kΩ it would be 48 V, over the limit |
 | If multisim doesn't confirm it | `ISO1042`, ±70 V per line and between them, with its own isolated 5 V supply. No supply chosen; the last one was 10 mm tall. TI's isolation limit: 1.79 W at 69.9 °C/W or 1.25 W at 100 °C/W, both at 25 °C, by package |
-| Clamp | none, and none gets added. The Loon's comment that there is one is wrong and gets fixed |
-| Terminators `R51`, `R52` | sized for 0.8 W each for good; 0402 today. Nothing sensitive beside them, because at 0.30 to 0.42 A they may burn open |
-| `C35` | 100 V instead of 50 V |
+| Clamp | none, and none gets added. The Loon's comment that there was one is fixed |
+| Terminators `R51`, `R52` | 2512, 1 W, for 0.8 W each for good; were 0402. Their old spots are too small, so they need new ones at the re-route. Nothing sensitive beside them, because at 0.30 to 0.42 A they may burn open |
+| `C35` | 100 V, was 50 V |
 | Static | 8 kV contact (IEC 61000-4-2), on the chip alone. It puts about 120 V on the 10 nF |
 
 **Both boards** stop sending after such a fault and don't retry at once. That only saves heat; safety doesn't depend on it.
@@ -56,23 +56,42 @@ It ends the case of a half-dead `U31`, which could otherwise take up to about 6 
 
 1. **nerv, half-dead `U31`** that draws less than its fuse needs: at 58 V, 60 mA is already 3.5 W in the chip. The fuse doesn't help, so the shutdown below has to end it. nerv shows that nothing around `U31` catches fire until then, at about 6 W.
 2. **nerv, what a dead `U31` passes on:** its supply pins sit directly on +5V and +3V3. Until the fuse opens, pack voltage can get there and into `U20`; +3V3 also feeds the processor and latch 1. Latch 2 has its own supply. `J1` stays "not safe" until this is answered.
-   - **Option for 1 and 2 (hart, not agreed):** an isolated CAN chip on nerv too, with the same resistors and 10 nF from its CAN ground to nerv's ground. A dead chip then gets under 0.1 W, pack voltage stays behind the isolation, and the line fuses could go. Costs space, and multisim has to check the bus with both grounds behind resistors.
+   - **Answer to 1 and 2, if there's room (Coordinator and audit recommend it):** an isolated CAN chip on nerv too, with the same resistors and 10 nF from its CAN ground to nerv's ground. A dead chip then gets under 0.1 W, pack voltage stays behind the isolation, and the line fuses could go. Costs space, and multisim has to check the bus with both grounds behind resistors.
 3. If hart's 2 × 15 kΩ breaks open, CAN may go on working and nobody notices. That is on the safe side.
 4. The CAN chips' own current above 40 V: TI gives no figure.
 5. Which XT90 contacts mate first. The Amass sheets we have don't say.
-6. Where `S1` to `S4` sit on the AS150U. `S3` and `S4` should go beside minus, because they are joined to it in the plug.
+6. AS150U: the pack half's sheet (page 2) shows the four signal contacts 2 × 2 between the poles, 3.6 mm apart. As far as the small numbers can be read, 3 and 4 are beside one pole and 1 and 2 beside the other. Which pole is plus has to be checked on a real part. `S3` and `S4` have to be the two beside minus, because they are joined to it in the plug; if they turn out beside plus, they swap with `S1` and `S2`.
 7. nerv's ports 1 to 4 have the same problem and would get the same change. What the motors' own CAN inputs stand is unknown.
 
 ## Before the first build
 
-**multisim:**
-- plus on one line and on both, also with a terminator open
-- half plugged, minus open: nerv's ground can rise towards plus
-- hart's trip opening, a load dropping off, and a stop while a line is bridged
-- braking with `Q1` shorted and hart's FETs off
-- a shorted and a half-dead chip, on each side
-- normal bus levels at 250 kbit/s with hart's 2 × 15 kΩ and 10 nF, also while the supply inside hart's chip switches: its isolated ground is then hardly fixed
+### multisim: both boards in one model
 
-**Bench:** the same through a current-limited supply, the chips' current at 50 V, and CAN with hart's 2 × 15 kΩ open.
+hart as drawn: `U5`, `R51`, `R52`, `C35`, `R136`, `R137`, `C91`. nerv in both versions: isolated chip with the same resistors, and TCAN1042HGV-Q1 with a fuse per line. Lead: 24 AWG for the signals, 10 AWG for power, short and long. Resistances ±1 %, input resistance 20 to 45 kΩ per line at hart and TI's range for nerv's chip, cold and hot.
+
+**Limits:** hart ±58 V per line and ±45 V between them, against its own isolated ground. nerv ±70 V for both with the TCAN1042HGV-Q1; TI's figures for the isolated chip if it's that. Chip current above 40 V is unknown: run it at 0, at the sheet's limit and at twice that.
+
+| | Case | Shows |
+|---|---|---|
+| **A. Lasting voltage** | 36, 50.4 and 58.1 V on `CAN_H`, on `CAN_L`, on both | volts per line and between the lines at each chip, power in every resistor and chip |
+| A2 | the same with one terminator open, on each board | hart up to 35 V between the lines by hand |
+| A3 | the same with `R136` or `R137` shorted | 44 V by hand, 1 V under the limit |
+| A4 | half plugged: plus and CAN joined, minus open, nerv's load on | nerv's ground rises towards plus |
+| A5 | one chip shorted (line to ground, line to line), and half dead: the resistance that gives the most heat, on each board | power, fuse current, voltage on nerv's +5V, +3V3 and `U20` |
+| **B. Spikes** | the bridge closes and opens at full voltage | first microseconds, before `C91` has charged |
+| B2 | hart's trip opens at about 200 A with a line bridged | peak on plus at the plug and on the chips |
+| B3 | a load drops off, and nerv's own spikes (about 95 V for 10 µs) | whether they reach the plug |
+| B4 | braking with nerv's `Q1` shorted and hart's FETs off, also a stop while a line is bridged | lasting 58.1 V plus spikes |
+| **C. Normal bus** | 250 kbit/s, both directions, with the ground behind the resistors on one board and on both | dominant at least 0.9 V, recessive at most 0.5 V, at both ends; bit timing |
+| C2 | ground offset between pack minus and nerv's ground from the motor current, steady and with ripple | margin to the ±12 V common-mode range |
+| C3 | the supply inside hart's chip switching, isolated grounds hardly fixed; `C91` ±20 % | noise between the lines |
+| C4 | `R136` or `R137` open | does the bus go on, unnoticed? |
+| **D. Static** | 8 kV contact (IEC 61000-4-2) on each CAN contact and on the CAN ground contact, plugged and unplugged | volts across `C91` (about 120 V by hand), the resistors and the isolation |
+
+**Pass:** in A and B4 every chip stays inside its limits up to 58.1 V. In B spikes may kill a chip, but nothing burns and no pack voltage gets past the isolation or into nerv's logic. C has to work with margin.
+
+### Bench
+
+The same through a current-limited supply, the chips' current at 50 V, and CAN with hart's 2 × 15 kΩ open.
 
 Sheets: TI SLLSFF7B (`ISOW1044`), SLLSF09F (`ISO1042`), SLLSES7D and SLLSES9D (TCAN1042HGV), Nexperia PESD2CANFD24LT-Q (2022-07-19).
