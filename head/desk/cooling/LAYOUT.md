@@ -1087,3 +1087,4 @@ Upright 2 to 4 mm of give are enough, lying down no cover does it.
 - **Room:** 2.5 mm to the second board, 1.5 to the head board. **The SSD is in the way by about 3.5 mm** (it starts 27 from the axis, z 46), it has to go up about 12 mm or aside. **The "1 mm to the SSD" noted earlier was wrong.**
 - **3. Soft cover** round both, for everything outside 27.
 - Open: strength of the shield against a push, gaps under about 1 mm so nothing thin gets in, dirt, noise, look of the bulge at the sides, the ring and the bars behind it.
+- **From hart, for the barrel and shield:** a gap that stays the same can still pull in a child's finger, cloth or hair. Round the edges, try it with a child-sized tip. The rear gap to the chest has to fit a whole hand at the hard stop, a motor limit does not replace it (a cold motor still presses with about 62 N there for over a second).
