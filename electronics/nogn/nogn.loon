@@ -55,7 +55,7 @@
     "218" "CAM_ON_1V8" "114" "CAM0_RUN_1V8" "120" "CAM1_RUN_1V8" "228" "CAM_TRIG_1V8" "127" "DOCK_OFF"
     "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "101" "HDQ_1V8" "99" "PACK_TX" "97" "TRIP_OK_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
-    "217" "MODULE_ID" "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8"]]
+    "217" "MODULE_ID" "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8" "118" "LIGHT_OK_N_1V8"]]
 [r "R1" "100k" "POWER_EN" "GND"]
 [part "J1" "Connector_Generic:Conn_01x02" "force recovery (short to enter)" "Connector_PinHeader_1.27mm:PinHeader_1x02_P1.27mm_Vertical"
   #["1" "FORCE_REC" "2" "GND"]]
@@ -1117,24 +1117,30 @@
 [r "R817" "10k" "CAM_ON_1V8" "CAM_ON"]   ;; U814 shorted from IN to EN: 0.2 mA into the module's pin
 [r "R816" "100k" "CAM_ON" "GND"]
 [r "R1008" "6.65k 1%" "CAM_ILM" "GND"]
-[c "C998" "2.2n 50V" "CAM_ITMR" "GND"]
+[c "C998" "100p 50V C0G" "CAM_ITMR" "GND"]   ;; 0.06 to 0.13 ms (audit). With 2.2n a half short of 0.6 to 1.1 A would last up to 2.8 ms, more than U8 can give, and +3V3 would go down
 [c "C820" "2.2n 50V" "CAM_DVDT" "GND"]   ;; about 0.9 V/ms, so the cameras' capacitors don't pull +3V3 down
 [c "C821" "1u 10V" "+3V3" "GND"]
 [cfp "C822" "10u 10V" C0603 "CAM_3V3" "GND"]
 [flag "PF810" "CAM_3V3"]
-;; The privacy light is lit by the cameras' supply itself; PRIV_LED_1V8 reads it back: 1.5 V, or 2.1 V with one of the pair shorted.
+;; The privacy light is lit by the cameras' supply itself. PRIV_LED_1V8 reads the supply back: 1.4 V, or 1.94 V with one of the pair shorted. LIGHT_OK_N reads the light: low while current flows through D810, high with it open (audit). D810 shorted isn't seen.
 [part "D810" "Device:LED" "privacy LED (red)" "LED_SMD:LED_0603_1608Metric" #["2" "CAM_3V3" "1" "PRIV_K"]]
 [part "R818" "Device:R" "560R" R0603 #["1" "PRIV_K" "2" "GND"]]
-[r "R819" "5.9k 1%" "CAM_3V3" "PRIV_LED_A"]
-[r "R997" "5.9k 1%" "PRIV_LED_A" "PRIV_LED_1V8"]
+[r "R819" "6.8k 1%" "CAM_3V3" "PRIV_LED_A"]
+[r "R997" "6.8k 1%" "PRIV_LED_A" "PRIV_LED_1V8"]
 [r "R820" "10k 1%" "PRIV_LED_1V8" "GND"]
+[r "R1139" "10k" "PRIV_K" "LIGHT_B"]
+[part "Q73" "Transistor_BJT:MMBTA42" "MMBTA42LT1G NPN, privacy light has current" "Package_TO_SOT_SMD:SOT-23" #["1" "LIGHT_B" "2" "GND" "3" "LIGHT_OK_N_1V8"]]
+[r "R1140" "47k" "+1V8" "LIGHT_OK_N_1V8"]
 ;; Both sensors answer at the same address, so U55 TCA9546A (SCPS148, address 0x70) connects one at a time. Cameras off resets it and cuts both off, so a camera that blocks the bus is freed that way.
 [part "U55" "nxhat:TCA9546A" "TCA9546APWR" "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
   #["1" "GND" "2" "GND" "13" "GND" "8" "GND" "16" "+3V3" "3" "CAM_3V3_RST" "14" "CAM_SCL" "15" "CAM_SDA" "4" "CAM0_SDA" "5" "CAM0_SCL" "6" "CAM1_SDA" "7" "CAM1_SCL"
-    "9" "CAM_MUX_NC" "10" "CAM_MUX_NC" "11" "CAM_MUX_NC" "12" "CAM_MUX_NC"]]
+    "9" "CAM_SD2" "10" "CAM_SC2" "11" "CAM_SD3" "12" "CAM_SC3"]]
 [c "C813" "100n 16V" "+3V3" "GND"]
 [r "R810" "10k" "CAM_3V3" "CAM_3V3_RST"]
-[r "R811" "10k" "+3V3" "CAM_MUX_NC"]   ;; TI wants the two unused channels pulled up
+[r "R811" "10k" "+3V3" "CAM_SD2"]   ;; TI wants the two unused channels pulled up, each wire by itself
+[r "R1136" "10k" "+3V3" "CAM_SC2"]
+[r "R1137" "10k" "+3V3" "CAM_SD3"]
+[r "R1138" "10k" "+3V3" "CAM_SC3"]
 [r "R812" "4.7k" "CAM_3V3" "CAM0_SDA"]
 [r "R813" "4.7k" "CAM_3V3" "CAM0_SCL"]
 [r "R814" "4.7k" "CAM_3V3" "CAM1_SDA"]
@@ -1152,12 +1158,12 @@
 [c "C814" "100n 16V" "CAM_3V3" "GND"]
 [c "C815" "100n 16V" "CAM_3V3" "GND"]
 [c "C816" "100n 16V" "CAM_3V3" "GND"]
-;; Contact 1 here is contact 22 on the camera board, as on the dev kit: both sockets have their contacts below, and the cable has its contacts on the same side at both ends. MEASURE THE FIRST CABLE BEFORE A CAMERA GOES ON (BENCH.md row 120).
-;; The wrong cable puts 3.3 V on the camera's ground contact: U814 opens. Contacts 8, 9, 11, 12 are lanes 3 and 4, 5 is free: open.
-[part "J812" "Connector_Generic_MountingPin:Conn_01x22_MountingPin" "left camera, 22 contacts 0.5 mm, contacts on one side only, type open" "Connector_FFC-FPC:Hirose_FH12-22S-0.5SH_1x22-1MP_P0.50mm_Horizontal"
+;; Contact 1 here is contact 22 on the camera board, as on the dev kit. The socket's contacts are at the bottom (Hirose's FH12 catalog, kore), so the cable has its contacts on the same side at both ends, 0.3 mm thick, gold plated. The camera's own socket isn't checked. MEASURE THE FIRST CABLE BEFORE A CAMERA GOES ON (BENCH.md row 120).
+;; The wrong cable puts 3.3 V on the camera's ground contact: U814 opens, and with CAM_3V3 gone nothing else drives the camera. Contacts 8, 9, 11, 12 are lanes 3 and 4, 5 is free: open.
+[part "J812" "Connector_Generic_MountingPin:Conn_01x22_MountingPin" "left camera, Hirose FH12-22S-0.5SH(55), contacts at the bottom" "Connector_FFC-FPC:Hirose_FH12-22S-0.5SH_1x22-1MP_P0.50mm_Horizontal"
   #["1" "CAM_3V3" "2" "CAM0_SDA" "3" "CAM0_SCL" "4" "GND" "6" "CAM0_RUN" "7" "GND" "10" "GND" "13" "GND" "14" "CAM0_CK_P" "15" "CAM0_CK_N" "16" "GND"
     "17" "CAM0_D1_P" "18" "CAM0_D1_N" "19" "GND" "20" "CAM0_D0_P" "21" "CAM0_D0_N" "22" "GND" "MP" "GND"]]
-[part "J813" "Connector_Generic_MountingPin:Conn_01x22_MountingPin" "right camera, 22 contacts 0.5 mm, contacts on one side only, type open" "Connector_FFC-FPC:Hirose_FH12-22S-0.5SH_1x22-1MP_P0.50mm_Horizontal"
+[part "J813" "Connector_Generic_MountingPin:Conn_01x22_MountingPin" "right camera, Hirose FH12-22S-0.5SH(55), contacts at the bottom" "Connector_FFC-FPC:Hirose_FH12-22S-0.5SH_1x22-1MP_P0.50mm_Horizontal"
   #["1" "CAM_3V3" "2" "CAM1_SDA" "3" "CAM1_SCL" "4" "GND" "6" "CAM1_RUN" "7" "GND" "10" "GND" "13" "GND" "14" "CAM1_CK_P" "15" "CAM1_CK_N" "16" "GND"
     "17" "CAM1_D1_P" "18" "CAM1_D1_N" "19" "GND" "20" "CAM1_D0_P" "21" "CAM1_D0_N" "22" "GND" "MP" "GND"]]
 [c "C823" "100n 16V" "CAM_3V3" "GND"]   ;; at J812
@@ -2613,4 +2619,10 @@
 [EcadPlace "R1134" -230.00 -824.00 0.0]
 [EcadPlace "R1135" -220.00 -824.00 0.0]
 [EcadPlace "R1128" -210.00 -824.00 0.0]
+[EcadPlace "Q73" -240.00 -870.00 0.0]
+[EcadPlace "R1136" -230.00 -870.00 0.0]
+[EcadPlace "R1137" -220.00 -870.00 0.0]
+[EcadPlace "R1138" -210.00 -870.00 0.0]
+[EcadPlace "R1139" -200.00 -870.00 0.0]
+[EcadPlace "R1140" -190.00 -870.00 0.0]
 ;; ---- end placement

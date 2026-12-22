@@ -29,10 +29,10 @@ Module mode (15/25/40 W) + display (~3 W) + cameras + charger + amps must fit Ty
 
 | | As drawn | Why |
 |---|---|---|
-| Sockets `J812` left, `J813` right | 22 contacts, 0.5 mm, numbered like NVIDIA's dev kit: contact 1 is 3.3 V, 22 is ground. A camera board counts the other way round | same cables as on the dev kit |
+| Sockets `J812` left, `J813` right | Hirose FH12-22S-0.5SH(55), contacts at the bottom (maker's catalog, read by kore), numbered like NVIDIA's dev kit: contact 1 is 3.3 V, 22 is ground. A camera board counts the other way round | same cables as on the dev kit |
 | Data | left on CSI1, module pins 3/5, 15/17, clock 9/11. Right on CSI2, 22/24, 34/36, clock 28/30 | as the dev kit's cam0 and cam1, which the AR0234 driver uses |
-| Supply `CAM_3V3` | `U814` TPS259474L from +3V3: opens over 0.425 to 0.575 A, stays off until switched off and on. Rises at about 0.9 V/ms | a shorted cable doesn't take +3V3 along, by calculation |
-| Privacy light `D810` | on `CAM_3V3`. Everything a camera gets hangs on it too: run lines, trigger, I2C | no camera runs in the dark |
+| Supply `CAM_3V3` | `U814` TPS259474L from +3V3: opens over 0.425 to 0.575 A after 0.06 to 0.13 ms, stays off until switched off and on. Rises at about 0.9 V/ms | a shorted or half shorted cable doesn't take +3V3 along, by calculation. Simulation pending |
+| Privacy light `D810` | on `CAM_3V3`. Everything a camera gets hangs on it too: run lines, trigger, I2C | no camera runs with the light's supply off. **The light itself can still fail:** module pin 118 reads whether current flows through it, and the program has to switch the cameras off if not. A shorted light isn't seen |
 | I2C | `U55` TCA9546A, address 0x70. Cameras off resets it | both sensors answer at 0x10, and a stuck camera is freed by switching off |
 | Run lines | module pins 114 and 120, 3.3 V, low until the module says run | the driver's own pins |
 | **Trigger** | module pin 228 (GPIO13, a PWM pin) through `U815` to **`J814` and `J815`: contact 1 1.8 V, 2 ground, 3 3.3 V.** Use 1 or 3, never both | one edge for both, from hardware |
@@ -40,8 +40,8 @@ Module mode (15/25/40 W) + display (~3 W) + cameras + charger + amps must fit Ty
 - **Fixed on the way: the left camera had CSI0's data with CSI1's clock.** That can't work. It was wrong since the first netlist; the check against the pin table compared names pin by pin and couldn't see it.
 - **The driver's two-camera file doesn't fit as it is.** Ours needs 2 lanes on both, `U55` instead of a switch on a GPIO (`nxp,pca9546`, idle state "disconnect", because switching the cameras off resets it), and no swapped lane: the dev kit's file says `lane_polarity = "6"`, this board has none so far. Whether NVIDIA's image has that I2C switch's driver isn't checked.
 - **30 pictures per second from the PWM pin:** its divider reaches down to about 9 Hz from the 19.2 MHz clock, but not under about 195 Hz from the 408 MHz one **[C]**. Which one runs has to be checked.
-- **Measure the first cable before a camera goes on** (`BENCH.md` row 120). The wrong type puts 3.3 V on the camera's ground.
-- **Open:** each camera's current (no maker's figure found; both together have to stay under 0.4 A), the plugs' part numbers and stock, records from kore for `J812` to `J815`, `U55`.
+- **Measure the first cable before a camera goes on** (`BENCH.md` row 120). The wrong type, or a plug the wrong way round, puts 3.3 V on the camera's ground: then `U814` opens and nothing else drives the camera. **Right cable:** 22 contacts, 0.5 mm, 0.3 mm thick, contacts on the same side at both ends, gold plated. The socket is made for 20 insertions.
+- **Open:** each camera's current (no maker's figure found; both together have to stay under 0.4 A), stock of all plugs, JST's drawing for `J814` and `J815`, the camera board's own socket. The head's look isn't settled, so camera places and windows are open too (coordinator).
 
 ### Background and choice
 - An IMX219 or IMX708 board fits the sockets too, a sensor on 1 lane as well.
