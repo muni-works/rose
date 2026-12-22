@@ -2,56 +2,12 @@
 ; Frame: +x face, +z crown, y = 0 mid-sagittal (mm). A ring is #[z #[x y x y ...]], 96 points, counterclockwise.
 
 [use skul-mini-rings [SKUL_MINI_RINGS]]
+[use skul-lib [max2 sq ring-z ring-xy map-xy finish loft-from outline-of reach-of face-frame-of crown-frame-of]]
 
 [let Z_FLAT 33.0]        ; flat base
-[let PI 3.141592653589793]
-[let min2 [fn [a b] [if [< a b] a b]]]
-[let max2 [fn [a b] [if [> a b] a b]]]
-[let clamp [fn [v lo hi] [min2 hi [max2 lo v]]]]
-[let sq [fn [v] [* v v]]]
-[let ring-z [fn [r] [nth r 0]]]
-[let ring-xy [fn [r] [nth r 1]]]
-[let map-xy [fn [f xy] [flatten [map [fn [i] [f [nth xy [* 2 i]] [nth xy [+ 1 [* 2 i]]]]] [range 0 [/ [len xy] 2]]]]]]
-
-; ---- egg: Catmull-Rom rings between the design rings, then the brow shelf ----
-[let cr [fn [t a b c d]
-  [* 0.5 [+ [* 2.0 b] [* t [- c a]]
-            [* t t [+ [- [* 2.0 a] [* 5.0 b]] [- [* 4.0 c] d]]]
-            [* t t t [+ [- [* 3.0 b] a] [- d [* 3.0 c]]]]]]]]
-[let N [len SKUL_MINI_RINGS]]
-[let src [fn [k] [nth SKUL_MINI_RINGS [clamp k 0 [- N 1]]]]]
-[let between [fn [k t]
-  [let a [src [- k 1]]] [let b [src k]] [let c [src [+ k 1]]] [let d [src [+ k 2]]]
-  #[[cr t [ring-z a] [ring-z b] [ring-z c] [ring-z d]]
-    [map [fn [i] [cr t [nth [ring-xy a] i] [nth [ring-xy b] i] [nth [ring-xy c] i] [nth [ring-xy d] i]]] [range 0 192]]]]]
-[let smooth-rings [concat
-  [flatten [map [fn [k]
-    [let z0 [ring-z [src k]]] [let z1 [ring-z [src [+ k 1]]]]
-    [if [and [>= z0 87.5] [<= z1 120.0]]
-      #[[src k] [between k [/ 1.0 3.0]] [between k [/ 2.0 3.0]]]
-      #[[src k] [between k 0.5]]]] [range 0 [- N 1]]]]
-  #[[src [- N 1]]]]]
-
-[let tanh [fn [v] [let e [exp [* 2.0 v]]] [/ [- e 1.0] [+ e 1.0]]]]
-[let brow [fn [r]
-  [let dz [- [ring-z r] 100.7]]
-  [let lift [* 1.93 [+ 0.5 [* 0.5 [tanh [/ dz 2.07]]]] [if [> dz 0.0] [exp [- 0.0 [sq [/ dz 12.4]]]] 1.0]]]
-  #[[ring-z r] [map-xy [fn [x y]
-    [if [<= x 16.5] #[x y]
-      [do
-        [let dr [* lift [exp [- 0.0 [sq [sq [/ y 40.0]]]]] [clamp [/ [- x 16.5] 12.4] 0.0 1.0]]]
-        [let s [/ dr [max2 1.0 [sqrt [+ [sq [- x 2.8]] [sq y]]]]]]
-        #[[+ x [* s [- x 2.8]]] [+ y [* s y]]]]]] [ring-xy r]]]]]
-
-; close the crown: a near-point ring 0.3 above the last one
-[let apex [fn [r]
-  [let xy [ring-xy r]]
-  [let mx [/ [fold 0.0 [fn [acc i] [+ acc [nth xy [* 2 i]]]] [range 0 96]] 96.0]]
-  [let my [/ [fold 0.0 [fn [acc i] [+ acc [nth xy [+ 1 [* 2 i]]]]] [range 0 96]] 96.0]]
-  #[[+ 0.3 [ring-z r]] [map-xy [fn [x y] #[[+ mx [* 0.01 [- x mx]]] [+ my [* 0.01 [- y my]]]]] xy]]]]
-[let egg-rings [do
-  [let rs [map brow smooth-rings]]
-  [concat rs #[[apex [nth rs [- [len rs] 1]]]]]]]
+; brow shelf: height, lift, softness, fade up, fade-in from x, over, width, centre x
+[let BROW #[100.7 1.93 2.07 12.4 16.5 12.4 40.0 2.8]]
+[let egg-rings [finish SKUL_MINI_RINGS 87.5 120.0 BROW 0.3]]
 
 ; ---- lining: the egg pulled in, with a 45 degree vault above z 122 so the crown prints without supports ----
 [let line-ring [fn [r]
@@ -62,57 +18,10 @@
     [let u [if [> z 122.0] [sqrt [+ [sq [/ [+ bx 14.2] rx]] [sq [/ by ry]]]] 0.0]]
     [if [> u 1.0] #[[+ -14.2 [/ [+ bx 14.2] u]] [/ by u]] #[bx by]]] [ring-xy r]]]]]
 
-[let ring-sketch [fn [r] [sketch 0.0 0.0 [ring-z r] 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [ring-xy r]]]]]]
-[let loft-from [fn [z rs] [loft [map ring-sketch [filter [fn [r] [>= [ring-z r] [- z 0.001]]] rs]]]]]
 [let egg [loft-from Z_FLAT egg-rings]]
 [let lining-from [fn [z] [loft-from z [map line-ring egg-rings]]]]
 
-; ---- where things meet the outer surface ----
-; the egg's outline at height z
-[let outline [fn [z]
-  [let k [- [len [filter [fn [r] [<= [ring-z r] z]] egg-rings]] 1]]
-  [let a [nth egg-rings k]] [let b [nth egg-rings [+ k 1]]]
-  [let t [/ [- z [ring-z a]] [- [ring-z b] [ring-z a]]]]
-  [map [fn [i] [+ [nth [ring-xy a] i] [* t [- [nth [ring-xy b] i] [nth [ring-xy a] i]]]]] [range 0 192]]]]
-; from (ox oy) along (dx dy) to an outline: #[distance edge-x edge-y]
-[let cast [fn [xy ox oy dx dy]
-  [fold [range 0 96] #[1.0e9 0.0 0.0] [fn [best i]
-    [let j [% [+ i 1] 96]]
-    [let px [- [nth xy [* 2 i]] ox]] [let py [- [nth xy [+ 1 [* 2 i]]] oy]]
-    [let ex [- [- [nth xy [* 2 j]] ox] px]] [let ey [- [- [nth xy [+ 1 [* 2 j]]] oy] py]]
-    [let den [- [* dx ey] [* dy ex]]]
-    [if [< [abs den] 1.0e-12] best
-      [do
-        [let t [/ [- [* px ey] [* py ex]] den]] [let u [/ [- [* px dy] [* py dx]] den]]
-        [if [and [> t 0.0] [and [>= u -1.0e-9] [and [<= u 1.000000001] [< t [nth best 0]]]]] #[t ex ey] best]]]]]]]
-[let reach [fn [ox oy z dx dy] [nth [cast [outline z] ox oy dx dy] 0]]]
-
-[let cross3 [fn [a b] #[
-  [- [* [nth a 1] [nth b 2]] [* [nth a 2] [nth b 1]]]
-  [- [* [nth a 2] [nth b 0]] [* [nth a 0] [nth b 2]]]
-  [- [* [nth a 0] [nth b 1]] [* [nth a 1] [nth b 0]]]]]]
-[let unit3 [fn [a] [let l [sqrt [+ [sq [nth a 0]] [sq [nth a 1]] [sq [nth a 2]]]]] [map [fn [v] [/ v l]] a]]]
-; frame on the surface, looking from (ox oy) along (dx dy) at height z: #[point u v n], n outward, v uphill
-[let face-frame [fn [ox oy z dx dy]
-  [let h [cast [outline z] ox oy dx dy]] [let t [nth h 0]]
-  [let dt [- [reach ox oy [+ z 0.05] dx dy] [reach ox oy [- z 0.05] dx dy]]]
-  [let n [unit3 [cross3 #[[nth h 1] [nth h 2] 0.0] #[[* dx dt] [* dy dt] 0.1]]]]
-  [let u [unit3 [cross3 [if [< [abs [nth n 2]] 0.9] #[0.0 0.0 1.0] #[0.0 1.0 0.0]] n]]]
-  #[#[[+ ox [* t dx]] [+ oy [* t dy]] z] u [cross3 n u] n]]]
-; the crown point straight above (x y), found by bisection, then the same frame
-[let crown-frame [fn [x y]
-  [let z [nth [fold [range 0 16] #[125.0 156.8] [fn [b i]
-    [let m [* 0.5 [+ [nth b 0] [nth b 1]]]]
-    [if [> [reach -12.0 0.0 m [+ x 12.0] y] 1.0] #[m [nth b 1]] #[[nth b 0] m]]]] 0]]
-  [face-frame -12.0 0.0 z [+ x 12.0] y]]]
-
-; a prism of polygon pts (u v pairs) along a frame's normal, from depth t0 to t1 (outward positive)
-[let along [fn [f pts t0 t1]
-  [let p [nth f 0]] [let u [nth f 1]] [let v [nth f 2]] [let n [nth f 3]]
-  [let at [fn [i] [+ [nth p i] [* t0 [nth n i]]]]] [let d [- t1 t0]]
-  [extrude [* d [nth n 0]] [* d [nth n 1]] [* d [nth n 2]]
-    [sketch [at 0] [at 1] [at 2] [nth u 0] [nth u 1] [nth u 2] [nth v 0] [nth v 1] [nth v 2] #[[polygon pts]]]]]]
-[let oval [fn [rx ry k] [flatten [map [fn [i] [let a [/ [* 2.0 PI i] k]] #[[* rx [cos a]] [* ry [sin a]]]] [range 0 k]]]]]
-; round below, 60 degree peak above, so small wall holes print without supports
-[let teardrop [fn [r] [let d [* r 0.70710678]]
-  #[r 0.0  0.0 [* 1.65 r]  [- 0.0 r] 0.0  [- 0.0 d] [- 0.0 d]  0.0 [- 0.0 r]  d [- 0.0 d]]]]
+[let outline [fn [z] [outline-of egg-rings z]]]
+[let reach [fn [ox oy z dx dy] [reach-of egg-rings ox oy z dx dy]]]
+[let face-frame [fn [ox oy z dx dy] [face-frame-of egg-rings ox oy z dx dy]]]
+[let crown-frame [fn [x y] [crown-frame-of egg-rings -12.0 125.0 156.8 x y]]]

@@ -4,32 +4,24 @@
 ; shell = egg - (cavity - fittings) - holes. Fittings are kept from the cavity, so they always join the wall
 ; and can never poke through the outside.
 
-[use skul-mini-egg [
-  Z_FLAT max2 min2 sq egg egg-rings lining-from loft-from ring-sketch line-ring
-  reach face-frame crown-frame along oval teardrop]]
+[use skul-mini-egg [Z_FLAT egg egg-rings lining-from reach face-frame crown-frame]]
+[use skul-lib [max2 min2 sq union-all ring-sketch flat post web along oval teardrop]]
 
 [material "pla" 0.86 0.86 0.84 0.0 0.5]
 
-[let union-all [fn [xs] [fold [nth xs 0] [fn [a b] [union a b]] [slice xs 1 [len xs]]]]]
 [let SIDES #[-1.0 1.0]]
 
 ; ---- base opening (x y pairs, counterclockwise) ----
 [let OPENING #[
   -59.9 -24.1  -24.7 -44.7  -19.5 -46.1  -14.5 -46.1  -11.0 -45.5  16.1 -36.6  30.2 -17.5  34.1 -9.1  35.5 0.0
   34.1 9.1  30.2 17.5  16.1 36.6  -11.0 45.5  -14.5 46.1  -19.5 46.1  -24.7 44.7  -59.9 24.1]]
-[let flat [fn [z xy] [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon xy]]]]]
 [let opening [extrude 0.0 0.0 32.0 [flat 28.0 OPENING]]]           ; to z 60, above where it leaves the wall
 
 ; ---- screw bosses: M3 self-tap, 2.6 pilot ----
 [let SPINE_BOSSES #[#[16.0 -31.0 44.0] #[16.0 31.0 44.0] #[-36.0 -31.0 44.0] #[-36.0 31.0 44.0]]]
 [let PLATE_BOSSES #[#[-51.0 -18.0 46.0] #[-51.0 18.0 46.0]]]
 [let BITE 1.2]            ; gussets stop this far inside the outer surface, so they run into the wall
-[let post [fn [b r h] [translate [nth b 0] [nth b 1] [nth b 2] [cylinder r h]]]]
 [let pilot [fn [b h] [translate [nth b 0] [nth b 1] [- [nth b 2] 1.0] [cylinder 1.3 [+ h 2.0]]]]]
-; upright web from a boss toward (dx dy), outline given as (distance z) pairs
-[let web [fn [b dx dy half pts]
-  [extrude [* -2.0 half dy] [* 2.0 half dx] 0.0
-    [sketch [+ [nth b 0] [* half dy]] [- [nth b 1] [* half dx]] 0.0  dx dy 0.0  0.0 0.0 1.0 #[[polygon pts]]]]]]
 ; spine gusset: underside slopes down to the wall at 49 degrees or steeper
 [let gusset [fn [b dx dy half h]
   [let z0 [+ [nth b 2] 1.0]] [let z1 [+ [nth b 2] h]]
@@ -41,6 +33,8 @@
   [let sy [if [> [nth b 1] 0.0] 1.0 -1.0]] [let sx [if [> [nth b 0] 0.0] 0.55 -0.55]]
   [let l [sqrt [+ [sq sx] [sq 0.835]]]]
   #[[post b 4.2 12.0] [gusset b 0.0 sy 2.2 12.0] [gusset b [/ sx l] [/ [* 0.835 sy] l] 1.8 12.0]]] SPINE_BOSSES]]]]
+; seats for the spine's ears, cut up to the boss faces
+[let ears [union-all [map [fn [b] [translate [nth b 0] [nth b 1] 28.0 [cylinder 4.6 [- [nth b 2] 28.0]]]] SPINE_BOSSES]]]
 ; rear gusset: stays above the backplate post and inside the cap up to z 54.6, then steps out 45 degrees into the wall
 [let rear-gusset [fn [b]
   [let l [sqrt [+ [sq 0.92] [sq 0.39]]]] [let dx [/ -0.92 l]] [let dy [/ [* 0.39 [if [> [nth b 1] 0.0] 1.0 -1.0]] l]]
@@ -95,8 +89,9 @@
 
 ; Fittings come off the cavity one group at a time: vcad 0.11.0 leaves open edges when they are unioned first.
 [let cavity [difference cup [difference chin-stops [difference rear-fittings [difference spine-fittings [union opening [lining-from 28.0]]]]]]]
-[let bare-with [fn [extra drill] [difference drill [difference pilots [difference [difference extra cavity] egg]]]]]
-[let bare-shell [difference pilots [difference cavity egg]]]
+[let bare-with [fn [extra drill] [difference drill [difference pilots [difference ears [difference [difference extra cavity] egg]]]]]]
+; vcad 0.11.0 leaves a bad mesh when the ear seats are cut from the fittings, so they come off the shell
+[let bare-shell [difference pilots [difference ears [difference cavity egg]]]]
 [let holes [union-all [concat [map eye SIDES] [concat mouth-holes [concat ear-holes mic-holes]]]]]
 [let skul-mini-shell [difference holes bare-shell]]
 

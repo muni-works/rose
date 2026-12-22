@@ -1,0 +1,30 @@
+; skul-pro-egg.loon -- the skul pro egg and its lining, and where a hole meets the surface.
+; Frame: +x face, +z crown, y = 0 mid-sagittal (mm). A ring is #[z #[x y x y ...]], 96 points, counterclockwise.
+
+[use skul-pro-rings [SKUL_PRO_RINGS]]
+[use skul-lib [max2 sq ring-z ring-xy map-xy finish loft-from outline-of reach-of face-frame-of crown-frame-of]]
+
+[let Z_FLAT 45.0]        ; flat base
+; brow shelf: height, lift, softness, fade up, fade-in from x, over, width, centre x
+[let BROW #[146.0 2.8 3.0 18.0 24.0 18.0 58.0 4.0]]
+; The last design ring is wider and lower than the one before it, so the crown would fold through itself. It is left out.
+[let whole [finish [slice SKUL_PRO_RINGS 0 43] 127.0 174.0 BROW 0.1]]
+; no design ring sits at the flat base, so add one there
+[let egg-rings [concat [filter [fn [r] [< [ring-z r] Z_FLAT]] whole]
+  [concat #[#[Z_FLAT [outline-of whole Z_FLAT]]] [filter [fn [r] [> [ring-z r] Z_FLAT]] whole]]]]
+
+; ---- lining: the egg pulled in, with a 45 degree vault above z 158 so the crown prints without supports ----
+[let line-ring [fn [r]
+  [let z [- [ring-z r] [* 3.5 [max2 0.0 [/ [- [ring-z r] 139.0] 88.5]]]]]
+  [let rx [max2 5.0 [- 85.0 [- z 158.0]]]] [let ry [max2 5.0 [- 72.0 [- z 158.0]]]]
+  #[z [map-xy [fn [x y]
+    [let bx [+ -20.0 [* 0.962 [+ x 20.0]]]] [let by [* 0.955 y]]
+    [let u [if [> z 158.0] [sqrt [+ [sq [/ [+ bx 20.5] rx]] [sq [/ by ry]]]] 0.0]]
+    [if [> u 1.0] #[[+ -20.5 [/ [+ bx 20.5] u]] [/ by u]] #[bx by]]] [ring-xy r]]]]]
+[let egg [loft-from Z_FLAT egg-rings]]
+[let lining-from [fn [z] [loft-from z [map line-ring egg-rings]]]]
+
+[let outline [fn [z] [outline-of egg-rings z]]]
+[let reach [fn [ox oy z dx dy] [reach-of egg-rings ox oy z dx dy]]]
+[let face-frame [fn [ox oy z dx dy] [face-frame-of egg-rings ox oy z dx dy]]]
+[let crown-frame [fn [x y] [crown-frame-of egg-rings -20.0 165.0 227.0 x y]]]

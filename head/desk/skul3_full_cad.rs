@@ -33,15 +33,15 @@ fn cross(a: P, b: P) -> P {
 fn norm(a: P) -> f64 { dot(a, a).sqrt() }
 fn unit(a: P) -> P { let n = norm(a).max(1e-12); [a[0] / n, a[1] / n, a[2] / n] }
 
-// ---------- Full-size v3 loft shell from skul3_full_loft.loon ----------
+// ---------- Full-size v3 loft shell from loon/skul-pro-rings.loon ----------
 fn loft_rings() -> Vec<Vec<P>> {
-    let src = include_str!("skul3_full_loft.loon");
-    src.split("[sketch 0 0 ")
+    let src = include_str!("loon/skul-pro-rings.loon");
+    src.split("\n  #[")
         .skip(1)
         .map(|s| {
             let z: f64 = s.split_whitespace().next().unwrap().parse().unwrap();
             let xy: Vec<f64> = s
-                .split("polygon #[")
+                .split("#[")
                 .nth(1)
                 .unwrap()
                 .split(']')

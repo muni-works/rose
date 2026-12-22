@@ -2,8 +2,9 @@
 ; Frame: +x face, +z crown, y = 0 mid-sagittal (mm). Prints flat on z = 33, posts up. Goes straight up into the shell.
 ; The shell needs two extra front screw bosses (front-fittings, front-pilots).
 
-[use skul-mini-egg [Z_FLAT sq egg lining-from outline map-xy reach]]
-[use skul-mini-shell [OPENING PLATE_BOSSES SPINE_BOSSES flat post web union-all bare-with holes BITE]]
+[use skul-lib [sq map-xy flat post web union-all]]
+[use skul-mini-egg [Z_FLAT egg lining-from outline reach]]
+[use skul-mini-shell [OPENING PLATE_BOSSES SPINE_BOSSES bare-with holes BITE]]
 
 [material "pla" 0.86 0.86 0.84 0.0 0.5]
 
