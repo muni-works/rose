@@ -1,5 +1,16 @@
-# Flat lock for neck 2a, rough section
-**Not a drawing to build from. Do not make.** Nominal sizes, by hand, one cut from side to side, nothing checked in 3D. The finished drawing starts once Cam has picked the neck. audit has answered on the head's underside. It then replaces `lock_and_catch.loon`.
+# Flat lock for neck 2a
+**Not a drawing to build from. Do not make.** Nominal sizes, no tolerances. The inside is now drawn in 3D (`flat_lock.loon`), the neck's and disc's outside comes from skul. It will replace `lock_and_catch.loon`. The section below is the older rough sketch.
+
+![The inside on robot and desk, cut from side to side and through the latch](flat_lock.png)
+
+The picture is cut from the exported meshes (`flat_lock_picture.mjs`).
+
+## Drawn in 3D and checked for clashes
+`flat_lock.mjs`, 31 cases on a 0.2 mm grid: standing still on robot and desk, latch pressed, leaning up to 15.3 degrees in five directions, turning out, lifting off, and whether latch and bolt really block. **No clashes, with one exception that's allowed:** if everything leans toward the latch in a hard fall, the latch's step presses on the bolt. The bolt bends and gets swapped afterwards.
+- **It only shows overlaps, not how much air is left.** Anything smaller than the grid can be missed.
+- **Changed from the sketch:** the latch's tab is 11.2 mm wide instead of 12, its tongue starts at r 20 instead of 19 so that it clears switch A while turning, and the post of switch B stands at r 11.6.
+- **Not drawn:** threads, wires, coil winding, the springs' pockets, two springs under the latch, the edge against pulling off, the joint between motor and neck, end stops for turning, a slip clutch for turning.
+- **New from audit, 22 December:** turning needs end stops inside the neck that take what the hands give when the head goes on. Planned for about 20 Nm, at about 95 degrees to each side (rose needs 90). Without them the neck would only turn along instead of turning the head out of the lock. They would go beside the plug, in the ring 7 mm high and 8 mm wide. Not checked.
 
 ![Rough section: desk, robot, hard fall](flat_lock_section.png)
 
@@ -97,7 +108,7 @@ If 5 Nm turn out too low after wear, a deeper notch or thicker lugs come first (
 By hand and with `lock_layout.mjs`, angles only, no tolerances. **They fit.**
 - **Contacts:** 11 connections on three rings (r 16, 11.5, 7), the four power ones doubled. Each pin only leaves its own pad, at least 1.0 mm stays to other nets. **The power pads run on for 26 degrees** (audit asked for 22). Switch B opens at 3 degrees, with tolerances perhaps only at 6. Then 23 ms are left at 15 rad/s, about twice a quick hand by guess.
 - **For the finished drawing (audit):** at least 0.5 mm to other nets with all tolerances, a worn bearing and a slightly bent pin. No bare copper between the rings.
-- **Switch B:** 13 x 5 mm, across the two inner rings where no pins are, r 6.5 to 11.5, its post just ahead of it. 3 degrees are only 0.47 mm there, so it needs a precise switch or an adjustable post. Only 0.3 mm to switch A.
+- **Switch B:** 13 x 5 mm, across the two inner rings where no pins are, r 6.5 to 11.5, its post just ahead of it. 3 degrees are only 0.61 mm there, so it needs a precise switch or an adjustable post. Only 0.3 mm to switch A.
 - **Latch:** its tongue sits in the part that no pin and no lug passes while it's up. While turning it's down.
 - **Springs:** 0.7 mm thick, about 15 mm long, one in each gap between the lugs. Notch 0.37 mm deep. By hand 7.3 Nm for all three, 4.9 with one missing, 5.3 with the notch worn by 0.1 mm. Friction and grease aren't in it, and at this depth every tenth of a millimetre counts. Each one gets a closed pocket.
 
@@ -107,8 +118,25 @@ By hand and with `lock_layout.mjs`, angles only, no tolerances. **They fit.**
 
 **Coil (requirements, none chosen):** fed from both ports, a diode for each, sits in torso or disc. At most 0.05 A at full voltage, pulls in at 27 V at the latest, lets go below 10 V. A diode across it.
 
+## Turning and nodding on the desk next to people
+Cam wants it, audit's limits are in `DECISIONS.md` (#261), the common design in rose#221, 6b. By hand, nothing measured, nothing powered before audit has passed it. My part:
+
+| | nodding | turning |
+|---|---|---|
+| Slip clutch | 0.36 Nm nominal, 0.26 to 0.50 with a guessed scatter of -28/+39 % | 0.45 nominal, 0.32 to 0.63. **audit hasn't agreed to it yet** |
+| Balance | three flat spiral springs, together 0.55 Nm per radian, centred on 10 degrees down | none |
+| Most at the axis | 0.6 Nm, 0.68 with one spring broken | 0.63 Nm |
+| Inertia of what moves | 0.0056 kg m2 | 0.0026 to 0.0041, estimated |
+| Fault, cut off at 30 degrees/s, torque gone after 3 ms | about 48 degrees/s | 56 to 71 degrees/s, about 28 N at 74 mm |
+
+- **Springs:** they cancel the head's weight, because it balances at 10 degrees down (centre of mass 44 mm above the nod axis and 8 behind it, 1.25 kg, skul). At most 0.1 Nm may be left over.
+- **Broken spring:** at every start the head nods slowly near both ends. The motor's torque averaged over up and down then differs by about 0.11 Nm between the ends. A worn clutch doesn't show there but in the slip test.
+- **Why turning needs a clutch:** nogn's power limit doesn't hold back what's in the motor's capacitors. Without a clutch a finger would get about 49 to 54 N.
+- **On the robot** the nod's weakest clutch slips when the body leans about 17 degrees or at a sideways jolt of 0.3 g.
+- **Not checked:** room for the springs beside bearing and wire loop (15 mm), room for the turning clutch above the motor (perhaps 5 mm more height), every scatter.
+
 ## Hard stops of the nod (audit, through rose)
-For a chin 12 mm longer, which Cam hasn't chosen yet. Not drawn.
+For the chin 12 mm longer that Cam chose. Not drawn: the nod joint is open until it's clear how the head may turn and nod by motor next to people.
 - **Separate parts that can be swapped.**
 - **First robot:** 20 degrees down, 19 back.
 - **Before people may get close to the head:** 17 down, 16 back. 20 and 19 may stay if a 40 mm block slides through freely at chin and back on the real parts, with the head pushed against the stop with 50 N.
