@@ -1,5 +1,20 @@
 # hart-bms-lv (rev C) — 3S smart battery management board
 
+> **DO NOT ORDER hart-bms-lv rev C, either variant (head or mini). On fab hold since 2026-12-22.**
+> **Safety issue, not just a dead board:** the SWD pad row `J4` sits on top of `U1`'s pins and shorts the pins that drive the protection FETs: `AFE_CHG` to `+3V3` and `AFE_DSG` to `GND`. `AFE_FUSE`, which fires the backup chemical fuse, is shorted to `SWDIO`. Pack protection can't be trusted. Don't connect cells to a board built from these files.
+> - KiCad 10.0.9 DRC (zones refilled) finds 14 shorts, all between overlapping pads: seven are `J4` on `U1`; the rest are `J1`/`SW2`, `R37` and `Y1` on `TP_B2`, `R34`/`D2`, and `D8`/`D10`/`D11`/`D12`. It also finds 65 unconnected items, 15 courtyard overlaps, 15 hole-to-hole errors, 4 copper-to-edge errors and 3 clearance errors (`J4` on unused `U1` pins).
+> - `CELL_P` carries the full pack current from the cells to `F1` (10 A fuse on head, 20 A on mini), but it has no pour: only ten 0.09 mm tracks and 5 vias. Its inner-layer sections suit about 0.3 A (IPC-2221, 20 °C rise, 1 oz, calculated).
+> - The pack's ground return is open: `J3` pin 2 (pack GND) to `R2` pad 2 (the shunt) has no copper, in the board file and in the Gerbers.
+> - `VBAT_OUT` from `Q2` to `J3` runs through one 0.09 mm inner track: 273 mΩ, or 27 W at 10 A (calculated, 20 °C). Its pour doesn't join that path.
+> - `VBAT_OUT` and `CHG_VSYS` pours overlap on `F.Cu` at equal priority (7.4 mm²), so fill order decides which net gets the copper. KiCad's DRC doesn't report it.
+> - The chemical fuse `F5` is wired wrong. On the SFH-1212A the fuse runs between terminals 2 and 4 (the long sides) and the heater ends at terminal 3 (a short side). Our footprint puts pack current through the short sides, so through the heater, and ties both fuse ends to the heater driver.
+> - The firmware is a library; no program for the board exists. It sets and reads back cell overvoltage and undervoltage, overcurrent, short circuit, charge and discharge temperature and the host watchdog, and keeps the FETs off if a setting doesn't hold. **Overcurrent, undervoltage, discharge temperature and the short-circuit level have only been tested against a simulated chip: don't order until they pass on hardware.** The `CFETOFF`/`DFETOFF` pins and the AFE's fuse output are still unused.
+> - After a heat or sensor cut-off the pack stays off until a person taps its button (30 ms to 3 s) with the cells below 50 °C, FETs below 65 °C, chip below 80 °C and both sensors reading sensibly. Plugging in a charger doesn't restart it. The stop is kept in the flash sector at `0x3BF000`, so nothing else may use that sector, the program loader included. Between the chip's own recovery and the button only the firmware holds the FETs off: if the firmware is dead, the chip's 5 s host watchdog does. Bench: repeat the tests in `firmware/tests/heat_latch.rs` on a real board, with power cuts during the flash write.
+> - Bench checks for the temperature trips: an FET overtemperature trip clears by itself after cooling (TI says only "if configured for autonomous recovery", and doesn't name the setting); what the chip reports with the cell or FET sensor missing, and shorted; and how warm the chip itself gets in normal use, before its 85 °C cut-off is trusted.
+> - The Gerber zip carries the shorts: all 322 front pads in its `F.Cu` match the board file. The placement is the same in `hart_bms_lv.loon`, so exporting again won't fix it.
+>
+> Lift this only when the placement and power copper, `F5` and the firmware's protection setup are fixed, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
+
 Schematic & placement source: `hart_bms_lv.loon` (exported to `hart_bms_lv.kicad_sch` via `vcad`, 167 parts, 111 nets; 66 × 20 mm 4-layer PCB `hart_bms_lv.kicad_pcb`).
 Custom symbols & footprints: `lib/hart_bms.kicad_sym` and `lib/hart_bms.pretty/` (`SFH_1212A`, `WeldTab_21700_3x1.5mm`, `AMASS_XT30PW_2+2_M`, `PowerPad_1x02_P3.0mm`, `SWD_Pogo_1x06_P1.27mm`).
 
@@ -10,7 +25,7 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
 | variant | cells | charger block (`U5` BQ25713 + `Q3`–`Q7`, `L1`, `D2`, `R36`–`R52`, `C35`–`C56`) | external bus |
 |---|---|---|---|
 | **head** (skul / nogn) | 3S1P P50B | **FIT** (5–20 V in, 2 A input limit, charges to 12.45 V = 4.15 V/cell) | `J3` XT30PW(2+2) S2 = `PACK_HDQ` (`J5` DNP) |
-| **mini** | 3S P50B | **DNP** (pack charged externally through XT30) | `J5` 2-pin JST-GH I²C (`EXT_SDA_HDQ`, `EXT_SCL`) |
+| **mini** (parked) | pack is 2S1P, board is wired for 3S: doesn't fit, see [`BMS.md` §2](../../battery/BMS.md) | **DNP** (pack charged externally through XT30) | `J5` 2-pin JST-GH I²C (`EXT_SDA_HDQ`, `EXT_SCL`) |
 
 ## Architecture and key design choices
 
@@ -51,7 +66,48 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
    - **Outward-facing balance connector (`J2`):** Flipped `JST_GH_SM06B-GHS-TB` 180° at `(8.0, 2.5)` so the cable mouth exits flush off the `-Y` board edge instead of into the interior passives.
    - **Low-profile right-angle output (`J3`) & inductor (`L1`):** Replaced vertical 9.2 mm `XT30PB` with right-angle 5.0 mm `AMASS_XT30PW_2+2_M` exiting sideways (`+X`) at `(62.2, 14.35, 90°)`, and swapped 4.5 mm `SRN6045TA` to 2.0 mm molded `Coilcraft XAL5020` (`5.3 × 5.5 × 2.0 mm`) at `(54.6, 5.0)`. Total board stack height fits cleanly inside the 26 mm `skul` pack envelope above the 21.0 mm 21700 cells.
    - **Flat underside (`B.Cu` < 1.6 mm) and zero-overhang SMD pads:** Moved `SW1`/`SW2` to `F.Cu` as 1.6 mm Omron `B3U-1000P` micro tactile switches; converted `J1` to flat SMD `PowerPad_1x02_P3.0mm`, `J4` to 0 mm ENIG `SWD_Pogo_1x06_P1.27mm` target pads along the top edge, and `J5` to DNP 1.27 mm SMD pads on `B.Cu`. Re-indexed `TP_B0`–`TP_B3` weld tabs to match the 3S1P 21700 cell positions.
-   - **RP2350A right-edge GPIO pinout & 0-error 4-layer route:** Moved `CHG_OK`, `CHG_PROCHOT`, `LED_STAT`, `LED_SOC2..4`, and `BTN_SENSE` to right-edge GPIOs `19..25` (pins `31..37`) facing `U5` and the LED bar. Verified 5-step Rust pipeline (`vcad route` → `hart-route --post-only` → `finish_4l` → `fill_zones` → `drc_render`): 3,286 segments, 484 vias, 11 filled zones (1,218.3 mm²), 0 unconnected nets, 0 shorts, 0 DRC clearance errors.
+   - **RP2350A right-edge GPIO pinout and 4-layer route:** Moved `CHG_OK`, `CHG_PROCHOT`, `LED_STAT`, `LED_SOC2..4`, and `BTN_SENSE` to right-edge GPIOs `19..25` (pins `31..37`) facing `U5` and the LED bar. Built with the 5-step Rust pipeline (`vcad route` → `hart-route --post-only` → `finish_4l` → `fill_zones` → `drc_render`): 3,286 segments, 484 vias, 11 filled zones (1,218.3 mm²). **Correction (2026-12-22):** this line used to claim 0 unconnected nets, 0 shorts and 0 clearance errors. That came from our own `drc_render`, which never compares pads with pads, so it missed every overlapping-parts short. KiCad 10.0.9 finds 14 shorts, 3 clearance errors and 65 unconnected items; see the notice at the top.
+
+## Storage, and a dead cell
+
+**Storage rule (calculated 2026-12-22, nothing measured):**
+- **Putting a pack away:** charge it to about half, then hold the button for 3 s to switch it off. **Charge it every 6 months.**
+- **A pack that switched itself off empty:** charge it **within a month**.
+- **Don't store it switched on.** The board then uses about 22 mA (the RP2350 busy on one core; the firmware has no sleep mode), so a full pack is empty in about 5 days. The month starts then.
+
+Where the month comes from. The pack switches itself off at 2.8 V per cell, and a cell below 2.0 V ends its life.
+
+| drain with the pack off | typical | highest |
+|---|---|---|
+| BQ76952 in shutdown (TI) | 1 µA | 3.1 µA |
+| second-level overvoltage chip (TI, BQ7718 family) | 1 µA | 2 µA |
+| leakage of `Q1`, `Q8` and the resistors on the cells' side | about 1 µA, guess | 3 µA |
+| **board** | **3 µA** | **8 µA** |
+| the cell's own self-discharge | not known | 10 µA, guess |
+
+A P28A gives about 50 mAh between 3.0 and 2.8 V (lygte-info.dk, 0.2 A). Nobody publishes the part from 2.8 to 2.0 V. Assumed: 40 mAh new, 20 mAh aged.
+
+| from 2.8 to 2.0 V | time |
+|---|---|
+| new cell, typical board, no self-discharge | about 18 months |
+| aged cell, highest board drain | about 3.5 months |
+| **aged cell, highest board drain and self-discharge** | **about 1.5 months** |
+
+**To measure on the bench:** the current with the pack off, the charge a P28A has left between 2.8 and 2.0 V, and its self-discharge (voltage of three cells at 2.8 V, left alone for a month).
+
+**A dead cell is remembered for good.** The FETs go off at once at start-up, or after 1 s while running. The permanent record waits until all of this has held for 10 s, and not in the first 3 s after a start:
+- a cell reads 0.5 to 2.0 V and no cell reads above 4.3 V;
+- no cell moves by more than 50 mV, and no reading is lost;
+- less than 100 mA flows either way, and both temperature sensors read sensibly;
+- the cells add up to the chip's separate reading of the whole stack, within 0.6 V. TI specifies that reading to 0.5 V only.
+
+**The sum check alone can't find a loose sense wire.** One between two cells moves voltage from one cell to the other and the sum stays right. A loose wire at the top lowers both readings. What finds them is the 0.5 to 4.3 V window: TI's open-wire test pulls a loose wire down until a cell reads about 0 V or its neighbour reads too high. So a cell that reads below 0.5 V is held off but not marked.
+
+- **What the user sees:** five flashes. **What the head gets:** stop code 7 (`0x87` while active) and fault bit 13. It means "replace the pack".
+- **The button, a charger or the head can't clear it.** No code in the firmware does. At a bench, after measuring or replacing the cell: erase the 4 KiB flash sector at offset `0x3BF000` over the debug pads `J4`, then restart. That also erases a heat stop.
+- **A record that can't be read** is an unknown stop, which the button clears. That doesn't erase the record.
+- The chip's own shutdown below 2.0 V now waits 30 s, not 1 s, or the board would be off before the record is written. If the firmware dies, the chip's 5 s watchdog still opens the FETs.
+- Not tested on a real pack.
 
 ## Build and verification
 

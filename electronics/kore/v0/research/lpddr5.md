@@ -81,7 +81,7 @@ RK806 voltages are set in software (DTS / Rockchip DDR blob). The schematic show
 | DDR_CH1_*_D | U3901 channel B |
 
 - Swizzle: ROCK 5B+ connects 1:1 by net name (SoC DQn_x -> DRAM DQn). The schematic shows no bit or byte swap [S1].
-- Whether Rockchip's DDR init allows DQ swaps within a byte, or byte swaps, under LPDDR5 [G: probably within-byte DQ swaps are OK because LP5 training is per-bit, but CA/CS swaps are not]. Confirm in the Rockchip RK3588 Hardware Design Guide (not public here) before routing. The safe choice is 1:1 like Radxa.
+- **No swaps.** The RK3588 Hardware Design Guide V1.0 (printed page 17) forbids swapping DQ or CA order for LPDDR4/4x/LPDDR5. See `../ORDER.md`.
 
 ## 4. Ball map CSV
 - File: MT62F2G32D4DS_pins.csv, 315 rows. It comes from S2 "Figure 11: 315-Ball Dual-Channel Discrete FBGA" (p.23), parsed from `pdftotext -bbox` word coordinates with ../py/lp5bbox.py.

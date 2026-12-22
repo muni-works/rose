@@ -25,6 +25,8 @@ pub struct FaultRecorder<const N: usize, const POST_TRIGGER: usize> {
     trigger_tick_ms: u32,
     post_remaining: Option<usize>,
     frozen: bool,
+    /// Faults in the last sample, kept across `rearm`: a lasting fault is one event, not one flash write every 21 ms.
+    last_faults: FaultFlags,
 }
 
 impl<const N: usize, const POST_TRIGGER: usize> FaultRecorder<N, POST_TRIGGER> {
@@ -43,6 +45,7 @@ impl<const N: usize, const POST_TRIGGER: usize> FaultRecorder<N, POST_TRIGGER> {
             trigger_tick_ms: 0,
             post_remaining: None,
             frozen: false,
+            last_faults: FaultFlags::NONE,
         }
     }
 
@@ -52,6 +55,8 @@ impl<const N: usize, const POST_TRIGGER: usize> FaultRecorder<N, POST_TRIGGER> {
         if self.frozen {
             return false;
         }
+        let new_fault = !self.last_faults.contains(sample.faults);
+        self.last_faults = sample.faults;
         self.buf[self.head] = sample;
         self.head = (self.head + 1) % N;
         if self.len < N {
@@ -68,7 +73,7 @@ impl<const N: usize, const POST_TRIGGER: usize> FaultRecorder<N, POST_TRIGGER> {
             return false;
         }
 
-        if !sample.faults.is_empty() {
+        if new_fault {
             self.triggered_faults = sample.faults;
             self.trigger_tick_ms = sample.tick_ms;
             if POST_TRIGGER == 0 {

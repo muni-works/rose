@@ -1,0 +1,35 @@
+; mini.loon -- mass budget of rose mini, one line per part. NOTHING HERE HAS BEEN WEIGHED.
+; Run: VCAD_LOON_PATH=body/mass vcad export body/mass/mini.loon /tmp/m.stl --no-cache     (prints grams; the shape is a dummy)
+[use sum [report]]
+[let lines #[
+  ; name                                             qty    g      low    high   basis
+  #["RS06 hip roll, hip pitch, knee"                  6.0  621.0  609.0  633.0 "sheet"]
+  #["RS02 hip yaw, waist yaw"                         3.0  380.0  372.0  388.0 "sheet"]
+  #["RS00 ankles"                                     4.0  310.0  304.0  316.0 "sheet"]
+  #["arm past J1, with skin, cables and gripper"      2.0 3100.0 2900.0 3600.0 "estimate"] ; lymb, folded frame; empty gripper
+  #["J1 motor, RS02; an RS03 is 880"                  2.0  380.0  372.0  888.0 "sheet"]    ; Cam has not picked yet
+  #["head with cooling and neck motors"               1.0 1400.0 1200.0 1700.0 "estimate"] ; skul
+  #["neck parts below the head (chuk, pins)"          1.0  100.0   50.0  300.0 "guess"]
+  #["neck bracket, not designed"                      1.0   80.0   40.0  150.0 "guess"]
+  #["pack, 216 Wh"                                    1.0 1300.0 1200.0 1400.0 "estimate"] ; hart
+  #["folded sheet frame, 12 parts"                    1.0 1752.0 1650.0 2000.0 "model"]
+  #["milled hubs and cranks"                          1.0  383.0  350.0  450.0 "model"]
+  #["ankle rods, collars and rod ends"                1.0   74.0   65.0  120.0 "model"]
+  #["extra metal for the real motor mounts"           1.0  300.0  100.0  600.0 "guess"]
+  #["pack tray and board mounts"                      1.0  150.0   80.0  300.0 "guess"]
+  #["frame screws, standoffs, washers"                1.0  350.0  200.0  500.0 "guess"]
+  #["shell: pelvis and hip covers"                    1.0  353.0  235.0  410.0 "model"]    ; area x 3 mm PA12; low is 2 mm
+  #["shell: waist"                                    1.0   77.0   51.0   90.0 "model"]
+  #["shell: chest"                                    1.0  527.0  350.0  650.0 "model"]    ; before the chest grows
+  #["shell: one leg and foot"                         2.0  553.0  369.0  645.0 "model"]
+  #["shell bosses, inserts, screws"                   1.0  200.0  100.0  350.0 "guess"]
+  #["sole pad"                                        2.0   80.0   50.0  120.0 "guess"]
+  #["nerv power board with cover"                     1.0  150.0  100.0  250.0 "guess"]
+  #["brake board"                                     1.0   60.0   45.0   75.0 "estimate"] ; nerv
+  #["brake resistor"                                  3.0   35.0   20.0   45.0 "estimate"] ; nerv
+  #["wiring and connectors, without the arms"         1.0  450.0  250.0  750.0 "guess"]
+  #["stop switch, radio, sensors, fan"                1.0  160.0   80.0  300.0 "guess"]
+  #["torc boards: drawn, but RobStrides have their own drives" 1.0 0.0 0.0 495.0 "guess"]
+]]
+[report lines]
+[root [cube 1.0 1.0 1.0] "none"]

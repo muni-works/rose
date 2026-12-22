@@ -12,12 +12,13 @@ pub mod bq76952;
 pub mod controller;
 pub mod hal;
 pub mod hdq;
+pub mod heat_latch;
 pub mod recorder;
 pub mod rint;
 pub mod ui;
 pub mod w25q32;
 
-/// Hardware fault bitmask mirrored from BQ76952 Safety Status A/B + BQ25713 PROCHOT.
+/// Hardware fault bitmask mirrored from BQ76952 Safety Status A/B/C + BQ25713 PROCHOT.
 #[derive(Copy, Clone, Debug, Default, Eq, PartialEq)]
 pub struct FaultFlags(pub u16);
 
@@ -31,6 +32,18 @@ impl FaultFlags {
     pub const OTP: Self = Self(1 << 5);
     pub const UTP: Self = Self(1 << 6);
     pub const PF_FUSE: Self = Self(1 << 7);
+    pub const OCD3: Self = Self(1 << 8);
+    /// Overcurrent while charging.
+    pub const OCC: Self = Self(1 << 9);
+    /// Warning: the cells or the FETs are close to the cut-off. Lower the power or shut down cleanly.
+    pub const HOT: Self = Self(1 << 10);
+    /// Warning: a temperature sensor is missing or shorted. If it's the cells' sensor, the pack switches off.
+    pub const TEMP_SENSOR: Self = Self(1 << 11);
+    /// Switched off by heat or a broken sensor, and still off until a person presses the button.
+    /// `OTP` only means too hot to charge.
+    pub const OTD: Self = Self(1 << 12);
+    /// A cell went flat below 2.0 V: off for good, replace the pack. The button doesn't clear it.
+    pub const DEAD_CELL: Self = Self(1 << 13);
 
     #[inline]
     pub const fn is_empty(self) -> bool {
@@ -40,6 +53,11 @@ impl FaultFlags {
     #[inline]
     pub const fn contains(self, other: Self) -> bool {
         (self.0 & other.0) == other.0
+    }
+
+    #[inline]
+    pub const fn intersects(self, other: Self) -> bool {
+        (self.0 & other.0) != 0
     }
 
     #[inline]

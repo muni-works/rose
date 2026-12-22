@@ -1,0 +1,60 @@
+; full_render.loon -- static rest-pose render scene for the full-size rose outer shell
+; (trunk + Option C legs, no arms/head: the Loon full has neither yet).
+; Every part is authored in the pelvis world frame, so at rest no joint transforms are needed;
+; one [root] per part keeps it boolean-free (a single union of all shells takes > 5 min).
+;
+; Reproduce (photoreal camera flags are --preset / --camera az,el, NOT --azimuth/--elevation).
+; vcad presets are y-forward: --preset side shows the ROBOT FRONT, --preset front shows its PROFILE.
+;   vcad render body/loon/full_render.loon --photoreal --camera 35,15 --samples 64 --out full-34.png
+;   vcad render body/loon/full_render.loon --photoreal --preset side  --samples 64 --out full-front.png
+;   vcad render body/loon/full_render.loon --photoreal --preset front --samples 64 --out full-side.png
+; For the internals (actuators, skeleton) render the cutaway: body/loon/full_mech.loon.
+
+[material "satin_black"   0.071 0.071 0.075 0.00 0.55]
+[material "waist_ball"    0.052 0.055 0.062 0.22 0.42]
+[material "gunmetal"      0.200 0.210 0.230 0.75 0.35]
+[material "aluminium"     0.780 0.800 0.820 0.88 0.28]
+[material "accent_orange" 1.000 0.144 0.000 0.00 0.35]
+
+[use pelvis [cover-pelvis hip-bracket-side hip-drum-side hip-cover-side]]
+[use waist  [cover-waist]]
+[use torso  [cover-chest trim-j1ring-l trim-j1ring-r trim-neck-bezel trim-chuk-ring]]
+[use leg [
+  leg-upper-thigh-l leg-upper-thigh-r leg-lower-thigh-l leg-lower-thigh-r
+  leg-shin-l leg-shin-r leg-ankle-ring-l leg-ankle-ring-r
+  leg-ankle-knob-l leg-ankle-knob-r leg-foot-upper-l leg-foot-upper-r
+  leg-foot-sole-l leg-foot-sole-r
+]]
+
+; ---- Trunk ----
+[root cover-pelvis "satin_black"]
+[root cover-waist "waist_ball"]
+[root cover-chest "satin_black"]
+[root trim-j1ring-l "gunmetal"]
+[root trim-j1ring-r "gunmetal"]
+[root trim-neck-bezel "gunmetal"]
+[root trim-chuk-ring "accent_orange"]
+
+; ---- Hip roll brackets / covers / drums ----
+[root [hip-bracket-side  1.0] "aluminium"]
+[root [hip-bracket-side -1.0] "aluminium"]
+[root [hip-cover-side  1.0] "satin_black"]
+[root [hip-cover-side -1.0] "satin_black"]
+[root [hip-drum-side  1.0] "satin_black"]
+[root [hip-drum-side -1.0] "satin_black"]
+
+; ---- Legs ----
+[root leg-upper-thigh-l "satin_black"]
+[root leg-upper-thigh-r "satin_black"]
+[root leg-lower-thigh-l "satin_black"]
+[root leg-lower-thigh-r "satin_black"]
+[root leg-shin-l "satin_black"]
+[root leg-shin-r "satin_black"]
+[root leg-ankle-ring-l "accent_orange"]
+[root leg-ankle-ring-r "accent_orange"]
+[root leg-ankle-knob-l "satin_black"]
+[root leg-ankle-knob-r "satin_black"]
+[root leg-foot-upper-l "satin_black"]
+[root leg-foot-upper-r "satin_black"]
+[root leg-foot-sole-l "satin_black"]
+[root leg-foot-sole-r "satin_black"]

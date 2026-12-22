@@ -25,8 +25,6 @@
   pelvis-chassis-folded pelvis-yaw-cap-folded
   cnc-hip-arm-l cnc-hip-arm-r
   act-hr-l act-hr-r act-wy
-  torc-hr-l torc-hr-r torc-wy
-  st-hr-l st-hr-r st-wy
   scr-pelvis
 ]]
 [use torso_mech [
@@ -107,9 +105,6 @@
     [part "act-am2-r" [nth rp 12] "motor_can"]
 
     ; Electronics (9x torc: 6x pro + 3x mini, brass standoffs, hart mini, nerv)
-    [part "torc-hr-l"  torc-hr-l   "torc_pcb"]
-    [part "torc-hr-r"  torc-hr-r   "torc_pcb"]
-    [part "torc-wy"    torc-wy     "torc_pcb"]
     [part "torc-neck"  torc-neck   "torc_pcb"]
     [part "torc-hp-l"  [nth lp 13] "torc_pcb"]
     [part "torc-kn-l"  [nth lp 14] "torc_pcb"]
@@ -117,9 +112,6 @@
     [part "torc-hp-r"  [nth rp 13] "torc_pcb"]
     [part "torc-kn-r"  [nth rp 14] "torc_pcb"]
     [part "torc-ank-r" [nth rp 15] "torc_pcb"]
-    [part "st-hr-l"    st-hr-l     "brass_stand"]
-    [part "st-hr-r"    st-hr-r     "brass_stand"]
-    [part "st-wy"      st-wy       "brass_stand"]
     [part "st-neck"    st-neck     "brass_stand"]
     [part "st-leg-l"   [nth lp 16] "brass_stand"]
     [part "st-leg-r"   [nth rp 16] "brass_stand"]
@@ -179,9 +171,6 @@
     [instance "act-kn-r_i"  "act-kn-r"  0.0 0.0 0.0]
     [instance "act-am1-r_i" "act-am1-r" 0.0 0.0 0.0]
     [instance "act-am2-r_i" "act-am2-r" 0.0 0.0 0.0]
-    [instance "torc-hr-l_i"  "torc-hr-l"  0.0 0.0 0.0]
-    [instance "torc-hr-r_i"  "torc-hr-r"  0.0 0.0 0.0]
-    [instance "torc-wy_i"    "torc-wy"    0.0 0.0 0.0]
     [instance "torc-neck_i"  "torc-neck"  0.0 0.0 0.0]
     [instance "torc-hp-l_i"  "torc-hp-l"  0.0 0.0 0.0]
     [instance "torc-kn-l_i"  "torc-kn-l"  0.0 0.0 0.0]
@@ -189,9 +178,6 @@
     [instance "torc-hp-r_i"  "torc-hp-r"  0.0 0.0 0.0]
     [instance "torc-kn-r_i"  "torc-kn-r"  0.0 0.0 0.0]
     [instance "torc-ank-r_i" "torc-ank-r" 0.0 0.0 0.0]
-    [instance "st-hr-l_i"    "st-hr-l"    0.0 0.0 0.0]
-    [instance "st-hr-r_i"    "st-hr-r"    0.0 0.0 0.0]
-    [instance "st-wy_i"      "st-wy"      0.0 0.0 0.0]
     [instance "st-neck_i"    "st-neck"    0.0 0.0 0.0]
     [instance "st-leg-l_i"   "st-leg-l"   0.0 0.0 0.0]
     [instance "st-leg-r_i"   "st-leg-r"   0.0 0.0 0.0]
@@ -250,9 +236,6 @@
     [fixed-joint "f47" "al-pelvis-chassis_i" 0.0 0.0 0.0 "act-kn-r_i"  0.0 0.0 0.0]
     [fixed-joint "f48" "al-pelvis-chassis_i" 0.0 0.0 0.0 "act-am1-r_i" 0.0 0.0 0.0]
     [fixed-joint "f49" "al-pelvis-chassis_i" 0.0 0.0 0.0 "act-am2-r_i" 0.0 0.0 0.0]
-    [fixed-joint "f50" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-hr-l_i"  0.0 0.0 0.0]
-    [fixed-joint "f51" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-hr-r_i"  0.0 0.0 0.0]
-    [fixed-joint "f52" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-wy_i"    0.0 0.0 0.0]
     [fixed-joint "f53" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-neck_i"  0.0 0.0 0.0]
     [fixed-joint "f54" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-hp-l_i"  0.0 0.0 0.0]
     [fixed-joint "f55" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-kn-l_i"  0.0 0.0 0.0]
@@ -260,9 +243,6 @@
     [fixed-joint "f57" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-hp-r_i"  0.0 0.0 0.0]
     [fixed-joint "f58" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-kn-r_i"  0.0 0.0 0.0]
     [fixed-joint "f59" "al-pelvis-chassis_i" 0.0 0.0 0.0 "torc-ank-r_i" 0.0 0.0 0.0]
-    [fixed-joint "f60" "al-pelvis-chassis_i" 0.0 0.0 0.0 "st-hr-l_i"    0.0 0.0 0.0]
-    [fixed-joint "f61" "al-pelvis-chassis_i" 0.0 0.0 0.0 "st-hr-r_i"    0.0 0.0 0.0]
-    [fixed-joint "f62" "al-pelvis-chassis_i" 0.0 0.0 0.0 "st-wy_i"      0.0 0.0 0.0]
     [fixed-joint "f63" "al-pelvis-chassis_i" 0.0 0.0 0.0 "st-neck_i"    0.0 0.0 0.0]
     [fixed-joint "f64" "al-pelvis-chassis_i" 0.0 0.0 0.0 "st-leg-l_i"   0.0 0.0 0.0]
     [fixed-joint "f65" "al-pelvis-chassis_i" 0.0 0.0 0.0 "st-leg-r_i"   0.0 0.0 0.0]

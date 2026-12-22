@@ -1,5 +1,11 @@
 # chuk v3: in-house prototype (FDM + desktop CNC)
 
+> **DO NOT PRINT `chuk3_base`: wrong geometry in export (2026-12-22, vcad `990ec30`).** This covers `stl/chuk3_base.stl`, `chuk3_base.gcode.3mf` and `chuk3_round1_kit.3mf` (the base is on that plate).
+> - **What's wrong:** beside the release-button slot, from about 5° to 42°, the outer wall slopes away instead of standing straight. At 30°, r 29.2 the STL is solid to z 7.49; the design is 8.60. The last cut (`btn_bore`) causes it: without that cut the wall is right.
+> - **vcad says nothing:** the export reports ok, and `vcad check` still says PRINTABILITY PASS. That check covers printability, not whether the shape matches the design.
+> - **The other six STLs match the design** in a point-by-point comparison (0.2 mm XY grid, 0.05 mm for the button; differences under 0.06 mm ignored).
+> - **To clear this:** wait for the vcad fix for this part, re-export, and pass a point-by-point check against the design (volume, open edges and a section aren't enough). Then re-slice the base and rebuild the kit.
+
 Goal: prove the lens-mount motion, clamp, contact order and wear before paying for turned parts. Nothing here is measured yet.
 
 ## Round 1: FDM (fit and motion), ~2 h of printing
@@ -16,7 +22,7 @@ Zero-undercut split in pure `.loon` (no Python, no supports). Every part sits in
 
 - The three tool plates take 0.15, 0.25 and 0.35 mm off the lug OD and lug height, and add it to the latch hole. Keep whichever turns cleanly with no wobble.
 - **vcad fixes verified (`vcad#1315`, `990ec30`):** raw `chuk3_claw_ring.stl` (`9,512` tris) exports clean (`0` zero-area / sliver / inverted top caps), passes `vcad print --offline --profile petg` without any edge-weld workaround, and `vcad slice --support` emits `0` stray lines on both `chuk3_base.loon` and `chuk3_claw_ring.loon`.
-- **Print plan (prepped 2026-12-22, not yet printed):** all 7 parts fit on one P1S plate via `chuk3_round1_kit.json` → `chuk3_round1_kit.3mf` (unsliced; slice in Bambu Studio with the settings above, PETG 255/70 °C). Estimates at spec settings (`vcad slice --layer-height 0.12 --wall-count 4 --infill 60`), per part: base 1 h 14 m / 18.0 g, claw ring 8 m / 2.0 g, each tool plate 32 m / 7.8 g, spigot plug 5 m / 1.4 g, release button <1 m / 0.1 g. In total that's **~3 h 3 m and ~45 g PETG** if printed one part at a time. A single plate should take less. `chuk3_base.gcode.3mf` is the gated `vcad print --profile petg` output (0.2 mm, 2 walls, 15 %, 43 layers, lint + printcheck ok), which is fine for a quick fit check but does **not** match the spec above, because `vcad print` exposes no layer/wall/infill flags.
+- **Print plan (prepped 2026-12-22, not yet printed; ON HOLD, see the note at the top):** all 7 parts fit on one P1S plate via `chuk3_round1_kit.json` → `chuk3_round1_kit.3mf` (unsliced; slice in Bambu Studio with the settings above, PETG 255/70 °C). Estimates at spec settings (`vcad slice --layer-height 0.12 --wall-count 4 --infill 60`), per part: base 1 h 14 m / 18.0 g, claw ring 8 m / 2.0 g, each tool plate 32 m / 7.8 g, spigot plug 5 m / 1.4 g, release button <1 m / 0.1 g. In total that's **~3 h 3 m and ~45 g PETG** if printed one part at a time. A single plate should take less. `chuk3_base.gcode.3mf` is the gated `vcad print --profile petg` output (0.2 mm, 2 walls, 15 %, 43 layers, lint + printcheck ok), which is fine for a quick fit check but does **not** match the spec above, because `vcad print` exposes no layer/wall/infill flags.
 - **Buy, don't print:**
   - **Claw-ring screws:** 3× M2.5×6 socket/button head (thread into Ø2.1 pilot holes in the base bosses).
   - **Leaf springs:** 3× 0.75 mm spring-steel shim (1095 blue-tempered is fine for a proto), 3.2 × 15 mm. Snip, then deburr.

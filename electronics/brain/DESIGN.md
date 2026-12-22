@@ -1,13 +1,30 @@
 # rose electronics: the brain, the spine, the limbs - design v0 (2026-10-15)
 
-Three board designs, identical across mini, pro and max. We design all of them; vcad routes all of
-them, DDR included (where it can't yet, we fix the router).
+> **Superseded by [nogn](../nogn/SPEC.md); kept for reference.** nogn is the brain (Cam's decision of 2026-12-18, recorded in [`nerv/SPEC.md`](../nerv/SPEC.md)). Don't delete this folder: kore reuses its power tree, and the footprints and scripts it shares with `limb-controller/` are still needed.
+>
+> **Unrouted. Do not order.** None of the boards in this folder is finished. KiCad 10.0.9 with zones refilled, 2026-12-22:
+>
+> | board | unconnected | shorts | clearance errors |
+> |---|---|---|---|
+> | `brain.kicad_pcb` | 247 | 6 | 24 |
+> | `module.kicad_pcb` | 197 | 4 | 21 |
+> | `carrier.kicad_pcb` | 62 | 0 | 0 |
+>
+> The brain shorts include VDD_VDENC_S0 to GND at C192 and GND to VCCA_3V3_S0 at C269. The module shorts include NLDO_EN to GND near (16.0, 51.5).
+>
+> **The 12 V input clamp is in backwards.** `D1` (SMBJ15A) on `brain` and `carrier` has pad 1, the cathode, on `GND` and pad 2 on `12V`. It would conduct as soon as 12 V is connected and hold the supply at about 0.6 V. `gen_brain.py` writes it that way. Fix in any copy: pad 1 to `12V`, pad 2 to `GND`. KiCad's checks can't see it, because `Device:D_TVS` is a two-way symbol.
+
+> **Updated 2026-12-22: one [nerv](../nerv/SPEC.md) per robot.** This plan had five limb controllers and a power spine.
+> One nerv replaces all six: four actuator ports (`J11`-`J14`: two arms, two legs), a neck port (`J15`), and power entry
+> and distribution. The sections below keep the v0 design as it was drawn, so "limb controller" and "spine" there mean the old boards.
+
+Two board designs, identical across mini, pro and max. We design both; vcad routes both,
+DDR included (where it can't yet, we fix the router).
 
 | board | qty per robot | job |
 |---|---|---|
-| **limb controller** (`electronics/limb-controller`, done) | 5: 2 arms, 2 legs, head | the joints of one limb, its local reflexes, its sensors |
-| **power spine** | 1 | packs A/B in, e-stop, 48 V out to every limb, standby power |
-| **brain** | 1 | H7 realtime core (S0) + Rockchip Linux (S1) + NPU (perception) + the CAN-FD hub |
+| **[nerv](../nerv/SPEC.md)** | 1 | pack in, hardware stop, 48 V out and one CAN bus for each of 2 arms, 2 legs and the neck, reflexes |
+| **brain** | 1 | H7 realtime core (S0) + Rockchip Linux (S1) + NPU (perception). Superseded: [nogn](../nogn/SPEC.md) is the brain |
 
 Sized backward from the k1 stack (`ipse/docs/k1-stack.md`): perception is ~50 GOPS (an NPU covers it),
 S0 is a ~530k-weight MLP (an MCU covers it in int8), and **S1's phyz rollouts are the biggest load**
@@ -53,7 +70,7 @@ Each item fixes something k1-stack.md says we can't do on the Booster K1.
 | Linux SoC | **RK3588S2** ($57) or RK3576 ($23) - picked by the phyz benchmark | S1 + estimators + mapping + network; 6 TOPS NPU for perception |
 | DRAM | 2× LPDDR4X, 2-4 GB total (~$44-82) | S1 + map + OS fit in 2 GB; memory is the expensive part, so we buy only what we need |
 | storage | eMMC + M.2 NVMe | OS on eMMC, black box and maps on NVMe |
-| realtime core | STM32H7 + 8-64 MB HyperRAM | S0 int8 at 1 kHz, clock master, 6 CAN-FD buses (3 FDCAN + 3× MCP251863) |
+| realtime core | STM32H7 + 8-64 MB HyperRAM | S0 int8 at 1 kHz, clock master, 6 CAN-FD buses (3 FDCAN + 3× MCP251863); with nerv holding the motor and pack buses, the brain needs only its link to nerv |
 | accelerator | optional Hailo-8 M.2 ($169) | only if NPU perception falls short |
 | links | gigabit Ethernet to a dev machine, WiFi to the offboard S2 and voice | |
 | cameras | 2× MIPI CSI, triggered by the body clock | head stereo pair |
@@ -71,9 +88,20 @@ Code: `ipse` branch `claude/brain-bench`, `crates/ipse-sim/examples/brain_bench.
 |---|---|---|---|
 | 1 | phyz policy steps/s per core (picks RK3588S2 or RK3576) | `brain_bench phyz` on a Pi 5 (A76) | M-series Mac: **580-790 steps/s on one thread**, 230-330 per thread with every core busy (noisy: the Mac was loaded). S1's ~1,250/s is about 2 Mac cores. If an A76 is about half that, ~4 cores: RK3588S2 fits; RK3576's A72s are marginal. **Run on a Pi 5.** |
 | 2 | S0 int8 µs per tick on an H7 | `brain/bench/s0_int8.c` (`gen_weights.py` makes the 518 KB weight header) in a Nucleo-H723 project | host: int8 10.6 µs, int8 agrees with f32 to 0.002. H7 number pending. Budget at 1 kHz: < 500 µs |
-| 3 | CAN-FD load at 1 kHz | `python3 brain/bench/canfd_load.py` | 1 Mbit/s arbitration, 5 Mbit/s data: arm 29 %, leg 36 %, head 23 %. At 500 k / 2 M: leg 85 % (too high). **Run the data phase at 5 Mbit/s** (MCP2562FD is rated to 8) |
+| 3 | CAN-FD load at 1 kHz (old plan: brain to limb controller; not nerv's motor buses) | `python3 brain/bench/canfd_load.py` | 1 Mbit/s arbitration, 5 Mbit/s data: arm 29 %, leg 36 %, head 23 %. At 500 k / 2 M: leg 85 % (too high). **Run the data phase at 5 Mbit/s** (MCP2562FD is rated to 8) |
 
 ## Open
+
+- **Motor bus rate (new with nerv).** nerv runs each limb on one classic CAN bus at 1 Mbit/s. A command and a reply per motor
+  take 0.26-0.32 ms, so 1 kHz fits 3 motors, and a 6-motor leg gets about 520-640 Hz (calculated). The 1 kHz target in
+  "What makes it awesome" isn't met. **500 Hz or more is accepted for the first build** (2026-12-22): in operation control mode, the default at
+  power-up (RobStride RS04 manual 4.3.1), each motor closes its own position, velocity and torque loop. The walking policy runs at 50 Hz, with
+  200 Hz as the target (`ipse/docs/k1-stack.md`). Legs that also carry waist motors (below) are not accepted yet.
+- **Waist motors (new with nerv).** nerv has no waist port. The full body has 3 waist motors and the mini has 1. They have to
+  share a leg or arm bus, which slows that bus further (9 motors: about 350-420 Hz) and shares its 10 A port.
+- **Port and input current (new with nerv).** Each port is 10 A continuous, 20 A for 200 ms; the input is 30 A continuous
+  (`nerv/VALUES.md`). Not yet checked against the full body's legs.
+- **Two packs.** nerv has one pack input. Switching between two packs needs the separate board in `battery/README.md`.
 
 - Limb-current numbers for max (rana-190) to size the hybrid connector and the spine's copper.
 - Board outline and mounting in each torso (the limb controller's lesson: envelope first).
@@ -90,6 +118,8 @@ name in a datasheet table or a KiCad symbol; nothing is typed per pin.
 (JEDEC 200-ball map), Zetta eMMC. The ball list also draws on the RK3588S datasheet Rev 1.6,
 which is not kept in this repository.
 
+**Copying the power tree?** Don't copy the 12 V input clamp `D1` as drawn: it is backwards (see the notice at the top).
+
 | block | choice | why |
 |---|---|---|
 | SoC | RK3588S2, FCCSP1253 0.4 mm | A76 cores for phyz (the S1 benchmark) |
@@ -98,7 +128,7 @@ which is not kept in this repository.
 | eMMC | Zetta ZDEMMC32GA, 32 GB | LCSC part |
 | SoC input | 12 V from the spine -> LMR33640 -> 5 V VCC_SYSIN (ROCK 5C runs on USB-C 5 V) | |
 | realtime | STM32H723VG on its own held-up 12 V -> 5 V -> 3.3 V domain | the H7 outlives the SoC on a power cut |
-| CAN-FD | FDCAN1-3 + 3x MCP251863 = 6 buses (5 limbs + BMS) | limb controller's parts |
+| CAN-FD | FDCAN1-3 + 3x MCP251863 = 6 buses (5 limbs + BMS; as drawn in v0, now on nerv) | limb controller's parts |
 | black box | W25Q128 16 MB on the H7 | |
 | cameras | CSI0 4-lane + DPHY0 RX 4-lane, Pi-style 22-pin FPC, triggers from the H7 | |
 | dev link | USB-C OTG0 (maskrom flashing, gadget Ethernet) | no PHY on v0 |

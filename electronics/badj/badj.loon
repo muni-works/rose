@@ -38,7 +38,7 @@
   #["1" "I2C_SCL" "2" "PANEL_INT" "3" "GND" "4" "ARM_STAT" "5" "GND"
     "6" "GND" "7" "ARM_STAT" "8" "GND" "9" "PANEL_INT" "10" "I2C_SCL"]]
 
-[part "J2" "Connector_Generic:Conn_02x04_Odd_Even" "TSW-204-07-G-D (mates nerv J7)" "Connector_PinHeader_2.54mm:PinHeader_2x04_P2.54mm_Vertical"
+[part "J2" "Connector_Generic:Conn_02x04_Odd_Even" "TSW-104-07-G-D (mates nerv J7)" "Connector_PinHeader_2.54mm:PinHeader_2x04_P2.54mm_Vertical"
   #["1" "GND" "2" "STOP_NC" "3" "BTN_PWR" "4" "+5V" "5" "I2C_SDA" "6" "I2C_SCL" "7" "PANEL_INT" "8" "ARM_STAT"]]
 
 [flag "PF1" "GND"]
@@ -78,12 +78,17 @@
   #["1" "+3V3" "2" "SWDIO" "3" "SWCLK" "4" "GND"]]
 
 ;; ==== 2.13" BWR E-Ink panel (GDEY0213Z98, SSD1680) + 24-pin 0.5 mm FPC socket ====
-;; Verified pin-by-pin vs GDEY0213Z98 datasheet Section 5 (BS1=L -> 4-wire SPI).
-[part "J3" "Connector_Generic_MountingPin:Conn_01x24_MountingPin" "FH12-24S-0.5SH(55) (GDEY0213Z98)" "Connector_FFC-FPC:Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal"
-  #["1" "NC_J3_1" "2" "EPD_GDR" "3" "EPD_RESE" "4" "NC_J3_4" "5" "EPD_VSH2" "6" "EPD_TSCL"
-    "7" "EPD_TSDA" "8" "GND" "9" "EPD_BUSY" "10" "EPD_RST" "11" "EPD_DC" "12" "EPD_CS"
-    "13" "EPD_SCK" "14" "EPD_MOSI" "15" "+3V3" "16" "+3V3" "17" "GND" "18" "EPD_VDD"
-    "19" "EPD_VPP" "20" "EPD_VSH1" "21" "EPD_PREVGH" "22" "EPD_VSL" "23" "EPD_PREVGL" "24" "EPD_VCOM" "MP" "GND"]]
+;; Panel pins verified vs GDEY0213Z98 datasheet Section 5 (BS1=L -> 4-wire SPI).
+;; Approved 2026-12-22, needs a real-panel check before fab: GUOCONN 0.5K-GX-24PWB-R, LCSC C53223211. Contacts on both sides, so it
+;; takes the tail whichever side its contacts face; accepts 3.0 mm min exposed contact (tail: 3.36 worst case).
+;; PIN ORDER IS REVERSED: J3 pad = 25 - panel pin. The tail folds around the left edge, so panel pin 1 stays
+;; at the top (y 22.25), while J3 faces that edge, which puts its pad 1 at the bottom (y 33.75).
+;; Check contact side and pin 1 on a real panel before fab.
+[part "J3" "Connector_Generic_MountingPin:Conn_01x24_MountingPin" "0.5K-GX-24PWB-R (GDEY0213Z98)" "badj:GUOCONN_0.5K-GX-24PWB-R_1x24-1MP_P0.50mm_Horizontal"
+  #["1" "EPD_VCOM" "2" "EPD_PREVGL" "3" "EPD_VSL" "4" "EPD_PREVGH" "5" "EPD_VSH1" "6" "EPD_VPP"
+    "7" "EPD_VDD" "8" "GND" "9" "+3V3" "10" "+3V3" "11" "EPD_MOSI" "12" "EPD_SCK"
+    "13" "EPD_CS" "14" "EPD_DC" "15" "EPD_RST" "16" "EPD_BUSY" "17" "GND" "18" "EPD_TSDA"
+    "19" "EPD_TSCL" "20" "EPD_VSH2" "21" "NC_J3_21" "22" "EPD_RESE" "23" "EPD_GDR" "24" "NC_J3_24" "MP" "GND"]]
 
 [part "Q1" "Transistor_FET:2N7002" "AO3400A (boost FET)" "Package_TO_SOT_SMD:SOT-23"
   #["1" "EPD_GDR" "2" "EPD_RESE" "3" "EPD_SW"]]
@@ -116,6 +121,16 @@
 ;; ==== board outline (85 x 56 mm, 4-layer, 1.6 mm matte black) ====
 [EcadBoard 0.0 0.0 85.0 56.0 2.0 1.6 4.0]
 
+;; ==== E-Ink panel window (GDEY0213Z98, 59.2 x 29.2 mm, on F.Cu, tail leaving the left edge) ====
+;; epd-x / epd-y = the panel's top-left corner. J3 and the silkscreen window are placed from them.
+;; Reach: 1.0 (panel edge to board edge) + 5.03 (bend, R 1.6) + 5.05 (board edge to J3 mouth) + 2.1 (insertion)
+;; = 13.18 mm, against a 14.0 mm worst-case tail (14.30 +/- 0.3).
+[let epd-x 1.0]
+[let epd-y 13.6]
+;; tail centreline = 8.15 (panel top to tail) + 6.25 (half its 12.5 width)
+[let epd-tail-y [+ epd-y 14.4]]
+[let j3-mouth-x 5.05]
+
 ;; ==== locked placement (F.Cu = display face, B.Cu = MCU/power/J2 facing nerv) ====
 [EcadPlace "H1" 3.50 3.50 0.0]
 [EcadPlace "H2" 81.50 3.50 0.0]
@@ -147,7 +162,7 @@
 [EcadPlaceBack "J4" 42.50 47.00 90.0]
 
 ;; E-Ink FPC socket + SSD1680 boost network on B.Cu (left edge, panel wraps from F.Cu)
-[EcadPlaceBack "J3" 12.00 28.00 90.0]
+[EcadPlaceBack "J3" [+ j3-mouth-x 2.45] epd-tail-y 270.0]
 [EcadPlaceBack "Q1" 19.00 9.00 0.0]
 [EcadPlaceBack "R1" 25.50 9.00 0.0]
 [EcadPlaceBack "R3" 25.50 12.20 0.0]
@@ -166,3 +181,7 @@
 [EcadPlaceBack "C15" 14.00 10.50 0.0]
 [EcadPlaceBack "C16" 14.00 16.50 0.0]
 [EcadPlaceBack "C17" 44.50 18.50 0.0]
+
+;; Silkscreen window that moves with the panel. The board-wide art (BADJ_SILK_ART) still lives only in
+;; badj.kicad_pcb: as an EcadArt its bounding box pushes the H1-H4 and J1 labels off the silkscreen.
+[EcadArt "ART1" "badj:EPD_WINDOW" [+ epd-x 29.6] [+ epd-y 14.6] 0.0]

@@ -19,8 +19,8 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "D1","MBR0530T1G (boost)","D_SOD-123",26.000000,-16.500000,0.000000,bottom
 "D2","MBR0530T1G (charge pump)","D_SOD-123",19.500000,-18.500000,0.000000,bottom
 "D3","MBR0530T1G (clamp)","D_SOD-123",31.500000,-14.000000,0.000000,bottom
-"J2","TSW-204-07-G-D (mates nerv J7)","PinHeader_2x04_P2.54mm_Vertical",73.500000,-9.000000,-90.000000,bottom
-"J3","FH12-24S-0.5SH(55) (GDEY0213Z98)","Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal",12.000000,-28.000000,-90.000000,bottom
+"J2","TSW-104-07-G-D (mates nerv J7)","PinHeader_2x04_P2.54mm_Vertical",73.500000,-9.000000,-90.000000,bottom
+"J3","0.5K-GX-24PWB-R (GDEY0213Z98)","GUOCONN_0.5K-GX-24PWB-R_1x24-1MP_P0.50mm_Horizontal",7.500000,-28.000000,90.000000,bottom
 "J4","SWD (internal)","PinHeader_1x04_P1.27mm_Vertical",42.500000,-47.000000,-90.000000,bottom
 "JP_STOP","JP_STOP (service-bay NC shunt)","PinHeader_1x02_P2.54mm_Vertical",68.000000,-47.000000,0.000000,bottom
 "L1","47uH 0.5A (CDRH2D18/PNR3015)","L_Changjiang_FNR3015S",19.000000,-13.600000,0.000000,bottom

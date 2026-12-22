@@ -1,6 +1,7 @@
 // kywy joint torque sizing against the Hiwonder LX-225.
 // Quasi-static, planar, with a dynamic factor. Port of kywy/sizing.py.
-// Everything here is modelled; LX-225 torque is a reseller figure.
+// Everything here is modelled; LX-225 torque is a reseller figure, and its continuous
+// rating is assumed. Cam accepted the continuous margin on 2026-12-22.
 
 fn main() {
     const G: f64 = 9.81;
@@ -15,12 +16,13 @@ fn main() {
         ("nerv LV + nogn mini (RK1) + heatsink", 170.0),
         ("egg shells, ASA 2.5 mm, egg x1.2", 275.0),
         ("head shell + bill", 55.0),
-        ("leg brackets, links, PETG", 120.0),
+        ("brackets, links, hip frame, PETG (solid CAD)", 198.0),
         ("feet, TPU", 40.0),
         ("wiring, fasteners, speaker, LED", 80.0),
     ];
     let m_total: f64 = masses.iter().map(|(_, g)| g).sum::<f64>() / 1000.0;
-    let m_leg = (5.0 * 63.0 + 60.0 + 20.0) / 1000.0;
+    // One leg below the hip yaw: 5 servos, 3 u_brackets + thigh + shin (71 g before the link pockets were opened), foot.
+    let m_leg = (5.0 * 63.0 + 71.0 + 20.0) / 1000.0;
     let m_upper = m_total - 2.0 * m_leg;
 
     let thigh = 48.0;

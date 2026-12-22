@@ -1,6 +1,16 @@
 # kore v0: RK3588 on an SO-DIMM 260
 
+> **Unrouted. Do not order.** The committed `kore.kicad_pcb`, checked with KiCad 10.0.9 with zones refilled, 2026-12-22:
+>
+> - **Unrouted:** no tracks, and at least 499 unconnected items (KiCad stops counting at 499).
+> - **No power copper:** the only pours are three GND planes. Nothing carries VDD_IN, whose eFuse limit is set for about 4 A [E].
+> - **0 shorts,** which means little until the board is routed.
+>
+> `kore.loon` has newer power and decap copper that this board file predates. It isn't ready to order either: the DDR is unrouted and the power rails on In3 are split.
+
 kore v0 is muni's compute module: an RK3588 board, 69.6 × 45 mm, in the Jetson / Turing RK1 pin map. It drops into nogn in place of the RK1. It is the dry run for kore v1 (RK3668); see `../SPEC.md` §12.
+
+**kore is not a replacement for [nogn](../../nogn).** nogn is the robot's brain board: power input, cameras, network and connectors. kore is only the compute module that plugs into nogn's module socket. It doesn't work without a carrier like nogn.
 
 Status, 2026-12-17: **schematic exported (`kore.kicad_sch`, `kore.pdf`), not laid out.**
 - `build.sh` runs with the vcad CLI from ~/Developer/vcad/.frog/worktrees/tang-expr-bump (`VCAD=.../target/release/vcad sh build.sh`).
@@ -21,6 +31,8 @@ Labels: [S] sourced · [E] estimate · [G] guess. Source tags in the code: [5B] 
 | `lib/rk3588_pins.csv` | 1088 balls, parsed by `lib/rk3588_parse.py` from the RK3588 datasheet Rev 1.1, Table 2-1 (HYY mirror on GitHub, industrialtablet/RK3588-POE-SBC); 6 watermark-split rows were fixed by hand: J15/J16, Y22/Y23, V14/V15 |
 | `lib/lpddr5_pins.csv` | Micron MT62F2G32D4DS 315-ball map: Micron Y42M datasheet Fig. 11, parsed by bbox; types cross-checked against the ROCK 5B+ symbol |
 | `lib/nogn_module_pins_74ce4c8.csv` | read-only copy of nogn's contract |
+| `ESCAPE.md` | how the DDR signals leave the chips without deep blind vias (paper check) |
+| `ORDER.md` | whether the DDR signals can be untangled and matched between the chips (paper check: not yet) |
 | `BOM.md`, `STACKUP.md`, `OPEN.md` | BOM with stock, the stackup/fanout note, the open questions |
 | `research/` | the reference reads behind the values (ROCK 5B / 5B+, LPDDR5) |
 
