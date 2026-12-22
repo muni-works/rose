@@ -1,0 +1,55 @@
+== scratch/sq_0_.out
+  TRIP_LOW 3.22 V at 75 us, CP1 10.71 V
+  outputs off for 5 ms: CP1 10.99 V
+  reset for 30 ms: CP1 11.00 V
+  100 ms later: CP1 11.00 V
+  outputs on: CP1 falls to 9.70 V; after 2 ms the gates are at 8.89 and 8.68 V
+  lowest gate from 2 ms on 8.68 V, last under 9 V at 7.1 ms, 9.78 V at 60 ms with CP1 10.87 V
+== scratch/sq_0_tj=-20_pump=50.out
+  TRIP_LOW 3.21 V at 75 us, CP1 9.21 V
+  outputs off for 5 ms: CP1 9.67 V
+  reset for 30 ms: CP1 11.00 V
+  100 ms later: CP1 11.00 V
+  outputs on: CP1 falls to 9.66 V; after 2 ms the gates are at 8.71 and 8.49 V
+  lowest gate from 2 ms on 8.37 V, last under 9 V at 60.0 ms, 8.37 V at 60 ms with CP1 9.53 V
+  FAIL Q1: gate 8.6 V over source with the pack on, needs 9 to 17 (60 ms after switching on again)
+  FAIL Q2: gate 8.6 V over source with the pack on, needs 9 to 17 (60 ms after switching on again)
+  FAIL Q5: gate 8.4 V over source with the pack on, needs 9 to 17 (60 ms after switching on again)
+  FAIL Q6: gate 8.4 V over source with the pack on, needs 9 to 17 (60 ms after switching on again)
+  4 limits failed
+== scratch/sq_0_tj=85_vgr=2.15.out
+  TRIP_LOW 3.23 V at 75 us, CP1 10.70 V
+  outputs off for 5 ms: CP1 10.99 V
+  reset for 30 ms: CP1 11.00 V
+  100 ms later: CP1 11.00 V
+  outputs on: CP1 falls to 9.69 V; after 2 ms the gates are at 9.01 and 8.80 V
+  lowest gate from 2 ms on 8.80 V, last under 9 V at 5.2 ms, 9.92 V at 60 ms with CP1 10.86 V
+== scratch/sq_1_.out
+  TRIP_LOW 3.22 V at 75 us, CP1 10.71 V
+  outputs left on for 15 ms: CP1 -0.68 V
+  outputs off for 5 ms: CP1 0.30 V
+  reset for 30 ms: CP1 5.75 V
+  100 ms later: CP1 11.00 V
+  outputs on: CP1 falls to 9.70 V; after 2 ms the gates are at 8.89 and 8.68 V
+  lowest gate from 2 ms on 8.68 V, last under 9 V at 7.1 ms, 9.78 V at 60 ms with CP1 10.87 V
+== scratch/sq_1_tj=-20_pump=50.out
+  TRIP_LOW 3.21 V at 75 us, CP1 9.21 V
+  outputs left on for 15 ms: CP1 -0.68 V
+  outputs off for 5 ms: CP1 -0.07 V
+  reset for 30 ms: CP1 3.08 V
+  100 ms later: CP1 11.00 V
+  outputs on: CP1 falls to 9.66 V; after 2 ms the gates are at 8.71 and 8.49 V
+  lowest gate from 2 ms on 8.37 V, last under 9 V at 60.0 ms, 8.37 V at 60 ms with CP1 9.53 V
+  FAIL Q1: gate 8.6 V over source with the pack on, needs 9 to 17 (60 ms after switching on again)
+  FAIL Q2: gate 8.6 V over source with the pack on, needs 9 to 17 (60 ms after switching on again)
+  FAIL Q5: gate 8.4 V over source with the pack on, needs 9 to 17 (60 ms after switching on again)
+  FAIL Q6: gate 8.4 V over source with the pack on, needs 9 to 17 (60 ms after switching on again)
+  4 limits failed
+== scratch/sq_1_tj=85_vgr=2.15.out
+  TRIP_LOW 3.23 V at 75 us, CP1 10.70 V
+  outputs left on for 15 ms: CP1 -0.68 V
+  outputs off for 5 ms: CP1 0.30 V
+  reset for 30 ms: CP1 5.75 V
+  100 ms later: CP1 11.00 V
+  outputs on: CP1 falls to 9.69 V; after 2 ms the gates are at 9.01 and 8.80 V
+  lowest gate from 2 ms on 8.80 V, last under 9 V at 5.3 ms, 9.92 V at 60 ms with CP1 10.86 V

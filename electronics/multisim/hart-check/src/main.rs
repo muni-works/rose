@@ -399,6 +399,7 @@ impl Sim {
         for q in &self.low { if q.2 < -0.3 { bad.push(format!("FAIL {}: down to {:.2} V, below -0.3 V for {:.1} us, limit -0.3 (no pin diode in the model)", q.0, q.2, q.3 * 1e6)) } }
         println!("  lowest: {}", self.low.iter().map(|q| format!("{} {:.2} V, {:.1} us below -0.3", q.0, q.2, q.3 * 1e6)).collect::<Vec<_>>().join("; "));
         self.bad.extend(bad);
+        if let Some(q) = self.bjts.iter().find(|q| q.0 == "Q36") { println!("  Q36 emitter over base backwards: at most {:.2} V, limit 5", q.4); }
         println!("  transistors, peak current: {}", self.bjts.iter().filter(|q| q.6 > 0.02).map(|q| format!("{} {:.2} A", q.0, q.6)).collect::<Vec<_>>().join(", "));
         if self.fw.is_some() { println!("  freewheel diode: peak {:.0} A, {:.3} A2s", self.fw_i.0, self.fw_i.1); }
         for c in &self.clamps { if c.4 > 0.3 || c.6 > 0.05 { println!("  {}: peak {:6.1} W, {:.4} J, {:.2} A", c.0, c.4, c.5, c.6); } }
@@ -533,6 +534,32 @@ fn own(o: &Opt, parts: &[loon::Part], vbus: f64, rbus: f64) -> Result<(), String
         for k in 0..6 { let to = if k % 2 == 0 { o.pack - 0.4 } else { 0.0 }; let from = o.pack - 0.4 - to; let t0 = s.t; while s.t < t0 + 10e-3 { let x = ((s.t - t0) / 1e-6).min(1.0); s.b.env().set_value(src, from + (to - from) * x); s.afe(on, true); s.step(if s.t < t0 + 50e-6 { 10e-9 } else { 1e-6 })?; let h = s.v(&hold); lo = lo.min(h); hi = hi.max(h); gm = gm.max(g(&s)); } }
         println!("  P+ stepped 0 to {:.0} V six times, {what}: latch gate {lo:.2} to {hi:.2} V, discharge gate at most {gm:.2} V", o.pack - 0.4); s.latched(want, &format!("after steps on P+, {what}")); s.need(gm < 2.0, format!("the discharge gate jumps to {gm:.1} V when P+ is stepped, {what}"));
     }
+    s.verdict()
+}
+
+/// The self-test in hart's order: both test inputs low, TRIP_LOW read at 75 us, AFE outputs off at 100 us, latch reset, 100 ms, outputs on. low=1 starts with CP1 empty.
+fn seq(o: &Opt, parts: &[loon::Part], empty: bool) -> Result<(), String> {
+    let mut s = build(o, parts);
+    let (rst, test, read) = { let u = s.own.as_ref().ok_or("the netlist has no INA301")?; (u.rst, u.test, u.read.clone().ok_or("no TRIP_N reading")?) };
+    if s.pump.is_none() { return Err("needs pump=".into()) }
+    s.settle(o.pack, true)?;
+    let bolt = s.bolt; s.set(bolt, 1e4);
+    let go = |s: &mut Sim, t: f64, h: f64, on: bool| -> Result<(), String> { let end = s.t + t; while s.t < end { s.afe(on, on); s.step(h)?; } Ok(()) };
+    let cp = |s: &Sim| s.v("#cp") - s.v(&s.u.bat);
+    go(&mut s, 20e-3, 5e-6, true)?; s.reset();
+    for x in test { s.set(x, 50.0); }
+    go(&mut s, 75e-6, 10e-9, true)?; let x = s.v(&read); println!("  TRIP_LOW {x:.2} V at 75 us, CP1 {:.2} V", cp(&s)); s.need(x > 2.5, format!("TRIP_LOW reads {x:.2} V at 75 us"));
+    if empty { go(&mut s, 15e-3, 1e-6, true)?; println!("  outputs left on for 15 ms: CP1 {:.2} V", cp(&s)); } else { go(&mut s, 25e-6, 10e-9, true)?; }
+    go(&mut s, 5e-3, 1e-6, false)?; println!("  outputs off for 5 ms: CP1 {:.2} V", cp(&s)); s.latched(true, "after the test");
+    for x in test { s.set(x, 1e9); } s.set(rst, 3.3); go(&mut s, 30e-3, 2e-6, false)?; s.set(rst, 0.0); s.latched(false, "after the reset"); println!("  reset for 30 ms: CP1 {:.2} V", cp(&s));
+    go(&mut s, 100e-3, 5e-6, false)?; println!("  100 ms later: CP1 {:.2} V", cp(&s));
+    let mut lo = f64::MAX; let end = s.t + 2e-3; while s.t < end { s.afe(true, true); s.step(1e-6)?; lo = lo.min(cp(&s)); }
+    println!("  outputs on: CP1 falls to {lo:.2} V; after 2 ms the gates are at {:.2} and {:.2} V", s.v("CHG_GB") - s.v("B_FUSED"), s.v("DSG_GB") - s.v("PACK_POS"));
+    let gates = |s: &Sim| s.fets.iter().map(|(_, f)| s.v(&f.g) - s.v(&f.s)).fold(f64::MAX, f64::min);
+    let (t0, mut under, mut worst) = (s.t - 2e-3, None::<f64>, f64::MAX);
+    while s.t < t0 + 60e-3 { s.afe(true, true); s.step(5e-6)?; let g = gates(&s); worst = worst.min(g); if g < 9.0 { under = Some(s.t - t0); } }
+    println!("  lowest gate from 2 ms on {worst:.2} V, last under 9 V at {}, {:.2} V at 60 ms with CP1 {:.2} V", under.map_or("never".into(), |x| format!("{:.1} ms", x * 1e3)), gates(&s), cp(&s));
+    s.healthy(o.pack, "60 ms after switching on again");
     s.verdict()
 }
 
@@ -711,12 +738,12 @@ fn main() {
     }
     if o.run == "all" { std::process::exit(all(&a)) }
     println!("{:?}", a);
-    let known = ["hwt", "hwh", "dcl", "afe", "pump", "u10d", "u10a", "vgr", "fetd", "b54", "hwr", "vbus", "cbus", "rbus", "hwf", "hwd", "hwl", "hwp", "fet", "soa1", "soa10", "loon", "board", "run", "r", "l", "cell", "pack", "delay", "tj", "slow", "beta", "rafe", "step", "on", "load", "tvs", "slow_at", "open", "vth", "fw", "extra", "leak", "hv", "trip", "nf", "aq", "acc", "pull", "vfd1", "dv", "dr", "dl", "dn", "lead", "old", "charge", "drop", "up", "dc", "mis", "v33", "q7", "set", "trace", "fault", "vcad"];
+    let known = ["hwt", "hwh", "dcl", "afe", "pump", "low", "u10d", "u10a", "vgr", "fetd", "b54", "hwr", "vbus", "cbus", "rbus", "hwf", "hwd", "hwl", "hwp", "fet", "soa1", "soa10", "loon", "board", "run", "r", "l", "cell", "pack", "delay", "tj", "slow", "beta", "rafe", "step", "on", "load", "tvs", "slow_at", "open", "vth", "fw", "extra", "leak", "hv", "trip", "nf", "aq", "acc", "pull", "vfd1", "dv", "dr", "dl", "dn", "lead", "old", "charge", "drop", "up", "dc", "mis", "v33", "q7", "set", "trace", "fault", "vcad"];
     if let Some(k) = a.keys().find(|k| !known.contains(&k.as_str())) { println!("  FAIL: unknown option {k}"); std::process::exit(1) }
     if let Some(k) = o.set.keys().find(|k| !parts.iter().any(|p| p.refdes == **k) && !(o.run == "lv" && lv::TRIES.contains(&k.as_str()))) { println!("  FAIL: set= names {k}, which is not in the netlist"); std::process::exit(1) }
     let changed: Vec<&String> = a.keys().filter(|k| ["hwt", "hwp", "dcl", "fet", "fetd", "soa1", "soa10", "open", "set", "fw", "extra", "hv", "nf", "pull", "fault", "dn"].contains(&k.as_str())).collect();
     if !changed.is_empty() { println!("  NOT THE BOARD AS DRAWN, changed by {changed:?}") }
-    let r = match o.run.as_str() { "short" => short(&o, &parts), "latch" => latch(&o, &parts), "plug" => plug(&o, &parts), "trip" => trip(&o, &parts), "ramp" => ramp(&o, &parts), "lv" => lv::run(&o, &parts), "hold" => hold(&o, &parts, n("vbus", 50.4), n("cbus", 100.0) * 1e-6, n("rbus", 0.05)), "own" => own(&o, &parts, n("vbus", 0.0), n("rbus", 0.05)), "join" => join(&o, &parts, n("cbus", 4.5) * 1e-6, n("rbus", 0.01)), "clamps" => clamps::run(&parts), "pins" => pins::run(&parts, o.pack, o.max), "parts" => { for p in &parts { println!("{} {} {:?}", p.refdes, p.value, p.pins) } Ok(()) } x => Err(format!("no run {x}")) };
+    let r = match o.run.as_str() { "short" => short(&o, &parts), "latch" => latch(&o, &parts), "plug" => plug(&o, &parts), "trip" => trip(&o, &parts), "ramp" => ramp(&o, &parts), "lv" => lv::run(&o, &parts), "hold" => hold(&o, &parts, n("vbus", 50.4), n("cbus", 100.0) * 1e-6, n("rbus", 0.05)), "own" => own(&o, &parts, n("vbus", 0.0), n("rbus", 0.05)), "seq" => seq(&o, &parts, n("low", 0.0) > 0.0), "join" => join(&o, &parts, n("cbus", 4.5) * 1e-6, n("rbus", 0.01)), "clamps" => clamps::run(&parts), "pins" => pins::run(&parts, o.pack, o.max), "parts" => { for p in &parts { println!("{} {} {:?}", p.refdes, p.value, p.pins) } Ok(()) } x => Err(format!("no run {x}")) };
     if let Err(e) = r { println!("  {}{e}", if e.ends_with("limits failed") { "" } else { "FAIL, the solver gave up, so nothing is shown to be right: " }); std::process::exit(1) }
 }
 
