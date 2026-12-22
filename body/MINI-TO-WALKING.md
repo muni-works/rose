@@ -1,10 +1,10 @@
 # rose mini: what stands between the drawings and a walking robot
 
-**Nothing on the mini body can be made today.** Most of what blocks it is our own redraw, and most of that can start now. State of 2026-12-22, main at `bf5fe61`.
+**Nothing on the mini body can be made today.** Most of what blocks it is our own redraw, and most of that can start now. State of 2026-12-22, main at `bf5fe61`, updated the same day for the pelvis.
 
 - **Every frame part has to be redrawn.** Apart from four holes in the neck flange, no metal part has a screw hole. The thigh frame is drawn as five separate pieces and the shin as three, with gaps between them.
 - **Covers can wait.** The robot can take its first steps without them, and they need the most vcad help.
-- **Until vcad's list of parts with faces out of place is in, no part gets made,** including ones that look fine here.
+- **Everything made with vcad's cuts or joins stays do-not-make,** with or without a warning from vcad. It can export a wrong shape silently. Each file has to be compared with its drawing, and only that exact file counts.
 
 ## Decisions that hold up work
 | Who | Decision | Holds up | Suggested |
@@ -13,17 +13,22 @@
 | Cam | Chest layout, 1 or 2 | torso frame, battery and board mounts, chest cover | 2 |
 | Cam | Shoulder motor, RS02 or RS03 | torso side rails, arms | RS03 if the arm needs it; lymb to advise |
 | Cam | Neck layout | neck flange, chest top | not needed for first steps |
-| Coordinator | First steps without covers, head and arms, with weights in their place? | the order below | yes |
+| Coordinator | First steps without covers, head and arms, with weights in their place? | the order below | **decided: yes.** The weights go where the real parts sit. The computer rides on the torso or beside the robot |
 | Cam | Buy one RS06, one RS02 and one RS00 to measure first? | cutting any metal | yes: nobody has measured a real motor |
+
+## Safety: walk only under an overhead support
+Until the robot is proven to get down safely when its head computer dies, **it walks only under an overhead support that can carry its whole weight.**
+- **The lifting point isn't drawn.** It has to be on the torso frame, for the mini and the full body. It waits for the chest layout.
+- **Never lift the robot by its head.** The neck is made to come apart.
 
 ## The order that gets it walking soonest
 "Us" means the rose worker. Steps 1 to 3 can start now.
 
 | Step | Part | What is wrong | Waits for |
 |---:|---|---|---|
-| 1 | **Pelvis frame** `pelvis-chassis` | motor holes missing, wrong mounting side for the RS06 | us |
-| 1 | **Waist motor bracket** `pelvis-yaw-cap` | the RS02 can't be bolted to it; brake resistors need flat pads on it | us; nerv's resistor part for the pads |
-| 1 | **Hip arms** x2 `cnc-hip-arm` | motor holes missing; the hip-pitch motor has no bolts | us, then a vcad check: this export uses the step that can misplace faces |
+| 1 | **Pelvis frame** `pelvis-chassis` | redrawn as a flat 3/8" plate, see [`PELVIS.md`](loon/mini/PELVIS.md) | review, a measured motor, vcad |
+| 1 | **Waist motor bracket** `pelvis-yaw-cap` | redrawn, now milled; pads for the brake resistors still missing | the same, and nerv's resistor part |
+| 1 | **Hip arms** x2 `cnc-hip-arm` | redrawn; inside corner still to be rounded | the same; no usable STEP file yet |
 | 2 | **Shin frames** x2 | three loose pieces; stops 20 mm below the knee axis, so it can't reach the knee motor; no ankle motor holes | us |
 | 2 | **Ankle yokes** x2, **cranks** x4 | no bearings, pins or holes | us |
 | 2 | **Foot plates** x2 | no ankle pin holes, no sole | us |

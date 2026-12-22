@@ -81,7 +81,7 @@
 ; ---- Joint speed limit ----
 ; SAFETY: the brake that absorbs motor braking energy is sized for joints at or below this speed (its power grows with
 ; speed squared). Enforce it in each motor's drive, not only in the commands. A fall or a person can still push a joint
-; past it: about 13 rad/s (estimated). Both brake channels must then be working. See body/power/POWER.md.
+; past it: about 13 rad/s (estimated). At least two of the three brake channels must then be working, and the worst fall needs all three. See body/power/POWER.md.
 [let JOINT_SPEED_MAX 7.6]   ; rad/s, every joint
 
 ; ---- Hip / leg anchor (pelvis world frame) ----
