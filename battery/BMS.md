@@ -109,7 +109,7 @@ The pack never surprises the bus.
 | average over 60 s too high | `overload` at 27 A | off at 28 A, depends on the load |
 
 - **60 s is provisional:** it has to be at least 1.5 times putting a load down plus sitting, so 21 to 24 s. **Decided: 10 s after the warning both arms are down, load put down or not,** then the robot sits. The gripper may let go if there's nowhere to put it, hand as low as it gets, never over a person. 60 s at 15 A cost about 5 % of the charge.
-- **During the 60 s the pack goes on allowing 23 A for 4 s and 15 A otherwise,** so the robot can sit (nerv: 21 to 23 A at the peak). Only then the limit goes to 0 and the FETs open. If the robot reports that it sits, sooner.
+- **During the first 20 s of it the pack allows, as running averages, 18 A over any 10 s, 23 A over any 4 s and 26 A over 0.3 s.** After that 15 A. rose's simulated worst case: 14.4 A while the arms come down, then 15.3 A while sitting, 24.5 A for 0.2 s if both arms jam. Only then the limit goes to 0 and the FETs open. If the robot reports that it sits, sooner.
 - **For overload no warning can be long enough to sit.** The answer to it is less current, within 3 s.
 
 **No warning possible, off at once:** short circuit; 59 to 77 A for 0.4 s; 71 to 89 A for 0.1 s; a cell under 2.53 V for 0.25 s; a cell over 4.30 V for 2 s; the pack's 5 V or, later, 3.3 V gone; an average of 38 to 45 A over 3 s (so at most 1 s above 38 A); the pack pulled out; a fuse; any broken part in series. **So the robot has to survive a sudden loss of power anyway.**

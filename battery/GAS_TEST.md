@@ -11,7 +11,7 @@
 | | chest pack | head pack |
 |---|---|---|
 | Cells | 12 Molicel P50B, as built in | 3 Lithium Werks APR18650M1B, as built in |
-| Around them | the real case, rose's real openings and skin, a dummy board | skul's real tunnel with its flap and a dummy head board |
+| Around them | the real case (metal walls), rose's real openings and skin, a dummy board | skul's real tunnel with its flap, hart's boards behind their wall, a dummy head board |
 | State | full, 45 °C | full, 48 °C |
 
 - **Set one cell off** with a thin heating foil around it, about 5 to 10 K a minute. Its neighbours stay unheated.
@@ -50,6 +50,24 @@
 
 - **Cheaper order:** the four single cells first. If their flow is far above our plan, the cases change before any get burnt.
 - Our own parts: 6 cases with openings, about 60 cells, heating foils.
+
+## A smaller first step
+
+| | what it shows | what it doesn't | rough cost, a guess |
+|---|---|---|---|
+| **A. Two single cells of each type** in a vessel with a known hole | how much gas, how fast, how hot. So whether our openings are the right size | anything about the case and the next cell | 5,000 to 10,000 dollars |
+| **B. A, and one run with the head pack** | the same, and whether three LFP cells stay at one. The smaller, tamer pack | the chest pack, and whether it was luck | 8,000 to 18,000 dollars |
+| **C. A, and one run with the chest pack** | the case that can hurt most, once | the head pack, and whether it was luck | 10,000 to 20,000 dollars |
+
+**I'd start with A.** It's the number everything else rests on, and it can send us back before a case is built. A single run that fails is a clear no. **A single run that passes is no yes.**
+
+**Without the full test for that pack, these stay forbidden:**
+- walking or working near people, also in a demonstration;
+- charging or leaving a pack in the robot indoors with nobody there;
+- a head with cells beside a face, so no talking to the robot up close;
+- giving, lending or selling it to anybody, or shipping it with the cells built in.
+
+**Still allowed:** the robot on a lab supply or a long cable, without cells. Real cells only in the open or behind a fire-proof wall, nobody within 5 m (my proposal), a way to put out what burns around it, and not in a closed room. Passing A, B or C changes nothing in this list.
 
 ## Not at home, not in the workshop
 
