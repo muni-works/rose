@@ -65,6 +65,7 @@ fn afe_defaults() -> HashMap<u16, u8> {
             r.insert(a + i as u16, *x);
         }
     };
+    b(&mut r, 0x9234, &[0x82, 0x29]); // Power Config
     b(&mut r, 0x9304, &[0, 0]); // VCell Mode
     b(&mut r, 0x923F, &[0, 0]); // Shutdown Cell Voltage: off
     b(&mut r, 0x9243, &[1]); // Low V Shutdown Delay, s

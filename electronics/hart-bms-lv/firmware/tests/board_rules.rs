@@ -260,6 +260,19 @@ fn watchdog_setting_lost_while_running_opens_the_fets() {
     }
 }
 
+/// Asleep, the pack chip measures only every 5 s. Only its SLEEP bit may differ from the factory value.
+#[test]
+fn chip_never_sleeps_while_the_firmware_runs() {
+    let r = Rig::new(HEALTHY).boot();
+    assert_eq!(r.sim.dm16(0x9234), 0x2982 & !0x0100);
+
+    let mut r = Rig::new(HEALTHY);
+    r.sim.stuck_dm = Some(0x9234);
+    let mut r = r.boot();
+    r.run(30_000);
+    assert!(!r.sim.fets_on(), "FETs on although the chip may sleep");
+}
+
 /// The head is dark during a trip, so it can only learn the reason after the button has cleared it.
 #[test]
 fn head_is_told_why_after_a_trip() {
