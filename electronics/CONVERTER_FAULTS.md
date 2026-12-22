@@ -18,7 +18,7 @@ One row for every converter and regulator on every board. The question is always
 | `U54` latch 2's 3.3 V (shunt, fed through 20 kΩ) | shorted: 0 V, latch 2 stops. Open: `D94` holds 5.1 V nominal | stays | `D94`, 20 kΩ | latch 2's chips, 5.5 V | covered; `D94`'s highest voltage still to be entered |
 | `U37` 2.5 V reference from 5 V | 5 V | stays | nothing | the parts survive | **gap:** `U38` then trips at about twice the voltage. The lock against arming above 51.8 V and the cut-off of port 5 at 54.8 V are gone, and I found nothing that reports it |
 
-## nogn (`83ec0d64`)
+## nogn (`05c065d0`)
 
 | Converter | Highest on the low side | How long | What stops it | Weakest part there | State |
 |---|---|---|---|---|---|
@@ -26,12 +26,12 @@ One row for every converter and regulator on every board. The question is always
 | `U6` 12 to 5 V | 13.6 V ahead of `U45`; behind it 6.0 V at 1.2 µs, 7.6 V at 5 µs | µs behind `U45`; stays ahead of it | `U45` opens at 5.50 to 5.69 V | 5 V parts, 7 V holds up to 3 µs | **gap:** `U45`'s longest delay isn't in its sheet, bench row 86 |
 | `U7` 12 to 3.3 V, SSD | behind `U46` 4.1 V at 1.2 µs, 6.1 V at 5 µs | µs | `U46` opens at 3.66 to 3.80 V | SSD | **gap:** the same delay |
 | `U8` 5 to 3.3 V | behind `U47` 4.0 V at 1.2 µs, 5.3 V at 5 µs | µs | `U47` opens at 3.66 to 3.80 V | `U12`, 4 V | **gap:** the same delay |
-| `U9` 3.3 to 1.8 V | 3.3 V | stays | nothing | the module's 1.8 V pins | **gap:** limit of those pins, not looked up |
-| `U41` 3.3 to 1.8 V, charging | 3.3 V | stays | nothing; `D45` (4.7 V) doesn't act | chips on `CHG_1V8` | **gap:** their limits, and what charging does then |
-| `U706` 12 to 3.0 V, clock | up to 13.6 V | stays | nothing | the module's `PMIC_BBAT` pin | **not stopped,** and not acceptable (coordinator): feed it from a lower rail, or add a series resistor and a clamp |
-| `U26` 48 to 3.3 V, latch chip | about 5 V (`D37`) | stays | `D37`; `R882` lets about 8 mA through | latch chip, behind `D22` | **gap:** its limit against `D37`'s highest voltage |
-| `U27` pack to 3.3 V, latch chip | about 5 V (`D38`) | stays | `D38`; `R975` lets about 20 mA through | as `U26` | **gap:** as `U26` |
-| `U811` 1.8 to 1.2 V, camera | 1.8 V | stays | nothing | `U810` | **gap:** its limit |
+| `U9` 3.3 to 1.8 V | 3.3 V, up to 3.8 V before `U47` opens | stays | nothing | the module's 1.8 V pins and `U810`, limits not known; the logic chips take 6.5 V | **not stopped.** If the module dies its heartbeat stops, and the robot stops. Acceptance or a cut-off: coordinator |
+| `U41` 3.3 to 1.8 V, charging | 3.3 V | stays | nothing; `D45` (4.7 V) doesn't act | `U34`, `U35`, 6.5 V | covered on paper by nogn: charging stops or goes on as commanded, it can't start or stay on by itself |
+| `U706` 12 to 3.0 V, clock | 21.5 V ahead of `R1076`, at most 5.4 V at the module's pin | stays | `R1076` (10 kΩ) lets at most 1.9 mA through, `D56` clamps | the module's `PMIC_BBAT` pin | **gap:** whether the pin takes 5.4 V needs NVIDIA's sheet |
+| `U26` 48 to 3.3 V, latch chip | 5.6 V at `D37`, about 5.3 V behind the diodes | stays | `D37`; `R882` lets about 8 mA through | `U36` (latch chip), 4.1 V; `U33` 6.5 V, `U28` 7 V | `U36` can die. Its square wave then stops and the head goes off; the temperature cut stays (nogn). **Not accepted by name yet** |
+| `U27` pack to 3.3 V, latch chip | 6.3 V at `D38`, about 5.9 V behind the diodes | stays | `D38`; `R975` lets about 18 mA through | as `U26` | as `U26` |
+| `U811` 1.8 to 1.2 V, camera | 1.8 V | stays | nothing | `U810`, limit not known | **not stopped.** Cameras lost, nothing else depends on it (nogn). Acceptance: coordinator |
 
 ## hart HV (`6e22ffed`, new circuit, not placed yet)
 
@@ -41,11 +41,11 @@ One row for every converter and regulator on every board. The question is always
 | `U9` 5 to 3.3 V | 5 V | stays | nothing | `U3` (RP2350), 3.63 V | **not stopped** |
 | `U6` isolated 5 V | no direct path from input to output | | the transformer inside | `U5`, bus side | **gap:** output with a failed control loop |
 
-## hart LV (`91038cb4`)
+## hart LV (`1f00c039`, new circuit, not placed yet)
 
 | Converter | Highest on the low side | How long | What stops it | Weakest part there | State |
 |---|---|---|---|---|---|
-| `U7` pack to 3.3 V | up to 12.6 V, above 3.63 V after some 20 µs | stays | nothing; `R59` (22 Ω) limits it to about 0.6 A and burns if a chip shorts (about 7 W in an 0805) | `U3` (RP2350), 3.63 V | **not stopped.** Backup overvoltage chip `U2` is supplied from the cells and stays |
+| `U7` pack to 3.3 V | up to 12.6 V ahead of `U8`; 3.58 V behind it (calculated, `U8` at three times TI's typical time) | stays ahead of `U8` | `R59` limits it to 0.4 A, `U8` opens, then both FETs go off | `U3` (RP2350), 3.63 V | **gap:** `U8` can't close again after its start-up test, and `Q18` can open the pack when hot. Both being changed. Bench test |
 | `Q10` pack to the gauge's `REGIN` | up to 12.6 V | stays | nothing | `U1` (`REGIN`), 6 V | **not stopped.** `U2` stays |
 | `U5` charger (not fitted on mini) | not worked out | | | | **gap** |
 
