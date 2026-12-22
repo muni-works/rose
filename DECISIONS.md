@@ -32,7 +32,7 @@ These hold until a line below says otherwise. The safety lead (audit) decides wh
 | 2026-12-22 | **No finger closer than 27 mm to the nod axis,** also when it pushes. A soft cover alone doesn't count there | Coordinator | close to the axis the same torque presses hardest |
 | 2026-12-22 | **A second chip in the head can lock the nod by itself** | Coordinator | one hung program must not keep it moving |
 | 2026-12-22 | **Powered nodding near adults waits for a measured peak force** of 40 N or less, in every run | audit | [#246](https://github.com/muni-works/rose/pull/246) has the test. Parked until the motor exists |
-| 2026-12-22 | **No powered nod with people within reach, on the desk either,** as long as the neck has a gap that closes | audit | the soft cover that was meant to protect it is out |
+| 2026-12-22 | **No powered nod with people within reach, on the desk either,** as long as the neck has a gap that closes | audit | the soft cover that was meant to protect it is out, and a motor that presses slowly gives up to about 58 N, below every cut-off |
 | 2026-12-22 | **On the first robot a whole hand doesn't have to fit between head and chest** | audit | nobody is within reach there. It counts again before people may be |
 | 2026-12-22 | **Parked on paper: nod force, friction ring, balance of the head** | Coordinator | only a measurement moves them now |
 | 2026-12-22 | **No battery cells in a head near people, in the hand or charging indoors** until the full gas test has passed | Coordinator | a failing cell gives off toxic gas |
@@ -42,6 +42,7 @@ These hold until a line below says otherwise. The safety lead (audit) decides wh
 | Date | Decision | Who | Why |
 |---|---|---|---|
 | 2026-12-22 | **Near a head no part of the arm moves faster than 0.1 m/s, and it stops at the first touch.** Both are needed. Until that's shown on a bench, only the 1.5 m distance protects people | Coordinator | speed covers the hit, the stop covers the press |
+| 2026-12-22 | **J1 and J2 run in position mode (CSP) for the first tests, nobody within reach of the arm.** Near a head only operation control mode counts, and only after a bench test shows that the motor limits its own speed there. If it doesn't, the arm doesn't move near a head | audit | in CSP the motor itself limits the speed, but only the other mode can let go after a touch |
 | 2026-12-22 | **In normal use the arm doesn't touch the robot's own head** | Coordinator | a push goes straight to the neck |
 
 ## Safety: power
