@@ -5,3 +5,8 @@
 (rule "bare pads over 50 V"
   (condition "A.Type == 'Pad' && B.Type == 'Pad' && (A.NetClass == 'HV48' || B.NetClass == 'HV48' || A.NetClass == 'HVSIG' || B.NetClass == 'HVSIG')")
   (constraint clearance (min 0.5mm)))
+# Four 0402 capacitors, 50 V, from a slope pin to ground, 33 V at most between their own two pads in one fault. Only those two pads: neighbours keep 0.5 mm.
+# Has to stand after the rule above, KiCad takes the last one that fits. Open until signed by name.
+(rule "own pads of the slope capacitors, 33 V"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.Parent == 'C820' || A.Parent == 'C840' || A.Parent == 'C854' || A.Parent == 'C972')")
+  (constraint clearance (min 0.4mm)))

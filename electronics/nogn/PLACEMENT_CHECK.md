@@ -138,13 +138,19 @@ Agreed with the coordinator on 2026-12-22. The circuits and their pin checks com
 
 **`D64`,** the third clamp, needs another SMC place right beside `D39` and `D47`, about 60 mm² **[E]**, on the same copper.
 
+**`U9` and `U50`,** TPS7A91: 2.5 × 2.5 mm with a thermal pad and six vias each, five 10 µF in 0603. About 15 mm² more than before **[E]**. The two side by side, `C977` at `U50`'s output, `C978` at `U9`'s input.
+
 **Fan and sensor cable:** its own return wire for each sensor, not shared with the fan's ground. Service extension of 300 mm for the light check (skul), plugs keyed, never left in the head. Fine for the sensor lines: both are filtered with 100 nF, so the fan's switching couples in under 10 mV, about 0.5 °C **[E]**. A broken or loose wire reads as "too hot" or "sensor fault" and keeps the head off. **To check with the real cable, fan at every speed.**
 
 **High-voltage clearance, 0.3 mm (coordinator, 2026-12-22):** for every net that can reach 30 V or more in a fault, on outer layers under solder mask. 59 nets in two classes, `HV48` (32, wide tracks) and `HVSIG` (27 small signals: neck wires, `U3`'s and `U32`'s pins). **Bare pads: 0.5 mm,** in `nogn.kicad_dru`, which has to lie beside the board under its name. Bare outer copper: 0.64 mm, measured by a person. Inner layers may go to 0.2 mm with a signed rule. From IPC-2221C table 6-1, second-hand: **somebody has to compare it with the standard before the first order.** The list comes from `nogn.volts.json` and is checked by `shared/rules-check`; `tools/hv_class.ts` is gone.
 
-**Proven in KiCad 10.0.9 (2026-12-22, parked board, vcad's own class blocks taken out):** every net of every class reports a gap 0.02 mm too narrow, the bare pads of both high-voltage classes too. No shorts, no crossings, 163 clearance errors, nobody has signed any:
+**Proven in KiCad 10.0.9 (2026-12-22, parked board, vcad's own class blocks taken out):** every net of every class reports a gap 0.02 mm too narrow, the bare pads of both high-voltage classes too. No shorts, no crossings, 118 clearance errors (163 before the 0603 parts), nobody has signed any:
 - **Old vias too close, to fix in the new placement:** at `Q2`, `C13`, `L1` (0.165 mm), `C19`, `Q1` and `J800`, and between ground and `WB_SW`.
-- **A 0402 can't have 0.5 mm:** its pads are 0.48 mm apart (resistor) and 0.40 mm (capacitor). For every such part on these nets either 0603 or a signed reason. Not decided.
+- **Small parts, decided by the coordinator on 2026-12-22:** the voltage between the part's own two pads in one fault counts, not the one to ground.
+  - **Over 50 V: now 0603.** 21 resistors (`R11`, `R13` to `R18`, `R834`, `R835`, `R838`, `R839`, `R879` to `R881`, `R907`, `R909`, `R965`, `R976`, `R979`, `R1006`, `R1007`) and 8 capacitors for 100 V (`C11`, `C12`, `C15`, `C28`, `C808`, `C881` to `C883`). `C11`, `C12` and `C28` were 50 V. About 75 mm² more **[E]**.
+  - **31 to 50 V: `C820`, `C840`, `C854` and `C972` stay 0402.** 33 V at most, 50 V parts, pads 0.40 mm apart. One rule in `nogn.kicad_dru` for their own two pads only, tried in KiCad 10.0.9: it reaches those four pairs and nothing else. **Open until signed.**
+  - No other small part on these nets has pads too close. Neighbours keep 0.5 mm.
+  - **0603 solves the distance, not the heat.** With 54 V across them: `R838` 0.62 W, `R839` 0.29 W (48 V on a seat wire), `R14` 0.29 W, `R11` 0.21 W, `R16` far more (`U3` dead). They may burn open. For the seat wires that's not decided.
 - **Chips and transistors with closer pads,** each needs its own signed rule: `U3` 0.26 mm, `U4`, `U15`, `U17`, `U18` 0.35, `U19`, `U48`, `U814` 0.2, `U24` 0.26, `U26` 0.15, `U32` 0.2, `Q1`, `Q2` 0.14, `J60` 0.2.
 
 **Plug openings (audit, 2026-12-22, read at `19d277eb`). To fix in the new placement, the audit looks again afterwards:**

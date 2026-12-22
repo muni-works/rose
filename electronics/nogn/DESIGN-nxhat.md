@@ -21,7 +21,7 @@ XT30 ─ 10 A fuse ─ BAT_P ─ 10 mR ─ BATFET ┘   (BQ77915 low side: 1 mR 
 dock VBUS ≤54 V ─ TVS ─ Schottky ┐                                                                              │
 hat VBAT ≤54 V  ─ TVS ─ Schottky ┴─ VWIDE ─ LM5145 (9–58 → 12 V, ~5 A) ─ V12 ─ LM74700 ────────────────────────┘
 VSYS_OR ─ TPS56C215 → +5V_MOD (VDD_IN)   ─ TPS56C215 → +5V (hub, amps, fan, HDMI, mic)
-        ─ TPS56C215 → +3V3_M2 (NVMe)     +5V ─ TPS629210 → +3V3 ─ TLV75801 → 2.09 V ─ TLV75801 → +1V8
+        ─ TPS56C215 → +3V3_M2 (NVMe)     +5V ─ TPS629210 → +3V3 ─ TPS7A91 → 2.15 V ─ TPS7A91 → +1V8
 ```
 
 ### LM5145 (SNVSAI4B, 6–75 V operating, kept)

@@ -6,9 +6,10 @@
 
 | Part | Pin | Use | Max | Sheet | Page |
 |---|---|---|---|---|---|
-| TLV75801 (`U9`, `U50`) | IN, EN | 6.0 V | 6.5 V | TI SBVS351D, October 2023 | 4 |
-| | FB | | 2 V | the same | 4 |
-| | OUT | 5.5 V | the lower of IN + 0.3 V and 6.5 V | the same | 4 |
+| TPS7A91 (`U9`, `U50`) | IN, EN | 6.5 V | 7.0 V | TI SBVS282A, September 2026 | 4 |
+| | FB, NR/SS | | 3.6 V | the same | 4 |
+| | OUT, SS_CTRL | OUT 5.2 V | IN + 0.3 V | the same | 4 |
+| | PG, tied to ground here | | 7.0 V | the same | 4 |
 | TLV6710 (`U42`) | VDD | 36 V | 40 V | TI SNVSAV4B | 4 |
 | | OUTA, OUTB | 25 V | 28 V | the same | 4 |
 | TPS25947 (`U19`, `U43` to `U48`, `U814`) | dVdt, ILM, ITIMER | | "internally limited", no number | TI SLVSFC9C, May 2026 | 7 |
