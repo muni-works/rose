@@ -1,0 +1,13 @@
+; Every fixed solid inside the egg, for tools/packsearch.rs.
+[use fab [egg-cap egg-belly hip-frame]]
+[use internals [hip-servo leg-sweep neck-servo head usb-cable]]
+[root-named [egg-cap] "asa" "egg-cap"]
+[root-named [egg-belly] "asa" "egg-belly"]
+[root-named [hip-frame] "asa" "hip-frame"]
+[root-named [hip-servo 1.0] "asa" "hip-servo-l"]
+[root-named [hip-servo -1.0] "asa" "hip-servo-r"]
+[root-named [leg-sweep 1.0] "asa" "leg-sweep-l"]
+[root-named [leg-sweep -1.0] "asa" "leg-sweep-r"]
+[root-named [neck-servo] "asa" "neck-servo"]
+[root-named [head] "asa" "head"]
+[root-named [usb-cable] "asa" "usb-cable"]

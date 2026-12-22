@@ -1,6 +1,6 @@
 # badj v0.1 specification — recessed matte E-Ink badge (no exterior controls)
 
-Status: Option A locked by Cam & `nerv` (2026-12-20, `nerv` PR #11 frozen). Pending board rename before `.loon` schematic capture. Supersedes v0.1.
+Status: Option A locked by Cam & `nerv` (2026-12-20, `nerv` PR #11 frozen). Board renamed to `badj`; `.loon` schematic capture and routing complete (v0.1, 4-layer).
 
 ## Design
 
@@ -23,7 +23,7 @@ Status: Option A locked by Cam & `nerv` (2026-12-20, `nerv` PR #11 frozen). Pend
 ## Open architectural choice: merge into `nerv` vs. keep `badj` separate
 
 - **Keep `badj` separate (current HAT baseline):** preserves protective black top shield over `nerv`'s 48 V stage, works regardless of `nerv` mounting depth, and stays a clean 4-wire I2C display node (`0x3C`) that can be replaced independently.
-- **Merge into `nerv`:** deletes `STM32G031K8T6`, `AP2112K-3.3`, `J1`, `J2`, and ESD arrays — leaving only `FH12-24S-0.5SH(55)` + SSD1680 boost passives on `nerv`. Only viable if `nerv` sits directly behind the rear shell cutout (panel FPC tail is ~14 mm).
+- **Merge into `nerv`:** deletes `STM32G031K8T6`, `AP2112K-3.3`, `J1`, `J2`, and ESD arrays — leaving only the 24-pin FPC socket + SSD1680 boost passives on `nerv`. Only viable if `nerv` sits directly behind the rear shell cutout (panel FPC tail is ~14 mm).
 
 ## 8-pin interface (signed off by `nerv`, 2026-12-20)
 
@@ -40,11 +40,13 @@ Status: Option A locked by Cam & `nerv` (2026-12-20, `nerv` PR #11 frozen). Pend
 
 ## Mechanical datums (if kept separate)
 
-- Outline: 85.0 × 56.0 mm, 4 mm corner radius, 4 × 2.5 mm key slot on top edge (`STANDARD.md`).
+- Outline: 85.0 × 56.0 mm, 2.0 mm corner radius, no key slot on v0.1.
+- Stackup: 4 layers (`F.Cu`, `In1.Cu`, `In2.Cu`, `B.Cu`), 1.6 mm FR-4, 1 oz copper, matte black solder mask, orange silkscreen, ENIG; min trace/clearance 0.15 mm, via 0.45/0.25 mm (`fab/FAB_README.md`).
 - `H1–H4`: M3, Ø3.2 mm drill, Ø5.2 mm GND pad at `(3.5, 3.5)`, `(81.5, 3.5)`, `(3.5, 52.5)`, `(81.5, 52.5)`.
+- E-Ink panel (`GDEY0213Z98`, 59.2 × 29.2 mm, `F.Cu`): top-left corner at `(1.0, 13.6)`, set by `epd-x`/`epd-y` in `badj.loon`. The display is 11.9 mm left of centre so its 14.3 mm tail can fold around the left edge into `J3`. Leave at least 3 mm of clearance outside the left edge from `y = 20` to `36` for the fold.
 - Standoffs: 15.0 mm M3 (14.0 mm fallback).
 - **B.Cu keepout:** keep clear of tall parts over `nerv` `J1` XT90 (~12 mm), `C7` (10.5 mm), and `J11` RJ45 magjack (~13–14 mm along top edge).
-- `J2` (`TSW-204-07-x-D`, B.Cu) exact pad coordinates (aligned to `H1–H4`, mates with `nerv` `J7`):
+- `J2` (`TSW-104-07-x-D`, B.Cu) exact pad coordinates (aligned to `H1–H4`, mates with `nerv` `J7`):
   - Pin 1 (`GND`): `(73.50, 9.00)`
   - Pin 2 (`STOP_NC`): `(73.50, 11.54)`
   - Pin 3 (`BTN_PWR`): `(76.04, 9.00)`

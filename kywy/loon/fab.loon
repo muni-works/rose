@@ -1,0 +1,312 @@
+; fab.loon -- kywy prototype parts for printing, native Loon (ported from fab.py).
+; Servo interfaces use PLACEHOLDER LX-225 dimensions (see fab/README.md).
+
+[use params [
+  PI DEG2RAD min2 max2
+  FOOT_LEN FOOT_T HEAD_R BILL_R BILL_LEN
+  EGG_OX SEAM_TILT SEAM_Z BODY_RX BODY_RY BODY_RZ
+  SERVO_X SERVO_Y SERVO_SPAN HORN_PCD HORN_HOLE
+  cbox ellipsoid
+]]
+
+[let WALL 2.5]
+[let MAG_D 6.2]
+[let MAG_H 3.2]
+[let PAD_X 60.0]      ; magnet pads, fore and aft of the egg centre
+[let PAD_R 6.0]
+[let PAD_IN 5.0]      ; pad axis to the inner wall, so the pad always runs into the wall
+[let WALL_BITE 1.0]   ; overlap into the wall, so parts join as solids and not on a shared face
+[let LIP_T 1.6]
+[let LIP_H 4.0]
+[let LIP_GAP 0.2]     ; lip to cap wall
+[let FIT 0.4]
+[let HORN_BOSS 8.0]
+
+[let fbox [fn [sx sy sz ax ay az]
+  [translate ax ay az [cbox sx sy sz]]]]
+
+; Centered cylinder along +z, then rotate (x y z deg), then translate.
+[let fcyl [fn [h r ax ay az rx ry rz]
+  [translate ax ay az
+    [rotate rx ry rz
+      [translate 0.0 0.0 [* -0.5 h] [cylinder r h]]]]]]
+
+[let ell-at [fn [rx ry rz ax ay az]
+  [ellipsoid rx ry rz ax ay az]]]
+
+[let seam-point [fn [x]
+  [- SEAM_Z [* x [tan [* SEAM_TILT DEG2RAD]]]]]]
+
+[let half-up [fn []
+  [pipe [cbox 600.0 600.0 600.0]
+    [translate 0.0 0.0 300.0]
+    [rotate 0.0 SEAM_TILT 0.0]
+    [translate 0.0 0.0 SEAM_Z]]]]
+
+[let half-down [fn []
+  [pipe [cbox 600.0 600.0 600.0]
+    [translate 0.0 0.0 -300.0]
+    [rotate 0.0 SEAM_TILT 0.0]
+    [translate 0.0 0.0 SEAM_Z]]]]
+
+[let inner-ell [fn []
+  [ellipsoid [- BODY_RX WALL] [- BODY_RY WALL] [- BODY_RZ WALL] EGG_OX 0.0 0.0]]]
+
+[let egg-shell [fn []
+  [difference [inner-ell] [ellipsoid BODY_RX BODY_RY BODY_RZ EGG_OX 0.0 0.0]]]]
+
+; Ellipsoid offset from the inner wall: + is into the wall, - is into the egg.
+[let wall-ell [fn [d]
+  [ellipsoid [+ [- BODY_RX WALL] d] [+ [- BODY_RY WALL] d] [+ [- BODY_RZ WALL] d] EGG_OX 0.0 0.0]]]
+
+; y of the inner wall at (x, z).
+[let wall-y [fn [x z]
+  [let u [/ [- x EGG_OX] [- BODY_RX WALL]]]
+  [let w [/ z [- BODY_RZ WALL]]]
+  [* [- BODY_RY WALL] [sqrt [- 1.0 [+ [* u u] [* w w]]]]]]]
+
+[let pad-y [fn [x] [- [wall-y x [seam-point x]] PAD_IN]]]
+
+[let pad-post [fn [x sy r h]
+  [fcyl h r x [* sy [pad-y x]] [seam-point x] 0.0 0.0 0.0]]]
+
+[let four-pads [fn [f]
+  [union
+    [f [+ EGG_OX PAD_X] 1.0]
+    [f [+ EGG_OX PAD_X] -1.0]
+    [f [- EGG_OX PAD_X] 1.0]
+    [f [- EGG_OX PAD_X] -1.0]]]]
+
+[let pad-magnets [fn []
+  [four-pads [fn [x sy] [pad-post x sy [* MAG_D 0.5] [* MAG_H 2.0]]]]]]
+
+[let pads [fn [up]
+  [intersection
+    [intersection [four-pads [fn [x sy] [pad-post x sy PAD_R 16.0]]] [wall-ell WALL_BITE]]
+    [if up [half-up] [half-down]]]]]
+
+; Four magnet pads on the cap.
+[let egg-cap [fn []
+  [difference
+    [pad-magnets]
+    [union [intersection [egg-shell] [half-up]] [pads true]]]]]
+
+; Slab parallel to the seam, from z0 to z1 above it.
+[let seam-slab [fn [z0 z1]
+  [pipe [cbox 600.0 600.0 [- z1 z0]]
+    [translate 0.0 0.0 [* 0.5 [+ z0 z1]]]
+    [rotate 0.0 SEAM_TILT 0.0]
+    [translate 0.0 0.0 SEAM_Z]]]]
+
+[let band [fn [d-in d-out z0 z1]
+  [intersection [difference [wall-ell d-in] [wall-ell d-out]] [seam-slab z0 z1]]]]
+
+; Alignment lip: a root fused into the belly wall below the seam, and a tongue standing
+; LIP_H above it. The tongue is notched where the cap's pads come down to the seam.
+[let lip [fn []
+  [let t [- 0.0 LIP_T]]
+  ; Notches run through the seam on purpose: the root refills them below it, and vcad
+  ; returns an empty solid for these cylinders intersected with [half-up].
+  [let notches [four-pads [fn [x sy] [pad-post x sy [+ PAD_R 0.4] 24.0]]]]
+  [union
+    [band t WALL_BITE [- 0.0 LIP_H] 0.0]
+    [difference notches [band t [- 0.0 LIP_GAP] [* -0.5 LIP_H] LIP_H]]]]]
+
+[let leg-hole [fn [sy]
+  [fcyl 60.0 19.0 -4.0 [* sy 34.0] [- 0.0 BODY_RZ] 0.0 0.0 0.0]]]
+
+; Cuts through the belly's back wall. The wall sits at x = -108 to -88 over this height,
+; so the boxes run from x = -115 to -85 to go right through it.
+[let back-cut [fn [w h y z]
+  [fbox 30.0 w h -100.0 y z]]]
+
+; USB-C: 14 x 8 mm passes the largest overmould the USB-C spec allows (12.35 x 6.5).
+; USB_Z is PROVISIONAL: no board has a connector at this height yet, see fab/README.md.
+[let USB_Z -45.0]
+[let usb-slot [fn [] [back-cut 14.0 8.0 0.0 USB_Z]]]
+
+; Six vents, three each side of the USB slot.
+[let vent [fn [y] [back-cut 3.0 10.0 y USB_Z]]]
+
+[let egg-belly [fn []
+  [let m1 [intersection [egg-shell] [half-down]]]
+  [let m2 [union
+    m1
+    [lip]
+    [pads false]]]
+  [let m3 [difference
+    [pad-magnets]
+    [leg-hole 1.0]
+    [leg-hole -1.0]
+    [usb-slot]
+    [vent -25.0]
+    [vent -18.0]
+    [vent -11.0]
+    [vent 11.0]
+    [vent 18.0]
+    [vent 25.0]
+    m2]]
+  m3]]
+
+[let hip-frame [fn []
+  [let plate [fbox 110.0 96.0 4.0 -4.0 0.0 -22.0]]
+  [let pockets [union
+    [fbox [+ SERVO_X [* 2.0 FIT]] [+ SERVO_Y [* 2.0 FIT]] 10.0 -4.0 34.0 -22.0]
+    [fbox [+ SERVO_X [* 2.0 FIT]] [+ SERVO_Y [* 2.0 FIT]] 10.0 -4.0 -34.0 -22.0]]]
+  [let ear-holes [union
+    [fcyl 10.0 1.6 [+ -4.0 [+ [* 0.5 SERVO_X] 4.0]] 34.0 -22.0 0.0 0.0 0.0]
+    [fcyl 10.0 1.6 [+ -4.0 [- 0.0 [+ [* 0.5 SERVO_X] 4.0]]] 34.0 -22.0 0.0 0.0 0.0]
+    [fcyl 10.0 1.6 [+ -4.0 [+ [* 0.5 SERVO_X] 4.0]] -34.0 -22.0 0.0 0.0 0.0]
+    [fcyl 10.0 1.6 [+ -4.0 [- 0.0 [+ [* 0.5 SERVO_X] 4.0]]] -34.0 -22.0 0.0 0.0 0.0]]]
+  [let m [difference pockets ear-holes plate]]
+  [let m2 [union
+    m
+    [fcyl 10.0 4.0 45.0 40.0 -17.0 0.0 0.0 0.0]
+    [fcyl 10.0 4.0 45.0 -40.0 -17.0 0.0 0.0 0.0]
+    [fcyl 10.0 4.0 -53.0 40.0 -17.0 0.0 0.0 0.0]
+    [fcyl 10.0 4.0 -53.0 -40.0 -17.0 0.0 0.0 0.0]]]
+  [difference
+    [fcyl 12.0 1.3 45.0 40.0 -17.0 0.0 0.0 0.0]
+    [fcyl 12.0 1.3 45.0 -40.0 -17.0 0.0 0.0 0.0]
+    [fcyl 12.0 1.3 -53.0 40.0 -17.0 0.0 0.0 0.0]
+    [fcyl 12.0 1.3 -53.0 -40.0 -17.0 0.0 0.0 0.0]
+    m2]]]
+
+; Eight horn screw holes on the HORN_PCD circle.
+[let horn-ring [fn [hole]
+  [union
+    [hole 0.0] [hole 45.0] [hole 90.0] [hole 135.0]
+    [hole 180.0] [hole 225.0] [hole 270.0] [hole 315.0]]]]
+
+[let ring-u [fn [a] [* [* 0.5 HORN_PCD] [cos [* a DEG2RAD]]]]]
+[let ring-v [fn [a] [* [* 0.5 HORN_PCD] [sin [* a DEG2RAD]]]]]
+
+; Ring with its axis along y, centred on (x, y, z); h is the cut length.
+[let horn-ring-y [fn [x y z h]
+  [horn-ring [fn [a]
+    [fcyl h [* 0.5 HORN_HOLE] [+ x [ring-u a]] y [+ z [ring-v a]] 90.0 0.0 0.0]]]]]
+
+; Ring with its axis along z.
+[let horn-ring-z [fn [x y z h]
+  [horn-ring [fn [a]
+    [fcyl h [* 0.5 HORN_HOLE] [+ x [ring-u a]] [+ y [ring-v a]] z 0.0 0.0 0.0]]]]]
+
+[let u-bracket [fn []
+  [let w [+ [+ SERVO_Y [* 2.0 FIT]] 6.0]]
+  [let wc [* w 0.5]]
+  [let m0 [union
+    [fbox 28.0 w 3.0 0.0 0.0 0.0]
+    [fbox 28.0 3.0 36.0 0.0 [+ wc -1.5] 18.0]
+    [fbox 28.0 3.0 36.0 0.0 [- 1.5 wc] 18.0]]]
+  [let cheeks [union
+    [horn-ring-y 0.0 [+ wc -1.5] 26.0 10.0]
+    [horn-ring-y 0.0 [- 1.5 wc] 26.0 10.0]
+    [fcyl 10.0 [+ [* 0.5 HORN_BOSS] 0.5] 0.0 [+ wc -1.5] 26.0 90.0 0.0 0.0]
+    [fcyl 10.0 [+ [* 0.5 HORN_BOSS] 0.5] 0.0 [- 1.5 wc] 26.0 90.0 0.0 0.0]
+    [horn-ring-z 0.0 0.0 0.0 6.0]
+    [fcyl 6.0 [+ [* 0.5 HORN_BOSS] 0.5] 0.0 0.0 0.0 0.0 0.0 0.0]]]
+  [difference cheeks m0]]]
+
+; Lightening pocket, open on -y (the side away from the horn plate) so it isn't a sealed void.
+[let link-pocket [fn [length]
+  [let y1 [- [* 0.5 [+ SERVO_Y [* 2.0 FIT]]] 2.0]]
+  [let y0 -20.0]
+  [fbox 6.0 [- y1 y0] [- length 16.0] 0.0 [* 0.5 [+ y0 y1]] [* -0.5 length]]]]
+
+[let link [fn [length]
+  [let cradle [difference
+    [fbox [+ [* SERVO_SPAN 0.55] 1.0] [+ SERVO_Y [* 2.0 FIT]] [- [* SERVO_X 0.6] 6.0] 0.0 0.0 3.0]
+    [fbox [* SERVO_SPAN 0.55] [+ [+ SERVO_Y [* 2.0 FIT]] 6.0] [* SERVO_X 0.6] 0.0 0.0 0.0]]]
+  [let spar [fbox 10.0 [+ [+ SERVO_Y [* 2.0 FIT]] 6.0] length 0.0 0.0 [* -0.5 length]]]
+  [let horn [fbox 28.0 3.0 28.0 0.0 [+ [+ [* 0.5 [+ SERVO_Y [* 2.0 FIT]]] 1.5] 0.0] [* -1.0 length]]]
+  [let m [union cradle spar horn]]
+  ; Long enough to go through the spar as well as the plate.
+  [let holes [union
+    [horn-ring-y 0.0 0.0 [* -1.0 length] 40.0]
+    [link-pocket length]]]
+  [difference holes m]]]
+
+; Tapered toe: hull of two spheres. Unions of overlapping cones left open edges.
+[let toe-seg [fn [ang ln]
+  [let a [* ang DEG2RAD]]
+  [hull
+    [translate 0.0 0.0 [* 0.5 FOOT_T] [sphere [+ [* 0.5 FOOT_T] 2.0]]]
+    [translate [* ln [cos a]] [* ln [sin a]] [* 0.5 FOOT_T] [sphere [+ [* 0.5 FOOT_T] 1.0]]]]]]
+
+[let foot [fn []
+  [let m0 [fcyl FOOT_T 9.0 0.0 0.0 [* 0.5 FOOT_T] 0.0 0.0 0.0]]
+  [let m1 [union
+    m0
+    [toe-seg -30.0 [* FOOT_LEN 0.75]]
+    [toe-seg 0.0 [* FOOT_LEN 0.75]]
+    [toe-seg 30.0 [* FOOT_LEN 0.75]]
+    [toe-seg 180.0 [* FOOT_LEN 0.3]]]]
+  [let m2 [difference [fbox 400.0 400.0 50.0 0.0 0.0 -25.0] m1]]
+  [let m3 [union m2 [fbox 24.0 4.0 26.0 0.0 0.0 [+ FOOT_T 13.0]]]]
+  [difference [horn-ring-y 0.0 0.0 [+ FOOT_T 16.0] 10.0] m3]]]
+
+[let head-part [fn [front]
+  [let rx [* HEAD_R 1.1]]
+  [let ry [* HEAD_R 0.95]]
+  [let rz [* HEAD_R 0.92]]
+  [let shell [difference
+    [ellipsoid [- rx 2.0] [- ry 2.0] [- rz 2.0] 0.0 0.0 0.0]
+    [ellipsoid rx ry rz 0.0 0.0 0.0]]]
+  [let half [fbox 200.0 200.0 200.0 [if front 100.0 -100.0] 0.0 0.0]]
+  [let m0 [intersection shell half]]
+  [if front
+    [difference
+      [fcyl 8.0 7.2 20.0 30.0 9.0 90.0 0.0 0.0]
+      [fcyl 8.0 7.2 20.0 -30.0 9.0 90.0 0.0 0.0]
+      [fcyl 20.0 [+ BILL_R 0.3] [* HEAD_R 0.9] 0.0 -4.0 0.0 65.0 0.0]
+      m0]
+    [difference
+      [fcyl 10.0 9.0 0.0 0.0 [* -1.0 rz] 0.0 0.0 0.0]
+      m0]]]]
+
+[let bill-pts [fn [i]
+  [let t [/ [* 1.0 i] 10.0]]
+  [let a [* [+ -25.0 [* -10.0 t]] DEG2RAD]]
+  #[[* BILL_LEN t [cos a]] 0.0 [* BILL_LEN t [sin a]]]]]
+
+[let bill-seg [fn [i]
+  [let p0 [bill-pts i]]
+  [let p1 [bill-pts [+ i 1.0]]]
+  [let x0 [nth p0 0]]
+  [let z0 [nth p0 2]]
+  [let x1 [nth p1 0]]
+  [let z1 [nth p1 2]]
+  [let r0 [* BILL_R [- 1.0 [* 0.55 [/ [* 1.0 i] 10.0]]]]
+  [let r1 [* BILL_R [- 1.0 [* 0.55 [/ [* 1.0 [+ i 1.0]] 10.0]]]]
+  [hull
+    [translate x0 0.0 z0 [sphere r0]]
+    [translate x1 0.0 z1 [sphere r1]]]]]]]
+
+[let bill [fn []
+  [let m0 [union
+    [bill-seg 0]
+    [bill-seg 1]
+    [bill-seg 2]
+    [bill-seg 3]
+    [bill-seg 4]
+    [bill-seg 5]
+    [bill-seg 6]
+    [bill-seg 7]
+    [bill-seg 8]
+    [bill-seg 9]]]
+  [let m1 [union m0
+    [pipe [cylinder BILL_R 10.0]
+      [rotate 0.0 -115.0 0.0]]]]
+  [difference
+    [fcyl 12.0 2.8 -4.0 0.0 2.0 0.0 65.0 0.0]
+    m1]]]
+
+[let eye [fn []
+  [union
+    [fcyl 4.0 7.0 0.0 0.0 2.0 0.0 0.0 0.0]
+    [translate 0.0 0.0 4.0 [ellipsoid 7.0 7.0 2.8 0.0 0.0 0.0]]]]]
+
+[let link-thigh [fn [] [link 48.0]]]
+[let link-shin [fn [] [link 46.0]]]
+[let head-front [fn [] [head-part true]]]
+[let head-back [fn [] [head-part false]]]

@@ -1,0 +1,3 @@
+; kywy.loon -- standing kywy model (today's look).
+[use model [scene-stand]]
+[scene-stand]

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" font-family="monospace">
+  <rect width="900" height="460" fill="#f3eee4"/>
+  <text x="30" y="36" font-size="18" font-weight="bold" fill="#1a140e">one board, two hats</text>
+  <text x="30" y="56" font-size="10" fill="#5c5043">nerv runs every joint. the hat is optional: base = no hat (USB to a computer), pro = CM hat, max = NX hat.</text>
+
+  <g fill="#e8e1d2" stroke="#1a140e" stroke-width="1.4">
+    <rect x="60" y="80" width="330" height="90" rx="10"/>
+    <rect x="510" y="80" width="330" height="90" rx="10"/>
+    <rect x="60" y="210" width="780" height="90" rx="10" stroke="#ff6a00"/>
+  </g>
+
+  <g fill="#1a140e" font-size="14" font-weight="bold" text-anchor="middle">
+    <text x="225" y="106">nerv pro = + CM hat</text>
+    <text x="675" y="106">nerv max = + NX hat</text>
+    <text x="450" y="236">nerv base = nerv, commanded over USB</text>
+  </g>
+  <g fill="#5c5043" font-size="10" text-anchor="middle">
+    <text x="225" y="126">socket: 2x 100-pin (CM4/CM5 footprint)</text>
+    <text x="225" y="140">Raspberry Pi CM5, CM4-footprint Rockchip modules</text>
+    <text x="675" y="126">socket: 260-pin SO-DIMM (Jetson footprint)</text>
+    <text x="675" y="140">Orin Nano/NX, RK3588 modules (Turing RK1, Radxa NX5)</text>
+    <text x="450" y="258">7–58 V in (2S to 12S: one wide-input power path, current set by stuffing)</text>
+    <text x="450" y="272">H723 realtime · servo bus (TTL) · CAN-FD · USB-C · e-stop · IMU</text>
+  </g>
+
+  <g stroke="#8a7a64" stroke-width="1.2" fill="none" marker-end="url(#a)">
+    <path d="M225 170 L225 210"/>
+    <path d="M675 170 L675 210"/>
+  </g>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#8a7a64"/>
+    </marker>
+  </defs>
+  <text x="450" y="190" font-size="9" fill="#8a7a64" text-anchor="middle">hat plugs onto nerv: power, USB/Ethernet, UART, SPI, sync</text>
+
+  <g font-size="14" font-weight="bold">
+    <text x="60" y="350" fill="#ff6a00">kywy</text>
+    <text x="260" y="350" fill="#1a140e">lymb arm</text>
+    <text x="460" y="350" fill="#1a140e">frog</text>
+    <text x="660" y="350" fill="#1a140e">rose</text>
+  </g>
+  <g font-size="10" fill="#5c5043">
+    <text x="60" y="370">1 nerv pro</text>
+    <text x="260" y="370">1 nerv base + laptop</text>
+    <text x="460" y="370">1 nerv pro + 1 base</text>
+    <text x="660" y="370">1 nerv max + 4 base</text>
+  </g>
+  <text x="30" y="430" font-size="9" fill="#8a7a64">diagram, proposal. module fit to be checked pin by pin before layout.</text>
+</svg>

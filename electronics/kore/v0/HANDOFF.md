@@ -1,6 +1,6 @@
 # kore v0 routing handoff (2026-12-18)
 
-Branch `claude/kore-v0-8e0d1a`, not pushed. Last code commit: 3a5ef3b (decap vias on ball positions).
+Branch `claude/kore-v0-8e0d1a` is merged to main (#25). Updated 2026-12-22 for the vcad-main reroute; see "DRC" below.
 
 ## Regenerate the board
 ```bash
@@ -8,15 +8,16 @@ cd electronics/kore/v0
 ./build.sh          # gen_kore.py -> kore.loon (OVERWRITES the whole loon)
 python3 place.py    # placement block (decaps under BGAs: decap_plan)
 python3 fanout.py   # ball vias, rail regions, web links, decap vias
+cargo run --release --manifest-path tools/decap-vias/Cargo.toml -- kore.loon <board>.kicad_pcb --write   # fix decap vias; board = any vcad export of this placement
 ```
-Always run place.py then fanout.py after build.sh.
+Always run place.py, fanout.py and then decap-vias after build.sh. fanout.py on its own puts power shorts back into the Loon.
 
 ## Route DDR
 Two binaries:
 - **Old local one:** `~/Developer/vcad/.frog/worktrees/tang-expr-bump/target/release/vcad`. Its escape covers ALL signal nets, so non-DDR stubs block the DDR. Don't use it for DDR.
-- **Current one, on mew:** `mew:~/fanout/target/release/vcad`, built from vcad branch `claude/sweet-cannon-e07c59` (commit 22c1d86b6, PR muni-works/vcad#1299) with `cargo build --release`.
+- **Current one, on mew:** `mew:~/fanout/main-builds/vcad-510680c3`, a read-only build of vcad main at 510680c3d. Don't use `~/fanout/target-main`: other builds have overwritten it. Main has the BGA fanout (#1299) and the escape field-flow weighting (#1316, squash 800e9b0d1). Main does **not** have paired escape (a net leaves the SoC and the DRAM on the same layer). That is in vcad#1313 (`claude/router-regime-pr`), and kore needs it: see "D0 drop" below. An earlier version of this file wrongly said #1313 was not needed. The older `~/fanout/target/release/vcad` (sweet-cannon 22c1d86b6) and `~/fanout/vcad-lg` (5f7ef373d) are pre-fix.
   - `--only` also limits `--escape` to those nets, and `--fanout fanout.json` lays the ball fanout from a spec.
-  - The vcad-fanout session (local_38791df5) ran these on mew and copied the boards and logs back to its scratchpad, `/private/tmp/claude-501/s/101692268066/scratchpad/`. I never ran mew myself, so I don't know its exact launch and fetch commands. Ask that session or check vcad PR #1299.
+  - Inputs and launch: `~/fanout/run_main_bench.sh` on mew. It routes `kore_lean.nofan.loon` (the committed kore.loon minus the 2918 fanout.py lines) with `fanout.json` in `~/fanout/boards/kore/electronics/kore/v0/`.
 
 Flags:
 ```
@@ -37,6 +38,54 @@ Renders: `kicad-cli pcb export svg -l "F.Cu,In2.Cu,In5.Cu,Edge.Cuts" --mode-sing
 | ddr-full-4-rs | edge decaps | Rust, DDR-only escape | **16.2%** (fast 13.5%) | 0 |
 | ddr-fast-5-rs-decap | ae3f5cb decaps | Rust | 10.8% | 25 (In8 took 5, was 27) |
 
+## D0 drop on vcad main (2026-12-22)
+Full lean D0 route, same inputs and flags:
+
+| build | routed | unrouted nets |
+|---|---|---|
+| Dec 18 binary, probably 5f7ef373d, Dec 18 | 37.8% | 56 |
+| same binary, Dec 22 on a loaded machine | 31.1% | 60 |
+| main 510680c3d (two runs, same result) | 28.4% | 60 |
+| main 510680c3d + paired escape (2226c96e) only | 35.1% | 57 |
+
+**These numbers depend on machine load.** By default the router stops rip-up passes on a wall clock, and every run above was cut short by it. So 37.8 to 28.4 is not a safe before/after, and the 2.7 points between 35.1 and 37.8 may be nothing. Compare builds with `VCAD_ROUTE_NO_DEADLINES=1` only (`mew:~/fanout/kore-d0-repro/repro-det.sh`); those runs are in progress.
+
+What is certain: vcad main never got the paired-escape commit, so the SoC and DRAM fields pick layers separately (the first second of the log shows it). It probably explains a real part of the drop. Don't judge builds on `--fast`; it ranks them the other way round.
+
+## DRC (2026-12-22)
+Always run DRC with `kore.kicad_pro` and `kore.kicad_dru` beside the board, under the same base name. The old 2419 report was run without them, so KiCad used its defaults.
+
+| report | board | violations |
+|---|---|---|
+| `drc.rpt` | committed `kore.kicad_pcb` (before the fanout) | 430 (199 are missing footprint libraries in the docker image) |
+| `drc_routed_d0.rpt` | lean D0 `--fast` route, main 510680c3d + vcad#1330, before the decap fix | 1308 (2370 without #1330) |
+
+Both use kicad-cli 9.0.3 with `--severity-all`. Any 199, and the 499 unconnected, is KiCad's report cap and not a count.
+
+- **Zone overlaps, 1062 to 0:** needs vcad#1330 (open), which merges the pour rects when it writes the KiCad file. The Loon rects don't change.
+- **Microvias, fixed:** 627 single-layer microvias (0.25/0.10) failed the 0.40/0.20 through-via rule. `kore.kicad_dru` gives them their own limits.
+- **Deep blind vias, open:** 670 vias at 0.25/0.10 cross 2, 3, 5 or 6 dielectrics (242 / 191 / 8 / 229). A single 0.10 hole that deep is not a normal laser via, and STACKUP.md assumes through-vias plus at most one laser layer. They stay as errors. Either the stackup becomes stacked microvias (more expensive) or the fanout changes.
+- **Power shorts, fixed in `kore.loon`:** fanout.py's decap copper had six power shorts or crossings (GND to VDDQ_DDR_S0, VDD_CPU_BIG1_S0 and VDD_CPU_LIT_S0; VDD_NPU_S0 to VDDQ_DDR_S0) plus tight clearances. It measured to pad centres only and never compared stubs or vias with each other. `tools/decap-vias` moved 16 of the 354 decap pins. KiCad 10.0.9, zones refilled: 0 `shorting_items` and 0 `tracks_crossing`, on the full Loon and on a D0 `--fast` route.
+- **Clearance errors, 14, from vcad:** the router adds 0.09 mm B.Cu stubs from ball vias that never reach B.Cu, too close to a cap's other pad. None of them is in the Loon. Reported to vcad.
+- **D0B_DQ14 shorts on In2, from vcad:** seen on the old route and gone on the new one, but only because the route changed. The router bug is still open.
+
+### KiCad 10.0.9 baseline (zones filled)
+These counts are from before the decap fix.
+Fleet decision: check with kicad-cli 10.0.9 and `--refill-zones`, on copies only. Don't commit a board saved by 10; 9.0.3 can't open it.
+
+| board | violations | isolated_copper | via_dangling |
+|---|---|---|---|
+| committed `kore.kicad_pcb` | 449 | 0 | 0 |
+| lean D0 full route, main 510680c3d | 1596 | 199 (cap) | 49 |
+| lean D0 `--fast` route with vcad#1330 | 1228 | 34 | 63 |
+
+The 34 isolated islands (1385 mm²):
+- **18 islands, 1341 mm², unfinished routing.** Parts on the same rail sit over them (regulators, inductors, bulk caps), but no via reaches them: these runs route only D0 signals, and the fanout drops power vias only at the SoC and DRAMs. Both VCC_SYSIN pieces on In6 are in this group.
+- **16 islands, 44 mm², vcad's pours.** No pad of their net is over them, so nothing will ever connect them. vcad's rail generator emits leftover patches without checking for a pad. Reported to vcad.
+- **A real board problem underneath:** nine rails share In3 and don't fit as whole planes. After filling, VDDQ is in 18 pieces, VDD_CPU_BIG0 in 16 and VDD_LOGIC in 14. For VDD_CPU_BIG0, the 77 mm² piece under its bulk caps (C86-C89) is separate from the copper at the SoC. Power vias alone won't join them; it needs a different layer split or placement.
+
+**Facts that live only downstream, not in Loon:** the microvia limits (`kore.kicad_dru`; Loon's `EcadRules` has no microvia rule), the fanout spec (`fanout.json` on mew), and the routed DDR copper (board files on mew). `kore.loon` itself is generated by gen_kore.py, place.py and fanout.py.
+
 The ~3290 "trimmed leaf copper" traces are escape stubs of nets that never routed, not lost routing.
 
 ## Via-move state (3a5ef3b)
@@ -56,7 +105,7 @@ The ~3290 "trimmed leaf copper" traces are escape stubs of nets that never route
 
 ## Uncommitted / elsewhere
 - **rose:** nothing is uncommitted.
-- **mew only:** the Rust vcad build.
+- **mew only:** the Rust vcad builds and the route outputs `~/fanout/boards/kore/electronics/kore/v0/ddr_lean_d{0,1}{,_main}.{kicad_pcb,log}`.
 - **vcad-fanout's scratchpad:** ddr_rs / ddr_decap boards and logs.
 - **My scratchpad** (`/private/tmp/claude-501/s/378573558582/scratchpad/`): ddr3.kicad_pcb and kore_decap.kicad_pcb, all reproducible.
 

@@ -1,0 +1,22 @@
+[package]
+name = "frog-sim"
+version = "0.1.0"
+edition = "2021"
+publish = false
+default-run = "frog-sim"
+
+# phyz pinned to a rev on muni-works/phyz main (was a sibling-checkout path dep, which drifted:
+# the local checkout predated phyz's restored `Simulator` API, so `use phyz::Simulator` broke).
+[dependencies]
+phyz = { git = "https://github.com/muni-works/phyz", rev = "089790113c18cbde693acfdaae35e198b9e876fb" }
+phyz-mjcf = { git = "https://github.com/muni-works/phyz", rev = "089790113c18cbde693acfdaae35e198b9e876fb" }
+phyz-contact = { git = "https://github.com/muni-works/phyz", rev = "089790113c18cbde693acfdaae35e198b9e876fb" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[profile.release]
+debug = false
+
+# phyz in debug is too slow for the walk-sim test; optimise dependencies in dev/test builds
+[profile.dev.package."*"]
+opt-level = 3

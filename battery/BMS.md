@@ -13,12 +13,27 @@ The Daly K-series boards stay on the prototype packs until a hart BMS passes the
 
 ## 2. Variants
 
-| variant | packs | cells | FETs | continuous / peak | interface |
+| variant | packs | cells | FETs | trip, 1 s / 100 ms (§4) | interface |
 |---|---|---|---|---|---|
-| hart-bms-hv | pro, max | 12S | 4+4 low-side, back-to-back | 60 A / 150 A for 1 s (max); pro same board, lower fuse | isolated classic CAN 250 kbit/s + AS150U |
-| hart-bms-lv | mini, head | 2–3S | 1+1 | 10 A / 20 A | HDQ/I²C + XT30 (head: nogn rev C pinout) |
+| hart-bms-hv | pro, max | 12S | 4+4 high-side N-channel, back-to-back | pro 60 / 80 A, max 100 / 120 A; same board, pro has fewer FETs and a lower fuse | isolated classic CAN 250 kbit/s + AS150U |
+| hart-bms-lv | head (mini parked, below) | 3S | 1+1 | 10 / 20 A | HDQ/I²C + XT30 (head: nogn rev C pinout) |
 
 Both variants use the same AFE, MCU and firmware, with different build options. The head pack's charger (BQ25713) stays a separate block on hart-bms-lv. It is fitted only on head boards.
+
+**The mini variant is parked (2026-12-22).** It can't work as drawn:
+- **Cell count.** The mini pack is 2S1P (`README.md`, `DESIGN.md`), but hart-bms-lv is wired for 3S and the BQ76952 covers 3–16S (§3). A 2S pack needs a different AFE.
+- **Current.** The mini was meant to peak at 40 A, which is exactly the board's short-circuit trip (80 mV across 2 mΩ). Its 20 A continuous is above the 10 A / 1 s trip.
+
+**Trip levels are not continuous ratings.** Four separate limits apply to pro and max:
+
+| limit | pro | max | source |
+|---|---|---|---|
+| pack, continuous (sealed, +15 K) | 7.3 A | 12.2 A | estimate, `DESIGN.md` §2 |
+| connector (AS150U) | 80 A; 100 A for up to 1 min | same | Amass sheet for the board-mount version, `SOURCES.md` |
+| board copper, design target (not built or tested) | 60 A steady, 150 A peak | 100 A steady, 250 A peak | `electronics/hart-bms-hv/DESIGN.md` |
+| BMS trip, 1 s / 100 ms | 60 / 80 A | 100 / 120 A | §4 |
+
+No published figure covers pulses under 1 min on the cable-mount AS150U, so 120 A for 100 ms on max **needs a bench check**.
 
 ## 3. Block diagram
 
@@ -26,16 +41,17 @@ Both variants use the same AFE, MCU and firmware, with different build options. 
 cells ─┬─ BQ76952 AFE (V/cell, I, 3× NTC, FET drive, balance) ── I²C ── RP2350
        ├─ BQ7718 2nd-level OVP ── blows the 3-terminal chemical fuse (SFH) — no firmware in path
        └─ shunt 0.5 mΩ (hv) / 2 mΩ (lv)
-P− ── CHG FETs ⇄ DSG FETs (back-to-back, common source) ── pack P−
-P+ ── MIDI fuse (pro BF1 100 A / max BF1 125 A, DESIGN.md §3) ── 3-term fuse ── AS150U P+
-precharge: P-FET + 47 Ω/10 W into robot caps, 50 ms, before DSG on
+P− ── shunt ── pack P−
+P+ ── MIDI fuse (pro BF1 100 A / max BF1 125 A, DESIGN.md §3) ── 3-term fuse (lv only) ── CHG FETs ⇄ DSG FETs (high-side, common drain) ── AS150U P+
+precharge: P-FET + 1.5 kΩ into the robot input, 500 ms timeout (proposed), before DSG on
 RP2350 (PIO CAN) ── isolated CAN (ISO1042) ── classic CAN 2.0B 250 kbit/s to nerv ; S3 = first-break sense ; S4 = CAN_GND
 ```
 
 - **AFE:** BQ76952. It covers 3–16S, has a built-in coulomb counter, and drives the CHG/DSG FETs directly, with hardware OV/UV/OC/SC protection that does not depend on the MCU. Short-circuit trip is under 200 µs [TI datasheet class].
-- **Second level:** BQ7718 (OVP-only), driving a Dexerials SFH-class 3-terminal fuse. This blows permanently if the cells overcharge while the AFE and FETs have failed.
+- **Second level (lv):** BQ7718 (OVP-only), driving a Dexerials SFH-class 3-terminal fuse. This blows permanently if the cells overcharge while the AFE and FETs have failed.
+- **Second level (hv):** BQ77216 (OVP-only), which opens the CHG FETs through the AFE. It has no fuse, so it doesn't protect against a failed AFE or a shorted CHG FET. Open: see `electronics/hart-bms-hv/PROTECTION_REVIEW.md`.
 - **MCU:** RP2350, already used in mcu/, so the toolchain and Embassy are shared. It runs CAN, SOC estimation, the regen logic, logging and auth.
-- **FETs (hv):** 8× 80 V, 1.5 mΩ-class TOLL MOSFETs, low-side. Combined R about 0.75 mΩ per direction. At 12 A continuous that is about 0.1 W; at 60 A about 2.7 W, spread across a copper plane.
+- **FETs (hv):** 8× 100 V, 1.5 mΩ-class TOLL MOSFETs, high-side. Combined R about 0.75 mΩ per direction. At 12 A continuous that is about 0.1 W; at 60 A about 2.7 W, spread across a copper plane.
 - **Precharge:** done in the pack, so robot-side hot-swap inrush limiting becomes optional. nerv keeps its own for safety.
 - **Balancing:** passive, through the AFE at 50 mA. Active balancing isn't worth it at 1–2P.
 
@@ -43,10 +59,10 @@ RP2350 (PIO CAN) ── isolated CAN (ISO1042) ── classic CAN 2.0B 250 kbit/
 
 | fault | level 1 (AFE + FW, recoverable) | level 2 (HW, permanent) |
 |---|---|---|
-| cell OV | 4.20 V → CHG off (after a regen warning, §5) | 4.35 V → BQ7718 blows the 3-term fuse |
+| cell OV | 4.20 V → CHG off (after a regen warning, §5) | lv: 4.35 V → BQ7718 blows the 3-term fuse. hv: 4.325 V → BQ77216 opens the CHG FETs through the AFE |
 | cell UV | 3.0 V → DSG off; 2.5 V → ship mode | — |
 | charge OC | 25 A pro / 50 A max for 1 s | MIDI fuse |
-| discharge OC | 60/80 A pro, 100/150 A max (1 s / 100 ms) | MIDI fuse |
+| discharge OC | 60/80 A pro, 100/120 A max (1 s / 100 ms); 120 A needs a bench check on the connector (§2) | MIDI fuse |
 | short | AFE SCD under 200 µs | MIDI fuse |
 | temp, charge | under 0 °C: limit to C/10 (P50B allows −20 °C); under −10 °C: CHG off; over 45 °C: CHG off | — |
 | temp, discharge | over 60 °C: derate; over 70 °C: DSG off | — |
@@ -88,7 +104,7 @@ The pack never surprises the bus.
 - **Auth:** the pack holds an ed25519 key in RP2350 OTP. Robots can verify genuine hart packs, and the robot never refuses to run on an unverified pack (log only).
 - The protocol is documented in this file so firmware sessions can implement it. Encodings: little-endian; V in mV, I in 10 mA signed (+ = discharge), temperature in 0.1 °C.
 
-**lv variant:** the same register map over HDQ (head pack, nogn S2) or I²C (mini). Data is read on demand, with no periodic broadcast. Regen doesn't apply to the head; kywy servos are too small to matter.
+**lv variant:** the same register map over HDQ (head pack, nogn S2) or I²C (mini, parked). Data is read on demand, with no periodic broadcast. Regen doesn't apply to the head; kywy servos are too small to matter.
 
 ## 7. Firmware
 
@@ -136,7 +152,7 @@ Against the Daly (~$40–60 qty 1), the BOM saves about $15–30 per pro/max pac
 | P1 | hart-bms-hv rev A, 5 boards, bench §9.1–3 | protection proven |
 | P2 | rev B on frog/rose protos, §9.4–6 | regen contract proven |
 | P3 | freeze, UN38.3 + UL 2271 submission, Cleveland EOL test adds BMS OTP programming | production |
-| lv | hart-bms-lv after hv rev A (it's the same core); head pack rev C board becomes it | head + mini |
+| lv | hart-bms-lv after hv rev A (it's the same core); head pack rev C board becomes it | head (mini parked, §2) |
 
 ## 12. Open
 

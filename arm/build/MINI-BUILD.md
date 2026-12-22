@@ -3,6 +3,9 @@
 Supersedes MINI-FIRST.md (v9 fork, RS06 shoulder) for the kit-frame mini that's in the shop. Design only:
 nothing ordered, quoted or uploaded. Figures are modelled.
 
+> **Out of date (2026-12-22):** this plan was written for the 6-DOF 220 / 150 mini, retired later on 2026-12-18. The files in
+> `fab-kit/lymb-mini/` are the 5-DOF 175 / 186 arm (V10.9.md, "One mini"). Only the forearm tube length below has been updated to match.
+
 **The arm (rose_fork `ROSE_ARM=lymb-mini`):**
 - 220 / 150 mm links; reach 467 mm from J2 to the chuk flange.
 - 4.66 kg skinned; 0.5 kg claimed payload straight out.
@@ -33,10 +36,10 @@ nothing ordered, quoted or uploaded. Figures are modelled.
 |---|---|---:|---|
 | Knuckle plates (faces, walls, flanges, necks, tongues) | laser 3/16" 6061 | 16 | SCS, from `fab-kit/lymb-mini/*.dxf` |
 | Twin-J2 centre web | laser 1/8" 6061 | 1 | SCS |
-| Forearm tube Ø38.1 × 1.65, L 80.8, 4 tab slots + 4 × Ø4.5 cross-holes | tube laser 6061 | 1 | SCS, from `forearm-tube.step` |
+| Forearm tube Ø38.1 × 1.65, L 84.7, 4 tab slots + 4 × Ø4.5 cross-holes | tube laser 6061 | 1 | **DO NOT MAKE yet:** `forearm-tube.step` has no cross-holes and its tab slots are suspect (vcad export bug, 2026-12-22; see `fab-kit/README.md`). Then SCS |
 | Tool disc | laser 1/8" 5052 | 1 | SCS |
 | Nub | laser 1/2" 6061, then face / chamfer by hand | 1 | SCS |
-| Base, turret, pedestal | laser 1/4" (foot) + 1/8" 6061 | 10 | SCS, from `fab-kit/lymb-mini/` |
+| Base, turret, pedestal | laser 1/4" (foot) + 1/8" 6061 | 10 | SCS, from `fab-kit/lymb-mini/*.dxf` (not the STEPs, several are wrong) |
 | Skin sleeves, turret shell | MJF PA12, dyed, vapour-smoothed | 4 sleeves + turret + desk puck + J7 ring + 2 inserts | MJF service, from `skin-stl/print-kit/lymb-mini/` |
 | J2 drum, cap discs, chuk ring | turned 6061, anodized | per LYMB-SKIN-DFM.md | local shop |
 | Motors | EL05 ×3, RS02 ×3, RS00 ×1 | 7 | RobStride / reseller |

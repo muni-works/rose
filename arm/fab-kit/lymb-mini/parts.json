@@ -8,7 +8,9 @@
    82.5,
    89.3
   ],
-  "flags": []
+  "flags": [
+   "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md"
+  ]
  },
  {
   "part": "j2-wall",
@@ -54,7 +56,9 @@
    82.5,
    82.5
   ],
-  "flags": []
+  "flags": [
+   "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md"
+  ]
  },
  {
   "part": "j4-face",
@@ -76,7 +80,9 @@
    44.1,
    54.3
   ],
-  "flags": []
+  "flags": [
+   "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md"
+  ]
  },
  {
   "part": "upper-neck",
@@ -161,7 +167,9 @@
    38.1,
    84.7
   ],
-  "flags": []
+  "flags": [
+   "DO NOT MAKE: wrong geometry in export - the STEP has no cross-holes, and treat its tab slots as wrong (vcad, 2026-12-22); see ../README.md"
+  ]
  },
  {
   "part": "tool-disc",
@@ -194,7 +202,9 @@
    170.0,
    170.0
   ],
-  "flags": [],
+  "flags": [
+   "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md"
+  ],
   "base": true
  },
  {
@@ -207,6 +217,7 @@
    127.0
   ],
   "flags": [
+   "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md",
    "no B-rep STEP (vcad: cracked boolean) - cut from the DXF"
   ],
   "base": true
@@ -220,7 +231,9 @@
    90.5,
    114.3
   ],
-  "flags": [],
+  "flags": [
+   "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md"
+  ],
   "base": true
  },
  {
@@ -244,7 +257,9 @@
    51.4,
    110.0
   ],
-  "flags": [],
+  "flags": [
+   "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md"
+  ],
   "base": true
  },
  {

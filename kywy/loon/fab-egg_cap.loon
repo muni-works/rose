@@ -1,0 +1,2 @@
+[use fab [egg-cap]]
+[root-named [egg-cap] "asa" "egg_cap"]
