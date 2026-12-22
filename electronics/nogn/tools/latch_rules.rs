@@ -6,11 +6,11 @@ pub const ABSENT: u32 = 1000; // a supply must be gone this long before its retu
 pub const SETTLE: u32 = 300; // ignore "hot" and "fan stopped" this soon after the input supply came back
 
 #[derive(Clone, Copy, Default, Debug)]
-pub struct In { pub v48: bool, pub pack: bool, pub vsys: bool, pub hot: bool, pub low: bool, pub sdreq_n: bool, pub good: bool, pub fan_dead: bool, pub sensor: bool }
+pub struct In { pub v48: bool, pub pack: bool, pub vsys: bool, pub hot: bool, pub low: bool, pub sdreq_n: bool, pub good: bool, pub fan_dead: bool, pub sensor: bool, pub over: bool }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Why { None, Request, Heat, Fan, Empty, Cut, Memory, Switch, Sensor }
-const WHY: [Why; 9] = [Why::None, Why::Request, Why::Heat, Why::Fan, Why::Empty, Why::Cut, Why::Memory, Why::Switch, Why::Sensor];
+pub enum Why { None, Request, Heat, Fan, Empty, Cut, Memory, Switch, Sensor, Over }
+const WHY: [Why; 10] = [Why::None, Why::Request, Why::Heat, Why::Fan, Why::Empty, Why::Cut, Why::Memory, Why::Switch, Why::Sensor, Why::Over];
 
 /// `cuts` counts hardware cuts in a row: heat, fan, or the module's supply lost while RUN is on and a supply is there.
 pub struct Chip { off: bool, pub why: Why, ran: bool, was_good: bool, steady: u32, cuts: u8, gone48: u32, gonep: u32, armed: bool }
@@ -27,7 +27,7 @@ impl Chip {
     /// Good memory is used. Bad memory after a power loss is a fresh start. Bad memory after anything else means latched off.
     pub fn boot(m: [u32; 2], lost_power: bool) -> Self {
         let mut c = Self::new(); let w = m[0];
-        if w == !m[1] && w & 0xFFFF_FE00 == MARK && w >> 3 & 3 < 3 && w >> 5 & 15 < 9 {
+        if w == !m[1] && w & 0xFFFF_FE00 == MARK && w >> 3 & 3 < 3 && w >> 5 & 15 < 10 {
             c.off = w & 1 != 0; c.ran = w & 2 != 0; c.armed = w & 4 != 0; c.cuts = (w >> 3 & 3) as u8; c.why = WHY[(w >> 5 & 15) as usize];
             // reset while the head was running: the power went with it, so it counts as a hardware cut
             if !c.off && c.ran && !lost_power { c.stop(Why::Cut) }
@@ -54,6 +54,9 @@ impl Chip {
         // any of three readings, so one stuck low can't make the chip ignore heat and fan stops
         self.steady = if i.v48 || i.pack || i.vsys { (self.steady + STEP).min(SETTLE) } else { 0 };
         if backp { self.cuts = 0 } // a person pressed the pack's button
+        // over-voltage on V12: no returning supply clears it, only both supplies gone until the memory is lost
+        if i.over { self.stop(Why::Over) }
+        if self.off && self.why == Why::Over { return (false, self.cuts >= 2) }
         if self.off {
             if back48 || backp { self.armed = true } // remembered until it is cool and charged enough
             if self.armed && !i.hot && !i.sensor && !i.low { self.off = false; self.armed = false; self.ran = false; self.why = Why::None }
@@ -96,6 +99,13 @@ pub fn has_voltage(sys_pu_mv: u32, vsys_mv: u32) -> bool { sys_pu_mv * 4 > vsys_
 /// Empty pack: VSYS_OR under 7.3 V, or the module's supply just gone with VSYS_OR under 10.7 V and no 48 V (U23 let go).
 /// The second case stops a weak pack after one try, and doesn't count as a hardware cut.
 pub fn is_low(vsys_mv: u32, v48: bool, just_lost: bool) -> bool { !v48 && (vsys_mv < 7_300 || (just_lost && vsys_mv < 10_700)) }
+
+/// Over-voltage: VSYS_OR over 14.0 V (nothing gets there in normal use: V12 12.3 V, pack 12.6 V). U32 may switch on and off meanwhile, so V12 can dip between readings.
+/// Called once per ms. Three readings within about 0.4 s count. One alone doesn't: hart's pack can overshoot for an instant when it is plugged in.
+pub const OVER_MV: u32 = 14_000;
+#[derive(Default)]
+pub struct Over { s: u32 }
+impl Over { pub fn ms(&mut self, vsys_mv: u32) -> bool { self.s = if vsys_mv > OVER_MV { (self.s + 200).min(600) } else { self.s.saturating_sub(1) }; self.s >= 400 + 1 } }
 
 /// Outputs. `wave` allows RUN_WAVE to toggle: one step per complete pass of the main loop, never a timer, DMA or interrupt.
 /// `en2` drives LATCH_EN2. `hot1` and `hot2` make one switch at a time read "hot".

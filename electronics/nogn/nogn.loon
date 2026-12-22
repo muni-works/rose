@@ -101,7 +101,7 @@
 [r "R870" "47k 1%" "DOCK_PGOOD" "GND"]   ;; 7.5 V -> 2.4 V at the gate
 [part "Q801" "Transistor_FET:BSS138" "FDV301N 48 V missing" "Package_TO_SOT_SMD:SOT-23" #["1" "DOCK_PG_G" "2" "GND" "3" "DOCK_OFF"]]
 [r "R976" "100k" "DOCK_PGOOD" "DOCK_PG_G"]   ;; if U3 shorts, 48 V meets Q801's own gate clamp through 100k, not the module and U37
-[r "R871" "100k" "+1V8" "DOCK_OFF"]
+[r "R871" "22k" "+1V8" "DOCK_OFF"]   ;; not 100k: 10 uA of leakage in Q801 would read as "48 V good" (audit)
 [part "Q1" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V HS" SON8
   #["4" "WB_HO" "5" "VWIDE" "1" "WB_SW" "2" "WB_SW" "3" "WB_SW"]]
 [part "Q2" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V LS" SON8
@@ -117,6 +117,13 @@
 [cfp "C21" "22u 25V" C1210 "V12" "GND"]
 [cfp "C22" "22u 25V" C1210 "V12" "GND"]
 [cfp "C23" "22u 25V" C1210 "V12" "GND"]
+;; Q1 or U3 shorted: 48 V on V12 (audit). 1. D39 clamps, ST DS8598: 17.8-19.6 V at 1 mA, 26 V at 115 A. Then VWIDE sits on D39 and U32 is in its current limit, so it latches off within 0.82 ms.
+;; 2. D40 and D41 lift U32's over-voltage pin when V12 passes 13.8-16.6 V, for faults too weak for the current limit. R977 keeps that pin under its 7 V. D41 keeps V48F's divider out of an empty V12.
+;; 3. U36 sees VSYS_OR over 14 V and keeps the head off until everything was unplugged (tools/latch_rules.rs, Over). Parts on V12 and VSYS_OR still rated under 26 V: see board/DO_NOT_BUILD.md.
+[part "D39" "Device:D_Zener" "SMC30J16A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMC" #["1" "V12" "2" "GND"]]
+[part "D40" "Device:D_Zener" "BZT52C10" D123 #["1" "V12" "2" "OV12_A"]]
+[part "D41" "Device:D" "1N4148W" D123 #["1" "OV12_B" "2" "OV12_A"]]
+[r "R977" "10k 1%" "OV12_B" "SW_OV"]
 [flag "PF3" "VWIDE"]
 [flag "PF4" "V12"]
 
@@ -139,7 +146,7 @@
 [part "U23" "nxhat:TPS3760" "TPS3760A015DYYR" "nxhat:Texas_DYY0014A_SOT-23-THIN-14_4.2x2mm_P0.5mm"
   #["1" "HOLD_VDD" "3" "HOLD_SNS" "6" "SYS_EN" "9" "HOLD_CTR" "8" "GND" "13" "GND"]]
 ;; Supply from SYS_PU, behind Q40 and Q54, not from VSYS_OR: shorted inside, U23 could otherwise hold SYS_EN high past both. Its delay now starts when the latch says run.
-[r "R974" "2.2k" "SYS_PU" "HOLD_VDD"]   ;; TI allows 100 mV/us on VDD: 57 with C851
+[r "R974" "47k" "SYS_PU" "HOLD_VDD"]   ;; U23 shorted: 5.1 V on SYS_EN at 12.6 V, EN pins take 6.5 V (audit). U23 draws 2.6 uA. TI allows 100 mV/us on VDD
 [r "R852" "78.7k 1%" "VSYS_OR" "HOLD_SNS"]
 [r "R853" "7.32k 1%" "HOLD_SNS" "GND"]
 [r "R938" "147k 1%" "+5V" "HOLD_SNS"]
@@ -589,16 +596,16 @@
 ;; OUT may be at most 0.3 V over IN and U26 has no reverse protection (audit). D24 keeps the 48 V net from pulling IN down; D25 discharges
 ;; OUT into IN at the end. D25's hot leakage goes into the divider, 102 uA, so it can't lift OUT.
 [part "D24" "Device:D" "BAV21W, 200 V" D123 #["1" "L48_A" "2" "V48F"]]
-[part "R882" "Device:R" "2.2k 1% 0.25W" "Resistor_SMD:R_1206_3216Metric" #["1" "L48_A" "2" "L48_IN"]]
+[part "R882" "Device:R" "6.8k 1% 0.5W" "Resistor_SMD:R_1206_3216Metric" #["1" "L48_A" "2" "L48_IN"]]
 [cfp "C886" "2.2u 100V X7R" C1210 "L48_IN" "GND"]
 [part "D25" "Device:D_Schottky" "BAT46W, 100 V" D123 #["1" "L48_IN" "2" "L48_OUT"]]
 [r "R883" "23.7k 1%" "L48_OUT" "L48_FB"]
 [r "R884" "11.5k 1%" "L48_FB" "GND"]
 [cfp "C887" "10u 10V X7R" C0805 "L48_OUT" "GND"]
-;; D37, D38: if U26 or U27 shorts through, 48 V or the pack would reach the latch chip and the temperature comparator at once. With R882 and R975 the clamps hold about 5 V;
+;; D37, D38: if U26 or U27 shorts through, 48 V or the pack would reach the latch chip and the temperature comparator at once. With R882 (0.35 W then, passes 4 mA at 36 V) and R975 the clamps hold about 5 V;
 ;; U28 takes 7 V. They sit before D22 and D23, so their leakage doesn't empty C890.
-[part "D37" "Device:D_Zener" "BZT52C4V7" D123 #["1" "L48_OUT" "2" "GND"]]
-[part "D38" "Device:D_Zener" "BZT52C4V7" D123 #["1" "LBAT_OUT" "2" "GND"]]
+[part "D37" "Device:D_Zener" "BZT52C5V1" D123 #["1" "L48_OUT" "2" "GND"]]
+[part "D38" "Device:D_Zener" "BZT52C5V1" D123 #["1" "LBAT_OUT" "2" "GND"]]
 [part "R975" "Device:R" "470R 1% 0.25W" "Resistor_SMD:R_1206_3216Metric" #["1" "VBAT" "2" "LBAT_IN"]]
 ;; U27 TPS70933 (SBVS186), 30 V, about 1 uA, from the pack. EN 1M/680k: 5.1 V at 12.6 V, 6.1 V at 15 V (max 6.5 V).
 [part "U27" "nxhat:TPS709" "TPS70933DBVR" "Package_TO_SOT_SMD:SOT-23-5"
@@ -757,7 +764,7 @@
   #["4" "+3V3" "5" "GND" "33" "GND" "6" "HB_NRST" "24" "HB_SWDIO" "25" "HB_SWCLK" "2" "HB_CLK" "1" "HB_CTX" "32" "HB_CRX" "29" "HB_STBY"
     "18" "HB_RUN" "7" "HB_ESTOP" "8" "HB_TOG" "16" "HB_48V" "17" "HB_VMOD" "26" "HB_COUNT" "15" "HB_LATCH" "28" "HB_LED"]]
 [c "C924" "100n" "+3V3" "GND"]
-[cfp "C925" "2.2u 10V X7R" C0603 "+3V3" "GND"]   ;; +3V3 may take 5 uF more at most, see L5. ST's 4.7 uF is covered by the rail
+[cfp "C925" "4.7u 10V X7R" C0603 "+3V3" "GND"]   ;; close to U37 (ST figure 15). +3V3 may take about 5 uF more, see L5: now used up
 [c "C926" "100n" "HB_NRST" "GND"]
 [part "TP6" "Connector:TestPoint" "SWDIO" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "HB_SWDIO"]]
 [part "TP7" "Connector:TestPoint" "SWCLK" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "HB_SWCLK"]]
@@ -1936,6 +1943,10 @@
 [EcadPlace "R972" -106.00 -318.00 0.0]
 [EcadPlace "R973" -97.00 -318.00 0.0]
 [EcadPlace "R974" -130.00 -330.00 0.0]
+[EcadPlace "D39" -80.00 -330.00 0.0]
+[EcadPlace "D40" -70.00 -330.00 0.0]
+[EcadPlace "D41" -62.00 -330.00 0.0]
+[EcadPlace "R977" -54.00 -330.00 0.0]
 [EcadPlace "R975" -124.00 -330.00 0.0]
 [EcadPlace "R976" -118.00 -330.00 0.0]
 [EcadPlace "D37" -112.00 -330.00 0.0]

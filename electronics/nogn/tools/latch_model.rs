@@ -34,7 +34,7 @@ impl World {
         let dead = self.nofan >= FAN_T;
         let th = |t: f64| if p { Some((t * 10.0) as i16) } else { None };
         let (chip_hot, sensor) = self.heat.step(th(self.temp), if self.open2 { None } else { th(self.temp + self.off2) }, good);
-        let mut i = In { sensor, vsys: p, v48: self.v48, pack: self.pack, hot: chip_hot, /* no supply reads as hot */ low: self.vsys_low && !self.v48, good,
+        let mut i = In { over: false, sensor, vsys: p, v48: self.v48, pack: self.pack, hot: chip_hot, /* no supply reads as hot */ low: self.vsys_low && !self.v48, good,
             sdreq_n: !(self.want_off && self.up > 5.0), fan_dead: dead };
         if let (Some((k, v)), true) = (self.stick, self.t > self.stick_at) { stick(&mut i, k, v) }
         let (run, rep) = self.chip.as_mut().map_or((false, false), |c| c.step(i)); self.report = rep;
@@ -150,6 +150,15 @@ fn main() {
 
     println!("\n## Levels");
     ok("SYS_PU: leakage of 1 V is fine, a FET shorted through 10k is found", !has_voltage(1000, 12_000) && has_voltage(12_000 * 122 / 132, 12_000));
+    { let (mut a, mut b, mut c) = (Over::default(), Over::default(), Over::default());
+        ok("over-voltage: 3 ms steady is enough", !(0..2).any(|_| a.ms(18_000)) && a.ms(18_000));
+        ok("one or two readings from plugging in a pack: no", !(0..2000).any(|t| b.ms(if t % 1000 < 2 { 18_400 } else { 12_600 })));
+        ok("U32 switching on and off, over for 1 ms in every 60: found within 0.3 s", (0..300).any(|t| c.ms(if t % 60 == 0 { 15_000 } else { 11_000 })));
+        let r = In { v48: true, pack: true, vsys: true, sdreq_n: true, good: true, ..In::default() }; let mut c = Chip::new(); for _ in 0..40 { c.step(r); } let was = c.step(r).0; c.step(In { over: true, ..r });
+        let mut any = false; for k in 0..400 { let gone = k % 100 < 40; any |= c.step(In { v48: !gone, pack: !gone, vsys: !gone, ..r }).0 } ok("then off for good, 48 V and pack cycles don't bring it back", was && !any && c.why == Why::Over);
+        let m = c.save(); let mut d = Chip::boot(m, true); let mut any = false; for k in 0..200 { any |= d.step(In { v48: k > 40, vsys: k > 40, ..r }).0 } ok("also after a reset with good memory", !any && d.why == Why::Over);
+        let mut d = Chip::boot([0, 0], true); let mut any = false; for _ in 0..60 { any |= d.step(r).0 } ok("everything unplugged until the memory is gone: starts again", any);
+        let mut c = Chip::new(); c.step(In { over: true, ..r }); ok("over-voltage before the first start: no start", !(0..100).any(|_| c.step(r).0)); }
     ok("weak pack drops out while starting: empty, not a hardware cut", is_low(9_700, false, true) && !is_low(9_700, false, false) && !is_low(9_700, true, true));
 
     println!("\n## Resets and memory");

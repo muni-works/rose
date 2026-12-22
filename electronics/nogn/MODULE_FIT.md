@@ -237,7 +237,7 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
   **Capacitance a pack sees when plugged in:** 67 µF nominal. 23 µF at the lowest (12.6 V, tolerance, temperature, estimate), 81 µF at the highest (nominal plus 20 %, empty).
   1. The 10-way's "plugged in" contact is low (tied to GND in the lead, pulled up on the board). Then the wake current is allowed: 1 kΩ from the 12 to 20 V charge supply, 20 mA at most. 5 V isn't enough through 1 kΩ, so there is no charging from 5 V.
   2. **A valid HDQ reply: full charge within 0.5 s.** An empty pack goes dark after 10 s otherwise.
-  3. No reply within 2 s: off, a 10 kΩ bleed takes the line under 0.5 V for 0.6 s, and the next try starts.
+  3. No reply within 2 s: off, a 10 kΩ bleed empties the line, 0.8 to 1.0 s with the pack's 21.6 µF (hart). 0.6 s after it is under 0.5 V the next try starts, so 1.5 s of pause in all.
   4. **Three tries without a reply: stop and report** "pack doesn't answer". Unplugging or cycling the source starts again. A pack under 2.0 V per cell refuses charge, so then the message is "replace the pack".
   5. Replies stop during charging: off at once, then the same tries. The 10-way pulled: off, nothing.
 

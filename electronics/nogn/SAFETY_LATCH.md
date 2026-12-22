@@ -24,6 +24,7 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 | Shutdown request | `SHUTDOWN_REQ*` low while the module's supply is good | the 48 V or pack rule is met |
 | Too hot, level 2 | sensor above 60 °C | the same, and the sensor is below the restart level |
 | Fan | no speed signal for 45 s while the module is on | the same |
+| Over-voltage | `VSYS_OR` over 14.0 V in three readings within 0.4 s | **never by itself.** Everything unplugged for two minutes, and the board checked |
 | Empty pack | `VSYS_OR` below 7.15 V (`U23`) with no 48 V | the same, and `VSYS_OR` is above 10.3 V. The software then applies its own, higher limit |
 
 **No supply at all, for longer than the memory lasts:** with both 48 V and the pack gone, the latch forgets, after about 13 s at 85 °C and up to a minute or so when cool (calculated, not measured), and the head starts fresh when a supply returns. **This is also how a person clears it: unplug everything, wait two minutes, plug in again.** It clears the count of hardware cuts and report mode too. It can't start a hot head, because the temperature sensor is checked at every start. A gap of over 1 s that is too short for that counts as a normal return of the supply and clears nothing else.
@@ -152,16 +153,18 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 
 | Dead part | Before | Now |
 |---|---|---|
-| `U26` or `U27`, supplies of the latch chip and the comparator | 48 V or 12.6 V on both at once. Both protections gone, state unknown | `R882` 2.2 kΩ and `R975` 470 Ω in front, `D37` and `D38` clamp at about 5 V **[C]**. The comparator takes 7 V. The latch chip is allowed 4.1 V and may die, but the comparator still cuts |
-| `U23`, low-voltage hold | holds `SYS_EN` high from `VSYS_OR`, past `Q40` and `Q54` | its supply comes from `SYS_PU`, behind both switches. With them open it has no voltage to pass on |
+| `U26` or `U27`, supplies of the latch chip and the comparator | 48 V or 12.6 V on both at once. Both protections gone, state unknown | `R882` 6.8 kΩ, 0.5 W, and `R975` 470 Ω in front, `D37` and `D38` clamp at about 5 V **[C]**. The comparator takes 7 V. The latch chip is allowed 4.1 V and may die, but the comparator still cuts |
+| `U23`, low-voltage hold | holds `SYS_EN` high from `VSYS_OR`, past `Q40` and `Q54` | its supply comes from `SYS_PU`, behind both switches, through `R974` 47 kΩ. With them open it has no voltage to pass on, and while running it puts at most 5.1 V on `SYS_EN` |
+| `Q1` or `U3`, 48 V on `V12` | no answer in the netlist. It also reached the pack through `Q15`, a 30 V part (audit) | clamp `D39`; `U32` then latches off on its current limit within 0.82 ms; `D40` into its over-voltage pin for weaker faults; the latch chip keeps the head off for good. Peak about 26 V **[C]**, so `Q15` holds. **Several parts on the rail don't take 26 V yet,** see `board/DO_NOT_BUILD.md` |
 | `U3`, 12 V converter | 48 V on `DOCK_PGOOD`, through `Q801`'s gate to the module and the heartbeat chip | `R976`, 100 kΩ, and the gate's own clamp |
 
 **Known, not changed:**
 
 - `U24` shorted through: the module keeps its supply past both cuts. The latch chip sees and reports it, but can't stop it. The pack and nerv's 48 V are the next level.
 - `U24`'s "good" pin goes straight to the module's `POWER_EN`, `U19`'s to a module input: a dead chip there can kill the module, not the protections.
-- `U12` shorted with a USB-C supply plugged in: up to 20 V on +3V3. That can kill both CAN chips and the heartbeat chip. nerv then sees silence.
-- `U6` shorted: 12.6 V on +5V, and `U8` behind it.
+- `U12` shorted with a USB-C supply plugged in: up to 20 V on +3V3. That can kill both CAN chips and the heartbeat chip. nerv then sees silence and must stop on silence alone.
+- `U6` shorted: 12.6 V on +5V. `U8` takes 17 V, so +3V3 survives, but both CAN chips don't. Silence again.
+- 48 V on the ESTOP wire kills `Q800` and `R837`. nerv's stop doesn't depend on them, and the start test finds a stuck `Q800`.
 
 ## Second sensor, in the latch chip
 
