@@ -9,7 +9,7 @@
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+   "why": "on the brake bus: 56 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
   },
   "HF_A1": {
    "high": 56.1,
@@ -19,7 +19,7 @@
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+   "why": "on the brake bus: 56 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
   },
   "HF_M1": {
    "high": 27,
@@ -39,7 +39,7 @@
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+   "why": "on the brake bus: 56 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
   },
   "HF_M2": {
    "high": 27,
@@ -59,7 +59,7 @@
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+   "why": "on the brake bus: 56 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
   },
   "HF_M3": {
    "high": 27,
@@ -79,7 +79,7 @@
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+   "why": "on the brake bus: 56 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
   },
   "HF_M4": {
    "high": 27,
@@ -101,8 +101,58 @@
    "fault": 3.05,
    "why": "from U20 through 47 ohm"
   },
+  "A_RD": {
+   "high": 58.5,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "bus plus the freewheel diodes"
+  },
+  "A_F": {
+   "high": 57.5,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "between the freewheel diodes"
+  },
+  "A_FM1": {
+   "high": 30,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "half of the divider; lower part open: the bus"
+  },
+  "A_FM": {
+   "high": 2,
+   "fault": 3.8,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 3.8,
+    "worst": "93.6 V on the bus"
+   },
+   "why": "2x 499k over 36k, one shorted: 3.8 V"
+  },
+  "A_OCM": {
+   "high": 3.1,
+   "fault": 3.95,
+   "why": "shutdown net through 1M"
+  },
+  "A_NTM": {
+   "high": 2.93,
+   "fault": 3.8,
+   "why": "NTC wire on the live film: held by the diode to the clamped 2.85 V"
+  },
   "A_D": {
-   "high": 57,
+   "high": 58.5,
    "fault": 93.6,
    "short": {
     "seconds": 0.001,
@@ -122,14 +172,14 @@
    "why": "switch Y open, X on: gate voltage less threshold; X shorted: the bus"
   },
   "A_DM": {
-   "high": 2.8,
-   "fault": 5,
+   "high": 2,
+   "fault": 3.8,
    "short": {
     "seconds": 0.001,
     "lasting": 3.2,
     "worst": "93.6 V on the bus"
    },
-   "why": "bus through 2x 499k over 51k"
+   "why": "bus through 2x 499k over 36k"
   },
   "A_MM": {
    "high": 0.7,
@@ -201,6 +251,11 @@
    "fault": 15.8,
    "why": "comparator output"
   },
+  "A_OCZ": {
+   "high": 6,
+   "fault": 15.8,
+   "why": "behind the latch Zener"
+  },
   "A_OCK": {
    "high": 11.8,
    "fault": 15.8,
@@ -213,8 +268,8 @@
   },
   "A_NTC": {
    "high": 2.93,
-   "fault": 3.05,
-   "why": "monitor supply through 100k"
+   "fault": 56.1,
+   "why": "monitor supply through 100k; wire on the live film: the bus"
   },
   "AX_IN1": {
    "high": 56.1,
@@ -224,7 +279,7 @@
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+   "why": "on the brake bus: 56 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
   },
   "AX_IN": {
    "high": 56.1,
@@ -234,7 +289,7 @@
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+   "why": "on the brake bus: 56 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
   },
   "AX_12": {
    "high": 12.4,
@@ -304,7 +359,7 @@
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+   "why": "on the brake bus: 56 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
   },
   "AY_IN": {
    "high": 56.1,
@@ -314,7 +369,7 @@
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+   "why": "on the brake bus: 56 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
   },
   "AY_12": {
    "high": 12.4,
@@ -376,8 +431,58 @@
    "fault": 15.8,
    "why": "gate"
   },
+  "B_RD": {
+   "high": 58.5,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "bus plus the freewheel diodes"
+  },
+  "B_F": {
+   "high": 57.5,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "between the freewheel diodes"
+  },
+  "B_FM1": {
+   "high": 30,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "half of the divider; lower part open: the bus"
+  },
+  "B_FM": {
+   "high": 2,
+   "fault": 3.8,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 3.8,
+    "worst": "93.6 V on the bus"
+   },
+   "why": "2x 499k over 36k, one shorted: 3.8 V"
+  },
+  "B_OCM": {
+   "high": 3.1,
+   "fault": 3.95,
+   "why": "shutdown net through 1M"
+  },
+  "B_NTM": {
+   "high": 2.93,
+   "fault": 3.8,
+   "why": "NTC wire on the live film: held by the diode to the clamped 2.85 V"
+  },
   "B_D": {
-   "high": 57,
+   "high": 58.5,
    "fault": 93.6,
    "short": {
     "seconds": 0.001,
@@ -397,14 +502,14 @@
    "why": "switch Y open, X on: gate voltage less threshold; X shorted: the bus"
   },
   "B_DM": {
-   "high": 2.8,
-   "fault": 5,
+   "high": 2,
+   "fault": 3.8,
    "short": {
     "seconds": 0.001,
     "lasting": 3.2,
     "worst": "93.6 V on the bus"
    },
-   "why": "bus through 2x 499k over 51k"
+   "why": "bus through 2x 499k over 36k"
   },
   "B_MM": {
    "high": 0.7,
@@ -476,6 +581,11 @@
    "fault": 15.8,
    "why": "comparator output"
   },
+  "B_OCZ": {
+   "high": 6,
+   "fault": 15.8,
+   "why": "behind the latch Zener"
+  },
   "B_OCK": {
    "high": 11.8,
    "fault": 15.8,
@@ -488,8 +598,8 @@
   },
   "B_NTC": {
    "high": 2.93,
-   "fault": 3.05,
-   "why": "monitor supply through 100k"
+   "fault": 56.1,
+   "why": "monitor supply through 100k; wire on the live film: the bus"
   },
   "BX_IN1": {
    "high": 56.1,
@@ -499,7 +609,7 @@
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+   "why": "on the brake bus: 56 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
   },
   "BX_IN": {
    "high": 56.1,
@@ -509,7 +619,7 @@
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+   "why": "on the brake bus: 56 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
   },
   "BX_12": {
    "high": 12.4,
@@ -579,7 +689,7 @@
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+   "why": "on the brake bus: 56 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
   },
   "BY_IN": {
    "high": 56.1,
@@ -589,7 +699,7 @@
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+   "why": "on the brake bus: 56 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
   },
   "BY_12": {
    "high": 12.4,
@@ -669,7 +779,7 @@
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+   "why": "on the brake bus: 56 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
   },
   "M_IN": {
    "high": 56.1,
@@ -679,7 +789,7 @@
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+   "why": "on the brake bus: 56 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
   },
   "+2V85": {
    "high": 2.93,
@@ -747,14 +857,14 @@
    "why": "0.75 to 1 V if the ground of J1 opens and motors return current"
   },
   "BUSM": {
-   "high": 2.8,
-   "fault": 5,
+   "high": 2,
+   "fault": 3.8,
    "short": {
     "seconds": 0.001,
     "lasting": 3.2,
     "worst": "93.6 V on the bus"
    },
-   "why": "bus through 2x 499k over 51k"
+   "why": "bus through 2x 499k over 36k"
   },
   "BRK_S1": {
    "high": 2.6,

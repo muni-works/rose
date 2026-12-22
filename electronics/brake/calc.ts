@@ -22,7 +22,7 @@ const R = 2.35, lo = R * .9, hot = R * 1.1 * 1.11                   // +-10 %; +
 const C = 940e-6, ESR = .0165, none = 1e9
 const four = (x: number) => [x, x + .05, x + .1, x + .15]
 const fall = (P: number, c: number, esr: number, r: number[], on4 = four(onN), off4 = four(offN)) => {
-  const T = 170 / P, x = run({ P, C: c, esr, L: 80e-9, Cb: 7e-6, rb: .057, tau: TAU, del: 1.2e-6, K: KICK, tx: TX, R: r.map(q => q + FET + SH), on: on4, off: off4 }, T, .5e-3, 40e-9)
+  const T = 170 / P, x = run({ P, C: c, esr, L: 80e-9, Cb: 7e-6, rb: .057, tau: TAU, del: 1.2e-6, K: KICK, tx: TX, Lc: 1e-6, R: r.map(q => q + FET + SH), on: on4, off: off4 }, T, .5e-3, 20e-9)
   return `bus at most ${f(x.hi, 1)} V, ports ${f(x.hi + DIODE, 1)} V | resistors ${x.J.map(q => f(q, 0)).join(" and ")} J in ${f(T * 1e3, 0)} ms | ${f(x.kHz, 1)} kHz | capacitors ${f(x.rms, 1)} A rms` }
 const I0q = 2.7 // mA, from part 5
 console.log('2. falls')
@@ -55,11 +55,11 @@ console.log(`   shunt ${f(I * I * SH, 1)} W, short-circuit trip ${f(12.09 * 7.15
 
 // ---- 5. own consumption ----
 const V = 50, blk = { regulator: 25, comparator: 135, reference: (12.09 - 5) / 49.9e3 * 1e6, divider: V / (Rt + Rb) * 1e6, feedback: 12 }
-const one = Object.values(blk).reduce((a, b) => a + b, 0), rest = 2 * (135 + 12) + 3 * V / 1.049 + 25 + 12 + 30 /* test amplifiers are off except during a test */, mcu = 500
+const one = Object.values(blk).reduce((a, b) => a + b, 0), rest = 2 * (135 + 12) + 5 * V / 1.034 + 25 + 12 + 30 /* test amplifiers are off except during a test */, mcu = 500
 const I0 = (4 * one + rest + mcu) / 1e3
 console.log(`5. own consumption at ${V} V: ${f(I0)} mA typical (block ${f(one, 0)} uA, monitor chip assumed ${mcu} uA), ${f(I0 * V, 0)} mW`)
 for (const p of [50.4, 36, 30]) console.log(`   pack ${p} V, ports off: bus about ${f(p - .4 - I0 * 2.35, 1)} V`)
-const Rbl = 1 / (4 / (Rt + Rb) + 3 / 1.049e6)
+const Rbl = 1 / (4 / (Rt + Rb) + 5 / 1.034e6)
 console.log(`   discharge 50 to 10 V by the dividers alone (${f(Rbl / 1e3, 0)} kohm): ${f(Rbl * C * Math.log(5), 0)} s; to 5 V ${f(Rbl * C * Math.log(10), 0)} s`)
 
 // ---- 6. test pulse ----
@@ -73,5 +73,14 @@ for (const v of [50, 24]) { const cold = 1 - 6e-4 * 45, warm = 1 + 6e-4 * 80   /
 { const q = (r: number) => 50 / r * 81e-6; console.log(`   the same test shows an open capacitor: bus sags ${f(q(R * 1.1) / (C * 1.2), 1)} to ${f(q(lo) / (C * .8), 1)} V with both, ${f(q(R * 1.1) / (C * .6), 1)} to ${f(q(lo) / (C * .4), 1)} V with one. Per amp-second: ${f(1 / (C * .8) / 1e3, 2)} at most against ${f(1 / (C * .6) / 1e3, 2)} at least`) }
 const rate = 49.9e3 * 3.3e-9 * .5 / (1e6 * 3.3e-9)
 console.log(`   monitor gone wild on all lines at once: each channel at most about ${f(rate * 100, 1)} % on = ${f(rate * 50 * 50 / R, 0)} W`)
+// ---- 8. short-circuit switch-off: 43 A nominal (39 to 47), filter 1 us, then comparator 0.25 us (TI, typical) and gate of Y 0.25 us (estimate) ----
+{ const h = 1e-9, RC = 1e-6
+  for (const [n, L] of [["at the pads, choke down to 0.33 uH", .35e-6], ["at the pads, choke still at 0.7 uH", .7e-6], ["at the far end of 20 cm of wire", 1.1e-6], ["at the pads WITHOUT a choke", .02e-6]] as [string, number][]) {
+    let i = 0, s = 0, t = 0, trip = -1; while (trip < 0 || t < trip + .5e-6) { t += h; i += (54 - .016 * i) / L * h; s += (i * SH - s) * h / RC; if (trip < 0 && s > .093) trip = t }
+    console.log(`8. hard short ${n}: ${f(i, 0)} A, over after ${f(t * 1e6)} us, ${f(L * i * i / 2 * 1e3, 1)} mJ in the choke, I2t about ${f(i * i * t / 3, 2)} A2s`) }
+  for (const Ls of [1, 2, 3, 5]) { let i = 0, s = 0, m = 0; for (let t = 0; t < 8e-6; t += h) { const di = (56 * Math.min(1, t / 1e-7) - 2.12 * i) / .7e-6; i += di * h; s += (i * SH + Ls * 1e-9 * di - s) * h / RC; m = Math.max(m, s) }
+    console.log(`   switching on into 2.12 ohm, shunt with ${Ls} nH: ${f(m * 1e3, 0)} mV behind the filter, trips at 86 (79 at the lowest)`) } }
+console.log(`   12 V rail with gates switching at 46 kHz: needs a bus of ${f(12.1 + 1 + (.43 + 48e-9 * 46e3 * 1e3) * 4.8, 0)} V or more`)
+console.log(`   U20 driving a shutdown net high: ${f(2.85 * 75 / 1075, 2)} V (on is certain below 0.4 V). NTC wire on 56 V: ${f(2 * 2 * 53 / 100, 1)} mA into the 2.85 V clamp for both channels (15 mA allowed)`)
 // ---- 7. stuck on, if the second switch did not exist ----
 console.log(`7. stuck on at 50.4 V without a second switch: ${f(50.4 ** 2 / R, 0)} W, ${f(50.4 / R, 0)} A out of the pack`)

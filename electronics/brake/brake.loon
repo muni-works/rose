@@ -16,7 +16,7 @@
 [let C0805 "Capacitor_SMD:C_0805_2012Metric"]
 [let C1206 "Capacitor_SMD:C_1206_3216Metric"]
 [let SHUNT "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm"]
-[let Q5B "Package_TO_SOT_SMD:TDSON-8-1"]
+[let Q5B "brake:Texas_Q5B_SON-8_5x6mm"]    ;; TI's own pattern. Drawn by nogn, with its record, copied into lib/ (KiCad's TDSON-8-1 is Infineon's)
 [let C1210 "Capacitor_SMD:C_1210_3225Metric"]
 [let WIRE2 "Connector_Wire:SolderWire-2sqmm_1x02_P7.8mm_D2mm_OD3.9mm_Relief"]
 [let DGN "brake:Texas_DGN0008B_HVSSOP-8-1EP_3x3mm_P0.65mm_EP1.88x1.98mm"]    ;; nogn's land with its record (982b8af3), copied into lib/
@@ -37,7 +37,7 @@
   #["1" "GND" "2" "BRK_BUS"]]
 ;; Two capacitors 16 x 31.5 mm lie end to end in rose's place on the left rail. EACH has its own pair of wires: one open joint then loses
 ;; half of the capacitance, not all of it, and the self-test sees it (the bus sags twice as far).
-;; Limit for the layout and the wires: 100 nH per capacitor from here to its body. Above that the switching rings too far (chatter.ts).
+;; Limit for the layout and the wires: 60 nH per capacitor from here to its body (chatter.ts).
 [part "J8" "Connector_Generic:Conn_01x02" "capacitor 1: 470u 100V 100ZLH470MEFC16X31.5" WIRE2 #["1" "BRK_BUS" "2" "GND"]]
 [part "J9" "Connector_Generic:Conn_01x02" "capacitor 2: 470u 100V 100ZLH470MEFC16X31.5" WIRE2 #["1" "BRK_BUS" "2" "GND"]]
 ;; Fast edges, and damping of the wires to J8 and J9: four strings of 0.22 ohm and two ceramics. The 0.22 ohm are needed: without them the
@@ -68,10 +68,10 @@
     [r [str "R" n 7] "475 1% (sense, bottom 2)" [str id "_S2"] "GND"]
     [rfp [str "R" n 8] "9.1M 1% (hysteresis)" R0603 [str id "_O"] [str id "_S"]]
     [c [str "C" n 2] "100p 50V C0G 5% (3.8 us)" [str id "_S"] "GND"]
-    ;; after each switching this pushes the threshold away by about 4.8 V of bus, fading with 22 us. Without it four deciders, the wires and
+    ;; after each switching this pushes the threshold away by about 3.7 V of bus, fading with 29 us. Without it four deciders, the wires and
     ;; the capacitors' resistance chatter at hundreds of kHz (chatter.ts).
-    [rfp [str "R" n 14] "1M 1% (extra hysteresis after switching)" R0603 [str id "_O"] [str id "_K"]]
-    [c [str "C" n 5] "22p 50V C0G 5% (22 us)" [str id "_K"] [str id "_S"]]
+    [rfp [str "R" n 14] "1.3M 1% (extra hysteresis after switching)" R0603 [str id "_O"] [str id "_K"]]
+    [c [str "C" n 5] "22p 50V C0G 5% (29 us)" [str id "_K"] [str id "_S"]]
     [part [str "U" n 1] "Reference_Voltage:LM4040DBZ-5" "LM4050AIM3-5.0/NOPB (5 V 0.1 %)" "Package_TO_SOT_SMD:SOT-23" #["1" [str id "_REF"] "2" "GND"]]
     [r [str "R" n 9] "49.9k 1% (reference current)" [str id "_12"] [str id "_REF"]]
     ;; self-test: U20 pulls the reference down through C3 for about 80 us. C3 ends the pulse by itself, however long U20 pulls.
@@ -92,27 +92,41 @@
   #[[block [str k "X"] n [str k "_D"] [str k "_M"] "GND"]
     [block [str k "Y"] m [str k "_M"] [str k "_SH"] [str k "_OCL"]]
     ;; resistor off the board: pad 1 = BRK_BUS, pad 2 = switched side
-    [part [str "J" n] "Connector_Generic:Conn_01x02" "resistor wires 2 mm2: 2x TT WDBR1/2-4R7KLW in parallel" "Connector_Wire:SolderWire-2sqmm_1x02_P7.8mm_D2mm_OD3.9mm_Relief" #["1" "BRK_BUS" "2" [str k "_D"]]]
-    [part [str "D" n 5] "Device:D_Schottky_AAK" "FSV20100V 100V 20A (wire inductance)" "Package_TO_SOT_SMD:TO-277A" #["1" [str k "_D"] "2" [str k "_D"] "3" "BRK_BUS"]]
+    [part [str "J" n] "Connector_Generic:Conn_01x02" "resistor wires 2 mm2: 2x TT WDBR1/2-4R7KLW in parallel" "Connector_Wire:SolderWire-2sqmm_1x02_P7.8mm_D2mm_OD3.9mm_Relief" #["1" "BRK_BUS" "2" [str k "_RD"]]]
+    ;; keeps a hard short at the pads under the 400 A of the switches until Y opens. PART OPEN: the maker's curve has to show 0.33 uH at 200 A.
+    [part [str "L" n] "Device:L" "1u powder core, at least 0.33u left at 200A, 6 mm high at most (part open, candidate XAL1060-102)" "Inductor_SMD:L_Coilcraft_XAL1060-XXX" #["1" [str k "_RD"] "2" [str k "_D"]]]
+    ;; freewheel path of choke and wires. Two in series: one shorted diode then doesn't connect the bus straight to the switches. The two 47k
+    ;; share the voltage, so during a test the point between them sits near half the bus. At 0 V or at the bus, one of the two is shorted.
+    [part [str "D" n 5] "Device:D_Schottky_AAK" "FSV20100V 100V 20A (freewheel, 1 of 2)" "Package_TO_SOT_SMD:TO-277A" #["1" [str k "_D"] "2" [str k "_D"] "3" [str k "_F"]]]
+    [part [str "D" n 8] "Device:D_Schottky_AAK" "FSV20100V 100V 20A (freewheel, 2 of 2)" "Package_TO_SOT_SMD:TO-277A" #["1" [str k "_F"] "2" [str k "_F"] "3" "BRK_BUS"]]
+    [rfp [str "R" n 37] "47k 1% (share)" R1206 [str k "_D"] [str k "_F"]]
+    [rfp [str "R" n 38] "47k 1% (share)" R1206 [str k "_F"] "BRK_BUS"]
+    [rfp [str "R" n 39] "499k 1% (1 of 2)" R0805 [str k "_F"] [str k "_FM1"]]
+    [rfp [str "R" n 40] "499k 1% (2 of 2)" R0805 [str k "_FM1"] [str k "_FM"]]
+    [r [str "R" n 41] "36k 1%" [str k "_FM"] "GND"]
+    [c [str "C" n 28] "47p 50V" [str k "_FM"] "GND"]
     [part [str "RS" n] "Device:R_Shunt" "2m 4-term (WSK25122L000FEA)" SHUNT #["1" [str k "_SH"] "4" "GND" "2" [str k "_CSP"] "3" "GND"]]
-    ;; resistor or its wires shorted: above about 43 A switch Y opens within about 1 us and stays open until the board has been without voltage
+    ;; resistor or its wires shorted: above about 43 A switch Y opens after about 1.5 us and stays open until the board has been without voltage
     [r [str "R" n 20] "1k" [str k "_CSP"] [str k "_CS"]]
-    [c [str "C" n 20] "330p 50V C0G (0.3 us)" [str k "_CS"] "GND"]
+    [c [str "C" n 20] "1n 50V C0G (1 us: hides the shunt's own inductance up to 3 nH)" [str k "_CS"] "GND"]
     [r [str "R" n 21] "1M 1% (86 mV)" [str k "Y_12"] [str k "_CR"]]
     [r [str "R" n 22] "7.15k 1%" [str k "_CR"] "GND"]
     [part [str "U" n 5] "brake:TLV1805" "TLV1805DBVR (short circuit)" "Package_TO_SOT_SMD:SOT-23-6"
       #["4" [str k "_CS"] "3" [str k "_CR"] "1" [str k "_OC"] "6" [str k "Y_12"] "2" "GND" "5" "GND"]]
     [c [str "C" n 21] "100n 25V" [str k "Y_12"] "GND"]
     [part [str "D" n 6] "Diode:1N4148WS" "1N4148WS (latch)" "Diode_SMD:D_SOD-323" #["2" [str k "_OC"] "1" [str k "_OCK"]]]
-    [r [str "R" n 23] "68k (latch)" [str k "_OCK"] [str k "_CS"]]
+    ;; Zener in the latch: it can only hold from about 6 V of supply up. TI promises the comparator's output from 3.3 V only (SNOSD50A, tSTART),
+    ;; so a wrong output while the supply rises can't leave the channel dead.
+    [part [str "D" n 9] "Device:D_Zener" "BZT52C6V2 6.2V (no latch while the supply rises)" "Diode_SMD:D_SOD-123" #["1" [str k "_OCK"] "2" [str k "_OCZ"]]]
+    [r [str "R" n 23] "33k (latch)" [str k "_OCZ"] [str k "_CS"]]
     [part [str "Q" n 5] "Transistor_FET:2N7002" "2N7002 (gate of Y off)" "Package_TO_SOT_SMD:SOT-23" #["1" [str k "_OC"] "2" "GND" "3" [str k "Y_G"]]]
     [r [str "R" n 24] "300k" [str k "_OC"] [str k "_OCL"]]
     [r [str "R" n 25] "100k (3.0 V: shutdown pin takes 5.5 V at most)" [str k "_OCL"] "GND"]
-    ;; what U20 sees: drain (bus while off = resistor and wires present) and middle (bus while off = X shorted). 54 V = 2.6 V.
-    ;; Two in series each: one shorted resistor then puts 5 V on U20 at most, never the bus (and through U20 never on nerv's pins).
+    ;; what U20 sees: drain (bus while off = resistor and wires present) and middle (bus while off = X shorted). 54 V = 1.9 V.
+    ;; Two in series each: one shorted resistor then puts 3.8 V on U20 at 56 V. A pin that measures takes 4 V (ST DS13867, table 21, note 3).
     [rfp [str "R" n 26] "499k 1% (1 of 2)" R0805 [str k "_D"] [str k "_DM1"]]
     [rfp [str "R" n 33] "499k 1% (2 of 2)" R0805 [str k "_DM1"] [str k "_DM"]]
-    [r [str "R" n 27] "51k 1%" [str k "_DM"] "GND"]
+    [r [str "R" n 27] "36k 1%" [str k "_DM"] "GND"]
     [c [str "C" n 22] "47p 50V" [str k "_DM"] "GND"]
     [rfp [str "R" n 28] "23.7k 1% (1 of 2, also keeps the middle low)" R0805 [str k "_M"] [str k "_MM1"]]
     [rfp [str "R" n 34] "23.7k 1% (2 of 2)" R0805 [str k "_MM1"] [str k "_MM"]]
@@ -125,7 +139,13 @@
     [r [str "R" n 31] "1k" [str k "_IO"] [str k "_SHM"]]
     [c [str "C" n 25] "100p 50V" [str k "_SHM"] "GND"]
     [r [str "R" n 30] "100k 1% (temperature)" "+2V85" [str k "_NTC"]]
-    [c [str "C" n 24] "100n 50V" [str k "_NTC"] "GND"]]]]
+    ;; the NTC sits beside a live film. If its wire touches it, 50 V stop here: 100k, and the diode into the clamped 2.85 V (0.5 mA)
+    [r [str "R" n 36] "100k 1% (NTC wire on the live film)" [str k "_NTC"] [str k "_NTM"]]
+    [part [str "D" n 7] "Diode:1N4148WS" "1N4148WS (NTC wire on the live film)" "Diode_SMD:D_SOD-323" #["2" [str k "_NTM"] "1" "+2V85"]]
+    [c [str "C" n 24] "100n 50V" [str k "_NTM"] "GND"]
+    ;; U20 only reads the shutdown net of Y, through 1M. Driven high by mistake it reaches 0.21 V there: Y stays on (off is certain from 2.0 V only).
+    [r [str "R" n 35] "1M 1% (U20 can't shut Y down)" [str k "_OCL"] [str k "_OCM"]]
+    [c [str "C" n 27] "1n 50V" [str k "_OCM"] "GND"]]]]
 [channel "A" 3 4]
 [channel "B" 5 6]
 ;; 100k NTC on the metal beside each channel's resistors. GH-3: nerv uses GH-4, 8 and 11.
@@ -144,17 +164,17 @@
 [part "D1" "Reference_Voltage:LM4040DBZ-3" "LM4040CIM3-3.0/NOPB (clamp, 15 mA)" "Package_TO_SOT_SMD:SOT-23" #["1" "+2V85" "2" "GND"]]
 [part "U20" "MCU_ST_STM32C0:STM32C031K6Tx" "STM32C031K6T6" "Package_QFP:LQFP-32_7x7mm_P0.8mm"
   #["4" "+2V85" "5" "GND" "6" "NRST"
-    "7" "S1M" "8" "S2M" "9" "SGM" "10" "A_SHM" "11" "B_SHM" "12" "BUSM" "13" "A_DM" "14" "B_DM" "15" "A_MM" "16" "B_MM" "17" "A_NTC" "18" "B_NTC"
-    "19" "A_OCL" "20" "AMP_ON" "21" "B_OCL" "24" "SWDIO" "25" "SWCLK"
+    "7" "S1M" "8" "S2M" "9" "SGM" "10" "A_SHM" "11" "B_SHM" "12" "BUSM" "13" "A_DM" "14" "B_DM" "15" "A_MM" "16" "B_MM" "17" "A_NTM" "18" "B_NTM"
+    "19" "A_OCM" "20" "AMP_ON" "21" "B_OCM" "22" "A_FM" "23" "B_FM" "24" "SWDIO" "25" "SWCLK"
     "27" "AX_T" "28" "AY_T" "29" "BX_T" "30" "BY_T"
     "31" "TEST_M" "32" "STAT_M" "1" "OK_M"]]
 [c "C13" "100n 50V" "+2V85" "GND"]
 [c "C14" "100n 50V" "NRST" "GND"]
 [rfp "R5" "499k 1% (1 of 2)" R0805 "BRK_BUS" "BUSM1"]
 [rfp "R19" "499k 1% (2 of 2)" R0805 "BUSM1" "BUSM"]
-[r "R6" "51k 1%" "BUSM" "GND"]
+[r "R6" "36k 1%" "BUSM" "GND"]
 [c "C15" "1n 50V (fast enough to see the bus sag during a test)" "BUSM" "GND"]
-[r "R11" "47" "AMP_ON" "VAMP"]
+[r "R11" "10" "AMP_ON" "VAMP"]
 [c "C17" "100n 50V" "VAMP" "GND"]
 
 ;; ==== signals to nerv, pin for pin its J18 ====

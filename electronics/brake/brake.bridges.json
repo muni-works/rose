@@ -53,7 +53,7 @@
   "ends": "A_D (D), A_M (S) | AX_G (G)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "worst case is drain to gate: the bus reaches this block's 12 V rail through 10 ohm. The 15 V Zener and the 10 ohm burn, and this whole block may die. It stays in this block: the link to U20 is only a transistor gate behind the test capacitor, and the other switch of the channel has its own supply and still decides. The other channel isn't touched. The self-test finds it. For Y the short-circuit latch dies with it"
+  "why": "worst case is drain to gate: the bus reaches this block's 12 V rail through 10 ohm. The 15 V Zener and the 10 ohm burn, and this whole block may die. It stays in this block: the link to U20 is only a transistor gate behind the test capacitor, and the other switch of the channel has its own supply and still decides. The other channel isn't touched. The self-test finds it. For Y the short-circuit latch dies with it. If the Zener burns open, A_OC can reach the bus and about 13 V stand on the shutdown net: 1M ahead of U20 lets 13 uA through"
  },
  "R40": {
   "value": "2.4k 0.5W pulse type (supply, 1 of 2)",
@@ -81,7 +81,14 @@
   "ends": "A_M (D), A_SH (S) | AY_G (G)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "worst case is drain to gate: the bus reaches this block's 12 V rail through 10 ohm. The 15 V Zener and the 10 ohm burn, and this whole block may die. It stays in this block: the link to U20 is only a transistor gate behind the test capacitor, and the other switch of the channel has its own supply and still decides. The other channel isn't touched. The self-test finds it. For Y the short-circuit latch dies with it"
+  "why": "worst case is drain to gate: the bus reaches this block's 12 V rail through 10 ohm. The 15 V Zener and the 10 ohm burn, and this whole block may die. It stays in this block: the link to U20 is only a transistor gate behind the test capacitor, and the other switch of the channel has its own supply and still decides. The other channel isn't touched. The self-test finds it. For Y the short-circuit latch dies with it. If the Zener burns open, A_OC can reach the bus and about 13 V stand on the shutdown net: 1M ahead of U20 lets 13 uA through"
+ },
+ "R339": {
+  "value": "499k 1% (1 of 2)",
+  "ends": "A_F (1) | A_FM1 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the second 499k still limits: 3.8 V at 56 V on U20's pin, which takes 4 V while it measures. U20 sees a wrong middle of the freewheel diodes and reports the channel as failed"
  },
  "R320": {
   "value": "1k",
@@ -95,21 +102,21 @@
   "ends": "A_D (1) | A_DM1 (2)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "the second 499k still limits: 5.0 V at 54 V on U20's pin, which takes VDD + 4 V (ST DS13867). U20 reads twice the voltage and reports the channel as failed"
+  "why": "the second 499k still limits: 3.8 V at 56 V on U20's pin, which takes 4 V while it measures (ST DS13867, table 21, note 3). U20 reads twice the voltage and reports the channel as failed"
  },
  "R328": {
   "value": "23.7k 1% (1 of 2, also keeps the middle low)",
   "ends": "A_M (1) | A_MM1 (2)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "the second 23.7k still limits: with 9 V on the middle U20 sees 0.9 V. With switch X shorted as SECOND fault 5.5 V, still below VDD + 4 V"
+  "why": "the second 23.7k still limits: with 9 V on the middle U20 sees 0.9 V. With switch X shorted as SECOND fault up to 5.7 V, too much for the pin: two failures, U20 may die, braking goes on"
  },
  "U36": {
   "value": "INA180A1IDBVR (test current)",
   "ends": "A_CSF (+) | A_IO (1), VAMP (V+)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "input to supply or output: the shunt has at most 51 mV while braking, behind 10 ohm. It pulls VAMP or the reading down, never up. The self-test gets no current reading and reports both channels as failed: nerv doesn't arm, braking still works"
+  "why": "input to supply or output: the shunt has at most 51 mV while braking, behind 10 ohm. It pulls VAMP or the reading down, never up. The self-test gets no current reading and reports both channels as failed, because VAMP feeds the amplifiers of both: nerv doesn't arm, braking still works"
  },
  "R50": {
   "value": "2.4k 0.5W pulse type (supply, 1 of 2)",
@@ -137,7 +144,7 @@
   "ends": "B_D (D), B_M (S) | BX_G (G)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "worst case is drain to gate: the bus reaches this block's 12 V rail through 10 ohm. The 15 V Zener and the 10 ohm burn, and this whole block may die. It stays in this block: the link to U20 is only a transistor gate behind the test capacitor, and the other switch of the channel has its own supply and still decides. The other channel isn't touched. The self-test finds it. For Y the short-circuit latch dies with it"
+  "why": "worst case is drain to gate: the bus reaches this block's 12 V rail through 10 ohm. The 15 V Zener and the 10 ohm burn, and this whole block may die. It stays in this block: the link to U20 is only a transistor gate behind the test capacitor, and the other switch of the channel has its own supply and still decides. The other channel isn't touched. The self-test finds it. For Y the short-circuit latch dies with it. If the Zener burns open, A_OC can reach the bus and about 13 V stand on the shutdown net: 1M ahead of U20 lets 13 uA through"
  },
  "R60": {
   "value": "2.4k 0.5W pulse type (supply, 1 of 2)",
@@ -165,7 +172,14 @@
   "ends": "B_M (D), B_SH (S) | BY_G (G)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "worst case is drain to gate: the bus reaches this block's 12 V rail through 10 ohm. The 15 V Zener and the 10 ohm burn, and this whole block may die. It stays in this block: the link to U20 is only a transistor gate behind the test capacitor, and the other switch of the channel has its own supply and still decides. The other channel isn't touched. The self-test finds it. For Y the short-circuit latch dies with it"
+  "why": "worst case is drain to gate: the bus reaches this block's 12 V rail through 10 ohm. The 15 V Zener and the 10 ohm burn, and this whole block may die. It stays in this block: the link to U20 is only a transistor gate behind the test capacitor, and the other switch of the channel has its own supply and still decides. The other channel isn't touched. The self-test finds it. For Y the short-circuit latch dies with it. If the Zener burns open, A_OC can reach the bus and about 13 V stand on the shutdown net: 1M ahead of U20 lets 13 uA through"
+ },
+ "R539": {
+  "value": "499k 1% (1 of 2)",
+  "ends": "B_F (1) | B_FM1 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the second 499k still limits: 3.8 V at 56 V on U20's pin, which takes 4 V while it measures. U20 sees a wrong middle of the freewheel diodes and reports the channel as failed"
  },
  "R520": {
   "value": "1k",
@@ -179,21 +193,21 @@
   "ends": "B_D (1) | B_DM1 (2)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "the second 499k still limits: 5.0 V at 54 V on U20's pin, which takes VDD + 4 V (ST DS13867). U20 reads twice the voltage and reports the channel as failed"
+  "why": "the second 499k still limits: 3.8 V at 56 V on U20's pin, which takes 4 V while it measures (ST DS13867, table 21, note 3). U20 reads twice the voltage and reports the channel as failed"
  },
  "R528": {
   "value": "23.7k 1% (1 of 2, also keeps the middle low)",
   "ends": "B_M (1) | B_MM1 (2)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "the second 23.7k still limits: with 9 V on the middle U20 sees 0.9 V. With switch X shorted as SECOND fault 5.5 V, still below VDD + 4 V"
+  "why": "the second 23.7k still limits: with 9 V on the middle U20 sees 0.9 V. With switch X shorted as SECOND fault up to 5.7 V, too much for the pin: two failures, U20 may die, braking goes on"
  },
  "U56": {
   "value": "INA180A1IDBVR (test current)",
   "ends": "B_CSF (+) | B_IO (1), VAMP (V+)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "input to supply or output: the shunt has at most 51 mV while braking, behind 10 ohm. It pulls VAMP or the reading down, never up. The self-test gets no current reading and reports both channels as failed: nerv doesn't arm, braking still works"
+  "why": "input to supply or output: the shunt has at most 51 mV while braking, behind 10 ohm. It pulls VAMP or the reading down, never up. The self-test gets no current reading and reports both channels as failed, because VAMP feeds the amplifiers of both: nerv doesn't arm, braking still works"
  },
  "R1": {
   "value": "2.4k 0.5W pulse type (monitor supply, 1 of 2)",
@@ -207,6 +221,6 @@
   "ends": "BRK_BUS (1) | BUSM1 (2)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "R19 still limits: 5.0 V at 54 V on U20's pin, which takes VDD + 4 V (ST DS13867). U20 reads twice the bus voltage and reports a fault"
+  "why": "R19 still limits: 3.8 V at 56 V on U20's pin, which takes 4 V while it measures (ST DS13867, table 21, note 3). U20 reads twice the bus voltage and reports a fault"
  }
 }
