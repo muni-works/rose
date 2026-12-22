@@ -35,11 +35,14 @@
 ;; Same socket and pads as nerv's J17: 1 = -, 2 = +. Female on both boards, so nothing live is exposed on a pulled cable's board side.
 [part "J1" "Connector_Generic:Conn_01x02" "XT30PW-F brake bus (motors return up to 19 A for 0.2 s)" "Connector_AMASS:AMASS_XT30PW-F_1x02_P2.50mm_Horizontal"
   #["1" "GND" "2" "BRK_BUS"]]
-;; Two capacitors 16 x 31.5 mm lie end to end in rose's place on the left rail. EACH has its own pair of wires: one open joint then loses
-;; half of the capacitance, not all of it, and the self-test sees it (the bus sags twice as far).
+;; Four capacitors 16 x 31.5 mm. Two lie end to end in rose's place on the left rail, the place of the other two is open. EACH has its own pair of wires: one open joint then loses
+;; only its own capacitance, and the self-test sees it (the bus sags further).
 ;; Limit for the layout and the wires: 60 nH per capacitor from here to its body (chatter.ts).
 [part "J8" "Connector_Generic:Conn_01x02" "capacitor 1: 470u 100V 100ZLH470MEFC16X31.5" WIRE2 #["1" "BRK_BUS" "2" "GND"]]
 [part "J9" "Connector_Generic:Conn_01x02" "capacitor 2: 470u 100V 100ZLH470MEFC16X31.5" WIRE2 #["1" "BRK_BUS" "2" "GND"]]
+;; Two more places. They may stay empty only if multisim shows clear room below nerv's 57 V with two capacitors, and nerv agrees.
+[part "J10" "Connector_Generic:Conn_01x02" "capacitor 3: 470u 100V 100ZLH470MEFC16X31.5" WIRE2 #["1" "BRK_BUS" "2" "GND"]]
+[part "J11" "Connector_Generic:Conn_01x02" "capacitor 4: 470u 100V 100ZLH470MEFC16X31.5" WIRE2 #["1" "BRK_BUS" "2" "GND"]]
 ;; Fast edges, and damping of the wires to J8 and J9: four strings of 0.22 ohm and two ceramics. The 0.22 ohm are needed: without them the
 ;; wires and the ceramics ring and the deciders chatter. Two in series, so one shorted ceramic doesn't short the bus.
 [map [fn [n] [part [str "R9" n] "Device:R" "0.22 1% pulse type (damping)" R1206 #["1" "BRK_BUS" "2" [str "HF_A" n]]]] #[1 2 3 4]]
@@ -93,8 +96,9 @@
     [block [str k "Y"] m [str k "_M"] [str k "_SH"] [str k "_OCL"]]
     ;; resistor off the board: pad 1 = BRK_BUS, pad 2 = switched side
     [part [str "J" n] "Connector_Generic:Conn_01x02" "resistor wires 2 mm2: 2x TT WDBR1/2-4R7KLW in parallel" "Connector_Wire:SolderWire-2sqmm_1x02_P7.8mm_D2mm_OD3.9mm_Relief" #["1" "BRK_BUS" "2" [str k "_RD"]]]
-    ;; keeps a hard short at the pads under the 400 A of the switches until Y opens. PART OPEN: the maker's curve has to show 0.33 uH at 200 A.
-    [part [str "L" n] "Device:L" "1u powder core, at least 0.33u left at 200A, 6 mm high at most (part open, candidate XAL1060-102)" "Inductor_SMD:L_Coilcraft_XAL1060-XXX" #["1" [str k "_RD"] "2" [str k "_D"]]]
+    ;; keeps a hard short at the pads under the 400 A of the switches until Y opens. PART OPEN, and the board depends on it: without it 1,400 A flow. No part before the maker's
+    ;; curve is in hand and shows at least 0.33 uH at 240 A.
+    [part [str "L" n] "Device:L" "1u powder core, at least 0.33u left at 240A, 6 mm high at most (part open, candidate XAL1060-102)" "Inductor_SMD:L_Coilcraft_XAL1060-XXX" #["1" [str k "_RD"] "2" [str k "_D"]]]
     ;; freewheel path of choke and wires. Two in series: one shorted diode then doesn't connect the bus straight to the switches. The two 47k
     ;; share the voltage, so during a test the point between them sits near half the bus. At 0 V or at the bus, one of the two is shorted.
     [part [str "D" n 5] "Device:D_Schottky_AAK" "FSV20100V 100V 20A (freewheel, 1 of 2)" "Package_TO_SOT_SMD:TO-277A" #["1" [str k "_D"] "2" [str k "_D"] "3" [str k "_F"]]]
@@ -106,9 +110,9 @@
     [r [str "R" n 41] "36k 1%" [str k "_FM"] "GND"]
     [c [str "C" n 28] "47p 50V" [str k "_FM"] "GND"]
     [part [str "RS" n] "Device:R_Shunt" "2m 4-term (WSK25122L000FEA)" SHUNT #["1" [str k "_SH"] "4" "GND" "2" [str k "_CSP"] "3" "GND"]]
-    ;; resistor or its wires shorted: above about 43 A switch Y opens after about 1.5 us and stays open until the board has been without voltage
+    ;; resistor or its wires shorted: above about 43 A switch Y opens after about 2 us and stays open until the board has been without voltage
     [r [str "R" n 20] "1k" [str k "_CSP"] [str k "_CS"]]
-    [c [str "C" n 20] "1n 50V C0G (1 us: hides the shunt's own inductance up to 3 nH)" [str k "_CS"] "GND"]
+    [c [str "C" n 20] "1.5n 50V C0G (1.5 us: hides the shunt's own inductance up to 5 nH)" [str k "_CS"] "GND"]
     [r [str "R" n 21] "1M 1% (86 mV)" [str k "Y_12"] [str k "_CR"]]
     [r [str "R" n 22] "7.15k 1%" [str k "_CR"] "GND"]
     [part [str "U" n 5] "brake:TLV1805" "TLV1805DBVR (short circuit)" "Package_TO_SOT_SMD:SOT-23-6"
@@ -148,9 +152,10 @@
     [c [str "C" n 27] "1n 50V" [str k "_OCM"] "GND"]]]]
 [channel "A" 3 4]
 [channel "B" 5 6]
-;; 100k NTC on the metal beside each channel's resistors. GH-3: nerv uses GH-4, 8 and 11.
-[part "J7" "Connector_Generic_MountingPin:Conn_01x03_MountingPin" "SM03B-GHS-TB resistor temperature" "Connector_JST:JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal"
-  #["1" "A_NTC" "2" "B_NTC" "3" "GND" "MP" "GND"]]
+;; One 100k NTC on the steel edge of EACH of the four resistor plates, not on the rail: a plate that has come loose stays hot after a fall.
+;; The two of a channel are in parallel, so the hotter plate decides the reading. GH-5: nerv uses GH-4, 8 and 11.
+[part "J7" "Connector_Generic_MountingPin:Conn_01x05_MountingPin" "SM05B-GHS-TB resistor temperature" "Connector_JST:JST_GH_SM05B-GHS-TB_1x05-1MP_P1.25mm_Horizontal"
+  #["1" "A_NTC" "2" "A_NTC" "3" "GND" "4" "B_NTC" "5" "B_NTC" "MP" "GND"]]
 
 ;; ==== monitor: reports only ====
 ;; Own supply, 2.85 V. If U1 shorts, 4.8k let 10 mA through and D1 holds 3.0 V: nerv's pins never see more.

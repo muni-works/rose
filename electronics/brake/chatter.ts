@@ -21,7 +21,8 @@ if (process.argv[1]?.endsWith("chatter.ts")) {
   // name, number of capacitors, resistance factor (Rubycon: 0.12 ohm at -10 C against 0.033 at 20 C; end of life at most 2 x), choke uH, wires nH, extra hysteresis
   const cases: [string, number, number, number, number[], number][] = [["new, 20 C", 2, 1, 1, [20, 60], KICK], ["new, -10 C", 2, 3.6, 1, [20, 60], KICK], ["end of life, -10 C", 2, 7.3, 1, [20, 60], KICK],
     ["one capacitor open, 20 C", 1, 1, 1, [20, 60], KICK], ["one capacitor open, -10 C", 1, 3.6, 1, [20, 60], KICK], ["wires too long, new", 2, 1, 1, [60, 100], KICK],
-    ["WITHOUT choke, end of life, -10 C", 2, 7.3, .05, [20, 60], KICK], ["WITHOUT extra hysteresis, new", 2, 1, 1, [20, 60], 0], ["four capacitors, end of life, -10 C", 4, 7.3, 1, [20, 60], KICK]]
+    ["WITHOUT choke, end of life, -10 C", 2, 7.3, .05, [20, 60], KICK], ["WITHOUT extra hysteresis, new", 2, 1, 1, [20, 60], 0], ["four capacitors, end of life, -10 C", 4, 7.3, 1, [20, 60], KICK],
+    ["four, one open, end of life, -10 C", 3, 7.3, 1, [20, 60], KICK], ["two, one open, end of life, -10 C", 1, 7.3, 1, [20, 60], KICK]]
   cases.forEach(([name, caps, res, Lc, [La, Lb], K], no) => { if (only !== undefined && Number(only) !== no) return
     let seed = start, f = 0, hi = 0, lo = 99; const u = (a: number, b: number) => a + (b - a) * ((seed = seed * 16807 % 2147483647) / 2147483647)
     for (let i = 0; i < N; i++) { const on = [0, 0, 0, 0].map(() => 53.28 + u(-.45, .45)), r = () => i % 3 ? u(2.12, 2.87) : 1e9

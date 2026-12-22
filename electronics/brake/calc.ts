@@ -47,6 +47,14 @@ console.log(`   5 falls of 170 J into rose's rail, no cooling: +${f(850 / rail, 
 console.log(`   sitting down: 0.4 J each (rose, after the motors' losses): rail +${f(100 * .4 / rail, 1)} K after 100 sits without cooling`)
 console.log(`   average at one fall every 10 s: ${170 / 10} W, every 30 s: ${f(170 / 30, 1)} W`)
 
+// ---- 3b. a plate without contact to the rail, and a resistor that never switches off ----
+{ const heat = m * cp, dT = 5 * 85 / heat, hot = 50 + dT, T = (x: number) => (x + 273) ** 4
+  const rad = .9 * 5.67e-8 * 32e-3 * 28e-3 * (T(hot) - T(50))
+  console.log(`   loose plate after 5 falls in a row, all heat kept: ${f(hot, 0)} C, ${f(5 * 85, 0)} J stored. It radiates at most ${f(rad, 1)} W per side. All of it into the rail: +${f(425 / rail, 1)} K`)
+  for (const [n, g] of [["pressed on with grease, 0.5 K/W (assumed)", 2], ["0.3 mm of air", .026 * 32e-3 * 28e-3 / .3e-3 + .012], ["hanging free in still air, 10 W/m2K on both sides", 10 * 2 * 32e-3 * 28e-3]] as [string, number][])
+    console.log(`   30 s after a fall, plate ${n}: +${f(85 / heat * Math.exp(-30 * g / heat), 1)} K left of +26`)
+  const P = 50.4 ** 2 / 2.35; console.log(`   A_D touching ground: ${f(P, 0)} W without end. Rail +${f(P / rail, 0)} K per second, from 50 to 60 C in ${f(10 * rail / P, 1)} s, +100 K in ${f(100 * rail / P, 0)} s, no cooling counted`) }
+
 // ---- 4. switches ----
 const I = 25.4, tsw = 8.7e-9 / .1, fs = 30e3, Rds = 4.9e-3 * 1.75
 const cond = I * I * Rds, sw = .5 * 54 * I * tsw * 2 * fs
@@ -73,8 +81,8 @@ for (const v of [50, 24]) { const cold = 1 - 6e-4 * 45, warm = 1 + 6e-4 * 80   /
 { const q = (r: number) => 50 / r * 81e-6; console.log(`   the same test shows an open capacitor: bus sags ${f(q(R * 1.1) / (C * 1.2), 1)} to ${f(q(lo) / (C * .8), 1)} V with both, ${f(q(R * 1.1) / (C * .6), 1)} to ${f(q(lo) / (C * .4), 1)} V with one. Per amp-second: ${f(1 / (C * .8) / 1e3, 2)} at most against ${f(1 / (C * .6) / 1e3, 2)} at least`) }
 const rate = 49.9e3 * 3.3e-9 * .5 / (1e6 * 3.3e-9)
 console.log(`   monitor gone wild on all lines at once: each channel at most about ${f(rate * 100, 1)} % on = ${f(rate * 50 * 50 / R, 0)} W`)
-// ---- 8. short-circuit switch-off: 43 A nominal (39 to 47), filter 1 us, then comparator 0.25 us (TI, typical) and gate of Y 0.25 us (estimate) ----
-{ const h = 1e-9, RC = 1e-6
+// ---- 8. short-circuit switch-off: 43 A nominal (39 to 47), filter 1.5 us, then comparator 0.25 us (TI, typical) and gate of Y 0.25 us (estimate) ----
+{ const h = 1e-9, RC = 1.5e-6
   for (const [n, L] of [["at the pads, choke down to 0.33 uH", .35e-6], ["at the pads, choke still at 0.7 uH", .7e-6], ["at the far end of 20 cm of wire", 1.1e-6], ["at the pads WITHOUT a choke", .02e-6]] as [string, number][]) {
     let i = 0, s = 0, t = 0, trip = -1; while (trip < 0 || t < trip + .5e-6) { t += h; i += (54 - .016 * i) / L * h; s += (i * SH - s) * h / RC; if (trip < 0 && s > .093) trip = t }
     console.log(`8. hard short ${n}: ${f(i, 0)} A, over after ${f(t * 1e6)} us, ${f(L * i * i / 2 * 1e3, 1)} mJ in the choke, I2t about ${f(i * i * t / 3, 2)} A2s`) }
