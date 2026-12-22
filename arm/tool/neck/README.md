@@ -8,19 +8,10 @@
 
 Black is the half fixed in the torso, white the insulating shroud and boss, orange the head's plate, grey the rose pro neck flange, blue the torc mini.
 
-## The neck doesn't fit as drawn today
-This comes from the chuk3 seat height, not from the power pins.
+## The neck motors don't fit as drawn
+This isn't caused by the power pins. skul's tilt motor is too big for the neck collar and also overlaps the chuk's head plate. The layout that fits changes the outside, so it needs a decision first: see [NECK-LAYOUT.md](NECK-LAYOUT.md).
 
-| chuk seat | result over tilt -20 to 49°, yaw ±57° (12 poses) |
-|---|---|
-| today (`CHUK_DEPTH` 18) | **skul's tilt motor overlaps the head plate by 6.7 cm³ and the fixed half by 0.7 cm³**, in every pose |
-| 7 mm deeper | both clear, but the head plate and motor nearly touch |
-| 10 mm deeper | 3.5 mm between them. skul wants 5 mm or more, for the bracket that has to pass under the motor |
-| **12 mm deeper** | **5.5 mm between them** |
-
-- **Proposed: seat the chuk 12 mm deeper in the torso.** The outside doesn't change. The flange and torc mini move down with it. Whether the chest has room hasn't been checked, and the torso's owner has to agree.
-- **Two problems no seat depth fixes:** the tilt motor's corners cut 56 mm³ into the top of the torso's Ø60 pocket, and there's no cable path past the yaw motor (see Cables).
-- skul's neck is a layout, not a design: nobody has designed the parts joining the tilt motor to the columns and chuks. skul confirmed the alignment (skul z -27 = torso z 536) but not the motion limits for this head. They come from `body/fab/checks/rom.txt`.
+rose has confirmed there's room to seat the chuk 12 mm deeper. The alternative layout may not need it.
 
 ## Design
 | | |
@@ -38,8 +29,9 @@ This comes from the chuk3 seat height, not from the power pins.
 - **This breaks the line-wide fit.** A flat tool plate gets no 48 V here, and the head won't seat on an arm's chuk.
 
 ## 48 V is off unless the head is seated
-nerv switches it at port 5, so the neck needs no eFuse board. nerv agreed the circuit; its new board placement isn't confirmed yet.
+nerv switches it at port 5, so the neck needs no eFuse board. nerv has placed the circuit but not routed it.
 - **Two contacts, two values.** SEAT1 goes to the head's GND through 4.7k, SEAT2 through 10k. nerv's hardware allows 48 V only when both read in range. The MCU has to ask as well.
+- **It's done in hardware.** Checked in nerv's netlist (branch `nerv-power-copper`, bb0d4fe1): comparator U33 pulls P5_EN low through D41 unless both lines are in range, whatever the MCU does. With no firmware, a 10k resistor holds P5_EN low, so 48 V stays off.
 - **One stuck or shorted contact can't turn it on.** Open, shorted to GND, 48 V, EN, ESTOP or each other: none gives two good readings.
 - **The resistors go on nogn if it has room.** Then 48 V also needs both cables whole, both plugs in and GND connected. Otherwise they go on the head's contact plate.
 - nogn's own eFuse and EN stay as a second layer.
@@ -56,9 +48,10 @@ nerv switches it at port 5, so the neck needs no eFuse board. nerv agreed the ci
 That leaves at least 9.6° between SEAT and the first 48 V pin. nerv guarantees switch-off within 5 ms, so a hand would have to turn faster than about 1,900°/s to beat it. A fast hand is about 450°/s (estimate), or 21 ms.
 
 ## Connectors
-**One keyed 12-way Molex Micro-Fit 3.0 at both ends.** Agreed with nogn for J800, if its placement trial works. nerv hasn't answered for J15 yet.
-- **Why not XT30(2+2):** nerv's limb ports and nogn's 12 V head pack (J12) already use the male XT30PW(2+2), so the neck cable would plug into either. Amass lists no female board version that we could find.
-- **Rating:** 5 A per contact at 20 AWG with 12 circuits, 30 °C rise (nogn, from Molex PS-44300-001 rev L3, an older revision and partly interpolated). 3 A through one contact is inside that. 22 AWG isn't enough margin.
+**One latched 12-way plug at each end, wired pin number to pin number.** Agreed with nerv and nogn.
+- **nerv, J15:** Molex Nano-Fit 1053141112. Placed in nerv's layout, not routed yet. **Its rating with 12 circuits, 20 AWG and heat isn't confirmed.** It has to carry 1.5 A per contact, and 3 A with one open.
+- **nogn, J800:** Molex Micro-Fit 43045-1200. 5 A per contact at 20 AWG with 12 circuits and 30 °C rise (nogn, from an older Molex sheet, partly interpolated). Its placement trial isn't done.
+- **Why not XT30(2+2):** nerv's limb ports and nogn's 12 V head pack (J12) use it, so the neck cable would plug into either.
 - **No separate return pin:** if the main GND opened, up to 3 A would go through it.
 
 Pin n sits across from pin n + 6. 48 V only touches 48 V and GND, including diagonally.
@@ -72,12 +65,24 @@ Pin n sits across from pin n + 6. 48 V only touches 48 V and GND, including diag
 | 5 | SEAT1 | 11 | SEAT2 |
 | 6 | T1_P | 12 | T1_N |
 
-If GND opens, the head's ground can rise towards 48 V until nerv switches off. nogn is adding a 2.2k series resistor on ESTOP and 100 V capacitors on T1. Its CAN chip is rated ±58 V, and nerv still has to check its own.
+## If the head loses GND
+There are already two GND pins in the chuk. Both make first and break last. **Keep them as two separate wires from J15 to J800, with no shared joint**, so one failure leaves GND connected. A third pin fits in the chuk (at 56°), but the 12-way plugs have no contact for it.
+
+If both open, the head's GND rises towards 48 V until nerv switches off (guaranteed within 5 ms):
+
+| 48 V bus | expected peak, nogn only | worst case |
+|---|---|---|
+| 50.4 V, battery full | 14 to 17 V | 50.4 V |
+| 55.6 V, braking | 19 to 23 V | 55.6 V |
+| 60 V, brake ceiling | 24 to 27 V | **60 V** |
+
+- **Check chips against the worst case.** The expected column assumes nogn's eFuse lets go once it sees less than 33 to 36.5 V, after about 0.1 ms (estimate, not measured). A neck motor wired ahead of that eFuse, or a failed eFuse, takes it to the worst case.
+- **CAN:** both chips are rated ±58 V, so 55.6 V is inside and **60 V isn't**.
+- **T1:** the rise is about 0.2 V/µs, which pushes about 20 mA through each 100 nF capacitor for 0.1 ms.
 
 ## Cables
 - **Torso side:** the wires go straight down past the torc mini at r 23. Nothing there moves relative to them.
-- **Head side, tilt:** single wires side by side, up both sides of the tilt motor, crossing its axis so they only bend. Clear in every pose, given 9 x 3 mm notches in the column and top chuk.
-- **Head side, yaw: no route exists.** Only 0.5 mm separates the yaw motor (r 28.5) from skul's yoke ring (r 29). A notch in the ring lets the cable through, but ±57° also needs about 63 mm of spare cable, and the drawing has nowhere for it. skul will notch the ring but has no space for the slack yet.
+- **Head side:** waits for the motor layout. skul's layout has no route past its yaw motor.
 - Wire: 20 AWG, two each for 48 V and GND. About 0.25 m in the torso and 0.25 m in the head (estimate).
 
 ## Pin: Mill-Max 0853-0-15-20-82-14-11-0
@@ -110,17 +115,19 @@ The latch only stops rotation, so the pins put no load on it.
 | check | result |
 |---|---|
 | Overlaps in the seated chuk, 16 parts, 0.25 mm grid | none, apart from pins in their own boards and the 0.1 mm pad recess |
-| Neck motion, 12 poses, 0.5 mm grid | pins, bosses and torso cables clear. The clashes are listed at the top |
+| Pins, bosses and torso cables against skul's placeholder neck, 12 poses, 0.5 mm grid | clear |
+| Neck motors, skull and collar, 56 poses | see NECK-LAYOUT.md |
 | Exported mesh against the design | 14 of 16 parts match (vcad `990ec30`; `torc_mini` at 0.25 mm because of facets, the rest at 0.1). **`fixed_half` is wrong**: about 3.3 mm³ off round the pin holes, 9 open edges. `shroud` has the right shape but 111 open edges |
 
-**Not checked:** the skull shell and collar fairing in motion, positions between the 12 poses, the real motor shapes, and turning the head on or off.
+**Not checked:** turning the head on or off.
 
 Rerun with `node neck_motion.mjs 12` (seat 12 mm deeper). It needs `VCAD`, and `CLASH` set to the `clash` program from gryp-meshcheck.
 
 ## Open
 - Cam: is the neck OK like this?
-- Seat depth, the pocket clash and the yaw cable route, with skul and the torso.
-- Connector: nerv's answer for J15, and placement trials at both ends.
+- Neck motor layout: [NECK-LAYOUT.md](NECK-LAYOUT.md). The bracket, stops, loads and yaw cable follow from it.
+- **The 3 A limit doesn't include the neck motors.** Nobody has said how they're powered.
+- Nano-Fit rating at J15, and nogn's placement trial.
 - Bench test: `CONTACT-TEST.md`. Not run.
 - Not drawn: screws to the flange, leaf springs, wire strain relief.
 - Rose mini isn't covered: its neck bore is Ø46.
