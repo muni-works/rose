@@ -118,6 +118,23 @@ A P28A gives about 50 mAh between 3.0 and 2.8 V (lygte-info.dk, 0.2 A). Nobody p
 - At a bench, after replacing the cell: erase `0x3BF000` and `0x3BE000`, then restart.
 - Tested in simulation only.
 
+**The output is checked before the FETs close** (Coordinator, 2026-12-22). A shorted discharge FET shows nowhere while the pack runs, and then nothing can switch the head off any more.
+- **When:** at every start, and after every stop before the button works again. Not when only the processor restarts and the head is running.
+- **How:** both FETs off, two full rounds of measurements, then the output has to be at least 1.5 V under the cells' sum. A shorted FET leaves about 0.7 V, the charge FET's body diode. The head's own capacitors get 5 s to fall.
+- **If it stays live:** the pack stays off and says why. **What the user sees:** five flashes. **What the head gets:** stop code **12** (`0x8C` while active) and fault bit 13: "replace the pack". The button only makes it look again.
+- **The head has to shut down at once on code 12.** With the discharge FET shorted the pack can't switch it off, and the load runs through the charge FET's body diode: about 3 W at 4.7 A, by hand.
+- **Not found:** a FET that leaks but isn't fully shorted, and a shorted charge FET.
+- **The start takes about 0.4 s longer,** two rounds of 189 ms.
+- **To measure:** the output voltage with both FETs off, hot, with nothing connected, and with a charger plugged in.
+
+**A second, slower overcurrent step** (Coordinator, 2026-12-22): 8 A for 10 s, on top of the chip's 10 A for 1 s. It protects the fuse from ageing; see `FUSES.md` (rose#36).
+- Time over 8 A adds up, and time under it takes it off again. So 3 s of load with 1 s of rest trips after about four rounds, and equal load and rest never does.
+- It counts in memory only: a restart in between starts it again. The trip itself is in flash and stays until the button, like any overcurrent.
+- The head may draw up to 7.8 A while it shuts down. That is 0.2 A below the step, so the current reading has to be right to 2 % there. To be measured.
+- If the processor hangs, this step is gone. The chip's 5 s watchdog opens the FETs then.
+
+Both tested in simulation only.
+
 ## Build and verification
 
 ```sh

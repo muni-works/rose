@@ -16,7 +16,7 @@ fn booted() -> Rig {
     r.io.chg_ok = false;
     r.sim.pack_ma = -2_000;
     let mut r = r.boot();
-    r.run(200);
+    r.run(500);
     r
 }
 

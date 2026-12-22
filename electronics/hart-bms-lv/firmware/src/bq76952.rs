@@ -24,6 +24,7 @@ pub mod cmd {
     pub const CELL2_VOLTAGE: u8 = 0x16;
     pub const CELL16_VOLTAGE: u8 = 0x32;
     pub const STACK_VOLTAGE: u8 = 0x34;
+    pub const PACK_VOLTAGE: u8 = 0x36;
     pub const CC2_CURRENT: u8 = 0x3A;
     pub const SUBCMD_LOW: u8 = 0x3E;
     pub const TRANSFER_BUF: u8 = 0x40;
@@ -145,6 +146,8 @@ pub struct AfeReading {
     pub cell_mv: [u16; 3],
     /// The whole stack, measured separately, in mV.
     pub stack_mv: u16,
+    /// The output, behind both FETs, in mV.
+    pub out_mv: u16,
     /// Signed CC2 current in mA (positive = charge, negative = discharge; 2 mOhm shunt -> 0.5 mA/LSB scaling).
     pub pack_ma: i32,
     /// Hottest cell, or the reading of a missing or shorted cell sensor, then the FETs, in 0.1 degC.
@@ -157,6 +160,8 @@ pub struct AfeReading {
     pub faults: FaultFlags,
     /// The chip reports a short or an overcurrent, and its discharge FET really is off.
     pub tripped: bool,
+    /// The discharge FET is told to be closed.
+    pub dsg_on: bool,
     /// Both FETs are closed.
     pub fets_on: bool,
     /// The heat or sensor cut-off the chip is in now, if any.
@@ -361,6 +366,9 @@ impl Bq76952 {
         // A cell driven backwards reads negative. That's a flat cell, not one at 65 V.
         let cell_mv = [c1, c2, c3].map(|c| (c as i16).max(0) as u16);
         let stack_mv = self.read_u16(bus, cmd::STACK_VOLTAGE)?.saturating_mul(10); // factory unit: 10 mV
+        // The same unit. Can read slightly below 0.
+        let out_mv = (self.read_u16(bus, cmd::PACK_VOLTAGE)? as i16).max(0) as u16;
+        let out_mv = out_mv.saturating_mul(10);
 
         // BQ76952 CC2 default userA = 1 mA with 1 mOhm; on our 2 mOhm Kelvin shunt, 1 LSB = 0.5 mA.
         let cc2_raw = self.read_u16(bus, cmd::CC2_CURRENT)? as i16;
@@ -389,12 +397,14 @@ impl Bq76952 {
         Ok(AfeReading {
             cell_mv,
             stack_mv,
+            out_mv,
             pack_ma,
             temp_dc,
             coldest_dc,
             die_dc,
             faults,
             tripped: faults.intersects(LATCHED_TRIPS) && !dsg_on,
+            dsg_on,
             fets_on: fets & 0b101 == 0b101,
             heat_stop: decode_heat_stop(sb),
         })

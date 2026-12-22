@@ -55,6 +55,8 @@ pub enum StopReason {
     ShortedOften = 10,
     /// A cell stayed under 3.0 V through a whole hour of charging. Permanent: don't charge, replace the pack.
     WontCharge = 11,
+    /// The output was live with both FETs off: the discharge FET is shorted, and nothing can switch this pack off.
+    OutputLive = 12,
 }
 
 impl StopReason {
@@ -71,6 +73,7 @@ impl StopReason {
             9 => Self::Overcurrent,
             10 => Self::ShortedOften,
             11 => Self::WontCharge,
+            12 => Self::OutputLive,
             _ => return None,
         })
     }
