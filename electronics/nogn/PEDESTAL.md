@@ -65,8 +65,9 @@ For the coordinator, 2026-12-22, after Cam's decision: one head with a battery, 
 - **Neck motors** hang on nerv's port 6, or the base's, not on my board. In the hand they are dead. If the nod motor sits in the head, only friction holds the nod. After every return they start without torque until the software has checked their position.
 - **Contacts in the hand:**
   - All good: under 5 V 3 s after the 48 V has gone, only 3.3 V signals through resistors and the CAN's 2.5 V.
-  - **`Q3` shorted: 7 to 11 V from the pack,** through `L1`, `Q1`'s and `Q44`'s body diodes. Hardly a danger to a finger, but a ring or a key across the pads gets the pack's full short-circuit current. The latch chip notices it at the next test but can't stop it.
-  - **Fix: a second FET back to back with `Q44`,** same gate drive. Then two parts have to break. It also makes the contacts dead at once instead of after 3 s, and its own failure can be tested at every swap. `U32`'s sheet has to be read for it first.
+  - **`Q3` shorted: still nothing,** `Q78` blocks. **`Q3` and `Q78` both shorted:** 7 to 11 V from the pack. Hardly a danger to a finger, but a ring or a key across the pads gets the pack's full short-circuit current. Each is tested at every start, see [HEAD_POWER.md](HEAD_POWER.md).
+  - **How fast the pads are empty after the 48 V has gone:** under 10 V after about 0.1 s with the head drawing nothing, about 0.3 s with `Q44` and `Q78` both shorted **[C]**. The audit wants 1 s. Without a cell, and only this board's half.
+  - **The second FET is `Q78`,** back to back with `Q44`, drawn. It also makes the contacts dead at once instead of after 3 s.
   - **USB-C:** two parts would have to break.
 
 **How long it runs from its cells** (11 Wh, hart; 1 Wh kept for shutting down, on the 12 V side) **[C]:**

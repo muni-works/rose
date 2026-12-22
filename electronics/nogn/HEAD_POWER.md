@@ -220,7 +220,11 @@ These figures are for the old eFuse `U800`. The new switch `U32` turns off at 27
 Calculated, not measured. For hart's battery swap list, gryp's plug and skul's sleeve.
 
 - **Input capacitors:** up to 19.5 µF, 33 mJ at 58 V. They reach the contacts through `Q44`'s body diode. The dividers, about 30 kΩ together, bring it from 61 V under 5 V in 1.5 s, with the largest divider open in 2.4 s **[C]**. **Plan with 3 s, that still holds.** `C890` can't feed back, and has 3.6 V at most.
-- **Pack voltage:** `Q3` blocks it. **With `Q3` shorted, or held on by `U4`, nothing else does:** 11 to 12 V, with the LFP cells 7 to 10 V, through `L1` and the body diodes of `Q1` and `Q44`, for as long as the pack is on, limited only by the pack.
+- **Pack voltage: two parts block it, `Q3` and `Q78`** (since `Q78` is drawn). Only with both shorted do the pads get 7 to 11 V, through `L1` and the body diodes of `Q1` and `Q44`, limited only by the pack. **`Q44` left on or shorted doesn't matter for that,** it never blocked this way.
+  - **`U3` can't pump it up to 48 V:** its SYNCIN pin is at ground, that's diode emulation, no current backwards through `L1` (TI SNVSAI4B) **[D]**.
+  - **The latch chip's supply:** `D22` and `D24` block, two diodes in series.
+  - **Leakage:** `Q78` lets 100 µA through hot, and the 22k at `SW_MID` keep that at about 2 V **[C]**.
+  - **Tested at every start:** `Q78` by `Q1Probe`, `Q3` by `V12` under 3 V while 48 V is held off (`q3_opens()`). **Both only in the models, nothing on a chip.** Condition from the audit through hart, for heads with a cell. **Before a head with a cell: a bench test with each of the two shorted.**
 - **USB-C:** `Q19` and `D44` both have to fail.
 - So: no bare contacts on the head's half, a sleeve on the wires, and nobody touches the contacts while the head is on.
 
@@ -703,9 +707,12 @@ hart's list: `battery/HEAD_ONE_CELL.md` part 0 (`b89acb29` on #221). On paper, t
 - **Not drawn yet, two facts are missing (2026-12-22):**
   - **The sensor's sheet.** Shops list TDK's B59641A (0603) with 470 Ω ± 50 % cold and trip types in 10 K steps. Not confirmed, TDK's site refuses automated access. Needed: resistance at the trip temperature, how far it dips before it rises, the voltage allowed across it.
   - **The hottest normal case at each of the four parts.** The only figure is `Q1` at 115 °C at 34 W, and that table isn't final ([MODULE_FIT.md](MODULE_FIT.md)). 15 K on top would be 130 °C. The type gets chosen once the 20 W mode is measured.
-- **One shorted sensor out of four can't be seen as "too low" [C].** At ± 50 % a cold chain of four has 940 to 2,820 Ω, one of three 705 to 2,115. The ranges overlap, so a fixed limit only finds the whole chain shorted. A sensor shorted by itself would leave its part without cover, and nobody would notice. **Two ways out, for the audit to choose:**
-  - `U36` keeps the cold value from the bench and compares at every start, at the same board temperature. Needs `U36`'s program, but only for finding it, not for cutting.
-  - a chain and a limit of its own for each part. Finds it in hardware, costs more comparators.
+- **One shorted sensor out of four can't be seen as "too low" [C].** At ± 50 % a cold chain of four has 940 to 2,820 Ω, one of three 705 to 2,115. The ranges overlap, so a fixed limit only finds the whole chain shorted. A sensor shorted by itself would leave its part without cover, and nobody would notice. **Decided by the audit (2026-12-22): `U36` compares at every start.** A shorted sensor alone burns nothing, and the cut itself needs no program. Its conditions:
+  1. **Bench:** each of the four sensors measured on its own, through test points between them, at a known temperature. Each makes up at least 18 % of the sum, otherwise it's swapped. Without that a shorted 235 Ω beside three at 705 Ω changes the chain by only 10 %.
+  2. **No start if the chain is more than 10 % off its stored value,** up or down, at the same board temperature. That temperature comes from a sensor of its own.
+  3. **Stored value missing or its checksum wrong: no start.** Only changed at the bench, never by the program.
+  4. **Restart with a warm head,** chain outside the range that can be compared: only if the last good comparison is less than 24 h of operation ago.
+  5. **8 % are left for drift and for reading the temperature. Still to be shown with the sheet's curve.** If 10 % can't be shown, every part gets a chain and a limit of its own.
 
 **One wire to hart's output switch, only for the version with the cell:** as a loop. hart's board feeds it from the cell, through a second PTC chain here and back, and reads "on" only while the voltage comes back.
 - Wire broken or parts hot: off, also with the 48 V gone **and with nerv's `EN` low.**

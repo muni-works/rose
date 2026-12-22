@@ -554,8 +554,38 @@
   {"a":"SW_ASK_M","b":"SW_UV","high":7.5,"fault":12,"why":"both FETs off: SW_ASK_M may float up to SW_ASK_N"},
   {"a":"SW_MID","b":"SW_G78","high":0.7,"fault":5,"why":"D74 forward; multisim shows 4.3 V for one step of its ideal switch, not a real voltage by its guess"},
   {"a":"SW_G","b":"SW_MID","high":12.6,"fault":16.5,"why":"as SW_G over VWIDE"},
-  {"a":"SW_MID","b":"SW_G","high":0.3,"fault":0.7,"why":"as VWIDE over SW_G"}
+  {"a":"SW_MID","b":"SW_G","high":0.3,"fault":0.7,"why":"as VWIDE over SW_G"},
+  {"a":"CUT_OUT","b":"CUT_GA","high":3.5,"fault":10.6,"why":"D72 conducts from 3.1 to 3.5 V; open: the whole rail"}
  ],
+ "conducts": [
+ {
+  "ref": "D71",
+  "limitedBy": [
+   "R1151",
+   "R1152"
+  ],
+  "mA": {
+   "normal": 5.3,
+   "shorted": 10.5
+  },
+  "hottest": 85,
+  "why": "holds the 10 V rail of the cut. 58 V at the neck, resistors 1 % low, Zener at 9.4 V, U57 drawing nothing"
+ },
+ {
+  "ref": "D72",
+  "limitedBy": [
+   "R1167",
+   "R1151",
+   "R1152"
+  ],
+  "mA": {
+   "normal": 0.35,
+   "shorted": 6.3
+  },
+  "hottest": 85,
+  "why": "keeps Q77 off until the output is 3.3 V up. R1167 shorted: only R1151 and R1152 hold it, 58 V, everything behind it at ground"
+ }
+],
  "leaks": {
  "D71": "the cut has no supply: a stuck Q44 isn't cut any more and Q78 only follows Q44. The start test finds it, no start",
  "D74": "Q44 goes off too: U32 only gives 10 to 22 uA, through R1176 that leaves 1.0 to 2.2 V between SW_G and SW_MID. No 48 V, failed start. While running Q44 may pass through half-on, multisim has to show how long",

@@ -26,7 +26,11 @@
 
 - **A and B in series, both off by default,** each with its own drive, its own memory and its own ways to be locked, see "Lock". The voltage behind each one is read, so each is tested alone at every start.
 - **Neck motors' switch:** its body diode points from the pads to the motors. With it open the motors still get power through the diode if port 6 is on. **Limp comes from port 6 being off (gryp).** 2 A through the diode is 1.5 to 2 W: allowed for seconds, so `U37` reports "switch open, motors still fed" and nerv switches port 6 off.
-- **Two requirements from gryp's question about swapping the head (2026-12-22):** it opens by itself when port 6 goes off, and a resistor at the pads empties what's in front of it. Then the pads only see the motors' 300 µF if the switch is shorted. gryp's bolt should follow the voltage at the pads, not a time.
+- **Requirements for swapping the head (gryp, audit, 2026-12-22):**
+  - it opens by itself when port 6 goes off. Then the pads only see the motors' capacitors if it's shorted
+  - **the start test finds it shorted, at every start**
+  - **a resistor at the pads empties them to under 10 V within about 10 s, also with the motors' capacitors on them:** 19 kΩ at most for 300 µF from 57.6 V, about 0.2 W all the time (audit). The 300 µF are assumed and get measured first
+  - gryp's bolt follows the voltage at the pads, not a time
 - **2 A for both motors, in hardware.** A stuck motor with a failed program could draw 5 A, both 10 (gryp, calculated).
 
 ## Limit, for the cell above the motor
