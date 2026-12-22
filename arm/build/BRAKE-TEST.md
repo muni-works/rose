@@ -73,18 +73,21 @@ Settled speed, read over the last 0.2 m:
 - [Robotics Center](https://www.roboticscenter.ai/store/product/robstride-06/): $312 plus about $67 shipping, in stock, 1 to 3 weeks. Cable not mentioned.
 - Plug: XT30PB(2+2)-M on the motor, XT30(2+2)-F on the cable (RS06 manual, 2.3). The same as on the RS02.
 
-## Heavier weights for the 60 V test
-Asked by the brake board (`electronics/brake/BENCH.md`). **Not allowed yet:** it needs a supply, and more than 4 kg on an RS00 needs its own yes from the coordinator. By hand, the drive switches off and the weight falls the whole 0.5 m, starting at 1.3 m/s:
+## The 60 V test: a second motor, no weight
+Proposed by the brake board, lymb agrees (2026-12-22), rose's answer and the coordinator's yes are open. Nothing drawn, built or bought. **The runs above, without a supply, stay with the weight, 4 kg at most on an RS00.**
 
-| | lands with | set-up |
-|---|---:|---|
-| RS00, 7 kg | 40 J | as above, with 200 mm of foam or sand |
-| RS02, 13 kg | 75 J | 300 mm of sand with foam on top, drop shortened to 0.3 m (then 49 J), clamp checked with 26 N·m |
-| RS06, 25 kg | 144 J | **not with a weight.** A second motor drives it |
+**Why no weight:** the drive switching off is what the test wants to see, and then the weight falls freely. After 0.5 m at 1.3 m/s to start with, it lands with 40 J (RS00, 7 kg), 75 J (RS02, 13 kg) or 144 J (RS06, 25 kg).
 
-- Cord and hooks for at least ten times the weight. 2.5 m, closed box and release line as above, for all of them.
-- **The weight never hangs higher than the drop needs.** At 1.3 m/s it's reached after about 0.1 m of free fall, a bit more with damping.
-- With a second motor as the drive nothing falls, but both need a guard round the coupling, and the driving motor needs a speed limit for the moment the other one lets go.
+| tested | driven by | torque | by RobStride's figures |
+|---|---|---:|---|
+| RS00 | RS00 | 7 N·m | turning: 94 s |
+| RS02 | RS00 | 13 N·m, 1 s at most | turning: 7 s. **At 13 rad/s (124 rpm) the RS00's curve ends at about 13 N·m, so there's nothing to spare** |
+| RS06 | RS02 | 17 N·m, 1 s at most | turning: 10 s, the curve allows it up to about 220 rpm |
+
+**Layout, by hand:** two flat plates face to face, one motor on each, joined by four spacers. The torque stays between the plates. A coupling that forgives a small offset joins the outputs, a closed cover goes round it.
+- For 34 N·m (twice 17) each output screw takes about 470 N (six M4 on 24 mm), the housing's M3 about 100 N each. For 14 N·m on the RS00's outputs (six M3 on 27 mm) it's about 170 N.
+- The driving motor gets its own speed limit, just above the test speed, for the moment the tested one lets go.
+- The driving motor has its own supply, so the 60 V don't reach it.
 
 ## Can it be decided without a motor?
 **No.** Read 2026-12-22: RobStride's manuals and product page say nothing about reverse-polarity protection at the input or give a braking figure, and a search found no teardown and no measurement by anyone. The manuals do name the power transistors, and six plain transistors would let current back through. What sits between them and the plug isn't shown.
