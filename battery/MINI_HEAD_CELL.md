@@ -70,6 +70,14 @@ Agreed with skul, not drawn: closed plastic all round every cell, 1.2 mm wall (V
 - **Bar:** two hard pads on the box, over ribs that go down past the board. Never on the tops of the legs, where the welds are.
 - **Trapped wire:** height alone doesn't show a 1.0 mm wire, because the tolerances add up to more. So each seat is a post in a pocket of the housing, with less gap at the side than a wire is thick. A wire across it keeps the pack up by the depth of the pocket.
 
+**Second round with skul (2026-12-22): four posts on the motor cage's top plate, z 88.4. A sketch, by hand. Final only after skul's frame calculation.**
+
+- **Posts:** 7 mm across, top at z 92.5, in pockets 4 mm deep with 0.4 mm of gap. The pack's ribs end at z 88.9.
+- **Rear pair** at x -21, y ±14. A rib runs from each leg over the post to the middle cell's housing and up to the box, so the load doesn't end on the 1.2 mm wall.
+- **Front pair: x +4 proposed instead of skul's +1,** y ±21. At x +1 a motor screw head leaves only about 0.7 mm for the pocket's wall; at x +4 it's about 3.3 mm. The rear posts then carry about 68 % instead of 64 %.
+- **Bar pads** at x -26 to -16, y -30 to -20 and y 22 to 32, top at z 127.5 at most.
+- **Weight: use 240 g.** Ribs and pads add about 10 g to the 220 g. That's 353 N at 150 times gravity, 710 N doubled.
+
 ## Measuring a cell
 
 Needs: 3 cells of each type, an electronic load with separate sense wires, a voltmeter that shows 1 mV, a thermocouple, and a warm box. Do it on a surface that can't burn, with someone present. Stop at 60 °C on the cell or 2.8 V.

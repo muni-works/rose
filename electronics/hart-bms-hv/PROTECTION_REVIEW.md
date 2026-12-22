@@ -228,9 +228,34 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
     - Otherwise the 48 V switch stays open until the next head start once the last test is older than 24 hours (a working number, not calculated). The head says why it stays on its pack, and walking stays blocked.
   - **multisim's runs (rose `8d05258`, 2026-12-22), `Q1` and `Q15` both shorted while running, worst corners:**
     - At nogn's contact 18.98 V, over 15 V for 3.8 ms: inside the limits. That needs 0.5 µH left in nogn's `L1` at 100 A; with 0.3 µH it's 19.23 V.
-    - **At our own output with our FETs off: 20.9 V,** from the lead's inductance. Our parts there allow it: `C17` 25 V, the charger's pins and `Q13`/`Q14` 30 V, `Q2` and `Q11` 40 V, and `D1` starts to clamp at 16.7 to 18.5 V. The Coordinator's 19 V doesn't say where it applies, so this is for the Coordinator to decide.
-    - **With our FETs on: up to 99 A into the pack for about 16 µs.** No damage expected. That's 1.6 mC. The AFE's sense pins see 0.20 V on the 2 mΩ shunt, 0.3 V allowed. Nothing trips: the short trip only looks at discharge, and the charge trip (5 A) waits 0.1 s. Not compared with `F1`'s sheet yet: about 0.16 A²s.
+    - **At our own output with our FETs off: 20.9 V,** from the lead's inductance. Our parts there allow it: `C17` 25 V, the charger's pins and `Q13`/`Q14` 30 V, `Q2` and `Q11` 40 V, and `D1` starts to clamp at 16.7 to 18.5 V. The Coordinator has set two limits for this, below.
+    - **With our FETs on: up to 99 A into the pack for about 16 µs.** No damage expected. That's 1.6 mC. The AFE's sense pins see 0.20 V on the 2 mΩ shunt, 0.3 V allowed. Nothing trips: the short trip only looks at discharge, and the charge trip (5 A) waits 0.1 s. About 0.16 A²s, against 26 A²s to melt a 10 A fuse of Littelfuse's 451/453 series. The loon names the 456 series; its sheet hasn't been read.
     - 48 V back onto the same fault: 13.99 V, 0.9 A, off again within 11 ms, in all 99 runs.
+  - **Two separate limits (Coordinator, 2026-12-22): 19 V at nogn's contact, 21 V at our own output.** Not valid yet. Until all of this is met, 1 ms and 15 V stay:
+    1. Our output is above 19 V for at most 50 µs, shown by multisim. Longer goes back to the Coordinator.
+    2. Every part on our output allows 25 V or more in that direction, FETs off and switching. List below.
+    3. multisim's worst case includes the coldest coil and wire, the lowest inductance, the highest pack voltage, and the longest and shortest cable.
+    4. nogn proves 0.5 µH at 100 A with the coil maker's saturation curve. "Typical" isn't enough.
+    5. The conditions above stay, `Q15`'s test included.
+  - **What our output allows, FETs off** (loon, with J3 as drawn; from the sheets, by hand):
+
+    | Part | Allowed upwards | Remark |
+    |---|---|---|
+    | `C17` | **25 V** | the lowest. A rating for continuous voltage |
+    | `C52`, `C53` | **25 V** | on `CHG_VSYS`, reached through `Q7`'s body diode |
+    | `C55`, `C56`; `C54` between them | **25 V** | behind `Q13`/`Q14` and 10 Ω |
+    | charger `U5`: SRN, SRP, VSYS | 30 V | absolute maximum; working range 19.2 V |
+    | `Q7`, `Q13`, `Q14` | 30 V | gates: `Q7` 25 V; `Q13`/`Q14` 20 V, held to about 13 V by `D24`/`D25` |
+    | `Q6`, `D22`, `D23` | 30 V | `Q6` through `CHG_VSYS` |
+    | `Q2`, `Q11`; `Q1` behind `Q2`'s body diode | 40 V | from the part's name; its sheet isn't here |
+    | `U1`: PACK, LD, DSG | 85 V | PACK and LD through 10 kΩ |
+    | `Q12` | 100 V | from the part's name |
+    | `D14`, `D15`, `D21` | 250 V | |
+    | `J3` XT30PW, later Molex Ultra-Fit | 500 V test voltage; 600 V rated | |
+    | `D1` SMBJ15A | is the clamp | starts at 16.7 to 18.5 V, 24.4 V at about 25 A |
+
+    So with the FETs off the lowest is 25 V, exactly the limit asked for.
+  - **While the FETs switch: open.** If our FETs happen to open while nogn's fault is pushing 99 A in, the lead's energy ends up in `C17` and `D1`. By hand, with 0.5 µH and about 4 µF left in `C17` under voltage, that could reach about 35 V. That ignores `D1` and how slowly `Q1` opens, so it's too high, but it doesn't show 25 V is kept. multisim has to run it.
   - **If a run breaks one condition, the exception falls:** 1 ms stays, and nogn brings the Coordinator the smallest part that does it.
   - **Why the exception is harmless here:** the 1 ms limit is there because a supply that keeps feeding overheats `D1`. nogn's case (`Q1` and `Q15` both shorted) peaks at 18.5 V and stays above 15 V for 1.4 ms at a 0.3 W load (multisim). That is well under 1 mJ per 10 µF; `D1` takes about 0.6 J in 1 ms. `C17` (25 V), the charger's pins and `Q14` (30 V) allow the voltage. With our FETs off, `Q1` keeps it from the cells; with them on, the contact is above 15 V for 9 µs.
 - The pack doesn't send data yet, so none of this is tested.
