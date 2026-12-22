@@ -49,7 +49,7 @@
     "140" "PCIE_TX1_N" "142" "PCIE_TX1_P" "148" "PCIE_TX2_N" "149" "PCIE_RX2_N" "150" "PCIE_TX2_P" "151" "PCIE_RX2_P"
     "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
     "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_RUN_1V8"
-    "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "128" "PD_IRQ"
+    "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "127" "DOCK_OFF" "128" "PD_IRQ"
     "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "228" "CHG_ON_1V8" "230" "CHG_PG_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
     "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "118" "CAM_FSYNC_1V8" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8"]]
@@ -94,7 +94,12 @@
 [cfp "C14" "1u 25V" C0603 "WB_VCC" "GND"]
 [r "R16" "357" "WB_ILIM" "WB_SW"]
 [c "C15" "18p" "WB_ILIM" "GND"]
-[r "R17" "10k" "+3V3" "DOCK_PGOOD"]
+;; 48 V missing: DOCK_PGOOD (U3 and U800, both open drain) is pulled up from U3's own VCC, not 3.3 V, so it falls when 48 V goes.
+;; Q801 turns it into DOCK_OFF for the module: low = 48 V good, high = missing. No current into an unpowered module.
+[r "R17" "100k 1%" "WB_VCC" "DOCK_PGOOD"]
+[r "R870" "47k 1%" "DOCK_PGOOD" "GND"]   ;; 7.5 V -> 2.4 V at the gate
+[part "Q801" "Transistor_FET:BSS138" "NX3008NBK 48 V missing" "Package_TO_SOT_SMD:SOT-23" #["1" "DOCK_PGOOD" "2" "GND" "3" "DOCK_OFF"]]
+[r "R871" "100k" "+1V8" "DOCK_OFF"]
 [part "Q1" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V HS" SON8
   #["4" "WB_HO" "5" "VWIDE" "1" "WB_SW" "2" "WB_SW" "3" "WB_SW"]]
 [part "Q2" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V LS" SON8
@@ -1421,6 +1426,9 @@
 [EcadPlace "C858" -44.00 -45.00 0.0]
 [EcadPlace "C859" -56.00 -45.00 0.0]
 [EcadPlace "D21" -68.00 -45.00 0.0]
+[EcadPlace "R870" -80.00 -45.00 0.0]
+[EcadPlace "Q801" -92.00 -45.00 0.0]
+[EcadPlace "R871" -104.00 -45.00 0.0]
 [EcadPlace "R840" -26.00 -10.00 0.0]
 [EcadPlace "R841" -32.00 -10.00 0.0]
 [EcadPlace "R842" -38.00 -10.00 0.0]
