@@ -99,6 +99,14 @@ Parts with the charger inputs, the plugs that replace what moves out, and 15 (es
 
 **Clamps pinned near the input (2026-12-22, trial only, without the doubled breaker's parts):** with the 5 mm, all parts find a place with 12 clamps (run 184) and with 10 (runs 191, 192). Only `F1` overlaps `Q1` and `Q2`, still to be solved by hand. 31 to 34 connections are longer than allowed, worst `Y1` to `U7` about 40 mm, `C207` to `U28` 46 mm, `D86` to `L1` 67 mm (192). Not a layout yet.
 
+**BOX STUDY 80 x 110 mm (coordinator, 2026-12-22; boxes only, nothing routed, no final places).** 14 clamps, four freewheel strings, four 47 uF, second `Q1`, a second brake plug, second copy of the fast trip, about 45 stand-ins for strike, reference, heat sensors and seat lock. 959 parts, four runs, checked by a second script.
+- **By area it fits:** every part has a place, 82.9 % full. The old board was at 84.4 and that was tight. Overlaps: `F1` with `Q1` and `Q2` (known) and `C803` with `J13`.
+- **It isn't usable like this:** 58 to 70 links are too long. **The breaker's parts don't come together:** second `Q1` 28 mm from the first (10 wanted), the two new strings 30 and 36 mm from the choke (8 wanted), two of the capacitors 46 and 50 mm from `J11` and `J12` (15 wanted). The room is at the top, the breaker sits at the bottom between `U7` and the CAN chips.
+- **So it needs a new arrangement, not more squeezing:** ports 3 and 4 with their plugs to the top edge (already done in these runs), then the processor and CAN chips up behind them, and the breaker with its clamps and strings gets the bottom third. That also puts the logic after the breaker in the air, if the air comes from below.
+- **If that doesn't work, in this order:** the two capacitors at the arm ports (needs another plug type for the legs), then the second `Q1` (0.16 W at walking), then a bigger board. **Never** clamps, strings, the second brake plug or the second trip.
+- **Assumed, rose has to confirm:** `H2` and `H4` move up with the edge; the second brake plug sits at the front edge near the top (x 87 to 102), so `J20` can stay. Its cable must be as long as the first one's.
+- Heights and the air gap behind the board are not checked in these runs.
+
 **Room for the changed input breaker (2026-12-22, trial only, nothing decided):** rose can give **5 mm at the top edge** (`x` = 88.5 to 93.5, in the deeper chest only); `J13` and `J14` move with the edge, 0.25 mm to the skin is left after tolerances. Left edge 1.5 mm at most, right and bottom nothing.
 - With 5 mm more all parts have a place, with 10 and with 12 clamps and four freewheel diodes. With today's size about a dozen don't.
 - **Not usable yet:** most clamps end up 20-70 mm from `F1`/`Q1`, about 60-70 links are too long, and `Q4`, `RS14`, `U3` overlap neighbours. How far away a clamp may sit is with multisim.

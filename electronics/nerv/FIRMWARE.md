@@ -226,7 +226,7 @@ The metal frame is tied to pack minus **only on nerv**: 1.41 Mohm to minus, 0.94
 - **Temperatures** (rose, provisional; all four are settings): neck air 45 C arms down, 48 C sit; neck plate 65 C arms down, 70 C sit, **which means a reading of 63.7 and 68.7 C,** because that sensor can read up to 1.3 C too low at 70 C (kore, calculated; coordinator). Sit 10 s after the limit. Use the ratio to the third input. A missing or shorted sensor counts as too hot.
 
 - **Panel's blowers** (kore, next board): after three failed restarts of one, switch that one off for good until the next start, and say so.
-- **Panel's 5 V** comes from its own converter on the next board. If it fails, treat the panel as lost; the board's own 5 V stays.
+- **Panel's 5 V** comes from its own converter on the next board. If it fails, treat the panel as lost; the board's own 5 V stays. **The sit starts after the three missed answers and never waits for a temperature** (audit): without blowers the breaker heads for the 95 °C stop, and then the robot drops.
 
 ## Brake signal missing while running
 Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s timer is only the backup. rose: a sit or hold returns about 0.02 J, but a caught fall with every joint braking up to **170 J at 750 W** (a ceiling, `body/power/POWER.md`). 1 J already needs 1.9 mF to stay below 60 V, so capacitors can't solve it. **So keep a voltage limit that acts by itself:** if the bus climbs towards 60 V, reduce damping, then let the motors go soft. **Open.**
@@ -263,16 +263,21 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
     - `PORT_LE` stuck low: the outputs are already open, port 5 is off. `P5_ENU` stuck high or low: same as above. It stays off until the program sets it again.
     - **As drawn it isn't sure on a hot board:** 22k alone leaves `P5_EN` at up to 1.45 V, off is only sure under 1.1. The planned 4.7k at `P5_ENM` (0.58 V) is needed.
     - **Not covered:** a program that is wrong but still kicks the watchdog, a dead `U46` or an open `D76` (hidden, needs a start test), `U35` or `P5_EN` stuck high.
-  - **Path without firmware: goes into the first version of both boards** (coordinator, for hart's 1 s; *proposed to nogn, not agreed, not drawn*):
-    - **The head asks by pulling `SEAT2` to 0 V, with `SEAT1` left good.** An open wire reads 3.3 V, so a loose contact or a broken wire can never look like the request.
-    - **`U33` is split:** `SEAT1`'s window clears ports 5 and 6, `SEAT2`'s only port 5. So the neck motors stay on. `P5_OVN` has to reach both. With the head off both wires are open and both ports go off as before.
-    - **New latch:** `SEAT2` under about 0.6 V for 20 ms sets it, and it holds `P5_EN` low. The processor can read it but not clear it. Port 5 itself is already off after the seat filter (3.3 ms at most with nogn's slower one).
-    - **Cleared only by hand.** Proposed: by unplugging the pack, and then the lock in flash still asks for the person's action. A small button on nerv is the other way.
-    - **Broken `SEAT2` wire can't pass unnoticed** (coordinator's condition): it reads as "not seated". No start, and while running port 5 goes off too, without the lock. It comes back only with a new edge on `P5_ENM`.
-    - **Must work with the processor hung or wrong** (coordinator's condition): window, latch and the pull on `P5_EN` are all without firmware.
-    - **Side effect:** for port 6 only `SEAT1` counts then, one wire instead of two. gryp's bolt wire sits in `SEAT2`, so a torn bolt no longer stops the neck motors in hardware. audit has to accept that, or the neck goes limp as in the first version.
-    - **Start test:** port 5 off, the head pulls `SEAT2` for less than 10 ms, nerv sees it. How the latch itself is tested without clearing it by program is open.
-    - `SEAT1` at 0 V with `SEAT2` good still means gas: both ports off.
+  - **Hidden faults that leave port 5 on for good after a hang** (audit): `R161` open, `U36`'s output stuck high, `U41`'s output stuck low. So measure the hold time at every start: `PORT_LE` low with port 5 disabled at its latch, time until the outputs go open.
+  - **Path without firmware: goes into the first version of both boards** (coordinator, for hart's 1 s; signal agreed with nogn `4dac6ed1`; **accepted by audit on paper with everything below, not signed, not drawn**):
+    - **The head asks by pulling `SEAT2` to 0 V, with `SEAT1` left good.** nogn's circuit does it 0.58 to 0.93 s after the fault, without a processor, and holds on for 128 to 572 ms after the 48 V has gone. An open wire reads 3.3 V, so a loose contact can never look like the request.
+    - **`U33` is split like this:** `SEAT1`'s two outputs and **`SEAT2` too high** (pin 13: wire open, bolt torn, head off) stop ports 5 and 6 as today. Only **`SEAT2` too low** (pin 14) goes to a new net for port 5 alone, with its own pull-up, to `U43`'s clear. `SEAT_OK` low and `P5_OVN` each pull that net low directly, never through two diodes in a row.
+    - **So the neck motors stay on when the head asks.** gryp's bolt wire still stops them in hardware.
+    - **Latch:** `SEAT2` or `SEAT1` under **0.8 V** for 20 ms sets it (audit: nogn pulls to 0.3 V, plus 0.25 V of ground lift; the next real level is 1.29 V) (`SEAT1` = gas, both ports off). The processor can read it and set it for the test, never clear it. Flash is written as soon as it's set, because a dip of the 3.3 V loses it.
+    - **It acts on both switches separately:** one transistor on `P5_EN`, a second on `P5_SB`. So `P5_EN` stuck high can't beat it. `Q38` then opens slowly through 47k: check its safe area.
+    - **`R133` 47k -> 22k:** otherwise `Q38` may stay on hot (0.58 V at `P5_EN` still gives `Q39` some 30 uA or more). When on, `Q39` gets about 23 uA warm and 11 uA at the lowest 3.3 V and cold (by hand, `P5_EN` is only about 1.9 V, not 3.3). It then needs a gain of 24 for 12 V at `Q38`'s gate; its sheet has to confirm that at -10 °C.
+    - **Broken `SEAT2` wire:** reads as "not seated". No start, and while running both ports go off, without the lock.
+    - **`SEAT2` chafed to ground:** port 5 off and locked, neck on. The robot sits at once, then the program switches port 6 off, because a torn bolt isn't seen any more.
+    - **Cleared** by unplugging the pack, and flash still asks for the person.
+    - **Start test 1, the latch** (audit): 3.3 V comes up, latch clear, ports off. The program pulls the filtered `SEAT2` low for 30 ms, reads "set", raises `P5_ENM` and checks that `P5_EN`, `P5_SB` and `P5_VS` stay low. About 2 s after the 3.3 V came up one pulse from the supply's rise clears it, once. A watchdog reset doesn't. A program that comes too late must not enable port 5.
+    - **Start test 2, both boards** (nogn, audit agrees on these conditions): port 5 on with `HEAD_EN` low, the head fakes a stuck `Q44`, `SEAT2` must go low within 1.2 s and port 5 must fall by hardware. The lock is held off while `HEAD_EN` is low. Then port 5 on again with `HEAD_EN` high. **Conditions:** the port goes off all the same; after a fault `HEAD_EN` stays high until the lock has had its second; `SEAT2` low with `HEAD_EN` low outside the test goes into the flash lock. **No answer: no walking.** Price: a program that wrongly leaves `HEAD_EN` low gets no lock, only a cut within 1 s each time.
+    - **First heads have no store** (nogn): port 5 off means dark, `HEAD_ESTOP` rises and `Q47` stops port 6 as well. The split only helps once a store is in.
+    - At every service once for real: the head asks, port 5 off, latch set, pack unplugged.
 - **Gas from a cell in the head** (hart, nogn 2026-12-22, *proposed, not in firmware*): one valid CAN message, or `SEAT1` at 0 V with `SEAT2` still at 1.65 V, or the head silent within 1 s after "maybe gas". Ports 5 and 6 off within 0.2 s and off for good, across a restart too, until a person clears it. No retries of port 5. Then stop walking, arms down, sit. Both body blowers off. Panel: own light and beep pattern (kore). A seat wire chafed to ground looks the same and is treated the same.
 - **Worn neck strip:** finish the walk, no new start until a person has confirmed the repair. Also when nogn reports a dead half.
 - **Head in 25 W mode** (up to 53 W at the plug, nogn): no walking, over the 48 W limit.
@@ -603,13 +608,20 @@ Until 2026-12-22 a limb port could carry almost 20 A forever, but its XT30 plug 
 - **Order when it gets tight:** both arms, waist, the leg with less load, the carrying leg last.
 - **29-bit mode only.** Checked at every start, otherwise no arming. In the 11-bit mode the frames would collide with torc's.
 - **J2 speed** (coordinator, lymb): both J2 motors in position mode CSP, `limit_spd` (`0x7017`) = 2.5 rad/s, like J1. Write and read back at every start and after any motor restart, before anything is enabled. One silent or different: enable none. A motor that reports "not enabled" while running has lost its limits: treat it as a new start. J2's range is -60 to -4° at the joint (0 = at right angles to J1's axis, minus = outward). Its two motors turn in opposite directions: one stored sign each, set after a jog on the real arm; without it no enable. **The two must agree** (lymb 2026-12-22, *proposed*, both numbers adjustable until the gears' play is measured on the first arm): report from 1° apart, fault from 2°, three readings in a row. At start-up a fault means no enable. While running: hold and report, never switch off, because the arm would fall. Each motor then holds the angle it reads itself, so the two don't push against each other. **During a sit** the whole arm goes limp instead, with the same mark as a blocked arm (coordinator 2026-12-22). **Outside a sit** (lymb, *proposed*): hold for at most 2 s, in mid-step until both feet are down, then nerv lowers the arm itself: J1 to 0° at 1.5 rad/s at most, J4 straight, both J2 motors by the same amount from their own readings at 0.3 rad/s to -10°, within 10 s. Past 3° apart on the way: J2 stops and holds, J1 goes on. Then the arm is off until a person has checked it. nerv ignores the head's targets for that arm meanwhile. **J2 stopped:** hold and wait for a person, report again after 5 minutes; limp only if a J2 motor gets above 90 °C (about 6 W each at 60° outward, calculated). **One of the two clearly wrong** (its reading jumps, the other stays smooth and on the path): that motor gets no torque at once, the other lowers the arm alone (up to 5.6 N·m, 6 allowed). Not clear which one: both hold. Both zeros are set in the same pose with the arm assembled.
-- **J1 angle limit for the first tests** (coordinator, lymb 2026-12-22, `arm/build/MINI-BUILD.md`; *not written*). J1: 0° hanging, plus = forward.
-  - **Default +60° and 1.5 rad/s.** +90° and 2.5 rad/s only after a person has set "spring fitted" on purpose, stored per arm. Unreadable = +60°.
-  - **Lower limit: none is written down yet.** lymb has to give a number. Until then no J1 is enabled.
-  - Limit missing, angle unknown or sign not checked on the real arm: that arm isn't enabled.
-  - Every target is cut to the limit before it goes out. **Already past it:** only targets that lead back are accepted, never further out.
-  - Beyond the limit by more than 3° while running (*proposed*): hold, report, then lower the arm slowly.
-  - **Lean over 20°** (nerv's own `U26`) for 0.1 s: J1 may not go above +60° and comes back below it slowly (*proposed*). A normal sit leans about 20° too, but there J1 is at 0°. Sensor silent or wrong: same as leaning.
+- **Arm limits for the first tests** (coordinator, lymb 2026-12-22, `arm/build/MINI-BUILD.md` section 4, `3ddea362`; *not written*). **No powered arm test until these limits are written and tested,** here or in a bench program with the same limits. J1: 0° hanging, plus = forward.
+
+  | Set by a person, per arm, stored | J1 | J4 (elbow) |
+  |---|---|---|
+  | **nothing (default): elbow strapped straight** | -60 to +60°, 1.5 rad/s | **not enabled** |
+  | "elbow free, swing test passed" | the same | -45 to +45°, 2.5 rad/s at most |
+  | "spring fitted" | -75 to +90°, 2.5 rad/s | its normal limits |
+
+  - Unreadable setting = default. Limit missing, angle unknown or sign not checked on the real arm: that arm isn't enabled.
+  - Every target is cut to the limit before it goes out. Past a limit only targets that lead back are accepted.
+  - **Already past it when enabled:** nothing moves by itself. Hold, report, wait for a command that leads back.
+  - **More than 3° past it while running:** hold, report, then lower towards 0° at 0.5 rad/s at most. Only while the angle can be believed; if it jumps or goes silent, treat it as a lost motor.
+  - **Strapped elbow:** J4 without torque, its angle is still read. **More than 10° from straight, or no reading: J1 isn't enabled** (lymb's proposal). *Bench:* does the motor answer with its angle while it isn't enabled?
+  - **Lean over 20°** (nerv's own `U26`) for 0.1 s: J1 not above +60°, and slowly back below it. +90° only after the lean was under 15° for 1 s and with a new command. Sensor silent or wrong: same as leaning.
   - **0.35 kg in the hand:** nerv has no sensor for it. It stays a rule for people.
   - All of this ends when the program hangs. It doesn't replace the stop.
 - **Low voltage:** RS00 and RS02 are specified from 24 V, RS06 from 15 V, fault at 12 V.

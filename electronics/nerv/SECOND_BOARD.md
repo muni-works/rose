@@ -39,4 +39,23 @@ Place (rose): upright, left of nerv, above the battery plug. **Both plugs on the
 ## Open
 
 - Which parts get too hot without blowers, and how fast (kore, skul, rose).
-- How nerv switches the panel's 5 V off, now that `U56` leaves: `PNL_EN` and `PNL_FLT` don't go along.
+- **nerv doesn't switch the panel's 5 V any more** (*proposed*): `PNL_EN` and `PNL_FLT` go. A limiter that stays off after a short (TPS2553-1, kore) comes back only when the pack is switched off and on.
+
+## nerv's side for kore's plan (rose#231, 2026-12-22, by hand, *not drawn*)
+
+- **Highest voltage at `F4`'s tap (`VIN`):**
+
+  | From | Height | How long |
+  |---|---|---|
+  | Full pack; a fault in the pack | 50.4 V; up to 58.1 V | lasting |
+  | Braking, through the closed breaker | up to 57.6 V (brake, calculated) | up to seconds |
+  | nerv's breaker opens a dead short, next version | up to 86 V, limit 90 (nerv's simulation) | about 10 us. **Plan for 95 V, 20 us** |
+  | Plugging the pack in | under the clamps' 66 V, estimated | microseconds |
+  | Brake board dead while braking | 64 to 94 V (`D3`) | until the fault reaction, **not covered by a converter for 75 V** |
+
+- **Emptying after the pack is switched off, ports off:** 27 V almost at once, below 15 V after about 1 s, below 5 V after about 4 s (60 uF through 20k). With tolerances plan **10 s**. Stop and the power button don't empty `VIN`.
+- **`F4` 0.5 A (Bel 0685F0500, breaks 50 A at 63 V DC) with `R339` 10 ohm** (audit): fits. Switch-on takes about 0.0003 A2s with 2.2 uF at 58 V, the fuse melts at 0.0015. A short is limited to 5.8 A.
+  - **Open:** between 0.5 and 1 A the fuse may never open, and `R339` then gets 2.5 to 10 W. It has to be a type that opens by itself without a flame, with nothing sensitive beside it. No part chosen.
+- **`BTN_PWR`:** goes straight to the processor's pin 77. Whether that pin takes 5.5 V isn't shown (ST's sheet is missing here), surely not with the 3.3 V dead. **Next version: 10k in series at the pin.** `U50` takes 5.5 V.
+- **Two separate grounds on that board, joined only through `J5`'s cable:** no problem for nerv. audit decides.
+- **Heat, 0.5 to 0.8 W:** only downstream of nerv in the air, never ahead of it. nerv has nothing to spare.
