@@ -133,16 +133,17 @@ With the neck 25 mm higher and the correction at 0.6:
 **The weight sits higher, so it tips forward more easily.** Getting up from sitting: 18 of 20 stand, the other 2 hadn't sat down properly before. Those used a neck 20 mm lower and weren't repeated with today's body.
 
 ### Short neck, sizes for drawing (gryp)
-**Two RobStride RS05, both come off with the head. 47 mm visible, base 30 mm.** Cam wants RobStride motors only, so the two slim motors are out. The coordinator confirmed the height, Cam can still choose shorter: 40 with a base of 37, or 33 with 44. Reasons, currents and open points: `arm/tool/short-neck/ROBSTRIDE.md`, draft [#234](https://github.com/muni-works/rose/pull/234). Heights from the lock's top face, **the skin's top is at -4, the neck plate's top at -8.**
+**Two RobStride RS05, both come off with the head. 47 or 55 mm visible, not decided, base 56 mm for both.** Cam wants RobStride motors only, so the two slim motors are out. The turn motor sits 26 mm deeper than before, so only a slim stem is left under the head. skul is drawing how the neck will look, and stem and stops will change with it. At 55 only the stem gets 8 mm longer, in the torso nothing changes. **The finger requirement isn't met yet, the rear stop included.** Heights here are for 47. Reasons, currents and open points: `arm/tool/short-neck/ROBSTRIDE.md`, draft [#234](https://github.com/muni-works/rose/pull/234). Heights from the lock's top face, **the skin's top is at -4, the neck plate's top at -8.**
 
 | Part | Height | Size |
 |---|---|---|
 | Nod motor, lying across | axis at +60 | 46 mm across, 44 long |
-| Turn motor, upright | -21.7 to +22.3 | 46 mm across |
-| Neck round it | up to +24 | r 25, rims for the skirt r 26, groove 20 mm above the skin |
-| Cap | up to +28 | steps from r 17 to 15.2 |
+| Turn motor, upright | -47.7 to -3.7 | 46 mm across. **Its connection is unproven,** the usual plug doesn't fit |
+| Edge | up to 0 | r 25 |
+| Cap | up to +3 | steps from r 17 to 15.3 |
+| Stem | up to the holder at the nod motor | r 10 |
 | Visible ring | 0 to -9.5 | r 35 |
-| Hard ends of the nod | | 35 degrees down, 25.5 back, fixed. The rear one may still move |
+| Hard ends of the nod | | 35 degrees down, 22.5 back at 47 mm. 30 and 16 planned at 55 |
 
 ### Lock and catch ring (gryp)
 Drawing only, `arm/tool/short-neck`. **Neck plate at +110 assumed.** By hand, sized for 1.9 kg above the lock (skul's head at 1.5 kg), 1.56 expected.
@@ -153,16 +154,21 @@ Drawing only, `arm/tool/short-neck`. **Neck plate at +110 assumed.** By hand, si
 | Energy at the full 4.6 m/s | 20.1 J |
 | Ring starts to fold / limit | 25 / 80 Nm |
 | Lean | 15.3 degrees |
-| **Hole in the plate / in the skin** | **78 / 80 mm across** |
+| **Hole in the plate / in the skin** | **80 / 82 mm across** |
 | Notch for the latch | back right, 45 degrees from the back, 22 mm wide, out to r 43 |
 | Legs of the lip, front and back | r 38.5 to 48, 24 mm wide, under the plate |
-| **Lowest point below the plate's top** | **42 mm** |
-| Least air to the shoulder motors, at about 11 degrees | 6.0 mm, their upper edge 31 mm below the plate's top |
+| **Below the plate's top: motor with contacts, r 25.5** | **52 mm** |
+| **Bolt's coil under it, 14 mm wide, 10 to 21 mm in front of the middle** | **64 mm** |
+| Lip, outside | r 35.7 |
+| Least air to the shoulder motors | 7.4 mm at the flange, by rose's outline |
+| Keep free for the lean, all round | r 44, and r 48 at the legs |
 
 - **How it works:** the lock leans about the lip's near edge. On the far side a flange comes up and folds the crush ring. Then flange and lip lie on each other, metal on metal.
 - **Clash check, 0.2 mm grid:** 0, 4, 8 and 15.3 degrees to the side, front, back and toward the latch, no clashes. Tolerances aren't in it, and neither is how the ring folds.
 - **An earlier version checked the latch in the wrong place** when leaning to front or back. Fixed and repeated.
-- **Open:** how the used part gets out (97 x 66 x 42 mm, longer than the hole), a third and fourth leg at front left and front right, a cover on the visible ring because the plate gets hot.
+- **Swap after a hard fall:** the used part (97 x 72 x 64 mm) comes out upwards together with the plate.
+- **If the bolt jams while up,** a pull wire from the rear hatch has to reach the middle, 55 to 75 mm below the plate's top.
+- **Open:** a third and fourth leg at front left and front right, a cover on the visible ring because the plate gets hot.
 - **Shock indicator:** with this weight the ring's limit gives about 62 g at the crown, and a 50 g tube may need up to 58. So the bent ring is the main sign.
 
 ## Posts round the shoulder motors
