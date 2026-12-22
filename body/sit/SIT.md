@@ -182,10 +182,19 @@ of the arm's way, and freed 10 s after the power goes off.
 | **one hand held fast, arm goes limp at once** | **0** | 12 | 23 |
 | pushed at the body with 10 N for 1 s | 33 | 33 | 37 |
 
+**The arm needs a moment to notice.** It presses with lymb's full limits until then:
+
+| One arm blocked from below | 30 degrees forward | forearm level | straight out, 0.35 kg |
+|---|---:|---:|---:|
+| limp after 0.1 s | 34 of 40 | 36 of 40 | 28 of 40 |
+| limp after 0.2 s | 35 of 40 | 36 of 40 | 20 of 31 |
+| keeps pressing with at most 2 N.m per joint | 32 of 40 | 31 of 40 | not run |
+
+So 0.2 s is soon enough, and limp is better than pressing softly. The last 49 runs are missing: the series hit its time limit. It used 12 N.m at J2; with lymb's lower limits it has to be repeated.
+
 - **"Doesn't sit" isn't always a fall:** with one arm pressing, the legs often slide apart. With a limp blocked arm it fell in 2 of 120 runs. The other failures there are mostly a tilted foot or a joint off its end pose.
 - **Nobody may hold the robot's hand while it sits down.** Going limp doesn't solve that one: with the arms 30 degrees forward none of 40 sat, and 26 fell.
 - **The push matters less, but isn't harmless:** 11 of 120 fell.
-- Limp from the first moment is the best case. How a blocked arm is noticed, and how fast it can go limp, is open.
 - The held hand doesn't give way at all (3,000 N/m), which is worse than a person. The table has no friction.
 - 12 passed runs were redrawn; all of them really sit.
 - **The sitting rule above stays:** upper arms hanging or up to 30 degrees forward, hands empty, and now also nobody holding on and nothing under the hands.

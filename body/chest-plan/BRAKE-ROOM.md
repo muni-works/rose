@@ -21,7 +21,11 @@ The tolerances are my assumptions: 0.3 mm per bolted joint or bend, 0.5 for clam
 
 So that it stays that way: the capacitors are clamped to the rail, not to the board or the pack, and the cables lie flat and can't rise. The wires from the board to the capacitors stay at 30 mm, as a wide strip or tight pair (kore: 60 nH at most).
 
-**Not settled: the brake board itself.** With the pack at 124 mm there are 8.5 mm between the metal strip below (z 217) and the neck plate above (z 225.5), and the board is planned 8 mm thick. That leaves 0.5 mm, less than the 1.5 mm or so of tolerances. **So 124 mm only works if the board gets about 1.5 mm thinner. With a board of 8 mm the pack may be about 122 mm high,** and a neck plate that bends in a fall comes on top.
+**Not settled: the brake board itself.** It needs 8 mm because of two chokes (kore, estimate). Over the metal strip, x 24 to 44, there are only 8.5 mm with the pack at 124 mm, less than the board plus about 1.5 mm of tolerances. **So the pack counts as 122 mm for now.** A way to 124, asked of kore: behind the strip, x -38 to 22, there are 11.5 mm. Chokes and plugs go there, and the part over the strip stays at 6.5 mm. A neck plate that bends in a fall comes on top.
+
+**A second pair of capacitors, if two aren't enough:** only outside the right rail, y -78 to -60.5, z about 139 to 176, as two single ones. The straight way from the board is 35 to 43 mm, depending on the pack's height, through openings in the rail that aren't calculated.
+
+**Near the resistor plates:** chest skin 18 to 30 mm away (printed plastic, can burn), the pack's plug about 1 mm behind the rail, the shoulder motor about 6 mm above. So the cover is sheet metal with mica or ceramic inside, no printed plastic, and cables stay 15 mm away. One temperature sensor sits on each plate's steel edge.
 
 **kore's resistors:** four flat plates of 32 x 28 x 1 mm. The rail needs one machined flat spot for them, milled after bending. Screws countersunk from the inside, nuts outside, nothing sticking out toward the pack. The live side gets a fixed cover, and the temperature sensor beside the plates is insulated from it. The screws only have to press the plates flat: tightened to what an M2 takes, locked, and checked by hand. A loose plate isn't noticed by the electronics.
 
