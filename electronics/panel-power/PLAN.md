@@ -85,14 +85,14 @@ The stop chain doesn't use this 5 V. By nerv's plan:
 ## Size, place, heat
 
 - **Size:** about 420 mm² of parts, 480 to 520 with the 48 V limiter: one side of 34 x 34 mm by nerv's estimate for 520, 2 holes for M2.5. The limit is 38 x 38 mm.
-- **Height: about 13 mm with the board,** 1 mm more than nerv estimated. rose has to say yes.
-- **Place (rose):** upright, left of nerv, above the battery plug, both plugs on the top edge, 15 mm for plug and bend.
-- **Heat, estimated:** 0.4 to 0.5 W running, about 0.7 W at the limiter's highest current. nerv checks it with the blowers stopped. The module's case may reach 100 °C.
+- **Height: about 13 mm with the board,** 1 mm more than nerv estimated. **rose agrees** (box check, no tolerances counted). About 10 mm of air then stay to the chest's skin; they stay free, no cables over the module.
+- **Place (rose):** upright, left of nerv, above the battery plug, both plugs on the top edge, 15 mm for plug and bend. The room is 38 mm wide and 53 high, 4 mm to spare each way. **Limit: not further left than y 58, and not above z 231 with the plugs** (rose's coordinates), because the new shoulder spring starts there.
+- **Heat, estimated:** 0.4 to 0.5 W running, about 0.7 W at the limiter's highest current. nerv checks it with the blowers stopped. The module's case may reach 100 °C. **It sits right under the shoulder motor, and how warm the air gets there isn't known.** It has to stay cool enough with the blowers stopped, so no moving air is counted on. Traco rates it for natural convection, about 0.1 m/s.
 
 ## Open
 
 - [ ] nerv: surges at the tap, time until the bus is empty, fuse size, heat
-- [ ] rose: 13 mm height, place
+- [ ] rose, nerv: highest air temperature at the place, blowers stopped
 - [ ] audit: cut-off and clamp behind an isolated module, where the two minuses meet, the 48 V limiter and heat switch, the short between module and limiter
 - [ ] nogn: the head speaks when the panel is gone
 - [ ] Does the module disturb the radio or the pack current meter? Input filter after Traco's advice
