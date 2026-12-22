@@ -703,3 +703,12 @@ The space is where cells, tunnel and hot floor were, with the 50 x 10 fan under 
 - Between head and torso there are about 44 mm, less when the head nods back: low or angled plug. A lead hanging down pulls the plug straight out when the head is lifted. So a hook or clip for the cable beside the socket, on the head's frame, and enough length.
 
 **Cam picked the short neck, 22 December: "shorter for sure!"** 47 mm, post 26 deep and 52 wide in the head, two slim motors side by side, two driver boards of our own in the neck. The desk base (170 across, about 33 high) was in the same picture, Cam has not said anything about it. Still on paper: nodding noise, price, catch for hard falls.
+
+**Battery stays in the head (Cam with hart, 22 December, night). Supply lead and its socket are dropped, capacitors too.** Until the gas test has passed, a head shuts down before it is moved and starts again on the next neck. Boxes only (`cellset.rs`, `ways.rs`, `packs.rs`):
+
+- **One 18650 cell fits** in a closed chamber of 32 x 86 x 40 outside (x -21 to 11, y -43 to 43, z 90 to 130), hot floor included. Inside about 27 x 81 x 34: 8 mm free at each end of a 65 mm cell, about 6.4 cm2 past the cell where 7 are wanted.
+- **Three small ones** need about 41 x 71 x 36 for 14.5 x 50 cells (size assumed, no cell known): no place. In the chamber above they would have no air to the steel.
+- Together with the chamber fit the shock indicator (x 13 to 43, z 101 to 131, between the cameras) and nogn's two 16 x 25 cans (x 19 to 35, y -44 to -28 and 28 to 44, z 70 to 95). A third one is not checked.
+- **High opening, on the slope between back and crown: works by the boxes.** The way over the computer has 6.4 cm2 at its tightest within 60 mm of width, about 66 mm of width give 7.
+- **Low opening under the edge: does not work yet.** Two ways beside the computer have about 5.2 and 2.9 cm2 inside their walls, enough together, but at the nape only 1.8 and 1.9 are left. It needs the middle of the nape, where the fan's air leaves.
+- Only if the fan's air goes elsewhere is there room. Down through the floor behind the neck opening there are about 8.5 cm2, close to the inlet, so warm air could be drawn in again. Not checked.
