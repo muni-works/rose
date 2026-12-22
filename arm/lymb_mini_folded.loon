@@ -1,22 +1,18 @@
-; lymb_mini_folded -- folded 3.175 mm (1/8") 5052-H32 C-channel skeleton + screw-level shell mounts for lymb mini.
+; lymb_mini_folded -- the lymb mini's folded frame, front-mounted. 5 DOF, 361 mm: 175 upper + 186 forearm.
 ;
-; "There should only be one mini. The body mini is the mini" (5-DOF, 361 mm reach: 175 upper + 186 forearm).
-;   - Actuators (6 cans, 5 DOF):
-;       J1: RS02      (base yaw / rose shoulder pitch, Ø78.5 x 41.5; 4x M4 Ø52 back, 6x M4 Ø24 output;
-;                      matches rose mini flank FLANK_Y 99.5, J1_DRUM_R 39.3, J1_BORE_R 40.3, J1_OPEN_R 36.3, J1_BEZEL_R 39.8)
-;       J2: Twin RS02 (shoulder pitch, back-to-back on central web, 2x 6x M4 Ø24 output to turret U-bracket)
-;       J3: RS02      (upper-arm roll, 4x M4 Ø52 back, 6x M4 Ø24 output)
-;       J4: RS00      (elbow pitch, 4x M3 Ø38 back, 6x M3 Ø27 output)
-;       J7: EL05      (tool roll, direct from J4 with no J6 wrist pitch, 4x M3 Ø38.5 back, 6x M4 Ø24 output)
-;   - 5 single-piece laser-cut + press-brake folded 3.175 mm 5052-H32 parts (R_in = 3.175, R_out = 6.35):
-;       1. Base hat-channel (116x116 deck, 45 mm legs, 4x M6 desk feet, 4x M3 PEM nuts; omitted on rose body)
-;       2. J1->J2 Turret U-bracket (48 mm floor on J1 output, bent 90 deg up into symmetric twin-RS02 cheeks)
-;       3. J2->J3 Upper proximal T/C-channel (central web clamped between twin RS02 backs + 8 mm flanges + J3 bulkhead)
-;       4. J3->J4 Upper distal C-channel (J3 output tab + 8 mm flanges shifted into upper lobe + J4 RS00 back cheek)
-;       5. J4->J7 Forearm C-channel (single piece from J4 RS00 output to J7 EL05 back, replaces tube + 6 kit parts)
-;   - 1 CNC 6.5 mm 6061-T6 Ø46 tool flange on J7.
-;   - Shell mounts: 6x Ø8 PA12 bosses + M2.5 brass heat-set inserts + through-web M2.5x14 SHCS (+Y side only)
-;     + 4x M3 base PEM clinch nuts. Zero welds, zero T-slots, zero extra mounting brackets.
+; NOT READY TO MAKE. See build/MINI-READINESS.md. Parts 1 and 2 wait for the J1 motor choice (RS02 or RS03).
+; Motor holes, sizes and depths come from shared/robstride.loon: run with VCAD_LOON_PATH set to the repo root.
+;
+; MOTORS   J1 RS02 (undecided)   J2 2x RS02, back to back, outputs outward   J3 RS02   J4 RS00   J7 EL05
+;          The RS02 only mounts by its front face, so parts 3 hold J2 and J3 by their fronts.
+; PARTS    1 base hat-channel      3.175 mm 5052-H32, 4 bends. HOLD, still drawn with the wrong RS02 back mount
+;          2 turret                3.175 mm 5052-H32, SKETCH: two L-brackets, holes for either J1 motor
+;          3 upper proximal        3.175 mm 5052-H32, 1 bend, qty 2: one flat blank, bent up for one and down for the other
+;          4 upper distal          4.75 mm (.187") 5052-H32, 1 bend
+;          5 forearm               4.75 mm (.187") 5052-H32, 1 bend
+;          6 tool flange           6061-T6, CNC, 7.2 mm
+;          7 output spacers        1.6 mm (.063") 5052, OD 29, qty 3: keep the driven parts off the RS02's fixed ring
+; HOLES    drawn at the size to cut. "csk" holes are countersunk 90 deg, 6.0 across, 1.35 deep, on the face away from the motor.
 
 ; ------------------------------------------------------------------ config & pose ----
 [let pose-desk  true]
@@ -70,21 +66,39 @@
     [bx [if [< sx 0.0] [- cx r-out] cx] [if [< sy 0.0] [- cy r-out] cy] [- z0 1.0]
         [if [< sx 0.0] cx [+ cx r-out]] [if [< sy 0.0] cy [+ cy r-out]] [+ z0 [+ len 1.0]]]]]]
 
+; ------------------------------------------------------------------ motors ----
+[use shared.robstride [holes rs00-body rs02-body el05-body RS02_FRONT_PTS RS02_LOC_PTS RS02_OUT_PTS RS03_OUT_PTS
+                       RS00_BACK_PTS RS00_OUT_PTS EL05_BACK_PTS EL05_OUT_PTS EL05_PIN_PTS]]
+
+[let t4   4.750]                 ; .187 in sheet
+[let ri4  6.350]                 ; its inside bend radius
+[let y2   42.5]                  ; J2: front faces at +-y2. Backs are 2 mm apart, which leaves J3's can clear of part 3's bend
+[let x3f  102.1]                 ; J3: front face
+[let y4f  20.25]                 ; J4: front face (the can sits off centre so part 5 stays inside a slim forearm shell)
+[let x7f  353.8]                 ; J7: front face
+[let sp   1.6]                   ; output spacer
+
+; a motor placed in the arm: takes anything drawn in the motor's own frame (front face z = 0, connector at 0 deg)
+[let at-j1  [fn [o] [translate 0.0 0.0 41.5 o]]]
+[let at-j2p [fn [o] [translate 0.0 y2 z-sh [rotate -90.0 0.0 0.0 o]]]]
+[let at-j2m [fn [o] [translate 0.0 [- 0.0 y2] z-sh [rotate 90.0 0.0 0.0 o]]]]
+[let at-j3  [fn [o] [translate x3f 0.0 z-sh [rotate 0.0 90.0 0.0 [rotate 0.0 0.0 40.0 o]]]]]    ; connectors point diagonally, where the shell has room
+[let at-j4  [fn [o] [translate x-el y4f z-sh [rotate -90.0 0.0 0.0 o]]]]
+[let at-j7  [fn [o] [translate x7f 0.0 z-sh [rotate 0.0 90.0 0.0 [rotate 0.0 0.0 -82.0 o]]]]]    ; connector on the open side
+[let disc [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 96]]]]
+; quarter bend about a line along z: centre cx cy, radii ri ro, z0 to z1, outward to sx sy
+[let bend-z [fn [cx cy ri ro z0 z1 sx sy]
+  [intersection
+    [difference [cyl-z32 cx cy [- z0 1.0] ri [+ [- z1 z0] 2.0]] [cyl-z32 cx cy z0 ro [- z1 z0]]]
+    [bx [if [< sx 0.0] [- cx ro] cx] [if [< sy 0.0] [- cy ro] cy] [- z0 1.0]
+        [if [< sx 0.0] cx [+ cx ro]] [if [< sy 0.0] cy [+ cy ro]] [+ z1 1.0]]]]]
+
 ; ------------------------------------------------------------------ bolt-circle helpers ----
 [let fold-u [fn [lst]
   [fold [nth lst 0] [fn [acc item] [union acc item]] [slice lst 1 [len lst]]]]]
-
 [let pts-4  #[#[ 0.707107  0.707107] #[-0.707107  0.707107] #[-0.707107 -0.707107] #[ 0.707107 -0.707107]]]
-[let pts-el #[#[ 0.601815  0.798636] #[-0.601815  0.798636] #[-0.601815 -0.798636] #[ 0.601815 -0.798636]]]
-[let pts-6  #[#[ 1.000000  0.000000] #[ 0.500000  0.866025] #[-0.500000  0.866025]
-              #[-1.000000  0.000000] #[-0.500000 -0.866025] #[ 0.500000 -0.866025]]]
-[let pts-8  #[#[ 1.000000  0.000000] #[ 0.707107  0.707107] #[ 0.000000  1.000000] #[-0.707107  0.707107]
-              #[-1.000000  0.000000] #[-0.707107 -0.707107] #[ 0.000000 -1.000000] #[ 0.707107 -0.707107]]]
-
 [let ring-x [fn [x0 r-bcd pts r-hd h-hd]
   [fold-u [map [fn [p] [cyl-x x0 [* r-bcd [nth p 0]] [+ z-sh [* r-bcd [nth p 1]]] r-hd h-hd]] pts]]]]
-[let ring-y [fn [xc y0 r-bcd pts r-hd h-hd]
-  [fold-u [map [fn [p] [cyl-y [+ xc [* r-bcd [nth p 0]]] y0 [+ z-sh [* r-bcd [nth p 1]]] r-hd h-hd]] pts]]]]
 [let ring-z [fn [z0 r-bcd pts r-hd h-hd]
   [fold-u [map [fn [p] [cyl-z [* r-bcd [nth p 0]] [* r-bcd [nth p 1]] z0 r-hd h-hd]] pts]]]]
 
@@ -113,127 +127,156 @@
     [ring-z -6.675 26.0 pts-4 3.5 3.5]]]
 
 ; ==================================================================
-; 2. PART 2: J1->J2 TURRET U-BRACKET (5052-H32, 2 bends, ~115 g)
+; 2. PART 2: TURRET. SKETCH ONLY, on hold until J1's motor is chosen
 ; ==================================================================
-[let p2-turret [do
-  [let flr   [bx -24.0 -39.9125 41.5 24.0 39.9125 44.675]]
-  [let ch-m  [union [bx -24.0 -46.2625 47.85 24.0 -43.0875 132.0] [cyl-y32 0.0 -46.2625 z-sh 24.0 t]]]
-  [let ch-p  [union [bx -24.0  43.0875 47.85 24.0  46.2625 132.0] [cyl-y32 0.0  43.0875 z-sh 24.0 t]]]
-  [let b-m   [qbend-x -24.0 48.0 -39.9125 47.85 -1.0 -1.0]]
-  [let b-p   [qbend-x -24.0 48.0  39.9125 47.85  1.0 -1.0]]
-  [union [union [union flr ch-m] ch-p] [union b-m b-p]]]]
+; Two L-brackets instead of one U, because a U this tall breaks the 2:1 channel rule. Their floors stack on J1's output.
+; The floor has both output patterns: RS02 (6 on 24 mm) and RS03 (6 on 30.36 mm, turned 30 deg).
+[let yc [+ [+ y2 4.0] sp]]       ; cheek's inner face, 48.1
+[let zf 47.1]                    ; floor: 1.6 above J1's output
+[let tur-l [fn [z0]              ; the +y bracket, floor's underside at z0
+  [let flr [difference [union [holes RS02_OUT_PTS 4.5 [- z0 1.0] 6.0] [translate 0.0 0.0 0.0 [rotate 0.0 0.0 30.0 [holes RS03_OUT_PTS 4.5 [- z0 1.0] 6.0]]]]
+                       [bx -24.0 -24.0 z0 24.0 [- yc r-in] [+ z0 t]]]]
+  [let chk [difference [at-j2p [holes RS02_OUT_PTS 4.5 4.0 7.0]]
+                       [union [bx -24.0 yc [+ z0 r-out] 24.0 [+ yc t] z-sh] [cyl-y32 0.0 yc z-sh 24.0 t]]]]
+  [union [union flr chk] [qbend-x -24.0 48.0 [- yc r-in] [+ z0 r-out] 1.0 -1.0]]]]
+[let p2-turret [union [tur-l zf] [rotate 0.0 0.0 180.0 [tur-l [+ zf t]]]]]
 
 [let scr-turret
   [union
-    ; C3: 6x M4x10 SHCS J1 RS02 output -> turret floor (Ø24 BCD)
-    [ring-z 44.675 12.0 pts-6 3.5 3.5]
-    ; C4: 2x 6x M4x10 SHCS Twin-RS02 outputs -> symmetric turret cheeks (Ø24 BCD)
-    [union [ring-y 0.0 -49.7625 12.0 pts-6 3.5 3.5]
-           [ring-y 0.0  46.2625 12.0 pts-6 3.5 3.5]]]]
+    [at-j1  [holes RS02_OUT_PTS 7.0 [- [+ [+ zf t] t] 41.5] 4.0]]                  ; C3:  6x M4x14 SHCS
+    [union [at-j2p [holes RS02_OUT_PTS 7.0 [+ [+ 4.0 sp] t] 4.0]]                  ; C4:  2x 6x M4x10 SHCS
+           [at-j2m [holes RS02_OUT_PTS 7.0 [+ [+ 4.0 sp] t] 4.0]]]]]
+[let spacer [difference [holes RS02_OUT_PTS 4.5 3.0 4.0] [disc 14.5 4.0 [+ 4.0 sp]]]]    ; part 7, in the motor's frame
 
 ; ==================================================================
-; 3. PART 3: J2->J3 UPPER PROXIMAL T/C-CHANNEL (5052-H32, 3 bends, ~72 g)
+; 3. PART 3: UPPER PROXIMAL, J2 -> J3. One bend. The -y one is the mirror image
 ; ==================================================================
-[let p3-upper-prox [do
-  [let web   [union [cyl-y32 0.0 -1.5875 z-sh 36.0 t] [bx 0.0 -1.5875 104.0 59.825 1.5875 160.0]]]
-  [let fl-t  [bx 40.0 4.7625 156.825 59.825 12.7625 160.0]]
-  [let fl-b  [bx 40.0 4.7625 104.0   59.825 12.7625 107.175]]
-  [let b-ft  [qbend-x 40.0 19.825 4.7625 153.65 -1.0  1.0]]
-  [let b-fb  [qbend-x 40.0 19.825 4.7625 110.35 -1.0 -1.0]]
-  [let b-j3  [qbend-z 59.825 4.7625 104.0 56.0 1.0 -1.0]]
-  [let bh-j3 [difference [cyl-x32 61.0 0.0 z-sh 16.0 8.0] [cyl-x32 63.0 0.0 z-sh 36.0 t]]]
-  [union [union [union web [union fl-t fl-b]] [union b-ft b-fb]] [union b-j3 bh-j3]]]]
+; The side plate sits on J2's front and centres on its 43 mm ring. The front plate is half of J3's mount and centres the same way.
+; J3 holes used: 3 of the 9 per bracket. The others fall on the seam or too close to the bend.
+[let h3 20.0]                    ; half height of the strap and the bend
+[let j3-half-pts #[#[23.462 27.960] #[31.610 -18.250] #[12.484 -34.299]]]         ; y z: J3's holes at 50, -30, -70 deg
+[let j3-half-pin #[#[12.484 34.299] #[23.462 -27.960]]]                           ; pin holes at 70, -50 deg: only the -y bracket's meet J3's
+[let sbx [fn [s x0 ya z0 x1 yb z1] [if [> s 0.0] [bx x0 ya z0 x1 yb z1] [bx x0 [- 0.0 yb] z0 x1 [- 0.0 ya] z1]]]]   ; a block at y or -y
+[let yz-holes [fn [s pts d x0 l] [fold-u [map [fn [p] [cyl-x x0 [* s [nth p 0]] [+ z-sh [nth p 1]] [/ d 2.0] l]] pts]]]]
+[let p3 [fn [s at-j2]            ; s = 1 for the +y bracket, -1 for the -y one
+  [let side [difference
+    [union [at-j2 [holes RS02_FRONT_PTS 3.2 -1.0 6.0]]                            ; 9x csk M3
+    [union [at-j2 [holes RS02_LOC_PTS 3.1 -1.0 6.0]]                              ; 3x locating pin
+    [union [at-j2 [disc 21.6 -1.0 5.0]]
+           [at-j2 [holes #[#[50.0 -12.0] #[50.0 12.0]] 2.5 -1.0 6.0]]]]]          ; 2x tap M3, shell
+    [union [at-j2 [disc 41.0 0.0 t]] [sbx s 0.0 y2 [- z-sh h3] [- x3f r-in] [+ y2 t] [+ z-sh h3]]]]]
+  [let front [difference
+    [union [yz-holes s j3-half-pts 3.2 [- x3f 1.0] 6.0] [union [yz-holes s j3-half-pin 3.1 [- x3f 1.0] 6.0] [at-j3 [disc 21.6 -1.0 5.0]]]]
+    [union [sbx s x3f 25.0 [- z-sh h3] [+ x3f t] [- y2 r-in] [+ z-sh h3]]
+           [intersection [sbx s x3f 0.25 [- z-sh 38.5] [+ x3f t] 36.0 [+ z-sh 38.5]] [at-j3 [disc 40.5 0.0 t]]]]]]
+  [union [union side front] [bend-z [- x3f r-in] [* s [- y2 r-in]] r-in r-out [- z-sh h3] [+ z-sh h3] 1.0 s]]]]
+[let p3-right [p3  1.0 at-j2p]]
+[let p3-left  [p3 -1.0 at-j2m]]
 
+; heads are flush with the plate; the thin discs only mark them
 [let scr-upper-prox
-  [union
-    ; C5: 4x M4x10 SHCS twin-RS02 backs -> central web (Ø52 BCD)
-    [ring-y 0.0 -4.8 26.0 pts-4 3.5 3.5]
-    ; C6: 4x M4x10 SHCS J3 RS02 back -> bulkhead (Ø52 BCD)
-    [ring-x 59.5 26.0 pts-4 3.5 3.5]]]
+  [union [union [at-j2p [holes RS02_FRONT_PTS 6.0 1.825 1.35]] [at-j2m [holes RS02_FRONT_PTS 6.0 1.825 1.35]]]    ; C5: 2x 9x M3x10 flat head
+         [union [yz-holes 1.0 j3-half-pts 6.0 [+ x3f 1.825] 1.35] [yz-holes -1.0 j3-half-pts 6.0 [+ x3f 1.825] 1.35]]]]   ; C6: 6x M3x10 flat head
 
 ; ==================================================================
-; 4. PART 4: J3->J4 UPPER DISTAL C-CHANNEL (5052-H32, 3 bends, ~52 g)
+; 4. PART 4: UPPER DISTAL, J3 -> J4. One bend
 ; ==================================================================
+[let h4 24.0]                    ; half height: J3's torque twists the tab, so it wants to be tall
+[let x4t [+ [+ x3f 4.0] sp]]     ; tab's back face, 107.7
+[let y4b [- y4f 51.1]]           ; J4's back, -30.85
 [let p4-upper-dist [do
-  [let tab   [union [cyl-x32 107.675 0.0 z-sh 22.0 t] [bx 107.675 -22.325 122.0 110.85 22.0 154.0]]]
-  [let b-j3o [qbend-z 114.025 -22.325 122.0 32.0 -1.0 -1.0]]
-  [let cheek [union [bx 114.025 -28.675 122.0 175.0 -25.5 154.0] [cyl-y32 x-el -28.675 z-sh 26.0 t]]]
-  [let fl-t  [bx 114.025 -22.325 150.825 148.0 -14.325 154.0]]
-  [let fl-b  [bx 114.025 -22.325 122.0   148.0 -14.325 125.175]]
-  [let b-ft  [qbend-x 114.025 33.975 -22.325 147.65 -1.0  1.0]]
-  [let b-fb  [qbend-x 114.025 33.975 -22.325 128.35 -1.0 -1.0]]
-  [union [union [union tab b-j3o] cheek] [union [union fl-t fl-b] [union b-ft b-fb]]]]]
+  [let tab [difference [at-j3 [holes RS02_OUT_PTS 4.5 4.0 9.0]]
+             [union [cyl-x32 x4t 0.0 z-sh h4 t4] [bx x4t [+ y4b ri4] [- z-sh h4] [+ x4t t4] 0.0 [+ z-sh h4]]]]]
+  [let cheek [difference
+             [union [at-j4 [holes RS00_BACK_PTS 3.2 -57.0 7.0]]                                       ; 4x csk M3
+                    [union [cyl-y 130.0 [- y4b 6.0] [- z-sh 10.0] 1.25 8.0] [cyl-y 130.0 [- y4b 6.0] [+ z-sh 10.0] 1.25 8.0]]]   ; 2x tap M3, shell
+             [union [bx [+ [+ x4t t4] ri4] [- y4b t4] [- z-sh h4] x-el y4b [+ z-sh h4]] [cyl-y32 x-el [- y4b t4] z-sh 24.0 t4]]]]
+  [union [union tab cheek] [bend-z [+ [+ x4t t4] ri4] [+ y4b ri4] ri4 [+ ri4 t4] [- z-sh h4] [+ z-sh h4] -1.0 -1.0]]]]
 
 [let scr-upper-dist
-  [union
-    ; C7: 6x M4x10 SHCS J3 RS02 output -> tab (Ø24 BCD)
-    [ring-x 110.85 12.0 pts-6 3.5 3.5]
-    ; C8: 4x M3x8 SHCS J4 RS00 back -> cheek (Ø38 BCD)
-    [ring-y x-el -31.675 19.0 pts-4 2.75 3.0]]]
+  [union [at-j3 [holes RS02_OUT_PTS 7.0 [+ [+ 4.0 sp] t4] 4.0]]                    ; C7: 6x M4x12 SHCS
+         [at-j4 [holes RS00_BACK_PTS 6.0 -55.85 1.35]]]]                           ; C8: 4x M3x8 flat head
 
 ; ==================================================================
-; 5. PART 5: J4->J7 FOREARM C-CHANNEL (5052-H32, 3 bends, ~58 g)
+; 5. PART 5: FOREARM, J4 -> J7. One bend
 ; ==================================================================
+; The bend is only 18 mm wide so that J7's holes sit beside it, not in its way.
+[let y5  [+ y4f 1.0]]            ; J4's output face, 21.25
+[let h5  23.0]
+[let hb5 9.0]                    ; half width of the bend at J7
+[let x7b [- x7f 44.0]]           ; J7's back, 309.8
+[let xb5 [- [- x7b t4] ri4]]     ; bend starts, 298.7
 [let p5-forearm [do
-  [let cheek [union [cyl-y32 x-el 25.5 z-sh 23.0 t] [bx 175.0 25.5 118.0 304.15 28.675 150.0]]]
-  [let fl-t  [bx 200.0 14.325 146.825 300.0 22.325 150.0]]
-  [let fl-b  [bx 200.0 14.325 118.0   300.0 22.325 121.175]]
-  [let b-ft  [qbend-x 200.0 100.0 22.325 143.65 1.0  1.0]]
-  [let b-fb  [qbend-x 200.0 100.0 22.325 124.35 1.0 -1.0]]
-  [let b-j7  [qbend-z 304.15 22.325 118.0 32.0 1.0 1.0]]
-  [let bh-j7 [difference [cyl-x32 305.5 0.0 z-sh 10.0 8.0] [cyl-x32 307.325 0.0 z-sh 24.0 t]]]
-  [union [union cheek [union fl-t fl-b]] [union [union b-ft b-fb] [union b-j7 bh-j7]]]]]
+  [let cheek [difference
+     [union [at-j4 [holes RS00_OUT_PTS 3.4 0.0 7.0]]
+     [union [cyl-y 215.0 y4f z-sh 1.25 8.0] [cyl-y 280.0 y4f z-sh 1.25 8.0]]]                         ; 2x tap M3, shell
+     [union [cyl-y32 x-el y5 z-sh 23.0 t4]
+     [union [bx x-el y5 [- z-sh h5] 285.0 [+ y5 t4] [+ z-sh h5]] [bx 285.0 y5 [- z-sh hb5] xb5 [+ y5 t4] [+ z-sh hb5]]]]]]
+  [let back [difference
+     [at-j7 [holes EL05_BACK_PTS 3.4 -50.0 8.0]]
+     [union [bx [- x7b t4] 0.0 [- z-sh hb5] x7b [- y5 ri4] [+ z-sh hb5]]
+     [intersection [bx [- x7b t4] -23.0 100.0 x7b 18.0 170.0] [cyl-x32 [- x7b t4] 0.0 z-sh 23.0 t4]]]]]
+  [let notch [union [bx [- x7b 6.0] 9.8 [+ z-sh hb5] [+ x7b 1.0] 30.0 [+ z-sh 10.6]] [bx [- x7b 6.0] 9.8 [- z-sh 10.6] [+ x7b 1.0] 30.0 [- z-sh hb5]]]]
+  [union [union cheek [difference notch back]] [bend-z xb5 [- y5 ri4] ri4 [+ ri4 t4] [- z-sh hb5] [+ z-sh hb5] 1.0 1.0]]]]
 
 [let scr-forearm
-  [union
-    ; C9: 6x M3x8 SHCS J4 RS00 output -> forearm cheek (Ø27 BCD)
-    [ring-y x-el 28.675 13.5 pts-6 2.75 3.0]
-    ; C10: 4x M3x8 SHCS J7 EL05 back -> back plate (Ø38.5 BCD at 53/127/233/307 deg)
-    [ring-x 304.325 19.25 pts-el 2.75 3.0]]]
+  [union [at-j4 [holes RS00_OUT_PTS 5.5 [+ 1.0 t4] 3.0]]                           ; C9:  6x M3x8 SHCS
+         [at-j7 [holes EL05_BACK_PTS 5.5 -51.75 3.0]]]]                            ; C10: 4x M3x10 SHCS
 
 ; ==================================================================
-; 6. PART 6: J7 CNC TOOL FLANGE (6.5 mm 6061-T6, ~32 g)
+; 6. PART 6: TOOL FLANGE (6061-T6)
 ; ==================================================================
-[let p6-flange [cyl-x32 354.5 0.0 z-sh 23.0 6.5]]
-[let ring-j7   [cyl-x32 350.0 0.0 z-sh 24.5 4.5]]
-[let scr-tool
-  [union
-    ; C11: 6x M4x10 FHCS EL05 output -> tool flange (Ø24 BCD)
-    [ring-x 360.5 12.0 pts-6 3.5 1.2]
-    ; C12: 4x M5x10 tool mount holes (Ø34 BCD)
-    [ring-x 361.0 17.0 pts-4 4.2 3.5]]]
+; 7.2 mm so that an M4x10 flat head reaches 2.8 mm into J7's 3 mm deep threads. J7's three raised pins need the 4.1 mm holes.
+; The 0.8 mm boss keeps the rim off J7's fixed front. Its size is a guess until the turning disc is measured.
+[let p6-flange [difference
+  [union [at-j7 [holes EL05_OUT_PTS 4.5 -1.0 10.0]]
+  [union [at-j7 [holes EL05_PIN_PTS 4.1 -1.0 5.0]] [ring-x [- x-fl 6.0] 19.0 pts-4 2.1 7.0]]]                    ; 4x tap M5 on 38 mm
+  [union [cyl-x32 x7f 0.0 z-sh 14.5 0.8] [cyl-x32 [+ x7f 0.8] 0.0 z-sh 24.0 6.4]]]]
+[let ring-j7   [difference [cyl-x32 340.0 0.0 z-sh 23.4 14.0] [cyl-x32 349.0 0.0 z-sh 25.5 4.5]]]
+[let scr-tool  [at-j7 [holes EL05_OUT_PTS 7.6 6.0 1.2]]]                           ; C11: 6x M4x10 flat head
 
 ; ==================================================================
-; 7. ACTUATORS (J1 RS02, J2 Twin RS02, J3 RS02, J4 RS00, J7 EL05)
+; 7. MOTORS
 ; ==================================================================
-[let act-j1   [cyl-z32 0.0 0.0 0.0 39.25 41.5]]
-[let act-j2-m [cyl-y32 0.0 -43.0875 z-sh 39.25 41.5]]
-[let act-j2-p [cyl-y32 0.0   1.5875 z-sh 39.25 41.5]]
-[let act-j3   [cyl-x32 66.175 0.0 z-sh 39.25 41.5]]
-[let act-j4   [cyl-y32 x-el -25.5 z-sh 28.5 51.0]]
-[let act-j7   [cyl-x32 310.5 0.0 z-sh 23.0 44.0]]
+[let act-j1   [at-j1  rs02-body]]
+[let act-j2-m [at-j2m rs02-body]]
+[let act-j2-p [at-j2p rs02-body]]
+[let act-j3   [at-j3  rs02-body]]
+[let act-j4   [at-j4  rs00-body]]
+[let act-j7   [at-j7  el05-body]]
+[let spacers-2 [union [at-j2p spacer] [at-j2m spacer]]]
+[let spacer-3  [at-j3 spacer]]
 
 ; ==================================================================
-; 8. SHELL-TO-FRAME BOSSES, BRASS M2.5 INSERTS & BASE M3 PEM NUTS
+; 8. SHELL SCREWS: M3x8 from outside into tapped holes in the frame, 2 per shell half
 ; ==================================================================
+; ==================================================================
+; 9. CABLE: one trunk, 48 V + CAN, with a short branch to each motor. Drawn at zero pose, 5 mm square
+; ==================================================================
+; The motors aren't hollow, so the trunk crosses every joint outside the can. The plug size (16 x 8, reaching r 47) is a guess: measure one.
+; J3: the trunk crosses at -50 deg. Part 4's edge reaches it at about +95 and -195 deg of J3, so stop J3 short of that.
+[let cable [fn [pts]             ; square links between points, each along x, y or z
+  [fold-u [map [fn [k]
+    [let a [nth pts k]] [let b [nth pts [+ k 1]]]
+    [let lo [fn [i] [if [< [nth a i] [nth b i]] [nth a i] [nth b i]]]] [let hi [fn [i] [if [< [nth a i] [nth b i]] [nth b i] [nth a i]]]]
+    [bx [- [lo 0] 2.5] [- [lo 1] 2.5] [+ z-sh [- [lo 2] 2.5]] [+ [hi 0] 2.5] [+ [hi 1] 2.5] [+ z-sh [+ [hi 2] 2.5]]]] [range 0 [- [len pts] 1]]]]]]
+[let plug-02 [fn [a] [rotate 0.0 0.0 a [bx 36.0 -8.0 -37.4 47.0 8.0 -29.4]]]]
+[let plug-00 [fn [a] [rotate 0.0 0.0 a [bx 28.6 -8.0 -48.8 42.0 8.0 -40.8]]]]
+[let plug-05 [bx 23.1 -8.0 -40.4 34.0 8.0 -32.4]]
+; shoulder: over the top of J2 inside the drum, down into the gap, branches to J2 and J3, then past J3's can in the shell's corner
+[let cab-up [union
+  [cable #[#[50.0 0.0 38.0] #[50.0 0.0 0.0] #[53.0 0.0 0.0] #[53.0 0.0 -38.0] #[53.0 29.0 -38.0] #[108.0 29.0 -38.0]]]
+  [union [union [at-j2p [plug-02 0.0]] [at-j2m [plug-02 0.0]]] [at-j3 [plug-02 0.0]]]]]
+[let cab-ud [union [cable #[#[121.0 29.0 -38.0] #[121.0 29.0 0.0] #[121.0 -24.0 0.0] #[130.0 -24.0 0.0]]]
+  [union [at-j4 [plug-00 180.0]] [at-j4 [plug-00 0.0]]]]]
+[let cab-fo [union [cable #[#[226.0 -24.0 -12.0] #[302.0 -24.0 -12.0]]] [at-j7 plug-05]]]
+
 [let ins-base
   [union [union [cyl-x -59.5 -28.0 -24.0 3.2 4.5] [cyl-x -59.5 28.0 -24.0 3.2 4.5]]
          [union [cyl-x  55.0 -28.0 -24.0 3.2 4.5] [cyl-x  55.0 28.0 -24.0 3.2 4.5]]]]
 
-[let sh-boss-up [union [cyl-y 44.0 -14.0 z-sh 4.0 28.0] [cyl-y 55.0 -14.0 z-sh 4.0 28.0]]]
-[let ins-up     [union [cyl-y 44.0  -6.5 z-sh 2.0 5.0]  [cyl-y 55.0  -6.5 z-sh 2.0 5.0]]]
-[let scr-up     [union [cyl-y 44.0  13.0 z-sh 2.3 2.5]  [cyl-y 55.0  13.0 z-sh 2.3 2.5]]]
-
-[let sh-boss-ud [union [cyl-y 126.0 -35.0 138.0 4.0 14.0] [cyl-y 142.0 -35.0 138.0 4.0 14.0]]]
-[let ins-ud     [union [cyl-y 126.0 -33.5 138.0 2.0  5.0] [cyl-y 142.0 -33.5 138.0 2.0  5.0]]]
-[let scr-ud     [union [cyl-y 126.0 -23.0 138.0 2.3  2.5] [cyl-y 142.0 -23.0 138.0 2.3  2.5]]]
-
-[let sh-boss-fo [union [cyl-y 228.0  19.0 134.0 4.0 14.0] [cyl-y 278.0  19.0 134.0 4.0 14.0]]]
-[let ins-fo     [union [cyl-y 228.0  20.5 134.0 2.0  5.0] [cyl-y 278.0  20.5 134.0 2.0  5.0]]]
-[let scr-fo     [union [cyl-y 228.0  31.0 134.0 2.3  2.5] [cyl-y 278.0  31.0 134.0 2.3  2.5]]]
-
 ; ==================================================================
-; 9. BACK-HALF PA12 CUTAWAY CLAMSHELL (y >= 0, 1.5 mm nominal wall)
+; 10. BACK-HALF PA12 CUTAWAY CLAMSHELL (y >= 0, 2 mm wall; for clearance, not styled)
 ; ==================================================================
 [let SE3 #[1.000000 0.994289 0.977153 0.948591 0.908560 0.856982 0.793701 0.718393 0.629961 0.526681 0.405480 0.257282 0.000000]]
 [let se-segs [fn [cz hy hz]
@@ -248,49 +291,28 @@
 
 [let half-clip [bx -100.0 -100.0 0.0 420.0 0.0 260.0]]
 
+; upper: a drum around J2, open on both faces for the turret cheeks, plus the sleeve over J3
 [let shell-up-cut [do
-  [let outer [loft #[
-    [arm-sec -50.0 -42.0 42.0  86.0]
-    [arm-sec   0.0 -52.0 52.0 104.0]
-    [arm-sec  60.0 -45.0 47.0  92.0]
-    [arm-sec 108.0 -43.0 44.0  86.0]]]]
-  [let inner [loft #[
-    [arm-sec -46.0 -39.0 39.0  80.0]
-    [arm-sec   0.0 -49.0 49.0  98.0]
-    [arm-sec  60.0 -42.0 44.0  86.0]
-    [arm-sec 110.0 -40.0 41.0  80.0]]]]
-  [difference half-clip [difference inner outer]]]]
+  [let sleeve [difference
+    [loft #[[arm-sec 45.0 -44.5 44.5 96.6] [arm-sec 60.0 -44.5 44.5 96.6] [arm-sec 109.0 -44.5 44.5 96.6]]]
+    [loft #[[arm-sec 46.0 -46.5 46.5 100.6] [arm-sec 60.0 -46.5 46.5 100.6] [arm-sec 108.0 -46.5 46.5 100.6]]]]]
+  [let drum [difference [union [cyl-y32 0.0 -48.0 z-sh 43.0 96.0] [bx 36.0 -46.0 [- z-sh 30.0] 60.0 46.0 [+ z-sh 30.0]]] [cyl-y32 0.0 -46.7 z-sh 45.0 93.4]]]
+  [difference half-clip [union sleeve drum]]]]
 
+; upper distal: ends at the elbow, where J4's can is bare
 [let shell-ud-cut [do
-  [let outer [loft #[
-    [arm-sec 111.0 -43.0 44.0 86.0]
-    [arm-sec 140.0 -26.0 40.0 78.0]
-    [arm-sec 170.0   0.0 39.0 74.0]
-    [arm-sec 195.0   8.0 34.0 68.0]]]]
-  [let inner [loft #[
-    [arm-sec 109.0 -40.0 41.0 80.0]
-    [arm-sec 140.0 -23.0 37.0 72.0]
-    [arm-sec 170.0   3.0 36.0 68.0]
-    [arm-sec 197.0  11.0 31.0 62.0]]]]
-  [difference [union half-clip [cyl-y32 x-el -50.0 z-sh 42.5 100.0]] [difference inner outer]]]]
+  [let outer [loft #[[arm-sec 111.0 -46.5 46.5 100.6] [arm-sec 130.0 -41.0 41.0 88.0] [arm-sec 175.0 -36.0 36.0 80.0]]]]
+  [let inner [loft #[[arm-sec 110.0 -44.5 44.5 96.6] [arm-sec 130.0 -39.0 39.0 84.0] [arm-sec 176.0 -34.0 34.0 76.0]]]]
+  [difference [union half-clip [bx 136.0 -60.0 60.0 240.0 60.0 200.0]] [difference inner outer]]]]
 
+; forearm: at the elbow it only covers J4's output side (y > 18). A window at J7 clears its plug
 [let shell-fore-cut [do
-  [let outer [loft #[
-    [arm-sec 142.0 -36.0 36.0 68.0]
-    [arm-sec 175.0 -40.0 40.0 74.0]
-    [arm-sec 242.0 -31.5 32.5 63.0]
-    [arm-sec 314.0 -27.0 28.0 54.5]
-    [arm-sec 350.0 -24.5 24.5 49.0]]]]
-  [let inner [loft #[
-    [arm-sec 140.0 -33.0 33.0 62.0]
-    [arm-sec 175.0 -37.0 37.0 68.0]
-    [arm-sec 242.0 -28.5 29.5 57.0]
-    [arm-sec 314.0 -24.0 25.0 48.5]
-    [arm-sec 352.0 -21.5 21.5 43.0]]]]
-  [difference half-clip [difference inner outer]]]]
+  [let outer [loft #[[arm-sec 146.0 -36.0 36.0 66.0] [arm-sec 175.0 -37.0 37.0 68.0] [arm-sec 242.0 -31.5 31.5 63.0] [arm-sec 314.0 -28.5 28.5 63.0] [arm-sec 349.0 -26.0 26.0 52.0]]]]
+  [let inner [loft #[[arm-sec 145.0 -34.0 34.0 62.0] [arm-sec 175.0 -35.0 35.0 64.0] [arm-sec 242.0 -29.5 29.5 59.0] [arm-sec 314.0 -26.5 26.5 59.0] [arm-sec 350.0 -24.0 24.0 48.0]]]]
+  [difference [union [union half-clip [bx 311.0 -40.0 116.0 324.0 -25.0 146.0]] [cyl-y32 x-el -60.0 z-sh 48.0 78.0]] [difference inner outer]]]]
 
 ; ==================================================================
-; 10. KINEMATIC CHAIN & ASSEMBLY
+; 11. KINEMATIC CHAIN & ASSEMBLY
 ; ==================================================================
 [let pivot [fn [cx rx ry rz o]
   [translate cx 0.0 z-sh [rotate rx ry rz [translate [- 0.0 cx] 0.0 [- 0.0 z-sh] o]]]]]
@@ -302,102 +324,93 @@
 [let xf-j4 [fn [o] [xf-j3 [pivot x-el 0.0  q-j4 0.0 o]]]]
 
 [assembly
- #[[part "al-base"      [xf-b  p1-base]        "al5052"]
-   [part "al-turret"    [xf-j1 p2-turret]      "al5052"]
-   [part "al-uprox"     [xf-j2 p3-upper-prox]  "al5052"]
-   [part "al-udist"     [xf-j3 p4-upper-dist]  "al5052"]
-   [part "al-fore"      [xf-j4 p5-forearm]     "al5052"]
-   [part "al-flange"    [xf-j4 p6-flange]      "al6061"]
-   [part "ring-j7"      [xf-j4 ring-j7]        "accent_orange"]
-   [part "act-j1"       [xf-b  act-j1]         "motor_can"]
-   [part "act-j2m"      [xf-j2 act-j2-m]       "motor_can"]
-   [part "act-j2p"      [xf-j2 act-j2-p]       "motor_can"]
-   [part "act-j3"       [xf-j2 act-j3]         "motor_can"]
-   [part "act-j4"       [xf-j3 act-j4]         "motor_can"]
-   [part "act-j7"       [xf-j4 act-j7]         "motor_can"]
-   [part "scr-base"     [xf-b  scr-base]       "bolt_steel"]
-   [part "scr-tur"      [xf-j1 scr-turret]     "bolt_steel"]
-   [part "scr-up"       [xf-j2 scr-upper-prox] "bolt_steel"]
-   [part "scr-ud"       [xf-j3 scr-upper-dist] "bolt_steel"]
-   [part "scr-fo"       [xf-j4 scr-forearm]    "bolt_steel"]
-   [part "scr-tl"       [xf-j4 scr-tool]       "bolt_steel"]
-   [part "ins-base"     [xf-b  ins-base]       "insert_brass"]
-   [part "boss-up"      [xf-j2 sh-boss-up]     "pa12_cutaway"]
-   [part "ins-up"       [xf-j2 ins-up]         "insert_brass"]
-   [part "sscr-up"      [xf-j2 scr-up]         "bolt_steel"]
-   [part "boss-ud"      [xf-j3 sh-boss-ud]     "pa12_cutaway"]
-   [part "ins-ud"       [xf-j3 ins-ud]         "insert_brass"]
-   [part "sscr-ud"      [xf-j3 scr-ud]         "bolt_steel"]
-   [part "boss-fo"      [xf-j4 sh-boss-fo]     "pa12_cutaway"]
-   [part "ins-fo"       [xf-j4 ins-fo]         "insert_brass"]
-   [part "sscr-fo"      [xf-j4 scr-fo]         "bolt_steel"]
-   [part "sh-up"        [xf-j2 shell-up-cut]   "pa12_cutaway"]
-   [part "sh-ud"        [xf-j3 shell-ud-cut]   "pa12_cutaway"]
-   [part "sh-fo"        [xf-j4 shell-fore-cut] "pa12_cutaway"]
-   [part "desk"         [bx -240.0 -260.0 -24.0 340.0 260.0 0.0] "desk"]]
- #[[instance "al-base_i"   "al-base"   0.0 0.0 0.0]
+ #[[part "al-base" [xf-b p1-base] "al5052"]
+   [part "al-turret" [xf-j1 p2-turret] "al5052"]
+   [part "al-p3r" [xf-j2 p3-right] "al5052"]
+   [part "al-p3l" [xf-j2 p3-left] "al5052"]
+   [part "al-udist" [xf-j3 p4-upper-dist] "al5052"]
+   [part "al-fore" [xf-j4 p5-forearm] "al5052"]
+   [part "al-flange" [xf-j4 p6-flange] "al6061"]
+   [part "al-sp2" [xf-j2 spacers-2] "al5052"]
+   [part "al-sp3" [xf-j3 spacer-3] "al5052"]
+   [part "ring-j7" [xf-j4 ring-j7] "accent_orange"]
+   [part "act-j1" [xf-b act-j1] "motor_can"]
+   [part "act-j2m" [xf-j2 act-j2-m] "motor_can"]
+   [part "act-j2p" [xf-j2 act-j2-p] "motor_can"]
+   [part "act-j3" [xf-j2 act-j3] "motor_can"]
+   [part "act-j4" [xf-j3 act-j4] "motor_can"]
+   [part "act-j7" [xf-j4 act-j7] "motor_can"]
+   [part "scr-base" [xf-b scr-base] "bolt_steel"]
+   [part "scr-tur" [xf-j1 scr-turret] "bolt_steel"]
+   [part "scr-up" [xf-j2 scr-upper-prox] "bolt_steel"]
+   [part "scr-ud" [xf-j3 scr-upper-dist] "bolt_steel"]
+   [part "scr-fo" [xf-j4 scr-forearm] "bolt_steel"]
+   [part "scr-tl" [xf-j4 scr-tool] "bolt_steel"]
+   [part "ins-base" [xf-b ins-base] "insert_brass"]
+   [part "sh-up" [xf-j2 shell-up-cut] "pa12_cutaway"]
+   [part "sh-ud" [xf-j3 shell-ud-cut] "pa12_cutaway"]
+   [part "sh-fo" [xf-j4 shell-fore-cut] "pa12_cutaway"]
+   [part "cab-up" [xf-j2 cab-up] "accent_orange"]
+   [part "cab-ud" [xf-j3 cab-ud] "accent_orange"]
+   [part "cab-fo" [xf-j4 cab-fo] "accent_orange"]
+   [part "desk" [bx -240.0 -260.0 -24.0 340.0 260.0 0.0] "desk"]]
+ #[[instance "al-base_i" "al-base" 0.0 0.0 0.0]
    [instance "al-turret_i" "al-turret" 0.0 0.0 0.0]
-   [instance "al-uprox_i"  "al-uprox"  0.0 0.0 0.0]
-   [instance "al-udist_i"  "al-udist"  0.0 0.0 0.0]
-   [instance "al-fore_i"   "al-fore"   0.0 0.0 0.0]
+   [instance "al-p3r_i" "al-p3r" 0.0 0.0 0.0]
+   [instance "al-p3l_i" "al-p3l" 0.0 0.0 0.0]
+   [instance "al-udist_i" "al-udist" 0.0 0.0 0.0]
+   [instance "al-fore_i" "al-fore" 0.0 0.0 0.0]
    [instance "al-flange_i" "al-flange" 0.0 0.0 0.0]
-   [instance "ring-j7_i"   "ring-j7"   0.0 0.0 0.0]
-   [instance "act-j1_i"    "act-j1"    0.0 0.0 0.0]
-   [instance "act-j2m_i"   "act-j2m"   0.0 0.0 0.0]
-   [instance "act-j2p_i"   "act-j2p"   0.0 0.0 0.0]
-   [instance "act-j3_i"    "act-j3"    0.0 0.0 0.0]
-   [instance "act-j4_i"    "act-j4"    0.0 0.0 0.0]
-   [instance "act-j7_i"    "act-j7"    0.0 0.0 0.0]
-   [instance "scr-base_i"  "scr-base"  0.0 0.0 0.0]
-   [instance "scr-tur_i"   "scr-tur"   0.0 0.0 0.0]
-   [instance "scr-up_i"    "scr-up"    0.0 0.0 0.0]
-   [instance "scr-ud_i"    "scr-ud"    0.0 0.0 0.0]
-   [instance "scr-fo_i"    "scr-fo"    0.0 0.0 0.0]
-   [instance "scr-tl_i"    "scr-tl"    0.0 0.0 0.0]
-   [instance "ins-base_i"  "ins-base"  0.0 0.0 0.0]
-   [instance "boss-up_i"   "boss-up"   0.0 0.0 0.0]
-   [instance "ins-up_i"    "ins-up"    0.0 0.0 0.0]
-   [instance "sscr-up_i"   "sscr-up"   0.0 0.0 0.0]
-   [instance "boss-ud_i"   "boss-ud"   0.0 0.0 0.0]
-   [instance "ins-ud_i"    "ins-ud"    0.0 0.0 0.0]
-   [instance "sscr-ud_i"   "sscr-ud"   0.0 0.0 0.0]
-   [instance "boss-fo_i"   "boss-fo"   0.0 0.0 0.0]
-   [instance "ins-fo_i"    "ins-fo"    0.0 0.0 0.0]
-   [instance "sscr-fo_i"   "sscr-fo"   0.0 0.0 0.0]
-   [instance "sh-up_i"     "sh-up"     0.0 0.0 0.0]
-   [instance "sh-ud_i"     "sh-ud"     0.0 0.0 0.0]
-   [instance "sh-fo_i"     "sh-fo"     0.0 0.0 0.0]
-   [instance "desk_i"      "desk"      0.0 0.0 0.0]]
+   [instance "al-sp2_i" "al-sp2" 0.0 0.0 0.0]
+   [instance "al-sp3_i" "al-sp3" 0.0 0.0 0.0]
+   [instance "ring-j7_i" "ring-j7" 0.0 0.0 0.0]
+   [instance "act-j1_i" "act-j1" 0.0 0.0 0.0]
+   [instance "act-j2m_i" "act-j2m" 0.0 0.0 0.0]
+   [instance "act-j2p_i" "act-j2p" 0.0 0.0 0.0]
+   [instance "act-j3_i" "act-j3" 0.0 0.0 0.0]
+   [instance "act-j4_i" "act-j4" 0.0 0.0 0.0]
+   [instance "act-j7_i" "act-j7" 0.0 0.0 0.0]
+   [instance "scr-base_i" "scr-base" 0.0 0.0 0.0]
+   [instance "scr-tur_i" "scr-tur" 0.0 0.0 0.0]
+   [instance "scr-up_i" "scr-up" 0.0 0.0 0.0]
+   [instance "scr-ud_i" "scr-ud" 0.0 0.0 0.0]
+   [instance "scr-fo_i" "scr-fo" 0.0 0.0 0.0]
+   [instance "scr-tl_i" "scr-tl" 0.0 0.0 0.0]
+   [instance "ins-base_i" "ins-base" 0.0 0.0 0.0]
+   [instance "sh-up_i" "sh-up" 0.0 0.0 0.0]
+   [instance "sh-ud_i" "sh-ud" 0.0 0.0 0.0]
+   [instance "sh-fo_i" "sh-fo" 0.0 0.0 0.0]
+   [instance "cab-up_i" "cab-up" 0.0 0.0 0.0]
+   [instance "cab-ud_i" "cab-ud" 0.0 0.0 0.0]
+   [instance "cab-fo_i" "cab-fo" 0.0 0.0 0.0]
+   [instance "desk_i" "desk" 0.0 0.0 0.0]]
  #[[fixed-joint "f01" "al-base_i" 0.0 0.0 0.0 "al-turret_i" 0.0 0.0 0.0]
-   [fixed-joint "f02" "al-base_i" 0.0 0.0 0.0 "al-uprox_i"  0.0 0.0 0.0]
-   [fixed-joint "f03" "al-base_i" 0.0 0.0 0.0 "al-udist_i"  0.0 0.0 0.0]
-   [fixed-joint "f04" "al-base_i" 0.0 0.0 0.0 "al-fore_i"   0.0 0.0 0.0]
-   [fixed-joint "f05" "al-base_i" 0.0 0.0 0.0 "al-flange_i" 0.0 0.0 0.0]
-   [fixed-joint "f06" "al-base_i" 0.0 0.0 0.0 "ring-j7_i"   0.0 0.0 0.0]
-   [fixed-joint "f07" "al-base_i" 0.0 0.0 0.0 "act-j1_i"    0.0 0.0 0.0]
-   [fixed-joint "f08" "al-base_i" 0.0 0.0 0.0 "act-j2m_i"   0.0 0.0 0.0]
-   [fixed-joint "f09" "al-base_i" 0.0 0.0 0.0 "act-j2p_i"   0.0 0.0 0.0]
-   [fixed-joint "f10" "al-base_i" 0.0 0.0 0.0 "act-j3_i"    0.0 0.0 0.0]
-   [fixed-joint "f11" "al-base_i" 0.0 0.0 0.0 "act-j4_i"    0.0 0.0 0.0]
-   [fixed-joint "f12" "al-base_i" 0.0 0.0 0.0 "act-j7_i"    0.0 0.0 0.0]
-   [fixed-joint "f13" "al-base_i" 0.0 0.0 0.0 "scr-base_i"  0.0 0.0 0.0]
-   [fixed-joint "f14" "al-base_i" 0.0 0.0 0.0 "scr-tur_i"   0.0 0.0 0.0]
-   [fixed-joint "f15" "al-base_i" 0.0 0.0 0.0 "scr-up_i"    0.0 0.0 0.0]
-   [fixed-joint "f16" "al-base_i" 0.0 0.0 0.0 "scr-ud_i"    0.0 0.0 0.0]
-   [fixed-joint "f17" "al-base_i" 0.0 0.0 0.0 "scr-fo_i"    0.0 0.0 0.0]
-   [fixed-joint "f18" "al-base_i" 0.0 0.0 0.0 "scr-tl_i"    0.0 0.0 0.0]
-   [fixed-joint "f19" "al-base_i" 0.0 0.0 0.0 "ins-base_i"  0.0 0.0 0.0]
-   [fixed-joint "f20" "al-base_i" 0.0 0.0 0.0 "boss-up_i"   0.0 0.0 0.0]
-   [fixed-joint "f21" "al-base_i" 0.0 0.0 0.0 "ins-up_i"    0.0 0.0 0.0]
-   [fixed-joint "f22" "al-base_i" 0.0 0.0 0.0 "sscr-up_i"   0.0 0.0 0.0]
-   [fixed-joint "f23" "al-base_i" 0.0 0.0 0.0 "boss-ud_i"   0.0 0.0 0.0]
-   [fixed-joint "f24" "al-base_i" 0.0 0.0 0.0 "ins-ud_i"    0.0 0.0 0.0]
-   [fixed-joint "f25" "al-base_i" 0.0 0.0 0.0 "sscr-ud_i"   0.0 0.0 0.0]
-   [fixed-joint "f26" "al-base_i" 0.0 0.0 0.0 "boss-fo_i"   0.0 0.0 0.0]
-   [fixed-joint "f27" "al-base_i" 0.0 0.0 0.0 "ins-fo_i"    0.0 0.0 0.0]
-   [fixed-joint "f28" "al-base_i" 0.0 0.0 0.0 "sscr-fo_i"   0.0 0.0 0.0]
-   [fixed-joint "f29" "al-base_i" 0.0 0.0 0.0 "sh-up_i"     0.0 0.0 0.0]
-   [fixed-joint "f30" "al-base_i" 0.0 0.0 0.0 "sh-ud_i"     0.0 0.0 0.0]
-   [fixed-joint "f31" "al-base_i" 0.0 0.0 0.0 "sh-fo_i"     0.0 0.0 0.0]
-   [fixed-joint "f32" "al-base_i" 0.0 0.0 0.0 "desk_i"      0.0 0.0 0.0]]
+   [fixed-joint "f02" "al-base_i" 0.0 0.0 0.0 "al-p3r_i" 0.0 0.0 0.0]
+   [fixed-joint "f03" "al-base_i" 0.0 0.0 0.0 "al-p3l_i" 0.0 0.0 0.0]
+   [fixed-joint "f04" "al-base_i" 0.0 0.0 0.0 "al-udist_i" 0.0 0.0 0.0]
+   [fixed-joint "f05" "al-base_i" 0.0 0.0 0.0 "al-fore_i" 0.0 0.0 0.0]
+   [fixed-joint "f06" "al-base_i" 0.0 0.0 0.0 "al-flange_i" 0.0 0.0 0.0]
+   [fixed-joint "f07" "al-base_i" 0.0 0.0 0.0 "al-sp2_i" 0.0 0.0 0.0]
+   [fixed-joint "f08" "al-base_i" 0.0 0.0 0.0 "al-sp3_i" 0.0 0.0 0.0]
+   [fixed-joint "f09" "al-base_i" 0.0 0.0 0.0 "ring-j7_i" 0.0 0.0 0.0]
+   [fixed-joint "f10" "al-base_i" 0.0 0.0 0.0 "act-j1_i" 0.0 0.0 0.0]
+   [fixed-joint "f11" "al-base_i" 0.0 0.0 0.0 "act-j2m_i" 0.0 0.0 0.0]
+   [fixed-joint "f12" "al-base_i" 0.0 0.0 0.0 "act-j2p_i" 0.0 0.0 0.0]
+   [fixed-joint "f13" "al-base_i" 0.0 0.0 0.0 "act-j3_i" 0.0 0.0 0.0]
+   [fixed-joint "f14" "al-base_i" 0.0 0.0 0.0 "act-j4_i" 0.0 0.0 0.0]
+   [fixed-joint "f15" "al-base_i" 0.0 0.0 0.0 "act-j7_i" 0.0 0.0 0.0]
+   [fixed-joint "f16" "al-base_i" 0.0 0.0 0.0 "scr-base_i" 0.0 0.0 0.0]
+   [fixed-joint "f17" "al-base_i" 0.0 0.0 0.0 "scr-tur_i" 0.0 0.0 0.0]
+   [fixed-joint "f18" "al-base_i" 0.0 0.0 0.0 "scr-up_i" 0.0 0.0 0.0]
+   [fixed-joint "f19" "al-base_i" 0.0 0.0 0.0 "scr-ud_i" 0.0 0.0 0.0]
+   [fixed-joint "f20" "al-base_i" 0.0 0.0 0.0 "scr-fo_i" 0.0 0.0 0.0]
+   [fixed-joint "f21" "al-base_i" 0.0 0.0 0.0 "scr-tl_i" 0.0 0.0 0.0]
+   [fixed-joint "f22" "al-base_i" 0.0 0.0 0.0 "ins-base_i" 0.0 0.0 0.0]
+   [fixed-joint "f23" "al-base_i" 0.0 0.0 0.0 "sh-up_i" 0.0 0.0 0.0]
+   [fixed-joint "f24" "al-base_i" 0.0 0.0 0.0 "sh-ud_i" 0.0 0.0 0.0]
+   [fixed-joint "f25" "al-base_i" 0.0 0.0 0.0 "sh-fo_i" 0.0 0.0 0.0]
+   [fixed-joint "f26" "al-base_i" 0.0 0.0 0.0 "cab-up_i" 0.0 0.0 0.0]
+   [fixed-joint "f27" "al-base_i" 0.0 0.0 0.0 "cab-ud_i" 0.0 0.0 0.0]
+   [fixed-joint "f28" "al-base_i" 0.0 0.0 0.0 "cab-fo_i" 0.0 0.0 0.0]
+   [fixed-joint "f29" "al-base_i" 0.0 0.0 0.0 "desk_i" 0.0 0.0 0.0]]
  "al-base_i"]
