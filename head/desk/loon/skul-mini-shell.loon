@@ -1,0 +1,103 @@
+; skul-mini-shell.loon -- skul mini shell: egg wall, face, acoustic holes, speaker cup and screw bosses.
+; Frame: +x face, +z crown, y = 0 mid-sagittal (mm). Prints upright, flat on z = 33.
+;
+; shell = egg - (cavity - fittings) - holes. Fittings are kept from the cavity, so they always join the wall
+; and can never poke through the outside.
+
+[use skul-mini-egg [
+  Z_FLAT max2 min2 sq egg egg-rings lining-from loft-from ring-sketch line-ring
+  reach face-frame crown-frame along oval teardrop]]
+
+[material "pla" 0.86 0.86 0.84 0.0 0.5]
+
+[let union-all [fn [xs] [fold [nth xs 0] [fn [a b] [union a b]] [slice xs 1 [len xs]]]]]
+[let SIDES #[-1.0 1.0]]
+
+; ---- base opening (x y pairs, counterclockwise) ----
+[let OPENING #[
+  -59.9 -24.1  -24.7 -44.7  -19.5 -46.1  -14.5 -46.1  -11.0 -45.5  16.1 -36.6  30.2 -17.5  34.1 -9.1  35.5 0.0
+  34.1 9.1  30.2 17.5  16.1 36.6  -11.0 45.5  -14.5 46.1  -19.5 46.1  -24.7 44.7  -59.9 24.1]]
+[let flat [fn [z xy] [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon xy]]]]]
+[let opening [extrude 0.0 0.0 32.0 [flat 28.0 OPENING]]]           ; to z 60, above where it leaves the wall
+
+; ---- screw bosses: M3 self-tap, 2.6 pilot ----
+[let SPINE_BOSSES #[#[16.0 -31.0 44.0] #[16.0 31.0 44.0] #[-36.0 -31.0 44.0] #[-36.0 31.0 44.0]]]
+[let PLATE_BOSSES #[#[-51.0 -18.0 46.0] #[-51.0 18.0 46.0]]]
+[let BITE 1.2]            ; gussets stop this far inside the outer surface, so they run into the wall
+[let post [fn [b r h] [translate [nth b 0] [nth b 1] [nth b 2] [cylinder r h]]]]
+[let pilot [fn [b h] [translate [nth b 0] [nth b 1] [- [nth b 2] 1.0] [cylinder 1.3 [+ h 2.0]]]]]
+; upright web from a boss toward (dx dy), outline given as (distance z) pairs
+[let web [fn [b dx dy half pts]
+  [extrude [* -2.0 half dy] [* 2.0 half dx] 0.0
+    [sketch [+ [nth b 0] [* half dy]] [- [nth b 1] [* half dx]] 0.0  dx dy 0.0  0.0 0.0 1.0 #[[polygon pts]]]]]]
+; spine gusset: underside slopes down to the wall at 49 degrees or steeper
+[let gusset [fn [b dx dy half h]
+  [let z0 [+ [nth b 2] 1.0]] [let z1 [+ [nth b 2] h]]
+  [let top [- [reach [nth b 0] [nth b 1] [- z1 0.5] dx dy] BITE]]
+  [let zb [max2 Z_FLAT [- z0 [* 1.15 top]]]]
+  [let bot [- [reach [nth b 0] [nth b 1] [+ zb 0.5] dx dy] BITE]]
+  [web b dx dy half #[0.0 z0 bot zb top z1 0.0 z1]]]]
+[let spine-fittings [union-all [flatten [map [fn [b]
+  [let sy [if [> [nth b 1] 0.0] 1.0 -1.0]] [let sx [if [> [nth b 0] 0.0] 0.55 -0.55]]
+  [let l [sqrt [+ [sq sx] [sq 0.835]]]]
+  #[[post b 4.2 12.0] [gusset b 0.0 sy 2.2 12.0] [gusset b [/ sx l] [/ [* 0.835 sy] l] 1.8 12.0]]] SPINE_BOSSES]]]]
+; rear gusset: stays above the backplate post and inside the cap up to z 54.6, then steps out 45 degrees into the wall
+[let rear-gusset [fn [b]
+  [let l [sqrt [+ [sq 0.92] [sq 0.39]]]] [let dx [/ -0.92 l]] [let dy [/ [* 0.39 [if [> [nth b 1] 0.0] 1.0 -1.0]] l]]
+  [let far [fn [z] [reach [nth b 0] [nth b 1] z dx dy]]]
+  [let top [- [far 55.5] BITE]] [let mid [- [far 50.5] 3.8]] [let low [- [far 46.5] 3.8]]
+  [web b dx dy 2.2 #[0.0 46.5 low 46.5 mid [- 54.6 [- top mid]] top 54.6 top 56.0 0.0 56.0]]]]
+[let rear-fittings [union-all [flatten [map [fn [b] #[[post b 4.0 10.0] [rear-gusset b]]] PLATE_BOSSES]]]]
+[let pilots [union-all [concat [map [fn [b] [pilot b 12.0]] SPINE_BOSSES] [map [fn [b] [pilot b 10.0]] PLATE_BOSSES]]]]
+
+; ---- chin stops above the backplate tongue ----
+[let chin [fn [half top]
+  [let xb [- [+ 30.0 [min2 [reach 30.0 0.0 35.5 1.0 0.0] [reach 30.0 half 35.5 1.0 0.0]]] BITE]]
+  [let xt [- [+ 30.0 [min2 [reach 30.0 0.0 [- top 0.5] 1.0 0.0] [reach 30.0 half [- top 0.5] 1.0 0.0]]] BITE]]
+  [extrude 0.0 [* 2.0 half] 0.0
+    [sketch 0.0 [- 0.0 half] 0.0  1.0 0.0 0.0  0.0 0.0 1.0 #[[polygon #[30.0 43.5 xb 35.0 xt top 30.0 top]]]]]]]
+[let chin-stops [union [chin 13.0 48.0] [chin 4.0 50.0]]]
+
+; ---- mouth speaker cup (Visaton K 28) with a ramp under it ----
+[let mouth [face-frame 0.0 0.0 53.0 1.0 0.0]]
+[let CUP_BACK -9.2] [let CUP_FRONT -1.0]
+[let cup-ring [fn [t drop]
+  [let p [nth mouth 0]] [let n [nth mouth 3]] [let u [nth mouth 1]] [let v [nth mouth 2]]
+  [sketch [+ [nth p 0] [* t [nth n 0]]] [+ [nth p 1] [* t [nth n 1]]] [+ [nth p 2] [* t [nth n 2]]]
+    [nth u 0] [nth u 1] [nth u 2] [nth v 0] [nth v 1] [nth v 2]
+    #[[polygon [flatten [map [fn [i] [let a [/ [* 2.0 3.141592653589793 i] 36.0]]
+      #[[* 16.2 [cos a]] [* [sin a] [if [< [sin a] 0.0] [+ 16.2 drop] 16.2]]]] [range 0 36]]]]]]]]
+[let cup [difference [along mouth [oval 14.2 14.2 36] -12.0 0.5]
+  [loft #[[cup-ring CUP_BACK 0.0] [cup-ring CUP_FRONT [* 1.05 [- CUP_FRONT CUP_BACK]]]]]]]
+
+; ---- holes ----
+[let mouth-holes [map [fn [k]
+  [let t [/ k 4.0]]
+  [along [face-frame 0.0 [* 11.7 t] [+ 52.8 [* 1.1 [- [sq t] 0.35]]] 1.0 0.0]
+    [teardrop [max2 0.60 [* 0.85 [- 1.0 [* 0.25 t t]]]]] -5.0 2.0]] [range -4 5]]]
+[let ear-holes [flatten [map [fn [sg] [flatten [map [fn [row] [flatten [map [fn [col]
+  [let dx [+ [* 2.76 col] [if [= [% [abs row] 2] 1] 1.38 0.0]]] [let dz [* 2.41 row]]
+  [let e2 [/ [+ [sq dx] [sq dz]] [sq 9.65]]]
+  [if [< e2 1.0]
+    #[[along [face-frame [+ -2.8 dx] 0.0 [+ 84.1 dz] 0.0 sg] [teardrop [max2 0.50 [* 0.90 [- 1.0 [* 0.45 e2]]]]] -5.0 2.0]]
+    #[]]] [range -3 4]]]] [range -3 4]]]] SIDES]]]
+[let mic-holes [flatten [map [fn [sx] [map [fn [sy]
+  [along [crown-frame [+ -6.0 [* 14.1 sx]] [* 14.1 sy]] [oval 0.8 0.8 10] -9.0 2.0]] SIDES]] SIDES]]]
+; The three eye tools end at different heights outside the head (3.0, 3.3, 3.6): vcad leaves bad edges when they share an end plane.
+; eyes: 16.2 x 19.4 pill seat, 1.10 deep and following the curve, 0.25 rim bevel, 9.4 camera bore
+[let brow-band [loft [map ring-sketch [filter [fn [r] [and [> [nth r 0] 72.0] [< [nth r 0] 104.0]]] egg-rings]]]]
+[let sunk [fn [f d] [let n [nth f 3]] [translate [* d [nth n 0]] [* d [nth n 1]] [* d [nth n 2]] brow-band]]]
+[let eye [fn [sy]
+  [let f [face-frame 0.0 [* 22.0 sy] 88.0 1.0 0.0]]
+  [union [along f [oval 4.7 4.7 48] -8.0 3.6]
+    [union [difference [sunk f -1.1] [along f [oval 7.85 9.45 48] -4.0 3.3]]
+           [difference [sunk f -0.125] [along f [oval 8.1 9.7 48] -4.0 3.0]]]]]]
+
+; Fittings come off the cavity one group at a time: vcad 0.11.0 leaves open edges when they are unioned first.
+[let cavity [difference cup [difference chin-stops [difference rear-fittings [difference spine-fittings [union opening [lining-from 28.0]]]]]]]
+[let bare-with [fn [extra drill] [difference drill [difference pilots [difference [difference extra cavity] egg]]]]]
+[let bare-shell [difference pilots [difference cavity egg]]]
+[let holes [union-all [concat [map eye SIDES] [concat mouth-holes [concat ear-holes mic-holes]]]]]
+[let skul-mini-shell [difference holes bare-shell]]
+
+[root skul-mini-shell "pla"]
