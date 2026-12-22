@@ -56,7 +56,7 @@ Do this at every start, whatever the bench says about power-off.
 
 ### Not solved, with either motor
 **A controller fault that drives J1 into its end stop can bend the arm, even inside the torque limits.** The stop is sized for a fall, about 9 J. An RS02 at its 10 N·m limit can bring up to about 50 J over the full swing.
-- **Proposed:** a second check, separate from the program that moves the arm, for example in nerv's firmware. It brakes J1 near −60° and +170°, sooner when J1 is fast. Not agreed with nerv yet.
+- **Proposed: limit J1 to 2.5 rad/s inside the motor,** by running it in CSP position mode. Needs a bench test and rose's OK. A separate check in nerv is the fallback. [Numbers and the other options](../study/mini-j1-stop/DRIVEN.md).
 
 ### Average current
 **The controller also watches the 10 s average current.** It lowers the torque limits before the port would open, because an arm jammed at these limits can still draw too much together with the waist. Reducing torque can let the arm sag, so it should first stop moving and go to a pose that needs little torque.
@@ -166,6 +166,12 @@ Scaled from RobStride's stall table (manual 260713, p. 10). **Rough, not measure
   - **It must never run into RobStride's cut-off,** because then the arm drops.
   - Not written yet: no controller does this.
 - **Carry things with the elbow bent:** upper arm hanging and forearm level needs only 2.8 N·m at J1, about 6 W instead of 29. [Numbers, and why not a balance spring](../study/mini-j1-balance/README.md).
+- **Default carry pose (coordinator, 2026-12-22):** J1 0 to +20°, J2 −10 to −30°, forearm level or up to 45° up or down.
+  - **Point the forearm straight forward, outward, or at most 15° inward.**
+  - Scanned with rose's 2.8 s sit path, both new chests, an object sticking out 50 mm. In the allowed range the arm keeps at least 22 mm from the body, thighs and floor. That also holds with everything 0.5 s late, at lowered limits, and with J1 late or slow.
+  - From 30° inward some poses start within 10 mm of the body. From 45° inward some hit it during the sit. So those are not allowed.
+  - **The arm must move in the sit.** If it stays put with the forearm pointing down, it hits a thigh or the floor.
+  - Not checked: whether the robot tips, the two arms against each other, and the chest as it will really be drawn.
 - **A jammed arm must not keep pushing.** "Hold" means setting the target to where the arm is now, so the motor only carries the weight.
 - **RobStride's own range ends at 50 °C ambient,** so an 85 °C mount is outside what they test.
 - **An RS03 solves this:** RobStride rates it at 13 N·m stalled, on a 215 × 220 mm plate in 25 °C air. At 6.3 N·m it makes about 6 W, and its windings sit only about 20 °C above the mount. It also puts about a fifth of the heat into the chest.

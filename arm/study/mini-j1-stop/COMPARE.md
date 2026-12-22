@@ -42,11 +42,12 @@ Hand sums for spring C (0.9 N·m per degree, hard end at 35°). The arm starts a
 
 | J1 pushes with | what happens |
 |---|---|
-| 14 N·m (the RS03's limit) | the spring stops it at about 31°, and the arm feels about 28 N·m. **Nothing to spare:** arriving at any speed goes over |
+| 14 N·m (the RS03's limit) | the spring stops it at about 31°. The spring pushes with 28 N·m, but the arm feels only about 14, because the motor takes the rest. Arriving at 3 rad/s or more, it hits the hard end |
 | 17 N·m (RS02 at its peak) | would need about 38°, so it touches the hard end with about 1 J left: about what the arm can take |
 | 20 N·m | hits the hard end with about 3 J left. The arm can take about 1 J, so it probably bends |
 | **60 N·m (RS03, limit lost)** | **goes straight through the spring and hits the hard end with about 27 J. The arm bends,** and the lug and stop see about 1 kN |
 
+- **An arm that is driven into the stop at speed:** see [DRIVEN.md](DRIVEN.md).
 - **No spring of this size can stop 60 N·m.** The torque limit and the software range have to.
 - If the arm is jammed against something solid instead, it bends as soon as J1 passes about 42 N·m.
 - **A weak point that could work: a slipping clutch between J1 and part 2,** set to about 28 N·m. With a ±30% spread it slips between 20 and 36, above the 14 N·m limit and below the 42 that bends the arm.

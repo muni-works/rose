@@ -37,7 +37,7 @@ The rail temperatures are a straight line through rose's two rough results (57 W
 
 - In the last pose J4 also carries 2.8 N·m and makes about 10 W, the same as with the arm straight out. That heat goes into the arm, not the rails.
 - So: carry things with the elbow bent, and reach straight out only for the moment it's needed. The 1-minute rule covers that.
-- These poses still have to be checked against the body and the sudden-sit rule. A forearm held level in front is one of the poses the sit has trouble with if it points inward.
+- The pose with the upper arm hanging clears the body and works with the sudden sit, as long as the forearm points at most 15° inward ([scan](../../build/MINI-POWER.md)). The one with the upper arm level isn't checked.
 
 **2. A better heat path from the mount into moving air: useful, but not enough alone.**
 - Straight out with 0.35 kg, the windings sit about 104 °C above the mount. To stay under our 120 °C, the mount would have to stay at 16 °C. **No heat sink does that in a warm room.** It only makes the allowed time longer.
