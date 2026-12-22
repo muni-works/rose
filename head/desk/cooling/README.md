@@ -12,5 +12,5 @@ Each file is standalone: `rustc -O --edition 2021 NAME.rs`. The fit checks take 
 - `p28`: room limits with the Molicel P28A cell
 - `putin`, `putin2`: can the assembled inside go into the shell and out again, by mesh and by the Loon numbers
 - `rearpic`: before and after picture of the rear bottom edge. `rim`: wall left at the opening's corners
-- `plugpath`, `fangap`, `collarnum`: plug pushed in last on the mini, gap between fan and shell, the soft fan collar from its numbers
+- `plugpath`, `fangap`, `collarnum`, `wirepath`: plug pushed in last on the mini, gap between fan and shell, the soft fan collar from its numbers, room for the neck wires
 - `edgepic`, `ventpic`: small software renderer for pictures. `ventpic` makes `skul-vents.png` and counts the open areas
