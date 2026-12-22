@@ -401,7 +401,7 @@ What padding has to be squeezed to bring that down to a given force, if it pushe
 
 **On paper pieces cannot stack under the cage's rim, with the exceptions named above.** So this test also needs a cut slanted by 45°, one within 32° of a ring's end, and a tab sawn off. If anything jams, the shape changes again.
 
-**Price of the test pieces: no real one yet.** The table has guesses only. Nothing gets ordered before Cam has seen one, and no file goes to a shop before that exact file was measured.
+**Test pieces: three pairs of rings, plus two single ones for the sawing tests** (coordinator agrees, 2026-12-22). One pair can't show how much they differ. **No real price yet.** The table has guesses only. Nothing gets ordered before Cam has seen one, and no file goes to a shop before that exact file was measured.
 
 Not calculated: the lugs' fixing, rubbing on the hub (it makes the stop stiffer), how far the rings warp when hardened.
 
