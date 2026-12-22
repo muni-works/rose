@@ -1,5 +1,7 @@
 # Neck motor drivers: do they fit above the turn motor?
 
+**Dropped by Cam, 2026-12-22, kept as a note.** The neck gets RobStride motors, which bring their own drivers and run on 48 V. No driver board, no 24 V converter.
+
 Box check, 2026-12-22, for gryp and the coordinator. **By hand, no design, nothing chosen, bought or measured.**
 
 **Answer: only with the maker's finished driver, and only if the parts for a safe STOP fit too.** The cables are out of the way (gryp, 2026-12-22). An own driver for two motors in the same place isn't checked.

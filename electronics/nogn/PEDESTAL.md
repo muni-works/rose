@@ -230,7 +230,7 @@ A head without a store is dark, so it can't say anything before it has power. **
 - **Both are allowed only by hardware:** seats good, "ok" pattern, lock not set. A small chip may only test and light the lamp, it can't switch anything on by itself.
 - **At every start each fuse is opened once alone:** if the voltage behind it stays, it's broken, no power.
 - **Lock:** set by `SEAT1` low (gas), `SEAT2` low over 20 ms (stuck `Q44`) or a fuse that tripped. Set after every power-up of the base. Only the button clears it.
-- **Energy from braking neck motors:** Cam has picked two slim 24 V motors with their drivers in the neck (2026-12-22). A converter makes the 24 V there. **If it can't feed back, nothing reaches the base,** and the energy has to stay in the neck board. That's a requirement for that board, gryp's figures come.
+- **Energy from braking neck motors:** RobStride motors at 48 V (Cam, 2026-12-22), see "Second output" below.
 - **Not solved:** what the real supply does with a fault inside still has to be shown (audit).
 
 **The chain, second look (2026-12-22, by hand, for the audit).** Board 80 x 30 mm, 12 high (skul).
@@ -240,7 +240,7 @@ A head without a store is dark, so it can't say anything before it has power. **
 | Type | LM5069, 100 V, with a 100 V FET | TPS26600, 62 V |
 | Off above | 54 V set, 51.6 to 56.6 V with tolerance | 54 V set, 53 to 55.6 V. TI allows 55 V as the highest setting |
 | Current, head | 1.7 A, 32 mΩ | 1.5 A |
-| Current, motors | 1.4 A, 39 mΩ | 1.2 A |
+| Current, motors | 2.4 A, 23 mΩ | 2.0 A, TI allows 2.23 |
 | Allowed by | **the "ok" pulses themselves,** through a pump like the one for `RUN_OK`. They set a latch that holds as long as both seats are good | **a small chip** that checks the rate of the pulses and has to send a wave itself |
 
 A supply gives 48 V within 5 %, so 50.4 V at most: 1.2 V away from the first trip.
@@ -262,6 +262,32 @@ A supply gives 48 V within 5 %, so 50.4 V at most: 1.2 V away from the first tri
 | 24 V source shorted to 48 V | through its resistors 40 mA at most, a locked head's `Q44` stays open | start test |
 
 **Two faults, not covered:** first fuse dead and a supply over 62 V. By the audit's rule that's allowed only if the first is found at the next start, which the test does.
+
+**Second output: two RobStride neck motors, EL05 or RS05 class (2026-12-22, until gryp has chosen).** By hand, nothing measured.
+
+They sit straight on 48 V and give their braking energy back. The makers' manuals allow 60 V (gryp's page), and neither the supply nor the TPS26600 can take that energy. **So it has to stay on the motor side and be burnt there.**
+
+| Part | Job |
+|---|---|
+| diode, 100 V, 3 A, behind the second fuse | keeps the motors' voltage away from fuses, supply and head. About 1 W at 2 A |
+| brake resistor 100 Ω with a 100 V FET, own comparator: on at 54 V, off at 52 V | burns up to 29 W |
+| thermal fuse on the resistor | FET shorted: 23 W all the time, then the fuse opens |
+| 220 µF, 100 V | takes the first moment |
+
+| How much comes back | |
+|---|---|
+| both axes stop from top speed (gryp's figures for the other motors) | 0.12 J |
+| the head sinks by about one radian | 0.3 J |
+| **somebody turns the head by hand against the motor,** 2 N·m at 5 rad/s | **up to 10 W, for as long as they push** |
+
+29 W are enough for all of that. **The resistor has to stand 10 W for good,** about thumb-sized (skul has kept that free), on the base's steel.
+
+- **FET or comparator dead:** the voltage rises until the motors switch off by themselves at about 60 V. Everything behind the diode is made for 100 V. Tested at every start: resistor on for 5 ms, the current has to show.
+- **Diode shorted:** the second fuse still blocks backwards by itself **[D]**, but it only takes 62 V. Found at start: port off, motor side charged, the voltage in front of the diode has to stay at zero.
+- **Before the lock opens:** port off, resistor on. Then the motor pads are under 5 V after about 0.1 s, with 300 µF **[E]**. The motors' own capacitance isn't published. **On the robot that's nerv's part, the same pads are live there too.**
+- **Both outputs together:** 1.5 and 2.0 A, 168 W of the supply's 240.
+- **STOP** cuts the motor output only. What the head does then is gryp's.
+- **At the port:** 2.0 A, on the robot nerv allows about 4.8 A. **If a motor asks for more on the base, the voltage falls and the neck gets weak.** So the head's program has to use low speed and torque limits on the base. How it knows it's on a base is open.
 
 **The common point left is the 3.3 V supply** for chip, windows and latch: too low, everything is off; too high could take both paths along. So the pump path gets its own small regulator.
 
