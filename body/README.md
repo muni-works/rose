@@ -17,6 +17,7 @@ The scripts form one flat Python package: run them from this folder.
 | `quad.py`, `leg.py`, `body.py` | Actuator data and the leg geometry the humanoid was built from (they began as a quadruped leg). |
 | `k1.py`, `k1_teardown.py` | Booster K1 reference: its URDF and meshes, read from `~/Developer/booster_assets`. |
 | `vcad_export.py` | Exports mini and full to vcad as loon assemblies, in [`vcad/`](vcad). |
+| [`MINI-TO-WALKING.md`](MINI-TO-WALKING.md) | **Start here for the mini:** every part that can't be made yet, what it waits for, and in what order. |
 | [`power/`](power/POWER.md) | Motor current per limb, pack current and braking energy, for mini and full. |
 | `lymb_arms.py`, `lymb_check.py`, `lymb_rom.py` | The full body's arms are two Lymb Pros from [`../arm`](../arm): placement, masses and shoulder / waist loads, and the arm sweep against the body. See [`LYMB.md`](LYMB.md). |
 | `rom_mini.py` | Range-of-motion sweeps: where each joint first collides. |
