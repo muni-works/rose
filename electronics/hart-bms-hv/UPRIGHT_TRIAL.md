@@ -9,6 +9,12 @@
 - **Everything about cells and leads below was worked out for the pack without barriers.** The lead points in particular have to be found again.
 - **A barrier makes it harder for one bad cell to set off the next, it doesn't rule it out.** The gas test stays.
 
+**The pack's plug, open, decides the chest's width (2026-12-22, on paper, no drawing read):**
+- **Wanted: a plug at the front, at the very bottom,** right on this board's edge, with the pack sliding onto it. Then its width doesn't add to the chest. Beside the pack it would need about 50 mm of depth, and rose has 45.
+- **Kind: flat rack power plug, 2 power + 24 signal contacts,** TE MULTI-BEAM XLE (43.6 mm long, 14.1 to 14.6 mm thick, 43 to 50 A a contact by TE's pages) or Amphenol PwrBlade (200 matings, signals open about 1.9 mm before the power). Not confirmed: size with guides, stock, which halves fit.
+- **What it needs:** about 21 mm in front of the pack (rose has 24), the board's compartment 18 instead of 14 mm high along the front edge, nerv's lower plugs moved, an opening in the front plate (rose calculates).
+- **What it changes here:** the receptacle takes about 44 × 29 mm of the front edge, and the leads at `J3` and `J5`'s robot side go away. So the placement also waits for this.
+
 **Result of the trial without barriers: they do.** All 358 parts of the mini's version fit on 80 × 74 mm with parts on both sides. Front 61 % full, back 27 %. KiCad 10.0.9 finds no overlapping parts, no shorts, and no pads of two parts closer than 0.5 mm where the 48 V rule asks for it. **Third version, same day** (cells' plus lead moved, turn-off transistors at the gates). The second one had soldered leads instead of the M5 lugs, which are too tall, and three spots corrected by hand.
 
 **Mistake in the first version, corrected here:** all four transistors were turned the wrong way, their source leads facing away from the bars. **The "short current path" reported with it was wrong, don't use it.** Now the sources sit at their bars and the drains face each other in the middle.
