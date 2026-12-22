@@ -165,7 +165,7 @@ test("a net that names a pin the part doesn't have isn't checked", () => {
 });
 
 test("a voltage written for a net called ground counts", () => {
-  const sch = board(["D10", "BAV21WS", { K: "GND", A: "ID_GND" }]);
+  const sch = board(["D10", "MYSTERY", { K: "GND", A: "ID_GND" }]);
   assert.deepEqual(check(sch, volts({})).grounded, ["D10"]);
   assert.deepEqual(status(sch, volts({ ID_GND: [1, 58] })), ["D10 open"]);
 });

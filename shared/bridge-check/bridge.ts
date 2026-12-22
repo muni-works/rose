@@ -27,6 +27,13 @@ const ohms = (value: string): number | undefined => {
   const m = /^(\d+(?:\.\d+)?)(m|[RkKM])?(\d*)(?=$|[\s,(])/.exec(value);
   return m ? Number(m[3] ? `${m[1]}.${m[3]}` : m[1]) * ({ m: 1e-3, k: 1e3, K: 1e3, M: 1e6 }[m[2]] ?? 1) : undefined;
 };
+/** vcad exports differ in a part's pin order, and in whether an unnamed pin is "~" or its number. Neither changes the circuit. */
+const sameEnds = (a: string, b: string) => {
+  const nets = (s: string) => s.split(" | ").map((side) => (side.match(/[^ ,]\S* \([^)]*\)/g) ?? []).map((x) => x.replace(/\((.*)\)$/, (_, pins) => `(${pins.split(", ").sort().join(", ")})`)));
+  const [x, y] = [nets(a), nets(b)];
+  const unnamed = (s: string) => s.replace(/ \((~|\d+)\)$/, " (~)");
+  return x.length === y.length && x.every((side, i) => side.length === y[i].length && side.every((s, j) => s === y[i][j] || (s.endsWith(" (~)") && s === unnamed(y[i][j]))));
+};
 /** Volts of a supply whose name states them: +3V3, 12V, +5V_BK. Such a net is what the check protects, so it never counts as high. */
 const named = (net: string) => {
   const m = /^\+?(\d+)V(\d*)(?:_|$)/.exec(net);
@@ -69,7 +76,7 @@ export const check = (sch: Schematic, options: Options, readings: Record<string,
     const pins = new Map<string, string[]>();
     for (const { number, name } of part.pins) {
       const net = netOf.get(`${part.ref}.${number}`);
-      if (net && !ground(net)) pins.set(net, [...new Set([...(pins.get(net) ?? []), name || number])]);
+      if (net && !ground(net)) pins.set(net, [...new Set([...(pins.get(net) ?? []), (name === "~" ? "" : name) || number])]);
     }
     const side = (wanted: boolean) => [...pins].filter(([net]) => high.has(net) === wanted).map(([net, on]) => `${net} (${on.join(", ")})`).sort();
     const [from, to] = [side(true), side(false)];
@@ -78,7 +85,7 @@ export const check = (sch: Schematic, options: Options, readings: Record<string,
     const row = { ref: part.ref, value: part.value, ends: `${from.join(", ")} | ${to.join(", ")}` };
     const read = readings[part.ref];
     if (!read) return [{ ...row, status: "open", why: "no result written" }];
-    if (read.value !== part.value || read.ends !== row.ends) return [{ ...row, status: "open", why: "the result on file is for another part or other nets" }];
+    if (read.value !== part.value || !sameEnds(read.ends, row.ends)) return [{ ...row, status: "open", why: "the result on file is for another part or other nets" }];
     if (!read.by || !read.why) return [{ ...row, status: "open", why: "the result on file lacks a name or a reason" }];
     return [{ ...row, status: read.safe === true ? "safe" : "unsafe", why: `${read.by}: ${read.why}` }];
   });

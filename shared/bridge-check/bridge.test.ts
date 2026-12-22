@@ -70,3 +70,12 @@ test("a net that names a pin the part doesn't have stays open", () => {
   b.nets.VIN.push("J3.S1");
   assert.deepEqual(check(b, { high: ["VIN"] }).rows.map((r) => [r.ref, r.status]), [["J3", "open"]]);
 });
+test("a result still counts when only pin order or the mark of an unnamed pin differs", () => {
+  assert.equal(status({ ends: "VIN (~) | HS_EN (~)" }), "safe");
+  assert.equal(status({ ends: "VIN (~) | STOP (~)" }), "open");
+  assert.equal(status({ ends: "VIN (2) | HS_EN (1)" }), "open");
+  const u = board(["U1", "SW", "X:SW", [["1", "OUT", "VIN"], ["2", "QOD", "VIN"], ["3", "EN", "EN_A"]]]);
+  const read = (ends: string) => check(u, { high: ["VIN"] }, { U1: { ...good, value: "SW", ends } }).rows[0].status;
+  assert.equal(read("VIN (QOD, OUT) | EN_A (EN)"), "safe");
+  assert.equal(read("VIN (QOD) | EN_A (EN)"), "open");
+});

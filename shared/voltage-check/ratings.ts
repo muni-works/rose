@@ -28,6 +28,19 @@ const fet = (value: RegExp, sheet: string, ds: number, gs: number, below = gs): 
   ],
 });
 
+/** `v` is the reverse voltage. Pins are regular expressions because some symbols only number them. */
+const diode = (value: RegExp, sheet: string, v: number, k = /^K$/, a = /^A$/): Rating => ({ value, sheet, limits: [{ pin: k, to: a, max: v }] });
+/** NPN. `eb` is how far the emitter may be above the base. */
+const npn = (value: RegExp, sheet: string, ce: number, eb: number): Rating => ({
+  value,
+  sheet,
+  limits: [
+    { pin: /^C$/, to: /^E$/, max: ce },
+    { pin: /^E$/, to: /^B$/, max: eb },
+  ],
+});
+const clamp = (value: RegExp, sheet: string, use: number, k = /^K$/, a = /^A$/): Rating => ({ value, sheet, limits: [{ pin: k, to: a, use }] });
+
 export const RATINGS: Rating[] = [
   // Hot swap, ideal diodes, switches
   chip(/LM5050/, "TI SNVS629F, December 2019", [/^(IN|OUT|VS)$/, 75, 100], [/^GATE$/, undefined, 100], [/^OFF$/, 5.5, 7]),
@@ -41,6 +54,8 @@ export const RATINGS: Rating[] = [
   chip(/TPS22918/, "TI SLVSD76C, July 2017", [/^(VIN|ON)$/, 5.5, 6], [/^VOUT$/, undefined, 6]),
   chip(/TPS2116/, "TI SLVSFG1A, May 2021", [/^(VIN[12]|VOUT|PR1|MODE)$/, 5.5, 6]),
   chip(/TPS25751D/, "TI SLVSH93A, March 2024", [/^(VBUS|VBUS_IN|PPHV)$/, undefined, 28], [/^VIN_3V3$/, undefined, 4], [/^CC[12]$/, undefined, 26]),
+  // USB-C protector. C_ pins face the plug
+  chip(/TPD6S300A/, "TI SLVSEL8, June 2018", [/^VPWR$/, 4.5, 5], [/^(C_CC[12]|RPD_G[12])$/, 5.5, 24], [/^C_SBU[12]$/, 4.3, 24], [/^CC[12]$/, 5.5, 6], [/^SBU[12]$/, 4.3, 6], [/^D[12]$/, 5.5, 6], [/^(~\{FLT\}|FLT)$/, 5.5, 6], [/^VBIAS$/, undefined, 24]),
   // Converters and regulators
   chip(/LM5164/, "TI SNVSAU4D, February 2026", [/^(VIN|EN\/UVLO|SW)$/, 100, 100], [/^(FB|RON)$/, undefined, 5.5], [/^BST$/, undefined, 105.5], [/^BST$/, undefined, 5.5, /^SW$/], [/^PGOOD$/, undefined, 14]),
   chip(/LM5145/, "TI SNVSAI4B, November 2020", [/^(VIN|SW|ILIM|EN\/UVLO)$/, 75, 105], [/^VCC$/, 13, 14], [/^PGOOD$/, 13, 14], [/^(FB|COMP|SS\/TRK|RT)$/, undefined, 6], [/^BST$/, 88, 115], [/^BST$/, 13, 14, /^SW$/]),
@@ -62,6 +77,14 @@ export const RATINGS: Rating[] = [
   chip(/SN74LVC1G123/, "TI SCES586E, March 2024", [/^VCC$/, undefined, 6.5]),
   chip(/SN74LVC1G08/, "TI SCES217AA, August 2026", [/^VCC$/, undefined, 6.5]),
   chip(/SN74AUP1T34/, "TI SCES841F, April 2018", [/^VCC[AB]$/, 3.6, 4]),
+  chip(/SN74LVC573A/, "TI SCAS300T, December 2026", [/^VCC$/, undefined, 6.5]),
+  chip(/SN74LVC1G02/, "TI SCES213Y, August 2026", [/^VCC$/, undefined, 6.5]),
+  chip(/SN74LVC1G14/, "TI SCES218AA, October 2025", [/^VCC$/, undefined, 6.5]),
+  chip(/SN74LVC1G332/, "TI SCES489F, November 2026", [/^VCC$/, undefined, 6.5]),
+  chip(/SN74AUP1G74/, "TI SCES644D, December 2015", [/^VCC$/, 3.6, 4.6]),
+  chip(/SN74HC4060/, "TI SCLS161D, September 2003", [/^VDD$/, 6, 7]),
+  chip(/LMV339/, "TI SLCS136V, May 2025", [/^V\+$/, 5.5, 5.5]),
+  chip(/MAX803/, "onsemi MAX803/D Rev. 13, August 2026", [/^VCC$/, undefined, 6]),
   chip(/CD74HC4060/, "TI SCHS207G, October 2003", [/^VDD$/, 6, 7]),
   chip(/INA228/, "TI SLYS021A, May 2022", [/^VS$/, undefined, 6], [/^(VBUS|VIN[+-])$/i, undefined, 85]),
   chip(/TMP102/, "TI SBOS397I, June 2024", [/^V\+$/, 3.6, 4]),
@@ -78,12 +101,29 @@ export const RATINGS: Rating[] = [
   fet(/CSD17573Q5B/, "TI SLPS492B, April 2017", 30, 20),
   fet(/CSD19532Q5B/, "TI SLPS414B, May 2017", 100, 20),
   fet(/CSD19537Q3/, "TI SLPS549B, November 2022", 100, 20),
+  fet(/CSD18510Q5B/, "TI SLPS632, March 2017", 40, 20),
+  fet(/NTR4003N/, "onsemi NTR4003N/D Rev. 6, January 2026", 30, 20),
+  fet(/AO3400A/, "AOS AO3400A Rev. 3.1, July 2023", 30, 12),
   fet(/FDV301N/, "onsemi FDV301N/D Rev. 10, May 2025", 25, 8, 0.3),
+  npn(/MMBT3904/, "onsemi MMBT3904LT1/D Rev. 15, September 2026", 40, 6),
+  npn(/MMBT5551/, "onsemi MMBT5550LT1/D Rev. 15, September 2026", 160, 6),
+  npn(/MMBTA42/, "onsemi MMBTA42LT1/D Rev. 15, September 2026", 300, 6),
+  // Diodes: reverse voltage. BAV99 is left out: KiCad's symbol calls its anode, pin 1, "K"
+  diode(/FSV20100V/, "onsemi FSV20100V/D Rev. 4, September 2024", 100),
+  diode(/BAV21WS/, "Diodes DS30119 Rev. 24", 200),
+  diode(/BAT54WS/, "Diodes DS30098 Rev. 14", 30),
+  diode(/BAT54T1/, "onsemi BAT54T1/D Rev. 12, November 2024", 30),
+  diode(/BAT54CW/, "onsemi BAT54CWT1/D Rev. 12, January 2024", 30, /^(3|K)$/, /^([12]|A)$/),
+  diode(/BAT46W/, "Diodes DS30044 Rev. 21", 100),
   // Clamps: the net's normal voltage has to stay below the standoff voltage
   { value: /USBLC6-2/, sheet: "ST DS4260 Rev 7, December 2021", limits: [{ pin: /^(VBUS|I\/O[12])$/, use: 5.25 }] },
   { value: /TPD4E05U06/, sheet: "TI SLVSBO7O, August 2024", limits: [{ pin: /^D[12][+-]$/, use: 5.5 }] },
   { value: /TVS1400/, sheet: "TI SLVSED3A, March 2018", limits: [{ pin: /^IN$/, use: 14 }] },
   { value: /TVS2200/, sheet: "TI SLVSED5C, August 2023", limits: [{ pin: /^IN$/, use: 22 }] },
+  clamp(/SMBJ5.0A/, "Vishay 88392, January 2024", 5),
+  clamp(/SMBJ15A/, "Vishay 88392, January 2024", 15),
+  clamp(/SMBJ58A/, "Vishay 88392, January 2024", 58),
+  clamp(/SMF58A/, "MCC SMF series Rev. 4-1, July 2024", 58),
   // Connectors: volts between neighbours
   { value: /SM\d+B-GHS/, connector: true, sheet: "JST GH connector catalogue page, no revision printed", limits: [{ use: 50, max: 50 }] },
 ];
