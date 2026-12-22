@@ -4,7 +4,7 @@
 
 The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](../stop-cable/PLAN.md).
 
-## Plug to nerv (J5, 8 pins, planned by nerv)
+## Plug to nerv (J5, JST SM08B-GHS-TB, nerv's commit 51fb01c0)
 | Pin | Signal | Used here |
 |---|---|---|
 | 1 | +5V, limited by nerv to about 0.4 A | yes |
@@ -23,6 +23,7 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | No contact with nerv | a timer resets the output chip after about 1 s, and an oscillator flashes red | SN74LVC1G123, SN74LVC1G132 (planned) |
 | Fan | fan chip, address 0x2F; full speed after 4 s without messages, once nerv has turned that on | EMC2301 |
 | Fan supply | own current limit, always on | TPS2553 |
+| 3.3 V supply for the chips | a small regulator from the 5 V. nerv's bus runs at 3.3 V, and a chip on 5 V needs at least 3.5 V to read a high | **type open** |
 | Two temperature sensors on 2-wire leads | measuring chip, address 0x48. A third input measures the sensors' supply, so its error cancels | TLA2024; 10k sensors, 1 % in resistance and curve, 10k 0.1 % pull-ups |
 | Second light at the front | plug | open |
 
@@ -62,7 +63,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | Temperature sensor open or shorted | impossible reading, treated as hot |
 | Sounder or one colour dead | not noticed by nerv. All lights and a beep at every start, and the person checks |
 
-**Sensor 1** hangs in the air stream just past the neck plate, close to the tilt motor. It touches no metal and stays at least 10 mm from the rails. It must be within 1 C. Calculated at 48 C: at most 0.84 C from the parts. Self-heating adds about 0.35 C at 5 V (assumed 1.5 mW/K), always toward too warm, the safe side. Sensor 2 at 70 C: at most 1.3 C.
+**Sensor 1** hangs in the air stream just past the neck plate, close to the tilt motor. It touches no metal and stays at least 10 mm from the rails. It must be within 1 C. Calculated at 48 C: at most 0.84 C from the parts. Self-heating adds about 0.15 C at 3.3 V (assumed 1.5 mW/K), always toward too warm, the safe side. Sensor 2 at 70 C: at most 1.3 C.
 
 ## What nerv's firmware must do
 Agreed with the coordinator. None of it is written yet.
@@ -85,10 +86,10 @@ Agreed with the coordinator. None of it is written yet.
 
 ## Needed before drawing
 **From nerv**
-- [ ] Commit with J5: pins, plug part number, 5 V limiter, bus buffer
+- [x] Commit with J5: pins, plug part number, 5 V limiter (0.4 A), bus buffer
 - [x] 300 mA running for two fans: accepted for now
 - [ ] 0.53 V on BTN_PWR while pressed: checked against U50's sheet
-- [ ] The firmware duties above in FIRMWARE.md
+- [ ] The firmware duties above in FIRMWARE.md. Still missing or different in 51fb01c0: panel lost must lower the arms after 2 s, not 5 s; fan lost means below half speed for 5 s; write all settings again after a gap and read them back; turn on the fan chip's watchdog
 
 **From rose**
 - [ ] Outline, thickness and holes. Provisional: 60 x 30 mm, 8 mm in all, four M2.5 holes at 54 x 24. With the stop cable's board beside it, it moves 21 mm sideways, to y -53 to 7 and z 192 to 222. There it has 8 mm and 2 mm in reserve. Only 2 mm remain to the cable board's opening, so no plugs or wires on that side
@@ -105,6 +106,7 @@ Agreed with the coordinator. None of it is written yet.
 
 **Mine**
 - [ ] Button type
+- [ ] 3.3 V regulator. If it fails, panel and light go dark and nerv sees "panel lost"; the fan must still run at full speed
 - [ ] Temperature sensor type, within 1 C with its lead and self-heating
 - [ ] Plug heights with cables plugged in, against the 8 mm
 - [ ] Limits of every chip against its sheet, and the two-fan chip's address if needed

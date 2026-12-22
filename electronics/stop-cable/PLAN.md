@@ -8,7 +8,7 @@ For a person standing at least 1.5 m from the robot, only with the robot attache
 One latching button with two separate normally-closed contacts, four wires, 5 V, about 2 mA. No chip or firmware anywhere in the button, box, cable or protection board.
 
 - **Contact 1** joins `STOP_NC` to ground. When it opens, latch 1 on nerv stops the robot at once.
-- **Contact 2** joins `STOP2_NC` to the 5 V wire `STOP2_RET`. When it opens, latch 2 stops the robot about 4 to 6 ms later (nerv, for its earlier 3.3 V values).
+- **Contact 2** joins `STOP2_NC` to the 5 V wire `STOP2_RET`. When it opens, latch 2 stops the robot about 5 to 8 ms later (nerv).
 - **Releasing the button never arms anything.** That takes a new press of the power button.
 
 From the person to nerv: button box, 5 m cable, breakaway plug at the frame, slack, hole in the back wall, protection board, short lead, nerv's 4-pin stop plug.
@@ -38,7 +38,7 @@ From [`tools/levels.ts`](tools/levels.ts): `node --experimental-strip-types leve
 | Contact 1 shorted | 0.13 to 0.20 V | as closed | **no** |
 | Contact 2 shorted | as closed | 3.18 to 3.57 V | **no** |
 
-Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LVC1G17 at 3 V). Assumed: 4.75 to 5.1 V, 1.5 % resistors, 10 % on each fuse with its resistor, nerv's new dividers (47k / 33k, not committed yet), 0 to 3 ohm per wire, 0 to 10 ohm per contact, 0 to 5 ohm in a short, 50 uA per clamp.
+Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LVC1G17 at 3 V). Assumed: 4.75 to 5.1 V, 1.5 % resistors, 10 % on each fuse with its resistor, nerv's dividers (47k / 33k), 0 to 3 ohm per wire, 0 to 10 ohm per contact, 0 to 5 ohm in a short, 50 uA per clamp.
 
 ## Every single fault
 | Fault | What happens |
@@ -67,13 +67,15 @@ Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LV
 
 **Contact 1 and contact 2 both shorted make the button useless.** That's why the press test is required.
 
-**nerv's 5 V faults** (nerv, in writing, 22 December 2026, not measured). nerv says none of them keeps both latches armed once the button is pressed. **audit can't confirm that yet:** two lines are open, and nerv's new values aren't committed. **This blocks drawing.**
+**nerv's 5 V faults** (nerv's commit 51fb01c0, calculated, not measured). **audit hasn't confirmed them yet. This blocks drawing.** The full table is in nerv's FIRMWARE.md.
 
 | 5 V supply | Without pressing | Button pressed |
 |---|---|---|
 | lost or shorted to ground | latch 2 stops within about 8 ms | already stopped |
 | 3 to 4.5 V | below about 3.5 V both stop, above that the robot runs on | both stop |
-| too high, U5 shorted or its feedback lost | a new switch cuts the 5 V off at 5.3 to 5.5 V, so the robot stops. **Not committed, audit hasn't checked it** | already stopped |
+| too high, U5 shorted or its feedback lost | a switch, U58, cuts the 5 V off at 5.30 to 5.48 V, so the robot stops. Peak behind it up to 5.96 V, and the chips there survive 6 V | already stopped |
+| U58 shorted | runs on, **nothing notices that the cut-off is gone** | both stop |
+| U6 shorted, 5 V on the 3.3 V supply | runs on, processor and latch 1 may be destroyed | latch 2 stops, or the watchdog before that |
 | R90 open | runs on, contact 1 blind. **Found by the press test:** STOP_NC stays near 0 V instead of at least 4.51 V | latch 2 stops |
 | R188 shorted | runs on, and a short between the loops may no longer stop it. **Detectable, calculated:** nerv blocks arming and warns while running. STOP2_NC reads 3.98 to 4.41 V, otherwise never above 3.57 V. The press test alone doesn't find it | both stop |
 
@@ -148,17 +150,17 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 
 ## Needed before drawing
 **From nerv**
-- [ ] No single fault of the 5 V supply can hold both latches armed: written answer is here, two lines open, audit rereads it after the commit
-- [ ] Dividers 47k / 33k, 0.1 %, in the commit. The old ones would have put 4.0 to 4.3 V on PE9 and PE11, which survive 4.0 V. New: 2.97 V, and up to about 3.96 V while the fuse opens
-- [ ] 22 nF at PE9 and PE11, proposed: keeps that short peak near 2.3 V if the fuse opens in 0.16 ms, 3.2 V at 0.5 ms
-- [ ] Commit with the 4-pin stop plug, its pin order, R90, R174, R188, the dividers, and no clamp of its own on the three lines
+- [ ] No single fault of the 5 V supply can hold both latches armed: in commit 51fb01c0, **waiting for audit's signature**
+- [x] Dividers 47k / 33k, 0.1 %: 7.2 V on a stop wire gives 2.97 V at PE9 and PE11, which survive 4.0 V
+- [x] 22 nF at PE9 and PE11 (C209, C210): keeps the short peak near 2.3 V if the fuse opens in 0.16 ms, 3.2 V at 0.5 ms
+- [x] Commit 51fb01c0: stop plug J4 with pin order STOP2_RET, STOP_NC, STOP2_NC, GND; R90 2.2k, R174 1.5k, R188 560, all 1 %; no clamp of its own on the three lines
 - [x] Can it tell STOP2_NC above 3.98 V from below 3.57 V (R188 shorted): yes, calculated, on PE9
-- [ ] Press test after power-up and after 4 hours in FIRMWARE.md
-- [ ] Foreign voltage on STOP2_NC: nerv says the 5.2 V limit holds, 82 mV of room either way at the pin against about 65 mV of error. audit has to accept that
-- [ ] The 5.2 V reading corrected with the processor's own calibrated reference, because no free pin can measure U37. If audit finds too little room: only a warning, no sit (decided)
-- [ ] 10 nF from frame to ground, and the high-resistance tie itself, in a commit. R175, R176 and C185 unchanged
+- [x] Press test after power-up and after 4 hours in FIRMWARE.md
+- [ ] Foreign voltage on STOP2_NC: limit 2.12 V at the pin, about 5.14 V on the wire. At least 80 mV of room against about 65 mV of error. audit has to accept that
+- [x] That reading is corrected with the processor's own calibrated reference. If audit finds too little room: only a warning, no sit (decided)
+- [x] Two 22 nF, 1 kV, in series from frame to ground, and the tie: 1.41 Mohm to minus, 0.94 Mohm to 3.3 V. R175 and R176 10k 0603, C185 470 nF
 - [x] How long a reading must last before nerv acts, for foreign voltage and for R188 shorted: 0.2 s, confirmed by nerv and audit
-- [ ] Maker's part number of the plug, and which wire thickness it takes
+- [x] Plug J4: JST SM04B-GHS-TB, wire AWG 26 to 30
 
 **From rose**
 - [ ] Place for the protection board, 40 x 20 mm and at most 5 mm high, directly behind the cable's hole. The area fits in today's chest
