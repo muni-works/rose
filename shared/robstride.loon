@@ -1,0 +1,176 @@
+; robstride -- mating data for the six RobStride motors we use: RS00, RS02, RS03, RS04, RS06, EL05.
+; Import this file. Don't copy numbers out of it. See LOON.md, "Bought parts".
+;
+; IMPORT   [use shared.robstride [RS02_FRONT_PTS rs02-body holes]]   with VCAD_LOON_PATH set to the repo root.
+;
+; FRAME    mm. z = 0 is the FRONT mounting face of the body. +z points out of the output, -z to the back.
+;          Angles are seen from the output side, counterclockwise. 0 deg is the motor's cable connector (see each motor).
+;          Output screws and pins turn with the motor, so their angles only hold relative to each other.
+;
+; SOURCE   RobStride's user manuals and STEP files, github.com/RobStride/Product_Information at 94368289 (2026-12-14),
+;          folder "Product Literature/CAN2.0". Page numbers are the ones printed on the page.
+;            RS00  manual 260713  outline p.7   stall p.10   STEP RS00-20261117
+;            RS02  manual 260713  outline p.7   stall p.10   STEP RS02-20261030
+;            RS03  manual 261013  outline p.9   stall p.11   STEP RS03-20261030
+;            RS04  manual 260713  outline p.9   stall p.11   STEP RS04-20261030
+;            RS06  manual 260713  outline p.8   stall p.10   STEP RS06-20261030
+;            EL05  manual 260713  outline p.8   stall p.10   STEP el05
+;          Unmarked numbers are dimensions on the manual's drawing. (STEP) = measured in the STEP file.
+;          (READ) = scaled off the drawing, which doesn't dimension it: +-1 mm at best.
+;
+; CHECKED  Read by the lymb worker, 2026-12-22. The coordinator separately read the RS02, RS04 and RS06 drawings.
+;          Nobody has measured a real motor. Measure one of each before ordering parts that bolt to it.
+;
+; BACK MOUNTS   RS00, RS04 and EL05 have threads for mounting at the back. RS02, RS03 and RS06 DON'T: the small screws
+;               there hold the back cover on. Mount those three by the front.
+; TURNING PARTS "OUT" is the disc that turns, "RING" the fixed ring around it. Which is which is read from the gap between
+;               them in the STEP. On RS03 and RS06 they are flush, so a flat plate wider than the output disc rubs.
+;               Put a spacer no wider than OUT_R between them.
+; HOLD          the torque each motor holds stalled without a time limit, bolted to the aluminium plate given. Less metal, less torque.
+
+; ------------------------------------------------------------------ helpers ----
+[let D2R 0.017453292519943295]
+; n points on a circle of radius r, the first at a0 deg, step deg apart
+[pub let ring-pts [fn [n r a0 step]
+  [map [fn [k] #[[* r [cos [* D2R [+ a0 [* k step]]]]] [* r [sin [* D2R [+ a0 [* k step]]]]]]] [range 0 n]]]]
+[let u-all [fn [v] [fold [nth v 0] [fn [a b] [union a b]] [slice v 1 [len v]]]]]
+; cylinders of diameter d from z0, length l, at pts: hole cutters, screws or pins
+[pub let holes [fn [pts d z0 l]
+  [u-all [map [fn [p] [translate [nth p 0] [nth p 1] z0 [cylinder-n [/ d 2.0] l 32]]] pts]]]]
+[let cz [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 96]]]]
+; a connector's opening: a block at angle a, from r0 to r1, w wide, z0 to z1
+[let port [fn [a r0 r1 w z0 z1]
+  [rotate 0.0 0.0 a [translate r0 [- 0.0 [/ w 2.0]] z0 [cube [- r1 r0] w [- z1 z0]]]]]]
+
+; ------------------------------------------------------------------ RS02 ----
+; Front mount only. 0 deg = one of its two connectors.
+[pub let RS02_D 78.5]            [pub let RS02_KG 0.380]
+[pub let RS02_BODY_L 41.5]       ; front face to back
+[pub let RS02_LEN 45.5]          ; overall: 41.5 body + 3.5 ring + 0.5 output lip
+[pub let RS02_RING_D 43.0]       ; fixed centring ring, 0/-0.1: centre the mounting plate on it
+[pub let RS02_RING_H 3.5]        ; 0/-0.3
+[pub let RS02_OUT_R 14.9]        ; turning disc (STEP)
+[pub let RS02_OUT_H 4.0]         ; its face above the front face
+[pub let RS02_COVER_D 65.0]      ; back cover, 13.5 long, inside the 41.5; its 4 screws on 52 mm are NOT mounting holes
+[pub let RS02_COVER_L 13.5]
+[pub let RS02_FRONT_D 73.0]      [pub let RS02_FRONT_THREAD "M3"] [pub let RS02_FRONT_DEPTH 8.0]
+[pub let RS02_FRONT_PTS [ring-pts 9 36.5 20.0 40.0]]   ; 9x M3
+[pub let RS02_LOC_PTS   [ring-pts 3 36.5 40.0 120.0]]  ; 3x 3.0 +0.1/0, 5 deep (STEP). "Process holes": locate with them, no load
+[pub let RS02_OUT_BCD 24.0]      [pub let RS02_OUT_THREAD "M4"]   [pub let RS02_OUT_DEPTH 7.0]  ; 7 minimum
+[pub let RS02_OUT_PTS   [ring-pts 6 12.0 0.0 60.0]]    ; 6x M4
+[pub let RS02_PIN_PTS   [ring-pts 3 12.0 30.0 120.0]]  ; 3x 4.0 +0.1/0 HOLES for pins, 5.5 deep (STEP)
+[pub let RS02_CONN_ANG #[0.0 180.0]]                   ; two XT30PB(2+2)-M, face at r 35, plug goes in radially (STEP)
+[pub let RS02_CONN_Z   -33.4]    ; centre of the connector: 8 mm in from the back (STEP)
+[pub let RS02_PEAK 17.0] [pub let RS02_HOLD 6.0]       ; N.m; hold on 260 x 280 mm
+[pub let rs02-body [union [union [cz 39.25 -28.0 0.0] [cz 32.5 -41.5 -28.0]]
+  [union [union [cz 21.5 0.0 3.5] [cz 14.9 0.0 4.0]] [union [port 0.0 27.0 35.7 16.0 -36.0 -30.8] [port 180.0 27.0 35.7 16.0 -36.0 -30.8]]]]]
+
+; ------------------------------------------------------------------ RS00 ----
+; Front or back mount. 0 deg = one of its two connectors.
+[pub let RS00_D 57.0]            [pub let RS00_KG 0.310]
+[pub let RS00_BODY_L 51.0]       ; +-1; 51.1 in the STEP
+[pub let RS00_LEN 52.0]          ; overall: 51 body + 1 output
+[pub let RS00_OUT_R 17.5]        ; turning disc
+[pub let RS00_OUT_H 1.0]
+[pub let RS00_FRONT_D 50.0]      [pub let RS00_FRONT_THREAD "M3"] ; depth isn't on the drawing: 5.5 in the STEP, so measure it
+[pub let RS00_FRONT_PTS [ring-pts 6 25.0 0.0 60.0]]    ; 6x M3
+[pub let RS00_LOC_PTS   [ring-pts 2 25.0 -15.0 180.0]] ; 2x 3.0 +0.04/+0.02, 5 deep
+[pub let RS00_BACK_D 38.0]       [pub let RS00_BACK_THREAD "M3"]  [pub let RS00_BACK_DEPTH 4.0]
+[pub let RS00_BACK_PTS  [ring-pts 4 19.0 45.0 90.0]]   ; 4x M3
+[pub let RS00_OUT_BCD 27.0]      [pub let RS00_OUT_THREAD "M3"]   [pub let RS00_OUT_DEPTH 5.0]
+[pub let RS00_OUT_PTS   [ring-pts 6 13.5 0.0 60.0]]    ; 6x M3
+[pub let RS00_PIN_PTS   [ring-pts 3 12.23 30.0 120.0]] ; 3x 3.0 HOLES for pins on 24.46, 3 deep (STEP)
+[pub let RS00_CONN_ANG #[0.0 180.0]]                   ; two XT30PB(2+2)-M, face at r 27.2, plug goes in radially (STEP)
+[pub let RS00_CONN_Z   -44.8]    ; 6 mm in from the back (STEP)
+[pub let RS00_PEAK 14.0] [pub let RS00_HOLD 3.6]       ; N.m; hold on 90 x 85 mm
+[pub let rs00-body [union [cz 28.5 -51.1 0.0] [cz 17.5 0.0 1.0]]]
+
+; ------------------------------------------------------------------ RS03 ----
+; Front mount only. 0 deg = one of its two connector openings.
+[pub let RS03_D 107.2]           [pub let RS03_KG 0.880]    ; over the 8 lugs; 102 between them (STEP)
+[pub let RS03_BODY_L 54.1]       ; front face to back
+[pub let RS03_LEN 56.6]          ; overall: 54.1 + 2.5
+[pub let RS03_LUG_L 39.5]        ; the lugs run this far back from the front face
+[pub let RS03_RING_D 70.0]       ; fixed centring ring, 0/-0.1, FLUSH with the output
+[pub let RS03_RING_H 2.5]
+[pub let RS03_OUT_R 23.0]        ; turning disc (STEP)
+[pub let RS03_OUT_H 2.5]
+[pub let RS03_COVER_D 79.5]      ; back cover, 14.6 long, inside the 54.1; its 4 screws are NOT mounting holes
+[pub let RS03_COVER_L 14.6]
+[pub let RS03_FRONT_D 98.0]      [pub let RS03_FRONT_THREAD "M4"] [pub let RS03_FRONT_DEPTH 8.0]
+[pub let RS03_FRONT_PTS [ring-pts 8 49.0 22.5 45.0]]   ; 8x M4, in the lugs
+[pub let RS03_OUT_BCD 30.36]     [pub let RS03_OUT_THREAD "M4"]   [pub let RS03_OUT_DEPTH 6.0]
+[pub let RS03_OUT_PTS   [ring-pts 6 15.18 0.0 60.0]]   ; 6x M4
+[pub let RS03_PIN_PTS   [ring-pts 3 15.18 30.0 120.0]] ; 3x 4.0 +0.1/0 HOLES for pins, 7 deep
+[pub let RS03_CONN_ANG #[0.0 180.0]]                   ; two openings in the cover (STEP): XT30APW-M power + GH1.25-2PWT CAN
+[pub let RS03_CONN_R 38.0] [pub let RS03_CONN_Z -48.7] ; (STEP). Not XT30(2+2) like the smaller motors: different cable
+[pub let RS03_BUMP_ANG -90.0]    ; a rib on the body, 13 wide, to r 50.4 (STEP)
+[pub let RS03_PEAK 60.0] [pub let RS03_HOLD 13.0]      ; N.m; hold on 215 x 220 mm
+[pub let rs03-body [union [union [cz 51.0 -39.5 0.0] [cz 39.75 -54.1 -39.5]]
+  [union [cz 35.0 0.0 2.5] [holes RS03_FRONT_PTS 9.2 -39.5 39.5]]]]
+
+; ------------------------------------------------------------------ RS04 ----
+; Front or back mount. 0 deg = the cable exit.
+[pub let RS04_D 120.0]           [pub let RS04_KG 1.420]
+[pub let RS04_BODY_L 39.0]       ; +-0.15, front face to the REAR MOUNTING RING, not to the back of the cover
+[pub let RS04_COVER_D 94.0]      ; back cover, BEHIND the rear ring. A rear plate needs a bore bigger than this
+[pub let RS04_COVER_L 13.2]      ; +-0.2
+[pub let RS04_OUT_R 24.8]        ; turning disc (STEP)
+[pub let RS04_OUT_H 0.5]         ; +-0.3
+[pub let RS04_PIN_H 3.0]         ; +-0.25: the 3 output pins STAND this far above the output
+[pub let RS04_LEN 55.7]          ; overall: 13.2 cover + 39 body + 0.5 output + 3 pins (52.2 is cover + body)
+[pub let RS04_FRONT_D 106.0]     [pub let RS04_FRONT_THREAD "M4"] [pub let RS04_FRONT_DEPTH 5.0]  ; 5 minimum
+[pub let RS04_FRONT_PTS [ring-pts 10 53.0 18.0 36.0]]  ; 10x M4
+[pub let RS04_LOC_PTS   [ring-pts 2 53.0 108.0 180.0]] ; 2x 5.0 0/-0.01, holes in the STEP, 4.5 deep. Check on a real one
+[pub let RS04_BACK_D 106.0]      [pub let RS04_BACK_THREAD "M4"]  [pub let RS04_BACK_DEPTH 6.0]
+[pub let RS04_BACK_PTS  [ring-pts 10 53.0 18.0 36.0]]  ; 10x M4, on the ring around the cover
+[pub let RS04_OUT_BCD 36.0]      [pub let RS04_OUT_THREAD "M5"]   [pub let RS04_OUT_DEPTH 6.5]    ; 6.5 minimum
+[pub let RS04_OUT_PTS [flatten [map [fn [a] [ring-pts 3 18.0 [+ a 30.0] 30.0]] #[0.0 120.0 240.0]]]]  ; 9x M5
+[pub let RS04_PIN_PTS   [ring-pts 3 17.93 0.0 120.0]]  ; 3x 6.0 0/-0.01 raised PINS on 35.86: the driven part needs holes
+[pub let RS04_CONN_ANG #[0.0]]   ; the cable leaves radially across the rear ring, between two rear holes
+[pub let RS04_CONN_R 58.0] [pub let RS04_CONN_W 15.0]  ; how far out and how wide (READ). XT30APW-M power + GH1.25-2PWT CAN
+[pub let RS04_PEAK 120.0] [pub let RS04_HOLD 28.5]     ; N.m; hold on 345 x 345 mm
+[pub let rs04-body [union [union [cz 60.0 -39.0 0.0] [cz 47.0 -52.2 -39.0]]
+  [union [union [cz 24.8 0.0 0.5] [holes RS04_PIN_PTS 6.0 0.0 3.5]] [port 0.0 40.0 58.0 15.0 -52.2 -39.0]]]]
+
+; ------------------------------------------------------------------ RS06 ----
+; Front mount only. 0 deg = one of its two connectors.
+[pub let RS06_D 88.0]            [pub let RS06_KG 0.621]    ; over the 8 lugs
+[pub let RS06_BODY_L 49.0]       ; +-0.5, front face to back
+[pub let RS06_LEN 50.5]          ; overall: 49 body + 1.5 lip
+[pub let RS06_LUG_L 33.0]        ; +-0.5: the lugs run this far back from the front face
+[pub let RS06_RING_D 52.0]       ; fixed centring ring, 0/-0.05, FLUSH with the output in the STEP
+[pub let RS06_RING_H 1.5]        ; +-0.1. The drawing also has a "3 +-0.1" near this ring; not clear what it spans, so measure it
+[pub let RS06_OUT_R 18.5]        ; turning disc, 37 mm 0/-0.05
+[pub let RS06_OUT_H 1.5]
+[pub let RS06_COVER_D 70.0]      ; back cover, 16 long, inside the 49; its 4 screws are NOT mounting holes
+[pub let RS06_COVER_L 16.0]
+[pub let RS06_FRONT_D 82.0]      [pub let RS06_FRONT_THREAD "M3"] [pub let RS06_FRONT_DEPTH 8.5]
+[pub let RS06_FRONT_PTS [ring-pts 8 41.0 22.5 45.0]]   ; 8x M3
+[pub let RS06_OUT_BCD 24.0]      [pub let RS06_OUT_THREAD "M4"]   [pub let RS06_OUT_DEPTH 6.0]
+[pub let RS06_OUT_PTS   [ring-pts 6 12.0 0.0 60.0]]    ; 6x M4
+[pub let RS06_PIN_PTS   [ring-pts 3 12.0 30.0 120.0]]  ; 3x 4.0 +0.05/0 HOLES for pins, 4 deep
+[pub let RS06_CONN_ANG #[0.0 180.0]]                   ; two connectors, face at r 33 (STEP). Type not read yet
+[pub let RS06_CONN_Z   -38.9]    ; 10 mm in from the back (STEP)
+[pub let RS06_PEAK 36.0] [pub let RS06_HOLD 8.0]       ; N.m; hold on 130 x 155 mm
+[pub let rs06-body [union [union [cz 41.0 -33.0 0.0] [cz 35.0 -49.0 -33.0]]
+  [union [cz 26.0 0.0 1.5] [holes RS06_FRONT_PTS 6.0 -33.0 33.0]]]]
+
+; ------------------------------------------------------------------ EL05 ----
+; Front or back mount. 0 deg = its only connector.
+[pub let EL05_D 46.0]            [pub let EL05_KG 0.242]
+[pub let EL05_BODY_L 44.0]
+[pub let EL05_PIN_H 3.0]         ; the 3 output pins STAND this far above the front (READ: which face the 3 starts from)
+[pub let EL05_LEN 47.0]          ; overall: 44 + 3 pins
+[pub let EL05_FRONT_D 41.5]      [pub let EL05_FRONT_THREAD "M3"] [pub let EL05_FRONT_DEPTH 6.0]
+[pub let EL05_FRONT_PTS [ring-pts 8 20.75 22.5 45.0]]  ; 8x M3
+[pub let EL05_BACK_D 38.5]       [pub let EL05_BACK_THREAD "M3"]  [pub let EL05_BACK_DEPTH 8.0]
+[pub let EL05_BACK_PTS  [ring-pts 4 19.25 37.0 90.0]]  ; 4x M3, 90 deg apart: 37, 127, 217, 307
+[pub let EL05_OUT_BCD 24.0]      [pub let EL05_OUT_THREAD "M4"]   [pub let EL05_OUT_DEPTH 3.0]
+[pub let EL05_OUT_PTS   [ring-pts 6 12.0 0.0 60.0]]    ; 6x M4
+[pub let EL05_PIN_PTS   [ring-pts 3 12.0 30.0 120.0]]  ; 3x 4.0 raised PINS: the driven part needs holes
+[pub let EL05_CONN_ANG #[0.0]]   ; one XT30PB(2+2)-M, plug goes in radially
+[pub let EL05_CONN_Z   -36.4]    ; 7.6 mm in from the back (READ)
+[pub let EL05_PEAK 6.0] [pub let EL05_HOLD 1.1]        ; N.m; hold on 70 x 70 mm
+[pub let el05-body [union [cz 23.0 -44.0 0.0] [holes EL05_PIN_PTS 4.0 0.0 3.0]]]
+; Not known: the radius of EL05's turning disc, and whether it is flush with the front ring.
