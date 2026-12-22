@@ -3691,6 +3691,26 @@
    "fault": 107,
    "low": -27,
    "why": "HS_G behind 4.7 ohm"
+  },
+  "FT1_IN": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "FT2_IN": {
+   "high": 50.4,
+   "fault": 95,
+   "short": {
+    "seconds": 1e-05,
+    "lasting": 60,
+    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
+   },
+   "why": "hangs on the pack side of its shunt (between list)"
   }
  },
  "between": [
@@ -4342,8 +4362,8 @@
    "a": "FT1_IP",
    "b": "FT1_P",
    "high": 0.1,
-   "fault": 0.7,
-   "why": "in use: 39 mV over the 10 ohm at 58 V, plus the shunt with 20 A flowing back. While the breaker opens, the shunt's inductance (up to 5 nH) lifts it further, held by the chip's own diode through 1k: current to be shown under 10 mA, OPEN"
+   "fault": 5.5,
+   "why": "while the breaker opens: 5 nH in the shunt and 600 A in 0.3 us, 10 V at the shunt, about half of it behind the filter and the 1k to the input pin. By hand"
   },
   {
    "a": "FT1_P",
@@ -4538,8 +4558,8 @@
    "a": "FT2_IP",
    "b": "FT2_P",
    "high": 0.1,
-   "fault": 0.7,
-   "why": "in use: 39 mV over the 10 ohm at 58 V, plus the shunt with 20 A flowing back. While the breaker opens, the shunt's inductance (up to 5 nH) lifts it further, held by the chip's own diode through 1k: current to be shown under 10 mA, OPEN"
+   "fault": 5.5,
+   "why": "while the breaker opens: 5 nH in the shunt and 600 A in 0.3 us, 10 V at the shunt, about half of it behind the filter and the 1k to the input pin. By hand"
   },
   {
    "a": "FT2_P",
@@ -4722,6 +4742,62 @@
    "high": 45,
    "fault": 90,
    "why": "1 M takes the rest"
+  },
+  {
+   "a": "FT1_IN",
+   "b": "FT1_N",
+   "high": 5.1,
+   "fault": 6,
+   "why": "inside the 5 V supply of this fast trip"
+  },
+  {
+   "a": "FT1_N",
+   "b": "FT1_IN",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT1_P",
+   "b": "FT1_IN",
+   "high": 5.1,
+   "fault": 6,
+   "why": "inside the 5 V supply of this fast trip"
+  },
+  {
+   "a": "FT1_IN",
+   "b": "FT1_P",
+   "high": 0.1,
+   "fault": 0.7,
+   "why": "in use as FT1_IP. While the breaker opens the chip's own diode holds it; under 5 mA by hand through 1k, multisim has to show it"
+  },
+  {
+   "a": "FT2_IN",
+   "b": "FT2_N",
+   "high": 5.1,
+   "fault": 6,
+   "why": "inside the 5 V supply of this fast trip"
+  },
+  {
+   "a": "FT2_N",
+   "b": "FT2_IN",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "FT2_P",
+   "b": "FT2_IN",
+   "high": 5.1,
+   "fault": 6,
+   "why": "inside the 5 V supply of this fast trip"
+  },
+  {
+   "a": "FT2_IN",
+   "b": "FT2_P",
+   "high": 0.1,
+   "fault": 0.7,
+   "why": "in use as FT2_IP. While the breaker opens the chip's own diode holds it; under 5 mA by hand through 1k, multisim has to show it"
   }
  ],
  "floats": {

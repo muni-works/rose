@@ -232,7 +232,10 @@
     [c [str "C" [+ b 1]] "100p 50V C0G (threshold)" sp [nn "TH"]]
     [r [str "R" [+ b 6]] "1.00k 1% (filter 0.3 us)" sn [nn "IP"]]
     [c [str "C" [+ b 2]] "300p 50V C0G 5% (filter 0.3 us)" sp [nn "IP"]]
-    [part [str "U" [+ 70 [* 3 n]]] "Comparator:MCP6561-OT" "TLV3201AIDBVR (fast trip)" "Package_TO_SOT_SMD:SOT-23-5" #["1" [nn "O"] "2" [nn "N"] "3" [nn "IP"] "4" [nn "TH"] "5" [nn "P"]]]
+    ;; While the breaker opens, the shunt's inductance lifts IP above the comparator's supply. With this the input pin gets under 5 mA by hand at 10 V (TI: 10 at most).
+    ;; OPEN: multisim reports that current both ways, also with 10 nH in the shunt, and that P to N stays under 7 V.
+    [r [str "R" [+ b 19]] "1.00k 1% (limits the current into the input pin)" [nn "IP"] [nn "IN"]]
+    [part [str "U" [+ 70 [* 3 n]]] "Comparator:MCP6561-OT" "TLV3201AIDBVR (fast trip)" "Package_TO_SOT_SMD:SOT-23-5" #["1" [nn "O"] "2" [nn "N"] "3" [nn "IN"] "4" [nn "TH"] "5" [nn "P"]]]
     [c [str "C" [+ b 3]] "100n 16V (comparator, at its pins)" [nn "P"] [nn "N"]]
     [r [str "R" [+ b 7]] "330 (PNP base)" [nn "O"] [nn "BC"]]
     [c [str "C" [+ b 4]] "100n 16V X7R (ends the strike)" [nn "BC"] [nn "B"]]
@@ -485,6 +488,8 @@
 [rhv "R398" "100k 0.1% (port 6 sense, top 1)" "P6_OUT" "P6_T"]
 [rhv "R399" "100k 0.1% (port 6 sense, top 2)" "P6_T" "P6_VS"]
 [r "R376" "10k 0.1% (port 6 sense, bottom)" "P6_VS" "GND"]
+;; With the head off only this empties C703: under 10 V in about 0.15 s (audit: 1 s at most). The port reaches 107 V in a fault, so the type needs 150 V or more by its sheet.
+[part "R716" "Device:R" "47k 0805 150V or more (port 6 bleed; type OPEN)" R0805 #["1" "P6_OUT" "2" "GND"]]
 [rhv "R377" "100k 0.1% (port 7 sense, top 1)" "P7_OUT" "P7_T"]
 [rhv "R378" "100k 0.1% (port 7 sense, top 2)" "P7_T" "P7_VS"]
 [r "R379" "10k 0.1% (port 7 sense, bottom)" "P7_VS" "GND"]
