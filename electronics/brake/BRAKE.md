@@ -6,6 +6,8 @@
 
 The board turns what the motors push back into heat. It decides by itself from the bus voltage, without firmware, without the pack and without nerv.
 
+**The pack takes nothing back in any sum on this page or in its scripts** (coordinator and hart, 2026-12-22: over 45 C its charge switches are open, and walking is allowed up to 48). nerv's `Q1` blocks that way anyway. Only if `Q1` is shorted could the pack take some, and that isn't counted on either.
+
 ```
 BRK_BUS --+-- switch AX --- resistor A --- choke --- switch AY --- shunt --- GND
           +-- switch BX --- resistor B --- choke --- switch BY --- shunt --- GND
