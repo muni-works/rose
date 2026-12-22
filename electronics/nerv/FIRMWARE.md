@@ -18,7 +18,7 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 | 6 | Warn before cutting the bus | Tell the motion controller, let it put the robot down, then raise `BUS_CUT` | Skip the wait only for a short or an E-stop |
 | 7 | Budget the current (**mini**) | Set every motor's torque limit in advance so the sum of the port shares stays inside the pack's limit. See "Pack limits" | Reacting to a measured peak is too late: the pack can trip on undervoltage after about 0.25 s |
 | 7a | Pack warning | On hart's CAN warning, cut the load at once | The pack opens about 3 s later |
-| 7b | Limit joint speed, stop a joint that exceeds it | nerv first, then nogn. The drive's own speed limit (RobStride `0x7017`) only counts once a bench test shows that it works in our control mode; write it and read it back anyway. nerv brakes with damping only: position gain 0, target speed 0, extra torque 0 | 7.6 rad/s mini. Never hold, never push in the direction of motion. Limp only if the bus keeps climbing with the brake on (voltage to be set, below 60 V) |
+| 7b | Limit joint speed, stop a joint that exceeds it | nerv first, then nogn. The drive's own speed limit (RobStride `0x7017`) only counts once a bench test shows that it works in our control mode; write it and read it back anyway. **Reaction: ["Which reaction in which case"](#which-reaction-in-which-case), row 1.** Never damping alone | 7.6 rad/s mini. Never hold, never push in the direction of motion. Limp only if the bus keeps climbing with the brake on (voltage to be set, below 60 V) |
 | 8 | Low pack | Sit the robot down and open the ports at hart's 36 V cutoff | hart's firmware will open the pack at 36 V (not written yet), with its 30.4 V hardware trip behind it. This only makes it orderly |
 | 9 | Send torc a regen limit | From **brake health**, not from the pack: both channels good = normal, one = reduced, failed = zero. See "Limb messages" | Never relay hart's `charge_limit_A` as torc's limit. nerv's input diode keeps regen out of the pack, so that limit doesn't apply and would switch the brake's energy source off |
 | 9a | Own each limb port's current budget | Measure the port, send each torc its share, subtract the RobStrides on that port. See "Limb messages" | 17 A for 0.6 s and 10 A averaged over 10 s, for the **whole port** |
@@ -196,6 +196,46 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 | `+5V_BK`, USB in | Latch 2 stops. **Latch 1 stays armed** | Latch 2 stays stopped until a new press. A press can't arm while firmware refuses because of USB |
 | Pack | everything | as all of the above |
 
+### Can a port come up without a person arming it?
+For audit. Read from the circuit 2026-12-22, **nothing tested. As drawn the answer is yes, in three rows.** Ports 1-4, 6 and 7 only; port 5 is meant to stay on. "Off" needs one of: latch 1 stopped (`Q6`), latch 2 stopped (`Q52`), both through `STOP_KILL` and a diode per port. Each latch also opens the input breaker. Both only arm on a fresh press.
+
+**Three additions, *proposed*:**
+- **(a) `U35`'s outputs open = both latches stop.** One transistor from `PORT_OEN` to `STOP_BOTH`, about 10 us of filter at its gate: `PORT_OEN` gives a short spike each time the hold starts, and latch 1 would trip on it.
+- **(b) The watchdog stops latch 2 as well.** One diode from `WD_OUT` to `STOP2_CLR`. Today only `D75` to latch 1.
+- **(c) The shared trip cell** (`VALUES.md`, "Ports"). With (a) it no longer has to stop the latches itself.
+
+| Event | What holds the ports off | As drawn | With a, b, c |
+|---|---|---|---|
+| Pack connected | `U52` and `U59` hold both latches stopped, then a press is needed | off | off |
+| 3.3 V dips or fails | `U52` stops both from 2.93 V; `U60` stops latch 2 on its own supply | off | off |
+| 5 V dips, no USB | as 3.3 V | off | off |
+| 5 V dips, USB in | latch 2 | off | off |
+| Latch 2's supply dips | `U59` stops both, or `R187` and `Q52` | off | off |
+| Watchdog restarts the processor | `D75` stops latch 1 | off | off, both latches |
+| **Program restarts itself, longer than the 0.2 s hold** | **only the program** | **FAILS** | off (a) |
+| Program restarts itself within the hold | ports never went off. The program may switch them off, not on | program | program |
+| **A port has tripped, program takes its enable low and high** | **only the program** | **FAILS** | off (c) |
+
+| One failed part | Together with | What still holds | As drawn | With a, b, c |
+|---|---|---|---|---|
+| **`U4` stuck at "armed", or `D75` open** | watchdog restart | latch 2 through (b) | **FAILS** | off |
+| `U48` stuck at "armed" | any row above except 5 V with USB | latch 1 | off | off |
+| `Q6` open | latch 1 stops alone | `D83` keeps the breaker open, no supply at the ports | off | off |
+| `Q52` open | latch 2 stops alone | `D82` opens the breaker, no supply at the ports | off | off |
+| `D11`-`D14`, `D16`, `D17` open | latch stops | the breaker | off | off |
+| `R307` and its twins (22k) open | program restarts itself | latches through (a), `D11` pulls the enable down | fails | off |
+| `U35` output stuck high | trip | the enable never falls, so the port chip stays latched | off | off |
+| `U52` dead | 3.3 V dips | `U60` stops latch 2 | off | off |
+| `U59` dead | power-up | `U52` stops latch 1 | off | off |
+| Port switch or port chip shorted | - | the breaker; found by the test of each port at start | off | off |
+| `Q2` or `Q3` shorted | - | each port's own switch | off | off |
+| Start button stuck | - | a latch needs an edge, not a level | off | off |
+| (a) open | program restarts itself | **only the program.** Test at every start: let the hold run out, `STOP_CLR_M` must read low | - | tested |
+| `U41` stuck low | program restarts itself | the same: the hold never ends. Found by measuring the hold time at every start | fails | tested |
+| (c) stuck at "clear" | trip | **only the program.** Its test at every start is still open | - | **open** |
+
+**Not covered:** a wrong program that switches a port off and on again while a person has armed it and nothing has tripped.
+
 ## Robot frame (coordinator 2026-12-22)
 The metal frame is tied to pack minus **only on nerv**: 1.41 Mohm to minus, 0.94 Mohm to 3.3 V, and 2 x 22 nF 1 kV in series for static. `H1` and `H2` touch the frame through their screws, `H3` and `H4` are insulated. Washers 6 mm at most.
 - **Read `FRAME_X` (PB2, COMP1):** normal 0.66 V (frame at about 2.0 V). Frame on minus, or a screw contact missing: near 0 V. Frame on 48 V: 3.3 V or more. *Proposed* limits 0.45 and 1.0 V, for 0.2 s.
@@ -229,7 +269,7 @@ The metal frame is tied to pack minus **only on nerv**: 1.41 Mohm to minus, 0.94
 - **Panel's 5 V** comes from its own converter on the next board. If it fails, treat the panel as lost; the board's own 5 V stays. **The sit starts after the three missed answers, at the latest 2 s after the last good one** (coordinator), **and never waits for a temperature** (audit): without blowers the breaker heads for the 95 °C stop, and then the robot drops.
 
 ## Brake signal missing while running
-Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s timer is only the backup. rose: a sit or hold returns about 0.02 J, but a caught fall with every joint braking up to **170 J at 750 W** (a ceiling, `body/power/POWER.md`). 1 J already needs 1.9 mF to stay below 60 V, so capacitors can't solve it. **So keep a voltage limit that acts by itself:** if the bus climbs towards 60 V, reduce damping, then let the motors go soft. **Open.**
+Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s timer is only the backup. rose: a sit or hold returns about 0.02 J, but a caught fall with every joint braking up to **170 J at 750 W** (a ceiling, `body/power/POWER.md`). 1 J already needs 1.9 mF to stay below 60 V, so capacitors can't solve it. **What nerv does when the bus climbs: ["Which reaction in which case"](#which-reaction-in-which-case), row 6.** Less damping is wrong, it returns more.
 
 ## Neck motors (with gryp and nogn) *proposed*
 - Tilt torque (gryp 2026-12-22, replaces 1.5 and 2.0; design figures, nothing measured): clamp every command to **2.4 N·m**, and write the drive's own limit (`0x700B`) to 2.4 and read it back. Off at 2.8 N·m for 50 ms, 3.0 N·m for 10 ms, or no replies. The head can give way slowly with the body leaning about 75° forward, or 45° back looking fully down: a position error there is not a motor fault. Slow nods down while the body leans far forward.
@@ -283,7 +323,7 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **Head in 25 W mode** (up to 53 W at the plug, nogn): no walking, over the 48 W limit.
 - **`J17` is live as soon as the pack is connected,** through the precharge. Never plug or unplug the brake board unless the pack is out **and** the brake bus measures below 5 V, about 5 minutes with four capacitors (kore, audit).
 - **Brake board says 5-12 % on `BRK_STAT`** twice in a row (resistor touching ground, or U20 not sure): all ports off at once. Switch X stuck on alone comes as a failed channel: finish the step and sit, no new start.
-- **`BRK_OK` or `BRK_STAT` missing for more than 20 ms while running** (brake 2026-12-22, *not written yet*): the monitor chip is dead (the brake still works) or the plus of the brake board's `J1` is open (nothing brakes). Assume the worst: limbs stay on, finish the step, no joint above about 1 rad/s, arms down slowly, sit, then off, no new start until a person has checked. **Stored at the first miss,** also across a restart and if the signals come back (audit). **Until it sits, port 5 stays on and the input breaker closed:** head and nerv take about 54 W, against at most 11 W returned at 1 rad/s. The 20 W of idle motors are a guess and don't count. **If the head is off too,** nerv alone takes only about 5 W at most: then at most 0.25 rad/s (*proposed*). With the brake board's `J1` open it takes about 70 ms, because that board waits 50 ms. Same as "Brake fault while moving". 80 % on `BRK_STAT` with `BRK_OK` stopped = not connected, both silent = monitor dead (brake agrees).
+- **`BRK_OK` or `BRK_STAT` missing for more than 20 ms while running** (brake 2026-12-22, *not written yet*): the monitor chip is dead (the brake still works) or the plus of the brake board's `J1` is open (nothing brakes). Assume the worst: limbs stay on, finish the step, arms down slowly, **slow sit** (["Which reaction in which case"](#which-reaction-in-which-case), row 5; it replaces the fixed 0.25 rad/s), then off, no new start until a person has checked. **Stored at the first miss,** also across a restart and if the signals come back (audit). **Until it sits, port 5 stays on and the input breaker closed.** The head takes none of the returned energy, because it hangs ahead of `Q1`. Only nerv's own load counts, about 5 W. *Bench:* its lowest value; it should be at least twice what comes back. With the brake board's `J1` open it takes about 70 ms, because that board waits 50 ms. Same as "Brake fault while moving". 80 % on `BRK_STAT` with `BRK_OK` stopped = not connected, both silent = monitor dead (brake agrees).
 - **72 % on `BRK_STAT`: one of the brake plug's contacts is open** (agreed with brake, *not written yet*). A failed channel's value goes first.
 - **Brake plug test before every start:** ports on, motors not enabled, only after the beeps of the start. The pulse draws 9 to 15 A in all for about 0.2 ms (brake, calculated). No test pulses with the motors enabled. **`BRK_TEST` high for 5 to 20 ms = self-test, 35 to 70 ms = plug test** (brake `ddc58411`, *proposed*), at least 2 s apart. The test starts when the line goes low again. Any other length: no test and no 35 % until a valid one has passed. **Longer than 100 ms = stuck, 20 % for as long as it lasts. While running: same as 72 %.** The motors may only be enabled after the long pulse was followed by 20 % and then a fresh 35 %; an old 35 % doesn't count.
 - **58 % on `BRK_STAT`: brake capacitors too cold or worn, no start** (brake, *proposed, not written*). Only after a self-test, before the start; ±3 points, twice in a row. A failed channel, 72, 8 and 90 % go first. New self-test allowed after 2 s, nothing stored. While running it's a fault: like 72 %. Panel: code 4 (Brake). Computer and head: "Brake cold or worn: no start".
@@ -319,11 +359,21 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **Restart pulse for the head** only above 41 V at port 5; below that sit and report "battery too low to restart the head" (nogn: without a pack it starts from 40 V). `HEAD_EN` goes high before or with port 5; low for more than 3 s: port 5 off first.
 - **Turn past 60°:** store it in flash and don't enable port 6 until a person confirms that the end stop was replaced (gryp). From **58.5°**: store it and report "check the end stop", no block. Normal is 50°, 57.5° by hand (stop fully squeezed); beyond that the ring slips, solid end at 66.5°. nerv only sees it while it and the motor have power; otherwise only the wire over the stop, in `SEAT2`, shows it. **Open:** does the EL05 know its true angle after a power cycle?
 - **`zero_sta` (`0x7029`) = 1 on the turn motor,** saved with type 22 and read back before every enable: otherwise a head at -5° reads 355° after power-on. **Bench:** switch off, turn by hand to several angles, switch on, compare. Until that passes, the 60° memory doesn't count as protection.
+- **J1's end stop, broken ring** (lymb, coordinator 2026-12-22, *proposed, not written*). Per arm, a lock in the separate flash chip that survives a restart:
+  - **While the motor answers, enabled or not** (every 5 ms; a hit of about 0.1 s gives some 20 readings, enough for entry speed, furthest angle and time to turn back). Store all three. Into the stop (begins at -80 / +185°):
+    - up to 3°: nothing. 3 to 10°: lock until checked. **More than 10°: lock, and one hit counted.** Bouncing back in counts again.
+    - Unlocking needs a person's "J1's rings checked", by a step meant for exactly that, not the start button.
+  - **Hits are counted per ring set,** reset only by a person who fitted new rings. The limit is a setting. **Until the bench has given a number: 1,** so the first counted hit means new rings (a limit of 0 would never let the arm start). The count lives on nerv: if an arm or nerv is swapped, a person has to carry it over.
+  - **Is a ring missing, judged from the hit:** only a note in the report, never an unlock.
+  - **Pressing on the stop slowly and measuring** (5 N·m more from -79 to -83° with both rings, 2.4 with one; lymb, calculated): **later, not for the first tests.** It's past the -75° limit and may need more than the 8.5 N·m allowed. In and out at the same slow speed, mean of both, takes out the gear's friction; the arm's weight changes by only about 1 % over those 4°. Turn round at -82.5°, or it locks itself. **Whether the drive's torque reading can tell 5 from 2.4 isn't known:** the manual gives its resolution, not its accuracy. *Bench, with the luggage scale beside it.* Until then the scale decides.
+  - **Hit nobody could see:** at every arming nerv writes "running". It's only cleared at a clean shutdown with J1 read within 10° of hanging. **Found at the next start: locked, one hit counted.** That covers a lost battery too, because nothing has to be written at the moment the power goes. After a stop or a tripped port nerv still has power: it stores J1's last angle, and more than 10° from hanging counts as one hit, once.
+  - **After power-on the angle only goes from -180 to +180°** (`zero_sta` = 1), so +188 reads as -172. That still counts as a hit. An arm resting between +180 and +185 locks without need.
+  - Without a passed bench test of `zero_sta` on J1 the lock doesn't count as protection.
 - `damper` (`0x702A`) read back as 0, `0x7028` read back as **600 (30 ms)**, or don't enable. By gryp's calculation the head then brings 0.42 J to its stop if nerv hangs, instead of 1.5 to 1.9 J at 100 ms. nerv sends every 5 ms, so six missed messages in a row trip it.
 - **No old message may go out while the program hangs:** motor commands are queued only by the control loop itself, never by a timer interrupt or DMA. At most one command waits in the CAN chip (`U19`, MCP2518FD), and its automatic repeats are switched off (`RTXAT` = 1, `TXAT` = 0). The other ports follow the same rule.
 - **Never write or erase the processor's own flash while a motor is enabled:** the program can stand still meanwhile, longer than these timeouts. Faults go to the separate flash chip.
-- E-stop: limp at once. Damping for up to 1.0 s only on a commanded stop, ending early after 200 ms below 0.1 rad/s.
-- **SEAT opens while running:** one open wire is enough to switch ports 5 and 6 off in hardware, and neither comes back by itself. nerv does the sit without the head, by the rules under "Head goes silent". **If the body already leans too far or has fallen: damping only, never the sit.**
+- E-stop: limp at once, by hardware. A stop the program or the head asks for: ["Which reaction in which case"](#which-reaction-in-which-case), row 3.
+- **SEAT opens while running:** one open wire is enough to switch ports 5 and 6 off in hardware, and neither comes back by itself. nerv does the sit without the head, by the rules under "Head goes silent". **If the body already leans too far or has fallen:** ["Which reaction in which case"](#which-reaction-in-which-case), row 7.
 - **What opened it:** gryp puts the release button's lever in `SEAT1` and the bolt's tear wire in `SEAT2`; the strip has one wire along each edge. Store which opened first and what is open after 20 ms, and report the likely cause: only `SEAT1` = button, only `SEAT2` = bolt or end stop (part broke, replace it), both = lock turned, plug open or head off. **48 V on a seat wire** looks the same at first, because nerv reads 3.3 V for "open" and for 48 V. The difference comes after the switch-off: if the wire reads "seated" again once `P5_VS` and port 6 are empty, and nobody touched the neck, report "48 V touches a seat wire" and never try again by itself. A strip torn on one edge looks like the button or the bolt.
 - **Every one of them** is stored in flash as "neck opened under power" and blocks arming, also after a power cycle, until a person confirms: "replace the shear pins and look at the chuk's claws". **If the plates came apart under power:** "replace all 48 V and ground pins and pads, both halves, head and neck motors" (gryp 2026-12-22).
 - **The head restarts by itself** (nogn): after a short contact break it tries again after about 1 s, a few times. That gives no control back. A sit that has started is finished, and a person must enable again. More than 3 returns within a minute: neck fault, no arming, port 5 stays on (*proposed*). Port 5's trips are above the 2.2-2.8 A of such a restart.
@@ -343,13 +393,48 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
   - The neck motors' port 6 never comes back by itself.
 - **Trigger, while motors are enabled:** the main computer has been quiet for 50 ms. A small microcontroller on the head sends every 10 ms a counter from the main control loop, how long that loop has been quiet, and a checksum (coordinator 2026-12-22; not drawn yet). nerv uses `quiet = reported quiet time + time since that message arrived`, so a dead microcontroller and a dead computer don't add up. nogn still has to measure that a healthy head never gets near 50 ms.
 - **nerv sends every motor its command itself, at least every 10 ms,** and repeats the last target while the head is quiet. So the motors' own 100 ms timeout never runs because of the head. Worst case from the last good head loop to the last leg motor's first sit command, calculated: 50 ms + 5 ms control tick + 0.3 ms neck bus + 2 ms leg bus = **about 58 ms**. That is below 100 ms even if nerv repeated nothing.
-- **From a half step, on one leg or with a limp leg: damping only.** It's the least bad choice, and the robot still falls: rose's runs all toppled within 0.6-1.6 s. The support is what protects it.
-- Also damping only if nerv's own IMU (`U26`) is silent, frozen, or shows too much lean. Check the IMU at every start with its self-test and against gravity.
-- *Proposed* damping (N·m·s/rad at the output): hip roll 12, hip pitch 8, hip yaw 5, knee 8, each ankle motor 5, waist 5.
+### Which reaction in which case
+**The only place for this** (audit, coordinator 2026-12-22). brake and rose link here. **Until every row is simulated by rose and checked by brake, nobody writes this part of the firmware.** *All rows proposed by nerv, none agreed yet.*
+
+**Damping alone topples a standing robot every time,** within 0.6 to 1.6 s (rose, `body/sit/SIT.md`, "Damping only"). So the rule is:
+- **Upright, feet side by side, nerv's own tilt sensor good: the slow sit.** Position control with damping on top, path stored in nerv, no head needed.
+- **Otherwise no reaction is known that keeps the robot up. It falls, and the support has to catch it.**
+
+| | Case | Upright, feet side by side | Leaning, half step or on one leg | Shown by |
+|---|---|---|---|---|
+| 1 | A joint is too fast | nerv takes over from the head, target = where each joint is now, then slow sit. **Still too fast after 50 ms:** that motor doesn't obey, switch it off, go to row 4 | as rows 7, 7b | nothing yet |
+| 2 | nerv's processor hangs and is back within 50 ms | first command = hold the measured angles, so no torque step. Slow sit as soon as the tilt sensor is valid again. **Not back before the external watchdog (71 to 142 ms): the legs lose power, the robot falls** | hold the measured angles, then rows 7, 7b | nothing yet |
+| 3 | Stop asked for by the program or the head | slow sit. The 1.0 s of damping is gone | as rows 7, 7b | as row 5 |
+| 3b | Stop button, STOP latch | limp at once, by hardware. **Falls** | the same | doesn't need any |
+| 4 | One motor or a whole bus fails: **arm or waist** | slow sit | as rows 7, 7b | the 2.8 s squat: 192 of 210 sat with the left arm and waist limp |
+| 4b | The same, **in a leg** | **falls** in about 0.6 s. The others hold their angles | the same | falls: shown for damping. Holding: nothing yet |
+| 5 | Brake board dead or one channel gone | slow sit, bus below 57 V, every motor within its maker's limits from a warm start (`BRAKE.md`) | as rows 7, 7b, **and the bus isn't protected** | 3 slow sits so far, 280 running |
+| 6 | Bus voltage climbs | keep both gains, stop the targets: a joint that stands still returns nothing. Then slow sit. **Never less damping, never a lower torque limit:** both return more (brake) | as rows 7, 7b | nothing yet |
+| 7 | Leans too far to be caught | - | damping only, at least the values below. **Falls** | falls, 7 starts |
+| 7b | Half step or on one leg, for any reason in this table except 3b and 4b | - | **finish the step and stand still, without the head** (coordinator: a requirement), then the slow sit. rose makes the motion, nerv runs it from its own store with its own tilt sensor. From any point in a step, also with a brake fault. **Doesn't exist yet: open fault, the robot falls today** | nothing yet. Damping and the crouch both topple |
+| 8 | nerv's own tilt sensor silent or frozen, head still sending | **crouch over 2 s by joint angles alone,** stays powered until a person holds the robot, 60 s at most | **falls:** finishing the step needs the sensor | 4 of 4 starts with the feet side by side, if it begins within 0.1 s. The squat without the sensor: only 104 of 210 |
+| 9 | Head silent or dark | slow sit | as row 7b | as row 5 |
+
+**Gains** (rose's, at the joint; N·m/rad and N·m·s/rad):
+
+| | Position | Damping | At least (brake, nothing comes back) |
+|---|---|---|---|
+| Hip, knee | 300 | 5 | RS06 3.8, RS02 2.0 |
+| Ankle, both motors together | 268 | 6.7 | two RS00, 1.1 each |
+| Waist | 90 | 5 | by motor type |
+| Arms | 60 | *open* | by motor type |
+| Crouch, row 8 | 300, each ankle motor 200 | 5 | as above |
+
+- **Before damping goes above 1.2 times the lowest values, count what it draws:** the old values (hip roll 12, hip pitch and knee 8) take up to 1.9 kW from the pack at 3 rad/s, more than the breaker allows. They're out.
+- **What nerv can give rose for 7b** (from the plan, nothing written): a new target to every leg motor every 5 ms, joint angles and speeds from the motors' answers, lean and turn rate from `U26`. No sensor in the feet. The stored path may have a few thousand points, they fit into the processor's own flash. The last valid targets and the phase of the step only if the head sends the phase along: *to be agreed with nogn*.
+- **Asked of rose:** rows 1, 2, 4b, 6 and 7b, each with the slow sit's path, **plus row 8 and 9 with a delay of 0.1 and 0.3 s.** From which lean on is it "too far"? How does nerv tell "feet side by side" from the joint angles alone?
+- **Asked of brake:** what comes back in each row.
+- **The slow sit takes about 14 s, not 2.8.** Ending a walk and sitting is then about 20 s. That fits the 30 s for "sit finished" and the 60 s backup timer. **It doesn't fit yet:** the energy kept back for a low pack (it counts 2 s of sitting), and the breaker's own heat limit, if the sit starts at 80 °C.
+- Check the tilt sensor (`U26`) at every start with its self-test and against gravity.
 - **Once a sit has started, finish it.** Control goes back to the head only after it has ended and a person has re-enabled.
 - **The crouch must stay powered** (150-220 W, about 6 A at 36 V). Without power it rolls back and the head hits at 4.2 m/s. The backup timer cuts after about 60 s. Goal: an end pose that stays put without power.
 - **Low pack:** start the sit while the pack can still pay for it: 2 s of sitting plus 60 s of crouch is about 4 Wh. The voltage for that is to be agreed with hart.
-- A bus that fails completely: its motors stop on their own 100 ms timeout. One missing motor: the others keep damping.
+- A bus that fails completely: its motors stop on their own 100 ms timeout. One missing motor: ["Which reaction in which case"](#which-reaction-in-which-case), rows 4 and 4b.
 
 ## Fallen: stays off until a person has checked it (coordinator 2026-12-22, mini; details *proposed*, nothing tested)
 - **Who notices:** nerv, with its own motion sensor `U26`.
@@ -391,6 +476,10 @@ Without its own pack the head goes dark when the neck opens, and a controlled si
 | 1-2 | bits 0-9: port 5 power in 0.1 W (up to 102.3 W; higher values are sent as 1023). **Bit 15 of the 16-bit value: the legs have power** (nogn, *proposed*). 1 only if `VBUS48` behind the breaker reads above 36 V, both STOP latches are set to run, and leg ports are switched on with their measured outputs near `VBUS48`. Any missing or old reading: 0. **Bit 14: nerv can't measure the leg ports** (nogn): always 1 on the boards up to now. The head treats it like "no power" and shuts down cleanly, but logs the right reason. **Bits 10-11: the movement nerv runs itself:** 0 none, 1 running, 2 stopped halfway, 3 getting up finished. "Sit finished" stays byte 0, bit 0. Bits 12-13: 0, free |
 | 3-4 | port 5 voltage in 10 mV |
 | 5 / 6 / 7 | format version / sequence / checksum as in the heartbeat |
+
+**Head swap, in `0x013` byte 4** (nogn 2026-12-22, *proposed*): **bit 7 = port 5 under 20 W** in every reading of the last 5 s, port on, none missing. **Bit 6 = port 6 off and measured below 5 V.** Missing or old reading: 0. The state in that byte uses bits 0-2 only.
+
+**Test pulses of the brake while standing with the motors on** (coordinator, brake, *only in the support*): one right before every walk, at least every 5 minutes while standing, and a walk ends after 5 minutes. nerv starts ending it at 4.5 minutes, because ending takes up to 30 s. Failed or missing: no walk, sit.
 
 **Second status message, `0x013`** (nogn, coordinator 2026-12-22; *identifier and layout proposed*), every 100 ms and at once on a change: bytes 0-1 start number, one higher at each start of nerv, kept in flash; bytes 2-3 count of valid presses that enabled the robot since that start; byte 4 port 5's state (0 on, 1 off, 2 trying again, 3 off until a person comes); 5-7 as above. A new start number: the head throws away its targets and waits for a new press.
 
@@ -444,7 +533,7 @@ nerv switches port 5 off for a while, so that the head runs on its pack and can 
 **"Head doesn't start, look at the light inside":** both seat contacts closed, 48 V on, and no heartbeat after the 20 s and the one pulse. Never during a swap or a pack test.
 
 ## Brake channels
-Test both at start and regularly while standing. A dead or stuck channel: no walking, controlled sit, and the status line names the channel. Cutting motor damping above 56 V is only an extra. Don't count on the RobStride drives limiting returned power.
+Test both at start and regularly while standing. A dead or stuck channel: no walking, controlled sit, and the status line names the channel. **Never cut the damping when the voltage rises,** that returns more (brake). Don't count on the RobStride drives limiting returned power.
 
 ## Bus load (calculated 2026-12-22, everything on the bus, worst bit stuffing on the right)
 RobStride: one command and one answer per motor and cycle, 131-160 bits each.
@@ -505,6 +594,10 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 - **Hot battery plug:** `U42` next to `J1` reads the board temperature. Lower the current well before 90 C at the contacts; the offset between the two isn't measured.
 
 **Cell temperature** (hart, *proposed*; hottest cell from `0x310`):
+- **Heat reserve of the leg motors** (brake, audit, coordinator 2026-12-22; nerv agrees, *not written*): reserve = (limit - now) / (limit - 25 °C), the motor with the least counts. nerv decides, not the head. **End the walk at what the slow sit needs plus 10 points,** no new walk below that. Example RS06, 12 N·m over 14 s: 57 %. Final values after rose's runs. Missing, frozen or implausible reading: 0 %.
+  - **What the motors report** (manuals of RS00, RS02 and RS06): every answer carries a value called "winding temperature", in 0.1 °C. The board's is a separate one (`0x301F`). **It comes from a thermistor.** The drive also calculates each phase's temperature from thermistor and current, but no manual says which of the two it sends. In a 14 s sit a thermistor may lag behind the winding, so nerv's estimate has to run beside it, as for the neck. *Bench.*
+  - **Limit for this rule: 120 °C** (brake, as lymb). The drives' own switch-off: RS02 135, RS00 145. RS06 contradicts itself: 145 in two places, 135 as the parameter's default.
+  - **Bench:** the reading against the winding's resistance, also while it rises fast.
 - **Start walking** only at 45 °C or below, and only if at least 5 minutes of walking are expected.
 - **While walking, 55 °C:** finish the step and sit. The same if it warms 1.5 times faster than expected over 3 minutes.
 - **From 60 °C** the pack gives less current, but at least 20 A until the robot sits. No walking then, only sitting down from standing.
@@ -621,11 +714,11 @@ Until 2026-12-22 a limb port could carry almost 20 A forever, but its XT30 plug 
   - **Already past it when enabled:** nothing moves by itself. Hold, report, wait for a command that leads back.
   - **More than 3° past it while running:** hold, report, then lower towards 0° at 0.5 rad/s at most. Only while the angle can be believed; if it jumps or goes silent, treat it as a lost motor.
   - **Strapped elbow:** J4 without torque, its angle is still read. **More than 10° from straight, or no reading: J1 isn't enabled** (lymb's proposal). **While J1 runs, keep reading J4:** past 10° or silent = the strap has come loose. Hold, report, then lower J1 slowly as above (lymb). By the RS00 manual the answer to the stop command (type 4, byte 0 = 0) carries the angle, also when not enabled. *Bench,* on an RS00: power off, turn by hand to angles on both sides of zero, power on, compare.
-  - **`zero_sta` (`0x7029`) = 1 on every arm motor,** saved, read back before every enable (lymb). Otherwise -10° reads 350° after power-on and every limit here is wrong. **J3** goes from -190 to +90°: a reading above +90° plus a margin means minus 360°.
+  - **Angle without enabling:** see the bench point above. **`zero_sta` (`0x7029`) = 1 on every arm motor,** saved, read back before every enable (lymb). Otherwise -10° reads 350° after power-on and every limit here is wrong. **J3** goes from -190 to +90°: a reading above +90° plus a margin means minus 360°.
   - **Lean over 20°** (nerv's own `U26`) for 0.1 s: J1 not above +60°, and slowly back below it. +90° only after the lean was under 15° for 1 s and with a new command. Sensor silent or wrong: same as leaning.
   - **0.35 kg in the hand:** nerv has no sensor for it. It stays a rule for people.
   - All of this ends when the program hangs. It doesn't replace the stop.
-- **A tripped motor port stays off until a person acts** (coordinator 2026-12-22, *not written*). The port chip latches (`VALUES.md`, "Ports"), but it forgets that when its enable drops, at a stop or a restart. So: on `PORT_FLT` with a port's output gone, take that port's enable away at once, store the port in flash, and never raise it again without a person. Port back only when it reads below 5 V.
+- **A tripped motor port stays off until a person acts** (coordinator 2026-12-22, *not written*). The port chip latches (`VALUES.md`, "Ports"), but it forgets that when its enable drops, at a stop or a restart. So: on `PORT_FLT` with a port's output gone, take that port's enable away at once, store the port in flash, and never raise it again without a person. Port back only when it reads below 5 V. The hardware side is the shared trip cell in `VALUES.md`.
 - **A torc that restarted or dropped off the bus is never enabled again by itself** (coordinator, torc). It's a lost motor: stop or controlled sit, reason stored, only a person's new start enables it.
   - **Silent torc = "drive gone, input switch probably open".** Releasing it takes the 48 V away: a person starts it, the robot sits or hangs and a person confirms that, every drive on the port is disabled and still, port off until it reads **below 5 V and for at least 45 s** (torc, calculated), port on, drives stay disabled. The same drive silent again: port stays off, inspect the board.
 - **Low voltage:** RS00 and RS02 are specified from 24 V, RS06 from 15 V, fault at 12 V.
@@ -689,7 +782,7 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
 6. `USB_SEEN` low, and the frame reading tested and normal.
 7. Every torc reports its fixed bus-current limit and limb position. The sum per port must be 38 A or less. **Gap:** RobStride has no bus-current limit that we know of, so this can't be guaranteed on a mixed port.
 
-**Brake fault while moving:** don't cut the limbs, because moving motors still return energy. Tell nogn, slow every joint to about 1 rad/s and sit the robot down, then disarm. **Don't lower a feedback or damping limit before it sits** (2026-12-22): a joint that isn't allowed to brake drops its load. A normal sit returns almost nothing in simulation, a push or a blocked arm does (`VALUES.md`), so this is only for the overhead support until the brake board exists. Do this at the **first** failed channel, RobStrides first. If the second channel fails during that stop, nothing holds the bus under the RobStrides' 60 V rating. *The exact sequence is still to be agreed with torc firmware and nogn.*
+**Brake fault while moving:** don't cut the limbs, because moving motors still return energy. Tell nogn, slow sit (["Which reaction in which case"](#which-reaction-in-which-case), row 5), then disarm. **Don't lower a feedback or damping limit before it sits** (2026-12-22): a joint that isn't allowed to brake drops its load. A normal sit returns almost nothing in simulation, a push or a blocked arm does (`VALUES.md`), so this is only for the overhead support until the brake board exists. Do this at the **first** failed channel, RobStrides first. If the second channel fails during that stop, nothing holds the bus under the RobStrides' 60 V rating. *The exact sequence is still to be agreed with torc firmware and nogn.*
 
 ## Gaps: still depend on firmware, or not covered
 1. **Regen.** Until the brake board exists, nothing absorbs it: the input diode blocks it from the pack.
@@ -697,9 +790,9 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
 3. **`Q15` shorted: closed in the schematic, not tested.** `Q38` is a second switch in series with port 5. Finding a shorted one is still firmware (item 4).
 4. **Hung MCU: the robot may fall.** This stays true until a bench test on a real motor passes.
    - Planned: a hardware latch holds the ports for about 200 ms through a reset, then opens them. A second reset within a minute opens them too. STOP beats the latch. In the schematic (`U35`, `U36`, `U41`), not simulated; the one-minute lockout's capacitor isn't settled.
-   - Target: under 50 ms from the hang to the first damping command. *Proposed* budget: watchdog detects 20 ms, reset and clock start 5 ms, CAN controllers up 10 ms, first command to every motor 10 ms, spare 5 ms.
-   - If the test fails, a small second controller must send the damping commands. Board area and a way onto the limb CAN buses are to be reserved for it.
-   - After a restart the firmware may only damp. Driving again needs a deliberate arm command.
+   - Target: under 50 ms from the hang to the first command (hold the measured angles). *Proposed* budget: watchdog detects 20 ms, reset and clock start 5 ms, CAN controllers up 10 ms, first command to every motor 10 ms, spare 5 ms.
+   - If the test fails, a small second controller must send these commands. Board area and a way onto the limb CAN buses are to be reserved for it.
+   - After a restart the firmware may only hold and do the slow sit. Driving again needs a deliberate arm command.
 5. **Brake.** nerv's side (limb diodes, precharge, plugs) is in `nerv.loon`. The brake board isn't designed.
 
 ## Wiring rules
@@ -713,7 +806,7 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
 1. **Worn chuk pin** at 8 A for 0.3 s, and 3.8 A steady (gryp). It decides whether two pins per net are enough: with one open, the other carries everything.
 2. **CAN timeout** (`0x7028`): which frames reset it, whether the motor stays stopped when frames return, how exact 100 ms is, and whether the setting survives a power cycle.
 3. **What the motor does after a timeout,** loaded: torque, bus voltage, time to stop, `damper` at 0 and 1.
-4. **Restart in 50 ms** with damping commands only: no torque step.
+4. **Restart in 50 ms,** first command holds the measured angles: no torque step.
 5. **`limit_spd` (`0x7017`)** in operation control mode, and damping past 7.6 rad/s at several Kd values: torque and bus power.
 6. **Unpowered motor on a live CAN bus,** and what voltage its CAN pins take.
 7. **Input capacitance** of each motor type, and of each complete limb at its plug. The label's 10 minutes (kore), the port's switch-on and the 300 uF on the bus depend on it.
@@ -772,7 +865,7 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
     4. **Zero run:** motor enabled, no weight, at 1, 2 and 3 rad/s. Its own consumption is subtracted.
     5. **Runs:** 2.3, 4.6 and 6.9 kg (1.1, 2.3 and 3.4 N·m), each lowered at 1, 2 and 3 rad/s, five times. All once with a cold motor (room temperature) and once above 60 °C. The cold one counts: it loses less.
     6. **Pass mark, set beforehand,** from rose's assumed losses (0.377 W per (N·m)², gear 85 %). Returned power, average over the steady part, at most:
-37. **Freewheel diodes at the breaker's current** (coordinator; **before the breaker is drawn**): one string of two FSV20100V. A charged capacitor (some mF, 30 to 60 V) through a 2 mohm shunt and a transistor, one pulse of about 20 us, scope on the string's own pads. 50, 75, 112, 150 and 225 A, at -10, 25 and 125 °C, five strings, single pulses with a pause. **Pass at 75 A: at most 4.5 V at every temperature.** 225 A gives the number for one string alone (assumed 11.5 V).
+37. **Freewheel diodes at the breaker's current** (coordinator; **before the breaker is drawn**): one string of two FSV20100V. A charged capacitor (some mF, 30 to 60 V) through a 2 mohm shunt and a transistor, one pulse of about 20 us, scope on the string's own pads. 50, 75, 90, 112, 150 and 225 A, at -10, 25 and 125 °C, five strings, single pulses with a pause. **Pass at 90 A** (was 75; multisim, strings share unevenly)**: at most 4.5 V at every temperature.** 225 A gives the number for one string alone (assumed 11.5 V).
 
        | Load | 1 rad/s | 2 rad/s | 3 rad/s |
        |---|---|---|---|

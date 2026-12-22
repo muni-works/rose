@@ -101,7 +101,17 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
     0. **multisim's short screen passes, 192 runs** (`42fd773` on rose#95, 162 A, 14 clamps, four strings): worst drain to source **88.4 V** (one string open or one clamp missing), share 0.62, `VIN` 85.3 V. Cold at most 82.1 V. String open and clamp missing: 89.1 V.
        - **Limit for the diodes:** one string at 75 A under 6.5 V, under 5.5 V with a clamp missing too. Test 37 stays at 4.5 V.
        - **Without `C1`: 100 V, fails.** So `C1` is fitted **twice**, both close to the transistors, types with flexible ends (coordinator).
-       - **Still fails: a transistor whose gate is cut off** (up to 94 V, share up to 6 in earlier runs). Clamps don't help. multisim runs it with hart's trip and the fuse behind it. Not run: uneven sharing between strings, far clamps, plug-in cases, two transistors breaking differently.
+       - **2 uF at `C1` is better than 1** (multisim `db718b1`): 87.4 V, share 0.58.
+       - **Far clamps count** (multisim, distances of the working layout): all 14 share within 1 A, 0.2 V for the distance. 10 clamps still pass, 8 fail. Needs ground copper right under the tracks. **Strings don't share evenly:** up to 88 A in one with the nearest open, so **test 37 goes to 90 A.**
+       - **Gate broken at the transistor itself:** hart's trip ends the short after 12 to 23 us, the transistor survives.
+       - **Break in the shared gate line: fails when hot.** The transistor stays half on and is past 300 °C after 0.15 to 0.5 ms.
+       - **Fix, *proposed*: each gate is held at its own pad** (coordinator). Per transistor: a PNP (BC857C) from gate pad to source, its base on the shared line, 1 M from base to source, a diode from line to gate, and the 15 V Zener. If the line breaks, the 1 M turns the PNP on and it empties the gate.
+         - **By hand about 50 us, warm faster,** against 150 us in the worst case. multisim has to confirm it.
+         - **A resistor alone can't do it:** the gate supply gives 80 uA at the lowest. Emptying 16 nF in time would take about 2k, so 6 mA.
+         - The 1 M moves, so the load on the gate supply stays at about 24 uA. Normal switch-off gets no slower, the PNP helps.
+         - Hidden: an open PNP. It doesn't cover a joint broken at the pad itself, hart's trip does.
+         - The shared line reaches the two transistors by two separate tracks.
+       - Not run: strings with different forward voltage, plug-in cases, two transistors breaking differently.
     4. **`C1` stays.** It feeds the short through the shunt, so the trip comes earlier: 0.49 instead of 0.63 with 64 A flowing. Without it one case reaches avalanche. It also takes the fast edges at the clamps. It costs at a short from no load: 0.63.
     5. **100k from gate to source at each transistor, on the transistor's side of `R8`/`R9`.** If a gate connection breaks while on, that transistor otherwise stays on and burns in a short (share far over 1). With 100k it goes off within some milliseconds. **Not covered:** the transistor's own gate solder joint opening, and a short in those milliseconds.
     - Unchanged: 10 clamps, `R6` 100 ohm for switching on, `R7` 10 ohm for off (as drawn), 2.35 ohm per gate, hold 5 ohm, strike 10 ohm for 30 us, two freewheel strings.
@@ -253,7 +263,10 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
 
       - **Port 6 with 10k** comes close to its own trip (6.1 A at the lowest) at 100 uF of motors and trips above about 120. So 10k is out for port 6 even without a new capacitor, and likely for the limbs.
       - **Proposed: `R?04` from 10k to 100k at P1-P4, P6 and P7,** TI's own starting value. Switching off isn't touched, it goes through PD.
-      - **Not passed yet:** 100k still has to be held against the safe-area curves of BSZ146N10LS5 and PSMN5R5-100YSF. Neither sheet is here. The motors' capacitance isn't measured either.
+      - **Ports 6 and 7: 100k does NOT pass** (Infineon BSZ146N10LS5 rev. 2.3, diagram 3, read by eye). At 50 V it allows about 0.7 A for 1 ms, 0.27 A for 10 ms and 0.15 A lasting, **at 25 °C**. At 85 °C about half. 100 uF of motors need 0.5 A over 15 ms. As drawn (10k) it's 5 A over 1.5 ms, far outside.
+        - A slower ramp alone doesn't save it: 100 uF would need about 70 ms, 300 uF over 200 ms.
+        - ***Proposed:* a transistor made for slow switching-on (hot-swap type) as the first one of each motor port.** Which one: after the motors' capacitance is measured. **Until then no port 6 or 7 with real motors on the bench.**
+      - **Ports 1-4: open,** Nexperia's sheet for PSMN5R5-100YSF is still missing. With 1.2 A at 300 uF I expect the same answer.
       - **Side effect:** into a resistive fault the transistor heats about ten times as long. The port test before each switch-on has to find such a fault first (25 mA, it sees anything under about 200 ohm).
     - **Emptying below 5 V:** about 5 s per port (47k beside 210k; port 7 has only the 47k, 6 s). Port test and start wait must allow for it.
     - **Sensor see-through, after audit:** if the sensor sees only half of the transistor's own rise, 100 °C is too high (126 inside). **Then hardware 95, sit 80, warning 70 °C, and the target at 11 A is 55.** That holds until the distance is measured. From 80 to 95 °C: about 17 s at a lasting 32 A (`U2` cuts after 0.7 s anyway), 1.5 to 2 minutes at 11 A with dead blowers. Two estimates of heat capacity are behind that.
@@ -350,7 +363,18 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
 - **But one open 100k brings the retry back, and nobody notices.** 22.7e6 x C: **ports 5 and 6 after about 340 s**, port 7 after 750 s, limb ports after 2,270 s.
 - ***Proposed*, 7 small resistors, about 1 mm2 each plus space: a second 100k beside each.** Either one alone still latches (at most 0.33 V on the timer, 1.1 V or more needed). The trip time grows by about 10 % (limb ports 1.58 -> 1.73 s typical).
 - **What releases the latch:** enable or `INP` low, or the chip's supply gone. So a stop, a restart or a mistake in the program can release it. Then the port stays off only because its enable is low. Ports 5 and 6 need a fresh edge in hardware (`U43`, `U44`), ports 1-4 and 7 don't.
-- **To hold it in hardware until the start button is pressed:** one memory cell per port, set by its fault output, cleared by the arming edge. For ports 1-4 and 7 by estimate 3 double flip-flops and about 15 small parts, 60 to 80 mm2. Not drawn, for the coordinator and audit.
+- **Can the program bring a tripped port 1-4 or 7 back without a person? As drawn, yes.** A watchdog restart stops latch 1 (`D75`) and a dip of the 3.3 V stops both (`U52`), so those need the start button. **But the program itself, or a restart it makes on its own, leaves the latches armed.** It can take the enable low and high again. So the condition isn't met without extra parts.
+- **Decided (coordinator): hold it in hardware.** Two ways, both fit the working layout with every part placed:
+
+  | | Parts | Area | |
+  |---|---|---|---|
+  | **A: one shared "a port has tripped" cell** (chosen) | about 12 | about 70 mm2 | the smaller one |
+  | B: one cell per port, set by the arming edge | 30 | about 190 mm2 | the program can still switch single ports off |
+
+  - **How A works:** the fault lines of ports 1-4, 6 and 7 set the cell. While it's set, `U35` is frozen, so no enable can change and the port chip keeps its own latch. If `U35`'s outputs go open (hang or restart), both STOP latches stop anyway (`FIRMWARE.md`, "Can a port come up without a person arming it?"). It clears only once the latches have stopped. So the way back is the start button.
+  - **Price of A:** after a trip the program can't switch single ports or `HS_INP` off any more. It still has the full stop, and ports 5 and 6 through `SEAT_OK`. The fault output already falls shortly before a trip, so a near trip also ends in a sit.
+  - **Port 5 must not set the cell,** its three tries stay. Its fault line needs a diode away from the others.
+  - **Open:** how to test the cell at every start. The program must refuse to arm with an enable left high. Not simulated, not drawn, audit hasn't read it.
 - **Measuring every port:** `U65` reads all seven on the next board. Boards up to now only read port 5.
 - **Emptying a port with 1 mF on it:** 47k beside 210k, 57.6 V to 5 V in about 95 s. Port 7 has only 47k: about 115 s.
 Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:** a 30 A trip doesn't protect the neck's contacts or 20 AWG wire. Same circuit and land pattern, different values.
@@ -419,7 +443,7 @@ A motor at speed w can return at most w²/4k, whatever it carries (k = winding l
 | 2.5 rad/s | 71 W, both arms alone 19 W |
 | 7.6 rad/s (speed limit) | about 650 W |
 
-- **Taken up at the same time:** idle motors about 20 W (rose's guess), head and nerv about 54 W while the input breaker is closed. The input diode blocks the pack, not the head.
+- **Taken up at the same time:** idle motors about 20 W (rose's guess; brake and audit don't count them) and nerv's own load on `VIN`. **The head takes nothing** (brake 2026-12-22): port 5 hangs on `VIN_F`, ahead of `Q1`, which blocks. **nerv's own load: about 5 W at most. Lowest, by estimate: 1.5 W** with the panel's fans off, about 2.5 W with both at full speed. Plan with 1.5 until it's measured.
 - **Normal sit** (rose, 30 simulated sits, 2026-12-22, winding and gear losses taken off, losses assumed): the braking motors return at most **4.2 W over 10 ms, 1 W over 0.1 s, 0.4 J per sit** (75 W and 44 J before losses). Summed over all motors, and for each leg and arm alone, never below zero by more than 0.01 W. Joints reach 3.0 rad/s (ankle pitch), knee 2.5, hip pitch 1.9, J2 2.7.
 - **Everything else counts with the ceiling above, up to 46 W at those speeds:** a push, a blocked arm, somebody moving the robot, a switched-off limb that falls or is damped. With only 20 W of load that lifts 1 mF from 50.4 to 60 V in about 20 ms.
 - **Bench:** one motor lowering a known load, returned current measured.
