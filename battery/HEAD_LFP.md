@@ -349,9 +349,23 @@ Every limit made for the old cells, from the library on main. **All new values a
             - the soft cover and the deeper motor all the same.
             - **The head then looks down whenever nodding isn't enabled.** Cam decides that from skul's picture.
           - **gryp's proposal (2026-12-22, on paper, skul checks the room): the motor's power off by default as above, plus a friction ring that's always on,** at the nod axis on the head's side of the clutch, about 0.45 Nm, 0.3 to 0.6 over its life (guessed). **hart prefers this one: the head stays where it is, level too, nothing has to switch or move, and a finger comes free by pushing, about 0.9 Nm or 9 N at the crown.** The resting head is no fallback any more, it drops (above). What has to be right:
-            - **Upright there's hardly any room:** weight 0.29 Nm, ring at its lowest 0.3. The motor's gears add about 0.13, not to be relied on. So the ring's lowest value should be 0.4 or more, or the head is balanced better. Checked at the start and at every service.
-            - **Check at every start (gryp):** nobody near, head 30° down, supply off, it must not move. Failed: no nodding. About 20 g, 3 mm thick, 25 to 30 across, room not confirmed.
-            - **Leaning far over the weight pulls with up to 0.53 Nm and the head can sag.** By hand it then pushes with at most 0.23 Nm, 13 N at the tightest spot, 18 mm from the axis. With the ring worn out it's 29 N, over the 20.
+            - **Never under 0.4 Nm, for life. Below that the ring has failed, it isn't "a bit worn" (Coordinator, 2026-12-22):** no nodding until it's replaced. gryp agrees and sets it to about 0.6, at most about 0.8 (guessed). Freeing a finger then takes at most about 13 N at the crown, 15 with the body leaning. **What sets the lower end, and whether a spring can hold it up: asked gryp.** Until that's answered and measured, the ring is unproven.
+            - **The check at every start only says yes or no, and too little (hart):** head 30° down, supply off, it must not move. The weight there pulls about 0.25 Nm and the motor's gears help with about 0.13, so **a ring down to about 0.12 would pass. It doesn't prove 0.4.**
+              - Better, for gryp to check: the motor turns the head slowly up and slowly down through the same angle, and half the sum of the two torques is ring plus gears, the weight cancels out. It reads the motor's current, so about ± 20 %. **For a sure 0.4 it has to read at least about 0.66** ((0.4 + 0.13) / 0.8). A ring set to 0.6 reads about 0.73, so there's little room and good rings will fail now and then. The gears' share is a guess too, and more friction there would hide a worn ring.
+              - **The ring alone can only be measured with the motor uncoupled,** with a spring scale: when it's built in and at every service.
+              - About 20 g, 3 mm thick, 25 to 30 across, room not confirmed.
+            - **Leaning far over it doesn't sag, it falls (gryp, 2026-12-22, by hand). Open.** The weight pulls with up to 0.53 Nm there. Forces are averages if the finger stops it within 2 mm:
+
+              | ring | gears help | pull left at 30 mm | if it falls all the way |
+              |---:|---|---:|---|
+              | 0.4 Nm | yes | holds | |
+              | 0.4 Nm | no | 4 N | about 60 N |
+              | 0.3 Nm | yes | 3 N | about 45 N |
+              | 0.3 Nm | no | 8 N | about 105 N |
+
+              - **So 0.4 is enough upright, not leaning or lying down.** There "without power" doesn't count as safe yet.
+              - **A tighter ring doesn't solve it (hart):** at 0.8 the motor needs up to 0.53 + 0.8 = 1.33 Nm to lift the head while leaning, and the clutch may slip at 1.3.
+              - **Balancing the head does (gryp, hart): its weight never pulls more than 0.3 Nm in any position,** against 0.4 from the ring. Today up to 0.53 by gryp's figure, 0.65 by audit's, so about half has to go. A question for skul. Until then: nobody within reach of the head when the robot leans far over or lies down.
             - It isn't rigid: a child can push the head by hand. Accepted, a rigid pin would hold a finger caught.
             - The ring's friction comes off the force the motor can put on a finger, but it's no protection to count on.
           - **skul's brake** round the clutch's motor side, spring closes, magnet opens: needs more to go right than the ring, and a finger stays squeezed with the force it had. Not pursued unless the ring fails.
@@ -360,11 +374,26 @@ Every limit made for the old cells, from the library on main. **All new values a
             - **The real risk on the desk:** the head runs for hours, the adult looks at the screen or leaves for a moment, a child reaches up. It's a finger under the chin, up to 61 N today and 141 with a stuck clutch. The adult's own fingers count too, but adults know the head moves. **What protects is the shape and the soft cover. The enabling only keeps the nod off when nobody has thought about it.**
             - **Desk, a second or so, several times a day:** two sunk buttons at the back of the head, left and right, too far apart for one hand. Both pressed within half a second of each other and held for 1 s. A tone, a light, and it nods. No key, no waiting.
             - **Locking is easier than enabling: one press on either button,** at once and in hardware. It also locks by itself when the supply goes off, when the head is taken off, and after 15 minutes in which nobody has talked or worked with it (a guess). That last one is a program: **a program may lock, never unlock.**
+            - **And after a longest time in any case (audit):** on the desk a session can last for days, with no stop and no swap. hart suggests 2 hours, counted in hardware; the Coordinator sets the number. After that, two buttons and it's on again.
             - **Robot, the same two buttons, plus the start that exists anyway:** pressed with the motors off, then the normal start at the stop box within 2 minutes. Two places, two deliberate steps.
             - **Why no key:** a key left in the lock is the normal case. One that can't stay in would have to come out before every nod, and on the robot the stop box already is the thing a child doesn't have.
             - **Same circuit in both cases:** hardware memory on nogn's board, always starts at "locked". It's set only while the nod's supply (port 6) is dead, used up if that supply doesn't come within 2 minutes, cleared when it goes off. The desk base keeps that supply off until then and switches it on right after the two buttons.
             - **A shorted contact or a taped-down button is a fault and stays locked:** both have to be seen open first, then closed together. Closed for more than 10 s: fault. Each has its own wire, broken means locked.
             - **What it doesn't stop:** a child old enough to copy what it has seen, and a child coming in during a session. **So with children in the home the rule above stays: it isn't enabled at all.**
+            - **Two switches in series in the motor's plus (audit, taken over),** each with its own way of being locked, each tested alone at every start. No single part in that path can then free the nod. The button wires and the detection of port 6 aren't shared between them without a check either.
+            - **Single faults that could leave it enabled unnoticed (audit, on paper, there's no circuit yet).** Written for key and button, hart carried it over to the two buttons:
+
+              | fault | what finds or stops it |
+              |---|---|
+              | a switch transistor shorted | the motor's line must read dead at every start, with each switch tested alone |
+              | memory stuck at "enabled" | the same check, plus reading the memory itself |
+              | **the part that notices port 6 going off is dead (the worst one):** with a cell in the head the memory never loses its supply | after every stop, no new arming until the memory has been read as "locked" |
+              | port 6 doesn't really fall: capacitors or the turning motor hold it up, or the break is too short | fixed limits for voltage and time, tested with the motor being turned |
+              | the 2 minute timer hangs, and a start hours later enables the nod | timer in hardware; "prepared" must read "no" at every start |
+              | the button wires short to each other or to a supply | each contact has its own resistor value, both seen open first |
+              | the line's measurement always says "dead" | it has to read "live" once enabled, or the nod goes off again |
+              | light or tone dead | not dangerous alone, but nobody sees that the nod is on: both tested at every start |
+
             - Open: does port 6 really fall at every stop, how far and how fast (nerv); room for two buttons (skul); whether the desk base can switch that supply by itself (nogn).
         - **When the deeper motor is drawn, this table is repeated with the new numbers (Coordinator),** same spots, same columns.
       - **The clutch isn't exact (gryp, 2026-12-22, a guess without a source): set to 1.8 Nm it slips anywhere from 1.3 to 2.5,** new, worn, cold or warm. hart's "never above 2.0" can't be promised and is withdrawn. Setting it to 1.4 would keep it under 2.0, but then it can slip at 1.0 and the head swings in a stumble.
