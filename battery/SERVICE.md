@@ -6,7 +6,7 @@ Decided by the Coordinator, 2026-12-22, for both packs (head and body). Read onc
 
 ## When
 
-- At the first build. Before that a pack doesn't start.
+- At the first build. Before that a pack doesn't start. For now there's only a partial service, below.
 - **Every 3 months at the latest.** It warns from 14 days before. From 3 months on there's no new start.
 - **Before the next use** after a crash, a drop, water, a short, an overheating message, or more than 3 months in storage. No extra time.
 - **A crash is** a fall of the robot to the ground, or a hit on the pack or on the body around it. **It isn't** a controlled sit, or a drop into the overhead support during tests. A pack that fell out of somebody's hand counts as dropped. **If nobody can say, it counts.**
@@ -58,7 +58,26 @@ The limits in 9 and 10 are calculated by hand. The first board sets the real one
 
 11. Everything entered: name, date, values. **Only then does the pack store the service.** Label on the case with the date.
 
-**Until the pads exist** steps 9 and 10 are done once, on the bare board at the first build, before the case is closed. After that the pack can only store "service without 9 and 10".
+**Until the pads exist** steps 9 and 10 are done once, on the bare board at the first build, before the case is closed. After that only a partial service is possible.
+
+## Partial service, until the boards with pads exist
+
+Decided by the Coordinator, 2026-12-22.
+
+- **The pack stores it as "partial", with the missing steps by number.** The robot's panel or computer shows that at every start.
+- **Only for tests in the overhead support, with somebody present. Never walking freely.** The pack can't know whether the robot hangs in the support. If the robot can't tell either, a person confirms it at every start.
+- **It lasts 1 month,** not 3, because less was checked. Warning from 7 days before *(proposed)*. A crash, water and so on end it at once, as with the complete one. Without a valid date: the same 10 starts or 20 hours. In all, a third of the complete one's: 50 starts or 67 hours *(proposed)*.
+- **Every step that can be done is done each time.** Only steps that can't be done on that board may be missing: step 9 on the body pack, step 10 on the head pack. A step that failed is never "missing".
+- **It ends for good with the boards that have pads:** from then on only the complete service counts. **A board without pads never gets a complete one,** so it never walks freely. The program knows the board's version and can't be told otherwise.
+
+## Head: no cells in it for the first tests
+
+**Rule (Coordinator, 2026-12-22). A head pack with cells goes in only after audit has signed the charging AND multisim has passed the board.** Until then it couldn't be recharged or fully serviced.
+
+- Until then the head runs without a pack: nothing at the pack's contact, supply only through nogn's board. **Proposed, nogn to confirm: first a current-limited bench supply at the neck's input,** through the keyed lead, because it limits what a fault can do. The body's supply over the neck only once that has gone well.
+- **Without a pack the head has no buffer.** Every break of the 48 V, also a short one in the neck contact, takes its computer down at once, in the middle of whatever it does. Nothing gets saved, and a crash at that moment may go unreported: then it counts as one.
+- **So the robot has to sit down, or drop into the support, without the head.** nerv has to do that alone. *Not confirmed by nerv yet, and until it is tested the robot hangs in the support so that its legs carry nothing.*
+- nogn's rule "no pack, no walking" stays as it is.
 
 ## Cells
 
@@ -107,7 +126,7 @@ No firmware for this yet.
 - **It never switches off a robot that's standing or walking.** A date or a limit reached in the run only blocks the next start.
 - **A crash** nerv reports itself: over 60° of tilt for 0.5 s. nerv keeps the report until the pack has confirmed it. **Not noticed: a fall onto the knees, or a knock while upright.** The head pack hears of a crash from the head's computer. One that cuts the head's power at once may be missed. Those, water and a dropped pack only a person knows: "service now" in the service program. Shorts and overheating the pack notices itself.
 - **No service record, or one that can't be read, or one with another serial number:** no start.
-- **Only the completed list resets it.** The service program sends each result with its step number, the pack checks those it can measure itself, and stores the service only when none is missing. No button does it.
+- **Only the completed list resets it.** The service program sends each result with its step number, the pack checks those it can measure itself, and stores the service only when none is missing, or as "partial" (above). No button does it.
 
 **Charging an overdue pack** (so it doesn't run empty and die), only if all of this is true:
 - Not locked, and not marked after a crash, a drop, water, a short or overheating.

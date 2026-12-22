@@ -229,7 +229,7 @@ The pack never surprises the bus.
 | 0x340+n | on request | identity: serial, hw rev, fw version, capacity, auth challenge/response |
 | 0x378 | nerv → all packs, 100 ms | "motors blocked": state, running number, checksum. Proposed, see `electronics/hart-bms-hv/CHARGE_SOCKET.md` |
 | 0x379 | nerv → all packs, 1 s | date and crash. *Proposed:* date u16 (days since 2026-01-01, 0xFFFF unknown), crash report number u8 (0 none), serial number of the pack it's for u32, checksum u8. nerv keeps the report until the pack with that serial has confirmed the number, separately from the mark a person clears |
-| 0x368+n | pack → nerv, 1 s | battery service. *Proposed:* state u8 (0 unknown, 1 fine, 2 warning, 3 waiting for the date, 4 overdue, 5 service needed after an event), days left u8, starts left u8, confirmed crash number u8, running number u8, checksum u8. nerv lets the robot stand up only with 1 or 2. See `battery/SERVICE.md` |
+| 0x368+n | pack → nerv, 1 s | battery service. *Proposed:* state u8 (0 unknown, 1 fine, 2 warning, 3 waiting for the date, 4 overdue, 5 service needed after an event, 6 partial: only in the overhead support), days left u8, starts left u8, confirmed crash number u8, missing steps u16 (bit n = step n), running number u8, checksum u8. nerv lets the robot stand up only with 1 or 2, and with 6 only in the support. A board without test pads never sends 1 or 2. See `battery/SERVICE.md` |
 | 0x370+n | robot → pack | commands: ship mode, robot/storage charge target, clear fault (only if no hard fault), wake ack |
 
 - **Checksum, for 0x360, 0x368, 0x378 and 0x379:** CRC-8 as in SMBus, the one the head pack's code already has (`crc8_smbus` in `electronics/hart-bms-lv/firmware/src/hdq.rs`): polynomial 0x07, start 0x00, no reflection, no final XOR. Over the CAN identifier first (2 bytes, low byte first), then all data bytes before the checksum. With the identifier in it, a frame of zeros doesn't pass and one message can't stand in for another. All other messages rely on CAN's own.
@@ -242,7 +242,7 @@ The pack never surprises the bus.
 **lv variant:** the same register map over HDQ (head pack, nogn S2) or I²C (mini, parked). Data is read on demand, with no periodic broadcast. Regen doesn't apply to the head; kywy servos are too small to matter.
 - **Battery service on the head's data line** *(proposed, 2026-12-22; not in the firmware, see `battery/SERVICE.md`)*:
   - **Head → pack,** in the same gap after our frame as "battery swap", 6 bytes: `0x5D`, kind u8, value u16, counter u8, CRC-8. Kind 2 = date (days since 2026-01-01, 0xFFFF unknown). Kind 3 = crash report number (1 to 255). As with "battery swap", two with different counters within a second have to agree. One kind per gap, repeated until confirmed, at any time while the pack is awake.
-  - **Pack → head,** the telemetry frame with a new first byte `0xAA` and 6 bytes more before the CRC, 36 in all, 37.5 ms on the wire (31.3 today, so both sides' windows move): service state u8 (as in 0x368), days left u8, starts left u8, confirmed crash number u8, last accepted date u16 (0xFFFF none). The last two are the confirmations.
+  - **Pack → head,** the telemetry frame with a new first byte `0xAA` and 8 bytes more before the CRC, 38 in all, 39.6 ms on the wire (31.3 today, so both sides' windows move): service state u8 (as in 0x368), days left u8, starts left u8, confirmed crash number u8, last accepted date u16 (0xFFFF none), missing steps u16. Crash number and date are the confirmations.
 
 ## 7. Firmware
 
