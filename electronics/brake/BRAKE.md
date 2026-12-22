@@ -346,7 +346,7 @@ For Cam's decision about free walking. Each one is a single part or contact.
 | U20 sends the "ground touched" code (8 %) twice without reason | nerv switches the ports off: **robot falls** |
 | One electrolytic capacitor or its wires shorted | brake bus shorted, ports off: **robot falls** |
 | Plus wire behind X, or the film near its plus end, touches ground during a fall | X dies, ports off. The robot is already falling |
-| Plus of J1 opens | **no braking at all.** Noticed after 50 ms, only once the firmware exists. To be designed out, see above. Until then a **remaining risk:** nerv reacts after about 70 ms and sits down slowly. At 1 rad/s all body motors together return at most 11 W. **Corrected 2026-12-22: the head takes none of that.** It hangs on `VIN_F`, the pack's side of nerv's ideal diode Q1, which blocks braking energy. Only nerv's own 5 W or so are left (idle motors don't count). **So at most 0.25 rad/s, with the head on or off** (about 0.7 W, if it goes with the square of the speed), *proposed to nerv and audit*. The earlier "54 W are enough" was wrong. A stumble or fall in those seconds isn't covered |
+| Plus of J1 opens | **no braking at all.** Noticed after 50 ms, only once the firmware exists. To be designed out, see above. Until then a **remaining risk:** nerv reacts after about 70 ms and sits down slowly. At 1 rad/s all body motors together return at most 11 W. **Corrected 2026-12-22: the head takes none of that.** It hangs on `VIN_F`, the pack's side of nerv's ideal diode Q1, which blocks braking energy. Only nerv's own 5 W or so are left (idle motors don't count). **So at most 0.25 rad/s, with the head on or off** (at most 0.7 W with any torque, audit counts more carefully with 2.75 W), **accepted by audit 2026-12-22 for a slow, undisturbed sit,** see "Brake gone and a stumble". The earlier "54 W are enough" was wrong. A stumble or fall in those seconds isn't covered |
 | Ground of J1 opens | braking goes on through D2 and D3, for one event |
 | U20, U1 or D1 dead while walking | braking goes on, `BRK_OK` stops. nerv (planned, not programmed): limbs stay on, finish the step, no joint above about 1 rad/s, sit, then off. No new start until a person has checked, also if the signals come back (audit) |
 
@@ -410,6 +410,15 @@ On paper with nerv, nothing decided. Calculated (`selfbrake.ts`, motor data from
 | **One plug contact open** | only at the test before the start or the next real braking |
 
 So two of them can stay hidden while walking. The way out is a short test pulse every few minutes while standing still with the motors on. That is forbidden until the board has been measured in the support.
+
+**audit's conditions for no extra hardware (2026-12-22):**
+
+- At most 0.25 rad/s without a brake. 1 rad/s is out.
+- nerv's own load on `VIN` measured at its lowest, and at least twice what comes back. With audit's 2.75 W that's 5.5 W, and nerv takes about 5: **just missed.** With the 0.7 W ceiling it's met easily. To be settled with audit.
+- multisim runs a push and a fall with this board dead: energy into the clamps on `VBUS48`, and does one fail short? **I expect the fall to fail:** up to 170 J, and an SMBJ58A is rated for about 0.6 J in 1 ms. It only works out if the drives switch off at 60 V. If not, audit wants something in hardware (way 4).
+- Everything on `VBUS48` and `VIN` takes 94 V lasting. nerv replaces `F3` and `F4`.
+- Both separate plugs in the first version. With today's single plug audit doesn't accept it.
+- Bench, in the support: this board unplugged, sit at 0.25 rad/s, highest voltage on `VBUS48` recorded.
 
 **Recommendation: way 1, and bench tests** (what the drive does at 60 V and how fast, returned power at these dampings). Way 4 only if the bench shows that the windings don't take it. nerv's two 63 V fuses stay audit's question.
 
