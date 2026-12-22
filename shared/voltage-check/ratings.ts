@@ -109,6 +109,8 @@ export const RATINGS: Rating[] = [
   chip(/SN74AUP1G74/, "TI SCES644D, December 2015", [/^VCC$/, 3.6, 4.6]),
   chip(/SN74HC4060/, "TI SCLS161D, September 2003", [/^VDD$/, 6, 7]),
   chip(/LMV339/, "TI SLCS136V, May 2025", [/^V\+$/, 5.5, 5.5]),
+  // Only the B version. The others take 36 V. KiCad calls its outputs "~".
+  chip(/LM2901B/, "TI SLCS006Z, May 2025", [/^V\+$/, 36, 38], [/^[+-]$/, undefined, 38], [/^~$/, undefined, 38]),
   chip(/MAX803/, "onsemi MAX803/D Rev. 13, August 2026", [/^VCC$/, undefined, 6]),
   chip(/CD74HC4060/, "TI SCHS207G, October 2003", [/^VDD$/, 6, 7]),
   chip(/INA228/, "TI SLYS021A, May 2022", [/^VS$/, undefined, 6], [/^(VBUS|VIN[+-])$/i, undefined, 85]),
@@ -142,6 +144,7 @@ export const RATINGS: Rating[] = [
   fet(/DMN62D0U/, "Diodes DS38023 Rev. 3", 60, 20),
   fet(/FDV301N/, "onsemi FDV301N/D Rev. 10, May 2025", 25, 8, 0.3),
   fet(/BSS123W/, "Diodes DS30368 Rev. 14", 100, 20),
+  fet(/BSS123N/, "Infineon BSS123N Rev 2.3, November 2012", 100, 20),
   pfet(/ZXMP10A13F/, "Diodes DS33596 Rev. 6", 100, 20),
   fet(/DMN3730U/, "Diodes DS35308 Rev. 3", 30, 8),
   pfet(/BSS84/, "onsemi BSS84LT1/D Rev. 14, April 2024", 50, 20),
@@ -154,6 +157,7 @@ export const RATINGS: Rating[] = [
   // Diodes: reverse voltage. BAV99W goes by pin number: KiCad's symbol calls its anode, pin 1, "K"
   diode(/FSV20100V/, "onsemi FSV20100V/D Rev. 4, September 2024", 100),
   diode(/BAV21WS/, "Diodes DS30119 Rev. 24", 200),
+  diode(/BAV21W(?!S)/, "Diodes DS12024 Rev. 25", 200),
   diode(/BAT54WS/, "Diodes DS30098 Rev. 14", 30),
   diode(/BAT54T1/, "onsemi BAT54T1/D Rev. 12, November 2024", 30),
   diode(/BAT54CW/, "onsemi BAT54CWT1/D Rev. 12, January 2024", 30, /^(3|K)$/, /^([12]|A)$/),
@@ -186,9 +190,12 @@ export const RATINGS: Rating[] = [
   // Zeners: the leakage is only given at the first voltage. From the second on they conduct
   zener(/BZT52C5V1S/, "Diodes DS30093 Rev. 20", 2, 4.8, 5),
   zener(/BZT52C6V8S/, "Diodes DS30093 Rev. 20", 4, 6.4, 5),
+  zener(/BZT52C3V3(?!S)/, "Diodes DS18004 Rev. 38", 1, 3.1, 5),
   zener(/BZT52C4V7(?!S)/, "Diodes DS18004 Rev. 38", 2, 4.4, 5),
   zener(/BZT52C5V1(?!S)/, "Diodes DS18004 Rev. 38", 2, 4.8, 5),
+  zener(/BZT52C10(?!S)/, "Diodes DS18004 Rev. 38", 7, 9.4, 5),
   zener(/BZT52C12(?!S)/, "Diodes DS18004 Rev. 38", 8, 11.4, 5),
+  zener(/BZT52C15(?!S)/, "Diodes DS18004 Rev. 38", 10.5, 13.8, 5),
   zener(/MMBZ5232BS/, "Diodes DS31039 Rev. 15", 3, 5.32, 20, TWO),
   // Connectors: volts between neighbours
   { value: /USB4105/, connector: true, sheet: "GCT USB4105 specification Rev A3, 27 February 2023", limits: [{ use: 48, max: 48 }] },
