@@ -1,0 +1,180 @@
+on CAN_GND in the netlist: U5 C32 C72 C73 C34 C35 R137 C91 PF7
+
+== 36 V lasting. hart limits 58 per line, 45 between; nerv 70 and 70
+-- chip resistance inside TI's range
+Hgv  | hart: line 19.0 V, between 7.0 V [H, chips 45/15 k, powered, nerv sending] | nerv: line 36.0, between 7.0 | R51 0.21 W, R36 0.41 W, 15k pair 0.044 W, fuse 119 mA
+Hgv one 15k SHORTED | hart: line 24.1 V, between 7.0 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 36.0, between 7.0 | R51 0.21 W, R36 0.41 W, 15k pair 0.087 W, fuse 119 mA
+Hgv R51/52 OPEN  | hart: line 21.0 V, between 14.0 V [H, chips 45/15 k, powered, nerv sending] | nerv: line 36.0, between 14.0 | R51 0.00 W, R36 1.63 W, 15k pair 0.044 W, fuse 120 mA
+Hgv R51/52 OPEN one 15k SHORTED | hart: line 25.5 V, between 14.0 V [H, chips 45/15 k, powered, nerv sending] | nerv: line 36.0, between 14.0 | R51 0.00 W, R36 1.63 W, 15k pair 0.087 W, fuse 120 mA
+Hgv R36 OPEN  | hart: line 20.9 V, between 13.9 V [H, chips 45/15 k, powered, nerv sending] | nerv: line 36.0, between 13.9 | R51 0.81 W, R36 0.00 W, 15k pair 0.044 W, fuse 117 mA
+Hgv R36 OPEN one 15k SHORTED | hart: line 25.5 V, between 13.9 V [H, chips 45/15 k, powered, nerv sending] | nerv: line 36.0, between 13.9 | R51 0.81 W, R36 0.00 W, 15k pair 0.087 W, fuse 117 mA
+Hgv R51/52 OPEN R36 OPEN  | hart: line 28.6 V, between 36.0 V [H, chips 45/40 k, powered, nerv sending] | nerv: line 36.0, between 36.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.044 W, fuse 117 mA
+Hgv R51/52 OPEN R36 OPEN one 15k SHORTED | hart: line 30.2 V, between 36.0 V [H, chips 45/40 k, powered, nerv sending] | nerv: line 36.0, between 36.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.087 W, fuse 117 mA
+Iso  | hart: line 17.0 V, between 0.1 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 16.0, between 0.1 | R51 0.00 W, R36 0.00 W, 15k pair 0.044 W, fuse 2 mA
+Iso one 15k SHORTED | hart: line 22.7 V, between 0.2 V [H, chips 20/15 k, powered, hart sending] | nerv: line 21.8, between 0.2 | R51 0.00 W, R36 0.00 W, 15k pair 0.087 W, fuse 3 mA
+Iso R51/52 OPEN  | hart: line 17.0 V, between 0.2 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 16.0, between 0.2 | R51 0.00 W, R36 0.00 W, 15k pair 0.044 W, fuse 2 mA
+Iso R51/52 OPEN one 15k SHORTED | hart: line 22.8 V, between 0.4 V [H, chips 20/15 k, powered, hart sending] | nerv: line 21.8, between 0.4 | R51 0.00 W, R36 0.00 W, 15k pair 0.087 W, fuse 4 mA
+Iso R36 OPEN  | hart: line 17.0 V, between 0.2 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 16.0, between 0.2 | R51 0.00 W, R36 0.00 W, 15k pair 0.044 W, fuse 1 mA
+Iso R36 OPEN one 15k SHORTED | hart: line 22.8 V, between 0.4 V [H, chips 20/15 k, powered, hart sending] | nerv: line 21.8, between 0.4 | R51 0.00 W, R36 0.00 W, 15k pair 0.087 W, fuse 3 mA
+Iso R51/52 OPEN R36 OPEN  | hart: line 23.1 V, between 21.9 V [H, chips 45/40 k, powered, hart sending] | nerv: line 22.6, between 21.9 | R51 0.00 W, R36 0.00 W, 15k pair 0.044 W, fuse 2 mA
+Iso R51/52 OPEN R36 OPEN one 15k SHORTED | hart: line 28.0 V, between 27.2 V [H, chips 45/40 k, powered, hart sending] | nerv: line 27.6, between 27.2 | R51 0.00 W, R36 0.00 W, 15k pair 0.087 W, fuse 3 mA
+None  | hart: line 17.0 V, between 0.2 V [H, chips 20/15 k, powered, hart sending] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.044 W, fuse 0 mA
+None one 15k SHORTED | hart: line 22.7 V, between 0.3 V [H, chips 20/15 k, powered, hart sending] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.087 W, fuse 0 mA
+None R51/52 OPEN  | hart: line 22.8 V, between 22.8 V [H, chips 45/15 k, powered, hart sending] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.044 W, fuse 0 mA
+None R51/52 OPEN one 15k SHORTED | hart: line 27.8 V, between 27.7 V [H, chips 45/15 k, powered, hart sending] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.087 W, fuse 0 mA
+-- chip resistance from TI's range up to 'draws nothing'
+Hgv  | hart: line 36.0 V, between 7.0 V [H, chips 45/15 k, powered, nerv sending] | nerv: line 36.0, between 7.0 | R51 0.21 W, R36 0.41 W, 15k pair 0.044 W, fuse 119 mA
+Hgv one 15k SHORTED | hart: line 36.0 V, between 7.0 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 36.0, between 7.0 | R51 0.21 W, R36 0.41 W, 15k pair 0.087 W, fuse 119 mA
+Hgv R51/52 OPEN  | hart: line 36.0 V, between 14.0 V [H, chips 45/15 k, powered, nerv sending] | nerv: line 36.0, between 14.0 | R51 0.00 W, R36 1.63 W, 15k pair 0.044 W, fuse 120 mA
+Hgv R51/52 OPEN one 15k SHORTED | hart: line 36.0 V, between 14.0 V [H, chips 45/15 k, powered, nerv sending] | nerv: line 36.0, between 14.0 | R51 0.00 W, R36 1.63 W, 15k pair 0.087 W, fuse 120 mA
+Hgv R36 OPEN  | hart: line 36.0 V, between 13.9 V [H, chips 45/15 k, powered, nerv sending] | nerv: line 36.0, between 13.9 | R51 0.81 W, R36 0.00 W, 15k pair 0.044 W, fuse 117 mA
+Hgv R36 OPEN one 15k SHORTED | hart: line 36.0 V, between 13.9 V [H, chips 45/15 k, powered, nerv sending] | nerv: line 36.0, between 13.9 | R51 0.81 W, R36 0.00 W, 15k pair 0.087 W, fuse 117 mA
+Hgv R51/52 OPEN R36 OPEN  | hart: line 36.0 V, between 36.0 V [L, chips 1000000/1000 k, off] | nerv: line 38.5, between 36.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.044 W, fuse 117 mA
+Hgv R51/52 OPEN R36 OPEN one 15k SHORTED | hart: line 36.0 V, between 36.0 V [L, chips 1000000/1000 k, off] | nerv: line 38.4, between 36.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.087 W, fuse 117 mA
+Iso  | hart: line 36.0 V, between 0.1 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 36.0, between 0.1 | R51 0.00 W, R36 0.00 W, 15k pair 0.044 W, fuse 2 mA
+Iso one 15k SHORTED | hart: line 36.0 V, between 0.2 V [H, chips 20/15 k, powered, hart sending] | nerv: line 36.0, between 0.2 | R51 0.00 W, R36 0.00 W, 15k pair 0.087 W, fuse 3 mA
+Iso R51/52 OPEN  | hart: line 36.0 V, between 0.2 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 36.0, between 0.2 | R51 0.00 W, R36 0.00 W, 15k pair 0.044 W, fuse 2 mA
+Iso R51/52 OPEN one 15k SHORTED | hart: line 36.0 V, between 0.4 V [H, chips 20/15 k, powered, hart sending] | nerv: line 36.0, between 0.4 | R51 0.00 W, R36 0.00 W, 15k pair 0.087 W, fuse 4 mA
+Iso R36 OPEN  | hart: line 36.0 V, between 0.2 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 36.0, between 0.2 | R51 0.00 W, R36 0.00 W, 15k pair 0.044 W, fuse 1 mA
+Iso R36 OPEN one 15k SHORTED | hart: line 36.0 V, between 0.4 V [H, chips 20/15 k, powered, hart sending] | nerv: line 36.0, between 0.4 | R51 0.00 W, R36 0.00 W, 15k pair 0.087 W, fuse 3 mA
+Iso R51/52 OPEN R36 OPEN  | hart: line 38.5 V, between 36.0 V [L, chips 1000000/1000000 k, off] | nerv: line 38.5, between 36.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.044 W, fuse 2 mA
+Iso R51/52 OPEN R36 OPEN one 15k SHORTED | hart: line 38.4 V, between 36.0 V [L, chips 1000000/1000000 k, off] | nerv: line 38.4, between 36.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.087 W, fuse 3 mA
+None  | hart: line 36.0 V, between 0.2 V [H, chips 20/15 k, powered, hart sending] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.044 W, fuse 0 mA
+None one 15k SHORTED | hart: line 36.0 V, between 0.3 V [H, chips 20/15 k, powered, hart sending] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.087 W, fuse 0 mA
+None R51/52 OPEN  | hart: line 36.0 V, between 36.0 V [L, chips 1000000/15 k, off] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.044 W, fuse 0 mA
+None R51/52 OPEN one 15k SHORTED | hart: line 36.0 V, between 36.0 V [L, chips 1000000/15 k, off] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.087 W, fuse 0 mA
+-- one chip dead (A5), the rest intact, before a fuse opens
+Hgv hart H-gnd: shorted (1 ohm): hart line 0.2, between 0.2 V; nerv between 0.2 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.01 W at 12589 ohm, fuse then 0.003 A
+Hgv hart L-gnd: shorted (1 ohm): hart line 0.2, between 0.2 V; nerv between 0.2 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.01 W at 12589 ohm, fuse then 0.003 A
+Hgv hart H-L: shorted (1 ohm): hart line 16.9, between 0.0 V; nerv between 0.0 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.00 W at 63 ohm, fuse then 0.003 A
+Hgv nerv H-gnd: shorted (1 ohm): hart line 27.0, between 35.4 V; nerv between 35.4 V; R51 5.2 W, R36 10.4 W, fuse 35.58 A | most heat in the chip 1265.44 W at 1 ohm, fuse then 35.575 A
+Hgv nerv L-gnd: shorted (1 ohm): hart line 27.0, between 35.4 V; nerv between 35.4 V; R51 5.2 W, R36 10.4 W, fuse 35.58 A | most heat in the chip 1265.44 W at 1 ohm, fuse then 35.575 A
+Hgv nerv H-L: shorted (1 ohm): hart line 16.9, between 0.0 V; nerv between 0.0 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.00 W at 63 ohm, fuse then 0.004 A
+Iso hart H-gnd: shorted (1 ohm): hart line 0.1, between 0.1 V; nerv between 0.1 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.01 W at 12589 ohm, fuse then 0.001 A
+Iso hart L-gnd: shorted (1 ohm): hart line 0.1, between 0.1 V; nerv between 0.1 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.01 W at 12589 ohm, fuse then 0.001 A
+Iso hart H-L: shorted (1 ohm): hart line 16.9, between 0.0 V; nerv between 0.0 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.00 W at 63 ohm, fuse then 0.001 A
+Iso nerv H-gnd: shorted (1 ohm): hart line 17.0, between 0.1 V; nerv between 0.1 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.00 W at 6310 ohm, fuse then 0.001 A
+Iso nerv L-gnd: shorted (1 ohm): hart line 17.0, between 0.1 V; nerv between 0.1 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.00 W at 6310 ohm, fuse then 0.001 A
+Iso nerv H-L: shorted (1 ohm): hart line 16.9, between 0.0 V; nerv between 0.0 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.00 W at 63 ohm, fuse then 0.001 A
+
+== 50.4 V lasting. hart limits 58 per line, 45 between; nerv 70 and 70
+-- chip resistance inside TI's range
+Hgv  | hart: line 25.2 V, between 7.1 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 50.4, between 7.1 | R51 0.21 W, R36 0.42 W, 15k pair 0.085 W, fuse 120 mA
+Hgv one 15k SHORTED | hart: line 32.8 V, between 7.1 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 50.4, between 7.1 | R51 0.21 W, R36 0.42 W, 15k pair 0.171 W, fuse 120 mA
+Hgv R51/52 OPEN  | hart: line 27.2 V, between 14.1 V [H, chips 45/15 k, powered, nerv sending] | nerv: line 50.4, between 14.1 | R51 0.00 W, R36 1.66 W, 15k pair 0.085 W, fuse 122 mA
+Hgv R51/52 OPEN one 15k SHORTED | hart: line 34.2 V, between 14.1 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 50.4, between 14.1 | R51 0.00 W, R36 1.66 W, 15k pair 0.171 W, fuse 122 mA
+Hgv R36 OPEN  | hart: line 27.2 V, between 14.1 V [H, chips 45/15 k, powered, nerv sending] | nerv: line 50.4, between 14.1 | R51 0.83 W, R36 0.00 W, 15k pair 0.085 W, fuse 118 mA
+Hgv R36 OPEN one 15k SHORTED | hart: line 34.2 V, between 14.1 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 50.4, between 14.1 | R51 0.83 W, R36 0.00 W, 15k pair 0.171 W, fuse 118 mA
+Hgv R51/52 OPEN R36 OPEN  | hart: line 40.5 V, between 50.4 V OVER [H, chips 45/40 k, powered, nerv sending] | nerv: line 50.4, between 50.4 | R51 0.00 W, R36 0.00 W, 15k pair 0.085 W, fuse 118 mA
+Hgv R51/52 OPEN R36 OPEN one 15k SHORTED | hart: line 42.6 V, between 50.4 V OVER [H, chips 45/40 k, powered, nerv sending] | nerv: line 50.4, between 50.4 | R51 0.00 W, R36 0.00 W, 15k pair 0.171 W, fuse 118 mA
+Iso  | hart: line 23.2 V, between 0.1 V [H, chips 20/15 k, powered, hart sending] | nerv: line 21.8, between 0.1 | R51 0.00 W, R36 0.00 W, 15k pair 0.085 W, fuse 2 mA
+Iso one 15k SHORTED | hart: line 31.4 V, between 0.3 V [H, chips 20/15 k, powered, hart sending] | nerv: line 30.0, between 0.3 | R51 0.00 W, R36 0.00 W, 15k pair 0.171 W, fuse 4 mA
+Iso R51/52 OPEN  | hart: line 23.2 V, between 0.3 V [H, chips 20/15 k, powered, hart sending] | nerv: line 21.9, between 0.3 | R51 0.00 W, R36 0.00 W, 15k pair 0.085 W, fuse 3 mA
+Iso R51/52 OPEN one 15k SHORTED | hart: line 31.5 V, between 0.5 V [H, chips 20/15 k, powered, hart sending] | nerv: line 30.1, between 0.5 | R51 0.00 W, R36 0.00 W, 15k pair 0.171 W, fuse 6 mA
+Iso R36 OPEN  | hart: line 23.2 V, between 0.3 V [H, chips 20/15 k, powered, hart sending] | nerv: line 21.9, between 0.3 | R51 0.00 W, R36 0.00 W, 15k pair 0.085 W, fuse 2 mA
+Iso R36 OPEN one 15k SHORTED | hart: line 31.5 V, between 0.5 V [H, chips 20/15 k, powered, hart sending] | nerv: line 30.1, between 0.5 | R51 0.00 W, R36 0.00 W, 15k pair 0.171 W, fuse 4 mA
+Iso R51/52 OPEN R36 OPEN  | hart: line 31.7 V, between 30.5 V [H, chips 45/40 k, powered, hart sending] | nerv: line 31.0, between 30.5 | R51 0.00 W, R36 0.00 W, 15k pair 0.085 W, fuse 2 mA
+Iso R51/52 OPEN R36 OPEN one 15k SHORTED | hart: line 38.8 V, between 38.0 V [H, chips 45/40 k, powered, hart sending] | nerv: line 38.2, between 38.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.171 W, fuse 4 mA
+None  | hart: line 23.2 V, between 0.2 V [H, chips 20/15 k, powered, hart sending] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.085 W, fuse 0 mA
+None one 15k SHORTED | hart: line 31.4 V, between 0.4 V [H, chips 20/15 k, powered, hart sending] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.171 W, fuse 0 mA
+None R51/52 OPEN  | hart: line 31.5 V, between 31.5 V [H, chips 45/15 k, powered, hart sending] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.085 W, fuse 0 mA
+None R51/52 OPEN one 15k SHORTED | hart: line 38.6 V, between 38.6 V [H, chips 45/15 k, powered, hart sending] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.171 W, fuse 0 mA
+-- chip resistance from TI's range up to 'draws nothing'
+Hgv  | hart: line 50.4 V, between 7.1 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 50.4, between 7.1 | R51 0.21 W, R36 0.42 W, 15k pair 0.085 W, fuse 120 mA
+Hgv one 15k SHORTED | hart: line 50.4 V, between 7.1 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 50.4, between 7.1 | R51 0.21 W, R36 0.42 W, 15k pair 0.171 W, fuse 120 mA
+Hgv R51/52 OPEN  | hart: line 50.4 V, between 14.1 V [H, chips 45/15 k, powered, nerv sending] | nerv: line 50.4, between 14.1 | R51 0.00 W, R36 1.66 W, 15k pair 0.085 W, fuse 122 mA
+Hgv R51/52 OPEN one 15k SHORTED | hart: line 50.4 V, between 14.1 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 50.4, between 14.1 | R51 0.00 W, R36 1.66 W, 15k pair 0.171 W, fuse 122 mA
+Hgv R36 OPEN  | hart: line 50.4 V, between 14.1 V [H, chips 45/15 k, powered, nerv sending] | nerv: line 50.4, between 14.1 | R51 0.83 W, R36 0.00 W, 15k pair 0.085 W, fuse 118 mA
+Hgv R36 OPEN one 15k SHORTED | hart: line 50.4 V, between 14.1 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 50.4, between 14.1 | R51 0.83 W, R36 0.00 W, 15k pair 0.171 W, fuse 118 mA
+Hgv R51/52 OPEN R36 OPEN  | hart: line 50.4 V, between 50.4 V OVER [L, chips 1000000/1000 k, off] | nerv: line 52.9, between 50.4 | R51 0.00 W, R36 0.00 W, 15k pair 0.085 W, fuse 118 mA
+Hgv R51/52 OPEN R36 OPEN one 15k SHORTED | hart: line 50.4 V, between 50.4 V OVER [L, chips 1000000/1000 k, off] | nerv: line 52.8, between 50.4 | R51 0.00 W, R36 0.00 W, 15k pair 0.171 W, fuse 118 mA
+Iso  | hart: line 50.4 V, between 0.1 V [H, chips 20/15 k, powered, hart sending] | nerv: line 50.4, between 0.1 | R51 0.00 W, R36 0.00 W, 15k pair 0.085 W, fuse 2 mA
+Iso one 15k SHORTED | hart: line 50.4 V, between 0.3 V [H, chips 20/15 k, powered, hart sending] | nerv: line 50.4, between 0.3 | R51 0.00 W, R36 0.00 W, 15k pair 0.171 W, fuse 4 mA
+Iso R51/52 OPEN  | hart: line 50.4 V, between 0.3 V [H, chips 20/15 k, powered, hart sending] | nerv: line 50.4, between 0.3 | R51 0.00 W, R36 0.00 W, 15k pair 0.085 W, fuse 3 mA
+Iso R51/52 OPEN one 15k SHORTED | hart: line 50.4 V, between 0.5 V [H, chips 20/15 k, powered, hart sending] | nerv: line 50.4, between 0.5 | R51 0.00 W, R36 0.00 W, 15k pair 0.171 W, fuse 6 mA
+Iso R36 OPEN  | hart: line 50.4 V, between 0.3 V [H, chips 20/15 k, powered, hart sending] | nerv: line 50.4, between 0.3 | R51 0.00 W, R36 0.00 W, 15k pair 0.085 W, fuse 2 mA
+Iso R36 OPEN one 15k SHORTED | hart: line 50.4 V, between 0.5 V [H, chips 20/15 k, powered, hart sending] | nerv: line 50.4, between 0.5 | R51 0.00 W, R36 0.00 W, 15k pair 0.171 W, fuse 4 mA
+Iso R51/52 OPEN R36 OPEN  | hart: line 52.9 V, between 50.4 V OVER [L, chips 1000000/1000000 k, off] | nerv: line 52.9, between 50.4 | R51 0.00 W, R36 0.00 W, 15k pair 0.085 W, fuse 2 mA
+Iso R51/52 OPEN R36 OPEN one 15k SHORTED | hart: line 52.8 V, between 50.4 V OVER [L, chips 1000000/1000000 k, off] | nerv: line 52.8, between 50.4 | R51 0.00 W, R36 0.00 W, 15k pair 0.171 W, fuse 4 mA
+None  | hart: line 50.4 V, between 0.2 V [H, chips 20/15 k, powered, hart sending] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.085 W, fuse 0 mA
+None one 15k SHORTED | hart: line 50.4 V, between 0.4 V [H, chips 20/15 k, powered, hart sending] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.171 W, fuse 0 mA
+None R51/52 OPEN  | hart: line 50.4 V, between 50.4 V OVER [L, chips 1000000/15 k, off] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.085 W, fuse 0 mA
+None R51/52 OPEN one 15k SHORTED | hart: line 50.4 V, between 50.4 V OVER [L, chips 1000000/15 k, off] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.171 W, fuse 0 mA
+-- one chip dead (A5), the rest intact, before a fuse opens
+Hgv hart H-gnd: shorted (1 ohm): hart line 0.3, between 0.3 V; nerv between 0.3 V; R51 0.0 W, R36 0.0 W, fuse 0.01 A | most heat in the chip 0.01 W at 12589 ohm, fuse then 0.005 A
+Hgv hart L-gnd: shorted (1 ohm): hart line 0.3, between 0.3 V; nerv between 0.3 V; R51 0.0 W, R36 0.0 W, fuse 0.01 A | most heat in the chip 0.01 W at 12589 ohm, fuse then 0.005 A
+Hgv hart H-L: shorted (1 ohm): hart line 23.1, between 0.0 V; nerv between 0.0 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.00 W at 63 ohm, fuse then 0.004 A
+Hgv nerv H-gnd: shorted (1 ohm): hart line 37.2, between 49.6 V OVER; nerv between 49.6 V; R51 10.3 W, R36 20.5 W, fuse 49.81 A | most heat in the chip 2480.27 W at 1 ohm, fuse then 49.805 A
+Hgv nerv L-gnd: shorted (1 ohm): hart line 37.2, between 49.6 V OVER; nerv between 49.6 V; R51 10.3 W, R36 20.5 W, fuse 49.81 A | most heat in the chip 2480.27 W at 1 ohm, fuse then 49.805 A
+Hgv nerv H-L: shorted (1 ohm): hart line 23.1, between 0.0 V; nerv between 0.0 V; R51 0.0 W, R36 0.0 W, fuse 0.01 A | most heat in the chip 0.00 W at 63 ohm, fuse then 0.006 A
+Iso hart H-gnd: shorted (1 ohm): hart line 0.1, between 0.1 V; nerv between 0.1 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.01 W at 12589 ohm, fuse then 0.001 A
+Iso hart L-gnd: shorted (1 ohm): hart line 0.1, between 0.1 V; nerv between 0.1 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.01 W at 12589 ohm, fuse then 0.001 A
+Iso hart H-L: shorted (1 ohm): hart line 23.1, between 0.0 V; nerv between 0.0 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.00 W at 63 ohm, fuse then 0.001 A
+Iso nerv H-gnd: shorted (1 ohm): hart line 23.2, between 0.1 V; nerv between 0.1 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.01 W at 6310 ohm, fuse then 0.002 A
+Iso nerv L-gnd: shorted (1 ohm): hart line 23.2, between 0.1 V; nerv between 0.1 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.01 W at 6310 ohm, fuse then 0.002 A
+Iso nerv H-L: shorted (1 ohm): hart line 23.1, between 0.0 V; nerv between 0.0 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.00 W at 63 ohm, fuse then 0.001 A
+
+== 58.1 V lasting. hart limits 58 per line, 45 between; nerv 70 and 70
+-- chip resistance inside TI's range
+Hgv  | hart: line 28.5 V, between 7.1 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 58.1, between 7.1 | R51 0.21 W, R36 0.42 W, 15k pair 0.113 W, fuse 121 mA
+Hgv one 15k SHORTED | hart: line 37.4 V, between 7.1 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 58.1, between 7.1 | R51 0.21 W, R36 0.42 W, 15k pair 0.227 W, fuse 121 mA
+Hgv R51/52 OPEN  | hart: line 30.5 V, between 14.2 V [H, chips 45/15 k, powered, nerv sending] | nerv: line 58.1, between 14.2 | R51 0.00 W, R36 1.67 W, 15k pair 0.113 W, fuse 123 mA
+Hgv R51/52 OPEN one 15k SHORTED | hart: line 38.8 V, between 14.2 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 58.1, between 14.2 | R51 0.00 W, R36 1.68 W, 15k pair 0.227 W, fuse 123 mA
+Hgv R36 OPEN  | hart: line 30.5 V, between 14.1 V [H, chips 45/15 k, powered, nerv sending] | nerv: line 58.1, between 14.1 | R51 0.83 W, R36 0.00 W, 15k pair 0.113 W, fuse 119 mA
+Hgv R36 OPEN one 15k SHORTED | hart: line 38.8 V, between 14.2 V [H, chips 20/15 k, powered, nerv sending] | nerv: line 58.1, between 14.2 | R51 0.84 W, R36 0.00 W, 15k pair 0.227 W, fuse 119 mA
+Hgv R51/52 OPEN R36 OPEN  | hart: line 46.8 V, between 58.1 V OVER [H, chips 45/40 k, powered, nerv sending] | nerv: line 58.1, between 58.1 | R51 0.00 W, R36 0.00 W, 15k pair 0.113 W, fuse 119 mA
+Hgv R51/52 OPEN R36 OPEN one 15k SHORTED | hart: line 49.2 V, between 58.1 V OVER [H, chips 45/40 k, powered, nerv sending] | nerv: line 58.1, between 58.1 | R51 0.00 W, R36 0.00 W, 15k pair 0.227 W, fuse 119 mA
+Iso  | hart: line 26.5 V, between 0.2 V [H, chips 20/15 k, powered, hart sending] | nerv: line 24.9, between 0.2 | R51 0.00 W, R36 0.00 W, 15k pair 0.113 W, fuse 2 mA
+Iso one 15k SHORTED | hart: line 36.1 V, between 0.3 V [H, chips 20/15 k, powered, hart sending] | nerv: line 34.5, between 0.3 | R51 0.00 W, R36 0.00 W, 15k pair 0.227 W, fuse 5 mA
+Iso R51/52 OPEN  | hart: line 26.6 V, between 0.3 V [H, chips 20/15 k, powered, hart sending] | nerv: line 25.0, between 0.3 | R51 0.00 W, R36 0.00 W, 15k pair 0.113 W, fuse 4 mA
+Iso R51/52 OPEN one 15k SHORTED | hart: line 36.1 V, between 0.6 V [H, chips 20/15 k, powered, hart sending] | nerv: line 34.5, between 0.6 | R51 0.00 W, R36 0.00 W, 15k pair 0.227 W, fuse 6 mA
+Iso R36 OPEN  | hart: line 26.6 V, between 0.3 V [H, chips 20/15 k, powered, hart sending] | nerv: line 25.0, between 0.3 | R51 0.00 W, R36 0.00 W, 15k pair 0.113 W, fuse 2 mA
+Iso R36 OPEN one 15k SHORTED | hart: line 36.1 V, between 0.6 V [H, chips 20/15 k, powered, hart sending] | nerv: line 34.5, between 0.6 | R51 0.00 W, R36 0.00 W, 15k pair 0.227 W, fuse 4 mA
+Iso R51/52 OPEN R36 OPEN  | hart: line 36.3 V, between 35.1 V [H, chips 45/40 k, powered, hart sending] | nerv: line 35.5, between 35.1 | R51 0.00 W, R36 0.00 W, 15k pair 0.113 W, fuse 2 mA
+Iso R51/52 OPEN R36 OPEN one 15k SHORTED | hart: line 44.6 V, between 43.7 V [H, chips 45/40 k, powered, hart sending] | nerv: line 43.8, between 43.7 | R51 0.00 W, R36 0.00 W, 15k pair 0.227 W, fuse 5 mA
+None  | hart: line 26.5 V, between 0.2 V [H, chips 20/15 k, powered, hart sending] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.113 W, fuse 0 mA
+None one 15k SHORTED | hart: line 36.0 V, between 0.5 V [H, chips 20/15 k, powered, hart sending] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.227 W, fuse 0 mA
+None R51/52 OPEN  | hart: line 36.1 V, between 36.1 V [H, chips 45/15 k, powered, hart sending] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.113 W, fuse 0 mA
+None R51/52 OPEN one 15k SHORTED | hart: line 44.4 V, between 44.4 V [H, chips 45/15 k, powered, hart sending] | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.227 W, fuse 0 mA
+-- chip resistance from TI's range up to 'draws nothing'
+Hgv  | hart: line 58.1 V OVER, between 7.1 V [H, chips 20/15 k, powered, nerv sending] (line: H, chips 1000000/40 k, powered, nerv sending) | nerv: line 58.1, between 7.1 | R51 0.21 W, R36 0.42 W, 15k pair 0.113 W, fuse 121 mA
+Hgv one 15k SHORTED | hart: line 58.1 V OVER, between 7.1 V [H, chips 20/15 k, powered, nerv sending] (line: HL, chips 1000000/1000000 k, powered) | nerv: line 58.1, between 7.1 | R51 0.21 W, R36 0.42 W, 15k pair 0.227 W, fuse 121 mA
+Hgv R51/52 OPEN  | hart: line 58.1 V OVER, between 14.2 V [H, chips 45/15 k, powered, nerv sending] (line: H, chips 1000000/15 k, powered, nerv sending) | nerv: line 58.1, between 14.2 | R51 0.00 W, R36 1.67 W, 15k pair 0.113 W, fuse 123 mA
+Hgv R51/52 OPEN one 15k SHORTED | hart: line 58.1 V OVER, between 14.2 V [H, chips 20/15 k, powered, nerv sending] (line: H, chips 1000000/40 k, powered, nerv sending) | nerv: line 58.1, between 14.2 | R51 0.00 W, R36 1.68 W, 15k pair 0.227 W, fuse 123 mA
+Hgv R36 OPEN  | hart: line 58.1 V OVER, between 14.1 V [H, chips 45/15 k, powered, nerv sending] (line: H, chips 1000000/15 k, powered, nerv sending) | nerv: line 58.1, between 14.1 | R51 0.83 W, R36 0.00 W, 15k pair 0.113 W, fuse 119 mA
+Hgv R36 OPEN one 15k SHORTED | hart: line 58.1 V OVER, between 14.2 V [H, chips 20/15 k, powered, nerv sending] (line: H, chips 1000000/40 k, powered, nerv sending) | nerv: line 58.1, between 14.2 | R51 0.84 W, R36 0.00 W, 15k pair 0.227 W, fuse 119 mA
+Hgv R51/52 OPEN R36 OPEN  | hart: line 58.1 V OVER, between 58.1 V OVER [L, chips 1000000/1000 k, off] (line: H, chips 1000000/40 k, powered, nerv sending) | nerv: line 60.6, between 58.1 | R51 0.00 W, R36 0.00 W, 15k pair 0.113 W, fuse 119 mA
+Hgv R51/52 OPEN R36 OPEN one 15k SHORTED | hart: line 58.1 V OVER, between 58.1 V OVER [L, chips 1000000/1000 k, off] (line: H, chips 1000000/40 k, powered, nerv sending) | nerv: line 60.5, between 58.1 | R51 0.00 W, R36 0.00 W, 15k pair 0.227 W, fuse 119 mA
+Iso  | hart: line 58.1 V OVER, between 0.2 V [H, chips 20/15 k, powered, hart sending] (line: L, chips 1000000/15 k, powered, nerv sending) | nerv: line 58.1, between 0.2 | R51 0.00 W, R36 0.00 W, 15k pair 0.113 W, fuse 2 mA
+Iso one 15k SHORTED | hart: line 58.1 V OVER, between 0.3 V [H, chips 20/15 k, powered, hart sending] (line: L, chips 1000000/15 k, powered, nerv sending) | nerv: line 58.1, between 0.3 | R51 0.00 W, R36 0.00 W, 15k pair 0.227 W, fuse 5 mA
+Iso R51/52 OPEN  | hart: line 58.1 V OVER, between 0.3 V [H, chips 20/15 k, powered, hart sending] (line: L, chips 1000000/15 k, powered, nerv sending) | nerv: line 58.1, between 0.3 | R51 0.00 W, R36 0.00 W, 15k pair 0.113 W, fuse 4 mA
+Iso R51/52 OPEN one 15k SHORTED | hart: line 58.1 V OVER, between 0.6 V [H, chips 20/15 k, powered, hart sending] (line: L, chips 1000000/15 k, powered, nerv sending) | nerv: line 58.1, between 0.6 | R51 0.00 W, R36 0.00 W, 15k pair 0.227 W, fuse 6 mA
+Iso R36 OPEN  | hart: line 58.1 V OVER, between 0.3 V [H, chips 20/15 k, powered, hart sending] (line: L, chips 1000000/15 k, powered, nerv sending) | nerv: line 58.1, between 0.3 | R51 0.00 W, R36 0.00 W, 15k pair 0.113 W, fuse 2 mA
+Iso R36 OPEN one 15k SHORTED | hart: line 58.1 V OVER, between 0.6 V [H, chips 20/15 k, powered, hart sending] (line: L, chips 1000000/15 k, powered, nerv sending) | nerv: line 58.1, between 0.6 | R51 0.00 W, R36 0.00 W, 15k pair 0.227 W, fuse 4 mA
+Iso R51/52 OPEN R36 OPEN  | hart: line 60.6 V OVER, between 58.1 V OVER [L, chips 1000000/1000000 k, off] (line: L, chips 1000000/40 k, powered, nerv sending) | nerv: line 60.6, between 58.1 | R51 0.00 W, R36 0.00 W, 15k pair 0.113 W, fuse 2 mA
+Iso R51/52 OPEN R36 OPEN one 15k SHORTED | hart: line 60.5 V OVER, between 58.1 V OVER [L, chips 1000000/1000000 k, off] (line: L, chips 1000000/40 k, powered, nerv sending) | nerv: line 60.5, between 58.1 | R51 0.00 W, R36 0.00 W, 15k pair 0.227 W, fuse 5 mA
+None  | hart: line 58.1 V OVER, between 0.2 V [H, chips 20/15 k, powered, hart sending] (line: H, chips 1000000/15 k, powered) | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.113 W, fuse 0 mA
+None one 15k SHORTED | hart: line 58.1 V OVER, between 0.5 V [H, chips 20/15 k, powered, hart sending] (line: H, chips 1000000/15 k, powered) | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.227 W, fuse 0 mA
+None R51/52 OPEN  | hart: line 58.1 V OVER, between 58.1 V OVER [L, chips 1000000/15 k, off] (line: L, chips 1000000/15 k, powered) | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.113 W, fuse 0 mA
+None R51/52 OPEN one 15k SHORTED | hart: line 58.1 V OVER, between 58.1 V OVER [L, chips 1000000/15 k, off] (line: L, chips 1000000/15 k, powered) | nerv: line 0.0, between 0.0 | R51 0.00 W, R36 0.00 W, 15k pair 0.227 W, fuse 0 mA
+-- one chip dead (A5), the rest intact, before a fuse opens
+Hgv hart H-gnd: shorted (1 ohm): hart line 0.3, between 0.3 V; nerv between 0.3 V; R51 0.0 W, R36 0.0 W, fuse 0.01 A | most heat in the chip 0.01 W at 12589 ohm, fuse then 0.006 A
+Hgv hart L-gnd: shorted (1 ohm): hart line 0.3, between 0.3 V; nerv between 0.3 V; R51 0.0 W, R36 0.0 W, fuse 0.01 A | most heat in the chip 0.01 W at 12589 ohm, fuse then 0.006 A
+Hgv hart H-L: shorted (1 ohm): hart line 26.5, between 0.0 V; nerv between 0.0 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.00 W at 63 ohm, fuse then 0.005 A
+Hgv nerv H-gnd: shorted (1 ohm): hart line 42.7, between 57.1 V OVER; nerv between 57.1 V; R51 13.6 W, R36 27.2 W, fuse 57.41 A | most heat in the chip 3296.02 W at 1 ohm, fuse then 57.414 A
+Hgv nerv L-gnd: shorted (1 ohm): hart line 42.7, between 57.1 V OVER; nerv between 57.1 V; R51 13.6 W, R36 27.2 W, fuse 57.41 A | most heat in the chip 3296.02 W at 1 ohm, fuse then 57.414 A
+Hgv nerv H-L: shorted (1 ohm): hart line 26.5, between 0.0 V; nerv between 0.0 V; R51 0.0 W, R36 0.0 W, fuse 0.01 A | most heat in the chip 0.00 W at 63 ohm, fuse then 0.007 A
+Iso hart H-gnd: shorted (1 ohm): hart line 0.2, between 0.2 V; nerv between 0.2 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.01 W at 12589 ohm, fuse then 0.001 A
+Iso hart L-gnd: shorted (1 ohm): hart line 0.2, between 0.2 V; nerv between 0.2 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.01 W at 12589 ohm, fuse then 0.001 A
+Iso hart H-L: shorted (1 ohm): hart line 26.5, between 0.0 V; nerv between 0.0 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.00 W at 63 ohm, fuse then 0.001 A
+Iso nerv H-gnd: shorted (1 ohm): hart line 26.5, between 0.2 V; nerv between 0.2 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.01 W at 6310 ohm, fuse then 0.002 A
+Iso nerv L-gnd: shorted (1 ohm): hart line 26.5, between 0.2 V; nerv between 0.2 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.01 W at 6310 ohm, fuse then 0.002 A
+Iso nerv H-L: shorted (1 ohm): hart line 26.5, between 0.0 V; nerv between 0.0 V; R51 0.0 W, R36 0.0 W, fuse 0.00 A | most heat in the chip 0.00 W at 63 ohm, fuse then 0.002 A
+
+== hart's terminator open, 58.1 V on CAN_H: volts between the lines against the chip's resistance per line, bias off
+nerv not plugged in: 10k 14.6/23.4  20k 23.4/33.3  30k 29.2/38.9  45k 35.0/43.7  60k 38.9/46.6  100k 44.8/50.6  200k 50.6/54.1  1000k 56.4/57.2
+nerv HGV 15 k, R36 open: 10k 38.0/41.3  20k 47.0/49.6  30k 50.9/52.8  45k 53.7/55.1  60k 55.1/56.1  100k 56.7/57.2  200k 57.6/57.8  1000k 58.1/58.1
+nerv HGV 40 k, R36 open: 10k 27.9/33.3  20k 38.8/43.6  30k 44.5/48.5  45k 49.1/52.1  60k 51.7/54.0  100k 54.8/56.1  200k 57.0/57.5  1000k 58.0/58.1
+nerv iso 15 k, R36 open: 10k 16.6/25.8  20k 21.2/31.0  30k 23.0/32.7  45k 23.9/33.3  60k 24.1/33.3  100k 23.8/32.7  200k 22.6/31.6  1000k 20.4/29.8
+nerv iso 40 k, R36 open: 10k 19.0/27.9  20k 27.0/36.6  30k 31.0/40.4  45k 34.1/43.0  60k 35.6/44.1  100k 37.0/44.9  200k 36.8/44.6  1000k 34.6/43.1
+(second figure: one 15 k shorted)
