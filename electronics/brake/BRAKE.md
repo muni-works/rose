@@ -273,7 +273,7 @@ For Cam's decision about free walking. Each one is a single part or contact.
 | U20 sends the "ground touched" code (8 %) twice without reason | nerv switches the ports off: **robot falls** |
 | One electrolytic capacitor or its wires shorted | brake bus shorted, ports off: **robot falls** |
 | Plus wire behind X, or the film near its plus end, touches ground during a fall | X dies, ports off. The robot is already falling |
-| Plus of J1 opens | **no braking at all.** Noticed after 50 ms, only once the firmware exists. To be designed out, see above. Until then a **remaining risk:** nerv reacts after about 70 ms and sits down slowly. At 1 rad/s all body motors together return at most 11 W, idle motors take about 20 W (rose's guess), nerv and the head about 54 W more while the breaker is closed (nerv, `VALUES.md`). A stumble or fall in those seconds isn't covered |
+| Plus of J1 opens | **no braking at all.** Noticed after 50 ms, only once the firmware exists. To be designed out, see above. Until then a **remaining risk:** nerv reacts after about 70 ms and sits down slowly. At 1 rad/s all body motors together return at most 11 W, idle motors take about 20 W (rose's guess), nerv and the head about 54 W more while the breaker is closed (nerv, `VALUES.md`). **So the head and nerv stay on until the robot sits** (audit): their 54 W alone are enough. A stumble or fall in those seconds isn't covered |
 | Ground of J1 opens | braking goes on through D2 and D3, for one event |
 | U20, U1 or D1 dead while walking | braking goes on, `BRK_OK` stops. nerv (planned, not programmed): limbs stay on, finish the step, no joint above about 1 rad/s, sit, then off. No new start until a person has checked, also if the signals come back (audit) |
 
