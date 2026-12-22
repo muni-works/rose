@@ -624,3 +624,5 @@ Fans compared first (`layouts.rs`; dirty filter, a quarter less air, worse path;
 - Places to hold it away from both gas openings. Laid on its side or back, 30 mm stay free in front of an opening. Drop from 1.5 m onto concrete, six times at least, dummy cells first. A beeper and a light for "gas" where no gas gets.
 - **Conflict with the picked look, open:** both openings sit behind the round side covers. On its side the head lies almost flat on one: over the 42 mm hole the shell curves away by only about 0.7 mm (side radius 300). And the sides are where hands naturally go.
 - **Poisonous gas (HF) near a face is not solved by any opening.** The gas test also measures at a seated person's face. If that fails, these cells are out next to people.
+
+**Coordinator, 22 December, late:** the first heads run without cells, from torso or pedestal, until the gas test has passed. So the tray has to be easy to leave out, and air path, frame and wall have to work without it. Room for a beeper and a light of the head's own. Drop test 1.5 m onto concrete. hart checks how small the pack can get if it only covers a swap: do not freeze the tray's size.
