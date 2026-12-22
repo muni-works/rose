@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "badj")(type "KiCad")(uri "${KIPRJMOD}/badj.pretty")(options "")(descr "badj footprints and silkscreen art, placed from badj.loon"))
+)
