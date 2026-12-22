@@ -6,7 +6,7 @@
 **Basis (coordinator, 22 December 2026):** disc 22 mm, neck stands on the chest's skin, 0 mm sunk, skin's hole 84 mm. Lock and catch ring at most 40 mm below the plate's top (rose).
 
 **Newer than the sketch (rose):** the neck plate goes 14 mm lower. With the larger bearing its top is 19.5 mm below the skin's top, right under the lip. Lock, lip, skin and shoulder motors keep their places. Depths on this page still count from the old plate, 4.5 mm below the skin's top.
-- The lip becomes a ring of its own that stands on the plate, screwed on from above, with a gap for the latch. Its shape is open.
+- The lip becomes a ring of its own that stands on the plate, screwed on from above, with a gap for the latch. See "Lip ring".
 - **New depth limit, from the skin's top: about 46 mm, 44 are used.** The plate's hole sets it. The 40 mm below counted from the old plate.
 - The flange swings through the plate's 80 mm hole with 1.4 mm of air, about 1.9 if it gets 0.5 mm smaller.
 - The latch needs a notch only in the skin, not in the plate.
@@ -60,7 +60,25 @@
 - If the ball bearing gives way, slide ring and seat still hold the neck roughly in place, but not against being pulled off. That needs an edge of its own, not placed yet.
 - **The motor's shaft may only turn the neck, not hold it.** So it needs a joint with some play. Otherwise its own bearing takes the fall first.
 
+## Lip ring on rose's plate
+17-4PH, stands on the plate's top, 19.5 mm below the skin's top. By hand (`lip_ring.mjs`), one side taking 2,000 N: about 1,200 from the leaning, 800 from the straight pull.
+
+| | |
+|---|---|
+| Ring | r 30.7 to 35.7, 8 mm high |
+| Edge that stands on the plate | out to r 51, **4 mm thick.** 3 mm would only have a factor of 1.9, 4 mm has 3.4 |
+| Gap for the latch | 16 mm wide, back right at 45 degrees |
+| Screws | **12 x M5, class 8.8, at r 46.** The first ones 17.5 degrees to each side of the gap's middle, then every 29.5 |
+| Load on the worst screw | about 3,800 N, because the edge levers on it. Factor 2.1 for the screw, 3.1 for 8 mm of thread in 6061 |
+
+12 x M4 would only have 1.3.
+
+## Ideas for the last three parts, not checked in the section
+- **Two switches that feel the neck:** in the middle under the motor, between the contacts. They take about 12 % of the area there. A post on the torso's half presses them in the last bit of the turn.
+- **Bolt:** it no longer goes into the head's half, it slides sideways under the latch's tab. While the pads are live the latch can't be pressed. Its coil lies beside the latch, in the disc on the desk and between plate and skin on the robot, where there are about 12 mm above the lip ring's edge. A jammed bolt could then be reached from above. **The catch:** if the latch itself breaks, the bolt no longer holds anything. audit and nerv have to agree.
+- **Edge against pulling off:** the slide ring gets put in from above and held by a retaining ring, and the neck's wall has a small step under it. The straight pull of about 800 N is held by the ball bearing anyway, the step only counts if that breaks. No extra height.
+
 ## Not solved
-- **The two switches that feel the neck (hart):** the lugs' gaps are only 3 mm wide now, the old switches don't fit there.
-- The bolt with its coil, beside the lock in the disc.
-- An edge against pulling off, see above.
+- Whether these three ideas fit, with real parts.
+- The maker's own rating for the bearing.
+- The plug's wires within r 33, with a real plug.
