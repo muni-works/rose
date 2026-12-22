@@ -25,6 +25,7 @@ pub struct PackUi {
     press_start_ms: u32,
     ship_triggered: bool,
     display_until_ms: u32,
+    started: bool,
 }
 
 impl PackUi {
@@ -34,13 +35,15 @@ impl PackUi {
             press_start_ms: 0,
             ship_triggered: false,
             display_until_ms: 0,
+            started: false,
         }
     }
 
     /// Step the UI at `now_ms`.
     /// - Short tap (`< 3000 ms`): shows 4-LED SoC bar for 3 s.
     /// - Long hold (`>= 3000 ms`): requests `UiAction::EnterShipMode`.
-    /// - Active fault: blinks `D8` with a fault-specific count (`OVP=1`, `UVP=2`, `OCD/SCD=3`, `OTP=4`).
+    /// - Active fault: blinks `D8` with a fault-specific count (`OVP=1`, `UVP=2`, `OCD/SCD=3`, `OTP=4`,
+    ///   dead cell, replace the pack `=5`).
     pub fn step(
         &mut self,
         now_ms: u32,
@@ -50,11 +53,13 @@ impl PackUi {
         faults: FaultFlags,
     ) -> (LedBar, UiAction) {
         let mut action = UiAction::None;
+        let first_step = !core::mem::replace(&mut self.started, true);
 
         if btn_down && !self.btn_pressed {
             self.btn_pressed = true;
             self.press_start_ms = now_ms;
-            self.ship_triggered = false;
+            // A button already down at the start is the press that woke the pack: holding it doesn't switch it off again.
+            self.ship_triggered = first_step;
             self.display_until_ms = now_ms.saturating_add(DISPLAY_HOLD_MS);
         } else if btn_down && self.btn_pressed {
             let held_ms = now_ms.saturating_sub(self.press_start_ms);
@@ -71,13 +76,17 @@ impl PackUi {
 
         // Fault blink code takes priority while display is active or fault is latched
         if !faults.is_empty() {
-            let blinks = if faults.contains(FaultFlags::OVP) || faults.contains(FaultFlags::PF_FUSE) {
-                1u32
+            let blinks = if faults.contains(FaultFlags::DEAD_CELL) {
+                5u32
+            } else if faults.contains(FaultFlags::OVP) || faults.contains(FaultFlags::PF_FUSE) {
+                1
             } else if faults.contains(FaultFlags::UVP) {
                 2
             } else if faults.contains(FaultFlags::SCD)
                 || faults.contains(FaultFlags::OCD1)
                 || faults.contains(FaultFlags::OCD2)
+                || faults.contains(FaultFlags::OCD3)
+                || faults.contains(FaultFlags::OCC)
             {
                 3
             } else {

@@ -18,7 +18,7 @@ Use 2 x32 packages, 315-ball, one per RK3588 DDR channel. That is what ROCK 5B+ 
 
 ## 2. Candidates (x32, 315-ball, 64 Gb = 8 GB each, need 2)
 
-All 315-ball TFBGA "DS" parts are 12.4 x 15.0 mm, 1.1 mm max height [S2]. Pitch: 0.8 mm x 0.65 mm [G], from my memory of the JEDEC 315-ball outline. Read the S2 package drawing (Figure 14, p.28) before building the footprint.
+All 315-ball TFBGA "DS" parts are 12.4 x 15.0 mm, 1.1 mm max height [S2]. **Pitch: 0.8 mm x 0.7 mm [S], read from Micron's drawing 2026-12-22, see [FOOTPRINTS.md](../FOOTPRINTS.md).** Wrong before: 0.8 mm x 0.65 mm [G], from my memory of the JEDEC 315-ball outline. Read the S2 package drawing (Figure 14, p.28) before building the footprint.
 
 | Part | Type / speed | LCSC (stock, price) | CircuitHub stock |
 |---|---|---|---|
@@ -81,7 +81,7 @@ RK806 voltages are set in software (DTS / Rockchip DDR blob). The schematic show
 | DDR_CH1_*_D | U3901 channel B |
 
 - Swizzle: ROCK 5B+ connects 1:1 by net name (SoC DQn_x -> DRAM DQn). The schematic shows no bit or byte swap [S1].
-- Whether Rockchip's DDR init allows DQ swaps within a byte, or byte swaps, under LPDDR5 [G: probably within-byte DQ swaps are OK because LP5 training is per-bit, but CA/CS swaps are not]. Confirm in the Rockchip RK3588 Hardware Design Guide (not public here) before routing. The safe choice is 1:1 like Radxa.
+- **No swaps.** The RK3588 Hardware Design Guide V1.0 (printed page 17) forbids swapping DQ or CA order for LPDDR4/4x/LPDDR5. See `../ORDER.md`.
 
 ## 4. Ball map CSV
 - File: MT62F2G32D4DS_pins.csv, 315 rows. It comes from S2 "Figure 11: 315-Ball Dual-Channel Discrete FBGA" (p.23), parsed from `pdftotext -bbox` word coordinates with ../py/lp5bbox.py.

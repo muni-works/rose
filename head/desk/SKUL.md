@@ -1,6 +1,6 @@
 # skul
 
-> **DO NOT PRINT.** The committed STLs, 3MFs and zips are broken or unchecked: the shells and occipital caps are open meshes. See [fab/skul/README.md](fab/skul/README.md).
+> **DO NOT PRINT.** The committed STLs, 3MFs and zips are broken or unchecked: the shells and occipital caps are open meshes. Both spines are also wrong by design: do not print or order them. See [fab/skul/README.md](fab/skul/README.md).
 
 Canonical spec for Muni's head line. Matches the `torc` tiering (`mini` / `pro`). Supersedes legacy `v3`, `opt03`, `option-a`, `option-02`, `desk`, and `full-size` option labels.
 

@@ -1,8 +1,8 @@
 # chuk (tool changer) + knub (ball end) + gryp + gryp mini: design for review
 
 > **DO NOT MAKE: wrong geometry in export (2026-12-22).** vcad drops or mangles cuts in these files. Don't slice, quote or order from them, or from any export of them:
-> - `chuk_el05.loon`, `chuk_rs00.loon`, `knub_lymb.loon`, `knub_mini.loon`, `knub_pro.loon`: the shared `chuk_ring` is missing its three plunger holes (about 12 mm³ of extra material each), and small pieces are gone elsewhere. vcad warns ("the cut was missed") but still reports ok. **STL and STEP of `chuk_ring` are off limits from all five files.**
-> - `proto/chuk3_base.loon` and everything made from it (`proto/stl/chuk3_base.stl`, `proto/chuk3_base.gcode.3mf`, `proto/chuk3_round1_kit.3mf`): see `proto/PROTO.md`. No warning at all.
+> - `chuk_el05.loon`, `chuk_rs00.loon`, `knub_lymb.loon`, `knub_mini.loon`, `knub_pro.loon`: the shared `chuk_ring` has wrong geometry in export, do not make. Small pieces are gone elsewhere. vcad warns ("the cut was missed") but still reports ok.
+> - `proto/chuk3_base.loon`, any STL or STEP of it, and anything sliced from it. vcad gives no warning at all. The stored STL, G-code and round 1 kit had the wrong shape and have been removed; `proto/PROTO.md` says what must pass before they come back.
 >
 > - `chuk3_el05.loon`, `chuk3_rs00.loon`: no warning at all. Both share the same bad `chuk_tool_plate`: about 15 mm³ is missing in total, mostly from the lugs (z -7.7 to -6.35), and the mesh is open. `chuk_adapter` is an open mesh with small slivers left in the leaf-spring reliefs. The leaf springs and `pad_arcs` match the design in shape, but their meshes are open too.
 >

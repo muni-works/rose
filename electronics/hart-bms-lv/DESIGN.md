@@ -8,7 +8,9 @@
 > - `VBAT_OUT` from `Q2` to `J3` runs through one 0.09 mm inner track: 273 mΩ, or 27 W at 10 A (calculated, 20 °C). Its pour doesn't join that path.
 > - `VBAT_OUT` and `CHG_VSYS` pours overlap on `F.Cu` at equal priority (7.4 mm²), so fill order decides which net gets the copper. KiCad's DRC doesn't report it.
 > - The chemical fuse `F5` is wired wrong. On the SFH-1212A the fuse runs between terminals 2 and 4 (the long sides) and the heater ends at terminal 3 (a short side). Our footprint puts pack current through the short sides, so through the heater, and ties both fuse ends to the heater driver.
-> - The firmware doesn't turn on most of the BQ76952's protections. It writes only the cell count and `FET_ENABLE`, so overcurrent, undervoltage, temperature, the host watchdog, the `CFETOFF`/`DFETOFF` pins and the AFE's fuse output stay at their factory setting: off. Only cell overvoltage and short circuit run, at factory thresholds. `FET_ENABLE` is a toggle, so configuring twice turns normal FET control off again.
+> - The firmware is a library; no program for the board exists. It sets and reads back cell overvoltage and undervoltage, overcurrent, short circuit, charge and discharge temperature and the host watchdog, and keeps the FETs off if a setting doesn't hold. **Overcurrent, undervoltage, discharge temperature and the short-circuit level have only been tested against a simulated chip: don't order until they pass on hardware.** The `CFETOFF`/`DFETOFF` pins and the AFE's fuse output are still unused.
+> - After a heat or sensor cut-off the pack stays off until a person taps its button (30 ms to 3 s) with the cells below 50 °C, FETs below 65 °C, chip below 80 °C and both sensors reading sensibly. Plugging in a charger doesn't restart it. The stop is kept in the flash sector at `0x3BF000`, so nothing else may use that sector, the program loader included. Between the chip's own recovery and the button only the firmware holds the FETs off: if the firmware is dead, the chip's 5 s host watchdog does. Bench: repeat the tests in `firmware/tests/heat_latch.rs` on a real board, with power cuts during the flash write.
+> - Bench checks for the temperature trips: an FET overtemperature trip clears by itself after cooling (TI says only "if configured for autonomous recovery", and doesn't name the setting); what the chip reports with the cell or FET sensor missing, and shorted; and how warm the chip itself gets in normal use, before its 85 °C cut-off is trusted.
 > - The Gerber zip carries the shorts: all 322 front pads in its `F.Cu` match the board file. The placement is the same in `hart_bms_lv.loon`, so exporting again won't fix it.
 >
 > Lift this only when the placement and power copper, `F5` and the firmware's protection setup are fixed, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
@@ -52,7 +54,7 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
      - `CELL_BATPRESZ` divider (`R43` 82 kΩ / `R44` 100 kΩ = 54.95% `VDDA` → **3S** default).
      - `IADPT` `R45` = 137 kΩ (2.2 µH inductance setting).
      - `COMP1`/`COMP2` network per SLUSD83C Fig 10-1.
-   - RP2350A programs `ChargeVoltage = 12.45 V` (4.15 V/cell), `ChargeCurrent ≤ 2 A` (derated to 1 A above 45 °C on `TS1` middle-cell NTC), and services the BQ25713 watchdog.
+   - RP2350A programs `ChargeVoltage = 12.45 V` (4.15 V/cell), `ChargeCurrent ≤ 2 A` (off above 45 °C on the hottest cell sensor, on again at 43 °C after at least 5 minutes; the BQ76952 opens the charge FET by itself at 52 °C), and services the BQ25713 watchdog.
 
 5. **Rev B physical, electrical, and firmware upgrades:**
    - **Zero-wire 21700 structural top-cap:** 4 perimeter SMD weld-tab pads (`TP_B0`–`TP_B3`, `hart_bms:WeldTab_21700_3x1.5mm`) on `B_NEG`, `TAP_B1`, `TAP_B2`, `CELL_P` allow direct nickel-strip spot-welding onto the PCB while retaining `J1`/`J2` as wired fallback.
@@ -65,6 +67,56 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
    - **Low-profile right-angle output (`J3`) & inductor (`L1`):** Replaced vertical 9.2 mm `XT30PB` with right-angle 5.0 mm `AMASS_XT30PW_2+2_M` exiting sideways (`+X`) at `(62.2, 14.35, 90°)`, and swapped 4.5 mm `SRN6045TA` to 2.0 mm molded `Coilcraft XAL5020` (`5.3 × 5.5 × 2.0 mm`) at `(54.6, 5.0)`. Total board stack height fits cleanly inside the 26 mm `skul` pack envelope above the 21.0 mm 21700 cells.
    - **Flat underside (`B.Cu` < 1.6 mm) and zero-overhang SMD pads:** Moved `SW1`/`SW2` to `F.Cu` as 1.6 mm Omron `B3U-1000P` micro tactile switches; converted `J1` to flat SMD `PowerPad_1x02_P3.0mm`, `J4` to 0 mm ENIG `SWD_Pogo_1x06_P1.27mm` target pads along the top edge, and `J5` to DNP 1.27 mm SMD pads on `B.Cu`. Re-indexed `TP_B0`–`TP_B3` weld tabs to match the 3S1P 21700 cell positions.
    - **RP2350A right-edge GPIO pinout and 4-layer route:** Moved `CHG_OK`, `CHG_PROCHOT`, `LED_STAT`, `LED_SOC2..4`, and `BTN_SENSE` to right-edge GPIOs `19..25` (pins `31..37`) facing `U5` and the LED bar. Built with the 5-step Rust pipeline (`vcad route` → `hart-route --post-only` → `finish_4l` → `fill_zones` → `drc_render`): 3,286 segments, 484 vias, 11 filled zones (1,218.3 mm²). **Correction (2026-12-22):** this line used to claim 0 unconnected nets, 0 shorts and 0 clearance errors. That came from our own `drc_render`, which never compares pads with pads, so it missed every overlapping-parts short. KiCad 10.0.9 finds 14 shorts, 3 clearance errors and 65 unconnected items; see the notice at the top.
+
+## Storage, and a dead cell
+
+**Storage rule (calculated 2026-12-22, nothing measured):**
+- **Putting a pack away:** charge it to about half, then hold the button for 3 s to switch it off. **Charge it every 6 months.**
+- **A pack that switched itself off empty:** charge it **within a month**.
+- **Don't store it switched on.** The board then uses about 22 mA (the RP2350 busy on one core; the firmware has no sleep mode), so a full pack is empty in about 5 days. The month starts then.
+
+Where the month comes from. The pack switches itself off at 2.8 V per cell, and a cell below 2.0 V ends its life.
+
+| drain with the pack off | typical | highest |
+|---|---|---|
+| BQ76952 in shutdown (TI) | 1 µA | 3.1 µA |
+| second-level overvoltage chip (TI, BQ7718 family) | 1 µA | 2 µA |
+| leakage of `Q1`, `Q8` and the resistors on the cells' side | about 1 µA, guess | 3 µA |
+| **board** | **3 µA** | **8 µA** |
+| the cell's own self-discharge | not known | 10 µA, guess |
+
+A P28A gives about 50 mAh between 3.0 and 2.8 V (lygte-info.dk, 0.2 A). Nobody publishes the part from 2.8 to 2.0 V. Assumed: 40 mAh new, 20 mAh aged.
+
+| from 2.8 to 2.0 V | time |
+|---|---|
+| new cell, typical board, no self-discharge | about 18 months |
+| aged cell, highest board drain | about 3.5 months |
+| **aged cell, highest board drain and self-discharge** | **about 1.5 months** |
+
+**To measure on the bench:** the current with the pack off, the charge a P28A has left between 2.8 and 2.0 V, and its self-discharge (voltage of three cells at 2.8 V, left alone for a month).
+
+**A dead cell is remembered for good.** The FETs go off at once at start-up, or after 1 s while running. The permanent record waits until all of this has held for 10 s, and not in the first 3 s after a start:
+- a cell reads 0.5 to 2.0 V and no cell reads above 4.3 V;
+- no cell moves by more than 50 mV, and no reading is lost;
+- less than 100 mA flows either way, and both temperature sensors read sensibly;
+- the cells add up to the chip's separate reading of the whole stack, within 0.6 V. TI specifies that reading to 0.5 V only.
+
+**The sum check alone can't find a loose sense wire.** One between two cells moves voltage from one cell to the other and the sum stays right. A loose wire at the top lowers both readings. What finds them is the 0.5 to 4.3 V window: TI's open-wire test pulls a loose wire down until a cell reads about 0 V or its neighbour reads too high. So a cell that reads below 0.5 V is held off but not marked.
+
+- **What the user sees:** five flashes. **What the head gets:** stop code 7 (`0x87` while active) and fault bit 13. It means "replace the pack".
+- **The button, a charger or the head can't clear it.** No code in the firmware does. At a bench, after measuring or replacing the cell: erase the 4 KiB flash sector at offset `0x3BF000` over the debug pads `J4`, then restart. That also erases a heat stop.
+- **A record that can't be read** is an unknown stop, which the button clears. That doesn't erase the record.
+- The chip's own shutdown below 2.0 V now waits 30 s, not 1 s, or the board would be off before the record is written. If the firmware dies, the chip's 5 s watchdog still opens the FETs.
+- Not tested on a real pack.
+
+**A cell that won't come back above 3.0 V ends the pack's life too** (Coordinator, 2026-12-22). Under 3.0 V the pack charges at 256 mA, and for one attempt it does so for **60 minutes in total**. By our figures a new P28A needs about 21 minutes from 2.0 V.
+- **Only real charging counts:** current into the cells while one reads under 3.0 V. Every minute is written to its own flash sector, `0x3BE000`, so a restart or another head doesn't start it again. A restart loses the minute that was running.
+- **Back to 0** only when every cell has stayed at 3.1 V or more for 10 minutes without charging. So deep discharges over the years don't add up.
+- **A count that can't be read or stored allows no such charge.** Normal charging isn't affected.
+- **What the user sees:** five flashes. **What the head gets:** stop code **11** (`0x8B` while active) and fault bit 13. The text for it: "don't charge, replace". No button clears it.
+- nogn's charge switch stops after 65 minutes by itself, as the backup.
+- At a bench, after replacing the cell: erase `0x3BF000` and `0x3BE000`, then restart.
+- Tested in simulation only.
 
 ## Build and verification
 

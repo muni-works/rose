@@ -1,5 +1,7 @@
 # skul head pack: 3S1P Molicel P50B (beta, ~10 units)
 
+> **Old pack, do not build or print.** The P28A pack (18650) replaced it on 2026-12-22. The plug opening of its case is about 4.3 mm off. The STL files named below are deleted; commit `b2c627c1` had them. See [fab/skul/DO_NOT_PRINT.md](fab/skul/DO_NOT_PRINT.md).
+
 Requested by the skul session 2026-12-16. Cells (3S1P P50B) locked by Cam; protector BQ77915, charger BQ25713 on the NX hat
 (skul's picks). Design only: nothing ordered, built or tested. Tags: [page] SOURCES.md, [est], [unverified].
 Status: revision history through rev D; current board is `electronics/hart-bms-lv`, see below.
@@ -110,6 +112,7 @@ The charger and protection move off the head board (nogn replaces the nx-hat) an
 - BQ40Z50-class SBS gauge and protector, plus a second-level backup protector: BQ77915 or the gauge's own second level.
 - Charge/discharge FETs, a sense resistor, a 10 A fuse, and an NTC on the middle cell.
 - Ship mode: entered by an SMBus command or the pack's own button. Wake: the button, or voltage on the charge input.
+- **Storage:** half charged and switched off (hold the button 3 s), charge every 6 months. A pack that switched itself off empty: charge within a month, or a cell may go below 2.0 V and the pack is finished. Calculated; see `electronics/hart-bms-lv/DESIGN.md`.
 
 **Interface to nogn:**
 - XT30PW 2+2: VBAT (protected, 9–12.6 V, ≤5 A), GND, SDA, SCL.

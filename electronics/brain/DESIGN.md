@@ -1,5 +1,9 @@
 # rose electronics: the brain, the spine, the limbs - design v0 (2026-10-15)
 
+> **Not maintained, not checked against the current gate, do not order; needs an owner first.** Applies to `brain`, `carrier` and `module` (coordinator, 2026-12-22). The gate is in [`LOON.md`](../../LOON.md).
+>
+> **Superseded by [nogn](../nogn/SPEC.md); kept for reference.** nogn is the brain (Cam's decision of 2026-12-18, recorded in [`nerv/SPEC.md`](../nerv/SPEC.md)). Don't delete this folder: kore reuses its power tree, and the footprints and scripts it shares with `limb-controller/` are still needed.
+>
 > **Unrouted. Do not order.** None of the boards in this folder is finished. KiCad 10.0.9 with zones refilled, 2026-12-22:
 >
 > | board | unconnected | shorts | clearance errors |
@@ -9,6 +13,8 @@
 > | `carrier.kicad_pcb` | 62 | 0 | 0 |
 >
 > The brain shorts include VDD_VDENC_S0 to GND at C192 and GND to VCCA_3V3_S0 at C269. The module shorts include NLDO_EN to GND near (16.0, 51.5).
+>
+> **The 12 V input clamp is in backwards.** `D1` (SMBJ15A) on `brain` and `carrier` has pad 1, the cathode, on `GND` and pad 2 on `12V`. It would conduct as soon as 12 V is connected and hold the supply at about 0.6 V. `gen_brain.py` writes it that way. Fix in any copy: pad 1 to `12V`, pad 2 to `GND`. KiCad's checks can't see it, because `Device:D_TVS` is a two-way symbol.
 
 > **Updated 2026-12-22: one [nerv](../nerv/SPEC.md) per robot.** This plan had five limb controllers and a power spine.
 > One nerv replaces all six: four actuator ports (`J11`-`J14`: two arms, two legs), a neck port (`J15`), and power entry
@@ -20,7 +26,7 @@ DDR included (where it can't yet, we fix the router).
 | board | qty per robot | job |
 |---|---|---|
 | **[nerv](../nerv/SPEC.md)** | 1 | pack in, hardware stop, 48 V out and one CAN bus for each of 2 arms, 2 legs and the neck, reflexes |
-| **brain** | 1 | H7 realtime core (S0) + Rockchip Linux (S1) + NPU (perception). `nerv/SPEC.md` names [nogn](../nogn/SPEC.md) as the brain, so this board's role is open |
+| **brain** | 1 | H7 realtime core (S0) + Rockchip Linux (S1) + NPU (perception). Superseded: [nogn](../nogn/SPEC.md) is the brain |
 
 Sized backward from the k1 stack (`ipse/docs/k1-stack.md`): perception is ~50 GOPS (an NPU covers it),
 S0 is a ~530k-weight MLP (an MCU covers it in int8), and **S1's phyz rollouts are the biggest load**
@@ -90,7 +96,9 @@ Code: `ipse` branch `claude/brain-bench`, `crates/ipse-sim/examples/brain_bench.
 
 - **Motor bus rate (new with nerv).** nerv runs each limb on one classic CAN bus at 1 Mbit/s. A command and a reply per motor
   take 0.26-0.32 ms, so 1 kHz fits 3 motors, and a 6-motor leg gets about 520-640 Hz (calculated). The 1 kHz target in
-  "What makes it awesome" needs CAN-FD to the motors (nerv's CAN chips support it; the motors are unchecked), more buses, or a lower rate.
+  "What makes it awesome" isn't met. **500 Hz or more is accepted for the first build** (2026-12-22): in operation control mode, the default at
+  power-up (RobStride RS04 manual 4.3.1), each motor closes its own position, velocity and torque loop. The walking policy runs at 50 Hz, with
+  200 Hz as the target (`ipse/docs/k1-stack.md`). Legs that also carry waist motors (below) are not accepted yet.
 - **Waist motors (new with nerv).** nerv has no waist port. The full body has 3 waist motors and the mini has 1. They have to
   share a leg or arm bus, which slows that bus further (9 motors: about 350-420 Hz) and shares its 10 A port.
 - **Port and input current (new with nerv).** Each port is 10 A continuous, 20 A for 200 ms; the input is 30 A continuous
@@ -111,6 +119,8 @@ name in a datasheet table or a KiCad symbol; nothing is typed per pin.
 **References** (`reference/`): Radxa ROCK 5C v1.1 schematic, RK806-1, RK860, Rayson LPDDR4X
 (JEDEC 200-ball map), Zetta eMMC. The ball list also draws on the RK3588S datasheet Rev 1.6,
 which is not kept in this repository.
+
+**Copying the power tree?** Don't copy the 12 V input clamp `D1` as drawn: it is backwards (see the notice at the top).
 
 | block | choice | why |
 |---|---|---|

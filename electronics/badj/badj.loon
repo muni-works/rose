@@ -182,6 +182,6 @@
 [EcadPlaceBack "C16" 14.00 16.50 0.0]
 [EcadPlaceBack "C17" 44.50 18.50 0.0]
 
-;; Silkscreen window that moves with the panel. The board-wide art (BADJ_SILK_ART) still lives only in
-;; badj.kicad_pcb: as an EcadArt its bounding box pushes the H1-H4 and J1 labels off the silkscreen.
+;; Silkscreen window that moves with the panel. The board-wide art (badj:BADJ_SILK_ART) is
+;; still placed only in badj.kicad_pcb: as an EcadArt its bounding box pushes the H1-H4 and J1 labels off the silkscreen.
 [EcadArt "ART1" "badj:EPD_WINDOW" [+ epd-x 29.6] [+ epd-y 14.6] 0.0]
