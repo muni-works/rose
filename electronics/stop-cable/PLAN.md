@@ -4,6 +4,10 @@
 
 For a person standing at least 1.5 m from the robot, only with the robot attached to the overhead support. Pressing it turns the motors off at once and **the robot drops into the support.**
 
+**This is the stop for all first runs of the mini** (coordinator, through nerv, 2026-12-22). klik comes off, and with it nerv's plug `J7` and its extra stop input. `J4` and its pins stay as they are.
+- **As long as this is the only stop, the robot stays in its support.** Before it walks without the support it needs a stop on its back, a wireless one, or both. Cam chooses then; nothing is planned yet.
+- **The press test is part of every start:** both contacts, checked one by one. nerv reads each contact itself and refuses to arm if one is missing.
+
 ## How it works
 One latching button with two separate normally-closed contacts, four wires, 5 V, about 2 mA. No chip or firmware anywhere in the button, box, cable or protection board.
 
