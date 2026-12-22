@@ -59,6 +59,37 @@ It only counts when all of this holds, otherwise the row stays over and says why
 
 `otherwise` is the highest voltage on the net in every other fault. The parts have to take that, and the voltage in normal use. The rows stay listed, and the summary counts them.
 
+### Zeners that conduct on purpose
+
+A Zener that holds a rail or passes a level on sits above its lowest Zener voltage all the time. Without an entry it's over. With one it gets its own result, `CONDUCTS`, once someone else has signed:
+
+```json
+"conducts": [{
+  "ref": "D71", "limitedBy": ["R1151", "R1152"],
+  "mA": { "normal": 5.2, "shorted": 10.4 },
+  "hottest": 85,
+  "why": "holds the 10 V rail",
+  "signed": { "by": "loon-sot", "print": "0123456789ab" }
+}]
+```
+
+- **`limitedBy`** names the resistors that hold its current down, at least one of them on the Zener itself. `shorted` is the current with the worst one of them shorted. The check doesn't work out either current: whoever signs reads them.
+- **`hottest`** is the hottest board temperature there. The check works out the heat at the highest Zener voltage and compares it with what the sheet allows at that temperature **on a normal board**, not with the leads held at 75 °C.
+- **The voltage on its net has to be written at the Zener's highest or above.** That's the sheet's figure at 25 °C. A warm Zener over about 6 V sits higher still.
+- **`signed`** is left out until someone other than the board's owner signs. The check prints the `print` to sign. It stands for the entry, the values, footprints and nets of the Zener and its resistors, and the voltages on those nets. **Change any of them and it fails again.**
+
+### Chips that float
+
+A chip's limits normally count from ground. One whose own ground pin rides on a moving net, such as a comparator on the bus, looks far over that way. An entry makes them count from that pin:
+
+```json
+"floats": { "U73": { "from": "V-", "why": "5 V supply of the fast trip, rides on the bus" } }
+```
+
+- **`from`** is the chip's own ground pin: `V-`, `VEE`, `VSS` or `GND`. It has to be on one net, and that net can't be ground.
+- **Every other net on the chip needs its difference to that pin in `between`,** a pin on ground too. Without it the pin isn't checked.
+- Inputs are compared with the chip's supply as well, where the rating has that limit. **It doesn't check inputs that go below the chip's own ground pin.**
+
 ## The ratings
 
 [`ratings.ts`](ratings.ts) holds them, each with the maker's document and revision. Add a part only with the sheet open. A shop page isn't enough.
@@ -70,7 +101,7 @@ It only counts when all of this holds, otherwise the row stays over and says why
 | Polymer or electrolytic capacitor | the rating in its value | the same |
 | Connector | 80 % of its rating, contact to ground | the same |
 | Clamp | its standoff voltage | not compared, because it's meant to conduct |
-| Zener | the voltage its leakage is given at, or up to its lowest Zener voltage with a note in `leaks` | not compared |
+| Zener | the voltage its leakage is given at, or up to its lowest Zener voltage with a note in `leaks`, or above it with a signed entry in `conducts` | not compared |
 
 A Zener's sheet gives its leakage at one low voltage only, 2 V for a 5.1 V type. Between that and its lowest Zener voltage nobody promises how much it draws, only that it's less than the current the Zener voltage is measured at. So the owner writes what happens if it draws that much: `"leaks": { "D94": "latch 2 loses its supply and stops" }`.
 
@@ -84,12 +115,13 @@ A capacitor's rating is read from its value in the Loon, such as `22u 25V X5R`. 
 | Not checked | No rating, no voltage, two live nets without a written difference, a rating whose pin names don't match the part, or nothing connected to measure to |
 | Over 80 % in a short fault | A ceramic capacitor between 80 and 100 % of its rating, only in a fault of at most 1 s signed by the owner. Allowed, but always listed |
 | Dead chip | Over, but only when that chip is dead anyway, signed by someone else. Always listed and counted |
+| Conducts | A Zener that conducts on purpose, cool enough and signed by someone else. Always listed and counted |
 | Within by the draft only | Within, but nobody has signed the voltages |
 | Within | Within, by the owner's voltages and the maker's sheet |
 
 **No part disappears.** Each one gets a result, or is counted: parts of a kind it doesn't look at by kind, low-voltage chip pins without a rating by number, and parts with only ground connected by name.
 
-Exit code 0: everything it looks at is within, over 80 % only in a short fault, or signed as damage after a dead chip. 1: something isn't. 64: nothing was checked, which isn't a pass. `--json` lists the parts that are within, too.
+Exit code 0: everything it looks at is within, over 80 % only in a short fault, signed as damage after a dead chip, or signed as a Zener that conducts on purpose. 1: something isn't. 64: nothing was checked, which isn't a pass. `--json` lists the parts that are within, too.
 
 **What it doesn't cover:**
 - resistors, coils, fuses, crystals and test points. It prints how many
