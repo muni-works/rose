@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { check, checkFab, origin, readBoard, readDrill, readGerber, type Trace, type Via, type Zone } from "./copper.ts";
+import { check, checkFab, onlyOnBoard, origin, readBoard, readDrill, readGerber, type Trace, type Via, type Zone } from "./copper.ts";
 
 const board = (items: string) => readBoard(`(kicad_pcb (layers (0 "F.Cu" signal) (4 "In1.Cu" signal) (2 "B.Cu" signal)) (net 0 "") (net 1 "GND") (net 2 "VBUS (48V)")
   (footprint "R" (layer "F.Cu") (at 5 5 90) (property "Reference" "R1" (at 0 0))) ${items})`);
@@ -85,3 +85,12 @@ test("another outline, net or priority is changed; one without copper is unfille
 });
 test("a self-crossing order of the same corners isn't the same outline", () =>
   assert.deepEqual(areas([area()], ZONE({ points: [[0, 0], [10, 5], [10, 0], [0, 5]] })), ["changed another outline: 0,0 to 10,5"]));
+
+test("an area that's only on the board is found, also beside one of the same net", () => {
+  const extra = (zones: Zone[], items: string) => onlyOnBoard(zones, board(items)).map((z) => `${z.net} ${z.layer}`);
+  const small = ZONE({ points: [[1, 1], [2, 1], [2, 2]] });
+  assert.deepEqual(extra([], ZONE()), ["GND FCu"]);
+  assert.deepEqual(extra([area()], ZONE() + small), ["GND FCu"]);
+  assert.deepEqual(extra([area()], ZONE()), []);
+  assert.deepEqual(extra([area()], small), [], "it replaces the Loon's area, which is reported as changed");
+});

@@ -6,7 +6,7 @@ Checks that every via, trace and copper area laid by hand in the Loon is in the 
 
 ```
 vcad export board.loon board.vcad --no-cache
-node shared/copper-check/copper.ts board.vcad board.kicad_pcb [--fab DIR] [--json]
+node shared/copper-check/copper.ts board.vcad board.kicad_pcb [--fab DIR] [--signal NET]... [--finished] [--json]
 node --test shared/copper-check/copper.test.ts
 ```
 
@@ -20,11 +20,14 @@ Needs Node 22.18 or later. It has no dependencies. `--fab` takes the folder with
 | missing | Not there |
 | not filled | The area's outline is right, but there's no copper in it. Refill the board and save it |
 
-Exit code 0: everything is kept. 1: something isn't, or the fab files lack a via or trace. 64: nothing could be compared, which isn't a pass.
+Exit code 0: everything is kept. 1: something isn't, an area is only on the board, or the fab files lack a via or trace. 64: nothing could be compared, which isn't a pass.
 
 **If it says parts are elsewhere, the board was made from another Loon.** The missing copper then says the board is out of date, not that the router deleted it.
 
-**It also lists areas that are on the board but not in the Loon.** They don't fail the check, but a board made again from the Loon won't have them.
+**An area that's on the board but not in the Loon fails too**, because a board made again from the Loon won't have it.
+
+- `--signal NET` allows it for a net that carries no power. Say why in the fab README.
+- `--finished` only lists such areas. It's for boards finished before 2026-12-22, until they're redone.
 
 **What it doesn't check**
 

@@ -3,7 +3,7 @@
 // while the net stays connected.
 //
 //   vcad export board.loon board.vcad --no-cache
-//   node shared/copper-check/copper.ts board.vcad board.kicad_pcb [--fab DIR] [--json]
+//   node shared/copper-check/copper.ts board.vcad board.kicad_pcb [--fab DIR] [--signal NET]... [--finished] [--json]
 //
 // Exit 0: all there. 1: something is missing, shortened or changed. 64: nothing could be compared.
 import { readFileSync, readdirSync } from "node:fs";
@@ -148,6 +148,13 @@ const judgeZone = (z: Zone, board: Copper): [Status, string] => {
   return near.length ? ["changed", `another outline: ${near.map((b) => extent(b.outline)).join("; ")}`] : ["missing", "no area there"];
 };
 
+/** The board's areas that aren't in the Loon. One that stands in for a changed area of the Loon is reported there. */
+export const onlyOnBoard = (loon: Zone[], board: Copper) => {
+  const alike = (a: Zone, b: Zone) => a.layer === b.layer && a.net === b.net;
+  const lost = loon.filter((z) => !board.zones.some((b) => alike(z, b) && sameOutline(z.outline, b.outline)));
+  return board.zones.filter((b) => !loon.some((z) => z.layer === b.layer && sameOutline(z.outline, b.outline)) && !lost.some((z) => alike(z, b) && overlap(z.outline, b.outline)));
+};
+
 /** The same via or trace written twice in the Loon counts once. */
 const once = <T,>(items: T[], key: (t: T) => string) => [...new Map(items.map((i) => [key(i), i])).values()];
 
@@ -223,11 +230,13 @@ export const checkFab = (board: Copper, holes: Hole[], strokes: Stroke[]) => ({
 
 const main = (argv: string[]) => {
   const fab = argv.find((_, i) => argv[i - 1] === "--fab");
-  const [loonFile, boardFile] = argv.filter((a, i) => !a.startsWith("--") && argv[i - 1] !== "--fab");
-  const unknown = argv.filter((a) => a.startsWith("--") && !["--fab", "--json"].includes(a));
-  if (!loonFile || !boardFile || unknown.length || (argv.includes("--fab") && !fab)) {
-    if (unknown.length) console.error(`${unknown.join(", ")}: no such option`);
-    console.error("usage: node copper.ts board.vcad board.kicad_pcb [--fab DIR] [--json]");
+  const signal = argv.filter((_, i) => argv[i - 1] === "--signal");
+  const finished = argv.includes("--finished");
+  const [loonFile, boardFile] = argv.filter((a, i) => !a.startsWith("--") && !["--fab", "--signal"].includes(argv[i - 1]));
+  const unknown = argv.filter((a, i) => a.startsWith("--") && !["--fab", "--signal", "--finished", "--json"].includes(a) || (["--fab", "--signal"].includes(a) && (argv[i + 1] ?? "--").startsWith("--")));
+  if (!loonFile || !boardFile || unknown.length) {
+    if (unknown.length) console.error(`${unknown.join(", ")}: no such option, or nothing after it`);
+    console.error("usage: node copper.ts board.vcad board.kicad_pcb [--fab DIR] [--signal NET]... [--finished] [--json]");
     return 64;
   }
   const loon = JSON.parse(readFileSync(loonFile, "utf8")).pcb;
@@ -249,9 +258,10 @@ const main = (argv: string[]) => {
   const holes = drills.flatMap(readDrill);
   const from = origin(board.vias, holes);
   const lost = fab ? checkFab(board, holes.map((h) => ({ ...h, ...shift(h, from) })), layers.map((s) => ({ ...s, start: shift(s.start, from), end: shift(s.end, from) }))) : undefined;
-  const extra = board.zones.filter((b) => !hand.zones.some((z: Zone) => z.layer === b.layer && z.net === b.net && overlap(z.outline, b.outline)));
+  const extra = onlyOnBoard(hand.zones, board);
+  const power = finished ? [] : extra.filter((z) => !signal.includes(z.net));
   const bad = rows.filter((r) => r.status !== "kept");
-  if (argv.includes("--json")) console.log(JSON.stringify({ rows, moved, extra, lost }, null, 1));
+  if (argv.includes("--json")) console.log(JSON.stringify({ rows, moved, extra, power, lost }, null, 1));
   else {
     for (const r of bad) console.log(`${r.status.toUpperCase().padEnd(10)}${r.kind.padEnd(6)}${r.net.padEnd(16)} ${r.at}  ${r.why}`);
     console.log("\nnet              vias kept   traces kept   areas kept");
@@ -266,12 +276,13 @@ const main = (argv: string[]) => {
       const of = (s: Status) => rows.filter((r) => r.kind === kind && r.status === s).length;
       console.log(`${kind}s laid by hand: ${rows.filter((r) => r.kind === kind).length}. kept ${of("kept")}, changed ${of("changed")}, shortened ${of("shortened")}, missing ${of("missing")}${kind === "area" ? `, not filled ${of("unfilled")}` : ""}`);
     }
-    if (extra.length) console.log(`Areas on the board that aren't in the Loon: ${extra.length} (${[...new Set(extra.map((z) => z.net))].sort().join(", ")}). A board made again from the Loon won't have them`);
+    for (const z of power) console.log(`ONLY ON THE BOARD  ${z.net.padEnd(16)} ${extent(z.outline)} ${z.layer}`);
+    if (extra.length) console.log(`Areas only on the board, not in the Loon: ${extra.length}, on ${[...new Set(extra.map((z) => z.net))].sort().join(", ")}. ${power.length ? `${power.length} fail: draw them in the Loon` : `Listed only (${finished ? "--finished" : "all given with --signal"})`}`);
     console.log(`Parts of the Loon that are elsewhere on the board or not on it: ${moved.length} of ${loon.footprints.length}${moved.length ? ". The board wasn't made from this Loon" : ""}`);
     if (lost) console.log(`Fab files: ${lost.vias.length} of the board's ${board.vias.length} vias missing, ${lost.traces.length} of its ${board.traces.length} traces missing (their origin is ${show(from)} on the board)`);
     console.log(`Not covered: how much of each area is really filled, areas in the fab files, keepouts (${loon.keepouts?.length ?? 0} in the Loon), ${board.arcs} curved traces${fab ? "" : ", the fab files (no --fab)"}`);
   }
-  return bad.length || lost?.vias.length || lost?.traces.length ? 1 : 0;
+  return bad.length || power.length || lost?.vias.length || lost?.traces.length ? 1 : 0;
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = main(process.argv.slice(2));
