@@ -200,7 +200,7 @@ Draft shop records: `shop/hart-*.yaml` (not in muni-shop; not validated against 
 - **"USB-C makes the battery last longer. It hardly charges while the head is working."**
 - **"An empty head can't be started from USB-C. Put it on the neck."**
 - **Swapping the head pack, by a trained person** (planned; nothing built, steps 1 and 8 don't exist yet, and neither do the pack's holder, the hook for the neck wires and the flat cable; how the base comes off was checked by skul on the exported files, not on a print):
-  1. **Switch the pack off while the head is still on the robot** (proposed by nogn, the order of the electronics not agreed yet).
+  1. **Switch the pack off while the head is still on the robot** (agreed with nogn, not built; nerv still has to say whether it can cut only the head's supply).
      - The robot sits or is on its support, arms hanging. Unplug USB-C.
      - Choose "battery swap" on the head or in the app. The robot cuts the neck's supply, the head shuts down on its pack, and the pack switches itself off, about 30 seconds after it accepts at the latest. Check that the head is dark.
      - Lifted the head without this? It runs on. Put it back on the neck and choose it there. If that doesn't work: "If the head won't switch off", below.
