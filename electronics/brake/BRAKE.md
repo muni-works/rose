@@ -5,11 +5,13 @@
 The board turns what the motors push back into heat. It decides by itself from the bus voltage, without firmware, without the pack and without nerv.
 
 ```
-BRK_BUS --+-- resistor A --- choke --- switch AX --- switch AY --- shunt --- GND
-          +-- resistor B --- choke --- switch BX --- switch BY --- shunt --- GND
+BRK_BUS --+-- switch AX --- resistor A --- choke --- switch AY --- shunt --- GND
+          +-- switch BX --- resistor B --- choke --- switch BY --- shunt --- GND
 ```
 
 **Each of the four switches has its own supply, divider, 5 V reference and comparator.** A resistor carries current only while both of its switches say "too high". One part stuck on can't hold a channel on, and one part stuck off costs one channel. U20 only tests and reports.
+
+**X sits on the plus side.** With both switches off, nothing feeds the resistor or its wires except 94k. X stays on for about 2 ms after its last "too high", so it's on all through a fall and only Y switches fast.
 
 ## Numbers
 
@@ -19,24 +21,23 @@ BRK_BUS --+-- resistor A --- choke --- switch AX --- switch AY --- shunt --- GND
 | Switches off | 52.6 V | 52.1 to 53.1 V |
 | Above the full pack (50.4 V) | 2.2 V | 1.7 V |
 | Reaction from rest | | 15 us (limit 20) |
-| 750 W, both channels: bus / motor ports | 54.6 / 55.4 V | |
-| 1,000 W, one channel dead: bus / ports | 54.8 / 55.6 V | |
+| 750 W, both channels: bus / motor ports | 54.6 / 55.3 V | |
+| 1,000 W, one channel dead: bus / ports | 54.7 / 55.4 V | 54.5 / 55.3 V with the hottest resistor |
 | Channel current | 23 A | 25.3 A |
-| Own consumption at 50 V | 2.8 mA | |
-| Lowest bus for full gate voltage while switching at 46 kHz | | 26 V |
-| Capacitors from 50 to 10 V with everything off | 2 min with two, 4 min with four | |
+| Own consumption at 50 V | 2.9 mA | |
+| Lowest bus for full gate voltage while switching at 61 kHz | | 29 V |
+| Four capacitors from 50 to 10 V with everything off | 3.5 min, to 5 V 5 min | |
 
 **Peaks of a few microseconds.** nerv accepts at most 57 V at the ports. Highest of 50 random sets per run, up to three runs, at most 60 nH from the board to each capacitor. "Old" is end of life. At -10 C the resistance is 3.6 times the one at 20 C (Rubycon), old and cold 7.3 times.
 
 | Ports, highest | Two capacitors | Four capacitors |
 |---|---|---|
-| new, 20 C | 55.2 V | |
+| new, 20 C | 55.1 V | |
 | new, -10 C | 55.7 V | |
-| old, -10 C | **56.7 V** | 55.6 V |
-| one open, new, -10 C | **56.9 V** | |
-| one open, old, -10 C | **58.7 V, over the limit** | 56.0 V |
+| old, -10 C | 56.6 V | **55.5 V** |
+| one open, old, -10 C | **58.4 V, over the limit** | **55.9 V** |
 
-**So the board takes four (J8 to J11).** That leaves 1.0 V in the worst row, two capacitors leave nothing. Two may stay off only if multisim shows clear room and nerv agrees. The model is simple, multisim has to confirm it.
+**So the board takes four (J8 to J11).** That leaves 1.1 V in the worst row. nerv and the coordinator have ruled out two. Each switch then runs at up to 24 kHz. The model is simple, multisim has to confirm it.
 
 Already used up: wires at most 60 instead of 100 nH, weaker extra hysteresis. Without gain: twice the ceramics (nothing), switching earlier (0.07 V, nerv's lower limit), no hold-off after switching off (0.9 V, but too hot for the switches at 100 kHz).
 
@@ -54,7 +55,7 @@ Per channel two **TT WDBR1/2-4R7KLW** in parallel: 2.35 ohm +-10 %, plates of 32
 | Sitting down | at most 0.4 J comes back per sit after the losses, 2.6 J with half the winding loss and no gear loss (rose, simulated). **Worst case without any losses: 44 J.** Plate +7 K per sit, rail +10 K after 23 sits in a row without cooling |
 | **Plate loose, no contact to the rail** | see "Heat around the plates" |
 
-The film side is live at 50 V. For the mounting (rose):
+The film side is live only during a fall. For the mounting (rose):
 
 - fixed cover that can't be pushed onto the plate, about 20 mm to the chest's skin
 - **M2 screws must not stick out on the inside:** the rail is 3.2 mm thick, and the pack's plug sits about 1 mm behind it
@@ -62,18 +63,34 @@ The film side is live at 50 V. For the mounting (rose):
 - rose mills one flat spot for all four plates (TT: flat within 0.05 mm, finish below 6.3 um) and puts a countersunk screw through from the inside, nut outside
 - TT names M2 and 0.6 Nm only as a typical figure. By rose's sum that is too much for an 8.8 screw. Open
 
+## A resistor touching ground
+
+Before, this meant 1.1 kW without end beside the battery: rail +11 K per second. Three layers now, in this order:
+
+1. **Wires that can't get there:** short, insulated twice, fixed at both ends. Checked at every assembly.
+2. **Switch X ends it by itself.** At rest a touch only draws 0.6 mA. During a fall it draws brake current until the bus is below the threshold and 2 ms are over, about 2 J. No program, nothing from nerv.
+3. **If X is stuck on as well (second failure):** a light in U37/U57 is on only while a resistor carries voltage. After about 0.5 s (0.38 to 0.60) U21 pulls `BRK_CUT` low, and nerv stops both latches. No program. The longest fall is 0.23 s. **Rail +7 K** until nerv is off. X stuck on alone is harmless, and U20 sees it all the time.
+
+| Way | Ends 1.1 kW after | Cost |
+|---|---|---|
+| **X on the plus side (chosen)** | 2 ms | per channel one TO-263 and 10 small parts, about 15 x 20 mm. 62 W in X during a fall |
+| Y on the plus side | the same | Y switches fast. A P-channel is too slow for that, an N-channel needs a floating supply |
+| Fuse | up to about 10 s (8 A slow, IEC curve from memory), rail +110 K | it sees the same 21 A in a fall as in the fault and can only tell them apart by time. It ages, and an open one costs the channel |
+| Thermal cut-off on the plate | seconds to minutes | small ones don't break 50 V DC at 21 A, as far as I know. No sheet checked |
+
+**X (IRF5210S, 100 V, 60 mohm):** 14 J in the longest fall. Its chip gets to about 120 C from 50 C (tab +26 K, estimated from 1.4 g of copper, plus 46 K from IR's 0.75 K/W). Allowed 150.
+
 ## Heat around the plates
 
 | Case | Plate | Film, for a moment | Rail |
 |---|---|---|---|
 | 5 falls in a row, plates tight | about rail temperature between falls | about +200 K | 58.5 C from 50 C |
-| 5 falls in a row, one plate loose | **about 180 C** | **about 380 C** (TT's limit: 450) | no hotter than above: the loose plate keeps 425 J to itself, all of it would be +4 K |
-| **`A_D` or `B_D` touches ground** | rises without end | up to the film's end | **+11 K per second: over 60 C after 0.9 s, +100 K after 9 s** |
+| 5 falls in a row, one plate loose | **about 180 C** | **about 380 C** (TT's limit: 450) | no hotter than above: all of the plate's 425 J would be +4 K |
 
-- **Loose plate:** the rail and the pack behind it stay cool. Danger is only on the outside, where the plate can touch the cover, its wires or the chest's skin. Nothing there may be ordinary printed plastic. rose names the materials. **Open until then.**
-- **The electronics notice it:** each plate has its own sensor on its steel edge, two per channel in parallel, so the hotter one decides. 30 s after a fall a tight plate is back at the rail's temperature, a loose one is still 11 to 22 K above it. U20 then reports the channel as failed. Above 120 C it reports "hot" at once. Contact with grease is assumed at 0.5 K/W, for the bench.
-- **Locked screws and a hand check stay.**
-- **`A_D` to ground is the worse case,** and nothing here ends it. nerv's ports share the 21 A, and each one's slow limit starts only at about 15 A. **U20 sees it:** drain low for more than 0.3 s, longer than any fall, or drain low without current in the shunt. It sends 8 % on `BRK_STAT`, and nerv has to take away the 48 V at once. **nerv has to agree.**
+- **What is near (rose, 2026-12-22):** the chest's skin, printed plastic, 18 to 30 mm away: **it can burn.** The pack's plug, plastic, 1 mm behind the rail, sees at most 60 C. Shoulder motor 6 mm above. rose plans a cover of 0.5 mm steel with mica or ceramic inside, 5 mm in front of the plates, 12 mm free to the skin, cables at least 15 mm away.
+- **A loose plate blocks the next start.** Each plate has its own sensor on its steel edge, two per channel in parallel. 30 s after a fall a tight plate is back at the rail's temperature, a loose one still 11 to 22 K above it. The pair then reads about half of that. U20 compares with its own reading before the fall, so the parts' tolerances (up to 3 K) mostly cancel.
+- **Hot is reported at a reading of 90 C.** One plate at 120 C beside a cool one reads 90 to 113 C.
+- Locked screws and a hand check stay.
 
 ## Capacitors
 
@@ -93,15 +110,15 @@ CSD19532Q5B, 100 V. While braking 5.5 W conduction plus up to 3.6 W switching at
 
 | Short | Current | Over after |
 |---|---|---|
+| at the pads, choke down to 0.2 uH | 312 A | 1.3 us |
 | at the pads, choke down to 0.33 uH | 234 A | 1.6 us |
-| at the pads, choke at 0.7 uH | 158 A | 2.1 us |
-| at the far end of 20 cm of wire | 111 A | 2.3 us |
-| at the pads, without the choke | 1,400 A | |
+| at the far end of 20 cm of wire | 124 A | 2.6 us |
+| at the pads, without the choke | 1,500 A | |
 
 - TI allows 400 A pulsed. What flows is about 0.02 A2s and warms neither copper nor wires noticeably. The choke then returns about 8 mJ through D35/D38.
-- **The board depends on the choke, and it isn't chosen.** Without it 1,400 A flow, far over the switch's 400. No part before the maker's curve up to 240 A is in hand. It must keep 0.33 uH at 240 A and be at most 6 mm high. Coilcraft's sheet can't be downloaded automatically.
+- **The board depends on the choke, and it isn't chosen.** Without it 1,500 A flow, far over the switch's 400. No part before the maker's curve up to 310 A is in hand. It must keep 0.2 uH at 310 A and be at most 6 mm high. Coilcraft's sheet can't be downloaded automatically.
 - **Normal switching doesn't trip it:** with a shunt of 5 nH 71 mV arrive behind the filter, it trips at 79 to 86. Distributors give 0.5 to 5 nH for the WSK series, Vishay's own sheet is missing. **To be measured on the bench before the first run.**
-- The latch can only hold from about 6 V of supply up (D39), because TI promises the comparator's output from 3.3 V only.
+- The latch can only hold from about 8 to 9.5 V of supply up (D39), because TI promises the comparator's output from 3.3 V only.
 
 ## Self-test
 
@@ -109,21 +126,24 @@ nerv pulses `BRK_TEST` with the motors off, at most every 2 s. U20 can only pull
 
 | Step | Must see | Otherwise |
 |---|---|---|
-| 1. At rest | drain at the bus, middle at 0 V | drain 8 % below the bus: resistor or wires open. Middle at the bus: X stuck on |
-| 2. X alone | middle rises to about 9 V, no current | no rise: **X stuck off**. Current: Y stuck on |
-| In step 4 too | the point between the two freewheel diodes near half the bus | at 0 V or at the bus: one diode shorted |
-| 3. Y alone | drain stays at the bus, no current | X stuck on |
-| 4. X and Y | current that fits 2.35 ohm at the bus voltage just read | none: **Y stuck off**. Half: **one of the two parallel resistors open** |
-| 5. After step 4 | bus sags as it should | further than it should: a capacitor or its wire open. With four, one missing is a third more, and that is less than the spread of the parts: compare with the value stored at the first start |
+| 1. At rest, all the time | both ends of the resistor at about 0.8 of the bus | plus end at the bus: **X stuck on.** Both at 0: ground touched or **Y stuck on.** Only the plus end at 0: resistor or wires open |
+| 2. X alone | both ends rise to the bus, no current | no rise: **X stuck off** |
+| 3. Y alone | both ends fall to 0, only 0.6 mA | no fall: **Y stuck off** |
+| 4. X and Y | current that fits 2.35 ohm at the bus voltage just read | half: **one of the two parallel resistors open** |
+| In step 4 too | point between the freewheel diodes near half the bus, `LIVE` high | at 0 V or at the bus: one diode shorted. `LIVE` low: the cut-off is blind |
+| Right after step 4 | drain back at the bus | jump of 0.3 to 0.45 V at U20's pin for about 2 us: **a freewheel diode is open** |
+| 5. After step 4 | bus sags as it should | compare with the value stored at the first start: a capacitor or its wire open |
+| 6. Cut-off | U20 fills C18, `BRK_CUT` goes low, nerv sees both latches stop | no arming |
 
-**2.35 against 4.7 ohm is told apart with all tolerances added up,** +-10 %, resistor at -20 to +105 C: at least 0.68 mV per volt of bus against at most 0.52, both at 50 V and at 24 V. The converter's error is assumed (4 steps), because the firmware doesn't exist yet.
+**2.35 against 4.7 ohm is told apart with all tolerances added up,** +-10 %, resistor at -20 to +105 C: at least 0.65 mV per volt of bus against at most 0.53, both at 50 V and at 24 V. The converter's error is assumed (4 steps), because the firmware doesn't exist yet.
 
 Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 
 | Signal | |
 |---|---|
 | `BRK_OK` | 10 kHz square, 0 to 2.85 V, while U20 runs. Goes on with one failed channel |
-| `BRK_STAT` | 250 Hz, on-time: 20 % testing, 35 % both good, 50 % A failed, 65 % B failed, 80 % both failed or an open ground, 90 % resistor hot, **8 % resistor live with its switches off: take away the 48 V at once** |
+| `BRK_STAT` | 250 Hz, on-time: 20 % testing, 35 % both good, 50 % A failed, 65 % B failed, 80 % both failed or an open ground, 90 % resistor hot, **8 % X stuck on or ground touched: nerv switches the ports off (agreed: 5 to 12 %, twice in a row)** |
+| `BRK_CUT` | J2 pin 5, open drain, low = stop both latches. Pulled up by nerv |
 
 ## What one failure does
 
@@ -140,8 +160,11 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 | 12 V regulator shorted | 15 V Zener holds, the block goes on | not found |
 | Monitor or its supply dead | braking goes on, `BRK_OK` stops, nerv doesn't arm | `BRK_OK` |
 | **U20 gone wild on every pin** | test lines: at most 27 W per channel. Shutdown nets: 1M lets it reach 0.2 V there, off is certain from 2.0 V only | `BRK_STAT` |
-| **NTC wire touches the live film** | 100k and a diode into the clamped 2.85 V: 3.8 V at U20 at most, 1 mA. J7's contacts see 56 V and are rated 50 V. **Accepted by nerv for this one fault** if U20 notices it, the wire is insulated twice and audit agrees | **firmware rule:** a reading near full scale is a fault and never "cold". That channel counts as failed |
-| **`A_D` or `B_D` touches ground** | goes past both switches: 21 A, 1.1 kW without end, rail +11 K per second. Distance and double insulation come first | U20, 8 % on `BRK_STAT`. nerv has to cut the 48 V |
+| **A sensor wire touches the film** | signal wire: 100k and a diode, 3.8 V at U20 at most. Ground wire: 22k, 2.5 mA, at most 16 mW per sensor (audit). Only live during a fall. Plug: JST PH, 100 V from memory | **firmware rule:** a reading near full scale is a fault and never "cold". That channel counts as failed |
+| **A resistor or its wire touches ground** | X ends it after 2 ms, see above | U20, at rest |
+| **The plus wire behind X touches ground** | at rest nothing. In a fall X shorts the bus through itself and dies, nerv's ports switch off. The motors can't push the voltage up then | U20, at rest: no arming |
+| One freewheel diode open | 0.4 mJ per switching go into Y instead, 1.3 J in a fall at 15 kHz, 2.7 J at 30 kHz. TI allows 274 mJ in one pulse | self-test, after step 4 |
+| Cut-off trips wrongly | robot falls. Needs a stuck light, or U21 or Q1 failed | nerv, before arming |
 | Test amplifiers' supply gone | both channels lose their test reading at once | self-test: both failed |
 | Ground of J1 open | before arming 0.27 V across R16. While running, D2 and D3 carry the current through J2, **for one event.** S5BC: 100 A for 8.3 ms, 1.15 V at 5 A (Diodes DS16007) | U20, before arming |
 | **Plus of J1 open while running** | the board lives on its capacitors, nothing brakes | **firmware rule:** bus and `BRK_S1`/`BRK_S2` more than 2 V apart for 50 ms while a port is on, then `BRK_OK` stops |
@@ -150,20 +173,20 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 
 ## For the layout
 
-- `A_D`, `B_D`, their wires and the resistors: away from ground copper and from the capacitor wires, insulated twice.
+- **Height 8 mm.** 122 mm of pack is accepted. rose has more room at x -38 to 22 (about 10 mm at 124), so chokes, X and plugs go there, nothing below z 215.
+- Both wires of each resistor: away from ground copper, insulated twice, fixed at both ends.
 - Minus of U35, U36, U55, U56: straight from the shunt, not from the plane.
 - NTC insulated against the film.
 
 ## Open
 
-1. multisim: peaks, chatter, hard short, bus arriving at once. My model is simple.
-2. The choke's sheet, the WSK2512's inductance (bench), and the 4.7 uF 100 V ceramics (assumed 5 to 10 uF for all four strings together).
-3. The short-circuit switch-off itself isn't covered by the self-test.
-4. TLV1805's own hysteresis is 14 mV typical without limits. 0 to 28 mV is assumed.
-5. rose: second place for two capacitors, materials near the plates, sensors on the plates.
-   Drawn with tolerances (PR #192): the first capacitor place and the resistor plates fit. **The height of this board is open:** rose has 8.5 mm less tolerances at a pack of 124 mm. The board needs 8 mm
-6. nerv: cutting the 48 V at 8 %. audit: J7 over its rating in one fault.
-7. Firmware for U20 isn't written.
+1. multisim: peaks, chatter, hard short, bus arriving at once, and the new switch X. My model is simple.
+2. The choke's sheet, the WSK2512's inductance (bench, before the first run), JST's PH sheet, Toshiba's TLP185 sheet, the 4.7 uF 100 V ceramics (assumed 5 to 10 uF together).
+3. rose: the place for capacitors 3 and 4. Two single ones outside the right rail, with openings in the rail.
+4. The short-circuit switch-off itself isn't covered by the self-test.
+5. TLV1805's own hysteresis is 14 mV typical without limits. 0 to 28 mV is assumed.
+6. U20's pin functions against ST's sheet, by a second person. Firmware isn't written.
+7. nerv: `BRK_CUT` on J18 pin 5 with its pull-up, not drawn yet.
 
 **Label on the capacitors and the board: dangerous voltage for 4 minutes after switching off, over 5 minutes until 5 V.** Distances: 0.3 mm under mask, 0.5 mm between bare pads. Coating doesn't replace them here: rose#213 allows that only for named parts, and none is on this board.
 
@@ -171,10 +194,10 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 
 | Check | Result |
 |---|---|
-| Polarity | 0 backwards, 11 diodes undecided |
-| Supply parts | 0 wrong, 5 of 18 chips partly checked, 13 without a rule |
-| Voltage (`brake.volts.json`) | **1 over: J7,** when the NTC wire touches the live film. 39 parts not checked, mostly without a rating in the shared list |
-| Bridges (`brake.bridges.json`) | 32 of 32 answered by the designer. The tool doesn't ask about U20, D35/D38, J7, J8/J9: see the table of failures |
+| Polarity | 0 backwards, 18 diodes undecided |
+| Supply parts | 0 wrong, 5 of 21 chips partly checked, 16 without a rule |
+| Voltage (`brake.volts.json`) | **2 over: D311 and D511.** These Zeners hold the gate of X at 12 V, so they conduct on purpose. The check wants them below 8 V. 52 parts not checked, mostly without a rating in the shared list |
+| Bridges (`brake.bridges.json`) | 40 of 40 answered by the designer. U20, the diodes, J7 and the capacitors: see the table of failures |
 
 ```
 VCAD_KICAD_SYMBOLS=<KiCad symbols + lib> VCAD_KICAD_FOOTPRINTS=<KiCad footprints + lib> vcad export brake.loon brake.vcad --no-cache

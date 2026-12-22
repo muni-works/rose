@@ -161,15 +161,90 @@
    },
    "why": "bus plus one diode drop when the switches open"
   },
-  "A_M": {
-   "high": 12,
+  "A_P": {
+   "high": 57,
    "fault": 93.6,
    "short": {
     "seconds": 0.001,
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "switch Y open, X on: gate voltage less threshold; X shorted: the bus"
+   "why": "behind switch X: the bus while braking"
+  },
+  "A_PM1": {
+   "high": 30,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "half of the divider; lower part open: the bus"
+  },
+  "A_PM": {
+   "high": 2,
+   "fault": 3.8,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 3.8,
+    "worst": "93.6 V on the bus"
+   },
+   "why": "2x 499k over 36k, one shorted: 3.8 V"
+  },
+  "A_XG": {
+   "high": 57,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "gate of X, at the bus or 12 V below"
+  },
+  "A_XC": {
+   "high": 57,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "gate of X through 100 ohm"
+  },
+  "A_XD": {
+   "high": 57,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "drain of the driver of X"
+  },
+  "A_XH": {
+   "high": 11.8,
+   "fault": 15.8,
+   "why": "hold, behind a diode"
+  },
+  "A_L1": {
+   "high": 57,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "between the resistors of the light"
+  },
+  "A_L": {
+   "high": 57,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "light, at most 1.4 V above the other end"
   },
   "A_DM": {
    "high": 2,
@@ -181,16 +256,6 @@
    },
    "why": "bus through 2x 499k over 36k"
   },
-  "A_MM": {
-   "high": 0.7,
-   "fault": 5.1,
-   "short": {
-    "seconds": 0.001,
-    "lasting": 3.3,
-    "worst": "93.6 V with X shorted"
-   },
-   "why": "middle through 2x 23.7k over 2.7k"
-  },
   "A_DM1": {
    "high": 30,
    "fault": 93.6,
@@ -200,16 +265,6 @@
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
    "why": "half of the divider; lower part open: the bus"
-  },
-  "A_MM1": {
-   "high": 7,
-   "fault": 93.6,
-   "short": {
-    "seconds": 0.001,
-    "lasting": 60,
-    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
-   },
-   "why": "half of the middle's divider; X shorted and the lower part open: the bus"
   },
   "A_SH": {
    "high": 0.06,
@@ -345,11 +400,6 @@
    "high": 17.5,
    "fault": 20.8,
    "why": "comparator output plus the charge of 22p"
-  },
-  "AX_G": {
-   "high": 12.4,
-   "fault": 15.8,
-   "why": "gate"
   },
   "AY_IN1": {
    "high": 56.1,
@@ -491,15 +541,90 @@
    },
    "why": "bus plus one diode drop when the switches open"
   },
-  "B_M": {
-   "high": 12,
+  "B_P": {
+   "high": 57,
    "fault": 93.6,
    "short": {
     "seconds": 0.001,
     "lasting": 60,
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
-   "why": "switch Y open, X on: gate voltage less threshold; X shorted: the bus"
+   "why": "behind switch X: the bus while braking"
+  },
+  "B_PM1": {
+   "high": 30,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "half of the divider; lower part open: the bus"
+  },
+  "B_PM": {
+   "high": 2,
+   "fault": 3.8,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 3.8,
+    "worst": "93.6 V on the bus"
+   },
+   "why": "2x 499k over 36k, one shorted: 3.8 V"
+  },
+  "B_XG": {
+   "high": 57,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "gate of X, at the bus or 12 V below"
+  },
+  "B_XC": {
+   "high": 57,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "gate of X through 100 ohm"
+  },
+  "B_XD": {
+   "high": 57,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "drain of the driver of X"
+  },
+  "B_XH": {
+   "high": 11.8,
+   "fault": 15.8,
+   "why": "hold, behind a diode"
+  },
+  "B_L1": {
+   "high": 57,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "between the resistors of the light"
+  },
+  "B_L": {
+   "high": 57,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "light, at most 1.4 V above the other end"
   },
   "B_DM": {
    "high": 2,
@@ -511,16 +636,6 @@
    },
    "why": "bus through 2x 499k over 36k"
   },
-  "B_MM": {
-   "high": 0.7,
-   "fault": 5.1,
-   "short": {
-    "seconds": 0.001,
-    "lasting": 3.3,
-    "worst": "93.6 V with X shorted"
-   },
-   "why": "middle through 2x 23.7k over 2.7k"
-  },
   "B_DM1": {
    "high": 30,
    "fault": 93.6,
@@ -530,16 +645,6 @@
     "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
    },
    "why": "half of the divider; lower part open: the bus"
-  },
-  "B_MM1": {
-   "high": 7,
-   "fault": 93.6,
-   "short": {
-    "seconds": 0.001,
-    "lasting": 60,
-    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
-   },
-   "why": "half of the middle's divider; X shorted and the lower part open: the bus"
   },
   "B_SH": {
    "high": 0.06,
@@ -676,11 +781,6 @@
    "fault": 20.8,
    "why": "comparator output plus the charge of 22p"
   },
-  "BX_G": {
-   "high": 12.4,
-   "fault": 15.8,
-   "why": "gate"
-  },
   "BY_IN1": {
    "high": 56.1,
    "fault": 93.6,
@@ -796,6 +896,46 @@
    "fault": 3.05,
    "why": "2.85 V +-2.5 %; regulator shorted: D1 holds 3.0 V at 10 mA"
   },
+  "LIVE": {
+   "high": 2.93,
+   "fault": 3.05,
+   "why": "light on: the monitor supply"
+  },
+  "CUT_C": {
+   "high": 2.93,
+   "fault": 3.05,
+   "why": "timer"
+  },
+  "CUT_R": {
+   "high": 1.3,
+   "fault": 3.05,
+   "why": "reference of the timer"
+  },
+  "CUT_O": {
+   "high": 2.93,
+   "fault": 3.05,
+   "why": "comparator output"
+  },
+  "CUT_T": {
+   "high": 2.93,
+   "fault": 3.05,
+   "why": "from U20"
+  },
+  "CUT_D": {
+   "high": 2.4,
+   "fault": 3.05,
+   "why": "behind a diode"
+  },
+  "BRK_CUT": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "pulled up by nerv"
+  },
+  "NTC_G": {
+   "high": 0.7,
+   "fault": 56.1,
+   "why": "22k in the sensors' ground; wire on the live film: the bus"
+  },
   "M_FB": {
    "high": 1.2,
    "fault": 2,
@@ -889,20 +1029,6 @@
  },
  "between": [
   {
-   "a": "AX_G",
-   "b": "A_M",
-   "high": 12.4,
-   "fault": 15.8,
-   "why": "gate from the block's own 12 V"
-  },
-  {
-   "a": "A_M",
-   "b": "AX_G",
-   "high": 9.5,
-   "fault": 12,
-   "why": "X opens while Y is open: the middle keeps its charge for about 0.1 ms. Not counted: X already shorted drain to source, then its gate dies too"
-  },
-  {
    "a": "AY_G",
    "b": "A_SH",
    "high": 12.4,
@@ -917,18 +1043,32 @@
    "why": "shunt"
   },
   {
-   "a": "BX_G",
-   "b": "B_M",
-   "high": 12.4,
-   "fault": 15.8,
-   "why": "gate from the block's own 12 V"
+   "a": "BRK_BUS",
+   "b": "A_XG",
+   "high": 12.7,
+   "fault": 12.7,
+   "why": "Zener between gate and source of X"
   },
   {
-   "a": "B_M",
-   "b": "BX_G",
-   "high": 9.5,
-   "fault": 12,
-   "why": "X opens while Y is open: the middle keeps its charge for about 0.1 ms. Not counted: X already shorted drain to source, then its gate dies too"
+   "a": "A_XG",
+   "b": "BRK_BUS",
+   "high": 0.7,
+   "fault": 1,
+   "why": "the Zener conducts forward"
+  },
+  {
+   "a": "A_L",
+   "b": "A_D",
+   "high": 1.4,
+   "fault": 1.4,
+   "why": "light"
+  },
+  {
+   "a": "A_D",
+   "b": "A_L",
+   "high": 1,
+   "fault": 1,
+   "why": "diode across the light"
   },
   {
    "a": "BY_G",
@@ -943,6 +1083,38 @@
    "high": 0.1,
    "fault": 2,
    "why": "shunt"
+  },
+  {
+   "a": "BRK_BUS",
+   "b": "B_XG",
+   "high": 12.7,
+   "fault": 12.7,
+   "why": "Zener between gate and source of X"
+  },
+  {
+   "a": "B_XG",
+   "b": "BRK_BUS",
+   "high": 0.7,
+   "fault": 1,
+   "why": "the Zener conducts forward"
+  },
+  {
+   "a": "B_L",
+   "b": "B_D",
+   "high": 1.4,
+   "fault": 1.4,
+   "why": "light"
+  },
+  {
+   "a": "B_D",
+   "b": "B_L",
+   "high": 1,
+   "fault": 1,
+   "why": "diode across the light"
   }
- ]
+ ],
+ "leaks": {
+  "D311": "Zener across gate and source of X. Whatever it draws comes from the driver through 4.7k and only limits the gate to 12 V: X stays on. With X off it sees 0 V",
+  "D511": "as D311"
+ }
 }
