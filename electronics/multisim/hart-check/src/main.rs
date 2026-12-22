@@ -38,7 +38,14 @@ fn soa_hv() -> Vec<SoaLine> {
          l(1e-4, &[(0.1, 680.), (5.5, 680.), (35., 105.), (150., 5.8)]), l(1e-3, &[(0.1, 360.), (3., 360.), (10.5, 105.), (150., 0.5)]),
          l(1e-2, &[(0.1, 245.), (2., 245.), (4.8, 100.), (150., 0.1)])]
 }
-fn lines(hv: bool) -> Vec<SoaLine> { if hv { soa_hv() } else { soa() } }
+/// soa1= and soa10= scale the 1 us line and the 10 us and longer ones: what a stronger FET would need.
+static STRONGER: std::sync::OnceLock<(f64, f64)> = std::sync::OnceLock::new();
+fn lines(hv: bool) -> Vec<SoaLine> {
+    let (a, b) = STRONGER.get().copied().unwrap_or((1.0, 1.0));
+    let mut l = if hv { soa_hv() } else { soa() };
+    for l in &mut l { let k = if l.t < 2e-6 { a } else { b }; for p in &mut l.points { p.1 *= k; } }
+    l
+}
 
 struct Sim { cold: bool, small: Vec<(String, String, String)>, b: Board, u: Chips, unseen: Vec<String>, charger: usize, clear: usize, pd: [usize; 2],  fets: BTreeMap<String, Fet>, clamps: Vec<(String, usize, String, String, f64, f64, f64)>, bolt: usize, dsg: [usize; 2], chg: [usize; 2], count: usize, t: f64, tj: f64, shunts: Vec<usize>, peak_i: f64, next: f64, trace: Option<(f64, f64, f64)>, bjts: Vec<(String, String, String, bool, f64)>, low: Vec<(&'static str, String, f64, f64)>, fw: Option<usize>, fw_i: (f64, f64), bad: Vec<String> }
 
@@ -422,6 +429,8 @@ fn plug(o: &Opt, parts: &[loon::Part]) -> Result<(), String> {
     let mut s = build(o, parts);
     let src = s.b.env().circuit().devices.iter().position(|d| matches!(d, Device::VSource { v, .. } if *v == o.pack)).unwrap();
     s.b.env().set_value(src, 0.0);
+    // v33= above 0: the clamp's bias already up when the cells are joined, as a comparison. The board can't do that, its 3.3 V comes from the cells.
+    if o.v33 > 0.0 { s.b.precharge(&[("+3V3", o.v33), ("NEG_CLAMP", 0.55 - 2e-3 * (o.tj - 25.0))]); }
     // Unpowered AFE: outputs float.
     let (d, c) = (s.dsg, s.chg); for x in [d[0], d[1], c[0], c[1]] { s.set(x, 0.0); }
     while s.t < 20e-3 {
@@ -503,7 +512,7 @@ fn main() {
     let o = Opt { max, r: n("r", if max { 0.042 } else { 0.083 }), l: n("l", 1.0) * 1e-6, cell: n("cell", 0.5), pack: n("pack", 50.4), delay: n("delay", if a.get("run").is_some_and(|r| r == "lv") { 30.0 } else { 15.0 }) * 1e-6, tj: n("tj", 25.0), slow: n("slow", 1.0) > 0.0, beta: n("beta", 100.0), r_afe: n("rafe", 45.0), step: n("step", 1.0), run: a.get("run").cloned().unwrap_or("short".into()), on: n("on", 11.0), load: n("load", 1.0), tvs: n("tvs", 0.0), slow_at: a.get("slow_at").cloned().unwrap_or("Q5".into()), open: a.get("open").cloned().unwrap_or_default(), count: None, vth: n("vth", 3.0), fw: n("fw", 0.0), extra: n("extra", 0.0), leak: n("leak", 1e8), hv: n("hv", 0.0) > 0.0, level: n("trip", if max { 200.0 } else { 160.0 }), nf: n("nf", if max { 4.0 } else { 2.0 }) as usize, aq: n("aq", 0.0) * 1e-9, acc: n("acc", 1.0), pull: n("pull", 0.0), vfd1: n("vfd1", 0.02), dv: n("dv", 0.47), dr: n("dr", 0.003), dl: n("dl", 5.0) * 1e-9, dn: n("dn", 1.0), lead: n("lead", -1.0) * 1e-6, old: a.get("old").cloned().unwrap_or_default(), charge: n("charge", 0.0), drop: n("drop", 0.0) > 0.0, up: n("up", -1.0) * 1e-3, s33: Default::default(), dc: n("dc", 2.0) * 1e-12, mis: n("mis", 0.0) * 1e-3, v33: n("v33", if a.get("run").is_some_and(|r| r == "plug") { 0.0 } else { 3.3 }), q7: n("q7", 1.0) > 0.0,
         set: a.get("set").map_or(BTreeMap::new(), |t| t.split(',').map(|x| { let (k, v) = x.split_once(':').unwrap(); (k.into(), v.parse().unwrap()) }).collect()),
         trace: a.get("trace").map(|t| { let v: Vec<f64> = t.split(',').map(|x| x.parse().unwrap()).collect(); (v[0] * 1e-6, v[1] * 1e-6, v[2] * 1e-6) }) };
-    let _ = o.count;
+    let _ = o.count; let _ = STRONGER.set((n("soa1", 1.0), n("soa10", 1.0)));
     let src = std::fs::read_to_string(a.get("loon").map_or(concat!(env!("CARGO_MANIFEST_DIR"), "/../../hart-bms-hv/hart_bms_hv.loon"), |s| s)).unwrap();
     let (mut parts, mut odd) = loon::read_all(&src);
     // vcad's own export of the same file, when given: every name, pin and net must agree.
@@ -525,10 +534,10 @@ fn main() {
     }
     if o.run == "all" { std::process::exit(all(&a)) }
     println!("{:?}", a);
-    let known = ["loon", "board", "run", "r", "l", "cell", "pack", "delay", "tj", "slow", "beta", "rafe", "step", "on", "load", "tvs", "slow_at", "open", "vth", "fw", "extra", "leak", "hv", "trip", "nf", "aq", "acc", "pull", "vfd1", "dv", "dr", "dl", "dn", "lead", "old", "charge", "drop", "up", "dc", "mis", "v33", "q7", "set", "trace", "fault", "vcad"];
+    let known = ["soa1", "soa10", "loon", "board", "run", "r", "l", "cell", "pack", "delay", "tj", "slow", "beta", "rafe", "step", "on", "load", "tvs", "slow_at", "open", "vth", "fw", "extra", "leak", "hv", "trip", "nf", "aq", "acc", "pull", "vfd1", "dv", "dr", "dl", "dn", "lead", "old", "charge", "drop", "up", "dc", "mis", "v33", "q7", "set", "trace", "fault", "vcad"];
     if let Some(k) = a.keys().find(|k| !known.contains(&k.as_str())) { println!("  FAIL: unknown option {k}"); std::process::exit(1) }
     if let Some(k) = o.set.keys().find(|k| !parts.iter().any(|p| p.refdes == **k) && !(o.run == "lv" && lv::TRIES.contains(&k.as_str()))) { println!("  FAIL: set= names {k}, which is not in the netlist"); std::process::exit(1) }
-    let changed: Vec<&String> = a.keys().filter(|k| ["open", "set", "fw", "extra", "hv", "nf", "pull", "fault", "dn"].contains(&k.as_str())).collect();
+    let changed: Vec<&String> = a.keys().filter(|k| ["soa1", "soa10", "open", "set", "fw", "extra", "hv", "nf", "pull", "fault", "dn"].contains(&k.as_str())).collect();
     if !changed.is_empty() { println!("  NOT THE BOARD AS DRAWN, changed by {changed:?}") }
     let r = match o.run.as_str() { "short" => short(&o, &parts), "latch" => latch(&o, &parts), "plug" => plug(&o, &parts), "trip" => trip(&o, &parts), "ramp" => ramp(&o, &parts), "lv" => lv::run(&o, &parts), "clamps" => clamps::run(&parts), "pins" => pins::run(&parts, o.pack, o.max), "parts" => { for p in &parts { println!("{} {} {:?}", p.refdes, p.value, p.pins) } Ok(()) } x => Err(format!("no run {x}")) };
     if let Err(e) = r { println!("  {}{e}", if e.ends_with("limits failed") { "" } else { "FAIL, the solver gave up, so nothing is shown to be right: " }); std::process::exit(1) }

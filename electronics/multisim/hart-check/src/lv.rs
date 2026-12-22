@@ -31,7 +31,17 @@ fn line(p: &[(f64, f64)], v: f64) -> f64 {
 pub const TRIES: [&str; 18] = ["FET", "BODY", "TVS", "TV", "PNP", "TAP", "GZ", "GG", "NEG", "RS", "PF", "PA", "PB", "SK", "AGAIN", "CAP", "START", "FREE"];
 pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
     let opt = |k: &str| o.set.get(k).copied().unwrap_or(0.0);
-    let kind = &KINDS.iter().find(|k| k.0 == if opt("FET") > 0.0 { opt("FET") } else { 17578.0 }).expect("FET: not known").1;
+    // The FETs' kind comes from the file; FET: only replaces it.
+    let kinds = [(7.0, "BSC007N04LS6"), (17578.0, "CSD17578Q5A"), (18510.0, "CSD18510Q5B"), (17573.0, "CSD17573Q5B")];
+    let is = |p: &Part, x: &str| p.value.contains(x);
+    let of = |r: &str| parts.iter().find(|p| p.refdes == r).and_then(|p| kinds.iter().find(|k| is(p, k.1))).map(|k| k.0).ok_or(format!("{r}: no model for this FET, 1 limits failed"));
+    let (q1, q2) = (of("Q1")?, of("Q2")?); if q1 != q2 { return Err("Q1 and Q2 differ, the model has one kind for both".into()) }
+    let kind = &KINDS.iter().find(|k| k.0 == if opt("FET") > 0.0 { opt("FET") } else { q1 }).expect("FET: not known").1;
+    // What the file already has can't be tried on top.
+    let has = |x: &str| parts.iter().any(|p| is(p, x));
+    for (k, x) in [("TVS", "SMDJ1"), ("PNP", "FMMT593"), ("GZ", "BZT52C16"), ("PF", "AO3407A")] { if opt(k) > 0.0 && has(x) { return Err(format!("{k}: the file has this part already")) } }
+    let at = |p: &Part, k: &str| p.pins.get(k).cloned().unwrap_or_else(|| format!("#open {}.{k}", p.refdes));
+    let mut used: Vec<String> = vec![];
     let val = |r: &str| o.set.get(r).copied().or_else(|| parts.iter().find(|p| p.refdes == r).and_then(|p| number(&p.value))).unwrap_or_else(|| panic!("{r}: no value"));
     let mut b = BoardBuilder::new(&[], vec![], "B_NEG").unwrap();
     macro_rules! n { ($x:expr) => { b.net($x) }; }
@@ -51,25 +61,37 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
     let start = opt("START") > 0.0;
     let bolt = r!("#y", if cap > 0.0 { "#cap" } else { "GND" }, 1e6);
     let mut fets = vec![];
-    for (q, g, s) in [("Q1", "CHG_G", "B_PROT"), ("Q2", "DSG_G", "VBAT_OUT")] {
+    for q in ["Q1", "Q2"] {
+        let p = parts.iter().find(|p| p.refdes == q).unwrap(); let (g, s, dr) = (&at(p, "4"), &at(p, "1"), &at(p, "5"));
         let gi = format!("{q}#g"); r!(g, &gi, 1.8 + if q == "Q2" { opt("GG") } else { 0.0 });
-        let (d, gg, ss) = (n!("FET_MID"), n!(&gi), n!(s));
+        let (d, gg, ss) = (n!(dr), n!(&gi), n!(s));
         // Values of each kind: see KINDS.
         let id = b.add(Device::Mosfet { d, g: gg, s: ss, model: MosfetModel { kp: kind.kp, vt0: (if o.slow { kind.vth.0 } else if o.vth != 3.0 { o.vth } else { kind.vth.1 }) - 4e-3 * (o.tj - 25.0), lambda: 0.0, polarity: Polarity::N } });
         let body = b.add(Device::Power(PowerDevice::Clamp { a: ss, k: d, model: ClampModel { v_br: kind.v_br, i_test: 1e-3, r_br: 0.02, v_f0: kind.body.0, r_f: kind.body.1 } }));
         let more = if o.slow { 1.3 } else { 1.0 }; c!(&gi, s, kind.cgs * more);
         b.add(Device::Power(PowerDevice::Mlcc { p: d, n: gg, model: MlccModel { c0: kind.crss.0 * more, c_inf: kind.crss.1 * more, v_half: 2.5 } }));
-        c!("FET_MID", s, kind.coss);
+        c!(dr, s, kind.coss);
         if opt("GZ") > 0.0 { let (a, k) = (n!(s), n!(g)); b.add(Device::Power(PowerDevice::Clamp { a, k, model: ClampModel { v_br: opt("GZ"), i_test: 5e-3, r_br: 10.0, v_f0: 0.7, r_f: 1.0 } })); }
         fets.push((id, body));
     }
-    r!("AFE_CHG", "CHG_G", val("R16")); if opt("PNP") > 0.0 {
+    r!("AFE_CHG", "CHG_G", val("R16"));
+    let two = |r: &str| { let p = parts.iter().find(|p| p.refdes == r).unwrap_or_else(|| panic!("{r}: not in the file")); (at(p, "1"), at(p, "2")) };
+    if has("FMMT593") {
+        // The gate stage as drawn.
+        for x in ["R18", "R60"] { let (a, c) = two(x); r!(&a, &c, val(x)); }
+        for p in parts.iter().filter(|p| is(p, "FMMT593")) {
+            let (k, e, c) = (n!(&at(p, "1")), n!(&at(p, "2")), n!(&at(p, "3"))); used.push(p.refdes.clone());
+            b.add(Device::Bjt { c, b: k, e, model: BjtModel { is: 1e-13, beta_f: 80.0, beta_r: 2.0, polarity: Polarity::P } }); b.add(Device::Capacitor { p: e, n: k, c: 30e-12 });
+        }
+        for p in parts.iter().filter(|p| is(p, "1N4148WS") && p.pins.values().any(|x| x.starts_with("DSG_"))) { let (a, k) = (n!(&at(p, "2")), n!(&at(p, "1"))); used.push(p.refdes.clone()); b.add(Device::Power(PowerDevice::Clamp { a, k, model: ClampModel::rectifier(0.65, 0.5) })); }
+        for p in parts.iter().filter(|p| is(p, "BZT52C16")) { let (a, k) = (n!(&at(p, "2")), n!(&at(p, "1"))); used.push(p.refdes.clone()); b.add(Device::Power(PowerDevice::Clamp { a, k, model: ClampModel { v_br: 16.0, i_test: 5e-3, r_br: 10.0, v_f0: 0.7, r_f: 1.0 } })); }
+    } else if opt("PNP") > 0.0 {
         // The pro board's gate drive: on through a 1N4148, off through a PNP that ties the gate to the source.
         r!("AFE_DSG", "#base", val("R18")); let (e, k, c) = (n!("DSG_G"), n!("#base"), n!("VBAT_OUT"));
         b.add(Device::Power(PowerDevice::Clamp { a: k, k: e, model: ClampModel::rectifier(0.65, 0.5) }));
         b.add(Device::Bjt { c, b: k, e, model: BjtModel { is: 1e-13, beta_f: 80.0, beta_r: 2.0, polarity: Polarity::P } });
         c!("DSG_G", "#base", 30e-12);
-    } else { r!("AFE_DSG", "DSG_G", val("R18")); } r!("DSG_G", "VBAT_OUT", val("R19")); r!("CHG_G", "B_PROT", val("R17"));
+    } else { r!("AFE_DSG", "DSG_G", val("R18")); } { let (a, c) = two("R19"); r!(&a, &c, val("R19")); } r!("CHG_G", "B_PROT", val("R17"));
     // SMBJ15A: 16.7 V, 24.4 V at 24.6 A; forwards 0.8 V and 20 mOhm (vfd1 changes the slope).
     let (a, k) = (n!("GND"), n!("VBAT_OUT"));
     let d1 = b.add(Device::Power(PowerDevice::Clamp { a, k, model: ClampModel { v_f0: 0.8, r_f: o.vfd1, ..ClampModel::tvs(16.7, 1e-3, 24.4, 24.6) } }));
@@ -79,6 +101,13 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
     let (t0, t1, ti) = if opt("TV") == 15.0 { (18.5, 24.4, 123.0) } else { (15.9, 21.5, 139.5) };
     for _ in 0..opt("TVS") as usize { let (a, k) = (0, n!("B_PROT")); b.add(Device::Power(PowerDevice::Clamp { a, k, model: ClampModel::tvs(t0, 1e-3, t1, ti) })); }
     if opt("BODY") > 0.0 { b.add(Device::Power(PowerDevice::Clamp { a, k, model: ClampModel { v_br: kind.v_br, i_test: 1e-3, r_br: 0.02, v_f0: kind.body.0 - 1.5e-3 * (o.tj - 25.0), r_f: kind.body.1 } })); c!("VBAT_OUT", "GND", kind.coss); }
+    for p in parts.iter().filter(|p| is(p, "SMDJ1")) { let (a, k) = (n!(&at(p, "2")), n!(&at(p, "1"))); used.push(p.refdes.clone()); let (v, c, i) = if is(p, "SMDJ15A") { (18.5, 24.4, 123.0) } else { (15.9, 21.5, 139.5) }; b.add(Device::Power(PowerDevice::Clamp { a, k, model: ClampModel::tvs(v, 1e-3, c, i) })); }
+    // A FET with its gate on its source, drawn as a diode.
+    for p in parts.iter().filter(|p| !["Q1", "Q2"].contains(&p.refdes.as_str()) && is(p, kind.name)) {
+        if at(p, "4") != at(p, "1") { return Err(format!("{}: gate not on its source, no model for that", p.refdes)) }
+        let (s, d) = (at(p, "1"), at(p, "5")); let (a, k) = (n!(&s), n!(&d)); used.push(p.refdes.clone());
+        b.add(Device::Power(PowerDevice::Clamp { a, k, model: ClampModel { v_br: kind.v_br, i_test: 1e-3, r_br: 0.02, v_f0: kind.body.0 - 1.5e-3 * (o.tj - 25.0), r_f: kind.body.1 } })); c!(&d, &s, kind.coss);
+    }
     if o.pull > 0.0 { small_diode(&mut b, "NEG_CLAMP", "AFE_DSG", o.tj, o.dc, 0.0); }
     r!("VBAT_OUT", "#c17", 5e-3); c!("#c17", "GND", val("C17") * 0.6);
     // PACK and LD, and their clamp.
@@ -86,11 +115,24 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
     r!("AFE_PACK", "B_NEG", 1e6); r!("AFE_LD", "B_NEG", 1e6);
     let v33 = n!("+3V3"); let s33 = b.add(Device::VSource { p: v33, n: 0, v: 3.3 });
     r!("+3V3", "NEG_CLAMP", val("R56")); c!("NEG_CLAMP", "B_NEG", val("C57"));
-    small_diode(&mut b, "NEG_CLAMP", "B_NEG", o.tj, o.dc, o.mis); small_diode(&mut b, "NEG_CLAMP", "AFE_PACK", o.tj, o.dc, 0.0); small_diode(&mut b, "NEG_CLAMP", "AFE_LD", o.tj, o.dc, 0.0);
+    for p in parts.iter().filter(|p| is(p, "BAS21")) { let (a, k) = (at(p, "2"), at(p, "1")); used.push(p.refdes.clone()); small_diode(&mut b, &a, &k, o.tj, o.dc, if k == "B_NEG" { o.mis } else { 0.0 }); }
     // Charger output, wired as the file has it. Q7 on: 50 mOhm (a real one limits near 30 A). Off: its body diode, drain to source.
     let net = |r: &str, k: &str| { let x = parts.iter().find(|p| p.refdes == r).and_then(|p| p.pins.get(k)).unwrap_or_else(|| panic!("{r}.{k}: not in the file")).clone(); if opt("TAP") > 0.0 && x == "VBAT_OUT" { "FET_MID".into() } else { x } };
-    if o.q7 { r!(&net("Q7", "2"), &net("Q7", "3"), 0.05); } else { let (x, y) = (n!(&net("Q7", "3")), n!(&net("Q7", "2"))); b.add(Device::Power(PowerDevice::Clamp { a: x, k: y, model: ClampModel::rectifier(0.7, 0.05) })); }
+    let (q7s, q7d) = if parts.iter().any(|p| p.refdes == "Q7" && p.pins.len() == 8) { ("1", "5") } else { ("2", "3") };
+    if o.q7 { r!(&net("Q7", q7s), &net("Q7", q7d), 0.05); } else { let (x, y) = (n!(&net("Q7", q7d)), n!(&net("Q7", q7s))); b.add(Device::Power(PowerDevice::Clamp { a: x, k: y, model: ClampModel::rectifier(0.7, 0.05) })); }
     for x in ["C52", "C53"] { let m = format!("#{x}"); r!(&net(x, "1"), &m, 5e-3); c!(&m, &net(x, "2"), val(x) * 0.5); }
+    // The same two as drawn; PA for the one on the SRP side, PB for the other.
+    for p in parts.iter().filter(|p| is(p, "AO3407A")) {
+        let (gn, sn, dn) = (at(p, "1"), at(p, "2"), at(p, "3")); let (g, s, d) = (n!(&gn), n!(&sn), n!(&dn)); used.push(p.refdes.clone());
+        let t = opt(if sn.contains("SRP") { "PA" } else { "PB" }); if t == 0.0 { return Err("PA and PB: give the thresholds of the two AO3407A".into()) }
+        b.add(Device::Mosfet { d, g, s, model: MosfetModel { kp: 8.0, vt0: -(t - 2.5e-3 * (o.tj - 25.0)), lambda: 0.0, polarity: Polarity::P } });
+        b.add(Device::Power(PowerDevice::Clamp { a: d, k: s, model: ClampModel::rectifier(0.7, 0.05) }));
+        c!(&sn, &gn, 465e-12); c!(&dn, &sn, 45e-12); c!(&dn, &gn, 55e-12);
+    }
+    for p in parts.iter().filter(|p| is(p, "BAT54") && p.pins.values().all(|x| x.starts_with("CHG_SR"))) {
+        let (a, k) = (n!(&at(p, "2")), n!(&at(p, "1"))); let mid = b.net(&format!("#sk{}", p.refdes)); used.push(p.refdes.clone());
+        b.add(Device::Diode { p: a, n: mid, model: DiodeModel { is: 1.0e-7 * 2f64.powf((o.tj - 25.0) / 10.0), n: 1.05 * (o.tj + 273.0) / 298.0 } }); b.add(Device::Resistor { p: mid, n: k, r: 3.0 });
+    }
     // PF:1 an AO3407A in each sense line, drain at the board, source to the resistor, gate on GND; PA and PB their thresholds. SK:1 two BAT54 back to back between the pins.
     if opt("PF") > 0.0 { for (x, t) in [("R51", opt("PA")), ("R52", opt("PB"))] {
         let (board, inner) = (net(x, "1"), format!("#{x}")); let (d, s) = (n!(&board), n!(&inner));
@@ -105,7 +147,11 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
     for x in ["C54", "C55", "C56"] { c!(&net(x, "1"), &net(x, "2"), val(x)); }
     if o.charge > 0.0 { let k = n!("CHG_VSYS"); b.add(Device::ISource { p: 0, n: k, i: o.charge }); }
     // Shunt filter.
-    r!("GND", "AFE_SRN", val("R14")); r!("B_NEG", "AFE_SRP", val("R13")); c!("AFE_SRP", "AFE_SRN", val("C14")); c!("AFE_SRP", "B_NEG", val("C15")); c!("AFE_SRN", "B_NEG", val("C16"));
+    r!("GND", "AFE_SRN", val("R14")); r!("B_NEG", "AFE_SRP", val("R13")); for x in ["C14", "C15", "C16"] { if parts.iter().any(|p| p.refdes == x) { let (a, c) = two(x); c!(&a, &c, val(x)); } }
+    // Parts on the output and the gates that this model leaves out.
+    let hand = ["Q1", "Q2", "Q7", "D1", "R2", "R13", "R14", "R16", "R17", "R18", "R19", "R20", "R21", "R50", "R51", "R52", "R56", "R60", "C14", "C15", "C16", "C17", "C52", "C53", "C54", "C55", "C56", "C57"];
+    println!("  modelled from the file: {} {}", hand.iter().filter(|x| parts.iter().any(|p| p.refdes == **x)).copied().collect::<Vec<_>>().join(" "), used.join(" "));
+    println!("  touching the same nets, not modelled: {}", parts.iter().filter(|p| !hand.contains(&p.refdes.as_str()) && !used.contains(&p.refdes) && p.pins.values().any(|x| ["VBAT_OUT", "FET_MID", "B_PROT", "DSG_G", "DSG_GB", "DSG_DRV", "CHG_G", "NEG_CLAMP", "AFE_PACK", "AFE_LD", "AFE_DSG", "AFE_CHG", "AFE_SRP", "AFE_SRN", "CHG_SRP_PIN", "CHG_SRN_PIN", "CHG_SRP_S", "CHG_SRN_S", "CHG_BAT", "CHG_VSYS"].contains(&x.as_str()))).map(|p| p.refdes.as_str()).collect::<Vec<_>>().join(" "));
     // AFE drivers: on, BAT + 11 V behind 2.5 k; DSG off, 45 Ohm to VSS while the pin is above LD; CHG off, 1 k to BAT.
     let cp = n!("#cp"); b.add(Device::VSource { p: cp, n: 0, v: o.pack + 11.0 });
     let sw = |r: f64, on: bool| SwitchModel { r_on_25: r, alpha: 0.0, t_j: 25.0, r_off: 1e8, diode: ClampModel::rectifier(1e6, 1.0), on };
@@ -114,8 +160,8 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
     let (don, doff, con, coff) = (add(cp, dsg, 2500.0, true), add(dsg, 0, o.r_afe, false), add(cp, chg, 2500.0, true), add(chg, bp, 1000.0, false));
     let mut b = b.build(1e-9);
     let g = o.pack + 11.0;
-    b.precharge(&[("#cells", o.pack), ("#c1", o.pack), ("B_PROT", o.pack), ("FET_MID", o.pack), ("VBAT_OUT", o.pack), ("#x", o.pack), ("#y", o.pack), ("#c17", o.pack), ("CHG_VSYS", o.pack), ("#C52", o.pack), ("#C53", o.pack), ("CHG_SRN", o.pack), ("CHG_BAT", o.pack), ("CHG_SRN_PIN", o.pack), ("CHG_SRP_PIN", o.pack), ("AFE_PACK", o.pack), ("AFE_LD", o.pack), ("+3V3", 3.3), ("NEG_CLAMP", 0.55), ("#cp", g), ("AFE_CHG", g), ("AFE_DSG", g), ("CHG_G", g), ("DSG_G", g), ("Q1#g", g), ("Q2#g", g), ("#base", g), ("#R51", o.pack), ("#R52", o.pack)]);
-    if start { let z = 0.0; b.precharge(&[("#cells", o.pack), ("#c1", o.pack), ("B_PROT", o.pack), ("FET_MID", o.pack - 0.5), ("VBAT_OUT", z), ("#x", z), ("#y", z), ("#cap", z), ("#c17", z), ("CHG_VSYS", z), ("#C52", z), ("#C53", z), ("CHG_SRN", z), ("CHG_BAT", z), ("CHG_SRN_PIN", z), ("CHG_SRP_PIN", z), ("AFE_PACK", z), ("AFE_LD", z), ("AFE_CHG", o.pack), ("AFE_DSG", z), ("CHG_G", o.pack), ("DSG_G", z), ("Q1#g", o.pack), ("Q2#g", z), ("#base", z), ("#R51", z), ("#R52", z)]); }
+    b.precharge(&[("#cells", o.pack), ("#c1", o.pack), ("B_PROT", o.pack), ("FET_MID", o.pack), ("VBAT_OUT", o.pack), ("#x", o.pack), ("#y", o.pack), ("#c17", o.pack), ("CHG_VSYS", o.pack), ("#C52", o.pack), ("#C53", o.pack), ("CHG_SRN", o.pack), ("CHG_BAT", o.pack), ("CHG_SRN_PIN", o.pack), ("CHG_SRP_PIN", o.pack), ("AFE_PACK", o.pack), ("AFE_LD", o.pack), ("+3V3", 3.3), ("NEG_CLAMP", 0.55), ("#cp", g), ("AFE_CHG", g), ("AFE_DSG", g), ("CHG_G", g), ("DSG_G", g), ("Q1#g", g), ("Q2#g", g), ("#base", g), ("#R51", o.pack), ("#R52", o.pack), ("DSG_DRV", g), ("DSG_GB", g), ("CHG_SRP_S", o.pack), ("CHG_SRN_S", o.pack)]);
+    if start { let z = 0.0; b.precharge(&[("#cells", o.pack), ("#c1", o.pack), ("B_PROT", o.pack), ("FET_MID", o.pack - 0.5), ("VBAT_OUT", z), ("#x", z), ("#y", z), ("#cap", z), ("#c17", z), ("CHG_VSYS", z), ("#C52", z), ("#C53", z), ("CHG_SRN", z), ("CHG_BAT", z), ("CHG_SRN_PIN", z), ("CHG_SRP_PIN", z), ("AFE_PACK", z), ("AFE_LD", z), ("AFE_CHG", o.pack), ("AFE_DSG", z), ("CHG_G", o.pack), ("DSG_G", z), ("Q1#g", o.pack), ("Q2#g", z), ("#base", z), ("#R51", z), ("#R52", z), ("DSG_DRV", z), ("DSG_GB", z), ("CHG_SRP_S", z), ("CHG_SRN_S", z)]); }
     let h = 5e-9 * o.step;
     let put = |b: &mut vcad_ecad_sim::circuit::board::Board, id: usize, x: f64| { if b.env().value(id) != Some(x) { b.env().set_value(id, x); b.env().mark_discontinuity(); } };
     if start { for (d, x) in [(don, 0.0), (doff, 1.0), (con, 0.0), (coff, 1.0)] { put(&mut b, d, x); } put(&mut b, bolt, 1e-3); }
