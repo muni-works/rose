@@ -253,10 +253,12 @@
 [r "R31" "47" "CHG_GB" "CHG_G2"]
 [r "R32" "47" "CHG_GB" "CHG_G3"]
 [r "R33" "47" "CHG_GB" "CHG_G4"]
-;; Discharge side 4.7 ohm, not 47: it has to turn off fast in a short. One of four changes that only work together
+;; Discharge side 10 and 4.7 ohm, not 47: it has to turn off fast in a short. One of four changes that only work together
 ;; (R34-R37, R78, D25, six cell-side clamps; multisim, PROTECTION_REVIEW.md).
-[r "R34" "4.7" "DSG_GB" "DSG_G1"]
-[r "R35" "4.7" "DSG_GB" "DSG_G2"]
+;; R34 and R35 are 10: with 4.7 the own short trip switches Q5 and Q6 off so fast that they see 94.8 V, 90 V allowed. R36 and R37 are
+;; for max only, where the trip hasn't been run.
+[r "R34" "10" "DSG_GB" "DSG_G1"]
+[r "R35" "10" "DSG_GB" "DSG_G2"]
 [r "R36" "4.7" "DSG_GB" "DSG_G3"]
 [r "R37" "4.7" "DSG_GB" "DSG_G4"]
 [r "R38" "10M" "CHG_GB" "B_FUSED"]
@@ -323,16 +325,15 @@
 
 ;; ---- Our own short-circuit trip: about 200 A for 6 us, beside the AFE's, which needs up to 15 us longer than its setting
 ;; says (PROTECTION_REVIEW.md, "HV pro: our own hardware short trip"). It opens the discharge FETs only and holds them off
-;; without the processor or the 3.3 V. multisim ran this circuit before it was drawn, NOT FROM THIS
-;; DRAWING YET. Not run for max.
-;; Sense: own filter from both shunts, 10 Ohm in each line x 300 nF. C0G, because X7R would move the 6 us by 20 %. IN+ is the P- side.
+;; without the processor or the 3.3 V. multisim ran the drawing before this one (6d7ca4eb) and asked
+;; for the values here: 4 us, R34/R35 10 ohm, R135. NOT RUN FROM THIS DRAWING YET. Not run for max.
+;; Sense: own filter from both shunts, 10 Ohm in each line x 200 nF: 4 us. C0G, because X7R would move that by 20 %. IN+ is the P- side.
 [r "R108" "20 1%" "SH2_N" "TRIP_INP"]
 [r "R109" "20 1%" "SH3_N" "TRIP_INP"]
 [r "R110" "20 1%" "SH2_P" "TRIP_INN"]
 [r "R111" "20 1%" "SH3_P" "TRIP_INN"]
 [cfp "C84" "100n 25V C0G 5%" "Capacitor_SMD:C_1206_3216Metric" "TRIP_INP" "TRIP_INN"]
 [cfp "C85" "100n 25V C0G 5%" "Capacitor_SMD:C_1206_3216Metric" "TRIP_INP" "TRIP_INN"]
-[cfp "C90" "100n 25V C0G 5%" "Capacitor_SMD:C_1206_3216Metric" "TRIP_INP" "TRIP_INN"]
 ;; Amplifier (x20) and comparator in one. R112 x 80 uA = 1.99 V, so 199 A in 0.5 mOhm. On 3.3 V, not 5 V: it draws 0.5 mA and
 ;; has to be off in storage. Its own latch holds ALERT low until RESET goes low; the latch behind it takes over within 1 ms.
 [part "U10" "hart_bms_hv:INA301" "INA301A1IDGKR (short trip)" "Package_SO:VSSOP-8_3x3mm_P0.65mm"
@@ -344,13 +345,15 @@
 [r "R115" "10k" "+3V3" "TRIP_ARM"]
 ;; Q26 lifts ALERT (6 V at most) to the gate stage's level: gate at 3.3 V, so ALERT low pulls TRIP_N down to about 1 V. That low is needed: in
 ;; a short P+ is near 0 V, and an NPN here (as first drawn) left TRIP_N at 3.4 V and the FETs half on for over 100 us (multisim).
-;; Threshold 2.5 V at most.
-[part "Q26" "Transistor_FET:Q_NMOS_GSD" "BSS123 100V 0.17A (trip, level shift)" SOT23 #["1" "+3V3" "2" "TRIP_ALERT_N" "3" "TRIP_C"]]
+;; onsemi's BSS123L, because of its threshold: 2.0 V at most at 1 mA. Other makers' BSS123 go up to 2.8 V, and at 2.5 V the self-test can
+;; give a false alarm (multisim).
+[part "Q26" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (trip, level shift)" SOT23 #["1" "+3V3" "2" "TRIP_ALERT_N" "3" "TRIP_C"]]
 ;; Without D38 the latch would pull ALERT low through Q26's own diode.
 [part "D38" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "TRIP_N" "1" "TRIP_C"]]
 ;; What TRIP_N pulls: Q14 through 10k (470k is too slow), and Q22 through 47k, which takes the AFE off (R101's 470k is too slow as well). One
 ;; diode each: with P+ at 0 V and no diode, the latch below would set itself through R80. R117 takes 0.25 W if something holds P+ at 50 V.
-;; R132 draws about 1.2 mA from the AFE's gate supply until the firmware or the AFE's watchdog switches the outputs off.
+;; R132 draws about 1.2 mA from the AFE's gate supply, which makes about 86 uA: empty after 5 ms (multisim). So after a trip or a self-test the
+;; firmware switches the outputs off, and waits at least 100 ms before it switches them on again.
 [rfp "R117" "10k 0.5W" R1206 "DSG_OFF" "TRIP_PD"]
 [rfp "R132" "47k" R0603 "DSG_SWB" "TRIP_SWPD"]
 [part "D35" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "TRIP_PD" "1" "TRIP_N"]]
@@ -391,9 +394,11 @@
 [part "Q35" "Transistor_FET:Q_NMOS_GSD" "2N7002 (gate reading)" SOT23 #["1" "GSN_L" "2" "B_NEG" "3" "DSG_SENSE_N"]]
 [r "R131" "10k" "+3V3" "DSG_SENSE_N"]
 ;; Reads whether TRIP_N really gets low, under about 2 V: TRIP_LOW is high then. The gates alone don't show it, because in the self-test P+ is at
-;; 50 V and even 3.4 V on TRIP_N is low enough there. The firmware has to read it within 0.1 ms, before Q27 pulls TRIP_N down by itself.
+;; 50 V and even 3.4 V on TRIP_N is low enough there. The firmware has to read it 50 to 100 us after the test trip: earlier there can be a short false
+;; high, later Q27 pulls TRIP_N down by itself. R135 keeps the base at 3.3 V at rest: without it D39's leakage lifts it far above 5 V.
 [part "Q36" "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (TRIP_N reading)" SOT23 #["1" "TRIP_RB" "2" "+3V3" "3" "TRIP_LOW"]]
 [r "R133" "22k" "TRIP_RB" "TRIP_RD"]
+[r "R135" "47k" "+3V3" "TRIP_RB"]
 [part "D39" "Device:D" "BAS21HT1G 250V 0.2A" D323 #["2" "TRIP_RD" "1" "TRIP_N"]]
 [r "R134" "4.7k" "TRIP_LOW" "B_NEG"]
 [flag "PF13" "TRIP_VS"]
@@ -605,7 +610,7 @@
   #["R4"  "short-circuit delay, with C1-C3"] #["R5" "same"] #["R57" "same"] #["R58" "same"]
   #["C1"  "short-circuit delay: max needs 10n"] #["C2" "same"] #["C3" "same"]
   #["R77" "charge FETs' speed; current into D17"] #["R78" "discharge FETs' turn-off; current into D18"]
-  #["R34" "sharing between discharge FETs"] #["R35" "same"] #["R36" "same"] #["R37" "same"]
+  #["R34" "sharing between discharge FETs, and their voltage in the own short trip"] #["R35" "same"] #["R36" "sharing only, max"] #["R37" "same"]
   #["R107" "discharge FETs' gate held off when the cells are joined"] #["R39" "same, without Q12"] #["R106" "processor supply off in shutdown"]
   #["R24" "PACK pin current, above 85 V and below B-"] #["R25" "LD pin, same"]
   #["R102" "how far PACK and LD go below B-"] #["C74" "same, for the length of the dip"]
@@ -613,8 +618,8 @@
   #["R74" "COUT divider: CFETOFF allows 6 V"] #["R75" "same"]
   #["R83" "overvoltage latch: trip level and delay"] #["R84" "same"] #["C60" "same"]
   #["R85" "overvoltage latch: holding on"] #["R86" "same"] #["R87" "same"]
-  #["R112" "own short trip: 199 A"] #["R108" "own short trip: 6 us, with C84, C85 and C90"] #["R109" "same"] #["R110" "same"] #["R111" "same"]
-  #["C84" "own short trip's delay"] #["C85" "same"] #["C90" "same"]
+  #["R112" "own short trip: 199 A"] #["R108" "own short trip: 4 us, with C84 and C85"] #["R109" "same"] #["R110" "same"] #["R111" "same"]
+  #["C84" "own short trip's delay"] #["C85" "same"]
   #["R117" "how hard the own trip pulls the gates down"] #["R132" "how fast the own trip takes the AFE off the gates"]
   #["R118" "own trip's latch: holding on"] #["R119" "same"] #["R120" "same"] #["R121" "same"]
   #["C87" "own trip's latch: doesn't set itself at plug-in"] #["C88" "same"]
