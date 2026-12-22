@@ -37,7 +37,7 @@ export type DeadChip = {
   by: string;
 };
 /** `by` is the board's owner. While it's empty the voltages are a draft: they can show a part is over, never that it's within. `stop` lists the nets of every stop, brake, motor-off and watchdog path. */
-export type VoltsFile = { by: string; nets: Record<string, Volts>; between?: Between[]; stop?: string[]; deadChips?: DeadChip[] };
+export type VoltsFile = { by: string; nets: Record<string, Volts>; between?: Between[]; stop?: string[]; deadChips?: DeadChip[]; /** For a Zener used above the voltage its leakage is given at: what happens if it draws its full test current there. By its ref. */ leaks?: Record<string, string> };
 /** "unsigned": within its rating, but only by the draft voltages. "short": a ceramic capacitor above 80 % of its rating, only in a signed short fault. "dead": over, but only on a chip that's dead anyway, signed by someone else. */
 export type Status = "over" | "open" | "unsigned" | "short" | "dead" | "within";
 export type Row = { ref: string; value: string; pins: string; status: Status; why: string };
@@ -100,6 +100,7 @@ export const wrong = (sch: Schematic, file: VoltsFile): string[] => [
     if (![x.high, x.fault].every(Number.isFinite) || x.high > x.fault) return [`${name}: needs numbers with high <= fault`];
     return x.why ? wrongShort(name, x) : [`${name}: no reason given`];
   }),
+  ...Object.entries(file.leaks ?? {}).flatMap(([ref, why]) => (!sch.components.some((c) => c.ref === ref) ? [`leaks: ${ref}: no such part`] : why ? [] : [`leaks: ${ref}: no reason given`])),
   ...wrongDead(sch, file),
 ];
 
@@ -142,9 +143,15 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
     return undefined;
   };
 
-  const compare = (ref: string, name: string, a: string, b: string, limit: Pick<Limit, "use" | "max"> & { short?: number }, sheet: string): { status: Status; why: string } => {
+  const compare = (ref: string, name: string, a: string, b: string, limit: Pick<Limit, "use" | "max" | "zener"> & { short?: number }, sheet: string): { status: Status; why: string } => {
     const v = above(a, b);
     if (!v) return { status: "open", why: NO_VOLTS };
+    if (limit.zener && v.high > limit.use! && v.high < limit.zener.from) {
+      const at = `${name}${a}${ground(b) ? "" : ` to ${b}`}: ${text(v.high)} in normal use`;
+      const leak = file.leaks?.[ref];
+      if (!leak) return { status: "open", why: `${at}. Its leakage is only given at ${text(limit.use!)}, and it draws ${limit.zener.mA} mA from ${text(limit.zener.from)} on (${sheet}). Write in "leaks" what happens if it draws that much` };
+      return { status: file.by ? "within" : "unsigned", why: `${sheet}. If it leaks: ${leak}` };
+    }
     const use = limit.use ?? limit.max ?? 0;
     const long = v.short && v.short.seconds > SHORT_SECONDS;
     // The owner signs the time, so a draft can't use it.
@@ -173,14 +180,15 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
   const grounded: string[] = [];
   let lowPins = 0;
   const rows = sch.components.flatMap((part): Row[] => {
-    const on = part.pins.flatMap((p) => {
-      const net = netOf.get(`${part.ref}.${p.number}`);
-      return net ? [{ name: p.name || p.number, net }] : [];
-    });
     const found: { pin: string; status: Status; why: string }[] = [];
     let counted = 0;
     const add = (pin: string, r: { status: Status; why: string }) => found.push({ pin, ...r });
     const rating = ratings.find((r) => (r.connector ? r.value.test(`${part.value} ${part.footprintId}`) : part.value.search(r.value) === 0));
+    const nameOf = (p: Pin) => (!rating?.numbered && p.name) || p.number;
+    const on = part.pins.flatMap((p) => {
+      const net = netOf.get(`${part.ref}.${p.number}`);
+      return net ? [{ name: nameOf(p), net }] : [];
+    });
     const done = () => {
       // No part of a kind it looks at may disappear: it gets a row, or it's counted.
       if (!found.length && on.length && on.every((p) => ground(p.net))) grounded.push(part.ref);
@@ -238,7 +246,7 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
 
     const rated = new Set<string>();
     for (const limit of rating?.limits ?? []) {
-      if (!part.pins.some((p) => limit.pin?.test(p.name || p.number))) add(limit.pin?.source ?? "any pin", { status: "open", why: "the rating names a pin this part doesn't have" });
+      if (!part.pins.some((p) => limit.pin?.test(nameOf(p)))) add(limit.pin?.source ?? "any pin", { status: "open", why: "the rating names a pin this part doesn't have" });
       for (const p of on.filter((x) => limit.pin?.test(x.name))) {
         const ends = limit.to ? on.filter((x) => limit.to!.test(x.name)) : [{ name: "GND", net: "GND" }];
         if (!ends.length) add(`${p.name}=${p.net}`, { status: "open", why: "the pin its rating is measured to isn't connected" });

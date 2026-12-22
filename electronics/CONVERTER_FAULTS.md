@@ -33,19 +33,19 @@ One row for every converter and regulator on every board. The question is always
 | `U27` pack to 3.3 V, latch chip | 6.3 V at `D38`, about 5.9 V behind the diodes | stays | `D38`; `R975` lets about 18 mA through | as `U26` | as `U26` |
 | `U811` 1.8 to 1.2 V, camera | 1.8 V | stays | nothing | `U810`, limit not known | **not stopped.** Cameras lost, nothing else depends on it (nogn). Acceptance: coordinator |
 
-## hart HV (`6e22ffed`, new circuit, not placed yet)
+## hart HV (`c41d6a5c`, new circuit, not placed yet)
 
 | Converter | Highest on the low side | How long | What stops it | Weakest part there | State |
 |---|---|---|---|---|---|
-| `U7` 50 to 5 V | about 15 V ahead of `U11`; 5.39 V behind it if `U11` takes twice TI's typical time, 5.85 V at three times (calculated) | until `F1` opens | `D40` clamps, `U11` opens, `Q38` switches the FETs off, `F1` | `U1` (`REGIN`) and `U6`, 6 V | **gap:** `U11` often can't close again after its start-up test, being changed. Bench test before `U1` is fitted |
+| `U7` 50 to 5 V | about 16 V ahead of `U11`; about 5.5 V behind it if `U11` takes twice TI's typical time, about 6 V at three times (calculated) | until `F1` opens | `D40` clamps, `U11` opens, `Q38` switches the FETs off, `F1` | `U1` (`REGIN`) and `U6`, 6 V | covered on paper (loon-sot, 2026-12-22). Bench test, warm and cold, before `U1` is fitted |
 | `U9` 5 to 3.3 V | 5 V | stays | nothing | `U3` (RP2350), 3.63 V | **not stopped** |
 | `U6` isolated 5 V | no direct path from input to output | | the transformer inside | `U5`, bus side | **gap:** output with a failed control loop |
 
-## hart LV (`1f00c039`, new circuit, not placed yet)
+## hart LV (`c41d6a5c`, new circuit, not placed yet)
 
 | Converter | Highest on the low side | How long | What stops it | Weakest part there | State |
 |---|---|---|---|---|---|
-| `U7` pack to 3.3 V | up to 12.6 V ahead of `U8`; 3.58 V behind it (calculated, `U8` at three times TI's typical time) | stays ahead of `U8` | `R59` limits it to 0.4 A, `U8` opens, then both FETs go off | `U3` (RP2350), 3.63 V | **gap:** `U8` can't close again after its start-up test, and `Q18` can open the pack when hot. Both being changed. Bench test |
+| `U7` pack to 3.3 V | up to 12.6 V ahead of `U8`; 3.58 V behind it (calculated by hart, `U8` at three times TI's typical time) | stays ahead of `U8` | `R59` limits it to 0.4 A, `U8` opens, then both FETs go off | `U3` (RP2350), 3.63 V | **gap:** if `U7` only drifts to 3.6 to 6.5 V, up to about 4.7 V can get through again and again. Being changed. Bench test |
 | `Q10` pack to the gauge's `REGIN` | up to 12.6 V | stays | nothing | `U1` (`REGIN`), 6 V | **not stopped.** `U2` stays |
 | `U5` charger (not fitted on mini) | not worked out | | | | **gap** |
 

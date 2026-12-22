@@ -70,6 +70,9 @@ It only counts when all of this holds, otherwise the row stays over and says why
 | Polymer or electrolytic capacitor | the rating in its value | the same |
 | Connector | 80 % of its rating, contact to ground | the same |
 | Clamp | its standoff voltage | not compared, because it's meant to conduct |
+| Zener | the voltage its leakage is given at, or up to its lowest Zener voltage with a note in `leaks` | not compared |
+
+A Zener's sheet gives its leakage at one low voltage only, 2 V for a 5.1 V type. Between that and its lowest Zener voltage nobody promises how much it draws, only that it's less than the current the Zener voltage is measured at. So the owner writes what happens if it draws that much: `"leaks": { "D94": "latch 2 loses its supply and stops" }`.
 
 A capacitor's rating is read from its value in the Loon, such as `22u 25V X5R`. A plain `100n` has none, so it isn't checked: write the rating into the value.
 

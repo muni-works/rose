@@ -9,8 +9,11 @@ export type Limit = {
   use?: number;
   /** Volts it survives. A clamp has none: conducting in a fault is its job. */
   max?: number;
+  /** A Zener. `use` is then the voltage its leakage is given at, `from` its lowest Zener voltage and `mA` the current that is given at. */
+  zener?: { from: number; mA: number };
 };
-export type Rating = { value: RegExp; connector?: true; sheet: string; limits: Limit[] };
+/** `numbered`: the limits name pin numbers, for a part whose symbol names its pins wrongly. */
+export type Rating = { value: RegExp; connector?: true; numbered?: true; sheet: string; limits: Limit[] };
 
 const chip = (value: RegExp, sheet: string, ...limits: [RegExp, number | undefined, number, RegExp?][]): Rating => ({
   value,
@@ -39,6 +42,19 @@ const npn = (value: RegExp, sheet: string, ce: number, eb: number): Rating => ({
     { pin: /^E$/, to: /^B$/, max: eb },
   ],
 });
+const pfet = (value: RegExp, sheet: string, ds: number, gs: number): Rating => ({
+  value,
+  sheet,
+  limits: [
+    { pin: /^S$/, to: /^D$/, max: ds },
+    { pin: /^S$/, to: /^G$/, max: gs },
+    { pin: /^G$/, to: /^S$/, max: gs },
+  ],
+});
+/** `leak` is the voltage its leakage is given at, `from` the lowest Zener voltage, `mA` the current that is given at. */
+const zener = (value: RegExp, sheet: string, leak: number, from: number, mA: number, pairs = [[/^K$/, /^A$/]]): Rating => ({ value, sheet, limits: pairs.map(([pin, to]) => ({ pin, to, use: leak, zener: { from, mA } })) });
+/** Two separate diodes in one package. */
+const TWO = [[/^K1$/, /^A1$/], [/^K2$/, /^A2$/]];
 const clamp = (value: RegExp, sheet: string, use: number, k = /^K$/, a = /^A$/): Rating => ({ value, sheet, limits: [{ pin: k, to: a, use }] });
 
 export const RATINGS: Rating[] = [
@@ -49,6 +65,7 @@ export const RATINGS: Rating[] = [
     [/^EN\/UVLO$/, 15, 20], [/^FLT_[IT]$/, 15, 20], [/^INP(_G)?$/, undefined, 20], [/^(TMR|IWRN|DIODE)$/, undefined, 5.5], [/^IMON$/, 5, 7.5]),
   chip(/LM74700/, "TI SNOSD17G, December 2020", [/^(ANODE|EN)$/, undefined, 65], [/^CATHODE$/, undefined, 75, /^ANODE$/], [/^(GATE|VCAP)$/, undefined, 15, /^ANODE$/]),
   chip(/TPS25983/, "TI SLVSHH5C, May 2026", [/^IN\b.*/, 26, 30], [/^OUT$/, undefined, 30], [/^(EN\/UVLO|OVLO)$/, 6, 7], [/^PG$/, undefined, 7]),
+  chip(/TPS259470/, "TI SLVSFC9C, May 2026", [/^IN$/, 23, 28], [/^OUT$/, 23, 28], [/^EN\/UVLO$/, 5, 6.5], [/^OVLO$/, 1.5, 6.5], [/^FLT$/, undefined, 6.5]),
   chip(/TPS25947/, "TI SLVSFC9C, May 2026", [/^IN$/, 23, 28], [/^OUT$/, 23, 28], [/^EN\/UVLO$/, 5, 6.5], [/^OVLO$/, 1.5, 6.5], [/^(PG|PGTH)$/, undefined, 6.5]),
   chip(/TPS22810/, "TI SLVSDH0C, January 2018", [/^(VIN|EN\/UVLO)$/, 18, 20], [/^VOUT$/, undefined, 20]),
   chip(/TPS22918/, "TI SLVSD76C, July 2017", [/^(VIN|ON)$/, 5.5, 6], [/^VOUT$/, undefined, 6]),
@@ -71,6 +88,9 @@ export const RATINGS: Rating[] = [
   chip(/REF33/, "TI SBOS392I, April 2026", [/^IN$/, 5.5, 7.5]),
   // Supervisors, logic, measurement
   chip(/TPS3760/, "TI SBVS420A, September 2023", [/^(VDD|SENSE|~\{RESET\})$/, 65, 70], [/^CTR\/~\{MR\}$/, 5.5, 6]),
+  chip(/TPS3700/, "TI SBVS187G, February 2019", [/^VDD$/, 18, 20], [/^OUT[AB]$/, 18, 20], [/^(INA\+|INB[-–])$/, 6.5, 7]),
+  chip(/ADS7128/, "TI SBAS868A, May 2020", [/^[AD]VDD$/, 5.5, 5.5], [/^(SCL|SDA|ALERT)$/, undefined, 5.5], [/^AIN\d$/, 0.1, 0.3, /^AVDD$/]),
+  chip(/TCA4307/, "TI SCPS270B, November 2023", [/^(VCC|EN|READY|S(CL|DA)(IN|OUT))$/, 5.5, 7]),
   chip(/TLV320[12]/, "TI SBOS561C, May 2024", [/^V\+$/, 5.5, 7]),
   chip(/TLV70[34]/, "TI SLVSE13J, November 2024", [/^V\+$/, 6.5, 7]),
   chip(/SN74LVC1G17/, "TI SCES351Y, October 2025", [/^VCC$/, undefined, 6.5]),
@@ -91,6 +111,11 @@ export const RATINGS: Rating[] = [
   chip(/TMP102/, "TI SBOS397I, June 2024", [/^V\+$/, 3.6, 4]),
   chip(/MSPM0L1306/, "TI SLASEX0D, January 2024", [/^VDD$/, undefined, 4.1]),
   // CAN and Ethernet
+  chip(/TCAN1042HGVDRQ1/, "TI SLLSES9D, October 2021", [/^VDD$/, 5.5, 7], [/^VIO$/i, 5.5, 7], [/^CAN[HL]$/, undefined, 70]),
+  chip(/TCAN1042HGVDRBRQ1/, "TI SLLSES9D, October 2021", [/^VCC$/, 5.5, 7], [/^VIO$/i, 5.5, 7], [/^CAN[HL]$/, undefined, 70]),
+  chip(/ISO1042/, "TI SLLSF09F, August 2026", [/^VCC1$/, 5.5, 6, /^GND1$/], [/^VCC2$/, 5.5, 6, /^GND2$/], [/^CAN[HL]$/, undefined, 70, /^GND2$/]),
+  // Its input takes 6.5 V up to 105 °C, 6.3 V above.
+  chip(/UCC33420/, "TI SLUSFK1E, February 2025", [/^(VINP|EN\/~\{FLT\})$/, 5.5, 6.3, /^GNDP$/], [/^(VCC|SEL)$/, 5.7, 6.5, /^GNDS$/]),
   chip(/TCAN1042H/, "TI SLLSES7D, October 2021", [/^VDD$/, 5.5, 7], [/^VIO$/i, 5.5, 7], [/^CAN[HL]$/, undefined, 70]),
   chip(/TCAN1044/, "TI SLLSFJ3D, October 2024", [/^(VCC|VIO)$/, undefined, 6], [/^CAN[HL]$/, undefined, 58]),
   chip(/MCP2562FD/, "Microchip DS20005284A", [/^(VDD|VIO)$/i, 5.5, 7], [/^CAN[HL]$/, undefined, 58]),
@@ -107,15 +132,21 @@ export const RATINGS: Rating[] = [
   fet(/AO3400A/, "AOS AO3400A Rev. 3.1, July 2023", 30, 12),
   fet(/DMN62D0U/, "Diodes DS38023 Rev. 3", 60, 20),
   fet(/FDV301N/, "onsemi FDV301N/D Rev. 10, May 2025", 25, 8, 0.3),
+  fet(/BSS123W/, "Diodes DS30368 Rev. 14", 100, 20),
+  pfet(/ZXMP10A13F/, "Diodes DS33596 Rev. 6", 100, 20),
   npn(/MMBT3904/, "onsemi MMBT3904LT1/D Rev. 15, September 2026", 40, 6),
   npn(/MMBT5551/, "onsemi MMBT5550LT1/D Rev. 15, September 2026", 160, 6),
   npn(/MMBTA42/, "onsemi MMBTA42LT1/D Rev. 15, September 2026", 300, 6),
-  // Diodes: reverse voltage. BAV99 is left out: KiCad's symbol calls its anode, pin 1, "K"
+  // Diodes: reverse voltage. BAV99W goes by pin number: KiCad's symbol calls its anode, pin 1, "K"
   diode(/FSV20100V/, "onsemi FSV20100V/D Rev. 4, September 2024", 100),
   diode(/BAV21WS/, "Diodes DS30119 Rev. 24", 200),
   diode(/BAT54WS/, "Diodes DS30098 Rev. 14", 30),
   diode(/BAT54T1/, "onsemi BAT54T1/D Rev. 12, November 2024", 30),
   diode(/BAT54CW/, "onsemi BAT54CWT1/D Rev. 12, January 2024", 30, /^(3|K)$/, /^([12]|A)$/),
+  // Also takes 250 V in short repeated peaks. That isn't used here.
+  { value: /BAS21DW/, sheet: "Diodes DS30617 Rev. 15", limits: TWO.map(([pin, to]) => ({ pin, to, max: 200 })) },
+  { value: /BAT54SW/, sheet: "onsemi BAT54SWT1/D Rev. 14, November 2024", limits: [{ pin: /^K$/, to: /^COM$/, max: 30 }, { pin: /^COM$/, to: /^A$/, max: 30 }] },
+  { value: /BAV99W/, numbered: true, sheet: "onsemi BAV99WT1/D Rev. 11, February 2022", limits: [{ pin: /^2$/, to: /^3$/, max: 100 }, { pin: /^3$/, to: /^1$/, max: 100 }] },
   diode(/BAT46W/, "Diodes DS30044 Rev. 21", 100),
   // Clamps: the net's normal voltage has to stay below the standoff voltage
   { value: /USBLC6-2/, sheet: "ST DS4260 Rev 7, December 2021", limits: [{ pin: /^(VBUS|I\/O[12])$/, use: 5.25 }] },
@@ -123,9 +154,16 @@ export const RATINGS: Rating[] = [
   { value: /TVS1400/, sheet: "TI SLVSED3A, March 2018", limits: [{ pin: /^IN$/, use: 14 }] },
   { value: /TVS2200/, sheet: "TI SLVSED5C, August 2023", limits: [{ pin: /^IN$/, use: 22 }] },
   clamp(/SMBJ5.0A/, "Vishay 88392, January 2024", 5),
+  clamp(/SMBJ12A/, "Vishay 88392, January 2024", 12),
   clamp(/SMBJ15A/, "Vishay 88392, January 2024", 15),
   clamp(/SMBJ58A/, "Vishay 88392, January 2024", 58),
   clamp(/SMF58A/, "MCC SMF series Rev. 4-1, July 2024", 58),
+  { value: /NUP4114/, sheet: "onsemi NUP4114/D Rev. 8, December 2021", limits: [{ pin: /^(I\/O[12]|VBUS)$/, use: 5.5 }] },
+  // Zeners: the leakage is only given at the first voltage. From the second on they conduct
+  zener(/BZT52C5V1S/, "Diodes DS30093 Rev. 20", 2, 4.8, 5),
+  zener(/BZT52C6V8S/, "Diodes DS30093 Rev. 20", 4, 6.4, 5),
+  zener(/BZT52C12(?!S)/, "Diodes DS18004 Rev. 38", 8, 11.4, 5),
+  zener(/MMBZ5232BS/, "Diodes DS31039 Rev. 15", 3, 5.32, 20, TWO),
   // Connectors: volts between neighbours
   { value: /SM\d+B-GHS/, connector: true, sheet: "JST GH connector catalogue page, no revision printed", limits: [{ use: 50, max: 50 }] },
 ];

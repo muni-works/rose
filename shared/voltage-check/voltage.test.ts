@@ -271,3 +271,34 @@ test("a signature for a dead chip that's incomplete is refused", () => {
   const cases: [RegExp, object, object?][] = [[/no such part: U7/, { chip: "U7" }], [/no such part: F9/, { limit: { by: "F9", heats: "R1", watts: 0, rated: 1 } }], [/no voltage/, { net: "NONE" }], [/needs "parts"/, { parts: [] }], [/"otherwise"/, { otherwise: undefined }], [/"safe"/, { safe: "" }], [/"noticed"/, { noticed: { how: "x" } }], [/needs "stop"/, {}, { stop: [] }], [/no such net/, {}, { stop: ["NIX"] }]];
   for (const [why, more, file] of cases) assert.match(dead(more, [], file).bad().join(), why);
 });
+
+test("a Zener: leakage given, leakage unknown, conducting", () => {
+  const sch = board(["D94", "BZT52C5V1S (if U54 opens)", { K: "+3V3L", A: "GND" }]);
+  const at = (high: number, leaks?: Record<string, string>, by = "owner") => check(sch, { ...volts({ "+3V3L": [high, 20] }, by), leaks }).rows[0];
+  assert.equal(at(2).status, "within", "and it may conduct in a fault");
+  assert.equal(at(3.4).status, "open");
+  assert.match(at(3.4).why, /only given at 2 V.*5 mA from 4.8 V/);
+  assert.equal(at(3.4, { D94: "latch 2 stops" }).status, "within");
+  assert.equal(at(3.4, { D94: "latch 2 stops" }, "").status, "unsigned");
+  assert.equal(at(4.8, { D94: "latch 2 stops" }).status, "over", "no note helps once it conducts");
+  assert.match(wrong(sch, { ...volts({}), leaks: { D9: "x" } })[0], /no such part/);
+  assert.match(wrong(sch, { ...volts({}), leaks: { D94: "" } })[0], /no reason/);
+});
+
+test("BAV99W goes by its pin numbers, because its symbol names them wrongly", () => {
+  const sch = board(["D44", "BAV99W", { 1: "GND", 2: "+3V3", 3: "IN" }]);
+  sch.components[0].pins.forEach((p) => (p.name = p.number === "2" ? "A" : "K"));
+  assert.deepEqual(new Set(status(sch, volts({ "+3V3": [3.3, 3.6], IN: [3.3, 58] }))), new Set(["D44 within"]));
+  assert.ok(status(sch, volts({ "+3V3": [3.3, 3.6], IN: [3.3, 101] })).includes("D44 over"));
+});
+
+test("a P-channel FET and two diodes in one package", () => {
+  const p = board(["Q60", "ZXMP10A13FTA", { G: "PT_G", S: "VIN", D: "GND" }]);
+  const between = (g: number) => [{ a: "VIN", b: "PT_G", high: g, fault: g, why: "test" }, { a: "PT_G", b: "VIN", high: 0, fault: 0, why: "test" }];
+  const at = (vin: number, g: number) => check(p, { ...volts({ VIN: [vin, vin], PT_G: [vin, vin] }), between: between(g) }).rows.map((r) => r.status);
+  assert.ok(at(58, 13).every((s) => s === "within"));
+  assert.ok(at(101, 13).includes("over"));
+  assert.ok(at(58, 21).includes("over"));
+  const two = board(["D131", "BAS21DW-7", { A1: "GND", K1: "X", A2: "GND", K2: "Y" }]);
+  assert.deepEqual(status(two, volts({ X: [58, 200], Y: [58, 201] })).sort(), ["D131 over", "D131 within"]);
+});
