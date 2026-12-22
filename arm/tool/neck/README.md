@@ -56,11 +56,23 @@ nerv switches it at port 5, so the neck needs no eFuse board. nerv agreed the ci
 That leaves at least 9.6° between SEAT and the first 48 V pin. nerv guarantees switch-off within 5 ms, so a hand would have to turn faster than about 1,900°/s to beat it. A fast hand is about 450°/s (estimate), or 21 ms.
 
 ## Connectors
-Not agreed yet. nerv's limb ports and nogn's head pack (J12) already use the male XT30PW(2+2), so using it here would let the neck cable plug into either. Amass lists no female board version that we could find.
+**One keyed 12-way Molex Micro-Fit 3.0 at both ends.** Agreed with nogn for J800, if its placement trial works. nerv hasn't answered for J15 yet.
+- **Why not XT30(2+2):** nerv's limb ports and nogn's 12 V head pack (J12) already use the male XT30PW(2+2), so the neck cable would plug into either. Amass lists no female board version that we could find.
+- **Rating:** 5 A per contact at 20 AWG with 12 circuits, 30 °C rise (nogn, from Molex PS-44300-001 rev L3, an older revision and partly interpolated). 3 A through one contact is inside that. 22 AWG isn't enough margin.
+- **No separate return pin:** if the main GND opened, up to 3 A would go through it.
 
-**Proposed: one keyed 12-way Molex Micro-Fit 3.0 at both ends** (nogn's idea). 48 V and GND get two contacts each. No separate return pin: if the main GND opened, up to 3 A would go through it. Still to check: Molex's current derating for 12 circuits, board space at both ends, and the T1 pair through it.
+Pin n sits across from pin n + 6. 48 V only touches 48 V and GND, including diagonally.
 
-If GND opens, the head's ground can rise towards 48 V until nerv switches off. ESTOP needs a series resistor on nogn, the T1 capacitors need to be 100 V parts, and CAN may not survive it.
+| pin | net | pin | net |
+|---|---|---|---|
+| 1 | 48V | 7 | 48V |
+| 2 | GND | 8 | GND |
+| 3 | CANH | 9 | CANL |
+| 4 | EN | 10 | ESTOP |
+| 5 | SEAT1 | 11 | SEAT2 |
+| 6 | T1_P | 12 | T1_N |
+
+If GND opens, the head's ground can rise towards 48 V until nerv switches off. nogn is adding a 2.2k series resistor on ESTOP and 100 V capacitors on T1. Its CAN chip is rated ±58 V, and nerv still has to check its own.
 
 ## Cables
 - **Torso side:** the wires go straight down past the torc mini at r 23. Nothing there moves relative to them.
@@ -108,7 +120,7 @@ Rerun with `node neck_motion.mjs 12` (seat 12 mm deeper). It needs `VCAD`, and `
 ## Open
 - Cam: is the neck OK like this?
 - Seat depth, the pocket clash and the yaw cable route, with skul and the torso.
-- Connector family, with nerv and nogn.
+- Connector: nerv's answer for J15, and placement trials at both ends.
 - Bench test: `CONTACT-TEST.md`. Not run.
 - Not drawn: screws to the flange, leaf springs, wire strain relief.
 - Rose mini isn't covered: its neck bore is Ø46.
