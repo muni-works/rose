@@ -417,9 +417,9 @@ The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
 
 **7. The neck breaks on purpose in a hard fall (gryp, 2026-12-22, on paper)**
 - A part below the neck's bearing gives way at 20 to 25 Nm, a catch holds the head, about 11° leaning in a free fall, with the joint open by about 11 mm on one side (gryp's third figure, it can still change). The joint is in the torso, so lock and turn motor lean along. **It counts as a crash:** no use and no charging, 24 h as above, then service, also if everything still works. By rose's sum the pack sees 100 g or more.
-- **From how many g it counts as damaged: 50 g for about 10 ms or longer** *(proposed)*. That's a stop from about 3 m/s, a fall from about half a metre. **There's no published limit for a pack like this;** it's meant to catch a drop from the hand and not every knock on a table. A sticker for 50 g that can be seen from outside. **Without a reading: a broken joint always counts, whatever the sticker says.**
+- **From how many g it counts as damaged: 50 g for about 10 ms or longer** *(proposed)*. That's a stop from about 3 m/s, a fall from about half a metre. **There's no published limit for a pack like this;** it's meant to catch a drop from the hand and not every knock on a table. A sticker for 50 g that can be seen from outside. **A broken or bent joint always counts, whatever the sticker says:** at its 80 Nm limit the ring gives only about 54 g at the head (gryp). The sticker sits in the head near the store.
 - The head's own tunnel sits above the joint and moves with the head. Its opening has to stay free with the head leaning to any side, 30 mm.
-- At the torso: 10 mm free all round the joint and everything hanging below it, counted from the leaning position. It never touches the shield over the body pack and never comes into the 20.5 mm above it.
+- At the torso: 10 mm free all round the joint and everything hanging below it, counted from the leaning position. **That's towards the battery and its shield.** Towards a shoulder motor's case 5 mm to the ring that stays put are enough, if 3 mm are left in the worst position and no wire runs through the gap. It's about the body's pack, so capacitors in the head don't change it. It never touches the shield over the body pack and never comes into the 20.5 mm above it.
 - 48 V goes off, but the head runs on from its pack. No wire in the neck may carry the pack's voltage.
 
 ## 6c. Less risk: what would help, and how small the pack can get
@@ -485,8 +485,8 @@ Asked by the Coordinator, 2026-12-22, together with skul. By hand with a small s
 | free opening, planned | **7 cm²** | 5 cm² | 7 cm² |
 | tunnel | one cell, 8 mm in front of each end, both ways lead to the one opening, 7 cm² all along | three cells, six ends, steel or mineral between them | the same, larger |
 
-- **The 14 cm² are too much for a single cell; 7 are right, as a plan.** By hand 1.7 cm² for 1.5 l in 0.3 s with twice the average as peak, at 450 °C and 0.1 bar. Emptying three times faster at 700 °C takes 6. The rest of the 14 was for a second cell at the same time, and there is none. **Never under 7.** One small cell of 1.9 Wh takes about 3 in the same bad case, two at once about 6.5, so the small ones don't need less. **skul gets 6.8 cm² with the same figures; audit still counts 14, so this is open between us.**
-- **The 7 only become final when the flow from a single cell has been measured** (gas test, step A). Until then the space for 10 would be good to keep.
+- **The 14 cm² are too much for a single cell; 7 are right, as a plan.** By hand 1.7 cm² for 1.5 l in 0.3 s with twice the average as peak, at 450 °C and 0.1 bar. Emptying three times faster at 700 °C takes 6. The rest of the 14 was for a second cell at the same time, and there is none. **Never under 7.** One small cell of 1.9 Wh takes about 3 in the same bad case, two at once about 6.5, so the small ones don't need less. **audit agrees on paper:** gas alone needs 1.8 cm², 6.4 in the bad case. With about 5 g of electrolyte vapour on top *(a guess)* it's 5 and 4 cm² normally, 18 and 13 in the bad case, at 0.1 and 0.2 bar. So 7 is the smallest size to plan with. **The flap must be fully open within 15 mm of travel, counted with the head's own weight on it.**
+- **The 7 only become final when the flow from a single cell has been measured** (gas test, step A). Until then keep the space for 14. The cell is weighed before and after, that gives the vapour.
 
 **What the single cell needs (none of it drawn)**
 - **A converter from 2.5 to 3.6 V up to about 10 V** at nogn's contact, about 8 to 10 A from the cell for 18 to 25 W. Its own limit in hardware at about 25 W. No single broken part may put more than 15 V on nogn's contact, or the cell on a short without a fuse.
@@ -513,25 +513,34 @@ Asked by the Coordinator, 2026-12-22. **This comes before 6d.** By hand with a s
 |---|---|---|---|
 | stored, new / aged, at 2.5 V | 1,880 / 1,500 J | 2,500 / 2,000 J | 3,750 / 3,000 J |
 | given out, aged, 5 W | 1,180 J | 1,560 J | 2,380 J |
-| **asleep, 5 W (guess), new / aged** | 3.4 / 2.4 min | **5.0 / 3.6 min** | 8.4 / 6.4 min |
+| asleep, 5 W, new / aged, **without going to sleep and waking** | 3.4 / 2.4 min | **5.0 / 3.6 min** | 8.4 / 6.4 min |
 | awake, 18 W, aged | 37 s | 58 s | 1.7 min |
 | awake, 25 W, aged | 25 s | 40 s | 73 s |
 | awake, 47 W, aged | 12 s | 20 s | 37 s |
 | space as boxes | 134 cm³ | 178 cm³ | 267 cm³ |
 
+**For planning a swap use the times in 6f, part 5: about 2 minutes aged, not 3.6.** This table lets the converter run down to 5 V for six and twelve, and 3.5 V for eight.
+
 The Coordinator's 2,200 J for six are right for new ones at 2.7 V. Aged and at 2.5 V about half of that comes out.
 
 - **Power is no problem,** unlike with one LFP cell, and neither is cold: made for -40 °C. The sheet has no cold curve, so check it.
-- **If the neck's supply fails while walking,** the head needs about 970 J: 3 s at 47 W, 10 s to sit, 13 s to shut down. **Six aged ones just manage, eight have a third in hand.**
-- **Needs:** a converter that takes 10 V down to about 4 V, eight as 4 in series and 2 in parallel. A charger with a current limit: 1 A fills them in about 4 to 6 minutes. Balancing for each pair. **Two independent overvoltage cut-offs, because overcharging is what makes them burst.** The heartbeat, over-discharge limits and charging temperatures of the battery go.
+- **If the neck's supply fails while walking,** the head needs about 970 J: 3 s at 47 W, 10 s to sit, 13 s to shut down. **Six aged ones aren't enough** as three pairs: about 850 J when the converter stops at 4 V. **Eight give 1,380 J, about 40 % over what's needed.**
+- **Needs:** a converter that takes 10 V down to about 4 V, eight as 4 in series and 2 in parallel. How low it still works decides how much comes out: stopping at 4.0 instead of 3.5 V costs about 4 %. A charger with a current limit: 1 A fills them in about 4 to 6 minutes. Balancing for each pair. **Two independent overvoltage cut-offs, because overcharging is what makes them burst** (audit's conditions):
+  - Each opens **its own switch in the charging line,** two in series, neither part of the charger. Asking the charger to stop isn't enough.
+  - Each watches every pair, not only the sum. With one pair shorted, the full charging voltage puts 3.3 V on each of the other three, after about 170 s at 1 A, and the sum looks normal. **A pair 0.3 V below the others blocks charging** *(proposed)*.
+  - Nothing shared: reference, divider, supply, sense wires. A broken sense wire trips. No supply: no charging. They're fed from the neck's side, because an empty block can't.
+  - The later one trips below the sheet's surge voltage, with all tolerances. A resistor or fuse at each sense wire, right at the can. Both switches tested one by one at every start.
+  - **A fuse right at the block,** new ones give about 400 A into a short. The heartbeat, over-discharge limits and charging temperatures of the battery go.
 - **They can be emptied to 0 V** for service, shipping or a robot that's put away. A battery can't.
 
 **What they give off when they fail**
-- **They hold no fuel that keeps a failure going by itself.** One full piece holds 365 J. A short inside warms it by about 10 K, so it can't set off the next. **An LFP cell holds 13,000 J and adds its own chemistry.**
+- **They hold no fuel that keeps a failure going by itself.** One full piece holds 365 J. A short inside warms it by about 10 K, about 18 K when its partner in parallel empties into it too. **Not by its own energy, but with the charger running it can, so each pair is watched. A test has to show the rest:** a nail or crush test on a full piece in the real block. If all eight emptied into one, it would warm by about 72 K, from 40 to 112 °C. Acetonitrile boils at 82 °C. **An LFP cell holds 13,000 J and adds its own chemistry.**
 - **They still can burst and burn.** Oxford overheated and overcharged small ones: vents opened or cans burst near 200 °C, **and in 40 % and 62 % of the tests the vent didn't open** [10]. It takes overcharging or strong heat from outside.
 - **The liquid is acetonitrile with a fluorine salt:** 10 to 20 % and 5 to 15 % of the weight by the maker's safety sheet [11]. So 2 to 4 g of acetonitrile per piece.
-  - All of it in the air of 30 m³: 70 to 140 mg/m³. The UK limit for 15 minutes is 102 [12]. **Near the head it's over that at once.** It burns.
-  - In a fire also hydrogen cyanide and HF. Only traces of cyanide were found in tests [10]. **Nobody seems to have measured the HF. By the salt alone up to 0.4 to 1.2 g per piece would be possible if all of it turned to HF, so it isn't "no HF".**
+  - All of it in the air of 30 m³: 70 to 140 mg/m³. The UK limit for 15 minutes is 102 [12]. **Near the head it's over that at once.** In 10 m³ one piece gives 210 to 420, against 230 for "immediately dangerous" (NIOSH, by audit from a search). **So one burst can probably fails the test at the face, even without HF. The case for capacitors isn't that the vapour is harmless, it's that no single fault makes one burst, and that has to be shown.** Pass mark: 102 mg/m³ over 15 minutes, never over 230.
+  - **It burns, and it's heavier than air** (1.4 times): 1.3 to 2.5 l of vapour per piece, enough to make 42 to 84 l of air burnable. For the gas of one LFP cell it's 33 l. It sinks, towards fan and nod motor, and it can leak without any fault or alarm. **So no spark and no fan where it can reach, and the way out has to work downwards too.**
+  - **Poisoning can start hours later,** because the body turns it into cyanide slowly: about 2 to 13 h in published cases [15]. **Whoever has breathed it sees a doctor, also without symptoms.**
+  - In a fire also hydrogen cyanide and HF. Only traces of cyanide were found in tests [10]. **Nobody seems to have measured the HF. By the salt alone up to 0.4 to 1.2 g per piece would be possible if all of it turned to HF, so it isn't "no HF".** That's 13 to 39 mg/m³ in 30 m³, more than was measured on LFP cells.
 - Capacitors with another liquid exist, I believe, but I've found no sheet that says so.
 
 | | **8 capacitors** | one LFP cell | supply lead, plugged in before lifting |
@@ -541,20 +550,24 @@ The Coordinator's 2,200 J for six are right for new ones at 2.7 V. Aged and at 2
 | 0 °C | yes, to be checked | no | yes |
 | can one fail by itself? | it can leak. **Bursting takes overcharging or about 200 °C** | **yes, also from a fault inside** | – |
 | worst case beside a person | one piece: 2 to 4 g of poisonous, burning vapour; HF in a fire not measured | 1.5 l of gas at about 450 °C, 87 to 189 mg HF measured on similar cells | nothing from the lead |
-| does the next one follow? | not by itself; in a fire, yes | no second one | – |
+| does the next one follow? | unlikely by hand, to be tested; in a fire, yes | no second one | – |
 | gas opening, tunnel, hot wall | a way out for vapour, size open. No 450 °C jet by itself, so probably less wall | all of it, 7 cm² | none |
 | weight and space without circuit | 169 g, 178 cm³ | 40 g, about 25 cm³ | plug and lead |
 | circuit | converter, charger, balancing, 2 cut-offs | converter, charger, 2 protections, firmware | a second supply input that takes over without a gap |
 | catch | wears out in a warm head. Computer has to sleep | power, cold, gas test at the face probably fails | somebody has to plug it in. It hangs on the head while it's carried. Not a power bank: that's a battery again |
 
 **hart's recommendation: eight capacitors, with the computer asleep during the swap.** They get rid of the cell that can go off by itself, and they carry the robot through a failed neck supply, which one LFP cell can't. **If the head has to stay awake for minutes, add the lead, not more cells.**
-- **Only if nogn can show about 5 W asleep for the whole head,** and that it wakes reliably. At 11 W it's 1.6 minutes.
-- **It isn't "harmless".** Before they sit beside people: overcharge, overheat and drop tests with the real build, vapour, cyanide and HF measured at the face. **I expect that to be easier to pass than with LFP, but nobody has shown it.**
+- **nogn plans with 5 W asleep for the whole head, 3.5 to 7. An estimate, not measured,** and nobody has shown that it wakes reliably. The size isn't fixed before that's measured (nogn's bench row 130).
+- **It isn't "harmless".** Before they sit beside people: overcharge, overheat and drop tests with the real build, vapour, cyanide and HF measured at the face. **Without a fire I expect that to be easier to pass than with LFP, but nobody has shown it. With a fire I can't say,** because the HF isn't measured.
 - Cam decided against capacitors before, for a head that had to run for ten minutes. This is for another job.
 
 ## 6f. If it's capacitors: what that means
 
-**Plan on paper since 2026-12-22 (Coordinator), Cam has the question. Cells are parked: 6c, 6d, tunnel and gas opening rest until Cam has answered. The first heads run without any store. No capacitors in a head near people before their own overcharge, heat and drop tests have passed.** nogn first has to give the watts asleep for the whole head and the time to wake up.
+**Plan on paper since 2026-12-22 (Coordinator), Cam has the question. Cells are parked: 6c, 6d, tunnel and gas opening rest until Cam has answered. The first heads run without any store. No capacitors in a head near people before their own overcharge, heat and drop tests have passed.**
+
+**audit, 2026-12-22: 6d agreed on paper, 6e agreed as a direction.** Before anything is chosen: the watts asleep measured, cut-offs for each pair, another liquid looked for. The ban beside people stays, for capacitors too, until the tests with the real build have passed. **6f agreed as a plan on paper too, with the changes that are now in the text. No signature for people nearby.**
+
+**Eight don't fit in the mini's head (skul, 2026-12-22): see 6g for what does.** Parts 1 to 6 are worked out for eight and stay as the reference.
 
 **1. Wear in a warm head**
 - **The maker's curve is for its large cells, not for ours:** at 65 °C they lose 15 % in 5,500 h at 2.5 V and about 28 % at 2.7 V, and every 10 °C less doubles the time [13]. Read off that curve, 20 % are lost after about 7,700 h at 2.5 V and 3,900 h at 2.7 V.
@@ -564,13 +577,13 @@ The Coordinator's 2,200 J for six are right for new ones at 2.7 V. Aged and at 2
   |---|---|---|---|---|
   | **until 20 % are lost** | about 1.9 years | **1 year** | 8 months | 6 months |
 
-  An estimate from two sheets. The maker gives no figure for this can at 2.5 V. **So at 50 to 60 °C they'd be a part to swap every 6 to 12 months.**
-- **What helps:** the coolest place in the head, not over the computer. Less voltage while nothing is planned, topped up before a swap, but never under what a sit and shutdown needs while the robot walks.
+  An estimate from two sheets. The maker gives no figure for this can at 2.5 V. **Plan with 9 months at 50 °C** (audit: 0.8 to 1.8 years there, depending on which points of the sheet you use), 5 to 6 months at 60 °C. Twice the resistance also ends the life, and the curve doesn't show that. The measurement at each start decides.
+- **What helps:** the coolest place in the head, not over the computer, and less voltage while nothing is planned (part 5).
 - **Noticing it:** at each start the board takes a known current for a few seconds and reads the voltage: the jump gives the resistance, the slope the capacitance, the temperature is read with it. **From that it works out how long it could sleep, and refuses a swap or a walk if it's too short.** Under 80 % or over twice the resistance: "swap at service". Each pair in series is compared, one that's off by more than 10 % counts as failed *(proposed)*.
 - **A module of its own, swapped at service from outside,** behind a screwed cover: all eight at once, never single ones, because a new one between old ones changes the voltages. It's emptied to 0 V first, and a light or a meter pad shows that. Its contacts are covered. skul and nogn to say whether that fits.
 
 **2. Without acetonitrile**
-- **Propylene carbonate: about 30 % less energy for the same farads (2.1 instead of 2.5 V), clearly more resistance in the cold, boils far higher, so hardly any vapour. It still burns, and the salt still has fluorine: HF stays possible.** The only one found with a sheet is KYOCERA AVX's flat SCP series, 3.5 to 15 F [14]. Eight of our cans would take about 75 of the 15 F pieces. **So today no real alternative,** unless somebody has a round one with 50 F or more. Not searched further, no maker asked.
+- **Propylene carbonate: about 30 % less energy for the same farads (2.1 instead of 2.5 V), clearly more resistance in the cold, boils far higher, so hardly any vapour. It still burns, and the salt still has fluorine: HF stays possible.** The only one found with a sheet is KYOCERA AVX's flat SCP series, 3.5 to 15 F [14]. Eight of our cans would take about 75 of the 15 F pieces. **So today no real alternative,** unless somebody has a round one with 50 F or more. **Nesscap's round 2.3 V series (20 to 220 F, catalogue of 2011) isn't one either:** by a search summary it holds propylene carbonate *and* acetonitrile. The catalogue itself isn't read. No maker asked.
 
 **3. Space for skul.** Can: 22 × 46 mm, up to 23 × 47 with tolerance. By boxes, 1 mm between the cans, without board, holder and walls.
 
@@ -582,7 +595,7 @@ The Coordinator's 2,200 J for six are right for new ones at 2.7 V. Aged and at 2
 | **four pairs** | 23 × 47 × 47 mm each | the smallest group: the two in parallel stay together |
 
 - Keep about 5 mm free at the end with the vent *(a guess, the sheet doesn't show which end)*. Leads between the groups carry about 6 A at most, fused at each group.
-- Six instead of eight: three pairs. Then asleep 2.4 instead of 3.6 minutes, aged.
+- Six instead of eight: three pairs. **Not enough for a sit and shutdown when aged** (6e).
 
 **4. What still applies without cells**
 
@@ -591,13 +604,112 @@ The Coordinator's 2,200 J for six are right for new ones at 2.7 V. Aged and at 2
 | gas-tight steel and mineral floor, 5.5 mm | **goes as a hot wall.** Instead a closed box round the capacitors, tight towards fan, motor and boards, because the vapour burns. Which material: after the burst test |
 | tray, tunnel, two openings of 7 cm², flaps | **go.** One small way out for vapour to the outside, not towards hands or face. Size open |
 | hot test at 450 to 700 °C | goes. Instead: the box when a can bursts |
-| steel over 100 kΩ, 3 mm to 48 V | only if the box is metal |
+| steel over 100 kΩ | only if the box is metal |
+| 3 mm or fixed insulation to 48 V | **stays, also in a plastic box:** 48 V on a can overcharges it |
+| insulation between the cells | **stays between the cans:** two worn sleeves short a pair, with no fuse |
+| "no spark, no fan where gas can reach" | **stays.** The vapour is heavier than air, so look downwards |
+| openings free of hands, table, cloth | **stays,** for the small opening too |
+| tests at each start, service interval | **stay** |
+| emptied after a drop | without a processor: over 4 minutes through 10 W. A short across the block stays on in storage, because the voltage creeps back |
 | each lead through its own mineral gland | goes. The leads go through tight, plus and minus apart |
 | nod motor: current limit that stays off, temperature switch | **stay,** against fire and for the 45 °C on the post. The 130 J were for a cell; new: no can over 65 °C |
-| nod motor 23 mm away | no longer a problem of distance |
+| nod motor 23 mm away, fan | **not for a fire any more, but for vapour and wear:** every 10 °C more halves the life. Both stay separated vapour-tight from the capacitors, also downwards |
 | wall towards nogn's `Q1`, `Q2`, `Q44` | **stays until the burn test,** with a can behind it instead of a cell. Cans burst near 200 °C |
-| head's power cut within 1 s | **stays.** On the neck the supply doesn't run out. In the hand 2,000 J are left at most, which still feeds a burning part for 40 s at 50 W |
+| head's power cut within 1 s | **stays.** On the neck the supply doesn't run out. In the hand 2,000 J are left at most, which still feeds a burning part for 40 s at 50 W. New ones 2,500 J, 35 s at 70 W |
 | lock that travels with the head, own alarm | stay. New signs: voltage too high, a can too hot |
+
+**5. Which voltage, and how long a swap** (nogn's figures, small model, nothing measured)
+
+Eight as 4 × 2, aged (80 F, 24 mΩ), converter stops at 4 V.
+
+| what it has to carry | needs at least, per piece |
+|---|---|
+| robot walks, neck fails: 3 s at 47 W, 10 s to sit, 13 s to shut down at 36 W | **2.2 V** |
+| the same with every time 20 % longer | 2.35 V |
+| the same, but 47 W all the time | 2.42 V |
+| robot parked or pedestal, neck fails: 3 s at 47 W, 13 s at 36 W | 1.9 V |
+
+**So *(proposed)*:**
+- **Walking: 2.4 V.** Less isn't safe, more only costs life. If nogn can't promise 36 W after 3 s, 2.5 V.
+- **Parked or on the pedestal: 2.0 V.** The robot may only start walking once 2.4 V are reached and the start test has passed.
+- **Before a swap: 2.5 V.** From 2.0 V that takes about 100 s at 1 A, from 2.4 V about 20 s. A person asks for the swap, and a light shows when it's ready.
+- **Lifted without asking:** from 2.4 V the head still has time, from 2.0 V it shuts down cleanly and starts again on the next robot.
+
+**What it does for the life,** same estimate as in part 1, below 2.5 V carried on from the curve, so less sure:
+
+| always at | 40 °C | 50 °C |
+|---|---|---|
+| 2.5 V | 1.9 years | 1 year |
+| 2.4 V | 2.7 years | 1.3 years |
+| 2.0 to 2.2 V | over 5 years | over 2.5 years |
+
+**A head that's mostly parked gains a lot, one that walks all day only about 40 %.** At 50 °C the yearly swap at service stays.
+
+**How long a swap may last.** Going to sleep takes 3 s at 36 W, waking 4 s at 47 W. If nobody puts the head on in time, it has to wake and shut down, so 13 s at 36 W are kept back as well.
+
+| asleep at | new, 2.5 V | **aged, 2.5 V** | aged, 2.4 V | aged, 2.4 V, lifted without asking |
+|---|---|---|---|---|
+| 3.5 W | 5.0 min | 3.0 min | 2.3 min | 1.6 min |
+| **5 W** | 3.5 min | **2.1 min** | 1.6 min | 1.2 min |
+| 7 W | 2.5 min | 1.5 min | 1.2 min | 0.8 min |
+
+- **Promise about 2 minutes for a swap that was asked for, and 1 minute for one that wasn't, if the 5 W hold.** At 7 W it's 1½ minutes and under 1.
+- **Without the 13 s kept back** an aged one lasts 3.7 minutes at 5 W, but then the computer may go off hard.
+- On today's head board sleeping doesn't work yet: the fan has to keep turning, and the latch chip doesn't know a sleeping computer (nogn).
+
+**6. The head's own cut in the hand** (nogn's proposal, hart agrees)
+- **No neck: the block's own limit goes down in hardware to about 2.5 A for longer than 0.5 s.** At about 10 V that's 25 W. The line with heat sensors, where a broken wire means off, covers what burns below that.
+- **But going to sleep, waking and an unasked lift need 36 to 47 W for 3 to 4 s.** So either nogn wakes and sleeps under 25 W, or the low limit starts only 5 s after the neck is gone and the head wakes on the neck, never in the hand. **The second doesn't fit "off within 1 s" for those 5 s.** Open, nogn and audit.
+- **If the time runs out in the hand, the clean shutdown at 36 W has the same problem.**
+
+**nogn's newer plan solves most of this:** the head goes to sleep while it's still on the neck, and wakes only on the new supply with the lock closed. A planned swap then costs only the 5 W. The 36 to 47 W are left for a neck that fails or a head lifted without asking.
+
+## 6g. Four instead of eight, or a lead?
+
+Asked by the Coordinator, 2026-12-22, after skul's box check: eight in boxes don't fit, one pair does, or about four bare ones. By hand with the small model, nothing measured, nothing asked of a maker.
+
+**Four pieces of 100 F in series, converter down to 4 V.** 2.7 V type charged to 2.5 V, 3 V type to 2.8 V. Aged: 80 F for the first [9], 70 F for the second [16], twice the resistance.
+
+| | needed | 2.7 V type, new / **aged** | 3 V type, new / **aged** |
+|---|---|---|---|
+| planned swap, 5 W | 90 s | 186 / **146 s** | 242 / **168 s** |
+| planned swap, 7 W | 90 s | 132 / **104 s** | 172 / **118 s** |
+| lifted without asking (3 s at 47 W, 3 s at 36 W), then asleep at 5 W | – | 134 / **94 s** | 192 / **116 s** |
+| the same at 7 W | – | 96 / **66 s** | 136 / **82 s** |
+| neck fails while walking: 3 s at 47 W, 10 s to sit | yes | yes / **yes** | yes / **yes** |
+| the same **and** a clean shutdown, 13 s | yes | no / **no** | yes / **no** |
+
+- **Four are enough for a swap of 90 s,** aged and at 7 W too, but then with only 15 to 30 % over. After it there's nothing left for a clean shutdown. So everything has to be saved before it goes to sleep, and an overrun ends in a hard off. nogn has to say whether that's harmless.
+- **Four are enough to sit, but not to shut down cleanly as well.** About 360 to 470 J are missing when aged. **The way round: save everything while sitting, then sleep instead of shutting down.** Aged, 40 to 64 s at 5 W are left after sitting, then it goes off hard. That needs 2.3 V per piece for the 2.7 V type and 2.45 V for the 3 V type, so while walking they stay fully charged. No saving on wear then.
+- Better, and not instead of it: a neck supply that doesn't fail with one contact (two paths, each fused by itself; nerv and nogn). It doesn't help when the body's pack trips.
+- **Legs that sit without the head would take this job away from the store.** nerv can do that only from some positions today.
+
+**Which shape** (outside, from sheets, with tolerance, 1.5 mm wall, 5 mm for the vent)
+
+| | box, depth × width × height | weight | |
+|---|---|---|---|
+| 4 of 22 × 45, 2 × 2 | 48.5 × 48.5 × 55 | 80 g | too deep for 45.5 |
+| 4 of 22 × 45 in a row | 25.5 × 95 × 55 | 80 g | skul's sure place is only 26 × 50 × 55 |
+| 4 of 18 × 60, 3 V, 2 × 2 | 40.5 × 40.5 × 70 | 77 g | fits in depth, **but three times the resistance: aged it can't carry the sit** |
+| **8 of 18 × 40, 50 F, 3 V, 2 × 4** | **40.5 × 78.5 × 50** | 110 g | **same energy as four of 100 F, and half the vapour if one bursts.** The sheet lets the resistance of this size go up four times. They still carry the sit then, from 2.6 V each. Measured at each start |
+| flat ones | – | – | 15 F at most with a sheet [14], CAP-XX under 3 F (from a search). No |
+
+**What the box really has to do**
+- **One box round all of them is enough.** Not one per pair.
+- **It has to be closed,** tight to fan, motor and boards, with one way out for the vapour, also downwards. **A sleeve with a vent direction isn't enough, and neither are bare cans:** in 40 and 62 % of Oxford's tests the vent didn't open, and the can itself burst [10].
+- Insulation between the cans, 3 mm or fixed insulation to 48 V, a fuse at the block and better a fusible link at each can.
+- **How thick the wall must be, only a burst test shows.** 1.5 mm is a guess for the space, not a result.
+
+**The choice**
+
+| | swap | neck fails while walking | beside a person | in the head |
+|---|---|---|---|---|
+| **capacitors, 4 × 100 F or 8 × 50 F** | 90 s asleep | sits, saves, no clean shutdown when aged | vapour if one bursts, test needed | 40.5 × 78.5 × 50, skul checks |
+| **a short lead, plugged in before lifting, no store** | as long as you like, awake | **dark at once** | nothing stored, no gas | a second supply input |
+| nothing | restarts on the new robot | dark at once | nothing | nothing |
+| one LFP cell | 18 W about 4 min | dark at once when aged | gas at 450 °C, HF | about 25 cm³, last choice |
+
+**hart's recommendation: four's worth of capacitors, as eight small ones in one closed box, if skul can place 40.5 × 78.5 × 50 mm. If not, the lead,** and no bigger head for it. **With the lead a neck that fails leaves the robot without its head, so it needs legs that sit by themselves before it walks freely.** The first heads run without a store anyway, so nothing waits for this.
 | drop test, no use after a drop | stay. **New: after a drop it's emptied to 0 V at once.** Whether 24 h are then still needed, the test shows |
 | test at the face, 0.5 m | stays: acetonitrile, cyanide, HF, CO |
 | nobody there or overnight | not decided. Cam, after the tests |
@@ -717,3 +829,7 @@ A sensor that's broken or unplugged reads out of range. That's a fault with a me
 [13] Maxwell BOOSTCAP product guide 1014627.1 (2009), 5.2, figure 4: <https://maxwell.com/wp-content/uploads/2021/08/PG_boostcap_product_guide.pdf>. For the MC cells.
 
 [14] KYOCERA AVX PrizmaCap overview: <https://kyocera-avx.com/docs/FastFacts/prizmacap-fastfacts.pdf>. Cold: a search summary of a study in which the resistance rose from 135 to 876 mΩ between 60 and -40 °C, not read.
+
+[15] **Read only as a search summary.** The 2 to 13 h are from a review of cases; the UK incident guide gives 3 to 12 h after swallowing: <https://assets.publishing.service.gov.uk/media/6749d89324108edc3c8cecb6/Incident_management_acetonitrile.pdf>. For breathing it in there's little.
+
+[16] CDE (Knowles) DSF series, 3 V: <https://www.cde.com/resources/catalogs/DSF.pdf>. Sizes, weight, resistance, end of life after 1,000 h at 65 °C and 3 V: 30 % less capacitance, twice the resistance from 100 F up; for the smaller ones the sheet allows up to four times.
