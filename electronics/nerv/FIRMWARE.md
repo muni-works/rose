@@ -630,7 +630,7 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 | 9 | Head silent or dark | slow sit | as row 7b | as row 5 |
 
 #### When a leg motor counts as failed
-*Proposed by nerv 2026-12-22, audit asked for it; not written, not measured.* nerv sends every leg motor a command every 5 ms and expects an answer to each. **One missing answer is never enough.** Until it's decided the other motors hold.
+*Agreed with audit 2026-12-22, five is provisional; not written, not measured.* nerv sends every leg motor a command every 5 ms and expects an answer to each. **One missing answer is never enough.** Until it's decided the other motors hold.
 
 | What nerv sees | Counts as failed after | All motors told to stop, at the latest |
 |---|---|---|
@@ -638,13 +638,16 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 | it answers, but says "not running" or reports a fault that switches it off | two answers in a row, 10 ms | 15 ms |
 | no answer | **five in a row, 25 ms;** any good answer starts the count again | 30 ms |
 | it answers "running" but doesn't follow: limp or jammed | *open:* angle and time from rose's runs, because a hard push must not count | open |
+| **a whole leg bus is silent** | the same five, 25 ms | 30 ms |
 
 - **Against the fall:** 30 ms is 5 % of the 0.6 s.
 - **A silent motor isn't limp yet:** it keeps its last target until its own 100 ms run out (`0x7028`). The stop command may not reach it, **so its port is switched off as well.**
 - **How "all off" goes:** stop command to every motor on every bus, 5 ms later ports 1 to 4 and 7 off by nerv's own order. The diodes to the brake bus stay, so motors that are being turned still have the brake.
 - **A short at one leg only trips that port** (coordinator). The others go off because nerv decides it, not because of the short. The breaker stays closed.
-- nerv stores which motor, which of the four reasons, and the time. No arming until a person has cleared it.
-- **To measure:** how often a healthy motor misses an answer while walking, longest run in a row. Five has to stay well above that.
+- nerv stores which motor, which reason, and the time, **before the ports go off.** No arming until a person has cleared it.
+- **To measure (audit's pass mark):** over at least 30 minutes of the hardest motion we have, a healthy motor never misses more than two answers in a row. Three or more: find and fix the cause first, don't raise the five.
+- **Limp or jammed but still answering: a second way that doesn't need to know the motor** (audit): **`U26`.** The trunk leans further or tips faster than it ever does in the planned motion: everything off. *Limits open,* from rose: largest lean and tilt rate in good runs, pushes included, and how early a limp or jammed joint goes past them. Both this and the angle check per joint are wanted.
+- **The gap may stay open only for tests on the support, never for walking without it.** Until one of the two is there and tested, **the person with the stop button is the only one who notices.**
 
 **Gains** (rose's, at the joint; N·m/rad and N·m·s/rad):
 
@@ -1155,6 +1158,7 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
 - [ ] **The other way round, plus on `VIN`, minus on `VIN_F`:** climbs and ends at "open" or above 1.5 V. Give it 30 s, capacitors charge first. Written down: ____
 - [ ] Near 0 both ways: `Q1` is shorted. **"Open" both ways: `Q1` or a joint is broken.** Either way: no power, board out.
 - [ ] Both brake plugs back in, before the pack.
+- [ ] **The person with the stop button watches the legs the whole time and presses at the first leg that gives way, sticks or shakes** (audit 2026-12-22). nerv doesn't notice a leg motor that still answers but is limp or jammed. Nobody else notices it either. This line belongs in every written procedure for a powered run.
 
 *The voltage ranges are proposed and still have to be checked on a good board.* **nerv's own start test is a requirement** (coordinator), in before free walking (audit). Its limit has to follow from the smallest current at that moment, because the diode's drop depends on it.
 
