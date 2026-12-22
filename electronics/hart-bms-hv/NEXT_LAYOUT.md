@@ -8,8 +8,9 @@ So that each board changes only once (Coordinator, 2026-12-22). **Nothing here i
 | 2 | HV | trigger and reset for the backup latch: pads `VC1` and `LAT` | Coordinator, audit |
 | 3 | HV | **second `D40` in parallel,** each with its own joints and its own way to `+5V_RAW` and minus | audit |
 | 4 | HV | `TP1`, `TP2`, `TP3` go: bare pack voltage. `TP4` and `TP5` go too, `LAT` and minus replace them | rule: no pad with bare pack voltage |
-| 5 | both | what multisim finds. To run for this list: `LAT` with 47 kΩ, cleared by 9 V reversed, and setting with the pad shorted to minus. `U2`'s `COUT` while clearing, once holding low and once open | open |
-| 6 | HV | layout notes already collected in `PROTECTION_REVIEW.md` and as `LAYOUT` in the Loon | – |
+| 5 | HV | **`S3` mustn't switch the FETs off and on by itself.** Proposed: `S3` no longer goes to the AFE's `DFETOFF`, and that function stays off. Then only `S3B` and the latch switch cut (both latch), and `S3` only tells the processor. Or a filter on `S3` slower than `S3B`'s 0.39 ms, so the latch is always first. Audit to choose | nerv's question, `PROTECTION_REVIEW.md` "One pro pack against nerv's input fuse" |
+| 6 | both | what multisim finds. To run for this list: `LAT` with 47 kΩ, cleared by 9 V reversed, and setting with the pad shorted to minus. `U2`'s `COUT` while clearing, once holding low and once open | open |
+| 7 | HV | layout notes already collected in `PROTECTION_REVIEW.md` and as `LAYOUT` in the Loon | – |
 
 ## Service test pads
 

@@ -58,7 +58,7 @@ levels: what the electronics allow briefly, not what the pack sustains. Publish 
 per link → 0.5 W per link at 60 A. mini/head: 0.15 × 8 mm pure Ni (0.69 mΩ; fine at < 10 A). Clad strip
 needs a welder rated for it (kWeld/DC welder class) [unverified]; fallback 2 × 0.2 mm pure Ni.
 **Sense leads**: one per series node, 26 AWG silicone, with a 0.5 A fusible link per lead at the cell end.
-**Fuse** (rev D, datasheet read 2026-12-19): pack-internal, protects the wiring and connector from a failed-short BMS (FETs welded). It is the level-2 backstop, so it has to sit above the BMS peaks and still clear the short. **The 325 A (pro) / 646 A (max) below use the cells' DC resistance (12.8 mΩ). A short first sees the AC resistance (6.5 mΩ), which gives up to about 610 A (pro) and 1,200 A (max). The max pick below no longer has enough interrupt rating; see "Short circuit" below.** Needs DC rating ≥ 58 V and interrupt rating ≥ 1 kA. Bolt-down MIDI style, 30 mm centres, M5.
+**Fuse** (rev D, datasheet read 2026-12-19; **since replaced by the MEGA 70 V, 100 A on pro, 24,000 A²s,** see `PROTECTION_REVIEW.md`, "One pro pack against nerv's input fuse"): pack-internal, protects the wiring and connector from a failed-short BMS (FETs welded). It is the level-2 backstop, so it has to sit above the BMS peaks and still clear the short. **The 325 A (pro) / 646 A (max) below use the cells' DC resistance (12.8 mΩ). A short first sees the AC resistance (6.5 mΩ), which gives up to about 610 A (pro) and 1,200 A (max). The max pick below no longer has enough interrupt rating; see "Short circuit" below.** Needs DC rating ≥ 58 V and interrupt rating ≥ 1 kA. Bolt-down MIDI style, 30 mm centres, M5.
 
 | | pro | max |
 |---|---|---|
