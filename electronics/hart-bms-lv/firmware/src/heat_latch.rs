@@ -27,6 +27,8 @@ const RESTARTED: u8 = 0x3C;
 /// The pack ran normally for a while: earlier shorts no longer count.
 const PROVEN: u8 = 0x99;
 const TRIES: usize = 3;
+/// Holds a number instead of a reason: the shorts counted before the record was last erased.
+const TOTAL: u8 = 0x66;
 /// This many shorts without normal running in between, and the pack is off for good.
 pub const MAX_SHORTS: usize = 3;
 
@@ -92,8 +94,16 @@ fn entry(state: u8, reason: StopReason) -> [u8; ENTRY] {
     [b[0], b[1], b[2], crc8_smbus(&b)]
 }
 
+fn total_entry(n: u8) -> [u8; ENTRY] {
+    let b = [MAGIC, TOTAL, n];
+    [b[0], b[1], b[2], crc8_smbus(&b)]
+}
+
 /// The stop an entry stands for, if any.
 fn decode(e: [u8; ENTRY]) -> Option<StopReason> {
+    if e == total_entry(e[2]) {
+        return None;
+    }
     let reason = StopReason::from_code(e[2]).unwrap_or(StopReason::Unknown);
     if e == entry(RESTARTED, reason) || e == entry(PROVEN, reason) {
         return None;
@@ -113,6 +123,8 @@ pub struct HeatLatch {
     /// Shorts since the pack last proved itself, at most one for each stop: with the FETs off there can't be another,
     /// however often the chip reports it and whatever else stops the pack meanwhile.
     shorts: usize,
+    /// Shorts in the pack's life, counted the same way.
+    total: u8,
     /// This stop's short is counted.
     short_seen: bool,
     /// ... but not in flash yet.
@@ -125,6 +137,7 @@ struct Record {
     /// Only an exact entry counts as final.
     end: Option<StopReason>,
     shorts: usize,
+    total: u8,
     /// The last stop, not ended yet, had a short.
     short_open: bool,
 }
@@ -132,13 +145,24 @@ struct Record {
 impl Record {
     fn count_short(&mut self) {
         self.shorts += !self.short_open as usize;
+        self.total = self.total.saturating_add(!self.short_open as u8);
         self.short_open = true;
     }
 }
 
 impl HeatLatch {
     pub const fn new() -> Self {
-        Self { stop: None, loaded: false, saved: false, next: 0, unread: false, shorts: 0, short_seen: false, short_unsaved: false }
+        Self {
+            stop: None,
+            loaded: false,
+            saved: false,
+            next: 0,
+            unread: false,
+            shorts: 0,
+            total: 0,
+            short_seen: false,
+            short_unsaved: false,
+        }
     }
 
     /// The reason the pack must stay off, if it must.
@@ -150,8 +174,8 @@ impl HeatLatch {
         matches!(self.stop, Some(r) if r.is_final())
     }
 
-    pub const fn shorts(&self) -> usize {
-        self.shorts
+    pub const fn shorts_total(&self) -> u8 {
+        self.total
     }
 
     /// The stop still has to be written to flash.
@@ -195,12 +219,13 @@ impl HeatLatch {
         self.short_seen |= rec.short_open;
         self.short_unsaved &= !rec.short_open;
         self.shorts = rec.shorts + self.short_unsaved as usize;
+        self.total = rec.total.saturating_add(self.short_unsaved as u8);
         rec.end.or_else(|| rec.last.and_then(|(_, e)| decode(e)))
     }
 
     fn read_record<F: NorFlash>(flash: &mut F) -> Result<Record, BusError> {
         const CHUNK: usize = 64;
-        let mut rec = Record { last: None, end: None, shorts: 0, short_open: false };
+        let mut rec = Record { last: None, end: None, shorts: 0, total: 0, short_open: false };
         for c in 0..FLASH_SECTOR_BYTES / CHUNK {
             let mut b = [0u8; CHUNK];
             flash.read(STOP_SECTOR + (c * CHUNK) as u32, &mut b)?;
@@ -216,6 +241,8 @@ impl HeatLatch {
                     rec.count_short();
                 } else if e == entry(STOPPED, StopReason::ShortCircuit) {
                     rec.count_short();
+                } else if e == total_entry(e[2]) {
+                    rec.total = rec.total.saturating_add(e[2]);
                 } else if e == entry(PROVEN, StopReason::ShortCircuit) {
                     rec.shorts = 0;
                 } else if e[1] == RESTARTED && decode([e[0], e[1], e[2], e[3]]).is_none() {
@@ -231,6 +258,7 @@ impl HeatLatch {
         if reason == StopReason::ShortCircuit && !self.short_seen {
             (self.short_seen, self.short_unsaved, self.saved) = (true, true, false);
             self.shorts += 1;
+            self.total = self.total.saturating_add(1);
         }
         let again = reason == StopReason::ShortCircuit && self.shorts >= MAX_SHORTS;
         let reason = if again { StopReason::ShortedOften } else { reason };
@@ -300,6 +328,7 @@ impl HeatLatch {
         if self.next + SPARE_ENTRIES > ENTRIES {
             flash.erase_sector(STOP_SECTOR)?;
             self.next = 0;
+            self.append(flash, total_entry(self.total - self.shorts.min(self.total as usize) as u8))?;
             for _ in 0..self.shorts {
                 self.append(flash, entry(STOPPED, StopReason::ShortCircuit))?;
                 self.append(flash, entry(RESTARTED, StopReason::ShortCircuit))?;

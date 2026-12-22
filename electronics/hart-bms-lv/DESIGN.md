@@ -54,7 +54,7 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
      - `CELL_BATPRESZ` divider (`R43` 82 kΩ / `R44` 100 kΩ = 54.95% `VDDA` → **3S** default).
      - `IADPT` `R45` = 137 kΩ (2.2 µH inductance setting).
      - `COMP1`/`COMP2` network per SLUSD83C Fig 10-1.
-   - RP2350A programs `ChargeVoltage = 12.45 V` (4.15 V/cell), `ChargeCurrent ≤ 2 A` (derated to 1 A above 45 °C on `TS1` middle-cell NTC), and services the BQ25713 watchdog.
+   - RP2350A programs `ChargeVoltage = 12.45 V` (4.15 V/cell), `ChargeCurrent ≤ 2 A` (off above 45 °C on the hottest cell sensor, on again at 43 °C after at least 5 minutes; the BQ76952 opens the charge FET by itself at 52 °C), and services the BQ25713 watchdog.
 
 5. **Rev B physical, electrical, and firmware upgrades:**
    - **Zero-wire 21700 structural top-cap:** 4 perimeter SMD weld-tab pads (`TP_B0`–`TP_B3`, `hart_bms:WeldTab_21700_3x1.5mm`) on `B_NEG`, `TAP_B1`, `TAP_B2`, `CELL_P` allow direct nickel-strip spot-welding onto the PCB while retaining `J1`/`J2` as wired fallback.

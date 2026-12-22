@@ -14,6 +14,7 @@ pub mod reg {
     pub const CHARGE_OPTION_0: u8 = 0x00;
     pub const CHARGE_CURRENT: u8 = 0x02;
     pub const MAX_CHARGE_VOLTAGE: u8 = 0x04;
+    pub const INPUT_VOLTAGE: u8 = 0x0A;
     /// Low byte first, like the others: 0x0C is unused and 0x0D holds the voltage.
     pub const MIN_SYSTEM_VOLTAGE: u8 = 0x0C;
     pub const IIN_HOST: u8 = 0x0E;
@@ -30,6 +31,9 @@ pub const EXPECTED_DEV_ID: u8 = 0x88;
 
 /// ChargeOption0: watchdog 175 s, 800 kHz, `EN_LDO` on (the 384 mA clamp on a low pack), charging not inhibited.
 pub const CHARGE_OPTION_0: u16 = 0x620E;
+/// The charger draws less once its input falls to this. The neck gives 11.2 to 12.0 V. The chip's own choice, 1.28 V below
+/// the voltage without load, would hold a weak contact at any level.
+pub const INPUT_VOLTAGE_MV: u16 = 10_496;
 /// The chip's own minimum system voltage for three cells. Never set higher: below it `Q7` drops the difference as heat.
 pub const MAX_MIN_SYSTEM_MV: u16 = 9_216;
 /// How far to keep it above a low pack at least, so the clamp stays on.
@@ -100,6 +104,12 @@ impl Bq25713 {
         (clamped / 50) << 8
     }
 
+    /// Encode the input voltage limit in `BQ25713` `0x0A` format (64 mV/LSB in bits `[13:6]`, 3.2 V offset).
+    #[inline]
+    pub const fn encode_input_voltage(mv: u16) -> u16 {
+        (mv.saturating_sub(3_200) / 64) << 6
+    }
+
     /// Minimum system voltage for a pack at `pack_mv`, in the chip's 256 mV steps: just above a low pack.
     /// `Q7` then drops 0.2 to 0.46 V instead of up to 3.2 V, 0.3 W at most with every tolerance and the clamp's 384 mA.
     #[inline]
@@ -149,6 +159,7 @@ impl Bq25713 {
     fn set_limits<B: I2cBus>(&self, bus: &mut B, min_system_mv: u16) -> Result<(), BusError> {
         self.set_u16(bus, reg::CHARGE_OPTION_0, CHARGE_OPTION_0)?;
         self.set_u16(bus, reg::MIN_SYSTEM_VOLTAGE, min_system_mv)?;
+        self.set_u16(bus, reg::INPUT_VOLTAGE, Self::encode_input_voltage(INPUT_VOLTAGE_MV))?;
         self.set_u16(bus, reg::IIN_HOST, Self::encode_iin_host(self.input_limit_ma))?;
         self.set_u16(bus, reg::MAX_CHARGE_VOLTAGE, Self::encode_charge_voltage(self.max_charge_mv))
     }

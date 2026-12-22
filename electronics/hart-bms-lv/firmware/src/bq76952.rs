@@ -57,7 +57,7 @@ type Setting = (u16, u16, usize);
 /// Every BQ76952 setting this firmware relies on (addresses: SLUUBY2B Table 13-37).
 /// Discharge levels are for the 2 mOhm shunt and the head pack; the parked 2S pack's still need their own review.
 /// A trip latches: SCD clears itself after 5 s and OCD after 3 s, but their latches (SCDL, OCDL) hold the FETs off.
-const fn settings(p: &PackProfile) -> [Setting; 56] {
+const fn settings(p: &PackProfile) -> [Setting; 58] {
     // The chip is left calibrated for 1 mOhm, so it reads twice the real current.
     let ocd3 = if p.max_discharge_ma > 16_384 { -32_768 } else { -2 * p.max_discharge_ma };
     [
@@ -103,8 +103,14 @@ const fn settings(p: &PackProfile) -> [Setting; 56] {
         (0x9267, 0x56, 1),              // ... on the host watchdog
         (0x926A, 0xE6, 1),              // DSG FET opens on OTD, UTD, OTF, OTINT
         (0x926B, 0xE2, 1),              // DSG FET opens on OCD3, both latches and the host watchdog
-        (0x929A, 45, 1),                // OTC, degC
-        (0x929C, 40, 1),                // OTC recovery
+        // Charging: the firmware stops at 45 degC. This is the backup if it fails, 8 degC below the 60 degC on the cells'
+        // public sheets (P50B, P28A). Another cell: check its sheet first, and go back to 45 until then.
+        (0x929A, 52, 1),                // OTC, degC
+        (0x929C, 48, 1),                // OTC recovery: above 45, so it never holds back a charge the firmware allows
+        // The open charge FET would carry the head's load through its body diode. The chip closes it by itself when the
+        // pack delivers more than this (it reads twice the real current).
+        (0x9308, 0x0D, 1),              // factory value: FETs in series, body diode protection on
+        (0x9273, 50, 2),                // factory value: 25 mA
         (0x92A6, 0, 1),                 // UTC, degC
         (0x92A8, 5, 1),                 // UTC recovery
         // Discharge: the cell's published limit is 60 degC. The long delays give the head time to shut down
@@ -149,6 +155,8 @@ pub struct AfeReading {
     pub faults: FaultFlags,
     /// The chip reports a short or an overcurrent, and its discharge FET really is off.
     pub tripped: bool,
+    /// Both FETs are closed.
+    pub fets_on: bool,
     /// The heat or sensor cut-off the chip is in now, if any.
     pub heat_stop: Option<StopReason>,
 }
@@ -361,7 +369,8 @@ impl Bq76952 {
         let sc = self.read_reg_crc::<B, 1>(bus, cmd::SAFETY_STATUS_C)?[0];
         let faults = decode_safety_status(sa, sb, sc);
         // Read after the status: a trip has opened the FET by then.
-        let dsg_on = self.read_reg_crc::<B, 1>(bus, cmd::FET_STATUS)?[0] & (1 << 2) != 0;
+        let fets = self.read_reg_crc::<B, 1>(bus, cmd::FET_STATUS)?[0];
+        let dsg_on = fets & (1 << 2) != 0;
 
         Ok(AfeReading {
             cell_mv,
@@ -372,6 +381,7 @@ impl Bq76952 {
             die_dc,
             faults,
             tripped: faults.intersects(LATCHED_TRIPS) && !dsg_on,
+            fets_on: fets & 0b101 == 0b101,
             heat_stop: decode_heat_stop(sb),
         })
     }

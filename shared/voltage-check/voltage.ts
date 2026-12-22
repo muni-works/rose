@@ -4,7 +4,7 @@
 //   vcad export board.loon board.vcad --no-cache
 //   node shared/voltage-check/voltage.ts board.vcad --volts FILE [--low NET]... [--json]
 //
-// Exit 0: every part it looks at is within its rating. 1: one is over, or not checked. 64: nothing checked.
+// Exit 0: every part it looks at is within its rating, or a ceramic capacitor over 80 % in a signed short fault. 1: one is over, or not checked. 64: nothing checked.
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { RATINGS, type Limit, type Rating } from "./ratings.ts";
@@ -12,25 +12,29 @@ import { RATINGS, type Limit, type Rating } from "./ratings.ts";
 export type Pin = { number: string; name?: string };
 export type Part = { ref: string; value: string; footprintId?: string; pins: Pin[] };
 export type Schematic = { components: Part[]; nets: Record<string, string[]> };
+/** For a fault that's over quickly: how long `fault` lasts at most, the highest fault voltage that lasts longer, and how tolerance and temperature are in `fault`. */
+export type Short = { seconds: number; lasting: number; worst: string };
 /** The highest voltage to ground in normal use and in a fault, and the lowest it can be meanwhile (0 when left out). */
-export type Volts = { high: number; fault: number; low?: number; why: string };
+export type Volts = { high: number; fault: number; low?: number; short?: Short; why: string };
 /** For two nets that move together: the most `a` can be above `b`. */
-export type Between = { a: string; b: string; high: number; fault: number; why: string };
+export type Between = { a: string; b: string; high: number; fault: number; short?: Short; why: string };
 /** `by` is the board's owner. While it's empty the voltages are a draft: they can show a part is over, never that it's within. */
 export type VoltsFile = { by: string; nets: Record<string, Volts>; between?: Between[] };
-/** "unsigned": within its rating, but only by the draft voltages. */
-export type Status = "over" | "open" | "unsigned" | "within";
+/** "unsigned": within its rating, but only by the draft voltages. "short": a ceramic capacitor above 80 % of its rating, only in a signed short fault. */
+export type Status = "over" | "open" | "unsigned" | "short" | "within";
 export type Row = { ref: string; value: string; pins: string; status: Status; why: string };
 export type Report = { rows: Row[]; /** Parts of a kind it doesn't look at. */ left: Record<string, number>; /** Parts with nothing but ground connected. */ grounded: string[]; low: number; total: number };
 
 const GROUND = /^(?:[A-Z0-9]+_)?[APDS]?GND(?:_[A-Z0-9]+)?$|^VSS[A-Z]?$/i;
 /** Ceramic capacitors and connectors are used up to this share of their rating. */
 const SHARE = 0.8;
+/** A ceramic capacitor may see its full rating in a fault that lasts no longer than this (coordinator, 2026-12-22). */
+const SHORT_SECONDS = 1;
 /** Chip pins on a net at or above this need a rating, whatever the pin is called: it's above every logic supply. */
 const HIGH = 6;
 const SUPPLY = /^([ADP]?V(?!SS|EE|REF)|IN\b|PP|ANODE|CATHODE)/i;
 
-type Range = { high: number; fault: number };
+type Range = { high: number; fault: number; short?: Short };
 const NO_VOLTS = "no voltage written for its net";
 const text = (n: number) => `${Number(n.toFixed(2))} V`;
 
@@ -40,17 +44,24 @@ const capacitor = (value: string) => {
   return m ? Number(m[1]) : undefined;
 };
 
+const wrongShort = (name: string, v: Range): string[] => {
+  if (v.short === undefined) return [];
+  const { seconds, lasting, worst } = v.short ?? {};
+  if (![seconds, lasting].every(Number.isFinite) || seconds <= 0 || lasting < v.high || lasting > v.fault) return [`${name}: a short fault needs seconds above 0, and high <= lasting <= fault`];
+  return worst ? [] : [`${name}: a short fault needs "worst": how tolerance and temperature are in the voltage`];
+};
+
 export const wrong = (sch: Schematic, file: VoltsFile): string[] => [
   ...Object.entries(file.nets).flatMap(([net, v]) => {
     if (!(net in sch.nets)) return [`${net}: no such net`];
     if (![v.high, v.fault, v.low ?? 0].every(Number.isFinite) || (v.low ?? 0) > v.high || v.high > v.fault) return [`${net}: needs numbers with low <= high <= fault`];
-    return v.why ? [] : [`${net}: no reason given`];
+    return v.why ? wrongShort(net, v) : [`${net}: no reason given`];
   }),
   ...(file.between ?? []).flatMap((x) => {
     const name = `${x.a} above ${x.b}`;
     if (![x.a, x.b].every((n) => n in sch.nets)) return [`${name}: no such net`];
     if (![x.high, x.fault].every(Number.isFinite) || x.high > x.fault) return [`${name}: needs numbers with high <= fault`];
-    return x.why ? [] : [`${name}: no reason given`];
+    return x.why ? wrongShort(name, x) : [`${name}: no reason given`];
   }),
 ];
 
@@ -67,16 +78,22 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
     const written = file.between?.find((x) => x.a === a && x.b === b);
     if (written) return { ...written, sure: true };
     const [x, y] = [volts(a), volts(b)];
-    return x && y && { high: x.high - (y.low ?? 0), fault: x.fault - (y.low ?? 0), sure: ground(a) || ground(b) };
+    const under = y?.low ?? 0;
+    const short = x?.short && { ...x.short, lasting: x.short.lasting - under };
+    return x && y && { high: x.high - under, fault: x.fault - under, short, sure: ground(a) || ground(b) };
   };
 
-  const compare = (name: string, a: string, b: string, limit: Pick<Limit, "use" | "max">, sheet: string): { status: Status; why: string } => {
+  const compare = (name: string, a: string, b: string, limit: Pick<Limit, "use" | "max"> & { short?: number }, sheet: string): { status: Status; why: string } => {
     const v = above(a, b);
     if (!v) return { status: "open", why: NO_VOLTS };
     const use = limit.use ?? limit.max ?? 0;
+    const long = v.short && v.short.seconds > SHORT_SECONDS;
+    // The owner signs the time, so a draft can't use it.
+    if (file.by && v.short && !long && limit.short !== undefined && limit.max !== undefined && v.high <= use && v.short.lasting <= limit.max && v.fault > limit.max && v.fault <= limit.short)
+      return { status: "short", why: `${name}${a}${ground(b) ? "" : ` to ${b}`}: ${text(v.fault)} for at most ${v.short.seconds} s, ${text(v.short.lasting)} lasting, takes ${text(limit.short)} (${v.short.worst})` };
     const over = [
       ...(v.high > use ? [`${text(v.high)} in normal use, ${limit.use === undefined ? "takes" : "made for"} ${text(use)}`] : []),
-      ...(limit.max !== undefined && v.fault > limit.max ? [`${text(v.fault)} in a fault, takes ${text(limit.max)}`] : []),
+      ...(limit.max !== undefined && v.fault > limit.max ? [`${text(v.fault)} in a fault${limit.short !== undefined && long ? ` of ${v.short!.seconds} s, longer than ${SHORT_SECONDS} s` : ""}, takes ${text(limit.max)}`] : []),
     ];
     const at = `${name}${a}${ground(b) ? "" : ` to ${b}`}`;
     if (over.length && !v.sure) return { status: "open", why: `${at}: up to ${over.join("; ")}, if the two nets move apart. Write the most they can differ` };
@@ -122,8 +139,9 @@ export const check = (sch: Schematic, file: VoltsFile, options: { low?: string[]
       else {
         const limit = /\b(alu|polymer|tantalum|electrolytic)/i.test(part.value) ? rated : rated * SHARE;
         const sheet = `${text(rated)} in its value${limit < rated ? `, used to ${SHARE * 100} %` : ""}`;
-        const both = [compare("", a.net, b.net, { use: limit, max: limit }, sheet), compare("", b.net, a.net, { use: limit, max: limit }, sheet)];
-        add(ends, both.find((r) => r.status === "over") ?? both.find((r) => r.status === "open") ?? both[0]);
+        const takes = { use: limit, max: limit, short: limit < rated ? rated : undefined };
+        const both = [compare("", a.net, b.net, takes, sheet), compare("", b.net, a.net, takes, sheet)];
+        add(ends, both.find((r) => r.status === "over") ?? both.find((r) => r.status === "open") ?? both.find((r) => r.status === "short") ?? both[0]);
       }
       return done();
     }
@@ -209,15 +227,15 @@ const main = (argv: string[]) => {
   const parts = (s: Status) => new Set(of(s).map((x) => x.ref)).size;
   if (argv.includes("--json")) console.log(JSON.stringify(r, null, 1));
   else {
-    const label = { over: "OVER", open: "NOT CHECKED" };
-    for (const s of ["over", "open"] as const) for (const x of of(s)) console.log(`${label[s].padEnd(12)}${x.ref.padEnd(6)}${x.value}\n${" ".repeat(18)}${s === "over" ? "" : `${x.pins}: `}${x.why}`);
-    console.log(`\n${r.total} parts. Over: ${parts("over")}. With something not checked: ${parts("open")}. Within, at least in part: ${parts("within")}. Within by the draft only: ${parts("unsigned")}`);
+    const label = { over: "OVER", open: "NOT CHECKED", short: "SHORT FAULT" };
+    for (const s of ["over", "open", "short"] as const) for (const x of of(s)) console.log(`${label[s].padEnd(12)}${x.ref.padEnd(6)}${x.value}\n${" ".repeat(18)}${s === "open" ? `${x.pins}: ` : ""}${x.why}`);
+    console.log(`\n${r.total} parts. Over: ${parts("over")}. With something not checked: ${parts("open")}. Over ${SHARE * 100} % in a short fault: ${parts("short")}. Within, at least in part: ${parts("within")}. Within by the draft only: ${parts("unsigned")}`);
     if (!volts.by) console.log("The voltages are a draft: nobody has signed them, so nothing passes");
     console.log(`Not covered: ${Object.entries(r.left).map(([k, n]) => `${n} ${k}`).join(", ")} (resistors, coils, fuses, test points and the like); ${r.low} chip pins without a rating on nets below ${HIGH} V`);
     if (r.grounded.length) console.log(`Only ground connected, so nothing to compare: ${r.grounded.join(" ")}`);
     console.log("Also not covered: negative voltages, spikes nobody wrote down, spacing on the board, and whether the written voltages are true");
   }
-  return of("within").length === r.rows.length && r.rows.length ? 0 : 1;
+  return of("within").length + of("short").length === r.rows.length && r.rows.length ? 0 : 1;
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = main(process.argv.slice(2));

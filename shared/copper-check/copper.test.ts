@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { check, checkFab, onlyOnBoard, origin, readBoard, readDrill, readGerber, type Trace, type Via, type Zone } from "./copper.ts";
+import { check, checkFab, loonBoard, onlyOnBoard, origin, readBoard, readDrill, readGerber, touching, type Trace, type Via, type Zone } from "./copper.ts";
 
 const board = (items: string) => readBoard(`(kicad_pcb (layers (0 "F.Cu" signal) (4 "In1.Cu" signal) (2 "B.Cu" signal)) (net 0 "") (net 1 "GND") (net 2 "VBUS (48V)")
   (footprint "R" (layer "F.Cu") (at 5 5 90) (property "Reference" "R1" (at 0 0))) ${items})`);
@@ -93,4 +93,64 @@ test("an area that's only on the board is found, also beside one of the same net
   assert.deepEqual(extra([area()], ZONE() + small), ["GND FCu"]);
   assert.deepEqual(extra([area()], ZONE()), []);
   assert.deepEqual(extra([area()], small), [], "it replaces the Loon's area, which is reported as changed");
+});
+
+// Pads are 1 x 1 mm on VBUS (48V) unless named otherwise, the vias 0.6 mm on GND in the Loon. The board says VBUS, as KiCad saves it.
+const PAD = (kind: string, { at = "0 0", part = "10 2", size = "1 1", layers = '"F.Cu" "F.Mask"', more = "", net = 2 } = {}) =>
+  `(footprint "P" (layer "F.Cu") (at ${part}) (property "Reference" "P1" (at 0 0)) (pad "1" ${kind} (at ${at}) (size ${size}) (layers ${layers}) ${more} (net ${net})))`;
+const touch = (loon: Via[], items: string) => touching(loon, board(items)).map((t) => `${t.via.net} on ${t.other} ${t.net}`);
+const HIT = ["GND on P1 pad 1 VBUS (48V)"];
+test("a via inside a pad of another net is a short, whatever net KiCad gave it", () => {
+  for (const kind of ["smd rect", "smd circle", "smd roundrect", "smd oval"]) {
+    assert.deepEqual(touch([via(10)], PAD(kind) + VIA(10, 2)), HIT, kind);
+    assert.deepEqual(touch([via(10)], PAD(kind) + VIA(10, 1)), HIT, `${kind}, board not saved by KiCad`);
+    assert.deepEqual(touch([via(10)], PAD(kind, { net: 1 }) + VIA(10, 1)), [], `${kind}, same net`);
+  }
+});
+test("a via that only overlaps the pad's edge is a short, one beside it isn't", () => {
+  for (const kind of ["smd rect", "smd circle", "smd roundrect", "smd oval"]) {
+    assert.deepEqual(touch([via(10.79)], PAD(kind)), HIT, kind);
+    assert.deepEqual(touch([via(10.81)], PAD(kind)), [], kind);
+  }
+});
+test("a corner counts as it is: square, or round", () => {
+  const corner = [via(10.7, "GND", { position: { x: 10.7, y: 2.7 } })];
+  assert.deepEqual(touch(corner, PAD("smd rect")), HIT);
+  assert.deepEqual(touch(corner, PAD("smd circle")), []);
+});
+test("a turned part and a pad with its own angle are placed right", () => {
+  // Part turned by 90 degrees: the pad 1 mm to its right lies 1 mm above it, and is 0.4 wide and 2 high in its own axes.
+  const turned = PAD("smd rect", { part: "10 2 90", at: "1 0 90", size: "0.4 2" });
+  const above = (x: number, y: number) => [via(x, "GND", { position: { x, y } })];
+  assert.deepEqual(touch(above(10.9, 1), turned), HIT);
+  assert.deepEqual(touch(above(10, 0.45), turned), []);
+  assert.deepEqual(touch(above(10, 3), turned), []);
+});
+test("a custom pad counts with its polygon, and what can't be read is named", () => {
+  const custom = PAD("smd custom", { size: "0.2 0.2", more: '(options (clearance outline) (anchor rect)) (primitives (gr_poly (pts (xy 2 -1) (xy 3 -1) (xy 3 1) (xy 2 1)) (width 0) (fill yes)) (gr_arc (start 0 0) (mid 1 1) (end 2 0) (width 0.1)))' });
+  assert.deepEqual(touch([via(12.5)], custom), HIT);
+  assert.deepEqual(touch([via(11.2)], custom), []);
+  assert.deepEqual(board(custom).pads[0].unread, ["gr_arc"]);
+});
+test("only shared copper layers count", () => {
+  const blind = via(10, "GND", { endLayer: "In1Cu" });
+  assert.deepEqual(touch([blind], PAD("smd rect", { layers: '"B.Cu"' })), []);
+  assert.deepEqual(touch([blind], PAD("thru_hole circle", { layers: '"*.Cu" "*.Mask"', more: "(drill 0.5)" })), HIT);
+  assert.deepEqual(touch([via(10)], PAD("smd rect", { layers: '"F.Paste"' })), []);
+});
+test("a via on a trace or a via of another net is a short too", () => {
+  assert.deepEqual(touch([via(2)], VIA(2, 2) + SEG(0, 4, 0.2, "B.Cu", 2)), []);
+  assert.deepEqual(touch([via(2, "GND", { position: { x: 2, y: 0.39 } })], SEG(0, 4, 0.2, "B.Cu", 2)), ["GND on trace 0,0 to 4,0 BCu VBUS (48V)"]);
+  assert.deepEqual(touch([via(2), via(2.5, "VBUS (48V)")], ""), ["GND on via 2.5,2 VBUS (48V)"]);
+});
+test("a via that's only on the board is checked with the board's net", () => assert.deepEqual(touch([], PAD("smd rect") + VIA(10, 1)), HIT));
+test("the Loon's own pads are placed like the board's, on both sides and turned", () => {
+  const pad = (shape: object, layers = ["BCu", "BMask"]) => ({ number: "1", padType: "SMD", shape: shape as { type: string }, position: { x: 1, y: 0 }, rotation: 0, net: "VBUS", layers });
+  const loon = (p: ReturnType<typeof pad>) => loonBoard({ footprints: [{ ref: "L2", position: { x: 10, y: 2 }, rotation: 90, pads: [p] }], vias: [], traces: [], stackup: { layers: [] } });
+  const at = (x: number, y: number) => [via(0, "GND", { position: { x, y } })];
+  const bar = pad({ type: "RoundRect", width: 0.4, height: 2, cornerRatio: 0.2 });
+  assert.equal(touching(at(10.9, 3), loon(bar)).length, 1);
+  assert.equal(touching(at(10.9, 1), loon(bar)).length, 0);
+  assert.equal(touching(at(10, 3), loon(pad({ type: "Circle", diameter: 1 }, ["FMask"]))).length, 0);
+  assert.deepEqual(loon(pad({ type: "Star", width: 1, height: 1 })).pads[0].unread, ["Star"]);
 });
