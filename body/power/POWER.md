@@ -121,12 +121,12 @@ Agreed with hart: the robot decides by the power the pack can give for 1 s, plus
 
 | Pack | Robot |
 |---|---|
-| 1,300 W or more, and 10 % charge or more | walks |
+| 1,300 W for 0.3 s and 1,000 W for 1 s or more, and 10 % charge or more | walks |
 | below either one | stops and sits down |
 | below 750 W | must already be sitting, leg motors off |
 | no message from the pack | counts as 0 W: sit |
 
-On an aged pack at 10 C or more, 1,300 W is about 42 V at rest and 750 W about 38 V. **Between 0 and 10 C even a full pack gives only about 790 W (guessed resistance), so the mini doesn't walk on a cold pack.** Keep it at 10 C or more.
+On an aged pack at 10 C or more, 750 W is about 38 V at rest, by an older figure without the lead's loss. The voltages for walking are in [`../WALKING-SOFTWARE.md`](../WALKING-SOFTWARE.md). **Between 0 and 10 C even a full pack gives only about 790 W (guessed resistance), so the mini doesn't walk on a cold pack.** Keep it at 10 C or more.
 
 ## Mini: catching a stumble on a weak pack
 When power runs short, it is taken from the arms first (they drop to holding), then the waist, then the lighter leg, and the loaded leg last. Lower the limits, don't cut a port, and never cut the head or computers.
