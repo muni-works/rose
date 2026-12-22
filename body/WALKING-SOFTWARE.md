@@ -109,7 +109,7 @@ nerv starts the stored squat when the control loop is silent for 50 ms with moto
 - **Feet not side by side, or nerv's tilt sensor lost or not plausible: nerv doesn't sit.** It holds every joint stiffly and calls for help. Only the 60 s timer or the stop button switches the motors off.
 - **Then the robot drops into the overhead support,** so the support must hold a full drop, not only steady it. See [`BENCH.md`](BENCH.md), section 8.
 - **A press on the power button while the robot is running may stop it at once. The robot then drops.** The panel and the manual have to say the same.
-- **After a sit starts, power stays on for 4 s.**
+- **After a sit starts, the motors keep their power until it's finished,** also when the head has gone silent. nerv has no time limit of its own for it; the backup timer ends it at the earliest 60 s after the head goes silent.
 - **"Squatting" and "wants to get up or walk"** go to nerv in their own message, every 100 ms. Proposed by nerv, not programmed; the identifier is provisional.
   - `0x012`, 8 bytes. Byte 0: bit 0 squatting, bit 1 wants to get up or walk. Bytes 1 to 4 zero. Bytes 5, 6, 7: format version, sequence, checksum.
   - **Set "squatting" 0.2 s before the legs start to bend, and clear it only when the robot stands again.** Then 100 ms is fast enough.

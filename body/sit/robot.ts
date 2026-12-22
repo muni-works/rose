@@ -16,7 +16,7 @@ const TICK = 0.005 // nerv's control step, s
 const GAP = 0.02 // length of the one gap in the sensor data, s
 const LEG_JOINTS = ['roll', 'pitch', 'yaw', 'knee', 'apitch', 'aroll']
 const SIDEWAYS = ['lroll', 'rroll', 'laroll', 'raroll']
-const NAMES = ['waist', ...['l', 'r'].flatMap((side) => [...LEG_JOINTS, 'j1', 'j2'].map((joint) => side + joint))]
+const jointNames = (arm) => ['waist', ...['l', 'r'].flatMap((side) => [...LEG_JOINTS, ...arm].map((joint) => side + joint))]
 
 const idOf = (model, type, name) => mj.mj_name2id(model, type.value ?? type, name)
 const clamp = (x, low, high) => Math.max(low, Math.min(high, x))
@@ -30,7 +30,7 @@ const smoother = (t) => {
 }
 
 const isAnkle = (name) => /apitch|aroll/.test(name)
-const isArm = (name) => /j1|j2/.test(name)
+const isArm = (name) => /j1|j2|j4/.test(name)
 const kindOf = (name) => {
   if (isArm(name)) return name.slice(1)
   if (name === 'waist') return 'waist'
@@ -38,7 +38,6 @@ const kindOf = (name) => {
   if (name.endsWith('apitch')) return 'ankle'
   return name.endsWith('knee') ? 'knee' : 'hip'
 }
-const KIND = NAMES.map(kindOf)
 
 // ---- the stored movement down ----
 // Knee angles are evenly spread; hip and ankle follow so that the weight stays over the foot.
@@ -94,11 +93,53 @@ const risePlan = (rise) => {
     if (t < tTurn) return kneeAtStop + speed * (t - tStop - (t - tStop) ** 2 / 2 / brake)
     return top + (RISE_FROM - top) * smoother((t - tTurn) / downTime)
   }
-  return { knee, top, powerOff: tDown + hold, back: (t) => smooth((t - (tDown - blend)) / blend) }
+  const plan = { knee, top, powerOff: tDown + hold, back: (t) => smooth((t - (tDown - blend)) / blend) }
+  return rise.stop.wrong ? afterWrongCommands(rise, plan, tStop, kneeAtStop) : plan
+}
+
+// The head sends wrong joint angles for a while before it goes silent: rise.stop.wrong = { s: 0.05, offset: { lknee: 20, ... } } in degrees,
+// or { s, zero: true } for all joints at 0. nerv then can't trust the path any more. It starts from the joint angles it measures.
+const afterWrongCommands = (rise, plan, tStop, kneeAtStop) => {
+  const { slowest = 2.8, shortest = 1.2, hold = 0.4, wrong } = rise.stop
+  const settle = 0.3 // s, over which the difference between the measured pose and the path fades
+  plan.tTakeOver = tStop + wrong.s
+  plan.knee = (t) => (t < tStop ? RISE_FROM + (RISE_TO - RISE_FROM) * smoother(t / rise.T) : kneeAtStop)
+  plan.back = () => 0
+  plan.wrongNow = (t) => t >= tStop && t < plan.tTakeOver
+  plan.takeOver = (t, measuredKnee) => {
+    const top = clamp(measuredKnee, RISE_TO, RISE_FROM)
+    const downTime = Math.max(shortest, (slowest * (RISE_FROM - top)) / (RISE_FROM - RISE_TO))
+    const blend = Math.min(0.8, downTime)
+    const tDown = t + settle + downTime
+    plan.top = top
+    plan.knee = (u) => top + (RISE_FROM - top) * smoother((u - t - settle) / downTime)
+    plan.back = (u) => smooth((u - (tDown - blend)) / blend)
+    plan.settled = (u) => smooth((u - t) / settle)
+    plan.powerOff = tDown + hold
+  }
+  plan.powerOff = plan.tTakeOver + settle + slowest + hold // the longest it can take
+  return plan
 }
 
 // ---- model ----
-export function buildRobot() {
+const straightArm = (side) =>
+  `<geom type="capsule" fromto="0 0 -.015 0 0 -.295" size=".03" mass="3.1" contype="0" conaffinity="0"/>` +
+  `<geom name="${side}armg" type="capsule" fromto="0 0 -.03 0 0 -.40" size=".03" mass="0" contype="4" conaffinity="0" friction=".5 .01 .001"/>` +
+  `<geom name="${side}hand" type="sphere" pos="0 0 -.40" size=".03" mass="0.001" contype="1" conaffinity="2"/>`
+
+// The shoulder is where the axes of J1 and J2 cross; the elbow sits 175 mm below it. The object is a point 293 mm from the elbow.
+const bentArm = (side) =>
+  `<inertial pos="0 0 -.063" mass="1.94" diaginertia=".0084 .0084 .002"/>` +
+  `<geom name="${side}armg" type="capsule" fromto="0 0 -.03 0 0 -.16" size=".03" mass="0" contype="4" conaffinity="0" friction=".5 .01 .001"/>` +
+  `<body name="${side}fore" pos="0 0 -.175"><joint name="${side}j4" axis="0 -1 0" range="-5 150"/>` +
+  `<inertial pos="0 0 -.178" mass="1.01" diaginertia=".0045 .0045 .001"/>` +
+  `<geom name="${side}foreg" type="capsule" fromto="0 0 -.02 0 0 -.29" size=".03" mass="0" contype="4" conaffinity="0" friction=".5 .01 .001"/>` +
+  `<geom name="${side}hand" type="sphere" pos="0 0 -.293" size=".03" mass="0" contype="1" conaffinity="2"/>` +
+  `<body name="${side}object" pos="0 0 -.293"><inertial pos="0 0 0" mass=".0001" diaginertia="1e-7 1e-7 1e-7"/></body></body>`
+
+// elbows: arms with an elbow and lymb's calculated weights (22 Dec), for poses with something in the hands.
+// Without: straight arms of 3.1 kg, as in every table before.
+export function buildRobot({ elbows = false } = {}) {
   let x = xml({ dt: 0.002 })
     .replaceAll('range="-110 50"', `range="${-STOPS.hip} 50"`)
     .replaceAll('range="0 128"', `range="0 ${STOPS.knee}"`)
@@ -116,15 +157,15 @@ export function buildRobot() {
       `<geom type="capsule" fromto="0 ${y} .19 0 ${y} -.09" size=".03" mass="3.1" contype="0" conaffinity="0"/>`,
       `<body name="${side}ar" pos="0 ${y} .206">` +
         `<joint name="${side}j1" axis="0 -1 0" range="-100 210"/><joint name="${side}j2" axis="${sign} 0 0" range="-30 170"/>` +
-        `<geom type="capsule" fromto="0 0 -.015 0 0 -.295" size=".03" mass="3.1" contype="0" conaffinity="0"/>` +
-        `<geom name="${side}armg" type="capsule" fromto="0 0 -.03 0 0 -.40" size=".03" mass="0" contype="4" conaffinity="0" friction=".5 .01 .001"/>` +
-        `<geom name="${side}hand" type="sphere" pos="0 0 -.40" size=".03" mass="0.001" contype="1" conaffinity="2"/></body>`,
+        (elbows ? bentArm(side) : straightArm(side)) +
+        '</body>',
     )
   }
-  const shoulderMotor = (name) =>
+  const armMotors = ['l', 'r'].flatMap((side) => ['j1', 'j2', ...(elbows ? ['j4'] : [])].map((joint) => side + joint))
+  const armMotor = (name) =>
     `<general name="${name}" joint="${name}" gaintype="fixed" biastype="affine" gainprm="1" biasprm="0 0 0" ` +
     `forcerange="${name.endsWith('j1') ? '-17 17' : '-9 9'}"/>`
-  x = x.replace(/<\/actuator>/, ['lj1', 'lj2', 'rj1', 'rj2'].map(shoulderMotor).join('') + '</actuator>')
+  x = x.replace(/<\/actuator>/, armMotors.map(armMotor).join('') + '</actuator>')
   // an arm can come to rest on a leg
   for (const geom of ['lthg', 'lshg', 'rthg', 'rshg'])
     x = x.replace(new RegExp(`<geom contype="1" conaffinity="2"([^>]*name="${geom}")`), '<geom contype="1" conaffinity="6"$1')
@@ -139,8 +180,11 @@ export function buildRobot() {
     model.geom_size[3 * g] = (0.146 + toe + heel) / 2
     model.geom_rbound[g] = 0.2
   }
+  const names = jointNames(['j1', 'j2', ...(elbows ? ['j4'] : [])])
   return {
     model,
+    names,
+    kinds: names.map(kindOf),
     mass: [...model.body_mass],
     centre: [...model.body_ipos],
     inertia: [...model.body_inertia],
@@ -167,7 +211,7 @@ export const UNDISTURBED = {
   arm: [
     [0, 10],
     [0, 10],
-  ], // shoulder angles left, right
+  ], // left, right: J1 forward, J2 outward, J4 elbow
   imu: 0, // tilt sensor off by, degrees
   rb: 0, // tilt rate off by, degrees/s
   gap: 9, // when the sensor data has its gap, s
@@ -207,6 +251,7 @@ export function randomStarts(seed) {
 // ---- one run ----
 export function run(robot, start) {
   const m = robot.model
+  const { names: NAMES, kinds: KIND } = robot
   const joint = (name) => idOf(m, OBJ.mjOBJ_JOINT, name)
   const body = (name) => idOf(m, OBJ.mjOBJ_BODY, name)
   const geom = (name) => idOf(m, OBJ.mjOBJ_GEOM, name)
@@ -234,7 +279,7 @@ export function run(robot, start) {
   const footXY = () => [leftFoot, rightFoot].map((b) => [d.xpos[b], d.xpos[b + 1]])
   const pelvisHeight = () => d.xpos[pelvisPos + 2] - (d.xpos[leftFoot + 2] + d.xpos[rightFoot + 2]) / 2
 
-  const standing = standUp(m, d, start, qAdr, geom, leftFoot, pelvisPos)
+  const standing = standUp(m, d, start, qAdr, geom, leftFoot, pelvisPos, NAMES.includes('lj4'))
   const q0 = qi.map((i) => q[i])
   const stiffness = NAMES.map((n) => (isAnkle(n) ? 268 : n === 'waist' ? 90 : isArm(n) ? 60 : 300) * start.kp)
   const damping = NAMES.map((n) => (isAnkle(n) ? 6.7 : n === 'waist' ? 5 : isArm(n) ? 3 : 5))
@@ -259,6 +304,8 @@ export function run(robot, start) {
     m.actuator_forcerange[2 * ai[i] + 1] = torque
   }
   for (let i = 0; i < COUNT; i++) if (torqueLimit[KIND[i]]) setTorqueRange(i, torqueLimit[KIND[i]])
+  // the arms' own torque limits: start.armTorque = { j1: 8.5 }
+  for (let i = 0; i < COUNT; i++) if (start.armTorque?.[KIND[i]]) setTorqueRange(i, start.armTorque[KIND[i]])
   powerOn()
 
   // ---- times ----
@@ -273,8 +320,8 @@ export function run(robot, start) {
   const plan = rise && risePlan(rise)
   const tOff = rows.at(-1)[0] + HOLD_AFTER_SQUAT
   const tRise = tOff + (start.rest ?? 3)
-  const tOffAgain = rise?.stop ? tRise + start.delay + plan.powerOff : Infinity
-  const tEnd = rise?.stop ? tOffAgain + (rise.stop.rest ?? 16) : rise ? tRise + rise.T + 4 : tOff + (start.rest ?? 30)
+  let tOffAgain = rise?.stop ? tRise + start.delay + plan.powerOff : Infinity
+  let tEnd = rise?.stop ? tOffAgain + (rise.stop.rest ?? 16) : rise ? tRise + rise.T + 4 : tOff + (start.rest ?? 30)
 
   const stored = (t, column) => {
     let i = 0
@@ -304,11 +351,15 @@ export function run(robot, start) {
   const pushed = {}
   mj.mj_forward(m, d)
   const height0 = pelvisHeight()
-  const meter = powerMeter(m, d, { qi, vi, ai, stiffness, damping, torqueLimit, setTorqueRange, rise })
+  const meter = powerMeter(m, d, { NAMES, KIND, qi, vi, ai, stiffness, damping, torqueLimit, setTorqueRange, rise })
   const load = legLoad(m, d, pelvisPos, leftFoot, rightFoot)
 
+  // seconds each arm joint takes; wait: all of them start later than the legs; j1Wait: J1 later still
+  const armTimes = { j1: 1, j2: 0.6, j4: 0.6, wait: 0, j1Wait: 0, ...start.armTimes }
   const squatStep = (t) => {
-    const keep = 1 - smooth((t - start.delay - BALANCE_FADES_FROM) / 0.4)
+    // The start pose leans back to balance arms held forward. straighten [from, seconds]: give that up earlier, while the arms come down.
+    const [fadeFrom, fadeTime] = start.straighten ?? [start.delay + BALANCE_FADES_FROM, 0.4]
+    const keep = 1 - smooth((t - fadeFrom) / fadeTime)
     const wanted = -(stored(t, 1) + stored(t, 2) + stored(t, 3)) * DEG + (lean0 - storedLean0) * keep
     const error = leanNow() + start.imu * DEG - wanted
     const rate = d.qvel[4] + start.rb * DEG
@@ -319,8 +370,9 @@ export function run(robot, start) {
         hip: () => stored(t, 1) * DEG + hipOffset * keep,
         knee: () => stored(t, 2) * DEG + 0 * keep,
         ankle: () => stored(t, 3) * DEG + ankleOffset * keep + balance,
-        j1: () => q0[i] * (1 - smooth((t - start.delay) / 1)),
-        j2: () => q0[i] + (45 * DEG - q0[i]) * smooth((t - start.delay) / 0.6),
+        j1: () => q0[i] * (1 - smooth((t - start.delay - armTimes.wait - armTimes.j1Wait) / armTimes.j1)),
+        j2: () => q0[i] + (45 * DEG - q0[i]) * smooth((t - start.delay - armTimes.wait) / armTimes.j2),
+        j4: () => q0[i] * (1 - smooth((t - start.delay - armTimes.wait) / armTimes.j4)),
         waist: () => q0[i] * Math.max(0, 1 - t / 0.5),
         straight: () => q0[i] * Math.max(0, 1 - t / 0.5),
       }[KIND[i]]
@@ -338,25 +390,63 @@ export function run(robot, start) {
     sendCommand()
   }
 
+  // rise.tilt = { from, kind, by }: from that time on (s into the rise) the tilt sensor is "frozen", "jump"s by so many degrees, or nerv "ignore"s it
+  let frozen = null
+  const tiltReading = (since) => {
+    const now = { lean: leanNow() + start.imu * DEG, rate: d.qvel[4] + start.rb * DEG, ignored: false }
+    const fault = rise.tilt
+    if (!fault || since < fault.from) return now
+    if (fault.kind === 'frozen') return (frozen ??= now)
+    if (fault.kind === 'jump') return { ...now, lean: now.lean + fault.by * DEG }
+    return { ...now, ignored: true }
+  }
+
+  // rise.stuck = { from, joint }: that joint jams. result.behind = when a leg joint was first 10 degrees behind its path for 50 ms
+  let behindSince = null
+  let behind = null
+  const watchJoints = (since) => {
+    const stuck = rise.stuck
+    if (stuck && since >= stuck.from) m.dof_frictionloss[vi[NAMES.indexOf(stuck.joint)]] = 200
+    const late = NAMES.some((_, i) => ['hip', 'knee', 'ankle'].includes(KIND[i]) && Math.abs(command[i] / stiffness[i] - q[qi[i]]) > 10 * DEG)
+    if (!late) behindSince = null
+    else {
+      behindSince ??= since
+      if (since - behindSince >= 0.05) behind ??= since
+    }
+  }
+
   const riseStep = (t) => {
     const since = t - tRise - start.delay
+    if (plan.takeOver && !plan.settled && since >= plan.tTakeOver) {
+      const measured = qi.map((i) => q[i])
+      plan.takeOver(since, (q[qAdr('lknee')] + q[qAdr('rknee')]) / 2 / DEG)
+      tOffAgain = tRise + start.delay + plan.powerOff
+      tEnd = tOffAgain + (rise.stop.rest ?? 16)
+      const path = pathPose(plan.top)
+      const onPath = { hip: path.h, knee: path.k, ankle: path.a, j2: 20 * DEG }
+      plan.offset = measured.map((angle, i) => angle - (onPath[KIND[i]] ?? 0))
+    }
     const pose = pathPose(plan.knee(since))
     const back = plan.back(since)
     const errorKept = Math.max(back, 1 - smooth(since / 0.6))
     const poseKept = Math.max(back, 1 - smooth(since / 1))
-    const error = leanNow() + start.imu * DEG + (pose.h + pose.k + pose.a) - from.error * errorKept
-    const rate = d.qvel[4] + start.rb * DEG
-    const balance = 0.5 * error + (rise.gd ?? 0.05) * rate
+    const sensor = tiltReading(since)
+    const error = sensor.lean + (pose.h + pose.k + pose.a) - from.error * errorKept
+    const ankleMax = (rise.ankleMax ?? Infinity) * DEG
+    const balance = sensor.ignored ? 0 : clamp(0.5 * error + (rise.gd ?? 0.05) * sensor.rate, -ankleMax, ankleMax)
     sendCommand()
     const path = { hip: [pose.h, from.pose.h], knee: [pose.k, from.pose.k], ankle: [pose.a, from.pose.a], j2: [20 * DEG, 20 * DEG] }
     command = NAMES.map((_, i) => {
       const [now, first] = path[KIND[i]] ?? [0, 0]
       let target = now + (from.joints[i] - first) * poseKept
+      if (plan.settled) target += plan.offset[i] * (1 - plan.settled(since))
+      if (plan.wrongNow?.(since)) return stiffness[i] * wrongAngle(rise.stop.wrong, NAMES[i], target)
       // never past the pose it sat in, or the motor presses against the end stop
       if (KIND[i] === 'hip') target = Math.max(target, from.joints[i])
       if (KIND[i] === 'knee') target = Math.min(target, from.joints[i])
       return stiffness[i] * (target + (KIND[i] === 'ankle' ? balance : 0))
     })
+    watchJoints(since)
     meter.limit()
     load.read(t, since)
     meter.lean(leanNow() / DEG)
@@ -449,7 +539,7 @@ export function run(robot, start) {
   let speed = 0
   for (let i = 0; i < m.nv; i++) speed = Math.max(speed, i < 3 ? Math.abs(d.qvel[i]) * 3 : Math.abs(d.qvel[i]))
   const tiltOf = (name) => Math.acos(Math.min(1, rot[9 * body(name) + 8])) / DEG
-  const armGeoms = [geom('larmg'), geom('rarmg')]
+  const armGeoms = ['larmg', 'rarmg', 'lforeg', 'rforeg'].map(geom).filter((g) => g >= 0)
   const touching = { leftFoot: 0, rightFoot: 0, other: 0, arm: 0 }
   for (const [a, b] of contacts(d)) {
     if (armGeoms.includes(a) || armGeoms.includes(b)) {
@@ -481,6 +571,7 @@ export function run(robot, start) {
   if (rise) {
     const feet = footXY()
     Object.assign(result, meter.result(), load.result(), {
+      behind,
       up: (pelvisHeight() - height0) * 1e3,
       slip: from ? Math.max(...feet.map((p, i) => Math.hypot(p[0] - from.feet[i][0], p[1] - from.feet[i][1]))) * 1e3 : 0,
       kg: m.body_mass.reduce((a, b) => a + b, 0),
@@ -490,6 +581,8 @@ export function run(robot, start) {
   d.delete()
   return result
 }
+
+const wrongAngle = (wrong, name, target) => (wrong.zero ? 0 : target + (wrong.offset[name] ?? 0) * DEG)
 
 // Puts one start's masses, frictions, end stops and slope into the model. Everything a run may change is reset here.
 function setModel(robot, start, joint, body) {
@@ -505,6 +598,8 @@ function setModel(robot, start, joint, body) {
   }
   const torso = body('torso')
   for (let k = 0; k < 3; k++) m.body_ipos[3 * torso + k] += start.com[k]
+  // start.objects: kg in the left and right hand
+  for (const [i, side] of ['l', 'r'].entries()) if (start.objects?.[i]) m.body_mass[body(side + 'object')] = start.objects[i]
   for (let i = 0; i < m.ngeom; i++) m.geom_friction[3 * i] = start.mu
   m.opt.noslip_iterations = 30
   for (let i = 6; i < m.nv; i++) {
@@ -530,12 +625,13 @@ function setModel(robot, start, joint, body) {
 }
 
 // The standing pose: weight start.cx ahead of the ankles, arms moved outward until they are clear of the body.
-function standUp(m, d, start, qAdr, geom, leftFoot, pelvisPos) {
+function standUp(m, d, start, qAdr, geom, leftFoot, pelvisPos, elbows) {
   const q = d.qpos
   for (const [i, side] of ['l', 'r'].entries()) {
     q[qAdr(side + 'yaw')] = start.yaw * DEG
     q[qAdr(side + 'j1')] = start.arm[i][0] * DEG
     q[qAdr(side + 'j2')] = start.arm[i][1] * DEG
+    if (elbows) q[qAdr(side + 'j4')] = (start.arm[i][2] ?? 0) * DEG
   }
   let pose
   let ahead = start.cx
@@ -563,7 +659,7 @@ function standUp(m, d, start, qAdr, geom, leftFoot, pelvisPos) {
   for (let i = 0; i < 40; i++) {
     mj.mj_forward(m, d)
     const pairs = contacts(d)
-    const hits = ['l', 'r'].filter((side) => pairs.some((pair) => pair.includes(geom(side + 'armg'))))
+    const hits = ['l', 'r'].filter((side) => pairs.some((pair) => pair.includes(geom(side + 'armg')) || (elbows && pair.includes(geom(side + 'foreg')))))
     if (!hits.length) break
     for (const side of hits) q[qAdr(side + 'j2')] += 2 * DEG
   }
@@ -584,10 +680,10 @@ const contacts = (d) => {
 }
 
 // nerv's limits: scale a leg's torques so that its calculated power stays under the cap, then all motors together.
-function powerMeter(m, d, { qi, vi, ai, stiffness, damping, torqueLimit, setTorqueRange, rise }) {
+function powerMeter(m, d, { NAMES, KIND, qi, vi, ai, stiffness, damping, torqueLimit, setTorqueRange, rise }) {
   const VOLTS = 36
   const ELECTRONICS = 54 // W, everything that isn't a motor
-  const HEAT = NAMES.map((n) => (isAnkle(n) ? 0 : /yaw|j1|j2|waist/.test(n) ? 0.721 : 0.377)) // W per (N.m)^2
+  const HEAT = NAMES.map((n) => (isAnkle(n) ? 0 : /yaw|j1|j2|j4|waist/.test(n) ? 0.721 : 0.377)) // W per (N.m)^2
   const ANKLE_HEAT = 1.335 // two motors share pitch and roll through rods
   const ROD = 1.64
   const groups = { l: [], r: [], rest: [] }
@@ -718,7 +814,7 @@ function balanceMargin(m, d, footGeom, pelvisPos, leftFoot, rightFoot) {
 const picture = (d, body, t) => ({
   t: +t.toFixed(2),
   b: Object.fromEntries(
-    ['pelvis', 'torso', 'lth', 'lsh', 'lft', 'rth', 'rsh', 'rft', 'lar', 'rar', 'llo', 'rlo']
+    ['pelvis', 'torso', 'lth', 'lsh', 'lft', 'rth', 'rsh', 'rft', 'lar', 'rar', 'lfore', 'rfore']
       .map((name) => [name, body(name)])
       .filter(([, i]) => i > 0)
       .map(([name, i]) => [name, [0, 1, 2].map((k) => +d.xpos[3 * i + k].toFixed(3))]),

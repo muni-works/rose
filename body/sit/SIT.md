@@ -97,7 +97,7 @@ Everything varied together: mass 24.5 kg +-8 % (22.5 to 26.5 kg), balance +-20 m
 | 3.0 s | 22 of 24 |
 | 3.3 s | 23 of 24 |
 
-**So the battery and nerv must keep the motors powered to the end.** nerv holds power for 4 s. If power fails earlier, only the overhead support helps.
+**So the battery and nerv must keep the motors powered to the end.** nerv does: it has no time limit of its own, only the backup timer ends it, at the earliest 60 s after the head goes silent. If power fails earlier, only the overhead support helps.
 
 ### The movement
 | Time s | Hip pitch | Knee | Ankle pitch |
@@ -116,7 +116,7 @@ Degrees, smoothly blended between rows. Hip negative brings the thigh forward, k
 - **It starts from the robot's own pose.** The difference between the real start angles and the first row is added to hip and ankle until 2.4 s, then faded out by 2.8 s.
 - **Ankle correction:** 0.5 x (lean - expected lean) + 0.1 s x lean rate.
 - **Hip roll, hip yaw, ankle roll and waist** go to 0 in 0.5 s.
-- **Both arms:** J2 to -45 and J4 to 0 degrees in 0.6 s, J1 to 0 in 1 s, starting with the legs. The legs never wait. Arms held forward tip the robot. The model's arms are straight, so J4 isn't in it.
+- **Both arms:** J2 to -45 and J4 to 0 degrees in 0.6 s, J1 to 0 in 1 s, starting with the legs. The legs don't wait here. Arms held forward tip the robot; what helps is under "Sitting down with the arms held out". The model's arms are straight, so J4 isn't in it.
 - **Stiffness** 300 N.m/rad and damping 5 at hips and knees; 90 and 5 at the waist; 268 and 6.7 for ankle pitch and roll, both motors together.
 
 ### Not checked yet
@@ -124,6 +124,49 @@ Degrees, smoothly blended between rows. Hip negative brings the thigh forward, k
 - **pinch points:** hip and knee close to 99 and 124 degrees with up to 23 N.m. Hands stay away; guards come with the covers.
 - first steps without arms and head, where the balance differs
 - whether thigh, calf and foot clear each other at these angles
+
+## Sitting down with the arms held out
+**With the arms held out in front, first straighten the body while the arms come down, then sit.** That way none of 200 simulated runs fell. If the legs start at once, about half fall with straight arms
+and 0.35 kg in each hand. Lowering the arms first without straightening the body doesn't help at all.
+
+**Rule for now** (coordinator): the robot sits down only with the upper arms hanging or up to 30 degrees forward, and nothing in the hands. Otherwise arms down first, if nobody is in the way.
+
+Script `arms.ts`: 40 random starts per row, the same ones in every row, 2 N.m of friction, judged 30 s after the power goes off by the sitting rules above. Arm weights calculated by lymb. Arm torque at most
+8.5 N.m in J1, 12 in J2 and 6 in J4.
+
+| Arms at the start | In each hand | Ends sitting | Fell | Other |
+|---|---:|---:|---:|---:|
+| **Legs and arms start together, arms down in 1 s** | | | | |
+| upper arm hanging, forearm level | 0.35 kg | 36 | 0 | 4 |
+| same, weaker and slower arms | 0.35 kg | 36 | 0 | 4 |
+| upper arm hanging, forearm 45 degrees up | 0.35 kg | 37 | 0 | 3 |
+| upper arm hanging, forearm 45 degrees down | 0.35 kg | 38 | 0 | 2 |
+| upper arm 20 degrees forward, elbow bent 90 | 0.35 kg | 35 | 0 | 5 |
+| straight, 30 degrees forward | 0.35 kg | 36 | 0 | 4 |
+| straight, 45 degrees | 0.35 kg | 27 | 9 | 4 |
+| straight, 45 degrees | one hand only | 33 | 3 | 4 |
+| straight, 60 degrees | 0.35 kg | 20 | 18 | 2 |
+| straight out, 90 degrees | empty | 30 | 7 | 3 |
+| straight out, 90 degrees | 0.35 kg | 17 | 20 | 3 |
+| same, arms start 0.5 s late | 0.35 kg | 10 | 30 | 0 |
+| same, arms down in 2.8 s | 0.35 kg | 29 | 3 | 8 |
+| **Arms first in 2.8 s, legs start 3 s later, body stays as it was** | | | | |
+| straight, 45 degrees | 0.35 kg | 27 | 9 | 4 |
+| straight, 60 degrees | 0.35 kg | 20 | 18 | 2 |
+| straight out, 90 degrees | empty | 30 | 8 | 2 |
+| straight out, 90 degrees | 0.35 kg | 17 | 21 | 2 |
+| **Arms first in 2.8 s, and the body straightens up in the same time** | | | | |
+| straight, 45 degrees | 0.35 kg | 37 | **0** | 3 |
+| straight, 60 degrees | 0.35 kg | 38 | **0** | 2 |
+| straight out, 90 degrees | empty | 39 | **0** | 1 |
+| straight out, 90 degrees | 0.35 kg | 38 | **0** | 2 |
+| same, all in 5 s instead of 2.8 | 0.35 kg | 37 | **0** | 3 |
+
+- **Why:** with the arms out, the robot leans back a little to keep its weight over the feet. When the arms come down, that lean is too much and it tips over backwards.
+- "Other": a foot tilted by more than 3 degrees, a joint not quite at its end pose, or not at rest yet.
+- 23 passed runs were redrawn; all of them really sit. Three of them are from the last block.
+- **Not covered:** an arm that meets resistance on the way down, a push at the same time, an object that is dropped or swings, somebody holding on to a hand, a robot that isn't standing still at the start.
+
 
 ## Pushing the sitting robot
 **A light touch is fine, a push of 2 kg is not always. Nobody should leave it sitting free.** Simulated with the motors off, script `push.ts`. Nothing is measured.
@@ -224,12 +267,56 @@ Each run sits down first (2 N.m of joint friction), stays 3 s without power, the
 | 80, 90 % | 27, 25 | 20 of 20 each |
 
 - **The four others didn't fall:** three times a foot tilted by more than 3 degrees, all with the same start, and once not quite at rest.
-- **Power must stay on for about 3.6 s after the head stops.** nerv holds it for 4 s.
+- **From the head's last message to motors off it takes up to about 3.6 s.** nerv notices within 50 ms and gives the first commands about 58 ms after the last message (nerv, calculated). It keeps the motors powered until the sit is finished, at the earliest 60 s if its backup timer has to end it.
 - **Current:** at most 9.5 A in one leg and 19 A in all, no more than in a normal rise.
 - Five random passed runs were redrawn; all of them really sit.
-- **Not tried:** a head that sends wrong commands before it stops, a push at the same time, a rise in 2 or 5 s, less friction, feet not side by side.
+- **Not tried:** a rise in 2 or 5 s, less friction, feet not side by side.
 
-**Not covered in either:** pushes while it gets up, anything in the hands, soft or uneven floor, a late or missing sensor reading, a limp motor, feet not side by side, walking off afterwards. The robot ends leaning about 10 degrees forward, because nothing in this model brings it upright.
+#### The head sends wrong angles first, and somebody pushes
+**Wrong angles from the head can tip the robot over within 50 ms.** So nerv shouldn't pass them on unchecked while it gets up. Proposed to nerv: it runs the stored rise itself, and the head
+only says "get up" and "go on". For walking that doesn't help, because there the angles have to come from the head.
+
+Same script with `'{"wrong":"random","s":0.05,"size":30,"push":10}'`: 20 random starts, stopped after 10, 30, 50, 70 and 90 % of the rise, so 100 runs per row. A push of 10 N for 1 s from a random
+direction starts within a second after the head goes silent. "Random" means every joint is off by its own error.
+
+| Before it goes silent the head sends | Ends sitting | Fell | Other |
+|---|---:|---:|---:|
+| nothing wrong, only the push | 86 | **0** | 14 |
+| every joint off by up to 30 degrees, 50 ms | 88 | 6 | 6 |
+| all joints to 0, 50 ms | 83 | 4 | 13 |
+| every joint off by up to 30 degrees, 200 ms | 38 | 60 | 2 |
+| all joints to 0, 200 ms | 50 | 42 | 8 |
+| every joint off by up to 5 degrees, 200 ms | 82 | 9 | 9 |
+| every joint off by up to 10 degrees, 200 ms | 63 | 30 | 7 |
+| every joint off by up to 20 degrees, 200 ms | 47 | 48 | 5 |
+| every joint off by up to 5 degrees, 1 s | 56 | 36 | 8 |
+
+- **A limit on the size of the error isn't enough:** even 5 degrees tip it over sometimes.
+- "Other": mostly a foot tilted by more than 3 degrees, or not quite at rest yet.
+- Six passed runs were redrawn around the moment the head stops, ten more at the end; all of them really sit.
+
+#### The path up, for nerv
+Rise in 3 s. Hip negative = thigh forward, knee positive = bent, ankle negative = toes up, in degrees. Between the rows it runs smoothly.
+
+| s | Hip | Knee | Ankle |
+|---:|---:|---:|---:|
+| 0 | -116.3 | 118 | -32 |
+| 0.25 | -115.8 | 117.5 | -32 |
+| 0.5 | -112.6 | 114.7 | -32 |
+| 0.75 | -105.1 | 108.4 | -32 |
+| 1 | -91.8 | 98.5 | -32 |
+| 1.25 | -72.6 | 85.8 | -32 |
+| 1.5 | -48.7 | 71.5 | -32 |
+| 1.75 | -32.9 | 57.2 | -28.6 |
+| 2 | -28.2 | 44.5 | -22.3 |
+| 2.25 | -24.7 | 34.6 | -17.3 |
+| 2.5 | -22.4 | 28.3 | -14.2 |
+| 2.75 | -21.4 | 25.5 | -12.7 |
+| 3 | -21.3 | 25 | -12.5 |
+
+The robot never sits exactly at the first row. The difference to the angles it really sits at fades out over the first second, and hip and knee are never sent further than those angles.
+
+**Not covered in either:** stronger pushes while it gets up, anything in the hands, soft or uneven floor, a late or missing sensor reading, a limp motor, feet not side by side, walking off afterwards. The robot ends leaning about 10 degrees forward, because nothing in this model brings it upright.
 
 ## Sitting on the floor instead: not chosen
 Sitting down with the legs out also ends at rest without power, with the joints as drawn. But the seat hits the floor at 1.5 to 1.9 m/s, and a power cut almost anywhere on the way drops the head at 3 to 4 m/s.

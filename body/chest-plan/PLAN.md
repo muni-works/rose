@@ -70,7 +70,7 @@ joints at the waist deck that give. The table only compares the rails with each 
 
 ### From the shoulder to the waist: a front plate as the tie
 
-The neck plate alone only makes both rails lean over together. **Proposal: one flat plate, 1.5 mm aluminium, in front of the pack** (box 41), screwed to
+The neck plate alone only makes both rails lean over together. **Proposal: one flat plate, 2 mm aluminium, in front of the pack** (box 41), screwed to
 the right rail, the waist deck and the neck plate's front edge. A flat plate can't lean over in its own plane, so it holds the top.
 
 1. Shoulder motor into its rail.
@@ -78,7 +78,7 @@ the right rail, the waist deck and the neck plate's front edge. A flat plate can
 3. Neck plate through the front plate down to the waist deck.
 4. Waist deck to the waist motor and its bearing.
 
-By hand, at 1.8 kN sideways: about 13 MPa in the plate, 26 beside its opening at the top, and it buckles only at about 130. It weighs about 55 g.
+By hand, at 1.8 kN sideways: about 10 MPa in the plate, 19 beside its opening at the top, and it buckles only at about 240. It weighs about 75 g, plus about 12 g for the flange below.
 With the top held at the neck plate, the rail itself would take about 2.5 kN. **That isn't the figure for the chest,** because of what isn't calculated:
 
 - the screws, and the joints at deck and neck plate
@@ -107,10 +107,14 @@ The pack has to stay whole, not the rail. By hand, from the boxes; no test.
 **What the pack's case can take: 100 N and 1 mm of dent at most** (hart, planning figure; the case isn't drawn). A printed wall breaks at very roughly 250 N at that edge.
 So the frame has to keep everything off it.
 
-**Proposal for the side: a flat steel strut, 20 x 2.5 mm, from rail to rail straight above the pack** (box 43). It sits almost at the height of the shoulder motor's
-axis and passes the push on to the other rail. By hand it buckles at about 4.3 kN and weighs about 43 g. It comes close to the average load of a free fall, not to the peak.
+**Proposal for the side: the front plate gets a flange, 20 x 2 mm, folded back over the front of the pack from rail to rail** (box 43, x 24 to 44, z 208.5 to 210.5). It sits almost at the
+height of the shoulder motor's axis (206) and passes the push on to the other rail. Because plate and flange form an angle, it hardly bends: `flange.ts`, by hand, at the 4.4 kN average
+of a free fall about 230 MPa in 6061-T6, which yields at 276, and less than 0.1 mm of movement. The peak of a fall is higher and unknown. The plate has to be 2 mm thick then instead of 1.5.
 
-- It leaves only 1 mm above the pack and none to the brake board, so it has to be insulated on both sides. hart has been asked for a lower case top there.
+- A flat steel strut in the same layer was tried first and dropped: 20 x 2.5 mm with 1 mm of bow yields at 2 to 3 kN and would move up into the brake board.
+- 0.5 mm above the pack, 1.5 once hart lowers the lid by 1 mm there; 1 mm below the brake board. Insulated on both sides. The board needs an underside without parts, pins or 58 V copper there.
+- Near the left rail only the flat flange is left, because the battery lead and the air pass there. By hand that's enough.
+- Folding 6061-T6 this tightly can crack it. So it's milled, or two parts screwed together. Not decided.
 - hart wants 5 mm left between frame and pack after bending. **That doesn't fit: there are only 2.8 mm to begin with.**
 - The front plate must not bend onto the pack either. Not calculated.
 - The insulation on every sheet is glued-on plastic that survives scraping, not only paint. The left sheet has a notch of 25 x 25 mm for the lead.
