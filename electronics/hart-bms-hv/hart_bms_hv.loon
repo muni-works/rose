@@ -323,7 +323,7 @@
 [part "TP4" "Connector:TestPoint" "OVP latch clear" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "LAT_B"]]
 [part "TP5" "Connector:TestPoint" "B- (latch clear)" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "B_NEG"]]
 
-;; ---- Our own short-circuit trip: about 200 A for 6 us, beside the AFE's, which needs up to 15 us longer than its setting
+;; ---- Our own short-circuit trip: about 200 A for 4 us, beside the AFE's, which needs up to 15 us longer than its setting
 ;; says (PROTECTION_REVIEW.md, "HV pro: our own hardware short trip"). It opens the discharge FETs only and holds them off
 ;; without the processor or the 3.3 V. multisim ran the drawing before this one (6d7ca4eb) and asked
 ;; for the values here: 4 us, R34/R35 10 ohm, R135. NOT RUN FROM THIS DRAWING YET. Not run for max.

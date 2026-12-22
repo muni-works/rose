@@ -216,7 +216,7 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 - The pack doesn't send data yet, so none of this is tested.
 
 **Message format, agreed with nogn (2026-12-22). The pack's side is in the firmware library, tested in simulation only.**
-- **Pack to head,** every 100 ms: 30 bytes, first byte `0xA9` (rose#165, draft; main still sends `0xA8` with 29). Byte 26 is `state`, 27 the total count of shorts, 28 the coldest cell in °C (−128: a sensor is broken), 29 the checksum.
+- **Pack to head,** every 100 ms: 30 bytes, first byte `0xA9` (rose#165). Byte 26 is `state`, 27 the total count of shorts, 28 the coldest cell in °C (−128: a sensor is broken), 29 the checksum.
 
   | bit of `state` | meaning |
   |---|---|
@@ -632,7 +632,15 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 - **Do not walk below 10 °C cell temperature.** Provisional and calculated. The pack reports its lowest and highest cell temperature (0x310), and the body enforces it. If that message is missing, it doesn't walk.
 - **Product limit: the mini doesn't walk on a pack at 0 to 10 °C.** Even a full one gives only about 790 W. This rests on a guessed 723 mΩ, so cell resistance at 0, 10 and 25 °C is an early bench test (`battery/BMS.md` §9). Under 0 °C there is no figure.
 - The pack should send this as `discharge_power_1s_W`, next to `discharge_limit_A`. **Not written yet, there is no HV firmware.** If the message stops, the robot treats it as 0 W and sits.
-- **Run time counts only down to these levels:** about 24 minutes new and 19 aged (80 % of its capacity left), instead of 29. That uses 80 % of the charge, rose's guess. Typical curves for this kind of cell suggest 85 to 90 % at 42 V, but the P50B's own curve has to be measured.
+- **Run time down to the walking limits: an estimate, not measured.** Worked out from the discharge curve on Molicel's public P50B sheet (version 1.1, 0.2C, read from the picture), from full (49.8 V) at rose's average of 406 W. The range covers 30 % more or less power and cells 0.05 V higher or lower.
+
+  | walks down to, at rest | new cells, 13 mΩ | aged cells, 20 mΩ, 80 % capacity |
+  |---|---|---|
+  | old limits: 38.7 V new, 42.2 V aged | about 25 min | about 16 min |
+  | **accepted now: 42.1 and 45.8 V** | **about 20 min (14 to 30)** | **about 9 min (6 to 15)** |
+  | after the dip test: 40.6 and 44.4 V | about 23 min | about 12 min |
+
+  Assumes an aged cell has the same curve, only shorter. Not covered: cold cells, standing, getting up. The robot can still stand and sit on what is left.
 
 **Getting up (rose and nerv, 2026-12-22; calculated).** Voltage at rest, with 15 % more pack resistance than guessed and 10 mΩ for lead, FETs and fuse (estimate). A full pack is at 49.8 V.
 
@@ -644,7 +652,7 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 |  | aged, 10 °C or more | 47.8 V (41 A) | 47.2 V (42 A) |
 
 - New cells at 10 °C: use the aged row, there is no figure for them.
-- **rose's proposal, not final:** under the first row the robot stays seated. From there on only the calm rise, capped at 1,000 W (54 W of it for the head and nerv, with the head not charging) and 3 s at most. rose still has to simulate whether that is enough.
+- **rose's proposal, not final:** under the first row the robot stays seated. From there on only the calm rise, capped at 1,000 W (54 W of it for the head and nerv, with the head not charging) and 3 s at most. rose still has to simulate whether that is enough. **Until then only under the overhead support** (Coordinator).
 - **Use the 36 V column. 35 V is the limit, for two reasons (nerv):**
   - nerv's breaker passes 29 A for ever, but may open from 29.8 A on. The calm rise puts 26.3 A through it at 36 V and 27.0 A at 35 V. The head and nerv's logic don't count.
   - The head needs 34 V at its own plug, 35 V at nerv's, unless its own pack is charged.
@@ -658,10 +666,11 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
   | 1,300 W for 0.3 s | 33 V | **40.5 V** (39 A) | **44.4 V** (39 A) |
   | 1,000 W for 1 s | 35 V | 40.4 V (29 A) | 43.3 V (29 A) |
 
-  - **For now 42.1 V new and 45.8 V aged:** 1,300 W with 35 V at the input, until the bench has shown that the head gets through a dip to 33 V: 100 dips each, with a cold, aged head pack (nogn, nerv). **After that 40.6 V new, 44.4 V aged** (the higher row, and 0.1 V for a second stumble, below). Proposed to the Coordinator, instead of 38.7 and 42.2 V in the table above, which lets the pack fall to 32.4 V, leaves out the lead and has no margin.
+  - **For now 42.1 V new and 45.8 V aged:** 1,300 W with 35 V at the input, until the bench has shown that the head gets through a dip to 33 V: 100 dips each, with a cold, aged head pack (nogn, nerv). **After that 40.6 V new, 44.4 V aged** (the higher row, and 0.1 V for a second stumble, below). Accepted by the Coordinator (2026-12-22), both steps, never below 10 °C. They replace the 38.7 and 42.2 V in the table above, which lets the pack fall to 32.4 V, leaves out the lead and has no margin.
   - **33 V only for the 0.3 s, and only with a charged head pack,** which walking needs anyway: the head's 48 V switch may open in the dip, and the head then runs from its own pack until nerv's plug is back at up to 37 V. rose and nerv agree for their side. By nogn's calculation the head runs on without a gap; not allowed before that bench test.
   - Both rows use the resistance after about 1 s. The pack sags less in 0.3 s, but there is no figure for our cells. **Bench: resistance after 0.3 s and after 1 s.** If it's 10 % lower after 0.3 s, the lower row decides for aged cells.
   - **After a 1,300 W peak, 5 s without another one** (nerv, until its bench test 22): a second within about 2.7 s may open nerv's breaker. The pack itself has no problem with it, its slow timer starts again below 27 A.
+  - **The second catch below doesn't count as protection** until nerv's bench test 22 has passed (Coordinator).
   - **After a stumble (rose, not programmed):** the robot finishes its step and stands still for the rest of the 5 s. If it stumbles again, everything together stays at about 1,030 W, for up to about 1 s. The pack can do that straight after the peak: 29 A for 1.3 s is far from the 4.9 s of the slow trip, and at the limits above the input stays at 36.8 V new and 37.9 V aged. **With the lower limits it needs 40.6 V new instead of 40.5,** or the input falls just below 35 V.
   - One leg may draw rose's 35 A for 0.3 s. nerv's leg port opens at once from 38.9 A on.
 - **nerv's breaker limits walking too (nerv, calculated):** more than 29 A through it for at most 0.3 s, until it may wait longer.
@@ -988,7 +997,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   | 7 µs | 0.64 | 0.67 | 0.68 | 91 / 96 / 106 A |
   | 10 µs | 0.69 | 0.71 | 0.73 | 85 / 87 / 95 A |
 
-- **Decided (Coordinator): way 2, then with 5.5 µs and 200 A; now 6 µs, see the next section.** It doesn't rest on a delay TI doesn't specify.
+- **Decided (Coordinator): way 2, then with 5.5 µs and 200 A; now 4 µs, see the next section.** It doesn't rest on a delay TI doesn't specify.
 - **Or show that the AFE isn't late.** TI gives 0.6 µs typical and no maximum. Under about 1 µs, 47 nF passes with today's FET (0.66 when not late, 0.73 at 2 µs late). It takes a BQ76952 evaluation board, several chips and temperature. A measurement of a few chips is no guarantee for all of them.
 - **Helps, but doesn't replace it:** a stronger freewheel path takes the junction from 143 to 123 °C and raises the voltage to 87 V, against our 90 V limit.
 - The real delay goes on the bench list for the first board, behind a current-limited or fused supply.
