@@ -1,5 +1,7 @@
 # DO NOT ORDER OR MAKE anything in this folder (2026-12-22)
 
+**`forearm-tube.step` is wrong: the side holes are missing (4 × Ø4.5). Don't make anything from it.** The file stays here until it is exported again and checked.
+
 Every STEP and DXF file here is do-not-make. vcad can export a wrong part without any message.
 
 Known to be left out of a fresh STL export:
