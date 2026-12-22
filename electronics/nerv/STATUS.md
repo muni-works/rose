@@ -9,6 +9,15 @@
 - **After a head has come off under power: no arming,** also not after a restart, until a person has replaced the 48 V and ground contacts on both halves and confirmed it.
 - **No torc on this brake** before its higher voltage levels are merged (ecto/torc PR #6).
 
+**Before free walking** (without the overhead support). Open on purpose, on top of the list above and of "Walking without the support" in `FIRMWARE.md`:
+
+- **Brake board's cut-off: one failed part in it can drop the robot while running.** Allowed in the support. Decided with Cam, with test results (coordinator 2026-12-22):
+  - **Keep it as it is.** Costs: a stuck light, `U21`, `Q1` or an open `C18` during a run makes the robot fall. The self-test only finds it before the next start.
+  - **Two sensors that both have to agree.** Costs: more parts, and one dead sensor would switch the protection off unnoticed until the next self-test. That protection stops about 1.1 kW without end if switch X is stuck on and a resistor touches ground: the rail beside the pack passes 60 °C about a second after that.
+- **Too much current:** above about 39 A in all, or with several limbs below 15 A each, the pack or nerv's breaker may open before the limb's port (hart, rose). Only torque limits help.
+- **Limb port's timer** must empty between two stumble peaks, and rose's 0.3 s for a stumble must be shown.
+- **Two falls without a stop in between:** the brake board's temperature isn't shown for that (kore calculates it).
+
 **Next board, circuit only (2026-12-22): NOT PLACED, NOT ROUTED, NOT SIGNED. Do not order.** `nerv.loon` holds the new circuit, but the placement, copper and outline (85 x 72 mm) in it are still the old ones, and the new parts have no place. The outline will be 88.5 mm high and 80 mm wide (coordinator).
 
 - **Stop chain:** fixes from audit's last reading, voltage watch `U60`/`U61`, slower button filter. Clamps at the 6.5 V inputs are `D115`, `D117`, `D120`: two separate 5.6 V Zeners in one package each (MMBZ5232BS, Diodes DS31039), both on the same net, as audit allows. 5.88 V at most, about 6.0 V at 85 °C. **Before the order:** the sheet is from 2008, so check that the part is still made.

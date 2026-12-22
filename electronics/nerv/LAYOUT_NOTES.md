@@ -68,6 +68,8 @@ These are lessons from nerv v0.3 (`../limb-controller/v03`, retired) and nx-hat.
 - **One plate instead of tabs** (rose 2026-12-22, on paper): 1.5 mm aluminium, 9 mm behind the whole board (2 mm plate). The holes no longer move against each other. With 3 mm of air that always stays, **parts on the back may be 6 mm high at most,** except `J20` (about 7.0, distributor figure). Tallest others by their sheets or listings: `L1` 4.5, `J4`/`J18` about 4.3, clamps about 2.6. Solder ends of the through-hole plugs also point there: at most 3 mm, to be measured. If the coordinator accepts the plate, the limits "under the tabs" can be looked at again.
 - **Plug limits:** the lowest in the chest is JST GH with 85 °C, the plug's own heating included (JST). Amass XT90: 120 °C, but at 45 A it may warm by up to 85 K by itself.
 
+- **The single plate is what rose builds** (2026-12-22): four round 6 mm spacers, no brackets or ribs at the holes. **The back corners can be used** outside the 8 mm circles, signal parts up to 2 mm high, about 200 mm2 in all. The right rail ends at the front plate, so nothing of it is beside the board. `J20` stays on the battery edge; rose looks for the missing 4 mm to the lower blower.
+
 ## Next board: does it fit? (measured 2026-12-22, before any placement)
 
 Area on both sides together, in mm². Parts count with the box around their courtyard, through-hole pads count on both sides. The old 85 x 72 board was 84.4 % full, and that was tight.
