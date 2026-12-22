@@ -9,6 +9,7 @@ Nothing is ordered. The shell print waits for vcad's check of the shell, and for
 3. Outlet air temperature at the head board's top corner (design limit 55 C) and shell temperature.
 4. Fan stopped at full heat: time until the shell reaches 48 C, and the temperature at the board's top corner at that moment. This sets nogn's 57 and 60 C limits.
 5. Noise at 1 m, if a sound meter is at hand.
+6. **Fan start at low voltage.** Raise the voltage slowly from 0 with the fan still, and note where it starts. Ten tries each, at room temperature and after an hour in 60 C air, upright and flat, for the mini and the pro fan. An aged fan can't be tested, so the lowest voltage in use gets a margin above the worst start. 4.5 V is only a distributor's range, not a proven start.
 
 ## Parts
 
@@ -17,7 +18,7 @@ Prices seen on 22 December 2026, before shipping. "Guess" means no price was loo
 | Part | For | Price |
 | --- | --- | --- |
 | Mini shell and base, ASA, about 170 cm3 | the head | about $6 of filament (guess) |
-| Sunon MF50100V1-1000U-G99 | the real fan | $3.83, TME, from a search result |
+| Sunon MF50101V1-1000U-G99, 12 V | the real fan | about $4 (guess; the 5 V version is $3.83 at TME) |
 | 5 aluminium-cased resistors, 10 ohm 25 W | heat | $15.19, Walmart |
 | Heatsink 40 x 57 mm, 2 mm base, 4 mm fins | the real heatsink, cut to size | about $15 (guess) |
 | 30 ppi filter foam, 1/4 inch, half sheet | dust filter | $6.99, The Foam Factory |

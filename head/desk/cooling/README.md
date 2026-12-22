@@ -9,4 +9,7 @@ Each file is standalone: `rustc -O --edition 2021 NAME.rs`. The fit checks take 
 - `insert6`, `leg`, `collar`: battery pack, battery legs against the head board, pro neck collar
 - `stack8`, `edgeconn`: mini depth with the 8.0 mm module socket, connector height at the board edge
 - `sink`, `room25`, `final`, `trip`: fins as an air path, room temperature, noise for the drawn openings, cut-off temperature
+- `p28`: room limits with the Molicel P28A cell
+- `putin`, `putin2`: can the assembled inside go into the shell and out again, by mesh and by the Loon numbers
+- `rearpic`: before and after picture of the rear bottom edge. `rim`: wall left at the opening's corners
 - `edgepic`, `ventpic`: small software renderer for pictures. `ventpic` makes `skul-vents.png` and counts the open areas

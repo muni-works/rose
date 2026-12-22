@@ -26,30 +26,42 @@ Largest box per side on the mini, wires' bend included in the length. 1.5 mm to 
 - Back up one step only after the cells have cooled about 3 C.
 - Clean shutdown at a cell reading of 54 C. hart's pack cuts off at 57 C after 20 s, whatever else happens.
 
-| Mini, 15 W mode, everything on, no charging, 25% less air | Holds up to a room of about |
+Working cell for the mini: Molicel P28A, 30 mOhm new and 45 mOhm aged. The aged figure is a guess, and no cell has been measured. `p28.rs`.
+
+| Mini, no charging, 25% less air | Battery load | Air and module allow | New cells allow | Aged cells allow | Room limit, new / aged |
+| --- | --- | --- | --- | --- | --- |
+| 15 W mode, everything on, 33 W heat in the head | 41 W | 26 C | 34 C | 31 C | **26 / 26 C** |
+| 10 W mode, realistic, 28 W | 36 W | 34 C | 37 C | 34 C | **34 / 34 C** |
+| 10 W mode, worst case, 39 W | 47 W | 25 C | 31 C | 26 C | **25 / 25 C** |
+
+Rounded down. With this cell the airflow sets the limit, also with an aged pack; the two are about equal at 28 W.
+
+## Can it be put in and taken out?
+
+Check every layout, mini and pro, with fan, plugs and cables in place:
+
+- `putin.rs` against the exported mesh.
+- `putin2.rs` straight from the numbers in the Loon source, without a mesh. Needed because vcad can export a wrong mesh that still passes a mesh check.
+- Taking out is the same path backwards. Tilting the parts isn't tried. The battery leads are a guessed loop at the top end of the board, in `putin.rs` only.
+
+| Shell | Result |
 | --- | --- |
-| Airflow alone, any battery | 25 C |
-| With new battery, 60 mOhm per cell | 25 C |
-| With aged battery, 90 mOhm per cell | 21 C |
+| Mini in #62 | Doesn't go in: fan against rear base posts and chin stop |
+| Mini on this branch | Goes in, 0.6 to 0.7 mm to spare with plug boxes of 45 x 16 x 12 mm. 0.4 to 0.5 mm with 18 mm wide boxes |
+| Pro in #62 | Doesn't go in: a 60 x 60 x 25 fan behind the cooler hits the rear base posts by about 7 mm |
+| Pro on this branch | Goes in, 0.6 mm to spare from the numbers and 1.2 mm from the mesh, with the two limits below |
 
-The cell resistances are guesses until a real cell is measured.
+**The shells on this branch are trials and must not be printed.** They stay out of #62 until Cam answers on the base.
 
-| Mini, 10 W mode, 25% less air | New battery | Aged battery |
-| --- | --- | --- |
-| Realistic load, 28 W with slow head motion | 32 C room | 26 C room |
-| Worst case, 39 W (nogn's 36 W and slow head motion) | 22 C room | 13 C room |
-
-## Getting the electronics into the mini shell
-
-`slide.rs` moves the spine, with motor, battery, board, heatsink and fan, up into the shell.
-
-- **Shell in #62: it doesn't go in.** The fan hits the two rear base posts at x -51 by 5 mm, and the chin stop by 3 mm.
-- **Trial shell, not committed:** no rear base posts, no chin stop, front spine posts at x 19.5. It goes in, but with only 0.2 mm at the rear corners of the base opening. Those corners need about 1.5 mm more.
-- The base would then be held at the back by the rear spine screws instead of its own two.
-- The pro hasn't been checked.
+- **Mini:** no rear base posts, no chin stop, front spine posts at x 19.5, rear corners of the opening at y 25.6 instead of 24.1. The one-piece base is a condition. It is then held at the back by the rear spine screws; the base file still shows its old rear posts.
+- **Pro:** rear base posts at (-70, 37) instead of (-74, 26), rear spine posts at y 48.5 instead of 46, rear edge of the opening 1.6 mm further back. The chin stop stays.
+- **Pro limits:** the brake space ends at y -39.5 instead of -45, because it has to pass the front spine post. The battery plug ends at y -40.5 instead of -41. The fan stands at x -91.5 to -66.5.
 
 ## Shutdown
 
-- The computer that plans the body's motion sits in the head. If the head goes dark, the body can't finish a sit.
-- Shut down only after "done" from a sit. Wait for a confirmation at most 3 s.
+- The computer that plans the body's motion sits in the head. The head does the sit before it shuts down.
+- Shut down only after "done" from a sit: nerv's "joints still" and the head's "sitting". Wait for nerv's confirmation 3 s in total, not per try.
 - Fan stopped: start the sit at once, cancel it if the fan comes back. Head off by 30 s, nogn's hardware cut at 40 s or later.
+- Cell at 54 C: up to 50 s for the sit and 20 s for the shutdown.
+- All these times are unproven. Nobody has measured a sit or a shutdown.
+- Until a safe end without the head is proven, the robot walks only with an overhead support.
