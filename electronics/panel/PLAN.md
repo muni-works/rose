@@ -34,6 +34,7 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | Stopped | white, two short flashes every 2 s | none |
 | Ready to arm | white, slow blink | none |
 | Armed | green, steady | one beep |
+| Press test due, from 3.5 hours | light unchanged | two beeps every 5 minutes |
 | Sitting soon | yellow, blinking | slow beeps |
 | Last 20 s before power is cut | red, fast blink | fast beeps |
 | Fault | red, blink count gives the reason | three beeps |
