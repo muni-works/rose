@@ -39,8 +39,10 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | Both blowers starting or stuck, both at their limiters | up to 0.48 A |
 | Capacitors charging when the 5 V arrives (99 uF, at most 109 uF; nerv allows 120 uF) | up to nerv's full limit |
 
-- **nerv's limit has to go up.** Today (R263 66.5k) it limits from 0.35 A up, so one shorted blower could take this whole board down. **Proposed to nerv: 44.2k, 0.53 to 0.66 A,** about 10 % above the highest 0.48 A.
-- **nerv's converter has to deliver more** than today's 1.04 A: at least 1.08 A for the 20 % reserve the coordinator wants, and 1.21 A so that a short in this board's cable can't pull down nerv's whole 5 V. nerv has the question.
+- **nerv's limit has to go up.** Today (R263 66.5k) it limits from 0.35 A up, so one shorted blower could take this whole board down. **Proposed to nerv: 44.2k, 0.53 to 0.66 A,** about 10 % above the highest 0.48 A. Accepted by the coordinator on paper, audit checks it. nerv changes it only together with the converter.
+  - **What the limits include:** TI's lowest and highest values over temperature and between chips, plus 1 % for the resistors.
+  - **What they don't include:** the 0.07 A for lights, sounder and chips is an estimate without a tolerance. It may grow to about 0.12 A before the two limits meet. To be added up from the sheets once the lights are chosen, then measured.
+- **nerv's converter has to deliver more** than today's 1.04 A: at least 1.08 A for the 20 % reserve the coordinator wants, and 1.21 A so that a short in this board's cable can't pull down nerv's whole 5 V. The coordinator wants it designed for the 1.21 A, or for 1.73 A if one bigger part covers that with little extra area. nerv decides.
 - **A second light at the front** isn't in these sums.
 - **The stronger blower pair (0.30 A each) would need changes:** limiters 73.2k (0.32 to 0.41 A), up to 0.89 A for this board, nerv's converter at least 1.73 A. The single 5 V pin of J5 has to be checked for that.
 
@@ -156,7 +158,7 @@ Agreed with the coordinator. None of it is written yet.
 - **Talk to the panel at least every 0.5 s.** After any gap, write all settings again and read them back. Turn on the fan chip's continuous watchdog.
 - **Arming:** the press must last at least 0.4 s with nerv's new circuit. A shorter one may arm only one latch, and then nothing moves. The 1 s below covers that. For the manual: "hold for 1 s, then let go". Refused if the panel doesn't answer. Ports turn on only after a hold of 1 s and a release within 5 s, **and** fresh readings from the panel that show the contact pressed, then released. Never an old reading. If the panel can't be read, no port turns on.
 - **Panel lost** (no answer for 2 s) **or fan lost** (below half its set speed for 5 s): arms down, no new movements, warning through the head. Controlled sit 10 s later.
-- **A blower without a speed signal** (proposed): the other one goes to full speed at once. After the 5 s, during the 10 s before the sit, nerv switches the lost one off for 1 s and on for 2 s, three times at most. If it runs again, the sit is cancelled. If not, sit and report it.
+- **A blower without a speed signal:** the other one goes to full speed at once. After the 5 s, during the 10 s before the sit, nerv switches the lost one off for 1 s and on for 2 s, three times at most (accepted). If it runs again, the sit is cancelled. If not, sit and report it.
 - **Full speed when the head is silent:** this board can't notice that, nerv has to command it.
 - **Read the panel's 3.3 V** at every round: below 3.0 V or above 3.6 V counts as "panel lost" (proposed).
 - **The temperature sensors alone must be able to trigger the sit.** Provisional, from rose, until a real fan has been measured in the chest. **Keep them easy to change:** the plate's 65 and 70 C may still go down.
@@ -190,7 +192,8 @@ Agreed with the coordinator. None of it is written yet.
 **From rose**
 - [ ] Outline, thickness and holes. Provisional: 60 x 30 mm, 8 mm in all, four M2.5 holes at 54 x 24. With the stop cable's board beside it, it moves 21 mm sideways, to y -53 to 7 and z 192 to 222. There it has 8 mm and 2 mm in reserve. Only 2 mm remain to the cable board's opening, so no plugs or wires on that side
 - [x] Two blowers, CBM-5015BF-035-293-22
-- [ ] From a real blower: the list under "Part choices". Buying two for the bench is Cam's decision
+- [ ] On the bench, with the blower running at full and at low speed: cut the control wire, it must go to full speed. Then short it to ground and note what it does; a stop is accepted, nerv must notice it and the robot sit
+- [ ] From a real blower, the rest of the list under "Part choices". Buying two for the bench is Cam's decision
 - [ ] Coordinates of both temperature sensors and their lead length
 - [ ] Place and cable for the front light
 - [x] Check of the 2 to 7 minutes and the half minute
