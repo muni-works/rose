@@ -10,7 +10,7 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 
 | | Needed | Module |
 |---|---|---|
-| **Input** | 30 to 58 V lasting; 95 V for 20 us (nerv) | 18 to 75 V; 100 V for 1 s |
+| **Input** | 30 to 58 V lasting; 95 V for 20 us; **brake board dead: 64 to 94 V, no end guaranteed** (nerv, `4daafe95`) | 18 to 75 V; 100 V for 1 s |
 | **Output** | 0.35 A running, 0.48 A with both blowers stuck, 0.69 A at the 5 V chip's top | 5.1 V, 1.2 A |
 | **In still air** (maker's curve, by eye) | | 0.96 A at 85 °C, 0.72 at 90, 0.48 at 95 |
 | **Waste heat** | | about 0.4 W running, 0.7 W at 0.66 A |
@@ -19,9 +19,9 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 
 | Place | Parts |
 |---|---|
-| **nerv, at the tap** | `F4` 0.5 A for at least 100 V DC (part open), `R339` 10 ohm, flameproof and pulse-proof (part open) |
+| **nerv, at the tap** | `F4` 0.5 A for at least 100 V DC (part open: the two candidates are slower than audit wants, or their sheet isn't read), `R339` 4.7 ohm, 5 W, flameproof (*proposed by nerv,* instead of 10 ohm) |
 | **Tray: module** | with a one-time thermal fuse on its case |
-| **Tray: protection board** | everything below, 32 parts |
+| **Tray: protection board** | everything below, 31 parts |
 | **Panel's own board** | only a plug for the 5 V |
 
 ## Protection board (decided: version B; audit still has to agree)
@@ -30,7 +30,7 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 
 | Block | Parts | Count |
 |---|---|---:|
-| **48 V limiter** | TI TPS2490, one transistor (150 V or more), 0.27 ohm. **Above 0.17 to 0.20 A it switches off within milliseconds and stays off** until the pack has been off. Replaces timer, thyristors and their supplies. Two resistors and a capacitor for its start (30 V, about 1 s delay), one capacitor each for timer and supply, two small resistors | 10 |
+| **48 V limiter** | TI TPS2490, one transistor (150 V or more), 0.27 ohm. **Above 0.17 to 0.20 A it switches off within milliseconds and stays off** until the pack has been off. Replaces timer, thyristors and their supplies. A resistor and a capacitor for its start delay, one capacitor each for timer and supply, two small resistors | 9 |
 | **Clamp** | SMCJ58A ahead of it | 1 |
 | **Heat link** | a one-time thermal fuse on the module's case, in the transistor's **gate wire,** plus one resistor. When it opens, the transistor switches off for good, whatever the chip does. It carries microamps at about 12 V, never the 48 V | 2 |
 | **Module input** | 2.2 uF, two bleed resistors | 3 |
@@ -39,11 +39,15 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 | **Between the two sides** | 1 Mohm, 1 nF | 2 |
 | **Crowbar** | shorts the module's output somewhere between 8 and 20 V, before the 5 V chips' 23 V. The module may stay shorted for good | 4 |
 
-**32 parts,** with the thermal fuse, without the plugs and what sits on nerv. Size: roughly 30 x 25 mm with both sides used, estimated.
+**31 parts,** with the thermal fuse, without the plugs and what sits on nerv. Size: roughly 30 x 25 mm with both sides used, estimated.
 
-**Test at every start, without a wire or a part:** the limiter waits about 1 s before it turns the module on. **If the panel answers nerv earlier than that, the transistor is shorted,** and nerv doesn't arm. nerv has to agree.
+**Test at every start, without a wire or a part:** the limiter waits before it turns the module on. **If the panel answers nerv within 0.6 s of the 48 V coming on, the transistor is shorted,** and nerv doesn't arm. nerv agrees to the test; the 0.6 s are my proposal, and nerv still has to measure how soon after the 48 V it's listening.
 
-**Why not a TPS2553-1 as the second limiter** (that would be 31 parts): it takes 7 V at most. With the first chip shorted, the crowbar would have to trip exactly between 5.5 and 7 V. With the same chip twice, anything between 8 and 20 V will do.
+- **Delay, by hand:** 330k and 10 uF from the chip's own 4 V reference: 1.4 s typical, **0.7 to 1.8 s** with all tolerances and only 10 s off before. With a shorted transistor the panel should answer after about 0.3 s, estimated.
+- Fed from the battery voltage, as planned first, the delay would have varied from about 1.5 to 6 s.
+- After a mere restart of nerv's processor the panel is already on: no test then.
+
+**Why not a TPS2553-1 as the second limiter** (that would be one part fewer): it takes 7 V at most. With the first chip shorted, the crowbar would have to trip exactly between 5.5 and 7 V. With the same chip twice, anything between 8 and 20 V will do.
 
 ### Against the rule
 
@@ -66,7 +70,7 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 
 Current from the 48 V side, by hand, with 5.25 V, 80 % efficiency and 1 mA for the chip. **The lowest limit is 0.165 A.**
 
-| Panel | 45 V | 33 V, nearly empty | 27.8 V, chip switches off below |
+| Panel | 45 V | 33 V, nearly empty | 27.8 V |
 |---|---|---|---|
 | Both blowers running, 0.35 A | 0.05 A | 0.07 | 0.08 |
 | **Both blowers starting or stuck at once,** 0.48 A | 0.07 A | **0.10** | 0.11 |
@@ -76,7 +80,7 @@ Current from the 48 V side, by hand, with 5.25 V, 80 % efficiency and 1 mA for t
 - **Yes, even in the worst row, and there with almost no reserve only below 28 V.** With both blowers starting on a nearly empty battery about 40 % stay free.
 - **Cold doesn't change that:** each blower has its own limiter on the panel, 0.20 A at most, however stiff it is. The second one also starts about 1 s after the first.
 - **The 99 uF on the panel** are charged slowly, about 0.03 A over 20 ms.
-- **Not covered by this sum: the module's own start.** It may briefly draw more than 0.17 A. The limiter then holds the current for a few milliseconds before it switches off. Time and transistor have to be simulated, at the lowest battery voltage and in the cold, then measured.
+- **Not covered by this sum: the module's own start.** It may briefly draw more than 0.17 A. The limiter then holds the current for a few milliseconds before it switches off. The chip no longer waits for 30 V; the module itself starts at about 16 V. Time and transistor have to be simulated, at the lowest battery voltage and in the cold, then measured.
 - Efficiency at -10 °C isn't in the maker's curves.
 
 ### The tray carries up to 12 W for good
@@ -95,6 +99,20 @@ Smallest tray for rose's first place (30 x 44 x 61 mm, 117 cm²), 3 mm of air to
 - 45 °C is the chest with blowers running, 55 °C is rose's sum for a robot that sits within a minute when the blowers fail.
 - The module's case gets hotter than the tray, and inside more so. The module is used up afterwards. The bench decides: no smoke, no flame.
 
+### Brake board dead: up to 94 V, again and again until the robot sits
+
+nerv: nothing in hardware ends it. By guess bursts of under a second, as long as the motors return more than about 54 W.
+
+| Bus | Clamp with 4.7 ohm, by hand | With 10 ohm |
+|---|---|---|
+| 70 V | 0 to 60 W | 0 to 32 W |
+| 75 V | 0 to 116 W | 0 to 61 W |
+| 95 V | 250 to 360 W, chip sees up to 81 V | 130 to 180 W, chip sees up to 79 V |
+
+- **The clamp doesn't survive that for long.** It then usually fails short and `F4` opens: panel lost, robot sits. audit had accepted that result. If it fails open instead, the chip's gate goes over its 100 V.
+- **4.7 ohm works for the limiter,** but costs about 2 V of the gate's thin reserve and doubles the clamp's load.
+- **Possible way out, not decided:** above about 65 V a small circuit (about 3 parts) switches the limiter off. The gate then goes to 0 V, so its reserve is no longer an issue, and the transistor (150 V) keeps the voltage off the module. The panel goes dark for the burst and comes back. Whether the clamp can then go as well: the chip itself would see 94 of its permitted 100 V, above the 80 V it's made for in lasting use. **audit judges.**
+
 ### To check before the source
 
 - **TPS2490:** the sheet names no largest sense resistor, but no example this small a current either. Rated to 85 °C of air and 80 V lasting. **Its gate sits up to 16 V above the input, 100 V is its limit:** with the clamp at about 81 V when hot that leaves 3 V. The narrowest point of this design. audit judges it. If it's too thin: a gate clamp or a lower surge first, not a new design (coordinator).
@@ -106,7 +124,7 @@ Smallest tray for rose's first place (30 x 44 x 61 mm, 117 cm²), 3 mm of air to
 
 ## Metal tray
 
-Closed, earthed the way nerv wants it, fixed, with a mineral sheet towards plastic (coordinator) and about 3 mm of air to it (audit). **The module is screwed to the tray, or its heat stays inside.** Cables with ferrules and strain relief right at the screw terminals, 0.2 Nm at most, checked at service: a loose 48 V screw is a heat source itself. rose looks for the place: beside or after nerv in the air stream, never ahead of it, not right above the battery plug. **First place (rose, box check only):** upright at the front of the chest, left of the middle, x 42 to 72, y 6 to 50, z 233 to 294. The skin would have to come out about 4 mm for the mineral sheet. **The protection board doesn't fit into that tray;** it needs a place of its own nearby, or another spot for both. Pass on the bench: plastic within rose's limits below, on its side facing the tray, no smoke, no flame.
+Closed, fixed, **screwed metal to metal to the robot frame and joined to nothing else:** not to the pack's minus, the 5 V minus or the module's pins. nerv watches the frame and notices 48 V on the tray (*nerv's proposal,* audit has to agree). With a mineral sheet towards plastic (coordinator) and about 3 mm of air to it (audit). **The module is screwed to the tray, or its heat stays inside.** Cables with ferrules and strain relief right at the screw terminals, 0.2 Nm at most, checked at service: a loose 48 V screw is a heat source itself. rose looks for the place: beside or after nerv in the air stream, never ahead of it, not right above the battery plug. **First place (rose, box check only):** upright at the front of the chest, left of the middle, x 42 to 72, y 6 to 50, z 233 to 294. The skin would have to come out about 4 mm for the mineral sheet. **The protection board doesn't fit into that tray;** it needs a place of its own nearby, or another spot for both. Pass on the bench: plastic within rose's limits below, on its side facing the tray, no smoke, no flame.
 
 **The 85 to 95 °C of chest air** come only if the robot keeps walking with dead blowers. With the sit within a minute rose gets about 55 °C by hand.
 
@@ -121,8 +139,8 @@ The stop chain doesn't use this 5 V (audit read it in nerv's Loon). Panel, light
 ## Open
 
 - [ ] audit: the protection board, version B
-- [ ] nerv: test at start by the panel's first answer
-- [ ] nerv: fuse for 100 V DC, part for `R339`, how long 64 to 94 V last with the brake board dead
+- [ ] nerv: fuse for 100 V DC; time from 48 V to listening
+- [ ] audit: `R339` 4.7 ohm, tray on the frame, the case up to 94 V
 - [ ] rose: place for module and tray; plastic against the hot chest air
 - [ ] Question for Traco, not sent, Cam decides: highest output if regulation fails (if it's low enough, the crowbar can go), power drawn when shorted
 - [ ] Bench, in the real tray: 3, 5, 10 and 14 W for good or until the cut, 50 W for 0.3 s; the module's case at 85 °C of air and 0.48 A (the maker's curve is for free air); output shorted and half shorted for an hour; start at the lowest battery voltage
