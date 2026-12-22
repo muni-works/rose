@@ -1,10 +1,13 @@
 // Is every via and trace laid by hand in the loon still in the routed board?
 // `vcad route` (seen on 510680c3) takes the outer pours off before its clean-up and then deletes vias that only join two
 // pours: 102 of 112 FET_MID heat vias were gone. KiCad's DRC can't see it, because the few left still connect the net.
-// usage: hand_copper board.loon board.kicad_pcb   exits 1 if anything is missing
+// With KiCad's findings as well: everything it reports inside a keepout has to be copper laid by hand in the loon. The FET_MID heat
+// vias are there on purpose, so KiCad always reports them; one more, added by the router, must not hide among them.
+// usage: hand_copper board.loon board.kicad_pcb [drc.tsv]   exits 1 if anything is missing or not allowed
 use std::{collections::BTreeMap, env, fs, process::exit};
 
 const TOL: f64 = 0.02; // mm
+const KICAD_LIMIT: usize = 199; // KiCad lists no more findings than this of one type
 
 struct Via { x: f64, y: f64, size: f64, drill: f64, net: String }
 struct Seg { a: [f64; 4], width: f64, layer: String, net: String }
@@ -42,8 +45,12 @@ fn field(block: &str, name: &str) -> Vec<String> {
     block.find(&head).map_or(vec![], |i| tokens(block[i + head.len()..].split(')').next().unwrap_or("")))
 }
 
+fn net_names(pcb: &str) -> BTreeMap<String, String> {
+    blocks(pcb, "net").iter().map(|b| tokens(b)).filter(|t| t.len() == 3).map(|t| (t[1].clone(), t[2].clone())).collect()
+}
+
 fn routed(pcb: &str) -> (Vec<Via>, Vec<Seg>) {
-    let names: BTreeMap<String, String> = blocks(pcb, "net").iter().map(|b| tokens(b)).filter(|t| t.len() == 3).map(|t| (t[1].clone(), t[2].clone())).collect();
+    let names = net_names(pcb);
     let net = |b: &str| field(b, "net").last().map(|n| names.get(n).unwrap_or(n).clone()).unwrap_or_default();
     let n = |b: &str, f: &str| nums(&field(b, f)).unwrap_or_default();
     let vias = blocks(pcb, "via").iter().map(|b| Via { x: n(b, "at")[0], y: n(b, "at")[1], size: n(b, "size")[0], drill: n(b, "drill")[0], net: net(b) }).collect();
@@ -80,13 +87,34 @@ fn missing(loon: &str, pcb: &str) -> Vec<String> {
     vias.chain(ds.iter().filter(gone).map(|d| format!("{}: hand-laid trace {:?} on {} missing, shortened or thinner", d.net, d.a, d.layer))).collect()
 }
 
+/// KiCad's `items_not_allowed` whose copper isn't laid by hand: type, text, uuid, item text.
+fn not_ours(loon: &str, pcb: &str, tsv: &str) -> (usize, Vec<String>) {
+    let (dv, ds) = declared(loon);
+    let found: Vec<Vec<&str>> = tsv.lines().map(|l| l.split('\t').collect()).filter(|c: &Vec<&str>| c[0] == "items_not_allowed").collect();
+    let items: Vec<&str> = blocks(pcb, "via").into_iter().chain(blocks(pcb, "segment")).collect();
+    let head: String = net_names(pcb).iter().map(|(n, name)| format!("(net {n} \"{name}\")")).collect();
+    let ours = |uuid: &str| items.iter().find(|b| b.contains(&format!("\"{uuid}\""))).is_some_and(|b| {
+        let (v, s) = routed(&format!("{head}{b})"));
+        v.iter().all(|r| dv.iter().any(|d| r.net == d.net && (r.x - d.x).hypot(r.y - d.y) < TOL))
+            && s.iter().all(|r| ds.iter().any(|d| r.net == d.net && r.layer == d.layer && off_line(r.a[0], r.a[1], &d.a) < TOL && off_line(r.a[2], r.a[3], &d.a) < TOL))
+    });
+    let mut bad: Vec<String> = found.iter().filter(|c| !c.get(2).is_some_and(|u| ours(u))).map(|c| format!("in a keepout, not laid by hand: {}", c[1..].join(" | "))).collect();
+    if found.len() >= KICAD_LIMIT { bad.push(format!("{} findings inside keepouts: KiCad stops listing there, so there may be more", found.len())); }
+    (found.len(), bad)
+}
+
 fn main() {
     let a: Vec<String> = env::args().collect();
-    if a.len() != 3 { eprintln!("usage: hand_copper board.loon board.kicad_pcb"); exit(2) }
+    if !(3..=4).contains(&a.len()) { eprintln!("usage: hand_copper board.loon board.kicad_pcb [drc.tsv]"); exit(2) }
     let read = |p: &String| fs::read_to_string(p).unwrap_or_else(|e| { eprintln!("{p}: {e}"); exit(2) });
     let (loon, pcb) = (read(&a[1]), read(&a[2]));
     let (v, s) = declared(&loon);
-    let bad = missing(&loon, &pcb);
+    let mut bad = missing(&loon, &pcb);
+    if let Some(tsv) = a.get(3) {
+        let (n, extra) = not_ours(&loon, &pcb, &read(tsv));
+        println!("KiCad findings inside keepouts: {n}, of which laid by hand: {}", n.saturating_sub(extra.len()));
+        bad.extend(extra);
+    }
     bad.iter().for_each(|b| println!("FAIL {b}"));
     println!("hand-laid copper: {} vias, {} traces declared, {} problems", v.len(), s.len(), bad.len());
     exit(!bad.is_empty() as i32)
@@ -117,5 +145,17 @@ mod tests {
     fn net_written_by_name_works() {
         let b = "(kicad_pcb (via (at 1 2) (size 0.4) (drill 0.2) (net \"M\")) (segment (start 0 0) (end 4 0) (width 0.2) (layer \"F.Cu\") (net \"S\")))";
         assert!(missing(LOON, b).is_empty());
+    }
+
+    #[test]
+    fn only_hand_laid_copper_may_be_in_a_keepout() {
+        let id = |b: String, u: &str| b.replacen(" (net", &format!(" (uuid \"{u}\") (net"), 1);
+        let pcb = format!("(kicad_pcb {NETS} {}{}{}{}{})", id(via(1.0, 1), "a"), id(via(1.5, 1), "b"), id(via(1.0, 2), "c"), id(seg(1.0, 3.0, 0.2, "F.Cu"), "d"), id(seg(3.0, 5.0, 0.2, "F.Cu"), "e"));
+        let bad = |u: &str| not_ours(LOON, &pcb, &format!("items_not_allowed\ttext\t{u}\titem\nclearance\tx\tb\ty")).1.len();
+        assert_eq!([bad("a"), bad("d")], [0, 0], "the via and a piece of the trace from the loon");
+        assert_eq!([bad("b"), bad("c"), bad("e"), bad("not in the file")], [1; 4], "elsewhere, other net, past the end, unknown");
+        assert_eq!(not_ours(LOON, &pcb, "items_not_allowed\ttext").1.len(), 1, "no item named");
+        let many = |n: usize| not_ours(LOON, &pcb, &"items_not_allowed\ttext\ta\titem\n".repeat(n)).1.len();
+        assert_eq!([many(198), many(199)], [0, 1], "a full list may hide more");
     }
 }

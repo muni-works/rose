@@ -75,12 +75,15 @@ fn main() {
             let pts = (0..=50).map(|k| { let t = k as f64 / 50.0; (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t) }).collect();
             copper.insert(e.get("uuid").map_or("", |u| u.s(1)), (net, layers, pts));
         }
-        // Every point is in the net's own pack pour, and in no other net's, on a layer it touches.
-        let own = |uuid: &str| copper.get(uuid).map_or(false, |(net, layers, pts)| pts.iter().all(|&(x, y)| {
-            let i = (y / H) as usize * W + (x / H) as usize;
-            let on = |z: &&Z| layers.contains(&z.layer.as_str()) && z.prio >= 100 && z.out[i];
-            zones.iter().filter(on).any(|z| z.net == *net) && !zones.iter().filter(on).any(|z| z.net != *net)
-        }));
+        // In the net's own pack pour, at least with one end, and nowhere in another net's, on a layer it touches.
+        // Whether it was laid by hand, tools/hand_copper.rs checks: a router's trace doesn't pass there.
+        let own = |uuid: &str| copper.get(uuid).map_or(false, |(net, layers, pts)| {
+            let nets = |&(x, y): &(f64, f64)| {
+                let i = (y / H) as usize * W + (x / H) as usize;
+                zones.iter().filter(|z| layers.contains(&z.layer.as_str()) && z.prio >= 100 && z.out[i]).map(|z| &z.net).collect::<Vec<_>>()
+            };
+            [pts.first(), pts.last()].iter().flatten().any(|p| nets(p).contains(&net)) && pts.iter().all(|p| nets(p).iter().all(|n| *n == net))
+        });
         let (mut count, mut owned): (BTreeMap<String, usize>, BTreeMap<String, usize>) = Default::default();
         for l in std::fs::read_to_string(&tsv).expect("read drc.tsv").lines() {
             let c: Vec<&str> = l.split('\t').collect();
@@ -91,7 +94,7 @@ fn main() {
             bad += 1;
         }
         println!("KiCad findings by type: {:?}", count);
-        println!("  items_not_allowed that are a net's own copper in its own pour: {:?}", owned);
+        println!("  items_not_allowed that are a net's own copper in or from its own pour: {:?}", owned);
     }
     for (i, a) in zones.iter().enumerate() { for b in &zones[i + 1..] {
         if a.layer == b.layer && a.net != b.net && a.prio == b.prio {
