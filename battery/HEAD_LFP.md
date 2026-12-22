@@ -118,7 +118,7 @@ Every limit made for the old cells, from the library on main. **All new values a
 | `estimate_soc` | by voltage | **by counting current,** set to 100 % at each full charge. By voltage a full LFP pack would show 29 % |
 | `P50B_FRESH_RINT`, `P50B_EOL_RINT` | 15 / 45 mΩ | **25 / 50 mΩ, provisional.** The firmware measures 1 s after a step, so the bench has to give the real ones |
 | `CAN_TAKE_OVER` | its test is made for the old cells | charge over 20 %, cells 10 to 48 °C, measured resistance, no fault |
-| `HDQ_MAGIC` | 0xAA | **a new number,** so an old head program can't misread the frame |
+| `HDQ_MAGIC` | 0xAA, 32 bytes (section 3) | **a new number,** so an old head program can't misread the frame |
 
 **Looked at, stay as they are:**
 - `CELL_REFUSE_MV`, 2,000 mV: that's the sheet's lowest voltage. (The AFE's shutdown now gets its own value, below.)
@@ -189,11 +189,15 @@ Every limit made for the old cells, from the library on main. **All new values a
 - **"Fully off", also with a hung program (nogn's proposal, accepted):** the button held for 2 s drives `RST_SHUT`. After 1 s more the AFE opens the switches and cuts our 3.3 V (TI SLUSE13B, 12.6).
   - The button may only give `TS2` a short pulse, and bouncing on release mustn't wake it. `LD` has to be under about 0.8 V, so the body goes off first.
   - **Its light needs no program:** an LED from 3.3 V to the button's line. Lit while somebody holds the button, dark when the 3.3 V are gone. Text: "Hold until the light goes out."
-- **nogn's board waits for this button after a possibly shorted `Q1` on its side** (`e4b95def`, 2026-12-22): it holds its 48 V switch open, kept in flash, until the pack was off for 1 s and is on again. No charging until then. **Open, proposed to nogn:**
-  - **After each start of our program the output stays off for at least 1.5 s.**
+- **nogn's board waits for this button after a possibly shorted `Q1` on its side** (`e4b95def`, 2026-12-22): it holds its 48 V switch open, kept in flash, until the pack was off for 1 s and is on again. No charging until then. **Agreed with nogn, 2026-12-22, on paper. Not written in either program, not read by audit:**
+  - **After each start of our program, a watchdog restart too, the output stays off for at least 2.5 s.** nogn calls the pack gone under 6.0 V at its contact and wants 1 s of that; with its `Q15` shorted it takes up to 1.35 s to get there (nogn, by hand).
   - **Gap 1: with a cell under about 2.63 V at rest our output stays off,** so nogn's hold never clears and the pack can never be charged. Over 2.7 V the button works, in between for about 10 s.
   - **Gap 2: off and on isn't always a person.** A watchdog restart (three at most without 10 clean minutes) or a wake-up by voltage at the contact looks the same.
-  - **Proposal: the pack reports "started by button" on the data line,** with a running number and checksum, also when it's too low for output. nogn clears only on that. Still to find out: whether the program can tell a very short tap from a wake-up by voltage.
+  - **So only a message counts as the button, for all of nogn's rules that wait for a person.** Frame `0xAA`, 32 bytes: 29 a number that goes up with each real off and on, 30 bit 0 "started by button", bit 1 "too low for output" (low cells only, not a stop), 31 the checksum. The rest as in `0xA9`. The number is in flash before the output comes on. **In doubt the button bit is 0.**
+  - nogn wants two frames that agree and a new number. From a healthy pack also 1 s gone within the last 10 s.
+  - **The line has to be driven high,** from 10 ms before the first byte to the end of the frame, and let go within 4 ms. With only 48 V there, nogn's pull-up hangs on a dead supply. Through `R35` and nogn's 1 kΩ about 3.1 V arrive, by hand. `OWN_FRAME_MS` and the head's answer window move with it.
+  - **Too low:** send for at least 5 s with both switches open, only then close them for the slow charge. Awake for 60 s after the press. A charging round counts once current flows.
+  - Still to find out: whether the program can tell a very short tap from a wake-up by voltage. If not: "hold for one second to switch on" (fine with nogn). With nogn's `Q15` shorted the button may have to be held for about 6 s, until `LD` is under 0.8 V.
 - **What if nobody presses it:**
 
   | what hangs | what happens | cells |
@@ -222,6 +226,7 @@ Every limit made for the old cells, from the library on main. **All new values a
 - **A closed wall between the tunnel and both boards,** steel towards the gas, insulating mineral towards the board. The gas test has to show it.
 - **Thickness:** 8.2 mm for the first board, with its 5.4 mm high fuse and 1.0 mm of board. The second about 4 to 5 mm. About 8 mm free behind one end for the thick wires.
 - **Weight:** about 215 g.
+- **The head's look is still open** (skul, 2026-12-22). Side opening for the gas with a light cover, air inlet elsewhere, probably front and low: agreed as a direction, no places or sizes yet.
 - **Air inlet: not on the same side face as a gas opening, nor straight above or below one** (2026-12-22). No distance on the head is safe by itself: thinning 1.5 l of gas to 1.1 % takes about 136 l of air. Both ends of every cell count as vent ends. skul's CO2 test decides.
 - **Gas opening: plan with 14 cm² per end.** By hand 2 to 3 cm² are enough [C]: 1.5 l in 0.3 s, doubled, at 450 to 700 °C and 0.1 bar. But the 0.3 s come from other cells, and nobody has published the flow for these. skul has 17 to 19 cm² per side, which is plenty.
 - **Direction:** backwards. Away from the face, the neck cable and hands. **Both cell ends need a way out,** because we don't know which one opens.
