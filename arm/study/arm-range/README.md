@@ -185,23 +185,31 @@ Brakes: [Kendrion Slim PM](https://www.kendrion.com/fileadmin/user_upload/Downlo
 | behind J1's face | **nothing** | 7 mm |
 | in front, to the outside of the disc | 22 | 16.5 |
 | chest's plate | flat | with a step |
-| stress in the rings, worst fall | up to 945 MPa | 860 |
+| stress in the rings, worst fall | up to 970 MPa | 860 |
 
 About 102 mm might work with lugs only half as tall. The rings' ends would then have to be pinned together. Not calculated. Smaller than that the cable is in the way: it needs 36 mm of radius.
 
-- **Two identical rings side by side, each 6.35 mm (1/4 inch) thick,** 315° long, 5.5 mm wide in the middle and 4.5 at the ends, 43.75 mm mean radius, a tab outward at each end. About 0.13 kg for both.
+- **Two identical rings side by side, each 6.35 mm (1/4 inch) thick,** 315° long, 5.5 mm wide all round, 43.75 mm mean radius, a tab outward at each end. About 0.13 kg for both.
 - **A steel hub inside, 38.3 mm radius, limits the bending.** The ring has 2.7 mm of air to it, **±0.1 and no more,** and wraps around it as it closes. After that the load rises steeply, but the stress hardly does.
-- **Worst fall, 0.35 kg, no braking, robot leaning 20°:** 56 to 64 N·m at 19 to 20°, 860 to 945 MPa, the arm feels up to 44, about 52 in the stricter sum. With 3.0 mm of air it would be up to 1,030 MPa, over the 1,010 allowed, so the air is held tighter than I had it first.
-- **One ring broken:** the other one still catches the worst fall, 74 N·m at 23°, the arm feels about 52. **The arm still doesn't move again until it's repaired** (coordinator, 2026-12-22). [How a broken ring gets noticed](#how-a-broken-ring-gets-noticed).
-- **Pieces can't lie on top of each other.** The thin guide ring of the block gets a rim, so it's a cage: a 1 mm side plate and a 0.6 mm rim, joined to the block, turning with the rings.
-  - The rings run between the hub (38.3) and the rim (47.0). That's 8.7 mm. Two pieces on top of each other need 11 in the middle and 9.4 where the rim ends, so there's no room for it. Two broken ends can shift by at most 3.2 mm and still face each other by 2.3.
-  - The rings don't touch the rim: they reach 46.7 at rest and less under load. The lugs run outside it, 2.3 mm tall each instead of 2.7. **So it stays 107 mm.**
-  - In depth it still ends at 22 mm: plate 4, cage 1, rings 12.7, disc 3, which leaves 1.3 mm of air in all. That is tight and has to be shown in the drawing.
-  - A slanted break pushes outward. By hand, at 30°: about 680 N, the cage gives 0.6 mm and gets about 680 MPa. At 45° it's 1.2 mm and about 1,270 MPa. Both leave no room to climb, but the cage has to be hardened spring steel too.
-  - The rim is open over the last 18° or so of each ring, because the tabs move there. The bending there is about a fifth of the middle's, so a break is unlikely.
-  - **Left over: a tab that breaks off, and small splinters.** A loose tab could get between two lugs. So a pin joins the two rings' tabs at each end and a broken one stays on its neighbour. Not laid out yet. Splinters only show in the test.
-- **Two lugs on the chest and two on the bracket,** roughly 180° apart each, the bracket's further in so they pass each other. Together the two distances have to be about 365°. Up to about 1,300 N at one of them at a time, 1,500 with one ring broken.
-- **Metal stop, also with both rings gone:** a steel block sits loose in the rings' gap, on its own thin guide ring, and the lugs press it between them. **It isn't formed by the rings' tabs alone,** as I first had it, because then nothing would be left without them. With rings the metal meets at 26°, without them at about 35°.
+- **Worst fall, 0.35 kg, no braking, robot leaning 20°:** 58 to 64 N·m at 19 to 20°, 880 to 970 MPa, the arm feels up to 46, about 54 in the stricter sum. With 3.0 mm of air it would be over the 1,010 MPa allowed, so the air is held tighter than I had it first.
+- **One ring broken:** the other one still catches the worst fall, up to 78 N·m at 21 to 22°, the arm feels up to 58. **The arm still doesn't move again until it's repaired** (coordinator, 2026-12-22). [How a broken ring gets noticed](#how-a-broken-ring-gets-noticed).
+- **Pieces can't lie on top of each other under the cage's rim,** worst tolerances included. The block's thin guide ring becomes a cage that turns with the rings: a 1 mm plate **between the two rings** and a 0.8 mm rim over both, hardened spring steel.
+
+  | radial, mm | nominal | worst case |
+  |---|---:|---:|
+  | hub 38.3 ±0.05 to rim 47.1 ±0.1, cage off centre by up to 0.15 | 8.8 | 9.1 |
+  | two pieces on top of each other, ring 5.5 ±0.1 | 11.0 | 10.8 |
+  | **missing for stacking** | **2.2** | **1.7** |
+  | left when a break slanted by 30° pushes the cage outward, by hand | | **0.9** |
+
+  - At 30° the cage gets up to about 1,050 MPa. **A break slanted by 45° isn't covered:** 0.2 mm would be left, but the rim gets about 2,000 MPa and bends for good. Breaks from bending usually run square, the test has to show it.
+  - **Two earlier versions were wrong.** With the ends 4.5 mm wide only 0.16 mm would have been missing in the worst case. And a rim 13 mm tall on a plate at one side would have bent open under the far ring.
+  - **The rim is open 41° to each side of the block's middle,** because the tabs move there. Up to about 32° of each ring's end lie outside it under load. I had written that the stress there is about a fifth. It isn't: up to about 400 MPa in the worst fall, but **about 800 with one ring already broken.** So the rim alone guarantees nothing there. The ends of the two rings have to be joined so firmly that a broken end can't swing out, with two pins each or a clip. **Not laid out, and part of the drawing.** The same joint holds a tab that breaks off.
+  - The rings practically don't touch the rim: they reach 46.8 at rest and less under load, the rim is at 46.85 or more. The lugs run outside it, about 2.1 mm tall each. **So it stays 107 mm.**
+  - In depth it still ends at 22 mm: plate 4, rings 12.7, cage 1, disc 3, which leaves 1.3 mm of air in all. That is tight and has to be shown in the drawing.
+  - **Still open:** the joined ends and small splinters. Splinters only show in the test.
+- **Two lugs on the chest and two on the bracket,** roughly 180° apart each, the bracket's further in so they pass each other. Together the two distances have to be about 365°. Up to about 1,300 N at one of them at a time, 1,600 with one ring broken.
+- **Metal stop, also with both rings gone:** a steel block sits loose in the rings' gap, held by the cage, and the lugs press it between them. **It isn't formed by the rings' tabs alone,** as I first had it, because then nothing would be left without them. With rings the metal meets at 26°, without them at about 35°.
 
 **With both rings gone the stop saves the joint and the robot, and the arm is scrap.** That's the last resort, not a state anyone may walk up to (coordinator, 2026-12-22).
 
@@ -210,9 +218,9 @@ About 102 mm might work with lugs only half as tall. The rings' ends would then 
 | worst fall, from nearly straight up, robot leaning 20° | **109 N·m**, 2.2 kN at the lug | 82, **more than the milled arm holds (73)** |
 | from at most +90°, as in the first tests | 80 | 49, more than the bent arm holds (31) |
 
-  The lug then gets about 165 MPa, so a hardened steel one holds it several times over. **The stop holds, the arm bends.** At 35° J1's cable has no length to spare, so check it afterwards.
-- **First tests: J1 no higher than +90°, robot leaning at most 20°, 0.35 kg** (coordinator, 2026-12-22), once the spring is fitted. Until then the [bench rule](../../build/MINI-BUILD.md) goes: ±60°, 1.5 rad/s, elbow strapped straight, softly padded block. A limp arm can swing back onto the stop even from +45°, so no limit keeps it off completely. J2's 60° limit doesn't help here at all. From +90° the rings get at most about 33 N·m and the arm 24, with one ring broken 34 and 19. So even the bent arm (31) holds, **as long as one ring is whole.** The rings' stress is about 920 to 945 MPa there too, because they already wrap around the hub. **Nothing above +90° until the bench has a fatigue number** (coordinator).
-- **The chest's plate stays flat,** 4 mm, level with the output, and nothing of it reaches behind the face. Its strength on four posts is rose's to calculate, with 50 and 105 N·m of tilting and 1,300 N at each lug (1,500 with one ring broken), one after the other, and 2.2 kN once for the bare metal stop.
+  The lug then gets about 180 MPa, so a hardened steel one holds it several times over. **The stop holds, the arm bends.** At 35° J1's cable has no length to spare, so check it afterwards.
+- **First tests: J1 no higher than +90°, robot leaning at most 20°, 0.35 kg** (coordinator, 2026-12-22), once the spring is fitted. Until then the [bench rule](../../build/MINI-BUILD.md) goes: ±60°, 1.5 rad/s, elbow strapped straight, softly padded block. A limp arm can swing back onto the stop even from +45°, so no limit keeps it off completely. J2's 60° limit doesn't help here at all. From +90° the rings get at most about 36 N·m and the arm 22, with one ring broken 39 and 23. So even the bent arm (31) holds, **as long as one ring is whole.** The rings' stress is about 850 to 970 MPa there too, because they already wrap around the hub. **So hits in the first tests count toward the rings' life like all others** (coordinator), and the first set goes into the real tests with its count, not as new. **Nothing above +90° until the bench has a fatigue number** (coordinator).
+- **The chest's plate stays flat,** 4 mm, level with the output, and nothing of it reaches behind the face. Its strength on four posts is rose's to calculate, with 50 and 105 N·m of tilting and 1,300 N at each lug (1,600 with one ring broken), one after the other, and 2.2 kN once for the bare metal stop.
 - **On rose's four posts** (boxes, no tolerances): a flat plate leaves about 11 mm to the left and back posts and 8 to the right front one, so no corner has to go. The wedges get thicker for it: about 26 and 13 mm at screws 40 mm above and below the axis, 23 and 10 at the right front post. The screws lie outside the ring, so their heads needn't be flush.
 - **J1's motor uses only one of its two plugs, pointing back and about 20° down** (proposal). Straight up it hits the neck plate, straight down the brake board. The cable to the arm then branches off before the motor. **nerv agrees** (2026-12-22, by hand): branch under 100 mm, CAN wires twisted up to the split, same wire size in the branch, crimped and not soldered, held on both sides where nothing moves. The end resistor stays at the last motor.
 - **One of the ring's two lugs on the chest goes to the upper back,** 45°, about 10 mm from a post's screw. The other one goes low in front, exactly opposite (rose). The cable's split sits behind the back post, fixed to it.
@@ -224,29 +232,52 @@ About 102 mm might work with lugs only half as tall. The rings' ends would then 
 Proposal, to be settled with nerv, nothing programmed or tried. **A ring only breaks when the stop is hit, so the hit is what counts:**
 1. **nerv sees J1 more than 3° inside the stop** (below −83 or above +188°): it stores that, with the furthest angle, and doesn't enable the arm again until a person has checked the rings. Up to 3° the stress is only about 150 MPa.
 2. **J1 loses power while the arm isn't hanging** (stop button, port off, battery gone): nobody sees the fall then, so it counts as a hit. The same after a start without a clean shutdown before it. Hanging means within 10° of 0.
-3. **The check, by hand, all motors without power,** also before each test day. Elbow strapped straight. Pull the arm back with a luggage scale 0.5 m from J1's axis, square to the arm. Read it at −79°, just before the rings, and at −85°. The difference counts, so the arm's weight drops out:
+3. **The check, by hand, all motors without power. Only a stopgap** (coordinator): it depends on a person, and the real figures may lie closer together than calculated. The drive should do it itself later, see below. Also before each test day. Elbow strapped straight. Pull the arm back with a luggage scale 0.5 m from J1's axis, square to the arm. Read it at −79°, just before the rings, and at −85°. The difference counts, so the arm's weight drops out:
 
 | rings whole | difference, calculated |
 |---|---:|
-| both | about 15 N |
+| both | about 16 N |
 | one | about 8 |
 | none | about 0 |
 
-Under 12 N: locked until repaired. The bench test with a sawn ring gives the real figures. **It doesn't find a crack that hasn't gone through yet.** For that the rings have to come out, so they're replaced after a set number of hits, which the bench has to give.
+Under 12 N: locked until repaired. The bench test with a sawn ring gives the real figures. **It doesn't find a crack that hasn't gone through yet.** For that the rings get replaced in time.
+
+**What the drive could do instead** (asked nerv, not tried):
+- **Record every hit by itself:** speed on entering the stop, furthest angle, time until it turns back. That keeps the count.
+- **Tell from the hit whether a ring is missing:** for the same speed on entering, one ring gives about 1.4 times as far as two, as long as the hit is light. In a hard one it's only about 2° more, because the ring wraps around the hub. The arm's pose and load change it too, so it's a hint and no proof.
+- **Press on the stop slowly and measure,** at every start: from −79 to −83°, the difference in torque is about 5 N·m with two rings and 2.4 with one. Clearer than a hit, because it's always the same pose. But with the arm's weight it may need more than the 8.5 N·m allowed in the first tests.
+- **None of this sees a fall without power.** That stays a hit nobody saw.
+
+#### When the rings get replaced
+
+**What counts as a hit,** per set of rings, from the day it's fitted, first tests included:
+
+| J1 beyond the start of the stop (−80 / +185°) | counts |
+|---|---|
+| up to 3° | no, stress about 150 MPa |
+| 3 to 10° | recorded and checked, doesn't use up life (up to about 500 MPa) |
+| more than 10° | **one hit** |
+| lost power with the arm not hanging | **one hit,** as if it had been the worst |
+
+**N, the number of hits allowed: a quarter of what the worst bench set survives without a crack.** With the 20 drops planned that's **N = 5.** It's my proposal, the factor 4 is for the few samples. **If a crack shows before 20, N gets smaller by the same rule. Until the bench has run, N is 0:** no rings on a robot. The result goes into this table the same day:
+
+| date | set | drops without a crack | N |
+|---|---|---:|---:|
+| | *not run yet* | | **0** |
 
 **Against a published spring guide** ([Handbook chapter at Victory Spring](https://victoryspring.ca/wp-content/uploads/2021/01/comprehensive-spring-design.pdf)), no maker asked:
 
 | | limit | J1's rings | J2's ring |
 |---|---|---|---|
-| bending stress | 75 % of the tensile strength, so about 1,010 MPa | up to 945, tolerances included | 965 |
+| bending stress | 75 % of the tensile strength, so about 1,010 MPa | up to 970, tolerances included | 965 |
 | direction | a wound spring has to close under load | closes, and isn't wound | opens, **so don't wind it** |
 
 **Steel for both: 51CrV4 (about the same as 6150), 850 °C in oil, tempered at 450 °C.** [ArcelorMittal's sheet](https://barsandrods.arcelormittal.com/repository2/Barsandrods/2016_51CrV4_Leaf_Spring_Ostrava.pdf), read on 2026-12-22, gives for that:
-- tensile strength 1,350 to 1,650 MPa, yield at least 1,200. **So J1's rings have a factor of at least 1.27 against bending for good and 1.43 against breaking in the worst fall,** with ±0.1 mm in the air gap.
+- tensile strength 1,350 to 1,650 MPa, yield at least 1,200. **So J1's rings have a factor of at least 1.23 against bending for good and 1.39 against breaking in the worst fall,** with ±0.1 mm in the air gap.
 - Impact energy only 8 J at least. It's a brittle state, so round every edge, and no harder than needed. **47 to 49 HRC, as I wrote first, isn't necessary any more.**
 - It can lose about 0.15 mm of hard surface when hardened, so cut slightly oversize and grind, or harden under protective gas.
 - **At the tabs' corners** the ring gets about 160 MPa, roughly 300 with a 2 mm radius, and about 640 when the bare metal stop is hit. By hand.
-- **Fatigue: no figure found for this state.** The stop is rarely hit, so the bench test has to show it, and the rings get replaced after a set number of hard hits.
+- **Fatigue: no figure found for this state.** The stop is rarely hit, so the bench test has to show it. [When the rings get replaced](#when-the-rings-get-replaced).
 
 **J2's stop: a C-shaped ring around the cable, on one side of the shoulder.** Laid out in sums, not drawn. It replaces the springs below the motors, which were never shown to fit.
 - **It lies between part 2's cheek and part 3's side plate,** 30.7 to 39.3 mm from J2's axis, opening to about 41. The cable's spiral sits inside it. Each of the two parts has one lug, half as tall as the ring, so the lugs pass each other inside the ring's gap.
@@ -271,7 +302,7 @@ Under 12 N: locked until repaired. The bench test with a sawn ring gives the rea
 | limp arm, no braking, worst pose | J1's stop | J2's stop |
 |---|---:|---:|
 | empty | 13 N·m | 41 N·m, about 5 J |
-| **0.35 kg** | **up to 44, about 52 in the stricter sum (64 in the spring), about 8 J** | **58 to 69, up to 105 in the stricter sum, about 9 J** |
+| **0.35 kg** | **up to 46, about 54 in the stricter sum (64 in the spring), about 8 J** | **58 to 69, up to 105 in the stricter sum, about 9 J** |
 | 0.35 kg, from at most 60° outward | | 25, about 2.5 J |
 | 0.35 kg, a quarter of the calculated braking | | 34, up to 50 |
 
@@ -343,7 +374,7 @@ What padding has to be squeezed to bring that down to a given force, if it pushe
 | torsion springs from stock | none found in 100 mm with 8 to 9 mm wire, not every catalogue searched | | | | | | |
 
 - **Why the rings:** two parts instead of about 100, the same process as J2's ring, no trouble with heat, and one can break without losing the stop.
-- **Urethane would be the quickest to make.** But it gets 1.25 to 2.5 times stiffer in a fast hit, and at 93 °C it has only about half its strength. Beside the motors the chest can get warm. The arm would feel up to about 64 N·m instead of 44, and the bent arm yields at 31, the milled one at 73.
+- **Urethane would be the quickest to make.** But it gets 1.25 to 2.5 times stiffer in a fast hit, and at 93 °C it has only about half its strength. Beside the motors the chest can get warm. The arm would feel up to about 64 N·m instead of 46, and the bent arm yields at 31, the milled one at 73.
 - **Second choice: the disc springs,** if the rings can't be hardened flat.
 - Sources: [disc springs](https://www.spirol.com/assets/files/SPIROL-Disc-Springs-us.pdf), [die springs](https://shop.hpceurope.com/pdf/gb/R205.pdf), [urethane](https://gallaghercorp.com/wp-content/uploads/2017/06/Gallagher-knowledge-center-6-6-17.pdf), rubber: [Halder](https://halder.com/PM/Standard-Parts/Machine-Elements/Damping-Elements/Rubber-Metal-Buffers-cylindrical) and [Emile Maurin](https://www.directindustry.com/prod/emile-maurin-elements-standard-mecaniques/product-39388-2859290.html), wire rope: [RS](https://docs.rs-online.com/1c7f/A700000014727688.pdf).
 
@@ -353,7 +384,7 @@ What padding has to be squeezed to bring that down to a given force, if it pushe
 
 **Safety (coordinator, 2026-12-22): a hardened ring can shatter.** Eye protection for everyone in the room. The stop sits in a closed box. Nobody stands in the plane the lever swings in, and nobody within 2.5 m. Weights are let go with a string from there. Look for cracks after every series.
 1. **Slowly:** hang on weights in steps up to 11 kg at 0.5 m (about 55 N·m). Compare the angle with the calculated one, about 21°. After 20 times it has to come back to within 0.5°.
-2. **Drop:** 2 kg at the lever's end, falling about 0.4 m until it stops, about 8.5 J with the lever counted in. 20 times.
+2. **Drop:** 2 kg at the lever's end, falling about 0.4 m until it stops, about 8.5 J with the lever counted in. 20 times. Write the number without a crack and N into [the table](#when-the-rings-get-replaced) the same day. This set is used up afterwards.
 3. **With reserve:** about 10 J, 3 times.
 4. **One ring broken:** take the ring out, saw it through unloaded, put it back. Pull with the luggage scale as described below and note the figure. Turn the disc by hand through the whole range, both ways: **the pieces must stay in the channel and must not jam it.** Then one drop with 8.5 J, and turn it through again.
 5. **Both rings out:** first slowly to 110 N·m at the block, then one drop with 8.5 J. The block and the lugs have to hold.
