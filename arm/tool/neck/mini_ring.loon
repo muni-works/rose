@@ -113,5 +113,6 @@
         [let part [fn [p] [fold [group [* 5 p]] [fn [acc g] [union acc [group [+ g [* 5 p]]]]] [range 1 5]]]
           [fold [part 0] [fn [acc p] [union acc [part p]]] [range 1 5]]]]]]]]]
 [let coil-leg [rotate 0 0 C_DEG [union [box 26.2 -4.6 30.0 29.4 0.0 36.0] [union [box 26.2 -4.6 36.0 31.9 0.0 37.2] [box 30.7 -4.6 36.0 31.9 0.0 46.0]]]]]
+[let coil-ends [head [rotate 0 0 126.0 [union coil-leg [box 12.15 -2.0 27.35 14.15 2.0 30.7]]]]]      ; the two ends alone, for the gap check
 [let coil-flex [head [rotate 0 0 126.0 [union [union coil-leg [box 12.15 -2.0 27.35 14.15 2.0 30.7]]
   [union [union [c-one 12.25 26.3 282.2] [c-one 12.55 27.2 296.2]] [union [union [c-one 12.95 27.6 302.2] [c-one 13.25 28.5 316.2]] [union [c-one 13.65 28.9 322.2] [c-one 14.05 29.3 328.3]]]]]]]]
