@@ -46,7 +46,14 @@ A second light at the front has to fit in the remaining 0.03 A. Two fans need a 
 | Sounder SMI-1027-TW-5V-R | works from 4 to 7 V ([PUI](https://www.mouser.com/datasheet/2/334/SMI-1027-TW-5V-R-958809.pdf)) |
 | 3.3 V regulator, type open | must take 6.5 V or more |
 
-**100 uF at the panel's input** keeps the peak at about 5.3 to 5.4 V, below the fan's 5.5 V (calculated with nerv's switch U56 in between, not measured). The other chips run on 3.3 V.
+**56 uF at the panel's input and 22 uF behind each fan limiter,** 100 uF in all, nerv's limit for its start-up. Calculated, not measured, with nerv's 5 V falling only 5 to 10 mV per us after the peak:
+
+| | Fans on | Fans off |
+|---|---|---|
+| U56 at 85 mohm, reacting in 2 to 4 us | up to 5.37 V at the fan | up to 5.46 V |
+| Worst assumed: 50 mohm, 4 us | up to 5.42 V | up to 5.49 V |
+
+With all 100 uF at the input, the worst case would be 5.51 V for about 0.1 ms. Capacitors are counted 20 % low, so they must really keep 45 and 18 uF at 5 V. The other chips run on 3.3 V.
 
 **The panel gets its 5 V later than nerv,** at least 18 ms and about 0.1 s. nerv doesn't count failed first readings as "panel lost".
 
@@ -149,7 +156,8 @@ Agreed with the coordinator. None of it is written yet.
 
 **Mine**
 - [ ] Button type
-- [ ] Peak on the 5 V with 100 uF, on the bench together with nerv's test 15
+- [ ] Peak at J5 and at the fan with these capacitors, on the bench as the second step of nerv's test 15
+- [ ] Capacitor types: 45 uF and 2 x 18 uF left at 5 V, and their height
 - [x] nerv's yes to the long blink before each code: red, 1 s on, 1 to 6 short blinks, 2 s pause
 - [ ] 3.3 V regulator with a current limit of at most 150 mA
 - [ ] The fan chip's highest supply voltage, and whether it pulls the bus or the fan's control wire down when it has no supply
