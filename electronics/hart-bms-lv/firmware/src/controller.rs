@@ -25,6 +25,22 @@ pub const CHARGE_SETTLE_MS: u32 = 1_000;
 // Charging limits for the cells. Our own, deliberately conservative choices.
 /// A cell below this for `CHARGE_SETTLE_MS` is treated as damaged: FETs off and no charging until the firmware restarts.
 pub const CELL_REFUSE_MV: u16 = 2_000;
+
+// When a cell below `CELL_REFUSE_MV` is written down as dead, which ends the pack's life.
+/// How long every reading must agree, and how long after a start to wait first.
+pub const DEAD_CELL_MS: u32 = 10_000;
+pub const DEAD_CELL_WAKE_MS: u32 = 3_000;
+/// With a cell that low and no adapter, the pack stays on this long instead of `CELL_EMPTY_MS`, to be sure and to say so.
+pub const DEAD_CELL_OFF_MS: u32 = 20_000;
+/// A loose sense wire drifts to 0 V, or lifts the cell next to it above what a cell can have.
+pub const DEAD_CELL_RANGE_MV: (u16, u16) = (500, 4_300);
+/// Most a cell may move meanwhile, and most the cells' sum may differ from the stack's own reading, which TI
+/// only specifies to 0.5 V.
+pub const DEAD_CELL_DRIFT_MV: u16 = 50;
+pub const DEAD_CELL_SUM_MV: u16 = 600;
+/// Most current in either direction, in mA.
+pub const DEAD_CELL_REST_MA: u32 = 100;
+
 /// Below this, charge at `LOW_CELL_CHARGE_MA` only.
 pub const CELL_LOW_MV: u16 = 3_000;
 pub const LOW_CELL_CHARGE_MA: u16 = 256;
@@ -67,7 +83,8 @@ const CHARGE_BLOCKERS: FaultFlags = FaultFlags::OVP
     .union(FaultFlags::OCC)
     .union(FaultFlags::OTD)
     .union(FaultFlags::HOT)
-    .union(FaultFlags::TEMP_SENSOR);
+    .union(FaultFlags::TEMP_SENSOR)
+    .union(FaultFlags::DEAD_CELL);
 const LATCHED_TRIPS: FaultFlags =
     FaultFlags::SCD.union(FaultFlags::OCD1).union(FaultFlags::OCD2).union(FaultFlags::OCD3);
 
@@ -123,6 +140,8 @@ pub struct BmsController {
     /// A cell was deeply discharged. Cleared only by a restart.
     cell_refused: bool,
     cell_empty_since: Option<u32>,
+    /// Since when every reading has said a cell is dead, and the cells then.
+    dead_since: Option<(u32, [u16; 3])>,
     /// Since when the cells or FETs, and a sensor, have read wrong.
     hot_since: Option<u32>,
     sensor_bad_since: Option<u32>,
@@ -162,6 +181,7 @@ impl BmsController {
             cell_low_since: None,
             cell_refused: false,
             cell_empty_since: None,
+            dead_since: None,
             hot_since: None,
             sensor_bad_since: None,
             heat: HeatLatch::new(),
@@ -233,6 +253,44 @@ impl BmsController {
         }
         if self.afe_ready && self.must_hold_fets() != self.fets_held && self.afe.block_fets(bus, !self.fets_held).is_ok() {
             self.fets_held = !self.fets_held;
+        }
+    }
+
+    /// Whether this reading can be trusted to end a pack's life: a cell is flat, nothing else looks wrong, and
+    /// no load explains it. Comparing the sum isn't enough: a loose wire between two cells doesn't change it.
+    fn reads_dead(&self, now_ms: u32, r: &AfeReading) -> bool {
+        let cells = &r.cell_mv[..self.profile.series_cells as usize];
+        let sum: u16 = cells.iter().fold(0, |a, &c| a.saturating_add(c));
+        now_ms >= DEAD_CELL_WAKE_MS
+            && self.afe_ready
+            && !self.recheck
+            && self.has_dead_cell(&r.cell_mv)
+            && cells.iter().all(|c| (DEAD_CELL_RANGE_MV.0..=DEAD_CELL_RANGE_MV.1).contains(c))
+            && sum.abs_diff(r.stack_mv) <= DEAD_CELL_SUM_MV
+            && r.pack_ma.unsigned_abs() <= DEAD_CELL_REST_MA
+            && !r.temp_dc.into_iter().any(bad_temp)
+    }
+
+    /// Write a dead cell down for good once every reading has agreed for `DEAD_CELL_MS`.
+    /// The FETs are off long before: `hold_dead_cell` doesn't wait for this.
+    fn confirm_dead_cell(&mut self, now_ms: u32, r: &AfeReading) {
+        if self.heat.is_dead() {
+            return;
+        }
+        if !self.reads_dead(now_ms, r) {
+            self.dead_since = None;
+            return;
+        }
+        let (since, first) = *self.dead_since.get_or_insert((now_ms, r.cell_mv));
+        if first.iter().zip(&r.cell_mv).any(|(a, b)| a.abs_diff(*b) > DEAD_CELL_DRIFT_MV) {
+            self.dead_since = Some((now_ms, r.cell_mv));
+            return;
+        }
+        if now_ms.wrapping_sub(since) >= DEAD_CELL_MS {
+            self.heat.set_dead();
+            self.restarted = None;
+            self.reset_press = None;
+            self.last_save_ms = None;
         }
     }
 
@@ -389,6 +447,10 @@ impl BmsController {
         if !(RESET_PRESS_MS.0..RESET_PRESS_MS.1).contains(&now_ms.wrapping_sub(start)) {
             return Ok(());
         }
+        self.heat.read_again(flash);
+        if self.heat.is_dead() {
+            return Ok(()); // no button clears this
+        }
         if let Some(reason) = self.heat.stop() {
             if !self.may_restart(r) {
                 return Ok(()); // still hot or broken: the blink code goes on showing why
@@ -430,7 +492,8 @@ impl BmsController {
             return false;
         }
         let since = *self.cell_empty_since.get_or_insert(s.tick_ms);
-        s.tick_ms.wrapping_sub(since) >= CELL_EMPTY_MS
+        let wait = if self.has_dead_cell(&s.cell_mv) { DEAD_CELL_OFF_MS } else { CELL_EMPTY_MS };
+        s.tick_ms.wrapping_sub(since) >= wait
     }
 
     /// Estimate pack SoC (0..100%) from minimum active cell voltage (3.0..4.15 V on `head`, 3.5..4.15 V on `mini`).
@@ -467,14 +530,20 @@ impl BmsController {
                 self.recheck = true;
                 self.rint.interrupt();
                 self.cell_low_since = None;
+                self.dead_since = None;
                 self.run_charger(now_ms, bus, None);
                 return Err(e);
             }
         };
         self.note_heat_stop(&reading);
+        self.confirm_dead_cell(now_ms, &reading);
         self.hold_heat_stop(now_ms, bus, flash);
         self.hold_dead_cell(now_ms, bus, &reading.cell_mv);
-        let stopped = if self.heat.stop().is_some() { FaultFlags::OTD } else { FaultFlags::NONE };
+        let stopped = match self.heat.stop() {
+            Some(StopReason::DeadCell) => FaultFlags::DEAD_CELL,
+            Some(_) => FaultFlags::OTD,
+            None => FaultFlags::NONE,
+        };
         let sample = BmsSample {
             tick_ms: now_ms,
             cell_mv: reading.cell_mv,

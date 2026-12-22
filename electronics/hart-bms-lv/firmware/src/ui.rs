@@ -40,7 +40,8 @@ impl PackUi {
     /// Step the UI at `now_ms`.
     /// - Short tap (`< 3000 ms`): shows 4-LED SoC bar for 3 s.
     /// - Long hold (`>= 3000 ms`): requests `UiAction::EnterShipMode`.
-    /// - Active fault: blinks `D8` with a fault-specific count (`OVP=1`, `UVP=2`, `OCD/SCD=3`, `OTP=4`).
+    /// - Active fault: blinks `D8` with a fault-specific count (`OVP=1`, `UVP=2`, `OCD/SCD=3`, `OTP=4`,
+    ///   dead cell, replace the pack `=5`).
     pub fn step(
         &mut self,
         now_ms: u32,
@@ -71,8 +72,10 @@ impl PackUi {
 
         // Fault blink code takes priority while display is active or fault is latched
         if !faults.is_empty() {
-            let blinks = if faults.contains(FaultFlags::OVP) || faults.contains(FaultFlags::PF_FUSE) {
-                1u32
+            let blinks = if faults.contains(FaultFlags::DEAD_CELL) {
+                5u32
+            } else if faults.contains(FaultFlags::OVP) || faults.contains(FaultFlags::PF_FUSE) {
+                1
             } else if faults.contains(FaultFlags::UVP) {
                 2
             } else if faults.contains(FaultFlags::SCD)

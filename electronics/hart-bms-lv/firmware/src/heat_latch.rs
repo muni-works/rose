@@ -2,6 +2,10 @@
 //!
 //! The chip has no such latch: it switches back on by itself once it has cooled. So the stop is written to
 //! flash, where it survives a restart of this firmware or of the chip. Anything unreadable counts as a stop.
+//!
+//! A dead cell is kept in the same record, but for good: nothing in this firmware clears it. That takes a tool on
+//! the board's debug pads that erases `STOP_SECTOR`, after the cell has been measured or replaced.
+//! A record that can't be read is not a dead cell: it is an `Unknown` stop, which the button clears.
 
 use crate::hal::{BusError, NorFlash};
 use crate::hdq::crc8_smbus;
@@ -34,6 +38,8 @@ pub enum StopReason {
     FetSensor = 5,
     /// The record couldn't be read.
     Unknown = 6,
+    /// A cell went flat below 2.0 V. Permanent: replace the pack.
+    DeadCell = 7,
 }
 
 impl StopReason {
@@ -45,6 +51,7 @@ impl StopReason {
             4 => Self::CellSensor,
             5 => Self::FetSensor,
             6 => Self::Unknown,
+            7 => Self::DeadCell,
             _ => return None,
         })
     }
@@ -71,16 +78,22 @@ pub struct HeatLatch {
     /// The stop is in flash, not only in memory.
     saved: bool,
     next: usize,
+    /// Reading the record failed, so it may hold a dead cell.
+    unread: bool,
 }
 
 impl HeatLatch {
     pub const fn new() -> Self {
-        Self { stop: None, loaded: false, saved: false, next: 0 }
+        Self { stop: None, loaded: false, saved: false, next: 0, unread: false }
     }
 
     /// The reason the pack must stay off, if it must.
     pub const fn stop(&self) -> Option<StopReason> {
         self.stop
+    }
+
+    pub const fn is_dead(&self) -> bool {
+        matches!(self.stop, Some(StopReason::DeadCell))
     }
 
     /// The stop still has to be written to flash.
@@ -95,40 +108,61 @@ impl HeatLatch {
         }
         self.loaded = true;
         self.saved = true;
-        let found = (0..TRIES).find_map(|_| Self::last_entry(flash).ok());
-        let last = match found {
-            Some(Some((i, e))) => {
-                self.next = i + 1;
-                decode(e)
-            }
-            Some(None) => None,
-            None => {
-                self.next = ENTRIES; // where the free space starts is unknown
-                Some(StopReason::Unknown)
-            }
-        };
-        self.stop = self.stop.or(last);
+        let last = self.scan(flash);
+        if self.stop.is_none() || last == Some(StopReason::DeadCell) {
+            self.stop = last;
+        }
     }
 
-    fn last_entry<F: NorFlash>(flash: &mut F) -> Result<Option<(usize, [u8; ENTRY])>, BusError> {
+    /// If the record couldn't be read before, try again: it must not hide a dead cell from the person at the button.
+    pub fn read_again<F: NorFlash>(&mut self, flash: &mut F) {
+        if self.unread && self.scan(flash) == Some(StopReason::DeadCell) {
+            self.stop = Some(StopReason::DeadCell);
+            self.saved = true;
+        }
+    }
+
+    /// The stop the record holds. Finds the free space too.
+    fn scan<F: NorFlash>(&mut self, flash: &mut F) -> Option<StopReason> {
+        let Some((last, dead)) = (0..TRIES).find_map(|_| Self::read_record(flash).ok()) else {
+            self.unread = true;
+            self.next = ENTRIES; // where the free space starts is unknown
+            return Some(StopReason::Unknown);
+        };
+        self.unread = false;
+        self.next = last.map_or(0, |(i, _)| i + 1);
+        if dead { Some(StopReason::DeadCell) } else { last.and_then(|(_, e)| decode(e)) }
+    }
+
+    /// The last entry, and whether any entry says a cell is dead. Only an exact dead-cell entry counts as one.
+    fn read_record<F: NorFlash>(flash: &mut F) -> Result<(Option<(usize, [u8; ENTRY])>, bool), BusError> {
         const CHUNK: usize = 64;
-        let mut last = None;
+        let (mut last, mut dead) = (None, false);
         for c in 0..FLASH_SECTOR_BYTES / CHUNK {
             let mut b = [0u8; CHUNK];
             flash.read(STOP_SECTOR + (c * CHUNK) as u32, &mut b)?;
             for (i, e) in b.chunks_exact(ENTRY).enumerate() {
                 if e != [0xFF; ENTRY] {
                     last = Some((c * CHUNK / ENTRY + i, [e[0], e[1], e[2], e[3]]));
+                    dead |= e == entry(STOPPED, StopReason::DeadCell);
                 }
             }
         }
-        Ok(last)
+        Ok((last, dead))
     }
 
     /// Stop the pack. The first reason stays. `save` puts it in flash.
     pub fn set(&mut self, reason: StopReason) {
         if self.stop.is_none() {
             self.stop = Some(reason);
+            self.saved = false;
+        }
+    }
+
+    /// Off for good. Takes the place of any other stop.
+    pub fn set_dead(&mut self) {
+        if !self.is_dead() {
+            self.stop = Some(StopReason::DeadCell);
             self.saved = false;
         }
     }
@@ -140,13 +174,22 @@ impl HeatLatch {
             self.next = 0;
         }
         self.append(flash, entry(STOPPED, reason))?;
+        if self.is_dead() && self.next < ENTRIES {
+            let _ = self.append(flash, entry(STOPPED, reason)); // a spare, in case one goes bad
+        }
         self.saved = true;
         Ok(())
     }
 
-    /// Only for a person's deliberate action. If the write fails, the stop is back after the next restart.
+    /// Only for a person's deliberate action, and never for a dead cell. If the write fails, the stop is back after the next restart.
     pub fn clear<F: NorFlash>(&mut self, flash: &mut F) -> Result<(), BusError> {
+        if self.is_dead() {
+            return Ok(());
+        }
         let Some(reason) = self.stop.take() else { return Ok(()) };
+        if self.unread {
+            return Err(BusError::InvalidResponse); // don't erase what nobody could read
+        }
         if self.next + SPARE_ENTRIES > ENTRIES {
             flash.erase_sector(STOP_SECTOR)?;
             self.next = 0;

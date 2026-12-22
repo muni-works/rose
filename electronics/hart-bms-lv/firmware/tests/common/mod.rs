@@ -23,6 +23,8 @@ pub const HWD_DELAY: u16 = 0x92B2;
 pub struct Sim {
     pub cells: [u16; 3],
     pub pack_ma: i32,
+    /// How far the stack's own reading is off the sum of the cells.
+    pub stack_error_mv: i32,
     pub ts1_dk: u16,
     pub ts3_dk: u16,
     pub die_dk: u16,
@@ -61,6 +63,7 @@ fn afe_defaults() -> HashMap<u16, u8> {
     };
     b(&mut r, 0x9304, &[0, 0]); // VCell Mode
     b(&mut r, 0x923F, &[0, 0]); // Shutdown Cell Voltage: off
+    b(&mut r, 0x9243, &[1]); // Low V Shutdown Delay, s
     b(&mut r, 0x92FD, &[0x07, 0x00, 0x00]); // TS1..TS3 config
     b(&mut r, COV_THRESHOLD, &[86, 74, 0]); // 4.35 V, 74 x 3.3 ms
     b(&mut r, 0x927C, &[2]);
@@ -91,6 +94,7 @@ impl Sim {
         Self {
             cells,
             pack_ma: 0,
+            stack_error_mv: 0,
             ts1_dk: 2982,
             ts3_dk: 3032,
             die_dk: 3082,
@@ -212,6 +216,7 @@ impl Sim {
             0x14 => v(self.cells[0]),
             0x16 => v(self.cells[1]),
             0x32 => v(self.cells[2]),
+            0x34 => v(((self.cells.iter().map(|&c| c as i16 as i32).sum::<i32>() + self.stack_error_mv) / 10) as u16),
             0x3A => v((self.pack_ma * 2) as i16 as u16),
             0x70 => v(self.ts1_dk),
             0x74 => v(self.ts3_dk),
@@ -287,6 +292,18 @@ pub struct Flash {
 impl Flash {
     pub fn new() -> Self {
         Self { mem: vec![0xFF; 65 * 4096], erases: 0, fail_reads: false, fail_writes: 0 }
+    }
+}
+
+impl Flash {
+    /// What the bench tool does over the debug pads.
+    pub fn bench_erase(&mut self) {
+        self.mem[..4096].fill(0xFF);
+    }
+
+    /// Overwrite the `i`-th entry of the stop record.
+    pub fn corrupt(&mut self, i: usize) {
+        self.mem[i * 4..i * 4 + 4].copy_from_slice(&[0x12, 0x34, 0x56, 0x78]);
     }
 }
 
