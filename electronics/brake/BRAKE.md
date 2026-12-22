@@ -397,8 +397,8 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 **How way 1 works:** a braking motor returns torque x speed minus the loss in its winding. From a certain damping on the winding burns everything: **1.1 N.m.s/rad for RS00, 2.0 for RS02, 3.8 for RS06.** That holds up to 8.5 rad/s (RS02), 9.4 (RS06), 12.9 (RS00) at full peak torque. nerv limits joints to 7.6. With the worst possible torque instead, the same joints would return 655 W.
 
-- **It has to be active before the second fault.** After 0.5 ms no command is in time. So: from the first fault noticed until the robot sits, nerv only brakes with damping, at 1.0 to 1.2 times these values. They already count with a cold winding (10 % less resistance).
-- **Not much more than that:** the motors then draw from the pack. At 1.2 times, all joints at once: about 160 to 290 W at 3 rad/s, 0.9 to 1.7 kW at 7.6 (the breaker allows about 1.4 kW). nerv's planned values (up to 12) are far above and could draw about 1.9 kW at 3 rad/s, over the breaker's limit.
+- **It has to be active before the second fault.** After 0.5 ms no command is in time. So: from the first fault noticed until the robot sits, nerv keeps **normal position control and adds damping on top,** at least these values in every joint. Never damping alone, see below. They already count with a cold winding (10 % less resistance).
+- **Not much more than 1.2 times that at higher speeds:** the motors then draw from the pack. At 1.2 times, all joints at once: about 160 to 290 W at 3 rad/s, 0.9 to 1.7 kW at 7.6 (the breaker allows about 1.4 kW). nerv's planned values (up to 12) are far above and could draw about 1.9 kW at 3 rad/s, over the breaker's limit.
 - **Limits:** torque limits must not be lowered (at half the peak torque power comes back from 4.2 rad/s on). A fall can push joints to 13 rad/s, then up to about 1.5 kW come back in spite of it. Winding resistances are partly calculated, not from the maker.
 - **The motors' own power-off damping** (`damper`, on by default) is said to work when an unpowered motor is turned fast. Whether it works after an overvoltage fault with power still on isn't known. Bench.
 
@@ -507,6 +507,17 @@ The other windows are in `slowsit.ts`. **When nerv has to end the walk:** a sit 
 **If the knee needs more than 6 N.m in a long walk, the coordinator is told before the sit is reshaped.** **Decided: already from 4 N.m on** (coordinator), because in a warm leg 6 may leave nothing. It may decide whether this plan works at all.
 
 **Four numbers decide it (coordinator), once rose's 280 runs are in:** how many sit, how many fall, the highest bus voltage, the worst motor temperature from a warm start.
+
+**Which reaction in which case: one place only, nerv's table in `electronics/nerv/FIRMWARE.md`** (audit and coordinator, 2026-12-22; not there yet when this was written). rose simulates each row. Here is only what each kind of reaction does to the bus **with the brake gone.** With a working brake all of them are fine up to 1000 W.
+
+| Reaction | Comes back | Bus below 57 V |
+|---|---|---|
+| Position control, slow, with at least the damping above | nothing while a joint sinks. A little if the control pushes the other way, after a push | yes, if rose's bus sum shows it: with this board unplugged only 9 mJ are left |
+| Damping alone, at least the values above | nothing up to 8.5 rad/s (RS02), 9.4 (RS06), 12.9 (RS00) | yes up to there. **But the robot topples,** and in a fall at 13 rad/s up to 1.5 kW come back: **no** |
+| Damping alone, below those values | up to 655 W at 7.6 rad/s | **no** |
+| Torque limit lowered to half | power comes back from 4.2 rad/s on | **no,** above that speed |
+| Holding still | nothing | yes |
+| Limp, drive off | nothing below the no-load speed (33 to 50 rad/s) | yes, but the robot falls |
 
 **DAMPING ALONE DOESN'T WORK. It topples the robot every time, please don't propose it again** (rose, simulated, within about 1.6 s). A knee with 20 N.m would sink at nearly 5 rad/s. **So: normal position control, slowly, with the damping always on top.** While a joint sinks, both brake together, the torque is at least the damping torque, and nothing comes back. Only when the control pushes the other way at that moment, for example after a push, a little can.
 
