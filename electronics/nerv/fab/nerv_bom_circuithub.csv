@@ -1,4 +1,4 @@
-Designators,Quantity,Manufacturer,MPN,Description,Mount,Sourcing,Alternates,Notes
+Designator,Quantity,Manufacturer,MPN,Description,Mount,Sourcing,Alternates,Notes
 "C1,C8,C9,C12,C303,C403,C503,C603,C703",9,Murata,GRM32ER72A225KA35L,2.2uF 100V X7R 1210,SMT,Turnkey,,48V bus decoupling MLCC (X7R exceeds X7S spec)
 C2,1,Murata,GRM188R72A104KA35D,100nF 100V X7R 0603,SMT,Turnkey,TDK C1608X7S2A104K080AB,"LM5050-1 VS bypass capacitor (100V rated, TI SNVS629)"
 C3,1,TDK,C2012X5R1A336M125AC,33uF 10V X5R 0805,SMT,Turnkey,,Main eFuse CTMR (0.48s)
