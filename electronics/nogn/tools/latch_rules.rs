@@ -199,7 +199,7 @@ pub fn v48_level(mv: u32) -> (bool, bool) { (mv >= V48_MV, mv >= V48_GONE_MV && 
 pub const V12_MV: u32 = 9_000;
 
 /// The 48 V reading dropped by SAG_MV against its own slow average. Once per ms, with the lowest of the fast samples taken since. Kept for SAG_HOLD.
-/// C917 (0.33 ms) hides drops shorter than about 0.25 ms at 41 W: those end as Cut, off until a supply returns. Bench row 66 decides on the values.
+/// C917 is 1.5 nF now (48 us, was 0.33 ms), so U32 can't open unseen; sample 48 V at least every 20 us. With 10 nF drops shorter than about 0.25 ms at 41 W ended as Cut, off until a supply returns. Bench row 66 decides on the values.
 pub const SAG_MV: u32 = 3_000;
 pub const SAG_HOLD: u32 = 500;
 #[derive(Default)]
@@ -272,7 +272,7 @@ impl Q15Live {
 /// Cleared by the pack's button (a person), at any count. Under ten also by PROOF of running on 48 V: that is the converter's proof, and it takes back a contact flicker the reading didn't see. Ten: only the button.
 pub const STARTS: u8 = 10;
 pub const PROOF: u32 = 360_000; // running this long on 48 V clears it: failures further apart are fewer than ten an hour anyway (audit)
-pub const STEADY_MV: u32 = 29_700; // U32 switches off at 28.9 V at the latest, the reading is 3 % off: over this Q44 stays on (audit)
+pub const STEADY_MV: u32 = 29_800; // U32 switches off at 28.9 V at the latest, the reading is 3 % off: over this Q44 stays on (audit)
 pub const CLEAN: u32 = 500;
 pub const V12_CAME_MV: u32 = 3_000;
 #[derive(Clone, Copy, PartialEq, Debug)]

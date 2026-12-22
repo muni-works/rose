@@ -958,7 +958,7 @@
 [part "R943" "Device:R" "499k 0.1% 25ppm" R0805 #["1" "V48F" "2" "L_V48_A"]]
 [part "R990" "Device:R" "499k 0.1% 25ppm" R0805 #["1" "L_V48_A" "2" "L_V48"]]
 [r "R944" "33.2k 0.1% 25ppm" "L_V48" "GND"]   ;; 0.1 %: U36's own reference is already 1.5 % off at worst, 3 % in all
-[c "C917" "10n 50V" "L_V48" "GND"]
+[c "C917" "1.5n 50V C0G" "L_V48" "GND"]   ;; 48 us, faster than U32's 95 us: U32 can't open without U36 seeing it. 10n missed dips under about 1 ms. Sample at least every 20 us
 [r "R945" "1M 1%" "VBAT" "L_VBAT"]
 [r "R946" "200k 1%" "L_VBAT" "GND"]
 [c "C918" "10n 50V" "L_VBAT" "GND"]
@@ -1232,7 +1232,7 @@
 ;; camera power over coax: V12 -> TPS22810 (on by module GPIO, 1.8 V logic OK) -> CAM_PWR -> PoC filter per link.
 ;; The privacy LED is lit by CAM_PWR itself; PRIV_LED_1V8 reads it back (divider). Software cannot run the eyes dark.
 ;; TPS26600PWPR (62 V, TI SLVSDG2G; coordinator, 2026-12-22): the TPS259474's own leads were 0.20 mm apart with 17.6 V between them. Here the slope pin stays under 5 V and the leads are 0.35 mm apart.
-;; Circuit breaker (MODE open): over 0.67 A (12/18.7k + 0.03) for 4 ms: off, next try after 0.54 s, for as long as the short lasts. A dead short: off in 0.25 us, then limited to 0.64 A for the rest of the 4 ms. Every try shows on the LED.
+;; Circuit breaker (MODE open): over 0.67 A (12/18.7k + 0.03) for 4 ms: off, next try after 0.54 s. About 60 mW on average. The module counts: enabled but PRIV_LED_1V8 low for 2 s = CAM_PWR_EN off and "camera supply shorted", until a restart or a person (coordinator). The TPS26601 latches by itself, but then only a power cycle brings it back. A dead short: off in 0.25 us, then limited to 0.64 A for the rest of the 4 ms. Every try shows on the LED.
 ;; Off over 13.4 to 14.1 V at V12 (R1009-R1011, 1.17 to 1.225 V). Under the chip's own 14.25 V start level, which counts while CAM_PWR_EN is low: so a 12 V fault can't switch the cameras on.
 ;; On through UVLO, not SHDN: SHDN gives up to 10 uA, R816 and R817 couldn't hold it low. UVLO needs 1.225 V at most and draws 0.1 uA. SHDN stays open, the chip pulls it up. RTN and GND joined: no reverse supply here.
 ;; No output discharge: the LED empties C822 in under 0.1 s, so the LED stays the true sign.

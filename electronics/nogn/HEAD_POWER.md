@@ -296,7 +296,7 @@ If one of these capacitors shorts, the ideal diode chip behind it has no gate vo
   | `U32` surely stays on down to | 32.8 V | **28.9 V** |
   | `U32` surely off under | 30.2 V | 27.4 V |
   | `U32` by itself on again | 31.6 to 36.3 V | **28.2 to 31.0 V** |
-  | The latch chip keeps it on down to | 34.2 V | **30.7 V** |
+  | The latch chip keeps it on down to | 34.2 V | **30.8 V** |
   | The latch chip lets it on again from | 37.8 V | **33.0 V** |
 
   - **Resistors only, plus three numbers in the latch chip's program.** `R903` and `R988` 35.7 kΩ, `R904` 6.98 kΩ, all 0.1 %. `C902` 15 nF keeps the filter at 95 µs. The chip opened the switch itself under 33.5 V, so new resistors alone would have gained nothing.
@@ -305,6 +305,16 @@ If one of these capacitors shorts, the ideal diode chip behind it has no gate vo
   - **Load step 15 to 58 W at 32 V:** 2.7 A for a moment, 29 µs over 2.2 A. `U32`'s timer waits at least 310 µs, its breaker opens from 3.6 A. **A step to 76 W at 32 V would trip it for good** (over 2.2 A for as long as it lasts).
   - **The converter isn't the limit.** It takes 6 V and up, its own threshold is 10 V. At 32 V instead of 48 its upper switch conducts 38 % of the time instead of 26 %, so half as much again of conduction loss there, about a third less switching loss, and less in the lower switch. 48 to 52 V stays the hot case. Ripple current in the input capacitors: 2.7 instead of 2.4 A at 66 W **[C]**.
   - **Start and inrush:** the rise is set by `C905`, so the current is the same and the heat in `Q44` lower. The converter starts only after `Q44` is fully on. Without a pack the head still starts only from 40 V.
+  - **`U32` and the latch chip can't contradict each other [C]:**
+    - *Falling slowly:* the chip opens first or both do, at 28.9 to 30.8 V. *Falling fast:* `U32` opens first, the chip sees it as well and keeps it open. With the old `C917` it missed dips under about 1 ms, so `C917` is 1.5 nF now. Tried in a small model: 432 slopes and 8 depths of short dips, all tolerances.
+    - *Rising:* `U32` is ready at 31.0 V at the latest, the chip lets go at 31.1 V at the earliest. So the chip always decides.
+    - *Chip blank, missing or hung:* no pulses, so `Q46` keeps the switch open and the head stays off. It can't run on `U32` alone.
+    - *No pack in:* the chip doesn't hold the switch open in a dip. `U32` decides alone, down to 28.9 V.
+  - **The 58 W are enforced, not only expected:**
+    - *Charging:* `U36` cuts it by itself under a reading of 37 V. No Orin needed.
+    - *Orin:* **the 20 W mode is the normal state, from the first second of a start.** That's 47 W at most for the whole head. The 40 W mode has to be earned: `U36`'s 48 V reading, fresh within 1 s, over 37 V for 10 s, and the robot not standing or walking. If one of these goes, or the program that watches them stops, the mode goes back to 20 W and is read back. Within the mode the module holds the limit itself.
+    - *If the mode limit fails anyway:* 70 W at 32 V are 2.2 A, just at `U32`'s lowest limit. It may then switch off, the pack takes over, and `U36` lets it on again three times at most. Without a pack the head goes off.
+    - *To measure on a real module:* 47 W in the 20 W mode, and how long the change takes. 3 s at most are planned.
   - **No on-off loop:** after an opening the plug has to rise by at least 2.1 V before the latch chip lets `U32` on again. At most 2.1 A stop flowing, so the path to the robot's pack would need 1 Ω to do that by itself. nerv gives up to 0.5 V of loss, about 0.3 Ω. Gaps that short that the chip doesn't see them leave 0.85 V, or 0.4 Ω.
 - **With a pack, 48 V may dip under that,** as when the robot catches a stumble (nerv: about 32.2 V at the head's plug for 0.3 s). `U32` stays on then, with the new values. Deeper, and the pack takes over through `Q15`'s diode without waiting for anything. At "no new step" and 8.3 A the pack gives 9.3 V, less about 0.15 V in the path and 0.8 V in the diode: about 8.3 V at `VSYS_OR` **[C]**. `U23` lets go at about 7.1 V. The stop line stays on "run", because it hangs on the 5 V and 3.3 V made from `VSYS_OR`. **Not measured: bench row 82 before the robot may rely on it.**
   - If it opened, "48 V good" stays away until the plug is back over 33.0 V at worst, plus about 0.1 s. No upper limit in time, the pack carries the head meanwhile.

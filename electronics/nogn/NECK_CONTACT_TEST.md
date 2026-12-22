@@ -34,7 +34,7 @@ nerv's figures are from the drawing, not simulated or measured. So count every b
 - **Two for +48 V and two for ground,** Mill-Max 0853-0-15-20-82-14-11-0 (gryp). All four with their own wire up to `J800`, **not joined at the plate** (skul). The plug has two contacts for each already (1 and 7, 2 and 8).
 - **One alone has to carry the full 2.1 A,** at the end of its life. gryp's estimate for a worn, enclosed pin is 4.8 A. Not measured.
 - **As planned today both pins of a pole would probably break together** (gryp): same pin, same depth, 4.5 mm apart. Two ways out:
-  - **Different depth,** for example 0.9 and 1.4 mm. gryp plans it into the mini. SEAT still opens first: at least 7.6° or about 17 ms before the first 48 V pin when turning, 0.4 mm when pulled straight apart, tolerances not counted (gryp, calculated).
+  - **Different depth,** for example 0.9 and 1.4 mm. gryp plans it into the mini. **SEAT opens first only when turning** (gryp, corrected): at least 7.6° before the first 48 V pin, 5.7 ms in the worst case, about 4.8 with tolerances. *Pulled straight apart:* about 0.1 mm, count it as nothing. *Tipped like a hinge on the SEAT side:* both 48 V pins open first, under load. That takes broken claws, lugs or lock. gryp tries to put one SEAT pin beside the 48 V pins.
   - **Different sides of the plate.** Helps only against a tilt across that line, so front and back for each pole, or four at 90° with the poles crossed (skul). Needs new pockets in rose's plate. gryp would do it only if the test shows both breaking together.
 - **One dead contact must not stay hidden:**
   - **At service:** each path measured with a four-wire meter from the pulled head plug, head open, to a point behind the neck. Includes about 17 mΩ of wire; a pin is 20 mΩ at most when new. A dead one shows clearly, a worn one poorly (gryp).
@@ -68,6 +68,6 @@ The maker promises no break over 1 µs at 20 g and 50 g shock, for one new pin p
 | From | What |
 |---|---|
 | rose | how long the support's jolt lasts, the service socket at the neck plate, all values again once the mini is simulated |
-| gryp | tolerances of the straight pull, whether opposite sides fit |
+| gryp | whether opposite sides fit, one SEAT pin beside the 48 V pins |
 | skul | weight of the pro's head |
 | nogn | refill current into the 16 µF |

@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "0b055c7481b753832da69821d90c4e0a3bc6f390a99d91b2601adfe775c9b24b",
+  "part": "TI TPS26600PWPR",
+  "drawing": "TI PWP0016A, 4214868/A (02/2017), outline, example board layout and example stencil, SLVSDG2G pages 52 to 54. Rows 5.8 mm apart, pins 1.5 mm long, 0.65 mm pitch, thermal copper 3.4 x 5 mm with a 3.3 x 3.3 mm opening in mask and paste: all TI's. One difference: pins are 0.40 mm wide, TI's 0.45; the widest lead (0.30 mm) leaves 0.05 mm of pad on each side. The paste is right for a 0.125 mm stencil only; TI's table gives other sizes for other thicknesses. Not drawn: TI's vias (0.2 mm, 1.1 mm grid); on the board they have to come from the layout",
+  "date": "2026-12-22",
+  "drawn_by": "nogn worker",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
+}

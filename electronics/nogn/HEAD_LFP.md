@@ -111,7 +111,7 @@ Decided by the coordinator: hart's charger moves here, because hart's board does
 | The rail itself is too high as well | about 15.3 V: `U48` opens at 14.2 to 15.3 V |
 | `U48` shorted as well | the rail's worst, 21.5 V for microseconds. Three faults |
 
-hart's output takes 21 V. With one fault hart's own chip opens its charge switch first, at 3.69 V per cell. The fuse only goes if that switch fails too.
+**Condition (coordinator): hart's protection has to block those 15.3 V by itself, without our board.** And "too cold" or "too hot" comes from the pack's sensors at the cells, never from one of ours. hart's output takes 21 V. With one fault hart's own chip opens its charge switch first, at 3.69 V per cell. The fuse only goes if that switch fails too.
 
 - **Path:** `V12` → `U48` (TPS26600, as for the cameras: current limit, over-voltage cut, blocks backwards) → charger → `VBAT`. `U19`, `F1` and the charge contact's own line go.
 - **Candidate: TI BQ24172** (SLUSAD2C) **[D]:** switches inside, 5.5 × 3.5 mm, input 4.5 to 17 V, 20 V at most, voltage by two resistors (2.1 V at the pin, 0.5 %), 97 % duty, enough for 10.65 from about 12 V. Current by one voltage: under 40 mV off, over 120 mV on. **To check:** its battery pins take 20 V, the contact's worst case today is 21 V. TI's sheet doesn't name LFP. Its own "full" and restart don't suit LFP (restart at 10.4 V, a full pack rests at 10.0), so the pack says when to stop. Stock and price not looked up.
@@ -141,7 +141,7 @@ With cells, nerv can't restart the head by cutting its 48 V any more. **`U36`, t
 - **New parts:** the FET, its gate resistor and pull-down, one resistor to the recovery line. `U37` has free pins for both. Not drawn.
 - **To clear up first:** NVIDIA allows no more than 0.5 V on the module's pins while `SYS_RESET*` is low, and our 3.3 and 1.8 V stay on in step 1. Step 2 doesn't have that problem. **The audit doesn't accept step 1 until that limit is shown to be met.** Step 2 alone does the job too. Also whether a reset pulls `SHUTDOWN_REQ*` low: `U36` must not take that for a wanted shutdown.
 - **30 s, 3 and 5 min must be longer than a normal start and an update** (coordinator). Neither is measured, so they're set only after bench row 113: at least twice the longest start of 20.
-- **An update is never cut off.** The supervisor announces it first, `U36` then stays quiet for up to 60 min, once. Only with the motors off and a person who started it. The same for the announcement to `U37`. If the head isn't back after that, the steps above start. `U36` must know the announcement for certain: a pattern of its own on pin 97, sent only while the loop is stopped.
+- **An update is never cut off.** The supervisor announces it first, `U36` then stays quiet for up to 60 min, once. **Only while the robot sits or hangs in the support, motors off, on the neck with 48 V good, the pack at 50 % or more** (50 % is my proposal), and started by a person. The same for the announcement to `U37`. If the head isn't back after that, the steps above start. `U36` must know the announcement for certain: a pattern of its own on pin 97, sent only while the loop is stopped.
 - **One line with three meanings is a risk** (audit). `U36` must never take the slow signal, noise at a restart or a stuck line for "test allowed". Tests needed in `tools/latch_model.rs`: one edge every 0.5 s, noise at the start, stuck high and low, any mix. **If a single one fails, the sign of life gets its own wire** and `U36` a chip with more pins.
 - **`HEAD_EN` isn't needed for it.** nerv's 12 s pulse no longer restarts anything, it only puts the head on its cells.
 
@@ -151,8 +151,9 @@ With cells, nerv can't restart the head by cutting its 48 V any more. **`U36`, t
 
 **It works with the Orin and `U36` hung:** neither has a part in it. The pack cuts off, and without the neck nothing else feeds the board.
 
-1. Switch the robot off, or lift the head. **With the neck feeding 48 V the button only switches the pack off, the head stays on.** That belongs on the label under the cover.
-2. Hold the button for 3 s. The pack's lights show it, the head goes dark.
+1. **Body off first,** or lift the head. **With the neck feeding 48 V the button only switches the pack off, the head stays on.** That belongs on the label under the cover.
+2. Hold the button for 3 s, until the pack's light goes out. Let go.
+   - **How people see that it's off:** the light beside the slot is out, the screen is dark, the fan stands still, for 10 s. A dark screen alone proves nothing. *Proposed:* the pack's light has to be visible at the slot, by a light guide or two more wires (hart, skul). If the light is still on or comes back, the body still feeds the head.
 3. Tap it to start again, or put the head on a running robot.
 
 - **Today the button is inside the head** (`SWAP.md`, step 10). **It gets two wires to a small button under the service cover** (hart and skul agree). skul: a short slot, not a round hole like the recovery button, on the other side of USB-C, at least 12 mm away. Under the cover, only with a tool and held for 3 s, so not by accident. 5 to 8 mm behind the skin is fine. Protection against static at the opening.
