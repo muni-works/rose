@@ -1,6 +1,6 @@
 # Panel power supply (on paper, 2026-12-22)
 
-**Decided (coordinator): a finished module in a metal tray.** Next to it a small protection board with crowbar and second limiter. **Its 48 V side is version C** (coordinator, 2026-12-22; nerv agreed the same day), with the switch-off by heat: 38 parts here and a diode on nerv, and `panel_power.loon` shows it. **What follows about a voltage holder is the way there, no longer the design.** The larger version audit had accepted before is in the history (`ec8f045c`). **Source after audit's yes, layout only once rose has fixed the place.**
+**Decided (coordinator): a finished module in a metal tray.** Next to it a small protection board with crowbar and second limiter. **Its 48 V side is version C** (coordinator, 2026-12-22; nerv agreed the same day), with the switch-off by heat: 43 parts here and a diode on nerv, and `panel_power.loon` shows it. **What follows about a voltage holder is the way there, no longer the design.** The larger version audit had accepted before is in the history (`ec8f045c`). **Source after audit's yes, layout only once rose has fixed the place.**
 
 ## What it does
 
@@ -21,7 +21,7 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 |---|---|
 | **nerv, at the tap** | `F4` 0.5 A for at least 100 V DC (part open: the two candidates are slower than audit wants, or their sheet isn't read), `R339` 4.7 ohm, 5 W, flameproof (*proposed by nerv,* instead of 10 ohm) |
 | **Tray: module** | with a one-time thermal fuse on its case |
-| **Tray: protection board** | version C with the switch-off by heat, 38 parts. Source: `panel_power.loon` |
+| **Tray: protection board** | version C with the switch-off by heat, 43 parts. Source: `panel_power.loon` |
 | **Panel's own board** | only a plug for the 5 V |
 
 ## Protection board (decided: version B; audit: yes on paper, pins and lands still to be checked)
@@ -302,8 +302,12 @@ So the worst real load keeps about 18 % at 27.8 V: 0.135 A, against 0.138 with t
 
 **Larger tray: doesn't get there.** For 80 °C at the plastic with 5 K/W to metal it needs about 190 cm² for 15 W and about 540 cm² for 29 W. Today it's 37 cm².
 
-**Switch-off by heat: 5 parts more than C, so 38 here and the diode on nerv, 39 in all.**
-- One P-channel transistor (Diodes DMP10H400SK3, 100 V, DPAK, gate threshold 1 to 3 V; stock not checked, audit still to judge) ahead of everything on this board, with two resistors at its gate. The gate's path to ground runs through **four thermal fuses in series, two in each tray.** If any of them opens, everything behind the transistor is off for good.
+**Switch-off by heat: 43 parts here and the diode on nerv, 44 in all.** That's 10 more than C. Half of it answers audit's points.
+- One P-channel transistor (Diodes DMP10H400SK3, 100 V, DPAK, gate threshold 1 to 3 V; stock not checked) ahead of everything on this board.
+- **Four thermal fuses in series, two in each tray, hold a small second transistor off.** If one opens, that transistor shorts the first one's gate, and everything behind it is off for good.
+- **Why not simply in the gate's path to ground:** the open fuse would then see up to 58 V and is rated 50 V DC (audit). Here it sees about 0.6 V. A zener diode in that path was audit's other way: by hand it works too, with 41 parts, but the transistor would then be held off with only about 0.2 V to spare when hot, and it adds about 0.3 W in the tray.
+- **A wire touching ground also switches off,** so that fault shows itself. Before, it would have stayed hidden.
+- A zener diode holds the gate at 15 V in a surge, 20 are allowed.
 - **Thermal fuse: SCHOTT SM092A,** opens at 89 to 95 °C. The one planned on the module so far (128 °C, in the limiter's gate wire) and its resistor go.
 - **Result: neither tray stays above 95 °C, so the plastic stays at about 80 °C, limit 90.** That no longer depends on the fuse, on K/W to the metal or on rose's 55 °C, only on the air (taken as 55 °C). 
 - **Overshoot, by hand:** the tray heats on until the thermal fuse has caught up. With 28 W in this tray:
@@ -316,7 +320,8 @@ So the worst real load keeps about 18 % at 27.8 V: 0.135 A, against 0.138 with t
 
   The module's tray with 12 W only goes 1 to 2 °C over. So the thermal fuses have to sit close to the parts, bench decides.
 - **Can that trip them in normal use? No.** The overshoot only comes after a fault has already heated the tray to 89 °C. In normal use both trays stay at about 67 °C or less in 55 °C air, 22 °C below the lowest opening temperature.
-- **Insulation needed once open:** 0.16 Mohm at 58 V, for 0.75 V at the hot transistor's gate. The catalog's 0.2 Mohm would do, but its wording is unclear. **SCHOTT's drawing first, then build on it** (no. 60 on Cam's download list).
+- **Insulation needed once open:** 0.1 Mohm at the lowest battery, 0.05 at 57 V, by hand with a gain of 100. The catalog's 0.2 Mohm would do, but its wording is unclear. **SCHOTT's drawing first, then build on it** (no. 60 on Cam's download list).
+- **Hottest healthy tray against the fuse's lasting limit** (55 °C air, blowers failed): this tray about 64 °C, the module's 62 to 65, limit 72. That's 7 °C to spare.
 - A broken wire or a loose thermal fuse switches off.
 
 **The module's tray then needs no metal for its heat.** Touching nothing, it's at 62 to 65 °C in 55 °C air in normal use; its thermal fuse may see 72 for good. With only one thermal fuse it would have needed 10 K/W to metal in case that one sticks, and rose's post gives about 14. The second one costs one part and ends that. So the module can sit away from the neck plate, and the plate's own cut-off isn't needed. Both trays need their screws to the frame anyway, so nerv notices 48 V on them.
@@ -325,7 +330,7 @@ So the worst real load keeps about 18 % at 27.8 V: 0.135 A, against 0.138 with t
 
 | Case | |
 |---|---|
-| **HIDDEN: the P-channel transistor shorted, or a gate wire touching ground,** then a half-shorted part | only the fuse is left, up to 24 to 28 W. Nothing notices it in use. **Service check "heat switch"** in `LAYOUT_NOTES.md`, step by step |
+| **HIDDEN: the P-channel transistor shorted, the small one dead, or the two wires to the module's tray touching each other,** then a half-shorted part | only the fuse is left, up to 24 to 28 W. Nothing notices it in use. **Service check "heat switch"** in `LAYOUT_NOTES.md`, step by step. Enough for audit, because it takes a second fault to heat anything |
 | One thermal fuse stuck closed | not noticed, but covered: each tray has two |
 | Half short ahead of the transistor: plug, cable | only the fuse |
 
@@ -416,7 +421,8 @@ The stop chain doesn't use this 5 V (audit read it in nerv's Loon). Panel, light
 - [ ] multisim: 95 V for 20 us through the holder, its drain-gate capacitance lifts the gate (audit)
 - [ ] Bench, closed tray, holder bridged: 66, 70, 75 and 85 V, each until `F4` opens or the temperature stands still. No flame, no smoke outside, plastic within its limit (audit). **Until then "nothing burns" is not shown**
 - [ ] Bench, first board: 0.21 A at 40 V, case temperature of the holder's transistor
-- [ ] Service list: holder shorted? See `LAYOUT_NOTES.md`
+- [ ] Service list: check "heat switch", see `LAYOUT_NOTES.md`
+- [ ] Bench, closed tray: 30 and 40 W in each possible place, plastic measured (audit)
 - [ ] Bench: limiter bridged, 50 W until the heat link opens. No flame, no smoke outside, plastic within one minute's limit (audit)
 - [ ] Bench: the chip's reference with the enable pin low
 - [ ] rose: place for module and tray; plastic against the hot chest air

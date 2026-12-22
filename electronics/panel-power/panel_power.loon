@@ -37,19 +37,25 @@
 
 
 ;; ==== switch-off by heat: everything on this board and in the module's tray hangs behind Q4 ====
-;; PROPOSED: yes from the coordinator 2026-12-22, audit has not judged it yet.
-;; TF1 and TF2 sit in this tray, TF3 and TF4 in the module's tray, in series on J5's wires. Any of them opens at 89 to 95 C, or its wire breaks: Q4 off for good.
-;; Gate to source: 5.0 V at 27.8 V, 10.5 at 58.1, 17.1 in the 95 V surge (20 allowed).
-;; OPEN: an opened thermal fuse has to keep at least 0.16 Mohm while hot (0.75 V at Q4's gate at 58 V). SCHOTT's drawing has to state it.
-;; A shorted Q4 stays hidden: service check in LAYOUT_NOTES.md, with J5's plug.
+;; PROPOSED: yes from the coordinator; audit said yes to the idea at 5701f796, not to this circuit yet (2026-12-22).
+;; TF1 and TF2 sit in this tray, TF3 and TF4 in the module's tray. The four in series short Q5's base to its emitter. Any of them opens
+;; at 89 to 95 C, or a wire breaks, or a wire touches ground: Q5 turns on and shorts Q4's gate to its source, Q4 off for good.
+;; So an open thermal fuse only sees about 0.6 V, not 58 V (rated 50 V DC). It needs at least 0.1 Mohm once open, at the lowest battery.
+;; Q4 gate to source: 6.0 V at 25.8 V, 13.3 at 57.3, held at 15 V in a surge (20 allowed).
+;; A shorted Q4 or an open Q5 stays hidden: service check in LAYOUT_NOTES.md.
 [part "Q4" "Transistor_FET:Q_PMOS_GDS" "DMP10H400SK3 -100V (switch-off by heat) OPEN" DPAK #["1" "TS_G" "2" "+48V_P" "3" "+48V_IN"]]
-[r "R7" "2.2k 1% (Q4 gate to source)" R0603 "TS_G" "+48V_IN"]
-[r "R16" "10k 1% 1206 0.5W (Q4 gate, 0.23 W at 58 V)" R1206 "TS_G" "TF_1"]
+[r "R7" "100k 1% (Q4 gate to source)" R0603 "TS_G" "+48V_IN"]
+[r "R16" "330k 1% (Q4 gate to ground)" R1206 "TS_G" "GND48"]
+[zener "D1" "15V 5% SOD-123 (Q4 gate to source) OPEN" "+48V_IN" "TS_G"]
+[part "Q5" "Transistor_BJT:Q_PNP_BEC" "BC857C (turns Q4 off) OPEN" "Package_TO_SOT_SMD:SOT-23" #["1" "TS_B" "2" "+48V_IN" "3" "TS_G"]]
+;; R17 and R19 limit the current when a wire of the string touches ground: 0.34 W each at 58 V.
+[r "R17" "10k 1206 0.5W (string from the bus)" R1206 "+48V_IN" "TF_1"]
 [part "TF1" "Device:Fuse" "SCHOTT SM092A (thermal, this tray, 1 of 2) OPEN" WIRES #["1" "TF_1" "2" "TF_2"]]
 [part "TF2" "Device:Fuse" "SCHOTT SM092A (thermal, this tray, 2 of 2) OPEN" WIRES #["1" "TF_2" "2" "TF_3"]]
-;; Three contacts, the middle one empty: fits neither J1 nor J4.
-[part "J5" "Connector_Generic:Conn_01x03" "Molex Nano-Fit 105313-xx03 (to TF3 and TF4 in series, 2 x SCHOTT SM092A in the module's tray) OPEN" "Connector_Molex:Molex_Nano-Fit_105313-xx03_1x03_P2.50mm_Horizontal"
-  #["1" "TF_3" "3" "GND48"]]
+;; Wires soldered here; the plug sits at the far end, in the module's tray, so pulling it also finds two wires touching each other.
+[part "J5" "Connector_Generic:Conn_01x02" "wires to TF3 and TF4 in series, 2 x SCHOTT SM092A in the module's tray OPEN" WIRES #["1" "TF_3" "2" "TF_4"]]
+[r "R18" "3.3M 1% (turns Q5 on)" R1206 "TF_4" "GND48"]
+[r "R19" "10k 1206 0.5W (Q5 base)" R1206 "TF_4" "TS_B"]
 
 
 ;; ==== clamp, for short surges only ====
