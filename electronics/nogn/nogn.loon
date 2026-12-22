@@ -613,9 +613,12 @@
 [c "C894" "100n" "TSENS" "GND"]
 ;; one divider: 0.980 (open sensor) and 0.458 (60 C)
 [r "R888" "4.32k 1%" "TEMP_3V" "TREF_OPEN"]
-[r "R889" "114k 0.1%" "TREF_OPEN" "TREF_HOT"]
+;; R889 and R891 are doubled: one alone open would make the cut read "cool" for good. Now it moves to 82 C or 65 C, and U36 stops the head first.
+[r "R889" "229k 0.1%" "TREF_OPEN" "TREF_HOT"]
+[r "R960" "229k 0.1%" "TREF_OPEN" "TREF_HOT"]
 [r "R890" "100k 0.1%" "TREF_HOT" "GND"]
-[r "R891" "464k 1%" "TSENS" "TSENS_H"]
+[r "R891" "931k 1%" "TSENS" "TSENS_H"]
+[r "R961" "931k 1%" "TSENS" "TSENS_H"]
 [r "R892" "4.75M 1%" "TEMP_OK" "TSENS_H"]   ;; hysteresis, 10 C
 [c "C895" "100p" "TSENS_H" "GND"]
 [part "U28" "Comparator:LM393" "TLV7042DGKR temperature cut" "Package_SO:VSSOP-8_3x3mm_P0.65mm"
@@ -625,13 +628,13 @@
 [part "U33" "Power_Supervisor:TPS3839DBZ" "TLV803ZDBZR 2.25 V, open drain" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "TEMP_OK" "3" "TEMP_3V"]]
 ;; The latch's "run" (SAFETY_LATCH.md): RUN_WAVE has to be a square wave of 0.3 to 1 kHz from LATCH_3V. C911 and D34 pump it into C912, R932 and C913 stop anything over about 10 kHz. RUN_OK reaches about 1.8 V
 ;; and falls within about 0.2 s once the wave stops. A single edge gives 0.35 V at most, too little for Q52 and Q53. Latch chip blank, missing, hung or stuck: off.
-[r "R932" "4.7k" "RUN_WAVE" "RUN_LP"]
-[c "C913" "22n X7R" "RUN_LP" "GND"]
-[c "C911" "22n X7R" "RUN_LP" "RUN_PUMP"]
+[r "R932" "1k" "RUN_WAVE" "RUN_LP"]   ;; stiffer (audit): 5 uA of hot leakage in D34 costs 0.08 V at 500 Hz, was 0.39. Pin PA6 gives up to 2.7 mA
+[c "C913" "100n X7R" "RUN_LP" "GND"]
+[c "C911" "100n X7R" "RUN_LP" "RUN_PUMP"]
 [part "D34" "Diode:BAT54S" "BAT54S" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "RUN_OK" "3" "RUN_PUMP"]]
-[c "C912" "220n X7R" "RUN_OK" "GND"]
-[r "R930" "1M" "RUN_OK" "GND"]
-[r "R933" "1M" "RUN_OK" "GND"]   ;; two, so one open resistor doesn't keep the head on
+[cfp "C912" "1u 16V X7R" C0603 "RUN_OK" "GND"]
+[r "R930" "220k" "RUN_OK" "GND"]
+[r "R933" "220k" "RUN_OK" "GND"]   ;; two, so one open resistor doesn't keep the head on
 [r "R931" "100k" "RUN_WAVE" "GND"]
 ;; Q40 feeds SYS_EN's divider only while TEMP_OK is high and RUN_OK is there.
 [part "Q40" "Transistor_FET:BSS84" "BSS84" "Package_TO_SOT_SMD:SOT-23" #["1" "SYS_PU_G" "2" "SYS_MID" "3" "SYS_PU"]]
@@ -660,12 +663,16 @@
 ;; Programming only through TP1 to TP5. The module gets one line, PA0 to its UART1 receive: it can listen, not send.
 [part "U36" "nxhat:MSPM0L1306DGS20" "MSPM0L1306SDGS20R" "Package_SO:Texas_DGS0020A_TSSOP-20_3x5.1mm_P0.5mm"
   #["1" "L_VBAT" "2" "L_V48" "3" "L_VCORE" "4" "LATCH_TX" "5" "L_NRST" "6" "LATCH_3V" "7" "GND" "8" "TEST_HOT1" "9" "L_FAN" "10" "RUN_WAVE" "11" "LATCH_EN2"
-    "12" "L_VSYS" "13" "L_COOL" "14" "L_BSL" "15" "L_SWDIO" "16" "L_SWCLK" "17" "L_SYSPU" "18" "TEST_HOT2" "19" "L_SDREQ" "20" "L_VMOD"]]
+    "12" "L_VSYS" "13" "L_SYSPU" "14" "L_TS2" "15" "L_SWDIO" "16" "L_SWCLK" "17" "L_TS1" "18" "TEST_HOT2" "19" "L_SDREQ" "20" "L_VMOD"]]
 [c "C914" "100n" "LATCH_3V" "GND"]
 [c "C915" "470n 16V X7R" "L_VCORE" "GND"]
 [r "R934" "47k" "LATCH_3V" "L_NRST"]
 [c "C916" "10n" "L_NRST" "GND"]
-[r "R935" "100k" "L_BSL" "GND"]   ;; low = no bootloader on a programmed chip
+;; Second temperature sensor TH2, read only by U36, at another spot than TH1 (between the module socket and the SSD). Hot = high, open = 0 V, both stop the head.
+;; R935 also holds PA18 low at reset, which keeps a programmed chip out of its bootloader up to about 80 C. In the bootloader the head is off.
+[part "TH2" "Device:Thermistor_NTC" "100k 1%, B25/50 4250K 1%" R0402 #["1" "TEMP_3V" "2" "L_TS2"]]
+[r "R935" "4.7k 1%" "L_TS2" "GND"]
+[c "C921" "100n" "L_TS2" "GND"]
 [r "R942" "10k" "+1V8" "LATCH_TX"]   ;; PA0 is open drain, so nothing feeds an unpowered module
 ;; Analog inputs, each 1M over its lower resistor: 48 V reads 1.66 V at 51.6 V and 3.2 V at 100 V, the others 2.1 V at 12.6 V. The chip measures against its own reference.
 [part "R943" "Device:R" "1M 1%" R0805 #["1" "V48F" "2" "L_V48"]]
@@ -681,10 +688,11 @@
 [r "R950" "200k 1%" "L_VMOD" "GND"]
 [c "C920" "10n" "L_VMOD" "GND"]
 [r "R951" "1M 1%" "SYS_PU" "L_SYSPU"]   ;; start test of Q40 and Q54. No capacitor: it has to be read within 1 ms
-[r "R952" "200k 1%" "L_SYSPU" "GND"]
+[r "R952" "300k 1%" "L_SYSPU" "GND"]   ;; digital input: over 9.4 V reads high for sure, and a start needs 10 V
 [r "R953" "1M 1%" "SHUTDOWN_REQ" "L_SDREQ"]   ;; pulled up to VMOD inside the module, low = request. Counts only while VMOD is good
 [r "R954" "200k 1%" "L_SDREQ" "GND"]
-[r "R955" "100k" "TEMP_OK" "L_COOL"]
+[r "R955" "1M" "TSENS" "L_TS1"]   ;; TH1 as U36 sees it. 1M: a wrongly driven pin moves the cut by under 1 C
+[c "C922" "10n" "L_TS1" "GND"]
 [r "R956" "100k 1%" "FAN_DEAD" "L_FAN"]
 [r "R957" "130k 1%" "L_FAN" "GND"]   ;; 5.25 V gives 2.97 V
 [part "TP1" "Connector:TestPoint" "SWDIO" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "L_SWDIO"]]
@@ -949,7 +957,7 @@
   #["R893" "temperature cut's output level"]
   #["R894" "Q40 off when hot or without supply"] #["R895" "same"] #["R936" "Q54 the same"] #["R937" "same"] #["R939" "same"] #["R940" "same"] #["R941" "Q54 off without the latch chip"]
   #["R943" "48 V as the latch chip reads it"] #["R944" "same"] #["R945" "pack voltage, same"] #["R946" "same"] #["R947" "VSYS_OR, same"] #["R948" "same"] #["R949" "module supply, same"] #["R950" "same"]
-  #["R951" "start test level"] #["R952" "same"] #["R953" "shutdown request level"] #["R954" "same"] #["R956" "fan-stopped level at the latch chip"] #["R957" "same"] #["R934" "latch chip's reset time"] #["C916" "same"]
+  #["TH2" "second temperature limit"] #["R935" "same"] #["R955" "TH1 at the latch chip"] #["R960" "temperature cut, half of R889"] #["R961" "hysteresis, half of R891"] #["R951" "start test level"] #["R952" "same"] #["R953" "shutdown request level"] #["R954" "same"] #["R956" "fan-stopped level at the latch chip"] #["R957" "same"] #["R934" "latch chip's reset time"] #["C916" "same"]
   #["R927" "Q41 off while the temperature chip's supply is too low"] #["R928" "same"]
   #["R896" "fan-turning detector's lowest speed, 750 to 1,200 rpm"] #["C896" "same"] #["R897" "same"] #["C900" "same"] #["R898" "same"] #["R902" "same"]
   #["C906" "fan timer's reset at power-up"] #["R926" "same"]
@@ -1830,6 +1838,11 @@
 [EcadPlace "R958" -153.00 -289.00 0.0]
 [EcadPlace "Q58" -146.00 -289.00 0.0]
 [EcadPlace "R959" -139.00 -289.00 0.0]
+[EcadPlace "R960" -130.00 -289.00 0.0]
+[EcadPlace "R961" -123.00 -289.00 0.0]
+[EcadPlace "TH2" -116.00 -289.00 0.0]
+[EcadPlace "C921" -109.00 -289.00 0.0]
+[EcadPlace "C922" -102.00 -289.00 0.0]
 [EcadPlace "R932" -160.00 -252.00 0.0]
 [EcadPlace "C913" -154.00 -252.00 0.0]
 [EcadPlace "R933" -148.00 -252.00 0.0]

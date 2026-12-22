@@ -83,7 +83,36 @@ The microcontrollers on our other boards don't fit: STM32H723 has CAN but measur
 - **It cuts by itself:** `Q40` and `Q54` in series feed the module switch and the 5 V and 3.3 V converters' enable only while the signal says cool. The latch chip is not needed for that. It hears about it and turns off the rest.
 - **It has its own supply diode, not the latch's.** It draws 40 to 75 µA, which would empty the latch's memory in a few seconds instead.
 - So with both supplies gone it reads "hot". **The latch must ignore "hot" and "fan stopped" until a supply has been back for 0.3 s.** The model caught this: otherwise 50 short dropouts counted as heat stops.
-- Single faults that defeat it: `R889` open, `U28` stuck high. The latch doesn't help there, because it uses the same signal. The module's own overheating request and the software do.
+- **One part failing in the cut [C]:**
+
+| Fault | Reads | Why |
+|---|---|---|
+| `TH1` open or shorted, `R887` open | hot | outside or under the limits |
+| `TEMP_3V` gone | hot | "cool" needs that supply for its high level |
+| `R888`, `R890`, `R893` or `U33`'s supply open; `C894` or `C895` shorted | hot or no change | |
+| `R889` or its twin `R960` open | **not hot:** cuts at about 82 °C | was "cool" for good with one resistor, so it's now two |
+| `R891` or its twin `R961` open | **not hot:** cuts at about 65 °C | the same |
+| `U28` output stuck high, or its supply pin's solder joint open | **cool for good** | the output only pulls down |
+| `R890` shorted | **cool for good** | rare for a resistor |
+| `TH1` drifted or badly placed | **wrong by the drift** | nothing here to compare with |
+
+- **The last five are caught by the latch chip with its own second sensor, next section.** After that come the module's own overheating request and the software.
+
+## Second sensor, in the latch chip
+
+**Coordinator, 2026-12-22.** `TH2` sits between the module socket and the SSD, away from `TH1` by the fan. Only the latch chip reads it. The chip also reads `TH1` through 1 MΩ, so it can check the comparator. Limits are starting points until the bench has compared both places.
+
+| Rule | Limit | Result |
+|---|---|---|
+| `TH2` hot | 65 °C, about ±1 °C for the supply difference | off, latched |
+| `TH1` hot and the module still on for 1 s | 64 °C, about ±2 °C for the pin's leakage. The comparator should have cut by 61.5 °C | off, latched, "sensor fault" |
+| the two differ | over 15 °C for 30 s while running, at once before a start | off or no start, "sensor fault" |
+| either open or shorted | | off |
+| start again | `TH1` under 47 °C and `TH2` under 55 °C | with the usual supply rule |
+
+**No pin was free, so:** `TH2` shares the bootloader pin, whose pull-down is now the sensor's lower resistor. The chip no longer reads `TEMP_OK`. It sees a comparator cut when the module's supply goes, and calls it heat if `TH1` is over 57 °C. **All 20 pins are now used.** Over about 80 °C at `TH2` a reset could start the bootloader, which also means off.
+
+In the model, with the comparator stuck at "cool", the head goes off at 64 to 65 °C, also with `TH2` 10 °C cooler than `TH1`.
 
 ## Fan supply
 
@@ -120,6 +149,8 @@ It runs from +5V and is reset by `C906` at power-up, so it starts from zero when
 **Open:** "the latch starts in run" and "a blank chip means off" have to hold together. The pull resistors say off, and only a correctly programmed, powered chip can drive "run".
 
 ## The rules as a runnable test
+
+**Every input is also tested stuck high and low, from five different moments, over one long sequence** (starts, clean stop, heat, dead fan, empty pack), with the comparator good and stuck. Never over 60 °C with the comparator good, never over 50 s without a fan. **One case is left:** if "pack present" jumps to high and stays there while the head is latched off, the head starts once by itself. Heat and fan protection still work then.
 
 `tools/latch_model.rs` holds the rules, prints the full truth table and tests them. The rules themselves are in `tools/latch_rules.rs`, which the chip's program has to use unchanged. All checks pass. **It tests the rules, not the chip:** pins, clocks, watchdog and brown-out need the bench.
 
@@ -195,18 +226,18 @@ From the makers' sheets, with `C890` at 70 µF real (estimate) from 2.8 V, witho
 | 11 PA11 | `LATCH_EN2` | second switch | `R941` low: off |
 | 8 PA2, 18 PA23 | `TEST_HOT1`, `TEST_HOT2` | make one switch read "hot" | `R958`, `R959` low. High only means off |
 | 2 PA27, 1 PA26, 12 PA16, 20 PA25 | 48 V, pack, `VSYS_OR`, module supply | measured | dividers |
-| 17 PA22 | `SYS_PU` | start test | divider |
+| 13 PA17 | `SYS_PU` | start test | divider |
+| 17 PA22 | `TSENS` | `TH1` | 1 MΩ in series |
 | 19 PA24 | `SHUTDOWN_REQ*` | low = request, only while the module's supply is good | divider |
-| 13 PA17, 9 PA4 | `TEMP_OK`, `FAN_DEAD` | read | 100 kΩ in series, divider |
+| 9 PA4 | `FAN_DEAD` | read | divider |
 | 4 PA0 | `LATCH_TX` | version and state to the module's UART1 | open drain, `R942` to 1.8 V |
 | 5 PA1/NRST | `TP3` | reset | `R934` high, `C916` |
-| 14 PA18 | bootloader request | none | `R935` low |
+| 14 PA18 | `TH2`, and the bootloader request | second sensor | `R935` low |
 | 15, 16 | `TP1`, `TP2` | programming | chip's own pulls |
 | 6, 3 | supply, `VCORE` | `C914` 100 nF with `C890`; `C915` 470 nF | |
 
 - **A blank chip** starts its bootloader. That uses PA0, PA1, PA22 and PA23. None of them can make the wave or drive `LATCH_EN2`.
 - **The module can only listen.** The one line between them ends at a pin the chip only drives. That pin is also the bootloader's data line, but its clock is on `TP3` only.
-- **Pin 13 reading "cool" wrongly** doesn't matter to the cut, which doesn't pass through the chip.
 
 **Watchdog (coordinator's rule: no first edge before it reads back as running).** It runs from its own 32 kHz clock. TI's manual (SLAU847F) has a running bit, `WWDTSTAT.RUN`, and a window:
 
@@ -237,9 +268,9 @@ The chip looks at `SYS_PU` while exactly one thing holds it off. Any voltage mea
 | both on, second reads "hot" | 2 ms | `Q55` |
 
 - **Good parts:** `SYS_PU` stays empty through the whole test, so the module and the pack notice nothing. The start takes 0.8 s longer.
-- **A stuck part:** `SYS_PU` has voltage for 1 to 2 ms. `SYS_EN` rises with about 8.5 ms, so it stays off.
-- **`Q54` or `Q56` stuck:** voltage lasts a few ms by the model, 0.1 to 0.2 s at worst, until `RUN_OK` is empty. The module's supply can come on for that long and go off again. The pack sees one normal switch-on.
-- **What the two still share:** `TEMP_OK` itself. `U28` stuck high or `R889` open defeats both, and the test can't see it. The module's own overheating request and the software are left.
+- **A stuck part:** `SYS_PU` has voltage for 1 to 2 ms. The chip then switches off every way it has, both "hot" pins included. `SYS_EN` needs about 8.5 ms to rise and reaches roughly 0.5 V of 2.3 V, so the converters and the module stay off **[C]**.
+- **This includes `Q54` and `Q56`.** An earlier version let the module's supply come on for up to 0.2 s in that case. So there's no short supply pulse to compare with NVIDIA's sequence, unless two parts fail together.
+- **What the two still share:** `TEMP_OK` itself. The test can't see `U28` stuck high. The second sensor does, once it gets hot.
 - The module's switch (`U24`) stuck on isn't covered by the test. After every stop the chip checks that the module's supply has gone and reports it if not.
 
 ### Run path
@@ -248,10 +279,10 @@ The chip looks at `SYS_PU` while exactly one thing holds it off. Any voltage mea
 
 | Wave from the chip | `RUN_OK` | Head |
 |---|---|---|
-| 300 Hz to 2 kHz | 1.7 to 2.0 V | on |
-| about 20 to 200 Hz, or 3 to 5 kHz | 0.4 to 1.6 V | not defined, may be on or off |
+| 320 to 640 Hz, the watchdog's range | 1.65 to 1.85 V; 1.55 to 1.75 V with 5 µA of hot leakage in `D34` | on |
+| about 20 to 200 Hz, or 3 to 5 kHz | 0.4 to 1.5 V | not defined, may be on or off |
 | 10 kHz and up, or none, or stuck high or low | 0 to 0.15 V | off |
-| wave stops | under 0.6 V after about 0.1 to 0.2 s | off |
+| wave stops | under 0.6 V after about 0.12 s, 0.3 s with `R930` or `R933` open | off |
 
 **One part failing:**
 
@@ -270,7 +301,7 @@ The chip looks at `SYS_PU` while exactly one thing holds it off. Any voltage mea
 
 - A stopped fan: the fan timer cuts by itself, but without the latch the head starts again after about a second, for another 43 s, over and over. The temperature cut limits the heat.
 - A clean shutdown: the module is off, but 5 V and 3.3 V stay on until the pack is empty.
-- An empty pack: `U23` alone now needs 10.3 V to start and stops at 7.15 V. A pack that recovers above 10.3 V without load still repeats.
+- An empty pack: `U23` needs 10.3 V to start and stops at 7.15 V. A cold pack can recover to about 11 V, so voltage alone isn't enough. **hart is changing the pack:** after an empty cut without a charger it switches itself off within 1 s, and only its button or a charger brings it back. Not merged yet. Then the latch's "pack came back" always means a person or a charger, with no counting and no drain.
 - The second hardware cut in a row: no report mode.
 
 None of these can overheat the head as long as the temperature cut works.

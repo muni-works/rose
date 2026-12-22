@@ -9,33 +9,38 @@ const DT: f64 = STEP as f64 / 1000.0; // s
 const FAN_T: f64 = 45.0; // no fan edge for this long = stopped (never under 40 s with tolerance)
 const HOLD: f64 = 13.0; // latch memory without power at 85 C (C890 about 70 uF, 2.8 V to 1.61 V, 6.2 uA)
 
-const NAMES: [&str; 8] = ["V48_OK", "PACK_OK", "HOT", "LOW", "SDREQ_N", "MOD_GOOD", "FAN_DEAD", "VSYS_OK"];
-fn stick(i: &mut In, k: usize, v: bool) { *[&mut i.v48, &mut i.pack, &mut i.hot, &mut i.low, &mut i.sdreq_n, &mut i.good, &mut i.fan_dead, &mut i.vsys][k] = v }
+const NAMES: [&str; 9] = ["V48_OK", "PACK_OK", "HOT", "LOW", "SDREQ_N", "MOD_GOOD", "FAN_DEAD", "VSYS_OK", "SENSOR"];
+fn stick(i: &mut In, k: usize, v: bool) { *[&mut i.v48, &mut i.pack, &mut i.hot, &mut i.low, &mut i.sdreq_n, &mut i.good, &mut i.fan_dead, &mut i.vsys, &mut i.sensor][k] = v }
 
 /// The board around the chip. The temperature cut and the fan timer are separate parts. The timer runs from the module's own
 /// supply, so it can only say "dead" while the module is powered. It tells the chip, which latches, and after 0.2 s also cuts power itself.
 /// `timer: false` is the older design: the timer sat in the chip and only ran while MOD_GOOD was high.
-struct World { v48: bool, pack: bool, temp: f64, vsys_low: bool, fan_ok: bool, want_off: bool,
+struct World { v48: bool, pack: bool, temp: f64, off2: f64, open2: bool, cut_stuck: bool, heat: Heat, absent: [f64; 2], rearm: bool, wrong: u32, hottest: f64, stick_at: f64, vsys_low: bool, fan_ok: bool, want_off: bool,
     chip: Option<Chip>, unpowered: f64, hot: bool, up: f64, on: bool, report: bool, stick: Option<(usize, bool)>, timer: bool, nofan: f64, streak: f64, longest: f64, t: f64, starts: u32, bad: u32 }
 impl World {
-    fn new() -> Self { World { v48: false, pack: false, temp: 35.0, vsys_low: false, fan_ok: true, want_off: false, chip: None, unpowered: 1e9, hot: false,
+    fn new() -> Self { World { v48: false, pack: false, temp: 35.0, off2: 0.0, open2: false, cut_stuck: false, heat: Heat::new(), absent: [0.0; 2], rearm: true, wrong: 0, hottest: 0.0, stick_at: 0.0, vsys_low: false, fan_ok: true, want_off: false, chip: None, unpowered: 1e9, hot: false,
         up: 0.0, on: false, report: false, stick: None, timer: true, nofan: 0.0, streak: 0.0, longest: 0.0, t: 0.0, starts: 0, bad: 0 } }
     fn run(&mut self, secs: f64) -> &mut Self { for _ in 0..(secs / DT).round() as usize { self.tick() } self }
     fn tick(&mut self) {
         self.t += DT; let p = self.v48 || self.pack;
-        if self.temp >= 60.0 { self.hot = true } else if self.temp <= 50.0 { self.hot = false } // 60 C cut, 50 C restart (skul to confirm)
+        if self.temp >= 60.0 { self.hot = true } else if self.temp <= 50.0 { self.hot = false }
+        if self.cut_stuck { self.hot = false } // 60 C cut, 50 C restart (skul to confirm)
         self.unpowered = if p { 0.0 } else { self.unpowered + DT };
         if self.unpowered > HOLD { self.chip = None } else if p && self.chip.is_none() { self.chip = Some(Chip::new()) }
-        let good = self.up > 0.05;
+        let good = self.up > 0.05; // rearm: 48 V or the pack really came back after a second or more without it
+        for (now, was) in [(self.v48, 0), (self.pack, 1)] { if now { if self.absent[was] >= 0.99 { self.rearm = true } self.absent[was] = 0.0 } else { self.absent[was] += DT } }
         let good_pin = match self.stick { Some((5, v)) => v, _ => good };
         self.nofan = if self.fan_ok || !self.on || (!self.timer && !good_pin) { 0.0 } else { self.nofan + DT };
         let dead = self.nofan >= FAN_T;
-        let mut i = In { vsys: p, v48: self.v48, pack: self.pack, hot: self.hot || !p, /* the sensor circuit has no memory: no supply reads as hot */ low: self.vsys_low && !self.v48, good,
+        let th = |t: f64| if p { Some((t * 10.0) as i16) } else { None };
+        let (chip_hot, sensor) = self.heat.step(th(self.temp), if self.open2 { None } else { th(self.temp + self.off2) }, good);
+        let mut i = In { sensor, vsys: p, v48: self.v48, pack: self.pack, hot: chip_hot, /* no supply reads as hot */ low: self.vsys_low && !self.v48, good,
             sdreq_n: !(self.want_off && self.up > 5.0), fan_dead: dead };
-        if let Some((k, v)) = self.stick { stick(&mut i, k, v) }
+        if let (Some((k, v)), true) = (self.stick, self.t > self.stick_at) { stick(&mut i, k, v) }
         let (run, rep) = self.chip.as_mut().map_or((false, false), |c| c.step(i)); self.report = rep;
         let on = run && !self.hot && p && !(self.timer && self.nofan >= FAN_T + 0.2); // the separate cuts
-        if on && !self.on { self.starts += 1 }
+        if on && !self.on { self.starts += 1; if !self.rearm { self.wrong += 1 } self.rearm = false }
+        if on { self.hottest = self.hottest.max(self.temp) }
         self.up = if on { self.up + DT } else { 0.0 }; self.on = on;
         self.streak = if on && !self.fan_ok { self.streak + DT } else { 0.0 }; self.longest = self.longest.max(self.streak);
         if on && self.temp >= 60.0 { self.bad += 1 }
@@ -80,7 +85,7 @@ fn main() {
 
     println!("\n## One input stuck: what the head does\n\ninput = value | starts on 48 V | clean shutdown holds | heat stop | after cooling, 10 min | dead fan");
     let mut unsafe_ = 0;
-    for k in 0..8 { for v in [false, true] {
+    for k in 0..9 { for v in [false, true] {
         let mk = || { let mut w = World::new(); w.stick = Some((k, v)); w.v48 = true; w.run(200.0); w };
         let w = mk(); let a = w.on; unsafe_ += w.bad;
         let mut w = mk(); w.want_off = true; w.run(10.0); w.run(60.0); let b = !w.on;
@@ -93,10 +98,10 @@ fn main() {
     println!("\n## Stopped fan with one input stuck: longest time powered without a fan, over 10 min");
     let fan = |k: usize, v: bool, timer: bool| { let mut w = World::new(); w.timer = timer; w.stick = Some((k, v)); w.v48 = true; w.run(10.0); w.fan_ok = false; w.run(600.0); (w.longest, w.starts) };
     let mut worst: f64 = 0.0;
-    for k in 0..8 { for v in [false, true] { let (l, s) = fan(k, v, true); worst = worst.max(l); println!("{} = {} | {:.0} s | {} starts", NAMES[k], v as u8, l, s) } }
+    for k in 0..9 { for v in [false, true] { let (l, s) = fan(k, v, true); worst = worst.max(l); println!("{} = {} | {:.0} s | {} starts", NAMES[k], v as u8, l, s) } }
     ok("OLD DESIGN: \"supply good\" stuck low hides a stopped fan (must be caught without the separate timer)", fan(5, false, false).0 > 500.0);
     ok("separate timer: \"supply good\" stuck low, fan stopped: off within 50 s and stays off", { let (l, s) = fan(5, false, true); l < 50.0 && s == 1 });
-    ok("no stuck input makes a stopped fan's run repeat", (0..8).all(|k| [false, true].iter().all(|&v| fan(k, v, true).1 <= 1)));
+    ok("no stuck input makes a stopped fan's run repeat", (0..9).all(|k| [false, true].iter().all(|&v| fan(k, v, true).1 <= 1)));
     ok("separate timer: no stuck input leaves it powered more than 50 s at a time without a fan", worst < 50.0);
     println!("\n## Double fault: fan stopped and the timer's signal to the chip stuck low");
     let mut w = World::new(); w.stick = Some((6, false)); w.v48 = true; w.run(10.0); w.fan_ok = false; w.run(600.0);
@@ -109,6 +114,32 @@ fn main() {
     ok("50 short 48 V dropouts without a pack: not taken for a cut", w.on && !w.report);
     let mut w = World::new(); w.v48 = true; w.run(10.0); for _ in 0..2 { w.fan_ok = false; w.run(60.0); w.fan_ok = true; w.v48 = false; w.run(2.0); w.v48 = true; w.run(5.0); }
     ok("two fan stops in a row: report mode", w.on && w.report);
+    println!("\n## Two sensors: comparator stuck at \"cool\"");
+    let hot = |f: &dyn Fn(&mut World)| { let mut w = World::new(); f(&mut w); w.v48 = true; w.run(10.0); let a = w.on; for _ in 0..800 { w.temp = (w.temp + 0.005).min(75.0); w.run(0.05); } for _ in 0..600 { w.temp += 0.05; w.run(0.5); } (a, w.hottest, w.on) };
+    let (a, h, on) = hot(&|w| w.cut_stuck = true); println!("     hottest while on: {:.1} C", h); ok("comparator stuck: the chip stops the head by 65 C", a && !on && h < 65.1);
+    let (a, h, on) = hot(&|w| { w.cut_stuck = true; w.off2 = -10.0 }); ok("the same with TH2 at a spot 10 C cooler: still by 65 C, from TH1", a && !on && h < 65.1);
+    let (a, h, on) = hot(&|w| w.off2 = -14.0); ok("comparator good: cuts first, at 60 C", a && !on && h < 60.1);
+    ok("sensors 20 C apart, or TH2 open: no start", !hot(&|w| w.off2 = -20.0).0 && !hot(&|w| w.open2 = true).0);
+    let mut w = World::new(); w.v48 = true; w.run(10.0); w.off2 = 20.0; w.run(20.0); let a = w.on; w.run(15.0); ok("20 C apart while running: off after 30 s", a && !w.on && w.chip.as_ref().unwrap().why == Why::Sensor);
+    let mut w = World::new(); w.v48 = true; w.run(10.0); w.open2 = true; w.run(1.0); ok("TH2 opens while running: off", !w.on);
+
+    println!("\n## Every input stuck, from five moments on, over one long sequence");
+    // start, clean stop, 48 V cycle, heat, cooling, cycle, dead fan, cycle, change to the pack, empty, rebound, pack off and on
+    let long = |s: Option<(usize, bool)>, at: f64, cut_stuck: bool| { let mut w = World::new(); w.stick = s; w.stick_at = at; w.cut_stuck = cut_stuck; w.v48 = true; w.run(20.0);
+        w.want_off = true; w.run(10.0); w.want_off = false; w.run(60.0); w.v48 = false; w.run(2.0); w.v48 = true; w.run(28.0); // 120 s
+        for _ in 0..60 { w.temp += 0.6; w.run(1.0); } w.temp = 40.0; w.run(120.0); w.v48 = false; w.run(2.0); w.v48 = true; w.run(18.0); // 320 s
+        w.fan_ok = false; w.run(200.0); w.fan_ok = true; w.v48 = false; w.run(2.0); w.v48 = true; w.run(18.0); w.pack = true; w.run(10.0); w.v48 = false; w.run(50.0); // 600 s
+        w.vsys_low = true; w.run(5.0); w.vsys_low = false; w.run(300.0); w.pack = false; w.run(2.0); w.pack = true; w.run(20.0); w };
+    let w = long(None, 0.0, false); ok("nothing stuck: 5 starts, each after a real return of supply", w.starts == 5 && w.wrong == 0 && w.on);
+    let (mut worst_t, mut worst_f, mut bad) = (0.0f64, 0.0f64, vec![]);
+    for k in 0..9 { for v in [false, true] { for at in [0.0, 25.0, 200.0, 400.0, 700.0] { for cs in [false, true] { let w = long(Some((k, v)), at, cs);
+        worst_f = worst_f.max(w.longest); worst_t = worst_t.max(if cs { 0.0 } else { w.hottest });
+        if w.wrong > 0 { bad.push(format!("{} = {} from {} s{}: {} start without a supply coming back", NAMES[k], v as u8, at, if cs { ", comparator stuck" } else { "" }, w.wrong)) }
+        if cs && w.hottest > 65.7 { bad.push(format!("{} = {} from {} s, comparator stuck too: {:.0} C", NAMES[k], v as u8, at, w.hottest)) } } } } }
+    for b in &bad { println!("     {}", b) }
+    println!("     hottest {:.1} C, longest without a fan {:.0} s", worst_t, worst_f);
+    ok("one input stuck: never on over 60.1 C, never over 50 s without a fan", worst_t < 60.6 && worst_f < 50.0);
+
     println!("\n## Report mode: running and leaving it");
     let rep = |stick: Option<(usize, bool)>| { let mut w = World::new(); w.stick = stick; w.v48 = true; w.run(10.0); for _ in 0..2 { w.temp = 61.0; w.run(1.0); w.temp = 40.0; w.v48 = false; w.run(2.0); w.v48 = true; w.run(5.0); } w };
     let mut w = rep(None); w.run(600.0); ok("the module runs in report mode for as long as it needs", w.on && w.report);
@@ -141,7 +172,7 @@ fn main() {
         (s.at, most, edge) };
     let (a, p, e) = start([false; 6], 0, true); ok("all good: starts, SYS_PU empty throughout the test", a == Start::On && p == 0 && e.unwrap() >= 500);
     for (k, n) in ["Q40", "Q41", "Q52", "Q54", "Q55", "Q56"].iter().enumerate() { let mut x = [false; 6]; x[k] = true; let (a, p, _) = start(x, 0, true);
-        ok(&format!("{} stuck on: refuses, SYS_PU up for {} ms", n, p), a == Start::Fault && p <= if k == 3 || k == 5 { 250 } else { 2 }) } // Q54 and Q56: until RUN_OK is empty
+        ok(&format!("{} stuck on: refuses, SYS_PU up for {} ms", n, p), a == Start::Fault && p <= 2) }
     ok("any combination stuck on: refuses", (1..64).all(|b| { let mut x = [false; 6]; for k in 0..6 { x[k] = b >> k & 1 == 1 } start(x, 0, true).0 == Start::Fault }));
     ok("Q57 and Q58 don't pull: refuses", start([false; 6], 0, false).0 == Start::Fault);
     ok("no edge before the watchdog reads back as running", start([false; 6], 700, true).2.unwrap() >= 1200);

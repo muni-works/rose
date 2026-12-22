@@ -6,11 +6,11 @@ pub const ABSENT: u32 = 1000; // a supply must be gone this long before its retu
 pub const SETTLE: u32 = 300; // ignore "hot" and "fan stopped" this soon after the input supply came back
 
 #[derive(Clone, Copy, Default, Debug)]
-pub struct In { pub v48: bool, pub pack: bool, pub vsys: bool, pub hot: bool, pub low: bool, pub sdreq_n: bool, pub good: bool, pub fan_dead: bool }
+pub struct In { pub v48: bool, pub pack: bool, pub vsys: bool, pub hot: bool, pub low: bool, pub sdreq_n: bool, pub good: bool, pub fan_dead: bool, pub sensor: bool }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Why { None, Request, Heat, Fan, Empty, Cut, Memory, Switch }
-const WHY: [Why; 8] = [Why::None, Why::Request, Why::Heat, Why::Fan, Why::Empty, Why::Cut, Why::Memory, Why::Switch];
+pub enum Why { None, Request, Heat, Fan, Empty, Cut, Memory, Switch, Sensor }
+const WHY: [Why; 9] = [Why::None, Why::Request, Why::Heat, Why::Fan, Why::Empty, Why::Cut, Why::Memory, Why::Switch, Why::Sensor];
 
 /// `cuts` counts hardware cuts in a row: heat, fan, or the module's supply lost while RUN is on and a supply is there.
 pub struct Chip { off: bool, pub why: Why, ran: bool, was_good: bool, steady: u32, cuts: u8, gone48: u32, gonep: u32, armed: bool }
@@ -27,8 +27,8 @@ impl Chip {
     /// Good memory is used. Bad memory after a power loss is a fresh start. Bad memory after anything else means latched off.
     pub fn boot(m: [u32; 2], lost_power: bool) -> Self {
         let mut c = Self::new(); let w = m[0];
-        if w == !m[1] && w & 0xFFFF_FF00 == MARK && w >> 3 & 3 < 3 {
-            c.off = w & 1 != 0; c.ran = w & 2 != 0; c.armed = w & 4 != 0; c.cuts = (w >> 3 & 3) as u8; c.why = WHY[(w >> 5 & 7) as usize];
+        if w == !m[1] && w & 0xFFFF_FE00 == MARK && w >> 3 & 3 < 3 && w >> 5 & 15 < 9 {
+            c.off = w & 1 != 0; c.ran = w & 2 != 0; c.armed = w & 4 != 0; c.cuts = (w >> 3 & 3) as u8; c.why = WHY[(w >> 5 & 15) as usize];
             // reset while the head was running: the power went with it, so it counts as a hardware cut
             if !c.off && c.ran && !lost_power { c.stop(Why::Cut) }
         } else if !lost_power { c.off = true; c.why = Why::Memory }
@@ -38,13 +38,13 @@ impl Chip {
     pub fn switch_fault(&mut self) { self.stop(Why::Switch) }
 
     fn stop(&mut self, w: Why) {
-        if matches!(w, Why::Heat | Why::Fan | Why::Cut | Why::Switch) { self.cuts = (self.cuts + 1).min(2) }
+        if matches!(w, Why::Heat | Why::Fan | Why::Cut | Why::Switch | Why::Sensor) { self.cuts = (self.cuts + 1).min(2) }
         if w == Why::Request && self.cuts < 2 { self.cuts = 0 }
         self.off = true; self.why = w; self.armed = false; }
 
-    /// Priority of causes: heat, empty, fan, request.
+    /// Priority of causes: heat, sensor, empty, fan, request.
     pub fn cause(i: &In) -> Why {
-        if i.hot { Why::Heat } else if i.low { Why::Empty } else if i.fan_dead { Why::Fan } else if i.good && !i.sdreq_n { Why::Request } else { Why::None } }
+        if i.hot { Why::Heat } else if i.sensor { Why::Sensor } else if i.low { Why::Empty } else if i.fan_dead { Why::Fan } else if i.good && !i.sdreq_n { Why::Request } else { Why::None } }
 
     /// Returns (RUN, REPORT). There is no input from the main computer that clears anything.
     pub fn step(&mut self, i: In) -> (bool, bool) {
@@ -56,14 +56,36 @@ impl Chip {
         if backp { self.cuts = 0 } // a person pressed the pack's button
         if self.off {
             if back48 || backp { self.armed = true } // remembered until it is cool and charged enough
-            if self.armed && !i.hot && !i.low { self.off = false; self.armed = false; self.ran = false; self.why = Why::None }
+            if self.armed && !i.hot && !i.sensor && !i.low { self.off = false; self.armed = false; self.ran = false; self.why = Why::None }
         } else if self.ran {
-            let mut c = if self.steady < SETTLE && (i.hot || i.fan_dead) { Why::None } else { Self::cause(&i) }; // no supply also reads as hot
+            let mut c = if self.steady < SETTLE && (i.hot || i.fan_dead || i.sensor) { Why::None } else { Self::cause(&i) }; // no supply also reads as hot
             if c == Why::None && lost && self.steady >= SETTLE { c = Why::Cut } // a separate cut or a supply fault acted
             if c != Why::None { self.stop(c) }
         }
-        let run = !self.off && !i.hot && !i.low; // before the first start hot or low only waits
+        let run = !self.off && !i.hot && !i.sensor && !i.low; // before the first start hot or low only waits
         self.ran |= run; (run, self.cuts >= 2)
+    }
+}
+
+/// Two sensors, in 0.1 C. TH1 is also the comparator's (cut at 58.7 to 61.5 C), TH2 is this chip's own. None = open, shorted or no supply.
+/// The limits and the difference are starting points until the bench has compared both places.
+pub const T1_MAX: i16 = 640; // over the comparator's highest limit: it should have cut by now
+pub const T2_MAX: i16 = 650;
+pub const T1_AFTER_CUT: i16 = 570; // supply gone and this warm = the comparator cut
+pub const T1_OK: i16 = 470; // under the comparator's lowest release
+pub const T2_OK: i16 = 550;
+pub const APART: i16 = 150;
+pub struct Heat { hot: bool, apart: u32, late: u32 }
+impl Heat {
+    pub fn new() -> Self { Heat { hot: true, apart: 0, late: 0 } }
+    /// `powered`: the module's supply is good. Returns (hot, sensor fault).
+    pub fn step(&mut self, t1: Option<i16>, t2: Option<i16>, powered: bool) -> (bool, bool) {
+        let (Some(a), Some(b)) = (t1, t2) else { *self = Self::new(); return (true, false) };
+        if b >= T2_MAX || (!powered && a >= T1_AFTER_CUT) { self.hot = true } else if a < T1_OK && b < T2_OK { self.hot = false }
+        self.apart = if (a - b).abs() > APART { (self.apart + STEP).min(30_000) } else { 0 };
+        self.late = if powered && a >= T1_MAX { (self.late + STEP).min(1000) } else { 0 };
+        // before a start any large difference counts at once, while running only after 30 s
+        (self.hot, self.late >= 1000 || self.apart >= 30_000 || (!powered && self.apart > 0))
     }
 }
 
@@ -72,6 +94,8 @@ impl Chip {
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Out { pub wave: bool, pub en2: bool, pub hot1: bool, pub hot2: bool }
 pub const OFF: Out = Out { wave: false, en2: false, hot1: false, hot2: false };
+/// Every way off at once, for a second: a stuck part in one chain can't keep SYS_PU up until RUN_OK is empty. Then released, to spare C890.
+const KILL: Out = Out { hot1: true, hot2: true, ..OFF };
 
 /// Start test of the two switches in series (Q40, Q54), each step with one thing holding SYS_PU off. Voltage on SYS_PU = that thing doesn't open.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -91,11 +115,13 @@ pub struct Starter { pub at: Start, n: usize, t: u32 }
 impl Starter {
     pub fn new() -> Self { Starter { at: Start::Quiet, n: 0, t: 0 } }
     pub fn ms(&mut self, run: bool, watchdog: bool, sys_pu: bool) -> Out {
-        if self.at == Start::Fault { return OFF }
-        if !run || !watchdog { *self = Self::new(); return OFF }
+        if self.at == Start::Fault { self.t += 1; return if self.t < 1000 { KILL } else { self.t = 1000; OFF } }
+        if !run && self.at != Start::Quiet { *self = Self::new(); return KILL }
+        if !run { self.t = 0; return OFF }
+        if !watchdog { *self = Self::new(); return OFF }
         if self.at == Start::On { return Out { wave: true, en2: true, ..OFF } }
         // the first Quiet ms may still see the voltage of a normal run that just ended
-        if sys_pu && !(self.at == Start::Quiet && self.t < SEQ[0].1 - 1) { self.at = Start::Fault; return OFF }
+        if sys_pu && !(self.at == Start::Quiet && self.t < SEQ[0].1 - 1) { self.at = Start::Fault; self.t = 0; return KILL }
         self.t += 1;
         if self.t > SEQ[self.n].1 { self.n += 1; self.t = 1; self.at = if self.n < SEQ.len() { SEQ[self.n].0 } else { Start::On } }
         if self.at == Start::On { Out { wave: true, en2: true, ..OFF } } else { SEQ[self.n].2 }
