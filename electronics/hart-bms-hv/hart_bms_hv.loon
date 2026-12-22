@@ -193,7 +193,7 @@
 ;; Feedback lost: U7 would push +5V_RAW up without a short. Above about 7.5 V D41 turns Q37 on, which switches U7 off.
 [rfp "R144" "1M" R0805 "BUCK_ENS" "BUCK_EN"]
 ;; Storage: U7 only runs while the AFE is awake. Its 1.8 V turns Q50 on, that Q49. The AFE wakes from the cells alone (button, charger), without any 5 V.
-;; Takes about 2 uA from REG18, which TI means for internal use only.
+;; Takes up to 2.6 uA from REG18, which TI means for internal use only. LAYOUT: R193 right at U1 pin 24 (audit).
 [part "Q49" "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (switches U7 on)" "Package_TO_SOT_SMD:SOT-23" #["1" "BUCK_PB" "2" "BUCK_VIN" "3" "BUCK_ENS"]]
 [r "R191" "470k" "BUCK_VIN" "BUCK_PB"]
 [rfp "R192" "4.7M" R0805 "BUCK_PB" "BUCK_PD"]
@@ -493,7 +493,7 @@
 ;; OVL_FB (same voltage) around the net on both sides, no pack voltage beside it, not under the coating.
 [r "R164" "1.5M 1%" "TRIP_OUT" "OVL_MID"]
 [r "R166" "1.5M 1%" "OVL_MID" "OVL_AVG"]
-[cfp "C103" "1u 63V PPS film 10% WIMA SMDIC04100TB00K" "hart_bms_hv:WIMA_SMD-PPS_2824" "OVL_AVG" "B_NEG"]
+[cfp "C103" "1u 63V PPS film 10% WIMA SMDIC04100TB00K, by hand after reflow (210 C inside at most)" "hart_bms_hv:WIMA_SMD-PPS_2824" "OVL_AVG" "B_NEG"]
 [part "U13" "Amplifier_Operational:OPA333xxDBV" "OPA333AIDBVR (overload stop)" "Package_TO_SOT_SMD:SOT-23-5"
   #["1" "OVL_IN" "2" "B_NEG" "3" "OVL_AVG" "4" "OVL_FB" "5" "+5V"]]
 [r "R167" "2.10k 0.1%" "OVL_IN" "OVL_FB"]
@@ -524,19 +524,19 @@
 [r "R156" "4.7k" "SUP_TEST" "B_NEG"]
 [part "D45" "Device:D" "1N4148WS 75V 0.15A" D323 #["2" "SUP_TEST" "1" "SUP_TD"]]
 [r "R157" "10k" "SUP_TD" "SUP_OVB"]
-;; ---- Heartbeat (Coordinator, 2026-12-22): both FET banks off 20 to 24 s after the processor's last sign, 1.4 to 2.9 s while the pack charges. NOT SIMULATED.
-;; U14 ticks every 1.41 s, U15 counts the ticks, every edge on HEARTBEAT clears U15. At 16 Q43 pulls SUP_H down, and D47 holds the clock, so it stays there
-;; until the processor is back. 15 to 16 ticks x 1.41 s x 0.96 to 1.04 = 20.3 to 23.5 s, every tolerance added up (TI SNAS651A eq. 1 and p. 5).
+;; ---- Heartbeat (Coordinator, 2026-12-22): both FET banks off 20 to 24 s after the processor's last sign, 1.4 to 3.0 s while the pack charges. NOT SIMULATED.
+;; U14 ticks every 1.42 s, U15 counts the ticks, every rising edge on HEARTBEAT clears U15. At 16 Q43 pulls SUP_H down, and U18 holds the clock, so it stays there
+;; until the processor is back. 15 to 16 ticks x 1.416 s x 0.96 to 1.04 = 20.4 to 23.6 s, tolerances added up (TI SNAS651A eq. 1 and p. 5).
 ;; HCT, not HC: its inputs take 2.0 V as high, and the edges come from 3.3 V.
-;; U14's DONE hangs on its own WAKE, 12 us late. Without an answer it would put 0.32 s into each tick.
-[part "U14" "Timer:TPL5010" "TPL5010DDCR (heartbeat clock)" "Package_TO_SOT_SMD:TSOT-23-6" #["1" "+5V" "2" "B_NEG" "3" "HB_RX" "4" "HB_DONE" "5" "HB_WAKE"]]
-[r "R169" "6.04k 0.1%" "HB_RX" "HB_RX2"]
-[r "R170" "40.2 1%" "HB_RX2" "B_NEG"]
+;; U14 never gets a DONE, so it pulls RSTn low for 0.32 s and starts again, for good: 1.096 s (R169) + 0.32 s from falling edge to falling edge. WAKE would only come after
+;; a DONE (SNAS651A 8.3.1, audit). TI gives no limits for the 0.32 s: bench. TRY U14 ON A BREADBOARD BEFORE THE RE-ROUTE.
+[part "U14" "Timer:TPL5010" "TPL5010DDCR (heartbeat clock)" "Package_TO_SOT_SMD:TSOT-23-6" #["1" "+5V" "2" "B_NEG" "3" "HB_RX" "4" "B_NEG" "6" "HB_TICK"]]
+[r "R169" "5.49k 0.1%" "HB_RX" "B_NEG"]
 [c "C105" "100n 16V" "+5V" "B_NEG"]
-[r "R171" "10k" "HB_WAKE" "HB_DONE"]
-[c "C106" "1n 50V C0G" "HB_DONE" "B_NEG"]
-[r "R172" "10k" "HB_WAKE" "HB_CLK"]
-[part "D47" "Device:D_Schottky" "BAT54HT1G (holds the count)" D323 #["2" "HB_OFF" "1" "HB_CLK"]]
+[r "R171" "100k" "+5V" "HB_TICK"]
+;; U18 is an OR: C low passes B on, C high passes A, and A is on +5V. Its Schmitt inputs take the slow edge of R171, U15 wants under 500 ns.
+[part "U18" "74xGxx:74LVC1G97" "SN74LVC1G97DBVR (clock, held at 16)" "Package_TO_SOT_SMD:SOT-23-6" #["1" "HB_TICK" "2" "B_NEG" "3" "+5V" "4" "HB_CLK" "5" "+5V" "6" "HB_OFF"]]
+[c "C115" "100n 16V" "+5V" "B_NEG"]
 [part "U15" "4xxx:4040" "CD74HCT4040M96 (heartbeat counter)" "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm"
   #["16" "+5V" "8" "B_NEG" "10" "HB_CLK" "11" "HB_CLR" "9" "HB_C1" "7" "HB_C2" "3" "HB_OFF"]]
 [c "C107" "100n 16V" "+5V" "B_NEG"]
@@ -865,7 +865,7 @@
   #["R144" "5 V converter off when its feedback is lost"] #["R145" "same"] #["R146" "same"]
   #["R147" "FETs off without 5 V"] #["R148" "same"] #["R149" "same: at which voltage"] #["R150" "same"] #["C98" "same: how long it stays off"] #["R160" "FETs off under 4.1 V on the 5 V"] #["R161" "same"] #["R162" "test of the 5 V monitor"] #["R164" "slow overload stop: averaging time"] #["R166" "same"] #["C103" "same"] #["R167" "same: level, 33 A"] #["R168" "same"] #["R165" "same: solder bridge"] #["R151" "same, charge FETs"]
   #["R152" "FETs off when the 5 V is too high"] #["R153" "same"] #["R154" "cut-off's start-up test finds R138 open"]
-  #["R169" "heartbeat: 1.41 s tick"] #["R170" "same"] #["C106" "same: no gap in the ticks"] #["C108" "heartbeat: a stuck pin clears nothing"] #["C109" "same"]
+  #["R169" "heartbeat: 1.42 s tick"] #["C108" "heartbeat: a stuck pin clears nothing"] #["C109" "same"]
   #["R178" "heartbeat while charging: from 2 A"] #["R179" "same"] #["R180" "same: averaging"] #["C110" "same"]
   #["R182" "FETs off under 2.95 V on the 3.3 V"] #["R183" "same"] #["R184" "test of the 3.3 V watch"]
   #["R187" "5 V watch armed while the gates are driven"] #["R188" "same"] #["R190" "same"] #["R189" "same"] #["C113" "same: not when the cells are joined"]

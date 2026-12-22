@@ -2,7 +2,7 @@
 
 2026-12-22, by hart. **Do not order, do not build. Nothing is routed, simulated or measured.** It only answers whether the parts have room, before rose builds a chest around it.
 
-**Out of date since the evening of 2026-12-22:** the 33 A stop, the heartbeat, the 3.3 V watch and the storage change add 59 parts to the drawing. One of them, `C103`, is 5 mm high and doesn't fit under the 4.1 mm of the front. It has to be placed again; the figures below are without them.
+**Out of date since the evening of 2026-12-22:** the 33 A stop, the heartbeat, the 3.3 V watch and the storage change add 57 parts to the drawing. One of them, `C103`, is 5 mm high and doesn't fit under the 4.1 mm of the front. It has to be placed again; the figures below are without them.
 
 **Result: they do.** All 358 parts of the mini's version fit on 80 × 74 mm with parts on both sides. Front 61 % full, back 27 %. KiCad 10.0.9 finds no overlapping parts, no shorts, and no pads of two parts closer than 0.5 mm where the 48 V rule asks for it. **Third version, same day** (cells' plus lead moved, turn-off transistors at the gates). The second one had soldered leads instead of the M5 lugs, which are too tall, and three spots corrected by hand.
 
