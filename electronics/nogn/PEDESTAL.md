@@ -225,13 +225,45 @@ A head without a store is dark, so it can't say anything before it has power. **
 ### Desk base: protection that survives any one fault
 
 - **Certified supply first:** by the standard it should stay at 60 V or less with one fault inside. **Not checked** for a real one.
-- **For each output two electronic fuses in series, of two kinds** (audit: two TPS2660 aren't enough, one over-voltage kills both). First, towards the supply, one for 100 V: LM5069 with a 100 V FET, as on the head, off above about 56 V. Behind it the TPS2660, 60 V in use, 62 V limit **[D]**. **More than 62 V from the supply then stops at the first and never reaches the second.** TI allows 0.1 Ω at most for its shunt (audit). One dead: the other still switches. Not worked out, how fast the first has to be is open.
+- **For each output two electronic fuses in series, of two kinds** (audit: two TPS2660 aren't enough, one over-voltage kills both). First, towards the supply, one for 100 V: LM5069 with a 100 V FET, as on the head, off above about 56 V. Behind it the TPS2660, 60 V in use, 62 V limit **[D]**. **More than 62 V from the supply then stops at the first and never reaches the second.** TI allows 0.1 Ω at most for its shunt (audit). One dead: the other still switches.
 - **Limits:** head about 1.5 A, so 72 W. At a steady 48 V the limit can sit close, much closer than on the robot. Motors about 1.2 A. **So the 40 W mode doesn't go together with charging there.**
 - **Both are allowed only by hardware:** seats good, "ok" pattern, lock not set. A small chip may only test and light the lamp, it can't switch anything on by itself.
 - **At every start each fuse is opened once alone:** if the voltage behind it stays, it's broken, no power.
 - **Lock:** set by `SEAT1` low (gas), `SEAT2` low over 20 ms (stuck `Q44`) or a fuse that tripped. Set after every power-up of the base. Only the button clears it.
 - **Energy from braking neck motors:** Cam has picked two slim 24 V motors with their drivers in the neck (2026-12-22). A converter makes the 24 V there. **If it can't feed back, nothing reaches the base,** and the energy has to stay in the neck board. That's a requirement for that board, gryp's figures come.
 - **Not solved:** what the real supply does with a fault inside still has to be shown (audit).
+
+**The chain, second look (2026-12-22, by hand, for the audit).** Board 80 x 30 mm, 12 high (skul).
+
+| | First fuse, towards the supply | Second fuse, towards the chuk |
+|---|---|---|
+| Type | LM5069, 100 V, with a 100 V FET | TPS26600, 62 V |
+| Off above | 54 V set, 51.6 to 56.6 V with tolerance | 54 V set, 53 to 55.6 V. TI allows 55 V as the highest setting |
+| Current, head | 1.7 A, 32 mΩ | 1.5 A |
+| Current, motors | 1.4 A, 39 mΩ | 1.2 A |
+| Allowed by | **the "ok" pulses themselves,** through a pump like the one for `RUN_OK`. They set a latch that holds as long as both seats are good | **a small chip** that checks the rate of the pulses and has to send a wave itself |
+
+A supply gives 48 V within 5 %, so 50.4 V at most: 1.2 V away from the first trip.
+
+**Speed:** the first fuse needs roughly 50 µs to open **[C]**. In that time the supply may rise by 5.4 V before the second fuse's 62 V are reached, so by less than 0.1 V/µs. A supply that loses its regulation charges its own capacitors with some 10 A, so 0.01 to 0.1 V/µs **[E]**. **Close at the fast end:** a clamp behind the first fuse, or 100 µF more there, goes into multisim's list.
+
+| One fault | What happens | Found |
+|---|---|---|
+| supply gives too much | first fuse opens, second never sees over 62 V | at once |
+| first fuse shorted | second still limits current and voltage up to 62 V | start test |
+| second fuse shorted | first limits | start test |
+| chip hung or its pin stuck | no wave, second fuse off | at once |
+| pump or latch stuck "on" | second fuse still waits for the chip | start test: chip silent, voltage behind the first fuse has to be zero |
+| `SEAT1` wire broken | 3.3 V, outside the window, both off | at once |
+| `SEAT1` shorted to ground | gas: both off, locked | at once |
+| `SEAT2` stuck at a level | no pulses, no 48 V | at once |
+| seat check stuck at "good" | **the contacts stay live when the head is lifted** | **so it has to be there twice,** once for each fuse, and each is tested at start by pulling a seat wire aside |
+| button stuck | clears the lock again and again | the lock only takes a press after it has seen the button released |
+| 24 V source shorted to 48 V | through its resistors 40 mA at most, a locked head's `Q44` stays open | start test |
+
+**Two faults, not covered:** first fuse dead and a supply over 62 V. By the audit's rule that's allowed only if the first is found at the next start, which the test does.
+
+**The common point left is the 3.3 V supply** for chip, windows and latch: too low, everything is off; too high could take both paths along. So the pump path gets its own small regulator.
 
 ## A supply lead for swapping, instead of a store
 
