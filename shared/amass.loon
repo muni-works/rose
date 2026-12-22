@@ -19,11 +19,16 @@
 ;
 ; SOURCE   Amass product sheets and photos from LCSC, by part number, read 2026-12-22.
 ;            XT30PW(2+2)-M.G.B  C19268030  sheet p.3, photos    XT30(2+2)PB-M.G.B  C19268029  sheet p.3 "Top View"
-;            XT90PW(2+2)-M.G.Y  C3040694   sheet p.3, photos    XT60PW-M           C98732     sheet p.2, photo
-;            XT30PW-M           C431092    sheet p.3            KiCad 10.0.9 Connector_AMASS: XT30PW-M, XT60PW-M, XT90PW-M
+;            XT90PW(2+2)-M.G.Y  C3040694   sheet p.3, photos    XT60PW-M30.G.Y.T   C98732     sheet p.2, photo
+;            XT30PW-M30.G.Y     C431092    sheet p.3            KiCad 10.0.9 Connector_AMASS: XT30PW-M, XT60PW-M, XT90PW-M
 ;          How + was read: moulded marks on XT90PW(2+2) and XT60PW; the bevelled end is - on the XT30s.
 ;
-; CHECKED  Read by the loon-sot worker, 2026-12-22. nerv separately read the XT90PW(2+2) sheet and agrees on + and -.
+; CHECKED  Read by the loon-sot worker, checked by hart against the same sheets, 2026-12-22: no + or - and no position wrong.
+;          nerv separately read the XT90PW(2+2) sheet and agrees on + and -.
+;          WEAKEST, meter these first:
+;            + and - on both XT30(2+2) parts: read from the shell shape. Neither part is marked on the drawing or photos.
+;            which signal contact is the upper one on right-angle parts: read from how the tails bend. The sheets don't say.
+;          NOT CHECKED by hart: the CAN order (no RobStride manual to hand) and the AS150U-F line.
 ;          NOBODY HAS PUT A METER ON A REAL PART. Do that, on a mated pair, before ordering a board or building a cable.
 
 ; ------------------------------------------------------------------ contacts --
@@ -70,6 +75,7 @@
   #["+" plus "-" minus]]]
 
 ; Until a board has those: KiCad's own two-contact footprints (XT30PW-M, XT60PW-M, XT90PW-M) number the pads 1 = -, 2 = +.
+; Its XT60PW-M drills 2.7 mm. Amass asks for 2.9 (+0.1/0): enlarge the holes to 2.9 or the part may not go in.
 [pub let kicad-contacts-2 [fn [plus minus]
   #["1" minus "2" plus]]]
 
