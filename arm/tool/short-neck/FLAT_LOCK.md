@@ -41,11 +41,20 @@
 ## Bearing: a second one instead of a backup edge
 - **A backup edge under the bearing would come too late:** the balls are overloaded before a gap of 0.2 mm closes. It would also cost 2 mm of height.
 - **Better: a slide ring at the upper end of the motor's sleeve,** 1 mm thick, about 37 mm above the ball bearing. The two share the tilting, and it costs no height.
-- By hand the ball bearing then gets about 3,000 N of about 4,500, **factor 1.5 instead of 1.3, still with a guessed ball size.** The slide ring gets about 12 MPa. If the ball bearing gives way, slide ring and seat still hold the neck roughly in place, but not against being pulled off. That needs an edge of its own, not placed yet.
+- By hand the ball bearing then gets about 3,000 N, the slide ring about 12 MPa. **The 50 x 62 x 6 bearing in the sketch isn't enough:**
+
+| Bearing | Static rating, from sellers' pages | Alone | With slide ring |
+|---|---:|---:|---:|
+| 50 x 62 x 6 (6710) | [2.7 kN](https://loyal.sg/product/s10246/988-61710-2RS.html) | 0.8 | 0.9 |
+| **50 x 65 x 7 (61810-2RS1)** | [6.8 kN](https://uk.rs-online.com/web/p/ball-bearings/2076972) | 2.1 | **2.3** |
+
+- **So 50 x 65 x 7.** It still fits within r 35 and needs 1 mm more height. If the lock sits 1 mm deeper, 39.5 mm on the robot, the neck stays as high as planned. The sketch still shows the smaller one, the section was repeated with the larger one and stays clear.
+- Another version of that bearing (2RZ) is listed with only 4.15 kN. The maker's own sheet has to settle it.
+- If the ball bearing gives way, slide ring and seat still hold the neck roughly in place, but not against being pulled off. That needs an edge of its own, not placed yet.
 - **The motor's shaft may only turn the neck, not hold it.** So it needs a joint with some play. Otherwise its own bearing takes the fall first.
 
 ## Not solved
 - **The two switches that feel the neck (hart):** the lugs' gaps are only 3 mm wide now, the old switches don't fit there.
 - The bolt with its coil, beside the lock in the disc.
 - An edge against pulling off, see above.
-- Real ball size and rating of a 50 x 62 x 6 bearing, from a maker's sheet.
+- **rose is reworking the neck plate, so the 40 mm of depth may shrink.** Nothing finer gets drawn until that's settled.
