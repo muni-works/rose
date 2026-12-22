@@ -207,14 +207,14 @@ About 102 mm might work with lugs only half as tall. The rings' ends would then 
   - At 30° the cage gets up to about 790 MPa, at 45° about 1,500, and then it bends for good.
   - The rings practically don't touch the rim: they reach 46.8 at rest and less under load, the rim is at 46.85 or more.
   - Until the bench has shown it, the risk of a jam counts as open.
-- **Two lugs on the chest and two on the bracket's disc.** The chest's are exactly opposite, at 50 and 230° (0 = down, + = forward). The disc's are 226.8° apart and further in, so they pass each other. Up to about 1,300 N at one of them at a time, 1,600 with one ring broken.
+- **Two lugs on the chest and two on the bracket's disc.** The chest's are at 50 and 241° (0 = down, + = forward). The upper one moved down by 11°, so the plate's corner stays under the skin, and one of the disc's lugs moved with it. The disc's are 215.8° apart and further in, so they pass each other. Up to about 1,300 N at one of them at a time, 1,600 with one ring broken.
 - **Metal stop, also with both rings gone:** the cage's steel block sits in the rings' gap, and the lugs press it between them. With rings the metal meets at 26°, without them at about 35°.
 
 ![The stop, cut open](j1-stop/j1_stop107.png)
 
 *Top: seen from the arm, cut 6 and 9 mm in front of the motor's face. Below: cut lengthwise through the chest's lugs, then through a tab. Blue: rings. Red: cage with block. Yellow: tie pieces. Green: the arm's disc with hub, lip and two lugs. Orange: the chest's lugs. Grey: chest plate.*
 
-**Checked from the drawing, without exporting anything:** free from −79.9 to +184.9°, no overlap at −79.8, 0, 90 and +184.8° (0.5 mm grid), lugs touch the tabs just beyond. 107 mm across, 21.9 mm deep.
+**Checked from the drawing, without exporting anything:** free from −79.9 to +184.9°, no overlap at −79.8, 0, 90 and +184.8° (0.4 mm grid in every layer), lugs touch the tabs just beyond. 107 mm across, 21.9 mm deep.
 
 | part | material | weight |
 |---|---|---:|
@@ -229,9 +229,11 @@ About 102 mm might work with lugs only half as tall. The rings' ends would then 
 |---|---:|---:|---:|
 | the disc's lugs, 7075 yields at about 500 MPa | 149 MPa | 261 | 253 |
 | a ring's tab | 115 | 283, about 510 at the corner | – |
-| each of the two M4 at a chest lug, shear | 1.3 kN | 1.6 | 2.2 |
+| chest's lower lug, the more loaded of its two M4, shear | 1.8 kN | 2.2 | 3.0 |
+| chest's upper lug, M4 and 4 mm pin, the more loaded one | 1.1 | 1.3 | 1.8 |
 
-- **M4 in 12.9** at the chest's lugs. The lug's foot lies under the same two screws, so the load goes straight into rose's post.
+- **M4 in 12.9** at the chest's lugs. The lug's foot lies under the same screws, so the load goes straight into rose's post, 12 × 6 mm. **At 3.0 kN one takes about half of what shears it, in 8.8 about 70 %.** I had added up the two parts of the load wrongly before (2.2 kN).
+- **At the upper lug there's one M4 and below it a 4 mm pin without a head.** A screw head there would sit under the disc's turning lip. Seen from J1's axis: front screws x +49, 34.5 and 47 below and 32 above. Back x −49, screw 33.5 and pin 22.5 above, screw 41 below. The plate's upper corners are cut round, rose checks them against the skin.
 - **J1's bearing carries the lug's load sideways:** 1,300 N in the worst fall, 1,600 with one ring broken, 2,200 on bare metal, about 11 mm in front of the face. RobStride gives no limit. **It has to be tested before a robot gets this stop** ([list](../../build/MINI-BUILD.md)).
 - **Not settled:** where the cable leaves through the disc, its slot in the plate against the motor's screws, the disc's 3 mm under the lugs' bending, rose's real plate outline, a soft edge at the arm's knob where the gap is now 14 mm and a finger fits in (rose).
 

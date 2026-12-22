@@ -159,8 +159,12 @@ Thread locker (Loctite 243) on every screw into a motor.
 **The bearing test needs no supply and could be done early, but not with this motor.** Only a second RS02 would allow that. After step 5 the motor goes into no robot and drives no other test.
 
 ### Sideways pull on J1's bearing
-Not run, needs an RS02. **No power, no supply.** For the [107 mm stop](../study/arm-range/README.md#narrow-shoulder-where-the-end-stops-go).
-- **What it needs besides the motor:** a steel plate about 10 mm thick with the RS02's nine M3 holes, clamped to a solid bench. A steel stub on the output (six M4, three 4 mm pins) with a ball bearing on it, its middle 11 mm in front of the face, so the output can turn under load. A frame or a second plate to pull against, a threaded rod with a shackle, a **hanging scale for 300 kg**, a dial gauge that reads 0.01 mm, a luggage scale for the turning torque, a closed box.
+Not run, needs an RS02. **The motor is used up either way:** an RS02 bought for this test is consumed, not borrowed (coordinator, 2026-12-22). **No power, no supply.**
+
+**If it feels rough or clicks, it has failed, whatever the figures say.** The limits further down are invented, so they come second.
+
+ For the [107 mm stop](../study/arm-range/README.md#narrow-shoulder-where-the-end-stops-go).
+- **What it needs besides the motor:** the [fixture](#fixture-parts), a threaded rod with a shackle, a **hanging scale for 300 kg**, a dial gauge that reads 0.01 mm, a luggage scale for the turning torque, a closed box.
 - **Before and after every step:** play at the stub, pushed both ways by hand with 50 N, and the torque it takes to turn the output slowly.
 - **Steps:** 300, 600, 900, 1,300 N, the last one 20 times (133 kg on the scale). Turn the output by 30° between pulls. Then 1,600 once (163 kg), then 2,200 once (224 kg).
 - **Limits: play grown by at most 0.02 mm, turning torque by at most 20 %. Both are guesses,** RobStride gives nothing. A bearing can stay inside them and still be damaged. So they can only fail it, not pass it alone:
@@ -171,10 +175,34 @@ Not run, needs an RS02. **No power, no supply.** For the [107 mm stop](../study/
 - **It pulls slowly, a fall hits within about a tenth of a second.** For dents in the balls' tracks that's close enough, by judgement, not by a source.
 - **Always the last test on that motor,** see the [fixed order](#fixed-order-for-the-one-rs02).
 
+### Fixture parts
+On paper only, do not make, no price asked. [Drawing](bench/fixtures.loon), no overlaps found in it (0.7 mm grid).
+
+![Cut through both fixtures](bench/fixtures.png)
+
+*Top: J1's bearing. The link (orange) pulls the bearing (yellow) on the stub (green) to the right, rod and scale go through the block at the end. The base plate is the frame too, so the bench doesn't feel the pull. Below: J1's stop on a shaft (red) in two bearings instead of a motor, with the 0.5 m lever (dark grey).*
+
+| | part | made by |
+|---|---|---|
+| **bearing test** | base plate, steel, 530 × 120 × 7, 3.4 kg | cut from plate, drilled, nine countersinks |
+| | stub, steel, 38 across | turned, drilled |
+| | link, steel, 7 thick, bore for the bearing | cut from plate, bored |
+| | end block, steel | sawn, drilled |
+| | bought: 6807 bearing, M12 rod, shackle, 300 kg scale. **Measure the scale first:** there are about 300 mm for it, shackle and nut | |
+| **J1's stop** | base plate, steel, 265 × 130 × 10, 2.5 kg | cut from plate, drilled, tapped |
+| | housing for two 6005 bearings, steel, 1.3 kg | turned, bored |
+| | shaft, stands in for the motor's output | turned, drilled, tapped |
+| | lever, steel, 0.5 m, 1.3 kg | sawn, drilled |
+| | the stop itself: chest plate, lugs, disc, cage, three pairs of rings | see its page |
+| | closed box around everything but the lever's end | wood and polycarbonate |
+
+**How much work, a guess:** the bearing fixture about a day for someone with a lathe and a mill, the stop's about two. A shop's waiting time comes on top. The stop's own parts are the bigger job and aren't in that.
+
 ### Input capacitance of a motor
 Coordinator, 2026-12-22: at low voltage only, no bench supply. Not done yet.
 - **Best: a capacitance meter** on the motor's plus and minus, everything else unplugged. Short the two pins through 1 kΩ for ten seconds first and check with a meter that nothing is left. Mind plus and minus if the meter asks for it.
 - **Without one:** two AA cells (3 V), 1 kΩ in series, a stopwatch or a logging meter. The time to 63 % of the end voltage in seconds, times 1,000, is the capacitance in µF. Measure the resistor first. If the end voltage stays clearly below 3 V, the drive draws current and the figure is wrong.
+- **Start from 0 V and write down voltage, resistor and time,** so nerv can calculate it again.
 - **Never above 3 V,** so the drive doesn't start up. That it stays off there is my assumption.
 - **The figure may be too high for 48 V, hardly too low:** ceramic capacitors lose capacitance as the voltage rises, electrolytic ones hardly. For choosing the transistors that errs on the safe side.
 

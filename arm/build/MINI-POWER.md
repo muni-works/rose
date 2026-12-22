@@ -3,6 +3,8 @@
 **Nothing here is measured. Every current is calculated, at ±30%.** The limits are accepted in principle by the coordinator; the final values wait for nerv's exact port limits.
 **The arm must not share a port with rose's waist motor** until the bench list below is done and the coordinator has agreed.
 
+**The arm's motors hang on `VBUS48`, the motor side, see `electronics/BUS_VOLTAGE.md`.** With the brake board dead it can reach 64 to 94 V, and 94 only as long as nerv's clamps live. RobStride allows 60 V.
+
 ## Current, one arm at 44 V, gripper included
 | | up to 0.3 s | 1 s | 10 s average |
 |---|---:|---:|---:|

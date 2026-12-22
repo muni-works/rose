@@ -81,7 +81,7 @@ Proposed by the brake board, lymb and the coordinator agree (2026-12-22). **Rose
 | tested | driven by | torque | by RobStride's figures |
 |---|---|---:|---|
 | RS00 | RS00 | 7 N·m | turning: 94 s |
-| RS02 | RS00 | 13 N·m, 1 s at most | turning: 7 s. **At 13 rad/s (124 rpm) the RS00's curve ends at about 13 N·m, so there's nothing to spare** |
+| RS02 | RS00 | 11 N·m, 1 s at most | turning: between 10 and 20 s. At 13 rad/s (124 rpm) the RS00's curve ends at about 13 N·m, so 11 leaves some room |
 | RS06 | RS02 | 17 N·m, 1 s at most | turning: 10 s, the curve allows it up to about 220 rpm |
 
 **Layout, by hand:** two flat plates face to face, one motor on each, joined by four spacers. The torque stays between the plates. A coupling that forgives a small offset joins the outputs, a closed cover goes round it.
@@ -96,14 +96,14 @@ Proposed by the brake board, lymb and the coordinator agree (2026-12-22). **Rose
 - **Hardly any energy is stored:** about 2 J at 13 rad/s, 5 with the most cautious guess for the rotors. If it ran away to its no-load speed (43 rad/s) it would be about 18 J, 55 at most. RobStride doesn't publish the rotors' inertia, so **measure it first,** by timing a run-up at a small known torque.
 - **What counts is the power it keeps pushing in:** 17 N·m at 13 rad/s is about 220 W, for as long as it runs. So it has to be cut, not waited out.
 - **Four limits, each on its own:** its supply's current limit, set just above what the run needs. Torque limit `0x700B` and speed limit `0x7017`, a bit above the test speed, written and read back. The motor's own timeout, `0x7028` = 2000 (100 ms, **off by default**), so it stops when the computer does. And a run of 1 s at most, ended by the program.
-- **One switch in reach cuts the driving motor's supply,** by hand and without any program. It doesn't cut the tested motor's supply at the same time: its brake circuit has to stay able to take the energy. How that side gets switched off is the brake board's to say.
+- **One switch in reach cuts the driving motor's supply,** by hand and without any program. **It may cut both supplies at once** (brake, 2026-12-22): the load box feeds itself from the bus as long as the motor turns. **What must never be interrupted is the lead from the tested motor to the box:** no switch, no fuse, no loose plug. By calculation the box takes the 220 W for a minute.
 - **First run without a tested load:** the switch, then the timeout, each has to stop the drive at 3 rad/s before anything faster.
 
 **Rules as for every powered bench run** (coordinator): nobody in the plane the coupling turns in. Stand behind one of the motors, not beside the pair. Cover closed before power, 1.5 m away, eye protection. Motors off, supply unplugged and below 1 V on a meter before anyone opens the cover.
 
 ## Can it be decided without a motor?
 **No.** Read 2026-12-22: RobStride's manuals and product page say nothing about reverse-polarity protection at the input or give a braking figure, and a search found no teardown and no measurement by anyone. The manuals do name the power transistors, and six plain transistors would let current back through. What sits between them and the plug isn't shown.
-**Two RS00 are already here (2026-12-22), and they can tell part of it without buying anything.** Runs a and b show whether an RS00's input lets current through without power, and how hard it brakes. That counts for J4, and for J3 if the slim arm is picked. **It says nothing certain about the RS02 or RS06.**
+**Two RS00 are already here (2026-12-22), and they can tell part of it without buying anything.** They're called A and B. **Use B for the runs with the shorted input,** it's the one we risk (brake). Friction comes from `body/FRICTION-TEST.md` (#236), its second reading b. Runs a and b show whether an RS00's input lets current through without power, and how hard it brakes. That counts for J4, and for J3 if the slim arm is picked. **It says nothing certain about the RS02 or RS06.**
 - **Pass mark, set before any result (2026-12-22):** input shorted, 2 kg on the 100 mm drum on top of the weight that just makes up for friction: at most 6.3 rad/s, all three runs. That's half the calculated braking, about as for the RS02. As calculated it's 3.9.
 - Friction comes off first because it may be as large as 1.5 N·m. **Never more than 4 kg in all,** no supply at any step, weight in a closed box, 1.5 m of distance is enough here (coordinator).
 - Front: 6 × M3 on 50 mm; drum on 6 × M3 on 27 mm, at most 4 mm deep. Measure the holes first.

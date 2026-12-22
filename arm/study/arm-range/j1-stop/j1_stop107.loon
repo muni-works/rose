@@ -30,8 +30,8 @@
 [let h-tab   4.5]
 [let h-blk   5.0]
 [let h-lug   8.5]                ; about 15 mm
-[let c-low  50.0] [let c-up 230.0]            ; the chest's lugs: low in front, high behind (rose)
-[let m-1   -25.9] [let m-2  200.9]            ; the arm's lugs at q = 0
+[let c-low  50.0] [let c-up 241.0]            ; the chest's lugs: low in front, high behind (rose). High one moved down so the plate stays under the skin
+[let m-1   -14.9] [let m-2  200.9]            ; the arm's lugs at q = 0
 
 [let bx   [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
 [let cz   [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 256]]]]
@@ -70,20 +70,23 @@
 [let disc [union [difference [union out-holes cab-out] disc-solid] [union [arm-lug m-1] [arm-lug m-2]]]]
 
 ; ---- stays with the chest ----
-; screws at rose's posts, x = +47 front and -49 back. Two M4 at each lug's post, one at the others
+; screws at rose's posts, 12 x 6 each: x = +49 front and -49 back. Low lug: two M4. High lug: one M4 and below it a 4 mm pin, flush with the foot, because a screw head there would sit under the turning lip. One M4 at the others
 [let xy [fn [x y z0 z1 r] [translate x y z0 [cylinder-n r [- z1 z0] 32]]]]
-[let low-holes [fn [r] [union [xy 47.0 -34.5 -1.0 9.0 r] [xy 47.0 -47.0 -1.0 9.0 r]]]]
-[let up-holes  [fn [r] [union [xy -49.0 33.0 -1.0 9.0 r] [xy -49.0 45.5 -1.0 9.0 r]]]]
-[let other-holes [union [xy 47.0 41.0 -1.0 9.0 2.15] [xy -49.0 -41.0 -1.0 9.0 2.15]]]
+[let low-holes [fn [r] [union [xy 49.0 -34.5 -1.0 9.0 r] [xy 49.0 -47.0 -1.0 9.0 r]]]]
+[let up-holes  [fn [r] [union [xy -49.0 22.5 -1.0 9.0 [- r 0.15]] [xy -49.0 33.5 -1.0 9.0 r]]]]
+[let other-holes [union [xy 49.0 32.0 -1.0 9.0 2.15] [xy -49.0 -41.0 -1.0 9.0 2.15]]]
+; outer corners cut round, about the axis: 73.5 below, 64.5 high behind, 63.6 high in front. Not final, rose is checking the skin
+[let trim [fn [r o] [intersection [cz r -1.0 9.0] o]]]
 ; lugs: 42CrMo4 about 900 MPa, foot 3 mm on the plate, lug up to just under the disc
-[let foot  [fn [a holes x0 x1 y0 y1] [difference [union holes [cz [+ r-disc 0.4] 0.0 9.0]] [bx x0 y0 zp x1 y1 [+ zp 3.0]]]]]
+[let foot  [fn [r holes x0 x1 y0 y1] [difference [union holes [cz [+ r-disc 0.4] 0.0 9.0]] [trim r [bx x0 y0 zp x1 y1 [+ zp 3.0]]]]]]
 [let neck  [fn [a] [sector r-l2 [+ r-disc 2.5] zp [+ zp 3.0] a h-lug]]]
 [let up    [fn [a] [sector r-l2 r-l2o zp [- d0 0.4] a h-lug]]]
-[let chest-lug-low [union [union [neck c-low] [up c-low]] [foot c-low [low-holes 2.15] 36.0 52.0 -52.5 -29.0]]]
-[let chest-lug-up  [union [union [neck c-up]  [up c-up]]  [foot c-up  [up-holes 2.15] -55.0 -38.0 27.5 51.0]]]
+[let chest-lug-low [union [union [neck c-low] [up c-low]] [foot 73.5 [low-holes 2.15] 36.0 54.5 -52.5 -29.0]]]
+; the pin's hole nicks the lug's root by 0.5 mm, 4 mm off its middle
+[let chest-lug-up  [difference [xy -49.0 22.5 -1.0 7.0 2.0] [union [union [neck c-up]  [up c-up]]  [foot 64.5 [up-holes 2.15] -55.0 -38.0 16.0 38.5]]]]
 ; plate: 6061-T6. Rose calculates it on the posts
 [let motor-screws [holes [ring-pts 9 36.5 220.0 40.0] 3.4 -1.0 6.0]]
 [let slot  [turn 40.0 [bx 25.0 -6.0 -1.0 47.0 6.0 5.0]]]                 ; cable, at 130 degrees: high in front
-[let ears  [union [union [bx 0.0 -52.5 0.0 52.0 -29.0 zp] [bx -55.0 27.5 0.0 0.0 51.0 zp]] [union [bx 0.0 30.0 0.0 52.0 47.0 zp] [bx -55.0 -47.0 0.0 0.0 -30.0 zp]]]]
+[let ears  [union [union [trim 73.5 [bx 0.0 -52.5 0.0 54.5 -29.0 zp]] [trim 64.5 [bx -55.0 15.0 0.0 0.0 38.5 zp]]] [union [trim 63.6 [bx 0.0 20.0 0.0 54.5 37.0 zp]] [trim 73.5 [bx -55.0 -47.0 0.0 0.0 -30.0 zp]]]]]
 [let plate [difference [union [union [cz 21.6 -1.0 5.0] slot] [union motor-screws [union [union [low-holes 2.15] [up-holes 2.15]] other-holes]]]
                        [union [cz 54.0 0.0 zp] ears]]]
