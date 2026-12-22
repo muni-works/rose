@@ -101,7 +101,7 @@ Declared in `nogn.loon`. Signals are not routed. Copper, courtyards and pours: [
 
 Solved **[C]** as in "What is wrong today"; removing tracks under 0.3 mm changes nothing. These are best cases, because signal routing will cut into the pours.
 
-- **Moved:** `U5` now sits beside `L2`, and `C35`-`C37` sit below the module's 5 V pins. `U8`, `U11` and their small parts take `U5`'s old corner. 23 parts move in all.
+- **Moved:** `U5` now sits beside `L2`, and `C35`-`C37` sit below the module's 5 V pins. `U8`, `U11` and their small parts take `U5`'s old corner. 24 parts move in all.
 - **Cost:** `C21` and `C23`, two of the 12 V buck's six output capacitors, trade places with `U5`'s input capacitors. They end up about 25 mm away, so the 12 V stage sketch must bring them back or show they aren't needed.
 - **KiCad 10.0.9, zones refilled:** 0 `shorting_items`, 0 `clearance`, 0 `tracks_crossing`. Two `courtyards_overlap` remain, the module socket over `H1` and `H2`, as on today's board. 499 unconnected, as expected with nothing routed.
 - **Pours of different nets overlapping at equal priority:** none.
