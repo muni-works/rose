@@ -1,5 +1,7 @@
 **2026-12-22, late: more 5 V reserve, spike protection for `U1` and `U3`. Placed, NOT routed, DO NOT ORDER.** Only `nerv.loon`, `nerv.volts.json` and `nerv.bridges.json` are current; schematic, board, BOM and fab files are still the old board. Everything below is calculated, nothing measured.
 - **5 V:** converter at 295 kHz (`R22` 42.2k, `R84` 150k, audit's values), at least 1.04 A. With the processor at 400 MHz at most the load is 0.82 A: 27 % reserve. Nothing else on the 5 V changed.
+- **5 V high side signed** for commit 9673b8b6, 2026-12-22, by: loon-sot. Circuit and parts, **not the layout.** Calculated from typical curves, so bench tests 15 and 21 decide. Void if anything changes on `+5V_RAW`, `+5V_BK`, `U5`, `L1`, or `U58` and its divider. **Not covered:** `D111`, `R320`, `D81`, `R3`, `C166`, `U3`'s filters, `R165` and the shorted-part list.
+- **For the next placement:** move the two far 100 uF closer to `U28`; audit's peak calculation treats all four as one point.
 - **Breaker spike of 95 V, *proposed*, multisim still has to simulate it:** `D111` (62 V) and `R320` lift `U1`'s ground during the spike, so its gate stays inside 100 V to its own ground. `R318`/`R319` with `C217`/`C218` keep `U3`'s inputs at about 60 V.
 - **Input breaker's instant trip, *proposed*:** `R3` 6.81k = 114 A (100-128 A), `C166` 680 pF. The breaker FETs aren't chosen yet.
 - **Port 6 arming delay:** `R165` 150k, because leakage could shorten it to about 153 ms.
@@ -8,7 +10,7 @@
 - **Voltage check: NOT passed.** 93 over, 80 not judged, 22 only in the short clamp spike. 82 of the 93 are pins of a breaker or port chip that is already dead, and their neighbours. 8 are `U4`, `U21` (4 pins), `U42`, `U43`, `U44` at 5.1 V if `U6` shorts, accepted by audit by name. One is `U5`'s power-good pin. Two are `U1`'s gate and OFF pin: the check measures them against board ground, but both sit on `U1`'s own lifted ground.
 - **Shorted-part list:** 69 parts with a proposed reason, `by` empty until audit has read them.
 - **Distances over the limit:** `D111`-`U1` 11.7 mm (must get closer, or the spike protection is slow), `C205`-`U58` 5.9, `C202`-`U58` 6.6, `D87`-`J20` 8.2, `D65`-`J15` 7.8, `R318`-`U3` 7.6, `C218`-`U3` 7.3, `RS17`-`U49` 5.7, and nine signal capacitors at 5.1-10.6. Two of the four 100 uF sit 17 and 22 mm from `U28`.
-- **Order blockers:** as in the entry below, plus multisim's result for the spike and the port FETs (a type with half the resistance is being chosen).
+- **Order blockers:** as in the entry below (without the 5 V signature, which is given), plus multisim's result for the spike and the port FETs (a type with half the resistance is being chosen).
 
 ---
 
