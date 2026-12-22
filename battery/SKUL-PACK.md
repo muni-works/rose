@@ -1,5 +1,7 @@
 # skul head pack: 3S1P Molicel P50B (beta, ~10 units)
 
+> **Old pack, do not build or print.** The P28A pack (18650) replaced it on 2026-12-22. The plug opening of its case is about 4.3 mm off. The STL files named below are deleted; commit `b2c627c1` had them. See [fab/skul/DO_NOT_PRINT.md](fab/skul/DO_NOT_PRINT.md).
+
 Requested by the skul session 2026-12-16. Cells (3S1P P50B) locked by Cam; protector BQ77915, charger BQ25713 on the NX hat
 (skul's picks). Design only: nothing ordered, built or tested. Tags: [page] SOURCES.md, [est], [unverified].
 Status: revision history through rev D; current board is `electronics/hart-bms-lv`, see below.
