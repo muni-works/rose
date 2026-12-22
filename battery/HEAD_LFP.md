@@ -460,7 +460,7 @@ Nominal = (power × time + 1 Wh for a sit and clean shutdown, nogn's figure) ÷ 
 
 **Continued in 6h, with Cam's decision for a battery and with real small cells.**
 
-Asked by the Coordinator, 2026-12-22, together with skul. By hand with a small step model, nothing measured. **Assumed:** 26 mΩ per cell after minutes, new; double when aged, with 80 % of the capacity; three times the aged value at 10 °C and six times at 0 °C (guesses, no sheet has cold curves); converter 90 %; the cell heats without any cooling, from 35 °C (25 °C room) or 40 °C (30 °C room), off at 53 °C; under 2.5 V counts as empty; 1 Wh kept back. **The small cells are assumed to be as good as today's for their size. Usually small ones are worse, and none has been looked for.**
+Asked by the Coordinator, 2026-12-22, together with skul. By hand with a small step model, nothing measured. **Assumed:** 26 mΩ per cell after minutes, new; double when aged, with 80 % of the capacity; at 10 °C three times and at 0 °C six times the *new* value, with 80 and 75 % of the capacity (guesses, no sheet has cold curves). **Corrected 2026-12-22: it said "the aged value" here, so the cold rows are better than I claimed. For an aged cell in the cold they're too good**; converter 90 %; the cell heats without any cooling, from 35 °C (25 °C room) or 40 °C (30 °C room), off at 53 °C; under 2.5 V counts as empty; 1 Wh kept back. **The small cells are assumed to be as good as today's for their size. Usually small ones are worse, and none has been looked for.**
 
 **What limits it is power, not energy.** 47 W out of one cell are about 19 A, and that heats a new one by about 15 K a minute.
 
@@ -838,7 +838,7 @@ Conditions and pass marks: [`GAS_TEST.md`](GAS_TEST.md) (in #36) and 6b. Cheapes
 - **A pass counts for exactly this cell, this tray, this filter and this head.** Changing one of them means repeating the step that tests it.
 
 **5. What's open**
-- nogn: 18 W at once when the neck fails? It decides between ordinary and special cells.
+- **nogn: 26 W within 2 ms, 18 W after about 1 s,** with the computer in a 14 W mode while walking (rose to confirm). One of today's cells can do that when it's warm. Parts plan: [`HEAD_ONE_CELL.md`](HEAD_ONE_CELL.md). Page for a lab: [`SINGLE_CELL_LAB.md`](SINGLE_CELL_LAB.md).
 - skul: do two cells of 14.5 × 50 mm with 5 mm of blanket between them go into the one-cell chamber (27 × 81 × 34 mm inside)? **Yes (skul): staggered front to back, still 5 mm apart, 3.8 mm are left, with fixed insulation at front and back.** The sheet and blanket between them may lie at an angle, as long as it's 5 mm at the closest point.
 - **The opening (skul's check):** the way to the high one, on the slope, has 6.4 cm² at its tightest, the low one ends in only 3.7. **The high one alone is right as a direction (hart and audit),** in place of the rule of two openings. Conditions:
   - 15 mm free all round behind a raised rim. Tested with hand, cloth and pillow, also with the head on that side and on its face.
