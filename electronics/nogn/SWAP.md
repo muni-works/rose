@@ -20,7 +20,8 @@
 | 10 | Inside lifted out: tap the pack's button, all four lights blink slowly together | person | that is the proof that the pack is off | | **no blinking: the pack is still on.** Hold its button |
 
 - The lights in step 10 are planned at hart, not built. **The battery plug counts as live even then.**
-- nerv gives no restart pulse during a swap, and doesn't report "head doesn't start". The head's heartbeat stops in step 7. nerv then cuts the neck motors and stops the robot after 60 s. That's fine, the motors are off.
+- **The 48 V then stays off,** also if nerv's processor restarts, until a person starts it or the robot is switched off and on (nerv). nerv has no sensor for the support, so step 1 rests on the person.
+- nerv gives no restart pulse during a swap, and doesn't report "head doesn't start". The head's heartbeat stops in step 7. **Expected on nerv's side:** port 6 goes off with the head, and after 60 s nerv's timer sets the robot's STOP. The motors are off already.
 - **Don't touch the neck contacts while the head is on.** One shorted part (`Q3`) would put 11 to 12 V from the pack on them. "Neck below 10 V" never comes then, so step 4 stops the swap.
 
 ## Pack isn't on
@@ -35,7 +36,7 @@ No fresh data, output off, or a stop is active: the head can't run without the n
 | From, to | What | Details |
 |---|---|---|
 | head to nerv | "battery swap wanted" | bit 3 in the pack message (`HEAD_POWER.md`) |
-| nerv to head | the two bits of step 1, "neck below 10 V" | nerv defines them. nerv counts 50 ms per µF plus 0.1 s, the head has 19.5 µF at most, so about 1.1 s |
+| nerv to head | the two bits of step 1, "neck below 10 V" | nerv defines them. nerv counts 50 ms per µF plus 0.1 s, the head has 19.5 µF at most, so about 1.1 s. nerv calls it a fault after 3 s |
 | head to pack | `0x5C`, `0x01`, counter, CRC-8 over the first three | 9600 baud, 5 to 30 ms after the end of the pack's frame, once per frame, counter goes up each time. The pack acts on **two** matching messages within 1 s (hart) |
 | head to pack | the same with `0x00` | cancels |
 | pack to head | state bit 2, "accepted" | byte 26 of the 29-byte frame, every 250 ms |

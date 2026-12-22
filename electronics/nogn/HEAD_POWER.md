@@ -233,25 +233,30 @@ Everything is switched off before the head is lifted: see [SWAP.md](SWAP.md).
 **Decided by the coordinator, 2026-12-22. Not programmed.** Without a pack, a short break in the neck contact turns the head off, and a robot in mid-step then falls. **The overhead support stays until this is built and tested.**
 
 - nerv allows walking only while the head reports a pack that is in, switched on, not stopped and able to carry the head alone. No message, an old one or an unclear one counts as "no pack".
-- **Message to nerv,** every 100 ms, 8 bytes: bits, charge in %, lowest cell in mV (2 bytes), age of the pack's data in 10 ms, format version, sequence, checksum. Too old after 300 ms, pack data too old after 1 s.
+- **Message to nerv,** every 100 ms, 8 bytes: bits, charge in %, lowest cell in mV (2 bytes), age of the pack's data in 10 ms, format version, sequence, checksum. Identifier `0x010`, provisional (nerv). Too old after 300 ms, pack data too old after 1 s.
 - **Bits:** 0 pack is fine, 1 may start walking, 2 may take another step, 3 battery swap wanted, 4 to 6 why not (battery too low, too cold, no pack, pack stopped, no valid data, power limit not set). nerv shows the reason to the person.
 - Bit 0 or 2 gone while walking: finish the step, feet side by side, controlled sit, no new step. A person has to enable again.
-- **A sit-down that has started goes before the head's clean shutdown** (hart, coordinator): drop the load, sit, then shut down. The pack's own cut at 2.985 V stays the last line.
+- **A sit-down that has started goes before the head's clean shutdown** (hart, coordinator): drop the load, sit, and shut down only once nerv reports "sitting". **Exception:** lowest cell under 3.02 V for 0.3 s. The pack is about to cut off at 2.985 V then, so save what you can.
+- **The sit needs power all the way** (nerv): about 1 s for the step, 2 s down to a crouch, then the crouch has to be held until nerv's timer cuts after about 60 s. Without power the robot rolls back. **Plan with 70 s.** hart's levels leave about 2 minutes. An end pose that holds without power doesn't exist yet.
 - Without a pack the head stays under 41 W, by software.
 
-**Levels (hart, approved by the coordinator).** For each cell, with the resistance rule from `MODULE_FIT.md`:
+**Levels (hart, final, approved by the coordinator).** For the lowest cell, current positive when the pack delivers:
 
-- **No new step:** `cell voltage < 3.10 V + (8.3 A − pack current) × resistance`
-- **Start walking:** 0.15 V above that.
-- **No walking with cells under 10 °C.**
+- **No new step:** `cell < 3.10 V + (8.3 A − current) × R`
+- **Start walking:** `cell > 3.25 V + (8.3 A − current) × R`
+- **R** goes by the coldest cell: 71 mΩ at 10 °C, 2 mΩ less for each degree, 45 mΩ from 23 °C up. If the pack measures more, its figure counts. Missing or invalid: 98 mΩ.
+- **No walking with the coldest cell under 10 °C.** Today's frame carries only the hottest: take that minus 7 °C until hart's next frame (`0xA9`, 30 bytes) carries the coldest.
+- **No walking while the pack can't take over at once.** From 45 °C its charge switch opens, and the neck dropping out then costs another 0.7 to 1 V for up to 250 ms, which switches the module off (`U23`). So: no walking from 44 °C reported until it's back at 42. The next frame has a bit for it, state bit 3, "can take over the head now". No bit, no walking.
 
-| Aged pack, cell at rest | No new step | Start |
+| Coldest cell | No new step, at rest | Start, at rest |
 |---|---|---|
-| 23 °C | 3.47 V | 3.62 V |
 | 10 °C | 3.69 V | 3.84 V |
+| 15 °C | 3.61 V | 3.76 V |
+| 20 °C | 3.52 V | 3.67 V |
+| 23 °C and up | 3.47 V | 3.62 V |
+| unknown | 3.91 V | 4.06 V |
 
-Calculated for the mini's P28A with guessed resistances for aged cells, nothing measured. They leave about 2 minutes for sitting down; nerv still has to say how long it takes.
-
+Calculated for the mini's P28A with guessed resistances for aged cells, nothing measured. 
 **At most 47 W while walking:** the computer runs in its 20 W mode (47 W for the head in the worst case, 36 W realistic, from the table above).
 
 - **"May start walking" only after the mode has been read back** and the measured power is under 47 W. More than 47 W for 5 s, as a 1 s average: "no new step". hart calculates that the pack holds 71 W for 30 s.

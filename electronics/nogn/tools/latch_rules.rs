@@ -10,25 +10,27 @@ pub const LONG: u32 = 10_000;
 /// then a normal start with all tests. Only if the 48 V reading itself dropped just before (Sag) and VSYS_OR really went (VSYS_MV): a fault behind Q44 is a Cut, no retry (audit).
 /// DIPS tries in all, running doesn't give them back. Then off until 48 V was away for LONG or the pack comes back.
 pub const DIP_WAIT: u32 = 1000;
-pub const WENT: u32 = 200;
-/// Running this long with 48 V but nothing behind the switch: the converter or Q44 is broken, or the over-voltage latch Q60/Q61 holds. Counts as Over. The start test takes 1.7 s of it.
+pub const WENT: u32 = STEP; // the step of the loss and one more: after any cut U32 opens by itself, 29 ms later at the earliest (audit)
+/// Running this long with 48 V but nothing behind the switch: the converter or Q44 is broken, CHUK_EN is open, or the over-voltage latch Q60/Q61 holds. NoRail: held like Over, but with its own text, "48 V is there, but no 12 V". The start test takes 1.7 s of it.
 pub const DIP_START: u32 = 4000;
 pub const DIPS: u8 = 3;
+/// So many returns of 48 V with RUN on and the module's supply still missing: a contact that flickers onto a fault (audit). Counts as NoRail.
+pub const FLICKS: u8 = 3;
 pub const SETTLE: u32 = 300; // ignore "hot" and "fan stopped" this soon after the input supply came back
 
 #[derive(Clone, Copy, Default, Debug)]
 pub struct In { pub v48: bool, pub pack: bool, pub vsys: bool, pub hot: bool, pub low: bool, pub sdreq_n: bool, pub good: bool, pub fan_dead: bool, pub sensor: bool, pub over: bool, pub sag: bool }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Why { None, Request, Heat, Fan, Empty, Cut, Memory, Switch, Sensor, Over, Dip }
-const WHY: [Why; 11] = [Why::None, Why::Request, Why::Heat, Why::Fan, Why::Empty, Why::Cut, Why::Memory, Why::Switch, Why::Sensor, Why::Over, Why::Dip];
+pub enum Why { None, Request, Heat, Fan, Empty, Cut, Memory, Switch, Sensor, Over, Dip, NoRail }
+const WHY: [Why; 12] = [Why::None, Why::Request, Why::Heat, Why::Fan, Why::Empty, Why::Cut, Why::Memory, Why::Switch, Why::Sensor, Why::Over, Why::Dip, Why::NoRail];
 
 /// `cuts` counts hardware cuts in a row: heat, fan, or the module's supply lost while RUN is on and a supply is there.
-pub struct Chip { off: bool, pub why: Why, ran: bool, was_good: bool, steady: u32, cuts: u8, gone48: u32, gonep: u32, armed: bool, dips: u8, dip_t: u32, slip: bool, went: bool }
+pub struct Chip { off: bool, pub why: Why, ran: bool, was_good: bool, steady: u32, cuts: u8, gone48: u32, gonep: u32, armed: bool, dips: u8, dip_t: u32, slip: bool, went: bool, flicks: u8 }
 
 const MARK: u32 = 0x4E47_0000;
 impl Chip {
-    pub fn new() -> Self { Chip { off: false, why: Why::None, ran: false, was_good: false, steady: 0, cuts: 0, gone48: 0, gonep: 0, armed: false, dips: 0, dip_t: 0, slip: false, went: false } }
+    pub fn new() -> Self { Chip { off: false, why: Why::None, ran: false, was_good: false, steady: 0, cuts: 0, gone48: 0, gonep: 0, armed: false, dips: 0, dip_t: 0, slip: false, went: false, flicks: 0 } }
 
     /// Two opposite copies for the memory that has to survive.
     pub fn save(&self) -> [u32; 2] {
@@ -38,7 +40,7 @@ impl Chip {
     /// Good memory is used. Bad memory after a power loss is a fresh start. Bad memory after anything else means latched off.
     pub fn boot(m: [u32; 2], lost_power: bool) -> Self {
         let mut c = Self::new(); let w = m[0];
-        if w == !m[1] && w & 0xFFFF_F800 == MARK && w >> 3 & 3 < 3 && w >> 5 & 15 < 11 {
+        if w == !m[1] && w & 0xFFFF_F800 == MARK && w >> 3 & 3 < 3 && w >> 5 & 15 < 12 {
             c.off = w & 1 != 0; c.ran = w & 2 != 0; c.armed = w & 4 != 0; c.cuts = (w >> 3 & 3) as u8; c.why = WHY[(w >> 5 & 15) as usize]; c.dips = (w >> 9 & 3) as u8;
             // reset while the head was running: the power went with it, so it counts as a hardware cut
             if !c.off && c.ran && !lost_power { c.stop(Why::Cut) }
@@ -51,7 +53,7 @@ impl Chip {
     fn stop(&mut self, w: Why) {
         if matches!(w, Why::Heat | Why::Fan | Why::Cut | Why::Switch | Why::Sensor) { self.cuts = (self.cuts + 1).min(2) }
         if w == Why::Request && self.cuts < 2 { self.cuts = 0 }
-        self.off = true; self.why = w; self.armed = false; self.dip_t = 0; self.slip = false; self.went = false; }
+        self.off = true; self.why = w; self.armed = false; self.dip_t = 0; self.slip = false; self.went = false; self.flicks = 0; }
 
     /// Priority of causes: heat, sensor, empty, fan, request.
     pub fn cause(i: &In) -> Why {
@@ -60,6 +62,7 @@ impl Chip {
     /// Returns (RUN, REPORT). There is no input from the main computer that clears anything.
     pub fn step(&mut self, i: In) -> (bool, bool) {
         let back48 = i.v48 && self.gone48 >= ABSENT; let long = i.v48 && self.gone48 >= LONG; let backp = i.pack && self.gonep >= ABSENT;
+        let ret48 = i.v48 && self.gone48 > 0;
         self.gone48 = if i.v48 { 0 } else { (self.gone48 + STEP).min(LONG) }; self.gonep = if i.pack { 0 } else { (self.gonep + STEP).min(ABSENT) };
         let lost = self.was_good && !i.good; self.was_good = i.good;
         // any of three readings, so one stuck low can't make the chip ignore heat and fan stops
@@ -67,7 +70,7 @@ impl Chip {
         if backp { self.cuts = 0 } // a person pressed the pack's button
         // over-voltage on V12: no returning supply clears it, only both supplies gone until the memory is lost
         if i.over { self.stop(Why::Over) }
-        if self.off && self.why == Why::Over { return (false, self.cuts >= 2) }
+        if self.off && matches!(self.why, Why::Over | Why::NoRail) { return (false, self.cuts >= 2) }
         if long || backp { self.dips = 0 }
         // a heat, fan or sensor cut that only looked like a lost contact gets no retry
         if self.off && self.why == Why::Dip && (i.hot || i.sensor || i.fan_dead) { self.stop(Why::Cut) }
@@ -85,9 +88,11 @@ impl Chip {
             // the contact broke: seen as a drop, or 48 V is still away
             self.slip = !i.good && (self.slip || (lost && !i.pack && (i.sag || !i.v48)));
             if c == Why::None && lost && i.v48 && !i.pack && i.sag { c = Why::Dip }
-            if c == Why::None && self.dip_t >= DIP_START { c = if self.slip { Why::Dip } else { Why::Over } }
+            if c == Why::None && self.dip_t >= DIP_START { c = if self.slip { Why::Dip } else { Why::NoRail } }
+            if i.good || i.pack { self.flicks = 0 } else if ret48 { self.flicks += 1; if c == Why::None && self.flicks >= FLICKS { c = Why::NoRail } }
             if c == Why::None && lost && self.steady >= SETTLE { c = Why::Cut } // a separate cut or a supply fault acted
-            if c != Why::None { self.stop(c) }
+            if c != Why::None { self.stop(c); self.went = !i.vsys }
+            if self.off && self.why == Why::Cut && i.v48 && !i.pack && !i.vsys { self.dips = DIPS }
         }
         let run = !self.off && !i.hot && !i.sensor && !i.low; // before the first start hot or low only waits
         self.ran |= run; (run, self.cuts >= 2)
@@ -135,9 +140,10 @@ impl Sag { pub fn ms(&mut self, low_mv: u32) -> bool {
 /// Read at the end of a step, never in the first 0.1 ms after a change.
 pub fn has_voltage(sys_pu_mv: u32, vsys_mv: u32) -> bool { sys_pu_mv * 4 > vsys_mv }
 
+/// Only with a pack: without one a missing neck supply would read as empty.
 /// Empty pack: VSYS_OR under 7.3 V, or the module's supply just gone with VSYS_OR under 10.7 V and no 48 V (U23 let go).
 /// The second case stops a weak pack after one try, and doesn't count as a hardware cut.
-pub fn is_low(vsys_mv: u32, v48: bool, just_lost: bool) -> bool { !v48 && (vsys_mv < 7_300 || (just_lost && vsys_mv < 10_700)) }
+pub fn is_low(vsys_mv: u32, v48: bool, pack: bool, just_lost: bool) -> bool { pack && !v48 && (vsys_mv < 7_300 || (just_lost && vsys_mv < 10_700)) }
 
 /// Over-voltage: VSYS_OR over 14.0 V (nothing gets there in normal use: V12 12.3 V, pack 12.6 V). U32 may switch on and off meanwhile, so V12 can dip between readings.
 /// Called once per ms. Three readings within about 0.4 s count. One alone doesn't: hart's pack can overshoot for an instant when it is plugged in.

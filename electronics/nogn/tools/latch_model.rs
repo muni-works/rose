@@ -129,14 +129,18 @@ fn main() {
     let mut w = World::new(); w.v48 = true; w.run(10.0); w.want_off = true; w.run(10.0); w.want_off = false; let n = (0..50).filter(|_| { w.v48 = false; w.run(2.0); w.v48 = true; w.run(5.0); let r = w.on; w.want_off = true; w.run(10.0); w.want_off = false; r }).count(); ok("loose contact, 50 times 2 s away after a shutdown: starts three times, not 50", n == 3);
     w.pack = true; w.run(5.0); ok("the pack coming back starts it", w.on);
     let mut w = World::new(); w.v48 = true; w.run(10.0); let n = (0..200).filter(|_| { let r = dip(&mut w); w.run(660.0); r }).count(); ok("one break every 11 min: three retries in all, running doesn't give them back", n == 3 && !w.on && w.starts == 4);
-    ok("VSYS_OR falls up to 0.15 s later than the module's supply: still taken for a contact break", (0..=3).all(|k| { let mut w = World::new(); w.lag = k as f64 * DT; w.v48 = true; w.run(10.0); dip(&mut w) && !w.report }));
+    ok("VSYS_OR falls up to 0.05 s later than the module's supply: still taken for a contact break", (0..=1).all(|k| { let mut w = World::new(); w.lag = k as f64 * DT; w.v48 = true; w.run(10.0); dip(&mut w) && !w.report }));
     let mut w = World::new(); w.v48 = true; w.run(10.0); w.u32_off = true; w.run(600.0); let a = !w.on && w.starts == 1 && why(&w) == Why::Cut; w.v48 = false; w.run(1.2); w.v48 = true; w.run(60.0); let b = !w.on; w.v48 = false; w.run(11.0); w.v48 = true; w.run(5.0); ok("no drop seen on 48 V: off, no retry, not after 1.2 s without the contact either. After 11 s it starts", a && b && w.on);
     for sag in [false, true] { let mut w = World::new(); w.v48 = true; w.run(10.0); for _ in 0..200 { w.shorted = true; if sag { w.sag = 0.5 } w.run(5.0); w.shorted = false; w.run(660.0); }
         println!("     short of 5 s every 11 min, drop on 48 V seen: {}. {} starts in 37 h", sag, w.starts); ok("audit: a fault that comes back after more than 10 min doesn't restart without end", !w.on && w.starts <= 4); }
     for sag in [false, true] { let mut w = World::new(); w.v48 = true; w.run(10.0); w.shorted = true; if sag { w.sag = 0.5 } w.run(3600.0); println!("     short behind the switch, drop on 48 V seen: {}. {} tries in an hour, {:?}", sag, w.tries, why(&w)); ok("a real short: 2 tries at most, then off", !w.on && w.tries <= 2); }
-    let mut w = World::new(); w.shorted = true; w.v48 = true; w.run(3600.0); println!("     short from the start: {} tries in an hour", w.tries); ok("short already there at power-up: one try", !w.on && w.tries == 1 && why(&w) == Why::Over);
+    let mut w = World::new(); w.shorted = true; w.v48 = true; w.run(3600.0); println!("     short from the start: {} tries in an hour", w.tries); ok("short already there at power-up: one try", !w.on && w.tries == 1 && why(&w) == Why::NoRail);
     w.v48 = false; w.run(5.0); w.v48 = true; w.run(60.0); ok("and a neck contact gone for 5 s doesn't start it again", !w.on && w.tries == 1);
     let mut w = World::new(); w.v48 = true; w.run(10.0); w.ov = true; w.u32_off = true; w.run(5.0); w.v48 = false; w.run(1.2); w.v48 = true; w.run(600.0); ok("over-voltage latch seen: 1.2 s without the contact doesn't start it", !w.on && w.starts == 1 && why(&w) == Why::Over);
+    { let mut worst = 0; for on in [0.5, 1.0, 2.0, 3.0, 3.9, 5.0] { for away in [0.05, 0.3, 0.9, 1.2] { for sag in [false, true] { let mut w = World::new(); w.v48 = true; w.run(10.0); w.shorted = true;
+        while w.t < 3600.0 { if sag { w.sag = 0.5 } w.run(on); w.v48 = false; w.run(away); w.v48 = true; } worst = worst.max(w.tries); if w.on { worst = 999 } } } }
+        println!("     flickering contact onto a short, 48 cases of an hour each: {} tries at most", worst); ok("audit: a flickering contact can't switch onto a fault without end", worst <= 8); }
+    let mut w = World::new(); w.u32_off = true; w.v48 = true; { let c = &mut w; for _ in 0..200 { c.run_low = 0.0; c.u32_off = true; c.tick(); } } ok("48 V there, 12 V never comes: its own reason, not over-voltage", !w.on && why(&w) == Why::NoRail);
     let mut w = World::new(); w.v48 = true; w.run(10.0); w.v48 = false; w.run(0.2); w.u32_off = true; w.v48 = true; w.u32_off = true; w.run(10.0); ok("contact away for 0.2 s: runs again", w.on);
     let mut w = World::new(); w.v48 = true; w.pack = true; w.run(10.0); brk(&mut w); w.run(60.0); ok("with a pack nothing stops", w.on && w.starts == 1);
     ok("VSYS_OK stuck low, heat cut, cooled to 56.9, 52 or 40 C: not taken for a contact break", [56.9, 52.0, 40.0].iter().all(|&t| { let mut w = World::new(); w.stick = Some((7, false)); w.v48 = true; w.run(20.0); w.temp = 61.0; w.run(0.05); w.temp = t; w.run(5.0); w.temp = 40.0; w.run(600.0); !w.on && w.starts == 1 }));
@@ -190,7 +194,7 @@ fn main() {
         let m = c.save(); let mut d = Chip::boot(m, true); let mut any = false; for k in 0..200 { any |= d.step(In { v48: k > 40, vsys: k > 40, ..r }).0 } ok("also after a reset with good memory", !any && d.why == Why::Over);
         let mut d = Chip::boot([0, 0], true); let mut any = false; for _ in 0..60 { any |= d.step(r).0 } ok("everything unplugged until the memory is gone: starts again", any);
         let mut c = Chip::new(); c.step(In { over: true, ..r }); ok("over-voltage before the first start: no start", !(0..100).any(|_| c.step(r).0)); }
-    ok("weak pack drops out while starting: empty, not a hardware cut", is_low(9_700, false, true) && !is_low(9_700, false, false) && !is_low(9_700, true, true));
+    ok("weak pack drops out while starting: empty, not a hardware cut", is_low(9_700, false, true, true) && !is_low(9_700, false, true, false) && !is_low(9_700, true, true, true));
 
     println!("\n## Resets and memory");
     let run = In { v48: true, vsys: true, sdreq_n: true, ..In::default() };
