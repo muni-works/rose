@@ -44,9 +44,11 @@
 **4. The loop for an hour (row 96)**
 1. Add `isolcpus=5 nohz_full=5 rcu_nocbs=5` to the `APPEND` line in `/boot/extlinux/extlinux.conf`, keep the old entry as a second choice, restart. `cat /sys/devices/system/cpu/isolated` has to say 5.
 2. Set our 20 W mode. Start the load on the other cores: `stress-ng --cpu 5 --vm 2 --vm-bytes 4G`, the GPU load, both cameras (`nvarguscamerasrc` at 30 pictures per second), and `fio` writing and reading on the SSD.
-3. First one minute, to see that it runs: `sudo taskset -c 5 chrt -f 50 ./loop_test --minutes 1`. It says NOT PASSED because of the short time, everything else has to be ok.
+3. First one minute, to see that it runs: `sudo ./loop_test --core 5 --minutes 1`. It says NOT PASSED because of the short time, everything else has to be ok.
 4. Then `--minutes 60`. Keep its output, and `tegrastats --interval 1000 --logfile` beside it.
-5. The network is a stand-in: 80 inputs, 512, 256, 128, 29 outputs, made-up weights. **No trained one exists.** So this shows the time and the pauses, not whether the robot walks.
+5. **A second hour with packets** (rose), only after the plain one, or a pause can't be traced. On the setup computer `loop_test --serve 5005`, connected by the carrier's Ethernet, then `sudo ./loop_test --core 5 --minutes 60 --echo <its address>:5005`. One packet of 128 bytes each way per round, the loop never waits for it. The age of the newest answer is only written down: the other computer isn't real-time and may be the slow one.
+6. **Starts 15 ms or more after the last one are counted,** no failure by themselves. nerv plans 10 ms late as the limit, so rose needs the number.
+7. The network is a stand-in, all **assumed**: 80 inputs, 512, 256, 128 with ELU, 29 outputs, made-up weights. rose expects 13 outputs, twelve leg joints and the waist; 29 is on the safe side. **No trained one exists.** So this shows the time and the pauses, not whether the robot walks.
 
 ## When it counts as failed
 
@@ -59,10 +61,10 @@
 | Heat | no slowing down in `tegrastats` or `dmesg` | the test doesn't count, better cooler |
 | Any crash or restart | | failed, keep the logs |
 
-**Not covered:** our own supply, our cooler, the closed head, the final cameras, speech with real programs, and the CAN and Ethernet traffic.
+**Not covered:** our own supply, our cooler, the closed head, the final cameras, speech with real programs, and CAN.
 
 ## How long it takes
 
-The runs themselves: 10 minutes for the 20 W mode, about 20 for the mode changes, 1 minute and 1 hour for the loop. A changed mode means all of it again. Setting it up comes on top, no figure for that.
+The runs themselves: 10 minutes for the 20 W mode, about 20 for the mode changes, 1 minute and two times 1 hour for the loop. A changed mode means all of it again. Setting it up comes on top, no figure for that.
 
 Sources: [Seeed J401](https://www.seeedstudio.com/reComputer-J401-Carrier-Board-for-Jetson-Orin-NX-Orin-Nano-p-5636.html), [Seeed's install guide](https://wiki.seeedstudio.com/reComputer_J4012_Flash_Jetpack/), [NVIDIA's power modes](https://docs.nvidia.com/jetson/archives/r36.4/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html).
