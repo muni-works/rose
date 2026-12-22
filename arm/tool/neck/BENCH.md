@@ -40,8 +40,13 @@ Nothing here has been done. Nothing is ordered.
 | **Mini: break bolt** | ten from one batch, foot tipped to four sides, **with the real chest edge in place;** then five more shaken 10,000 times at 5.1 N·m | all break between 5.0 and 7.6 N·m and before the ball touches the edge; none of the five breaks or comes loose |
 | **Mini: EL05's top speed** | no load, full voltage, output speed | shows what the hard stop would see if every limit failed |
 | **Mini: turn motor's limits** | `run_mode` 5, `limit_spd` 3, `limit_torque` 1.0: push it with a scale, command a jump; write them before and after the enable; stop nerv's control loop on purpose with `0x7028` = 600 and time it until the motor lets go (40 ms at most); then cut the power, restore it and read all back | never above 3 rad/s or 1.0 N·m; shows which order works, what the head does after the timeout, what is lost at power-off |
+| **Mini: turn motor's start-up time** | switch port 6 on 50 times, cold and warm, and time the first CAN answer; the same with the limiter's transistor bridged | answers with the bridge come clearly earlier every time, with no overlap; if they overlap, there's no limiter check at power-up |
 | **Mini: turn stop, normal use** | head dummy with the real inertia against the stop at 3 rad/s, 1,000 times | strap doesn't move, wire on the lug whole |
-| **Mini: turn stop, giving way** | 3 straps from every batch at -20, 20 and 60 °C, pulled 9°; then the whole neck once with 2.1 J | at least 2.1 J and at most 31 N·m each; SEAT opens within 1.5°, stop ends before 67°, coil whole |
+| **Mini: turn stop, ring** | torque at breakaway and while slipping: new, -20 and 60 °C, greased, dusty, after 4 weeks at rest, after 50 slips | 3 to 5 N·m in every state |
+| **Mini: turn stop, pad and ring together** | whole neck with 0.28, 0.35, 0.42 and 0.67 J, head level and 38° down, at -10 and 20 °C | wire whole at 0.28 J, solid end not reached up to 0.42 J, break bolt whole every time |
+| **Mini: hard fall** | dummy with head dropped onto its chest at 2.7 m/s, neck limp | known limit: ring and bolt may go, bands hold the head |
+| **Mini: EL05 output bearing** | pull, push and tilt until it gives, on a motor to be scrapped | more than the break bolt lets through, 6.7 N·m |
+| **Mini: turn motor's case** | normal use and fan stopped, 35 °C room, cage on | case under 90 °C, air at the motor under 50 °C in normal use |
 | **Mini: turn motor's torque** | turn the head at -10 °C, body leaning 45° sideways, limit at 1.0 N·m | needs 0.7 N·m at most |
 | **Mini: coil past its limit** | 70° each way, 10,000 times | no wire broken, strips don't jam |
 | **Mini: turning with the power off** | port 6 off, body leaning 10, 20, 35 and 45° sideways, warm and at -10 °C | shows from which lean the head turns by itself; the stop's wire stays whole |

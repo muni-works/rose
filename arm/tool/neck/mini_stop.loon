@@ -1,33 +1,33 @@
-;; Mini neck: turn stop that gives way. SKETCH, DO NOT MAKE: shows that it fits and moves. neck_mini_stop.mjs moves it and checks for clashes.
-;; TOO STRONG as drawn: with the head nodded down its twist would break the break bolt. See MINI-TILT.md
+;; Mini neck: turn stop with a soft pad and a slipping ring, turn motor EL05. SKETCH, DO NOT MAKE: shows that it fits and moves. neck_mini_stop.mjs moves it and checks for clashes.
 ;; Frame as mini_ring.loon, head level: z up, origin on the tilt axis. Angles count from the dog's middle at yaw 0.
-;; A soft stainless strap lies in a groove round the turn motor's post, held in the middle, with a lug at each end. The dog on the motor's body turns with the head. At 57.5 deg it meets a lug and
-;; pulls the strap longer. After 9 deg the lug's root meets the end of its window: from there on it's solid
+;; The dog on the motor's body turns with the head and has a rubber pad at each end. At 50.5 deg a pad meets a lug on the ring. The pad gives way by about 7 deg, then the ring slips round the post,
+;; by 9 deg at most: two teeth inside the ring then meet the ends of their windows, 66.5 deg. A strip of spring steel with waves, pressed in between post and ring, sets the friction (tolerance ring)
 [let YAW 0.0]
-[let PULL-A 0.0]        ; how far the lug at + has been pulled, deg
-[let PULL-B 0.0]        ; the one at -
+[let SLIP 0.0]          ; how far the ring has slipped, deg
+[let SQ-A 0.0]          ; pad at + squeezed by, deg
+[let SQ-B 0.0]          ; pad at -
 [let cyl [fn [r z0 z1] [translate 0 0 z0 [cylinder r [- z1 z0]]]]]
 [let ring [fn [r0 r1 z0 z1] [difference [cyl r0 [- z0 1.0] [+ z1 1.0]] [cyl r1 z0 z1]]]]
-[let half [fn [a] [rotate 0 0 a [translate -60 0 0 [cube 120 60 60]]]]]
+[let half [fn [a] [rotate 0 0 a [translate -60 0 0 [cube 120 60 100]]]]]
 [let sector [fn [a0 a1 s] [intersection [half [- a1 180.0]] [intersection [half a0] s]]]]       ; up to 180 deg
-[let Z0 35.8]  [let Z1 37.6]                      ; strap 1.7 x 1.8
-[let LUG 110.5]  [let LUG-W 10.5]  [let TRAVEL 9.0]
-;; Hub screws: 6 M4 on r 12, low heads 7 across (reach r 15.5), at 30 + 60k: key and lugs lie between them
+[let both-ways [fn [s] [union s [rotate 0 0 180.0 s]]]]
+[let Z0 35.75]  [let Z1 37.6]                     ; ring's height
+[let FACE 38.95]                                  ; turn motor's front face
+;; Turn motor EL05 (maker's model): r 23, 44 long, three 4 mm pins on r 8.87, 3 long. Six M4 on r 12, low heads 7 across. How a tool reaches them past the post isn't solved
+[let pins [circular-pattern 0 0 0 0 0 1 3 360 [translate 8.87 0 [- FACE 3.0] [cylinder 2.0 3.5]]]]
+[let yaw-motor [union pins [cyl 23.0 FACE 82.95]]]
 [let screws [circular-pattern 0 0 0 0 0 1 6 360 [rotate 0 0 30.0 [translate 12.0 0 35.0 [cylinder 3.5 2.9]]]]]
-[let window [fn [a0 a1] [sector a0 a1 [ring 14.4 20.0 [- Z0 0.05] [+ Z1 0.05]]]]]
-[let post [pipe [union [cyl 12.0 26.5 35.4] [cyl 17.0 35.4 38.9]]
-  [difference [ring 15.55 20.0 [- Z0 0.05] [+ Z1 0.05]]]
-  [union [sector 130.2 229.8 [ring 15.0 17.0 [- Z0 0.1] [+ Z1 0.1]]]]                    ; solid behind the windows
-  [difference [window [- LUG 0.2] [+ LUG [+ LUG-W TRAVEL]]]]
-  [difference [window [- 0.0 [+ LUG [+ LUG-W TRAVEL]]] [+ 0.2 [- 0.0 LUG]]]]
-  [difference [window -5.1 5.1]]
-  [difference screws]]]
-[let lug [fn [a0 a1] [sector a0 a1 [ring 14.45 19.2 Z0 Z1]]]]
-[let strap [union [sector -5.0 5.0 [ring 14.45 17.3 Z0 Z1]] [union
-  [union [sector 0.0 [+ LUG [+ 1.0 PULL-A]] [ring 15.6 17.3 Z0 Z1]] [lug [+ LUG PULL-A] [+ LUG [+ LUG-W PULL-A]]]]
-  [union [sector [- 0.0 [+ LUG [+ 1.0 PULL-B]]] 0.0 [ring 15.6 17.3 Z0 Z1]] [lug [- 0.0 [+ LUG [+ LUG-W PULL-B]]] [- 0.0 [+ LUG PULL-B]]]]]]]
-;; Dog: steel, on three of the eight M3 in the motor's front ring (r 20.75, EL05 manual page 8)
-[let dog [rotate 0 0 YAW [sector -53.0 53.0 [ring 17.55 23.4 Z0 38.9]]]]
-;; skul's cover ring under the motor (hole r 17.8), turns with the head. It needs a gap for the dog
-[let cover [rotate 0 0 YAW [sector 55.0 180.0 [ring 17.8 28.0 37.7 38.7]]]]
-[let cover2 [rotate 0 0 YAW [sector -180.0 -55.0 [ring 17.8 28.0 37.7 38.7]]]]
+[let pin-holes [circular-pattern 0 0 0 0 0 1 3 360 [translate 8.87 0 35.7 [cylinder 2.1 4.0]]]]
+[let post [pipe [union [cyl 12.0 26.5 35.4] [cyl 16.4 35.4 38.9]]
+  [difference [both-ways [sector -13.2 13.2 [ring 14.5 20.0 35.0 [+ Z1 0.1]]]]]
+  [difference pin-holes]
+  [difference [circular-pattern 0 0 0 0 0 1 6 360 [rotate 0 0 30.0 [translate 12.0 0 34.0 [cylinder 3.6 3.95]]]]]]]
+[let keeper [ring 16.5 18.6 35.4 35.7]]           ; thin washer that keeps the ring up; how it's held isn't drawn
+[let strip [both-ways [sector 14.0 166.0 [ring 16.42 17.08 Z0 Z1]]]]
+[let LUG 117.5]  [let LUG-W 10.0]
+[let lug [fn [a0 a1] [sector a0 a1 [ring 18.0 23.2 Z0 38.6]]]]
+[let slip-ring [rotate 0 0 SLIP [union [union [ring 17.1 18.9 Z0 Z1] [both-ways [sector -4.0 4.0 [ring 14.6 17.3 Z0 Z1]]]] [union [lug LUG [+ LUG LUG-W]] [lug [- 0.0 [+ LUG LUG-W]] [- 0.0 LUG]]]]]]
+;; Dog: steel, on three of the eight M3 in the motor's front ring. Pads: polyurethane, about 95 Shore A, 6.3 long
+[let dog [rotate 0 0 YAW [sector -50.0 50.0 [ring 19.1 23.4 Z0 38.9]]]]
+[let pad-a [rotate 0 0 YAW [sector 50.05 [- 66.95 SQ-A] [ring 19.1 23.2 Z0 38.6]]]]
+[let pad-b [rotate 0 0 YAW [sector [- SQ-B 66.95] -50.05 [ring 19.1 23.2 Z0 38.6]]]]
