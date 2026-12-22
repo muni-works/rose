@@ -16,7 +16,7 @@ Needs Node 22.18 or later. It has no dependencies.
 - **`--low`** names a ground that isn't called ground, such as `B_NEG`.
 - **`--logic`** names a net that must not count as high. Nets named after a voltage, such as `+5V`, never do, unless you give them with `--high`.
 
-Read the line "Counted as high" first. If a pack-voltage net is missing there, parts are missing from the list.
+Read the line "Counted as high" first. If a pack-voltage net is missing there, parts are missing from the list. Parts on a high net that reach no logic net are named too.
 
 | Result | Meaning |
 |---|---|
