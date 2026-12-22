@@ -210,6 +210,35 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
       | 14 | 84.5 | 85.3 | 87.0 | 87.8 |
 
       Share at most 0.64. **So 12 clamps are the least, and the freewheel path should drop about 3 V.** One string open with 12 clamps wasn't rerun here; multisim had 90.2 V for the version before. With the real pack (90 mohm) 10 clamps give 86.3 V.
+    - **CLAMPS AND FREEWHEEL, after audit and the coordinator (2026-12-22, simulated by nerv only, *proposed*). This replaces the table above:** its clamps were at their highest breakdown and twice the sheet's resistance, but only at 85 °C. Rerun with clamps **and** transistors at 125 °C and at -10 °C, 58.1 V, trip 162 A, 0 and 64 A. Worst drain to source, always hot, 0.3 uH, 64 A:
+
+      | 14 clamps | 30 mohm | 60 mohm (hart's lowest) | share |
+      |---|---|---|---|
+      | 6 V freewheel | 89.6 V | 88.8 | 0.63 |
+      | **two strings, one open (11.5 V)** | **94.1, fails** | **93.3, fails** | 0.66 |
+      | three strings, one open (about 6.3 V) | 89.8 | 89.0 | 0.63 |
+      | **four strings, all good (about 3.6 V)** | 87.6 | 86.7 | 0.61 |
+      | **four strings, one open (about 4.5 V)** | **88.3** | **87.5** | 0.61 |
+      | **four strings, one clamp missing** | **88.4** | **87.5** | 0.61 |
+
+      - **More clamps don't help with an open string:** 18 give 91.2 V, 22 still 90.0 at 60 mohm. The freewheel path decides.
+      - **Proposal: 14 clamps and four strings of two FSV20100V** instead of two. The room for four more diodes isn't checked.
+      - **Weak point:** the drop per string at 56 to 225 A is a straight line through 11.5 V at 225 A. The maker has no curve that far. Measure it with a pulse, hot and cold, before drawing.
+      - Lead up to 2.5 uH was run at 60 mohm (worst stays at 0.3 uH). Two faults at once weren't run for this version. multisim has to confirm all of it.
+    - **Schottky from base to emitter of each strike PNP** (audit): without it the 100 nF pushes the base 2.5 to 4.2 V above the emitter when the comparator goes back; the part allows 5. It also recharges the capacitor for the next strike.
+    - **Fuse conditions:** one pack only, 60 mohm or more (1 kHz reading), at most **840 A**, at most **2.5 uH for the whole loop: 1 uH in the pack up to its plug, 1.5 for the rest** (hart). Not measured.
+    - **Heat, coordinator:** air in front **and** behind the board is the plan. The raised spot only if the box shows that it helps with the plate at 45 to 60 °C. The better 5 V converter and leg-port transistors come in if they cost no safety and little room. The box runs both air versions at 6 W and more. The 55 °C target stays until then.
+  - **IS THE NECK PLUG DEAD? Read from the circuit for kore's label, 2026-12-22, nothing measured.** With the pack plugged in and the head on: **never count on it.**
+    - Stop pressed: port 5 stays **live,** on purpose. Power button held 3 s: **live,** nerv has no hardware off for port 5. Pack off by its own switch: dead after emptying. The same with the pack's discharge transistor shorted: **live.**
+    - **One fault that keeps it live after the program says off:** `P5_EN` stuck high (processor, `U35`, a leaky diode on a hot board). It drives **both** `Q15` and `Q38`. One of the two shorted alone doesn't, but isn't noticed today.
+    - **Head off:** both seat wires open, `U33` and `U43` switch port 5 off without the program. `D41` open defeats that.
+    - **After unplugging the pack:** once off, 22.7k and 2.2 uF: 5 V after about 0.12 s, 0.15 with tolerances. The logic dies first and takes `P5_EN` with it, within some seconds at most (estimated; the bus capacitors can feed the logic down to 27 V).
+    - **From the brake board:** `D50` blocks, port 5 has no diode to `BRK_BUS`. Only with `D50` shorted, through 2.35k. From the motor bus: `Q1` blocks, only with `Q1` shorted.
+    - **10 minutes for the rest of nerv:** a limb port empties through 47k beside 210k, so 10 minutes reach 5 V up to about 6.5 mF of motor capacitors, with the 47k open up to about 1.2 mF. The motors' capacitance isn't measured. The bus itself: 20k and less, about 2 minutes for 2 mF. The second board isn't drawn; it needs a bleed resistor.
+  - **20 uF real at P1-P4, P6 and P7** (brake `e1bf07de`, coordinator; *not drawn*): about 47 uF, 100 V aluminium each, so the 57 V doesn't depend on the motors' capacitance. The same type as `C7` is 10 x 10 x 10.2 mm, under the 11 mm.
+    - **Room: about 700 mm² for six.** Only the placement on 80 x 110 mm shows whether it fits.
+    - **Inrush, by hand:** `R?04` (10k) into the 22 nF gives about 36 V/ms, so 50 V in about 1.4 ms and **1.7 A for the 47 uF alone**, about 60 mJ in the transistor (76 at 57 V). The table's "110 uF at 0.5 A, 11 ms" doesn't fit those parts: it would be about 4 A. **Check all six ports against the transistors' safe area with the motors' real capacitance; ports 6 and 7 have the small BSZ146.** A slower ramp is the likely way out.
+    - **Emptying below 5 V:** about 5 s per port (47k beside 210k; port 7 has only the 47k, 6 s). Port test and start wait must allow for it.
     - **Sensor see-through, after audit:** if the sensor sees only half of the transistor's own rise, 100 °C is too high (126 inside). **Then hardware 95, sit 80, warning 70 °C, and the target at 11 A is 55.** That holds until the distance is measured. From 80 to 95 °C: about 17 s at a lasting 32 A (`U2` cuts after 0.7 s anyway), 1.5 to 2 minutes at 11 A with dead blowers. Two estimates of heat capacity are behind that.
     - **Strike parts, after audit:** base of the PNP through 100 nF, so a comparator that sticks on ends the strike by itself; a PNP that shorts puts 4 to 5 W into the 680 ohm, which becomes a fusible type. 15 V Zener at the strike transistor's gate. 1 uF from the comparator's plus to its own minus. PNP emitter straight on the pack side of the shunt. **Hot leakage of FDC86244 isn't in its sheet: measure several at 125 °C before drawing,** under 40 uA for all loads on the gate supply.
     - **Reference: TI REF35, 2.5 V.** 0.05 %, 12 ppm/K to 105 °C: about 0.25 % in all instead of 1 %. The LM4040 is out: 1.5 % over -40 to 125 °C. **Trip window then 132 to 162 A.** Starts in 2 ms, so the copy must hold the gates off until then.
