@@ -341,7 +341,7 @@
 [r "R842" "10k 1%" "CHG_OVLO" "GND"]
 [r "R843" "10k 1%" "CHG_EN" "GND"]
 [r "R846" "100k" "+1V8" "CHG_PG_1V8"]   ;; small on purpose: unpowered, U19 can't pull PG fully low. Ignore PG unless a charge source is present
-[r "R847" "0R DNP" "CHG_FULL" "CHG_EN"]
+[r "R847" "1k 1% DNP" "CHG_FULL" "CHG_EN"]   ;; U19 gets 1.64 V at 1.8 V, needs 1.223 V at most
 [r "R848" "49.9k 1%" "CHG_SW" "CHG_PGTH_A"]
 [r "R993" "49.9k 1%" "CHG_PGTH_A" "CHG_PGTH"]   ;; PG high above about 10.4 V out
 [r "R849" "13k 1%" "CHG_PGTH" "GND"]
@@ -356,21 +356,34 @@
   #["1" "VBAT" "2" "VBAT" "3" "GND" "4" "GND" "5" "PACK_CHG" "6" "GND" "7" "PACK_IN" "8" "PACK_HDQ"]]
 ;; "Plugged in": PACK_IN is tied to GND in the loose pack plug. Open = high = Q49 on = U34 held clear, at once. D31 keeps pack voltage on the contact out of Q49's gate.
 [r "R915" "10k" "PACK_IN" "PACK_IN_N"]
-[r "R916" "100k 1%" "+1V8" "PACK_IN_N"]
+[r "R916" "100k 1%" "CHG_1V8" "PACK_IN_N"]
 [part "D31" "Device:D_Zener" "BZT52C5V1, leakage 2 uA max at 2 V" D123 #["1" "PACK_IN_N" "2" "GND"]]
 [part "Q49" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "PACK_IN_N" "2" "GND" "3" "PACK_SEEN"]]
-[r "R917" "10k" "+1V8" "PACK_SEEN"]
+[r "R917" "10k" "CHG_1V8" "PACK_SEEN"]
+;; CHG_1V8: own supply for U34 and U35, so a lifted +1V8 or +3V3 can't switch charging on (audit). U41 TPS70918 (SBVS186H), 32 V abs max at the input.
+;; EN stays open, as TI allows; never tie it to IN (7 V). From outside its output takes 3 x 1.8 = 5.4 V: D45 holds the rail at 5.0 V or less, with up to
+;; 28.8 V on both inputs, 4.6 mA through R999 and R1000. D46 is silicon, not Schottky: hot leakage would lift an undriven input against 100k.
+;; R919 and R921 sit on the chip side, so an open R999 or R1000 reads "off". 1.77 V from the module arrives as 1.61 V, the chips need 1.17 V.
+;; The rail runs from +3V3, so it can be up while the module is off: both inputs low, no edges, CHG_ALIVE and CHG_FULL low, U19 off.
+[part "U41" "nxhat:TPS709" "TPS70918DBVR" "Package_TO_SOT_SMD:SOT-23-5"
+  #["1" "+3V3" "2" "GND" "5" "CHG_1V8"]]
+[cfp "C942" "2.2u 10V X7R" C0603 "+3V3" "GND"]
+[cfp "C943" "4.7u 16V X7R" C0805 "CHG_1V8" "GND"]
+[part "D45" "Device:D_Zener" "BZT52C4V7" D123 #["1" "CHG_1V8" "2" "GND"]]
+[part "D46" "Diode:BAV70" "BAV70" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_TOG_S" "2" "CHG_ON_S" "3" "CHG_1V8"]]
+[r "R999" "10k 1%" "CHG_TOG" "CHG_TOG_S"]
+[r "R1000" "10k 1%" "CHG_ON_1V8" "CHG_ON_S"]
 [part "U34" "74xGxx:74LVC1G123" "SN74LVC1G123DCUR charge toggle" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
-  #["1" "GND" "2" "CHG_TOG" "3" "PACK_SEEN" "4" "GND" "5" "CHG_ALIVE" "6" "CHGT_CX" "7" "CHGT_RCX" "8" "+1V8"]]
-[r "R918" "130k 1%" "+1V8" "CHGT_RCX"]
+  #["1" "GND" "2" "CHG_TOG_S" "3" "PACK_SEEN" "4" "GND" "5" "CHG_ALIVE" "6" "CHGT_CX" "7" "CHGT_RCX" "8" "CHG_1V8"]]
+[r "R918" "130k 1%" "CHG_1V8" "CHGT_RCX"]
 [c "C907" "470n 16V X7R 10%" "CHGT_RCX" "CHGT_CX"]
-[c "C908" "100n 16V" "+1V8" "GND"]
-[r "R919" "100k" "CHG_TOG" "GND"]
+[c "C908" "100n 16V" "CHG_1V8" "GND"]
+[r "R919" "100k" "CHG_TOG_S" "GND"]
 [r "R920" "100k" "CHG_ALIVE" "GND"]
-[r "R921" "100k" "CHG_ON_1V8" "GND"]
+[r "R921" "100k" "CHG_ON_S" "GND"]
 [part "U35" "74xGxx:74LVC1G08" "SN74LVC1G08DCKR" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
-  #["1" "CHG_ALIVE" "2" "CHG_ON_1V8" "3" "GND" "4" "CHG_FULL" "5" "+1V8"]]
-[c "C909" "100n 16V" "+1V8" "GND"]
+  #["1" "CHG_ALIVE" "2" "CHG_ON_S" "3" "GND" "4" "CHG_FULL" "5" "CHG_1V8"]]
+[c "C909" "100n 16V" "CHG_1V8" "GND"]
 ;; Wake current: 12 to 20 mA from CHG_VIN. R914 can stand a shorted charge line for good, 0.41 W at 20 V. D32 stops current back from the pack.
 [r "R913" "1k DNP" "CHG_ALIVE" "WAKE_G"]
 [r "R922" "100k" "WAKE_G" "GND"]
@@ -1022,7 +1035,7 @@
   #["R840" "charge current limit, 2.31 to 2.89 A"]
   #["R841" "charge overvoltage trip, 22.1 to 23.7 V"] #["R842" "same"]
   #["R843" "charge switch off when nothing drives it"]
-  #["R847" "charge link, not fitted: charging off"]
+  #["R847" "charge link, not fitted: charging off"] #["R999" "charge toggle, and current into the chip if +1V8 is lifted"] #["R1000" "same, charge on"]
   #["R913" "wake link, not fitted: charging off"]
   #["R848" "charge power-good level, 10.4 V"] #["R849" "same"]
   #["C840" "charge voltage slope"]
@@ -2024,6 +2037,13 @@
 [EcadPlace "R996" -126.00 -440.00 0.0]
 [EcadPlace "R997" -116.00 -440.00 0.0]
 [EcadPlace "R998" -106.00 -440.00 0.0]
+[EcadPlace "U41" -156.00 -450.00 0.0]
+[EcadPlace "C942" -146.00 -450.00 0.0]
+[EcadPlace "C943" -136.00 -450.00 0.0]
+[EcadPlace "D45" -126.00 -450.00 0.0]
+[EcadPlace "D46" -116.00 -450.00 0.0]
+[EcadPlace "R999" -106.00 -450.00 0.0]
+[EcadPlace "R1000" -96.00 -450.00 0.0]
 [EcadPlace "R994" -106.00 -430.00 0.0]
 [EcadPlace "R995" -96.00 -430.00 0.0]
 [EcadPlace "Q62" -86.00 -430.00 0.0]

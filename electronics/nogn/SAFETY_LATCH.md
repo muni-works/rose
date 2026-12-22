@@ -442,4 +442,6 @@ The chip measures `SYS_PU` while exactly one thing holds it off. Over a quarter 
 
 None of these can overheat the head as long as the temperature cut works.
 
+**The charge logic has its own supply since 2026-12-22** (`U41`, 1.8 V from +3V3, held under 5 V by `D45`). It can have power while the module is off or booting. Then both inputs are held low by `R919` and `R921`, `U34` sees no edges, `CHG_ALIVE` and `CHG_FULL` stay low and `U19` stays off. While +3V3 rises, a level change on "pack plugged in" can't start `U34` either, because its toggle input is low. Read from the circuit, not modelled or measured.
+
 **Charging doesn't depend on this chip.** `U34` ends it within 0.1 s without the module's toggle, `U19` limits current and voltage, and the pack has its own protection. The links aren't fitted yet either.
