@@ -12,7 +12,17 @@ python3 print_check.py fab/cortex/print/*.stl   # wall / overhang / bed-contact 
 
 **Slice the files in `print/`.** They are watertight and already in print orientation: drop them on the plate and
 don't rotate them. The model-frame `*.stl` here match them. vcad's own STLs for the tub, floor and exhaust grille have
-open edges (see `cortex/NOTES.md`). The `*.step` files come from vcad's BRep, so use them for CAD reference, not for slicing.
+open edges (see `cortex/NOTES.md`). Use the `*.step` files for CAD reference, not for slicing, except the six below.
+
+**These six STEP files are faceted. They are for viewing only: don't machine or slice from them.** Some or all of their round
+faces and holes are made of flat facets:
+
+- `cortex-sled.step` (the aluminium part)
+- `cortex-floor.step`
+- `cortex-tub.step`
+- `cortex-tub-d4.step`
+- `cortex-exhaust-grille.step`
+- `cortex-ear-grilles.step`
 
 Printer: Bambu P1S, 0.4 nozzle (a 0.2 nozzle is better for the grilles). Times are **estimates** from part volume,
 not a slicer run. Check them when you slice.
