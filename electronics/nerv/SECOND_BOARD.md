@@ -51,11 +51,17 @@ Place (rose): upright, left of nerv, above the battery plug. **Both plugs on the
   | Braking, through the closed breaker | up to 57.6 V (brake, calculated) | up to seconds |
   | nerv's breaker opens a dead short, next version | up to 86 V, limit 90 (nerv's simulation) | about 10 us. **Plan for 95 V, 20 us** |
   | Plugging the pack in | under the clamps' 66 V, estimated | microseconds |
-  | Brake board dead while braking | 64 to 94 V (`D3`) | until the fault reaction, **not covered by a converter for 75 V** |
+  | Brake board dead while braking | 64 to 94 V (`D3`) | **no guaranteed end**, see below |
 
 - **Emptying after the pack is switched off, ports off:** 27 V almost at once, below 15 V after about 1 s, below 5 V after about 4 s (60 uF through 20k). With tolerances plan **10 s**. Stop and the power button don't empty `VIN`.
-- **`F4` 0.5 A (Bel 0685F0500, breaks 50 A at 63 V DC) with `R339` 10 ohm** (audit): fits. Switch-on takes about 0.0003 A2s with 2.2 uF at 58 V, the fuse melts at 0.0015. A short is limited to 5.8 A.
-  - **Open:** between 0.5 and 1 A the fuse may never open, and `R339` then gets 2.5 to 10 W. It has to be a type that opens by itself without a flame, with nothing sensitive beside it. No part chosen.
+- **How long 64 to 94 V last with the brake board dead: no upper limit is guaranteed.** No hardware cuts it. It lasts as long as the motors return more than nerv and the head use (about 54 W): single pushes or a fall, less than a second each by guess, again and again until the robot sits. At 1 rad/s it should be over (11 W returned at most). **Plan as lasting, up to 94 V.**
+- **`F4`: Bel's 0685F0500 is out,** it breaks only at up to 63 V DC (audit). Looked at:
+  - Schurter UMF 250, 3405.0163.24: 0.5 A, 125 V DC, breaks 100 A or more, 0.042 A2s, 10.1 x 3 mm. **But at 1 A it may take 120 s** (sheet), audit wants 5 s.
+  - Littelfuse 0451.500: 0.5 A, 125 V DC, 50 A. Melting 0.08 A2s by distributors. **Sheet not read** (Littelfuse refuses automated fetches), so the 5 s at 1 A aren't shown.
+  - **`F3` has the same fault:** also Bel C1F, 63 V DC, on `VIN`. `F1` (Bel 0ACH-9600) is rated 72 V, 80 V by Bel's own test, so not for 94 V either. `F2` is rated 125 V.
+- **`R339`: no part opens at 2.5 to 10 W.** Bourns FW (fusible, coating UL 94V-0): the 2 W type needs about 37 W to open within 60 s. ***Proposed*: 4.7 ohm instead of 10, Bourns FW50A, 5 W, 18 x 7.5 mm.** Between 0.5 and 1 A it then gets 1.2 to 4.7 W, inside its rating up to 70 C of air. A short is limited to about 12 A at 58 V, 20 A at 94. Its body gets about 250 C hotter at full load: nothing beside it.
+- **Panel's start test** (kore): its 5 V come about 1 s after the 48 V. An answer clearly earlier = limiter's transistor shorted, no arming. Works only after a real power-up: the processor knows from its reset cause. After a watchdog or program restart the panel is already on, no test then. The time from 48 V to the processor's start has to be measured. The robot must have been off for 10 s.
+- **Metal tray:** screwed metal to metal to the robot frame, and joined to nothing else: not to pack minus, 5 V minus or the module's pins. nerv watches the frame (`FRAME_X`), so a 48 V wire touching the tray is noticed and blocks arming. *Proposed, for audit.*
 - **`BTN_PWR`:** goes straight to the processor's pin 77. Whether that pin takes 5.5 V isn't shown (ST's sheet is missing here), surely not with the 3.3 V dead. **Next version: 10k in series at the pin.** `U50` takes 5.5 V.
 - **Two separate grounds on that board, joined only through `J5`'s cable:** no problem for nerv. audit decides.
 - **Heat, 0.5 to 0.8 W:** only downstream of nerv in the air, never ahead of it. nerv has nothing to spare.

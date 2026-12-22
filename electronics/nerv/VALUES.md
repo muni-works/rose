@@ -98,6 +98,10 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
     1. **Trip 147 A, window 138 to 156 A** (was 150-193). Shunt 1 % and 0.75 % for heat, reference 1 %, divider 0.3 %, comparator 4 mV (TI's TLV3201 sheet, -40 to 125 °C) and half its hysteresis, at 1 mohm. **From the filter to the start of the gate's fall at most 0.35 us:** comparator 0.055, the rest is the PNP and the strike transistor, *parts still to be chosen for it*. At 0.6 us the share is 0.70, no room left.
     2. **Each copy has its own 1 mohm shunt, one behind the other.** Copy 2 measured at the big pads before, 0 to 10 % too high, which doesn't fit into this window. Costs about 1 W more at 32 A. One torn sense pad still blinds only one copy.
     3. **A fast 200 V diode in each strike path.** Without it the strike pulls the gate up as soon as the source goes below ground. With it a dead hold makes no difference any more.
+    0. **multisim's short screen passes, 192 runs** (`42fd773` on rose#95, 162 A, 14 clamps, four strings): worst drain to source **88.4 V** (one string open or one clamp missing), share 0.62, `VIN` 85.3 V. Cold at most 82.1 V. String open and clamp missing: 89.1 V.
+       - **Limit for the diodes:** one string at 75 A under 6.5 V, under 5.5 V with a clamp missing too. Test 37 stays at 4.5 V.
+       - **Without `C1`: 100 V, fails.** So `C1` is fitted **twice**, both close to the transistors, types with flexible ends (coordinator).
+       - **Still fails: a transistor whose gate is cut off** (up to 94 V, share up to 6 in earlier runs). Clamps don't help. multisim runs it with hart's trip and the fuse behind it. Not run: uneven sharing between strings, far clamps, plug-in cases, two transistors breaking differently.
     4. **`C1` stays.** It feeds the short through the shunt, so the trip comes earlier: 0.49 instead of 0.63 with 64 A flowing. Without it one case reaches avalanche. It also takes the fast edges at the clamps. It costs at a short from no load: 0.63.
     5. **100k from gate to source at each transistor, on the transistor's side of `R8`/`R9`.** If a gate connection breaks while on, that transistor otherwise stays on and burns in a short (share far over 1). With 100k it goes off within some milliseconds. **Not covered:** the transistor's own gate solder joint opening, and a short in those milliseconds.
     - Unchanged: 10 clamps, `R6` 100 ohm for switching on, `R7` 10 ohm for off (as drawn), 2.35 ohm per gate, hold 5 ohm, strike 10 ohm for 30 us, two freewheel strings.
@@ -341,6 +345,14 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
 - The 0.5 mΩ part dissipated half of this (0.45 W at 30 A). Doubling RSNS also doubles the sense-path drop (30 mV at 30 A) and the INA228 signal, which helps resolution.
 
 ## Ports (TPS48111 + back-to-back FETs + shunt)
+
+**Does a tripped port come back by itself? As drawn, no** (checked 2026-12-22 against TI SLUSEE5E, 8.3.3.1 to 8.3.3.3). All seven ports have 100k across the timer capacitor (`R309`, `R409`, `R509`, `R609`, `R709`, `R809`, `R909`), which is TI's latch-off. TI says the same works after a short.
+- **But one open 100k brings the retry back, and nobody notices.** 22.7e6 x C: **ports 5 and 6 after about 340 s**, port 7 after 750 s, limb ports after 2,270 s.
+- ***Proposed*, 7 small resistors, about 1 mm2 each plus space: a second 100k beside each.** Either one alone still latches (at most 0.33 V on the timer, 1.1 V or more needed). The trip time grows by about 10 % (limb ports 1.58 -> 1.73 s typical).
+- **What releases the latch:** enable or `INP` low, or the chip's supply gone. So a stop, a restart or a mistake in the program can release it. Then the port stays off only because its enable is low. Ports 5 and 6 need a fresh edge in hardware (`U43`, `U44`), ports 1-4 and 7 don't.
+- **To hold it in hardware until the start button is pressed:** one memory cell per port, set by its fault output, cleared by the arming edge. For ports 1-4 and 7 by estimate 3 double flip-flops and about 15 small parts, 60 to 80 mm2. Not drawn, for the coordinator and audit.
+- **Measuring every port:** `U65` reads all seven on the next board. Boards up to now only read port 5.
+- **Emptying a port with 1 mF on it:** 47k beside 210k, 57.6 V to 5 V in about 95 s. Port 7 has only 47k: about 115 s.
 Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:** a 30 A trip doesn't protect the neck's contacts or 20 AWG wire. Same circuit and land pattern, different values.
 
 | Port | Continuous | Peak (blanked) | Hard trip | Inrush |

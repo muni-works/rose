@@ -225,8 +225,8 @@ The metal frame is tied to pack minus **only on nerv**: 1.41 Mohm to minus, 0.94
 - Never add a pull-up to 5 V on the panel's side of `U57`.
 - **Temperatures** (rose, provisional; all four are settings): neck air 45 C arms down, 48 C sit; neck plate 65 C arms down, 70 C sit, **which means a reading of 63.7 and 68.7 C,** because that sensor can read up to 1.3 C too low at 70 C (kore, calculated; coordinator). Sit 10 s after the limit. Use the ratio to the third input. A missing or shorted sensor counts as too hot.
 
-- **Panel's blowers** (kore, next board): after three failed restarts of one, switch that one off for good until the next start, and say so.
-- **Panel's 5 V** comes from its own converter on the next board. If it fails, treat the panel as lost; the board's own 5 V stays. **The sit starts after the three missed answers and never waits for a temperature** (audit): without blowers the breaker heads for the 95 °C stop, and then the robot drops.
+- **Panel's blowers** (kore, next board): after three failed restarts of one, switch that one off for good until the next start, and say so. **The same when both are lost: both off, panel stays on** (kore 2026-12-22), and the sit starts 10 s later as above. The fan chip's watchdog must not start them again: keep serving it.
+- **Panel's 5 V** comes from its own converter on the next board. If it fails, treat the panel as lost; the board's own 5 V stays. **The sit starts after the three missed answers, at the latest 2 s after the last good one** (coordinator), **and never waits for a temperature** (audit): without blowers the breaker heads for the 95 °C stop, and then the robot drops.
 
 ## Brake signal missing while running
 Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s timer is only the backup. rose: a sit or hold returns about 0.02 J, but a caught fall with every joint braking up to **170 J at 750 W** (a ceiling, `body/power/POWER.md`). 1 J already needs 1.9 mF to stay below 60 V, so capacitors can't solve it. **So keep a voltage limit that acts by itself:** if the bus climbs towards 60 V, reduce damping, then let the motors go soft. **Open.**
@@ -620,10 +620,14 @@ Until 2026-12-22 a limb port could carry almost 20 A forever, but its XT30 plug 
   - Every target is cut to the limit before it goes out. Past a limit only targets that lead back are accepted.
   - **Already past it when enabled:** nothing moves by itself. Hold, report, wait for a command that leads back.
   - **More than 3° past it while running:** hold, report, then lower towards 0° at 0.5 rad/s at most. Only while the angle can be believed; if it jumps or goes silent, treat it as a lost motor.
-  - **Strapped elbow:** J4 without torque, its angle is still read. **More than 10° from straight, or no reading: J1 isn't enabled** (lymb's proposal). *Bench:* does the motor answer with its angle while it isn't enabled?
+  - **Strapped elbow:** J4 without torque, its angle is still read. **More than 10° from straight, or no reading: J1 isn't enabled** (lymb's proposal). **While J1 runs, keep reading J4:** past 10° or silent = the strap has come loose. Hold, report, then lower J1 slowly as above (lymb). By the RS00 manual the answer to the stop command (type 4, byte 0 = 0) carries the angle, also when not enabled. *Bench,* on an RS00: power off, turn by hand to angles on both sides of zero, power on, compare.
+  - **`zero_sta` (`0x7029`) = 1 on every arm motor,** saved, read back before every enable (lymb). Otherwise -10° reads 350° after power-on and every limit here is wrong. **J3** goes from -190 to +90°: a reading above +90° plus a margin means minus 360°.
   - **Lean over 20°** (nerv's own `U26`) for 0.1 s: J1 not above +60°, and slowly back below it. +90° only after the lean was under 15° for 1 s and with a new command. Sensor silent or wrong: same as leaning.
   - **0.35 kg in the hand:** nerv has no sensor for it. It stays a rule for people.
   - All of this ends when the program hangs. It doesn't replace the stop.
+- **A tripped motor port stays off until a person acts** (coordinator 2026-12-22, *not written*). The port chip latches (`VALUES.md`, "Ports"), but it forgets that when its enable drops, at a stop or a restart. So: on `PORT_FLT` with a port's output gone, take that port's enable away at once, store the port in flash, and never raise it again without a person. Port back only when it reads below 5 V.
+- **A torc that restarted or dropped off the bus is never enabled again by itself** (coordinator, torc). It's a lost motor: stop or controlled sit, reason stored, only a person's new start enables it.
+  - **Silent torc = "drive gone, input switch probably open".** Releasing it takes the 48 V away: a person starts it, the robot sits or hangs and a person confirms that, every drive on the port is disabled and still, port off until it reads **below 5 V and for at least 45 s** (torc, calculated), port on, drives stay disabled. The same drive silent again: port stays off, inspect the board.
 - **Low voltage:** RS00 and RS02 are specified from 24 V, RS06 from 15 V, fault at 12 V.
 
 For torc, all *proposed*:
