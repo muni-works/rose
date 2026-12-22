@@ -354,6 +354,7 @@ The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
 
 **1. Gas near a face**
 - **The openings are at ear height, and at a desk a face is less than a metre away.** Hot gas goes backwards, but the poisonous part spreads in the room. No opening solves that.
+- **Too low, corrected 2026-12-22: a newer study burnt what's almost certainly our own cell and got 34 mg/Wh when full, up to 81 at other charges [21], [22]. So 123 to 294 mg per cell, not 87 to 189.** The table below still has the older figures; 6h and 6i have the new ones.
 - **HF, from the paper itself (2026-12-22)** [6]. It's scaled by energy, mg per Wh. **The 200 came from pouch cells. The two kinds of round LFP cells gave 24 and 52 when full,** one test each, larger cells than ours (about 10 and 26 Wh). A third value of 12 at half charge was too low by the paper's own note.
 
   | | HF | closed room, 30 m³ | small room, 10 m³ | the first 1 m³ around the head |
@@ -740,8 +741,8 @@ The worst case is what counts at a face. If one cell can't set off the next, tha
 | | **one of today's, 3.6 Wh** | **two small, 1.9 Wh each** | **three small, 1.9 Wh each** | six small, 3 × 2 | three of today's |
 |---|---|---|---|---|---|
 | gas, one cell, planned | 1.5 l | **0.8 l** | **0.8 l** | **0.8 l** | 1.5 l |
-| HF, one cell (24 to 52 mg/Wh) | 87 to 189 mg | **46 to 99 mg** | **46 to 99 mg** | **46 to 99 mg** | 87 to 189 mg |
-| if all go off after all | the same | 1.6 l, 92 to 198 mg | 2.4 l, 137 to 296 mg | 4.8 l, 276 to 600 mg | 4.5 l, 260 to 570 mg |
+| HF, one cell (34 to 81 mg/Wh [21], [22]) | 123 to 294 mg | **65 to 156 mg** | **65 to 156 mg** | **65 to 156 mg** | 123 to 294 mg |
+| if all go off after all | the same | 1.6 l, 131 to 311 mg | 2.4 l, 196 to 467 mg | 4.8 l, 390 to 930 mg | 4.5 l, 370 to 880 mg |
 | swap at 18 W, aged | 3.5 min | 2 to 4 min, up to 75 mΩ | 4.5 to 11 min | 21 to 26 min | 24 min |
 | swap at 36 W, aged | no | no | 0 to 2.5 min | 4 to 12 min | 10 min |
 | neck fails, 3 s at 47 W, then sit and shut down at 36 W, aged | **no** | **no** | **only with a good cell, see below** | yes | yes |
@@ -760,7 +761,7 @@ The ranges for small cells are for 50 to 110 mΩ per cell when new, twice that w
   | **18 W at once, in hardware** | about 140 mΩ, ordinary cells do | **about 75 mΩ, a good one. One of today's alone does too** |
 
 - **So nogn's 18 W is worth more than any other step.**
-- **Recommendation: two small cells in series, if nogn gets to 18 W at once and the cell has 75 mΩ or less.** Half the gas of the bigger cell in the worst case, about the same energy, and by hand they just go into the chamber skul has room for. They need a converter from about 5 to 7 V up to 10 V.
+- **Recommendation: two small cells in series, if (none found yet, see part 5) nogn gets to 18 W at once and the cell has 75 mΩ or less.** Half the gas of the bigger cell in the worst case, about the same energy, and by hand they just go into the chamber skul has room for. They need a converter from about 5 to 7 V up to 10 V.
 - **Without the 18 W, nothing that fits keeps an aged head on when the neck fails.** The legs sit without it anyway, so it would be a swap battery only: the person asks, the head goes to 18 W, then it's lifted.
 - **Second choice: one of today's cells.** It fits and has a sheet, but twice the gas, so the filter has to catch more.
 - Three or six small ones only with a bigger head.
@@ -790,11 +791,11 @@ The ranges for small cells are for 50 to 110 mΩ per cell when new, twice that w
 
 | | in 30 m³ | in 10 m³ | in the first 1 m³ |
 |---|---|---|---|
-| **one small cell, 46 to 99 mg HF** | 2 to 55 % | **67 to 85 %** | 97 to 98 % |
-| one of today's, 87 to 189 mg | 48 to 76 % | 83 to 92 % | 98 to 99 % |
-| three small ones together | 67 to 85 % | 89 to 95 % | 99 % |
+| **one small cell, 65 to 156 mg HF** | 31 to 71 % | **77 to 90 %** | 98 to 99 % |
+| one of today's, 123 to 294 mg | 63 to 85 % | 88 to 95 % | 99 % |
+| three small ones together | 77 to 90 % | 92 to 97 % | over 99 % |
 
-Never over 25 mg/m³ in the first cubic metre takes 46 to 75 % for one small cell. **So plan for 95 % and never without a filter.** How it really mixes, only the test at the face shows.
+Never over 25 mg/m³ in the first cubic metre takes 62 to 84 % for one small cell. **So plan for 95 % and never without a filter.** How it really mixes, only the test at the face shows.
 
 | way | HF | CO | what I think |
 |---|---|---|---|
@@ -805,11 +806,11 @@ Never over 25 mg/m³ in the first cubic metre takes 46 to 75 % for one small cel
 | hopcalite for CO | none | in dry air yes | **no.** Moisture stops it, and it soaks up solvents that can explode later [19] |
 | duct or extraction at the desk | yes, there | yes, there | only for charging at a fixed place, not in the hand |
 
-- **CO needs no filter for one small cell.** About 40 mg by the median, 230 at the very worst (a quarter of 0.8 l), against 229 mg/m³ allowed. All in the first cubic metre that's just at the limit, in a room far below. The test measures it.
+- **CO needs no filter for one small cell.** 27 to 50 mg by the study on our cell [21], against 229 mg/m³ allowed, so below it even in the first cubic metre. The test measures it.
 - **I was too negative before (6c, D).** The bed can be fast enough, because the gas has only about a millimetre to go to the next grain. **But that's an ideal sum:** even flow, clean grains, HF that sticks at the first touch. Soot and electrolyte can clog or coat it. One thesis with particle filters at the vent saw one clog on its surface, and warns that a filter that holds the gas back makes things worse [20].
 - **So the filter may never be the only way out.** A flap beside it opens at 0.1 bar. Then the gas goes out unfiltered, and that counts as a fail in the test.
 - It wears out by moisture: closed off by a thin foil that tears, swapped at service.
-- **There's no room found for it yet.** With the mesh it needs about 120 cm³, any shape with about 50 cm² across, and the chamber takes the last big free space. **Without a filter I expect the test at the face to fail, so this matters as much as the cells.**
+- **50 cm² don't fit. skul has 15 cm² by 2.5 cm.** For one small cell that's still 95 % and more by the same ideal sum, with grains of 2 to 3 mm, but 0.02 to 0.09 bar when clean, and it clogs about three times sooner. With 0.1 bar for the flap there's hardly any margin. **So only a test can say whether it's worth it.** The mesh would sit in the channel before it. **Without a filter I expect the test at the face to fail, so this matters as much as the cells.**
 
 **4. Gas test: steps, what a lab needs, rough cost**
 
@@ -817,7 +818,7 @@ Conditions and pass marks: [`GAS_TEST.md`](GAS_TEST.md) (in #36) and 6b. Cheapes
 
 | step | what | answers | rough cost, a guess |
 |---|---|---|---|
-| **1** | three single small cells, full, 48 °C, in a closed vessel with a known hole. HF, CO, H2, amount, speed, heat | is one small cell really 0.8 l and under 100 mg HF? | 8,000 to 15,000 dollars |
+| **1** | three single small cells, full, 48 °C, in a closed vessel with a known hole. HF, CO, H2, amount, speed, heat | is one small cell really 0.8 l and under 160 mg HF? | 8,000 to 15,000 dollars |
 | **2** | the same with mesh and grains behind it, three runs | does the filter catch 95 %, does it clog? | 6,000 to 12,000 |
 | **3** | the pack in its tray, no head, three runs: middle cell, end cell, after six drops | **does it stay at one cell?** | 8,000 to 15,000 |
 | **4** | the whole head at a dummy face, 0.5 m, closed room of about 10 m³, three runs: upright, on its back, and with the spark | **the pass mark for people** | 15,000 to 35,000 |
@@ -834,10 +835,86 @@ Conditions and pass marks: [`GAS_TEST.md`](GAS_TEST.md) (in #36) and 6b. Cheapes
 
 **5. What's open**
 - nogn: 18 W at once when the neck fails? It decides between ordinary and special cells.
-- skul: do two cells of 14.5 × 50 mm with 5 mm of blanket between them go into the one-cell chamber (27 × 81 × 34 mm inside)? **And where can about 120 cm³ of filter go?**
+- skul: do two cells of 14.5 × 50 mm with 5 mm of blanket between them go into the one-cell chamber (27 × 81 × 34 mm inside)? **Yes (skul): staggered front to back, still 5 mm apart, 3.8 mm are left, with fixed insulation at front and back.** The sheet and blanket between them may lie at an angle, as long as it's 5 mm at the closest point.
 - **The opening (skul's check):** the way to the high one, on the slope, has 6.4 cm² at its tightest, the low one ends in only 3.7. **hart: the high one alone is right as a direction,** if a raised rim keeps 15 mm free all round and no floor, hand or cloth can close it. That replaces the rule of two openings, so audit has to agree, and a test with a hand, a cloth and a pillow has to show it. Both ends of every cell reach it. 6.4 instead of 7 cm² raises the pressure by about a fifth: fine for small cells, for one of today's only once its flow is measured.
-- A small LFP cell with a sheet that gives current and resistance. The search goes on, no maker asked.
+- **A small LFP cell: searched, none found that's good enough on paper.** Two in series need about 4 A for two minutes and 75 mΩ or less. Sheets and listings for 14500: 1.8 A steady at 60 to 80 mΩ (Drypower, Cottcell); 2.5 A steady, 4 A peak (Melasta, by a search summary); 6 A only as a pulse (a shop). One shop claims 10 A for 5 s at 30 mΩ, with an obvious error in its sheet. **So today it's one of today's cells,** unless a maker is asked.
 - nerv's limit lets up to 226 W through, not 130. With nogn's new cut after 0.25 to 0.41 s it's about 95 J at most, **so the 130 J for the hot wall still hold** (nogn, 2026-12-22). Not covered: a `Q44` that's only partly burnt with a harder short behind it.
+
+## 6i. Are we asking more of this battery than anyone asks of a phone?
+
+Asked by the Coordinator, 2026-12-22. **Yes. No standard I could look into measures gas at a person, and by published figures one burning phone would fail our pass mark too.** But a phone comes with proof that a fire is rare, and we have none yet. The rule doesn't change until Cam has seen this and audit has read it.
+
+**1. What comes out, side by side** (cells burnt on purpose, full or at all charges)
+
+| one failure | energy | HF per Wh | **HF** | CO |
+|---|---|---|---|---|
+| one small LFP cell | 1.9 Wh | 34 to 81 mg [21], [22] | **65 to 156 mg** | 27 to 50 mg |
+| **one of today's cells** | 3.6 Wh | the same, **measured on this cell** | **123 to 294 mg** | 51 to 94 mg |
+| **a phone** | about 15 Wh | 9 to 25 mg (LCO) [6], [21] | **135 to 375 mg** | 180 to 255 mg |
+| one cell of a laptop | about 10 Wh | 15 mg, one test of whole packs [6] | about 155 mg | not known |
+| a whole laptop pack | 62 Wh | 15 mg [6] | about 930 mg | not known |
+
+- **LFP gives more HF per Wh than phone cells, not less.** We come out level or lower only because the cell is small.
+- **The phone row is arithmetic:** nobody seems to have measured a whole phone. With gas-washing bottles the same phone-type cells gave 29 to 38 mg per Wh, so up to 570 mg.
+- LFP burns less fiercely: full phone-type cells gave about twice to three times the peak heat per Wh of the round LFP cells [6].
+
+**2. What the usual standards ask**
+
+**The standards themselves cost money and I haven't read them.** This is from test reports and guides.
+
+| | for | tests | HF or CO at a person? |
+|---|---|---|---|
+| **IEC 62133-2** | cells and packs | short circuit, free fall, 130 °C oven, crush, overcharge, forced discharge, vibration, shock. Pass: no fire, no explosion [23] | **not in the report I read** |
+| **UL 2054** | packs, USA | 7 electrical, 4 mechanical, 4 on the case, 1 fire, 2 climate [24] | not named |
+| **IEC 62368-1,** annex M | phones, computers | charging stays safe with a fault, fire enclosure, drop with a full battery, then 24 h and three cycles. Pass: no fire, no explosion [25] | **not in the report I read.** Only hydrogen from lead batteries |
+| **UN 38.3** | transport | height, heat, vibration, shock, short circuit, impact or crush, overcharge, forced discharge [26] | no |
+| **UL 3300** | robots near the public | movement, stability, collisions, together with a base standard [27]. **Its battery part I haven't seen** | not known |
+| IEC 62115 | electric toys | rechargeable cells to IEC 62133, by a search summary. **A toy for children has rules of its own** | not known |
+
+**None of them asks "what if a cell burns beside a face?" They ask "does it burn when it's abused?"** None of those I could check tests whether one cell sets off the next, either.
+
+**3. What a phone relies on, and what we have**
+
+| | a phone | our head |
+|---|---|---|
+| cell | made in millions, tested to IEC 62133-2. An estimate: one internal short in 5 to 10 million cells [28]; a patent says 1 to 5 in a million | a maker's cell. **Which certificates it has: not checked** |
+| protection | two stages, tested with faults | on paper, two stages and a fuse. **Nothing built** |
+| charging | tested with one fault | on paper. Off in hardware until audit signs |
+| strength | drops from 1 m with a full battery | six drops from 1.5 m planned. **Nothing tested** |
+| one cell doesn't light the next | mostly one cell | barriers on paper, test planned |
+| gas | goes wherever it goes | way out, filter and pass mark: **more than a phone has** |
+| production | every piece checked, recalls possible | **built by hand, no check list for making it yet** |
+
+**4. Where our head is worse than a phone**
+- **It's our own pack.** That's the biggest difference, bigger than the gas.
+- 18 to 47 W out of 3.6 Wh: 5 to 13 times its capacity per hour. A phone draws a few watts out of 15 Wh.
+- Warm place, 40 to 50 °C, for years.
+- It's heavier, carried by hand and falls with a robot. The hit is harder.
+- A fan inside can spread gas or feed a flame.
+- **Children come close, and it talks to them face to face.**
+- One person can put a phone down and walk away. A robot may stand between a person and the door.
+
+**Better than a phone:** less energy, a cell type that burns less fiercely, a planned way out, nobody sleeps with it, and charging alone isn't allowed.
+
+**5. Two ways**
+
+| | **A: our strict rule** | **B: like a normal product** |
+|---|---|---|
+| what | filter, and HF and CO measured at a face when a cell burns | a certified cell or finished pack, and the usual tests |
+| shows | **what happens if it goes wrong** | **that it rarely goes wrong** |
+| rough cost | 37,000 to 77,000 dollars, a guess | IEC 62133-2 5,000 to 12,000, UN 38.3 2,000 to 7,000 [29]: **7,000 to 19,000.** UL 2054 on top 15,000 to 30,000. The whole robot (62368-1 or UL 3300): no public price found |
+| time | not known | 6 to 10 weeks for IEC 62133-2 alone [29] |
+| **leaves open** | **how rare a failure is.** Three good runs say nothing about one in a million | **HF at the face, the next cell, our shell with its fan and opening, 47 W in the warm.** If a cell burns beside someone, it's about like a burning phone |
+| fits the head? | room only for a small filter | a finished pack that fits and gives 18 W: not searched. Our own pack would need all tests itself |
+
+- B's prices are one battery seller's. Suppliers' lists start lower, others go to 40,000 and more.
+- **B isn't "certified cell and done".** The certificate covers the cell, not our pack around it. A pack that's opened or changed loses its own.
+
+**hart's view: neither alone. B, plus the two parts of A that B leaves out and that our design rests on:**
+1. three single cells (step 1), so we know what we have;
+2. **three runs with the pack in its shell (step 3): it stays at one cell, and flame and gas go out only at the back.**
+
+That's about 23,000 to 49,000 dollars, both ranges guesses. The filter then becomes "as good as fits" instead of a condition. **What Cam would accept with it: in the rare case that a cell burns, it's as bad for people beside it as a burning phone. Put it down, get out, air the room.** With children there I'd still want step 4, the measurement at the face, before saying yes.
 
 ## 7. A cell that lets gas out: noticing it, and what then
 
@@ -966,3 +1043,21 @@ A sensor that's broken or unplugged reads out of range. That's a fault with a me
 [19] **Search summary only.** Catalytic oxidation of CO at high humidity, US report ADA087206: <https://apps.dtic.mil/sti/tr/pdf/ADA087206.pdf>.
 
 [20] Thesis, KTH, read in part: <https://kth.diva-portal.org/smash/get/diva2:1798314/FULLTEXT01.pdf>.
+
+[21] Claassen et al., part 3, Batteries 12 (2026) 193, open access: <https://www.mdpi.com/2313-0105/12/6/193>. Cells heated on a hot plate until they went off, at least three of each. **LFP: round 18650 from LithiumWerks, 3.63 Wh; part 1 lists the APR18650M1B sheet, so it's almost certainly our cell.** HF 34 mg/Wh when full, 67 to 73 at all other charges; CO 14 to 26. LCO pouch, 9.25 Wh: HF 9 to 15, CO 12 to 17. Solvent vapour of LFP 555 to 924 mg/Wh when not full. Read by machine in part, a person should check the tables.
+
+[22] The same, part 2, Batteries 10 (2024) 366: <https://www.mdpi.com/2313-0105/10/10/366>. HF by another method: 39 to 81 mg/Wh for LFP, 10 to 14 for LCO.
+
+[23] Test report of a pack to IEC 62133-2:2017: <https://cdn.flipperzero.one/TSZ22010003-Amd01__IEC_62133-2017_TR-2.pdf>. An example.
+
+[24] MET Labs, 2018: <https://metlabs.com/battery/top-3-standards-for-lithium-battery-safety-testing/>.
+
+[25] Test report of a hand-held device to IEC 62368-1: <https://cdn.socketmobile.com/sitefinity-assets/docs/default-source/downloads/product-support/s700-safety-test-report.pdf>. An example, marked "children likely present".
+
+[26] <https://www.spilma.com/en/guides/iec-62133-un-38-3-battery-safety-transport>.
+
+[27] <https://keeprobots.com/notes/ul-3300-service-robot-certification/>. A service firm's page.
+
+[28] **Search summary only.** <https://www.sciencedirect.com/science/article/abs/pii/S0378775311006185>. An estimate, not counted.
+
+[29] A battery seller's guide, 2026: <https://www.ufinebattery.com/blog/essential-guide-to-battery-certification-types-costs-timeframes-and-standards/>.
