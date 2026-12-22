@@ -1017,7 +1017,14 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   | 6 µs, `R34`/`R35` 4.7 Ω (`6d7ca4eb`) | 0.63, 88.9 V | **0.89, 94.8 V** |
   | **4 µs, `R34`/`R35` 10 Ω (drawn now; multisim changed the values by hand)** | 0.58, 83.6 V | **0.72** in one corner, 0.68 in the next, 89.0 V |
 
-  Limits: 0.7 of the safe area and 90 V. **The one corner over 0.7** needs 50 mΩ, 0.2 µH, the slowest filter, the highest trip and the weakest `Q12` all at once. Our agreed case is 68 to 70 mΩ. The Coordinator decides whether that is enough.
+  Limits: 0.7 of the safe area and 90 V.
+
+  **Single exception to the 0.7 limit (Coordinator, 2026-12-22): 0.72 in one corner at 50 mΩ.**
+  - **Which corner:** 50 mΩ, 0.2 µH, the slowest filter, the highest trip and the weakest `Q12`, all at once.
+  - **Reason:** 0.7 is our own margin; the maker's limit is 1.0. Our agreed case is 68 to 70 mΩ.
+  - **Only if multisim's run of `d9dcd079` confirms it:** nothing above 0.72 at 50 mΩ, nothing above 0.7 at 68 to 70 mΩ, at most 90 V in every corner. Otherwise we look for more margin; the exception doesn't grow.
+  - **Before any short test, measure the pack's real resistance,** warm and fully charged, where it's lowest, with the leads and busbars as they will be used. **Under 60 mΩ: no short test,** recalculate with the measured value first. Under 50 mΩ the design doesn't hold as calculated.
+  - Everywhere else 0.7 stays.
 - **Also changed:** `C90` is out. `R135` (47 kΩ) holds `Q36`'s base at 3.3 V: without it `D39`'s leakage lifts the base to 37 V in the simulation, 5 V allowed. `Q26` has to be onsemi's BSS123L, threshold 2.0 V at most (sheet Rev. 2, 1 mA, 25 °C; about 0.1 V more at −20 °C). Other makers go up to 2.8 V.
 - **Shown by multisim:** the latch holds without firmware and without 3.3 V, the reset clears it, steps on P+ do neither. **The new self-test fails on the old circuit (`f08bc721`), as the Coordinator asked:** `TRIP_LOW` stays at 0 V there.
 - **Still to come:** the same grid from the new drawing, and the limb short and false trips with nerv's new breaker values.
