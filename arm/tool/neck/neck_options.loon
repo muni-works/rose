@@ -1,0 +1,79 @@
+;; neck_options.loon: four neck looks through their motion, for Cam's choice. STUDY, not for fabrication.
+;; Frame: skul's, neck axis moved to x = y = 0. skul z = torso z - 563. Pitch + tips the face down.
+;; Motors: shared/robstride.loon. Skull and collar: head/desk/skul3_full_rose.loon. Inside of the head: skul3_full_cad.rs.
+;; Posts and brackets are blocks. neck_options.mjs sets the four values below. Needs VCAD_LOON_PATH = the repo root.
+[use shared.robstride [rs00-body el05-body]]
+[use head.desk.skul3_full_rose [skul-head skul-neck-fairing]]
+[material "a" 0.5 0.5 0.5 0.1 0.5]
+
+[let OPTION 0.0]     ; 0 today, 1 open gap, 2 gap with a bellows, 3 skul's layout with a wider collar
+[let PITCH 0.0]
+[let YAW 0.0]
+[let FOLD 0.6]      ; half the height of a bellows fold. Thin for the sweep, 2.4 in the picture so the cover looks closed
+[let PACK 0.0]       ; 0 = skul's six loose cells, 1 = a closed 72 x 66 x 26 pack above the tilt motor
+
+[let S [or [= OPTION 0.0] [= OPTION 3.0]]]      ; skul's motor layout
+[let B [= OPTION 2.0]]
+[let SEAT -57.0]                   ; chuk 12 mm deeper than today, as rose confirmed
+[let TOP [+ SEAT 11.0]]            ; top of the head plate
+[let AX [if S -12.0 63.0]]         ; tilt axis height
+[let COLLAR [if B 0.0 [if [= OPTION 1.0] 5.0 34.0]]]
+[let cyl [fn [r z0 z1] [translate 0 0 z0 [cylinder r [- z1 z0]]]]]
+[let ring [fn [r0 r1 z0 z1] [difference [cyl r0 [- z0 1.0] [+ z1 1.0]] [cyl r1 z0 z1]]]]
+[let box [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let about-ax [fn [s] [translate 0 0 AX [rotate 0 PITCH 0 [translate 0 0 [- 0.0 AX] s]]]]]
+[let yaw [fn [s] [rotate 0 0 YAW s]]]
+[let head-pose [fn [s] [if S [about-ax [yaw s]] [yaw [about-ax s]]]]]
+[let post-pose [fn [s] [if S [about-ax s] [yaw s]]]]
+
+;; Fixed in the torso
+[let head-plate [cyl 28.1 [- TOP 5.0] TOP]]
+[let pocket [if [= OPTION 3.0] [ring 40.0 42.0 SEAT -27.0] [union [ring 30.0 34.0 SEAT -31.5] [ring 34.4 38.0 -31.5 -27.0]]]]
+[let collar0 [translate -4.0 0 0 skul-neck-fairing]]
+[let collar-narrow [intersection [cyl 60.0 -30.0 COLLAR] [difference [scale 0.944 0.944 1.02 collar0] collar0]]]
+[let flare [difference [translate 0 0 -5.1 [cone 40.0 44.0 19.2]] [translate 0 0 -5.0 [cone 42.0 46.0 19.0]]]]
+[let collar [if [= OPTION 3.0] [union [ring 40.0 42.0 -27.0 -5.0] flare] collar-narrow]]
+
+;; Motors, tilt axis along y
+[let rs00-y [translate 0 -25.5 0 [rotate 90 0 0 rs00-body]]]
+[let tilt-motor [if S [translate 0 0 AX rs00-y] [yaw [translate 0 0 AX rs00-y]]]]
+[let yaw-motor [if S [head-pose [translate 0 0 52.0 [rotate 180 0 0 rs00-body]]] [yaw [translate 0 0 [+ TOP 1.0] [rotate 180 0 0 el05-body]]]]]
+[let low-post [if S [box -11.0 -11.0 TOP 11.0 11.0 [- AX 20.0]] [post-pose [box -11.0 -11.0 -1.0 11.0 11.0 [- AX 20.0]]]]]
+[let high-post [if S [post-pose [cyl 11.0 [+ AX 20.0] 46.0]] [head-pose [union [box -11.0 -33.0 AX 11.0 -27.5 90.0] [box -11.0 27.5 AX 11.0 33.0 90.0]]]]]
+
+;; Skull shell, 3.5 mm wall, cut flat at z 45. Round opening: r 34 is skul's, r 39.5 for the tilt motor in the head
+[let skull0 [translate -4.0 0 0 skul-head]]
+[let above45 [fn [s] [intersection [box -150 -150 45.0 150 150 240.0] s]]]
+;; The tilt-motor opening stops at skul x 40 in front, so an 8 mm bridge of the plate survives (skul asked)
+[let opening [if S [cyl 34.0 40.0 60.0] [intersection [box -60.0 -60.0 30.0 36.0 60.0 70.0] [cyl 39.5 40.0 60.0]]]]
+[let skull-shell [difference [scale 0.95 0.95 0.98 skull0] [above45 skull0]]]
+[let back-plate [difference opening [intersection [box -150 -150 45.0 150 150 48.5] [scale 0.96 0.96 1.0 skull0]]]]
+[let skull [head-pose [union skull-shell back-plate]]]
+[let eyes [head-pose [union [translate 50.0 -32.0 127.6 [rotate 0 90 0 [cylinder 9.0 14.0]]] [translate 50.0 32.0 127.6 [rotate 0 90 0 [cylinder 9.0 14.0]]]]]]
+
+;; Inside of the head, skul's blocks shifted by the 4 mm neck offset
+[let cell-z [fn [x y] [translate x y 66.0 [cylinder 10.5 70.0]]]]
+[let cell-y [fn [x z] [translate x 35.0 z [rotate 90 0 0 [cylinder 10.5 70.0]]]]]
+[let cells [union [union [union [cell-z -30.0 48.0] [cell-z -6.0 48.0]] [union [cell-z -30.0 -48.0] [cell-z -6.0 -48.0]]]
+  [union [union [cell-y -12.0 122.0] [cell-y 12.0 122.0]] [box -16.0 -28.0 138.0 8.0 28.0 145.0]]]]
+[let pack [box -30.0 -33.0 108.0 42.0 33.0 134.0]]
+[let battery [head-pose [if [= PACK 0.0] cells pack]]]
+[let nogn [head-pose [union [box -55.2 -28.0 68.0 -40.0 28.0 153.0] [box -70.0 -22.5 75.5 -55.2 22.5 145.5]]]]
+[let bulkhead [head-pose [box -39.5 -36.0 52.0 -36.0 36.0 150.0]]]
+[let speaker [head-pose [box 50.5 -20.0 54.0 57.0 20.0 94.0]]]
+
+;; Bellows: ten folds between a ring that turns with the head (z 0-2) and the skull's opening. Each fold sits part
+;; way along a smooth curve and part way through the tilt. A shape for looks and space, not a designed part.
+[let D2R 0.017453292519943295]
+[let sp [sin [* D2R PITCH]]] [let cp [cos [* D2R PITCH]]]
+[let RIM -19.0]                                ; bellows top, from the tilt axis
+[let ex [* RIM sp]] [let ez [+ AX [* RIM cp]]] ; where that point goes
+[let ARM 13.0]
+[let mix [fn [t a b c d] [let u [- 1.0 t]] [+ [+ [* [* u [* u u]] a] [* [* 3.0 [* t [* u u]]] b]] [+ [* [* 3.0 [* u [* t t]]] c] [* [* t [* t t]] d]]]]]
+[let fold1 [fn [i]
+  [let t [/ [* 1.0 i] 9.0]]
+  [let r [+ [+ 37.0 [* 4.0 t]] [nth #[0.0 -2.0 0.0 -2.0 0.0 -2.0 0.0 -2.0 0.0 -2.0] i]]]
+  [translate [mix t 0.0 0.0 [- ex [* ARM sp]] ex] 0 [mix t 2.0 [+ 2.0 [* 0.4 ARM]] [- ez [* ARM cp]] ez]
+    [rotate 0 [* t PITCH] 0 [ring [- r 1.5] r [- 0.0 FOLD] FOLD]]]]]
+[let bellows [yaw [union [ring 24.0 37.0 0.2 2.0] [fold [fold1 0] [fn [a i] [union a [fold1 i]]] [range 1 10]]]]]
+

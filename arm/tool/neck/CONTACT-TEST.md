@@ -34,8 +34,34 @@ The bounce check needs a working neck, or a rig that copies its motion.
 - **Any failure:** stop that set, keep the parts, and record the cycle count and photos.
 - **What a pass doesn't prove:** three sets are too few to give a failure rate. Dust, sweat and humidity aren't covered.
 
-## Parts and prices
-**Don't order: Cam approves first.** Pin prices are single-unit Mouser prices from search results, undated. Everything marked "est" is my guess and needs a quote.
+## Start with one cheap set (about $130)
+**Don't order: Cam approves first.** This set asks one question: do the pins and pads survive 10,000 turns with low resistance and little heat? It needs no machined parts.
+
+A printed holder takes the pins, a gold-plated board stands in for the head's pads, and a stepper turns it 45° and back under spring force.
+
+| | quantity | each | total | price from |
+|---|---|---|---|---|
+| Mill-Max 0853-0-15-20-82-14-11-0 | 6 (4 + 2 spare) | $2.14 | $12.84 | Digi-Key listing (another says $1.82, Mouser $1.32) |
+| Mill-Max 0906-0-15-20-76-14-11-0 | 10 (8 + 2 spare) | $0.62 | $6.20 | Digi-Key listing |
+| Stepper 17HS19-1684S1 | 1 | $10.44 | $10.44 | StepperOnline listing |
+| Stepper driver, Pololu 1182 | 1 | $8.95 | $8.95 | Pololu listing |
+| Thermocouple, Adafruit 270 | 2 | $9.95 | $19.90 | Adafruit listing |
+| Pin board and pad board, 5 of each, gold (ENIG) | 2 orders | $20 | $40 | **estimate**: $2 base, ENIG $8 to 18 |
+| Springs, bearing, screws, wire, filament | 1 | $15 | $15 | **estimate** |
+| Shipping | | | $15 | **estimate** |
+| **Total** | | | **about $130, of which $58 is listed prices** | |
+
+Listed prices come from undated web listings and need a check before ordering.
+
+- **It answers:** resistance, wear, heating at 3 A shared and through one pin, opening order.
+- **It adds one check for nerv:** 8 A for 0.3 s through one worn pin, the most its neck motor feed lets through before tripping.
+- **It doesn't answer:** strength of the machined chuk, real leaf springs, vibration, the 70 °C run. Printed parts creep, so spring force has to be measured before and after.
+- **ENIG gold is thin.** If it wears through but the pins are fine, that calls for hard gold, not a different pin.
+- **Needs:** a scope, a 4-wire meter, a 3 A supply and printer time. The printer stays untouched until the coordinator clears it.
+- **If it fails,** we've spent $130 instead of about $710.
+
+## Full test, after that
+Three machined sets, about $710. **Only the pins are priced.** The machined parts ($450) are a guess: they can't be quoted until vcad's export of `fixed_half` is fixed.
 
 | | quantity | each | total |
 |---|---|---|---|

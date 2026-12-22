@@ -9,9 +9,9 @@
 Black is the half fixed in the torso, white the insulating shroud and boss, orange the head's plate, grey the rose pro neck flange, blue the torc mini.
 
 ## The neck motors don't fit as drawn
-This isn't caused by the power pins. skul's tilt motor is too big for the neck collar and also overlaps the chuk's head plate. The layout that fits changes the outside, so it needs a decision first: see [NECK-LAYOUT.md](NECK-LAYOUT.md).
+This isn't caused by the power pins. skul's tilt motor is too big for the neck collar and also overlaps the chuk's head plate. Every layout that fits changes the outside, so Cam has to choose first: see [NECK-LAYOUT.md](NECK-LAYOUT.md).
 
-rose has confirmed there's room to seat the chuk 12 mm deeper. The alternative layout may not need it.
+rose has confirmed there's room to seat the chuk 12 mm deeper. The options all assume it.
 
 ## Design
 | | |
@@ -50,7 +50,7 @@ That leaves at least 9.6° between SEAT and the first 48 V pin. nerv guarantees 
 ## Connectors
 **One latched 12-way plug at each end, wired pin number to pin number.** Agreed with nerv and nogn.
 - **nerv, J15:** Molex Nano-Fit 1053141112. Placed in nerv's layout, not routed yet. **Its rating with 12 circuits, 20 AWG and heat isn't confirmed.** It has to carry 1.5 A per contact, and 3 A with one open.
-- **nogn, J800:** Molex Micro-Fit 43045-1200. 5 A per contact at 20 AWG with 12 circuits and 30 °C rise (nogn, from an older Molex sheet, partly interpolated). Its placement trial isn't done.
+- **nogn, J800:** Molex Micro-Fit 43045-1200. 5 A per contact at 20 AWG with 12 circuits and 30 °C rise (nogn, from an older Molex sheet, partly interpolated). Placed on the back of nogn, cable exit about 41 mm along the bottom edge; no shorts or clearance errors in KiCad 10.0.9 with signals unrouted. nogn still has to check the footprint against Molex's drawing.
 - **Why not XT30(2+2):** nerv's limb ports and nogn's 12 V head pack (J12) use it, so the neck cable would plug into either.
 - **No separate return pin:** if the main GND opened, up to 3 A would go through it.
 
@@ -70,15 +70,25 @@ There are already two GND pins in the chuk. Both make first and break last. **Ke
 
 If both open, the head's GND rises towards 48 V until nerv switches off (guaranteed within 5 ms):
 
-| 48 V bus | expected peak, nogn only | worst case |
+| 48 V bus | after 5 ms (nogn's estimate) | worst case |
 |---|---|---|
-| 50.4 V, battery full | 14 to 17 V | 50.4 V |
-| 55.6 V, braking | 19 to 23 V | 55.6 V |
-| 60 V, brake ceiling | 24 to 27 V | **60 V** |
+| 50.4 V, battery full | 27 V | 50.4 V |
+| 55.6 V | 32 V | 55.6 V |
+| 60 V | 37 V | **60 V** |
 
-- **Check chips against the worst case.** The expected column assumes nogn's eFuse lets go once it sees less than 33 to 36.5 V, after about 0.1 ms (estimate, not measured). A neck motor wired ahead of that eFuse, or a failed eFuse, takes it to the worst case.
-- **CAN:** both chips are rated ±58 V, so 55.6 V is inside and **60 V isn't**.
-- **T1:** the rise is about 0.2 V/µs, which pushes about 20 mA through each 100 nF capacitor for 0.1 ms.
+- **Check chips against the worst case,** which is the full bus.
+- **nogn's feed** is changing to come straight from the pack side, so braking no longer reaches it: 52.2 V at most plus spikes (nerv).
+- **CAN:** nerv and nogn are both changing to TI TCAN1042HGV, ±70 V on the bus pins. **RobStride gives no limit for its motors' CAN pins.**
+- **T1:** nogn's PHY allows only -0.3 to 4 V on its pins, so nogn is adding a clamp.
+
+## Neck motor power (PROPOSAL, waits for the layout)
+The neck motors get their own feed, nerv's port 6. STOP and SEAT both turn it off; nogn stays on after STOP. Motor current never goes through nogn's pins.
+
+- **Contacts:** 2x 48 V and 2x GND, same 0853 pin, on an inner ring at r 12, one in each gap between the flange tabs. In a trial model they clear the flange, torc mini and the other pins. The signal bundle has to move a few mm.
+- **Not checked:** the pads turning on the head side, and the chuk's strength with about 0.85 cm³ more cut out. They aren't in `neck_pins.loon` yet.
+- **Current (calculated upper bound):** 2.7 A at 50.4 V, 3.8 A at 36 V, both motors peaking, with firmware limits of 4 N·m tilt, 3 N·m turn and 4 rad/s. Without those limits a motor could ask for 13.4 A (RS00) or 9.5 A (EL05), so nerv's trip has to protect the contacts.
+- **nerv's trip:** about 4.8 A after 0.2 s, and 7 A (6.1 to 7.9) within microseconds. So a pin can see up to about 8 A for 0.3 s. **I can't show a worn pin survives that; it goes in the bench test.**
+- **CAN:** shared with nogn on port 5's bus, classic 1 Mbit/s. Unpowered motors on a live bus need a bench test.
 
 ## Cables
 - **Torso side:** the wires go straight down past the torc mini at r 23. Nothing there moves relative to them.
@@ -116,7 +126,7 @@ The latch only stops rotation, so the pins put no load on it.
 |---|---|
 | Overlaps in the seated chuk, 16 parts, 0.25 mm grid | none, apart from pins in their own boards and the 0.1 mm pad recess |
 | Pins, bosses and torso cables against skul's placeholder neck, 12 poses, 0.5 mm grid | clear |
-| Neck motors, skull and collar, 56 poses | see NECK-LAYOUT.md |
+| Neck motors, skull and collar, 56 poses per option | see NECK-LAYOUT.md |
 | Exported mesh against the design | 14 of 16 parts match (vcad `990ec30`; `torc_mini` at 0.25 mm because of facets, the rest at 0.1). **`fixed_half` is wrong**: about 3.3 mm³ off round the pin holes, 9 open edges. `shroud` has the right shape but 111 open edges |
 
 **Not checked:** turning the head on or off.
@@ -126,8 +136,9 @@ Rerun with `node neck_motion.mjs 12` (seat 12 mm deeper). It needs `VCAD`, and `
 ## Open
 - Cam: is the neck OK like this?
 - Neck motor layout: [NECK-LAYOUT.md](NECK-LAYOUT.md). The bracket, stops, loads and yaw cable follow from it.
-- **The 3 A limit doesn't include the neck motors.** Nobody has said how they're powered.
-- Nano-Fit rating at J15, and nogn's placement trial.
+- Neck motor contacts: head-side pads, chuk strength, pulse test at nerv's trip.
+- What holds the head up when STOP cuts the neck motors.
+- Nano-Fit rating at J15.
 - Bench test: `CONTACT-TEST.md`. Not run.
 - Not drawn: screws to the flange, leaf springs, wire strain relief.
 - Rose mini isn't covered: its neck bore is Ø46.
