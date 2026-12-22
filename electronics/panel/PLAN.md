@@ -47,7 +47,7 @@ A second light at the front has to fit in the remaining 0.03 A. Two fans need a 
 | Sounder SMI-1027-TW-5V-R | works from 4 to 7 V ([PUI](https://www.mouser.com/datasheet/2/334/SMI-1027-TW-5V-R-958809.pdf)) |
 | 3.3 V regulator, type open | must take 6.5 V or more |
 
-**56 uF at the panel's input and 22 uF behind each fan limiter,** 100 uF in all, nerv's limit for its start-up. Calculated, not measured, with nerv's 5 V falling only 5 to 10 mV per us after the peak:
+**56 uF at the panel's input and 22 uF behind each fan limiter,** 100 uF in all, at most 120 uF with tolerance. nerv confirms that its start-up copes with this and the 0.52 A: its converter delivers at least 1.04 A, 0.95 A is needed (calculated, nerv's bench test 21 measures it). The voltages below are calculated, not measured, with nerv's 5 V falling only 5 to 10 mV per us after the peak:
 
 | | Fans on | Fans off |
 |---|---|---|
