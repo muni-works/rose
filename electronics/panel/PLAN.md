@@ -87,8 +87,8 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 | Ready to arm | white, slow blink | none |
 | Armed | green, steady | one beep |
 | Press test due, from 3.5 hours | light unchanged | two beeps every 5 minutes |
-| Button held while running, under 3 s | yellow, steady (proposed) | one beep per second |
-| Held for 3 s: sitting down | yellow, blinking, as for "Sitting soon" | one longer beep, then slow beeps (proposed) |
+| Button held while running, under 3 s | yellow, steady | one beep per second |
+| Held for 3 s: sitting down | yellow, blinking, as for "Sitting soon" | one longer beep, then slow beeps |
 | Sitting soon | yellow, blinking | slow beeps |
 | Last 20 s before power is cut | red, fast blink | fast beeps |
 | Fault, or arming refused | red, **one long blink, then 1 to 6 short ones,** pause. The count gives the reason | three beeps |
@@ -109,7 +109,7 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 
 **Switching off, accepted by the coordinator, not programmed:** hold the button for 3 s. The robot puts its feet side by side, sits down, switches the motors off, then the head shuts down. Letting go earlier cancels it. If it can't sit, it holds and calls for help. There's no hard cut after a longer hold; the stop button is there for that. nerv itself stays on until the pack is off. Printed next to the button, proposed: "HOLD 3 S TO SIT DOWN AND SWITCH OFF".
 
-**A short press does nothing while running, with one exception in nerv's hardware:** if the pack side is above 51.8 V or the brake board reports a fault at that moment, any press stops the robot at once and it drops. **That doesn't meet the coordinator's rule** that a short press must never cut the power while motors are enabled. nerv is to change the circuit. **Until then the exception is accepted only under the overhead support.**
+**A short press does nothing while running, with one exception in nerv's hardware:** if the pack side is above 51.8 V or the brake board reports a fault at that moment, any press stops the robot at once and it drops. **That doesn't meet the coordinator's rule** that a short press must never cut the power while motors are enabled. nerv is to change the circuit, if the change stays small. **Until then the exception is accepted only under the overhead support.** By nerv's calculation the voltage part hardly matters: at most 50.4 V where it's measured, against a limit of at least 51.18 V, also when the motors feed energy back. Only for 10 to 20 us after a sudden drop in current could it reach about 56 V (estimated). The brake board's fault remains.
 
 Decided: these six codes and no display. The "what to do" texts are proposed. If a step doesn't help, the head's message names the exact reason.
 
