@@ -127,7 +127,8 @@ Pin prices are undated distributor listings.
 | 6 | 6 | T1_P | 12 | T1_N |
 
 - **Micro-Fit rating:** 5 A per contact for 12 circuits at 20 AWG, all powered, 30 °C rise **[D]** (PS-44300-001 L3, 2016, interpolated by Molex; PS-43045 M1, 2007, also gives 5 A at 20 AWG). 600 V UL, 250 V TUV, 105 °C maximum including the rise. By I², 3 A through one contact is about 11 °C of rise **[E]**. Both sheets are old revisions; the current one couldn't be downloaded. The Nano-Fit figure is with nerv.
-- **Space:** 23.2 mm of edge by 13.7 mm deep, from KiCad's footprint, not Molex's drawing. About 29 mm of edge is free, but 24 to 34 small parts must move. **No placement trial yet.** The T1 pair through this connector isn't checked either.
+- **It fits.** The header takes 29.1 to 52.3 mm along the bottom edge, on the back. No chip moved; 30 small parts did. KiCad 10.0.9 gives 0 shorts and 0 clearance errors, and the 48 V path solves at 10.6 mΩ through one contact, against a 20 mΩ target. This uses KiCad's footprint. Check it against Molex's drawing before any order.
+- **What the move costs:** the T1 choke `L851` now sits on the front, about 6 mm above the pins, and the T1 pair isn't routed. A camera power resistor, a camera capacitor and a USB-C capacitor moved 7 to 14 mm. The gap to `U851` is 0.1 mm between courtyards.
 - **Not hot-pluggable: don't connect or disconnect `J800` with 48 V on.**
 
 ### Raising the head's limit to 3 A
@@ -183,18 +184,28 @@ The eFuse trips after 162 ms at its limit **[D]**, which reboots the head. Firmw
 
 ### If GND opens while 48 V stays connected
 
-Head ground rises towards 48 V until nerv switches off, in about 5 ms.
+Head ground rises as the board discharges its own input. gryp's peaks assume it stops when `U800` turns off. It doesn't: the dividers and `U800` keep draining the 100 nF left on the input. Estimates **[C]**, ignoring current through the signal wires:
+
+| Bus | When `U800` turns off (34.1 V, about 0.2 ms) | After 5 ms | Worst case |
+|---|---|---|---|
+| 50.4 V | 16 V | 27 V | 50.4 V |
+| 55.6 V | 22 V | 32 V | 55.6 V |
+| 60 V | 26 V | 37 V | 60 V |
+
+`U800`'s threshold is 33.1 to 35.0 V. nerv switches off within 5 ms. Design to the worst case.
+
+**`D808` can't take a steady 60 V.** It is an SMAJ51A, which starts to conduct between 56.7 and 62.7 V **[D]**. If the brake ceiling is really 60 V for more than a short pulse, it overheats. Its replacement has to stay under `U800`'s limits, so this is open until the length of the 60 V event is known.
 
 | Wire | What happens | Fix |
 |---|---|---|
 | ESTOP | `Q800`'s body diode puts nearly 48 V on nerv's input | done here: `R837`, 2.2 kΩ 1 %. nerv raises its own to 10 kΩ and adds a clamp |
 | EN | a few mA into nerv through `R805` | none needed, per nerv |
-| CAN | both transceivers' bus pins are rated ±58 V **[D]**. A 24 V clamp at nerv would have pushed current through nogn's driver | nerv leaves its clamp (`D25`) unfitted; nogn has none |
+| CAN | the bus can reach 60 V, above the old MCP2562FD's ±58 V | done here: `U801` is a TCAN1042HGV, rated ±70 V **[D]**. nogn has no clamp on CANH or CANL, and nerv leaves its own (`D25`) unfitted |
 | T1 | the 48 V step reaches the coupling capacitors | done here: `C881`, `C882` are 100 V, as on nerv. The effect on the PHY pins is not analysed |
 
 **ESTOP levels with `R837`:** low reads 0.59 to 0.63 V, or 0.79 to 0.84 V with 250 mV of ground lift. nerv's limit is 0.3 × its supply, 0.96 to 1.03 V. So the margin is at least 0.17 V **[C]**. High (open) is pulled to 3.3 V and means stop.
 
-`R805`, `R806`, `C809`, `R837` and the 100 V ratings are in `nogn.loon`, not in `board/nogn_routed.kicad_pcb` or `nogn.kicad_sch`.
+`R805`, `R806`, `C809`, `R837`, the 100 V ratings, the 12-way `J800` with its SEAT resistors (`R838`, `R839`) and the new CAN parts (`U801`-`U803`) are in `nogn.loon`, not in `board/nogn_routed.kicad_pcb` or `nogn.kicad_sch`.
 
 ## Head pack connector `J12`
 
@@ -219,10 +230,11 @@ The line carries up to 2 A at 5 to 20 V.
 |---|---|---|---|---|---|---|
 | Any 1812 polyfuse, 2 A (today's footprint) | 2.0 A | 1.5 A | 1.45 A | 1.29 A | 3.5 to 4 A | yes |
 | Bourns MF-LSMF300/24X, 2920 size | 3.0 A | 2.15 A | 1.85 A | 1.5 A | 5.2 A at 23 °C; about 5 s at 7 A, 1.5 s at 10 A | no, needs a new spot |
-| **TI TPS25947 eFuse, about 1.4 kΩ limit resistor** | 2.15 A | 2.15 A | 2.15 A | 2.15 A | limits at 2.15 to 2.63 A, under 1 µs on a short | 2 × 2 mm |
+| **TI TPS25947 eFuse, 1.27 kΩ limit resistor** | 2.35 A | 2.35 A | 2.35 A | 2.35 A | limits at 2.35 to 2.93 A, under 1 µs on a short | 2 × 2 mm |
 
 - Figures are **[D]**, except the eFuse limit, scaled from its 1.65 kΩ row and ±10 % accuracy **[C]**. The case temperature isn't known; 60 to 70 °C is a guess **[E]**.
 - **Recommended: the TPS25947.** It also blocks reverse current and has an enable pin, so it does the charging switch's job as well. It would be on when USB-C supplies more than about 13 V, or when firmware allows charging from the 12 V rail. **Not approved and not in the netlist.**
+- **Agreed with hart:** the pack charger's hardware limit is 1.8 to 2.2 A, so the eFuse must not limit below 2.3 A. Firmware sets the charger to 1.8 A.
 - **Until this is settled, size the `PACK_CHG` wire for 7 A.**
 
 ## Sources
@@ -239,5 +251,5 @@ The line carries up to 2 A at 5 to 20 V.
 - NX3008NBK, Nexperia's sheet of 5 November 2022, distributor-hosted copy: <https://store.comet.bg/download-file.php?id=15652>
 - Mill-Max 0906, older sheet: <https://www.farnell.com/datasheets/2625423.pdf>
 - Mill-Max 0906: <https://www.mill-max.com/products/datasheet/0906-0-15-20-76-14-11-0>
-- MCP2562FD: Microchip DS20005284A, <https://cdn.sparkfun.com/assets/3/d/9/c/d/20005284a.pdf>
+- TCAN1042HGV: TI SLLSES7D, <https://www.ti.com/lit/ds/symlink/tcan1042hgv.pdf>. The isolated ISO1042 (<https://www.ti.com/lit/ds/symlink/iso1042.pdf>) is also ±70 V and takes 1.8 V logic directly, but is much larger
 - Mill-Max 085X: gryp. 0854 listing: <https://azcus.digikey.com/en/products/detail/mill-max-manufacturing-corp/0854-0-15-20-82-14-11-0/2732560>

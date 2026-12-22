@@ -76,17 +76,17 @@ Declared in `nogn.loon`. Signals are not routed. Drawings: [front](place/power_s
 
 | Path | Committed board | Sketch | Target |
 |---|---|---|---|
-| `CHUK_48V` J800 → U800 | 303 mΩ | 4.4 mΩ | 20 mΩ |
+| `CHUK_48V` J800 → U800 | 303 mΩ | 10.6 mΩ, one contact | 20 mΩ |
 | `VWIDE` U800 → Q1 | 117 mΩ | 5.2 mΩ | 20 mΩ |
 | `WB_SW` Q1 → L1 | 253 mΩ | 0.61 mΩ | 2 mΩ |
 | `V12` L1 → Q3 | 7.6 mΩ | 0.61 mΩ | 3 mΩ |
 | `V12` L1 → Q19 | 6.9 mΩ | 0.30 mΩ | 10 mΩ |
 | `VSYS_OR` Q3 → U5 | 405 mΩ | 1.1 mΩ | 5 mΩ |
-| `VSYS_OR` Q15 → U5 | 171 mΩ | 3.1 mΩ | 5 mΩ |
+| `VSYS_OR` Q15 → U5 | 171 mΩ | 3.3 mΩ | 5 mΩ |
 | `VSYS_OR` Q3 → U6 | 211 mΩ | 3.0 mΩ | 8 mΩ |
-| `VSYS_OR` Q15 → U6 | not solved | 1.4 mΩ | 8 mΩ |
+| `VSYS_OR` Q15 → U6 | not solved | 1.5 mΩ | 8 mΩ |
 | `VSYS_OR` Q3 → U7 | not solved | 4.5 mΩ | 8 mΩ |
-| `VSYS_OR` Q15 → U7 | not solved | 4.7 mΩ | 8 mΩ |
+| `VSYS_OR` Q15 → U7 | not solved | 4.9 mΩ | 8 mΩ |
 | `M5_SW` U5 → L2 | 100 mΩ | 0.38 mΩ | 1.5 mΩ |
 | `+5V_MOD` L2 → module | 22 mΩ | 0.59 mΩ | 2 mΩ |
 | `P5_SW` U6 → L3 | not solved | 0.56 mΩ | 3 mΩ |
@@ -96,18 +96,18 @@ Declared in `nogn.loon`. Signals are not routed. Drawings: [front](place/power_s
 | `CHG_VIN` Q19 → F1 | 70 mΩ | 18.9 mΩ | 20 mΩ |
 | `PACK_CHG` F1 → J12 | not solved | 3.2 mΩ | 20 mΩ |
 | `VBAT` J12 → Q15 | not solved | 0.17 mΩ | 3 mΩ |
-| `+5V` L3 → U21, U22 (amplifiers) | not solved | 4.2, 5.8 mΩ | 15 mΩ |
-| `+5V` L3 → U8, U20 | not solved | 8.9, 6.1 mΩ | 15 mΩ |
+| `+5V` L3 → U21, U22 (amplifiers) | not solved | 4.2, 3.6 mΩ | 15 mΩ |
+| `+5V` L3 → U8, U20 | not solved | 8.9, 6.2 mΩ | 15 mΩ |
 | `+5V` L3 → J30 (fan) | not solved | 5.9 mΩ | 30 mΩ |
-| `GND` Q2 → J800 | not solved | 0.70 mΩ | 5 mΩ |
-| `GND` U5 → J12 | not solved | 0.51 mΩ | 2 mΩ |
-| `GND` module → U5 | not solved | 0.65 mΩ | 1 mΩ |
+| `GND` Q2 → J800 | not solved | 0.72 mΩ, old `J800` | 5 mΩ |
+| `GND` U5 → J12 | not solved | 0.58 mΩ | 2 mΩ |
+| `GND` module → U5 | not solved | 0.66 mΩ | 1 mΩ |
 
-Solved **[C]** at 20 °C on a 0.1 mm grid. The sketch has no tracks, so thin tracks carry nothing. These are best cases: signal routing will cut into the pours.
+Solved **[C]** at 20 °C on a 0.1 mm grid. The new `J800` changed the paths near it, which were re-solved; the ground paths and those farther away were solved just before it. The sketch has no tracks, so thin tracks carry nothing. These are best cases: signal routing will cut into the pours.
 
 - **12 V buck:** `Q1` and `Q2` now sit under `L1`, and three of the five input capacitors are beside them. All six output capacitors are back around `L1`, including `C21` and `C23`. The control parts sit behind `U3`.
 - **Other stages:** `Q3` sits between `L1` and `U5`, `L3` sits over `U6`, and `L5` sits beside `U8` (they were about 45 mm apart). `C53` and `C55` are closer to `U7` and `L4`.
-- **80 parts have moved** compared with the committed board.
+- **112 parts have moved, and 8 are new,** compared with the committed board.
 - **KiCad 10.0.9, zones refilled:** 0 `shorting_items`, 0 `tracks_crossing`, 0 `clearance`. Two `courtyards_overlap` remain (module socket over `H1` and `H2`), as on today's board. 499 unconnected, as expected with nothing routed.
 - **Equal-priority overlap between pours of different nets:** none. Every new pour has its own priority.
 
@@ -119,7 +119,7 @@ Solved **[C]** at 20 °C on a 0.1 mm grid. The sketch has no tracks, so thin tra
 - **The `GND` pour covers both outer layers,** including the antenna, camera, USB and T1 areas. Those need their own review before routing.
 - **`VSYS_OR` now fills much of the left side of In3 and In6,** and In5 carries power there too. In6 is a signal layer, so signals have less room. Whether they still route is not known.
 - **The hot FETs sit under the M.2 card.** Clearance and heat there are not checked.
-- **Not sketched:** `VBUS_C`, `VBUS_PD`, the new `J800`, and the charging switch.
+- **Not sketched:** `VBUS_C`, `VBUS_PD` and the charging switch.
 
 ### Copper temperature rise
 
@@ -127,7 +127,7 @@ Hottest point of the copper above its end pads **[C]**. This is an upper bound: 
 
 | Path | Current | Rise, at most |
 |---|---|---|
-| `CHUK_48V` | 3 A | 4 °C |
+| `CHUK_48V`, one contact | 3 A | 23 °C |
 | `VWIDE` | 3 A | 6 °C |
 | `V12` L1 → Q3 | 7 A | under 1 °C |
 | `VSYS_OR` Q15 → U5 | 5 A | 6 °C |
@@ -140,7 +140,7 @@ Hottest point of the copper above its end pads **[C]**. This is an upper bound: 
 | `PACK_CHG` | 2 A | under 1 °C |
 | `CHG_VIN` | 2 A | 33 °C |
 
-The 20 °C limit holds everywhere except `CHG_VIN`, where the bound is too coarse to say. **This does not cover how hot the pads get** from the FETs, inductors and converters, which needs a thermal model or a bench test.
+The bound is over the 20 °C limit for `CHG_VIN`, and for `CHUK_48V` with one of its two contacts open. Both need a finer check. **This does not cover how hot the pads get** from the FETs, inductors and converters, which needs a thermal model or a bench test.
 
 ## Temperature rise: 20 °C or less
 
@@ -179,7 +179,7 @@ Cutting the enable of `U18` is not enough: `Q19`'s body diode would still pass c
 - **Hardware (proposed, replaces the separate switch and `F1`):** one TPS25947 eFuse in the `CHG_VIN` → `PACK_CHG` line, off by default. See [HEAD_POWER.md](HEAD_POWER.md).
 - **Firmware:** turns it on only when measured input current leaves room for 26 W.
 - **Backstop:** a comparator on the eFuse's current output (`EF_IMON`, a test point today) forces it off without software. Proposed trip about 1.25 A at 48 V, which is 45 W at 36 V and 63 W at 50.4 V. It needs hysteresis wider than the 0.6 A step charging makes, or it will cycle on and off.
-- **If both fail:** the 12 V buck reaches its current limit (about 7 A, 84 W) and `V12` drops. The pack's charger (BQ25713) cuts its own input current once its input falls to a set voltage, so it would back off first if hart sets that to about 11 V for a 12 V source. Its reset default is 1.28 V below the no-load input **[D]**. Not agreed with hart yet.
+- **If both fail:** the 12 V buck reaches its current limit (about 7 A, 84 W) and `V12` drops. The pack's charger (BQ25713) cuts its own input current once its input falls to a set voltage, so it would back off first. hart will set that to 11.0 V for a 12 V source (it acts at about 10.6 to 11.3 V) and about 18 V for 20 V USB-C, before charging starts. This is a firmware requirement, not tested.
 - **Without charging,** the 40 W worst case still puts about 66 W on a 60 W design. That overlap of peaks needs a check of the buck's limits.
 
 ## Open
