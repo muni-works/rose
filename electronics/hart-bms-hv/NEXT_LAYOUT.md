@@ -11,6 +11,7 @@ So that each board changes only once (Coordinator, 2026-12-22). **Nothing here i
 | 5 | HV | **`S3` comes off the AFE** (chosen by audit, 2026-12-22): `R216` out, `AFE_DFETOFF` gets a resistor of its own to `B_NEG`, `DFETOFF` "off" in the settings. `S3` only goes to the processor. Details in `PROTECTION_REVIEW.md`, "Off stays off". Two conditions (Coordinator): a momentary open doesn't switch the pack off, and after switching off under load it never comes back by itself. Until that is built and tested: only in the support, nobody near | nerv's question, audit |
 | 6 | both | what multisim finds. To run for this list: `S3B` open for 0.2 to 0.6 ms in small steps, all tolerances: only "nothing happens" or "off and latched" allowed, never off and on again. `LAT` with 47 kΩ, cleared by 9 V reversed, and setting with the pad shorted to minus. `U2`'s `COUT` while clearing, once holding low and once open | open |
 | 7 | HV | layout notes already collected in `PROTECTION_REVIEW.md` and as `LAYOUT` in the Loon | – |
+| 8 | LV | *proposed:* beeper and light for "gas" that run without the head's computer, on our side of the wall. In the hand and on the desk there's no robot to give the alarm (`battery/HEAD_LFP.md`, 6b, in #221) | Cam's one head for robot and desk |
 
 ## Service test pads
 
