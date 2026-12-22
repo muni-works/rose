@@ -31,6 +31,8 @@
 **Copper:** 1.2 mm over 10 layers leaves ~0.09 mm dielectrics at 0.5 oz inner copper [E]. That's standard at JLC/PCBWay for 10L 1.2 mm.
 
 ## Fanout
+> **Being reworked, 2026-12-22.** Blind vias may cross one dielectric only, so the DDR fanout needs two staggered laser layers on top, not the one assumed here. See [`ESCAPE.md`](ESCAPE.md). No fab has confirmed it.
+
 - **SoC, 0.65 mm:** dog-bone with 0.20 mm drill / 0.40 mm pad through-vias in the diagonal channel between four balls.
   - The diagonal gap is 0.92 mm, so a 0.40 pad leaves ~0.26 mm clearance per side [E]. Fine at 4/4 mil.
   - One 0.075 mm (3 mil) trace passes between two 0.30 mm pads: 0.35 mm gap, 0.1375 mm clearance per side. Rows 1–2 escape on L1 and the inner rows by via.
