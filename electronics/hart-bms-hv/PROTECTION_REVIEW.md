@@ -1518,7 +1518,7 @@ Coordinator, rose and nerv, 2026-12-22. **On paper. No firmware for it exists on
 
   | way | how a person is told | if that's missing |
   |---|---|---|
-  | **1, nerv asks** | nerv, over the panel's sounder and light. The panel hangs ahead of the breaker, so it still has power. *Proposed by nerv, kore to agree:* red slow blink with one beep a second for 40 s, then the known "last 20 s", red fast blink and fast beeps | sounder broken: silent. The robot has been sitting with its ports off for 15 minutes by then |
+  | **1, nerv asks** | nerv, over the panel's sounder and light. The panel hangs ahead of the breaker, so it still has power. Agreed by nerv and kore: red slow blink with four quick beeps every 3 s, then the known "last 20 s", red fast blink and fast beeps | sounder broken: silent. The robot has been sitting with its ports off for 15 minutes by then |
   | **2, nerv dead** | **nobody is told today.** The panel gets its 5 V from nerv, so it's dark and silent. The pack's four lights are on its board, inside the chest | at under 0.8 A nothing holds the legs any more, once that's measured. So nothing falls, but nobody is told either |
   | **3, too hot** | nerv alive: panel sounder and red light from `sit_now` at 48 °C. **nerv dead: nobody is told today** | **the robot may be standing, and then it collapses without warning** |
 

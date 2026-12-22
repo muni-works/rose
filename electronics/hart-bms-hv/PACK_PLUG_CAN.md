@@ -10,6 +10,10 @@ Joint proposal of hart and nerv, version 9 (2026-12-22). **This is the only vali
 - hart's stops don't help: a hard short can reach about 200 A before the fast trip, and a few hundred mA never trips anything.
 - nerv's clamp `D6` conducts from 25.5 to 35.5 V. If only one line is bridged and its fuse opens, 4 to 210 mA still flow through hart's 120 Ω terminator into `D6` on the other line. That is up to about 5 W, and often too little to open a fuse. So a fuse in front of the clamp doesn't cover it.
 
+## At this plug: the pack has to measure 60 mΩ or more
+
+**The whole short-circuit loop, cells included, must be 60 mΩ or more.** At 50 mΩ and 0.2 µH the pack's `Q5` is at 0.69 of 0.70 (multisim, rose#95 `f35ba09`), so there's no room. **Every pack is measured here, at the plug, before it goes on a robot:** 1 kHz, warm and full. No value written down, no robot. Better cells, a second pack in parallel or a shorter, thicker lead inside the pack lower it. How: `PROTECTION_REVIEW.md`, "a pack under 60 mΩ".
+
 ## What the parts have to stand (audit)
 
 - **Up to 58.1 V, lasting: the CAN chips survive.** A full pack is 50.4 V. 58.1 V is the brake voltage if nerv's `Q1` has shorted and hart's FETs are off.

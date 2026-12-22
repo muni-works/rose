@@ -90,6 +90,8 @@ The eye sits on the lug pad and is clamped by the ring terminal. Nothing is sold
 
 **Precharge path** (`Q9` → `R40`): 34 mA at most through 1.5 kΩ. `R40` survives a permanent output short at 1.7 W with nothing switching it off. On timeout the AFE turns the main FETs **on**, so the timeout protects nothing. Timing, surge and reverse-current checks are in `PROTECTION_REVIEW.md`.
 
+**60 mΩ rule, read before changing any pack copper: the whole short-circuit loop, cells included, must be 60 mΩ or more.** At 50 mΩ and 0.2 µH `Q5` is at 0.69 of 0.70 (multisim, rose#95 `f35ba09`), so there's no room. Shorter or wider copper, thicker leads or better cells lower it. That's no reason to make copper thin, which only heats it: the cells give nearly all of it. After such a change the loop is worked out again, and every finished pack is measured (`PROTECTION_REVIEW.md`, "a pack under 60 mΩ").
+
 **How it is laid out** (a ladder):
 - `BB1` runs along the top of the FET bank. `Q1..Q4` (CHG) sit under it, sources up, each on a `B_FUSED` finger pour that overlaps the bar land.
 - `BB2` runs along the bottom. `Q5..Q8` (DSG) sit over it, sources down, on `PACK_POS` fingers.
