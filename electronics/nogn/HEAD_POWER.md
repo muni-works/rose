@@ -245,7 +245,7 @@ The line carries up to 2 A at 5 to 20 V.
 - **Charging is off in hardware.** A resistor holds the enable pin low and nothing that could drive it is fitted. `R847` would hand control to the module, and `D19`, `R844` and `R845` would let USB-C start a charge. **Fit none of them until hart's pack firmware runs on its board.**
 - **After a trip** it stays off until the enable pin goes below 0.45 V or the input to 0 V.
 - **Agreed with hart:** the pack charger's hardware limit is 1.8 to 2.2 A, so the eFuse must not limit below 2.3 A. Firmware sets the charger to 1.8 A.
-- **If `U19` fails shorted:** `F1` is a Littelfuse 0453004.MR, 4 A, the same part as hart's pack-end fuse. It opens within 5 s at 8 A and breaks 300 A at 32 V DC **[D]**. At 70 °C it carries about 2.9 A continuously, with the usual 25 % margin. That covers hart's 2.2 A, but only just matches the eFuse's highest limit.
+- **If `U19` fails shorted:** `F1` is a Littelfuse 0885004.DR, 4 A, the same part as hart's pack-end fuse. It breaks 1,500 A at 125 V DC (coordinator), against hart's worst case of 355 A. It is 4.8 mm tall. Its derating at 70 °C still has to be read from Littelfuse's sheet.
 - **The `PACK_CHG` pin is good for about 3 A.** hart can't confirm 8 A for 60 s: Amass doesn't state a signal pin rating.
 - **The lead, fed from the pack,** is protected by hart's pack-end fuse. It is approved but not drawn yet.
 - **Surges:** `D12` is a TVS2200 on USB-C, which TI names for `U12`. It clamps at 27.7 V at most at 24 A and 28 V at 40 A (27 °C) **[D]**. `U12` and `U19` are rated 28 V, so there is no margin at 40 A, and it can slightly exceed 28 V when hot (28.35 V at 35 A, 125 °C).
@@ -259,10 +259,10 @@ The line carries up to 2 A at 5 to 20 V.
 - **It can also ring to 13 to 21 V [E],** ignoring the clamp `D17`. hart's pack can't ramp its output without slowing its short-circuit turn-off, so that is out.
 - **Instead, hart proposes a precharge** through about 100 Ω: 0.13 A peak, about 40 ms for 85 µF. It needs new parts on the pack.
 - **The converters must stay off during it.** Before this change, `U5`, `U6` and `U7` started at about 6.7 V **[C]**, when 100 Ω can supply only about 60 mA. They would have pulled the rail back down.
-- **Fix, in the netlist but not placed:** `U23`, a TPS3760A015, holds all three off. The delay is 1.18 s at worst, 1.9 s typical and 2.6 s at most **[C]**. They go off again below about 7.1 V, within about 20 µs, and the delay restarts above 7.5 V.
+- **Fix, in the netlist but not placed:** `U23`, a TPS3760A015, holds all three off. The delay is 1.7 s at worst, 2.8 s typical and 3.9 s at most **[C]**. The audit checked the circuit. They go off again below about 7.1 V, within about 20 µs, and the delay restarts above 7.5 V.
 - **Draw before they start:** under 1 mA **[C]**, against hart's 4 mA limit. Leakage isn't included.
 - **Limit:** the timing capacitor needs 0.1 to 0.2 s with the rail down, or the next delay is short.
-- **Side effects:** starting from 48 V also takes 1 to 3 s longer. The module's wake signal now comes from its own 5 V, so it can't go high before the module has power.
+- **Side effects:** starting from 48 V also takes 2 to 4 s longer. The module's wake signal now comes from its own 5 V, so it can't go high before the module has power.
 
 **Agreed with hart** (rose#36, `PROTECTION_REVIEW.md`), on paper only:
 

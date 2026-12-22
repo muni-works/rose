@@ -123,6 +123,8 @@ The basis is 35 °C room air, a closed head and all of nogn's heat inside. **Eve
 
 **The 12 V inductor doesn't fit under the module.** `L1` is about 7 mm tall and sits under it on the front. NVIDIA's standoff is 6.57 mm with a 9.2 mm socket **[S]**, and the parts under the module take some of that. Our socket's height isn't confirmed; the footprint is drawn for a 4 to 5.2 mm one, which would be worse. **`L1` needs a flatter part or a new place,** and every front part under the module needs a height check.
 
+**This may change:** see [MODULE_FIT.md](MODULE_FIT.md). The Orin NX can run straight from `VSYS_OR`, which would remove `U5`.
+
 ## If software picks 40 W in a mini
 
 - **The module protects itself.** NVIDIA's guide sets its GPU to slow down at 99 °C (the text says 99.5) and shut down at 104.5 °C **[D]**.
@@ -132,11 +134,21 @@ The basis is 35 °C room air, a closed head and all of nogn's heat inside. **Eve
 
 ## A shorted top FET, in every option
 
-If the top FET fails shorted, 48 V reaches `V12`. A comparator turning `U800` off holds the peak to about 23.5 V **[C]**. Charge already in the converter's input capacitors causes that.
+If the top FET fails shorted, 48 V reaches `V12`. **Correction:** earlier versions gave a peak of 23.5 V with `U800` turned off. That was too low, because it paired the capacitor values in a favourable way. Ceramics also lose capacitance as voltage rises. With both included, and capacitors at their tolerance limits **[C]**, capacitance curves **[E]**:
+
+| Output capacitors | Worst peak, `U800` turned off | The same, plus a 1.5 kW clamp diode, 16 V type |
+|---|---|---|
+| Today's | 36.5 V | 23.9 V |
+| Twenty 10 µF, 35 V | 23.5 V | 21.6 V |
+| Twelve 10 µF, 35 V | 31.9 V | 23.6 V |
+
+- **A clamp diode is needed as well as the comparator.** It is passive, so it can't cut the power by mistake.
+- With it, the comparator's delay hardly matters: 4 or 18.5 µs gives the same peak.
+- The table below uses about 24 V. The diode's figures are typical for its type and not yet read from a datasheet.
 
 **Parts that see it:**
 
-| Part | Limit | Survives 23.5 V |
+| Part | Limit | Survives 24 V |
 |---|---|---|
 | `U5`, `U6`, `U7` TPS56C215 | 20 V **[D]** | **no** |
 | `U814` camera switch, TPS22810 | 20 V **[D]** | **no**, and it would pass the surge to the cameras |
@@ -157,9 +169,9 @@ The fan, speakers and mics run from 5 V, so they're behind `U6`.
 | Loss at 40 W | about 1.5 W | about 2.1 W | about 3.6 W |
 | Price for one, stock **[S]** | not checked | about $5.80, about 4,000 | about $6.10, 0 to 3,000 by region |
 
-- **Recommended: higher ratings, no crowbar.** Use the LM61495 for `U5`, and it or the 6 A LM62460, which has the same pins, for `U6` and `U7`. Replace `U814` and `U706` with parts rated above 28 V.
+- **Recommended: higher ratings and a clamp diode, no crowbar.** Use the LM61495 for `U5`, and it or the 6 A LM62460, which has the same pins, for `U6` and `U7`. Replace `U814` and `U706` with parts rated above 28 V.
 - **It costs about 0.5 W at 40 W.** With the plate that still passes 125 °C by a wide margin.
-- **A false trip is less likely.** These parts allow a higher threshold. At 17 V the peak is about 23.8 V.
+- **A false trip is less likely.** These parts allow a higher threshold, about 16 to 17 V.
 - **The comparator must latch `U800` off.** Without it, `V12` climbs to about 44 V with no load.
 - **Not covered: `U800` failing shorted as well.** `V12` then peaks near 67 V, which none of these survive for sure. nerv's port 5 won't trip, because the current stays below its 3.45 A. A power-up check that `U800` really switches off would catch the first failure.
 - **If the crowbar comes back:** port 5 trips fast at 8 A (7.0 to 9.1), and slowly between 3.45 and 3.9 A within 0.36 s (nerv, not bench-tested). The crowbar must carry 9.1 A for 0.36 s, pull more than 3.9 A, and be ready again if port 5 is switched back on. If it fires with a healthy converter, port 5 won't trip at all, so it must also turn off the converter and `U800` directly.

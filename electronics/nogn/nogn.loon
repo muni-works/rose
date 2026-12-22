@@ -135,13 +135,14 @@
 ;; ======================================================================= rails from VSYS_OR (9-12.6 V)
 ;; Hold-off for the head pack's precharge (hart: at least 1 s, under 4 mA until then). TPS3760A015 (SBVS420A): UV,
 ;; open drain, 0.8 V sense, 5 % hysteresis. R852/R853: off below 7.1 V, on above 7.5 V, over the converters' own cut-off.
-;; Delay (Eq 1-3): 1.9 s typ; min 1.17 x 877k x 1.15 uF = 1.18 s with C850 10 % low and X7R at -15 %; max 2.6 s.
-;; C850 needs about 5 % of the delay (0.1-0.2 s) with the rail down to discharge, or the next delay is short.
+;; Delay (Eq 1-3): 2.8 s typ; min 1.17 x 877k x 1.68 uF = 1.7 s with C850 10 % low and X7R at -15 %; max 3.9 s.
+;; C850 needs about 5 % of the delay (0.15-0.2 s) with the rail down to discharge, or the next delay is short.
 [part "U23" "nxhat:TPS3760" "TPS3760A015DYYR" "nxhat:Texas_DYY0014A_SOT-23-THIN-14_4.2x2mm_P0.5mm"
   #["1" "VSYS_OR" "3" "HOLD_SNS" "6" "SYS_EN" "9" "HOLD_CTR" "8" "GND" "13" "GND"]]
 [r "R852" "78.7k 1%" "VSYS_OR" "HOLD_SNS"]
 [r "R853" "10k 1%" "HOLD_SNS" "GND"]
-[cfp "C850" "1.5u 10V X7R" C0603 "HOLD_CTR" "GND"]
+[cfp "C850" "2.2u 10V X7R" C0603 "HOLD_CTR" "GND"]
+[c "C852" "470n 10V" "SYS_EN" "GND"]   ;; covers U23's first 2 ms, before TI guarantees its output (audit)
 [c "C851" "100n 25V" "VSYS_OR" "GND"]
 ;; TPS56C215 (SLVSD05): VREF 0.6 V; MODE RM_H 82k / RM_L 51k = DCM, ILIM, 800 kHz (Table 6-3);
 ;; EN: one net for all three, held low by U23; SS 22n. +5V_MOD feeds VDD_IN (5 V: safe for Nano and NX).
@@ -289,11 +290,11 @@
 ;; OVLO 180k/10k: 22.1-23.7 V (abs max 28 V). To clear a latch, EN must go below 0.45 V or CHG_VIN to 0 V.
 ;; CHARGING IS OFF IN HARDWARE: R843 holds EN low and nothing that drives EN is fitted. Fit nothing until hart's pack firmware runs.
 ;;   module control later: fit R847. USB-C turn-on with the module off: fit D19, R844, R845 instead (about 13-14 V).
-;; F1 backs up U19 if it fails shorted: 4 A, opens in 5 s at 8 A, breaks 300 A at 32 V DC (Littelfuse 451/453). About 2.9 A
-;; continuous at 70 C with the usual 25 % margin (curve read by hart and the audit). Keep it away from U19's heat. Same part as hart's pack-end fuse, which protects the lead from the pack side.
+;; F1 backs up U19 if it fails shorted: Littelfuse 885, breaks 1,500 A at 125 V DC (coordinator, hart). hart now favours 3.15 A:
+;; change to that once hart gives the part number. Time and 70 C derating not read here. Keep it away from U19's heat. Same part as hart's pack-end fuse, which protects the lead from the pack side.
 [part "U19" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
   #["1" "CHG_EN" "2" "CHG_OVLO" "3" "CHG_PG_1V8" "4" "CHG_PGTH" "5" "CHG_VIN" "6" "CHG_SW" "7" "CHG_DVDT" "8" "GND" "9" "CHG_ILM" "10" "CHG_ITMR"]]
-[part "F1" "Device:Fuse" "0453004.MR 4A" "Fuse:Fuse_Littelfuse-NANO2-451_453" #["1" "CHG_SW" "2" "PACK_CHG"]]
+[part "F1" "Device:Fuse" "0885004.DR 4A" "Fuse:Fuse_Littelfuse-NANO2-885" #["1" "CHG_SW" "2" "PACK_CHG"]]
 [r "R840" "1.27k 1%" "CHG_ILM" "GND"]
 [r "R841" "180k 1%" "CHG_VIN" "CHG_OVLO"]
 [r "R842" "10k 1%" "CHG_OVLO" "GND"]
@@ -376,8 +377,8 @@
 [r "R131" "10k" "+3V3" "HUB_RST"]
 [c "C130" "100n" "HUB_RST" "GND"]
 [r "R132" "12k 1%" "HUB_RBIAS" "GND"]
-[c "C131" "1u" "HUB_PLL" "GND"]
-[c "C132" "1u" "HUB_CR" "GND"]
+[c "C131" "100n" "HUB_PLL" "GND"]   ;; Microchip DS00001692C: 0.1 uF at most here and on C132 (audit)
+[c "C132" "100n" "HUB_CR" "GND"]
 [r "R133" "10k" "HUB_CFG0" "GND"]
 [r "R134" "10k" "HUB_CFG1" "GND"]
 [r "R135" "10k" "HUB_CFG2" "GND"]
@@ -447,7 +448,7 @@
 ;; addresses: TPS25751 0x20, BQ25713 0x6B, IMU 0x6A (SA0 low), ALS 0x29, ID EEPROM 0x50.
 ;; IMU between the eyes: ISM330DHCX, INT1 (data ready) -> module GPIO02 through the level shifter below.
 [part "U701" "Sensor_Motion:ISM330DHCX" "ISM330DHCX" "Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y"
-  #["13" "PD_SCL" "14" "PD_SDA" "1" "IMU_SA0" "12" "+3V3" "4" "IMU_INT" "8" "+3V3" "5" "+3V3" "6" "GND" "7" "GND"]]
+  #["13" "PD_SCL" "14" "PD_SDA" "1" "IMU_SA0" "12" "+3V3" "4" "IMU_INT" "8" "+3V3" "5" "+3V3" "6" "GND" "7" "GND" "2" "GND" "3" "GND"]]   ;; SDx, SCx to GND, not open (ST, audit)
 [c "C704" "100n" "+3V3" "GND"]
 [r "R703" "10k" "IMU_SA0" "GND"]   ;; SA0 low = 0x6A
 [c "C705" "100n" "+3V3" "GND"]
@@ -1435,13 +1436,14 @@
 [EcadPlace "D17" 17.51 50.80 270.0]
 [EcadPlaceBack "D808" 40.97 28.01 270.0]
 [EcadPlaceBack "D810" 32.27 34.95 270.0]
-[EcadPlace "F1" -140.00 -10.00 0.0]
+[EcadPlace "F1" -195.00 -10.00 0.0]
 [EcadPlace "U19" -20.00 -10.00 0.0]
 [EcadPlace "U23" -150.00 -10.00 0.0]
 [EcadPlace "R852" -156.00 -10.00 0.0]
 [EcadPlace "R853" -162.00 -10.00 0.0]
 [EcadPlace "C850" -168.00 -10.00 0.0]
 [EcadPlace "C851" -174.00 -10.00 0.0]
+[EcadPlace "C852" -180.00 -10.00 0.0]
 [EcadPlace "R840" -26.00 -10.00 0.0]
 [EcadPlace "R841" -32.00 -10.00 0.0]
 [EcadPlace "R842" -38.00 -10.00 0.0]
