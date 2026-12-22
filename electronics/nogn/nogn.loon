@@ -1052,7 +1052,7 @@
 [part "D43" "Diode:BAT54S" "BAT54S" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "HB_RUN_G" "3" "HB_RUN_P"]]
 [c "C936" "10n 50V" "HB_RUN_G" "GND"]
 [r "R963" "47k" "HB_RUN_G" "GND"]
-;; Reads the ESTOP line itself. D35 and R965 keep 48 V on the wire away from the chip. nerv pulls up with 10k (R82, nerv.loon; 33k was planned): with the head off 470k leaves the line at 2.96 V or more, nerv's limit is 2.31 V. With R1088 on it too, SAFETY_LATCH.md.
+;; Reads the ESTOP line itself. D35 and R965 keep 48 V on the wire away from the chip. nerv pulls up with 33k (R82, confirmed 2026-12-22): 470k leaves the line at about 3.0 V, nerv's limit is 2.31 V. With R1088 on it too, SAFETY_LATCH.md.
 ;; D35 is a silicon diode for its low leakage: a BAT54S could pull the pin down through 470k when hot.
 [part "R965" "Device:R" "470k 1%" R0603 #["1" "ESTOP" "2" "HB_ESTOP"]]
 [part "D35" "Diode:BAT54S" "BAV199" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "+3V3_S2" "3" "HB_ESTOP"]]

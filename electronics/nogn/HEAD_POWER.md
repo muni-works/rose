@@ -220,7 +220,7 @@ These figures are for the old eFuse `U800`. The new switch `U32` turns off at 30
 Calculated, not measured. For hart's battery swap list, gryp's plug and skul's sleeve.
 
 - **Input capacitors:** 16 µF at up to 54 V, 24 to 28 mJ. They reach the contacts through `Q44`'s body diode. There is no discharge resistor. The dividers, 35 kΩ together, bring it under 12 V in 1.0 s and under 5 V in 1.6 s with capacitors 20 % high. Plan with 3 s.
-- **Pack voltage:** `Q3` blocks it. **With `Q3` shorted, or held on by `U4`, nothing else does:** 11 to 12 V through `L1` and the body diodes of `Q1` and `Q44`, for as long as the pack is on, limited only by the pack.
+- **Pack voltage:** `Q3` blocks it. **With `Q3` shorted, or held on by `U4`, nothing else does:** 11 to 12 V, with the LFP cells 7 to 10 V, through `L1` and the body diodes of `Q1` and `Q44`, for as long as the pack is on, limited only by the pack.
 - **USB-C:** `Q19` and `D44` both have to fail.
 - So: no bare contacts on the head's half, a sleeve on the wires, and nobody touches the contacts while the head is on.
 

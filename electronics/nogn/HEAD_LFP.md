@@ -83,6 +83,55 @@ Loads **[E]**, currents **[C]**. **Switching the speakers off no longer gets und
 | Cut when empty | 2.985 V per cell | **2.6 V or more under load.** Lower, and our `U23` lets go first |
 | Charge left | voltage is enough | **has to count current.** LFP stays flat, voltage says almost nothing |
 
+## A hung head: restart without the body
+
+With cells, nerv can't restart the head by cutting its 48 V any more. **`U36`, the latch chip, does it** (coordinator, 2026-12-22). It runs without the Orin, has its own supply and its own watchdog. On paper, times are proposals.
+
+| Step | When | What | Which part |
+|---|---|---|---|
+| Sign of life | all the time | the head's supervisor changes `TRIP_OK_1V8` (pin 97) every 0.5 s. The same line at 10 Hz still means "test allowed", so no new wire | module to `U36` |
+| **1. Reset** | 30 s without it | module pin 239, `SYS_RESET*`, pulled low for 0.1 s | `U36` says so on its serial line, `U37` pulls it with **one new small FET** |
+| **2. Supply off** | no sign of life within 3 min after that, or `U37` is dead too | RUN dropped for 10 s: `U24`, `U6` and `U7` off, `POWER_EN` held low by `Q64`. **The cells can't keep the module alive past that** | `U36` alone |
+| 3. Give up | after three rounds within an hour | head stays off and stores the reason, a person has to start it | `U36` |
+
+- **It never makes a moving robot worse.** If the loop hangs, `U37` says stop after 40 ms, long before. If only the supervisor hangs, the loop ends walking after 0.2 s and sits, about 10 to 13 s. The reset comes at 30 s.
+- **The sign of life comes from the supervisor, not the loop.** A stopped loop with a healthy supervisor is restarted by the supervisor, without a reset.
+- **`U36` hangs itself:** its square wave stops, RUN goes, the head is off (as drawn today).
+- **Never started since power-on** (new system being written, recovery button, boot stuck): `U36` does nothing until it has seen a first sign of life. **`U37` measures the recovery line at start.** If that isn't held, it resets the module after 5 min without a counter, twice at most. If that doesn't help, it reports "head doesn't start" over CAN and a person has to act.
+- **New parts:** the FET, its gate resistor and pull-down, one resistor to the recovery line. `U37` has free pins for both. Not drawn.
+- **To clear up first:** NVIDIA allows no more than 0.5 V on the module's pins while `SYS_RESET*` is low, and our 3.3 and 1.8 V stay on in step 1. Step 2 doesn't have that problem. If the audit or the bench says no to step 1, step 2 alone does the job. Also whether a reset pulls `SHUTDOWN_REQ*` low: `U36` must not take that for a wanted shutdown.
+- Boot time isn't measured, so 3 and 5 min are guesses. Bench row 113.
+- **`HEAD_EN` isn't needed for it.** nerv's 12 s pulse no longer restarts anything, it only puts the head on its cells.
+
+## Switching the head fully off
+
+**The pack's button, held for 3 s. Not our board:** as long as the pack is on, `U27` and hart's board draw current. Held for 3 s the pack goes into its shipping state, about 3 to 8 µA (hart, on paper). Switched on it uses about 22 mA, so 1.1 Ah would last about 2 days **[C]**.
+
+1. Switch the robot off, or lift the head. Otherwise the neck keeps feeding it and wakes the pack.
+2. Hold the button for 3 s. The pack's lights show it, the head goes dark.
+3. Tap it to start again, or put the head on a running robot.
+
+- **Today the button is inside the head** (`SWAP.md`, step 10). **Proposed:** two wires from it to a pinhole under the service cover at the back, beside USB-C. For hart and skul.
+- **If the pack's program hangs,** its watchdog opens the output after 5 s (hart). Whether the button then still reaches the shipping state is hart's to say.
+- **A clean shutdown first is better,** but not needed: the head has to survive a hard switch-off anyway.
+- **For transport:** robot off, button 3 s, lights checked. The pack's lead is soldered to our board, so there's no plug to pull. If the rules for shipping want a real break in the line, that has to come from hart's pack.
+
+## nerv gone and back
+
+**The head never carries on by itself.** Rules in `HEAD_SUPERVISOR.md`.
+
+## What our cells put on the neck
+
+nerv's question: head on, nerv dark. From the circuit, not measured.
+
+| Contact | Voltage from us |
+|---|---|
+| **48 V pins** | **none,** `Q3` blocks it, `R994` takes up its leakage. **With `Q3` shorted or held on: about 7 to 10 V,** through `L1` and the diodes of `Q1` and `Q44`. Then nerv's start test should refuse. Our latch chip looks for the same fault |
+| `ESTOP` | none. We only pull it to ground, reading goes through 470 kΩ |
+| `HEAD_EN` (`CHUK_EN`) and both seat wires | none, only resistors to ground |
+| **CAN pair** | **yes.** Our two chips hold it at about 2 to 3 V, weakly, and `U37` keeps sending every 10 ms with nobody to answer. nerv's chip has to stand that without supply |
+| Ethernet pair | no steady voltage, 100 nF in each wire. Link pulses of about 1 V while `U851` looks for a partner |
+
 ## Sized for the old cells, has to be done again
 
 **In the head's programs, nothing written there yet:**
@@ -113,5 +162,6 @@ Nothing was drawn. The buffer in `HEAD_WITHOUT_PACK.md`, its charging limiter, t
 
 1. Which cell? I need its lowest voltage at 8.6 A for 3 s and at 5.8 A for a minute, new and aged, at 23, 10 and 0 °C.
 2. Does the pack hold 8.1 V at our plug then, with your board and the lead? Can your cut stay at 2.6 V or more?
-3. Neck only for charging, with 10.5 or 10.95 V, and how much current?
+3. Neck only for charging, with 10.5 or 10.95 V, and how much current? `U19` can't go over 2.3 to 2.9 A by itself, your charger sets the rest.
 4. Can the pack's message carry the charge left, counted, and "enough for a sit"?
+5. Can your button get two wires to the outside, and does holding it for 3 s also work with a hung program?

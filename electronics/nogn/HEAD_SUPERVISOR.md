@@ -4,7 +4,7 @@
 
 ## Requirement
 
-1. **The heartbeat comes only from the control loop.** The loop raises its counter once per cycle, and only after it has checked all of this in that same cycle:
+1. **The heartbeat comes only from the control loop.** The supervisor's own sign of life for a restart is a different line, see `HEAD_LFP.md`. The loop raises its counter once per cycle, and only after it has checked all of this in that same cycle:
    - every input it needs is fresh: at most 20 ms old, right checksum, sequence moved on
    - its own timing holds
    - its commands were handed to the CAN bus, and the bus took the previous ones
@@ -132,6 +132,20 @@
 - **So targets always go over CAN, never only over Ethernet.** Then nothing has to switch over in mid-step. nerv's 50 ms count from the last valid target on CAN.
 - **If the damage takes CAN too,** for example a crushed neck cable, 50 ms stay as the last step, and the robot falls into the support.
 - **Report:** adapter `U850` gone from USB for 2 s while the head runs: "Ethernet to the body is gone until the head is restarted", over CAN and on the head. That's how a switched-off `U52` shows. `U850` there but no link: "no Ethernet link to the body", a cable or nerv. No new walking in both cases until a person has seen to it.
+
+## nerv gone, and back
+
+Coordinator and nerv, 2026-12-22. The head has its own cells, so it can be awake while nerv is off or restarts.
+
+1. **Joint data from nerv older than 20 ms: no more targets,** at once. The loop can't steer without them. Only the `0x011` message missing for 300 ms, joint data still fresh: finish the step, feet side by side.
+2. **"Body gone" is stored.** It isn't cleared by nerv's messages coming back.
+3. **Everything old is thrown away:** queued targets, the running movement, remote and speech commands, and everything received before the clearance in step 5.
+4. **A fast restart counts too:** nerv sends a number that changes at each of its starts. A new number has the same effect as silence. nerv has to add it.
+5. **Cleared only by a new press by a person at nerv,** after it came back. nerv sends a counter of presses; it has to be higher than at the moment of the fault, or the start number is new and the counter over 0. A press before that doesn't count.
+6. **Then the loop starts from the measured pose,** standing or sitting still. Any movement needs a fresh command.
+
+nerv itself comes up with both stops set and needs a press. So two sides hold it. `U37` allows "run" only after a second of fresh counters.
+Bench row 114.
 
 ## Disk
 

@@ -301,7 +301,7 @@ No connector, electrolytic capacitor or sensor within 5 mm of either one. The fi
      - 4 parts, about 15 mm² **[E]**.
 - A lost link is on no stop path. Not covered: `C881` or `C882` already shorted, then 48 V stays.
 
-**ESTOP's level with `R965` and `R1088` on it** (audit). nerv pulls up to 3.3 V with `R82`, 10 kΩ in `nerv.loon`; 33 kΩ was planned once. "Stop" needs 70 % of nerv's supply, 2.31 V.
+**ESTOP's level with `R965` and `R1088` on it** (audit). nerv pulls up to 3.3 V with `R82`, **33 kΩ, confirmed by nerv on 2026-12-22** (PR #50); the 10 kΩ were from an older version. "Stop" needs 70 % of nerv's supply, 2.31 V.
 
 | Load on the wire | `R82` 10 kΩ | `R82` 33 kΩ |
 |---|---|---|
