@@ -67,9 +67,9 @@ Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LV
 
 **Contact 1 and contact 2 both shorted make the button useless.** That's why the press test is required.
 
-**nerv's 5 V faults** (nerv's commit 51fb01c0, calculated, not measured). **audit hasn't confirmed them yet. This blocks drawing.** The full table is in nerv's FIRMWARE.md. **With a USB cable plugged into nerv, a lost 5 V doesn't stop the robot,** because the board keeps running on USB (audit). Pressing the button still opens both contacts. **Decided:** nerv refuses to arm while USB power is present. Plugged in while running: warning and controlled sit. nerv can detect it.
+**nerv's 5 V faults** (nerv's commit 99c75334, calculated, not measured). **audit hasn't confirmed them yet. This blocks drawing.** The full table is in nerv's FIRMWARE.md. **A lost 5 V stops the robot through latch 2 even with a USB cable plugged into nerv,** because contact 2 is fed ahead of the USB changeover. **Decided:** nerv refuses to arm while USB power is present. Plugged in while running: warning and controlled sit. nerv detects it with `USB_SEEN`.
 
-**Coming with nerv's next commit:** contact 2 is fed from the converter's own 5 V, ahead of the USB changeover. A lost 5 V then stops the robot through latch 2 even with a USB cable in. The voltages above stay the same, as long as both 5 V feeds stay between 4.75 and 5.1 V. With contact 1's feed on USB at up to 5.5 V, shorted loops still give at most 0.82 V on STOP2_NC, below latch 2's 0.89 V.
+The voltages above hold as long as both 5 V feeds stay between 4.75 and 5.1 V. With copper, contact 1's feed can be 0.01 V lower, which changes them by about 0.01 V. With contact 1's feed on USB at up to 5.5 V, shorted loops still give at most 0.82 V on STOP2_NC, below latch 2's 0.89 V.
 
 | 5 V supply | Without pressing | Button pressed |
 |---|---|---|
@@ -78,8 +78,8 @@ Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LV
 | 2.87 to about 3.3 V | nerv's 3.3 V monitor may already stop both latches, or the robot runs on | stops |
 | below 2.87 V | both stopped, by the same monitor (2.87 to 2.99 V) | already stopped |
 | below about 3.5 V, after a stop | contact 2 may not read as closed, so the robot can't be armed again | stays stopped |
-| too high, U5 shorted or its feedback lost | a switch, U58, cuts the 5 V off at 5.30 to 5.48 V, so the robot stops. Peak behind it for some microseconds: 5.96 V by nerv's calculation, **not confirmed by audit as the highest value.** The chips there survive 6 V | already stopped |
-| U58 shorted | runs on, **nothing notices that the cut-off is gone** | both stop |
+| too high, U5 shorted or its feedback lost | a switch, U58, cuts the 5 V off at 5.30 to 5.48 V, so the robot stops. Peak behind it for some microseconds: 5.61 V at worst, by audit's calculation. The chips there survive 6 V | already stopped |
+| U58 shorted | runs on, nothing notices that the cut-off is gone. A person checks it at first power-up and every 3 months (nerv, proposed) | both stop |
 | U6 shorted, 5 V on the 3.3 V supply | runs on, processor and latch 1 may be destroyed | latch 2 stops, or the watchdog before that |
 | R90 open | runs on, contact 1 blind. **Found by the press test:** STOP_NC stays near 0 V instead of at least 4.51 V | latch 2 stops |
 | R188 shorted | runs on, and a short between the loops may no longer stop it. **Detectable, calculated:** nerv blocks arming and warns while running. STOP2_NC reads 3.98 to 4.41 V, otherwise never above 3.57 V. The press test alone doesn't find it | both stop |
@@ -91,15 +91,15 @@ Two faults, U5 shorted and D86 open, could put pack voltage on the 5 V. nerv exp
 
 | Loop | Takes its 5 V from | Lowest there, worst case | Needed for the stop |
 |---|---|---|---|
-| Contact 1, R90 | `+5V`, behind the converter, the new resistor, U58 and U28 | 4.77 V, or 4.745 V with 50 mohm | 2.68 V (audit) |
-| Contact 2, R188 | `+5V_BK`, behind the converter, the new resistor and U58, ahead of U28 | 4.83 V, or 4.805 V with 50 mohm | none, it stops at any level |
+| Contact 1, R90 | `+5V`, behind the converter, the new resistor, U58 and U28 | 4.74 V | 2.68 V (audit) |
+| Contact 2, R188 | `+5V_BK`, behind the converter, the new resistor and U58, ahead of U28 | 4.80 V | none, it stops at any level |
 
-nerv's calculation at 1 A, hot, with 10 mV taken off for copper (estimated, not routed). No plug lies between the converter and either resistor. The loop's own wires are in the voltage table. **Not committed yet.** The resistor is still open: nerv planned 25 mohm, audit asks for 50, because 25 lets the 5 V peak go over 5.7 V. Neither value affects the stop or the limits here.
+nerv's calculation at 1 A, hot, with 10 mV taken off for copper (estimated, not routed). No plug lies between the converter and either resistor. The loop's own wires are in the voltage table. The new resistor is 50 mohm (R316).
 
-- **What fails first as the 5 V drops:** noticing a shorted R188. That's only reliable above 4.72 V on contact 2's feed, 0.11 V below its lowest value. The stop itself isn't affected.
-- **False stops while walking: not settled.** The latches leave over 1.4 V of room, down to about 3.3 V. While running, latch 2 only trips below 1.2 V on STOP2_NC. But nerv's firmware also stops when a contact reads open, and its limit for that isn't in FIRMWARE.md yet. This only counts once the number is there.
-- **Check at every press test:** while the button is held, nerv also reads STOP_NC, which shows the 5 V, and refuses to arm if it's too low. Normal is at least 4.51 V. At 4.5 V supply it reads 4.27 to 4.38 V, at 4.0 V 3.78 to 3.90 V. **Limit 4.3 V on the wire, 1.77 V at the pin, accepted by audit.** With 65 mV of error at the pin it always refuses below about 4.25 V and never at the lowest healthy value. It only checks that the 5 V is healthy. In between, down from 4.72 V, a shorted R188 could still be missed, until nerv has the ratio below.
-- **Shorted R188 by ratio, from audit:** STOP2_NC closed divided by STOP_NC pressed, limit 0.77. Works above 4.25 V. **nerv still has to show its reading errors and commit it.**
+- **What fails first as the 5 V drops:** noticing a shorted R188. That's only reliable above 4.72 V on contact 2's feed, 0.08 V below its lowest value. The stop itself isn't affected.
+- **False stops while walking: none, by calculation.** The latches leave over 1.4 V of room: latch 2 only trips below 1.2 V on STOP2_NC. nerv's firmware calls contact 1 open above 2.0 V and contact 2 open below 1.2 V, each for 5 ms. At the lowest healthy 5 V that's 1.66 and 1.76 V away, against 0.16 V of reading error.
+- **Check at every press test:** while the button is held, nerv also reads STOP_NC, which shows the 5 V, and refuses to arm if it's too low. Normal is at least 4.51 V. At 4.5 V supply it reads 4.27 to 4.38 V, at 4.0 V 3.78 to 3.90 V. **Limit 4.3 V on the wire, 1.77 V at the pin, accepted by audit.** With 65 mV of error at the pin it always refuses below about 4.25 V and never at the lowest healthy value. It only checks that the 5 V is healthy, and the panel shows code 5. A shorted R188 is found by the ratio below.
+- **Shorted R188 by ratio, from audit:** STOP2_NC closed divided by STOP_NC pressed, limit 0.77. Works above 4.25 V. In nerv's FIRMWARE.md; audit still has to accept the reading errors.
 
 | | Before reading errors | With the most error audit allows |
 |---|---|---|
@@ -107,7 +107,7 @@ nerv's calculation at 1 A, hot, with 10 mV taken off for copper (estimated, not 
 | Contact 2 shorted | up to 0.76 | up to 0.81 |
 | R188 shorted | at least 0.845 | at least 0.80 |
 
-- **The order matters,** because the last two overlap. First the press test: if STOP2_NC doesn't open when pressed, it's contact 2. Only if both contacts open properly does a ratio above 0.77 mean R188. Neither fault may arm. The panel shows code 5.
+- **The order matters,** because the last two overlap. First the press test: if STOP2_NC doesn't open when pressed, it's contact 2. Only if both contacts open properly does a ratio above 0.77 mean R188. Neither fault may arm, and both show code 1.
 
 ## Why a fuse
 A fusible resistor was the first choice. At 1 to 2 W, a weak contact to 48 V, the NFR25 would run 240 to 480 C above its surroundings by its sheet (240 K/W) and might never open. The 62 mA fuse opens within 5 s at 124 mA. At about 1 A its melting value (0.00019 A2s) gives well under 1 ms. The resistor then sees at most about 0.7 W and the clamp about 0.9 W.
@@ -180,13 +180,13 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 
 ## Needed before drawing
 **From nerv**
-- [ ] No single fault of the 5 V supply can hold both latches armed: in commit 51fb01c0, **waiting for audit's signature**
+- [ ] No single fault of the 5 V supply can hold both latches armed: in commit 99c75334, **waiting for audit's signature**
 - [x] Dividers 47k / 33k, 0.1 %: 7.2 V on a stop wire gives 2.97 V at PE9 and PE11, which survive 4.0 V
 - [x] 22 nF at PE9 and PE11 (C209, C210): keeps the short peak near 2.3 V if the fuse opens in 0.16 ms, 3.2 V at 0.5 ms
-- [ ] In a commit: contact 2 fed from `+5V_BK`, the new resistor (25 or 50 mohm), USB detection
+- [x] Commit 99c75334: contact 2 fed from `+5V_BK`, R316 50 mohm, USB detection
 - [x] Limit for the 5 V check in the press test: 4.3 V, accepted by audit
-- [ ] Ratio for a shorted R188, limit 0.77, with nerv's reading errors
-- [ ] Firmware's limits for "contact open" and "contact closed", as numbers in FIRMWARE.md
+- [x] Ratio for a shorted R188, limit 0.77, press test first. nerv's reading errors: 26 mV that can differ, against the 40 mV audit allows. **audit still has to accept them**
+- [x] Firmware's limits for "contact open" and "contact closed", as numbers in FIRMWARE.md
 - [x] Commit 51fb01c0: stop plug J4 with pin order STOP2_RET, STOP_NC, STOP2_NC, GND; R90 2.2k, R174 1.5k, R188 560, all 1 %; no clamp of its own on the three lines
 - [x] Can it tell STOP2_NC above 3.98 V from below 3.57 V (R188 shorted): yes, calculated, on PE9
 - [x] Press test after power-up and after 4 hours in FIRMWARE.md

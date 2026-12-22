@@ -4,7 +4,7 @@
 
 The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](../stop-cable/PLAN.md).
 
-## Plug to nerv (J5, JST SM08B-GHS-TB, nerv's commit 51fb01c0)
+## Plug to nerv (J5, JST SM08B-GHS-TB, nerv's commit 99c75334)
 | Pin | Signal | Used here |
 |---|---|---|
 | 1 | +5V, limited by nerv to about 0.4 A | yes |
@@ -36,6 +36,19 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | Both fans starting or stuck, both at their limiters | up to 0.37 A. **Not measured** |
 
 A second light at the front has to fit in the remaining 0.03 A. Two fans need a two-fan chip and one limiter each.
+
+**Highest voltage on the 5 V.** If nerv's converter shorts, up to 5.61 V can reach the panel for some microseconds. nerv asks that every part takes 6 V.
+
+| Part on the 5 V | Maker's limit |
+|---|---|
+| **Fan, NF-A4x20 5V PWM** | **5.5 V, highest operating voltage** ([Noctua](https://www.noctua.at/en/products/nf-a4x20-5v-pwm/specifications)). No absolute limit given. The lowest of all |
+| Fan limiter TPS2553 | 7 V (TI) |
+| Sounder SMI-1027-TW-5V-R | works from 4 to 7 V ([PUI](https://www.mouser.com/datasheet/2/334/SMI-1027-TW-5V-R-958809.pdf)) |
+| 3.3 V regulator, type open | must take 6.5 V or more |
+
+**100 uF at the panel's input** keeps the peak at about 5.3 to 5.4 V, below the fan's 5.5 V (calculated with nerv's switch U56 in between, not measured). The other chips run on 3.3 V.
+
+**The panel gets its 5 V later than nerv,** at least 18 ms and about 0.1 s. nerv doesn't count failed first readings as "panel lost".
 
 ## Light and sounder
 | State | Light | Sound |
@@ -117,9 +130,9 @@ Agreed with the coordinator. None of it is written yet.
 ## Needed before drawing
 **From nerv**
 - [x] Commit with J5: pins, plug part number, 5 V limiter (0.4 A), bus buffer
-- [ ] 0.3 A running and up to 0.37 A at start in nerv's 5 V budget
+- [x] 0.3 A running and up to 0.37 A at start in nerv's 5 V budget. nerv measures it on the bench
 - [ ] 0.53 V on BTN_PWR while pressed: checked against U50's sheet
-- [ ] The firmware duties above in FIRMWARE.md. Still missing or different in 51fb01c0: panel lost must lower the arms after 2 s, not 5 s; fan lost means below half speed for 5 s; write all settings again after a gap and read them back; turn on the fan chip's watchdog
+- [x] The firmware duties above in FIRMWARE.md (99c75334)
 
 **From rose**
 - [ ] Outline, thickness and holes. Provisional: 60 x 30 mm, 8 mm in all, four M2.5 holes at 54 x 24. With the stop cable's board beside it, it moves 21 mm sideways, to y -53 to 7 and z 192 to 222. There it has 8 mm and 2 mm in reserve. Only 2 mm remain to the cable board's opening, so no plugs or wires on that side
@@ -136,6 +149,7 @@ Agreed with the coordinator. None of it is written yet.
 
 **Mine**
 - [ ] Button type
+- [ ] Peak on the 5 V with 100 uF, on the bench together with nerv's test 15
 - [x] nerv's yes to the long blink before each code: red, 1 s on, 1 to 6 short blinks, 2 s pause
 - [ ] 3.3 V regulator with a current limit of at most 150 mA
 - [ ] The fan chip's highest supply voltage, and whether it pulls the bus or the fan's control wire down when it has no supply
