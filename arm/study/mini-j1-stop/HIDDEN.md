@@ -198,7 +198,7 @@ For a limp fall with 0.35 kg, soft stop in place. **Block-model sums, about ±20
 - **Plate: 4 mm of 6061-T6 proposed** instead of 5052-H32. **The post needs a foot 30 mm long:** then the margin is 2.3 to 2.6, with slot and holes (rose, block model). With the bare 16 mm post it's only 1.3 to 1.4. If the foot doesn't fit beside lug and wire ends in the 45°, the plate becomes 5 mm. **Still not accepted:** the sideways hit of a broken spring, about 12 kN, isn't in that sum.
 - **Cable slot:** 12 mm wide, from 25 to 45 mm radius at +90°. The sleeve stands across it: no sleeve screw there, and the post at least 30° away. RobStride's STEP shows the motor's front face flat from 22.5 to 38.7 mm; check it on a real one.
 - **Sleeve: 102 mm is fine, and it's also the spring's cover.** Its wall and material are still open; 2 mm is a placeholder. Rose now plans aluminium.
-- **Chest up to 20 mm deeper** (10 front, 10 back): sleeve, J2 stop and cable slot don't change as long as J1's axis and plate stay where they are. The gap behind drops from 34 to about 24 mm. Rose is confirming both.
+- **Chest up to 20 mm deeper** (10 front, 10 back): sleeve, J2 stop and cable slot don't change as long as J1's axis and plate stay where they are. They do, and the swing keeps its 34 mm to the chest, because the closest place is at its side (rose).
 - **Not checked:** an arm folding sideways at J2 or J3.
 
 **Where a hand can get caught when the limp arm swings back to −145°:** between the upper arm and the back of the chest, neck or head, between the arm and the support's frame or straps, and inside the folding elbow.
