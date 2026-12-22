@@ -107,9 +107,9 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 | no light at all | Panel | Switch off. Check the panel's cable | no 5 V, or panel dead |
 | one short flash every 2 s, no long blink | No contact with nerv | Switch off. Check the panel's cable | cable, or nerv not running |
 
-**Switching off, proposed by nerv, not programmed:** hold the button for 3 s. The robot puts its feet side by side, sits down, switches the motors off, then the head shuts down. Letting go earlier cancels it. If it can't sit, it holds and calls for help. There's no hard cut after a longer hold; the stop button is there for that. nerv itself stays on until the pack is off. Printed next to the button, proposed: "HOLD 3 S TO SIT DOWN AND SWITCH OFF".
+**Switching off, accepted by the coordinator, not programmed:** hold the button for 3 s. The robot puts its feet side by side, sits down, switches the motors off, then the head shuts down. Letting go earlier cancels it. If it can't sit, it holds and calls for help. There's no hard cut after a longer hold; the stop button is there for that. nerv itself stays on until the pack is off. Printed next to the button, proposed: "HOLD 3 S TO SIT DOWN AND SWITCH OFF".
 
-**A short press does nothing while running, with one exception in nerv's hardware:** if the pack side is above 51.8 V or the brake board reports a fault at that moment, any press stops the robot at once and it drops. **That doesn't meet the coordinator's rule** that a short press must never cut the power while motors are enabled. Only a circuit change on nerv would. Open.
+**A short press does nothing while running, with one exception in nerv's hardware:** if the pack side is above 51.8 V or the brake board reports a fault at that moment, any press stops the robot at once and it drops. **That doesn't meet the coordinator's rule** that a short press must never cut the power while motors are enabled. nerv is to change the circuit. **Until then the exception is accepted only under the overhead support.**
 
 Decided: these six codes and no display. The "what to do" texts are proposed. If a step doesn't help, the head's message names the exact reason.
 
@@ -117,7 +117,7 @@ Decided: these six codes and no display. The "what to do" texts are proposed. If
 
 Every state has its own pattern, so nobody has to tell colours apart. Brightness and look go to Cam as a picture.
 
-**Next to the button:** "PRESSING THIS WHILE THE ROBOT RUNS CAN STOP IT AT ONCE. IT DROPS." This text stays until nerv has shown on the hardware that a short press can't do it.
+**Next to the button:** "PRESSING THIS WHILE THE ROBOT RUNS CAN STOP IT AT ONCE. IT DROPS." This text stays until nerv's new circuit is drawn, signed by audit and tested.
 
 ## Every single fault
 | Fault | What happens |
@@ -188,8 +188,8 @@ Agreed with the coordinator. None of it is written yet.
 - [ ] Exact button part number in gold, its total travel and largest force: not in the sheet
 - [ ] Whether the 8 mm include the board, and the board's thickness (with rose)
 - [x] Switching off: press and hold. A short press must never cut the power while motors are enabled (coordinator)
-- [x] Hold time: 3 s, proposed by nerv. No forced-off after a longer hold
-- [ ] nerv: a short press still stops the robot above 51.8 V or with a brake board fault. Circuit change or accepted (coordinator)
+- [x] Hold time: 3 s, accepted. No forced-off after a longer hold
+- [ ] nerv: a short press still stops the robot above 51.8 V or with a brake board fault. Circuit change decided, not drawn. Then audit's signature and a test
 - [ ] Peak at J5 and at the fan with these capacitors, on the bench as the second step of nerv's test 15
 - [x] Capacitor types and heights: KEMET T520, 33 + 22 uF and 2 x 22 uF, 10 %
 - [ ] Their loss over the years at 5 V and chest temperature
