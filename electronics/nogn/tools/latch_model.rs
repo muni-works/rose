@@ -160,6 +160,11 @@ fn main() {
         ok("trip test: latch that doesn't let go found, stays off", { let r = sim(false, false, true, 9999); r.0 == Trip::Bad && r.1 });
         ok("trip test: 48 V lost at any moment of it: no wrong fault", (0..1000).step_by(7).all(|g| sim(false, false, false, g).0 == Trip::Good));
         ok("trip test: supplied module only with a pack and its go-ahead", (0..32u8).all(|n| { let b = |k: u8| n >> k & 1 == 1; trip_go(b(0), b(1), b(2), b(3), b(4)) == (b(0) && b(1) && (!b(2) || (b(3) && b(4)))) }));
+        { let mut any = |f: &dyn Fn(u32) -> bool| { let mut g = GoAhead::default(); (0..5000).any(|k| g.ms(f(k))) };
+            ok("go-ahead: steady high, steady low or a single change is a no", !any(&|_| true) && !any(&|_| false) && !any(&|k| k > 900) && !any(&|k| k < 900));
+            ok("go-ahead: chip-select traffic of 1 to 25 ms or 100 ms and slower is a no", [1, 2, 5, 10, 25, 100, 250].iter().all(|&h| !any(&|k| k / h % 2 == 1)));
+            ok("go-ahead: 10 Hz is a yes, also 25 % off", [40, 50, 62].iter().all(|&h| any(&|k| k / h % 2 == 1)));
+            let mut g = GoAhead::default(); let mut last = 0; for k in 0..3000u32 { if g.ms(k < 1000 && k / 50 % 2 == 1) { last = k } } ok("go-ahead: ends within 0.1 s of the last change", last >= 950 && last < 1100); }
         { let mut x = TripTest::new(); let mut l = false; for _ in 0..300 { if x.ms(true, 12_300, l).push { l = true } if x.at == Trip::Fall { break } } let o = x.ms(false, 11_000, l); ok("trip test: go-ahead lost in the middle releases the latch at once", l && o.clear && !o.push && x.at == Trip::Wait); }
         let r = In { v48: true, pack: true, vsys: true, sdreq_n: true, good: true, v12: true, ..In::default() }; let mut c = Chip::new(); for _ in 0..40 { c.step(r); } for _ in 0..30 { c.step(In { v12: false, ..r }); } ok("the test's gap in V12 isn't a fault", !c.hold48()); c.trip_fault(); ok("failed trip test: 48 V held off, head runs from the pack", c.step(r).0 && c.hold48()); }
     { // audit, cases3.rs: pack in, converter dead, the neck contact flickers. Every closing of Q44 counts

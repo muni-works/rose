@@ -810,8 +810,8 @@
 [cfp "C956" "1u 16V X7R" C0603 "OV_CLR_A" "OV_CLR_G"]
 [r "R1040" "1k 1%" "OV_CLR_G" "GND"]
 [part "Q67" "Transistor_FET:BSS138" "FDV301N releases the over-voltage latch" "Package_TO_SOT_SMD:SOT-23" #["1" "OV_CLR_G" "2" "GND" "3" "OV12_ON"]]
-;; The module's go-ahead for that test while it runs from the pack (hart: bit 3 set, 10 C or more, over "no new step"): U36 can't see any of that. Pin 97, SPI0_CS1* as GPIO, high = yes.
-;; Measured on PA21/A5, over 1.2 V counts: 1.8 V is too low for a digital input at 3 V. Low, open or module off = no test. Stuck high: one test too many per return of 48 V.
+;; The module's go-ahead for that test while it runs from the pack (hart: bit 3 set, 10 C or more, over "no new step"): U36 can't see any of that. Pin 97, SPI0_CS1* as GPIO, 10 Hz = yes. A steady level is a no: a chip select may idle high while the module boots (audit).
+;; Measured on PA21/A5, over 1.2 V counts: 1.8 V is too low for a digital input at 3 V. Stuck, open or module off = no test.
 [r "R1041" "10k" "TRIP_OK_1V8" "L_TRIP_OK"]
 [r "R1042" "100k" "L_TRIP_OK" "GND"]
 [c "C957" "10n 50V" "L_TRIP_OK" "GND"]

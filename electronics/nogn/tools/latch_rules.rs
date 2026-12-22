@@ -198,7 +198,16 @@ pub fn may_run(q15_bad: bool, v48: bool) -> bool { !(q15_bad && v48) }
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Trip { Wait, Push, Fall, Clear, Back, Good, Bad }
 pub struct TripTest { pub at: Trip, t: u32 }
-/// `on`: Start::On. `good`: the module has its supply. Then a pack has to carry it, and only the module knows if it can: `ok` is its go-ahead (TRIP_OK over 1.2 V).
+/// The go-ahead is a 10 Hz square wave on TRIP_OK, not a level: the pin is a chip select and may idle high while the module boots (audit).
+/// Called once per ms, `high`: over 1.2 V. True after GO_EDGES changes in a row, each 30 to 80 ms after the last. Anything faster or slower starts over.
+pub const GO_EDGES: u8 = 6;
+#[derive(Default)]
+pub struct GoAhead { was: bool, t: u32, n: u8 }
+impl GoAhead { pub fn ms(&mut self, high: bool) -> bool {
+    self.t = (self.t + 1).min(1000);
+    if high != self.was { self.n = if (30..=80).contains(&self.t) { (self.n + 1).min(GO_EDGES) } else { 0 }; self.was = high; self.t = 0 } else if self.t > 80 { self.n = 0 }
+    self.n >= GO_EDGES } }
+/// `on`: Start::On. `good`: the module has its supply. Then a pack has to carry it, and only the module knows if it can: `ok` is its go-ahead, see GoAhead.
 /// It gives it only with hart's bit 3 set, the coldest cell at 10 C or more and the lowest cell over "no new step". Goes false in the middle of a test: the test stops and the latch is released.
 pub fn trip_go(on: bool, v48: bool, good: bool, pack: bool, ok: bool) -> bool { on && v48 && (!good || (pack && ok)) }
 #[derive(Clone, Copy, PartialEq, Debug)]
