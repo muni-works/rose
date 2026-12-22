@@ -64,9 +64,11 @@ All of them, in every single run. An average of runs doesn't count.
 |---|---|---|
 | Normal speed | about 25°/s, never over 40 | about 25°/s, never over 40 |
 | Cut-off trips at | 30°/s at most | 30°/s at most |
-| Highest speed in a fault, everything included | 50°/s | 75°/s |
+| Highest speed in a fault with a working clutch, everything included | 50°/s | 75°/s |
 | Slip clutch, scatter included | at most 0.50 Nm, at most 0.6 at the axis with the weight left over | at most 0.63 Nm |
 | Inertia on paper | 0.0056 kg·m² | 0.0026 to 0.0041 kg·m², estimated |
+
+**With a blocked clutch** the head gets faster than that even with a faster cut-off. There the 40 N decide, and the speed is only written down.
 
 **Nodding: where.** As above, but nothing may close within 40 mm of the nod axis, instead of 27.
 
@@ -81,6 +83,8 @@ All of them, in every single run. An average of runs doesn't count.
 |---|---|---|---|
 | C1 | blocked solid | normal program, head hits the finger | marks 1, 4 |
 | C2 | blocked solid | program hangs and demands full torque and speed | marks 1, 2, 4 |
+
+**Turning: with the lightest and with the heaviest head** we'd fit. With a blocked clutch the light one is worse, because it gets faster: by hand about 54 N against 48.
 
 **Turning: runs.** A, B, C1, C2, D and E, plus:
 
