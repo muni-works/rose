@@ -206,13 +206,13 @@ The one-piece base can't come off over gryp's ball (r 35, hole r 31.5), so it ge
 - **Coming off** (`halfout.rs`, exported shell and base, straight moves, 0.5 mm of air): a half is free after a drop of 13.6 mm, at 13.0 the front screw posts still catch. With front posts 2 mm shorter it's free at 12.0. gryp's drop is 15.2 mm, 13.6 at worst. So: posts 2 mm shorter, the shell's bosses 2 mm longer, hole stays r 31.5. The bosses aren't changed yet.
 - **Give under 50 N** (`basefem.rs`, shape from an export with open edges, so provisional):
 
-| Where | One piece | Halves, loose seam |
-| --- | --- | --- |
-| Under the neck wires | 0.32 mm, 12 MPa | 0.33 mm, 13 MPa |
-| Middle of the rear edge | 0.44 mm, 14 MPa | **1.57 mm, 32 MPa, 20 across the layers** |
-| Front, beside the chin | 0.35 mm, 15 MPa | 0.70 mm, 19 MPa |
+| Where | One piece | Halves, loose seam | Halves, tongue and groove at the rear |
+| --- | --- | --- | --- |
+| Under the neck wires | 0.32 mm, 12 MPa | 0.33 mm, 13 MPa | 0.33 mm, 13 MPa |
+| Middle of the rear edge | 0.44 mm, 14 MPa | **1.57 mm, 32 MPa, 20 across the layers** | **0.73 mm, 19 MPa, 10 across the layers** |
+| Front, beside the chin | 0.35 mm, 15 MPa | 0.70 mm, 19 MPa | 0.69 mm, 19 MPa |
 
-- The rear is too soft with a loose seam. Tongue and groove along the rear seam and each half on one screw are being calculated.
+- The rear needs the tongue and groove: 1 mm thick at mid height, x -57 to -27. The halves are pushed together below the shell and go up as one. Each half on one screw is still being calculated.
 - The neck wires cross the hole's edge about 30 mm away from the seam.
 - gryp's coil needs a clamp on the spine, not on the base: an arm down from the spine's lower ring, at most to r 31. Not drawn.
 
