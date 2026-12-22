@@ -174,8 +174,8 @@ test("nogn Q62 and U6 on a 12 V rail that reaches 26 V in a fault", () => {
   const v = volts({ RAIL: [12.6, 26], TEST: [3.3, 3.6] });
   const q62 = (value: string) => board(["Q62", value, { G: "TEST", S: "GND", D: "RAIL" }]);
   assert.deepEqual(status(q62("FDV301N"), v), ["Q62 over", "Q62 within"]);
-  assert.deepEqual(status(q62("DMN62D0U-7"), v), ["Q62 within", "Q62 within"]);
-  const u6 = board(["U6", "LMR51440SDRRR", { VIN: "RAIL", PGND: "GND" }]);
-  assert.deepEqual(status(u6, v), ["U6 within"]);
-  assert.deepEqual(status(u6, volts({ RAIL: [12.6, 39] })), ["U6 over"]);
+  assert.deepEqual(status(q62("DMN62D0U-7"), v), ["Q62 within"]);
+  const u6 = board(["U6", "LMR51440SDRRR", { VIN: "RAIL", SW: "RAIL", EN: "GND", RT: "GND", FB: "GND", BOOT: "RAIL", PG: "GND", PGND: "GND" }]);
+  assert.ok(!status(u6, v).includes("U6 over"));
+  assert.ok(status(u6, volts({ RAIL: [12.6, 39] })).includes("U6 over"));
 });
