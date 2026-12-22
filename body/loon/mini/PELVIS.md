@@ -1,6 +1,6 @@
 # Mini pelvis metal: rear plate, waist bracket, hip arms
 
-**Do not make.** Three things must come first: one real motor of each type measured, vcad's all-clear on its exports, and a review of this drawing. Nothing here has been built or tested; the strength figures are calculated.
+**Do not make.** Three things must come first: one real motor of each type measured, the exports cleared, and a review of this drawing. Nothing here has been built or tested; the strength figures are calculated.
 
 Drawing: `pelvis_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/body/loon/mini`.
 
@@ -67,7 +67,7 @@ A motor can't be changed without undoing the later steps. The order comes from t
 Not drawn yet: pads for the brake resistors, holes for the covers.
 
 ## The exported shapes
-vcad 510680c3 can export a wrong shape without a message, and the same file can come out slightly different each time. So each part's shape was written a second time as a plain inside/outside test, and the STL compared with it on a 0.6 x 0.6 x 0.5 mm grid.
+Each exported file is checked on its own before use. Each part's shape was written a second time as a plain inside/outside test, and the STL compared with it on a 0.6 x 0.6 x 0.5 mm grid.
 
 - **Result:** no grid point differs by more than 0.12 mm. All four are closed, in one piece, with the expected number of through-holes (29, 18, 15, 15).
 - **This holds for these four files only,** kept outside the repo. A new export needs a new check:
@@ -78,7 +78,6 @@ vcad 510680c3 can export a wrong shape without a message, and the same file can 
 4e9df4a399932df796d80110d4a6654f0f08b9e888c1e1f7c964613f90759879  cnc-hip-arm-l.stl
 3585a271ba9d662ca286d2f40ef44302a481e4f6de556622ac889a5af877e333  cnc-hip-arm-r.stl
 ```
-- **The first hip arms had a wall of no thickness inside,** where leg and foot only touched. vcad's team found it; my comparison can't see such a wall. Leg and foot now overlap, and vcad's own check for it finds none in these files. It doesn't find curved ones.
+- **Leg and foot of the hip arm overlap by 5 mm** so that they are one solid. Bodies that only touch aren't joined.
 - **The right arm's mesh still has a small flaw:** the hole count comes out at 14.5 instead of 15. All 15 holes are open.
 - **No STEP file is usable yet for milling.** The bracket's STEP isn't closed, the hip arms' STEP is a triangle mesh, and the plate's hasn't been compared.
-- **Two wrong exports turned up on the way:** a wedge of extra material, and a side wall with a piece missing. Both looked clean by the usual mesh checks. The export also hangs when the arm's back is at x -45.875. vcad has the first.

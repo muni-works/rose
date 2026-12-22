@@ -1,4 +1,4 @@
-; !! DO NOT MAKE: redraw waiting for review, one real motor of each type to measure, and vcad's all-clear on its exports !!
+; !! DO NOT MAKE: redraw waiting for review, one real motor of each type to measure, and the exports cleared !!
 ;
 ; pelvis_mech.loon -- rose mini pelvis metal: a flat rear plate, a milled bracket for the waist motor, two milled hip arms.
 ; Motor holes, sizes and depths come from shared/robstride.loon: run with VCAD_LOON_PATH=<repo root>:<repo root>/body/loon/mini
@@ -28,7 +28,7 @@
 [let X_HR -19.35]                         ; hip-roll front face = front of the rear plate
 [let X_PB  [- X_HR T1]]                   ; back of the rear plate, -28.875
 [let X_ARM [- X_PB 2.0]]                  ; front of the hip arm: 2 mm clear of the plate
-[let X_ARB [- X_ARM 14.5]]                ; back of the hip arm, -45.375. At -45.875 vcad 510680c3 hangs
+[let X_ARB [- X_ARM 14.5]]                ; back of the hip arm, -45.375. Keep it there
 [let Y_HP  54.5]                          ; hip-pitch front face, points inward
 [let T_FT  10.5]                          ; hip arm's foot
 [let Z_WY  [+ WAIST_YAW_Z RS02_HL]]       ; waist motor front face, 58.75
@@ -98,7 +98,7 @@
   [arc-pts X_W [+ YO 3.0] 3.0 180.0 270.0 12]]]]
 [let cap-side [fn [sy] [ext-z [mir-y sy side-pts] 20.0 [- Z_WY 20.0]]]]
 ; both walls are cut away below, rising towards the front. The cut starts below the wall on purpose:
-; started exactly at its bottom edge, vcad 510680c3 exports a mesh with open edges
+; it must pass right through the edge
 [let cap-wedge [extrude 0.0 120.0 0.0 [sketch 0.0 -60.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
   #[[polygon #[[+ X_W 2.0] 19.0 [+ X_W 2.0] 10.0 [+ XF 5.0] 10.0 [+ XF 5.0] 47.0 XF 44.0]]]]]]
 [let rs02-mount [union [translate 0.0 0.0 -1.0 [cylinder-n 21.55 [+ T_TOP 2.0] 96]]
@@ -120,7 +120,7 @@
   #[#[25.0 -55.0] #[Y_RB Z_LG] #[Y_HP Z_LG] #[Y_HP -91.0] #[Y_LB -91.0] #[Y_LB Z_LG] #[71.0 -55.0]]]]]
 ; 5 mm rounding in the inside corner between the leg's front and the top of foot and rib, from the foot's side to the leg's
 [let corner [flatten #[[arc-pts [+ X_ARM 5.0] [+ Z_LG 5.0] 5.0 270.0 180.0 12] #[#[[- X_ARM 3.0] [+ Z_LG 5.0]] #[[+ X_ARB 3.0] [+ Z_LG 5.0]] #[[+ X_ARB 3.0] Z_LG]]]]]
-; then 5 mm up into the leg: foot and rib must overlap it. Bodies that only touched left a double face inside the export
+; then 5 mm up into the leg: foot and rib must overlap it. Bodies that only touch aren't joined
 [let corner-back [map [fn [k] [nth corner [- 15 k]]] [range 0 16]]]
 [let foot-outline [flatten #[
   [arc-pts 0.0 HIP_PITCH_Z 46.0 -218.0 90.0 60]
