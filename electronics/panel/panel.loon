@@ -73,6 +73,7 @@
 ;; P10 gas latch (high = set)    P11 fault A  P12 fault B (low = fault)     P15 gas, second half   P16, P17 free
 ;; GAS NEEDS TWO PORTS: P07 high AND P15 low (nerv, 2026-12-22). U2's output registers start as 1, so one wrong write, or directions
 ;; written before values, never sets the latch, which only a switched-off pack clears.
+;; At a start P07 is written low first, before anything else (audit). P15 is never a free port.
 ;; P13 and P14 say which board this is: low/high = gas block fitted, high/low = no gas block. Both high (a resistor missing or broken)
 ;; or both low = neither: nerv does not arm.
 [part "U2" "panel:TCA6416A" "TCA6416APWR (0x20)" "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm"

@@ -2,7 +2,7 @@
 
 **Before each session with a robot:** [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md).
 
-**The schematic is drawn (2026-12-22): [`panel.loon`](panel.loon), with the gas block. No layout, no outline, nothing bought or measured. Do not order.** audit has passed it on paper (`d5fd042a`), not for layout or ordering, and without the lands, the open plugs, light, sounder and button. nerv still has to check the pins. A small board on the robot's upper back with the power button, light and sounder. It also runs the two chest blowers. The layout waits for the chest and for rose's places.
+**The schematic is drawn (2026-12-22): [`panel.loon`](panel.loon), with the gas block. No layout, no outline, nothing bought or measured. Do not order.** audit has passed it on paper (`d5fd042a`, changes in `5ddea861`), not for layout or ordering, and without the lands, the open plugs, light, sounder and button. nerv has compared the cable's pins. A small board on the robot's upper back with the power button, light and sounder. It also runs the two chest blowers. The layout waits for the chest and for rose's places.
 
 The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](../stop-cable/PLAN.md).
 
@@ -265,7 +265,8 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 
 **Gas needs both: P07 high and P15 low.** The output chip's registers start as 1, so a program that sets directions before values, or one wrong write, would have locked the blowers off until the pack is unplugged (found by nerv). No extra part.
 - **Set:** P07 high, wait 5 ms, P15 low, read P10. **Afterwards and always otherwise:** P15 high, P07 low.
-- **At every start and after every reset:** values first, read them back, then directions. P05 and P06 also start as 1, that's "blower off".
+- **At every start and after every reset: P07 low first, then all other values,** read them back, then the directions (audit). Otherwise P15 low could meet a P07 that is still high from the start.
+- **P15 is never a "free port" again.** P05 and P06 also start as 1, that's "blower off".
 
 **Which board** (nerv asked that a missing strap reads as neither):
 
@@ -292,7 +293,7 @@ Without the gas block one resistor (`R42`) does that. It lets nerv see the first
 - **the blowers keep their last speed at worst.** The fan chip's own watchdog should bring them to full speed after about 4 s: in continuous mode, access to its own registers resets it (DS20006532A, 4.11.2). The same section also says it restarts "upon completion of SMBus activity", which could mean any chip's traffic, and that goes on here. **Bench: stop writing to the fan chip, keep the bus busy, both blowers have to reach full speed;**
 - gas still stops the blowers, over wire 6.
 
-*audit: is that enough?*
+**Enough for audit, on paper** (`2a726160`). If the bench shows that the blowers don't reach full speed, it gets written down here and blocks nothing.
 
 ## Where the grounds meet
 **This is the only place for it.** The panel's supply is isolated: battery ground `GND48` on one side, the panel's ground `GND5` on the other.
