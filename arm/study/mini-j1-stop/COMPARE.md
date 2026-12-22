@@ -52,7 +52,8 @@ Hand sums for spring C (0.9 N·m per degree, hard end at 35°). The arm starts a
 - **A weak point that could work: a slipping clutch between J1 and part 2,** set to about 28 N·m. With a ±30% spread it slips between 20 and 36, above the 14 N·m limit and below the 42 that bends the arm.
   It would make the shoulder wider, and after a slip J1's angle no longer matches the arm. It protects against a slow push; a hard hit isn't worked out.
 - A shear pin is worse: once it breaks, the arm falls.
-- Not drawn. It waits for Cam's motor choice, and an RS02 doesn't need it against its own push.
+- **The clutch doesn't save the arm at the end stop:** pushing with 28 N·m, J1 still reaches the hard end with about 7 J left.
+- Not drawn. **An RS03 needs it, an RS02 doesn't** ([why](../../build/MINI-POWER.md#extra-rules-with-an-rs03-at-j1-coordinator-2026-12-22)).
 
 ## Rules for drawing C
 - **The spring is captive on a guide rod.** If it breaks it can't fly out, and the pieces still push over most of the travel. That should soften the failure in the table, which assumes the push is gone; work it out when it's drawn.
