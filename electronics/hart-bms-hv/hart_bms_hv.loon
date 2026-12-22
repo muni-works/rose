@@ -1004,7 +1004,11 @@
 [EcadPlace "R97" 85.60 12.20 0.0] [EcadPlace "C69" 85.60 13.25 0.0]
 [EcadPlace "C34" 102.00 1.60 0.0] [EcadPlace "C32" 103.20 9.00 0.0]
 [EcadPlace "C72" 102.00 10.70 0.0] [EcadPlace "C73" 102.00 11.75 0.0]
-[EcadPlace "R98" 106.50 9.00 0.0] [EcadPlace "R53" 108.70 9.00 0.0] [EcadPlace "D24" 107.50 12.00 0.0]
+;; R136 / R137 / C91 right at J6 pin 4: static goes from U5 through C91 to that pin, short and wide.
+[EcadPlace "C91" 107.20 14.60 0.0] [EcadPlace "R136" 107.20 12.30 0.0] [EcadPlace "R137" 107.20 10.00 0.0]
+[EcadPlace "R98" 105.40 6.30 0.0] [EcadPlace "R53" 107.90 6.30 0.0] [EcadPlace "D24" 106.70 3.20 0.0]
+;; R51 / R52 can get hot or burn open with pack voltage on one line: 1.4 mm between the two lines and to J6. Only C35 is closer.
+[EcadPlace "R51" 95.35 16.90 180.0] [EcadPlace "R52" 95.35 21.70 0.0] [EcadPlace "C35" 90.50 19.30 90.0]
 ;; ---- 5 V buck (LM5164): provisional spots, clear strip on the top edge
 [EcadPlace "L2" 29.45 4.50 0.0]
 [EcadPlace "C67" 35.20 1.75 90.0] [EcadPlace "C68" 35.20 5.22 90.0]
@@ -1013,9 +1017,6 @@
 [EcadPlace "R92" 38.50 6.30 0.0] [EcadPlace "R93" 40.38 6.30 0.0] [EcadPlace "R91" 42.26 6.30 0.0] [EcadPlace "C64" 44.14 6.30 0.0]
 [EcadPlace "C61" 47.40 1.65 0.0] [EcadPlace "C62" 47.40 4.95 0.0]
 [EcadPlace "D10" 52.10 1.95 0.0] [EcadPlace "R90" 58.82 1.35 0.0]
-[EcadPlace "C35" 98.00 22.00  0.0]
-[EcadPlace "R51" 102.05 13.00 0.0]
-[EcadPlace "R52" 104.20 13.00 0.0]
 
 [flag "PF1" "B_FUSED"]
 [flag "PF2" "B_NEG"]
