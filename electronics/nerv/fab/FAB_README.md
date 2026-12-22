@@ -170,4 +170,4 @@ Required before any order: [LOON.md](../../../LOON.md), "Before a board can be o
 | multisim `hart-check run=clamps` | – | – | **not run on this package** | – |
 | `shared/supply-parts` | – | – | **not run on this package** | – |
 | `shared/bridge-check` | – | – | **not run on this package** | – |
-| `shared/copper-check` | 8c8e645 | 05b1057 | No copper is laid by hand in the Loon. All 1392 vias, 14075 traces of the board are in the fab files. Copper areas not checked | – |
+| `shared/copper-check` | 8c8e645 | 05b1057 | No via or trace is laid by hand in the Loon. All 1392 vias, 14075 traces of the board are in the fab files. Areas: 3 of the Loon's 4 are on the board and filled. `+3V3` on In4 is 0.35 mm smaller on every side. **26 more are only on the board**, among them `VIN`, `VIN_RAW` and all port outputs. How well they're filled isn't checked | – |
