@@ -82,7 +82,7 @@ test("the board's own DRC counts warnings and excluded ones like errors", () => 
 
 test("a net at 30 V or more in no class is wrong, one in a class or below isn't", () => {
   const v = (fault: number) => ({ high: fault, fault });
-  assert.match(wrong(loon, board("", ["VIN", "P1_OUT", "P1_BST", "GND"]), project(), { P1_BST: v(62), VIN: v(58), GND: v(0) }), /in no class in the Loon: P1_BST 62 V$/);
+  assert.match(wrong(loon, board("", ["VIN", "P1_OUT", "P1_BST", "GND"]), project(), { P1_BST: v(62), VIN: v(58), GND: v(0) }), /in no class in the Loon: P1_BST 62 V$/m);
   assert.equal(wrong(loon, board("", ["VIN", "P1_OUT", "P1_BST"]), project(), { P1_BST: v(29) }), "");
 });
 
@@ -98,6 +98,10 @@ test("no voltage and no class is open, and so is a distance nobody signed", () =
   assert.match(open(volts, { HV: { ...signed, by: "" } }), /isn't signed/);
   assert.match(open(volts, { HV: { ...signed, upTo: 50 } }), /signed up to 50 V/);
   assert.match(open(volts, { HV: { ...signed, clearance: 0.3 } }), /signed for 0.3 mm/);
+  // Under the rule it stays wrong, signed or not.
+  assert.match(wrong(loon, board(), project(), volts, "", { distances: { HV: signed } }), /class HV: 0.2 mm for 58 V, the rule for outer layers is 0.3 mm/);
+  const wide = { ...loon, classRules: [cls("HV", 0.3)] };
+  assert.equal(wrong(wide, board(), project({ settings: { classes: [{ name: "Default", clearance: 0.1, track_width: 0.1 }, { name: "HV", clearance: 0.3, track_width: 0.2 }] } }), volts), "");
 });
 
 test("own rules: one that switches a distance off is wrong, one that allows less is open", () => {
@@ -108,6 +112,9 @@ test("own rules: one that switches a distance off is wrong, one that allows less
   assert.ok(!fine.open.some((o) => o.includes("kicad_dru")));
   assert.match(dru('(rule "x" (severity ignore) (constraint clearance (min 1mm)))').wrong.join(), /switches a distance off: x/);
   assert.match(dru('(rule "x" (constraint clearance (min 0.1mm)))').open.join(), /allows less.*: x/);
+  const read = compare(loon, board(), project(), {}, '(version 1) (rule "x" (constraint clearance (min 0.1mm)))', { less: { x: { by: "name", why: "inner layers" } } });
+  assert.ok(!read.open.some((o) => o.includes("allows less")));
+  assert.match(read.notes.join(), /allows less in "x", name: inner layers/);
 });
 
 test("the proof: every class net gets a gap that's too narrow and one that isn't", () => {
@@ -169,4 +176,22 @@ test("a forgotten net shows up on the parts it shares with the high-voltage side
 test("old limits in the board's setup are wrong: KiCad then ignores the project's", () => {
   assert.match(wrong(loon, board("(setup (pad_to_mask_clearance 0) (trace_min 0.09) (hole_to_hole_min 0.15))"), project()), /own smallest sizes.*: trace_min 0.09, hole_to_hole_min 0.15$/);
   assert.equal(wrong(loon, board("(setup (pad_to_mask_clearance 0))"), project()), "");
+});
+
+test("bare pads of a high-voltage net are tried too, 0.5 mm over 50 V and 0.4 below", () => {
+  const v = (fault: number) => ({ high: fault, fault });
+  const [{ text, pairs }] = proofBoards(loon, board("", ["VIN", "P1_OUT", "GND", "SDA"]), 90, { VIN: v(58), P1_OUT: v(48), SDA: v(3) });
+  const pads = pairs.filter((p) => p.pads);
+  assert.deepEqual(pads.map((p) => [p.net, p.clearance]), [["VIN", 0.5], ["P1_OUT", 0.4]]);
+  assert.equal(text.match(/proof:pads/g)?.length, 2);
+  assert.equal(new Set(pairs.flatMap((p) => p.ids)).size, pairs.length * 2);
+  const found = pairs.filter((p) => p.tooClose && p.net !== "VIN" || (p.tooClose && !p.pads));
+  const drc = { kicad_version: "10.0.9", violations: found.map((p) => ({ type: "clearance", severity: "error", items: p.ids.map((uuid) => ({ uuid })) })) };
+  assert.deepEqual(readProof(pairs, drc).failed, ["VIN: bare pads 0.48 mm apart aren't reported, the rule is 0.5 mm"]);
+});
+
+test("a net's number on a track isn't a second net", () => {
+  const track = '(segment (start 0 0) (end 5 0) (width 0.2) (layer "F.Cu") (net 3))';
+  assert.deepEqual(compare(loon, board(track), project()).classes.map((c) => c.nets), [["GND"], ["VIN", "P1_OUT"]]);
+  assert.deepEqual(compare(loon, '(kicad_pcb (segment (net "GND")) (segment (net "VIN")) (segment (net "P1_OUT")))', project()).classes.map((c) => c.nets), [["GND"], ["VIN", "P1_OUT"]]);
 });
