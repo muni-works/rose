@@ -114,8 +114,10 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 | Held for 3 s: sitting down | yellow, blinking, as for "Sitting soon" | one longer beep, then slow beeps |
 | Sitting soon | yellow, blinking | slow beeps |
 | Last 20 s before power is cut | red, fast blink | fast beeps |
-| Fault, or arming refused | red, **one long blink, then 1 to 6 short ones,** pause. The count gives the reason | three beeps |
+| Fault, or arming refused | red, **one long blink, then 1 to 7 short ones,** pause. The count gives the reason | three beeps |
 | No contact with nerv | red, one short flash every 2 s | none |
+| Button held since power-up, under 10 s | white, steady | none |
+| **Service state,** see below | white, on for 3 s, then two short gaps | two beeps at the start ("you can let go"), then two short beeps every 30 s |
 
 **USB cable plugged into nerv:** no arming, and the reason must be clear (decided). The panel has no display, so every reason has a code. A printed label beside the light lists them in words. The head also gets the reason as a message and says it aloud, once its speaker works.
 
@@ -127,6 +129,7 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 | 4 | Brake | Switch off. Check the brake board's two plugs | board silent or unplugged, channel failed, limb diode shorted or open |
 | 5 | Wiring or motor | Switch off. Don't use the robot until the fault is found | nerv's 5 V too low at the press test, frame reading, port tripped, neck, CAN timeout, motor or torc missing, current limits |
 | 6 | Panel or cooling | Let it cool down. Check the fan | its 3.3 V, fan, too hot, temperature sensor |
+| 7 (*proposed*) | Head | Writing a new system? Let it finish first. Otherwise switch off and on once. Still there: look at the light inside the head | head doesn't start; module has no power (wrong module or fault) |
 | no light at all | Panel | Switch off. Check the panel's cable | no 5 V, or panel dead |
 | one short flash every 2 s, no long blink | No contact with nerv | Switch off. Check the panel's cable | cable, or nerv not running |
 
@@ -134,7 +137,17 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 
 **A short press while the motors are enabled must do nothing** (coordinator). nerv has drawn the circuit for it: then a press does nothing, even with a brake board fault or the pack above 51.8 V. **Drawn in nerv `6d532348`, signed by audit on paper (`11e4c4d8`), not tested.** It ignores a press only while both stop latches are armed. On the board as it was before, a press with a brake board fault stops the robot at once and it drops. So until the bench has shown it (nerv's test 30), the robot runs only under the overhead support and the warning stays on the panel.
 
-Decided: these six codes and no display. The "what to do" texts are proposed. If a step doesn't help, the head's message names the exact reason.
+Decided: codes 1 to 6 and no display. Code 7 is new: nerv has two messages about the head that had no light. Both share it, and the head's own message, if there is one, tells them apart. The "what to do" texts are proposed. If a step doesn't help, the head's message names the exact reason.
+
+**Service state, for writing a new system into the head** (nogn, nerv; coordinator agreed 2026-12-22; not programmed, not tested). A head that's being written sends no heartbeat, so nerv would restart it. Here nerv leaves it on. nerv owns the rule, see its `FIRMWARE.md` ("Service state").
+- **Start:** motors off, robot on its support. Hold the power button while switching the pack on, until the two beeps. nerv reads the contact through this board: pressed in every fresh reading, from the first valid one until 10 s after power-up. **No panel, no service state.**
+- **Letting go before 10 s:** a normal start. That press counts for nothing.
+- **Any other hold** (switching off, arming) counts only after the button has been seen released once since power-up.
+- **In it:** no arming, a 3 s hold does nothing, no silent-head warnings, blowers at full speed. Battery and heat faults still show their red code instead of the service light.
+- **A stuck button** also starts it. The robot then doesn't move, which is the safe side.
+- **End:** only by switching the pack off. It's never stored.
+- **If nerv restarts during a write,** the service light doesn't come back. The panel shows code 7, although the write may still be running. So code 7 says to let a write finish first. On today's nerv boards the head loses power, and somebody has to start again with the recovery button.
+- **On the label, proposed:** "HOLD WHILE SWITCHING ON, 10 S: SERVICE, ROBOT CAN'T MOVE. TO END: SWITCH THE PACK OFF."
 
 **The long blink first** keeps the codes apart from "Stopped" (two short flashes) and "No contact" (one short flash) without having to see the colour. If several reasons apply, the panel shows the lowest number and the head gets all of them.
 
@@ -258,6 +271,8 @@ Agreed with the coordinator. None of it is written yet.
 - [x] Capacitor types and heights: KEMET T520, 33 + 22 uF and 2 x 22 uF, 10 %
 - [ ] Their loss over the years at 5 V and chest temperature
 - [x] nerv's yes to the long blink before each code: red, 1 s on, 1 to 6 short blinks, 2 s pause
+- [x] Service state: rule, light and sounds agreed with nerv (`02eed668`), coordinator fine with light and sounds
+- [ ] Code 7 for the head and its text: nerv and coordinator
 - [x] 3.3 V regulator: TPS70933, held to 76 mA by 68 ohm
 - [x] The fan chip's highest supply voltage, 4 V, and the bus when it has no supply: not pulled down
 - [ ] Whether the fan chip pulls the fan's control wire down when it has no supply: the sheet doesn't say
