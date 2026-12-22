@@ -91,7 +91,7 @@ Rail temperatures assume the shoulder, neck and nerv heat spreads evenly over bo
   - Louder than that only when the chest is really hot, and quieter again while someone speaks. Temperature always wins. **The robot hears badly then.** The quiet pair never gets that loud.
   - The two run at least 10 % apart in speed, and their tones at least 10 % from the head fan's. They change slowly and together. If the head goes silent, both go to a safe speed; if one fails, the other ignores the noise limit.
   - Each has its own speed signal and a light flap.
-- **If a control signal is missing or stuck, high or low, the blower runs at its safe speed; it never stops.** No blower current flows through the panel board. nerv sets the safe speed when the head is silent. With a blower dead, the motors' temperature limit takes over.
+- **If a control signal is missing or stuck, high or low, the blower runs at its safe speed; it never stops.** No blower current should flow through the panel board (coordinator). **The quiet 5 V pair doesn't meet that yet:** kore's plan feeds it through the panel. Either that's accepted for 5 V, or its two current limits go somewhere else. nerv sets the safe speed when the head is silent. With a blower dead, the motors' temperature limit takes over.
 - Needed from the maker's sheet before choosing a type: start current, highest voltage, what it does when blocked, flow against pressure, blade count, speed control.
 - Slots: 5 mm wide at most, with a lip and a coarse filter, and nothing live straight below. Closed at the back, where the head's warm air comes out.
 
