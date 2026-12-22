@@ -13,7 +13,7 @@
 > **`lymb-mini/` IS SUPERSEDED. DO NOT ORDER ANY OF IT.** Cam chose the folded frame for the mini on 2026-12-22
 > (`../lymb_mini_folded.loon`, `../build/MINI-BUILD.md`). The files are kept for reference. lymb and lymb-max keep the kit.
 
-> **DO NOT ORDER THE lymb OR lymb-max KIT. Both need a redesign (2026-12-22).** Their RS04 joint plates don't fit the motor.
+> **DO NOT ORDER THE lymb OR lymb-max KIT. Both need a redesign (2026-12-22), starting from [../REDESIGN.md](../REDESIGN.md).** Their RS04 joint plates don't fit the motor.
 
 > **RS04 joints (J1 to J4 on lymb and lymb max).** RobStride's manual (260713, p. 9) and STEP (RS04-20261030) show:
 > - The rear 10 × M4 on Ø106 are real, but the back cover inside them is Ø94 and sticks out 13.2 mm behind that ring. Our design has it on the output side.
