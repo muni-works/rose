@@ -153,8 +153,8 @@
     [r [str "R" n 29] "36k 1%" [str k "_PM"] "GND"]
     [c [str "C" n 23] "47p 50V" [str k "_PM"] "GND"]
     ;; is the resistor carrying voltage? Only then the light in U n7 is on. See the cut-off below.
-    [rfp [str "R" n 46] "22k 1% (1 of 2)" R0805 [str k "_P"] [str k "_L1"]]
-    [rfp [str "R" n 47] "22k 1% (2 of 2)" R0805 [str k "_L1"] [str k "_L"]]
+    [rfp [str "R" n 46] "10k 1% (1 of 2)" R0805 [str k "_P"] [str k "_L1"]]
+    [rfp [str "R" n 47] "10k 1% (2 of 2)" R0805 [str k "_L1"] [str k "_L"]]
     [part [str "D" n 12] "Diode:1N4148WS" "1N4148WS (reverse voltage)" "Diode_SMD:D_SOD-323" #["1" [str k "_L"] "2" [str k "_D"]]]
     [part [str "U" n 7] "Isolator:TLP185" "TLP185(GB (resistor live)" "Package_SO:SOIC-4_4.55x3.7mm_P2.54mm" #["1" [str k "_L"] "3" [str k "_D"] "6" "+2V85" "4" "LIVE"]]
     ;; current during the test, x 20: 21 A = 0.85 V. Half of it means one of the two parallel resistors is open. U20 switches this supply on for the test.
@@ -181,10 +181,11 @@
 [rfp "R20" "22k 1% (sensor ground on the live film)" R1206 "NTC_G" "GND"]
 
 ;; ==== cut-off without a program ====
-;; A resistor may be live for a fall (0.23 s at most), never for longer. LIVE is high while either resistor carries voltage. The light sensor is slow,
-;; so LIVE counts as high all through a fall, gaps of Y included. Falls 0.8 s apart never add up to a trip. After about 0.6 s
+;; A resistor may be live for a fall (0.23 s at most), never for longer. LIVE is high while either resistor carries voltage. After about 0.6 s
 ;; of that U21 pulls BRK_CUT low and nerv stops both latches (its J18 pin 5, pulled up on nerv's side). U20 isn't needed for it.
-[r "R21" "100k" "LIVE" "GND"]
+;; Weak braking must never trip it: up to 100 W for as long as it likes, if the light sensor lets go within 150 us (cutoff.ts). To be measured.
+;; In a strong fall the sensor misses the gaps of Y. That is allowed for: falls 0.8 s apart still don't trip it (calc.ts).
+[r "R21" "10k 1% (light sensor must let go within 150 us)" "LIVE" "GND"]
 [r "R22" "680k 1% (0.6 s)" "LIVE" "CUT_C"]
 [cfp "C18" "1u 25V X7R (0.6 s)" C0805 "CUT_C" "GND"]
 [r "R23" "1M 1%" "+2V85" "CUT_R"]

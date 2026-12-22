@@ -3,21 +3,23 @@
 export type Set = { P: number, C: number, esr: number, L: number, Cb: number, rb: number, tau: number, del: number, K: number, tx: number, Lc: number, R: number[], on: number[], off: number[] }
 /** P power from the motors, C/esr/L capacitors with wires, Cb/rb ceramics with damping, tau sense filter, del comparator and gate, K/tx extra hysteresis, Lc choke. A dead channel has R above 1e6.
  *  Deciders in the order AX, AY, BX, BY. X (plus side) stays on for `hold` after its comparator, Y does the switching. */
-export const run = (a: Set, T: number, from = .4e-3, h = 20e-9) => {
+export const run = (a: Set, T: number, from = .4e-3, h = 20e-9, slow: number[] = []) => {
   let vc = 52, iL = 0, vq = 52, t = 0, hi = 0, lo = 99, n = 0, i2 = 0, k = 0
   const s = [52, 52, 52, 52], lp = [0, 0, 0, 0], want = [0, 0, 0, 0], is = [0, 0, 0, 0], at = [9, 9, 9, 9], was = [0, 0], ic = [0, 0], J = [0, 0], till = [-1, -1]; let v = 52
-  const hold = 1.7e-3
+  const hold = 1.7e-3, live = slow.map(() => 0); let lit = -1   // live: share of the time a light sensor that lets go `slow` seconds late says "a resistor carries voltage"
   while (t < T) { t += h; let out = 0
     for (let c = 0; c < 2; c++) { if (a.R[c] > 1e6) continue
       if (is[2 * c]) till[c] = t + hold
       const now = till[c] > t ? is[2 * c + 1] : 0; if (now !== was[c]) { was[c] = now; if (t > from) n++ }
       if (now) { ic[c] += (v - a.R[c] * ic[c]) * h / a.Lc; out += ic[c] } else ic[c] = Math.max(0, ic[c] - (1.4 + a.R[c] * ic[c]) * h / a.Lc)   // off: two diodes carry the choke's current
       J[c] += ic[c] * ic[c] * a.R[c] * h }
+    if (was[0] || was[1]) lit = t
+    if (t > from) slow.forEach((d, i) => { if (lit > 0 && t <= lit + d) live[i]++ })
     v = (a.P / Math.max(45, v) - iL - out) * a.rb + vq; vq += (v - vq) / a.rb * h / a.Cb; iL += (v - vc - a.esr * iL) * h / a.L; vc += iL * h / a.C
     if (t > from) { hi = Math.max(hi, v); lo = Math.min(lo, v); i2 += iL * iL; k++ }
     for (let q = 0; q < 4; q++) { const V = is[q] ? 12.09 : 0; lp[q] += (V - lp[q]) * h / a.tx; s[q] += (v + a.K * (V - lp[q]) - s[q]) * h / a.tau
       const w = s[q] > a.on[q] ? 1 : s[q] < a.off[q] ? 0 : want[q]; if (w !== want[q]) { want[q] = w; at[q] = t + a.del + (q % 2 ? 0 : 1.5e-6) } if (t >= at[q]) is[q] = want[q] } }
-  return { kHz: n / 2 / a.R.filter(r => r < 1e6).length / (T - from) / 1e3, lo, hi, J, rms: Math.sqrt(i2 / k) } }
+  return { kHz: n / 2 / a.R.filter(r => r < 1e6).length / (T - from) / 1e3, lo, hi, J, rms: Math.sqrt(i2 / k), live: live.map(q => q / k) } }
 export const TAU = 1 / (1 / 400e3 + 1 / 41675) * 100e-12, KICK = 400e3 / 1.3e6, TX = 1.3e6 * 22e-12
 if (process.argv[1]?.endsWith("chatter.ts")) {
   const N = Number(process.argv[2] ?? 40), start = Number(process.argv[3] ?? 11), only = process.argv[4]

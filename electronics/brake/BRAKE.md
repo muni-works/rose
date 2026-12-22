@@ -70,8 +70,17 @@ Before, this meant 1.1 kW without end beside the battery: rail +11 K per second.
 1. **Wires that can't get there:** short, insulated twice, fixed at both ends. Checked at every assembly.
 2. **Switch X ends it by itself.** At rest a touch only draws 0.6 mA. During a fall it draws brake current until the bus is below the threshold and 2 ms are over, about 2 J. No program, nothing from nerv.
 3. **If X is stuck on as well (second failure):** a light in U37/U57 is on only while a resistor carries voltage. After about 0.6 s (0.41 to 0.74) U21 pulls `BRK_CUT` low, and nerv stops both latches. No program. The longest fall is 0.23 s. **Rail +8 K** until nerv is off. X stuck on alone is harmless, and U20 sees it all the time.
-   - **The light sensor is slow** (nerv), so the timer counts a whole fall as live, gaps of Y included. **Falls 0.8 s apart never trip it,** however many: C18 reaches at most 0.48 of the supply, it trips at 0.55 at the lowest.
-   - **Braking without a longer pause trips it after 0.41 to 0.74 s,** at any power that keeps Y switching. nerv accepts that.
+   - **Falls don't trip it:** 0.23 s each, one every 0.8 s, however many. That holds even if the light sensor misses all of Y's gaps. With a pause of 0.1 s or less between two, the worst parts do trip.
+   - **How long constant braking may last** (`cutoff.ts`, 40 random sets of parts, also with one capacitor open):
+
+     | Constant power | Cut-off |
+     |---|---|
+     | **up to 100 W** | **never, if the light sensor lets go within 150 us.** rose's slow cases need 46 W at most |
+     | 100 to 500 W | depends on the parts and on the sensor |
+     | 500 W and up, sensor at 50 us or slower | always, after 0.41 s or later |
+     | the fault: a resistor live without any gap | always, after 0.41 to 0.74 s, however fast the sensor |
+
+   - **The sensor's speed isn't known:** Toshiba's sheet is missing. With 10k behind it and 2.5 mA of light I expect less than 150 us. **To be measured before the first run.** If it's slower, a fast type with a logic output goes in.
 
 | Way | Ends 1.1 kW after | Cost |
 |---|---|---|
@@ -80,7 +89,14 @@ Before, this meant 1.1 kW without end beside the battery: rail +11 K per second.
 | Fuse | up to about 10 s (8 A slow, IEC curve from memory), rail +110 K | it sees the same 21 A in a fall as in the fault and can only tell them apart by time. It ages, and an open one costs the channel |
 | Thermal cut-off on the plate | seconds to minutes | small ones don't break 50 V DC at 21 A, as far as I know. No sheet checked |
 
-**X (IRF5210S, 100 V, 60 mohm):** 14 J in the longest fall. Its chip gets to about 120 C from 50 C (tab +26 K, estimated from 1.4 g of copper, plus 46 K from IR's 0.75 K/W). Allowed 150.
+**X (IRF5210S, 100 V, 60 mohm):** 14 J in the longest fall with one channel dead. Its chip gets to about 120 C from 50 C (tab +26 K, estimated from 1.4 g of copper, plus 46 K from IR's 0.75 K/W). Allowed 150.
+
+| Longest falls, one every | Both channels | One channel dead |
+|---|---|---|
+| 10 s | 104 to 114 C | **157 to 179 C, too hot** |
+| 30 s | 92 to 95 C | 134 to 141 C |
+
+(Tab to air 25 to 40 K/W, audit's assumption. Start 50 C.) **So: at least 30 s from one fall to the next start, and the self-test before every start.** A dead channel is then found before the next fall. In the layout X gets copper for 25 K/W.
 
 - **Opening into a touch to ground:** at most 344 W for 28 to 42 us, 10 mJ, chip +20 K. IR's curve allows about 50 A at 25 V for 100 us, here it's 13 A, and even hot (a quarter of the curve) 12 A would last 100 us, over twice as long as needed.
 - **10 V on its gate, not 12:** X then limits a hard short by itself, see below.
@@ -136,7 +152,7 @@ nerv pulses `BRK_TEST` with the motors off, at most every 2 s. U20 can only pull
 | Step | Must see | Otherwise |
 |---|---|---|
 | 1. At rest, all the time | both ends of the resistor at about 0.8 of the bus | plus end at the bus: **X stuck on.** Both at 0: ground touched or **Y stuck on.** Only the plus end at 0: resistor or wires open |
-| 2. X alone | both ends rise to the bus, no current | no rise: **X stuck off** |
+| 2. X alone | both ends rise to the bus, no current. **Still up 0.8 ms after the pulse, down after 4 ms** (hold: 1.3 to 2.8 ms, audit) | no rise: **X stuck off,** or R343 open. Down too early or too late: D310, C329 or R342 open or shorted |
 | 3. Y alone | both ends fall to 0, only 0.6 mA | no fall: **Y stuck off** |
 | 4. X and Y | current that fits 2.35 ohm at the bus voltage just read | half: **one of the two parallel resistors open** |
 | In step 4 too | point between the freewheel diodes near half the bus, `LIVE` high | at 0 V or at the bus: one diode shorted. `LIVE` low: the cut-off is blind |
@@ -171,9 +187,11 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 | **U20 gone wild on every pin** | test lines: at most 27 W per channel. Shutdown nets: 1M lets it reach 0.2 V there, off is certain from 2.0 V only | `BRK_STAT` |
 | **A sensor wire touches the film** | signal wire: 100k and a diode, 3.8 V at U20 at most. Ground wire: 22k, 2.5 mA, at most 16 mW per sensor (audit). Only live during a fall. Plug: JST PH, 100 V from memory | **firmware rule:** a reading near full scale is a fault and never "cold". That channel counts as failed |
 | **A resistor or its wire touches ground** | X ends it after 2 ms, see above | U20, at rest |
-| **The plus wire behind X touches ground** | at rest nothing. In a fall X shorts the bus through itself and dies, nerv's ports switch off. The motors can't push the voltage up then | U20, at rest: no arming |
+| **The plus wire behind X touches ground, or the film near its plus end** | at rest nothing. In a fall X shorts the bus through itself and dies, nerv's ports switch off. The motors can't push the voltage up then | U20, at rest: no arming |
 | One freewheel diode open | 0.4 mJ per switching go into Y instead, 1.3 J in a fall at 15 kHz, 2.7 J at 30 kHz. TI allows 274 mJ in one pulse | self-test, after step 4 |
-| Cut-off trips wrongly | robot falls. Needs a stuck light, or U21 or Q1 failed | nerv, before arming |
+| **D311 or D511 open** | the gate of X gets more than the 20 V it takes and breaks: that channel is dead or X is stuck on. Y still decides | self-test, or at rest |
+| Cut-off trips wrongly | **robot falls.** Needs one failed part: a stuck light, U21, Q1 or C18 open. nerv is asked to accept that in writing | nerv, before arming |
+| Light sensor slower than 150 us | weak braking for seconds can drop the robot | bench, before the first run |
 | Test amplifiers' supply gone | both channels lose their test reading at once | self-test: both failed |
 | Ground of J1 open | before arming 0.27 V across R16. While running, D2 and D3 carry the current through J2, **for one event.** S5BC: 100 A for 8.3 ms, 1.15 V at 5 A (Diodes DS16007) | U20, before arming |
 | **Plus of J1 open while running** | the board lives on its capacitors, nothing brakes | **firmware rule:** bus and `BRK_S1`/`BRK_S2` more than 2 V apart for 50 ms while a port is on, then `BRK_OK` stops |
@@ -196,7 +214,8 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 4. The short-circuit switch-off itself isn't covered by the self-test.
 5. TLV1805's own hysteresis is 14 mV typical without limits. 0 to 28 mV is assumed.
 6. U20's pin functions against ST's sheet, by a second person. Firmware isn't written.
-7. nerv: `BRK_CUT` on J18 pin 5 with its pull-up, not drawn yet.
+7. nerv: `BRK_CUT` on J18 pin 5 with its pull-up, not drawn yet. 30 s from a fall to the next start.
+8. The light sensor's delay (bench). The longest strong braking apart from a fall: getting up, sitting down, stumbling, someone pushing (rose).
 
 **Label on the capacitors and the board: dangerous voltage for 4 minutes after switching off, over 5 minutes until 5 V.** Distances: 0.3 mm under mask, 0.5 mm between bare pads. Coating doesn't replace them here: rose#213 allows that only for named parts, and none is on this board.
 
@@ -211,5 +230,5 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 
 ```
 VCAD_KICAD_SYMBOLS=<KiCad symbols + lib> VCAD_KICAD_FOOTPRINTS=<KiCad footprints + lib> vcad export brake.loon brake.vcad --no-cache
-node calc.ts; node chatter.ts 60 11
+node calc.ts; node chatter.ts 60 11; node cutoff.ts 40 11
 ```

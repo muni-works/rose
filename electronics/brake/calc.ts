@@ -67,11 +67,12 @@ console.log(`   shunt ${f(I * I * SH, 1)} W, short-circuit trip ${f(12.09 * 7.15
   // X alone (IR PD-97049B): heat from fig. 11's network, plateau 6.3 V and 81 nC (120 at most) from fig. 6 and the table
   const Z = (t: number) => .128309 * (1 - Math.exp(-t / 69e-6)) + .377663 * (1 - Math.exp(-t / 1.772e-3)) + .244513 * (1 - Math.exp(-t / 10.024e-3))
   for (const Q of [81e-9, 120e-9]) { const t = Q * 2.2e3 / 6.3, P = 54 * 54 / 2.12; console.log(`   X opens into a touch to ground, ${f(Q * 1e9, 0)} nC: ${f(t * 1e6, 0)} us, at most ${f(P / 4, 0)} W, ${f(P / 6 * t * 1e3, 1)} mJ, chip +${f(P / 6 * 1.3 * Z(t), 0)} K`) }
+  for (const [n, J, dT] of [['one channel dead', 14.2, 46], ['both channels', 7.1, 23]] as [string, number, number][]) for (const s of [10, 30]) console.log(`   chip of X, ${n}, a longest fall every ${s} s: ${[25, 40].map(r => f(50 + J / s * r + J * 1.83 + dT, 0)).join(' to ')} C with 25 to 40 K/W from tab to air (assumed), 150 allowed`)
   // cut-off: R22 680k, C18 1u (0.75 to 1.12 of that, assumed), LIVE 0.93 to 1 of the supply, threshold 1.3/2.3 of it. LIVE counted as high all through a fall
   const thr = 1.3 / 2.3, tau = (k: number) => .68 * k, T = (k: number, x: number) => -tau(k) * Math.log(1 - x)
   const lo2 = T(.75, thr * .98), hi2 = T(1.12, thr * 1.02 / .93)
   console.log(`   cut-off without a program: after ${f(T(1, thr), 2)} s live (${f(lo2, 2)} to ${f(hi2, 2)}), longest fall 0.23 s. Until nerv is off (+20 ms): rail +${f((hi2 + .02) * 1081 / 100, 0)} K`)
-  for (const k of [1, .75]) { let v = 0; const p: number[] = []; for (let n = 0; n < 20; n++) { v = 1 - (1 - v) * Math.exp(-.23 / tau(k)); p.push(v); v *= Math.exp(-.57 / (.78 * k)) }
+  for (const k of [1, .75]) { let v = 0; const p: number[] = []; for (let n = 0; n < 20; n++) { v = 1 - (1 - v) * Math.exp(-.23 / tau(k)); p.push(v); v *= Math.exp(-.57 / (.69 * k)) }
     console.log(`   falls of 0.23 s, one every 0.8 s, C18 at ${k}: after 1, 2, 3, 20 falls ${[0, 1, 2, 19].map(i => f(p[i], 2)).join(", ")} of the supply, trips at ${f(thr * .98, 2)} at the lowest`) } }
 
 // ---- 5. own consumption ----
