@@ -2,6 +2,7 @@
 
 mod common;
 use common::*;
+use hart_bms_fw::controller::CHARGE_TEMP_PAUSE_MS;
 use hart_bms_fw::controller::{REASON_SHOWN_MS, SWAP_MAX_MS, SWAP_QUIET_MS};
 use hart_bms_fw::hdq::{head_frame, HeadCommand, TelemetryFrame, LOW_CELL_CHARGING, STOP_ACTIVE, SWAP_ACCEPTED, WANTS_CHARGE};
 use hart_bms_fw::heat_latch::MAX_SHORTS;
@@ -166,6 +167,10 @@ fn asks_for_charge_only_when_it_may_be_charged() {
     r.run(200);
     assert_eq!(frame(&r).state, 0, "too hot");
     r.sim.set_cell_temp(25);
+    r.run(CHARGE_TEMP_PAUSE_MS - 1_000);
+    assert_eq!(frame(&r).state, 0, "the pause after it");
+    r.run(1_500);
+    assert_eq!(frame(&r).state, WANTS_CHARGE);
     r.sim.cells = [4180; 3];
     r.run(200);
     assert_eq!(frame(&r).state, 0, "full");
