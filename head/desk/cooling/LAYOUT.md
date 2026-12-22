@@ -1158,3 +1158,12 @@ Upright 2 to 4 mm of give are enough, lying down no cover does it.
 - **Round joint:** r 28.5 about the nod axis (height 94), only 48 wide instead of 75, sits in the shoulder behind a thin gap. Beside it the head's floor is bare, 17 from the nod axis: **27 mm rule not met there by the letter, audit is asked.**
 - **Nod:** 20 down (sideways gap 1.3), touches at 22. At 13 back 8.5.
 - gryp is asked whether motor, plug and bearing fit and whether 48 wide can still hold the head.
+
+**Answers on the lymb-shaped neck, 22 December, all by hand. Cam has not picked it yet.**
+
+- **gryp:** buildable on paper with a **22 mm disc** (3 floor, 9.5 lock, 6 bearing, 1.5 cover, rest tolerance). Height and nod axis then 79 and 96 on the desk. Foot at least 69 across up to about 27 over the desk. At most 70 across below the surface. Not settled: latch, bolt's coil, wires past the bearing, strength.
+- **On the robot 0 mm sunk** (gryp, rose): lock and catch ring use 39.5 of 40 mm. About 57 of neck show. A whole hand just fits (40.3) with the rear stop at 20.
+- **Chest skin's hole 84,** or the foot touches it in a hard fall. The foot is 75, so 4.5 of gap would show all round. skul's proposal: a soft flat ring held in the chest's skin, open to about 76, that the foot pushes aside. Not checked.
+- **Tipping with 22 thick (`tip22.mjs`), light head, crown 207:** 202 across 22.1 N, 204 22.9, 210 25.1. So **204 is enough** for audit's 22.
+- **Joint 48 wide holds the head on paper** (gryp), closed all round. Right side needs about 15 mm for bearing, wire loop and friction ring: 2 mm more in the head to be checked.
+- **audit:** no bulge to the sides needed. A spot is free if nothing that stands still is within 25 mm of the moving surface in any direction, or if the gap is always 4 mm or less and does not change. **The shoulder closing to about 1 mm at 20 down is a squeeze spot.** Suggestion: shoulder round about the nod axis, floor hollowed to match, joint as wide as the neck. To be drawn once Cam has picked, with the smallest gaps from stop to stop for audit.
