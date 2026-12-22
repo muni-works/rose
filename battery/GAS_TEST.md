@@ -31,6 +31,24 @@
 - **Head pack, if a head with cells is ever to be near people (2026-12-22, `HEAD_LFP.md` 6b in #221): HF, CO and the other poisonous gases at a face 0.5 m away,** in front, beside, behind and above, sitting and standing height. Closed room of a stated size, no ventilation, fan on and off, with and without the spark. A method made for HF, gas-washing bottles as a second one.
 - **Inside the chest too, for a head with a cell (Coordinator, 2026-12-22).** The chest sucks in air right under the head, and a slow, cold leak sinks without any flame or alarm. First with the harmless test gas: motor, brake board, body pack and blowers, blowers at full speed and off, **under 1.1 % everywhere.** Then with a real cell in the whole head on a chest with working blowers.
 
+## Harmless test gas: what we need to do it ourselves
+
+By hand, 2026-12-22. Nothing chosen, nothing ordered, no price looked up. **It shows where gas goes. It doesn't show heat, flame, poison or pressure, so it doesn't replace the lab.**
+
+| what | why |
+|---|---|
+| **test gas 1:** 40 % CO2, 60 % helium | weighs the same as the cell's gas (`HEAD_LFP.md` 7) |
+| **test gas 2:** pure CO2 | heavy, sinks like the electrolyte's vapour, **the case of the slow, cold leak** |
+| pressure reducer, small flow meter, valve, a 2 litre bag or syringe | 1.5 litres let in at the cell's place, once in 1 s, 10 s and 60 s, and as a slow leak over 10 minutes |
+| **about 8 CO2 sensors up to 5 %,** read once a second or faster | head: motor, fan, boards, neck coil, neck plug. Chest: blower inlet, brake board, beside the pack |
+| one CO2 alarm for the room, a window or fan | CO2 is harmless only in small amounts. Never in a closed small room, never alone |
+| the head with block and foil, the chest with its real slots and blowers | an open mock-up would show the wrong way |
+
+- **Pass: under 1.1 % of test gas everywhere.** For gas 1 that's only 0.44 % CO2, because just 40 % of it is CO2. For gas 2 it's 1.1 %. The room's own 0.04 % is taken off.
+- **Cheap CO2 sensors often take 20 seconds or more to react and miss a short peak.** For the slow leak that's enough, for 1 s and 10 s it isn't. So check each sensor's reaction time before buying, or let in gas for longer at the same flow until the reading stands still.
+- Blowers and head fan at full speed, half and off. Head straight, turned, nodded to its stops. The slot free, half covered and fully covered.
+- **Cost, a guess: 500 to 2,000 dollars,** mostly the sensors. Fast ones could make it more.
+
 ## Pass and fail
 
 | | pass | fail |
