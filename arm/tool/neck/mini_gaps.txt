@@ -1,4 +1,4 @@
-Mini neck: every gap under 5 mm between parts, over 48 head positions (2026-12-22). Drawing only, no tolerances. 0.00 to about 0.3 is mostly parts that touch or are joined on purpose, see MINI-TILT.md.
+Mini neck: every gap under 5 mm between parts, over 48 head positions (2026-12-22). Drawing only, no tolerances. 0.00 to about 0.3 is mostly parts that touch or are joined on purpose, see MINI-TILT.md. Run before the slot for the bands in the ball was widened: ball / bands is 0.53 now, the rest has to run again.
 Coil: coil_flex is the coil as drawn, coil_room all the room it can fill. n: positions in which the pair is closer than 5 mm. Point: x forward, y left, z up from the nod axis, mm.
   min   max  pair                              n    nod  turn   nearest point
  0.00  0.00  ball / motor                     48     -10   -57   -10.1,-22,-12.4

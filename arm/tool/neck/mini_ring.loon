@@ -78,10 +78,10 @@
 [let stop-slot [union [sector 149.45 200.55 [on-y [ring 15.7 20.3 23.5 27.5]]] [union [slot-end 149.45] [slot-end 200.55]]]]
 ;; Clamps: each strip goes once round a 1.5 mm rod in a notch at the ball's lower edge. The rod's flat ends sit on two lugs inside the ball, one M1.6 each, screwed in from outside
 [let both [fn [f] [union [f 95.0] [rotate 0 0 180.0 [f 113.0]]]]]
-[let lugs [fn [a] [at-angle a [union [box -3.5 10.7 28.9 2.0 14.5 31.2] [box -3.5 -14.5 28.9 2.0 -10.7 31.2]]]]]
-[let lug-foot [fn [a] [at-angle a [intersection [sphere S_MID] [union [box -3.5 10.7 28.9 -1.0 14.5 33.0] [box -3.5 -14.5 28.9 -1.0 -10.7 33.0]]]]]]
+[let lugs [fn [a] [at-angle a [union [box -3.5 10.7 28.9 2.0 13.9 31.2] [box -3.5 -13.9 28.9 2.0 -10.7 31.2]]]]]
+[let lug-foot [fn [a] [at-angle a [intersection [sphere S_MID] [union [box -3.5 10.7 28.9 -1.0 13.9 33.0] [box -3.5 -13.9 28.9 -1.0 -10.7 33.0]]]]]]
 [let notch [fn [a] [union [at-angle a [union [box -6.2 -10.6 30.8 9.0 10.6 37.0] [box -0.95 -13.6 31.2 9.0 13.6 37.0]]] [at-angle 42.5 [box -10.0 -10.5 31.2 1.2 10.5 32.1]]]]]
-[let band-slot [fn [a] [at-angle a [union [box 0.0 14.6 20.0 20.0 19.5 40.0] [box 0.0 -19.5 20.0 20.0 -14.6 40.0]]]]]   ; the ball's lower edge ends sooner there, or it would hit the bands at full tilt
+[let band-slot [fn [a] [at-angle a [union [box 0.0 14.0 20.0 20.0 20.1 40.0] [box 0.0 -20.1 20.0 20.0 -14.0 40.0]]]]]   ; the ball's lower edge ends sooner there, or it would hit the bands at full tilt
 [let band-room [union [union [band-slot 91.0] [rotate 0 0 180.0 [band-slot 108.0]]] [union [box -9.0 14.5 23.0 9.0 19.5 24.5] [box -9.0 -19.5 23.0 9.0 -14.5 24.5]]]]   ; 1.2 mm over the bands instead of 0.7
 [let rod [fn [a] [at-angle a [union [translate 0 0 32.1 [on-y [cyl 0.75 -10.5 10.5]]] [union [box -0.8 10.3 31.25 0.8 13.5 32.2] [box -0.8 -13.5 31.25 0.8 -10.3 32.2]]]]]]
 [let rods [head [both rod]]]

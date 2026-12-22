@@ -113,7 +113,7 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
   |---|---|---|---|---|---|
   | plastic disc to ring, tooth and pads | 0.40 | 0.3 | 0.1 | disc cut from sheet; ring, tooth milled; pads bought or cut | disc flatness when fixed, height of the ring's underside |
   | ball's disc to press plate | 0.40 | 0.2 | 0.2 | both milled | hub diameter, plate's hole, play of the key |
-  | ball to the steel bands | 0.40 | 0.4 | **0** | ball milled; bands bent from bought strip | band position after clamping, at 22° back |
+  | ball to the steel bands | 0.53 | 0.4 | about 0.1 | ball milled; bands bent from bought strip | band position after clamping, at 22° back |
   | ball to bracket | 0.43 | 0.35 | 0.1 | both milled | gap all round with new and with worn linings |
   | coil to plastic disc | 0.45 | 0.4 | 0.05 | coil a bought flexible print; disc from sheet | height of the wound coil, fresh and worn |
   | tooth to ring | 0.50 | 0.2 | 0.3 | both milled | tooth's inner radius, ring's outer radius |
@@ -122,11 +122,12 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
   | coil to upper board | 0.70 | 0.4 | 0.3 | both bought prints | board flatness, solder height |
   | ring to turn motor's face | 0.75 | 0.35 | 0.4 | ring and post milled; motor bought | post height, runout of the motor's face, ring's play up and down |
 
-  - **Bands: this isn't solved.** Nothing is left at worst, and the insulating sleeve they are meant to get isn't drawn. The slot in the ball's lower edge has to get wider, or the sleeve has to end before it.
+  - **Bands: better, not solved.** The slot in the ball's lower edge is wider now and the wire clamps' lugs narrower: 0.53 at 22.5° back, 0.9 or more at 0, 20 and 32.5° down (before: 0.40 at the tightest). That leaves about 0.1 at worst. The insulating sleeve they are meant to get isn't drawn and doesn't fit into that, so it has to end before the slot, or the slot has to grow again.
+  - **The whole-neck result above is from before this change.** Since then only the ball by itself (six tilts, no overlaps, still one piece) and the bands' gaps (four tilts) were run again. The whole neck has to run again with the final drawing.
   - **Coil and plastic disc may touch.** Both are plastic there, so that's wear, not a short. The bench check has to show how much.
 
 - **Tolerances of the tilt motor in its ball, from an earlier check:** the smallest gap is 1.35 mm, at the balance spring's pin; the motor's corners have 1.7. All errors at their worst add up to about 0.5 mm, likely 0.2: milling, motor outline, screws, bearing play, the ball's split, heat and a hard knock. These are guesses; nobody has measured a motor.
-- **The ball is one piece again.** In the r 35 drawing its shell and disc no longer touched. The clash check can't see that, so the script now also checks that the ball hangs together (68 g in aluminium).
+- **The ball is one piece again.** In the r 35 drawing its shell and disc no longer touched. The clash check can't see that, so the script now also checks that the ball hangs together (65 g in aluminium).
 - **Getting skul's base off:** its hole (r 31.5) doesn't pass over the ball. It can come down 15.2 mm exactly, about 13.6 with tolerances, at every tilt. skul shortens the front screw posts by 2 mm, so 12 is enough. Split in two halves, it then comes off sideways past ball, strips and chuk, checked with a plain ring in place of skul's real shape. The halves have to be joined round the neck between 12 and 13.6 mm down, and only by pushing them straight together sideways. skul is still working on their stiffness at the rear. **Counts as working only after a try on a printed dummy.**
 
 ![Friction ring, cut two ways](mini_ring.png)
@@ -160,24 +161,46 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 - **The voltage isn't gone at once:** wait at least 10 seconds before touching the pins (nerv, until measured).
 - **The turn motor's supply runs in the same strip,** because that motor sits above the tilt axis. It's a separate supply, nerv's port 6.
 - Order across the power strip: SEAT, GND, head's 48 V, head's 48 V, GND, turn motor's 48 V, GND, SEAT. SEAT is outermost, because a strip starts to tear at its edge. **The GND in the middle matters:** if a crushed strip joined the two supplies, the head's would keep feeding the neck motors after an emergency stop (nerv).
-- **Heat in the power strip** (estimate, 0.012 mm copper): about 6 °C above its surroundings in normal use. nerv's port 6 lets 5 A through steadily, for both neck motors together. That much through the strip would be 65 °C, too hot at a 75 °C motor. **So the lower board needs a 3 A fuse for the turn motor,** rated above 60 V DC. nerv agrees; the motor's peak has to stay below what the fuse carries. Then it's about 37 °C at most, or 112 °C in all. Needs measuring. Copper of 0.018 mm would run cooler (24) but stretches by 0.24 % instead of 0.16.
+- **Heat in the power strip** (estimate, 0.012 mm copper): about 6 °C above its surroundings in normal use. nerv's port 6 lets 5 A through steadily, for both neck motors together. That much through the strip would be 65 °C, too hot at a 75 °C motor. **So the lower board gets a fuse for the turn motor, 1 A,** rated above 60 V DC (nerv agrees), behind the limiter. It was 3 A, but the doubled strips are only 0.5 mm wide in the coil, and 3 A would heat that by about 120 °C. Needs measuring. Copper of 0.018 mm would run cooler (24) but stretches by 0.24 % instead of 0.16.
 - Each of the head's two 48 V conductors must carry the full 3 A alone, if the other fails (nogn); the same goes for GND.
 - CANH/CANL and T1_P/T1_N each run as a pair. T1 is 100BASE-T1 and needs 100 ohms ±10 % (nogn), which isn't calculated yet: metal lies close behind the strip, and its distance changes as it rolls. If that's too much, the pair gets its own ground layer, which makes the strip stiffer. The turn motor's two CAN wires go in the signal strip.
 - The inside of the ball gets an insulating film where the strips run, so a torn strip can't touch metal.
 - **The ball needs a known voltage.** Bearings don't conduct reliably, so one trace in the signal strip ties it to the robot's metal frame. The frame is tied to pack minus at one place only, on nerv, through a high resistance (coordinator). So the trace must not touch GND in the strip or at either plug. If 48 V touches the ball, hardly any current flows and nerv sees it.
 - **A broken trace goes unnoticed.** Service check: measure from the ball to the frame's metal, under 10 ohms. The head's own metal has to be tied to the frame too, or be fully covered.
 
-**An arc in the coil or the ball could light gas from a failed cell in the head** (skul can't rule out that gas gets there; the 45 mm further down don't cover this place). nerv's current limit never sees an arc across a torn trace, because less current flows, and an open SEAT takes up to 3.3 ms to switch off. **Plan, on paper, not drawn or tested** (`node neck_mini_strips.mjs`):
-- **Two strips for everything that carries power,** in the coil and in the ball: both supplies' 48 V in each of two strips, GND in two more. If one tears, its twin carries on, and across the tear there's only about 0.2 V per strip length instead of 48. No arc. The torn strip's SEAT edge still switches off. SEAT stays on both edges of every strip, 48 V in the middle.
-  - The coil then has five strips instead of four, about 1.5 mm thick together instead of 1.2. One of the two alone gets about 32 °C warmer than the air around it, if it has to carry everything for long.
-  - In the ball half of the power has to move to the signal strip behind the motor. Whether T1 stands that isn't calculated (nogn).
-- **SEAT wires that tear by travel, before both strips can go:** at the bolt (above), at the turn stop's ring (there already), a new one that opens when the head nods past 25° back or 36° down, 14 mm or more before a strip runs out, and in the coil a separate SEAT strip at least 12 mm shorter than the others, for a head pulled off the turn motor.
+**An arc in the coil or the ball could light gas from a failed cell in the head** (skul can't rule out that gas gets there; the 45 mm further down don't cover this place). nerv's current limit never sees an arc across a torn trace, because less current flows, and an open SEAT takes up to 3.3 ms to switch off. **Plan, accepted on paper by coordinator, nerv, skul and audit, not drawn or tested** (`node neck_mini_coil.mjs`):
+- **Two strips for everything that carries power,** A and B, in the coil and in the ball. If one tears, its twin carries on, and across the tear there's a fraction of a volt instead of 48. No arc. The torn strip's SEAT edge still switches off. SEAT stays on both edges of every strip, 48 V in the middle.
+- **In the coil they're staggered in length** (audit). When it's pulled, SEAT goes first, 14 mm later the A strips, another 14 mm later the B strips. From the post outwards: SEAT, 48 V A, ground A, 48 V B, ground B, signals. So the two 48 V strips never lie side by side.
+  - **By formula that fits:** 2.4 turns instead of 1.5, strips 282 to 328 mm long, clean to more than the 67° needed, also with every length 0.5 mm off. The same formula gives today's coil its known 67°. At the head's end the stack is 3 mm deep (r 26.3 to 29.3).
+  - The turn motor's ground gets its own trace beside the head's, so nogn can measure the head's two grounds.
+- **In the ball** A runs in front and B behind the motor, beside the signals. Order there: T1 pair, ground trace 1 mm wide, 2 mm gap, power ground, 48 V on the far side (nogn).
+- **A dead half has to be noticed and block the next start** (coordinator, skul), also a loose contact or a trace broken in the middle.
+  - Head: nogn measures all four wires at `J800` and reports, nerv refuses the start.
+  - Turn motor: a check at the coil's outer end sees whether voltage arrives on each of the four halves, which join behind it through diodes. It reports through SEAT2: 1.65 V all good, 1.73 V one half or the check itself dead. nerv reads it standing still, and tests it at every start (nerv's design, not simulated).
+  - **Open: the diodes keep braking energy from flowing back.** 0.02 to 0.04 J per stop at 4 rad/s, up to 0.26 J if someone wrenches the head round. So a clamp is needed at the motor. It starts at about 54 V and holds below 58, because the EL05 reports overvoltage at 60 (nerv, from its manual). While the legs brake, port 6 itself reaches 55.6 V, so the clamp's resistor also has to take about 7 J in a fall. The motor's capacitance isn't known.
+  - **Faults of the clamp** (nerv's design, on paper only): stuck on, up to 30 W on a tiny board. nerv sees that at every start, as 0.5 to 0.6 A at port 6 before the motors are enabled, and the clamp needs a thermal cut-off that works by itself. The resistor's temperature is watched too and reports "worn". Stuck open, a wrenched head can kill the motor; only a service check finds that, unless nerv adds a test pulse.
+  - **The same check covers the ball's trace to the frame:** a weak pull-up on the ball, 1 µA at most, and "worn" if the ball rises (nerv). It needs one more trace in the coil. Damp or dirt can hide a break, so the service check stays.
+  - "Worn" doesn't say which part. Whoever repairs it measures all of them.
+- **Heat, with one of every pair dead for good** at what nerv lets through (3.9 A for the head, 0.61 A for the turn motor):
+
+  | | air 50 °C, our limit | 75 °C, motor case at its limit | 87 °C, both blowers dead for long |
+  |---|---|---|---|
+  | coil, copper 0.035 mm | 125 | 156 | 172 |
+  | **coil, 0.07 mm** | 83 | 111 | 124 |
+  | front strip in the ball, 0.012 mm | 94 | 123 | 137 |
+  | back strip, 0.012 mm | 122 | 153 | 168 |
+  | **back strip, 0.018 mm** | 94 | 123 | 137 |
+
+  - **Ordinary acrylic glue is rated for about 105 °C** (UL figure for [Pyralux FR](https://www.dupont.com/products/pyralux-fr.html)). **So the strips have to be made without it,** also under the cover film. All-polyimide laminate: DuPont's page for [Pyralux AP](https://www.dupont.com/products/pyralux-ap.html) gives 200 °C, an [older DuPont data sheet](https://www.epectec.com/downloads/DuPont-Pyralux-AP-Data-Sheet.pdf) 180. **I count 180.** That's the bare laminate: cover film and finished strip need their own figure from whoever makes them. The copper itself is no limit at these temperatures.
+  - By hand, one face or the outside of the stack giving off 10 W/m²K. Measure it on the bench, in the middle of the stack.
+  - **0.018 mm copper stretches by 0.24 % in the ball's fold instead of 0.16.** That has to be in the life test.
+- **SEAT wires that tear by travel, before both strips can go:** at the bolt (above), at the turn stop's ring (there already), a new one that opens when the head nods past 25° back or 36° down, 14 mm or more before a strip runs out, and the coil's own short SEAT strip, for a head pulled off the turn motor. All in series.
 - **Not covered:** both twins torn at the same moment without any travel, a crushed neck for example.
 - **What notices a chafed wire:**
   - at an edge: SEAT, before the 48 V
-  - on a face, down to the ball or other metal tied to the frame: nerv should see it against the frame (to be confirmed)
+  - on a face, down to the ball or other metal tied to the frame: nerv measures the frame's voltage and reports after about 0.2 s, then the robot sits down (proposed). The 48 V stays on until then, but hardly any current flows. Blind if the ball's own trace to the frame is broken, so that gets checked too, see above
   - on a face, against GND: nerv's current limit, within microseconds if the contact is hard, up to 0.3 s if it isn't
-  - a trace broken in the middle, with SEAT whole: **nobody,** because its twin carries on. So each of the pair has to be measured on its own, at service or at every start (open, nerv and nogn)
+  - a trace broken in the middle, with SEAT whole: the measurement of each half, see above
 - **How long the coil lasts:** the bending is small, the copper stretches by about 0.02 % between both ends of the turn. By that it should reach the 8 million turns of the test. **Rubbing decides, and for that there's no figure.** Until the test is passed it has no stated life.
 - **Can the hole in the head's base be sealed? The wires yes, because their outer end doesn't move against the head.** The turning gap can get a soft lip on the post, r 12, about 0.03 N·m of friction. The plastic disc over the coil could carry it, if it turns with the head and gets about 0.35 mm more height, which isn't there yet. **It keeps gas inside the head away from the coil, not gas from outside:** the coil's space stays open to the gap round the neck.
 
@@ -288,7 +311,7 @@ A plan. Only the latch and its lever are drawn (`mini_lock.loon`). Without tools
   - **What's left then:** a motor that ignores both its limits brings about 0.35 J, with either motor and also when nerv hangs.
   - **Normal use** takes at most about 10 W at the full 1.0 N·m and 3 rad/s with a hot winding, 0.27 A at 36 V. The lowest limit is 1.8 times that. Calculated with 1.36 ohm for each phase, as for the tilt motor; to be measured.
   - **Switching on:** charging 100 uF at the limit would take 10 ms and trip it. So the voltage has to rise slowly, in about 0.1 s. The motor's real capacitance isn't known (nerv's test 7).
-  - **A failed limiter:** accepted with a check at every service (coordinator). The 3 A fuse stays behind it.
+  - **A failed limiter:** accepted with a check at every service (coordinator). The fuse stays behind it, now 1 A.
   - **No trip test at power-up** (accepted by the coordinator): it needs more than 0.61 A behind the limiter. The motor would push the head for that, and a test load needs a signal with no spare contact.
   - **Perhaps a warning at power-up, without new parts:** a working limiter waits 24 to 63 ms (47 nF, 4 V, 3 to 8 µA) and then lets the voltage rise in about 0.1 s. If its transistor has failed short, the motor answers on CAN roughly 0.1 s too early, and the first current should be much higher. nerv could see either, to 1 or 2 ms, if port 6 was off long enough before. It would only warn, never block on one odd reading. It finds a shorted transistor, not a wrong limit. Nothing is programmed; the bench decides.
   - **Space:** about 15 x 10 mm by estimate, on a lower board with roughly 19 x 18 mm between its connectors, less the bolt's head. Not laid out.
