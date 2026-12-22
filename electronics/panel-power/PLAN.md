@@ -249,7 +249,7 @@ Temperatures are the final ones; the tray gets there within a few minutes, so 12
 
 | | C | B |
 |---|---|---|
-| Parts | **34:** today's 37, minus the voltage holder's 4, plus a diode of 100 V or more against a reversed pack | 47 |
+| Parts | **34:** today's 37, minus the voltage holder's 4, plus a diode of 100 V or more against a reversed pack. nerv offers to put the diode beside `F4`, then it's 33 here and 1 there | 47 |
 | Size, estimated | about 30 x 25 mm | about 40 x 25 |
 | Lasting heat in a transistor, 3 K/W from pad to tray | gone | needed |
 | `F4` | has to break pack voltage, up to 58 V in a pack fault | 94 V DC |
@@ -257,9 +257,9 @@ Temperatures are the final ones; the tray gets there within a few minutes, so 12
 
 - **The new diode sits ahead of the clamp,** or the clamp would conduct with a reversed pack.
 - **The clamp and the 7.5 V zener diode stay** for the 95 V, 20 us surge. By hand the clamp then takes up to 4 A and 6 mJ, and the chip's gate sees up to 88 V.
-- **94 V only come back with three things at once:** brake board dead, `Q1` shorted and the pack's breaker open. As long as the pack is connected it holds the voltage.
-- **THE PRICE: if the pack itself is the fault, the panel goes dark at once, with no beep and no light.** That covers the pack's breaker opening, a dead pack, a loose or pulled plug. On `VIN` it would have stayed on for about a second longer. The head has no speaker yet, so nobody nearby gets a warning in that case.
-- **Conditions (coordinator):** nerv agrees explicitly and says what else hangs on `VIN_F` and whether this load changes anything there. The 0.315 A fuse's own sheet states when it opens and what it does between 1 and 2 times its rating. If there is no such part, back to the coordinator before B. 3 K/W to rose's metal stays. **Drawing starts once nerv agrees.**
+- **94 V only come back with three things at once:** brake board dead, `Q1` shorted and the pack's breaker open. Accepted by audit, as long as nerv finds a shorted `Q1` at the start or at service (audit is asking nerv). As long as the pack is connected it holds the voltage.
+- **THE PRICE: if the pack itself is the fault, the panel goes dark at once, with no beep and no light.** That covers the pack's breaker opening, a dead pack, a loose or pulled plug. On `VIN` it would have stayed on for about a second longer. It goes dark with the rest of the robot. **So the panel can't be the one that warns when the pack is gone.** That needs something with its own supply, already a separate open item ("Room for a buzzer" in nerv's `SECOND_BOARD.md`).
+- **Conditions (coordinator):** nerv agrees explicitly and says what else hangs on `VIN_F` and whether this load changes anything there. The fuse's own sheet, not a catalog, states its opening time at 1.25 times and at twice its rating. If there is no such part, back to the coordinator before B. 3 K/W to rose's metal stays. **Drawing starts once nerv agrees.**
 
 **Worst real load in C,** with up to 0.9 V for the new diode, 4.7 ohm in `R339` and 1.5 ohm for the fuse (both guessed high until the parts are chosen). Lowest limit 0.165 A:
 
@@ -269,7 +269,7 @@ Temperatures are the final ones; the tray gets there within a few minutes, so 12
 | The same with lights and chips at 0.12 A | 0.08 | 0.11 | 0.13 | **0.14** |
 | 5 V chip at its top, 0.69 A | 0.11 | 0.15 | 0.16 | **0.18** |
 
-So the worst real load keeps about 18 % at 27.8 V. A faulty panel that draws 0.69 A for good can trip the limiter below about 30 V, as in the other versions.
+So the worst real load keeps about 18 % at 27.8 V: 0.135 A, against 0.138 with the voltage holder. That's hardly better, because this table also counts `R339` and the fuse, about 0.8 V together, which the earlier one left out. A faulty panel that draws 0.69 A for good can trip the limiter below about 30 V, as in the other versions.
 
 **Half-shorted part in C,** by hand, 2.5 K/W to the metal, metal and air at 55 °C. A real tray of 1 to 1.5 mm aluminium with its board stores about 15 to 25 J/K, not 80. The plastic warms more slowly than the tray, that helps:
 
