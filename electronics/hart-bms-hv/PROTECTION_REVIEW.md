@@ -515,11 +515,11 @@ multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet.
 - **The four changes, only together** (in the loon since 2026-12-22; `D25` is the freewheel diode, `D26`–`D28` the extra clamps; not placed or routed yet)**:** a strong freewheel diode from P− to P+; `R34`–`R37` 47 → 4.7 Ω; `R78` 4.7 kΩ → 1 kΩ; six SMDJ51A instead of three. The FETs then reach 96–99.6 V of their 100 V.
 - **The real board is probably worse than this.** multisim's 664 A at switch-off matches 15 µs alone. The shunt filter (two shunts, 100 Ω per line each, 100 nF across and 100 nF from each side to `B_NEG`: 15 µs) delays the trip further: **about 840 A on max and 530 A on pro** (a small model of ours, 1 µH). Until multisim has run it with the filter, no pass or fail above counts.
 
-**What counts as a pass (Coordinator):** 1,200 A on max and 610 A on pro, 85 °C start, one slow FET, at least 20 % under the limit curve, and no FET above 90 V. The latch must win over any stuck AFE output. If max can't pass, it gets a lower limit.
+**What counts as a pass (Coordinator):** 1,200 A on max and 610 A on pro, 85 °C start, one slow FET, **0.7 of the limit curve or less** (0.8 until 2026-12-22; there was no good reason for HV to go higher than LV), and no FET above 90 V. The latch must win over any stuck AFE output. If max can't pass, it gets a lower limit.
 
 **Result with the filter in (multisim, 2026-12-22, predicted).** 85 °C start, one slow FET, trip 15 % high, 0.3 to 1.0 µH. Its engine hasn't passed its planted-fault test yet, so this approves nothing.
 
-| hard short at the pack | current at turn-off | times over the limit curve | highest voltage | pass (0.8, 90 V)? |
+| hard short at the pack | current at turn-off | times over the limit curve | highest voltage | pass (0.8 then, 90 V)? |
 |---|---|---|---|---|
 | **pro, 2 × 100 V as fitted, 160 A trip, all four changes** | 457–565 A | **0.55–0.67** | **83 V** | **yes** |
 | pro, 2 or 4 × 150 V | 455–564 A | 0.65–1.07 (pulsed-current limit, scaling uncertain) | 92–93 V | no |
@@ -747,6 +747,7 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   | gate stage | HV's: FMMT593, 1N4148WS, 1 kΩ, 4.7 Ω, 16 V clamp. Third `NEG_CLAMP` diode at `DSG` kept |
   | sense filter, trip | 100 + 100 Ω, 10 nF across, nothing to ground; AFE at its fastest |
 
+- **The head has to say why it was off.** It gets no power during a trip, so it can only read the reason after a person has pressed the button. The pack now keeps it: code 8 for a short, 9 for overcurrent, in the frame's `stop` byte for 10 minutes after the restart. During the trip the pack's own LED blinks three times.
 - **A start without the precharge is safe too:** 333 of 333 cases (multisim, `9dde267`), 23 to 85 µF, -20 and 85 °C. 202 A at most and 0.23 of the safe area, 0.42 when closing onto a dead short with a slow gate. The AFE will usually trip on such a start: a false trip, no damage.
 - **In the loon now:** `Q1`, `Q2`, `Q11` (the diode), `D17`/`D18`, `R18`, `D19`, `Q12`, `R60`, `D20`, `D21`, `Q13`/`Q14`, `D22`/`D23`, `C14`. multisim still has to run it from the drawn netlist.
 - **Goes together with** the precharge and the AFE's fastest trip in the firmware. Neither is done: the firmware still sets 30 µs. With the new filter and 30 µs the short has not been simulated, so **no board without both.**
@@ -756,7 +757,30 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 - **Pass:** 0.7 of the safe area or less for the worst single part, every pin inside its limits, and again with a second short 1 s later. Fuses don't count.
 - **No LV layout before this passes.**
 
-**HV pro, not settled.** With one whole 15 µs step of extra AFE delay, multisim gets 0.56 to 0.69 at 84 mΩ (limit 0.8), but 0.79 to **0.81 at 70 mΩ**. The 84 mΩ comes from the P50B's *typical* 6.5 mΩ, and no maker gives a minimum. With cells 20 % better it is about 68 mΩ, so **70 mΩ is the case that counts and pro just fails it.** The AFE is already at its fastest, so a shorter shunt filter is next to try, against a shorted limb still not tripping the pack. The real delay goes on the bench list for the first board, behind a current-limited or fused supply.
+**HV pro, fails.** With one whole 15 µs step of extra AFE delay, multisim gets 0.56 to 0.69 at 84 mΩ, but 0.79 to **0.81 at 70 mΩ, against a limit of 0.7**. The 84 mΩ comes from the P50B's *typical* 6.5 mΩ, and no maker gives a minimum. With cells 20 % better it is about 68 mΩ, so 70 mΩ is the case that counts. **Blocks an order.**
+- **First:** a shorter shunt filter (4 to 10 µs, now 15), as long as a shorted limb still doesn't trip the pack.
+- **If that isn't enough: a stronger FET.** Two more in parallel hardly help: four gave 0.46 to 0.63 where two gave 0.46 to 0.67, because the slow one takes nearly all the current.
+- The real delay goes on the bench list for the first board, behind a current-limited or fused supply.
+
+## Storage
+
+How long a pack that is switched off can lie, from its own electronics alone. Added up by hand, nothing measured; the cells' own loss comes on top.
+
+| draw at the cells | LV | HV |
+|---|---|---|
+| AFE, shut down (TI's maximum) | 3.1 µA | 3.1 µA |
+| backup overvoltage chip (TI's maximum) | 2 µA | 3.5 µA |
+| 5 V buck, always on (TI's maximum), and its feedback | – | about 28 µA |
+| processor's regulator: TI gives 0.15 µA typical and no maximum, **we count 1 µA** | 1 µA | about 0.2 µA |
+| gate resistor `R17` | 1.3 µA | – |
+| cell-side clamps: maker's sheet not read, **we count 10 µA each** | 2: 20 µA | 6: 60 µA |
+| **total, cautious** | **about 27 µA** | **about 95 µA** |
+| **time to lose 20 % of the charge** | **about 2.3 years** (P28A, 2,800 mAh) | **about 1.2 years** (pro, 5,000 mAh) |
+| time to lose 2 %, about what an emptied pack may have left (our guess) | about 3 months | about 6 weeks |
+
+- **So a pack that ran empty has to be charged within a month.** Below 2.0 V a head pack's cell counts as dead for good.
+- **The clamps are the biggest part and the least certain one.** HV's work at 50.4 V with a 51 V rating, so near their limit when full, and warm they leak more.
+- **To measure on the first boards:** the current from the cells when switched off, at 25 and 45 °C, full and nearly empty.
 
 ## Custom symbols and footprints
 
