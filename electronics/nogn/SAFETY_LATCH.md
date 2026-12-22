@@ -60,7 +60,7 @@ The software toggles it only when the motion control loop completes a cycle.
 
 ## Heartbeat microcontroller
 
-Coordinator's rules, 2026-12-22. Not drawn. nerv and rose may still object with numbers.
+Coordinator's rules, 2026-12-22. **Drawn, pin check still to come.** nerv and rose may still object with numbers.
 
 1. If the module is quiet, the robot sits, even when the microcontroller is fine. It must never hide a hang.
 2. Limit: 50 ms while the motors are enabled, as for a silent head. If the full-load test shows longer pauses, the measured spread goes to the coordinator; the limit isn't simply raised.
@@ -70,7 +70,50 @@ Coordinator's rules, 2026-12-22. Not drawn. nerv and rose may still object with 
 6. No restart by itself. A person has to enable again, even if the module comes back.
 7. Each message carries the counter, how long the module has been quiet, and a checksum.
 
-The microcontrollers on our other boards don't fit: STM32H723 has CAN but measures 14 × 14 mm, and RP2350 and STM32G031 have no CAN. STM32G0B1 is the G031's larger relative with CAN. Its sheet isn't read yet.
+### As drawn
+
+`U37`, ST STM32G0B1KBU6, 5 × 5 mm, 32 pins, 15 of them spare. Rules in `tools/heartbeat_rules.rs`, the same file for the tests and the chip. Tests: `tools/heartbeat_model.rs`, all pass.
+
+| Pin | Net | Use | Without a program |
+|---|---|---|---|
+| 18 PA8 | `HB_RUN` | second ESTOP switch, `Q59` | `R963` low: stop |
+| 1 PB9, 32 PB8, 29 PB5 | `HB_CTX`, `HB_CRX`, `HB_STBY` | own CAN transceiver `U40` | `R972` high: bus quiet |
+| 26 PA15 | `HB_COUNT` | the control loop's counter, serial from module pin 203 through `U38` | input |
+| 7 PA0 | `HB_ESTOP` | reads the ESTOP line itself | input |
+| 8 PA1, 16 PB1, 17 PB2 | module's ESTOP toggle, 48 V good, module supply | measured | input |
+| 15 PB0 | `HB_LATCH` | the latch chip's report, through `U39` | input |
+| 2 PC14 | `HB_CLK` | 24 MHz, ±50 ppm, from `Y37` | input |
+| 28 PB4 | `HB_LED` | LED | off |
+| 24, 25, 6 | `TP6`, `TP7`, `TP8` | programming | chip's own pulls |
+
+- **3.3 V, not 1.8 V.** From ST's sheet: guaranteed from 1.7 V, but the power-down reset sits anywhere from 1.60 to 1.69 V, and +1V8 can fall to about 1.77 V. The brown-out levels start at 1.95 V, so none would work on 1.8 V. On 3.3 V the reset is set to 2.7 to 2.9 V. The cost: level shifters for two serial lines. The slow lines are measured instead.
+- **A blank chip** starts its bootloader. Its pins (AN2606) don't include PA8, PB8 or PB9, so ESTOP stays at stop and the bus quiet. Programming only through the debug pads. Option bytes: watchdog started by hardware, boot pin ignored, brown-out level 4.
+- **Watchdog:** 17.3 to 19.9 ms over its clock's tolerance (prescaler 4, 147 counts). Fed only after a complete pass of the main loop.
+
+**ESTOP: two switches in series, both have to say "run".** `Q800` from the module's own toggle, `Q59` from this chip. Tested one at a time after every reset of this chip, reading the line:
+
+1. The module's toggle has been still for 150 ms, both off: the line must be high. Without a torso it waits here.
+2. `Q59` alone on for 2 ms: the line must stay high, or `Q800` or `U25` is stuck.
+3. The module toggles, `Q59` off, for 150 ms: the line must stay high, or `Q59` is stuck.
+
+So the module must wait with its toggle until the chip's CAN message says it is ready for it. A stuck switch gives at most 2 ms (step 2) or about 60 to 90 ms (step 3) of "run", under the 150 ms nerv waits. A stuck switch is never cleared by itself.
+
+**Times**
+
+| What | Time |
+|---|---|
+| Control loop's counter doesn't change | stop at 50 ms. The heartbeat goes on and shows the quiet time |
+| This chip hangs | stop within 20 ms, by its watchdog |
+| "Run" again | after a full second of fresh counters. A person still has to enable again at nerv |
+| Heartbeat | every 10 ms |
+| Longest wait behind another frame **[C]** | 0.16 ms (extended identifier, 8 bytes, worst stuffing, 1 Mbit/s). With its own 0.14 ms it arrives within 0.3 ms, or 0.6 ms after one bus error |
+| A transmitter that holds the bus | let go after 1.2 to 3.8 ms, by the transceiver (TI) |
+
+**Bus off:** nothing is sent, ESTOP goes to stop, nerv sees silence. After one second, one try to come back. Each one is counted, and the count stays in every message.
+
+**Message, 8 bytes:** counter (2), quiet time in ms (2, stops at 65535), state (1), bus-off count (1), own sequence (1), checksum (1).
+
+**For nerv to set:** the lowest identifier on the neck bus. **For the module's software:** no identifier below it, and at most 50 % bus load.
 
 ## Temperature cut
 
@@ -288,7 +331,7 @@ From the makers' sheets, with `C890` at 70 µF real (estimate) from 2.8 V, witho
 - When both supplies go, all outputs off and asleep within 20 ms. The wave alone takes about 0.27 mA from `C890` and would cut the memory to about 0.3 s.
 - The digital input of pin 17 is switched off, to keep its leakage low.
 
-**Checked by the audit at f5572573:** `U36`'s 20 pins and supply parts, and the values of the temperature cut. Pins 13, 14, 17 and 20 at 03cd0bf9. `Q41`, `Q52`, `Q53`, `Q55` and `Q56` stay partly checked until the NX3008NBK sheet is here.
+**Checked by the audit at f5572573:** `U36`'s 20 pins and supply parts, and the values of the temperature cut. Pins 13, 14, 17 and 20 at 03cd0bf9. All small N-channel FETs are now onsemi FDV301N (the audit's proposal), because the NX3008NBK sheet was missing. `R894`/`R936` went to 47 kΩ and `R895`/`R937` to 22 kΩ, so 19 µA of leakage can't switch `Q40` or `Q54` on.
 
 ### Two switches in series, tested at every start
 

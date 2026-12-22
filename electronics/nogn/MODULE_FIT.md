@@ -185,6 +185,15 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
 
 ## Moving `J12` and `J800`
 
+**Battery and charge leads are soldered to the board (coordinator, 2026-12-22).** `J12` and `J13` go away; the netlist still shows them until skul has given wire bend, clip and length. The conditions:
+
+- a strain relief that holds without any load on the solder joint, and wires supported close to it so they don't flex there
+- plus and minus unmistakable, on the board and by wire colour
+- the loose pack plug keyed, so it can't go in backwards. Its board half has no live bare contacts when the pack is unplugged
+- "plugged in" is made in the loose plug, by a contact to ground
+
+**Service steps:** 1. switch the pack off and unplug it at the loose plug. 2. Unplug the neck. 3. Only then touch the board. Swapping the board needs a soldering iron.
+
 **Replaced by a new plan:** small latching Molex Pico-Lock plugs on the board, with short leads to sturdy plugs elsewhere in the head. The board plugs are opened only to replace the board. The comparison below is kept for its reasons.
 
 | Board plug | Contacts | Goes to |

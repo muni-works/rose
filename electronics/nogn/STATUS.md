@@ -23,4 +23,4 @@
 ## Open calls before fab release
 
 - Final KiCad visual inspection pass before committing generated fab outputs.
-- `Q30` and `Q790` are now `NX3008NBK` too (same footprint). `BSS138` is not specified at a 1.8 V gate, so the fan could ignore speed control and pack data could drop out. Nexperia's own sheet (5 November 2022) confirms the 1.8 V gate rating: 2.0 Ω typical, 2.8 Ω maximum at 10 mA, 25 °C.
+- 2026-12-22: all `NX3008NBK` are now `FDV301N`. Before that: `Q30` and `Q790` were `NX3008NBK` too (same footprint). `BSS138` is not specified at a 1.8 V gate, so the fan could ignore speed control and pack data could drop out. Nexperia's own sheet (5 November 2022) confirms the 1.8 V gate rating: 2.0 Ω typical, 2.8 Ω maximum at 10 mA, 25 °C.

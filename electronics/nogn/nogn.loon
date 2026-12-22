@@ -49,7 +49,7 @@
     "131" "PCIE_RX0_N" "133" "PCIE_RX0_P" "134" "PCIE_TX0_N" "136" "PCIE_TX0_P" "137" "PCIE_RX1_N" "139" "PCIE_RX1_P"
     "140" "PCIE_TX1_N" "142" "PCIE_TX1_P" "148" "PCIE_TX2_N" "149" "PCIE_RX2_N" "150" "PCIE_TX2_P" "151" "PCIE_RX2_P"
     "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
-    "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_TOG" "205" "LATCH_TX" "233" "SHUTDOWN_REQ"
+    "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_TOG" "205" "LATCH_TX" "203" "HB_COUNT_1V8" "233" "SHUTDOWN_REQ"
     "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "127" "DOCK_OFF" "128" "PD_IRQ"
     "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "101" "HDQ_1V8" "130" "CHG_TOG" "228" "CHG_ON_1V8" "230" "CHG_PG_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
@@ -99,7 +99,7 @@
 ;; Q801 turns it into DOCK_OFF for the module: low = 48 V good, high = missing. No current into an unpowered module.
 [r "R17" "100k 1%" "WB_VCC" "DOCK_PGOOD"]
 [r "R870" "47k 1%" "DOCK_PGOOD" "GND"]   ;; 7.5 V -> 2.4 V at the gate
-[part "Q801" "Transistor_FET:BSS138" "NX3008NBK 48 V missing" "Package_TO_SOT_SMD:SOT-23" #["1" "DOCK_PGOOD" "2" "GND" "3" "DOCK_OFF"]]
+[part "Q801" "Transistor_FET:BSS138" "FDV301N 48 V missing" "Package_TO_SOT_SMD:SOT-23" #["1" "DOCK_PGOOD" "2" "GND" "3" "DOCK_OFF"]]
 [r "R871" "100k" "+1V8" "DOCK_OFF"]
 [part "Q1" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V HS" SON8
   #["4" "WB_HO" "5" "VWIDE" "1" "WB_SW" "2" "WB_SW" "3" "WB_SW"]]
@@ -279,7 +279,7 @@
 ;; (1) offers a charge source CHG_VIN = ideal-diode OR of USB-C PD (VBUS_PD) and PoE 12 V (V12), up to 2 A on a
 ;; JST-PH, and (2) takes the pack's protected output VBAT into VSYS_OR through an ideal diode. Pack talks SMBus on
 ;; Pack rev C (hart SKUL-PACK.md): XT30(2+2) pin 1 VBAT, 2 GND, S1 PACK_CHG in (<= 2 A), S2 HDQ (BQ34Z100-G1, 3.3 V,
-;; 10k pull-up here). HDQ -> module GPIO09 (pin 211) through a NX3008NBK open-drain shifter. Pack wakes on S1 or its button.
+;; 10k pull-up here). HDQ -> module GPIO09 (pin 211) through a FDV301N open-drain shifter. Pack wakes on S1 or its button.
 [part "U17" "Power_Management:LM74700" "LM74700QDBVRQ1 PD->CHG" "Package_TO_SOT_SMD:SOT-23-6"
   #["6" "VBUS_PD" "4" "CHG_VIN" "5" "OR3_G" "3" "VBUS_PD" "1" "OR3_CAP" "2" "GND"]]
 [part "Q18" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V" "Package_TO_SOT_SMD:TDSON-8-1"
@@ -328,7 +328,7 @@
 [r "R915" "10k" "PACK_IN" "PACK_IN_N"]
 [r "R916" "100k 1%" "+1V8" "PACK_IN_N"]
 [part "D31" "Device:D_Zener" "BZT52C5V1, leakage 2 uA max at 2 V" D123 #["1" "PACK_IN_N" "2" "GND"]]
-[part "Q49" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "PACK_IN_N" "2" "GND" "3" "PACK_SEEN"]]
+[part "Q49" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "PACK_IN_N" "2" "GND" "3" "PACK_SEEN"]]
 [r "R917" "10k" "+1V8" "PACK_SEEN"]
 [part "U34" "74xGxx:74LVC1G123" "SN74LVC1G123DCUR charge toggle" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
   #["1" "GND" "2" "CHG_TOG" "3" "PACK_SEEN" "4" "GND" "5" "CHG_ALIVE" "6" "CHGT_CX" "7" "CHGT_RCX" "8" "+1V8"]]
@@ -344,14 +344,14 @@
 ;; Wake current: 12 to 20 mA from CHG_VIN. R914 can stand a shorted charge line for good, 0.41 W at 20 V. D32 stops current back from the pack.
 [r "R913" "1k DNP" "CHG_ALIVE" "WAKE_G"]
 [r "R922" "100k" "WAKE_G" "GND"]
-[part "Q50" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "WAKE_G" "2" "GND" "3" "WAKE_PG_D"]]
+[part "Q50" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "WAKE_G" "2" "GND" "3" "WAKE_PG_D"]]
 [r "R923" "100k" "CHG_VIN" "WAKE_PG"]
 [r "R924" "100k" "WAKE_PG" "WAKE_PG_D"]
 [part "Q51" "Transistor_FET:BSS84" "BSS84" "Package_TO_SOT_SMD:SOT-23" #["1" "WAKE_PG" "2" "CHG_VIN" "3" "WAKE_SW"]]
 [part "D32" "Device:D_Schottky" "B5819W" D123 #["1" "WAKE_K" "2" "WAKE_SW"]]
 [part "R914" "Device:R" "1k 1% 1W" "Resistor_SMD:R_2512_6332Metric" #["1" "WAKE_K" "2" "PACK_CHG"]]
 [r "R925" "10k" "PACK_CHG" "GND"]   ;; bleed: the pack wakes only on a rising edge, after the line was under 0.5 V for 0.5 s
-[part "Q790" "Transistor_FET:BSS138" "NX3008NBK HDQ 1.8 <-> 3.3 V" "Package_TO_SOT_SMD:SOT-23" #["1" "+1V8" "2" "HDQ_1V8" "3" "HDQ_3V3"]]
+[part "Q790" "Transistor_FET:BSS138" "FDV301N HDQ 1.8 <-> 3.3 V" "Package_TO_SOT_SMD:SOT-23" #["1" "+1V8" "2" "HDQ_1V8" "3" "HDQ_3V3"]]
 [r "R796" "33k" "HDQ_3V3" "+3V3"]
 ;; If the pack's GND contact opens, the head's ground rises by up to the pack voltage and HDQ becomes the way back. R929 limits that to about 13 mA, D33 carries it.
 [part "R929" "Device:R" "1k 1% 0.25W" "Resistor_SMD:R_1206_3216Metric" #["1" "PACK_HDQ" "2" "HDQ_3V3"]]
@@ -397,11 +397,11 @@
 [cfp "C114" "10u 10V" C0603 "+5V" "GND"]
 [c "C115" "100n" "+5V" "GND"]
 ;; ======================================================================= common peripherals
-;; fan: 4-pin PWM. Module PWM is 1.8 V push-pull, the fan pulls PWM up to 5 V inside: NX3008NBK open drain
+;; fan: 4-pin PWM. Module PWM is 1.8 V push-pull, the fan pulls PWM up to 5 V inside: FDV301N open drain
 ;; (inverted; software inverts). Tach is open collector -> 10k to +1V8.
 [part "J30" "Connector_Generic:Conn_01x04" "fan 4-pin (GND 5V TACH PWM)" "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal"
   #["1" "GND" "2" "+5V" "3" "FAN_TACH" "4" "FAN_PWM"]]
-[part "Q30" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23"
+[part "Q30" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23"
   #["1" "FAN_PWM_1V8" "2" "GND" "3" "FAN_PWM"]]
 [r "R120" "100k" "FAN_PWM_1V8" "GND"]
 [r "R121" "10k" "+1V8" "FAN_TACH"]
@@ -556,11 +556,11 @@
 [r "R805" "10k 1%" "CHUK_EN" "SW_EN"]
 [r "R806" "47k 1%" "SW_EN" "GND"]
 [c "C809" "22n X7R" "SW_EN" "GND"]
-[part "Q45" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_EN" "2" "SW_RUN" "3" "SW_OFF"]]
-[part "Q53" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "RUN_OK" "2" "GND" "3" "SW_RUN"]]   ;; no RUN_OK = Q46 on = 48 V switch off
+[part "Q45" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_EN" "2" "SW_RUN" "3" "SW_OFF"]]
+[part "Q53" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "RUN_OK" "2" "GND" "3" "SW_RUN"]]   ;; no RUN_OK = Q46 on = 48 V switch off
 [part "R910" "Device:R" "1M 1%" R0805 #["1" "V48F" "2" "SW_OFF"]]
 [r "R911" "75k 1%" "SW_OFF" "GND"]
-[part "Q46" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_OFF" "2" "GND" "3" "SW_UV"]]
+[part "Q46" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "SW_OFF" "2" "GND" "3" "SW_UV"]]
 ;; CAN-FD: TCAN1042HGV (pin-compatible with the MCP2562 symbol), VIO 3.3 V: kore CAN pads are in 1.8 V banks (kore 2026-12-18;
 ;; CAN2_M0 balls AH26 RX / AH25 TX, kore 399c993). STBY low = always on. Split termination 2x 60.4R + 4.7n: fitted: the head is the far end (nerv terminates its end, 2026-12-18).
 [part "U801" "Interface_CAN_LIN:MCP2562-E-SN" "TCAN1042HGVDR" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
@@ -641,22 +641,22 @@
 [part "Q40" "Transistor_FET:BSS84" "BSS84" "Package_TO_SOT_SMD:SOT-23" #["1" "SYS_PU_G" "2" "SYS_MID" "3" "SYS_PU"]]
 ;; Q54 in series with Q40, with its own gate parts, so one shorted part can't defeat the temperature cut. They carry only SYS_EN's 0.1 mA, not the head's current.
 [part "Q54" "Transistor_FET:BSS84" "BSS84" "Package_TO_SOT_SMD:SOT-23" #["1" "SYS_PU2_G" "2" "VSYS_OR" "3" "SYS_MID"]]
-[r "R936" "220k" "VSYS_OR" "SYS_PU2_G"]
-[r "R937" "100k" "SYS_PU2_G" "SYS_PU2_D"]
-[part "Q55" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP2_G" "2" "SYS2_RUN" "3" "SYS_PU2_D"]]
+[r "R936" "47k" "VSYS_OR" "SYS_PU2_G"]
+[r "R937" "22k" "SYS_PU2_G" "SYS_PU2_D"]
+[part "Q55" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP2_G" "2" "SYS2_RUN" "3" "SYS_PU2_D"]]
 [r "R939" "100k 1%" "TEMP_OK" "TEMP2_G"]
 [r "R940" "100k 1%" "TEMP2_G" "GND"]
-[part "Q56" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "LATCH_EN2" "2" "GND" "3" "SYS2_RUN"]]   ;; LATCH_EN2 low = off
+[part "Q56" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "LATCH_EN2" "2" "GND" "3" "SYS2_RUN"]]   ;; LATCH_EN2 low = off
 [r "R941" "100k" "LATCH_EN2" "GND"]
 ;; Start test: the latch chip makes one switch at a time read "hot". These two can only pull toward "hot"
-[part "Q57" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "TEST_HOT1" "2" "GND" "3" "TEMP_G"]]
+[part "Q57" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "TEST_HOT1" "2" "GND" "3" "TEMP_G"]]
 [r "R958" "100k" "TEST_HOT1" "GND"]
-[part "Q58" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "TEST_HOT2" "2" "GND" "3" "TEMP2_G"]]
+[part "Q58" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "TEST_HOT2" "2" "GND" "3" "TEMP2_G"]]
 [r "R959" "100k" "TEST_HOT2" "GND"]
-[r "R894" "220k" "SYS_MID" "SYS_PU_G"]
-[r "R895" "100k" "SYS_PU_G" "SYS_PU_D"]
-[part "Q41" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP_G" "2" "SYS_RUN" "3" "SYS_PU_D"]]
-[part "Q52" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "RUN_OK" "2" "GND" "3" "SYS_RUN"]]   ;; no RUN_OK = Q40 off = SYS_EN low: module, U6, U7 off
+[r "R894" "47k" "SYS_MID" "SYS_PU_G"]   ;; stiff enough for 19 uA of leakage in Q41 and Q52 before Q40 could start to conduct (audit); FDV301N: 10 uA at 55 C and 20 V
+[r "R895" "22k" "SYS_PU_G" "SYS_PU_D"]
+[part "Q41" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "TEMP_G" "2" "SYS_RUN" "3" "SYS_PU_D"]]
+[part "Q52" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "RUN_OK" "2" "GND" "3" "SYS_RUN"]]   ;; no RUN_OK = Q40 off = SYS_EN low: module, U6, U7 off
 [r "R927" "100k 1%" "TEMP_OK" "TEMP_G"]   ;; half of TEMP_OK: under 1.1 V, where U33 isn't specified, Q41 stays off
 [r "R928" "100k 1%" "TEMP_G" "GND"]   ;; gate at least 1.33 V when cool; 1 uA of gate leakage moves it by 0.05 V
 ;; Latch chip U36, TI MSPM0L1306 (SLASEX0D). Rules, conditions and start test: SAFETY_LATCH.md. A blank one starts its bootloader, which uses PA0, PA1, PA22, PA23 and
@@ -707,7 +707,7 @@
 ;; each pulse puts a little charge on C900 and C906 (C896, D26), R897 drains it, and U31 holds U29 in reset only above 1.25 V, a steady 25-40 Hz or more.
 ;; Under that, Q14 goes high after 8192 clocks: 43 s, 40.3-50.8 s, plus up to 3 s for C900. 0.13-0.25 s later Q42 cuts SYS_EN. tools/fan_timer_model.rs
 ;; Not complete without the latch: SYS_EN low takes +5V away, so after about a second it would start again. The latch's RUN keeps it off.
-[part "Q43" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "FAN_TACH" "2" "GND" "3" "TACH_INV"]]
+[part "Q43" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "FAN_TACH" "2" "GND" "3" "TACH_INV"]]
 [r "R896" "10k" "+5V" "TACH_INV"]
 [cfp "C896" "15n C0G 5%" C0603 "TACH_INV" "TACH_AC"]
 [part "D26" "Diode:BAV99" "BAV99, low leakage when hot" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "TACH_DC" "3" "TACH_AC"]]
@@ -727,11 +727,11 @@
 [c "C898" "100n" "+5V" "GND"]
 [r "R901" "1M" "FAN_DEAD" "FAN_CUT"]
 [cfp "C899" "1u 16V" C0603 "FAN_CUT" "GND"]
-[part "Q42" "Transistor_FET:BSS138" "NX3008NBK" "Package_TO_SOT_SMD:SOT-23" #["1" "FAN_CUT" "2" "GND" "3" "SYS_EN"]]
+[part "Q42" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "FAN_CUT" "2" "GND" "3" "SYS_EN"]]
 ;; ESTOP: the torso pulls ESTOP up (+3V3 / 10k on nerv); high = stop. The head holds it low to run: open contact,
-;; unpowered head or a crashed module (GPIO00 low by its pull-down) all read as stop. NX3008NBK (SOT-23, 1=G 2=S 3=D,
-;; 30 V, 400 mA, 2 kV ESD) is spec'd at Vgs=1.8 V (Rds(on) 2.0R typ / 2.8R max @ 10 mA).
-[part "Q800" "Transistor_FET:BSS138" "NX3008NBK ESTOP run" "Package_TO_SOT_SMD:SOT-23" #["1" "ESTOP_RUN_1V8" "2" "GND" "3" "ESTOP_SW"]]
+;; unpowered head or a crashed module (GPIO00 low by its pull-down) all read as stop. FDV301N (SOT-23, 1=G 2=S 3=D,
+;; 25 V, 220 mA) turns on at 0.70-1.06 V, 1.16 V at -20 C (audit), so 1.8 V at the gate is enough.
+[part "Q800" "Transistor_FET:BSS138" "FDV301N ESTOP run" "Package_TO_SOT_SMD:SOT-23" #["1" "ESTOP_RUN_1V8" "2" "ESTOP_LOW" "3" "ESTOP_SW"]]   ;; in series with Q59: both have to say "run"
 [r "R837" "2.2k 1%" "ESTOP" "ESTOP_SW"]   ;; limits current through Q800's body diode if the neck GND opens with 48 V connected
 [r "R836" "100k" "ESTOP_RUN_1V8" "GND"]
 ;; ESTOP toggle detector (SAFETY_LATCH.md): the motion loop toggles ESTOP_TOG; each rising edge restarts U25's pulse and holds "run".
@@ -743,6 +743,53 @@
 [c "C884" "470n 16V X7R 10%" "ESTOP_RCX" "ESTOP_CX"]
 [c "C885" "100n" "+1V8" "GND"]
 [r "R873" "100k" "ESTOP_TOG" "GND"]
+;; Heartbeat chip U37, ST STM32G0B1KB (DS13560). Rules, start test and pins: SAFETY_LATCH.md, tools/heartbeat_rules.rs.
+;; 3.3 V, not 1.8 V: its lowest reset level is 1.60-1.69 V and +1V8 can fall to 1.77 V. On 3.3 V its brown-out reset sits at 2.7-2.9 V.
+;; A blank chip starts its bootloader, which doesn't use PA8, PB8 or PB9: Q59 stays off by R963, ESTOP at stop.
+[part "U37" "MCU_ST_STM32G0:STM32G0B1KBUx" "STM32G0B1KBU6" "Package_DFN_QFN:QFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm"
+  #["4" "+3V3" "5" "GND" "33" "GND" "6" "HB_NRST" "24" "HB_SWDIO" "25" "HB_SWCLK" "2" "HB_CLK" "1" "HB_CTX" "32" "HB_CRX" "29" "HB_STBY"
+    "18" "HB_RUN" "7" "HB_ESTOP" "8" "HB_TOG" "16" "HB_48V" "17" "HB_VMOD" "26" "HB_COUNT" "15" "HB_LATCH" "28" "HB_LED"]]
+[c "C924" "100n" "+3V3" "GND"]
+[cfp "C925" "2.2u 10V X7R" C0603 "+3V3" "GND"]   ;; +3V3 may take 5 uF more at most, see L5. ST's 4.7 uF is covered by the rail
+[c "C926" "100n" "HB_NRST" "GND"]
+[part "TP6" "Connector:TestPoint" "SWDIO" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "HB_SWDIO"]]
+[part "TP7" "Connector:TestPoint" "SWCLK" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "HB_SWCLK"]]
+[part "TP8" "Connector:TestPoint" "NRST" "TestPoint:TestPoint_Pad_D1.5mm" #["1" "HB_NRST"]]
+;; Clock for CAN: the 32-pin chip has no crystal oscillator, and its own clock is +-1 %. Land pattern to be compared with ECS's drawing.
+[part "Y37" "Oscillator:ECS-2520MV-xxx-xx" "ECS-2016MV-240-BN-TR3 24 MHz 50 ppm" "Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_2.0x1.6mm"
+  #["1" "+3V3" "2" "GND" "3" "HB_CLK_S" "4" "+3V3"]]
+[c "C927" "100n" "+3V3" "GND"]
+[r "R964" "33R" "HB_CLK_S" "HB_CLK"]
+;; Second ESTOP switch. HB_RUN high = run. The torso pulls ESTOP up, high = stop.
+[part "Q59" "Transistor_FET:BSS138" "FDV301N" "Package_TO_SOT_SMD:SOT-23" #["1" "HB_RUN" "2" "GND" "3" "ESTOP_LOW"]]
+[r "R963" "100k" "HB_RUN" "GND"]
+;; Reads the ESTOP line itself. D35 and R965 keep 48 V on the wire away from the chip.
+[r "R965" "100k 1%" "ESTOP" "HB_ESTOP"]
+[part "D35" "Diode:BAT54S" "BAT54S" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "+3V3" "3" "HB_ESTOP"]]
+[c "C928" "1n" "HB_ESTOP" "GND"]
+;; 1.8 V signals that change slowly are measured, so they need no level shifter
+[r "R966" "10k" "ESTOP_TOG" "HB_TOG"]
+[r "R967" "10k" "DOCK_OFF" "HB_48V"]   ;; low = 48 V good
+[r "R968" "1M 1%" "VMOD" "HB_VMOD"]
+[r "R969" "200k 1%" "HB_VMOD" "GND"]
+[c "C929" "10n" "HB_VMOD" "GND"]
+;; The control loop's counter, module UART1 transmit (pin 203), and the latch chip's report. Both one way, idle high.
+[part "U38" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 counter 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
+  #["1" "+1V8" "2" "HB_COUNT_1V8" "3" "GND" "4" "HB_COUNT" "5" "+3V3"]]
+[part "U39" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 latch report 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
+  #["1" "+1V8" "2" "LATCH_TX" "3" "GND" "4" "HB_LATCH" "5" "+3V3"]]
+[r "R970" "100k" "+1V8" "HB_COUNT_1V8"]
+[c "C930" "100n" "+1V8" "GND"]
+[c "C931" "100n" "+3V3" "GND"]
+;; Own CAN transceiver on the same neck pair as U801, close to it. No second termination.
+[part "U40" "Interface_CAN_LIN:MCP2562-E-SN" "TCAN1042HGVDR" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+  #["1" "HB_CTX" "4" "HB_CRX" "5" "+3V3" "8" "HB_STBY" "3" "+5V" "2" "GND" "7" "CANH" "6" "CANL"]]
+[r "R971" "10k" "HB_STBY" "GND"]
+[r "R972" "100k" "+3V3" "HB_CTX"]   ;; quiet while the chip is blank or in reset
+[c "C932" "100n" "+5V" "GND"]
+[c "C933" "100n" "+3V3" "GND"]
+[part "D36" "Device:LED" "green, heartbeat" "LED_SMD:LED_0603_1608Metric" #["1" "GND" "2" "HB_LED_A"]]
+[r "R973" "1k" "HB_LED" "HB_LED_A"]
 ;; 100BASE-T1 neck link: hub DN3 -> LAN7801 USB-Ethernet (DS00002123F; Linux lan78xx) -> RGMII 3.3 V ->
 ;; DP83TC812S (SNLS654D) -> MDI -> GH-10 T1_P/T1_N. USB3 pins unused (hub is USB2: falls back to HS, ~100 Mbit/s is
 ;; all T1 carries). No EEPROM: driver default/random MAC (OTP or a 93C66 later if a fixed MAC is wanted).
@@ -966,7 +1013,7 @@
   #["C906" "fan timer's reset at power-up"] #["R926" "same"]
   #["R899" "fan timer, 40.4 to 52.7 s"] #["R900" "same"] #["C897" "same"]
   #["R901" "fan cut's delay and filter"] #["C899" "same"]
-  #["R837" "ESTOP current if the neck GND opens"]
+  #["R837" "ESTOP current if the neck GND opens"] #["R963" "ESTOP at stop without the heartbeat chip"] #["R965" "ESTOP reading"] #["R968" "module supply at the heartbeat chip"] #["R969" "same"] #["Y37" "CAN bit rate and heartbeat times"]
   #["C911" "level of the latch's run signal"] #["R932" "highest frequency that counts as run"] #["C913" "same"] #["R930" "how fast run ends when the wave stops"] #["R933" "same"] #["C912" "same, and that one edge can't start the head"] #["R931" "run input low without a latch chip"]
   #["R836" "ESTOP off when nothing drives it"] #["R873" "same"]
   #["R872" "how long ESTOP stays at run without a toggle"] #["C884" "same"]
@@ -1848,6 +1895,38 @@
 [EcadPlace "C922" -102.00 -289.00 0.0]
 [EcadPlace "R962" -95.00 -289.00 0.0]
 [EcadPlace "C923" -88.00 -289.00 0.0]
+[EcadPlace "U37" -160.00 -300.00 0.0]
+[EcadPlace "Y37" -151.00 -300.00 0.0]
+[EcadPlace "Q59" -142.00 -300.00 0.0]
+[EcadPlace "D35" -133.00 -300.00 0.0]
+[EcadPlace "U38" -124.00 -300.00 0.0]
+[EcadPlace "U39" -115.00 -300.00 0.0]
+[EcadPlace "U40" -106.00 -300.00 0.0]
+[EcadPlace "D36" -97.00 -300.00 0.0]
+[EcadPlace "TP6" -88.00 -300.00 0.0]
+[EcadPlace "TP7" -79.00 -300.00 0.0]
+[EcadPlace "TP8" -70.00 -300.00 0.0]
+[EcadPlace "C924" -61.00 -300.00 0.0]
+[EcadPlace "C925" -160.00 -309.00 0.0]
+[EcadPlace "C926" -151.00 -309.00 0.0]
+[EcadPlace "C927" -142.00 -309.00 0.0]
+[EcadPlace "C928" -133.00 -309.00 0.0]
+[EcadPlace "C929" -124.00 -309.00 0.0]
+[EcadPlace "C930" -115.00 -309.00 0.0]
+[EcadPlace "C931" -106.00 -309.00 0.0]
+[EcadPlace "C932" -97.00 -309.00 0.0]
+[EcadPlace "C933" -88.00 -309.00 0.0]
+[EcadPlace "R963" -79.00 -309.00 0.0]
+[EcadPlace "R964" -70.00 -309.00 0.0]
+[EcadPlace "R965" -61.00 -309.00 0.0]
+[EcadPlace "R966" -160.00 -318.00 0.0]
+[EcadPlace "R967" -151.00 -318.00 0.0]
+[EcadPlace "R968" -142.00 -318.00 0.0]
+[EcadPlace "R969" -133.00 -318.00 0.0]
+[EcadPlace "R970" -124.00 -318.00 0.0]
+[EcadPlace "R971" -115.00 -318.00 0.0]
+[EcadPlace "R972" -106.00 -318.00 0.0]
+[EcadPlace "R973" -97.00 -318.00 0.0]
 [EcadPlace "R932" -160.00 -252.00 0.0]
 [EcadPlace "C913" -154.00 -252.00 0.0]
 [EcadPlace "R933" -148.00 -252.00 0.0]

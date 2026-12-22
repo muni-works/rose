@@ -57,3 +57,8 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 39 | `TEMP_OK` with `TEMP_3V` between 1.1 and 2 V | low; TI only gives 50 µA at 1.1 V, `R893` asks for 0.23 mA | head stays off |
 | 40 | `TH2` shorted and hot (over 80 °C) at a reset, configured chip | program runs, head off | reason reported at the next start |
 | 41 | Weak pack, 0.5 Ω in series, start at 10.8 V | no drop-out | starts, or one try and off |
+| 42 | Heartbeat chip: blank, missing, in reset, clock stopped, program stuck | ESTOP at stop, bus quiet | within 20 ms of the fault |
+| 43 | `Q800` and `Q59` bridged one at a time | found by the start test | never "run" for over 100 ms at nerv |
+| 44 | Bus shorted, and the module's transmitter held low | silence, ESTOP at stop; the second frees itself in 3.8 ms | counted and reported afterwards |
+| 45 | Heartbeat spacing at nerv with the module sending at full allowed load | 10 ms, up to 0.3 ms late | never over 12 ms |
+| 46 | Control loop halted under full load | stop 50 ms after the last counter | under 60 ms at nerv |
