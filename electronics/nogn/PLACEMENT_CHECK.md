@@ -121,6 +121,15 @@ Agreed with the coordinator on 2026-12-22. The circuits and their pin checks com
 - **The SSD can't just move down:** socket and card are about 39 mm long, the fins leave 31. **Turned by 90° it just fits by its outline,** about x 9.5 to 48.5, y 15 to 41, beside the USB-C socket `J11`. The Wi-Fi card then moves 1 to 2 mm towards x 85, and the fan plug `J30` has to go elsewhere. Not placed or routed yet. Fallback, asked of skul: a gap in the fin at x 7 to 34.
 - `J12` is gone, see `MODULE_FIT.md`. The pack leads leave over x 85, at y 6 to 28.
 
+**Plug openings (audit, 2026-12-22, read at `19d277eb`). To fix in the new placement, the audit looks again afterwards:**
+
+- **`J30`, fan:** can't be plugged in today. It opens into the board, about 1 mm from the SSD card. It needs another place or direction.
+- **`J11`, USB-C:** 1.0 mm behind the edge, so the plug hits the board. **Its front has to be flush with x 0.** The audit would also accept it sticking out, skul's lower edge doesn't.
+- **`J21`, speakers:** `R50` and `R51` stand 1.6 mm in front of the opening. Keep the way for plug and wires free.
+- **`J14`:** the wires need the whole way to the x 85 edge free. `J60` and `J14` aren't placed yet.
+- `J20` is fine. `J800` too, but it leaves the board.
+- **Under the two M.2 cards:** compare every part's height with the gap under the card. Today `U13`, `Q18`, `L813`, `Q1` and `Q2` lie under the SSD, `U30` and `U20` under the Wi-Fi card, among others. The sockets are chosen (4.2 mm types), the gap itself has to come from TE's drawing.
+
 **48 V switch FET:** at least 12 mm from `Q1`'s edge, better 15 mm, to keep it under 100 °C. Temperature test point beside it. See `MODULE_FIT.md`.
 
 **For the fab drawing:** the nine 0.2 mm vias under `U24` sit under solder paste, so they must be filled, plugged or tented (TI). The same for the nine 0.33 mm vias under `U850` (Microchip): the paste openings miss them, but melted solder can still run in. `H1` and `H2` take 5.5 mm heads, no washers.
