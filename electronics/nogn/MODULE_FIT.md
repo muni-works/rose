@@ -197,6 +197,7 @@ No. 18 parts under the module are still over 1.6 mm, including `L1` and `L3`. Th
   **Data line:** if the pack's GND contact opens, the head's ground rises by up to the pack voltage. `R929`, 1 kΩ, and `D33` keep that current, about 13 mA, away from the module. hart adds 1 kΩ in the pack too.
   **Contact getting worse (hart, provisional):** each load step gives the resistance of the whole path. Minus the three cells, about 27 mΩ should be left. Kept per pack; at +10 mΩ warn and lower the load, at +20 mΩ stop using the pack, and an upper limit for the first reading. Needs a measuring chip, not drawn.
   **The pro's pack is limited to 5 A too** (hart), so its 34 W mode can't run on a low pack.
+  **Link (agreed with hart 2026-12-22):** serial, 9600 baud, 8N1, idle high, one way from pack to head. One 27-byte frame every 250 ms, the first within 1 s of a wake. "Reply" below means a valid frame. The head never sends.
   1. The 10-way's "plugged in" contact is low (tied to GND in the lead, pulled up on the board). Then the wake current is allowed: 1 kΩ from the 12 to 20 V charge supply, 20 mA at most. 5 V isn't enough through 1 kΩ, so there is no charging from 5 V.
   2. **A valid HDQ reply: full charge within 0.5 s.** An empty pack goes dark after 10 s otherwise.
   3. No reply within 2 s: off, a 10 kΩ bleed takes the line under 0.5 V for 0.6 s, and the next try starts.

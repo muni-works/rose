@@ -116,8 +116,8 @@ fn main() {
     ok("two fan stops in a row: report mode", w.on && w.report);
     println!("\n## Two sensors: comparator stuck at \"cool\"");
     let hot = |f: &dyn Fn(&mut World)| { let mut w = World::new(); f(&mut w); w.v48 = true; w.run(10.0); let a = w.on; for _ in 0..800 { w.temp = (w.temp + 0.005).min(75.0); w.run(0.05); } for _ in 0..600 { w.temp += 0.05; w.run(0.5); } (a, w.hottest, w.on) };
-    let (a, h, on) = hot(&|w| w.cut_stuck = true); println!("     hottest while on: {:.1} C", h); ok("comparator stuck: the chip stops the head by 65 C", a && !on && h < 65.1);
-    let (a, h, on) = hot(&|w| { w.cut_stuck = true; w.off2 = -10.0 }); ok("the same with TH2 at a spot 10 C cooler: still by 65 C, from TH1", a && !on && h < 65.1);
+    let (a, h, on) = hot(&|w| w.cut_stuck = true); println!("     hottest while on: {:.1} C", h); ok("comparator stuck: the chip stops the head by 66 C", a && !on && h < 66.1);
+    let (a, h, on) = hot(&|w| { w.cut_stuck = true; w.off2 = -10.0 }); ok("the same with TH2 at a spot 10 C cooler: still by 66 C, from TH1", a && !on && h < 66.1);
     let (a, h, on) = hot(&|w| w.off2 = -14.0); ok("comparator good: cuts first, at 60 C", a && !on && h < 60.1);
     ok("sensors 20 C apart, or TH2 open: no start", !hot(&|w| w.off2 = -20.0).0 && !hot(&|w| w.open2 = true).0);
     let mut w = World::new(); w.v48 = true; w.run(10.0); w.off2 = 20.0; w.run(20.0); let a = w.on; w.run(15.0); ok("20 C apart while running: off after 30 s", a && !w.on && w.chip.as_ref().unwrap().why == Why::Sensor);
@@ -135,7 +135,7 @@ fn main() {
     for k in 0..9 { for v in [false, true] { for at in [0.0, 25.0, 200.0, 400.0, 700.0] { for cs in [false, true] { let w = long(Some((k, v)), at, cs);
         worst_f = worst_f.max(w.longest); worst_t = worst_t.max(if cs { 0.0 } else { w.hottest });
         if w.wrong > 0 { bad.push(format!("{} = {} from {} s{}: {} start without a supply coming back", NAMES[k], v as u8, at, if cs { ", comparator stuck" } else { "" }, w.wrong)) }
-        if cs && w.hottest > 65.7 { bad.push(format!("{} = {} from {} s, comparator stuck too: {:.0} C", NAMES[k], v as u8, at, w.hottest)) } } } } }
+        if cs && w.hottest > 66.7 { bad.push(format!("{} = {} from {} s, comparator stuck too: {:.0} C", NAMES[k], v as u8, at, w.hottest)) } } } } }
     for b in &bad { println!("     {}", b) }
     println!("     hottest {:.1} C, longest without a fan {:.0} s", worst_t, worst_f);
     ok("one input stuck: never on over 60.1 C, never over 50 s without a fan", worst_t < 60.6 && worst_f < 50.0);
@@ -147,6 +147,10 @@ fn main() {
     let mut w = rep(None); w.want_off = true; w.run(10.0); w.want_off = false; w.run(600.0); ok("shut down from report mode: stays off", !w.on);
     let mut w = rep(None); w.fan_ok = false; w.run(40.0); let a = w.on; w.run(6.0); ok("LIMIT: with a dead fan it has 45 s to report", a && !w.on);
     let mut w = rep(None); w.want_off = true; w.run(10.0); w.want_off = false; w.run(1.0); w.v48 = false; w.run(5.0); w.v48 = true; w.run(5.0); ok("nothing the module does leaves report mode", w.on && w.report);
+
+    println!("\n## Levels");
+    ok("SYS_PU: leakage of 1 V is fine, a FET shorted through 10k is found", !has_voltage(1000, 12_000) && has_voltage(12_000 * 122 / 132, 12_000));
+    ok("weak pack drops out while starting: empty, not a hardware cut", is_low(9_700, false, true) && !is_low(9_700, false, false) && !is_low(9_700, true, true));
 
     println!("\n## Resets and memory");
     let run = In { v48: true, vsys: true, sdreq_n: true, ..In::default() };

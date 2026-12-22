@@ -50,6 +50,10 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 32 | `U23`: start and stop voltage, cold and hot; pack's rebound without load after an empty stop | 10.3 V, 7.15 V; rebound 0.85 V warm, up to 2 V cold | no repeated starts |
 | 33 | Dips of the latch chip's supply, 1 ms to 60 s, while on and while latched off | the reset table | never starts from a latched state |
 | 34 | `TH1` against `TH2`: start, full load, fan blocked, hot restart | not known | never over 10 °C apart in normal use; then set the limits |
-| 35 | `U28` output lifted ("cool" for good), slow heating | off at 64 to 65 °C, "sensor fault" | under 67 °C |
+| 35 | `U28` output lifted ("cool" for good), slow heating | off at 61.4 to 68.8 °C, "sensor fault" | under 69 °C |
 | 36 | `RUN_OK` at 60 °C with the wave at 320 and 640 Hz | 1.5 to 1.85 V | over 1.4 V |
 | 37 | Pack plugged in while switched on | pack trips, depends on hart's new limit | no damage; pack starts by its precharge or button |
+| 38 | "Pack present" forced high while latched off (known limit) | one start | one start, then heat and fan cuts still work |
+| 39 | `TEMP_OK` with `TEMP_3V` between 1.1 and 2 V | low; TI only gives 50 µA at 1.1 V, `R893` asks for 0.23 mA | head stays off |
+| 40 | `TH2` shorted and hot (over 80 °C) at a reset, configured chip | program runs, head off | reason reported at the next start |
+| 41 | Weak pack, 0.5 Ω in series, start at 10.8 V | no drop-out | starts, or one try and off |

@@ -69,8 +69,8 @@ impl Chip {
 
 /// Two sensors, in 0.1 C. TH1 is also the comparator's (cut at 58.7 to 61.5 C), TH2 is this chip's own. None = open, shorted or no supply.
 /// The limits and the difference are starting points until the bench has compared both places.
-pub const T1_MAX: i16 = 640; // over the comparator's highest limit: it should have cut by now
-pub const T2_MAX: i16 = 650;
+pub const T1_MAX: i16 = 650; // at least 1.9 C over the comparator at every tolerance: it should have cut by now
+pub const T2_MAX: i16 = 660;
 pub const T1_AFTER_CUT: i16 = 570; // supply gone and this warm = the comparator cut
 pub const T1_OK: i16 = 470; // under the comparator's lowest release
 pub const T2_OK: i16 = 550;
@@ -88,6 +88,14 @@ impl Heat {
         (self.hot, self.late >= 1000 || self.apart >= 30_000 || (!powered && self.apart > 0))
     }
 }
+
+/// SYS_PU counts as "has voltage" over a quarter of VSYS_OR. Under that it's leakage: SYS_EN then stays under 0.6 V.
+/// Read at the end of a step, never in the first 0.1 ms after a change.
+pub fn has_voltage(sys_pu_mv: u32, vsys_mv: u32) -> bool { sys_pu_mv * 4 > vsys_mv }
+
+/// Empty pack: VSYS_OR under 7.3 V, or the module's supply just gone with VSYS_OR under 10.7 V and no 48 V (U23 let go).
+/// The second case stops a weak pack after one try, and doesn't count as a hardware cut.
+pub fn is_low(vsys_mv: u32, v48: bool, just_lost: bool) -> bool { !v48 && (vsys_mv < 7_300 || (just_lost && vsys_mv < 10_700)) }
 
 /// Outputs. `wave` allows RUN_WAVE to toggle: one step per complete pass of the main loop, never a timer, DMA or interrupt.
 /// `en2` drives LATCH_EN2. `hot1` and `hot2` make one switch at a time read "hot".

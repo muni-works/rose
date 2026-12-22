@@ -51,7 +51,7 @@
     "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
     "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_TOG" "205" "LATCH_TX" "233" "SHUTDOWN_REQ"
     "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "127" "DOCK_OFF" "128" "PD_IRQ"
-    "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "130" "CHG_TOG" "228" "CHG_ON_1V8" "230" "CHG_PG_1V8"
+    "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "101" "HDQ_1V8" "130" "CHG_TOG" "228" "CHG_ON_1V8" "230" "CHG_PG_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
     "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "118" "CAM_FSYNC_1V8" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8"]]
 [r "R1" "100k" "POWER_EN" "GND"]
@@ -131,8 +131,8 @@
 
 ;; ======================================================================= rails from VSYS_OR (9-12.6 V)
 ;; Hold-off for the head pack's precharge (hart: at least 1 s, under 4 mA until then). TPS3760A015 (SBVS420A): UV,
-;; open drain, 0.8 V sense, 5 % hysteresis. R852/R853: R938 from +5V widens the gap (coordinator): starts at 10.3 V or more, stops under 7.15 V once +5V is up (9.8 V before that).
-;; Tolerance about 3 %. The gap has to cover an empty pack's rebound without load; the numbers are still to be agreed with hart.
+;; open drain, 0.8 V sense, 5 % hysteresis. R852/R853: R938 from +5V widens the gap (coordinator): starts at 10.3 V (9.9-10.7), stops at 7.15 V (6.85-7.45) once +5V is up, 9.8 V before that. Never feed +5V from outside with the head off: start level falls to 7.6 V.
+;; Agreed with hart. A cold pack can rebound past it; hart's pack then has to stay off by itself (PR #124).
 ;; Delay (Eq 1-3): 2.8 s typ; min 1.17 x 877k x 1.68 uF = 1.7 s with C850 10 % low and X7R at -15 %; max 3.9 s.
 ;; C850 needs about 5 % of the delay (0.15-0.2 s) with the rail down to discharge, or the next delay is short.
 [part "U23" "nxhat:TPS3760" "TPS3760A015DYYR" "nxhat:Texas_DYY0014A_SOT-23-THIN-14_4.2x2mm_P0.5mm"
@@ -356,7 +356,8 @@
 ;; If the pack's GND contact opens, the head's ground rises by up to the pack voltage and HDQ becomes the way back. R929 limits that to about 13 mA, D33 carries it.
 [part "R929" "Device:R" "1k 1% 0.25W" "Resistor_SMD:R_1206_3216Metric" #["1" "PACK_HDQ" "2" "HDQ_3V3"]]
 [part "D33" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "HDQ_3V3" "2" "GND"]]
-[r "R797" "33k" "HDQ_1V8" "+1V8"]   ;; with 1 k here and 1 k in the pack (hart) a low reaches 0.28 V; with 10 k pull-ups it was 0.73 V, too high for 1.8 V
+[r "R797" "33k" "HDQ_1V8" "+1V8"]   ;; agreed with hart: serial 9600 baud 8N1, pack to head only, into UART0_RXD (pin 101). Pin 211 stays an input
+;;   ;; with 1 k here and 1 k in the pack (hart) a low reaches 0.28 V; with 10 k pull-ups it was 0.73 V, too high for 1.8 V
 [part "D17" "Device:D_Zener" "SMBJ15A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMB" #["1" "VBAT" "2" "GND"]]
 ;; pack VBAT -> VSYS_OR ideal diode
 [part "U15" "Power_Management:LM74700" "LM74700QDBVRQ1 pack->VSYS" "Package_TO_SOT_SMD:SOT-23-6"
@@ -663,8 +664,9 @@
 ;; Programming only through TP1 to TP5. The module gets one line, PA0 to its UART1 receive: it can listen, not send.
 [part "U36" "nxhat:MSPM0L1306DGS20" "MSPM0L1306SDGS20R" "Package_SO:Texas_DGS0020A_TSSOP-20_3x5.1mm_P0.5mm"
   #["1" "L_VBAT" "2" "L_V48" "3" "L_VCORE" "4" "LATCH_TX" "5" "L_NRST" "6" "LATCH_3V" "7" "GND" "8" "TEST_HOT1" "9" "L_FAN" "10" "RUN_WAVE" "11" "LATCH_EN2"
-    "12" "L_VSYS" "13" "L_SYSPU" "14" "L_TS2" "15" "L_SWDIO" "16" "L_SWCLK" "17" "L_TS1" "18" "TEST_HOT2" "19" "L_SDREQ" "20" "L_VMOD"]]
+    "12" "L_VSYS" "13" "L_VMOD" "14" "L_TS2" "15" "L_SWDIO" "16" "L_SWCLK" "17" "L_TS1" "18" "TEST_HOT2" "19" "L_SDREQ" "20" "L_SYSPU"]]
 [c "C914" "100n" "LATCH_3V" "GND"]
+[cfp "C923" "10u 10V X7R" C0805 "LATCH_3V" "GND"]   ;; within a few mm of U36 with C914 and C915; C890 may sit further away
 [c "C915" "470n 16V X7R" "L_VCORE" "GND"]
 [r "R934" "47k" "LATCH_3V" "L_NRST"]
 [c "C916" "10n" "L_NRST" "GND"]
@@ -685,12 +687,13 @@
 [r "R948" "200k 1%" "L_VSYS" "GND"]
 [c "C919" "10n" "L_VSYS" "GND"]
 [r "R949" "1M 1%" "VMOD" "L_VMOD"]
-[r "R950" "200k 1%" "L_VMOD" "GND"]
+[r "R950" "430k 1%" "L_VMOD" "GND"]   ;; digital input: high for sure over 7.2 V, low under 2.8 V. At 12.6 V the pin clamps, under 10 uA
 [c "C920" "10n" "L_VMOD" "GND"]
 [r "R951" "1M 1%" "SYS_PU" "L_SYSPU"]   ;; start test of Q40 and Q54. No capacitor: it has to be read within 1 ms
-[r "R952" "300k 1%" "L_SYSPU" "GND"]   ;; digital input: over 9.4 V reads high for sure, and a start needs 10 V
+[r "R952" "200k 1%" "L_SYSPU" "GND"]   ;; measured, so leakage and a half-shorted FET can be told apart: fault over a quarter of VSYS_OR (audit)
 [r "R953" "1M 1%" "SHUTDOWN_REQ" "L_SDREQ"]   ;; pulled up to VMOD inside the module, low = request. Counts only while VMOD is good
 [r "R954" "200k 1%" "L_SDREQ" "GND"]
+[r "R962" "100k DNP" "VMOD" "SHUTDOWN_REQ"]   ;; only if the module turns out to have no pull-up of its own (NVIDIA DG-10931-001 says it has)
 [r "R955" "1M" "TSENS" "L_TS1"]   ;; TH1 as U36 sees it. 1M: a wrongly driven pin moves the cut by under 1 C
 [c "C922" "10n" "L_TS1" "GND"]
 [r "R956" "100k 1%" "FAN_DEAD" "L_FAN"]
@@ -1843,6 +1846,8 @@
 [EcadPlace "TH2" -116.00 -289.00 0.0]
 [EcadPlace "C921" -109.00 -289.00 0.0]
 [EcadPlace "C922" -102.00 -289.00 0.0]
+[EcadPlace "R962" -95.00 -289.00 0.0]
+[EcadPlace "C923" -88.00 -289.00 0.0]
 [EcadPlace "R932" -160.00 -252.00 0.0]
 [EcadPlace "C913" -154.00 -252.00 0.0]
 [EcadPlace "R933" -148.00 -252.00 0.0]

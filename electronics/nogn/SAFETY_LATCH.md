@@ -104,15 +104,42 @@ The microcontrollers on our other boards don't fit: STM32H723 has CAN but measur
 
 | Rule | Limit | Result |
 |---|---|---|
-| `TH2` hot | 65 °C, about ±1 °C for the supply difference | off, latched |
-| `TH1` hot and the module still on for 1 s | 64 °C, about ±2 °C for the pin's leakage. The comparator should have cut by 61.5 °C | off, latched, "sensor fault" |
+| `TH2` hot | 66 °C (64.2 to 67.9) | off, latched |
+| `TH1` hot and the module still on for 1 s | 65 °C (61.4 to 68.8). The comparator should have cut by 61.5 °C | off, latched, "sensor fault" |
 | the two differ | over 15 °C for 30 s while running, at once before a start | off or no start, "sensor fault" |
 | either open or shorted | | off |
 | start again | `TH1` under 47 °C and `TH2` under 55 °C | with the usual supply rule |
 
-**No pin was free, so:** `TH2` shares the bootloader pin, whose pull-down is now the sensor's lower resistor. The chip no longer reads `TEMP_OK`. It sees a comparator cut when the module's supply goes, and calls it heat if `TH1` is over 57 °C. **All 20 pins are now used.** Over about 80 °C at `TH2` a reset could start the bootloader, which also means off.
+**No pin was free, so:** `TH2` shares the bootloader pin, whose pull-down is now the sensor's lower resistor. The chip no longer reads `TEMP_OK`. It sees a comparator cut when the module's supply goes, and calls it heat if `TH1` is over 57 °C. **All 20 pins are now used.**
 
-In the model, with the comparator stuck at "cool", the head goes off at 64 to 65 °C, also with `TH2` 10 °C cooler than `TH1`.
+**The bootloader is switched off in the chip's configuration:** `BOOTCFG2.BSLMODE` and `BOOTCFG1.BSL_PIN_INVOKE` both to "disabled" (SLAU847F). TI: it then "cannot be entered through any invocation mechanism". So a hot or shorted `TH2` at reset can't trap the chip there: the program runs, keeps the head off, and gives the reason at the next start. Without that setting, a pin over 80 °C, or a shorted `TH2`, could.
+
+- **A blank chip** has TI's default, bootloader on. It waits there with the head off. `TP1` and `TP2` still program it.
+- **No bootloader activity can look like the wave:** its pins are PA0, PA1, PA22, PA23, and `RUN_WAVE` and `LATCH_EN2` are on others, held low.
+- **A damaged configuration** means the program never starts: off, with no reason visible. A wrong one can lock the chip for good, so program and read back one chip first.
+
+In the model, with the comparator stuck at "cool", the head goes off at 65 to 66 °C, also with `TH2` 10 °C cooler than `TH1`.
+
+**Order at the extremes [C].** Thermistor 1 % in resistance and 1 % in B, resistors, comparator offset, 50 nA of pin leakage, and 2 % between the chip's supply and the sensors' (after a fixed correction in the program: the two diodes carry different currents, about 0.14 V apart).
+
+| | Lowest | Highest |
+|---|---|---|
+| Comparator, new sum with `R889` doubled | 57.9 °C | 60.9 °C (61.5 in the earlier sum) |
+| Chip on `TH1` | 61.4 °C | 68.8 °C |
+| Chip on `TH2` | 64.2 °C | 67.9 °C |
+
+Both chip and comparator read the same `TH1`, so its own error cancels: the chip acts at least 1.9 °C after the comparator. Curves in 1/1000 of `TEMP_3V`, lowest to highest:
+
+| °C | `TSENS` (`TH1`) | `L_TS2` (`TH2`) |
+|---|---|---|
+| 25 | 749 to 753 | 44 to 46 |
+| 47 | 526 to 536 | 108 to 114 |
+| 55 | 444 to 456 | 143 to 152 |
+| 60 | 396 to 409 | 169 to 179 |
+| 65 | 352 to 365 | 197 to 208 |
+| 70 | 311 to 324 | 227 to 241 |
+
+**Not shown yet:** that everything on the board and the module is still inside its limit when a sensor reads 61.5 or 68.8 °C. Hot parts run warmer than the sensors. That needs bench rows 25 and 34, and NVIDIA's module sheet.
 
 ## Fan supply
 
@@ -150,7 +177,7 @@ It runs from +5V and is reset by `C906` at power-up, so it starts from zero when
 
 ## The rules as a runnable test
 
-**Every input is also tested stuck high and low, from five different moments, over one long sequence** (starts, clean stop, heat, dead fan, empty pack), with the comparator good and stuck. Never over 60 °C with the comparator good, never over 50 s without a fan. **One case is left:** if "pack present" jumps to high and stays there while the head is latched off, the head starts once by itself. Heat and fan protection still work then.
+**Every input is also tested stuck high and low, from five different moments, over one long sequence** (starts, clean stop, heat, dead fan, empty pack), with the comparator good and stuck. Never over 60 °C with the comparator good, never over 50 s without a fan. **One case is left:** if "pack present" jumps to high and stays there while the head is latched off, the head starts once by itself. Heat and fan protection still work then. Accepted by the coordinator, bench row 38.
 
 `tools/latch_model.rs` holds the rules, prints the full truth table and tests them. The rules themselves are in `tools/latch_rules.rs`, which the chip's program has to use unchanged. All checks pass. **It tests the rules, not the chip:** pins, clocks, watchdog and brown-out need the bench.
 
@@ -218,15 +245,16 @@ From the makers' sheets, with `C890` at 70 µF real (estimate) from 2.8 V, witho
 
 ### The chip as drawn
 
-`U36`, MSPM0L1306SDGS20R. Pin check still to come.
+`U36`, MSPM0L1306SDGS20R. **Checked by the audit at 6eebab50:** pins, land pattern and supply parts, from TI's sheet. The pins changed since (13, 14, 17, 20) need a reread.
 
 | Pin | Net | Use | Held without a program by |
 |---|---|---|---|
 | 10 PA6 | `RUN_WAVE` | the wave | `R931` low: off |
 | 11 PA11 | `LATCH_EN2` | second switch | `R941` low: off |
 | 8 PA2, 18 PA23 | `TEST_HOT1`, `TEST_HOT2` | make one switch read "hot" | `R958`, `R959` low. High only means off |
-| 2 PA27, 1 PA26, 12 PA16, 20 PA25 | 48 V, pack, `VSYS_OR`, module supply | measured | dividers |
-| 13 PA17 | `SYS_PU` | start test | divider |
+| 2 PA27, 1 PA26, 12 PA16 | 48 V, pack, `VSYS_OR` | measured | dividers |
+| 20 PA25 | `SYS_PU` | start test, measured | divider |
+| 13 PA17 | module supply | yes or no | divider |
 | 17 PA22 | `TSENS` | `TH1` | 1 MΩ in series |
 | 19 PA24 | `SHUTDOWN_REQ*` | low = request, only while the module's supply is good | divider |
 | 9 PA4 | `FAN_DEAD` | read | divider |
@@ -257,7 +285,7 @@ From the makers' sheets, with `C890` at 70 µF real (estimate) from 2.8 V, witho
 
 `Q40` and `Q54` both have to be on. Each has its own gate resistors, its own driver on `TEMP_OK` (`Q41`, `Q55`) and its own chip signal (`Q52` needs the wave, `Q56` a steady high). They carry only the enable signal, about 0.1 mA. **The head's current doesn't pass through them, so they add no voltage drop or heat.**
 
-The chip looks at `SYS_PU` while exactly one thing holds it off. Any voltage means that part doesn't open, and the head doesn't start:
+The chip measures `SYS_PU` while exactly one thing holds it off. Over a quarter of `VSYS_OR` (audit; less can be leakage when hot) means that part doesn't open, and the head doesn't start:
 
 | Step | Time | Finds stuck |
 |---|---|---|
@@ -301,7 +329,7 @@ The chip looks at `SYS_PU` while exactly one thing holds it off. Any voltage mea
 
 - A stopped fan: the fan timer cuts by itself, but without the latch the head starts again after about a second, for another 43 s, over and over. The temperature cut limits the heat.
 - A clean shutdown: the module is off, but 5 V and 3.3 V stay on until the pack is empty.
-- An empty pack: `U23` needs 10.3 V to start and stops at 7.15 V. A cold pack can recover to about 11 V, so voltage alone isn't enough. **hart is changing the pack:** after an empty cut without a charger it switches itself off within 1 s, and only its button or a charger brings it back. Not merged yet. Then the latch's "pack came back" always means a person or a charger, with no counting and no drain.
+- An empty pack: `U23` needs 10.3 V to start (9.9 to 10.7) and stops at 7.15 V (6.85 to 7.45). Until +5V is up, about 3 ms, the gap is only 0.5 V; the module's supply rises over 27 ms, so little is drawn by then. A weak pack that still drops out counts as empty, not as a hardware cut, and gets one try. A cold pack can recover to about 11 V, so voltage alone isn't enough. **hart is changing the pack:** after an empty cut without a charger it switches itself off within 1 s, and only its button or a charger brings it back. Draft PR #124, not merged, so **waits on hart**. Then the latch's "pack came back" always means a person or a charger, with no counting and no drain.
 - The second hardware cut in a row: no report mode.
 
 None of these can overheat the head as long as the temperature cut works.
