@@ -1,12 +1,74 @@
-# nerv Rev A2 — Fabrication & Assembly Package
+# nerv Rev A3 — Fabrication & Assembly Package
 
 Generated from `electronics/nerv/nerv.loon`, `electronics/nerv/nerv.kicad_sch`, and `electronics/nerv/place/nerv_card_fin.kicad_pcb` using `vcad` (pure Rust routing & copper-pour engine) + KiCad 9.0.3 (`kicad/kicad:9.0.3`) and verified end-to-end with `ngspice-39`.
 
 > **DO NOT UPLOAD, QUOTE, OR ORDER WITHOUT CAM'S EXPLICIT GO.**
 
+
 ---
 
-## Verification & Pre-Fab Audit Status — 0 Engineering Holds
+## BLOCKER: high-current copper (found 2026-12-22, present in rev A2 too)
+
+**Do not order this board.** Several high-current nets are joined only by ~0.11 mm signal tracks. KiCad DRC passes because each net *is* connected; it does not check ampacity. The 30 A pack input from `F1` to `Q1` runs through a single 0.11 mm track on `B.Cu`.
+
+DC solve on the final copper (0.05 mm grid, 1 oz outer / 0.5 oz inner, 20 µm via plating, 20 °C). It slightly understates the resistance of the thinnest tracks.
+
+| Path | Current | A2 | A3 | A3 loss at that current |
+|---|---|---|---|---|
+| `P1_SH` RS11 → Q11 | 10 A | 62.5 mΩ | 79.9 mΩ | 8.0 W |
+| `P1_SRC` Q11 → Q21 | 10 A | 44.7 mΩ | 49.1 mΩ | 4.9 W |
+| `P1_OUT` Q21 → J11 | 10 A | 23.2 mΩ | 23.2 mΩ | 2.3 W |
+| `P2_SH` RS12 → Q12 | 10 A | 0.3 mΩ | 0.3 mΩ | 0.0 W |
+| `P2_SRC` Q12 → Q22 | 10 A | 20.6 mΩ | 20.2 mΩ | 2.0 W |
+| `P2_OUT` Q22 → J12 | 10 A | 1.1 mΩ | 1.1 mΩ | 0.1 W |
+| `P3_SH` RS13 → Q13 | 10 A | 162.6 mΩ | 198.8 mΩ | 19.9 W |
+| `P3_SRC` Q13 → Q23 | 10 A | 315.0 mΩ | 162.2 mΩ | 16.2 W |
+| `P3_OUT` Q23 → J13 | 10 A | 182.2 mΩ | 10.8 mΩ | 1.1 W |
+| `P4_SH` RS14 → Q14 | 10 A | 69.1 mΩ | 69.1 mΩ | 6.9 W |
+| `P4_SRC` Q14 → Q24 | 10 A | 71.7 mΩ | 54.3 mΩ | 5.4 W |
+| `P4_OUT` Q24 → J14 | 10 A | 5.5 mΩ | 3.4 mΩ | 0.3 W |
+| `P5_SH` RS15 → Q15 | 10 A | 21.8 mΩ | 9.4 mΩ | 0.9 W |
+| `P5_SRC` Q15 → Q25 | 10 A | 46.8 mΩ | 58.8 mΩ | 5.9 W |
+| `P5_OUT` Q25 → J15 | 10 A | 5.3 mΩ | 17.3 mΩ | 1.7 W |
+| `VIN_RAW` J1 → F1 | 30 A | 3.6 mΩ | 3.6 mΩ | 3.2 W |
+| `VIN_F` F1 → Q1 | 30 A | 299.7 mΩ | 299.7 mΩ | 269.8 W |
+| `VIN` Q1 → RS1 | 30 A | 71.4 mΩ | 71.5 mΩ | 64.3 W |
+| `VIN_S` RS1 → Q3 | 30 A | 6.1 mΩ | 4.0 mΩ | 3.6 W |
+| `VIN_S` RS1 → Q2 (in parallel with Q3) | – | 153.7 mΩ | 197.1 mΩ | Q2 barely shares current |
+| `VBUS48` Q3 → RS11 | 10 A | 9.4 mΩ | 9.4 mΩ | 0.9 W |
+| `VBUS48` Q3 → RS12 | 10 A | 8.5 mΩ | 8.4 mΩ | 0.8 W |
+| `VBUS48` Q3 → RS13 | 10 A | 4.5 mΩ | 4.6 mΩ | 0.5 W |
+| `VBUS48` Q3 → RS14 | 10 A | 23.9 mΩ | 23.7 mΩ | 2.4 W |
+| `VBUS48` Q3 → RS15 | 10 A | 7.2 mΩ | 7.1 mΩ | 0.7 W |
+
+The power nets need a placement/pour pass before any order. Rev A3 did not attempt that; it only made `P3_OUT` a continuous pour. The `P3_OUT`/`P4_OUT` ampacity note further down is superseded by this table.
+
+---
+
+## Rev A2 -> Rev A3 changelog (JLC-stock build)
+
+- **CAN:** `U18–U20` MCP251863 → `MCP2518FDT-E/QBB` + external `TCAN1044AVDRBRQ1` (`U29–U31`, `C91–C93`). Same controller register map. The SSOP-28 MCP251863 has 0–3 pcs at JLC against 75 needed for 25 boards.
+- **Input shunt:** `RS1` → 1 mΩ `WSK25121L000FEA`, with `R3`/`R4`/`R5` and the INA228 calibration re-derived (`VALUES.md`). The 50 A / 0.5 s pulse is **not verified** against the datasheet.
+- **BOM fix:** `TPS48111QDGXRQ1` (not orderable) → `TPS48111LQDGXRQ1`.
+- **Stock swaps:** `C3, C7, C88, C300–C700, J3, J15, R10, R24, U21, Y4–Y6`. See `nerv_bom_jlcpcb.csv`.
+- **Flagged, no true in-stock drop-in:** `Q4/Q11–Q15/Q21–Q25`, `RS15`, `U3`, `J5`, `J7`. The BOM keeps the original MPN on these lines.
+- **Layout:** all CAN/SPI nets of `U18–U20` re-routed. Pours are now a genuine KiCad refill; on a refill the A2 board shows 14 starved thermals and 4 unconnected items, including `Q23` → `J13`.
+
+### Rev A3 checks
+
+- ERC 0 errors (4 benign warnings). DRC 0 errors, 0 unconnected.
+- Schematic ↔ PCB: 0 net mismatches over 1,172 pads. BOM ↔ CPL: 307/307 parts, 99 lines.
+- **Not re-run:** the ngspice suites below are rev A2 results.
+
+### Facts that live only downstream of `nerv.loon`
+
+- All final copper: tracks, vias, pour fills and per-pad solid zone connections (`place/nerv_card_fin.kicad_pcb`).
+- LCSC numbers, manufacturers and alternates (`fab/*.csv`). MPNs for `C3`, `C88`, `C300–C700`, `R24`, `Y4–Y6` are also only there.
+- Board stackup and DRC rules (`place/`), and the silkscreen art footprints.
+
+---
+
+## Rev A2 verification record (historical)
 
 - **KiCad 9.0.3 ERC (`electronics/nerv/erc.rpt`):** `0 errors` (`19` benign library/power-flag warnings).
 - **KiCad 9.0.3 DRC (`electronics/nerv/place/drc_card_fin.rpt`):** **`0 DRC violations`**, **`0 unconnected pads`**, **`0 footprint errors`**.
@@ -75,7 +137,7 @@ Rev A2 routing and copper pours were executed in pure Rust using `vcad_ecad_pcb:
 
 ## Assembly & Sourcing Summary
 
-- **Total placed components:** **301** across **98 unique populated MPN lines** (100% schematic-to-PCB and BOM-to-POS parity verified).
+- **Total placed components:** **307** across **99 lines** (100% schematic-to-PCB and BOM-to-POS parity verified).
   - **Top (`F.Cu`):** `112` SMT + `6` THT (`J1`, `J11–J14`, `J7`) = `118` parts
   - **Bottom (`B.Cu`):** `183` SMT + `0` THT = `183` parts
   - **Double-sided SMT reflow required** + selective/hand THT soldering for `J1`, `J11–J14`, `J7`.
@@ -93,11 +155,11 @@ Rev A2 routing and copper pours were executed in pure Rust using `vcad_ecad_pcb:
 | File | Purpose |
 | --- | --- |
 | `nerv_gerbers.zip` | Complete fabrication archive (21 files): 15 RS-274X Gerbers (`F_Cu`, `In1–In6_Cu`, `B_Cu`, `F/B_Mask`, `F/B_Paste`, `F/B_Silkscreen`, `Edge_Cuts`), separate Excellon `PTH.drl` + `NPTH.drl`, Gerber X2 drill maps, `.gbrjob`, and IPC-D-356 netlist `nerv_card_fin.d356` |
-| `nerv_bom.csv` | Master BOM (98 populated lines + 2 NP lines = 100 rows): RefDes, Qty, Value, Footprint, Manufacturer, MPN, Alternates, Mount, Sourcing, Side, Notes |
-| `nerv_bom_circuithub.csv` | CircuitHub-formatted BOM (98 populated lines with Consigned flags and Alternates) |
-| `nerv_bom_jlcpcb.csv` | JLCPCB-formatted BOM (`Comment, Designator, Footprint, Manufacturer, MPN, LCSC Part #`, 98 populated lines) |
-| `nerv_pos.csv` | Standard KiCad / CircuitHub pick-and-place CSV (301 placements, mm, both sides) |
-| `nerv_cpl_jlcpcb.csv` | JLCPCB CPL CSV (`Designator, Mid X, Mid Y, Layer, Rotation`, 301 placements) |
+| `nerv_bom.csv` | Master BOM (rev A3: 99 populated lines + NP lines): RefDes, Qty, Value, Footprint, Manufacturer, MPN, Alternates, Mount, Sourcing, Side, Notes |
+| `nerv_bom_circuithub.csv` | CircuitHub-formatted BOM (99 populated lines with Consigned flags and Alternates) |
+| `nerv_bom_jlcpcb.csv` | JLCPCB-formatted BOM (`Comment, Designator, Footprint, Manufacturer, MPN, LCSC Part #`, 99 populated lines) |
+| `nerv_pos.csv` | Standard KiCad / CircuitHub pick-and-place CSV (307 placements, mm, both sides) |
+| `nerv_cpl_jlcpcb.csv` | JLCPCB CPL CSV (`Designator, Mid X, Mid Y, Layer, Rotation`, 307 placements) |
 | `nerv_assembly_top.pdf` | Top (`F.Fab` + `F.Silkscreen` + `F.Courtyard` + `Edge.Cuts`) assembly drawing |
 | `nerv_assembly_bot.pdf` | Mirrored Bottom (`B.Fab` + `B.Silkscreen` + `B.Courtyard` + `Edge.Cuts`) assembly drawing |
 | `nerv_sch.pdf` | Full schematic PDF exported from `electronics/nerv/nerv.kicad_sch` |
@@ -122,7 +184,7 @@ Rev A2 routing and copper pours were executed in pure Rust using `vcad_ecad_pcb:
 - **Bidirectional 58 V Input TVS (`D1`):** Littelfuse `SMBJ58CA` (`SMB`, ±93.6 V clamp; alt Bourns `SMBJ58CA`) — [Littelfuse SMBJ58CA](https://www.littelfuse.com/products/overvoltage-protection/tvs-diodes/surface-mount/smbj/smbj58ca)
 - **LFPAK56 100 V FETs (`Q4`, `Q11–Q15`, `Q21–Q25`):** Nexperia `PSMN5R5-100YSF` (100 V, 5.6 mΩ max, `SOT669`; alts `PSMN4R8-100YSE`, `PSMN3R9-100YSF`) — [Nexperia NextPower 100V](https://www.nexperia.com/products/mosfets/family/NEXTPOWER-80-100V-MOSFETS/)
 - **47 uF 100 V Bulk Cap (`C7`):** Panasonic `EEE-FK2A470SL` (10 x 10.2 mm) — [Panasonic EEE-FK2A470SL](https://na.industrial.panasonic.com/products/capacitors/aluminum-electrolytic-capacitors/lineup/aluminum-electrolytic-capacitors-surface-mount-type/series/133489/model/133523)
-- **4-Terminal Kelvin Shunts (`RS1`, `RS11–RS15`):** Vishay `WSK25120L500FEA`, `WSK25122L000FEA`, `WSK2512R0100FEA` — [Vishay WSK2512 datasheet](https://www.vishay.com/docs/30108/wsk2512.pdf)
+- **4-Terminal Kelvin Shunts (`RS1`, `RS11–RS15`):** Vishay `WSK25121L000FEA` (RS1, rev A3), `WSK25122L000FEA`, `WSK2512R0100FEA` — [Vishay WSK2512 datasheet](https://www.vishay.com/docs/30108/wsk2512.pdf)
 - **Pre-charge Pulse Resistor (`R10`):** Vishay Dale `CRCW251247R0FKEGHP` (47 Ω 1% 1.5 W pulse-withstanding) — [DigiKey CRCW251247R0FKEGHP](https://www.digikey.com/en/products/detail/vishay-dale/CRCW251247R0FKEGHP/2222074)
 - **3.3 V Buck Inductor (`L2`):** Murata `DFE252012P-2R2M=P2` (2.2 uH, 2.2 A Irms / 3.0 A Isat, 1008) — [Murata DFE252012P datasheet](https://www.murata.com/~/media/webrenewal/products/inductor/chip/tokoproducts/wirewoundmetalalloychiptype/m_dfe252012p.ashx)
 - **100BASE-T1 CMC (`L4`):** Murata `DLW43MH201XK2L` (200 uH, 1812) — [Murata DLW43MH201XK2L datasheet](https://www.murata.com/products/productdata/8798624481310/QFLC9118.pdf?1749439831000)

@@ -1,11 +1,9 @@
-> **RESUME NOTE (rev A3 WIP, 2026-12-22): not fab-ready.**
-> 1. Done: JLC-stock BOMs, loon and schematic (ERC 0 errors), RS1 1 mΩ + TPS48111/INA228 values, U18–20 → MCP2518FD + TCAN1044AV (U29–31, C91–93).
-> 2. In progress: PCB re-route. `place/`, gerbers and CPL are still rev A2 and do NOT match this schematic/BOM. Work files: `~/code/.nerv_a3_tools`.
-> 3. Next: DRC 0 errors / 0 unconnected, parity, regenerate fab outputs, PR, JLC re-quote.
-> 4. JLC: A2 quote saved as "nerv_gerbers" (pcbFileNo b798ced67df841228c73cb7b5c3926c9). No A3 quote yet. Nothing ordered or in the cart.
-> 5. Flagged, no drop-in: Q4/Q11–15/Q21–25, RS15, U3, J5, J7.
+**2026-12-22: rev A3 (JLC-stock build). Layout and fab files regenerated; NOT orderable.**
+- **Blocker, also in A2:** high-current nets are joined by ~0.11 mm tracks, including the 30 A input `F1` → `Q1`. Measured table in `fab/FAB_README.md`. Needs a power-copper pass.
+- ERC 0 errors, DRC 0 errors / 0 unconnected on a KiCad refill, parity and BOM/CPL clean.
+- Open: flagged BOM lines (`Q4/Q11–Q15/Q21–Q25`, `RS15`, `U3`, `J5`, `J7`), and the `RS1` 50 A / 0.5 s pulse rating.
 
-# nerv (85x56): status
+---
 
 **2026-12-20: PR #9 review fixes + `klik` v0.1 HAT update complete (local verification passed, awaiting Cam's go before push/fab).**
 - **Schematic & ERC (`nerv.loon` → `nerv.kicad_sch` → `erc.rpt`):** 309 parts, 233 nets. KiCad 9.0.3 ERC = **0 errors**, 4 benign warnings (strapped `U25`/`U26`/`U21` I/O pins tied to `GND`/`+3V3`).
