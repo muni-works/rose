@@ -9,6 +9,8 @@
 - Passed: write it in the list, and the session can start. Failed: the part named in the step is swapped and the check done again.
 - **Nobody there who may open the robot, or the service function is missing: no session.**
 
+This is point 1 of [`../PRE_SESSION.md`](../PRE_SESSION.md).
+
 Both checks look for a protection part that has died without any sign in use. The boards are on paper so far, so nobody has tried these steps yet.
 
 | Check | Finds | Applies to | Due |

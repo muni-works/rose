@@ -97,7 +97,7 @@ On a test piece with the real parts: bare plate, 1 mm2 wire, crimped lug, toothe
 
 - **For choosing the part later:** 40 A lasting (nerv's fuse), 58 V DC. A dead short can reach several hundred amps, but the fuse has to break that, not the switch. An ordinary battery plug isn't rated for being pulled under load.
 
-**Before each session, look at the list in [`SERVICE_CHECKS.md`](../electronics/SERVICE_CHECKS.md).** A check that's missing, failed or older than 3 months: no session.
+**Before each session, tick [`PRE_SESSION.md`](../PRE_SESSION.md).** One box you can't tick: no session.
 
 **Not before a stop button on a cable exists,** used from outside the 1.5 m circle. Test it first, with the motors unloaded: press it, and also pull its plug. Both must stop the robot.
 

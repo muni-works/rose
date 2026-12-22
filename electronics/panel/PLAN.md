@@ -262,7 +262,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 
 **Two ways set it:** nerv's program through the output chip, and **nerv's own gas latch directly over wire 6 of the cable, without any program.** The second works with nerv hung or silent. The coordinator calls it the right fix.
 
-**It needs nerv's next board.** On today's nerv wire 6 carries something else and stays unconnected here, so the gap with a silent nerv stays open there.
+**It needs nerv's next board.** On today's nerv wire 6 carries something else and stays unconnected here. **So: no cell in a head on a robot with today's nerv** (decided by the coordinator, 2026-12-22).
 
 **Circuit, 14 small parts:**
 
@@ -296,7 +296,7 @@ To check before drawing: the flip-flop's limit is 6.5 V absolute, 5.5 V in lasti
 
 **Light and sound, proposed:** red and blue in turn, 0.25 s each. Three tones of 0.5 s, 1.5 s pause, repeated until the power is gone. No other state alternates two colours. hart agrees.
 
-**Label and manual: hart's draft, NOT TO BE PRINTED until a trained person has confirmed it.** Nobody has been asked yet. Only for a robot with a cell in the head.
+**Label and manual: hart's draft, NOT APPROVED, NOT TO BE PRINTED ON ANYTHING.** A trained person would have to confirm it, and only Cam decides whether anyone is asked. Only for a robot with a cell in the head.
 
 > GAS: don't touch the robot. Everybody out. Call the fire service.
 
@@ -319,7 +319,7 @@ Agreed with the coordinator. None of it is written yet.
 | Sensor | Arms down, warning | Controlled sit, 10 s later | Why |
 |---|---|---|---|
 | 1, air at the neck | 45 C | 48 C | gryp's tilt motor allows 50 C air. rose expects 38 to 40 C there in a 35 C room |
-| 2, on the neck plate, **counted 1.3 C too warm** | 55 C for 1 minute, a reading of 53.7 C | 60 C, a reading of 58.7 C | **hart's limits,** measured at the plate; the robot has to be down before 65 C. rose confirms that the plate can meet them |
+| 2, on the neck plate, **counted 1.3 C too warm** | 55 C for 1 minute, a reading of 53.7 C | 60 C, a reading of 58.7 C | **hart's limits,** measured at the plate; the robot has to be down before 65 C. **Not settled:** rose expects up to 55 C while walking, so hart and rose have to agree on values with a margin (coordinator) |
 
 - **A missing or shorted sensor counts as too hot.** The fan's speed signal stays the first warning, because the air sensor notices a dead fan late.
 - **Why 10 s:** walking without a fan, the chest air takes roughly 2 to 7 minutes from 43 to 50 C. rose has checked the sum. With loaded RS02 arms held out it's about half a minute, and air near the hot rails could pass 50 C almost at once. So the 10 s must not be stretched.
