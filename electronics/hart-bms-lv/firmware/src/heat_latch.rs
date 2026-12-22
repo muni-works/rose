@@ -1,6 +1,6 @@
-//! Keeps the pack off after a heat or sensor cut-off until a person presses the button.
+//! Keeps the pack off after a heat or sensor cut-off, a short or an overcurrent until a person presses the button.
 //!
-//! The chip has no such latch: it switches back on by itself once it has cooled. So the stop is written to
+//! The chip switches back on by itself once it has cooled, and forgets a short when it restarts. So the stop is written to
 //! flash, where it survives a restart of this firmware or of the chip. Anything unreadable counts as a stop.
 //!
 //! A dead cell is kept in the same record, but for good: nothing in this firmware clears it. That takes a tool on
@@ -40,7 +40,7 @@ pub enum StopReason {
     Unknown = 6,
     /// A cell went flat below 2.0 V. Permanent: replace the pack.
     DeadCell = 7,
-    /// A short on the output. The pack chip holds this and the next one, so they are never written to flash.
+    /// A short on the output.
     ShortCircuit = 8,
     Overcurrent = 9,
 }
@@ -55,8 +55,22 @@ impl StopReason {
             5 => Self::FetSensor,
             6 => Self::Unknown,
             7 => Self::DeadCell,
+            8 => Self::ShortCircuit,
+            9 => Self::Overcurrent,
             _ => return None,
         })
+    }
+}
+
+impl StopReason {
+    /// Heat and broken sensors come before a short or an overcurrent: they also decide when the button works.
+    const fn rank(self) -> u8 {
+        match self {
+            Self::Overcurrent => 0,
+            Self::ShortCircuit => 1,
+            Self::DeadCell => 3,
+            _ => 2,
+        }
     }
 }
 
@@ -154,9 +168,9 @@ impl HeatLatch {
         Ok((last, dead))
     }
 
-    /// Stop the pack. The first reason stays. `save` puts it in flash.
+    /// Stop the pack. The first reason stays, unless the new one matters more. `save` puts it in flash.
     pub fn set(&mut self, reason: StopReason) {
-        if self.stop.is_none() {
+        if self.stop.is_none_or(|old| reason.rank() > old.rank()) {
             self.stop = Some(reason);
             self.saved = false;
         }

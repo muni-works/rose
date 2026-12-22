@@ -63,7 +63,7 @@ const fn settings(p: &PackProfile) -> [Setting; 56] {
         // Factory value without SLEEP. Asleep (below about 20 mA) the chip measures only every 5 s, needs up to 1 s for
         // fresh values when the load comes back, and keeps the charge FET off.
         (0x9234, 0x2882, 2),
-        (0x925F, 0x0202, 2),            // factory value, plus: a charger clears an overcurrent latch (not a short)
+        (0x925F, 0x0002, 2),            // factory value: no charger clears an overcurrent or short-circuit latch
         (0x9275, (p.cell_uvp_mv as u32 * 10 / 506) as u16, 1), // CUV threshold, 50.6 mV steps
         (0x9276, 301, 2),               // CUV delay, 1 s
         (0x927B, 10, 1),                // CUV recovery, 0.5 V higher: a resting empty cell stays off
@@ -146,6 +146,8 @@ pub struct AfeReading {
     pub die_dc: i16,
     /// Decoded `Safety Status A/B/C` bitmask.
     pub faults: FaultFlags,
+    /// The chip reports a short or an overcurrent, and its discharge FET really is off.
+    pub tripped: bool,
     /// The heat or sensor cut-off the chip is in now, if any.
     pub heat_stop: Option<StopReason>,
 }
@@ -357,6 +359,8 @@ impl Bq76952 {
         let sb = self.read_reg_crc::<B, 1>(bus, cmd::SAFETY_STATUS_B)?[0];
         let sc = self.read_reg_crc::<B, 1>(bus, cmd::SAFETY_STATUS_C)?[0];
         let faults = decode_safety_status(sa, sb, sc);
+        // Read after the status: a trip has opened the FET by then.
+        let dsg_on = self.read_reg_crc::<B, 1>(bus, cmd::FET_STATUS)?[0] & (1 << 2) != 0;
 
         Ok(AfeReading {
             cell_mv,
@@ -366,10 +370,15 @@ impl Bq76952 {
             coldest_dc,
             die_dc,
             faults,
+            tripped: faults.intersects(LATCHED_TRIPS) && !dsg_on,
             heat_stop: decode_heat_stop(sb),
         })
     }
 }
+
+/// The chip holds these until it is told to let go.
+pub const LATCHED_TRIPS: FaultFlags =
+    FaultFlags::SCD.union(FaultFlags::OCD1).union(FaultFlags::OCD2).union(FaultFlags::OCD3);
 
 /// Which cut-off in `Safety Status B` (`0x05`) opened the discharge FET.
 fn decode_heat_stop(sb: u8) -> Option<StopReason> {
