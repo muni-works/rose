@@ -86,6 +86,22 @@ nerv starts the stored squat when the control loop is silent for 50 ms with moto
 - **The loop itself raises a counter,** once per cycle, only after it has read fresh sensor data and sent its commands. No separate timer or thread. A reading older than 20 ms isn't fresh.
 - **Timing budget, a proposal:** one cycle every 5 ms, longest allowed pause 20 ms. The microcontroller passes the counter on every 10 ms, so 50 ms still leaves about 20 ms spare.
 - **To keep pauses that short:** a real-time kernel; the loop on its own processor core with top priority and locked memory; no disk, network, logging or memory allocation inside it. Cameras, speech and the arm policy run on other cores.
+- **What must be fresh, and what happens if it isn't.** Split between the loop and nogn's supervisor (`electronics/nogn/HEAD_SUPERVISOR.md`, on nogn's branch). A proposal; the ages for walking come from sums, not from a walking simulation:
+
+  | Input | Oldest allowed, walking, standing, rising and sitting down | If it's older |
+  |---|---|---|
+  | Tilt sensor in the body | 20 ms | the loop can't steer: counter stops |
+  | Position and speed of every leg and waist motor | 20 ms | the same |
+  | Foot contact, if the gait needs it | 20 ms | end the walk in order, if the loop can finish the step without it; otherwise counter stops |
+  | Next step from the walking policy | two of its own cycles | the same |
+  | Pack voltage and nerv's currents, for the torque limits | 200 ms | count with 35 V, end the walk in order |
+  | nerv's status, pack message, supervisor's word | 200 ms, pack 1 s | end the walk in order |
+  | Arm and neck motors | 200 ms | hold them if possible, end the walk in order |
+
+  - Standing gets no looser limit, because the robot also falls over standing. Only after "sit finished", with the leg motors off, none of these matter for the balance.
+  - **Checked for rising and standing only:** with the tilt reading 20 to 80 ms old, 6 of 6 simulated rises stood; at 100 ms one kept swaying. Currents rose by up to half at 40 ms. So 20 ms has room there. For walking nothing is shown.
+  - **"End the walk in order" while rising:** finish the rise, stand, then sit. While sitting down: finish the sit. Neither is simulated as a fault yet.
+  - **The loop itself sends "squatting",** so a sit is still announced when the supervisor is dead.
 - **The squat only works with both feet side by side, and isn't ready to rely on.** In mid-step it topples, with or without the delay. See [`sit/SIT.md`](sit/SIT.md).
 - **Feet not side by side, or nerv's tilt sensor lost or not plausible: nerv doesn't sit.** It holds every joint stiffly and calls for help. Only the 60 s timer or the stop button switches the motors off.
 - **Then the robot drops into the overhead support,** so the support must hold a full drop, not only steady it. See [`BENCH.md`](BENCH.md), section 8.
