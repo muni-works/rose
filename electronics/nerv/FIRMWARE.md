@@ -655,7 +655,11 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **Frozen:** the sensor's own time counter (ISM330DHCX) hasn't moved on. Or it has, but all six raw values are exactly the same as before: a working sensor always has some noise, also when the robot stands still.
 - **Impossible:** a value at the end of its range, or the lean has jumped by more than the measured turn rate allows. *Limits open:* a hard footstep or a push must not count, so they come from bench readings.
 - nerv stores which of the three it was, before the motors go off. No arming until a person has cleared it.
-- **To measure:** at least 30 minutes of the hardest motion we have, never more than two bad readings in a row, as for the motors (*pass mark proposed*). And once with the robot standing still, that six equal readings in a row never happen.
+- **Data rate at least 400 a second** (audit), twice what nerv reads, otherwise healthy values repeat and look frozen. Written and read back at every start; wrong or not readable: no arming.
+- **Steadily wrong or slowly drifting: not caught by any of this.** Fine under the support, where the person with the stop button remains. **Open for walking without it** (audit):
+  - *Before every walk:* robot still, both feet flat. The joint angles give the trunk's lean, gravity in `U26` gives it a second time. They disagree: no start. *Limit open:* the joint angles only know the lean against the floor, so a sloping floor shows up as a difference too.
+  - *During the walk:* compare with the head's own motion sensor, if it has one. Asked of nogn.
+- **To measure:** at least 30 minutes of the hardest motion we have, never more than two bad readings in a row, as for the motors (audit agrees). And once with the robot standing still, that six equal readings in a row never happen.
 
 **Gains** (rose's, at the joint; N·m/rad and N·m·s/rad):
 
