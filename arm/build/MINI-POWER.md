@@ -58,7 +58,7 @@ Do this at every start, whatever the bench says about power-off.
 
 ### Not solved, with either motor
 **A controller fault that drives J1 into its end stop can bend the arm, even inside the torque limits.** The stop is sized for a fall, about 9 J. An RS02 at its 10 N·m limit can bring up to about 50 J over the full swing.
-- **Proposed: limit J1 to 2.5 rad/s inside the motor,** by running it in CSP position mode. Needs a bench test and rose's OK. A separate check in nerv is the fallback. [Numbers and the other options](../study/mini-j1-stop/DRIVEN.md).
+- **Proposed: limit J1 to 2.5 rad/s inside the motor,** by running it in CSP position mode. Rose accepts it (2026-12-22); it still needs a bench test. A separate check in nerv is the fallback. [Numbers and the other options](../study/mini-j1-stop/DRIVEN.md).
 
 ### Average current
 **The controller also watches the 10 s average current.** It lowers the torque limits before the port would open, because an arm jammed at these limits can still draw too much together with the waist. Reducing torque can let the arm sag, so it should first stop moving and go to a pose that needs little torque.
@@ -119,7 +119,8 @@ For the controller, when the current has to come down or the arm is jammed (coor
 | J2 and J4 in 1 s, J1 starting 0.5 s after them | 3 | 6 |
 
 - **If the limits have been lowered, start J1 0.5 s after J2 and J4 (proposed).** Otherwise J1 swings the forearm into the thigh before J2 has moved it out of the way. Rose has to check that the robot still doesn't tip.
-  - **Early warning from rose (2026-12-22, only 4 runs): 2 fell backward.** The arms started straight forward with 0.35 kg in each hand. The robot leans back to balance them, so it's too far back once they drop. That pose may end up on the list to avoid.
+  - **Don't use the delay for now.** See the next point.
+- **Never stand or walk with the arms straight forward and a load in the hands, unless the robot hangs in its support (rose's simulation, 2026-12-22).** It isn't safe for the sudden sit: with 0.35 kg in each hand the robot fell backward in 5 of 24 runs at normal limits, and in 22 of 35 with J1 0.5 s late and lowered limits. Rose is still checking whether the pose or the delay causes it. Use the carry pose instead (see "Heat").
 - **Elbow bent straight forward or outward:** always cleared, if the arm moves.
 - **Torque, rough estimate with 0.35 kg:** 1 s needs up to 3.8 N·m at each J2 motor and 3.4 at J4, inside the holding limits. 0.6 s needs up to 5 and 4.5, so it only works at the normal limits.
 
@@ -163,6 +164,7 @@ Scaled from RobStride's stall table (manual 260713, p. 10). **Rough, not measure
 - **120 °C is our limit.** The windings are class B, 130 °C. RobStride's motor cuts out at a calculated 145 °C. **It then goes limp and the arm falls.**
 - **These times are optimistic for us:** RobStride's plate is far heavier than our rails, which warm up in minutes.
 - **The rule with an RS02 at J1, until it's measured (coordinator, 2026-12-22):**
+  - **Only while the robot hangs in its support or the arm is on the bench,** because of the sudden sit.
   - Straight out with 0.35 kg for **at most 1 minute** at a time, and only starting with the mount below 60 °C. Keep the mount below 60 °C if an empty arm has to stay out.
   - **The controller lowers the arm by itself, in time,** and keeps it down until the mount is cool again. It doesn't wait for a person.
   - **It must never run into RobStride's cut-off,** because then the arm drops.
