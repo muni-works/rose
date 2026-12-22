@@ -70,7 +70,7 @@ Watts at the head's input **[C]**. The eFuse limit is 1.37 A minimum, 1.5 A typi
 | 15 W, worst case | 4 % | 100 % | 100 % | 100 % | 100 % |
 | 15 W, realistic | 100 % | 100 % | 100 % | 100 % | 100 % |
 
-The 40 W worst case also needs 66 W from the 12 V converter, slightly over its 60 W design but under its limit. That needs a thermal check.
+The 40 W worst case also needs 66.5 W from the 12 V converter. Today's converter has no margin for that, and its top FET may overheat. See [BUCK_12V.md](BUCK_12V.md).
 
 Firmware has to plan for 1.37 A, because any given board could be that low.
 
@@ -220,7 +220,7 @@ Agreed with hart: XT30PW(2+2)-M here, female on the pack lead. Looking into `J12
 
 - **The signal contacts cross over inside the part**, which is easy to wire backwards. That would put up to 20 V on the HDQ pin.
 - **Check a real mated pair with a meter** before either board is ordered.
-- **`F1` has no part number yet**, so the board isn't orderable. See below.
+- **The signal pins' current rating isn't confirmed** for `PACK_CHG`.
 
 ### Protecting `PACK_CHG`
 
@@ -233,9 +233,14 @@ The line carries up to 2 A at 5 to 20 V.
 | **TI TPS25947 eFuse, 1.27 kΩ limit resistor** | 2.35 A | 2.35 A | 2.35 A | 2.35 A | limits at 2.35 to 2.93 A, under 1 µs on a short | 2 × 2 mm |
 
 - Figures are **[D]**, except the eFuse limit, scaled from its 1.65 kΩ row and ±10 % accuracy **[C]**. The case temperature isn't known; 60 to 70 °C is a guess **[E]**.
-- **Recommended: the TPS25947.** It also blocks reverse current and has an enable pin, so it does the charging switch's job as well. It would be on when USB-C supplies more than about 13 V, or when firmware allows charging from the 12 V rail. **Not approved and not in the netlist.**
+- **Recommended: the TPS25947.** It also blocks reverse current and has an enable pin, so it does the charging switch's job as well. Approved, and in the netlist as `U19` (TPS259470L). Its parts and `F1` aren't placed yet; they sit off the board edge.
 - **Agreed with hart:** the pack charger's hardware limit is 1.8 to 2.2 A, so the eFuse must not limit below 2.3 A. Firmware sets the charger to 1.8 A.
-- **Until this is settled, size the `PACK_CHG` wire for 7 A.**
+- **Off by default:** only the module can turn it on. After a fault it stays off until the module switches it off and on, or power is removed.
+- **USB-C can't turn it on by itself.** The resistor for that, `R844`, is not fitted. hart says the pack can't charge safely without its firmware, and that firmware doesn't exist yet as a program.
+- **If `U19` fails shorted:** `F1` is a Bourns SF-1206F400-2, 4 A. A 3 A fuse holds only about 2.8 A at 70 °C, below the eFuse's 2.93 A limit. The 4 A part holds about 3.7 A **[D, read off a curve]** and opens within 60 s at 8 A (25 °C).
+- **Size the `PACK_CHG` wire for 8 A for 60 s.** hart has worked to 7 A so far, so this needs their agreement.
+- **`F1` doesn't protect the lead from the pack.** hart estimates the pack could push 90 to 150 A into a shorted lead if its FETs fail, and `F1` breaks only 50 A. hart proposes a fuse at the pack end. It isn't in their design yet.
+- **Surges:** `D12` is now a TVS2200, which TI names for `U12`. It clamps at 27.7 V at most at 24 A and 28 V at 40 A (8/20 µs, 27 °C) **[D]**. `U12` and `U19` are both rated 28 V. At 125 °C it can reach 28.35 V at 35 A, so there is no margin left there.
 
 ## Sources
 
