@@ -427,8 +427,9 @@ Every limit made for the old cells, from the library on main. **All new values a
                   - It needs a contact that's closed without power, on the motor's side of the two switches. **New fault: closed while the switches are on, it shorts port 6.** Conditions (audit, gryp, nerv, hart):
                     1. The hardware signal that opens the switches lets the contact close, after a pause. Never the other way round.
                     2. Before the switches close, the contact has been seen open. A welded one shows as almost no resistance, then nothing switches on.
-                    3. A small resistor in series that takes one mistake or opens. The brake gets weaker by it: gryp works it out, also with nerv's 4 Ω discharge resistor, which may do both jobs.
-                    4. If both fail, only port 6 trips, not the whole robot. nerv confirms.
+                    3. A small resistor in series that takes one mistake or opens. **Not nerv's 4 Ω discharge resistor (nerv, by hand):** through it the head settles at about 9 rad/s instead of 5, one part would carry both protections, and a stuck contact would put up to 580 W into it.
+                    4. If both switches are on and the contact sticks: the 45 W limit opens first, otherwise port 6 trips and stays off, the rest stays on and the robot sits (nerv, by design, **not simulated for port 6**). With both switches shorted nogn's limit can't help.
+                    - **Paused (Coordinator):** nothing is sized until the nod protection has a new shape.
                   - It works through the gears and the clutch: a gear that breaks or a clutch that slips too easily takes the brake away. The clutch check covers the second.
                   - **52 mJ against 60 in the cover is no margin, so no proof.** And a head at rest still presses: 0.54 Nm are 18 N at 30 mm and 30 N at 18 mm. **Closer than 27 mm to the axis that's over 20 N without any fall,** so there the cover has to keep fingers out altogether.
                   - Other dampers: silicone oil brakes every nod as well, too much for clutch and cell. Magnet and copper: far too weak.
