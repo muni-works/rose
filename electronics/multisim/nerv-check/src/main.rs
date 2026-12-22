@@ -170,7 +170,7 @@ fn chain(n: &dyn Fn(&str, f64) -> f64, bus_short: bool) {
     let nn: Vec<usize> = (0..8).map(|_| k.node()).collect();
     let (pack, a, inp, bus, bulk, port, y, cer) = (nn[0], nn[1], nn[2], nn[3], nn[4], nn[5], nn[6], nn[7]);
     let bus_n = bus;
-    k.add(Device::VSource { p: pack, n: 0, v: 50.4 });
+    k.add(Device::VSource { p: pack, n: 0, v: n("vpack", 50.4) });
     let l1 = k.add(Device::Inductor { p: pack, n: a, l: lp });
     k.add(Device::Resistor { p: a, n: inp, r: rp });
     let c0 = k.add(Device::Capacitor { p: inp, n: 0, c: n("cin", 1.0) * 1e-6 });
@@ -204,12 +204,12 @@ fn chain(n: &dyn Fn(&str, f64) -> f64, bus_short: bool) {
     k.add(Device::Resistor { p: hn[3], n: 0, r: 60.0 });
     // Load already flowing when the short lands.
     let base = n("base", 0.0);
-    let rb = 50.4 / base.max(1e-3) - rp;
+    let rb = n("vpack", 50.4) / base.max(1e-3) - rp;
     let load = k.add(Device::Resistor { p: bus, n: 0, r: rb });
     let h = n("step", 2.0) * 1e-9;
     let mut e = CircuitEnv::new(k, h);
     e.set_newton_tolerance(1e-6);
-    for c in [c0, c1, c2, c3, ch1, ch2] { e.precharge(c, 50.4); }
+    for c in [c0, c1, c2, c3, ch1, ch2] { e.precharge(c, n("vpack", 50.4)); }
     for _ in 0..if base > 0.0 { (200e-6 / h) as usize } else { 500 } { e.step(); }
     let dump = n("dump", 0.0) * 1e-3;
     if dump > 0.0 {} else if bus_short { e.set_value(bolt2, 2e-3); } else { e.set_value(bolt, 33e-3); }
@@ -259,7 +259,7 @@ fn fall(n: &dyn Fn(&str, f64) -> f64) {
     let (p0, joules, ramp, tt) = (n("p", 1910.0), n("j", 170.0), n("ramp", 0.0) * 1e-3, n("tt", 0.0));
     let (np, res, h) = (n("ports", 4.0), n("res", 4.7 * 1.05), n("step", 100.0) * 1e-9);
     let (on, stag, band, delay, tau) = (n("on", 53.2 * 1.012), n("stag", 0.4), n("band", 0.6), n("delay", 2.0) * 1e-6, n("tau", 1.0) * 1e-6);
-    let (esr, open, pack, v0) = (n("esr", 9.0) * 1e-3, n("open", 0.0) as usize, n("pack", 0.0) > 0.0, n("v0", 50.4));
+    let (esr, open, pack, v0) = (n("esr", 9.0) * 1e-3, n("open", 0.0) as usize, n("pack", 0.0) > 0.0, n("v0", n("vpack", 50.4)));
     // turn 0: each threshold owns a channel; 1: channels take turns; stag=0 switches them together. cut: feed stops cut ms after 56 V.
     let (ch, turn, cut) = (n("ch", 3.0) as usize, n("turn", 0.0) > 0.0, n("cut", 0.0) * 1e-3);
     let mut k = Circuit::new();
@@ -353,9 +353,10 @@ fn soa(t: f64, v: f64) -> f64 {
 fn gate(n: &dyn Fn(&str, f64) -> f64) {
     let (rp, lp, io, tj) = (n("rp", 84.0) * 1e-3, n("lp", 0.3) * 1e-6, n("io", 521.0), n("tj", 25.0));
     let mut k = Circuit::new();
+    let nq = n("fets", 2.0) as usize; // three: Q59 fitted
     let mut nd = || k.node();
     let (pack, a, vin, vs, g, src, bst, pc, mid, plug, hs) = (nd(), nd(), nd(), nd(), nd(), nd(), nd(), nd(), nd(), nd(), nd());
-    let q: Vec<[usize; 3]> = (0..2).map(|_| [nd(), nd(), nd()]).collect();
+    let q: Vec<[usize; 3]> = (0..nq).map(|_| [nd(), nd(), nd()]).collect();
     let v0 = n("vin", 50.4);
     k.add(Device::VSource { p: pack, n: 0, v: v0 });
     let l1 = k.add(Device::Inductor { p: pack, n: a, l: lp });
@@ -373,7 +374,7 @@ fn gate(n: &dyn Fn(&str, f64) -> f64) {
     let mut ids = vec![];
     let mut heat = vec![];
     for (j, x) in q.iter().enumerate() {
-        let vt0 = n(if j == 0 { "vt1" } else { "vt2" }, 3.0) - 6e-3 * (tj - 25.0);
+        let vt0 = n(["vt1", "vt2", "vt3"][j], 3.0) - 6e-3 * (tj - 25.0);
         let warm = 1.0 + 0.006 * (tj - 25.0);
         let [gi, di, rg] = *x;
         k.add(Device::Resistor { p: g, n: rg, r: 2.2 }); k.add(Device::Resistor { p: rg, n: gi, r: 1.4 });
@@ -392,9 +393,10 @@ fn gate(n: &dyn Fn(&str, f64) -> f64) {
     let z = if n("clamp", 1.0) > 0.0 { let v = n("vz", 60.0) * hot; Some(k.add(Device::Power(PowerDevice::Clamp { a: g, k: vs, model: ClampModel { v_br: v + 0.7, i_test: 1e-3, r_br: n("rz", 4.5) + 0.3, v_f0: 1e6, r_f: 1.0 } }))) } else { None };
     // Gate driver: 12 V over the source through R6, or pulled to the source through R7 and the chip's 0.7 to 1.3 ohm.
     k.add(Device::VSource { p: bst, n: src, v: 12.0 });
+    let close = n("close", 0.0) > 0.0; // switching on onto a short that is already there
     let ideal = |r: f64, on| SwitchModel { r_on_25: r, alpha: 0.0, t_j: 25.0, r_off: 1e8, diode: ClampModel::rectifier(1e6, 1.0), on };
-    let up = k.add(Device::Power(PowerDevice::Switch { d: bst, s: g, model: ideal(11.0, true) }));
-    let dn = k.add(Device::Power(PowerDevice::Switch { d: g, s: src, model: ideal(n("r7", 10.0) + n("rpd", 1.0), false) }));
+    let up = k.add(Device::Power(PowerDevice::Switch { d: bst, s: g, model: ideal(11.0, !close) }));
+    let dn = k.add(Device::Power(PowerDevice::Switch { d: g, s: src, model: ideal(n("r7", 10.0) + n("rpd", 1.0), close) }));
     // The bus: shorted, with what is left of its bulk behind the short.
     let lbus = k.add(Device::Inductor { p: src, n: mid, l: n("ls", 20.0) * 1e-9 });
     let bolt = k.add(Device::Resistor { p: mid, n: 0, r: 1e3 });
@@ -414,17 +416,18 @@ fn gate(n: &dyn Fn(&str, f64) -> f64) {
     let h = n("step", 0.5) * 1e-9;
     let mut e = CircuitEnv::new(k, h);
     e.set_newton_tolerance(1e-5);
-    for c in [c1, ch1, ch2, cb] { e.precharge(c, v0 - 0.4); }
+    for c in [c1, ch1, ch2, cb] { e.precharge(c, if close && c == cb { 0.0 } else { v0 - 0.4 }); }
+    if close { e.set_value(bolt, n("bolt", 2.0) * 1e-3); }
     for _ in 0..20000 { e.step(); }
-    e.set_value(bolt, n("bolt", 2.0) * 1e-3); e.mark_discontinuity();
+    if close { e.set_value(dn, 0.0); e.set_value(up, 1.0); } else { e.set_value(bolt, n("bolt", 2.0) * 1e-3); } e.mark_discontinuity();
     let (mut t, mut off, mut end) = (0.0, None, None);
     let mut last = None::<f64>;
     let (mut pk, mut pkh, mut up_s, mut dn_s, mut i_max, mut iz, mut id1, mut vgs, mut over60, mut fall) = (0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0, 0.0f64);
-    let mut f = [[0.0f64; 5]; 2];
-    let mut rise = [0.0f64; 2];
+    let mut f = [[0.0f64; 5]; 3]; let mut log: Vec<(f64, [(f64, f64); 3])> = vec![]; let mut en = [0.0f64; 3];
+    let mut rise = [0.0f64; 3];
     let mut dw = (0.0f64, 0.0f64, 0.0, 0.0);
     let mut above = (0.0, 0.0); let mut over80 = 0.0;
-    let mut fo = [[0.0f64; 5]; 2];
+    let mut fo = [[0.0f64; 5]; 3];
     let mut win: std::collections::VecDeque<f64> = Default::default();
     const RC: [f64; 5] = [0.1e-6, 0.3e-6, 1e-6, 2e-6, 4e-6]; let mut pins = [(f64::NAN, 1e9f64, 0.0f64); 5];
     let mut dneg = (0.0f64, f64::NAN, f64::NAN);
@@ -446,20 +449,23 @@ fn gate(n: &dyn Fn(&str, f64) -> f64) {
         for (x, tau) in pins.iter_mut().zip(RC) { if x.0.is_nan() { x.0 = v[vs]; } let d = (v[vs] - x.0) / tau; x.0 += d * h; x.1 = x.1.min(x.0); x.2 = x.2.max(d.abs() * 1e-6); }
         if off.is_some() { bus.0 = bus.0.min(v[src]); if v[src] < -1.0 { bus.1 += h; } }
         if off.is_none() && i >= io { off = Some(t); e.set_value(up, 0.0); e.set_value(dn, 1.0); e.mark_discontinuity(); }
-        if off.is_some() {
+        if off.is_some() || close {
             pk = pk.max(v[vin]); pkh = pkh.max(v[plug]); i_max = i_max.max(i);
             if let Some(z) = z { iz = iz.max(-c[z]); } id1 = id1.max(-c[d1]);
-            for j in 0..2 {
+            let mut now = [(0.0, 0.0); 3];
+            for j in 0..nq {
                 let (vds, i) = (v[q[j][1]] - v[src], c[ids[j].0]); let av = -c[ids[j].1];
                 let w = (vds * (i + av)).max(0.0);
+                en[j] += w * h; now[j] = (en[j], vds);
                 f[j][0] = f[j][0].max(i + av); f[j][1] = f[j][1].max(vds);
                 if vds > 5.0 { f[j][2] += w * h; f[j][3] += av.max(0.0) * vds * h; }
                 let mut r = 0.0; for (x, (rr, tau)) in fo[j].iter_mut().zip(ZTH) { *x += h * (w * rr - *x) / tau; r += *x; }
                 f[j][4] = f[j][4].max(r); rise[j] = r;
                 vgs = vgs.max((v[q[j][0]] - v[src]).abs());
             }
+            log.push((t, now));
         }
-        if n("heat", 1.0) > 0.0 { for j in 0..2 { e.set_value(heat[j], 6e-3 * rise[j]); } }
+        if n("heat", 1.0) > 0.0 { for j in 0..nq { e.set_value(heat[j], 6e-3 * rise[j]); } }
         let id = -c[d79]; { let (w1, w2) = (-c[d1] * v[vin], id * v[vin]); dw = (dw.0.max(w1), dw.1.max(w2), dw.2 + w1.max(0.0) * h, dw.3 + w2.max(0.0) * h); }
         if v[plug] > 60.0 { above.0 += h; } if v[vin] > 60.0 { above.1 += h; } if v[vin] > 80.0 { over80 += h; }
         if every > 0.0 && t >= nx { nx = t + every; println!("   {:7.3} us  I {i:5.0}  VIN {:5.1}  G-S {:5.2}  Q2 {:4.0} Q3 {:4.0}  clamp {:.2} D1 {:.1} plug {:.1}", t * 1e6, v[vin], v[g] - v[src], c[ids[0].0], c[ids[1].0], z.map_or(0.0, |z| -c[z]), -c[d1], v[plug]); }
@@ -474,7 +480,11 @@ fn gate(n: &dyn Fn(&str, f64) -> f64) {
     let Some(x) = off else { println!("FAIL: the current never reached {io:.0} A (it got to {:.0})", last.unwrap_or(0.0)); std::process::exit(1) };
     // Share of the SOA line for a rectangular pulse of the same peak power and energy, scaled to the start temperature.
     let mut out = String::new();
-    for (j, y) in f.iter().enumerate() { let p = y[0] * y[1]; let tp = y[2] / p.max(1.0); let s = y[0] / soa(tp, y[1]) / ((175.0 - tj) / 150.0); out += &format!(" | Q{}: {:.0} A, {:.0} mJ, avalanche {:.0} mJ, +{:.0} C, SOA {s:.2} ({:.1} us)", j + 2, y[0], y[2] * 1e3, y[3] * 1e3, y[4], tp * 1e6); }
+    for (j, y) in f.iter().take(nq).enumerate() { let p = y[0] * y[1]; let tp = y[2] / p.max(1.0); let s = y[0] / soa(tp, y[1]) / ((175.0 - tj) / 150.0); out += &format!(" | Q{}: {:.0} A, {:.0} mJ, avalanche {:.0} mJ, +{:.0} C, SOA {s:.2} ({:.1} us)", j + 2, y[0], y[2] * 1e3, y[3] * 1e3, y[4], tp * 1e6); }
+    // The same share over every window of the pulse, from 0.1 us (held against the 1 us line): mean power at the window's mean voltage.
+    let m = log.len(); let stride = (m / 500).max(1); let mut run = [(0.0f64, 0.0, 0.0, 0.0); 3];
+    for j in 0..nq { for a in (0..m).step_by(stride) { let mut vs = 0.0; let mut c = 0.0; for b in (a..m).step_by(stride) { vs += log[b].1[j].1.max(0.0); c += 1.0; let w = log[b].0 - log[a].0; if w < 0.1e-6 { continue } let q = (log[b].1[j].0 - log[a].1[j].0) / w; let v = (vs / c as f64).max(5.0); if q < 1.0 { continue } let s = q / v / soa(w, v) / ((175.0 - tj) / 150.0); if s > run[j].0 { run[j] = (s, w, v, q / v); } } } }
+    println!("running share: {}", run.iter().take(nq).enumerate().map(|(j, x)| format!("Q{} {:.2} ({:.0} A at {:.0} V for {:.1} us)", ["2", "3", "59"][j], x.0, x.3, x.2, x.1 * 1e6)).collect::<Vec<_>>().join(", "));
     println!("VIN peak {pk:.1} V, plug {pkh:.1} V; current at command {io:.0} A, highest {i_max:.0} A, gone in {}; slew up {up_s:.0}, down {dn_s:.0} V/us, over 60 for {:.2} us (at the short itself {fall:.0}); clamp {iz:.2} A, D1 {id1:.0} A, gate {vgs:.1} V{out} | D1 {:.1} kW {:.0} mJ, D79 {:.1} kW {:.0} mJ | above 60 V: plug {:.1} us, VIN {:.1} us; above 80 V: VIN {:.2} us", end.map_or("NEVER".into(), |e| format!("{:.2} us", (e - x) * 1e6)), over60 * 1e6, dw.0 / 1e3, dw.2 * 1e3, dw.1 / 1e3, dw.3 * 1e3, above.0 * 1e6, above.1 * 1e6, over80 * 1e6);
 }
 

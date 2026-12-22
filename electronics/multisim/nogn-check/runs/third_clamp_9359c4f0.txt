@@ -1,0 +1,62 @@
+== 1 lowest L1, all three / one open; hot, 58 and 54 V
+vin=54 clamps=3 linf=0.05: contact 19.68 V (1.1 us>19) [ pack=1 cp=20 lc=0.05 rc=1] | hart 22.07 V, >19 V at most 4.7 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 52 A 2.2 mJ + 52 A 2.2 mJ + 52 A 2.2 mJ | L1 277 A | pack in 0 A
+vin=54 clamps=3 linf=0.1: contact 19.41 V (1.0 us>19) [ pack=1 cp=20 lc=0.05 rc=1] | hart 21.95 V, >19 V at most 4.8 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 46 A 2.4 mJ + 46 A 2.4 mJ + 46 A 2.4 mJ | L1 220 A | pack in 0 A
+vin=54 clamps=3 linf=0.15: contact 19.20 V (0.8 us>19) [ pack=1 cp=20 lc=0.05 rc=1] | hart 21.77 V, >19 V at most 4.8 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 44 A 2.5 mJ + 44 A 2.5 mJ + 44 A 2.5 mJ | L1 191 A | pack in 0 A
+vin=54 clamps=3 linf=0.2: contact 19.04 V (0.4 us>19) [ pack=1 cp=20 lc=0.05 rc=1] | hart 21.59 V, >19 V at most 4.9 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 43 A 2.6 mJ + 43 A 2.6 mJ + 43 A 2.6 mJ | L1 172 A | pack in 0 A
+vin=54 clamps=3 linf=0.3: contact 18.80 V (0.0 us>19) [ pack=1 cp=20 lc=0.05 rc=1] | hart 21.28 V, >19 V at most 5.0 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 40 A 2.7 mJ + 40 A 2.7 mJ + 40 A 2.7 mJ | L1 148 A | pack in 0 A
+vin=54 clamps=3 linf=0.4: contact 18.71 V (0.0 us>19) [ pack=1 cp=20 lc=0.2 rc=2] | hart 21.04 V, >19 V at most 5.0 us [ pack=1 cp=20 lc=0.5 rc=4] | clamps 33 A 2.7 mJ + 33 A 2.7 mJ + 33 A 2.7 mJ | L1 132 A | pack in 0 A
+vin=54 clamps=3 linf=0.5: contact 18.66 V (0.0 us>19) [ pack=1 cp=20 lc=0.2 rc=2] | hart 20.95 V, >19 V at most 5.1 us [ pack=1 cp=20 lc=0.5 rc=4] | clamps 30 A 2.8 mJ + 30 A 2.8 mJ + 30 A 2.8 mJ | L1 122 A | pack in 0 A
+vin=54 clamps=3 linf=0.7: contact 18.59 V (0.0 us>19) [ pack=1 cp=20 lc=0.2 rc=2] | hart 20.79 V, >19 V at most 5.1 us [ pack=1 cp=20 lc=0.5 rc=4] | clamps 29 A 2.9 mJ + 29 A 2.9 mJ + 29 A 2.9 mJ | L1 107 A | pack in 0 A
+vin=54 clamps=3 linf=1.0: contact 18.51 V (0.0 us>19) [ pack=1 cp=20 lc=0.2 rc=2] | hart 20.59 V, >19 V at most 5.1 us [ pack=1 cp=20 lc=0.5 rc=4] | clamps 27 A 3.0 mJ + 27 A 3.0 mJ + 27 A 3.0 mJ | L1 94 A | pack in 0 A
+vin=54 clamps=2 linf=0.05: contact 20.02 V (2.1 us>19) [ pack=0] | hart 22.73 V, >19 V at most 5.0 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 82 A 3.9 mJ + 82 A 3.9 mJ | L1 274 A | pack in 0 A
+vin=54 clamps=2 linf=0.1: contact 19.72 V (1.7 us>19) [ pack=0] | hart 22.57 V, >19 V at most 5.2 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 75 A 4.1 mJ + 75 A 4.1 mJ | L1 218 A | pack in 0 A
+vin=54 clamps=2 linf=0.15: contact 19.51 V (1.8 us>19) [ pack=0] | hart 22.34 V, >19 V at most 5.3 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 70 A 4.2 mJ + 70 A 4.2 mJ | L1 188 A | pack in 0 A
+vin=54 clamps=2 linf=0.2: contact 19.34 V (1.5 us>19) [ pack=0] | hart 22.12 V, >19 V at most 5.3 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 65 A 4.3 mJ + 65 A 4.3 mJ | L1 170 A | pack in 0 A
+vin=54 clamps=2 linf=0.3: contact 19.09 V (0.6 us>19) [ pack=0] | hart 21.73 V, >19 V at most 5.4 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 59 A 4.5 mJ + 59 A 4.5 mJ | L1 146 A | pack in 0 A
+vin=54 clamps=2 linf=0.4: contact 18.91 V (0.0 us>19) [ pack=0] | hart 21.45 V, >19 V at most 5.5 us [ pack=1 cp=20 lc=0.5 rc=4] | clamps 55 A 4.6 mJ + 55 A 4.6 mJ | L1 131 A | pack in 0 A
+vin=54 clamps=2 linf=0.5: contact 18.78 V (0.0 us>19) [ pack=0] | hart 21.34 V, >19 V at most 5.6 us [ pack=1 cp=20 lc=0.5 rc=4] | clamps 52 A 4.7 mJ + 52 A 4.7 mJ | L1 121 A | pack in 0 A
+vin=54 clamps=2 linf=0.7: contact 18.66 V (0.0 us>19) [ pack=1 cp=20 lc=0.2 rc=2] | hart 21.13 V, >19 V at most 5.7 us [ pack=1 cp=20 lc=0.5 rc=4] | clamps 40 A 4.2 mJ + 40 A 4.2 mJ | L1 107 A | pack in 0 A
+vin=54 clamps=2 linf=1.0: contact 18.57 V (0.0 us>19) [ pack=1 cp=20 lc=0.2 rc=2] | hart 20.88 V, >19 V at most 5.7 us [ pack=1 cp=20 lc=0.5 rc=4] | clamps 38 A 4.4 mJ + 38 A 4.4 mJ | L1 94 A | pack in 0 A
+vin=58 clamps=3 linf=0.05: contact 19.92 V (1.6 us>19) [ pack=1 cp=20 lc=0.05 rc=1] | hart 22.63 V, >19 V at most 4.7 us [ pack=1 cp=20 lc=0.05 rc=1] | clamps 59 A 2.4 mJ + 59 A 2.4 mJ + 59 A 2.4 mJ | L1 312 A | pack in 0 A
+vin=58 clamps=3 linf=0.1: contact 19.62 V (1.3 us>19) [ pack=1 cp=20 lc=0.05 rc=1] | hart 22.27 V, >19 V at most 4.9 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 52 A 2.6 mJ + 52 A 2.6 mJ + 52 A 2.6 mJ | L1 245 A | pack in 0 A
+vin=58 clamps=3 linf=0.15: contact 19.39 V (1.1 us>19) [ pack=1 cp=20 lc=0.05 rc=1] | hart 22.09 V, >19 V at most 4.9 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 49 A 2.8 mJ + 49 A 2.8 mJ + 49 A 2.8 mJ | L1 212 A | pack in 0 A
+vin=58 clamps=3 linf=0.2: contact 19.22 V (0.9 us>19) [ pack=1 cp=20 lc=0.05 rc=1] | hart 21.90 V, >19 V at most 5.0 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 47 A 2.9 mJ + 47 A 2.9 mJ + 47 A 2.9 mJ | L1 190 A | pack in 0 A
+vin=58 clamps=3 linf=0.3: contact 18.95 V (0.0 us>19) [ pack=1 cp=20 lc=0.05 rc=1] | hart 21.56 V, >19 V at most 5.1 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 45 A 3.0 mJ + 45 A 3.0 mJ + 45 A 3.0 mJ | L1 163 A | pack in 0 A
+vin=58 clamps=3 linf=0.4: contact 18.77 V (0.0 us>19) [ pack=1 cp=20 lc=0.05 rc=1] | hart 21.29 V, >19 V at most 5.2 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 42 A 3.1 mJ + 42 A 3.1 mJ + 42 A 3.1 mJ | L1 146 A | pack in 0 A
+vin=58 clamps=3 linf=0.5: contact 18.72 V (0.0 us>19) [ pack=1 cp=20 lc=0.2 rc=2] | hart 21.11 V, >19 V at most 5.2 us [ pack=1 cp=20 lc=0.5 rc=4] | clamps 34 A 3.1 mJ + 34 A 3.1 mJ + 34 A 3.1 mJ | L1 133 A | pack in 0 A
+vin=58 clamps=3 linf=0.7: contact 18.64 V (0.0 us>19) [ pack=1 cp=20 lc=0.2 rc=2] | hart 20.94 V, >19 V at most 5.3 us [ pack=1 cp=20 lc=0.5 rc=4] | clamps 31 A 3.2 mJ + 31 A 3.2 mJ + 31 A 3.2 mJ | L1 117 A | pack in 0 A
+vin=58 clamps=3 linf=1.0: contact 18.56 V (0.0 us>19) [ pack=1 cp=20 lc=0.2 rc=2] | hart 20.73 V, >19 V at most 5.3 us [ pack=1 cp=20 lc=0.5 rc=4] | clamps 30 A 3.4 mJ + 30 A 3.4 mJ + 30 A 3.4 mJ | L1 102 A | pack in 0 A
+vin=58 clamps=2 linf=0.05: contact 20.46 V (2.6 us>19) [ pack=0] | hart 23.35 V, >19 V at most 5.1 us [ pack=1 cp=20 lc=0.05 rc=1] | clamps 93 A 4.2 mJ + 93 A 4.2 mJ | L1 309 A | pack in 0 A
+vin=58 clamps=2 linf=0.1: contact 20.10 V (2.7 us>19) [ pack=0] | hart 22.97 V, >19 V at most 5.3 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 84 A 4.5 mJ + 84 A 4.5 mJ | L1 243 A | pack in 0 A
+vin=58 clamps=2 linf=0.15: contact 19.84 V (2.4 us>19) [ pack=0] | hart 22.74 V, >19 V at most 5.4 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 78 A 4.6 mJ + 78 A 4.6 mJ | L1 209 A | pack in 0 A
+vin=58 clamps=2 linf=0.2: contact 19.64 V (2.1 us>19) [ pack=0] | hart 22.50 V, >19 V at most 5.4 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 73 A 4.8 mJ + 73 A 4.8 mJ | L1 188 A | pack in 0 A
+vin=58 clamps=2 linf=0.3: contact 19.35 V (1.6 us>19) [ pack=0] | hart 22.08 V, >19 V at most 5.6 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 66 A 4.9 mJ + 66 A 4.9 mJ | L1 161 A | pack in 0 A
+vin=58 clamps=2 linf=0.4: contact 19.15 V (1.1 us>19) [ pack=0] | hart 21.74 V, >19 V at most 5.6 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 61 A 5.1 mJ + 61 A 5.1 mJ | L1 144 A | pack in 0 A
+vin=58 clamps=2 linf=0.5: contact 18.99 V (0.0 us>19) [ pack=0] | hart 21.55 V, >19 V at most 5.7 us [ pack=1 cp=20 lc=0.5 rc=4] | clamps 57 A 5.2 mJ + 57 A 5.2 mJ | L1 132 A | pack in 0 A
+vin=58 clamps=2 linf=0.7: contact 18.77 V (0.0 us>19) [ pack=0] | hart 21.33 V, >19 V at most 5.8 us [ pack=1 cp=20 lc=0.5 rc=4] | clamps 52 A 5.3 mJ + 52 A 5.3 mJ | L1 116 A | pack in 0 A
+vin=58 clamps=2 linf=1.0: contact 18.63 V (0.0 us>19) [ pack=1 cp=20 lc=0.2 rc=2] | hart 21.06 V, >19 V at most 6.0 us [ pack=1 cp=20 lc=0.5 rc=4] | clamps 42 A 4.9 mJ + 42 A 4.9 mJ | L1 102 A | pack in 0 A
+== cold
+-20C clamps=3 linf=0.1: contact 18.93 V (0.0 us>19) [ pack=1 cp=20 lc=0.05 rc=1] | hart 20.92 V, >19 V at most 2.7 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 62 A 3.1 mJ + 62 A 3.1 mJ + 62 A 3.1 mJ | L1 253 A | pack in 0 A
+-20C clamps=3 linf=0.2: contact 18.51 V (0.0 us>19) [ pack=1 cp=20 lc=0.2 rc=2] | hart 20.51 V, >19 V at most 2.8 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 53 A 3.3 mJ + 53 A 3.3 mJ + 53 A 3.3 mJ | L1 194 A | pack in 0 A
+-20C clamps=3 linf=0.3: contact 18.44 V (0.0 us>19) [ pack=1 cp=20 lc=0.2 rc=2] | hart 20.17 V, >19 V at most 2.9 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 45 A 3.4 mJ + 45 A 3.4 mJ + 45 A 3.4 mJ | L1 167 A | pack in 0 A
+-20C clamps=3 linf=0.5: contact 18.32 V (0.0 us>19) [ pack=1 cp=20 lc=0.2 rc=2] | hart 19.90 V, >19 V at most 2.9 us [ pack=1 cp=20 lc=0.5 rc=4] | clamps 38 A 3.6 mJ + 38 A 3.6 mJ + 38 A 3.6 mJ | L1 137 A | pack in 0 A
+-20C clamps=2 linf=0.1: contact 19.33 V (0.9 us>19) [ pack=1 cp=20 lc=0.05 rc=1] | hart 21.78 V, >19 V at most 3.5 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 82 A 4.5 mJ + 82 A 4.5 mJ | L1 252 A | pack in 0 A
+-20C clamps=2 linf=0.2: contact 18.83 V (0.0 us>19) [ pack=1 cp=20 lc=0.05 rc=1] | hart 21.27 V, >19 V at most 3.6 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 75 A 4.9 mJ + 75 A 4.9 mJ | L1 194 A | pack in 0 A
+-20C clamps=2 linf=0.3: contact 18.65 V (0.0 us>19) [ pack=1 cp=20 lc=0.2 rc=2] | hart 20.83 V, >19 V at most 3.7 us [ pack=1 cp=20 lc=0.2 rc=2] | clamps 63 A 5.0 mJ + 63 A 5.0 mJ | L1 166 A | pack in 0 A
+== single clamp, 58 V, hot: highest resistance for a given breakdown voltage (hot, at 1 mA)
+linf=0.1 V0=13.5 contact 19: up to 18.3 mohm (18.82/19.94 V), clamp 208 A 10.7 mJ
+linf=0.1 V0=13.5 both: up to 18.3 mohm (18.82/19.94 V), clamp 208 A 10.7 mJ
+linf=0.1 V0=14.5 contact 19: up to 11.9 mohm (18.90/19.95 V), clamp 221 A 10.3 mJ
+linf=0.1 V0=14.5 both: up to 11.9 mohm (18.90/19.95 V), clamp 221 A 10.3 mJ
+linf=0.1 V0=15.5 contact 19: up to 5.8 mohm (18.96/19.94 V), clamp 235 A 9.9 mJ
+linf=0.1 V0=15.5 both: up to 5.8 mohm (18.96/19.94 V), clamp 235 A 9.9 mJ
+linf=0.1 V0=16.0 contact 19: up to 2.8 mohm (18.96/19.93 V), clamp 242 A 9.7 mJ
+linf=0.1 V0=16.0 both: up to 2.8 mohm (18.96/19.93 V), clamp 242 A 9.7 mJ
+linf=0.1 V0=16.6 contact 19: fails even at 0.5 mohm (19.12/20.33 V)
+linf=0.1 V0=16.6 both: fails even at 0.5 mohm (19.12/20.33 V)
+linf=0.3 V0=13.5 contact 19: up to 28.1 mohm (18.93/20.08 V), clamp 142 A 11.6 mJ
+linf=0.3 V0=13.5 both: up to 28.1 mohm (18.93/20.08 V), clamp 142 A 11.6 mJ
+linf=0.3 V0=14.5 contact 19: up to 18.3 mohm (18.93/20.09 V), clamp 150 A 10.9 mJ
+linf=0.3 V0=14.5 both: up to 18.3 mohm (18.93/20.09 V), clamp 150 A 10.9 mJ
+linf=0.3 V0=15.5 contact 19: up to 10.3 mohm (18.98/20.24 V), clamp 157 A 10.8 mJ
+linf=0.3 V0=15.5 both: up to 10.3 mohm (18.98/20.24 V), clamp 157 A 10.8 mJ

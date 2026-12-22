@@ -22,7 +22,7 @@ impl Net {
 
 fn main() {
     let a: BTreeMap<String, String> = std::env::args().skip(1).map(|s| s.split_once('=').map(|(k, v)| (k.into(), v.into())).expect("key=value")).collect();
-    let known = ["loon", "run", "vin", "rs", "ls", "rq", "p", "keep", "ov", "cw", "c12", "l1", "linf", "vbr", "rtvs", "d40", "is", "beta", "vcl", "vcb", "tcb", "ig", "itm", "vtm", "pl", "uv", "vt", "tuv", "pack", "q15", "span", "step", "trace", "nolatch", "gm", "vload", "tj", "n39", "vbr2", "rtvs2", "at", "ref", "tref", "drv", "isk", "q2", "flat", "early", "rth", "bleed", "bleeds", "bleedc", "d1v", "d1r", "cp", "lc", "rc", "bms", "c934", "vth", "tstart", "cout", "cut", "bulkw", "bulk", "off", "pgd", "vcell", "bper", "bon", "nb", "cbe", "ibr", "vp", "sv12", "nobolt"];
+    let known = ["clamps", "vbr3", "rtvs3", "dcr", "r15", "loon", "run", "vin", "rs", "ls", "rq", "p", "keep", "ov", "cw", "c12", "l1", "linf", "vbr", "rtvs", "d40", "is", "beta", "vcl", "vcb", "tcb", "ig", "itm", "vtm", "pl", "uv", "vt", "tuv", "pack", "q15", "span", "step", "trace", "nolatch", "gm", "vload", "tj", "n39", "vbr2", "rtvs2", "at", "ref", "tref", "drv", "isk", "q2", "flat", "early", "rth", "bleed", "bleeds", "bleedc", "d1v", "d1r", "cp", "lc", "rc", "bms", "c934", "vth", "tstart", "cout", "cut", "bulkw", "bulk", "off", "pgd", "vcell", "bper", "bon", "nb", "cbe", "ibr", "vp", "sv12", "nobolt"];
     for k in a.keys() { assert!(known.contains(&k.as_str()), "unknown option {k}"); }
     let o = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap());
     let run = a.get("run").map_or("short", |s| s.as_str());
@@ -81,13 +81,15 @@ fn main() {
     // The short, Q2's body diode, L1.
     let bolt = b.r("VWIDE", "WB_SW", 1e7); b.d("GND", "WB_SW", ClampModel { v_br: 100.0, i_test: 1e-3, r_br: 0.05, v_f0: 0.75, r_f: 8e-3 });
     let coil = { let (p, n) = (b.n(&at("L1", "1")), b.n("#l1")); let l = val("L1").max(10e-6) * o("l1", 1.0); b.k.add(Device::Power(PowerDevice::SatInductor { p, n, model: SatInductor::from_isat(l, 7.5, 0.3, o("linf", 1.5) * 1e-6) })) };
-    b.r("#l1", &at("L1", "2"), 17.5e-3);
+    b.r("#l1", &at("L1", "2"), o("dcr", 17.5) * 1e-3);
     let low = b.r("WB_SW", "GND", 1e8); let suck = b.i("VWIDE", "GND", 0.0); let hold = b.i("GND", "V12", 0.0); // the converter's average current until the short lands
     // D39, ST DS8598: SMC30J16A 17.8 to 19.6 V at 1 mA, RD 55.7 mOhm at most, +0.088 %/K. Variant (n39=2): two SMC30J13A, 14.2 to 15.8 V, 40.7 mOhm, +0.084 %/K.
     let two = drawn || o("n39", 1.0) > 1.5; let warm = 1.0 + if two { 8.4e-4 } else { 8.8e-4 } * (o("tj", 25.0) - 25.0);
     let (v39, r39) = (o("vbr", if two { 15.0 } else { 18.7 }) * warm, o("rtvs", if two { 0.0407 } else { 0.0557 }) * warm);
     let mut d39 = vec![b.d(&at("D39", "2"), &at("D39", "1"), ClampModel { v_br: v39, i_test: 1e-3, r_br: r39, v_f0: 0.8, r_f: 0.01 })];
-    if two { d39.push(b.d(&at("D39", "2"), &at("D39", "1"), ClampModel { v_br: o("vbr2", 15.0) * warm, i_test: 1e-3, r_br: o("rtvs2", 0.0407) * warm, v_f0: 0.8, r_f: 0.01 })); }
+    // clamps= how many are fitted and whole; a third is proposed and not in the netlist.
+    let fitted = o("clamps", if two { 2.0 } else { 1.0 }) as usize; if fitted > 2 { d39.push(b.d(&at("D39", "2"), &at("D39", "1"), ClampModel { v_br: o("vbr3", 15.0) * warm, i_test: 1e-3, r_br: o("rtvs3", 0.0407) * warm, v_f0: 0.8, r_f: 0.01 })); }
+    if two && fitted > 1 { d39.push(b.d(&at("D39", "2"), &at("D39", "1"), ClampModel { v_br: o("vbr2", 15.0) * warm, i_test: 1e-3, r_br: o("rtvs2", 0.0407) * warm, v_f0: 0.8, r_f: 0.01 })); }
     if o("bulk", 0.0) > 0.0 { b.r("V12", "#bulk", 0.02); b.c("#bulk", "GND", o("bulk", 0.0) * 1e-6); }
     let bleed = [b.r("V12", "GND", 1e8), b.r("VBAT", "GND", 1e8), b.r("VSYS_OR", "GND", 1e8)]; if o("bulkw", 0.0) > 0.0 { b.r("VWIDE", "#bw", 0.05); b.c("#bw", "GND", o("bulkw", 0.0) * 1e-6); }
     // U4 and Q3: an ideal diode towards VSYS_OR.
@@ -97,10 +99,10 @@ fn main() {
     let pack = o("pack", 0.0) as u8; let q15 = a.get("q15").map_or("works", |s| s.as_str());
     let small = ClampModel { r_f: 0.02, ..ClampModel::tvs(17.6, 1e-3, 24.4, 24.6) };
     b.d(&at("D17", "2"), &at("D17", "1"), small); b.d(&at("Q15", "1"), &at("Q15", "5"), ClampModel { v_br: 40.0, i_test: 1e-3, r_br: 0.02, v_f0: 0.7, r_f: 1.5e-3 });
-    let ch = b.r(&at("Q15", "1"), &at("Q15", "5"), if q15 == "shorted" { 1e-3 } else if pack >= 2 && run == "short" { 1.2e-3 } else { 1e8 });
+    let ch = b.r(&at("Q15", "1"), &at("Q15", "5"), if q15 == "shorted" { o("r15", 0.001) } else if pack >= 2 && run == "short" { 1.2e-3 } else { 1e8 });
     b.r("VBAT", "GND", 1e6); b.c("VBAT", "GND", 0.1e-6);
     // hart's side: lc= and rc= the cable, cp= uF at the output, d1v= and d1r= its D1 (SMBJ15A).
-    let mut d1 = None; let mut cells = None; if pack > 0 { b.l("VBAT", "#pk", o("lc", 0.1) * 1e-6); b.r("#pk", "#pk2", o("rc", 5.0) * 1e-3); let cp = o("cp", 21.6) * 1e-6; b.m("#pk2", "GND", MlccModel { c0: cp, c_inf: cp * 0.15, v_half: 9.0 }); d1 = Some(b.d("GND", "#pk2", ClampModel { v_br: o("d1v", 17.6), r_br: o("d1r", 0.276), ..small }));
+    let mut over19 = [0.0f64; 2]; let mut d1 = None; let mut cells = None; if pack > 0 { b.l("VBAT", "#pk", o("lc", 0.1) * 1e-6); b.r("#pk", "#pk2", o("rc", 5.0) * 1e-3); let cp = o("cp", 21.6) * 1e-6; b.m("#pk2", "GND", MlccModel { c0: cp, c_inf: cp * 0.15, v_half: 9.0 }); d1 = Some(b.d("GND", "#pk2", ClampModel { v_br: o("d1v", 17.6), r_br: o("d1r", 0.276), ..small }));
         if pack == 2 { b.v("#cells", o("vcell", 12.2)); cells = Some(b.r("#cells", "#c2", o("bms", 35.0) * 1e-3)); b.l("#c2", "#pk2", 0.3e-6); }
         if pack == 3 { b.v("#cells", o("vcell", 12.2)); b.r("#cells", "#c2", 0.035); b.l("#c2", "#c3", 0.3e-6); b.d("#c3", "#pk2", ClampModel::rectifier(0.6, 2e-3)); } }
     for x in ["SW_UV", "OV12_OFF", "OV12_ON", "OV12_PB", "OV12_PC", "OV12_A", "OV12_B", "SW_DV", "WB_SW", "SW_G", "VSYS_OR"].iter().copied().chain(if drawn { vec!["OV12_CMP", "OV12_QB", "OV12_SNS_A", "SW_UV_A"] } else { vec![] }) { b.r(x, "GND", 1e9); }
@@ -204,6 +206,7 @@ fn main() {
         if x12 > 13.6 && from136.is_none() { from136 = Some(t); } mcon = mcon.max(i[touch].abs()); e_sh += i[shunt] * i[shunt] * val("R908") * h;
         if t > t_f || run == "plug" {
             m12 = m12.max(x12); msys = msys.max(xs); mbat = mbat.max(xb); muv = muv.max(volts(&v, "V48F"));
+            if volts(&v, "#pk2") > 19.0 { over19[0] += h; } if xb > 19.0 { over19[1] += h; }
             if let Some(d) = d1 { let x = volts(&v, "#pk2"); let c = (-i[d]).max(0.0); pk = pk.max(x); i1 = i1.max(c); e1 += c * x * h; if x > 15.0 { pk15 += h; } } if let Some(c) = cells { ic = ic.max(-i[c]); } if bled && rb > 0.0 { let p = xs * xs / rb; pb = pb.max(p); eb += p * h; }
             for (x, d) in each.iter_mut().zip(&d39) { let c = (-i[*d]).max(0.0); x.0 = x.0.max(c); x.1 += c * x12 * h; }
             x12_lo = x12_lo.min(x12); if x12 > 17.0 { a17 += h; } if x12 > 15.0 { a15 += h; }
@@ -219,7 +222,7 @@ fn main() {
             println!("  {y:9.2} us  48F {:6.2} UV {:5.2} g-s {:6.2}  Q44 {:6.2} A  WIDE {:6.2}  L1 {:6.1} A  V12 {x12:6.2} SYS {xs:6.2} BAT {xb:6.2}  D39 {:6.1} A  ON {:5.2} OFF {:6.2}  tmr {tmr:4.2} {}{}{}", volts(&v, "V48F"), volts(&v, "SW_UV"), volts(&v, "SW_G") - volts(&v, "VWIDE"), i[q44], volts(&v, "VWIDE"), i[coil], -i[d39[0]], volts(&v, "OV12_ON"), volts(&v, "OV12_OFF"), if on { "on" } else { "off" }, if cb { " CB" } else { "" }, if latched { " latched" } else { "" }); } }
     }
     let us = |x: Option<f64>| x.map_or("never".into(), |x| format!("{:.0} us", (x - t_f) * 1e6));
-    if (run == "short" || cold) && pack > 0 { println!("  pack output: peak {pk:.2} V, over 15 V for {:.0} us, {:.2} V at the end | D1 {i1:.1} A, {:.2} mJ | into the cells at most {ic:.1} A | 27 ohm: {pb:.1} W at first, {:.1} mJ by the end", pk15 * 1e6, volts(&v, "#pk2"), e1 * 1e3, eb * 1e3); }
+    if (run == "short" || cold) && pack > 0 { println!("  pack output: peak {pk:.2} V, over 19 V for {:.1} us (contact {:.1} us), over 15 V for {:.0} us, {:.2} V at the end | D1 {i1:.1} A, {:.2} mJ | into the cells at most {ic:.1} A | 27 ohm: {pb:.1} W at first, {:.1} mJ by the end", over19[0] * 1e6, over19[1] * 1e6, pk15 * 1e6, volts(&v, "#pk2"), e1 * 1e3, eb * 1e3); }
     if drawn && (run == "short" || cold) { println!("  13.6 V at {}, U32 open {} after that | contact at most {mcon:.1} A, R908 {:.2} mJ | latch still {}", us(from136), match (from136, opened) { (Some(a), Some(b)) => format!("{:.1} us", (b - a) * 1e6), _ => "-".into() }, e_sh * 1e3, if volts(&v, "OV12_OFF") < 2.0 { "closed" } else { "OPEN" }); }
     match run {
         "short" | "cold" => println!("  = V12 {m12:.2} VSYS {msys:.2} D39 {i39:.0} A {:.1} mJ (each {}, still {end_i:.2} A at the end), V12 over 17 V {:.0} us, over 15 V {:.0} us | Q44 {i44:.1} A {:.0} W {:.1} mJ | L1 {il:.0} A | latch {} | U32 opens {} by {why}, starts again {starts}x, later current {late_max:.3} A | V12 under 15 V {} | contact {mbat:.2} V, over 15 V until {} ({:.0} us in all), {ibat:.1} A back into it", e39 * 1e3, each.iter().map(|x| format!("{:.0} A {:.1} mJ", x.0, x.1 * 1e3)).collect::<Vec<_>>().join(" + "), a17 * 1e6, a15 * 1e6, p44, e44 * 1e3, us(latch_t), us(opened), us(fell), us(last15), b15 * 1e6),
