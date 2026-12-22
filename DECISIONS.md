@@ -12,7 +12,7 @@ These hold until a line below says otherwise. The safety lead (audit) decides wh
 |---|---|---|---|
 | 2026-12-22 | **The first robot is for adults only, on the bench and under the overhead support.** Anything with children near is not allowed | Cam | keeps the first robot small enough to finish |
 | 2026-12-22 | **Nobody within reach of the head on the robot, in any pose, motors on or off,** until the protection at the neck has passed a real test | Coordinator | without power the head can fall to its stop and squeeze a finger ([`SIT.md`](body/sit/SIT.md)) |
-| 2026-12-22 | **The only exception: taking the head off or pulling the battery.** Motors off, battery off, robot upright in its support, and a block holds the head before anybody reaches near the neck. Until that block exists, nobody takes a head off a robot | audit | a head held only by hands can slip onto fingers |
+| 2026-12-22 | **The only exception: taking the head off or pulling the battery.** The robot sits with its straps on, motors and battery off, a brace holds the trunk and a block holds the head before anybody reaches near the neck. **Neither exists yet. Until both are built and tested, no session with a head on the robot** | audit, pose from rose | without power it can't stand, sitting it tips at about 20 N on a slope, and hands can slip |
 | 2026-12-22 | **Nobody within 1.5 m of the feet while motors are enabled,** in any direction, the person with the stop button included. 2.5 m if the robot holds something | Coordinator | a fall or a swing reaches that far ([`BENCH.md`](body/BENCH.md)) |
 | 2026-12-22 | **Nothing gets power without a written procedure and a yes from Cam and from audit** | Cam | nothing has been measured yet |
 | 2026-12-22 | **Highest force on a finger: 40 N with adults, 20 N where children can be near.** The peak counts, not the average. Upper bounds, never targets | Coordinator | pain limit from one study of adults, rest is our own judgement ([`LOON.md`](LOON.md)) |
@@ -49,6 +49,7 @@ These hold until a line below says otherwise. The safety lead (audit) decides wh
 
 | Date | Decision | Who | Why |
 |---|---|---|---|
+| 2026-12-22 | **nerv's main breaker is OPEN again.** Earlier passes assumed too little inductance and no longer count. Not drawn or routed until a fix has been simulated and read | audit | simulated: a chip pin and the 90 V limit are exceeded when cold |
 | 2026-12-22 | **A motor port that has cut off stays off until a person acts** | Coordinator | the fault may still be there |
 | 2026-12-22 | **No single contact may end all braking** | Coordinator | one loose plug must not raise the bus voltage |
 | 2026-12-22 | **All motors together push back at most 0.11 J after 60 V,** until nerv's clamps have been measured | audit | the clamps share only partly, and their limit is read from a graph |
@@ -57,13 +58,14 @@ These hold until a line below says otherwise. The safety lead (audit) decides wh
 | 2026-12-22 | **A walk ends while every joint can still take the worst sit.** The slow sit after walking isn't shown yet | audit | one ankle motor may not have enough heat reserve left |
 | 2026-12-22 | **OPEN, no firmware for it: what "damping only" does,** until nerv, brake and rose have one answer in one place | Coordinator | three documents disagree |
 
-## Safety: parts screwed into motors
+## Safety: test rigs and parts screwed into motors
 
 | Date | Decision | Who | Why |
 |---|---|---|---|
 | 2026-12-22 | **Screw depth is recalculated from the drawing, never from the text,** and counted from the surface the part sits on | Coordinator | a stop was passed with screws 1 mm deeper than its text said |
 | 2026-12-22 | **At most the hole's depth minus 1.5 mm at an output, minus 1.0 at a front or back,** without counting on a washer | audit | a screw that touches the bottom breaks the motor |
 | 2026-12-22 | **The stop for the temperature test passes on paper** at `aa0d2d58`, 3.0 mm in the output | audit | recalculated from the drawing |
+| 2026-12-22 | **The load box for the 60 V test passes on paper** at `668b6d02`, the circuit only. Ratings, fuses and clamp are still open before anything is bought | audit | read against the makers' sheets |
 
 ## Looks
 
