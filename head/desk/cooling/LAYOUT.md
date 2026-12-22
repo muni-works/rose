@@ -1033,3 +1033,16 @@ Both chest gaps for a whole hand, tolerance 3.3 (with rose's skin). Needed after
 **Lowering the balance point, ways gone through by hand:** counterweight about 660 g, no. Moving the computer down 8 mm gains about 2 of the 24 kg mm needed, no. The cell below the nod axis, under the turn motor: the block is 79 long, so it would end about 133 below the skin, where the body pack begins (133.5), no; lying it is wider than the 50 to 60 mm free there. The cell out of the head: about 0.22 Nm, yes. **Other way round:** if no spot is left where a falling head can squeeze anything (longer neck and a proven cover), the fall itself is no longer the danger for fingers and hands. Hart and audit have to judge that.
 
 **Arm against head (rose, by capsules):** upper arm and elbow stay 68 mm away. The forearm gets within 25 mm only when raised above about 90 degrees with the elbow well bent. Hand not included. A soft edge inside the head's shape has no room (3 mm of shell, parts behind it); 10 mm outside would change the look. Proposal: the soft layer goes on the forearm.
+
+**Whole hand without foam: 37 for the hand and 3.3 of tolerance, so 40.3 mm (`hand2.rs`, whole head against rose's newest chest, turned 0 to 90; nothing measured):**
+
+| | Audit's hard ends | Smallest gap down / back | Hard ends with about 1 mm to spare |
+|---|---|---|---|
+| A, 59 visible | 35 / 22.5 | 42.3 / 40.4 | 35 / 21 (42.3 / 41.5) |
+| **B, 55 visible** | 32 / 18 | 40.4 / **39.8, too little** | **30 / 16 (41.7 / 41.4)** |
+| C, 47 visible | 23 / 10 | **37.5 / 38.3, too little** | about 15 / 7, hardly a nod |
+
+- **The base can shrink with a longer neck,** visible and base stay about 103 together if the motor keeps its distance to the nod axis: 47 and 56, 55 and 48, 59 and 44. gryp has to confirm.
+- B at 30 / 16 less 3 of rubber leaves 27 down and 13 up, instead of 32 and 19.
+- **gryp's newest heights at 47 visible:** edge 4, skirt rim 5, collar 6.5, cap 7, base 56 (lid over the motor 3 to 3.5 mm). Rear hard end 20 instead of 22.5 until the neck is chosen, about 27 after tolerance, enough for fingers only.
+- **Overspeed sensor (audit, nerv):** room inside the wire loop, r 8 and 5 deep, 8 if the friction ring has a hole of 17 or more.
