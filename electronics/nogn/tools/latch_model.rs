@@ -159,6 +159,8 @@ fn main() {
         ok("trip test: dead comparator or driver found", sim(true, false, false, 9999).0 == Trip::Bad); ok("trip test: Q44 stuck on found", sim(false, true, false, 9999).0 == Trip::Bad);
         ok("trip test: latch that doesn't let go found, stays off", { let r = sim(false, false, true, 9999); r.0 == Trip::Bad && r.1 });
         ok("trip test: 48 V lost at any moment of it: no wrong fault", (0..1000).step_by(7).all(|g| sim(false, false, false, g).0 == Trip::Good));
+        ok("trip test: supplied module only with a pack and its go-ahead", (0..32u8).all(|n| { let b = |k: u8| n >> k & 1 == 1; trip_go(b(0), b(1), b(2), b(3), b(4)) == (b(0) && b(1) && (!b(2) || (b(3) && b(4)))) }));
+        { let mut x = TripTest::new(); let mut l = false; for _ in 0..300 { if x.ms(true, 12_300, l).push { l = true } if x.at == Trip::Fall { break } } let o = x.ms(false, 11_000, l); ok("trip test: go-ahead lost in the middle releases the latch at once", l && o.clear && !o.push && x.at == Trip::Wait); }
         let r = In { v48: true, pack: true, vsys: true, sdreq_n: true, good: true, v12: true, ..In::default() }; let mut c = Chip::new(); for _ in 0..40 { c.step(r); } for _ in 0..30 { c.step(In { v12: false, ..r }); } ok("the test's gap in V12 isn't a fault", !c.hold48()); c.trip_fault(); ok("failed trip test: 48 V held off, head runs from the pack", c.step(r).0 && c.hold48()); }
     { // audit, cases3.rs: pack in, converter dead, the neck contact flickers. Every closing of Q44 counts
         let g = In { v48: true, pack: true, vsys: true, sdreq_n: true, good: true, v12: true, ..In::default() };

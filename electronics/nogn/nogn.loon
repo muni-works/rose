@@ -51,7 +51,7 @@
     "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
     "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_TOG" "205" "LATCH_TX" "203" "HB_COUNT_1V8" "233" "SHUTDOWN_REQ"
     "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "127" "DOCK_OFF" "128" "PD_IRQ"
-    "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "101" "HDQ_1V8" "99" "PACK_TX" "130" "CHG_TOG" "228" "CHG_ON_1V8" "230" "CHG_PG_1V8"
+    "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "101" "HDQ_1V8" "99" "PACK_TX" "97" "TRIP_OK_1V8" "130" "CHG_TOG" "228" "CHG_ON_1V8" "230" "CHG_PG_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
     "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "118" "CAM_FSYNC_1V8" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8"]]
 [r "R1" "100k" "POWER_EN" "GND"]
@@ -793,7 +793,7 @@
 ;; Programming only through TP1 to TP5. The module gets one line, PA0 to its UART1 receive: it can listen, not send.
 [part "U36" "nxhat:MSPM0L1306DGS28" "MSPM0L1306SDGS28R" "nxhat:Texas_DGS0028A_VSSOP-28_3x7.1mm_P0.5mm"
   #["1" "L_VBAT" "2" "L_V48" "3" "L_VCORE" "4" "LATCH_TX" "6" "L_NRST" "7" "LATCH_3V" "8" "GND" "9" "TEST_HOT1" "11" "L_FAN" "13" "RUN_WAVE" "14" "OV_CLEAR" "15" "OV_TEST" "16" "LATCH_EN2"
-    "17" "SW_HOLD" "18" "L_V12" "19" "L_VSYS" "20" "L_VMOD" "21" "L_TS2" "22" "L_SWDIO" "23" "L_SWCLK" "25" "L_TS1" "26" "TEST_HOT2" "27" "L_SDREQ" "28" "L_SYSPU"]]   ;; 28 pins instead of 20 for SW_HOLD and L_V12, all other signals on the same ports
+    "17" "SW_HOLD" "18" "L_V12" "19" "L_VSYS" "20" "L_VMOD" "21" "L_TS2" "22" "L_SWDIO" "23" "L_SWCLK" "24" "L_TRIP_OK" "25" "L_TS1" "26" "TEST_HOT2" "27" "L_SDREQ" "28" "L_SYSPU"]]   ;; 28 pins instead of 20 for SW_HOLD and L_V12, all other signals on the same ports
 ;; With a pack in, a neck contact that flickers onto a broken converter would close Q44 without end (audit). U36 sees 48 V without V12, and after three returns holds only Q44 off: the head runs on its pack.
 [r "R1034" "1M 1%" "V12" "L_V12"]
 [r "R1035" "200k 1%" "L_V12" "GND"]
@@ -807,6 +807,11 @@
 [c "C956" "100n 16V X7R" "OV_CLEAR" "OV_CLR_G"]
 [r "R1040" "10k 1%" "OV_CLR_G" "GND"]
 [part "Q67" "Transistor_FET:BSS138" "FDV301N releases the over-voltage latch" "Package_TO_SOT_SMD:SOT-23" #["1" "OV_CLR_G" "2" "GND" "3" "OV12_ON"]]
+;; The module's go-ahead for that test while it runs from the pack (hart: bit 3 set, 10 C or more, over "no new step"): U36 can't see any of that. Pin 97, SPI0_CS1* as GPIO, high = yes.
+;; Measured on PA21/A5, over 1.2 V counts: 1.8 V is too low for a digital input at 3 V. Low, open or module off = no test. Stuck high: one test too many per return of 48 V.
+[r "R1041" "10k" "TRIP_OK_1V8" "L_TRIP_OK"]
+[r "R1042" "100k" "L_TRIP_OK" "GND"]
+[c "C957" "10n 50V" "L_TRIP_OK" "GND"]
 [c "C914" "100n 16V" "LATCH_3V" "GND"]
 [cfp "C923" "10u 10V X7R" C0805 "LATCH_3V" "GND"]   ;; within a few mm of U36 with C914 and C915; C890 may sit further away
 [c "C915" "470n 16V X7R" "L_VCORE" "GND"]
@@ -1015,6 +1020,7 @@
 ;; 48 V touching a wire of the pair: C881/C882 block it once charged, but the step pushes 8 to 10 uC through, 1 A for 14 us or up to about 17 A for 1 us if L851 saturates [E]. D52 takes that pulse only, so it never gets warm.
 ;; ESDS312 (SLVSEG9C): 25 A 8/20 us, 5.6 V at 12 A, 6.5 V at 25 A (typical), 4.5 pF. Between the capacitors and U851, close to U851. U851's MDI pins take 4 V (TI), so this helps but doesn't prove that U851 survives.
 [part "D52" "nxhat:ESDS312" "ESDS312DBVR" "Package_TO_SOT_SMD:SOT-23-5" #["1" "GND" "2" "GND" "3" "GND" "4" "T1_TRD_P" "5" "T1_TRD_M"]]
+[cfp "C958" "GCM21BD70J226ME36L 22u 6.3V X7T" C0805 "+3V3_S2" "GND"]   ;; if U851 dies and passes the pulse on: 10 uC into about 10 uF real would lift +3V3_S2 by 1 V, over U37's 4.0 V. With this about 0.4 V [E] (nerv's check)
 [part "L851" "nxhat:CMC_4" "DLW32MH201XK2" "nxhat:CMC_Murata_DLW32MH" #["1" "T1_MP" "2" "T1_MN" "4" "T1_P" "3" "T1_N"]]
 [r "R879" "1k 1%" "T1_P" "T1_CM"]
 [r "R880" "1k 1%" "T1_N" "T1_CM"]
@@ -2446,4 +2452,8 @@
 [EcadPlace "R1040" -30.00 -510.00 0.0]
 [EcadPlace "Q67" -20.00 -510.00 0.0]
 [EcadPlace "D52" 0.00 -510.00 0.0]
+[EcadPlace "R1041" 10.00 -510.00 0.0]
+[EcadPlace "R1042" 20.00 -510.00 0.0]
+[EcadPlace "C957" 30.00 -510.00 0.0]
+[EcadPlace "C958" 40.00 -510.00 0.0]
 ;; ---- end placement

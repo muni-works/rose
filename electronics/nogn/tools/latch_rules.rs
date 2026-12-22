@@ -189,11 +189,14 @@ pub fn q44_opens(held: u32, pack_mv: u32) -> bool { held < 6_000 || held < pack_
 pub fn may_run(q15_bad: bool, v48: bool) -> bool { !(q15_bad && v48) }
 
 /// Test of the over-voltage trip and of Q44, once after each start and after each return of 48 V that follows LONG without it. Called once per ms.
-/// `go`: Start::On, 48 V there, and either the module isn't supplied yet or a charged pack is in. `latched`: L_VSYS reads over 14 V. The caller must not pass that on as over-voltage while `busy`.
+/// `go`: see trip_go. Start::On, 48 V there, and either the module isn't supplied yet or a charged pack is in. `latched`: L_VSYS reads over 14 V. The caller must not pass that on as over-voltage while `busy`.
 /// The hardware latch works on its own all the time. Bad: 48 V is held off. A latch that doesn't let go again reads as over-voltage afterwards, head off.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Trip { Wait, Push, Fall, Clear, Back, Good, Bad }
 pub struct TripTest { pub at: Trip, t: u32 }
+/// `on`: Start::On. `good`: the module has its supply. Then a pack has to carry it, and only the module knows if it can: `ok` is its go-ahead (TRIP_OK over 1.2 V).
+/// It gives it only with hart's bit 3 set, the coldest cell at 10 C or more and the lowest cell over "no new step". Goes false in the middle of a test: the test stops and the latch is released.
+pub fn trip_go(on: bool, v48: bool, good: bool, pack: bool, ok: bool) -> bool { on && v48 && (!good || (pack && ok)) }
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct TripOut { pub push: bool, pub clear: bool }
 impl TripTest {
