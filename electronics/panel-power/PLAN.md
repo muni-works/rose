@@ -29,7 +29,7 @@ The 0.5 A fuse may stay closed up to 1 A. A fault inside the module could then m
 
 - **A thermal switch on the module's case closes at about 110 °C and fires a small thyristor.** That shorts the 48 V behind the 10 ohm, and `F4` opens. The robot loses the panel and sits. The fuse has to be changed.
 - **The switch carries only a few mA at about 12 V,** from a small capacitor charged from the 48 V. No chip, no separate supply.
-- **Two complete channels:** switch, capacitor, gate resistor, thyristor (ST TS420-600B), 4.7 ohm in series. One dead part leaves the other. They share only the plug, `F4`, `R339` and the 2.2 uF. Together about 14 parts.
+- **Two complete channels:** switch, capacitor, gate resistor, thyristor (ST TS420-600B), 4.7 ohm in series. One dead part leaves the other. They share only the plug, `F4`, `R339` and the 2.2 uF. Together about 16 parts.
 - **Switch, candidate:** Sensata/Airpax 6700 series, closing type, 110 °C, with gold contacts for small currents, screwed on. **I only know it from search excerpts, its sheet still has to be read.** That it's available as 110 °C closing type isn't confirmed.
 - **Tested at build and at service:** warm each switch, with the supply limited to about 20 mA, so no fuse is lost.
 
