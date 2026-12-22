@@ -14,11 +14,12 @@
   - Standard 8-layer `JLC08161H-3313` stackup matching `nerv` (`F.Cu`, `In1.Cu` GND, `In2.Cu`, `In3.Cu`, `In4.Cu` GND, `In5.Cu`, `In6.Cu`, `B.Cu`; 1.6 mm FR-4, 0.035 mm outer / 0.0152 mm inner copper, Black soldermask, White silkscreen, ENIG), 339 footprints, 1,805 pads, 4,868 trace segments, 996 vias.
   - Refreshed `J31`, `J701`, and `U850` footprints on board and resolved 6 `U850` copper hits.
   - Converted 100% of vias to standard through-hole (`F.Cu–B.Cu`, `0.45/0.20 mm` min; 399 blind vias -> 0, total vias 1,116 -> 996, 258 via-in-pad eligible for JLCPCB free POFV on standard 6–20L FR-4).
-  - Routed all 268/268 nets with 0 hard DRC errors, 0 unstitched pads, 0 `SameNetBypass`, 0 hits in `J810`/`J811` keepouts, and 0 dangling trace endpoints.
+  - All 268 nets of that time are routed. The earlier "0 hard DRC errors" came from `vcad` and is withdrawn, see Verification.
   - Moved `C55` out of `J810` keepout (`(38.87, 2.70)` rot 270° / KiCad 90°), jogged `PCIE_RX0_P`, routed `+3V3_M2` around keepout, and stitched `C55.2` with a through-hole GND via.
   - Stripped stale pre-routing `In1.Cu`/`In4.Cu` `filled_polygon` caches so KiCad refills cleanly on `B` and `vcad fab-prep` pours fresh copper planes.
 - **Verification**:
-  - `vcad fab-prep --skip-routing --skip-prune --skip-svg` (zero waivers): `0` route-attributable violations, `connectivity: complete`, `through_vias_only: true`, 29-file fab package (fresh `In1_Cu.gbr`/`In4_Cu.gbr`, single `drill.drl` through-hole drill file with 0.20 mm min drill and 0 blind drill files, BOM, PnP).
+  - **Fails.** KiCad 10.0.9 DRC, zones refilled, scratch copy, 2026-12-22: 3 `shorting_items` (`GND` vias on `U1` pad 187, `U851` pin 19 and `J31`'s mounting pad), 57 `clearance`, 4 `hole_clearance`, 4 `solder_mask_bridge`, 2 `courtyards_overlap`, 0 `tracks_crossing`, 0 unconnected. **This run didn't have the board's net classes, so it doesn't count.** With them: at least 499 `clearance`, KiCad stops listing there.
+  - The earlier `vcad fab-prep` result (0 route-attributable violations) is withdrawn as DRC evidence. Its package is do-not-order.
 
 ## Open calls before fab release
 

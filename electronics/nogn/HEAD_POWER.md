@@ -127,7 +127,7 @@ Pin prices are undated distributor listings.
 | 6 | 6 | T1_P | 12 | T1_N |
 
 - **Micro-Fit rating:** 5 A per contact for 12 circuits at 20 AWG, all powered, 30 °C rise **[D]** (PS-44300-001 L3, 2016, interpolated by Molex; PS-43045 M1, 2007, also gives 5 A at 20 AWG). 600 V UL, 250 V TUV, 105 °C maximum including the rise. By I², 3 A through one contact is about 11 °C of rise **[E]**. Both sheets are old revisions; the current one couldn't be downloaded. The Nano-Fit figure is with nerv.
-- **It fits.** The header takes 29.1 to 52.3 mm along the bottom edge, on the back. No chip moved; 30 small parts did. KiCad 10.0.9 gives 0 shorts and 0 clearance errors, and the 48 V path solves at 10.6 mΩ through one contact, against a 20 mΩ target. This uses KiCad's footprint. Check it against Molex's drawing before any order.
+- **It fits.** The header takes 29.1 to 52.3 mm along the bottom edge, on the back. No chip moved; 30 small parts did. The KiCad 10.0.9 run for it was without the board's net classes and doesn't count, and the 48 V path solves at 10.6 mΩ through one contact, against a 20 mΩ target. This uses KiCad's footprint. Check it against Molex's drawing before any order.
 - **What the move costs:** the T1 choke `L851` now sits on the front, about 6 mm above the pins, and the T1 pair isn't routed. A camera power resistor, a camera capacitor and a USB-C capacitor moved 7 to 14 mm. The gap to `U851` is 0.1 mm between courtyards.
 - **Not hot-pluggable: don't connect or disconnect `J800` with 48 V on.**
 

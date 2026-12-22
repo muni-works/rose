@@ -711,7 +711,7 @@
 [part "U706" "nxhat:TPS709" "TPS70930DBVR 3.0 V, 30 V in" "Package_TO_SOT_SMD:SOT-23-5"
   #["1" "VSYS_OR" "2" "GND" "5" "RTC_3V"]]   ;; EN open = on (TI)
 [cfp "C794" "1u 50V" C0603 "VSYS_OR" "GND"]
-[cfp "C795" "4.7u 25V X7R" C0805 "RTC_3V" "GND"]   ;; TI wants 2 uF real or more. 25 V: with U706 shorted it sees VSYS_OR
+[cfp "C795" "4.7u 50V X7R" C1206 "RTC_3V" "GND"]   ;; TI wants 2 uF real or more. 50 V: with U706 shorted it sees VSYS_OR, 21.5 V, for good (audit)
 ;; U706 shorted from IN to OUT (audit, rose#195): R1076 lets at most 1.9 mA through at 21.5 V, D56 holds the module's pin at 5.2 V or less, cold included (5.0 V at 5 mA, Diodes DS18004), for good.
 ;; Clock in normal use: D56 leaks 3 uA at most at 2 V and 25 C. With 50 uA for the clock the pin keeps 2 V even if heat makes that 44 uA.
 ;; The pin takes 1.75 to 5.5 V (NVIDIA DS-10712-001 v0.4, table 22 and 26). It draws 12 to 50 uA (v1.7, seen in search only): 0.5 V over R1076 at most.

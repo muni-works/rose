@@ -50,6 +50,7 @@ The coordinator agreed on 2026-12-22, on conditions. It is a drawing choice unti
 1. **Silkscreen `TX1`:** "ORIN NX ONLY, NO ORIN NANO". It has to be readable with the socket empty and with the module in.
 2. **Assembly step, before the module goes in:** read its label. It has to say Orin NX. Then power on before the head is closed: `D61` has to stay dark. **The fan and sensor plug must be connected for that,** otherwise the head stays off because the open sensor reads as hot. On the pack alone, off the neck, a minute at most, nothing touching the board.
 3. **Lock without software:** `MODULE_ID`, pin 217, is open on modules for 5 to 20 V and tied to ground on 5 V ones (DS-10712-001 v0.4, tables 21 and 26, preliminary) **[D]**. `D60` then holds `U24`'s enable at 0.75 V or less **[C]**, it needs 1.18 V **[D]**. The 9 to 12.6 V never reach the module.
+   - **Not signed by the audit** until somebody measures a real 5 V module or NVIDIA says it.
    - **ASSUMED: tied with 47 kΩ or less.** The sheet doesn't say how strongly. From about 100 kΩ on the lock is no longer certain.
    - **An open contact at pin 217 looks like an NX.** An open `D60` isn't noticed either. A shorted `U24` passes the voltage on in spite of the lock.
    - The board's 3.3 and 1.8 V are still there with a wrong module in, as on any start before the module runs.
