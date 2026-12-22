@@ -56,7 +56,9 @@ It uses a motor and bus we already have and leaves the head's insides alone. **I
 rose asked for 25°, because a deep squat rests at 20. The spring is 1.08 N·m/rad with a small preload.
 
 ## What holds the head when the power goes?
-**Recommended: a friction ring of 0.9 N·m.** With a good spring the head stays where it is at every tilt and at any lean up to 45°, with no rule for the software to follow. It may move more than twice as much as with the 1.4 ring. **It doesn't meet the 39 N target in one case:** spring already broken and power lost while the body leans about 30° or more.
+**Recommended: a friction ring of 0.9 N·m.** With a good spring the head stays where it is at every tilt and at any lean up to 45°, with no rule for the software to follow. It may move more than twice as much as with the 1.4 ring. **Chosen by the coordinator, 2026-12-22.**
+
+**Accepted remaining risk, not "meets the target":** if the spring is already broken and the power goes at the same moment, the head can fall. First touch at the chin is 22 to 42 N at 30° lean and **60 to 119 N at 45°**, over the 39 N target. Accepted because it needs two faults, because the rules below exclude it once a check has failed, and because a stiff head would be a cost every day.
 
 | | ring 1.4 | **ring 0.9** | ring 0.6 + lean rule | power-off brake |
 |---|---|---|---|---|
@@ -85,15 +87,18 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 - A smaller brake with a gear, such as Warner FSB003 (0.34 N·m, about 85 g), draws about 4.4 W the whole time ([Warner](https://warnerelectricparts.com/warner-electric-1702-2221-fsb003-spring-applied-brake-24-vdc-3-16-bore/)). That's 40 to 65 °C hotter, and there are only 14 mm of height for it under the motor.
 - A pin that locks into teeth would fit better, but it lets the head drop to the next tooth. Not worked out.
 
-**The 0.9 ring's weak case, and what limits it**
-- It takes a broken spring and a power loss at the same time. A hard knock could cause both.
-- With a good spring check the body may lean past 25°. After a failed check it may not, and the head stays above 15° down. **There even 45° of lean holds.**
-- A broken spring only shows while the head moves, and only away from about 10° down: 0.10 N·m at 15°, 0.29 at 25°, 0.54 at 38°. **So a head standing still at 45° lean hides it.** Before the body leans past 25°, the head has to nod once to 25° or more.
+**Rules the risk was accepted on.** They belong in the controller, not in the motion software. Not written yet.
+
+1. **No fresh passed check, no lean past 25°.** The check is one nod to 25° down or more. A broken spring only shows while the head moves, and only away from about 10° down: 0.10 N·m missing at 15°, 0.29 at 25°, 0.54 at 38°. So a head standing still at 45° lean hides it.
+2. **A check stays valid for 10 minutes** (proposal). Every normal nod to 25° or more renews it. It's void at once after a restart, a power loss or **any knock over 2 g** on the motion sensor (guess, to be set from tests). If it runs out while the body leans past 25°, the head nods there or the body comes back to 25°.
+3. **After a failed check:** head no lower than 15° down, no lean past 25°, and the robot says so. Then the head stays up even at 45° lean.
+4. **Ring measured below 0.77 N·m:** same as a failed spring. Below that a good spring no longer holds the head at 45°.
+5. **Motor at 100 °C while leaning:** it lets go only if the ring holds. **If the head creeps, catching it wins over protecting the motor,** up to the motor's own cut-out at 135 °C, while the body straightens up first.
 
 **Ring data**
 - **Allowed range: 0.77 to 1.03 N·m.** Below that a good spring no longer holds the head at 45° lean.
 - **Wear (estimate):** two linings of 10 to 15 mm radius, pressed with about 240 N. 2,000 nods of 30° a day for 5 years make about 24 km. For the 1.4 ring that was 0.01 to 0.2 mm, here about a third less. A wave spring takes that up. **Needs a life test.**
-- **Room:** it only just fits beside the bearing, with a 2 mm steel arm instead of 3.5 mm. **Not drawn, so not proven.**
+- **Room:** it only just fits beside the bearing, with a 2 mm steel arm instead of 3.5 mm. **Not drawn, so not proven. Nothing on this neck counts as done until it's drawn with its bearing and arm.** If it doesn't fit, the choice goes back to the coordinator.
 - Bellows or a wider ball don't keep fingers out of the gap, and a damper strong enough has no room.
 
 **Spring and ring check at every start.** The head nods slowly down and up with the body upright. Half the sum of the two torques is the load, half the difference is the friction. So the ring doesn't fool the spring check, and the same nod finds a worn ring.
@@ -101,7 +106,7 @@ Forces are first touch at the chin, worst starting tilt, driver letting go compl
 **Fingers under power.** The gap runs from 22 to 5 mm. A tilt limit that never closes below 25 mm isn't possible.
 - The motor may push 0.4 N·m more than ring and load need, and closes at 30° a second at most. **Then a finger gets 10 N steady and 25 to 35 N at the first touch.**
 - This limit depends on tilt and lean. **nerv can do it:** new value every 10 ms, about 20 ms to react, no closing torque if the tilt or motion sensor is missing. Not written yet.
-- **Torque for nerv's trips:** ring at most 1.03, motor 0.13, load 0.87 (1.11 with a broken spring), plus 0.4: **2.4 N·m, 2.7 with a broken spring.** That's under nerv's 3.0 limit but over the 2.0 trip.
+- **Torque for nerv's trips:** ring at most 1.03, motor 0.13, load 0.87 (1.11 with a broken spring), plus 0.4: **2.4 N·m, 2.7 with a broken spring.** That's under nerv's 3.0 limit but over the 2.0 trip. After a failed check lean ends at 25°, so 2.5 is the most ever needed. **Proposed: trip at 2.8 for 50 ms, 3.0 stays the limit.** nerv hasn't agreed yet.
 - **The force is only as good as the friction figure.** A ring that lost 0.1 N·m since the last check adds 2.5 N steady. A soft chin edge barely lowers the first touch (22 instead of 25 to 35 N) and nothing after that.
 - **What remains:** a spring that breaks during use and hasn't been noticed: 23 N steady, 50 to 56 N at first touch, or 48 to 51 at 20° a second. **It's noticed within the same nod:** at 30° a second the missing torque passes 0.2 N·m at 20° down and 0.29 at 25°, when the gap is still over 8 mm. The motor then stops, about 20 ms later. That makes at most about half a second from 10° down. After that the limit is lowered and it's back at 25 to 35 N. 0.2 N·m as the threshold is a guess until the ring has been measured.
 
