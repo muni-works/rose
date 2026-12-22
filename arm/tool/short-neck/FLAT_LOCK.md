@@ -82,8 +82,8 @@
 ## Conditions for the bolt (audit)
 audit says yes for the first robot on the bench, and looks at it again before it walks free. nerv has said yes too.
 1. **A latch that isn't fully up gets noticed.** Switch A feels the latch's tongue, switch B the last bit of the turn. If either is missing: no 48 V on the pads and no start. While running, the head's power goes and the nod stops. Possible on paper: the tongue reaches through a notch in the head's hub.
-2. **Without the latch the head doesn't turn out by itself: at least 4 Nm,** measured with the latch taken out, on the worn and greased lock after at least 500 swaps. With one of three balls failed still 2 Nm. A runaway motor isn't counted, because switch A cuts its power. Three flat springs that snap into notches in the head's hub (audit agrees), see "Side by side". No broken piece may jam the lock or reach the contacts, and service checks and replaces them.
-3. **At least 20 ms from switch B opening until the first power contact parts,** with switch A stuck closed, at the fastest turn by hand. By estimate about 90 ms are there at 8 rad/s, if the power pads run on for about 20 degrees. To measure: how fast people really turn it, and how long the pads take to go dead on both halves. It only holds for turning, so the lock has to prevent pulling off or tipping.
+2. **Without the latch the head doesn't turn out by itself: at least 4 Nm,** measured with the latch taken out, on the worn and greased lock after at least 500 swaps. With one of three springs removed still 2 Nm. A runaway motor isn't counted, because switch A cuts its power. Three flat springs that snap into notches in the head's hub (audit agrees), see "Side by side". No broken piece may jam the lock or reach the contacts, and service checks and replaces them.
+3. **At least 20 ms from switch B opening until the first power contact parts,** with switch A stuck closed, at the fastest turn by hand. The power pads have to run on for about 20 degrees for that. By estimate that gives about 40 ms at a quick turn of 8 rad/s, and 20 ms at 15. To measure: how fast people really turn it, and how long the pads take to go dead on both halves. It only holds for turning, so the lock has to prevent pulling off or tipping.
    - nerv reads A and B separately. At every swap both have to open, A before B, otherwise no start until a person has looked at it. A new or unknown head, or 10 starts without seeing both open: one press and turn with the ports off.
    - While turning, no contact may slide over a neighbour with a different voltage. Holds on paper, see "Side by side".
    - **The 20 ms mean no current,** that takes 5 ms at most (nerv, by hand). **Voltage:** below 10 V before the head can be lifted off, after 1 s at most (audit). By hand, port 5 takes about 0.1 s to get below 10 V on both halves, about 0.5 s if both of nogn's switches are shorted. Port 6 has next to nothing on the head's pads while nogn's switch is open (not drawn yet). If that one is shorted, the motors' capacitors stay on the pads, about 0.5 J, for an unknown time. nogn adds a resistor that empties the pads.
@@ -91,7 +91,7 @@ audit says yes for the first robot on the bench, and looks at it again before it
    - A on `SEAT1`, B on `SEAT2` with the tear wire for a hard fall in series. Both only open their wire, never to ground.
 4. **Service list:** press the latch with voltage on the pads, it must not move.
 
-If the balls don't fit, audit gets told before anything else changes. If 2 can't be done at all, the bolt has to hold the lock itself, and that's a question for Cam.
+If 5 Nm turn out too low after wear, a deeper notch or thicker lugs come first (audit). If 2 can't be done at all, the bolt has to hold the lock itself, and that's a question for Cam.
 
 ## Side by side: contacts, springs, latch
 By hand and with `lock_layout.mjs`, angles only, no tolerances. **They fit.**
@@ -107,6 +107,6 @@ By hand and with `lock_layout.mjs`, angles only, no tolerances. **They fit.**
 
 ## Not solved
 - Where switch B and its post sit. There is room on the two inner rings of contacts.
-- Whether these three ideas fit, with real parts.
+- Whether switches, bolt with coil and the edge against pulling off fit, with real parts.
 - The maker's own rating for the bearing.
 - The plug's wires within r 33, with a real plug.
