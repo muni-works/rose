@@ -57,7 +57,7 @@ Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ771
 | rule | value |
 |---|---|
 | stop-charge in the AFE | 4.20 V ±15 mV after 0.25 s, 61 mV under the backup's lowest trip (4.276 V) |
-| cell temperature | starts from 5 to 40 °C, stops outside 0 to 45 °C, in the firmware and in the AFE |
+| cell temperature | starts from 5 to 43 °C, stops outside 0 to 45 °C, in the firmware and in the AFE. After a temperature stop at least 5 minutes' pause (rose#156) |
 | cell under 2.0 V | no charging until the firmware restarts |
 | cell from 2.0 to 3.0 V | 256 mA |
 | highest cell at 4.17 V | stops; starts again under 4.10 V |
@@ -172,7 +172,7 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 - **Exception, accepted by the Coordinator (2026-12-22): nogn's charge contact stays live for a moment after an unplug.** The rule is otherwise no live contacts on that half. Why it's accepted: unplugging while charging can't be prevented, and the time and current are limited. Only with all of this:
   - **Fast stop:** when the charge current drops to nearly zero, full charge ends within 10 ms, in hardware or in the heartbeat chip. The 1 s data timeout stays as a second, independent stop. Afterwards only the 20 mA pulses.
     - **Start (Coordinator):** until current is seen, nogn offers at most 0.5 A. Full charge only after that. No current within 1 s: stop.
-    - Our charger needs no more than that to start: 21.6 µF fill in about 1 ms at 0.5 A, and the converter starts 150 ms after the voltage arrives (TI). **Our firmware isn't ready for it:** it can take up to 10 s to set the charger again after the voltage comes back, and then asks for up to 1.8 A at once. To change: react to `CHG_OK` within 0.5 s, keep to 0.4 A for the first 3 s, then rise.
+    - Our charger needs no more than that to start: 21.6 µF fill in about 1 ms at 0.5 A, and the converter starts 150 ms after the voltage arrives (TI). The firmware asks for its first current about 0.3 s after `CHG_OK`, at most 384 mA for the first 3 s (rose#156, simulation only).
     - **An empty pack draws too little to be seen:** 256 mA below the low-cell limit, about 0.1 A at 20 V (by hand), and nogn can't tell anything below 0.1 to 0.2 A from zero. **So nogn may stay at 0.5 A without seeing current** (Coordinator, 2026-12-22), as long as our data is valid, at most 1 s old, and says "low cell, charging". No step to full charge before current is seen. A pack that reports a dead cell gets no charge at all.
     - **Time limits for that (proposed, from estimates, to be set on the bench):** the low cell has to rise 50 mV in the first 15 minutes, or pass the limit, and pass the limit within 60 minutes. Otherwise the pack stops and reports it. 256 mA puts in 64 mAh in 15 minutes and 256 mAh in an hour, about 2 and 9 % of a P28A, 1.3 and 5 % of a P50B, and a cell this empty rises steeply. nogn stops by itself after 65 minutes.
     - It can only act once charge current has flowed. While our charger is still starting there is none, so an unplug in that moment is left to the 1 s timeout. No current within a set time also stops the charge; that time follows from our charger's start, not measured yet.
@@ -184,7 +184,7 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
   - Two rows of 3: top plus, minus, charge; bottom plus, minus, data. Charge touches only minus and data.
   - One row of 6: plus, plus, minus, charge, minus, data. Charge touches only minus.
 - **nogn's current limit gets two steps in hardware** (agreed, not drawn): 0.425 to 0.575 A until current was seen, then 2.3 to 2.9 A.
-- **From the neck our charge contact gets 11.2 to 12.0 V** once nogn's new diode is in. **To change in the firmware:** the charger's own input limit isn't set today, it takes the voltage without load minus 1.28 V. It has to be set to about 10.5 V. The 11.0 V we once told nogn would act at up to 11.3 V, and the charger would back off for nothing.
+- **From the neck our charge contact gets 11.2 to 12.0 V** once nogn's new diode is in. The firmware sets the charger's input limit to 10.5 V (rose#156). The 11.0 V we once told nogn would act at up to 11.3 V, and the charger would back off for nothing.
 - **nogn's side is right:** its 1 kΩ (0.25 W) already sits in front of its clamp.
 - **Our `D9` would burn if charge touches data.** It's a small 5 V clamp straight on the contact, in front of `R35`. **To change with the final plug:** `R35` first, then `D9`, so at most about 15 mA flows. `R35` then takes 0.23 W and needs a bigger size than now.
 - **Switching a pack off for a swap: today only with the button on the pack's own board,** 3 s, which nobody can reach with the head closed. The LEDs are on that board too and dark in normal use, so dark doesn't mean off. A tap on the button of a pack that's off wakes it.
@@ -952,6 +952,9 @@ How long a pack that is switched off can lie, from its own electronics alone. Ad
 | **time to lose 20 % of the charge** | **about 2.3 years** (P28A, 2,800 mAh) | **about 1.2 years** (pro, 5,000 mAh) |
 | time to lose 2 %, about what an emptied pack may have left (our guess) | about 3 months | about 6 weeks |
 
+- **Waking an empty pack from the neck** (rose#156, simulation only): it wakes on a new rise of the charge voltage from below 0.5 V, not on a steady voltage. It sends messages at once, asks for charge, and stays on 10 s without an input. Then 256 mA until every cell is above 3.0 V. Tested with cells from 2.05 V up.
+  - **Not after a stop** (short, overcurrent, heat): the pack wakes, says why, takes no charge and needs its button.
+  - **Not below 2.0 V in any cell:** dead for good.
 - **So a pack that ran empty has to be charged within a month.** Below 2.0 V a head pack's cell counts as dead for good. It's in `battery/README.md`, for the user instructions.
 - **The clamps are the biggest part and the least certain one.** HV's work at 50.4 V with a 51 V rating, so near their limit when full, and warm they leak more.
 - **To measure on the first boards:** the current from the cells when switched off, at 25 and 45 °C, full and nearly empty.

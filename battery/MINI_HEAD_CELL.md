@@ -52,7 +52,7 @@ From the P28A sheet's discharge curves at 2.8 A, compared with its curve at 23 �
 
 ## Temperature and charging, for skul's room table
 
-- **The maker's limits** are 0 to 60 °C for charging and −40 to 60 °C for use, both as ambient temperature. **45 °C is our own limit.** Charging stops at 45 and starts again only at 40 in today's firmware. **To change: start again at 43, after a pause of at least 5 minutes** (skul: on USB-C in a 30 °C room the cells only cool to 40.6, so charging would never come back).
+- **The maker's limits** are 0 to 60 °C for charging and −40 to 60 °C for use, both as ambient temperature. **45 °C is our own limit.** Charging stops at 45 and starts again at 43, after a pause of at least 5 minutes (rose#156, tested in simulation only; it was 40 before. skul: on USB-C in a 30 °C room the cells only cool to 40.6, so charging would never come back).
 - **Sensor error around 45 to 50 °C: about ±1 °C** for sensor and chip together, by hand: sensor 1 % and 1 % B-value (0.5 to 0.6 °C), the chip's pull-up drift (0.3 °C), the rest rounding. How well the sensor touches the cell isn't in that and isn't measured. **Use 2 °C.** The pack uses the hottest of its three readings.
 - **Heat from charging at 2 A:** cells 0.4 W new, 0.5 W aged (30 and 45 mΩ each), and about 1.5 to 2.5 W in the charger (24 W out at 90 to 94 %). TI's typical curves give about 94.5 % from 20 V and 96.5 % from 12 V, on TI's board, before our fuse, shunts and `Q7`. By hand, not measured.
 - **On the neck** the head runs from nogn's 12.0 V rail, not from the cells, once the pack has fallen to about 12.0 V (nogn). Above that the cells still carry it.

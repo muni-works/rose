@@ -193,6 +193,12 @@ Draft shop records: `shop/hart-*.yaml` (not in muni-shop; not validated against 
 ## User instructions must say
 - **Charge an empty pack within a month.** Left longer, its own electronics can drain the cells until the
   pack is dead for good. Worked out by hand, not measured (`electronics/hart-bms-hv/PROTECTION_REVIEW.md`, "Storage").
+- **Storing a head or a spare pack: charge it fully first, switch it off, and recharge it every 6 months.** By hand, not
+  measured: switched off, the pack's electronics take about 0.7 % a month (LV, P28A). The cells' own loss comes on top; we
+  assume up to 3 % a month. Together that's about a fifth in 6 months. **It has to be switched off:** a head that's only unplugged from the
+  neck runs on its pack until that is empty, and then the one-month limit above counts.
+- **"USB-C makes the battery last longer. It hardly charges while the head is working."**
+- **"An empty head can't be started from USB-C. Put it on the neck."**
 - **Swapping the head pack, by a trained person** (planned; nothing built, steps 3 and 7 don't exist yet, and neither does the pack's fastening):
   1. **Order still open (skul, asking gryp):** support the robot and unplug USB-C. Then unplug the neck, take the head off, and undo the four base screws and the base. On the mini the neck's plug can only be reached with the base off.
   2. Lay the head upside down in a soft ring. **It must not stay upright without its base:** the inside would hang on two small ears. The head keeps running on its pack.
