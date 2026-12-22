@@ -2,7 +2,7 @@
 
 Written before any copper moved (2026-12-22). A board that misses a target here is not orderable, even if DRC passes.
 
-**Status: targets only. No layout change yet.**
+**Status: targets only. No layout change yet.** The inner-plane rule was revised the same day, still before any layout change: see "Temperature rise", item 3.
 
 ## Load cases
 
@@ -38,16 +38,17 @@ Copper only, pad to pad, at 20 °C. Shunts, FETs, the fuse and connector contact
 
 ## Temperature rise: 20 °C or less
 
-1. **Runs longer than 5 mm:** IPC-2221, `I = k · ΔT^0.44 · A^0.725` (A in mil²), k = 0.048 outer and 0.024 inner.
+1. **Outer runs longer than 5 mm:** IPC-2221, `I = k · ΔT^0.44 · A^0.725` (A in mil²), k = 0.048. That is 4.7 mm of 1 oz for 10 A and 21.5 mm for 30 A.
+2. **Necks of 5 mm or less between wide copper or pads:** conduction to both ends dominates, `ΔT = ρJ²L²/8k`. Limit 5 °C. For scale, 30 A through a 5.6 mm wide, 2 mm long neck rises about 0.5 °C.
+3. **Inner 0.5 oz planes (`GND`, `VBUS48`):** IPC-2221 inner (k = 0.024) asks for 24.6 mm at 10 A and **111.8 mm at 30 A, wider than the board**. No layout meets that rule at this copper weight. The planes are judged instead on solved loss plus a heat-spreading estimate (10 W/m²K from each face).
 
-   | Current | Outer 1 oz | Inner 0.5 oz alone |
-   |---|---|---|
-   | 10 A | 4.7 mm | 24.6 mm |
-   | 30 A | 21.5 mm | 111.8 mm |
+   | Net, best case (solid plane, 30 A, worst three ports) | Loss | Rise from that loss | Worst single port |
+   |---|---|---|---|
+   | `VBUS48`, In3 0.5 oz | 0.62 W | 8 °C | 1.3 mΩ |
+   | `GND`, In1 0.5 oz alone | 0.84 W | 11 °C | 1.4 mΩ |
 
-   Inner 0.5 oz layers add little. They get credit only for the current the DC solve puts in them.
-2. **Necks of 5 mm or less between wide copper or pads:** at most 3 A per mm of 1 oz width. Conduction to both ends dominates: `ΔT = ρJ²L²/8k`, about 1 °C for 5 mm at that density. That is 10 mm of width for 30 A and 3.3 mm for 10 A.
-3. **Vias:** IPC-2221 with the inner k, on the plated barrel (20 µm).
+   So the resistance targets are reachable at 0.5 oz, with little to spare. The estimate covers copper loss only, in open air. FET, shunt and fuse heat, and the enclosure, come on top and are not modelled.
+4. **Vias:** IPC-2221 with the inner k, on the plated barrel (20 µm).
 
    | Drill | Current each | Needed for 10 A | Needed for 30 A |
    |---|---|---|---|
@@ -59,7 +60,7 @@ Copper only, pad to pad, at 20 °C. Shunts, FETs, the fuse and connector contact
 
 ## Pulses
 
-- **Copper, 50 A for 0.5 s:** no heat loss assumed, `ΔT = ρ(I/A)²t/c`. 17 mm of 1 oz rises 18 °C and 10 mm rises 51 °C. A run narrower than 16 mm must therefore be a short neck, where conduction holds it down.
+- **Copper, 50 A for 0.5 s:** no heat loss assumed, `ΔT = ρ(I/A)²t/c`. 17 mm of 1 oz rises 18 °C and 10 mm rises 51 °C. A run narrower than 16 mm must therefore be a short neck, where conduction holds it down (limit 20 °C at 50 A).
 - **Copper, 20 A for 0.2 s:** 4 mm of 1 oz rises 20 °C.
 - **RS1, 50 A for 0.5 s:** 2.5 W and 1.25 J in a 1 W part. The April 2022 WSK2512 datasheet lists a short-time overload test of 5 × rated power for 5 s. The December 2023 revision drops that figure and points to Vishay's calculator. Likely fine, **not confirmed**: run the calculator or bench it.
 - **Hot-swap FET SOA:** set by `Q2`/`Q3` and the `dv/dt` start, not by copper. Not re-checked here.
@@ -72,7 +73,7 @@ Copper only, pad to pad, at 20 °C. Shunts, FETs, the fuse and connector contact
 
 ## How it is checked
 
-DC solve on KiCad-filled copper, including vias, spokes and the `GND` return. Assumes 1 oz outer at 0.50 mΩ/sq, 0.5 oz inner at 1.13 mΩ/sq and 20 µm plating. The solver reads low on thin tracks, so each path is run at 0.05 and 0.025 mm grids and passes only if both meet the target.
+DC solve on KiCad-filled copper, including vias, spokes and the `GND` return. Assumes 1 oz outer at 0.50 mΩ/sq, 0.5 oz inner at 1.13 mΩ/sq and 20 µm plating. This solver reads low on thin tracks and torc's (`torc_a27_power.rs`) reads high, so each path must pass in both. They bracket the old `VIN_F` at about 325-350 mΩ. Each path is also solved with tracks under 0.3 mm removed; if that opens it, it fails.
 
 ## Known limits outside the copper
 

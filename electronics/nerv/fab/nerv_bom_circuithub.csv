@@ -96,5 +96,5 @@ U25,1,Winbond,W25Q128JVSIQ,W25Q128JVSIQ 16MB NOR Flash,SMT,Turnkey,,SOIC-8 208mi
 U26,1,STMicroelectronics,ISM330DHCXTR,ISM330DHCXTR 6-Axis IMU,SMT,Turnkey,,"Industrial 6-DOF IMU, LGA-14, near board center"
 U27,1,Microchip,24AA02E48T-I/OT,24AA02E48T-I/OT EUI-48 EEPROM,SMT,Turnkey,,I2C board ID + globally unique EUI-48 MAC address
 U28,1,Texas Instruments,TPS2116DRLR,TPS2116DRLR 5V Priority Mux,SMT,Turnkey,,2.5A 37mR 5V priority power mux replacing D4/D5 (Fix 6: 4.73V min on 4.75V USB-C)
-"Y1,Y2",2,Abracon,ABM8-25.000MHZ-B2-T,25MHz Crystal 3225 4-Pin,SMT,Turnkey,,STM32H7 & DP83TC812 25MHz crystals (18pF/10pF check)
-"Y4,Y5,Y6",3,YXC,XL2EL89CRI-111YLC-40M,40MHz Crystal 3225 4-Pin,SMT,Turnkey,,"MCP251863 40MHz CAN-FD crystals; rev A3: was ABM8-40.000MHZ-B2-T (no stock); 40MHz 18pF, +/-10ppm, ESR 40R (was 35R), -40..85C"
+"Y1,Y2",2,Abracon,ABM8-25.000MHZ-10-D1G-T,25MHz Crystal 3225 4-Pin,SMT,Turnkey,,STM32H7 & DP83TC812 25MHz crystals; 10pF load to match the 10pF caps (was -B2-T, 18pF), -40..85C
+"Y4,Y5,Y6",3,TST,TZ3451D,40MHz Crystal 3225 4-Pin,SMT,Turnkey,,"MCP2518FD 40MHz crystals; 10pF load to match the 10pF caps (original ABM8-40.000MHZ-B2-T was 18pF, -20..70C); ESR 15R, -40..105C"
