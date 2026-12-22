@@ -335,7 +335,7 @@ Circuit in the head, nogn's board; `battery/HEAD_LFP.md` 6b (#221, `7bb94763`). 
 - **"Lock the nod", also called "sit has begun": `0x013` byte 4, bit 3.** Sent at once at the start of every controlled sit, also one ordered by a fault. Format below. A program may lock, never unlock.
 - **No "nod locked" within 1 s of "sit has begun": port 6 off at once,** not after 2 minutes (hart, audit; `9d4d0053`). For nerv that works from the start of the sit: a locked nod has no motor power either, so the only extra loss is the turn motor. *Condition:* rose checks that a loose turn axis and a head held by the friction ring alone don't upset the sit. **First result (rose 2026-12-22, simulated): 12 of 12 slow sits hold,** neck motors off from the start, level and 1° slope, with a 0.4 N·m ring and without any. More runs follow. Without a ring the head falls to its rear stop: a danger for fingers there, not for the robot. Head silent: the same 1 s.
 - **Backup without any program:** port 6 below 30 V locks in hardware, on the stop button at once.
-- **No arming before the head has reported "nod locked" at least once since port 6 was last on.** That finds a dead detector. It isn't "locked at the moment of arming", because a person may enable the nod just before, while port 6 is still dead.
+- **No arming before the head has reported "nod locked" at least once since port 6 was last on.** Read with port 6 off, so without the start test: bit 0 = 1, bit 4 = 0, nerv's own bit 6 = 1. A dead detector is found by the start test after port 6 comes on (nogn, audit 2026-12-22). It isn't "locked at the moment of arming", because a person may enable the nod just before, while port 6 is still dead.
 
 #### Messages for the nod lock, for `U37`'s program (nogn writes it, coordinator 2026-12-22)
 *Agreed with nogn 2026-12-22, both checksum examples recalculated there. Nothing programmed. Both boards' next version only, because today's nerv can't measure port 6.* CAN on the neck, 11-bit identifiers, 8 bytes, numbers with the low byte first.
@@ -346,7 +346,7 @@ Circuit in the head, nogn's board; `battery/HEAD_LFP.md` 6b (#221, `7bb94763`). 
 |---|---|
 | 0-1 | start number, one higher at each start of nerv |
 | 2-3 | valid presses that enabled the robot since that start |
-| 4 | bits 0-2 port 5 (0 on, 1 off, 2 trying again, 3 off until a person comes). **Bit 3: lock the nod.** **Bit 4: both chest blowers lost.** Bit 5: 0. Bit 6: port 6 off and below 5 V. Bit 7: port 5 under 20 W |
+| 4 | bits 0-2 port 5 (0 on, 1 off, 2 trying again, 3 off until a person comes). **Bit 3: lock the nod.** **Bit 4: both chest blowers lost.** Bit 5: 0. Bit 6: port 6 off and below 5 V, **0 whenever nerv doesn't know,** also after a restart until port 6 has been measured. Bit 7: port 5 under 20 W |
 | 5 | format version, 1 |
 | 6 | sequence, +1 per message, wraps |
 | 7 | checksum |
@@ -362,15 +362,22 @@ Circuit in the head, nogn's board; `battery/HEAD_LFP.md` 6b (#221, `7bb94763`). 
 
 | Byte | Content |
 |---|---|
-| 0 | bit 0: **nod is locked,** read from the memory and from the dead voltage behind both switches. Bit 1: nod is enabled. Bit 2: neck switch open, motors still fed. Bit 3: a cut-off has tripped, a person has to look. Bit 4: start test passed (both cuts, discharge, clutch). **Bit 5: I hear nerv right now,** last valid `0x013` at most 0.3 s old. Rest 0 |
+| 0 | bit 0: **nod is locked,** read from both memories and from the voltage behind both switches, under 10 V. **With port 6 on it stays 0 until the start test is through.** Bit 1: nod is enabled. Bit 2: neck switch open, motors still fed. Bit 3: a cut-off has tripped, a person has to look. Bit 4: start test passed since port 6 came on, always 0 while it's off. **Bit 5: I hear nerv right now,** last valid `0x013` at most 0.3 s old. Rest 0 |
 | 1 | why it was locked last: 0 unknown, 1 start, 2 port 6 gone, 3 bit 3 from nerv, 4 nerv silent or restarted, 5 button, 6 time over, 7 too fast, 8 too much current, 9 current without movement, 10 the computer, 11 test failed, 12 the two memories differ or one doesn't lock (a fault, bit 3 is 1 with it, only a person clears it) |
 | 2 | low byte of the start number last heard from nerv: shows that `U37` hears nerv |
 | 3-4 | 0 |
 | 5-7 | version 1, sequence, checksum. Test: `16 00 01 02 02 00 00 01 09 -> 0xF7` |
 
-- **"Locked" only counts if `U37` has seen voltage behind each switch once in the start test** (audit): otherwise a dead reading looks like "off".
+- **With port 6 on, "locked" only counts if `U37` has seen voltage behind each switch once in the start test** (audit): otherwise a dead reading looks like "off". Every time port 6 was off, that proof is void.
 - **nerv counts it as locked only if** bit 0 is 1, bit 1 is 0, bit 5 is 1, byte 2 is right and the message is at most 150 ms old. Anything else = not locked.
-- Not locked 1 s after bit 3 went to 1: port 6 off. Not seen locked since port 6 was last on: no arming.
+- Not locked 1 s after bit 3 went to 1: port 6 off. **Also while the start test is still running.** Not seen locked since port 6 was last on: no arming.
+- **After port 6 comes on nerv accepts bit 0 = 0** (nogn, audit 2026-12-22; otherwise nothing could ever arm):
+  - **nerv doesn't enable the nod motor and sends it no movement until bit 4 is 1.** The turn motor isn't affected.
+  - **The nod is enabled (bit 1) and bit 4 still isn't 1 after 2 s** with port 6 on (*proposed*; nogn's model takes 0.3 s): port 6 off, reported, no second try without a person.
+  - **Nobody enabled the nod:** no time limit, it stays locked. The buttons only work while port 6 is under 10 V, so it stays that way until the next start. "Locked" is then never proven, so a sit switches port 6 off after 1 s. Harmless by rose's first runs.
+  - Bit 4 falls back to 0 while port 6 is on: nod motor off, then the same 2 s.
+- **Port 6 is never switched on again before bit 6 has been 1 in at least three messages.** Otherwise a short off would keep an old test result alive.
+- At least 5 ms between two `0x016`.
 
 **`0x017`, head to nerv: a person's answers before arming** (agreed with nogn 2026-12-22), every 100 ms while valid. Bytes 0-1: nerv's start number. 2-3: number of valid presses at the moment of the answer, both copied from `0x013`. 4: bit 0 floor checked, bit 1 support confirmed. 5-7: version, sequence, checksum as above. **Good for one arming only:** the next press raises the number, so an old answer no longer fits. Missing or not matching = "no".
 
