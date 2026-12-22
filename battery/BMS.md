@@ -49,7 +49,7 @@ RP2350 (PIO CAN) ── isolated CAN (ISO1042) ── classic CAN 2.0B 250 kbit/
 
 - **AFE:** BQ76952. It covers 3–16S, has a built-in coulomb counter, and drives the CHG/DSG FETs directly, with hardware OV/UV/OC/SC protection that does not depend on the MCU. Short-circuit trip is under 200 µs [TI datasheet class].
 - **Second level (lv):** BQ7718 (OVP-only), driving a Dexerials SFH-class 3-terminal fuse. This blows permanently if the cells overcharge while the AFE and FETs have failed.
-- **Second level (hv):** BQ77216 (OVP-only), which opens the CHG FETs through the AFE. It has no fuse, so it doesn't protect against a failed AFE or a shorted CHG FET. Open: see `electronics/hart-bms-hv/PROTECTION_REVIEW.md`.
+- **Second level (hv):** BQ77216, which sets its own latch and opens both FET banks without the AFE or MCU. **The robot loses power and may fall when it trips**, and it stays off until someone clears it by hand. It doesn't protect against a shorted CHG FET. Not simulated or built: see `electronics/hart-bms-hv/PROTECTION_REVIEW.md`.
 - **MCU:** RP2350, already used in mcu/, so the toolchain and Embassy are shared. It runs CAN, SOC estimation, the regen logic, logging and auth.
 - **FETs (hv):** 8× 100 V, 1.5 mΩ-class TOLL MOSFETs, high-side. Combined R about 0.75 mΩ per direction. At 12 A continuous that is about 0.1 W; at 60 A about 2.7 W, spread across a copper plane.
 - **Precharge:** done in the pack, so robot-side hot-swap inrush limiting becomes optional. nerv keeps its own for safety.
@@ -59,7 +59,7 @@ RP2350 (PIO CAN) ── isolated CAN (ISO1042) ── classic CAN 2.0B 250 kbit/
 
 | fault | level 1 (AFE + FW, recoverable) | level 2 (HW, permanent) |
 |---|---|---|
-| cell OV | 4.20 V → CHG off (after a regen warning, §5) | lv: 4.35 V → BQ7718 blows the 3-term fuse. hv: 4.325 V → BQ77216 opens the CHG FETs through the AFE |
+| cell OV | 4.20 V → CHG off (after a regen warning, §5) | lv: 4.35 V → BQ7718 blows the 3-term fuse. hv: 4.325 V → BQ77216 latches both FET banks off; the robot loses power |
 | cell UV | 3.0 V → DSG off, by hart's own firmware (nerv has none yet, so nothing else holds this limit); AFE opens at 2.53 V without firmware; 2.5 V → ship mode | — |
 | charge OC | 25 A pro / 50 A max for 1 s | MIDI fuse |
 | discharge OC | 60/80 A pro, 100/120 A max (1 s / 100 ms); 120 A needs a bench check on the connector (§2) | MIDI fuse |

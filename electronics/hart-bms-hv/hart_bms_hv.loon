@@ -3,7 +3,7 @@
 ;; Envelope: 110 x 66 mm 4-layer heavy-copper PCB (drop-in for Daly K-series pocket in pack-pro / pack-max).
 ;; Architecture:
 ;;   - Level-1 AFE: TI BQ7695202PFBR (12S: VC0..VC11 + VC16, I2C+CRC, REG1=3.3V, REG2=5V for B0505S)
-;;   - Level-2 OVP: TI BQ7721602PWR (single-IC 3-16S secondary OVP 4.325V / 1s -> hardware CFETOFF + FUSE_DRV)
+;;   - Level-2 OVP: TI BQ7721602PWR (3-16S, 4.325V / 1s) -> hardware latch that opens both FET banks, plus CFETOFF
 ;;   - Power stage: High-side back-to-back 100V IPT015N10N5 TOLL bank (2+2 pro / 4+4 max) + PDSG soft-precharge
 ;;   - Shunt:       1x 1.0 mOhm 2512 Kelvin (pro) / 2x 1.0 mOhm parallel = 0.5 mOhm (max)
 ;;   - MCU:         RP2350A (QFN-60) + W25Q32JVSSIQ 4 MB QSPI flight recorder (shared hart-bms-fw stack)
@@ -148,7 +148,7 @@
     "17" "B_NEG" "18" "AFE_SRP" "20" "AFE_SRN"
     "21" "AFE_TS1" "22" "AFE_TS2_WAKE" "23" "AFE_TS3"
     "24" "AFE_REG18" "25" "AFE_ALERT" "26" "I2C_SCL" "27" "I2C_SDA"
-    "28" "B_NEG" "29" "SEC_OVP_TRIP" "30" "S3_DFETOFF" "31" "B_NEG" "32" "B_NEG" "33" "AFE_RST_SHUT"
+    "28" "B_NEG" "29" "SEC_OVP_TRIP" "30" "S3_DFETOFF" "31" "AFE_TS_FET" "32" "B_NEG" "33" "AFE_RST_SHUT"
     "34" "+5V_AFE" "35" "+3V3" "36" "AFE_REGIN" "37" "AFE_BREG"
     "39" "AFE_PDSG" "41" "AFE_LD" "42" "AFE_PACK"
     "43" "AFE_DSG" "45" "AFE_CHG"]]
@@ -156,7 +156,11 @@
 ;; Pack/LD voltage sense resistors (100 V rated) + MOSFET-bank NTC on board
 [rfp "R24" "10k" R0805 "PACK_POS" "AFE_PACK"]
 [rfp "R25" "10k" R0805 "PACK_POS" "AFE_LD"]
-[part "TH1" "Device:Thermistor_NTC" "10k 103AT FET-bank NTC" R0603 #["1" "AFE_TS3" "2" "B_NEG"]]
+[part "TH1" "Device:Thermistor_NTC" "10k 103AT FET-bank NTC" R0603 #["1" "AFE_TS_FET" "2" "B_NEG"]]
+;; TH1 is on DCHG (pin 31, set as a thermistor input in firmware): TS3 belongs to the second pack bead on J2.15.
+;; PACK and LD allow 85 V, but D1 lets the bus reach 93.6 V: clamp at the pins, (93.6 - 72) V / 10 k = 2.2 mA.
+[part "D11" "Device:D_Zener" "BZX384-C68 68V (PACK clamp)" "Diode_SMD:D_SOD-323" #["1" "AFE_PACK" "2" "B_NEG"]]
+[part "D12" "Device:D_Zener" "BZX384-C68 68V (LD clamp)"   "Diode_SMD:D_SOD-323" #["1" "AFE_LD" "2" "B_NEG"]]
 
 ;; ============================================================================
 ;; 3. LEVEL-2 HARDWARE OVP: TI BQ7721602PWR (4.325 V, 1 s, active-high 6 V outputs)
@@ -207,19 +211,61 @@
 [part "Q8" "Transistor_FET:Q_NMOS_GSD" "IPT015N10N5 100V 1.5mR (DSG4 max)" TOLL #["1" "DSG_G4" "2" "PACK_POS" "3" "FET_MID"]]
 
 ;; Individual gate damping resistors (prevent parallel TOLL ringing) + bleeders
-[r "R30" "100" "AFE_CHG" "CHG_G1"]
-[r "R31" "100" "AFE_CHG" "CHG_G2"]
-[r "R32" "100" "AFE_CHG" "CHG_G3"]
-[r "R33" "100" "AFE_CHG" "CHG_G4"]
-[r "R34" "100" "AFE_DSG" "DSG_G1"]
-[r "R35" "100" "AFE_DSG" "DSG_G2"]
-[r "R36" "100" "AFE_DSG" "DSG_G3"]
-[r "R37" "100" "AFE_DSG" "DSG_G4"]
-[r "R38" "10M" "AFE_CHG" "B_FUSED"]
-[r "R39" "10M" "AFE_DSG" "PACK_POS"]
+[r "R30" "47" "CHG_GB" "CHG_G1"]
+[r "R31" "47" "CHG_GB" "CHG_G2"]
+[r "R32" "47" "CHG_GB" "CHG_G3"]
+[r "R33" "47" "CHG_GB" "CHG_G4"]
+[r "R34" "47" "DSG_GB" "DSG_G1"]
+[r "R35" "47" "DSG_GB" "DSG_G2"]
+[r "R36" "47" "DSG_GB" "DSG_G3"]
+[r "R37" "47" "DSG_GB" "DSG_G4"]
+[r "R38" "10M" "CHG_GB" "B_FUSED"]
+[r "R39" "10M" "DSG_GB" "PACK_POS"]
 ;; Gate clamps (SLUSE13B Figure 16-3 D5, D6): the FETs allow 20 V gate to source, and the source can move 50 V in a short
-[part "D8" "Device:D_Zener" "16V BZT52C16S (CHG gate clamp)" "Diode_SMD:D_SOD-323" #["1" "AFE_CHG" "2" "B_FUSED"]]
-[part "D9" "Device:D_Zener" "16V BZT52C16S (DSG gate clamp)" "Diode_SMD:D_SOD-323" #["1" "AFE_DSG" "2" "PACK_POS"]]
+[part "D8" "Device:D_Zener" "16V BZT52C16S (CHG gate clamp)" "Diode_SMD:D_SOD-323" #["1" "CHG_GB" "2" "B_FUSED"]]
+[part "D9" "Device:D_Zener" "16V BZT52C16S (DSG gate clamp)" "Diode_SMD:D_SOD-323" #["1" "DSG_GB" "2" "PACK_POS"]]
+
+;; ---- Gate stage, one per bank: AFE pin -> 4.7k -> drv -> diode -> gate bus (turn-on, slow on purpose);
+;; Qoff empties the gate bus into the source when drv falls (turn-off, fast). NOT SIMULATED YET.
+;; The 4.7k also lets the zener hold the AFE pin under its 85 V limit when the rail spikes, and lets the
+;; overvoltage latch win against an AFE output stuck high (11 V / 4.7k = 2.3 mA).
+;; Qlat ties drv to the source when LAT_N goes low; its diode keeps the three LAT_N branches apart.
+[let D323 "Diode_SMD:D_SOD-323"] [let SOT23 "Package_TO_SOT_SMD:SOT-23"]
+[let gate [fn [afe drv gb src off pd rs dn qf ql rb rp dl dz]
+  #[[r rs "4.7k" afe drv]
+    [part dn "Device:D" "1N4148WS 75V 0.15A (gate on)" D323 #["2" drv "1" gb]]
+    [part qf "Transistor_BJT:Q_PNP_BEC" "FMMT593 100V 1A PNP (gate off)" SOT23 #["1" drv "2" gb "3" src]]
+    [part ql "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (latch off)" SOT23 #["1" off "2" drv "3" src]]
+    [r rb "100k" drv off]
+    [r rp "470k" off pd]
+    [part dl "Device:D" "BAS21 200V 0.2A" D323 #["2" pd "1" "LAT_N"]]
+    [part dz "Device:D_Zener" "BZX384-C75 75V (AFE pin clamp)" D323 #["1" afe "2" "B_NEG"]]]]]
+[gate "AFE_CHG" "CHG_DRV" "CHG_GB" "B_FUSED"  "CHG_OFF" "CHG_PD" "R77" "D13" "Q11" "Q13" "R79" "R81" "D15" "D17"]
+[gate "AFE_DSG" "DSG_DRV" "DSG_GB" "PACK_POS" "DSG_OFF" "DSG_PD" "R78" "D14" "Q12" "Q14" "R80" "R82" "D16" "D18"]
+
+;; ---- Backup overvoltage latch. U2 COUT (6 V, 1 s after a cell passes 4.325 V) turns Q15 on; Q15 and Q16 then hold each
+;; other on from B_FUSED, so it needs neither the AFE nor the MCU. It opens BOTH banks: with only the charge bank off,
+;; robot current would run through its body diodes (about 90 W at 100 A). THE ROBOT LOSES POWER WHEN THIS TRIPS.
+;; Cleared only by hand: short TP4 to TP5. If U2 still sees overvoltage it trips again.
+[part "D19" "Device:D" "1N4148WS 75V 0.15A" D323 #["2" "SEC_COUT" "1" "SEC_SET"]]
+[r "R83" "47k"  "SEC_SET" "LAT_B"]
+[r "R84" "100k" "LAT_B" "B_NEG"]
+[c "C60" "100n" "LAT_B" "B_NEG"]
+[part "Q15" "Transistor_BJT:Q_NPN_BEC" "MMBT5551 160V NPN" SOT23 #["1" "LAT_B" "2" "B_NEG" "3" "LAT_N"]]
+[part "Q16" "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP" SOT23 #["1" "LAT_PB" "2" "B_FUSED" "3" "LAT_HOLD"]]
+[r "R85" "100k" "B_FUSED" "LAT_PB"]
+[r "R86" "470k" "LAT_PB" "LAT_PD"]
+[part "D20" "Device:D" "BAS21 200V 0.2A" D323 #["2" "LAT_PD" "1" "LAT_N"]]
+[r "R87" "470k" "LAT_HOLD" "LAT_B"]
+;; latch state to the RP2350: 3.0 V at 50.4 V, 2.2 V at 36 V
+[r "R88" "470k" "LAT_HOLD" "LAT_SENSE"]
+[r "R89" "30k"  "LAT_SENSE" "B_NEG"]
+[part "TP4" "Connector:TestPoint" "OVP latch clear" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "LAT_B"]]
+[part "TP5" "Connector:TestPoint" "B- (latch clear)" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "B_NEG"]]
+
+;; Cell-side clamp: opening a short leaves the pack wiring inductance pushing B_FUSED up. 82.4 V clamp at rated pulse
+;; current, 51 V standoff (pack full is 50.4 V). Count and size to be set by simulation.
+[map [fn [d] [part d "Device:D_TVS" "5.0SMDJ51A 51V 5kW TVS (cell side)" "Diode_SMD:D_SMC" #["1" "B_FUSED" "2" "B_NEG"]]] #["D21" "D22" "D23"]]
 
 
 ;; Soft precharge path. PDSG drives a P-FET: about 8.4 V below pack voltage when on, at pack voltage when off
@@ -260,7 +306,7 @@
     "9"  "S3_DFETOFF"   "10" "SEC_OVP_TRIP"
     "33" "LED_SOC1"     "34" "LED_SOC2"
     "35" "LED_SOC3"     "36" "LED_SOC4"
-    "37" "BTN_SENSE"]]
+    "37" "BTN_SENSE"    "12" "LAT_SENSE"]]
 
 ;; RP2350A support: internal 1.1 V core buck, +1V1/+3V3 decoupling, 12 MHz crystal, SWD
 [part "L1" "Device:L" "3.3u 1A (core buck)" "Inductor_SMD:L_0805_2012Metric" #["1" "VREG_LX" "2" "+1V1"]]
@@ -591,6 +637,8 @@
 [EcadPlace "TH1" 80.00 35.50 0.0]
 [EcadPlace "R24" 66.15 16.45 270.0]   ; PACK sense, beside U1 pin 42, P+ end down toward the bar
 [EcadPlace "R25" 68.10 16.45 270.0]   ; LD sense, beside U1 pin 41
+[EcadPlace "D11" 71.20 12.00 90.0]
+[EcadPlace "D12" 71.20 15.60 90.0]
 
 ;; ---- Level-2 hardware OVP (BQ7721602)
 [EcadPlace "U2" 75.00  6.00   0.0]
@@ -637,6 +685,19 @@
 [EcadPlace "R37" 65.50 48.80 90.0]
 [EcadPlace "R38" 80.50 26.50 270.0]
 [EcadPlace "D8" 82.80 26.50 270.0]
+;; Gate stages, latch and cell-side clamps: provisional spots, to be redone with the lug layout
+[EcadPlace "D21"  5.50 35.00 90.0] [EcadPlace "D22" 13.00 35.00 90.0] [EcadPlace "D23" 20.50 35.00 90.0]
+[EcadPlace "Q11"  4.00 11.50 0.0] [EcadPlace "Q13"  8.00 11.50 0.0] [EcadPlace "Q12" 12.00 11.50 0.0]
+[EcadPlace "Q14" 16.00 11.50 0.0] [EcadPlace "Q15" 20.00 11.50 0.0] [EcadPlace "Q16" 24.00 11.50 0.0]
+[EcadPlace "D13"  4.00 14.40 0.0] [EcadPlace "D15"  8.00 14.40 0.0] [EcadPlace "D14" 12.00 14.40 0.0]
+[EcadPlace "D16" 16.00 14.40 0.0] [EcadPlace "D19" 20.00 14.40 0.0] [EcadPlace "D20" 24.00 14.40 0.0]
+[EcadPlace "D17" 28.00 14.40 0.0] [EcadPlace "D18" 28.00 12.40 0.0]
+[EcadPlace "R77"  3.00 16.60 0.0] [EcadPlace "R78"  5.20 16.60 0.0] [EcadPlace "R79"  7.40 16.60 0.0]
+[EcadPlace "R80"  9.60 16.60 0.0] [EcadPlace "R81" 11.80 16.60 0.0] [EcadPlace "R82" 14.00 16.60 0.0]
+[EcadPlace "R83" 16.20 16.60 0.0] [EcadPlace "R84" 18.40 16.60 0.0] [EcadPlace "C60" 20.60 16.60 0.0]
+[EcadPlace "R85" 22.80 16.60 0.0] [EcadPlace "R86" 25.00 16.60 0.0] [EcadPlace "R87" 27.20 16.60 0.0]
+[EcadPlace "R88" 29.40 16.60 0.0] [EcadPlace "R89" 31.60 16.60 0.0]
+[EcadPlace "TP4" 28.00 10.40 0.0] [EcadPlace "TP5" 30.50 10.40 0.0]
 [EcadPlace "R39" 26.50 44.50 90.0]
 [EcadPlace "D9" 26.50 40.80 90.0]
 
@@ -703,7 +764,7 @@
 
 ;; ---- Isolated CAN (B0505S-1WR3 + ISO1042) and CAN termination
 [EcadPlace "U6" 93.00 9.00    0.0]
-[EcadPlace "U5" 94.00 18.00   0.0]
+[EcadPlace "U5" 93.30 18.00   0.0]
 [EcadPlace "C31" 85.00 14.00  0.0]
 [EcadPlace "C32" 85.00 16.00  0.0]
 [EcadPlace "C33" 85.00 20.00  0.0]
