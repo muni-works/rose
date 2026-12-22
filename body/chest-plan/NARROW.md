@@ -255,7 +255,9 @@ The skin itself is about 3 mm thick, so the plate is already too high from the h
 - **gryp takes the larger bearing,** that's why it's 15 and not 14. In a hard fall gryp's flange comes within 1.4 mm of the hole's edge, 1.9 once it's 0.5 smaller. The latch keeps 2.1 to the plate.
 - **Depth with this plate (gryp): 44 mm below the skin's top needed, about 46 there.** The plate's hole sets that limit now, not the shoulder motors. It replaces the 40 mm below the old plate's top.
 - **Foot 75 mm across, hole in the skin 84** (rose): 1.2 mm of air in a hard fall. A foot of 77 leaves only 0.15.
-- **Lip ring, gryp's first idea:** an edge about 3 mm thick stands on the plate, out to about r 48, open for 16 mm under the latch. Rose's wish: screws at r 46 or more and the edge out to r 51, so the threads keep 6 mm to the hole.
+- **Lip ring (gryp, by hand):** r 30.7 to 35.7, 8 mm high, 17-4PH, with a 4 mm edge on the plate, open for 16 mm under the latch. **12 x M5 at r 47, edge out to r 52** (rose: at r 46 only 3.5 mm are left from thread to hole, now 4.5). They miss the posts by 23 mm.
+- **The plate holds that, on paper.** Script `neck_plate.mjs`, 6061, 10 mm, held only at the four posts, gryp's loads in a hard fall (2,000 N up on one side, 1,200 down on the other), from five directions: **38 to 43 MPa in the plate, 90 at the posts,** 0.06 mm of bending. The edge's levering adds about 50 at the worst screw, by hand. Against 240 MPa a factor of about 2.5. **Not in it:** the peaks at the screw holes, the arms pulling at the same time, and how the posts are joined to the plate.
+- **Open: the right front post stands at y -59 to -65, outside the plate's edge at 57.** The other posts are half outside too. The plate needs small ears there, and the skin has less than 2 mm of room at those corners.
 - **Not settled:** gryp's latch now sits above the plate (notch only in the skin, 16 mm wide, out to r 45.5, back right), the lip ring's screws, and the plate's strength with that ring. With another neck than 2a this has to be looked at again.
 
 ## Neck 2a, "soft foot", sunk into the chest (by hand and box check, 22 December)
