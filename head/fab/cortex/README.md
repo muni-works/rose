@@ -1,17 +1,20 @@
 # cortex head: print package (mini v1)
 
+> **Do not print the files in `print/`.** They are from an older, shallower head and can't be remade from today's
+> `cortex.loon`. See [`print/DO-NOT-PRINT.md`](print/DO-NOT-PRINT.md).
+
 Generated from [`head/cortex.loon`](../../cortex.loon). Regenerate it; don't edit these files by hand:
 
 ```
 cd head
 sh export.sh              # vcad: stl/ proxies + fab/cortex/*.stl|step (model frame)
-python3 print_build.py    # watertight tub/floor/exhaust grille + fab/cortex/print/ (laid flat, ready to slice)
+python3 print_build.py    # DOESN'T RUN: 11 of the 20 shapes it needs are gone from cortex.loon
 sh print_render.sh        # renders/print/*.png
 python3 print_check.py fab/cortex/print/*.stl   # wall / overhang / bed-contact report
 ```
 
-**Slice the files in `print/`.** They are watertight and already in print orientation: drop them on the plate and
-don't rotate them. The model-frame `*.stl` here match them. vcad's own STLs for the tub, floor and exhaust grille have
+**The files in `print/` don't match the model-frame `*.stl` here.** The `print/` tub is 102.3 mm deep and its floor
+94.6 mm; the tub here is 117.4 mm and the floor 109.8 mm, the same as today's `cortex.loon`. vcad's own STLs for the tub, floor and exhaust grille have
 open edges (see `cortex/NOTES.md`). Use the `*.step` files for CAD reference, not for slicing, except the six below.
 
 **These six STEP files are faceted. They are for viewing only: don't machine or slice from them.** Some or all of their round

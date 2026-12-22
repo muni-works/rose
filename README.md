@@ -22,7 +22,7 @@ otherwise. Muni's overall plan, and where rose sits in it, is at
 
 | path | what it is |
 |---|---|
-| [`body/`](body) | The humanoid: mini (100 cm, 22 DoF, router-cut 3.2 mm plate, printed skins) and full, generated from one set of Python sources. Its fab package is in [`body/fab/`](body/fab). |
+| [`body/`](body) | The humanoid, mini and full. The real bodies are the Loon files in [`body/loon/`](body/loon), folded sheet metal inside printed shells, and they aren't ready to make yet. The older Python body and its fab package in [`body/fab/`](body/fab) (router-cut plate, printed skins) are **superseded: do not make**. |
 | [`head/`](head) | cortex, the head: a detachable module with the compute, battery, cameras, mics and a screen face, which docks on the neck or sits on a desk. Spec in [`SPEC.md`](head/SPEC.md); the "node" redesign, locked at v1.21 for a first print, in [`NODE-BRIEF.md`](head/NODE-BRIEF.md). |
 | [`arm/`](arm) | lymb, a RobStride table arm that is also rose's arm. Current revision v10.8 ([`V10.8.md`](arm/V10.8.md)); v9 is kept bit-identical with a complete fab package. |
 | [`electronics/`](electronics) | The boards: [`nogn/`](electronics/nogn) (the brain), [`brain/`](electronics/brain) (superseded by nogn, kept for reference), [`nerv/`](electronics/nerv) (one per robot: power, stop and the motor buses; this board is for the mini, the full body needs its own power layout, see [`body/power/POWER.md`](body/power/POWER.md)), [`limb-controller/`](electronics/limb-controller) (superseded by nerv), and [`brand/`](electronics/brand) (logo footprints for board art). |
@@ -75,8 +75,8 @@ Each height is anchored to something real and rounded to the nearest 50 mm.
 
 | | height | mass | actuators | compute | anchor |
 |---|---:|---:|---|---|---|
-| **rose mini** | 1200 mm | 24.5 kg *(est, was 18.0)* | X6-60 / X4-36 / X4-10 | Orin NX | Booster K1 class (K1 is 1150) |
-| **rose full** | 1750 mm | 57 kg *(est, was 55.5)* | X12 / X8 / X4-36 | Orin NX | a standard adult human |
+| **rose mini** | 1200 mm | 22.3 kg *(est, was 18.0)* | X6-60 / X4-36 / X4-10 | Orin NX | Booster K1 class (K1 is 1150) |
+| **rose full** | 1750 mm | 60 kg *(est, was 55.5)* | X12 / X8 / X4-36 | Orin NX | a standard adult human |
 | **rose mega** | 2000 mm | 64.3 kg | rana-190 / -140 / -100 | Jetson AGX Thor | a lumberjack: taller *and* broader |
 
 The mini and full weights are part-by-part budgets of the current designs

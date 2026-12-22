@@ -1,0 +1,72 @@
+# rose mini: what stands between the drawings and a walking robot
+
+**Nothing on the mini body can be made today.** Most of what blocks it is our own redraw, and most of that can start now. State of 2026-12-22, main at `bf5fe61`, updated the same day for the pelvis.
+
+- **Every frame part has to be redrawn.** Apart from four holes in the neck flange, no metal part has a screw hole. The thigh frame is drawn as five separate pieces and the shin as three, with gaps between them.
+- **Covers can wait.** The robot can take its first steps without them, and they need the most vcad help.
+- **Everything made with vcad's cuts or joins stays do-not-make,** with or without a warning from vcad. It can export a wrong shape silently. Each file has to be compared with its drawing, and only that exact file counts.
+
+## Decisions that hold up work
+| Who | Decision | Holds up | Suggested |
+|---|---|---|---|
+| Cam | Motor that turns the leg at the hip | thigh frame, thigh covers | C, the RS06 |
+| Cam | Chest layout, 1 or 2 | torso frame, battery and board mounts, chest cover | 2 |
+| Cam | Shoulder motor, RS02 or RS03 | torso side rails, arms | RS03 if the arm needs it; lymb to advise |
+| Cam | Neck layout | neck flange, chest top | not needed for first steps |
+| Coordinator | First steps without covers, head and arms, with weights in their place? | the order below | **decided: yes.** The weights go where the real parts sit. The computer rides on the torso or beside the robot |
+| Cam | Buy one RS06, one RS02 and one RS00 to measure first? | cutting any metal | yes: nobody has measured a real motor |
+
+## Safety: walk only under an overhead support
+Until the robot is proven to get down safely when its head computer dies, **it walks only under an overhead support that can carry its whole weight.**
+- **The lifting point isn't drawn.** It has to be on the torso frame, for the mini and the full body. It waits for the chest layout.
+- **Never lift the robot by its head.** The neck is made to come apart.
+
+## The order that gets it walking soonest
+"Us" means the rose worker. Steps 1 to 3 can start now.
+
+| Step | Part | What is wrong | Waits for |
+|---:|---|---|---|
+| 1 | **Pelvis frame** `pelvis-chassis` | redrawn as a flat 3/8" plate, see [`PELVIS.md`](loon/mini/PELVIS.md) | review, a measured motor, vcad |
+| 1 | **Waist motor bracket** `pelvis-yaw-cap` | redrawn, now milled; pads for the brake resistors still missing | the same, and nerv's resistor part |
+| 1 | **Hip arms** x2 `cnc-hip-arm` | redrawn; inside corner still to be rounded | the same; no usable STEP file yet |
+| 2 | **Shin frames** x2 | three loose pieces; stops 20 mm below the knee axis, so it can't reach the knee motor; no ankle motor holes | us |
+| 2 | **Ankle yokes** x2, **cranks** x4 | no bearings, pins or holes | us |
+| 2 | **Foot plates** x2 | no ankle pin holes, no sole | us |
+| 2 | **Ankle rods, collars, rod ends** | the rods look usable; the rod ends are bought, not made | the cranks and yokes |
+| 3 | **Thigh frames** x2, upper half | loose pieces, no motor holes | us |
+| 4 | **Thigh frames** x2, lower half | loose pieces, no mount for the hip-yaw motor | Cam: hip motor. Then us |
+| 5 | **Torso side rails** x2 | shoulder motor can't be bolted on; corners stick out of the chest | Cam: chest and shoulder motor. Then us |
+| 5 | **Torso lower deck** | no holes to the waist motor or the rails | Cam: chest. Then us |
+| 5 | **Battery tray, board and brake mounts** | not drawn | Cam: chest; outlines from hart and nerv. Then us |
+| 6 | Torso upper deck, neck flange | nothing bolts them together | Cam: neck. Then gryp and us |
+
+**Before cutting any of these:** measure a real motor, get vcad's all-clear for the part, and check the finished drawing against the motor maker's.
+
+## After the first steps
+| Part | What is wrong | Waits for |
+|---|---|---|
+| Pelvis cover | open mesh, 468 open edges | vcad fix, then a new export |
+| Chest cover | open mesh, 460 open edges; drawn solid, not hollow | Cam: chest and neck; vcad fix; then us |
+| Lower thigh covers x2 | drawn solid; export uses the step that can misplace faces | Cam: hip motor; then us, vcad check |
+| Shin covers x2 | drawn solid; same export problem | us, vcad check |
+| Upper thigh covers x2 | drawn solid | Cam: hip motor. Then us |
+| Waist, ankle and foot covers | drawn solid | us |
+
+The last motion check had the solid covers blocking the hips: hip pitch reached only -70 to 0 degrees and hip roll 5 degrees inward. It used an older leg length, so it must be rerun with hollow covers.
+
+## Also needed to walk, owned by others
+None of these can be ordered today.
+
+| What | State | Owner |
+|---|---|---|
+| nerv power board | do not order; power copper being redone | nerv |
+| Brake resistors and their cut-out | no part chosen; must fit 29 x 28 x 15 mm each | nerv |
+| Bus voltage in a fall that pushes every joint | being simulated; must stay under 58 V | multisim, nerv |
+| nogn, the brain board | do not order | nogn |
+| 216 Wh pack and its electronics | drawings in progress | hart |
+| Walking software for the real weight and motor limits | not covered here | coordinator |
+
+Without head, arms and covers the robot is about 9 kg lighter. The walking software must be trained for the weight it really carries, so weights in their place keep the test honest.
+
+## How this was checked
+All 39 mini parts were exported to STL and STEP with vcad `510680c3`. For each: open edges, number of separate pieces, through-holes, and whether vcad reported falling back to its mesh method. The mounting faults come from the RobStride manuals; see the top of each `loon/mini/*_mech.loon`. Nothing has been measured on a real part.

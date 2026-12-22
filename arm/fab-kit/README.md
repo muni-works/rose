@@ -1,9 +1,19 @@
 # fab-kit: cut files for the kit frame
 
+> **DO NOT ORDER OR MAKE ANYTHING IN THIS FOLDER: lymb-mini, lymb or lymb-max. That includes the DXFs (2026-12-22).**
+> vcad can export a wrong part without any message. Until its fix is merged and every file is exported again and measured, every part is do-not-make.
+> Two plates known to come out wrong as STL from vcad main 510680c3, with no message:
+> - **`j3-out-flange`, all three sizes:** the rectangular slot in the middle isn't cut.
+> - **`turret-disc`, lymb-mini:** one of its four slots isn't cut, the one at x 16.8 to 27.2, y 46.2 to 49.5.
+>
+> **`forearm-tube`, lymb and lymb-mini, is suspect too:** several cross-holes through one thin tube can come out filled or with gaps (vcad, 2026-12-22). Don't use any existing export.
+>
+> No STLs are kept here. The DXFs of these plates do have every slot, at the design's coordinates. Their STEPs are listed as wrong below.
+
 > **`lymb-mini/` IS SUPERSEDED. DO NOT ORDER ANY OF IT.** Cam chose the folded frame for the mini on 2026-12-22
 > (`../lymb_mini_folded.loon`, `../build/MINI-BUILD.md`). The files are kept for reference. lymb and lymb-max keep the kit.
 
-> **DO NOT ORDER THE lymb OR lymb-max KIT. Both need a redesign (2026-12-22).** Their RS04 joint plates don't fit the motor.
+> **DO NOT ORDER THE lymb OR lymb-max KIT. Both need a redesign (2026-12-22), starting from [../REDESIGN.md](../REDESIGN.md).** Their RS04 joint plates don't fit the motor.
 
 > **RS04 joints (J1 to J4 on lymb and lymb max).** RobStride's manual (260713, p. 9) and STEP (RS04-20261030) show:
 > - The rear 10 × M4 on Ø106 are real, but the back cover inside them is Ø94 and sticks out 13.2 mm behind that ring. Our design has it on the output side.
@@ -30,7 +40,7 @@
 > `lymb-mini/forearm-tube.step` and `lymb/forearm-tube.step` have none of their 4 × Ø4.5 cross-holes, and their
 > tab slots are to be treated as wrong too (in vcad the second slot removes 1,737 mm³ instead of about 170).
 
-> **DO NOT MAKE these laser parts from their STEP. Cut from the DXF.** All 73 DXFs here match the design (`.loon`), line by line, but that only helps where the design is right: see the two design-fault notes.
+> **These laser parts have a wrong STEP. Once the stop above is lifted, cut them from the DXF.** All 73 DXFs here match the design (`.loon`), line by line, but that only helps where the design is right: see the two design-fault notes.
 >
 > | arm | STEPs that are wrong |
 > |---|---|
@@ -47,4 +57,4 @@
 - Apart from the motor-mount parts and those necks, no design fault is known in the `.loon` files; the fault is in the STEP. The other STEPs here showed no dropped cuts.
 - Nothing here is recorded as quoted, ordered or cut.
 - `lymb-mini/j6-face`, `j6-wall` and `j6o-face` are left over from the retired 6-DOF mini. They aren't in `parts.json`; don't cut them.
-- **To clear a note:** wait for the vcad fix for that part (each has its own cause), re-export, then check the STEP point by point against the design. Matching volume or open edges isn't enough.
+- **To clear a note:** wait for the vcad fix for that part (each has its own cause), re-export, then measure every hole and slot in the exported file against the design, not by eye. Matching volume or open edges isn't enough.

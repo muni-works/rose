@@ -8,7 +8,13 @@ use hart_bms_fw::controller::BmsController;
 
 /// Address, name, bytes, signed, lowest and highest value.
 const MANUAL: &[(u16, &str, usize, bool, i32, i32)] = &[
+    (0x923F, "Shutdown: Shutdown Cell Voltage", 2, true, 0, 32767),
+    (0x9243, "Shutdown: Low V Shutdown Delay", 1, false, 0, 63),
+    (0x9234, "Configuration: Power Config", 2, false, 0x0000, 0xFFFF),
     (0x92FD, "Configuration: TS1 Config", 1, false, 0x00, 0xFF),
+    (0x92FE, "Configuration: TS2 Config", 1, false, 0x00, 0xFF),
+    (0x9301, "Configuration: DCHG Pin Config", 1, false, 0x00, 0xFF),
+    (0x9302, "Configuration: DDSG Pin Config", 1, false, 0x00, 0xFF),
     (0x92FF, "Configuration: TS3 Config", 1, false, 0x00, 0xFF),
     (0x9304, "Configuration: Vcell Mode", 2, false, 0x0000, 0xFFFF),
     (0x925F, "Protection: Protection Configuration", 2, false, 0x0000, 0x07FF),
@@ -65,7 +71,7 @@ fn every_setting_lands_on_its_own_address() {
     for variant in [PackVariant::Head3S, PackVariant::Mini2S] {
         let mut r = Rig::new([3700, 3705, 3702]);
         r.fw = BmsController::new(variant);
-        r.fw.init(&mut r.sim).unwrap();
+        r.fw.init(&mut r.sim, &mut r.flash).unwrap();
         for (addr, name, size, signed, lo, hi) in MANUAL {
             let writes: Vec<_> = r.sim.dm_writes.iter().filter(|(a, _)| a == addr).collect();
             assert_eq!(writes.len(), 1, "{variant:?}: {name} at {addr:#x} must be written once");

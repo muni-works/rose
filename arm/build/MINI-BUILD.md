@@ -18,14 +18,14 @@ All are 5052-H32 sheet except the flange. Masses are from the model with holes c
 |---|---|---|---:|---:|---:|
 | 1 | Base hat-channel (desk only). **On hold, still drawn with the wrong motor holes** | 3.175 mm | 4 | 1 | 213 g |
 | 2 | Turret, J1 to J2. **On hold, sketch only** | 3.175 mm | 1 | 2 | 68 g |
-| 3 | Upper proximal, J2 to J3: one flat blank, one bent each way | 3.175 mm | 1 | 2 | 70 g |
+| 3 | Upper proximal, J2 to J3: one flat blank, one bent each way | 3.175 mm | 1 | 2 | 81 g |
 | 4 | Upper distal, J3 to J4 | 6.35 mm (.250") | 1 | 1 | 107 g |
-| 5 | Forearm, J4 to J7 | 4.75 mm (.187") | 1 | 1 | 99 g |
+| 5 | Forearm, J4 to J7 | 6.35 mm (.250") | 1 | 1 | 121 g |
 | 6 | Tool flange Ø48 × 7.2, 6061-T6, CNC | | 0 | 1 | 30 g |
 | 7 | Output spacer Ø29, for J2 (2) and J3 (1) | 1.6 mm (.063") | 0 | 3 | 2 g |
 | 8 | J4 output spacer Ø34 | 1.6 mm (.063") | 0 | 1 | 4 g |
 
-386 g of this moves past J2. The shells are drawn for clearance only; there are no print files for this frame.
+430 g of this moves past J2. The shells are drawn for clearance only; there are no print files for this frame.
 
 ## 2. Motors
 | joint | motor | mass |
@@ -48,8 +48,8 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
 | J3 front to part 3 | M3×10 flat head | 6 |
 | J3 output to part 4, through a spacer | M4×14 SHCS | 6 |
 | J4 back to part 4 | M3×10 flat head. **Not a longer one**: the thread is only 4 mm deep. Tighten to 0.6 N·m | 4 |
-| J4 output to part 5, through a spacer | M3×10 SHCS | 6 |
-| J7 back to part 5 | M3×10 SHCS | 4 |
+| J4 output to part 5, through a spacer | M3×12 SHCS | 6 |
+| J7 back to part 5 | M3×12 SHCS | 4 |
 | J7 output to tool flange | M4×10 flat head | 6 |
 | Tool to flange | M5×10 SHCS, on a **38 mm** circle (was 34, which cut into the M4 heads). No tool uses it yet: the chuk's arm half bolts straight to the EL05 | 4 |
 | Base skirt | M3×8 BHCS + M3 PEM nut | 4 + 4 |
@@ -58,6 +58,9 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
 ## 4. Order of assembly
 0. **Bench each motor alone** on a 48 V current-limited supply with an e-stop in line. Set CAN IDs and measure thread depth on every motor face.
    **Before enabling any motor, at every start, set its CAN timeout and read it back** ([MOTOR-TIMEOUT.md](MOTOR-TIMEOUT.md)). The arm falls when it fires, so keep a rest under it.
+   **Set each motor's torque limit and read it back the same way,** and do the current tests before the arm shares a port ([MINI-POWER.md](MINI-POWER.md)).
+   **Keep-clear circle for all bench work and first tests: nobody within 1 m of J1 while a motor is enabled or the arm is propped up.** A limp arm hanging from J1 swings back up several times off its end stop. It reaches 0.47 m with the gripper; the rest is margin (E).
+   **With the arm on rose, keep 1.5 m from the robot's feet instead:** the arm swings out without warning when the robot sits down at once ([MINI-POWER.md](MINI-POWER.md)).
 1. On the bench: one part 3 onto the front of each J2 motor, centred on its ring, with 3 mm pins in the three plain holes.
 2. Bring the two halves together around J3 and screw both onto J3's front. J2's backs end up 2 mm apart.
 3. Spacer and part 4 onto J3's output, **before J4 goes on**.
