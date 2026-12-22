@@ -315,7 +315,7 @@
     "33" "GND"]]
 
 ;; Input TVS, VBUS filter (1 Ohm + 470 nF), RAC 10 mOhm input sense + ACP/ACN filter
-[part "D2" "Device:D_TVS" "SMBJ24A" "Diode_SMD:D_SMB" #["1" "PACK_CHG" "2" "GND"]]
+[part "D2" "Device:D_TVS" "SMBJ20A" "Diode_SMD:D_SMB" #["1" "PACK_CHG" "2" "GND"]]
 [r "R36" "1" "PACK_CHG" "CHG_VBUS_PIN"]
 [cfp "C35" "470n 35V" C0603 "CHG_VBUS_PIN" "GND"]
 [flag "PF10" "CHG_VBUS_PIN"]

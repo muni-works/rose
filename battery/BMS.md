@@ -33,7 +33,7 @@ Both variants use the same AFE, MCU and firmware, with different build options. 
 | board copper, design target (not built or tested) | 60 A steady, 150 A peak | 100 A steady, 250 A peak | `electronics/hart-bms-hv/DESIGN.md` |
 | BMS trip | 60 A / 1 s, 80 A / 100 ms | 66 A / 10 s, 100 A / 0.4 s, 120 A / 100 ms | §4 |
 
-The sustained trips keep the connector under 70 A with tolerance (`electronics/hart-bms-hv/PROTECTION_REVIEW.md`). nerv's own XT90(2+2) is rated only 30 A, 60 A for 1 min, so on a nerv robot the lead is the weakest part. Packs on that lead get a lower setting, proposed as 28 A for 5 s; not final until rose gives its motoring current (same file, "Packs on a 30 A lead").
+The sustained trips keep the connector under 70 A with tolerance (`electronics/hart-bms-hv/PROTECTION_REVIEW.md`). nerv's own XT90(2+2) is rated only 30 A, 60 A for 1 min, so on a nerv robot the lead is the weakest part. Packs on that lead get a lower setting, 28 A for 5 s; not final until nerv confirms it (same file, "Packs on a 30 A lead"). Mini only: the full robot gets its own power layout and a bigger connector later.
 
 ## 3. Block diagram
 

@@ -28,6 +28,10 @@ Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ771
 | 16 | LV | no gate clamps; FET limit 20 V, worst case about 24 V if the output collapses | gate stress in a short | open, LV rework |
 | 17 | HV | `S3` (unplug sense) must be pulled to P− by the robot plug. nerv's connector doesn't do this | hart stays off, which is the safe side, but the pair won't work | decided: `S3` and `S4` are joined to P− inside the robot-side AS150U plug, no wire to nerv |
 | 18 | HV | `S3` went straight to the AFE and RP2350. If the P− contact opens before `S3`, that pin rises to pack voltage | both chips damaged | fixed in the loon: `R98` 10 kΩ and `D24` |
+| 19 | LV | firmware leaves the AFE's cell overvoltage at its factory 4.35 V, above the backup's 4.30 V | a high cell blows the fuse for good before the AFE stops charging | open, firmware |
+| 20 | LV | firmware starts the charger in `init`, before reading any cell or temperature, and has no check for a deeply discharged cell | can charge a cold, hot or damaged cell | open, firmware |
+| 21 | LV | no fuse in the pack on `PACK_CHG`. If `Q6` alone fails shorted, the pack feeds back through `Q7`'s and `Q3`'s body diodes to the connector | up to about 150 A (by hand, resistances partly assumed) into a short on that line, with only the 10 A `F1` in the way | open, LV rework: fuse at the pack end |
+| 22 | LV | `D2` was SMBJ24A, clamping at 38.9 V; the charger's input limit is 30 V | charger damage in a surge | improved in the loon: SMBJ20A, 32.4 V at full surge, still above 30 V. Board and BOM not updated |
 
 ## Pin review
 
@@ -155,9 +159,9 @@ Both variants now use 0.5 mΩ, so one table covers both.
 
 The normal cutoff stays 3.0 V/cell (36 V), held in firmware through `discharge_limit_A`. The AFE's 2.53 V is the hardware backstop, just above the P50B's 2.5 V limit.
 
-## Packs on a 30 A lead (proposal, not final)
+## Packs on a 30 A lead: mini only (approved basis, not final)
 
-The Coordinator decided that the pack backs up the lead when it ends in nerv's XT90(2+2). **Not final until rose gives the real motoring current for mini and full.** If rose needs more than about 28 A on average, the connector gets bigger; the trip doesn't go up.
+Approved by the Coordinator on 2026-12-22 for packs whose lead ends in nerv's XT90(2+2). Not final until nerv confirms it can stay inside it. If nerv can't, or a robot needs more than 25 A on average, the connector gets bigger; the trip doesn't go up. **For the mini only.** The full robot draws too much and gets its own power layout and a bigger connector later (Coordinator, 2026-12-22). The mini takes one cell in parallel, so the pro column is the one in use; max is kept for reference.
 
 **Rating.** Amass gives both halves, nerv's XT90PW(2+2)-M and the cable's XT90(2+2)-F, the same figures: 30 A (under 60 °C rise after 4 h; the cable half on 12 AWG), 60 A for 1 min (under 80 °C), 0.40 mΩ, −20 to 120 °C. Another Amass sheet gives 45 A on 10 AWG; we use the lower.
 
@@ -180,22 +184,39 @@ The Coordinator decided that the pack backs up the lead when it ends in nerv's X
 | pro, same: 77 A for 6.1 s | 17 % |
 | max, same, starting hot from 29 A | about 86 °C rise in total: reaches 120 °C if the air around it is above about 34 °C |
 
-The last row needs nerv's firmware limit and its breaker to have both failed. Reading "under 80 °C" as a rise, the 60 A for 1 min rating itself only holds up to about 40 °C.
+**The last row is open, not accepted.** It needs nerv's firmware limit and its breaker to have both failed. Proposed fix, to be agreed with nerv: a temperature sensor next to its connector, and a lower current limit so the contacts stay under 90 °C before any fault. At 25 A (42 °C rise, scaled from the rating) that starts to matter above about 48 °C air; at 26 A, about 45 °C. Reading "under 80 °C" as a rise, the 60 A for 1 min rating itself only holds up to about 40 °C.
 
 **Order.** nerv acts first; the pack is the last resort, because **its trip drops the robot**.
 - **About 4 A bypasses nerv's breaker** (the head's port and nerv's own logic; nerv, 2026-12-22). The pack and the connector carry that on top of what the breaker sees.
 - nerv's breaker opens after about 0.48 s above about 32 A, so up to about 36 A at the pack. It opens at once at about 80 A (up to 90 A), so up to about 94 A at the pack.
-- **Max:** the fast tier starts at 94.5 A, so nerv is first, with almost nothing to spare.
-- **Pro:** with nerv's 80 A trip the pack can open first. One resistor on nerv would lower that trip to about 49 A (43–55 A), at most 59 A at the pack against our lowest 59.1 A: again no margin. It would also cut the motors at any peak above about 43 A, so nerv waits for rose's peak current. The P50B is rated 60 A with no pulse rating.
+- **Max (reference):** the fast tier starts at 94.5 A, so nerv is first, with almost nothing to spare.
+- **Pro:** with nerv's 80 A trip the pack can open first. One resistor on nerv would lower that trip to about 49 A (43–55 A), at most 59 A at the pack against our lowest 59.1 A: again no margin. It would also cut the motors at any peak above about 43 A, and rose's estimate for the mini is 47 A, so that change doesn't suit the mini. Still open with nerv: it has to keep peaks under 59 A some other way. The P50B is rated 60 A with no pulse rating.
 - **From 27 A to about 36 A only nerv's firmware is in the way.** nerv reads the total to about ±0.6 A (its estimate) and the pack can trip from 27.0 A, so nerv's limit has to be **26 A**, for at most 4 s above it. That firmware isn't written. If it gets this wrong, the pack opens and the robot falls.
 
 **Average.** A load that dips below 28 A restarts the 5 s timer. So nerv's firmware and ours both have to track a running average of I² over 60 s: nerv limits at 25 A rms, the pack warns at 27 A and opens at 28 A. The pack also warns when the 5 s timer starts, which leaves about 3 s.
 
 **Matching lead and pack.** The setting belongs to the lead:
 - Every pack's one-time memory holds the 30 A-lead setting. A pack that can't read its lead uses that.
-- Firmware raises it to 60 / 66 A only for a lead that identifies itself: `S3` through about 1 kΩ to P− instead of a plain joint. A short reads as a 30 A lead, an open wire as unplugged. This needs an ADC reading of `S3`, and a check that 1 kΩ still reads as low at the AFE. Not in the loon.
+- Firmware raises it to 60 / 66 A only for a lead that identifies itself with a resistor from `S3` to P−, instead of a plain joint. A short, or any value outside a narrow band, keeps the 30 A setting. An open wire reads as unplugged, so the output goes off.
+- **The approved 1 kΩ doesn't work with today's circuit.** Behind `R98` (10 kΩ) and the 100 kΩ pull-up it gives 0.327 V against 0.300 V for a plain joint. 10 kΩ gives 0.55 V, too close to the AFE's 0.59 V limit for "low". 4.7 kΩ gives 0.42 V and may work, but `D24`'s leakage when hot could make a plain lead look like a 60 A one, the unsafe direction. The sense circuit needs a small redesign, on an ADC pin; `S3` is on a digital one now.
+- **After a reset or a lead swap:** the AFE keeps its last setting when only the MCU restarts. So the firmware writes the 30 A setting first at every start and every time `S3` opens, then reads the lead. The host watchdog has to be on, so a dead MCU can't leave the high setting in force.
 - Labels: "30 A" on the lead at both ends, and "30 A unless the lead is marked 60 A" by the pack's connector.
 - No lead for more than 30 A exists today.
+
+### What the robots draw
+
+rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings, ±30 %, nothing measured. Pack at 36 V, the worst case.
+
+| | mini | full |
+|---|---|---|
+| highest average (stairs) | 11.5 A | 25.9 A; 34 A at +30 % |
+| longest time above 28 A | 0.45 s | 1.05 s |
+| highest peak | 47 A | 109 A for 0.3 s; 142 A at +30 % |
+| verdict on the 30 A lead | fits | **doesn't fit: bigger connector** |
+
+- **Mini at +30 %** would peak at 61 A, over the 59 A limit, so the robot needs a cap on peaks.
+- **The full's requirement, noted only, nothing designed:** 26 A average and 26 A rms over 60 s (34 A at +30 %), 60 A for 1 s, 109 A for 0.3 s (142 A at +30 %). That needs max: 109 A is 55 A a cell, against a 60 A rating. Max's own 120 A tier really trips from 108 A, so it needs another look then.
+- **Near empty, undervoltage trips first.** At 3.0 V a cell at rest, 109 A pulls max to about 2.28 V a cell and 47 A pulls pro to about 2.39 V, both under the 2.53 V trip (251 ms). To stay at 2.7 V the cells must rest at about 3.4 V (full) or 3.3 V (mini). So `discharge_limit_A` has to come down as the pack empties, and the robot has to obey it.
 
 **Coming back after a trip** takes a deliberate action: a charger, or a reset asked for by a person at the pack. Never an automatic retry, and never over CAN. The AFE recovers by itself only when it sees charging current.
 
@@ -298,7 +319,7 @@ Now in the loon, **not simulated**: a local PNP turn-off transistor per bank (`Q
 | 12.6 V, chip default | 12.663 V | 82 mV |
 
 - **The charger doesn't react to one high cell.** The BQ25713 sees only the total, so it keeps charging.
-- **What should stop it first:** the AFE opens charge at 4.25 V after 0.5 s, well before the backup's 4 s, and balances at about 50 mA. The LV firmware doesn't set or check that protection yet (fault 13).
+- **What should stop it first:** the AFE, set to open charge at 4.25 V after 0.5 s, well before the backup's 4 s, and balancing at about 50 mA. **Today it doesn't:** the firmware leaves the AFE at its factory 4.35 V, above the backup's 4.30 V, so the fuse would blow first (fault 19).
 - **Firmware to add:** cut the charge current when the highest cell reaches 4.17 V, and refuse to charge above 50 mV of imbalance until balancing has brought it down. The 50 mV is our choice.
 
 ## Stopping charge permanently

@@ -9,9 +9,10 @@
 > - `VBAT_OUT` and `CHG_VSYS` pours overlap on `F.Cu` at equal priority (7.4 mm²), so fill order decides which net gets the copper. KiCad's DRC doesn't report it.
 > - The chemical fuse `F5` is wired wrong. On the SFH-1212A the fuse runs between terminals 2 and 4 (the long sides) and the heater ends at terminal 3 (a short side). Our footprint puts pack current through the short sides, so through the heater, and ties both fuse ends to the heater driver.
 > - The firmware doesn't turn on most of the BQ76952's protections. It writes only the cell count and `FET_ENABLE`, so overcurrent, undervoltage, temperature, the host watchdog, the `CFETOFF`/`DFETOFF` pins and the AFE's fuse output stay at their factory setting: off. Only cell overvoltage and short circuit run, at factory thresholds. `FET_ENABLE` is a toggle, so configuring twice turns normal FET control off again.
+> - Charging isn't safe yet (head): the backup overvoltage chip blows the pack fuse for good. At the charger chip's default voltage, a cell only 82 mV above the other two is enough. Before charging is ever enabled, the firmware must set the charger to 12.45 V, set the BQ76952's own overvoltage stop below the backup's 4.30 V (its factory value is 4.35 V, so today the fuse would blow first), and read both back. It also has to check cell voltages and temperature before the charger starts; now it starts it first.
 > - The Gerber zip carries the shorts: all 322 front pads in its `F.Cu` match the board file. The placement is the same in `hart_bms_lv.loon`, so exporting again won't fix it.
 >
-> Lift this only when the placement and power copper, `F5` and the firmware's protection setup are fixed, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
+> Lift this only when the placement and power copper, `F5`, the firmware's protection setup and its charge-enable check are fixed, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
 
 Schematic & placement source: `hart_bms_lv.loon` (exported to `hart_bms_lv.kicad_sch` via `vcad`, 167 parts, 111 nets; 66 × 20 mm 4-layer PCB `hart_bms_lv.kicad_pcb`).
 Custom symbols & footprints: `lib/hart_bms.kicad_sym` and `lib/hart_bms.pretty/` (`SFH_1212A`, `WeldTab_21700_3x1.5mm`, `AMASS_XT30PW_2+2_M`, `PowerPad_1x02_P3.0mm`, `SWD_Pogo_1x06_P1.27mm`).

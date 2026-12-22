@@ -15613,7 +15613,7 @@
 					)
 				)
 			)
-			(property "Value" "SMBJ24A"
+			(property "Value" "SMBJ20A"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -27122,7 +27122,7 @@
 				)
 			)
 		)
-		(property "Value" "SMBJ24A"
+		(property "Value" "SMBJ20A"
 			(at 0 -3.81 0)
 			(effects
 				(font
