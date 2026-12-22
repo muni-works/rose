@@ -35,8 +35,16 @@ def main():
     q = POSES[a.pose]
     g = arm.gravity(q, a.load)
     print('model holding torque N.m: ' + '  '.join(f'{j[:6]} {g[j]:+.2f}' for j in arm.JOINTS))
-    for m in motors.values():
-        m.enable()
+    cmd = {}
+
+    def send():
+        for j, m in motors.items():
+            m.mit(arm.to_motor(jm, j, cmd[j]), 0.0, KP[m.model], KD[m.model], arm_g[j] / jm[j]['sign'])
+
+    R.enable_all(motors.values())
+    start = {j: arm.to_model(jm, j, m.pos) for j, m in motors.items()}
+    cmd.update(start)
+    arm_g = arm.gravity(start, a.load)
     os.makedirs(os.path.join(arm.HERE, 'runs'), exist_ok=True)
     out = os.path.join(arm.HERE, 'runs', time.strftime('hold_%Y%m%d-%H%M') + f'_{a.load:g}kg.csv')
     t0, last, verdict = time.time(), 0, 'PASS'
@@ -44,12 +52,21 @@ def main():
         w = csv.writer(f)
         w.writerow(['t'] + [f'tau_{j}' for j in arm.JOINTS] + [f'temp_{j}' for j in arm.JOINTS])
         try:
+            far = max(abs(q[j] - start[j]) for j in q)
+            while (s := 0.3 * (time.time() - t0)) < far:      # walk to the pose, 0.3 rad/s
+                cmd.update({j: start[j] + (q[j] - start[j]) * s / far for j in q})
+                arm_g = arm.gravity(cmd, a.load)
+                send()
+                for m in motors.values():
+                    m.check()
+            cmd.update(q)
+            arm_g, t0 = g, time.time()
             while time.time() - t0 < a.minutes * 60:
+                send()
                 for j, m in motors.items():
-                    m.mit(arm.to_motor(jm, j, q[j]), 0.0, KP[m.model], KD[m.model], g[j] / jm[j]['sign'])
-                    if m.fault or (m.temp or 0) > T_LIMIT:
-                        verdict = f'FAIL {j} fault 0x{m.fault:02x} temp {m.temp}'
-                        raise KeyboardInterrupt
+                    m.check()
+                    if (m.temp or 0) > T_LIMIT:
+                        raise R.MotorError(f'{j} at {m.temp} °C')
                 if time.time() - last > 1.0:
                     last = time.time()
                     w.writerow([round(last - t0, 1)] + [round(motors[j].tau * jm[j]['sign'], 3) for j in arm.JOINTS] +
@@ -59,11 +76,11 @@ def main():
                           f'   J6 {motors["J6_wrist_pitch"].tau:+5.2f} N.m {motors["J6_wrist_pitch"].temp:5.1f} °C', end='\r')
                 time.sleep(0.002)
         except KeyboardInterrupt:
-            print('\nhold interrupted - lower the arm by hand onto the rest before stopping')
-            input('arm supported? Enter to release motors ')
-        finally:
-            for m in motors.values():
-                m.stop()
+            verdict = 'INTERRUPTED'
+        except Exception as e:      # whatever went wrong, keep holding until someone has the arm
+            verdict = f'FAIL {e}'
+        print(f'\n{verdict}. Still holding.')
+        R.release(list(motors.values()), send)
     print(f'\n{verdict}   wrote {out}')
 
 

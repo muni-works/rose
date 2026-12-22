@@ -65,16 +65,17 @@ Gearbox friction will slow it by an amount nobody has measured. With the gripper
 **So, during bring-up:** a rest or foam under the arm, nobody's hands or head below it, start in the lowest pose that works, e-stop in reach.
 Cutting the power drops the arm as well.
 
-## Our scripts don't do this yet
-None of them sets the timeout. **Don't run these on hardware until they do.** They have only been run against the simulator, as far as the docs here say.
+## Our scripts
+**Bench-test one unloaded motor first.** The scripts set the timeout to 100 ms and have been tested only against the simulator.
+Start with `measure/bringup.py scan`, then `measure/bearing.py --moment 0` with nothing on the output. It is written for an RS04.
 
-| script | enables motors | what else has to change before the timeout can go on |
-|---|---|---|
-| `measure/hold.py` | yes, all | On Ctrl-C or a fault it stops sending and asks "arm supported?". With a 100 ms timeout **the arm falls while the question is on screen**. It must keep holding until Enter |
-| `measure/teach.py` | yes, all | It sends from its own thread, so waiting for Enter is fine. If that thread dies, the arm falls |
-| `measure/bearing.py` | yes, one RS04 | Stops sending for 0.5 s at the end, so the timeout will fire there |
-| `rig/rig_test.py` | yes, one RS04 | Waits for typed input while holding a load, in `torque`, `backlash`, `repeat` and its error exit, and before loading in `heat` and `duty`. **The weights would drop, up to 13 kg.** It must keep holding while it waits |
-| `measure/bringup.py` | no | `watch` and `scan` send zero-torque commands without enabling |
+- **`measure/robstride.py`:** `enable_all()` stops every motor, sets and reads back every timeout, reads every position, and only then enables. If one motor is wrong or silent, none is enabled. `enable()` alone refuses unless that motor reads back exactly right.
+- **`hold.py`, `teach.py`, `rig_test.py`** keep sending while they wait for Enter. At the end, on Ctrl-C and on an error they hold until someone presses Enter to say the load is supported.
+- **They start from where the arm is** and walk to the test pose at 0.3 rad/s.
+- **A motor that stops driving, faults or goes silent** stops the test with a loud message. At the release prompt the other joints are still held.
+- **`bearing.py`** keeps sending until the output is back at 0, then stops the motor.
 
-`measure/robstride.py` has no way to read or write a parameter, so that comes first: a type 17 read, a type 18 write, and an `enable()`
-that refuses unless the timeout read back correctly. `sim_bus.py` needs the same frames and the timeout itself, so the falls above show up in a dry run.
+If the computer pauses for more than 100 ms, or the script is killed, the arm falls. Keep the rest under it.
+
+Tests, no hardware needed: `cd arm/build/measure && LYMB_SIM=1 uv run --with python-can python sim_bus.py`.
+The simulator assumes two things the manuals don't say: only frames to a motor reset its timer, and commands alone don't restart it.

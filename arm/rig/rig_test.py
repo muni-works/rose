@@ -37,14 +37,19 @@ def writer(name):
     return p, f, csv.writer(f)
 
 
+CMD = [0.0, 0.0]            # the command being held: angle, feed-forward
+
+
 def hold(m, q, tau_ff, seconds, log=None, t0=None, check=True):
     end = time.time() + seconds
     t0 = t0 or time.time()
+    CMD[:] = q, tau_ff
     last = 0.0
     while time.time() < end:
         m.mit(q, 0.0, KP, KD, tau_ff)
-        if check and (m.fault or (m.temp or 0) > T_LIMIT):
-            raise RuntimeError(f'fault 0x{m.fault:02x}, case {m.temp} °C')
+        m.check()
+        if check and (m.temp or 0) > T_LIMIT:
+            raise RuntimeError(f'case {m.temp} °C')
         if log and time.time() - last > 1.0:
             last = time.time()
             log.writerow([round(last - t0, 1), round(m.pos, 5), round(m.tau, 3), m.temp])
@@ -70,8 +75,18 @@ def main():
     m = R.Motor(R.open_bus(), a.id, 'RS04')
     if a.test == 'zero':
         m.stop(); m.set_zero(); print('zero set at the current angle'); return
-    m.enable()
+
+    def send():
+        m.mit(CMD[0], 0.0, KP, KD, CMD[1])
+
+    def ask(prompt):              # the forearm stays held while the operator hangs weights or reads the dial
+        return R.ask(prompt, send, [m])
+
+    R.enable_all([m])
+    CMD[0] = m.pos
     try:
+        m.move(0.0, KP, KD)       # to horizontal, slowly
+        CMD[0] = 0.0
         if a.test == 'tare':
             hold(m, 0.0, 0.0, 3.0)
             acc = []
@@ -86,7 +101,7 @@ def main():
             p, f, w = writer('torque')
             w.writerow(['load_kg', 'model_nm', 'reported_nm', 'err_pct', 'temp'])
             for kg in (0.5, 1, 2, 3, 4, 6, 8, 10, 13):
-                input(f'hang {kg} kg on the hanger (total incl. hanger), Enter ')
+                ask(f'hang {kg} kg on the hanger (total incl. hanger), Enter ')
                 hold(m, 0.0, 0.0, 3.0)
                 acc = []
                 for _ in range(200):
@@ -100,7 +115,7 @@ def main():
         elif a.test in ('heat', 'duty'):
             t0 = tau0()
             kg = (a.nm - t0) / (G * L)
-            input(f'hang {kg:.2f} kg (incl. hanger) for {a.nm} N.m at the joint, Enter ')
+            ask(f'hang {kg:.2f} kg (incl. hanger) for {a.nm} N.m at the joint, Enter ')
             p, f, w = writer(a.test)
             w.writerow(['t', 'pos', 'tau', 'temp'])
             start = time.time()
@@ -123,7 +138,7 @@ def main():
             w.writerow(['tau_ff', 'dial_mm'])
             for tau in (3.0, -3.0, 3.0, -3.0):
                 hold(m, 0.0, tau, 2.0, check=False)
-                d = float(input(f'  feed-forward {tau:+} N.m: dial reading mm? '))
+                d = float(ask(f'  feed-forward {tau:+} N.m: dial reading mm? '))
                 w.writerow([tau, d]); f.flush()
             print('wrote', p, ' backlash deg = spread_mm / 270 * 57.3')
         elif a.test == 'repeat':
@@ -132,16 +147,15 @@ def main():
             for i in range(10):
                 hold(m, math.radians(-60), 0.0, 2.0)
                 hold(m, 0.0, 0.0, 3.0)
-                d = float(input(f'  return {i + 1}: dial mm? '))
+                d = float(ask(f'  return {i + 1}: dial mm? '))
                 w.writerow([i + 1, m.pos, d]); f.flush()
             print('wrote', p)
         else:
             sys.exit(f'unknown test {a.test}')
-    except (RuntimeError, KeyboardInterrupt) as e:
-        print(f'\nFAIL / stopped: {e}')
-        input('support the forearm, Enter to release ')
+    except (Exception, KeyboardInterrupt) as e:
+        print(f'\nFAIL / stopped: {e!r}')
     finally:
-        m.stop()
+        R.release([m], send, 'forearm')
 
 
 if __name__ == '__main__':

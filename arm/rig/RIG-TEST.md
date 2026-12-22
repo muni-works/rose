@@ -4,7 +4,7 @@ The rig is the lymb's J2/J4 joint as built: same RS04, back-mount, sleeve, bushi
 
 ## Bring-up (the measurement scripts end to end)
 > **Before any motor is enabled, at every start:** set its CAN timeout and read it back. It is off by default, and the arm falls when it fires.
-> None of our scripts does this yet, so don't run the ones that enable motors. See [MOTOR-TIMEOUT.md](../build/MOTOR-TIMEOUT.md).
+> Our scripts do this, but only the simulator has tested them: bench-test one unloaded motor first. See [MOTOR-TIMEOUT.md](../build/MOTOR-TIMEOUT.md).
 
 1. RobStride Motor Studio, through the RobStride USB-CAN module: set CAN id 4 and check the firmware. Leave `damper` at its default.
 2. Swap to the candleLight adapter: `python3 ../build/measure/bringup.py scan`. **Pass:** id 4 answers, no fault.
