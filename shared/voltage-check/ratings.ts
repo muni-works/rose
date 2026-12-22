@@ -11,6 +11,8 @@ export type Limit = {
   use?: number;
   /** Volts it survives. A clamp has none: conducting in a fault is its job. */
   max?: number;
+  /** Only for a chip that's entered in `floats`. On a chip on ground these nets mostly have no written difference. */
+  floating?: true;
   /** A Zener. `use` is then the voltage its leakage is given at, `from` its lowest Zener voltage and `mA` the current that is given at. */
   zener?: { from: number; mA: number; /** Its highest Zener voltage, and how warm it gets. Only needed for one that conducts on purpose. */ hold?: Hold };
 };
@@ -99,7 +101,16 @@ export const RATINGS: Rating[] = [
   chip(/TLV803Z/, "TI SBVS157E, December 2020", [/^(VDD|~\{RESET\})$/, undefined, 6.5]),
   chip(/ADS7128/, "TI SBAS868A, May 2020", [/^[AD]VDD$/, 5.5, 5.5], [/^(SCL|SDA|ALERT)$/, undefined, 5.5], [/^AIN\d$/, 0.1, 0.3, /^AVDD$/]),
   chip(/TCA4307/, "TI SCPS270B, November 2023", [/^(VCC|EN|READY|S(CL|DA)(IN|OUT))$/, 5.5, 7]),
-  chip(/TLV320[12]/, "TI SBOS561C, May 2024", [/^V\+$/, 5.5, 7]),
+  {
+    value: /TLV320[12]/,
+    sheet: "TI SBOS561C, May 2024",
+    limits: [
+      { pin: /^V\+$/, use: 5.5, max: 7 },
+      // Inputs: up to 0.2 V above the supply in use, 0.5 V at most, or 10 mA. Outputs have no limit of their own: high, they sit at the supply, so they take what it takes.
+      { pin: /^(\+|-|IN[+-])$/, to: /^V\+$/, use: 0.2, max: 0.5, floating: true },
+      { pin: /^(1|OUT)$/, max: 7, floating: true },
+    ],
+  },
   chip(/TLV70[34]/, "TI SLVSE13J, November 2024", [/^(V\+|VCC)$/, 6.5, 7]),
   chip(/SN74LVC1G17/, "TI SCES351Y, October 2025", [/^VCC$/, undefined, 6.5]),
   chip(/SN74LVC1G74/, "TI SCES794G, September 2021", [/^VCC$/, undefined, 6.5]),
