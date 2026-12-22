@@ -230,33 +230,46 @@
 [r "R31" "47" "CHG_GB" "CHG_G2"]
 [r "R32" "47" "CHG_GB" "CHG_G3"]
 [r "R33" "47" "CHG_GB" "CHG_G4"]
-[r "R34" "47" "DSG_GB" "DSG_G1"]
-[r "R35" "47" "DSG_GB" "DSG_G2"]
-[r "R36" "47" "DSG_GB" "DSG_G3"]
-[r "R37" "47" "DSG_GB" "DSG_G4"]
+;; Discharge side 4.7 ohm, not 47: it has to turn off fast in a short. One of four changes that only work together
+;; (R34-R37, R78, D25, six cell-side clamps; multisim, PROTECTION_REVIEW.md).
+[r "R34" "4.7" "DSG_GB" "DSG_G1"]
+[r "R35" "4.7" "DSG_GB" "DSG_G2"]
+[r "R36" "4.7" "DSG_GB" "DSG_G3"]
+[r "R37" "4.7" "DSG_GB" "DSG_G4"]
 [r "R38" "10M" "CHG_GB" "B_FUSED"]
-[r "R39" "10M" "DSG_GB" "PACK_POS"]
+[r "R39" "470k" "DSG_GB" "PACK_POS"]
 ;; Gate clamps (SLUSE13B Figure 16-3 D5, D6): the FETs allow 20 V gate to source, and the source can move 50 V in a short
 [part "D8" "Device:D_Zener" "16V BZT52C16S (CHG gate clamp)" "Diode_SMD:D_SOD-323" #["1" "CHG_GB" "2" "B_FUSED"]]
 [part "D9" "Device:D_Zener" "16V BZT52C16S (DSG gate clamp)" "Diode_SMD:D_SOD-323" #["1" "DSG_GB" "2" "PACK_POS"]]
 
-;; ---- Gate stage, one per bank: AFE pin -> 4.7k -> drv -> diode -> gate bus (turn-on, slow on purpose);
-;; Qoff empties the gate bus into the source when drv falls (turn-off, fast). NOT SIMULATED YET.
-;; The 4.7k also lets the zener hold the AFE pin under its 85 V limit when the rail spikes, and lets the
-;; overvoltage latch win against an AFE output stuck high (11 V / 4.7k = 2.3 mA).
-;; Qlat ties drv to the source when LAT_N goes low; its diode keeps the three LAT_N branches apart.
+;; ---- Gate stage, one per bank: AFE pin -> rv -> drv -> diode -> gate bus (turn-on, slow on purpose);
+;; Qoff empties the gate bus into the source when drv falls (turn-off, fast). Simulated, not tested.
+;; rv is 4.7k on the charge side, 1k on the discharge side (short circuit). It also limits the current into the zener that
+;; holds the AFE pin under its 85 V limit when the rail spikes. At 1k an AFE_DSG stuck high could push 11 mA,
+;; more than Q14 is sure to sink, so on that side Q21 cuts the AFE off while the latch is set (below).
+;; pin is the AFE's output, sw what feeds rv: the same net on the charge side.
+;; Qlat ties drv to the source when LAT_N goes low; its diode keeps the LAT_N branches apart.
 [let D323 "Diode_SMD:D_SOD-323"] [let SOT23 "Package_TO_SOT_SMD:SOT-23"]
-[let gate [fn [afe drv gb src off pd rs dn qf ql rb rp dl dz]
-  #[[r rs "4.7k" afe drv]
+[let gate [fn [pin sw drv gb src off pd rs rv dn qf ql rb rp dl dz]
+  #[[r rs rv sw drv]
     [part dn "Device:D" "1N4148WS 75V 0.15A (gate on)" D323 #["2" drv "1" gb]]
     [part qf "Transistor_BJT:Q_PNP_BEC" "FMMT593 100V 1A PNP (gate off)" SOT23 #["1" drv "2" gb "3" src]]
     [part ql "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (latch off)" SOT23 #["1" off "2" drv "3" src]]
     [r rb "100k" drv off]
     [r rp "470k" off pd]
     [part dl "Device:D" "BAS21 200V 0.2A" D323 #["2" pd "1" "LAT_N"]]
-    [part dz "Device:D_Zener" "BZX384-C75 75V (AFE pin clamp)" D323 #["1" afe "2" "B_NEG"]]]]]
-[gate "AFE_CHG" "CHG_DRV" "CHG_GB" "B_FUSED"  "CHG_OFF" "CHG_PD" "R77" "D13" "Q11" "Q13" "R79" "R81" "D15" "D17"]
-[gate "AFE_DSG" "DSG_DRV" "DSG_GB" "PACK_POS" "DSG_OFF" "DSG_PD" "R78" "D14" "Q12" "Q14" "R80" "R82" "D16" "D18"]
+    [part dz "Device:D_Zener" "BZX384-C75 75V (AFE pin clamp)" D323 #["1" pin "2" "B_NEG"]]]]]
+[gate "AFE_CHG" "AFE_CHG" "CHG_DRV" "CHG_GB" "B_FUSED"  "CHG_OFF" "CHG_PD" "R77" "4.7k" "D13" "Q11" "Q13" "R79" "R81" "D15" "D17"]
+[gate "AFE_DSG" "DSG_SW"  "DSG_DRV" "DSG_GB" "PACK_POS" "DSG_OFF" "DSG_PD" "R78" "1k" "D14" "Q12" "Q14" "R80" "R82" "D16" "D18"]
+;; Q21 is on while AFE_DSG is above P+. When LAT_N goes low, Q22 ties Q21's gate to its source and takes AFE_DSG off the
+;; gate stage, so an output stuck high can't hold the discharge FETs on. If Q21 fails open the FETs stay off.
+[part "Q21" "Transistor_FET:Q_PMOS_GSD" "ZXMP10A13F 100V P-ch (AFE_DSG cut-off)" SOT23 #["1" "DSG_SWG" "2" "AFE_DSG" "3" "DSG_SW"]]
+[r "R99" "470k" "DSG_SWG" "PACK_POS"]
+[part "D29" "Device:D_Zener" "15V BZT52C15S (Q21 gate clamp)" D323 #["1" "AFE_DSG" "2" "DSG_SWG"]]
+[part "Q22" "Transistor_BJT:Q_PNP_BEC" "MMBT5401 150V PNP (Q21 off)" SOT23 #["1" "DSG_SWB" "2" "AFE_DSG" "3" "DSG_SWG"]]
+[r "R100" "100k" "AFE_DSG" "DSG_SWB"]
+[r "R101" "470k" "DSG_SWB" "DSG_SWPD"]
+[part "D30" "Device:D" "BAS21 200V 0.2A" D323 #["2" "DSG_SWPD" "1" "LAT_N"]]
 
 ;; ---- Backup overvoltage latch. U2 COUT (6 V, 2 s after a cell passes 4.30 V) turns Q15 on; Q15 and Q16 then hold each
 ;; other on from B_FUSED, so it needs neither the AFE nor the MCU. It opens BOTH banks: with only the charge bank off,
@@ -279,8 +292,8 @@
 [part "TP5" "Connector:TestPoint" "B- (latch clear)" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "B_NEG"]]
 
 ;; Cell-side clamp: opening a short leaves the pack wiring inductance pushing B_FUSED up. 82.4 V clamp at rated pulse
-;; current, 51 V standoff (pack full is 50.4 V). Count and size to be set by simulation.
-[map [fn [d] [part d "Device:D_TVS" "5.0SMDJ51A 51V 5kW TVS (cell side)" "Diode_SMD:D_SMC" #["1" "B_FUSED" "2" "B_NEG"]]] #["D21" "D22" "D23"]]
+;; current, 51 V standoff (pack full is 50.4 V). Six, from multisim's short-circuit runs; D26-D28 have no place yet.
+[map [fn [d] [part d "Device:D_TVS" "5.0SMDJ51A 51V 5kW TVS (cell side)" "Diode_SMD:D_SMC" #["1" "B_FUSED" "2" "B_NEG"]]] #["D21" "D22" "D23" "D26" "D27" "D28"]]
 
 
 ;; Soft precharge path. PDSG drives a P-FET: about 8.4 V below pack voltage when on, at pack voltage when off
@@ -297,6 +310,10 @@
 
 ;; Inductive flyback TVS clamp across PACK_POS / PACK_NEG (58 V standoff; pack full is 50.4 V)
 [part "D1" "Device:D_TVS" "SMDJ58A 58V 3kW TVS" "Diode_SMD:D_SMC" #["1" "PACK_POS" "2" "PACK_NEG"]]
+;; Freewheel diode, P- to P+: when a short is cut, the load's inductance pulls P+ below P- and would hold the discharge
+;; FETs half on. Up to 417 A for tens of us on pro (multisim, predicted); max is not run yet. Candidate part. No place yet:
+;; it belongs across the P+ / P- pours next to D1, with short, wide copper.
+[part "D25" "Device:D" "STPST80H100L2Y 100V 80A Schottky (freewheel)" "hart_bms_hv:ST_HU3PAK" #["1" "PACK_POS" "2" "PACK_NEG"]]
 
 ;; ============================================================================
 ;; 5. MCU: RP2350A + W25Q32JVSSIQ FLIGHT RECORDER + 4-LED UI + SW1 WAKE
@@ -442,6 +459,7 @@
   "CHG_G3" "CHG_G4" "DSG_G1" "DSG_G2" "DSG_G3" "DSG_G4" "LAT_B" "LAT_HOLD" "LAT_N" "LAT_PB" "MCU_RUN" "PDSG_G"
   "QSPI_SS" "S3_PIN" "SWCLK" "SWDIO" "TAP_1" "TAP_10" "TAP_11" "TAP_12" "TAP_2" "TAP_3" "TAP_4" "TAP_5" "TAP_6"
   "TAP_7" "TAP_8" "TAP_9" "VREG_LX"
+  "AFE_DSG" "CHG_DRV" "CHG_GB" "CHG_OFF" "DSG_DRV" "DSG_GB" "DSG_OFF" "DSG_SW" "DSG_SWB" "DSG_SWG"
 ]]
 [map [fn [n] [EcadInClass n "KELVIN"]] #["SH2_P" "SH2_N" "SH3_P" "SH3_N" "AFE_SRP" "AFE_SRN"]]
 

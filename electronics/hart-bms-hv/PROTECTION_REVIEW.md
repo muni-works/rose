@@ -424,7 +424,7 @@ multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet.
 | pro with the four changes, 85 °C | 106 °C | 0.55 |
 
 - **Why:** the slow FET turns off last and takes all 748 A. Then the load's inductance pulls P+ below the AFE's ground, so the AFE can't pull the gates down and the FETs stay half on.
-- **The four changes, only together:** a strong freewheel diode from P− to P+; `R34`–`R37` 47 → 4.7 Ω; `R78` 4.7 kΩ → 1 kΩ; six SMDJ51A instead of three. The FETs then reach 96–99.6 V of their 100 V.
+- **The four changes, only together** (in the loon since 2026-12-22; `D25` is the freewheel diode, `D26`–`D28` the extra clamps; not placed or routed yet)**:** a strong freewheel diode from P− to P+; `R34`–`R37` 47 → 4.7 Ω; `R78` 4.7 kΩ → 1 kΩ; six SMDJ51A instead of three. The FETs then reach 96–99.6 V of their 100 V.
 - **The real board is probably worse than this.** multisim's 664 A at switch-off matches 15 µs alone. The shunt filter (two shunts, 100 Ω per line each, 100 nF across and 100 nF from each side to `B_NEG`: 15 µs) delays the trip further: **about 840 A on max and 530 A on pro** (a small model of ours, 1 µH). Until multisim has run it with the filter, no pass or fail above counts.
 
 **What counts as a pass (Coordinator):** 1,200 A on max and 610 A on pro, 85 °C start, one slow FET, at least 20 % under the limit curve, and no FET above 90 V. The latch must win over any stuck AFE output. If max can't pass, it gets a lower limit.
@@ -473,7 +473,7 @@ multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet.
 
 **With 100 V parts, two look enough.** Four would save about 5 K at the current the pack can really hold, and double the gate charge to about 680 nC, which can slow the turn-off.
 
-**Latch: the stuck output is solved in simulation.** Agreed (Coordinator). Goes into the loon once multisim's engine is frozen and has passed its planted-fault test:
+**Latch: the stuck output is solved in simulation.** In the loon since 2026-12-22, together with the four changes and `R39` (`R99`–`R101`, `D29` and `D30` are the small parts):
 - `Q21`, ZXMP10A13F (P-channel): source on `AFE_DSG`, drain to `R78`, gate through 470 kΩ to `PACK_POS`, 15 V zener gate to source.
 - `Q22`, MMBT5401 (PNP): emitter on `AFE_DSG`, collector on `Q21`'s gate, base through 100 kΩ to `AFE_DSG` and through 470 kΩ and a BAS21 to `LAT_N`.
 - Both buses are off within about 1 ms with the output stuck at 11 or 13 V, and the turn-off is no slower. If `Q21` fails open the gates stay off; if it fails shorted, today's fault is back (reasoned, not simulated).
@@ -492,6 +492,29 @@ By hand, under the 90 V limit; multisim gets 57 to 64 V by formula. Below 30.4 V
 
 **Plug-in with the pack on.** nerv: head and neck have a seat check; the limb plugs (XT30) and the brake board don't, with about 20 µF assumed behind a limb plug, ramped by the port to about 1 A.
 
+## What a person has to check
+
+multisim's blind test (2026-12-22): its tool caught 4 of 10 planted faults, gave up on 1 and missed 5, with no false alarms. **So a pass from it approves nothing.** These are the kinds of fault it missed. No order before every row has two readers, and the last row a meter.
+
+First reader: the hart worker, 2026-12-22. Read from KiCad 10.0.9's netlist of the committed schematic (111 pins, none wrong) against the makers' data sheets. **Second reader: nobody yet; the Loon audit is asked.** This covers the schematic only. The board file is older and has to be read again after the re-route.
+
+| what | as drawn | checked against | result |
+|---|---|---|---|
+| **Sense polarity** | `SRP` (`U1.18`) through `R4`/`R57` to the B− side of the shunts, `SRN` (`U1.20`) through `R5`/`R58` to the P− side | TI SLUSE13B table 6-1: charging makes `SRP` positive to `SRN` | right |
+| **Sense side** | each shunt has its own pair: `R4` on `SH2_P`, `R5` on `SH2_N`, `R57` on `SH3_P`, `R58` on `SH3_N`. With `R5` on the wrong side every trip level would double | the shunt's pads 1 and 4 carry the current, 2 and 3 sense; pad 2 sits next to pad 1 | right. The footprint waits for an exact shunt part |
+| **Gate clamps** | band to the gate: `D8`, `D9`. Band to the source: `D6`, `D29` (P-channel) | KiCad pin 1 = band; 16 V against 20 V allowed and 13 V at most from the AFE | right |
+| **Rail clamps** | band to plus: `D1`, `D21`–`D23`, `D26`–`D28`. `D25`: band to P+, anode to P− | one-way parts drawn with KiCad's two-way symbol, so **the schematic doesn't show the direction. Read the silkscreen on the board** | right in the netlist |
+| **Pin clamps** | band to the pin: `D11`, `D12`, `D17`, `D18`. `D24`: 1 = B−, 2 = +3.3 V, 3 = the pin | KiCad's BAT54S pins | right |
+| **AFE outputs** | `DSG` 43 → `Q21` → `R78` → `Q5`–`Q8`. `CHG` 45 → `R77` → `Q1`–`Q4`. `PDSG` 39 → `R60` → `Q9` | SLUSE13B table 6-1 | right |
+| **FET direction** | charge FETs: source on B+. Discharge FETs: source on P+. Drains joined | IPT015N10N5; pads 1 gate, 2 source, 3 tab | right |
+| **`COUT` divider** | `R74` = `R75` = 22 kΩ: half | `CFETOFF` allows 6 V. TI gives `COUT` at least 6 V, so at least 3 V here, but **no maximum**; 12 V would be too much | right by the "6 V" name; measure it |
+| **Latch divider** | `R88` 470 kΩ, `R89` 30 kΩ: 3.0 V at 50.4 V, 4.9 V at the 82.4 V clamp | RP2350: 5 V tolerant when powered | right |
+| **5 V feedback** | `R92` 316 kΩ, `R93` 100 kΩ: 4.99 V | LM5164: 1.2 V reference | right |
+| **`PACK`, `LD`, `DSG` pins in a spike** | 10 kΩ and 68 V zeners; for `DSG` 1 kΩ and a 75 V zener | 85 V limit, P+ up to 93.6 V | `PACK`, `LD` right. **`DSG` open:** at 1 kΩ the zener takes up to about 11 mA and the pin may come close to 82 V. The zener's sheet is unread |
+| **Supply feeds** | AFE: `D7`, `R23` 100 Ω. Buck: `D10`, `R90` **4.7 Ω, not kΩ**. Backup chip: `R26` 300 Ω. 5 V → `REGIN` and `BREG` | about 0.25 V lost in `R90` at full load; 85 V limit on the AFE and backup chip against the 82.4 V clamp | right, with only 2.6 V to spare |
+| **Unplug line `S3`** | 10 kΩ, then `D24` into +3.3 V | if P− opens first, about 5 mA flows into +3.3 V | **open:** a sleeping board may use less than that, so +3.3 V could rise past the RP2350's 3.63 V. It needs a clamp on +3.3 V or another place to send the current |
+| **XT30(2+2), head pack side and robot** | which contact is +, and the CAN_L / CAN_H order | Amass's sheets and photos have no marks; + follows from the shell's shape | **needs a meter on a real mated pair before any order.** The Coordinator will ask Cam once the plugs are here |
+
 ## Custom symbols and footprints
 
 Every symbol and footprint we drew, on both boards, against the maker's datasheet. `LOON.md` wants the checker to be someone other than whoever drew the part. This is a summary, not the per-pin record `LOON.md` asks for next to each part; those still have to be written.
@@ -505,6 +528,7 @@ Every symbol and footprint we drew, on both boards, against the maker's datashee
 | LM5164DDAR | HV | KiCad library symbol and `Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias` | 8 pins and pad match. Land changed to TI's size (2.95 × 4.9 mm pad, 2.71 × 3.4 mm opening) after the Loon audit | TI SNVSAU4D |
 | R_2512_Kelvin | HV | footprint | not checked against the shunt's datasheet: no exact shunt part chosen | – |
 | M5_Lug, Busbar_BB1..BB4 | HV | footprint | our own metalwork, no datasheet; being redrawn with the lug layout | – |
+| ST HU3PAK (`D25`) | HV | footprint `ST_HU3PAK` | drawn from ST's land. Record in `lib/D25_STPST80H100_pins.md`, **waiting for a second check** | ST DS14555 |
 | Fab_Note, HV_Power_Keepouts | HV | footprint | no pins | – |
 | TDSON-8-1_GSD | HV | footprint | not used any more; remove | – |
 | BQ7718 | LV | symbol | matches | TI SLUSAX1L |
@@ -552,7 +576,7 @@ The FETs must interrupt the short themselves. The fuse can't save them: its melt
 
 **It isn't shown that they survive.** At turn-off each FET can carry about 230–280 A with 50–100 V across it. The IPT015N10N5's limit curve allows roughly 400 A at 50 V for 10 µs but only about 50 A for 100 µs, at 25 °C. The AFE turns `DSG` off in up to 20 µs with 20 nF; four of these FETs are about 64 nF. Turning off faster raises the voltage spike from the pack's inductance instead: 1 µH at 920 A stores 0.42 J.
 
-Now in the loon, **not simulated**: a local PNP turn-off transistor per bank (`Q11`, `Q12`) and cell-side clamps (`D21..D23`). The `SCD` delay becomes 15 µs, which gives 470–670 A instead of 570–920 A. This has to pass in simulation at 1,200 A with one slow FET before the re-route, or the FETs change.
+In the loon: a local PNP turn-off transistor per bank (`Q11`, `Q12`) and cell-side clamps (`D21..D23`). The `SCD` delay becomes 15 µs, which gives 470–670 A instead of 570–920 A. This has to pass in simulation at 1,200 A with one slow FET before the re-route, or the FETs change.
 
 ## Backup overvoltage latch
 

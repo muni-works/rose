@@ -1,0 +1,171 @@
+(footprint "ST_HU3PAK"
+	(version 20241229)
+	(generator "hart")
+	(layer "F.Cu")
+	(descr "ST HU3PAK, top-side cooled, land from ST DS14555 rev 2 figure 10. 1 = cathode, 2 = anode; the two unnumbered leads are not connected in the part")
+	(attr smd)
+	(property "Reference" "REF**"
+		(at 0 -8.6 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "ST_HU3PAK"
+		(at 0 8.6 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(fp_line
+		(start -10 -7.6)
+		(end 9.75 -7.6)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start 9.75 -7.6)
+		(end 9.75 7.6)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start 9.75 7.6)
+		(end -10 7.6)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start -10 7.6)
+		(end -10 -7.6)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start -4.75 -7)
+		(end 7.05 -7)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+	)
+	(fp_line
+		(start 7.05 -7)
+		(end 7.05 7)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+	)
+	(fp_line
+		(start 7.05 7)
+		(end -4.75 7)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+	)
+	(fp_line
+		(start -4.75 7)
+		(end -4.75 -7)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+	)
+	(fp_line
+		(start -4.75 -7.15)
+		(end 7.05 -7.15)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -4.75 7.15)
+		(end 7.05 7.15)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start 5.8 -7.15)
+		(end 5.8 7.15)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(pad "2" smd rect
+		(at -8 -3.81)
+		(size 3 0.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "2" smd rect
+		(at -8 -2.54)
+		(size 3 0.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "2" smd rect
+		(at -8 -1.27)
+		(size 3 0.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "2" smd rect
+		(at -8 0)
+		(size 3 0.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "2" smd rect
+		(at -8 1.27)
+		(size 3 0.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "" smd rect
+		(at -8 2.54)
+		(size 3 0.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "" smd rect
+		(at -8 3.81)
+		(size 3 0.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "1" smd rect
+		(at 8.75 -6.125)
+		(size 1.5 2.45)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+	(pad "1" smd rect
+		(at 8.75 6.125)
+		(size 1.5 2.45)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+	)
+)
