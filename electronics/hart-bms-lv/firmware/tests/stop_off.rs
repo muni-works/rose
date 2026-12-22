@@ -308,6 +308,143 @@ fn repeated_shorts_end_the_pack() {
     check(&mut r);
 }
 
+/// Cut-offs that can sit on top of a short: status B, cell, FET and chip temperature in degC.
+const ON_TOP: [(&str, u8, i16, i16, i16); 5] = [
+    ("cells hot", 1 << 5, 58, 30, 30),
+    ("FETs hot", 1 << 7, 25, 85, 30),
+    ("chip hot", 1 << 6, 25, 30, 90),
+    ("cell sensor missing", 1 << 1, -60, 30, 30),
+    ("FET sensor shorted", 1 << 7, 25, 230, 30),
+];
+
+fn heat(r: &mut Rig, (_, status, cell, fet, chip): (&str, u8, i16, i16, i16)) {
+    r.sim.safety_b = status;
+    r.sim.set_cell_temp(cell);
+    r.sim.ts3_dk = (2732 + fet * 10) as u16;
+    r.sim.die_dk = (2732 + chip * 10) as u16;
+    r.run(200);
+}
+
+fn cool(r: &mut Rig) {
+    heat(r, ("", 0, 25, 30, 30));
+}
+
+/// Goes through three shorts, each with heat and a restart in between, and returns whether the pack was usable after each.
+fn three_shorts(mut one: impl FnMut(&mut Rig)) -> [bool; MAX_SHORTS] {
+    let mut r = booted(false);
+    core::array::from_fn(|_| {
+        one(&mut r);
+        cool(&mut r);
+        press(&mut r);
+        r.run(1_000);
+        r.sim.fets_on()
+    })
+}
+
+/// The chip goes on reporting the same short while something hotter is the reason for the stop.
+#[test]
+fn heat_on_top_of_a_short_does_not_count_it_again() {
+    for top in ON_TOP {
+        let ok = three_shorts(|r| {
+            trip(r, SCDL);
+            heat(r, top);
+            assert_ne!(stop(r), active(StopReason::ShortCircuit), "{}", top.0);
+            r.run(5_000);
+        });
+        assert_eq!(ok, [true, true, false], "{}", top.0);
+    }
+}
+
+#[test]
+fn short_under_a_heat_stop_counts_once() {
+    for top in ON_TOP {
+        let ok = three_shorts(|r| {
+            heat(r, top);
+            trip(r, SCDL);
+            r.run(5_000);
+        });
+        assert_eq!(ok, [true, true, false], "{}", top.0);
+    }
+}
+
+#[test]
+fn restart_during_a_stop_does_not_count_the_short_again() {
+    for top in ON_TOP {
+        for heat_first in [false, true] {
+            for wait in [0, 1, 1_500] {
+                let ok = three_shorts(|r| {
+                    if heat_first {
+                        heat(r, top);
+                    }
+                    r.sim.safety_c = SCDL;
+                    r.sim.trip_held = true;
+                    r.run(wait);
+                    for _ in 0..3 {
+                        r.restart_firmware(); // the chip goes on holding its trip
+                        r.run(1_200);
+                        heat(r, top);
+                    }
+                });
+                assert_eq!(ok, [true, true, false], "{}, heat first: {heat_first}, restart after {wait} ms", top.0);
+            }
+        }
+    }
+}
+
+#[test]
+fn short_during_an_overcurrent_stop_counts_once() {
+    let ok = three_shorts(|r| {
+        trip(r, OCDL);
+        assert_eq!(stop(r), active(StopReason::Overcurrent));
+        r.sim.safety_c = OCDL | SCDL;
+        r.run(3_000);
+        assert_ne!(stop(r), active(StopReason::Overcurrent));
+        r.sim.safety_c = OCDL; // reported on and off: still the same stop
+        r.run(100);
+        r.sim.safety_c = OCDL | SCDL;
+        r.run(100);
+    });
+    assert_eq!(ok, [true, true, false]);
+}
+
+/// Flash that fails while the short is written, or can't be read when it comes.
+#[test]
+fn flash_trouble_does_not_change_the_count() {
+    let ok = three_shorts(|r| {
+        r.flash.fail_writes = 2;
+        trip(r, SCDL);
+        heat(r, ON_TOP[1]);
+        r.run(5_000);
+    });
+    assert_eq!(ok, [true, true, false], "writes");
+    let ok = three_shorts(|r| {
+        r.flash.fail_reports = 2; // the same short is in the record three times
+        trip(r, SCDL);
+        r.run(1_000);
+        r.restart_firmware();
+        r.run(1_000);
+    });
+    assert_eq!(ok, [true, true, false], "written more than once");
+    let ok = three_shorts(|r| {
+        r.flash.fail_reads = true; // written, but it can't be read back, so it gets written again
+        trip(r, SCDL);
+        r.run(3_000);
+        r.flash.fail_reads = false;
+        r.run(3_000);
+    });
+    assert_eq!(ok, [true, true, false], "reading back");
+    let ok = three_shorts(|r| {
+        r.flash.fail_reads = true;
+        r.sim.safety_c = SCDL;
+        r.sim.trip_held = true;
+        r.restart_firmware();
+        r.run(3_000);
+        r.flash.fail_reads = false;
+        r.run(3_000);
+    });
+    assert_eq!(ok, [true, true, false], "at the start");
+}
+
 #[test]
 fn overcurrent_does_not_count_as_a_short() {
     let mut r = booted(false);

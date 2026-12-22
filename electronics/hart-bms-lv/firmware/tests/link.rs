@@ -249,3 +249,21 @@ fn total_of_shorts_never_starts_again() {
     r.run(200);
     assert_eq!(frame(&r).shorts_total, 6 + MAX_SHORTS as u8 - 1);
 }
+
+/// With heat on top, the chip goes on reporting the same short. The total counts it once too.
+#[test]
+fn total_counts_a_short_once_under_a_heat_stop() {
+    let mut r = booted();
+    for n in 1..=2 {
+        short(&mut r);
+        r.sim.safety_b = 0x20; // cells hot
+        r.run(5_000);
+        assert_eq!(frame(&r).shorts_total, n);
+        r.restart_firmware();
+        r.run(1_000);
+        r.sim.safety_b = 0;
+        press(&mut r);
+        assert!(r.sim.fets_on());
+        assert_eq!(frame(&r).shorts_total, n);
+    }
+}
