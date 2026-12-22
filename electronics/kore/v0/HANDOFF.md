@@ -42,11 +42,14 @@ Full lean D0 route, same inputs and flags:
 
 | build | routed | unrouted nets |
 |---|---|---|
-| Dec 18 binary, probably 5f7ef373d | 37.8% | 56 |
+| Dec 18 binary, probably 5f7ef373d, Dec 18 | 37.8% | 56 |
+| same binary, Dec 22 on a loaded machine | 31.1% | 60 |
 | main 510680c3d (two runs, same result) | 28.4% | 60 |
 | main 510680c3d + paired escape (2226c96e) only | 35.1% | 57 |
 
-Main never got the paired-escape commit, so the SoC and DRAM fields pick layers separately. That explains most of the drop. The last 2.7 points are open and vcad session 934c7525 has them. Repro: `mew:~/fanout/kore-d0-repro/repro.sh`. Judge it on full routes: `--fast` ranks the builds the other way round.
+**These numbers depend on machine load.** By default the router stops rip-up passes on a wall clock, and every run above was cut short by it. So 37.8 to 28.4 is not a safe before/after, and the 2.7 points between 35.1 and 37.8 may be nothing. Compare builds with `VCAD_ROUTE_NO_DEADLINES=1` only (`mew:~/fanout/kore-d0-repro/repro-det.sh`); those runs are in progress.
+
+What is certain: vcad main never got the paired-escape commit, so the SoC and DRAM fields pick layers separately (the first second of the log shows it). It probably explains a real part of the drop. Don't judge builds on `--fast`; it ranks them the other way round.
 
 ## DRC (2026-12-22)
 Always run DRC with `kore.kicad_pro` and `kore.kicad_dru` beside the board, under the same base name. The old 2419 report was run without them, so KiCad used its defaults.
