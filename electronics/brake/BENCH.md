@@ -16,7 +16,7 @@ Written before any hardware is here, so that it can be run the day a motor is on
 |---|---|---|---|
 | 1 | Friction, RS00 and input capacitance, RS00 (`body/FRICTION-TEST.md`) | board, bar, bottle, scale, multimeter, two resistors, two AA cells | nothing but Cam: audit passed #240 at `f3f7d5e3` |
 | 2 | Temperature, RS00 (test 1) | one supply 48 V 2 A, USB-CAN adapter, exact power meter, stop for 28 N.m | supply and stop aren't there (stop passed on paper), coordinator, Cam |
-| 3 | 60 V, RS00 (test 2) | two supplies (70 V in series), load box, lymb's plate and coupling, oscilloscope | box drawn on paper, read by audit, not built, audit's pass for three changes, RS06 coupling and front screws (lymb), one part sheet, Cam |
+| 3 | 60 V, RS00 (test 2) | two supplies (70 V in series), load box, lymb's plate and coupling, oscilloscope | box drawn on paper, read by audit, not built, audit's pass for three changes, one part sheet, Cam |
 | 4 | Temperature and 60 V, RS02 and RS06 | the motors, 10 A for the drive's supply | 2 and 3; only if the RS00 has passed test 2 |
 
 ## Which of the two RS00 is the sacrificial one
@@ -133,7 +133,7 @@ With the output blocked, everything the motor draws becomes heat. Winding loss =
 ### How it's held
 
 - **A second motor as the drive, no falling weight** (agreed with lymb and rose, `arm/build/BRAKE-TEST.md` at `9327ab81`). With a weight it would land with 40 to 144 J at the very moment the test succeeds. Two motors face to face, bolted by their front faces to one stiff plate, outputs joined by a coupling. Nothing falls when the tested motor goes limp. The torques cancel out inside the plate, so nothing pulls on the bench. The plate itself is clamped to the bench in two places.
-- **Plate, screws and coupling hold twice the highest torque:** 14 N.m for the RS00 pair, 22 for RS02, 34 for RS06. Drawn by lymb on paper, provisional: `arm/build/bench/`, `48de4148` on `claude/j1-rs02`. Two plates face to face with four spacers, a coupling that forgives a small offset.
+- **Plate, screws and coupling hold twice the highest torque:** 14 N.m for the RS00 pair, 22 for RS02, 34 for RS06. Drawn by lymb on paper: `arm/build/bench/` on `claude/j1-rs02`, its screws passed by audit on paper at `dc6fb7a0`. **After every run at full torque: check all coupling screws for tightness** (audit), with both supplies off and unplugged, the shaft at rest and the bus below 5 V. Two plates face to face with four spacers, a coupling that forgives a small offset.
 - **A closed cover over both motors and the coupling,** screwed on. It has to hold a broken coupling and a bursting capacitor. The box and the wiring sit under their own metal lid.
 
 | Under test | Drive | Highest torque | Comes back at 3 / 7.6 / 13 rad/s | Drive's supply takes at most |

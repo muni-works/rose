@@ -100,7 +100,7 @@ The bench supply at 0.2 A, the drive's supply at 48 V. **The drive motor isn't c
 
 - **audit has to pass the three changes** (stronger light for the relay, faster relay, S1 empties C21)
 - **Once, after building, before anything else: how long does the relay take to drop?** From Q1 switching off until contacts 13-14 and 23-24 are both open. Pass: under 9 ms, ten times in a row. If not, the signal A_H, B_H has to last longer
-- Not covered by audit: the 41 open ratings, clamp, fuses, 10 A diode, the 18 bridge answers. To be closed before anything is bought
+- Not covered by audit: the 43 open ratings (41 when audit read it), clamp, fuses, 10 A diode, the 18 bridge answers. To be closed before anything is bought
 - Sheet of the clamp 1.5KE75CA. Types of the two fuses and the 10 A diode
 - Inductance of the resistors, and whether the leads ring as calculated: only a measurement shows it
 - After a good run the bus has to fall from 60 V to below 53 V before the window ends, or channel 1 comes on and trips the relay without reason. The box alone draws about 15 mA: under 0.1 s even with 172 uF
