@@ -266,7 +266,17 @@ Every limit made for the old cells, from the library on main. **All new values a
   - **Not covered: a fall that breaks the tunnel and tears the coil at the same time.** The drop test has to show that the tunnel stays tight. If it can't, the Coordinator decides about what's left.
 - **A RobStride as nod motor, 46 × 44 mm, case about 28 mm under the cell (skul's question, 2026-12-22, hart's answer on paper):** **28 mm are the plan. audit agrees on paper (2026-12-22, by reading), with the four conditions and five points more.** It lifts nothing: no cell goes in before the tests. If the motor or its place changes, this yes is gone. The four together: tight steel floor, current limit outside the motor, temperature switch on the case, heat test before any cell.
   - **audit's five points:**
-    1. **A number for the current limit,** or nothing can be tested. Just above the most the motor needs for nodding, latching, off until a person has looked. gryp's figure (through skul, 2026-12-22): at most 1.1 A at 48 V, so 53 W, for under a second. **Proposal, two steps, both in hardware and latching: over about 1.25 A at once, over about 0.3 A (15 W) after 2 s.** A fault then brings at most about 126 J at 50.4 V, under the 130. One step alone at 1.25 A would let 60 W through for good. **Open: the lower step.** It has to be over what holding the head takes, and that's only known once it's measured on a motor. Tolerances aren't in it.
+    1. **A number for the current limit,** or nothing can be tested. Just above the most the motor needs for nodding, latching, off until a person has looked. gryp's figures for the RS05 at 48 V (2026-12-22, by hand from its manual, not measured, without the motor's own electronics and idle losses):
+
+       | | power | for |
+       |---|---|---|
+       | holding the head at an angle | 0.7 W | always |
+       | fast nod | 3 W | 0.25 s |
+       | fast nod with a 3 g jolt | 27 W, 0.6 A | 0.3 s |
+       | stuck at gryp's 2 Nm, which is only a program | 33 W | until something switches off |
+       | stuck at 3 Nm | up to 74 W | the same |
+
+       **Proposal, two steps on a supply line only for this motor, both in hardware and latching: over about 1.25 A at once, over about 0.15 A (7 W) after 2 s.** A fault then brings at most about 126 J at 50.4 V, under the 130, and stuck at 2 Nm about 66 J. One step alone would let 60 W through for good. **7 W for good is still a lot for a motor this size without air,** so the test with the switch bridged decides about the lower step. It has to stay over holding plus electronics, to be measured on this motor. nogn's 2 A switch covers both head motors together, so it doesn't replace this. Tolerances aren't in it.
     2. **The heat test twice:** as written below, and once with the temperature switch bridged, because that's a single fault. The cell stays under 50 °C both times. If not, the limit comes down or a second switch goes in.
     3. **The switch's temperature comes from that test.** Thermocouples on the winding and at the switch: it has to open before the winding or the driver goes over the maker's limit. Measured where it lags most, driver and winding may be on different sides of the case.
     4. **The hot-gas test is done with this motor fitted** and its cable where it will really run. Its housing has openings and grease.
