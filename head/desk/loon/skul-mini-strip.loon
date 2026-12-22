@@ -1,0 +1,8 @@
+; skul-mini-strip.loon -- TRIAL, not approved, do not make. 2 mm Ti-6Al-4V sheet (AMS 4911, annealed), two pieces, mirror images: turn one over.
+; Joins the inner frame's plate to the shell's rear posts. Screws with a separate head seat (washer), titanium seizes on titanium. Break all edges to r 0.3, corners r 1.
+[material "ti" 0.6 0.6 0.62 1.0 0.4]
+[let hole [fn [x y r] [translate x y 41.0 [cylinder-n r 4.0 48]]]]
+[let blank [union [translate -46.0 13.0 42.0 [cube 26.0 17.2 2.0]] [translate -42.4 31.0 42.0 [cylinder-n 4.0 2.0 48]]]]
+[let cut [difference [translate -19.9 33.1 41.0 [cylinder-n 13.6 4.0 90]] [difference [translate 4.0 0 41.0 [cylinder-n 27.5 4.0 144]] blank]]]
+[let skul-mini-strip [difference [hole -42.4 31.0 1.7] [difference [hole -26.8 17.0 1.6] [difference [hole -21.8 15.6 1.6] cut]]]]
+[root skul-mini-strip "ti"]

@@ -347,7 +347,7 @@ ROUGH, do not print. `loon/skul-mini-frame-low.loon`. Calculated, nothing measur
 
 **Weight (`minimass2.rs`):** 1.09 kg expected, 0.92 to 1.30, balance point x -10, y -1, z 84. gryp and rose design with 1.30 until parts are weighed.
 
-**USB-C, recovery pinhole, microphone switch:** Cam decides from `portpic.rs`'s picture. Assumed until then: back, z 49, USB-C at y 0, pinhole y -13, switch y +30.
+**USB-C and recovery pinhole:** back, z 49, USB-C at y 0, pinhole y -13, service only, under a cover (Cam, 22 Dec). **No microphone switch** (Cam): the head has no hardware way to mute the microphones, so no text may promise one.
 
 **Pack, offered to hart (22 Dec, `putin2.rs` logic with the exported mesh, plain boxes):** middle cell at x 0.5 instead of 0.1; leg ends at z 41.5, so 1.7 mm to the base, about 0.4 in the worst case. The box may grow forwards to x 10 at y -27 to 30, z 117 to 126.5: still 1.5 mm on the way in. Longer at +y by 1 mm leaves 1.2, by 2 mm less than 1.0. Upwards no, plug from z 128.
 
@@ -371,3 +371,9 @@ ROUGH, do not print. `loon/skul-mini-frame-low.loon`. Calculated, nothing measur
 **No live cells in any head, mini or pro (coordinator, 22 Dec), until the way out for hot gas is settled.** Prints and dummy cells for fitting are fine. hart gets flow and area from published tests, with a range and the worst case; nobody of us burns cells. To draw on paper: two ways out, back and down, each for 2 cm2 per side and for three times that. None towards the face, the neck cables or the head board; check where the jet goes when somebody stands behind; the head's fan must not pull the gas through the electronics; a barrier between the cells belongs to it. Case limits of the pack, also in a fall: 100 N and 1 mm of dent.
 
 **Rubber pads on the base under the titanium strips, idea, being calculated:** they carry the frame, not the pack. Candidate: BISCO HT-6240 solid silicone, 40 +-5 Shore A, up to 3.2 mm thick, -55 to +200 C, compression set 7 % after 70 h at 150 C and 25 % squeeze (Rogers data sheet). No second screw at the rear corners: no room outwards or inwards.
+
+**Air, 22 Dec: Cam wants neither grille.** Three ideas, `ideas.rs` and `ideaspic.rs`, calculated roughly, turns and drawn-back air are guesses: all underneath (41 W up to 12 C at best, 36 W 13 to 23), shadow gap round a floating disc (18 to 22, 28 to 29), aluminium back with a seam round it (25 to 27, 29 to 30; it gives off only 3 to 4 W itself). No details before Cam has picked. All three work without cells too.
+
+**Hot gas (hart): 14 cm2 per cell end on the pro, about 8 on the mini.** Free today, seen from behind beside the fan, per side: mini 3 to 9 with a panel that lifts, 2 to 3 with a disc; pro 5 to 11, and all of it leads past the head board. Under the mini's battery legs at most 3. Nothing fits, so no gas channels are drawn until it's decided whether the head carries cells at all.
+
+**Frame with 2 mm titanium, thicker fin, state when paused:** twist 12 MPa at one spot (limit 11), fall with 1.0 mm at the bumper 27 at the inner corner of the block under the fin (limit 22), 17 at the 1 in 1000 level. Legs' feet go down 1.5 to 1.6 mm at the doubled load. Bottom end 0.41 closer in the twist, 0.36 in the fall. Not passed yet.
