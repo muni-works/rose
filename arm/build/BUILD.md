@@ -35,6 +35,9 @@ One arm, one person. Everything a hardware hour needs is here; generated files c
 
 ### When motors land: build (~2 days) and measure (~1 day)
 
+> **Before any motor is enabled, at every start:** set its CAN timeout and read it back. It is off by default, and the arm falls when it fires.
+> None of our scripts does this yet, so don't run the ones that enable motors. See [MOTOR-TIMEOUT.md](MOTOR-TIMEOUT.md).
+
 8. **Bench each motor alone** (48 V, current-limited supply, e-stop in line): set CAN ids 1,2,4,5,6,7 in RobStride
    Motor Studio, then `python3 measure/bringup.py scan`. **Measure the RS02 back-face and output thread depths now**
    (BOM assumes 6 mm); swap screw lengths if shallower.
@@ -65,7 +68,7 @@ All runs log CSV into `measure/runs/`; commit them with the arm's serial number.
 | **Reach** | Straight out (`hold.py --pose out --load 0`), tape from the J2 axis to the jaw tips / probe centre. | 731 mm jaw tips (model), 786 with gripper v2 |
 | **Sag** | Dial indicator on the flange top, zero at 0 kg, hang 1.0 kg and 1.27 kg while `hold.py` holds straight out. | record it; model 0.13 mm is structure only, gearbox compliance adds to it |
 | **Hold** | `hold.py --pose out --load 1.27 --minutes 30` (gripper-v2 rating). Logs torque and case temperature each second. | no fault, every motor < 80 °C at 30 min, J2/J6 torque within 10 % of model |
-| **Power-off drop** | From horizontal with 1 kg, e-stop. Film it. Repeat with `damper` on. | know whether the arm falls; sets the crush-point policy |
+| **Power-off drop** | From horizontal with 1 kg, e-stop. Film it. Repeat with `damper` = 1, which turns the motor's own power-off damping **off**. | know whether the arm falls; sets the crush-point policy |
 
 Notes: the gate measures the model-plus-encoders error a commanded pose would carry (FK of the measured joint
 angles vs the seat's known position), including sag under load. The plate is registered by the foot's own bolt

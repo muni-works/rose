@@ -3,6 +3,9 @@
 The rig is the lymb's J2/J4 joint as built: same RS04, back-mount, sleeve, bushing and 1/8" plates. The test forearm is 270 mm to the load bolt. Every test is a `rig_test.py` subcommand and logs CSV to `runs/`.
 
 ## Bring-up (the measurement scripts end to end)
+> **Before any motor is enabled, at every start:** set its CAN timeout and read it back. It is off by default, and the arm falls when it fires.
+> None of our scripts does this yet, so don't run the ones that enable motors. See [MOTOR-TIMEOUT.md](../build/MOTOR-TIMEOUT.md).
+
 1. RobStride Motor Studio, through the RobStride USB-CAN module: set CAN id 4 and check the firmware. Leave `damper` at its default.
 2. Swap to the candleLight adapter: `python3 ../build/measure/bringup.py scan`. **Pass:** id 4 answers, no fault.
 3. Forearm horizontal on a digital level, then `rig_test.py zero` and `rig_test.py tare`. This records tau0, the unloaded arm moment.
@@ -18,7 +21,7 @@ The rig is the lymb's J2/J4 joint as built: same RS04, back-mount, sleeve, bushi
 | 5 | **Backlash and joint play** at the load bolt | `backlash`, dial at the bolt | output play ≤ 0.10° (≤ 0.47 mm at 270 mm), gearbox plus bushing. The 2.0 mm tool-point gate needs it |
 | 6 | **Repeatability** | `repeat`, dial at the bolt | 10 returns within 0.05 mm (spread) |
 | 7 | **Stiffness / sag** | dial at the bolt during `torque` | deflection per N·m recorded. Pass: under 1 kg the output stays within 0.2 mm beyond what the model predicts (plates 0.03 mm, plus the motor's own compliance) |
-| 8 | **Power-off drop** | forearm horizontal with 1 kg, hit the e-stop, film at 60 fps against a protractor. Repeat with `damper` toggled | informational. Decides whether the lymb needs a brake or a soft-landing policy. Record whether it free-falls and how fast |
+| 8 | **Power-off drop** | forearm horizontal with 1 kg, hit the e-stop, film at 60 fps against a protractor. Repeat with `damper` = 1 (power-off damping off; the default 0 is on) | informational. Decides whether the lymb needs a brake or a soft-landing policy. Record whether it free-falls and how fast |
 | 9 | **Cable twist**: harness through the sleeve | ±150° at 0.5 Hz overnight (`duty`-style loop; edit the angles) | no jacket wear at the slot, bus resistance change < 5 % |
 
 ## What a pass means
