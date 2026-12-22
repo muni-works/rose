@@ -61,7 +61,8 @@ These are lessons from nerv v0.3 (`../limb-controller/v03`, retired) and nx-hat.
 - **At every hole, front and back:** an 8 mm circle stays free of parts. The screw comes from the front, so the driver needs that circle clear all the way forward: no plug or cable leans over a hole.
 - **Copper around the holes:** bare 58 V pads outside 9 mm (`H1`, `H2`), other copper outside 7.2 mm. The spacer is round, 6 mm.
 - **Under the tabs (the 12 x 12 mm at each hole):** signal parts up to 2 mm tall only. No 58 V pads and no 58 V tracks on the surface.
-- **Air gap to the tab: at least 3 mm always stays**, the insulating sheet not counted. As planned it is 5.5 mm (7.5 mm spacer minus a 2 mm part); up to 2.5 mm is rose's allowance for tolerances and bending in a fall. **Open:** the side rail's movement in a fall isn't calculated. If it needs more, rose changes the tab, not this board.
+- **Air gap to the tab: at least 3 mm always stays**, the insulating sheet not counted. As planned it is 5.5 mm (7.5 mm spacer minus a 2 mm part); up to 2.5 mm is rose's allowance for tolerances and bending in a fall. The side rail's movement in a fall closes it by less than 0.5 mm (rose, by hand formulas, for the 3.2 mm side rail as drawn; the new chest rail isn't drawn), so the 3 mm stay. **Exception:** a free fall onto the shoulder without the overhead support can bend the rail for good. Then the robot stays off until a person has checked the gap.
+- **Sideways, in the board's plane:** `H1` and `H2` can move up to about 2 mm against `H3` and `H4`. rose holds the board firmly at `H1` and `H2` and gives `H3` and `H4` play. **Open:** how much play, and that it sits in the tab, not in this board's holes.
 - **No condensation, no conductive dirt on this board** (audit): the 2 mm at `J1` are only enough then. This belongs in the housing notes too.
 - **Room:** 10 mm behind the board, 11 mm in front (hard limit), 25 mm beside it for plugs and cable bends.
 

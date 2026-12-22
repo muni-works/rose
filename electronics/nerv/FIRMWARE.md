@@ -361,7 +361,8 @@ From hart, 2026-12-22 (rose#36, `PROTECTION_REVIEW.md`). Calculated, not measure
 1. **Before every rise:** store the joint angles the robot sits at. The path up (hip, knee, ankle angles) is stored in nerv, next to the squat.
 2. **Head silent for 50 ms:** nerv takes over, brakes over 0.3 s, then goes back down the same path to the stored angles: 2.8 s from the top, less from lower down, at least 1.2 s. It corrects the ankles with its own tilt sensor.
 3. **Hold 0.4 s, then motors off.** From the last good head message to motors off: about 3.6 s.
-4. **No 4 s limit in nerv:** the clock starts when nerv takes over, and the motors stay powered until the sit is finished. Only the backup timer ends it in hardware, 60 s after the head goes silent at the earliest.
+4. **Power for at least 4 s, counted from the last good head message** (coordinator), not from the moment nerv notices. Noticing takes 50 ms, the last leg motor's first command about 58 ms (calculated), rose allows 0.3 s. nerv must not switch off at 4 s: the motors stay powered until the sit is finished. Only the backup timer ends it in hardware, 60 s after the head goes silent at the earliest.
+5. **After a free fall onto the shoulder** without the overhead support: stay off until a person has checked the gap between board and frame (rose).
 - Current in the simulation: 9.5 A per leg, 19 A in all. The limits stay at 14 and 28 A.
 - **Not tried:** a head that sends wrong commands before it goes silent, a push at the same time, feet not side by side. So this too only under the overhead support.
 
