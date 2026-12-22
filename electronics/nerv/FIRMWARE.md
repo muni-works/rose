@@ -337,7 +337,7 @@ Circuit in the head, nogn's board; `battery/HEAD_LFP.md` 6b (#221, `7bb94763`). 
 - **No arming before the head has reported "nod locked" at least once since port 6 was last on.** That finds a dead detector. It isn't "locked at the moment of arming", because a person may enable the nod just before, while port 6 is still dead.
 
 #### Messages for the nod lock, for `U37`'s program (nogn writes it, coordinator 2026-12-22)
-*Fixed from nerv's side, `0x016` still to be confirmed by nogn. Nothing programmed. Both boards' next version only, because today's nerv can't measure port 6.* CAN on the neck, 11-bit identifiers, 8 bytes, numbers with the low byte first.
+*Agreed with nogn 2026-12-22, both checksum examples recalculated there. Nothing programmed. Both boards' next version only, because today's nerv can't measure port 6.* CAN on the neck, 11-bit identifiers, 8 bytes, numbers with the low byte first.
 
 **`0x013`, nerv to head: every 50 ms, and at once on a change** (replaces "every 100 ms")
 
@@ -357,20 +357,20 @@ Circuit in the head, nogn's board; `battery/HEAD_LFP.md` 6b (#221, `7bb94763`). 
 - Wrong checksum or version, or a sequence that stands still: counts as missing.
 - **On the desk there is no nerv.** nogn's rule (`U37_NOD_LOCK.md`) decides: "robot" at every start, "base" only with the base's level on `SEAT1` for 2 s and no nerv message, back to "robot" at once with one valid `0x013`.
 
-**`0x016`, `U37` to nerv: every 50 ms, and at once on a change** (*identifier proposed*)
+**`0x016`, `U37` to nerv: every 50 ms, and at once on a change** (agreed with nogn 2026-12-22)
 
 | Byte | Content |
 |---|---|
-| 0 | bit 0: **nod is locked,** read from the memory and from the dead voltage behind both switches. Bit 1: nod is enabled. Bit 2: neck switch open, motors still fed. Bit 3: a cut-off has tripped, a person has to look. Bit 4: start test passed (both cuts, discharge, clutch). Rest 0 |
-| 1 | why it was locked last: 0 unknown, 1 start, 2 port 6 gone, 3 bit 3 from nerv, 4 nerv silent or restarted, 5 button, 6 time over, 7 too fast, 8 too much current, 9 current without movement, 10 the computer, 11 test failed |
+| 0 | bit 0: **nod is locked,** read from the memory and from the dead voltage behind both switches. Bit 1: nod is enabled. Bit 2: neck switch open, motors still fed. Bit 3: a cut-off has tripped, a person has to look. Bit 4: start test passed (both cuts, discharge, clutch). **Bit 5: I hear nerv right now,** last valid `0x013` at most 0.3 s old. Rest 0 |
+| 1 | why it was locked last: 0 unknown, 1 start, 2 port 6 gone, 3 bit 3 from nerv, 4 nerv silent or restarted, 5 button, 6 time over, 7 too fast, 8 too much current, 9 current without movement, 10 the computer, 11 test failed, 12 the two memories differ or one doesn't lock (a fault, bit 3 is 1 with it, only a person clears it) |
 | 2 | low byte of the start number last heard from nerv: shows that `U37` hears nerv |
 | 3-4 | 0 |
 | 5-7 | version 1, sequence, checksum. Test: `16 00 01 02 02 00 00 01 09 -> 0xF7` |
 
-- **nerv counts it as locked only if** bit 0 is 1, bit 1 is 0, byte 2 is right and the message is at most 150 ms old. Anything else = not locked.
+- **nerv counts it as locked only if** bit 0 is 1, bit 1 is 0, bit 5 is 1, byte 2 is right and the message is at most 150 ms old. Anything else = not locked.
 - Not locked 1 s after bit 3 went to 1: port 6 off. Not seen locked since port 6 was last on: no arming.
 
-**`0x017`, head to nerv: a person's answers before arming** (nogn's idea, *layout proposed*), every 100 ms while valid. Bytes 0-1: nerv's start number. 2-3: number of valid presses at the moment of the answer, both copied from `0x013`. 4: bit 0 floor checked, bit 1 support confirmed. 5-7: version, sequence, checksum as above. **Good for one arming only:** the next press raises the number, so an old answer no longer fits. Missing or not matching = "no".
+**`0x017`, head to nerv: a person's answers before arming** (agreed with nogn 2026-12-22), every 100 ms while valid. Bytes 0-1: nerv's start number. 2-3: number of valid presses at the moment of the answer, both copied from `0x013`. 4: bit 0 floor checked, bit 1 support confirmed. 5-7: version, sequence, checksum as above. **Good for one arming only:** the next press raises the number, so an old answer no longer fits. Missing or not matching = "no".
 
 **Port 6's voltage while the nod is on** (nogn asked for at most 0.05 V per ms): **nerv can't promise that.** Port 6 is on long before anybody can enable the nod, so switching on is no problem. But it follows the motor bus, and that moves by volts when the legs take or drop 30 A, faster than 1 V per ms. So the current limit has to leave out what the capacitors take, or tolerate it.
 
@@ -402,7 +402,7 @@ Circuit in the head, nogn's board; `battery/HEAD_LFP.md` 6b (#221, `7bb94763`). 
 - **Healthy clutch (slips at 2.5 N·m), cut at 110°/s at the latest, 5 ms:** about 240°/s, 48 mJ, about 24 N on a finger on average over 2 mm. The motor's own push comes on top.
 - **Stuck clutch (5.5 N·m): 5 ms are too slow.** About 390°/s, 131 mJ, about 65 N; an adult's limit is 40. **It needs about 3 ms.** By hand that may be within reach, because a head that speeds up gives its pulses faster (1.7 ms instead of 2.4) and 5.5 N·m end at a higher voltage (about 27 V, guessed): 2.9 to 3.3 ms, about 32 to 37 N. If the torque only ends at 15 V it is 3.5 to 4.1 ms and 40 to 50 N. **So not shown.** So: pulses that keep getting shorter trip sooner (gryp), a finer encoder if there is one, and the clutch is checked in service. With 15 V and 300 uF it's 4.1 ms and 50 N, a fail. **Decided (coordinator 2026-12-22): not accepted, it has to stay under 40 N with a stuck clutch too.** A hidden fault plus an active one counts as one. The clutch check is required on top.
   - **Way (gryp and nerv, each on their own, by hand; audit: no hole in the principle, not solved until the speed circuit is shown and the values are measured): cut on current as well as on speed.** The windings take 4.6 W per N·m squared at 25 °C, so 140 W at 5.5 N·m, 126 at 0 °C, 210 hot. Normal nodding needs a few watts. The current cut catches full torque whatever the speed, the speed cut catches what stays below it. Same switches, lock and discharge resistor. In the head, so it works on the desk base too.
-  - **One limit: 45 W at most, tolerance included, open within 0.3 ms, latched** (hart 2026-12-22; replaces 1.25 A, 0.9 A and 50 W; nerv agrees, gryp to confirm). So about 40 W +/-10 %. Power and not current, because 0.9 A is only 32 W at 36 V. As current: 1.2 A at 36 V, 0.94 at 48, 0.78 at 57.6; a current threshold that falls as the voltage rises is fine too. **At the lowest, 36 W,** the clutch check at 2.5 N·m passes up to about 70 °C in the winding, and a jolt at 1.5 N·m takes 16 W hot. A jolt at 2.4 N·m with a hot winding takes 40 W and may trip it, so gryp's lower jolt limit is needed.
+  - **One limit: 45 W at most, tolerance included, open within 0.3 ms, latched** (hart 2026-12-22; replaces 1.25 A, 0.9 A and 50 W; nerv agrees, gryp to confirm). So 39 W go through for certain and 45 W are cut (nogn, hart). Power and not current, because 0.9 A is only 32 W at 36 V. As current: 1.2 A at 36 V, 0.94 at 48, 0.78 at 57.6; a current threshold that falls as the voltage rises is fine too. **At the lowest, 39 W,** the clutch check at 2.5 N·m passes up to about 70 °C in the winding or a little more, and a jolt at 1.5 N·m takes 16 W hot. A jolt at 2.4 N·m with a hot winding takes 40 W and may trip it, so gryp's lower jolt limit is needed.
   - **Speed: normal 60°/s, cut-off at 70, never above 80** (working figures, coordinator 2026-12-22; they replace 100 and 110 above).
   - **40 N is the peak, not the average** (audit; `LOON.md`: "the highest force ever reached"). gryp: the peak may be twice the average, so **plan for an average under 20 N.** By hand from 80°/s, 300 uF, 4 ohm:
 
@@ -416,7 +416,7 @@ Circuit in the head, nogn's board; `battery/HEAD_LFP.md` 6b (#221, `7bb94763`). 
     So the speed has to be decided in a fixed, short time; counted pulses are out. The first row has no margin. **No more force sums until there's a real motor** (coordinator). The test decides: `head/NOD-PEAK-TEST.md`, branch `claude/nod-peak-test`.
   - **Test points on the head's board for it:** the cut-off's signal, the motor current, the supply voltage behind the switches.
   - **Steady pressing isn't covered** (hart). 45 W in a cold motor standing still are 3.1 to 3.3 N·m, with the head's weight about 62 N at the rear gap, until hart's slow step trips after about 1.7 s. So the rear gap needs room for a whole hand at the hard stop.
-  - **Filling the capacitors** (hart): through a resistor first, about 0.1 A, the switches close after that. Then the limit is never blind.
+  - **Filling the capacitors** (hart): with a steady 0.1 A first, not through a resistor: that stops working once the motor's electronics wake up (nogn). The switches close after that. Then the limit is never blind.
   - **To close (audit):**
     1. The start test measures how fast the voltage falls after a cut. Both cuts share the discharge resistor; if it's open, nobody notices otherwise.
     2. Both cuts are tested at every start, each alone.
