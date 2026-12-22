@@ -69,17 +69,32 @@ Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LV
 | lost or shorted to ground | latch 2 stops within about 8 ms | already stopped |
 | 3 to 4.5 V | below about 3.5 V both stop, above that the robot runs on | both stop |
 | about 9 V, U5 shorted | runs on | both stop |
-| R90 open | runs on, contact 1 blind | latch 2 stops |
-| R188 shorted | runs on | both stop |
+| R90 open | runs on, contact 1 blind. **Found by the press test:** STOP_NC stays near 0 V instead of at least 4.55 V | latch 2 stops |
+| R188 shorted | runs on, and a short between the loops may no longer stop it. **Can be found at start and while running:** STOP2_NC reads 3.98 to 4.54 V, otherwise never above 3.68 V. The press test alone doesn't find it | both stop |
 
 Two faults, U5 shorted and D86 open, could put pack voltage on the 5 V. nerv expects latch 2 to still work.
 
 ## Why a fuse
-A fusible resistor was the first choice. At 1 to 2 W, a weak contact to 48 V, the NFR25 would run 240 to 480 C above its surroundings by its sheet (240 K/W) and might never open. The 62 mA fuse opens within 5 s at 124 mA. At about 1 A its melting value (0.00019 A2s) gives well under 1 ms. The resistor then sees at most about 0.7 W and the clamp about 1 W.
+A fusible resistor was the first choice. At 1 to 2 W, a weak contact to 48 V, the NFR25 would run 240 to 480 C above its surroundings by its sheet (240 K/W) and might never open. The 62 mA fuse opens within 5 s at 124 mA. At about 1 A its melting value (0.00019 A2s) gives well under 1 ms. The resistor then sees at most about 0.7 W and the clamp about 0.9 W.
+
+**Between 62 and 124 mA the sheet gives no longest opening time.** So every part must take 124 mA without end:
+
+| Part | At 62 mA | At 124 mA | Requirement |
+|---|---|---|---|
+| 43 ohm | 0.17 W | 0.69 W | 1 W part, size 2512, derating checked against its sheet |
+| 16 ohm | 0.06 W | 0.26 W | the same part type |
+| Clamp | 0.44 W | 0.91 W | **enough copper for at most 80 K/W.** On the sheet's smallest pads (226 K/W) it would get 205 C hotter than the air |
+
+A solid contact at 50 to 60 V gives about 1 to 3 A before the fuse opens. The sheet allows 50 A at 125 V DC. audit still has to reread that.
 
 **Pin order at every connector:** STOP2_RET, STOP_NC, STOP2_NC, GND. The two shorts that hide a contact are then never between neighbours. In a round plug those pairs sit opposite each other.
 
-**Press test, before every session, motors off.** nerv enforces it and it can't be skipped. Pressed must read both contacts open, released both closed. If only one changes, nerv names it and refuses to arm.
+**Press test, motors off: before every session, after every power-up and after 4 hours switched on.** nerv enforces it and it can't be skipped. It's the only thing that finds a shorted contact.
+
+- **The 4 hours are a proposal, not a calculation.** There's no failure rate for this button and cable.
+- **When time runs out it never cuts the motors.** Warning after 3.5 hours, controlled sit at 4 hours, then no arming until the test has passed.
+
+Pressed must read both contacts open, released both closed. If only one changes, nerv names it and refuses to arm.
 
 ## Cable and support, from rose
 - **Anchor on the support's frame,** never on the strap or the robot, made for 350 N. The plug sits there, on a swivel, pointing down and out toward the person.
@@ -99,6 +114,8 @@ A fusible resistor was the first choice. At 1 to 2 W, a weak contact to 48 V, th
 **From nerv**
 - [x] In writing: no single fault of the 5 V supply can hold both latches armed, and a lost 5 V stops the robot
 - [ ] Commit with the 4-pin stop plug, its pin order, R90, R174, R188, the dividers, and no clamp of its own on the three lines
+- [ ] Can it tell STOP2_NC above 3.8 V from below 3.7 V (R188 shorted), at start and while running
+- [ ] Press test after power-up and after 4 hours in FIRMWARE.md
 - [ ] Maker's part number of the plug, and which wire thickness it takes
 
 **From rose**
@@ -114,4 +131,6 @@ A fusible resistor was the first choice. At 1 to 2 W, a weak contact to 48 V, th
 - [ ] ODU: does the plug take a 4.8 mm cable, at what pulling angle does it open, price and minimum order
 - [ ] Pulse rating of the 43 and 16 ohm resistors, and the fuse against static
 - [ ] Clamp leakage over temperature
+- [ ] Copper for the clamp: at most 80 K/W on a 40 x 20 mm board
+- [ ] audit's check of the fuse sheet: 60 V case, 125 V DC rating
 - [ ] audit's check of the small voltage margins and of static on the clamps
