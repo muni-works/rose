@@ -7,7 +7,7 @@ For a person standing at least 1.5 m from the robot, only with the robot attache
 ## How it works
 One latching button with two separate normally-closed contacts, four wires, 5 V, about 2 mA. No chip or firmware anywhere in the button, box, cable or protection board.
 
-- **Contact 1** joins `STOP_NC` to ground. When it opens, latch 1 on nerv stops the robot at once. **With nerv's next commit after about 1.1 ms,** at most 2.1 ms at 4.74 V and -20 C, and 4.5 ms at 2.87 V: a filter against brief breaks, 330 nF from `STOP_G` to `+5V` (approved by the coordinator, calculated by audit). Contact 2 stays the slower one, so the worst case of the whole stop doesn't change.
+- **Contact 1** joins `STOP_NC` to ground. When it opens, latch 1 on nerv stops the robot at once. **With nerv's next commit after about 1.1 ms,** at most 2.1 ms at 4.74 V and -20 C, and 4.5 ms at 2.87 V: a filter against brief breaks, 330 nF from `STOP_G` to `+5V` (calculated by audit). **Which capacitor is open again:** see "Filter on contact 1" below. Contact 2 stays the slower one, so the worst case of the whole stop doesn't change.
 - **Contact 2** joins `STOP2_NC` to the 5 V wire `STOP2_RET`. When it opens, latch 2 stops the robot about 5 to 8 ms later (nerv; 7 to 8 ms by audit's calculation).
 - **Releasing the button never arms anything.** That takes a new press of the power button.
 
@@ -63,9 +63,9 @@ Latch 1 needs 1.4 V at most (NTR4003N, 25 C). Latch 2 trips below 0.89 V (SN74LV
 | Box resistor shorted | contact 1: may read as a shorted cable. Contact 2: not noticed. The button still works |
 | One contact welded | the other stops. Found by the press test |
 | Contact block loose | stops (IDEC) |
-| Contact 1 opens briefly (with the filter) | under 0.4 ms no stop, 0.4 to 2.1 ms depends on part and temperature, longer stops |
-| Filter capacitor on nerv shorted | latch 1 always reads "pressed": the robot stops or doesn't arm |
-| Filter capacitor open | contact 1 acts at once, the stop works. nerv's self-test reports it |
+| Contact 1 opens briefly (with the filter, **open**) | under 0.4 ms no stop, 0.4 to 2.1 ms depends on part and temperature, longer stops |
+| Filter capacitor on nerv shorted (**open**, one 330 nF to `+5V`) | latch 1 always reads "pressed": the robot stops or doesn't arm |
+| Filter capacitor not connected (**open**, one 330 nF to `+5V`) | contact 1 acts at once, the stop works. nerv's self-test reports it |
 | **Button jammed** | **no stop.** Pull the plug. Found by the press test |
 
 **Contact 1 and contact 2 both shorted make the button useless.** That's why the press test is required.
@@ -101,6 +101,9 @@ nerv's calculation at 1 A, hot, with 10 mV taken off for copper (estimated, not 
 
 - **What fails first as the 5 V drops:** noticing a shorted R188. That's only reliable above 4.72 V on contact 2's feed, 0.08 V below its lowest value. The stop itself isn't affected.
 - **False stops from brief breaks in the plug, crimps or button:** under 0.4 ms filtered, longer ones still stop the robot. **This only holds once nerv has committed the filter and audit has read it.** Until then a break of some microseconds on contact 1 is enough. To be tested by shaking the cable.
+- **Filter on contact 1: open, the coordinator decides.** All calculated by audit and kore, nothing measured. The 330 nF to `+5V` passes a fast rise of the 5 V on to Q7's gate, and a big enough one stops the robot by itself. That's a false stop, never a missed one. Room for a fast step: 0.46 V at 25 C, 0.34 V at 60 C, 0.26 V at 85 C.
+  - **Keep 330 nF to `+5V`:** audit signs only if `+5V` on the hot board rises by at most 0.13 V within 10 ms. That covers a large load release, the USB changeover, a converter transient and the recovery after a dip.
+  - **Two 680 nF in series from `STOP_G` to ground (audit prefers this):** a rise of the 5 V hardly reaches the gate, and the times stay practically the same. One shorted: the filter is about twice as slow, at most 4.4 ms at 4.74 V and 9.3 ms at 2.87 V, both at -20 C, and the stop works. But it doesn't read as "pressed", and the self-test may not notice it. Only both shorted would blind contact 1.
 - **nerv counts brief openings** and reports "stop button plug loose" if they pile up. It can't see any under about 0.25 ms. The panel shows code 1.
 - **False stops from a low 5 V: ruled out by calculation.** The latches leave over 1.4 V of room: latch 2 only trips below 1.2 V on STOP2_NC. nerv's firmware calls contact 1 open above 2.0 V and contact 2 open below 1.2 V, each for 5 ms. At the lowest healthy 5 V that's 1.66 and 1.76 V away, against 0.16 V of reading error.
 - **Check at every press test:** while the button is held, nerv also reads STOP_NC, which shows the 5 V, and refuses to arm if it's too low. Normal is at least 4.51 V. At 4.5 V supply it reads 4.27 to 4.38 V, at 4.0 V 3.78 to 3.90 V. **Limit 4.3 V on the wire, 1.77 V at the pin, accepted by audit.** With 65 mV of error at the pin it always refuses below about 4.25 V and never at the lowest healthy value. It only checks that the 5 V is healthy, and the panel shows code 5. A shorted R188 is found by the ratio below.
@@ -189,7 +192,8 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 - [ ] No single fault of the 5 V supply can hold both latches armed: in commit 99c75334, **waiting for audit's signature**
 - [x] Dividers 47k / 33k, 0.1 %: 7.2 V on a stop wire gives 2.97 V at PE9 and PE11, which survive 4.0 V
 - [x] 22 nF at PE9 and PE11 (C209, C210): keeps the short peak near 2.3 V if the fuse opens in 0.16 ms, 3.2 V at 0.5 ms
-- [ ] In a commit: filter on contact 1, 330 nF, and the count of brief openings
+- [ ] Decision by the coordinator: filter on contact 1 as one 330 nF to `+5V` or two 680 nF in series to ground
+- [ ] In a commit: that filter and the count of brief openings
 - [x] Commit 99c75334: contact 2 fed from `+5V_BK`, R316 50 mohm, USB detection
 - [x] Limit for the 5 V check in the press test: 4.3 V, accepted by audit
 - [x] Ratio for a shorted R188, limit 0.77, press test first. nerv's reading errors: 26 mV that can differ, against the 40 mV audit allows. **audit still has to accept them**
