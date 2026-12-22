@@ -132,3 +132,41 @@ Both variants now use 0.5 mΩ, so one table covers both.
 | host watchdog, `CFETOFF`, `DFETOFF` | on | on | all off from the factory |
 
 The normal cutoff stays 3.0 V/cell (36 V), held in firmware through `discharge_limit_A`. The AFE's 2.53 V is the hardware backstop, just above the P50B's 2.5 V limit.
+
+## Custom symbols and footprints
+
+Every symbol and footprint we drew, on both boards, against the maker's datasheet. `LOON.md` wants the checker to be someone other than whoever drew the part. The parts marked "corrected here" were fixed and checked in the same review, so they still need a second checker. This is a summary, not the per-pin record `LOON.md` asks for next to each part; those still have to be written.
+
+| part | board | kind | result | source |
+|---|---|---|---|---|
+| BQ76952 | both | symbol | matches, 48 pins | TI SLUSE13B |
+| RP2350A | both | symbol | matches, 60 pins + pad | RP2350 datasheet, figure 2 |
+| BQ77216 | HV | symbol | was wrong; corrected here. **Needs a second checker** | TI SLUSE36L |
+| ISO1042DWVR | HV | symbol | `TXD`/`RXD` were swapped; corrected here. **Needs a second checker** | TI ISO1042 datasheet |
+| ISO1042DWVR | HV | choice of KiCad footprint | **wrong:** 5.3 mm body assigned, the `DWV` package is the 7.5 mm wide body (`SOIC-8_7.5x5.85mm_P1.27mm`) | same |
+| B0505S-1WR3 | HV | symbol, footprint | pins and 2.54 mm pitch match; hole is 0.9 mm, maker suggests 1.0. **Body is 10.16 mm tall and can't fit the 11 mm pocket: replace** | Mornsun B_S-1WR3, 2026.09.07-A/7, p. 6 |
+| R_2512_Kelvin | HV | footprint | not checked against the shunt's datasheet: no exact shunt part chosen | – |
+| M5_Lug, Busbar_BB1..BB4 | HV | footprint | our own metalwork, no datasheet; being redrawn with the lug layout | – |
+| Fab_Note, HV_Power_Keepouts | HV | footprint | no pins | – |
+| TDSON-8-1_GSD | HV | footprint | not used any more; remove | – |
+| BQ7718 | LV | symbol | matches | TI SLUSAX1L |
+| BQ25713 | LV | symbol | matches, 32 pins | TI BQ25713 datasheet |
+| SFH-1212A | LV | symbol, footprint | **wrong:** pack current goes through the heater (fault 11) | Dexerials SFH-1212A/1412A |
+| AMASS XT30PW(2+2) | LV | footprint | **wrong, the connector won't fit** (below). Not used on HV, which has M5 lugs | Amass drawing, as recorded in `electronics/nerv/LAYOUT_NOTES.md` |
+| PowerPad_1x02, WeldTab_21700, SWD_Pogo | LV | footprint | bare copper pads, no part to match | – |
+
+**XT30PW(2+2), LV `J3`.** Positions in mm from pin 1, along the power row and then toward the mating face:
+
+| pin | Amass drawing (nerv's footprint) | ours |
+|---|---|---|
+| 1 | 0, 0 | 0, 0 |
+| 2 | 5.0, 0 | 5.0, 0 |
+| 3 | 8.85, 1.23 | 8.75, −1.0 |
+| 4 | 8.85, 3.23 | 8.75, 1.0 |
+
+Both signal holes are about 2.2 mm out. nerv's `AMASS_XT30PW22_M` has the right handedness for `J3` on the top side when rotated 180° in KiCad terms: pin 2 and the signals run up the board, mating face to the right. Two things stop a straight swap:
+
+- **Position.** The pin row sits 11.73 mm behind the mating face. For the face to stay where the pack CAD puts it, the row has to move about 4 mm inboard, next to `L1` and into the charger parts.
+- **Height.** The body is 5.2 mm and stands on the board. The CAD draws it sunk through the board, which a hole in the footprint doesn't allow. In `pack-head-open.loon` the board top is at 23.4 mm, so the connector reaches 28.6 mm in a 26 mm bay. In `pack_head_parts.loon` it reaches 29.9 mm in a 30 mm case, leaving nothing for the lid. **The connector can't be mounted on this board as drawn in either CAD file.**
+
+nerv's notes also say one dimension in the Amass drawing is ambiguous, and nobody has checked it on a real part.
