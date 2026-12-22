@@ -7,7 +7,7 @@ C13,1,Samsung Electro-Mechanics,CL05A475MP5NRNC,4.7uF 10V X5R 0402,SMT,Turnkey,,
 "D1,D2,D3",3,onsemi,MBR0530T1G,MBR0530T1G SOD-123,SMT,Turnkey,,30 V 500 mA Schottky (D1 boost; D2 charge pump; D3 clamp)
 J1,1,JST,SM08B-GHS-TB(LF)(SN),SM08B-GHS-TB(LF)(SN),SMT,Turnkey,,Remote harness JST GH-8 horizontal; matches nerv J5 1:1
 J2,1,Samtec,TSW-104-07-G-D,TSW-104-07-G-D,THT,Turnkey,,2x4 2.54 mm stacker; mates ESW-104-12-x-D on nerv J7 (15 mm standoffs)
-J3,1,Hirose,FH12-24S-0.5SH(55),FH12-24S-0.5SH(55),SMT,Turnkey,,E-Ink FPC socket 24P 0.5 mm bottom-contact ZIF (mates GDEY0213Z98)
+J3,1,GUOCONN,0.5K-GX-24PWB-R,0.5K-GX-24PWB-R,SMT,Turnkey,,"PROPOSED, Cam to approve. E-Ink FPC socket 24P 0.5 mm, contacts both sides, takes 3.0 mm min exposed contact (mates GDEY0213Z98; J3 pad = 25 - panel pin)"
 J4,1,Samtec,FTS-104-01-L-S,FTS-104-01-L-S,THT,Turnkey,,Internal SWD header (1x4 1.27 mm)
 JP_STOP,1,Samtec,TSW-102-07-G-S,TSW-102-07-G-S + shunt,THT,Turnkey,SNT-100-BK-G (2.54 mm shunt),Service-bay NC stop (shunt fitted on bench; open trips nerv latch; hidden behind service hatch)
 L1,1,APV,PNR3015-470M,47uH 0.5A,SMT,Turnkey,"CDRH2D18/LDNP-470NC (Sumida); FNR3015S470MT (cjiang, 440 mA)",47 uH boost inductor (3.0x3.0 mm)

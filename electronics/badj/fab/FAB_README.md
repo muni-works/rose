@@ -17,7 +17,7 @@ Generated from `electronics/badj/badj.loon`, `electronics/badj/badj.kicad_sch`, 
 - **POS ↔ CPL parity:** `35 / 35` rows match position, layer and rotation (`badj_cpl_jlcpcb.csv`).
 - **CPL rotation checks:** `14 / 14` checked parts (`J1–J3`, `U1`, `U2`, `U5`, `U6`, `Q1`, `L1`, `D1–D3`, `JP_STOP`, `SW_PWR`) match the PCB footprint rotation and side; pin-1 datums below.
 - **Connector mating:** `J2` (`TSW-104-07-G-D`, `B.Cu`) pad coordinates match `nerv` `J7` (`ESW-104-12-x-D`) at pins 1–8 with `0.00 mm` error (`(73.50, 9.00)`, `(73.50, 11.54)`, `(76.04, 9.00)`, `(76.04, 11.54)`, `(78.58, 9.00)`, `(78.58, 11.54)`, `(81.12, 9.00)`, `(81.12, 11.54)`). Pinout matches `nerv` `J5`/`J7` 1:1.
-- **E-Ink FPC:** `J3` pinout matches `GDEY0213Z98` datasheet Section 5 (`1 NC`, `2 GDR`, `3 RESE`, `4 NC`, `5 VSH2`, `6 TSCL`, `7 TSDA`, `8 BS1 = GND` for 4-wire SPI, `9 BUSY`, `10 RES#`, `11 D/C#`, `12 CS#`, `13 SCL`, `14 SDA`, `15 VDDIO`, `16 VCI`, `17 VSS`, `18 VDD`, `19 VPP`, `20 VSH1`, `21 VGH`, `22 VSL`, `23 VGL`, `24 VCOM`).
+- **E-Ink FPC:** the panel pins reach the right nets per `GDEY0213Z98` datasheet Section 5, through a reversed `J3` (pad = 25 − panel pin, table below). Panel pins: (`1 NC`, `2 GDR`, `3 RESE`, `4 NC`, `5 VSH2`, `6 TSCL`, `7 TSDA`, `8 BS1 = GND` for 4-wire SPI, `9 BUSY`, `10 RES#`, `11 D/C#`, `12 CS#`, `13 SCL`, `14 SDA`, `15 VDDIO`, `16 VCI`, `17 VSS`, `18 VDD`, `19 VPP`, `20 VSH1`, `21 VGH`, `22 VSL`, `23 VGL`, `24 VCOM`).
 - **ESD arrays (`TPD4E05U06DQAR`, 4 flow-through channels, 5.5 V working):** `U5` protects `STOP_NC` (pins 1/10), `BTN_PWR` (2/9), `+5V` (4/7), `I2C_SDA` (5/6); `U6` protects `I2C_SCL` (1/10), `PANEL_INT` (2/9), `ARM_STAT` (4/7), channel 4 (5/6) grounded; `GND` on pins 3/8. `PWR_FLAG` nets `GND` and `+5V`.
 
 ### `U1` pin map (`STM32G031K8T6`, LQFP-32)
@@ -48,13 +48,81 @@ Unused pins (no net): 1 PB9, 2 PC14-OSC32_IN, 3 PC15-OSC32_OUT, 11 PA4, 16 PB1, 
 
 Change from the 2026-12-21 package (the previous map was not on hardware SPI or I2C AF pins): `EPD_SCK` PA4 (11) → PA5 (12); `EPD_MOSI` PA6 (13) → PA7 (14); `ARM_STAT` PA7 (14) → PA6 (13); `I2C_SCL` PA15 (26) → PB6 (30); `I2C_SDA` PB3 (27) → PB7 (31). Only the copper at `U1` changed (B.Cu stubs at pads 12–14 and 30, `ARM_STAT` via-in-pad on pad 13, `I2C_SDA` via-in-pad on pad 31, `I2C_SCL`/`I2C_SDA` extended on `In2.Cu`). Placement, BOM, POS and CPL are unchanged.
 
+### Display cable path (`J3`)
+
+The panel sits with its left edge 1.0 mm inside the board edge. Its tail folds around that edge and into `J3`, which faces it from the back.
+
+![Tail folded around the left edge into J3 (render, socket simplified)](../render/badj_epd_back.png)
+
+| Check | Needed | Available, worst case | Result |
+| --- | --- | --- | --- |
+| Tail length | 13.18 mm: 1.0 (panel edge to board edge) + 5.03 (bend, R 1.6) + 5.05 (board edge to `J3` mouth) + 2.1 (insertion) | 14.0 mm (14.30 ± 0.3) | pass, 0.82 mm spare |
+| Exposed contact | 3.0 mm min | 3.36 mm (3.66 ± 0.3) | pass |
+| Tip thickness | 0.30 ± 0.03 mm | 0.30 ± 0.03 mm | pass |
+| Stiffener clear of the bend | 7.15 mm of straight run at the tip | 6.5 mm (6.00 ± 0.5) | pass, 0.65 mm spare |
+| Contact side | contacts on both sides of the socket | either | pass |
+| Bend radius | about 1.6 mm available | not in the panel datasheet | **unknown** |
+
+The bend assumes the tail leaves the panel 0.45 mm above `F.Cu` and enters `J3` about 1.15 mm below `B.Cu` (scaled from the drawing). The 2.1 mm insertion is read from the socket's section view. A longer tail (up to 14.6 mm) leaves up to 1.4 mm of slack in the fold.
+
+Pin order, from the `J3` drawing (circuit 1 at the left with the terminals up and the mouth down) and the panel drawing (pin 1 at the top with the tail to the left):
+
+| Panel pin | Panel signal | `J3` pad | Net | y (mm) |
+| ---: | --- | ---: | --- | ---: |
+| 1 | NC | 24 | `NC_J3_24` | 22.25 |
+| 2 | GDR | 23 | `EPD_GDR` | 22.75 |
+| 3 | RESE | 22 | `EPD_RESE` | 23.25 |
+| 4 | NC | 21 | `NC_J3_21` | 23.75 |
+| 5 | VSH2 | 20 | `EPD_VSH2` | 24.25 |
+| 6 | TSCL | 19 | `EPD_TSCL` | 24.75 |
+| 7 | TSDA | 18 | `EPD_TSDA` | 25.25 |
+| 8 | BS1 | 17 | `GND` | 25.75 |
+| 9 | BUSY | 16 | `EPD_BUSY` | 26.25 |
+| 10 | RES# | 15 | `EPD_RST` | 26.75 |
+| 11 | D/C# | 14 | `EPD_DC` | 27.25 |
+| 12 | CS# | 13 | `EPD_CS` | 27.75 |
+| 13 | SCL | 12 | `EPD_SCK` | 28.25 |
+| 14 | SDA | 11 | `EPD_MOSI` | 28.75 |
+| 15 | VDDIO | 10 | `+3V3` | 29.25 |
+| 16 | VCI | 9 | `+3V3` | 29.75 |
+| 17 | VSS | 8 | `GND` | 30.25 |
+| 18 | VDD | 7 | `EPD_VDD` | 30.75 |
+| 19 | VPP | 6 | `EPD_VPP` | 31.25 |
+| 20 | VSH1 | 5 | `EPD_VSH1` | 31.75 |
+| 21 | VGH | 4 | `EPD_PREVGH` | 32.25 |
+| 22 | VSL | 3 | `EPD_VSL` | 32.75 |
+| 23 | VGL | 2 | `EPD_PREVGL` | 33.25 |
+| 24 | VCOM | 1 | `EPD_VCOM` | 33.75 |
+
+
+`J3` land pattern against the Hirose `FH12-24S-0.5SH` it replaces, relative to the pad row:
+
+| | GUOCONN | FH12 |
+| --- | --- | --- |
+| Signal pads | 0.3 × 1.2 mm, 0.5 mm pitch | 0.3 × 1.3 mm, 0.5 mm pitch |
+| Tabs | 1.8 × 2.0 mm | 1.8 × 2.2 mm |
+| Tab centres | ±7.40 mm | ±7.65 mm |
+| Pad row to tab centres | 3.15 mm | 3.25 mm |
+| Outer edge of pads to far edge of tabs | 4.75 mm | 5.0 mm |
+
+### What lives only in `badj.kicad_pcb`
+
+Parts, nets, placement, the outline and the panel window are generated from `badj.loon`. These are not in Loon yet:
+
+- all copper: 367 traces and 99 vias
+- the stackup, solder-mask and silkscreen colours, and ENIG finish
+- the board-wide silkscreen art (`BADJ_SILK_ART`)
+
+The `J3` land pattern and the art under the panel are KiCad footprints in `badj.pretty/`, placed by Loon. To regenerate, add `electronics/badj` to `VCAD_KICAD_FOOTPRINTS`.
+
 ### Open pre-fab findings
 
-- **FAB-BLOCKING: the display cable does not reach `J3`.** The `GDEY0213Z98` tail is `14.30 ± 0.3 mm` long, measured from the panel edge (datasheet rev 1.0, section 4 drawing). With the panel in its silkscreen window (left edge at `x = 12.9 mm`), the tail ends about `1.4 mm` past the left board edge, so it cannot wrap to `J3` on `B.Cu`. `J3` also opens toward the board interior (`+x`), while a cable wrapped around the left edge arrives from the other side. Options: turn `J3` to face the left edge and move it and the panel window closer to that edge, or add a 24-pin 0.5 mm FFC extension. Recheck contact side and pin order with either. Not caught by ERC, DRC or the parity checks.
+- **FAB-BLOCKING: check the display cable on a real `GDEY0213Z98` before ordering.** The cable path below comes from drawings only. Confirm that panel pin 1 is at the top with the tail to the left, which side the contacts face, the exposed contact length, and that the tail survives the fold. Not caught by ERC, DRC or the parity checks.
+- **`J3` part is proposed, not approved.** GUOCONN `0.5K-GX-24PWB-R` replaces Hirose `FH12-24S-0.5SH(55)`; this is Cam's decision.
 
 Not fab-blocking:
 
-- **Open vias in `U1` pads.** 7 vias (0.45 mm / 0.25 mm) sit inside `U1` LQFP pads 4 (×2), 6, 13, 15, 25 and 31. The pin-mux change kept the same count: the old via-in-pads on pads 14 and 27 moved to 13 and 31. Untented open vias can wick solder away from 0.8 mm-pitch joints, so ask the fab for filled and capped vias (IPC-4761 Type VII) on this board, or plan an AOI/X-ray check on `U1`.
+- **Open vias in `U1` pads.** 7 vias (0.45 mm / 0.25 mm) sit inside `U1` LQFP pads 4 (×2), 6, 13, 15, 25 and 31. The pin-mux change kept the same count: the old via-in-pads on pads 14 and 27 moved to 13 and 31. Untented open vias can wick solder away from 0.8 mm-pitch joints, so ask the fab for filled and capped vias (IPC-4761 Type VII) on this board, or plan an AOI/X-ray check on `U1`. Another 13 vias sit in SMD pads outside `U1` (`C1`, `C5`, `C12`–`C14`, `D1`, `J1` pin 2 and tab, `J3` pad 10, `Q1`, `R2`, `SW_PWR`, `U5`), all from the original routing, so the same treatment applies board-wide.
 - **Orange silkscreen (`#FF6600`) is non-standard.** Confirm CM capability before ordering; white silkscreen is the functional fallback.
 - **`C10` (`VCOM`) bias margin.** The selected `GCM188R71E105KA64D` (`1 µF 25 V X7R 0603`) must hold `>0.25 µF` effective at 18 V DC bias per the SSD1680 reference requirement; confirm with the vendor DC-bias tool.
 - **Outline note.** The routed board is an 85.0 × 56.0 mm rounded rectangle with 2.0 mm corner radius and no key slot, matching the `nerv` outline. `electronics/STANDARD.md` is not present in this repository; `SPEC.md` was updated to the actual v0.1 outline. A key-slot requirement would be a mechanical change.
@@ -93,7 +161,7 @@ Not fab-blocking:
   - **Off-board:** `DS1` `GDEY0213Z98` 2.13" E-Ink panel, mates `J3` via its 24-pin FPC; not in POS/CPL.
 - **Double-sided assembly:** bottom reflow for 31 SMT parts; top reflow for `J1`; selective or hand THT for `J2`, `J4`, `JP_STOP`.
 - **No-Pop footprints (4):** `H1–H4` (M3 mounting holes).
-- **Sourcing:** all 35 PCB parts are sourced by MPN, and all 19 lines in `badj_bom_jlcpcb.csv` carry an LCSC part number. JLCPCB stock was read on 2026-12-22 and will change: 16 lines in stock (lowest: `J4` 55, `J2` 100, `U2` 234) and 3 at zero (`C3–C5`, `J1`, `J3`). In-stock alternates for those 3 are listed in the file. The capacitors match on value, voltage, dielectric and size; the `J1` and `J3` alternates are other makers' parts whose footprints have not been checked. `JP_STOP` requires the `SNT-100-BK-G` 2.54 mm shunt (fitted on bench). `DS1` is an off-board module, ordered separately/consigned.
+- **Sourcing:** all 35 PCB parts are sourced by MPN, and all 19 lines in `badj_bom_jlcpcb.csv` carry an LCSC part number. JLCPCB stock was read on 2026-12-22 and will change: 17 lines in stock (lowest: `J4` 55, `J2` 100, `U2` 234; `J3` 910) and 2 at zero (`C3–C5`, `J1`). In-stock alternates for those 2 are listed in the file. The capacitors match on value, voltage, dielectric and size. The `J1` alternate (SHOU HAN `SH-SM08B-GHS-TB(LF)(SN)`, `C42376901`) fits the `J1` footprint on paper, but mating with a JST GH plug is unproven; `J1` stays JST. `JP_STOP` requires the `SNT-100-BK-G` 2.54 mm shunt (fitted on bench). `DS1` is an off-board module, ordered separately/consigned.
 
 ### CPL rotation check (`J1–J3`, `U1`, `U2`, `U5`, `U6`, `Q1`, `L1`, `D1–D3`, `JP_STOP`, `SW_PWR`)
 
@@ -103,7 +171,7 @@ Rotation columns: PCB footprint angle and exported CPL angle (`-90` = `270`). Pi
 | --- | --- | --- | ---: | ---: | --- | --- | --- |
 | `J1` | `JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal` | top | 180 | 180 | (56.37, 5.65) | `GND` | pin 1, right end of pad row |
 | `J2` | `PinHeader_2x04_P2.54mm_Vertical` | bottom | 270 | -90 | (73.50, 9.00) | `GND` | pin 1 = nerv J7 pin 1 |
-| `J3` | `Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal` | bottom | 270 | -90 | (10.15, 22.25) | `NC_J3_1` | pin 1 (NC), top end; pin 24 at y 33.75 |
+| `J3` | `GUOCONN_0.5K-GX-24PWB-R_1x24-1MP_P0.50mm_Horizontal` | bottom | 90 | 90 | (10.15, 33.75) | `EPD_VCOM` | pin 1 (`VCOM`, panel pin 24), bottom end; pin 24 at y 22.25 |
 | `U1` | `LQFP-32_7x7mm_P0.8mm` | bottom | 90 | 90 | (47.30, 32.18) | (NC pad) | pin 1 marker; VDD pin 4 at upper-left of pad 4 row |
 | `U2` | `SOT-23-5` | bottom | 0 | 0 | (62.86, 22.95) | `+5V` | pin 1 = VIN; pin 5 = `+3V3` |
 | `U5` | `USON-10_2.5x1.0mm_P0.5mm` | bottom | 0 | 0 | (48.62, 10.80) | `STOP_NC` | pin 1 = channel 1, left column top |
@@ -144,7 +212,7 @@ Rotation columns: PCB footprint angle and exported CPL angle (`-90` = `270`). Pi
 - **`DS1`:** Good Display `GDEY0213Z98` (2.13" 250×122 BWR E-Ink, SSD1680, off-board).
 - **`J1`:** JST `SM08B-GHS-TB(LF)(SN)` (GH-8 horizontal, mates `nerv` J5).
 - **`J2`:** Samtec `TSW-104-07-G-D` (2×4 2.54 mm THT, mates `nerv` J7 `ESW-104-12-x-D`; corrected on 2026-12-22 from `TSW-204-07-G-D`, which has 5.08 mm pitch).
-- **`J3`:** Hirose `FH12-24S-0.5SH(55)` (24P 0.5 mm bottom-contact ZIF).
+- **`J3` (proposed):** GUOCONN `0.5K-GX-24PWB-R` (24P 0.5 mm ZIF, contacts on both sides).
 - **`J4`:** Samtec `FTS-104-01-L-S` (1×4 1.27 mm THT internal SWD).
 - **`JP_STOP`:** Samtec `TSW-102-07-G-S` + `SNT-100-BK-G` shunt (service-bay NC stop).
 - **`SW_PWR`:** Panasonic `EVQ-P7A01P` (service-bay momentary tactile).
