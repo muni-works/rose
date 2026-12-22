@@ -4,12 +4,13 @@ Calculated, not measured. Positions are in the head frame: +x face, +z crown, ne
 
 ## Plugs the user opens
 
-- **Mini:** neck plug on the -y side of the yaw motor, battery plug on the +y side. Both are joined last: first the inside goes into the shell and its four screws go in, then the plugs are joined and pushed up beside the motor, then the base goes on. To open: the other way round.
+- **Mini:** neck plug on the -y side of the yaw motor, battery plug on the +y side. The board's half of each stays fixed on the spine and goes into the shell with it. The other half is pushed on from below, with the base off.
+- **Mini, neck plug (Micro-Fit 43020-1201 stays):** upright, wires up and down. Space x -8 to 11.5, y -40.5 to -30.5, z 37 to 92. The mated pair takes z 57 to 92, and below it is room for the neck wires' bend. The board's wires leave upwards as a flat strip of at most 3.5 mm thick (y -41 to -37.5), past the end of the bridge cell, and over the top of the battery leg at z 116.5 to 121 to the top end of the board, on its -y side.
 - **Pro:** battery plug beside the head board on the -y side, x -60 to -45, y -40.5 to -29, z 73 to 128. Neck plug under the board, x -60 to -37, y -5 to 35, z 49 to 67.
 - **Requirement, pro:** the final base keeps a removable rear cap, so the battery plug can be reached without taking the head off its neck.
 - **Conflict:** the one-piece base proposal joins the cap to the base. That works on the mini. On the pro it would remove the cap, so the pro needs a two-piece base or another way to the plug.
 
-Space per side on the mini for a plug pushed up last, from z 37 to 90, wires' bend included. 1.5 mm to the shell, 1 mm to everything else. The narrowest point is the shell's bottom rim, so the length doesn't matter. `plugpath.rs`.
+Space per side on the mini for a loose plug pushed up last, from z 37 to 90, wires' bend included. 1.5 mm to the shell, 1 mm to everything else. The narrowest point is the shell's bottom rim, so the length doesn't matter. `plugpath.rs`.
 
 | Width (x), starting at x -8 | Thickest plug (y), starting at y 30.5 |
 | --- | --- |
@@ -45,7 +46,7 @@ Check every layout, mini and pro, with fan, plugs and cables in place:
 | Shell | Result |
 | --- | --- |
 | Mini in #62 | Doesn't go in: fan against rear base posts and chin stop |
-| Mini on this branch | Goes in with 1.5 mm to spare |
+| Mini on this branch | Goes in with 1.5 mm to spare, with the board's halves of both plugs and the neck wire strip in place |
 | Pro in #62 | Doesn't go in: a 60 x 60 x 25 fan behind the cooler hits the rear base posts by about 7 mm |
 | Pro on this branch | Goes in with 1.5 mm to spare, plugs attached |
 
@@ -54,7 +55,7 @@ Check every layout, mini and pro, with fan, plugs and cables in place:
 **The opening, and so the outside, is the same as in #62 on both sizes.** What makes the room:
 
 - **The fan is fixed in the shell** and goes in first, alone. The rest slides up in front of it. Mini: x -63 to -53, z 67 to 117. Pro: x -92.5 to -67.5, z 82 to 142. That leaves 2 mm (mini) and 1.5 mm (pro) between fan and cooler, to be closed with a soft lip. How the fan is held isn't drawn yet, and its lead needs a plug.
-- **Mini:** plugs joined last. No rear base posts, no chin stop, front spine posts at x 19.5 instead of 16. The one-piece base is a condition, and it's then held at the back by the rear spine screws; the base file still shows its old rear posts. Battery legs at y 33.1 instead of 33.5.
+- **Mini:** No rear base posts, no chin stop, front spine posts at x 19.5 instead of 16. The one-piece base is a condition, and it's then held at the back by the rear spine screws; the base file still shows its old rear posts. Battery legs at y 33.1 instead of 33.5.
 - **Pro:** rear spine posts at y 48.5 instead of 46. Chin stop, rear base posts and two-piece base stay. The brake space ends at y -39.5 instead of -45, because it has to pass the front spine post.
 
 ## Drip lip
