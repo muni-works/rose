@@ -24,7 +24,7 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 | **Tray: protection board** | everything below, 37 parts. Source: `panel_power.loon` |
 | **Panel's own board** | only a plug for the 5 V |
 
-## Protection board (decided: version B; audit still has to agree)
+## Protection board (decided: version B; audit: yes on paper, pins and lands still to be checked)
 
 **Rule (coordinator):** it survives any one fault, plus a protection part that had already failed unnoticed. What is tested at every start doesn't count as unnoticed.
 
@@ -114,7 +114,7 @@ Smallest tray for rose's first place (30 x 44 x 61 mm, 117 cm²), 3 mm of air to
 | Normal | under 1 W | under 0.5 W |
 | Module faulty | up to 12 W for good | under 1 W |
 | Brake board dead | about 1 W | 2.4 W, 3.5 W with the panel overloaded |
-| **Both faults at once** | **about 11 W** | **about 8 W** |
+| **Both faults at once** | **about 11 W** | **about 9 W** |
 
 **So the two trays don't share a tab** (rose): the board's tray goes to other metal, more likely the right side rail. Wires between the trays: up to 150 mm by my judgement, not calculated. The thermal fuse's two wires decide that, they carry only microamps and pick up noise.
 
@@ -135,28 +135,29 @@ nerv: nothing in hardware ends it. **The coordinator's mark:** the panel may go 
 
 | At 94 V for good | What happens | Chip (limit 100 V, made for 80) | Its gate (limit 100 V) |
 |---|---|---:|---:|
-| Everything healthy | the voltage holder takes the difference: 2 to 2.5 W with the real load, 8 W just below the limiter's cut. **The panel stays on** | 59 V | 68 V |
+| Everything healthy | the voltage holder takes the difference: 2 to 2.5 W with the real load, 9 W just below the limiter's cut. **The panel stays on** | 59 V | 68 V |
 | Clamp open | the same, the clamp has nothing to do | 59 V | 68 V |
-| Clamp shorted | 20 A, `F4` opens, panel dark | 0 | 0 |
+| Clamp shorted | about 19 A, `F4` opens, panel dark. The holder's transistor keeps some volts across it, fine for milliseconds only | 0 | 0 |
 | Voltage holder's transistor shorted, or its zener diode open | the clamp takes 2 to 5 A until `F4` opens. Panel dark | 85 V | **93 V** |
+| Its transistor shorted from drain to gate | its 56 V zener diode gets several amps and dies. Open: as in the row above. Shorted: `F4` opens | 85 V | **93 V** |
 | Its zener diode shorted, or its resistor open | the holder doesn't switch on, panel dark | about 0 | about 0 |
 
 - **Three parts do the voltage: transistor, zener diode, resistor. The fourth,** the zener diode from gate to source, is for the shorted clamp: without it the holder's gate would break, and a half-conducting transistor could heat without `F4` opening.
 - **Between about 64 and 85 V with the holder shorted** the clamp may draw too little to open `F4` and heat up with 100 W or more. It then normally fails short and `F4` opens. If it fails open instead, that's a second failed protection part: up to about 84 V the chip's gate still stays within 100 V, above that nothing holds it.
-- **The 93 V are the worst case by hand:** clamp at the top of its tolerance and at 175 °C inside, `R339` 5 % low, bus at 95 V, zener diode at its top. Without the zener diode it would be 101 V. In TI's sheet a 7.5 V one is the example; audit proposed 10 V (96 V). multisim simulates this case once the parts are chosen.
+- **93 of 100 V is the tightest number on this board** and only counts with the holder shorted. Accepted by the coordinator as a hand sum; **multisim runs exactly this case, and above 100 V the coordinator hears it before any layout.** Worst case means: clamp at the top of its tolerance and at 175 °C inside, `R339` 5 % low, bus at 95 V, zener diode at its top. Without the zener diode it would be 101 V. In TI's sheet a 7.5 V one is the example; audit proposed 10 V (96 V). multisim simulates this case once the parts are chosen.
 - **Depends on `F4`:** it has to break 20 A at 94 V DC, and it must be quick at 2 A: a hot clamp draws no more than that, and then heats with about 180 W. nerv's slow candidate needs checking for that.
-- **The protection board's tray has to be screwed to metal too.** Loose, 2.2 W would already bring its plastic to about 80 °C and 8 W to about 130 °C. With 5 K/W to metal at 55 °C it's 61 and 75 °C.
+- **The protection board's tray has to be screwed to metal too.** Loose, 2.2 W would already bring its plastic to about 80 °C and 8 W to about 130 °C. With 5 K/W to metal at 55 °C it's 61 and 75 °C. The transistor needs more than the plastic does: 2.5 K/W, see below.
 - **Rejected: three parts that only switch the limiter off above 65 V.** The chip would then see the full 94 V for good, and the clamp would have to go, because it conducts from 64 V on.
-- **Transistor: onsemi FQD12N20L** (200 V, DPAK, gate threshold 1 to 2 V; stock not checked), for the holder and for the limiter. Its DC curve allows 1.4 A at 40 V with the case at 25 °C. Hot, by hand, with the tray's metal at 55 °C and 3 K/W from the transistor's pad to the tray:
+- **Transistor: onsemi FQD12N20L** (200 V, DPAK, gate threshold 1 to 2 V; stock not checked), for the holder and for the limiter. Its DC curve allows 1.4 A at 40 V with the case at 25 °C. Hot, by hand, with metal at 55 °C, 2.5 K/W from there to the tray and 3 K/W from the tray to the transistor's pad:
 
-| At 94 V for good | Heat | Case | Inside (limit 150 °C) | Allowed at 40 V |
+| At 94 V for good | Heat | Case | Inside (audit: 125 °C at most) | Allowed at 43 V |
 |---|---|---|---|---|
-| Both blowers starting, for good | 2.4 W | 72 °C | 78 | 0.86 A |
-| Panel overloaded, 0.69 A | 3.5 W | 80 | 87 | 0.78 |
-| Just below the limiter's cut, 0.206 A | 8.3 W | 113 | 132 | 0.41 |
+| Both blowers starting, for good | 2.4 W | 68 °C | 73 | 0.84 A |
+| Panel overloaded, 0.69 A | 3.5 W | 74 | 82 | 0.78 |
+| Just below the limiter's cut, 0.206 A | 8.9 W | 102 | 122 | 0.49 |
 
-- **Where the heat goes:** pad, board, tray, aluminium tab, neck plate. **Condition for the layout: at most 3 K/W from pad to tray.** At 5 K/W the last row is at 148 °C, too close.
-- **The last row needs a second fault,** a module that draws up to 11 W at the same time. That's about 19 W in all, so the two trays must not share their metal path. A time limit for this case would take more parts; not in the source. The sheet's curve doesn't say whether it was measured or calculated from heat alone: bench.
+- **Where the heat goes:** pad, board, tray, aluminium tab, neck plate. **Hard conditions: at most 3 K/W from pad to tray and 2.5 K/W from tray to metal,** in `LAYOUT_NOTES.md` with what happens if a board misses them. With 5 K/W to the metal the last row would be at about 140 °C.
+- **The last row needs a second fault,** a module that draws up to 11 W at the same time. That's about 20 W in all, so the two trays must not share their metal path. **That's why there is no time limit:** with only the brake board dead it's 2.4 to 3.5 W, and 9 W needs a second, independent fault. If the bench doesn't confirm the heat path, the time limit comes back. The sheet's curve doesn't say whether it was measured or calculated from heat alone: bench.
 
 ### To check before the source
 
@@ -187,10 +188,14 @@ The stop chain doesn't use this 5 V (audit read it in nerv's Loon). Panel, light
 
 ## Open
 
-- [ ] audit: the protection board, version B
+- [x] audit: the protection board, version B, on paper
 - [ ] nerv: fuse for 100 V DC; time from 48 V to listening
-- [ ] audit: `R339` 4.7 ohm, tray on the frame, the voltage holder for up to 94 V
+- [x] audit: `R339` 4.7 ohm, both trays on the frame, the voltage holder on paper
 - [ ] multisim: chip's gate at 94 V with the holder shorted; module start at 0.165 A and 1.5 W in the cold, lowest battery
+- [ ] multisim: 95 V for 20 us through the holder, its drain-gate capacitance lifts the gate (audit)
+- [ ] Bench, closed tray, holder bridged: 66, 70, 75 and 85 V, each until `F4` opens or the temperature stands still. No flame, no smoke outside, plastic within its limit (audit). **Until then "nothing burns" is not shown**
+- [ ] Bench, first board: 0.21 A at 40 V, case temperature of the holder's transistor
+- [ ] Service list: holder shorted? See `LAYOUT_NOTES.md`
 - [ ] Bench: limiter bridged, 50 W until the heat link opens. No flame, no smoke outside, plastic within one minute's limit (audit)
 - [ ] Bench: the chip's reference with the enable pin low
 - [ ] rose: place for module and tray; plastic against the hot chest air

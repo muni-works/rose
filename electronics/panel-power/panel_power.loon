@@ -37,10 +37,14 @@
 
 
 ;; ==== voltage holder: at most about 59 V behind it, bus up to 94 V without an end (brake board dead) ====
-;; ACCEPTED by the coordinator 2026-12-22, audit has not judged it yet.
+;; Accepted by the coordinator, yes on paper by audit (2026-12-22, read at b6e0ebec). Not simulated.
 ;; Q1 as a follower: output = 56 V minus its own gate voltage (1 to 2.5 V). On a normal bus it is simply on.
-;; Heat goes through its pad into the tray: at most 3 K/W from pad to tray, see PLAN.md. DC curve: 1.4 A at 40 V with a 25 C case.
+;; Up to 9 W for good. HARD LAYOUT CONDITION: at most 3 K/W from its pad to the tray, see LAYOUT_NOTES.md.
+;; DC curve: 1.4 A at 40 V with a 25 C case, 0.46 A at 43 V with 105 C; 0.21 A needed.
+;; A shorted Q1 stays hidden. Service check: TP1 to TP2 is about 1 to 2.5 V when healthy, about 0 when shorted.
 [part "Q1" "Transistor_FET:Q_NMOS_GDS" "FQD12N20L 200V (voltage holder)" DPAK #["1" "VH_G" "2" "+48V_IN" "3" "+48V_H"]]
+[part "TP1" "Connector:TestPoint" "TP1 bus, ahead of the holder" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "+48V_IN"]]
+[part "TP2" "Connector:TestPoint" "TP2 behind the holder" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "+48V_H"]]
 [r "R1" "220k (voltage holder)" R1206 "+48V_IN" "VH_G"]
 [zener "D1" "56V 2% SOD-123 (voltage holder) OPEN" "VH_G" "GND48"]
 ;; Keeps Q1's gate whole and Q1 fully on when the clamp D3 is shorted, so that F4 opens and not Q1.
@@ -72,7 +76,8 @@
 ;; Thermal fuse on the module's case, in the gate wire, soldered in with two wires. Opens once: Q2 off for good.
 ;; OPEN: how well it insulates while hot. With 1M, less than about 30 Mohm could keep Q2 half on.
 [part "J5" "Connector_Generic:Conn_01x02" "thermal fuse Microtemp G4 128C (on the module) OPEN" WIRES #["1" "TF_A" "2" "Q2_G"]]
-;; Both on Q2's side of the thermal fuse. D4: gate at most 8 V above the source, keeps U1's gate pin below 100 V (audit).
+;; Both on Q2's side of the thermal fuse. D4: gate at most 8 V above the source (audit). TIGHTEST NUMBER ON THE BOARD: with Q1 shorted
+;; and 94 V on the bus U1's gate pin sees up to 93 of its 100 V, by hand. multisim runs exactly that case before any layout.
 [r "R7" "1M (Q2 off when the thermal fuse is open)" R0402 "Q2_G" "+48V_M"]
 [zener "D4" "7.5V SOD-123 (Q2 gate to source) OPEN" "Q2_G" "+48V_M"]
 
