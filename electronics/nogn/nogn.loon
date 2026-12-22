@@ -53,7 +53,7 @@
     "218" "DESER_PWDN_1V8" "126" "MUTE_STATUS" "127" "DOCK_OFF" "128" "PD_IRQ"
     "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "101" "HDQ_1V8" "99" "PACK_TX" "120" "CHG_FAST_1V8" "97" "TRIP_OK_1V8" "130" "CHG_TOG" "228" "CHG_ON_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
-    "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "118" "CAM_FSYNC_1V8" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8"]]
+    "217" "MODULE_ID" "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "118" "CAM_FSYNC_1V8" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8"]]
 [r "R1" "100k" "POWER_EN" "GND"]
 [part "J1" "Connector_Generic:Conn_01x02" "force recovery (short to enter)" "Connector_PinHeader_1.27mm:PinHeader_1x02_P1.27mm_Vertical"
   #["1" "FORCE_REC" "2" "GND"]]
@@ -63,8 +63,8 @@
 [part "SW2" "Switch:SW_Push" "recovery, C&K PTS645V series, side push, candidate" "Button_Switch_THT:SW_Tactile_SPST_Angled_PTS645Vx39-2LFS" #["1" "REC_SW" "2" "GND"]]
 [part "D57" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "REC_SW" "2" "REC_A"]]
 [r "R1082" "100R" "REC_A" "FORCE_REC"]
-[part "D58" "Device:LED" "yellow, recovery button pressed" "LED_SMD:LED_0603_1608Metric" #["2" "REC_LED" "1" "REC_SW"]]
-[r "R1081" "1k" "+3V3" "REC_LED"]
+[part "D58" "Device:LED" "blue, recovery button pressed (skul)" "LED_SMD:LED_0603_1608Metric" #["2" "REC_LED" "1" "REC_SW"]]
+[r "R1081" "150R" "+3V3" "REC_LED"]   ;; blue needs about 2.8 V, so only 1 to 4 mA are left (estimate, LED not chosen). Not from +5V: D59 takes 3.6 V
 [part "D59" "nxhat:ESDS312" "ESDS312DBVR" "Package_TO_SOT_SMD:SOT-23-5" #["1" "GND" "2" "GND" "3" "GND" "4" "REC_SW" "5" "REC_SW"]]
 [flag "PF1" "GND"]
 [flag "PF2" "VMOD"]
@@ -200,7 +200,7 @@
 [c "C851" "100n 25V" "HOLD_VDD" "GND"]
 ;; U6, U7: LMR51440SDRRR (SLUSEP7), 38 V abs max, 36 V steady, 4 A; second source with the same pins: LMR51450SDRRR, 5 A. VREF 0.8 V. RT to GND = 1 MHz. Coil, capacitors, 22 pF + 1k from TI's table 9-1. XAL6030 so the coils stay over the peak limit of both chips, 7.5 and 9.6 A (TI 9.2.2.3, audit).
 ;; Loads at most 2.2 A (5 V) and about 3 A (M.2). EN: over 1.4 V on, under 0.8 V off. SYS_EN held low by U23.
-;; Module supply (MODULE_FIT.md): VSYS_OR -> U24 -> L10 -> VMOD, 9-12.6 V. Orin NX only. Orin Nano: NOT until NVIDIA's DS-11105-001 says it takes 20 V. Older sheet and forum say 5 V only.
+;; Module supply (MODULE_FIT.md): VSYS_OR -> U24 -> L10 -> VMOD, 9-12.6 V. Orin NX only, never an Orin Nano (coordinator, 2026-12-22).
 ;; U24 TPS25983 (SLVSHH5C), circuit breaker. No reverse blocking FET on purpose: NVIDIA doesn't want reverse current blocked.
 ;; OVLO R854/R855: 1 + 112.4/10 = 12.24, so trips at 13.5-15.4 V (VOV(R) 1.10-1.25 V). V12 must stay under 13.5 V.
 ;; EN: SYS_EN, shared with U6 and U7. ILIM 182R: 7.1-9.0 A. ITIMER 4.7n: about 2 ms.
@@ -216,8 +216,18 @@
 [r "R983" "5.1k 1%" "SYS_EN_A" "SYS_EN"]   ;; two in series: one shorted gives 3.8 V, not 12.6 V on pins that take 6.5 V (audit)
 [r "R21" "2.2k 1%" "SYS_EN" "GND"]   ;; 12.6 V -> 2.2 V. Stiff on purpose: U6, U7 or U24 shorted from VIN to EN lifts this line to 0.57 V only, through its own 47k, so both cuts still reach the other two (audit)
 ;; That doesn't cover U24's own module supply: needs the planned FET on POWER_EN. Capacitors at the EN pins, not on SYS_EN: U23 may only sink 10 mA.
-[r "R984" "47k" "SYS_EN" "EN_MOD"]
-[c "C937" "100n 16V" "EN_MOD" "GND"]
+[r "R984" "220k" "SYS_EN" "EN_MOD"]   ;; not 47k: D60 has to win against it. Same delay as before with C937 at 22n
+[c "C937" "22n 50V X7R" "EN_MOD" "GND"]
+;; Wrong module (coordinator, 2026-12-22): MODULE_ID is open on modules for 5 to 20 V and tied to GND on 5 V ones (NVIDIA DS-10712-001 v0.4, tables 21 and 26, preliminary).
+;; HOW STRONGLY it's tied isn't in the sheet: ASSUMED 47k or less. Then EN_MOD stays at 0.75 V or less and U24 needs 1.18 V (TI): no VMOD, from the first moment, no software.
+;; NX: D60 blocks, EN_MOD follows SYS_EN. An open contact looks like an NX, so this isn't the only protection: see TX1.
+[part "D60" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "MODULE_ID" "2" "EN_MOD"]]
+[r "R1083" "1M" "+3V3" "MOD_ID_G"]
+[r "R1084" "100k" "MOD_ID_G" "MODULE_ID"]   ;; Q70 shorted must not hold MODULE_ID high
+[part "Q70" "Transistor_FET:BSS84" "DMG2305UX-7 lights D61 with a 5 V module" "Package_TO_SOT_SMD:SOT-23" #["1" "MOD_ID_G" "2" "+3V3" "3" "WRONG_K"]]
+[r "R1085" "1k" "WRONG_K" "WRONG_A"]
+[part "D61" "Device:LED" "red, wrong module, beside TX1" "LED_SMD:LED_0603_1608Metric" #["2" "WRONG_A" "1" "GND"]]
+[part "TX1" "Mechanical:MountingHole" "silkscreen: ORIN NX ONLY" "nxhat:Text_Orin_NX_only" #[]]
 [r "R985" "47k" "SYS_EN" "EN_P5"]
 [c "C938" "100n 16V" "EN_P5" "GND"]
 [r "R986" "47k" "SYS_EN" "EN_M2"]
@@ -701,10 +711,11 @@
   #["1" "VSYS_OR" "2" "GND" "5" "RTC_3V"]]   ;; EN open = on (TI)
 [cfp "C794" "1u 50V" C0603 "VSYS_OR" "GND"]
 [cfp "C795" "4.7u 25V X7R" C0805 "RTC_3V" "GND"]   ;; TI wants 2 uF real or more. 25 V: with U706 shorted it sees VSYS_OR
-;; U706 shorted from IN to OUT (audit, rose#195): R1076 lets at most 1.9 mA through at 21.5 V, D56 holds the module's pin at 5.4 V or less, for good.
+;; U706 shorted from IN to OUT (audit, rose#195): R1076 lets at most 1.9 mA through at 21.5 V, D56 holds the module's pin at 5.2 V or less, cold included (5.0 V at 5 mA, Diodes DS18004), for good.
+;; Clock in normal use: D56 leaks 3 uA at most at 2 V and 25 C. With 50 uA for the clock the pin keeps 2 V even if heat makes that 44 uA.
 ;; The pin takes 1.75 to 5.5 V (NVIDIA DS-10712-001 v0.4, table 22 and 26). It draws 12 to 50 uA (v1.7, seen in search only): 0.5 V over R1076 at most.
 [r "R1076" "10k 1%" "RTC_3V" "PMIC_BBAT"]
-[part "D56" "Device:D_Zener" "BZT52C5V1" D123 #["1" "PMIC_BBAT" "2" "GND"]]
+[part "D56" "Device:D_Zener" "BZT52C4V7" D123 #["1" "PMIC_BBAT" "2" "GND"]]
 [c "C976" "100n 16V" "PMIC_BBAT" "GND"]
 
 ;; I2C1 (PD_SCL/PD_SDA, 3.3 V OD, module pull-ups) also carries the head sensors.
@@ -2658,6 +2669,13 @@
 [EcadPlace "TP9" 130.00 -560.00 0.0]
 [EcadPlace "TP10" 136.00 -560.00 0.0]
 [EcadPlace "TP11" 142.00 -560.00 0.0]
+[EcadPlace "D60" 0.00 -575.00 0.0]
+[EcadPlace "R1083" 10.00 -575.00 0.0]
+[EcadPlace "R1084" 20.00 -575.00 0.0]
+[EcadPlace "Q70" 30.00 -575.00 0.0]
+[EcadPlace "R1085" 40.00 -575.00 0.0]
+[EcadPlace "D61" 50.00 -575.00 0.0]
+[EcadPlace "TX1" 70.00 -575.00 0.0]
 [EcadPlace "R1076" 100.00 -530.00 0.0]
 [EcadPlace "D56" 110.00 -530.00 0.0]
 [EcadPlace "C976" 120.00 -530.00 0.0]

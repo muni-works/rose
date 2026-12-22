@@ -5,13 +5,9 @@ skul pack: rose `39e88ff:battery/SKUL-PACK.md`.
 
 ## The two questions
 
-- **VDD_IN.** Not verified against NVIDIA: DS-11105 / DS-10712 / DG-10931 are behind the NVIDIA developer login and
-  were not read. Secondary sources: NVIDIA staff on forum t/380399 says Orin **Nano is 5 V only** and NX is 5–20 V
-  (MODULE_ID tells them apart); the Antmicro open baseboard (rev 1.3.4, `som.kicad_sch`) annotates VDD_IN "5.0V to 20V".
-  **Design takes the conservative case:** a dedicated 5 V / 12 A buck (U5, TPS56C215) feeds VDD_IN for both modules.
-  NX at 5 V draws ~8 A at 40 W, so U5's 12 A part and L2 (XAL6030 1.5 µH) are sized for it.
+- **VDD_IN.** Decided since: Orin NX only, 9 to 12.6 V straight from `VSYS_OR`, see `MODULE_FIT.md`. The 5 V converter `U5` is gone.
 - **DSI.** The 260-pin connector *has* DSI_D0/D1/CLK pins (70, 72, 76, 78, 82, 84 in the Antmicro symbol), but DSI
-  support on Orin NX/Nano is unverified (believed unsupported; the devkit exposes DP only, Jetson Linux r36.4 documents
+  support on the Orin NX is unverified (believed unsupported; the devkit exposes DP only, Jetson Linux r36.4 documents
   DP and HDMI). **Design: DP1 → HDMI type A** (J34), DSI pins left unconnected. A DSI panel then needs an HDMI→DSI
   bridge; the bridge footprint is **not** on this board (TC358870-class is BGA and needs its own pinout source) — it
   is an open item, alternative is an HDMI-input panel.

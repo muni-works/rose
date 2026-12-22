@@ -41,9 +41,19 @@
 
 ## Decided: the module runs straight from `VSYS_OR`
 
-The coordinator agreed on 2026-12-22, on conditions. It is a drawing choice until NVIDIA's data sheets confirm the input range, absolute maximum, ripple, rise time and sequence for the Orin NX and Orin Nano.
+The coordinator agreed on 2026-12-22, on conditions. It is a drawing choice until NVIDIA's data sheets confirm the input range, absolute maximum, ripple, rise time and sequence for the Orin NX.
 
-**The Orin Nano is not allowed for now (2026-12-22).** An older NVIDIA sheet and NVIDIA's forum say 5 V only, other sources 5 to 20 V. This board gives 9 to 12.6 V and would destroy a 5 V module. NVIDIA ties `MODULE_ID` (pin 217) low on 5 V modules and leaves it open on 20 V ones (DS-10712-001 v0.4, tables 21 and 26) **[D]**. **This board doesn't look at that pin.** Proposed: hold `U24` off while it's low. Not drawn.
+**Orin NX only (coordinator, 2026-12-22).** This board gives the module 9 to 12.6 V. An older NVIDIA sheet and NVIDIA's forum say the Orin Nano takes 5 V only, other sources 5 to 20 V. Its own sheet, DS-11105-001, is on Cam's list.
+
+**Three things keep a wrong module out. Drawn, not placed, not tested:**
+
+1. **Silkscreen `TX1`:** "ORIN NX ONLY, NO ORIN NANO". It has to be readable with the socket empty and with the module in.
+2. **Assembly step, before the module goes in:** read its label. It has to say Orin NX. Then look for the red light `D61` at the first power-on.
+3. **Lock without software:** `MODULE_ID`, pin 217, is open on modules for 5 to 20 V and tied to ground on 5 V ones (DS-10712-001 v0.4, tables 21 and 26, preliminary) **[D]**. `D60` then holds `U24`'s enable at 0.75 V or less **[C]**, it needs 1.18 V **[D]**. The 9 to 12.6 V never reach the module.
+   - **ASSUMED: tied with 47 kΩ or less.** The sheet doesn't say how strongly. From about 100 kΩ on the lock is no longer certain.
+   - **An open contact at pin 217 looks like an NX.** An open `D60` isn't noticed either. A shorted `U24` passes the voltage on in spite of the lock.
+   - The board's 3.3 and 1.8 V are still there with a wrong module in, as on any start before the module runs.
+- **What the user sees:** `D61`, red, beside the text on the board. It can only be seen with the board out or the shell open. nerv shows "head doesn't start". The heartbeat chip still talks and says "module supply not good" (state, bit 4), so nerv can add the reason: "module has no power, wrong module or fault". Asked.
 
 - **It removes** `U5`, `L2`, `C35`, `C36`, `C37` and about 1.4 W at 34 W. **It drops** 5 V-only modules, including the RK1.
 - The module accepts 5 to 20 V, and its 40 W mode needs at least 8 V **[D, design guide]**.
