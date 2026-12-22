@@ -93,7 +93,7 @@ impl Chip {
             if ret48 { self.n12 = (self.n12 + 1).min(FLICKS) }
             // a converter that starts and fails again (audit, falls.patch): V12 goes after SETTLE while 48 V stays. Shorter ones are in n12 already, and V12 may still be draining when a loose contact returns
             if self.ok12 >= SETTLE && self.p48 && i.v48 && !i.v12 { self.falls = (self.falls + 1).min(FLICKS) }
-            self.ok12 = if i.v48 && i.v12 { (self.ok12 + STEP).min(GOOD12) } else { 0 }; self.t12 = if i.v48 && !i.v12 { self.t12 + STEP } else { 0 };
+            self.ok12 = if i.v48 && i.v12 { (self.ok12 + STEP).min(GOOD12) } else { 0 }; self.t12 = if i.v48 && !i.v12 { self.t12 + STEP } else if !i.v48 || self.ok12 >= SETTLE { 0 } else { self.t12 }; // a converter that keeps restarting for less than SETTLE adds up (audit, t12.patch)
             if self.ok12 >= SETTLE { self.n12 = 0 } if self.ok12 >= GOOD12 { self.falls = 0 }
             if self.falls >= FLICKS || self.n12 >= FLICKS || self.t12 >= DIP_START { self.hold = true }
         }

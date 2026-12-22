@@ -804,7 +804,7 @@
 ;; D51 only lets the pin push: stuck low it changes nothing, stuck high it trips. The program leaves PA10 undriven outside the test: with D51 shorted a driven low would raise the trip point by 6.5 % unseen (audit). Then Q60/Q61 hold, Q44 opens, V12 falls. OV_CLEAR lets go of them again, only as a pulse of about 1 ms, so a stuck pin can't disable the latch.
 [r "R1039" "150k 1%" "OV_TEST" "OV_TEST_A"]
 [part "D51" "Diode:BAT54S" "BAV199, low leakage" "Package_TO_SOT_SMD:SOT-23" #["1" "OV_TEST_A" "2" "OV12_SNS" "3" "OV12_SNS"]]   ;; 2 and 3 joined: second diode unused. At U42
-;; A pin that keeps toggling must not release the latch again and again (audit): D53 lets C956 charge once, R1043 needs about 0.7 s before the next pulse has any strength. Gate about 2.0 V at the lowest LATCH_3V, cold [C]; Q67 only has to sink 0.4 mA.
+;; A pin that keeps toggling must not release the latch again and again (audit): D53 lets C956 charge once, R1043 needs about 0.7 s before the next pulse has any strength, 0.2 to 0.3 s when hot (audit). D53 also keeps the gate from going to -3 V when the pin falls; it takes -0.3 V. Gate about 2.0 V at the lowest LATCH_3V, cold [C]; Q67 only has to sink 0.4 mA.
 [part "D53" "Device:D" "1N4148W" D123 #["1" "OV_CLR_A" "2" "OV_CLEAR"]]
 [r "R1043" "1M" "OV_CLR_A" "GND"]
 [cfp "C956" "1u 16V X7R" C0603 "OV_CLR_A" "OV_CLR_G"]
