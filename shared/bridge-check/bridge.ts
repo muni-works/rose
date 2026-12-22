@@ -27,13 +27,23 @@ const ohms = (value: string): number | undefined => {
   const m = /^(\d+(?:\.\d+)?)(m|[RkKM])?(\d*)(?=$|[\s,(])/.exec(value);
   return m ? Number(m[3] ? `${m[1]}.${m[3]}` : m[1]) * ({ m: 1e-3, k: 1e3, K: 1e3, M: 1e6 }[m[2]] ?? 1) : undefined;
 };
-/** vcad exports differ in a part's pin order, and in whether an unnamed pin is "~" or its number. Neither changes the circuit. */
-const sameEnds = (a: string, b: string) => {
-  const nets = (s: string) => s.split(" | ").map((side) => (side.match(/[^ ,]\S* \([^)]*\)/g) ?? []).map((x) => x.replace(/\((.*)\)$/, (_, pins) => `(${pins.split(", ").sort().join(", ")})`)));
-  const [x, y] = [nets(a), nets(b)];
-  const unnamed = (s: string) => s.replace(/ \((~|\d+)\)$/, " (~)");
-  return x.length === y.length && x.every((side, i) => side.length === y[i].length && side.every((s, j) => s === y[i][j] || (s.endsWith(" (~)") && s === unnamed(y[i][j]))));
+type End = { net: string; names: string[] };
+/** True when `text` lists exactly these pins, in any order. It's never split up, because pin names can hold brackets and commas. */
+const lists = (text: string, names: string[]): boolean =>
+  names.length === 1 ? text === names[0] : names.some((n, i) => text.startsWith(`${n}, `) && lists(text.slice(n.length + 2), names.toSpliced(i, 1)));
+/** True when `text` is what the check prints for these ends. vcad exports differ in the order of a part's pins, which doesn't change the circuit. */
+const says = (text: string, sides: End[][]): boolean => {
+  const ends = sides.flatMap((side, i) => side.map((end, k) => ({ ...end, before: k ? ", " : i ? " | " : "" })));
+  const from = (rest: string, [end, ...more]: typeof ends): boolean => {
+    if (!end) return rest === "";
+    const open = `${end.before}${end.net} (`;
+    // The list ends at the ")" after which everything else fits too.
+    return rest.startsWith(open) && [...rest.matchAll(/\)/g)].some(({ index }) => index >= open.length && lists(rest.slice(open.length, index), end.names) && from(rest.slice(index + 1), more));
+  };
+  return from(text, ends);
 };
+/** Some vcad exports write an unnamed pin as "~" instead of its number. That only does for parts that work the same both ways round. */
+const eitherWay = (part: Part) => part.pins.length === 2 && /^Device:[RCL](_Small)?$/.test(part.properties?.lib_id ?? "") && !/\b(alu|polymer|tantalum|electrolytic)/i.test(part.value);
 /** Volts of a supply whose name states them: +3V3, 12V, +5V_BK. Such a net is what the check protects, so it never counts as high. */
 const named = (net: string) => {
   const m = /^\+?(\d+)V(\d*)(?:_|$)/.exec(net);
@@ -78,14 +88,16 @@ export const check = (sch: Schematic, options: Options, readings: Record<string,
       const net = netOf.get(`${part.ref}.${number}`);
       if (net && !ground(net)) pins.set(net, [...new Set([...(pins.get(net) ?? []), (name === "~" ? "" : name) || number])]);
     }
-    const side = (wanted: boolean) => [...pins].filter(([net]) => high.has(net) === wanted).map(([net, on]) => `${net} (${on.join(", ")})`).sort();
+    const side = (wanted: boolean) => [...pins].filter(([net]) => high.has(net) === wanted).map(([net, names]): End => ({ net, names })).sort((a, b) => (a.net < b.net ? -1 : 1));
     const [from, to] = [side(true), side(false)];
     if (from.length && !to.length) noLogic.push(part.ref);
     if (!from.length || !to.length) return [];
-    const row = { ref: part.ref, value: part.value, ends: `${from.join(", ")} | ${to.join(", ")}` };
+    const row = { ref: part.ref, value: part.value, ends: [from, to].map((side) => side.map(({ net, names }) => `${net} (${names.join(", ")})`).join(", ")).join(" | ") };
     const read = readings[part.ref];
+    const unnamed = [from, to].map((side) => side.map(({ net }) => ({ net, names: ["~"] })));
+    const same = (ends: string) => says(ends, [from, to]) || (eitherWay(part) && says(ends, unnamed));
     if (!read) return [{ ...row, status: "open", why: "no result written" }];
-    if (read.value !== part.value || !sameEnds(read.ends, row.ends)) return [{ ...row, status: "open", why: "the result on file is for another part or other nets" }];
+    if (read.value !== part.value || !same(read.ends)) return [{ ...row, status: "open", why: "the result on file is for another part or other nets" }];
     if (!read.by || !read.why) return [{ ...row, status: "open", why: "the result on file lacks a name or a reason" }];
     return [{ ...row, status: read.safe === true ? "safe" : "unsafe", why: `${read.by}: ${read.why}` }];
   });

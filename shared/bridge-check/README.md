@@ -26,7 +26,7 @@ Read the line "Counted as high" first. If a pack-voltage net is missing there, p
 
 Exit code 0: every part is safe. 1: something is open or unsafe. 64: nothing was checked, which isn't a pass.
 
-Results go in a JSON file next to the board, passed with `--read`. `ends` is the text the check printed.
+Results go in a JSON file next to the board, passed with `--read`. `ends` is the text the check printed. The order of a net's pins may differ. An unnamed pin may be written `~` only for resistors, ceramic capacitors and coils with two pins, because those work the same both ways round.
 
 ```json
 { "R11": { "value": "237k 1%", "ends": "VIN (1) | HS_ENM (2)", "by": "loon-sot", "safe": true, "why": "R189 (232k) is in series, so HS_EN stays at 4.3 V behind 230k" } }
