@@ -435,7 +435,7 @@ So two of them can stay hidden while walking. **Test pulses while standing with 
 **The number for nerv: heat reserve left, per leg motor, in percent** = (limit - now) / (limit - 25 C), from the winding's temperature. The motor with the least counts.
 
 - What the slow sit needs = its root mean square torque squared x its length x 0.29 / 1,260 J for the RS06. Example: 12 N.m over 14 s needs 47 %.
-- **End the walk at that value plus 10 points** (*proposed*, here 57 %). No new walk below it either. Final value after rose's runs, own values for RS02 and RS00.
+- **End the walk at that value plus 10 points** (accepted by the coordinator, here 57 %). No new walk below it either. Final value after rose's runs, own values for RS02 and RS00.
 - A missing or implausible temperature counts as 0 %.
 - **Open:** whether the drives report the winding's temperature or only the board's, and which limit the maker gives.
 
@@ -448,7 +448,7 @@ So two of them can stay hidden while walking. **Test pulses while standing with 
 | The slow sit from standing | nerv: path stored, own tilt sensor. The shaped version has to be stored there too | yes, once built |
 | **Finishing a step and putting the feet side by side** | **the head: the angles for walking come from there** | **NO** |
 
-**So if the head goes dark in the middle of a step, there's no safe way down yet.** nerv's rule for that is damping only, and that topples in rose's simulation. Either nerv gets its own stored way to end a step, simulated by rose, or walking stays in the support. With a lost brake on top it's the same gap.
+**So if the head goes dark in the middle of a step, there's no safe way down yet.** nerv's rule for that is damping only, and that topples in rose's simulation. **Decided (coordinator, 2026-12-22): "finish the step and stand still, without the head" is a requirement of its own, and a condition for walking outside the support.** rose owns the motion, nerv runs it from its own store and tilt sensor. It has to work from any point in a step, and with a brake fault at the same time. rose shows it in simulation before any free walk. nerv's damping rule stays listed as a fault until the replacement exists. Not this board's job.
 
 nerv's backup timer cuts the legs 60 s after the head goes dark at the earliest. Up to 10 s for ending the walk and sitting (nerv's figure, with 2.8 s of lowering) become about 20 s with a 14 s sit. That fits, also into nerv's 30 s limit for "sit finished".
 
@@ -567,6 +567,9 @@ nerv keeps the full list (`electronics/nerv/STATUS.md`).
 - Cam's decision about the single failures that drop the robot, see the table above
 - Test pulses while standing with the motors on, a pulse before every walk, and a longest hidden time for a fault (coordinator, 2026-12-22). Allowed outside the support only once the board has been measured in it
 - Way 1 (motors burn their own energy) shown on the bench for every motor type
+
+- "Finish the step and stand still, without the head", from any point in a step and with a brake fault at the same time (rose and nerv, coordinator 2026-12-22)
+- The heat reserve rule at nerv, with a motor temperature that is shown to be real
 
 ## For the layout
 
