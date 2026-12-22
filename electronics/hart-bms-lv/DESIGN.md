@@ -40,7 +40,7 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
    - RP2350A returns to `GND` (pack side of `R2`), so MCU quiescent current is tracked by the coulomb counter; at 5 A head load the `GND`–`B_NEG` offset is 10 mV (negligible for 3.3 V I²C/HDQ).
 
 3. **MCU and power (`U3`: `RP2350A` QFN-60 + `U4`: `W25Q32JVSSIQ` 4 MB flash):**
-   - Powered directly from BQ76952 `REG1` (3.3 V, 45 mA, preregulated by `Q10` `MMBT5551L` on `BREG`). When BQ76952 enters `SHUTDOWN` (ship mode), `REG1` drops to 0 V and total pack quiescent draw falls to ~1–3 µA.
+   - Powered by its own regulator `U7` (TPS70933, 3.20 V or more in every case) straight from the cells through `D4`. BQ76952 `REG1` only switches it on. When BQ76952 enters `SHUTDOWN` (ship mode), `REG1` drops to 0 V, `U7` goes off (0.15 µA typical) and total pack quiescent draw falls to ~1–3 µA. See "Processor supply" in `../hart-bms-hv/PROTECTION_REVIEW.md`.
    - Shared I²C0 bus (`GPIO0`/`GPIO1`, 4.7 kΩ pull-ups) talks to both `BQ76952` (`0x08`) and `BQ25713` (`0x6B`).
    - `SW1` tactile button pulls `TS2` low to wake from `SHUTDOWN` and is sensed on `GPIO10` (`BTN_SENSE`) for long-press ship mode. Plugging in `PACK_CHG` (S1) generates an AC-coupled ~100 ms pulse via `C18`/`Q9` to wake `TS2` without holding it low.
    - 12 MHz crystal (`Y1`, ABM8-272-T3 only), reset chip (`U6`, 120 ms), internal 1.1 V core buck (`L2` 3.3 µH, polarity marked, `C19` 4.7 µF out, `C23` 10 µF in, filter `R57`/`C58` on `VREG_AVDD`; layout as in the RP2350 datasheet, figure 26), 6-pin SWD + BOOTSEL header (`J4`), and status LED (`D8`).

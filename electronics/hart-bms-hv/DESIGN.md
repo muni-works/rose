@@ -32,7 +32,7 @@ Target: one `110 x 66 mm` 4-layer PCB with soldered busbars serving both high-vo
 
 ## Stackup & thermal target (`110 x 66 mm`)
 - **4-layer FR-4 (1.6 mm), 1 oz outer (`F.Cu` / `B.Cu`), 2 oz inner (`In1.Cu` / `In2.Cu`), plus four 2 mm tinned C110 busbars** (`BB1` B+, `BB2` P+, `BB3` B−, `BB4` P−). The copper weights are in the loon (`FAB1` note), because KiCad export carries no stackup. `In1.Cu` is the solid `B_NEG` plane; `In2.Cu` is signal.
-- Bottom-side thermal pad window under `Q1..Q8` (`IPT015N10N5` TOLL) coupling via `1.0 mm` `6 W/mK` gap pad to the aluminum baseplate / heat spreader in `pack-pro` / `pack-max`. The window is a solid `FET_MID` `B.Cu` pour tied to the `F.Cu` drain pour by 110 through vias in the gaps between FET columns.
+- Bottom-side thermal pad window under `Q1..Q8` (`IPT015N10N5` TOLL) coupling via `1.0 mm` `6 W/mK` gap pad to the aluminum baseplate / heat spreader in `pack-pro` / `pack-max`. The window is a solid `FET_MID` `B.Cu` pour tied to the `F.Cu` drain pour by 112 through vias in the gaps between FET columns.
 
 ## High-current copper: soldered busbars (decided 2026-12-22)
 
@@ -49,6 +49,8 @@ Picked soldered busbars over thick-copper pours.
 | **2 × 4 mm C110 bar (8 mm²)** | 2.15 mΩ/m | 0.086 mΩ | **~0.9 W** | ~0.3 W |
 
 Per rail (`B_FUSED` and `PACK_POS` each). A bar carries 48× the section of a 1 oz spine, costs about $1 a pair cut and tinned, and reflows on an open-mask land (or is hand-soldered after reflow).
+
+**These figures hold for the loon, not for the committed board.** They come from the unrouted board, which has all 112 `FET_MID` vias, and came out the same when solved again on 2026-12-22. `vcad route` deletes most of those vias (see "Layout status"). In this calculation that hardly matters (`FET_MID` 0.0111 → 0.0115 mΩ with none), because the FETs sit on the top copper. What the vias carry is the FETs' heat to the spreader, and this doesn't calculate that.
 
 **Solved lug to lug (2026-12-22, `./build.sh power`).** The table above is per 40 mm of spine. These are the whole paths, copper at 80 °C, solder joints half voided, no solder under the lug eyes, 0.2 mm mesh. "Before" is the first version, with two bars that stopped short of the lugs and no return bars.
 
@@ -99,6 +101,8 @@ The eye sits on the lug pad and is clamped by the ring terminal. Nothing is sold
 - Mechanical and harness impact: the lugs moved to the board edges (B+ left, B−/P−/P+ right). The pack harness and the AS150U lead lengths need re-checking against `pack-pro` / `pack-max`.
 
 ## Layout status (draft)
+
+**Do not order: see `DO_NOT_ORDER.txt`.** The committed board has **10 of its 112 `FET_MID` heat vias**. `vcad route` takes the outer pours off before its clean-up, so vias that only join two pours look unused and are deleted. The end of the `PACK_POS` sense line is gone too, but its via sits in the P+ pour, so it still connects. **KiCad's DRC doesn't show any of this.** `./build.sh fill` now compares every hand-laid via and trace in the loon with the board (`tools/hand_copper.rs`). No re-route until vcad's fix is merged.
 
 **`hart_bms_hv.kicad_pcb` predates the four-bar layout and the protection fixes, and needs a re-route.** It still has the wrong `Q9`, `U2` and `U5` wiring: don't build it. The loon and the schematic are current. Checks below are on that old board, 2026-12-22:
 - **KiCad 10.0.9, zones refilled:** 0 `shorting_items`, 0 `tracks_crossing`, 0 `clearance`, 3 unconnected (`U6`), 15 `zones_intersect` (pours of one net at equal priority; fixed in the loon). 25 `items_not_allowed`: each is a pack net's own track (15) or stitching via (10, `FET_MID`) inside its own pour. KiCad keepouts can't exempt the net that owns the pour, so `./build.sh fill` now checks each one by position.

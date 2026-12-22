@@ -42,14 +42,15 @@ Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ771
 | 30 | LV | with fault 24 fixed, the charger's `SRN` and `SRP` pins (−0.3 V allowed) sit on `VBAT_OUT` with only 10 Ω | a short pulls them to −2.2 to −3.7 V (multisim) | **open, blocks an order.** Part of fault 31 |
 | 31 | LV | a short on the output: about 40 µs before the AFE acts, and `Q1`/`Q2` rated 132 A | 217 to 234 A at 60 mΩ in total (multisim), about 360 A at 35 mΩ (by hand); `Q2` far outside its safe area; `DSG` pin at −0.7 to −0.8 V | **open, blocks an order and the layout.** See "LV: short on the output" |
 | 32 | LV | the data line's ESD diode `D9` sits right on the contact | a battery wire touching it burns `D9` | open, to be fixed with the final plug |
-| 33 | HV | joining the cells to the board, with a discharge FET of low threshold: the BAS21s' capacitance half opens it for 1 to 3 ms | 1.25 of its limit at 2 pF, 2.36 at 5 pF; the part allows 5 pF (multisim) | **open, blocks an order.** `R39` smaller and diodes with less capacitance, value being picked with multisim |
+| 33 | HV | joining the cells to the board, with a discharge FET of low threshold: the BAS21s' capacitance half opens it for 1 to 3 ms | 1.25 of its limit at 2 pF, 2.36 at 5 pF; the part allows 5 pF (multisim) | fixed in the loon: `R107`, 470 kΩ from `DSG_DRV` to P+. multisim: 0.34 at 5 pF and 60 °C, 0.39 at 7 pF and 60 °C, 0.59 with a weak `Q12`. Simulated, not tested |
 | 34 | both | the crystal was not named (HV) or one for 18 pF and up to 120 Ω (LV), with parts chosen for 10 pF and 50 Ω | may start badly | fixed in the loon: ABM8-272-T3, Raspberry Pi's own part |
 | 35 | HV | four 100 nF capacitors on the processor's 3.3 V pins, none at the flash; Raspberry Pi uses seven and one | processor may be unstable | fixed in the loon |
 | 36 | LV | the charger's minimum system voltage went to the wrong register and was never read back | stayed at the chip's own 9.2 V, unnoticed | fixed in the library (#124) |
 | 37 | LV | after cutting off an empty pack, the AFE reconnects by itself at 3.49 V per cell | a cold, aged pack could start and stop the head again and again | fixed in the library (#124): without a charger the pack switches itself off after 1 s |
-| 38 | both | the RP2350 wants 3.135 V or more on `VREG_AVDD`; the AFE's 3.3 V output is only promised to be 3.0 V or more (3.36 V typical) | outside Raspberry Pi's range in the worst case | open: measure on the first boards, cold and at full load |
+| 38 | both | the RP2350 wants 3.135 V or more on `VREG_AVDD` and `USB_OTP_VDD`; TI only promises 3.0 V from the AFE's 3.3 V output | outside Raspberry Pi's range in the worst case | fixed in the loon: its own regulator, 3.20 V or more. See "Processor supply" |
+| 39 | HV | `vcad route` deleted 102 of 112 `FET_MID` heat vias; KiCad's DRC doesn't show it | most of the main FETs' path to the heat spreader is gone | **open, blocks an order.** `./build.sh fill` now fails on it. Re-route once vcad's fix is merged |
 
-**Fab hold, both boards.** Every open fault from 24 on blocks an order. The `PACK`/`LD` clamp passed multisim's simulation on both boards (−0.12 V at worst, limit −0.3 V). Max is parked: it still fails plug-in, and motor ripple against its faster filter is open. That doesn't hold up pro.
+**Fab hold, both boards.** Every open fault from 24 on blocks an order. HV also has `DO_NOT_ORDER.txt`. The `PACK`/`LD` clamp passed multisim's simulation on both boards (−0.12 V at worst, limit −0.3 V). Max is parked: it still fails plug-in, and motor ripple against its faster filter is open. That doesn't hold up pro.
 
 **The head pack still may not charge (2026-12-22).** The rules below are in the firmware library and pass their tests, but there is no program for the board, and nothing has run on a real chip.
 
@@ -554,7 +555,7 @@ multisim, 2026-12-22, on 49a372a. Predicted, with FETs built from the datasheet.
 - **Next to simulate: 4 × 100 V FETs, 200 A trip, 10 nF filter (1.5 µs).** By our model the FETs then turn off about 340 A at 1 µH and 480 A at 0.3 µH. A shorted limb reads 123 to 129 A against 170 A, 32 % margin. At a 210 A peak it would trip.
 - If that fails, max gets a lower limit. A 160 A trip alone hardly helps, because the current rises too fast (549 instead of 604 A at 1 µH). Two pro halves, each with its own FETs and trip, would each see pro's short.
 
-**FET temperature on the discharge side, pro.** Board under the FETs at 65 °C, 10 K/W from each FET's case into it (a deliberately high guess), one FET taking 20 % more than its share.
+**FET temperature on the discharge side, pro.** Board under the FETs at 65 °C, 10 K/W from each FET's case into it (a deliberately high guess, which assumes all the heat vias are there), one FET taking 20 % more than its share.
 
 | pack current | how long | 2 × 100 V, as fitted | 4 × 100 V |
 |---|---|---|---|
@@ -666,7 +667,14 @@ First reader: the hart worker, 2026-12-22. Read from KiCad 10.0.9's netlist of t
 | rule | does the hardware enforce it? | what is left |
 |---|---|---|
 | FETs no earlier than 50 ms after +3.3 V | **Yes, both boards, now.** After power-up the AFE keeps the FETs off until it gets a command, and only the processor can send one. `TLV803R` (HV `U8`, LV `U6`) holds the processor in reset for 120 to 280 ms | nothing in the firmware. LV's library had no such wait; it now has 50 ms as a second lock (#124) |
-| the AFE opens the FETs when the firmware dies | **Partly.** Firmware that never got as far as setting up the AFE can't have the FETs on. After that it rests on the AFE's own watchdog, which the firmware has to switch on (5 s). LV's library reads the setting back before it allows the FETs; HV has no firmware yet | the bench test below, on each board type |
+| the AFE opens the FETs when the firmware dies | **Partly.** Firmware that never got as far as setting up the AFE can't have the FETs on. After that it rests on the AFE's own watchdog, which the firmware has to switch on (5 s). The order below is fixed for both boards. LV's library keeps it; HV has no firmware yet | the bench test below, on each board type |
+
+**Fixed order, both boards (Coordinator, 2026-12-22).** Firmware may only send the command that enables the FETs after these steps, every time it or the AFE starts:
+1. All FETs off.
+2. Write the watchdog's delay (5 s), its enable bit, and "open the FETs on the watchdog" for the charge and the discharge side.
+3. Read all four back. If one is wrong, the FETs stay off.
+
+So firmware that dies either never enabled the FETs or is caught by the watchdog. LV's tests hold each of the four at a wrong value in turn: at the first start, at a restart with the FETs already on, and while running (found within 10 s).
 
 The AFE could keep the watchdog setting in its one-time memory. Nothing gets burnt in before a bench test.
 
@@ -677,6 +685,24 @@ The AFE could keep the watchdog setting in its one-time memory. Nothing gets bur
 4. **Deliberate fault:** the same with that check removed too. The FETs then stay on after the processor stops. This shows that test 1 really tests the watchdog.
 5. Let the processor run again. Write down whether the output comes back by itself.
 6. Power up ten times with a scope on +3.3 V and both gates: at least 50 ms between them, with a program that asks for the FETs at once.
+
+## Processor supply
+
+TI promises 3.0 to 3.6 V from the AFE's `REG1`; the RP2350 wants 3.135 to 3.63 V. The AFE's 5 V setting would need a regulator behind it anyway, so each board gets its own: **TPS70933** (LV `U7`, HV `U9`), and `REG1` only switches it on.
+
+| | LV | HV |
+|---|---|---|
+| fed from | the cells after `D4`, through `R59` 22 Ω and `C60` | the 5 V buck |
+| +3.3 V, all of TI's tolerances added (1 %, line 10 mV, load 50 mV) | 3.20 to 3.39 V, also with an empty 6 V pack | 3.20 to 3.39 V |
+| heat in it, 16 mA / 50 mA | 0.14 / 0.39 W at 12.6 V, about 10 / 28 K | 0.03 / 0.09 W |
+| **extra current, pack shut down** | **0.15 µA** typical | 0.15 µA from the 5 V rail, less from the cells |
+| **extra current, AFE awake** | **about 17 µA:** 15 for `R58`, 2 for the regulator | 17 µA from the 5 V rail (`R106`) |
+
+- **TI gives no maximum for the shutdown current,** only 0.15 µA typical at 2.7 V. To be measured.
+- **Why LV takes it from ahead of `Q10`:** at a 6 V pack the AFE's own 5 V supply sags to about 3.5 V, too low for 3.3 V behind it.
+- `Q10` now only feeds the AFE and runs cooler. Its `C12` was 100 nF; TI allows 15 to 27 nF there, so it is 22 nF now.
+- A second 10 µF sits beside the processor's input capacitor, because the maker's curve for the loss at voltage isn't available.
+- Pins from TI's sheet (DRV package): 1 out, 3 ground, 4 enable, 6 in, pad ground. The enable pin pulls itself up, so `R58` and `R106` hold it low while `REG1` is off.
 
 ## `Q7`'s heat while an empty pack charges (LV)
 
@@ -710,12 +736,22 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 - **Where the time goes:** 30 µs is our own setting, and the sense filter adds a 30 µs time constant. Both were there for the head's inrush. The precharge agreed with nogn removes that reason.
 - **What limits the current (our estimates, no maker gives a minimum):** new, warm, full P28A cells 8 mΩ each, fuses 7, FETs 2, shunt 2: about 35 mΩ, so about 360 A today. With P50B cells about 26 mΩ. Copper isn't counted.
 - **AFE delay:** TI gives 0.6 µs typical and no maximum at the fastest setting. 3 µs is the cautious case, 8 µs the stress case.
-- **Being simulated:** `Q1` and `Q2` as CSD18510Q5B (40 V, 400 A pulse), fastest AFE setting, 2 µs filter, HV's turn-off stage, a 3 kW clamp on the cell side. If one FET isn't enough, two, and one alone has to pass. If that fails too, a separate comparator.
-- **Charger's sense pins:** a small P-FET with its gate on ground in each sense line, so the pin can't follow the output below ground. The sense points don't move.
+- **Passes in simulation (multisim, `b313d30`, 192 cases, nothing measured).** Worst 0.39 at 35 mΩ and 0.50 at 26 mΩ, with the AFE taking 8 µs. A second short 1 s later gives the same.
+
+  | part | choice |
+  |---|---|
+  | `Q1`, `Q2` | Infineon BSC007N04LS6, 40 V. The CSD18510Q5B failed (up to 1.50) |
+  | cell side | two SMDJ15A, `B_PROT` to `B_NEG`: 29 V at most (53 V without) |
+  | across the output | a third BSC007N04LS6 as a diode, beside `D1` |
+  | `SRP`, `SRN` | a small P-FET in each line, gate on ground, and two BAT54 between the pins, one each way (0.43 V of the 0.5 V allowed) |
+  | gate stage | HV's: FMMT593, 1N4148WS, 1 kΩ, 4.7 Ω, 16 V clamp. Third `NEG_CLAMP` diode at `DSG` kept |
+  | sense filter, trip | 100 + 100 Ω, 10 nF across, nothing to ground; AFE at its fastest |
+
+- **Not drawn yet.** The start with failed or skipped precharge has to pass first.
 - **Pass:** 0.7 of the safe area or less for the worst single part, every pin inside its limits, and again with a second short 1 s later. Fuses don't count.
 - **No LV layout before this passes.**
 
-**HV pro** passes multisim's short cases at 0.65 to 0.67 with the AFE's nominal delay. TI gives no tolerance for it either, so it is being rerun with one whole 15 µs step more. The real delay goes on the bench list for the first board, behind a current-limited or fused supply.
+**HV pro, not settled.** With one whole 15 µs step of extra AFE delay, multisim gets 0.56 to 0.69 at 84 mΩ (limit 0.8), but 0.79 to **0.81 at 70 mΩ**. The 84 mΩ comes from the P50B's *typical* 6.5 mΩ, and no maker gives a minimum. With cells 20 % better it is about 68 mΩ, so **70 mΩ is the case that counts and pro just fails it.** The AFE is already at its fastest, so a shorter shunt filter is next to try, against a shorted limb still not tripping the pack. The real delay goes on the bench list for the first board, behind a current-limited or fused supply.
 
 ## Custom symbols and footprints
 

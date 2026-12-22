@@ -1,0 +1,31 @@
+DO NOT ORDER - hart-bms-hv, pro and max. On fab hold since 2026-12-22.
+
+Don't make Gerbers from the hart_bms_hv.kicad_pcb in this folder, and don't send
+it for a quote. Nothing has been ordered from it.
+
+102 OF 112 HEAT VIAS ARE MISSING. The loon places 112 FET_MID vias between the
+main FETs' copper on top and the heat spreader underneath. `vcad route` deleted
+all but 10. KICAD'S DRC DOESN'T SHOW THIS: the 10 left still connect the net.
+What is lost is mostly the FETs' cooling.
+
+FIVE HAND-LAID TRACES, UNCHECKED. A test route on newer vcad deleted or shortened
+these, so look at each one on any new board:
+  - the end of the PACK_POS sense line, F.Cu (87.40, 47.60) to (89.50, 47.60).
+    Missing in this file too. The P+ pour still joins it there.
+  - the FET_MID stub, F.Cu (82.80, 39.26) to (83.65, 39.26)
+  - the shunt sense stubs SH2_P, SH3_P and SH3_N, F.Cu
+The last four, and SH2_N, came into the loon after this board was routed, so this
+file never had them.
+
+ANY HEAT OR CURRENT FIGURE TAKEN FROM A ROUTED FILE IS VOID until it has been
+worked out again with the vias in. The copper table in DESIGN.md is not one of
+those: it comes from the unrouted board, with all 112 vias, and was solved again
+with the same result.
+
+THE BOARD IS OLDER THAN THE LOON. It has the wrong wiring at Q9, U2 and U5, two
+bars instead of four, and none of the protection fixes.
+
+`./build.sh fill` now fails on missing hand-laid copper. No new routing until
+vcad's fix is merged.
+
+Details: DESIGN.md "Layout status", PROTECTION_REVIEW.md

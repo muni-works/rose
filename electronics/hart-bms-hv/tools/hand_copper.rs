@@ -1,0 +1,121 @@
+// Is every via and trace laid by hand in the loon still in the routed board?
+// `vcad route` (seen on 510680c3) takes the outer pours off before its clean-up and then deletes vias that only join two
+// pours: 102 of 112 FET_MID heat vias were gone. KiCad's DRC can't see it, because the few left still connect the net.
+// usage: hand_copper board.loon board.kicad_pcb   exits 1 if anything is missing
+use std::{collections::BTreeMap, env, fs, process::exit};
+
+const TOL: f64 = 0.02; // mm
+
+struct Via { x: f64, y: f64, size: f64, drill: f64, net: String }
+struct Seg { a: [f64; 4], width: f64, layer: String, net: String }
+
+fn tokens(s: &str) -> Vec<String> { s.split(|c: char| c.is_whitespace() || "()[]\"".contains(c)).filter(|t| !t.is_empty()).map(Into::into).collect() }
+fn nums(t: &[String]) -> Option<Vec<f64>> { t.iter().map(|x| x.parse().ok()).collect() }
+
+fn declared(loon: &str) -> (Vec<Via>, Vec<Seg>) {
+    let text: String = loon.lines().map(|l| l.split(';').next().unwrap_or("").to_string() + "\n").collect();
+    let items = |head: &str| -> Vec<Vec<String>> {
+        text.split(head).skip(1).map(|s| tokens(s.split(']').next().unwrap_or(""))).collect()
+    };
+    let vias = items("[EcadVia ").iter().map(|t| {
+        let n = nums(&t[..4]).expect("EcadVia: numbers written out");
+        Via { x: n[0], y: n[1], size: n[2], drill: n[3], net: t[4].clone() }
+    }).collect();
+    let segs = items("[EcadTrace ").iter().map(|t| {
+        let n = nums(&t[..5]).expect("EcadTrace: numbers written out");
+        Seg { a: [n[0], n[1], n[2], n[3]], width: n[4], layer: t[5].clone(), net: t[6].clone() }
+    }).collect();
+    (vias, segs)
+}
+
+/// Top-level `(kind ...)` items of a board, as nested text.
+fn blocks<'a>(pcb: &'a str, kind: &str) -> Vec<&'a str> {
+    let head = format!("({kind}");
+    pcb.match_indices(&head).filter(|(i, _)| pcb[i + head.len()..].starts_with(char::is_whitespace)).map(|(i, _)| {
+        let mut depth = 0;
+        let end = pcb[i..].char_indices().find(|(_, c)| { depth += match c { '(' => 1, ')' => -1, _ => 0 }; depth == 0 });
+        &pcb[i..i + end.expect("unbalanced board file").0]
+    }).collect()
+}
+fn field(block: &str, name: &str) -> Vec<String> {
+    let head = format!("({name} ");
+    block.find(&head).map_or(vec![], |i| tokens(block[i + head.len()..].split(')').next().unwrap_or("")))
+}
+
+fn routed(pcb: &str) -> (Vec<Via>, Vec<Seg>) {
+    let names: BTreeMap<String, String> = blocks(pcb, "net").iter().map(|b| tokens(b)).filter(|t| t.len() == 3).map(|t| (t[1].clone(), t[2].clone())).collect();
+    let net = |b: &str| field(b, "net").last().map(|n| names.get(n).unwrap_or(n).clone()).unwrap_or_default();
+    let n = |b: &str, f: &str| nums(&field(b, f)).unwrap_or_default();
+    let vias = blocks(pcb, "via").iter().map(|b| Via { x: n(b, "at")[0], y: n(b, "at")[1], size: n(b, "size")[0], drill: n(b, "drill")[0], net: net(b) }).collect();
+    let segs = blocks(pcb, "segment").iter().map(|b| {
+        let (s, e) = (n(b, "start"), n(b, "end"));
+        Seg { a: [s[0], s[1], e[0], e[1]], width: n(b, "width")[0], layer: field(b, "layer")[0].clone(), net: net(b) }
+    }).collect();
+    (vias, segs)
+}
+
+fn off_line(x: f64, y: f64, a: &[f64; 4]) -> f64 {
+    let (dx, dy) = (a[2] - a[0], a[3] - a[1]);
+    let l = dx * dx + dy * dy;
+    let t = if l == 0.0 { 0.0 } else { (((x - a[0]) * dx + (y - a[1]) * dy) / l).clamp(0.0, 1.0) };
+    (x - a[0] - t * dx).hypot(y - a[1] - t * dy)
+}
+
+/// One line per problem, vias grouped by net.
+fn missing(loon: &str, pcb: &str) -> Vec<String> {
+    let ((dv, ds), (rv, rs)) = (declared(loon), routed(pcb));
+    let mut by_net = BTreeMap::<&str, (usize, usize)>::new();
+    for d in &dv {
+        let kept = rv.iter().any(|r| r.net == d.net && (r.x - d.x).hypot(r.y - d.y) < TOL && r.size >= d.size - TOL && r.drill >= d.drill - TOL);
+        let c = by_net.entry(&d.net).or_default();
+        c.0 += kept as usize;
+        c.1 += 1;
+    }
+    let vias = by_net.iter().filter(|(_, c)| c.0 < c.1).map(|(n, c)| format!("{n}: {} of {} hand-laid vias left", c.0, c.1));
+    let gone = |d: &&Seg| !(0..=50).all(|i| {
+        let t = i as f64 / 50.0;
+        let (x, y) = (d.a[0] + t * (d.a[2] - d.a[0]), d.a[1] + t * (d.a[3] - d.a[1]));
+        rs.iter().any(|r| r.net == d.net && r.layer == d.layer && r.width >= d.width - 0.001 && off_line(x, y, &r.a) < TOL)
+    });
+    vias.chain(ds.iter().filter(gone).map(|d| format!("{}: hand-laid trace {:?} on {} missing, shortened or thinner", d.net, d.a, d.layer))).collect()
+}
+
+fn main() {
+    let a: Vec<String> = env::args().collect();
+    if a.len() != 3 { eprintln!("usage: hand_copper board.loon board.kicad_pcb"); exit(2) }
+    let read = |p: &String| fs::read_to_string(p).unwrap_or_else(|e| { eprintln!("{p}: {e}"); exit(2) });
+    let (loon, pcb) = (read(&a[1]), read(&a[2]));
+    let (v, s) = declared(&loon);
+    let bad = missing(&loon, &pcb);
+    bad.iter().for_each(|b| println!("FAIL {b}"));
+    println!("hand-laid copper: {} vias, {} traces declared, {} problems", v.len(), s.len(), bad.len());
+    exit(!bad.is_empty() as i32)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const LOON: &str = "[EcadVia 1.0 2.0 0.40 0.20 \"M\"]\n; [EcadVia 9 9 1 1 \"M\"]\n[EcadTrace 0.0 0.0 4.0 0.0 0.20 \"F.Cu\" \"S\"]";
+    const NETS: &str = "(net 1 \"M\") (net 2 \"S\")";
+    fn via(x: f64, net: u8) -> String { format!("(via (at {x} 2) (size 0.4) (drill 0.2) (layers \"F.Cu\" \"B.Cu\") (net {net}))") }
+    fn seg(a: f64, b: f64, w: f64, l: &str) -> String { format!("(segment (start {a} 0) (end {b} 0) (width {w}) (layer \"{l}\") (net 2))") }
+    fn count(body: String) -> usize { missing(LOON, &format!("(kicad_pcb {NETS} {body})")).len() }
+
+    #[test]
+    fn whole_board_passes() { assert_eq!(count(via(1.0, 1) + &seg(0.0, 4.0, 0.2, "F.Cu")), 0) }
+    #[test]
+    fn trace_in_two_pieces_passes() { assert_eq!(count(via(1.0, 1) + &seg(4.0, 1.5, 0.2, "F.Cu") + &seg(0.0, 1.5, 0.25, "F.Cu")), 0) }
+    #[test]
+    fn missing_moved_or_wrong_net_via_fails() {
+        for v in [String::new(), via(1.1, 1), via(1.0, 2)] { assert_eq!(count(v + &seg(0.0, 4.0, 0.2, "F.Cu")), 1) }
+    }
+    #[test]
+    fn missing_short_thin_or_wrong_layer_trace_fails() {
+        for s in [String::new(), seg(0.0, 3.0, 0.2, "F.Cu"), seg(0.0, 4.0, 0.09, "F.Cu"), seg(0.0, 4.0, 0.2, "B.Cu")] { assert_eq!(count(via(1.0, 1) + &s), 1) }
+    }
+    #[test]
+    fn net_written_by_name_works() {
+        let b = "(kicad_pcb (via (at 1 2) (size 0.4) (drill 0.2) (net \"M\")) (segment (start 0 0) (end 4 0) (width 0.2) (layer \"F.Cu\") (net \"S\")))";
+        assert!(missing(LOON, b).is_empty());
+    }
+}
