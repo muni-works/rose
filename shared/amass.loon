@@ -1,0 +1,78 @@
+; amass -- which contact is which on the Amass power connectors we use.
+; Import this file. Don't type pin numbers for these parts. See LOON.md, "Bought parts".
+;
+; WHY      KiCad's Amass footprints use pad 1 for -. Our boards put + on pin 1, so nerv A2/A3 and limb-controller
+;          got reversed battery inputs. Here contacts have names: "+" "-" "CAN_H" "CAN_L". Never numbers.
+;
+; IMPORT   [use shared.amass [xt30pw22 contacts-22]]   with VCAD_LOON_PATH set to the repo root.
+;
+; FRAME    mm, on the board, seen from the side the connector sits on. x is right, y is DOWN, as in KiCad.
+;          The + contact is at 0 0. A right-angle part's mating face points up the page (-y).
+;          If the connector goes on the back, let the tool flip the whole footprint. Don't mirror it by hand:
+;          torc A25 to A27 have mirrored lands that no real part fits.
+;
+; CAN      RobStride's order is our standard (RS02 manual 260713, picture on p.11, table on p.12). Look into a MALE's mouth
+;          with + on the left. Then CAN_L is the upper signal contact and CAN_H the lower one. On the XT30(2+2) the lower
+;          side is the side with the key notch. On a board, that puts CAN_H nearer the board on right-angle parts.
+;          The XT90(2+2) has no order from anyone: using the same rule there is our proposal, and hart has to agree.
+;
+; SOURCE   Amass product sheets and photos from LCSC, by part number, read 2026-12-22.
+;            XT30PW(2+2)-M.G.B  C19268030  sheet p.3, photos    XT30(2+2)PB-M.G.B  C19268029  sheet p.3 "Top View"
+;            XT90PW(2+2)-M.G.Y  C3040694   sheet p.3, photos    XT60PW-M           C98732     sheet p.2, photo
+;            XT30PW-M           C431092    sheet p.3            KiCad 10.0.9 Connector_AMASS: XT30PW-M, XT60PW-M, XT90PW-M
+;          How + was read: moulded marks on XT90PW(2+2) and XT60PW; the bevelled end is - on the XT30s.
+;
+; CHECKED  Read by the loon-sot worker, 2026-12-22. nerv separately read the XT90PW(2+2) sheet and agrees on + and -.
+;          NOBODY HAS PUT A METER ON A REAL PART. Do that, on a mated pair, before ordering a board or building a cable.
+
+; ------------------------------------------------------------------ contacts --
+; each contact is #[name x y hole-diameter]. Holes are the sheet's recommended size.
+; 0.60 mm square signal tails have no hole size in the sheets: 1.0 is our choice.
+
+; XT30(2+2) right angle. Signals on the left, + on the right.
+[pub let xt30pw22 #[
+  #["+"      0.0   0.0  1.9]
+  #["-"     -5.0   0.0  1.9]
+  #["CAN_L" -8.85 -1.23 1.0]     ; nearer the power row: the contact farther from the board
+  #["CAN_H" -8.85 -3.23 1.0]]]   ; nearer the mating face: the contact next to the board, key side
+
+; XT30(2+2) upright. Signals on the right, key notch at the bottom of the page.
+[pub let xt30pb22 #[
+  #["+"      0.0   0.0  1.8]
+  #["-"      5.0   0.0  1.8]
+  #["CAN_L"  8.85 -1.0  1.0]
+  #["CAN_H"  8.85  1.0  1.0]]]   ; key side
+
+; XT90(2+2) right angle. + on the right, signals between + and -.
+[pub let xt90pw22 #[
+  #["+"      0.0   0.0  3.8]
+  #["-"    -10.9   0.0  3.8]
+  #["CAN_L" -5.45 -0.65 1.8]     ; PROPOSED, see CAN above
+  #["CAN_H" -5.45 -4.55 1.8]]]   ; PROPOSED. 4.55, not the 4.65 on nerv A2 and A3
+
+; Two-contact parts, right angle. The XT30 has + on the LEFT, the XT60 on the RIGHT. That is not a typo.
+[pub let xt30pw #[
+  #["+"      0.0   0.0  1.9]
+  #["-"      5.0   0.0  1.9]]]
+[pub let xt60pw #[
+  #["+"      0.0   0.0  2.9]
+  #["-"     -7.2   0.0  2.9]]]
+
+; ------------------------------------------------------------------ wiring ----
+; Nets by function, for a symbol and footprint whose pins and pads carry the names above.
+; Order: battery or bus +, return, CAN_H, CAN_L.
+[pub let contacts-22 [fn [plus minus can-h can-l]
+  #["+" plus "-" minus "CAN_H" can-h "CAN_L" can-l]]]
+[pub let contacts-2 [fn [plus minus]
+  #["+" plus "-" minus]]]
+
+; Until a board has those: KiCad's own two-contact footprints (XT30PW-M, XT60PW-M, XT90PW-M) number the pads 1 = -, 2 = +.
+[pub let kicad-contacts-2 [fn [plus minus]
+  #["1" minus "2" plus]]]
+
+; ------------------------------------------------------------------ mates -----
+; Line side, for cables. The female carries the live end; a male on a cable has bare live pins.
+[pub let XT30_22_CABLE_F "XT30(2+2)-F.G.B"]  [pub let XT30_22_CABLE_F_LCSC "C19268028"]
+[pub let XT90_22_CABLE_F "XT90(2+2)-F.G.Y"]  [pub let XT90_22_CABLE_F_LCSC "C3040693"]
+; Current: XT90(2+2) 30 A on 12 AWG, 60 A for 1 min (sheet p.2). hart's pack can deliver more: the lead needs a fuse.
+; AS150U-F (hart's pack side): + is the end whose narrow face has the moulded +. Its four signal positions are NOT known yet.
