@@ -1078,3 +1078,12 @@ Upright 2 to 4 mm of give are enough, lying down no cover does it.
 **Closer than 27 mm to the nod axis (bars, stem): idea, not drawn.** A smooth round shield about r 30 round the nod axis, fixed to the stem. The head's floor glides past it with a gap of about 1 mm that never closes, so a finger outside is pushed along but not squeezed. Room by boxes: about 3 mm to the second board, 1 to the SSD. Outside r 30 the soft cover does the rest. The wedge at the stem below the shield stays for the cover.
 
 **Weights, where they come from:** shell 183 and base 23 g from the files' volume (solid). Nod motor 243 from sellers' sheets, does not nod. Tray 120 and gas way 80 from area by hand. Cell about 40 from hart. Everything else guessed: frame 76, head board 66, cameras 40, wires 35, module 35, screws and foam 33, speaker 30, fan and holder 30, heatsink 25, wall 20. Nothing weighed.
+
+**No finger closer than 27 mm to the nod axis, anywhere (coordinator, 22 December). Proposal, by hand, nothing drawn, 55 mm neck, 30 down and 16 back:**
+
+- **The nod axis is a line across the head,** and the underside is only 17 mm below it. So a strip about 42 wide front to back (21 each way) is too close across the head's whole width, outside the cover too.
+- **1. Barrel, part of the head:** the floor bulges down to a round r 27 to 28.5 about the nod axis there, about 11 mm below today's underside, over the whole width. It turns about its own middle, so it comes no nearer to anything. Nobody gets closer than 27. About 43 mm to the chest's skin.
+- **2. Shield, part of the stem:** r 29 to 30.5, about 30 wide, over the slot the stem needs in the barrel. To keep the slot shut and its own ends always inside the head it reaches about 72 degrees to the front and 86 to the back from the stem.
+- **Room:** 2.5 mm to the second board, 1.5 to the head board. **The SSD is in the way by about 3.5 mm** (it starts 27 from the axis, z 46), it has to go up about 12 mm or aside. **The "1 mm to the SSD" noted earlier was wrong.**
+- **3. Soft cover** round both, for everything outside 27.
+- Open: strength of the shield against a push, gaps under about 1 mm so nothing thin gets in, dirt, noise, look of the bulge at the sides, the ring and the bars behind it.
