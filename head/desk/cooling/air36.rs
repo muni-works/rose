@@ -1,0 +1,9 @@
+// air hole area left in the one-piece mini base for a neck hole of radius r. Same pattern as ventpic: 3.5 mm holes, 4.6 apart, 3.8 from the edge, 4 from the neck hole. usage: air36 rings.loon
+fn main(){let s=std::fs::read_to_string(std::env::args().nth(1).unwrap()).unwrap();let w:Vec<(f64,Vec<f64>)>=s.split("\n  #[").skip(1).map(|s|(s.split_whitespace().next().unwrap().parse().unwrap(),s.split("#[").nth(1).unwrap().split(']').next().unwrap().split_whitespace().map(|v|v.parse().unwrap()).collect())).collect();let k=(0..w.len()-1).find(|&k|w[k].0<=33.01&&w[k+1].0>33.01).unwrap();let f=(33.01-w[k].0)/(w[k+1].0-w[k].0);let v:Vec<f64>=(0..192).map(|i|w[k].1[i]*(1.-f)+w[k+1].1[i]*f).collect();
+let q:Vec<[f64;2]>=v.chunks(2).map(|p|[-14.+0.96*(p[0]+14.),0.955*p[1]]).collect();let n=q.len();
+let ins=|x:f64,y:f64|{let mut c=false;let mut j=n-1;for i in 0..n{let(a,b)=(q[i],q[j]);if (a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]{c=!c}j=i}c};
+let ed=|x:f64,y:f64|(0..n).map(|i|{let(a,b)=(q[i],q[(i+1)%n]);let d=[b[0]-a[0],b[1]-a[1]];let t=(((x-a[0])*d[0]+(y-a[1])*d[1])/(d[0]*d[0]+d[1]*d[1])).clamp(0.,1.);(x-a[0]-t*d[0]).hypot(y-a[1]-t*d[1])}).fold(9e9,f64::min);
+for ribs in [false,true]{for rn in [31.5f64,33.8,36.]{let(mut a,mut side)=(0,0);for j in -20..=20i32{for i in -20..=20i32{let(x,y)=(i as f64*4.6+if j.rem_euclid(2)==1{2.3}else{0.},j as f64*4.6*0.8660254);if !ins(x,y)||ed(x,y)<3.8||(x-4.).hypot(y)<rn+4.{continue}
+ if [(-42.4,31.),(28.7,29.5)].iter().any(|b|(x-b.0).hypot(y.abs()-b.1)<4.5+1.75+0.8){continue}
+ if ribs&&((x> -59.&&x< -27.5&&[-12.,0.,12.].iter().any(|r:&f64|(y-r).abs()<3.25))||(x> -39.&&x<26.&&(y.abs()-35.).abs()<3.25)){continue}
+ a+=1;if x> -27.{side+=1}}}println!("ribs kept clear {ribs}, neck hole r {rn}: {a} holes, {:.0} mm2, of these {side} beside the neck",a as f64*9.62)}}}

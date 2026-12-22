@@ -1,0 +1,7 @@
+// what a neck hole of radius r leaves of the mini's rim and side strips. usage: r36 rings.loon
+fn main(){let r=std::fs::read_to_string(std::env::args().nth(1).unwrap()).unwrap();let r:Vec<(f64,Vec<f64>)>=r.split("\n  #[").skip(1).map(|s|(s.split_whitespace().next().unwrap().parse().unwrap(),s.split("#[").nth(1).unwrap().split(']').next().unwrap().split_whitespace().map(|v|v.parse().unwrap()).collect())).collect();
+for z in [33.01f64,34.5,36.,40.]{let k=(0..r.len()-1).find(|&k|r[k].0<=z&&r[k+1].0>z).unwrap();let f=(z-r[k].0)/(r[k+1].0-r[k].0);let m:Vec<[f64;2]>=(0..96).map(|i|std::array::from_fn(|q|r[k].1[2*i+q]*(1.-f)+r[k+1].1[2*i+q]*f)).collect();
+ // distance from the yaw axis to the outside and to the lining along each direction
+ let ray=|t:f64,li:bool|{let(dx,dy)=(t.cos(),t.sin());let mut b=1e9f64;for i in 0..96{let g=|p:[f64;2]|if li{[-14.+0.96*(p[0]+14.),0.955*p[1]]}else{p};let(a,c)=(g(m[i]),g(m[(i+1)%96]));let(ax,ay,ex,ey)=(a[0]-4.,a[1],c[0]-a[0],c[1]-a[1]);let d=dx*ey-dy*ex;if d.abs()<1e-9{continue}let s=(ax*ey-ay*ex)/d;let u=(ax*dy-ay*dx)/d;if s>0.&&(0.0..=1.).contains(&u){b=b.min(s)}}b};
+ print!("z {z}: angle from the face, outside radius / lining radius:");for a in [0.,15.,30.,45.,60.,75.,90.,105.]{let t=(a as f64).to_radians();print!("  {a}: {:.1}/{:.1}",ray(t,false),ray(t,true))}println!()}
+ for (n,x,y) in [("front base screw",28.7f64,29.5f64),("rear screw",-42.4,31.)]{let d=(x-4.).hypot(y);println!("{n}: {d:.1} from the yaw axis; post r 4.5 starts at {:.1}, head pocket r 3.2 at {:.1}",d-4.5,d-3.2)}}

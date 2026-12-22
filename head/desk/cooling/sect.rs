@@ -1,0 +1,8 @@
+// solid along rays from the yaw axis (x 4, y 0) in an exported part, at given heights. usage: sect part.stl z,z,.. angle,angle,..
+use std::convert::TryInto;
+fn main(){let a:Vec<String>=std::env::args().collect();let b=std::fs::read(&a[1]).unwrap();let n=(b.len()-84)/50;let f=|o:usize|f32::from_le_bytes(b[o..o+4].try_into().unwrap()) as f64;
+let l=|s:&str|s.split(',').map(|t|t.parse::<f64>().unwrap()).collect::<Vec<_>>();
+for z in l(&a[2]){let z=z+0.0137;let mut seg:Vec<[f64;4]>=vec![];for i in 0..n{let t:Vec<[f64;3]>=(0..3).map(|v|std::array::from_fn(|k|f(84+i*50+12+v*12+k*4))).collect();let mut p=vec![];for e in 0..3{let(u,w)=(t[e],t[(e+1)%3]);if (u[2]>z)!=(w[2]>z){let s=(z-u[2])/(w[2]-u[2]);p.push([u[0]+s*(w[0]-u[0]),u[1]+s*(w[1]-u[1])])}}if p.len()==2{seg.push([p[0][0]-4.,p[0][1],p[1][0]-4.,p[1][1]])}}
+ let near=seg.iter().map(|s|{let(ex,ey)=(s[2]-s[0],s[3]-s[1]);let t=(-(s[0]*ex+s[1]*ey)/(ex*ex+ey*ey).max(1e-12)).clamp(0.,1.);((s[0]+t*ex).hypot(s[1]+t*ey),s[0]+t*ex+4.,s[1]+t*ey)}).fold((9e9,0.,0.),|m,v|if v.0<m.0{v}else{m});
+ println!("z {:.1}: nearest material {:.2} from the axis at ({:.1},{:.1})",z,near.0,near.1,near.2);
+ for g in l(&a[3]){let t=(g+0.013).to_radians();let(dx,dy)=(t.cos(),t.sin());let mut h:Vec<f64>=vec![];for s in &seg{let(ex,ey)=(s[2]-s[0],s[3]-s[1]);let d=dx*ey-dy*ex;if d.abs()<1e-12{continue}let r=(s[0]*ey-s[1]*ex)/d;let u=(s[0]*dy-s[1]*dx)/d;if r>0.&&(0.0..1.).contains(&u){h.push(r)}}h.sort_by(|a,b|a.partial_cmp(b).unwrap());h.dedup_by(|a,b|(*a-*b).abs()<0.005);println!("   {g:>5}: {}",h.chunks(2).map(|c|if c.len()==2{format!("{:.1}-{:.1}",c[0],c[1])}else{format!("{:.1}?",c[0])}).collect::<Vec<_>>().join("  "))}}}
