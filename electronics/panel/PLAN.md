@@ -276,7 +276,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 
 **It needs nerv's next board.** On today's nerv wire 6 carries something else and stays unconnected here. **So: no cell in a head on a robot with today's nerv** (decided by the coordinator, 2026-12-22).
 
-**Circuit, 20 small parts,** after audit's reading of 2026-12-22. All of it runs on the panel's 5 V, so it works with the 3.3 V gone:
+**Circuit, 20 small parts. Audit has passed it on paper (`f5b9a7c1`), it may be drawn.** Not drawn yet. All of it runs on the panel's 5 V, so it works with the 3.3 V gone:
 
 | Part | Count |
 |---|---:|
@@ -284,7 +284,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | Reset chip TLV809K33 and its capacitor: "no gas" at power-up | 2 |
 | Double transistor at the set input: one half for nerv's program, one for the wire | 1 |
 | Gate of the program's half: series resistor, capacitor against short pulses, resistor to ground (chip reset or dead = not set) | 3 |
-| Pull-up at the set input | 1 |
+| Pull-up at the set input, 4.7k at most | 1 |
 | Double transistor: pulls the enable of both fan limiters down, beside nerv's own two | 1 |
 | Wire 6: 20k pull-up to 5 V, filter 120k and 0.47 uF, comparator TLV1701 with its capacitor, two resistors for its limit, pull-up at its output | 8 |
 | Divider to the measuring chip, 100k and 100k | 2 |
@@ -319,16 +319,19 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 - **A dip in the 5 V doesn't clear the latch** as long as they stay above 3 V: the reset chip's limit is 2.87 to 2.99 V. Deeper: see the table above.
 - **A dip doesn't look like gas either.** The filter's capacitor goes to ground, and the limit moves with the 5 V. Calculated for dips of 1 ms to 1 s and worst parts, the input stays above the limit by at least 0.39 V at 4 V, 0.07 V at 3 V and 0.03 V at 2.87 V. That's thin at the bottom; multisim or the bench has to confirm it.
 - **Gas still there when the reset ends sets the latch.** A short pulse during the reset is lost; nerv repeats after 0.5 s.
-- **No extra hysteresis:** the latch remembers the first low, so chatter can only set it, never clear it. *For audit to judge.*
+- **No extra hysteresis:** the latch remembers the first low, so chatter can only set it, never clear it. Audit agrees.
 - **A dead comparator that lets go of its output looks like gas:** blowers off, visible.
 - **With today's nerv** the wire's eight parts stay off, pin 6 stays unconnected and the comparator's transistor is held off. The next nerv has two pins with fixed levels that tell the program which board it is: today's board, no check of the wire; unknown board, no arming.
 
 **Edges at the flip-flop:** TI allows 5 ns per volt at 5 V.
 - Clear: the reset chip drives it hard both ways. That's why it isn't an open-drain type.
 - Set, falling: through the transistor, fast. The comparator alone would be too slow, about 50 ns per volt.
-- **Set, rising again, is slower than allowed,** through the pull-up. At that moment the latch is set already, so a slip could only set it again. *For audit to judge.*
+- **Set, rising again, is slower than allowed,** through the pull-up. At that moment the latch is set already, so a slip could only set it again. Audit agrees, with a pull-up of 4.7k or less and a short trace.
 
-**Voltage:** in lasting use the 5 V are at most 5.25 V, the flip-flop's limit is 5.5. In a fault up to 6.2 V for a while, its absolute limit and the reset chip's are 6.5. That's only 0.3 V to spare, and above the reset chip's 6 V for normal use. The comparator takes 36 V.
+**Voltage:** in lasting use the 5 V are at most 5.25 V, the flip-flop's limit is 5.5. In a fault up to 6.2 V, its absolute limit and the reset chip's are 6.5. That's only 0.3 V to spare, and above the reset chip's 6 V for normal use. The comparator takes 36 V.
+- **There's no time limit on that by itself.** The supply's 5 V chip only starts holding back somewhere between 5.25 and 6.2 V, and below that it passes everything on without getting hot. A module that gives 6 V would do so until the pack is off.
+- **nerv can see it, without a part:** the gas wire's reading follows the 5 V. **Above 0.92 V and below 2 V means "5 V too high",** that's about 5.6 to 5.8 V. *Proposed to nerv:* sit, report, no new start. A person then switches the pack off. Audit accepts the 6.2 V only for a short time, so it has to judge whether that's short enough.
+- Only robots with the gas circuit have that reading. Without it these chips aren't fitted either, but the blowers (5.5 V at most) would still see it unnoticed.
 
 **Reading the latch back doesn't show a dead double transistor at the two enables.** Only the service check does, because a person looks at the blowers there.
 
