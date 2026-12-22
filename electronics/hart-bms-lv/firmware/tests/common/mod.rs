@@ -50,6 +50,10 @@ pub struct Sim {
     /// The chip ignores the command to let go of a trip.
     pub keeps_trip: bool,
     pub afe_dead: bool,
+    /// The chip still answers but has stopped measuring.
+    pub scan_stuck: bool,
+    /// `Alarm Status`, only its FULLSCAN bit.
+    alarm: u16,
     /// Reads of the pack chip that fail before one works again.
     pub afe_fail_reads: usize,
     cfg_mode: bool,
@@ -87,6 +91,7 @@ fn afe_defaults() -> HashMap<u16, u8> {
     b(&mut r, 0x929D, &[60, 2, 55]); // OTD
     b(&mut r, 0x92A9, &[0, 2, 5]); // UTD
     b(&mut r, HWD_DELAY, &[60, 0]);
+    b(&mut r, 0x926D, &[0x00, 0xF8]); // Default Alarm Mask
     b(&mut r, 0x925F, &[0x02, 0x00]); // Protection Configuration
     b(&mut r, 0x9275, &[50, 74, 0]); // CUV
     b(&mut r, 0x927B, &[2]);
@@ -125,6 +130,8 @@ impl Sim {
             trip_held: false,
             keeps_trip: false,
             afe_dead: false,
+            scan_stuck: false,
+            alarm: 0,
             afe_fail_reads: 0,
             cfg_mode: false,
             sel: 0,
@@ -199,6 +206,13 @@ impl Sim {
         *w = if addr & 1 == 0 { *w & 0xFF00 | b as u16 } else { *w & 0x00FF | (b as u16) << 8 };
     }
 
+    /// A full round of measurements is three loops of 63 ms, and is reported only if the alarm mask asks for it.
+    fn scan(&mut self, now_ms: u32) {
+        if now_ms % 189 == 0 && !self.scan_stuck {
+            self.alarm |= self.dm16(0x926D) & 0x80;
+        }
+    }
+
     fn cov_fault(&self) -> bool {
         let mv = self.dm8(COV_THRESHOLD) as u32 * 506 / 10;
         self.dm8(ENABLED_A) & 0x08 != 0 && self.cells.iter().any(|&c| c as u32 > mv)
@@ -238,6 +252,7 @@ impl Sim {
                 self.sel = u16::from_le_bytes([d[0], d[1]]);
                 self.buf = d[2..].to_vec();
             }
+            (0x62, 2) => self.alarm &= !u16::from_le_bytes([d[0], d[1]]),
             (0x60, 2) => {
                 let sum = self.sel.to_le_bytes().iter().chain(&self.buf).fold(0u8, |a, x| a.wrapping_add(*x));
                 assert_eq!(d[0], !sum, "data memory checksum");
@@ -268,6 +283,7 @@ impl Sim {
             0x78 => v(if self.ram.get(&0x9301) == Some(&0x07) { self.leg_dk[0] } else { 0 }),
             0x7A => v(if self.ram.get(&0x9302) == Some(&0x07) { self.leg_dk[1] } else { 0 }),
             0x68 => v(self.die_dk),
+            0x62 => v(self.alarm),
             0x03 => vec![self.safety_a | if self.cov_fault() { 0x08 } else { 0 }],
             0x05 => vec![self.safety_b],
             0x07 => vec![self.safety_c],
@@ -462,6 +478,7 @@ impl Rig {
         let mut peak = self.sim.charge_ma();
         for _ in 0..ms {
             self.now += 1;
+            self.sim.scan(self.now);
             let _ = self.fw.tick_1ms(self.now, &mut self.sim, &mut self.flash, &mut self.io);
             peak = peak.max(self.sim.charge_ma());
         }

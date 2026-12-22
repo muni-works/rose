@@ -28,6 +28,7 @@ pub mod cmd {
     pub const SUBCMD_LOW: u8 = 0x3E;
     pub const TRANSFER_BUF: u8 = 0x40;
     pub const TRANSFER_CKSUM: u8 = 0x60;
+    pub const ALARM_STATUS: u8 = 0x62;
     pub const INT_TEMP: u8 = 0x68;
     pub const TS1_TEMP: u8 = 0x70;
     pub const TS3_TEMP: u8 = 0x74;
@@ -57,7 +58,7 @@ type Setting = (u16, u16, usize);
 /// Every BQ76952 setting this firmware relies on (addresses: SLUUBY2B Table 13-37).
 /// Discharge levels are for the 2 mOhm shunt and the head pack; the parked 2S pack's still need their own review.
 /// A trip latches: SCD clears itself after 5 s and OCD after 3 s, but their latches (SCDL, OCDL) hold the FETs off.
-const fn settings(p: &PackProfile) -> [Setting; 58] {
+const fn settings(p: &PackProfile) -> [Setting; 59] {
     // The chip is left calibrated for 1 mOhm, so it reads twice the real current.
     let ocd3 = if p.max_discharge_ma > 16_384 { -32_768 } else { -2 * p.max_discharge_ma };
     [
@@ -130,6 +131,7 @@ const fn settings(p: &PackProfile) -> [Setting; 58] {
         (0x92A5, 80, 1),                // OTINT recovery
         (0x92AF, 3, 1),                 // time below a recovery level before a trip clears, s
         (0x92B2, 5, 2),                 // host watchdog, s
+        (0x926D, 0xF880, 2),            // factory alarms, and FULLSCAN: see `new_scan`
     ]
 }
 
@@ -329,6 +331,18 @@ impl Bq76952 {
     pub fn enter_ship_mode<B: I2cBus>(&self, bus: &mut B) -> Result<(), BusError> {
         self.send_subcmd(bus, subcmd::SHUTDOWN)?;
         self.send_subcmd(bus, subcmd::SHUTDOWN)
+    }
+
+    /// Whether the chip has measured all voltages and temperatures anew since this last said yes. It answers reads
+    /// from its registers, so one that has stopped measuring would otherwise look healthy.
+    pub fn new_scan<B: I2cBus>(&self, bus: &mut B) -> Result<bool, BusError> {
+        const FULLSCAN: u16 = 1 << 7;
+        if self.read_u16(bus, cmd::ALARM_STATUS)? & FULLSCAN == 0 {
+            return Ok(false);
+        }
+        // Writing a 1 clears that bit and leaves the others.
+        self.write_reg_crc(bus, cmd::ALARM_STATUS, &FULLSCAN.to_le_bytes())?;
+        Ok(true)
     }
 
     /// Poll active cell voltages, CC2 pack current, TS1/TS3 NTC temperatures, and Safety Status A/B/C.
