@@ -226,6 +226,11 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
   - **`Q15`'s test when 48 V comes back while the head runs on the pack:** the exception needs one of these.
     - Preferred: test it on every return before the switch closes, or while running.
     - Otherwise the 48 V switch stays open until the next head start once the last test is older than 24 hours (a working number, not calculated). The head says why it stays on its pack, and walking stays blocked.
+  - **multisim's runs (rose `8d05258`, 2026-12-22), `Q1` and `Q15` both shorted while running, worst corners:**
+    - At nogn's contact 18.98 V, over 15 V for 3.8 ms: inside the limits. That needs 0.5 µH left in nogn's `L1` at 100 A; with 0.3 µH it's 19.23 V.
+    - **At our own output with our FETs off: 20.9 V,** from the lead's inductance. Our parts there allow it: `C17` 25 V, the charger's pins and `Q13`/`Q14` 30 V, `Q2` and `Q11` 40 V, and `D1` starts to clamp at 16.7 to 18.5 V. The Coordinator's 19 V doesn't say where it applies, so this is for the Coordinator to decide.
+    - **With our FETs on: up to 99 A into the pack for about 16 µs.** No damage expected. That's 1.6 mC. The AFE's sense pins see 0.20 V on the 2 mΩ shunt, 0.3 V allowed. Nothing trips: the short trip only looks at discharge, and the charge trip (5 A) waits 0.1 s. Not compared with `F1`'s sheet yet: about 0.16 A²s.
+    - 48 V back onto the same fault: 13.99 V, 0.9 A, off again within 11 ms, in all 99 runs.
   - **If a run breaks one condition, the exception falls:** 1 ms stays, and nogn brings the Coordinator the smallest part that does it.
   - **Why the exception is harmless here:** the 1 ms limit is there because a supply that keeps feeding overheats `D1`. nogn's case (`Q1` and `Q15` both shorted) peaks at 18.5 V and stays above 15 V for 1.4 ms at a 0.3 W load (multisim). That is well under 1 mJ per 10 µF; `D1` takes about 0.6 J in 1 ms. `C17` (25 V), the charger's pins and `Q14` (30 V) allow the voltage. With our FETs off, `Q1` keeps it from the cells; with them on, the contact is above 15 V for 9 µs.
 - The pack doesn't send data yet, so none of this is tested.

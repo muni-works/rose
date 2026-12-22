@@ -10,11 +10,12 @@
 > - The chemical fuse `F5` is wired wrong. On the SFH-1212A the fuse runs between terminals 2 and 4 (the long sides) and the heater ends at terminal 3 (a short side). Our footprint puts pack current through the short sides, so through the heater, and ties both fuse ends to the heater driver.
 > - The firmware is a library; no program for the board exists. It sets and reads back cell overvoltage and undervoltage, overcurrent, short circuit, charge and discharge temperature and the host watchdog, and keeps the FETs off if a setting doesn't hold. **Overcurrent, undervoltage, discharge temperature and the short-circuit level have only been tested against a simulated chip: don't order until they pass on hardware.** The `CFETOFF`/`DFETOFF` pins and the AFE's fuse output are still unused.
 > - Charging stays off (head): the backup overvoltage chip blows the pack fuse for good. The rules that keep a cell away from it are in the firmware library (`firmware/tests/charge_safety.rs`) and pass against a simulated chip only. They have to pass on a real pack first. The charge line also needs its pack-end fuse (working choice Littelfuse 08853.15DR, not in the loon yet).
+> - **The Gerbers are wrong in themselves (2026-12-22), folder and zip alike. Don't order from them even once this hold is lifted.** `fab_export` drops the shapes of free-form pads, so the drain leads of `Q1`–`Q6` and `Q8` are mostly under solder mask, and it flips back-side pads twice, so `J5`'s two pads are swapped. The tool now refuses to run. New files come from the board with KiCad 10.0.9.
 > - The Gerber zip carries the shorts: all 322 front pads in its `F.Cu` match the board file. The placement is the same in `hart_bms_lv.loon`, so exporting again won't fix it.
 >
 > Lift this only when the placement and power copper, `F5` and the firmware's protection setup are fixed, the charging rules have passed on a real pack, the pack-end charge fuse is in, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
 
-Generated directly from `hart_bms_lv.kicad_pcb` via pure-Rust `fab_export` (RS-274X Gerbers, Excellon 2 drill, variant BOM/CPL).
+Generated from `hart_bms_lv.kicad_pcb` with our own `fab_export`, which is faulty and out of use (see above) (RS-274X Gerbers, Excellon 2 drill, variant BOM/CPL).
 
 ## Board & JLCPCB stackup settings
 - **Dimensions:** `66.0 x 20.0 mm` (single PCB or 5-up V-score/mouse-bite panel)

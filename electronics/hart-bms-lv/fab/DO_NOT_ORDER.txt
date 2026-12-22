@@ -24,6 +24,11 @@ A SHORT ON THE OUTPUT DESTROYS THE DISCHARGE FET (simulated: about 230 A or more
 below their limits. The fix is in
 the loon only, not on this board, and has only been simulated.
 
+THE GERBERS THEMSELVES ARE WRONG, folder and zip alike. NEVER ORDER FROM THEM,
+not even once this hold is lifted. Our own tool fab_export made them. Most of the
+drain leads of Q1-Q6 and Q8 are covered by solder mask, and J5's two pads (back)
+are swapped, 1.27 mm out. Make new files from the board with KiCad 10.0.9.
+
 Q7 gets too hot charging an empty pack on this board.
 
 Details: electronics/hart-bms-lv/fab/FAB_README.md

@@ -34,7 +34,7 @@ Joint proposal of hart and nerv, version 9 (2026-12-22). **This is the only vali
 | Why not a fuse there | a half-dead chip can draw just under its opening current forever: 6 W with 125 mA. The `ISO1042`'s limit is 1.25 W at 25 °C |
 | Only way back | in the Loon, `CAN_GND` goes only to `U5`, `U6`, their supply capacitors, `C35` and `J6` pin 4 (confirmed by audit in the Loon at `207af9bf`, before `U6` came in; not checked in the layout). The way through the terminator into nerv is covered by nerv's fuses |
 | CAN chip | **`ISO1042` (`U5`): ±70 V per line and between them.** It replaces the `ISOW1044` (±58 and ±45 V), which multisim couldn't confirm |
-| Its supply | `UCC12050` (`U6`), TI, 2.65 mm tall at most: 4.7 to 5.3 V at 55 mA, made for up to 100 mA at 25 °C. The `ISO1042` needs 4.5 to 5.5 V and at most 73 mA while sending. Not checked: how much `U6` still gives at the board's highest temperature |
+| Its supply | `UCC12050` (`U6`), TI, 2.65 mm tall at most: 4.7 to 5.3 V at 55 mA, read off TI's curve about 90 mA at 85 °C and 80 at 125 °C from 5.0 V, but only about 65 mA at 85 °C from 4.5 V. So +5V must not sag. The `ISO1042` needs 4.5 to 5.5 V and at most 73 mA while sending. 5 kVrms isolation, about 3.5 pF across it |
 | Clamp | none, and none gets added. The Loon's comment that there was one is fixed |
 | Terminators `R51`, `R52` | 2512, 1 W, for 0.8 W each for good; were 0402. Nothing sensitive beside them, because at 0.30 to 0.42 A they may burn open |
 | `C35` | 100 V, was 50 V |
@@ -60,7 +60,7 @@ Joint proposal of hart and nerv, version 9 (2026-12-22). **This is the only vali
 Calculated by hand, for both boards. multisim and the bench decide.
 
 - **Ground offset:** 0.2 to 2 V from the drop in the pack leads (30 to 200 A, 5 to 10 mΩ assumed). The chips receive from −12 to +12 V, and the isolated side floats along with the bus.
-- **Switching noise:** about 3.5 pF across `U6`'s isolation (TI) plus `U5`'s, about 1 pF assumed. A 58 V step moves the CAN ground by about 25 mV on the 10 nF.
+- **Switching noise:** about 3.5 pF across `U6`'s isolation (TI) plus 1 pF across `U5`'s (TI). A 58 V step moves the CAN ground by about 25 mV on the 10 nF.
 - **Static:** through the chip into the 10 nF and on to pack minus. About 120 V at 8 kV contact, 225 V at 15 kV through air, 320 to 340 V if the capacitor has lost a third of its value. So 500 V, not 250. The resistors have to stand the same for a moment. The path from the capacitor's plug end to pack minus has to be short and wide.
 - **Supply current** (TI): the `ISO1042` draws 43 mA typical and 73 mA at most while dominant, 3 to 4 mA recessive. Through `U6` at 60 % efficiency that is about 125 mA from +5 V at the peak. With its output shorted `U6` takes 245 mA.
 - **Bus load:** about 78 messages a second as planned, about 4 % of 250 kbit/s (nerv's rate and the 1 s power message are assumed at 20 each). A chip draws the dominant current only for its own bits, so about 50 mA on average.

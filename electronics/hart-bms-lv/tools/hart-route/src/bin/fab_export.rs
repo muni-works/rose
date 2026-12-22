@@ -408,6 +408,12 @@ fn is_non_placed_pad_only(fp: &str) -> bool {
 }
 
 fn main() {
+    // Drops the polygons of custom pads (mask openings of Q1-Q6, Q8 missing) and flips back-side pads twice (J5 swapped).
+    // Found by the vcad router worker, 2026-12-22. Make the files with KiCad 10.0.9 instead.
+    if env::var_os("FAB_EXPORT_KNOWN_FAULTY").is_none() {
+        eprintln!("fab_export is out of use: it draws custom pads and back-side pads wrong. Export from KiCad 10.0.9.");
+        std::process::exit(2);
+    }
     let args: Vec<String> = env::args().collect();
     if args.len() < 3 {
         eprintln!("Usage: fab_export <input.kicad_pcb> <output_dir>");
