@@ -253,6 +253,8 @@ The skin itself is about 3 mm thick, so the plate is already too high from the h
 - **Below:** 11 mm from the plate's underside to the shoulder motors, 17 to the shoulder plates' upper screws. Trays and panel aren't touched.
 - **The posts get 14 mm shorter.** Same sums, three loads: back 279, 312 and 376 MPa instead of 434, 467 and 540, factors 3.2, 2.9 and 2.4. Front 316, 357 and 434 instead of 359, 373 and 418, factors 2.8, 2.5 and 2.1.
 - **gryp takes the larger bearing,** that's why it's 15 and not 14. In a hard fall gryp's flange comes within 1.4 mm of the hole's edge, 1.9 once it's 0.5 smaller. The latch keeps 2.1 to the plate.
+- **Depth with this plate (gryp): 44 mm below the skin's top needed, about 46 there.** The plate's hole sets that limit now, not the shoulder motors. It replaces the 40 mm below the old plate's top.
+- **Foot 75 mm across, hole in the skin 84** (rose): 1.2 mm of air in a hard fall. A foot of 77 leaves only 0.15.
 - **Lip ring, gryp's first idea:** an edge about 3 mm thick stands on the plate, out to about r 48, open for 16 mm under the latch. Rose's wish: screws at r 46 or more and the edge out to r 51, so the threads keep 6 mm to the hole.
 - **Not settled:** gryp's latch now sits above the plate (notch only in the skin, 16 mm wide, out to r 45.5, back right), the lip ring's screws, and the plate's strength with that ring. With another neck than 2a this has to be looked at again.
 
