@@ -7,6 +7,7 @@
 
 **Newer than the sketch (rose):** the neck plate goes 14 mm lower. With the larger bearing its top is 19.5 mm below the skin's top, right under the lip. Lock, lip, skin and shoulder motors keep their places. Depths on this page still count from the old plate, 4.5 mm below the skin's top.
 - The lip becomes a ring of its own that stands on the plate, screwed on from above, with a gap for the latch. Its shape is open.
+- **New depth limit, from the skin's top: about 46 mm, 44 are used.** The plate's hole sets it. The 40 mm below counted from the old plate.
 - The flange swings through the plate's 80 mm hole with 1.4 mm of air, about 1.9 if it gets 0.5 mm smaller.
 - The latch needs a notch only in the skin, not in the plate.
 - The neck's foot stays at 75 mm across. At 77 only 0.15 mm would be left to the skin in a hard fall.
