@@ -90,7 +90,7 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 |---|---|---|
 | **48 V limb lead into the pack** | **fits: the limb ports, `J12` and the RS motors use the same XT30(2+2), and a plain XT30 shares its two power contacts (not tried)** | **yes.** The clamp there (`D1`, SMBJ15A) burns, the 25 V capacitors are overloaded, and with the charge FET on the current goes into the cells |
 | 48 V limb lead into a separate XT30 charge port | fits | **yes.** The charger chip's input is rated 30 V; the clamp there (SMBJ20A) can't hold 48 V and burns |
-| head lead into a charger that has an XT30 | fits | possible: 20 V on the head's supply, whose limit nogn has to give |
+| head lead into a charger that has an XT30 | fits | **yes above 15 V,** the most nogn's supply input takes for long. A 20 V charger destroys it; a 12.6 V one doesn't |
 | charger into the pack's output | fits | **yes from 17 V up,** where `D1` starts to conduct. Below that it goes around the charger chip, and only the AFE's overvoltage cut-off guards the cells |
 
 **So no XT30 of any kind for the head pack, charging included.** The plug has to be keyed, fit none of the robot's 48 V plugs, and carry all of this:
@@ -103,11 +103,18 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 
 | candidate | for | against |
 |---|---|---|
-| **Molex Mini-Fit, 6 contacts, gold high-current terminals** (2 VBAT, 2 GND, 1 charge, 1 data) | one latched plug for everything; Molex's overview gives 100 matings in gold and 10 A at most per contact | its figure for 6 loaded contacts is still to be read. **A PC graphics-card plug is the same family with 6 contacts:** check that its keying doesn't fit |
+| **Molex Ultra-Fit, 6 contacts in two rows, gold** (2 VBAT, 2 GND, 1 charge, 1 data). Cable plug 216945-3006 | latched and keyed; made cable to cable; 12 to 14 A at most per contact; 200 matings for gold terminals (25 for tin). 3.50 mm pitch: PC plugs are 4.20 mm, nogn's 48 V plug 3.00 mm | **still to read:** its figure for 6 loaded contacts, its size (skul has 45 mm long with the wires' bend, 12 mm thick, 18 mm wide), and gold pins for the cable plug |
+| Molex Mini-Fit, 6 contacts (same split) | latched; 8 A brass or 7 A bronze per contact with 4 to 6 loaded on 18 AWG (PS-5556-001); 100 matings with gold high-current terminals | **a PC graphics-card plug is the same family with 6 contacts** |
 | Amass MR30, 3 contacts | 15 A each, 100 matings, V-0 (Amass sheet) | no contact for the data line; no latch |
 | Molex Micro-Fit | small | 30 matings, tin or gold (PS-43650); nogn's 48 V plug is the same family |
 
-Mini-Fit is my choice until its sheets are read. 100 matings is also all that the XT30 family offers, so the lead is a wear part.
+Ultra-Fit is my choice if the three open points check out. It goes in the loon only once nogn and skul agree.
+
+**One of nogn's two plugs missing (checked from the pack's side, 2026-12-22).** nogn proposes a 10-way (VBAT, GND, data) and a 4-way (charge, GND) at its board, both on the lead to the pack.
+- **The charge contact, with charging off:** nothing flows out of the pack. The charger's two upper FETs block it, and its reverse mode is off in hardware (`U5` pin 5 is tied to GND). After a charger is removed, about 20 µF stays charged for a while. **One shorted FET (`Q6`) would put pack voltage on the contact,** limited by the new pack-end fuse.
+- **The pack doesn't notice a missing 10-way.** It charges as soon as the charge line has voltage and the cells are fine, so nogn has to block it.
+- **nogn's interlock must not look at VBAT.** An empty pack switches its output off, so VBAT is missing exactly when it has to be charged, and it could never be charged again. Use the 10-way's spare contact instead: tied to GND on the lead, pulled up on nogn's board, low means plugged in.
+- **A pack in ship mode doesn't answer on the data line,** so with nogn's data rule it needs one press of its button before it charges.
 
 | wire | protected by |
 |---|---|

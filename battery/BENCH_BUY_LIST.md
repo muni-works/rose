@@ -21,6 +21,8 @@ All prices and stock verified 2026-12-20.
 ---
 
 ## Cart 1 — Cells (18650BatteryStore / Aloft Hobbies)
+> **Mini head pack (18650), not ordered:** the cell isn't chosen. 3 each of the Samsung 35E and Molicel P28A are needed for the resistance test in [MINI_HEAD_CELL.md](MINI_HEAD_CELL.md).
+
 Build target for initial bench run: **2x `head` (6 cells) + 2x `mini` (4 cells) + 1x `pro` (12 cells) + 1x `max` (24 cells) + 4 spares = 50 cells**.
 
 | Item | MPN | Qty | Unit USD | Subtotal | Link |
