@@ -1,5 +1,6 @@
 // Worst-case levels of the two stop loops, as nerv sees them.
-//   node --experimental-strip-types levels.ts [5v|3v3]
+//   node --experimental-strip-types levels.ts [5v|3v3] [lowest supply] [highest supply]
+//   5v-r188 and 5v-r90 are the same with R188 shorted or R90 open.
 // Tries every combination of the lowest and highest value of each part. DC only: no timing, no 48 V case.
 // Wires: A = STOP_NC, B = GND, C = STOP2_NC, D = STOP2_RET. A-B is contact 1, C-D is contact 2.
 type Range = [number, number];
@@ -7,7 +8,9 @@ type Values = { r90: number; r174: number; r188: number; gnd: number; box1: numb
 type Case = { name: string; pressed?: boolean; short?: [string, string] };
 
 const sets: Record<string, Values> = {
-  "5v": { r90: 2200, r174: 1500, r188: 560, gnd: 21.5, box1: 60, box2: 150, divider: 115e3, supply: [4.75, 5.25] },
+  "5v": { r90: 2200, r174: 1500, r188: 560, gnd: 21.5, box1: 60, box2: 150, divider: 80e3, supply: [4.75, 5.1] },
+  "5v-r188": { r90: 2200, r174: 1500, r188: 0.01, gnd: 21.5, box1: 60, box2: 150, divider: 80e3, supply: [4.75, 5.1] },
+  "5v-r90": { r90: 1e9, r174: 1500, r188: 560, gnd: 21.5, box1: 60, box2: 150, divider: 80e3, supply: [4.75, 5.1] },
   "3v3": { r90: 1200, r174: 1100, r188: 270, gnd: 21.5, box1: 60, box2: 100, divider: 1e9, supply: [3.2, 3.4] },
 };
 const cases: Case[] = [
@@ -68,6 +71,7 @@ function solve(p: Record<string, number>, c: Case) {
 const name = process.argv[2] ?? "5v";
 const v = sets[name];
 if (!v) throw new Error(`unknown set ${name}, use one of ${Object.keys(sets).join(", ")}`);
+if (process.argv[3]) v.supply = [Number(process.argv[3]), Number(process.argv[4] ?? v.supply[1])];
 const ranges: Record<string, Range> = {
   r90: within(v.r90, 0.015), r174: within(v.r174, 0.015), r188: within(v.r188, 0.015),
   wireA: within(48.5, 0.1), wireC: within(48.5, 0.1), wireD: within(48.5, 0.1), wireB: within(v.gnd, 0.1), // resistor plus fuse

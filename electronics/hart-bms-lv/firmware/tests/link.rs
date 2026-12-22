@@ -4,12 +4,12 @@ mod common;
 use common::*;
 use hart_bms_fw::controller::CHARGE_TEMP_PAUSE_MS;
 use hart_bms_fw::controller::{OFF_GIVE_UP_MS, REASON_SHOWN_MS, STOP_OFF_MS, SWAP_MAX_MS, SWAP_QUIET_MS};
-use hart_bms_fw::hdq::{head_frame, HeadCommand, TelemetryFrame, LOW_CELL_CHARGING, STOP_ACTIVE, SWAP_ACCEPTED, WANTS_CHARGE};
+use hart_bms_fw::hdq::{head_frame, HeadCommand, TelemetryFrame, CAN_TAKE_OVER, LOW_CELL_CHARGING, NO_TEMP, STOP_ACTIVE, SWAP_ACCEPTED, WANTS_CHARGE};
 use hart_bms_fw::heat_latch::MAX_SHORTS;
 
 const SCDL: u8 = 1 << 6;
-/// From the start of the pack's frame: 30 ms on the wire, then 5 ms.
-const REPLY_MS: u32 = 36;
+/// From the start of the pack's frame: 31.3 ms on the wire, then 5 ms.
+const REPLY_MS: u32 = 37;
 
 fn booted() -> Rig {
     let mut r = Rig::new([3700, 3705, 3702]);
@@ -106,7 +106,7 @@ fn swap_lapses_if_the_pack_stays_on() {
     r.sim.shut_down = false; // but never went
     r.run(4_000);
     assert!(!r.io.rst_shut, "the pin would hold the chip in reset");
-    assert_eq!(frame(&r).state, WANTS_CHARGE);
+    assert_eq!(frame(&r).state, CAN_TAKE_OVER | WANTS_CHARGE);
     assert!(r.sim.fets_on());
     r.run(40_000);
     assert!(r.sim.charge_ma() > 0, "it charges again");
@@ -225,18 +225,18 @@ fn swap_message_may_arrive_byte_by_byte_after_noise() {
 fn asks_for_charge_only_when_it_may_be_charged() {
     let mut r = Rig::new([3700, 3705, 3702]).boot();
     r.run(5_000);
-    assert_eq!(frame(&r).state, WANTS_CHARGE);
+    assert_eq!(frame(&r).state, CAN_TAKE_OVER | WANTS_CHARGE);
     r.sim.set_cell_temp(50);
     r.run(200);
-    assert_eq!(frame(&r).state, 0, "too hot");
+    assert_eq!(frame(&r).state, CAN_TAKE_OVER, "too hot");
     r.sim.set_cell_temp(25);
     r.run(CHARGE_TEMP_PAUSE_MS - 1_000);
-    assert_eq!(frame(&r).state, 0, "the pause after it");
+    assert_eq!(frame(&r).state, CAN_TAKE_OVER, "the pause after it");
     r.run(2_500);
-    assert_eq!(frame(&r).state, WANTS_CHARGE);
+    assert_eq!(frame(&r).state, CAN_TAKE_OVER | WANTS_CHARGE);
     r.sim.cells = [4180; 3];
     r.run(200);
-    assert_eq!(frame(&r).state, 0, "full");
+    assert_eq!(frame(&r).state, CAN_TAKE_OVER, "full");
     r.sim.cells = [3700; 3];
     r.run(5_000);
     assert!(r.sim.charge_ma() > 0);
@@ -256,13 +256,13 @@ fn says_when_it_charges_a_low_cell() {
     r.io.chg_ok = false;
     let mut r = r.boot();
     r.run(3_000);
-    assert_eq!(frame(&r).state, WANTS_CHARGE, "nothing to charge from yet");
+    assert_eq!(frame(&r).state, CAN_TAKE_OVER | WANTS_CHARGE, "nothing to charge from yet");
     r.io.chg_ok = true;
     r.run(3_000);
-    assert_eq!(frame(&r).state, WANTS_CHARGE | LOW_CELL_CHARGING);
+    assert_eq!(frame(&r).state, CAN_TAKE_OVER | WANTS_CHARGE | LOW_CELL_CHARGING);
     r.sim.cells = [3100; 3];
     r.run(3_000);
-    assert_eq!(frame(&r).state, WANTS_CHARGE);
+    assert_eq!(frame(&r).state, CAN_TAKE_OVER | WANTS_CHARGE);
 }
 
 /// A stop that isn't in flash yet comes first: the pack must not switch off and forget it.
@@ -334,4 +334,101 @@ fn total_counts_a_short_once_under_a_heat_stop() {
         assert!(r.sim.fets_on());
         assert_eq!(frame(&r).shorts_total, n);
     }
+}
+
+/// Both FETs closed, no stop, not switching off. On the neck the current can't show it: the pack carries nothing there.
+#[test]
+fn says_when_it_can_take_over_the_head() {
+    let ready = |r: &Rig| frame(r).state & CAN_TAKE_OVER != 0;
+    let mut r = booted();
+    assert!(ready(&r));
+
+    // The charge FET alone is open: the head would run through its body diode.
+    r.sim.chg_open = true;
+    r.run(100);
+    assert!(!ready(&r));
+    r.sim.chg_open = false;
+    r.run(100);
+    assert!(ready(&r));
+
+    // A stop, until the button.
+    short(&mut r);
+    assert!(!ready(&r));
+    r.sim.safety_c = 0;
+    r.sim.trip_held = false; // the FETs closing by themselves doesn't end a stop
+    r.run(200);
+    assert!(!ready(&r));
+    press(&mut r);
+    r.run(8_000);
+    assert!(ready(&r));
+
+    // About to switch off, told by the head...
+    swap(&mut r);
+    assert!(accepted(&mut r) && !ready(&r));
+    // ... or by the button.
+    let mut r = booted();
+    r.io.btn = true;
+    while !r.sim.shut_down {
+        r.run(1);
+        assert!(r.now < 20_000);
+    }
+    r.run(200);
+    assert!(r.sim.fets_on() && !ready(&r));
+
+    // Stopped, but the chip closes its FETs again and again.
+    let mut r = booted();
+    short(&mut r);
+    r.sim.trip_held = false;
+    for _ in 0..300 {
+        (r.sim.fets_blocked, r.sim.fet_en) = (false, true);
+        assert!(r.sim.fets_on());
+        r.run(1);
+    }
+    assert!(frame(&r).stop & STOP_ACTIVE != 0 && !ready(&r));
+
+    // Nothing is closed while the pack starts.
+    let mut r = Rig::new([3700, 3705, 3702]);
+    r.sim.stuck_dm = Some(HWD_DELAY);
+    let mut r = r.boot();
+    r.run(1_000);
+    assert!(!r.sim.fets_on() && !ready(&r));
+}
+
+#[test]
+fn tells_the_hottest_and_the_coldest_cell() {
+    let mut r = booted();
+    r.sim.ts1_dk = 2732 + 312;
+    r.sim.leg_dk = [2732 + 405, 2732 - 3];
+    r.run(100);
+    assert_eq!((frame(&r).cell_temp_c, frame(&r).coldest_cell_c), (40, -1), "rounded down");
+    // Any broken sensor: nobody knows how cold its cell is.
+    for bad in [0, u16::MAX / 2] {
+        r.sim.leg_dk = [bad, 2982];
+        r.run(100);
+        assert_eq!((frame(&r).cell_temp_c, frame(&r).coldest_cell_c), (NO_TEMP, NO_TEMP));
+    }
+}
+
+/// The coldest cell decides whether a measured resistance still counts, not the hottest.
+#[test]
+fn resistance_is_dropped_when_one_cell_gets_colder() {
+    let mut r = booted();
+    let load = |r: &mut Rig, ma: i32| {
+        r.sim.pack_ma = -ma;
+        r.sim.cells = [3700 - (ma / 20) as u16; 3]; // 50 mOhm
+        r.run(2_500);
+    };
+    load(&mut r, 1_000);
+    for _ in 0..4 {
+        load(&mut r, 3_000);
+        load(&mut r, 1_000);
+    }
+    let n = frame(&r).rint_updates;
+    assert!(n >= 8, "{n}");
+    r.sim.leg_dk[1] = 2982 + 150; // 15 degC warmer
+    r.run(300);
+    assert_eq!(frame(&r).rint_updates, n);
+    r.sim.leg_dk[1] = 2982 - 101;
+    r.run(300);
+    assert_eq!(frame(&r).rint_updates, 0);
 }

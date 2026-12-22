@@ -623,8 +623,8 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 
 | pack can give for 1 s | at rest, new, warm | at rest, aged, 10 °C or more | what the mini does |
 |---|---|---|---|
-| 1,300 W or more | 38.7 V and up | 42.2 V and up | walks |
-| under 1,300 W, **or under 10 % charge** | 38.7 V | 42.2 V | stops walking and starts to sit down |
+| both reserves for walking (below) | 42.1 V and up | 45.8 V and up | walks |
+| less than that, **or under 10 % charge** | 42.1 V | 45.8 V | stops walking and starts to sit down |
 | under 750 W | 36.0 V | 38.0 V | must already be sitting, leg motors off |
 
 - 1,300 W is rose's figure (±30 %): walking averages 406 W with 606 W over the worst second, and sitting down takes up to about 500 W.
@@ -666,7 +666,7 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
   | 1,300 W for 0.3 s | 33 V | **40.5 V** (39 A) | **44.4 V** (39 A) |
   | 1,000 W for 1 s | 35 V | 40.4 V (29 A) | 43.3 V (29 A) |
 
-  - **For now 42.1 V new and 45.8 V aged:** 1,300 W with 35 V at the input, until the bench has shown that the head gets through a dip to 33 V: 100 dips each, with a cold, aged head pack (nogn, nerv). **After that 40.6 V new, 44.4 V aged** (the higher row, and 0.1 V for a second stumble, below). Accepted by the Coordinator (2026-12-22), both steps, never below 10 °C. They replace the 38.7 and 42.2 V in the table above, which lets the pack fall to 32.4 V, leaves out the lead and has no margin.
+  - **For now 42.1 V new and 45.8 V aged:** 1,300 W with 35 V at the input, until the bench has shown that the head gets through a dip to 33 V: 100 dips each, with a cold, aged head pack (nogn, nerv). **After that 40.6 V new, 44.4 V aged** (the higher row, and 0.1 V for a second stumble, below). Accepted by the Coordinator (2026-12-22), both steps, never below 10 °C. They replace 38.7 and 42.2 V, which let the pack fall to 32.4 V, left out the lead and had no margin.
   - **33 V only for the 0.3 s, and only with a charged head pack,** which walking needs anyway: the head's 48 V switch may open in the dip, and the head then runs from its own pack until nerv's plug is back at up to 37 V. rose and nerv agree for their side. By nogn's calculation the head runs on without a gap; not allowed before that bench test.
   - Both rows use the resistance after about 1 s. The pack sags less in 0.3 s, but there is no figure for our cells. **Bench: resistance after 0.3 s and after 1 s.** If it's 10 % lower after 0.3 s, the lower row decides for aged cells.
   - **After a 1,300 W peak, 5 s without another one** (nerv, until its bench test 22): a second within about 2.7 s may open nerv's breaker. The pack itself has no problem with it, its slow timer starts again below 27 A.

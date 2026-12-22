@@ -6,7 +6,8 @@ use crate::bq25713::Bq25713;
 use crate::bq76952::{AfeReading, Bq76952, LATCHED_TRIPS};
 use crate::hal::{BoardIo, BusError, I2cBus, NorFlash};
 use crate::hdq::{
-    HeadCommand, HeadLink, TelemetryFrame, LOW_CELL_CHARGING, NO_TEMP, STOP_ACTIVE, SWAP_ACCEPTED, WANTS_CHARGE,
+    HeadCommand, HeadLink, TelemetryFrame, CAN_TAKE_OVER, LOW_CELL_CHARGING, NO_TEMP, STOP_ACTIVE,
+    SWAP_ACCEPTED, WANTS_CHARGE,
 };
 use crate::heat_latch::{HeatLatch, StopReason};
 use crate::recorder::FaultRecorder;
@@ -502,10 +503,15 @@ impl BmsController {
     }
 
     /// The `state` byte for the head.
-    fn state(&self, s: &BmsSample, adapter: bool) -> u8 {
+    fn state(&self, s: &BmsSample, adapter: bool, fets_on: bool) -> u8 {
         if self.swap_since.is_some() {
             return SWAP_ACCEPTED;
         }
+        let ready = fets_on && self.heat.stop().is_none() && self.off_since.is_none();
+        self.charge_state(s, adapter) | if ready { CAN_TAKE_OVER } else { 0 }
+    }
+
+    fn charge_state(&self, s: &BmsSample, adapter: bool) -> u8 {
         let allowed = self.allowed_charge_ma(s);
         // Ask only once a charge could start at once: the head gives up after 1 s without current.
         if allowed == 0 || !self.charge_ok_since.is_some_and(|t| s.tick_ms.wrapping_sub(t) >= CHARGE_SETTLE_MS) {
@@ -820,7 +826,9 @@ impl BmsController {
         };
 
         self.soc_pct = self.estimate_soc(sample.cell_mv);
-        let cell_temp = Some(sample.temp_dc[0]).filter(|&t| !bad_temp(t));
+        // The coldest cell has the highest resistance. A broken sensor stands for all of them.
+        let cells_known = !bad_temp(sample.temp_dc[0]);
+        let cell_temp = Some(reading.coldest_dc).filter(|_| cells_known);
         self.rint.update(now_ms, self.profile.series_cells as usize, sample.cell_mv, sample.pack_ma, cell_temp);
         self.restarted = self.restarted.filter(|(_, t)| now_ms.wrapping_sub(*t) < STOP_REPORT_MS);
 
@@ -868,6 +876,7 @@ impl BmsController {
         let mut telemetry_published = false;
         if now_ms.wrapping_sub(self.last_telem_ms) >= TELEMETRY_PERIOD_MS {
             let burst_w = self.rint.max_burst_watts(sample.cell_mv, self.profile.max_discharge_ma as u32);
+            let whole_deg = |t: i16| if cells_known { t.div_euclid(10) as i8 } else { NO_TEMP };
             let frame = TelemetryFrame {
                 soc_pct: self.soc_pct,
                 soh_pct: self.rint.soh_percent(),
@@ -876,11 +885,12 @@ impl BmsController {
                 rint_tenths_mohm: self.rint.rint_tenths_mohm(),
                 max_burst_w: burst_w,
                 faults: sample.faults,
-                cell_temp_c: if bad_temp(sample.temp_dc[0]) { NO_TEMP } else { sample.temp_dc[0].div_euclid(10) as i8 },
+                cell_temp_c: whole_deg(sample.temp_dc[0]),
                 stop: self.stop_code(),
-                rint_updates: self.rint.update_count().min(255) as u8,
-                state: self.state(&sample, io.chg_ok()),
+                rint_updates: self.rint.shown_count(),
+                state: self.state(&sample, io.chg_ok(), reading.fets_on),
                 shorts_total: self.heat.shorts_total(),
+                coldest_cell_c: whole_deg(reading.coldest_dc),
             };
             io.publish_telemetry(&frame.encode());
             self.last_telem_ms = now_ms;

@@ -4,7 +4,7 @@
 
 The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](../stop-cable/PLAN.md).
 
-## Plug to nerv (J5, 8 pins, planned by nerv)
+## Plug to nerv (J5, JST SM08B-GHS-TB, nerv's commit 99c75334)
 | Pin | Signal | Used here |
 |---|---|---|
 | 1 | +5V, limited by nerv to about 0.4 A | yes |
@@ -23,10 +23,40 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | No contact with nerv | a timer resets the output chip after about 1 s, and an oscillator flashes red | SN74LVC1G123, SN74LVC1G132 (planned) |
 | Fan | fan chip, address 0x2F; full speed after 4 s without messages, once nerv has turned that on | EMC2301 |
 | Fan supply | own current limit, always on | TPS2553 |
+| 3.3 V supply for the chips | a small regulator from the 5 V. nerv's bus runs at 3.3 V, and a chip on 5 V needs at least 3.5 V to read a high | **type open** |
 | Two temperature sensors on 2-wire leads | measuring chip, address 0x48. A third input measures the sensors' supply, so its error cancels | TLA2024; 10k sensors, 1 % in resistance and curve, 10k 0.1 % pull-ups |
 | Second light at the front | plug | open |
 
-**Current:** nerv allows 250 mA running and 350 mA at start. Two Noctua NF-A4x20 5V PWM fans at 0.1 A each would need about 255 mA with light and sounder; nerv accepts 300 mA running for now, but its 5 V budget isn't proven. Two fans also need a two-fan chip and one limiter each.
+**Current from nerv's 5 V, calculated.** nerv's switch limits it to 0.36 to 0.52 A.
+
+| State | Current |
+|---|---|
+| Two fans at full speed (NF-A4x20 5V PWM, 0.1 A each at most), all lights, sounder, chips | about 0.27 A. nerv plans for 0.3 A |
+| One fan shorted, held by its limiter | up to 0.32 A |
+| Both fans starting or stuck, both at their limiters | up to 0.37 A. **Not measured** |
+| Capacitors charging when the 5 V arrives (100 uF, at most 120 uF with 20 % tolerance) | up to nerv's full limit, 0.52 A, for about 1.2 ms. At 0.36 A about 1.7 ms |
+
+A second light at the front has to fit in the remaining 0.03 A. Two fans need a two-fan chip and one limiter each.
+
+**Highest voltage on the 5 V.** If nerv's converter shorts, up to 5.61 V can reach the panel for some microseconds. nerv asks that every part takes 6 V.
+
+| Part on the 5 V | Maker's limit |
+|---|---|
+| **Fan, NF-A4x20 5V PWM** | **5.5 V, highest operating voltage** ([Noctua](https://www.noctua.at/en/products/nf-a4x20-5v-pwm/specifications)). No absolute limit given. The lowest of all |
+| Fan limiter TPS2553 | 7 V (TI) |
+| Sounder SMI-1027-TW-5V-R | works from 4 to 7 V ([PUI](https://www.mouser.com/datasheet/2/334/SMI-1027-TW-5V-R-958809.pdf)) |
+| 3.3 V regulator, type open | must take 6.5 V or more |
+
+**56 uF at the panel's input and 22 uF behind each fan limiter,** 100 uF in all, at most 120 uF with tolerance. nerv confirms that its start-up copes with this and the 0.52 A: its converter delivers at least 1.04 A, 0.95 A is needed (calculated, nerv's bench test 21 measures it). The voltages below are calculated, not measured, with nerv's 5 V falling only 5 to 10 mV per us after the peak:
+
+| | Fans on | Fans off |
+|---|---|---|
+| U56 at 85 mohm, reacting in 2 to 4 us | up to 5.37 V at the fan | up to 5.46 V |
+| Worst assumed: 50 mohm, 4 us | up to 5.42 V | up to 5.49 V |
+
+With all 100 uF at the input, the worst case would be 5.51 V for about 0.1 ms. Capacitors are counted 20 % low, so they must really keep 45 and 18 uF at 5 V. The other chips run on 3.3 V.
+
+**The panel gets its 5 V later than nerv,** at least 18 ms and about 0.1 s. nerv doesn't count failed first readings as "panel lost".
 
 ## Light and sounder
 | State | Light | Sound |
@@ -37,8 +67,25 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | Press test due, from 3.5 hours | light unchanged | two beeps every 5 minutes |
 | Sitting soon | yellow, blinking | slow beeps |
 | Last 20 s before power is cut | red, fast blink | fast beeps |
-| Fault | red, blink count gives the reason | three beeps |
+| Fault, or arming refused | red, **one long blink, then 1 to 6 short ones,** pause. The count gives the reason | three beeps |
 | No contact with nerv | red, one short flash every 2 s | none |
+
+**USB cable plugged into nerv:** no arming, and the reason must be clear (decided). The panel has no display, so every reason has a code. A printed label beside the light lists them in words. The head also gets the reason as a message and says it aloud, once its speaker works.
+
+| Short blinks | On the label | What to do, also on the label | Reasons (nerv's list) |
+|---|---|---|---|
+| 1 | Stop button | Check the plug, release the button, do the press test. Still there: switch off, don't use the robot | press test missing or older than 4 hours, a contact open, plug loose (brief openings pile up), R188 shorted, foreign voltage, latch or backup timer test failed |
+| 2 | USB cable plugged in | Unplug the USB cable | USB power seen |
+| 3 | Battery | Switch off. Check the battery's charge and temperature before you charge it. Still there: don't use it | too high, too low, too cold, battery warning, breaker tripped, precharge failed |
+| 4 | Brake | Switch off. Check the brake board's two plugs | board silent or unplugged, channel failed, limb diode shorted or open |
+| 5 | Wiring or motor | Switch off. Don't use the robot until the fault is found | nerv's 5 V too low at the press test, frame reading, port tripped, neck, CAN timeout, motor or torc missing, current limits |
+| 6 | Panel or cooling | Let it cool down. Check the fan | its 3.3 V, fan, too hot, temperature sensor |
+| no light at all | Panel | Switch off. Check the panel's cable | no 5 V, or panel dead |
+| one short flash every 2 s, no long blink | No contact with nerv | Switch off. Check the panel's cable | cable, or nerv not running |
+
+Decided: these six codes and no display. The "what to do" texts are proposed. If a step doesn't help, the head's message names the exact reason.
+
+**The long blink first** keeps the codes apart from "Stopped" (two short flashes) and "No contact" (one short flash) without having to see the colour. If several reasons apply, the panel shows the lowest number and the head gets all of them.
 
 Every state has its own pattern, so nobody has to tell colours apart. Brightness and look go to Cam as a picture.
 
@@ -49,6 +96,10 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 |---|---|
 | +5V open or shorted to ground | light, sounder and **fan off.** nerv treats it as "panel lost" |
 | One GND open | not noticed, the other carries it |
+| 3.3 V regulator dead or its output shorted | light and sounder dark, no red flash. "Panel lost". Its own current limit, at most 150 mA, must leave the fan enough. Fan at full speed, if it does that with an open control wire |
+| 3.3 V too low | nerv reads it on the measuring chip's third input: below 3.0 V counts as "panel lost". Too low for the bus: also "panel lost" |
+| 3.3 V too high, at most the 5 V from nerv (regulator shorted through) | above 3.6 V counts as "panel lost", if nerv can still read it. On 5 V the chips may no longer understand nerv's bus: also "panel lost". The fan chip may be destroyed. **nerv's bus is safe:** the panel has no pull-ups, and nerv's buffer U57 works up to 5.5 V and survives 7 V, by TI's sheet |
+| Regulator's input shorted to ground | like +5V shorted |
 | SDA or SCL open, or shorted to each other or to ground | nerv lets go of the panel. Red flash, fan at full speed |
 | ARM_STAT or PANEL_INT open, or shorted to a neighbour | nothing |
 | BTN_PWR open | can't arm |
@@ -62,13 +113,14 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | Temperature sensor open or shorted | impossible reading, treated as hot |
 | Sounder or one colour dead | not noticed by nerv. All lights and a beep at every start, and the person checks |
 
-**Sensor 1** hangs in the air stream just past the neck plate, close to the tilt motor. It touches no metal and stays at least 10 mm from the rails. It must be within 1 C. Calculated at 48 C: at most 0.84 C from the parts. Self-heating adds about 0.35 C at 5 V (assumed 1.5 mW/K), always toward too warm, the safe side. Sensor 2 at 70 C: at most 1.3 C.
+**Sensor 1** hangs in the air stream just past the neck plate, close to the tilt motor. It touches no metal and stays at least 10 mm from the rails. It must be within 1 C. Calculated at 48 C: at most 0.84 C from the parts. Self-heating adds about 0.15 C at 3.3 V (assumed 1.5 mW/K), always toward too warm, the safe side. Sensor 2 at 70 C: at most 1.3 C.
 
 ## What nerv's firmware must do
 Agreed with the coordinator. None of it is written yet.
 - **Talk to the panel at least every 0.5 s.** After any gap, write all settings again and read them back. Turn on the fan chip's continuous watchdog.
 - **Arming:** refused if the panel doesn't answer. Ports turn on only after a hold of 1 s and a release within 5 s, **and** fresh readings from the panel that show the contact pressed, then released. Never an old reading. If the panel can't be read, no port turns on.
 - **Panel lost** (no answer for 2 s) **or fan lost** (below half its set speed for 5 s): arms down, no new movements, warning through the head. Controlled sit 10 s later.
+- **Read the panel's 3.3 V** at every round: below 3.0 V or above 3.6 V counts as "panel lost" (proposed).
 - **The temperature sensors alone must be able to trigger the sit.** Provisional, from rose, until a real fan has been measured in the chest. **Keep them easy to change:** the plate's 65 and 70 C may still go down.
 
 | Sensor | Arms down, warning | Controlled sit, 10 s later | Why |
@@ -85,13 +137,13 @@ Agreed with the coordinator. None of it is written yet.
 
 ## Needed before drawing
 **From nerv**
-- [ ] Commit with J5: pins, plug part number, 5 V limiter, bus buffer
-- [x] 300 mA running for two fans: accepted for now
+- [x] Commit with J5: pins, plug part number, 5 V limiter (0.4 A), bus buffer
+- [x] 0.3 A running and up to 0.37 A at start in nerv's 5 V budget. nerv measures it on the bench
 - [ ] 0.53 V on BTN_PWR while pressed: checked against U50's sheet
-- [ ] The firmware duties above in FIRMWARE.md
+- [x] The firmware duties above in FIRMWARE.md (99c75334)
 
 **From rose**
-- [ ] Outline, thickness and holes. Provisional: 60 x 30 mm, 8 mm in all, four M2.5 holes at 54 x 24. With the stop cable's board beside it, it moves 21 mm sideways, where there's 8.3 mm
+- [ ] Outline, thickness and holes. Provisional: 60 x 30 mm, 8 mm in all, four M2.5 holes at 54 x 24. With the stop cable's board beside it, it moves 21 mm sideways, to y -53 to 7 and z 192 to 222. There it has 8 mm and 2 mm in reserve. Only 2 mm remain to the cable board's opening, so no plugs or wires on that side
 - [ ] One fan or two, and which one
 - [ ] From a real fan: current at start, and whether it runs at full speed with the control wire open
 - [ ] Coordinates of both temperature sensors and their lead length
@@ -105,6 +157,11 @@ Agreed with the coordinator. None of it is written yet.
 
 **Mine**
 - [ ] Button type
+- [ ] Peak at J5 and at the fan with these capacitors, on the bench as the second step of nerv's test 15
+- [ ] Capacitor types: 45 uF and 2 x 18 uF left at 5 V, and their height
+- [x] nerv's yes to the long blink before each code: red, 1 s on, 1 to 6 short blinks, 2 s pause
+- [ ] 3.3 V regulator with a current limit of at most 150 mA
+- [ ] The fan chip's highest supply voltage, and whether it pulls the bus or the fan's control wire down when it has no supply
 - [ ] Temperature sensor type, within 1 C with its lead and self-heating
 - [ ] Plug heights with cables plugged in, against the 8 mm
 - [ ] Limits of every chip against its sheet, and the two-fan chip's address if needed

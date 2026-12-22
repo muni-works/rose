@@ -42,6 +42,8 @@ pub struct Sim {
     pub stuck_dm: Option<u16>,
     pub fet_en: bool,
     pub fets_blocked: bool,
+    /// The charge FET alone is open, as after an overvoltage or a hot cell.
+    pub chg_open: bool,
     pub hwd_fault: bool,
     /// A trip really holds the FETs off, whatever the status bytes say.
     pub trip_held: bool,
@@ -118,6 +120,7 @@ impl Sim {
             stuck_dm: None,
             fet_en: false,
             fets_blocked: false,
+            chg_open: false,
             hwd_fault: false,
             trip_held: false,
             keeps_trip: false,
@@ -268,7 +271,7 @@ impl Sim {
             0x03 => vec![self.safety_a | if self.cov_fault() { 0x08 } else { 0 }],
             0x05 => vec![self.safety_b],
             0x07 => vec![self.safety_c],
-            0x7F => vec![if self.fets_on() { 0x05 } else { 0 }],
+            0x7F => vec![if !self.fets_on() { 0 } else if self.chg_open { 0x04 } else { 0x05 }],
             0x12 => v(self.cfg_mode as u16),
             0x3E => v(self.sel),
             0x40 if self.sel == 0x0057 => v((self.fet_en as u16) << 4),
