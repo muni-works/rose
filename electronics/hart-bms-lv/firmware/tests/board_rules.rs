@@ -81,7 +81,7 @@ fn fets_wait_after_the_chip_starts() {
         r.run(1);
         assert!(!r.sim.fets_on(), "on after {} ms", r.now);
     }
-    r.run(5);
+    r.run(400); // two rounds of measurements, to see that the output is dead
     assert!(r.sim.fets_on());
 }
 

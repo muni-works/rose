@@ -35,6 +35,21 @@ pub const ADAPTER_SETTLE_MS: u32 = 300;
 pub const CHARGE_START_MA: u16 = 384;
 pub const CHARGE_START_MS: u32 = 3_000;
 
+/// The slow overcurrent step, on top of the chip's 10 A for 1 s: this much discharge for this long. It keeps the fuse
+/// from ageing. The head may need up to 7.8 A while it shuts down (nogn), so it must stay under this.
+pub const SLOW_TRIP_MA: i32 = 8_000;
+pub const SLOW_TRIP_MS: u32 = 10_000;
+/// Most a gap between two readings counts for.
+const SLOW_GAP_MS: u32 = 1_000;
+
+/// With both FETs off the output has to be dead. This close to the stack's voltage it is not: a shorted discharge FET leaves
+/// only the charge FET's body diode in between. A head that was just switched off falls below it by itself.
+pub const OUTPUT_LIVE_MV: u16 = 1_500;
+/// Live for this long is a fault.
+pub const OUTPUT_LIVE_MS: u32 = 5_000;
+/// The reading counts from this many full rounds of measurements on: the first may have begun with the FETs closed.
+const OUTPUT_ROUNDS: u8 = 2;
+
 // Charging limits for the cells. Our own, deliberately conservative choices.
 /// A cell below this for `CHARGE_SETTLE_MS` is treated as damaged: FETs off and no charging until the firmware restarts.
 pub const CELL_REFUSE_MV: u16 = 2_000;
@@ -194,6 +209,15 @@ pub struct BmsController {
     /// The pack chip has just started: keep its FETs off for `FET_WAIT_MS`.
     chip_fresh: bool,
     fresh_since: Option<u32>,
+    /// With the FETs off, the output has been found dead. Without that they stay off.
+    output_dead: bool,
+    output_rounds: u8,
+    /// That check has seen a new round the next frame hasn't counted yet.
+    round_seen: bool,
+    output_live_since: Option<u32>,
+    /// How long the current has been over `SLOW_TRIP_MA`, less the time under it, and the reading before.
+    slow_ms: u32,
+    slow_last: Option<u32>,
     /// Since when every reading has said a cell is dead, and the cells then.
     dead_since: Option<(u32, [u16; 3])>,
     /// Since when the cells or FETs, and a sensor, have read wrong.
@@ -264,6 +288,12 @@ impl BmsController {
             coldest_dc: 0,
             chip_fresh: false,
             fresh_since: None,
+            output_dead: true,
+            output_rounds: 0,
+            round_seen: false,
+            output_live_since: None,
+            slow_ms: 0,
+            slow_last: None,
             dead_since: None,
             hot_since: None,
             sensor_bad_since: None,
@@ -325,6 +355,9 @@ impl BmsController {
         // A chip whose FETs were enabled before has been running since; after a firmware restart the head isn't kept waiting.
         self.chip_fresh = self.chip_fresh || !self.afe.fets_enabled(bus)?;
         self.fresh_since = None;
+        if !r.dsg_on {
+            self.check_output();
+        }
         let hold = self.must_hold_fets();
         self.fets_held = false;
         self.afe.configure(bus, &self.profile, !hold)?;
@@ -337,7 +370,56 @@ impl BmsController {
     }
 
     fn must_hold_fets(&self) -> bool {
-        self.heat.stop().is_some() || self.cell_refused || self.low_at_setup || self.chip_fresh
+        self.heat.stop().is_some() || self.must_hold_but_stop()
+    }
+
+    /// The same without a stop.
+    fn must_hold_but_stop(&self) -> bool {
+        self.cell_refused || self.low_at_setup || self.chip_fresh || !self.output_dead
+    }
+
+    /// Look at the output again before the FETs may close.
+    fn check_output(&mut self) {
+        (self.output_dead, self.output_rounds, self.output_live_since) = (false, 0, None);
+    }
+
+    /// A shorted discharge FET shows nowhere while the pack runs, and switches nothing off any more.
+    fn watch_output<B: I2cBus>(&mut self, now_ms: u32, bus: &mut B, r: &AfeReading) {
+        if self.output_dead || !self.afe_ready {
+            return;
+        }
+        if r.dsg_on || (self.heat.stop().is_some() && !self.fets_held) {
+            self.check_output(); // not off yet
+            return;
+        }
+        if self.output_rounds < OUTPUT_ROUNDS {
+            if self.afe.new_scan(bus).unwrap_or(false) {
+                self.output_rounds += 1;
+                self.round_seen = true;
+            }
+            return;
+        }
+        if r.stack_mv <= OUTPUT_LIVE_MV {
+            self.output_live_since = None; // a stack that reads nothing proves nothing, either way
+        } else if r.out_mv < r.stack_mv - OUTPUT_LIVE_MV {
+            self.output_dead = true;
+        } else if now_ms.wrapping_sub(*self.output_live_since.get_or_insert(now_ms)) >= OUTPUT_LIVE_MS {
+            self.stop_for(StopReason::OutputLive);
+        }
+    }
+
+    /// Time over the limit adds up and time under it takes it off again, so peaks close together count as well.
+    fn slow_trip(&mut self, now_ms: u32, pack_ma: i32) {
+        let gap = self.slow_last.replace(now_ms).map_or(0, |t| now_ms.wrapping_sub(t).min(SLOW_GAP_MS));
+        if pack_ma > -SLOW_TRIP_MA {
+            self.slow_ms = self.slow_ms.saturating_sub(gap);
+            return;
+        }
+        self.slow_ms += gap;
+        if self.slow_ms >= SLOW_TRIP_MS {
+            self.slow_ms = 0;
+            self.stop_for(StopReason::Overcurrent);
+        }
     }
 
     /// Asking the charger for 0 A isn't enough for a dead cell: whenever the charger gets its supply back it feeds a
@@ -415,6 +497,10 @@ impl BmsController {
         self.clearing = None;
         self.last_save_ms = None;
         self.shown_since = None;
+        // Whatever stopped the pack may have damaged the FET.
+        if reason != StopReason::OutputLive {
+            self.check_output();
+        }
     }
 
     /// While stopped: keep the FETs off, and get the stop into flash. Both are tried again until they work.
@@ -606,6 +692,7 @@ impl BmsController {
             && self.swap_since.is_none()
             && self.charge_temp_stop.is_none()
             && !self.cell_refused
+            && self.output_dead
             && !s.faults.intersects(CHARGE_BLOCKERS)
             && min >= CELL_REFUSE_MV
             && (min >= CELL_LOW_MV || self.low_charge.may_charge())
@@ -751,7 +838,7 @@ impl BmsController {
         if self.heat.stop().is_some() {
             // Hold them off again if this fails: the chip may have taken it all the same.
             self.fets_held = false;
-            self.afe.block_fets(bus, self.cell_refused || self.low_at_setup || self.chip_fresh)?;
+            self.afe.block_fets(bus, self.must_hold_but_stop())?;
             self.end_stop(now_ms, flash);
         }
         Ok(())
@@ -844,6 +931,8 @@ impl BmsController {
         }
         self.note_heat_stop(&reading);
         self.note_trip(&reading);
+        self.slow_trip(now_ms, reading.pack_ma);
+        self.watch_output(now_ms, bus, &reading);
         self.finish_clearing(now_ms, flash, reading.faults);
         self.confirm_dead_cell(now_ms, &reading);
         self.limit_low_charge(now_ms, flash, &reading);
@@ -852,7 +941,7 @@ impl BmsController {
         self.prove_shorts(now_ms, flash);
         let stopped = match self.heat.stop() {
             // For the head both mean: replace the pack. `stop` tells them apart.
-            Some(StopReason::DeadCell | StopReason::ShortedOften | StopReason::WontCharge) => FaultFlags::DEAD_CELL,
+            Some(StopReason::DeadCell | StopReason::ShortedOften | StopReason::WontCharge | StopReason::OutputLive) => FaultFlags::DEAD_CELL,
             Some(StopReason::ShortCircuit) => FaultFlags::SCD,
             Some(StopReason::Overcurrent) => FaultFlags::OCD2,
             Some(_) => FaultFlags::OTD,
@@ -918,7 +1007,7 @@ impl BmsController {
         if now_ms.wrapping_sub(self.last_telem_ms) >= TELEMETRY_PERIOD_MS {
             let burst_w = self.rint.max_burst_watts(sample.cell_mv, self.profile.max_discharge_ma as u32);
             // After an unclear answer it stands still, which is the safe side.
-            if self.afe.new_scan(bus).unwrap_or(false) {
+            if self.afe.new_scan(bus).unwrap_or(false) | core::mem::take(&mut self.round_seen) {
                 self.frame_count = (self.frame_count + 1) & 0x0F;
             }
             let whole_deg = |t: i16| if cells_known { t.div_euclid(10) as i8 } else { NO_TEMP };

@@ -336,7 +336,7 @@ fn charger_wake_up_charge_is_switched_off() {
 #[test]
 fn firmware_restart_keeps_the_fets_on() {
     let mut r = Rig::new(HEALTHY).boot();
-    r.run(100);
+    r.run(500);
     assert!(r.sim.fets_on());
     let r = r.boot(); // restarts without a pack chip reset: no second wait
     assert!(r.sim.fets_on());

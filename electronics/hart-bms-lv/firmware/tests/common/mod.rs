@@ -47,6 +47,10 @@ pub struct Sim {
     pub hwd_fault: bool,
     /// A trip really holds the FETs off, whatever the status bytes say.
     pub trip_held: bool,
+    /// The discharge FET is shorted.
+    pub dsg_shorted: bool,
+    /// Voltage left on the head's capacitors, in mV.
+    pub head_mv: i32,
     /// The chip ignores the command to let go of a trip.
     pub keeps_trip: bool,
     pub afe_dead: bool,
@@ -128,6 +132,8 @@ impl Sim {
             chg_open: false,
             hwd_fault: false,
             trip_held: false,
+            dsg_shorted: false,
+            head_mv: 0,
             keeps_trip: false,
             afe_dead: false,
             scan_stuck: false,
@@ -276,6 +282,12 @@ impl Sim {
             0x16 => v(self.cells[1]),
             0x32 => v(self.cells[2]),
             0x34 => v(((self.cells.iter().map(|&c| c as i16 as i32).sum::<i32>() + self.stack_error_mv) / 10) as u16),
+            // Through a shorted discharge FET the charge FET's body diode is still in the way.
+            0x36 => {
+                let stack = self.cells.iter().map(|&c| c as i16 as i32).sum::<i32>();
+                let through = if self.fets_on() { stack } else if self.dsg_shorted { stack - 700 } else { 0 };
+                v((through.max(self.head_mv) / 10) as u16)
+            }
             0x3A => v((self.pack_ma * 2) as i16 as u16),
             0x70 => v(self.ts1_dk),
             0x74 => v(self.ts3_dk),

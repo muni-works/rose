@@ -30,7 +30,7 @@ fn off_after_restart(r: &mut Rig) -> bool {
     r.sim.pack_ma = 0;
     r.restart_firmware();
     let mut ever_on = r.sim.fets_on();
-    for _ in 0..300 {
+    for _ in 0..600 {
         r.run(1);
         ever_on |= r.sim.fets_on();
     }
