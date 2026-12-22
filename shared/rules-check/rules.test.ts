@@ -117,6 +117,23 @@ test("own rules: one that switches a distance off is wrong, one that allows less
   assert.match(read.notes.join(), /allows less in "x", name: inner layers/);
 });
 
+test("a rule for one chip's pads is open when it's under the distance for bare pads, even over the class's", () => {
+  const v = (fault: number) => ({ high: fault, fault });
+  const wide = { ...loon, classRules: [cls("HV", 0.3)] };
+  const open = (min: string, volts: Record<string, { high: number; fault: number }>, signed = {}, kind = "clearance") =>
+    compare(wide, board(), project(), volts, `(version 1) (rule "U3 pads" (condition "A.Reference == 'U3'") (constraint ${kind} (min ${min})))`, signed).open.filter((o) => o.includes("kicad_dru")).join();
+  assert.match(open("0.35mm", { VIN: v(58) }), /allows less than 0.5 mm.*: U3 pads/);
+  assert.match(open("0.4mm", { VIN: v(58) }), /U3 pads/);
+  assert.equal(open("0.5mm", { VIN: v(58) }), "");
+  assert.match(open("0.35mm", { VIN: v(48) }), /allows less than 0.4 mm.*: U3 pads/);
+  assert.equal(open("0.4mm", { VIN: v(48) }), "");
+  assert.equal(open("0.35mm", { VIN: v(5) }), "");
+  assert.match(open("0.35mm", { VIN: v(58) }, {}, "physical_clearance"), /U3 pads/);
+  assert.match(open("14mil", { VIN: v(58) }), /U3 pads/);
+  assert.equal(open("20mil", { VIN: v(58) }), "");
+  assert.equal(open("0.35mm", { VIN: v(58) }, { less: { "U3 pads": { by: "name", why: "rating and land" } } }), "");
+});
+
 test("the proof: every class net gets a gap that's too narrow and one that isn't", () => {
   const [{ text, pairs, limits: sizes }] = proofBoards(loon, board('(footprint "x" (pad "1" (net 1 "VIN")))', ["VIN", "P1_OUT", "GND", "SDA"]));
   assert.ok(!text.includes("footprint"));
