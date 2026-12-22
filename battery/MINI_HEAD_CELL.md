@@ -35,15 +35,7 @@ Run time: full cells to 2.8 V at a steady load, no reserve, new cells. The real 
 | 3.32 V per cell at rest (measured resistance, or the table for a warm, aged cell) | about 31 min | about 25 min |
 | 3.60 V per cell at rest (until the pack's new firmware is in, or when values are missing) | about 21 min | about 17 min |
 
-Hottest cell above room temperature, with skul's formula (`head/desk/cooling/cells.rs`) and 25 % less air than designed. Aged means 1.5 times the resistance, which is a guess.
-
-| | 35E | 30Q | VTC6 | P28A |
-|---|---|---|---|---|
-| New | 20 °C | 16 °C | 14 °C | 14 °C |
-| Aged | 27 °C | 20 °C | 17 °C | 17 °C |
-| Aged, warmest room before a cell reaches 48 °C | 21 °C | 28 °C | 31 °C | 31 °C |
-
-**What it doesn't fix:** skul's airflow alone limits full power to a room of about 25 °C with any battery. A better cell brings the aged pack back up to that limit, not past it.
+**Room temperature limits:** only skul's table counts, `head/desk/cooling/LAYOUT.md`. It includes the yaw motor between the battery legs. **Withdrawn (2026-12-22):** the table that stood here, with 31 °C for an aged P28A and VTC6, 28 for the 30Q and 21 for the 35E. It left the motor out.
 
 - **VTC6** is as cool and gives about 12 % more run time than the P28A. Murata sells only to companies that build it into a product, and its public one-page sheet has no current or temperature limits. It is the second choice.
 - **30Q** gives slightly less than the VTC6 in both.

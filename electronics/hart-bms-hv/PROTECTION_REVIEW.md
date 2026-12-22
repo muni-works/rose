@@ -38,10 +38,18 @@ Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ771
 | 26 | LV | `U2`'s land was 2 × 2 mm; the part is 4 × 3 mm | backup overvoltage chip can't be soldered on | fixed in the loon: TI's land, thermal pad on B− |
 | 27 | both | RP2350A core supply: no filter on `VREG_AVDD`, 22 µF instead of 4.7 µF at the output, 1 µF instead of 4.7 µF at the input, unmarked coil | processor may be unstable | fixed in the loon from the RP2350 datasheet, 6.3.8. Layout has to follow its figure 26 |
 | 28 | both | pull-downs too weak for the RP2350 A2 (erratum E9) | "latched", "tripped" or "unplugged" could stay on after the cause has gone | fixed in the loon. See "Processor inputs" |
-| 29 | LV | `Q7` (SOT-23) drops the difference between 9.2 V and the pack while an empty pack charges | 0.82 W at 6.0 V and 256 mA; likely too hot | **open, blocks an order.** Either a bigger FET or a lower system voltage set by firmware |
-| 30 | LV | with fault 24 fixed, the charger's `SRN` and `SRP` pins (−0.3 V allowed) sit on `VBAT_OUT` with only 10 Ω | a short that pulls the output below ground may damage the charger | **open, blocks an order** until simulated. Before, `Q7` stood in between while it was off |
+| 29 | LV | `Q7` (SOT-23) drops the difference between 9.2 V and the pack while an empty pack charges | 0.82 W at 6.0 V and 256 mA, 1.04 W with tolerances: too hot | fixed: a bigger FET in the loon, and firmware that sets the charger just above a low pack (#124). See "`Q7`'s heat" |
+| 30 | LV | with fault 24 fixed, the charger's `SRN` and `SRP` pins (−0.3 V allowed) sit on `VBAT_OUT` with only 10 Ω | a short pulls them to −2.2 to −3.7 V (multisim) | **open, blocks an order.** Part of fault 31 |
+| 31 | LV | a short on the output: about 40 µs before the AFE acts, and `Q1`/`Q2` rated 132 A | 217 to 234 A at 60 mΩ in total (multisim), about 360 A at 35 mΩ (by hand); `Q2` far outside its safe area; `DSG` pin at −0.7 to −0.8 V | **open, blocks an order and the layout.** See "LV: short on the output" |
+| 32 | LV | the data line's ESD diode `D9` sits right on the contact | a battery wire touching it burns `D9` | open, to be fixed with the final plug |
+| 33 | HV | joining the cells to the board, with a discharge FET of low threshold: the BAS21s' capacitance half opens it for 1 to 3 ms | 1.25 of its limit at 2 pF, 2.36 at 5 pF; the part allows 5 pF (multisim) | **open, blocks an order.** `R39` smaller and diodes with less capacitance, value being picked with multisim |
+| 34 | both | the crystal was not named (HV) or one for 18 pF and up to 120 Ω (LV), with parts chosen for 10 pF and 50 Ω | may start badly | fixed in the loon: ABM8-272-T3, Raspberry Pi's own part |
+| 35 | HV | four 100 nF capacitors on the processor's 3.3 V pins, none at the flash; Raspberry Pi uses seven and one | processor may be unstable | fixed in the loon |
+| 36 | LV | the charger's minimum system voltage went to the wrong register and was never read back | stayed at the chip's own 9.2 V, unnoticed | fixed in the library (#124) |
+| 37 | LV | after cutting off an empty pack, the AFE reconnects by itself at 3.49 V per cell | a cold, aged pack could start and stop the head again and again | fixed in the library (#124): without a charger the pack switches itself off after 1 s |
+| 38 | both | the RP2350 wants 3.135 V or more on `VREG_AVDD`; the AFE's 3.3 V output is only promised to be 3.0 V or more (3.36 V typical) | outside Raspberry Pi's range in the worst case | open: measure on the first boards, cold and at full load |
 
-**Fab hold, both boards.** Faults 24 to 30 block an order, as does the `PACK`/`LD` clamp on both boards until it has been simulated. Max is parked: it still fails plug-in, and motor ripple against its faster filter is open. That doesn't hold up pro.
+**Fab hold, both boards.** Every open fault from 24 on blocks an order. The `PACK`/`LD` clamp passed multisim's simulation on both boards (−0.12 V at worst, limit −0.3 V). Max is parked: it still fails plug-in, and motor ripple against its faster filter is open. That doesn't hold up pro.
 
 **The head pack still may not charge (2026-12-22).** The rules below are in the firmware library and pass their tests, but there is no program for the board, and nothing has run on a real chip.
 
@@ -124,9 +132,9 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 
 **Ultra-Fit isn't made for sharing either** (Molex's application specification for it, seen in a search result, not read yet). So the current must not depend on it, for any plug here:
 - **Each contact has to carry the whole current alone.** Ultra-Fit's can: 12 to 14 A at most, against 5 A. A second VBAT and GND contact is then only a spare, for when the first goes bad. Nano-Fit has no such margin (7.0 A).
-- **That is why Ultra-Fit stays my choice.** With one contact each, a single bad one loses the pack. And if only GND opens, the head's ground rises by the pack voltage and the data line becomes the way back (nogn).
-- **To be settled with Molex's document:** whether a spare in parallel is allowed when neither contact is relied on. If not: Ultra-Fit with 4 contacts (one VBAT, one GND, charge, data).
-- **Our data pin has the same gap.** With GND open, `D9` and 100 Ω are all that stand between the RP2350 and the head's supply current. Proposed: 1 kΩ on each side of the plug. Not in the loon yet.
+- **Decided (coordinator, 2026-12-22): Ultra-Fit.** One contact is counted for the full current, the second is only a spare. With one contact each, a single bad one would lose the pack.
+- **Final once Molex's drawing is here.** The current per contact has to hold at the temperature inside the head, not at 25 °C.
+- **Our data pin has the same gap.** With GND open, `D9` and a resistor are all that stand between the RP2350 and the head's supply current. Agreed with nogn: 1 kΩ on each side of the plug (`R35`, in the loon).
 - Other plugs on our boards: none pairs contacts for a load.
 
 It goes in the loon only once nogn and skul agree.
@@ -169,12 +177,12 @@ It goes in the loon only once nogn and skul agree.
 - **Current:** 5 A continuous. The trips are 10 A for 1 s, 20 A for 0.1 s and 40 A for 30 µs. Today's board copper can't carry even the 5 A.
 
 **The yaw motor sits between the two legs of the mini's pack (skul, 2026-12-22, middle guesses, not measured).** Its housing reaches 50 °C in a 25 °C room and 60 °C in a 35 °C room, and warms the cells beside it by 3 to 7 °C.
-- **Two more sensors, one on each leg cell beside the motor,** as well as the one on the middle cell. The AFE has room: `DCHG` (pin 31) and `DDSG` (pin 32) are unused and can each read a thermistor. It cuts off on the hottest one by itself. Planned for the next LV board, with an 8-way sense plug; not in the loon.
-- **The firmware has to follow:** switch both inputs on, send the head the hottest cell, use the coldest for the cold limits, and treat any missing sensor as today's.
-- **What it costs:** 3 to 7 °C less room temperature at full power. By our table an aged P28A pack at 47 W reaches 48 °C in a 31 °C room; beside the motor that is 24 to 28 °C.
+- **Three sensors:** one on the cell beside the motor in each leg, one on the middle cell. In the loon: `J2` pins 5 to 7, AFE pins 21, 31 and 32. The AFE cuts off on the hottest by itself.
+- **In the firmware library (#124):** the head gets the hottest, the coldest counts for the cold limits. A missing or shorted one means no charging and a fault to the head, and the AFE opens the pack after its delay. **No pack goes into a head without all three.**
+- **Which room temperatures are allowed:** only skul's table counts, `head/desk/cooling/LAYOUT.md`. **Withdrawn:** the 31 °C and the 24 to 28 °C that stood here.
 - **Charging stops at 45 °C.** With the air there near 40 °C (35 °C room), that leaves almost nothing while the motor works.
 
-**Heat, agreed with skul in outline.** From 48 °C at the cell sensor the head lowers its power in steps. At 52 °C (our warning) it goes to its lowest mode and stops moving. At 57 °C we cut off after 20 s. skul puts the hottest cell up to 3 K above the sensor, so 57 °C can mean 60 °C, the cell's limit, with nothing to spare.
+**Heat, agreed with skul (2026-12-22).** The power steps by hottest cell are in the same file, from "charging off" at 45 °C to a clean shutdown at 54 °C. At 57 °C we cut off after 20 s. From 54 °C a cell needs about 100 s to 57 °C even with no cooling at all (47 W, 45 mΩ), so the 20 s shutdown fits. That is for normal heat; a failing cell can be faster, and then our cut comes first.
 
 ## Pin review
 
@@ -215,12 +223,16 @@ The first production RP2350 (A2) has a fault, erratum E9: an input that is somew
 | HV, GPIO8 | `LAT_SENSE_N` | `Q24`, low = latched | **10 kΩ up** | driven |
 | HV, GPIO9 | `CAN_PWR_EN` | our output | **4.7 kΩ down** (was 100) | 0.56 V |
 | HV, GPIO3 | `CAN_RX` | `U5`; undriven while its supply is off | internal pull-up, by firmware | driven when it matters |
-| LV, GPIO2/3 | `EXT_SDA_HDQ`, `EXT_SCL` | nogn, 10 kΩ up on its board; open when unplugged | internal pull-up, by firmware | driven when plugged in |
+| LV, GPIO2/3 | `EXT_SDA_HDQ`, `EXT_SCL` | we only pull low; nogn has 33 kΩ up on each side of its level shifter; open when unplugged | internal pulls off | driven when plugged in; about 0.55 V when nogn pulls low |
 | LV, GPIO6/7 | AFE's `CFETOFF`, `DFETOFF` | our outputs; the AFE ignores them today | none. **4.7 kΩ down each before the AFE is set to use them** | – |
 | LV, GPIO19/20 | `CHG_OK`, `CHG_PROCHOT` | charger: pulls low | 10 kΩ up | driven |
 | LV, GPIO26 | charger's current reading | analogue: firmware keeps the digital input off | none | – |
 
 **Why two of them got a transistor.** The latch and the backup chip can't drive 8.2 kΩ. TI gives `COUT`'s 6 V at 100 µA only; the latch holds itself with about 100 µA. `Q24` and `Q25` are switched by voltage and take nothing. As a bonus the processor can no longer pull the AFE's `CFETOFF` low against the backup chip.
+
+**`TS2` must never be set to measure anything.** While the pack is awake the button's pull-up lifts it to about 2.9 V; as a measuring input it allows about 2.1 V (audit). LV's library sets it to "off" and checks it. HV's firmware has to do the same.
+
+**If "tripped" (`SEC_TRIP_N`) reads wrong:** an open joint at `Q25` or `R104` reads "not tripped". The backup still opens the FETs. The firmware has to compare the pin with what the AFE reports.
 
 **The button (fault 25), from KiCad's netlist.** From `TS2` the only way to the processor is `R45`, then `D34` (HV), or `R22`, then `D16` (LV), and the diode blocks in that direction. So a dead, unpowered or wrongly programmed processor can't pull `TS2` low: it can't wake the pack or stop its shutdown.
 
@@ -635,7 +647,7 @@ First reader: the hart worker, 2026-12-22. Read from KiCad 10.0.9's netlist of t
 - **Without the bias it doesn't work:** −0.66 V at −20 °C, −0.47 V at 85 °C, as before the fix. Calculated, with the diode's voltage assumed.
   - **The short itself pulls +3.3 V down:** no difference. `C74` holds the bias for the 0.1 ms (its time constant is 47 ms).
   - **Asleep, +3.3 V off:** the FETs are off too, so there is no short current and no dip.
-  - **A short at the moment of waking:** `C74` needs up to 8.5 ms after +3.3 V to charge. The AFE keeps the FETs off until the firmware turns them on. **Rule for the firmware on both boards: FETs no earlier than 50 ms after +3.3 V.** HV has no firmware yet; LV's still has to be checked for it.
+  - **A short at the moment of waking:** `C74` needs up to 8.5 ms after +3.3 V to charge. multisim: a short after 1 ms fails (−0.45 V for 33 µs), after 10 ms it passes. The reset chip (`U8`, LV `U6`) holds the processor for at least 120 ms, so nothing can switch the FETs on earlier.
 - **The bias can't fake a charger or a removed load.** With P+ shorted it lifts the pins by less than 0.1 V. With P+ open it reaches 0.65 V at most (−40 °C): below `LD`'s wake level (0.8 V or more) and far below the 4 V that counts as "load removed". "Charger present" needs more than the pack voltage. `LD`'s own pull-up isn't affected, because the diode blocks that way.
 - The bias costs 0.06 mA.
 - **Head pack (LV):** it had no clamp on these pins at all, so the same circuit is in its loon (`R56`, `C57`, `D13`–`D15`). **Still open there:** how far its output dips, its `DSG` pin (straight to the gate through 1 kΩ, no `Q21`), and the charger's battery-side pins if it is charging at that moment. Asked of multisim.
@@ -648,6 +660,62 @@ First reader: the hart worker, 2026-12-22. Read from KiCad 10.0.9's netlist of t
 - **Unplugged when the board wakes:** nothing pulls `S3_DFETOFF` low, so `R53` lifts it to 3.3 V: "unplugged". The same with pack voltage on `S3`.
 - **Plugged in when the board wakes:** `Q23`'s own diode pulls the pin to about 0.6 V first. That leaves 2.7 V on its gate against 2.1 V needed at −20 °C, so it turns on and the pin falls to 0.3 V: "plugged in".
 - **If `Q23` fails shorted,** the old problem is back.
+
+## Two safety rules that rest on firmware
+
+| rule | does the hardware enforce it? | what is left |
+|---|---|---|
+| FETs no earlier than 50 ms after +3.3 V | **Yes, both boards, now.** After power-up the AFE keeps the FETs off until it gets a command, and only the processor can send one. `TLV803R` (HV `U8`, LV `U6`) holds the processor in reset for 120 to 280 ms | nothing in the firmware. LV's library had no such wait; it now has 50 ms as a second lock (#124) |
+| the AFE opens the FETs when the firmware dies | **Partly.** Firmware that never got as far as setting up the AFE can't have the FETs on. After that it rests on the AFE's own watchdog, which the firmware has to switch on (5 s). LV's library reads the setting back before it allows the FETs; HV has no firmware yet | the bench test below, on each board type |
+
+The AFE could keep the watchdog setting in its one-time memory. Nothing gets burnt in before a bench test.
+
+**Bench test, must pass before the first real pack is connected.** Current-limited supply instead of cells, a resistor as load, FETs on:
+1. Stop the processor with the debugger. Both FET gates have to be off within 6 s.
+2. Again with the processor held in reset, and with the I²C lines cut.
+3. **Deliberate fault:** load firmware with the watchdog setting left out. It has to refuse to switch the FETs on.
+4. **Deliberate fault:** the same with that check removed too. The FETs then stay on after the processor stops. This shows that test 1 really tests the watchdog.
+5. Let the processor run again. Write down whether the output comes back by itself.
+6. Power up ten times with a scope on +3.3 V and both gates: at least 50 ms between them, with a program that asks for the FETs at once.
+
+## `Q7`'s heat while an empty pack charges (LV)
+
+`Q7` drops the difference between the charger's system voltage and the pack. Lowest pack that may charge: 6.0 V.
+
+| case | in `Q7` |
+|---|---|
+| before: system at 9.2 V + 2 %, 256 mA + 20 % | 1.04 W |
+| charge current set too high: the charger's own clamp, 384 mA + 15 % | 1.50 W |
+| system voltage set to its highest, 16.1 V | 4.6 W |
+| **now:** system 0.2 to 0.46 V above the pack, plus 2 %, 384 mA + 15 % | **0.28 W at most** |
+
+**A bigger FET alone doesn't fix it.** The heat has to leave through a 63 × 24 mm board with one face against the cells. Calculated as a plate with one 1 oz plane and a 15 × 10 mm drain area, 8 W/m²K, and the AO4407A's 24 °C/W to its leads:
+
+| in `Q7` | board on average | board under `Q7` | inside `Q7` |
+|---|---|---|---|
+| 1.04 W | +86 °C | +102 °C | +127 °C |
+| **0.28 W** | **+23 °C** | **+27 °C** | **+34 °C** |
+
+So about 89 °C inside `Q7` with 55 °C air in the head (150 °C allowed). The air flow beside the pack is a guess, and the charger's own losses come on top.
+
+- **If the setting is wrong:** the firmware reads it back before any current and every 10 s, and doesn't charge if it doesn't hold.
+- **If the firmware itself is wrong:** at 1.5 W the board sensor `TH1`, beside `Q7`, reaches 80 °C and the AFE opens the pack after 20 s, without the processor. At 4.6 W that is too slow, and `Q7` would burn out first.
+- **Gate:** 8.5 to 11.5 V below the system voltage; the AO4407A allows 25 V. At a 6 V pack only about 6 V is left, enough for 0.4 A (threshold 3 V at most).
+- **Bench:** `Q7`'s and `TH1`'s temperature at 6.0 V, at the normal setting and at 9.2 V.
+
+## LV: short on the output
+
+multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 132 A for a pulse. It takes about 6 kW for 2 µs and reaches its 30 V breakdown. `Q1` carries the same current.
+
+- **Where the time goes:** 30 µs is our own setting, and the sense filter adds a 30 µs time constant. Both were there for the head's inrush. The precharge agreed with nogn removes that reason.
+- **What limits the current (our estimates, no maker gives a minimum):** new, warm, full P28A cells 8 mΩ each, fuses 7, FETs 2, shunt 2: about 35 mΩ, so about 360 A today. With P50B cells about 26 mΩ. Copper isn't counted.
+- **AFE delay:** TI gives 0.6 µs typical and no maximum at the fastest setting. 3 µs is the cautious case, 8 µs the stress case.
+- **Being simulated:** `Q1` and `Q2` as CSD18510Q5B (40 V, 400 A pulse), fastest AFE setting, 2 µs filter, HV's turn-off stage, a 3 kW clamp on the cell side. If one FET isn't enough, two, and one alone has to pass. If that fails too, a separate comparator.
+- **Charger's sense pins:** a small P-FET with its gate on ground in each sense line, so the pin can't follow the output below ground. The sense points don't move.
+- **Pass:** 0.7 of the safe area or less for the worst single part, every pin inside its limits, and again with a second short 1 s later. Fuses don't count.
+- **No LV layout before this passes.**
+
+**HV pro** passes multisim's short cases at 0.65 to 0.67 with the AFE's nominal delay. TI gives no tolerance for it either, so it is being rerun with one whole 15 µs step more. The real delay goes on the bench list for the first board, behind a current-limited or fused supply.
 
 ## Custom symbols and footprints
 

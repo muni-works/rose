@@ -49,9 +49,10 @@
 [part "TP_B2" "Connector:TestPoint" "B2 (Cell2+/3- weld tab)" "hart_bms:WeldTab_21700_3x1.5mm" #["1" "TAP_B2"]]
 [part "TP_B3" "Connector:TestPoint" "B3 (Cell3+ weld tab)" "hart_bms:WeldTab_21700_3x1.5mm" #["1" "CELL_P"]]
 
-;; Kelvin sense taps + middle-cell (c2) NTC bead (JST-GH 6-pin or solder tabs)
-[part "J2" "Connector_Generic:Conn_01x06" "Cell taps B0..B3 + middle-cell 10k 103AT NTC" "Connector_JST:JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal"
-  #["1" "B_NEG" "2" "TAP_B1" "3" "TAP_B2" "4" "TAP_B3" "5" "AFE_TS1" "6" "B_NEG"]]
+;; Kelvin sense taps + three 10k 103AT NTC beads: middle cell, and the cell beside the yaw motor in each leg. The hottest
+;; decides; a missing one counts as too hot. The pack must not go into a head without all three.
+[part "J2" "Connector_Generic:Conn_01x08" "Cell taps B0..B3 + 3x 10k 103AT NTC" "Connector_JST:JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal"
+  #["1" "B_NEG" "2" "TAP_B1" "3" "TAP_B2" "4" "TAP_B3" "5" "AFE_TS1" "6" "AFE_TS_LEG1" "7" "AFE_TS_LEG2" "8" "B_NEG"]]
 
 ;; 0.5 A tap fuses (SKUL-PACK.md §4: pinched tap wire cannot become a short)
 [part "F2" "Device:Fuse" "0.5A 32V tap fuse" F0805 #["1" "TAP_B1" "2" "B1_F"]]
@@ -117,7 +118,7 @@
     "17" "B_NEG"   "18" "AFE_SRP" "20" "AFE_SRN"
     "21" "AFE_TS1" "22" "AFE_TS2_WAKE" "23" "AFE_TS3"
     "24" "AFE_REG18" "25" "AFE_ALERT" "26" "I2C_SCL" "27" "I2C_SDA"
-    "28" "B_NEG"   "29" "AFE_CFETOFF" "30" "AFE_DFETOFF" "31" "B_NEG" "32" "B_NEG"
+    "28" "B_NEG"   "29" "AFE_CFETOFF" "30" "AFE_DFETOFF" "31" "AFE_TS_LEG1" "32" "AFE_TS_LEG2"
     "33" "AFE_RST_SHUT" "35" "+3V3" "36" "AFE_REGIN" "37" "AFE_BREG"
     "38" "AFE_FUSE" "41" "AFE_LD" "42" "AFE_PACK"
     "43" "AFE_DSG" "45" "AFE_CHG" "46" "AFE_CP1" "47" "AFE_BAT"]]
@@ -158,7 +159,7 @@
 ;; FUSE pin current-limit resistor (≤2 mA per SLUSE13B footnote 2)
 [r "R15" "1k" "AFE_FUSE" "AFE_FUSE_R"]
 
-;; On-board FET/charger-zone NTC on TS3 (10k 103AT)
+;; On-board NTC on TS3 (10k 103AT). Layout: between Q7 and Q2
 [part "TH1" "Device:Thermistor_NTC" "10k 103AT (FET plane)" R0402 #["1" "AFE_TS3" "2" "B_NEG"]]
 
 ;; High-side back-to-back protection N-FETs (common-drain per BQ76952 Figure 16-2)
@@ -246,7 +247,7 @@
 [flag "PF6" "+1V1"]
 
 ;; +3V3 MCU decoupling (CIN + per-bank 100 nF)
-[cfp "C23" "10u 10V X5R (CIN, at pins 49/47)" C0603 "+3V3" "GND"]
+[cfp "C23" "10u 10V X5R GRM188R61A106KE69 (CIN, at pins 49/47)" C0603 "+3V3" "GND"]
 [c   "C59" "4.7u 6.3V (at pin 23)" "+1V1" "GND"]
 [r   "R57" "33" "+3V3" "VREG_AVDD"]
 [c   "C58" "4.7u 6.3V" "VREG_AVDD" "GND"]
@@ -259,8 +260,8 @@
 [c "C29" "100n" "+3V3" "GND"]
 [c "C30" "100n" "+3V3" "GND"]
 
-;; 12 MHz crystal (ABM8-12.000MHZ-B2-T, 3225)
-[part "Y1" "Device:Crystal_GND24" "12MHz" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+;; 12 MHz crystal, Raspberry Pi's own part: 10 pF load, 50 Ohm at most. The 15 pF and 1 kOhm below only suit this one.
+[part "Y1" "Device:Crystal_GND24" "ABM8-272-T3 12MHz" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
   #["1" "XTAL_XIN" "3" "XTAL_XOUT_R" "2" "GND" "4" "GND"]]
 [r "R30" "1k" "XTAL_XOUT" "XTAL_XOUT_R"]
 [c "C31" "15p" "XTAL_XIN" "GND"]
@@ -275,6 +276,10 @@
 [part "SW2" "Switch:SW_Push" "BOOTSEL" "Button_Switch_SMD:SW_SPST_B3U-1000P"
   #["1" "BOOTSEL_BTN" "2" "GND"]]
 
+;; Holds the processor in reset for 120 to 280 ms after +3.3 V, so no firmware can switch the FETs on before the clamp on
+;; PACK and LD is ready (8.5 ms). The 2.64 V version on purpose: the AFE's 3.3 V may be as low as 3.0 V, and the 2.93 V
+;; version needs up to 3.03 V to let go. Open drain, so the SWD plug can still pull RUN low.
+[part "U6" "Power_Supervisor:LM809" "TLV803RDBZR (2.64V, 120ms min)" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "MCU_RUN" "3" "+3V3"]]
 ;; Reset + 4-LED edge fuel-gauge bar (SW1 tap = SoC/health, hold = ship mode) + 6-pin SWD/BOOTSEL
 [r "R33" "10k" "+3V3" "MCU_RUN"]
 [c "C34" "100n" "MCU_RUN" "GND"]
@@ -304,8 +309,9 @@
   #["1" "VBAT_OUT" "2" "GND" "3" "PACK_CHG" "4" "PACK_HDQ"]]
 [flag "PF7" "PACK_CHG"]
 
-;; HDQ ESD protection + series resistor to RP2350A GPIO2 (open-drain / PIO HDQ)
-[r "R35" "100" "PACK_HDQ" "EXT_SDA_HDQ"]
+;; HDQ ESD protection + series resistor to RP2350A GPIO2 (open-drain / PIO HDQ). 1k on nogn's side too, pull-ups only there.
+;; Open: D9 sits right on the contact, so a battery wire touching it burns D9. To be settled with the final plug.
+[r "R35" "1k" "PACK_HDQ" "EXT_SDA_HDQ"]
 [part "D9" "Device:D_TVS" "PESD5V0S1BL" "Diode_SMD:D_SOD-882" #["1" "PACK_HDQ" "2" "GND"]]
 
 ;; Optional 2-pin JST-GH I2C header for hart mini (DNP on head pack)
@@ -403,8 +409,11 @@
 [c "C54" "100n 25V" "CHG_SRP_PIN" "CHG_SRN_PIN"]
 [c "C55" "100n 25V" "CHG_SRP_PIN" "GND"]
 [c "C56" "100n 25V" "CHG_SRN_PIN" "GND"]
-[part "Q7" "Transistor_FET:AO3401A" "AO3401A 30V 4A P-FET (BATFET)" "Package_TO_SOT_SMD:SOT-23"
-  #["1" "CHG_BATDRV" "2" "CHG_VSYS" "3" "CHG_BAT"]]
+;; Q7: BATDRV pulls the gate 8.5 to 11.5 V below VSYS (25 V allowed); Ciss 2.6 nF at most (TI wants 1 to 3, under 5).
+;; On an empty pack it works as a linear regulator. The board, not the FET, limits that: about 0.3 W is all right, 1 W is not.
+;; So the firmware sets VSYS just above a low pack. Backup without firmware: TH1 sits next to Q7 and opens the pack at 80 C.
+[part "Q7" "Transistor_FET:IRF7404" "AO4407A 30V P-FET (BATFET)" "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+  #["1" "CHG_VSYS" "2" "CHG_VSYS" "3" "CHG_VSYS" "4" "CHG_BATDRV" "5" "CHG_BAT" "6" "CHG_BAT" "7" "CHG_BAT" "8" "CHG_BAT"]]
 
 
 ;; ============================================================================
@@ -429,13 +438,13 @@
   #["CHG_VBUS_F"  6.3 "R37.2" "Q3.5" "C38.1" "C39.1"]
   #["CHG_SW1"     5.0 "Q3.1" "Q3.2" "Q3.3" "Q4.5" "L1.1"]
   #["CHG_SW2"     5.0 "L1.2" "Q5.5" "Q6.1" "Q6.2" "Q6.3"]
-  #["CHG_VSYS"    3.0 "Q6.5" "Q7.2" "C52.1" "C53.1"]
-  #["CHG_BAT"     3.0 "Q7.3" "R50.1"]
+  #["CHG_VSYS"    3.0 "Q6.5" "Q7.1" "Q7.2" "Q7.3" "C52.1" "C53.1"]
+  #["CHG_BAT"     3.0 "Q7.5" "Q7.6" "Q7.7" "Q7.8" "R50.1"]
   #["SFH_HTR"     3.0 "F5.3" "Q8.5"]
 ]]
 ;; Looked at: gates, sense taps behind 0.5 A fuses, logic, small supplies.
 [let not-power #[
-  "+1V1" "+3V3" "AFE_BREG" "AFE_REGIN" "AFE_TS1" "AFE_TS2_WAKE" "B1_F" "B2_F" "B3_F" "BOOTSEL_BTN" "BREG_COL"
+  "+1V1" "+3V3" "AFE_BREG" "AFE_REGIN" "AFE_TS1" "AFE_TS2_WAKE" "AFE_TS_LEG1" "AFE_TS_LEG2" "B1_F" "B2_F" "B3_F" "BOOTSEL_BTN" "BREG_COL"
   "CHG_BATDRV" "CHG_G" "CHG_HIDRV1" "CHG_HIDRV2" "CHG_LODRV1" "CHG_LODRV2" "DSG_G" "EXT_SCL" "EXT_SDA_HDQ" "FUSE_GATE"
   "MCU_RUN" "PACK_HDQ" "SWCLK" "SWDIO" "TAP_B1" "TAP_B2" "TAP_B3" "VREG_AVDD" "VREG_LX" "WAKE_G"
 ]]

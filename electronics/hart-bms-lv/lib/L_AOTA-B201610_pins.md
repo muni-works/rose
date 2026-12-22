@@ -3,7 +3,7 @@
 - **Datasheets:** Abracon AOTA-B201610S3R3-101-T, revision A, 9/13/2024 (land, dot); RP2350 datasheet, section 6.3.8, figures 25, 26 and 28.
 - **Footprint:** `hart_bms:L_Abracon_AOTA-B201610`, ours. Two pads 1.0 × 1.6 mm, 1.0 mm apart.
 - **Drawn by:** hart worker, 2026-12-22.
-- **Checked by:** nobody yet.
+- **Checked by:** loon-sot, 2026-12-22, at 76422723. Land and dot right.
 
 | pad | net | mark |
 |---|---|---|

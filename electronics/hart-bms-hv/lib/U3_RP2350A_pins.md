@@ -5,7 +5,7 @@
 - **Drawn by:** hart worker (first committed in b2c627c).
 - **Checked by:** loon-sot worker, 2026-12-22, against the datasheet, on `hart_bms_hv.loon` at 74adcec. The record is void if the symbol, footprint, part number or a net below changes.
 
-**Changed since that check, needs another look (2026-12-22):** pins 10, 12 and 46. The first check missed that `VREG_AVDD` must be RC filtered (datasheet 6.3.8.1); the audit found it later the same day.
+**Pins 10, 12, 37 and 46 changed after that; checked again by loon-sot, 2026-12-22, on both boards at 76422723.** The first check missed that `VREG_AVDD` must be RC filtered (datasheet 6.3.8.1); the audit found it later the same day.
 
 **Result:** all 60 pins and the exposed pad match.
 

@@ -19,7 +19,10 @@ output instead of the battery, the button line can wake the pack or stop it
 shutting down, the processor's core supply has the wrong capacitors and coil, and
 the PACK and LD pins of the BQ76952 go below their limit in a short.
 
-STILL OPEN: Q7 gets too hot charging an empty pack, and the charger's battery
-pins may go below ground in a short.
+A SHORT ON THE OUTPUT DESTROYS THE DISCHARGE FET (simulated: about 230 A or more,
+132 A allowed) and pulls the charger's battery pins and the BQ76952's DSG pin
+below their limits. No fix is drawn yet.
+
+Q7 gets too hot charging an empty pack on this board.
 
 Details: electronics/hart-bms-lv/fab/FAB_README.md

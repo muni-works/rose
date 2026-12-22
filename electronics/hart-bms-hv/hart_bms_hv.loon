@@ -368,7 +368,7 @@
 [c   "C37" "100n" "+1V1" "B_NEG"]
 [c   "C38" "100n" "+1V1" "B_NEG"]
 [c   "C39" "100n" "+1V1" "B_NEG"]
-[cfp "C40" "10u 10V X5R (CIN, at pins 49/47)" C0603 "+3V3" "B_NEG"]
+[cfp "C40" "10u 10V X5R GRM188R61A106KE69 (CIN, at pins 49/47)" C0603 "+3V3" "B_NEG"]
 [c   "C76" "4.7u 6.3V (at pin 23)" "+1V1" "B_NEG"]
 [r   "R105" "33" "+3V3" "VREG_AVDD"]
 [c   "C75" "4.7u 6.3V" "VREG_AVDD" "B_NEG"]
@@ -377,12 +377,21 @@
 [c   "C42" "100n" "+3V3" "B_NEG"]
 [c   "C43" "100n" "+3V3" "B_NEG"]
 [c   "C44" "100n" "+3V3" "B_NEG"]
-[part "Y1" "Device:Crystal_GND24" "12MHz" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+[c   "C77" "100n" "+3V3" "B_NEG"]
+[c   "C78" "100n" "+3V3" "B_NEG"]
+[c   "C79" "100n" "+3V3" "B_NEG"]
+[c   "C80" "100n (at U4 pin 8)" "+3V3" "B_NEG"]
+;; Raspberry Pi's own crystal: 10 pF load, 50 Ohm at most. The 15 pF and 1 kOhm below only suit this one.
+[part "Y1" "Device:Crystal_GND24" "ABM8-272-T3 12MHz" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
   #["1" "XTAL_XIN" "3" "XTAL_XOUT_R" "2" "B_NEG" "4" "B_NEG"]]
 [r "R54" "1k"  "XTAL_XOUT" "XTAL_XOUT_R"]
 [c "C45" "15p" "XTAL_XIN" "B_NEG"]
 [c "C46" "15p" "XTAL_XOUT_R" "B_NEG"]
 [r "R55" "10k" "+3V3" "QSPI_SS"]
+;; Holds the processor in reset for 120 to 280 ms after +3.3 V, so no firmware can switch the FETs on before the clamp on
+;; PACK and LD is ready (8.5 ms). The 2.64 V version on purpose: the AFE's 3.3 V may be as low as 3.0 V, and the 2.93 V
+;; version needs up to 3.03 V to let go. Open drain, so the SWD plug can still pull RUN low.
+[part "U8" "Power_Supervisor:LM809" "TLV803RDBZR (2.64V, 120ms min)" "Package_TO_SOT_SMD:SOT-23" #["1" "B_NEG" "2" "MCU_RUN" "3" "+3V3"]]
 [r "R56" "10k" "+3V3" "MCU_RUN"]
 [c "C47" "100n" "MCU_RUN" "B_NEG"]
 

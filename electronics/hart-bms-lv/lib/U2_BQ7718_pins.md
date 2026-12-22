@@ -3,7 +3,7 @@
 - **Datasheet:** TI SLUSAX1L: figure 6-1 and table 6-1 (pins), drawing 4218853/A, DPJ0008A (package, land, paste).
 - **Symbol:** `hart_bms:BQ7718`, ours. **Footprint:** `hart_bms:TI_DPJ0008A_WSON-8-1EP_4x3mm_P0.65mm`, ours, top view, pin 1 top left, counting anticlockwise.
 - **Drawn by:** hart worker, 2026-12-22.
-- **Checked by:** nobody yet.
+- **Checked by:** loon-sot, 2026-12-22, at 76422723. Pins, land and pad 9 right. The paste openings were not compared with the stencil page.
 
 **Land from TI:** eight pads 0.7 × 0.25 mm, 0.65 mm pitch, rows 3.7 mm apart, thermal pad 2.3 × 2.3 mm. Paste under the pad: four squares of 1.02 mm, 0.61 mm from the middle. No vias drawn; TI calls them optional.
 
