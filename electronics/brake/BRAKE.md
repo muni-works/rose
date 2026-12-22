@@ -242,25 +242,26 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 
 ### The brake plug: no single contact may end all braking (coordinator, 2026-12-22)
 
-On paper only, goes into the circuit after multisim's run.
+On paper only, goes into the circuit after multisim's run. **Two plus and two ground contacts, four wires, one common bus.** Each contact alone has to carry 19 A for a whole fall (0.23 s).
 
-| Way | One contact open | Verdict |
+- **nerv's end: one locking 2x2 plug in J17's place** (nerv's proposal, two XT30 don't fit there). Candidate Molex Mega-Fit, 5.7 mm pitch, right angle, 76825-0004. Molex's family sheet says 30 A per circuit, shops say 23 to 27, so 19 A is covered even for good. **Mated it stands 16.8 mm above the board** (drawing 768250004, "REF"). nerv has to check height and room. Molex's product specification with the derating is missing.
+- **This board's end: two XT30PW-F side by side,** because only 8 mm of height are allowed. Each carries one plus and one ground. Rated 15 A for good and 30 A for a minute (Amass, plug half).
+- **Not one plug per channel:** with one open, the other channel has only two capacitors, up to 57.3 V.
+
+**How an open contact is found: a 2 mohm resistor in series with each of the four, and an amplifier on each.**
+
+| | Measuring resistors (chosen) | A transistor per contact |
 |---|---|---|
-| One plug per channel, each with its own two capacitors | the other channel brakes alone, on two capacitors: up to **57.3 V** old and cold, 59.5 V if one of those is open too | no, over the limit |
-| **Two XT30 side by side on the same bus, each good for the full current** | nothing changes, the other one carries 19 A for 0.2 s (Amass: 15 A for good, 30 A for a minute) | **chosen** |
+| Finds an open contact | before every start, and at every real braking | about once a second |
+| Finds a bad contact | yes, the two currents of a pair differ | only from some tens of ohms up |
+| Costs margin to 57 V | 0.08 V with one contact open, half with both good | up to 0.8 V if a gate supply fails, on each side |
+| Own faults that end braking | none: an open resistor is one open contact, and is found | shorted or open transistors hide faults |
+| Parts | 4 resistors, 4 amplifiers | 4 transistors, 2 floating gate supplies, switched load |
 
-**Two contacts hide each other's fault, so each plus gets its own check while running:** one N-channel transistor between each plus contact and the bus, its body diode toward the bus. Normally on. About once a second U20 switches one off for a few milliseconds. With a good contact the plug side stays at the bus, held by the other plug. With an open one 100k pull it to 0. **It fails safe:** switched off or dead, its body diode still lets braking current through, at about 0.8 V more. Then nerv finishes the step and sits.
-
-**audit's conditions (2026-12-22), all still to be drawn and calculated:**
-
-- **Margin:** a shared gate supply that fails would send everything through both body diodes, 0.8 V more: 56.8 becomes 57.6 V, and the best row leaves only 0.3 V. So **each transistor gets its own gate supply.** One failed supply then leaves the other plug fully on, and the 0.8 V need two faults. To be proven on the drawing.
-- **Ground contacts the same way, mirrored:** one N-channel transistor per ground contact, source at the board's ground, drain at the plug, 100k pulling the plug side up. Gates from the 12 V of two different deciders. Off, it costs up to 0.8 V as well.
-- **Transistor shorted or open:** hidden from the once-a-second check. Found before each start, motors off, with the pulse of step 4: both off, the bus must stay a diode drop below the plug side. Each one on in turn, it must come back up. Only the change counts, because the dividers' tolerance is larger than 0.6 V. **Whether U20 can resolve that isn't shown yet.**
-- **Bad but not open contact:** against 100k even 1 kohm looks good. About 50 mA of load during the check finds some tens of ohms and more. **Not found: anything below that.**
-- Threshold from the transistor's hot leakage: 100 uA already lift an open plug side to 10 V.
-- A gate resistor each, 100 V parts, one body diode with 19 A for a whole fall (15 to 19 W for 0.2 s).
-- With both power grounds open the signal cable's ground would carry the braking current (today D2 and D3).
-- Open as well: the second socket on nerv, room for both plugs.
+- **Test before the start, motors off but nerv's ports on:** the 80 us pulse of step 4 pulls the bus down, and the pack refills it through the contacts. Calculated 9 to 15 A in all, for about 0.2 ms: 9 to 15 mV per contact when both are good, 0 and 18 to 30 mV when one is open.
+- **While walking** a contact that opens stays unnoticed until the next braking. The other one carries everything until then, so ending braking takes two failed contacts.
+- `BRK_STAT` 72 % (nerv's choice): one contact open. Finish the step, sit, no new start. A failed channel goes first and sends its own value.
+- **Open:** whether nerv can have the ports on during the test; the amplifiers on the plus side have to take the full bus, 93.6 V for a short time (no part chosen, no sheet read); U20 needs four more measuring inputs, and it has none free; whether it catches 0.2 ms cleanly; a plug at nerv that isn't pushed in fully could open both contacts of a pair, the latch and this test have to cover that.
 
 ### Single failures that can drop the robot, or end all braking
 
@@ -284,7 +285,7 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 ## After multisim's run: changes collected so far
 
-`brake.loon` stays as it is until then. None of these is drawn.
+`brake.loon` stays as it is until then. None of these is drawn. **Blocking (coordinator): nobody signs before the first row, R324, R325, R524 and R525, is in.**
 
 | Change | Why |
 |---|---|
@@ -292,7 +293,7 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 | **47k between `LIVE` and U20's pin 3** | audit: that pin failing low blinds the cut-off at once. With 47k it can't. Failing high it only lifts `LIVE` to 0.5 V, the cut-off trips from 1.58 V on: one single failure less that drops the robot |
 | R91 to R94: 0.15 instead of 0.22 ohm | margin to 57 V |
 | Air coil instead of the powder core | conditions below |
-| Second brake plug with a check of each plus contact | one open contact ends all braking |
+| **Two plus and two ground contacts, each with its own 2 mohm and amplifier** | one open contact ends all braking |
 | Comment at D39, D59 | the latch holds from about 9 to 9.5 V of supply up, not 6 (audit) |
 
 **Air coil, audit's conditions:** at least 0.2 uH as built, one measured on the finished board. No copper under it on any layer, distance to the metal plate. The 3 nH of the shunt include what the coil couples into the sense wires: 1 nH adds about 15 mV, and with the wrong direction it delays the trip. About 330 A at 0.2 uH, the switch's 400 A are reached near 0.17 uH. **Distances count from the coil's centre,** and the fields of both coils add up at each shunt. **Metal close above it lowers the inductance:** what the cover over the board is made of is open, to be measured with it on. A 270 nH type of the same series would leave more room (about 280 A calculated), if its height fits. Peaks with 0.2 to 0.25 uH are no higher (56.5 V with one capacitor open, 56.7 V new).
