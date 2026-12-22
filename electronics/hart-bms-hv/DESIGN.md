@@ -71,8 +71,8 @@ Checks, re-run 2026-12-22 on `hart_bms_hv.kicad_pcb`:
 - **Placement:** 125 footprints, 0 pad-bbox overlaps, all inside the 110 × 66 mm outline.
 - **DRC** (`tools/drc_check.rs`: exact pad shapes, via-span aware, zone-aware connectivity, KiCad anchor rules, 0.09 mm rule):
   - **Clearance:** 0 shorts, 0 clearance violations, 0 pad-pad violations.
-  - **Connectivity:** 0 open links. `B_NEG` is checked as the `In1.Cu` plane net.
-  - **Dangling track ends:** 0.
+  - **Connectivity: 3 open links, all at `U6` (`B0505S`).** `+5V_AFE` misses pin 2, and two `CAN_GND` tracks miss pin 3, by 0.04-0.12 mm of bare board, so the isolated CAN supply is dead as routed. This list said 0 until KiCad 10.0.9 caught it: the checker treated the round pads as squares. Fixed, and its open nets now match 10.0.9 on this board and two later routes. `B_NEG` is checked as the `In1.Cu` plane net.
+  - **Dangling track ends: 9.** Three are the `U6` opens. The other six end just off a rounded pad corner with the copper still overlapping; the thinnest is `SEC_CD` at (81.28, 8.70), about 3 µm, so treat it as open.
   - **Zone cuts:** 0. No foreign track or via inside a power pour.
   - **Vias:** 354 through vias, 0 microvias or blind vias.
   - **Hole to hole: 7 violations.** Seven router-placed via pairs sit 0.15-0.18 mm apart, hole edge to hole edge. JLCPCB needs 0.20 mm. The `EcadRules` value was 0.15 mm by mistake; it is now 0.25 mm, and the board has not been re-routed to it yet.

@@ -78,8 +78,10 @@ fn usize_at(l: &[Sexp], i: usize) -> usize {
 struct Pad {
     x: f64, y: f64, hx: f64, hy: f64, net: usize, layers: [bool; 4], drill: f64,
     // Real copper: round pads are a circle; custom pads are the union of their
-    // primitive bboxes (world frame). Empty `parts` + no `radius` = the rect above.
+    // primitive bboxes (world frame). Empty `parts` + no `radius` = the rect above with
+    // `corner`-rounded corners (oval, roundrect).
     radius: Option<f64>,
+    corner: f64,
     parts: Vec<(f64, f64, f64, f64)>,
     fp: usize,
 }
@@ -154,7 +156,7 @@ fn dist_seg_box(s: &Seg, rx: f64, ry: f64, hx: f64, hy: f64) -> f64 {
 // Exact distance from a segment centreline to a pad's real copper.
 fn dist_seg_rect(s: &Seg, p: &Pad) -> f64 {
     if let Some(r) = p.radius { return (dist_pt_seg(p.x, p.y, s.x1, s.y1, s.x2, s.y2) - r).max(0.0); }
-    if p.parts.is_empty() { return dist_seg_box(s, p.x, p.y, p.hx, p.hy); }
+    if p.parts.is_empty() { return (dist_seg_box(s, p.x, p.y, p.hx - p.corner, p.hy - p.corner) - p.corner).max(0.0); }
     p.parts.iter().map(|&(x, y, hx, hy)| dist_seg_box(s, x, y, hx, hy)).fold(f64::MAX, f64::min)
 }
 // Axis-aligned box (centre, half sizes) of a zone outline.
@@ -180,7 +182,7 @@ fn pad_pad_dist(a: &Pad, b: &Pad) -> f64 {
 }
 fn dist_pt_pad(px: f64, py: f64, p: &Pad) -> f64 {
     if let Some(r) = p.radius { return ((px - p.x).hypot(py - p.y) - r).max(0.0); }
-    if p.parts.is_empty() { return dist_pt_rect(px, py, p.x, p.y, p.hx, p.hy); }
+    if p.parts.is_empty() { return (dist_pt_rect(px, py, p.x, p.y, p.hx - p.corner, p.hy - p.corner) - p.corner).max(0.0); }
     p.parts.iter().map(|&(x, y, hx, hy)| dist_pt_rect(px, py, x, y, hx, hy)).fold(f64::MAX, f64::min)
 }
 
@@ -248,7 +250,12 @@ fn main() {
                     let drill = sub.find("drill").map(|d| f64_at(d, 1)).unwrap_or(0.0);
                     let net = sub.find("net").map(|n| usize_at(n, 1)).unwrap_or(0);
                     let shape = sub.as_list().unwrap().get(3).and_then(|e| e.as_atom()).unwrap_or("");
-                    let radius = if shape == "circle" { Some(sw.max(sh) * 0.5) } else { None };
+                    let radius = if shape == "circle" || (shape == "oval" && sw == sh) { Some(sw.max(sh) * 0.5) } else { None };
+                    let corner = match shape {
+                        "oval" => sw.min(sh) * 0.5,
+                        "roundrect" => sub.find("roundrect_rratio").map(|r| f64_at(r, 1)).unwrap_or(0.25) * sw.min(sh),
+                        _ => 0.0,
+                    };
                     let mut parts = Vec::new();
                     if shape == "custom" {
                         // anchor + every gr_poly primitive, as bboxes rotated into the world frame
@@ -275,7 +282,7 @@ fn main() {
                             }
                         }
                     }
-                    pads.push(Pad { x: bx, y: by, hx, hy, net, layers, drill, radius, parts, fp: fp_idx });
+                    pads.push(Pad { x: bx, y: by, hx, hy, net, layers, drill, radius, corner, parts, fp: fp_idx });
                 }
             }
             Some("segment") => {
@@ -413,7 +420,8 @@ fn main() {
             }
             for p in 0..np {
                 let pad = &pads[npads[p]];
-                if pad.layers[s.layer] && dist_seg_rect(s, pad) < 0.05 {
+                // copper overlap, as KiCad 10 does; marginal overlaps still show up as dangling ends
+                if pad.layers[s.layer] && dist_seg_rect(s, pad) <= s.width * 0.5 {
                     union(&mut uf, p, np + i);
                 }
             }
@@ -430,7 +438,7 @@ fn main() {
             let via = &vias[nvias[v]];
             for p in 0..np {
                 let pad = &pads[npads[p]];
-                if (0..4).any(|k| via.layers[k] && pad.layers[k]) && dist_pt_pad(via.x, via.y, pad) < 0.12 {
+                if (0..4).any(|k| via.layers[k] && pad.layers[k]) && dist_pt_pad(via.x, via.y, pad) <= via.size * 0.5 {
                     union(&mut uf, p, np + ns + v);
                 }
             }
