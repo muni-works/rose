@@ -92,6 +92,22 @@ fn charge_starts_again_at_43_degrees_after_a_pause() {
     assert_eq!(r.sim.dm8(0x929C), 43);
 }
 
+/// The chip's own temperature stop counts too, when it acts before the firmware has seen more than 45.0 degC.
+#[test]
+fn pause_also_after_the_chips_own_temperature_stop() {
+    for bit in [0x10, 0x01] {
+        let mut r = Rig::new(HEALTHY).boot();
+        r.run(5_000);
+        assert!(r.sim.charge_ma() > 0);
+        r.sim.safety_b = bit; // OTC, UTC
+        r.run(20);
+        r.sim.safety_b = 0;
+        assert_eq!(r.sim.charge_ma(), 0);
+        assert_eq!(r.run(PAUSE - 100), 0);
+        assert!(r.run(2_000) > 0);
+    }
+}
+
 /// Cells right at the limit, with readings that jump by 1.5 degC either way.
 #[test]
 fn noise_at_the_limit_does_not_make_the_charge_flap() {
