@@ -30,7 +30,7 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
 
 1. **Two-level hardware protection (no firmware in safety path):**
    - **Level 1 (`U1`: TI `BQ7695202PFBR`, TQFP-48):** I²C + CRC enabled, `REG1 = 3.3 V` enabled by default. 3S cell mapping per SLUSE13B Table 16-3 (`Cell 1 = VC1–VC0`, `Cell 2 = VC2–VC1`, `VC3..VC15` shorted to `VC2`, `Cell 3 = VC16–VC15`). 20 Ω 0603 cell filter resistors allow 50 mA internal passive balancing.
-   - **High-side 1+1 protection FETs (`Q1` CHG, `Q2` DSG: `CSD17578Q5A` 30 V 3.6 mΩ):** Common-drain back-to-back in the positive rail (`B_PROT` ↔ `VBAT_OUT`), keeping pack `GND` continuous with only the 2 mΩ shunt `R2` between `B_NEG` and `GND`.
+   - **High-side 1+1 protection FETs (`Q1` CHG, `Q2` DSG: `BSC007N04LS6` 40 V 0.7 mΩ):** Common-drain back-to-back in the positive rail (`B_PROT` ↔ `VBAT_OUT`), keeping pack `GND` continuous with only the 2 mΩ shunt `R2` between `B_NEG` and `GND`.
    - **Level 2 (`U2`: TI `BQ771800DPJR`, WSON-8):** Independent 4.30 V / 4 s hardware OVP (3S wiring per SLUSAX1L Fig 9-10: `V3`–`V5` shorted to `B3_F`). Drives `Q8` via Schottky OR-diodes (`D5`, `D6`) to permanently blow `F5` (`SFH-1212A` 12 A 3-terminal chemical fuse). `Q8` returns directly to `B_NEG`.
    - **Primary fuse (`F1`):** 10 A 125 V SMD fuse (`0456010`) in series with `CELL_P`. **Tap fuses (`F2`–`F4`):** 0.5 A 0805 on `B1`–`B3`.
 

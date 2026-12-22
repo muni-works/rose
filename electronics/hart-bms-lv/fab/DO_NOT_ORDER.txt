@@ -21,7 +21,8 @@ the PACK and LD pins of the BQ76952 go below their limit in a short.
 
 A SHORT ON THE OUTPUT DESTROYS THE DISCHARGE FET (simulated: about 230 A or more,
 132 A allowed) and pulls the charger's battery pins and the BQ76952's DSG pin
-below their limits. No fix is drawn yet.
+below their limits. The fix is in
+the loon only, not on this board, and has only been simulated.
 
 Q7 gets too hot charging an empty pack on this board.
 

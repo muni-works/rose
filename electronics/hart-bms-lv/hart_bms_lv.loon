@@ -165,9 +165,8 @@
 ;; Current sense differential + common-mode RC filter (BQ76952 §18.1)
 [r "R13" "100" "B_NEG" "AFE_SRP"]
 [r "R14" "100" "GND"   "AFE_SRN"]
-[c "C14" "100n" "AFE_SRP" "AFE_SRN"]
-[c "C15" "100n" "AFE_SRP" "B_NEG"]
-[c "C16" "100n" "AFE_SRN" "B_NEG"]
+;; 2 us, for a short on the output. It needs the precharge: without it the head's inrush trips the AFE (a false trip, no damage).
+[c "C14" "10n" "AFE_SRP" "AFE_SRN"]
 
 ;; FUSE pin current-limit resistor (≤2 mA per SLUSE13B footnote 2)
 [r "R15" "1k" "AFE_FUSE" "AFE_FUSE_R"]
@@ -177,14 +176,24 @@
 
 ;; High-side back-to-back protection N-FETs (common-drain per BQ76952 Figure 16-2)
 ;; Q1 (CHG) blocks charge into B_PROT when off; Q2 (DSG) blocks discharge to VBAT_OUT when off
-[part "Q1" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V 3.6mR (CHG)" SON56
+[part "Q1" "Transistor_FET:CSD17578Q5A" "BSC007N04LS6 40V 0.7mR (CHG)" "hart_bms:Infineon_PG-TDSON-8_FL"
   #["4" "CHG_G" "5" "FET_MID" "1" "B_PROT" "2" "B_PROT" "3" "B_PROT"]]
-[part "Q2" "Transistor_FET:CSD17578Q5A" "CSD17578Q5A 30V 3.6mR (DSG)" SON56
+[part "Q2" "Transistor_FET:CSD17578Q5A" "BSC007N04LS6 40V 0.7mR (DSG)" "hart_bms:Infineon_PG-TDSON-8_FL"
   #["4" "DSG_G" "5" "FET_MID" "1" "VBAT_OUT" "2" "VBAT_OUT" "3" "VBAT_OUT"]]
 [r "R16" "1k"  "AFE_CHG" "CHG_G"]
 [r "R17" "10M" "CHG_G"   "B_PROT"]
-[r "R18" "1k"  "AFE_DSG" "DSG_G"]
-[r "R19" "10M" "DSG_G"   "VBAT_OUT"]
+;; Discharge gate stage, same as hart-bms-hv: on through D19 (slow), off through Q12, which empties the gate into the
+;; source. One of the changes that only work together against a short on the output: Q1, Q2, this stage, D17 / D18, Q11,
+;; the 10 nF sense filter and the AFE's fastest trip (multisim, 2026-12-22: 0.50 of the safe area at worst. Simulated only).
+[r "R18" "1k"  "AFE_DSG" "DSG_DRV"]
+[part "D19" "Device:D" "1N4148WS 75V 0.15A (gate on)" "Diode_SMD:D_SOD-323" #["2" "DSG_DRV" "1" "DSG_GB"]]
+[part "Q12" "Transistor_BJT:Q_PNP_BEC" "FMMT593 100V 1A PNP (gate off)" "Package_TO_SOT_SMD:SOT-23" #["1" "DSG_DRV" "2" "DSG_GB" "3" "VBAT_OUT"]]
+[r "R60" "4.7" "DSG_GB" "DSG_G"]
+[r "R19" "10M" "DSG_GB"  "VBAT_OUT"]
+[part "D20" "Device:D_Zener" "16V BZT52C16S (DSG gate clamp)" "Diode_SMD:D_SOD-323" #["1" "DSG_GB" "2" "VBAT_OUT"]]
+;; Cell-side clamps: the current that Q2 cuts off has to go somewhere. Two, close to Q1's source and B-.
+[part "D17" "Device:D_Zener" "SMDJ15A 3kW" "Diode_SMD:D_SMC" #["1" "B_PROT" "2" "B_NEG"]]
+[part "D18" "Device:D_Zener" "SMDJ15A 3kW" "Diode_SMD:D_SMC" #["1" "B_PROT" "2" "B_NEG"]]
 
 ;; PACK and LD sensing (10 kOhm series resistors to VBAT_OUT)
 [r "R20" "10k" "VBAT_OUT" "AFE_PACK"]
@@ -196,9 +205,13 @@
 [part "D13" "Device:D" "BAS21HT1G 250V 0.2A (clamp bias)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "B_NEG"]]
 [part "D14" "Device:D" "BAS21HT1G 250V 0.2A (PACK below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_PACK"]]
 [part "D15" "Device:D" "BAS21HT1G 250V 0.2A (LD below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_LD"]]
+[part "D21" "Device:D" "BAS21HT1G 250V 0.2A (DSG below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_DSG"]]
 
 ;; Pack output TVS + bulk decoupling
 [part "D1" "Device:D_Zener" "SMBJ15A" "Diode_SMD:D_SMB" #["1" "VBAT_OUT" "2" "GND"]]
+;; Q11 is only a diode: its gate is on its source. It carries the current of the wires after a short, beside D1.
+[part "Q11" "Transistor_FET:CSD17578Q5A" "BSC007N04LS6 40V (as freewheel diode)" "hart_bms:Infineon_PG-TDSON-8_FL"
+  #["4" "GND" "5" "VBAT_OUT" "1" "GND" "2" "GND" "3" "GND"]]
 [cfp "C17" "10u 25V" C0805 "VBAT_OUT" "GND"]
 [flag "PF5" "VBAT_OUT"]
 
@@ -418,8 +431,14 @@
 [cfp "C52" "22u 25V" C0805 "CHG_VSYS" "GND"]
 [cfp "C53" "22u 25V" C0805 "CHG_VSYS" "GND"]
 [rfp "R50" "10m 1% 1W (RSR)" R1206 "CHG_BAT" "VBAT_OUT"]
-[r "R51" "10" "CHG_BAT"  "CHG_SRP_PIN"]
-[r "R52" "10" "VBAT_OUT" "CHG_SRN_PIN"]
+;; In a short the output dips below ground. Q13 and Q14 then stop conducting, so the charger's pins stay above 0 V.
+;; D22 and D23 keep the two pins within 0.5 V of each other, because the two FETs don't let go at the same voltage.
+[part "Q13" "Transistor_FET:Q_PMOS_GSD" "AO3407A 30V P-ch (SRP above 0 V)" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "CHG_SRP_S" "3" "CHG_BAT"]]
+[part "Q14" "Transistor_FET:Q_PMOS_GSD" "AO3407A 30V P-ch (SRN above 0 V)" "Package_TO_SOT_SMD:SOT-23" #["1" "GND" "2" "CHG_SRN_S" "3" "VBAT_OUT"]]
+[r "R51" "10" "CHG_SRP_S" "CHG_SRP_PIN"]
+[r "R52" "10" "CHG_SRN_S" "CHG_SRN_PIN"]
+[part "D22" "Device:D_Schottky" "BAT54HT1G" "Diode_SMD:D_SOD-323" #["2" "CHG_SRP_PIN" "1" "CHG_SRN_PIN"]]
+[part "D23" "Device:D_Schottky" "BAT54HT1G" "Diode_SMD:D_SOD-323" #["2" "CHG_SRN_PIN" "1" "CHG_SRP_PIN"]]
 [c "C54" "100n 25V" "CHG_SRP_PIN" "CHG_SRN_PIN"]
 [c "C55" "100n 25V" "CHG_SRP_PIN" "GND"]
 [c "C56" "100n 25V" "CHG_SRN_PIN" "GND"]
@@ -459,7 +478,7 @@
 ;; Looked at: gates, sense taps behind 0.5 A fuses, logic, small supplies.
 [let not-power #[
   "+1V1" "+3V3" "AFE_BREG" "AFE_REG1" "AFE_REGIN" "LDO_IN" "AFE_TS1" "AFE_TS2_WAKE" "AFE_TS_LEG1" "AFE_TS_LEG2" "B1_F" "B2_F" "B3_F" "BOOTSEL_BTN" "BREG_COL"
-  "CHG_BATDRV" "CHG_G" "CHG_HIDRV1" "CHG_HIDRV2" "CHG_LODRV1" "CHG_LODRV2" "DSG_G" "EXT_SCL" "EXT_SDA_HDQ" "FUSE_GATE"
+  "CHG_BATDRV" "CHG_G" "CHG_HIDRV1" "CHG_HIDRV2" "CHG_LODRV1" "CHG_LODRV2" "CHG_SRP_S" "CHG_SRN_S" "DSG_DRV" "DSG_G" "DSG_GB" "EXT_SCL" "EXT_SDA_HDQ" "FUSE_GATE"
   "MCU_RUN" "PACK_HDQ" "SWCLK" "SWDIO" "TAP_B1" "TAP_B2" "TAP_B3" "VREG_AVDD" "VREG_LX" "WAKE_G"
 ]]
 
@@ -468,8 +487,8 @@
 [let sets-limit #[
   #["R2"  "every current limit: 2 mOhm shunt"]
   #["R58" "processor supply off in shutdown"] #["R59" "spikes at the processor supply's input, with C60"]
-  #["R13" "short-circuit delay, with C14-C16"] #["R14" "same"] #["C14" "same"] #["C15" "same"] #["C16" "same"]
-  #["R16" "charge FET's speed"] #["R18" "discharge FET's turn-off"]
+  #["R13" "short-circuit delay, with C14"] #["R14" "same"] #["C14" "same"]
+  #["R16" "charge FET's speed"] #["R18" "discharge FET's turn-off"] #["R60" "same"]
   #["R3"  "backup overvoltage chip's supply"] #["R4" "its reading"] #["R5" "same"] #["R6" "same"]
   #["R1"  "chemical fuse stays unblown when nothing drives it"] #["R15" "AFE's FUSE pin current"]
   #["R20" "PACK pin current below B-"] #["R21" "LD pin, same"]
@@ -619,8 +638,6 @@
 [EcadPlaceBack "R14" 41.00  8.60   0.0]
 
 [EcadPlaceBack "C14" 31.00 10.20   0.0]
-[EcadPlaceBack "C15" 33.40 10.20   0.0]
-[EcadPlaceBack "C16" 35.80 10.20   0.0]
 [EcadPlaceBack "R20" 38.20 10.20   0.0]
 [EcadPlaceBack "R21" 40.60 10.20   0.0]
 

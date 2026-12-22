@@ -39,8 +39,8 @@ Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ771
 | 27 | both | RP2350A core supply: no filter on `VREG_AVDD`, 22 µF instead of 4.7 µF at the output, 1 µF instead of 4.7 µF at the input, unmarked coil | processor may be unstable | fixed in the loon from the RP2350 datasheet, 6.3.8. Layout has to follow its figure 26 |
 | 28 | both | pull-downs too weak for the RP2350 A2 (erratum E9) | "latched", "tripped" or "unplugged" could stay on after the cause has gone | fixed in the loon. See "Processor inputs" |
 | 29 | LV | `Q7` (SOT-23) drops the difference between 9.2 V and the pack while an empty pack charges | 0.82 W at 6.0 V and 256 mA, 1.04 W with tolerances: too hot | fixed: a bigger FET in the loon, and firmware that sets the charger just above a low pack (#124). See "`Q7`'s heat" |
-| 30 | LV | with fault 24 fixed, the charger's `SRN` and `SRP` pins (−0.3 V allowed) sit on `VBAT_OUT` with only 10 Ω | a short pulls them to −2.2 to −3.7 V (multisim) | **open, blocks an order.** Part of fault 31 |
-| 31 | LV | a short on the output: about 40 µs before the AFE acts, and `Q1`/`Q2` rated 132 A | 217 to 234 A at 60 mΩ in total (multisim), about 360 A at 35 mΩ (by hand); `Q2` far outside its safe area; `DSG` pin at −0.7 to −0.8 V | **open, blocks an order and the layout.** See "LV: short on the output" |
+| 30 | LV | with fault 24 fixed, the charger's `SRN` and `SRP` pins (−0.3 V allowed) sit on `VBAT_OUT` with only 10 Ω | a short pulls them to −2.2 to −3.7 V (multisim) | fixed in the loon, simulated from a parts list, to be run again from the netlist. **Blocks an order until it passes there.** Part of fault 31 |
+| 31 | LV | a short on the output: about 40 µs before the AFE acts, and `Q1`/`Q2` rated 132 A | 217 to 234 A at 60 mΩ in total (multisim), about 360 A at 35 mΩ (by hand); `Q2` far outside its safe area; `DSG` pin at −0.7 to −0.8 V | fixed in the loon, simulated from a parts list, to be run again from the netlist. **Blocks an order and the layout until it passes there.** See "LV: short on the output" |
 | 32 | LV | the data line's ESD diode `D9` sits right on the contact | a battery wire touching it burns `D9` | open, to be fixed with the final plug |
 | 33 | HV | joining the cells to the board, with a discharge FET of low threshold: the BAS21s' capacitance half opens it for 1 to 3 ms | 1.25 of its limit at 2 pF, 2.36 at 5 pF; the part allows 5 pF (multisim) | fixed in the loon: `R107`, 470 kΩ from `DSG_DRV` to P+. multisim: 0.34 at 5 pF and 60 °C, 0.39 at 7 pF and 60 °C, 0.59 with a weak `Q12`. Simulated, not tested |
 | 34 | both | the crystal was not named (HV) or one for 18 pF and up to 120 Ω (LV), with parts chosen for 10 pF and 50 Ω | may start badly | fixed in the loon: ABM8-272-T3, Raspberry Pi's own part |
@@ -740,14 +740,19 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
 
   | part | choice |
   |---|---|
-  | `Q1`, `Q2` | Infineon BSC007N04LS6, 40 V. The CSD18510Q5B failed (up to 1.50) |
+  | `Q1`, `Q2` | Infineon BSC007N04LS6, 40 V, on its own land (joined source lead). The CSD18510Q5B failed (up to 1.50) |
   | cell side | two SMDJ15A, `B_PROT` to `B_NEG`: 29 V at most (53 V without) |
   | across the output | a third BSC007N04LS6 as a diode, beside `D1` |
   | `SRP`, `SRN` | a small P-FET in each line, gate on ground, and two BAT54 between the pins, one each way (0.43 V of the 0.5 V allowed) |
   | gate stage | HV's: FMMT593, 1N4148WS, 1 kΩ, 4.7 Ω, 16 V clamp. Third `NEG_CLAMP` diode at `DSG` kept |
   | sense filter, trip | 100 + 100 Ω, 10 nF across, nothing to ground; AFE at its fastest |
 
-- **Not drawn yet.** The start with failed or skipped precharge has to pass first.
+- **A start without the precharge is safe too:** 333 of 333 cases (multisim, `9dde267`), 23 to 85 µF, -20 and 85 °C. 202 A at most and 0.23 of the safe area, 0.42 when closing onto a dead short with a slow gate. The AFE will usually trip on such a start: a false trip, no damage.
+- **In the loon now:** `Q1`, `Q2`, `Q11` (the diode), `D17`/`D18`, `R18`, `D19`, `Q12`, `R60`, `D20`, `D21`, `Q13`/`Q14`, `D22`/`D23`, `C14`. multisim still has to run it from the drawn netlist.
+- **Goes together with** the precharge and the AFE's fastest trip in the firmware. Neither is done: the firmware still sets 30 µs. With the new filter and 30 µs the short has not been simulated, so **no board without both.**
+- **Not known:** the leakage of `D17`/`D18` at 12.6 V. They sit on the cells all the time, so it counts in storage. Littelfuse's sheet wouldn't download.
+- **Not in the model:** the spread between two BAT54, trace inductance in the FET loop, nogn's own input parts, bounce in the plug.
+- **Space:** parts now cover about 58 % of both sides of a 63 × 24 mm board, 50 % before.
 - **Pass:** 0.7 of the safe area or less for the worst single part, every pin inside its limits, and again with a second short 1 s later. Fuses don't count.
 - **No LV layout before this passes.**
 
@@ -770,6 +775,7 @@ Every symbol and footprint we drew, on both boards, against the maker's datashee
 | Fab_Note, HV_Power_Keepouts | HV | footprint | no pins | – |
 | TDSON-8-1_GSD | HV | footprint | not used any more; remove | – |
 | BQ7718 | LV | symbol, footprint `TI_DPJ0008A_WSON-8-1EP_4x3mm_P0.65mm` | pins match; the land was wrong (fault 26), now drawn from TI's. Record in `hart-bms-lv/lib/U2_BQ7718_pins.md`, second check still to come | TI SLUSAX1L, drawing 4218853/A |
+| BSC007N04LS6 (`Q1`, `Q2`, `Q11`) | LV | KiCad library symbol, footprint `Infineon_PG-TDSON-8_FL` | drawn from Infineon's land: one joined source lead, so KiCad's `TDSON-8-1` doesn't fit. Record in `hart-bms-lv/lib/Q1_BSC007N04LS6_pins.md`, second check still to come | Infineon rev 2.3, figures 1 and 2 |
 | AOTA-B201610S3R3-101-T | both | footprint `L_Abracon_AOTA-B201610` | drawn from Abracon's land; its dot goes to the output side. Record in `hart-bms-lv/lib/L_AOTA-B201610_pins.md`, second check still to come | Abracon rev A, RP2350 datasheet figures 25 and 26 |
 | BQ25713 | LV | symbol | matches, 32 pins | TI BQ25713 datasheet |
 | SFH-1212A | LV | symbol, footprint | **wrong:** pack current goes through the heater (fault 11) | Dexerials SFH-1212A/1412A |
