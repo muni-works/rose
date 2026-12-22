@@ -1,22 +1,23 @@
 # Short mini neck: lock and catch ring in the torso
-> **As drawn, this neck does NOT meet the finger requirement** (coordinator, audit, 22 December 2026). Under the chin a finger can get squeezed. The next version has the turn motor 24 mm deeper, see "Next version" in `ROBSTRIDE.md`.
+> **This neck does NOT meet the finger requirement yet** (coordinator, audit, 22 December 2026). How the neck looks and how far it stands out isn't decided. Cam doesn't want the ribbed soft cover, skul is drawing smooth necks. **The lock is the same for all of them. Stem, clamp ring, stop bars and guard will change with skul's shape.** The first robot is for adults only, on the bench and under the overhead support. Children near it: not allowed.
 
-**Drawing only, do not make.** Plain shapes to see whether it fits. No springs, threads, wires or tolerances. **Version A from [`ROBSTRIDE.md`](ROBSTRIDE.md): two RS05, 47 mm visible, base about 30.** Neck plate at +110 assumed, which is the working height until Cam has seen it. Sized for 1.9 kg above the lock.
+**Drawing only, do not make.** Plain shapes to see whether it fits. No springs, threads, wires or tolerances. **Version A from [`ROBSTRIDE.md`](ROBSTRIDE.md): two RS05, turn motor deep in the lock, 47 mm visible, base 56.** Neck plate at +110 assumed, which is the working height until Cam has seen it. Sized for 1.9 kg above the lock.
 
 ![Cut open from the side, upright](upright.png)
 ![Cut open, leaning by 15.3 degrees](leaning.png)
 ![Cut open from front to back, through the bolt](latch.png)
 
-- **Blue** comes off with the head, **green** are the turn motor's plug and the two switches that feel the neck, **yellow** is the torso's half of the lock, **red** are lip, crush ring, latch and bolt. Dark beside it: the shoulder motors' nearest metal.
+- **Blue** comes off with the head, **green** are the nod motor's plug and the two switches that feel the neck, the unproven strip is orange and sits outside these three cuts, **yellow** is the torso's half of the lock, **red** are lip, crush ring, latch and bolt. Dark beside it: the shoulder motors' nearest metal.
 - **Hard fall:** blue and yellow lean together, the crush ring folds, and the yellow flange ends up behind the lip. The lip stands still on two legs, front and back.
 - **Latch:** one steel piece at the back right, 45 degrees from the back, because a leg stands at the back. A spring holds it up in a notch of the head's half, so it holds without power. Its tab ends level with the ring's top. Pressed down by 3 mm it lets go.
 - **Bolt:** while there's voltage on the pads, a coil holds it up in a hole in the head's half. Then the lock can't turn, even with the latch pressed. Without voltage a spring pulls it down.
 
-- **Plug:** it points forward and sits in the wide gap between two lugs, so it turns freely by the 45 degrees. The torso's half bulges out by 2 mm there. The wires have to leave the plug flat, within 33 mm of the middle. RobStride's usual counterpart reaches about that far, so this needs a real plug to try.
+- **UNPROVEN, the turn motor's connection (orange):** no plug fits beside the motor any more, there's only about 1 mm. A flat strip runs from its socket down to the contacts, through a window in the sleeve. How it joins the socket is open: soldered, or a small flat board with four contacts that sits inside the socket and can be pulled out. The socket hasn't been measured. **Not approved.**
 - **The nod motor's plug** points straight down into the holder. The cap below has a shallow recess for it. A head swap doesn't touch either plug, both motors come off with the head.
 - **Hard ends of the nod:** two fixed steel bars on the head meet the holder's edges at 35 degrees down and 22.5 back. In a hard fall they get about 30 Nm, by hand. The rubber in front of them isn't drawn.
-- **The rear one at 22.5 degrees is a fixed mechanical limit and must not be moved. The 47 mm of visible neck rest on it:** 28.4 mm are left between head and chest there (skul), and tolerances and wear may take up to 3.3, by hand (1.5 of that the chest's skin, rose). That leaves 25.1, and 25 are required.
-- **Groove for the skirt** under the chin, about 20 mm above the skin.
+- **Rear stop at 22.5 degrees: NOT met.** 28.4 mm are left between head and chest there (skul), and tolerances and wear may take up to 3.3, by hand. That leaves 25.1 of the 25 required, which is no margin. A whole hand needs about 40 (audit). With a neck of 55 mm the stops would be 30 down and 16 back. Not drawn until the neck is chosen.
+- **The rubber has to be flat at 0.5 Nm,** so the head stands on steel before the clutch check pushes harder. By hand it still takes up about 13 mJ, a normal nod has 7.
+- **Clamp ring, r 17 to 21:** it was for the soft cover that's out now. Still in the drawing, goes with the next neck.
 - **Two switches** sit in the other two gaps. The side of a claw presses them in the last bit of the turn, so only a locked head counts as seated.
 
 `lock_and_catch.mjs side | front | back | latch | turn | nod`, 0.2 mm grid:
@@ -32,7 +33,7 @@
 
 The crush ring is only in the upright check, folding isn't modelled. Figures: `body/chest-plan/NARROW.md`, "Lock and catch ring".
 
-An earlier version of the check turned the parts along when leaning to front or back, so the latch was looked at in the wrong place. Corrected, and everything repeated.
+With the strip in place, all 22 cases. An earlier version of the check turned the parts along when leaning to front or back, so the latch was looked at in the wrong place. Corrected, and everything repeated.
 
 ## What a user sees and does
 Proposal, for torso and desk base alike. Nothing of it has been tried.
@@ -62,14 +63,15 @@ How it shows: the head leans, or the window on the head is red, or the robot ref
 5. **Don't put this head on another robot, and no other head on this robot.** Robot and head are meant to refuse to start by themselves.
 
 ### What the service swaps
-- **One part: lip, legs, crush ring, flange and the torso's half of the lock with latch and bolt,** about 97 x 66 x 42 mm. Four screws from above through the neck plate, one plug. **How it gets out is open:** a hand with it probably doesn't fit through the rear hatch (rose), and it's too long for the hole on top. Perhaps the neck plate comes off together with it.
+- **One part: lip, legs, crush ring, flange and the torso's half of the lock with latch and bolt,** about 97 x 72 x 64 mm. Four screws from above through the neck plate, one plug. It comes out upwards together with the neck plate (rose).
 - Then look at the neck plate for bends, check the head's lugs and bearing, clear the stored "hard fall" and replace the shock indicator.
 - After that try the lock and the plug's dead check once before use.
 
 ## Wires, a rough plan
 By hand, not drawn. skul checks the loop at the nod. Printed strips, 3 mm wide and 0.2 mm thick, because round wires don't fit.
 - **Six strips:** 48 V head, ground head, 48 V motors (up, and switched back down to the turn motor), ground motors, CAN with four single signals, network pair with ground. A seventh for the nod motor only crosses the nod axis.
-- **Way:** up between turn motor and neck wall (1 mm gap), a coil on top of the turn motor between r 8 and 14.6 (takes about 257 degrees by hand, 180 needed), through the holder, one loop round the nod axis beside the motor's closed end.
+- **Way:** up between turn motor and neck wall, a coil on top of the turn motor between r 8 and 14.6 (takes about 257 degrees by hand, 180 needed), through the holder, one loop round the nod axis beside the motor's closed end.
+- **The strips are clamped to the motor's housing beside the socket,** so no joint carries pull.
 - **Not settled:** how they cross the turn motor's top, where there's hardly any height, and how long they last. That needs a test.
 
 ## Still open
