@@ -176,7 +176,11 @@ fn chain(n: &dyn Fn(&str, f64) -> f64, bus_short: bool) {
     let c0 = k.add(Device::Capacitor { p: inp, n: 0, c: n("cin", 1.0) * 1e-6 });
     let d1 = k.add(Device::Power(PowerDevice::Clamp { a: 0, k: inp, model: ClampModel::tvs(n("dvbr", 64.4), 1e-3, 93.6, n("dipp", 53.0)) }));
     let fet = |r: f64| SwitchModel { r_on_25: r, alpha: 0.0, t_j: 25.0, r_off: 1e6, diode: ClampModel { v_br: 100.0, i_test: 1e-3, r_br: 0.02, v_f0: 1e6, r_f: 1.0 }, on: true };
-    let s1 = k.add(Device::Power(PowerDevice::Switch { d: inp, s: bus, model: fet(4e-3) }));
+    // The input breaker's shunt and FETs. ls=nH: the loop's real inductance, so the first jump of current is a slope and not a step.
+    let drain = k.node();
+    let sl = n("ls", 0.0) * 1e-9;
+    let l0 = if sl > 0.0 { Some(k.add(Device::Inductor { p: inp, n: drain, l: sl })) } else { k.add(Device::Resistor { p: inp, n: drain, r: 1e-6 }); None };
+    let s1 = k.add(Device::Power(PowerDevice::Switch { d: drain, s: bus, model: fet(4e-3) }));
     k.add(Device::Resistor { p: bus, n: bulk, r: n("esr", 350.0) * 1e-3 });
     let c1 = k.add(Device::Capacitor { p: bulk, n: 0, c: 47e-6 });
     k.add(Device::Resistor { p: bus, n: cer, r: 5e-3 });
@@ -202,11 +206,11 @@ fn chain(n: &dyn Fn(&str, f64) -> f64, bus_short: bool) {
     let base = n("base", 0.0);
     let rb = 50.4 / base.max(1e-3) - rp;
     let load = k.add(Device::Resistor { p: bus, n: 0, r: rb });
-    let h = 2e-9;
+    let h = n("step", 2.0) * 1e-9;
     let mut e = CircuitEnv::new(k, h);
     e.set_newton_tolerance(1e-6);
     for c in [c0, c1, c2, c3, ch1, ch2] { e.precharge(c, 50.4); }
-    for _ in 0..if base > 0.0 { 100_000 } else { 500 } { e.step(); }
+    for _ in 0..if base > 0.0 { (200e-6 / h) as usize } else { 500 } { e.step(); }
     let dump = n("dump", 0.0) * 1e-3;
     if dump > 0.0 {} else if bus_short { e.set_value(bolt2, 2e-3); } else { e.set_value(bolt, 33e-3); }
     e.mark_discontinuity();
@@ -224,9 +228,9 @@ fn chain(n: &dyn Fn(&str, f64) -> f64, bus_short: bool) {
         if dump > 0.0 && s % 500 == 0 { let x = 1.0 - (t / dump).min(1.0); e.set_value(load, if x > 1e-3 { rb / x } else { 1e6 }); }
         let o = e.step();
         let i = o.device_currents[l1];
-        { let x = o.node_voltages[hn[3]]; trough = trough.min(x); top = top.max(x); jump = jump.max(x - trough); hw.push_back(x); let m = (10e-6 / h) as usize; if hw.len() > m { let w = hw.pop_front().unwrap(); slow = slow.max((x - w) / 10.0); } if hw.len() > 500 { fast = fast.max(x - hw[hw.len() - 501]); }
-          let x = o.node_voltages[bus_n]; bw.push_back(x); if bw.len() > 10 { let w = bw.pop_front().unwrap(); let r = (x - w) / 0.02; swing.0 = swing.0.min(r); swing.1 = swing.1.max(r); } swing.2 = swing.2.min(x); swing.3 = swing.3.max(x); }
-        let vi = (o.node_voltages[inp] - o.node_voltages[bus]) / 4e-3;
+        { let x = o.node_voltages[hn[3]]; trough = trough.min(x); top = top.max(x); jump = jump.max(x - trough); hw.push_back(x); let m = (10e-6 / h) as usize; if hw.len() > m { let w = hw.pop_front().unwrap(); slow = slow.max((x - w) / 10.0); } let u = (1e-6 / h) as usize; if hw.len() > u { fast = fast.max(x - hw[hw.len() - u - 1]); }
+          let x = o.node_voltages[bus_n]; bw.push_back(x); if bw.len() > (20e-9 / h) as usize { let w = bw.pop_front().unwrap(); let r = (x - w) / 0.02; swing.0 = swing.0.min(r); swing.1 = swing.1.max(r); } swing.2 = swing.2.min(x); swing.3 = swing.3.max(x); }
+        let vi = l0.map_or((o.node_voltages[inp] - o.node_voltages[bus]) / 4e-3, |l| o.device_currents[l]);
         let ii = if iop.is_none() { vi } else { 0.0 };
         if i > pk { pk = i; t_pk = t; }
         // Inductance in a sense loop adds (L/R) di/dt to what the chip's filter sees.
@@ -418,6 +422,9 @@ fn gate(n: &dyn Fn(&str, f64) -> f64) {
     let mut above = (0.0, 0.0);
     let mut fo = [[0.0f64; 5]; 2];
     let mut win: std::collections::VecDeque<f64> = Default::default();
+    const RC: [f64; 5] = [0.1e-6, 0.3e-6, 1e-6, 2e-6, 4e-6]; let mut pins = [(f64::NAN, 1e9f64, 0.0f64); 5];
+    let mut dneg = (0.0f64, f64::NAN, f64::NAN);
+    let mut dlow = 1e9f64; // the drain side: VS, CS+, CS-, ISCP
     let mut bw: std::collections::VecDeque<f64> = Default::default(); let mut bus = (0.0f64, 0.0, 0.0f64, 0.0f64);
     let every = n("trace", 0.0) * 1e-6;
     let mut nx = 0.0;
@@ -429,6 +436,10 @@ fn gate(n: &dyn Fn(&str, f64) -> f64) {
         // Slew over 20 ns, what a supply pin at VIN sees.
         win.push_back(v[vin]); if win.len() > (20e-9 / h) as usize { let w = win.pop_front().unwrap(); let s = (v[vin] - w) / 20e-9 * 1e-6; if off.is_some() { up_s = up_s.max(s); dn_s = dn_s.min(s); if s.abs() > 60.0 { over60 += h; } } else { fall = fall.min(s); } }
         bw.push_back(v[src]); if bw.len() > (20e-9 / h) as usize { let w = bw.pop_front().unwrap(); if off.is_some() { let s = (v[src] - w) / 20e-9 * 1e-6; bus.2 = bus.2.min(s); bus.3 = bus.3.max(s); } }
+        dlow = dlow.min(v[vin]).min(v[vs]);
+        if v[vs] < -1.0 { dneg.0 += h; if dneg.1.is_nan() { dneg.1 = t; } dneg.2 = t; }
+        // The same node behind a resistor and a capacitor to ground, for four time constants.
+        for (x, tau) in pins.iter_mut().zip(RC) { if x.0.is_nan() { x.0 = v[vs]; } let d = (v[vs] - x.0) / tau; x.0 += d * h; x.1 = x.1.min(x.0); x.2 = x.2.max(d.abs() * 1e-6); }
         if off.is_some() { bus.0 = bus.0.min(v[src]); if v[src] < -1.0 { bus.1 += h; } }
         if off.is_none() && i >= io { off = Some(t); e.set_value(up, 0.0); e.set_value(dn, 1.0); e.mark_discontinuity(); }
         if off.is_some() {
@@ -453,7 +464,9 @@ fn gate(n: &dyn Fn(&str, f64) -> f64) {
         last = Some(i);
     }
     let _ = (last, lbus, fw, lc, dh);
-    println!("bus: lowest {:.1} V, below -1 V for {:.2} us, slew {:.0} to {:.0} V/us over 20 ns", bus.0, bus.1 * 1e6, bus.2, bus.3);
+    println!("pins behind an RC: {}", pins.iter().zip(RC).map(|(x, t)| format!("{:.1} us: {:.2} V, {:.0} V/us", t * 1e6, x.1, x.2)).collect::<Vec<_>>().join("; "));
+    println!("sense side below -1 V for {:.2} us, from {:.2} to {:.2} us", dneg.0 * 1e6, dneg.1 * 1e6, dneg.2 * 1e6);
+    println!("drain side: lowest {dlow:.2} V; bus: lowest {:.1} V, below -1 V for {:.2} us, slew {:.0} to {:.0} V/us over 20 ns", bus.0, bus.1 * 1e6, bus.2, bus.3);
     let Some(x) = off else { println!("FAIL: the current never reached {io:.0} A (it got to {:.0})", last.unwrap_or(0.0)); std::process::exit(1) };
     // Share of the SOA line for a rectangular pulse of the same peak power and energy, scaled to the start temperature.
     let mut out = String::new();
