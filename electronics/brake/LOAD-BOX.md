@@ -17,7 +17,7 @@ It catches the energy if the motor under test doesn't switch off at 60 V. **Pape
 - **54 V is the resting state.** 64 V only comes with a signal, for 0.5 s at most, and then goes back by itself. A broken signal wire means 54 V.
 - **Two channels that share nothing but the terminals and the metal plate:** each has its own divider, reference, comparator, switch, resistor and 12 V. A single failed part never leaves the bus without a load.
 - **Each makes its 12 V from the bus itself.** No battery to forget: when the bus is up, the box works.
-- **If either channel conducts during the 64 V window, a relay cuts the drive motor's supply and stays off** until someone resets it by hand. So the energy ends after a fraction of a second. **If the relay and all other limits fail:** the drive motor gives at most 221 W at the shaft, and a part of that stays in the winding. Counted in full, 3 s are 660 J: the plate gets less than 1 C warmer, each resistor sees about its rated 100 W. A minute would still be fine for the box, about 15 C. With one of the two resistors open, channel 1 takes only 205 W at 64 V; the bus then climbs to at most 68.6 V, where channel 2 helps.
+- **If either channel conducts during the 64 V window, a relay cuts the drive motor's supply and stays off** until someone resets it by hand. So the energy ends after a fraction of a second. **If the relay and all other limits fail:** the drive motor gives at most 221 W at the shaft, and a part of that stays in the winding. Counted in full, 3 s are 660 J: the plate gets less than 1 C warmer, each resistor sees about its rated 100 W. A minute would be about 15 C at the plate. **Whether the resistors take that isn't shown, their sheet hasn't been read** (audit). With one of the two resistors open, channel 1 takes only 205 W at 64 V; the bus then climbs to at most 68.6 V, where channel 2 helps.
 
 ## Parts, per channel
 
@@ -59,7 +59,7 @@ Shared: the bus capacitor (50 or 150 uF, 100 V), one SMBJ64A across the bus (con
 7. All four leads to the motor: under 20 mohm, pull on each by hand.
 8. **Supply's voltage limit back to 62 V, checked with a meter, before the motor is connected** (audit).
 
-**This needs a supply that reaches 70 V.** Which one Cam has is still open.
+**This needs 70 V,** for example two supplies in series at 35 V each, limits and sum checked as in `BENCH.md`. Which supply Cam has is still open.
 
 ## Open
 

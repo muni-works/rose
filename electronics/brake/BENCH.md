@@ -41,7 +41,7 @@ Written before any hardware is here, so that it can be run the day a motor is on
 | Test 2, motor under test | 48 V with a 3 A limit; up to 62 V for step 4 |
 | Test 2, drive motor | a second, separate 48 V supply with an adjustable limit: 4 A for the RS00 pair, 10 A for RS02 and RS06 |
 
-**The cheapest way to all of it: two of the same adjustable bench supply, 0 to 60 V, 5 A, whose outputs are isolated and which the maker allows in series.** Separate for test 2, in series for the 70 V and the 62 V. For RS02 and RS06 the drive's supply needs 10 A, that can wait. If one adjustable 60 V supply is already there, one more like it is enough. *Not looked up which model, nothing asked, nothing bought.*
+**The cheapest way to all of it: two of the same adjustable bench supply, 0 to 60 V, 5 A, whose outputs are isolated and which the maker allows in series.** Separate for test 2, in series for the 70 V and the 62 V. **In series they can reach 120 V** (audit). So first each one's voltage limit: **35 V each for the 70 V, 31 V each for step 4. After every rewiring measure the sum with a meter, before the motor is connected.** For RS02 and RS06 the drive's supply needs 10 A, that can wait. If one adjustable 60 V supply is already there, one more like it is enough. *Not looked up which model, nothing asked, nothing bought.*
 
 ## Test 1: is the reported temperature real?
 
@@ -128,9 +128,9 @@ With the output blocked, everything the motor draws becomes heat. Winding loss =
 | RS00 | second RS00 | 7 N.m | 2 / 16 / 46 W | 2.9 A |
 | RS02 | RS00 | 11 N.m, 1 s at most (maker: 10 s at 12). 13 N.m is the end of its torque curve at this speed (lymb), and brings only 2 W more | 5 / 29 / **83 of 85 W** | 5.6 A |
 | RS06 | RS02 | 17 N.m, 1 s at most (maker: 10 s) | 9 / 55 / **146 of 162 W** | 7.9 A |
-| EL05 | open, gryp has the data | | about 2.5 W | |
+| EL05 | RS00 | 1.6 N.m | 0.5 / 3.5 / 10 W | 0.5 A |
 
-Damping to set in the tested motor, the one that returns the most: RS00 0.54 N.m.s/rad, RS02 1.0 (0.85 at 13 rad/s), RS06 1.9 (1.3 at 13 rad/s with the RS02 as the drive).
+Damping to set in the tested motor, the one that returns the most: RS00 0.54 N.m.s/rad, EL05 0.12, RS02 1.0 (0.85 at 13 rad/s), RS06 1.9 (1.3 at 13 rad/s with the RS02 as the drive).
 
 ### Where the energy goes
 
@@ -170,7 +170,7 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 **What the manuals say about it** (lymb): fault at 60 V, no tolerance and no delay given, which is also the highest supply the maker allows. Not stated: what the motor does then, and whether it clears by itself. No setting found. The drive's own bus reading: `VBUS`, 0x701C.
 
 1. Write down type, serial number, **firmware version** and the overvoltage setting, if it can be read.
-2. Test the box, all steps (`LOAD-BOX.md`). **Then set the supply's voltage limit to 62 V and check it with a meter,** because the box test went up to 70. Only then connect the motor and check the joints.
+2. Test the box, all steps (`LOAD-BOX.md`). **Then set the supply back for the motor: rewired, 48 V, at most 62 V in step 4, and checked with a meter,** because the box test went up to 70. A written tick for it, every time. Only then connect the motor and check the joints.
 3. Cover on, everyone in place. **Switch and timeout tried at 3 rad/s, box at 54 V:** once cut the supplies with the switch, once stop the commands. The shaft has to stop both times.
 4. Shaft at rest, motor enabled at zero torque: raise its supply slowly from 48 to 61 V, box held at 64 V. **That needs longer than the 0.5 s window, so this step uses channel 2 alone,** with the jumper. Conditions (audit): **drive motor's supply unplugged and locked out by the relay while the jumper is in,** tested motor's supply at 0.5 A at most with its own cut-off at 62 V, steps of 0.1 V above 58. Note the voltage at which it reports the fault. Back to 48 V, **jumper out, step 2 of the box test again.**
 5. 3 rad/s, box at 54 V. The bus settles at 54 V, **measured at the motor's connector,** and the box's light is on. That proves the joint under load. **Without that no 64 V window, in any run** (audit). Stop after 1 s.
@@ -179,6 +179,8 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 8. Does it still run normally at 48 V? Then steps 6 to 8 four more times, with 2 minutes in between.
 9. The same at 7.6 rad/s, then at 13. **Go up only if the lower speed passed,** with the coordinator's yes to each step. 13 rad/s is a careful guess for a fall, not a proven maximum; the software limit is 7.6 (rose).
 10. The highest speed once more with the motor warm: at most 60 C reported, or less if test 1 says so.
+
+**EL05:** 2.72 ohm between two wires, 0.94 N.m per A rms, both from RobStride's sheets (gryp). The planned neck motor RS05 has the same winding figures. **Whether it has the same electronics isn't stated, so it needs its own test before anyone relies on it.**
 
 ### Pass, for each type: all six, in every run
 
