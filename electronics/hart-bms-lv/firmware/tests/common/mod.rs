@@ -318,11 +318,13 @@ pub struct Flash {
     pub fail_reads: bool,
     /// Writes that fail before one works again.
     pub fail_writes: usize,
+    /// Writes that arrive but are reported as failed, before one is reported right again.
+    pub fail_reports: usize,
 }
 
 impl Flash {
     pub fn new() -> Self {
-        Self { mem: vec![0xFF; 65 * 4096], erases: 0, stop_erases: 0, fail_reads: false, fail_writes: 0 }
+        Self { mem: vec![0xFF; 65 * 4096], erases: 0, stop_erases: 0, fail_reads: false, fail_writes: 0, fail_reports: 0 }
     }
 }
 
@@ -359,6 +361,10 @@ impl NorFlash for Flash {
         }
         // NOR flash only clears bits.
         self.mem[off..off + data.len()].iter_mut().zip(data).for_each(|(m, d)| *m &= d);
+        if self.fail_reports > 0 {
+            self.fail_reports -= 1;
+            return Err(BusError::Timeout);
+        }
         Ok(())
     }
     fn read(&mut self, addr: u32, out: &mut [u8]) -> Result<(), BusError> {
