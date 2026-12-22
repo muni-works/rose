@@ -116,7 +116,7 @@ pub fn run(parts: &[Part], pack: f64, max: bool) -> Result<(), String> {
             b'D' if v.contains("BAT54S") => { let (a, k, c) = (q("1"), q("2"), q("3")); clamp(&mut b, a, c.clone(), ClampModel::rectifier(0.25, 1.0)); clamp(&mut b, c, k, ClampModel::rectifier(0.25, 1.0)); }
             b'D' => {
                 let m = if v.contains("16V") { z(16.0) } else if v.contains("15V") { z(15.0) } else if v.contains("C75") { z(75.0) } else if v.contains("C68") { z(68.0) } else if v.contains("SMF60A") { z(66.7) } else if v.contains("SMDJ51A") { z(56.7) } else if v.contains("SMDJ58A") { z(67.8) }
-                    else if v.contains("green") { ClampModel::rectifier(2.0, 10.0) } else if v.contains("STPST") { ClampModel::rectifier(0.45, 0.003) } else if v.contains("4148") || v.contains("BAS21") || v.contains("ES1D") { ClampModel::rectifier(0.65, 0.5) } else { bad.push(format!("FAIL {r}: no model for \"{v}\"")); continue };
+                    else if v.contains("green") { ClampModel::rectifier(2.0, 10.0) } else if v.contains("STPST") { ClampModel::rectifier(0.45, 0.003) } else if v.contains("4148") || v.contains("BAS21") || v.contains("BAS16") || v.contains("ES1D") { ClampModel::rectifier(0.65, 0.5) } else { bad.push(format!("FAIL {r}: no model for \"{v}\"")); continue };
                 clamp(&mut b, q("2"), q("1"), m);
             }
             b'Q' => {
@@ -197,7 +197,7 @@ pub fn run(parts: &[Part], pack: f64, max: bool) -> Result<(), String> {
             ("U1", "29", -0.1, 0.4), ("U1", "30", -0.1, 0.5), ("U1", "33", -0.1, 0.4), ("U1", "28", -0.1, 0.4), ("U1", "32", -0.1, 0.4), ("U1", "25", 2.6, 3.5), ("U1", "26", 2.6, 3.5), ("U1", "27", 2.6, 3.5), ("U1", "22", 1.5, 5.0), ("U1", "41", pack - 2.0, pack), ("U1", "42", pack - 2.0, pack),
             ("U2", "2", pack - 1.0, pack), ("U2", "24", -0.1, 0.1), ("U7", "2", pack - 2.0, pack), ("U7", "3", 1.8, pack), ("U7", "5", 1.15, 1.25),
             ("U3", "44", 3.1, 3.5), ("U3", "46", 3.1, 3.5), ("U3", "49", 3.1, 3.5), ("U3", "53", 3.1, 3.5), ("U3", "54", 3.1, 3.5), ("U3", "6", 1.05, 1.15), ("U3", "23", 1.05, 1.15), ("U3", "39", 1.05, 1.15), ("U3", "50", 1.05, 1.15),
-            ("U3", "26", 2.6, 3.5), ("U3", "60", 2.6, 3.5), ("U3", "9", -0.1, 0.5), ("U3", "10", -0.1, 0.4), ("U3", "12", -0.1, 0.4), ("U3", "8", -0.1, 0.4), ("U4", "8", 3.1, 3.5), ("U5", "1", 3.1, 3.5), ("U5", "9", 4.5, 5.4), ("U5", "12", 4.5, 5.4), ("U5", "20", 4.5, 5.4), ("U5", "13", 4.5, 5.4)] { w(r, n, lo, hi); }
+            ("U3", "26", 2.6, 3.5), ("U3", "60", 2.6, 3.5), ("U3", "9", -0.1, 0.5), ("U3", "10", 2.6, 3.5), ("U3", "12", 2.6, 3.5), ("U3", "8", -0.1, 0.4), ("U4", "8", 3.1, 3.5), ("U5", "1", 3.1, 3.5), ("U5", "9", 4.5, 5.4), ("U5", "12", 4.5, 5.4), ("U5", "20", 4.5, 5.4), ("U5", "13", 4.5, 5.4)] { w(r, n, lo, hi); }
         for n in ["1", "11", "20", "30", "38", "45"] { w("U3", n, 3.1, 3.5); }
     }
     let check = |s: &vcad_ecad_sim::circuit::board::Board, bad: &mut Vec<String>, when: &str, list: &[(String, String, f64, f64)]| for (p, net, lo, hi) in list {
@@ -241,7 +241,7 @@ pub fn run(parts: &[Part], pack: f64, max: bool) -> Result<(), String> {
     check(&s, &mut bad, "with CAN commanded off", &at("U5", "9", -0.1, 0.5)); s.env().set_value(can_en, 3.3);
     // U2 reports overvoltage, 6 V.
     s.env().set_value(cout, 6.5); solve(&mut s, 150)?;
-    check(&s, &mut bad, "with U2 tripped", &[at("U1", "29", 2.0, 5.5), at("U3", "10", 2.1, 3.8), at("U3", "12", 2.0, 3.6)].concat()); limits(&s, &mut bad, "with U2 tripped");
+    check(&s, &mut bad, "with U2 tripped", &[at("U1", "29", 2.0, 5.5), at("U3", "10", -0.1, 0.4), at("U3", "12", -0.1, 0.4)].concat()); limits(&s, &mut bad, "with U2 tripped");
     let _ = load;
     for x in &bad { println!("  {x}"); }
     seen.extend(["firmware settings", "what each chip does inside", "copper, footprints and placement"].map(String::from));

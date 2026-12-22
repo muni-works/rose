@@ -1,21 +1,22 @@
 //! `run=lv`: a short on hart-bms-lv's output, and what its AFE and charger pins see below B-.
 use crate::loon::{number, Part};
 use crate::{small_diode, Opt};
+use vcad_ecad_sim::circuit::margin::{Rating, Recorder, Sample, SoaLine, Stress};
 use vcad_ecad_sim::circuit::board::BoardBuilder;
 use vcad_ecad_sim::circuit::{BjtModel, Device, DiodeModel, MosfetModel, Polarity};
 use vcad_ecad_sim::circuit::power::{ClampModel, MlccModel, PowerDevice, SwitchModel};
 
 /// What the FET models need: threshold at 25 C (least, typical), kp, on-resistance beyond the channel, Ciss - Crss, Crss at 0 V and far out, breakdown,
 /// body diode (0.72 V and slope), pulsed current, and the safe-area lines for 10 and 100 us as (V, A), read by eye.
-struct Kind { name: &'static str, vth: (f64, f64), kp: f64, cgs: f64, crss: (f64, f64), coss: f64, v_br: f64, body: (f64, f64), idm: f64, tj: f64, us1: &'static [(f64, f64)], us10: &'static [(f64, f64)], us100: &'static [(f64, f64)] }
+struct Kind { name: &'static str, vth: (f64, f64), kp: f64, cgs: f64, crss: (f64, f64), coss: f64, v_br: f64, body: (f64, f64), idm: f64, tj: f64, us1: &'static [(f64, f64)], us10: &'static [(f64, f64)], us100: &'static [(f64, f64)], ms1: &'static [(f64, f64)] }
 const KINDS: [(f64, Kind); 4] = [
     // Infineon sheet 2.3: 40 V, 0.62 mOhm, 300 S at 50 A, 6500/2100/51 pF at 20 V, 1524 A, 674 mJ at 50 A. Threshold and kp fitted to diagram 7; its 1.3 to 2.3 V at 250 uA moved up by 0.3.
-    (7.0, Kind { name: "BSC007N04LS6", vth: (1.6, 2.1), kp: 715.0, cgs: 6450e-12, crss: (1500e-12, 50e-12), coss: 2000e-12, v_br: 43.0, body: (0.70, 1.0e-3), idm: 1524.0, tj: 175.0, us1: &[(25.0, 1524.0), (40.0, 950.0)], us10: &[(5.8, 1524.0), (28.0, 300.0), (40.0, 160.0)], us100: &[(1.8, 1300.0), (8.2, 300.0), (40.0, 13.0)] }),
-    (17578.0, Kind { name: "CSD17578Q5A", vth: (1.3, 1.7), kp: 20.0, cgs: 1110e-12, crss: (400e-12, 45e-12), coss: 100e-12, v_br: 32.0, body: (0.72, 5e-3), idm: 132.0, tj: 150.0, us1: &[], us10: &[(3.0, 132.0), (30.0, 4.0)], us100: &[(1.3, 132.0), (30.0, 1.2)] }),
+    (7.0, Kind { name: "BSC007N04LS6", vth: (1.6, 2.1), kp: 715.0, cgs: 6450e-12, crss: (1500e-12, 50e-12), coss: 2000e-12, v_br: 43.0, body: (0.70, 1.0e-3), idm: 1524.0, tj: 175.0, us1: &[(25.0, 1524.0), (40.0, 950.0)], us10: &[(5.8, 1524.0), (28.0, 300.0), (40.0, 160.0)], us100: &[(1.8, 1300.0), (8.2, 300.0), (40.0, 13.0)], ms1: &[(0.95, 750.0), (2.4, 300.0), (40.0, 1.05)] }),
+    (17578.0, Kind { name: "CSD17578Q5A", vth: (1.3, 1.7), kp: 20.0, cgs: 1110e-12, crss: (400e-12, 45e-12), coss: 100e-12, v_br: 32.0, body: (0.72, 5e-3), idm: 132.0, tj: 150.0, us1: &[], us10: &[(3.0, 132.0), (30.0, 4.0)], us100: &[(1.3, 132.0), (30.0, 1.2)], ms1: &[] }),
     // 40 V, 0.79 mOhm, 147 S at 32 A, 8770/832/424 pF at 20 V, 400 A, 328 mJ at 81 A.
-    (18510.0, Kind { name: "CSD18510Q5B", vth: (1.2, 1.7), kp: 340.0, cgs: 8350e-12, crss: (2500e-12, 350e-12), coss: 400e-12, v_br: 43.0, body: (0.70, 1.2e-3), idm: 400.0, tj: 150.0, us1: &[], us10: &[(10.0, 400.0), (40.0, 100.0)], us100: &[(4.0, 400.0), (10.0, 150.0), (30.0, 55.0), (40.0, 12.0)] }),
+    (18510.0, Kind { name: "CSD18510Q5B", vth: (1.2, 1.7), kp: 340.0, cgs: 8350e-12, crss: (2500e-12, 350e-12), coss: 400e-12, v_br: 43.0, body: (0.70, 1.2e-3), idm: 400.0, tj: 150.0, us1: &[], us10: &[(10.0, 400.0), (40.0, 100.0)], us100: &[(4.0, 400.0), (10.0, 150.0), (30.0, 55.0), (40.0, 12.0)], ms1: &[(1.8, 400.0), (10.0, 25.0), (40.0, 2.7)] }),
     // 30 V, 0.84 mOhm, 6920/769/300 pF at 15 V, 400 A, 289 mJ at 76 A.
-    (17573.0, Kind { name: "CSD17573Q5B", vth: (1.1, 1.4), kp: 340.0, cgs: 6620e-12, crss: (1800e-12, 250e-12), coss: 470e-12, v_br: 32.0, body: (0.71, 1.2e-3), idm: 400.0, tj: 150.0, us1: &[], us10: &[(14.0, 400.0), (30.0, 180.0)], us100: &[(4.0, 400.0), (12.0, 130.0), (30.0, 23.0)] }),
+    (17573.0, Kind { name: "CSD17573Q5B", vth: (1.1, 1.4), kp: 340.0, cgs: 6620e-12, crss: (1800e-12, 250e-12), coss: 470e-12, v_br: 32.0, body: (0.71, 1.2e-3), idm: 400.0, tj: 150.0, us1: &[], us10: &[(14.0, 400.0), (30.0, 180.0)], us100: &[(4.0, 400.0), (12.0, 130.0), (30.0, 23.0)], ms1: &[(1.2, 400.0), (6.0, 80.0), (30.0, 3.0)] }),
 ];
 /// Straight line on log paper, held flat to the left and carried on to the right.
 fn line(p: &[(f64, f64)], v: f64) -> f64 {
@@ -27,6 +28,7 @@ fn line(p: &[(f64, f64)], v: f64) -> f64 {
 
 /// Tries, all through set=: FET:18510, FET:17573 or FET:7 (BSC007N04LS6), both FETs, BODY:1 the same FET as a diode across the output, TVS:n SMDJ13A across the cells after the fuses, PNP:1 the pro board's gate pull-off, TAP:1 the charger on FET_MID instead of
 /// VBAT_OUT, GZ:16 a zener from gate to source, NEG:1 NEG_CLAMP also on the charger's sense pins, RS:Ohm for R51 and R52, AGAIN:1 a second short 1 s later.
+pub const TRIES: [&str; 18] = ["FET", "BODY", "TVS", "TV", "PNP", "TAP", "GZ", "GG", "NEG", "RS", "PF", "PA", "PB", "SK", "AGAIN", "CAP", "START", "FREE"];
 pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
     let opt = |k: &str| o.set.get(k).copied().unwrap_or(0.0);
     let kind = &KINDS.iter().find(|k| k.0 == if opt("FET") > 0.0 { opt("FET") } else { 17578.0 }).expect("FET: not known").1;
@@ -44,7 +46,10 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
     let sh = r!("GND", "B_NEG", shunt);
     // The load loop: wiring, then the short.
     l!("VBAT_OUT", "#x", o.l * (1.0 - o.cell)); r!("#x", "#y", 3e-3);
-    let bolt = r!("#y", "GND", 1e6);
+    // CAP: uF across the far end instead of the short, empty. START:1 the FETs close onto it, else the pack is plugged in with its FETs on. FREE:1 the AFE never trips.
+    let cap = opt("CAP"); if cap > 0.0 { c!("#cap", "GND", cap * 1e-6); r!("#cap", "GND", 1e5); }
+    let start = opt("START") > 0.0;
+    let bolt = r!("#y", if cap > 0.0 { "#cap" } else { "GND" }, 1e6);
     let mut fets = vec![];
     for (q, g, s) in [("Q1", "CHG_G", "B_PROT"), ("Q2", "DSG_G", "VBAT_OUT")] {
         let gi = format!("{q}#g"); r!(g, &gi, 1.8 + if q == "Q2" { opt("GG") } else { 0.0 });
@@ -110,8 +115,10 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
     let mut b = b.build(1e-9);
     let g = o.pack + 11.0;
     b.precharge(&[("#cells", o.pack), ("#c1", o.pack), ("B_PROT", o.pack), ("FET_MID", o.pack), ("VBAT_OUT", o.pack), ("#x", o.pack), ("#y", o.pack), ("#c17", o.pack), ("CHG_VSYS", o.pack), ("#C52", o.pack), ("#C53", o.pack), ("CHG_SRN", o.pack), ("CHG_BAT", o.pack), ("CHG_SRN_PIN", o.pack), ("CHG_SRP_PIN", o.pack), ("AFE_PACK", o.pack), ("AFE_LD", o.pack), ("+3V3", 3.3), ("NEG_CLAMP", 0.55), ("#cp", g), ("AFE_CHG", g), ("AFE_DSG", g), ("CHG_G", g), ("DSG_G", g), ("Q1#g", g), ("Q2#g", g), ("#base", g), ("#R51", o.pack), ("#R52", o.pack)]);
+    if start { let z = 0.0; b.precharge(&[("#cells", o.pack), ("#c1", o.pack), ("B_PROT", o.pack), ("FET_MID", o.pack - 0.5), ("VBAT_OUT", z), ("#x", z), ("#y", z), ("#cap", z), ("#c17", z), ("CHG_VSYS", z), ("#C52", z), ("#C53", z), ("CHG_SRN", z), ("CHG_BAT", z), ("CHG_SRN_PIN", z), ("CHG_SRP_PIN", z), ("AFE_PACK", z), ("AFE_LD", z), ("AFE_CHG", o.pack), ("AFE_DSG", z), ("CHG_G", o.pack), ("DSG_G", z), ("Q1#g", o.pack), ("Q2#g", z), ("#base", z), ("#R51", z), ("#R52", z)]); }
     let h = 5e-9 * o.step;
     let put = |b: &mut vcad_ecad_sim::circuit::board::Board, id: usize, x: f64| { if b.env().value(id) != Some(x) { b.env().set_value(id, x); b.env().mark_discontinuity(); } };
+    if start { for (d, x) in [(don, 0.0), (doff, 1.0), (con, 0.0), (coff, 1.0)] { put(&mut b, d, x); } put(&mut b, bolt, 1e-3); }
     // Settle the slow nodes with long steps first.
     for _ in 0..4000 { b.step(1e-6).map_err(|e| format!("{e} (settling)"))?; }
     println!("  before the short: NEG_CLAMP {:.3} V, PACK {:.2} V, DSG {:.1} V", b.volts("NEG_CLAMP").unwrap(), b.volts("AFE_PACK").unwrap(), b.volts("AFE_DSG").unwrap());
@@ -130,6 +137,8 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
     let mut low = watch.map(|_| (0.0f64, 0.0f64));
     let (mut pw, mut iq2, mut diff) = (0.0f64, 0.0f64, 0.0f64); let (mut t, mut over, mut off, mut peak, mut vds, mut id1, mut ed1, mut eq2, mut gone, mut hold) = (0.0, None::<f64>, None::<f64>, 0.0f64, 0.0f64, 0.0f64, 0.0, 0.0, 0.0, 0.0f64);
     let mut next = 0.0;
+    let mut soa = Recorder::new(Stress::Soa { lines: [(1e-6, kind.us1), (1e-5, kind.us10), (1e-4, kind.us100), (1e-3, kind.ms1)].iter().filter(|x| !x.1.is_empty()).map(|x| SoaLine { t: x.0, points: std::iter::once((0.01, x.1[0].1)).chain(x.1.iter().copied()).collect() }).collect() });
+    let (mut half, mut back, mut eback) = (0.0f64, 0.0f64, 0.0f64);
     while t < off.unwrap_or(400e-6) + 250e-6 {
         b.step(h).map_err(|e| format!("{e} (t = {:.3} us)", t * 1e6))?; t += h;
         let cur = b.env().observe().device_currents;
@@ -141,15 +150,18 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
         diff = diff.max((v("CHG_SRP_PIN") - v("CHG_SRN_PIN")).abs()); for (q, x) in low.iter_mut().zip(watch) { let y = v(x); q.0 = q.0.min(y); if y < -0.3 { q.1 += h; } }
         let w = v("FET_MID") - v("VBAT_OUT"); vds = vds.max(w); let iq = cur[fets[1].0] - cur[fets[1].1];
         if w > 2.0 { eq2 += w * iq * h; pw = pw.max(w * iq); iq2 = iq2.max(iq); }
+        soa.push(Sample { t, dt: h, v: w.abs(), i: iq.max(0.0), p: (w * iq).max(0.0) }); if w > 1.0 && iq > 0.5 { half += h; }
+        let f = -cur[d1]; if f > 0.1 { back = back.max(f); eback += f * v("VBAT_OUT") * h; }
         if v("VBAT_OUT") < 0.0 && off.is_some() { hold = hold.max(cur[fets[1].0]); }
         let f = cur[d1]; if f > 0.0 { id1 = id1.max(f); ed1 += f * -(v("VBAT_OUT") - v("GND")) * h; }
-        if off.is_none() { if v("AFE_SRN") - v("AFE_SRP") > 0.08 * o.acc { over.get_or_insert(t); } if over.is_some_and(|x| t - x >= o.delay) { off = Some(t); } }
+        if off.is_none() && opt("FREE") == 0.0 { if v("AFE_SRN") - v("AFE_SRP") > 0.08 * o.acc { over.get_or_insert(t); } if over.is_some_and(|x| t - x >= o.delay) { off = Some(t); } }
         let pull = off.is_some() && v("AFE_DSG") > v("AFE_LD") - 0.2;
         if let Some((a, z, e)) = o.trace { let y = t - off.unwrap_or(t); if off.is_some() && y >= a && y < z && t >= next { next = t + e; println!("    off + {:6.2} us: I {i:6.1}  OUT {:6.2}  DSG {:6.3}  gate {:6.2}  LD {:6.3}  D1 {f:5.1} A  Q2 {:5.1} A", y * 1e6, v("VBAT_OUT"), v("AFE_DSG"), v("DSG_G"), v("AFE_LD"), cur[fets[1].0]); } }
         let on = off.is_none() as u8 as f64;
         put(&mut b, don, on); put(&mut b, doff, pull as u8 as f64); put(&mut b, con, on); put(&mut b, coff, 1.0 - on);
     }
-    let off = off.ok_or("no trip in 400 us")?;
+    if off.is_none() && cap == 0.0 { return Err("no trip in 400 us".into()) }
+    let off = off.unwrap_or(0.0); if off == 0.0 { println!("  no trip"); }
     println!("  peak {peak:.0} A, DSG off at {:.1} us, current gone at {:.1} us; Q2 VDS {vds:.1} V, {:.1} mJ; D1 forwards {id1:.0} A, {:.2} mJ; Q2 still carries {hold:.1} A with the output below B-", off * 1e6, gone * 1e6, eq2 * 1e3, ed1 * 1e3);
     // Between 10 and 100 us the sheet's two lines are joined; below 10 us the sheet's 1 us line if it has one, else the square root of time down to 1 us (the TI sheets' two lines differ by 2.7 to 8 times per decade). Falls to nothing at 150 C.
     let tp = eq2 / pw.max(1.0); let vq = pw / iq2.max(1.0); let f = (tp / 10e-6).max(1.0).log10().min(1.0);
@@ -157,7 +169,11 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
     let s = (10e-6 / tp.clamp(1e-6, 10e-6)).log10(); // 1 at 1 us and shorter
     let short = if kind.us1.is_empty() { long * 10f64.powf(s / 2.0) } else { long.powf(1.0 - s) * line(kind.us1, vq).powf(s) };
     let line = (short * ((kind.tj - o.tj) / (kind.tj - 25.0))).min(kind.idm);
-    let share = iq2 / line;
+    // Two ways: the largest current and power of the whole event as one pulse, and the engine's own running one, which follows a slow closing.
+    let max = Rating { name: "SOA".into(), stress: Stress::Soa { lines: vec![] }, min: None, max: Some(1.0), source: String::new(), needs: vec![] };
+    let run = soa.margin("Q2", &max, 0.1, &[], false, None).value.unwrap_or(f64::NAN) / ((kind.tj - o.tj) / (kind.tj - 25.0)).min(1.0);
+    let share = if cap > 0.0 { run } else { iq2 / line };
+    println!("  half on for {:.1} us; share by the running pulse {run:.2}, as one pulse {:.2}; D1 backwards {back:.1} A, {:.2} mJ", half * 1e6, iq2 / line, eback * 1e3);
     println!("  Q2 while switching: {iq2:.0} A, {:.1} kW, like {:.1} us at {vq:.0} V; {}: safe area {share:.2} of the limit; peak current {:.2} of its pulsed rating{}", pw / 1e3, tp * 1e6, kind.name, peak / kind.idm, if share > 0.7 || peak > kind.idm { "  FAIL" } else { "" });
     println!("  SRP to SRN: at most {diff:.2} V, limit 0.5{}", if diff > 0.5 { "  FAIL" } else { "" });
     let mut bad = (diff > 0.5) as i32 + (share > 0.7 || peak > kind.idm) as i32;
@@ -168,8 +184,8 @@ pub fn run(o: &Opt, parts: &[Part]) -> Result<(), String> {
     }
     println!("  Q2 gate to source: {:.1} to {:.1} V, limit 20{}", gs.0, gs.1, if gs.1 > 20.0 || gs.0 < -20.0 { bad += 1; "  FAIL" } else { "" });
     for (x, hi) in [(5, 30.0), (6, 30.0)] { let v = high[x]; println!("  {}: highest {v:.1} V, limit {hi}{}", watch[x], if v > hi { bad += 1; "  FAIL" } else { "" }); }
-    println!("  FET_MID: highest {:.1} V", high[7]);
-    println!("  = share {share:.3} pulse {:.3} mid {:.1} diff {diff:.2} dsg {:.3} pack {:.3} srn {:.3} srp {:.3} out {:.2} gs {:.1} {:.1} fails {bad}", peak / kind.idm, high[7], low[3].0, low[1].0.min(low[2].0), low[5].0, low[6].0, low[0].0, gs.0, gs.1);
+    println!("  FET_MID: highest {:.1} V; output highest {:.1} V, limit 25{}", high[7], high[0], if high[0] > 25.0 { bad += 1; "  FAIL" } else { "" });
+    println!("  = share {share:.3} pulse {:.3} mid {:.1} diff {diff:.2} dsg {:.3} pack {:.3} srn {:.3} srp {:.3} out {:.2} top {:.1} half {:.0} run {run:.3} peak {peak:.0} off {:.1} gs {:.1} {:.1} fails {bad}", peak / kind.idm, high[7], low[3].0, low[1].0.min(low[2].0), low[5].0, low[6].0, low[0].0, high[0], half * 1e6, off * 1e6, gs.0, gs.1);
     if bad > 0 { verdict = Err(format!("{bad} limits failed")); }
     }
     verdict

@@ -274,7 +274,7 @@ impl Sim {
         self.need(drop.abs() < 0.5, format!("{drop:.2} V lost across the FETs with the pack on, limit 0.5 ({when})"));
         let bf = self.v("B_FUSED");
         for (pin, net, lo, hi) in [("U1.47 BAT", self.u.bat.clone(), bf - 2.0, pack + 2.0), ("U7.2 VIN", self.u.buck.clone(), bf - 2.0, pack + 1.0), ("U7.3 EN", self.u.buck_en.clone(), 1.8, 100.0),
-            ("U3.12 latch sense", self.u.lat_mcu.clone(), -0.3, 0.6), ("U3.10 overvoltage", self.u.ovp_mcu.clone(), -0.3, 0.6), ("U1.29 overvoltage", self.u.ovp_afe.clone(), -0.3, 0.6), ("U1.41 LD", self.u.ld.clone(), bf - 2.0, pack + 1.0), ("U1.42 PACK", self.u.pack.clone(), bf - 2.0, pack + 1.0)] {
+            ("U3.12 latch sense, low = latched", self.u.lat_mcu.clone(), 2.6, 3.6), ("U3.10 backup trip, low = tripped", self.u.ovp_mcu.clone(), 2.6, 3.6), ("U1.29 overvoltage", self.u.ovp_afe.clone(), -0.3, 0.6), ("U1.41 LD", self.u.ld.clone(), bf - 2.0, pack + 1.0), ("U1.42 PACK", self.u.pack.clone(), bf - 2.0, pack + 1.0)] {
             let v = self.v(&net);
             self.need((lo..=hi).contains(&v), format!("{pin}: {v:.2} V with the pack on, needs {lo:.1} to {hi:.1} ({when})"));
         }
@@ -402,14 +402,14 @@ fn latch(o: &Opt, parts: &[loon::Part]) -> Result<(), String> {
     while s.t < 60e-3 { s.afe(true, true); s.step(if t_off.is_none() { 0.05e-6 } else { 1e-6 } * o.step)?; if t_off.is_none() && s.v("DSG_GB") - s.v("PACK_POS") < 1.5 && s.v("CHG_GB") - s.v("B_FUSED") < 1.5 { t_off = Some(s.t); } if t_off.is_some_and(|t| s.t > t + 3e-3) { break } }
     println!("  6 V on SEC_COUT: both buses under 1.5 V after {}; {}", t_off.map_or("NEVER".into(), |t| format!("{:.2} ms", t * 1e3)), bus(&s));
     s.need(t_off.is_some_and(|t| t < 2e-3), format!("latch: a gate bus is above 1.5 V {:.1} ms after the trigger, limit 2", t_off.unwrap_or(s.t) * 1e3));
-    for (pin, net) in [("U3.10", s.u.ovp_mcu.clone()), ("U1.29", s.u.ovp_afe.clone())] { let v = s.v(&net); s.need((2.1..=5.5).contains(&v), format!("{pin}: {v:.2} V while U2 reports overvoltage, needs 2.1 to 5.5")); }
+    for (pin, net, lo, hi) in [("U3.10", s.u.ovp_mcu.clone(), -0.3, 0.5), ("U1.29", s.u.ovp_afe.clone(), 2.1, 5.5)] { let v = s.v(&net); s.need((lo..=hi).contains(&v), format!("{pin}: {v:.2} V while U2 reports overvoltage, needs {lo:.1} to {hi:.1}")); }
     s.report();
     s.set(c, 0.0);
     go(&mut s, 50e-3, 5e-6)?;
     println!("  50 ms after SEC_COUT returns to 0: {}", bus(&s));
     if s.v("CHG_GB") - s.v("B_FUSED") > 1.5 || s.v("DSG_GB") - s.v("PACK_POS") > 1.5 { s.bad.push("FAIL latch: does not hold after SEC_COUT returns to 0".into()) }
     s.dead("latched");
-    let v = s.v(&s.u.lat_mcu.clone()); s.need((2.0..=3.6).contains(&v), format!("U3.12: latch sense {v:.2} V while latched, needs 2.0 to 3.6"));
+    let v = s.v(&s.u.lat_mcu.clone()); s.need((-0.3..=0.5).contains(&v), format!("U3.12: latch sense {v:.2} V while latched, needs to be under 0.5"));
     // Cleared by hand: LAT_B to B-.
     let clear = s.clear; s.set(clear, 1.0); go(&mut s, 5e-3, 1e-6)?; s.set(clear, 1e9); go(&mut s, 50e-3, 5e-6)?;
     println!("  latch cleared at TP4: {}", bus(&s));
@@ -527,6 +527,7 @@ fn main() {
     println!("{:?}", a);
     let known = ["loon", "board", "run", "r", "l", "cell", "pack", "delay", "tj", "slow", "beta", "rafe", "step", "on", "load", "tvs", "slow_at", "open", "vth", "fw", "extra", "leak", "hv", "trip", "nf", "aq", "acc", "pull", "vfd1", "dv", "dr", "dl", "dn", "lead", "old", "charge", "drop", "up", "dc", "mis", "v33", "q7", "set", "trace", "fault", "vcad"];
     if let Some(k) = a.keys().find(|k| !known.contains(&k.as_str())) { println!("  FAIL: unknown option {k}"); std::process::exit(1) }
+    if let Some(k) = o.set.keys().find(|k| !parts.iter().any(|p| p.refdes == **k) && !(o.run == "lv" && lv::TRIES.contains(&k.as_str()))) { println!("  FAIL: set= names {k}, which is not in the netlist"); std::process::exit(1) }
     let changed: Vec<&String> = a.keys().filter(|k| ["open", "set", "fw", "extra", "hv", "nf", "pull", "fault", "dn"].contains(&k.as_str())).collect();
     if !changed.is_empty() { println!("  NOT THE BOARD AS DRAWN, changed by {changed:?}") }
     let r = match o.run.as_str() { "short" => short(&o, &parts), "latch" => latch(&o, &parts), "plug" => plug(&o, &parts), "trip" => trip(&o, &parts), "ramp" => ramp(&o, &parts), "lv" => lv::run(&o, &parts), "clamps" => clamps::run(&parts), "pins" => pins::run(&parts, o.pack, o.max), "parts" => { for p in &parts { println!("{} {} {:?}", p.refdes, p.value, p.pins) } Ok(()) } x => Err(format!("no run {x}")) };

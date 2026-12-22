@@ -112,7 +112,10 @@ pub fn read_all(src: &str) -> (Vec<Part>, Vec<String>) {
 
 /// "4.7k", "100n 25V", "1mOhm 3W 1%" to a number.
 pub fn number(v: &str) -> Option<f64> {
-    let s = v.split_whitespace().next()?;
+    // The first word that is a number: some values start with a part number.
+    v.split_whitespace().find_map(word)
+}
+fn word(s: &str) -> Option<f64> {
     let end = s.find(|c: char| !c.is_ascii_digit() && c != '.').unwrap_or(s.len());
     let x: f64 = s[..end].parse().ok()?;
     Some(x * match s[end..].chars().next() { Some('k') => 1e3, Some('M') => 1e6, Some('m') => 1e-3, Some('u') => 1e-6, Some('n') => 1e-9, Some('p') => 1e-12, _ => 1.0 })
