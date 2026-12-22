@@ -136,7 +136,7 @@ Same random starts for both bodies, 2 N.m of friction in every joint. `BODY=narr
 | Small bevel gear, module 1, 16 teeth | +57 to +67 | r 9 round x +11.25 | |
 | Tube inside the neck's bearing | 0 to -10 | r 24 to 25 | |
 | Small gear of the turn, 26 teeth, module 0.75 | -10 to -15 | r 10.5 round x -11.25 | |
-| Round board | -16 to -22 | r 22, hole of about 8 mm at x -11.25 for the shaft | |
+| ~~Round board~~ | moves up above the turn motor | see "Lock and catch ring" | |
 
 **On the nod axis (+71), from the nod motor's side across.** The shaft is 6 mm, thicker at the ends, and moves with the head.
 
@@ -151,10 +151,10 @@ Same random starts for both bodies, 2 N.m of friction in every joint. `BODY=narr
 | Other cheek with bearing | -22 to -26 | 12 |
 
 - **Top of the post:** about +84, round about the nod axis.
-- **Free above the turn motor:** 22 x 22 mm, from +35 to about +60. Good for drivers, converter or their capacitors. If they all fit there, the round board goes and the base gets about 6 mm lower.
+- **Free above the turn motor:** 22 x 22 mm, from +35 to about +60. Good for drivers, converter or their capacitors. **They have to fit there: with a round board below the motors, the lock can't lean inside the lip and the desk base gets about 7 mm higher.** Boards of 16 x 27 mm can stand upright in front of and behind the clutch.
 - **Cells:** the turn motor's winding now ends 36 mm below the nod axis instead of 22.
 - **Wires:** up from the chuk through the two gaps between the motors, about 55 mm2 each, front and back, strips up to 8 mm. Above +35 through the free room, then round the nod axis.
-- **Soft stop:** one rubber strip in front and one behind, about 20 x 5 x 5 mm, fixed to the head at about +46 to +51, meeting the post's flat faces. skul can move them.
+- **Soft stop:** one rubber strip in front and one behind, about 20 x 5 x 5 mm, fixed to the head at +51 to +56 (skul), meeting the post's flat faces.
 
 **Standing still with the chuk, leaves with the head**
 
@@ -164,15 +164,34 @@ Same random starts for both bodies, 2 N.m of friction in every joint. `BODY=narr
 | Neck bearing, 50 x 66 x 8 | -1.5 to -9.5 | 25 to 33 |
 | Ring gear, 56 teeth inside | -10 to -15 | 20 to 24 |
 | Lugs | -10 to -18 | up to 31 |
-| Pads, flat, facing down | at about -20 | 26 to 30 |
-| Cable coil and floor | -22.5 to -29.5 | up to 25 |
+| Cable coil | -15.5 to -20.5 | up to 23 |
+| Floor with the flat pads, facing down | -21 to -22.5 | pads up to 23 |
 
 **The ring gear has to sit below the bearing.** Above it, as in the first version, it couldn't have been fastened to anything that stands still.
 
 **Fixed half, space to cut into the desk base**
-- Round hole r 36 from 0 to -10, r 33 from -10 to -20, r 31 from there to -30, plus a 3 mm floor. **33 mm in all.**
-- Screws and latch at front and back, up to r 39 from -10 to -20. The pins stand under the pads, -20 to -27.
+- **The ring stands 4 mm proud (skul), as in the picture Cam chose.** So the base's top is at -4 and it's 29 mm high.
+- Round hole r 36 down to -10, r 33 from -10 to -20, r 31 from there to -30, plus a 3 mm floor.
+- Screws and latch at front and back, up to r 39 from -10 to -20. The pins stand in the middle under the pads, -22.6 to -29.
 - The torso's half looks different below, because of the catch ring. In the desk base the ring isn't needed.
+
+### Lock and catch ring, first drawing (gryp)
+Drawing only, on branch `gryp/short-neck-chuk`, `arm/tool/short-neck`. Plain round shapes, neck plate 20 mm higher assumed. Heights from the chuk's top face, **the plate's top is at -4.** This replaces the "ring down to -37" and the point 20 mm down in the middle.
+
+- **How it works:** the lock leans about the lip's near edge. On the far side a flange under the lip comes up and folds a crush ring, 25 Nm at the start, 80 at the limit. Then flange and lip lie on each other, metal on metal.
+- **Lip:** r 28 to 33, 8 mm high, from -20 to -28, on two legs at front and back from r 37.5 outwards. In 17-4PH about 440 MPa where it meets the legs, factor 2.3 by hand. At 6 mm height it's only 1.4.
+- **Flange:** r 30.5, its underside at -45.4, so **41 mm below the plate's top.** It never goes lower while leaning.
+- **Lean at the full 4.6 m/s:** 10.8 degrees, 11.9 mm of travel at the far side, 35 mm at the crown.
+
+| Leaning, furthest out | r | Air to the shoulder motor |
+|---|---:|---:|
+| Visible ring at the plate's top | 38.0 | the plate's hole there needs r 38.5 |
+| Lock's claws | 34.9 | about 6 |
+| Flange on the far side | 34.1 | **about 5, the smallest** |
+| Crush ring if it bulges by 3 mm, a guess | 33.4 | about 5 |
+
+- **So the hole in plate and skin is 77 mm across, straight.** Clash check at 0, 4, 8 and 10.8 degrees, to the side and to the front, 0.2 mm grid: no clashes.
+- **Not in it:** tolerances, the lugs' gaps, latch, bolt, wires, how the ring really folds, and how the used ring gets swapped as one part. The flange has to come off from below for that.
 
 **Quiet gearbox: 22GPT LN, same length, "up to 10 dB" quieter than the normal one (maker), first stage in plastic.** It may carry less: 1.1 Nm steady and 1.45 for a moment in 108:1. Holding is still limited by the motor (factor 2.5). At the peak:
 
@@ -400,6 +419,8 @@ Both motors are Faulhaber 2214 BXT H with a 22GPT gearbox, 22 mm across, upright
   | up to 1 g (standing, desk) | 0.25 s | 225 degrees/s |
   | up to 2 g | 0.36 s | 156 degrees/s |
   | 3 g | not reachable, 1.4 even when standing still | |
+
+  **Fixed limit (coordinator): at most 2 g on top of a nod, with the quiet gearbox.** Its factor there is 1.4, at 3 g only 1.05. Above that the motor gives way.
 
   Proposal: 0.25 s on the desk and while standing, 0.4 s while walking. For people both look like a quick nod. How many g walking really brings has to be measured.
 - **If a jolt is stronger,** the motor gives way for a moment and the head moves by a few degrees. The angle sensor sits on the head's side, so it knows where the head is and goes back. The soft stop catches the end. Harmless, as long as the software doesn't fight it at full current.
