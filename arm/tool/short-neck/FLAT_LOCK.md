@@ -66,10 +66,11 @@
 | | |
 |---|---|
 | Ring | r 30.7 to 35.7, 8 mm high |
-| Edge that stands on the plate | out to r 51, **4 mm thick.** 3 mm would only have a factor of 1.9, 4 mm has 3.4 |
+| Edge that stands on the plate | out to r 52, **4 mm thick,** factor about 3.2. 3 mm would only have 1.8 |
 | Gap for the latch | 16 mm wide, back right at 45 degrees |
-| Screws | **12 x M5, class 8.8, at r 46.** The first ones 17.5 degrees to each side of the gap's middle, then every 29.5 |
-| Load on the worst screw | about 3,800 N, because the edge levers on it. Factor 2.1 for the screw, 3.1 for 8 mm of thread in 6061 |
+| Screws | **12 x M5, class 8.8 or better, at r 47** (rose), heads at most 3 mm high, at most 2 mm out at the plate's underside. The first ones 17.5 degrees to each side of the gap's middle, then every 29.5 |
+| Load on the worst screw | about 4,000 N, because the edge levers on it. Factor about 2 for the screw, 3 for 8 mm of thread in 6061 |
+| rose's plate | holds it on paper, factor about 2.5 in 6061. Stress peaks at holes and the arms pulling at the same time aren't in it |
 
 12 x M4 would only have 1.3.
 
