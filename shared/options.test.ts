@@ -14,9 +14,10 @@ for (const [script, args] of [
   ["copper-check/copper.ts", ["b.vcad", "b.kicad_pcb"]],
   ["pad-check/pads.ts", ["b.kicad_pcb", "--footprints", "."]],
   ["pad-check/lands.ts", ["b.vcad", "--footprints", "."]],
+  ["net-check/nets.ts", ["b.vcad", "b.kicad_pcb"]],
 ] as const) {
   test(`${script} stops on an unknown option, or one with nothing after it`, () => {
-    for (const wrong of [["--logc", "+3V3"], [script.startsWith("copper") ? "--signal" : script.endsWith("pads.ts") ? "--loon" : script.endsWith("lands.ts") ? "--kicad" : "--low"]]) {
+    for (const wrong of [["--logc", "+3V3"], [script.startsWith("copper") ? "--signal" : script.endsWith("pads.ts") ? "--loon" : script.endsWith("lands.ts") ? "--kicad" : script.startsWith("net") ? "--read" : "--low"]]) {
       const r = run(script, ...args, ...wrong);
       assert.equal(r.status, 64);
       assert.match(r.stderr, new RegExp(wrong[0]));
