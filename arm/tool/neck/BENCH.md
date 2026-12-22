@@ -21,9 +21,12 @@ Nothing here has been done. Nothing is ordered.
 | Steady pull | 1.2 kN from shell to flange, one minute, pins already out | nothing comes apart |
 | 48 V break contact | tip the head off the cone in several directions, scope on both SEAT lines and the 48 V | both lines open by 2° of tip, 48 V off before the wires go tight |
 | **Contact shaking, 5 g** | use a **light dummy head**: the real one breaks the pins at about 3 g | see CONTACT-TEST.md |
-| **Does the unpowered RS00 brake by itself?** | 1.1 N·m on the output, power off, `damper` (0x702A) at 0; time the fall from 20° up to 45° down, warm and cold | **10° a second or slower**; faster needs a fix that works without power |
-| Peak force on a finger | limp head sinking at that speed onto a force gauge with a 75 N/mm spring | 39 N or less |
+| **Does the unpowered RS00 brake by itself?** | 1.1 N·m on the output, power off, `damper` (0x702A) at 0; time the fall from 20° up to 45° down, warm and cold | **20° a second or slower** down to 16°, then the catch spring slows it |
+| Peak force on a finger | limp head, body leaning 45° forward, let go onto a force gauge with a 150 N/mm spring at 25, 14 and 6 mm gap; then again arriving at the speed measured above | 39 N or less |
+| **Catch spring** | limp head on an upright body, pushed to 45° down and let go, warm and cold | rises to about 16° down by itself, and doesn't close the back gap hard |
+| Catch spring life | 16 to 45° down and back | no break. Cycle count to be set |
+| Broken neck | break the pins, then try to enable | robot reports it and refuses until the pins are replaced |
 | Damping before the power cut | same load, Kp 0, speed 0, Kd 5 for 1.0 s, then cut | expected about 0.2 rad/s while powered |
-| `limit_torque` (0x700B) = 2 | in operation-control mode, push the output on a scale | never above 2 N·m |
+| `limit_torque` (0x700B) = 1.5 | in operation-control mode, push the output on a scale | never above 1.5 N·m |
 | `damper` (0x702A) | read it over CAN | reads back 0 |
 | Stops | motor at full torque into each stop | no damage, wires still slack |

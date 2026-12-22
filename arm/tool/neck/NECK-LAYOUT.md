@@ -30,7 +30,7 @@ Grey is fixed, blue turns with the head, orange tilts with it. Gold is bearings 
 
 - **Turn:** the EL05's output bolts to the head plate and its body turns. Two 6710 bearings (50 x 62 x 6), 12 mm apart, carry the head around it.
 - **Tilt:** two legs hold the RS00, front and back. The head hangs on the output on one side and a small bearing on the other.
-- **Springs:** both sit on the left (+y), one inside the other, not one on each side as I said before.
+- **Springs:** all three sit on the left (+y), one inside the other: two balance springs and, between them, the catch spring for fingers.
 - **Feet:** two, on the skull's bottom plate, 25 mm wide. skul agrees as a plan: three M3 each from below, at y 40 to 46.
 - **RS00 plug:** points 45° up, so it clears skul's speaker cup.
 - **Wires:** a 6 mm bundle comes up the left back, next to the turn motor, and turns with it.
@@ -42,19 +42,36 @@ Grey is fixed, blue turns with the head, orange tilts with it. Gold is bearings 
 
 ## Fingers
 The chin is about 61 mm from the tilt axis in options 1 and 2.
-- **Proposed motor limit: 2 N·m, which gives about 39 N there** with the spring fitted and a 2.6 kg head. At 4 N·m it's about 73 N, at the motor's full 14 N·m about 243 N.
+- **Proposed motor limit: 1.5 N·m, down from 2.** With the body leaning 45° the head's weight adds to the motor. At 2 N·m that made about 52 N at the chin, which I had missed. At 1.5 N·m it's at most 36 N wherever the front gap is under 25 mm, with the catch spring below. Holding the head takes at most about 1.1 N·m.
 - **Published limit: 160 to 170 N on a clamped forefinger joint,** the level where adult volunteers start to feel pain. Source: Fraunhofer IFF for DGUV, [report FP-0430](https://www.dguv.de/projektdatenbank/0430/ab_18.12.2019_fp430_englisch.pdf), tables 21 and 22. Our 39 N is about a quarter of that.
 - **Pressure matters too: 140 to 150 N/cm² (table 22).** At 39 N the edge has to press on at least 0.3 cm², so the chin and collar edges need rounding, not a sharp rim.
 - **Children aren't covered.** One hand-surgery paper seems to put their limit near 50 N, but I only saw a search excerpt. 39 N would still be under it.
-- After STOP the head's own weight presses with about 5 N with the spring, 12 N without, and 8 N with one spring broken.
 - These are steady forces. A moving head adds to them.
 
-**How the 2 N·m would be held if the brain asks for more** (the firmware isn't written yet):
-1. nerv cuts every torque command to 2 N·m before it reaches the motor.
-2. The RS00 has its own limit, `limit_torque` (0x700B, 0 to 14 N·m). nerv writes 2 and reads it back before every enable, because it's lost at power-off. No match, no enable.
+**With the power off, a third spring holds the head up (new).** Until now a limp head on a body leaning 45° forward pressed with 19 N, and about 38 N if it was let go onto a finger. That left no margin.
+- **It does nothing until the head is 16° down.** There the front gap in option 1 is 25 mm, the smallest that doesn't crush a finger (ISO 13854:1996, table 1, sample pages; I haven't seen the 2017 edition). Below that it pushes back with 0.5 N·m, rising to 0.96 at 45°.
+- **No power, no firmware, no delay.**
+
+| 2.6 kg head, body leaning 45° forward, limp | gap 25 mm (16° down) | 14 mm (30°) | 5.5 mm (45°) |
+|---|---|---|---|
+| steady push at the chin | **10 N** | 7 N | 2 N |
+| same, catch spring broken | 19 N | 19 N | 18 N |
+| same, one balance spring broken | 10 N | 8 N | 5 N |
+
+- **Peak on a finger: about 20 N if the head is let go, 24 N at 10° a second, 31 N at 20, 48 N at 40.** That uses 150 N/mm, the stiffness of the test device in the [DGUV/IFA report](https://presse.dguv.de/medien/ifa/en/fac/kollaborierende_roboter/ifa-skl_final_report.pdf). Its value for a real forefinger is 39 N/mm (table 2), which gives 20, 21, 24 and 31 N.
+- **If the catch spring breaks we're back at 19 N steady and 38 N on release.** Nobody would notice, so it needs a check: a limp head on an upright body should rise to about 16° by itself.
+- **With the body upright it lifts a limp head to about 16° down,** which opens the front gap. How fast it swings up isn't worked out.
+- **Between 16° and level the push is still up to 18 N,** but the gap is wider than 25 mm. A whole hand (ISO: 100 mm) still fits in there and can be squeezed with that force.
+- **Size:** 2 mm wire, 38 mm across, about 1.4 coils, 4.8 mm wide, about 1,280 MPa at 45°. That's high for a spring wire, so it needs a life test.
+- **Soft padding** only softens the bump, it doesn't lower the steady push. The rounded edges above are still needed.
+- **Still to look up:** ISO/TS 15066 table A.2 and ISO 13854:2017. Both are for the audit's download list.
+
+**How the 1.5 N·m would be held if the brain asks for more** (the firmware isn't written yet):
+1. nerv cuts every torque command to 1.5 N·m before it reaches the motor.
+2. The RS00 has its own limit, `limit_torque` (0x700B, 0 to 14 N·m). nerv writes 1.5 and reads it back before every enable, because it's lost at power-off. No match, no enable.
 3. If the motor's reported torque stays above the limit, nerv cuts its power.
 
-nerv agrees. Step 3 trips above 2.5 N·m for 50 ms, above 4 N·m for 10 ms, or when the motor stops answering, and stays off until a fresh enable. These numbers are guesses to tune.
+nerv agreed to this at 2 N·m; 1.5 is new. Step 3 trips above 2.5 N·m for 50 ms, above 4 N·m for 10 ms, or when the motor stops answering, and stays off until a fresh enable. These numbers are guesses to tune.
 
 **This is firmware, not a certified safety function.** The torque reading comes from the motor itself, so a motor that reports wrongly passes step 3.
 
@@ -87,16 +104,16 @@ Leftover torque in N·m, body upright. Minus tips the head back:
 
 - **The springs never lift the lightest head, if the centre of mass is right.** 5 mm of error adds or removes about 0.1 N·m, enough to creep back towards the middle. So weigh the real head first, choose the spring for it, and make its rest angle adjustable. That also shrinks the leftover.
 - **Whether the head stays put depends on the RS00's friction with power off, which RobStride doesn't publish: bench item.** It has to beat the leftover torque.
-- **A leaning body isn't balanced.** At 45° forward up to 1.1 N·m is left, so the head will sink.
+- **A leaning body isn't balanced.** At 45° forward up to 1.1 N·m is left, so the head will sink until the catch spring takes over at 16° down (see Fingers).
 - **Two springs side by side, legs clamped both ways, no preload against each other.** If one breaks, the other still pushes towards the middle and never past it.
 - **Size:** 1.8 mm wire, about 570 MPa. One is 32 mm across with about 2.2 coils, the other 44 mm with about 1.6. Together they take 6 mm of width.
 
 **Holding the head when the body leans.** After STOP a leaning body leaves up to 1.1 N·m, about 19 N at the chin. The cheap way comes first:
 - **On a normal stop, nerv puts the tilt motor in damping mode,** then cuts its power once the head has settled, or after 1.0 s. At the worst lean the head sinks about 13° in that second.
-- **The E-stop button cuts the power at once.** No delay will be added (coordinator, 2026-12-22), so the neck goes limp straight away.
+- **The E-stop button must cut the power at once.** No delay will be added (coordinator, 2026-12-22), so the neck is designed to go limp straight away. **Today's drawing doesn't do that yet:** the button only reaches the neck's port through the motor bus, whose capacitors can keep it alive for a while, and not at all if the input FETs have failed shorted. nerv is adding a direct path.
 - After that only the RS00's own drag slows the head. RobStride describes a damping force with the power off, without a number. **The bench decides whether that's enough.** If not, the fix has to work without power or firmware.
-- **How fast may it sink? About 10° a second.** Then the peak on a finger is about 39 N, our limit. Just letting go with a finger already in the gap gives about 38 N, twice the steady 19. At 20° a second it's 42, at 40° a second 51. This assumes a hand stiffness of 75 N/mm, which I remember from ISO/TS 15066 and haven't checked.
-- **Brake space stays reserved and swept:** 18 x 24 x 24 mm up and forward of the motor, with a jaw on a 36 mm rim. No bought brake fits it, and no brake is being designed.
+- **How fast may it sink? About 20° a second,** with the catch spring fitted: then the peak on a finger is about 31 N.
+- **Brake space stays reserved and swept:** 18 x 18 x 24 mm (y -39.5 to -21.5, shortened because skul needs the rest for a screw post) up and forward of the motor, with a jaw on a 36 mm rim. No bought brake fits it, and no brake is being designed.
 
 ## Stops
 Rubber pads first, then metal. All are on the parts that turn, so they act before the wires go tight.
@@ -136,7 +153,7 @@ Rubber pads first, then metal. All are on the parts that turn, so they act befor
 - **It doesn't cover the robot falling over** onto its head.
 
 ## Nobody should lift the robot by its head
-**For the build docs and a label on the robot: "Do not lift by the head."** People will do it anyway, so this is what should happen with a 60 kg robot (590 N):
+**For the build docs and a label on the robot: "Do not lift by the head."** People will do it anyway. **Accepted for the pro (coordinator, 2026-12-22): such a lift may break the pins,** as long as the points below hold. This is what should happen with a 60 kg robot (590 N):
 
 1. **The pins probably break, even in a gentle lift.** They hold about 780 N or more, but only if the pull runs exactly through the middle of the neck. With the weakest pins, 3 mm off centre is enough. Pins strong enough for a normal grip would let a knock overload the chuk.
 2. **The 48 V goes off, and the strap lets the body down by about 32 to 38 mm** and holds it.
@@ -149,8 +166,16 @@ Rubber pads first, then metal. All are on the parts that turn, so they act befor
 | skul's shell and plate | not shown yet. skul plans metal from the feet to the spine plate |
 | RS00's output bearing | about 600 N. **RobStride gives no rating, so pull-test it** |
 | small bearing on the other side (6800) | about 600 N. Close to its rating, about 0.8 kN from memory |
-| tube lip and claws | fine by hand formula, about 30 and 130 MPa |
+| tube lip | fine by hand formula, about 30 MPa |
+| claws and lugs | as drawn about 500 MPa at the sharp corners, no margin. Proposed shape about 180 |
 | rose's flange | rose sizes it |
+
+**Conditions for accepting it:**
+- The strap and everything it hangs from hold 1.2 kN steadily after the pins break and the body has dropped its 35 mm. That's the pull test.
+- The wires have enough slack for the drop: 100 mm spare, drawn.
+- 48 V goes off, the robot reports a broken neck, and **it won't enable until someone has replaced the pins.** nerv's part, asked.
+- The label is on the robot.
+- The mini gets its own calculation. It's lighter, so an ordinary lift may be fine there.
 
 A hoist needs its own point on the torso. rose has been asked where.
 
@@ -183,18 +208,30 @@ The head has never been weighed. skul estimates 2.15 kg with cooling and asks fo
 
 **The claws and the head plate will be 7075-T6** (yields at about 500 MPa; 6061 at 276).
 
-| highest local stress, MPa | normal, 6 N·m | 2 g | strongest pins, low hit | strap, first step | strap, second step |
-|---|---|---|---|---|---|
-| disc, at the edge of the contact holes | 73 | 100 | **343** | 269 | 606 |
-| claws | 53 | 73 | 253 | 198 | 446 |
-| lugs on the head plate | 55 | 76 | 260 | 204 | 459 |
-| worst of 4 M3 flange screws at r 27.5 | 116 N | 160 N | 549 N | 431 N | 970 N |
+**Stress simulation: the contact holes are fine, the claws and lugs are too thin.** It replaces my hand formulas, which had it the wrong way round.
 
-- **The pins now set the worst normal case: 343 of 500 MPa at the holes.** Above about 2.4 m/s the strap's second step can bend the metal around the holes. If the cone jams at 10 g, they see 499. **A proper stress simulation decides, and the chuk isn't settled before that.**
+| highest local stress, MPa (7075 yields at about 500) | normal, 6 N·m | 2 g | strongest pins, low hit | strap, first step | strap, second step |
+|---|---|---|---|---|---|
+| disc, with all contact holes | 13 | 18 | 63 | 50 | **112** |
+| claws as drawn, 1.4 mm, sharp corner | 155 | 227 | **780** | **610** | **1,380** |
+| lugs on the head plate as drawn, 1.65 mm | 104 | 153 | **525** | 412 | **930** |
+| claws, proposed | 53 | 78 | 269 | 211 | 474 |
+| lugs, proposed | 55 | 81 | 278 | 218 | 490 |
+
+- **Proposed:** claws 2.6 mm thick, lugs 2.4, the wall outside the claws 0.8 thicker (r 30.8), 0.6 mm round corners at both roots, and the leaf relief 0.35 deep. The chuk gets about 2 mm deeper. **Not drawn into the chuk, and its room isn't checked.**
+- **Even then the strap's second step reaches about 490 of 500.** That's no margin, so the chuk must be inspected or replaced after a knock that hard. The pins and the first step stay under 280.
+- **How it was done:** `neck_stress.mjs` runs the whole fixed half in six knock directions, with and without the trial motor contacts, 0.5 mm cubes. `neck_claw.mjs` zooms in on one claw and one lug at 0.25 and 0.2 mm. The proposed shape gives the same at both (88 and 89 MPa per 10 N·m for the claw, 89 and 92 for the lug). The claw as drawn keeps rising (200, then 259), because a sharp corner has no true peak. Read its numbers as "too much", not as exact.
+- **Holes:** all 15 (19 with motor contacts) are confirmed open in the mesh that was solved, from a separate hand-made list. The run stops if one is filled; I tested that by filling two.
+- **What it leaves out:** the metal doesn't yield, parts don't slide or lift, one claw takes the whole pull at its two ends, the disc is held only at its four screws, and screw holes aren't drawn. Most of these make it look worse than it is.
+- worst of the 4 M3 flange screws at r 27.5: 549 N with the strongest pins, 970 N at the second step.
 - The screws are fine: an M3 holds more than 2,000 N. rose's tabs can take them. **One of the four, at 22°, runs into the latch button's bore,** so that tab has to be about 16 mm wide or the button has to move.
 - **The leaf springs would be ruined by a knock.** Seated they see about 1,230 MPa. The claws let them bend twice as far, to about 2,500, and the steel yields near 1,500. Fix: make the relief under them 0.35 mm deep instead of 0.6. Not drawn yet.
-- These are hand formulas on simple shapes, with a factor of 2.6 at the holes.
+- The bending loads in the first table are still hand formulas.
 - Robot topples and lands on its head: not survivable, about 2.6 kN from the head alone.
 
 ## Rerun
-Set `VCAD` and `CLASH`, then `node neck_options.mjs sweep 1` (0 to 3) `node neck_options.mjs picture` and `node neck_options.mjs parts`. Add `-20,0,45 -57,0,57 1` for a quick 9-pose sweep with the closed pack.
+Set `VCAD` and `CLASH`, then `node neck_options.mjs sweep 1` (0 to 3) `node neck_options.mjs picture` and `node neck_options.mjs parts`. Add `-20,0,45 -57,0,57 1` for a quick 9-pose sweep with the closed pack. Every run prints a checksum of the design tree it used.
+
+Set `STRESS` to the `stress` program from gryp-meshcheck for `node neck_stress.mjs 0.5 0 0` (cube size, motor contacts, direction 0 to 5; about 80 s each) and `node neck_claw.mjs`.
+
+**vcad's faulty cuts don't touch these results.** The clash check and the stress run read the design tree and never use a vcad mesh. The pictures do use one, and so would any exported part.

@@ -85,7 +85,7 @@ If both open, the head's GND rises towards 48 V until nerv switches off (guarant
 The neck motors get their own feed, nerv's port 6. STOP and SEAT both turn it off; nogn stays on after STOP. Motor current never goes through nogn's pins.
 
 - **Contacts:** 2x 48 V and 2x GND, same 0853 pin, on an inner ring at r 12, one in each gap between the flange tabs. In a trial model they clear the flange, torc mini and the other pins. The signal bundle has to move a few mm.
-- **Strength with these cuts:** the disc's plain bending stress goes from about 134 to 145 MPa at 33 N·m, but about 2.6 times that at the edges of the holes. 6061 isn't enough; see the chuk table in [NECK-LAYOUT.md](NECK-LAYOUT.md).
+- **Strength with these cuts: fine.** A stress simulation of the disc gives at most 21 MPa per 10 N·m, with or without them ([NECK-LAYOUT.md](NECK-LAYOUT.md#loads-on-the-chuk-estimates)). The claws are the weak part. My older hand estimate was much higher: the disc's plain bending stress goes from about 134 to 145 MPa at 33 N·m, but about 2.6 times that at the edges of the holes. 6061 isn't enough; see the chuk table in [NECK-LAYOUT.md](NECK-LAYOUT.md).
 - **Turning the head on:** by angle, no pad or ridge crosses another net's pin at r 12. Not modelled.
 - To see the cuts, set `MOTOR` to 1 in `neck_pins.loon`. The pins, boards and pads aren't drawn.
 - **Plug on nerv:** J19, Molex Nano-Fit 2x2 1053141204, pins 1 and 3 are 48 V, 2 and 4 GND.
@@ -134,6 +134,10 @@ The latch only stops rotation, so the pins put no load on it.
 | Exported mesh against the design | 14 of 16 parts match (vcad `990ec30`; `torc_mini` at 0.25 mm because of facets, the rest at 0.1). **`fixed_half` is wrong**: about 3.3 mm³ off round the pin holes, 9 open edges. `shroud` has the right shape but 111 open edges |
 
 **Not checked:** turning the head on or off.
+
+**vcad can export wrong parts without any message** (cuts left out, extra wedges at joins, and a slightly different mesh each time), so every part here stays do-not-make.
+- The overlap, pose and stress checks don't use vcad's meshes. They read the design tree from the `.vcad` file and work out the shapes themselves. Five exports of `neck_pins.loon` gave the same tree (`f9d308853ee04bd2`), only with the keys in a different order.
+- **They only cover the design, not a made part.** Once the fix is merged, export once, note that file's checksum, compare the mesh with the design point by point, and rerun the pose check on that same file. Joins and cuts under about 2 % of a part are the ones at risk.
 
 Rerun with `node neck_motion.mjs 12` (seat 12 mm deeper). It needs `VCAD`, and `CLASH` set to the `clash` program from gryp-meshcheck.
 

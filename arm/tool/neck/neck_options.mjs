@@ -2,6 +2,7 @@
 //   node neck_options.mjs sweep <option> [tilts] [yaws] [pack 0|1]
 //   node neck_options.mjs picture [out.png]
 //   node neck_options.mjs parts [out.png]   brackets of options 1 and 2, seen without the skull
+import { sum, treeSum } from './tree_sum.mjs'
 import { execFile } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -24,16 +25,17 @@ if (mode === 'sweep') {
   // blocks standing for a bolted joint, and skul's own speaker in its own shell
   const joined = new Set(['low_post / tilt_motor', 'high_post / tilt_motor', 'head_plate / yaw_motor', 'high_post / skull', 'high_post / yaw_motor', 'low_post / yaw_motor', 'skull / speaker',
     'arms / skull', 'harness / tilt_wires', 'head_plate / housing', 'tether / tube', 'post / seat_contacts', 'seat_contacts / tube', 'post / tether', 'post / tilt_pads', 'tube / yaw_pads'])
-  const poses = nums(tilts).flatMap(p => nums(yaws).map(y => [p, y])), seen = {}, t0 = Date.now()
+  const poses = nums(tilts).flatMap(p => nums(yaws).map(y => [p, y])), seen = {}, sums = [], t0 = Date.now()
   const todo = poses.map(([p, y], i) => async () => {
     const loon = join(dir, `p${i}.loon`), doc = join(dir, `p${i}.vcad`)
     writeFileSync(loon, set({ OPTION: option, PITCH: p, YAW: y, PACK: pack }) + asm(names.map(n => [n, n.replace('_', '-'), 'a'])))
     await run(VCAD, ['export', loon, doc])
+    sums[i] = treeSum(doc)
     const r = JSON.parse(await run(CLASH, ['--step', '1', '--half', '160', '--cell', '2', '--fixed', 'head_plate,pocket,collar,torso_neck', doc], [1]))
     for (const c of r.clashes) (seen[`${c.a} / ${c.b}`] ??= []).push([p, y, c.mm3, c.min, c.max])
   })
   await Promise.all([0, 1, 2].map(async () => { while (todo.length) await todo.shift()() }))
-  console.log(`option ${option}, pack ${pack}: ${poses.length} poses, 1 mm grid, ${((Date.now() - t0) / 1000).toFixed(0)} s`)
+  console.log(`option ${option}, pack ${pack}: ${poses.length} poses, 1 mm grid, ${((Date.now() - t0) / 1000).toFixed(0)} s, design trees sha256 ${sum(sums.join(''))}`)
   const bad = Object.entries(seen).filter(([k]) => !joined.has(k)).sort()
   for (const [k, v] of bad) { const w = v.reduce((a, b) => b[2] > a[2] ? b : a); console.log(`CLASH ${k}: ${v.length} poses, tilt ${[...new Set(v.map(x => x[0]))].sort((a, b) => a - b)}; worst ${w[2]} mm3 at tilt ${w[0]} yaw ${w[1]}, ${JSON.stringify(w[3])} to ${JSON.stringify(w[4])}`) }
   if (!bad.length) console.log('no clashes')

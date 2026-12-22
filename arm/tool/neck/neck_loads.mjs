@@ -39,7 +39,7 @@ console.log(`they see ${f(G1)} N m per g sideways: let go at ${f(LOW / G1, 1)} t
 for (const [n, z] of HITS) { const F = HIGH / (z - JOINT); console.log(`highest pins, hit ${n}: ${F.toFixed(0)} N sideways; seam ${f(F * (z - SEAM), 1)}, claws ${f(F * (z - CLAWS), 1)}, flange ${f(F * (z - SEAT), 1)} N m`) }
 const JAM = 10 * W
 console.log(`head jammed, 10 g at its centre: ${JAM.toFixed(0)} N; seam ${f(JAM * (0.121 - SEAM), 1)}, claws ${f(JAM * (0.121 - CLAWS), 1)}, flange ${f(JAM * (0.121 - SEAT), 1)} N m`)
-// Chuk, hand formulas. 145 MPa = disc bending at 33 N m on the metal left between the holes (section tool). kt: hole in a bent plate
+// Chuk, hand formulas. OUTDATED: neck_stress.mjs and neck_claw.mjs show the disc is far better and the claws and lugs far worse. 145 MPa = disc bending at 33 N m on the metal left between the holes (section tool). kt: hole in a bent plate
 const kt = r => 1.79 + 0.25 / (0.39 + r) + 0.81 / (1 + r * r) - 0.26 / (1 + r ** 3), KT = kt(4.4 / 6 / 2)
 // Head-plate lugs: 3, 1.65 thick, 40 deg wide at r 23.5, load 2.5 mm out, worst lug M / (1.5 r). Screws: 4x M3 at r 27.5, worst M / 2 r
 const lug = M => 6 * M / (1.5 * 0.026) * 2.5 / (23.5 * 40 * rad * 1.65 ** 2), screw = M => M / 0.055
@@ -58,9 +58,20 @@ console.log(`head caught by the first step alone up to ${f(Math.sqrt(2 * e1 / HE
 const PIN = F1 * 0.86, PULL = 6 * PIN, off = N => (PIN - N / 6) * 3 * 0.0214 / N * 1000
 console.log(`robot lifted by the head, 60 kg: ${BODY.toFixed(0)} N. Weakest pins: ${PULL.toFixed(0)} N if the pull is exactly central, but only ${f(off(BODY), 1)} mm off centre breaks them; at 1.2 times the weight ${f(off(BODY * 1.2), 1)} mm`)
 for (const v of [0, 0.25, 0.5]) { const left = 30 * v * v + (BODY - T1) * S1, d = left / (T2 - BODY); console.log(`  body dropping at ${v} m/s when they break: ${d <= S2 ? 'stops after ' + ((S1 + d) * 1000).toFixed(0) + ' mm' : 'stitching used up, strap sees ' + (BODY + Math.sqrt(BODY ** 2 + 2 * STIFF * (left - (T2 - BODY) * S2))).toFixed(0) + ' N'}`) }
-// Limp neck sinking onto a finger. Hand stiffness 75 N/mm and the head's inertia at the chin; peak = steady + sqrt(steady^2 + k m v^2)
-const ME = HEAVY * (R * R + 0.4 * 0.09 ** 2) / CHIN ** 2, FS = 19
-for (const d of [0, 5, 10, 20, 40]) { const v = d * rad * CHIN; console.log(`limp head sinking at ${d} deg/s: peak ${(FS + Math.sqrt(FS * FS + 75000 * ME * v * v)).toFixed(0)} N on a finger (steady ${FS})`) }
+// Limp neck and a finger at the front bottom edge. Third "catch" spring: pre-wound, the arm picks it up 16 deg down (front gap 25 mm), so it does nothing above that.
+const PICK = 16, C0 = 0.5, CK = 0.9, katch = t => t < PICK ? 0 : C0 + CK * (t - PICK) * rad
+const down = [10, 15, 16, 20, 25, 30, 35, 40, 45], gap = t => [[0, 40], [15, 26], [30, 14], [45, 5.5]].reduce((a, [x, y], i, l) => i && t <= x && t > l[i - 1][0] ? l[i - 1][1] + (y - l[i - 1][1]) * (t - l[i - 1][0]) / (x - l[i - 1][0]) : a, 40)
+const push = (t, m, lean, k = K, c = 1) => gravity(m, t, UP, BACK, lean) + spring(t, k) - c * katch(t)
+const line = (n, h, d = 0) => console.log(n.padEnd(44) + down.map(t => h(t).toFixed(d).padStart(6)).join(''))
+line('tilt', t => t); line('front gap, mm (option 1)', gap)
+for (const [n, m, lean, k, c] of [['heavy, upright', HEAVY, 0], ['heavy, body leaning 45', HEAVY, 45], ['heavy, leaning 45, catch spring broken', HEAVY, 45, K, 0], ['heavy, leaning 45, one main spring broken', HEAVY, 45, K / 2], ['light, upright', 1.61, 0]]) line(`${n}: steady N`, t => push(t, m, lean, k, c) / CHIN)
+for (const T of [2, 1.5, 1]) line(`powered at ${T} N m, heavy, leaning 45: N`, t => (T + push(t, HEAVY, 45)) / CHIN)
+line('motor to hold heavy, any lean 0-45: N m', t => Math.max(...[0, 15, 30, 45].map(l => Math.abs(push(t, HEAVY, l)))), 2)
+// Peak = steady + sqrt(steady^2 + k m v^2); from rest it is twice the steady force. Finger: DGUV/IFA 39 N/mm; 150 N/mm is their measuring device, taken as the worst case
+const ME = HEAVY * (R * R + 0.4 * 0.09 ** 2) / CHIN ** 2
+for (const t of [15, 16, 20, 30]) for (const k of [39100, 150000]) { const F = Math.max(0, push(t, HEAVY, 45) / CHIN); console.log(`finger met at ${t} deg, ${k / 1000} N/mm, leaning 45: peak at 0, 10, 20, 40 deg/s ${[0, 10, 20, 40].map(d => (F + Math.sqrt(F * F + k * ME * (d * rad * CHIN) ** 2)).toFixed(0)).join(', ')} N`) }
+// The spring: 2 mm wire, mean dia 38, wound C0 before the arm meets it
+{ const d = 2, D = 38, n = 206000 * d ** 4 / (67.9 * D * CK * 1000), M = (C0 + CK * (45 - PICK) * rad) * 1000; console.log(`catch spring: ${n.toFixed(2)} coils, ${(n * d + d).toFixed(1)} mm wide, ${(M / 1000).toFixed(2)} N m at 45 deg, ${(32 * M / (Math.PI * d ** 3) * 1.05).toFixed(0)} MPa`) }
 // 48 V contact: 0906 pins pressed 0.5 mm, opposite pins of each SEAT line, head tipping on the edge at r 20
 const w = 2 / 0.1165, open = 0.6 / 20; console.log(`both SEAT lines open by ${(open / rad).toFixed(1)} deg of tip. Head at 2 m/s: ${(open / w * 1000).toFixed(1)} ms, 48 V off by ${(open / w * 1000 + 5).toFixed(1)} ms, wires pulled ${((open + w * 0.005) * 48).toFixed(1)} mm of 100`)
 // Stops: motor at full torque by fault, plus a head arriving at 5 rad/s. Rubber pads 1.1 and 2 mm
