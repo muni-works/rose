@@ -244,10 +244,15 @@ Every limit made for the old cells, from the library on main. **All new values a
 - **The head's look is still open** (skul, 2026-12-22). Side opening for the gas with a light cover, air inlet elsewhere, probably front and low: agreed as a direction, no places or sizes yet.
 - **Air inlet: not on the same side face as a gas opening, nor straight above or below one** (2026-12-22). No distance on the head is safe by itself: thinning 1.5 l of gas to 1.1 % takes about 136 l of air. Both ends of every cell count as vent ends. skul's CO2 test decides.
   - **The air's outlet counts the same (skul asked, 2026-12-22).** As drawn it sits about 75 mm straight below the gas slot. The fan goes off at "gas" and can stop by itself, and then the outlet is just a hole: a cold leak sinks into it, hot gas gets in with the head on its back. Behind it are fan, motor and nogn's board. **So: not straight below or above the gas slot, sideways as far as the shell allows.**
-    - **If that doesn't fit:** a flap that closes by itself without airflow, in every position, plus a lip under the gas slot that leads the gas away. Whether a mesh helps too, the hot test decides.
+    - **skul: it can't move, the slot runs round the whole back. So a flap that power holds open and a spring closes (skul's idea, hart agrees, 2026-12-22),** plus a lip under the gas slot. Only for a head with a cell. Room for it not checked yet. Conditions:
+      - "Gas", a stopped fan and lost power each take its holding power away **in hardware,** not through the computer.
+      - It closes in every position, also on its back, warm and dirty. Metal, with a rim that seals.
+      - The small switch is read at every start: shut without power, open with it. Wrong: the head doesn't start. The magnet is sealed and sits outside the gas's way.
+      - Stuck shut only makes the head warm, so it throttles: accepted.
     - **Either way the test decides:** test gas at the cell, fan stopped, upright and on its back, flap also stuck open: under 1.1 % everywhere inside the head. And once with hot gas.
 - **Condition before any cells go into a head (Coordinator, 2026-12-22): a path in hardware that cuts the head's power within 1 s** when a part on nogn's board burns through. nerv's program alone isn't enough. nogn and nerv put it into the first version of both boards.
   - **The same for a burn with the supply pulled low (Coordinator and audit, 2026-12-22):** a part on nogn's board burns, fed from nerv's port 5 through a bad neck contact, and pulls nogn's supply under 22 V. Then nogn's heat guard has no supply, and under about 3.5 A no hardware on nerv switches the port off, only its program. **No cells in a head until hardware ends this case within 1 s too.** nogn has to show it: either the guard still works at lower voltage, or losing its supply cuts by itself.
+  - **No cell in a head on a robot with today's nerv (kore's recommendation, 2026-12-22, hart agrees; the Coordinator decides).** The direct gas wire from nerv to the panel only comes with nerv's next board. Until then the blowers go to full speed if nerv falls silent before it has passed "gas" on.
 - **Nod motor and fan under the cells (skul's layout, 2026-12-22, hart's ruling on paper, fixed requirements: audit agrees on paper, with its additions below):**
   - **Neither without a gas-tight floor between them and the cells.** Near the cells the gas can always burn, so 45 mm of open air wouldn't make a motor safe either. The 45 mm were for the arc at the neck coil and stay there.
   - **A brushless motor doesn't spark in normal use, but it can when a winding, plug or its electronics fail.** A sealed winding alone isn't enough.
@@ -282,11 +287,21 @@ Every limit made for the old cells, from the library on main. **All new values a
 
        **Proposal, two steps on a supply line only for this motor, both in hardware and latching: over about 1.25 A at once, and over about 0.15 A (7 W) as an average that follows with a time constant of about 10 s.** All upper bounds from the torque curve (gryp), nothing measured, for audit to read.
          - **An average, not a timer that starts over (gryp's question, 2026-12-22):** a fault that comes in pulses would reset such a timer for ever.
-         - **By hand:** stuck at 33 W it trips after about 2.4 s and 79 J; 60 W, just under the upper step, after 1.2 s and 74 J. Both under the 130 J.
+         - **By hand,** stuck at gryp's 2 Nm, and just under the upper step (gryp's new figures from the winding's published 2.72 Ω; the table above stays as the upper bound):
+
+           | power | trips after | heat until then |
+           |---|---|---|
+           | 60 W | 1.2 s | 74 J |
+           | 33 W, upper bound | 2.4 s | 79 J |
+           | **18 W, motor cold** | **4.9 s** | **89 J** |
+           | 10 W | 12 s | 120 J |
+
+           **The less power, the more heat in all:** just over 7 W it passes 130 J, and just under 7 W it never trips (audit). But then it comes slowly, so what counts is the lasting test below, not the 130 J.
          - One nod with a 3 g jolt lifts the average by about 1.2 W, so it doesn't trip. **3 g at every step would average about 23 W and trip after about 4 s.** That's right for the cell, but then the head motor goes off while walking. Nobody expects that much, and nobody has measured it: walking has to show it.
          - Somebody pressing on the head: gryp's program gives way first, at most 5.3 W. If that fails, this trips.
          - **At switch-on it has to see nerv's slow ramp,** at least 12 ms for 300 µF (gryp), nerv plans 70 ms. Never a switch closing onto a live line.
-         - **7 W for good is still a lot for a motor this size without air,** so the test with the switch bridged decides about the lower step. It has to stay over holding, 0.7 to 2.3 W, plus the electronics, to be measured. nogn's 2 A switch covers both head motors together, so it doesn't replace this. Tolerances aren't in it.
+         - **This line hangs on nerv's port 6, the motor side (skul, `electronics/BUS_VOLTAGE.md`):** up to 57.6 V in strong braking, 64 to 94 V in a fault, and 94 only as long as nerv's clamps live. So the limit's parts are chosen for that side, with room above 94 V. The joules above are for 50.4 V: at a lasting 70 V they grow to about 110, still under the 130; at 94 V to about 150, over it. **Measuring power instead of current would solve that,** for whoever draws it.
+         - **7 W for good is still a lot for a motor this size without air,** so the test with the switch bridged decides about the lower step. It has to stay over holding, 0.7 to 2.3 W, plus the electronics, to be measured. nogn's 2 A switch covers both head motors together, so it doesn't replace this. Tolerances aren't in it. **Motor and neck plate have to stand 7 W for good, plate at 65 °C at most, in the same test (audit).** When tolerances are added: trip at the lowest threshold, damage at the highest.
     2. **The heat test twice:** as written below, and once with the temperature switch bridged, because that's a single fault. The cell stays under 50 °C both times. If not, the limit comes down or a second switch goes in.
     3. **The switch's temperature comes from that test.** Thermocouples on the winding and at the switch: it has to open before the winding or the driver goes over the maker's limit. Measured where it lags most, driver and winding may be on different sides of the case.
     4. **The hot-gas test is done with this motor fitted** and its cable where it will really run. Its housing has openings and grease.
@@ -297,6 +312,15 @@ Every limit made for the old cells, from the library on main. **All new values a
   - **The temperature switch goes outside on the case,** beside the driver, with its contacts in the hardware cut-off. The case lags behind the winding, so it switches lower than 100 °C. **About 80 °C was a guess to start with, the test gives the real figure.** The motor's own temperature reading is a program, so it's only an extra.
   - **Test before any cell goes in:** the motor blocked and held right at its limit until the temperature stands still, fan off, warmest allowed room. The cell stays under 50 °C.
   - **Not a battery question, but open: fingers.** A power limit isn't a force limit. A geared motor can push hard while standing still on little power. **skul owns it,** with gryp for the gap and nerv for a torque limit in the drive. A limit only in a program doesn't count as the protection (Coordinator).
+    - **What force is acceptable? (skul and the Coordinator asked, 2026-12-22.) hart's proposal, for audit; no standard read, the usual robot table costs money.**
+      - **Published, adults:** 109 people had a finger held in a car window until it hurt too much: 43 ± 20 N at the index finger's middle joint, **37 ± 18 N near the tip.** The authors want less than the 100 N the law allows for car windows, because of children [36]. Another study with 112 people gives 150 to 160 N on the forefinger for blunt pinching, as the pain limit [37, table by summary, to check]. **They differ four times over, so I take the lower one. For children nobody measured anything I could find.**
+      - **Proposal: at most 40 N on any place an adult's finger can get squeezed, 20 N where a child's can.** Both are the highest the clutch ever reaches, new, worn, cold or warm, not the nominal value. The 20 is a guess, half of the adult's.
+      - **Pressure counts too:** 40 N on an edge hurts far more than on a flat pad. Proposal: 60 N/cm² for adults, the lowest value in [37] for a hand, 30 for children, a guess again. No edges under 3 mm radius.
+      - **So 1.8 Nm at 30 mm, 60 N, is too much. But a weaker clutch isn't the answer:** 20 N there would be 0.6 Nm, hardly more than holding and nodding take, and the head would swing when the robot stumbles (skul: 1.0 Nm gives about 49° at 4 g for 50 ms).
+      - **Keep the 1.8 and keep fingers out of the tight spot:** a cover under the chin stiff enough that no finger, a child's either, gets within 50 mm of the axis. At 50 mm it's 36 N, **so the clutch may never reach more than 2.0 Nm.** For children only a gap that can't squeeze counts, 26 mm or more left everywhere they can reach, or 90 mm from the axis.
+      - gryp's program that gives way to 0.8 Nm after half a second helps, but doesn't count as protection.
+      - **Test:** a force gauge with a finger-sized tip, an adult's and a child's, at every place it fits in.
+      - **For the cell:** a slipping clutch turns the motor's power into heat, in a new place. The motor's current limit covers it, and it goes into the heat test: clutch slipping at the limit until the temperature stands still.
 - **Hot neck plate under the head (rose's question, 2026-12-22, by hand, nothing measured).** 10 mm of aluminium, shared with the shoulder motors, 45 to 55 °C while walking (rose). About 50 mm of air to the head, 100 mm down to the body pack.
 
   | plate | the head's cell gets warmer by | so in a 30 °C room at most | body pack warmer by |
@@ -307,7 +331,7 @@ Every limit made for the old cells, from the library on main. **All new values a
 
   - Assumed: the cell at 42 °C without the plate, the top of skul's 37 to 42; 100 to 150 cm² facing each other; 0.04 to 0.1 W/K through the neck; the head gives off 0.6 to 1.2 W/K. **The neck's figure is a guess and counts for a lot.**
   - **Limits at the plate: 55 °C for as long as you like, 65 °C in a fault.** Not "until somebody switches off": the power module switches itself off before that. **A condition (Coordinator, 2026-12-22): in hardware or in its own firmware, not through the main computer, and testable on the bench.**
-    - **For the panel's sensor on the plate (kore asked, 2026-12-22): 55 °C for a minute, arms down and warning; 60 °C, controlled sit 10 s later.** In place of 65 and 70, so the robot is down before 65. Real plate temperature, so the sensor's 1.3 °C are taken off. rose expects 45 to 55 while walking, so the first one can come on a hot day; rose has to say whether the plate can meet it.
+    - **For the panel's sensor on the plate (kore asked, 2026-12-22): 55 °C for a minute, arms down and warning; 60 °C, controlled sit 10 s later.** In place of 65 and 70, so the robot is down before 65. Real plate temperature, so the sensor's 1.3 °C are taken off. rose expects 45 to 55 while walking, so the first one can come on a hot day; rose has to say whether the plate can meet it. **rose, 2026-12-22, a guess until the heated-box test: in a 35 °C room it can't, 50 to 60 °C, more with the arms held out.** Then the arms come down sometimes, and at 60 it sits. Accepted for the first robot, in rooms up to 30 °C, rather than a higher limit.
     - **The limits belong to the plate, not to kore's module,** because the shoulder motors heat it too. If the module moves away, they stay, and the module keeps its own cut-off.
   - **Requirement (Coordinator): no surface a person can reach may be hot enough to burn,** whatever the cells do. If the plate can get to 65 to 80 °C, it's covered, out of reach or held lower. For rose and skul.
   - **The chest's warm air (rose, 2026-12-22, a plan, not built or tested):** the chest sucks room air in through slots round the neck, front and sides, and lets it out low at one side, under the shoulder. **So with the blowers running the head doesn't get the chest's warm air.** Still open until those slots are drawn for the new neck and the higher plate.
@@ -923,13 +947,13 @@ Conditions and pass marks: [`GAS_TEST.md`](GAS_TEST.md) (in #36) and 6b. Cheapes
     - **The Coordinator would rather spend on the way out than on a stronger floor:** a smoother way lowers everything behind it too. skul gives the cost of both.
     - **skul's answer (2026-12-22, by hand): both. Everything built for 0.6 bar, and a smooth way.** Smooth brings the four places to act like about 4 cm², so about 0.23 bar instead of 0.3, **still a little over audit's 0.2.** 6 cm² needs a bigger head. 0.6 bar then holds 2.6 times that. Cost: 1.0 mm of steel with beads, half a millimetre of height, about 100 g more in all. Seams and glands are the harder part. Floor and way stay in both versions of the head.
     - **Two more changes bring it under the mark on paper (skul, by usual loss figures):** a rounded way in past the cell, 4.2 cm² and 0.19 bar; a guide sheet in the bend sideways as well, 4.5 cm² and **0.17 bar.** 0.6 bar then holds 3.5 times that. The air test has to confirm it.
-    - **How it's closed (hart, 2026-12-22, skul's pick too, replaces the screwed gas way as lid): a cap in one small end of the tray,** on the robot's left, away from nogn's power parts. Tray and gas way are welded into one part and tested before a cell goes in, **no welding with a cell inside.** Seam about 120 mm instead of 210, push 90 N at 1 bar instead of 219. By boxes 6 to 7 mm are left in front of that end.
-      - **The cell's plus end points away from the cap.** These cells vent at the plus end, so the usual jet doesn't point at the seal. **The test still counts the other end too,** because a case can open anywhere: jet straight at the cap, with its lip.
-      - **Two pins or a folded edge aren't enough by themselves.** The seal needs pressing, about 5 N/mm² (assumed, the maker's sheet has the figure) on 120 × 4 mm: **2.4 kN all round.** So screws, or a wedge or bar that presses evenly. Nuts outside the gas space. A new seal each time it's opened.
-      - **Seal, not chosen as a part: soft graphite sheet with a stainless steel insert, behind a steel lip.** It seals well against a cold leak too. In air it's good to about 450 °C for long, some sheets say 370 [33]. The lip has to keep the 600 °C off, 30 s at most. It conducts, so no wire near it.
+    - **How it's closed (skul and hart, 2026-12-22): the gas way is the lid, screwed on.** All welds are made and tested before a cell goes in, **no welding with a cell inside.** About 12 screws, 35 g.
+      - **A cap in the small end was tried on paper and doesn't fit (skul):** with a 4 mm seal the opening is 19 × 26 mm, and the cell with its insulation is about 20 mm thick. At 3 mm it just passes, but frame, seal, cap and lip take 7 of the 8 mm in front of the cell, and 6 have to stay free for the gas.
+      - **The seal, about 210 × 4 mm, is the weakest point of the design.** The pressure pushes the lid with 131 N at 0.6 bar, 219 N in the cold test at 1 bar. It needs about 4.2 kN of pressing (5 N/mm², assumed), 350 N per screw. Nuts welded on outside the gas space. A new seal each time it's opened.
+      - **The two ends are the critical places:** the jet hits there, and there are no screws. A rib, so that it presses as hard as beside a screw, and a lip against the jet.
+      - **Seal, not chosen as a part: soft graphite sheet with a stainless steel insert, behind the lip.** It seals well against a cold leak too. In air it's good to about 450 °C for long, some sheets say 370 [33]. The lip has to keep the 600 °C off, 30 s at most. It conducts, so no wire near it.
       - **If the test shows more than 450 °C at the seal: mica sheet with a steel insert,** about 1,000 °C [34], doesn't burn or conduct. It usually leaks a little more, which is bad for the slow, cold leak.
-      - **Test with the real seal, hot (Coordinator):** hot gas on the cap, temperature right at the seal, then the leak test again.
-      - **If the lip or the pressing doesn't fit into the 6 to 7 mm, the screwed gas way as lid is the fallback:** 12 screws, about 350 N each, ribs at both ends.
+      - **Test with the real seal, hot (Coordinator):** hot gas on the end, temperature right at the seal, then the leak test again.
 
     **When the cell is old or damaged** (skul's proposal, corrected by hart; **the rules below are for the USA, by reading, a trained person has to confirm them**)
       1. Tray, cell and our board are one unit, unplugged and swapped whole. **Nobody opens it at home.** The lid's screws are sealed and marked "don't open, send back".
@@ -952,6 +976,8 @@ Conditions and pass marks: [`GAS_TEST.md`](GAS_TEST.md) (in #36) and 6b. Cheapes
       - at least one trained person of ours, and a phone number that somebody answers;
       - a written procedure, and the price per case. No figure yet.
       Without that the answer to a customer is: outside, and ask the local fire service or hazardous-waste office.
+
+      **Checks for the panel's "gas" latch: [`electronics/SERVICE_CHECKS.md`](../electronics/SERVICE_CHECKS.md)** (kore, #231).
 
       **What a person does when the panel shows "gas" (kore asked, 2026-12-22; draft, for the same trained person):**
       - **Don't touch the robot, not the pack switch either, and don't wait for it to sit.** Everybody out of the room at once, into the open air. Close the door behind you if that costs no time.
@@ -1244,6 +1270,8 @@ A sensor that's broken or unplugged reads out of range. That's a fault with a me
 [30] **Search summary only, documents not opened.** LithiumWerks' UL 1642 certificate and EU declaration for the APR18650M1B, both on lithiumwerks.com.
 
 [31] Honcell 1S2P 3.2 V 4,000 mAh pack: <https://www.honcell.com/Public/Uploads/uploadfile/files/20240823/DATASHEETHCF18650ZC1S2P3.2V4000mAhPACK2024EDRE01.pdf>. Read in part.
+[36] Hohendorff and others, J. Biomech. 2011, abstract only: <https://wbldb.lievers.net/10023916.html>.
+[37] Behrens and others, Frontiers in Robotics and AI 2022, people of 16 to 67: <https://www.frontiersin.org/articles/10.3389/frobt.2021.667818/full>.
 [33] By search summary, sheets not opened: 450 °C in air, <https://blog.projectmaterials.com/quick-answers/gaskets-bolts/what-is-graphite-sheet-gasket/>; 370 °C for Flexicarb RGS3, <https://www.scribd.com/doc/300941648/Flexicarb-RGS3-Datasheet>.
 [34] By search summary: Trelleborg HMF60, mica on expanded stainless steel, <https://www.trelleborg.com/en/seals/products-and-solutions/flat-gaskets/hmf60-series>; Durlon HT1000, <https://gasketresources.com/durlon-ht1000-high-temperature-gasket/>.
 [35] <https://www.law.cornell.edu/cfr/text/49/173.185>, read 2026-12-22.
