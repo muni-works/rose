@@ -247,7 +247,12 @@ A finished module, 53 x 34 x 26.5 mm, in a closed, earthed metal tray with a min
 |---|---:|---:|---:|---:|---:|---:|
 | Skin above the plate's top | 3.3 | 2.0 | 0.8 | **-0.5** | **-3.1** | **-8.5** |
 
-The skin itself is about 3 mm thick, so the plate is already too high from the hole's edge outward. In front and at the back at x 57 there are only 2.3 mm. **Ways out, none calculated:** plate lower at the sides, where it's also held, or the whole plate deeper, or a fuller line from neck to shoulder. That last one is a question of looks, and Cam doesn't want high shoulders. **Until that's solved, the plate's strength figures and the 40 mm for the lock are provisional.**
+The skin itself is about 3 mm thick, so the plate is already too high from the hole's edge outward. In front and at the back at x 57 there are only 2.3 mm. **Way out, on paper: with neck 2a the plate sits 14 mm lower,** top at z 331.5, underside 321.5. The skin and the shoulder line stay as they are.
+- **Possible because the flat lock no longer needs the plate at its own height.** The lip becomes a ring of its own that stands on the plate, over the hole of 80, screwed on from above. Lock, leaning point and the 40 mm below the OLD plate top stay where they are.
+- **Air to the skin's inside:** sides 5 or more, front and back 7, corners cut by 6 mm 2.4 at the back. 2 is what the tolerances use up. So the 5 mm of foam fits everywhere except at the corners.
+- **Below:** 11 mm from the plate's underside to the shoulder motors, 17 to the shoulder plates' upper screws. Trays and panel aren't touched.
+- **The posts get 14 mm shorter,** which helps them.
+- **Not settled:** gryp's latch now sits above the plate instead of in its notch, the lip ring's screws, and the plate's strength with that ring. With another neck than 2a this has to be looked at again.
 
 ## Neck 2a, "soft foot", sunk into the chest (by hand and box check, 22 December)
 skul's sketch: turn motor in the neck, 57 mm visible if it stands on the skin. **Nothing chosen by Cam yet, nothing drawn.** Head shape and chest skin are the renders of 22 December, distances good to about 1 mm.
