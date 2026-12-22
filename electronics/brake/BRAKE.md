@@ -99,7 +99,9 @@ Before, this meant 1.1 kW without end beside the battery: rail +11 K per second.
 
 ## Capacitors
 
-**Four Rubycon 100ZLH470MEFC16X31.5** (470 uF, 100 V), 1,880 uF. Two lie end to end in rose's first place, **the second place is open, rose is asked.** Each is at most 16.5 mm thick and 33.5 mm long. The first place **fits on paper** at x -54 to 22, 76 x 19 x 17 mm, drawn by rose with tolerances: 4.0 mm left in height, 1.5 mm in length, if both battery cables lie flat side by side. Condition: capacitors clamped to the left rail, battery cable below clamped too.
+**All places below are void until Cam has chosen the chest size** (rose, 2026-12-22: the front plate stands 15 mm further back, the board and the strip have to move and then meet capacitors 1 and 2. PR #192, `body/chest-plan/FIT.md`).
+
+**Four Rubycon 100ZLH470MEFC16X31.5** (470 uF, 100 V), 1,880 uF. Two lie end to end in rose's first place, capacitors 3 and 4 stand singly outside the right rail: **3 has room, 4 is only 0.7 mm from the shoulder motor.** Each is at most 16.5 mm thick and 33.5 mm long. The first place **fits on paper** at x -54 to 22, 76 x 19 x 17 mm, drawn by rose with tolerances: 4.0 mm left in height, 1.5 mm in length, if both battery cables lie flat side by side. Condition: capacitors clamped to the left rail, battery cable below clamped too.
 
 - Both lead ends face each other in the middle and leave toward the board: 9 mm for the leads of both. To be checked in the drawing.
 - Each has its own pair of wires. One open joint loses one capacitor, and the self-test finds it.
@@ -180,7 +182,8 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 
 ## For the layout
 
-- **Height 8 mm.** 122 mm of pack is accepted. rose has more room at x -38 to 22 (about 10 mm at 124), so chokes, X and plugs go there, nothing below z 215.
+- **Not before Cam has chosen the chest size and rose has given new places.** The board then moves back about 15 mm (x -54.5 to 25.5 for now). Where tall parts can go is open again.
+- **Height 8 mm, not more.** At 122 mm of pack it fits with nothing to spare: 1.2 mm to the strip and 1.3 mm to the neck plate, both used up by tolerances (rose).
 - Both wires of each resistor: away from ground copper, insulated twice, fixed at both ends.
 - Minus of U35, U36, U55, U56: straight from the shunt, not from the plane.
 - NTC insulated against the film.
@@ -189,7 +192,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 
 1. multisim: peaks, chatter, hard short, bus arriving at once, and the new switch X. My model is simple.
 2. The choke's sheet, the WSK2512's inductance (bench, before the first run), JST's PH sheet, Toshiba's TLP185 sheet, the 4.7 uF 100 V ceramics (assumed 5 to 10 uF together).
-3. rose: the place for capacitors 3 and 4. Two single ones outside the right rail, with openings in the rail.
+3. rose: new places for the board, the strip and all four capacitors. The right rail has to be redrawn (shoulder motor and openings) and then calculated.
 4. The short-circuit switch-off itself isn't covered by the self-test.
 5. TLV1805's own hysteresis is 14 mV typical without limits. 0 to 28 mV is assumed.
 6. U20's pin functions against ST's sheet, by a second person. Firmware isn't written.
