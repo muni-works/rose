@@ -123,7 +123,7 @@ The basis is 35 °C room air, a closed head and all of nogn's heat inside. **Eve
 
 **The 12 V inductor doesn't fit under the module.** `L1` is about 7 mm tall and sits under it on the front. NVIDIA's standoff is 6.57 mm with a 9.2 mm socket **[S]**, and the parts under the module take some of that. Our socket's height isn't confirmed; the footprint is drawn for a 4 to 5.2 mm one, which would be worse. **`L1` needs a flatter part or a new place,** and every front part under the module needs a height check.
 
-**This may change:** see [MODULE_FIT.md](MODULE_FIT.md). The Orin NX can run straight from `VSYS_OR`, which would remove `U5`.
+**This may change:** see [MODULE_FIT.md](MODULE_FIT.md). The module is to run straight from `VSYS_OR`, which removes `U5`.
 
 ## If software picks 40 W in a mini
 
@@ -144,7 +144,8 @@ If the top FET fails shorted, 48 V reaches `V12`. **Correction:** earlier versio
 
 - **A clamp diode is needed as well as the comparator.** It is passive, so it can't cut the power by mistake.
 - With it, the comparator's delay hardly matters: 4 or 18.5 µs gives the same peak.
-- The table below uses about 24 V. The diode's figures are typical for its type and not yet read from a datasheet.
+- **Newer, worse figure: 25.7 V,** with a 3 kW diode at hot limits and `L1` saturating. [MODULE_FIT.md](MODULE_FIT.md) has it and rechecks each part.
+- The table below still uses about 24 V. The diode's figures are typical for its type and not yet read from a datasheet.
 
 **Parts that see it:**
 
