@@ -55,6 +55,7 @@ Until this is measured, no design may count on the drive limiting what it return
 
 - **Every assembled neck:** a 1.2 mm gauge has to fit between ball and edge all the way round, without pushing the edge aside: its top 13.5 mm is a soft ring that gives way under a finger. Check once more with the ring warm, at 45 °C.
 - **Edge round the neck, knock test:** on a test piece, break the bolt with a knock of 3 J, three times. **Pass:** no loose piece, no sharp edge a finger can reach, nothing fallen into the neck. That goes for the hard ring under the soft one too: by gryp's estimate up to 2 J can reach it. Both rings may be damaged and get replaced after such a knock; the neck plate and the chest shell may not be damaged. Then look at the coil and the strips next to it: with the head nodded down, the coil can touch the ring.
+- **Lock with its release button fitted.** Weigh the button's moving parts: 4 g at most. Press at the rod's end: 13 N at most when the lever is fully pressed, and never more than 40 N, however hard the button is pushed. Then knock the test piece as in a forward fall, 200 g measured on it, ten times. **Pass:** the switch SEAT never opens and the latch stays shut. The limits come from hand calculations by gryp and rose.
 
 Keep clear of the line of pull and wear eye protection: parts can fly when something breaks. Details: `arm/tool/neck/BENCH.md`, pull request #70.
 
