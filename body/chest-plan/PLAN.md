@@ -89,6 +89,9 @@ With the top held at the neck plate, the rail itself would take about 2.5 kN. **
 other, and no tabs or cross strips are needed. It ends at y 34, because the blowers reach further forward than the plate, and it has an opening at the top for
 the brake board's plugs and the air.
 
+nerv sees no clash. Behind the waist plug `J20` only 2.5 mm are left instead of 3, so the plate gets a hole there. The plate also hinders the air behind nerv, where some warm
+parts sit. That isn't in the sums below.
+
 ## What reaches the pack in a fall
 
 The pack has to stay whole, not the rail. By hand, from the boxes; no test.
@@ -101,7 +104,18 @@ The pack has to stay whole, not the rail. By hand, from the boxes; no test.
 | **head** | the neck ring, then the lock's bolt | the 10 mm neck plate stays by hand. Below it the brake board with its solder pins, 3.5 mm above the pack | sheet between board and pack, no long pins |
 | **from below** | the waist | screws of the waist deck, 3 mm below | flat heads |
 
-**There's no room yet for a plate on the left:** the plugs and the slot leave 2.8 mm together, and the guide sheet needs that too. **One sheet does both** (coordinator): rounded edges, insulated toward the pack.
+**What the pack's case can take: 100 N and 1 mm of dent at most** (hart, planning figure; the case isn't drawn). A printed wall breaks at very roughly 250 N at that edge.
+So the frame has to keep everything off it.
+
+**Proposal for the side: a flat steel strut, 20 x 2.5 mm, from rail to rail straight above the pack** (box 43). It sits almost at the height of the shoulder motor's
+axis and passes the push on to the other rail. By hand it buckles at about 4.3 kN and weighs about 43 g. It comes close to the average load of a free fall, not to the peak.
+
+- It leaves only 1 mm above the pack and none to the brake board, so it has to be insulated on both sides. hart has been asked for a lower case top there.
+- hart wants 5 mm left between frame and pack after bending. **That doesn't fit: there are only 2.8 mm to begin with.**
+- The front plate must not bend onto the pack either. Not calculated.
+- The insulation on every sheet is glued-on plastic that survives scraping, not only paint. The left sheet has a notch of 25 x 25 mm for the lead.
+
+**On the left there's hardly room for a plate:** the plugs and the slot leave 2.8 mm together, and the guide sheet needs that too. **One sheet does both** (coordinator): rounded edges, insulated toward the pack.
 Whether a thin plate is enough, only a test with a dummy pack can show. hart has to say what the pack's housing takes.
 
 ## Air
@@ -144,8 +158,10 @@ Aged means twice the cells' resistance. The hottest cell is taken 3 K above the 
 | hottest cell | 55 C, cut back from 60 (hart) | **first** |
 | air at the shoulder motors | 50 C | about the same time with an aged pack in a 30 C room |
 | rail at an RS02 shoulder | 60 C | only with the arms out |
-| air at nerv | 60 C (calculated up to there) | later |
-| plugs on motors and boards | **open,** nerv has been asked | |
+| air at nerv | 60 C (calculated up to there) | later. nerv adds a sensor at the board's edge: warning and no new walk from 52, controlled sit from 55 (proposed) |
+| small plugs on the boards (JST GH) | 85 C with their own heating (nerv, from distributors) | later |
+| battery plug XT90 | 120 C listed, but at its rated 45 A it may warm itself by up to 85 K (nerv, from distributors) | watch it at full current |
+| other plugs, and those on the motors | **open** | |
 | outside of the chest, which a child can touch | 43 C: the coordinator's own cautious figure for long contact, not from a standard | by a rough sum 37 to 41 C with an aged pack in a 30 C room, hotter near the shoulders and the outlet |
 
 **Order when it gets warm:** 1. walk slower, 2. warning, 3. sit down, 4. off. The sit has to be finished before the limit, so the warning goes by how fast the
@@ -155,7 +171,8 @@ temperature really rises, not by a fixed value. **A sensor that gives no reading
 
 - The hatch has its own vent that opens under slight pressure, without any signal. It points down rather than straight back, away from people. The lid itself must stay on.
 - The 3 mm behind the pack stay free of cables and anything flammable. The gas mustn't reach the blowers or the boards, so the pack's space needs a seal toward them. Not drawn.
-- The blowers stop when the pack reports a fault or falls silent, by nerv or in hardware, not only by the head. A cell that vents quietly is missed that way: the pack has no gas or
+- The blowers stop when the pack reports a fault or falls silent, by nerv or in hardware, not only by the head. nerv can do it in its firmware: fault reported, or no message for 1 s. If nerv itself is dead, they run at full speed;
+  only a separate 48 V switch would cover that, and it would darken the panel too. Not decided. A cell that vents quietly is missed that way: the pack has no gas or
   pressure sensor.
 - The size is open, because the maker's public sheet has no figures for the gas (hart).
 
