@@ -31,7 +31,7 @@
 | Service functions A and B for "gas latch" | a cell in the head | nerv | programmed. Steps are agreed |
 | How a person clears the lock after real gas | a cell in the head | nerv | decided and written down |
 | Gas text for people. **Draft, not approved, not to be printed on anything** | a cell in the head | hart; only Cam decides whether anyone outside is asked | approved |
-| **Cover at the neck, against squeezed fingers.** Rule (coordinator, 2026-12-22): until then nobody within reach of the head, in any pose on the robot ([`SIT.md`](../body/sit/SIT.md)) | anybody near the head | skul: cover. hart: test | cover test passed ([#221](https://github.com/muni-works/rose/pull/221), `battery/HEAD_LFP.md` 6b) |
+| **Finger protection at the neck.** Its shape is open, a ribbed soft cover is out (Cam). Rule (coordinator, 2026-12-22): until then nobody within reach of the head, in any pose on the robot ([`SIT.md`](../body/sit/SIT.md)) | anybody near the head | skul: shape. hart: test | its test passed ([#221](https://github.com/muni-works/rose/pull/221), `battery/HEAD_LFP.md` 6b) |
 | Naming the joint when a drive reports "trips unproven" or "position unknown" | torc drives. Not the mini's first sessions | nogn: head. torc firmware: drive | both exist |
 
 ## 3. Boards: do not order
