@@ -228,6 +228,11 @@ Every limit made for the old cells, from the library on main. **All new values a
 - **Weight:** about 215 g.
 - **The head's look is still open** (skul, 2026-12-22). Side opening for the gas with a light cover, air inlet elsewhere, probably front and low: agreed as a direction, no places or sizes yet.
 - **Air inlet: not on the same side face as a gas opening, nor straight above or below one** (2026-12-22). No distance on the head is safe by itself: thinning 1.5 l of gas to 1.1 % takes about 136 l of air. Both ends of every cell count as vent ends. skul's CO2 test decides.
+- **Cover over the gas opening, proposed to skul 2026-12-22, by hand, not agreed, Cam hasn't picked it:**
+  - **Free area 14 cm² per side,** counted with the cover open and any bars taken off. For example 38 × 38 mm, centred on the cells. **Never under 7:** that covers a cell that empties three times faster than assumed, at 700 °C and 0.1 bar. Anything under 14 needs the Coordinator's yes.
+  - **Opens by itself at 0.02 bar at most.** On 14 cm² that's 2.8 N in the middle, or 1.4 N at the free edge, about 140 g. Kitchen scale is enough to check it.
+  - Hinge at the front edge, so the gas goes backwards. At least 45° at the first push. Held on a tether, 10 g at most, no motor or latch with power.
+  - Gap of about 0.5 mm all round, no glue, paint or tape across it. Not airtight: a slow leak may get out.
 - **Gas opening: plan with 14 cm² per end.** By hand 2 to 3 cm² are enough [C]: 1.5 l in 0.3 s, doubled, at 450 to 700 °C and 0.1 bar. But the 0.3 s come from other cells, and nobody has published the flow for these. skul has 17 to 19 cm² per side, which is plenty.
 - **Direction:** backwards. Away from the face, the neck cable and hands. **Both cell ends need a way out,** because we don't know which one opens.
 - **Walls where gas or a cell can touch:** thin steel, or plastic behind a mineral liner. Not plastic alone. Hold 0.2 bar, closed towards the head board.
