@@ -34,9 +34,9 @@ Working cell for the mini: Molicel P28A, 30 mOhm new and 45 mOhm aged. The aged 
 
 | Case | Battery load | Air and module allow | **No plate: use this** | Only with an aluminium spine | Only with 60 cm2 a side of plate |
 | --- | --- | --- | --- | --- | --- |
-| 15 W mode, everything on, 33 W heat in the head | 41 W | 26 C | **26 / 24 C** | 26 / 25 C | 26 / 26 C |
-| 10 W mode, realistic, 28 W | 36 W | 34 C | **30 / 27 C** | 31 / 29 C | 33 / 30 C |
-| 10 W mode, worst case, 39 W | 47 W | 25 C | **24 / 19 C** | 25 / 21 C | 25 / 22 C |
+| 15 W mode, everything on, 33 W heat in the head | 41 W | 26 C | **26 / 26 C** | 26 / 26 C | 26 / 26 C |
+| 10 W mode, realistic, 28 W | 36 W | 34 C | **32 / 29 C** | 33 / 30 C | 34 / 31 C |
+| 10 W mode, worst case, 39 W | 47 W | 25 C | **25 / 21 C** | 25 / 22 C | 25 / 24 C |
 
 The cells next to the motor count.
 
@@ -49,14 +49,15 @@ Run time at 47 W, from hart, down to nogn's clean shutdown: about 31 min new and
 | Middle guesses | Motor heat | Housing, 25 C room | Housing, 35 C room | Cell beside it |
 | --- | --- | --- | --- | --- |
 | Standing still | 0.9 W | 38 C | 48 C | +3 C |
-| Holding a leaning head, worst case 0.48 N m | 1.2 W | 41 C | 51 C | +4 C |
-| Slow motion without a break | 2.1 W | 50 C | 60 C | +7 C |
-| Slow motion, with an aluminium mounting plate of 60 cm2 a side | 2.1 W | 41 C | 51 C | +4 C |
+| Holding the heaviest mini head lying flat, 0.19 N m | 0.9 W | 39 C | 49 C | +3 C |
+| Slow motion without a break | 1.5 W | 44 C | 54 C | +5 C |
+| Slow motion, with an aluminium mounting plate of 60 cm2 a side | 1.5 W | 38 C | 48 C | +3 C |
 
-- The guesses matter a lot: kind ones give 37 C for slow motion in a 25 C room, harsh ones 79 C.
+- The guesses matter a lot: kind ones give 35 C for slow motion in a 25 C room, harsh ones 64 C.
+- An earlier version used 0.48 N m, by mistake from the pro's 2.6 kg head. The mini's head is about 1.1 kg, at most 1.4 (`minimass.rs`).
 - **45 C can't be promised.** In a 35 C room the air beside the motor is already near 40 C.
 - An insulating sheet in the 1.5 mm gap takes only about a quarter off, because still air already insulates well. Taking the heat away through a metal mounting plate helps more.
-- **Place for the plate:** a flat one of 60 cm2 a side has none. Best candidate is the spine wall itself in 2 mm aluminium, with the motor bolted to it: 34 cm2 a side between the battery legs, in the air channel. That brings the housing from about 50 to 46 C in a 25 C room, counting the motor side only. The leg holders must stay plastic, so the wall doesn't heat the cells. Not drawn yet.
+- **Place for the plate:** a flat one of 60 cm2 a side has none. Best candidate is the spine wall itself in 2 mm aluminium, with the motor bolted to it: 34 cm2 a side between the battery legs, in the air channel. That brings the housing from about 44 to 41 C in a 25 C room, counting the motor side only. The leg holders must stay plastic, so the wall doesn't heat the cells. Not drawn yet.
 - The temperature sensor on the cell next to the motor decides, not the one on the middle cell.
 - Measure one RS00 on the bench before the pack is fixed.
 
@@ -84,6 +85,15 @@ Check every layout, mini and pro, with fan, plugs and cables in place:
 - **Pro:** rear spine posts at y 48.5 instead of 46. Chin stop, rear base posts and two-piece base stay. The brake space ends at y -39.5 instead of -45, because it has to pass the front spine post.
 
 **Fan holder, mini, idea only:** a frame around fan and soft ring, two screws from below into shell posts under the fan (x -57, y +-17, up to z 66), two pins on top into ledges at z 119 to 124. The whole space x -63 to -53, |y| 25, z 55 to 125 was kept for it in both put-in checks: still 1.5 mm by the mesh.
+
+## Space for nogn's input coil
+
+Module side of the board, checked with everything else in place by the numbers:
+
+- **Lower end of the board, on both heads:** up to 10 mm high over the whole width |y| 25 (14 mm for |y| 20 on the mini). It needs the module about 3.5 mm further up, because the strip is only 7.5 mm now. Best place: cool air comes in there, and it's below the fins.
+- **Top end:** also 10 mm high, but neck wires and battery leads leave there on the mini.
+- **Long edges, mini:** no. The spine's rear posts pass there, and tall parts block the air into the fins.
+- **Back:** no spot with 6.5 mm of height on the mini. 3.4 mm at most.
 
 ## Drip lip
 
@@ -115,7 +125,8 @@ Check every layout, mini and pro, with fan, plugs and cables in place:
 | Strips beside the neck hole, no ribs | 3.7 mm | 25 MPa |
 | Strips beside the neck hole, one rib 3 x 4 mm each | 0.7 mm | 13 MPa |
 
-- **So: ribs 3 mm wide and 4 mm high on the inside,** three across the rear and one on each side. ASA gives about 15% more.
+- **So: ribs 3 mm wide and 4 mm high on the inside,** three across the rear and one on each side. On the -y side the rib is open from x -7.5 to 11.5, where the neck wires cross; that strip gives way by up to 4 mm there if pushed with 50 N, and holds.
+- **Neck hole:** top edge bevelled by 1.5 mm all round, for the neck wires. Drawn, and read back from the exported mesh. ASA gives about 15% more.
 - They reach z 40. The battery legs start at 41.5, so there's 1.5 mm left. In front, under the spine's ears, the side ribs are 1 mm lower. The neck wires cross over the side rib, so their bend starts at z 40, not 37.
 - **Print direction: flat on z 33, ribs up.** It's noted in the Loon file. Bending then runs along the layers. Across the layers there's only 1.2 MPa of shear at the ribs' roots and 1.6 MPa of pull in a front post. Even at 10 MPa across layers (guess, about a fifth of the solid material) that's six times enough. Printed standing up, the rear edge without ribs would fail.
 - The rear screws are shared with the spine: base post, spine ear, shell post. So with the base off, only the two front screws hold the spine.

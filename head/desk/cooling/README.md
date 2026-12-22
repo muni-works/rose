@@ -12,6 +12,7 @@ Each file is standalone: `rustc -O --edition 2021 NAME.rs`. The fit checks take 
 - `LIFT.md`: first estimate of the 1.2 kN lift path through the pro
 - `yawheat`, `fanstop`: yaw motor beside the battery legs, shell temperature after a fan stop
 - `basestiff`: stiffness of the mini's base with air holes and ribs
+- `spineplate`, `minimass`: spine wall as a heat plate for the yaw motor, weight and balance of the mini head
 - `p28`: room limits with the Molicel P28A cell
 - `putin`, `putin2`: can the assembled inside go into the shell and out again, by mesh and by the Loon numbers
 - `rearpic`: before and after picture of the rear bottom edge. `rim`: wall left at the opening's corners

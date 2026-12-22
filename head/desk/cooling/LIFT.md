@@ -35,10 +35,12 @@ The printed post would have about 2.4 times the front load, on guessed strengths
 
 ## gryp's new feet
 
-Each foot is now 5 mm metal, x -10 to 26.5, y up to 50, z 48.5 to 53.5, and reaches over the front post. So it replaces my strip.
+Each foot is now 5 mm metal, x -10 to 26.5, z 48.5 to 53.5, and reaches over the front post. So it replaces my strip.
+
+- **It must end at y 47, not 50,** above z 50.5. The web under my front post comes down there: at y 50 the foot runs into it by 0.3 mm. Between y 47 and 50 it may be 2 mm thick, up to z 50.5. The mesh check found this; the numbers check had left out the lower part of that web.
 
 - One screw goes through foot and spine ear into the front post at (22, +-46). **It should be M4, not M3,** because the post is made for M4.
 - Bolted straight to the post, the foot is much stiffer than the printed plate behind it. Until that's calculated, count the whole **600 N on each front screw**, not 460.
 - With that, no strip is needed to the rear posts. The single-post test goes up to 1,200 N, twice that load. The test of the whole path stays at 1.2 kN.
 - The printed post was estimated at about 1.1 kN, so it probably fails this test. Plan on a metal insert or a through-bolt at the front.
-- Foot and neck wires are in the numbers check of the pro: 1.5 mm to spare.
+- With that change the foot has at least 1.7 mm to the shell by the mesh, and the neck wires fit in the numbers check.
