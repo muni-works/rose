@@ -3,10 +3,10 @@
 // never in a robot. Nothing on the real module has been run yet.
 //
 //   rustc -O -o /tmp/power_mode_test tools/power_mode_test.rs
-//   sudo /tmp/power_mode_test --high 4 --low 3 --limit-w 20 --rounds 50 --load 4
+//   sudo /tmp/power_mode_test --high 3 --low <our own 20 W mode> --limit-w 20 --rounds 50 --load 4
 //
-// Mode numbers and names: `grep POWER_MODEL /etc/nvpmodel.conf`. They differ by module:
-// NVIDIA lists 20 W (3) and 40 W (4) for the NX 8GB, 25 W (3) and 40 W (4) for the 16GB.
+// Mode numbers and names: `grep POWER_MODEL /etc/nvpmodel.conf`. Ours is the NX 16GB: NVIDIA
+// lists 25 W (3) there and no 20 W mode, that one is our own and has to be added first.
 // Don't run `jetson_clocks` since the last start, the mode can't be changed after it.
 // Start a GPU load by hand in another terminal, this program only loads the CPU.
 //

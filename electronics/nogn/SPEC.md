@@ -48,6 +48,17 @@ Module mode (15/25/40 W) + display (~3 W) + cameras + charger + amps must fit Ty
   - **FRAMOS's IMX296 would solve it, if both get the same trigger wire:** it has a trigger input and takes the whole picture at once. The wire has to be drawn on this board and its driver has to support the mode on the Orin NX, both unproven. 33.6 mm deep with that lens.
   - **In between:** 60 pictures per second halve all errors. Or another small sensor with a sync pin, not looked for yet.
 - **FRAMOS IMX296 with its lens is deep:** 33.62 mm from the lens's front to the sensor by FRAMOS's own table. That didn't fit any of the three heads.
+- **For the final eyes: a shared trigger is needed** (coordinator, 2026-12-22), because the robot has to judge depth while walking, turning and taking things. The IMX219 pair is only for first bench tests. Public pages only, nothing bought or tested:
+
+  | | Size, depth with lens | Colour, view | Trigger, lanes | Driver on the Orin NX | Price |
+  |---|---|---|---|---|---|
+  | Small head on a flex, OV9782 or OV9282 (Arducam B0421, Luxonis) | 8.5 × 14.7 mm, **depth not stated** | OV9782 colour, OV9282 grey; about 127° across | sensor has one; 2 | **none named.** Ports for the sister sensor OV9281 exist | B0421 is discontinued. Luxonis, grey, on its own board: 95 USD |
+  | Kurokesu 234x-CSI, AR0234 | 26 × 26 mm, M12 lens, **depth not stated, expect 20 to 25** | not stated | yes, 1.8 V, own plug; 2 or 4 | **yes, open source,** JetPack 6.2.1 to 7.2.2 | 94 EUR, pre-order |
+  | TechNexion TEVS-AR0234, 128° | 24.5 × 24.5 × **19.2 mm** | colour, 128° | not checked | maker names it | not seen |
+  | InnoMaker CAM-OV9281RAW V2 | 32 × 32 mm, **over 22 mm** | grey, 118° across | yes, 3.3 to 5 V, own plug; 2 | others' port for JetPack 6.2, Orin NX not named | not seen |
+
+  - **None is shown to meet 10 mm, a trigger and a driver at once.** The small head is the only one that could be 10 mm deep. The others would need about 25 mm.
+  - **Trigger on this board:** one line from the module to both cameras, 1.8 and 3.3 V, on a small plug of its own beside each camera socket. The usual 22-pin camera plug has no pin for it.
 - **The list stays open:** Cam wants a human skull now (skul, 2026-12-22), with more room in the eye sockets.
 
 ## Fab

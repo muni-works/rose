@@ -645,22 +645,30 @@ skul's table, 2026-12-22, replaces 46 and 48 °C. Hottest cell as hart reports i
 
 ### Module modes (NVIDIA's guide r36.4, same page as above, read 2026-12-22) **[D]**
 
-| | Orin NX 8GB | Orin NX 16GB |
-|---|---|---|
-| Normal state in our papers, "20 W mode" | number 3, 20 W | **doesn't exist.** Number 3 is 25 W |
-| 40 W mode | number 4, only with the "super" system image | the same |
-| GPU units in both | 4 | 4 |
-| Limit in hardware, normal image | 20 W average, 25 W for a moment | 25 W, 30 W |
-| Limit in hardware, "super" image | 40 W | 40 W |
+**The module is an Orin NX 16GB** (Cam, 2026-12-22). It has no 20 W mode from NVIDIA. **Normal system image, no 40 W** (coordinator) until rose shows it's needed. **Every power figure in our papers is an estimate until the bench.**
 
-- **Decided (coordinator, 2026-12-22): the normal system image, and 40 W stays off the plan** until rose shows it's needed. rose expects 20 W to be enough, by hand. Everything about the 40 W mode in this file stays as the worst case the hardware has to survive, not as a use.
-- **All power figures are not settled until we know the module.** Cam is being asked. 8GB: NVIDIA's 20 W mode. 16GB: an own 20 W mode, since its normal image allows 25 W on average and 30 W for a moment.
-- **So which module we use matters.** With the 16GB one we need an own 20 W mode, and all numbers here have to be measured again.
-- **With the "super" image the hardware limit stays at 40 W, in the 20 W mode too.** Then only the lower clocks keep it at 20 W. With the normal image the module can't exceed 20 W on average, but there's no 40 W mode. If 20 W is enough for everything, that image is the safer one.
-- **20 to 40 W keeps the 4 GPU units, so it should work without a restart.** The guide doesn't say so outright. `tools/power_mode_test.rs`, bench row 115, has to prove it.
-- **10 and 15 W use 2 units and need a restart.** Where our papers name the 15 W mode for a running head, they mean an own mode with 4 units and lower clocks. It doesn't exist yet.
+| | CPU | GPU | Limit in hardware, normal image |
+|---|---|---|---|
+| NVIDIA's 25 W mode, number 3 | 8 cores, 1.5 GHz | 4 units, 408 MHz | 25 W on average, 30 W for a moment |
+| **Our own 20 W mode, to be written** | start with 6 cores, 1.5 GHz | 4 units, 408 MHz | **the same 25 and 30 W.** Only our clocks hold it at 20 W |
+| 40 W mode | needs the "super" image | | 40 W |
+
+- **Starting point for our own mode:** the values of NVIDIA's 20 W mode for the 8GB module. Whether that gives 20 W on the 16GB one has to be measured. If not, lower clocks. If switching cores off makes rose's loop pause, keep all 8 with lower clocks.
+- **Fallback: 25 W.** The whole head **[E]**, load table above:
+
+| | our 20 W | 25 W |
+|---|---|---|
+| at the plug, worst case | 47 W | 53 W |
+| at the plug, realistic | 36 W | 42 W |
+| from the pack with a Wi-Fi peak | 47 W, 5.2 A at 9.0 V, 5.8 A at 8.1 V | 52 W, 5.8 A, 6.4 A |
+| from the pack, speakers and microphones off | 36 W, 4.0 A, 4.4 A | 41 W, 4.6 A, 5.1 A |
+
+- **What doesn't fit with 25 W:** the limit of 47 W while walking, nerv's 48 W at port 5, and **skul found 25 W too hot for the mini in a 35 °C room** (`MODULE_FIT.md`). So 25 W is a fallback for the sums, not for use, until heat in the new head has been worked out.
+- **Good side of the normal image:** if our mode fails, the module itself stops at 25 W on average. The old worst case of 40 W for the module can't happen then. We keep it in the sums until a bench has shown it.
+- **Changing between modes with 4 units should work without a restart.** The guide doesn't say so outright. `tools/power_mode_test.rs`, bench row 115, has to prove it.
+- **NVIDIA's 10 and 15 W modes use 2 units and need a restart.** Where our papers name the 15 W mode for a running head, they mean an own mode with 4 units and lower clocks. It doesn't exist yet.
 - **Never run `jetson_clocks`:** after it the mode can't be changed until the next restart.
-- The mode is kept through a power cut, so a head cut off in the 40 W mode starts in it. The start has to set 20 W first.
+- The mode is kept through a power cut. The start sets our 20 W mode first.
 
 ### Charging against the head's load
 
