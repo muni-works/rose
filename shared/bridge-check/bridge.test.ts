@@ -70,3 +70,31 @@ test("a net that names a pin the part doesn't have stays open", () => {
   b.nets.VIN.push("J3.S1");
   assert.deepEqual(check(b, { high: ["VIN"] }).rows.map((r) => [r.ref, r.status]), [["J3", "open"]]);
 });
+/** Status of a result for a part on VIN whose file says `ends`. */
+const filed = (ends: string, pins: Pins, symbol = "X:SW", value = "SW") => check(board(["U1", value, symbol, pins]), { high: ["VIN"] }, { U1: { ...good, value, ends } }).rows[0].status;
+test("a result still counts when only the order of the pins differs", () => {
+  const pins: Pins = [["1", "OUT", "VIN"], ["2", "QOD", "VIN"], ["3", "EN", "EN_A"]];
+  assert.equal(filed("VIN (QOD, OUT) | EN_A (EN)", pins), "safe");
+  for (const ends of ["VIN (QOD) | EN_A (EN)", "VIN (OUT, OUT) | EN_A (EN)", "VIN (QOD, OUT) | EN_A (EN), X (Y)", "VIN (QOD, OUT) | EN_A (EN) and more", "VIN (QOD, OUT)", "foo | bar", ""]) assert.equal(filed(ends, pins), "open", ends);
+  assert.equal(filed("foo | bar", [["1", "IN", "VIN"], ["3", "EN", "EN_A"]]), "open");
+});
+test("a pin name with brackets or a comma doesn't hide the pins after it", () => {
+  const pins: Pins = [["1", "IN (PAD)", "VIN"], ["2", "OUT", "VIN"], ["3", "EN", "EN_A"]];
+  assert.equal(filed("VIN (IN (PAD), OUT) | EN_A (EN)", pins), "safe");
+  assert.equal(filed("VIN (OUT, IN (PAD)) | EN_A (EN)", pins), "safe");
+  assert.equal(filed("VIN (IN (PAD), GATE) | EN_A (EN)", pins), "open");
+  assert.equal(filed("VIN (IN (PAD)) | EN_A (EN)", pins), "open");
+  assert.equal(filed("VIN (A, B) | EN_A (EN)", [["1", "A, B", "VIN"], ["2", "C", "VIN"], ["3", "EN", "EN_A"]]), "open");
+});
+test("~ on file stands for an unnamed pin of a resistor, ceramic capacitor or coil only", () => {
+  const pins: Pins = [["1", "~", "VIN"], ["2", "~", "+3V3"]];
+  const old = "VIN (~) | +3V3 (~)";
+  for (const symbol of ["Device:R", "Device:C", "Device:L"]) assert.equal(filed(old, pins, symbol), "safe", symbol);
+  for (const symbol of ["Device:C_Polarized", "Device:CP", "Device:Fuse", "Device:D", "X:SW"]) assert.equal(filed(old, pins, symbol), "open", symbol);
+  assert.equal(filed(old, pins, "Device:C", "100u 16V polymer"), "open");
+  assert.equal(filed("VIN (~) | STOP (~)", pins, "Device:R"), "open");
+  assert.equal(filed("VIN (2) | +3V3 (1)", pins, "Device:R"), "open");
+  assert.equal(filed(old, [["3", "~", "VIN"], ["1", "~", "+3V3"], ["2", "~", "GND"]], "Device:R"), "open", "three pins");
+  for (const symbol of ["Device:D", "Diode:SS110", "Device:D_Zener"]) assert.equal(filed(old, [["1", "K", "VIN"], ["2", "A", "+3V3"]], symbol), "open", symbol);
+  assert.equal(filed("VIN (1) | +3V3 (2)", pins), "safe", "numbers count for every part");
+});
