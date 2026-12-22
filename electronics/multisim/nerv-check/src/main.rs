@@ -229,6 +229,8 @@ fn fall(n: &dyn Fn(&str, f64) -> f64) {
     let (np, res, h) = (n("ports", 4.0), n("res", 4.7 * 1.05), n("step", 100.0) * 1e-9);
     let (on, stag, band, delay, tau) = (n("on", 53.2 * 1.012), n("stag", 0.4), n("band", 0.6), n("delay", 2.0) * 1e-6, n("tau", 1.0) * 1e-6);
     let (esr, open, pack, v0) = (n("esr", 9.0) * 1e-3, n("open", 0.0) as usize, n("pack", 0.0) > 0.0, n("v0", 50.4));
+    // turn 0: each threshold owns a channel; 1: channels take turns; stag=0 switches them together. cut: feed stops cut ms after 56 V.
+    let (ch, turn, cut) = (n("ch", 3.0) as usize, n("turn", 0.0) > 0.0, n("cut", 0.0) * 1e-3);
     let mut k = Circuit::new();
     let (m, me, y, p, q, b, x, nb, nx, u, src) = (k.node(), k.node(), k.node(), k.node(), k.node(), k.node(), k.node(), k.node(), k.node(), k.node(), k.node());
     let feed = k.add(Device::ISource { p: m, n: 0, i: 0.0 });
@@ -254,7 +256,7 @@ fn fall(n: &dyn Fn(&str, f64) -> f64) {
     k.add(Device::Inductor { p: nb, n: u, l: 0.6e-6 });
     let feedback = k.add(Device::Resistor { p: u, n: src, r: if pack { n("rp", 84.0) * 1e-3 } else { 1e6 } });
     k.add(Device::VSource { p: src, n: 0, v: v0 });
-    let sw: Vec<(usize, usize)> = (1..=3).map(|j| {
+    let sw: Vec<(usize, usize)> = (1..=ch).map(|j| {
         let d = k.node();
         let r = k.add(Device::Resistor { p: b, n: d, r: if j == open { 1e7 } else { res } });
         (r, k.add(Device::Power(PowerDevice::Switch { d, s: 0, model: SwitchModel { r_on_25: 0.01, alpha: 0.0, t_j: 25.0, r_off: 1e6, diode: ClampModel::rectifier(1e6, 1.0), on: false } })))
@@ -263,14 +265,16 @@ fn fall(n: &dyn Fn(&str, f64) -> f64) {
     e.set_newton_tolerance(1e-6);
     for (id, v) in caps { e.precharge(id, v); }
     let (mut t, mut sense, mut vm, mut fed) = (0.0, v0, v0, 0.0);
-    let (mut want, mut is, mut ej, mut ppk) = ([false; 3], [false; 3], [0.0; 3], [0.0f64; 3]);
+    let (mut want, mut is, mut ej, mut ppk) = ([false; 4], [false; 4], [0.0; 4], [0.0f64; 4]);
     let (mut hm, mut hn, mut hb, mut over58, mut over60, mut over56) = (0.0f64, 0.0f64, 0.0f64, 0.0, 0.0, 0.0);
     let (mut e_port, mut e_bus, mut i_port, mut e_pack, mut i_pack) = (0.0, 0.0, 0.0f64, 0.0, 0.0f64);
     let mut queue: Vec<(f64, usize, bool)> = vec![];
     let mut avg = (0.0, 0.0);
-    while fed < joules * 0.985 && t < 1.0 {
+    let (mut c2, mut cpk, mut swaps, mut fifo, mut nxt, mut over, mut ripple) = (0.0, 0.0f64, [0u32; 4], Vec::<usize>::new(), 0usize, None, (f64::MAX, f64::MIN));
+    while fed < joules * 0.985 && t < n("span", 1000.0) * 1e-3 {
         let shape = if tt > 0.0 { (-2.0 * t / tt).exp() } else { 1.0 } * if ramp > 0.0 { (t / ramp).min(1.0) } else { 1.0 };
-        let i = p0 * shape / vm;
+        if over.is_none() && cut > 0.0 && vm > 56.0 { over = Some(t); }
+        let i = if over.is_some_and(|x| t > x + cut) { 0.0 } else { p0 * shape / vm };
         e.set_value(feed, i);
         let o = e.step(); t += h;
         if !o.converged { println!("ABORTED: did not converge at {:.3} ms", t * 1e3); std::process::exit(2); }
@@ -278,16 +282,18 @@ fn fall(n: &dyn Fn(&str, f64) -> f64) {
         fed += i * v[m] * h;
         vm = v[m];
         sense += (v[p] - sense) * h / (tau + h);
-        for j in 0..3 {
+        for j in 0..ch {
             let th = on + stag * j as f64;
             let w = if sense > th { true } else if sense < th - band { false } else { want[j] };
             if w != want[j] { want[j] = w; queue.push((t + delay, j, w)); }
         }
         while queue.first().is_some_and(|q| q.0 <= t) {
             let (_, j, w) = queue.remove(0);
-            if w != is[j] { is[j] = w; e.set_value(sw[j].1, w as u8 as f64); e.mark_discontinuity(); }
+            let j = if !turn { j } else if w { while is[nxt % ch] { nxt += 1; } nxt += 1; fifo.push((nxt - 1) % ch); (nxt - 1) % ch } else { fifo.remove(0) };
+            if w != is[j] { is[j] = w; e.set_value(sw[j].1, w as u8 as f64); e.mark_discontinuity(); swaps[j] += 1; }
         }
-        for j in 0..3 { let c = o.device_currents[sw[j].0]; let w = c * c * if j + 1 == open { 0.0 } else { res }; ej[j] += w * h; ppk[j] = ppk[j].max(w); }
+        for j in 0..ch { let c = o.device_currents[sw[j].0]; let w = c * c * if j + 1 == open { 0.0 } else { res }; ej[j] += w * h; ppk[j] = ppk[j].max(w); }
+        let ic = (v[b] - v[x]) / esr; if t > 3e-3 { c2 += ic * ic * h; ripple = (ripple.0.min(vm), ripple.1.max(vm)); } cpk = cpk.max(ic.abs());
         hm = hm.max(vm); hn = hn.max(v[p]); hb = hb.max(v[b]);
         if vm > 58.0 { over58 += h; } if vm > 60.0 { over60 += h; } if v[p].max(v[nb]) > 56.0 { over56 += h; }
         if t > 5e-3 { avg = (avg.0 + vm * h, avg.1 + h); }
@@ -295,7 +301,8 @@ fn fall(n: &dyn Fn(&str, f64) -> f64) {
         e_port += cp * v[p] / np * h; e_bus += cb * v[nb] * h; i_port = i_port.max(cp / np);
         let ip = o.device_currents[feedback]; e_pack += ip * v0 * h; i_pack = i_pack.max(ip);
     }
-    let r = |a: [f64; 3], d: f64| a.map(|x| (x * d).round() / d);
+    let r = |a: [f64; 4], d: f64| a.map(|x| (x * d).round() / d);
+    println!("cap {:.1} A rms, {cpk:.0} A peak; ripple at motors {:.2} V; switching {:?} kHz; channel {:.1} A", (c2 / (t - 3e-3)).sqrt(), ripple.1 - ripple.0, swaps.map(|x| (x as f64 / 2.0 / t / 100.0).round() / 10.0), hb / res);
     println!("motors {hm:.2} V (mean {:.2}), nerv port {hn:.2}, brake bus {hb:.2} | over 58 V {:.2} ms, over 60 V {:.2} ms, port over 56 V {:.2} ms | {:.0} J in {:.0} ms | resistors {:?} J, peak {:?} W | port clamp {e_port:.2} J {i_port:.2} A each, bus clamp {e_bus:.2} J | pack {:.0} J, {i_pack:.0} A  {}",
         avg.0 / avg.1, over58 * 1e3, over60 * 1e3, over56 * 1e3, fed, t * 1e3, r(ej, 10.0), r(ppk, 1.0), if pack { e_pack } else { 0.0 }, if hm > 58.0 { "OVER 58" } else { "under 58" });
 }
