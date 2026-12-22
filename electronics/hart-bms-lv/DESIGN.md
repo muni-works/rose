@@ -4,9 +4,14 @@
 > **Safety issue, not just a dead board:** the SWD pad row `J4` sits on top of `U1`'s pins and shorts the pins that drive the protection FETs: `AFE_CHG` to `+3V3` and `AFE_DSG` to `GND`. `AFE_FUSE`, which fires the backup chemical fuse, is shorted to `SWDIO`. Pack protection can't be trusted. Don't connect cells to a board built from these files.
 > - KiCad 10.0.9 DRC (zones refilled) finds 14 shorts, all between overlapping pads: seven are `J4` on `U1`; the rest are `J1`/`SW2`, `R37` and `Y1` on `TP_B2`, `R34`/`D2`, and `D8`/`D10`/`D11`/`D12`. It also finds 65 unconnected items, 15 courtyard overlaps, 15 hole-to-hole errors, 4 copper-to-edge errors and 3 clearance errors (`J4` on unused `U1` pins).
 > - `CELL_P` carries the full pack current from the cells to `F1` (10 A fuse on head, 20 A on mini), but it has no pour: only ten 0.09 mm tracks and 5 vias. Its inner-layer sections suit about 0.3 A (IPC-2221, 20 °C rise, 1 oz, calculated).
+> - The pack's ground return is open: `J3` pin 2 (pack GND) to `R2` pad 2 (the shunt) has no copper, in the board file and in the Gerbers.
+> - `VBAT_OUT` from `Q2` to `J3` runs through one 0.09 mm inner track: 273 mΩ, or 27 W at 10 A (calculated, 20 °C). Its pour doesn't join that path.
+> - `VBAT_OUT` and `CHG_VSYS` pours overlap on `F.Cu` at equal priority (7.4 mm²), so fill order decides which net gets the copper. KiCad's DRC doesn't report it.
+> - The chemical fuse `F5` is wired wrong. On the SFH-1212A the fuse runs between terminals 2 and 4 (the long sides) and the heater ends at terminal 3 (a short side). Our footprint puts pack current through the short sides, so through the heater, and ties both fuse ends to the heater driver.
+> - The firmware doesn't turn on most of the BQ76952's protections. It writes only the cell count and `FET_ENABLE`, so overcurrent, undervoltage, temperature, the host watchdog, the `CFETOFF`/`DFETOFF` pins and the AFE's fuse output stay at their factory setting: off. Only cell overvoltage and short circuit run, at factory thresholds. `FET_ENABLE` is a toggle, so configuring twice turns normal FET control off again.
 > - The Gerber zip carries the shorts: all 322 front pads in its `F.Cu` match the board file. The placement is the same in `hart_bms_lv.loon`, so exporting again won't fix it.
 >
-> Lift this only when the placement and power copper are fixed in the loon, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
+> Lift this only when the placement and power copper, `F5` and the firmware's protection setup are fixed, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
 
 Schematic & placement source: `hart_bms_lv.loon` (exported to `hart_bms_lv.kicad_sch` via `vcad`, 167 parts, 111 nets; 66 × 20 mm 4-layer PCB `hart_bms_lv.kicad_pcb`).
 Custom symbols & footprints: `lib/hart_bms.kicad_sym` and `lib/hart_bms.pretty/` (`SFH_1212A`, `WeldTab_21700_3x1.5mm`, `AMASS_XT30PW_2+2_M`, `PowerPad_1x02_P3.0mm`, `SWD_Pogo_1x06_P1.27mm`).
@@ -18,7 +23,7 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
 | variant | cells | charger block (`U5` BQ25713 + `Q3`–`Q7`, `L1`, `D2`, `R36`–`R52`, `C35`–`C56`) | external bus |
 |---|---|---|---|
 | **head** (skul / nogn) | 3S1P P50B | **FIT** (5–20 V in, 2 A input limit, charges to 12.45 V = 4.15 V/cell) | `J3` XT30PW(2+2) S2 = `PACK_HDQ` (`J5` DNP) |
-| **mini** | 3S P50B | **DNP** (pack charged externally through XT30) | `J5` 2-pin JST-GH I²C (`EXT_SDA_HDQ`, `EXT_SCL`) |
+| **mini** (parked) | pack is 2S1P, board is wired for 3S: doesn't fit, see [`BMS.md` §2](../../battery/BMS.md) | **DNP** (pack charged externally through XT30) | `J5` 2-pin JST-GH I²C (`EXT_SDA_HDQ`, `EXT_SCL`) |
 
 ## Architecture and key design choices
 

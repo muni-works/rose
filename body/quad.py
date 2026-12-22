@@ -316,6 +316,7 @@ def warren(p0, p1, half, n):
     return [(pts[i], pts[i + 1]) for i in range(n)]
 
 
+# DO NOT CUT PLATES FROM THESE: rs02 back, rs06 L/out/back and rs04 out don't match RobStride's manuals (see body/fab/README.md).
 # RobStride motors the limb module can take. RS00 from its drawing; RS02 from the arm's fork model; RS06:
 # body + front pattern from its manual (8 x M3 on 82), output/back patterns ASSUMED until measured.
 MOTORS = {

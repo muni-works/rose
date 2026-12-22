@@ -9,6 +9,8 @@
    149.4
   ],
   "flags": [
+   "DO NOT MAKE, DXF included: design fault, bolts to 4x M4 on Ø52 in the RS02 back, which are the back cover screws, not mounting holes (2026-12-22); see ../README.md",
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "model inside corners R >= 1.6 mm before quoting (prims are sharp)",
    "no B-rep STEP (vcad: cracked boolean) - draw it as clean CAD"
   ]
@@ -23,6 +25,7 @@
    90.5
   ],
   "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "model inside corners R >= 1.6 mm before quoting (prims are sharp)",
    "no B-rep STEP (vcad: cracked boolean) - draw it as clean CAD"
   ]
@@ -37,6 +40,7 @@
    90.5
   ],
   "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "model inside corners R >= 1.6 mm before quoting (prims are sharp)",
    "no B-rep STEP (vcad: cracked boolean) - draw it as clean CAD"
   ]
@@ -51,6 +55,8 @@
    79.5
   ],
   "flags": [
+   "DO NOT MAKE, DXF included: design fault, the EL05 back holes are 90° apart, two of the four here miss by 16° (2026-12-22); see ../README.md",
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "model inside corners R >= 1.6 mm before quoting (prims are sharp)",
    "no B-rep STEP (vcad: cracked boolean) - draw it as clean CAD"
   ]
@@ -65,6 +71,7 @@
    95.5
   ],
   "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "DO NOT MAKE: wrong geometry in export - the STEP has no cross-holes (vcad, 2026-12-22); see ../README.md"
   ]
  },
@@ -78,6 +85,8 @@
    67.2
   ],
   "flags": [
+   "DO NOT MAKE, DXF included: design fault, the EL05 back holes are 90° apart, two of the four here miss by 16° (2026-12-22); see ../README.md",
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "model inside corners R >= 1.6 mm before quoting (prims are sharp)",
    "no B-rep STEP (vcad: cracked boolean) - draw it as clean CAD"
   ]
@@ -91,7 +100,9 @@
    50.0,
    50.0
   ],
-  "flags": []
+  "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER"
+  ]
  },
  {
   "part": "nub",
@@ -102,6 +113,8 @@
    50.0,
    50.0
   ],
-  "flags": []
+  "flags": [
+   "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER"
+  ]
  }
 ]

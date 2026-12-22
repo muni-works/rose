@@ -4,6 +4,8 @@ Rose branch `claude/hat-skunkworks` (worktree `~/Developer/rose/.claude/worktree
 
 Labels: **[S]** = sourced (link), **[E]** = estimate (reasoned), **[G]** = guess.
 
+> **Out of date on the nerv count (2026-12-22).** This study assumed nerv v0.3, one per limb. The current [nerv](../nerv/SPEC.md) is one per robot, for frog too. So the "4-5 nervs", "2 nervs", limb Ethernet ports and 5-port switch below no longer apply.
+
 ## TL;DR
 - **Recommend: "kore"**, a Jetson **T4000** (Blackwell, 64 GB, 40–70 W) carrier. It's the only module that runs a real VLA plus a 7B-class LLM plus 4–6 cameras on one robot without a tether.
 - The 100M hat link is fine for control. kore breaks two other nerv assumptions:

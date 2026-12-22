@@ -1,5 +1,7 @@
 # mini v1 fab package
 
+> **Do not cut the plates: the RS02 and RS06 bolt patterns are wrong.** The plates were drawn for RS02 4x M4 on Ø52 (back) and RS06 8x M3 on Ø60 (back) and Ø36 (output), 64 mm long. RobStride's manuals show no such patterns: RS02 mounts by 9x M3 on Ø73 on the front (p.7); RS06 by 8x M3 on Ø82 on the front, output 6x M4 on Ø24, 49 mm body (p.8). This affects every plate that holds an RS02 or RS06 (hips, hip yaw, knees).
+
 **Status: package only. Nothing has been ordered. Cam approves the design before anything is cut.**
 
 This is the frozen mini humanoid (100 cm, 22 DoF) with the cortex head. Everything below is generated from the model, so regenerate it rather than editing it by hand:
