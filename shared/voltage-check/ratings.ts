@@ -185,6 +185,7 @@ export const RATINGS: Rating[] = [
   clamp(/SMBJ12A/, "Vishay 88392, January 2024", 12),
   clamp(/SMBJ15A/, "Vishay 88392, January 2024", 15),
   clamp(/SMBJ58A/, "Vishay 88392, January 2024", 58),
+  { value: /SMBJ58CA/, sheet: "Vishay 88392, January 2024", limits: [{ pin: /^A1$/, to: /^A2$/, use: 58 }, { pin: /^A2$/, to: /^A1$/, use: 58 }] },
   clamp(/SMF58A/, "MCC SMF series Rev. 4-1, July 2024", 58),
   { value: /NUP4114/, sheet: "onsemi NUP4114/D Rev. 8, December 2021", limits: [{ pin: /^(I\/O[12]|VBUS)$/, use: 5.5 }] },
   // Zeners: the leakage is only given at the first voltage. From the second on they conduct
