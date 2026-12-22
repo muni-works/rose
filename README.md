@@ -31,6 +31,8 @@ otherwise. Muni's overall plan, and where rose sits in it, is at
 | [`frog/`](frog) | frog, a 12-DoF research quadruped built from rose's limb module, cortex head, nerv and battery: sizing, CAD, renders, BOM and price ([`FROG.md`](frog/FROG.md)). Design study. |
 | [`sizing/`](sizing) | The size ladder ([`family.py`](sizing/family.py)) and the mega actuator sizing ([`MEGA-SIZING.md`](sizing/MEGA-SIZING.md)). |
 
+[`DECISIONS.md`](DECISIONS.md) lists what's been decided, by whom and why. A decision that isn't there doesn't exist.
+
 [`LOON.md`](LOON.md) is the standard for every design here: Loon is the source, and what must pass before a board or part can be ordered.
 
 Each folder has a README with its run commands. Earlier design passes (the first
