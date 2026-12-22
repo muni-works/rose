@@ -1,3 +1,8 @@
+; !! DO NOT MAKE `cover-pelvis`: WRONG GEOMETRY IN EXPORT !!
+; The exported STL is an open mesh (468 open edges), yet vcad exits 0 with no geometry warning. The cause isn't isolated.
+; Don't slice, quote or order any STL, STEP or 3MF exported from it. Don't rework the design to dodge the bug.
+; Lift this only after a vcad fix: re-export, then check volume, 0 open edges and a section view.
+
 ; pelvis.loon -- Option D unbroken solid rear pelvis shell for rose mini v2.
 ; Hip-roll RS06 cans sit at (+5.0, +-48.0, -30.0) (x in [-27.0, +37.0], y in [4.0, 92.0]).
 ; Rear hip-roll bracket arm sweeps strictly inside x in [-35.5, -26.5], so the entire rear

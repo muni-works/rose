@@ -1,5 +1,7 @@
 # kore v0 spec: muni's in-house SoM on Qualcomm QCS8550 (draft, 2026-12-17)
 
+> **Draft spec. Do not order.** No QCS8550 board exists yet. The only kore board is the RK3588 one in [`v0/`](v0), and it is unrouted: see the notice in [`v0/README.md`](v0/README.md).
+
 **Decision (Cam, 2026-12-17):** pursue the QCS8550 for kore. Study: `../hat-skunkworks/README.md` sections 12–13.
 
 **Goal:** an SO-DIMM 260 card, 69.6 × 45, in the Jetson/RK1 pin map. It drops into **nogn** (rose `claude/nerv-review`, `electronics/nogn`, commit 74ce4c8) in place of the Turing RK1.

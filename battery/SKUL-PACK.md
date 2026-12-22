@@ -110,6 +110,7 @@ The charger and protection move off the head board (nogn replaces the nx-hat) an
 - BQ40Z50-class SBS gauge and protector, plus a second-level backup protector: BQ77915 or the gauge's own second level.
 - Charge/discharge FETs, a sense resistor, a 10 A fuse, and an NTC on the middle cell.
 - Ship mode: entered by an SMBus command or the pack's own button. Wake: the button, or voltage on the charge input.
+- **Storage:** half charged and switched off (hold the button 3 s), charge every 6 months. A pack that switched itself off empty: charge within a month, or a cell may go below 2.0 V and the pack is finished. Calculated; see `electronics/hart-bms-lv/DESIGN.md`.
 
 **Interface to nogn:**
 - XT30PW 2+2: VBAT (protected, 9–12.6 V, ≤5 A), GND, SDA, SCL.

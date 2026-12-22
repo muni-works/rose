@@ -8,8 +8,10 @@
 > - `VBAT_OUT` from `Q2` to `J3` runs through one 0.09 mm inner track: 273 mΩ, or 27 W at 10 A (calculated, 20 °C). Its pour doesn't join that path.
 > - `VBAT_OUT` and `CHG_VSYS` pours overlap on `F.Cu` at equal priority (7.4 mm²), so fill order decides which net gets the copper. KiCad's DRC doesn't report it.
 > - The chemical fuse `F5` is wired wrong. On the SFH-1212A the fuse runs between terminals 2 and 4 (the long sides) and the heater ends at terminal 3 (a short side). Our footprint puts pack current through the short sides, so through the heater, and ties both fuse ends to the heater driver.
-> - The firmware is a library; no program for the board exists. It sets and reads back cell overvoltage and undervoltage, overcurrent, short circuit, charge temperature and the host watchdog, and keeps the FETs off if a setting doesn't hold. **Overcurrent, undervoltage and the short-circuit level have only been tested against a simulated chip: don't order until they pass on hardware.** The `CFETOFF`/`DFETOFF` pins and the AFE's fuse output are still unused.
-> - Charging stays off (head): the backup overvoltage chip blows the pack fuse for good. The rules that keep a cell away from it are in the firmware library (`firmware/tests/charge_safety.rs`) and pass against a simulated chip only. They have to pass on a real pack first. The charge line also needs its pack-end fuse (0453004.MR, not in the loon yet).
+> - The firmware is a library; no program for the board exists. It sets and reads back cell overvoltage and undervoltage, overcurrent, short circuit, charge and discharge temperature and the host watchdog, and keeps the FETs off if a setting doesn't hold. **Overcurrent, undervoltage, discharge temperature and the short-circuit level have only been tested against a simulated chip: don't order until they pass on hardware.** The `CFETOFF`/`DFETOFF` pins and the AFE's fuse output are still unused.
+> - After a heat or sensor cut-off the pack stays off until a person taps its button (30 ms to 3 s) with the cells below 50 °C, FETs below 65 °C, chip below 80 °C and both sensors reading sensibly. Plugging in a charger doesn't restart it. The stop is kept in the flash sector at `0x3BF000`, so nothing else may use that sector, the program loader included. Between the chip's own recovery and the button only the firmware holds the FETs off: if the firmware is dead, the chip's 5 s host watchdog does. Bench: repeat the tests in `firmware/tests/heat_latch.rs` on a real board, with power cuts during the flash write.
+> - Bench checks for the temperature trips: an FET overtemperature trip clears by itself after cooling (TI says only "if configured for autonomous recovery", and doesn't name the setting); what the chip reports with the cell or FET sensor missing, and shorted; and how warm the chip itself gets in normal use, before its 85 °C cut-off is trusted.
+> - Charging stays off (head): the backup overvoltage chip blows the pack fuse for good. The rules that keep a cell away from it are in the firmware library (`firmware/tests/charge_safety.rs`) and pass against a simulated chip only. They have to pass on a real pack first. The charge line also needs its pack-end fuse (working choice Littelfuse 08853.15DR, not in the loon yet).
 > - The Gerber zip carries the shorts: all 322 front pads in its `F.Cu` match the board file. The placement is the same in `hart_bms_lv.loon`, so exporting again won't fix it.
 >
 > Lift this only when the placement and power copper, `F5` and the firmware's protection setup are fixed, the charging rules have passed on a real pack, the pack-end charge fuse is in, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
@@ -79,6 +81,47 @@ skul's pack box, 2026-12-22: 26.4 mm wide, 67.2 mm long (y −31 to 36.2), 11 mm
   - **No layout before the output stage passes the short-circuit simulation.**
   - Tall parts have to stay on one side for the 11 mm.
 - The output lead and the cell taps leave at the +y end or the long sides, not at the −y end.
+
+## Storage, and a dead cell
+
+**Storage rule (calculated 2026-12-22, nothing measured):**
+- **Putting a pack away:** charge it to about half, then hold the button for 3 s to switch it off. **Charge it every 6 months.**
+- **A pack that switched itself off empty:** charge it **within a month**.
+- **Don't store it switched on.** The board then uses about 22 mA (the RP2350 busy on one core; the firmware has no sleep mode), so a full pack is empty in about 5 days. The month starts then.
+
+Where the month comes from. The pack switches itself off at 2.8 V per cell, and a cell below 2.0 V ends its life.
+
+| drain with the pack off | typical | highest |
+|---|---|---|
+| BQ76952 in shutdown (TI) | 1 µA | 3.1 µA |
+| second-level overvoltage chip (TI, BQ7718 family) | 1 µA | 2 µA |
+| leakage of `Q1`, `Q8` and the resistors on the cells' side | about 1 µA, guess | 3 µA |
+| **board** | **3 µA** | **8 µA** |
+| the cell's own self-discharge | not known | 10 µA, guess |
+
+A P28A gives about 50 mAh between 3.0 and 2.8 V (lygte-info.dk, 0.2 A). Nobody publishes the part from 2.8 to 2.0 V. Assumed: 40 mAh new, 20 mAh aged.
+
+| from 2.8 to 2.0 V | time |
+|---|---|
+| new cell, typical board, no self-discharge | about 18 months |
+| aged cell, highest board drain | about 3.5 months |
+| **aged cell, highest board drain and self-discharge** | **about 1.5 months** |
+
+**To measure on the bench:** the current with the pack off, the charge a P28A has left between 2.8 and 2.0 V, and its self-discharge (voltage of three cells at 2.8 V, left alone for a month).
+
+**A dead cell is remembered for good.** The FETs go off at once at start-up, or after 1 s while running. The permanent record waits until all of this has held for 10 s, and not in the first 3 s after a start:
+- a cell reads 0.5 to 2.0 V and no cell reads above 4.3 V;
+- no cell moves by more than 50 mV, and no reading is lost;
+- less than 100 mA flows either way, and both temperature sensors read sensibly;
+- the cells add up to the chip's separate reading of the whole stack, within 0.6 V. TI specifies that reading to 0.5 V only.
+
+**The sum check alone can't find a loose sense wire.** One between two cells moves voltage from one cell to the other and the sum stays right. A loose wire at the top lowers both readings. What finds them is the 0.5 to 4.3 V window: TI's open-wire test pulls a loose wire down until a cell reads about 0 V or its neighbour reads too high. So a cell that reads below 0.5 V is held off but not marked.
+
+- **What the user sees:** five flashes. **What the head gets:** stop code 7 (`0x87` while active) and fault bit 13. It means "replace the pack".
+- **The button, a charger or the head can't clear it.** No code in the firmware does. At a bench, after measuring or replacing the cell: erase the 4 KiB flash sector at offset `0x3BF000` over the debug pads `J4`, then restart. That also erases a heat stop.
+- **A record that can't be read** is an unknown stop, which the button clears. That doesn't erase the record.
+- The chip's own shutdown below 2.0 V now waits 30 s, not 1 s, or the board would be off before the record is written. If the firmware dies, the chip's 5 s watchdog still opens the FETs.
+- Not tested on a real pack.
 
 ## Build and verification
 

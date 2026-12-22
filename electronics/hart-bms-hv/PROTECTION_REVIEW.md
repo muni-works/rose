@@ -317,7 +317,7 @@ It goes in the loon only once nogn and skul agree.
 
     - **71 W isn't safe for a whole sit.** With 30 % more resistance than in the rule, 58 W fails too at 10 and 15 °C: the first seconds at 71 W cut the pack off.
   - **Pack test before the first walk (agreed with nogn, nerv and the Coordinator; nothing programmed).** Only on the support with the motors off. nerv cuts the head's neck supply for this test only. The head runs from the pack and moves its load up and down by 2 A four times, 2.5 s each: 8 measurements in about 20 s.
-    - nerv switches back on after 40 s at most, or once the head has been silent for 1 or 2 s (open between nogn and nerv; the latch chip on nogn needs 1 s without supply).
+    - nerv switches back on after 40 s at most, or once the head has been silent for 2 s. The latch chip on nogn needs 1 s without supply.
     - The head stays dark, or fewer than 8 measurements: no walking, reason shown, second try only when a person asks.
     - Cells got more than 10 °C warmer: the old value holds until the next stop, then test again. More than 10 °C colder, or the pack's processor restarted: no new step.
     - Not known: whether the computer can hold its load within ±150 mA for a second (nogn's bench row 74).
@@ -634,17 +634,21 @@ rose's estimates, 2026-12-22: calculated or scaled from slow-walking recordings,
 - The pack should send this as `discharge_power_1s_W`, next to `discharge_limit_A`. **Not written yet, there is no HV firmware.** If the message stops, the robot treats it as 0 W and sits.
 - **Run time counts only down to these levels:** about 24 minutes new and 19 aged (80 % of its capacity left), instead of 29. That uses 80 % of the charge, rose's guess. Typical curves for this kind of cell suggest 85 to 90 % at 42 V, but the P50B's own curve has to be measured.
 
-**Getting up (rose and nerv, 2026-12-22; calculated).** rose needs 1,560 W for 1 s, with its legs' +30 % and nerv's 4 A in it, and at least 36 V at the robot's input. Voltage at rest for that, with 10 mΩ for lead, FETs and fuse (estimate):
+**Getting up (rose and nerv, 2026-12-22; calculated).** Voltage at rest, with 15 % more pack resistance than guessed and 10 mΩ for lead, FETs and fuse (estimate). A full pack is at 49.8 V.
 
-| cells | 36 V at the input (43 A) | **use this: 15 % more pack resistance** | 33 V, 15 % more |
+| the robot needs | cells | 36 V at its input | 33 V at its input |
 |---|---|---|---|
-| new, room temperature | 43.2 V | **44.3 V** | 42.0 V |
-| aged, 10 °C or more; also new ones at 10 °C | 47.0 V | **48.5 V** | 46.7 V |
+| 1,070 W for 2 s: calm rise, feet side by side | new, room temperature | 41.7 V (30 A) | 39.2 V (32 A) |
+| | aged, 10 °C or more | **44.6 V** | 42.4 V |
+| 1,560 W for 1 s: rough rise | new, room temperature | 44.3 V (43 A) | 42.0 V (47 A) |
+| | aged, 10 °C or more | 48.5 V | 46.7 V |
 
-- **An aged pack has to be nearly full (49.8 V) to get the mini up.** Asked rose where the 36 V comes from and whether it can get up more slowly, and nerv how low its input may go.
-- If the pack can't give 1,560 W for 1 s, or is under 10 °C, the robot stays seated (rose).
-- **The walking table above lets the pack fall to 32.4 V, without the lead.** If 36 V at the input applies while walking too, it becomes about 42 V new and 45 V aged, before any margin. **Open: don't treat the table as safe until rose has answered.**
-- **The trips aren't in the way:** 45 A for 1 s passes. 29 to 59 A opens after 4.9 to 6.1 s. nerv's breaker does open too early (0.44 s above about 32 A); nerv wants a new transistor before a longer delay. Until then rose stays above 30 A for at most 0.3 s.
+- New cells at 10 °C: use the aged row, there is no figure for them.
+- **rose's proposal, not final:** under the first row the robot stays seated. From there on only the calm rise, capped at 1,070 W; the rough one only with 1,560 W. rose still has to simulate whether the calm rise is enough.
+- **Use the 36 V column for now.** 33 V is enough for the robot (rose, nerv: nothing drops out above 29.1 V, 30.5 V planned at the lowest instant). But at 33 V the calm rise draws 32 A, and nerv's breaker may open after 0.44 s above about 32 A.
+- **At most 4 s above 26 A.** Our slow trip can start at 27 A and opens after 4.9 s at the earliest, so a rise that takes longer has to stay under 26 A.
+- **Walking, 1,300 W for 1 s, with 33 V at the input:** 39.6 V new and 43.0 V aged, 40.5 and 44.4 V with the 15 %. The table above gives 38.7 and 42.2 V, because it lets the pack fall to 32.4 V, leaves out the lead and has no margin. **Proposed to the Coordinator: the values with the 15 %.**
+- **Our other trips aren't in the way:** 29 to 59 A opens after 4.9 to 6.1 s, undervoltage at 30.4 V. nerv wants a new transistor before it gives its breaker a longer delay.
 
 **Warming the mini's pack before walking.** Calculated from 0 °C surroundings, with about 1.2 kJ/K for the pack (1.2 kg) and 0.75 W/K lost to the frame. The energy comes from the pack.
 

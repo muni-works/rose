@@ -108,19 +108,40 @@ The order package records the result of each check, the sampling spacing, the sh
 
 Matching the source is not enough. nerv, nogn, hart and torc were each called clean while their power paths ran through signal-width tracks. A board is orderable only when all of these hold:
 
-1. **DRC in KiCad 10.0.9**, planes refilled, read by type. `shorting_items`, `tracks_crossing` and unconnected items are all zero, and every `clearance` error is explained one by one. KiCad stops listing most types at 199, so 199 means "at least 199".
+1. **DRC in KiCad 10.0.9**, planes refilled, read by type. `shorting_items`, `tracks_crossing` and unconnected items are all zero, and every `clearance` error is explained one by one. KiCad stops listing most types at 199, so 199 means "at least 199". **0 shorts from KiCad alone doesn't count for hand-laid copper:** unless it hangs on its own trace, a via on another net's pad, trace or via silently gets that net, and KiCad reports nothing. The copper check (point 8) compares with the Loon and is needed too.
 2. **Power check on the copper KiCad 10 filled.** Every declared power path meets its limits for resistance, voltage drop and temperature rise, at continuous and at peak current. The hottest via is checked too. The path must still hold with signal-width tracks removed.
 3. **No two pours of different nets overlap at equal priority.** DRC doesn't report this.
 4. **All its copper came from tools kept in a repo**, at a recorded commit. Nothing from a scratch folder.
 5. **Every symbol and footprint we drew ourselves has been checked pin by pin** against the maker's datasheet, by someone other than whoever drew it. One unchecked custom part blocks the order.
+6. **The polarity checks pass:** `shared/polarity-check` and multisim's `hart-check run=clamps`. Nothing is wrong, and a named person has read every undecided part.
+7. **The supply-parts check passes:** `shared/supply-parts`. Nothing is wrong, and every chip it calls partly checked or not checked has been checked by hand against the maker's sheet, by a named person.
+8. **The copper check passes:** `shared/copper-check`. Every via, trace and copper area laid by hand in the Loon is in the final board file, at the same place, size or outline, layer and net, every such area is filled, the fab files hold every via and trace of the board, and no via touches copper of another net. Use the check from this commit or later: earlier ones miss such a via if KiCad hasn't saved the board.
+   - **Every power net's copper areas are drawn in the Loon.** An area that exists only on the board fails the check, unless its net is named with `--signal` because it carries no power. Boards finished before 2026-12-22 may use `--finished`, which only lists them, until they're redone.
+   - **Open point: how much of each area is filled.** The check sees whether an area has any copper, not how much, and it doesn't read areas in the fab files. For hart-bms-hv, `pour_fill` measures it. On every other board a named person compares the filled copper of each power net with its outlines.
+9. **The bridge check passes** on every board with pack voltage: `shared/bridge-check`. Every part between a pack-voltage net and a logic net has a written result for "this part fails as a dead short", with a name, and none is unsafe. A listed part without a result blocks the order.
+10. **The voltage check passes:** `shared/voltage-check`. The board's owner writes the highest normal and fault voltage of each net and signs it. No chip supply pin, connector, capacitor, clamp, diode or FET may be above its rating from the maker's sheet, or above 80 % of it for ceramic capacitors and connectors. A part without a rating, or a net without a voltage, is not checked and blocks the order.
 
 **The pin check is a record kept next to the part.** It names the datasheet (document number and revision), who drew the part, who checked it and when. It has a table with one row per pin: number, name and function in the datasheet, then the same in our symbol, and the pad it lands on in our footprint. The footprint's view (top or bottom) and pin 1 are checked too. If the symbol, footprint or part number changes, the record is void.
 
 DRC, ERC and a netlist comparison can't catch these errors, because they all trust the symbol. Two that got through: hart-bms-hv's BQ77216 symbol had invented pin numbers, so its backup overvoltage protection didn't work. hart-bms-lv's SFH-1212A footprint sends pack current through the fuse's heater.
 
-The fab package records the KiCad version, the DRC count for each type, the power-check result, and the hash of the board they were run on. If the board changes, the record is void.
+The fab package records the KiCad version, the DRC count for each type, the power-check result, and the hash of the board they were run on. For the polarity, supply-parts, copper, bridge and voltage checks it records the command, the counts, the commits of the board and of the check, and the file of a person's readings where there is one. If the board changes, the record is void.
 
 A board's own checker can add to this evidence. It never replaces it: hart-bms-lv's own checker reported 0 shorts, and KiCad finds 14.
+
+**One-way parts get one-way symbols.** A diode, a one-way TVS, an LED or a polarised capacitor is drawn with a symbol that shows its direction: `Device:D_Zener` for an SMBJ15A, never `Device:D_TVS`. Two-way parts (part number ending in CA) keep the two-way symbol. nogn had three input clamps connected backwards, each shorting its supply at power-on, and the two-way symbol hid it.
+
+**Polarity is checked by programs, on every board.** multisim's `hart-check run=clamps` checks the direction of clamps and rectifiers. `shared/polarity-check` checks polarised capacitors, LEDs, clamp chips and symbols, and names each diode a person must read. Neither replaces the other. An undecided part isn't a pass.
+
+**Every check starts from the full part list and says what it left out.** A report names the board's commit, then sorts every part into right, wrong, partly checked and not checked. The last two never count as passes. nogn's backwards clamps passed several reviews because nobody had listed them.
+
+**The coverage list is an order gate.** No board is ordered while a part that carries power, protects something or sits in a stop path is partly checked or not checked. Connectors and test points may be waived, each by name, with who waived it. Resistors, capacitors and coils whose value sets a limit, a time, a voltage or a current are marked in Loon by the board's owner, and each marked value is checked too.
+
+**Supply parts are part of the order gate.** No board is ordered until every chip's supply parts are checked against the maker's sheet: filters, capacitors, coils, and anything else its reference circuit requires. The check starts from the full part list and names the commit. For capacitors, what counts is the capacitance left at the working voltage, so each one that holds up a supply or sets something has a maker's part number. `shared/supply-parts` checks the chips whose sheets have been read, and says "not checked" for the rest. hart's RP2350A had no supply filter and nogn's 3.3 V regulator had a coil a quarter of the right size, and both had passed a pin check.
+
+**Hand-laid copper is counted after routing.** `vcad route` and `vcad fab-prep` can delete or shorten it, and DRC doesn't notice while the net stays connected. `shared/copper-check` compares the final board with the Loon and counts what is left for each net. hart-bms-hv's board kept 10 of 112 heat vias on `FET_MID`.
+
+**A dead chip can pass pack voltage to logic.** So can one shorted resistor or a shorted converter. Such a fault must never disable both STOP latches or defeat the stop path. nerv had several that could, and every earlier reading missed them, because nobody had listed the parts between the two sides. `shared/bridge-check` lists them. It doesn't follow the voltage through chips, so a chip's high outputs are named by hand.
 
 **Gate-drive check, not built yet.** A pin that drives a FET gate declares the channel it drives (N or P) and its gate voltage when on and off. A FET declares its channel, its maximum gate voltage, and the lowest gate voltage its on-resistance is specified at. The schematic check fails if the channels differ, if the drive is above the maximum or below the specified voltage, or if either side declares nothing. Two known faults make the failing tests: hart's N-channel FET on the BQ76952's PDSG pin, which drives a P-channel, and torc's Q9, driven at 3.3 V but specified from 4.5 V. Loon's part form has no fields for this yet, so until it does, the check is done by hand.
 
@@ -138,8 +159,8 @@ Found by searching rose and torc. Private repos list their own. "Checked" means 
 | `arm/fab.py` | fork-arm DXFs and cut nests | no |
 | `arm/export_skin_stl.py`, `skin_print.py`, `skin_print_kit.py` | arm skin STLs | no |
 | `arm/tool/fab4.py`, `gryp3.py` | gripper laser DXFs, jaw and reference STLs | no |
-| `body/fab/make.py` | mini body plates (DXF, nested sheets), printed shells (STL) | no; the Loon body is a separate design |
-| `body/vcad_export.py` | body STLs, some of them open, and generated Loon | no |
+| `body/fab/make.py` | mini body plates (DXF, nested sheets), printed shells (STL). **Superseded by `body/loon/`, do not make** | no; the Loon body is a separate design |
+| `body/vcad_export.py` | body STLs, some of them open, and generated Loon. **Superseded by `body/loon/`, do not make** | no |
 | `head/desk/skul3_opt03_cad.rs`, `skul3_full_cad.rs` | skul shell, spine, backplate and cap STLs, triangle by triangle; reads only the loft from Loon | no |
 | `head/node_print.py`, `node_3mf.py` | node head STLs and 3MFs | no |
 | `head/print_build.py`, `head/print/make_3mf.py` | cortex print STLs, rebuilt from the Loon's boolean tree in another kernel; plate 3MFs | it follows the Loon tree, but the result isn't compared |

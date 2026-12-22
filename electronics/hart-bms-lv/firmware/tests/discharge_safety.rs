@@ -3,6 +3,8 @@
 
 mod common;
 use common::*;
+use hart_bms_fw::controller::REASON_SHOWN_MS;
+use hart_bms_fw::hdq::{TelemetryFrame, STOP_ACTIVE};
 
 const HEALTHY: [u16; 3] = [3700, 3705, 3702];
 const SHUNT_MOHM: f32 = 2.0;
@@ -106,6 +108,7 @@ fn short_press_clears_a_trip() {
     let mut r = booted();
     r.sim.safety_c = SCDL_C;
     r.run(100);
+    r.run(REASON_SHOWN_MS + 1);
     r.io.btn = true;
     r.run(200);
     assert_eq!(r.sim.recover_cmds, 0, "acts on release, so a long press can still mean ship mode");
@@ -124,24 +127,100 @@ fn latched_trip_is_reported() {
 }
 
 #[test]
-fn undervoltage_or_overcurrent_trip_can_still_charge() {
-    for (a, c) in [(CUV, 0), (OCD2, OCDL_C), (0, OCD3_C | OCDL_C)] {
-        let mut r = Rig::new([2900, 2950, 2940]);
+fn undervoltage_trip_can_still_charge() {
+    let mut r = Rig::new([2900, 2950, 2940]);
+    r.sim.safety_a = CUV;
+    let mut r = r.boot();
+    r.run(5_000);
+    assert!(r.sim.charge_ma() > 0, "an empty pack could never recover");
+}
+
+/// After a short or an overcurrent someone has to look first: no charging until the button, and no charger clears it.
+#[test]
+fn overcurrent_or_short_blocks_charging_until_the_button() {
+    for (a, c) in [(OCD2, OCDL_C), (0, OCD3_C | OCDL_C), (SCD, SCDL_C)] {
+        let mut r = booted();
+        r.run(5_000);
+        assert!(r.sim.charge_ma() > 0);
         r.sim.safety_a = a;
         r.sim.safety_c = c;
-        let mut r = r.boot();
+        r.sim.trip_held = true;
+        r.run(20);
+        assert_eq!(r.sim.charge_ma(), 0, "status A {a:#x}, C {c:#x}");
+        r.run(60_000);
+        assert_eq!(r.sim.charge_ma(), 0);
+        r.run(REASON_SHOWN_MS + 1);
+        r.io.btn = true;
+        r.run(200);
+        r.io.btn = false;
         r.run(5_000);
-        assert!(r.sim.charge_ma() > 0, "status A {a:#x}, C {c:#x}: the pack could never recover");
+        assert!(r.sim.fets_on() && r.sim.charge_ma() > 0);
     }
 }
 
 #[test]
-fn short_circuit_trip_blocks_charging() {
+fn a_charger_does_not_clear_a_trip() {
+    let r = booted();
+    assert_eq!(r.sim.dm16(0x925F) & 0x0600, 0, "recovery by charge current, for overcurrent and short");
+}
+
+/// The chip forgets a trip when it restarts. The pack must not.
+#[test]
+fn a_trip_survives_a_restart_of_the_chip_and_the_firmware() {
+    for (a, c, why) in [(OCD2, OCDL_C, 9), (SCD, SCDL_C, 8)] {
+        let mut r = booted();
+        r.sim.safety_a = a;
+        r.sim.safety_c = c;
+        r.sim.trip_held = true;
+        r.run(200);
+        r.sim.safety_a = 0;
+        r.sim.safety_c = 0;
+        r.sim.trip_held = false;
+        r.run(1_000);
+        assert!(!r.sim.fets_on());
+        r.restart_firmware();
+        r.run(5_000);
+        assert!(!r.sim.fets_on(), "status A {a:#x}, C {c:#x}");
+        assert_eq!(r.sim.charge_ma(), 0);
+        assert_eq!(TelemetryFrame::decode(&r.io.last_telem.unwrap()).unwrap().stop, why | STOP_ACTIVE, "the head is still told why");
+        r.run(REASON_SHOWN_MS + 1);
+        r.io.btn = true;
+        r.run(200);
+        r.io.btn = false;
+        r.run(200);
+        assert!(r.sim.fets_on());
+        r.restart_firmware();
+        r.run(200);
+        assert!(r.sim.fets_on(), "cleared by the button, so it doesn't come back");
+    }
+}
+
+/// If the chip doesn't let go, the pack stays stopped and the button can be pressed again.
+#[test]
+fn button_does_not_end_the_stop_before_the_chip_lets_go() {
     let mut r = booted();
-    r.run(5_000);
     r.sim.safety_c = SCDL_C;
-    r.run(20);
-    assert_eq!(r.sim.charge_ma(), 0);
+    r.sim.trip_held = true;
+    r.sim.keeps_trip = true;
+    r.run(200);
+    r.run(REASON_SHOWN_MS + 1);
+    r.io.btn = true;
+    r.run(200);
+    r.io.btn = false;
+    for _ in 0..20_000 {
+        r.run(1);
+        assert!(!r.sim.fets_on() && r.sim.fets_blocked, "at {} ms", r.now);
+    }
+    r.sim.safety_c = 0;
+    r.sim.trip_held = false;
+    r.run(1_000);
+    assert!(!r.sim.fets_on(), "too late: a person has to press again");
+    r.run(REASON_SHOWN_MS + 1);
+    r.io.btn = true;
+    r.run(200);
+    r.io.btn = false;
+    r.run(200);
+    assert!(r.sim.fets_on());
 }
 
 #[test]

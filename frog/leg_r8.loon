@@ -1,3 +1,5 @@
+; !! RS06_L below is WRONG: the RS06 is 49 mm + a 1.5 mm output, not 64 (RobStride manual p.8). Don't make parts from this file. !!
+
 ; leg_r8.loon -- frog r8 leg, first pass. Body/loon mini leg language, one leg, zero pose.
 ; Frame: leg-local, x fore, y left, z up, mm. Hip pitch axis at z = 0, knee at -THIGH, paw centre at
 ; -(THIGH+SHIN). Left and right legs are the same solid mirrored in y, so no sy argument.

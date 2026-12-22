@@ -4,9 +4,9 @@
 use hart_bms_fw::board::PackVariant;
 use hart_bms_fw::controller::BmsController;
 use hart_bms_fw::hal::{BoardIo, BusError, I2cBus, NorFlash};
-use hart_bms_fw::hdq::crc8_smbus;
+use hart_bms_fw::hdq::{crc8_smbus, HDQ_FRAME_BYTES};
+use hart_bms_fw::heat_latch::STOP_SECTOR;
 use hart_bms_fw::ui::LedBar;
-use hart_bms_fw::w25q32::LOG_PARTITION_BASE;
 use std::collections::HashMap;
 
 pub const AFE: u8 = 0x08;
@@ -23,20 +23,33 @@ pub const HWD_DELAY: u16 = 0x92B2;
 pub struct Sim {
     pub cells: [u16; 3],
     pub pack_ma: i32,
+    /// How far the stack's own reading is off the sum of the cells.
+    pub stack_error_mv: i32,
     pub ts1_dk: u16,
+    /// The two sensors beside the yaw motor, on `DCHG` and `DDSG`.
+    pub leg_dk: [u16; 2],
     pub ts3_dk: u16,
+    pub die_dk: u16,
     pub safety_a: u8,
     pub safety_b: u8,
     pub safety_c: u8,
     pub recover_cmds: usize,
     pub shut_down: bool,
     pub ram: HashMap<u16, u8>,
+    /// Every data-memory write: address and bytes.
+    pub dm_writes: Vec<(u16, Vec<u8>)>,
     /// Data-memory address whose writes the chip silently drops.
     pub stuck_dm: Option<u16>,
     pub fet_en: bool,
     pub fets_blocked: bool,
     pub hwd_fault: bool,
+    /// A trip really holds the FETs off, whatever the status bytes say.
+    pub trip_held: bool,
+    /// The chip ignores the command to let go of a trip.
+    pub keeps_trip: bool,
     pub afe_dead: bool,
+    /// Reads of the pack chip that fail before one works again.
+    pub afe_fail_reads: usize,
     cfg_mode: bool,
     sel: u16,
     buf: Vec<u8>,
@@ -54,7 +67,10 @@ fn afe_defaults() -> HashMap<u16, u8> {
             r.insert(a + i as u16, *x);
         }
     };
+    b(&mut r, 0x9234, &[0x82, 0x29]); // Power Config
     b(&mut r, 0x9304, &[0, 0]); // VCell Mode
+    b(&mut r, 0x923F, &[0, 0]); // Shutdown Cell Voltage: off
+    b(&mut r, 0x9243, &[1]); // Low V Shutdown Delay, s
     b(&mut r, 0x92FD, &[0x07, 0x00, 0x00]); // TS1..TS3 config
     b(&mut r, COV_THRESHOLD, &[86, 74, 0]); // 4.35 V, 74 x 3.3 ms
     b(&mut r, 0x927C, &[2]);
@@ -62,7 +78,10 @@ fn afe_defaults() -> HashMap<u16, u8> {
     b(&mut r, CHG_FET_A, &[0x98, 0xD5, 0x56]);
     b(&mut r, 0x9269, &[0xE4, 0xE6, 0xE2]);
     b(&mut r, 0x929A, &[55, 2, 50]); // OTC
+    b(&mut r, 0x92A3, &[85, 2, 80]); // OTINT
     b(&mut r, 0x92A6, &[0, 2, 5]); // UTC
+    b(&mut r, 0x929D, &[60, 2, 55]); // OTD
+    b(&mut r, 0x92A9, &[0, 2, 5]); // UTD
     b(&mut r, HWD_DELAY, &[60, 0]);
     b(&mut r, 0x925F, &[0x02, 0x00]); // Protection Configuration
     b(&mut r, 0x9275, &[50, 74, 0]); // CUV
@@ -82,23 +101,30 @@ impl Sim {
         Self {
             cells,
             pack_ma: 0,
+            stack_error_mv: 0,
             ts1_dk: 2982,
+            leg_dk: [2982; 2],
             ts3_dk: 3032,
+            die_dk: 3082,
             safety_a: 0,
             safety_b: 0,
             safety_c: 0,
             recover_cmds: 0,
             shut_down: false,
             ram: afe_defaults(),
+            dm_writes: Vec::new(),
             stuck_dm: None,
             fet_en: false,
             fets_blocked: false,
             hwd_fault: false,
+            trip_held: false,
+            keeps_trip: false,
             afe_dead: false,
+            afe_fail_reads: 0,
             cfg_mode: false,
             sel: 0,
             buf: Vec::new(),
-            chg: HashMap::from([(0x00, 0xE70E), (0x02, 0), (0x04, 12_592), (0x0D, 0x2400), (0x0E, 0x4100), (0x30, 0x0211), (0x20, 0x8400)]),
+            chg: HashMap::from([(0x00, 0xE70E), (0x02, 0), (0x04, 12_592), (0x0C, 0x2400), (0x0E, 0x4100), (0x30, 0x0211), (0x20, 0x8400)]),
             stuck_chg: None,
             charger_writes: 0,
             config_updates: 0,
@@ -107,6 +133,7 @@ impl Sim {
 
     pub fn set_cell_temp(&mut self, deg_c: i16) {
         self.ts1_dk = (2732 + deg_c * 10) as u16;
+        self.leg_dk = [self.ts1_dk; 2];
     }
 
     pub fn dm8(&self, a: u16) -> u8 {
@@ -123,7 +150,7 @@ impl Sim {
     }
 
     pub fn fets_on(&self) -> bool {
-        self.fet_en && !self.fets_blocked && !self.hwd_fault && !self.cfg_mode
+        self.fet_en && !self.fets_blocked && !self.hwd_fault && !self.trip_held && !self.cfg_mode
     }
 
     /// The chip loses power and comes back with factory settings.
@@ -143,6 +170,15 @@ impl Sim {
         }
     }
 
+    /// The charger's registers are bytes: low at the even address, high at the odd one.
+    fn charger_byte(&mut self, addr: u8, b: u8) {
+        if addr == 0x0D && !(4..=63).contains(&b) {
+            return; // minimum system voltage outside 1.024 to 16.128 V: ignored
+        }
+        let w = self.chg.entry(addr & !1).or_insert(0);
+        *w = if addr & 1 == 0 { *w & 0xFF00 | b as u16 } else { *w & 0x00FF | (b as u16) << 8 };
+    }
+
     fn cov_fault(&self) -> bool {
         let mv = self.dm8(COV_THRESHOLD) as u32 * 506 / 10;
         self.dm8(ENABLED_A) & 0x08 != 0 && self.cells.iter().any(|&c| c as u32 > mv)
@@ -153,14 +189,20 @@ impl Sim {
             (0x3E, 2) => {
                 let s = u16::from_le_bytes([d[0], d[1]]);
                 match s {
-                    0x000F => self.shut_down = true,
+                    0x0010 => self.shut_down = true, // SHUTDOWN, TI SLUUBY2B table 12-22; 0x000F is DEEPSLEEP
                     0x009B | 0x009C => {
                         self.recover_cmds += 1;
+                        if self.keeps_trip {
+                            return;
+                        }
+                        self.trip_held = false;
                         self.safety_a &= !0xE0;
                         self.safety_c = 0;
                     }
                     0x0022 => self.fet_en = !self.fet_en,
                     0x0090 => {
+                        // The worst case: setting up wipes a cut-off.
+                        self.safety_b = 0;
                         self.cfg_mode = true;
                         self.config_updates += 1;
                     }
@@ -181,6 +223,7 @@ impl Sim {
                 assert_eq!(d[0], !sum, "data memory checksum");
                 assert_eq!(d[1] as usize, self.buf.len() + 4, "data memory length");
                 assert!(self.cfg_mode, "settings written outside CONFIG_UPDATE");
+                self.dm_writes.push((self.sel, self.buf.clone()));
                 if self.stuck_dm != Some(self.sel) {
                     for (i, x) in self.buf.clone().iter().enumerate() {
                         self.ram.insert(self.sel + i as u16, *x);
@@ -197,12 +240,18 @@ impl Sim {
             0x14 => v(self.cells[0]),
             0x16 => v(self.cells[1]),
             0x32 => v(self.cells[2]),
+            0x34 => v(((self.cells.iter().map(|&c| c as i16 as i32).sum::<i32>() + self.stack_error_mv) / 10) as u16),
             0x3A => v((self.pack_ma * 2) as i16 as u16),
             0x70 => v(self.ts1_dk),
             0x74 => v(self.ts3_dk),
+            // A pin that isn't set up as a cell thermistor measures nothing.
+            0x78 => v(if self.ram.get(&0x9301) == Some(&0x07) { self.leg_dk[0] } else { 0 }),
+            0x7A => v(if self.ram.get(&0x9302) == Some(&0x07) { self.leg_dk[1] } else { 0 }),
+            0x68 => v(self.die_dk),
             0x03 => vec![self.safety_a | if self.cov_fault() { 0x08 } else { 0 }],
             0x05 => vec![self.safety_b],
             0x07 => vec![self.safety_c],
+            0x7F => vec![if self.fets_on() { 0x05 } else { 0 }],
             0x12 => v(self.cfg_mode as u16),
             0x3E => v(self.sel),
             0x40 if self.sel == 0x0057 => v((self.fet_en as u16) << 4),
@@ -226,7 +275,8 @@ impl I2cBus for Sim {
         if addr == CHARGER {
             self.charger_writes += 1;
             if self.stuck_chg != Some(bytes[0]) {
-                self.chg.insert(bytes[0], u16::from_le_bytes([bytes[1], bytes[2]]));
+                self.charger_byte(bytes[0], bytes[1]);
+                self.charger_byte(bytes[0] + 1, bytes[2]);
             }
             return Ok(());
         }
@@ -238,6 +288,10 @@ impl I2cBus for Sim {
         if addr == AFE {
             if self.afe_dead {
                 return Err(BusError::Nack);
+            }
+            if self.afe_fail_reads > 0 {
+                self.afe_fail_reads -= 1;
+                return Err(BusError::Timeout);
             }
             self.hwd_fault = false;
             let d = self.afe_read(reg, read.len() / 2);
@@ -259,28 +313,65 @@ impl I2cBus for Sim {
 pub struct Flash {
     mem: Vec<u8>,
     pub erases: usize,
+    /// Of those, how often the stop record.
+    pub stop_erases: usize,
+    pub fail_reads: bool,
+    /// Writes that fail before one works again.
+    pub fail_writes: usize,
+    /// Writes that arrive but are reported as failed, before one is reported right again.
+    pub fail_reports: usize,
 }
 
 impl Flash {
     pub fn new() -> Self {
-        Self { mem: vec![0xFF; 64 * 4096], erases: 0 }
+        Self { mem: vec![0xFF; 65 * 4096], erases: 0, stop_erases: 0, fail_reads: false, fail_writes: 0, fail_reports: 0 }
+    }
+}
+
+impl Flash {
+    /// What the bench tool does over the debug pads.
+    pub fn bench_erase(&mut self) {
+        self.mem[..4096].fill(0xFF);
+    }
+
+    /// The `i`-th entry of the stop record.
+    pub fn entry(&mut self, i: usize) -> &mut [u8] {
+        &mut self.mem[i * 4..i * 4 + 4]
+    }
+
+    /// Overwrite the `i`-th entry of the stop record.
+    pub fn corrupt(&mut self, i: usize) {
+        self.mem[i * 4..i * 4 + 4].copy_from_slice(&[0x12, 0x34, 0x56, 0x78]);
     }
 }
 
 impl NorFlash for Flash {
     fn erase_sector(&mut self, addr: u32) -> Result<(), BusError> {
-        let off = (addr - LOG_PARTITION_BASE) as usize;
+        let off = (addr - STOP_SECTOR) as usize;
         self.mem[off..off + 4096].fill(0xFF);
         self.erases += 1;
+        self.stop_erases += (off == 0) as usize;
         Ok(())
     }
     fn write_page(&mut self, addr: u32, data: &[u8]) -> Result<(), BusError> {
-        let off = (addr - LOG_PARTITION_BASE) as usize;
-        self.mem[off..off + data.len()].copy_from_slice(data);
+        let off = (addr - STOP_SECTOR) as usize;
+        if self.fail_writes > 0 {
+            self.fail_writes -= 1;
+            return Err(BusError::Timeout);
+        }
+        // NOR flash only clears bits.
+        self.mem[off..off + data.len()].iter_mut().zip(data).for_each(|(m, d)| *m &= d);
+        if self.fail_reports > 0 {
+            self.fail_reports -= 1;
+            return Err(BusError::Timeout);
+        }
         Ok(())
     }
     fn read(&mut self, addr: u32, out: &mut [u8]) -> Result<(), BusError> {
-        let off = (addr - LOG_PARTITION_BASE) as usize;
+        let off = (addr - STOP_SECTOR) as usize;
+        if self.fail_reads {
+            return Err(BusError::Timeout);
+        }
         out.copy_from_slice(&self.mem[off..off + out.len()]);
         Ok(())
     }
@@ -291,12 +382,17 @@ pub struct Io {
     /// An adapter is connected.
     pub chg_ok: bool,
     pub rst_shut: bool,
-    pub last_telem: Option<[u8; 24]>,
+    pub last_telem: Option<[u8; HDQ_FRAME_BYTES]>,
+    pub leds: LedBar,
+    /// Bytes on the data line that the firmware hasn't read yet.
+    pub rx: std::collections::VecDeque<u8>,
+    /// Our own bytes come back on the same line.
+    pub sent_frames: usize,
 }
 
 impl Default for Io {
     fn default() -> Self {
-        Self { btn: false, chg_ok: true, rst_shut: false, last_telem: None }
+        Self { btn: false, chg_ok: true, rst_shut: false, last_telem: None, leds: LedBar::default(), rx: Default::default(), sent_frames: 0 }
     }
 }
 
@@ -304,9 +400,14 @@ impl BoardIo for Io {
     fn button_pressed(&self) -> bool { self.btn }
     fn afe_alert_active(&self) -> bool { false }
     fn chg_ok(&self) -> bool { self.chg_ok }
-    fn set_leds(&mut self, _: LedBar) {}
+    fn set_leds(&mut self, bar: LedBar) { self.leds = bar; }
     fn set_afe_rst_shut(&mut self, asserted: bool) { self.rst_shut = asserted; }
-    fn publish_telemetry(&mut self, frame: &[u8; 24]) { self.last_telem = Some(*frame); }
+    fn publish_telemetry(&mut self, frame: &[u8; HDQ_FRAME_BYTES]) {
+        self.last_telem = Some(*frame);
+        self.sent_frames += 1;
+        self.rx.extend(frame);
+    }
+    fn receive(&mut self) -> Option<u8> { self.rx.pop_front() }
 }
 
 /// Head pack plus its firmware, on a 1 ms clock.
@@ -325,8 +426,15 @@ impl Rig {
 
     /// Start the firmware. A failed start is the firmware's to handle, so the error is dropped.
     pub fn boot(mut self) -> Self {
-        let _ = self.fw.init(&mut self.sim);
+        let _ = self.fw.init(&mut self.sim, &mut self.flash);
         self
+    }
+
+    /// The firmware restarts, as after a watchdog reset. The chip and the flash keep going.
+    pub fn restart_firmware(&mut self) {
+        self.fw = BmsController::new(PackVariant::Head3S);
+        self.now = 0;
+        let _ = self.fw.init(&mut self.sim, &mut self.flash);
     }
 
     /// Run for `ms`; returns the highest charge current asked for in that time, including at the start.

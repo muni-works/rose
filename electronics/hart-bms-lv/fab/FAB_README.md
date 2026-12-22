@@ -8,8 +8,8 @@
 > - `VBAT_OUT` from `Q2` to `J3` runs through one 0.09 mm inner track: 273 mΩ, or 27 W at 10 A (calculated, 20 °C). Its pour doesn't join that path.
 > - `VBAT_OUT` and `CHG_VSYS` pours overlap on `F.Cu` at equal priority (7.4 mm²), so fill order decides which net gets the copper. KiCad's DRC doesn't report it.
 > - The chemical fuse `F5` is wired wrong. On the SFH-1212A the fuse runs between terminals 2 and 4 (the long sides) and the heater ends at terminal 3 (a short side). Our footprint puts pack current through the short sides, so through the heater, and ties both fuse ends to the heater driver.
-> - The firmware is a library; no program for the board exists. It sets and reads back cell overvoltage and undervoltage, overcurrent, short circuit, charge temperature and the host watchdog, and keeps the FETs off if a setting doesn't hold. **Overcurrent, undervoltage and the short-circuit level have only been tested against a simulated chip: don't order until they pass on hardware.** The `CFETOFF`/`DFETOFF` pins and the AFE's fuse output are still unused.
-> - Charging stays off (head): the backup overvoltage chip blows the pack fuse for good. The rules that keep a cell away from it are in the firmware library (`firmware/tests/charge_safety.rs`) and pass against a simulated chip only. They have to pass on a real pack first. The charge line also needs its pack-end fuse (0453004.MR, not in the loon yet).
+> - The firmware is a library; no program for the board exists. It sets and reads back cell overvoltage and undervoltage, overcurrent, short circuit, charge and discharge temperature and the host watchdog, and keeps the FETs off if a setting doesn't hold. **Overcurrent, undervoltage, discharge temperature and the short-circuit level have only been tested against a simulated chip: don't order until they pass on hardware.** The `CFETOFF`/`DFETOFF` pins and the AFE's fuse output are still unused.
+> - Charging stays off (head): the backup overvoltage chip blows the pack fuse for good. The rules that keep a cell away from it are in the firmware library (`firmware/tests/charge_safety.rs`) and pass against a simulated chip only. They have to pass on a real pack first. The charge line also needs its pack-end fuse (working choice Littelfuse 08853.15DR, not in the loon yet).
 > - The Gerber zip carries the shorts: all 322 front pads in its `F.Cu` match the board file. The placement is the same in `hart_bms_lv.loon`, so exporting again won't fix it.
 >
 > Lift this only when the placement and power copper, `F5` and the firmware's protection setup are fixed, the charging rules have passed on a real pack, the pack-end charge fuse is in, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
@@ -48,3 +48,15 @@ Note for `mini` 2S bring-up: on a 2S1P stack, tie `TAP_B2` to `TAP_B1` at `J2` (
 - **`SW1`, `SW2` (`B3U-1000P`):** LCSC `C231329` (79,030 in stock, $0.16).
 - **`F5` (`SFH-1212A`):** Dexerials/Sony Chemicals 12 A 3-terminal chemical fuse (7.4–13.8 V heater operating range covers both 2S `mini` and 3S `head`); hand-populate or consign to assembly house.
 - **`Q1`–`Q6` (`CSD17578Q5A`):** Active at TI/DigiKey (`296-48512-1-ND`); if assembling turnkey at JLCPCB without consignment, `AON6512` / `SIR880DP` in 5x6 DFN-8 are pin-compatible 30 V alternatives.
+
+## Polarity, supply-parts, copper and bridge checks
+
+Required before any order: [LOON.md](../../../LOON.md), "Before a board can be ordered", items 6 to 9. A blank or outdated row blocks the order. If the board changes, run them again.
+
+| Check | Board commit | Check's commit | Result | Read by |
+|---|---|---|---|---|
+| `shared/polarity-check` | – | – | **not run on this package** | – |
+| multisim `hart-check run=clamps` | – | – | **not run on this package** | – |
+| `shared/supply-parts` | – | – | **not run on this package** | – |
+| `shared/bridge-check` | – | – | **not run on this package** | – |
+| `shared/copper-check` | 8c8e645 | 05b1057 | No via or trace is laid by hand in the Loon. All 484 vias, 3286 traces of the board are in the fab files. Areas: the Loon's only one is on the board and filled. **10 more are only on the board**, among them `FET_MID`, `B_PROT` and `VBAT_OUT`. How well they're filled isn't checked | – |

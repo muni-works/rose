@@ -1,6 +1,7 @@
 //! Minimal `no_std` hardware abstraction traits for `hart-bms-lv`.
 //! Implemented by Embassy RP2350 peripherals on target and in-memory mocks in `cargo test`.
 
+use crate::hdq::HDQ_FRAME_BYTES;
 use crate::ui::LedBar;
 
 /// Bus error returned by I2C or flash transactions.
@@ -38,6 +39,8 @@ pub trait BoardIo {
     fn set_leds(&mut self, bar: LedBar);
     /// Drive `AFE_RST_SHUT` (`true` = assert high to trigger `BQ76952` shutdown/reset).
     fn set_afe_rst_shut(&mut self, asserted: bool);
-    /// Emit one encoded 24-byte telemetry frame onto `PACK_HDQ` (`head`) or update `J5` I2C shadow register (`mini`).
-    fn publish_telemetry(&mut self, frame: &[u8; 24]);
+    /// Emit one encoded telemetry frame onto `PACK_HDQ` (`head`) or update `J5` I2C shadow register (`mini`).
+    fn publish_telemetry(&mut self, frame: &[u8; HDQ_FRAME_BYTES]);
+    /// Next byte that arrived on `PACK_HDQ`, our own included, or `None`.
+    fn receive(&mut self) -> Option<u8>;
 }

@@ -9,6 +9,7 @@
    89.3
   ],
   "flags": [
+   "DO NOT MAKE, DXF included: design fault, bolts to 4x M4 on Ø52 in the RS02 back, which are the back cover screws, not mounting holes (2026-12-22); see ../README.md",
    "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md"
   ]
@@ -36,6 +37,7 @@
    82.5
   ],
   "flags": [
+   "DO NOT MAKE, DXF included: design fault, bolts to 4x M4 on Ø52 in the RS02 back, which are the back cover screws, not mounting holes (2026-12-22); see ../README.md",
    "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER"
   ]
  },
@@ -146,6 +148,7 @@
    50.0
   ],
   "flags": [
+   "DO NOT MAKE, DXF included: design fault, the EL05 back holes are 90° apart, two of the four here miss by 16° (2026-12-22); see ../README.md",
    "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "no B-rep STEP (vcad: cracked boolean) - cut from the DXF"
   ]
@@ -242,6 +245,7 @@
    127.0
   ],
   "flags": [
+   "Still wrong when freshly exported from vcad main 510680c3: 91 mm³ of extra metal (2026-12-22); see ../README.md",
    "SUPERSEDED 2026-12-22 by the folded frame (arm/lymb_mini_folded.loon): DO NOT ORDER",
    "DO NOT MAKE from the STEP: wrong geometry in export (vcad, 2026-12-22); cut from the DXF; see ../README.md",
    "no B-rep STEP (vcad: cracked boolean) - cut from the DXF"

@@ -1,5 +1,7 @@
 # rose mini v2 — Fastener, Sheet-Metal & Joint-Range Audit
 
+> **Do not make any metal part or buy motor screws from this file: the motor mounts are wrong.** RS02 and RS06 bolt circles, mounting side and RS06 length don't match the RobStride manuals. Details are at the top of the `*_mech.loon` files.
+
 > **Do not make the torso / chest shell (`cover-chest`): wrong geometry in export.** vcad exports it as an open mesh without an error. Don't slice, quote or order it until vcad is fixed and the re-export passes the checks at the top of `body/loon/mini/torso.loon`.
 
 Native parametric Loon build (`body/loon/mini/*.loon`, zero Python / zero STL intermediaries). K1-class **1,058.6 mm** humanoid (`7.12` heads tall w/ real `skul mini` height) sized around real **RobStride RS06 / RS02 / RS00** actuator envelopes, synced to **`skul mini`** (`head/desk/SKUL.md`) and **`lymb mini`** (`lymb_mini_folded.loon`).

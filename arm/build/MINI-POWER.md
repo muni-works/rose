@@ -1,0 +1,193 @@
+# Lymb mini: supply current and torque limits (2026-12-22)
+
+**Nothing here is measured. Every current is calculated, at ±30%.** The limits are accepted in principle by the coordinator; the final values wait for nerv's exact port limits.
+**The arm must not share a port with rose's waist motor** until the bench list below is done and the coordinator has agreed.
+
+## Current, one arm at 44 V, gripper included
+| | up to 0.3 s | 1 s | 10 s average |
+|---|---:|---:|---:|
+| Fast work with 0.35 kg, over and over: J1 swinging 90° in 1 s, the other big joints 90° in 0.4 s | 4.2 A | 2.1 A | 1.6 A |
+| Holding 0.35 kg still, worst pose | 1.8 A | 1.8 A | 1.8 A |
+| No limits, every motor stalled at its peak torque | 35 A | 35 A | not worked out |
+| No limits, every motor at peak torque and 7.6 rad/s | 53 A | up to 44 A | can't last |
+| With the limits below, every motor stalled | 6.1 A | 6.1 A | 6.1 A |
+| With the limits below, J1 at its 2.5 rad/s, every other joint at 7.6 rad/s | 12 A | 9.5 A | can't last |
+
+- The last four rows are upper bounds, for a software fault or a jammed arm. The 1 s figures for moving joints assume 4 rad/s on average (guess).
+- For an RS02 at J1 with 8.5 N·m and 2.5 rad/s. If the speed limit fails, the last row is 13.2 A and 9.8 A. The earlier figures, with 10 N·m and no speed limit, were 6.5, 14 and 10.4 A.
+- Kt and peak torque are RobStride's. Winding resistance is from `../thermal_v10.py`, ×1.3 for hot windings. Gears and driver at 85% and 14 W for idle electronics are guesses. Same method as rose's `body/power/POWER.md`.
+
+## Proposed torque limits
+| joint | motor | peak | **limit, each** | needed to hold 0.35 kg level |
+|---|---|---:|---:|---:|
+| J1 | RS02 | 17 N·m | **8.5** (was 10) | 6.3 |
+| J1, if RS03 | RS03 | 20, our own cap | **14** | 6.3 |
+| J2, two motors | RS02 | 17 | **6** | 3.2 |
+| J3 | RS02 | 17 | **6** | 2.8 |
+| J4 | RS00 | 14 | **6** | 2.8 |
+| J7, gripper | EL05 | 6 | **2.5** | not worked out |
+
+**J1's 8.5 N·m goes with its 2.5 rad/s speed limit** (coordinator, 2026-12-22). **Calculated, to be confirmed on the bench.** Reasons, stopping distance and what to do when it isn't enough: [DRIVEN.md](../study/mini-j1-stop/DRIVEN.md).
+
+**Cost:** nothing at the 0.35 kg payload. The quickest lifts take about 1.4 to 2.2 times as long, a quarter turn of J1 about 0.7 s at best, and grip drops from 240 to about 100 N.
+
+## The rule: set and read back before every enable
+Same as the CAN timeout ([MOTOR-TIMEOUT.md](MOTOR-TIMEOUT.md)), and at the same moment, before anything is enabled:
+1. Write `limit_torque`, index `0x700B`, a 4-byte float in N·m, with a type 18 frame. 10 N·m is `0B 70 00 00 00 00 20 41`.
+2. Read it back with a type 17 frame. It must report success and exactly the value written.
+3. **If any motor is silent or reads back anything else, enable none of them.**
+
+Do this at every start, whatever the bench says about power-off.
+- The manuals say a type 18 write is lost at power-off (RS02 p. 45, RS00 p. 42, EL05 p. 44).
+- **Don't save it with type 22, and leave the host tool's own `limit_torque`, `0x2007`, alone.** RobStride asks users not to change the torque limit there (RS02 p. 21).
+- The RS02 manual gives the range of `0x700B` as 0 to 14 N·m (p. 49), although the motor peaks at 17. Our limits are well inside it. The RS03's range is 0 to 60 N·m (its manual, p. 49).
+
+### Extra rules with an RS03 at J1 (coordinator, 2026-12-22)
+**The motor can reach 60 N·m and the arm bends at about 42, so a wrong or lost limit can damage the arm.** An RS02 peaks at 17 and can't do that by pushing.
+- **Check the limit while running too:** the controller reads `0x700B` back every 0.1 s, not only before every enable. For 7 motors that takes about 2 % of the bus time. **An arm's bus is already nearly full at 500 Hz,** so rose and nerv have to confirm the room.
+- **If it reads wrong:** stop moving, write it again and read it back. If it's still wrong, lower the arm slowly and turn it off.
+- **If a motor is silent,** it can't be lowered: stop the other joints and report it. The CAN timeout and nerv's port are the last step.
+- **The controller caps J1's torque at 14 N·m itself.** That only works if it also works out the torque itself:
+  - Our only driver (`measure/robstride.py`) uses operation control. The motor makes the torque: Kp × position error + Kd × speed error + the torque we send (RS03 manual, 4.3.1). With a normal Kp, a cap on the command does nothing if something pushes the arm away. **Then only `0x700B` limits it.**
+  - So J1 needs Kp = 0, a small Kd, and the whole torque sent as the last term, capped at 14.
+  - `limit_cur` (`0x7018`) is listed for the position and speed modes only, so don't count on it here.
+- **Even then, one fault inside the motor can reach 42 N·m:** wrong current sensing or a firmware fault gets past both limits. **So an RS03 needs the slipping clutch (coordinator's rule: no single fault may reach 42).** An RS02 doesn't: it peaks at 17.
+- **14 N·m is for short times only.** RobStride rates the motor at 13 stalled. Holding stays at 8.5.
+- The clutch is described in [the J1 stop study](../study/mini-j1-stop/COMPARE.md#j1-pushing-into-its-stop). Not drawn.
+- None of this is written yet.
+
+### Not solved, with either motor
+**A controller fault that drives J1 into its end stop can bend the arm, even inside the torque limits.** The stop is sized for a fall, about 9 J. An RS02 at its 10 N·m limit can bring up to about 50 J over the full swing.
+- **Proposed: limit J1 to 2.5 rad/s inside the motor,** by running it in CSP position mode. Rose accepts it (2026-12-22); it still needs a bench test. A separate check in nerv is the fallback. [Numbers and the other options](../study/mini-j1-stop/DRIVEN.md).
+
+### Average current
+**The controller also watches the 10 s average current.** It lowers the torque limits before the port would open, because an arm jammed at these limits can still draw too much together with the waist. Reducing torque can let the arm sag, so it should first stop moving and go to a pose that needs little torque.
+
+**Not written yet:** neither `measure/robstride.py` nor any controller sets these limits or watches the average.
+
+## Holding limits and the low-torque pose
+For the controller, when the current has to come down or the arm is jammed (coordinator, 2026-12-22):
+1. **Stop moving first,** and hold position.
+2. **Lower the limits to the ones below only if the current stays too high.** Nobody has measured whether a loaded motor's torque drops out for a moment when its limit changes. If it does, this drops the arm (bench list, item 3).
+3. Then move slowly to the pose. If the arm doesn't move, hold and report.
+
+**If the bench shows a dropout,** don't change limits under load. Use another way to bring the current down, for example a lower position gain or a different target position. Neither is tested, and a lower gain lets the arm sag.
+
+**Calculated, not measured.**
+
+| joint | needed for 0.35 kg, worst pose | **holding limit, each motor** | low-torque pose |
+|---|---:|---:|---:|
+| J1 | 6.3 N·m | **8.5** | 0° |
+| J2, two motors | 3.2 | **4.5** | **−20°** |
+| J3 | 2.8 | **4** | 0° |
+| J4 | 2.8 | **4** | 0° |
+| J7 | about 0.2 (guess) | **1** | as it is |
+| gripper | about 0.2 | **0.6** | keep holding |
+
+- **Margin:** 1.3 × the load plus 0.3 N·m, for Kt tolerance and friction. Both are guesses. J7's and the gripper's limits are simply set well above their need.
+- **These hold the arm. They aren't enough for fast moves,** and nobody has shown that they are enough to lift from the worst pose.
+- **Current with every motor stalled at them:** about 3.1 A, or 2.2 A with an RS03 at J1.
+- **Angles:** all zeros is the arm straight, at right angles to J1's axis. J1 0° is hanging and + is forward. **J2 negative is away from the body, on both arms.** Check every sign on the real robot first.
+
+**The pose** is the arm hanging straight, 10° outward from vertical, because rose's mini shoulder is drawn tilted down by 10°. It takes about 0.6 N·m at each J2 motor and 0.5 at J4.
+- **Clearance:** about 40 mm to rose's drawn body with the legs straight down, using a 100 to 110 mm thick round envelope for the arm and gripper. That model's chest is about to change, so check it again.
+- **Legs:** a leg rolled 15° outward still clears by about 22 mm. **At about 20° it touches.** Limit the hip roll, or move the arm further out.
+- **In rose's planned deep squat** (hips 98°, knees 123°, trunk leaning 19° forward) **use J2 = −45° instead, before a planned squat starts.** For a sit that starts at once, see below. At −20° the empty gripper ends about 46 mm above the floor and an object sticking out 50 mm just touches it. At −45° it's about 111 and 73 mm. Each J2 motor then needs about 2 N·m, within its holding limit.
+- **If the arm loses power in the squat, it may touch the floor.** Rose is redoing the simulations of this. Nothing may rely on a gap there.
+- **If the new shoulder isn't tilted,** the same angles put the arm 20° out. It still clears by about 44 mm, and each J2 motor needs about 1.1 N·m.
+- **Don't use J2 = 0°.** With the tilted shoulder it swings the hand into the hip.
+- **The way there isn't checked.** Move J2 outward first, then lower J1, then straighten J3 and J4. An arm bent across the chest can still hit the body.
+
+## When the robot sits down at once
+**The rule (coordinator, 2026-12-22; J1 added for rose's new sit path):**
+1. Starting together with the legs, on both arms, also when the robot sits without its head:
+   - **J1 swings down to 0°, in 1 s.** Arms held forward tip the robot forward.
+   - **J2 moves out to −45° and the elbow (J4) straightens to 0°, in 0.6 s** at the normal torque limits, or in 1 s if the limits have been lowered to the holding limits.
+   - J3 stays where it is.
+2. The legs never wait for the arm.
+3. If the arm can't move, the robot sits anyway. The arm may then hit the floor or a thigh.
+
+**Calculated, not measured.** Rose's 2.8 s sit path (hips 98°, knees 123°, ankles 44° at the end) and the current mini body with its chest made 30 mm deeper, once all at the front and once half front, half back. 780 arm poses: J1 −20 to 90°, J2 −40 to +10°, elbow straight or bent 30, 60 or 90° in four directions. About 170 were left out because the arm is already within 10 mm of something at the start. Of the other 606 to 611, the worse of the two chests:
+
+| what the arm does | within 10 mm or touching, empty | same, with an object sticking out 50 mm |
+|---|---:|---:|
+| never moves | 68 | 105 |
+| **the rule, 0.6 s, starting with the legs** | **4** | **4** |
+| the rule, 0.6 s, everything 0.5 s late | 4 | 9 |
+| the rule with J2 and J4 in 1 s | 11 | 19 |
+| the rule with J2 and J4 in 1 s, everything 0.5 s late | 17 | 29 |
+| J2 and J4 in 1 s, J1 starting 0.5 s after them | 3 | 6 |
+
+- **If the limits have been lowered, start J1 0.5 s after J2 and J4 (proposed).** Otherwise J1 swings the forearm into the thigh before J2 has moved it out of the way. Rose has to check that the robot still doesn't tip.
+  - **Don't use the delay for now.** See the next point.
+- **Never stand or walk with the arms straight forward and a load in the hands, unless the robot hangs in its support (rose's simulation, 2026-12-22).** It isn't safe for the sudden sit: with 0.35 kg in each hand the robot fell backward in 5 of 24 runs at normal limits, and in 22 of 35 with J1 0.5 s late and lowered limits. Rose is still checking whether the pose or the delay causes it. Use the carry pose instead (see "Heat").
+- **Elbow bent straight forward or outward:** always cleared, if the arm moves.
+- **Torque, rough estimate with 0.35 kg:** 1 s needs up to 3.8 N·m at each J2 motor and 3.4 at J4, inside the holding limits. 0.6 s needs up to 5 and 4.5, so it only works at the normal limits.
+
+### Keep clear: the arm is a hazard during this move
+**Nobody within 1.5 m of the robot's feet, in any direction, while its motors are enabled.** The circle moves with the robot. It starts without warning, and the move is over in about the time it takes to react.
+
+| calculated, worst scanned pose | J2 and J4 in 0.6 s | in 1 s |
+|---|---:|---:|
+| fastest gripper tip | 2.7 m/s | 2.0 m/s |
+| fastest end of a held object | 3.0 m/s | 2.3 m/s |
+| reach from the middle of the feet, with an object | 0.77 m | 0.77 m |
+| where an object lands if the gripper lets go mid-move | up to 1.0 m | up to 0.85 m |
+
+- **Sideways is worst:** the hand reaches up to 0.69 m out to each side, and up to 0.64 m in front.
+- **A falling robot reaches further:** about 1.3 m with an arm straight up, from the shoulder height plus the arm. That and the flying object set the 1.5 m; the rest is margin, and a guess.
+- **Not counted:** an object that bounces or rolls, a robot that slides or steps while falling, objects longer than 50 mm past the gripper.
+
+**Poses to avoid while walking and before a planned sit:** hand low and elbow bent toward the middle of the body. That's all three together:
+- J1 below 45°
+- elbow bent 30° or more
+- forearm pointing inward (J3 near 0°, J4 positive), or forward and inward (J3 near −45° on the left arm or +45° on the right, J4 positive)
+
+Also avoid a straight arm with J1 near 20° and J2 at 0° or further in. All the other scanned poses cleared by 10 mm or more under the rule at 0.6 s, even 0.5 s late. **With J2 and J4 in 1 s, raise the J1 limit to 60°, or to 70° if the arm may also start late.**
+
+**Not checked:** elbows bent more than 90°, the arms against each other, an arm holding on to something, a fall or tipping trunk, sag under load, the head, the new chest as it will really be drawn. Rose has no list of usual working poses yet, so this is a scan, not the real ones.
+
+## Heat: how long J1 can hold the arm out
+**An RS02 at J1 can't hold the arm straight out with 0.35 kg (6.3 N·m) for long.** RobStride rates it at 6 N·m stalled, on a 260 × 280 mm plate in 25 °C air. Rose first expected J1's mount to reach about 85 °C with both arms out for long (±50 %).
+**Newer rough figures from rose,** with a fan, a 35 °C room and 0.35 kg in each hand: about **92 °C with RS02s and 57 °C with RS03s**.
+
+Scaled from RobStride's stall table (manual 260713, p. 10). **Rough, not measured:**
+
+| RS02 at J1 | empty arm, 4.7 N·m | with 0.35 kg, 6.3 N·m | jammed at the 8.5 N·m limit |
+|---|---:|---:|---:|
+| heat in the motor | 16 W | 29 W | 52 W |
+| windings above the mount, after long | 58 °C | 104 °C | 190 °C |
+| from 60 °C, until the windings reach 120 °C | about at the limit, no cut-off | 3 min | 30 s |
+| from 85 °C, until 120 °C | 3 min | 30 s | under 10 s |
+| from 85 °C, until RobStride's 145 °C cut-off | about at the limit, no margin | 3 min | 30 s |
+
+- **120 °C is our limit.** The windings are class B, 130 °C. RobStride's motor cuts out at a calculated 145 °C. **It then goes limp and the arm falls.**
+- **These times are optimistic for us:** RobStride's plate is far heavier than our rails, which warm up in minutes.
+- **The rule with an RS02 at J1, until it's measured (coordinator, 2026-12-22):**
+  - **Only while the robot hangs in its support or the arm is on the bench,** because of the sudden sit.
+  - Straight out with 0.35 kg for **at most 1 minute** at a time, and only starting with the mount below 60 °C. Keep the mount below 60 °C if an empty arm has to stay out.
+  - **The controller lowers the arm by itself, in time,** and keeps it down until the mount is cool again. It doesn't wait for a person.
+  - **It must never run into RobStride's cut-off,** because then the arm drops.
+  - Not written yet: no controller does this.
+- **Carry things with the elbow bent:** upper arm hanging and forearm level needs only 2.8 N·m at J1, about 6 W instead of 29. [Numbers, and why not a balance spring](../study/mini-j1-balance/README.md).
+- **Default carry pose (coordinator, 2026-12-22):** J1 0 to +20°, J2 −10 to −30°, forearm level or up to 45° up or down.
+  - **Point the forearm straight forward, outward, or at most 15° inward.**
+  - Scanned with rose's 2.8 s sit path, both new chests, an object sticking out 50 mm. In the allowed range the arm keeps at least 22 mm from the body, thighs and floor. That also holds with everything 0.5 s late, at lowered limits, and with J1 late or slow.
+  - From 30° inward some poses start within 10 mm of the body. From 45° inward some hit it during the sit. So those are not allowed.
+  - **The arm must move in the sit.** If it stays put with the forearm pointing down, it hits a thigh or the floor.
+  - Not checked: whether the robot tips, the two arms against each other, and the chest as it will really be drawn.
+- **A jammed arm must not keep pushing.** "Hold" means setting the target to where the arm is now, so the motor only carries the weight.
+- **RobStride's own range ends at 50 °C ambient,** so an 85 °C mount is outside what they test.
+- **An RS03 solves this:** RobStride rates it at 13 N·m stalled, on a 215 × 220 mm plate in 25 °C air. At 6.3 N·m it makes about 6 W, and its windings sit only about 20 °C above the mount. It also puts about a fifth of the heat into the chest.
+
+## Bench list
+Do all of these before the arm and the waist ever share a port:
+1. **Limits after power-off:** write `0x700B`, cut the power, restore it, read it back. Each motor type.
+2. **Do the limits hold** in every control mode we use? One motor against a load, commanded past its limit.
+3. **Change the limit while the motor is enabled and loaded.** Does the torque jump or drop out? The manuals don't say. **Until this is measured, lower limits on a loaded arm only as a last step** (see the holding limits above).
+4. **Supply current of one motor** at a few known torques, holding and moving, cold and warm. This replaces the guesses above.
+5. **Supply current of the whole arm** in fast work, in a stall, and jammed against something solid. Log peak, 1 s and 10 s.
+6. **J1 holding 6.3 N·m** on a rail-sized plate, starting at 25 and at 60 °C. Log the motor's temperature until 100 °C, then stop. This replaces the table above.
+
+## If the arm loses power while holding 0.35 kg
+This applies on any port: how far, how fast and what it can hit is in [MOTOR-TIMEOUT.md](MOTOR-TIMEOUT.md#what-the-arm-does-when-it-fires).
