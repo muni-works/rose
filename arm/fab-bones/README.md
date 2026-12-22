@@ -29,9 +29,11 @@
 > - `lymb-mini/j4-out-knuckle`, `lymb-mini/j6-body-knuckle`: **DO NOT MAKE, and don't use any STL or STEP already exported from them.** Wall surfaces are missing where the cross-holes go through the tube walls (z about 115 and 145), so the mesh has gaps around the holes. It was the same in all 8 of vcad's exports. vcad prints "returning face unsplit" and still writes the file.
 > - `lymb-mini/elbow-bone`: the export didn't finish in 110 s, so it's unchecked.
 
-> **DO NOT MAKE `lymb-pro/shoulder-bone`, from any file (2026-12-22).** Besides its motor holes (above), it has two more faults:
-> - **Design:** the four Ø4.5 screw holes in the round plate at x 105 to 108.2 sit 26.0 mm from the centre, and the tube behind the plate has its wall from 22.2 to 27.9 mm. The tube covers about three quarters of each hole. The `.loon` has to change.
+> **DO NOT MAKE `lymb-pro/shoulder-bone`, from any file (2026-12-22).** Besides its motor holes (above), it has four more faults:
+> - **Design:** the four Ø4.5 screw holes in the round plate at x 105 to 108.2 sit 26.0 mm from the centre, and the tube behind the plate has its wall from 22.2 to 27.9 mm. The tube covers about three quarters of each hole. The `.loon` has to change; it's on the list in [../REDESIGN.md](../REDESIGN.md).
 > - **Export (vcad main 96ad2432b):** leftover layers of faces lie on each other on the back of that plate (x = 105), outside the tube. There should be one face there. The mesh is closed, so the usual checks don't show it. vcad is looking for the cause.
+> - **Export, same build:** one of those four screw holes is filled solid, near y 18.4, z 113.6. The other three are open. Measured by vcad, and confirmed with a separate check against the `.loon`.
+> - **Export, same build:** dents of up to 0.36 mm near x 68.7.
 
 > **WRONG in every export, measured by vcad (main 96ad2432b, 8 runs each, 2026-12-22):**
 >

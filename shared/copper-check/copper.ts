@@ -1,9 +1,9 @@
-// Checks that every via and trace laid by hand in the Loon is in the final board file, and that the fab files hold the
-// board's vias and traces. `vcad route` and `vcad fab-prep` can delete hand-laid copper, and KiCad's DRC doesn't notice
+// Checks that every via, trace and copper area laid by hand in the Loon is in the final board file, and that the fab files
+// hold the board's vias and traces. `vcad route` and `vcad fab-prep` can delete hand-laid copper, and KiCad's DRC doesn't notice
 // while the net stays connected.
 //
 //   vcad export board.loon board.vcad --no-cache
-//   node shared/copper-check/copper.ts board.vcad board.kicad_pcb [--fab DIR] [--json]
+//   node shared/copper-check/copper.ts board.vcad board.kicad_pcb [--fab DIR] [--signal NET]... [--finished] [--json]
 //
 // Exit 0: all there. 1: something is missing, shortened or changed. 64: nothing could be compared.
 import { readFileSync, readdirSync } from "node:fs";
@@ -13,10 +13,11 @@ import { pathToFileURL } from "node:url";
 export type Point = { x: number; y: number };
 export type Via = { position: Point; diameter: number; drill: number; startLayer: string; endLayer: string; net: string };
 export type Trace = { start: Point; end: Point; width: number; layer: string; net: string };
-export type Copper = { vias: Via[]; traces: Trace[]; parts: Map<string, Point>; layers: string[]; arcs: number };
-/** changed: in the right place with another size, layer or net. shortened: only part of the trace is left. */
-export type Status = "missing" | "shortened" | "changed" | "kept";
-export type Row = { kind: "via" | "trace"; net: string; at: string; status: Status; why: string };
+export type Zone = { outline: Point[]; layer: string; net: string; priority?: number };
+export type Copper = { vias: Via[]; traces: Trace[]; zones: (Zone & { filled: boolean })[]; parts: Map<string, Point>; layers: string[]; arcs: number };
+/** changed: in the right place with another size, layer, net or outline. shortened: only part of the trace is left. unfilled: the area is right but has no copper in it. */
+export type Status = "missing" | "shortened" | "changed" | "unfilled" | "kept";
+export type Row = { kind: "via" | "trace" | "area"; net: string; at: string; status: Status; why: string };
 export type Hole = Point & { size: number };
 export type Stroke = { layer: string; width: number; start: Point; end: Point };
 
@@ -60,6 +61,13 @@ export const readBoard = (text: string): Copper => {
       return { position: point(v, "at"), diameter: +args(v, "size")[0], drill: +args(v, "drill")[0], startLayer, endLayer, net: net(v) };
     }),
     traces: lists(pcb, "segment").map((s) => ({ start: point(s, "start"), end: point(s, "end"), width: +args(s, "width")[0], layer: plain(args(s, "layer")[0]), net: net(s) })),
+    // Zones inside footprints and keepouts aren't copper areas of the Loon.
+    zones: lists(pcb, "zone").filter((z) => !lists(z, "keepout").length).flatMap((z) => {
+      const outline = lists(lists(lists(z, "polygon")[0] ?? [], "pts")[0] ?? [], "xy").map((p) => ({ x: +p[1], y: +p[2] }));
+      const on = [...args(z, "layer"), ...args(z, "layers")].flatMap((l) => (l === "F&B.Cu" ? ["F.Cu", "B.Cu"] : l === "*.Cu" ? copper.map((c) => c[1]) : [l]));
+      const fills = lists(z, "filled_polygon");
+      return on.map((l) => ({ outline, layer: plain(l), net: args(z, "net_name")[0] ?? net(z), priority: +(args(z, "priority")[0] ?? 0), filled: fills.some((f) => args(f, "layer")[0] === l) }));
+    }),
     parts: new Map(lists(pcb, "footprint").map((f) => [ref(f), point(f, "at")])),
     layers: ["FCu", ...inner.map(plain), "BCu"],
     arcs: lists(pcb, "arc").length,
@@ -114,10 +122,43 @@ const judgeTrace = (t: Trace, board: Copper): [Status, string] => {
   return ["missing", "no trace there"];
 };
 
+/** The same corners in the same order, whichever comes first and whichever way round. */
+export const sameOutline = (a: Point[], b: Point[]) =>
+  a.length === b.length && [b, [...b].reverse()].some((c) => c.some((_, k) => a.every((p, i) => gap(p, c[(i + k) % c.length]) <= PLACE)));
+const box = (o: Point[]) => {
+  const [x, y] = [o.map((p) => p.x), o.map((p) => p.y)];
+  return { x0: Math.min(...x), y0: Math.min(...y), x1: Math.max(...x), y1: Math.max(...y) };
+};
+const extent = (o: Point[]) => (({ x0, y0, x1, y1 }) => `${show({ x: x0, y: y0 })} to ${show({ x: x1, y: y1 })}`)(box(o));
+const overlap = (a: Point[], b: Point[]) => (([p, q]) => p.x0 < q.x1 && q.x0 < p.x1 && p.y0 < q.y1 && q.y0 < p.y1)([box(a), box(b)]);
+
+const judgeZone = (z: Zone, board: Copper): [Status, string] => {
+  const layer = board.zones.filter((b) => b.layer === z.layer);
+  const here = layer.filter((b) => sameOutline(z.outline, b.outline));
+  const wrong = (b: Copper["zones"][number]) => [
+    ...(b.net === z.net ? [] : [`net ${b.net || "none"}`]),
+    ...((b.priority ?? 0) === (z.priority ?? 0) ? [] : [`priority ${b.priority ?? 0} instead of ${z.priority ?? 0}`]),
+  ];
+  if (here.length) {
+    const best = here.map((b) => ({ b, why: wrong(b) })).sort((p, q) => p.why.length - q.why.length)[0];
+    if (best.why.length) return ["changed", best.why.join(", ")];
+    return best.b.filled ? ["kept", ""] : ["unfilled", "right outline, but no copper in it"];
+  }
+  const near = layer.filter((b) => b.net === z.net && overlap(z.outline, b.outline));
+  return near.length ? ["changed", `another outline: ${near.map((b) => extent(b.outline)).join("; ")}`] : ["missing", "no area there"];
+};
+
+/** The board's areas that aren't in the Loon. One that stands in for a changed area of the Loon is reported there. */
+export const onlyOnBoard = (loon: Zone[], board: Copper) => {
+  const alike = (a: Zone, b: Zone) => a.layer === b.layer && a.net === b.net;
+  const lost = loon.filter((z) => !board.zones.some((b) => alike(z, b) && sameOutline(z.outline, b.outline)));
+  return board.zones.filter((b) => !loon.some((z) => z.layer === b.layer && sameOutline(z.outline, b.outline)) && !lost.some((z) => alike(z, b) && overlap(z.outline, b.outline)));
+};
+
 /** The same via or trace written twice in the Loon counts once. */
 const once = <T,>(items: T[], key: (t: T) => string) => [...new Map(items.map((i) => [key(i), i])).values()];
 
-export const check = (loon: { vias: Via[]; traces: Trace[] }, board: Copper): Row[] => [
+export const check = (loon: { vias: Via[]; traces: Trace[]; zones?: Zone[] }, board: Copper): Row[] => [
   ...once(loon.vias, (v) => `${show(v.position)} ${v.net} ${v.diameter} ${v.drill} ${v.startLayer} ${v.endLayer}`).map((v): Row => {
     const [status, why] = judgeVia(v, board);
     return { kind: "via", net: v.net, at: show(v.position), status, why };
@@ -125,6 +166,10 @@ export const check = (loon: { vias: Via[]; traces: Trace[] }, board: Copper): Ro
   ...once(loon.traces, (t) => `${[show(t.start), show(t.end)].sort()} ${t.net} ${t.width} ${t.layer}`).map((t): Row => {
     const [status, why] = judgeTrace(t, board);
     return { kind: "trace", net: t.net, at: `${show(t.start)} to ${show(t.end)} ${t.layer}`, status, why };
+  }),
+  ...once(loon.zones ?? [], (z) => `${z.outline.map(show)} ${z.net} ${z.layer} ${z.priority}`).map((z): Row => {
+    const [status, why] = judgeZone(z, board);
+    return { kind: "area", net: z.net, at: `${extent(z.outline)} ${z.layer}`, status, why };
   }),
 ];
 
@@ -185,9 +230,13 @@ export const checkFab = (board: Copper, holes: Hole[], strokes: Stroke[]) => ({
 
 const main = (argv: string[]) => {
   const fab = argv.find((_, i) => argv[i - 1] === "--fab");
-  const [loonFile, boardFile] = argv.filter((a, i) => !a.startsWith("--") && argv[i - 1] !== "--fab");
-  if (!loonFile || !boardFile) {
-    console.error("usage: node copper.ts board.vcad board.kicad_pcb [--fab DIR] [--json]");
+  const signal = argv.filter((_, i) => argv[i - 1] === "--signal");
+  const finished = argv.includes("--finished");
+  const [loonFile, boardFile] = argv.filter((a, i) => !a.startsWith("--") && !["--fab", "--signal"].includes(argv[i - 1]));
+  const unknown = argv.filter((a, i) => a.startsWith("--") && !["--fab", "--signal", "--finished", "--json"].includes(a) || (["--fab", "--signal"].includes(a) && (argv[i + 1] ?? "--").startsWith("--")));
+  if (!loonFile || !boardFile || unknown.length) {
+    if (unknown.length) console.error(`${unknown.join(", ")}: no such option, or nothing after it`);
+    console.error("usage: node copper.ts board.vcad board.kicad_pcb [--fab DIR] [--signal NET]... [--finished] [--json]");
     return 64;
   }
   const loon = JSON.parse(readFileSync(loonFile, "utf8")).pcb;
@@ -196,7 +245,7 @@ const main = (argv: string[]) => {
     console.error("one of the files has no parts in it, so nothing was compared");
     return 64;
   }
-  const hand = { vias: loon.vias.filter((v: { source: string }) => v.source === "manual"), traces: loon.traces.filter((t: { source: string }) => t.source === "manual") };
+  const hand = { vias: loon.vias.filter((v: { source: string }) => v.source === "manual"), traces: loon.traces.filter((t: { source: string }) => t.source === "manual"), zones: loon.zones ?? [] };
   const rows = check(hand, board);
   const moved = loon.footprints.filter((f: { ref: string; position: Point }) => !board.parts.has(f.ref) || gap(board.parts.get(f.ref)!, f.position) > PLACE).map((f: { ref: string }) => f.ref);
   const files = fab ? readdirSync(fab, { recursive: true }).map((f) => join(fab, String(f))) : [];
@@ -209,27 +258,31 @@ const main = (argv: string[]) => {
   const holes = drills.flatMap(readDrill);
   const from = origin(board.vias, holes);
   const lost = fab ? checkFab(board, holes.map((h) => ({ ...h, ...shift(h, from) })), layers.map((s) => ({ ...s, start: shift(s.start, from), end: shift(s.end, from) }))) : undefined;
+  const extra = onlyOnBoard(hand.zones, board);
+  const power = finished ? [] : extra.filter((z) => !signal.includes(z.net));
   const bad = rows.filter((r) => r.status !== "kept");
-  if (argv.includes("--json")) console.log(JSON.stringify({ rows, moved, lost }, null, 1));
+  if (argv.includes("--json")) console.log(JSON.stringify({ rows, moved, extra, power, lost }, null, 1));
   else {
     for (const r of bad) console.log(`${r.status.toUpperCase().padEnd(10)}${r.kind.padEnd(6)}${r.net.padEnd(16)} ${r.at}  ${r.why}`);
-    console.log("\nnet              vias kept   traces kept");
+    console.log("\nnet              vias kept   traces kept   areas kept");
     for (const net of [...new Set(rows.map((r) => r.net))].sort()) {
       const count = (kind: string) => {
         const of = rows.filter((r) => r.net === net && r.kind === kind);
         return of.length ? `${of.filter((r) => r.status === "kept").length} of ${of.length}` : "-";
       };
-      console.log(`${(net || "(no net)").padEnd(16)} ${count("via").padEnd(11)} ${count("trace")}`);
+      console.log(`${(net || "(no net)").padEnd(16)} ${count("via").padEnd(11)} ${count("trace").padEnd(13)} ${count("area")}`);
     }
-    for (const kind of ["via", "trace"]) {
+    for (const kind of ["via", "trace", "area"]) {
       const of = (s: Status) => rows.filter((r) => r.kind === kind && r.status === s).length;
-      console.log(`${kind}s laid by hand: ${rows.filter((r) => r.kind === kind).length}. kept ${of("kept")}, changed ${of("changed")}, shortened ${of("shortened")}, missing ${of("missing")}`);
+      console.log(`${kind}s laid by hand: ${rows.filter((r) => r.kind === kind).length}. kept ${of("kept")}, changed ${of("changed")}, shortened ${of("shortened")}, missing ${of("missing")}${kind === "area" ? `, not filled ${of("unfilled")}` : ""}`);
     }
+    for (const z of power) console.log(`ONLY ON THE BOARD  ${z.net.padEnd(16)} ${extent(z.outline)} ${z.layer}`);
+    if (extra.length) console.log(`Areas only on the board, not in the Loon: ${extra.length}, on ${[...new Set(extra.map((z) => z.net))].sort().join(", ")}. ${power.length ? `${power.length} fail: draw them in the Loon` : `Listed only (${finished ? "--finished" : "all given with --signal"})`}`);
     console.log(`Parts of the Loon that are elsewhere on the board or not on it: ${moved.length} of ${loon.footprints.length}${moved.length ? ". The board wasn't made from this Loon" : ""}`);
     if (lost) console.log(`Fab files: ${lost.vias.length} of the board's ${board.vias.length} vias missing, ${lost.traces.length} of its ${board.traces.length} traces missing (their origin is ${show(from)} on the board)`);
-    console.log(`Not covered: copper areas (${loon.zones?.length ?? 0} in the Loon), ${board.arcs} curved traces${fab ? "" : ", the fab files (no --fab)"}`);
+    console.log(`Not covered: how much of each area is really filled, areas in the fab files, keepouts (${loon.keepouts?.length ?? 0} in the Loon), ${board.arcs} curved traces${fab ? "" : ", the fab files (no --fab)"}`);
   }
-  return bad.length || lost?.vias.length || lost?.traces.length ? 1 : 0;
+  return bad.length || power.length || lost?.vias.length || lost?.traces.length ? 1 : 0;
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = main(process.argv.slice(2));

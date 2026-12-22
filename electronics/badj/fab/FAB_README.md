@@ -233,7 +233,7 @@ Required before any order: [LOON.md](../../../LOON.md), "Before a board can be o
 | multisim `hart-check run=clamps` | 8c8e645 | da26f0a (`claude/multisim-boards`) | 0 wrong, 3 not decided by the program: `D1`, `D2`, `D3`. All three read by hand and right | loon-sot: same circuit as SSD1680 rev 0.14, figure 13-1. `D3` runs from the pump capacitor to ground there too |
 | `shared/supply-parts` | 8c8e645 | 8318880 | **Not finished:** 0 wrong, 3 ok (`U2`, `U5`, `U6`), **1 not checked: `U1`** (STM32G031). ST's sheet hasn't been read | – |
 | `shared/bridge-check` | – | – | Doesn't apply: the board has no pack voltage | – |
-| `shared/copper-check` | 8c8e645 | 05b1057 | No copper is laid by hand in the Loon. All 98 vias, 391 traces of the board are in the fab files. Copper areas not checked | – |
+| `shared/copper-check` | 8c8e645 | 05b1057 | No copper is laid by hand in the Loon. All 98 vias, 391 traces of the board are in the fab files. No copper areas | – |
 
 **The panel's own circuit** (`J3`, chip SSD1680 on the panel), read by hand against its sheet, rev 0.14, figure 13-1 and table 13-1 (loon-sot, 2026-12-22). All 24 contacts and every part match, except:
 

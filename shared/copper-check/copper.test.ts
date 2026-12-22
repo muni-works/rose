@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { check, checkFab, origin, readBoard, readDrill, readGerber, type Trace, type Via } from "./copper.ts";
+import { check, checkFab, onlyOnBoard, origin, readBoard, readDrill, readGerber, type Trace, type Via, type Zone } from "./copper.ts";
 
 const board = (items: string) => readBoard(`(kicad_pcb (layers (0 "F.Cu" signal) (4 "In1.Cu" signal) (2 "B.Cu" signal)) (net 0 "") (net 1 "GND") (net 2 "VBUS (48V)")
   (footprint "R" (layer "F.Cu") (at 5 5 90) (property "Reference" "R1" (at 0 0))) ${items})`);
@@ -58,4 +58,39 @@ test("fab files: the layer comes from the header, or else from the name", () => 
 test("fab files: another origin is found from the vias", () => {
   const holes = readDrill(DRILL).map((h) => ({ ...h, x: h.x + 10, y: h.y - 20 }));
   assert.deepEqual(origin([via(1), via(3)], holes), { x: 10, y: -20 });
+});
+
+const SQUARE = [[0, 0], [10, 0], [10, 5], [0, 5]];
+const area = (more: Partial<Zone> = {}): Zone => ({ outline: SQUARE.map(([x, y]) => ({ x, y })), layer: "FCu", net: "GND", ...more });
+const ZONE = ({ points = SQUARE, layer = '(layer "F.Cu")', net = '(net 1) (net_name "GND")', extra = "", fill = "F.Cu" } = {}) =>
+  `(zone ${net} ${layer} ${extra} (polygon (pts ${points.map(([x, y]) => `(xy ${x} ${y})`).join(" ")})) ${fill && `(filled_polygon (layer "${fill}") (pts (xy 0 0) (xy 1 0) (xy 1 1)))`})`;
+const areas = (zones: Zone[], items: string) => check({ vias: [], traces: [], zones }, board(items)).map((r) => `${r.status} ${r.why}`.trim());
+
+test("an area is kept with its corners in any order round the outline", () => {
+  assert.deepEqual(areas([area()], ZONE()), ["kept"]);
+  assert.deepEqual(areas([area()], ZONE({ points: [[10, 5], [10, 0], [0, 0], [0, 5]] })), ["kept"]);
+  assert.deepEqual(areas([area()], ZONE({ net: '(net "GND")' })), ["kept"]);
+  assert.deepEqual(areas([area(), area({ layer: "BCu" })], ZONE({ layer: '(layers "F.Cu" "B.Cu")' })), ["kept", "unfilled right outline, but no copper in it"]);
+});
+test("an area that's gone, on another layer or only a keepout is missing", () => {
+  assert.deepEqual(areas([area()], ""), ["missing no area there"]);
+  assert.deepEqual(areas([area()], ZONE({ layer: '(layer "B.Cu")', fill: "B.Cu" })), ["missing no area there"]);
+  assert.deepEqual(areas([area()], ZONE({ extra: "(keepout (tracks allowed))" })), ["missing no area there"]);
+});
+test("another outline, net or priority is changed; one without copper is unfilled", () => {
+  assert.deepEqual(areas([area()], ZONE({ points: [[0, 0], [9, 0], [9, 5], [0, 5]] })), ["changed another outline: 0,0 to 9,5"]);
+  assert.deepEqual(areas([area()], ZONE({ net: '(net 2) (net_name "VBUS (48V)")' })), ["changed net VBUS (48V)"]);
+  assert.deepEqual(areas([area({ priority: 3 })], ZONE({ extra: "(priority 1)" })), ["changed priority 1 instead of 3"]);
+  assert.deepEqual(areas([area()], ZONE({ fill: "" })), ["unfilled right outline, but no copper in it"]);
+});
+test("a self-crossing order of the same corners isn't the same outline", () =>
+  assert.deepEqual(areas([area()], ZONE({ points: [[0, 0], [10, 5], [10, 0], [0, 5]] })), ["changed another outline: 0,0 to 10,5"]));
+
+test("an area that's only on the board is found, also beside one of the same net", () => {
+  const extra = (zones: Zone[], items: string) => onlyOnBoard(zones, board(items)).map((z) => `${z.net} ${z.layer}`);
+  const small = ZONE({ points: [[1, 1], [2, 1], [2, 2]] });
+  assert.deepEqual(extra([], ZONE()), ["GND FCu"]);
+  assert.deepEqual(extra([area()], ZONE() + small), ["GND FCu"]);
+  assert.deepEqual(extra([area()], ZONE()), []);
+  assert.deepEqual(extra([area()], small), [], "it replaces the Loon's area, which is reported as changed");
 });
