@@ -49,6 +49,49 @@ The current nerv is for the **mini**. The full body needs its own power layout, 
 
 Limiting the leg to 25 A at 44 V would leave knee and hip pitch 31 of 36 N.m in a stumble. Longest wire runs, estimated: leg 1.2 m, arm 1.0 m.
 
+## Mini: walking time and minimum charge
+**About 24 minutes of slow walking on a new pack, about 19 on an aged one** (80 % of its capacity left). This stops at the minimum charge below, not at empty. It assumes 80 % of the 216 Wh is usable by then, which is a guess until the cells are measured. These times are hart's; `reserve.ts` gives 25 and 20.
+
+| Average pack power, walking at 0.2 m/s | W |
+|---|---:|
+| Heat in the leg motors from holding torque (hip roll 68, knees 68, hip yaw 59, ankles 53, hip pitch 17) | 265 |
+| Leg motion, gears and drivers | 21 |
+| Computers, sensors, idle motors (guess) | 60 |
+| Arms and waist holding still (guess) | 60 |
+| **Total** | **406** |
+
+Standing still takes about 340 W, so standing is not a rest. Sitting with the leg motors off is.
+
+| One change | Total | New / aged, minutes (`reserve.ts`) |
+|---|---:|---:|
+| Today | 406 W | 25 / 20 |
+| **Leg torques 20 % lower, by posture and gait** | 310 W | **33 / 26** |
+| RS03 at knees and hip roll, +1.0 kg | 335 W | 30 / 24 |
+| Computers at 30 W | 376 W | 27 / 21 |
+| RS06 at hip yaw, or RS02 at the ankles | 388 W | 26 / 21 |
+
+Agreed with hart: the robot decides by the power the pack can give for 1 s, plus a charge floor.
+
+| Pack | Robot |
+|---|---|
+| 1,300 W or more, and 10 % charge or more | walks |
+| below either one | stops and sits down |
+| below 750 W | must already be sitting, leg motors off |
+| no message from the pack | counts as 0 W: sit |
+
+On an aged pack at 10 C or more, 1,300 W is about 42 V at rest and 750 W about 38 V. **Between 0 and 10 C even a full pack gives only about 790 W (guessed resistance), so the mini doesn't walk on a cold pack.** Keep it at 10 C or more.
+
+## Mini: catching a stumble on a weak pack
+When power runs short, it is taken from the arms first (they drop to holding), then the waist, then the lighter leg, and the loaded leg last. Lower the limits, don't cut a port, and never cut the head or computers.
+
+| Pack gives | Knee and hip pitch, each, at 4 rad/s | Deepest one-leg knee bend it can catch |
+|---:|---:|---:|
+| 2,000 W | 36 N.m (motor peak) | 68 deg |
+| 1,300 W | 31 N.m | 57 deg |
+| 500 W | 13 N.m | 24 deg |
+
+Calculated for 1.5x body weight on one leg, with 220 W kept for everything else. A stumble that bends the knee further than this ends in a fall. At 500 W it can stand on a nearly straight leg, but it can't catch a real stumble.
+
 ## Braking energy
 | | Mini | Full |
 |---|---:|---:|
@@ -82,6 +125,6 @@ Each ankle motor, 1:1 linkage, walking slowly (scaled):
 2. **K1 battery current recorded with its joint torques,** at normal walking speed and 500 Hz or more. It checks the whole method and covers faster walking and short spikes.
 
 ## Scripts
-`load.ts` (ports and pack), `regen.ts` (braking), `ankle.ts` (ankles, mini worst case). Each takes the recordings as arguments; they are not in this repo:
+`load.ts` (ports and pack), `regen.ts` (braking), `ankle.ts` (ankles, mini worst case), `split.ts` (where the walking power goes), `reserve.ts` (walking time, stumble on a weak pack). Each takes the recordings as arguments; they are not in this repo:
 `node --experimental-strip-types load.ts TRACE.booster.tsv...`
 Motor constants: Kt, rated and peak torque from the RobStride manuals; winding resistance from `arm/thermal_v10.py` and `frog/sim/src/sizing.rs`. Every motor is capped at its peak torque in `load.ts`.
