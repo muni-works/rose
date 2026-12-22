@@ -1,0 +1,13 @@
+// mini: depth map behind the spine wall (x -28.3) to the inner wall, from shell triangles hit by rays along -x; then every layer with tolerances
+use std::fs;
+fn main(){let path=std::env::args().nth(1).unwrap();let noboss=std::env::args().nth(2).is_some();let b=fs::read(path).unwrap();let n=(b.len()-84)/50;let mut tr=vec![];for i in 0..n{let o=84+i*50+12;let g=|k:usize|f32::from_le_bytes(b[o+k*4..o+k*4+4].try_into().unwrap()) as f64;let t=[[g(0),g(1),g(2)],[g(3),g(4),g(5)],[g(6),g(7),g(8)]];if t.iter().all(|p|p[0]> -28.3){continue}tr.push(t)}
+const Y0:i32=-45;const Z0:i32=37;let(ny,nz)=(181usize,231usize);let st=0.5;let mut f=vec![99f64;ny*nz];
+for t in &tr{let mn=|k:usize|t.iter().map(|p|p[k]).fold(9e9,f64::min);let mx=|k:usize|t.iter().map(|p|p[k]).fold(-9e9,f64::max);let y0=((mn(1)-Y0 as f64)/st).ceil().max(0.) as usize;let y1=((mx(1)-Y0 as f64)/st).floor().min(ny as f64-1.);let z0=((mn(2)-Z0 as f64)/st).ceil().max(0.) as usize;let z1=((mx(2)-Z0 as f64)/st).floor().min(nz as f64-1.);if y1<0.||z1<0.{continue}
+ let d=(t[1][1]-t[0][1])*(t[2][2]-t[0][2])-(t[2][1]-t[0][1])*(t[1][2]-t[0][2]);if d.abs()<1e-9{continue}
+ for yi in y0..=y1 as usize{for zi in z0..=z1 as usize{let(y,z)=(Y0 as f64+yi as f64*st,Z0 as f64+zi as f64*st);let u=((y-t[0][1])*(t[2][2]-t[0][2])-(t[2][1]-t[0][1])*(z-t[0][2]))/d;let v=((t[1][1]-t[0][1])*(z-t[0][2])-(y-t[0][1])*(t[1][2]-t[0][2]))/d;if u< -1e-6||v< -1e-6||u+v>1.+1e-6{continue}let x=t[0][0]+u*(t[1][0]-t[0][0])+v*(t[2][0]-t[0][0]);if x> -28.3{continue}let dep=-28.3-x;
+  if noboss&&z<72.&&dep<24.&&y.abs()<41.{continue}let c=&mut f[yi*nz+zi];if dep<*c{*c=dep}}}}
+let at=|y:f64,z:f64|{let yi=((y-Y0 as f64)/st).round();let zi=((z-Z0 as f64)/st).round();if yi<0.||zi<0.||yi>=ny as f64||zi>=nz as f64{0.}else{f[yi as usize*nz+zi as usize]}};
+println!("depth map (mm behind spine wall), {}",if noboss{"rear screw bosses ignored"}else{"shell as it is"});print!("  z\\y ");for y in [0,8,16,20,24,28,32]{print!("{y:>6}")}println!();for z in [46,50,56,62,68,76,88,100,110,118,124,128,132,136,140]{print!("  {z:>4}");for y in [0,8,16,20,24,28,32]{print!("{:>6.1}",at(y as f64,z as f64))}println!()}
+// smallest depth over a rectangle, optional corner cut c (45 deg)
+let rect=|yc:f64,zc:f64,hy:f64,hz:f64,c:f64|{let mut m=99f64;let mut y=-hy;while y<=hy+0.01{let mut z=-hz;while z<=hz+0.01{if (hy-y.abs())+(hz-z.abs())>=c-0.01{m=m.min(at(yc+y,zc+z))}z+=0.5}y+=0.5}m};
+for hw in [20.,25.,30.]{for zc in [84.,86.,88.,90.,92.,94.,96.]{let e=rect(0.,zc,hw,hw,0.);let mut g=0.;let mut k=0.;let mut y=-hw;while y<=hw{let mut z=-hw;while z<=hw{g+=at(y,zc+z);k+=1.;z+=1.}y+=1.}println!("fan {} square at z {zc}: tightest corner {:.1}, mean depth {:.1} (body ends at 31.9)",2.*hw,e,g/k)}}}

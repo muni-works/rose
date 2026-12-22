@@ -1,0 +1,26 @@
+// can the saddle pack go up through the mini's base opening? pack = 2 upright cylinders + 1 cross cylinder + board box, exact distances
+use std::fs;use std::collections::BinaryHeap;type P=[f64;3];
+#[derive(Clone,Copy)]struct D{lx:f64,ly:f64,z0:f64,len:f64,r:f64,bx:f64,bz:f64,cx:f64}
+fn cyl(rad:f64,ax:f64,r:f64,h:f64)->f64{let(a,b)=(rad-r,ax.abs()-h);if a>0.&&b>0.{a.hypot(b)}else{a.max(b)}}
+fn boxd(p:P,h:P)->f64{let q:P=std::array::from_fn(|k|p[k].abs()-h[k]);let o=(q[0].max(0.).powi(2)+q[1].max(0.).powi(2)+q[2].max(0.).powi(2)).sqrt();if o>0.{o}else{q[0].max(q[1]).max(q[2])}}
+fn dist(d:&D,p:P)->f64{let y=p[1].abs();let l=cyl((p[0]-d.lx).hypot(y-d.ly),p[2]-d.z0-d.len/2.,d.r,d.len/2.);let b=cyl((p[0]-d.bx).hypot(p[2]-d.bz),p[1],d.r,d.len/2.);let c=boxd([p[0]-d.cx,p[1],p[2]-(arg(8)+5.35)],[13.2,36.2,5.35]);l.min(b).min(c)}
+static A:std::sync::OnceLock<Vec<f64>>=std::sync::OnceLock::new();
+fn arg(k:usize)->f64{A.get_or_init(||std::env::args().map(|s|s.parse().unwrap_or(0.)).collect())[k]}
+fn main(){let b=fs::read(std::env::args().nth(1).unwrap()).unwrap();let n=(b.len()-84)/50;let mut pts:Vec<P>=vec![];
+ for i in 0..n{let o=84+i*50+12;let f=|k:usize|f32::from_le_bytes(b[o+k*4..o+k*4+4].try_into().unwrap()) as f64;let t=[[f(0),f(1),f(2)],[f(3),f(4),f(5)],[f(6),f(7),f(8)]];let e=|a:P,b:P|((a[0]-b[0]).powi(2)+(a[1]-b[1]).powi(2)+(a[2]-b[2]).powi(2)).sqrt();let m=e(t[0],t[1]).max(e(t[1],t[2])).max(e(t[2],t[0]));let k=(m/0.8).ceil().max(1.) as usize;for u in 0..=k{for v in 0..=k-u{let(a,c)=(u as f64/k as f64,v as f64/k as f64);pts.push(std::array::from_fn(|q|t[0][q]+a*(t[1][q]-t[0][q])+c*(t[2][q]-t[0][q])))}}}
+ pts.retain(|p|p[1]>=0.);// everything is symmetric left to right
+ let mut seen=std::collections::HashSet::new();pts.retain(|p|seen.insert([(p[0]*4.) as i32,(p[1]*4.) as i32,(p[2]*4.) as i32]));println!("{} shell points",pts.len());
+ let pose=|d:&D,dx:f64,dz:f64,a:f64|->f64{let(s,c)=a.to_radians().sin_cos();let mut m=9f64;for p in &pts{let(x,z)=(p[0]-dx-0.,p[2]-dz-80.);let q=[x*c+z*s,p[1],-x*s+z*c+80.];if q[2]<30.||q[2]>135.{continue}m=m.min(dist(d,q))}m};
+ let seat=|d:&D|{let sh=pose(d,0.,0.,0.);let motor=(d.lx-4.).hypot(d.ly)-d.r-28.5;let cap=(d.lx-4.).hypot(d.ly)-d.r-29.0;let wall={let dx=(-25.0-d.lx).max(-99.);let dy=d.ly-28.;if dx<0.&&dy>0.{let nx=(-dx).max(0.);nx.hypot(dy)-d.r}else{-dx-d.r}};let bridge=d.bz-d.r-93.5;(sh,motor,cap,wall,bridge)};
+ let wall:f64=std::env::args().nth(2).unwrap().parse().unwrap();let r=9.275+0.3+wall;let len:f64=std::env::args().nth(3).unwrap().parse().unwrap();println!("leg top z {:.1}, box floor {:.1}, wrapped leg to bridge cell at x -19.8: {:.2}",arg(4)+len,arg(8),arg(7)+19.8-19.15);println!("case leg r {r:.2}, length {len:.1}");
+ let mk=|lx:f64,ly:f64|D{lx,ly,z0:arg(4),len,r:r+arg(6),bx:arg(7),bz:105.1+wall-0.2,cx:arg(5)};let mut c:Vec<(f64,D,[f64;6])>=vec![];let grid:Vec<(f64,f64)>=vec![(-19.9,33.5),(-19.8,33.6),(-19.7,33.6),(-19.6,33.7)];
+ let res:Vec<_>=std::thread::scope(|s|{let h:Vec<_>=grid.chunks(1).map(|g|{let(mk,seat,pose)=(&mk,&seat,&pose);s.spawn(move||g.iter().map(|&(x,y)|{let d=mk(x,y);let t=seat(&d);let mut path=-9f64;for dx in [-5.,-4.,-3.,-2.,-1.,0.,1.,2.]{let mut m=9f64;let mut dz=-90.;while dz<= -1.5{m=m.min(pose(&d,dx,dz,0.));if m<path{break}dz+=1.5}path=path.max(m)}(d,[t.0,t.1,t.2,t.3,t.4,path])}).collect::<Vec<_>>())}).collect();h.into_iter().flat_map(|x|x.join().unwrap()).collect()});
+ for (d,t) in res{c.push((t.iter().cloned().fold(9.,f64::min),d,t))}c.sort_by(|a,b|b.0.partial_cmp(&a.0).unwrap());
+ 
+ let mut nw=c.clone();nw.sort_by(|a,b|{let f=|t:&[f64;6]|t[0].min(t[1]).min(t[2]).min(t[4]).min(t[5]);f(&b.2).partial_cmp(&f(&a.2)).unwrap()});println!("if the spine wall is trimmed beside the legs:");for (_,d,t) in nw.iter().take(8){println!("{:.2},{:.2} | {:.2} {:.2} {:.2} ({:.2}) {:.2} | {:.2}",d.lx,d.ly,t[0],t[1],t[2],t[3],t[4],t[5])}
+ if true{return}
+ // full search with fore-aft shift and tipping: widest path from below to seated
+ for (tag,d) in [("best with trimmed wall",nw[0].1)]{let(nz,nx,na)=(46usize,19usize,9usize);let tot=nz*nx*na;let cl:Vec<f64>=std::thread::scope(|s|{let h:Vec<_>=(0..8).map(|w|{let pose=&pose;let d=&d;s.spawn(move||(w*tot/8..(w+1)*tot/8).map(|i|{let(z,x,a)=(i/(nx*na),i/na%nx,i%na);pose(d,-6.+0.5*x as f64,-90.+2.*z as f64,-6.+1.5*a as f64)}).collect::<Vec<_>>())}).collect();h.into_iter().flat_map(|x|x.join().unwrap()).collect()});
+  let key=|f:f64|(f*1e4) as i64;let mut best=vec![i64::MIN;tot];let mut q=BinaryHeap::new();for i in 0..nx*na{best[i]=key(cl[i]);q.push((best[i],i))}while let Some((k,i))=q.pop(){if k<best[i]{continue}let(z,x,a)=((i/(nx*na)) as i32,(i/na%nx) as i32,(i%na) as i32);for(dz,dx,da) in [(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1),(1,1,0),(1,-1,0)]{let(z,x,a)=(z+dz,x+dx,a+da);if z<0||x<0||a<0||z>=nz as i32||x>=nx as i32||a>=na as i32{continue}let j=(z as usize*nx+x as usize)*na+a as usize;let v=k.min(key(cl[j]));if v>best[j]{best[j]=v;q.push((v,j))}}}
+  let goal=((nz-1)*nx+12)*na+4;let direct=(0..45).map(|z|cl[(z*nx+12)*na+4]).fold(9.,f64::min);println!("straight up with the spine, no shift: {direct:.2}");println!("{tag} ({:.1},{:.1}): widest way in, tipping and shifting allowed: {:.2} mm; seated {:.2}",d.lx,d.ly,best[goal] as f64/1e4,cl[goal])}
+}

@@ -1,0 +1,4 @@
+// which part of nogn's board (x 0..85, y 0..56, module side view) sits in front of a battery leg, for a part of height h on the back
+fn main(){let(cx,cy,r)=(-19.9f64,33.5f64,9.275+0.3+1.2);println!("leg outer radius {r:.2}");let back=-28.3-5.3;for h in [2.0f64,3.,3.5,4.,5.,5.8,6.,7.,8.3,10.]{let x=back+h+1.0;let dx=(cx-x).max(0.);if dx>=r{println!("part {h:>4} tall: clear of the legs anywhere");continue}let yo=cy-(r*r-dx*dx).sqrt();println!("part {h:>4} tall, 1 mm clearance: nogn y {:.1} to {:.1}",(28.-yo).max(0.),(28.+yo).min(56.))}
+for zc in [88.0f64,90.,92.]{println!("board middle z {zc}: legs cover x {:.1}..85 if x=0 is the top end, 0..{:.1} if x=0 is the bottom end; pack box starts at x {:.1} from the top",zc+42.5-115.5,115.5-(zc-42.5),zc+42.5-116.)}
+println!("pack box back face to board back {:.1} mm",-26.2-back)}
