@@ -297,14 +297,14 @@ A plan. Only the latch and its lever are drawn (`mini_lock.loon`). Without tools
 | Motor's reading | Allowed | Way back |
 |---|---|---|
 | from 80 °C | 0.4 N·m and 1 rad/s | normal below 70 |
-| from 90 | hold only | 0.4 N·m below 83 |
-| from 95 | off | hold only below 83 |
+| from 85 | hold only | 0.4 N·m below 81 |
+| from 95 | off | hold only below 81 |
 
-  - **Until the bench shows that `limit_torque` can be lowered while the motor is enabled:** slower from 80 °C, off at 90. The manual doesn't say.
+  - **Until the bench shows that `limit_torque` can be lowered while the motor is enabled:** slower from 80 °C, hold only from 85, off at 90. The manual doesn't say.
   - **After every restart** it starts at 0.4 N·m and 1 rad/s. The limit also counts when the tilt sensor is missing. Normal limits come after three fresh readings in a row below 70 °C. nerv writes the limits and the 30 ms CAN timeout and reads them back before every enable; the motor forgets them without power.
   - **In case the sensor sticks,** nerv also estimates the heat from the current, starting at 80 °C. Until that has cooled down, full torque is allowed only for a budget of 3 (N·m)² x s per start: 3 s at 1.0 N·m, 9 K more in the winding, 18 at worst (by hand from the maker's overload table). If the turn and tilt motors both read below 45 °C and within 15 K of each other, and the last long run showed that the reading moves with the load, the estimate starts at the reading instead.
   - **Off means the friction ring doesn't help:** it only holds the nod. The turn is held by the motor's own friction, see below.
-  - **The battery reaches its limit first** in the harsh case (skul): it sits above this motor and switches off at 57 °C. The case temperature it can take is still open; the 80 °C step may have to come down.
+  - **The head's battery sets the 85** (skul, by hand): it sits above this motor and takes at most 75 °C at the motor's case in a 35 °C room, 70 is the aim. In the harsh case the motor then alternates between turning and holding every few minutes, with the case at about 73 to 74 °C. **A stopped fan in the harsh case isn't covered:** holding alone gives 83 °C, so there the head shuts down cleanly. skul is looking at a heat shield.
   - nerv tells the head the state and the real angle; if that message is missing, the head counts it as hold only. Off can end in a swing to the stop, which the stop's load case covers: 0.28 J at most. A motor standing still heats one winding 1.4 times as much (manual, page 10), so 0.4 N·m can reach about 100 °C there.
   - **Least open area of the cage: 40 %.** skul's newest has 44, or 40.5 counting only openings with nothing within 5 mm behind them.
   - 0.4 N·m is enough for 45° of lean when warm. The 0.68 is only needed when it's cold.
