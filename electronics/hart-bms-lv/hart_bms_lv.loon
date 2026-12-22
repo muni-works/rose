@@ -175,9 +175,16 @@
 ;; PACK and LD sensing (10 kOhm series resistors to VBAT_OUT)
 [r "R20" "10k" "VBAT_OUT" "AFE_PACK"]
 [r "R21" "10k" "VBAT_OUT" "AFE_LD"]
+;; Keeps PACK and LD above -0.3 V when a short lets VBAT_OUT dip below B- (D1 conducts forwards). Same circuit as
+;; hart-bms-hv: D13 lifts NEG_CLAMP one diode drop, D14 / D15 take it off again. Never a diode in series with LD.
+[r "R56" "47k" "+3V3" "NEG_CLAMP"]
+[c "C57" "1u 10V" "NEG_CLAMP" "B_NEG"]
+[part "D13" "Device:D" "BAS21 200V 0.2A (clamp bias)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "B_NEG"]]
+[part "D14" "Device:D" "BAS21 200V 0.2A (PACK below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_PACK"]]
+[part "D15" "Device:D" "BAS21 200V 0.2A (LD below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_LD"]]
 
 ;; Pack output TVS + bulk decoupling
-[part "D1" "Device:D_TVS" "SMBJ15A" "Diode_SMD:D_SMB" #["1" "VBAT_OUT" "2" "GND"]]
+[part "D1" "Device:D_Zener" "SMBJ15A" "Diode_SMD:D_SMB" #["1" "VBAT_OUT" "2" "GND"]]
 [cfp "C17" "10u 25V" C0805 "VBAT_OUT" "GND"]
 [flag "PF5" "VBAT_OUT"]
 
@@ -315,7 +322,7 @@
     "33" "GND"]]
 
 ;; Input TVS, VBUS filter (1 Ohm + 470 nF), RAC 10 mOhm input sense + ACP/ACN filter
-[part "D2" "Device:D_TVS" "SMBJ20A" "Diode_SMD:D_SMB" #["1" "PACK_CHG" "2" "GND"]]
+[part "D2" "Device:D_Zener" "SMBJ20A" "Diode_SMD:D_SMB" #["1" "PACK_CHG" "2" "GND"]]
 [r "R36" "1" "PACK_CHG" "CHG_VBUS_PIN"]
 [cfp "C35" "470n 35V" C0603 "CHG_VBUS_PIN" "GND"]
 [flag "PF10" "CHG_VBUS_PIN"]
@@ -418,6 +425,23 @@
   "+1V1" "+3V3" "AFE_BREG" "AFE_REGIN" "AFE_TS1" "AFE_TS2_WAKE" "B1_F" "B2_F" "B3_F" "BOOTSEL_BTN" "BREG_COL"
   "CHG_BATDRV" "CHG_G" "CHG_HIDRV1" "CHG_HIDRV2" "CHG_LODRV1" "CHG_LODRV2" "DSG_G" "EXT_SCL" "EXT_SDA_HDQ" "FUSE_GATE"
   "MCU_RUN" "PACK_HDQ" "SWCLK" "SWDIO" "TAP_B1" "TAP_B2" "TAP_B3" "VREG_LX" "WAKE_G"
+]]
+
+;; Resistors and capacitors that set a limit or a delay, for whoever checks this board: reference, what it sets. A wrong
+;; value here moves a protection level without any error showing up.
+[let sets-limit #[
+  #["R2"  "every current limit: 2 mOhm shunt"]
+  #["R13" "short-circuit delay, with C14-C16"] #["R14" "same"] #["C14" "same"] #["C15" "same"] #["C16" "same"]
+  #["R16" "charge FET's speed"] #["R18" "discharge FET's turn-off"]
+  #["R3"  "backup overvoltage chip's supply"] #["R4" "its reading"] #["R5" "same"] #["R6" "same"]
+  #["R1"  "chemical fuse stays unblown when nothing drives it"] #["R15" "AFE's FUSE pin current"]
+  #["R20" "PACK pin current below B-"] #["R21" "LD pin, same"]
+  #["R56" "how far PACK and LD go below B-"] #["C57" "same, for the length of the dip"]
+  #["R37" "charger's input current reading"] #["R50" "charge current reading"]
+  #["R41" "charger's input current limit, 2.02 A"] #["R42" "same"]
+  #["R43" "charger's cell count, and so its start-up voltage: 3S"] #["R44" "same"]
+  #["R45" "charger's inductor setting"]
+  #["C18" "how long a plug-in wakes the pack"] #["R24" "same"] #["R25" "same"]
 ]]
 
 ;; Copper pours: solid GND plane on In1.Cu; In2.Cu open for signals + synthesized IPC-2221 power pours

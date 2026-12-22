@@ -67,6 +67,12 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
    - **Flat underside (`B.Cu` < 1.6 mm) and zero-overhang SMD pads:** Moved `SW1`/`SW2` to `F.Cu` as 1.6 mm Omron `B3U-1000P` micro tactile switches; converted `J1` to flat SMD `PowerPad_1x02_P3.0mm`, `J4` to 0 mm ENIG `SWD_Pogo_1x06_P1.27mm` target pads along the top edge, and `J5` to DNP 1.27 mm SMD pads on `B.Cu`. Re-indexed `TP_B0`–`TP_B3` weld tabs to match the 3S1P 21700 cell positions.
    - **RP2350A right-edge GPIO pinout and 4-layer route:** Moved `CHG_OK`, `CHG_PROCHOT`, `LED_STAT`, `LED_SOC2..4`, and `BTN_SENSE` to right-edge GPIOs `19..25` (pins `31..37`) facing `U5` and the LED bar. Built with the 5-step Rust pipeline (`vcad route` → `hart-route --post-only` → `finish_4l` → `fill_zones` → `drc_render`): 3,286 segments, 484 vias, 11 filled zones (1,218.3 mm²). **Correction (2026-12-22):** this line used to claim 0 unconnected nets, 0 shorts and 0 clearance errors. That came from our own `drc_render`, which never compares pads with pads, so it missed every overlapping-parts short. KiCad 10.0.9 finds 14 shorts, 3 clearance errors and 65 unconnected items; see the notice at the top.
 
+## Space for the next layout (mini)
+
+skul's pack box, 2026-12-22: 26.4 mm wide, 67.2 mm long (y −31 to 36.2), 11 mm high, top corners rounded by 1 mm. The neck wires pass the −y end.
+- **The next board is at most 63 × 24 mm**, 1,512 mm² against 1,320 today. Today's 66 × 20 mm board doesn't fit with a wall around it.
+- The output lead and the cell taps leave at the +y end or the long sides, not at the −y end.
+
 ## Build and verification
 
 ```sh

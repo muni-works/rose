@@ -103,12 +103,17 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 
 | candidate | for | against |
 |---|---|---|
-| **Molex Ultra-Fit, 6 contacts in two rows, gold** (2 VBAT, 2 GND, 1 charge, 1 data). Cable plug 216945-3006 | latched and keyed; made cable to cable; 12 to 14 A at most per contact; 200 matings for gold terminals (25 for tin). 3.50 mm pitch: PC plugs are 4.20 mm, nogn's 48 V plug 3.00 mm | **still to read:** its figure for 6 loaded contacts, its size (skul's space on the mini, wire bend included: 55 mm long, 19.5 mm wide, 10 mm thick, or 11 mm thick if no wider than 16 mm. The head's half may be fixed to the spine), and gold pins for the cable plug |
+| **Molex Ultra-Fit, 6 contacts in two rows, gold** (2 VBAT, 2 GND, 1 charge, 1 data). Cable plug 216945-3006 | latched and keyed; made cable to cable; 12 to 14 A at most per contact; 200 matings for gold terminals (25 for tin). 3.50 mm pitch: PC plugs are 4.20 mm, nogn's 48 V plug 3.00 mm | **still to read:** its figure for 6 loaded contacts, its size (skul's space on the mini, wire bend included: 55 mm long, 19.9 mm wide, 11 mm thick. The head's half may be fixed to the spine), and gold pins for the cable plug |
 | Molex Mini-Fit, 6 contacts (same split) | latched; 8 A brass or 7 A bronze per contact with 4 to 6 loaded on 18 AWG (PS-5556-001); 100 matings with gold high-current terminals | **a PC graphics-card plug is the same family with 6 contacts** |
 | Amass MR30, 3 contacts | 15 A each, 100 matings, V-0 (Amass sheet) | no contact for the data line; no latch |
 | Molex Micro-Fit | small | 30 matings, tin or gold (PS-43650); nogn's 48 V plug is the same family |
 
-Ultra-Fit is my choice if the three open points check out. It goes in the loon only once nogn and skul agree.
+**Fallback if Ultra-Fit is too thick: Molex Nano-Fit, one row of 6, gold** (105307-1206). 17.7 mm wide by RS's listing, 2.50 mm pitch, latched.
+- 7.0 A per contact on 20 AWG with all 6 loaded, 30 °C rise; 50 matings in gold (Molex PS-105300).
+- **Molex doesn't allow two contacts to share one load** (its application guide). So one contact each for VBAT and GND at up to 5.25 A, and two spare. **The same may hold for Ultra-Fit, whose plan here pairs them: to be read.**
+- Thickness not found. The two-row version is 10.0 mm by Avnet's listing, and its board half is bigger.
+
+Ultra-Fit is my choice if the open points check out. It goes in the loon only once nogn and skul agree.
 
 **One of nogn's two plugs missing (checked from the pack's side, 2026-12-22).** nogn proposes a 10-way (VBAT, GND, data) and a 4-way (charge, GND) at its board, both on the lead to the pack.
 - **The charge contact, with charging off:** nothing flows out of the pack. The charger's two upper FETs block it, and its reverse mode is off in hardware (`U5` pin 5 is tied to GND). After a charger is removed, about 20 µF stays charged for a while. **One shorted FET (`Q6`) would put pack voltage on the contact,** limited by the new pack-end fuse.
@@ -505,6 +510,13 @@ By hand, under the 90 V limit; multisim gets 57 to 64 V by formula. Below 30.4 V
 
 **Plug-in with the pack on.** nerv: head and neck have a seat check; the limb plugs (XT30) and the brake board don't, with about 20 µF assumed behind a limb plug, ramped by the port to about 1 A.
 
+## Max: smaller shunt filter
+
+multisim, predicted, 2026-12-22, on `e6d4abf`: with `C1`–`C3` at 10 nF, max passes its short circuit at 85 °C with one slow FET: 0.65 of the limit curve at 0.3 µH and 0.45 at 1 µH (0.80 allowed), with one `D25`. With 22 nF one case fails. **So max gets 10 nF and one `D25`; pro keeps 100 nF.**
+- A shorted limb on top of 64 A reaches 68 % of max's lowest trip. The pack stays on.
+- **Not checked:** normal motor ripple against the faster filter.
+- **Still fails:** plugging a max pack in, 0.84. multisim is trying a lower `R39`.
+
 ## What a person has to check
 
 multisim's blind test (2026-12-22): its tool caught 4 of 10 planted faults, gave up on 1 and missed 5, with no false alarms. **So a pass from it approves nothing.** These are the kinds of fault it missed. No order before every row has two readers, and the last row a meter.
@@ -524,12 +536,12 @@ First reader: the hart worker, 2026-12-22. Read from KiCad 10.0.9's netlist of t
 | **Latch divider** | `R88` 470 kΩ, `R89` 30 kΩ: 3.0 V at 50.4 V, 4.9 V at the 82.4 V clamp | RP2350: 5 V tolerant when powered | right |
 | **5 V feedback** | `R92` 316 kΩ, `R93` 100 kΩ: 4.99 V | LM5164: 1.2 V reference | right |
 | **`PACK`, `LD`, `DSG` pins in a spike** | 10 kΩ and 68 V zeners; for `DSG` 1 kΩ and a 75 V zener | 85 V limit, P+ up to 93.6 V | `PACK`, `LD` right. **`DSG` failed, now fixed:** `D18` is an SMF60A instead of the 75 V zener, see below |
-| **`PACK`, `LD`, `DSG` pins with P+ below B−** | 10 kΩ into the 68 V zeners' forward direction; `DSG` through `R78` and `Q21` | the pins allow −0.3 V. After a short, `D25` lets P+ dip to −2.6 V (multisim, simulated) | **open, probably fails:** a zener's forward drop is about 0.6 V. Estimated here, not simulated; pin voltages asked of multisim |
+| **`PACK`, `LD`, `DSG` pins with P+ below B−** | 10 kΩ, then clamp diodes `D31`, `D32` from a small bias (`R102`, `D33`, `C74`) | the pins allow −0.3 V. After a short, `D25` lets P+ dip to −2.6 V (multisim, simulated) | `DSG` right (0.0 V). **`PACK` and `LD` failed (−0.57 V for up to 0.1 ms), now fixed in the loon:** about −0.12 V calculated, not simulated yet. See below |
 | **Supply feeds** | AFE: `D7`, `R23` 100 Ω. Buck: `D10`, `R90` **4.7 Ω, not kΩ**. Backup chip: `R26` 300 Ω. 5 V → `REGIN` and `BREG` | about 0.25 V lost in `R90` at full load; 85 V limit on the AFE and backup chip against the 82.4 V clamp | right, with only 2.6 V to spare |
 | **Unplug line `S3`** | 10 kΩ, then `Q23` (gate on +3.3 V, source on the chips' pin), then `D24` | pack voltage on `S3` when P− opens first | **failed, now fixed** with `Q23`, see below |
 | **XT30(2+2), head pack side and robot** | which contact is +, and the CAN_L / CAN_H order | Amass's sheets and photos have no marks; + follows from the shell's shape | **needs a meter on a real mated pair before any order.** The Coordinator will ask Cam once the plugs are here |
 
-### The two rows that failed (calculated 2026-12-22, fixed in the loon, not simulated or tested)
+### The rows that failed (2026-12-22, fixed in the loon, not simulated or tested)
 
 **`DSG` pin (`U1.43`) in a long spike.** P+ at `D1`'s 93.6 V limit, worst part tolerances, 1 kΩ in `R78`. The pin allows 85 V.
 
@@ -547,6 +559,20 @@ First reader: the hart worker, 2026-12-22. Read from KiCad 10.0.9's netlist of t
 - **To check on the bench:** `DSG` at −20 °C with a full pack: at least 10 V above the pack, FETs fully on.
 - multisim's short-circuit runs reach 66.7 V at most. They don't include a long overvoltage on the bus, which is the case above.
 - `D17` on the charge side can stay: that rail is clamped at 82.4 V.
+
+**`PACK` and `LD` below B− after a short.** multisim: −0.57 V for 33 to 102 µs, with the 68 V zeners already conducting. The pins allow −0.3 V.
+- **A Schottky diode alone can't do it.** One that stays under 0.3 V at 0.2 mA and −20 °C leaks so much at 85 °C that the reading through 10 kΩ would be off by about 0.4 to 1.4 V (estimate).
+- **A diode in series with `LD` is dangerous.** The AFE turns the discharge FETs off by pulling `DSG` down to the level of `LD` (TI SLUSE13B 16.5). If a diode kept `LD` up after P+ collapsed, the FETs could stay on into the short.
+- **Now:** `D33` holds a small rail one diode drop above B−, and `D31` and `D32` are one drop below it. The two drops cancel at any temperature. `C74` supplies the current during the dip.
+
+| P+ dips to | pins, −20 to 85 °C | with 50 mV between the diodes |
+|---|---|---|
+| −2.6 V | −0.11 to −0.14 V | −0.19 V |
+| −5 V | −0.18 to −0.23 V | −0.28 V |
+
+- **The FET drive isn't touched.** In normal use both diodes are reverse biased and `LD` still follows P+ through its 10 kΩ.
+- **Limits:** it needs +3.3 V, which is on whenever the FETs are. The bias costs 0.06 mA.
+- **Head pack (LV):** it had no clamp on these pins at all, so the same circuit is in its loon (`R56`, `C57`, `D13`–`D15`). **Still open there:** how far its output dips, its `DSG` pin (straight to the gate through 1 kΩ, no `Q21`), and the charger's battery-side pins if it is charging at that moment. Asked of multisim.
 
 **`S3` into +3.3 V.** Before: 4.7 mA at 50.4 V, 9 mA at the 93.6 V limit. The regulator can't take current in, and the sleeping RP2350 uses well under 0.1 mA, so +3.3 V passes the RP2350's 3.63 V limit in about 0.2 ms (multisim's figure, same result). `R98` also ran at 0.22 W, several times what its size takes.
 - **Now:** with pack voltage on `S3`, `Q23` turns off. Only its leakage is left: 1 µA at 25 °C, 60 µA at 125 °C (onsemi).

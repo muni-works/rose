@@ -86,9 +86,10 @@
 [r "R5" "100" "SH2_N" "AFE_SRN"]
 [r "R57" "100 (FIT pro+max)" "SH3_P" "AFE_SRP"]
 [r "R58" "100 (FIT pro+max)" "SH3_N" "AFE_SRN"]
-[cfp "C1" "100n 50V" C0603 "AFE_SRP" "AFE_SRN"]
-[cfp "C2" "100n 50V" C0603 "AFE_SRP" "B_NEG"]
-[cfp "C3" "100n 50V" C0603 "AFE_SRN" "B_NEG"]
+;; Short-circuit speed: pro 100n. Max 10n, or its FETs see 867 A instead of 488 A (multisim, 0.3 uH).
+[cfp "C1" "100n 50V (max: 10n)" C0603 "AFE_SRP" "AFE_SRN"]
+[cfp "C2" "100n 50V (max: 10n)" C0603 "AFE_SRP" "B_NEG"]
+[cfp "C3" "100n 50V (max: 10n)" C0603 "AFE_SRN" "B_NEG"]
 
 ;; ============================================================================
 ;; 2. LEVEL-1 AFE: TI BQ7695202PFBR (12S: VC0..VC11 + VC16; VC12..15 -> VC11)
@@ -176,6 +177,15 @@
 ;; PACK and LD allow 85 V, but D1 lets the bus reach 93.6 V: clamp at the pins, (93.6 - 72) V / 10 k = 2.2 mA.
 [part "D11" "Device:D_Zener" "BZX384-C68 68V (PACK clamp)" "Diode_SMD:D_SOD-323" #["1" "AFE_PACK" "2" "B_NEG"]]
 [part "D12" "Device:D_Zener" "BZX384-C68 68V (LD clamp)"   "Diode_SMD:D_SOD-323" #["1" "AFE_LD" "2" "B_NEG"]]
+;; After a short, D25 lets P+ dip to -2.6 V (multisim); both pins allow -0.3 V. D11 and D12 alone hold them at -0.57 V.
+;; D33 keeps NEG_CLAMP one diode drop above B-, and D31 / D32 are one drop below that, so the pins stop near 0 V,
+;; hot or cold. C74 feeds them during the dip. Not a diode in series with LD: the AFE pulls DSG down to LD's level to
+;; turn the FETs off, so LD has to follow P+ down. The three diodes must be the same part.
+[r "R102" "47k" "+3V3" "NEG_CLAMP"]
+[c "C74" "1u 10V" "NEG_CLAMP" "B_NEG"]
+[part "D33" "Device:D" "BAS21 200V 0.2A (clamp bias)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "B_NEG"]]
+[part "D31" "Device:D" "BAS21 200V 0.2A (PACK below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_PACK"]]
+[part "D32" "Device:D" "BAS21 200V 0.2A (LD below B-)" "Diode_SMD:D_SOD-323" #["2" "NEG_CLAMP" "1" "AFE_LD"]]
 
 ;; ============================================================================
 ;; 3. LEVEL-2 HARDWARE OVP: TI BQ7721603PWR (4.30 V, 2 s, active-high 6 V outputs)
@@ -294,7 +304,7 @@
 
 ;; Cell-side clamp: opening a short leaves the pack wiring inductance pushing B_FUSED up. 82.4 V clamp at rated pulse
 ;; current, 51 V standoff (pack full is 50.4 V). Six, from multisim's short-circuit runs; D26-D28 have no place yet.
-[map [fn [d] [part d "Device:D_TVS" "5.0SMDJ51A 51V 5kW TVS (cell side)" "Diode_SMD:D_SMC" #["1" "B_FUSED" "2" "B_NEG"]]] #["D21" "D22" "D23" "D26" "D27" "D28"]]
+[map [fn [d] [part d "Device:D_Zener" "5.0SMDJ51A 51V 5kW TVS (cell side)" "Diode_SMD:D_SMC" #["1" "B_FUSED" "2" "B_NEG"]]] #["D21" "D22" "D23" "D26" "D27" "D28"]]
 
 
 ;; Soft precharge path. PDSG drives a P-FET: about 8.4 V below pack voltage when on, at pack voltage when off
@@ -310,7 +320,7 @@
 [rfp "R40" "1.5k 3W 1%" R2512 "PDSG_RES" "PACK_POS"]
 
 ;; Inductive flyback TVS clamp across PACK_POS / PACK_NEG (58 V standoff; pack full is 50.4 V)
-[part "D1" "Device:D_TVS" "SMDJ58A 58V 3kW TVS" "Diode_SMD:D_SMC" #["1" "PACK_POS" "2" "PACK_NEG"]]
+[part "D1" "Device:D_Zener" "SMDJ58A 58V 3kW TVS" "Diode_SMD:D_SMC" #["1" "PACK_POS" "2" "PACK_NEG"]]
 ;; Freewheel diode, P- to P+: when a short is cut, the load's inductance pulls P+ below P- and would hold the discharge
 ;; FETs half on. Up to 417 A for tens of us on pro (multisim, predicted); max is not run yet. Candidate part. No place yet:
 ;; it belongs across the P+ / P- pours next to D1, with short, wide copper.
@@ -465,6 +475,27 @@
   "AFE_DSG" "CHG_DRV" "CHG_GB" "CHG_OFF" "DSG_DRV" "DSG_GB" "DSG_OFF" "DSG_SW" "DSG_SWB" "DSG_SWG"
 ]]
 [map [fn [n] [EcadInClass n "KELVIN"]] #["SH2_P" "SH2_N" "SH3_P" "SH3_N" "AFE_SRP" "AFE_SRN"]]
+
+;; Resistors and capacitors that set a limit or a delay, for whoever checks this board: reference, what it sets. A wrong
+;; value here moves a protection level without any error showing up.
+[let sets-limit #[
+  #["R2"  "every current limit: 1 mOhm shunt"] #["R3" "same, second shunt"]
+  #["R4"  "short-circuit delay, with C1-C3"] #["R5" "same"] #["R57" "same"] #["R58" "same"]
+  #["C1"  "short-circuit delay: max needs 10n"] #["C2" "same"] #["C3" "same"]
+  #["R77" "charge FETs' speed; current into D17"] #["R78" "discharge FETs' turn-off; current into D18"]
+  #["R34" "sharing between discharge FETs"] #["R35" "same"] #["R36" "same"] #["R37" "same"]
+  #["R39" "discharge FETs' gate held off at plug-in"]
+  #["R24" "PACK pin current, above 85 V and below B-"] #["R25" "LD pin, same"]
+  #["R102" "how far PACK and LD go below B-"] #["C74" "same, for the length of the dip"]
+  #["R26" "backup overvoltage chip's supply and reading"]
+  #["R74" "COUT divider: CFETOFF allows 6 V"] #["R75" "same"]
+  #["R83" "overvoltage latch: trip level and delay"] #["R84" "same"] #["C60" "same"]
+  #["R85" "overvoltage latch: holding on"] #["R86" "same"] #["R87" "same"]
+  #["R88" "latch voltage at the RP2350, 5 V at most"] #["R89" "same"]
+  #["R40" "precharge current"]
+  #["R91" "5 V buck's on-time"] #["R92" "5 V buck's output"] #["R93" "same"] #["R90" "buck's input spikes"]
+  #["R98" "current from S3 into the board"] #["R53" "S3 reads unplugged when open"]
+]]
 
 ;; Solid pack-negative reference plane on In1.Cu
 [EcadPour "B_NEG" "In1.Cu"]
