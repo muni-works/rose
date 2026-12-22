@@ -561,7 +561,7 @@ Lowest cell voltage at rest **[C]**, a full cell has about 4.18 V. Not even the 
 **Short answer**
 - **Hardware alone gets from 47 to about 32 W within about 1 ms.** What's left is mostly the computer.
 - **I know of no way to slow the computer down against its own software.** Its hardware brake only watches its own power (25 W on average, 30 W for a moment) or a supply under about 4.5 V. I found no pin for it, and NVIDIA warns against changing the limits. From outside it can only be switched off.
-- **So the computer has to be slow before the neck fails, not after. While walking it runs in an own mode of about 14 W. Then hardware alone gets the head under 25 W in about 1 ms,** without any software. Software then goes on to 18 W.
+- **So the computer has to be slow before the neck fails, not after. While walking it runs in an own mode of about 14 W. Then hardware alone gets the head to 23 to 26 W in about 1 ms,** without any software. Software then has to go on to 18 W within 1 s, see hart's plan below.
 
 | At the pack's plug, computer in our 20 W mode, worst case | Now | Hardware | Then software |
 |---|---|---|---|
@@ -601,20 +601,33 @@ All **[E]**, 93 % for the converters behind the plug.
 
 **I'd plan 10 to 15 mF and the walking mode, and no supercapacitors.** The coordinator agrees (2026-12-22): walking mode as the plan, capacitors only with the battery version.
 
-**Where they go: on the pack's side, at `VBAT`,** charged by hart's own converter. At the 12 V rail they'd pull far too much when the 12 V converter starts.
-- **Into a burning `Q1`:** 0.9 J at 11 V, but only if `Q3` is shorted as well. Otherwise `Q3` blocks.
-- **Onto the open neck contacts:** `Q3`, `Q44` and `Q78` stand in the way. `Q3` and `Q78` would both have to be broken.
-- **On the pack's leads** they keep about 11 V after the pack has gone. Those are soldered.
-- With `Q15` shorted they feed a fault on the rail, 0.9 J.
+**Where they go: behind `Q15`, at `VSYS_OR`, not at the pack's contact** (changed 2026-12-22, hart asked for a dead contact). At the contact they'd also hide a pack that has switched off: the rules for its button, for waking it and for testing `Q15` all look for "no voltage" there.
+
+| Part | Job |
+|---|---|
+| 100 Ω | fills them from the rail, 0.12 A at most, full after about 5 s. So they don't hold up the 12 V converter's start |
+| Schottky diode | gives back without delay |
+| 22 Ω with a FET, on whenever the head is off | empties them from 12 to 3 V in about 0.5 s. The start tests need the rail empty after 0.8 s |
+
+- **They sit at about 12 V instead of 11,** so they give more before the rail reaches 8.5 V: about 0.5 J with 15 mF.
+- **Pack's contact:** `Q15` stands in the way. Shorted: it's found at start, by the test that exists today.
+- **Into a burning `Q1`:** 1.1 J, but only if `Q3` is shorted as well. **Onto the open neck contacts:** only with `Q3` and `Q78` both shorted.
+- **Diode open:** they don't help, and nobody notices. Diode shorted: 15 mF at once on the rail at start, the converter may not start. Service checks both.
+- **FET stuck on:** 0.1 A through both resistors, 1.2 W. They have to stand that.
 
 **If it doesn't work out** (system hung, peaks too high): hart's converter holds 25 W, the voltage sags, and under 7.15 V the head switches off by itself. nerv then has to sit alone, which works from standing with the feet together, not from every step. **That's why the walking case must not hang on software.** Standing or on the desk the 20 W mode is allowed, because a dark head does no harm there.
+
+**hart's one-cell plan** (`battery/HEAD_ONE_CELL.md`, `b0b77ecb` on #221, on paper): 11.0 V at the contact. Over about 23 W (20.8 to 25.4) for 1.1 to 3.2 s it switches off and stays off.
+- **So the head has to be under 20 W within 1 s, and only its program can do that.** Hardware alone ends at 23 to 26 W. **With a hung program the head goes dark after 1.1 to 3.2 s.** My earlier "a hung program does no harm" was wrong for this pack. It gives nerv about a second, not a whole sit.
+- 11.0 V stay under our 12.3 V. `Q15` and `Q3` let the higher one through, so nothing has to switch when the neck fails.
+- **Charger:** the parts of the old 10.65 V charger aren't fitted at all on a board for one cell, and the pack's plug gets another key.
 
 **What stays on at 18 W:** control loop, network and neck link, both small chips, sensors, fan, SSD for saving. No cameras, speech or Wi-Fi.
 
 **A planned swap is easy:** the head goes to 18 W while it's still on the neck. nerv measures it at port 5. **Only after 5 s under 19 W there does "you can lift it now" come.** Otherwise no swap. By program, but checked before anything depends on it.
 
 **A pack at about 10 V, 25 W at most in hardware (hart's proposal), on this board:**
-- **Taking over works.** **Starting on the pack alone doesn't:** `U23` starts at 10.3 V. 10.8 to 11.2 V would do both, and stays under hart's own 11.5 V.
+- **Taking over works, starting on the pack alone needs more:** `U23` starts at 10.3 V. **hart gives 11.0 V** (10.8 to 11.2), that does both.
 - It has to hold 25 W under overload, not switch off or restart, for at least 0.5 s.
 - **A burning part on this board that takes under 25 W is fed from it until the cell is empty.** Today's plan has the same gap. The heat sensor would have to see it.
 - **Our charger makes 10.65 V and must never reach a single cell.** Charging stays locked off, and the whole charging part has to be redone for it.
