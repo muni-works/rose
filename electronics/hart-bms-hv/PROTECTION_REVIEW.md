@@ -282,7 +282,7 @@ It goes in the loon only once nogn and skul agree.
 
 - **Lowest voltage:** it cuts off when a cell is under 2.985 V for 1 s, so 8.96 V at the cells, about 8.8 V at the connector at 6 A. A dip shorter than 1 s can go lower.
 - **Lowest temperature:** the firmware has no cold limit for discharge; the −30 °C cut is only for a missing sensor. Proposed: no high-power mode below 10 °C at the cells until their cold resistance is measured.
-- **When the robot may walk, seen from the mini's head pack (P28A; proposed to nogn 2026-12-22, not agreed).** While walking, the pack has to be able to take over the whole head at any moment, long enough to sit down and shut down cleanly. nogn proposed 30 % to start and no new step under 20 %. **That's too low:**
+- **When the robot may walk, seen from the mini's head pack (P28A; levels by cell voltage, 10 °C and 47 W accepted by the Coordinator 2026-12-22).** While walking, the pack has to be able to take over the whole head at any moment, long enough to sit down and shut down cleanly. nogn proposed 30 % to start and no new step under 20 %. **That's too low:**
 
   | aged pack, 47 W | 30 % shown (3.35 V at rest, really about 14 %) | 20 % shown (3.23 V, really about 10 %) |
   |---|---|---|
@@ -299,6 +299,16 @@ It goes in the loon only once nogn and skul agree.
     | 10 °C | 3.46 V | 3.61 V, 53 % shown | 3.76 V, 66 % shown |
 
   - From "no new step" the pack carries 47 W for about 3.5 minutes at 23 °C and 6 at 10 °C, and it takes about 2.5 and 4.5 minutes until nogn's shutdown rule acts.
+  - **If the 47 W limit fails: 71 W at 10 °C from "no new step", aged.** Working figure for sitting down: 30 s (Coordinator).
+    - On paper the pack holds: 8 A, the lowest cell goes from 3.04 to 3.02 V, the cut is at 2.985. **That's too thin to count on:** cells 4 mΩ worse than guessed (75 instead of 71) or 0.02 V lower, and it cuts off before the 30 s are over. nogn's shutdown rule would start at once (cell under 3.085 V).
+    - At 23 °C it holds with room: 3.10 V after 30 s.
+    - **Proposed, not accepted yet:** "no new step" at 3.10 V + (8.3 A − current) × resistance, and start 0.15 V above that. At 23 °C nothing changes (3.47 and 3.62 V). At 10 °C it's 3.69 and 3.84 V, 60 and 73 % shown instead of 53 and 66. The lowest cell then stays at 3.12 V, and at 3.01 V with 15 % more resistance.
+  - **The neck drops out from one moment to the next (by hand, not simulated): the jump alone doesn't trip the pack.**
+    - Undervoltage counts only after 1 s in a row, so a short dip doesn't matter, only the level that stays.
+    - Overcurrent needs 10 A for 1 s, 20 A for 0.1 s or 40 A for 30 µs. The jump is 5 A at 47 W, 8 A at 71 W. nogn's capacitors are still at the neck's 12 V, above the pack, so they take no surge.
+    - **Only with the pack's output already on.** One that's off or precharging can't take over.
+    - **If the charge FET is open** (cells over 45 °C or too full), the current first runs through its body diode, about 0.7 to 1 V less at the plug and up to 8 W in the FET, until the chip closes it. TI has that on from the factory, above 50 mA, but the reading we have gives no time. Our firmware neither sets nor reads back that setting: **to add.**
+    - **Bench:** cut the neck under 47 and 71 W, warm and at 10 °C, also with charging blocked, with a scope on the plug.
   - **Not below 10 °C cell temperature,** as for the robot's own pack. The head pack at 0 °C would need about 4.0 V, almost full.
   - **At most 47 W, already while walking.** 71 W, nogn's worst case in 40 W mode, is about 8 A. The pack is made for 5 A, and at 10 °C it lasts under a minute from the lower level.
   - Calculated from Molicel's public curve (0.56 A) and guessed resistances for aged cells (45 mΩ at 23 °C, 71 at 10 °C) with 80 % capacity left. Nothing measured. Assumes the three cells are alike. How long sitting down takes isn't known.
