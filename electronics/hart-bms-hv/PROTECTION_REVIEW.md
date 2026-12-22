@@ -1502,7 +1502,15 @@ In the loon, not simulated or built.
   | stored at 50 % | about 2.5 years | **about 16 months** |
   | **left empty, at 3.0 V a cell** | about 7 weeks | **about 2.5 weeks** |
 
-  The empty row is the problem. It assumes 160 mAh between 3.0 and 2.0 V, 80 aged, scaled from the P28A: a guess. **Proposed for the re-route:** the converter switches off when the AFE shuts down, held on by the AFE's own 1.8 V. That leaves about 0.02 mA, and an empty pack lasts months again. Then a thriftier cut-off chip isn't needed. Until then: never store it empty.
+  The empty row is the problem. It assumes 160 mAh between 3.0 and 2.0 V, 80 aged, scaled from the P28A: a guess. **Switching the converter off in storage is approved (Coordinator, 2026-12-22) but doesn't work with the circuit as drawn.** Without 5 V, `R147` turns `Q40` on straight from the cells and sets the trip latch: 19 and 90 µA, as much as the converter saves. The 0.02 mA that stood here were wrong. It needs two changes, both on paper only:
+    - `R147`'s job goes to a pair of transistors that sense whether the AFE is driving its gates above the pack, as on LV. Shut down it isn't, so nothing sets. By hand 4 to 5 µA from the AFE's gate supply for each gate, of about 86.
+    - `U7`'s enable gets switched from the cells by two transistors, held on by the AFE's 1.8 V. The AFE wakes from the button or a charger without any 5 V. TI wants nothing external on that pin; this would take about 2 µA. For audit.
+    - Then about 0.02 mA is right: AFE, `U2`, the switched-off converter (3 µA, 15 at most), leakage. Without the converter's maximum an aged, empty pack lasts months.
+    - It voids audit's signature on `Q39` to `Q41`, so it comes after multisim's runs of today's circuit.
+
+  **An empty pack that sat too long** must refuse to be charged for good, below the maker's lowest voltage, and say so. LV's firmware does that at 2.0 V a cell; HV has no firmware yet, so it's a requirement.
+
+  Until then: never store it empty.
 - **If `U9` (5 V to 3.3 V) shorts,** the 3.3 V line gets 5 V. The processor (3.63 V) is lost; the AFE's lines and the short-circuit trip take it. The AFE's own watchdog opens both FET banks after 5 s, provided the firmware had set it.
 - **LV's `U7`, same fault: cut-off and FETs-off path drawn (2026-12-22, not simulated, not placed).** Without them the 3.3 V line passed the processor's 3.63 V (absolute maximum) in under 1 µs, 6 V after about 0.1 ms, and ended at about 12 V. That could have damaged the AFE through its data lines, with the FETs left on.
   - **Cut-off `U8`,** the same chip, opens the 3.3 V line. With everything at its worst:
@@ -1529,6 +1537,16 @@ In the loon, not simulated or built.
   - **New: every dip of the 3.3 V below 2.64 V now switches the output off** for at least 120 ms. Before, the AFE kept it on through that.
   - **A short while the AFE is dead: `F1`'s job.** LV has no short-circuit trip of its own, and the path above only acts when the 3.3 V is missing, after 7 to 19 ms. The UMT-H 10 A opens at the latest after 6 ms at 400 A, 90 ms at 100 A, 0.55 s at 60 A and 1.1 s at 50 A; from 20 A within 2 minutes. Below that nothing opens.
   - **Costs:** 41 parts, about 150 to 200 mm² by estimate, and about 0.6 mA more while awake (22 mA today). The next layout has to find the room.
+  - **It isn't shown to fit, and on the board of today it doesn't.** Outlines of all parts from KiCad's footprints, both sides together, with the new `F1` and `F5`:
+
+    | board | room, both sides | parts | filled |
+    |---|---|---|---|
+    | today's layout, 66 × 20 mm, without the 70 unplaced parts | 2,640 mm² | 1,450 | 55 %, and it has 14 shorts and 65 open connections |
+    | everything on 66 × 20 mm | 2,640 | 2,220 | **84 %: no** |
+    | the mini's box from the inside, 24 × 64.8 mm | 3,110 | 2,220 | **71 %: very unlikely in one board** |
+    | two boards above each other in that box | 6,220 | 2,220 | 36 %, height of 9.8 mm not checked |
+
+    Copper for 20 A, vias and plugs aren't in it. This circuit alone is about 185 mm² of the 2,220. Smaller diodes and transistors would save about 120 mm² (estimate).
 - **`U7` LM5164**, 100 V buck, 5.0 V, 303 kHz. Feeds the AFE's `REGIN` (which makes 3.3 V) and the CAN part. Replaces `Q10`, which would have run about 2 W in a SOT-23.
 - **Input surge.** `R90` (2.2 Ω) with 4.4 µF is damped against 1 µH of wiring (about 1 Ω would be enough), so plugging in shouldn't ring towards 100 V. `D21..D23` hold the cell side near 82 V. The part's limit is 100 V.
 - **`U5` ISO1042 and `U6` UCC12050** replace the ISOW1044 (2026-12-22): its 45 V between the CAN lines isn't enough if pack voltage gets on one, see `PACK_PLUG_CAN.md`. `U5` is 2.8 mm tall, `U6` 2.65.
