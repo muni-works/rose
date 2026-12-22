@@ -14,7 +14,8 @@
 
 ## The question
 
-**How much hydrogen fluoride and carbon monoxide does one cell give off, how fast, how hot, and does it flame?**
+1. **How much hydrogen fluoride and carbon monoxide does one cell give off, how fast, how hot, and does it flame?**
+2. **What leaks out slowly before the runaway, without a flame, and how long before?** Nobody notices that stage, so it matters to us as much as the first question.
 
 ## Line A: three full cells, one at a time, in air
 
