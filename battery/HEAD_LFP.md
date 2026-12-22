@@ -394,7 +394,7 @@ Every limit made for the old cells, from the library on main. **All new values a
               | 0.3 Nm | no | 8 N | about 105 N |
 
               - **So 0.4 is enough upright, not leaning or lying down.** There "without power" doesn't count as safe. About 60 N is over the 40 for adults too.
-              - **Standing rule (Coordinator, 2026-12-22): nobody within reach of the head when the robot leans far over or lies down,** until this is solved. **In numbers (hart, from rose's figures below): until the cover has passed its test, nobody within reach of the head in any pose on the robot.** Standing it already leans up to 10° back, and sitting up to 20. For the first sessions nobody is within 1.5 m of the feet anyway (rose).
+              - **Standing rule (Coordinator, 2026-12-22): until the cover has passed its test (below), nobody within reach of the head, in any pose on the robot.** It replaces "leaning far over or lying down". On the desk base audit's conditions apply as before.
               - **A tighter ring doesn't solve it (hart):** at 0.8 the motor needs up to 0.53 + 0.8 = 1.33 Nm to lift the head while leaning, and the clutch may slip at 1.3.
               - **The cell stays in (Cam, 2026-12-22, asked by the Coordinator with the figures below): keep pursuing it.** No money is approved by that. **So the gap is closed with the cell in:** weigh the parts, 55 mm neck, brake the fall without power, a cover that passes the falling-head test, fingers kept out altogether near the axis. All five are open.
               - **Balancing the head would, but not with the cell in it (skul, 2026-12-22, by hand, nothing weighed).** Wanted: its weight never pulls more than 0.3 Nm in any position. **skul's corrected table, the earlier 0.22 compared a light head with a heavy one:**
@@ -448,9 +448,24 @@ Every limit made for the old cells, from the library on main. **All new values a
                     | walking, stumbling, picking something up | not known, from the floor certainly far more | | |
 
                   - **So hart's 15° is withdrawn: sitting goes over it. The cover is designed for 23° forward and 20° back, 8 mm of give.** skul has 10.8 on paper, so about 2.6 to spare, before material and the head's own speed while the robot moves.
-                  - **What it can allow once it has passed the test: standing and sitting. Not walking, stumbling or picking things up,** there "nobody within reach" stays. A cover alone isn't relied on (rose, hart): the brake without power is still wanted. On the desk base the head doesn't lean, about 3 mm.
+                  - **hart's proposal, not decided (Coordinator): once it has passed, allow standing and sitting. Not walking, stumbling or picking things up,** there "nobody within reach" stays. A cover alone isn't relied on (rose, hart): the brake without power is still wanted. On the desk base the head doesn't lean, about 3 mm. Decided when the cover is measured and rose has lean figures from enough runs to call them an upper bound, walking and picking up included.
                   - **skul: at 55 mm there's room for it on paper,** the turn motor stays as deep as at 47. In front, the tightest spot, 37.6 mm less 2.8 tolerance, 8 folds (a guess) and 16 finger leave about 10.8 mm of give, 8 needed. Whether it stays under 20 N is up to the material.
                   - **Closer than 27 mm (skul's idea, not drawn): a smooth round shield of about r 30 round the nod axis, fixed to the stem.** The head's floor glides past with about 1 mm of gap, the same in every position, so nothing closes on a finger. Room is short: 3 mm to the second board, and **the SSD is in the way by about 3.5 mm (skul, corrected), so it only works if nogn can move it.** The axis runs across the whole head, so it grows: a stiff barrel of r 27 over the head's width, the shield over the slot, the soft cover round both. hart adds: a gap that stays the same can still pull in a thin finger, cloth or hair, so that's tried with a child-sized tip too. The wedge at the stem below it still needs the soft cover.
+                  - **COVER TEST (hart, 2026-12-22, for audit to read; nothing made, nothing bought).** Cheapest first, a fail stops it. **Every single value counts, no averages.**
+
+                    | step | what is done | pass |
+                    |---|---|---|
+                    | **1. material, on the table** | a folded piece as it will sit in the gap, pressed slowly with a round tip of 16 mm (adult) and one of 10 mm (child, a guess); force over travel; at 10, 23 and 45 °C | at most 20 N after 8 mm of give, and not solid there |
+                    | **2. ageing** | the same piece after as many nods as gryp expects in its life, and after a week at 45 °C; then step 1 again | the same, no tear, no loose edge |
+                    | **3. falling head** | dummy head with 0.54 Nm or the real one if heavier; ring out, motor uncoupled; let go from the highest point and from each stop; body upright, 23° forward, 20° back; both tips, at every spot where a finger gets in; 5 times each, new and aged cover, cold and warm | **peak at most 20 N,** every time |
+                    | **4. near the axis** | both tips pushed in with 50 N (a guess) in every position of the head, head turned too | never closer than 27 mm to the nod axis, nothing pulled in while it moves |
+                    | **5. whole hand at the chest** | a hand-sized block (size from audit) in both chest gaps, head at each hard stop | it lies there without being pressed |
+                    | **6. motor pushing** | clutch at its highest, then stuck, up to the limits in force by then | 20 N at the cover; blow and pressing under 40 N everywhere else |
+
+                    - **Needs:** a force sensor that shows a peak of a few milliseconds for steps 3 and 6. A kitchen scale does for step 1 only. Dummy head, tips and tilting stand can be printed or made of wood.
+                    - Written down each time: weight and balance point of the head, material and its batch, temperature, highest value.
+                    - A new material, a heavier head, another neck or more lean: steps 1 to 4 again.
+                  - **PARKED here (Coordinator, 2026-12-22).** The next facts are measurements: this test's step 1, weighed head parts, and the braking test on Cam's motor. No more sums until one of them is in.
                   - A head landing on somebody from outside isn't covered by it. "Nobody within reach" stays for leaning and lying down, until the test has passed.
             - It isn't rigid: a child can push the head by hand. Accepted, a rigid pin would hold a finger caught.
             - The ring's friction comes off the force the motor can put on a finger, but it's no protection to count on.
