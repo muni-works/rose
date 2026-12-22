@@ -4,19 +4,19 @@
 
 - **A new hold goes in here first,** then as a notice into its own folder. A hold is lifted by its owner here and there, in the same pull request.
 - **Not on this list doesn't mean free to order.** Nothing gets ordered without Cam.
-- "*Open*" as owner: nobody I know of. The coordinator assigns.
+- **Closed** as owner: not to be built, no owner needed (coordinator).
 
 > **RULE (coordinator, 2026-12-22): no battery cell in a head on a robot with today's nerv.** It only becomes possible with the nerv board that carries the gas wire, and then everything in part 2 still has to be done.
 
 ## 1. Blocks every session with the robot
-**The first three block everything else. None of them exists.**
+**The first four block everything else.** The stop button, the support and the cut-off don't exist yet, and the port transistors aren't changed.
 
 | What | Owner | Closed when |
 |---|---|---|
 | **Stop button on a cable** ([plan](stop-cable/PLAN.md)) | nerv | built, and its bench tests passed |
 | **Overhead support** ([requirements](../body/SUPPORT.md)) | rose | built, and its drop test passed |
 | **Battery cut-off outside the robot.** A physical cut that a person reaches and works in a hurry, with the robot powered and maybe moving. Depends on no board ([`BENCH.md`](../body/BENCH.md), section 8) | hart | chosen, built, and pulled under load |
-| **No real motors on nerv's ports 1-4, 6 and 7** | nerv | the port transistors are changed |
+| **No real motors on nerv's ports 1-4, 6 and 7** (set by the coordinator, 2026-12-22) | nerv | the port transistors are changed |
 | Reactions to faults ("Which reaction in which case", nerv's `FIRMWARE.md`). Blocks any session with the robot standing | nerv, rose | agreed, and simulated by rose |
 | Test of `Q1` at every start; shorted means no start. **Until then: measure `Q1` by hand before every test with power** ([why](BUS_VOLTAGE.md)) | nerv | drawn, built, tested |
 | Power to the legs only once both blowers report speed | nerv | confirmed and programmed |
@@ -44,9 +44,9 @@
 | [badj](badj/fab/FAB_README.md) v0.1 | no known fault, gate not passed, display cable unchecked | badj | both done, Cam |
 | [kore](kore/v0/README.md) v0 | unrouted, three wrong footprints. Work on hold | kore | redrawn and routed, Cam |
 | Brake board | on paper ([#222](https://github.com/muni-works/rose/pull/222)) | brake | bench test at 60 V, layout, gate, Cam |
-| [Panel](panel/PLAN.md), [panel supply](panel-power/PLAN.md) | on paper | kore | audit's signature, rose's places, layout, gate, Cam |
-| [brain](brain/README.md), carrier, module | superseded by nogn, unrouted | *open* | stays closed unless it gets an owner |
-| [limb-controller](limb-controller/DESIGN.md) | superseded by nerv | *open* | the same |
+| [Panel](panel/PLAN.md), panel supply ([#231](https://github.com/muni-works/rose/pull/231)) | on paper | kore | audit's signature, rose's places, layout, gate, Cam |
+| [brain](brain/README.md), carrier, module | superseded by nogn, unrouted | **closed** | never, not to be built |
+| [limb-controller](limb-controller/DESIGN.md) | superseded by nerv | **closed** | never, not to be built |
 | hat-skunkworks: contact with Turing, RK1 pin check | on hold (Cam) | Cam | Cam |
 
 ## 4. Body: do not make
@@ -78,9 +78,9 @@
 | Part | Why | Owner | Closed when |
 |---|---|---|---|
 | [skul](../head/desk/fab/skul/README.md) mini and pro: every file | open shapes, both spines wrong | skul | rebuilt and checked ([#62](https://github.com/muni-works/rose/pull/62)) |
-| [Head print](../head/print/PRINT.md), full and mini: tub, floor, grilles | being checked | *open* | exported again and checked |
-| `head/fab/cortex/print/` | older, shallower head | *open* | never, superseded |
-| `head/fab/node/` | not measured | *open* | measured |
+| [Head print](../head/print/PRINT.md), full and mini: tub, floor, grilles | being checked | skul | exported again and checked |
+| `head/fab/cortex/print/` | older, shallower head | skul | never, superseded |
+| `head/fab/node/` | not measured | skul | measured |
 | [Old head pack](../battery/fab/skul/DO_NOT_PRINT.md): case, jig, `strips.dxf` | plug doesn't fit | hart | never, superseded |
-| [frog](../frog/FROG.md) plates, all sizes | bolt to the backs of the motors | *open* | mounts redesigned |
-| [kywy](../kywy/fab/README.md): every part | parked, shapes not checked | *open* | Cam restarts it, shapes checked |
+| [frog](../frog/FROG.md) plates, all sizes | bolt to the backs of the motors | rose, unless rose objects | mounts redesigned |
+| [kywy](../kywy/fab/README.md): every part | parked by Cam, shapes not checked | **closed** | not to be built while it's parked |

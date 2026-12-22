@@ -17,7 +17,12 @@
 | Breaker opens a dead short | 95 V for 20 us. After any sudden drop in current about 56 V for a few ms (nerv's estimate) | `VIN` the same |
 | **Brake board dead while the motors brake** | **the pack's voltage, as long as `Q1` is healthy** | **64 to 94 V, no guaranteed end, and 94 only while the clamps live** |
 
-- **Why the pack side stays low:** `Q1` lets current through from the pack to the motors only. **Two faults undo it: brake board dead and `Q1` shorted.** The pack then holds the voltage only while it can take charge. hart's charge switches open by themselves when a cell is too full or the pack is outside its temperature, and braking into a full pack can cause exactly that (audit; hart hasn't confirmed yet when they open). Then the pack side sees the motor side's voltage.
+- **Why the pack side stays low:** `Q1` lets current through from the pack to the motors only. **Two faults undo it: brake board dead and `Q1` shorted.** **Don't count on the pack to hold the voltage then** (hart, from the drawing and planned settings, nothing measured; rose#36, `electronics/hart-bms-hv/PROTECTION_REVIEW.md`, "When the charge switches open by themselves"). Its charge switches open by themselves:
+  - **with a warm pack, the common case:** cells over 45 C or under -10 C, while walking is allowed up to 48 C
+  - with a full pack: from 4.15 V a cell one hard fall can be enough
+  - with a short, a hung processor and a few other faults
+
+  Then the pack side sees the motor side's voltage. hart's cells stay protected; the clamp on the pack's output takes about 1 ms, not a fall. A lasting 94 V burns a resistor there, hart has it on the list.
 - **A shorted `Q1` isn't found by anything today** (nerv). It could stay hidden for good, so in practice one more fault is enough. **A test of `Q1` at every start is a requirement** (coordinator, 2026-12-22), nerv owns it, not drawn yet. **Until it exists: measure `Q1` by hand before every test with power.** Without that the left column doesn't count.
 - **Not in the table:** a pack plugged in backwards, and the swing below zero when a port opens into a short. nerv has both in `VALUES.md`.
 - **Opening nerv's breaker doesn't end it:** the body diodes of `Q2` and `Q3` still lead from `VBUS48` to `VIN`.
