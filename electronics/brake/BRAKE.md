@@ -296,7 +296,7 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 | **Two plus and two ground contacts, each with its own 2 mohm and amplifier** | one open contact ends all braking |
 | Comment at D39, D59 | the latch holds from about 9 to 9.5 V of supply up, not 6 (audit) |
 
-**Air coil, audit's conditions:** at least 0.2 uH as built, one measured on the finished board. No copper under it on any layer, distance to the metal plate. The 3 nH of the shunt include what the coil couples into the sense wires: 1 nH adds about 15 mV, and with the wrong direction it delays the trip. About 330 A at 0.2 uH, the switch's 400 A are reached near 0.17 uH. **Distances count from the coil's centre,** and the fields of both coils add up at each shunt. **Metal close above it lowers the inductance:** what the cover over the board is made of is open, to be measured with it on. A 270 nH type of the same series would leave more room (about 280 A calculated), if its height fits. Peaks with 0.2 to 0.25 uH are no higher (56.5 V with one capacitor open, 56.7 V new).
+**Air coil, audit's conditions:** at least 0.2 uH as built, one measured on the finished board. No copper under it on any layer, distance to the metal plate. The 3 nH of the shunt include what the coil couples into the sense wires: 1 nH adds about 15 mV, and with the wrong direction it delays the trip. About 330 A at 0.2 uH, the switch's 400 A are reached near 0.17 uH. **Distances count from the coil's centre,** and the fields of both coils add up at each shunt. **Metal above and below takes little** (`plate.ts`): with rose's 10 mm aluminium neck plate 2.5 mm above the board's 8 mm and the battery's case 3 mm below it about 1 %, with a plate 1 mm above the coil about 2 %, with copper right under the coil up to 5 %. So no copper under it, and 1 mm of air above is enough. With 5 % part tolerance (assumed) and 3 % for metal, 220 nH leave about 203. To be measured with everything mounted. A 270 nH type of the same series would leave more room (about 280 A calculated), if its height fits. Peaks with 0.2 to 0.25 uH are no higher (56.5 V with one capacitor open, 56.7 V new).
 
 **Self-test, step 6, after it (audit):** U20 pulls `CUT_T` low for about 1 us, makes it an input without pull resistors and reads it within a few microseconds. High means D4 is shorted: no arming. Read time to be confirmed on the bench, hot too.
 
@@ -345,5 +345,5 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 ```
 VCAD_KICAD_SYMBOLS=<KiCad symbols + lib> VCAD_KICAD_FOOTPRINTS=<KiCad footprints + lib> vcad export brake.loon brake.vcad --no-cache
-node calc.ts; node chatter.ts 60 11; node cutoff.ts 24 11; node peaks.ts 7 500; node margin.ts 2 7 220
+node calc.ts; node chatter.ts 60 11; node cutoff.ts 24 11; node peaks.ts 7 500; node margin.ts 2 7 220; node plate.ts
 ```
