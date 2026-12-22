@@ -27,7 +27,7 @@ export type Distance = { clearance: number; upTo: number; by: string; why: strin
 type Signature = { by: string; why: string };
 /** `ignored`: rules KiCad doesn't report, by type or by their name in the .kicad_dru. `found`: violations by type, void when the count changes. */
 /** `necks`: by net, tracks narrower than the class. Void when they get narrower or longer. */
-export type Signed = { necks?: Record<string, Signature & { narrowest: number; length: number }>; distances?: Record<string, Distance>; ignored?: Record<string, Signature>; excluded?: Signature & { count: number }; found?: Record<string, Signature & { count: number }> };
+export type Signed = { necks?: Record<string, Signature & { narrowest: number; length: number }>; distances?: Record<string, Distance>; ignored?: Record<string, Signature>; /** Rules in the .kicad_dru that allow less than the widest class, by name. */ less?: Record<string, Signature>; excluded?: Signature & { count: number }; found?: Record<string, Signature & { count: number }> };
 const by = (s?: Signature) => Boolean(s?.by && s.why);
 type Volts = Record<string, { high: number; fault: number }>;
 export type Report = { wrong: string[]; open: string[]; notes: string[]; classes: { name: string; clearance: number; nets: string[] }[]; inBoardFile: boolean };
@@ -35,6 +35,9 @@ export type Report = { wrong: string[]; open: string[]; notes: string[]; classes
 const KICAD = "10.0.9";
 /** Nets that reach this voltage must be in a class with a signed distance. */
 const HIGH = 30;
+/** The working rule in the README, from there up to 100 V: outer copper under solder mask, and bare pads and leads. */
+const OUTER = 0.3;
+const barePads = (volts: number) => (volts > 50 ? 0.5 : 0.4);
 /** Every distance, width, hole and edge rule. They count at any severity: KiCad calls some only a warning, such as hole_to_hole. */
 const ZERO = ["shorting_items", "tracks_crossing", "unconnected_items"];
 const COUNTED = [...ZERO, "clearance", "creepage", "copper_edge_clearance", "hole_clearance", "hole_to_hole", "holes_co_located", "drill_out_of_range", "microvia_drill_out_of_range", "annular_width", "via_diameter", "track_width", "connection_width", "zones_intersect", "invalid_outline", "items_not_allowed", "solder_mask_bridge"];
@@ -61,7 +64,12 @@ const classIn = (source: Source, net: string) => {
   return found.sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0))[0] ?? source.classes.find((c) => c.name === "Default");
 };
 const topLevel = (boardText: string) => (parseSexp(boardText)[0] as Sexp[]) ?? [];
-const netsOf = (board: Sexp[]) => [...new Set(all(board, "net").map((n) => n.at(-1)).filter((n): n is string => typeof n === "string" && n !== "" && !n.startsWith("unconnected-(")))];
+/** Tracks name their net by its number in older files. Only the list at the top says which numbers those are. */
+const netsOf = (board: Sexp[]) => {
+  const codes = new Map(lists(board, "net").filter((n) => n.length === 3).map((n) => [n[1] as string, n[2] as string]));
+  const names = all(board, "net").map((n) => (n.length === 2 ? (codes.get(String(n[1])) ?? n[1]) : n.at(-1)));
+  return [...new Set(names.filter((n): n is string => typeof n === "string" && n !== "" && !n.startsWith("unconnected-(")))];
+};
 
 export const compare = (loon: LoonRules, boardText: string, project: Project, volts?: Volts, dru = "", signed: Signed = {}, pins: Record<string, string[]> = {}): Report => {
   const wrong: string[] = [];
@@ -168,6 +176,7 @@ export const compare = (loon: LoonRules, boardText: string, project: Project, vo
     for (const [name, c] of want) {
       const top = Math.max(0, ...high.filter((n) => loonClass.get(n) === name).map((n) => volts[n].fault));
       if (!top) continue;
+      if (less(c.clearance, OUTER)) wrong.push(`class ${name}: ${mm(c.clearance)} for ${top} V, the rule for outer layers is ${mm(OUTER)}`);
       const d = signed.distances?.[name];
       const reason = !d ? "nobody has written why that's enough" : !d.by || !d.why ? "the reason isn't signed" : less(c.clearance, d.clearance) ? `signed for ${mm(d.clearance)}` : d.upTo < top ? `signed up to ${d.upTo} V` : "";
       if (reason) open.push(`class ${name}: ${mm(c.clearance)} for ${top} V: ${reason}`);
@@ -192,7 +201,9 @@ export const compare = (loon: LoonRules, boardText: string, project: Project, vo
   const hiding = custom.filter((r) => spacing(r).length && lists(r, "severity")[0]?.[1] === "ignore" && !by(signed.ignored?.[r[1] as string]));
   if (hiding.length) wrong.push(`.kicad_dru switches a distance off: ${hiding.map((r) => r[1]).join("; ")}`);
   const smaller = custom.filter((r) => !hiding.includes(r) && spacing(r).some((c) => c[1] === "clearance" && !(parseFloat(String(lists(c, "min")[0]?.[1])) >= Math.max(loon.defaultRules.clearance, ...[...want.values()].map((w) => w.clearance)) - 1e-6)));
-  if (smaller.length) open.push(`.kicad_dru allows less than the widest class, a person has to read it: ${smaller.map((r) => r[1]).join("; ")}`);
+  const unread = smaller.filter((r) => !by(signed.less?.[r[1] as string]));
+  if (unread.length) open.push(`.kicad_dru allows less than the widest class, a person has to read and sign it: ${unread.map((r) => r[1]).join("; ")}`);
+  for (const r of smaller.filter((r) => !unread.includes(r))) notes.push(`.kicad_dru allows less in "${r[1]}", ${signed.less![r[1] as string].by}: ${signed.less![r[1] as string].why}`);
   if (custom.length) notes.push(`${custom.length} own rules in the .kicad_dru. They win over the classes: ${[...new Set(custom.map((r) => String(r[1]).replace(/[-\d. ]+$/, "")))].slice(0, 12).join("; ")}`);
 
   const used = sources[0];
@@ -269,7 +280,7 @@ export const widths = (loon: LoonRules, boardText: string, signed: Signed = {}):
   return { wrong, open, notes };
 };
 
-type Pair = { net: string; name: string; clearance: number; gap: number; tooClose: boolean; ids: [string, string] };
+type Pair = { net: string; name: string; clearance: number; gap: number; tooClose: boolean; pads?: boolean; ids: [string, string] };
 type Limit = { type: string; name: string; tried: number; limit: number; ids: string[] };
 /** One thing just below each smallest size. */
 const tooSmall = (loon: LoonRules, net: string) => {
@@ -300,8 +311,8 @@ const tooSmall = (loon: LoonRules, net: string) => {
   return { limits, text };
 };
 
-/** The board's own head and rules without its parts and copper, plus two pairs of tracks per net: 0.02 mm too close and 0.02 mm far enough apart. */
-export const proofBoards = (loon: LoonRules, boardText: string, group = GROUP): { text: string; pairs: Pair[]; limits: Limit[] }[] => {
+/** The board's own head and rules without its parts and copper, plus two pairs of tracks per net: 0.02 mm too close and 0.02 mm far enough apart. A high-voltage net gets a pair of bare pads that are too close as well. */
+export const proofBoards = (loon: LoonRules, boardText: string, group = GROUP, volts: Volts = {}): { text: string; pairs: Pair[]; limits: Limit[] }[] => {
   const board = topLevel(boardText);
   const nets = netsOf(board);
   const loonClass = new Map(Object.entries(loon.netClassAssignments ?? {}).flatMap(([name, list]) => list.map((n) => [n, name] as const)));
@@ -335,6 +346,15 @@ export const proofBoards = (loon: LoonRules, boardText: string, group = GROUP): 
       });
       pairs.push({ net, name, clearance, gap, tooClose, ids });
     }
+    // Only "too close": parts may have their own signed rule, and a wider one does no harm.
+    part.filter(({ net }) => (volts[net]?.fault ?? 0) >= HIGH).forEach(({ net, name }, i) => {
+      const clearance = barePads(volts[net].fault);
+      const gap = clearance - 0.02;
+      const ids = [0, 1].map((k) => `00000000-0000-4000-a000-${String(firstId + i * 2 + k).padStart(12, "0")}`) as [string, string];
+      const pads = [net, other].map((n, k) => `(pad "${k + 1}" smd rect (at ${(k * (1 + gap)).toFixed(4)} 0) (size 1 1) (layers "F.Cu" "F.Mask") (net ${id(n)}${codes.has(n) ? ` ${JSON.stringify(n)}` : ""}) (uuid "${ids[k]}"))`);
+      tracks.push(`(footprint "proof:pads" (layer "F.Cu") (at 40 ${10 + i * 5}) (attr smd) ${pads.join(" ")})`);
+      pairs.push({ net, name, clearance, gap, tooClose: true, pads: true, ids });
+    });
     const small = firstId === 0 ? tooSmall(loon, id(other)) : { limits: [], text: [] };
     return { text: `${head}\n${[...tracks, ...small.text].join("\n")}\n)\n`, pairs, limits: small.limits };
   }
@@ -387,13 +407,14 @@ export const readProof = (pairs: Pair[], drc: Drc, limits: Limit[] = []): { fail
   const hit = (p: Pair) => drc.violations.some((v) => v.type === "clearance" && p.ids.every((id) => v.items.some((i) => i.uuid === id)));
   const failed = drc.kicad_version === KICAD ? [] : [`the proof ran in KiCad ${drc.kicad_version}, not ${KICAD}`];
   for (const p of pairs) {
-    if (p.tooClose && !hit(p)) failed.push(`class ${p.name}, ${p.net}: a gap of ${mm(p.gap)} isn't reported, the Loon wants ${mm(p.clearance)}`);
+    if (p.pads && !hit(p)) failed.push(`${p.net}: bare pads ${mm(p.gap)} apart aren't reported, the rule is ${mm(p.clearance)}`);
+    else if (p.tooClose && !hit(p)) failed.push(`class ${p.name}, ${p.net}: a gap of ${mm(p.gap)} isn't reported, the Loon wants ${mm(p.clearance)}`);
     if (!p.tooClose && hit(p)) failed.push(`class ${p.name}, ${p.net}: a gap of ${mm(p.gap)} is reported, though the Loon only wants ${mm(p.clearance)}`);
   }
   const reported = (l: Limit) => drc.violations.some((v) => v.type === l.type && l.ids.every((id) => v.items.some((i) => i.uuid === id)));
   for (const l of limits) if (!reported(l)) failed.push(`${l.name}: ${mm(l.tried)} isn't reported, the Loon wants ${mm(l.limit)}`);
   const names = [...new Set(pairs.map((p) => p.name))].filter((n) => !pairs.some((p) => p.name === n && p.tooClose !== hit(p)));
-  return { failed, proven: names.map((n) => `${n} on ${pairs.filter((p) => p.name === n && p.tooClose).length} nets`), limits: limits.filter(reported).map((l) => l.name) };
+  return { failed, proven: names.map((n) => `${n} on ${pairs.filter((p) => p.name === n && p.tooClose && !p.pads).length} nets${pairs.some((p) => p.name === n && p.pads) ? " and their bare pads" : ""}`), limits: limits.filter(reported).map((l) => l.name) };
 };
 
 const drc = (dir: string, name: string, extra: string[]) =>
@@ -410,8 +431,8 @@ const drc = (dir: string, name: string, extra: string[]) =>
   });
 
 /** Tries the rules and runs the DRC of the whole board, both on scratch copies in a folder of their own. */
-const inKicad = async (loon: LoonRules, read: { f: string; text: string }[], signed: Signed) => {
-  const boards = proofBoards(loon, read[0].text);
+const inKicad = async (loon: LoonRules, read: { f: string; text: string }[], signed: Signed, volts?: Volts) => {
+  const boards = proofBoards(loon, read[0].text, GROUP, volts);
   const dir = mkdtempSync(join(tmpdir(), "rules-check-"));
   try {
     const names = boards.map((_, i) => `proof${i}`);
@@ -476,7 +497,8 @@ const main = async (argv: string[]) => {
   r.open.push(...w.open);
   r.notes.push(...w.notes);
   if (v && !v.by) r.open.push("the voltages are a draft, nobody has signed them");
-  const kicad = flags.has("--kicad") ? await inKicad(loon, read, signed) : undefined;
+  const kicad = flags.has("--kicad") ? await inKicad(loon, read, signed, v?.nets) : undefined;
+  if (kicad && !v) r.open.push("bare pads weren't tried: that needs --volts");
   if (kicad) {
     r.wrong.push(...kicad.failed, ...kicad.board.wrong);
     r.notes.push(...kicad.board.notes);

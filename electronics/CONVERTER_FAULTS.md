@@ -38,7 +38,7 @@ One row for every converter and regulator on every board. The question is always
 | Converter | Highest on the low side | How long | What stops it | Weakest part there | State |
 |---|---|---|---|---|---|
 | `U7` 50 to 5 V | about 16 V ahead of `U11`; about 5.5 V behind it if `U11` takes twice TI's typical time, about 6 V at three times (calculated) | until `F1` opens | `D40` clamps, `U11` opens, `Q38` switches the FETs off, `F1` | `U1` (`REGIN`) and `U6`, 6 V | covered on paper (loon-sot, 2026-12-22). Bench test, warm and cold, before `U1` is fitted |
-| `U9` 5 to 3.3 V | 5 V | stays | nothing | `U3` (RP2350), 3.63 V | **not stopped** |
+| `U9` 5 to 3.3 V | 5 V | stays | nothing. The processor dies, then the gauge's own watchdog opens both FET banks after 5 s | `U3` (RP2350), 3.63 V | **Accepted by the coordinator, 2026-12-22, on five conditions, all still to be shown:** the firmware sets the watchdog and reads it back before the FETs may close; the bench shows it with a halted processor; hart lists every processor pin that could hold the FETs on; the pack takes those 5 s; the gauge's own short-circuit and overcurrent trips work in that time without the processor |
 | `U6` isolated 5 V | no direct path from input to output | | the transformer inside | `U5`, bus side | **gap:** output with a failed control loop |
 
 ## hart LV (`37201e0e`, new circuit, not placed yet)

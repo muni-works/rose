@@ -39,6 +39,8 @@ pub trait BoardIo {
     fn set_leds(&mut self, bar: LedBar);
     /// Drive `AFE_RST_SHUT` (`true` = assert high to trigger `BQ76952` shutdown/reset).
     fn set_afe_rst_shut(&mut self, asserted: bool);
+    /// Drive `AFE_DEAD` (GPIO9): `true` opens both FETs without the pack chip, for as long as it lasts. Low at reset.
+    fn set_afe_dead(&mut self, dead: bool);
     /// Emit one encoded telemetry frame onto `PACK_HDQ` (`head`) or update `J5` I2C shadow register (`mini`).
     fn publish_telemetry(&mut self, frame: &[u8; HDQ_FRAME_BYTES]);
     /// Next byte that arrived on `PACK_HDQ`, our own included, or `None`.

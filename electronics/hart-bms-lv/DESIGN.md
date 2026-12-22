@@ -128,6 +128,16 @@ A P28A gives about 50 mAh between 3.0 and 2.8 V (lygte-info.dk, 0.2 A). Nobody p
 - **The start takes about 0.4 s longer,** two rounds of 189 ms.
 - **To measure:** the output voltage with both FETs off, hot, with nothing connected, and with a charger plugged in.
 
+**A dead protection chip ends with the FETs off** (Coordinator, 2026-12-22). Every other way to the gates goes through that chip. The processor has its own now: `AFE_DEAD` (GPIO9) high opens both FETs for as long as it stays high (circuit: rose#36). Tested in simulation only.
+- **It counts as dead** after 2 s without a valid answer, 3 s without a new round of measurements, or 1 s with its discharge FET on although it has to be off. After 1 s without a round the firmware first looks whether the chip has only restarted.
+- **What the user sees:** five flashes, if the chip still answers. **What the head gets:** stop code **13** (`0x8D` while active) and fault bit 13: "replace the pack". From a silent chip there are no frames at all.
+- **It stays off** until the button, also after a restart: the reason is in flash, and the pin goes high again within the first millisecond of normal running.
+- **The button gives it one more try:** the pin goes low, the chip has to keep its FETs off and finish two rounds, then the pack comes back. A chip stuck on connects the head for about 1 s then, without precharge.
+- **A restart of the processor alone** leaves the pin low and the head running.
+- **If the processor hangs with the pin low,** the chip's own trips and its 5 s watchdog are left.
+- **A dead chip can't switch the pack off for storage.** The board's 22 mA would empty a full P28A pack in about 5 days, so take it out and replace it.
+- **Still missing: the test of this path at every start.** An open `R83` shows nowhere. Needed before the first board runs, together with the test of the 3.3 V cut-off.
+
 **A second, slower overcurrent step** (Coordinator, 2026-12-22): 8 A for 10 s, on top of the chip's 10 A for 1 s. It protects the fuse from ageing; see `FUSES.md` (rose#36).
 - Time over 8 A adds up, and time under it takes it off again. So 3 s of load with 1 s of rest trips after about four rounds, and equal load and rest never does.
 - It counts in memory only: a restart in between starts it again. The trip itself is in flash and stays until the button, like any overcurrent.
