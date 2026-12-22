@@ -123,8 +123,18 @@ Pressed must read both contacts open, released both closed. If only one changes,
 - **Board:** 40 x 20 mm, two 2.7 mm holes in the middle of the short sides, 33 mm apart (provisional). Parts face the plate. Board top 5.7 mm from the plate, which leaves 3 mm of air above the tallest part and 6.1 mm between board and battery. If the bench shows too much heat, the posts can be 2 mm longer.
 - **Hot parts** at least 3 mm in from the board's edge and from the posts.
 - **Plate joined only to the robot's metal frame,** by a short wire to the rail beside it: ring lugs, each on its own screw with a toothed washer, on bare metal. The plate's own screws don't count as contact. The wire is long enough to take the plate off, or has a plug. No connection to ground here, not even through a resistor: the whole robot has one tie between metal and battery minus, on nerv, where the frame's voltage is measured. A chafed STOP_NC wire then still meets only a high resistance. The board's ground must not touch the posts.
+- **Insulating sheet on the back of the plate,** polyimide for example, overlapping the board on all sides. 3 mm of air alone isn't shown to stop a static spark, and the 6 mm audit wants without a sheet don't fit.
+- **Sleeving over the shield's lead** where it passes the plate. **The board's ground copper** stays at least 3 mm from posts and screw heads.
+- **The wire from plate to rail is short and wide.**
 - **The plug's shell is aluminium,** and its halves connect when mated (ODU). The fixed half sits on the support frame, so the shell belongs to that frame, never to the shield or the robot.
 - **Wires behind the clamp:** 10 mm of slack, rubber or plastic bush, at least 5 mm bend radius (assumed). At most 1.33 mm thick, from the cable's 3.2 mm inner diameter; the 0.8 mm jacket is a retailer's figure.
+
+## Static, from audit
+Calculated by hand, only the bench test settles it. **On paper, one discharge can't disable both latches as long as nerv keeps R175 and R176 at 10k (0603 or larger) and C185 at 470 nF.** Both wires share one cable, so damage to both inputs can't be ruled out completely.
+
+- **On nerv, 10 nF from the metal frame to ground next to the tie:** two 22 nF in series, 1 kV each, so one shorted capacitor doesn't join frame and ground. By audit's sum, 15 kV then lifts the frame by about 220 V, instead of 6.4 kV at 200 pF.
+- **Can go unnoticed until the press test:** clamp of contact 1 or Q7's gate shorted. Contact 2 still stops.
+- **For the manual:** after a noticeable spark, repeat the press test.
 
 ## Bench tests before first use on a robot
 1. **Plug:** 10 pulls each from straight on, 30 degrees left and right, and with the cable on the floor. All must open at 45 to 71 N and the frame may not move. Repeat after many unpluggings.
@@ -132,9 +142,10 @@ Pressed must read both contacts open, released both closed. If only one changes,
 3. **48 V through a weak contact:** just below and just above what opens the fuse. Measure how hot the resistor and the clamp get, and what distance to the printed wall that needs.
 4. **Strain relief:** 142 N for 1 minute, straight out, up and sideways. The jacket moves less than 1 mm and the wires stay slack.
 5. **Plate contact:** under 0.1 ohm from plate to rail and from plate to nerv's tie point, before and after the pull test.
-6. **Stop time** for each contact alone.
-7. **Contact resistance** of the real button at 5 V, 2 mA.
-8. **Sideways pull on the robot** from the hanging cable, at rest and swinging.
+6. **Static:** 8 kV contact and 15 kV air, both polarities, 10 each on the plate, the plug's shell and every open contact. Then test each contact alone and measure the clamps' leakage.
+7. **Stop time** for each contact alone.
+8. **Contact resistance** of the real button at 5 V, 2 mA.
+9. **Sideways pull on the robot** from the hanging cable, at rest and swinging.
 
 ## Needed before drawing
 **From nerv**
@@ -144,7 +155,9 @@ Pressed must read both contacts open, released both closed. If only one changes,
 - [x] Can it tell STOP2_NC above 3.8 V from below 3.7 V (R188 shorted): yes, calculated, with 1 % dividers, on PE9
 - [ ] Press test after power-up and after 4 hours in FIRMWARE.md
 - [ ] Foreign voltage on STOP2_NC: does a limit of about 5.2 V hold with the real tolerance of the reading? Without foreign voltage at most 5.0 V, with it at least 5.4 V (48 V through 10k)
-- [ ] How long a reading must last before nerv acts, for foreign voltage and for R188 shorted. Proposed: 0.2 s
+- [ ] The 5.2 V reading corrected with the 2.5 V reference (U37). Only about 4 % of room either way
+- [ ] 10 nF from frame to ground, and the high-resistance tie itself, in a commit. R175, R176 and C185 unchanged
+- [ ] How long a reading must last before nerv acts, for foreign voltage and for R188 shorted. Proposed: 0.2 s, fine for audit
 - [ ] Maker's part number of the plug, and which wire thickness it takes
 
 **From rose**
@@ -164,7 +177,7 @@ Pressed must read both contacts open, released both closed. If only one changes,
 
 **Mine**
 - [ ] Measure the cable's single wires: thickness, and bend at 5 mm radius
-- [ ] audit's check of static on the plate, joined only to the metal frame
+- [x] audit's check of static on the plate, joined only to the metal frame: with the additions above
 - [ ] ODU: does the plug take a 4.8 mm cable, at what pulling angle does it open, price and minimum order
 - [ ] Pulse rating of the 43 and 16 ohm resistors, and the fuse against static
 - [ ] Clamp leakage over temperature
