@@ -10,8 +10,8 @@ Our 16 µF at the input carry 50 W only this long, until `U32` may switch off at
 
 | Voltage at the neck | Time |
 |---|---|
-| 48 V | 0.21 ms |
-| 40 V | 0.11 ms |
+| 48 V | 0.20 ms |
+| 40 V | 0.09 ms |
 | 36 V | 0.04 ms |
 
 So count every break from **0.01 ms** up. An ordinary data logger misses them.
