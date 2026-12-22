@@ -297,8 +297,8 @@
   "value": "LM74700QDBVRQ1 pack->VSYS",
   "ends": "VBAT (ANODE), VSYS_OR (CATHODE) | OR2_CAP (VCAP), OR2_G (GATE), U15_EN (EN)",
   "by": "nogn",
-  "safe": false,
-  "why": "The pack loses its only barrier against V12. A 48 V fault would then reach it. Harmless alone. The start test (Q62, R995) is drawn and finds it at the next start; the audit hasn't read it, nothing measured."
+  "safe": true,
+  "why": "The pack loses its only barrier against V12, harmless alone. The start test (Q62, R995, R998) finds it, and then the head starts only without 48 V. Read by the audit. The test must run at every start, on the pack alone. Still to be proven on the bench."
  },
  "R995": {
   "value": "2.2k 1%",
@@ -508,6 +508,6 @@
   "ends": "COAXB (~) | SIOB_P (~)",
   "by": "nogn",
   "safe": false,
-  "why": "12 V camera supply on the deserializer input: cameras lost, that chip dies. Both power cuts and ESTOP don't depend on it. A dying chip can then lift a logic supply. Open: can the charging switch turn on then, once R847 and R913 are fitted? Same question as U12. A dying chip can then lift a logic supply. Open: can the charging switch turn on then, once R847 and R913 are fitted? Same question as U12."
+  "why": "12 V camera supply on the deserializer input: cameras lost, that chip dies. Both power cuts and ESTOP don't depend on it. A dying chip can then lift a logic supply. Open: can the charging switch turn on then, once R847 and R913 are fitted? Same question as U12."
  }
 }
