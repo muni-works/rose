@@ -46,7 +46,22 @@ BRK_BUS --+-- switch AX --- resistor A --- choke --- switch AY --- shunt --- GND
 | one open, old, -10 C | 56.5 V |
 | the same, capacity also 45 % down | 56.6 V |
 
-**So only 0.2 V are left to nerv's 57 V, not 1.1 V.** The highest row comes from both channels letting go in the same instant: the bus then jumps by about 3 V, because up to 47 A stop at once and 0.055 to 0.065 ohm sit in front of the ceramics. One channel alone gives 55.6 V. All parts at their limits at once is unlikely, and the model switches in zero time, so this is an upper bound. multisim decides. If it confirms this, 0.15 instead of 0.22 ohm in R91 to R94 would bring about 0.8 V in this one case (0.0475 ohm in all: 55.9 V). Not checked for chatter, not changed.
+**So only 0.2 V are left to nerv's 57 V, not 1.1 V. The coordinator doesn't sign below 1 V.** The highest row comes from both channels letting go in the same instant: up to 47 A stop at once, and 0.055 to 0.065 ohm sit in front of the ceramics. With real switching edges (60 to 200 ns) it is 56.6 V.
+
+- **Counted in:** tolerance, drift and offset of the four deciders, delays, capacitance, resistance, 20 to 60 nH to each capacitor, 0.75 V for nerv's diode.
+- **Not counted in:** the cable and contacts between the boards (about 0.1 V at 19 A, estimate), voltage steps from the motors' own switching, a tolerance of the 57 V themselves. Above them come the motors: they report a fault at 60 V.
+
+**What brings 1 V** (`margin.ts`, 220 to 300 tries per value, one seed; for after multisim's run, nothing changed yet):
+
+| Change | New, 20 C | Four old, -10 C | One open, old, -10 C |
+|---|---|---|---|
+| as drawn (0.22 ohm) | 56.6 V | 56.1 V | 56.5 V |
+| R91 to R94: 0.15 ohm | 56.0 V | 56.1 V | 56.5 V |
+| the same, and no capacitor above 0.165 ohm | 56.0 V | 55.6 V | **55.9 V** |
+| the same, R14 and its likes 1.3 times larger | | 55.6 V | 55.8 V |
+
+- **Smaller resistors alone don't do it:** with old, cold capacitors their own resistance counts. A weaker kick alone doesn't either: 0.4 V at most, and the switches then run at up to 150 kHz.
+- **0.165 ohm per capacitor** is 5 times the new value. New ones at -10 C stay below (3.6 times), old ones at -10 C don't (7.3). **Proposal: the self-test measures it.** At 21 A three capacitors at the limit make the bus jump by about 1.2 V. Above that no start: too old or too cold. Firmware only, not checked yet whether U20 sees it cleanly behind its filter.
 
 **So the board takes four (J8 to J11).** The random sets left 1.1 V in the worst row. nerv and the coordinator have ruled out two. Each switch then runs at up to 24 kHz. The model is simple, multisim has to confirm it.
 
@@ -159,7 +174,14 @@ CSD19532Q5B, 100 V. While braking 5.5 W conduction plus up to 3.6 W switching at
 - **X takes less than Y: IR allows 140 A pulsed.** What follows is a bonus and not counted on. With 10 V on the gate it passes about 102 A at 50 V (112 with the highest Zener) and then has nearly the full bus across it: 6 to 7 mJ, chip about +15 K. That's IR's typical curve (fig. 3), the sheet gives no maximum. With 12 V it would be 140 A. multisim checks whether the falling drain pushes the gate higher for a moment.
 - TI allows 400 A pulsed in Y. What flows is about 0.02 A2s and warms neither copper nor wires noticeably. The choke then returns about 8 mJ through D35/D38.
 - **The choke isn't chosen, and the demand on it stays,** although X limits as well: X's limit is only a typical curve. Without both, 1,500 A would flow, far over the 400 of Y. No part before the maker's curve up to 310 A is in hand. It must keep 0.2 uH at 310 A and be at most 6 mm high. Coilcraft's sheet can't be downloaded automatically.
-- **Proposal, not decided: an air-core coil of 220 nH.** Without a core nothing saturates, so no curve up to 310 A is needed. Calculated with 0.22 uH: 302 A at most without any limit from X, Y takes 400. Candidate Coilcraft 2222SQ-221: 5.7 mm high and 5 A continuous according to shop listings, sheet missing. **Open:** tolerance (at least 0.2 uH), 25 A for 0.23 s, steel nearby, its stray field beside the sensing parts. The bus peaks don't get worse with 0.25 to 0.4 uH (`peaks.ts`). With a shunt of 5 nH normal switching reaches 80 mV and could trip the short-circuit switch-off (79 at the lowest), so the shunt must then stay at 3 nH or less
+- **Proposal, not decided: an air-core coil of 220 nH.** Without a core nothing saturates, so no curve up to 310 A is needed. Calculated with 0.22 uH: 302 A at most without any limit from X, Y takes 400. Candidate Coilcraft 2222SQ-221: 5.7 mm high and 5 A continuous according to shop listings, sheet missing. **Open:** tolerance (at least 0.2 uH), height with tolerance, wire, steel nearby. Estimated with 14 turns of 1 mm wire, 4.5 mm mean diameter:
+  - **Heat:** +1.6 K in the longest fall. At 250 W for 5 s in one channel +6 K. The 5 A only count for longer than the rail lasts anyway
+  - **Stray field on its axis at 25 A:** 1.1 mT at 10 mm, 0.14 at 20 mm, 0.04 at 30 mm, 0.01 at 50 mm (the earth's: 0.05). In a hard short 12 times that for about 1 us
+  - **Short-circuit sensing:** a loop of 10 mm2 picks up 7.5 mV behind the filter at 10 mm, 2.2 at 15 mm, 0.9 at 20 mm. It trips at 79. So at least 15 mm away, axis not pointing at the shunt, sense wires as a tight pair. The light sensor's signal is a slow 2.85 V and isn't bothered by that
+  - **Motor encoders:** at least 50 mm away. What field an RS motor's encoder takes isn't known
+  - **Height:** 5.7 mm of the about 6.4 above a 1.6 mm board. **Shaking:** two solder joints aren't enough for a coil on its own, so glue it down along its length
+
+   The bus peaks don't get worse with 0.25 to 0.4 uH (`peaks.ts`). With a shunt of 5 nH normal switching reaches 80 mV and could trip the short-circuit switch-off (79 at the lowest), so the shunt must then stay at 3 nH or less
 - **Normal switching doesn't trip it:** with a shunt of 5 nH 71 mV arrive behind the filter, it trips at 79 to 86. Distributors give 0.5 to 5 nH for the WSK series, Vishay's own sheet is missing. **To be measured on the bench before the first run.**
 - The latch can only hold from about 8 to 9.5 V of supply up (D39), because TI promises the comparator's output from 3.3 V only.
 
@@ -216,7 +238,20 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 | Light sensor slower than 60 us | less than 225 J pass, at 150 us only about 100 J | bench, before the first run |
 | Test amplifiers' supply gone | both channels lose their test reading at once | self-test: both failed |
 | Ground of J1 open | before arming 0.27 V across R16. While running, D2 and D3 carry the current through J2, **for one event.** S5BC: 100 A for 8.3 ms, 1.15 V at 5 A (Diodes DS16007) | U20, before arming |
-| **Plus of J1 open while running** | the board lives on its capacitors, nothing brakes | **firmware rule:** bus and `BRK_S1`/`BRK_S2` more than 2 V apart for 50 ms while a port is on, then `BRK_OK` stops |
+| **Plus of J1 open while running** | the board lives on its capacitors, nothing brakes | **firmware rule:** bus and `BRK_S1`/`BRK_S2` more than 2 V apart for 50 ms while a port is on, then `BRK_OK` stops and `BRK_STAT` shows 80 % for as long as the capacitors last. nerv can then tell it from a dead monitor, where both stop |
+
+### The brake plug: no single contact may end all braking (coordinator, 2026-12-22)
+
+On paper only, goes into the circuit after multisim's run.
+
+| Way | One contact open | Verdict |
+|---|---|---|
+| One plug per channel, each with its own two capacitors | the other channel brakes alone, on two capacitors: up to **57.3 V** old and cold, 59.5 V if one of those is open too | no, over the limit |
+| **Two XT30 side by side on the same bus, each good for the full current** | nothing changes, the other one carries 19 A for 0.2 s (Amass: 15 A for good, 30 A for a minute) | **chosen** |
+
+**Two contacts hide each other's fault, so each plus gets its own check while running:** one N-channel transistor between each plus contact and the bus, its body diode toward the bus. Normally on. About once a second U20 switches one off for a few milliseconds. With a good contact the plug side stays at the bus, held by the other plug. With an open one 100k pull it to 0. **It fails safe:** switched off or dead, its body diode still lets braking current through, at about 0.8 V more. Then nerv finishes the step and sits.
+
+Open: the gate supply (10 V above the bus), the ground contacts (an open one of two isn't found this way), the second socket on nerv, room for both plugs, bridge and voltage checks for the new parts.
 
 ### Single failures that can drop the robot, or end all braking
 
@@ -228,9 +263,9 @@ For Cam's decision about free walking. Each one is a single part or contact.
 | U20 sends the "ground touched" code (8 %) twice without reason | nerv switches the ports off: **robot falls** |
 | One electrolytic capacitor or its wires shorted | brake bus shorted, ports off: **robot falls** |
 | Plus wire behind X, or the film near its plus end, touches ground during a fall | X dies, ports off. The robot is already falling |
-| Plus of J1 opens | **no braking at all.** Noticed after 50 ms, only once the firmware exists |
+| Plus of J1 opens | **no braking at all.** Noticed after 50 ms, only once the firmware exists. To be designed out, see above |
 | Ground of J1 opens | braking goes on through D2 and D3, for one event |
-| U20, U1 or D1 dead while walking | braking goes on, `BRK_OK` stops. **Open: what nerv does then while the robot runs** |
+| U20, U1 or D1 dead while walking | braking goes on, `BRK_OK` stops. nerv (planned, not programmed): limbs stay on, finish the step, no joint above about 1 rad/s, sit, then off. No new start until a person has checked |
 
 A dead decider, switch, choke or resistor costs one channel only, the other holds 1,000 W.
 
@@ -282,5 +317,5 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 ```
 VCAD_KICAD_SYMBOLS=<KiCad symbols + lib> VCAD_KICAD_FOOTPRINTS=<KiCad footprints + lib> vcad export brake.loon brake.vcad --no-cache
-node calc.ts; node chatter.ts 60 11; node cutoff.ts 24 11; node peaks.ts 7 500
+node calc.ts; node chatter.ts 60 11; node cutoff.ts 24 11; node peaks.ts 7 500; node margin.ts 2 7 220
 ```
