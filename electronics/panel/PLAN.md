@@ -27,7 +27,15 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | Two temperature sensors on 2-wire leads | measuring chip, address 0x48. A third input measures the sensors' supply, so its error cancels | TLA2024; 10k sensors, 1 % in resistance and curve, 10k 0.1 % pull-ups |
 | Second light at the front | plug | open |
 
-**Current:** nerv allows 250 mA running and 350 mA at start. Two Noctua NF-A4x20 5V PWM fans at 0.1 A each would need about 255 mA with light and sounder; nerv accepts 300 mA running for now, but its 5 V budget isn't proven. Two fans also need a two-fan chip and one limiter each.
+**Current from nerv's 5 V, calculated.** nerv's switch limits it to 0.36 to 0.52 A.
+
+| State | Current |
+|---|---|
+| Two fans at full speed (NF-A4x20 5V PWM, 0.1 A each at most), all lights, sounder, chips | about 0.27 A. nerv plans for 0.3 A |
+| One fan shorted, held by its limiter | up to 0.32 A |
+| Both fans starting or stuck, both at their limiters | up to 0.37 A. **Not measured** |
+
+A second light at the front has to fit in the remaining 0.03 A. Two fans need a two-fan chip and one limiter each.
 
 ## Light and sounder
 | State | Light | Sound |
@@ -109,7 +117,7 @@ Agreed with the coordinator. None of it is written yet.
 ## Needed before drawing
 **From nerv**
 - [x] Commit with J5: pins, plug part number, 5 V limiter (0.4 A), bus buffer
-- [x] 300 mA running for two fans: accepted for now
+- [ ] 0.3 A running and up to 0.37 A at start in nerv's 5 V budget
 - [ ] 0.53 V on BTN_PWR while pressed: checked against U50's sheet
 - [ ] The firmware duties above in FIRMWARE.md. Still missing or different in 51fb01c0: panel lost must lower the arms after 2 s, not 5 s; fan lost means below half speed for 5 s; write all settings again after a gap and read them back; turn on the fan chip's watchdog
 
