@@ -1,0 +1,52 @@
+;; vcad repro: a pour net whose pad sits inside a keepout rule area.
+;;   (a) The router aims at that pad, finds it "blocked by keepout", and gives up. It
+;;       ignores the same-net copper it could legally reach: the pour's exit tab just
+;;       outside the rule area, and the hand-placed via in that tab.
+;;   (b) The hand-placed [EcadVia] in the tab is dropped from the output as leaf copper.
+;;
+;; Board: F.Cu pour P (5,5)-(25,20), covered by an F.Cu rule area (tracks + vias not
+;; allowed, pours + pads allowed; footprint hart_repro:Repro_Keepout_P, placed as art).
+;; TP1 (P) sits inside it. An exit tab pour P (24.5,11)-(28,14) overlaps the pour, lies
+;; mostly outside the rule area, and holds a hand-placed through via at (27,12.5).
+;; R1 pad 1 (P) is outside, at x=34. Same set-up as the hart-bms-hv B_FUSED / PACK_POS
+;; bars and their exit tabs.
+;;
+;; Expected: R1.1 is routed to the tab copper or to the via at (27,12.5), a ~6 mm run
+;;   with nothing in the way, and the hand via is kept.
+;; Actual (~/fanout/target-main and target-land builds, 2026-12-22, identical):
+;;   Routed 50.0% of connections ... 1 traces, 0 vias
+;;   unrouted nets (1): P
+;;     P (15.00,12.50) -> (33.17,12.50): blocked by keepout
+;;   The via at (27,12.5) is not in the output (0 vias), and drc_check reports P as 2 islands.
+;;   On hart_bms_hv.loon this left R23/R26/R38 (B_FUSED), R24/R25/R39 (PACK_POS) and R5
+;;   (PACK_NEG) open. hart works around it with a test-point pad in each exit tab (TP1-TP3)
+;;   and one hand-laid In2 trace.
+;;
+;; Run (stage footprints the way electronics/hart-bms-hv/build.sh does, add this dir's
+;; library, then):
+;;   ln -sfn "$(pwd)/hart_repro.pretty" /tmp/hart-bms-hv-fps/hart_repro.pretty
+;;   VCAD_KICAD_FOOTPRINTS=/tmp/hart-bms-hv-fps VCAD_KICAD_SYMBOLS=/tmp/hart-bms-hv-syms \
+;;     vcad route pour_pad_in_keepout.loon /tmp/pk.kicad_pcb
+;;   grep -c '(at 27 12.5)' /tmp/pk.kicad_pcb     # expect the via to survive
+;;   DRC_VERBOSE=1 drc_check /tmp/pk.kicad_pcb    # expect 0 open links (../tools/drc_check.rs)
+
+[let R0603 "Resistor_SMD:R_0603_1608Metric"]
+[let part [fn [ref lib val fp pins]
+  #[[EcadSymbol ref lib val fp 0.0 0.0 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+
+[part "TP1" "Connector:TestPoint" "P" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "P"]]
+[part "R1"  "Device:R" "1k" R0603 #["1" "P" "2" "Y"]]
+[part "R2"  "Device:R" "1k" R0603 #["1" "Y" "2" "Z"]]
+
+;; 40 x 30 mm, 4 layers, same rules as hart-bms-hv
+[EcadBoard 0.0 0.0 40.0 30.0 2.0 1.6 4.0]
+[EcadRules 0.09 0.09 0.40 0.20 0.30 0.15]
+[EcadPourRect "P" "F.Cu"  5.0  5.0 25.0 20.0 1]   ; the "bar" pour, under the rule area
+[EcadPourRect "P" "F.Cu" 24.5 11.0 28.0 14.0 1]   ; exit tab, outside the rule area
+[EcadVia 27.0 12.5 0.60 0.30 "P"]                 ; hand-placed attach via in the tab
+[EcadArt "KO1" "hart_repro:Repro_Keepout_P" 0.0 0.0 0.0]
+
+[EcadPlace "TP1" 15.0 12.5 0.0]
+[EcadPlace "R1"  34.0 12.5 0.0]
+[EcadPlace "R2"  34.0 20.0 0.0]

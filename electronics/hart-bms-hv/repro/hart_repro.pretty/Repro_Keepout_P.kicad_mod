@@ -1,0 +1,13 @@
+(footprint "Repro_Keepout_P"
+	(version 20241229)
+	(generator "hand")
+	(layer "F.Cu")
+	(descr "vcad repro (pour_pad_in_keepout.loon): one F.Cu rule area over the P pour at (5,5)-(25,20), placed at (0,0). No tracks or vias; pads and pours allowed. Same form as hart_bms_hv:HV_Power_Keepouts.")
+	(tags "keepout rule area repro")
+	(property "Reference" "REF**" (at 0 -1 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+	(property "Value" "Repro_Keepout_P" (at 0 1 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1) (thickness 0.15))))
+	(attr board_only exclude_from_pos_files exclude_from_bom)
+	(zone (net 0) (net_name "") (layer "F.Cu") (hatch edge 0.5) (connect_pads (clearance 0)) (min_thickness 0.25)
+		(keepout (tracks not_allowed) (vias not_allowed) (pads allowed) (copperpour allowed) (footprints allowed))
+		(polygon (pts (xy 5.00 5.00) (xy 25.00 5.00) (xy 25.00 20.00) (xy 5.00 20.00))))
+)

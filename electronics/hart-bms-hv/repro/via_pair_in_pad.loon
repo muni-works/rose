@@ -1,0 +1,122 @@
+;; vcad repro: `vcad route` drops two same-net through vias 0.18 mm apart (hole edge to
+;; hole edge) inside ONE pad. They are plane drops with no tracks on them, and they
+;; break the board's own hole-to-hole rule (drc_json: 0.25 mm).
+;;
+;; Board: TQFP-48 (U1) with GND on pins 17/28/31/32 and a solid GND plane on In1. Every
+;; other pin goes to a 0402 in a ring around the chip, so the escapes are crowded, as
+;; under the BQ76952 on hart-bms-hv.
+;;
+;; Expected: at most one plane drop per pad, or any two drilled holes >= 0.25 mm apart.
+;; Actual (~/fanout/target-main and target-land builds, 2026-12-22, identical):
+;;   (via (at 15.80 18.79) ... (net GND))  and  (via (at 16.17 18.75) ... (net GND))
+;;   both inside U1.28 (15.84,18.75, 1.475 x 0.3), no segment on either. drc_json:
+;;   HoleToHole: Hole-to-hole spacing 0.180mm < 0.250mm
+;; On the full hart_bms_hv.loon the same thing happens on the B_NEG plane (U1.31/32: three
+;; drops at (55.50,12.75) (55.84,12.59) (56.17,12.75)). It also happens on signal nets,
+;; when two routed branches leave one pad and each drops its own via at the pad
+;; (AFE_CHG at R33.1 78.46,29.17 / 78.14,29.02; +3V3 at U3.53/54 20.98,54.55 / 20.64,54.64).
+;; That's 8 pairs at 0.15-0.20 mm.
+;;
+;; Run (stage footprints the way electronics/hart-bms-hv/build.sh does, then):
+;;   VCAD_KICAD_FOOTPRINTS=/tmp/hart-bms-hv-fps VCAD_KICAD_SYMBOLS=/tmp/hart-bms-hv-syms \
+;;     vcad route via_pair_in_pad.loon /tmp/vp.kicad_pcb
+;;   kicad2json /tmp/vp.kicad_pcb /tmp/vp.pcb.json && drc_json /tmp/vp.pcb.json   # expect no HoleToHole
+
+[let R0402 "Resistor_SMD:R_0402_1005Metric"]
+[let part [fn [ref lib val fp pins]
+  #[[EcadSymbol ref lib val fp 0.0 0.0 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+[part "U1" "hart_bms:BQ76952" "BQ76952" "Package_QFP:TQFP-48_7x7mm_P0.5mm" #["1" "S1" "2" "S2" "3" "S3" "4" "S4" "5" "S5" "6" "S6" "7" "S7" "8" "S8" "9" "S9" "10" "S10" "11" "S11" "12" "S12" "13" "S13" "14" "S14" "15" "S15" "16" "S16" "17" "GND" "18" "S18" "19" "S19" "20" "S20" "21" "S21" "22" "S22" "23" "S23" "24" "S24" "25" "S25" "26" "S26" "27" "S27" "28" "GND" "29" "S29" "30" "S30" "31" "GND" "32" "GND" "33" "S33" "34" "S34" "35" "S35" "36" "S36" "37" "S37" "38" "S38" "39" "S39" "40" "S40" "41" "S41" "42" "S42" "43" "S43" "44" "S44" "45" "S45" "46" "S46" "47" "S47" "48" "S48" ]]
+[part "R1" "Device:R" "1k" R0402 #["1" "S1" "2" "GND"]]
+[part "R2" "Device:R" "1k" R0402 #["1" "S2" "2" "GND"]]
+[part "R3" "Device:R" "1k" R0402 #["1" "S3" "2" "GND"]]
+[part "R4" "Device:R" "1k" R0402 #["1" "S4" "2" "GND"]]
+[part "R5" "Device:R" "1k" R0402 #["1" "S5" "2" "GND"]]
+[part "R6" "Device:R" "1k" R0402 #["1" "S6" "2" "GND"]]
+[part "R7" "Device:R" "1k" R0402 #["1" "S7" "2" "GND"]]
+[part "R8" "Device:R" "1k" R0402 #["1" "S8" "2" "GND"]]
+[part "R9" "Device:R" "1k" R0402 #["1" "S9" "2" "GND"]]
+[part "R10" "Device:R" "1k" R0402 #["1" "S10" "2" "GND"]]
+[part "R11" "Device:R" "1k" R0402 #["1" "S11" "2" "GND"]]
+[part "R12" "Device:R" "1k" R0402 #["1" "S12" "2" "GND"]]
+[part "R13" "Device:R" "1k" R0402 #["1" "S13" "2" "GND"]]
+[part "R14" "Device:R" "1k" R0402 #["1" "S14" "2" "GND"]]
+[part "R15" "Device:R" "1k" R0402 #["1" "S15" "2" "GND"]]
+[part "R16" "Device:R" "1k" R0402 #["1" "S16" "2" "GND"]]
+[part "R17" "Device:R" "1k" R0402 #["1" "S18" "2" "GND"]]
+[part "R18" "Device:R" "1k" R0402 #["1" "S19" "2" "GND"]]
+[part "R19" "Device:R" "1k" R0402 #["1" "S20" "2" "GND"]]
+[part "R20" "Device:R" "1k" R0402 #["1" "S21" "2" "GND"]]
+[part "R21" "Device:R" "1k" R0402 #["1" "S22" "2" "GND"]]
+[part "R22" "Device:R" "1k" R0402 #["1" "S23" "2" "GND"]]
+[part "R23" "Device:R" "1k" R0402 #["1" "S24" "2" "GND"]]
+[part "R24" "Device:R" "1k" R0402 #["1" "S25" "2" "GND"]]
+[part "R25" "Device:R" "1k" R0402 #["1" "S26" "2" "GND"]]
+[part "R26" "Device:R" "1k" R0402 #["1" "S27" "2" "GND"]]
+[part "R27" "Device:R" "1k" R0402 #["1" "S29" "2" "GND"]]
+[part "R28" "Device:R" "1k" R0402 #["1" "S30" "2" "GND"]]
+[part "R29" "Device:R" "1k" R0402 #["1" "S33" "2" "GND"]]
+[part "R30" "Device:R" "1k" R0402 #["1" "S34" "2" "GND"]]
+[part "R31" "Device:R" "1k" R0402 #["1" "S35" "2" "GND"]]
+[part "R32" "Device:R" "1k" R0402 #["1" "S36" "2" "GND"]]
+[part "R33" "Device:R" "1k" R0402 #["1" "S37" "2" "GND"]]
+[part "R34" "Device:R" "1k" R0402 #["1" "S38" "2" "GND"]]
+[part "R35" "Device:R" "1k" R0402 #["1" "S39" "2" "GND"]]
+[part "R36" "Device:R" "1k" R0402 #["1" "S40" "2" "GND"]]
+[part "R37" "Device:R" "1k" R0402 #["1" "S41" "2" "GND"]]
+[part "R38" "Device:R" "1k" R0402 #["1" "S42" "2" "GND"]]
+[part "R39" "Device:R" "1k" R0402 #["1" "S43" "2" "GND"]]
+[part "R40" "Device:R" "1k" R0402 #["1" "S44" "2" "GND"]]
+[part "R41" "Device:R" "1k" R0402 #["1" "S45" "2" "GND"]]
+[part "R42" "Device:R" "1k" R0402 #["1" "S46" "2" "GND"]]
+[part "R43" "Device:R" "1k" R0402 #["1" "S47" "2" "GND"]]
+[part "R44" "Device:R" "1k" R0402 #["1" "S48" "2" "GND"]]
+;; 40 x 40 mm, 4 layers, same rules as hart-bms-hv; 0402s in four rows of 11 round U1
+[EcadBoard 0.0 0.0 40.0 40.0 2.0 1.6 4.0]
+[EcadRules 0.09 0.09 0.40 0.20 0.30 0.15]
+[EcadPour "GND" "In1.Cu"]
+[EcadPlace "U1" 20.0 20.0 180.0]
+[EcadPlace "R1" 12.5 14.0 0.0]
+[EcadPlace "R2" 12.5 15.2 0.0]
+[EcadPlace "R3" 12.5 16.4 0.0]
+[EcadPlace "R4" 12.5 17.6 0.0]
+[EcadPlace "R5" 12.5 18.8 0.0]
+[EcadPlace "R6" 12.5 20.0 0.0]
+[EcadPlace "R7" 12.5 21.2 0.0]
+[EcadPlace "R8" 12.5 22.4 0.0]
+[EcadPlace "R9" 12.5 23.6 0.0]
+[EcadPlace "R10" 12.5 24.8 0.0]
+[EcadPlace "R11" 12.5 26.0 0.0]
+[EcadPlace "R12" 27.5 14.0 0.0]
+[EcadPlace "R13" 27.5 15.2 0.0]
+[EcadPlace "R14" 27.5 16.4 0.0]
+[EcadPlace "R15" 27.5 17.6 0.0]
+[EcadPlace "R16" 27.5 18.8 0.0]
+[EcadPlace "R17" 27.5 20.0 0.0]
+[EcadPlace "R18" 27.5 21.2 0.0]
+[EcadPlace "R19" 27.5 22.4 0.0]
+[EcadPlace "R20" 27.5 23.6 0.0]
+[EcadPlace "R21" 27.5 24.8 0.0]
+[EcadPlace "R22" 27.5 26.0 0.0]
+[EcadPlace "R23" 14.0 12.5 90.0]
+[EcadPlace "R24" 15.2 12.5 90.0]
+[EcadPlace "R25" 16.4 12.5 90.0]
+[EcadPlace "R26" 17.6 12.5 90.0]
+[EcadPlace "R27" 18.8 12.5 90.0]
+[EcadPlace "R28" 20.0 12.5 90.0]
+[EcadPlace "R29" 21.2 12.5 90.0]
+[EcadPlace "R30" 22.4 12.5 90.0]
+[EcadPlace "R31" 23.6 12.5 90.0]
+[EcadPlace "R32" 24.8 12.5 90.0]
+[EcadPlace "R33" 26.0 12.5 90.0]
+[EcadPlace "R34" 14.0 27.5 90.0]
+[EcadPlace "R35" 15.2 27.5 90.0]
+[EcadPlace "R36" 16.4 27.5 90.0]
+[EcadPlace "R37" 17.6 27.5 90.0]
+[EcadPlace "R38" 18.8 27.5 90.0]
+[EcadPlace "R39" 20.0 27.5 90.0]
+[EcadPlace "R40" 21.2 27.5 90.0]
+[EcadPlace "R41" 22.4 27.5 90.0]
+[EcadPlace "R42" 23.6 27.5 90.0]
+[EcadPlace "R43" 24.8 27.5 90.0]
+[EcadPlace "R44" 26.0 27.5 90.0]
