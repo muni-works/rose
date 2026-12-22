@@ -125,6 +125,23 @@ Decided by the coordinator: hart's charger moves here, because hart's board does
   - **Its battery pins take 20 V, so the 21 V at the contact have to be worked out again.** Over 16 V for longer, or over 20 V for a moment: protection in front of it, or another part.
   - Every resistor at the voltage pin, the current setting and the over-voltage pin gone through once open and once shorted.
   - The tests of `Q15` and `Q3` need proof that the charger is off, not just the command.
+- **A diode between the charger and `VBAT` (new, 2026-12-22, for the audit to read before it's drawn).** The contact sees up to 21.5 V for about 2 µs if `Q1` shorts, the charger's battery pins take 20 V. A 40 V Schottky behind the current sensing keeps that away. The voltage is measured behind the diode, at `VBAT`, so its drop doesn't matter. Costs about 0.4 W at 1 A **[E]**. It also keeps the pack from feeding the charger. From 12.3 V at 97 % duty about 11.9 V are left, 11.1 V are needed.
+- **One fault at a time [C]:**
+
+  | Fault | What happens | Who stops it |
+  |---|---|---|
+  | Upper voltage resistor open, or lower one shorted | charger gives all it can, about 11.5 V at the pack | **the separate comparator on `VBAT`,** 10.8 to 11.05 V, below hart's own 11.07 V |
+  | Charger's upper switch shorted | the same | the same comparator |
+  | Upper resistor shorted, or lower one open | reads too high, no charging | |
+  | Current setting: upper resistor shorted, or lower one open | 0.9 A instead of 0.3, over 3 A asked for instead of 1 | `U48` limits its input to 1.14 to 1.26 A (10 kΩ), so about 1.3 A into the pack |
+  | Current setting: upper one open, or lower one shorted | off | |
+  | 40 mΩ shorted | charger sees no current | `U48`, the same 1.3 A |
+  | Over-voltage pin: upper one open, or lower one shorted | reads as too low, off | |
+  | Over-voltage pin: upper one shorted, or lower one open | up to 12.3 V on a pin that takes 7 V | **two resistors in a row above, two side by side below** |
+  | The diode shorted | charges as before. The 20 V limit is open until `Q1` shorts as well | nobody notices, two faults |
+  | The comparator dead | charges as before | tested at every start: `U36` has to see it trip |
+
+  1.3 A into a 1.1 Ah cell at 0 to 10 °C, where only 0.3 A is allowed: hart has to say whether its board stops that.
 - **New trap: the charger holds `VBAT` up even without a pack.** So "pack there" may only come from its message, and the tests of `Q15` and `Q3` need the charger off. `tools/latch_rules.rs` has to change for that.
 - **Waking an empty pack on the neck:** one short pulse of a few mA from `U36` onto `VBAT` when 48 V arrives, once. It replaces the pulse on the charge contact.
 
