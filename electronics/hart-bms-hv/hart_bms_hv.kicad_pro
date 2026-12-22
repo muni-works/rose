@@ -13,7 +13,7 @@
         "min_clearance": 0.09,
         "min_copper_edge_clearance": 0.3,
         "min_hole_clearance": 0.09,
-        "min_hole_to_hole": 0.15,
+        "min_hole_to_hole": 0.25,
         "min_through_hole_diameter": 0.2,
         "min_track_width": 0.09,
         "min_via_annular_width": 0.1,
@@ -34,7 +34,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "r11.kicad_pro",
+    "filename": "i.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -53,6 +53,48 @@
         "via_diameter": 0.4,
         "via_drill": 0.2,
         "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.18,
+        "line_style": 0,
+        "microvia_diameter": 0.6,
+        "microvia_drill": 0.3,
+        "name": "PACK",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.5,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.09,
+        "line_style": 0,
+        "microvia_diameter": 0.4,
+        "microvia_drill": 0.2,
+        "name": "RETURN",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "via_diameter": 0.4,
+        "via_drill": 0.2,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.09,
+        "line_style": 0,
+        "microvia_diameter": 0.4,
+        "microvia_drill": 0.2,
+        "name": "KELVIN",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.15,
+        "via_diameter": 0.4,
+        "via_drill": 0.2,
+        "wire_width": 6
       }
     ],
     "meta": {
@@ -60,7 +102,64 @@
     },
     "net_colors": null,
     "netclass_assignments": null,
-    "netclass_patterns": []
+    "netclass_patterns": [
+      {
+        "netclass": "PACK",
+        "pattern": "B_FUSED"
+      },
+      {
+        "netclass": "PACK",
+        "pattern": "FET_MID"
+      },
+      {
+        "netclass": "PACK",
+        "pattern": "PACK_NEG"
+      },
+      {
+        "netclass": "PACK",
+        "pattern": "PACK_POS"
+      },
+      {
+        "netclass": "PACK",
+        "pattern": "PDSG_RES"
+      },
+      {
+        "netclass": "RETURN",
+        "pattern": "B_NEG"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "AFE_SRN"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "AFE_SRP"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "SH2_N"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "SH2_P"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "SH3_N"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "SH3_P"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "TRIP_INN"
+      },
+      {
+        "netclass": "KELVIN",
+        "pattern": "TRIP_INP"
+      }
+    ]
   },
   "pcbnew": {
     "last_paths": {
