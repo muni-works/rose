@@ -140,7 +140,7 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
 - **Neither fits, whichever way it's turned.** The thinnest way to lay the 6-way is on its side: 13.1 mm thick, 14.4 mm wide. The 8-way needs at least 14.4 mm.
 - So skul has to find about 2 to 3.5 mm more thickness and about 12 mm more length, or the plug changes.
 
-**Asked for by nogn: 8 contacts** (2 × plus, 2 × minus, charge, charge ground, data, "plugged in"). **Our proposal: stay at 6,** with 2 × plus, 2 × minus, charge, data. The spare plus and minus stay (Coordinator, 2026-12-22). By hand, waiting for nogn:
+**Asked for by nogn: 8 contacts** (2 × plus, 2 × minus, charge, charge ground, data, "plugged in"). **Our proposal: stay at 6,** with 2 × plus, 2 × minus, charge, data. The spare plus and minus stay (Coordinator, 2026-12-22). By hand. nogn agrees (2026-12-22) except where marked open:
 
 - **Charging needs no ground of its own.** Its 1.8 A comes back through the two minus contacts, against the direction of the head's own current, so they carry less, not more.
   - Worst case on one minus contact alone: 6.3 A for up to 2 min or 10 A for 1 s, against 12 to 14 A at most.
@@ -151,7 +151,12 @@ nogn's proposal (2026-12-22): a 10-way Pico-Lock on its board that stays connect
   - Full charge only after valid data has arrived without a gap for a while (proposed: 2 s), and back to pulses when it stops (proposed: 1 s).
   - Data proves only the data and minus contacts. So the head also compares the pack's reported charge current with its own, and stops if they differ.
   - **What must not happen:** full charge on an open or half-inserted plug. The latch is what makes it fully inserted; the rules above limit the damage if it isn't.
-- **Open:** a pack someone switched off would be woken by the pulses too, and the pulses put up to 20 V, 20 mA on nogn's open contact, which it wanted dead. The pack doesn't send data yet.
+- **The pause between pulses has to be at least 1.5 s.** Our charge input holds 21.6 µF, all of it straight on the contact. With nogn's 1 µF and 10 kΩ to ground it takes 0.83 s from 20 V to 0.5 V, 1.0 s with 20 % more capacitance. After 0.5 s it's still at about 2 V, and the next pulse might not wake the pack.
+- **Who checks the data:** nogn proposes its heartbeat chip (own watchdog, off when blank), with the module's own signal needed as well. Fine with us. It may only listen on the line, so it doesn't upset the plug test.
+- **Proposed: also stop at once when the charge current drops to nearly zero,** and go back to pulses. On unplugging that takes milliseconds instead of 1 s, and a full pack needs no charge voltage.
+- **Open, for the coordinator:** the pulses put up to 20 V, 20 mA on nogn's open contact, and after an unplug it stays live until the charging stops. The rule so far was no live contacts on that half.
+- **Switching a pack off by hand:** unplug the neck and USB-C first, or the pulses wake it again. nogn puts that in the service steps.
+- The pack doesn't send data yet, so none of this is tested.
 - **If it does become 8 contacts** and charge touches "plugged in": nogn's charge switch cuts off after about 2 ms, with its 3.15 A fuse behind it (nogn's calculation). Our contact and its ground wire have to carry 3.15 A for longer than that.
 - **A second small plug for signals** only if one of these two fails. It makes the space problem worse.
 
