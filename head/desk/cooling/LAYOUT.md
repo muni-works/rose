@@ -1199,3 +1199,14 @@ Upright 2 to 4 mm of give are enough, lying down no cover does it.
 - skul's pick: 12. The jaw line rises straight from the chin to under the ear.
 - By points of the bent mesh, no tolerance. A whole hand needs about 40 to the chest: 18 does not leave that. rose's own check (stops at 35 / 20) was for the old chin.
 - Room inside, cameras, camera view downward and audit's look at the gap between chin and neck: not checked.
+
+**Cam on the chin, 22 December:** "18mm, but can we make the lines clean from the side and move the mouth down a bit (and make it a lil smaller?)", "chin too pointy", "straight line?", "how about 18 with a straight line? or does that impede tilt?" Built into the head's formula now (`headchin12.rs`, `headchin18.rs`, picture meshes only), mouth 6 lower and 15 % smaller. Shown to Cam: 12 and 18, both with a straight underside. By points of the mesh, no tolerance:
+
+| Straight underside | Touches the neck at | To the neck at 20 down | Lowest point over the chest at 20 down |
+|---|---:|---:|---:|
+| 12 longer, level | over 20 | 2.4 | 41.8 |
+| 18, whole underside lower towards the front (3 degrees) | **about 11** | -8.3 | 37.0 |
+| 18, only the outer edge lower, hollow round the neck inside | over 20 | 2.9 | 37.0 |
+
+- **Hard stops (audit, rose):** first robot 20 down and 19 back with the 12 chin. Later, before people get close, 17 and 16, unless a 40 mm block slides through freely on the real parts. So the stops are separate parts that can be swapped. audit advises against 18: too little nod left later (about 14 by rose). A flat hand fitting does not make the spot safe.
+- Open: gap between chin and neck over the whole travel, at least 25 or always at most 4 (audit). Inside the hollow it closes from 23.6 to 2.9, so it is a squeeze spot. Speaker and room behind the new mouth not checked.
