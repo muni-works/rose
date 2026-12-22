@@ -848,7 +848,7 @@ Conditions and pass marks: [`GAS_TEST.md`](GAS_TEST.md) (in #36) and 6b. Cheapes
 - **nogn: 26 W within 2 ms, 18 W after about 1 s,** with the computer in a 14 W mode while walking (rose to confirm). One of today's cells can do that when it's warm. Parts plan: [`HEAD_ONE_CELL.md`](HEAD_ONE_CELL.md). Page for a lab: [`SINGLE_CELL_LAB.md`](SINGLE_CELL_LAB.md).
 - skul: do two cells of 14.5 × 50 mm with 5 mm of blanket between them go into the one-cell chamber (27 × 81 × 34 mm inside)? **Yes (skul): staggered front to back, still 5 mm apart, 3.8 mm are left, with fixed insulation at front and back.** The sheet and blanket between them may lie at an angle, as long as it's 5 mm at the closest point.
 - **The opening (skul's check):** the way to the high one, on the slope, has 6.4 cm² at its tightest, the low one ends in only 3.7. **The high one alone is right as a direction (hart and audit),** in place of the rule of two openings. Conditions:
-  - 15 mm free all round behind a raised rim. Tested with hand, cloth and pillow, also with the head on that side and on its face.
+  - **With half of the edge covered, 6.4 cm² are still free** (skul's rule, audit agrees, 2026-12-22, in place of 15 mm all round). **Tested by pressure, not only by area:** hand, cloth and pillow, also with the pillow over all of it and with the cloth where the flap has to open. The flaps open fully every time. Also with the head on that side and on its face. No flush cover. The 6.4 cm² stay provisional until this cell's flow is measured.
   - **The flap is no single point of failure:** two separate flaps, or one foil that tears by itself. Each way is enough alone, tested with the other one glued shut.
   - **A cold leak doesn't get out at the top,** because the vapour is heavier than air. So the chamber is tight to fan, motor and boards, downwards too.
   - No rain gets in, and the rain cover doesn't narrow the 6.4 cm².
@@ -949,6 +949,23 @@ Asked by the Coordinator, 2026-12-22. **Yes. No standard I could look into measu
 2. **three runs with the pack in its shell (step 3): it stays at one cell, and flame and gas go out only at the back.**
 
 That's about 23,000 to 49,000 dollars, both ranges guesses. The filter is no longer a condition then. **In this head shape there is none.** **What Cam would accept with it: in the rare case that a cell burns, it's as bad for people beside it as a burning phone. Put it down, get out, air the room.** With children there I'd still want step 4, the measurement at the face, before saying yes.
+
+**audit has read this page (2026-12-22, at `fe226ea4`): agreed, with conditions. It lifts nothing: no cells near people, in the hand or charging indoors until the tests have passed.**
+
+- **For children the measurement at the face will most likely fail, and we know that now.** One cell's 123 to 294 mg HF, spread evenly and without a filter:
+
+  | room | HF in the air | our mark, 1.5 over 15 min |
+  |---|---|---|
+  | 30 m³ | 4 to 10 mg/m³ | 3 to 7 times over |
+  | 10 m³ | 12 to 29 mg/m³ | 8 to 20 times over |
+
+  **So in this shape there's most likely no battery near children.** Fresh air lowers it, standing close raises it. The study's own chamber fits: up to 50 ppm, about 41 mg/m³.
+- The total can be higher: nobody measured the gases with phosphorus and fluorine.
+- **The comparison with a phone is fair for the amount, not for how likely it is.** A phone's pack is tested and made in millions, ours is built by hand.
+- **Adults need a mark that can be met, or step 4 decides nothing.** audit's proposal: at the face, 0.5 m, in 30 m³, never over 25 mg/m³ HF, and no jet, flame or hot part towards the front. **The Coordinator decides, open.**
+- **The three runs in the shell are done full and half full,** so six. With one cell they no longer show "stays at one cell" but where gas, flame and heat go. The costs above count three.
+- **Three good runs prove little:** up to about 60 % could still fail. **The main protection is that it doesn't start.** So also: every single electrical fault tried on the real board, drops, crush, 26 W warm and with an aged cell, each cell checked on arrival, a check list for building.
+- **Rule for people if it smokes or smells:** put it down, get out, air the room, see a doctor even if you feel fine. **Not in cars, lifts or small closed rooms.**
 
 ## 7. A cell that lets gas out: noticing it, and what then
 

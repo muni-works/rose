@@ -28,11 +28,16 @@
 |---|---|---|
 | **HF** | FTIR with a short heated line, **and** gas-washing bottles as a second method. The chamber's walls rinsed and counted too | mg in all, and over time |
 | **CO** | FTIR or another continuous method | mg in all, and over time |
-| CO2, hydrogen, hydrocarbons, other fluorine compounds, acrolein | what your method gives without extra effort | list with price if it costs more |
+| CO2, hydrogen, hydrocarbons, acrolein | what your method gives without extra effort | list with price if it costs more |
+| **gases with phosphorus and fluorine** (POF3, PF5) | your proposal | a line of its own, with a price |
 | **temperature** | cell in the middle and at both ends, gas 10 mm and 100 mm in front of each end | at least 10 per second |
 | **time** | first gas, runaway, end of the gas, cell cold | from film and voltage |
-| **flame** | film from two sides, one at 500 pictures a second or more. Which end opens? How long and how far does it burn? | film files |
+| **flame** | film from two sides, one at 500 pictures a second or more. Which end opens? How long and how far does it burn? **For each run: did it flame, and from when?** HF differs with and without a flame | film files |
 | weight | before and after | to 0.01 g |
+| humidity of the air | before each run | in % and °C |
+| charge | taken out for "half full", and put in before | in Ah |
+
+**Before the first cell: a check with a known amount of HF** let into the same chamber, measured the same way. How much of it do you find again?
 
 **Known from published work, to size your method:** 120 to 300 mg HF and 50 to 100 mg CO per cell.
 

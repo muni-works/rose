@@ -17,7 +17,7 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
 
 - **How long, aged, from 40 °C:** 18 W for 3.5 minutes, then it reaches 53 °C. The 26 W for a second don't count in that. From 45 °C only about 2 minutes.
 - **The resistances are guesses.** The sheet has no figure for an aged or a cold cell. The page before said "three times the aged value at 10 °C", but the sums there used three times the *new* one. **So the cold figures there were too good.**
-- **So the cold decides at the start, not a table:** the board takes a known current for a second and works out the resistance. **Over 60 mΩ at the cell: no walking and no swap,** until it's warmer. That's 26 W with about 2.6 V left.
+- **So the cold decides at the start, not a table:** the board takes a known current for a second and works out the resistance. **Over 60 mΩ at the cell: no walking and no swap,** until it's warmer. That's 26 W with about 2.6 V left. **Once at the start isn't enough (audit),** a robot can walk from a warm room into the cold: again with every daily test, and no walking with the cell under 10 °C, the rule we already have for the body.
 
 ## 2. 25, 28 or 30 W?
 
@@ -47,11 +47,15 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
   | both "seated" | 28 W for a second |
   | **both "no neck"** | **21 W, no start** |
   | they disagree | stays at 28 W for a second, no start and no swap, and the robot sits if it's walking |
+| both "no neck", but nogn's `SEAT1` says seated | 21 W, fault, the robot sits |
+
+- **The two switches come in on two separate plugs** (audit). The last row finds a loose one before the neck fails.
 
 - So one bad switch can't take away the power for sitting down. One that's stuck at "seated" shows up at the next lift. A wire that breaks reads "no neck".
 - **A head that's lifted without asking goes dark within 0.2 s.** hart and audit had accepted that.
-- **On the neck the 3.2 s stay.** nerv cuts the 48 V there, but the cell would feed on for that long. For audit.
-- **A part burning under about 21 W isn't seen here at all.** For that there's the line with heat sensors on nogn's board.
+- **On the neck the 3.2 s stay, but only with one more wire (audit).** 25.4 W for 3.2 s are 81 J. On top of up to 95 J before nogn's cut that's 176 J, more than the 130 J the hot wall is planned for. **So nogn's cut and the heat line also switch off our output switch, in hardware, and it stays off.** A neck that only loses its supply must not do that.
+- **The timer starts again each time the current drops below the limit.** A part that burns in pulses can last longer.
+- **A part burning under about 21 W isn't seen here at all.** For that there's only the line with heat sensors on nogn's board. **So it has to be drawn and tested, it's not an extra.**
 - **Overload:** the converter then gives what it can, the voltage sags, nogn's board switches off under 7.15 V.
 
 ## 3. Parts
@@ -86,11 +90,14 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
 | **half short, 12 to 20 A** | heat sensor at the converter opens `QD` | the cell's own heat sensor, on its own comparator | both sensors compared with each other when cold |
 | **short or overload at nogn's** | output switch | the converter's own limit, then `QD` | as above |
 | **empty cell** | processor at 1 Wh left | guard 1 at 2.3 V | reading compared with the processor's |
-| **charging an empty or cold cell** | processor | guard 1 blocks near 0 V. **Cold: only the processor. Open** | |
+| **charging an empty or cold cell** | processor | guard 1 blocks near 0 V. **Cold, or between empty and 2.0 V: a comparator of its own blocks charge switch 2, without a program. To be drawn** | comparator tested at every start of charging |
 | **current back from the neck into the cell** | output switch | converter blocks from 11 V down | at start, on the neck |
 | **program hangs** | watchdog | switch, guards and comparator don't need it | at start |
 
-- **Tests instead of double parts:** they cover a part that died before the last start, not one that dies after it. A head that runs for days has to be tested daily.
+- **Tests instead of double parts:** they cover a part that died before the last start, not one that dies after it. **So the daily test is a must, not advice (audit):** `QD` stands behind three rows of the table, and at 12 to 20 A the fuse doesn't open. No test for a day: no walking and no start.
+- **Each guard has its own two wires to the cell's tabs** (audit). One open wire must not blind both.
+- **A cell that was under 2.0 V is never charged again,** it's swapped. After months on a shelf the idle drain can get it there.
+- The guards' thresholds are checked at service, every 3 months like the body pack.
 - **While it walks nothing is tested that could interrupt it.**
 - **A cell that fails inside by itself: nothing here helps.** That's what the opening, the chamber and the tests in 6i are for.
 
@@ -108,13 +115,14 @@ The cell: LithiumWerks APR18650M1B, 1.2 Ah, 3.96 Wh, under 16 mΩ at 1 kHz, 30 A
 
 ## 6. Open
 
-1. audit: point 2 (limit by the neck switches, 3.2 s on the neck) and the table in 4.
+1. **audit has read this at `fe226ea4`: good on paper with the additions above. No signature.** A stop for cold charging without a program is its condition for one. Not checked by audit: the sheets [3], [4], [5], the converter, the certificates, and what came after `fe226ea4`.
+   - nogn: one wire from its cut and the heat line to our output switch.
    - gryp, skul, nogn: where the two neck switches sit, and their wires to our board.
 2. Converter: two in parallel or a controller. Then heat: at 26 W about 3 W are lost, at 18 W 2 W, in a closed box.
 3. nogn: do the computer's peaks fit under the limit in the hand? On paper yes, bench row 132 decides. 11.0 V, the dead contact and the charger's key are settled on paper.
 4. rose: is 14 W enough for walking?
 5. Resistance of an aged and a cold cell: measured on real ones, no order yet.
-6. Cold charging: a second stop without a program.
+6. Drawing the comparator that stops charging when it's cold or too empty.
 7. **Then** Loon, multisim and a layout.
 
 ## 7. The cell's certificates, for Cam's list
