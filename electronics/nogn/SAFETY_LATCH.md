@@ -27,7 +27,16 @@ If the regulator doesn't fit, the fallback is to leave the converter running. Th
 | Over-voltage | `VSYS_OR` over 14.0 V in three readings within 0.4 s | **never by itself.** Everything unplugged for two minutes, and the board checked |
 | Empty pack | `VSYS_OR` below 7.15 V (`U23`) with no 48 V | the same, and `VSYS_OR` is above 10.3 V. The software then applies its own, higher limit |
 
-**Neck contact broken for an instant, without a pack** (coordinator, 2026-12-22): `U32` latches off while 48 V is still there. The chip drops RUN for 1 s, which resets `U32`, and starts again with all tests. **Three retries,** then off until 48 V or the pack really comes back. Ten minutes of running give the retries back. A real short ends in "off" after four tries at most. A heat, fan or sensor stop never uses this path. If the over-voltage latch `Q60`/`Q61` has tripped, a retry does nothing, because only unplugging clears it. Tested in `tools/latch_model.rs`, not on hardware.
+**Neck contact broken for an instant, without a pack** (coordinator and audit, 2026-12-22): `U32` latches off while 48 V is still there. The chip drops RUN for 1 s, which resets `U32`, and starts again with all tests. Rules in `tools/latch_rules.rs`, tested in `tools/latch_model.rs`, not on hardware:
+
+- **A retry only if the 48 V reading itself dropped just before,** by 3 V or more, and `VSYS_OR` fell under 9.0 V within 0.2 s. Without that it's a `Cut`: off, no retry. `C917` hides breaks shorter than about 0.25 ms at 41 W, so those end in "off" too (bench row 66).
+- **Three retries in all.** Running for a long time doesn't give them back.
+- **48 V back after 1 to 10 s may be a loose contact.** It starts the head, but uses up a retry. **Away for 10 s or more, or the pack's button, counts as a person** and gives them back. For the instructions: "Take the head off for 15 seconds, then put it back."
+- **The rail vanishes while 48 V stays:** the budget is used up at once. A broken converter, a short, or an over-voltage nobody read then stays off, also after 1.2 s without the contact.
+- **48 V there for 4 s and nothing behind the switch:** counts as over-voltage, off until the memory is gone. A real short gets two tries at most, one if it was there from the start.
+- **Known limit:** without any power the memory lasts 13 s at worst. After that every count is gone, and a broken converter is switched on once more. The hardware latch `Q60`/`Q61` then has to stop it, as it does the first time.
+
+**Does the rail fall fast enough? Yes [C].** From 12.3 V to 9.0 V, with 70 to 227 µF (after voltage loss, or nominal plus 20 %): 0.06 to 0.19 ms at 41 W, 0.5 to 1.6 ms at 5 W, 40 ms at 0.2 W. The reading's own filter adds 8 ms. The limit is 200 ms. The module only loses its supply at 7.15 V (`U23`), so by then the rail already reads as gone.
 
 **No supply at all, for longer than the memory lasts:** with both 48 V and the pack gone, the latch forgets, after about 13 s at 85 °C and up to a minute or so when cool (calculated, not measured), and the head starts fresh when a supply returns. **This is also how a person clears it: unplug everything, wait two minutes, plug in again.** It clears the count of hardware cuts and report mode too. It can't start a hot head, because the temperature sensor is checked at every start. A gap of over 1 s that is too short for that counts as a normal return of the supply and clears nothing else.
 

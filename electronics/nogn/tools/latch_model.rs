@@ -9,17 +9,17 @@ const DT: f64 = STEP as f64 / 1000.0; // s
 const FAN_T: f64 = 45.0; // no fan edge for this long = stopped (never under 40 s with tolerance)
 const HOLD: f64 = 13.0; // latch memory without power at 85 C (C890 about 70 uF, 2.8 V to 1.61 V, 6.2 uA)
 
-const NAMES: [&str; 9] = ["V48_OK", "PACK_OK", "HOT", "LOW", "SDREQ_N", "MOD_GOOD", "FAN_DEAD", "VSYS_OK", "SENSOR"];
-fn stick(i: &mut In, k: usize, v: bool) { *[&mut i.v48, &mut i.pack, &mut i.hot, &mut i.low, &mut i.sdreq_n, &mut i.good, &mut i.fan_dead, &mut i.vsys, &mut i.sensor][k] = v }
+const NAMES: [&str; 10] = ["V48_OK", "PACK_OK", "HOT", "LOW", "SDREQ_N", "MOD_GOOD", "FAN_DEAD", "VSYS_OK", "SENSOR", "V48_SAG"];
+fn stick(i: &mut In, k: usize, v: bool) { *[&mut i.v48, &mut i.pack, &mut i.hot, &mut i.low, &mut i.sdreq_n, &mut i.good, &mut i.fan_dead, &mut i.vsys, &mut i.sensor, &mut i.sag][k] = v }
 
 /// The board around the chip. The temperature cut and the fan timer are separate parts. The timer runs from the module's own
 /// supply, so it can only say "dead" while the module is powered. It tells the chip, which latches, and after 0.2 s also cuts power itself.
 /// `timer: false` is the older design: the timer sat in the chip and only ran while MOD_GOOD was high.
 struct World { v48: bool, pack: bool, temp: f64, off2: f64, open2: bool, cut_stuck: bool, heat: Heat, absent: [f64; 2], rearm: bool, wrong: u32, hottest: f64, stick_at: f64, vsys_low: bool, fan_ok: bool, want_off: bool,
-    chip: Option<Chip>, unpowered: f64, hot: bool, up: f64, on: bool, report: bool, stick: Option<(usize, bool)>, timer: bool, nofan: f64, streak: f64, longest: f64, t: f64, starts: u32, bad: u32, u32_off: bool, run_low: f64, shorted: bool, tries: u32 }
+    chip: Option<Chip>, unpowered: f64, hot: bool, up: f64, on: bool, report: bool, stick: Option<(usize, bool)>, timer: bool, nofan: f64, streak: f64, longest: f64, t: f64, starts: u32, bad: u32, u32_off: bool, run_low: f64, shorted: bool, tries: u32, sag: f64, lag: f64, down: f64, ov: bool }
 impl World {
     fn new() -> Self { World { v48: false, pack: false, temp: 35.0, off2: 0.0, open2: false, cut_stuck: false, heat: Heat::new(), absent: [0.0; 2], rearm: true, wrong: 0, hottest: 0.0, stick_at: 0.0, vsys_low: false, fan_ok: true, want_off: false, chip: None, unpowered: 1e9, hot: false,
-        up: 0.0, on: false, report: false, stick: None, timer: true, nofan: 0.0, streak: 0.0, longest: 0.0, t: 0.0, starts: 0, bad: 0, u32_off: false, run_low: 0.0, shorted: false, tries: 0 } }
+        up: 0.0, on: false, report: false, stick: None, timer: true, nofan: 0.0, streak: 0.0, longest: 0.0, t: 0.0, starts: 0, bad: 0, u32_off: false, run_low: 0.0, shorted: false, tries: 0, sag: 0.0, lag: 0.0, down: 0.0, ov: false } }
     fn run(&mut self, secs: f64) -> &mut Self { for _ in 0..(secs / DT).round() as usize { self.tick() } self }
     fn tick(&mut self) {
         self.t += DT; let p = self.v48 || self.pack;
@@ -34,7 +34,8 @@ impl World {
         let dead = self.nofan >= FAN_T;
         let th = |t: f64| if p { Some((t * 10.0) as i16) } else { None };
         let (chip_hot, sensor) = self.heat.step(th(self.temp), if self.open2 { None } else { th(self.temp + self.off2) }, good);
-        let mut i = In { over: false, sensor, vsys: self.pack || (self.v48 && !self.u32_off && !self.shorted), v48: self.v48, pack: self.pack, hot: chip_hot, /* no supply reads as hot */ low: self.vsys_low && !self.v48, good,
+        let fed = self.pack || (self.v48 && !self.u32_off && !self.shorted && self.run_low < 0.3); self.down = if fed { 0.0 } else { self.down + DT }; self.sag = (self.sag - DT).max(0.0);
+        let mut i = In { over: self.ov && self.v48, sag: self.sag > 0.0, sensor, vsys: fed || (self.down <= self.lag && self.t > 1.0), v48: self.v48, pack: self.pack, hot: chip_hot, /* no supply reads as hot */ low: self.vsys_low && !self.v48, good,
             sdreq_n: !(self.want_off && self.up > 5.0), fan_dead: dead };
         if let (Some((k, v)), true) = (self.stick, self.t > self.stick_at) { stick(&mut i, k, v) }
         let (run, rep) = self.chip.as_mut().map_or((false, false), |c| c.step(i)); self.report = rep;
@@ -88,7 +89,7 @@ fn main() {
 
     println!("\n## One input stuck: what the head does\n\ninput = value | starts on 48 V | clean shutdown holds | heat stop | after cooling, 10 min | dead fan");
     let mut unsafe_ = 0;
-    for k in 0..9 { for v in [false, true] {
+    for k in 0..10 { for v in [false, true] {
         let mk = || { let mut w = World::new(); w.stick = Some((k, v)); w.v48 = true; w.run(200.0); w };
         let w = mk(); let a = w.on; unsafe_ += w.bad;
         let mut w = mk(); w.want_off = true; w.run(10.0); w.run(60.0); let b = !w.on;
@@ -101,10 +102,10 @@ fn main() {
     println!("\n## Stopped fan with one input stuck: longest time powered without a fan, over 10 min");
     let fan = |k: usize, v: bool, timer: bool| { let mut w = World::new(); w.timer = timer; w.stick = Some((k, v)); w.v48 = true; w.run(10.0); w.fan_ok = false; w.run(600.0); (w.longest, w.starts) };
     let mut worst: f64 = 0.0;
-    for k in 0..9 { for v in [false, true] { let (l, s) = fan(k, v, true); worst = worst.max(l); println!("{} = {} | {:.0} s | {} starts", NAMES[k], v as u8, l, s) } }
+    for k in 0..10 { for v in [false, true] { let (l, s) = fan(k, v, true); worst = worst.max(l); println!("{} = {} | {:.0} s | {} starts", NAMES[k], v as u8, l, s) } }
     ok("OLD DESIGN: \"supply good\" stuck low hides a stopped fan (must be caught without the separate timer)", fan(5, false, false).0 > 500.0);
     ok("separate timer: \"supply good\" stuck low, fan stopped: off within 50 s and stays off", { let (l, s) = fan(5, false, true); l < 50.0 && s == 1 });
-    ok("no stuck input makes a stopped fan's run repeat", (0..9).all(|k| [false, true].iter().all(|&v| fan(k, v, true).1 <= 1)));
+    ok("no stuck input makes a stopped fan's run repeat", (0..10).all(|k| [false, true].iter().all(|&v| fan(k, v, true).1 <= 1)));
     ok("separate timer: no stuck input leaves it powered more than 50 s at a time without a fan", worst < 50.0);
     println!("\n## Double fault: fan stopped and the timer's signal to the chip stuck low");
     let mut w = World::new(); w.stick = Some((6, false)); w.v48 = true; w.run(10.0); w.fan_ok = false; w.run(600.0);
@@ -118,17 +119,32 @@ fn main() {
     let mut w = World::new(); w.v48 = true; w.run(10.0); for _ in 0..2 { w.fan_ok = false; w.run(60.0); w.fan_ok = true; w.v48 = false; w.run(2.0); w.v48 = true; w.run(5.0); }
     ok("two fan stops in a row: report mode", w.on && w.report);
     println!("\n## Neck contact breaks for an instant, no pack: U32 latched off, 48 V still there");
-    let dip = |w: &mut World| { w.u32_off = true; w.run(0.1); let off = !w.on; w.run(4.0); off && w.on };
+    let brk = |w: &mut World| { w.u32_off = true; w.sag = 0.5 };
+    let dip = |w: &mut World| { brk(w); w.run(0.1); let off = !w.on; w.run(4.0); off && w.on };
+    let why = |w: &World| w.chip.as_ref().unwrap().why;
     let mut w = World::new(); w.v48 = true; w.run(10.0); ok("comes back by itself, no report mode", dip(&mut w) && !w.report);
-    ok("second and third time too", dip(&mut w) && dip(&mut w)); w.u32_off = true; w.run(600.0); ok("fourth time within 10 min: off, and says why", !w.on && w.chip.as_ref().unwrap().why == Why::Dip);
-    w.v48 = false; w.run(2.0); w.v48 = true; w.run(5.0); ok("re-seating the head starts it and gives the tries back", w.on && dip(&mut w));
-    let mut w = World::new(); w.v48 = true; w.run(10.0); let a = (0..8).all(|_| { let r = dip(&mut w); w.run(620.0); r }); ok("one break every 10 min: always comes back", a && w.on);
-    let mut w = World::new(); w.v48 = true; w.run(10.0); w.shorted = true; w.run(3600.0); println!("     short behind the switch: {} tries in an hour", w.tries); ok("a real short: 4 tries at most, then off", !w.on && w.tries <= 4 && w.chip.as_ref().unwrap().why == Why::Dip);
-    let mut w = World::new(); w.shorted = true; w.v48 = true; w.run(3600.0); println!("     short from the start: {} tries in an hour", w.tries); ok("short already there at power-up: 4 tries at most", !w.on && w.tries <= 4);
-    let mut w = World::new(); w.v48 = true; w.pack = true; w.run(10.0); w.u32_off = true; w.run(60.0); ok("with a pack nothing stops", w.on && w.starts == 1);
-    let mut w = World::new(); w.stick = Some((7, false)); w.v48 = true; w.run(20.0); w.temp = 61.0; w.run(1.0); w.temp = 58.0; w.run(5.0); w.temp = 40.0; w.run(600.0); ok("VSYS_OK stuck low, heat cut: not taken for a contact break", !w.on && w.starts == 1);
-    { let mut c = Chip::new(); let r = In { v48: true, vsys: true, sdreq_n: true, good: true, ..In::default() }; for _ in 0..40 { c.step(r); } for _ in 0..3 { c.step(In { vsys: false, good: false, ..r }); while !c.step(In { vsys: false, good: false, ..r }).0 {} for _ in 0..40 { c.step(r); } }
-        let mut d = Chip::boot(c.save(), true); d.step(In { vsys: false, good: false, ..r }); for _ in 0..20 { d.step(r); } d.step(In { vsys: false, good: false, ..r }); ok("the count survives a dip of the chip's own supply", (0..2000).all(|_| !d.step(In { vsys: false, good: false, ..r }).0)); }
+    ok("second and third time too", dip(&mut w) && dip(&mut w)); brk(&mut w); w.run(600.0); ok("fourth time: off, and says why", !w.on && why(&w) == Why::Dip);
+    w.v48 = false; w.run(2.0); w.v48 = true; w.run(60.0); ok("then 48 V away for 2 s doesn't start it: could be a loose contact", !w.on);
+    w.v48 = false; w.run(11.0); w.v48 = true; w.run(5.0); ok("away for 11 s does, and gives the tries back", w.on && dip(&mut w) && dip(&mut w) && dip(&mut w));
+    let mut w = World::new(); w.v48 = true; w.run(10.0); w.want_off = true; w.run(10.0); w.want_off = false; let n = (0..50).filter(|_| { w.v48 = false; w.run(2.0); w.v48 = true; w.run(5.0); let r = w.on; w.want_off = true; w.run(10.0); w.want_off = false; r }).count(); ok("loose contact, 50 times 2 s away after a shutdown: starts three times, not 50", n == 3);
+    w.pack = true; w.run(5.0); ok("the pack coming back starts it", w.on);
+    let mut w = World::new(); w.v48 = true; w.run(10.0); let n = (0..200).filter(|_| { let r = dip(&mut w); w.run(660.0); r }).count(); ok("one break every 11 min: three retries in all, running doesn't give them back", n == 3 && !w.on && w.starts == 4);
+    ok("VSYS_OR falls up to 0.15 s later than the module's supply: still taken for a contact break", (0..=3).all(|k| { let mut w = World::new(); w.lag = k as f64 * DT; w.v48 = true; w.run(10.0); dip(&mut w) && !w.report }));
+    let mut w = World::new(); w.v48 = true; w.run(10.0); w.u32_off = true; w.run(600.0); let a = !w.on && w.starts == 1 && why(&w) == Why::Cut; w.v48 = false; w.run(1.2); w.v48 = true; w.run(60.0); let b = !w.on; w.v48 = false; w.run(11.0); w.v48 = true; w.run(5.0); ok("no drop seen on 48 V: off, no retry, not after 1.2 s without the contact either. After 11 s it starts", a && b && w.on);
+    for sag in [false, true] { let mut w = World::new(); w.v48 = true; w.run(10.0); for _ in 0..200 { w.shorted = true; if sag { w.sag = 0.5 } w.run(5.0); w.shorted = false; w.run(660.0); }
+        println!("     short of 5 s every 11 min, drop on 48 V seen: {}. {} starts in 37 h", sag, w.starts); ok("audit: a fault that comes back after more than 10 min doesn't restart without end", !w.on && w.starts <= 4); }
+    for sag in [false, true] { let mut w = World::new(); w.v48 = true; w.run(10.0); w.shorted = true; if sag { w.sag = 0.5 } w.run(3600.0); println!("     short behind the switch, drop on 48 V seen: {}. {} tries in an hour, {:?}", sag, w.tries, why(&w)); ok("a real short: 2 tries at most, then off", !w.on && w.tries <= 2); }
+    let mut w = World::new(); w.shorted = true; w.v48 = true; w.run(3600.0); println!("     short from the start: {} tries in an hour", w.tries); ok("short already there at power-up: one try", !w.on && w.tries == 1 && why(&w) == Why::Over);
+    w.v48 = false; w.run(5.0); w.v48 = true; w.run(60.0); ok("and a neck contact gone for 5 s doesn't start it again", !w.on && w.tries == 1);
+    let mut w = World::new(); w.v48 = true; w.run(10.0); w.ov = true; w.u32_off = true; w.run(5.0); w.v48 = false; w.run(1.2); w.v48 = true; w.run(600.0); ok("over-voltage latch seen: 1.2 s without the contact doesn't start it", !w.on && w.starts == 1 && why(&w) == Why::Over);
+    let mut w = World::new(); w.v48 = true; w.run(10.0); w.v48 = false; w.run(0.2); w.u32_off = true; w.v48 = true; w.u32_off = true; w.run(10.0); ok("contact away for 0.2 s: runs again", w.on);
+    let mut w = World::new(); w.v48 = true; w.pack = true; w.run(10.0); brk(&mut w); w.run(60.0); ok("with a pack nothing stops", w.on && w.starts == 1);
+    ok("VSYS_OK stuck low, heat cut, cooled to 56.9, 52 or 40 C: not taken for a contact break", [56.9, 52.0, 40.0].iter().all(|&t| { let mut w = World::new(); w.stick = Some((7, false)); w.v48 = true; w.run(20.0); w.temp = 61.0; w.run(0.05); w.temp = t; w.run(5.0); w.temp = 40.0; w.run(600.0); !w.on && w.starts == 1 }));
+    let mut w = World::new(); w.v48 = true; w.run(20.0); w.temp = 61.0; w.sag = 0.5; w.run(0.05); w.temp = 40.0; w.hot = false; w.run(600.0); ok("heat cut and a drop on 48 V at the same moment: no retry, the rail was still there", !w.on && w.starts == 1);
+    { let mut s = Sag::default(); for _ in 0..5000 { s.ms(48_000); } let calm = (0..5000).all(|k| !s.ms(48_000 - (k % 40) * 50)); let hit = s.ms(43_000); let held = (0..499).all(|_| s.ms(48_000)); ok("Sag: 2 V of ripple doesn't count, a drop of 5 V does, for 0.5 s", calm && hit && held && !s.ms(48_000));
+        let mut s = Sag::default(); for _ in 0..5000 { s.ms(52_000); } ok("Sag: a pack falling 1 V per s doesn't count", (0..15_000u32).all(|k| !s.ms(52_000 - k))); }
+    { let mut c = Chip::new(); let r = In { v48: true, vsys: true, sdreq_n: true, good: true, ..In::default() }; let x = In { vsys: false, good: false, sag: true, ..r }; for _ in 0..40 { c.step(r); } for _ in 0..3 { c.step(x); while !c.step(x).0 {} for _ in 0..40 { c.step(r); } }
+        let mut d = Chip::boot(c.save(), true); d.step(x); for _ in 0..20 { d.step(r); } d.step(x); ok("the count survives a dip of the chip's own supply", (0..2000).all(|_| !d.step(x).0)); }
     println!("\n## Two sensors: comparator stuck at \"cool\"");
     let hot = |f: &dyn Fn(&mut World)| { let mut w = World::new(); f(&mut w); w.v48 = true; w.run(10.0); let a = w.on; for _ in 0..800 { w.temp = (w.temp + 0.005).min(75.0); w.run(0.05); } for _ in 0..600 { w.temp += 0.05; w.run(0.5); } (a, w.hottest, w.on) };
     let (a, h, on) = hot(&|w| w.cut_stuck = true); println!("     hottest while on: {:.1} C", h); ok("comparator stuck: the chip stops the head by 66 C", a && !on && h < 66.1);
@@ -147,7 +163,7 @@ fn main() {
         w.vsys_low = true; w.run(5.0); w.vsys_low = false; w.run(300.0); w.pack = false; w.run(2.0); w.pack = true; w.run(20.0); w };
     let w = long(None, 0.0, false); ok("nothing stuck: 5 starts, each after a real return of supply", w.starts == 5 && w.wrong == 0 && w.on);
     let (mut worst_t, mut worst_f, mut bad) = (0.0f64, 0.0f64, vec![]);
-    for k in 0..9 { for v in [false, true] { for at in [0.0, 25.0, 200.0, 400.0, 700.0] { for cs in [false, true] { let w = long(Some((k, v)), at, cs);
+    for k in 0..10 { for v in [false, true] { for at in [0.0, 25.0, 200.0, 400.0, 700.0] { for cs in [false, true] { let w = long(Some((k, v)), at, cs);
         worst_f = worst_f.max(w.longest); worst_t = worst_t.max(if cs { 0.0 } else { w.hottest });
         if w.wrong > 0 { bad.push(format!("{} = {} from {} s{}: {} start without a supply coming back", NAMES[k], v as u8, at, if cs { ", comparator stuck" } else { "" }, w.wrong)) }
         if cs && w.hottest > 66.7 { bad.push(format!("{} = {} from {} s, comparator stuck too: {:.0} C", NAMES[k], v as u8, at, w.hottest)) } } } } }

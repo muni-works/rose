@@ -81,5 +81,6 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 63 | Air at the step sensor heated by 5 °C at full fan | sensor follows with 10 s or less (63 %) | slower |
 | 64 | Power after an air step | lower within 5 s | later |
 | 65 | `L1` alone, one capacitor-discharge pulse, inductance at 100 A and above | 1 µH or more left | less: `V12`'s fault peak is higher than calculated |
-| 66 | Neck contact opened for 50 µs at 41 W, no pack | head is back by itself, three times at most | stays off after the first |
+| 66 | Neck contact opened for 0.05, 0.25, 1 and 10 ms at 5 W and 41 W, no pack. Record the 48 V reading | from about 0.25 ms on: head is back by itself, three times at most. Shorter: runs on, or off for good | more than three starts, or 1 ms isn't seen |
 | 67 | Voltage at the open 48 V contacts after the head leaves the neck at 54 V, full pack in, head idle | under 5 V within 3 s | higher or later: `Q3`, `U4` or a divider |
+| 68 | Charging must stay off, before `R847` and `R913` are fitted: `CHG_FULL` and `CHG_ALIVE` on a scope with a USB-C source plugged in, at power-up, with the module off, and through ten module boots | `CHG_FULL` never high, `CHG_ALIVE` at most one pulse of 0.1 s | anything else: both stay out |

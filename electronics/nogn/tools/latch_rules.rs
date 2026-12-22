@@ -3,27 +3,32 @@
 
 pub const STEP: u32 = 50; // ms between calls of Chip::step
 pub const ABSENT: u32 = 1000; // a supply must be gone this long before its return counts
+/// 48 V away for less than this may be a loose contact, not a person: its return starts the head, but uses up one of the DIPS tries (audit). Longer, or the pack's button: a person.
+/// Has to stay under the time the memory lasts without power, 13 s at worst. After that every count is gone and the next start is a first start.
+pub const LONG: u32 = 10_000;
 /// Neck contact broke for an instant with no pack: U32 has latched off, 48 V is still there (coordinator, 2026-12-22). Off for DIP_WAIT, which also resets U32,
-/// then a normal start with all tests. DIPS tries, then off until a supply really returns. DIP_CLEAR of running gives the tries back.
+/// then a normal start with all tests. Only if the 48 V reading itself dropped just before (Sag) and VSYS_OR really went (VSYS_MV): a fault behind Q44 is a Cut, no retry (audit).
+/// DIPS tries in all, running doesn't give them back. Then off until 48 V was away for LONG or the pack comes back.
 pub const DIP_WAIT: u32 = 1000;
-pub const DIP_START: u32 = 4000; // running this long with 48 V but no voltage behind the switch = it latched off again
-pub const DIP_CLEAR: u32 = 600_000;
+pub const WENT: u32 = 200;
+/// Running this long with 48 V but nothing behind the switch: the converter or Q44 is broken, or the over-voltage latch Q60/Q61 holds. Counts as Over. The start test takes 1.7 s of it.
+pub const DIP_START: u32 = 4000;
 pub const DIPS: u8 = 3;
 pub const SETTLE: u32 = 300; // ignore "hot" and "fan stopped" this soon after the input supply came back
 
 #[derive(Clone, Copy, Default, Debug)]
-pub struct In { pub v48: bool, pub pack: bool, pub vsys: bool, pub hot: bool, pub low: bool, pub sdreq_n: bool, pub good: bool, pub fan_dead: bool, pub sensor: bool, pub over: bool }
+pub struct In { pub v48: bool, pub pack: bool, pub vsys: bool, pub hot: bool, pub low: bool, pub sdreq_n: bool, pub good: bool, pub fan_dead: bool, pub sensor: bool, pub over: bool, pub sag: bool }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Why { None, Request, Heat, Fan, Empty, Cut, Memory, Switch, Sensor, Over, Dip }
 const WHY: [Why; 11] = [Why::None, Why::Request, Why::Heat, Why::Fan, Why::Empty, Why::Cut, Why::Memory, Why::Switch, Why::Sensor, Why::Over, Why::Dip];
 
 /// `cuts` counts hardware cuts in a row: heat, fan, or the module's supply lost while RUN is on and a supply is there.
-pub struct Chip { off: bool, pub why: Why, ran: bool, was_good: bool, steady: u32, cuts: u8, gone48: u32, gonep: u32, armed: bool, dips: u8, dip_t: u32, clean: u32 }
+pub struct Chip { off: bool, pub why: Why, ran: bool, was_good: bool, steady: u32, cuts: u8, gone48: u32, gonep: u32, armed: bool, dips: u8, dip_t: u32, slip: bool, went: bool }
 
 const MARK: u32 = 0x4E47_0000;
 impl Chip {
-    pub fn new() -> Self { Chip { off: false, why: Why::None, ran: false, was_good: false, steady: 0, cuts: 0, gone48: 0, gonep: 0, armed: false, dips: 0, dip_t: 0, clean: 0 } }
+    pub fn new() -> Self { Chip { off: false, why: Why::None, ran: false, was_good: false, steady: 0, cuts: 0, gone48: 0, gonep: 0, armed: false, dips: 0, dip_t: 0, slip: false, went: false } }
 
     /// Two opposite copies for the memory that has to survive.
     pub fn save(&self) -> [u32; 2] {
@@ -46,7 +51,7 @@ impl Chip {
     fn stop(&mut self, w: Why) {
         if matches!(w, Why::Heat | Why::Fan | Why::Cut | Why::Switch | Why::Sensor) { self.cuts = (self.cuts + 1).min(2) }
         if w == Why::Request && self.cuts < 2 { self.cuts = 0 }
-        self.off = true; self.why = w; self.armed = false; self.dip_t = 0; self.clean = 0; }
+        self.off = true; self.why = w; self.armed = false; self.dip_t = 0; self.slip = false; self.went = false; }
 
     /// Priority of causes: heat, sensor, empty, fan, request.
     pub fn cause(i: &In) -> Why {
@@ -54,8 +59,8 @@ impl Chip {
 
     /// Returns (RUN, REPORT). There is no input from the main computer that clears anything.
     pub fn step(&mut self, i: In) -> (bool, bool) {
-        let back48 = i.v48 && self.gone48 >= ABSENT; let backp = i.pack && self.gonep >= ABSENT;
-        self.gone48 = if i.v48 { 0 } else { (self.gone48 + STEP).min(ABSENT) }; self.gonep = if i.pack { 0 } else { (self.gonep + STEP).min(ABSENT) };
+        let back48 = i.v48 && self.gone48 >= ABSENT; let long = i.v48 && self.gone48 >= LONG; let backp = i.pack && self.gonep >= ABSENT;
+        self.gone48 = if i.v48 { 0 } else { (self.gone48 + STEP).min(LONG) }; self.gonep = if i.pack { 0 } else { (self.gonep + STEP).min(ABSENT) };
         let lost = self.was_good && !i.good; self.was_good = i.good;
         // any of three readings, so one stuck low can't make the chip ignore heat and fan stops
         self.steady = if i.v48 || i.pack || i.vsys { (self.steady + STEP).min(SETTLE) } else { 0 };
@@ -63,19 +68,24 @@ impl Chip {
         // over-voltage on V12: no returning supply clears it, only both supplies gone until the memory is lost
         if i.over { self.stop(Why::Over) }
         if self.off && self.why == Why::Over { return (false, self.cuts >= 2) }
-        if back48 || backp { self.dips = 0 }
+        if long || backp { self.dips = 0 }
         // a heat, fan or sensor cut that only looked like a lost contact gets no retry
         if self.off && self.why == Why::Dip && (i.hot || i.sensor || i.fan_dead) { self.stop(Why::Cut) }
+        // the rail went within WENT of a Cut although 48 V stayed: broken converter, short or an over-voltage nobody read. No short return starts it. A heat or fan cut leaves the rail up for 0.3 s
+        if self.off && self.why == Why::Cut && self.dip_t < WENT { self.dip_t += STEP; if i.v48 && !i.pack && !i.vsys { self.dips = DIPS } }
         if self.off {
-            if self.why == Why::Dip && i.v48 && self.dips < DIPS { self.dip_t += STEP; if self.dip_t >= DIP_WAIT { self.dips += 1; self.armed = true } }
-            if back48 || backp { self.armed = true } // remembered until it is cool and charged enough
+            if self.why == Why::Dip { self.went |= !i.vsys && self.dip_t < WENT } // may fall a little later than the module's supply. After 0.3 s it falls in any case, RUN is low
+            if self.why == Why::Dip && i.v48 && self.dips < DIPS { self.dip_t += STEP; if self.dip_t >= DIP_WAIT { if self.went { self.dips += 1; self.armed = true } else { self.stop(Why::Cut) } } }
+            if back48 && !long && !backp { if self.dips < DIPS { self.dips += 1; self.armed = true } } else if long || backp { self.armed = true } // remembered until it is cool and charged enough
             if self.armed && !i.hot && !i.sensor && !i.low { self.off = false; self.armed = false; self.ran = false; self.why = Why::None }
         } else if self.ran {
             let mut c = if self.steady < SETTLE && (i.hot || i.fan_dead || i.sensor) { Why::None } else { Self::cause(&i) }; // no supply also reads as hot
             let dead = i.v48 && !i.pack && !i.vsys && !i.good; // 48 V at the plug, nothing behind the switch
-            self.dip_t = if dead { self.dip_t + STEP } else { 0 }; self.clean = if i.good { (self.clean + STEP).min(DIP_CLEAR) } else { 0 };
-            if self.clean >= DIP_CLEAR { self.dips = 0 }
-            if c == Why::None && dead && (lost || self.dip_t >= DIP_START) { c = Why::Dip }
+            self.dip_t = if dead { self.dip_t + STEP } else { 0 };
+            // the contact broke: seen as a drop, or 48 V is still away
+            self.slip = !i.good && (self.slip || (lost && !i.pack && (i.sag || !i.v48)));
+            if c == Why::None && lost && i.v48 && !i.pack && i.sag { c = Why::Dip }
+            if c == Why::None && self.dip_t >= DIP_START { c = if self.slip { Why::Dip } else { Why::Over } }
             if c == Why::None && lost && self.steady >= SETTLE { c = Why::Cut } // a separate cut or a supply fault acted
             if c != Why::None { self.stop(c) }
         }
@@ -105,6 +115,21 @@ impl Heat {
         (self.hot, self.late >= 1000 || self.apart >= 30_000 || (!powered && self.apart > 0))
     }
 }
+
+/// VSYS_OR counts as there from 9.0 V. U23 lets the module go at about 7 V, so a lost supply always reads as gone by then or soon after.
+pub const VSYS_MV: u32 = 9_000;
+/// 48 V counts as there from 36 V. U32 switches on at 31.6 to 36.2 V.
+pub const V48_MV: u32 = 36_000;
+
+/// The 48 V reading dropped by SAG_MV against its own slow average. Once per ms, with the lowest of the fast samples taken since. Kept for SAG_HOLD.
+/// C917 (0.33 ms) hides drops shorter than about 0.25 ms at 41 W: those end as Cut, off until a supply returns. Bench row 66 decides on the values.
+pub const SAG_MV: u32 = 3_000;
+pub const SAG_HOLD: u32 = 500;
+#[derive(Default)]
+pub struct Sag { avg: u32, t: u32 }
+impl Sag { pub fn ms(&mut self, low_mv: u32) -> bool {
+    if low_mv + SAG_MV < self.avg / 256 { self.t = SAG_HOLD } else { self.t = self.t.saturating_sub(1) }
+    self.avg = self.avg - self.avg / 256 + low_mv; self.t > 0 } }
 
 /// SYS_PU counts as "has voltage" over a quarter of VSYS_OR. Under that it's leakage: SYS_EN then stays under 0.6 V.
 /// Read at the end of a step, never in the first 0.1 ms after a change.
