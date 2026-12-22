@@ -9,7 +9,7 @@
 ;;
 ;; Expected: BB1 and R1.1 form one copper group. KiCad fills both zones solid (the
 ;;   written file says `(connect_pads yes`), and same-net overlapping fills merge.
-;; Actual (~/fanout/target-main and target-land builds, 2026-12-22):
+;; Actual (~/fanout/main-builds/vcad-510680c3 and target-land builds, 2026-12-22):
 ;;   kicad2json out.kicad_pcb out.pcb.json && drc_json out.pcb.json
 ;;   -> UnconnectedNet: 'P': pads split across 2 disjoint copper groups
 ;;   The .pcb.json zones carry no connect / thermal style. fill_zone leaves a thermal

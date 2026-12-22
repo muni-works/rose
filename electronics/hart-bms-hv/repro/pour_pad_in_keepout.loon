@@ -13,7 +13,7 @@
 ;;
 ;; Expected: R1.1 is routed to the tab copper or to the via at (27,12.5), a ~6 mm run
 ;;   with nothing in the way, and the hand via is kept.
-;; Actual (~/fanout/target-main and target-land builds, 2026-12-22, identical):
+;; Actual (~/fanout/main-builds/vcad-510680c3 and target-land builds, 2026-12-22, identical):
 ;;   Routed 50.0% of connections ... 1 traces, 0 vias
 ;;   unrouted nets (1): P
 ;;     P (15.00,12.50) -> (33.17,12.50): blocked by keepout

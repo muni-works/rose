@@ -7,7 +7,7 @@
 ;; under the BQ76952 on hart-bms-hv.
 ;;
 ;; Expected: at most one plane drop per pad, or any two drilled holes >= 0.25 mm apart.
-;; Actual (~/fanout/target-main and target-land builds, 2026-12-22, identical):
+;; Actual (~/fanout/main-builds/vcad-510680c3 and target-land builds, 2026-12-22, identical):
 ;;   (via (at 15.80 18.79) ... (net GND))  and  (via (at 16.17 18.75) ... (net GND))
 ;;   both inside U1.28 (15.84,18.75, 1.475 x 0.3), no segment on either. drc_json:
 ;;   HoleToHole: Hole-to-hole spacing 0.180mm < 0.250mm

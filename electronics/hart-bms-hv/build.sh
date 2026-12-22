@@ -26,7 +26,7 @@ if [ "$1" = check ]; then
   drc_check "$board" "${3:-B_NEG}"
   exit
 fi
-VCAD=${VCAD:-/home/cam/fanout/target-main/release/vcad}  # vcad main build (>= #1301: through-only plane drops)
+VCAD=${VCAD:-/home/cam/fanout/main-builds/vcad-510680c3}  # pinned read-only vcad main build; target-* dirs get rebuilt from other branches
 KICAD_SYMS=${KICAD_SYMS:-/home/cam/fanout/kicad-symbols}
 KICAD_FPS=${KICAD_FPS:-/home/cam/fanout/kicad-footprints}
 
@@ -53,7 +53,7 @@ export VCAD_KICAD_FOOTPRINTS="$FP_STAGE"
 
 if [ "$1" = route ]; then
   out=$(mktemp -d)
-  echo "routing with $VCAD -> $out"
+  echo "routing with $VCAD (sha256 $(sha256sum "$VCAD" | cut -c1-12)) -> $out"
   nice -n 10 "$VCAD" route hart_bms_hv.loon "$out/hart_bms_hv.kicad_pcb"
   drc_check "$out/hart_bms_hv.kicad_pcb" B_NEG   # set -e: a failing board is not installed
   cp "$out/hart_bms_hv.kicad_pcb" "$out/hart_bms_hv.kicad_pro" .

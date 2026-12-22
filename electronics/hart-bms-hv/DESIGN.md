@@ -70,7 +70,7 @@ Checks, re-run 2026-12-22 on `hart_bms_hv.kicad_pcb`:
   - 13 `CourtyardOverlap`, all pre-existing: the `R10..R22` cell-filter column at 1.8 mm pitch (0.1 mm) and `C45`/`C46` against `Y1` (0.01 mm).
 
 How the board is built:
-1. `vcad route hart_bms_hv.loon out.kicad_pcb` with a vcad main build (`~/fanout/target-main`, ≥ vcad #1301; the Dec-18 `~/fanout/target` build emits microvias without `--blind-vias`, see `repro/microvia_through_only.loon`). vcad #1320 (track-end landing) takes the raw route from 8 dangling ends to 2.
+1. `vcad route hart_bms_hv.loon out.kicad_pcb` with a pinned vcad main build (`~/fanout/main-builds/vcad-510680c3`, ≥ vcad #1301; the Dec-18 `~/fanout/target` build emits microvias without `--blind-vias`, see `repro/microvia_through_only.loon`). vcad #1320 (track-end landing) takes the raw route from 8 dangling ends to 2.
 2. `DRC_SNAP=hart_bms_hv.kicad_pcb drc_check out.kicad_pcb B_NEG`. This is a workaround for the writer's track-end offsets (`repro/track_end_off_pad.loon`). It moves only track ends whose round cap already overlaps same-net copper (by at most half a track width), or trims an end that overshoots a same-net via or crossing back to it. It never adds copper. Re-run the checker on the output to confirm clearance.
 
 Run the checker with `./build.sh check [board.kicad_pcb] [PLANE_NET]` (defaults: this board, `B_NEG`). It compiles `tools/drc_check.rs` from source into a hash-named binary, so it can't be stale. It exits 1 on any finding. Don't copy or reuse `/tmp/drc_check*`. A pour that other nets' copper cuts into does not count as a connection, because the tool doesn't compute fills.
