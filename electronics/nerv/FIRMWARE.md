@@ -193,6 +193,32 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - **Low pack:** start the sit while the pack can still pay for it: 2 s of sitting plus 60 s of crouch is about 4 Wh. The voltage for that is to be agreed with hart.
 - A bus that fails completely: its motors stop on their own 100 ms timeout. One missing motor: the others keep damping.
 
+## No pack, no walking (coordinator 2026-12-22; message agreed with nogn)
+Without its own pack the head goes dark when the neck opens, and a controlled sit only works with the feet side by side.
+- **Message from the head's computer, every 100 ms, 8 bytes,** separate from the heartbeat. Identifier `0x010` (*provisional*, to be checked against the motors' frames).
+
+| Byte | Content |
+|---|---|
+| 0 | bit 0: pack in, switched on, not stopped, data fresh. Bit 1: may start walking. Bit 2: may take another step. Bit 3: battery swap wanted. Bits 4-6, why not: 0 nothing, 1 battery too low, 2 battery too cold (under 10 °C), 3 no pack, 4 pack stopped, 5 no valid data, 6 head's power limit not set |
+| 1 / 2-3 | charge in % / lowest cell in mV, for display only |
+| 4 | age of the pack's last message in 10 ms, stops at 255 |
+| 5 / 6 / 7 | format version / sequence / checksum as in the heartbeat |
+
+- **"No pack"** = no message for 300 ms, byte 4 over 1 s, wrong checksum or version, sequence standing still, or bit 0 off. A lost pack shows after 1.3 s at the latest.
+- **Start walking** only with bits 0 and 1. The head works out the levels from hart's numbers; nerv has no table.
+- **Bit 0 or 2 lost while walking:** finish the step, feet side by side, controlled sit, own reason on the panel ("head battery too low", "head battery too cold", ...). No new step.
+- Walking comes back only when a person enables it again.
+- Software on both sides. **The overhead support stays until bench test 25 has passed.**
+
+## Battery swap (with nogn and hart; the full sequence will be in nogn's `SWAP.md`) *proposed*
+1. nerv sends two bits: "motors off and sit finished" and "a person confirmed the support". There is no sensor for the support.
+2. A person chooses "battery swap" and the head asks. nerv accepts only with both bits set. It **first stores "battery swap" so that it survives a restart of the processor,** then switches port 5 off.
+3. nerv reports "neck below 10 V" from `P5_VS`: about 1.1 s with nogn's 19.5 uF, calculated. Not after 3 s: report a fault, and the head doesn't tell the pack to switch off.
+4. Port 5 stays off, with no restart pulse and no "head doesn't start", until a person starts it or the robot is switched off and on.
+- **Expected side effect:** without the head, port 6 goes off and the 60 s timer sets STOP.
+
+**"Head doesn't start, look at the light inside":** both seat contacts closed, 48 V on, and no heartbeat after the 20 s and the one pulse. Never during a swap.
+
 ## Brake channels
 Test each of the three at start and regularly while standing. A dead or stuck channel: no walking, controlled sit, and the status line names the channel. Cutting motor damping above 56 V is only an extra. Don't count on the RobStride drives limiting returned power.
 
@@ -302,5 +328,7 @@ One plan, owned by nerv, with lymb, rose and gryp. In this order:
 22. **Port timer emptying,** on one TPS4811 board: 20 A for 0.5 s, then 5 A. `TMR` must be under 0.1 V within 0.1 s. TI describes a pulldown switch but gives no resistance. **Open until measured.**
 23. **Port FETs in a long overload:** 16 to 44 A may last up to 2.35 s. At 44 A each PSMN5R5 takes about 11 W cold and near 20 W hot, the 2 mohm shunt 3.9 W (multisim). Their heating over 2 s isn't checked yet. **Order blocker.**
 24. **Port 6 arming delay:** `HEAD_ESTOP` pulses of 20 us to 1 ms. After every pulse that disarms, port 6 must stay off for at least 150 ms.
+25. **No pack, no walking** (robot on the overhead support): pull the pack, stop its messages, freeze the sequence, send a wrong checksum and clear each bit, both standing and in mid-step. Every time: no new step, sit with the right reason, no walking until a person enables it.
+26. **Battery swap:** restart nerv's processor and crash it at every step. Port 5 must stay off. Time `P5_OUT` down to 10 V with the real head.
 
 **"Cold" in this list means -10 C or colder, measured at `Q7`.** This is the coordinator's working number (2026-12-22) until Cam says where the robots will be used. An ordinary freezer at about -18 C is enough. Seal the board in a bag with a drying agent, and let it dry before anyone powers it in warm air. It's only the test temperature for the stop electronics and doesn't allow walking in the cold: the pack's 10 C limit stays.
