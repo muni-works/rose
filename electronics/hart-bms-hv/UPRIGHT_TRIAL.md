@@ -52,7 +52,7 @@
 - **Pulled low, with the contacts at the left, the pack can jam in its rails.** To try on the printed dummy.
 - **Force to pull it out: about 40 N, not measured.** Contacts 20 to 25 N (search results, no sheet read), friction in the rails about 6 N and the slope while the robot leans forward about 7 N, both with 2 kg assumed. **The seal isn't in it, no material is chosen. It gets pressed at the end of the travel and doesn't rub (rose),** so it pushes the pack outward: that helps the pull, but the bolts have to hold against it without play. It may stick after weeks closed. Aim: at most 50 N with everything, measured on the dummy. If it doesn't come at that, nobody yanks: something is jammed.
 
-**TEST WITH A PRINTED DUMMY (2026-12-22; nothing drawn or made, waits for the handle's shape). No more on paper before it.** Pack weighted to the real weight, rail and handle, trunk leaning 10, 20 and 25° forward, 6° sideways.
+**TEST WITH A PRINTED DUMMY (2026-12-22; nothing drawn or made, waits for the handle's shape). No more on paper before it.** Pack weighted to the real weight, rail and handle, trunk leaning 10, 20 and 30° forward, 10° sideways (rose's 105 simulated starts: sitting still up to 20° forward and 7° sideways, on the way down up to 27; no upper bound).
 
 | measured | pass |
 |---|---|
