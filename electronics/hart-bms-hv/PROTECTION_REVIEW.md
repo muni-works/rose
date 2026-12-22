@@ -32,7 +32,9 @@ Sources: TI SLUSE13B and SLUUBY2B (BQ76952), SLUSE36L (BQ77216), SLUSAX1L (BQ771
 | 20 | LV | firmware starts the charger in `init`, before reading any cell or temperature, and has no check for a deeply discharged cell | can charge a cold, hot or damaged cell | open, firmware |
 | 21 | LV | no fuse in the pack on `PACK_CHG`. If `Q6` alone fails shorted, the pack feeds back through `Q7`'s and `Q3`'s body diodes to the connector | up to about 150 A (by hand, resistances partly assumed) into a short on that line, with only the 10 A `F1` in the way | open, LV rework: fuse at the pack end |
 | 22 | LV | `D2` was SMBJ24A, clamping at 38.9 V; the charger's input limit is 30 V | charger damage in a surge | improved in the loon: SMBJ20A, 32.4 V at full surge, still above 30 V. Board and BOM not updated |
+| 23 | LV | below 9.2 V the BQ25713 charges by itself at 128 mA for 30 min after power-up (`AUTO_WAKEUP_EN`, on from the factory), without any cell or temperature check | normally blocked, because the pack's FETs stay off until firmware turns them on. If the MCU dies with them on, it reaches the cells | open: host watchdog on, so a dead MCU opens the FETs; firmware clears the bit |
 
+**The head pack may not charge without supervision (2026-12-22).** The firmware is a library with tests; no program for the board exists yet. Until faults 13, 14, 19, 20 and 23 are fixed and tested on a real pack, the answer to charging from USB-C with nogn's module off is no. The compute module isn't what's missing: the pack's own firmware is.
 ## Pin review
 
 "Off at power-up" and "MCU dead" describe the output. HV has no firmware yet, so "configured" there means what the firmware must set.
