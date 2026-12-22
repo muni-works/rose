@@ -118,7 +118,7 @@ Photo of the set-up, the film, and one line per reading:
 
 - **Faster than 2 seconds:** use 100 kilohm, then it's 10 x t x B / E.
 - **E only 0.3 to 0.7 V:** plus and minus are probably swapped. Take it off, check, start again. At most 0.3 mA flows, so it does no harm.
-- **E clearly below B otherwise:** the motor's electronics draw current. The formula allows for it if E is steady. Write it down, it's less exact.
+- **E more than 0.2 V below B:** write it down, but the figure doesn't count. There may be a diode in the way. nerv decides what comes next.
 - **A meter that measures capacitance** up to a few thousand microfarads also works: empty it first, nothing else connected, write down what it shows.
 
 | Motor | B, V | Resistor, kilohm | E, V | t1 | t2 | t3 |
