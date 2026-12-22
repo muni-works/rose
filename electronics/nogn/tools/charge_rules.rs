@@ -2,7 +2,7 @@
 //! Everything that isn't surely right means "not charging". One call of Charge2::ms per pass of the main loop, every 1 ms, after the latch rules. No loops over data, no waiting: every call takes about the same time.
 //! The pin follows the returned value in every pass. A blank chip, a reset or a watchdog reset lets go of the pin, and R1063 holds U48 off.
 
-// Format and limits from hart's firmware (hdq.rs, controller.rs). 0xAA is 0xA9 with a count in bits 4 to 7 of `state`, agreed 2026-12-22, not on hart's main yet. The own limits sit at or just outside the pack's, so they only act if the pack doesn't stop by itself.
+// Format and limits from hart's firmware (hdq.rs, controller.rs). 0xAA is 0xA9 with a count in bits 4 to 7 of `state` that moves on only with fresh measurements (rose#179, on main since 2026-12-22). The own limits sit at or just outside the pack's, so they only act if the pack doesn't stop by itself.
 pub const MAGIC: u8 = 0xAA;
 pub const LEN: usize = 30;
 pub const GAP: u8 = 4; // ms of silence before a frame's first byte. 30 bytes at 9600 baud have no gaps, the head's own answers come 5 ms after them
@@ -30,12 +30,14 @@ pub const RETRY: u32 = 60_000; // after a start without current, or a charge tha
 pub const U19_TRIES: u8 = 3; // no gap in U19's test this often in a row: Fault19. A busy computer may be late once (audit)
 pub const TRIES: u8 = 5; // then LONG_WAIT
 pub const LONG_WAIT: u32 = 3_600_000;
-/// All charging with a cell under CELL_LOW together. Only a cell over RECOVERED clears it. A person gets another 65 minutes twice, for another empty pack.
+/// All charging with a cell under CELL_LOW together. Only a cell over RECOVERED at rest clears it: while charging, a worn cell reads too high (hart). A person gets another 65 minutes twice, for another empty pack.
 /// No more, because the pack also comes back by itself when the head wakes it, and that looks like its button.
 pub const LOW_MAX: u32 = 65 * 60_000;
 pub const LOW_MORE: u8 = 2;
 pub const LOW_STEP: u32 = 60_000; // the time is kept in flash in these steps, see low_steps. A restart costs one at most: the pack's own limit, 60 minutes, has to come first (hart)
 pub const RECOVERED: u16 = 3100; // mV, lowest cell: LOW_MAX starts again
+pub const REST: u32 = 10 * 60_000; // as hart's pack (rose#184): ms with U48 off, fresh data, no current into the pack and the lowest cell over RECOVERED all along
+pub const REST_MA: i32 = 50; // more than this into the pack isn't rest. Current out of it only makes the cell read lower
 
 pub fn crc8(mut c: u8, x: u8) -> u8 { c ^= x; let mut n = 0; while n < 8 { c = if c & 0x80 != 0 { c << 1 ^ 7 } else { c << 1 }; n += 1 } c }
 
@@ -80,9 +82,9 @@ pub struct In { pub byte: Option<u8>, pub err: bool, /** CHG_FLOW_N low: current
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum At { Off, Pause, See, Test48, See2, Test19, Gap19, On, Fault48, Fault19 }
 
-pub struct Charge2 { pub at: At, rx: Rx, pack: Option<Pack>, age: u16, t: u32, gone: u32, seen: u32, tries: u8, wait: u32, low: u32, more: u8, late: u8 }
+pub struct Charge2 { pub at: At, rx: Rx, pack: Option<Pack>, age: u16, t: u32, gone: u32, seen: u32, tries: u8, wait: u32, low: u32, more: u8, late: u8, rest: u32 }
 impl Charge2 {
-    pub const fn new() -> Self { Charge2 { at: At::Off, rx: Rx::new(), pack: None, age: OLD, t: 0, gone: 0, seen: 0, tries: 0, wait: 0, low: 0, more: 0, late: 0 } }
+    pub const fn new() -> Self { Charge2 { at: At::Off, rx: Rx::new(), pack: None, age: OLD, t: 0, gone: 0, seen: 0, tries: 0, wait: 0, low: 0, more: 0, late: 0, rest: 0 } }
     /// Time on a low cell in steps of LOW_STEP, a started one counts whole. The caller writes it to flash when it changes, **before** it sets the pin in that pass.
     pub fn low_steps(&self) -> u8 { ((self.low + LOW_STEP - 1) / LOW_STEP) as u8 }
     /// After a reset, with the value from flash. An unreadable one counts as full.
@@ -92,8 +94,9 @@ impl Charge2 {
     pub fn ms(&mut self, i: In) -> bool {
         self.age = self.age.saturating_add(1);
         if let Some(p) = self.rx.ms(i.byte, i.err) { self.pack = Some(p); self.age = 0 }
-        if self.pack.map_or(false, |p| p.min >= RECOVERED) { self.low = 0; self.more = 0 }
         if self.age >= OLD { self.pack = None; self.rx.count = NONE; self.rx.same = SAME }
+        self.rest = if !self.on() && self.rx.same < SAME && self.pack.map_or(false, |p| p.min >= RECOVERED && p.ma <= REST_MA) { self.rest.saturating_add(1) } else { 0 };
+        if self.rest >= REST { self.low = 0; self.more = 0 }
         if i.person { self.tries = 0; self.wait = 0; self.late = 0; if self.low_full() && self.more < LOW_MORE { self.more += 1 } if matches!(self.at, At::Fault48 | At::Fault19 | At::Pause) { self.go(At::Off) } }
 
         let low = self.pack.map_or(false, |p| p.min < CELL_LOW);

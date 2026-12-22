@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "c3fa392514cf165fd790d59ad8b28beb4627c5645c29fc052df3219f143e5347",
+  "part": "TI DP83TC812S-Q1, RHA package",
+  "drawing": "TI 4225089/A, land pattern, SNLS654D page 182; the thermal vias sit elsewhere, TI calls them optional",
+  "date": "2026-12-22",
+  "drawn_by": "first import, commit 8a9d63d4 (Cam Pedersen with Perplexity)",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
+}

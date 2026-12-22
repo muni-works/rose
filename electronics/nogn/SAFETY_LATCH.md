@@ -254,11 +254,23 @@ The table above comes from my own short calculation, multisim's runs came later.
   | | Result | |
   |---|---|---|
   | Contact, fault while running, worst corner | 18.76 V at 54 V in, 18.98 V at 58 V, over 15 V for 3.8 ms | only just, **and only if `L1` keeps 0.5 µH at 100 A.** With 0.3 µH 19.23 V |
-  | hart's output, pack's FETs off | 20.6 V at 54 V in, 20.9 V at 58 V | time over 19 V not known yet |
+  | hart's output, pack's FETs off | 21.34 V at 54 V in, 21.55 V at 58 V, with `L1` at 0.5 µH (rerun, see below) | **no, over 21 V.** Over 19 V for 6 µs at most, that would be fine |
   | Into the pack, FETs on | 24 to 99 A for up to 16 µs | hart: no damage expected, stay under 150 A |
   | 48 V returns onto the fault | contact 13.99 V at most, 0.9 A into the pack, off by itself within 11 ms, 99 of 99 runs | met |
 
-  **`L1` can't be proven:** the maker's figures end far below 100 A. **Proposed instead: a third clamp, SMC30J13A, beside `D39` and `D47`.** Accepted by the coordinator if multisim's runs hold: lowest `L1`, worst tolerance, hot, **and with one of the three open.** If it holds only with all three intact, it proves nothing against a hidden open clamp. **Then no fourth one:** a single stronger clamp, or clamps that are checked at every start (coordinator). By hand 113 A over three instead of two gives about 0.8 V less **[C]**. multisim is asked for the lowest `L1` it then holds with. Not drawn yet. Costs about 60 mm².
+  **`L1` can't be proven yet:** the maker's figures end far below 100 A. A third clamp, SMC30J13A, was to make up for that. **It doesn't (multisim, rerun 2026-12-22, `9359c4f0`, predicted), so it isn't drawn.** hart's `C17` may keep only 3 to 10 µF under voltage and rings with the pack lead, worst at about 6 µF. The earlier 20.6 and 20.9 V used 3 µF. Highest contact / highest hart output, clamps at 85 °C and worst tolerance:
+
+  | Lowest `L1` | three clamps, 54 V | three, 58 V | one of them open, 54 V | one open, 58 V |
+  |---|---|---|---|---|
+  | 0.1 µH | 19.41 / 21.95 V | 19.62 / 22.27 V | 19.72 / 22.57 V | 20.10 / 22.97 V |
+  | 0.3 µH | 18.80 / 21.28 V | 18.95 / 21.56 V | 19.09 / 21.73 V | 19.35 / 22.08 V |
+  | 0.5 µH | 18.66 / 20.95 V | 18.72 / 21.11 V | 18.78 / 21.34 V | 18.99 / 21.55 V |
+  | 0.7 µH | 18.59 / 20.79 V | 18.64 / 20.94 V | 18.66 / 21.13 V | 18.77 / 21.33 V |
+  | 1.0 µH | 18.51 / 20.59 V | 18.56 / 20.73 V | 18.57 / 20.88 V | 18.63 / 21.06 V |
+
+  With all three it takes 0.7 µH at 58 V. With one open even 1.0 µH isn't enough, and the coordinator's condition was that it holds with one open. "One open" is also what the two clamps drawn today give.
+  - **A single stronger clamp** would need, hot and with its leads and traces: at 0.1 µH 18 mΩ if it starts at 13.5 V, 12 mΩ at 14.5 V, 6 mΩ at 15.5 V, for 208 to 235 A and 11 mJ. At 0.3 µH 28, 18 and 10 mΩ. No number of SMC30J13A does it at 0.1 µH, its highest start is 16.6 V. No part chosen.
+  - **Next, all open:** `L1`'s real curve (bench row 94), and damping at hart's output, since the last 2 to 3 V there are ringing. Neither has been run or measured.
 
   1. The 48 V source is off and stays off without automatic retry, also when 48 V goes and comes back. **Shown for a dead short in `Q15` (table), not yet for 0.1 and 1 Ω, which hart asks for.** After 10 s without 48 V, `Q44` may close again, at most ten times an hour with a pack. hart accepts that if every such closing stays under 15 V, ends by itself and puts 5 A or less into the pack, or more for under 0.1 s. Such a start lifted `V12` to 13.8 V at most in multisim's runs, with everything empty before.
   2. The limits hold over all tolerances, cold and hot. **Not shown** as long as `L1` decides it.
