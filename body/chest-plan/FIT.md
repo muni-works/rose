@@ -26,7 +26,8 @@
 | nerv's battery plug to the skin | 0.4 short | 0.3. The front plate has to move about 1 mm forward for the pack, so nerv plans the plug 1 mm further in |
 
 - **7 mm per shoulder isn't enough with barriers.** The clash is sideways, so more depth doesn't help.
-- **The pack's plug isn't picked.** 19 mm is the room we had, not a real plug. Up to about 20 mm wide and 45 long fits at 8 mm wider. Until hart has a plug, the outer width can't be final.
+- **The pack's plug isn't picked.** 19 mm is the room we had, not a real plug. With the blowers 4 mm further forward, up to about 20 mm wide and 49 long fits at 8 mm wider, or 17 wide at 5 mm. Until hart has a plug, the outer width can't be final. Details: `CARTRIDGE.md`.
+- **nerv's waist plug needs a clip or cover towards the blowers:** 48 V, and the blowers vibrate.
 - **nerv's board may grow 5 mm upward,** kept free here.
 - **gryp's wires** leave the neck hole at x 5 to 23, y 0 to 54, in the 8 mm under the neck plate, in front of the brake board.
 - Not calculated: the new frame's strength, the left rail's heat, wire paths of the capacitors.

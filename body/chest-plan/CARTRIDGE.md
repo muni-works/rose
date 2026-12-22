@@ -7,7 +7,7 @@
 1. **Skin plate,** about 114 x 126 mm, 3 mm. It rests on the back edges of both side rails, so a fall on the back goes into the rails. The rails need a lip for that, since only about 1 to 2 mm overlap now.
 2. **5 to 6 mm of free space** to be crushed.
 3. **The pack's case,** now planned as 122 x 86 x 83 mm (122 is fixed), 1.25 kg without the skin (hart, estimate). It takes 100 N and a 1 mm dent, no more.
-4. **Soft stop at the front** that touches only the edges of the case.
+4. **Stop at the front** that touches only the edges of the case. Firm enough that the latched pack has no play, see the plug below.
 
 ## Guided, latched, sealed
 | | Plan | Open |
@@ -26,6 +26,13 @@ Pushing in runs the other way round, and the pack first charges the robot's capa
 - **"Off" isn't surely dead:** a transistor in the pack can fail closed, and the robot side keeps charge in its capacitors. So both sides are covered against fingers.
 - Room for the plug: 19 mm wide, up to about 90 tall, and 34 / 44 / 39 mm deep in C / D / E, mated and with its wires. **No suitable plug has been found yet** (hart is looking).
 - Plug mount floats by about 1 mm, so guides and plug don't fight.
+- **Since 2026-12-22, for the deeper chest:** the plug stays **beside the pack, on its left.** Room there: 49 mm front to back, about 20 wide with its holder (17 if the chest is only 5 mm wider), z 92 to 182. For that the blowers move 4 mm forward. 6 mm only after nerv's waist plug has been measured, because it carries 48 V and would be 0.7 mm away.
+- **In front of the pack doesn't work:** nerv's lower plugs are there and have no other place.
+- **Candidate (hart, from published figures):** a flat rack plug, 14.6 mm thick, 43.6 long. Mated with board and wires about 50 mm, so 1 mm too long as it stands. Pushing in takes 37 N at most. Drawings and a source to buy from are missing.
+
+**The contacts carry nothing (hart's requirement):**
+- **No play once latched,** front to back too. The latch pulls the pack against a firm front stop, tapered seats center it. The force isn't calculated.
+- **Switch in the latch:** the first of the two movements opens it while the bolts still hold. Closed means latched, so a broken wire switches the pack off. About 15 x 8 x 8 mm reserved near the upper bolts, an assumption; the latch isn't drawn. Open: it must not drop out while walking.
 
 ## Hot gas and pressure
 **The cells stand upright** (decided with hart, 2026-12-22), so they burst up or down, not toward the front. That keeps the chest at about the depth of the sketch. hart still has to try whether the pack's board fits.
