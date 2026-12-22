@@ -14,12 +14,13 @@ Degrees from the arm hanging straight down, elbow straight. Makers' zero poses d
 | J1, back / forward | 115 / 140 | no end | **69 / 168** | 69 / 188 | 153 / 177 | 120 / 180 | 170 / 170 | **75 / 180** |
 | J2, inward / outward | 6 / 50 | 25 / 170 | **4 / 184** | 9 / 183 | 91 / 129 | 13 / 142 | 10 / 160 | **6 / 125**, 170 with J1 near 0 |
 | J3, both ways | 190 / 90 | 210 / 120 | **109 / 109** | 128 / 128 | 150 / 150 | 110 / 110 | 105 / 105 | **190 / 90**, as now |
-| J4, elbow, both ways | 90 / 90 | 130 / 120 | **129 / 39** | 128 / 119 in the model, 120 / 2 in the manual | 120 / 60 | 125 / 56 | 95 / 20 | **125 / 115** |
+| J4, elbow, forward / back | 90 / 90 | 130 / 120 | **129 / 39** | 128 / 119 in the model, 120 / 2 in the manual | 120 / 60 | 125 / 56 | 95 / 20 | **125 / 115** |
 | wrist roll | J7, not limited here | | none | none | 113 / 113 | 110 / 110 | 105 / 105 | as now |
 
 - J1 "no end" is the bare motor. J2 to J4 "with no stop" is where our metal touches, without cables.
 - **K1's upper-arm turn and elbow:** its model names them "elbow pitch" and "elbow yaw", its manual "shoulder yaw" and "elbow". I took the manual's names.
 - **T1's elbow contradicts itself** between the maker's model and manual. The model's elbow range is −119 to +95, its upper-arm turn ±128.
+- **Our elbow, forward / back:** with J3 at zero J4 bends outward and inward, not forward. A quarter turn of J3 makes it forward, and half a turn swaps the two sides. So either side can be the forward one: 125° on one arm, 115 on the other, unless J3 stands at its end. Signs from the drawing, check them on the first arm. The K1 bends 129° forward and 39 back.
 - J2's 170 outward isn't the only way up: J1 at 180 also points the arm straight up.
 
 | | ours | **K1** | T1 | G1 | R1 | N1 |
@@ -51,12 +52,16 @@ Booster's zero pose is arms straight out sideways, so 90° is taken off or added
 | joint | goal | in the way today | what changes |
 |---|---|---|---|
 | **J1** | 180° forward (straight up), 75° back | the hidden stop ends at +145° free, 84 mm below straight up | **turn stop and post 40° forward.** Free −80 to +185°, solid −105 to +210°, software −75 to +180°. Same parts, same travel, still hidden |
-| **J2** | 125° outward anywhere, 170° with J1 near 0 | the −60° limit, because a fall bends the arm. There's no stop at the far end | braking when the power is gone, and **a second soft stop near −185°.** Inward stays −4°, about like the K1 |
+| **J2** | 125° outward anywhere, 170° with J1 near 0 | the −60° limit, because a fall bends the arm. There's no stop at the far end | braking when the power is gone, and **a second soft stop just past −135°, or −185 for the option.** Inward stays −4°, about like the K1 |
 | **J3** | nothing | cable limits the software to −190 to +90° | nothing |
 | **J4** | 125 / 115° | the shells stop it at 90° | wider openings in the shells. The metal goes to 130 / 120° |
 | **chest E** | | not J1: it turns freely all round, with J2 from hanging to 135° outward (rose, no tolerances, no cables). Beyond 135° the arm can hit the chest when J1 points backward or up | J2's limit depends on J1 in software |
 | **head** | | rose left it out, because it's being redesigned | check again with the new one |
-| **cable** | | J1's travel doesn't get longer, it only moves. J2 gets a much longer way | the slot in J1's plate and the post must be checked again after turning. **J2's cable isn't checked for 170°** |
+| **cable** | | J1's travel doesn't get longer, it only moves. J2 gets a much longer way | the slot in J1's plate and the post must be checked again after turning. **J2's cable isn't checked past 60°** |
+
+**Decided (2026-12-22):** J1's stop turns 40° forward, on paper (coordinator). J2 goes to 125° outward for now, 170 near J1 = 0 stays an option without more work (Cam).
+
+**Why J2 doesn't get 170° everywhere:** with J1 at 0 it could, because then 170° points almost straight up. But J2 turns together with J1. With J1 pointing up, the same 170° points the arm down along the body, and with J1 back it points it forward across the chest. It hits the chest there (rose). It's the body, not the motor or a stop. **Little is lost:** straight up, and everything on that side of the body in front and beside it, is reached with J1 instead. What's missing is the zone up and behind the body near its middle.
 
 **A stop that allows more than 360° isn't needed.** Straight up in front plus 75° back is 255°, and the present ring gives 265. It would need a loose ring between lug and post, and there's no room in the sleeve for a track.
 
@@ -69,7 +74,9 @@ Booster's zero pose is arms straight out sideways, so 90° is taken off or added
 | 20° back | 20 N·m, 20° | 29 N·m, 26°, touches metal |
 | 30° back | 23 N·m, 22° | **31 N·m, 27°, touches metal** |
 
-Fine for the milled parts (about 78 N·m). **Not for the bent ones,** which start to bend at 31. The disc's own strength at the solid end has to be added to rose's plate calculation.
+Fine for the milled parts (about 78 N·m). **Not for the bent ones,** which start to bend at 31. The spring itself then carries up to 36 N·m, because it also stops the motor's rotor. Rose: the post stands the same way to the plate's screws as before, and about 140° from the cable slot.
+
+**Also open: the RS02's own bearing at J1.** Whatever J2's stop takes also tilts J1's output. RobStride gives no limit for that. It's about 25 N·m today, 10 with braking, and 69 to 105 from the highest pose without. One more reason for braking.
 
 ## When the power goes
 **The e-stop counts too:** it cuts the arms, and there is no powered lowering afterwards (coordinator, 2026-12-22). So the arm has to be caught without power.
@@ -98,7 +105,7 @@ Weight and cost per arm. Costs are rough guesses unless a source is given.
 |---|---|---|---|---|---|
 | **milled parts, as planned** | +70 g | no quote yet | cable at J3 moves 2 mm | straight out. **Not the highest poses** | strength, load test |
 | more metal | about +650 g | no quote yet | parts 3 to 5 up to 12.7 mm, and part 2, J1's plate, screws and bearings too | any pose | everything. The heavier arm also takes payload from J1 |
-| **short the motor's input when the power is off** | about +50 g, in the chest (guess) | $10 to 30 | a small board or relay per arm | any pose with the milled parts, if it works | **whether current gets through the unpowered motor.** Doesn't work with reverse-polarity protection at its input |
+| **short the motor's input when the power is off** | about +30 g, in the shoulder (nerv) | $5 to 10 | one relay with a small board, 40 × 25 × 20 mm | any pose with the milled parts, if it works | **whether current gets through the unpowered motor.** Doesn't work with reverse-polarity protection at its input |
 | short the windings directly | about +50 g per motor (guess) | $10 to 30 per motor | inside or behind each motor | any pose | means opening every motor. Not recommended |
 | buffer (supercaps) | 350 g for both, in the chest | $80 to 120 for both | about 300 cm³ | pack off, fuse or port open. **Not the e-stop,** nor a torn arm cable or a hung nerv | charger, isolation |
 | brake at the output, one joint | **+700 to 950 g** | not found | 82 to 105 mm across, 22 to 42 mm thick | any pose, and it holds the arm up | needs a new shoulder |
@@ -108,28 +115,39 @@ Weight and cost per arm. Costs are rough guesses unless a source is given.
 Brakes: [Kendrion Slim PM](https://www.kendrion.com/fileadmin/user_upload/Downloads/Brochures_and_Flyers/Industrial_Brakes/202511_kendrion_ib_broschuere_slim_pm_line_englisch_low.pdf), 8 N·m, 0.7 kg; [Mayr](https://www.mayr.com/produkte/dokumentationen/bremsen/roba-servostop/p_898000_v06_en_05_10_2023.pdf), 9 to 11.5 N·m, 0.81 to 0.94 kg. Motor with brake: [LKTech MG6012E-i8B](https://rcdrone.top/products/lkmtech-mg6012e-i8b-v3-motor), 6 / 16 N·m, 718 g against the RS02's 380. Electrical figures: nerv.
 
 ### Recommendation
-1. **Milled parts, and shorting the motor inputs whenever the arm has no power.** It's the lightest way, covers the e-stop, and stays out of sight in the chest. It must never close onto a live port.
+1. **Milled parts, and shorting the motor inputs whenever the arm has no power.** It's the lightest way, covers the e-stop, and stays out of sight in the shoulder. It must never close onto a live port.
 2. **Bench test first, before anything is designed around it.** It needs one RS02 and a weight.
 3. **If the test fails:** the range stays limited until there's a motor with a brake or a heavier arm. The choice goes back to Cam.
 4. **No buffer for now.** It doesn't help at an e-stop.
 
-**The bench test** (nerv's list, with a pass mark): RS02, output shaft level, a lever with a weight that makes 4 N·m when level. Let it fall and log the speed.
-- (a) no power, input open, `damper` 0 and 1
-- (b) no power, input shorted
-- (c) powered but not enabled, `damper` 0 and 1
-- (d) after the CAN timeout, `damper` 0 and 1
+**The bench test** with set-up, guard and pass marks: [BRAKE-TEST.md](../../build/BRAKE-TEST.md). One RS02, a drum and a weight. At 4 N·m it has to settle at about 4.4 rad/s, up to 7 is still enough.
 
-| settled speed at 4 N·m | means |
-|---|---|
-| about 4.5 rad/s | works as calculated |
-| up to 7 | half as good, still enough for the milled parts |
-| **above 7** | **not accepted,** calculate again |
+**Everything rests on one assumption:** that the motor's input lets current through backwards when it has no power. Nobody has shown that.
 
-A lever slows down on its way, so 4 N·m only lasts near level. A drum with a cord and a hanging weight keeps the load constant and gives a clean figure. Same test for the RS00 with its own load. Keep hands and feet clear.
+**The shorting part** (nerv, estimate): one relay per arm, closed when it has no power, across the arm's 48 V lead ahead of the first motor. 25 to 30 g, about 40 × 25 × 20 mm, $5 to 10, 0.4 W.
+- The port's own voltage holds it open, so no program decides. At start nerv opens it, checks that the voltage rises, and only then switches the port on. A welded or dead contact shows up there and blocks arming.
+- **Weak points:** a hard jolt can close it for an instant, then the port trips and the arm sinks. It needs one more wire into each arm. It has to let go even while the falling motor makes a few volts itself.
+
+## A falling hand near people
+**Not acceptable yet** (coordinator, 2026-12-22): nobody near a raised arm, and 60° stays for the first tests. What each measure brings, braked fall from the worst pose, calculated:
+
+| | hand speed | energy | foam to bring that down to 130 N |
+|---|---:|---:|---:|
+| 0.35 kg in the hand | 2.7 m/s | 3.1 J | squeezed 48 mm |
+| 0.2 kg | 2.6 | 2.4 | 37 mm |
+| 0.1 kg | 2.5 | 1.9 | 29 mm |
+| **empty** | 2.4 | 1.5 | **23 mm** |
+| no braking, 0.35 kg | 4.4 | 8.8 | 135 mm |
+
+- **A lighter load helps a little:** the hand is hardly slower, but the energy halves from 0.35 kg to empty.
+- **Moving slowly above the shoulder doesn't help in a fall.** Starting at 0.5 or 2.5 rad/s gives 2.6 and 2.7 m/s. **It helps a lot while the motors have power:** at 0.5 rad/s the hand moves at about 0.24 m/s with about 0.03 J, at 2.5 rad/s at 1.2 m/s with about 0.7 J.
+- **A soft hand and forearm help most, but it takes a lot.** Foam has to be about 1.5 times as thick as it's squeezed, so 35 mm for the empty hand. 130 N is the limit for forehead and skull in ISO/TS 15066, for steady pressing, as quoted in [a paper](https://arxiv.org/pdf/2311.13814); the face gets 65 N, so twice the foam. I haven't read the standard itself. The sum assumes that all the energy goes into the foam and that it pushes back evenly harder.
+- **All three together still aren't enough next to a head.** What would be: a brake that holds, or never raising a hand above a person's reach zone.
+- **So:** a raised arm only with nobody within 1.5 m. Near people the hand stays below shoulder height, even once the test has passed. How low is safe isn't calculated.
 
 ## Before the arm goes above the present limit
 1. The bench test above, passed.
 2. The milled part 4 has held 60 N·m three times.
 3. Rose's calculation of plate and disc, with the turned stop.
-4. J2's far stop designed, J2's cable checked for 170°.
+4. J2's far stop designed, J2's cable checked for 125°.
 5. **Near people above the shoulder: not before the coordinator and Cam have seen the falling speeds.** Braking brings the hand from about 4.4 to 2.7 m/s. Whether that's acceptable isn't shown. A brake that holds would solve it, braking alone doesn't.

@@ -1,0 +1,52 @@
+# Does an unpowered motor slow a falling arm? Bench test (2026-12-22)
+
+**One RS02, a drum and a weight. Not bought, not built, not run.** The [arm range](../study/arm-range/README.md) hangs on it: until it has passed, 60° outward and nobody near a raised arm stay in force. The first two parts need no power supply.
+
+## Set-up
+- Motor clamped by its front face to a plate, the plate clamped to a bench or wall. Shaft level. The clamp has to take 4 N·m and 40 N, check it by hand with twice that.
+- **Drum with 100 mm radius** on the output, cord wound on it. **4.1 kg gives 4 N·m.** A small drum would need 8 kg.
+- The cord is longer than the drop and only hooked on, so it comes off at the end and the motor never winds it back up.
+- Drop 0.5 m at most. The weight lands in a box with 100 mm of foam or sand. No higher than that: it brings 20 J with the full weight.
+- A white mark on the drum, a phone at 240 frames per second. The motor's own encoder is silent without power.
+- **Release:** a pin with a 2 m string.
+
+## Keeping it safe
+- **A closed box or cage around drum, cord and weight,** 1 m high, open only at the back for the camera behind clear plastic. A cord that snaps stays inside.
+- **Nobody within 1.5 m while the weight hangs.** Eye protection. No hand, hair or sleeve near the drum. Never catch the weight.
+- Hang the weight with the pin in and the drum blocked by a second pin. Take the second pin out last, from outside.
+- **Small weight first:** 0.5 kg, then 1, 2, 4.1 kg. Go up only after the smaller one did what the table says. **If the weight isn't clearly slowed at 1 kg, stop there.** That already answers the question.
+- Stop if the clamp moves, the cord rubs or the motor smells or gets hotter than 60 °C.
+
+## Runs
+Three times each. **a and b come first and need no supply.**
+
+| | motor | needs |
+|---|---|---|
+| **a** | no power, input open | nothing |
+| **b** | no power, **input shorted** with a short thick wire. **Supply unplugged and put away, input below 1 V on a meter first** | meter |
+| a2 | as a, but `damper` set to 1 before | supply, USB-CAN |
+| c | powered, not enabled, `damper` 0 and 1 | supply, USB-CAN |
+| d | after the CAN timeout, `damper` 0 and 1 | supply, USB-CAN |
+
+For c and d the falling weight feeds power back, about 40 W at most (nerv):
+- a diode in the plus lead from the supply, 10 A and 100 V
+- behind it, across the motor's input, two 100 Ω resistors of 100 W in parallel on a metal plate. They take 46 W all the time and get hot
+- supply at 48 V, limited to 3 A at first. Stop at 55 V
+
+## What counts as passed
+Settled speed, read over the last 0.2 m:
+
+| weight | torque | **as calculated** | **still accepted** |
+|---|---:|---:|---:|
+| 1 kg | 1.0 N·m | about 2.2 rad/s | up to 2.9 |
+| 2 kg | 2.0 | 2.9 | 4.3 |
+| **4.1 kg** | **4.0** | **4.4** (0.44 m/s of cord) | **7** (0.7 m/s) |
+
+- Faster than that with the full weight: not accepted, the range stays as it is and the choice goes back to Cam.
+- **If a alone passes,** no relay is needed. The RS00 manual (4.2.5) promises "a certain damping force" when an unpowered motor is turned fast, but no speed or figure.
+- At 4.4 rad/s the shorted motor turns about 18 W into heat for less than a second.
+- Repeat with the motor cold, at 10 °C, and with the RS00 before J4 counts as covered.
+
+## Can it be decided without a motor?
+**No.** Read 2026-12-22: RobStride's manuals and product page say nothing about reverse-polarity protection at the input or give a braking figure, and a search found no teardown and no measurement by anyone. The manuals do name the power transistors, and six plain transistors would let current back through. What sits between them and the plug isn't shown.
+**Another RobStride motor would tell part of it,** if one is lying around: an RS00 or RS04 tells whether that model's input conducts, not whether the RS02's does.
