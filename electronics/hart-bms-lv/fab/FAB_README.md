@@ -25,7 +25,9 @@ Generated directly from `hart_bms_lv.kicad_pcb` via pure-Rust `fab_export` (RS-2
 | Variant | Target Pack | Cells | Placed Parts | Charger (`U5`, `Q3`–`Q7`, `L1`, etc.) | Primary Fuse (`F1`) | External Bus |
 |---|---|---|---|---|---|---|
 | **`head`** (`head/BOM_head.csv`, `head/CPL_head.csv`) | `skul` head pack | 3S1P P50B | 151 FIT, 7 DNP/pad | **FIT** (`BQ25713`, 20 V PD -> 12.45 V / 2 A) | `0453010.MR` (10 A 125 V NANO2) | `J3` XT30PW(2+2) S1=`PACK_CHG`, S2=`PACK_HDQ` (`J5` DNP) |
-| **`mini`** (`mini/BOM_mini.csv`, `mini/CPL_mini.csv`) | `kywy` mini brick | 2S1P P50B | 104 FIT, 54 DNP/pad | **DNP** (kywy carrier charges externally) | `0456020.ER` (20 A 125 V NANO2) | `J3` XT30 power + `J5` 2-pin I2C (`EXT_SDA_HDQ`, `EXT_SCL`) **FIT** |
+| **`mini`, parked: don't build** (`mini/BOM_mini.csv`, `mini/CPL_mini.csv`) | `kywy` mini brick | 2S1P P50B | 104 FIT, 54 DNP/pad | **DNP** (kywy carrier charges externally) | `0456020.ER` (20 A 125 V NANO2) | `J3` XT30 power + `J5` 2-pin I2C (`EXT_SDA_HDQ`, `EXT_SCL`) **FIT** |
+
+**The `mini` variant is parked** (`battery/BMS.md` §2): the BQ76952 covers 3–16S, so the 2S strap below is outside its range. Kept for reference only.
 
 Note for `mini` 2S bring-up: on a 2S1P stack, tie `TAP_B2` to `TAP_B1` at `J2` (or jump `VC2` to `VC1` and `BQ7718` `V3` to `V2`) per TI SLUSE13B Table 16-3 (2S cell strap) and set BQ76952 `VCell Mode = 0x8003` (cells 1 and 16 active).
 

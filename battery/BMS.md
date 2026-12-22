@@ -13,12 +13,25 @@ The Daly K-series boards stay on the prototype packs until a hart BMS passes the
 
 ## 2. Variants
 
-| variant | packs | cells | FETs | continuous / peak | interface |
+| variant | packs | cells | FETs | trip, 1 s / 100 ms (§4) | interface |
 |---|---|---|---|---|---|
-| hart-bms-hv | pro, max | 12S | 4+4 low-side, back-to-back | 60 A / 150 A for 1 s (max); pro same board, lower fuse | CAN-FD + AS150U |
-| hart-bms-lv | mini, head | 2–3S | 1+1 | 10 A / 20 A | HDQ/I²C + XT30 (head: nogn rev C pinout) |
+| hart-bms-hv | pro, max | 12S | 4+4 low-side, back-to-back | pro 60 / 80 A, max 100 / 150 A; same board, pro has fewer FETs and a lower fuse | CAN-FD + AS150U |
+| hart-bms-lv | head (mini parked, below) | 3S | 1+1 | 10 / 20 A | HDQ/I²C + XT30 (head: nogn rev C pinout) |
 
 Both variants use the same AFE, MCU and firmware, with different build options. The head pack's charger (BQ25713) stays a separate block on hart-bms-lv. It is fitted only on head boards.
+
+**The mini variant is parked (2026-12-22).** It can't work as drawn:
+- **Cell count.** The mini pack is 2S1P (`README.md`, `DESIGN.md`), but hart-bms-lv is wired for 3S and the BQ76952 covers 3–16S (§3). A 2S pack needs a different AFE.
+- **Current.** The mini was meant to peak at 40 A, which is exactly the board's short-circuit trip (80 mV across 2 mΩ). Its 20 A continuous is above the 10 A / 1 s trip.
+
+**Trip levels are not continuous ratings.** Four separate limits apply to pro and max:
+
+| limit | pro | max | source |
+|---|---|---|---|
+| pack, continuous (sealed, +15 K) | 7.3 A | 12.2 A | estimate, `DESIGN.md` §2 |
+| connector (AS150U) | 80 A; 100 A for up to 1 min | same | Amass sheet for the board-mount version, `SOURCES.md` |
+| board copper, design target (not built or tested) | 60 A steady, 150 A peak | 100 A steady, 250 A peak | `electronics/hart-bms-hv/DESIGN.md` |
+| BMS trip, 1 s / 100 ms | 60 / 80 A | 100 / 150 A | §4 |
 
 ## 3. Block diagram
 
@@ -46,7 +59,7 @@ RP2350 ── CAN-FD (TCAN1462) ── S1/S2 ; S4 = wake (robot pulls to bus via
 | cell OV | 4.20 V → CHG off (after a regen warning, §5) | 4.35 V → BQ7718 blows the 3-term fuse |
 | cell UV | 3.0 V → DSG off; 2.5 V → ship mode | — |
 | charge OC | 25 A pro / 50 A max for 1 s | MIDI fuse |
-| discharge OC | 60/80 A pro, 100/150 A max (1 s / 100 ms) | MIDI fuse |
+| discharge OC | 60/80 A pro, 100/150 A max (1 s / 100 ms). *Proposed, not agreed: 120 A instead of 150 A on max* | MIDI fuse |
 | short | AFE SCD under 200 µs | MIDI fuse |
 | temp, charge | under 0 °C: limit to C/10 (P50B allows −20 °C); under −10 °C: CHG off; over 45 °C: CHG off | — |
 | temp, discharge | over 60 °C: derate; over 70 °C: DSG off | — |
@@ -80,7 +93,7 @@ The pack never surprises the bus.
 - **Auth:** the pack holds an ed25519 key in RP2350 OTP. Robots can verify genuine hart packs, and the robot never refuses to run on an unverified pack (log only).
 - The protocol is documented in this file so firmware sessions can implement it. Encodings: little-endian; V in mV, I in 10 mA signed (+ = discharge), temperature in 0.1 °C.
 
-**lv variant:** the same register map over HDQ (head pack, nogn S2) or I²C (mini). Data is read on demand, with no periodic broadcast. Regen doesn't apply to the head; kywy servos are too small to matter.
+**lv variant:** the same register map over HDQ (head pack, nogn S2) or I²C (mini, parked). Data is read on demand, with no periodic broadcast. Regen doesn't apply to the head; kywy servos are too small to matter.
 
 ## 7. Firmware
 
@@ -128,7 +141,7 @@ Against the Daly (~$40–60 qty 1), the BOM saves about $15–30 per pro/max pac
 | P1 | hart-bms-hv rev A, 5 boards, bench §9.1–3 | protection proven |
 | P2 | rev B on frog/rose protos, §9.4–6 | regen contract proven |
 | P3 | freeze, UN38.3 + UL 2271 submission, Cleveland EOL test adds BMS OTP programming | production |
-| lv | hart-bms-lv after hv rev A (it's the same core); head pack rev C board becomes it | head + mini |
+| lv | hart-bms-lv after hv rev A (it's the same core); head pack rev C board becomes it | head (mini parked, §2) |
 
 ## 12. Open
 

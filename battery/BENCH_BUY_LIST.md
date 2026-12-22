@@ -3,18 +3,19 @@
 Covers one complete prototype bring-up batch across all four Muni pack tiers:
 - **`head`** (`skul` / `nogn`): 3S1P P50B (54 Wh, 10.8 V nom / 12.45 V full), `hart-bms-lv` (head variant)
 - **`mini`** (`kywy`): 2S1P P50B (36 Wh, 7.2 V nom / 8.3 V full), `hart-bms-lv` (mini variant — **supersedes standalone `BQ34Z100-G1` gauge board**, fits `pack-mini-open.loon`'s `69 x 20 mm` BMS pocket with `13.5 mm` wall-to-cell depth)
-- **`pro`** (`frog mini` / `frog pro`): 12S1P P50B (216 Wh, 43.2 V nom / 49.8 V robot-full / 50.4 V max), `hart-bms-hv` (pro variant: 2+2 FETs, 60 A / 150 A pk; Daly K-series 12S 60 A optional bench bridge)
-- **`max`** (`frog max` / `rose mini` / 2x in `rose full`): 12S2P P50B (432 Wh, 12S stack), `hart-bms-hv` (max variant: 4+4 FETs, 100 A / 250 A pk; Daly K-series 12S 100 A optional bench bridge)
+- **`pro`** (`frog mini` / `frog pro`): 12S1P P50B (216 Wh, 43.2 V nom / 49.8 V robot-full / 50.4 V max), `hart-bms-hv` (pro variant: 2+2 FETs, trips at 60 A for 1 s / 80 A for 100 ms; Daly K-series 12S 60 A optional bench bridge)
+- **`max`** (`frog max` / `rose mini` / 2x in `rose full`): 12S2P P50B (432 Wh, 12S stack), `hart-bms-hv` (max variant: 4+4 FETs, trips at 100 A for 1 s / 150 A for 100 ms; Daly K-series 12S 100 A optional bench bridge)
 
 All prices and stock verified 2026-12-20.
 
 ## Architecture decisions resolved here
+- **`mini` is parked (2026-12-22).** `hart-bms-lv` can't serve a 2S pack (see `BMS.md` §2). Don't buy `mini` board parts; the `mini` entries below are kept for reference.
 - **Mini gauge (`mini`):** Resolved by using `hart-bms-lv` (mini variant) instead of a separate `BQ34Z100-G1` + dumb protection board. One `66 x 20 mm` board gives `BQ76952` 16-bit coulomb counting + cell voltage/temperature + hardware protection + `RP2350A` 2-pin I2C telemetry on `J5` (`EXT_SDA_HDQ`, `EXT_SCL`) with charger `U5` DNP. Fits inside `battery/cad/pack-mini-open.loon`'s modeled `69.0 x 20.0 mm` BMS pocket (`13.5 mm` cavity depth between inner shell `x = 2.5` and cells `x = 17.0` easily clears the `4.4 mm` populated mini-variant height).
 - **Primary fuses across all 4 tiers:**
   - `head` (3S1P, 10 A): **Littelfuse `0453010.MR`** (10 A, 125 V, NANO2 10.1 x 3.12 mm) — note the 456 series starts at 20 A, so `head` uses the pin-compatible 453 series.
   - `mini` (2S1P, 20 A): **Littelfuse `0456020.ER`** (20 A, 125 V, NANO2 456 series, 1,000 A @ 32 VDC interrupting rating).
-  - `pro` (12S1P, 60 A cont / 150 A pk): **Littelfuse BF1 58 V `142.5631.6102`** (100 A, M5 stud, 1 kA @ 58 VDC).
-  - `max` (12S2P, 100 A cont / 250 A pk): **Littelfuse BF1 58 V `142.5631.6122`** (125 A, M5 stud, 1 kA @ 58 VDC — 150 A BF1 is short-circuit-only).
+  - `pro` (12S1P, BMS trips at 60 A / 1 s, 80 A / 100 ms): **Littelfuse BF1 58 V `142.5631.6102`** (100 A, M5 stud, 1 kA @ 58 VDC).
+  - `max` (12S2P, BMS trips at 100 A / 1 s, 150 A / 100 ms): **Littelfuse BF1 58 V `142.5631.6122`** (125 A, M5 stud, 1 kA @ 58 VDC — 150 A BF1 is short-circuit-only).
 - **`L1` buck-boost inductor (`head` charger):** Coilcraft `XAL5020` maxes out at 1.2 uH; order **Coilcraft `XGL5020-222MEC`** (2.2 uH, 5.3 x 5.5 x 2.0 mm, 7.6 A Isat, 10.7 A Irms) or **TDK `SPM5020T-2R2M-LR`** (2.2 uH, 5.4 x 5.1 x 2.0 mm, 7.0 A Isat).
 
 ---
@@ -31,7 +32,7 @@ Build target for initial bench run: **2x `head` (6 cells) + 2x `mini` (4 cells) 
 ## Cart 2 — JLCPCB + LCSC (`hart-bms-lv` rev C Turnkey PCBA + Connectors)
 > **DO NOT ORDER the `hart-bms-lv` boards (head or mini).** On fab hold since 2026-12-22: the board shorts the protection FET drive pins. See `electronics/hart-bms-lv/fab/FAB_README.md`. Hold the parts in this cart that are only for that board too.
 
-Once the hold is lifted, upload the **newly made** Gerber zip, never the current `hart_bms_lv_revc_gerbers.zip` (4L, 1.6 mm, 2 oz outer / 1 oz inner, ENIG, Matte Black) with the new `fab/head/{BOM_head.csv,CPL_head.csv}` (qty 5) and `fab/mini/{BOM_mini.csv,CPL_mini.csv}` (qty 5).
+Once the hold is lifted, upload the **newly made** Gerber zip, never the current `hart_bms_lv_revc_gerbers.zip` (4L, 1.6 mm, 2 oz outer / 1 oz inner, ENIG, Matte Black) with the new `fab/head/{BOM_head.csv,CPL_head.csv}` (qty 5). No `mini` boards: that variant is parked.
 
 | Ref | Part | LCSC / MPN | Qty (10 boards) | Est. Unit | Link |
 |---|---|---|---:|---:|---|
@@ -68,9 +69,9 @@ Once the hold is lifted, upload the **newly made** Gerber zip, never the current
 
 | Pack | Item | Spec / SKU | Qty | Est. Unit | Link / Notes |
 |---|---|---|---:|---:|---|
-| `pro`/`max` | Amass AS150U (2+4) Anti-Spark Pair | 75 A cont / 140 A pk, 2 power + 4 signal | 4 pairs | $12.00 | [Upgrade Energy AS150U-M](https://www.upgradeenergytech.com/products/amass-as150u-male) / [Rotorama Pair](https://www.rotorama.com/product/amass-as150u-1-par) |
+| `pro`/`max` | Amass AS150U (2+4) Anti-Spark Pair | 80 A cont, 100 A for 1 min, 2 power + 4 signal | 4 pairs | $12.00 | [Upgrade Energy AS150U-M](https://www.upgradeenergytech.com/products/amass-as150u-male) / [Rotorama Pair](https://www.rotorama.com/product/amass-as150u-1-par) |
 | `head`/`mini` | Pure Nickel Strip | `0.15 x 8.0 mm`, 99.96% Ni, 10 m roll | 1 | $15.00 | Standard battery-pack supplier |
-| `pro`/`max` | Copper-Nickel Sandwich Strip | `0.3 mm Cu + 0.1 mm Ni` (`10 mm` pro / `14 mm` max) | 1 roll ea | $35.00 | Required for 60 A (`pro`) and 100 A (`max`) continuous |
+| `pro`/`max` | Copper-Nickel Sandwich Strip | `0.3 mm Cu + 0.1 mm Ni` (`10 mm` pro / `14 mm` max) | 1 roll ea | $35.00 | Sized for the 60 A (`pro`) and 100 A (`max`) 1 s trip levels |
 | `all` | Insulation & Wrap | 0.2 mm fishpaper rings + 25 mm Kapton + 110 mm / 150 mm PVC shrink | 1 kit | $25.00 | `battery/cad/skul-weld-jig.loon` -> `battery/fab/skul/jig.stl` (print PETG/ABS) |
 | `pro`/`max` (optional bridge) | Daly K-Series 12S Smart BMS (CAN) | 12S 60 A (`pro`) + 12S 100 A (`max`) | 1 ea | $64 / $90 | Only needed if bringing up `pro`/`max` packs before `hart-bms-hv` PCB arrives |
 | `all` (bench) | Programmable Multi-Voltage Charger | Grin Cycle Satiator Standard 8 A | 1 | $335.00 | Set profiles: 12.45 V (`head` bench), 8.30 V (`mini`), 49.80 V (`pro`/`max` robot-full) |

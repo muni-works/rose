@@ -18,7 +18,7 @@ Implements the `hart-bms-lv` architecture from [`battery/BMS.md`](../../battery/
 | variant | cells | charger block (`U5` BQ25713 + `Q3`–`Q7`, `L1`, `D2`, `R36`–`R52`, `C35`–`C56`) | external bus |
 |---|---|---|---|
 | **head** (skul / nogn) | 3S1P P50B | **FIT** (5–20 V in, 2 A input limit, charges to 12.45 V = 4.15 V/cell) | `J3` XT30PW(2+2) S2 = `PACK_HDQ` (`J5` DNP) |
-| **mini** | 3S P50B | **DNP** (pack charged externally through XT30) | `J5` 2-pin JST-GH I²C (`EXT_SDA_HDQ`, `EXT_SCL`) |
+| **mini** (parked) | pack is 2S1P, board is wired for 3S: doesn't fit, see [`BMS.md` §2](../../battery/BMS.md) | **DNP** (pack charged externally through XT30) | `J5` 2-pin JST-GH I²C (`EXT_SDA_HDQ`, `EXT_SCL`) |
 
 ## Architecture and key design choices
 
