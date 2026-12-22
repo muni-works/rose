@@ -4,6 +4,8 @@ Written before any hardware is here, so that it can be run the day a motor is on
 
 **Nothing with power runs without the coordinator's and Cam's yes.** Audit, 2026-12-22, on paper: **test 1 passed at `fb214462`, only for this:** RS00, motor B first, from cold, 5 N.m for 5, 10 and 15 s, then the slow rise. Not for motor A before audit has seen B's results, not from warm, not for RS02 or RS06. Any changed limit goes back to audit. **Test 2 and the load box: not passed.**
 
+**New from hart, audit still has to confirm it: no powered test with a battery on nerv, at any temperature.** Neither test here uses one, both run on bench supplies.
+
 **Before the first run:** the coordinator and audit have read this page, and Cam has said yes. For the two RS00 already here, the coordinator allowed 4 kg and **no supply** so far (`arm/build/BRAKE-TEST.md`). Both tests below need a supply. **That isn't approved** (coordinator, 2026-12-22): first this page as a procedure, then the coordinator takes it to Cam. **And before every test with power, nerv's `Q1` is measured by hand if nerv is part of the set-up** (it isn't in either test here).
 
 **Only the RS00 is here: which test first? Test 1, the temperature.** It stays within the maker's times, needs no second motor, and the rule for ending a walk hangs on it. The ankle is also the joint that runs out first by calculation. Test 2 can destroy the drive, so it comes last, on **one** of the two. The other drives it, from its own supply, so the 60 V don't reach it. **A fail in test 2 already decides:** one type failing is enough for the third channel. A pass counts for the RS00 only.
@@ -15,7 +17,7 @@ Written before any hardware is here, so that it can be run the day a motor is on
 | Order | Test | Has to be there | Blocked by |
 |---|---|---|---|
 | 1 | Friction, RS00 and input capacitance, RS00 (`body/FRICTION-TEST.md`) | board, bar, bottle, scale, multimeter, two resistors, two AA cells | nothing but Cam: audit passed #240 at `f3f7d5e3` |
-| 2 | Temperature, RS00 (test 1) | one supply 48 V 2 A, USB-CAN adapter, exact power meter, stop for 28 N.m | supply and stop aren't there (stop passed on paper), coordinator, Cam |
+| 2 | Temperature, RS00 (test 1) | one supply 48 V 2 A, USB-CAN adapter, exact power meter, stop for 28 N.m | supply, power meter and stop aren't there (stop passed on paper); yes from the coordinator, audit and Cam. Next on the bench list after 1 |
 | 3 | 60 V, RS00 (test 2) | two supplies (70 V in series), load box, lymb's plate and coupling, oscilloscope | box passed on paper (circuit only), not built, its open ratings, fuses, diode and one part sheet, Cam |
 | 4 | Temperature and 60 V, RS02 and RS06 | the motors, 10 A for the drive's supply | 2 and 3; only if the RS00 has passed test 2 |
 

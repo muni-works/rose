@@ -360,6 +360,17 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 **Never plug J1 in while nerv is live.** nerv's J17 is live as soon as the pack is connected, even with every port off. So: pack unplugged **and** brake bus measured below 5 V. With the bus arriving at once, the deciders say "on" for about 1.5 ms with only 3.3 to 4.7 V on the gates (audit). The empty capacitors would also short nerv's bus. With nerv's precharge neither happens.
 
+## Paused on 2026-12-22 (coordinator): open questions and what brake recommends
+
+| Open | Recommendation | Who |
+|---|---|---|
+| audit's reading of the changes drawn at `f57512ae` | wait for it, change nothing before | audit |
+| Brake plug in two halves: amplifier for 93.6 V, four measuring inputs | an amplifier made for more than 100 V on its inputs. A bigger package of the same U20 family rather than a switch in front of one input: fewer parts, and all four are read in the same pulse. No sheet read for either | brake, after the pause |
+| Is the start block at 0.165 ohm per capacitor part of the protection? | yes: no start with the motors on before that firmware exists and is tested | audit |
+| Coil 2222SQ-221 or -271 | decide with the maker's sheet: at least 0.2 uH with all tolerances, and the height | brake |
+| Load box: open ratings, two fuses, 10 A diode | only once Cam agrees to the build | brake, audit |
+| multisim's cases not run yet: nothing brakes at all, short at the pads, false trips | needed before anyone signs | multisim |
+
 ## After multisim's run: what is drawn and what is still open
 
 **multisim's search at 1,000 W is in (2026-12-22, predicted, 250 sets of tolerances per case, `9d20d95f`).** Highest voltage at nerv's port, one of four capacitors open, the others old, -10 C:
