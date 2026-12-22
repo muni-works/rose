@@ -15,7 +15,17 @@ python3 print_check.py fab/cortex/print/*.stl   # wall / overhang / bed-contact 
 
 **The files in `print/` don't match the model-frame `*.stl` here.** The `print/` tub is 102.3 mm deep and its floor
 94.6 mm; the tub here is 117.4 mm and the floor 109.8 mm, the same as today's `cortex.loon`. vcad's own STLs for the tub, floor and exhaust grille have
-open edges (see `cortex/NOTES.md`). The `*.step` files come from vcad's BRep, so use them for CAD reference, not for slicing.
+open edges (see `cortex/NOTES.md`). Use the `*.step` files for CAD reference, not for slicing, except the six below.
+
+**These six STEP files are faceted. They are for viewing only: don't machine or slice from them.** Some or all of their round
+faces and holes are made of flat facets:
+
+- `cortex-sled.step` (the aluminium part)
+- `cortex-floor.step`
+- `cortex-tub.step`
+- `cortex-tub-d4.step`
+- `cortex-exhaust-grille.step`
+- `cortex-ear-grilles.step`
 
 Printer: Bambu P1S, 0.4 nozzle (a 0.2 nozzle is better for the grilles). Times are **estimates** from part volume,
 not a slicer run. Check them when you slice.

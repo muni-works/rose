@@ -50,6 +50,50 @@ The current nerv is for the **mini**. The full body needs its own power layout, 
 
 **The robot must keep its total pull under 55 A,** cutting motor power as the pack voltage falls. The planned 12S1P pack may open above about 59 A, and 55 A is only 1,980 W at 36 V against the 2,290 W above.
 
+**Longest time one leg port stays above a current** (`port-times.ts`, `load.ts`):
+
+| | Pack | > 14 A | > 16 A | > 18 A |
+|---|---:|---:|---:|---:|
+| Slow walking, 14 recordings, 161 s (scaled) | 44 V | 0.14 s | 0.10 s | 0.08 s |
+| Slow walking (scaled) | 36 V | 0.16 s | 0.14 s | 0.10 s |
+| Stumble (guessed) | both | 0.3 s | 0.3 s | 0.3 s |
+| Getting up at 1.5x load in 3 s (calculated) | 36 V | 0.61 s | 0 | 0 |
+
+nerv plans a trip at 14.9 to 16.5 A after about 1.6 s, 0.85 s at the earliest. It has to reset as soon as the current drops, because walking passes 14 A many times. The recordings have one value every 20 ms, so shorter spikes are missing.
+
+**Getting up can trip it if the real currents are 30 % higher than this:** at 1.5x load over 3 s, a leg stays above 14.9 A for 1.25 s at 36 V and 1.04 s at 40 V. Over 1.5 s it's 0.69 s.
+
+**Highest current one leg port needs** (same formulas as `load.ts`; the pull is a fixed power, so a low pack means more current):
+
+| | Power | 44 V | 40 V | 36 V |
+|---|---:|---:|---:|---:|
+| Walking, highest single value (scaled) | 1,400 W | 32 A | 35 A | 39 A |
+| Stumble, knee and hip pitch at 36 N.m and 4 rad/s (guessed) | 1,440 W | 33 A | 36 A | 40 A |
+| Same, with both ankle motors at 7 N.m | 1,570 W | 36 A | 39 A | 44 A |
+
+**So the software keeps each leg at 32 A or less at the measured pack voltage.** In that stumble with ankles, this leaves knee and hip pitch 34 N.m each at 44 V, 32 at 40 V, 30 at 36 V and 28 at 33 V. Real currents can go past that for a moment: calculations can be off and the limit acts with a delay. nerv's port opens at once from 38.6 A at the earliest today (calculated), about 20 % higher. With new FETs that becomes 40.3 A, and the 32 A can be set again.
+
+**nerv's input breaker (above about 32 A, 0.44 s at the earliest) against getting up,** both legs, 1.5x load, 120 W for the rest, calculated. Longest time above 32 A:
+
+| | 44 V | 40 V | 36 V |
+|---|---:|---:|---:|
+| As calculated, 1.5 s or slower | 0 | 0 | 0 (peak 32 A) |
+| If the legs really draw 30 % more, in 1.5 s | 0.48 s | 0.63 s | 0.72 s |
+| Same, in 3 s | 0.75 s | 1.11 s | 1.32 s |
+
+So with 30 % more it can trip. A stumble stays above 32 A for 0.3 s, with a guessed load.
+
+**So the robot only gets up calmly for now.** With 1.2x load, 30 % more for the legs, 54 W for head and nerv without charging, 20 W for idle motors and 60 W for arms and waist, rising in 2 s:
+
+| | Whole robot | One leg at 35 V | All motors at 35 V |
+|---|---:|---:|---:|
+| **Calm, 1.2x load** | **1,000 W** | 12.2 A | 26.7 A |
+| Rough, 1.5x load | 1,470 W | 19.0 A | 40.3 A |
+
+nerv allows 14.5 A per leg and 29 A for all motors. In a calm rise one leg may carry up to 55 % of that load. **How uneven it really gets hasn't been simulated.** Rising more slowly doesn't lower the peak, because holding the weight on bent knees takes most of the power. The rules are in [`../WALKING-SOFTWARE.md`](../WALKING-SOFTWARE.md).
+
+**Never get up on one leg:** it needs 41 N.m at the knee, and the motor's peak is 36.
+
 Limiting the leg to 25 A at 44 V would leave knee and hip pitch 31 of 36 N.m in a stumble. Longest wire runs, estimated: leg 1.2 m, arm 1.0 m.
 
 ## Mini: walking time and minimum charge
@@ -77,12 +121,12 @@ Agreed with hart: the robot decides by the power the pack can give for 1 s, plus
 
 | Pack | Robot |
 |---|---|
-| 1,300 W or more, and 10 % charge or more | walks |
+| 1,300 W for 0.3 s and 1,000 W for 1 s or more, and 10 % charge or more | walks |
 | below either one | stops and sits down |
 | below 750 W | must already be sitting, leg motors off |
 | no message from the pack | counts as 0 W: sit |
 
-On an aged pack at 10 C or more, 1,300 W is about 42 V at rest and 750 W about 38 V. **Between 0 and 10 C even a full pack gives only about 790 W (guessed resistance), so the mini doesn't walk on a cold pack.** Keep it at 10 C or more.
+On an aged pack at 10 C or more, 750 W is about 38 V at rest, by an older figure without the lead's loss. The voltages for walking are in [`../WALKING-SOFTWARE.md`](../WALKING-SOFTWARE.md). **Between 0 and 10 C even a full pack gives only about 790 W (guessed resistance), so the mini doesn't walk on a cold pack.** Keep it at 10 C or more.
 
 ## Mini: catching a stumble on a weak pack
 When power runs short, it is taken from the arms first (they drop to holding), then the waist, then the lighter leg, and the loaded leg last. Lower the limits, don't cut a port, and never cut the head or computers.
@@ -133,6 +177,6 @@ Each ankle motor, 1:1 linkage, walking slowly (scaled):
 2. **K1 battery current recorded with its joint torques,** at normal walking speed and 500 Hz or more. It checks the whole method and covers faster walking and short spikes.
 
 ## Scripts
-`load.ts` (ports and pack), `regen.ts` (braking), `ankle.ts` (ankles, mini worst case), `split.ts` (where the walking power goes), `reserve.ts` (walking time, stumble on a weak pack). Each takes the recordings as arguments; they are not in this repo:
+`load.ts` (ports and pack), `regen.ts` (braking), `ankle.ts` (ankles, mini worst case), `split.ts` (where the walking power goes), `port-times.ts` (how long a leg port stays above a current), `reserve.ts` (walking time, stumble on a weak pack). Each takes the recordings as arguments; they are not in this repo:
 `node --experimental-strip-types load.ts TRACE.booster.tsv...`
 Motor constants: Kt, rated and peak torque from the RobStride manuals; winding resistance from `arm/thermal_v10.py` and `frog/sim/src/sizing.rs`. Every motor is capped at its peak torque in `load.ts`.

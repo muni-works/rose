@@ -42,6 +42,8 @@ pub struct Sim {
     pub stuck_dm: Option<u16>,
     pub fet_en: bool,
     pub fets_blocked: bool,
+    /// The charge FET alone is open, as after an overvoltage or a hot cell.
+    pub chg_open: bool,
     pub hwd_fault: bool,
     /// A trip really holds the FETs off, whatever the status bytes say.
     pub trip_held: bool,
@@ -78,6 +80,8 @@ fn afe_defaults() -> HashMap<u16, u8> {
     b(&mut r, CHG_FET_A, &[0x98, 0xD5, 0x56]);
     b(&mut r, 0x9269, &[0xE4, 0xE6, 0xE2]);
     b(&mut r, 0x929A, &[55, 2, 50]); // OTC
+    b(&mut r, 0x9273, &[50, 0]); // Body Diode Threshold
+    b(&mut r, 0x9308, &[0x0D]); // FET Options
     b(&mut r, 0x92A3, &[85, 2, 80]); // OTINT
     b(&mut r, 0x92A6, &[0, 2, 5]); // UTC
     b(&mut r, 0x929D, &[60, 2, 55]); // OTD
@@ -116,6 +120,7 @@ impl Sim {
             stuck_dm: None,
             fet_en: false,
             fets_blocked: false,
+            chg_open: false,
             hwd_fault: false,
             trip_held: false,
             keeps_trip: false,
@@ -168,6 +173,21 @@ impl Sim {
         if enabled && opens_charge && s >= self.dm16(HWD_DELAY) {
             self.hwd_fault = true;
         }
+        self.charger_silence(s);
+    }
+
+    /// The same for the charger alone. Its watchdog (ChargeOption0 bits 14:13, SLUSD83C 9.3.10.1) clears ChargeCurrent.
+    /// The latest each step can take, from the electrical table.
+    pub fn charger_silence(&mut self, s: u16) {
+        let latest = [u16::MAX, 7, 105, 210][(self.chg[&0x00] >> 13 & 3) as usize];
+        if s >= latest {
+            self.chg.insert(0x02, 0);
+        }
+    }
+
+    /// The chip's own cell temperature stop: does the charge FET open at this temperature, whatever the firmware does?
+    pub fn chip_stops_charge_at(&self, deg_c: i16) -> bool {
+        self.dm8(0x9262) & 0x10 != 0 && self.dm8(0x9266) & 0x10 != 0 && deg_c >= self.dm8(0x929A) as i8 as i16
     }
 
     /// The charger's registers are bytes: low at the even address, high at the odd one.
@@ -251,7 +271,7 @@ impl Sim {
             0x03 => vec![self.safety_a | if self.cov_fault() { 0x08 } else { 0 }],
             0x05 => vec![self.safety_b],
             0x07 => vec![self.safety_c],
-            0x7F => vec![if self.fets_on() { 0x05 } else { 0 }],
+            0x7F => vec![if !self.fets_on() { 0 } else if self.chg_open { 0x04 } else { 0x05 }],
             0x12 => v(self.cfg_mode as u16),
             0x3E => v(self.sel),
             0x40 if self.sel == 0x0057 => v((self.fet_en as u16) << 4),

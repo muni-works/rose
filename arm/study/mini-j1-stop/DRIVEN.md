@@ -76,7 +76,7 @@ J1 has little torque left to brake a loaded arm near level. How far it runs on f
 
 **What changes with CSP at J1:**
 - The controller sends only a target angle. The motor makes the torque, up to `limit_torque` and `limit_cur`.
-- J1 gets stiffer: no softness setting and no torque of our own to add. **Rose accepts that, and the 2.5 rad/s** (2026-12-22): normal arm swing peaks at 2.2 rad/s, and the robot sat in 24 of 24 simulated runs with a stiff J1. The speed limit itself wasn't simulated.
+- J1 gets stiffer: no softness setting and no torque of our own to add. **Rose accepts that, and the 2.5 rad/s** (2026-12-22): normal arm swing peaks at 2.2 rad/s, and the robot sat in rose's earlier runs with a stiff J1. Those used an older, less strict test and have to be redone. The speed limit itself wasn't simulated.
 - `limit_spd` is lost at power-off, like the others (assumed; the manual says it for every type 18 write). Set it, read it back before every enable, and again every 0.1 s.
 - **How independent is it?** The motor enforces it, not the program that moves the arm. That program could still overwrite the limit or change the mode. So only the start-up code may write those, and the read-back has to catch the rest.
 

@@ -215,6 +215,12 @@ const WATCHDOG: [(u16, &[u8]); 4] = [
     (0x926B, &[0xE0]),  // discharge FETs stay on
 ];
 
+/// Body diode protection, each with a value that leaves the charge FET open under the head's load.
+const BODY_DIODE: [(u16, &[u8]); 2] = [
+    (0x9308, &[0x0C]),       // off: FETs set as parallel
+    (0x9273, &[0xFF, 0x7F]), // not below 16 A
+];
+
 fn hold_wrong(r: &mut Rig, addr: u16, wrong: &[u8]) {
     for (i, b) in wrong.iter().enumerate() {
         r.sim.ram.insert(addr + i as u16, *b);
@@ -232,6 +238,29 @@ fn fets_are_never_enabled_without_the_watchdog() {
             r.run(1);
             assert!(!r.sim.fet_en && !r.sim.fets_on(), "{addr:#x} not held, FETs enabled at {} ms", r.now);
         }
+    }
+}
+
+/// Checked at every start and every 10 s, like the other settings.
+#[test]
+fn no_fets_without_the_body_diode_protection() {
+    let r = Rig::new(HEALTHY).boot();
+    assert_eq!((r.sim.dm8(0x9308) & 1, r.sim.dm16(0x9273)), (1, 50));
+    for (addr, wrong) in BODY_DIODE {
+        let mut r = Rig::new(HEALTHY);
+        hold_wrong(&mut r, addr, wrong);
+        let mut r = r.boot();
+        for _ in 0..30_000 {
+            r.run(1);
+            assert!(!r.sim.fets_on(), "{addr:#x} not held, FETs on at {} ms", r.now);
+        }
+
+        let mut r = Rig::new(HEALTHY).boot();
+        r.run(2_000);
+        assert!(r.sim.fets_on());
+        hold_wrong(&mut r, addr, wrong);
+        r.run(10_500);
+        assert!(!r.sim.fets_on(), "{addr:#x} lost while running");
     }
 }
 
