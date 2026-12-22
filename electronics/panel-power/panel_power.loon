@@ -42,7 +42,8 @@
 ;; at 89 to 95 C, or a wire breaks, or a wire touches ground: Q5 turns on and shorts Q4's gate to its source, Q4 off for good.
 ;; So an open thermal fuse only sees about 0.6 V, not 58 V (rated 50 V DC). It needs at least 0.1 Mohm once open, at the lowest battery.
 ;; Q4 gate to source: 6.0 V at 25.8 V, 13.3 at 57.3, held at 15 V in a surge (20 allowed).
-;; A shorted Q4 or an open Q5 stays hidden: service check in LAYOUT_NOTES.md.
+;; Hidden: Q4 shorted; Q5, R18 or R19 open. Service check in ../SERVICE_CHECKS.md finds them.
+;; D1 open is hidden too and the check does not find it. It only matters in the 95 V surge.
 [part "Q4" "Transistor_FET:Q_PMOS_GDS" "DMP10H400SK3 -100V (switch-off by heat) OPEN" DPAK #["1" "TS_G" "2" "+48V_P" "3" "+48V_IN"]]
 [r "R7" "100k 1% (Q4 gate to source)" R0603 "TS_G" "+48V_IN"]
 [r "R16" "330k 1% (Q4 gate to ground)" R1206 "TS_G" "GND48"]
@@ -96,6 +97,8 @@
 [part "J3" "Connector_Generic:Conn_01x02" "wires from the module's 5 V, + and -" WIRES #["1" "+5V_RAW" "2" "GND5"]]
 [flag "PF3" "+5V_RAW"]
 [flag "PF4" "GND5"]
+;; behind Q4, which KiCad does not count as a supply
+[flag "PF5" "+48V_P"]
 ;; The only path between the two sides.
 [r "R14" "1M (between the grounds)" R1206 "GND48" "GND5"]
 [c "C10" "1n 1kV X7R (between the grounds)" C1206 "GND48" "GND5"]

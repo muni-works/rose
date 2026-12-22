@@ -1,6 +1,6 @@
 # electronics
 
-**Before each session:** [`SERVICE_CHECKS.md`](SERVICE_CHECKS.md), two checks for faults that nothing else finds.
+**Before each session:** [`SERVICE_CHECKS.md`](SERVICE_CHECKS.md), two checks for faults that nothing else finds. **Still missing before any session:** [`BEFORE_FIRST_SESSION.md`](BEFORE_FIRST_SESSION.md).
 
 | board | what it is |
 |---|---|

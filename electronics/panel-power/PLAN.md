@@ -1,5 +1,7 @@
 # Panel power supply (on paper, 2026-12-22)
 
+**Hangs on `VIN_F`, the pack side of nerv, see [`../BUS_VOLTAGE.md`](../BUS_VOLTAGE.md):** 50.4 V full, 58.1 V lasting in a pack fault, 95 V for 20 us. Its parts are built for those three. **Not for 94 V that last:** those only get here with two faults, brake board dead and nerv's `Q1` shorted.
+
 **Decided (coordinator): a finished module in a metal tray.** Next to it a small protection board with crowbar and second limiter. **Its 48 V side is version C** (coordinator, 2026-12-22; nerv agreed the same day), with the switch-off by heat: 43 parts here and a diode on nerv, and `panel_power.loon` shows it. **What follows about a voltage holder is the way there, no longer the design.** The larger version audit had accepted before is in the history (`ec8f045c`). **Source after audit's yes, layout only once rose has fixed the place.**
 
 ## What it does
@@ -19,12 +21,14 @@ It makes 5 V for the front panel and its two blowers from the robot's 48 V. No s
 
 | Place | Parts |
 |---|---|
-| **nerv, at the tap** | `F4` Schurter 0.25 A, 125 V DC, `3403.0160.24` (its value in warm air still to be read), one diode, `R339` 4.7 ohm, 5 W, flameproof (*proposed by nerv,* instead of 10 ohm) |
+| **nerv, at the tap** | `F4` Schurter 0.25 A, 125 V DC, `3403.0160.24`, one diode, `R339` 4.7 ohm, 5 W, flameproof (*proposed by nerv,* instead of 10 ohm) |
 | **Tray: module** | with a one-time thermal fuse on its case |
 | **Tray: protection board** | version C with the switch-off by heat, 43 parts. Source: `panel_power.loon` |
 | **Panel's own board** | only a plug for the 5 V |
 
-## Protection board (version C with the switch-off by heat; audit is checking the source)
+**Before each session with a robot:** [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md).
+
+## Protection board (version C with the switch-off by heat; right on paper by audit's check of `00ce9480`, not signed yet)
 
 **Rule (coordinator):** it survives any one fault, plus a protection part that had already failed unnoticed. What is tested at every start doesn't count as unnoticed.
 
@@ -59,6 +63,10 @@ It also feeds the two blowers that cool the chest, from a battery bus of up to 5
 | Switch-off by heat, second circuit (audit) | +5 | **44** | no thermal fuse at 58 V in normal use, a wire on ground shows itself, the gate is protected in a surge |
 
 Size: not worked out again since 37 parts (35 x 25 mm, both sides used).
+
+**KiCad 10.0.9's circuit check: no errors.** Its first run by audit found one, a missing supply flag behind `Q4`; that's fixed. The 54 warnings left are about library paths in the copy that was checked.
+
+**audit signs once these are there:** SCHOTT's drawing of the SM092A, multisim's run of the module start and the 95 V surge, and the makers' sheets for DMP10H400SK3, TS420-600B, the zener diodes, the Nano-Fit plugs and Schurter's fuse. Also the standard KiCad lands against the makers' drawings.
 
 **Test at every start, without a wire or a part:** the limiter waits before it turns the module on. **If the panel answers within 0.6 s of nerv's processor start, or is already talking then, the transistor is shorted,** and nerv doesn't arm. nerv agrees. The bench has to show that nerv's processor starts within 0.4 s of the 48 V, otherwise the two times overlap.
 
@@ -277,7 +285,7 @@ Temperatures are the final ones; the tray gets there within a few minutes, so 12
 
 - **The new diode sits ahead of the clamp,** or the clamp would conduct with a reversed pack.
 - **The clamp and the 7.5 V zener diode stay** for the 95 V, 20 us surge. By hand the clamp then takes up to 4 A and 6 mJ, and the chip's gate sees up to 88 V.
-- **94 V only come back with three things at once:** brake board dead, `Q1` shorted and the pack's breaker open. Accepted by audit, as long as nerv finds a shorted `Q1` at the start or at service (audit is asking nerv). As long as the pack is connected it holds the voltage.
+- **94 V come back with two faults: brake board dead and `Q1` shorted** (corrected by brake). The pack doesn't count as protection, because it may open its charge switches by itself, for instance when braking into a full pack. A shorted `Q1` isn't noticed today. **So the coordinator requires a test of `Q1` at every start (nerv, not drawn yet), and until then a measurement by hand before every test with power.** That doesn't bring version B back.
 - **THE PRICE: if the pack itself is the fault, the panel goes dark at once, with no beep and no light.** That covers the pack's breaker opening, a dead pack, a loose or pulled plug. On `VIN` it would have stayed on for about a second longer. It goes dark with the rest of the robot. **So the panel can't be the one that warns when the pack is gone.** That needs something with its own supply, already a separate open item ("Room for a buzzer" in nerv's `SECOND_BOARD.md`).
 - **Conditions (coordinator):** nerv agrees explicitly and says what else hangs on `VIN_F` and whether this load changes anything there. The fuse's own sheet, not a catalog, states its opening time at 1.25 times and at twice its rating. If there is no such part, back to the coordinator before B. 3 K/W to rose's metal stays. **Drawing starts once nerv agrees.**
 
@@ -331,10 +339,10 @@ So the worst real load keeps about 18 % at 27.8 V: 0.135 A, against 0.138 with t
 | First fault | Then a fuse opens | Matters? |
 |---|---|---|
 | None | about 0.6 V | the normal case |
-| Small transistor `Q5` or its resistor `R19` open (hidden, service check) | up to 58 V, at most 0.02 mA through `R18` | the switch-off is already dead then. The fuse protects nothing any more |
-| The string's far end touches ground | up to 58 V, at most 6 mA through `R17` | everything behind `Q4` is already off and stays off, whether the fuse breaks this or not |
+| Small transistor `Q5` or its resistor `R19` open (hidden, service check) | up to 58 V, at most 0.02 mA through `R18` | the switch-off is already dead then. The fuse protects nothing any more. Accepted by audit |
+| The string's far end touches ground | up to 58 V, at most 6 mA through `R17` | everything behind `Q4` is already off and stays off, whether the fuse breaks this or not. Accepted by audit. **After such a fault all four thermal fuses are replaced** |
 
-  For audit to judge. A 15 V zener diode across the string would cover the first row only as long as `R19` is good, so it isn't in.
+  A 15 V zener diode across the string would cover the first row only as long as `R19` is good, so it isn't in.
 - **A wire touching ground also switches off,** so that fault shows itself. Before, it would have stayed hidden.
 - A zener diode holds the gate at 15 V in a surge, 20 are allowed.
 - **Thermal fuse: SCHOTT SM092A,** opens at 89 to 95 °C. The one planned on the module so far (128 °C, in the limiter's gate wire) and its resistor go.
@@ -359,13 +367,14 @@ So the worst real load keeps about 18 % at 27.8 V: 0.135 A, against 0.138 with t
 
 | Case | |
 |---|---|
-| **HIDDEN: the P-channel transistor shorted, the small one dead, or the two wires to the module's tray touching each other,** then a half-shorted part | only the fuse is left, up to 24 to 28 W. Nothing notices it in use. **Service check "heat switch"** in [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md), step by step. Enough for audit, because it takes a second fault to heat anything |
+| **HIDDEN: the P-channel transistor `Q4` shorted, the small one `Q5` dead, `R18` or `R19` open, or the two wires to the module's tray touching each other,** then a half-shorted part | only the fuse is left, up to 24 to 28 W. Nothing notices it in use. **Service check "heat switch"** in [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md), step by step. Enough for audit, because it takes a second fault to heat anything |
+| **HIDDEN, and the service check doesn't find it: `D1` open** | `Q4`'s gate has no limit in the 95 V surge then. It only matters in those 20 us; `Q4` may be damaged, and if it shorts, the check finds that |
 | One thermal fuse stuck closed | not noticed, but covered: each tray has two |
 | Half short ahead of the transistor: plug, cable | only the fuse |
 
 **Fuse: Schurter UMT 250, 0.25 A, `3403.0160.24`** (nerv's choice, `420afb4a`; audit has the last word). From its sheet, read by nerv: breaks 100 A at 125 V DC, carries 0.31 A for at least 60 min, opens within 120 s at 0.5 A and within 10 to 100 ms at 2.5 A.
 - **Not enough by itself:** between 0.31 and 0.5 A it promises nothing. 0.31 A for good is 15 to 17 W: 80 to 84 °C at the plastic with 3 K/W, 95 to 101 with 5. Just under 0.5 A it's 24 to 28 W: 95 to 101 °C and 117 to 128. **So the switch-off by heat is needed with this fuse too.**
-- **Not too small:** highest normal current about 0.09 A at 27.8 V (0.35 A on the 5 V side, by hand). With both blowers starting or stuck and all lights on 0.14 A, and that's the one counted: 0.14 / 0.25 = 56 % of its rating. **So it fits as long as the fuse keeps more than 56 % of its rating in the warm air around it on nerv.** That factor isn't read yet; nerv takes it from the sheet at 60 and 70 °C. 0.206 A only flow in a fault, or for milliseconds at the start.
+- **Not too small:** highest normal current about 0.09 A at 27.8 V (0.35 A on the 5 V side, by hand). With both blowers starting or stuck and all lights on 0.14 A, and that's the one counted: 0.14 / 0.25 = 56 % of its rating. **In warm air it keeps about 84 % at 60 °C and 79 % at 70 °C** (read by eye from Schurter's curve by nerv), so 0.21 and 0.197 A. **It fits, with 29 % to spare at 70 °C.** The limiter's 0.206 A wouldn't be allowed for good at 70 °C. 0.206 A only flow in a fault, or for milliseconds at the start.
 - At most 0.8 V drop at 0.25 A, so about 0.4 V at 0.14 A. The worst load at 27.8 V stays at 0.14 A.
 
 **Why a Schurter and not the Bel:** it's rated 125 V DC, so the 95 V spike is within its rating, Bel's 63 V aren't. And it's tougher. Share of the melting value, by hand:

@@ -1,5 +1,7 @@
 # Panel board: plan
 
+**Before each session with a robot:** [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md).
+
 **Nothing is drawn, bought or measured. Do not order.** A small board on the robot's upper back with the power button, light and sounder. It also runs the two chest blowers. Drawing starts when Cam has picked the chest and nerv has drawn the panel's own converter.
 
 The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](../stop-cable/PLAN.md).
@@ -16,7 +18,7 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | 1 | +5V, limited by nerv to about 0.4 A | yes |
 | 2, 5 | GND | yes |
 | 3, 4 | SDA, SCL, nerv's pull-ups | yes, no pull-ups here |
-| 6 | ARM_STAT | no |
+| 6 | ARM_STAT on today's nerv; **gas on the next nerv board** (on paper) | **today no, leave it open:** it's low while stopped, and the gas latch would read every stop as gas. Later yes, see "Gas" |
 | 7 | PANEL_INT | no. Next to the button wire, so its pulses could look like presses |
 | 8 | BTN_PWR | yes |
 
@@ -244,7 +246,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | Temperature sensor open or shorted | impossible reading, treated as hot |
 | Sounder or one colour dead | not noticed by nerv. All lights and a beep at every start, and the person checks |
 
-**Sensor 1** hangs in the air stream just past the neck plate, close to the tilt motor. It touches no metal and stays at least 10 mm from the rails. It must be within 1 C. Calculated at 48 C: at most 0.84 C from the parts. Self-heating adds about 0.15 C at 3.3 V (assumed 1.5 mW/K), always toward too warm, the safe side. Sensor 2 at 70 C: at most 1.3 C.
+**Sensor 1** hangs in the air stream just past the neck plate, close to the tilt motor. It touches no metal and stays at least 10 mm from the rails. It must be within 1 C. Calculated at 48 C: at most 0.84 C from the parts. Self-heating adds about 0.15 C at 3.3 V (assumed 1.5 mW/K), always toward too warm, the safe side. Sensor 2 at 70 C: at most 1.3 C, less at its 60 C.
 
 ## Gas: the blowers stop and stay off
 **Decided by the coordinator, 2026-12-22. The circuit is on paper only: not drawn, not checked by audit.**
@@ -258,7 +260,11 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 
 **Why the existing switch-off isn't enough:** if nerv falls silent for about 1 s, the output chip resets and both blowers get their supply back. The latch doesn't hang on that chip or its reset.
 
-**Circuit, 10 small parts:**
+**Two ways set it:** nerv's program through the output chip, and **nerv's own gas latch directly over wire 6 of the cable, without any program.** The second works with nerv hung or silent. The coordinator calls it the right fix.
+
+**It needs nerv's next board.** On today's nerv wire 6 carries something else and stays unconnected here, so the gap with a silent nerv stays open there.
+
+**Circuit, 14 small parts:**
 
 | Part | Count |
 |---|---:|
@@ -268,6 +274,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | Its gate: series resistor, capacitor against short pulses, resistor to ground (chip reset or dead = not set) | 3 |
 | Pull-up at the set input | 1 |
 | Double transistor: pulls the enable of both fan limiters down, beside nerv's own two | 1 |
+| Wire 6: pull-up to 3.3 V, series resistor, capacitor to 3.3 V, small P-channel transistor that turns on the setting transistor | 4 |
 
 **It takes one output, and that would have been the last one.** Counted from this plan, the TCA6408A then has all 8 in use: three colours, sounder, contact, two blowers, gas. So the board gets the next size up, see "Output chip" below.
 
@@ -276,13 +283,26 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | Case | |
 |---|---|
 | **HIDDEN: latch dead or never set** | nerv's own switch-off still stops the blowers as long as nerv talks. Both have to fail. **Service check "gas latch"** in [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md), step by step |
-| **nerv falls silent before it has passed the gas on** | the latch isn't set and the blowers go to full speed. Possible way out: nerv's own gas latch drives the free wire 6 of the panel cable directly, without firmware. Not decided, asked of nerv |
+| **nerv falls silent before its program has passed the gas on** | wire 6 sets the latch, on nerv's next board. **Open on today's** |
+| **HIDDEN: wire 6 broken** | reads as "no gas". The service check tests this wire on its own |
+| Wire 6 touching ground | looks like gas: blowers off for good, the robot stops. Shows itself |
+| nerv or the panel without its 3.3 V, and gas at the same time | no signal. **Stays a gap,** two faults |
 | 5 V gone and back with the pack still on | the latch starts at "no gas". nerv sets it again in its next round, at most 0.5 s |
 | Latch stuck at "gas" | blowers off. nerv sees both speeds at 0, the robot sits |
 
+**Wire 6** (nerv, on paper, not read by audit): low = gas, for as long as nerv's gas latch is set. Open = no gas, also when nerv has no supply. It may be low for a moment while nerv starts, so only 20 ms or more may count. The capacitor goes to 3.3 V and not to ground, so the panel's own start doesn't look like gas. Aim: it reacts after 20 to 80 ms with every tolerance; values not calculated yet. The series resistor is only fitted with nerv's next board.
+
 To check before drawing: the flip-flop's limit is 6.5 V absolute, 5.5 V in lasting use; whether its clear input takes the slow edge of a resistor and capacitor.
 
-**Light and sound, proposed:** red and blue in turn, 0.25 s each. Three tones of 0.5 s, 1.5 s pause, repeated until the power is gone. No other state alternates two colours. What a person should do then is for hart to say.
+**Light and sound, proposed:** red and blue in turn, 0.25 s each. Three tones of 0.5 s, 1.5 s pause, repeated until the power is gone. No other state alternates two colours. hart agrees.
+
+**Label and manual: hart's draft, NOT TO BE PRINTED until a trained person has confirmed it.** Nobody has been asked yet. Only for a robot with a cell in the head.
+
+> GAS: don't touch the robot. Everybody out. Call the fire service.
+
+The longer text for the manual is in hart's `battery/HEAD_LFP.md` (rose#221). **It says not to touch the pack switch either.** The latch is cleared later by the service, not by the person who was there. The same goes for a false signal, because nobody can tell.
+
+**With the blowers off the chest warms up.** The pack then switches itself off as with dead blowers (hart).
 
 ## What nerv's firmware must do
 Agreed with the coordinator. None of it is written yet.
@@ -294,12 +314,12 @@ Agreed with the coordinator. None of it is written yet.
 - **Gas reported by the head: both blowers off, and they stay off** (decided by the coordinator, 2026-12-22). See "Gas" below. nerv sets the gas latch **and** switches both supplies off, and repeats that in every round. Two rules above don't apply then: no full speed when the head is silent, and no attempts to restart a lost blower.
 - **Full speed when the head is silent:** this board can't notice that, nerv has to command it.
 - **Read the panel's 3.3 V** at every round: below 3.0 V or above 3.6 V counts as "panel lost" (proposed).
-- **The temperature sensors alone must be able to trigger the sit.** Provisional, from rose, until a real fan has been measured in the chest. **Keep them easy to change:** the plate's 65 and 70 C may still go down.
+- **The temperature sensors alone must be able to trigger the sit.** Sensor 1 is provisional, from rose, until a real fan has been measured in the chest. **Sensor 2 is hart's** (2026-12-22, `battery/HEAD_LFP.md`; it was 65 and 70 C) and stays with the plate, even if hart's module moves away. rose expects 45 to 55 C there while walking, so the warning can come on a hot day. Keep all of them easy to change.
 
 | Sensor | Arms down, warning | Controlled sit, 10 s later | Why |
 |---|---|---|---|
 | 1, air at the neck | 45 C | 48 C | gryp's tilt motor allows 50 C air. rose expects 38 to 40 C there in a 35 C room |
-| 2, on the neck plate, **counted 1.3 C too warm** | 65 C, a reading of 63.7 C | 70 C, a reading of 68.7 C | the plate may reach 75 C |
+| 2, on the neck plate, **counted 1.3 C too warm** | 55 C for 1 minute, a reading of 53.7 C | 60 C, a reading of 58.7 C | **hart's limits,** measured at the plate; the robot has to be down before 65 C. rose confirms that the plate can meet them |
 
 - **A missing or shorted sensor counts as too hot.** The fan's speed signal stays the first warning, because the air sensor notices a dead fan late.
 - **Why 10 s:** walking without a fan, the chest air takes roughly 2 to 7 minutes from 43 to 50 C. rose has checked the sum. With loaded RS02 arms held out it's about half a minute, and air near the hot rails could pass 50 C almost at once. So the 10 s must not be stretched.
@@ -324,6 +344,9 @@ Agreed with the coordinator. None of it is written yet.
 **The second board, with this panel's 5 V converter** (moved off nerv, not drawn)
 - [ ] Bleed resistor on its 48 V side, proposed: two of 220k side by side, so one open one doesn't matter. Then the 10 minutes on the label hold there too
 - [ ] `U56`, the limit for this panel: the TPS2553**-1**, proposed. A shorted panel cable then switches it off after about 7.5 ms, until the pack is off and on again. The plain type gets hot, up to about 3.3 W beside nerv, and tries again and again. nerv can't switch it off there. Charging this board's capacitors takes about 1 ms, so a normal start shouldn't trip it: to be tested, cold too
+
+**From the fan chip's sheet**
+- [ ] What the EMC2302 does if nerv never talks to it after power-up. Full speed after 4 s is only planned for once nerv has turned the watchdog on. If the blowers would stand still, a resistor or another chip has to make it full speed
 
 **From audit**
 - [x] A shorted blower, a shorted plug or a broken return wire doesn't disturb the power button, the stop contacts or the lights: true on paper **with the panel's own converter, not with today's**
