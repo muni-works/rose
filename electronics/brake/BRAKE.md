@@ -69,18 +69,18 @@ Before, this meant 1.1 kW without end beside the battery: rail +11 K per second.
 
 1. **Wires that can't get there:** short, insulated twice, fixed at both ends. Checked at every assembly.
 2. **Switch X ends it by itself.** At rest a touch only draws 0.6 mA. During a fall it draws brake current until the bus is below the threshold and 2 ms are over, about 2 J. No program, nothing from nerv.
-3. **If X is stuck on as well (second failure):** a light in U37/U57 is on only while a resistor carries voltage. After about 0.6 s (0.41 to 0.74) U21 pulls `BRK_CUT` low, and nerv stops both latches. No program. The longest fall is 0.23 s. **Rail +8 K** until nerv is off. X stuck on alone is harmless, and U20 sees it all the time.
-   - **Falls don't trip it:** 0.23 s each, one every 0.8 s, however many. That holds even if the light sensor misses all of Y's gaps. With a pause of 0.1 s or less between two, the worst parts do trip.
-   - **How long constant braking may last** (`cutoff.ts`, 40 random sets of parts, also with one capacitor open):
+3. **If X is stuck on as well (second failure):** a light in U37/U57 is on only while a resistor carries voltage. After about 0.7 s (0.50 to 0.89) U21 pulls `BRK_CUT` low, and nerv stops both latches. No program. The longest fall is 0.23 s. **Rail +10 K** until nerv is off. X stuck on alone is harmless, and U20 sees it all the time.
+   - **The timer counts how long a resistor is live, so it counts energy, not pulses.** Worst of 24 random sets of parts per power, also with one capacitor open or one channel dead (`cutoff.ts`):
 
-     | Constant power | Cut-off |
-     |---|---|
-     | **up to 100 W** | **never, if the light sensor lets go within 150 us.** rose's slow cases need 46 W at most |
-     | 100 to 500 W | depends on the parts and on the sensor |
-     | 500 W and up, sensor at 50 us or slower | always, after 0.41 s or later |
-     | the fault: a resistor live without any gap | always, after 0.41 to 0.74 s, however fast the sensor |
+     | Braking | Sensor lets go within 30 us | 60 us |
+     |---|---|---|
+     | up to 250 W | for ever | for ever up to about 200 W, 250 W for 1.4 s |
+     | 400 W | 1.2 s, 500 J | 0.63 s, **250 J** |
+     | 500 W | 0.79 s, 395 J | 0.51 s, 256 J |
+     | 750 W | 0.54 s, 400 J | 0.50 s, 370 J |
 
-   - **The sensor's speed isn't known:** Toshiba's sheet is missing. With 10k behind it and 2.5 mA of light I expect less than 150 us. **To be measured before the first run.** If it's slower, a fast type with a logic output goes in.
+   - **So at least 250 J pass, in any split, at any power** (rose's wish: 170 J plus half), and rose's catching steps (400 W for 0.1 s, every 0.3 s) come nowhere near it.
+   - **The sensor is TI's ISOM8110:** 9 us to let go plus 4 to 21 us of storage at 10k and below (SLLSFS9G, typical, no maximum). **60 us is the limit, to be measured hot and cold before the first run.** The TLP185 is out: its sheet couldn't be had.
 
 | Way | Ends 1.1 kW after | Cost |
 |---|---|---|
@@ -95,6 +95,8 @@ Before, this meant 1.1 kW without end beside the battery: rail +11 K per second.
 |---|---|---|
 | 10 s | 104 to 114 C | **157 to 179 C, too hot** |
 | 30 s | 92 to 95 C | 134 to 141 C |
+
+Both channels good, three falls 0.8 s apart and another after 10 s: 86, 99, 111 and 110 C at most. With one channel dead the third fall in a row gets to 172 C, **too hot.** Each of these counts as a full 170 J.
 
 (Tab to air 25 to 40 K/W, audit's assumption. Start 50 C.) **So: at least 30 s from one fall to the next start, and the self-test before every start.** A dead channel is then found before the next fall. In the layout X gets copper for 25 K/W.
 
@@ -190,8 +192,8 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 | **The plus wire behind X touches ground, or the film near its plus end** | at rest nothing. In a fall X shorts the bus through itself and dies, nerv's ports switch off. The motors can't push the voltage up then | U20, at rest: no arming |
 | One freewheel diode open | 0.4 mJ per switching go into Y instead, 1.3 J in a fall at 15 kHz, 2.7 J at 30 kHz. TI allows 274 mJ in one pulse | self-test, after step 4 |
 | **D311 or D511 open** | the gate of X gets more than the 20 V it takes and breaks: that channel is dead or X is stuck on. Y still decides | self-test, or at rest |
-| Cut-off trips wrongly | **robot falls.** Needs one failed part: a stuck light, U21, Q1 or C18 open. nerv is asked to accept that in writing | nerv, before arming |
-| Light sensor slower than 150 us | weak braking for seconds can drop the robot | bench, before the first run |
+| Cut-off trips wrongly | **robot falls.** Needs one failed part: a stuck light, U21, Q1 or C18 open. **Accepted by nerv on 2026-12-22 for everything in the overhead support only.** For walking without it the coordinator decides | nerv, before arming |
+| Light sensor slower than 60 us | less than 250 J pass, at 150 us only about 100 J | bench, before the first run |
 | Test amplifiers' supply gone | both channels lose their test reading at once | self-test: both failed |
 | Ground of J1 open | before arming 0.27 V across R16. While running, D2 and D3 carry the current through J2, **for one event.** S5BC: 100 A for 8.3 ms, 1.15 V at 5 A (Diodes DS16007) | U20, before arming |
 | **Plus of J1 open while running** | the board lives on its capacitors, nothing brakes | **firmware rule:** bus and `BRK_S1`/`BRK_S2` more than 2 V apart for 50 ms while a port is on, then `BRK_OK` stops |
@@ -209,13 +211,14 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 ## Open
 
 1. multisim: peaks, chatter, hard short, bus arriving at once, and the new switch X. My model is simple.
-2. The choke's sheet, the WSK2512's inductance (bench, before the first run), JST's PH sheet, Toshiba's TLP185 sheet, the 4.7 uF 100 V ceramics (assumed 5 to 10 uF together).
+2. The choke's sheet, the WSK2512's inductance (bench, before the first run), JST's PH sheet, the 4.7 uF 100 V ceramics (assumed 5 to 10 uF together).
 3. rose: new places for the board, the strip and all four capacitors. The right rail has to be redrawn (shoulder motor and openings) and then calculated.
 4. The short-circuit switch-off itself isn't covered by the self-test.
 5. TLV1805's own hysteresis is 14 mV typical without limits. 0 to 28 mV is assumed.
 6. U20's pin functions against ST's sheet, by a second person. Firmware isn't written.
 7. nerv: `BRK_CUT` on J18 pin 5 with its pull-up, not drawn yet. 30 s from a fall to the next start.
-8. The light sensor's delay (bench). The longest strong braking apart from a fall: getting up, sitting down, stumbling, someone pushing (rose).
+8. The light sensor's delay, hot and cold (bench).
+9. Firmware of U20: no "both good" for 30 s after a fall. nerv waits 30 s after every stop and after its own restart, so switching off doesn't shorten it. After a stumble that was caught nothing stops.
 
 **Label on the capacitors and the board: dangerous voltage for 4 minutes after switching off, over 5 minutes until 5 V.** Distances: 0.3 mm under mask, 0.5 mm between bare pads. Coating doesn't replace them here: rose#213 allows that only for named parts, and none is on this board.
 
@@ -223,12 +226,12 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 
 | Check | Result |
 |---|---|
-| Polarity | 0 backwards, 18 diodes undecided |
+| Polarity | 0 backwards, 19 diodes undecided |
 | Supply parts | 0 wrong, 5 of 21 chips partly checked, 16 without a rule |
-| Voltage (`brake.volts.json`) | 0 over, **54 parts not checked,** mostly without a rating in the shared list. **D311 and D511 are among them:** these Zeners hold the gate of X at 10 V and conduct on purpose. The 12 V type was marked red for that, the 10 V type isn't in the list, so this is no pass |
+| Voltage (`brake.volts.json`) | 0 over, **55 parts not checked,** mostly without a rating in the shared list. **D311 and D511 are among them:** these Zeners hold the gate of X at 10 V and conduct on purpose. The 12 V type was marked red for that, the 10 V type isn't in the list, so this is no pass |
 | Bridges (`brake.bridges.json`) | 40 of 40 answered by the designer. U20, the diodes, J7 and the capacitors: see the table of failures |
 
 ```
 VCAD_KICAD_SYMBOLS=<KiCad symbols + lib> VCAD_KICAD_FOOTPRINTS=<KiCad footprints + lib> vcad export brake.loon brake.vcad --no-cache
-node calc.ts; node chatter.ts 60 11; node cutoff.ts 40 11
+node calc.ts; node chatter.ts 60 11; node cutoff.ts 24 11
 ```

@@ -123,21 +123,21 @@
   "ends": "A_P (1) | A_L1 (2)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "the second 10k still limits: 5.5 mA through the light, it takes 50 mA (Toshiba, from memory). Nothing changes"
+  "why": "the second 10k still limits: 5.5 mA through the light, it takes 50 mA (TI). Nothing changes"
  },
  "R347": {
   "value": "10k 1% (2 of 2)",
   "ends": "A_L (2) | A_L1 (1)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "the first 10k still limits: 5.5 mA through the light, it takes 50 mA (Toshiba, from memory). Nothing changes"
+  "why": "the first 10k still limits: 5.5 mA through the light, it takes 50 mA (TI). Nothing changes"
  },
  "U37": {
-  "value": "TLP185(GB (resistor live)",
-  "ends": "A_D (3), A_L (1) | +2V85 (6), LIVE (4)",
+  "value": "ISOM8110DFGR (resistor live)",
+  "ends": "A_D (2), A_L (1) | +2V85 (4), LIVE (3)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "light shorted to the output side: the bus reaches the 2.85 V supply through 20k, 2.7 mA. D1 holds 3.0 V. LIVE stays high and BRK_CUT stops nerv: safe, and it can't be missed"
+  "why": "light shorted to the output side: at most 2.7 mA from the bus through 20k. To the collector: into the 2.85 V supply, D1 holds 3.0 V (15 mA allowed). To the emitter: D5 leads it into the same supply, LIVE stays below 3.8 V. LIVE stays high and BRK_CUT stops nerv while the robot runs: it falls, as with every stuck light. Before a start the test finds it"
  },
  "U36": {
   "value": "INA180A1IDBVR (test current)",
@@ -242,21 +242,21 @@
   "ends": "B_P (1) | B_L1 (2)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "the second 10k still limits: 5.5 mA through the light, it takes 50 mA (Toshiba, from memory). Nothing changes"
+  "why": "the second 10k still limits: 5.5 mA through the light, it takes 50 mA (TI). Nothing changes"
  },
  "R547": {
   "value": "10k 1% (2 of 2)",
   "ends": "B_L (2) | B_L1 (1)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "the first 10k still limits: 5.5 mA through the light, it takes 50 mA (Toshiba, from memory). Nothing changes"
+  "why": "the first 10k still limits: 5.5 mA through the light, it takes 50 mA (TI). Nothing changes"
  },
  "U57": {
-  "value": "TLP185(GB (resistor live)",
-  "ends": "B_D (3), B_L (1) | +2V85 (6), LIVE (4)",
+  "value": "ISOM8110DFGR (resistor live)",
+  "ends": "B_D (2), B_L (1) | +2V85 (4), LIVE (3)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
-  "why": "light shorted to the output side: the bus reaches the 2.85 V supply through 20k, 2.7 mA. D1 holds 3.0 V. LIVE stays high and BRK_CUT stops nerv: safe, and it can't be missed"
+  "why": "light shorted to the output side: at most 2.7 mA from the bus through 20k. To the collector: into the 2.85 V supply, D1 holds 3.0 V (15 mA allowed). To the emitter: D5 leads it into the same supply, LIVE stays below 3.8 V. LIVE stays high and BRK_CUT stops nerv while the robot runs: it falls, as with every stuck light. Before a start the test finds it"
  },
  "U56": {
   "value": "INA180A1IDBVR (test current)",
