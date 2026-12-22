@@ -354,8 +354,12 @@ Every limit made for the old cells, from the library on main. **All new values a
         | back of the head to chest | 28 | 25 | 56 | 50 / 104 N |
 
         - Only the two chest gaps have 25 mm, the back one with nothing to spare. The deeper motor solves the three edge spots. **The bars and the wedge still need the soft cover, and it isn't shown that one fits.** **Both are open for hands (audit):** a finger is free there, an adult's whole hand may not be, and 50 and 57 N are over the 40. **Decided: they have to be solved, not accepted (below).**
-        - **Soft cover at the bars and the wedge (skul, by geometry, 2026-12-22): fits only with the deeper motor.** From the motor's edge up to the head's underside, round the outside of both. In the worst spot 27 mm are left after tolerance; pressed folds (8, a guess) and an adult's finger (16) take 24. So a stuck clutch doesn't press it solid, with 3 mm to spare. **Not proven: that it stays under 20 N, and that nobody can push a finger in past it.** Only a test with the real material shows that.
+        - **Withdrawn with the ribbed cover, kept as a record.** **Soft cover at the bars and the wedge (skul, by geometry, 2026-12-22): fits only with the deeper motor.** From the motor's edge up to the head's underside, round the outside of both. In the worst spot 27 mm are left after tolerance; pressed folds (8, a guess) and an adult's finger (16) take 24. So a stuck clutch doesn't press it solid, with 3 mm to spare. **Not proven: that it stays under 20 N, and that nobody can push a finger in past it.** Only a test with the real material shows that.
         - **The rule for children is in `LOON.md`, "Before a part can touch a person"** (merged, #238): nod axis locked by default, and locked with a child in the room. "Without power" counts only if the head can't sag (audit): holding it takes up to 0.65 Nm.
+        - **The ribbed soft cover is out (Cam, 2026-12-22: "i don't want the flexi-neck"). So as of now: no powered nod near people.** Everything below that relies on it is open again: the bars, the wedge at the stem, and catching a falling head. The nod stays off by default. On the desk base too.
+          - **hart's proposal to skul for the smooth neck, not drawn: no closing gap at all instead of a cushion.** Head's underside and neck as two round surfaces, one gliding in the other, round the point where nod and turn axis cross. The gap is then small and the same in every position, so nothing closes on a finger there, also when the head falls. It needs no give.
+          - **What that doesn't solve:** head against chest, front and back. A whole hand has to have room there at the hard stops, or the nod range gets smaller. And a head that lands on somebody from outside.
+          - **If skul finds no such shape, the answer stays: no powered nod near people.** The head can still turn; whether that's fine for fingers is a question of its own, not checked here.
         - **Nodding near adults: allowed once all five are met (Coordinator, 2026-12-22, through audit). Today none is:**
 
           | condition | today |
@@ -394,7 +398,7 @@ Every limit made for the old cells, from the library on main. **All new values a
               | 0.3 Nm | no | 8 N | about 105 N |
 
               - **So 0.4 is enough upright, not leaning or lying down.** There "without power" doesn't count as safe. About 60 N is over the 40 for adults too.
-              - **Standing rule (Coordinator, 2026-12-22): until the cover has passed its test (below), nobody within reach of the head, in any pose on the robot.** It replaces "leaning far over or lying down". On the desk base audit's conditions apply as before.
+              - **Standing rule (Coordinator, 2026-12-22): until the neck's finger protection has passed its test (below), nobody within reach of the head, in any pose on the robot.** It replaces "leaning far over or lying down". On the desk base audit's conditions apply as before.
               - **A tighter ring doesn't solve it (hart):** at 0.8 the motor needs up to 0.53 + 0.8 = 1.33 Nm to lift the head while leaning, and the clutch may slip at 1.3.
               - **The cell stays in (Cam, 2026-12-22, asked by the Coordinator with the figures below): keep pursuing it.** No money is approved by that. **So the gap is closed with the cell in:** weigh the parts, 55 mm neck, brake the fall without power, a cover that passes the falling-head test, fingers kept out altogether near the axis. All five are open.
               - **Balancing the head would, but not with the cell in it (skul, 2026-12-22, by hand, nothing weighed).** Wanted: its weight never pulls more than 0.3 Nm in any position. **skul's corrected table, the earlier 0.22 compared a light head with a heavy one:**
@@ -451,7 +455,7 @@ Every limit made for the old cells, from the library on main. **All new values a
                   - **hart's proposal, not decided (Coordinator): once it has passed, allow standing and sitting. Not walking, stumbling or picking things up,** there "nobody within reach" stays. A cover alone isn't relied on (rose, hart): the brake without power is still wanted. On the desk base the head doesn't lean, about 3 mm. Decided when the cover is measured and rose has lean figures from enough runs to call them an upper bound, walking and picking up included.
                   - **skul: at 55 mm there's room for it on paper,** the turn motor stays as deep as at 47. In front, the tightest spot, 37.6 mm less 2.8 tolerance, 8 folds (a guess) and 16 finger leave about 10.8 mm of give, 8 needed. At the back 17.6. **Tightest now: 9.9 above the cap, because the stiff guard round the axis reaches further down (skul). If the folds turn out thicker than about 10 mm, it no longer fits,** so step 1 of the cover test measures them first. Whether it stays under 20 N is up to the material.
                   - **Closer than 27 mm (skul's idea, not drawn): a smooth round shield of about r 30 round the nod axis, fixed to the stem.** The head's floor glides past with about 1 mm of gap, the same in every position, so nothing closes on a finger. Room is short: 3 mm to the second board, and **the SSD is in the way by about 3.5 mm (skul, corrected), so it only works if nogn can move it.** The axis runs across the whole head, so it grows: a stiff barrel of r 27 over the head's width, the shield over the slot, the soft cover round both. hart adds: a gap that stays the same can still pull in a thin finger, cloth or hair, so that's tried with a child-sized tip too. The wedge at the stem below it still needs the soft cover.
-                  - **COVER TEST (hart, 2026-12-22, for audit to read; nothing made, nothing bought).** Cheapest first, a fail stops it. **Every single value counts, no averages.**
+                  - **TEST OF THE FINGER PROTECTION (hart, 2026-12-22). ON HOLD until skul has a new neck shape.** Steps 1 and 2 and the silicone sample tested the ribbed cover, which is out: don't make or buy them. They get rewritten for whatever protects fingers then. Steps 3 to 6 stay. Nothing made, nothing bought. Cheapest first, a fail stops it. **Every single value counts, no averages.**
 
                     | step | what is done | pass |
                     |---|---|---|
@@ -467,7 +471,7 @@ Every limit made for the old cells, from the library on main. **All new values a
                     - Glued folds come out thicker and stiffer than moulded ones. A pass is a good sign, a narrow fail doesn't rule out the moulded part. The final material has to be flame-retardant, and then steps 1 to 4 are done with that one.
                     - Written down each time: weight and balance point of the head, material and its batch, temperature, highest value.
                     - A new material, a heavier head, another neck or more lean: steps 1 to 4 again.
-                  - **PARKED here (Coordinator, 2026-12-22).** The next facts are measurements: this test's step 1, weighed head parts, and the braking test on Cam's motor. No more sums until one of them is in.
+                  - **PARKED here (Coordinator, 2026-12-22).** The next facts are skul's new neck shape, weighed head parts, and the braking test on a motor. No more sums until one of them is in.
                   - A head landing on somebody from outside isn't covered by it. "Nobody within reach" stays for leaning and lying down, until the test has passed.
             - It isn't rigid: a child can push the head by hand. Accepted, a rigid pin would hold a finger caught.
             - The ring's friction comes off the force the motor can put on a finger, but it's no protection to count on.
@@ -1129,7 +1133,7 @@ Conditions and pass marks: [`GAS_TEST.md`](GAS_TEST.md) (in #36) and 6b. Cheapes
 | **1** | three single small cells, full, 48 °C, in a closed vessel with a known hole. HF, CO, H2, amount, speed, heat | is one small cell really 0.8 l and under 160 mg HF? | 8,000 to 15,000 dollars |
 | **2** | the same with mesh and grains behind it, shaken first, with the spark, three runs | does the filter catch 95 %, does it clog? | 6,000 to 12,000 |
 | **3** | the pack in its tray, no head, three runs: middle cell, end cell, after six drops | **does it stay at one cell?** | 8,000 to 15,000 |
-| **4** | the whole head at a dummy face, 0.5 m, closed room of about 10 m³, three runs: upright, on its back, and with the spark | **the pass mark for people** | 15,000 to 35,000 |
+| **4** | the whole head at a dummy face, 0.5 m, closed room of about 10 m³, three runs: upright, on its back, and with the spark | **the pass mark for people** | **parked:** it was for homes with children. First robot: adults only (Cam, 2026-12-22) |
 
 - **About 37,000 to 77,000 dollars in all.** The only published figure we have is a vendor's blog: 8,000 to 20,000 for a single-cell test, 2 to 4 weeks. More than in `GAS_TEST.md`, because the filter and the face are new. Only a quote gives a real figure, and nobody is asked before Cam says yes.
 - **Step 1 alone is a fair start.** If one small cell gives far more than planned, the rest is saved.
@@ -1308,7 +1312,7 @@ Asked by the Coordinator, 2026-12-22. **Yes. No standard I could look into measu
 
 **Cam's answer, 2026-12-22: "thats fine. we need a battery".** The question was whether "very unlikely to burn, but about as bad as a burning phone if it does" is good enough for a head near people, without a filter, in the shape Cam picked. **So the way below is the plan.** What that doesn't change:
 - **No cells in a head near people, in the hand or charging indoors until the tests below have passed** and audit has read this page.
-- Before children come near: measured at the face first. If that fails, no battery near people in this shape.
+- **First robot: adults only, on the bench and under the support (Cam, 2026-12-22).** Children near a head with a cell: not allowed. The measurement at the face for that case is parked, with its price.
 - No lab or maker is asked and nothing is ordered on the strength of this answer. Cam gets asked for that separately.
 
 **The way, by hart and the Coordinator: neither A nor B alone. B, plus the two parts of A that B leaves out and that our design rests on:**
@@ -1326,7 +1330,6 @@ Asked by the Coordinator, 2026-12-22. **Yes. No standard I could look into measu
 | lab, step 3, three runs in the real tray | flame and gas go out only at the back, nothing else catches fire | 8,000 to 15,000 |
 | usual tests for a battery product (IEC 62133-2, UN 38.3) | may be sold and shipped. Perhaps less, if the cell's own certificates count | 7,000 to 19,000 |
 | **together** | | **31,000 to 71,000** |
-| step 4, only for homes with children: HF at a dummy's face | will most likely fail in this head shape, see below | 15,000 to 35,000 |
 
 - **The first two lines, 16,000 to 37,000, come first and can stop the rest.** If one cell gives far more than planned, nothing else is spent.
 - **No figure at all yet for:** the dangerous-goods review after the lab, skul's own test-gas rig, the hot-floor test, trays and heads that get used up, and approval of the whole robot.
