@@ -20,7 +20,7 @@
   },
   "U3 pads": {
    "by": "loon-sot",
-   "why": "U3: 0.26 mm between the small pins of its two rows. 14 V at most while U3 works; 54 V only once it is shorted inside, and it is lost then. WB_BST (pin 17) stands at about 61 V beside the empty pads 16 and 15, and 15 is joined to the ground pad inside. 17 to 16 to 15 is 2 x 0.26 = 0.52 mm. Void if pad 16 or 15 gets copper or a net. The 48 V pins (1, 11, 20) and the ground pad are not covered: they keep 0.5 mm. Second-hand source, not yet compared with the standard. The land's record by kore is still needed"
+   "why": "U3: 0.26 mm between the small pins of its two rows. 14 V at most while U3 works; 54 V only once it is shorted inside, and it is lost then. WB_BST (pin 17) stands at about 61 V beside the empty pads 16 and 15, and 15 is joined to the ground pad inside. 17 to 16 to 15 is 2 x 0.26 = 0.52 mm. Void if pad 16 or 15 gets copper or a net. The 48 V pins (1, 11, 20) and the ground pad are not covered: they keep 0.5 mm. Second-hand source, not yet compared with the standard. The land has kore's record"
   },
   "U32 pads": {
    "by": "loon-sot",
@@ -40,11 +40,11 @@
   },
   "load switch pads": {
    "by": "",
-   "why": "U19, U48, U814: 0.2 mm, wanted 0.25 mm at 16 to 30 V. U19, U48: 26 V in normal use, 33 V in a fault. U814: 17.6 V, 26.5 V in a fault. Not to be signed: the chip's own leads are only 0.20 mm apart, 0.15 mm at worst (TI 4225183/A), so other pads don't help. Another chip is needed"
+   "why": "U19, U48: 0.2 mm, wanted 0.25 mm at 16 to 30 V. U19, U48: 26 V in normal use, 33 V in a fault. U814 is another chip now. Not to be signed: the chip's own leads are only 0.20 mm apart, 0.15 mm at worst (TI 4225183/A), so other pads don't help. Another chip is needed"
   },
   "U24 pads": {
    "by": "",
-   "why": "U24: 0.26 mm between pads, 0.21 mm between the chip's own leads at worst (TI RGE0024M). Slope pin to ground, 22.6 V in normal use, 23.7 V lasting and 31.5 V for 10 ms in a fault. Open: the audit supports up to 33 V for at most 1 s, the coordinator decides"
+   "why": "U24: 0.26 mm between pads and leads as drawn, 0.21 mm between the leads at the edge of TI's tolerance (RGE0024M). In that corner it is under the 0.25 mm that the normal 22.6 V wants. Slope pin to ground, 22.6 V in normal use, 23.7 V lasting and 31.5 V for 10 ms in a fault. The audit supports up to 33 V for at most 1 s, 0.21 mm known. The coordinator agrees if the audit signs the 0.21 mm in writing (2026-12-22), else coating, else another part. Open: that signature"
   },
   "J60 pads": {
    "by": "",

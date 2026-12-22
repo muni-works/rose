@@ -1,6 +1,6 @@
 # Three LFP cells in the head: what changes on this board
 
-Cam's decision, 2026-12-22: option B, three LFP cells in series, no capacitor buffer. The head keeps running when the neck's supply fails. **On paper, to be agreed with hart. Nothing is drawn, nothing is measured, and no cell is chosen.**
+Cam's decision, 2026-12-22: option B, three LFP cells in series, no capacitor buffer. The head keeps running when the neck's supply fails. **On paper, agreed with hart except for two points: 0 °C, and switching off with a hung pack program. Nothing is drawn or measured.** hart proposes the Lithium Werks APR18650M1B, 1.1 to 1.2 Ah, 30 A continuous.
 
 **[D]** maker's sheet, **[C]** calculated, **[E]** estimate.
 
@@ -8,15 +8,15 @@ Cam's decision, 2026-12-22: option B, three LFP cells in series, no capacitor bu
 
 - **The converters fit. The start and the software limits don't.** As drawn, the head would hardly ever start from an LFP pack.
 - **Must change on the board: two resistors at `U23`.** The rest are numbers in the latch chip's and the head's programs.
-- **Full Orin load works only with a pack that holds 8.1 V or more at 8.6 A.** That's 2.7 V per cell under load, and nearly 8 times the capacity of a 1.1 Ah cell per hour. A type for high currents, and warm. hart has to confirm it.
-- **The neck charges, USB-C doesn't** (my proposal). USB-C stays for data and service.
+- **Full Orin load works only with a pack that holds 8.1 V or more at 8.6 A.** That's 2.7 V per cell under load, and nearly 8 times the capacity of a 1.1 Ah cell per hour. hart: yes at 23 °C, probably at 10 °C with an aged pack, **not promised at 0 °C.** So the Orin slows down before the pack has to help, see "Load".
+- **The neck charges, USB-C doesn't** (agreed, coordinator and hart). USB-C stays for data and service.
 - **nerv still switches the head's 48 V off after a short break in the neck,** until a person comes. The head then has minutes instead of nothing.
 
 ## Voltages
 
 | | Per cell | Pack |
 |---|---|---|
-| Highest while charging | 3.65 V | 10.95 V |
+| Highest while charging (hart) | 3.55 V | 10.65 V |
 | Full, at rest | about 3.35 V [E] | 10.0 V |
 | Most of the discharge, light load | 3.2 to 3.3 V [E] | 9.6 to 9.9 V |
 | Lowest under load that I ask for | 2.7 V | 8.1 V |
@@ -25,7 +25,7 @@ Our 12 V rail always stands above that. **So the neck really feeds the head and 
 
 ## Every supply from full to empty
 
-| Part | Needs | 10.95 to 8.1 V |
+| Part | Needs | 10.65 to 8.1 V |
 |---|---|---|
 | `U24`, module supply | trips from 13.5 V up; no lower limit of its own | fits |
 | Module (Orin NX) | 4.75 to 20 V, preliminary sheet, read by kore **[D]**. Our own target is 8.0 V | fits, about 0.1 V to spare over our target at the lowest point |
@@ -63,25 +63,41 @@ Loads **[E]**, currents **[C]**. **Switching the speakers off no longer gets und
 
 **Run time:** about 11 Wh. 12 min at 47 W (hart). Finishing the step, standing and sitting takes about 10 s (rose, guess), 13 s in our older plan; with a clean shutdown I count 50 s, about 1 Wh at 70 W **[C]**.
 
-**Cold:** LFP cells sag much more when cold. I have no figures for a real cell, so full load on the pack counts as "not allowed" below about 10 °C until hart has them.
+**When the Orin has to slow down first** (coordinator). What decides is the resistance of everything between the cells and our plug: `(voltage at rest − 8.1 V) × 8.1 V / power` **[C]**.
+
+| What the whole head takes from the pack | Current at 8.1 V | Highest resistance, full (9.9 V at rest) | half (9.6 V) | nearly empty (9.3 V) |
+|---|---|---|---|---|
+| 40 W mode with a Wi-Fi peak, 70 W | 8.6 A | 208 mΩ | 174 mΩ | 139 mΩ |
+| 40 W mode, speakers and microphones off, 58 W | 7.2 A | 251 mΩ | 209 mΩ | 168 mΩ |
+| 20 W mode with a Wi-Fi peak, 47 W | 5.8 A | 310 mΩ | 259 mΩ | 207 mΩ |
+| 20 W mode, all but the computer quiet, or 15 W mode with a Wi-Fi peak, 36 W | 4.4 A | 405 mΩ | 338 mΩ | 270 mΩ |
+| Lowest step that keeps the cameras, 18 W (skul) | 2.2 A | 810 mΩ | 675 mΩ | 540 mΩ |
+
+hart's estimates, lead and board included: **about 105 mΩ new and 180 mΩ aged, both at 23 °C.** Cold isn't known.
+
+- **New and warm:** every mode, down to nearly empty.
+- **Aged and warm:** 70 W only with a full pack. Half full it misses by a few percent. 58 W to half, 47 W to nearly empty.
+- **0 °C:** if the cold makes an aged pack three times worse, about 480 mΩ, even 36 W is too much with a full pack. **Guess, has to be measured.** Until then under 10 °C: the lowest step, no walking.
+- **The rule applies on the neck too:** the head only uses a mode the pack could take over at once. The neck fails without warning, and slowing down takes up to 3 s. Resistance and charge come from the pack's message, without them the 20 W mode when warm and the lowest step when cold.
+- **The two reduced steps are plans.** Their power has to be measured on a real module.
 
 ## Charging
 
 **From the neck.**
 
-- The 12 V rail is over 10.95 V, and hart's charger can step up and down. Charging at 1 A takes about 11 W, so the 12 V converter has room for it outside the 40 W mode.
+- The 12 V rail is over 10.65 V, and hart's charger can step up and down. Charging at 1 A takes about 11 W, so the 12 V converter has room for it outside the 40 W mode.
 - At 11 Wh there's little to gain from USB-C, and with the head running it hardly charged before either.
 - **What goes with USB-C charging:** 20 V on the board, `U12` with its memory, `D2`, `U17`, `D12`, the 15 V rule, and the "could USB-C reach the pack" cases. USB-C then needs its two resistors that say "device", and its data lines. An empty head is charged on the neck, as decided before.
 - **What stays:** two switches in series, `U19` and `U48`. They still need another type, see `OPEN_SIGNATURES.md`.
-- Nothing is taken off the board until hart agrees and the coordinator has decided.
+- hart and the coordinator agree. The parts go in one step with the redraw of the charger side.
 
 | For hart | Was | Proposed |
 |---|---|---|
-| Charge voltage | 12.45 V | 10.95 V at most, 10.5 V is gentler and costs little charge [E] |
-| Charge current | up to 2 A, 1.8 A at the input | by the cell's sheet. 2 A is 1.8 times 1.1 Ah |
-| Backup against overcharging | 4.30 V per cell, fixed in the chip | another version of that chip, about 3.8 to 3.9 V |
-| Cut when empty | 2.985 V per cell | **2.6 V or more under load.** Lower, and our `U23` lets go first |
-| Charge left | voltage is enough | **has to count current.** LFP stays flat, voltage says almost nothing |
+| Charge voltage | 12.45 V | **agreed: 10.65 V** |
+| Charge current | up to 2 A, 1.8 A at the input | **agreed: 1.0 A,** 0.3 A from 0 to 10 °C, none under 0 or over 45 °C |
+| Backup against overcharging | 4.30 V per cell, fixed in the chip | **agreed: BQ771824, 3.85 V,** 4 s |
+| Cut when empty | 2.985 V per cell | **agreed: 2.63 V for 1 s.** Lower, and our `U23` lets go first |
+| Charge left | voltage is enough | **agreed: hart counts it,** plus "enough for a sit and a shutdown" with 2 Wh |
 
 ## A hung head: restart without the body
 
@@ -99,22 +115,26 @@ With cells, nerv can't restart the head by cutting its 48 V any more. **`U36`, t
 - **`U36` hangs itself:** its square wave stops, RUN goes, the head is off (as drawn today).
 - **Never started since power-on** (new system being written, recovery button, boot stuck): `U36` does nothing until it has seen a first sign of life. **`U37` measures the recovery line at start.** If that isn't held, it resets the module after 5 min without a counter, twice at most. If that doesn't help, it reports "head doesn't start" over CAN and a person has to act.
 - **New parts:** the FET, its gate resistor and pull-down, one resistor to the recovery line. `U37` has free pins for both. Not drawn.
-- **To clear up first:** NVIDIA allows no more than 0.5 V on the module's pins while `SYS_RESET*` is low, and our 3.3 and 1.8 V stay on in step 1. Step 2 doesn't have that problem. If the audit or the bench says no to step 1, step 2 alone does the job. Also whether a reset pulls `SHUTDOWN_REQ*` low: `U36` must not take that for a wanted shutdown.
-- Boot time isn't measured, so 3 and 5 min are guesses. Bench row 113.
+- **To clear up first:** NVIDIA allows no more than 0.5 V on the module's pins while `SYS_RESET*` is low, and our 3.3 and 1.8 V stay on in step 1. Step 2 doesn't have that problem. **The audit doesn't accept step 1 until that limit is shown to be met.** Step 2 alone does the job too. Also whether a reset pulls `SHUTDOWN_REQ*` low: `U36` must not take that for a wanted shutdown.
+- **30 s, 3 and 5 min must be longer than a normal start and an update** (coordinator). Neither is measured, so they're set only after bench row 113: at least twice the longest start of 20.
+- **An update is never cut off.** The supervisor announces it first, `U36` then stays quiet for up to 60 min, once. Only with the motors off and a person who started it. The same for the announcement to `U37`. If the head isn't back after that, the steps above start. `U36` must know the announcement for certain: a pattern of its own on pin 97, sent only while the loop is stopped.
+- **One line with three meanings is a risk** (audit). `U36` must never take the slow signal, noise at a restart or a stuck line for "test allowed". Tests needed in `tools/latch_model.rs`: one edge every 0.5 s, noise at the start, stuck high and low, any mix. **If a single one fails, the sign of life gets its own wire** and `U36` a chip with more pins.
 - **`HEAD_EN` isn't needed for it.** nerv's 12 s pulse no longer restarts anything, it only puts the head on its cells.
 
 ## Switching the head fully off
 
 **The pack's button, held for 3 s. Not our board:** as long as the pack is on, `U27` and hart's board draw current. Held for 3 s the pack goes into its shipping state, about 3 to 8 µA (hart, on paper). Switched on it uses about 22 mA, so 1.1 Ah would last about 2 days **[C]**.
 
-1. Switch the robot off, or lift the head. Otherwise the neck keeps feeding it and wakes the pack.
+**It works with the Orin and `U36` hung:** neither has a part in it. The pack cuts off, and without the neck nothing else feeds the board.
+
+1. Switch the robot off, or lift the head. **With the neck feeding 48 V the button only switches the pack off, the head stays on.** That belongs on the label under the cover.
 2. Hold the button for 3 s. The pack's lights show it, the head goes dark.
 3. Tap it to start again, or put the head on a running robot.
 
-- **Today the button is inside the head** (`SWAP.md`, step 10). **Proposed:** two wires from it to a pinhole under the service cover at the back, beside USB-C. For hart and skul.
-- **If the pack's program hangs,** its watchdog opens the output after 5 s (hart). Whether the button then still reaches the shipping state is hart's to say.
+- **Today the button is inside the head** (`SWAP.md`, step 10). **It gets two wires to a small button under the service cover** (hart and skul agree). skul: a short slot, not a round hole like the recovery button, on the other side of USB-C, at least 12 mm away. Under the cover, only with a tool and held for 3 s, so not by accident. 5 to 8 mm behind the skin is fine. Protection against static at the opening.
+- **If the pack's program hangs,** its watchdog opens the output after 5 s (hart). So the head goes dark, but the button doesn't reach the shipping state then, and the pack slowly empties. hart plans a way in hardware.
 - **A clean shutdown first is better,** but not needed: the head has to survive a hard switch-off anyway.
-- **For transport:** robot off, button 3 s, lights checked. The pack's lead is soldered to our board, so there's no plug to pull. If the rules for shipping want a real break in the line, that has to come from hart's pack.
+- **For transport:** robot off, button 3 s, lights checked. The pack's lead is soldered to our board, so there's no plug to pull. A real break in the line would be a plug or a link in hart's pack, open at hart.
 
 ## nerv gone and back
 
@@ -144,11 +164,11 @@ nerv's question: head on, nerv dark. From the circuit, not measured.
 
 | Value | Today | Why it fails | Proposed |
 |---|---|---|---|
-| `VSYS_MV`, the rail counts as there | 9.0 V | a loaded LFP pack is below that | 7.6 V |
-| `FED`, `Q3` shorted feeds the pack into `V12` | `V12` still over 9.0 V | a pack at 8.5 V would hide a shorted `Q3` | a limit of its own, about 6 V |
+| `VSYS_MV`, the rail counts as there | 9.0 V | a loaded LFP pack is below that | 7.6 V, tight: `U23` stops at up to 7.4 V, the dip goes to 7.8 V. Waits for multisim |
+| `FED`, `Q3` shorted feeds the pack into `V12` | `V12` still over 9.0 V | a pack at 8.5 V would hide a shorted `Q3` | a comparison of its own, about 6 V, `V12_MV` stays at 9.0 V. **And a longer time than today's 0.3 s:** at least twice what `V12` needs to fall to 6 V with the lightest load, to be measured (audit: about 0.24 s by the same curve, more with the loads off) |
 | "`VSYS_OR` above 10.3 V" before a new start after an empty pack | 10.3 V | never reached | 9.5 V |
 
-**In our own charge rules, `tools/charge_rules.rs`:** `CELL_MAX` 4.2 V would never stop an LFP cell in time, about 3.7 V. `CELL_LOW` 3.0 V and `RECOVERED` 3.1 V need the new cell's figures.
+**In our own charge rules, `tools/charge_rules.rs`:** `CELL_MAX` 4.2 V would never stop an LFP cell in time, about 3.7 V. That's 0.15 V over hart's 3.55 V, enough for the reading error. `CELL_LOW` 3.0 V and `RECOVERED` 3.1 V need the new cell's figures.
 
 **On the board:** only `U23`'s two resistors for certain. `F1`, 4 A, is large for 1 to 2 A of charging and stays unless hart needs a smaller one.
 
@@ -158,10 +178,8 @@ nerv's question: head on, nerv dark. From the circuit, not measured.
 
 Nothing was drawn. The buffer in `HEAD_WITHOUT_PACK.md`, its charging limiter, the balancing and the shorter restart rules are dropped. "124 parts could go" is dropped too. The neck test stays, with other limits: `NECK_CONTACT_TEST.md`.
 
-## Questions for hart
+## Still open with hart
 
-1. Which cell? I need its lowest voltage at 8.6 A for 3 s and at 5.8 A for a minute, new and aged, at 23, 10 and 0 °C.
-2. Does the pack hold 8.1 V at our plug then, with your board and the lead? Can your cut stay at 2.6 V or more?
-3. Neck only for charging, with 10.5 or 10.95 V, and how much current? `U19` can't go over 2.3 to 2.9 A by itself, your charger sets the rest.
-4. Can the pack's message carry the charge left, counted, and "enough for a sit"?
-5. Can your button get two wires to the outside, and does holding it for 3 s also work with a hung program?
+1. The cell's voltage under load at 10 and 0 °C, new and aged. Measured, not from the sheet.
+2. A way to the shipping state when the pack's program hangs.
+3. The 10 A fuse with the new cell's short-circuit current.

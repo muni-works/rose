@@ -483,11 +483,11 @@
   "why": "Same as U32."
  },
  "R903": {
-  "value": "59k 1%",
+  "value": "35.7k 0.1% 25ppm",
   "ends": "V48F (~) | SW_UV_A (~)",
   "by": "nogn",
   "safe": true,
-  "why": "In series with R988. One shorted: 7.8 V on SW_UV. U32 takes 100 V there, Q46 25 V. The low-voltage limit moves down."
+  "why": "In series with R988. One shorted: 8.8 V on SW_UV at 54 V. U32 takes 100 V there, Q46 25 V. The low-voltage limit moves down."
  },
  "R905": {
   "value": "49.9k 1%",
@@ -567,7 +567,7 @@
   "why": "V12 on a pin of U36: as R945."
  },
  "R943": {
-  "value": "499k 1%",
+  "value": "499k 0.1% 25ppm",
   "ends": "V48F (~) | L_V48_A (~)",
   "by": "nogn",
   "safe": true,
@@ -616,14 +616,14 @@
   "why": "In series with R996. One shorted: VMOD still comes through 499k, too little current to harm the pin or lift +3V3. The reading is wrong by a factor of two."
  },
  "U814": {
-  "value": "TPS259474LRPWR",
-  "ends": "CAM_PWR (OUT), V12 (IN) | CAM_DVDT (DVDT), CAM_ILM (ILM), CAM_ITMR (ITIMER), CAM_OVLO (OVLO), CAM_PG_NC (PG), CAM_PWR_EN (EN/UVLO)",
+  "value": "TPS26600PWPR",
+  "ends": "CAM_PWR (OUT), V12 (IN) | CAM_DVDT (dVdT), CAM_ILM (ILIM), CAM_OVLO (OVP), CAM_PWR_EN (UVLO)",
   "by": "nogn",
   "safe": false,
-  "why": "V12 on the camera supply is normal, the LED shows it. V12 on EN goes through R817, 100k, about 0.1 mA towards the module side, and R816 takes most of it. The part takes 28 V, V12 reaches 18.2 V in its worst fault (multisim, as drawn), not proven for a fully saturated coil. OVLO opens it at 14.2 to 15.25 V. The audit has compared the 28 V with 18.3 V, but not accepted the whole row yet."
+  "why": "V12 on the camera supply is normal, the LED shows it. V12 on EN goes through R817, 100k, about 0.1 mA towards the module side, and R816 takes most of it. The part takes 62 V on IN, OUT and UVLO (TI SLVSDG2G), V12 21.5 V at most. OVP opens it. Another chip than before, the audit has not read this row yet."
  },
  "R1009": {
-  "value": "56.2k 1%",
+  "value": "52.3k 0.1%",
   "ends": "V12 (~) | CAM_OVLO_A (~)",
   "by": "loon-sot",
   "safe": true,

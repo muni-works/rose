@@ -773,17 +773,17 @@
 [cfp "C901" "100n 200V X7R" C0805 "V48F" "GND"]   ;; no larger capacitor here: it would dump into a short behind Q44
 ;; U32 LM5069-1 (SNVS452G), latches off after a fault. Reset: UVLO low (CHUK_EN, later the latch) or 48 V off.
 ;; R908 22m: limit 2.2-2.8 A, breaker 3.6-5.9 A. R907: power limit 21.8 W (Eq in 9.2). C904: fault timer 0.31-0.82 ms.
-;; UVLO R903/R904: off at 31.4 V (30.2-32.7), on at 31.6-36.2 V. OVLO R905/R906: off at 61.4-68 V, C903 rides through a 10 us spike.
+;; UVLO R903+R988/R904: off at 28.1 V (27.4-28.9), on at 28.2-31.0 V (coordinator, nerv, 2026-12-22: the robot may go to 33 V; was 30.2-32.7 and 31.6-36.2 V). OVLO R905/R906: off at 61.4-68 V, C903 rides through a 10 us spike.
 [part "U32" "nxhat:LM5069" "LM5069MM-1/NOPB" "nxhat:Texas_DGS0010A_VSSOP-10_3x3mm_P0.5mm"
   #["1" "SW48_D" "2" "V48F" "3" "SW_UV" "4" "SW_OV" "5" "GND" "6" "SW_TMR" "7" "SW_PWR" "8" "WB_UVLO" "9" "VWIDE" "10" "SW_G"]]
 [part "R908" "Device:R" "22m 1% 1W, separate sense traces" "Resistor_SMD:R_1206_3216Metric" #["1" "V48F" "2" "SW48_D"]]
 [part "Q44" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V, 12 mm or more from Q1" "nxhat:Texas_Q5B_SON-8_5x6mm"
   #["1" "VWIDE" "2" "VWIDE" "3" "VWIDE" "4" "SW_G" "5" "SW48_D"]]
 ;; R903, R910, R943, R854, R841 are pairs: one of them shorted would otherwise put 48 V, 20 V or the pack straight on a small pin. With the second one in place every pin stays inside its limit.
-[part "R903" "Device:R" "59k 1%" R0805 #["1" "V48F" "2" "SW_UV_A"]]
-[part "R988" "Device:R" "59k 1%" R0805 #["1" "SW_UV_A" "2" "SW_UV"]]
-[r "R904" "10.2k 1%" "SW_UV" "GND"]
-[c "C902" "10n 50V" "SW_UV" "GND"]
+[part "R903" "Device:R" "35.7k 0.1% 25ppm" R0805 #["1" "V48F" "2" "SW_UV_A"]]
+[part "R988" "Device:R" "35.7k 0.1% 25ppm" R0805 #["1" "SW_UV_A" "2" "SW_UV"]]
+[r "R904" "6.98k 0.1% 25ppm" "SW_UV" "GND"]
+[c "C902" "15n 50V X7R" "SW_UV" "GND"]   ;; 95 us with the divider, as before: a load step may not switch off
 [part "R905" "Device:R" "49.9k 1%" R0805 #["1" "V48F" "2" "SW_OV_A"]]   ;; two in series: one shorted reads as over-voltage, 4.0 V at 54 V, and switches off (audit). R906 open still puts 48 V through 100k on a 7 V pin
 [part "R987" "Device:R" "49.9k 1%" R0805 #["1" "SW_OV_A" "2" "SW_OV"]]
 [r "R906" "4.02k 1%" "SW_OV" "GND"]
@@ -955,9 +955,9 @@
 [c "C921" "100n 16V" "L_TS2" "GND"]
 [r "R942" "10k" "+1V8" "LATCH_TX"]   ;; PA0 is open drain, so nothing feeds an unpowered module
 ;; Analog inputs, each 1M over its lower resistor: 48 V reads 1.66 V at 51.6 V and 3.2 V at 100 V, the others 2.1 V at 12.6 V. The chip measures against its own reference.
-[part "R943" "Device:R" "499k 1%" R0805 #["1" "V48F" "2" "L_V48_A"]]
-[part "R990" "Device:R" "499k 1%" R0805 #["1" "L_V48_A" "2" "L_V48"]]
-[r "R944" "33.2k 1%" "L_V48" "GND"]
+[part "R943" "Device:R" "499k 0.1% 25ppm" R0805 #["1" "V48F" "2" "L_V48_A"]]
+[part "R990" "Device:R" "499k 0.1% 25ppm" R0805 #["1" "L_V48_A" "2" "L_V48"]]
+[r "R944" "33.2k 0.1% 25ppm" "L_V48" "GND"]   ;; 0.1 %: U36's own reference is already 1.5 % off at worst, 3 % in all
 [c "C917" "10n 50V" "L_V48" "GND"]
 [r "R945" "1M 1%" "VBAT" "L_VBAT"]
 [r "R946" "200k 1%" "L_VBAT" "GND"]
@@ -1231,17 +1231,19 @@
 
 ;; camera power over coax: V12 -> TPS22810 (on by module GPIO, 1.8 V logic OK) -> CAM_PWR -> PoC filter per link.
 ;; The privacy LED is lit by CAM_PWR itself; PRIV_LED_1V8 reads it back (divider). Software cannot run the eyes dark.
-;; TPS259474L (28 V, was TPS22810 with 20 V), the same part as U19. 0.67 A limit (R1008), off over 14.2 to 15.25 V at V12, so a 12 V fault doesn't reach the cameras. Stays off after a short until CAM_PWR_EN goes low.
-;; EN sees 1.8 V through R817, needs 1.223 V at most. No output discharge: the LED empties C822 in under 0.1 s, so the LED stays the true sign.
-[part "U814" "nxhat:TPS259474" "TPS259474LRPWR" "nxhat:Texas_RPW0010A_VQFN-HR-10_2x2mm"
-  #["1" "CAM_PWR_EN" "2" "CAM_OVLO" "3" "CAM_PG_NC" "4" "GND" "5" "V12" "6" "CAM_PWR" "7" "CAM_DVDT" "8" "GND" "9" "CAM_ILM" "10" "CAM_ITMR"]]
-[r "R1008" "4.99k 1%" "CAM_ILM" "GND"]
-[r "R1009" "56.2k 1%" "V12" "CAM_OVLO_A"]   ;; pair: one shorted trips at about 8 V, cameras off
-[r "R1010" "56.2k 1%" "CAM_OVLO_A" "CAM_OVLO"]
-[r "R1011" "10k 1%" "CAM_OVLO" "GND"]
-[c "C946" "2.2n 50V" "CAM_ITMR" "GND"]
+;; TPS26600PWPR (62 V, TI SLVSDG2G; coordinator, 2026-12-22): the TPS259474's own leads were 0.20 mm apart with 17.6 V between them. Here the slope pin stays under 5 V and the leads are 0.35 mm apart.
+;; Circuit breaker (MODE open): over 0.67 A (12/18.7k + 0.03) for 4 ms: off, next try after 0.54 s, for as long as the short lasts. A dead short: off in 0.25 us, then limited to 0.64 A for the rest of the 4 ms. Every try shows on the LED.
+;; Off over 13.4 to 14.1 V at V12 (R1009-R1011, 1.17 to 1.225 V). Under the chip's own 14.25 V start level, which counts while CAM_PWR_EN is low: so a 12 V fault can't switch the cameras on.
+;; On through UVLO, not SHDN: SHDN gives up to 10 uA, R816 and R817 couldn't hold it low. UVLO needs 1.225 V at most and draws 0.1 uA. SHDN stays open, the chip pulls it up. RTN and GND joined: no reverse supply here.
+;; No output discharge: the LED empties C822 in under 0.1 s, so the LED stays the true sign.
+[part "U814" "nxhat:TPS26600PWP" "TPS26600PWPR" "nxhat:Texas_PWP0016A_HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.3x3.3mm"
+  #["1" "V12" "2" "V12" "3" "CAM_PWR_EN" "5" "CAM_OVLO" "8" "GND" "9" "GND" "17" "GND" "11" "CAM_ILM" "12" "CAM_DVDT" "15" "CAM_PWR" "16" "CAM_PWR"]]
+[r "R1008" "18.7k 1%" "CAM_ILM" "GND"]
+[r "R1009" "52.3k 0.1%" "V12" "CAM_OVLO_A"]   ;; pair: one shorted trips at about 7.4 V, cameras off
+[r "R1010" "52.3k 0.1%" "CAM_OVLO_A" "CAM_OVLO"]
+[r "R1011" "10k 0.1%" "CAM_OVLO" "GND"]
 [r "R817" "100k" "DESER_PWDN_1V8" "CAM_PWR_EN"]   ;; cameras power with the deserializer
-[c "C820" "3.3n 50V" "CAM_DVDT" "GND"]   ;; about 0.6 V/ms
+[c "C820" "100n 16V" "CAM_DVDT" "GND"]   ;; about 1.2 V/ms, 12 mA into C822
 [c "C821" "1u 50V" "V12" "GND"]
 [cfp "C822" "10u 25V" C0805 "CAM_PWR" "GND"]
 [part "D810" "Device:LED" "privacy LED (red)" "LED_SMD:LED_0603_1608Metric" #["2" "CAM_PWR" "1" "PRIV_K"]]
@@ -1315,7 +1317,7 @@
   #["L11" "48 V spike height and inrush"]
   #["R912" "damping of L11: load-step peak under the breaker"]
   #["R908" "48 V current limit 2.2 to 2.8 A and breaker 3.6 to 5.9 A"]
-  #["R903" "48 V under-voltage: off 30.2 to 32.7 V, on 31.6 to 36.2 V"] #["R904" "same"]
+  #["R903" "48 V under-voltage: off 27.4 to 28.9 V, on 28.2 to 31.0 V"] #["R904" "same"]
   #["C902" "its filter"]
   #["R905" "48 V overvoltage: off 61.4 to 68 V"] #["R906" "same"]
   #["C903" "its filter"]
@@ -1423,7 +1425,6 @@
 [EcadInClass "WB_VCC" "HVSIG"]
 [EcadInClass "CHUK_48V" "HV48"]
 [EcadInClass "VWIDE" "HV48"]
-[EcadInClass "CAM_DVDT" "HV48"]
 [EcadInClass "CHG2_DVDT" "HV48"]
 [EcadInClass "CHG_DVDT" "HV48"]
 [EcadInClass "OR1_CAP" "HV48"]
@@ -2591,7 +2592,7 @@
 [EcadPlace "U810" 66.44 23.48 0.0]
 [EcadPlace "U812" 45.69 21.77 0.0]
 [EcadPlace "U813" 58.75 20.78 0.0]
-[EcadPlace "U814" 60.00 32.60 270.0]
+[EcadPlace "U814" -240.00 -640.00 0.0]   ;; parked: bigger than its old spot
 [EcadPlaceBack "U850" 66.00 47.50 0.0]
 [EcadPlaceBack "U851" 56.00 47.00 0.0]
 [EcadPlaceBack "Y30" 78.35 33.94 0.0]
@@ -2614,7 +2615,6 @@
 [EcadPlace "R1009" -50.00 -470.00 0.0]
 [EcadPlace "R1010" -40.00 -470.00 0.0]
 [EcadPlace "R1011" -30.00 -470.00 0.0]
-[EcadPlace "C946" -20.00 -470.00 0.0]
 [EcadPlace "D48" -10.00 -470.00 0.0]
 [EcadPlace "R1012" -180.00 -490.00 0.0]
 [EcadPlace "R1013" -170.00 -490.00 0.0]

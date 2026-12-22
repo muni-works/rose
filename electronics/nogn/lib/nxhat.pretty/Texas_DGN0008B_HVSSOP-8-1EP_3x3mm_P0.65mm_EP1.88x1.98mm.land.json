@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "976816a82051051307be5f77362fdf47e9f2d109146b53671c21229bd4fb985c",
+  "part": "TI TPS7A4001DGNR",
+  "drawing": "TI DGN0008B, 4218837/B (03/2025), outline, example board layout and example stencil, SBVS162B pages 21 to 23. Pins 1.4 x 0.45 mm, rows 4.4 mm apart, thermal pad and its paste 1.88 x 1.98 mm: all TI's. The paste is right for a 0.125 mm stencil only; TI's table gives other sizes for other thicknesses. Not drawn: TI's 2 x 3 mm copper under the solder mask (note 9 lets its size vary) and the vias (optional, note 8); on the board they have to come from the layout",
+  "date": "2026-12-22",
+  "drawn_by": "KiCad's HVSSOP-8 footprint, pins, thermal pad and paste changed by the nogn worker",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
+}

@@ -185,11 +185,11 @@ impl Heat {
 
 /// VSYS_OR counts as there from 9.0 V. U23 lets the module go at about 7 V, so a lost supply always reads as gone by then or soon after.
 pub const VSYS_MV: u32 = 9_000;
-/// 48 V counts as there from 37 V: U32 switches on at 31.6 to 36.2 V and the reading is 2 % off at worst, so from here Q44 has to be on.
-/// It counts as gone under 29.5 V: U32 switches off at 30.2 to 32.7 V. In between nobody can tell: a dip while the robot catches a stumble, or an aged pack (nerv). Then no fault is counted and it isn't a person either.
-pub const V48_MV: u32 = 37_000;
-pub const V48_GONE_MV: u32 = 29_500;
-/// Without a pack the head starts only from here up (3.33 V per cell of the robot's pack). U32 is then surely on (36.2 V), and the 2.8 A a damaged converter can draw don't pull the neck under STEADY_MV. So every failed start can be counted.
+/// 48 V counts as there from 32.0 V: U32 switches on at 28.2 to 31.0 V and the reading is 3 % off at worst (reference 1.5 %, 0.1 % divider, offset, leakage), so from here Q44 has to be on. At worst that takes 33.0 V at the plug.
+/// It counts as gone under 26.5 V: U32 switches off at 27.4 to 28.9 V. In between nobody can tell: a dip while the robot catches a stumble, or an aged pack (nerv). Then no fault is counted and it isn't a person either.
+pub const V48_MV: u32 = 32_000;
+pub const V48_GONE_MV: u32 = 26_500;
+/// Without a pack the head starts only from here up (3.33 V per cell of the robot's pack). U32 is then surely on (31.0 V), and the 2.8 A a damaged converter can draw don't pull the neck under STEADY_MV. So every failed start can be counted.
 /// Text while waiting: "robot battery too low to start the head without its own pack".
 pub const START48_MV: u32 = 40_000;
 /// Lowest sample of the step. Returns (v48, low48).
@@ -243,7 +243,7 @@ pub const Q15_PULSE: u32 = 8; // ms. The reading's filter has 1.7 ms
 pub const Q15_TRIES: u8 = 3;
 pub const Q15_WAIT: u32 = 600; // ms. V12 falls from 12.3 V to 6 V in 0.19 s through R994 alone
 /// 48 V has to be tested in again: the head runs from its pack and Q44 has surely opened, or V12 is gone.
-/// `drop48`: lowest sample under STEADY_MV. U32 opens at 30.2 to 32.7 V, so a dip to 31 V can open Q44 too, and it closes by itself 29 ms later (audit).
+/// `drop48`: lowest sample under STEADY_MV. U32 opens at 27.4 to 28.9 V, so a dip to 28 V can open Q44 too, and it closes by itself 29 ms later (audit).
 pub fn q15_need(pack: bool, drop48: bool, v12: bool) -> bool { pack && (!v12 || drop48) }
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Live { Idle, Wait, Pulse, Rest, Good, Bad, Fed }
@@ -272,7 +272,7 @@ impl Q15Live {
 /// Cleared by the pack's button (a person), at any count. Under ten also by PROOF of running on 48 V: that is the converter's proof, and it takes back a contact flicker the reading didn't see. Ten: only the button.
 pub const STARTS: u8 = 10;
 pub const PROOF: u32 = 360_000; // running this long on 48 V clears it: failures further apart are fewer than ten an hour anyway (audit)
-pub const STEADY_MV: u32 = 33_500; // U32 switches off at 32.7 V at the latest, the reading is 2 % off: over this Q44 stays on (audit)
+pub const STEADY_MV: u32 = 29_700; // U32 switches off at 28.9 V at the latest, the reading is 3 % off: over this Q44 stays on (audit)
 pub const CLEAN: u32 = 500;
 pub const V12_CAME_MV: u32 = 3_000;
 #[derive(Clone, Copy, PartialEq, Debug)]

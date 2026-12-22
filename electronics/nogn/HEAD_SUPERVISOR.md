@@ -36,7 +36,7 @@
 | position and speed of every leg and waist motor | 20 ms | left |
 | foot contact, if the gait needs it | 20 ms | right if the step can be finished without it, otherwise left |
 | next step from the policy | two of its own cycles | the same. **So left in mid-step,** because the loop has nothing else to finish the step |
-| pack voltage, nerv's currents | 200 ms | right; count with 35 V until then |
+| pack voltage, nerv's currents | 200 ms | right; count with the lowest voltage allowed until then |
 | nerv's status, the supervisor's word | 200 ms | right |
 | pack data | 1 s | right |
 | arm and neck motors | 200 ms | right |
@@ -125,11 +125,14 @@
 
 ## Ethernet to the body gone, everything else alive
 
-**The loop doesn't need it to steer.** Joint angles, tilt and targets are planned on the neck's CAN, so this belongs in the right column above: finish the step, feet side by side, sit. Asked by the coordinator, 2026-12-22. **On paper, nerv and rose still have to agree.** Finishing a step and standing takes about 2 to 3 s, with the sit about 10 s (rose, guess).
+**The loop doesn't need it to steer.** Joint angles, tilt and targets are planned on the neck's CAN, so this belongs in the right column above: finish the step, feet side by side, sit. Asked by the coordinator, 2026-12-22. **rose agrees, nerv still has to.** Finishing a step and standing takes about 2 to 3 s, with the sit about 10 s (rose, guess).
 
 - **CAN runs through other parts:** own chips and own wires, not through `U851` or `U850`. They share only +3V3_S2, and `U52` keeps a broken `U851` from pulling that down.
-- **It's fast enough [C]:** 18 frames every 5 ms, 135 bits each at worst, are 2.4 ms at 1 Mbit/s, so 49 %. rose counted 47 %. That's everything the loop needs, not an emergency set. Not tried on hardware.
-- **So targets always go over CAN, never only over Ethernet.** Then nothing has to switch over in mid-step. nerv's 50 ms count from the last valid target on CAN.
+- **It's fast enough [C]:** 18 frames every 5 ms, 135 bits each at worst, are 2.4 ms at 1 Mbit/s, so 49 %. rose counted 47 %, before status, pack, arms and repeats.
+- **Decided (coordinator, 2026-12-22, if rose confirms 10 ms): the same frames over CAN every 10 ms, always, and every 5 ms over Ethernet as well.** On CAN every 5 ms is too much, the neck's two motors share that bus. nerv's sum: 49 % for our 18 frames, 10 to 13 % for the neck motors, about 2 % for heartbeat and status, 64 % in all. **Every 10 ms: about 39 %.** CAN FD isn't possible there, the RobStride motors don't understand it.
+- **One counter for both ways.** The same target carries the same number on CAN and on Ethernet, plus the head's own start number, one higher at each start of the control loop. nerv takes the newest valid one. **A new start number means for nerv: head restarted, sit, wait for a person's press.** Old numbers then can't win.
+- **The start number has to survive a loss of power,** so the loop writes it to the SSD before the first target. If it can't, no targets.
+- **Targets always go over CAN, never only over Ethernet.** Then nothing has to switch over in mid-step. nerv's 50 ms count from the last valid target on either way.
 - **If the damage takes CAN too,** for example a crushed neck cable, 50 ms stay as the last step, and the robot falls into the support.
 - **Report:** adapter `U850` gone from USB for 2 s while the head runs: "Ethernet to the body is gone until the head is restarted", over CAN and on the head. That's how a switched-off `U52` shows. `U850` there but no link: "no Ethernet link to the body", a cable or nerv. No new walking in both cases until a person has seen to it.
 
@@ -140,8 +143,8 @@ Coordinator and nerv, 2026-12-22. The head has its own cells, so it can be awake
 1. **Joint data from nerv older than 20 ms: no more targets,** at once. The loop can't steer without them. Only the `0x011` message missing for 300 ms, joint data still fresh: finish the step, feet side by side.
 2. **"Body gone" is stored.** It isn't cleared by nerv's messages coming back.
 3. **Everything old is thrown away:** queued targets, the running movement, remote and speech commands, and everything received before the clearance in step 5.
-4. **A fast restart counts too:** nerv sends a number that changes at each of its starts. A new number has the same effect as silence. nerv has to add it.
-5. **Cleared only by a new press by a person at nerv,** after it came back. nerv sends a counter of presses; it has to be higher than at the moment of the fault, or the start number is new and the counter over 0. A press before that doesn't count.
+4. **A fast restart counts too:** nerv sends a number that changes at each of its starts. A new number has the same effect as silence. nerv agrees: a second status message `0x013` (*proposed*), every 100 ms and at once on a change. Bytes 0-1 start number, 2-3 presses that enabled the robot since then, 4 port 5 (0 on, 1 off, 2 trying again, 3 off until a person comes), 5-7 version, sequence, checksum.
+5. **Cleared only by a new press by a person at nerv,** after it came back. nerv sends a counter of presses; it has to be higher than at the moment of the fault, or the start number is new and the counter over 0. A press before that doesn't count. **After a fall the press alone isn't enough** (rose): the robot stays off until a person has checked it, and says so.
 6. **Then the loop starts from the measured pose,** standing or sitting still. Any movement needs a fresh command.
 
 nerv itself comes up with both stops set and needs a press. So two sides hold it. `U37` allows "run" only after a second of fresh counters.

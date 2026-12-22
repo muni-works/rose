@@ -200,7 +200,7 @@ Head ground rises as the board discharges its own input. gryp's peaks assume it 
 | 55.6 V | 22 V | 32 V | 55.6 V |
 | 60 V | 26 V | 37 V | 60 V |
 
-These figures are for the old eFuse `U800`. The new switch `U32` turns off at 30.2 to 32.7 V, so its row needs a new run. `U800`'s threshold was 33.1 to 35.0 V. nerv switches off within 5 ms. Design to the worst case.
+These figures are for the old eFuse `U800`. The new switch `U32` turns off at 27.4 to 28.9 V, so its row needs a new run. `U800`'s threshold was 33.1 to 35.0 V. nerv switches off within 5 ms. Design to the worst case.
 
 **A steady 60 V:** the old clamp `D808` (SMAJ51A) could start to conduct at 56.7 V. Its replacement, two 5.0SMDJ54A, starts between 60 and 66.3 V, so 60 V is just inside. The switch turns off at 61.4 to 68 V.
 
@@ -289,11 +289,27 @@ If one of these capacitors shorts, the ideal diode chip behind it has no gate vo
 - **The head must not read the missing 48 V as a fault during the test.** The hardware doesn't: with a pack the latch chip keeps running, and the heartbeat chip only reports "48 V good", it doesn't stop on it. rose's software has to do the same and keep its ESTOP toggle going.
 - **No walking with the coldest cell under 10 °C.** Today's frame carries only the hottest: take that minus 7 °C until hart's frame `0xA9` is in use (rose#165, merged as `a71a9e6c`). There byte 28 is the coldest cell, whole °C, signed, rounded down. −128 means a broken sensor: no walking.
 - **Charging stays off while the robot gets up too,** not only while walking (nerv). nerv says so at least 1 s before the first movement, bit 7 of byte 0 in `0x011`: "getting up or walking, or about to". No valid message from nerv for 300 ms: charging off too. *Proposed by nerv:* rose's walking software on this computer sends nerv `0x012` (provisional, every 100 ms, 8 bytes) with "squatting" and "wants to get up or walk". nerv sets bit 7 from that and keeps it until "sit finished" or "motors off", also if that message goes missing. rose agrees to `0x012`. "Sit finished" goes off in the same message in which bit 7 comes on; both at once is an error: keep charging off.
-- **How low the 48 V may sag without a pack:** 34 V at the head's plug, for any time, up to 58 W **[C]**. `U32` switches off somewhere from 30.2 to 32.7 V. Charging has to be off: at 71 W and 33 V the head would draw 2.3 A, and `U32` may limit from 2.2 A. **Once off, it needs up to 36.2 V to come back.**
-- **With a pack, 48 V may dip under that,** as when the robot catches a stumble (nerv: about 32.2 V at the head's plug for 0.3 s). `U32` may open then, and the pack takes over through `Q15`'s diode without waiting for anything. At "no new step" and 8.3 A the pack gives 9.3 V, less about 0.15 V in the path and 0.8 V in the diode: about 8.3 V at `VSYS_OR` **[C]**. `U23` lets go at about 7.1 V. The stop line stays on "run", because it hangs on the 5 V and 3.3 V made from `VSYS_OR`. **Not measured: bench row 82 before the robot may rely on it.**
-  - "48 V good" stays away until the plug is back over 31.6 to 36.2 V, plus about 0.1 s. No upper limit in time, the pack carries the head meanwhile.
-  - The latch chip counts no fault between 29.5 and 37 V, and not as a person's restart either. "Held open" (bit 7) only comes with 37 V or more and no 12 V: for 4 s, or on three returns in a row without 0.3 s of good 12 V in between.
-  - No trip test follows such a dip: that needs 10 s under 29.5 V. **The computer must not give the go-ahead for the test while the robot stands, gets up or walks.**
+- **How low the 48 V may sag (new, coordinator and nerv, 2026-12-22):** **32 V at the head's plug, for any time, up to 58 W [C].** Not built, not measured: until bench row 82 passes, 35 V at nerv's plug stays the limit.
+
+  | At the head's plug | Before | Now, worst case |
+  |---|---|---|
+  | `U32` surely stays on down to | 32.8 V | **28.9 V** |
+  | `U32` surely off under | 30.2 V | 27.4 V |
+  | `U32` by itself on again | 31.6 to 36.3 V | **28.2 to 31.0 V** |
+  | The latch chip keeps it on down to | 34.2 V | **30.7 V** |
+  | The latch chip lets it on again from | 37.8 V | **33.0 V** |
+
+  - **Resistors only, plus three numbers in the latch chip's program.** `R903` and `R988` 35.7 kΩ, `R904` 6.98 kΩ, all 0.1 %. `C902` 15 nF keeps the filter at 95 µs. The chip opened the switch itself under 33.5 V, so new resistors alone would have gained nothing.
+  - **I had the chip's reading error too small:** 2 % assumed, also in the "before" column. Its reference alone is 1.5 % off at worst (TI MSPM0L1306, 2.462 to 2.538 V **[D]**), with the 1 % divider it was near 4 %. The divider is 0.1 % now, 3 % in all **[C]**.
+  - **What sets the limit next: `U32`'s current limit, 2.2 A at worst.** 58 W need 1.83 A at 32 V, 70 W need 2.2 A. **So under 36 V: no charging, no more than 58 W.** 47 W, the most while walking, would fit down to 21 V.
+  - **Load step 15 to 58 W at 32 V:** 2.7 A for a moment, 29 µs over 2.2 A. `U32`'s timer waits at least 310 µs, its breaker opens from 3.6 A. **A step to 76 W at 32 V would trip it for good** (over 2.2 A for as long as it lasts).
+  - **The converter isn't the limit.** It takes 6 V and up, its own threshold is 10 V. At 32 V instead of 48 its upper switch conducts 38 % of the time instead of 26 %, so half as much again of conduction loss there, about a third less switching loss, and less in the lower switch. 48 to 52 V stays the hot case. Ripple current in the input capacitors: 2.7 instead of 2.4 A at 66 W **[C]**.
+  - **Start and inrush:** the rise is set by `C905`, so the current is the same and the heat in `Q44` lower. The converter starts only after `Q44` is fully on. Without a pack the head still starts only from 40 V.
+  - **No on-off loop:** after an opening the plug has to rise by at least 2.1 V before the latch chip lets `U32` on again. At most 2.1 A stop flowing, so the path to the robot's pack would need 1 Ω to do that by itself. nerv gives up to 0.5 V of loss, about 0.3 Ω. Gaps that short that the chip doesn't see them leave 0.85 V, or 0.4 Ω.
+- **With a pack, 48 V may dip under that,** as when the robot catches a stumble (nerv: about 32.2 V at the head's plug for 0.3 s). `U32` stays on then, with the new values. Deeper, and the pack takes over through `Q15`'s diode without waiting for anything. At "no new step" and 8.3 A the pack gives 9.3 V, less about 0.15 V in the path and 0.8 V in the diode: about 8.3 V at `VSYS_OR` **[C]**. `U23` lets go at about 7.1 V. The stop line stays on "run", because it hangs on the 5 V and 3.3 V made from `VSYS_OR`. **Not measured: bench row 82 before the robot may rely on it.**
+  - If it opened, "48 V good" stays away until the plug is back over 33.0 V at worst, plus about 0.1 s. No upper limit in time, the pack carries the head meanwhile.
+  - The latch chip counts no fault between 26.5 and 32 V, and not as a person's restart either. "Held open" (bit 7) only comes with 32 V or more and no 12 V: for 4 s, or on three returns in a row without 0.3 s of good 12 V in between.
+  - No trip test follows such a dip: that needs 10 s under 26.5 V. **The computer must not give the go-ahead for the test while the robot stands, gets up or walks.**
   - **Walking meanwhile (coordinator):** no new walking on the pack alone. Finish the step, feet side by side, stand. Is 48 V back within 10 s and bit 2 of `0x010` ("may take another step") set, walking may go on. Otherwise sit down. If the pack can't carry the head (bit 0 off): sit at once.
   - **Speakers (coordinator):** muted when 48 V goes. The software may turn them on again, only with a steady pulse, so that a stuck pin or a crashed program leaves them silent, and within the pack's budget. To be drawn.
 - **No walking while the pack can't take over at once:** state bit 3 in hart's `0xA9` frame, "can take over the head now". With `0xAA` the count in bits 4 to 7 must move on too, otherwise it counts as no data. No bit, no walking. The limit at 44 °C is gone (hart, rose#162 merged): the charger chip's own stop, which opened the charge switch, is at 52 °C now. The firmware still pauses charging from 45 to 43 °C, and that leaves the switch closed. hart's power steps by temperature stay, up to the clean shutdown at 54 °C.

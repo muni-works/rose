@@ -13,7 +13,7 @@ Plan for skul, rose, gryp and nerv (coordinator, 2026-12-22), with the answers f
 | one or both **seat wires** | from about 0.045 ms | nerv cuts ports 5 and 6 in hardware, for good |
 | **both 48 V contacts** | up to about 0.05 ms at 48 W, 0.1 ms at 20 W | nerv: nothing |
 | **both 48 V contacts** | longer | our 16 µF refill, nerv's breaker takes that for a short and stays off. It trips at 7.0 to 9.1 A, and a drop of 2 to 2.5 V is enough |
-| **both 48 V contacts,** our side alone | 0.20 ms at 48 V, 0.09 at 40 V, 0.04 at 36 V | at 50 W `U32` may switch off at 32.7 V **[C]**. The cells take over |
+| **both 48 V contacts,** our side alone | 0.23 ms at 48 V, 0.12 at 40 V, 0.07 at 36 V, 0.04 at 33 V | at 50 W `U32` may switch off at 28.9 V **[C]**. The cells take over |
 
 nerv's figures are from the drawing, not simulated or measured. So count every break from **0.01 ms** up, seat contacts and 48 V contacts separately. An ordinary data logger misses them.
 
@@ -22,7 +22,11 @@ nerv's figures are from the drawing, not simulated or measured. So count every b
 - **The computer doesn't restart** at a break of any length, as long as the pack is good. So the limits above no longer decide about a fall.
 - **But each break over the limit ends the walk:** no 48 V, about 12 minutes at 47 W (hart), then a person has to switch on again. The head ends the step, puts the feet together, sits and reports it.
 - **A break shorter than the limit** isn't noticed by anyone. Count them anyway, they show wear.
-- **What both sides could change, only if the test shows it's needed:** nerv slows the seat filter to about 1 ms, and port 5's 1 ms in `SAFETY_LATCH.md` becomes about 2 ms. We limit the current into the 16 µF, or make them smaller. A higher trip level at port 5 alone isn't enough (nerv).
+- **A single short break must not end the walk** (coordinator). For that:
+  1. **nerv: a slower seat filter,** about 1 ms instead of 0.045. Needed in any case. Port 5's 1 ms in `SAFETY_LATCH.md` becomes about 2 ms, harmless for `R838`: 6 to 8 mJ **[C]**.
+  2. **The 48 V refill may not need anything new.** nerv counted with 1 µH and 0.12 Ω between the plug and our 16 µF. **There's more in the way: `L11`, 15 µH with `R912`, 4.7 Ω, beside it, then `U32`.** `U32` cuts at 3.6 to 5.9 A, nerv at 7.0 to 9.1 A **[C, by hand]**. So `U32` should open first and nerv's breaker stay closed. Only about 1 A of margin, and it depends on microseconds: multisim has to show it.
+  3. **Then `U32` stays off after a refill of more than about 10 V.** With a good pack `U36` can release it: `SW_HOLD` low, then high again, one short pulse. Three tries, as today. The rule isn't written yet.
+  4. **The head walks on through a gap of up to 1 s** if the pack is good and enough charge is counted. Longer: finish the step, sit. rose and nerv have to agree.
 - **What 1 s and 5 s of capacitors would have changed** (coordinator's question, no longer needed): neither would have bridged a break as drawn, because nerv's breaker stays off. They'd only have given 1 or 5 s to save.
 
 ## Two contacts per pole
@@ -30,7 +34,7 @@ nerv's figures are from the drawing, not simulated or measured. So count every b
 - **Two for +48 V and two for ground,** Mill-Max 0853-0-15-20-82-14-11-0 (gryp). All four with their own wire up to `J800`, **not joined at the plate** (skul). The plug has two contacts for each already (1 and 7, 2 and 8).
 - **One alone has to carry the full 2.1 A,** at the end of its life. gryp's estimate for a worn, enclosed pin is 4.8 A. Not measured.
 - **As planned today both pins of a pole would probably break together** (gryp): same pin, same depth, 4.5 mm apart. Two ways out:
-  - **Different depth,** for example 0.9 and 1.4 mm. gryp plans it into the mini. SEAT still has to open first.
+  - **Different depth,** for example 0.9 and 1.4 mm. gryp plans it into the mini. SEAT still opens first: at least 7.6° or about 17 ms before the first 48 V pin when turning, 0.4 mm when pulled straight apart, tolerances not counted (gryp, calculated).
   - **Different sides of the plate.** Helps only against a tilt across that line, so front and back for each pole, or four at 90° with the poles crossed (skul). Needs new pockets in rose's plate. gryp would do it only if the test shows both breaking together.
 - **One dead contact must not stay hidden:**
   - **At service:** each path measured with a four-wire meter from the pulled head plug, head open, to a point behind the neck. Includes about 17 mΩ of wire; a pin is 20 mΩ at most when new. A dead one shows clearly, a worn one poorly (gryp).
@@ -38,7 +42,7 @@ nerv's figures are from the drawing, not simulated or measured. So count every b
 
 ## Shake test
 
-1. **Set-up:** real chuk plates, springs and cable. **A solid bolt instead of the mini's break bolt,** which gives way at 5.7 to 6.7 N·m (gryp, calculated). 36 V and 48 V, load 2.1 A constant and with steps from 0.6 to 2.1 A.
+1. **Set-up:** real chuk plates, springs and cable. **A solid bolt instead of the mini's break bolt,** which gives way at 5.7 to 6.7 N·m (gryp, calculated). **The real leaf springs, and at least once more than 3.8 N·m of tipping, but not over 5.7:** only then do the plates open, by 0.15 mm, 0.25 at worst (gryp). 36 V and 48 V, load 2.1 A constant and with steps from 0.6 to 2.1 A.
 2. **Weight:** 1.30 kg, balance point x -10, y -1, z 84 in head coordinates (skul, calculated). Again with about 0.9 kg: a light head can shake at another frequency.
 3. **Measure** each of the four power contacts and both seat contacts by its own voltage drop, plus the voltage at `J800`. A comparator with a counter for each, set to 0.01 ms, and a scope that keeps the worst break. **Count separately when both of a pole are open at once.**
 4. **Pins:** new, after 5,000 and after 10,000 head changes with the real slide and power off (gryp), dusty, and once with one contact of each pole taken out.
@@ -56,14 +60,13 @@ The maker promises no break over 1 µs at 20 g and 50 g shock, for one new pin p
 | Both together or a seat contact, 0.01 ms up to 1 ms | springs, depth or places first, repeat. If it stays: the two changes at nerv and here |
 | Longer than 1 ms after that | the neck isn't fit for walking. The cells keep the head alive, but every such break ends the walk |
 
-**Passing once doesn't prove "never".** No break in N hours only says that breaks are rarer than about once in N/3 hours (95 %). **rose's proposal: less than one break in a million steps,** shown by none in 3 million. The coordinator or Cam has to agree. **Without the overhead support a single break must not matter at all** (rose): that's what the cells are for.
+**Passing once doesn't prove "never".** No break in N hours only says that breaks are rarer than about once in N/3 hours (95 %). **rose's proposal: less than one break in a million steps,** shown by none in 3 million. **Agreed (coordinator, 2026-12-22) as the goal before the robot walks freely. For first tests in the support none in 300,000 is enough,** about 3.5 hours at 25 jolts a second. **Without the overhead support a single break must not matter at all** (rose): that's what the cells are for.
 
 ## Still open
 
 | From | What |
 |---|---|
-| rose | how long the support's jolt lasts, a point behind the neck to measure at, all values again once the mini is simulated |
-| coordinator or Cam | how rare a break has to be |
-| gryp | play between the plates, opening order with two depths, whether opposite sides fit |
+| rose | how long the support's jolt lasts, the service socket at the neck plate, all values again once the mini is simulated |
+| gryp | tolerances of the straight pull, whether opposite sides fit |
 | skul | weight of the pro's head |
 | nogn | refill current into the 16 µF |
