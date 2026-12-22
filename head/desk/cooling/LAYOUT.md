@@ -1261,3 +1261,15 @@ Sources: `necktop.rs` (head with the opening, fifth argument switches it on), `p
 - hart: solid wall behind the ear holes that holds in the hot test, gas slot must not blow across the ears. Ending the slot at x -23 needs about 10 mm height instead of 8. nogn needs no microphones there, so none are planned.
 - hart: a seam outlet near x 17 is not ruled out for gas. Whether enough air gets through is not calculated.
 - audit: nothing that catches a finger within 45 mm of the turning axis. Relies on the whole neck turning with the head, asked gryp. Latch tab beside the foot (38.5 to 41.5) not checked.
+
+### Paused here (2026-12-22, evening). Cam is away
+
+Picture ready, not shown: `for-cam/skul-neck-top.png` (not in the repo). It changes the neck Cam picked, so it stays open until Cam has seen it. Recommendation: take it, the neck runs into the head in one line and the visible ball is gone. `necktop.mjs` is the drawing script, it needs the local mesh files and does not run from here.
+
+Answers in:
+- gryp: the whole outer neck turns with the head, only slit at the foot (75 across, round). Latch tab is fixed but level with the surface. Wires planned at the front inside the shoulder. Clutch leaves about 1.6 mm under the nod motor, no tolerance.
+- nogn: board 15 mm higher or 10 mm further back are both possible electrically. Higher: board from about z 61.5 to 146.5, plugs and pack leads need room at the top, USB-C cable 100 mm at most, antennas 30 mm from the steel, camera cables no longer than today, balance goes to gryp.
+- hart: gap 1 to 3 mm with tolerance is under audit's 4. Repeat the finger test with the opening 1 mm off centre and with the soft cover. Angle sensor needs about 3.5 mm beside the bearing at the nod axle's end. Gas slot at least 6.4 cm2 free. Tell hart first if the board only fits by changing the shoulder or the gap.
+- audit asked whether nothing could close nearer than 50 mm instead of 40. By hand: not in this head. An opening of about 51 round the axis is about 96 long on the underside, which is about 107 long, so little of the chin's underside is left, and the board would be about 19 in the way instead of 10.
+
+Next, after Cam is back: show the picture, then board place, finger test off centre, slot size, air in and out, balance point.
