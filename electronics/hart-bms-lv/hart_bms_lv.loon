@@ -177,11 +177,9 @@
 [map [fn [n] [cfp n "22u 25V X5R CL31A226KAHNNN (sees 12 V if U7 shorts)" C1206 "+3V3_RAW" "GND"]] #["C63" "C64"]]
 [part "U8" "hart_bms:TPS259470A" "TPS259470ARPWR (3.3 V cut-off)" "hart_bms:Texas_RPW0010A_VQFN-HR-10"
   #["1" "CUT_EN" "2" "CUT_OV" "5" "+3V3_RAW" "6" "CUT_OUT" "7" "CUT_SR" "8" "GND" "9" "CUT_ILM"]]
-;; Half of the divider comes from U8's output. U8 lets go of an over-voltage only 9 % lower: from +3V3_RAW alone that is 3.13 V at worst, under what U7
-;; gives, so U8 would stay off for good after its own test (audit, 2026-12-22). This way it comes back once +3V3 has sunk to 2.88 V at worst; the reset
-;; comes at 2.64 V. With +3V3_RAW above 6.5 V it stays off.
-[r "R62" "38.3k 0.1% (3.3 V cut-off)" "+3V3_RAW" "CUT_OV"]
-[r "R82" "38.3k 0.1% (3.3 V cut-off, lets go again)" "CUT_OUT" "CUT_OV"]
+;; U8 lets go of an over-voltage only 9 % lower, 3.13 to 3.25 V, under what U7 gives. So after a real one it stays off until U7 has been off once.
+;; After its own test C69 lets it go (audit, 2026-12-22).
+[r "R62" "19.1k 0.1% (3.3 V cut-off)" "+3V3_RAW" "CUT_OV"]
 [r "R63" "10.0k 0.1% (3.3 V cut-off)" "CUT_OV" "GND"]
 [r "R64" "120k 1%" "+3V3_RAW" "CUT_EN"]
 [r "R65" "100k 1%" "CUT_EN" "GND"]
@@ -190,13 +188,12 @@
 [rfp "R67" "0.33 1%" R0805 "CUT_OUT" "+3V3"]
 [flag "PF21" "+3V3"]
 ;; Start-up test, FETs off: CUT_TEST high for 0.1 ms has to open U8. +3V3 then sinks under the processor while +3V3_RAW stays, so CUT_ADC (a quarter
-;; of +3V3_RAW, measured against +3V3) rises by about 5 %. No rise = U8 or R63 shorted, or R62 or R82 open. R68 is sized so that the test alone, without
-;; one of them, doesn't reach the threshold.
+;; of +3V3_RAW, measured against +3V3) rises by about 5 %. No rise = U8 or R63 shorted, or R62 open: without R62 the test
+;; reaches 1.06 V at most. C69 passes only the edges: the rising one opens U8 (1.65 V after 0.1 ms, by hand), the falling one pulls CUT_OV to about
+;; 0.9 V, under the 1.076 V at which U8 lets go. A processor that dies meanwhile lets the pin fall and does the same.
 [r "R69" "4.7k" "CUT_TEST" "GND"]
-[part "D27" "Device:D" "BAS416 75V low leakage" "Diode_SMD:D_SOD-323" #["2" "CUT_TEST" "1" "CUT_TD"]]
-;; Second diode: with D27 alone shorted, R68 and R69 would sit across R63 and U8 would open too late.
-[part "D34" "Device:D_Schottky" "BAT54HT1G" "Diode_SMD:D_SOD-323" #["2" "CUT_TD" "1" "CUT_TK"]]
-[r "R68" "30k 1%" "CUT_TK" "CUT_OV"]
+[c "C69" "10n 50V C0G 5%" "CUT_TEST" "CUT_TD"]
+[r "R68" "22k 1%" "CUT_TD" "CUT_OV"]
 [r "R70" "300k 1%" "+3V3_RAW" "CUT_ADC"]
 [r "R71" "100k 1%" "CUT_ADC" "GND"]
 [c "C66" "100p" "CUT_ADC" "GND"]
@@ -206,11 +203,13 @@
 ;; above the pack) turns Q15 on after about 20 ms. Q17 then keeps Q15 on from the cells until the 3.3 V is back.
 ;; Shut down for storage the gates aren't driven, so nothing starts and it draws nothing from the cells but leakage.
 ;; Q15 takes the charge gate and the discharge stage's input to B-. An AFE stuck on can't hold them: its gate supply gives about 0.1 mA, 4.7k need more.
-[part "D28" "Device:D_Zener" "15V BZT52C15S (gates driven?)" "Diode_SMD:D_SOD-323" #["1" "AFE_CHG" "2" "SUP_T"]]
-[part "D29" "Device:D_Zener" "15V BZT52C15S (gates driven?)" "Diode_SMD:D_SOD-323" #["1" "AFE_DSG" "2" "SUP_T"]]
-[r "R72" "2.2M" "SUP_T" "SUP_G"]
+[part "D28" "Device:D_Zener" "15V BZT52C15S (gates driven?)" "Diode_SMD:D_SOD-323" #["1" "AFE_CHG" "2" "SUP_TC"]]
+[part "D29" "Device:D_Zener" "15V BZT52C15S (gates driven?)" "Diode_SMD:D_SOD-323" #["1" "AFE_DSG" "2" "SUP_TD"]]
+;; One each: joined ahead of a shared resistor, one gate output could pull the other down.
+[r "R72" "2.2M" "SUP_TC" "SUP_G"]
+[r "R82" "2.2M" "SUP_TD" "SUP_G"]
 [r "R73" "10M" "SUP_G" "GND"]
-[c "C67" "10n 50V" "SUP_G" "GND"]
+[c "C67" "22n 50V" "SUP_G" "GND"]
 [part "Q15" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (FETs off)" "Package_TO_SOT_SMD:SOT-23" #["1" "SUP_G" "2" "GND" "3" "SUP_N"]]
 [rfp "R74" "4.7k" R0603 "CHG_G" "SUP_CD"]
 [part "D30" "Device:D" "BAS21HT1G 250V 0.2A" "Diode_SMD:D_SOD-323" #["2" "SUP_CD" "1" "SUP_N"]]
@@ -226,9 +225,11 @@
 [r "R79" "1M" "MCU_RUN" "SUP_H"]
 [c "C68" "22n" "SUP_H" "GND"]
 [part "D33" "Device:D_Schottky" "BAT54HT1G" "Diode_SMD:D_SOD-323" #["2" "SUP_H" "1" "MCU_RUN"]]
-;; U7 shorted and U8 shorted too: +3V3_RAW over about 6.5 V does the same through Q18.
-[r "R80" "100k 1%" "+3V3_RAW" "SUP_OVB"]
-[r "R81" "11k 1%" "SUP_OVB" "GND"]
+;; U7 shorted and U8 shorted too: +3V3_RAW over about 6 V does the same through Q18. The zener keeps Q18's base at 0 V in normal use: with a divider it
+;; would turn on by itself at 85 C.
+[part "D34" "Device:D_Zener" "5.6V BZT52C5V6S (+3V3_RAW too high)" "Diode_SMD:D_SOD-323" #["1" "+3V3_RAW" "2" "RAW_HI"]]
+[r "R80" "1k" "RAW_HI" "SUP_OVB"]
+[r "R81" "4.7k" "SUP_OVB" "GND"]
 [part "Q18" "Transistor_BJT:Q_NPN_BEC" "MMBT5551 160V NPN (3.3 V too high)" "Package_TO_SOT_SMD:SOT-23" #["1" "SUP_OVB" "2" "GND" "3" "SUP_H"]]
 
 ;; Current sense differential + common-mode RC filter (BQ76952 §18.1)
@@ -561,9 +562,9 @@
 [let sets-limit #[
   #["R2"  "every current limit: 2 mOhm shunt"]
   #["R58" "processor supply off in shutdown"] #["R59" "spikes at the processor supply's input, with C60; fault current if U7 shorts"]
-  #["R62" "3.3 V cut-off at 3.5 V"] #["R63" "same"] #["R82" "same, and when it lets go"] #["R67" "3.3 V peak while the cut-off opens"] #["R68" "cut-off's start-up test finds R62 open"]
-  #["R72" "FETs off without 3.3 V: delay, with C67"] #["C67" "same"] #["R76" "same: holding on"] #["R77" "same"] #["R78" "same"] #["R79" "same: letting go"] #["C68" "same"]
-  #["R74" "same: how hard the gates are pulled down"] #["R75" "same"] #["R80" "FETs off at 6.5 V on the 3.3 V line"] #["R81" "same"]
+  #["R62" "3.3 V cut-off at 3.5 V"] #["R63" "same"] #["C69" "cut-off lets go after its test"] #["R67" "3.3 V peak while the cut-off opens"] #["R68" "cut-off's start-up test finds R62 open"]
+  #["R72" "FETs off without 3.3 V: delay, with C67"] #["R82" "same"] #["C67" "same"] #["R76" "same: holding on"] #["R77" "same"] #["R78" "same"] #["R79" "same: letting go"] #["C68" "same"]
+  #["R74" "same: how hard the gates are pulled down"] #["R75" "same"] #["R80" "FETs off at about 6 V on the 3.3 V line"] #["R81" "same"]
   #["R13" "short-circuit delay, with C14"] #["R14" "same"] #["C14" "same"]
   #["R16" "charge FET's speed"] #["R18" "discharge FET's turn-off"] #["R60" "same"] #["R61" "how fast the charger pins let go in a short"]
   #["R3"  "backup overvoltage chip's supply"] #["R4" "its reading"] #["R5" "same"] #["R6" "same"]

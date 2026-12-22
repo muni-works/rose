@@ -4,7 +4,7 @@
 - **Symbol:** `hart_bms:TPS259470A`, copied from nerv's `nerv.kicad_sym` (`6a0b2ce8`).
 - **Footprint:** `hart_bms:Texas_RPW0010A_VQFN-HR-10`, nerv's file unchanged, with its land record (drawn by nerv, checked by kore).
 - **Copied by:** hart worker, 2026-12-22, pins compared with TI's table.
-- **Checked by:** open.
+- **Checked by:** loon-sot (audit), 2026-12-22, at `1f00c039`: pins, symbol and footprint only, not the circuit.
 
 | pin and pad | name | function in the datasheet | our net |
 |---|---|---|---|
