@@ -6,29 +6,29 @@
 <rect x="0" y="0" width="110" height="66" rx="1" fill="#eef4ee" stroke="#2d5a3a" stroke-width=".25"/>
 <g fill="#d6d6d6" stroke="#888" stroke-width=".12"><rect x="28" y="25" width="10" height="12"/><rect x="41" y="25" width="10" height="12"/><rect x="54" y="25" width="10" height="12"/><rect x="67" y="25" width="10" height="12"/><rect x="28" y="39.5" width="10" height="12"/><rect x="41" y="39.5" width="10" height="12"/><rect x="54" y="39.5" width="10" height="12"/><rect x="67" y="39.5" width="10" height="12"/></g>
 <g fill="#d9824a" stroke="#8a4a1f" stroke-width=".15">
-<rect x="7" y="20.5" width="70" height="4"/><path d="M28 52.5H86.5V38.5H103V42.5H90.5V56.5H28z"/>
-<rect x="7" y="58" width="78" height="4"/><rect x="92" y="58" width="13" height="4"/></g>
-<rect x="85.5" y="57.2" width="6" height="2.6" fill="#333"/><rect x="85.5" y="60.4" width="6" height="2.6" fill="#333"/>
-<g fill="#f4c9a8" stroke="#8a4a1f" stroke-width=".2"><circle cx="7" cy="22.5" r="5"/><circle cx="7" cy="59.5" r="5"/><circle cx="103" cy="40.5" r="5"/><circle cx="103" cy="59.5" r="5"/></g>
-<g fill="none" stroke="#b00020" stroke-width=".25" stroke-dasharray="1 .6"><circle cx="7" cy="22.5" r="6"/><circle cx="7" cy="59.5" r="6"/><circle cx="103" cy="40.5" r="6"/><circle cx="103" cy="59.5" r="6"/></g>
-<g fill="#1f4fa3"><rect x="0" y="40.4" width="14" height="1.6"/><rect x="93" y="49" width="17" height="1.6"/></g>
-<g font-size="2.3" text-anchor="middle" font-weight="bold"><text x="7" y="23.3">B+</text><text x="7" y="60.3">B−</text><text x="103" y="41.3">P+</text><text x="103" y="60.3">P−</text></g>
-<g font-size="1.8" fill="#222"><text x="37" y="23.2">BB1  B+ bar</text><text x="37" y="55.2">BB2  P+ bar</text><text x="37" y="60.7">BB3  B− bar, now 78 mm</text><text x="70" y="65">shunts R2, R3 ↗</text><text x="43" y="38.9">charge FETs Q1–Q4 (upper row)</text><text x="79" y="46.5"></text><text x="14.5" y="47">discharge FETs</text><text x="14.5" y="49.2">Q5–Q8 (lower)</text><text x="15" y="41.8" fill="#1f4fa3">insulating wall</text><text x="95" y="53" fill="#1f4fa3">insulating wall</text>
+<rect x="7" y="20.5" width="70" height="4"/><path d="M28 52.5H86.5V37.5H102.5V41.5H90.5V56.5H28z"/>
+<rect x="7.5" y="59.5" width="77.5" height="4"/><rect x="92" y="59.5" width="10.5" height="4"/></g>
+<rect x="85.5" y="58.7" width="6" height="2.6" fill="#333"/><rect x="85.5" y="61.9" width="6" height="2.6" fill="#333"/>
+<g fill="#f4c9a8" stroke="#8a4a1f" stroke-width=".2"><circle cx="7.5" cy="22.5" r="7.1"/><circle cx="7.5" cy="58.5" r="7.1"/><circle cx="102.5" cy="39.5" r="7.1"/><circle cx="102.5" cy="58.5" r="7.1"/></g>
+<g fill="none" stroke="#b00020" stroke-width=".25" stroke-dasharray="1 .6"><circle cx="7.5" cy="22.5" r="6"/><circle cx="7.5" cy="58.5" r="6"/><circle cx="102.5" cy="39.5" r="6"/><circle cx="102.5" cy="58.5" r="6"/></g>
+<g fill="#1f4fa3"><rect x="0" y="40.4" width="14" height="1.6"/><rect x="93" y="48.2" width="17" height="1.6"/><rect x="16" y="57.5" width="68" height="1"/></g>
+<g font-size="2.3" text-anchor="middle" font-weight="bold"><text x="7.5" y="23.3">B+</text><text x="7.5" y="59.3">B−</text><text x="102.5" y="40.3">P+</text><text x="102.5" y="59.3">P−</text></g>
+<g font-size="1.8" fill="#222"><text x="37" y="23.2">BB1  B+ bar</text><text x="37" y="55.2">BB2  P+ bar</text><text x="37" y="62.2">BB3  B− bar, 3 mm gap and rib</text><text x="74" y="65.6">shunts R2, R3 ↗</text><text x="43" y="38.9">charge FETs Q1–Q4 (upper row)</text><text x="79" y="46.5"></text><text x="14.5" y="47">discharge FETs</text><text x="14.5" y="49.2">Q5–Q8 (lower)</text><text x="15" y="41.8" fill="#1f4fa3">insulating wall</text><text x="92" y="47.6" fill="#1f4fa3">insulating wall</text>
 <text x="33" y="10">AFE, cell filters, backup overvoltage, isolated CAN (stay here)</text><text x="81" y="28">MCU, flash, crystal</text><text x="81" y="30.5">move here</text></g>
-<text x="14.5" y="65" font-size="1.8" fill="#b00020">B− to P−: 96 mm apart (12 mm today)</text>
+<text x="15.5" y="65.6" font-size="1.8" fill="#b00020">B− to P−: 95 mm apart (12 mm today)</text>
 <g font-size="1.7" fill="#444"><text x="-11.5" y="23">to cells</text><text x="-11.5" y="60.6">to cells</text><text x="111" y="41">to AS150U</text><text x="111" y="60.6">to AS150U</text></g>
 </g>
-<text x="40" y="895" font-size="25" font-weight="bold">One lug from the side: 9.75 mm in the 11 mm pro pocket</text>
+<text x="40" y="895" font-size="25" font-weight="bold">One lug from the side: 9.55 mm in the 11 mm pro pocket</text>
 <g transform="translate(330,1255) scale(28)">
 <rect x="-9" y="-11" width="20" height="11" fill="none" stroke="#777" stroke-width=".05" stroke-dasharray=".25 .15"/>
-<rect x="-9" y="-1" width="6" height="1" fill="#cfd8e8"/><rect x="3" y="-1" width="8" height="1" fill="#cfd8e8"/>
-<rect x="-9" y="-2.6" width="5.5" height="1.6" fill="#7fae86"/><rect x="3.5" y="-2.6" width="7.5" height="1.6" fill="#7fae86"/>
-<rect x="-9" y="-4.6" width="5.5" height="2" fill="#d9824a"/><rect x="3.5" y="-4.6" width="1.5" height="2" fill="#d9824a"/>
-<path d="M-4.6 -1V-.1H4.6V-1H3.5V-4.6H2.5V-1H-2.5V-4.6H-3.5V-1z" fill="#c9b458" stroke="#6b5d1e" stroke-width=".04"/>
-<rect x="2.6" y="-5.8" width="8.4" height="1.2" fill="#c0c4c8" stroke="#666" stroke-width=".04"/><rect x="-6" y="-5.8" width="3.4" height="1.2" fill="#c0c4c8" stroke="#666" stroke-width=".04"/>
-<rect x="-4.5" y="-7" width="9" height="1.2" fill="#999"/><rect x="-2.5" y="-7" width="5" height="6.6" fill="#777"/><path d="M-4.75 -7q0 -2.75 4.75 -2.75t4.75 2.75z" fill="#777"/>
+<rect x="-9" y="-.25" width="20" height=".25" fill="#1f4fa3"/>
+<rect x="-9" y="-2.6" width="4.25" height="1.6" fill="#7fae86"/><rect x="4.75" y="-2.6" width="6.25" height="1.6" fill="#7fae86"/>
+<rect x="-9" y="-4.6" width="5.82" height="2" fill="#d9824a"/><rect x="3.18" y="-4.6" width="3.92" height="2" fill="#d9824a"/>
+<path d="M-4.35 -.6V-2.6H-3.18V-3.98H-2.5V-.6zM4.35 -.6V-2.6H3.18V-3.98H2.5V-.6z" fill="#c9b458" stroke="#6b5d1e" stroke-width=".04"/>
+<rect x="2.65" y="-5.8" width="8.35" height="1.2" fill="#c0c4c8" stroke="#666" stroke-width=".04"/><rect x="-6" y="-5.8" width="3.35" height="1.2" fill="#c0c4c8" stroke="#666" stroke-width=".04"/>
+<rect x="-5" y="-6.8" width="10" height="1" fill="#999"/><rect x="-2.5" y="-6.8" width="5" height="6" fill="#777"/><path d="M-4.75 -6.8q0 -2.75 4.75 -2.75t4.75 2.75z" fill="#777"/>
 </g>
-<g font-size="18"><text x="660" y="960">pocket height 11.0 mm (dashed)</text><text x="660" y="1003">screw: M5 button head, ISO 7380, 2.75 mm</text><text x="660" y="1048">spring washer 1.2 mm</text><text x="660" y="1093">ring terminal 1.2 mm, up to 12 mm across</text><text x="660" y="1140">copper bar 2.0 mm (outer strip soldered)</text><text x="660" y="1187">board 1.6 mm</text><text x="660" y="1234">gap pad 1.0 mm</text>
-<text x="660" y="1275" fill="#444">Threaded insert, from below: flange fits in the 1 mm gap,</text><text x="660" y="1300" fill="#444">about 4.5 mm of thread. Part not chosen yet; may be a turned part.</text></g>
-<g font-size="18"><text x="1110" y="960" font-weight="bold">Why this layout</text><text x="1110" y="992">Rings can't touch at any angle:</text><text x="1110" y="1016">closest pair is P+ to P−, 19 mm</text><text x="1110" y="1040">apart, 7 mm clear, plus a wall.</text><text x="1110" y="1080" font-weight="bold">What it costs</text><text x="1110" y="1112">B− bar grows to 78 mm:</text><text x="1110" y="1136">about 0.17 mΩ, 1.7 W at 100 A.</text><text x="1110" y="1160">MCU block and buttons move.</text><text x="1110" y="1184">New bar footprints, full re-route.</text></g>
+<g font-size="18"><text x="660" y="960">pocket height 11.0 mm (dashed)</text><text x="660" y="1003">screw: M5 × 6 button head, ISO 7380, 2.5 N·m</text><text x="660" y="1048">flat steel washer 1.0 mm, no spring washer</text><text x="660" y="1093">ring terminal 1.2 mm, straight on the copper</text><text x="660" y="1140">copper bar 2.0 mm, nut pressed in from below</text><text x="660" y="1187">board 1.6 mm</text><text x="660" y="1234">1.0 mm gap; blue: insulating sheet on the floor</text>
+<text x="660" y="1275" fill="#444">Stock M5 clinch nut (PEM type S, shank 2). Teeth in the bar stop it</text><text x="660" y="1300" fill="#444">spinning. About 3.2 mm of thread. No gap pad or metal under a lug.</text></g>
+<g font-size="18"><text x="1110" y="960" font-weight="bold">Why this layout</text><text x="1110" y="992">Rings can't touch at any angle:</text><text x="1110" y="1016">closest pair is P+ to P−, 19 mm</text><text x="1110" y="1040">apart, 7 mm clear, plus a wall.</text><text x="1110" y="1080" font-weight="bold">What it costs</text><text x="1110" y="1112">B− bar grows to 78 mm:</text><text x="1110" y="1136">about 0.17 mΩ, 1.7 W at 100 A.</text><text x="1110" y="1160">MCU block and buttons move.</text><text x="1110" y="1184">Bar eyes grow to 14.2 mm. Full re-route.</text></g>
 </svg>

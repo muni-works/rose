@@ -60,7 +60,7 @@ RP2350 (PIO CAN) ── isolated CAN (ISO1042) ── classic CAN 2.0B 250 kbit/
 | fault | level 1 (AFE + FW, recoverable) | level 2 (HW, permanent) |
 |---|---|---|
 | cell OV | 4.20 V → CHG off (after a regen warning, §5) | lv: 4.35 V → BQ7718 blows the 3-term fuse. hv: 4.325 V → BQ77216 opens the CHG FETs through the AFE |
-| cell UV | 3.0 V → DSG off; 2.5 V → ship mode | — |
+| cell UV | 3.0 V → DSG off, by hart's own firmware (nerv has none yet, so nothing else holds this limit); AFE opens at 2.53 V without firmware; 2.5 V → ship mode | — |
 | charge OC | 25 A pro / 50 A max for 1 s | MIDI fuse |
 | discharge OC | 60/80 A pro, 100/120 A max (1 s / 100 ms); 120 A needs a bench check on the connector (§2) | MIDI fuse |
 | short | AFE SCD under 200 µs | MIDI fuse |

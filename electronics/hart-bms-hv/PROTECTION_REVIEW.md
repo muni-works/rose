@@ -135,15 +135,15 @@ The normal cutoff stays 3.0 V/cell (36 V), held in firmware through `discharge_l
 
 ## Custom symbols and footprints
 
-Every symbol and footprint we drew, on both boards, against the maker's datasheet. `LOON.md` wants the checker to be someone other than whoever drew the part. The parts marked "corrected here" were fixed and checked in the same review, so they still need a second checker. This is a summary, not the per-pin record `LOON.md` asks for next to each part; those still have to be written.
+Every symbol and footprint we drew, on both boards, against the maker's datasheet. `LOON.md` wants the checker to be someone other than whoever drew the part. This is a summary, not the per-pin record `LOON.md` asks for next to each part; those still have to be written.
 
 | part | board | kind | result | source |
 |---|---|---|---|---|
 | BQ76952 | both | symbol | matches, 48 pins | TI SLUSE13B |
 | RP2350A | both | symbol | matches, 60 pins + pad | RP2350 datasheet, figure 2 |
-| BQ77216 | HV | symbol | was wrong; corrected here. **Needs a second checker** | TI SLUSE36L |
-| ISO1042DWVR | HV | symbol | `TXD`/`RXD` were swapped; corrected here. **Needs a second checker** | TI ISO1042 datasheet |
-| ISO1042DWVR | HV | choice of KiCad footprint | **wrong:** 5.3 mm body assigned, the `DWV` package is the 7.5 mm wide body (`SOIC-8_7.5x5.85mm_P1.27mm`) | same |
+| BQ77216 | HV | symbol | was wrong; corrected here. Second check by the Loon audit, 2026-12-22: all 24 pins match | TI SLUSE36L |
+| ISO1042DWVR | HV | symbol | `TXD`/`RXD` were swapped; corrected here. Second check by the Loon audit, 2026-12-22: all 8 pins match | TI ISO1042 datasheet |
+| ISO1042DWVR | HV | choice of KiCad footprint | was the 5.3 mm body; now the 7.5 mm wide `SOIC-8_7.5x5.85mm_P1.27mm`. Placement not rechecked, land not compared with TI's drawing | same |
 | B0505S-1WR3 | HV | symbol, footprint | pins and 2.54 mm pitch match; hole is 0.9 mm, maker suggests 1.0. **Body is 10.16 mm tall and can't fit the 11 mm pocket: replace** | Mornsun B_S-1WR3, 2026.09.07-A/7, p. 6 |
 | R_2512_Kelvin | HV | footprint | not checked against the shunt's datasheet: no exact shunt part chosen | – |
 | M5_Lug, Busbar_BB1..BB4 | HV | footprint | our own metalwork, no datasheet; being redrawn with the lug layout | – |
@@ -170,3 +170,37 @@ Both signal holes are about 2.2 mm out. nerv's `AMASS_XT30PW22_M` has the right 
 - **Height.** The body is 5.2 mm and stands on the board. The CAD draws it sunk through the board, which a hole in the footprint doesn't allow. In `pack-head-open.loon` the board top is at 23.4 mm, so the connector reaches 28.6 mm in a 26 mm bay. In `pack_head_parts.loon` it reaches 29.9 mm in a 30 mm case, leaving nothing for the lid. **The connector can't be mounted on this board as drawn in either CAD file.**
 
 nerv's notes also say one dimension in the Amass drawing is ambiguous, and nobody has checked it on a real part.
+
+The connector itself is dropped: the Coordinator approved solder pads and a short lead. The pack end is the female half. Agreed with nogn, and checked against the Amass drawing (XT30PW(2+2)-M.G, LCSC file A815AE62…): looking into nogn `J12`'s face with nogn's board below it, `VBAT` is left, `GND` middle, `PACK_CHG` the upper signal pin (away from the board) and `PACK_HDQ` the lower. Swapping those two puts up to 20 V on the data pin. A real mated pair must be metered before any order.
+
+## Lugs
+
+See `renders/lug-proposal.png`. On paper only; nothing has been test-fitted.
+
+| question | answer |
+|---|---|
+| thread and torque | stock M5 clinch nut (PEM type S, shank 2) pressed into the 2 mm bar from below; M5 × 6 screw, about 3.2 mm of thread, **2.5 N·m** (about 2.5 kN of clamp, K = 0.2) |
+| what stops it spinning | the nut's teeth in the copper. PEM's figure for this nut is 5.3 N·m in 1.5 mm copper. The screw pulls the nut into the bar, not out of it |
+| what stops it loosening | medium threadlocker, a paint stripe across head and ring, and a torque recheck after 24 h, because copper and tin settle |
+| what the ring clamps on | the copper bar directly. No spring washer; one flat steel washer under the screw head. The nut sits 0.6 mm below the bar's top face, so it can't hold the ring off. The board isn't in the clamped stack |
+| what is under the nut | 0.6 mm to the pocket floor, of which 0.25 mm is an insulating sheet bonded to that floor. The gap pad and any metal plate stop at least 5 mm short of every lug, so the pad is never the insulation |
+| `BB2` (P+) to `BB3` (B−) | was 1.5 mm, and 0.7 mm from `BB2` to the shunts. Now 3.0 mm and 2.2 mm, with a 1 mm rib of flame-rated (V-0) plastic between the bars and polyimide tape on their tops and facing edges |
+
+Costs: PEM's edge rule (7.1 mm from hole centre) grows the bar eyes from 10 to 14.2 mm. The nut's dimensions and copper figures come from search extracts of PEM's sheets, not the sheets themselves, so they need confirming before the bars are drawn. The rib and the sheet aren't in Loon yet.
+
+## Short circuit: what has to survive
+
+The FETs must interrupt the short themselves. The fuse can't save them: its melting energy (42,500 / 62,500 A²s for BF1) takes at least 40–400 ms at these currents, and the FETs have to open in tens of microseconds. The fuse is there for FETs that have already failed short.
+
+**It isn't shown that they survive.** At turn-off each FET can carry about 230–280 A with 50–100 V across it. The IPT015N10N5's limit curve allows roughly 400 A at 50 V for 10 µs but only about 50 A for 100 µs, at 25 °C. The AFE turns `DSG` off in up to 20 µs with 20 nF; four of these FETs are about 64 nF. Turning off faster raises the voltage spike from the pack's inductance instead: 1 µH at 920 A stores 0.42 J.
+
+Planned: a local PNP turn-off transistor for each bank, a shorter `SCD` delay (15 µs gives 470–670 A instead of 570–920 A), and a clamp on the cell side. All three need simulating before the re-route.
+
+## Planned HV changes (on paper, not in the loon yet)
+
+- **Backup overvoltage latch.** `U2`'s output sets a two-transistor latch fed from the cells, so it works with the AFE and MCU dead. The latch pulls the gates of **both** banks to their sources. Opening only the charge bank would send robot current through its body diodes, about 90 W at 100 A. It stays latched until someone shorts two service pads. **The robot loses power when it trips.** It does not cover a shorted charge FET. The MCU reads the latch state, and firmware must check that current can flow when it should, so a failed latch part is noticed.
+- **5 V supply:** 100 V buck (LM5164: 100 V absolute maximum, 10.5 µA no-load) in place of `Q10`. Plug-in ringing can double 50.4 V to about 100 V, so the input also needs damping or a clamp.
+- **Isolated CAN:** one low part, ISOW1044, may replace `U5` and `U6`. To be checked.
+- **`TH1`** moves from `TS3` to the AFE's unused `DCHG` pin (31), which can read a thermistor.
+- **`PACK`/`LD` clamp:** 68 V zeners at the pins. At 93.6 V on the bus, 10 kΩ passes about 2.2 mA, so the pins stay near 72 V (limit 85 V). `DSG` has no series resistor and needs its own answer.
+- **Undervoltage:** nerv has no firmware, so hart's firmware must open the discharge FETs at 3.0 V/cell (36 V). The AFE's 30.4 V trip stays behind it.

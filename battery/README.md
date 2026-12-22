@@ -67,12 +67,13 @@ The cortex head charges from the body pack through the dock pads (20 V / 5 A) [r
 | regen headroom option | — | charge to 4.15 V/cell (49.8 V) by default: brake at 54.8 V, 5.2 V margin, better cycle life [est] |
 | 13S? | — | **no**: 54.6 V full → 60 V brake threshold, zero headroom. 12S is the ceiling |
 | regen is charge current | yes | P50B charge limit is far below its 60 A discharge [unverified: check sheet]. BMS charge-OC trip must sit above nerv's regen cap (~26 A at 57 V on J3 [repo]) or the BMS opens mid-regen. When the BMS opens, only the brake holds the bus — and the self-tracking brake is "idea only" in decisions.md. **Firmware regen cap ≤ 1C (5 A pro, 10 A max) of sustained charge; brake takes the rest.** |
-| connector current | XT30 ~30 A [unverified] > 20 A cont | nerv input is XT60 [repo] (~60 A, unverified) at ~45 A hot-swap per board. Pack side AS150U (80 A continuous, 100 A for up to 1 min [page]) feeds a harness splitting to one XT60 per nerv |
+| connector current | XT30 ~30 A [unverified] > 20 A cont | nerv input is XT60 [repo] (~60 A, unverified) at ~45 A hot-swap per board. Pack side AS150U (80 A continuous, 100 A for up to 1 min [page]) feeds **one nerv**. Two nervs on one pack aren't supported: overloaded together they can draw 140–180 A for part of 0.5 s, and the 120 A trip would drop the whole robot |
 | S12 (no HV into servos) | LV pack connector physically different from HV | HV connector does not mate LV |
 
 Multi-pack robots (rose full, or frog max on 2 pro): **ideal-diode ORing per bay** in the robot harness
 (a small board, not on nerv). It gives hot swap without power loss and stops a full pack dumping into
 an empty one; it blocks regen into the packs, so all regen goes to the brake. Recommended.
+**Not allowed yet: two max packs in parallel.** The short-circuit current (up to about 2,400 A, calculated) is beyond the pack fuse and nerv's input fuse. See DESIGN.md §3.
 Single-bay robots power down on swap (the cortex head rides through on its own 3S cell).
 
 ## 3. The brick

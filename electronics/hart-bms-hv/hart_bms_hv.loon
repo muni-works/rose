@@ -313,7 +313,7 @@
 [cfp "C32" "4.7u 16V" C0603 "+5V_ISO" "CAN_GND"]
 
 ;; TI ISO1042DWVR: 5 kVrms reinforced isolated CAN FD transceiver (pack side 3.3V, bus side 5V_ISO)
-[part "U5" "hart_bms_hv:ISO1042DWVR" "ISO1042DWVR 5kV CAN-FD" "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm"
+[part "U5" "hart_bms_hv:ISO1042DWVR" "ISO1042DWVR 5kV CAN-FD" "Package_SO:SOIC-8_7.5x5.85mm_P1.27mm"
   #["1" "+3V3" "2" "CAN_TX" "3" "CAN_RX" "4" "B_NEG"
     "5" "CAN_GND" "6" "CAN_L" "7" "CAN_H" "8" "+5V_ISO"]]
 [cfp "C33" "100n 16V" C0402 "+3V3" "B_NEG"]

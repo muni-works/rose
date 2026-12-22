@@ -58,7 +58,7 @@ levels: what the electronics allow briefly, not what the pack sustains. Publish 
 per link → 0.5 W per link at 60 A. mini/head: 0.15 × 8 mm pure Ni (0.69 mΩ; fine at < 10 A). Clad strip
 needs a welder rated for it (kWeld/DC welder class) [unverified]; fallback 2 × 0.2 mm pure Ni.
 **Sense leads**: one per series node, 26 AWG silicone, with a 0.5 A fusible link per lead at the cell end.
-**Fuse** (rev D, datasheet read 2026-12-19): pack-internal, protects the wiring and connector from a failed-short BMS (FETs welded). It is the level-2 backstop, so it has to sit above the BMS peaks and still clear the 325 A (pro) / 646 A (max) short. Needs DC rating ≥ 58 V and interrupt rating ≥ 1 kA. Bolt-down MIDI style, 30 mm centres, M5.
+**Fuse** (rev D, datasheet read 2026-12-19): pack-internal, protects the wiring and connector from a failed-short BMS (FETs welded). It is the level-2 backstop, so it has to sit above the BMS peaks and still clear the short. **The 325 A (pro) / 646 A (max) below use the cells' DC resistance (12.8 mΩ). A short first sees the AC resistance (6.5 mΩ), which gives up to about 610 A (pro) and 1,200 A (max). The max pick below no longer has enough interrupt rating; see "Short circuit" below.** Needs DC rating ≥ 58 V and interrupt rating ≥ 1 kA. Bolt-down MIDI style, 30 mm centres, M5.
 
 | | pro | max |
 |---|---|---|
@@ -77,6 +77,15 @@ Why these:
 - **Interrupt rating.** The BF1 datasheet (rev 05/2026) says 2000 A @ 58 V dc for 40–150 A, but the product page and older datasheet say 1000 A. Design to 1 kA. Both beat the 646 A max short. OptiFuse MIDA datasheet: 1000 A @ 58 VDC.
 - **Slow fuse, fast BMS.** The fuse only opens after the BQ76952 SCD (under 200 µs) and the FETs have failed to. A pro-sized short held for up to 3 s is the fault the cell strips must survive; check it in the §9.2 short test with the FETs bypassed.
 - **Mounting.** 4.5 ± 1 Nm on M5 (BF1) or 2–3 Nm (MIDA). Bolt it to the tinned copper bus lugs, never to the printed case. OptiFuse body is 42 × 12 × 8 mm (1.65 × 0.47 × 0.31 in); the BF1 outline is in the Littelfuse STEP file, not read yet.
+- **Short circuit** (2026-12-22, calculated, nothing measured). At 50.4 V, cells plus about 5 mΩ (pro) / 3 mΩ (max) of links and wiring:
+
+  | pack | short, DC to AC resistance | current when the FETs start to open (30 µs delay, 1 µH) | fuse needed |
+  |---|---|---|---|
+  | pro | 320–610 A | 320–570 A, up to 283 A per FET | ≥ 58 V, > 610 A |
+  | max | 640–1,200 A | 600–920 A, up to 229 A per FET | ≥ 58 V, > 1,200 A |
+  | two max in parallel | 1,280–2,400 A | not allowed | – |
+
+  Candidate for both: Littelfuse MEGA 70 V, `0998100` (pro) / `0998125` (max), 2,500 A at 70 V DC (datasheet rev 09/07/2023), 68.6 mm long, M6 or M8. It derates like BF1 (about 90 A at 85 °C for the 125 A part). BF1's product page gives 1,000 A at 58 V, which covers pro but not max.
 - **mini:** 20 A blade-type 32 V is fine at 8.4 V [est].
 - Price: MIDA-100A $3.21 each at 10+ on Jameco, 1,038 in stock [page, 2026-12-19]. BF1 price not read.
 

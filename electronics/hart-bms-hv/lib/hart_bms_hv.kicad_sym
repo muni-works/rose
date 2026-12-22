@@ -39,7 +39,7 @@
   (symbol "ISO1042DWVR" (exclude_from_sim no) (in_bom yes) (on_board yes)
     (property "Reference" "U" (at 0 10.16 0) (effects (font (size 1.27 1.27))))
     (property "Value" "ISO1042DWVR" (at 0 -10.16 0) (effects (font (size 1.27 1.27))))
-    (property "Footprint" "Package_SO:SOIC-8W_5.3x5.3mm_P1.27mm" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Footprint" "Package_SO:SOIC-8_7.5x5.85mm_P1.27mm" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "https://www.ti.com/lit/ds/symlink/iso1042.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (symbol "ISO1042DWVR_0_1"
       (rectangle (start -7.62 7.62) (end 7.62 -7.62) (stroke (width 0.254) (type default)) (fill (type background)))

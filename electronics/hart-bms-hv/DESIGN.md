@@ -1,6 +1,6 @@
 # hart-bms-hv — Unified 12S Smart BMS (`pro` 12S1P & `max` 12S2P)
 
-> **Do not build.** The protection circuit was wrong in several places and has only been corrected in the loon and schematic, not on the board. See [`PROTECTION_REVIEW.md`](PROTECTION_REVIEW.md).
+> **Do not build.** The protection circuit was wrong in several places and has only been corrected in the loon and schematic, not on the board. See [`PROTECTION_REVIEW.md`](PROTECTION_REVIEW.md). `hart_bms_hv.kicad_pcb` still has the old wiring: `U2` (backup overvoltage) with supply, ground, cells and output on the wrong pins, and `U5` with `CAN_TX`/`CAN_RX` swapped.
 
 Status: **draft layout, not fab-ready.** `hart_bms_hv.loon` holds schematic + placement (125 footprints on 110 × 66 mm). `hart_bms_hv.kicad_pcb` is a vcad `route` plus a checked end-snap pass; it still has 7 hole-spacing violations. See [Layout status](#layout-status-draft) for what still blocks fab. No fab package and no firmware variant yet.
 
