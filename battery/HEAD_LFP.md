@@ -255,7 +255,11 @@ Every limit made for the old cells, from the library on main. **All new values a
     - 100 °C is a guess. Test: winding held at 100 °C for an hour, the cell stays under 50 °C.
   - Floor: 0.5 mm stainless steel towards the cells, 2 mm mineral board towards the fan, 3 mm of air from steel to cell. 5.5 mm in all.
   - **Tight all round,** joined to the tunnel's walls and to the wall behind nogn's parts. No hole, cable or screw through it. Seams folded or welded; a soft seal only where the hot gas doesn't reach it. It holds 0.2 bar, about 80 N on 60 × 70 mm, so it needs beads or supports, and it may not touch cell or fan then.
-  - **What the steel is connected to (hart's proposal, skul and nogn to check):** to nothing directly, only over 100 kΩ to the head's minus. All steel of floor, wall and tunnel is one piece electrically. So one bare wire on it, 48 V or a cell's, makes no short, and a second one is what must not happen: no 48 V part within 3 mm of the steel without the mineral board or fixed insulation in between. Each service measures that the steel has no contact to 48 V or to a cell.
+  - **What the steel is connected to (audit and skul agree on paper, nogn to check):** to nothing directly, only over about 100 kΩ to the head's minus, two resistors in series (2 × 47 kΩ), each good for 61 V alone. All steel of floor, wall and tunnel is one piece electrically. So one bare wire on it, 48 V or a cell's, makes no short, and a second one is what must not happen: no 48 V part within 3 mm of the steel without the mineral board or fixed insulation in between. Each service measures that the steel has no contact to 48 V or to a cell.
+    - **No second connection by accident:** no screw, standoff, motor or fan housing, cable shield or connector shell ties the steel to minus or to the robot's frame (skul and nogn to confirm).
+    - **The cells count too:** two worn sleeves on the same steel short a cell, and the resistor doesn't help. So fixed insulation between cells and steel, or 3 mm that are still there after the shake and drop test. Whether this cell's can is plus or minus isn't in its sheet: measure one. The rule is the same either way.
+    - **Service measures steel against the head's minus, about 100 kΩ,** against 48 V and against every cell tap. Near 0 or open: failed.
+    - Nice to have: a board that reads the steel's voltage all the time.
   - **Proof, cold:** skul's test gas in the tunnel, fan at full speed and no alarm helping, head straight and turned and nodded to its limits: under 1.1 % at motor, fan, boards, **neck coil and neck plug.** Again after the shake and drop test.
   - **Proof, hot (audit):** this floor against real hot gas or a flame, 450 to 700 °C, for as long as a cell burns, with the temperature measured on the back of the mineral board. Nothing plastic touches the back, fan and motor cable don't catch fire. The gas test with a real cell is done with this floor too. **All of them come before any cells go into a head.**
   - **The 45 mm at the neck coil only stand for the arc's heat,** nobody has checked the number. Against the gas only the tight tunnel helps, and the alarm doesn't count there: a slow, cold leak isn't noticed and the coil stays live.
@@ -340,13 +344,24 @@ The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
 
 ## 6b. One head for robot and desk, carried by hand
 
-**Cam, 2026-12-22 (from skul): one head, always with its battery. It's swapped between robots while it stays on, and stands on a desk for hours, charging, beside people.** On paper, by hand, nothing measured. All of this is hart's proposal, audit hasn't read it.
+**Cam, 2026-12-22 (from skul): one head, always with its battery. It's swapped between robots while it stays on, and stands on a desk for hours, charging, beside people.** On paper, by hand, nothing measured. All of this is hart's proposal, audit hasn't read it. **The Coordinator takes 6b's four additions as fixed once audit has read it: the base's hardware cut, the head's own alarm, the drop test, the rules for swapping. Charging with nobody there or overnight: no, Cam decides separately after the gas test.**
 
 **The rules so far don't cover this.** They assume a robot with nerv, which cuts the 48 V and gives the alarm, and nobody close by. **Until the full gas test has passed with this head, nothing changes: no cells in a head near people, not carried, not on a desk, no charging indoors with nobody there** (`GAS_TEST.md` in #36).
 
 **1. Gas near a face**
 - **The openings are at ear height, and at a desk a face is less than a metre away.** Hot gas goes backwards, but the poisonous part spreads in the room. No opening solves that.
-- **HF: 20 to 200 mg per Wh in published fire tests** [6], several kinds of cells, not ours. For one of our cells (3.6 Wh) that's 70 to 730 mg, in a closed room of 30 m³ 2 to 24 mg/m³. The US limits are 5 mg/m³ for 15 minutes and about 25 mg/m³ as immediately dangerous [7]. All three cells: three times as much. **So one cell in a small closed room can be dangerous in the worst case,** and close to the head it's more. Without a fire probably less, not measured for ours.
+- **HF, from the paper itself (2026-12-22)** [6]. It's scaled by energy, mg per Wh. **The 200 came from pouch cells. The two kinds of round LFP cells gave 24 and 52 when full,** one test each, larger cells than ours (about 10 and 26 Wh). A third value of 12 at half charge was too low by the paper's own note.
+
+  | | HF | closed room, 30 m³ | small room, 10 m³ | the first 1 m³ around the head |
+  |---|---|---|---|---|
+  | **one cell, 3.63 Wh** | 87 to 189 mg | 3 to 6 mg/m³ | 9 to 19 | 87 to 189 |
+  | **all three, 10.9 Wh** | 260 to 570 mg | 9 to 19 | 26 to 57 | 260 to 570 |
+  | limits [7] | | **5 for 15 min, about 25 immediately dangerous** | | |
+
+  - **Assumptions:** all the HF comes at once and mixes evenly; no air change; nothing sticks to walls. With the air changed twice an hour the 15-minute average is about a fifth lower, at half a change hardly at all. The 1 m³ is a guess for a face at about half a metre, for the first moments. Nobody has measured it.
+  - **What it doesn't say:** the paper burnt the cells over a propane flame. **How much comes without a fire isn't known, and it may not be less:** a review says that a more complete fire can use up HF [2]. **My earlier "without a fire probably less" was wrong.**
+  - **HF isn't all.** The same review names a study in which one 18650 of any kind spoils 100 to 400 m³ of air, LFP about 300, with solvents, CO and the rest counted [2]. CO alone is small here: about 70 mg per cell by its median.
+  - **So: one cell in a normal room is around the 15-minute limit, all three or a small room are over it, and right at the head it can be immediately dangerous.** Leaving the room at once is what helps.
 - **So the gas test for this head also measures HF and CO at a seated person's face,** 0.5 m in front and beside, and in the whole room. Pass: under the 15-minute limit at the face. If it fails, "next to people for hours" is off with these cells, or the gas needs a filter or another way out.
 - **What people have to know:** alarm or smell means put it down, leave, close the door, air the room from outside, don't touch it. Never carry it out.
 
@@ -357,7 +372,8 @@ The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
 
 **3. Openings and hands**
 - **The places to hold it are away from both openings,** and the shape shows that. A hand over an opening gets 450 °C.
-- **Laid on its side or its back, an opening may not be closed by a flat surface:** ribs or shape keep at least 30 mm free, like the chest pack's rule. The gas test includes one run with one side covered.
+- **Open (skul, 2026-12-22): both openings sit behind the round, nearly flat side covers, just where two hands lift the head.** Two hands close both and get the hot gas. **One opening that stays free is enough only if** every cell's end reaches it, the full area is kept all along the way, the pressure stays under 0.2 bar with the other one shut, and the gas test passes that way. **And no single surface or grip may close all of them.** So two side openings alone don't pass. An opening at the back under the edge is better for hands and faces, with a second one that isn't closed when the head lies on its back. Its way is separate from the fan's air, by a tight wall. No ribs get drawn before Cam has seen the choice.
+- **Laid on its side or its back, at least one opening stays free, with 30 mm in front of it, and it takes the gas from every cell's end** (changed 2026-12-22, before it was each one). The gas test includes one run with one side covered.
 
 **4. A drop from the hand**
 - **Standards drop portable things under 7 kg three times from 1.0 m onto a hard floor** (from summaries, not read in the standards). **Our test: 1.5 m onto concrete, because it's carried at chest height,** at least six drops: both openings, face, back, crown, neck. With dummy cells first.
@@ -373,6 +389,39 @@ The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
 **6. Swapping while it's on**
 - Only while the robot sits and its legs are off. Not under 20 % charge, and with the computer slowed down: about 10 minutes at 47 W, 17 at 30 W, new cells.
 - Service, starts and drops belong to the head and go with it, whatever robot it's on.
+
+## 6c. Less risk: what would help, and how small the pack can get
+
+Asked by the Coordinator, 2026-12-22. On paper, no redesign, no cell chosen, no maker asked. HF for one cell and for all, with the 24 to 52 mg/Wh from 6b.
+
+| way | HF, one cell | HF, whole pack | what it costs | worth it? |
+|---|---|---|---|---|
+| today: 3 × 3.63 Wh, 10.9 Wh | 87 to 189 mg | 260 to 570 mg | – | – |
+| **A. one of today's cells, 3.6 Wh** | 87 to 189 mg | **the same: there's no second cell to follow** | a converter from 3.3 V up to nogn's 12 V side, new protection chip, about 16 A from the cell at 47 W (the sheet allows 30). 2 to 3 minutes | **the strongest on paper.** Known cell |
+| **B. three small LFP cells, about 1.2 to 1.9 Wh each** | 29 to 99 mg | 86 to 300 mg | same circuit idea, new limits. They have to give 5 to 6 A, about 10 to 15 times their capacity per hour. Not searched whether such a cell exists | good, if there's a cell |
+| C. another cell with published gas data | unknown | unknown | one 1.5 Ah 18650 LFP has its gas published [3], no HF figure found | gives a better number, not less gas |
+| D. filter in the tunnel | less, unknown | less, unknown | the gas passes a 2 cm thick bed in about 6 ms, at 450 °C, and the bed must not hold up the pressure. It would clog the way out that everything else rests on. Doesn't hold CO | **not to count on** without a test of its own |
+| E. capacitors instead of cells | no such figure looked up | – | by a typical size, not looked up: about 60 g for 0.25 Wh usable, so only with the computer asleep. Some have a poisonous solvent too. Cam decided against them | only for about a minute, or asleep |
+| F. no battery for the swap: a supply lead plugged in before the head is lifted | none | none | not what Cam wants, and no reserve if the neck's supply fails while walking | the only one without gas |
+
+**How many Wh the head needs for a swap**
+
+Nominal = (power × time + 1 Wh for a sit and clean shutdown, nogn's figure) ÷ 0.8 for an aged pack. Room temperature. Loads are nogn's estimates at the pack, nothing measured. The converter in A takes about 10 % more.
+
+| load | 1 min | 3 min | 5 min | 10 min |
+|---|---|---|---|---|
+| 47 W, 20 W mode with everything on | 2.2 | **4.2** | 6.1 | 11 |
+| 36 W, speakers and microphones off | 2.0 | **3.5** | 5.0 | 8.8 |
+| 5 W, computer asleep (a guess, nobody has measured it) | 1.4 | 1.6 | 1.8 | 2.3 |
+
+- **So about 3.5 to 4 Wh for 3 minutes, 5 to 6 Wh for 5.** A third to a half of today's 10.9.
+- **One of today's cells gives about 2 minutes at 47 W and 2.7 at 36 W, aged,** with the 1 Wh kept back.
+- **The reserve of 1 Wh stays in every version:** the robot has to be able to sit down when the neck's supply fails.
+- Not covered: cold cells, peaks of 70 W in the 40 W mode. That mode would be blocked on battery.
+- **A smaller pack doesn't make it safe near people.** Right in front of the head even one small cell can go over the limit for a short time. The full gas test stays, it only gets easier to pass.
+- **My pick for a closer look: A, then B.** Both change the circuit, so nothing on today's LFP plan gets drawn before Cam has decided.
+
+**Gas opening for a smaller pack (skul):** by the gas alone 5 to 7 cm² instead of 14 for cells of 1.2 to 1.9 Wh, with the same margin. **For A it stays 14,** because the single cell is the same. Small cells may empty faster, so this counts only once a cell is chosen.
 
 ## 7. A cell that lets gas out: noticing it, and what then
 
@@ -472,6 +521,6 @@ A sensor that's broken or unplugged reads out of range. That's a fault with a me
 
 [5] Wang et al., Batteries 10 (2024) 423, open access: <https://www.mdpi.com/2313-0105/10/12/423>. 120 Ah cell, gas mixed again from bottles, without CO2.
 
-[6] Larsson et al., Scientific Reports 7 (2017) 10018: <https://www.nature.com/articles/s41598-017-09784-z>. Seven kinds of cells in a fire, some of them LFP. Only the summary's range is used here; the figures for LFP alone aren't looked up.
+[6] Larsson et al., Scientific Reports 7 (2017) 10018, open access, read: <https://www.nature.com/articles/s41598-017-09784-z>. Tables 1, 2 and 4, figure 2a. Types D (3.2 Ah) and E (8 Ah) are the round LFP cells.
 
 [7] NIOSH pocket guide, hydrogen fluoride: <https://www.cdc.gov/niosh/npg/npgd0334.html>. 6 ppm (5 mg/m³) for 15 minutes, 30 ppm immediately dangerous, 1 ppm = 0.82 mg/m³.
