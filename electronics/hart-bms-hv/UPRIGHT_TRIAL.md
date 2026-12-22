@@ -5,6 +5,15 @@
 **Out of date since the evening of 2026-12-22:** the 33 A stop, the heartbeat, the 3.3 V watch and the storage change add 57 parts to the drawing. One of them, `C103`, is 5 mm high and doesn't fit under the 4.1 mm of the front. It has to be placed again; the figures below are without them.
 
 **Cam's choice (Coordinator, evening of 2026-12-22): the pack with barriers, 95 × 97.5 × 122 mm outside,** 92 × 94.5 mm inside, 5 mm between the cells. Shoulders go out about 10 mm each. **The outer size isn't locked yet:** rose draws the whole robot first, for Cam's yes on the proportions. After that the board gets placed again.
+- **Open again (rose, same evening): Cam wants the shoulders closer to the body, so layout, plug and board places all wait for Cam's decision.** Other layouts of the same 12 cells with 5 mm barriers, by hand, ±3 mm, plus 14 mm for this board and 18.5 mm for the plug on one side each:
+
+  | | width × depth × height | walking, new / aged | |
+  |---|---|---|---|
+  | **three rows of four, short side across** | 74 × 122 × 122 mm | 23 / 12 min | about 136 mm deep with the board in front |
+  | 12 P30B (18650) | 84 × 87 × 117 mm | about 11 / 3 min | |
+  | lying, 3 layers of 4 | 122 × 122 × 74 mm | 23 / 12 min | too wide, no room for the board, gas paths all new |
+  | two halves of six | 95 × 51 × 122 mm each | about 23 / 12 min | second plug in the main current, sense wires or a second board |
+  | two layers | 95 × 51 × about 240 mm | 23 / 12 min | too high; the 200 further down is without barriers and separate gas paths |
 - **More room for the board:** about 89 × 91 mm instead of 80 × 74, so about a third more area for the 57 new parts (by hand, nothing placed).
 - **Everything about cells and leads below was worked out for the pack without barriers.** The lead points in particular have to be found again.
 - **A barrier makes it harder for one bad cell to set off the next, it doesn't rule it out.** The gas test stays.
