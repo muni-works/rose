@@ -58,6 +58,20 @@ The software toggles it only when the motion control loop completes a cycle.
 
 **One edge is enough for up to 90 ms of "run".** Pin 87 is GPIO00, which NVIDIA's dev kit uses for USB power, so boot software may drive it once. A dip on the 1.8 V while the line is high does the same. So nerv must see "run" for clearly longer than one pulse before motors may enable: 150 ms proposed. Still to check: the pin's state at reset, whether its own pull-up beats `R873`, and `U25`'s output on a scope at power-up.
 
+## Heartbeat microcontroller
+
+Coordinator's rules, 2026-12-22. Not drawn. nerv and rose may still object with numbers.
+
+1. If the module is quiet, the robot sits, even when the microcontroller is fine. It must never hide a hang.
+2. Limit: 50 ms while the motors are enabled, as for a silent head. If the full-load test shows longer pauses, the measured spread goes to the coordinator; the limit isn't simply raised.
+3. "Alive" is a counter from the control loop itself. It advances only when the loop has read fresh sensor data and sent its commands. A separate timer or thread doesn't count.
+4. The microcontroller drives ESTOP too, at "run" only while that counter is fresh. Blank, missing, resetting or hung means stop, by the hardware's resting state and its own watchdog.
+5. nerv decides the action: the stored sit first, with its backup timer behind it. No instant power cut from this signal.
+6. No restart by itself. A person has to enable again, even if the module comes back.
+7. Each message carries the counter, how long the module has been quiet, and a checksum.
+
+The microcontrollers on our other boards don't fit: STM32H723 has CAN but measures 14 × 14 mm, and RP2350 and STM32G031 have no CAN. STM32G0B1 is the G031's larger relative with CAN. Its sheet isn't read yet.
+
 ## Temperature cut
 
 **Drawn, pin check still to come.** `TH1` (100 kΩ thermistor) sits by the fan, `U28` (TLV7042) compares.
@@ -165,4 +179,7 @@ From TI's sheet SCPS289B: one-time programmable, 1.71 to 5.5 V, -40 to 125 °C, 
 - **Caution:** TI says the outputs are unpredictable until start-up is done. `U23` keeps the converters and the module's switch off for 1.7 s at power-up. The charge switch and the 48 V converter need the same protection.
 - **A wrongly loaded chip** could drive "run" high, and a pull resistor can't stop that. A second condition outside the chip is required.
 - **Before choosing it:** a simple bench test has to find a wrongly programmed part, because it can only be programmed once.
-- **Not checked:** stock, price, how parts get programmed before assembly, and whether the rules fit its logic blocks.
+- **Blocks:** one 8-state machine with two ways into each state, about 15 small logic or memory cells, and six 8-bit timers. The rules need four timers, about eight memory bits beside the state machine, and the logic for five causes. **By my count that is tight, and I can't prove it fits:** TI's design tool hasn't been used here.
+- **Programming:** TI programs parts from 3,000 up, and samples of 20 to 200 after a review of about five working days (search results of TI's pages). Otherwise with TI's programmer, 7.5 to 8 V, once per part. No price or stock found.
+
+**Alternative, proposed to the coordinator: a small microcontroller for the latch,** separate from the heartbeat one. The rules in `tools/latch_model.rs` could then run on the chip itself, so the test covers what is built, and it can be reprogrammed and read back. "Run" would be a steady square wave, and only a detector outside the chip turns that into "on". A blank, missing, hung or wrongly loaded chip gives no square wave, so the head stays off.
