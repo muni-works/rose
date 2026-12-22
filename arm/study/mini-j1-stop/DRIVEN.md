@@ -15,10 +15,59 @@ How far spring C gives when the arm arrives and J1 keeps pushing with 10 N·m. T
 | 3.5 rad/s | 29° | 34°, almost no margin |
 | 4 rad/s | 31° | hits the hard end |
 
-- **2.5 rad/s leaves room for about 20 % overspeed.** With the body leaning over as well (4 N·m from gravity) it's 34°, almost no margin.
+- **2.5 rad/s leaves room for about 20 % overspeed.** With the body leaning over as well (4 N·m from gravity) it's 34° of 35°. **That's too close to call safe** (coordinator, 2026-12-22); see the next table.
 - **Sudden sit: enough, just.** J1 from 90° to 0° in 1 s peaks at 2.4 rad/s.
 - **Cost:** a quarter turn takes about 0.7 s. The "90° in 0.4 s" fast work is no longer possible at J1.
 - It also covers a wrong zero point and a hung nerv, because the limit holds at every angle. **It doesn't cover a fall with the power off;** spring C is sized for that.
+
+**More margin with the body leaning, 4 N·m from gravity:**
+
+| J1 speed | J1 torque limit | spring gives | spring 10 % softer | sudden sit, J1 from 90° |
+|---|---:|---:|---:|---:|
+| 2.5 rad/s | 10 N·m | 34.1° | hits the hard end | 1 s |
+| 2.2 rad/s | 10 N·m | 33.5° | hits the hard end | 1.1 s |
+| **2.5 rad/s** | **8.5 N·m** | **31.0°** | 34.2° | **1 s** |
+| 2.2 rad/s | 8.5 N·m | 30.4° | 33.5° | 1.1 s |
+
+- **Going slower hardly helps.** Most of the travel comes from J1 and gravity pushing, not from the speed.
+- **Agreed (coordinator, 2026-12-22): keep 2.5 rad/s and lower J1's normal torque limit from 10 to 8.5 N·m,** the holding limit we already have. To be confirmed on the bench. J1 needs 6.3 to hold 0.35 kg straight out, so 2.2 is left to speed up. The sit stays at 1 s.
+
+### All tolerances together
+Body leaning, torque 10 % above its setting (9.35 N·m), speed 10 % high (2.75 rad/s):
+
+| spring rate, N·m per degree | driven into the stop | limp fall, arm feels |
+|---|---|---:|
+| 0.81 (0.9 less 10 %) | **hits the hard end with about 0.5 J left,** half of the 1 J the arm can take | under 24.8 N·m |
+| 0.85 | just reaches 35° | under 24.8 |
+| 0.90 | 33.3° | 24.8 |
+| 1.00 | 30.3° | 26.4 |
+| 1.10 | under 30° | 27.9, limit 28 |
+
+- **Pass limit for the real spring: 0.86 to 1.10 N·m per degree, measured on the arm's lever.** Outside that, don't fit it.
+- **Proposed: aim for 0.97 instead of 0.9.** Then ±10 % stays inside those limits.
+
+### Stopping on the way down
+J1 has little torque left to brake a loaded arm near level. How far it runs on from 2.5 rad/s, arm straight, including 15 ms of delay:
+
+| J1 when braking starts | empty, 8.5 N·m | 0.35 kg, 8.5 N·m | 0.35 kg, torque 10 % low |
+|---|---:|---:|---:|
+| 110° or 90° | 10° | 22° | **34°** |
+| 70° | 10° | 17° | 22° |
+| 45° | 8° | 12° | 14° |
+| 0° | 6° | 7° | 8° |
+
+- **Rule for the controller:** on the way down with a load, start braking 40° before the stopping point when J1 is above 70°, 25° before it from 45 to 70°, and 15° below that. CSP has no ramp of its own, so the controller has to ramp the target.
+- **The sudden sit is fine:** 90° to 0° in 1 s needs at most 5 N·m, or 6.1 with the body leaning 30° forward.
+- **Body and thighs:** once J2 is out at −45° with the elbow straight, the arm stays at least 50 mm clear of body, thighs and floor at every J1 angle from −20 to 110°, through the whole sit. So running on can't hit anything there. With J2 at −20° in a deep squat the hand would reach the floor, so J2 goes out first.
+- In the carry pose, bring J1 down to 0° slowly. At −10° with the forearm down and 15° inward only 7 mm is left.
+
+### When 8.5 N·m isn't enough
+8.5 is now both the holding limit and the maximum, so an overloaded arm sags. Held straight out that starts at about 0.8 kg in the gripper, or 0.6 kg if the torque is 10 % low.
+1. **Notice it:** J1 has been within 0.5 N·m of its limit for 0.3 s, or it's more than 5° behind its target (both guesses).
+2. **Don't push on, and don't raise the limit.** Stop the other joints and move J1's target to where the arm is now, so it can't jump back later.
+3. **Report it, then lower the arm** slowly to hanging, about 0.5 rad/s. Keep the gripper closed.
+4. **If the arm doesn't go down either,** it's jammed: hold the target where the arm is and call a person.
+5. If the load is far too heavy, the arm comes down faster than asked, because J1 can't brake it. Keep-clear distances still apply.
 
 **Does the RS02 have its own speed limit? Yes, but not in the mode we use now.** From RobStride's manual 260713:
 - p. 48: `0X7017 limit_spd`, "Location mode (CSP) speed limit", 0 to 33 rad/s.
@@ -35,6 +84,11 @@ How far spring C gives when the arm arrives and J1 keeps pushing with 10 N·m. T
 1. Send a target far away, with and against a 6 N·m load. Does the speed ever pass 3 rad/s?
 2. Does `0x700B` still limit the torque in this mode?
 3. Does the CAN timeout still stop it? Do the replies still carry angle, speed and torque?
+4. **Does an operation-control frame (type 1) do anything while the motor is in CSP mode?** If it does, a faulty controller gets past the speed limit without changing the mode. Also change the mode and `limit_spd` while enabled, and write down what the motor does.
+5. **Already too fast:** push the arm past 2.5 rad/s by hand or with a weight. Does the motor brake, and with how much torque?
+6. **Dummy arm on a real spring C, before a real arm goes on:** same inertia (0.15 kg·m² empty, 0.22 with 0.35 kg). Measure the coasting and the stop. **Measure the rotor inertia too;** 0.03 kg·m² here is a guess.
+
+**Request to nerv, for when its firmware is written (not a job now):** every motor command goes through nerv, so after start-up let only a fixed list of writes through. Then nothing can overwrite the mode, `limit_spd` or `limit_torque` later. If test 4 shows that type 1 frames work in CSP mode, block those for J1 as well.
 
 ## 2. Bigger stop: no
 The arm may feel 28 N·m at most. Even a perfect brake that holds exactly 28 all the way needs about **100° of travel** for 50 J. A plain spring needs about 320°.
