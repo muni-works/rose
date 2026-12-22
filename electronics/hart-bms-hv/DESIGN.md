@@ -108,7 +108,7 @@ For rose to check against the body. **Estimates:** JST's GH sheet couldn't be op
 |---|---|---|---|
 | `J2`, cell taps, 15-way | board edge at y = 0 | 10 mm | 25 mm |
 | `J7`, cell sensors, 4-way | board edge at y = 66 | 10 mm | 25 mm |
-| `J6`, CAN, sense and latch switch, 7-way (4-way on the routed board) | board edge at x = 110 | 10 mm | 25 mm |
+| `J6`, CAN, sense and latch switch, 8-way (4-way on the routed board) | board edge at x = 110 | 10 mm | 25 mm |
 
 Counted from the board's edge: about 4 mm of plug, the wires bent with a 5 mm radius, 1 mm spare. To pull it: 4 mm of travel, 20 mm for a finger and thumb. `J2` and `J7` are only opened with the pack open; so the 25 mm may be outside the housing. The wires never carry the pull: tie them down within 30 mm.
 

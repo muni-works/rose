@@ -786,15 +786,26 @@
 [part "Q56" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (S3B open)" SOT23 #["1" "S3B_L" "2" "B_NEG" "3" "S3B_S"]]
 [part "Q57" "Transistor_FET:Q_NMOS_GSD" "BSS123L onsemi 100V 0.17A, threshold 2.0V max (latch open)" SOT23 #["1" "LSW_L" "2" "B_NEG" "3" "LSW_S"]]
 
+;; Pulled while asleep: S3W, a contact of its own in the plug, joined to P-. Once it opens, C119 lets Q58 pull TS2 low for about 0.6 s (by hand). That wakes the AFE and the processor, which
+;; reads UNP_SENSE (both lines have to be open), stores it and goes back to sleep. Like LV's Q9. Plugged in it costs 2.5 uA, unplugged nothing.
+;; Not on S3B: awake, Q51 holds that line at 2.6 V, and every time the pack fell asleep unplugged it would wake itself again. Two resistors, so one short isn't pack voltage on the plug.
+[rfp "R212" "10M" R0805 "B_FUSED" "WK_M"]
+[rfp "R213" "10M" R0805 "WK_M" "S3W_PIN"]
+[cfp "C119" "10n 100V X7R" C0603 "S3W_PIN" "WK_G"]
+[rfp "R214" "10M" R0603 "WK_G" "B_NEG"]
+;; Plugging in pushes WK_G below ground. Low leakage, or it would eat the pulse when hot.
+[part "D55" "Device:D" "BAS416 75V low leakage" D323 #["2" "B_NEG" "1" "WK_G"]]
+[part "Q58" "Transistor_FET:BSS138" "BSS138 (wakes the AFE when the pack is pulled)" SOT23 #["1" "WK_G" "2" "B_NEG" "3" "AFE_TS2_WAKE"]]
+
 ;; Amass AS150U (2+4) external pack receptacle is cable-mounted (pigtail). Its P+ / P- leads ring-lug
 ;; to J3 (P+) and J5.2 (P-); its four signal leads land on J6:
 ;;   1=CAN_H, 2=CAN_L, 3=S3 (first-break), 4=CAN ground, behind R136 / R137 (joined to P- inside the robot-side plug)
-;; New: 5=S3B (first-break, own contacts), 6 / 7=latch switch and its return. The AS150U has no contact left for S3B and no latch switch: with it, or on a bench, S3B is
-;; joined to S3 in the pack's wiring and 6 to 7. The mini's plug (UPRIGHT_TRIAL.md) has both.
+;; New: 5=S3B (first-break, own contacts), 6 / 7=latch switch and its return, 8=S3W (wake). The AS150U has no contact left for S3B and S3W and no latch switch: with it, or on a bench, S3B is
+;; joined to S3 in the pack's wiring, 6 to 7, and 8 stays open. The mini's plug (UPRIGHT_TRIAL.md) has both.
 [part "J3" "Connector_Generic:Conn_01x01" "M5 lug P+ (PACK_POS)" "hart_bms_hv:M5_Lug_1x01"
   #["1" "PACK_POS"]]
-[part "J6" "Connector_Generic:Conn_01x07" "pack plug signals CAN_H/CAN_L/S3/CAN_GND/S3B/latch/latch return" "Connector_JST:JST_GH_SM07B-GHS-TB_1x07-1MP_P1.25mm_Horizontal"
-  #["1" "CAN_H" "2" "CAN_L" "3" "S3_PIN" "4" "CAN_GND_PLUG" "5" "S3B_PIN" "6" "LSW_PIN" "7" "LSW_RTN"]]
+[part "J6" "Connector_Generic:Conn_01x08" "pack plug signals CAN_H/CAN_L/S3/CAN_GND/S3B/latch/latch return/S3W" "Connector_JST:JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal"
+  #["1" "CAN_H" "2" "CAN_L" "3" "S3_PIN" "4" "CAN_GND_PLUG" "5" "S3B_PIN" "6" "LSW_PIN" "7" "LSW_RTN" "8" "S3W_PIN"]]
 
 ;; ============================================================================
 ;; 7. BOARD OUTLINE (110 x 66 mm), STACKUP, POURS, AND PLACEMENT
@@ -828,7 +839,7 @@
   "CHG_PD" "CHG_G1" "CHG_G2" "CHG_G3" "CHG_G4" "DSG_DRV" "DSG_GB" "DSG_OFF" "DSG_PD" "DSG_G1" "DSG_G2" "DSG_G3" "DSG_G4" "DSG_SW"
   "DSG_SWB" "DSG_SWG" "DSG_SWPD" "GSN_D" "GSN_G" "LAT_N" "LAT_PB" "LAT_PD" "LAT_HOLD" "TRIP_N" "TRIP_C" "TRIP_PB" "TRIP_PBD" "TRIP_PD"
   "TRIP_HOLD" "TRIP_SWPD" "TRIP_RD" "SUP_N" "SUP_CPD" "SUP_S" "CSN_G" "CSN_D" "SNS_D" "SNS_G" "SNS_K" "SNS_PB" "LAT_G" "TRIP_H" "GSN_L" "SUP_G" "TRIP_RB" "TAP_7" "VC7" "SEC_V7"
-  "CAN_H" "CAN_L" "CAN_SPLIT" "CAN_GND" "CAN_GND_PLUG" "CAN_GND_MID" "+5V_ISO" "BUCK_F" "BUCK_D" "BUCK_VIN" "BUCK_EN" "BUCK_ENS" "BUCK_PB" "BUCK_PD" "BUCK_SW" "BUCK_BST" "BUCK_RA" "S3_PIN" "S3_Q" "S3B_PIN" "S3B_Q" "LSW_PIN" "LSW_Q" "LSW_RTN"]]
+  "CAN_H" "CAN_L" "CAN_SPLIT" "CAN_GND" "CAN_GND_PLUG" "CAN_GND_MID" "+5V_ISO" "BUCK_F" "BUCK_D" "BUCK_VIN" "BUCK_EN" "BUCK_ENS" "BUCK_PB" "BUCK_PD" "BUCK_SW" "BUCK_BST" "BUCK_RA" "S3_PIN" "S3_Q" "S3B_PIN" "S3B_Q" "LSW_PIN" "LSW_Q" "LSW_RTN" "S3W_PIN" "WK_M"]]
 ;; Pad to pad in mm, for these classes. `tools/hand_copper.rs --rules` turns it into a KiCad rule. The class value alone only asks for 0.3.
 [let bare-pads 0.5]
 [let bare-pads-classes #["PACK" "HV"]]
@@ -869,7 +880,7 @@
   "B_FUSED" "FET_MID" "PACK_POS" "B_NEG" "PACK_NEG"
   "+1V1" "+3V3" "AFE_REG1" "AFE_TS1" "AFE_TS3" "AFE_TS_C3" "AFE_TS_C4" "CAN_GND" "CAN_GND_PLUG" "CAN_GND_MID" "CAN_H" "CAN_L" "CAN_PG" "CAN_PGD" "CAN_PWR_EN" "CHG_G1" "CHG_G2"
   "CHG_G3" "CHG_G4" "DSG_G1" "DSG_G2" "DSG_G3" "DSG_G4" "LAT_B" "LAT_HOLD" "LAT_N" "LAT_PB" "MCU_RUN" "PDSG_G"
-  "QSPI_SS" "S3_DFETOFF" "S3_PIN" "S3_Q" "S3B_PIN" "S3B_Q" "S3B_L" "S3B_M" "LSW_PIN" "LSW_Q" "LSW_L" "LSW_M" "LSW_RTN" "UNP_G" "UNP_OUT" "LSW_OUT" "SWCLK" "SWDIO" "TAP_1" "TAP_10" "TAP_11" "TAP_12" "TAP_2" "TAP_3" "TAP_4" "TAP_5" "TAP_6"
+  "QSPI_SS" "S3_DFETOFF" "S3_PIN" "S3_Q" "S3B_PIN" "S3B_Q" "S3B_L" "S3B_M" "LSW_PIN" "LSW_Q" "LSW_L" "LSW_M" "LSW_RTN" "UNP_G" "UNP_OUT" "LSW_OUT" "S3W_PIN" "WK_M" "WK_G" "SWCLK" "SWDIO" "TAP_1" "TAP_10" "TAP_11" "TAP_12" "TAP_2" "TAP_3" "TAP_4" "TAP_5" "TAP_6"
   "TAP_7" "TAP_8" "TAP_9" "VREG_AVDD" "VREG_LX"
   "TRIP_VS" "TRIP_H" "TRIP_HOLD" "TRIP_PB" "TRIP_PBD" "TRIP_PD" "TRIP_N" "TRIP_C" "TRIP_SWPD" "TRIP_RB" "TRIP_RD" "GSN_G" "GSN_D"
   "AFE_DSG" "CHG_DRV" "CHG_GB" "CHG_OFF" "DSG_DRV" "DSG_GB" "DSG_OFF" "DSG_SW" "DSG_SWB" "DSG_SWG"

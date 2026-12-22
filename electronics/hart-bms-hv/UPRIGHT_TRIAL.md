@@ -10,10 +10,13 @@
   | | width × depth × height | walking, new / aged | |
   |---|---|---|---|
   | **three rows of four, short side across** | 74 × 122 × 122 mm | 23 / 12 min | about 136 mm deep with the board in front |
+  | **in between: three rows of four, not staggered** | 81 × 108 × 122 mm | 23 / 12 min | about 122 mm deep with the board. Any step up to 74 × 122 works too, 78 × 117 for example |
   | 12 P30B (18650) | 84 × 87 × 117 mm | about 11 / 3 min | |
   | lying, 3 layers of 4 | 122 × 122 × 74 mm | 23 / 12 min | too wide, no room for the board, gas paths all new |
   | two halves of six | 95 × 51 × 122 mm each | about 23 / 12 min | second plug in the main current, sense wires or a second board |
   | two layers | 95 × 51 × about 240 mm | 23 / 12 min | too high; the 200 further down is without barriers and separate gas paths |
+  - **Barriers and heat (by hand):** the same 5 mm everywhere, two cells in the middle and about the same outside wall in each. Not staggered, a cell has four neighbours at 5 mm instead of six. No test shows how much that helps.
+  - **Gas is the weak point of the narrow ones.** With 16 mm at each end the opening is 71 mm wide instead of 92 if the gas leaves to the front or back: 11 cm² instead of 15, so about 1.7 times the pressure (1.4 times at 81 mm). Either about 21 mm per end (19 at 81 mm), so 10 or 6 mm more height, or a way out along the long side, 19 cm² (17 at 81 mm).
 - **More room for the board:** about 89 × 91 mm instead of 80 × 74, so about a third more area for the 57 new parts (by hand, nothing placed).
 - **Everything about cells and leads below was worked out for the pack without barriers.** The lead points in particular have to be found again.
 - **A barrier makes it harder for one bad cell to set off the next, it doesn't rule it out.** The gas test stays.
@@ -26,8 +29,8 @@
 - This board's compartment stays at 14 mm. The leads from `J3` and `J5` go to the plug's board.
 
 **Pulling the pack under load: hardware switch-off drawn (2026-12-22), not simulated, not audited.** Circuit, times and faults: `PROTECTION_REVIEW.md`, "Pack pulled under load".
-- **Plug:** short signal contacts for `S3` and, separately, for `S3B`, two or three each. They open about 1.9 mm before the power (Amphenol, difference of the two minimum overlaps, so tolerances may take some of it): 0.95 ms at 2 m/s, 1.9 ms at 1 m/s, both assumed. The FETs need about 0.5 ms (by hand).
-- **Latch:** a switch in the pack, gold contacts, closed only when really latched, two wires to `J6`. **Its first movement opens the switch while the bolts still hold; at least 100 ms before the power contacts part** (the board needs 30 to 64 ms). rose has about 15 × 8 × 8 mm for it near the upper bolts.
+- **Plug:** short signal contacts for `S3` and, separately, for `S3B`, two or three each, and one for `S3W`, which wakes a sleeping pack when it's pulled. They open about 1.9 mm before the power (Amphenol, difference of the two minimum overlaps, so tolerances may take some of it): 0.95 ms at 2 m/s, 1.9 ms at 1 m/s, both assumed. The FETs need about 0.5 ms (by hand).
+- **Latch:** a switch in the pack, gold contacts, closed only when really latched, two wires to `J6`, open whenever the pack is out. **Its first movement opens the switch while the bolts still hold; at least 100 ms before the power contacts part** (the board needs 30 to 64 ms). rose has about 15 × 8 × 8 mm for it near the upper bolts.
 - **No play in the latch:** a switch open for more than 30 ms while walking drops the robot.
 - **The latch still opens only when the robot sits.** The rest is for when somebody gets past it. The pack can't warn a walking robot in time: a sit takes up to 16 s.
 
