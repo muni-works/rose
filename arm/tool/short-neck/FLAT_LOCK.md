@@ -6,11 +6,13 @@
 The picture is cut from the exported meshes (`flat_lock_picture.mjs`).
 
 ## Drawn in 3D and checked for clashes
-`flat_lock.mjs`, 31 cases on a 0.2 mm grid: standing still on robot and desk, latch pressed, leaning up to 15.3 degrees in five directions, turning out, lifting off, and whether latch and bolt really block. **No clashes, with one exception that's allowed:** if everything leans toward the latch in a hard fall, the latch's step presses on the bolt. The bolt bends and gets swapped afterwards.
+`flat_lock.mjs`, 39 cases on a 0.2 mm grid: standing still on robot and desk, latch pressed, leaning up to 15.3 degrees in five directions, head looking to both sides up to its stops, turning out, lifting off, and whether latch and bolt really block. **No clashes, with one exception that's allowed:** if everything leans toward the latch in a hard fall, the latch's step presses on the bolt. The bolt bends and gets swapped afterwards.
 - **It only shows overlaps, not how much air is left.** Anything smaller than the grid can be missed.
 - **Changed from the sketch:** the latch's tab is 11.2 mm wide instead of 12, its tongue starts at r 20 instead of 19 so that it clears switch A while turning, and the post of switch B stands at r 11.6.
-- **Not drawn:** threads, wires, coil winding, the springs' pockets, two springs under the latch, the edge against pulling off, the joint between motor and neck, end stops for turning, a slip clutch for turning.
-- **New from audit, 22 December:** turning needs end stops inside the neck that take what the hands give when the head goes on. Planned for about 20 Nm, at about 95 degrees to each side (rose needs 90). Without them the neck would only turn along instead of turning the head out of the lock. They would go beside the plug, in the ring 7 mm high and 8 mm wide. Not checked.
+- **Not drawn:** threads, wires, coil winding, the springs' pockets, two springs under the latch, the edge against pulling off, the joint between motor and neck, the nod joint, angle sensors, the turning stops' rubber.
+- **Turning stops,** at 95 degrees to each side (rose needs 90): a block hanging in the neck at the back, two noses on the hub. They have to take what the hands give when the head goes on, planned for about 20 Nm. By hand that's about 690 N on a nose, 216 MPa at its root, so plenty in 17-4PH. How the 1 mm sleeve carries it isn't calculated. They sit on the head's side of the clutch, so clutch and gears don't feel that.
+- **Slip clutch for turning,** above the turn motor: a disc on the motor's output between two linings, r 15.6 to 21, pressed by a wave spring. 0.45 Nm nominal, never over 0.63. **6.8 mm more height, its lid now ends 48.2 mm above the surface.** The nod axis is at 74 and the nod motor's case ends at 51 (skul), so by hand about 1.6 mm are left under a holder of 1 mm, and the neck doesn't get taller. The lining has to stay free of oil and grease.
+- **The head's cables** can't be coiled above the motor any more. Planned: flat strips in the ring under the stops, about 3.8 mm high, all round except at the plug, then up along the neck's wall. In the drawing that's only a kept space. How often the strips survive bending isn't known.
 
 ![Rough section: desk, robot, hard fall](flat_lock_section.png)
 
@@ -133,7 +135,21 @@ Cam wants it, audit's limits are in `DECISIONS.md` (#261), the common design in 
 - **Broken spring:** at every start the head nods slowly near both ends. The motor's torque averaged over up and down then differs by about 0.11 Nm between the ends. A worn clutch doesn't show there but in the slip test.
 - **Why turning needs a clutch:** nogn's power limit doesn't hold back what's in the motor's capacitors. Without a clutch a finger would get about 49 to 54 N.
 - **On the robot** the nod's weakest clutch slips when the body leans about 17 degrees or at a sideways jolt of 0.3 g.
-- **Not checked:** room for the springs beside bearing and wire loop (15 mm). Rough idea: the strips, each 8 x 0.5 x 95 mm, lie as a ring from r 14 to about r 18 around the bearing, so about 6 mm of width stay for the wire loop, room for the turning clutch above the motor. By hand a flat ring from r 15 to 21, lining on both sides, wave spring, about 6 to 7 mm more height, middle free for the cables. The end stops go on the head's side of it. skul has been asked whether the neck can take the height, every scatter.
+- **Not checked:** room for the springs beside bearing and wire loop (15 mm). Rough idea: the strips, each 8 x 0.5 x 95 mm, lie as a ring from r 14 to about r 18 around the bearing, so about 6 mm of width stay for the wire loop, the angle sensors' tolerances with real parts, every scatter.
+
+**Angle sensors, on the head's side of each clutch** (audit). None drawn.
+- **Nod:** TMAG5170 on a small board on the bearing holder, opposite the axle's end. Magnet 6 x 2.5 mm, magnetised across, in a sleeve that isn't magnetic. Gap 1.0 mm, may stray by 0.55 (nogn).
+- **Turning:** place kept for a ring on the lock's sleeve, r 24.3 to 25.9, 2 mm high. Sleeve, motor housing and ball bearing are steel right beside it, so nogn tests first whether a chip can read it. The ring takes about 0.6 mm from the cables' space.
+
+**Settings for the motors** (nerv, by hand, about 0.13 Nm of each is lost inside the motor)
+
+| | Turning | Nodding |
+|---|---|---|
+| Normal, at most | 0.45 Nm, 40 degrees/s | not set yet |
+| Slip test, on the way at 5 degrees/s | 0.35 Nm | 0.34 Nm |
+| Slip test, at the stop | 0.85 Nm | 0.70 Nm |
+| Angle at the stop may be off by | 3 degrees | 2 degrees |
+| Soft stop | 90 degrees to each side | not set yet |
 
 ## Hard stops of the nod (audit, through rose)
 For the chin 12 mm longer that Cam chose. Not drawn: the nod joint is open until it's clear how the head may turn and nod by motor next to people.
@@ -145,6 +161,12 @@ For the chin 12 mm longer that Cam chose. Not drawn: the nod joint is open until
   - So the stops get buffers as wear parts, and stops and axle are made for 80 Nm. The lock below is already calculated for 80, see "Strength in a hard fall": its two thin walls are still the weak spots.
   - The buffers start about 2 degrees earlier, so that the head stays within the angles above.
   - After a slip nothing moves by motor until the position is found again.
+
+## Wiring, conditions (nerv, audit)
+Not drawn.
+- Both motors are RS05. The nod's power never runs through the turn motor, so the turn motor can be unplugged alone.
+- The bus runs from nerv through the neck to nogn's board, both motors on branches as short as possible. Both terminations are there already, the wiring adds none. Measure on the real motor whether it has one inside.
+- **Until clutch and end stops for turning are fitted and tested, the turn motor stays unplugged whenever port 6 has power.** Best not to fit its cable at all.
 
 ## Not solved
 - Whether switches, bolt with coil and the edge against pulling off fit, with real parts.

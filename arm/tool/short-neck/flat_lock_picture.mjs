@@ -8,10 +8,10 @@ import { createRequire } from 'node:module'
 const { VCAD, SHARP } = process.env, here = dirname(fileURLToPath(import.meta.url)), dir = mkdtempSync(join(tmpdir(), 'flatpic-'))
 if (!VCAD || !SHARP) throw Error('set VCAD and SHARP')
 const src = readFileSync(join(here, 'flat_lock.loon'), 'utf8').split('[root ')[0]
-const inner = { neck: '#c9ced6', hub: '#3f74b8', motor: '#5a5d63', plug: '#3a9a62', bearing: '#8fa3b8', 'slide-ring': '#8a4aa8', 'head-board': '#3a9a62', 'switch-a': '#222', 'switch-b': '#222', 'torso-half': '#d9a72e', 'torso-board': '#2d7a4b', springs: '#111', latch: '#ee7a11' }
+const inner = { cables: '#9fd8b4', neck: '#c9ced6', driver: '#c33', linings: '#ee7a11', 'press-ring': '#8a4aa8', hub: '#3f74b8', motor: '#5a5d63', plug: '#3a9a62', bearing: '#8fa3b8', 'slide-ring': '#8a4aa8', 'head-board': '#3a9a62', 'switch-a': '#222', 'switch-b': '#222', 'torso-half': '#d9a72e', 'torso-board': '#2d7a4b', springs: '#111', latch: '#ee7a11' }
 const robot = { plate: '#9a9ea6', 'lip-ring': '#7d8894', screws: '#444', skin: '#e4e1da', crush: '#c33', bolt: '#c33', coil: '#855' }, desk = { 'desk-disc': '#e4e1da', bolt: '#c33', coil: '#855' }
 // direction of the cut seen from the side: 0 left to right, 315 through the latch
-const views = [['On the robot, side to side', robot, 0, 0], ['On the desk, side to side', desk, 1, 0], ['On the robot, through the latch (right)', robot, 0, 315], ['On the desk, through the latch (right)', desk, 1, 315]]
+const views = [['On the robot, side to side', robot, 0, 0], ['On the desk, back (left) to front (right)', desk, 1, 90], ['On the robot, through the latch (right)', robot, 0, 315], ['On the desk, through the latch (right)', desk, 1, 315]]
 const run = (c, a) => new Promise((res, rej) => execFile(c, a, { maxBuffer: 1e8 }, (e, o, err) => e ? rej(Error((err || e.message).slice(-600))) : res(o)))
 const jobs = new Map(); for (const [, out, d] of views) for (const p of [...Object.keys(out), ...Object.keys(inner)]) jobs.set(p + d, [p, d])
 const mesh = {}, todo = [...jobs]
@@ -23,7 +23,7 @@ const cut = (b, deg) => { const a = (deg + 1e-4) * Math.PI / 180, c = Math.cos(a
     for (let k = 0; k < 3; k++) { const p = v[k], r = v[(k + 1) % 3]; if (p[2] > 0 !== r[2] > 0) { const t = p[2] / (p[2] - r[2]); q.push([p[0] + t * (r[0] - p[0]), p[1] + t * (r[1] - p[1])]) } }
     if (q.length === 2) segs.push(q) } return segs }
 // filled row by row between the crossings, so the pieces need no joining
-const S = 7, step = 1 / S, W = 128, top = 44, H = 92, fill = (segs, colour, X, Y) => { let r = ''
+const S = 7, step = 1 / S, W = 128, top = 50, H = 98, fill = (segs, colour, X, Y) => { let r = ''
   for (let z = -46 + step / 2; z < top; z += step) { const xs = segs.filter(([p, q]) => p[1] > z !== q[1] > z).map(([p, q]) => p[0] + (z - p[1]) / (q[1] - p[1]) * (q[0] - p[0])).sort((a, b) => a - b)
     if (xs.length % 2) { odd++; continue }
     for (let i = 0; i < xs.length; i += 2) { const l = Math.max(xs[i], -W / 2), e = Math.min(xs[i + 1], W / 2); if (e > l) r += `M${(X + (l + W / 2) * S).toFixed(1)} ${(Y + (top - z - step / 2) * S).toFixed(1)}h${((e - l) * S).toFixed(1)}v1.05h-${((e - l) * S).toFixed(1)}z` } }
