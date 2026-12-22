@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "panel_power")(type "KiCad")(uri "${KIPRJMOD}/lib/panel_power.kicad_sym")(options "")(descr "TPS2490, TPS259472L"))
+)

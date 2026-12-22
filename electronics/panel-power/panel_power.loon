@@ -1,0 +1,159 @@
+;; panel power, protection board: 48 V in, module (Traco TMDC 06-4811) in its own tray, 5 V to the front panel.
+;; Plan, sums and open points: PLAN.md. SCHEMATIC ONLY: no layout before rose has fixed the place, nothing ordered.
+;; "OPEN" in a value = type, value or land not confirmed. Build: ./build.sh
+;;
+;; F4 (fuse), the diode against a reversed pack and R339 (4.7 ohm) sit on nerv at VIN_F, ahead of J1.
+;; Net names: +48V_IN (J1) -> +48V_P (behind Q4) -> +48V_S (behind the shunt) -> +48V_M (module in)
+;;            +5V_RAW (module out, crowbar) -> +5V_MID (between the two 5 V chips) -> +5V_PANEL (J4)
+;; GND48 and GND5 are two grounds. They meet only through R14 and C10. Neither may touch the tray.
+
+[let R0402 "Resistor_SMD:R_0402_1005Metric"]
+[let R0603 "Resistor_SMD:R_0603_1608Metric"]
+[let R1206 "Resistor_SMD:R_1206_3216Metric"]
+[let C0402 "Capacitor_SMD:C_0402_1005Metric"]
+[let C0603 "Capacitor_SMD:C_0603_1608Metric"]
+[let C0805 "Capacitor_SMD:C_0805_2012Metric"]
+[let C1206 "Capacitor_SMD:C_1206_3216Metric"]
+[let C1210 "Capacitor_SMD:C_1210_3225Metric"]
+[let SOD123 "Diode_SMD:D_SOD-123"]
+[let DPAK "Package_TO_SOT_SMD:TO-252-2"]
+[let WIRES "Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm_Relief"]
+
+;; a part and its connections; pins is flat: #["pin" "net" "pin" "net" ...]
+[let part [fn [ref lib val fp pins]
+  #[[EcadSymbol ref lib val fp 0.0 0.0 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+[let r [fn [ref val fp a b] [part ref "Device:R" val fp #["1" a "2" b]]]]
+[let c [fn [ref val fp a b] [part ref "Device:C" val fp #["1" a "2" b]]]]
+[let zener [fn [ref val k a] [part ref "Device:D_Zener" val SOD123 #["1" k "2" a]]]]
+[let flag [fn [ref net] [part ref "power:PWR_FLAG" "PWR_FLAG" "" #["1" net]]]]
+
+
+;; ==== 48 V in ====
+[part "J1" "Connector_Generic:Conn_01x02" "Molex Nano-Fit 105313-xx02 (48 V from nerv) OPEN" "Connector_Molex:Molex_Nano-Fit_105313-xx02_1x02_P2.50mm_Horizontal"
+  #["1" "+48V_IN" "2" "GND48"]]
+[flag "PF1" "+48V_IN"]
+[flag "PF2" "GND48"]
+
+
+;; ==== switch-off by heat: everything on this board and in the module's tray hangs behind Q4 ====
+;; PROPOSED: yes from the coordinator; audit said yes to the idea at 5701f796, not to this circuit yet (2026-12-22).
+;; TF1 and TF2 sit in this tray, TF3 and TF4 in the module's tray. The four in series short Q5's base to its emitter. Any of them opens
+;; at 89 to 95 C, or a wire breaks, or a wire touches ground: Q5 turns on and shorts Q4's gate to its source, Q4 off for good.
+;; So an open thermal fuse only sees about 0.6 V, not 58 V (rated 50 V DC). It needs at least 0.1 Mohm once open, at the lowest battery.
+;; Q4 gate to source: 6.0 V at 25.8 V, 13.3 at 57.3, held at 15 V in a surge (20 allowed).
+;; Hidden: Q4 shorted; Q5, R18 or R19 open. Service check in ../SERVICE_CHECKS.md finds them.
+;; D1 open is hidden too and the check does not find it. It only matters in the 95 V surge.
+[part "Q4" "Transistor_FET:Q_PMOS_GDS" "DMP10H400SK3 -100V (switch-off by heat) OPEN" DPAK #["1" "TS_G" "2" "+48V_P" "3" "+48V_IN"]]
+[r "R7" "100k 1% (Q4 gate to source)" R0603 "TS_G" "+48V_IN"]
+[r "R16" "330k 1% (Q4 gate to ground)" R1206 "TS_G" "GND48"]
+[zener "D1" "15V 5% SOD-123 (Q4 gate to source) OPEN" "+48V_IN" "TS_G"]
+[part "Q5" "Transistor_BJT:Q_PNP_BEC" "BC857C (turns Q4 off) OPEN" "Package_TO_SOT_SMD:SOT-23" #["1" "TS_B" "2" "+48V_IN" "3" "TS_G"]]
+;; R17 and R19 limit the current when a wire of the string touches ground: 0.34 W each at 58 V.
+[r "R17" "10k 1206 0.5W (string from the bus)" R1206 "+48V_IN" "TF_1"]
+[part "TF1" "Device:Fuse" "SCHOTT SM092A (thermal, this tray, 1 of 2) OPEN" WIRES #["1" "TF_1" "2" "TF_2"]]
+[part "TF2" "Device:Fuse" "SCHOTT SM092A (thermal, this tray, 2 of 2) OPEN" WIRES #["1" "TF_2" "2" "TF_3"]]
+;; Wires soldered here; the plug sits at the far end, in the module's tray, so pulling it also finds two wires touching each other.
+[part "J5" "Connector_Generic:Conn_01x02" "wires to TF3 and TF4 in series, 2 x SCHOTT SM092A in the module's tray OPEN" WIRES #["1" "TF_3" "2" "TF_4"]]
+[r "R18" "3.3M 1% (turns Q5 on)" R1206 "TF_4" "GND48"]
+[r "R19" "10k 1206 0.5W (Q5 base)" R1206 "TF_4" "TS_B"]
+
+
+;; ==== clamp, for short surges only ====
+;; Version C (coordinator, audit, nerv 2026-12-22): the tap sits on nerv's VIN_F, the pack's side of its ideal diode. At most 58.1 V for good,
+;; 95 V for 20 us. The lasting 94 V of a dead brake board don't get here. The diode against a reversed pack sits beside F4 on nerv.
+[part "D3" "Device:D_TVS" "SMCJ58A (cathode on pad 1)" "Diode_SMD:D_SMC" #["1" "+48V_P" "2" "GND48"]]
+
+
+;; ==== 48 V limiter: off and latched above 0.165 to 0.206 A ====
+;; 45 to 55 mV over 0.27 ohm. Latch opens only when the supply falls below about 8 V, because EN hangs on VREF.
+[part "U1" "panel_power:TPS2490" "TPS2490DGSR" "Package_SO:VSSOP-10_3x3mm_P0.5mm"
+  #["1" "LIM_EN" "2" "LIM_VREF" "3" "LIM_PROG" "4" "LIM_TMR" "5" "GND48" "7" "+48V_M" "8" "LIM_GATE" "9" "+48V_S" "10" "+48V_P"]]
+[c "C1" "100n 100V X7R (U1 supply, right at R2)" C0603 "+48V_P" "GND48"]
+;; Sense lines short, straight from the pads of R2.
+[r "R2" "0.27 1% 0.25W (current limit)" R1206 "+48V_P" "+48V_S"]
+;; Start delay 1.0 to 2.6 s: 1.35 V reached from 4 V. An answer within 0.6 s of nerv's processor start (about 0.3 s after the 48 V) means Q2 is shorted.
+;; Bench: does VREF run while EN is low? TI only says it is up once the supply is.
+[r "R3" "470k 1% (start delay)" R0402 "LIM_VREF" "LIM_EN"]
+[c "C2" "10u 16V X7R (start delay)" C1206 "LIM_EN" "GND48"]
+;; Power limit of Q2: 10 x 0.185 A x 0.82 V = about 1.5 W. PROVISIONAL: multisim has to run the module's start against it.
+[r "R4" "39k 1% (power limit)" R0402 "LIM_VREF" "LIM_PROG"]
+[r "R5" "10k 1% (power limit)" R0402 "LIM_PROG" "GND48"]
+;; 4 V at 15 to 34 uA: 11 to 27 ms in the limit, then off for good. PROVISIONAL, same run.
+[c "C3" "100n 16V X7R (time in the limit)" C0402 "LIM_TMR" "GND48"]
+[part "Q2" "Transistor_FET:Q_NMOS_GDS" "FQD12N20L 200V (limiter)" DPAK #["1" "Q2_G" "2" "+48V_S" "3" "+48V_M"]]
+[r "R6" "10 (Q2 gate)" R0402 "LIM_GATE" "Q2_G"]
+;; D4: gate at most 8 V above the source (audit).
+;; In the 95 V, 20 us surge U1's gate pin sees up to 88 of its 100 V, by hand. multisim runs that case before any layout.
+[zener "D4" "7.5V SOD-123 (Q2 gate to source) OPEN" "Q2_G" "+48V_M"]
+
+
+;; ==== module, in its own tray, on wires ====
+[c "C4" "2.2u 100V X7S (module input)" C1210 "+48V_M" "GND48"]
+;; Two, so one open one still leaves the other.
+[r "R8" "220k (bleed)" R1206 "+48V_M" "GND48"]
+[r "R9" "220k (bleed)" R1206 "+48V_M" "GND48"]
+[part "J2" "Connector_Generic:Conn_01x02" "wires to the module's input, + and -" WIRES #["1" "+48V_M" "2" "GND48"]]
+[part "J3" "Connector_Generic:Conn_01x02" "wires from the module's 5 V, + and -" WIRES #["1" "+5V_RAW" "2" "GND5"]]
+[flag "PF3" "+5V_RAW"]
+[flag "PF4" "GND5"]
+;; behind Q4, which KiCad does not count as a supply
+[flag "PF5" "+48V_P"]
+;; The only path between the two sides.
+[r "R14" "1M (between the grounds)" R1206 "GND48" "GND5"]
+[c "C10" "1n 1kV X7R (between the grounds)" C1206 "GND48" "GND5"]
+
+
+;; ==== crowbar: shorts the module's output at about 9.5 to 11.5 V, must be between 8 and 20 V ====
+[part "Q3" "Device:Q_SCR_KAG" "TS420-600B (crowbar)" DPAK #["1" "GND5" "2" "+5V_RAW" "3" "CB_G"]]
+[zener "D5" "10V 5% SOD-123 (crowbar) OPEN" "+5V_RAW" "CB_G"]
+[r "R10" "1k (crowbar gate)" R0402 "CB_G" "GND5"]
+[c "C5" "10n 50V X7R (crowbar gate)" C0402 "CB_G" "GND5"]
+
+
+;; ==== two 5 V chips in series: each cuts off above 5.49 to 5.70 V by itself, 0.51 to 0.69 A, off after overheating ====
+;; nerv cannot end a 5 V that is too high (2026-12-22), so this board has to. Was TPS259472L, which held at up to 6.2 V for good.
+;; 3334 / 5.6k = 0.60 A. ITIMER open = no delay. AUXOFF and FLT not used, left open.
+;; EN takes 6.5 V at most and the input may see 23 V: 470k, TI asks for 350k or more.
+;; OVLO: 1.183 to 1.223 V times 4.65. The module gives at most 5.31 V hot, about 5.43 V for under 1 ms when one blower goes off.
+;; At 23 V the pin sees 5.0 V, 6.2 V when held off (6.5 allowed). 10n at OVLO: a spike of a few us does not cut off, a step to 7 V does within about 30 us.
+;; DVDT 10n: 0.2 V/ms, 25 ms, so about 20 mA into the panel's 99 uF.
+[part "U2" "panel_power:TPS259470L" "TPS259470LRPWR (5 V, first)" "panel_power:Texas_RPW0010A_VQFN-HR-10"
+  #["1" "U2_EN" "2" "U2_OV" "5" "+5V_RAW" "6" "+5V_MID" "7" "U2_SR" "8" "GND5" "9" "U2_ILM"]]
+[c "C6" "1u 50V X7R (U2 input)" C0805 "+5V_RAW" "GND5"]
+[c "C7" "1u 50V X7R (between U2 and U3)" C0805 "+5V_MID" "GND5"]
+[r "R11" "470k (U2 on)" R0402 "+5V_RAW" "U2_EN"]
+[r "R12" "5.6k 1% (U2 limit)" R0402 "U2_ILM" "GND5"]
+[c "C8" "10n 50V X7R (U2 slew)" C0402 "U2_SR" "GND5"]
+[r "R20" "36.5k 0.1% (U2 cut-off)" R0402 "+5V_RAW" "U2_OV"]
+[r "R21" "10k 0.1% (U2 cut-off)" R0402 "U2_OV" "GND5"]
+[c "C11" "10n 50V X7R (U2 cut-off)" C0402 "U2_OV" "GND5"]
+[part "U3" "panel_power:TPS259470L" "TPS259470LRPWR (5 V, second)" "panel_power:Texas_RPW0010A_VQFN-HR-10"
+  #["1" "U3_EN" "2" "U3_OV" "5" "+5V_MID" "6" "+5V_PANEL" "7" "U3_SR" "8" "GND5" "9" "U3_ILM"]]
+[r "R13" "470k (U3 on)" R0402 "+5V_MID" "U3_EN"]
+[r "R15" "5.6k 1% (U3 limit)" R0402 "U3_ILM" "GND5"]
+[c "C9" "10n 50V X7R (U3 slew)" C0402 "U3_SR" "GND5"]
+;; Own divider from its own input: no part is shared with U2's cut-off.
+[r "R22" "36.5k 0.1% (U3 cut-off)" R0402 "+5V_MID" "U3_OV"]
+[r "R23" "10k 0.1% (U3 cut-off)" R0402 "U3_OV" "GND5"]
+[c "C12" "10n 50V X7R (U3 cut-off)" C0402 "U3_OV" "GND5"]
+;; The chips themselves switch on again below about 5.0 to 5.2 V. Q6 makes it last: module on but no 5 V at the panel for 0.27 to 0.86 s
+;; (whichever chip cut off, or a short in the panel) turns Q6 on, and it holds U2 off until the module is below about 4.2 V, so until the pack was off.
+;; A normal start leaves the panel dark for under 0.1 s. The pack has to stay off about 10 s, or C13 is not empty.
+;; Hidden: Q6, R24 or R25 open, C13 shorted. Then it still cuts off, but comes back if the module does.
+[part "Q6" "Transistor_BJT:Q_PNP_BEC" "BC857C (keeps the 5 V off) OPEN" "Package_TO_SOT_SMD:SOT-23" #["1" "LK_B" "2" "+5V_RAW" "3" "LK_C"]]
+[r "R24" "1M 1% (stay-off delay)" R0402 "LK_B" "+5V_PANEL"]
+[c "C13" "4.7u 25V X7R (stay-off delay)" C1206 "+5V_RAW" "LK_B"]
+[r "R25" "107k 1% (stay off)" R0402 "LK_C" "U2_OV"]
+
+;; Test of both cut-offs and of Q6, steps in ../SERVICE_CHECKS.md: a lead with two buttons here, 5 V side only. A button puts 150k beside R20 or R22,
+;; so that chip has to cut off at the module's normal 5 V. With R20 or R22 open, or R21 or R23 shorted, it does not.
+[part "J6" "Connector_Generic:Conn_01x03" "test lead: 5 V, button 1, button 2 OPEN" "" #["1" "+5V_RAW" "2" "TST_1" "3" "TST_2"]]
+[r "R26" "150k 1% (test of U2's cut-off)" R0402 "TST_1" "U2_OV"]
+[r "R27" "150k 1% (test of U3's cut-off)" R0402 "TST_2" "U3_OV"]
+
+
+;; ==== to the panel ====
+;; Four contacts, so it can't be mistaken for J1. Pinout OPEN until the panel is drawn.
+[part "J4" "Connector_Generic:Conn_01x04" "Molex Nano-Fit 105313-xx04 (5 V to the panel) OPEN" "Connector_Molex:Molex_Nano-Fit_105313-xx04_1x04_P2.50mm_Horizontal"
+  #["1" "+5V_PANEL" "2" "+5V_PANEL" "3" "GND5" "4" "GND5"]]

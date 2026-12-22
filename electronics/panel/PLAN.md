@@ -1,6 +1,8 @@
 # Panel board: plan
 
-**Nothing is drawn, bought or measured. Do not order.** A small board on the robot's upper back with the power button, light and sounder. It also runs the two chest blowers. Drawing starts when Cam has picked the chest and nerv has drawn the panel's own converter.
+**Before each session with a robot:** [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md).
+
+**The schematic is drawn (2026-12-22): [`panel.loon`](panel.loon), with the gas block. No layout, no outline, nothing bought or measured. Do not order.** audit and nerv still have to check the pins. A small board on the robot's upper back with the power button, light and sounder. It also runs the two chest blowers. The layout waits for the chest and for rose's places.
 
 The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](../stop-cable/PLAN.md).
 
@@ -13,10 +15,10 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 ## Plug to nerv (J5, JST SM08B-GHS-TB, nerv's commit 99c75334)
 | Pin | Signal | Used here |
 |---|---|---|
-| 1 | +5V, limited by nerv to about 0.4 A | yes |
+| 1 | +5V, limited by nerv to about 0.4 A | **no, left open.** The 5 V come from the panel supply over `J1`; the two are never joined |
 | 2, 5 | GND | yes |
 | 3, 4 | SDA, SCL, nerv's pull-ups | yes, no pull-ups here |
-| 6 | ARM_STAT | no |
+| 6 | ARM_STAT on today's nerv; **gas on the next nerv board** (on paper) | **today no, leave it open:** it's low while stopped, and the gas latch would read every stop as gas. Later yes, see "Gas" |
 | 7 | PANEL_INT | no. Next to the button wire, so its pulses could look like presses |
 | 8 | BTN_PWR | yes |
 
@@ -25,14 +27,16 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 |---|---|---|
 | Power button | pulls nerv's wire down through 1k and a diode | **C&K KSC2 with gold contacts (code LFG),** soldered to the board, see below |
 | Button cross-check | the output chip senses the contact itself, so a shorted cable wire can't imitate a press. **220k in series ahead of the chip's input,** so a chip without supply can't pull the button's wire down | diode, 220k pull-up to the panel's 3.3 V, 220k in series, one input |
-| Light, sounder | set by nerv through an output chip, address 0x20 | TCA6408A; PUI SMI-1027 |
+| Light, sounder | set by nerv through an output chip, address 0x20 | **TCA6416A,** 16 ports (was TCA6408A with 8), see "Output chip"; PUI SMI-1027 |
 | No contact with nerv | a timer resets the output chip after about 1 s, and an oscillator flashes red | SN74LVC1G123, SN74LVC1G132 (planned) |
 | Fan | fan chip, address 0x2F; full speed after 4 s without messages, once nerv has turned that on | EMC2302-2 |
 | Fan supply | own current limit per blower, on by itself. nerv can switch each one off through a spare output and a small transistor. The second starts about 1 s after the first | 2 x TPS2553 with 154k: 150 to 204 mA |
 | Fan control wires | a small transistor per wire, gate on 3.3 V, chip on its source. **It must not invert:** the fan chip's steady high after 4 s has to reach the blower as high, or it would stop. Without 3.3 V the wire is open, and a pull-up to 5 V keeps it high (the blower takes 2.7 to 5.5 V as high). 1k in series in control and speed wires | open |
 | 3.3 V supply for the chips | a small regulator from the 5 V. nerv's bus runs at 3.3 V, and a chip on 5 V needs at least 3.5 V to read a high | **TPS70933** behind a 68 ohm resistor, see below |
-| Two temperature sensors on 2-wire leads | measuring chip, address 0x48. A third input measures the sensors' supply, so its error cancels | TLA2024; **Vishay NTCLE413E2103F102L,** 10k, 1 % in resistance and curve, 1 m lead; 10k 0.1 % pull-ups |
+| Two temperature sensors on 2-wire leads | measuring chip, address 0x48. A third input measures the sensors' supply, so its error cancels. The fourth reads the gas wire, with nerv's next board | TLA2024; **Vishay NTCLE413E2103F102L,** 10k, 1 % in resistance and curve, 1 m lead; 10k 0.1 % pull-ups |
 | Second light at the front | plug | open |
+
+**Changed 2026-12-22 (coordinator):** the 5 V no longer come from nerv but from a finished module in its own metal tray, over their own cable. Cut-off and limiter sit in that tray too, not on this board. See `../panel-power/PLAN.md`. Where the text below speaks of nerv's converter or its limit, that plan counts.
 
 **Current from nerv's 5 V, calculated.**
 
@@ -107,6 +111,14 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
   - The sheet doesn't say what its control output does without supply. To be measured with a real fan.
 - **What the blower's sheet doesn't say,** to be measured on a real one: highest running, start and blocked current, what it does with the control wire open and shorted to ground, and whether it restarts after its supply was off and on. This version doesn't restart by itself after a block.
 
+## Output chip: 16 ports instead of 8
+**Changed 2026-12-22, while the board is still on paper: TI TCA6416A instead of TCA6408A** ([sheet SCPS194F](https://www.ti.com/lit/ds/symlink/tca6416a.pdf)). With the gas latch the small one is full.
+
+- **What a full chip would have cost:** no way to read the gas latch back, no own signals for a second light at the front, no fault wires from the two fan limiters, and a new board for anything found later.
+- **First use of a free port: read the gas latch back.** nerv then sees at once whether it was set, and at every start whether it's stuck. A dead latch still only shows in the service check. How the latch's 5 V reaches the 3.3 V chip is open; two resistors more at most.
+- **The price:** 24 pins instead of 16, a body of 7.8 x 4.4 mm. No additional part. It has the same kind of reset input, address 0x20 and two supply pins. All ports start as inputs, so nothing switches on by itself.
+- nerv's firmware has to write two bytes instead of one; none of it exists yet.
+
 ## Light and sounder
 | State | Light | Sound |
 |---|---|---|
@@ -120,6 +132,7 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 | Button held while running, under 3 s | yellow, steady | one beep per second |
 | Held for 3 s: sitting down | yellow, blinking, as for "Sitting soon" | one longer beep, then slow beeps |
 | Sitting soon | yellow, blinking | slow beeps |
+| **Pack switches off within a minute** (the pack announces it), until the last 20 s | red, slow blink | four quick beeps every 3 s (agreed with nerv) |
 | Last 20 s before power is cut | red, fast blink | fast beeps |
 | Fault, or arming refused | red, **one long blink, then 1 to 7 short ones,** pause. The count gives the reason | three beeps |
 | No contact with nerv | red, one short flash every 2 s | none |
@@ -186,6 +199,8 @@ Decided: these seven codes and no display (code 7: coordinator and nerv, 2026-12
 
 Every state has its own pattern, so nobody has to tell colours apart. Brightness and look go to Cam as a picture.
 
+**On the label too, for the first robot:** "ROOM UP TO 30 °C. IN A WARM ROOM IT MAY SIT DOWN FOR NOTHING."
+
 **Next to the button:** "PRESSING THIS WHILE THE ROBOT RUNS CAN STOP IT AT ONCE. IT DROPS." This text stays until nerv's bench test 30 has passed. audit has signed the circuit on paper.
 
 ## When this board's 5 V is missing
@@ -198,7 +213,7 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | Stop button | **works as before.** Its contacts have their own plug J4 and run on nerv's main 5 V |
 | Power button | its wire hangs on nerv's 3.3 V, so holding it for 3 s still sits down and switches off. **Arming is refused,** because nerv can't check the contact |
 
-- **While running:** nerv counts it as "panel lost" after 2 s. Arms down, no new movements, controlled sit 10 s later. This board can't warn, so **the warning has to come from the head.** Its speaker isn't built yet: until then the only sign is the dark light and the robot sitting down. So a person watches it, under the overhead support.
+- **While running:** nerv counts it as "panel lost" after 2 s at most. Arms down, no new movements, and **the controlled sit starts right then, not 10 s later,** because the blowers are gone too (coordinator, 2026-12-22). Bench condition: cut the 5 V while walking under the support. This board can't warn, so **the warning has to come from the head.** Its speaker isn't built yet: until then the only sign is the dark light and the robot sitting down. So a person watches it, under the overhead support.
 - **If the 5 V comes back:** the board starts with lights and sounder off, and the red flash runs until nerv has written all settings again. A sit that has started is finished anyway (nerv takes that into its firmware notes).
 - **At start:** no light at all means "Is the battery on? Then switch off, don't use the robot", printed on the label.
 - **Too low, not gone:** the 3.3 V reading below 3.0 V or a slow blower reports it.
@@ -234,22 +249,173 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 | Temperature sensor open or shorted | impossible reading, treated as hot |
 | Sounder or one colour dead | not noticed by nerv. All lights and a beep at every start, and the person checks |
 
-**Sensor 1** hangs in the air stream just past the neck plate, close to the tilt motor. It touches no metal and stays at least 10 mm from the rails. It must be within 1 C. Calculated at 48 C: at most 0.84 C from the parts. Self-heating adds about 0.15 C at 3.3 V (assumed 1.5 mW/K), always toward too warm, the safe side. Sensor 2 at 70 C: at most 1.3 C.
+**Sensor 1** hangs in the air stream just past the neck plate, close to the tilt motor. It touches no metal and stays at least 10 mm from the rails. It must be within 1 C. Calculated at 48 C: at most 0.84 C from the parts. Self-heating adds about 0.15 C at 3.3 V (assumed 1.5 mW/K), always toward too warm, the safe side. Sensor 2 at 70 C: at most 1.3 C, less at its 60 C.
+
+## What nerv reads and writes
+**From `panel.loon`, for nerv's firmware.** Bus addresses: output chip 0x20, fan chip 0x2F, measuring chip 0x48.
+
+| Port | Meaning | Port | Meaning |
+|---|---|---|---|
+| P00 | button contact, low = pressed | P10 | gas latch, high = set |
+| P01, P02, P03 | red, green, blue, high = on | P11 | blower A's limiter, low = fault |
+| P04 | sounder, high = on | P12 | blower B's limiter, low = fault |
+| P05 | blower A, high = **off** | P13, P14 | which board, see below |
+| P06 | blower B, high = **off** | P15, P16, P17 | free, make them outputs at low |
+| P07 | set the gas latch, high = gas | | |
+
+**Which board** (nerv asked that a missing strap reads as neither):
+
+| P13 | P14 | |
+|---|---|---|
+| low | high | gas block fitted |
+| high | low | no gas block |
+| high | high | **neither: no arming** (resistor missing or broken) |
+| low | low | **neither: no arming** |
+
+**Measuring chip:** input 0 sensor 1, input 1 sensor 2, input 2 the 3.3 V, input 3 depends on the board:
+
+| Input 3 | With gas block (half the gas wire) | Without (half the 5 V) |
+|---|---|---|
+| healthy | 0.7 to 0.9 V | 2.3 to 2.7 V |
+| **5 V too high,** for 1 s | above 0.92 and below 2.0 V | above 2.78 V |
+| gas | 0 to 0.1 V | never |
+| broken | 2.0 V and more: wire open, no arming | below 2.25 V: 5 V too low |
+
+Without the gas block one resistor (`R42`) does that. It lets nerv see the first robot's 5 V drift before the supply cuts off.
+
+**After "no contact" the output chip is reset:** all ports are inputs again, light and sounder off, blowers on. nerv has to write everything anew. The timer runs on every falling edge of the clock wire, also when nerv talks to someone else on that bus.
+
+## Where the grounds meet
+**This is the only place for it.** The panel's supply is isolated: battery ground `GND48` on one side, the panel's ground `GND5` on the other.
+
+- **In the robot they're joined once: on nerv, through pins 2 and 5 of the panel cable `J5`.** The signals between nerv and the panel need that.
+- **On the supply board they aren't joined,** only by `R14` (1 Mohm) and `C10` (1 nF). The rule there means that board and both trays, not the whole robot.
+- **Why no second joint:** the panel's current then has only one way back, to its own supply. With a second one, part of it would flow through nerv and the signal wires' ground.
+- **So the 5 V side isn't separated from the battery for anyone who touches it.** Don't count on the module's isolation for that.
+- Both ground pins of `J5` open: nerv can't read the panel, "panel lost", the robot sits.
+
+## Gas: the blowers stop and stay off
+**Decided by the coordinator, 2026-12-22. Drawn, never built.**
+
+**Gas goes before "no contact means full speed".** Blowing during a cell event drives hot gas through the chest and out at a person's height, which is what the whole gas design is there to prevent. Overheating from stopped blowers is slow and the thermal cuts catch it. Gas is fast and nothing else catches it.
+
+- **It latches.** The blowers don't come back because nerv went quiet or the signal cleared. Only a person switching the pack off and on restarts them.
+- **The session is over:** the robot sits and powers down. It doesn't carry on with the blowers off.
+- **Only for a robot with a cell in the head.** Without one these parts stay off the board and the blowers work as before. **This is no reason to fit a cell.**
+- **Price of a false signal: a stopped robot and a service call.** A seat wire chafed to ground is enough for that. Accepted.
+
+**Why the existing switch-off isn't enough:** if nerv falls silent for about 1 s, the output chip resets and both blowers get their supply back. The latch doesn't hang on that chip or its reset.
+
+**Two ways set it:** nerv's program through the output chip, and **nerv's own gas latch directly over wire 6 of the cable, without any program.** The second works with nerv hung or silent. The coordinator calls it the right fix.
+
+**It needs nerv's next board.** On today's nerv wire 6 carries something else and stays unconnected here. **So: no cell in a head on a robot with today's nerv** (decided by the coordinator, 2026-12-22).
+
+**Circuit, 20 small parts. Audit has passed it on paper (`f5b9a7c1`). Drawn in `panel.loon`; the pins still have to be checked.** All of it runs on the panel's 5 V, so it works with the 3.3 V gone:
+
+| Part | Count |
+|---|---:|
+| Flip-flop SN74LVC1G74 and its capacitor. `D` to 5 V, `CLK` to ground: they may not float, and a stray clock edge then sets "gas" | 2 |
+| Reset chip TLV809K33 and its capacitor: "no gas" at power-up | 2 |
+| Double transistor at the set input: one half for nerv's program, one for the wire | 1 |
+| Gate of the program's half: series resistor, capacitor against short pulses, the resistor to ground (chip reset or dead = not set) is always fitted | 2 |
+| Pull-up at the set input, 4.7k at most | 1 |
+| Double transistor: pulls the enable of both fan limiters down, beside nerv's own two | 1 |
+| Wire 6: 20k pull-up to 5 V, filter 120k and 0.47 uF, comparator TLV1701 with its capacitor, two resistors for its limit, pull-up at its output | 8 |
+| To the measuring chip, to the output chip and the strap: one resistor each | 3 |
+
+### Why the gas block has 20 parts
+**None of them is a spare. All or nothing: never leave one out.** It grew from 14 to 20 because of these findings:
+
+| Part in `panel.loon` | What it's for | Whose finding |
+|---|---|---|
+| `U301`, `C301` | the latch: blowers stay off when nerv falls silent or the signal goes away | coordinator: "no contact" would have switched them back on |
+| `U301` pins 1 and 2 to ground and 5 V | no floating inputs; a stray edge sets "gas", never clears it | audit |
+| `U302`, `C302` | clears the latch at power-up, hard edge, longer than the filter | audit: a resistor and capacitor were too slow for the flip-flop and could end before the filter |
+| `R301` | latch input high, at most 4.7k | audit: edge |
+| `Q301` first half, `R302`, `C303` (and `R5`, always fitted) | nerv's program sets it; short pulses and a dead chip don't | first design |
+| `Q301` second half, `R307` | makes the comparator's slow edge fast | TI's limit of 5 ns per volt, found while checking audit's points |
+| `Q302` | pulls both blowers' enable pins down, beside nerv's own transistor | first design: must work without the output chip |
+| `R303` | wire 6 to 5 V, not 3.3 V | audit: a dead 3.3 V looked like gas |
+| `R304`, `C304` | gas counts after 27 to 67 ms | nerv and audit: short pulses, plugging in |
+| `U303`, `C305`, `R305`, `R306` | reads the wire's 1.6 V level safely | nerv and audit: healthy is only about 1.6 V, a transistor alone would depend on temperature |
+| `R310` (and `R41`, always fitted) | nerv sees a broken wire and doesn't arm | audit |
+| `R308` (and `R6`, always fitted) | nerv sees whether the latch is set or stuck | coordinator, with the bigger output chip |
+| `R309` | tells nerv that the block is fitted | drawing: the same input means something different without the block |
+
+**It takes one output, and that would have been the last one.** Counted from this plan, the TCA6408A then has all 8 in use: three colours, sounder, contact, two blowers, gas. So the board gets the next size up, see "Output chip" below.
+
+**What it doesn't close:**
+
+| Case | |
+|---|---|
+| **HIDDEN: latch dead or never set** | nerv's own switch-off still stops the blowers as long as nerv talks. Both have to fail. **Service check "gas latch"** in [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md), step by step |
+| **nerv falls silent before its program has passed the gas on** | wire 6 sets the latch, on nerv's next board. **Open on today's** |
+| Wire 6 broken | **now visible:** nerv sees it and doesn't arm. The blowers keep running. The latch's own parts still need the service check |
+| Wire 6 touching ground | looks like gas: blowers off for good, the robot stops. Shows itself |
+| nerv without its 3.3 V, and gas at the same time | no signal. **Stays a gap,** two faults |
+| The panel without its 3.3 V, and gas | the wire still sets the latch |
+| 5 V gone and back with the pack still on | the latch starts at "no gas". nerv sets it again in its next round, at most 0.5 s |
+| Latch stuck at "gas" | blowers off. nerv sees both speeds at 0, the robot sits |
+
+**Wire 6** (nerv `3a56d8b3` and `5d59b774`, audit's proposal for the pull-up): 20k to 5 V here, 10k to ground on nerv. nerv has agreed (`070e4b47`): its end is a 30 V transistor of its own, with nothing else on the pin, so up to 6.2 V in a fault is fine there. **This is the only version;** the one with a pull-up to 3.3 V is dropped. By hand, with 4.5 to 5.5 V and 1 % resistors:
+
+| On the wire | The measuring chip sees half | Meaning |
+|---|---|---|
+| 1.4 to 1.8 V | 0.7 to 0.9 V | healthy, no gas. Also when nerv has no supply |
+| 0 to 0.2 V | 0 to 0.1 V | **gas,** straight from nerv's circuit. nerv keeps no memory for it, this latch does |
+| 4.1 to 5 V | 2.0 to 2.5 V | **wire broken:** no arming, blowers keep running |
+
+- **Why 5 V and not 3.3 V:** with the pull-up on 3.3 V a dead 3.3 V regulator would have looked like gas and locked the blowers off (found by audit). Now it doesn't, and the wire still works then.
+- **The comparator's limit is 16 % of the same 5 V, about 0.8 V.** At least 0.7 V stay free up to healthy.
+- **Filter: gas counts after 27 to 67 ms,** wanted are 20 to 80. By hand with the capacitor 10 % off, another 15 % over temperature and 5 % for bias and age.
+- **The panel's own start:** the wire looks like gas for at most 55 ms. The reset chip holds "no gas" for at least 120 ms (its sheet gives that at 25 °C only).
+- **A dip in the 5 V doesn't clear the latch** as long as they stay above 3 V: the reset chip's limit is 2.87 to 2.99 V. Deeper: see the table above.
+- **A dip doesn't look like gas either.** The filter's capacitor goes to ground, and the limit moves with the 5 V. Calculated for dips of 1 ms to 1 s and worst parts, the input stays above the limit by at least 0.39 V at 4 V, 0.07 V at 3 V and 0.03 V at 2.87 V. That's thin at the bottom; multisim or the bench has to confirm it.
+- **Gas still there when the reset ends sets the latch.** A short pulse during the reset is lost; nerv repeats after 0.5 s.
+- **No extra hysteresis:** the latch remembers the first low, so chatter can only set it, never clear it. Audit agrees.
+- **A dead comparator that lets go of its output looks like gas:** blowers off, visible.
+- **With today's nerv** the wire's eight parts stay off, pin 6 stays unconnected and the comparator's transistor is held off. The next nerv has two pins with fixed levels that tell the program which board it is: today's board, no check of the wire; unknown board, no arming.
+
+**Edges at the flip-flop:** TI allows 5 ns per volt at 5 V.
+- Clear: the reset chip drives it hard both ways. That's why it isn't an open-drain type.
+- Set, falling: through the transistor, fast. The comparator alone would be too slow, about 50 ns per volt.
+- **Set, rising again, is slower than allowed,** through the pull-up. At that moment the latch is set already, so a slip could only set it again. Audit agrees, with a pull-up of 4.7k or less and a short trace.
+
+**Voltage:** the supply gives at most 5.31 V in lasting use and cuts off by itself at 5.49 to 5.70 V, see "5 V too high" in [`../panel-power/PLAN.md`](../panel-power/PLAN.md). The flip-flop is specified to 5.5 V, 6.5 V absolute like the reset chip. The comparator takes 36 V.
+- **From 5.5 to 5.7 V nothing cuts off.** Audit accepts that for the flip-flop. For the blowers it's above the maker's highest voltage: written down here, accepted by audit up to 5.8 V before the cut-off existed.
+- **nerv's reading is the second pair of eyes,** after 1 s: "5 V too high", sit, no new start. A badly corroded plug (1.6 kohm or more) reads the same on boards with the gas block, so its message names both causes.
+- **The end doesn't hang on nerv:** it can't switch this supply off, the supply does it itself.
+
+**Reading the latch back doesn't show a dead double transistor at the two enables.** Only the service check does, because a person looks at the blowers there.
+
+**Light and sound, proposed:** red and blue in turn, 0.25 s each. Three tones of 0.5 s, 1.5 s pause, repeated until the power is gone. No other state alternates two colours. hart agrees.
+
+**Label and manual: hart's draft, NOT APPROVED, NOT TO BE PRINTED ON ANYTHING.** A trained person would have to confirm it, and only Cam decides whether anyone is asked. Only for a robot with a cell in the head.
+
+> GAS: don't touch the robot. Everybody out. Call the fire service.
+
+The longer text for the manual is in hart's `battery/HEAD_LFP.md` (rose#221). **It says not to touch the pack switch either.** The latch is cleared later by the service, not by the person who was there. The same goes for a false signal, because nobody can tell.
+
+**With the blowers off the chest warms up.** The pack then switches itself off as with dead blowers (hart).
 
 ## What nerv's firmware must do
 Agreed with the coordinator. None of it is written yet.
 - **Talk to the panel at least every 0.5 s.** After any gap, write all settings again and read them back. Turn on the fan chip's continuous watchdog.
 - **Arming:** the press must last at least 0.4 s with nerv's new circuit. A shorter one may arm only one latch, and then nothing moves. The 1 s below covers that. For the manual: "hold for 1 s, then let go". Refused if the panel doesn't answer. **This only prepares the start.** Only the start button on the stop box arms, see "Starting" above. The 0.4 s and the latches are nerv's circuit as drawn before that decision. In nerv's next version this button has no connection to the latches any more (on paper, not covered by audit's signature). It takes a hold of 1 s and a release within 5 s, **and** fresh readings from the panel that show the contact pressed, then released. Never an old reading. If the panel can't be read, no port turns on.
-- **Panel lost** (no answer for 2 s) **or fan lost** (below half its set speed for 5 s): arms down, no new movements, warning through the head. Controlled sit 10 s later.
+- **No power to the legs until both blowers report speed** (asked for by rose, confirmed by nerv, not programmed). Both run at half their set speed or more for 5 s, then nerv changes the speed once and both readings have to follow. One missing: no arming, and the blower is named. With nerv dead from the start the legs get no power anyway (nerv, read from the circuit; doesn't cover a shorted port transistor).
+- **A blower that turns but moves no air isn't noticed by its speed.** A blocked one turns about as fast as a healthy one, maybe a little faster; not measured. **Only heat shows it:** sensor 1 in the air stream (45 C arms down, 48 C sit), sensor 2 on the neck plate (55 and 60 C), and last the pack's own cut-off. If only one of the two is blocked, that may take long or never happen, and then the chest is still cool enough by these limits. Before each session a person feels for air at the outlet (`PRE_SESSION.md`). **Bench, one of the first tests once there are blowers** (coordinator): block one inlet, then both, and note speed, current and how long the sensors take. It shows whether the sensors are any use for this. The blowers aren't bought, that's Cam's decision
+- **Panel lost** (no answer for 2 s): arms down, no new movements, warning through the head, **controlled sit right away** (coordinator, 2026-12-22).
+- **Fan lost** (below half its set speed for 5 s): arms down, no new movements, warning through the head. Controlled sit 10 s later.
 - **A blower without a speed signal:** the other one goes to full speed at once. After the 5 s, during the 10 s before the sit, nerv switches the lost one off for 1 s and on for 2 s, three times at most (accepted). If it runs again, the sit is cancelled. If not, that blower stays off until the next start, sit and report it.
+- **Gas reported by the head: both blowers off, and they stay off** (decided by the coordinator, 2026-12-22). See "Gas" below. nerv sets the gas latch **and** switches both supplies off, and repeats that in every round. Two rules above don't apply then: no full speed when the head is silent, and no attempts to restart a lost blower.
 - **Full speed when the head is silent:** this board can't notice that, nerv has to command it.
 - **Read the panel's 3.3 V** at every round: below 3.0 V or above 3.6 V counts as "panel lost" (proposed).
-- **The temperature sensors alone must be able to trigger the sit.** Provisional, from rose, until a real fan has been measured in the chest. **Keep them easy to change:** the plate's 65 and 70 C may still go down.
+- **The temperature sensors alone must be able to trigger the sit.** Sensor 1 is provisional, from rose, until a real fan has been measured in the chest. **Sensor 2 is hart's** (2026-12-22, `battery/HEAD_LFP.md`; it was 65 and 70 C) and stays with the plate, even if hart's module moves away. rose expects 45 to 55 C there while walking, so the warning can come on a hot day. Keep all of them easy to change.
 
 | Sensor | Arms down, warning | Controlled sit, 10 s later | Why |
 |---|---|---|---|
 | 1, air at the neck | 45 C | 48 C | gryp's tilt motor allows 50 C air. rose expects 38 to 40 C there in a 35 C room |
-| 2, on the neck plate, **counted 1.3 C too warm** | 65 C, a reading of 63.7 C | 70 C, a reading of 68.7 C | the plate may reach 75 C |
+| 2, on the neck plate, **counted 1.3 C too warm** | 55 C for 1 minute, a reading of 53.7 C | 60 C, a reading of 58.7 C | **hart's limits,** measured at the plate; the robot has to be down before 65 C. **First robot: only in rooms up to 30 C** (rose, hart). rose guesses 45 to 55 C at the plate in a normal room and 50 to 60 at 35 C, so **there's no margin yet and false warnings are possible.** The heated-box test decides. The sensor stays on the plate even if the supply's module moves away: this board measures and nerv reads it. That works with the head silent too, so it stays here (nerv) |
 
 - **A missing or shorted sensor counts as too hot.** The fan's speed signal stays the first warning, because the air sensor notices a dead fan late.
 - **Why 10 s:** walking without a fan, the chest air takes roughly 2 to 7 minutes from 43 to 50 C. rose has checked the sum. With loaded RS02 arms held out it's about half a minute, and air near the hot rails could pass 50 C almost at once. So the 10 s must not be stretched.
@@ -259,7 +425,7 @@ Agreed with the coordinator. None of it is written yet.
 - **No audible warning when head and panel are both gone.** Accepted for now, because the robot only walks with the overhead support and a person at the stop button.
 - The head's speaker warning needs nogn, which isn't built yet.
 
-## Needed before drawing
+## Needed before drawing, now before layout
 **From nerv**
 - [x] Commit with J5: pins, plug part number, 5 V limiter (0.4 A), bus buffer
 - [x] 0.3 A running and up to 0.37 A at start in nerv's 5 V budget. nerv measures it on the bench
@@ -274,6 +440,10 @@ Agreed with the coordinator. None of it is written yet.
 **The second board, with this panel's 5 V converter** (moved off nerv, not drawn)
 - [ ] Bleed resistor on its 48 V side, proposed: two of 220k side by side, so one open one doesn't matter. Then the 10 minutes on the label hold there too
 - [ ] `U56`, the limit for this panel: the TPS2553**-1**, proposed. A shorted panel cable then switches it off after about 7.5 ms, until the pack is off and on again. The plain type gets hot, up to about 3.3 W beside nerv, and tries again and again. nerv can't switch it off there. Charging this board's capacitors takes about 1 ms, so a normal start shouldn't trip it: to be tested, cold too
+
+**From the fan chip's sheet**
+- [x] What the EMC2302 does if nerv never talks to it: a 4 s watchdog runs by itself after power-up, then full speed (DS20006532A, 4.11.1, read by nerv). Writing a speed ends that one for good, so nerv turns on the continuous watchdog first and sets the speed after that
+- [ ] Bench: what the blowers do in those first 4 s, with their control wire as this board leaves it
 
 **From audit**
 - [x] A shorted blower, a shorted plug or a broken return wire doesn't disturb the power button, the stop contacts or the lights: true on paper **with the panel's own converter, not with today's**
