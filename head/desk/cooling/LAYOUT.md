@@ -933,3 +933,19 @@ Smallest gap between head and the turn motor's shoulder (r 25, 28 over the skin)
 | Back of the head to chest | 28 (at 22.5 back) | 25 | 56 | 50 / 104 N |
 
 The chest is rose's skin for the 28, a flat skin for the 31. A raised arm stays over 40 mm away in the one pose checked. The last two are fine for fingers, not for a child's hand.
+
+**Rear hard end: 22.5 degrees (skul's choice, gryp and audit fine with either).** 28.4 mm to rose's newest chest at the stop, any turn (`pose3.rs`), 27.8 required, so 25.6 are left after 2.8 of tolerance. Neck stays 47.
+
+**Turn motor 24 mm deeper (proposal A, coordinator's pick too, waiting for gryp and rose): the wedge at the slim stem (`wedge.rs`, calculated, not drawn).**
+
+Gap between the stem's wall (r 17) and the head at the hard ends:
+
+| Height over the skin | 8 | 12 | 16 | 20 | 24 | 28 | 32 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Front, 35 down | 25 | 21 | 17 | 13 | 9 | 5 | 1 |
+| Back, 22.5 back | 30 | 26 | 23 | 19 | 15 | 11 | 7 |
+
+- **25 mm free everywhere is impossible at the stem.** A slimmer stem (r 10) changes it by 1 to 2 mm only. It needs a soft cover.
+- **Cover held on the motor's edge (r 25, 4 over the skin), foot r 33 under the head:** shortest straight length 30 in front at 35 down, 34 at the back at 22.5. Longest 68. Less 2.8 of tolerance 27 are left. Folds pressed together about 8 (guess), an adult's finger 16: 24. So it is not pressed solid, 3 mm to spare. For a child's finger of 6 mm 13.
+- **Pushing in sideways is the open part.** A finger has to be kept out of the narrow part above about 24 mm. Idea: stiff hoops in the folds, soft in between, so it folds easily but does not give inwards. Force, material and ageing only by test.
+- It has to stretch from about 8 to 68 mm. Not proven with any material.
