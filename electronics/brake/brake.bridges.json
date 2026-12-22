@@ -1,0 +1,212 @@
+{
+ "C91": {
+  "value": "4.7u 100V X7S (string, upper)",
+  "ends": "HF_A1 (1) | HF_M1 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the string's lower ceramic (C81 to C84) takes the full bus, 56 V on a 100 V part, behind 0.22 ohm. No chip is on this net"
+ },
+ "C92": {
+  "value": "4.7u 100V X7S (string, upper)",
+  "ends": "HF_A2 (1) | HF_M2 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the string's lower ceramic (C81 to C84) takes the full bus, 56 V on a 100 V part, behind 0.22 ohm. No chip is on this net"
+ },
+ "C93": {
+  "value": "4.7u 100V X7S (string, upper)",
+  "ends": "HF_A3 (1) | HF_M3 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the string's lower ceramic (C81 to C84) takes the full bus, 56 V on a 100 V part, behind 0.22 ohm. No chip is on this net"
+ },
+ "C94": {
+  "value": "4.7u 100V X7S (string, upper)",
+  "ends": "HF_A4 (1) | HF_M4 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the string's lower ceramic (C81 to C84) takes the full bus, 56 V on a 100 V part, behind 0.22 ohm. No chip is on this net"
+ },
+ "R30": {
+  "value": "2.4k 0.5W pulse type (supply, 1 of 2)",
+  "ends": "BRK_BUS (1) | AX_IN1 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the second 2.4k in series still limits: 56 V / 2.4k = 23 mA at most, only if the regulator is shorted as well. Normal work goes on"
+ },
+ "R34": {
+  "value": "200k 0.1% 10ppm (sense, top 1)",
+  "ends": "BRK_BUS (1) | AX_S1 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the other 200k still limits. This decider now sees twice the voltage and switches its switch on for good; 56 V give 9.7 V on the sense pin, below its 12 V supply. The second switch still decides for the channel. The self-test finds it: this switch can't be switched off"
+ },
+ "R313": {
+  "value": "100k (gate off without supply)",
+  "ends": "A_M (2) | AX_G (1)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "gate tied to source: this switch stays off. The comparator drives 12 V through 10 ohm into the source side, its output limits at about 100 mA. The channel is dead, the other one holds 1,000 W. The self-test finds it"
+ },
+ "Q30": {
+  "value": "CSD19532Q5B 100V 4mR",
+  "ends": "A_D (D), A_M (S) | AX_G (G)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "worst case is drain to gate: the bus reaches this block's 12 V rail through 10 ohm. The 15 V Zener and the 10 ohm burn, and this whole block may die. It stays in this block: the link to U20 is only a transistor gate behind the test capacitor, and the other switch of the channel has its own supply and still decides. The other channel isn't touched. The self-test finds it. For Y the short-circuit latch dies with it"
+ },
+ "R40": {
+  "value": "2.4k 0.5W pulse type (supply, 1 of 2)",
+  "ends": "BRK_BUS (1) | AY_IN1 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the second 2.4k in series still limits: 56 V / 2.4k = 23 mA at most, only if the regulator is shorted as well. Normal work goes on"
+ },
+ "R44": {
+  "value": "200k 0.1% 10ppm (sense, top 1)",
+  "ends": "BRK_BUS (1) | AY_S1 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the other 200k still limits. This decider now sees twice the voltage and switches its switch on for good; 56 V give 9.7 V on the sense pin, below its 12 V supply. The second switch still decides for the channel. The self-test finds it: this switch can't be switched off"
+ },
+ "R413": {
+  "value": "100k (gate off without supply)",
+  "ends": "A_SH (2) | AY_G (1)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "gate tied to source: this switch stays off. The comparator drives 12 V through 10 ohm into the source side, its output limits at about 100 mA. The channel is dead, the other one holds 1,000 W. The self-test finds it"
+ },
+ "Q40": {
+  "value": "CSD19532Q5B 100V 4mR",
+  "ends": "A_M (D), A_SH (S) | AY_G (G)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "worst case is drain to gate: the bus reaches this block's 12 V rail through 10 ohm. The 15 V Zener and the 10 ohm burn, and this whole block may die. It stays in this block: the link to U20 is only a transistor gate behind the test capacitor, and the other switch of the channel has its own supply and still decides. The other channel isn't touched. The self-test finds it. For Y the short-circuit latch dies with it"
+ },
+ "R320": {
+  "value": "1k",
+  "ends": "A_CSP (1) | A_CS (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the short-circuit comparator sees the shunt without its filter: millivolts, no danger. It trips faster, but no longer holds: with a shorted resistor as SECOND fault the switch would hammer"
+ },
+ "R326": {
+  "value": "499k 1% (1 of 2)",
+  "ends": "A_D (1) | A_DM1 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the second 499k still limits: 5.0 V at 54 V on U20's pin, which takes VDD + 4 V (ST DS13867). U20 reads twice the voltage and reports the channel as failed"
+ },
+ "R328": {
+  "value": "23.7k 1% (1 of 2, also keeps the middle low)",
+  "ends": "A_M (1) | A_MM1 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the second 23.7k still limits: with 9 V on the middle U20 sees 0.9 V. With switch X shorted as SECOND fault 5.5 V, still below VDD + 4 V"
+ },
+ "U36": {
+  "value": "INA180A1IDBVR (test current)",
+  "ends": "A_CSF (+) | A_IO (1), VAMP (V+)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "input to supply or output: the shunt has at most 51 mV while braking, behind 10 ohm. It pulls VAMP or the reading down, never up. The self-test gets no current reading and reports both channels as failed: nerv doesn't arm, braking still works"
+ },
+ "R50": {
+  "value": "2.4k 0.5W pulse type (supply, 1 of 2)",
+  "ends": "BRK_BUS (1) | BX_IN1 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the second 2.4k in series still limits: 56 V / 2.4k = 23 mA at most, only if the regulator is shorted as well. Normal work goes on"
+ },
+ "R54": {
+  "value": "200k 0.1% 10ppm (sense, top 1)",
+  "ends": "BRK_BUS (1) | BX_S1 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the other 200k still limits. This decider now sees twice the voltage and switches its switch on for good; 56 V give 9.7 V on the sense pin, below its 12 V supply. The second switch still decides for the channel. The self-test finds it: this switch can't be switched off"
+ },
+ "R513": {
+  "value": "100k (gate off without supply)",
+  "ends": "B_M (2) | BX_G (1)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "gate tied to source: this switch stays off. The comparator drives 12 V through 10 ohm into the source side, its output limits at about 100 mA. The channel is dead, the other one holds 1,000 W. The self-test finds it"
+ },
+ "Q50": {
+  "value": "CSD19532Q5B 100V 4mR",
+  "ends": "B_D (D), B_M (S) | BX_G (G)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "worst case is drain to gate: the bus reaches this block's 12 V rail through 10 ohm. The 15 V Zener and the 10 ohm burn, and this whole block may die. It stays in this block: the link to U20 is only a transistor gate behind the test capacitor, and the other switch of the channel has its own supply and still decides. The other channel isn't touched. The self-test finds it. For Y the short-circuit latch dies with it"
+ },
+ "R60": {
+  "value": "2.4k 0.5W pulse type (supply, 1 of 2)",
+  "ends": "BRK_BUS (1) | BY_IN1 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the second 2.4k in series still limits: 56 V / 2.4k = 23 mA at most, only if the regulator is shorted as well. Normal work goes on"
+ },
+ "R64": {
+  "value": "200k 0.1% 10ppm (sense, top 1)",
+  "ends": "BRK_BUS (1) | BY_S1 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the other 200k still limits. This decider now sees twice the voltage and switches its switch on for good; 56 V give 9.7 V on the sense pin, below its 12 V supply. The second switch still decides for the channel. The self-test finds it: this switch can't be switched off"
+ },
+ "R613": {
+  "value": "100k (gate off without supply)",
+  "ends": "B_SH (2) | BY_G (1)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "gate tied to source: this switch stays off. The comparator drives 12 V through 10 ohm into the source side, its output limits at about 100 mA. The channel is dead, the other one holds 1,000 W. The self-test finds it"
+ },
+ "Q60": {
+  "value": "CSD19532Q5B 100V 4mR",
+  "ends": "B_M (D), B_SH (S) | BY_G (G)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "worst case is drain to gate: the bus reaches this block's 12 V rail through 10 ohm. The 15 V Zener and the 10 ohm burn, and this whole block may die. It stays in this block: the link to U20 is only a transistor gate behind the test capacitor, and the other switch of the channel has its own supply and still decides. The other channel isn't touched. The self-test finds it. For Y the short-circuit latch dies with it"
+ },
+ "R520": {
+  "value": "1k",
+  "ends": "B_CSP (1) | B_CS (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the short-circuit comparator sees the shunt without its filter: millivolts, no danger. It trips faster, but no longer holds: with a shorted resistor as SECOND fault the switch would hammer"
+ },
+ "R526": {
+  "value": "499k 1% (1 of 2)",
+  "ends": "B_D (1) | B_DM1 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the second 499k still limits: 5.0 V at 54 V on U20's pin, which takes VDD + 4 V (ST DS13867). U20 reads twice the voltage and reports the channel as failed"
+ },
+ "R528": {
+  "value": "23.7k 1% (1 of 2, also keeps the middle low)",
+  "ends": "B_M (1) | B_MM1 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the second 23.7k still limits: with 9 V on the middle U20 sees 0.9 V. With switch X shorted as SECOND fault 5.5 V, still below VDD + 4 V"
+ },
+ "U56": {
+  "value": "INA180A1IDBVR (test current)",
+  "ends": "B_CSF (+) | B_IO (1), VAMP (V+)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "input to supply or output: the shunt has at most 51 mV while braking, behind 10 ohm. It pulls VAMP or the reading down, never up. The self-test gets no current reading and reports both channels as failed: nerv doesn't arm, braking still works"
+ },
+ "R1": {
+  "value": "2.4k 0.5W pulse type (monitor supply, 1 of 2)",
+  "ends": "BRK_BUS (1) | M_IN1 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "R2 still limits: 23 mA at most, only if U1 is shorted as well. Normal work goes on"
+ },
+ "R5": {
+  "value": "499k 1% (1 of 2)",
+  "ends": "BRK_BUS (1) | BUSM1 (2)",
+  "by": "kore worker (Claude Opus 5.6)",
+  "safe": true,
+  "why": "R19 still limits: 5.0 V at 54 V on U20's pin, which takes VDD + 4 V (ST DS13867). U20 reads twice the bus voltage and reports a fault"
+ }
+}

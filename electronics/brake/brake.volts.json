@@ -1,0 +1,838 @@
+{
+ "by": "kore worker",
+ "nets": {
+  "BRK_BUS": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+  },
+  "HF_A1": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+  },
+  "HF_M1": {
+   "high": 27,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "middle of two capacitors; one shorted: the full bus"
+  },
+  "HF_A2": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+  },
+  "HF_M2": {
+   "high": 27,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "middle of two capacitors; one shorted: the full bus"
+  },
+  "HF_A3": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+  },
+  "HF_M3": {
+   "high": 27,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "middle of two capacitors; one shorted: the full bus"
+  },
+  "HF_A4": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+  },
+  "HF_M4": {
+   "high": 27,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "middle of two capacitors; one shorted: the full bus"
+  },
+  "AMP_ON": {
+   "high": 2.93,
+   "fault": 3.05,
+   "why": "from U20"
+  },
+  "VAMP": {
+   "high": 2.93,
+   "fault": 3.05,
+   "why": "from U20 through 47 ohm"
+  },
+  "A_D": {
+   "high": 57,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "bus plus one diode drop when the switches open"
+  },
+  "A_M": {
+   "high": 12,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "switch Y open, X on: gate voltage less threshold; X shorted: the bus"
+  },
+  "A_DM": {
+   "high": 2.8,
+   "fault": 5,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 3.2,
+    "worst": "93.6 V on the bus"
+   },
+   "why": "bus through 2x 499k over 51k"
+  },
+  "A_MM": {
+   "high": 0.7,
+   "fault": 5.1,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 3.3,
+    "worst": "93.6 V with X shorted"
+   },
+   "why": "middle through 2x 23.7k over 2.7k"
+  },
+  "A_DM1": {
+   "high": 30,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "half of the divider; lower part open: the bus"
+  },
+  "A_MM1": {
+   "high": 7,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "half of the middle's divider; X shorted and the lower part open: the bus"
+  },
+  "A_SH": {
+   "high": 0.06,
+   "fault": 2,
+   "why": "shunt: 25 A, 1 kA for about 1 us with a dead short"
+  },
+  "A_CSP": {
+   "high": 0.06,
+   "fault": 2,
+   "why": "shunt"
+  },
+  "A_CS": {
+   "high": 0.18,
+   "fault": 2,
+   "why": "shunt through 1k, latch 0.17 V"
+  },
+  "A_SHM": {
+   "high": 1.1,
+   "fault": 3.05,
+   "why": "amplifier output, at most its own supply"
+  },
+  "A_IO": {
+   "high": 1.1,
+   "fault": 3.05,
+   "why": "amplifier output, at most its own supply"
+  },
+  "A_CSF": {
+   "high": 0.06,
+   "fault": 2,
+   "why": "shunt through 10 ohm"
+  },
+  "A_CR": {
+   "high": 0.09,
+   "fault": 15,
+   "why": "12 V over 1M and 7.15k; 7.15k open: the 12 V rail"
+  },
+  "A_OC": {
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "comparator output"
+  },
+  "A_OCK": {
+   "high": 11.8,
+   "fault": 15.8,
+   "why": "behind the latch diode"
+  },
+  "A_OCL": {
+   "high": 3.1,
+   "fault": 3.95,
+   "why": "a quarter of the comparator output"
+  },
+  "A_NTC": {
+   "high": 2.93,
+   "fault": 3.05,
+   "why": "monitor supply through 100k"
+  },
+  "AX_IN1": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+  },
+  "AX_IN": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+  },
+  "AX_12": {
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "12.09 V +-2.5 %; regulator shorted: 15 V Zener at 8 mA"
+  },
+  "AX_FB": {
+   "high": 1.2,
+   "fault": 2,
+   "why": "feedback of the regulator"
+  },
+  "AX_S1": {
+   "high": 29,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "half of the divider; lower half open: the bus"
+  },
+  "AX_S": {
+   "high": 5.1,
+   "fault": 15.8,
+   "why": "sensed bus; top shorted: 10 V, bottom open: the chip's rail at 0.1 mA"
+  },
+  "AX_S2": {
+   "high": 0.06,
+   "fault": 5.1,
+   "why": "lower divider resistor"
+  },
+  "AX_REF": {
+   "high": 5.03,
+   "fault": 15.8,
+   "why": "reference; reference open: the 12 V rail"
+  },
+  "AX_TC": {
+   "high": 5.03,
+   "fault": 15.8,
+   "why": "test capacitor"
+  },
+  "AX_T": {
+   "high": 2.93,
+   "fault": 3.05,
+   "why": "from U20"
+  },
+  "AX_O": {
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "comparator output"
+  },
+  "AX_K": {
+   "high": 17.5,
+   "fault": 20.8,
+   "why": "comparator output plus the charge of 22p"
+  },
+  "AX_G": {
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "gate"
+  },
+  "AY_IN1": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+  },
+  "AY_IN": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+  },
+  "AY_12": {
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "12.09 V +-2.5 %; regulator shorted: 15 V Zener at 8 mA"
+  },
+  "AY_FB": {
+   "high": 1.2,
+   "fault": 2,
+   "why": "feedback of the regulator"
+  },
+  "AY_S1": {
+   "high": 29,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "half of the divider; lower half open: the bus"
+  },
+  "AY_S": {
+   "high": 5.1,
+   "fault": 15.8,
+   "why": "sensed bus; top shorted: 10 V, bottom open: the chip's rail at 0.1 mA"
+  },
+  "AY_S2": {
+   "high": 0.06,
+   "fault": 5.1,
+   "why": "lower divider resistor"
+  },
+  "AY_REF": {
+   "high": 5.03,
+   "fault": 15.8,
+   "why": "reference; reference open: the 12 V rail"
+  },
+  "AY_TC": {
+   "high": 5.03,
+   "fault": 15.8,
+   "why": "test capacitor"
+  },
+  "AY_T": {
+   "high": 2.93,
+   "fault": 3.05,
+   "why": "from U20"
+  },
+  "AY_O": {
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "comparator output"
+  },
+  "AY_K": {
+   "high": 17.5,
+   "fault": 20.8,
+   "why": "comparator output plus the charge of 22p"
+  },
+  "AY_G": {
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "gate"
+  },
+  "B_D": {
+   "high": 57,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "bus plus one diode drop when the switches open"
+  },
+  "B_M": {
+   "high": 12,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "switch Y open, X on: gate voltage less threshold; X shorted: the bus"
+  },
+  "B_DM": {
+   "high": 2.8,
+   "fault": 5,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 3.2,
+    "worst": "93.6 V on the bus"
+   },
+   "why": "bus through 2x 499k over 51k"
+  },
+  "B_MM": {
+   "high": 0.7,
+   "fault": 5.1,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 3.3,
+    "worst": "93.6 V with X shorted"
+   },
+   "why": "middle through 2x 23.7k over 2.7k"
+  },
+  "B_DM1": {
+   "high": 30,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "half of the divider; lower part open: the bus"
+  },
+  "B_MM1": {
+   "high": 7,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "half of the middle's divider; X shorted and the lower part open: the bus"
+  },
+  "B_SH": {
+   "high": 0.06,
+   "fault": 2,
+   "why": "shunt: 25 A, 1 kA for about 1 us with a dead short"
+  },
+  "B_CSP": {
+   "high": 0.06,
+   "fault": 2,
+   "why": "shunt"
+  },
+  "B_CS": {
+   "high": 0.18,
+   "fault": 2,
+   "why": "shunt through 1k, latch 0.17 V"
+  },
+  "B_SHM": {
+   "high": 1.1,
+   "fault": 3.05,
+   "why": "amplifier output, at most its own supply"
+  },
+  "B_IO": {
+   "high": 1.1,
+   "fault": 3.05,
+   "why": "amplifier output, at most its own supply"
+  },
+  "B_CSF": {
+   "high": 0.06,
+   "fault": 2,
+   "why": "shunt through 10 ohm"
+  },
+  "B_CR": {
+   "high": 0.09,
+   "fault": 15,
+   "why": "12 V over 1M and 7.15k; 7.15k open: the 12 V rail"
+  },
+  "B_OC": {
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "comparator output"
+  },
+  "B_OCK": {
+   "high": 11.8,
+   "fault": 15.8,
+   "why": "behind the latch diode"
+  },
+  "B_OCL": {
+   "high": 3.1,
+   "fault": 3.95,
+   "why": "a quarter of the comparator output"
+  },
+  "B_NTC": {
+   "high": 2.93,
+   "fault": 3.05,
+   "why": "monitor supply through 100k"
+  },
+  "BX_IN1": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+  },
+  "BX_IN": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+  },
+  "BX_12": {
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "12.09 V +-2.5 %; regulator shorted: 15 V Zener at 8 mA"
+  },
+  "BX_FB": {
+   "high": 1.2,
+   "fault": 2,
+   "why": "feedback of the regulator"
+  },
+  "BX_S1": {
+   "high": 29,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "half of the divider; lower half open: the bus"
+  },
+  "BX_S": {
+   "high": 5.1,
+   "fault": 15.8,
+   "why": "sensed bus; top shorted: 10 V, bottom open: the chip's rail at 0.1 mA"
+  },
+  "BX_S2": {
+   "high": 0.06,
+   "fault": 5.1,
+   "why": "lower divider resistor"
+  },
+  "BX_REF": {
+   "high": 5.03,
+   "fault": 15.8,
+   "why": "reference; reference open: the 12 V rail"
+  },
+  "BX_TC": {
+   "high": 5.03,
+   "fault": 15.8,
+   "why": "test capacitor"
+  },
+  "BX_T": {
+   "high": 2.93,
+   "fault": 3.05,
+   "why": "from U20"
+  },
+  "BX_O": {
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "comparator output"
+  },
+  "BX_K": {
+   "high": 17.5,
+   "fault": 20.8,
+   "why": "comparator output plus the charge of 22p"
+  },
+  "BX_G": {
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "gate"
+  },
+  "BY_IN1": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+  },
+  "BY_IN": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+  },
+  "BY_12": {
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "12.09 V +-2.5 %; regulator shorted: 15 V Zener at 8 mA"
+  },
+  "BY_FB": {
+   "high": 1.2,
+   "fault": 2,
+   "why": "feedback of the regulator"
+  },
+  "BY_S1": {
+   "high": 29,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "half of the divider; lower half open: the bus"
+  },
+  "BY_S": {
+   "high": 5.1,
+   "fault": 15.8,
+   "why": "sensed bus; top shorted: 10 V, bottom open: the chip's rail at 0.1 mA"
+  },
+  "BY_S2": {
+   "high": 0.06,
+   "fault": 5.1,
+   "why": "lower divider resistor"
+  },
+  "BY_REF": {
+   "high": 5.03,
+   "fault": 15.8,
+   "why": "reference; reference open: the 12 V rail"
+  },
+  "BY_TC": {
+   "high": 5.03,
+   "fault": 15.8,
+   "why": "test capacitor"
+  },
+  "BY_T": {
+   "high": 2.93,
+   "fault": 3.05,
+   "why": "from U20"
+  },
+  "BY_O": {
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "comparator output"
+  },
+  "BY_K": {
+   "high": 17.5,
+   "fault": 20.8,
+   "why": "comparator output plus the charge of 22p"
+  },
+  "BY_G": {
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "gate"
+  },
+  "BUSM1": {
+   "high": 30,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "half of the divider; lower part open: the bus"
+  },
+  "M_IN1": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+  },
+  "M_IN": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "on the brake bus: 56.1 V for microseconds while braking (chatter.ts), 93.6 V if both channels are dead and nerv's port clamps conduct"
+  },
+  "+2V85": {
+   "high": 2.93,
+   "fault": 3.05,
+   "why": "2.85 V +-2.5 %; regulator shorted: D1 holds 3.0 V at 10 mA"
+  },
+  "M_FB": {
+   "high": 1.2,
+   "fault": 2,
+   "why": "feedback"
+  },
+  "NRST": {
+   "high": 3.3,
+   "fault": 3.4,
+   "why": "logic"
+  },
+  "SWDIO": {
+   "high": 3.3,
+   "fault": 3.4,
+   "why": "logic"
+  },
+  "SWCLK": {
+   "high": 3.3,
+   "fault": 3.4,
+   "why": "logic"
+  },
+  "TEST_M": {
+   "high": 3.3,
+   "fault": 3.4,
+   "why": "logic"
+  },
+  "STAT_M": {
+   "high": 3.3,
+   "fault": 3.4,
+   "why": "logic"
+  },
+  "OK_M": {
+   "high": 3.3,
+   "fault": 3.4,
+   "why": "logic"
+  },
+  "BRK_TEST": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "from nerv's processor"
+  },
+  "BRK_OK": {
+   "high": 2.93,
+   "fault": 3.05,
+   "why": "from U20"
+  },
+  "BRK_STAT": {
+   "high": 2.93,
+   "fault": 3.05,
+   "why": "from U20"
+  },
+  "SGM": {
+   "high": 1.6,
+   "fault": 1.7,
+   "why": "half of the monitor supply"
+  },
+  "SGND": {
+   "high": 0.1,
+   "fault": 1.1,
+   "why": "0.75 to 1 V if the ground of J1 opens and motors return current"
+  },
+  "BUSM": {
+   "high": 2.8,
+   "fault": 5,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 3.2,
+    "worst": "93.6 V on the bus"
+   },
+   "why": "bus through 2x 499k over 51k"
+  },
+  "BRK_S1": {
+   "high": 2.6,
+   "fault": 8.5,
+   "why": "nerv's port divider by 21; one of its resistors shorted"
+  },
+  "S1M": {
+   "high": 1.1,
+   "fault": 3.5,
+   "why": "BRK_S through 100k over 68k"
+  },
+  "BRK_S2": {
+   "high": 2.6,
+   "fault": 8.5,
+   "why": "nerv's port divider by 21; one of its resistors shorted"
+  },
+  "S2M": {
+   "high": 1.1,
+   "fault": 3.5,
+   "why": "BRK_S through 100k over 68k"
+  }
+ },
+ "between": [
+  {
+   "a": "AX_G",
+   "b": "A_M",
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "gate from the block's own 12 V"
+  },
+  {
+   "a": "A_M",
+   "b": "AX_G",
+   "high": 9.5,
+   "fault": 12,
+   "why": "X opens while Y is open: the middle keeps its charge for about 0.1 ms. Not counted: X already shorted drain to source, then its gate dies too"
+  },
+  {
+   "a": "AY_G",
+   "b": "A_SH",
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "gate from the block's own 12 V"
+  },
+  {
+   "a": "A_SH",
+   "b": "AY_G",
+   "high": 0.1,
+   "fault": 2,
+   "why": "shunt"
+  },
+  {
+   "a": "BX_G",
+   "b": "B_M",
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "gate from the block's own 12 V"
+  },
+  {
+   "a": "B_M",
+   "b": "BX_G",
+   "high": 9.5,
+   "fault": 12,
+   "why": "X opens while Y is open: the middle keeps its charge for about 0.1 ms. Not counted: X already shorted drain to source, then its gate dies too"
+  },
+  {
+   "a": "BY_G",
+   "b": "B_SH",
+   "high": 12.4,
+   "fault": 15.8,
+   "why": "gate from the block's own 12 V"
+  },
+  {
+   "a": "B_SH",
+   "b": "BY_G",
+   "high": 0.1,
+   "fault": 2,
+   "why": "shunt"
+  }
+ ]
+}

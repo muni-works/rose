@@ -1,0 +1,78 @@
+// Brake board, all numbers of BRAKE.md. Calculated, nothing measured. Run: node calc.ts  (Node 22.18 or later, no dependencies)
+import { run, TAU, KICK, TX } from "./chatter.ts"
+const f = (x: number, n = 2) => x.toFixed(n)
+
+// ---- 1. thresholds of one decider ----
+const Rt = 400e3, Rb = 41200 + 475, Rf = 9.1e6, R12 = 12.09
+const thr = (rt: number, rb: number, rf: number, v: number, out: number) => v * (1 + rt / rb + rt / rf) - out * rt / rf
+const on = [1e9, 0], off = [1e9, 0]
+for (let m = 0; m < 128; m++) { const s = (i: number) => (m >> i & 1) ? 1 : -1
+  const tr = .001 + 10e-6 * 40                                     // 0.1 %, 10 ppm/K over 40 K
+  const rt = Rt * (1 + s(0) * tr), rb = Rb * (1 + s(1) * tr), rf = Rf * (1 + s(2) * .012)
+  const ref = 5 * (1 + s(3) * (.0044 + .00012)), ofs = s(4) * .0065  // LM4050A: 22 mV over temperature + ageing. TLV1805: 6.5 mV
+  const h = s(5) > 0 ? .014 : 0                                    // TLV1805's own hysteresis: 14 mV typical, NO limits in the sheet. Assumed 0 to 28 mV
+  const a = thr(rt, rb, rf, ref + ofs + h, 0), b = thr(rt, rb, rf, ref + ofs - h, R12 * (1 + s(6) * .025))
+  on[0] = Math.min(on[0], a); on[1] = Math.max(on[1], a); off[0] = Math.min(off[0], b); off[1] = Math.max(off[1], b) }
+const onN = thr(Rt, Rb, Rf, 5.007, 0), offN = thr(Rt, Rb, Rf, 4.993, R12)
+console.log(`1. thresholds on BRK_BUS: on ${f(onN)} (${f(on[0])} to ${f(on[1])}) V, off ${f(offN)} (${f(off[0])} to ${f(off[1])}) V`)
+
+// ---- 2. a fall, in time, with the model of chatter.ts: motors return a fixed power ----
+const FET = 2 * 4.9e-3 * 1.7, SH = 2e-3, DIODE = .75                // FETs hot; nerv's diode between port and brake bus
+const R = 2.35, lo = R * .9, hot = R * 1.1 * 1.11                   // +-10 %; +600 ppm/K over about 180 K
+const C = 940e-6, ESR = .0165, none = 1e9
+const four = (x: number) => [x, x + .05, x + .1, x + .15]
+const fall = (P: number, c: number, esr: number, r: number[], on4 = four(onN), off4 = four(offN)) => {
+  const T = 170 / P, x = run({ P, C: c, esr, L: 80e-9, Cb: 7e-6, rb: .057, tau: TAU, del: 1.2e-6, K: KICK, tx: TX, R: r.map(q => q + FET + SH), on: on4, off: off4 }, T, .5e-3, 40e-9)
+  return `bus at most ${f(x.hi, 1)} V, ports ${f(x.hi + DIODE, 1)} V | resistors ${x.J.map(q => f(q, 0)).join(" and ")} J in ${f(T * 1e3, 0)} ms | ${f(x.kHz, 1)} kHz | capacitors ${f(x.rms, 1)} A rms` }
+const I0q = 2.7 // mA, from part 5
+console.log('2. falls')
+console.log('   750 W, both channels, typical:          ', fall(750, C, ESR, [R, R]))
+console.log('   1,000 W, one channel dead, worst case:  ', fall(1000, C * .8, ESR * 1.5, [hot, none], Array(4).fill(on[1]), Array(4).fill(off[1])))
+console.log('   1,000 W, one dead, one capacitor open:  ', fall(1000, C * .4, ESR * 3, [hot, none], Array(4).fill(on[1]), Array(4).fill(off[1])))
+console.log('   1,000 W, one dead, resistor at -10 %:   ', fall(1000, C, ESR, [lo, none]))
+const Vh = Math.sqrt(1000 * (hot + FET + SH))
+console.log(`   one hot channel fully on holds 1,000 W at ${f(Vh)} V and takes ${f(on[1] ** 2 / (hot + FET + SH), 0)} W at ${f(on[1])} V`)
+console.log(`   highest channel current: ${f(on[1] / (lo + 2 * 4e-3 + SH), 1)} A; per resistor ${f(on[1] / (2 * lo), 1)} A of 15.2 A allowed (TT)`)
+
+console.log(`   threshold to full current: about ${f((3 * TAU * 1.12 + .5e-6 + 48e-9 / .1 + 1e-6) * 1e6, 1)} us from rest (filter 3 time constants +12 %, comparator, 48 nC at 100 mA, 1 us spare)`)
+console.log(`   one of two parallel resistors open: 4.7 ohm +-10 % holds ${f(55 ** 2 / 5.17, 0)} to ${f(55 ** 2 / 4.23, 0)} W at 55 V, ${f(60 ** 2 / 5.17, 0)} to ${f(60 ** 2 / 4.23, 0)} W at 60 V. Test current at 50 V: ${f(50 / 4.7, 0)} A instead of ${f(50 / 2.35, 0)} A`)
+console.log(`   ground open on J1: ${f(I0q * 100 / 1e3)} V across R16`)
+
+// ---- 3. resistors ----
+const m = 6.5e-3, cp = 500                                         // WDBR1/2: 6.5 g of steel (TT); heat capacity of steel, textbook
+console.log(`3. one fall: ${170 / 2} J and ${1000 / 2} W for 170 ms in each of two resistors. TT's curve, read off the graph: about 1.1 kW and 180 J at 0.16 s`)
+console.log(`   plate alone, no heat to the metal below: +${f(85 / (m * cp), 0)} K`)
+const rail = 100 // J/K, rose: BRAKE-ROOM.md. Limit 60 C, starts at 50 C
+console.log(`   5 falls of 170 J into rose's rail, no cooling: +${f(850 / rail, 1)} K; 10 falls: +${f(1700 / rail, 0)} K; allowed +10 K`)
+const sit = 44 / 10
+console.log(`   sitting down every 10 s: 44 J each = ${f(sit, 1)} W; plate +${f(44 / 2 / (m * cp), 0)} K per sit in one channel. Rail without cooling: +10 K after ${f(10 * rail / 44, 0)} sits (${f(10 * rail / sit / 60, 1)} min). To stay within +10 K for good, the rail must lose heat at ${f(10 / sit, 1)} K/W or better`)
+console.log(`   average at one fall every 10 s: ${170 / 10} W, every 30 s: ${f(170 / 30, 1)} W`)
+
+// ---- 4. switches ----
+const I = 25.4, tsw = 8.7e-9 / .1, fs = 30e3, Rds = 4.9e-3 * 1.75
+const cond = I * I * Rds, sw = .5 * 54 * I * tsw * 2 * fs
+console.log(`4. each FET while braking: conduction ${f(cond, 1)} W, switching ${f(sw, 1)} W (only one of the two switches first), ${f((cond + sw) * .17, 2)} J in 170 ms`)
+console.log(`   shunt ${f(I * I * SH, 1)} W, short-circuit trip ${f(12.09 * 7.15 / 1007.15 / SH, 0)} A`)
+
+// ---- 5. own consumption ----
+const V = 50, blk = { regulator: 25, comparator: 135, reference: (12.09 - 5) / 49.9e3 * 1e6, divider: V / (Rt + Rb) * 1e6, feedback: 12 }
+const one = Object.values(blk).reduce((a, b) => a + b, 0), rest = 2 * (135 + 12) + 3 * V / 1.049 + 25 + 12 + 30 /* test amplifiers are off except during a test */, mcu = 500
+const I0 = (4 * one + rest + mcu) / 1e3
+console.log(`5. own consumption at ${V} V: ${f(I0)} mA typical (block ${f(one, 0)} uA, monitor chip assumed ${mcu} uA), ${f(I0 * V, 0)} mW`)
+for (const p of [50.4, 36, 30]) console.log(`   pack ${p} V, ports off: bus about ${f(p - .4 - I0 * 2.35, 1)} V`)
+const Rbl = 1 / (4 / (Rt + Rb) + 3 / 1.049e6)
+console.log(`   discharge 50 to 10 V by the dividers alone (${f(Rbl / 1e3, 0)} kohm): ${f(Rbl * C * Math.log(5), 0)} s; to 5 V ${f(Rbl * C * Math.log(10), 0)} s`)
+
+// ---- 6. test pulse ----
+for (const v of [50, 36, 24]) { const s = v / (1 + Rt / Rb), t = -49.9e3 * 3.3e-9 * Math.log(1 - s / R12)
+  console.log(`6. test pulse at ${v} V: about ${f(t * 1e6, 0)} us, ${f(v * v / R * t, 2)} J, bus falls ${f(v / R * t / C, 1)} V`) }
+// Can the test tell 2.35 ohm from 4.7 ohm? Bus and current are read by the same converter with the same reference, so its error cancels.
+for (const v of [50, 24]) { const cold = 1 - 6e-4 * 45, warm = 1 + 6e-4 * 80   // resistor -20 to 105 C
+  const gain = .01 + .01 + .015 + .02, zero = (.15e-3 + .1e-3) + 4 * 2.85 / 4096 / 20   // shunt, amplifier, bus divider, sag; offset + drift, 4 steps of the converter (assumed)
+  const i = (r: number) => v / (r + .03), good = i(2.35 * 1.1 * warm) * SH * (1 - gain) - zero, open = i(4.7 * .9 * cold) * SH * (1 + gain) + zero
+  console.log(`   test at ${v} V: good pair reads at least ${f(good / v * 1e3, 3)} mV per V of bus, one open at most ${f(open / v * 1e3, 3)}: ${good > open ? "always told apart" : "NOT SAFE"}, gap ${f((good - open) * 20 * 1e3, 0)} mV after the amplifier`) }
+{ const q = (r: number) => 50 / r * 81e-6; console.log(`   the same test shows an open capacitor: bus sags ${f(q(R * 1.1) / (C * 1.2), 1)} to ${f(q(lo) / (C * .8), 1)} V with both, ${f(q(R * 1.1) / (C * .6), 1)} to ${f(q(lo) / (C * .4), 1)} V with one. Per amp-second: ${f(1 / (C * .8) / 1e3, 2)} at most against ${f(1 / (C * .6) / 1e3, 2)} at least`) }
+const rate = 49.9e3 * 3.3e-9 * .5 / (1e6 * 3.3e-9)
+console.log(`   monitor gone wild on all lines at once: each channel at most about ${f(rate * 100, 1)} % on = ${f(rate * 50 * 50 / R, 0)} W`)
+// ---- 7. stuck on, if the second switch did not exist ----
+console.log(`7. stuck on at 50.4 V without a second switch: ${f(50.4 ** 2 / R, 0)} W, ${f(50.4 / R, 0)} A out of the pack`)
