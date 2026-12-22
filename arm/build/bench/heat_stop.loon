@@ -31,14 +31,15 @@
                        [bx -66.0 -35.0 th 66.0 35.0 zs]]]
 ; disc between output and lever, no wider than the output
 [let disc [difference [holes out 3.4 0.0 [+ zl 1.0]] [cz 17.0 1.0 zl]]]
-[let lever [difference [union [holes out 3.4 [- zl 1.0] 12.0] [holes out 6.5 [- zt 2.5] 5.0]]
+[let lever [difference [union [holes out 3.4 [- zl 1.0] 12.0] [holes out 6.5 [- zt 3.5] 5.0]]
                        [union [cz 18.5 zl zt] [bx -46.0 -6.0 zl 46.0 6.0 zt]]]]
 ; four strips, hard urethane 1.5, glued to the slot. 0.5 left to the lever
 [let pad [fn [x0 y0] [bx x0 y0 zl [+ x0 12.0] [+ y0 1.5] zt]]]
 [let pads [union [union [pad 34.0 6.5] [pad 34.0 -8.0]] [union [pad -46.0 6.5] [pad -46.0 -8.0]]]]
-; six M3 x 14, 3.8 in the housing. Six M3 x 16, 3.0 in the output. Measure every one, see ../MINI-BUILD.md
+; twelve M3 x 14: 3.8 into the housing, 3.0 into the output. The output's surface is at z = 1, NOT 0, so the tip is at z = -2.
+; Measure every one, see ../MINI-BUILD.md
 [let screws-frame [union [holes front 3.0 -3.8 [+ [- zs 6.5] 3.8]] [holes front 5.5 [- zs 6.5] 3.0]]]
-[let screws-lever [union [holes out 3.0 -3.0 [+ [- zt 2.5] 3.0]] [holes out 5.5 [- zt 2.5] 3.0]]]
+[let screws-lever [union [holes out 3.0 -2.0 [+ [- zt 3.5] 2.0]] [holes out 5.5 [- zt 3.5] 3.0]]]
 [let pins [holes loc 3.0 -4.0 11.0]]
 ; clear cover, keeps lever and screws in
 [let cover [difference [corners 5.5 [- zs 1.0] [+ zs 4.0]] [bx -66.0 -35.0 zs 66.0 35.0 [+ zs 3.0]]]]

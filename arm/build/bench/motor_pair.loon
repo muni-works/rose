@@ -22,6 +22,8 @@
                                          [bx [- 0.0 hw] [- 0.0 hw] z0 hw hw [+ z0 t]]]]]
 [let spacers [difference [four 3.3 0.0 40.0] [four 8.0 t z2]]]
 
+; OUTPUT SCREWS: 5 mm of hub under the head. Depth counts from the OUTPUT'S surface: RS02 M4 x 10 reaches 5.0 of 7, RS00 M3 x 8 reaches 3.0 of 5,
+; RS06 M4 x 10 would reach 5.0 of 6, too deep: 0.8 washer, so 4.2. Measure thread depth and every screw first.
 ; coupling. Hub 1 carries the pins, hub 2 has holes with 90A urethane sleeves, 14 outside, 8 inside
 [let hub-1 [fn [zo pts d head] [difference [union [holes pts d [- zo 1.0] 40.0] [holes pts head [+ zo 5.0] 40.0]]
                                            [union [cz 17.5 zo 11.0] [cz 32.0 10.0 18.0]]]]]

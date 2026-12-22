@@ -62,14 +62,28 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
 | J2 fronts to part 3 | M3×10 flat head | 18 |
 | J2 outputs to turret, through spacers | M4×10 SHCS | 12 |
 | J3 front to part 3 | M3×10 flat head | 6 |
-| J3 output to part 4, through a spacer | M4×14 SHCS | 6 |
-| J4 back to part 4 | M3×10 flat head. **Not a longer one**: the thread is only 4 mm deep. Tighten to 0.6 N·m | 4 |
-| J4 output to part 5, through a spacer | M3×12 SHCS | 6 |
+| J3 output to part 4, through a spacer | **open,** M4×14 is deeper than the rule below | 6 |
+| J4 back to part 4 | **open,** M3×10 flat head is deeper than the rule below: the thread is only 4 mm deep | 4 |
+| J4 output to part 5, through a spacer | **open,** M3×12 is deeper than the rule below | 6 |
 | J7 back to part 5 | M3×12 SHCS | 4 |
 | J7 output to tool flange | M4×10 flat head | 6 |
 | Tool to flange | M5×10 SHCS, on a **38 mm** circle (was 34, which cut into the M4 heads). No tool uses it yet: the chuk's arm half bolts straight to the EL05 | 4 |
 | Base skirt | M3×8 BHCS + M3 PEM nut | 4 + 4 |
 | Shells to tapped holes in parts 3, 4 and 5 | M3×8 | 8 |
+
+**How deep a screw goes into a motor** (checked 2026-12-22, by calculation, sheet parts as in the table above). Counted from the surface the part sits on. For an output that's the output's own surface, not the motor's face. **The rule on the bench:** hole depth minus 1.5 mm at an output, minus 1.0 at a back or front.
+
+| screw | reaches in | hole | at most | |
+|---|---:|---:|---:|---|
+| J2 output, M4×10 | 5.2 mm | 7 | 5.5 | fine |
+| **J3 output, M4×14** | **6.05** | 7 | 5.5 | too deep |
+| **J4 output, M3×12** | **4.05** | 5 | 3.5 | too deep |
+| **J4 back, M3×10** | **3.65** | 4 | 3.0 | too deep |
+| J7 back, M3×12 | 5.65 | 8 | 7.0 | fine |
+| **J7 output, M4×10** | **2.8** | 3 | | only 0.2 mm left, the rule leaves too little thread. Measure first |
+| J2 and J3 fronts, M3×10 | 6.8 | 8 | 7.0 | fine |
+
+None of them would touch the bottom by the drawings, but the reserve is too small for an unmeasured motor. **No screw is bought from this table:** parts 3 to 5 get redrawn with other thicknesses, and the lengths are set then.
 
 ## 4. Order of assembly
 0. **Bench each motor alone** on a 48 V current-limited supply with an e-stop in line. Set CAN IDs and measure thread depth on every motor face.
@@ -215,10 +229,11 @@ For test 1 in `electronics/brake/BENCH.md`, which can't run without it. On paper
   - **Pass on the small plate, rose's value, brake still checks it:** motor case at most 60 °C in a 25 °C room. It has to be that low because the bench doesn't show the heat from the knee motor and the second ankle motor.
   - **Write the plate's size next to every result.** Better still, later: both RS00 on one plate, both running.
 - **These lengths are only for this stop.** The friction test (`body/FRICTION-TEST.md`) screws other parts to the same motor and has its own depths: back 2.5 mm, output 3.0. For that test only its own page counts.
-- **Screws for the temperature test's stop, class 12.9:** six M3 × 16 into the output, 3.0 mm deep as drawn, and six M3 × 14 into the housing, 3.8 mm. Measure the threads first: 5 mm deep at the output by the drawing, 5.5 in the front by RobStride's STEP only.
-- **Audit's conditions before it's used** (2026-12-22, read at `ad7e720c`: holds 28 N·m on paper):
+- **Screws for the temperature test's stop, class 12.9:** twelve M3 × 14. Six go 3.0 mm into the output, counted from the output's surface, six go 3.8 mm into the housing. Measure the threads first: 5 mm deep at the output by the drawing, 5.5 in the front by RobStride's STEP only.
+- **Corrected 2026-12-22, found by audit:** the drawings at `ad7e720c` and `7926c0d1` had the output screws 1 mm too deep, 3.5 and 4.0 mm. I had counted from the motor's face, but the output stands 1 mm in front of it. **Not cleared until audit has seen this version. Nobody makes the stop or buys screws before that.**
+- **Audit's conditions before it's used** (2026-12-22; the 28 N·m hold on paper):
   - **Output: only about 3 mm of thread in an unknown material.** Tighten by hand with a short key, not to the full torque of a 12.9 screw.
-  - **Measure every screw** with the calipers before it goes in: at most 3.5 mm into the output, into the front at most the measured depth minus 1.0 mm.
+  - **Measure every screw** with the calipers before it goes in, put through lever and disc. What sticks out of the disc goes into the output: **at most 3.5 mm, counted from the output's surface, not from the motor's face.** No washers, they don't fit into the 6.5 mm holes. For the housing, put through frame and plate: at most the measured depth minus 1.0 mm.
   - **After the first 1 N·m and after every stage:** look for cracks, loose strips and turned screws. G10 can settle under a screw, so check that they're still tight.
   - **Cover on whenever there's power.** Power off before it comes off.
 - **Always push the same way, and log the position.** One degree at the output is 140° electrical (28 poles, 10:1), so a small shift puts the load on another phase, and the hottest one changes.
