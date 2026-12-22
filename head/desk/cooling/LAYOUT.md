@@ -1151,3 +1151,10 @@ Upright 2 to 4 mm of give are enough, lying down no cover does it.
 - Four single feet instead of a ring would make it tip earlier. Cable pulled sideways at the disc: it slides at about 20 N (friction 0.5 guessed) and does not tip. Moving head, nudges and a 2c neck are not in it.
 - **audit's requirement (22 December, own judgement, no standard):** at least 20 N measured on the real one, so at least 22 N on paper, worst pose and direction, at the final neck height. **184 is out.** About 207 across at crown 205. With the 12 taller neck 210 gives 21.9 N, so 212 there. **Drawn with 210 from now on.** Smaller only if thicker or the head lower.
 - The closed ring 10 inside the rim is required, of rubber or similar so it does not slide off the desk. Test: scale at the crown in eight directions, slowly, under 20 N no part of the ring lifts, then a short shove by hand, it settles back. Calculate again once neck, lock and pocket are drawn.
+
+**Cam, 22 December: "2a is best so far but the top of the neck looks funny. heres another idea - the neck design should match the lymb base design".** Drawn with the curve of lymb mini's base (body scaled to 53 across, a bit taller, foot 75 instead of 71 for the motor's plug), on the 210 disc, shown to Cam with the robot's front and side. Looks only, by hand.
+
+- **Outline, height over the desk : radius:** 20 : 37.5, 23 : 36.9, 26 : 34.6, 28.5 : 31.6, 36.5 : 27.5, 47 to 60 : 26.5, 65 : 25, 68 : 20.4, 70 : 15. Round, the same from every side.
+- **Round joint:** r 28.5 about the nod axis (height 94), only 48 wide instead of 75, sits in the shoulder behind a thin gap. Beside it the head's floor is bare, 17 from the nod axis: **27 mm rule not met there by the letter, audit is asked.**
+- **Nod:** 20 down (sideways gap 1.3), touches at 22. At 13 back 8.5.
+- gryp is asked whether motor, plug and bearing fit and whether 48 wide can still hold the head.
