@@ -12,6 +12,23 @@ This holds for everyone nearby, also for whoever holds the button. Only with the
 - **As long as this is the only stop, the robot stays in its support.** Before it walks without the support it needs a stop on its back, a wireless one, or both. Cam chooses then; nothing is planned yet.
 - **The press test is part of every start:** both contacts, checked one by one. nerv reads each contact itself and refuses to arm if one is missing.
 
+## Starting: the motors only come on once everyone is outside
+Decided by the coordinator, 2026-12-22, for the first runs. The power button is on the robot, so whoever presses it stands too close. **Firmware not written, audit hasn't read it yet.**
+
+1. **Before:** press test done, stop button released, robot in its support, arms hanging down, 30 s since the last stop.
+2. **At the robot:** hold the power button for 1 s and let go. This only prepares the start. **All motor ports stay off.**
+3. **Walk out to the stop button,** outside the distances above. The computer stands beside it.
+4. **Type the start code there.** nerv makes a new 4-digit number for every start and the computer shows it. Typing it is the second step. Chosen over a start button on the box because that needs more wires, another plug and a new circuit.
+5. **The robot beeps for at least 5 s.** Then the motor ports come on, still without torque, and the last checks run. No beep heard: press stop.
+6. **The first movement is slow,** starting with the arms hanging.
+
+- **Pressing stop at any moment cancels everything,** in hardware. The start then begins again at step 1.
+- **No code within 2 minutes of letting go of the power button:** the prepared start expires.
+- **Releasing the stop button never starts anything.**
+- **The code is typed by the person holding the stop button,** after looking that nobody is inside. Never by a script, never from another room.
+
+nerv's exact rules are in its `FIRMWARE.md`.
+
 ## How it works
 One latching button with two separate normally-closed contacts, four wires, 5 V, about 2 mA. No chip or firmware anywhere in the button, box, cable or protection board.
 
@@ -171,10 +188,16 @@ Pressed must read both contacts open, released both closed. nerv checks latch 1 
 - **Length from button box to plug: 10 m** (was 5 m). Estimated, because the anchor's height and the frame's size are open: about 1.8 m down from the plug, 1.2 m up to the hand, the rest along the floor.
   - Straight behind the robot, 2.5 m from the shoulder: about 5 m, so the old cable had no slack.
   - In front of it, with the cable led around the robot at 1.5 m: about 9 to 9.5 m.
-  - A wire then has 1.3 ohm. The voltage table allows 3 ohm, so its values stay.
+  - A wire then has 1.3 ohm, about 1.6 with the part behind the plug. The voltage table allows 3 ohm, so its values stay. kore ran `levels.ts` with 6 ohm: no level moves by more than 0.04 V.
+  - **No frame is chosen yet** (rose). With the plug near the top at about 2.1 m the front needs up to 9.8 m, so 10 m only just holds. With the plug low on the leg it needs about 8 m.
   - Lay the cable around the robot, never through the space where it can step or drop. If it doesn't reach, the person stands at the back or side. They don't step closer.
 - **Anchor on the support's frame,** never on the strap or the robot, made for 350 N. The plug sits there, on a swivel, pointing down and out toward the person.
 - **Slack from wall to anchor:** 0.5 m longer than the strap, hung above the head. More if the support follows the robot less closely than 0.2 m.
+- **A trip has to open the plug, not pull on the frame** (kore). So no clip between plug and floor. *Proposed,* rose decides: the plug 10 to 20 cm above the floor on the frame's leg, on the person's side, and the cable above it fixed to the frame. The robot's side stays anchored at the top.
+- **Don't tape the cable down.** Pulling the plug has to work from where the person stands. A floor cover is fine if the cable slides freely in it.
+- **Spare cable** lies in a loose coil beside the person, not on the route. People and the winch crank stay off the route.
+- **Plug the cable in before power-up.** A long cable dragged while unplugged can carry a static charge. By kore's rough sum it could open a 62 mA fuse, which stops the robot but costs a new protection board. audit still has to check this.
+- **Strain relief at the button box: 142 N too,** so the plug opens before the wires tear. **Open:** whether the IDEC box's cable entry holds that.
 - **At most 3 N sideways on the robot,** cable weight and swing included. On one foot it tips at about 10 N.
 - **The frame must not tip at 71 N:** 23 to 43 kg of its own weight, depending on height and foot spread.
 
@@ -204,16 +227,16 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 ## Bench tests before first use on a robot
 **Cold:** tests 1, 2, 7 and 8 also at -10 C or colder, measured at nerv's Q7 or on the protection board. That's the coordinator's working number until Cam says where the robots will be used. A freezer at about -18 C is enough, with the board sealed in a bag with a drying agent. Also bend the cold cable: it must not crack or stiffen so much that it pulls on the robot.
 
-1. **Plug:** 10 pulls each from straight on, 30 degrees left and right, and with the cable on the floor. All must open at 45 to 71 N and the frame may not move. Repeat after many unpluggings.
+1. **Plug:** 10 pulls each from straight on, 30 degrees left and right, and with the cable on the floor. All must open at 45 to 71 N and the frame may not move. Repeat after many unpluggings. **Also pulled from the button's end, with all 10 m laid around the robot and the floor cover on:** friction in the bends may keep the plug shut.
 2. **48 V:** 50.4 and 60 V on each wire. Press the button with the voltage still connected, and measure the opened fuse's resistance at 60 V. Afterwards check the clamp and nerv's supplies.
 3. **48 V through a weak contact:** just below and just above what opens the fuse. Measure how hot the resistor and the clamp get, and what distance to the printed wall that needs.
-4. **Strain relief:** 142 N for 1 minute, straight out, up and sideways. The jacket moves less than 1 mm and the wires stay slack.
+4. **Strain relief,** at the robot and at the button box: 142 N for 1 minute, straight out, up and sideways. The jacket moves less than 1 mm and the wires stay slack.
 5. **Plate contact:** under 0.1 ohm from plate to rail and from plate to nerv's tie point, before and after the pull test.
-6. **Static:** 8 kV contact and 15 kV air, both polarities, 10 each on the plate, the plug's shell and every open contact. Then test each contact alone and measure the clamps' leakage.
+6. **Static:** 8 kV contact and 15 kV air, both polarities, 10 each on the plate, the plug's shell and every open contact. Then test each contact alone and measure the clamps' leakage. **Also plug in a charged 10 m cable,** then measure the fuses.
 7. **Stop time** for each contact alone.
 8. **Contact resistance** of the real button at 5 V, 2 mA.
 9. **Sideways pull on the robot** from the hanging cable, at rest and swinging.
-10. **Brief breaks:** with the robot hanging on its support, shake the cable and press on the plug, the button box and nerv's stop plug from all sides. Record both contacts with a scope: any break counts, even if the robot doesn't stop.
+10. **Brief breaks:** with the robot hanging on its support, shake the cable and press on the plug, the button box and nerv's stop plug from all sides. Record both contacts with a scope: any break counts, even if the robot doesn't stop. **Also with a handheld radio and a phone along the cable, and with the motors switching.**
 
 ## Needed before drawing
 **From nerv**
@@ -247,6 +270,9 @@ Calculated by hand, only the bench test settles it. **On paper, one discharge ca
 - [x] Wall thickness: 3 mm
 - [ ] How a hand reaches the plug at nerv with the chest closed
 - [ ] Route and length of the lead to nerv
+- [ ] rose: plug low on the frame's leg, yes or no
+- [ ] Cable entry of the button box: does it hold 142 N?
+- [ ] audit: the start with a typed code, and static on a dragged cable
 - [ ] Strap length, anchor height and frame size, for the slack and to confirm the 10 m
 - [ ] Before the first run: walk the cable to 2.5 m from each shoulder, in front too, with slack left on the floor
 
