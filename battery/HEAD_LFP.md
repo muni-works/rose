@@ -162,7 +162,7 @@ Every limit made for the old cells, from the library on main. **All new values a
   - `Q1` blocks it, 40 V type. The AFE opens it at 3.69 V per cell without our program. If `Q1` is shorted, `U2` blows `F5` at 3.85 V. **None of the three needs nogn's board or a program.**
   - Program hung: both switches open, by the heartbeat within 0.6 s (drawn, not simulated), by the AFE after 5 s.
 - **"May charge" line:** 0 V off, **about 0.7 V for 0.3 A,** about 2.5 V for 1 A (nogn's levels, 31 kΩ to ground on their side; stuck at 3.3 V gives 1.3 A). It comes from our 3.3 V through a switch that only the living heartbeat holds closed. Dead pack, hung program, cut wire: off. The program takes it down under 0 and over 45 °C, by our sensors at the cells.
-- **Charger's current setting failed (nogn): 0.9 A instead of 0.3, or 1.3 instead of 1.** The program sees it: it knows what it asked for and measures through the 2 mΩ shunt. **More than 0.5 A when it asked for 0.3, or more than 1.2 A at 1 A, for 5 s: line off, charge switch open, stays off until a person looks.** The AFE alone doesn't see it, its lowest charge-current limit is about 2 A here. nogn's input switch alone would let up to 1.85 A through at 7.5 V (their audit); nogn sets it lower, so that no more than 1.5 A reaches the pack, the cell sheet's recommended charge current. It does stop charging under 0 °C and at 3.69 V per cell by itself.
+- **Charger's current setting failed (nogn): 0.9 A instead of 0.3, or 1.3 instead of 1.** The program sees it: it knows what it asked for and measures through the 2 mΩ shunt. **More than 0.5 A when it asked for 0.3, or more than 1.2 A at 1 A, for 5 s: line off, stays off until a person looks. Only if current still flows 1 s later the charge switch opens, and then the whole pack goes off** (its gate check, see #36). The AFE alone doesn't see it, its lowest charge-current limit is about 2 A here. nogn's input switch alone would let up to 1.85 A through at 7.5 V (their audit); nogn sets it lower, so that no more than 1.5 A reaches the pack, the cell sheet's recommended charge current. It does stop charging under 0 °C and at 3.69 V per cell by itself.
 - **"Fully off", also with a hung program (nogn's proposal, accepted):** the button held for 2 s drives `RST_SHUT`. After 1 s more the AFE opens the switches and cuts our 3.3 V (TI SLUSE13B, 12.6).
   - The button may only give `TS2` a short pulse, and bouncing on release mustn't wake it. `LD` has to be under about 0.8 V, so the body goes off first.
   - **Its light needs no program:** an LED from 3.3 V to the button's line. Lit while somebody holds the button, dark when the 3.3 V are gone. Text: "Hold until the light goes out."
@@ -207,6 +207,8 @@ Every limit made for the old cells, from the library on main. **All new values a
   | 18 W | 1.9 A | 0.3 / 0.6 W | 28 / 21 min | 4 / 6 K |
 
   [C], with 26 mΩ per cell new and 52 aged, 1 J per gram and kelvin (assumed). **skul expects resting cells at 32 to 37 °C in a 25 °C room and 37 to 42 °C in a 30 °C room.** So an aged pack at 47 W reaches the 50 °C warning before it's empty. **Slowing the computer to 25 or 30 W on battery solves that** and doubles the run time.
+
+**New load figures from nogn (2026-12-22, estimates): own 20 W mode as the plan, NVIDIA's 25 W mode as the fallback. 40 W is out.** 47 W stays the plan's highest, so the table above holds. **Fallback, 52 W:** about 9 minutes new and 6 aged to 20 %, cell heat 2.4 / 5.4 W, warming about 12 / 18 K, all [C], scaled. **Resistance:** 8.1 V at 6.4 A allows about 230 mΩ at half charge and about 215 at 20 %; the aged pack has 180, warm. In the cold it isn't met, as before. 70 W and 8.6 A stay the worst case until the bench has shown that the module limits itself.
 
 ## 5. Short circuit and heartbeat, for multisim
 
@@ -257,7 +259,9 @@ The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
 
 ## 7. A cell that lets gas out: noticing it, and what then
 
-2026-12-22, asked by skul and the Coordinator. On paper, nothing measured. **nerv and skul agree; nogn agrees to the wire, its levels are open. Audit reads it before anyone builds on it (Coordinator).**
+2026-12-22, asked by skul and the Coordinator. On paper, nothing measured. **nerv and skul agree; nogn agrees to the wire; its levels changed again after audit's review and nogn hasn't seen them yet. Audit rereads it before anyone builds on it (Coordinator).**
+
+**A slow, cold leak isn't noticed. The head has to be safe without any alarm: no spark and no fan where the gas can reach. The alarm only comes on top.** And even that isn't everything: the cell itself can light its gas.
 
 **How much gas [C]**
 
@@ -265,7 +269,7 @@ The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
 |---|---|---|
 | lowest | about 0.5 l | median of published LFP tests, 126 l per kWh [2] |
 | 18650 LFP, full | about 1.0 l | 0.84 l per Ah [3], for our 1.2 Ah |
-| highest | about 1.5 l | up to 61 mmol from a 1.1 Ah 18650 LFP [4, paper not read], at 25 °C |
+| highest | about 1.5 l | up to 61 mmol from a 1.1 Ah 18650 LFP [4, paper not read, charge unknown], at 25 °C. A later review is said to give 32 mmol, 0.8 l, for a full one (search summary, audit) |
 | **plan with** | **1.5 l per cell, 4.5 l if all three go** | |
 
 - **It burns from about 4.5 % in air.** Measured 4.5 % with a gas mixed like that of a big LFP cell [5]; calculated 4.7 % for 18650 [3] and 6.2 % as a median [2]. Electrolyte vapour isn't in these figures and may lower it. **Limit for skul's test: 1.1 %,** a quarter of it.
@@ -277,14 +281,12 @@ The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
 
 | sign | how fast, by hand | how sure |
 |---|---|---|
-| **hot gas in the tunnel:** a small bead sensor at each end, over 90 °C | about 1 s after the gas comes | good. Nothing else gets that hot there. **New: two sensors, four thin wires** |
+| **hot gas in the tunnel:** a small bead sensor at each end, over 90 °C | about 1 s after the gas comes | good for a hot, fast release, **blind for a cold one.** Nothing else gets that hot there. **New: two sensors, four thin wires** |
 | **a cell over 75 °C** (one sensor per cell; off at 53 °C long before) | before the gas, if it heats slowly: LFP cells opened at about 157 to 168 °C [3]. A sensor on the outside lags 10 to 30 s, so after it in a fast case | good |
-| one cell drops 0.5 V against the others within 1 s, without a load step | 0.3 to 0.5 s | weak alone: a loose sense wire looks the same |
+| one cell drops 0.5 V against the others within 1 s, without a load step | 0.3 to 0.5 s | weak alone: a loose sense wire looks the same. With slow heating it can come first: in one study the voltage dropped at 131 to 141 °C, before the cells opened [3, table 4, to check] |
 | a flap opens (contact, skul) | at once | weak alone: a hand or a fall opens it too |
 | pressure | – | no: the tunnel is open at both ends, and doors make pulses too |
 | gas sensor | seconds to a minute, depends on the place | not as the only one: needs a heater and warm-up, drifts, reacts to cleaning spray |
-
-**It isn't sure to be early.** A cell that leaks a little cold vapour shows none of these signs. So the fan, the coil and everything that can spark have to be safe by their place, and this only comes on top.
 
 **Two levels**
 1. **"Maybe": one weak sign. Only the fan stops,** for 30 s at most. Costs nothing if it's wrong.
@@ -305,19 +307,27 @@ A sensor that's broken or unplugged reads out of range. That's a fault with a me
 | after that | nerv | **stops walking, arms down, sits down where it is.** The chest pack is fine, so there's time: nerv's own hardware timer cuts the limbs after 60 s. *Proposed by nerv, I agree:* the body's blowers go off too, so they don't spread the gas |
 | at once | nerv or body | "keep away": **the head is dark and silent by then, so light or sound has to come from the body.** nerv drives the panel's light and beeper by itself, no text. The pattern is for nerv and kore to agree. Dark if the chest pack fails too |
 
-**The wire: one more in the pack's lead, four levels (agreed with nogn)**
+**The wire: one more in the pack's lead (second version, after audit's review, 2026-12-22)**
 
-| level | meaning | how our board makes it |
+| voltage at nogn | meaning | what nogn does |
 |---|---|---|
-| under 0.45 V | cut, or pack dead: no start; while running sit and report | both pins low, or no heartbeat |
-| about 1.1 V | fine | pin A high, pin B low |
-| **about 2.2 V** | **gas** | pin A low, pin B high |
-| 3.3 V | maybe: fan off for 30 s at most (nogn's fan timer allows no more) | both high |
+| under 0.45 V | cut, or pack dead | no start. While running: **fan off for 30 s, once,** no new step, sit, report. The cell may have killed our board before "gas" got out |
+| 0.45 to 1.2 V (0.96) | fine | |
+| 1.2 to 1.7 V | fault on the wire | as "maybe" |
+| **1.7 to 2.15 V (1.92)** | **gas** | everything off |
+| over 2.15 V (2.87) | maybe | fan off, 30 s at most |
 
-- Two processor pins, `A` through 6.8 kΩ, `B` through 3.3 kΩ. With nogn's 100 kΩ to ground: 1.06 and 2.17 V. Their limits: 0.45, 1.6 and 2.75 V. Contact 7 of the lead. **From "fine" to "gas" both pins have to change,** so one stuck pin or a short to 3.3 V gives "maybe" at worst, never "gas". nogn's proposal had "gas" at 3.3 V, where one stuck pin would do it.
-- **Both pins get their supply through the heartbeat's switch,** so a hung program reads as "pack dead", not as "fine" for ever.
-- "Gas" needs three readings in a row, 0.1 s apart. So about 0.3 s on top of the sensor's own second. nogn's side ignores anything under 10 ms, because the change passes through another level.
-- "Maybe" followed by "pack dead" within 1 s counts as "gas": the cell may have killed our board.
+- **Made by a small two-channel buffer, not by the processor's own pins.** Reason 1: a pin of this processor without a driver can sit at about 2.2 V by itself (RP2350 sheet, erratum E9), and that would be "gas". Reason 2: only a separate chip can lose its supply with the heartbeat. Candidate: TI SN74LVC2G34, which allows signals on its inputs while it has no supply; its two inputs and its two outputs aren't neighbours. Inputs with 4.7 kΩ to ground. *Sheet to check.*
+- **`A` through 2 kΩ, `B` through two 2 kΩ side by side, 4.7 kΩ to ground, on our side of the plug.** Fine: A high, B low. Gas: A low, B high. Maybe: both high. With 1 % resistors, 3 % on the supply and nogn's 100 kΩ: 0.92 to 1.00, 1.87 to 1.96, 2.79 to 2.96 V.
+- **Why the 4.7 kΩ sit on our side:** then a bad contact in the plug hardly changes the level at nogn. With them at nogn 1.5 kΩ of contact would turn "gas" into "fine" (audit).
+- **Single faults, by hand (audit's table, with the doubled resistor):** none turns "fine" into "gas". One of the two resistors at `B` open: 1.35 V, a fault. The two outputs shorted together: 1.45 V, a fault. Wire to 3.3 V: maybe.
+- **What still looks "fine": `A` stuck high or `B` stuck low.** Then "gas" comes out as "maybe" or "dead", and the fan still stops. Only the test at each start finds them.
+- **A hung program reads as "dead" after 0.20 to 0.6 s,** because the buffer hangs on the heartbeat's switch. **The main loop may only make its heartbeat if the gas readings are fresh, 0.5 s at most.** Otherwise a hung sensor reading would say "fine" for ever.
+- **From nogn:** a window of two comparators for "gas", because it's a middle level now, and the 10 ms delay in hardware. The program that measures the wire has to be behind a buffer or a low resistance too, so that its own pin can't lift a cut wire.
+- **"Maybe" and then "dead" within 1 s is gas:** needs a small memory in nogn's hardware, or it depends on `U36`. Open, nogn to say. It's the second way only.
+- **Not beside the "may charge" wire in the plug,** which can sit at 2.5 V. What a short between the two does gets worked out once both circuits exist.
+- **Test at each start, without a bypass:** our board sends "gas" for 5 ms, then "maybe" for 5 ms, both shorter than nogn's 10 ms, so nogn's hardware must not react. Our processor measures the voltage on our side, nogn's `U37` on theirs. Both have to be inside the window. **It doesn't test nogn's comparators and their delay;** those need their own test with nerv's agreement. Open.
+- "Gas" needs three readings in a row, 0.1 s apart.
 - One weak sign that stays, such as a flap left open, gives "maybe" once and then only a message.
 - **What stays charged on nogn's board: about 43 mJ** (nogn), enough to light this gas if something shorts. No contact opens there.
 
@@ -338,7 +348,7 @@ A sensor that's broken or unplugged reads out of range. That's a fault with a me
 
 [2] Bugryniec et al., Journal of Energy Storage 87 (2024) 111288, open access: <https://eprints.whiterose.ac.uk/id/eprint/227052/>. All shapes and sizes of cell together.
 
-[3] Howard et al., Batteries 12 (2026) 394, open access: <https://www.mdpi.com/2313-0105/12/10/394>. 1.5 Ah 18650. The figures come from a machine summary of the page, to check against its tables.
+[3] Howard et al., Batteries 12 (2026) 394, open access: <https://www.mdpi.com/2313-0105/12/10/394>. 1.5 Ah 18650. 0.84 l per Ah and the calculated 4.69 % confirmed in the text by audit. **Opening temperatures, voltage drop and gas mix are from a machine reading of tables 3, 4 and 6: a person has to check them.** It doesn't say at which temperature the litres count.
 
 [4] **NOT READ.** Golubkov et al., RSC Advances 5 (2015) 57171: <https://doi.org/10.1039/C5RA05897J>. The figure comes from a search result. It counts as unconfirmed until somebody has read the paper.
 
