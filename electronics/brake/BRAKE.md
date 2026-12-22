@@ -69,7 +69,9 @@ Before, this meant 1.1 kW without end beside the battery: rail +11 K per second.
 
 1. **Wires that can't get there:** short, insulated twice, fixed at both ends. Checked at every assembly.
 2. **Switch X ends it by itself.** At rest a touch only draws 0.6 mA. During a fall it draws brake current until the bus is below the threshold and 2 ms are over, about 2 J. No program, nothing from nerv.
-3. **If X is stuck on as well (second failure):** a light in U37/U57 is on only while a resistor carries voltage. After about 0.5 s (0.38 to 0.60) U21 pulls `BRK_CUT` low, and nerv stops both latches. No program. The longest fall is 0.23 s. **Rail +7 K** until nerv is off. X stuck on alone is harmless, and U20 sees it all the time.
+3. **If X is stuck on as well (second failure):** a light in U37/U57 is on only while a resistor carries voltage. After about 0.6 s (0.41 to 0.74) U21 pulls `BRK_CUT` low, and nerv stops both latches. No program. The longest fall is 0.23 s. **Rail +8 K** until nerv is off. X stuck on alone is harmless, and U20 sees it all the time.
+   - **The light sensor is slow** (nerv), so the timer counts a whole fall as live, gaps of Y included. **Falls 0.8 s apart never trip it,** however many: C18 reaches at most 0.48 of the supply, it trips at 0.55 at the lowest.
+   - **Braking without a longer pause trips it after 0.41 to 0.74 s,** at any power that keeps Y switching. nerv accepts that.
 
 | Way | Ends 1.1 kW after | Cost |
 |---|---|---|
@@ -79,6 +81,9 @@ Before, this meant 1.1 kW without end beside the battery: rail +11 K per second.
 | Thermal cut-off on the plate | seconds to minutes | small ones don't break 50 V DC at 21 A, as far as I know. No sheet checked |
 
 **X (IRF5210S, 100 V, 60 mohm):** 14 J in the longest fall. Its chip gets to about 120 C from 50 C (tab +26 K, estimated from 1.4 g of copper, plus 46 K from IR's 0.75 K/W). Allowed 150.
+
+- **Opening into a touch to ground:** at most 344 W for 28 to 42 us, 10 mJ, chip +20 K. IR's curve allows about 50 A at 25 V for 100 us, here it's 13 A, and even hot (a quarter of the curve) 12 A would last 100 us, over twice as long as needed.
+- **10 V on its gate, not 12:** X then limits a hard short by itself, see below.
 
 ## Heat around the plates
 
@@ -110,13 +115,15 @@ CSD19532Q5B, 100 V. While braking 5.5 W conduction plus up to 3.6 W switching at
 
 | Short | Current | Over after |
 |---|---|---|
-| at the pads, choke down to 0.2 uH | 312 A | 1.3 us |
-| at the pads, choke down to 0.33 uH | 234 A | 1.6 us |
+| **at the pads, X on as it really is** | **about 102 A,** X limits | 1.6 us |
+| at the pads, choke down to 0.2 uH, X ignored | 312 A | 1.3 us |
+| at the pads, choke down to 0.33 uH, X ignored | 234 A | 1.6 us |
 | at the far end of 20 cm of wire | 124 A | 2.6 us |
-| at the pads, without the choke | 1,500 A | |
+| at the pads, without the choke, X ignored | 1,500 A | |
 
-- TI allows 400 A pulsed. What flows is about 0.02 A2s and warms neither copper nor wires noticeably. The choke then returns about 8 mJ through D35/D38.
-- **The board depends on the choke, and it isn't chosen.** Without it 1,500 A flow, far over the switch's 400. No part before the maker's curve up to 310 A is in hand. It must keep 0.2 uH at 310 A and be at most 6 mm high. Coilcraft's sheet can't be downloaded automatically.
+- **X takes less than Y: IR allows 140 A pulsed.** With 10 V on the gate it passes about 102 A at 50 V (112 with the highest Zener) and then has nearly the full bus across it: 6 to 7 mJ, chip about +15 K. That's IR's typical curve (fig. 3), the sheet gives no maximum. With 12 V it would be 140 A. multisim checks whether the falling drain pushes the gate higher for a moment.
+- TI allows 400 A pulsed in Y. What flows is about 0.02 A2s and warms neither copper nor wires noticeably. The choke then returns about 8 mJ through D35/D38.
+- **The choke isn't chosen, and the demand on it stays,** although X limits as well: X's limit is only a typical curve. Without both, 1,500 A would flow, far over the 400 of Y. No part before the maker's curve up to 310 A is in hand. It must keep 0.2 uH at 310 A and be at most 6 mm high. Coilcraft's sheet can't be downloaded automatically.
 - **Normal switching doesn't trip it:** with a shunt of 5 nH 71 mV arrive behind the filter, it trips at 79 to 86. Distributors give 0.5 to 5 nH for the WSK series, Vishay's own sheet is missing. **To be measured on the bench before the first run.**
 - The latch can only hold from about 8 to 9.5 V of supply up (D39), because TI promises the comparator's output from 3.3 V only.
 
@@ -196,7 +203,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 |---|---|
 | Polarity | 0 backwards, 18 diodes undecided |
 | Supply parts | 0 wrong, 5 of 21 chips partly checked, 16 without a rule |
-| Voltage (`brake.volts.json`) | **2 over: D311 and D511.** These Zeners hold the gate of X at 12 V, so they conduct on purpose. The check wants them below 8 V. 52 parts not checked, mostly without a rating in the shared list |
+| Voltage (`brake.volts.json`) | **2 over: D311 and D511.** These Zeners hold the gate of X at 10 V, so they conduct on purpose. The check wants them below 8 V. 52 parts not checked, mostly without a rating in the shared list |
 | Bridges (`brake.bridges.json`) | 40 of 40 answered by the designer. U20, the diodes, J7 and the capacitors: see the table of failures |
 
 ```

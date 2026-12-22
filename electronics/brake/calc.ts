@@ -64,8 +64,15 @@ console.log(`   shunt ${f(I * I * SH, 1)} W, short-circuit trip ${f(12.09 * 7.15
 { const I = 25.4, r = .060 * 1.6, w = I * I * r; console.log(`   X (plus side): ${f(w, 0)} W while braking, ${f(w * .23, 1)} J in the longest fall, chip at most +${f(w * .75, 0)} K above its tab (0.75 K/W, IR data sheet)`)
   for (const kHz of [30, 61]) console.log(`   Y at ${kHz} kHz: ${f(I * I * Rds + 54 * I * tsw * kHz * 1e3, 1)} W; its 12 V supply then needs a bus of ${f(13.1 + (.43 + 48e-9 * kHz * 1e6) * 4.8, 0)} V`)
   const E = .5 * 1.2e-6 * I * I; console.log(`   one freewheel diode open: ${f(E * 1e3, 2)} mJ per switching into Y (274 mJ allowed once, TI), at 15 kHz ${f(E * 15e3, 0)} W and ${f(E * 15e3 * .23, 1)} J in a fall, at 30 kHz ${f(E * 30e3, 0)} W and ${f(E * 30e3 * .23, 1)} J`)
-  const T = (k: number, x: number) => -.92e6 * 1e-6 * k * Math.log(1 - x / 2.85), ref = 2.85 / 2.3
-  console.log(`   cut-off without a program: after ${f(T(1, ref), 2)} s live (${f(T(.75, ref * .98), 2)} to ${f(T(1.12, ref * 1.02), 2)}), longest fall 0.23 s. Until nerv is off (+20 ms): rail +${f((T(1.12, ref * 1.02) + .02) * 1081 / 100, 0)} K`) }
+  // X alone (IR PD-97049B): heat from fig. 11's network, plateau 6.3 V and 81 nC (120 at most) from fig. 6 and the table
+  const Z = (t: number) => .128309 * (1 - Math.exp(-t / 69e-6)) + .377663 * (1 - Math.exp(-t / 1.772e-3)) + .244513 * (1 - Math.exp(-t / 10.024e-3))
+  for (const Q of [81e-9, 120e-9]) { const t = Q * 2.2e3 / 6.3, P = 54 * 54 / 2.12; console.log(`   X opens into a touch to ground, ${f(Q * 1e9, 0)} nC: ${f(t * 1e6, 0)} us, at most ${f(P / 4, 0)} W, ${f(P / 6 * t * 1e3, 1)} mJ, chip +${f(P / 6 * 1.3 * Z(t), 0)} K`) }
+  // cut-off: R22 680k, C18 1u (0.75 to 1.12 of that, assumed), LIVE 0.93 to 1 of the supply, threshold 1.3/2.3 of it. LIVE counted as high all through a fall
+  const thr = 1.3 / 2.3, tau = (k: number) => .68 * k, T = (k: number, x: number) => -tau(k) * Math.log(1 - x)
+  const lo2 = T(.75, thr * .98), hi2 = T(1.12, thr * 1.02 / .93)
+  console.log(`   cut-off without a program: after ${f(T(1, thr), 2)} s live (${f(lo2, 2)} to ${f(hi2, 2)}), longest fall 0.23 s. Until nerv is off (+20 ms): rail +${f((hi2 + .02) * 1081 / 100, 0)} K`)
+  for (const k of [1, .75]) { let v = 0; const p: number[] = []; for (let n = 0; n < 20; n++) { v = 1 - (1 - v) * Math.exp(-.23 / tau(k)); p.push(v); v *= Math.exp(-.57 / (.78 * k)) }
+    console.log(`   falls of 0.23 s, one every 0.8 s, C18 at ${k}: after 1, 2, 3, 20 falls ${[0, 1, 2, 19].map(i => f(p[i], 2)).join(", ")} of the supply, trips at ${f(thr * .98, 2)} at the lowest`) } }
 
 // ---- 5. own consumption ----
 const V = 50, blk = { regulator: 25, comparator: 135, reference: (12.09 - 5) / 49.9e3 * 1e6, divider: V / (Rt + Rb) * 1e6, feedback: 12 }
@@ -87,6 +94,12 @@ for (const v of [50, 24]) { const cold = 1 - 6e-4 * 45, warm = 1 + 6e-4 * 80   /
 { const q = (r: number) => 50 / r * 81e-6; console.log(`   the same test shows an open capacitor: bus sags ${f(q(R * 1.1) / (C * 1.2), 1)} to ${f(q(lo) / (C * .8), 1)} V with both, ${f(q(R * 1.1) / (C * .6), 1)} to ${f(q(lo) / (C * .4), 1)} V with one. Per amp-second: ${f(1 / (C * .8) / 1e3, 2)} at most against ${f(1 / (C * .6) / 1e3, 2)} at least`) }
 const rate = 49.9e3 * 3.3e-9 * .5 / (1e6 * 3.3e-9)
 console.log(`   monitor gone wild on all lines at once: each channel at most about ${f(rate * 100, 1)} % on = ${f(rate * 50 * 50 / R, 0)} W`)
+// With X in the path: at 10 V on its gate it passes about 102 A at 50 V (IR fig. 3, typical; no maximum in the sheet), 112 A at 10.6 V
+{ const h = 1e-9
+  for (const [Is, L, n] of [[102, .22e-6, "choke 0.2 uH"], [112, .22e-6, "choke 0.2 uH, Zener high"], [102, .02e-6, "no choke"]] as [number, number, string][]) { let i = 0, s = 0, t = 0, trip = -1, E = 0
+    while (trip < 0 || t < trip + .5e-6) { t += h; const u = i >= Is ? 54 - .016 * i : .06 * i; i = Math.min(Is, i + (54 - .016 * i - (i >= Is ? 0 : .06 * i)) / L * h); s += (i * SH - s) * h / 1.5e-6; if (trip < 0 && s > .093) trip = t; E += u * i * h }
+    console.log(`8. hard short behind X, ${n}: X limits to ${f(i, 0)} A, ${f(t * 1e6)} us, ${f(E * 1e3, 1)} mJ in X, chip about +${f(E / t * .128309 * (1 - Math.exp(-t / 69e-6)) + E / t * .377663 * t / 1.772e-3, 0)} K`) } }
+// The same without X's limit, as an upper bound for Y:
 // ---- 8. short-circuit switch-off: 43 A nominal (39 to 47), filter 1.5 us, then comparator 0.25 us (TI, typical) and gate of Y 0.25 us (estimate) ----
 { const h = 1e-9, RC = 1.5e-6
   for (const [n, L] of [["at the pads, choke down to 0.2 uH", .22e-6], ["at the pads, choke down to 0.33 uH", .35e-6], ["at the pads, choke still at 0.7 uH", .7e-6], ["at the far end of 20 cm of wire", 1.1e-6], ["at the pads WITHOUT a choke", .02e-6]] as [string, number][]) {

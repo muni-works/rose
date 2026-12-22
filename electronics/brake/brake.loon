@@ -101,8 +101,9 @@
     [rfp [str "R" n 43] "4.7k 1W (holds the gate of X)" "Resistor_SMD:R_2512_6332Metric" [str k "_XG"] [str k "_XD"]]
     [rfp [str "R" n 44] "100 pulse type (switches X on in about 1 us)" R1206 [str k "_XG"] [str k "_XC"]]
     [cfp [str "C" n 30] "22n 100V X7R (switches X on in about 1 us)" C0805 [str k "_XC"] [str k "_XD"]]
-    [rfp [str "R" n 45] "10k (X off without drive)" R0805 "BRK_BUS" [str k "_XG"]]
-    [part [str "D" n 11] "Device:D_Zener" "BZT52C12 12V (gate of X)" "Diode_SMD:D_SOD-123" #["1" "BRK_BUS" "2" [str k "_XG"]]]
+    [rfp [str "R" n 45] "2.2k (X off without drive, within about 40 us)" R0805 "BRK_BUS" [str k "_XG"]]
+    [part [str "D" n 11] "Device:D_Zener" "BZT52C10 10V (gate of X)" "Diode_SMD:D_SOD-123" #["1" "BRK_BUS" "2" [str k "_XG"]]]
+    ;; 10 V on the gate, not more: X then passes about 100 A at most (IR fig. 3, typical). At 12 V it would be 140 A, all that IR allows.
     [part [str "Q" n 0] "Transistor_FET:Q_PMOS_GDS" "IRF5210S 100V 60mR P-channel" "Package_TO_SOT_SMD:TO-263-2" #["1" [str k "_XG"] "2" [str k "_P"] "3" "BRK_BUS"]]
     ;; Y, N-channel on the minus side
     [r [str "R" m 12] "10 (gate)" [str k "Y_O"] [str k "Y_G"]]
@@ -180,15 +181,16 @@
 [rfp "R20" "22k 1% (sensor ground on the live film)" R1206 "NTC_G" "GND"]
 
 ;; ==== cut-off without a program ====
-;; A resistor may be live for a fall (0.23 s at most), never for longer. LIVE is high while either resistor carries voltage. After about 0.5 s
+;; A resistor may be live for a fall (0.23 s at most), never for longer. LIVE is high while either resistor carries voltage. The light sensor is slow,
+;; so LIVE counts as high all through a fall, gaps of Y included. Falls 0.8 s apart never add up to a trip. After about 0.6 s
 ;; of that U21 pulls BRK_CUT low and nerv stops both latches (its J18 pin 5, pulled up on nerv's side). U20 isn't needed for it.
 [r "R21" "100k" "LIVE" "GND"]
-[r "R22" "820k 1% (0.5 s)" "LIVE" "CUT_C"]
-[cfp "C18" "1u 25V X7R (0.5 s)" C0805 "CUT_C" "GND"]
-[r "R23" "1.3M 1%" "+2V85" "CUT_R"]
-[r "R24" "1M 1%" "CUT_R" "GND"]
+[r "R22" "680k 1% (0.6 s)" "LIVE" "CUT_C"]
+[cfp "C18" "1u 25V X7R (0.6 s)" C0805 "CUT_C" "GND"]
+[r "R23" "1M 1%" "+2V85" "CUT_R"]
+[r "R24" "1.3M 1%" "CUT_R" "GND"]
 [c "C19" "1n 50V" "CUT_R" "GND"]
-[part "U21" "Comparator:TLV7031DBV" "TLV7031DBVR (0.5 s)" "Package_TO_SOT_SMD:SOT-23-5" #["3" "CUT_C" "4" "CUT_R" "1" "CUT_O" "5" "+2V85" "2" "GND"]]
+[part "U21" "Comparator:TLV7031DBV" "TLV7031DBVR (0.6 s)" "Package_TO_SOT_SMD:SOT-23-5" #["3" "CUT_C" "4" "CUT_R" "1" "CUT_O" "5" "+2V85" "2" "GND"]]
 [c "C20" "100n 50V" "+2V85" "GND"]
 [part "Q1" "Transistor_FET:2N7002" "2N7002 (BRK_CUT)" "Package_TO_SOT_SMD:SOT-23" #["1" "CUT_O" "2" "GND" "3" "BRK_CUT"]]
 ;; test before every start: U20 fills C18 in about 15 ms, nerv sees both latches stop

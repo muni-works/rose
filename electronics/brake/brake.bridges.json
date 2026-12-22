@@ -56,14 +56,14 @@
   "why": "the other 200k still limits. This decider now sees twice the voltage and switches its switch on for good; 56 V give 9.7 V on the sense pin, below its 12 V supply. The second switch still decides for the channel. The self-test finds it: this switch can't be switched off"
  },
  "R345": {
-  "value": "10k (X off without drive)",
+  "value": "2.2k (X off without drive, within about 40 us)",
   "ends": "BRK_BUS (1) | A_XG (2)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
   "why": "gate of X tied to its source: X stays off. The driver then pulls 12 mA through 4.7k while braking. The channel is dead, the other one holds 1,000 W. The self-test finds it"
  },
  "D311": {
-  "value": "BZT52C12 12V (gate of X)",
+  "value": "BZT52C10 10V (gate of X)",
   "ends": "BRK_BUS (K) | A_XG (A)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
@@ -175,14 +175,14 @@
   "why": "the other 200k still limits. This decider now sees twice the voltage and switches its switch on for good; 56 V give 9.7 V on the sense pin, below its 12 V supply. The second switch still decides for the channel. The self-test finds it: this switch can't be switched off"
  },
  "R545": {
-  "value": "10k (X off without drive)",
+  "value": "2.2k (X off without drive, within about 40 us)",
   "ends": "BRK_BUS (1) | B_XG (2)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
   "why": "gate of X tied to its source: X stays off. The driver then pulls 12 mA through 4.7k while braking. The channel is dead, the other one holds 1,000 W. The self-test finds it"
  },
  "D511": {
-  "value": "BZT52C12 12V (gate of X)",
+  "value": "BZT52C10 10V (gate of X)",
   "ends": "BRK_BUS (K) | B_XG (A)",
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,

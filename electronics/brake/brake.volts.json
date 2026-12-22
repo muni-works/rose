@@ -1114,7 +1114,7 @@
   }
  ],
  "leaks": {
-  "D311": "Zener across gate and source of X. Whatever it draws comes from the driver through 4.7k and only limits the gate to 12 V: X stays on. With X off it sees 0 V",
+  "D311": "Zener across gate and source of X. Whatever it draws comes from the driver through 4.7k and only limits the gate to 10 V: X stays on. With X off it sees 0 V",
   "D511": "as D311"
  }
 }
