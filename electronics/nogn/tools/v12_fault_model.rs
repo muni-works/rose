@@ -34,7 +34,7 @@ fn run(k: &K, t_end: f64, h: f64) -> O {
         v = ((v * k.cv / h + i1 - il + g * k.vbr) / (k.cv / h + g)).max(0.0);
         let i39 = ((v - k.vbr) * g).max(0.0); o.e39 += i39 * v * h; if v > o.v { o.v = v } if v > 15.0 { o.down = t } o.i39 = o.i39.max(i39); o.i1 = o.i1.max(i1);
         // D40, D41 and R977 charge C934 against R978 until Q60 conducts. From there the two transistors hold each other
-        vb += (((v - k.dz - 0.5 - vb) / 10e3).max(0.0) - vb / 22e3) / 10e-9 * h; if t_ov > 0.0 || vb > k.vbe { t_ov += h }
+        vb += (((v - k.dz - 0.5 - vb) / 4.7e3).max(0.0) - vb / 10e3) / 10e-9 * h; if t_ov > 0.0 || vb > k.vbe { t_ov += h }
         // U32
         let slack = if k.slow { 1.0 } else { 0.4 };
         match m {
@@ -58,7 +58,7 @@ fn main() {
     let mut ks = vec![];
     for rf in [0.005, 0.05, 0.2, 0.5, 1.0, 3.0, 10.0, 30.0, 100.0, 300.0] { for (watts, drop) in [(0.2, false), (3.0, false), (7.0, false), (15.0, false), (76.0, false), (76.0, true)] { for cw in [6e-6, 10e-6, 17.6e-6] { for cv in [50e-6, 90e-6, 190e-6] {
         for (l1, isat) in [(8e-6, 5.5), (10e-6, 7.0), (12e-6, 9.0)] { for knee in [2, 6] { for (vbr, rd) in if low { [(14.3, 0.018), (17.0, 0.022)] } else { [(17.6, 0.05), (21.0, 0.065)] } { for u in 0..4u32 {
-            let (ilim, icb, plim, tmr) = if u & 1 == 0 { (2.2, 3.6, 14.0, 0.31e-3) } else { (2.8, 5.9, 30.0, 0.82e-3) }; let (dz, vbe) = match (low, u & 2 == 0) { (false, true) => (12.0, 0.45), (false, false) => (14.1, 0.75), (true, true) => (12.6, 0.45), (true, false) => (12.75, 0.75) };
+            let (ilim, icb, plim, tmr) = if u & 1 == 0 { (2.2, 3.6, 14.0, 0.31e-3) } else { (2.8, 5.9, 30.0, 0.82e-3) }; let (dz, vbe) = match (low, u & 2 == 0) { (false, true) => (11.8, 0.45), (false, false) => (14.1, 0.75), (true, true) => (12.6, 0.45), (true, false) => (12.75, 0.75) };
             ks.push(K { rf, watts, drop, cw, cv, l1, isat, knee, vbr, rd, ilim, icb, plim, tmr, dz, vbe, slow: u & 1 == 1, vin: 53.0 });
         } } } } } } } }
     let go = |ks: &[K], t: f64, h: f64| -> Vec<(K, O)> { let n = 6; thread::scope(|s| { let hs: Vec<_> = (0..n).map(|j| s.spawn(move || ks.iter().skip(j).step_by(n).map(|k| (*k, run(k, t, h))).collect::<Vec<_>>())).collect(); hs.into_iter().flat_map(|h| h.join().unwrap()).collect() }) };

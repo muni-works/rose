@@ -68,3 +68,8 @@ Reason: `D17` and `D808` were drawn backwards until 2026-12-22, and KiCad can't 
 | 47 | Module toggles ESTOP before the heartbeat chip asks for it | start refused | never "run" |
 | 49 | Each soldered pack wire pulled with 20 N at the clip (skul) | nothing moves | joint doesn't move |
 | 48 | Path resistance to the pack, 8 starts, then 10 and 20 mΩ added in the lead | 27 mΩ, then +10 and +20 | within 5 mΩ, at the same pack temperature |
+| 53 | Empty pack, no 48 V, USB-C plugged in | `U12` gets 5 V, loads `U13`, then 20 V. The head stays off and the pack isn't charged: only the neck starts it | 20 V without the settings, or a hot part |
+| 54 | USB-C supply raised slowly over 20 V | `U12` opens at its set value, 22 V. Note the real one | open only at `U19`'s 22.1 to 23.7 V |
+| 55 | Fan stopped, full power, 30 °C room: air at `TH1`, `TH2`, cells, module outside, for 120 s | skul's estimate: board 55 to 63 °C and module 84 to 89 °C after 40 s | module over 91 °C before the fan timer cuts |
+| 56 | Air at `TH2` in normal use, full power, 30 °C room | sets `TH2`'s limit; about 44 °C expected in the free air there |  |
+| 57 | Screw rings of `H1` to `H4` against GND | open, over 10 MΩ | any connection: the frame may touch GND only on nerv |

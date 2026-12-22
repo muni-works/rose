@@ -13,7 +13,7 @@ The next board gets a new placement. Until it exists and passes its checks, nogn
 
 - **Waits on hart:** the pack must stay off after an empty cut until its button or a charger. PR #124, merged as `8c8e6459`. Not yet tested on a real pack.
 - **NVIDIA's module data sheet** (Cam's list). Unchecked until then: its power-down sequence after a hardware cut, and its temperature limits against ours.
-- **48 V on `V12` if `Q1` or `U3` shorts:** clamp and switch-off are drawn. Calculated peak 26.0 V. **Blocks until:** multisim has confirmed it, hart's plus contact is shown to be under 15 V within 1 ms (pack out, asleep, FETs off), and the parts below are replaced: `U6`, `U7`, `U814` (20 V), `U706` (16 V), 25 V capacitors on `V12` and `VSYS_OR`. `U19` (28 V) is too close.
+- **48 V on `V12` if `Q1` or `U3` shorts:** clamp and switch-off are drawn. Calculated peak 26.0 V. **Blocks until:** multisim has confirmed it, hart's plus contact is shown to be under 15 V within 1 ms (pack out, asleep, FETs off), and the parts below are replaced: `U6`, `U7` (19 V at SW), `U814` (20 V), 25 V capacitors on `V12` and `VSYS_OR`. `U19` (28 V) is too close.
 - **Bridge check** (`shared/bridge-check`): no written results yet, the audit has to accept each one.
 - `R812` to `R815`, maker's sheets for `D27`/`D28` and Molex's contacts, `L5`'s land, the replacements for `U6` and `U7`, the coil's part number (audit).
 - **Precharge in hart's pack is required.** Without it up to 202 A flow into this board (multisim). `Q15` is now a CSD18510Q5B, which TI allows 400 A pulsed, so one missed precharge should do no damage here **[C]**. Blocker until the audit has checked the part and a bench start without precharge has shown it.
@@ -28,13 +28,13 @@ None of these is in the netlist or the software. Each one is drawn and checked, 
 
 | Protection | Against | Waits on |
 |---|---|---|
-| Higher-rated `U6`, `U7` (LM61495), `U19`, `U814` (TPS26600), `U706` (TPS70930), 35 V capacitors | 26 V on the 12 V rail | drawing, board area |
+| Higher-rated `U6`, `U7` (LM61495) | 26 V on the 12 V rail. 19 V on their SW pin is the limit, and no reasonable clamp stays under it: a hot SMC30J13A may start at 17.0 V, and 120 A still has to go through it | drawing, board area |
+| Lower clamp with an exact trip point, 13.3 to 13.6 V, **or** higher-rated `U19`, `U814` (TPS26600) and 35 V capacitors | the same, for the parts that take 20 to 25 V | multisim: 19.5 V or less with all tolerances |
 | FET that pulls `POWER_EN` low | `U24` shorted: the module keeps running past the temperature cut | NVIDIA's sheet, to confirm the pin |
 | `U6` and `U7` wait for `SYS_RESET*`, and `POWER_EN` for a stable supply | feeding an unpowered module | NVIDIA's sheet |
 | Fan supply that goes to 12 V without firmware | fan stops with a hung module | design |
 | Heartbeat chip stops the charging: no valid pack data for 1 s, current gone for 10 ms, 65 minutes on a low cell, any `stop` with 0x80 until the pack's button was pressed | live charge contact, dead cell, restart after a short | program, wiring to `U19` and the data line |
 | Second charge limit of 0.5 A in hardware, until current was seen (coordinator) | fault at the charge contact | drawing: `U19`'s limit resistor in two steps, low by default |
-| `Q41`, `Q50`, `Q55` with a higher rating | FDV301N takes 25 V, `VSYS_OR` reaches 26 V (audit) | a part that switches at 1.8 V |
 | Two separate plus and minus wires with a shunt each | a lost spare contact in the battery plug | hart's plug, about 70 mm² |
 | A check for a shorted `Q15` at every start, before the neck's 48 V is let through; if it fails, no neck power and the head says so (coordinator) | the pack loses its only barrier against the 12 V fault | design. Idea: switch `U15` off for 1 ms on pack power; a healthy `Q15` then drops about 0.6 V |
 | A check that `Q44` really opens | a 48 V switch that is stuck on | design |
@@ -45,10 +45,7 @@ None of these is in the netlist or the software. Each one is drawn and checked, 
 | Coating on the coil's joints, plastic sheet under it | bare 48 V at the lower edge | build notes, skul |
 | hart: precharge, fuse at the pack end, plug pull and heat tests | sparks, shorted lead | hart |
 | nerv: stop on silence alone, in writing | dead CAN chips on this board | nerv |
-| Stiffer `SYS_EN` line, own resistor for each EN pin | `U6`, `U7` or `U24` shorted from VIN to EN keeps the module on past both cuts | audit's answer |
-| `R20` as two resistors | one short puts 12.6 V on three EN pins (6.5 and 7 V) | audit's answer |
-| `R905` as two resistors | one short puts 48 V on `U32`'s over-voltage pin (7 V) | audit's answer |
-| Schottky diode in series with `Q19` | `U18` or `Q19` shorted: USB-C's 20 V on `V12`, up to 100 W into `D39` | audit, coordinator. Limiting USB-C to 15 V instead leaves too little power |
 | `TH1` and a second thermistor for the air steps on a cable behind the fan, with protection against 12 V from the fan's plug | heat that the board doesn't see | skul: place, plug, size. Then drawing |
-| Lower clamp and exact trip point, 13.3 to 13.6 V, on the 12 V rail | the parts rated for 20 V | multisim: 19.5 V or less with all tolerances. Otherwise higher-rated parts |
 | "Battery swap" message to the pack | pack can't be switched off with the head closed | program, wiring to the data line |
+| Charging an empty pack from USB-C alone | nothing wakes: charging needs the module, and USB-C doesn't power it. Only the neck can | coordinator: is that acceptable |
+| `U13` programmed with `TPS25751_CONFIG.md`, over-voltage set by hand | blank or wrong, USB-C stays at 5 V | image from TI's tool |

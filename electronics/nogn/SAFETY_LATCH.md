@@ -154,7 +154,9 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 | Dead part | Before | Now |
 |---|---|---|
 | `U26` or `U27`, supplies of the latch chip and the comparator | 48 V or 12.6 V on both at once. Both protections gone, state unknown | `R882` 6.8 kΩ, 0.5 W, and `R975` 470 Ω in front, `D37` and `D38` clamp at about 5 V **[C]**. The comparator takes 7 V. The latch chip is allowed 4.1 V and may die, but the comparator still cuts |
-| `U23`, low-voltage hold | holds `SYS_EN` high from `VSYS_OR`, past `Q40` and `Q54` | its supply comes from `SYS_PU`, behind both switches, through `R974` 47 kΩ. With them open it has no voltage to pass on, and while running it puts at most 5.1 V on `SYS_EN` |
+| `U23`, low-voltage hold | holds `SYS_EN` high from `VSYS_OR`, past `Q40` and `Q54` | its supply comes from `SYS_PU`, behind both switches, through `R974` 47 kΩ. With them open it has no voltage to pass on |
+| `U6` or `U7`, supply to EN | held `SYS_EN` high past both cuts | `SYS_EN` is ten times stiffer (`R20` + `R983`, `R21`), each EN pin has its own 47 kΩ: the line reaches 0.57 V, so the other converters still switch off (audit) |
+| `U18` or `Q19`, dock charging | USB-C's 20 V on `V12`, up to 100 W into `D39` | `D44` in series still blocks. **Hidden fault:** a shorted `D44` isn't noticed. Its leakage, about 0.3 mA at 60 °C at most **[C]**, is under what the rail draws even when off, about 0.5 mA **[C]** |
 | `Q1` or `U3`, 48 V on `V12` | no answer in the netlist. It also reached the pack through `Q15`, a 30 V part (audit) | clamp `D39`; a small hardware latch opens `U32` and keeps it open, see "48 V on the 12 V rail" below; the latch chip then keeps the head off for good. `Q15` is now a 40 V part. **Several parts on the rail don't take 26 V yet,** see `board/DO_NOT_BUILD.md` |
 | `U3`, 12 V converter | 48 V on `DOCK_PGOOD`, through `Q801`'s gate to the module and the heartbeat chip | `R976`, 100 kΩ, and the gate's own clamp |
 
@@ -182,7 +184,7 @@ Calculated with `tools/v12_fault_model.rs`, 53 V in, `U3` dead, no help from fir
 | 300 Ω, 0.2 W | 18 V | under 1 A | 2.8 ms |
 
 - **The load hardly matters for the peak:** 26.0 V at 0.2 W, 25.7 V at 76 W.
-- **It stays open without firmware.** Over 13.2 to 15.7 V on `V12`, `D40` starts a latch made of `Q60` and `Q61`. It holds `U32`'s UVLO pin low until 48 V is unplugged. The first version used the over-voltage pin instead; the audit found that `U32` would then switch on again and again into the short.
+- **It stays open without firmware.** Over about 13.0 to 15.6 V on `V12`, `D40` starts a latch made of `Q60` and `Q61`. It holds `U32`'s UVLO pin low until 48 V is unplugged. The first version used the over-voltage pin instead; the audit found that `U32` would then switch on again and again into the short.
 - **A fault with even more resistance** never lifts `V12` over that limit, because the load takes the current. Nothing is overloaded then, and nothing cuts.
 - **`Q44` takes 25 mJ at most** before it opens, then nothing.
 - **At a light load `V12` stays above 15 V for longer than 6 ms,** because nothing empties its capacitors. The pack's contact doesn't follow:
