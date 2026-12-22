@@ -75,9 +75,14 @@ Each height is anchored to something real and rounded to the nearest 50 mm.
 
 | | height | mass | actuators | compute | anchor |
 |---|---:|---:|---|---|---|
-| **rose mini** | 1200 mm | 18.0 kg | X6-60 / X4-36 / X4-10 | Orin NX | Booster K1 class (K1 is 1150) |
-| **rose full** | 1750 mm | 55.5 kg *(est)* | X12 / X8 / X4-36 | Orin NX | a standard adult human |
+| **rose mini** | 1200 mm | 24.5 kg *(est, was 18.0)* | X6-60 / X4-36 / X4-10 | Orin NX | Booster K1 class (K1 is 1150) |
+| **rose full** | 1750 mm | 57 kg *(est, was 55.5)* | X12 / X8 / X4-36 | Orin NX | a standard adult human |
 | **rose mega** | 2000 mm | 64.3 kg | rana-190 / -140 / -100 | Jetson AGX Thor | a lumberjack: taller *and* broader |
+
+The mini and full weights are part-by-part budgets of the current designs
+([`body/mass/MASS.md`](body/mass/MASS.md)); nothing has been weighed. The old figures came
+from `family.py`, which leaves out shells, screws, wiring, power boards and arm frames. The rest
+of this section still shows its older sizing.
 
 mega carries a ×1.15 bulk factor on top of the height scale, so it is broad
 rather than merely tall: 305 mm stance against full's 232 mm.
