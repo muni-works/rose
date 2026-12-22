@@ -2,7 +2,7 @@
 
 > **DO NOT MAKE `chuk3_base`: its exported files were wrong and have been removed (2026-12-22).** Removed: `stl/chuk3_base.stl`, `chuk3_base.gcode.3mf` and `chuk3_round1_kit.3mf` (the base was on that plate). Don't use older copies of them from git history or from another checkout.
 > - **Why:** the exported shape is wrong: the outer wall beside the release-button slot is damaged. The design in `chuk3_base.loon` is unchanged. The export reports ok and `vcad check` passes, because that check covers printability, not whether the shape matches the design.
-> - **STEP: on hold too,** also for round 2. Nobody has compared it with the design yet.
+> - **STEP: on hold too,** also for round 2. A check found that its surface isn't closed, so it isn't a good file to make parts from either.
 > - **The other six STLs stay.** They match the design in a point-by-point comparison.
 > - **Before the files come back:** the vcad fix for this part has landed, and the new export passes a point-by-point comparison with the exact shape of the design (volume, open edges and a section view aren't enough). Then re-slice the base and rebuild the kit from `chuk3_round1_kit.json`. The STEP needs its own comparison before anything is milled.
 
