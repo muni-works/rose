@@ -1,5 +1,7 @@
 # kore v0 routing: moments
 
+> **Made with a wrong memory footprint (rows 0.65 mm apart, the chip has 0.7).** The routed percentages aren't kore's result, see [FOOTPRINTS.md](../FOOTPRINTS.md).
+
 ## Smart calls (agent)
 - **Reused brain's flow instead of starting over.** fanout.py came from the brain board (the first RK3588 design) and only needed kore's 10-layer stackup and rail→layer map swapped in.
 - **Split DRAM rails across two layers.** LPDDR5 balls interleave VDD2H, VDDQ and VDD2L. One plane layer can't hold them all, so VDD2H went on In6, VDDQ on In3 (free under the DRAMs, beside the SoC), and the rest are routed as traces.
