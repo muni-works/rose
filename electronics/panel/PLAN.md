@@ -87,6 +87,8 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 | Ready to arm | white, slow blink | none |
 | Armed | green, steady | one beep |
 | Press test due, from 3.5 hours | light unchanged | two beeps every 5 minutes |
+| Button held while running, under 3 s | yellow, steady (proposed) | one beep per second |
+| Held for 3 s: sitting down | yellow, blinking, as for "Sitting soon" | one longer beep, then slow beeps (proposed) |
 | Sitting soon | yellow, blinking | slow beeps |
 | Last 20 s before power is cut | red, fast blink | fast beeps |
 | Fault, or arming refused | red, **one long blink, then 1 to 6 short ones,** pause. The count gives the reason | three beeps |
@@ -104,6 +106,10 @@ From the makers' sheets, on paper. Nothing is bought or measured, and stock and 
 | 6 | Panel or cooling | Let it cool down. Check the fan | its 3.3 V, fan, too hot, temperature sensor |
 | no light at all | Panel | Switch off. Check the panel's cable | no 5 V, or panel dead |
 | one short flash every 2 s, no long blink | No contact with nerv | Switch off. Check the panel's cable | cable, or nerv not running |
+
+**Switching off, proposed by nerv, not programmed:** hold the button for 3 s. The robot puts its feet side by side, sits down, switches the motors off, then the head shuts down. Letting go earlier cancels it. If it can't sit, it holds and calls for help. There's no hard cut after a longer hold; the stop button is there for that. nerv itself stays on until the pack is off. Printed next to the button, proposed: "HOLD 3 S TO SIT DOWN AND SWITCH OFF".
+
+**A short press does nothing while running, with one exception in nerv's hardware:** if the pack side is above 51.8 V or the brake board reports a fault at that moment, any press stops the robot at once and it drops. **That doesn't meet the coordinator's rule** that a short press must never cut the power while motors are enabled. Only a circuit change on nerv would. Open.
 
 Decided: these six codes and no display. The "what to do" texts are proposed. If a step doesn't help, the head's message names the exact reason.
 
@@ -182,7 +188,8 @@ Agreed with the coordinator. None of it is written yet.
 - [ ] Exact button part number in gold, its total travel and largest force: not in the sheet
 - [ ] Whether the 8 mm include the board, and the board's thickness (with rose)
 - [x] Switching off: press and hold. A short press must never cut the power while motors are enabled (coordinator)
-- [ ] The hold time, and where the hardware's own forced-off begins (nerv). The printed text has to match
+- [x] Hold time: 3 s, proposed by nerv. No forced-off after a longer hold
+- [ ] nerv: a short press still stops the robot above 51.8 V or with a brake board fault. Circuit change or accepted (coordinator)
 - [ ] Peak at J5 and at the fan with these capacitors, on the bench as the second step of nerv's test 15
 - [x] Capacitor types and heights: KEMET T520, 33 + 22 uF and 2 x 22 uF, 10 %
 - [ ] Their loss over the years at 5 V and chest temperature
