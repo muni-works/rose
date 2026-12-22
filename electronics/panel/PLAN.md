@@ -20,7 +20,7 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 | Function | How | Part |
 |---|---|---|
 | Power button | pulls nerv's wire down through 1k and a diode | **C&K KSC2 with gold contacts (code LFG),** soldered to the board, see below |
-| Button cross-check | the output chip senses the contact itself, so a shorted cable wire can't imitate a press. **100k in series ahead of the chip's input,** so a chip without supply can't pull the button's wire down | diode, 100k pull-up to the panel's 3.3 V, 100k in series, one input |
+| Button cross-check | the output chip senses the contact itself, so a shorted cable wire can't imitate a press. **220k in series ahead of the chip's input,** so a chip without supply can't pull the button's wire down | diode, 220k pull-up to the panel's 3.3 V, 220k in series, one input |
 | Light, sounder | set by nerv through an output chip, address 0x20 | TCA6408A; PUI SMI-1027 |
 | No contact with nerv | a timer resets the output chip after about 1 s, and an oscillator flashes red | SN74LVC1G123, SN74LVC1G132 (planned) |
 | Fan | fan chip, address 0x2F; full speed after 4 s without messages, once nerv has turned that on | EMC2302-2 |
@@ -158,9 +158,10 @@ Every state has its own pattern, so nobody has to tell colours apart. Brightness
 - **Too low, not gone:** the 3.3 V reading below 3.0 V or a slow blower reports it.
 
 **Can this board disturb the power button's wire?** Calculated, not measured:
-- **Without 5 V, yes, as planned until now.** The output chip's inputs conduct into its own dead supply (TI's sheet allows a clamp current above VCCP). That could pull the wire to about 0.7 to 1.4 V. U50 may count anything from 0.84 to 1.16 V down as pressed. **The 100k in series fixes it:** the wire stays at 2.5 V or more, and U50 needs at most 1.87 V (TI, both at 3.0 V).
+- **Without 5 V, yes, as planned until now.** The output chip's inputs conduct into its own dead supply (TI's sheet allows a clamp current above VCCP). That could pull the wire to about 0.7 to 1.4 V. U50 may count anything from 0.84 to 1.16 V down as pressed. **220k in series fixes it:** the wire stays at about 2.7 V, even with the diode shorted, and U50 needs at most 1.87 V (TI, both at 3.0 V). audit accepted the resistor on paper, and suggested 220k instead of 100k for more room.
 - **5 V too high or on the 3.3 V: no.** The diode blocks. If the diode is shorted as well, the wire rises by about 0.2 V.
-- **Bench:** panel plugged in without 5 V, hot and cold, button released and pressed: the wire must read released, then pressed (nerv's test 31).
+- **What's left:** U50 and U55 leak through nerv's two 100k filter resistors. TI only promises 5 uA each, and by audit's sum about 4 uA would already be too much with a healthy panel. Real parts normally leak far less. If it happens, the button looks pressed and arming may fail. audit found no way for it to stop a running robot with both latches armed.
+- **Bench:** measure at BTN_F and BTN_F2 on nerv too, not only on the wire. Panel plugged in without 5 V, hot and cold, button released and pressed: the wire must read released, then pressed (nerv's test 31).
 
 ## Every single fault
 | Fault | What happens |
@@ -227,7 +228,7 @@ Agreed with the coordinator. None of it is written yet.
 **From audit**
 - [x] A shorted blower, a shorted plug or a broken return wire doesn't disturb the power button, the stop contacts or the lights: true on paper **with the panel's own converter, not with today's**
 - [ ] The new converter once nerv has drawn it: highest voltage in a fault, start-up, short in this board's cable
-- [ ] The 100k ahead of the button sense input, and the panel without 5 V
+- [x] The resistor ahead of the button sense input, on paper
 - [ ] Bench: short a blower's plug while it runs. Watch this board's 5 V and 3.3 V, BTN_PWR and the lights. The limiter needs about 2 us, the current is higher until then
 
 **Before an order review**
