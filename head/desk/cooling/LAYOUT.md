@@ -564,3 +564,11 @@ Fans compared first (`layouts.rs`; dirty filter, a quarter less air, worse path;
 - The cells' gas keeps its own free way out. No rain seal may close it.
 - Before choosing the blower: a slower, bigger fan behind hidden openings in the style of the mouth grille or the side rings, and spreading heat into the shell or the neck's metal (45 C touch limit; the neck motor's case itself may reach 75 C). hart allows no air inlet on the side face with the gas opening.
 - What the computer really needs, and the steps above the room limit: slow down before anything gets too hot; if that isn't enough, the robot sits first. The limits in the table are for a dirty filter and a quarter less air.
+
+**Keep-out behind the head board, 22 December (nogn, hart; by hand, nothing measured).** `Q1`, `Q2` (board x 23.5, y 30 and 34.6; head about x -33.6, y -2 and -6.6, z 70) and `Q44` (no place yet) can burn through. They are on the side facing the neck motor.
+
+- Nothing of plastic, no cable and no cell within 20 mm if nothing is in between; also sideways and in front.
+- With a shield towards the motor (nogn): 0.5 mm steel 9 mm behind the board, mineral sheet on the board's side, 15 mm past the parts all round, then 3 mm of air or mineral. That is about 12.5 mm plus the sheet. Insulated from heatsink, USB shell and neck.
+- With a wall towards the cells (hart): 9 mm, 2 mm mineral board, 0.5 mm stainless steel, 3 mm of air to the cell. 14.5 mm in all, no seam or cable hole in front of the parts. The 9 mm may still grow.
+- **In the layout with the neck at x 4:** motor case about 14.6 mm behind the parts, 10.6 if 4 mm round the motor are kept free. So 20 mm free do not fit, the shield just about, not with 4 mm of air at the motor. Lower rear cell about 27 mm away as a box, the nearest one: 20 mm are kept there without a wall.
+- **With the head 9 mm further forward** the motor case would be only about 5.6 mm away. The board has to move back or the motor has to change. Open.
