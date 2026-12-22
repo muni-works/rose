@@ -20,18 +20,18 @@ pub const GOOD12: u32 = 60_000; // V12 without a gap this long: the converter co
 pub const SETTLE: u32 = 300; // ignore "hot" and "fan stopped" this soon after the input supply came back
 
 #[derive(Clone, Copy, Default, Debug)]
-pub struct In { pub v48: bool, pub pack: bool, pub vsys: bool, pub hot: bool, pub low: bool, pub sdreq_n: bool, pub good: bool, pub fan_dead: bool, pub sensor: bool, pub over: bool, pub sag: bool, /** V12 ahead of the ideal diode, over V12_MV */ pub v12: bool, /** TripTest::busy: the gap in V12 is ours */ pub testing: bool }
+pub struct In { pub v48: bool, pub pack: bool, pub vsys: bool, pub hot: bool, pub low: bool, pub sdreq_n: bool, pub good: bool, pub fan_dead: bool, pub sensor: bool, pub over: bool, pub sag: bool, /** V12 ahead of the ideal diode, over V12_MV */ pub v12: bool, /** TripTest::busy: the gap in V12 is ours */ pub testing: bool, /** 48 V is there but too low to say whether Q44 is on, see v48_level */ pub low48: bool }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Why { None, Request, Heat, Fan, Empty, Cut, Memory, Switch, Sensor, Over, Dip, NoRail }
 const WHY: [Why; 12] = [Why::None, Why::Request, Why::Heat, Why::Fan, Why::Empty, Why::Cut, Why::Memory, Why::Switch, Why::Sensor, Why::Over, Why::Dip, Why::NoRail];
 
 /// `cuts` counts hardware cuts in a row: heat, fan, or the module's supply lost while RUN is on and a supply is there.
-pub struct Chip { off: bool, pub why: Why, ran: bool, was_good: bool, steady: u32, cuts: u8, gone48: u32, gonep: u32, armed: bool, dips: u8, dip_t: u32, slip: bool, went: bool, flicks: u8, kept: bool, hold: bool, n12: u8, t12: u32, ok12: u32, falls: u8, p48: bool }
+pub struct Chip { off: bool, pub why: Why, ran: bool, was_good: bool, steady: u32, cuts: u8, gone48: u32, gonep: u32, armed: bool, dips: u8, dip_t: u32, slip: bool, went: bool, flicks: u8, kept: bool, hold: bool, n12: u8, t12: u32, ok12: u32, falls: u8, p48: bool, gap12: bool }
 
 const MARK: u32 = 0x4E47_0000;
 impl Chip {
-    pub fn new() -> Self { Chip { off: false, why: Why::None, ran: false, was_good: false, steady: 0, cuts: 0, gone48: 0, gonep: 0, armed: false, dips: 0, dip_t: 0, slip: false, went: false, flicks: 0, kept: false, hold: false, n12: 0, t12: 0, ok12: 0, falls: 0, p48: false } }
+    pub fn new() -> Self { Chip { off: false, why: Why::None, ran: false, was_good: false, steady: 0, cuts: 0, gone48: 0, gonep: 0, armed: false, dips: 0, dip_t: 0, slip: false, went: false, flicks: 0, kept: false, hold: false, n12: 0, t12: 0, ok12: 0, falls: 0, p48: false, gap12: true } }
 
     /// Two opposite copies for the memory that has to survive.
     pub fn save(&self) -> [u32; 2] {
@@ -78,10 +78,10 @@ impl Chip {
     pub fn step(&mut self, i: In) -> (bool, bool) {
         let back48 = i.v48 && self.gone48 >= ABSENT; let long = i.v48 && self.gone48 >= LONG; let backp = i.pack && self.gonep >= ABSENT;
         let ret48 = i.v48 && self.gone48 > 0;
-        self.gone48 = if i.v48 { 0 } else { (self.gone48 + STEP).min(LONG) }; self.gonep = if i.pack { 0 } else { (self.gonep + STEP).min(ABSENT) };
+        self.gone48 = if i.v48 { 0 } else if i.low48 { self.gone48 } else { (self.gone48 + STEP).min(LONG) }; self.gonep = if i.pack { 0 } else { (self.gonep + STEP).min(ABSENT) };
         let lost = self.was_good && !i.good; self.was_good = i.good;
         // any of three readings, so one stuck low can't make the chip ignore heat and fan stops
-        self.steady = if i.v48 || i.pack || i.vsys { (self.steady + STEP).min(SETTLE) } else { 0 };
+        self.steady = if i.v48 || i.low48 || i.pack || i.vsys { (self.steady + STEP).min(SETTLE) } else { 0 };
         if backp { self.cuts = 0 } // a person pressed the pack's button
         // over-voltage on V12: no returning supply clears it, only both supplies gone until the memory is lost
         if i.over { self.stop(Why::Over) }
@@ -90,7 +90,8 @@ impl Chip {
         if long || backp { self.dips = 0; self.hold = false; self.n12 = 0; self.t12 = 0; self.falls = 0 }
         // each return of 48 V closes Q44 once. The count only goes back after V12 was there for SETTLE
         if i.testing { self.ok12 = 0; self.t12 = 0 } else if self.ran && !self.off && i.pack {
-            if ret48 { self.n12 = (self.n12 + 1).min(FLICKS) }
+            if i.v48 && !self.p48 { if self.gap12 { self.n12 = (self.n12 + 1).min(FLICKS) } self.gap12 = false } // V12 never gone since the last return: Q44 stayed on, only the reading dipped
+            self.gap12 |= !i.v12;
             // a converter that starts and fails again (audit, falls.patch): V12 goes after SETTLE while 48 V stays. Shorter ones are in n12 already, and V12 may still be draining when a loose contact returns
             if self.ok12 >= SETTLE && self.p48 && i.v48 && !i.v12 { self.falls = (self.falls + 1).min(FLICKS) }
             self.ok12 = if i.v48 && i.v12 { (self.ok12 + STEP).min(GOOD12) } else { 0 }; self.t12 = if i.v48 && !i.v12 { self.t12 + STEP } else if !i.v48 || self.ok12 >= SETTLE { 0 } else { self.t12 }; // a converter that keeps restarting for less than SETTLE adds up (audit, t12.patch)
@@ -149,8 +150,12 @@ impl Heat {
 
 /// VSYS_OR counts as there from 9.0 V. U23 lets the module go at about 7 V, so a lost supply always reads as gone by then or soon after.
 pub const VSYS_MV: u32 = 9_000;
-/// 48 V counts as there from 36 V. U32 switches on at 31.6 to 36.2 V.
-pub const V48_MV: u32 = 36_000;
+/// 48 V counts as there from 37 V: U32 switches on at 31.6 to 36.2 V and the reading is 2 % off at worst, so from here Q44 has to be on.
+/// It counts as gone under 29.5 V: U32 switches off at 30.2 to 32.7 V. In between nobody can tell: a dip while the robot catches a stumble, or an aged pack (nerv). Then no fault is counted and it isn't a person either.
+pub const V48_MV: u32 = 37_000;
+pub const V48_GONE_MV: u32 = 29_500;
+/// Lowest sample of the step. Returns (v48, low48).
+pub fn v48_level(mv: u32) -> (bool, bool) { (mv >= V48_MV, mv >= V48_GONE_MV && mv < V48_MV) }
 
 /// V12 counts as there from 9.0 V: it stands at 12.3 V, and the converter lets go at once when it can't hold it.
 pub const V12_MV: u32 = 9_000;
