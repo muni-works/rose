@@ -8,7 +8,7 @@ use charge_rules::*;
 struct Cell { mv: [u16; 3], ma_base: i32, faults: u16, hot: i8, cold: i8, stop: u8, state: u8 }
 const GOOD: Cell = Cell { mv: [3600, 3610, 3590], ma_base: 0, faults: 0, hot: 25, cold: 23, stop: 0, state: WANTS };
 
-/// line: 0 good, 1 dead, 2 one bit wrong in each frame, 3 old magic, 4 the count stands still while the rest changes, also bit 1 beside it, 8 only the count changes, 5 noise, 6 framing errors, 7 first half of each frame only
+/// line: 0 good, 1 dead, 2 one bit wrong in each frame, 3 old magic, 4 the count stands still while the rest changes, also bit 1 beside it, 8 only the count changes, 9 three of four frames broken at random, 5 noise, 6 framing errors, 7 first half of each frame only
 /// pc: 0 does its part, 1 leaves U19 on for good, 2 hangs after `hang`: U19 opens
 struct W { c: Charge2, t: u32, p: Cell, line: u8, wire: [u8; LEN], s48: bool, s19: bool, pc: u8, hang: u32, source: bool, run: bool, person: bool, stuck: u8, contact: bool, dead_pack: bool,
     pin: bool, on19: bool, supplied: u32, flow: bool, since: u32, last: At, closings: u32, on_ms: u32, rnd: u32, frozen: bool, lag: u32, hold: u32, late: u32 }
@@ -19,7 +19,7 @@ impl W {
         for (k, v) in p.mv.iter().enumerate() { b[3 + 2 * k..5 + 2 * k].copy_from_slice(&v.to_le_bytes()) }
         let ma = p.ma_base + if self.flow { 380 } else { 0 } + if self.line == 8 { 0 } else { (self.t / 100 % 7) as i32 };
         b[9..13].copy_from_slice(&ma.to_le_bytes()); b[21..23].copy_from_slice(&p.faults.to_le_bytes()); b[23] = p.hot as u8; b[24] = p.stop; b[26] = p.state | if self.line == 4 { 0x30 | (self.t / 100 % 2) as u8 * 2 } else { (self.t / 100 % 16) as u8 * 16 }; b[28] = p.cold as u8;
-        b[LEN - 1] = b[..LEN - 1].iter().fold(0, |c, &x| crc8(c, x)); if self.line == 2 { b[(self.t / 100 % 30) as usize] ^= 1 << (self.t / 100 % 8) } self.wire = b }
+        b[LEN - 1] = b[..LEN - 1].iter().fold(0, |c, &x| crc8(c, x)); if self.line == 9 && self.rnd >> 30 != 0 { b[5] ^= 1 } if self.line == 2 { b[(self.t / 100 % 30) as usize] ^= 1 << (self.t / 100 % 8) } self.wire = b }
     fn ms(&mut self) { self.t += 1; let k = (self.t % 100) as usize; if k == 1 { self.frame() }
         self.rnd = self.rnd.wrapping_mul(1664525).wrapping_add(1013904223);
         let n = if self.line == 7 { 15 } else { LEN }; let mut byte = if (1..=n).contains(&k) && self.line != 1 && self.contact { Some(self.wire[k - 1]) } else { None };
@@ -49,6 +49,7 @@ fn main() {
     let mut w = go(&|_| {}); w.line = 4; let t = w.opens(9000); ok(&format!("pack's count stands still: open after {} ms", t), t <= 1131); w.run(100_000); ok("and stays open", !w.pin);
     let w = go(&|w| w.line = 4); ok("count stands still from the start: never closes", w.closings == 0);
     let mut w = go(&|_| {}); w.line = 1; w.run(5_000); w.line = 4; w.run(60_000); ok("data gone, then a pack whose count stands still: never closes", w.closings == 2);
+    let mut w = W::new(); w.line = 9; w.run(3_600_000); ok(&format!("three of four frames broken for an hour: {} closings", w.closings), (1..=120).contains(&w.closings));
     let mut w = go(&|w| w.line = 8); w.run(600_000); ok("steady charge, only the count changes: runs on for 10 min (hart)", w.c.at == At::On && w.closings == 2);
     let mut w = W::new(); while w.c.at != At::Test48 { w.ms() } w.p.state = 0; w.run(20_000); let shut = !w.pin && w.c.at == At::Off; w.p.state = WANTS; w.run(20_000); ok("pack stops asking during the start, over 4.10 V: no fault, starts again when it asks (hart)", shut && w.c.at == At::On);
 
@@ -88,8 +89,8 @@ fn main() {
     for _ in 0..10 { w.contact = false; w.run(61_000); w.contact = true; w.run(30_000); } ok("data gone for a minute doesn't clear that (audit)", !w.pin);
     let mut tot = vec![]; for _ in 0..5 { w.person = true; w.run(4_200_000); tot.push((w.on_ms as f64 / 6e4).round() as u32) } ok(&format!("the pack comes back again and again: {:?} min in all", tot), tot == [130, 195, 195, 195, 195]);
     w.p.mv[0] = 3200; w.run(2_000); w.p.mv[0] = 2500; w.run(20_000); ok("a cell that recovers, or another pack that isn't empty, clears it", w.pin);
-    let mut w = W::new(); w.p.mv[0] = 2500; let mut flash = Some(0u8); for _ in 0..60 { for _ in 0..7 * 60_000 { w.ms(); flash = Some(w.c.low_steps()) } w.c = Charge2::new(); w.c.stored_low(flash); w.pin = false } ok(&format!("chip restarts every 7 min: {} min in all", w.on_ms / 60_000), w.on_ms <= 65 * 60_000 + 1);
-    let mut w = W::new(); w.p.mv[0] = 2500; w.c.stored_low(Some(20)); w.run(20_000); let on = w.pin; w.run(9_000_000); ok("restart after a person gave more time: goes on, 30 min left of 130", on && !w.pin && (29..=30).contains(&(w.on_ms / 60_000)));
+    let mut w = W::new(); w.p.mv[0] = 2500; let mut flash = Some(0u8); for _ in 0..60 { for _ in 0..7 * 60_000 { w.ms(); flash = Some(w.c.low_steps()) } w.c = Charge2::new(); w.c.stored_low(flash); w.pin = false } ok(&format!("chip restarts every 7 min: {} min in all", w.on_ms / 60_000), (55 * 60_000..=65 * 60_000 + 1).contains(&w.on_ms));
+    let mut w = W::new(); w.p.mv[0] = 2500; w.c.stored_low(Some(100)); w.run(20_000); let on = w.pin; w.run(9_000_000); ok("restart after a person gave more time: goes on, 30 min left of 130", on && !w.pin && (29..=30).contains(&(w.on_ms / 60_000)));
     let mut w = W::new(); w.p.mv[0] = 2500; w.c.stored_low(None); w.run(60_000); let shut = w.closings == 0; w.p.mv[0] = 3600; w.run(20_000); ok("flash unreadable: no charge on a low cell, a good pack still charges", shut && w.pin);
     let mut w = go(&|w| { w.p.mv[0] = 2500; }); w.run(3_000_000); w.p.mv[0] = 3200; w.run(1000); w.p.mv[0] = 2500; w.run(3_000_000); ok("a cell that recovers starts the time again", w.pin);
 

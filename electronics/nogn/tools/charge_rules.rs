@@ -34,7 +34,7 @@ pub const LONG_WAIT: u32 = 3_600_000;
 /// No more, because the pack also comes back by itself when the head wakes it, and that looks like its button.
 pub const LOW_MAX: u32 = 65 * 60_000;
 pub const LOW_MORE: u8 = 2;
-pub const LOW_STEP: u32 = 5 * 60_000; // the time is kept in flash in these steps, see low_steps
+pub const LOW_STEP: u32 = 60_000; // the time is kept in flash in these steps, see low_steps. A restart costs one at most: the pack's own limit, 60 minutes, has to come first (hart)
 pub const RECOVERED: u16 = 3100; // mV, lowest cell: LOW_MAX starts again
 
 pub fn crc8(mut c: u8, x: u8) -> u8 { c ^= x; let mut n = 0; while n < 8 { c = if c & 0x80 != 0 { c << 1 ^ 7 } else { c << 1 }; n += 1 } c }
@@ -109,6 +109,8 @@ impl Charge2 {
             At::Pause => { if self.wait > 0 { self.wait -= 1 } if self.wait == 0 { self.go(At::Off) } }
             At::Off => if !ok || i.flow { self.t = 0 } else if self.t >= SETTLE { self.go(At::See) },
             // from here on U48 is or was closed: anything wrong opens it in this same call
+            // data lost or standing still counts as a failed try, or a bad data contact closes U48 900 times an hour (audit)
+            _ if self.pack.is_none() || self.rx.same >= SAME => self.fail(),
             _ if !ok => self.go(At::Off),
             At::See | At::See2 => if self.seen >= SEEN { self.go(if self.at == At::See { At::Test48 } else { At::Test19 }) } else if self.t >= SEE + SEEN || (self.t >= SEE && !i.flow) { self.fail() },
             // U48 is off: the current has to stop within LOST and stay away
