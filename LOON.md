@@ -30,7 +30,7 @@ Three rules:
 
 **An assembly**
 - Which parts, how many, where they sit, and how they move (joints and limits).
-- Bought parts: fasteners, motors, cells, with part numbers.
+- Bought parts: fasteners, motors, cells, with part numbers, imported from their shared files.
 - Clearances the design depends on, written as checks that can fail.
 
 ## Files
@@ -96,6 +96,11 @@ Matching sizes and a closed mesh are not enough. A part is orderable only when a
    - Printed: it fits the bed in the stated orientation, and walls, gaps and overhangs meet the process limits.
    - Cut or machined: every web and slot is wide enough for the sheet thickness and the tool.
 6. **Assembly collision check.** With every part in place, bought parts and fasteners included, nothing overlaps anywhere in the joints' range. Declared clearances hold, and each fastener can be put in and reached with its tool.
+7. **Mating data for bought parts is checked** (below). One unchecked bought part that this part bolts to, presses into or plugs into blocks the order.
+
+**Bought parts** such as motors, bearings and connectors each have one shared Loon file. It holds the mounting pattern, thread size and depth, overall length, and connector position. Each number names the maker's drawing, its revision and the page, and the file says who checked it and when. Designs import that file and never copy numbers out of it. If the maker's drawing doesn't give a number, it is measured on a real part or written as unknown.
+
+Our RS02 motor model shows why: it had a mounting pattern of four M4 on a 52 mm circle, and those are the back cover's own screws (RobStride manual, page 7).
 
 The order package records the result of each check, the sampling spacing, the shop limits used and the hash of the file. If the file changes, the record is void.
 
