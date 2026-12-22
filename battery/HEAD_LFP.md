@@ -260,6 +260,13 @@ Every limit made for the old cells, from the library on main. **All new values a
   - **Proof, hot (audit):** this floor against real hot gas or a flame, 450 to 700 °C, for as long as a cell burns, with the temperature measured on the back of the mineral board. Nothing plastic touches the back, fan and motor cable don't catch fire. The gas test with a real cell is done with this floor too. **All of them come before any cells go into a head.**
   - **The 45 mm at the neck coil only stand for the arc's heat,** nobody has checked the number. Against the gas only the tight tunnel helps, and the alarm doesn't count there: a slow, cold leak isn't noticed and the coil stays live.
   - **Not covered: a fall that breaks the tunnel and tears the coil at the same time.** The drop test has to show that the tunnel stays tight. If it can't, the Coordinator decides about what's left.
+- **Motor inside the neck post instead (skul's idea, 2026-12-22): the same rules.** Current limit, switch at the winding and gas test at that spot stay, because the air inlet beside it can pull gas down there. The floor stays as well, for the fan. What gets easier is the heat: 52 to 64 mm and a floor in between. The hour at 100 °C is still done once. **New there: people touch the post.** The switch then has to act early enough for skul's 45 °C touch limit, or the post is insulated.
+- **Where the pack's leads leave the steel tray (skul asked, 2026-12-22):**
+  - **Best from our boards' own compartment,** which the inner wall closes off from the tunnel, not from the tunnel itself. Upper back wall: yes. Not opposite a cell's end, not beside an opening.
+  - **Plus, minus and the thin wires each through its own hole.** Plus and minus never share a gland: a burnt one would short the pack.
+  - Metal gland with mineral packing and an insulating lining of ceramic or mica that stays when the wire's insulation has burnt off. The wire is held on both sides, so nothing rubs after a fall.
+  - **The same for the cells' wires through the inner wall to our board.** They're the worse ones: nothing before the board has a fuse. As short as possible.
+  - The glands are in the hot test, the cold gas test and the drop test. Pass: tight, and no contact between wire and steel.
   - **Air inlet at the neck, facing down: allowed if the same test passes.** There's no distance that's safe by itself. The gas opening points backwards with a lip, never down.
 - **Cover over the gas opening, 2026-12-22, by hand. skul takes it as the basis; Cam hasn't picked a look, nothing is drawn:**
   - **Free area 14 cm² per side,** counted with the cover open and any bars taken off. For example 38 × 38 mm, centred on the cells. **Never under 7:** that covers a cell that empties three times faster than assumed, at 700 °C and 0.1 bar. Anything under 14 needs the Coordinator's yes.
@@ -330,6 +337,42 @@ The load sets the current here, not the cells. What helps is the lower voltage: 
 **What may go on without the test:** circuit, layout, firmware, and the bench with a lab supply instead of cells. **First tests with real cells:** outdoors or in a fire-safe box, pack open, nobody beside it.
 
 The test itself, one page for chest and head: `battery/GAS_TEST.md` in #36.
+
+## 6b. One head for robot and desk, carried by hand
+
+**Cam, 2026-12-22 (from skul): one head, always with its battery. It's swapped between robots while it stays on, and stands on a desk for hours, charging, beside people.** On paper, by hand, nothing measured. All of this is hart's proposal, audit hasn't read it.
+
+**The rules so far don't cover this.** They assume a robot with nerv, which cuts the 48 V and gives the alarm, and nobody close by. **Until the full gas test has passed with this head, nothing changes: no cells in a head near people, not carried, not on a desk, no charging indoors with nobody there** (`GAS_TEST.md` in #36).
+
+**1. Gas near a face**
+- **The openings are at ear height, and at a desk a face is less than a metre away.** Hot gas goes backwards, but the poisonous part spreads in the room. No opening solves that.
+- **HF: 20 to 200 mg per Wh in published fire tests** [6], several kinds of cells, not ours. For one of our cells (3.6 Wh) that's 70 to 730 mg, in a closed room of 30 m³ 2 to 24 mg/m³. The US limits are 5 mg/m³ for 15 minutes and about 25 mg/m³ as immediately dangerous [7]. All three cells: three times as much. **So one cell in a small closed room can be dangerous in the worst case,** and close to the head it's more. Without a fire probably less, not measured for ours.
+- **So the gas test for this head also measures HF and CO at a seated person's face,** 0.5 m in front and beside, and in the whole room. Pass: under the 15-minute limit at the face. If it fails, "next to people for hours" is off with these cells, or the gas needs a filter or another way out.
+- **What people have to know:** alarm or smell means put it down, leave, close the door, air the room from outside, don't touch it. Never carry it out.
+
+**2. Alarm and cut-off without nerv**
+- **On the desk the base has to do nerv's part, in hardware:** 48 V off when `SEAT1` goes to ground, stays off until a person clears it, and the cut within 1 s for a part that burns through.
+- **In the hand nobody warns today:** at "gas" the head goes dark and silent. **New: a beeper and a light in the head that run without the computer,** on our side of the wall, never where gas can reach. They go on the list for the next layout.
+- **Off the neck the head's contacts have to be dead,** also with the pack on (nogn, gryp to show).
+
+**3. Openings and hands**
+- **The places to hold it are away from both openings,** and the shape shows that. A hand over an opening gets 450 °C.
+- **Laid on its side or its back, an opening may not be closed by a flat surface:** ribs or shape keep at least 30 mm free, like the chest pack's rule. The gas test includes one run with one side covered.
+
+**4. A drop from the hand**
+- **Standards drop portable things under 7 kg three times from 1.0 m onto a hard floor** (from summaries, not read in the standards). **Our test: 1.5 m onto concrete, because it's carried at chest height,** at least six drops: both openings, face, back, crown, neck. With dummy cells first.
+- **Pass:** tunnel and floor tight (test gas again), no cell touches steel, no lead loose, both flaps open, no 48 V part nearer to the steel.
+- **After any real drop:** off, off the neck, not charged and not used until the service is done. For the first hour outdoors or on stone, away from people, because a damaged cell can react late. The hour is a guess.
+- **A head that's on should notice a drop itself:** free fall over 0.3 s, so about 0.45 m (motion sensor, nogn to say whether there is one). One that's off doesn't. **If nobody can say, it counts.**
+
+**5. Charging beside people for hours**
+- Same limits as on the robot: over the neck only, so the base makes the neck's 48 V from USB-C. 0.7 A, 45 °C, audit's signature first.
+- The base limits its own current in hardware. Its power supply's faults may not get past it to the neck.
+- **While people sleep or nobody is there: not until the full gas test has passed, and then it's the Coordinator's decision.**
+
+**6. Swapping while it's on**
+- Only while the robot sits and its legs are off. Not under 20 % charge, and with the computer slowed down: about 10 minutes at 47 W, 17 at 30 W, new cells.
+- Service, starts and drops belong to the head and go with it, whatever robot it's on.
 
 ## 7. A cell that lets gas out: noticing it, and what then
 
@@ -428,3 +471,7 @@ A sensor that's broken or unplugged reads out of range. That's a fault with a me
 [4] **NOT READ.** Golubkov et al., RSC Advances 5 (2015) 57171: <https://doi.org/10.1039/C5RA05897J>. The figure comes from a search result. It counts as unconfirmed until somebody has read the paper.
 
 [5] Wang et al., Batteries 10 (2024) 423, open access: <https://www.mdpi.com/2313-0105/10/12/423>. 120 Ah cell, gas mixed again from bottles, without CO2.
+
+[6] Larsson et al., Scientific Reports 7 (2017) 10018: <https://www.nature.com/articles/s41598-017-09784-z>. Seven kinds of cells in a fire, some of them LFP. Only the summary's range is used here; the figures for LFP alone aren't looked up.
+
+[7] NIOSH pocket guide, hydrogen fluoride: <https://www.cdc.gov/niosh/npg/npgd0334.html>. 6 ppm (5 mg/m³) for 15 minutes, 30 ppm immediately dangerous, 1 ppm = 0.82 mg/m³.
