@@ -349,8 +349,8 @@
   },
   "ID_G": {
    "high": 59,
-   "fault": 99.1,
-   "why": "8.7 V at most above VIN_F (D45): 90.4 V + 8.7 V when a dead short at a plug is cut. Simulated with every value at its worst, STATUS.md"
+   "fault": 99.5,
+   "why": "6.3 V at most above VIN_F (D45) when a dead short at a plug is cut: 99.2 V simulated with every value at its worst, 99.5 V signed. Only with 30 mOhm or more in the pack and its leads, STATUS.md"
   },
   "ID_GND": {
    "high": 1,

@@ -3,7 +3,8 @@
 - Pack: 12 cells, own BMS, XT60. Charging goes straight to the pack, never through this board. Gone: Ethernet, neck and hart CAN, panel and HAT plugs, the INA228, port 5.
 - New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4` (the socket sits low at the rear of the chest), clamps, port transistors made for inrush.
 - Fixed: `J1` polarity, CAN pins of `J11` to `J14`, `D1`'s clamp voltage, endless retry after a trip.
-- Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, the port transistors (type and supply), `D45`'s value.
+- Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, the port transistors (type and supply), `Q21` to `Q24` and `Q4` (no data sheet here, **not checked**), the whole robot dropping on a cable short (before walking without a rope).
+- **`Q21` to `Q24` and `Q4` (PSMN5R5-100YSF) count as not checked** until their data sheet is here. Until then the board isn't released for order.
 - **Checks:** `./build.sh` makes the schematic and the board from `nerv.loon` and compares every pin with its pad, every pad with its footprint, polarity, voltages, single broken parts (`nerv.bridges.json`) and ERC. It also stops if this file names a part that isn't on the board.
 - Placement and all copper are in `nerv.loon` (312 parts on the board, 819 vias, 57 power areas). Plugs: battery, brake resistor, converter and legs (`J11`, `J12`) at the bottom, arms (`J13`, `J14`), USB and `J4` at the top.
 - **KiCad 10.0.9, areas refilled: 0 errors, 0 unconnected, 0 shorts** (`./drc.sh BOARD OUT`). 0.3 mm for every net that can reach 30 V in a fault, 0.5 mm between bare pads, 0.2 mm on inner layers. The exceptions are in `nerv.kicad_dru` (pads of one part, tracks leaving 0.5 mm pitch chips, one ground spoke at the port chips' unused input). Signed in `nerv.signed.json`, also for 91 V on the input for microseconds, the worst case below. **The 0.3 mm only count under solder mask: never open the mask over tracks of these nets.** The script first sets the class to 5 mm and expects errors, so a clean result means the rules counted.
@@ -30,7 +31,7 @@
 - 100 ohm and 100 nF at the supply pin of all five TPS48111 (`R106`/`C64`, one pair per port): with real track inductance the jump at the pin would pass the chip's 60 V/us limit. With the filter it's about 2 V/us.
 - `R107`, `C36`, `C37`, `C39` at `U2`'s sense pins, 100 ns: the same jump there.
 - `C7` removed, `C61` to `C63` added (9 x 2.2 uF on `VBUS48`): `C7` is rated for 148 mA of ripple and would see 0.3 to 0.6 A in braking.
-- `D79` and `D3` are 8.0SMDJ54CA, `D1` 8.0SMDJ51CA: 8 kW on the same pads. `D45` (8.2 V Zener) between `Q1`'s gate and source. Both keep `U1`'s gate pin under its 100 V, see the simulation below.
+- `D79` and `D3` are 8.0SMDJ54CA, `D1` 8.0SMDJ51CA: 8 kW on the same pads. `D45` (6.2 V Zener, 2 %) between `Q1`'s gate and source. Both keep `U1`'s gate pin under its 100 V, see the simulation below.
 - `D4` is now an ES5D (5 A lasting): it carries up to about 4 A in a stumble.
 - 10k in the current-reading lines and the port fault line to `U7`: a dead port chip can't put the battery's voltage on `U7`.
 - `R114`, `R115`, `C65`: `U7` reads the brake's 12 V supply on `PB0`, so a failed supply shows before arming.
@@ -101,9 +102,10 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - Legs: without the limit on all motors together a leg can reach 49 A, more than the 45 A the port may open at. In a real fall the port may open.
 - Arm wire, 16 AWG: levels off below 150 C at 17.9 A, also in 80 C air. With torque limits set an arm draws 10 A at most. Only a control fault on an empty battery gets to 19.6 A for 0.3 s (lymb, calculated, +-30 %).
 - Plug, XT30PW(2+2) (Amass data sheet): 15 A rated, below 60 C rise after 4 h; 30 A for 1 min; up to 120 C. With 16 AWG it gives 20 A for a 60 C rise. So 17.9 A means about +48 C (fine up to 72 C air), 19.2 A about +55 C (up to 65 C air).
-- The neck shares an arm's port. A short in the neck drops that arm. Accepted for the first robot; the neck's cable must be guided well (skul).
+- **A hard short in any motor cable usually drops the whole robot at once**, neck and arms too, because the breaker opens with the port. The arms aren't lowered first. Accepted by the coordinator for the first robot, **only in its support or on a rope**. So every motor cable has to be guided and held well (rose, skul).
+- **Open, before walking without a rope:** that whole-robot drop, and the 28 A limit for all motors together (see the first power-up).
 
-**Voltages still over the rating (76 rows, `nerv.volts.over`), all only after a part has already failed, except the last two.** 45 were accepted by the coordinator. New since then: the rows of pins that now count as hit by a dead chip, and the 9.2 V rows. **`U1`'s gate can be over in one corner case (102 V, takes 100 V), see below.**
+**Voltages still over the rating (76 rows, `nerv.volts.over`), all only after a part has already failed, except the last two.** 45 were accepted by the coordinator. New since then: the rows of pins that now count as hit by a dead chip, and the 9.2 V rows. `U1`'s gate stays under its 100 V, but only just: 99.5 V signed, see below.
 
 | Rows | What | What it means |
 |---|---|---|
@@ -119,7 +121,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 
 | Part | Model | Result |
 |---|---|---|
-| `U1` LM5050-1 | TI's own (SNVM010), rewritten line by line for ngspice | **Gate 98.9 V, 101.9 V with `Q2` and `Q3` at their highest gate-drain charge.** Limit 100 V. Table below |
+| `U1` LM5050-1 | TI's own (SNVM010), rewritten line by line for ngspice | **Gate 99.2 V at most**, `Q2` and `Q3` at their highest gate-drain charge. Limit 100 V. Table below |
 | `Q8` CSD19532Q5B | TI's own (SLPM094A) doesn't work in ngspice: 105 nC gate charge, the data sheet says 48 | My model kept: 62 nC and 9.4 nC gate to drain (sheet 48 and 8.7). About 5 W in `Q8` at 600 W braking, 1 W at 60 W |
 | TPS48111 | TI's is encrypted, only runs in PSpice | **The breaker `U2` and the ports are not simulated with the maker's model.** My own model uses the data sheet's numbers. See the bench list |
 | Infineon and Nexperia transistors, Littelfuse clamps | Their sites refuse automatic downloads | Models from the data sheets' numbers |
@@ -131,20 +133,34 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 | Pack | 50.4 V, full. Braking lifts only the side behind `Q1` |
 | Clamps | Highest breakdown in Littelfuse's table plus 6 % for 60 K of heat: `D1` 66.7 V, `D79` 70.5 V, with the resistance from the table |
 | Current | about 990 A through the port at the moment of the cut, mostly from the bus capacitors. An earlier run without them gave 760 |
-| Pack and wires | 0.2 to 0.5 uH, 30 and 40 mOhm. **Assumed**, no such pack has been measured. 0.2 uH with 30 mOhm is the worst |
-| Gate above source | 8.7 V, `D45` at its highest. TI's 14 V without it |
+| Pack and wires | 0.2 to 0.5 uH, 30 and 40 mOhm. **Assumed**, no such pack has been measured. 0.2 uH with 30 mOhm is the worst. **Requirement: pack and leads together must not be below 30 mOhm** |
+| Gate above source | 6.3 V, `D45` at its highest. TI's 14 V without it |
 
 | `D1` 51 V type, `Q2` and `Q3` at their highest gate-drain charge | 0.2 uH, 30 mOhm | 0.2 uH, 40 mOhm | 0.3 uH, 30 mOhm | 0.3 uH, 40 mOhm |
 |---|---|---|---|---|
-| `D45` 8.2 V, on the board | **101.5 to 101.9 V** | 99.5 V | 99.1 V | 97.7 V |
-| `D45` 6.2 V, **proposed**, same case | 99.5 V | 97.3 V | 97.1 V | 95.7 V |
+| `D45` 6.2 V 2 % (6.08 to 6.32 V), **on the board** | **99.2 V** | 97.0 V | 96.8 V | 95.4 V |
+| 6.2 V 5 % (up to 6.6 V) | 99.5 V | 97.3 V | 97.1 V | 95.7 V |
+| 8.2 V, before | 101.5 to 101.9 V | 99.5 V | 99.1 V | 97.7 V |
+
+- **Signed by the coordinator on 2026-12-23: 99.5 V at 30 mOhm and 0.2 uH.** The pack and its leads may not be below 30 mOhm. Measure it before the pack is used.
+- **`U1` can hold the lower Zener.** Its gate output is a current source, 20 to 41 uA at 12 to 75 V in (TI SNVS629F, page 5; how it works: page 12). TI's own table has the gate at only 4 to 9 V above the input when the input is 5 V (page 5), and the sheet has no fault or undervoltage detection on the gate.
+- **`Q1` with the gate at its lowest.** At 20 uA the Zener sits below its 5 mA voltage: at least 5.25 V, reckoned from its highest knee resistance (150 ohm at 1 mA). Calculated from Infineon's curves (Rev. 2.4, diagrams 6 and 9). Below 6 V Infineon states no highest resistance, so the worst column is reckoned with the highest threshold (3.8 V), not guaranteed:
+
+| `Q1` | Resistance, 100 to 125 C | Loss at 15 A, lasting | Loss at 28 A |
+|---|---|---|---|
+| Typical part | 2.3 to 2.5 mOhm | 0.5 to 0.6 W | 1.8 to 1.9 W |
+| Highest threshold and resistance | 3.2 to 3.4 mOhm | **0.75 W** | **2.6 W** |
+| The same with the 8.2 V type | 2.3 to 2.6 mOhm | 0.6 W | 2.0 W |
+
+- **Don't replace `D45` with a 5 % type.** It could sit at 4.97 V, and a cold `Q1` with the highest threshold might not open fully.
 
 - **Corrected on 2026-12-23:** the breaker's transistors `Q2`, `Q3` and `Q1` had the same mistake as the ports', a gate far too steep. Redone with the data sheet's values. `Q2` and `Q3` are fine: at most 0.10 of their 25 C curve when cutting a dead short, also with unequal thresholds, and 0.01 when closing into one. The trip times (0.65 s, 0.91 of the limit) don't depend on it. The brake's `Q8` already matched its sheet.
 
 **Conditions for the first power-up** (coordinator, 2026-12-23; everything else of `d2728f4b` is signed)
 - **All motors together under 28 A, arms, neck and waist included. A condition for walking on the battery**, because the breaker reaches 0.91 of its time limit and nobody states how long the pack holds its 58 A. The program adds up what the commands will draw and scales torque, stiffness and damping of every command by the same factor **before** sending it, every 5 ms. Simulated by rose at 36 V, 80 hard cases and 10 of walking: one leg 32 A at most, whole robot 41 A for single ms. Every 10 ms: 33 A and 48 A, only just enough. Without it: 49 A and 81 A. **Not in these runs: the arms.** The sum relies on the motors' efficiency in rose's model, so measure that on the bench first. The fixed limits (hip and knee 26 Nm, waist 8.5 Nm) stay in the motors on top. No walking on the battery before all this is written, read back and tested.
 - **The ports after the bus was gone.** If `U7` restarts or loses its supply, all four go off in hardware: none of its four pins has a pull-up in reset, 47k pull them down. **If `U7` keeps running, only the program switches them off.** Until it does, the bus coming back above 35.4 V also brings the ports back. Test both with a slowly rising supply, no motor connected.
-- **Every finished cable:** check it with a meter, pin by pin against the motor's own marking, before a motor is plugged in. Pin 1 48 V, 2 GND, 3 CAN_L, 4 CAN_H.
+- **No port is ever switched on with a bare or half-assembled cable in it.**
+- **Every finished cable:** check it for shorts first, every pin against every other. Then pin by pin against the motor's own marking, before a motor is plugged in. Pin 1 48 V, 2 GND, 3 CAN_L, 4 CAN_H.
 - **The motors' input capacitance, one motor of each type.** Not through a port: the breaker only closes above 35.4 V. Needs an adjustable supply, a multimeter, a stopwatch, a 47k and a 1k resistor. At most 0.1 mA flows.
   1. Measure the 47k with the meter, call it R. Motor lying free, nothing on its plug.
   2. Hold the 1k across the motor's plus and minus for 10 s. The meter has to show under 0.05 V, otherwise again.

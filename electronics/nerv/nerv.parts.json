@@ -82,7 +82,7 @@
  {"value": "PSMN5R5-100YSF 100V 5.6mR", "footprint": "LFPAK56", "maker": "Nexperia", "mpn": "PSMN5R5-100YSFX", "lcsc": "C7508977"},
  {"value": "SS510 100V 5A", "footprint": "D_SMC", "maker": "MDD", "mpn": "SS510C", "lcsc": "C19229"},
  {"value": "ES5D 200V 5A 35ns", "footprint": "D_SMC", "maker": "GOODWORK", "mpn": "ES5D", "lcsc": "C2943754"},
- {"value": "BZT52C8V2S", "footprint": "D_SOD-323", "maker": "GOODWORK", "mpn": "BZT52C8V2S", "lcsc": "C2932770"},
+ {"value": "BZT52B6V2S", "footprint": "D_SOD-323", "maker": "MSKSEMI", "mpn": "BZT52B6V2S", "lcsc": "C18547706"},
  {"value": "BAT54WS", "footprint": "D_SOD-323", "maker": "Diodes Incorporated", "mpn": "BAT54WS-7-F", "lcsc": "C124205"},
  {"value": "BZT52C15", "footprint": "D_SOD-123", "maker": "Diodes Incorporated", "mpn": "BZT52C15-7-F", "lcsc": "C177014"},
  {"value": "BAV21WS", "footprint": "D_SOD-323", "maker": "Diodes Incorporated", "mpn": "BAV21WS-7-F", "lcsc": "C151350"},

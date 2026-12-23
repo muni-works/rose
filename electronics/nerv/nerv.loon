@@ -60,9 +60,9 @@
   #["1" "ID_VS" "2" "ID_GND" "3" "ID_GND" "4" "VIN_F" "5" "ID_G" "6" "VIN"]]
 [cfp "C2" "100n 100V X7R (VS bypass)" C0603 "ID_VS" "GND"]
 [rhv "R1" "100 (VS filter)" "ID_VS" "VIN"]
-;; Q1's gate follows VIN_F up when a short is cut. D45 holds it at 8.7 V above VIN_F instead of 14, so U1's gate pin stays under its 100 V.
-;; OPEN: 102 V in the worst corner, a 6.2 V type would give 99.5 (STATUS.md).
-[part "D45" "Device:D_Zener" "BZT52C8V2S (Q1 gate)" SOD323 #["1" "ID_G" "2" "VIN_F"]]
+;; Q1's gate follows VIN_F up when a short is cut. D45 holds it at 6.3 V above VIN_F instead of 14, so U1's gate pin stays under its 100 V.
+;; Keep the 2 % type: with a 5 % one a cold Q1 with a high threshold may not open fully (STATUS.md).
+[part "D45" "Device:D_Zener" "BZT52B6V2S (Q1 gate, 6.2V 2%)" SOD323 #["1" "ID_G" "2" "VIN_F"]]
 [part "D10" "Device:D" "BAV21WS (250V rev-pol GND block)" SOD323
   #["1" "GND" "2" "ID_GND"]]
 ;; computer: 48 V out to a bought converter (75 V input or more, surges to 100 V, 100 uF or more: this port peaks at 85 V). Ahead of the breaker, so a stop doesn't switch the computer off. Only a fuse.

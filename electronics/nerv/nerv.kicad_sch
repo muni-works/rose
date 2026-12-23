@@ -1267,7 +1267,7 @@
 					)
 				)
 			)
-			(property "Value" "BZT52C8V2S (Q1 gate)"
+			(property "Value" "BZT52B6V2S (Q1 gate, 6.2V 2%)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -41519,7 +41519,7 @@
 				)
 			)
 		)
-		(property "Value" "BZT52C8V2S (Q1 gate)"
+		(property "Value" "BZT52B6V2S (Q1 gate, 6.2V 2%)"
 			(at 0 -3.81 0)
 			(effects
 				(font

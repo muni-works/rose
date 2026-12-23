@@ -723,6 +723,18 @@
         "pattern": "Q3_G"
       },
       {
+        "netclass": "P1A",
+        "pattern": "+5V"
+      },
+      {
+        "netclass": "P1A",
+        "pattern": "+5V_BK"
+      },
+      {
+        "netclass": "P1A",
+        "pattern": "USB_VBUS"
+      },
+      {
         "netclass": "HV",
         "pattern": "BRK_D"
       },
@@ -813,18 +825,6 @@
       {
         "netclass": "HV",
         "pattern": "VIN_S"
-      },
-      {
-        "netclass": "P1A",
-        "pattern": "+5V"
-      },
-      {
-        "netclass": "P1A",
-        "pattern": "+5V_BK"
-      },
-      {
-        "netclass": "P1A",
-        "pattern": "USB_VBUS"
       }
     ]
   },
