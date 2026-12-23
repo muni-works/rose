@@ -32,7 +32,7 @@ fn map(cc:usize,rl:f64,p:P)->(f64,u8){let c=0usize;let o=cc%10;let q=[p[0],p[1].
  // back edge over the nape: warm air out below
  if !lv(3)&&p[0]< -20.{let k=BK.get();let s=k.e-0.004*p[1]*p[1]-p[2];let on=1.-ss(-52.,-28.,p[0]);d+=if s>0.{k.n*ss(0.,2.6,s)*on}else{-0.9*gs(s,10.)*on};dark|=s>0.&&s<4.2*on&&on>0.12}
  
- d=smax(d,33.-p[2],2.5+11.5*ss(22.,46.,p[0])+pk(3,11.*ss(-25.,-55.,p[0]),0.)+pk(2,9.*ss(22.,40.,p[1].abs())*(1.-0.6*ss(22.,46.,p[0])),0.));
+ d=smax(d,rise(p),2.5+11.5*ss(22.,46.,p[0])+pk(3,11.*ss(-25.,-55.,p[0]),0.)+pk(2,9.*ss(22.,40.,p[1].abs())*(1.-0.6*ss(22.,46.,p[0])),0.));
  if p[0]< -60.&&BK.get().b>5.&&d.abs()<9.{let(y,z)=(p[1],p[2]-90.);let row=(z/8.).round().clamp(-3.,3.);let hw=(29.5f64*29.5-(row*8.).powi(2)).sqrt()-2.5;let h=(y.abs()-hw).max(0.).hypot(z-row*8.)-2.5;if h<0.15&&d> -6.&&d< -0.4{dark=true}d=smax(d,-(h.max(-d-6.)),0.5);}
  // round side vents: an open ring around a printed disc, 2 x 700 mm2 on the mini
  if !lv(2)&&p[1].abs()>25.{let(x,z)=(p[0]+11.,p[2]-109.);let hole=x.hypot(z)-21.; let hole=hole.abs()-0.45;let o=0;
@@ -75,6 +75,13 @@ fn main0(){if let Some(l)=std::env::args().nth(4){EAR.store(l.parse().unwrap(),s
    let ts:Vec<[P;3]>=if a.len()==1{vec![[e(a[0],b[0]),e(a[0],b[1]),e(a[0],b[2])]]}else if b.len()==1{vec![[e(a[0],b[0]),e(a[1],b[0]),e(a[2],b[0])]]}else{let(p,q,r,s)=(e(a[0],b[0]),e(a[0],b[1]),e(a[1],b[1]),e(a[1],b[0]));vec![[p,q,r],[p,r,s]]};
    for t in ts{let m=headonly(std::array::from_fn(|k|(t[0][k]+t[1][k]+t[2][k])/3.)).1;for p in t{for x in p{out.extend((x as f32).to_le_bytes())}}for p in t{let g:P=std::array::from_fn(|k|{let mut a=p;let mut b=p;a[k]+=0.3;b[k]-=0.3;headonly(a).0-headonly(b).0});let g=norm(g);for x in g{out.extend((x as f32).to_le_bytes())}}out.extend((m as f32).to_le_bytes())}}}}}
  std::fs::write(std::env::args().nth(1).unwrap(),out).unwrap()}
+// Underside rising away from the neck's opening towards the four corners. ph: direction from the neck's middle, 0 front or back, 90 side. The slope makes up for the nod's tilt there: sin(slope) = 0.342 cos(ph) - c, faded in from 6 to 26 degrees so chin and back stay straight in the middle.
+static RISE:std::sync::atomic::AtomicUsize=std::sync::atomic::AtomicUsize::new(0);
+fn ropen(c:f64,s:f64)->f64{let(mut a,mut b)=(20.0f64,50.0f64);for _ in 0..22{let r=(a+b)/2.;let q=(r*c).hypot(17.);if (q/43.).powf(2.5)+(r*s/33.).powf(2.5)<1.{a=r}else{b=r}}a}
+fn rise(p:P)->f64{let k=RISE.load(std::sync::atomic::Ordering::Relaxed);if k==0||p[2]>75.{return 33.-p[2]}let(x,y)=((p[0]+5.).abs(),p[1].abs());let r=x.hypot(y).max(1.);let(c,s)=(x/r,y/r);let ph=y.atan2(x).to_degrees();
+ // the slope is only needed where a finger lies: full up to l past the opening, then level again over 10 mm
+ let(cc,f1,side,l)=match k{2=>(-0.02,28.,0.26,7.),_=>(-0.02,28.,0.26,7.)};let sn=(0.342*c-cc).max(side)*ss(0.,f1,ph);let b=sn.asin();let e=r-ropen(c,s)+1.5;let up=if e>3.{e-1.5}else if e>0.{e*e/6.}else{0.};let up=if up<l{up}else{let t=((up-l)/10.).min(1.);l+10.*(t-t*t/2.)};let near=b.tan()*up;// towards chin and nape one even arc across, radius 85 (2) or 110 (3)
+ let ar=if k==2{85.}else{110.};let arc=y*y/(2.*ar);let t=ss(36.,56.,x);let lift=near*(1.-t)+arc*t;(33.+lift-p[2])*b.cos()}
 fn headonly(p:P)->(f64,u8){let r=map(HO,90.,p);r}const HO:usize=1000;
 
 // finger test at the neck top. World: origin on the nod axis, z up, desk disc top at -74. Neck = turned stem + shoulder round about the nod axis (y). Head = shell with an opening of the same round shape, 2 mm bigger.
@@ -85,7 +92,7 @@ fn grad(f:&dyn Fn(P)->f64,p:P)->P{let e=0.05;std::array::from_fn(|i|{let mut a=p
 fn sdse(p:P,a:f64,b:f64,n:f64)->f64{let f=|q:P|se(q,a,b,n)-1.;let g=len(grad(&f,p)).max(1e-4);f(p)/g}
 fn smin_(a:f64,b:f64,w:f64)->f64{let h=(0.5+0.5*(b-a)/w).clamp(0.,1.);b+(a-b)*h-w*h*(1.-h)}
 fn main(){LV.store(2,std::sync::atomic::Ordering::Relaxed);
- let a:Vec<f64>=std::env::args().skip(1).map(|x|x.parse().unwrap()).collect();let(ra,rb,n,kn,ke,lo,hi)=(a[0],a[1],a[2],a[3],a[4],a[5],a[6]);
+ let a:Vec<f64>=std::env::args().skip(1).map(|x|x.parse().unwrap()).collect();RISE.store(a.get(11).cloned().unwrap_or(0.) as usize,std::sync::atomic::Ordering::Relaxed);let(ra,rb,n,kn,ke,lo,hi)=(a[0],a[1],a[2],a[3],a[4],a[5],a[6]);
  let pf:Pf=if a[7]<0.5{vec![(22.,37.5),(24.5,36.6),(27.5,35.1),(33.,31.9),(40.,29.4),(48.,27.7),(56.,26.7),(61.,26.5),(99.,26.5)]}else{vec![(22.,37.5),(24.5,36.6),(27.5,34.9),(33.,31.2),(38.,28.8),(43.,27.4),(49.,26.6),(54.,26.5),(99.,26.5)]};
  let neck=|p:P|{let r=p[0].hypot(p[1]);smin_(r-b1(&pf,p[2]+96.),sdse(p,ra,rb,n),kn).max(-60.)};
  let hs=|p:P|{let q=[p[0]-5.,p[1],p[2]+50.];let f=|q:P|headonly(q).0;let g=len({let e=0.4;let g:P=std::array::from_fn(|i|{let mut a=q;let mut c=q;a[i]+=e;c[i]-=e;(f(a)-f(c))/(2.*e)});g}).max(0.35);{let(u,v)=(f(q)/g,-sdse(p,ra+2.,rb+2.,n));if ke<0.{let r=-ke;(u.max(v)).min(-r)+(u+r).max(0.).hypot((v+r).max(0.))}else{smax(u,v,ke)}}};

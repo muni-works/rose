@@ -1393,3 +1393,23 @@ Diagonally the lever is only about half of the 40 mm used so far, so the same mo
 - **Correction, air (`newair2.rs`):** the wide board leaves only about 8.6 cm2 for the air to get past it to the cooler, which the earlier figure left out. First head, 36 W, clean / dirty / harsh: about 28 / 27 / 12 instead of 30 / 29 / 16. The way of the air round the board into the fins is not drawn.
 
 **gryp's balance springs, new way (by hand, not drawn):** four small pull springs inside the shoulder, thin steel cables over the motor to a strip 2 thick and 12 wide, 25.2 to 27.2 over the nod axis, held by two arms at 34 to 37 to each side. For that the fan goes 1 higher: z 79 to 89, x -25.5 to 27.5 with its soft mount. The gap above it to the tray shrinks from 6 to 5, not in the air figures.
+
+### Softer chin: more room for fingers diagonally (2026-12-23, sketch, Cam has not picked it yet)
+
+audit held the rod test back: a 76 degree wedge holds a rod once friction is over about 0.78, so today's shape would probably fail. Goal 90 at the diagonals, at least 85. Head: `corner.rs` (seventh argument 2), finger sum: `press.rs` (last argument 2, 0 is the shape before). Picture `skul-chin-low-angles.png`, not in the repo.
+
+The underside stays level in the middle, front to back. Away from the middle it rises from the neck's opening outwards, then runs into one even arc across the chin, radius 85.
+
+| Direction | Before | Softer chin, centred | 1 mm off, up, forward or back |
+|---|---:|---:|---:|
+| front, back | 70 | 70 | 70 |
+| 15 aside | 71 | 74 | 73 |
+| 30 | 73 | 90 | 79 |
+| 45 | 76 | 92 | 93 |
+| 60 | 80 | 96 | 96 |
+
+Front and back stay at 70, the lever there is 40, so the force limit protects. 15 aside the lever is about 33 to 36 now, audit has to judge it. 1 mm off to the side not run. Tried and dropped: a chin that stays straight from the front with the hollow behind it (66 at 30).
+
+**gryp's joint fits in 3D on a 0.2 mm grid:** two bars and springs, nothing over the motor. Shoulder's edge on the neck itself: 2 under the nod axis, front and back (the earlier "12.5 over" was as seen from the nodding head). Coil 14 to 27 over the axis. Second board z 64 to 94.
+
+**Desk base, nogn's handover:** `electronics/nogn/PEDESTAL.md` (48 V, older), `DESK_NECK_LIMIT.md` (current), `NOD_SUPPLY.md`, commit `0e509aec`. No schematic, no parts list. Board 80 x 30 x 12, not proven. Nod 16 V. Not read yet.
