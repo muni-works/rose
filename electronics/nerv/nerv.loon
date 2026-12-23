@@ -201,7 +201,7 @@
 ;; Reading side. U95 follows each tap and hardly loads it: OPA4376, 10 pA at most at 25 C, hot only as a typical curve; even 10 nA would be 10 mV of the 0.52 V in question.
 ;; U94 (second ADS7128, address 0x11 through R957) measures. A whole gate reads 0.52 V above HS_SRC_RBO, an empty one about 0. Resistor errors: up to about 0.12 V at 70 V.
 ;; Limit 0.26 V, five readings 5 ms apart, filter 10 ms: 50 to 75 ms by hand, wanted 100. U94 and U95 can't switch anything: nerv's program reacts (FIRMWARE.md).
-;; AIN3 and AIN4 read the two fast gate bits below, AIN6 and AIN7 are outputs for FT1_T and FT2_T (inputs until set up, then low). Only AIN5 is free, R958 holds it at ground:
+;; AIN3 and AIN4 read the two fast gate bits below, AIN6 and AIN7 are outputs for FT1_T and FT2_T (inputs until set up, then low). AIN5 reads the brake bus (R1171 to R1173). None is free:
 ;; HV_REF, the charger inputs, P5_IN and the heat sensors at Q2/Q3 need a chip of their own. NOT DRAWN.
 ;; Coating and a clean gap round the three taps.
 [part "U95" "Amplifier_Operational:OPA4376" "OPA4376AIPWR (gate readback followers)" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
@@ -214,9 +214,8 @@
 [c "C953" "1n 50V C0G (U94 input)" "Q3_RBA" "GND"]
 [c "C954" "1n 50V C0G (U94 input)" "HS_SRC_RBA" "GND"]
 [part "U94" "nerv:ADS7128RTE" "ADS7128IRTER (gate readback, address 0x11)" "Package_DFN_QFN:WQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm"
-  #["15" "Q2_RBA" "16" "Q3_RBA" "1" "HS_SRC_RBA" "2" "GS2_Q" "3" "GS3_Q" "4" "U94_FREE" "5" "FT1_T" "6" "FT2_T" "7" "+3V3" "10" "+3V3" "8" "U94_CAP" "11" "U94_ADDR" "13" "I2C_SCL" "14" "I2C_SDA" "9" "GND" "17" "GND"]]
+  #["15" "Q2_RBA" "16" "Q3_RBA" "1" "HS_SRC_RBA" "2" "GS2_Q" "3" "GS3_Q" "4" "BRKV_S" "5" "FT1_T" "6" "FT2_T" "7" "+3V3" "10" "+3V3" "8" "U94_CAP" "11" "U94_ADDR" "13" "I2C_SCL" "14" "I2C_SDA" "9" "GND" "17" "GND"]]
 [r "R957" "11k 1% (U94 address 0x11)" "U94_ADDR" "GND"]
-[r "R958" "10k (free input at ground)" "U94_FREE" "GND"]
 [c "C955" "1u 10V X5R (U94 AVDD, DVDD)" "+3V3" "GND"]
 [c "C956" "1u 10V X5R (U94 DECAP)" "U94_CAP" "GND"]
 ;; ---- fast gate bits: was each pad empty BEFORE the latch opened U2? (start test of the strikes, audit 2026-12-23) ----
@@ -232,7 +231,7 @@
     [cfp [str "C" [+ k 21]] "22p 200V C0G 5% (gate edge, 2 of 2)" C0603 [g "A"] [g "N"]]
     [c [str "C" [+ k 22]] "100p 50V C0G 5% (gate edge divider)" [g "N"] "GND"]
     [r [str "R" [+ k 20]] "1M 1% (bias)" "GS_VB" [g "N"]]
-    [r [str "R" [+ k 21]] "4.7k (input current under 2 mA in a real short)" [g "N"] [g "I"]]]]
+    [r [str "R" [+ k 21]] "4.7k (input current 3 to 4 mA in a real short)" [g "N"] [g "I"]]]]
   #[2 3]]
 [r "R1033" "10k 1% (bias and threshold)" "+3V3" "GS_VB"]
 [r "R1034" "2.4k 1% (threshold 0.40 V below the bias)" "GS_VB" "GS_VT"]
@@ -413,25 +412,46 @@
 
 ;; ==== ports x5: same circuit; ports 1-4 share values, port 5 (neck) differs. TPS48111 + back-to-back FETs + shunt ====
 ;; Limbs are set for the MINI (coordinator 2026-12-22): 10 A average, 17 A for 0.6 s, 35 A for 0.3 s (rose, estimated).
-;; IOC 16 A, 14.9-16.5 A (blanked): RIWRN = 11.9 x 100 / (0.002 x 16) = 37.2k -> 37.4k. The XT30 plug carries 15 A for good, so 20 A forever was too much.
+;; IOC 16 A, about 14.5-17 A by hand (blanked): RIWRN = 11.9 x 100 / (0.002 x 16 + 18.3 mV) = 23.7k. The XT30 plug carries 15 A for good, so 20 A forever was too much.
 ;; CTMR 100u with 100k: 1.6 s typ, 0.85-2.4 s. rose, simulated: at most 0.61 s above 14 A (get-up at 1.5x load, 36 V), walking 0.16 s. TI: a shorter overload empties
 ;; CTMR through a switch in the chip, so walking peaks should not add up. TO BE TESTED: with only the 2.5 uA sink they would, and cut a leg. PROPOSED, multisim to run it.
-;; ISC 44 A instant (38.9-50.1 A): RISCP = 88 mV / 15.6 uA - 464 = 5.18k -> 5.23k. Was 30 A. 10 A continuous is a firmware
+;; ISC 45 A instant (37.3-52.8 A; was 38.9-50.1): RISCP = (2 mohm x 45 A + 18.3 mV) / 15.6 uA - 464 - 100 = 6.34k. 10 A continuous is a firmware
 ;; limit from IMON (VALUES.md). Port 5 (neck) has its own, lower values: see below.
 ;; Back-to-back, both FETs on PU/PD (SLUSEE5E 9.1). FET A (drain to the shunt) blocks forward current and
 ;; FET B blocks backfeed from a live chain; a body diode means only FET A can cut a port. G unused (INP_G = GND).
 ;; Second path for a port whose FETs fail short: the MCU (BUS_CUT) and the STOP latch also pull the INPUT
 ;; hot-swap EN low, cutting VBUS48 for all ports (verified 2026-12-17; see STATUS.md).
 
-[let port [fn [n p u k feed ctmr rsh riwrn riscp rimon fet fetfp]
+;; ---- redrawn 2026-12-23 (audit's go: circuit only). BY HAND plus a scratch copy of multisim's port model, NOT RUN BY MULTISIM. No routing, no motor on any port before that ----
+;; Order: feed - shunt - FET A - FET B - _OUT (2.2u, clamp, Schottky, diode to the brake bus, dividers, bleed, port test) - coil L110n - _PLG - plug.
+;; COIL: at least 0.6 uH LEFT after tolerance, heat and peak current (audit). Type OPEN, no footprint: air core, or a maker's curve that reaches 200 A. Own mechanical hold.
+;; SCHOTTKY beside the clamp: without it the SMBJ58A takes 200 to 300 A forward (sheet 100). Type and its pulse rating OPEN until multisim has its current.
+;; SENSE PINS: 60 V/us, not below -1 V. Two measures, because a filter alone doesn't do it:
+;;  - 4 x 2.2u at the feed instead of 1. The jump at CS- is the FET's current going into that capacitor: about 133 V/us with one, about 30 with four (model). All four right between shunt and ground.
+;;  - 100 ohm and 3.3n at CS+ (R?00 is that resistor), CS- and the tap for ISCP, 0.33 us each, Schottky to ground behind each 100 ohm.
+;;    ISCP itself gets no clamp: 1 uA of leakage there is 3 A at the limbs. Its clamp sits on _ISN, and 10n across RISCP make the pin follow _ISN at once, pin capacitance included.
+;;    R 0.1 %, C 1 %: the three have to stay equally slow. 2.2 % apart gives up to about 45 mV at a healthy port while its neighbour is shorted; the limbs trip at 75 mV or more. NOT SHOWN to be enough.
+;;    A short right on the bus: about 60 V/us, so AT the limit, no margin. Port chips still count as damaged after one (audit).
+;; CS- draws 160 to 200 uA, so 100 ohm look like 18.3 mV (16 to 20) of shunt voltage. All three set-points are corrected for it (SLUSEE5E eq. 28, 29, 31).
+;; R?04 100k instead of 10k on the motor ports: 3.4 V/ms. With 10k the first port to come on fills the brake board's 1,880 uF at about 65 A and trips.
+[let port [fn [n p u k feed ctmr rsh riwrn riscp rimon rpu fetsym fet fetfp]
   #[[part [str "RS" [+ 10 n]] "Device:R_Shunt" rsh SHUNT
        #["1" feed "4" [str p "_SH"] "2" [str p "_SNP"] "3" [str p "_SNN"]]]
     [part u "nerv:TPS48111Q1" "TPS48111LQDGXRQ1 (port)" "nerv:TI_DGX0019A_VSSOP-19"
-       #["20" feed "18" [str p "_CSP"] "17" [str p "_SNN"] "19" [str p "_ISCP"] "1" [str p "_ENP"] "2" "GND"
+       #["20" feed "18" [str p "_CSP"] "17" [str p "_CSN"] "19" [str p "_ISCP"] "1" [str p "_ENP"] "2" "GND"
          "3" [str p "_INP"] "4" [str p "_FLTT"] "5" [str p "_FLT"] "6" "GND" "7" [str p "_IMON"] "8" [str p "_IWRN"] "9" [str p "_TMR"]
          "10" [str p "_DIODE"] "12" [str p "_BST"] "13" [str p "_SRC"] "14" [str p "_PD"] "15" [str p "_PU"]]]
-    [r [str "R" [+ 100 k]] "100 (RSET)" [str p "_SNP"] [str p "_CSP"]]
-    [r [str "R" [+ 101 k]] riscp [str p "_SNP"] [str p "_ISCP"]]
+    [r [str "R" [+ 100 k]] "100 0.1% (RSET, CS+ filter; never less, audit)" [str p "_SNP"] [str p "_CSP"]]
+    [r [str "R" [+ 1130 n]] "100 0.1% (CS- filter)" [str p "_SNN"] [str p "_CSN"]]
+    [r [str "R" [+ 1140 n]] "100 0.1% (ISCP filter)" [str p "_SNP"] [str p "_ISN"]]
+    [cfp [str "C" [+ 1130 n]] "3.3n 100V C0G 1% (CS+ filter)" C0603 [str p "_CSP"] "GND"]
+    [cfp [str "C" [+ 1140 n]] "3.3n 100V C0G 1% (CS- filter)" C0603 [str p "_CSN"] "GND"]
+    [cfp [str "C" [+ 1150 n]] "3.3n 100V C0G 1% (ISCP filter)" C0603 [str p "_ISN"] "GND"]
+    [part [str "D" [+ 1100 n]] "Device:D_Schottky" "BAT46WJ 100V (CS+ not below GND)" SOD323 #["1" [str p "_CSP"] "2" "GND"]]
+    [part [str "D" [+ 1110 n]] "Device:D_Schottky" "BAT46WJ 100V (CS- not below GND)" SOD323 #["1" [str p "_CSN"] "2" "GND"]]
+    [part [str "D" [+ 1120 n]] "Device:D_Schottky" "BAT46WJ 100V (ISCP tap not below GND)" SOD323 #["1" [str p "_ISN"] "2" "GND"]]
+    [r [str "R" [+ 101 k]] riscp [str p "_ISN"] [str p "_ISCP"]]
+    [c [str "C" [+ 1160 n]] "10n 50V X7R (ISCP follows its tap)" [str p "_ISN"] [str p "_ISCP"]]
     [r [str "R" [+ 102 k]] riwrn [str p "_IWRN"] "GND"]
     [cfp [str "C" [+ 100 k]] ctmr C0805 [str p "_TMR"] "GND"]
     ;; latch off after a trip instead of retrying (SLUSEE5E 8.3.3.2). 3.3 uA max x 100k = 0.33 V, under the 1.03 V a retry count needs.
@@ -442,33 +462,39 @@
     [rhv [str "R" [+ 230 n]] "47k (keeps a dead chip off the MCU)" [str p "_IMON"] [str p "_IMONF"]]
     [c [str "C" [+ 101 k]] "1n 50V" [str p "_IMONF"] "GND"]
     [cfp [str "C" [+ 102 k]] "1u 25V (CBST)" C0603 [str p "_BST"] [str p "_SRC"]]
-    [r [str "R" [+ 104 k]] "10k (PU slew)" [str p "_PU"] [str p "_GB"]]
+    [r [str "R" [+ 104 k]] rpu [str p "_PU"] [str p "_GB"]]
     [r [str "R" [+ 105 k]] "10 (PD fast-off)" [str p "_PD"] [str p "_GB"]]
     [cfp [str "C" [+ 104 k]] "22n 250V X7R (gate slew; the gate can reach 107 V)" C0805 [str p "_GC"] "GND"]
     ;; 470: without it the 22n feeds the gate while the chip tries to switch off into a short (multisim 2026-12-22). PROVISIONAL until multisim's last run.
     [r [str "R" [+ 360 n]] "470 (lets PD empty the gate first)" [str p "_GB"] [str p "_GC"]]
-    [cfp [str "C" [+ 260 n]] "2.2u 100V X7S (at the port's feed)" C1210 feed "GND"]
-    [part [str "Q" [+ 10 n]] "nerv:NMOS_LFPAK56" [str fet " (FET A)"] fetfp
+    [cfp [str "C" [+ 260 n]] "2.2u 100V X7S (at the port's feed, 1 of 4)" C1210 feed "GND"]
+    [cfp [str "C" [+ 1100 n]] "2.2u 100V X7S (at the port's feed, 2 of 4)" C1210 feed "GND"]
+    [cfp [str "C" [+ 1110 n]] "2.2u 100V X7S (at the port's feed, 3 of 4)" C1210 feed "GND"]
+    [cfp [str "C" [+ 1120 n]] "2.2u 100V X7S (at the port's feed, 4 of 4)" C1210 feed "GND"]
+    [part [str "Q" [+ 10 n]] fetsym [str fet " (FET A)"] fetfp
        #["4" [str p "_GB"] "1" [str p "_SRC"] "2" [str p "_SRC"] "3" [str p "_SRC"] "5" [str p "_SH"]]]
-    [part [str "Q" [+ 20 n]] "nerv:NMOS_LFPAK56" [str fet " (FET B)"] fetfp
+    [part [str "Q" [+ 20 n]] fetsym [str fet " (FET B)"] fetfp
        #["4" [str p "_GB"] "1" [str p "_SRC"] "2" [str p "_SRC"] "3" [str p "_SRC"] "5" [str p "_OUT"]]]
     ;; +3V3 at 58 V with the button pressed: 0.33 W in the 10k, for good (was 3.4 W in 1k), and EN stays under 0.4 V.
     [rhv [str "R" [+ 190 n]] "470k (keeps a dead chip off the STOP latches)" [str p "_ENP"] [str p "_EN"]]
     [r [str "R" [+ 107 k]] "22k (EN pull-down; a dead chip gives 2.6 V, 4.2 V at 93.6 V)" [str p "_EN"] "GND"]
     [part [str "R" [+ 108 k]] "Device:R" "10k 0805 0.5W ERJP06 (EN from MCU)" R0805 #["1" [str p "_ENM"] "2" [str p "_EN"]]]
+    ;; On the FET's side of the coil: behind it SRC goes to -49 V and lower (multisim c148a64e).
     [cfp [str "C" [+ 103 k]] "2.2u 100V X7S" C1210 [str p "_OUT"] "GND"]
+    [part [str "D" [+ 1130 n]] "Device:D_Schottky_AAK" "FSV20100V 100V 20A (beside the port clamp; type OPEN)" "Package_TO_SOT_SMD:TO-277A" #["1" "GND" "2" "GND" "3" [str p "_OUT"]]]
+    [part [str "L" [+ 1100 n]] "Device:L" "at least 0.6u left at 200 A and hot (port coil, type OPEN)" "" #["1" [str p "_OUT"] "2" [str p "_PLG"]]]
     [part [str "Q" [+ 30 n]] "Transistor_BJT:MMBT3904" "MMBT3904 (FET temp)" "Package_TO_SOT_SMD:SOT-23"
        #["1" [str p "_DIODE"] "3" [str p "_DIODE"] "2" "GND"]]]]]
-[let LIMB #["2m 4-term (WSK25122L000FEA)" "37.4k (RIWRN, 16 A)" "5.23k (RISCP, 44 A)" "4.99k (RIMON)" "PSMN5R5-100YSF 100V 5.6mR"]]
-[port 1 "P1" "U11" 200 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] LFPAK]
-[port 2 "P2" "U12" 300 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] LFPAK]
-[port 3 "P3" "U13" 400 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] LFPAK]
-[port 4 "P4" "U14" 500 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] LFPAK]
+[let LIMB #["2m 4-term (WSK25122L000FEA)" "23.7k (RIWRN, 16 A)" "6.34k (RISCP, 45 A)" "3.92k (RIMON)" "100k (PU slew)" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V 4.9mR"]]
+[port 1 "P1" "U11" 200 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
+[port 2 "P2" "U12" 300 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
+[port 3 "P3" "U13" 400 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
+[port 4 "P4" "U14" 500 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
 ;; port 5 = neck, and only port 5 (Cam/coordinator 2026-12-22: 3 A, rose#70 option B). 48 V is on J15 only while the head is
 ;; seated: see the seat check below. 25 mR shunt (0.23 W at 3 A).
-;; IOC 3.7 A typ, 3.46-3.9 A with tolerance, above nogn's 3.28 A: RIWRN = 11.9 x 100 / (0.025 x 3.66) = 13.0k.
+;; IOC 3.7 A typ, above nogn's 3.28 A: RIWRN = 11.9 x 100 / (0.025 x 3.7 + 18.3 mV) = 10.7k. The CS- resistor adds about +-0.1 A of spread.
 ;; CTMR 15u holds a trip off for at least 0.14 s, so nogn's 6.6 A / 31 ms pulses ride through.
-;; ISC 8 A = 200 mV, 7.0-9.1 A with tolerance: RISCP = 200 mV / 15.6 uA - 464 = 12.4k. RIMON 2.0k: 0.45 V/A.
+;; ISC 7.9 A, 6.8-9.1 A with tolerance: RISCP = (198 mV + 18.3 mV) / 15.6 uA - 464 - 100 = 13.3k. RIMON 2.0k: 0.45 V/A.
 [let limb [fn [n p]
   #[[part [str "D" [+ 10 n]] "Device:D_Schottky" "BAT54WS (STOP pulls EN)" SOD323 #["1" "STOP_KILL" "2" [str p "_EN"]]]
     ;; regen: each limb output feeds the brake bus through its own diode, so a cut port still has the brake
@@ -561,6 +587,12 @@
 ;; The board makes its own decision from BRK_S1-4, so nerv logic can be dead. J17 is the only supply of that board: an open
 ;; power contact means no BRK_OK. BRK_OK is a square wave, not a level. Female, so a limb cable cannot mate. Pads: 1 = -, 2 = + (KiCad silk).
 [part "J17" "Connector_Generic:Conn_01x02" "XT30PW-F brake bus (mini: 14 A peak)" "Connector_AMASS:AMASS_XT30PW-F_1x02_P2.50mm_Horizontal" #["1" "GND" "2" "BRK_BUS"]]
+;; Second brake plug (coordinator 2026-12-22: no single contact may end all braking). Same pins as J17. Four wires of the same length and size, at most 10 % apart (brake). NO PLACE YET, waits for the chest.
+[part "J21" "Connector_Generic:Conn_01x02" "XT30PW-F brake bus, second plug (mini: 14 A peak)" "Connector_AMASS:AMASS_XT30PW-F_1x02_P2.50mm_Horizontal" #["1" "GND" "2" "BRK_BUS"]]
+;; Brake bus voltage into U94, 1:32.5. It stands about 6 V below the pack (brake's 2.7 mA through 2.35k), about 14 V if brake's Q3 sticks on. Limit in FIRMWARE.md.
+[rhv "R1171" "100k 0.1% (brake bus sense, top 1)" "BRK_BUS" "BRKV_T"]
+[rhv "R1172" "100k 0.1% (brake bus sense, top 2)" "BRKV_T" "BRKV_S"]
+[r "R1173" "6.34k 0.1% (brake bus sense, bottom; 93.6 V gives 2.9 V)" "BRKV_S" "GND"]
 ;; 11 pins on purpose: the panel plug J5 is a GH-8, the stop plug a GH-4, so neither cable fits the other socket.
 [part "J18" "Connector_Generic_MountingPin:Conn_01x11_MountingPin" "SM11B-GHS-TB brake signals" "Connector_JST:JST_GH_SM11B-GHS-TB_1x11-1MP_P1.25mm_Horizontal"
   #["1" "BRK_S1" "2" "BRK_S2" "3" "BRK_S3" "4" "BRK_S4" "5" "BRK_S6" "6" "GND" "7" "BRK_OK" "8" "BRK_STAT" "9" "BRK_TEST" "10" "GND" "11" "GND" "MP" "GND"]]
@@ -584,7 +616,7 @@
 [part "Q39" "Transistor_BJT:MMBT5551L" "MMBT5551 160V (series switch drive)" "Package_TO_SOT_SMD:SOT-23" #["1" "P5_SB" "2" "GND" "3" "P5_SD"]]
 [r "R132" "22k" "P5_EN" "P5_SB"]
 [r "R133" "47k" "P5_SB" "GND"]
-[port 5 "P5" "U15" 600 "P5_IN" "15u 10V (CTMR, 0.22 s)" "25m 4-term (WSK2512R0250FEA)" "13.0k (RIWRN, 3.7 A)" "12.4k (RISCP, 8 A)" "2.0k (RIMON)" "BSZ146N10LS5 100V 14.6mR" PQFN33]
+[port 5 "P5" "U15" 600 "P5_IN" "15u 10V (CTMR, 0.22 s)" "25m 4-term (WSK2512R0250FEA)" "10.7k (RIWRN, 3.7 A)" "13.3k (RISCP, 8 A)" "2.0k (RIMON)" "10k (PU slew)" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
 [cfp "C705" "2.2u 100V X7S (port 5 local, at RS15)" C1210 "P5_IN" "GND"]
 ;; Pack voltage on a port's CAN line (coordinator and audit 2026-12-22): the chips take 70 V per line and between them, nothing here conducts to ground below that, and a fuse
 ;; per line opens when a chip has died. Littelfuse 466: 125 V DC, breaks 50 A at 125 V DC, 3.9 ohm, opens within 5 s at 250 mA. P?_CANH/L = our side, P?_CXH/L = plug side.
@@ -599,20 +631,20 @@
 [pcan 4 "P4" 500]
 [pcan 5 "P5" 600]
 ;; ==== port 7: waist motor, own breaker, bus from port 1's CAN (coordinator 2026-12-22; PROVISIONAL until it fits) ====
-;; 5 A average. IOC 7.5 A: 1190 / (0.010 x 7.5) = 15.8k. ISC 15 A: 150 mV / 15.6 uA - 464 = 9.15k -> 9.09k. CTMR 33u as the limbs.
+;; 5 A average. IOC 7.5 A: 1190 / (0.010 x 7.5 + 18.3 mV) = 12.7k. ISC 15 A (12.8-17.3): (150 + 18.3 mV) / 15.6 uA - 464 - 100 = 10.2k. CTMR 33u as the limbs.
 ;; Separate from the arm in both directions: either port can trip and the other keeps power. No ADC pin and no brake-board sense line left.
-[port 7 "P7" "U49" 800 "VBUS48" "33u 10V (CTMR, 0.48 s)" "10m 4-term (WSK2512R0100FEA)" "15.8k (RIWRN, 7.5 A)" "9.09k (RISCP, 15 A)" "2.0k (RIMON)" "BSZ146N10LS5 100V 14.6mR" PQFN33]
+[port 7 "P7" "U49" 800 "VBUS48" "33u 10V (CTMR, 0.48 s)" "10m 4-term (WSK2512R0100FEA)" "12.7k (RIWRN, 7.5 A)" "10.2k (RISCP, 15 A)" "2.0k (RIMON)" "100k (PU slew)" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
 [part "D17" "Device:D_Schottky" "BAT54WS (STOP pulls EN)" SOD323 #["1" "STOP_KILL" "2" "P7_EN"]]
 [part "D57" "Device:D_Schottky_AAK" "FSV20100V 100V 20A (waist to brake bus; LCSC C895438)" "Package_TO_SOT_SMD:TO-277A" #["1" "P7_OUT" "2" "P7_OUT" "3" "BRK_BUS"]]
 [part "D87" "Device:D_Zener" "SMBJ58A (one-way: positive spikes, and the negative swing when the port opens into a short)" "Diode_SMD:D_SMB" #["1" "P7_OUT" "2" "GND"]]
 [part "R117" "Device:R" "47k 0805 (waist bleed)" R0805 #["1" "P7_OUT" "2" "GND"]]
 [cfp "C193" "100n 100V (U49 VS)" C0603 "VBUS48" "GND"]
-[part "J20" "Connector_Generic:Conn_01x04" "waist: 1 48V, 2 GND, 3 CANH, 4 CANL (Micro-Fit 3.0 43650-0410 SMT)" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0410_1x04-1MP_P3.00mm_Horizontal" #["1" "P7_OUT" "2" "GND" "3" "P1_CXH" "4" "P1_CXL"]]
+[part "J20" "Connector_Generic:Conn_01x04" "waist: 1 48V, 2 GND, 3 CANH, 4 CANL (Micro-Fit 3.0 43650-0410 SMT)" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0410_1x04-1MP_P3.00mm_Horizontal" #["1" "P7_PLG" "2" "GND" "3" "P1_CXH" "4" "P1_CXL"]]
 
 ;; ==== port 6: neck motors (gryp 2026-12-22, PROVISIONAL: Cam hasn't picked the neck layout). Off the motor bus, so STOP cuts it ====
-;; 3.8 A both motors peaking at 36 V. IOC 4.8 A: 1190 / (0.025 x 4.8) = 9.92k. ISC 7 A (6.1-7.9 A), low to spare a worn chuk pin (gryp): 175 mV / 15.6 uA - 464 = 10.75k.
+;; 3.8 A both motors peaking at 36 V. IOC 4.8 A: 1190 / (0.025 x 4.8 + 18.3 mV) = 8.66k. ISC 7 A (6.0-8.1 A), low to spare a worn chuk pin (gryp): (175 + 18.3 mV) / 15.6 uA - 464 - 100 = 11.8k.
 ;; Seat gated like port 5. No CAN here: the motors share port 5's bus. The MCU has no ADC pin left for P6_IMON.
-[port 6 "P6" "U16" 700 "VBUS48" "15u 10V (CTMR, 0.22 s)" "25m 4-term (WSK2512R0250FEA)" "10.0k (RIWRN, 4.8 A)" "10.7k (RISCP, 7 A)" "2.0k (RIMON)" "BSZ146N10LS5 100V 14.6mR" PQFN33]
+[port 6 "P6" "U16" 700 "VBUS48" "15u 10V (CTMR, 0.22 s)" "25m 4-term (WSK2512R0250FEA)" "8.66k (RIWRN, 4.8 A)" "11.8k (RISCP, 7 A)" "2.0k (RIMON)" "100k (PU slew)" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
 [limb 6 "P6"]
 ;; SEAT open = port 6 off in hardware through D49, within about 5 ms, and it needs a fresh enable. A torn neck strip cuts both 48 V feeds (gryp 2026-12-22).
 ;; The neck motors then go limp; the friction ring holds the nod. J19 feeds nothing else.
@@ -646,7 +678,7 @@
 [part "D68" "Device:D_Schottky" "BAT46WJ 100V (not re-armed pulls P6_EN; a dead U44 can put 58 V here)" SOD323 #["1" "P6_ARM" "2" "P6_EN"]]
 [part "Q47" "Transistor_FET:2N7002" "NX3008NBKW (head off or head stop: neck motors off)" "Package_TO_SOT_SMD:SOT-323_SC-70" #["1" "HEAD_ESTOP" "2" "GND" "3" "P6_CLRD"]]
 [part "J19" "Connector_Generic:Conn_02x02_Top_Bottom" "neck motors, Nano-Fit 2x2 RA (Molex 1053141204, LCSC C122399)" "Connector_Molex:Molex_Nano-Fit_105314-xx04_2x02_P2.50mm_Horizontal"
-  #["1" "P6_OUT" "2" "GND" "3" "P6_OUT" "4" "GND"]]
+  #["1" "P6_PLG" "2" "GND" "3" "P6_PLG" "4" "GND"]]
 
 ;; ==== pack-side voltage checks: 51.78 V blocks arming, 54.76 V turns port 5 off. 0.1 % 25 ppm divider, REF3325A, 5 V supply ====
 ;; 187k + 2.49k / 523 / 9.09k. VIN_F, so regen can't reach it. A 93.6 V spike gives 4.5 V at the tap, inside the 5 V supply.
@@ -735,7 +767,7 @@
 ;; solders to the hole nearest the mating face (pad 4, 3.23 mm). CAN_L is pad 3 (1.23 mm). The contacts cross inside the part.
 [let xt30 [fn [n p]
   #[[part [str "J" [+ 10 n]] "Connector_Generic:Conn_01x04" [str "XT30PW(2+2)-M.G.B port " n] XT30
-      #["1" [str p "_OUT"] "2" "GND" "3" [str p "_CXL"] "4" [str p "_CXH"]]]]]]
+      #["1" [str p "_PLG"] "2" "GND" "3" [str p "_CXL"] "4" [str p "_CXH"]]]]]]
 [xt30 1 "P1"]
 [xt30 2 "P2"]
 [xt30 3 "P3"]
@@ -745,8 +777,8 @@
 ;; Molex Nano-Fit right angle: a limb XT30 plug can't enter it. Pin n sits across from n+6. The pin order is shared with
 ;; nogn (J800) and gryp (chuk). 48 V touches only 48 V and GND.
 [part "J15" "Connector_Generic:Conn_02x06_Top_Bottom" "neck, Nano-Fit 2x6 RA (Molex 1053141112, LCSC C916259)" "Connector_Molex:Molex_Nano-Fit_105314-xx12_2x06_P2.50mm_Horizontal"
-  #["1" "P5_OUT" "2" "GND" "3" "P5_CXH" "4" "NECK_EN" "5" "SEAT1" "6" "T1_P"
-    "7" "P5_OUT" "8" "GND" "9" "P5_CXL" "10" "NECK_ESTOP" "11" "SEAT2" "12" "T1_N"]]
+  #["1" "P5_PLG" "2" "GND" "3" "P5_CXH" "4" "NECK_EN" "5" "SEAT1" "6" "T1_P"
+    "7" "P5_PLG" "8" "GND" "9" "P5_CXL" "10" "NECK_ESTOP" "11" "SEAT2" "12" "T1_N"]]
 ;; EN: nerv drives it (3.3 V, default off), nogn's eFuse follows. ESTOP: high = stop, the head holds it low through 2.2k to
 ;; run, so an open contact reads as stop. R83 is 10k because a lost head GND can lift ESTOP towards 48 V until port 5 is off.
 [r "R80" "1k (HEAD_EN out)" "HEAD_EN" "NECK_EN"]

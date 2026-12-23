@@ -3776,11 +3776,6 @@
    "fault": 2,
    "why": "address pin, up to U94 DECAP"
   },
-  "U94_FREE": {
-   "high": 0,
-   "fault": 0.1,
-   "why": "10k to ground, nothing else on it"
-  },
   "U95_X": {
    "high": 0,
    "fault": 5.1,
@@ -3801,7 +3796,7 @@
   "GS2_I": {
    "high": 2.9,
    "fault": 5.1,
-   "why": "behind 4.7k, held by U96's own input diodes, under 2 mA"
+   "why": "behind 4.7k, held by U96's own input diodes, 3 to 4 mA in a real short"
   },
   "GS2_D": {
    "high": 3.4,
@@ -3828,7 +3823,7 @@
   "GS3_I": {
    "high": 2.9,
    "fault": 5.1,
-   "why": "behind 4.7k, held by U96's own input diodes, under 2 mA"
+   "why": "behind 4.7k, held by U96's own input diodes, 3 to 4 mA in a real short"
   },
   "GS3_D": {
    "high": 3.4,
@@ -3876,6 +3871,226 @@
    "fault": 5.1,
    "low": -3.4,
    "why": "edge of the test line through 10 nF"
+  },
+  "P1_CSN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P1_ISN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P1_PLG": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P2_CSN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P2_ISN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P2_PLG": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P3_CSN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P3_ISN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P3_PLG": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P4_CSN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P4_ISN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P4_PLG": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P5_CSN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P5_ISN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P5_PLG": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P6_CSN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P6_ISN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P6_PLG": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P7_CSN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P7_ISN": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P7_PLG": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "BRKV_S": {
+   "high": 1.7,
+   "fault": 2.9,
+   "why": "brake bus / 32.5"
+  },
+  "BRKV_T": {
+   "high": 27,
+   "fault": 93.6,
+   "why": "middle of a port divider; one shorted gives the port"
   }
  },
  "between": [
@@ -5070,18 +5285,11 @@
    "why": "U95's output, never above U95's own supply, which is U94's too"
   },
   {
-   "a": "U94_FREE",
-   "b": "+3V3",
-   "high": 0,
-   "fault": 0,
-   "why": "10k to ground, nothing else on it"
-  },
-  {
    "a": "GS2_I",
    "b": "+3V3",
    "high": 0,
    "fault": 0.5,
-   "why": "U96's input diodes, under 2 mA through 4.7k"
+   "why": "U96's input diodes, 3 to 4 mA in a real short through 4.7k"
   },
   {
    "a": "GS2_Q",
@@ -5095,7 +5303,7 @@
    "b": "+3V3",
    "high": 0,
    "fault": 0.5,
-   "why": "U96's input diodes, under 2 mA through 4.7k"
+   "why": "U96's input diodes, 3 to 4 mA in a real short through 4.7k"
   },
   {
    "a": "GS3_Q",
@@ -5117,6 +5325,111 @@
    "high": 0,
    "fault": 0,
    "why": "U94's own output or 100k to ground"
+  },
+  {
+   "a": "BRKV_S",
+   "b": "+3V3",
+   "high": 0,
+   "fault": 0,
+   "why": "2.9 V at 93.6 V, below U94's supply"
+  },
+  {
+   "a": "P1_ISN",
+   "b": "P1_ISCP",
+   "high": 0.3,
+   "fault": 1,
+   "why": "15.6 uA through RISCP, and 10 nF hold the two together"
+  },
+  {
+   "a": "P1_ISCP",
+   "b": "P1_ISN",
+   "high": 0,
+   "fault": 1,
+   "why": "as above"
+  },
+  {
+   "a": "P2_ISN",
+   "b": "P2_ISCP",
+   "high": 0.3,
+   "fault": 1,
+   "why": "15.6 uA through RISCP, and 10 nF hold the two together"
+  },
+  {
+   "a": "P2_ISCP",
+   "b": "P2_ISN",
+   "high": 0,
+   "fault": 1,
+   "why": "as above"
+  },
+  {
+   "a": "P3_ISN",
+   "b": "P3_ISCP",
+   "high": 0.3,
+   "fault": 1,
+   "why": "15.6 uA through RISCP, and 10 nF hold the two together"
+  },
+  {
+   "a": "P3_ISCP",
+   "b": "P3_ISN",
+   "high": 0,
+   "fault": 1,
+   "why": "as above"
+  },
+  {
+   "a": "P4_ISN",
+   "b": "P4_ISCP",
+   "high": 0.3,
+   "fault": 1,
+   "why": "15.6 uA through RISCP, and 10 nF hold the two together"
+  },
+  {
+   "a": "P4_ISCP",
+   "b": "P4_ISN",
+   "high": 0,
+   "fault": 1,
+   "why": "as above"
+  },
+  {
+   "a": "P5_ISN",
+   "b": "P5_ISCP",
+   "high": 0.3,
+   "fault": 1,
+   "why": "15.6 uA through RISCP, and 10 nF hold the two together"
+  },
+  {
+   "a": "P5_ISCP",
+   "b": "P5_ISN",
+   "high": 0,
+   "fault": 1,
+   "why": "as above"
+  },
+  {
+   "a": "P6_ISN",
+   "b": "P6_ISCP",
+   "high": 0.3,
+   "fault": 1,
+   "why": "15.6 uA through RISCP, and 10 nF hold the two together"
+  },
+  {
+   "a": "P6_ISCP",
+   "b": "P6_ISN",
+   "high": 0,
+   "fault": 1,
+   "why": "as above"
+  },
+  {
+   "a": "P7_ISN",
+   "b": "P7_ISCP",
+   "high": 0.3,
+   "fault": 1,
+   "why": "15.6 uA through RISCP, and 10 nF hold the two together"
+  },
+  {
+   "a": "P7_ISCP",
+   "b": "P7_ISN",
+   "high": 0,
+   "fault": 1,
+   "why": "as above"
   }
  ],
  "floats": {

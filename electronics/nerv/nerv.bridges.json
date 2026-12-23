@@ -989,15 +989,15 @@
  "C1040": {
   "value": "22p 200V C0G 5% (gate edge, 1 of 2)",
   "ends": "Q2_G (1) | GS2_A (2)",
-  "by": "",
-  "safe": false,
-  "why": "DRAFT by nerv, not signed: Shorted, a second 22 pF in series still blocks, so no DC reaches the logic. The edge at the comparator doubles, held by 4.7k and its input diodes. Not noticed."
+  "by": "audit (Claude Opus 5.6)",
+  "safe": true,
+  "why": "The second 22 pF is in series and takes the 107 V, so no DC reaches the logic. The edge at U96 doubles, 3 to 4 mA through 4.7k into its input diodes. Read against c8b4ec79."
  },
  "C1050": {
   "value": "22p 200V C0G 5% (gate edge, 1 of 2)",
   "ends": "Q3_G (1) | GS3_A (2)",
-  "by": "",
-  "safe": false,
-  "why": "DRAFT by nerv, not signed: Shorted, a second 22 pF in series still blocks, so no DC reaches the logic. The edge at the comparator doubles, held by 4.7k and its input diodes. Not noticed."
+  "by": "audit (Claude Opus 5.6)",
+  "safe": true,
+  "why": "The second 22 pF is in series and takes the 107 V, so no DC reaches the logic. The edge at U96 doubles, 3 to 4 mA through 4.7k into its input diodes. Read against c8b4ec79."
  }
 }
