@@ -558,7 +558,7 @@ Up to 10 mm for this one shunt only (9.2 mm and 7.2 mm today), because the break
   | WSK2512, 10.2k | 3.9 A | 3.3 | **4.6** |
   | **shunt with promised ageing (1 % + 0.5 % + 0.75 %), about 10.5k** | 3.8 A | 3.3 | **4.2** |
 
-  The third is nerv's suggestion. BVR ends at 3 mohm, so it needs another type at 25 mohm, not found yet. gryp's contacts and wires have to take the highest value for good.
+  The third is nerv's suggestion. **Candidate: Isabellenhuette VMK-R025** (found by brake; [sheet](https://www.isabellenhuette.com/hubfs/Files/Data-sheets/25004-VMK.pdf) of 18 March 2026, read by nerv): 1206, 0.75 W at 70 C, 1 %, 50 ppm/K, under 0.5 % after 1000 h. **Two terminals only,** so the solder joints are in the reading and the sense tracks start at the pads' inner edges. With that about 4.3 A at the top instead of 4.2. *Waits for audit.* gryp's contacts and wires have to take the highest value for good.
 
 The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121L000FEA`** (1 mΩ ±1 %, 2512 4-terminal, LCSC C4248455). The hot-swap and INA228 values were re-derived for it.
 
@@ -814,6 +814,7 @@ Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:**
     - `SDA`, `SCL`: a transistor in each, gate at `+3V3`, between plug and `U57`. `U57`'s side has its own pull-up. **The plug's side has none on nerv:** kore pulls both up on the panel, 10k to the panel's own 3.3 V. So those wires have no path into `+3V3` at all. They must also hold off 5 V from the panel, which a gate at 3.3 V does.
     - `BTN_PWR`: 47k and a clamp ahead of the pin. **`R65` (10k to `+3V3`) sits on the wire's side today** and would pass 9 mA into `+3V3`: diode in series there too. Needs `START` first, the button filter hangs on this wire today.
     - Wire 6 (gas): transistor for 200 V, 47k at its gate, 47k ahead of any pin that reads it.
+    - **48 V tap for the panel, as kore needs it** (2026-12-23, *not drawn*): 0.21 A at most (kore's limiter opens for good at 0.165 to 0.206 A). `F4` becomes Schurter UMT 250 `3403.0160.24`, 0.25 A, 125 V DC; the Bel's 63 V are too low for the 95 V surge. Diode against a reversed pack and `R339` 4.7 ohm, 5 W, flameproof, all on `VIN_F` ahead of the plug. Plug: Molex Nano-Fit 105313-xx02, 1 = 48 V, 2 = ground, type and drawing open. No other 2-way Nano-Fit on this board.
     - **Wire 1 (5 V) goes:** the panel makes its own 5 V from nerv's 48 V tap behind `F4` (kore). Pins 1 and 7 stay open and the cable has no wire there. **`U56`, `U63`, `U64` and their parts leave the next board,** nothing else hangs on `+5VP`. About 350 mm2 less. `F4` and the tap stay, their rating and plug are open. *Not drawn.*
     - `J7` (not fitted) shares these nets, so it sits behind the parts.
 
