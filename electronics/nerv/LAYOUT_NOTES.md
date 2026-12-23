@@ -99,6 +99,19 @@ Parts with the charger inputs, the plugs that replace what moves out, and 15 (es
 
 **Clamps pinned near the input (2026-12-22, trial only, without the doubled breaker's parts):** with the 5 mm, all parts find a place with 12 clamps (run 184) and with 10 (runs 191, 192). Only `F1` overlaps `Q1` and `Q2`, still to be solved by hand. 31 to 34 connections are longer than allowed, worst `Y1` to `U7` about 40 mm, `C207` to `U28` 46 mm, `D86` to `L1` 67 mm (192). Not a layout yet.
 
+**AREA AGAIN, 2026-12-23, circuit of `3cbfa22d`** (sum of the courtyards' boxes from the KiCad 10 footprints, through-hole pads twice, both sides, 0.3 mm edge and four 8 mm circles off; nothing placed). 1,214 parts. The seven port coils have no footprint yet and are missing. (The checks' count of 1,247 also contains 20 power flags, which are no parts.)
+
+| | mm2 |
+|---|---|
+| Parts as drawn | 15,554 |
+| + LFPAK88 at ports 1-4 (84.6 instead of 40.5) and 7 (instead of 15.2) | about 246 |
+| **Together** | **15,800** |
+| Room at 84.4 % on **80 x 110** | 14,323: **about 1,480 too little** |
+| Room at 84.4 % on **90 x 110** | 16,170: **about 370 left** |
+
+- **Not in the sum:** seven port coils (type open, likely the biggest item), floating supply for `U2`, 1 A source and a comparator per port, areas under the tabs.
+- **So 80 x 110 is out, and 90 x 110 probably doesn't hold everything either.** The last steps were safety parts and aren't up for trade. Bigger board, second board or fewer ports on it: for rose and the coordinator, once the coils are known.
+
 **BOX STUDY 80 x 110 mm (coordinator, 2026-12-22; boxes only, nothing routed, no final places).** 14 clamps, four freewheel strings, four 47 uF, second `Q1`, a second brake plug, second copy of the fast trip, about 45 stand-ins for strike, reference, heat sensors and seat lock. 959 parts, four runs, checked by a second script.
 - **By area it fits:** every part has a place, 82.9 % full. The old board was at 84.4 and that was tight. Overlaps: `F1` with `Q1` and `Q2` (known) and `C803` with `J13`.
 - **It isn't usable like this:** 58 to 70 links are too long. **The breaker's parts don't come together:** second `Q1` 28 mm from the first (10 wanted), the two new strings 30 and 36 mm from the choke (8 wanted), two of the capacitors 46 and 50 mm from `J11` and `J12` (15 wanted). The room is at the top, the breaker sits at the bottom between `U7` and the CAN chips.

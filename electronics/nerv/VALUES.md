@@ -697,14 +697,22 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
 
           - **So the limbs need a fast gate, and that needs a charged port first** (next point). With 4.7k and an empty port the brake bus alone would draw about 70 A and trip.
           - Pulse rating 1020 A for 10 us, 80 % is 816; expected peak about 215 A. Switching off about 0.1 us slower through the larger gate, by estimate about 10 A more. For multisim.
-          - Room: land 9.2 x 9.4 mm. About 50 mm2 more per limb port and 70 at port 7, so about 270 in all. KiCad 10 has `LFPAK88`, not compared with the sheet yet.
+          - Room: land 9.2 x 9.4 mm. About 246 mm2 more in all by the courtyards, see `LAYOUT_NOTES.md`. KiCad 10 has `LFPAK88`, not compared with the sheet yet.
           - **Not for the input breaker:** every simulated case there rests on `IPT015N10N5`, which passes. No reason to change.
-        - **CHARGE FIRST, THEN SWITCH ON** (audit's second way, *a first look, not drawn, not agreed*; audit 2026-12-23: today's port test is the program's half of it, the missing half is hardware that keeps a port off when the test hasn't passed): a source of about 100 mA lifts the ports, and a comparator per port lets the enable through only when the port is within about 2 V of the bus. In hardware, so a hung program can't skip it.
+        - **CHARGE FIRST, THEN SWITCH ON** (audit's second way, *a first look, not drawn, not agreed*; audit 2026-12-23: today's port test is the program's half of it, the missing half is hardware that keeps a port off when the test hasn't passed): a source lifts the ports **one at a time**, and a comparator per port lets the enable through only when the port is within about 2 V of the bus. In hardware, so a hung program can't skip it.
           - **A port that's shorted never comes up, so its transistor never switches on.** Left over: a short in the 0.1 to 0.2 ms of switching on. With 4.7k that also stays under 0.5.
-          - **It fills the brake bus too,** through the port's diode: 9 V in about 0.2 s. Then the first port finds no gap.
-          - **Time:** four ports with 47 uF plus 100 uF of motors at each of six, about 830 uF: about 0.7 s with the brake bus. Today's 2.2 kOhm can't do it: the ports' own bleeds take about 9 mA and leave a 20 V gap.
-          - Into a short 100 mA are 5.8 W, for about a second at most.
-          - **THE CATCH:** the motors wake up while they charge and draw current. **If the motors of a port need more than the source gives, it never comes up.** Nobody has measured what a RobStride draws in standby. Needed before drawing.
+          - **100 mA, nerv's first figure, is too little.** The manuals give up to 18 mA per motor at 48 V (EL05, RS00, RS02; RS06 a guess, nothing measured). If a motor takes constant power (coordinator's warning), that's 0.86 W each: six motors on a port need 0.65 A at 8 V. By hand, 156 uF per port, 36 to 58 V of pack:
+
+            | Source | 3 motors | 6 motors |
+            |---|---|---|
+            | 100 ohm | stuck at 36 V | stuck |
+            | 47 ohm | up in under 20 ms | stuck at 36 V |
+            | **constant 1 A** | up, about 10 ms | **up, about 11 ms,** first port about 30 ms with the brake bus (0.65 A needed at the worst point) |
+
+          - ***Proposed:* a constant 1 A, at most 50 ms, one port at a time.** Into a short that's 58 W for 50 ms, 2.9 J. A resistor would leave a gap of several volts, constant current doesn't.
+          - **A short or motors just waking up?** The question is only whether the port gets within 2 V of the bus in 50 ms. A short of up to about 50 ohm at a full pack (34 at 36 V) doesn't. A weaker fault does, and then the transistor sees at most about 1 A from it when it switches on.
+          - **It fills the brake bus too,** through the port's diode: 9 V in about 17 ms. Then the first port finds no gap.
+          - **Needed before drawing:** audit's yes to the principle, and the standby current, measured. Procedure: [`STANDBY_CURRENT_TEST.md`](STANDBY_CURRENT_TEST.md), a draft.
           - Also open: a trip pulls the port down and so clears its own enable. The trip must stay stored.
         - **Has to survive ten shorts** (audit). Firmware: a tripped port stays off until a person acts, at least 30 s between tries, after three failed ones only after a restart. Bench: ten times, leakage and threshold unchanged afterwards.
         - The motors' capacitance decides the inrush, not the short. It has to be in before the first motor is plugged in (audit).
