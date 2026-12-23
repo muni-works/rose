@@ -8,15 +8,15 @@ import { fileURLToPath } from 'node:url'
 import { springs } from './nod_springs.mjs'
 const cases = { level: [{}], tight: [{ TIGHT: 1 }], 'tight-long': [{ TIGHT: 1, LONG: 0.6 }], short: [{ LONG: -0.6 }] }
 for (const a of [10, 19.7, -10, -18.7]) cases[`nod${a}`] = [{ NOD: a }]
-Object.assign(cases, { 'stop-down': [{ NOD: 21.5 }, ['arm_left lugs', 'arm_right lugs']], 'stop-back': [{ NOD: -20.5 }, ['arm_left lugs', 'arm_right lugs']] })
+Object.assign(cases, { 'stop-down': [{ NOD: 21.5 }, ['lugs stops']], 'stop-back': [{ NOD: -20.5 }, ['lugs stops']] })
 if (process.argv[2] === 'list') { console.log(Object.keys(cases).join('\n')); process.exit() }
 const { VCAD, CLASH } = process.env, step = process.argv[2] || '0.2', pick = process.argv[3] || 'all', dir = mkdtempSync(join(tmpdir(), 'nodjoint-'))
 if (!VCAD || !CLASH) throw Error('set VCAD and CLASH')
 if (pick !== 'all' && !cases[pick]) throw Error('no such case')
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'nod_joint.loon'), 'utf8').split('[root ')[0]
-const parts = ['holder', 'shoulder', 'lid', 'motor', 'output-pins', 'magnet', 'lugs', 'seat', 'bearing-right', 'bearing-left', 'springs', 'pins', 'bars', 'fan', 'coil', 'front-board', 'head-wall', 'sensor', 'clutch-disc', 'linings', 'press-ring', 'rubber', 'arm-right', 'arm-left']
+const parts = ['holder', 'shoulder', 'lid', 'motor', 'output-pins', 'magnet', 'lugs', 'seat', 'bearing-right', 'bearing-left', 'springs', 'pins', 'bars', 'fan', 'coil', 'front-board', 'head-wall', 'sensor', 'clutch-disc', 'linings', 'press-ring', 'stops', 'rubber', 'arm-right', 'arm-left']
 // one piece or fixed to each other: these may overlap
-const joined = ['holder lid', 'holder shoulder', 'lugs shoulder', 'lid shoulder', 'holder lugs', 'motor output_pins', 'arm_right bars', 'arm_left bars', 'holder pins', 'holder seat', 'lugs seat']
+const joined = ['holder lid', 'holder shoulder', 'lugs shoulder', 'lid shoulder', 'holder lugs', 'motor output_pins', 'arm_right stops', 'arm_left stops', 'arm_right bars', 'arm_left bars', 'holder pins', 'holder seat', 'lugs seat']
 const run = (c, a, ok = []) => new Promise((res, rej) => execFile(c, a, { maxBuffer: 1e8 }, (e, o, err) => e && !ok.includes(e.code) ? rej(Error((err || e.message).slice(-900))) : res(o)))
 const id = n => n.replaceAll('-', '_')
 let bad = 0
