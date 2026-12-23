@@ -1605,3 +1605,5 @@ Cam: "i don't think we need a board at all - why doesn't the usb just connect th
 - **Converter at the lower edge towards the back,** over the fan. The cameras stand on both sides there (z 96 to 122), so the picture test decides.
 - **Heat 0.6 W, 1 at most,** not in the air sum yet, goes in with nogn's front board.
 - **Up to 20 wires cross the nod joint,** plus the motors' data lines. Asked gryp.
+
+**Switch B's voltage on the desk (23 December, open):** nogn suggested one resistor of about 110 kohm in the base, from plus to the `SEAT2` contact. **Declined: nothing but steel, socket, wires and lock in the base (Cam).** Proposed instead: the head feeds B itself through a large resistor, only at 18 to 22 V on its input, off on the robot where nerv supplies it, nothing flowing between the two, a failed feed counts as "B open". The base leaves `SEAT2` empty. nogn checks it with nerv. If it does not work: `CC` alone, and audit decides, because a stuck short pad would then go unnoticed.
