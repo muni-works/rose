@@ -228,6 +228,7 @@
 [r "R3" "143k 1% (2.85 V)" "+2V85" "M_FB"]
 [r "R4" "100k 1%" "M_FB" "GND"]
 [cfp "C12" "10u 25V X7R" C0805 "+2V85" "GND"]
+;; What D1 may have to take besides U1: a light shorted to its output 5.4 mA + a dead contact amplifier 6 mA (D111 to D113) = 11.4 of 15. NO fourth path into +2V85 (audit).
 [part "D1" "Reference_Voltage:LM4040DBZ-3" "LM4040CIM3-3.0/NOPB (clamp, 15 mA)" "Package_TO_SOT_SMD:SOT-23" #["1" "+2V85" "2" "GND"]]
 ;; The 48-pin version of the same chip and body: the 32-pin one had no input left for the three contact amplifiers. Now all inputs that can measure are used, except the two of the programming plug.
 [part "U20" "MCU_ST_STM32C0:STM32C031C6Tx" "STM32C031C6T6" "Package_QFP:LQFP-48_7x7mm_P0.5mm"

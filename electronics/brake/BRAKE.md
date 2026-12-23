@@ -290,7 +290,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 
 ### The brake plug: no single contact may end all braking (coordinator, 2026-12-22)
 
-**This board's side is drawn in `brake.loon` (2026-12-23), audit hasn't read it yet. nerv's side isn't drawn.** Two plus and two ground contacts, four wires, one common bus. Each contact alone has to carry 19 A for a whole fall (0.23 s).
+**This board's side is drawn in `brake.loon` (2026-12-23). audit read it at `7ff6347f`: no wiring fault found, three amplifiers are enough. No signature, the fuses' sheet is missing. nerv's side isn't drawn.** Two plus and two ground contacts, four wires, one common bus. Each contact alone has to carry 19 A for a whole fall (0.23 s).
 
 - **nerv's end: two XT30 as well, one plus and one ground each,** cable clip right beside each (nerv, 2026-12-22, planned, no place yet: on hold until the chest is decided). The locking Molex Mega-Fit 2x2 is out: mated it stands 16.8 mm high, nerv has 11. **XT30 have no latch,** so the clips have to hold them.
 - **This board's end: two XT30PW-F side by side,** because only 8 mm of height are allowed. Each carries one plus and one ground. Rated 15 A for good and 30 A for a minute (Amass, plug half).
@@ -306,7 +306,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 | Own faults that end braking | none: an open resistor is one open contact, and is found | shorted or open transistors hide faults |
 | Parts | 4 resistors, 3 amplifiers | 4 transistors, 2 floating gate supplies, switched load |
 
-- **Test before the start, motors off but nerv's ports on:** the 80 us pulse of step 4 pulls the bus down, and the pack refills it through the contacts. Calculated 9 to 15 A in all, for about 0.2 ms: 9 to 15 mV per contact when both are good, 0 and 18 to 30 mV when one is open.
+- **Test before the start, motors off but nerv's ports on: both channels pulse together for 80 us** (changed 2026-12-23). That pulls the bus down by about 1.7 V, and the pack refills it through the contacts: 9 to 19 A at the top, 7 to 14 A while reading (`contacts.ts`, pack and wires 50 to 130 mohm assumed). **The 9 to 15 A given before were too high for one channel:** they left out nerv's port diodes. With one channel it's only 4 to 9 A at the top.
 - **While walking nothing is measured, and that's enough (audit, 2026-12-23), because one contact alone carries a whole stop.** 21 A for 0.23 s, calculated in `contacts.ts`: 0.9 W and 0.2 J in its 2 mohm (rated 1 W lasting), a 2 mm2 wire gets 0.1 K warmer, a contact of 10 mohm turns 1 J into heat. Amass allows 30 A for a minute, 15 A for good (sheet of the plug half, the socket's is missing). So ending braking takes two failed contacts, the second within the same run.
 - `BRK_STAT` 72 % (nerv's choice): one contact open, no start. Only comes after a plug test, never while running. A failed channel goes first and sends its own value.
 - **When (nerv):** after the start code and 5 s of beeps the ports come on, then this test, then the motors. If it fails, all ports go off. The rest of the self-test runs earlier with the ports off.
@@ -326,11 +326,17 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 | Supply | **its own 3.0 V** (D101 behind 2x 8.2k), never +2V85. U20 switches it on (Q2, Q3) for the plug test only. **Off while nerv precharges:** through nerv's 2.35k it would leave the bus about 8 V lower, and the ports would then switch on into that gap |
 | To U20 | 47k, 330 pF (16 us), a diode into the clamped 2.85 V |
 
-- **An amplifier that shorts:** puts the bus on its own supply and all three can die. At most 6 mA get through the three 47k, D1 takes 15: U20 and U21 live, braking doesn't notice. The plug test fails, no start.
-- **PART OPEN, and it matters: F11, F12, F21, F22, a small fuse in front of each plus input.** Without them a shorted amplifier lies across the bus with nothing to limit it. TI allows at most 10 ohm there, so a resistor can't do it. Needed: 1206, about 125 mA, at most 10 ohm cold, breaks 100 V DC. Sheet on the download list (Littelfuse 466).
+- **An amplifier that shorts:** puts the bus on its own supply and all three can die. At most 6 mA get through the three 47k. Together with a light shorted to its output (5.4 mA) that's 11.4, D1 takes 15 (audit): U20 and U21 live, braking doesn't notice. The plug test fails, no start.
+- **PART OPEN, and it matters (audit agrees they belong there): F11, F12, F21, F22, a small fuse in front of each plus input.** Without them a shorted amplifier lies across the bus with nothing to limit it. TI allows at most 10 ohm there, so a resistor can't do it. Needed: 1206, about 125 mA, at most 10 ohm cold with tolerance, at least 100 V DC, and it has to break the current the bus pushes through its **lowest** cold resistance (1 ohm: 94 A). No layout before that sheet is read. Sheet on the download list (Littelfuse 466).
 - One fuse open: that contact reads wrong, no start.
-- **Why not fewer amplifiers:** four unknown currents, one rule (in = out), so three have to be measured. With only plus 1 and ground 1, a plug 2 that isn't plugged in at all looks like two good contacts at a higher current. Telling those apart would hang on how well the total is known, and that depends on the pack (9 to 15 A).
-- **Firmware:** supply on at least 5 ms before the pulse. During the pulse read the three and the bus in turn, each at most every 30 us (about 6 times in 0.2 ms): more often and the converter itself pulls the reading down through 47k. Whether that catches the pulse cleanly: bench.
+- **Why not fewer amplifiers:** four unknown currents, one rule (in = out), so three have to be measured. With only plus 1 and ground 1, a plug 2 that isn't plugged in at all looks like two good contacts at a higher current. Telling those apart would hang on how well the total is known, and that depends on the pack (7 to 14 A).
+- **Firmware rules for the plug test (audit's conditions, numbers from brake):**
+  - Supply on at least 5 ms before the pulse, off after it.
+  - **First reading 110 us after the pulse began, then every 10 us: plus 1, plus 2, ground 1, ground 1, plus 2, plus 1.** Averaged per contact, so the falling current (0.02 to 0.1 A per us) cancels out.
+  - **Total (plus 1 + plus 2) at least 6 A,** otherwise the test failed: no start.
+  - The total has to fit the bus's drop, so the same fault on both contacts of a pair shows.
+  - **Each amplifier's zero is read right before the pulse. Above 25 mV at its output: failed. It isn't subtracted:** an amplifier can't go below its lowest output (up to 25 mV, TI), so a negative error looks like zero, and subtracting makes a good contact look worse.
+  - Whether U20 catches this cleanly: bench.
 
 **audit's reading (2026-12-22): no single contact and no single part on this board ends braking. One thing still could: a single 2x2 plug at nerv.** If its latch breaks or it isn't pushed in fully, all four contacts can go together, also after a good test. Help: a latch that is visibly closed, the cable fixed close to the plug, a pull test at assembly. Two separate plugs would solve it. **Decided (coordinator, 2026-12-22): both XT30 at nerv from the first build on, in the overhead support too. nerv doesn't start if either is missing or open.** Each cable has its own clip, so one loose clip can't free both plugs. The shaking test in the support checks the clips.
 
@@ -348,19 +354,21 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 - **A brake cable pulled at one end has live pins at the other:** from this board's capacitors, or from nerv's precharge (2.35k) whenever the pack is plugged in. So only with the pack unplugged and the bus below 5 V. Turning the sockets round would be worse: the brake cable would then fit limb ports and motors.
 
 **What the test has to do as well (audit):**
-- compare plus 1 + plus 2 with what the bus's rise calls for, so equal faults on both contacts of a pair show. *Plus against ground can't be compared any more with three amplifiers. A drifting amplifier moves the shares instead. For audit to judge*
-- each amplifier: zero before the pulse, a signal during it, zero again after it. That also takes out its offset
+- compare plus 1 + plus 2 with what the bus's rise calls for, so equal faults on both contacts of a pair show. This replaces plus against ground (audit)
+- each amplifier: zero before the pulse, a signal during it, zero again after it
 - four wires of the same length and size
 
-**Limit between good and bad: 35 % of the pair's current.** All errors at their limit, wires 10 % apart, 9 A in all (`contacts.ts`):
+**Limit between good and bad: 35 % of the pair's current.** All fixed errors at their limit, wires 10 % apart, up to 0.3 mV from the fuses' resistance, falling current (`contacts.ts`):
 
-| | plus 1, plus 2 | ground 2 (calculated from the others) |
-|---|---|---|
-| Good contact shows at least | 45.9 % | 42.6 % |
-| Open contact shows at most | 0.4 % | 7.8 % |
-| Surely found from | 8 mohm more | 11.5 mohm more |
+| | plus 1, plus 2 | ground 1 | ground 2 (from the others) | audit wants |
+|---|---|---|---|---|
+| Good contact shows at least, both channels pulsing | 44.4 % | 44.4 % | 41.6 % | above 40 |
+| Open contact shows at most | 3.9 % | 1.7 % | 7.7 % | below 25 |
+| The same at 6 A steady | 44.1 / 5.0 % | 42.8 / 2.2 % | 41.2 / 10.3 % | |
 
-Assumed: 8 mohm per path, 4 steps of the converter. Ground 1 lies in between.
+With one channel only, ground 2 would fall to 37 to 41 %. That's why both pulse. Assumed: pack and wires 50 to 130 mohm, four port diodes, 2 steps of the converter after averaging.
+
+**`Q3` stuck on isn't noticed by this board (audit):** the bus then sits about 8 V lower during precharge, on top of the 6 V that the board's own 2.7 mA already cost behind nerv's 2.35k. **Open with nerv:** ports only on once the brake bus is close enough to the pack. Which limit, and whether nerv measures the brake bus at all, is asked.
 
 **One ground contact open:** 19 A through the other one put 0.15 V between the two boards' grounds. D2 and D3 are silicon and carry next to nothing at that voltage, also hot (estimate, the sheet has no value that low), R16 lets 1.5 mA through.
 
@@ -388,7 +396,7 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 | Open | Recommendation | Who |
 |---|---|---|
-| audit's reading of the double plug (`7ff6347f` and later) | the changes at `f57512ae` are passed | audit |
+| Ports switch on into an empty-ish brake bus (6 V below the pack in normal use, 14 V with `Q3` stuck on) | nerv measures the brake bus and has a limit | nerv, brake |
 | Double plug: the four small fuses | decide with the maker's sheet. No layout without it | brake, audit |
 | Double plug: nerv's side | two XT30, four wires of the same length and size, place once the chest is fixed | nerv |
 | Start block at 0.165 ohm per capacitor: **part of the protection (audit, 2026-12-23)** | no run with motors before the firmware has it and it was tested with added resistors (BENCH.md). No program path skips it. A measurement that fails or makes no sense also means no start | brake |
@@ -407,7 +415,7 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 **The lower capacitor resistance does it, not the 0.15 ohm or the coil:** without it the changed board gives the same 56.53 V. So the start block at 0.165 ohm per capacitor (58 %) is part of the protection, and it only exists once the firmware does. 250 sets don't prove the worst case, so our own higher figures stay (56.1 and 56.5 V). Not run yet: nothing brakes at all, a short at the pads, false trips.
 
-**Drawn in `brake.loon` on 2026-12-22 and passed by audit on 2026-12-23 at `f57512ae`: every row except the brake plug, which followed on 2026-12-23 and isn't read yet.** Up to then only these connections differed from before: A_OCL and B_OCL with two resistors more each, U20's `LIVE` input behind R26.
+**Drawn in `brake.loon` on 2026-12-22 and passed by audit on 2026-12-23 at `f57512ae`: every row except the brake plug, which followed on 2026-12-23 (see "The brake plug").** Up to then only these connections differed from before: A_OCL and B_OCL with two resistors more each, U20's `LIVE` input behind R26.
 
 | Change | Why |
 |---|---|
@@ -730,7 +738,7 @@ nerv keeps the full list (`electronics/nerv/STATUS.md`).
 | Polarity | 0 backwards, 23 diodes undecided |
 | Supply parts | 0 wrong, 5 of 24 chips partly checked, 19 without a rule |
 | Voltage (`brake.volts.json`) | **0 over** (U42 and U62 were, fixed 2026-12-22). **33 parts not checked by the program** (see below). **D311 and D511 are among them:** these Zeners hold the gate of X at 10 V and conduct on purpose. The 12 V type was marked red for that, the 10 V type isn't in the list, so this is no pass. audit checked both by hand on 2026-12-22 and agrees, for the BZT52C10 with 2.2k only |
-| Bridges (`brake.bridges.json`) | 45 of 45 answered by the designer. **The answers for U22 and U23 only hold with the right fuses (part open).** U37 and U57 aren't listed since both their pins sit behind 10k: see the table of failures. audit agreed by name on 2026-12-22 (`25963a7e`) to U37, U57, R346, R347, R546 and R547. **That is void if R21, D5, D1, R1, R2 or one of these 10k change, or if anything else feeds the 2.85 V.** *New since then: D111 to D113 can feed it, at most 6 mA and only with a dead amplifier. For audit.* U20, the diodes, J7 and the capacitors: see the table of failures |
+| Bridges (`brake.bridges.json`) | 45 of 45 answered by the designer. **The answers for U22 and U23 only hold with the right fuses (part open), audit's yes waits for their sheet.** U37 and U57 aren't listed since both their pins sit behind 10k: see the table of failures. audit agreed by name on 2026-12-22 (`25963a7e`) to U37, U57, R346, R347, R546 and R547. **That is void if R21, D5, D1, R1, R2 or one of these 10k change, or if anything else feeds the 2.85 V.** *D111 to D113 came later. audit's approval stands (2026-12-23): 5.4 + 6 = 11.4 mA at worst. No fourth path.* U20, the diodes, J7 and the capacitors: see the table of failures |
 
 **The 33 that are left:**
 
