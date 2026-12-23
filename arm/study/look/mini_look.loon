@@ -220,29 +220,38 @@
 [let fo-new [union [union fo-main fo-near] bump]]
 
 ; ------------------------------------------------------------------ 3: the original, grown ----
-; the sleeve's edge stays 2 mm below the hanging arm, that is as high as it can be with full range
-[let lip [difference [knob-se 0.0 54.0 120.8] [intersection [bx -90.0 [- 0.0 y-seam] -20.0 90.0 y-seam 85.0]
-  [loft #[[circ-z-sec [+ zj1 9.5] 54.0] [xy-sec [+ zj1 20.0] 52.0 60.0] [xy-sec [+ zj1 32.0] 52.0 60.0]]]]]]
+; Shoulder: arm, ball and both caps share one outline, so only a seam is left between them. Robot's front (-y): the original's curve.
+; Back (+y): fuller with an 8 mm edge, J2's cable loop lies in there.
+[let KY #[1.0 1.0 0.994289 0.977153 0.948591 0.908560 0.856982 0.793701 0.718393 0.629961 0.526681 0.350000 0.0]]      ; the ball's own outline, as in knob-se
+[let KZ #[0.0 0.28 0.405480 0.526681 0.629961 0.718393 0.793701 0.856982 0.908560 0.948591 0.977153 0.994289 1.0]]
+[let mix-sec [fn [x hy hz cb]                             ; cb = edge radius of the back half
+  [let se [fn [sx sy k] [do [let j [if [= sy 1.0] [- 12 k] k]] #[[* sx hy [nth KY j]] [* sy hz [nth KZ j]]]]]]
+  [let bk [fn [k] [if [= k 0] #[hy 0.0] [if [= k 12] #[0.0 hz] [do [let a [* 0.15707963267948966 [- k 1]]] #[[+ [- hy cb] [* cb [cos a]]] [+ [- hz cb] [* cb [sin a]]]]]]]]]
+  [let v [flatten #[[map bk [range 0 12]] [map [fn [k] [se -1.0 1.0 k]] [range 0 12]] [map [fn [k] [se -1.0 -1.0 k]] [range 0 12]]
+    [map [fn [k] [let p [bk [- 12 k]]] #[[nth p 0] [- 0.0 [nth p 1]]]] [range 0 12]]]]]
+  [sketch x 0.0 z-sh 0.0 1.0 0.0 0.0 0.0 1.0 [map [fn [k] [let p [nth v k]] [let q [nth v [if [= k 47] 0 [+ k 1]]]] [line [nth p 0] [nth p 1] [nth q 0] [nth q 1]]] [range 0 48]]]]]
+; the sleeve's edge follows the arm's outline 2 mm away: as high as it can be with full range
+[let lip [difference [loft #[[mix-sec -90.0 60.4 54.0 10.0] [mix-sec 90.0 60.4 54.0 10.0]]] [intersection [bx -90.0 [- 0.0 y-seam] -20.0 90.0 y-seam z-sh]
+  [loft #[[circ-z-sec [+ zj1 9.5] 54.0] [xy-sec [+ zj1 20.0] 52.0 60.0] [xy-sec [+ zj1 32.0] 52.0 60.0] [xy-sec z-sh 52.0 60.0]]]]]]
 [let tur-c [union caps lip]]
-[let up-c [mid-y [union [knob-se 0.0 52.0 [* 2.0 y-cap]]
-  [loft #[[arm-sec 0.0 -45.0 45.0 104.0] [arm-sec 26.0 -45.0 45.0 102.0] [arm-sec 56.0 -44.5 45.5 96.0] [arm-sec 84.0 -43.7 44.7 89.0]
+[let up-c [mid-y [union [union [knob-se 0.0 52.0 [* 2.0 y-cap]] [cyl-y 0.0 0.0 z-sh 52.0 47.2]]
+  [loft #[[mix-sec 0.0 y-cap 52.0 8.0] [mix-sec 26.0 57.0 50.0 9.0] [mix-sec 56.0 50.0 46.5 14.0] [mix-sec 84.0 44.5 44.5 18.0]
           [arm-sec 106.0 -43.0 44.0 86.0] [arm-sec 107.3 -42.0 43.0 84.2] [arm-sec 108.0 -40.8 41.8 82.0]]]]]]
-; elbow: needs J4 moved 5.5 mm along its own axis, then part 4 and part 5 lie evenly on both sides
+; Elbow: one turned shape round J4's axis, so forearm and cap stay flush at every angle. Needs J4 moved 5.5 mm along its own axis.
 [let y-ec 38.2]
-[let sleeve-c [difference [union [cup-cut x-el 40.0 [* 2.0 y-ec] 2.5] [bx 148.0 -60.0 0.0 230.0 60.0 z-sh]]
-  [loft #[[arm-sec 111.0 -40.8 41.8 82.0] [arm-sec 111.7 -42.0 43.0 84.2] [arm-sec 113.0 -43.0 44.0 86.0] [arm-sec 126.0 -35.0 42.5 82.0]
-          [arm-sec 138.0 -18.0 41.0 79.0] [arm-sec 148.0 0.0 40.0 77.5] [arm-sec 162.0 0.0 38.0 76.4] [arm-sec 172.0 0.0 36.0 76.4]]]]]
-; forearm: the original's taper seen from the front. J7 a quarter turn round, so its plug sits on the +z side, where the outline runs straight instead of tapering
-[let fore-full [union [knob-se x-el 40.0 [* 2.0 y-ec]]
-  [loft #[[arm-sec 175.0 -40.0 40.0 76.4] [arm-sec 205.0 -35.5 39.4 70.6] [arm-sec 242.0 -31.5 38.5 63.6] [arm-sec 280.0 -28.5 37.6 57.5]
-          [arm-sec 314.0 -27.0 36.8 54.5] [arm-sec 324.0 -26.6 36.0 53.5] [arm-sec 338.0 -26.0 31.5 52.0] [arm-sec 350.0 -24.5 24.5 49.0]]]]]
-; the cap on part 4's side is cut out of the forearm's own shape, so it lies flush with it
-; what the forearm sweeps further out than the cap, 120 deg
-[let cap-cut [difference [cyl-y x-el -70.0 z-sh 41.0 140.0] [translate 0.0 -29.0 0.0 bend-cut]]]
-[let cheek-c [difference cap-cut [intersection [bx 60.0 -60.0 40.0 400.0 -26.0 230.0] [union [intersection [cyl-y x-el -60.0 z-sh 40.0 60.0] fore-full]
-  [loft #[[arm-sec 113.0 -43.0 44.0 86.0] [arm-sec 140.0 -41.0 42.0 79.0] [arm-sec x-el -40.0 40.0 [* 2.0 y-ec]]]]]]]]
-[let ud-c [union [difference [translate 0.0 5.5 0.0 bend-cut] sleeve-c] cheek-c]]
-[let fo-c [difference [cyl-y x-el -60.0 z-sh 41.0 35.0] fore-full]]
+[let ball-c [loft #[[circ-y-sec x-el [* -0.99740 y-ec] 19.973] [circ-y-sec x-el [* -0.99113 y-ec] 24.443] [circ-y-sec x-el [* -0.97239 y-ec] 29.305] [circ-y-sec x-el [* -0.94143 y-ec] 32.797] [circ-y-sec x-el [* -0.89863 y-ec] 35.313] [circ-y-sec x-el [* -0.84452 y-ec] 37.106] [circ-y-sec x-el [* -0.77980 y-ec] 38.338] [circ-y-sec x-el [* -0.70527 y-ec] 39.134] [circ-y-sec x-el [* -0.62187 y-ec] 39.605] [circ-y-sec x-el [* -0.53065 y-ec] 39.850] [circ-y-sec x-el [* -0.43276 y-ec] 39.956] [circ-y-sec x-el [* -0.32942 y-ec] 39.991] [circ-y-sec x-el [* -0.22194 y-ec] 39.999] [circ-y-sec x-el [* -0.11167 y-ec] 40.000] [circ-y-sec x-el [* 0.00000 y-ec] 40.000] [circ-y-sec x-el [* 0.11167 y-ec] 40.000] [circ-y-sec x-el [* 0.22194 y-ec] 39.999] [circ-y-sec x-el [* 0.32942 y-ec] 39.991] [circ-y-sec x-el [* 0.43276 y-ec] 39.956] [circ-y-sec x-el [* 0.53065 y-ec] 39.850] [circ-y-sec x-el [* 0.62187 y-ec] 39.605] [circ-y-sec x-el [* 0.70527 y-ec] 39.134] [circ-y-sec x-el [* 0.77980 y-ec] 38.338] [circ-y-sec x-el [* 0.84452 y-ec] 37.106] [circ-y-sec x-el [* 0.89863 y-ec] 35.313] [circ-y-sec x-el [* 0.94143 y-ec] 32.797] [circ-y-sec x-el [* 0.97239 y-ec] 29.305] [circ-y-sec x-el [* 0.99113 y-ec] 24.443] [circ-y-sec x-el [* 0.99740 y-ec] 19.973]]]]
+[let bend-c [translate x-el 0.0 z-sh [rotate 0.0 125.0 0.0 [translate 0.0 60.0 0.0 [rotate 90.0 0.0 0.0 [extrude 0.0 0.0 120.0
+  [sketch 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 #[[line 0.0 -41.5 30.0 -35.5] [line 30.0 -35.5 67.0 -33.0] [line 67.0 -33.0 110.0 -30.0] [line 110.0 -30.0 110.0 40.0] [line 110.0 40.0 0.0 40.0] [line 0.0 40.0 0.0 -41.5]]]]]]]]]
+[let sleeve-c [difference [union [cyl-y x-el -60.0 z-sh 42.0 120.0] [bx 148.0 -60.0 0.0 230.0 60.0 z-sh]]
+  [loft #[[arm-sec 111.0 -40.8 41.8 82.0] [arm-sec 111.7 -42.0 43.0 84.2] [arm-sec 113.0 -43.0 44.0 86.0] [arm-sec 126.0 -35.0 42.8 82.0]
+          [arm-sec 138.0 -18.0 41.8 79.0] [arm-sec 148.0 0.0 41.0 77.5] [arm-sec 162.0 0.0 40.0 76.4] [arm-sec 172.0 0.0 40.0 76.4]]]]]
+[let strap-c [loft #[[arm-sec 113.0 -43.0 44.0 86.0] [arm-sec 126.0 -35.0 42.8 82.0] [arm-sec 138.0 -30.0 41.8 79.0] [arm-sec 150.0 -28.0 41.0 77.4] [arm-sec 162.0 -28.0 40.0 76.4] [arm-sec x-el -28.0 40.0 76.4]]]]
+[let outer-c [fn [o] [intersection [bx 60.0 -60.0 40.0 400.0 -26.0 230.0] o]]]
+[let ud-c [union [union [difference bend-c sleeve-c] [outer-c [difference [difference [cyl-y x-el -70.0 z-sh 41.0 140.0] bend-c] strap-c]]] [outer-c ball-c]]]
+; Forearm: the original's taper. J7 a quarter turn round, so its plug sits on the +z side, where the outline runs straight
+[let fo-c [difference [cyl-y x-el -60.0 z-sh 41.0 35.0] [union ball-c
+  [loft #[[arm-sec 175.0 -36.0 39.0 64.0] [arm-sec 205.0 -33.5 39.0 62.0] [arm-sec 216.0 -32.5 38.8 61.4] [arm-sec 242.0 -31.0 38.3 60.0] [arm-sec 280.0 -28.5 37.4 56.8]
+          [arm-sec 314.0 -27.0 36.6 54.2] [arm-sec 324.0 -26.6 35.8 53.4] [arm-sec 338.0 -26.0 31.5 52.0] [arm-sec 350.0 -24.5 24.5 49.0]]]]]]
 
 ; ------------------------------------------------------------------ the chosen one ----
 [let g-tur [if [= look 0] turret-saddle [if [= look 3] tur-c tur-new]]]
