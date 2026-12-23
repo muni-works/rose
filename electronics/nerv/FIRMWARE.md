@@ -779,6 +779,13 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
         | **At the stop, slips for certain** | **0.85 N·m** | **0.70 N·m** (audit's limit for the nod test) |
         | The strongest clutch slips at | 0.76 | 0.63 |
 
+        **The nod's stops have rubber** (gryp 2026-12-23, by hand, nothing measured). It starts at about 17.7° down and 16.7° back, steel comes at 20 and 19. The head first goes 1 to 2° into the rubber, then the clutch slips.
+        - "The head stands still" is only checked once the torque has built up, not from the first contact.
+        - *Proposed pass mark:* motor moves on by at least 5°, head by less than 0.5°. The 0.5 is a guess, to be set on the built joint.
+        - Afterwards let the torque go slowly, otherwise the rubber throws the head back by up to about 3°.
+        - **Both directions, at both stops, nod and turn, at every start and after 2 hours at the latest, nobody near** (audit, through gryp). The turn only passes with a sensor on the head's side; without it no turning near people.
+        - **Slower on the desk** (audit, through gryp): nod about 10°/s, cut-off at 15; turn about 20°/s, cut-off at 25.
+
         The motor's current can be off by 10 %, that's in the 0.85 and 0.70. Slipping on the way = clutch too weak, test failed.
       - *Catch:* whether a new `limit_torque` acts while the motor is enabled in CSP isn't known (bench test above). If it doesn't: stop at the stop, disable, write the higher value, read it back, enable again.
       - **Speed 5°/s. The turn goes to the nearer stop:** at most 95° there and 95° back, about 38 s of the 45. The nod gets 30 s: about 16 to both ends, to find a broken spring, plus the slip test. **If it runs out in practice, raise the time, not the speed** (audit).
@@ -1265,7 +1272,7 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
      6. **Voltage on a port that should be off, at any time:** message with the port's number, store it, **no arming while it's there** (coordinator 2026-12-22).
      7. High before the test, no rise, or no fall: that port stays off until a new arming, with a message. **Never run it on a port that is on, and never use it to call such a port safe.**
    - **For the service notes: a port plug can carry the pack's voltage after a stop** if both switches of the source are stuck. Measure before touching.
-   - **The 1 uF behind the clamp diodes of the sense pins** (audit 2026-12-23): measure each `_CCP`, `_CCN` and `_CCI` point once per board and at every service, meter of at least 10 MOhm. 3 V or more is right, near 0 V is a shorted capacitor. Before free walking the board has to notice that by itself.
+   - **The 1 uF behind the clamp diodes of the sense pins** (audit 2026-12-23): **once per board also the capacitance of each one,** without power, because an open one still reads 3.3 V. And measure each `_CCP`, `_CCN` and `_CCI` point once per board and at every service, meter of at least 10 MOhm. 3 V or more is right, near 0 V is a shorted capacitor. Before free walking the board has to notice that by itself.
    - **What it can't see:** a short that lets the port rise above 10 V, and any short that appears later. So, **after closing, one port at a time: current above standby = port off** (coordinator 2026-12-22). The same check at every standstill with the motors commanded to zero. The limit is conservative until rose has measured the standby current of each motor type. This is against heat only; no stop depends on it.
    - **While the other ports are on,** a port that is switched off must read near 0 V. Voltage there: fault, no new arming.
 4. Each limb diode: with ports off and the brake bus charged, every limb output must read near 0 V (not shorted). With one port on at a time, a brake pulse must draw current through that port (not open).

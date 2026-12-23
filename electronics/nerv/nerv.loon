@@ -22,8 +22,11 @@
 [let TOLL "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1"]
 [let LFPAK "Package_TO_SOT_SMD:LFPAK56"]
 [let PQFN33 "Package_SO:Vishay_PowerPAK_1212-8_Single"]
-;; Vishay 30108 page 2: the terminals' length depends on the value. 1 to 4.9 mohm: 2.21 mm, pads 3.30. 5 mohm and up: 1.19 mm, pads 2.29. (0.5 to 0.99 mohm would be 2.66.)
-[let SHUNT_LOW "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T2.21mm"]
+;; Vishay 30108 page 2: the terminals' length depends on the value. 1 to 4.9 mohm would be 2.21 mm, pads 3.30. 5 mohm and up: 1.19 mm, pads 2.29. (0.5 to 0.99 mohm would be 2.66.)
+;; 1 and 2 mohm since 2026-12-23: Isabellenhuette BVR (audit; found by brake), because Vishay's test limits allow the WSK2512 0.5 mohm of ageing. 4 terminals, under 3 nH, 0.5 % after 2000 h, 50 ppm/K.
+;; Sheet: isabellenhuette.com BVR, issue 12-Sep-2024. 1 mohm = BVR-M-R001 (Manganin, 7 W at 70 C, 14 K/W), 2 mohm = BVR-I-R002 (Isaohm, 6 W, 14 K/W). Both of our pulses fit its curve (brake, read by eye).
+;; OPEN: footprint compared by somebody other than nerv, height, price, stock.
+[let SHUNT_LOW "Resistor_SMD:R_Shunt_Isabellenhuette_BVR4026"]
 [let SHUNT "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm"]
 [let XT30 "nerv:AMASS_XT30PW22_M"]
 [let SWSIDE "Button_Switch_SMD:SW_SPST_EVQP7A"]
@@ -110,10 +113,10 @@
 ;; pull-downs so Q4/R10 precharges VBUS48 cleanly (~40 ms) before Q2/Q3 close, and turns off on short/fault (prevents
 ;; BST UVLO startup stall and 48.8 W continuous R10 burn on a VBUS48 dead short).
 
-[part "RS1" "Device:R_Shunt" "1m 4-term (WSK25121L000FEA)" SHUNT_LOW
+[part "RS1" "Device:R_Shunt" "1m 1% 4-term (BVR-M-R001-1.0)" SHUNT_LOW
   #["1" "VIN" "4" "VIN_M" "2" "HS_SNSP" "3" "HS_SNSN"]]
 ;; Second shunt behind the first: each fast trip measures on its own, so one torn sense pad blinds only one. U2 and U3 stay on RS1. About 1 W more at 32 A.
-[part "RS20" "Device:R_Shunt" "1m 4-term (WSK25121L000FEA, fast trip 2)" SHUNT_LOW
+[part "RS20" "Device:R_Shunt" "1m 1% 4-term (BVR-M-R001-1.0, fast trip 2)" SHUNT_LOW
   #["1" "VIN_M" "4" "VIN_S" "2" "FT2_SP" "3" "FT2_SN"]]
 [part "U2" "nerv:TPS48111Q1" "TPS48111LQDGXRQ1 (input)" "nerv:TI_DGX0019A_VSSOP-19"
   #["20" "HS_VS" "18" "HS_CSP" "17" "HS_CSM" "19" "HS_ISCP" "1" "HS_ENP" "2" "HS_INP_GC" "3" "HS_INPC" "4" "HS_FLT_T" "5" "HS_FLT" "6" "GND" "7" "HS_IMON" "8" "HS_IWRN" "9" "HS_TMR" "10" "HS_DIODE" "11" "HS_PCG" "12" "HS_BST" "13" "HS_SRC" "14" "HS_PD" "15" "HS_PU"]]
@@ -522,7 +525,7 @@
     [part [str "L" [+ 1100 n]] "Device:L" "at least 0.6u left at 200 A and hot (port coil, type OPEN)" "" #["1" [str p "_OUT"] "2" [str p "_PLG"]]]
     [part [str "Q" [+ 30 n]] "Transistor_BJT:MMBT3904" "MMBT3904 (FET temp)" "Package_TO_SOT_SMD:SOT-23"
        #["1" [str p "_DIODE"] "3" [str p "_DIODE"] "2" "GND"]]]]]
-[let LIMB #["2m 4-term (WSK25122L000FEA)" "23.7k (RIWRN, 16 A)" "6.81k (RISCP, 48 A)" "3.92k (RIMON)" "100k (PU slew)" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V 4.9mR"]]
+[let LIMB #["2m 1% 4-term (BVR-I-R002-1.0)" "23.7k (RIWRN, 16 A)" "6.81k (RISCP, 48 A)" "3.92k (RIMON)" "100k (PU slew)" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V 4.9mR"]]
 [port 1 "P1" "U11" 200 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
 [port 2 "P2" "U12" 300 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
 [port 3 "P3" "U13" 400 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]

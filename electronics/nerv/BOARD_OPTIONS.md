@@ -10,10 +10,10 @@
 | Hot-swap transistors at ports 1-4 and 7 | 246 | measured |
 | Four coils for the limbs: 1.4 mm wire, 16.5 turns, **26 x 10 x 10 mm** | 1,300 | by hand |
 | Three coils for ports 5-7: 1.0 mm wire, 12.5 turns, 15 x 10 x 10 mm | 590 | by hand |
-| Better shunts at `RS1`, `RS20` (BVR) | 107 | measured |
+| Better shunts at `RS1`, `RS20` and the limbs (BVR) | 320 | measured |
 | Floating supply for `U2` | 150 | estimate |
 | Charging a port first: 1 A source, selection, comparators, minus today's port test | 350 | estimate |
-| **Together** | **about 18,300** | |
+| **Together** | **about 18,500** | |
 
 **Coils:** wound air coils, 0.67 uH by formula, so that 0.6 stay after 5 % of tolerance and the copper underneath. No core, so nothing saturates. Powder cores don't do it: the choke's type (17 x 17 mm) has about 0.44 of its 1.1 uH left at 200 A, read off and extrapolated. No maker, no sample, nothing measured. They only fit in front (11 mm) and each needs its own hold. Hot at 10 A about 0.7 W per limb coil.
 
@@ -23,9 +23,9 @@
 
 | | Filled |
 |---|---|
-| 90 x 125 mm | 84 %, as tight as the old one |
-| **90 x 135 or 100 x 120 mm** | **77 to 78 %** |
-| 90 x 140 or 100 x 126 mm | 75 % |
+| 90 x 125 mm | 85 %, as tight as the old one |
+| **90 x 135 or 100 x 120 mm** | **79 to 80 %** |
+| 90 x 140 or 100 x 126 mm | 76 % |
 
 For it: no new connector, the whole stop chain on one board, one design. Against it: needs the room in the chest.
 
@@ -51,19 +51,19 @@ The line runs through `VBUS48`, right after the breaker's choke `L10`.
 
 | | Saves mm2 | Who has to say yes |
 |---|---|---|
-| One 1 uF and one 1 M per port for all three sense clamps, instead of three each | 150 | audit. A shorted 1 uF then takes all three pins along |
+| ~~One 1 uF and one 1 M per port for all three sense clamps~~ | 0 | **audit says no** (2026-12-23): an open one stays hidden and leaves all three pins bare |
 | Neighbouring ports share their 2.2 uF at the feed: 16 instead of 28 | 180 | audit, after multisim |
-| **Together, realistic** | **330** | |
+| **Together, realistic** | **180** | |
 | 10 input clamps instead of 14 | 260 | audit, after multisim |
 | 47 uF only at the two leg ports. Then a leg plug must not fit an arm port | 290 | coordinator, brake |
 | Port 6 left out for the first robot (its nod is barred, its turn motor unplugged) | about 800 | coordinator, Cam: no neck movement then |
 
 - **Kept although there are two of them:** both fast trips, both latches, both PNPs per gate, both brake plugs, two diodes in series, two dividers per port (nerv and brake board must not share one). In each case the second one is there because the first can fail unnoticed.
-- **Everything together saves about 1,700. 90 x 110 would still be 87 % full.** So fewer parts alone isn't the answer.
+- **Everything together saves about 1,500. 90 x 110 would still be 89 % full.** So fewer parts alone isn't the answer.
 
 ## Recommendation
 
-**One board of about 90 x 135 mm (or 100 x 120), with the two realistic savings.** About 18,000 mm2, 76 % full. It adds no connector to the power path or the stop chain, and it's one board to check instead of two.
+**One board of about 90 x 135 mm (or 100 x 120), with the shared 2.2 uF if audit and multisim agree.** About 18,300 mm2, 78 to 79 % full, so a little over what's realistic. It adds no connector to the power path or the stop chain, and it's one board to check instead of two.
 
 **If rose doesn't have that room but has depth: the split behind the choke.** Not a smaller board with safety parts left out.
 

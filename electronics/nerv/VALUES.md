@@ -532,9 +532,13 @@ Up to 10 mm for this one shunt only (9.2 mm and 7.2 mm today), because the break
   - Every shunt against an outside meter: before the first run, after the first 10 hours with motors, then every 100 hours. Two currents each, so the zero drops out.
   - **More than 5 % off: no start, replace it, tell audit.** Before free walking: a type whose maker promises its ageing (brake searches for both boards), or a check of `RS20` at every start.
 - **Types that promise their ageing** (found by brake, makers' sheets, `BRAKE.md` `7ac6cf2f`, #222; nerv hasn't read the sheets, price and stock open):
-  - ***nerv's choice for `RS1`, `RS20`:* Isabellenhuette BVR, 1 mohm.** Real 4 terminals, under 3 nH, 50 ppm/K, at most 0.5 % after 2000 h up to 140 C inside. 10.1 x 6.6 mm, KiCad `R_Shunt_Isabellenhuette_BVR4026`, 107 mm2 more for both. Breaker's window with it, by hand (1 % + 0.5 % ageing + 0.5 % for 100 K): **about 134 to 160 A,** inside what multisim has simulated. Not drawn, waits for audit.
+  - **Drawn: Isabellenhuette BVR** ([sheet](https://www.isabellenhuette.com/hubfs/Files/Data-sheets/BVR.pdf), issue 12 September 2024), audit's yes 2026-12-23. `RS1`, `RS20`: **BVR-M-R001** (Manganin, 7 W at 70 C, 14 K/W inside). Limbs: **BVR-I-R002** (Isaohm, 6 W, 14 K/W). Real 4 terminals, under 3 nH, 50 ppm/K, less than 0.5 % after 2000 h at rated power up to 140 C inside.
+    - **Pulses** (brake, read off page 5 by eye): 64 A for 0.3 s is 1.2 J, the curves allow about 4 to 5 J. 600 A for under 1 us is below 0.4 mJ; the curve starts at 0.1 ms with over 2 J. The sheet says nothing about shorter pulses.
+    - Breaker's window with it, by hand (1 % + 0.5 % ageing + 0.5 % for 100 K): **about 134 to 160 A,** inside what multisim has simulated. The table below is for the old WSK2512.
+    - 10.1 x 6.6 mm, KiCad `R_Shunt_Isabellenhuette_BVR4026`. All six together about 320 mm2 more. **If the limbs don't fit:** WSK2512 with audit's measuring rule, first robot only (audit).
+    - **Open:** footprint compared by audit, height (not in the sheet), price, stock. **The 3 nH get measured on the finished board.** Higher: the trip is looked at again with the real figure (audit).
   - Bourns CSS2H-2512 (1 and 2 mohm): 2512 size, at most 1 % after 2000 h plus 0.5 % from soldering, 75 ppm/K. **Only two terminals,** so the layout decides how exact it is. Bourns advises against it where a failure may injure someone, unless approved in writing: Cam decides about that before any order.
-  - Limbs (2 mohm): BVR as well if there's room (about 53 mm2 more each), otherwise today's WSK2512 with audit's measuring rule. That's enough for the first robot only. 10 and 25 mohm: WSK2512 stays.
+  - 10 and 25 mohm: WSK2512 stays.
 - **Trip points with 5 % of ageing plus 1 %, by hand, for today's WSK2512:**
 
   | | before | with 5 % + 1 % | |
@@ -544,7 +548,17 @@ Up to 10 mm for this one shunt only (9.2 mm and 7.2 mm today), because the break
   | port 5, instant | 6.8-9.1 A | 6.4-9.7, under nogn's 6.6 A | **changed to 8.8 A: 7.1-10.8** |
   | port 6, instant | 6.0-8.1 A | 5.6-8.6 | stays, needs 3.8 |
   | port 7, instant | 12.8-17.3 A | 12.0-18.5 | stays |
-  | port 5, slow | 3.7 A typical | about 3.3 at the low end, by estimate, nogn needs 3.28 | **no margin.** *Proposed:* 10.2k, 3.9 A. Not drawn |
+  | port 5, slow | 3.7 A typical | about 3.1-4.3, nogn needs 3.28 | **too low.** Two ways, below |
+
+- **Port 5, slow trip: two ways** (*by hand, nothing drawn*; hot, aged, both directions). TI only gives the threshold's accuracy up to 30 mV, here it's about 115 mV, so its error is carried on by estimate (+3 / -5 % and 2 mV).
+
+  | | Typical | Lowest | Highest |
+  |---|---|---|---|
+  | today, WSK2512, 10.7k | 3.7 A | 3.1 | 4.3 |
+  | WSK2512, 10.2k | 3.9 A | 3.3 | **4.6** |
+  | **shunt with promised ageing (1 % + 0.5 % + 0.75 %), about 10.5k** | 3.8 A | 3.3 | **4.2** |
+
+  The third is nerv's suggestion. BVR ends at 3 mohm, so it needs another type at 25 mohm, not found yet. gryp's contacts and wires have to take the highest value for good.
 
 The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121L000FEA`** (1 mΩ ±1 %, 2512 4-terminal, LCSC C4248455). The hot-swap and INA228 values were re-derived for it.
 
@@ -790,6 +804,19 @@ Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:**
 - **kore's plan:** two transistors in series per channel, each with its own comparator, measuring `BRK_BUS`. On 52.8-53.8 V, off 52.1-53.2 V, so about 54.5-55 V at nerv's ports. About 2.5 mA of its own.
 - **Signals (agreed, nothing built):** `BRK_OK` 10 kHz while at least one channel works. `BRK_STAT` 250 Hz, duty cycle: 20 % testing, 35 % good, 50 % A failed, 65 % B failed, 72 % one contact of the brake plug open, 80 % both failed, 90 % resistor hot; anything else = no answer. Anything but 35 %: no arming. `BRK_TEST`: a rising edge starts one test, at most every 2 s, never with the motors enabled.
 - **Limb ports' overload time, next version** (coordinator, rose, hart 2026-12-22; calculated, *not drawn*): timer capacitor 100 uF ceramic -> **47 + 4.7 uF tantalum, 5 %: 0.62 to 1.10 s** (today 0.85 to about 2.4-2.65 s). rose needs at least 0.6 s, because the 0.3 s of a stumble are a guess. A single limb above 16.5 A then opens before the pack up to about 39 A in all (26 A before). **Open before free walking:** more than that, and several limbs together below 15 A each. A jammed arm (8.5 A) never trips a port.
+- **Brake bus (up to 94 V, no guaranteed ceiling) on the panel's plug `J5`** (audit's question through kore, 2026-12-23; *read from the circuit and calculated by hand, nothing simulated, proposal not drawn*):
+  - **Today's board: not shown to be safe.** `U57` or the processor dies and `+3V3` goes up to the bus. `U4` (latch 1) is lost.
+    - *Latch 2 stops:* `U60` trips about 0.1 ms after a jump to 94 V, and its input only passes its 7 V limit after about 1 ms (`C226`). `STOP2_CLR` needs about 0.1 ms to fall.
+    - ***That it stays stopped is not shown.*** At 94 V `U60`'s input ends at 10.2 V. If `U60` dies, nothing holds the latch any more: `ARM2_D` is high, and an arc on `BTN_PWR` that lets go for about 0.1 s looks like a press.
+    - `R311` and `R252` get up to 0.36 W, too much for 0603. `R311` burning open stops latch 2. `D78`, `D88`, `D93` see about 91 to 94 V, rated 100.
+  - **A short from the brake bus to ground through the panel's wires doesn't trip the ports for certain.** All four limb ports feed the bus, so up to 4 x 61 A can flow without an instant trip. An arc of a few ampere trips nothing at all. The plug's thin wires burn first, then the panel sits at bus voltage.
+  - ***For the next board:* keep it out at the plug,** parts for 200 V or more:
+    - `SDA`, `SCL`: a transistor in each, gate at `+3V3`, between plug and `U57`. `U57`'s side has its own pull-up. **The pull-up on the plug's side goes through a 250 V silicon diode,** so nothing flows back into `+3V3`. High then reads about 2.7 V at the panel, its chips have to accept that (kore).
+    - `BTN_PWR`: 47k and a clamp ahead of the pin. **`R65` (10k to `+3V3`) sits on the wire's side today** and would pass 9 mA into `+3V3`: diode in series there too. Needs `START` first, the button filter hangs on this wire today.
+    - Wire 6 (gas): transistor for 200 V, 47k at its gate, 47k ahead of any pin that reads it.
+    - **Wire 1 (5 V) was missing in the list:** `U56` takes 7 V at its output. It dies and `+5VP` follows, with `U57`'s neighbours and the converter behind it. Way out: a 200 V diode in series before the plug (about 0.5 V lost, kore's blowers have to agree), or a clamp and a fuse.
+    - `J7` (not fitted) shares these nets, so it sits behind the parts.
+
 - **Start button on the stop box** (coordinator 2026-12-22, *on paper, not drawn, for audit to read*):
   - **The arming edge moves from `BTN_PWR` to a new net `START`.** `R198` leaves `BTN_PWR` and goes from `START` to the button filter (`C187`, `R252`, `C222` stay). `BTN_PWR` then only reaches the processor and the panel: it can't clock a latch.
   - `START` is active high: 10k to ground on nerv (**two of 20k in parallel:** one single resistor open and leakage alone would make an edge, audit), the button joins it to `STOP2_RET`. `U50` and `U55` become SN74LVC1G17 (no inversion), so the start of a press is still the rising edge.
