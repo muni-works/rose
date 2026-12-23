@@ -82,22 +82,23 @@
 [let AIR_HOLES #[#[-56.78 -14.88 1.09] #[-56.78 -10.63 1.47] #[-56.78 -6.38 1.60] #[-56.78 -2.13 1.63] #[-56.78 2.13 1.63] #[-56.78 6.38 1.60] #[-56.78 10.63 1.47] #[-56.78 14.88 1.09] #[-53.10 -21.25 1.09] #[-53.10 -17.00 1.56] #[-53.10 -12.75 1.67] #[-53.10 -8.50 1.70] #[-53.10 -4.25 1.70] #[-53.10 0.00 1.70] #[-53.10 4.25 1.70] #[-53.10 8.50 1.70] #[-53.10 12.75 1.67] #[-53.10 17.00 1.56] #[-53.10 21.25 1.09] #[-49.42 -23.38 1.12] #[-49.42 -19.13 1.50] #[-49.42 -14.88 1.62] #[-49.42 -10.63 1.62] #[-49.42 -6.38 1.57] #[-49.42 -2.13 1.53] #[-49.42 2.13 1.53] #[-49.42 6.38 1.57] #[-49.42 10.63 1.62] #[-49.42 14.88 1.62] #[-49.42 19.13 1.50] #[-49.42 23.38 1.12] #[-45.74 -25.50 0.85] #[-45.74 -21.25 1.27] #[-45.74 -17.00 1.07] #[-45.74 17.00 1.07] #[-45.74 21.25 1.27] #[-45.74 25.50 0.85] #[-42.06 -23.38 0.68] #[-42.06 23.38 0.68]]]
 [let air-holes [map [fn [h] [extrude 0.0 0.0 7.5 [sketch [nth h 0] [nth h 1] 30.0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [round [nth h 2] 20]]]]]] AIR_HOLES]]
 [let side [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon pts]]]]]]    ; pts: z x pairs
-[let duct-out #[30.0 -30.93 47.0 -30.93 47.0 -46.0 61.0 -62.3 77.0 -62.3 [fan-z -31.3 2.8] [fan-x -31.3 2.8] [fan-z 20.62 2.8] [fan-x 20.62 2.8] [fan-z 20.62 50.0] [fan-x 20.62 50.0] 165.0 -90.0 30.0 -90.0]]
+[let duct-out #[34.6 -30.93 47.0 -30.93 47.0 -46.0 61.0 -62.3 77.0 -62.3 [fan-z -31.3 2.8] [fan-x -31.3 2.8] [fan-z 20.62 2.8] [fan-x 20.62 2.8] [fan-z 20.62 50.0] [fan-x 20.62 50.0] 165.0 -90.0 34.6 -90.0]]
 [let duct-in #[29.0 -32.6 45.5 -32.6 45.5 -46.6 60.4 -63.8 77.3 -63.8 [fan-z -31.8 4.3] [fan-x -31.8 4.3] [fan-z 19.2 4.3] [fan-x 19.2 4.3] [fan-z 19.2 51.0] [fan-x 19.2 51.0] 166.0 -91.0 29.0 -91.0]]
 [let neck-big [fn [r h] [loft [map [fn [t] [sketch NECK_X [* t h] NECK_Z 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round [* r [pow [- 1.0 [pow [abs t] 2.5]] 0.4]] 120]]]]] #[-0.995 -0.98 -0.95 -0.9 -0.82 -0.7 -0.55 -0.43 -0.32 -0.21 -0.1 0.0 0.1 0.21 0.32 0.43 0.55 0.7 0.82 0.9 0.95 0.98 0.995]]]]]
 ; Low part as wide as the holes, high part as wide as the fan. To the back and to the right the shell itself is the duct's wall. Every wall meets the skin at a clear angle, none runs along it
 [let duct-body [union [intersection [side duct-out -28.3 28.3] [bx -100.0 -40.0 0.0 20.0 40.0 90.37]] [intersection [side duct-out -60.0 -4.40] [bx -100.0 -70.0 70.5 20.0 0.0 200.0]]]]
 [let duct-air [union [intersection [side duct-in -26.8 26.8] [bx -101.0 -40.0 0.0 20.0 40.0 89.0]] [intersection [side duct-in -61.0 -5.90] [bx -101.0 -70.0 72.0 20.0 0.0 200.0]]]]
 ; towards the neck: four straight steps round the nod axis, #[half its length, radius]. Outside the neck's room, inside every air hole
-[let neck-roll [fn [y r] [extrude 0.0 [* 2.0 y] 0.0 [sketch NECK_X [- 0.0 y] NECK_Z 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round r 44]]]]]]]
-[let neck-guard [union-all #[[neck-roll 60.0 38.7] [neck-roll 22.4 41.1] [neck-roll 19.4 42.0] [neck-roll 15.7 45.0]]]]
+[let neck-roll [fn [y r] [extrude 0.0 [* 2.0 y] 0.0 [sketch NECK_X [- 0.0 y] NECK_Z 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round r 48]]]]]]]
+[let neck-guard [union-all #[[neck-roll 60.0 38.6] [neck-roll 22.3 41.1] [neck-roll 19.4 42.0] [neck-roll 15.7 45.0]]]]
 [let fan-disc [fn [r h0 h1] [extrude [* [- h1 h0] [nth FAN_UP 0]] [* [- h1 h0] [nth FAN_UP 1]] [* [- h1 h0] [nth FAN_UP 2]] [sketch [+ [nth FAN 0] [* h0 [nth FAN_UP 0]]] [+ [nth FAN 1] [* h0 [nth FAN_UP 1]]] [+ [nth FAN 2] [* h0 [nth FAN_UP 2]]] 0.0 0.996624 0.082096 -0.853882 0.042731 -0.518743 #[[polygon [round r 64]]]]]]]
 [let post-up [fn [r n h0 h1] [extrude [* [- h1 h0] -0.5227] 0.0 [* [- h1 h0] 0.8525] [sketch [+ [nth FAN 0] [* h0 -0.5227]] [nth FAN 1] [+ [nth FAN 2] [* h0 0.8525]] 0.0 1.0 0.0 -0.8525 0.0 -0.5227 #[[polygon [round r n]]]]]]]   ; round, square to the plate
 ; the ring stands square on the plate, only its underside is cut to the fan's own tilt, 1.1 over it
-[let neck-side [union-all #[[neck-roll 61.0 37.1] [neck-roll 20.9 39.5] [neck-roll 17.9 40.9] [neck-roll 14.5 43.4]]]]
+[let neck-side [union-all #[[neck-roll 61.0 37.2] [neck-roll 20.8 39.5] [neck-roll 17.9 40.9] [neck-roll 14.5 43.4]]]]
 ; the walls end inside the shell's own wall, cut there by a coarser GROOVE: every second point of some of its slices
 [let coarse [fn [r] #[[nth r 0] [flatten [map [fn [i] #[[nth [nth r 1] [* 4 i]] [nth [nth r 1] [+ 1 [* 4 i]]]]] [range 0 [/ [len [nth r 1]] 4]]]]]]]
 [let duct [intersection [skin-of [map [fn [k] [coarse [nth GROOVE k]]] #[0 2 4 6 8 11 15 20 25 30 35 40 45 50 53 56 59 62 65 68 71 74 78]]] [difference [post-up 16.3 52 -6.0 9.0] [union [difference [fan-disc 26.0 -9.0 1.1] [post-up 17.5 52 -4.0 3.55]] [difference neck-side [difference [difference neck-guard duct-air] duct-body]]]]]]
 [let whole [union-all #[shell snd-hold rib cheek ledge [post 1.0] [post -1.0] [socket 1.0] [socket -1.0]]]]
-; the duct goes on last, joined any earlier the export runs out of memory
-[root [union [cut [flatten #[slots air-holes snd-cuts #[[bx [- SEAM_X SPLIT] -80.0 0.0 120.0 80.0 200.0] [up-hole 1.0 3.07 20.0 SEAT_Z] [up-hole -1.0 3.07 20.0 SEAT_Z] [up-hole 1.0 1.7 30.0 60.0] [up-hole -1.0 1.7 30.0 60.0] [along-y 1.3 -13.0 -3.0 CATCH_X CATCH_Z] [peg-hole 1.0] [peg-hole -1.0]]]] whole] duct] "pa12"]
+; Two bodies in one file: the duct overlaps the shell inside its wall by about 0.8, the slicer fuses them. Joining them in the export moved walls by up to 0.8
+[root [cut [flatten #[slots air-holes snd-cuts #[[bx [- SEAM_X SPLIT] -80.0 0.0 120.0 80.0 200.0] [up-hole 1.0 3.07 20.0 SEAT_Z] [up-hole -1.0 3.07 20.0 SEAT_Z] [up-hole 1.0 1.7 30.0 60.0] [up-hole -1.0 1.7 30.0 60.0] [along-y 1.3 -13.0 -3.0 CATCH_X CATCH_Z] [peg-hole 1.0] [peg-hole -1.0]]]] whole] "pa12"]
+[root duct "pa12"]
