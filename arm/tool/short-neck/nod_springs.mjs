@@ -23,7 +23,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const least = k => Math.min(...[-20.5, 21.5].map(nod => one(k, nod).stretch))
   console.log(`least stretch: front ${least('F').toFixed(2)}, rear ${least('R').toFixed(2)}, all tolerances together take 0.9`)
   const worst = (scale, ...h) => { let m = 0; for (let nod = -20.5; nod <= 21.5; nod += 0.5) m = Math.max(m, Math.abs(scale * 2 * (one('F', nod).nm - one('R', nod).nm) + head(nod, ...h))); return m.toFixed(3) }
-  console.log(`most left over, limit 0.05 Nm (audit): springs 10 % stronger ${worst(1.1)}, weaker ${worst(0.9)}, balance point 2 mm higher ${worst(1, KG, 46)}, further back ${worst(1, KG, 44, 10)}, weaker and further back ${worst(0.9, KG, 44, 10)}`)
+  console.log(`most left over, limit 0.04 Nm (audit): springs 10 % stronger ${worst(1.1)}, weaker ${worst(0.9)}, balance point 2 mm higher ${worst(1, KG, 46)}, further back ${worst(1, KG, 44, 10)}, weaker and further back ${worst(0.9, KG, 44, 10)}`)
   console.log('  by weight of what nods: ' + [0.8, 0.85, 0.9, 0.95, 1, 1.05, 1.1, 1.16, 1.25].map(kg => `${kg} kg ${worst(1, kg)}`).join(', '))
   // smallest distance from a spring's outside to what's beside it, over the whole nod. Sizes from nod_joint.loon
   const near = (p, a, b) => { const v = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * v[0] + (p[1] - a[1]) * v[1]) / (v[0] ** 2 + v[1] ** 2))); return Math.hypot(a[0] + t * v[0] - p[0], a[1] + t * v[1] - p[1]) }
