@@ -1,57 +1,63 @@
 # What is the simplest brake that's enough for the first robot?
 
-**Draft, brake, 2026-12-23. Not read by audit yet, rose's figures still missing.** Asked by the coordinator for Cam. The first robot only ever runs in its overhead support. Everything here is calculated or read from makers' pages, nothing is measured, nothing ordered, nobody contacted.
+**Draft for audit, brake, 2026-12-23.** For Cam, asked by the coordinator. The first robot only ever runs in its overhead support. By hand (`support.ts`), simulated or read from makers' pages. Nothing is measured, ordered or asked from a company. rose's and nerv's answers are still missing.
 
-## What changes in the support
-- When a motor brakes, it sends energy back. The battery can't take it, so the 48 V rise. At 60 V the motors report a fault.
-- **Outside the support a dead brake can mean a fall onto the floor or a person.** That's why today's board has everything twice.
-- **In the support a dead brake means the motors let go and the strap catches the robot,** as long as the motors really switch off at 60 V. **That isn't known yet and has to be tested first,** see `BENCH.md`, test 2.
+## In short
+**One small brake channel on nerv, and a lab supply outside instead of the battery.** No brake board, no big capacitors, no battery and no open resistor plates in the chest. Today's board stays on paper until the robot walks freely. **Before that, one bench test decides everything: do the motors switch off at 60 V by themselves?**
 
-## How much energy is left
-| Case | Energy | Highest power | From |
-|---|---:|---:|---|
-| Calm sit | 0.4 J, 44 J without any losses | 4 W | rose, simulated |
-| Every joint braking at once, 1 rad/s | 0.8 J | 11 W | brake, by hand |
-| the same at 2 rad/s | 3 J | 45 W | brake, by hand |
-| the same at 4 rad/s | 13 J | 180 W | brake, by hand |
-| the same at 7.6 rad/s, today's speed limit | 46 J | 650 W | brake, by hand |
-| Push while standing, leg fault caught with 10 mm of slack | **open** | **open** | rose is asked |
-| Real fall, what today's board is built for | 170 J | 780 W, built for 1,000 | rose |
+## Why a brake at all
+A motor that brakes sends energy back. Nothing takes it: the battery counts as 0 (hart, audit) and nerv's input diode blocks. From 48 V up to the motors' limit of 60 V, nerv's own capacitors take **0.02 to 0.07 J.** Lowering an arm slowly can already be more. So without any brake the robot would switch off at nearly every firm movement.
 
-By hand means: winding loss only, cold windings, all 19 leg, arm and waist motors at the worst torque in the same moment. The energy is that of the arms and legs in motion, with nothing taken off.
+## How much comes back in the support
+| Case | Energy | Highest power |
+|---|---:|---:|
+| Calm sit (rose, simulated) | 0.4 J | 4 W |
+| Every joint braking at once at 2 / 4 rad/s | 3 / 13 J | 45 / 180 W |
+| The same at 7.6 rad/s, today's speed limit | 46 J | 655 W |
+| Dropped into the strap while standing, 50 mm of slack | 10 J | **280 W** |
+| Dropped in a moving squat, 10 mm of slack | 3.5 J | 130 W |
+| Turned by hand, drives off, at 10 rad/s | the bus gets 15 V at most | harmless |
+| Pushed by hand, drives on | rose is asked | under the rows above for the same speed |
+| For comparison: real fall, what today's board is for | 170 J | 780 W |
 
-## The three ways
-| | Today's board | One small channel | Bought |
+Only the motors' windings are counted as loss, everything else would lower the figures. The strap drop leaves out the arms' motion. A heavier case is a drop into the second strap, which is 0.3 m longer: that already means the first one broke.
+
+## The options
+| | Brake in the chest | Bus at worst while it works | If it fails unnoticed |
 |---|---|---|---|
-| Parts | 327 plus four capacitors, eight wires, two plugs | about 40 (guess), one resistor, one or two capacitors, one plug | one module, one resistor |
-| Takes | 1,000 W with one half dead | about 290 W with 10 ohm: every joint at once at 4 rad/s, with room | ODrive about 1,400 W with 2 ohm. maxon 475 W for a short time |
-| Room in the chest | 68 x 80 x 8 mm, plates on the rail, four capacitors: tight | about 50 x 40 mm (guess), resistor about 50 x 30 x 16 | ODrive 66 x 50 x 15 mm, too high for today's place. maxon 180 x 103 x 26 mm, 500 g: doesn't fit |
-| Brake dead | the other half goes on | motors have to switch off at 60 V, strap catches | the same |
-| Switch stuck on | 1.1 kW, cut after 0.9 s | 290 W through a fuse and a thermal cut-off, both of its own | not stated. ODrive has a temperature input that also stops the braking |
+| **0. No brake** | nothing | 60 V in under 1 ms at 180 W | that is the normal case |
+| **1. Today's board** | 327 parts, 4 big capacitors, 4 plates, 2 plugs, 68 x 80 mm | about 56 V, up to 1,000 W | the other half goes on |
+| **2. Small board of its own** | about 40 parts, 1 resistor, 1 plug | about 55 V, up to 355 W | bus goes to 60 V |
+| **3. Small channel on nerv** | about 25 to 30 parts, 6 cm2 plus 1 capacitor, 1 resistor | about 55 V, up to 355 W | bus goes to 60 V |
+| **4. Bought module inside** | ODrive 66 x 50 x 15 mm plus resistor | about 53 V | bus goes to 60 V. It stands only 58 |
+| **5. Bought module outside, lab supply** | nothing but a cable | about 55 to 56 V with 5 m of cable | bus goes to 60 V. **Also when the cable comes off** |
 
-**One small channel** means: one voltage watcher, one switch, one resistor. No program, no processor. Simple test at every start: nerv switches it on for a moment and sees whether current flows.
+Part counts, area and voltages of 2 and 3 are guesses until someone draws them.
 
-**Bought, sheets and shop pages read 2026-12-23:**
-- **ODrive Regen Clamp** (89 dollars, shown as sold out): the only one that fits by voltage. It switches on 2.35 to 2.5 V above its input, so at up to 52.9 V with a full pack. **But:** it stands 58 V at most, and nerv's bus can reach 94 V if braking fails. It's specified for 0 to 40 C around it, the chest gets 55. It has to sit between pack and motors, so nerv would have to change, and its 800 uF make a big switch-on current.
-- **maxon DSR 70/30** (about 397 euros): set in steps of 1 V, 53 or 54 V would fit. No tolerance stated. Too big for the chest. When it gets too hot it stops protecting, maxon says so itself.
-- Pololu's go up to 35 V, AMC's SRST50 clamps at 50 V, below our full pack. Both out.
+**What happens at 60 V, the same for 0 and 2 to 5:** the motors should switch off, and then they send nothing back. The robot goes limp and hangs in the strap. The makers' manuals only say that they report a fault. If they don't switch off, nerv's bus goes to 64 to 94 V, and nerv's protection takes only about 0.6 J. **So test 2 in `BENCH.md` comes first, for every option except today's board.**
 
-## Would less do?
-- **Capacitors alone: only for calm sits.** The four of today's board take about 0.5 J up to 57 V when old. 3 J would need about 9,000 uF, 46 J about 130,000. No room.
-- **Slower motors alone: no, but it helps most.** Half the speed is a quarter of the power. It has to be set in the drives themselves, a command from a program isn't enough. A push or a failed leg can still turn a joint faster.
+## Option 3 in detail
+- **On at about 53.3 V, off at about 52.6.** That's above a full battery (50.4), so the same channel also works with a battery later. It has to stay under 57.
+- **355 W, 6.6 A** with 8.2 ohm: a quarter more than the 280 W of the drop. At today's speed limit all joints at once would be too much. So the drives get a **limit of 4 rad/s** for the support.
+- **Heat:** 10 J warm a closed 50 W aluminium resistor by less than 1 K, and the frame not noticeably. About 50 x 30 x 16 mm. It's insulated all round, so no mica, no steel cover, no film to touch.
+- **Two switches in series: not needed.** One stuck on makes 355 W. A timer in hardware switches nerv's ports off after about 1 s (355 J), and a fuse of its own opens a few seconds later. Both have to be tested, and the resistor sits away from the battery's place.
+- **Falls away:** the brake board, both plugs with cables and their contact checks, four big capacitors with wires and splash sheets, air coils, the hard-short trip, two processors' worth of messages, the hot spot behind the battery's wires.
+- **One fault is enough to be without a brake:** comparator, its supply or reference, switch, fuse, resistor or its wire. nerv tests the channel at every start with a short pulse. A fault after that stays hidden until the next start.
+- **Acceptable in the support:** yes, if the motors switch off at 60 V, because then it ends in the strap. **Not acceptable for walking freely.**
 
-## What falls away with one small channel
-- double plug and its test, four of the six measuring resistors, the watch on each half
-- hard-short trip, its 3 nH and 0.6 us, the air coils, four copper layers for them
-- capacitor pairs facing each other, splash sheets, probably two of the four capacitors
-- the 1.1 kW fault behind the pack's wires: 290 W, a fuse, and a resistor that can sit somewhere else
+## Lab supply instead of the battery (hart's idea)
+- Good with every option: nothing in the chest that can burn for long, the stop and the current limit are where the person stands, 48 V leave more room than 50.4.
+- **If the cable comes off in the middle of a movement,** a brake outside is gone too. The bus then passes 60 V after 0.07 J, so in 0.4 ms at 180 W or 7 ms at 10 W. **A brake inside, like option 3, keeps working.** That's why I prefer it to option 5. The robot then goes limp because it has no power.
+- **maxon's DSR 70/30 outside is the way that needs no new electronics:** 53 or 54 V can be set, 475 W for a short time, about 397 euros, 180 x 103 x 26 mm. No tolerance stated. When too hot, it stops protecting. A good second choice, and useful on the bench.
+- Open: how much current the robot needs, and the missing weight of the battery in the chest.
 
-**What stays:** a look at the voltage at 57 V, insulation of the resistor and its wires, the skin's distance, no start when it's too cold for the capacitors, measuring before use.
+## audit's other questions
+- **What can burn, how close to the battery?** Options 2 and 3: one closed resistor, 355 W for about 1 s. With the lab supply there is no battery. Option 1: up to 267 C on the rail behind the battery's wires.
+- **Which limits, and who keeps them?** Power: the resistor, hardware. Slack: the strap, a person sets it. Speed: the motor drives' own setting, so a program. If it's broken, the bus reaches 60 V and the motors have to switch off.
+- **Weakest part on the bus:** the motors, 60 V. ODrive's module 58 V, maxon's 70. nerv's parts are meant to stand 94 V, nerv is asked again.
 
-**What has to come back before free walking:** all of today's board. Its drawing, sums and audit's signatures stay as they are, nothing is thrown away.
+## Checked and out
+ODrive's Regen Clamp: right voltage (2.35 to 2.5 V above its input), but shown as sold out, only for 0 to 40 C around it, and it would sit in nerv's main current. Outside the robot it would fit. Pololu: up to 35 V. AMC SRST50: 50 V, below a full battery. Bigger capacitors alone: 10 J would need about 28,000 uF.
 
-## Recommendation
-**One small channel, plus a lower speed limit in the drives, only for the support. Today's board waits on paper until walking.** Conditions:
-1. rose's figures for a push, a caught leg fault and a stop stay under about 200 W, or the resistor gets sized for them.
-2. On the bench: the motors really switch off at 60 V, or nerv's parts survive what still comes.
-3. A clear rule: this board never leaves the support.
+## Before free walking
+All of today's board has to come back, with its tests. Its papers and audit's signatures stay as they are.
