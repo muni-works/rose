@@ -1715,7 +1715,7 @@ hart's board between the cameras and its small sensor board are out of the head.
 - **Desk plug:** the SparkFun DEV-15801 is out, replaced by the PPSTrigger above.
 - **Tests before motors or computer are connected:**
   1. Desk part with three chargers: no PPS, PPS that stops at 11 or 16 V, PPS to 21 V. Output has to be off or below 20 V each time, also when plugged in again.
-  2. Round plug at 3.5 A for an hour in a closed box, with its sleeve on. Temperature at the plug and the socket. Also the head's real power, for nerv, before a converter is bought: kit on its own 19 V adapter, cameras, sound and USB-CAN connected, full load, module at 25 W. Volts and amps at the jack, the watts over an hour and the highest short value.
+  2. Round plug at 3.5 A for an hour in a closed box, with its sleeve on. Temperature at the plug and the socket. Also the head's real power, for nerv, before a converter is bought: kit on its own 19 V adapter, cameras, sound and USB-CAN connected, full load, module at 25 W. Volts and amps at the jack, the watts over an hour and the highest short value. **Goal: 31 W or less lasting,** because only the 12 V converter fits the chest as drawn. If it is more, measure module, cameras, sound and USB-CAN each on its own, then first look at what can draw less, for example a lower cap on the module.
   3. The first runs in rule 7 above.
   4. The four saved limits after power off and on, and a run that shows the motor really keeps speed and torque.
 - **First print, check:** the groove at the seam, 1.6 of wall under it at its thinnest.

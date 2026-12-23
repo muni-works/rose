@@ -22,7 +22,7 @@ Holds the kit board on its four holes, down to the neck's two arms. Head frame o
 
 - **Not covered:** print and mounting errors. Guessed at 0.5 and 0.3 mm, together 0.8 of the 1.1. So measure the gap at the upper left on the first print, and push on it, before a computer goes in.
 - **A fall is far beyond this.** rose's simulation gives 2,000 to 3,650 N on the floor. The shell is not made for that.
-- **Fit with everything in (`fit.rs`, on the exported files):** frame to cameras 0.60, board and its plugs 1.53, neck 1.89, shell 1.01 while its halves slide on. Plug holder 15 away. A 4 mm round cable passes from the plugs to the adapter and from the power plug to the neck's left arm.
+- **Fit with everything in (`fit.rs`, on the exported files):** frame to cameras 0.60, board and its plugs 1.53, neck 1.89, shell 1.01 while its halves slide on (frame to shell; the board itself passes the shell with 0.83, see `../shell/README.md`). Plug holder 15 away. A 4 mm round cable passes from the plugs to the adapter and from the power plug to the neck's left arm.
 - **Frame strength, by hand as bars (`frame_load.mjs`):** 30 N on one corner of the board gives up to 17 to 20 MPa and up to 2.4 to 3.3 mm, worst at the front left. On all four corners 7 MPa and 0.9 mm. Reserve about 2.3 to 2.6 in PA12. Not a fall.
 - **Places for the small parts, all in at once** (box, middle, room left all round):
 
