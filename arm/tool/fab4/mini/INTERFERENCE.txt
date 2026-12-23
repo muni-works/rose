@@ -1,11 +1,11 @@
-open 0 (closed)  el05             el05_conn          174.67 mm3  intended: connector block is part of the EduLite
+open 0 (closed)  el05             el05_conn           46.29 mm3  intended: connector block is part of the EduLite
 open 0 (closed)  bearing_688      pinion               0.06 mm3  intended: Ø8 shaft in the 688ZZ bore (fit; facet noise)
 open 0 (closed)  pinion           rack_l             122.93 mm3  intended: gear mesh (the pinion twin is its tip cylinder)
 open 0 (closed)  pinion           rack_r             122.93 mm3  intended: gear mesh (the pinion twin is its tip cylinder)
 open 0 (closed): jaws closed to 0: pad_l ^ pad_r 0.000 mm3, jaw_l ^ jaw_r 0.000 mm3, finger_l ^ finger_r 0.000 mm3
-open 0 (closed): 741 pairs checked (incl. 16 screw heads), 0 unintended overlaps > 0.05 mm3
-full open        el05             el05_conn          174.67 mm3  intended: connector block is part of the EduLite
+open 0 (closed): 689 pairs checked (incl. 14 screw heads), 0 unintended overlaps > 0.05 mm3
+full open        el05             el05_conn           46.29 mm3  intended: connector block is part of the EduLite
 full open        bearing_688      pinion               0.06 mm3  intended: Ø8 shaft in the 688ZZ bore (fit; facet noise)
 full open        pinion           rack_l             122.93 mm3  intended: gear mesh (the pinion twin is its tip cylinder)
 full open        pinion           rack_r             122.93 mm3  intended: gear mesh (the pinion twin is its tip cylinder)
-full open: 741 pairs checked (incl. 16 screw heads), 0 unintended overlaps > 0.05 mm3
+full open: 689 pairs checked (incl. 14 screw heads), 0 unintended overlaps > 0.05 mm3

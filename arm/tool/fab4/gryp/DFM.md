@@ -40,6 +40,8 @@
 - web 2.75 next to Ø2.50 at (31.0, -23.0) [tap M3] is under the recommended 1.5 T = 4.76 (ok by the 50% rule)
 - hole Ø2.50 at (31.0, 23.0) [tap M3] is under T = 3.17: below the 6061 page guidance, above the 50% rule
 - web 2.75 next to Ø2.50 at (31.0, 23.0) [tap M3] is under the recommended 1.5 T = 4.76 (ok by the 50% rule)
+- web 2.01 next to Ø3.40 at (-17.9, 10.5) [cs M3] is under the recommended 1.5 T = 4.76 (ok by the 50% rule)
+- web 2.01 next to Ø3.40 at (17.9, -10.5) [cs M3] is under the recommended 1.5 T = 4.76 (ok by the 50% rule)
 
 ### spine (`spine_3.175mm_6061.dxf`)
 - stock 3.18 mm 6061: anodize yes, countersink yes, tapping yes (sourced)

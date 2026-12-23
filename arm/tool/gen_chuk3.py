@@ -16,7 +16,7 @@ Z-up, mm. J7 output face z = 0; tools hang -Z. Reference face (where the tool pl
 Location: spigot in bore = radial; plate top on the face = axial + tilt; latch pin in its hole = angle. 3 constraints,
 nothing redundant (v2's two datum pins are gone). Clamp: leaf springs on the claws push the tool lugs up, so the
 plate is pulled onto the face. Same loon dialect as gen_chuk.py (loon2vcad + vcad-render)."""
-import argparse, math
+import argparse, math, sys
 ap = argparse.ArgumentParser()
 ap.add_argument('--arm', default='rs00', choices=['rs00', 'el05'])
 ap.add_argument('--tool', action='store_true'); ap.add_argument('--locked', action='store_true')
@@ -52,7 +52,7 @@ POGO = [(90, 18.5, 'GND', 47), (150, 18.5, '48V', 30), (210, 18.5, 'CANH', 30), 
         (90, 21.5, 'EN', 4), (150, 21.5, 'MOT_A', 30), (210, 21.5, 'CANL', 30), (270, 21.5, 'T1_P', 30), (330, 21.5, 'MOT_B', 30)]
 HARNESS_W = 9.0
 ARM = {'rs00': dict(n=6, pcd=27.0, hole=3.4, cb=6.0, cbd=3.2, pilot=0.0, pin_r=0.0),
-       'el05': dict(n=6, pcd=24.0, hole=4.5, cb=7.5, cbd=3.7, pilot=17.7, pin_r=12.0)}[A.arm]
+       'el05': dict(n=6, pcd=24.0, hole=4.5, cb=7.5, cbd=3.7, pilot=0.0, pin_r=17.7 / 2)}[A.arm]
 
 f = lambda v: ('%.3f' % v).rstrip('0').rstrip('.')
 def U(items):
@@ -102,6 +102,7 @@ for k in range(ARM['n']):
     x, y = polar(ARM['pcd'] / 2, 360.0 * k / ARM['n'])
     cut += [cyl(x, y, ZF - 1, ARM['hole'] / 2, -ZF + 2), cyl(x, y, ZF - 1, ARM['cb'] / 2, ARM['cbd'] + 1)]
 if ARM['pilot']: cut.append(cyl(0, 0, -3.0, ARM['pilot'] / 2 + 0.02, 3.1))
+if A.arm == 'el05': print('note: this EL05 arm half has no raised pad, so its back would rub on the motor. The one to make is head/neck/chuk/arm-el05', file=sys.stderr)
 if ARM['pin_r']:
     for k in range(3):
         x, y = polar(ARM['pin_r'], 30.0 + 120.0 * k); cut.append(cyl(x, y, -3.0, 2.01, 3.1))

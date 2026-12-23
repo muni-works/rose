@@ -41,15 +41,14 @@ quarter-turn ring, 48 V + CAN-FD contacts, mate-last enable". The rest is my des
 - The tool side (Ø52) is the same on mini, lymb and pro: any tool fits any arm.
 - The arm side has two bolt patterns:
   - lymb and pro: J7 = RS00, 6× M3 on Ø27.
-  - mini: J7 = EduLite 05, 6× M4 ▼3 on Ø24, Ø17.7 pilot, 3× Ø4 pins.
+  - mini: J7 = EduLite 05, 6× M4 ▼3 on Ø24, level face (no spigot), its own 3× Ø4 pins on Ø17.7, 3 mm proud.
   - Same part outline either way: `gen_chuk.py --arm rs00|el05`.
 
-The radial layout gives every feature its own ring, so nothing shares space with the motor's pilot, pins or bolts:
+The radial layout gives every feature its own ring, so nothing shares space with the motor's pins or bolts:
 
 | r (mm) | feature |
 |---|---|
-| 0–9 | EL05 pilot recess (mini only) |
-| 10.5–17 | output bolts + counterbores; EL05 Ø4 pins between the bolts: on Ø17.7 ±0.03 (r 8.85), 3 mm proud, by RobStride's sheet and 3D file. The generators still draw them at r 12, which is wrong: the arm half is the one in `head/neck/chuk/` on `claude/skul-cooling` |
+| 10.5–17 | output bolts + counterbores; EL05 Ø4 pins between the bolts: on Ø17.7 ±0.03 (r 8.85), 3 mm proud, by RobStride's sheet and 3D file. The arm half to make is the one in `head/neck/chuk/` on `claude/skul-cooling` |
 | 18–24 | 9-pos contact strip, tangential, centred on 180°; datum pins at r 21, 60° (round) and 300° (diamond) |
 | 24–26 | adapter wall; the harness enters radially at 180° through a 9 mm notch |
 | 26–32 | bayonet: ring (Ø64) rides on the adapter OD; tool lugs r 26–28.8 sit above ring lugs r 26.4–29.2 |
@@ -283,7 +282,7 @@ The 4040 router (3.175 mm end mill) can't cut module-1 teeth, so the gear set is
 output is a flange, not a shaft, so the pinion needs a hub. And v2's racks were held only by the mesh
 (`rack_geom`; the fingers pass through an open palm slot): there was no guide.
 - **Drive:** stock steel m1 **20T** pinion (r 10, face 10) on a Ø8 shaft pressed into a turned **Ø32×6 hub disc**.
-  The hub bolts to the EduLite output: 6× M4, Ø17.7 pilot, torque through the 3× Ø4 pins.
+  The hub bolts to the EduLite output: 6× M4; the EduLite's own three Ø4 pins (on Ø17.7) centre it and carry the torque.
 - **EduLite mount:** stood off 7 mm on a Ø46/Ø35 spacer ring (front 8× M3 on Ø41.5), so the hub fits. plate_r gets a Ø35 bore.
 - **Shaft support:** the far end runs in a **688ZZ** pressed into plate_l. plate_l's window is split to leave the boss.
 - **Racks:** stock **POM m1, 10×10, 72 long** (travel + 2r + 2 at r 10). They're the wear item.

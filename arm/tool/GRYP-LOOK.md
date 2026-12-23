@@ -138,15 +138,24 @@ Prototype set for one gripper per size. Nothing ordered or quoted.
   gryp spines are flat 6061 tied to the POM bars; mini spines are bent 5052 with a bolted foot.
 - Mass (modelled + est): gryp 598 g, gryp mini 441 g with the tool half (limit 442).
 - Still open: the chuk tool plate needs the 4 M3 flat-head holes and cable notch in `gen_chuk` (listed, not edited);
-  top-disc screw clocking on the EduLite back face: checked against el05.stp (2026-12-17, gryp-nub session).
-  The 4× M3 on Ø38.5 (r 19.24) sit at **37 / 127 / 217 / 307°** from the STEP's +x, which is the manual's 37° mark.
-  The 8× M3 on Ø41.5 are at 22.5 + 45k, and the output's 6× sit at 0 + 60k on r 12.
-  The connector: every STEP point outside the Ø46 body lies in one housing at z −20..0. It spans 15–86°, with its centroid
-  at **51°**, r ≈ 40.
-  **Resolved:** clock the motor so the back holes sit at 0 / 90 / 180 / 270°, i.e. rotate it −37°. The connector centroid then
-  lands at **194°**, still on the pad-strip side; the housing spans about 158–229°. That keeps the agreed top-disc screws
-  at 0 / 90 / 270 and the chuk pockets in gen_chuk f415620. No other clocking puts 3 holes in the free bands.
-  Change for gryp4.py: the connector at 194° (was 180°). Check the lead path to the pad strip on the motor in hand; rack pitch height on the bought rack is TBC.
+  rack pitch height on the bought rack is TBC.
+
+**The EduLite, from RobStride's own 3D file and sheet (2026-12-23).** Seen from its back, connector at 180°:
+| what | where |
+|---|---|
+| back, 4× M3 on Ø38.5 | 53° + 90k. The thread starts 1.9 behind the face |
+| front, 8× M3 on Ø41.5 | 22.5° + 45k, 5.0 deep in the 3D file, 6 on the sheet: we use 5.0 |
+| output, 6× M4 on Ø24 | 3.0 deep |
+| output pins, 3× Ø4 on Ø17.7 ±0.03 | between the M4s, 3.0 proud. The face is level: no spigot. It turns inside r 16, the front from r 18 out stands still |
+| plug | XT30(2+2), its cups end at r 28.5 |
+
+The motor is turned **+37°**: back holes at 0/90/180/270, front holes at 14.5° + 45k, connector at 217°. An earlier note said −37° and
+194°. That was read without putting the file's parts in place, and the 37° holes are the housing's own screws. The motor plates were drawn
+for front holes at 45° + 90k (gryp) and 11°/56° (mini). Neither would have gone together with the top disc.
+What changed: front holes at 59.5° + 90k (gryp) and 14.5°/59.5°/194.5°/239.5° (mini, the first pair now countersunk), the hub's pins and flat top,
+mini's motor plate bore Ø33 instead of Ø35. Nothing outside.
+**What centres the hub:** only the three pins. Their holes are reamed Ø4 E8, so the hub sits at most about 0.02 off, plus the real pins'
+own tolerance, which the sheet doesn't give. Measure them on the motor before the hub is made. The shaft's other end runs in the 688ZZ.
 
 ## Files
 
