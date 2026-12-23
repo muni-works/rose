@@ -25,7 +25,7 @@ fs.writeFileSync(el?'arm-el05.loon':'arm-rs00.loon',`;; chuk, arm half for ${el?
 ;; Not drawn: threads, springs, pins, sleeves, corner radii of the cutter.
 ;; Latch pin's hole (3.1 across, from z 1): drilled and reamed to the bottom, corner clean. The exported file leaves about 0.2 in that corner (x 19.3, y 8.4, z 1.0 to 1.2).
 ;; Latch pin: 3 across, lower end with a chamfer of at least 0.3, never below z 1.3. Spring under it at most 2.6 across.
-;; The latch does not work yet with the old pin and button, see ../README.md. Do not make before that is settled.
+;; The latch does not work yet and its pin is too weak, see ../README.md. Do not make before that is settled.
 ;; round 62 with two small flats: 12 wide at 180 for the wires (0.6 deep), 7 wide at 20 for the button (0.2 deep)
 [let body ${bodyO}]
 [let six [fn [rr z0 q h] [circular-pattern 0 0 0 0 0 1 6 360 [translate rr 0 z0 [cylinder q h]]]]]
