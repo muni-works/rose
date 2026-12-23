@@ -54,11 +54,17 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 2. **Refuses an empty bus?** Breaker commanded on, bus empty: both gate taps stay at the source's level, the bus stays down. Finds both holds dead, not one of them.
 3. **Precharge:** the bus reaches 90 % in its usual time. Too slow or not at all: short or load on the bus.
 4. **Closes?** Both gate taps read about 12 V above the source, within 10 % of each other. Finds a broken gate line.
-5. **Opens?** `FT1_T` high: both gates down within 2 us (needs the planned "gate is on" signal), latches stopped, and the bus falls with its known time. Then the same with `FT2_T`, which stops latch 2 only.
+5. **Opens?** `FT1_T` high: both gates down before the latch acts (two stored bits, 5b below), latches stopped, and the bus falls with its known time. Then the same with `FT2_T`, which stops latch 2 only.
    - **Correction, nerv 2026-12-23, with audit: step 5 does NOT find a loose PNP base, a missing PNP or an open collector resistor.** The strike goes straight to each pad (`R971`, `R991`, `R972`, `R992`) and empties the gate without the PNP.
    - ***Proposed* instead, two tests at every start, each gate by itself:**
-     - **5a, ordinary switch-off** (`HS_INP` low, no strike, no latch), before any port is on: each gate has to drop as above, 50 ms, 70 %. **Agreed with audit 2026-12-23,** the readback as drawn is enough.
-     - **5b, strike** (step 5 stays for it, audit): each pad has to be empty **before** `HS_G` falls, which comes 9 to 17 us later through the latch. Needs the fast signal per gate: one stored bit each, set by `HS_G` falling. *Not drawn, this way of judging it is with audit.*
+     - **5a, ordinary switch-off** (`HS_INP` low, no strike, no latch), before any port is on: 40 ms later each gate has to read empty, under 0.26 V above the source after the zero is taken off. **Agreed with audit 2026-12-23,** the readback as drawn is enough. The 70 % rule isn't needed with the zero (audit).
+     - **5b, strike, drawn 2026-12-23, by hand, not simulated:** two stored bits say whether each pad was empty **before the latch opened U2** (`U96` to `U98`, read at `U94` AIN3 `GS2_Q` and AIN4 `GS3_Q`). Agreed with audit, one change: the clock is `STOP_KILL` falling (about 8 us), not `HS_G`, because a strike pulls `HS_G` down together with the pads.
+       1. Ports off, bus charged, `HS_INP` low: that clears both bits. Close the breaker, wait 100 ms.
+       2. **Both bits must read 0,** otherwise no arming. So an old "good" can't stay.
+       3. `U94` AIN6 (`FT1_T`) or AIN7 (`FT2_T`) high. Both bits must then read 1 and the latches must have stopped. Anything else: no arming.
+       4. Test line low again. The next test needs a new press of the start button.
+       - **A test line left high by a hung I2C bus ends by itself after about 1 to 3 ms:** only its edge gets through 10 nF. The strike is ready again after that.
+       - *Not seen:* one of a strike's two branches (`R971`/`R972`, `R991`/`R992`) open. The other one pulls the shared line and the PNP empties that pad just as fast. It takes a bad PNP as well, and 5a finds that.
      - *Left over:* an open collector resistor only makes the PNP slower, by hand a few us. multisim has to show whether that matters.
    - **Start test again after 2 hours at the latest** (audit), because these faults stay hidden in between.
 - **Each test in step 5 stops a latch, so each needs a new press of the start button:** three presses after a trip, two at a normal start.
@@ -71,13 +77,13 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 - **Gate check, drawn 2026-12-23, not simulated, not written:** `U94` (ADS7128, I2C address `0x11`) reads `Q2_RBA` (AIN0), `Q3_RBA` (AIN1) and `HS_SRC_RBA` (AIN2) every 5 ms. Whole gate: about 0.52 V above the source, empty: about 0. Limit 0.26 V, five in a row (*proposed*), about 50 to 75 ms.
   - **Breaker on and a gate empty:** motors to zero, then breaker open, no new arming (audit 2026-12-22, replaces "finish the step, sit"). **Motors first:** opening at 64 A with a broken line isn't covered. So the robot goes down; only in the overhead support.
   - **After every switch-off, a gate still full:** its PNP or that PNP's base has come loose. That transistor is still on and the bus stays live. Both STOP latches off, all ports off, no new arming, stored (audit 2026-12-23: enough for the first robot in the support).
-    - **Read after about 50 ms** (audit; was 100): a full gate only empties through the taps, 23 M and about 16 nF, 0.37 s. After 50 ms about 13 % is gone, after 100 ms already 24 %, hot leakage faster. A healthy one reads empty by then: the filter has 10 ms.
-    - **Compared with the same gate's own reading just before switching off:** gate minus source has to drop by at least 70 %, after the zero below has been taken off.
+    - **Read after 40 ms** (audit): a full gate only empties through the taps, 23 M and about 16 nF, 0.37 s. After 40 ms about 10 % is gone, hot leakage faster. A healthy one reads empty by then: the filter has 10 ms.
+    - **Limit 0.26 V after the zero below has been taken off** (audit; the 70 % rule isn't needed with the zero).
     - *Left over, accepted in the support:* hidden until the first switch-off. The ports and the strikes still switch off.
   - **At every start:** both gates have to read empty before and full after closing. Finds a stuck reading.
   - Reading outside 0 to 0.8 V above the source, or five missing in a row: counts as an empty gate.
   - **Not seen, accepted by audit (2026-12-23) for the first robot in the support:** one of a gate's two doubled traces broken. Also not seen: one of the two base resistors open (multisim runs it).
-  - **Zero for each board:** after precharge and before closing, both gates are empty and all three taps sit at the bus voltage. Whatever they differ by there is resistor and buffer error: stored for this run and taken off. More than 0.15 V: no arming (*proposed*).
+  - **Zero at every start** (audit agrees): after the precharge **and with the breaker commanded off for at least 1 s,** otherwise a full gate gets learned as zero. All three taps then sit at the bus voltage. What they differ by is resistor and buffer error: stored for this run and taken off. More than 0.15 V: no arming.
   - Stored in flash, a power cycle doesn't clear it, only a person after the repair.
 - Numbers and circuit: `VALUES.md`, "each gate is held at its own pad".
 

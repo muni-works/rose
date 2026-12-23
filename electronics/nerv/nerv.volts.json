@@ -3785,6 +3785,97 @@
    "high": 0,
    "fault": 5.1,
    "why": "spare follower at ground"
+  },
+  "GS2_A": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "between two 22 pF; one shorted puts Q2_G here"
+  },
+  "GS2_N": {
+   "high": 2.9,
+   "fault": 10,
+   "low": -10,
+   "why": "1.64 V bias plus the edge through 11 pF against 100 pF; a real short moves the pad by about 107 V"
+  },
+  "GS2_I": {
+   "high": 2.9,
+   "fault": 5.1,
+   "why": "behind 4.7k, held by U96's own input diodes, under 2 mA"
+  },
+  "GS2_D": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "GS2_Q": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "GS3_A": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "between two 22 pF; one shorted puts Q3_G here"
+  },
+  "GS3_N": {
+   "high": 2.9,
+   "fault": 10,
+   "low": -10,
+   "why": "1.64 V bias plus the edge through 11 pF against 100 pF; a real short moves the pad by about 107 V"
+  },
+  "GS3_I": {
+   "high": 2.9,
+   "fault": 5.1,
+   "why": "behind 4.7k, held by U96's own input diodes, under 2 mA"
+  },
+  "GS3_D": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "GS3_Q": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "GS_CK": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "GS_CLR": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "GS_K": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "GS_VB": {
+   "high": 1.8,
+   "fault": 2.6,
+   "why": "half of +3V3"
+  },
+  "GS_VT": {
+   "high": 1.4,
+   "fault": 2,
+   "why": "threshold, 0.4 V below"
+  },
+  "FT1_TC": {
+   "high": 3.4,
+   "fault": 5.1,
+   "low": -3.4,
+   "why": "edge of the test line through 10 nF"
+  },
+  "FT2_TC": {
+   "high": 3.4,
+   "fault": 5.1,
+   "low": -3.4,
+   "why": "edge of the test line through 10 nF"
   }
  },
  "between": [
@@ -4984,6 +5075,48 @@
    "high": 0,
    "fault": 0,
    "why": "10k to ground, nothing else on it"
+  },
+  {
+   "a": "GS2_I",
+   "b": "+3V3",
+   "high": 0,
+   "fault": 0.5,
+   "why": "U96's input diodes, under 2 mA through 4.7k"
+  },
+  {
+   "a": "GS2_Q",
+   "b": "+3V3",
+   "high": 0,
+   "fault": 0,
+   "why": "U97's output, same supply as U94"
+  },
+  {
+   "a": "GS3_I",
+   "b": "+3V3",
+   "high": 0,
+   "fault": 0.5,
+   "why": "U96's input diodes, under 2 mA through 4.7k"
+  },
+  {
+   "a": "GS3_Q",
+   "b": "+3V3",
+   "high": 0,
+   "fault": 0,
+   "why": "U97's output, same supply as U94"
+  },
+  {
+   "a": "FT1_T",
+   "b": "+3V3",
+   "high": 0,
+   "fault": 0,
+   "why": "U94's own output or 100k to ground"
+  },
+  {
+   "a": "FT2_T",
+   "b": "+3V3",
+   "high": 0,
+   "fault": 0,
+   "why": "U94's own output or 100k to ground"
   }
  ],
  "floats": {

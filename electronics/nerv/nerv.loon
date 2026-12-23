@@ -201,7 +201,8 @@
 ;; Reading side. U95 follows each tap and hardly loads it: OPA4376, 10 pA at most at 25 C, hot only as a typical curve; even 10 nA would be 10 mV of the 0.52 V in question.
 ;; U94 (second ADS7128, address 0x11 through R957) measures. A whole gate reads 0.52 V above HS_SRC_RBO, an empty one about 0. Resistor errors: up to about 0.12 V at 70 V.
 ;; Limit 0.26 V, five readings 5 ms apart, filter 10 ms: 50 to 75 ms by hand, wanted 100. U94 and U95 can't switch anything: nerv's program reacts (FIRMWARE.md).
-;; Free on U94: AIN3 to AIN7, meant for HV_REF, the charger inputs, P5_IN and the heat sensors at Q2/Q3. NOT DRAWN. Until then R958 holds them at ground.
+;; AIN3 and AIN4 read the two fast gate bits below, AIN6 and AIN7 are outputs for FT1_T and FT2_T (inputs until set up, then low). Only AIN5 is free, R958 holds it at ground:
+;; HV_REF, the charger inputs, P5_IN and the heat sensors at Q2/Q3 need a chip of their own. NOT DRAWN.
 ;; Coating and a clean gap round the three taps.
 [part "U95" "Amplifier_Operational:OPA4376" "OPA4376AIPWR (gate readback followers)" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
   #["3" "Q2_RB" "2" "Q2_RBO" "1" "Q2_RBO" "5" "Q3_RB" "6" "Q3_RBO" "7" "Q3_RBO" "10" "HS_SRC_RB" "9" "HS_SRC_RBO" "8" "HS_SRC_RBO" "12" "GND" "13" "U95_X" "14" "U95_X" "4" "+3V3" "11" "GND"]]
@@ -213,11 +214,41 @@
 [c "C953" "1n 50V C0G (U94 input)" "Q3_RBA" "GND"]
 [c "C954" "1n 50V C0G (U94 input)" "HS_SRC_RBA" "GND"]
 [part "U94" "nerv:ADS7128RTE" "ADS7128IRTER (gate readback, address 0x11)" "Package_DFN_QFN:WQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm"
-  #["15" "Q2_RBA" "16" "Q3_RBA" "1" "HS_SRC_RBA" "2" "U94_FREE" "3" "U94_FREE" "4" "U94_FREE" "5" "U94_FREE" "6" "U94_FREE" "7" "+3V3" "10" "+3V3" "8" "U94_CAP" "11" "U94_ADDR" "13" "I2C_SCL" "14" "I2C_SDA" "9" "GND" "17" "GND"]]
+  #["15" "Q2_RBA" "16" "Q3_RBA" "1" "HS_SRC_RBA" "2" "GS2_Q" "3" "GS3_Q" "4" "U94_FREE" "5" "FT1_T" "6" "FT2_T" "7" "+3V3" "10" "+3V3" "8" "U94_CAP" "11" "U94_ADDR" "13" "I2C_SCL" "14" "I2C_SDA" "9" "GND" "17" "GND"]]
 [r "R957" "11k 1% (U94 address 0x11)" "U94_ADDR" "GND"]
-[r "R958" "10k (free inputs at ground)" "U94_FREE" "GND"]
+[r "R958" "10k (free input at ground)" "U94_FREE" "GND"]
 [c "C955" "1u 10V X5R (U94 AVDD, DVDD)" "+3V3" "GND"]
 [c "C956" "1u 10V X5R (U94 DECAP)" "U94_CAP" "GND"]
+;; ---- fast gate bits: was each pad empty BEFORE the latch opened U2? (start test of the strikes, audit 2026-12-23) ----
+;; By hand, NOT SIMULATED. Two capacitors in series from each pad, so no DC load on U2's gate supply. A strike drops the pad by about 12.7 V: 11 pF against 100 pF and stray, 0.8 to 1.3 V
+;; at GSn_N, fading by about 9 % in 12 us through 1 M. The threshold sits 0.40 V below the bias. Works only while HS_SRC stands still: ports off, bus charged.
+;; Clock: STOP_KILL falling, squared up and turned round by U98. Strike to pad empty 0.3 us, to STOP_KILL about 8, to HS_G through U2 about 17.
+;;   NOT HS_G as clock: a strike pulls HS_G down with the pads through D170 and D180.
+;; Cleared by HS_INP low, so every closing starts at 0. Firmware reads 0 0 before the test and 1 1 after it, else no arming. An old "good" can't stay.
+;; NOT SEEN: only one of a strike's two branches open. The other branch then pulls the shared line, and the PNP empties the pad just as fast; the PNP has its own test.
+[map [fn [n]
+  [let k [+ 1000 [* 10 n]]] [let g [fn [x] [str "GS" n "_" x]]]
+  #[[cfp [str "C" [+ k 20]] "22p 200V C0G 5% (gate edge, 1 of 2)" C0603 [str "Q" n "_G"] [g "A"]]
+    [cfp [str "C" [+ k 21]] "22p 200V C0G 5% (gate edge, 2 of 2)" C0603 [g "A"] [g "N"]]
+    [c [str "C" [+ k 22]] "100p 50V C0G 5% (gate edge divider)" [g "N"] "GND"]
+    [r [str "R" [+ k 20]] "1M 1% (bias)" "GS_VB" [g "N"]]
+    [r [str "R" [+ k 21]] "4.7k (input current under 2 mA in a real short)" [g "N"] [g "I"]]]]
+  #[2 3]]
+[r "R1033" "10k 1% (bias and threshold)" "+3V3" "GS_VB"]
+[r "R1034" "2.4k 1% (threshold 0.40 V below the bias)" "GS_VB" "GS_VT"]
+[r "R1035" "7.5k 1% (bias and threshold)" "GS_VT" "GND"]
+[c "C1033" "100n 16V (bias)" "GS_VB" "GND"]
+[c "C1034" "100n 16V (threshold)" "GS_VT" "GND"]
+[part "U96" "Comparator:MCP6562" "TLV3202AIDGKR (fast gate bits)" "Package_SO:VSSOP-8_3x3mm_P0.65mm"
+  #["1" "GS2_D" "2" "GS2_I" "3" "GS_VT" "5" "GS_VT" "6" "GS3_I" "7" "GS3_D" "4" "GND" "8" "+3V3"]]
+[c "C1035" "100n 16V (U96)" "+3V3" "GND"]
+[part "U97" "74xx:74HC74" "SN74LVC74APWR (fast gate bits)" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
+  #["1" "GS_CLR" "2" "GS2_D" "3" "GS_CK" "4" "+3V3" "5" "GS2_Q" "10" "+3V3" "9" "GS3_Q" "11" "GS_CK" "12" "GS3_D" "13" "GS_CLR" "7" "GND" "14" "+3V3"]]
+[c "C1036" "100n 16V (U97)" "+3V3" "GND"]
+[r "R1036" "10k (a dead U97 can't hold the breaker's input)" "HS_INP" "GS_CLR"]
+[part "U98" "74xGxx:74LVC1G14" "SN74LVC1G14DCKR (STOP_KILL falling = clock)" "Package_TO_SOT_SMD:SOT-353_SC-70-5" #["2" "GS_K" "4" "GS_CK" "5" "+3V3" "3" "GND"]]
+[c "C1037" "100n 16V (U98)" "+3V3" "GND"]
+[r "R1037" "47k (a dead U98 can't hold STOP_KILL up)" "STOP_KILL" "GS_K"]
 [part "Q2" "Transistor_FET:IPT015N10N5" "IPT015N10N5 100V 1.5mR" TOLL
   #["1" "Q2_G" "2" "HS_SRC" "3" "VIN_S"]]
 [part "Q3" "Transistor_FET:IPT015N10N5" "IPT015N10N5 100V 1.5mR (parallel)" TOLL
@@ -240,7 +271,8 @@
 ;; Filter to gate falling: at most 0.35 us was simulated; by hand 0.20 to 0.26.
 ;; Test (firmware, one copy at a time, before every arming): FTn_T high pulls the MEASURING input down through D and R, never the threshold. A stuck test line can only trip.
 ;;  2.2k to SP keeps a hot, leaking test transistor off the measuring input. 47k: a dead part can't put the pack on the logic.
-;; FT1_T and FT2_T end here: they need two free outputs. NOT DRAWN.
+;; FT1_T and FT2_T come from U94. A hung I2C bus could leave one high, and the strike would then be spent for the next real short. So each only passes an EDGE:
+;;  10 nF lets the test last about 1 to 3 ms (by hand) and ends it by itself. 220k instead of 100k, because the test transistor needs the voltage.
 ;; Not covered: shorted strike diode (needs a reading of FTn_D, which would load the gate supply too), shorted turns in L10.
 [let ftrip [fn [n hi sp sn stop]
   [let b [+ 940 [* 20 n]]] [let q [+ 72 [* 2 n]]] [let d [+ 200 [* 10 n]]]
@@ -288,8 +320,10 @@
     [r [str "R" [+ b 15]] "2.2k (carries the test transistor's leakage)" sp [nn "TK"]]
     [rhv [str "R" [+ b 16]] "47k (test)" [nn "TK"] [nn "TD"]]
     [part [str "Q" [+ q 11]] "Transistor_FET:2N7002" "BSS123W 100V (test)" "Package_TO_SOT_SMD:SOT-323_SC-70" #["1" [nn "TG"] "2" "GND" "3" [nn "TD"]]]
-    [r [str "R" [+ b 17]] "47k (test line)" [nn "T"] [nn "TG"]]
-    [r [str "R" [+ b 18]] "100k (no test by default)" [nn "TG"] "GND"]]]]
+    [r [str "R" [+ 1030 n]] "100k (test line low until U94 is set up)" [nn "T"] "GND"]
+    [c [str "C" [+ b 5]] "10n 50V X7R (a stuck test line ends by itself)" [nn "T"] [nn "TC"]]
+    [r [str "R" [+ b 17]] "47k (test line)" [nn "TC"] [nn "TG"]]
+    [r [str "R" [+ b 18]] "220k (no test by default)" [nn "TG"] "GND"]]]]
 ;; Copy 1 stops both latches, copy 2 only latch 2, directly.
 [ftrip 1 "VIN" "HS_SNSP" "HS_SNSN" "STOP_BOTH"]
 [ftrip 2 "VIN_M" "FT2_SP" "FT2_SN" "STOP2_CLR"]

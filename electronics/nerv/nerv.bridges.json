@@ -778,7 +778,7 @@
  },
  "U73": {
   "value": "TLV3201AIDBVR (fast trip)",
-  "ends": "FT1_P (V+) | FT1_IP (+), FT1_N (V-), FT1_O (1), FT1_TH (-)",
+  "ends": "FT1_P (V+) | FT1_IN (+), FT1_N (V-), FT1_O (1), FT1_TH (-)",
   "by": "",
   "safe": false,
   "why": "DRAFT by nerv, not signed: Stays inside this fast trip's own floating 5 V. Shorted: this copy is dead or trips at once, the test before arming finds it. The way out is Q75/Q77's gate behind 47k and a 15 V Zener."
@@ -890,7 +890,7 @@
  },
  "U76": {
   "value": "TLV3201AIDBVR (fast trip)",
-  "ends": "FT2_P (V+) | FT2_IP (+), FT2_N (V-), FT2_O (1), FT2_TH (-)",
+  "ends": "FT2_P (V+) | FT2_IN (+), FT2_N (V-), FT2_O (1), FT2_TH (-)",
   "by": "",
   "safe": false,
   "why": "DRAFT by nerv, not signed: Stays inside this fast trip's own floating 5 V. Shorted: this copy is dead or trips at once, the test before arming finds it. The way out is Q75/Q77's gate behind 47k and a 15 V Zener."
@@ -985,5 +985,19 @@
   "by": "",
   "safe": false,
   "why": "DRAFT by nerv, not signed: Shorted: this PNP's base gets up to about 0.6 A at a switch-off instead of 0.14 and may die of it. Not noticed until the gate stays full or empty (readback). No logic."
+ },
+ "C1040": {
+  "value": "22p 200V C0G 5% (gate edge, 1 of 2)",
+  "ends": "Q2_G (1) | GS2_A (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, a second 22 pF in series still blocks, so no DC reaches the logic. The edge at the comparator doubles, held by 4.7k and its input diodes. Not noticed."
+ },
+ "C1050": {
+  "value": "22p 200V C0G 5% (gate edge, 1 of 2)",
+  "ends": "Q3_G (1) | GS3_A (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted, a second 22 pF in series still blocks, so no DC reaches the logic. The edge at the comparator doubles, held by 4.7k and its input diodes. Not noticed."
  }
 }
