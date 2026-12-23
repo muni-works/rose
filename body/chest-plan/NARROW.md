@@ -334,8 +334,8 @@ Box check with `node places.ts pairs`, nominal sizes. Drawn as before, the left 
 An earlier version of this table loaded the posts across their thin side and came out far too high.
 
 **Open**
-- **lymb's two 4 mm pins** from the lug's foot into the plate: agreed, not drawn. They share the lug's load over all four posts.
-- **Back lower M4 moved up to z 237** (lymb). It ends flush with the post's inside or a little below. The back right M5 sits at z 227 instead of 212, because that post ends at z 222.
+- **lymb's 4 mm pins** from the lugs' feet into the plate are drawn, two below and one above beside the long pin that stays in the post. They share the lug's load over all four posts, how evenly isn't calculated.
+- **Back lower M4 moved up to z 237** (lymb). It ends flush with the post's inside or a little below. The back right screw sits at z 227 instead of 212, because that post ends at z 222. **It's a countersunk M4, flush with the tab's outside,** tightened before wedge and plate go on: lymb's plate leaves no room for a head. By hand it holds about 0.6 kN.
 - **Blowers (kore: two of 51.2 x 51.6 x 15 mm):** which way they blow isn't decided. 0.7 mm to the left rail.
 - **Battery plug:** 1.7 mm to the left rail, so an insulating sheet goes on the rail. 1.7 to the skin at the back corner, that corner gets rounded or the skin thinner there.
 - **The capacitors' wires to the brake board don't work yet.** hart's rule: up outside the shield and inward only at z 232.5 or higher, so 3 mm of air to the shield, 10 to the case, glass fibre sleeve for 500 C, tied down on both sides. **But in the middle, where the leads come out, the shoulder motor reaches down to z 231.7.** By box check 4 mm high wires fit only near the capacitors' ends, x -40 to -32 or 28 to 36, with 7 to 11 mm to the motor. Proposal to brake: turn the capacitors round, leads at the outer ends. The right side has about 55 mm at most. audit is asked too.
