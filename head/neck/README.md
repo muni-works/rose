@@ -18,21 +18,22 @@
 
 ## Middle part
 
-`middle.loon`, written by `middle.mjs`. Aluminium 6061-T6 or 6082-T6, milled in one piece, **40 g.**
+`middle.loon`, written by `middle.mjs`. Aluminium 6061-T6 or 6082-T6, milled in one piece, **39 g.**
 
-- Sits on the turn motor's disc (six M4 x 8 flat heads, three pins), holds the nod motor between two uprights 3 thick (six M3 flat heads on the disc's side, three on the back).
+- Sits on the turn motor's disc (six M4 x 8 flat heads, sunk 0.9 below the plate so they reach 3.2 into the 3.5 deep holes, three pins), holds the nod motor between two uprights 3 thick (six M3 flat heads on the disc's side, three on the back).
 - **Turn stop ± 70:** head of an M3 cap screw (5.5 across, 3 high) in the turn motor's fixed front, on r 20.75, in a groove underneath.
 - **Nod stop 20 down, 19 back:** the arm on the motor's disc, 9.6 wide there, meets the two ends of the left upright. Inside the shell, out of reach.
-- **Strength** (`middle_push.rs`), 100 N on the crown with the nod motor at 5.5 Nm on its stop, goal 1.5 on a yield of 276: **1.8 forward, 1.9 backward** (152 and 147 MPa, 0.5 mm blocks). Worst where the arm meets the stop; at the 2.0 radius 144. Sideways 29, slanting 112, turn motor on its stop 28 (1 mm blocks). A run with 0.33 mm blocks is still going. The first version, without feet and radius, failed with 322; an earlier note here that said 2.0 for it was wrong.
-- **Radius 2.0** where feet and trough meet the uprights, and where the feet meet the plate. The first isn't in the file, it is a size on the drawing.
+- **Strength** (`middle_push.rs`, reads `middle.stl` itself), 100 N on the crown with the nod motor at 5.5 Nm on its stop, goal 1.5 on a yield of 276: **1.8 forward and backward** (152 and 154 MPa, 0.5 mm blocks), where the arm meets the stop and at the radius. With 0.33 mm blocks 158 MPa, **1.7**, on the shape just before this one (round radius, screw heads not sunk). The same run on this file is still going. Sideways, slanting and the turn stop: 31 to 112 MPa with 1 mm blocks. The first version, without feet and radius, failed with 322.
+- **Radius 2.0** where feet and trough meet the uprights, in the file as five flats. On the plate beside the feet it is 1.7. A shop may mill both round.
 - **Milling:** from above (plate, feet, inside of the uprights with a 4 mm ball or corner cutter), from below (groove, pins), from the left and the right (rings, outside of the feet, screws). Every inside corner is open to one of these, by looking at the drawing, no shop has seen it.
 - **Assembly:** 1. chuk plate on the turn motor's back, from below. 2. Stop screw into the turn motor's front. 3. Middle part on the turn motor's disc, six M4 from above. The driver goes straight down between the uprights, the nod motor isn't in yet. 4. Turn the nod motor's disc by hand so that one pin points sideways, let the motor down through the gap between the nod stops: 1.05 left on each side (`middle-insert.mjs`). 5. Its six screws on the left, then three on the right, all from outside. 6. Arms, then the shell.
 - **What turns:** both uprights hold the nod motor's still body, left on its front ring, right on its back. Only the disc inside the left ring turns, with the left arm on it. The right arm turns on the round stub outside the right upright.
 - **So the motor isn't clamped:** 44.2 between the uprights, motor 44.0. Left screws first. Then fill the gap on the right with shim washers until 0.05 or less is left. Closing 0.05 by the screws pulls with about 70 N, by hand. Measure the real motor's length first.
-- **Its exported file:** closed, nothing over 0.02 off the drawing, sha256 `d06dfa2963ff2571d57f64da5b7f310c8c4d3b16225fde8e355c51e7449bf6b7`. Nearest to a 1.6 shell wall 0.23, at the lower corners of the feet's outside, to the nod motor's body 0.70.
+- **Its exported file:** closed, nothing over 0.05 off the drawing (296 of 9.8 million points over 0.02), sha256 `4f46d2c6cb7944e1310310700a5defb71465e959f2860a45409c81398ea07e6e`. Nearest to a 1.6 shell wall 0.23, at the lower corners of the feet's outside, to the nod motor's body 0.70.
 - Shell and middle part turn together, so touching there is harmless. They may touch at those corners and at the outside of the uprights. When nodding only the arms move, they need their own room, see there once drawn.
 - The shell may be 1.8 thick at the most from 45 up, not 2.7 as at the waist.
-- Open: how the shell is fixed to it, the two arms, thread engagement (M3 in 7, M4 in 3.5 deep holes), which screw grade.
+- **Screws, grade 10.9** (`screws.mjs`, by hand). M4: at most 207 N of pull on one screw at 100 N on the crown. **Tighten to 0.6 Nm:** each then carries about 750 N, the joint stays closed with 605 N left on the worst one. Friction holds 8.1 Nm, the turn motor's peak is 5.5; the three pins alone hold it too, 193 N each, 16 MPa. The motor's thread then holds 2.0 times that in soft aluminium, 3.8 times in 6061-T6. **Measure thread depth and material on the real motor first, otherwise less torque.** Under the sunk heads 2.6 of the plate's 5.7 are left. Thread lock, no washers. M3 on the nod motor: M3 x 8 on the left (5 into 7), M3 x 10 on the right (about 7 into 10). Measure the hole depths first, no screw may touch the bottom.
+- Open: how the shell is fixed to it, the two arms.
 
 ## Assembly checklist
 
