@@ -168,9 +168,11 @@ The strap's stretch is measured: 25 to 50 mm under 100 kg, the whole line.
 
 **Strength at 2,000 N on one lug,** pulled straight up, up to 60 degrees to the front and back, 30 out and 30 in, and four mixed directions. Lowest margin until it bends:
 
-| Lug | Neck plate (6061) | Front plate (7075) | Rear plate (6061) | Deck (7075) |
+| Lug | Neck plate | Front plate | Rear plate | Deck |
 |---:|---:|---:|---:|---:|
-| 1.7 | 1.6 | 3.0 | 2.6 | 9.0 |
+| 1.7 | 3.0 | 3.0 | 4.8 | 9.0 |
+
+All of them 7075-T6.
 
 - **The chest isn't clamped in this sum, because it isn't in a fall:** arms, head and battery hold back by their weight. The waist takes 75 N.m, a good deal more than the fall simulation showed at the moment of the pull (about 55 when scaled to 2,000 N).
 - **The bow:** 6.3 straight up, 4.4 at 22 degrees to the side, 3.6 at 30 degrees. By hand formula, as a frame. Sideways one pin gets up to 2,110 N, 6 % more than the lug was calculated with.

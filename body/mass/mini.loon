@@ -13,12 +13,13 @@
   #["pelvis: plate 369, bracket 192, hip arms 2x 289" 1.0 1139.0 1110.0 1170.0 "model"]
   #["one leg's metal, with rods and pins"             2.0 1422.0 1390.0 1460.0 "model"]    ; ../loon/mini/LEG.md
   #["one leg's rod ends, cones, bushings"             2.0   75.0   50.0  110.0 "guess"]
-  #["chest: front 543, rear 537, deck 381, neck 339"  1.0 1800.0 1755.0 1850.0 "model"]    ; ../loon/mini/CHEST.md
+  #["chest: front 543, rear 558, deck 381, neck 353"  1.0 1835.0 1790.0 1885.0 "model"]    ; ../loon/mini/CHEST.md
   #["lugs and pins for the support's bow"             2.0  445.0  430.0  460.0 "model"]    ; ../loon/mini/support_mech.loon. The bow itself hangs on the strap
   #["battery tray with cover piece, 4 mm sheet"       1.0  225.0  150.0  300.0 "model"]    ; not decided (Cam)
   #["frame screws, spacers, washers"                  1.0  350.0  200.0  500.0 "guess"]
   #["shell: pelvis and hip covers"                    1.0  353.0  235.0  410.0 "model"]    ; area x 3 mm PA12; low is 2 mm. All covers still have the old shape
   #["shell: waist"                                    1.0   77.0   51.0   90.0 "model"]
+  #["brackets of charging socket and fuse, shield"    1.0   40.0   35.0   50.0 "model"]    ; ../loon/mini/chest_mech.loon
   #["shell: chest"                                    1.0  527.0  350.0  650.0 "model"]
   #["shell: one leg and foot"                         2.0  553.0  369.0  645.0 "model"]
   #["shell bosses, inserts, screws"                   1.0  200.0  100.0  350.0 "guess"]

@@ -2,12 +2,12 @@
 
 **Nothing is ordered, and nothing on this list can be ordered yet.** Every metal part waits for a measured motor, a reviewed drawing and a measured export file. State of 2026-12-23, US dollars, without shipping, duty and tax.
 
-**All together about $13,075, likely between $9,700 and $17,800.** The biggest unknown is the milled metal: no shop has quoted any of it.
+**All together about $13,110, likely between $9,700 and $17,800.** The biggest unknown is the milled metal: no shop has quoted any of it.
 
 | | About | Range | Basis |
 |---|---:|---:|---|
 | Motors in legs and waist | $2,325 | 2,325 to 3,516 | shop pages |
-| Milled metal: legs, pelvis, chest | $4,120 | 2,000 to 6,100 | **guess** |
+| Milled metal: legs, pelvis, chest | $4,155 | 2,000 to 6,100 | **guess** |
 | Bought small parts, battery, wiring | $975 | 720 to 1,350 | mostly guess |
 | nerv power board, 5 bare, 2 assembled | $925 | 840 to 1,010 | nerv's estimate |
 | Both arms, without grippers | $3,500 | 2,800 to 4,400 | lymb's estimate |
@@ -47,10 +47,11 @@ All prices are my own guesses for one robot from an online shop, possibly wrong 
 | Rod sleeve, long and short | `leg_mech` | steel | 4 | about 13 g | $15 |
 | Cones for the rod ends, 4 per leg | `leg_mech` | steel, turned | 8 | 0.5 g | $10 |
 | Chest front plate | `chest_mech` | 7075-T6, 12 mm | 1 | 543 g | $220 |
-| Chest rear plate | `chest_mech` | 6061-T6, 10 mm | 1 | 537 g | $200 |
+| Chest rear plate | `chest_mech` | 7075-T6, 10 mm | 1 | 558 g | $220 |
 | Chest deck with waist hub | `chest_mech` | 7075-T6 | 1 | 381 g | $200 |
-| Neck plate | `chest_mech` | 6061-T6, 10 mm | 1 | 339 g | $90 |
+| Neck plate | `chest_mech` | 7075-T6, 10 mm | 1 | 353 g | $100 |
 | Bracket for the charging socket | `chest_mech` | 6061-T6 sheet, 3 mm | 1 | 22 g | $15 |
+| Shield behind the charging socket | `chest_mech` | plastic sheet (polycarbonate), 1 mm, bent | 1 | 5 g | $5 |
 | Bracket for the fuse holder | `chest_mech` | 6061-T6 sheet, 3 mm | 1 | 13 g | $15 |
 | Lug for the support's bow | `support_mech` | 7075-T6 | 2 | 405 g | $120 |
 

@@ -7,12 +7,12 @@ Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/
 | Part | Made from | Weight |
 |---|---|---:|
 | Front plate `cnc-chest-front` | 12 mm **7075-T6**, pockets leave 4 mm | 543 g |
-| Rear plate `cnc-chest-rear` | 10 mm 6061-T6, pockets leave 4 mm | 537 g |
+| Rear plate `cnc-chest-rear` | 10 mm **7075-T6**, pockets leave 4 mm | 558 g |
 | Deck with waist hub `cnc-chest-deck` | milled **7075-T6** | 381 g |
-| Neck plate `cnc-neck-plate` | 10 mm 6061-T6 | 339 g |
+| Neck plate `cnc-neck-plate` | 10 mm **7075-T6** | 353 g |
 | **Together** | | **about 1.8 kg** |
 
-**The exported STL files of all four parts and both brackets match the drawing** (checked 23 December 2026). A STEP file for a shop needs its own check.
+**The exported STL files of all four parts, both brackets and the shield match the drawing** (checked 23 December 2026). A STEP file for a shop needs its own check.
 
 ## What carries what
 - **Both shoulder motors sit on lymb's own plate**, and that plate screws onto the slanted edges of the two uprights: three M4 in front, two behind, per side.
@@ -26,7 +26,7 @@ Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/
 | 48 to 12 V converter (XP Power DTE6048S12) | behind the front plate, below | 14 mm to the outside |
 | nerv, 90 wide x 75 high | in front, on 8 mm spacers, 5 mm free behind it | 5.3 mm to the outside |
 | Two brake resistors (TE HCF80, 80 x 76 x 15 mm) | flat on the back of the rear plate, upper half | 6 to 8 mm to the outside |
-| Charging socket (Weipu SP1312/S2) | rear, low, in a 92 x 42 mm window, on `cnc-socket-bracket` | its solder tabs end about 9 mm from the battery, the wires need about 7 of that. Heat-shrink on both tabs |
+| Charging socket (Weipu SP1312/S2) | rear, low, in a 92 x 42 mm window, on `cnc-socket-bracket` | its solder tabs end 9 mm from the battery. **Between them stands `cnc-socket-shield`,** 1 mm plastic sheet bent into a tray, 5.5 mm behind the tabs and 2.5 mm in front of the battery. The wires bend sideways behind the tabs (18 AWG, soft) and leave above the shield. Heat-shrink on both tabs as well. The room for the wires is to be tried with the real socket |
 | Charging fuse (holder Schurter 0031.1622) | above the battery, on `cnc-fuse-bracket` behind the front plate. The cap faces forward through the upper window | about 70 mm long with its wires, 20 mm to each shoulder motor |
 | A blower, if ever needed | room above the battery stays free | |
 
@@ -57,7 +57,7 @@ Loads agreed with lymb, on both shoulders at once and always in the worst combin
 | twist about the motor's axis | 2.1 | 3.9 | 1.5 | 12.5 |
 | tilt and twist together (134 each) | 3.2 | 2.9 | 1.9 | 11 |
 
-- **These tables are for 6061.** At 230 the deck and the front plate miss our goal of 1.5, **so both are 7075 now** (coordinator, 2026-12-23), same shapes: deck about 2.1, front about 2.3.
+- **These tables are for 6061.** At 230 the deck and the front plate miss our goal of 1.5, **so both are 7075 now** (coordinator, 2026-12-23), same shapes: deck about 2.1, front about 2.3. Rear and neck plate followed, see below.
 - **What it would take, by hand:** the deck in 7075 (about 2.1 at 230) or about 13 % thicker where it's stressed most. The front plate in 7075 (about 2.3) or about 10 % thicker.
 - The arm's own new parts bend at about 160 to 250 N.m (7075, lymb's calculation, not drawn yet).
 - **Calculated with** 2 mm blocks, the most stressed 30 mm3 left out. With those blocks the lowest margin is 1.4.
@@ -68,14 +68,13 @@ Loads agreed with lymb, on both shoulders at once and always in the worst combin
 ### Together with the strap of the support
 The lugs for the bow stand on the neck plate ([`SUPPORT.md`](../../SUPPORT.md), "Bow and lugs"). **The worst that can come together: both arms hit their stops at 230 N.m each in the same moment as the strap pulls 2,000 N on one lug.** Calculated with lymb's plate in place, in the 7 combinations I expected to be worst:
 
-| | Front (7075) | Rear | Deck (7075) | Neck plate |
+| All four in 7075 | Front | Rear | Deck | Neck plate |
 |---|---:|---:|---:|---:|
-| Strap alone, rear and neck plate as 6061 | 3.0 | 2.6 | 9.0 | 1.6 |
-| Both together, as 6061 | | **1.1** | | **1.2** |
-| Both together, as 7075 | **2.0** | 2.0 | 1.9 | 2.0 |
+| Strap alone | 3.0 | 4.8 | 9.0 | 3.0 |
+| Both together | 2.0 | 2.0 | **1.9** | 2.0 |
 
-- **Rear plate and neck plate stay 6061 for now.** They don't bend even then, but they miss 1.5. In 7075, with the same shapes, all four are at 1.9 or more. Not decided.
-- **The four small threads for the two brackets** keep 1.8 in the same combinations: up to 50 MPa there, times 3 for the hole (by hand).
+- **Rear plate and neck plate are 7075 too now** (coordinator, 2026-12-23), same shapes. As 6061 they would be at 1.1 with both together. The rule of one raised arm stays, because of the waist motor's bearing.
+- **The four small threads for the two brackets** keep 3 in the same combinations: up to 50 MPa there, times 3 for the hole (by hand).
 - With the rule below (one raised arm, nothing in its hand) this load can't come up. In the simulated falls the strap pulls hardest about 0.2 s after the motors go off.
 
 ## The waist motor's bearing: an estimate
@@ -117,7 +116,7 @@ Ratings come from search results, not read in the makers' tables. A single ball 
 | Lugs of the support and neck plate to the uprights, from above | 8x M5x25 with 1 mm washers, about 7.7 mm of thread. Not longer: the thread is 9 deep. **Without the lugs M5x18, never the long ones:** they would hit the bottom and leave the plate loose |
 | lymb's plate to the uprights | 5x M4 per side, 14 mm deep |
 | nerv, converter, resistors, USB clamp | M3 and M4, see the drawing |
-| Socket bracket to the rear plate | 2x M3x16 with 7 mm spacers |
+| Socket bracket to the rear plate | 2x M3x16 with 6 mm spacers, the shield under them |
 | Fuse bracket to the back of the front plate | 2x M3x8. The holder's own nut: 1.2 N.m at most |
 
 ## Order of assembly

@@ -1,15 +1,15 @@
 # Mass budget: mini and full
 
-**Mini 27.3 kg. Full 60 kg.** Nothing has been weighed. The part-by-part lists are `mini.loon` and `full.loon`; run either one to print its totals. The walking simulation uses 26.8 kg.
+**Mini 27.4 kg. Full 60 kg.** Nothing has been weighed. The part-by-part lists are `mini.loon` and `full.loon`; run either one to print its totals. The walking simulation uses 26.8 kg.
 
 | | Total | Likely range | Every line at its low / high | Planned with before |
 |---|---:|---:|---:|---:|
-| Mini | **27.3 kg** | 26.6 to 28.5 | 24.8 / 30.9 | 23 kg |
+| Mini | **27.4 kg** | 26.7 to 28.6 | 24.8 / 31.0 | 23 kg |
 | Full | **60.2 kg** | 57.4 to 62.8 | 51.4 / 69.5 | 45 kg |
 
 The likely range assumes the errors of the lines are independent. It doesn't cover a part nobody has thought of.
 
-**The mini got 3.0 kg heavier on 23 December,** because legs and chest are now complete drawn parts and the hip turns with an RS06:
+**The mini got 3.1 kg heavier on 23 December,** because legs and chest are now complete drawn parts and the hip turns with an RS06:
 
 | | Before | Now |
 |---|---:|---:|
@@ -17,7 +17,7 @@ The likely range assumes the errors of the lines are independent. It doesn't cov
 | Eight RS06 instead of six, two RS02 fewer | | +0.5 kg |
 | Fan, stops, neck ball and other guesses that aren't built | 0.6 kg | gone |
 
-**It passed the 25 kg at which I was to speak up, and the 26 kg planned as the high case.** The simulation already counts with it. **The support is worked out for 28 kg.** The likely range now reaches 28.5, so weigh the robot before its first drop test. The sit runs used 24.5 kg +-8 %, so 27.3 is just over their upper end (26.5).
+**It passed the 25 kg at which I was to speak up, and the 26 kg planned as the high case.** The simulation already counts with it. **The support is worked out for 28 kg.** The likely range now reaches 28.6, so weigh the robot before its first drop test. The sit runs used 24.5 kg +-8 %, so 27.4 is just over their upper end (26.5).
 
 **0.9 kg of it came with the support's bow:** two lugs with pins on the neck plate, which stay on as long as the support is used. The bow (1.1 kg) hangs on the strap and isn't counted.
 
