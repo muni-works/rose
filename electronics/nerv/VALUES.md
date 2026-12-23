@@ -262,7 +262,7 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
     - **Rule for every motor controller on this bus** (audit, *proposed*): lowest switching frequency 20 kHz, written into its specification and measured on the first one. RobStride doesn't publish theirs.
   - **COORDINATOR'S CONDITIONS, late 2026-12-22, *proposed, by hand unless it says simulated*.** Not drawn.
     - **Heat stop without firmware: allowed as the last resort.** Two sensors, one on each of `Q2`'s and `Q3`'s drain copper right at the transistor.
-      - **Firmware warns at 75 °C and starts the sit at 85 °C. Hardware stops both latches at 100 °C** (110 was too high). At most 125 at the junction: 100 + 3 sensor and comparator + 2 threshold spread + 8 from sensor to junction at a lasting 28 A (a quarter of the own rise, *assumed*) + 5 for lag in a fast rise = **118 °C.** Distance and lag have to be measured.
+      - **Now in force: `FIRMWARE.md`, warning at 70, sit at 80, hardware stop at 95 °C.** This sum was made for 75, 85 and 100 (110 was too high). At most 125 at the junction: 100 + 3 sensor and comparator + 2 threshold spread + 8 from sensor to junction at a lasting 28 A (a quarter of the own rise, *assumed*) + 5 for lag in a fast rise = **118 °C.** Distance and lag have to be measured.
       - **Does the sit finish first?** The zone round the breaker holds about 9 J/K, the whole board about 35 (estimated from its size). A sit at 19 A for 10 s: +3 K there. A minute at 11 A first, then the sit: up to +12 K. The gap is 15 K, so yes, **but with little left.**
       - **Dead sensor:** open or shorted reads outside its range. Before a start: no start. While running: warn and sit, no drop. Both must agree within 10 K at every start. A sensor that sticks at a believable value is only found by that comparison.
     - **Losses, resistances at the sheet's highest and hot:**
@@ -548,9 +548,23 @@ Up to 10 mm for this one shunt only (9.2 mm and 7.2 mm today), because the break
   | port 5, instant | 6.8-9.1 A | 6.4-9.7, under nogn's 6.6 A | **changed to 8.8 A: 7.1-10.8** |
   | port 6, instant | 6.0-8.1 A | 5.6-8.6 | stays, needs 3.8 |
   | port 7, instant | 12.8-17.3 A | 12.0-18.5 | stays |
-  | port 5, slow | 3.7 A typical | about 3.1-4.3, nogn needs 3.28 | **too low.** Two ways, below |
+  | port 5, slow | 3.7 A typical | about 3.1-4.3 | **stays** (audit 2026-12-23). nogn's 3.28 A was out of date: their board limits itself to 2.2-2.8 A |
 
-- **Port 5, slow trip: two ways** (*by hand, nothing drawn*; hot, aged, both directions). TI only gives the threshold's accuracy up to 30 mV, here it's about 115 mV, so its error is carried on by estimate (+3 / -5 % and 2 mV).
+- **Port 5 keeps `RS15` (WSK2512) and 3.7 A** (audit 2026-12-23), with the same measuring rule as the other WSK. gryp's contacts see at most 4.3 A for good. **The ways below come back only if nogn raises the limit** (USB-C charger in the head: 2.7 to 3.4 A). Audit's conditions for the VMK then: exactly `VMK-R025-0.5-PMA`, at least 3.32 A measured on every board with the measuring error taken off (3.36 A calculated), pads l 3.7, w 1.9, a 0.95 mm, compared by audit. Its terminals are tin-lead, so not lead-free.
+- **A short at one limb can trip a healthy limb's port too** (multisim 2026-12-23, predicted, neighbour at 30 A; at any load, even at 0.1 A it's 124 mV). The bus dips and comes back, and the neighbour really draws 47 to 64 A for a moment: **156 to 204 mV against my lowest trip of 75.** No filter helps, the current is real.
+  - **Accepted by audit for the first robot, only in the support:** see `FIRMWARE.md`, "Instant trip at a limb port".
+  - **Before walking without the support it needs a real fix:** a short at one leg must not drop the whole robot.
+  - Open: whether the neighbour's transistor survives switching that off, mark 0.5 (multisim).
+- **Switched on into a short** (multisim 2026-12-23, by hand from the sheets, +-20 %): `CSD19532Q5B` at the limbs is 6.5 to 10 times over, so it's out. `RS7P200BM` at port 6: share 0.26, up to 0.35 with the lowest gain. ROHM's curve is a typical one less 10 %, so 0.5 is the mark for it.
+- **Breaker with 20 ohm instead of 10 at the PNPs' collectors** (multisim 2026-12-23, predicted, 169 A, all rows pass): `SRC` lowest -24.2 V whole, -23.8 with one PNP missing, **-26.2 with one of `Q2`/`Q3` missing and the other's threshold high.** With 10 ohm that last case failed at -27.3. *Not drawn: audit has to approve it first, and the limits of the missing-PNP test then get recalculated.*
+- **A short that goes away before the latch has set, and the shortest start test pulse** (same runs): 15 of 16 and 6 of 6 pass, one still running. Both latches are set 0.28 to 0.34 us after the strike begins.
+- **Supply dip at the breaker, answer agreed with audit on paper (2026-12-23), drawn after the PNP runs:** one comparator with one filter switches `U2` off **and** sets latch 2 with the same edge, only while `HS_INP` is high. 28.9 V on, 27.2 V off, own hysteresis.
+  - **Longest dip under 27.2 V** (multisim 2026-12-23, predicted, -10 °C, bus at 39.7 V): none when the port is shorted at its plug, pack up to 150 mohm. **Shorted on the board in front of the coil: 2.1 us at 105 mohm,** so the filter needs at least 4.5 us. At 300 mohm with 64 A flowing already 13 us, on the board 28 us: a filter doesn't solve that, less load on a very cold, nearly empty pack does. The pack's 65 to 105 mohm are multisim's estimate, hart has to confirm them.
+  - **Filter at least twice the longest dip** (audit). `U2` has to keep its gate voltage up during that time.
+  - **At every start, in this order:** `BUS_CUT` with `HS_INP` low must set nothing. `BUS_CUT` with `HS_INP` high, ports off, must set latch 2. Then a complete new start.
+  - Failure list for the comparator: each pin open, output stuck high and low, supply gone.
+- **Lowest voltage at `J1`** (hart 2026-12-23, by hand): 32 V within the pack's limits, floor 31.9. **64 A for a few ms near empty can fall to 25 V,** outside the limits. So the threshold stays and the current gets limited beforehand.
+- **Port 5, slow trip: the ways that were looked at** (*by hand, nothing drawn*; hot, aged, both directions). TI only gives the threshold's accuracy up to 30 mV, here it's about 115 mV, so its error is carried on by estimate (+3 / -5 % and 2 mV).
 
   | | Typical | Lowest | Highest |
   |---|---|---|---|
@@ -558,7 +572,7 @@ Up to 10 mm for this one shunt only (9.2 mm and 7.2 mm today), because the break
   | WSK2512, 10.2k | 3.9 A | 3.3 | **4.6** |
   | **shunt with promised ageing (1 % + 0.5 % + 0.75 %), about 10.5k** | 3.8 A | 3.3 | **4.2** |
 
-  The third is nerv's suggestion. **Candidate: Isabellenhuette VMK-R025** (found by brake; [sheet](https://www.isabellenhuette.com/hubfs/Files/Data-sheets/25004-VMK.pdf) of 18 March 2026, read by nerv): 1206, 0.75 W at 70 C, 1 %, 50 ppm/K, under 0.5 % after 1000 h. **Two terminals only,** so the solder joints are in the reading and the sense tracks start at the pads' inner edges. With that about 4.3 A at the top instead of 4.2. *Waits for audit.* gryp's contacts and wires have to take the highest value for good.
+  The third is nerv's suggestion. **Candidate: Isabellenhuette VMK-R025** (found by brake; [sheet](https://www.isabellenhuette.com/hubfs/Files/Data-sheets/25004-VMK.pdf) of 18 March 2026, read by nerv): 1206, 0.75 W at 70 C, 1 %, 50 ppm/K, under 0.5 % after 1000 h. **Two terminals only,** so the solder joints are in the reading and the sense tracks start at the pads' inner edges. With that about 4.3 A at the top instead of 4.2. gryp's contacts and wires have to take the highest value for good.
 
 The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121L000FEA`** (1 mΩ ±1 %, 2512 4-terminal, LCSC C4248455). The hot-swap and INA228 values were re-derived for it.
 

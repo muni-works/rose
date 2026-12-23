@@ -198,3 +198,19 @@ Parts with the charger inputs, the plugs that replace what moves out, and 15 (es
   - a ▲+ key at the 48 V pin of every XT30/XT90
   - the back: a "nerv" logotype in exposed ENIG copper with no net, plus a version tag; `place/place.py` reserves the clear patch for it
 - The exposed copper strip along the spine is not done: the centre is full of the 48 V parts. It could go along the back once the 48 V pours are drawn (there is no room on the front).
+
+## Trial placement on 90 x 135 mm (2026-12-23, next board, boxes only)
+Not in `nerv.loon`, nothing routed. Fill figures: `BOARD_OPTIONS.md`. Heights are robot `z`; the board spans z 95 to 230.
+
+| Edge | Plugs (middle) |
+|---|---|
+| Top | battery `J1`, y -27 (rose: y -45 to -15 stays right in every version) |
+| Left, front, in notches of 2 to 8 mm | `J14` z 159, `J11` z 141, `J12` z 123. Brake resistor's plug near z 208, *asked rose* |
+| Right, front | `J15` z 166, `J19` z 153, `J20` z 120 |
+| Right, back, flat | `J4` z 166, `J5` z 139. Blower's plug near z 112, *asked rose* |
+| Bottom | `J13` y -25 in a notch of 17 mm, `J3` y -7 |
+
+- **`J13`:** rose has 17 mm below the edge for plug and cable within 9 mm of the board, 11 mm if 11 mm high. Within 9 mm the notch can be 10 instead of 17. *Height of plug and cable still to be checked.* The whole board can move up to 9 mm higher.
+- **Coils:** at 200 A and 97 A/us (short at another port) a sense loop of 5 mm2 sees up to 45 mV when its chip sits over the end of a foreign coil, against 75 mV for the lowest trip. **So keep port chips and shunts at least 3.5 mm away from every coil's outline, on both sides of the board, and sense loops small.** With that rule 16 mV at most (calculated).
+- **Not solved by the trial, to be placed by hand:** parts between the fast-trip cells and the gate pads of `Q2`/`Q3`, and the clamps of port 5.
+- **Heat:** about 2 W in the top 50 mm (breaker chain 1.1, 5 V converter 0.7), about 4 W below. The port coils stand 10 mm high across the air, z 105 to 170.

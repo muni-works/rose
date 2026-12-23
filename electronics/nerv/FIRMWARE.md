@@ -236,7 +236,7 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 ### Each supply alone, dying and coming back
 | Supply | Dies | Comes back |
 |---|---|---|
-| +3V3 | `U52` stops both latches from 2.93 V down to about 1 V. Latch 2's data input falls with +3V3, so the false arm edge from the button line stops it too | `U52` holds both stopped for at least 140 ms; the button line rises, which is not an arm edge |
+| +3V3 | `U52` stops both latches from 2.93 V down to about 1 V. The processor's own brown-out reset has to be set to its highest level. **Not covered: 5 V sagging to between about 3.5 and 4.5 V.** The 3.3 V still holds, but the CAN chips aren't guaranteed, and only the motors' own timeout stops them (nerv 2026-12-23, asked by audit). Latch 2's data input falls with +3V3, so the false arm edge from the button line stops it too | `U52` holds both stopped for at least 140 ms; the button line rises, which is not an arm edge |
 | Latch 2's supply | `U59` stops both; without supply `R187` turns `Q52` on. On a hard short `U59` may be too slow for latch 1, `Q52` still cuts | `U59` holds both stopped for at least 140 ms, whatever state `U48` wakes in |
 | `+5V_BK`, no USB | +3V3 follows: as +3V3 | as +3V3 |
 | `+5V_BK`, USB in | Latch 2 stops. **Latch 1 stays armed** | Latch 2 stays stopped until a new press. A press can't arm while firmware refuses because of USB |
@@ -333,6 +333,7 @@ The metal frame is tied to pack minus **only on nerv**: 1.41 Mohm to minus, 0.94
 - **Tilt motor of the neck** at 80 °C with the head still, 85 °C while it moves: arms down. A missing reading counts as hot.
 - **After any gap in the answers, however short:** write all settings again (lights, fan, temperature chip) and read them back. The chips may have restarted.
 - **Fan chip watchdog:** switch on its continuous mode at every start and after every gap; it is off after power-up. Then the fan runs at full speed if nerv goes silent. **Order: continuous mode first, then the speed.** The chip also has a watchdog of its own right after power-up: nobody sets a speed for 4 s = full speed (Microchip DS20006532A, 4.11.1). Writing a speed ends that one for good, so a nerv that dies between the two steps would leave the fan at whatever it had.
+- **First robot: one blower, on nerv's 5 V** (kore's way 1, coordinator's working plan until the heated box has passed, 2026-12-23). Where this text says "both blowers", it means the one, and one dead counts as both dead. Always at full speed. *Proposed:* its plug, limiter and speed signal on nerv.
 - **No power to the legs until both blowers report speed** (rose, kore, coordinator 2026-12-22; **a requirement, not written yet**). Before arming, and in this order:
   1. The panel answers, its settings are written and read back, the last good answer is at most 0.5 s old.
   2. Both blowers have run at half their set speed or more for 5 s.
@@ -517,6 +518,19 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
   - **Reading above 33° down or 23° back:** the zero or the stop is wrong. Fault, no closing torque.
   - The trip at 2.8 N·m is only the second net: at 2.8 a finger would get 86 to 114 N.
 - **Test of the seat check before every arming** (audit, nerv 2026-12-22, *not written yet, needs the circuit fix in `VALUES.md`*): hold `SEAT_OK` low, raise `P5_ENM`, then `P6_ENM`. Each port must stay off, also after `SEAT_OK` is let go. Otherwise no arming.
+- **Lab supply instead of the pack: a setting of its own** (audit 2026-12-23, for the first robot in its support, *not written, not drawn*). Nobody imitates the pack's messages.
+  - **A resistor in a small plug on the supply's own cable is the mark.** Only its one value counts; open, shorted or anything else = no mark. No mark and no pack message = no arming. Mark and a pack message together = fault.
+  - Counts for this start only, isn't stored, the panel shows it. A person confirms every start and the support.
+  - **Arming only between 46 and 50 V.** Stop at once below 44 V for longer than the dip filter, or above 52 V while no motor brakes. The fixed limits in hardware stay.
+  - One fixed limit for the whole current, below what the supply gives. No charging, nothing back into the supply. Every other start test stays.
+  - **The supply has to switch off on overcurrent, not only limit,** and stay off until a person switches it on: otherwise it keeps feeding a short in front of the breaker and `F1` never opens. Its trip lies above the robot's limit and below what the cable stands for good. Tried with a load before every session, before the robot is connected.
+- **Stop box without a chip** (coordinator, audit 2026-12-23): no "no contact" warning. When the panel goes silent, nerv sits down and switches the motors off. **Rule for the person: "If the robot sits down or goes quiet by itself: press stop, switch the supply off, wait until the voltage is gone, and don't go near until the cause is found."** A broken wire or a pulled plug at the box is a stop in hardware, the button is tried at every session, the supply's switch is within reach.
+  - *Proposed, how to see that it's gone:* multimeter on two touch-proof sockets at the brake resistor, connected before the supply is switched off, gone = under 10 V. About 8 s per 100 uF at a port (calculated, 47k). The motors' capacitance isn't measured, so the reading counts, not a time.
+- **Instant trip at a limb port: all motors off, arms included** (audit 2026-12-23, *not written*). **Only for the first robot in its support.** A short at one limb can trip a healthy one too (`VALUES.md`).
+  - **Within 50 ms of the first trip.** By program is enough in the support. Audit prefers a STOP latch set directly by the trip; nerv looks at that together with the dip latch.
+  - Nothing comes back by itself. Every port that tripped stays stored until a person has measured it for a short without power and confirmed it, not only the obvious one.
+  - No cause found: the port is **not** used again as a "false trip". Tell audit.
+- **Every motor gets its highest current in advance** (hart, nerv 2026-12-23), so that all together stay under `discharge_limit_A`, never above 55 A, and at most 28 A after `sit_now`, also for 0.2 s. Lowering it only when the voltage falls is too late: nerv reaches the motors over CAN in milliseconds, and its capacitors carry 40 A too much for about 15 us.
 - **Breaker too warm: less load first, then sit** (rose, coordinator 2026-12-22, *proposed, not written*). Two sensors at `Q2`/`Q3`, the higher one counts:
   - **70 °C:** warning, arms down slowly, head's charging off, both blowers at full speed, no new walk and no getting up. A walk that is under way slows down and ends within 30 s, feet side by side. **The 30 s are a requirement for the walking software, not a fact** (rose): stopping from a walk isn't simulated yet, only the sit from standing (198 of 210 runs, with enough friction). Not ended after 30 s: nerv keeps waiting for a standing pose until 80 °C, then the rules under "Head goes silent" apply.
   - **80 °C, or still rising 60 s after the warning by more than 3 K:** sit at once. It starts from the feet side by side; from a step, finish the step first.

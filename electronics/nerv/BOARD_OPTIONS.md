@@ -64,12 +64,25 @@ The line runs through `VBUS48`, right after the breaker's choke `L10`.
 
 ## Working size (coordinator, 2026-12-23): one board, 90 x 135 mm
 
-rose's box check: it fits, 3.4 mm to the nearest part. 100 x 120 and the split don't (`NARROW.md`, #192). **A proposal until the trial placement has worked.**
+rose's box check: it fits, 3.4 mm to the nearest part. 100 x 120 and the split don't (`NARROW.md`, #192). **The trial placement works, by boxes only (below). Working figure, not a promise.**
 
-| Battery plug | Full, before the 350 mm2 | after |
-|---|---|---|
-| in a notch, 23 mm wide, 23 to 30 mm deep | 82 to 83 % | 81 to 82 % |
-| **at the top edge, no notch** (rose checks the cable) | **78 %** | **77 %** |
+**Trial placement, 2026-12-23** (parts as boxes, every pad-through pin counted twice, nothing routed; heights, real plugs and cables not checked):
+
+**Decided by Cam, 2026-12-23: small brake channel on nerv, no brake board.** So this is what the next board holds:
+
+| Comes in | Goes out |
+|---|---|
+| brake channel, 6 cm2, two 47 uF/100 V and ten 2.2 uF/100 V beside it, its test, plug for the resistor | `J17`, `J21`, `J18` and the `BRK_` parts (27 parts) |
+| panel and one blower on nerv's 5 V (`U56` as TPS2553-1), blower plug with limiter | `U63`, `U64`, `F4` and the 48 V tap |
+| lab supply's mark on a small plug | the planned protection of `J5` against the brake bus |
+
+**Full: 80.2 %** with all of that as blocks. All 1,169 boxes have a place without overlaps (one of four runs).
+
+- **What stays:** the brake bus precharge (`D50`, `R110`, `R115`: keeps the bus up after a STOP, shows a stuck switch), the four 47 uF at the limb ports (brake), the pack's plug and messages.
+- Not in the figure: test of the brake channel (about 0.5 cm2, +0.2 points), the plug for the mark.
+- Charging circuit and floating supply are blocks with estimated areas.
+- **Processor pins are short:** four come free (`BRK_OKF`, `BRK_STAT`, `BRK_TEST`, `BRK_BAD`), six are wanted (switch watched, test, panel enable, blower enable, blower speed, mark). The slow ones need an I2C port expander.
+- For comparison, before the decision: 77.8 % with both brake plugs and no channel.
 
 ## Recommendation (before rose's check)
 
@@ -77,4 +90,4 @@ rose's box check: it fits, 3.4 mm to the nearest part. 100 x 120 and the split d
 
 **If rose doesn't have that room but has depth: the split behind the choke.** Not a smaller board with safety parts left out.
 
-Uncertain: coils (no sample), charging circuit and floating supply (not drawn), and whether everything tall finds a place in front. A trial placement on the chosen size comes before any promise.
+Uncertain: coils (no sample), charging circuit and floating supply (not drawn). The trial placement above answers whether everything finds a place, not whether it can be routed.
