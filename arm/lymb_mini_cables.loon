@@ -1,0 +1,70 @@
+; mini shoulder: J1's and J2's cable, and the cuts they need in part 1 and part 2. DO NOT MAKE: drawn and calculated, never tried with real wire.
+; Cuts are NOT in the parts yet: part 2 gets redrawn anyway once Cam has picked the shoulder's look. J2's loop sits the same way for A and B, only the straight piece up to it gets 12 mm longer for B.
+; Numbers come from a calculation, why: study/arm-range/README.md, "Cables through the shoulder".
+; FRAME    as in lymb_mini_shoulder.loon: z = J1's axis, 0 = its front face. Arm hanging = -y. The robot's back = -x. Right arm; the left one is the mirror image.
+; STACK    four layers along z, 7.2 high and 2.2 thick: 16 AWG, 16 AWG, 18 AWG bonding wire, CAN pair side by side
+[use arm.lymb_mini_shoulder [prism arcp plate chest-block part2 hj]]
+[let q   0.0]                      ; J1, -80 to 185. Same as in lymb_mini_shoulder.loon
+[let qa 10.0]                      ; J2, deg outward from J1's own plane, 2.5 to 189
+[material "al6061" 0.675 0.695 0.72 0.92 0.22]
+[material "steel" 0.6 0.6 0.62 0.95 0.3]
+[material "wire" 0.9 0.35 0.05 0.0 0.5]
+[let RAD 0.017453292519943295]
+[let bx   [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let segs [fn [pts] [map [fn [k] [let a [nth pts k]] [let b [nth pts [if [= k [- [len pts] 1]] 0 [+ k 1]]]] [line [nth a 0] [nth a 1] [nth b 0] [nth b 1]]] [range 0 [len pts]]]]]
+; an outline in the upright plane of the straight run: along the run and along z, t thick
+[let ux -0.995225413478] [let uy 0.097603157566] [let px -1.962] [let py 20.004]
+[let upright [fn [t pts] [let h [/ t 2.0]]
+  [extrude [* t [- 0.0 uy]] [* t ux] 0.0 [sketch [+ px [* h uy]] [- py [* h ux]] 0.0 ux uy 0.0 0.0 0.0 1.0 [segs pts]]]]]
+[let sec [fn [ra rb z0 z1 am h] [prism [flatten #[[arcp rb [- am h] [+ am h] 6] [arcp ra [+ am h] [- am h] 6]]] z0 z1]]]
+[let fold-u [fn [lst] [fold [nth lst 0] [fn [acc o] [union acc o]] [slice lst 1 [len lst]]]]]
+
+; ---- J1, arm's end: climbs along the hub, through the floor, below the arm's round end, then up beside J2's cheek ----
+[let run-pts #[#[0.000 10.686] #[1.482 12.168] #[2.964 13.651] #[4.446 15.133] #[5.929 16.611] #[7.411 17.941] #[8.893 18.367] #[10.375 18.458] #[11.857 18.539] #[13.339 18.620] #[14.821 18.703] #[16.304 18.786] #[17.786 18.870] #[19.268 18.955] #[20.750 19.040] #[22.232 19.127] #[23.714 19.214] #[25.196 19.302] #[26.679 19.390] #[28.161 19.480] #[29.643 19.571] #[31.125 19.662] #[32.607 19.754] #[34.089 19.847] #[35.571 19.941] #[37.054 20.035] #[38.536 20.131] #[40.018 20.228] #[41.500 20.325] #[43.473 20.480] #[45.397 20.942] #[47.225 21.699] #[48.912 22.733] #[50.417 24.018] #[51.702 25.523] #[52.736 27.210] #[53.493 29.038] #[53.955 30.962] #[54.110 32.935] #[54.110 38.000] #[46.900 38.000] #[46.900 32.935] #[46.834 32.090] #[46.636 31.266] #[46.311 30.483] #[45.869 29.761] #[45.318 29.117] #[44.674 28.566] #[43.952 28.123] #[43.169 27.799] #[42.345 27.601] #[41.500 27.535] #[40.018 27.438] #[38.536 27.341] #[37.054 27.245] #[35.571 27.151] #[34.089 27.057] #[32.607 26.964] #[31.125 26.872] #[29.643 26.781] #[28.161 26.690] #[26.679 26.600] #[25.196 26.512] #[23.714 26.424] #[22.232 26.337] #[20.750 26.250] #[19.268 26.165] #[17.786 26.080] #[16.304 25.996] #[14.821 25.913] #[13.339 25.830] #[11.857 25.749] #[10.375 25.668] #[8.893 25.577] #[7.411 25.151] #[5.929 23.821] #[4.446 22.343] #[2.964 20.861] #[1.482 19.378] #[0.000 17.896]]]
+[let cut-pts #[#[0.000 10.086] #[1.482 11.568] #[2.964 13.051] #[4.446 14.533] #[5.929 16.011] #[7.411 17.341] #[8.893 17.767] #[10.375 17.858] #[11.857 17.939] #[13.339 18.020] #[14.821 18.103] #[16.304 18.186] #[17.786 18.270] #[19.268 18.355] #[20.750 18.440] #[22.232 18.527] #[23.714 18.614] #[25.196 18.702] #[26.679 18.790] #[28.161 18.880] #[29.643 18.971] #[31.125 19.062] #[32.607 19.154] #[34.089 19.247] #[35.571 19.341] #[37.054 19.435] #[38.536 19.531] #[40.018 19.628] #[41.500 19.725] #[43.566 19.888] #[45.582 20.371] #[47.497 21.165] #[49.265 22.248] #[50.841 23.594] #[52.187 25.170] #[53.270 26.938] #[54.063 28.853] #[54.547 30.868] #[54.710 32.935] #[54.700 60.000] #[6.000 60.000] #[6.000 24.392] #[5.929 24.321] #[4.446 22.843] #[2.964 21.361] #[1.482 19.878] #[0.000 18.396]]]
+[let steps #[#[70.778 2.257 4.539 12.368] #[75.291 2.257 4.861 12.863] #[79.804 2.257 5.548 13.773] #[84.318 2.257 6.730 15.230] #[88.831 2.257 8.311 16.813] #[93.344 2.257 9.895 18.396]]]   ; middle angle, half width, bottom of the stack, top of the pocket
+[let climb   [fold-u [map [fn [s] [sec 19.05 21.23 [nth s 2] [+ [nth s 2] 7.21] [nth s 0] [+ [nth s 1] 0.05]]] steps]]]
+[let pocket  [fold-u [map [fn [s] [sec 18.5 21.7 3.0 [nth s 3] [nth s 0] [+ [nth s 1] 0.05]]] steps]]]
+[pub let wire-arm [union climb [upright 2.18 run-pts]]]
+[pub let cut-part2 [union pocket [upright 3.2 cut-pts]]]
+; the old hole in the floor led into part 3: closed again
+[pub let fill-part2 [sec 23.0 36.5 13.5 20.0 180.0 13.0]]
+[pub let part2-cable [difference cut-part2 [union fill-part2 part2]]]
+
+; ---- J1, the flat spiral, drawn as one even spiral. In between it lies looser or tighter ----
+[let a-in  68.521]             ; where the climb starts, at q = 0
+[let a-out -1032.000]           ; clockwise seen from the arm, 3 turns further on: the chest's end
+[let sp [fn [d k] [let u [/ k 180.0]] [let a [* RAD [+ [* [- 1.0 u] [+ a-in q]] [* u a-out]]]] [let r [+ d [+ 20.14 [* u 14.7]]]] #[[* r [cos a]] [* r [sin a]]]]]
+[pub let spiral [prism [flatten #[[map [fn [k] [sp 1.09 k]] [range 0 181]] [map [fn [k] [sp -1.09 [- 180 k]]] [range 0 181]]]] 4.5 11.71]]
+
+; ---- J1, chest's end: three wires side by side in a slot in part 1, the CAN pair on top of the thin one, then down between the motor and the front upright ----
+; the last bit from the spiral down into the slot (5 mm turn, bent by hand) is not drawn
+[let slot-pts #[#[25.0 -1.0] #[43.0 -1.0] #[43.0 6.0] #[25.0 6.0]]]
+[pub let cut-plate [union [bx 24.0 16.4 -1.0 42.0 23.8 6.0] [bx 21.5 21.5 1.0 28.0 26.5 6.0]]]
+[pub let plate-cable [difference cut-plate plate]]
+[let down [fn [y d z] [extrude 0.0 d 0.0 [sketch 0.0 [- y [/ d 2.0]] 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+  [segs [flatten #[#[#[28.0 [- z d]] #[33.9 [- z d]]] [map [fn [k] #[[+ 33.9 [* [+ 5.41 0.0] [sin [* RAD [* k 9.0]]]]] [+ [- [- z d] 5.41] [* 5.41 [cos [* RAD [* k 9.0]]]]]]] [range 1 11]]
+     #[#[39.31 -20.0] #[[+ 39.31 d] -20.0]]
+     [map [fn [k] #[[+ 33.9 [* [+ 5.41 d] [sin [* RAD [- 90.0 [* k 9.0]]]]]] [+ [- [- z d] 5.41] [* [+ 5.41 d] [cos [* RAD [- 90.0 [* k 9.0]]]]]]]] [range 0 11]] #[#[28.0 z]]]]]]]]]
+[pub let wire-chest [union [down 17.9 2.18 2.4] [union [down 20.15 2.18 2.4] [down 22.25 1.83 2.05]]]]
+
+; ---- J2: one loop in the cap at the robot's back. Inner run on the cheek's rim, bend, outer run back to a clamp on the arm. Four layers side by side, 7.2 wide ----
+[let r-i 25.5] [let r-o 47.0] [let r-b 10.75] [let e-in 0.0]          ; middle radii, bend, where the straight piece beside the cheek ends
+[let clamp [- 148.0 qa]]                                              ; 32 deg off the arm's direction
+[let loop  106.0]                                                     ; length from the end of the straight piece to the clamp
+[let bend  [/ [+ [/ [- loop [* 3.14159265 r-b]] RAD] [+ [* r-i e-in] [* r-o clamp]]] [+ r-i r-o]]]
+[let mid [fn [k] [if [< k 30] [do [let a [* RAD [+ e-in [* [- bend e-in] [/ k 30.0]]]]] #[[* r-i [cos a]] [* r-i [sin a]] [cos a] [sin a]]]
+  [if [< k 51] [do [let a [* RAD bend]] [let t [* RAD [- 180.0 [* 9.0 [- k 30]]]]] [let c 36.25] [let u [+ c [* r-b [cos t]]]] [let v [* r-b [sin t]]]
+                   [let nu [- 0.0 [cos t]]] [let nv [- 0.0 [sin t]]]
+                   #[[- [* u [cos a]] [* v [sin a]]] [+ [* u [sin a]] [* v [cos a]]] [- [* nu [cos a]] [* nv [sin a]]] [+ [* nu [sin a]] [* nv [cos a]]]]]
+    [do [let a [* RAD [+ bend [* [- clamp bend] [/ [- k 50] 30.0]]]]] #[[* r-o [cos a]] [* r-o [sin a]] [- 0.0 [cos a]] [- 0.0 [sin a]]]]]]]]
+[let edge [fn [s k] [let m [mid k]] #[[+ [nth m 0] [* s [nth m 2]]] [+ [nth m 1] [* s [nth m 3]]]]]]
+[pub let wire-loop [union [bx -55.8 24.41 38.0 -48.6 26.59 hj] [extrude -7.2 0.0 0.0 [sketch -48.6 0.0 hj 0.0 1.0 0.0 0.0 0.0 1.0
+  [segs [flatten #[[map [fn [k] [edge 1.09 k]] [range 0 81]] [map [fn [k] [edge -1.09 [- 80 k]]] [range 0 81]]]]]]]]]
+
+[assembly
+ #[[part "plate" plate-cable "al6061"] [part "block" chest-block "steel"] [part "part2" [rotate 0.0 0.0 q part2-cable] "al6061"]
+   [part "spiral" spiral "wire"] [part "arm" [rotate 0.0 0.0 q wire-arm] "wire"] [part "chest" wire-chest "wire"] [part "loop" [rotate 0.0 0.0 q wire-loop] "wire"]]
+ #[[instance "plate_i" "plate" 0.0 0.0 0.0] [instance "block_i" "block" 0.0 0.0 0.0] [instance "part2_i" "part2" 0.0 0.0 0.0]
+   [instance "spiral_i" "spiral" 0.0 0.0 0.0] [instance "arm_i" "arm" 0.0 0.0 0.0] [instance "chest_i" "chest" 0.0 0.0 0.0] [instance "loop_i" "loop" 0.0 0.0 0.0]]
+ #[] "plate_i"]

@@ -567,10 +567,26 @@ Nobody within 1.5 m stays the rule, because the padding doesn't protect a finger
 - **J2: no extra part.** Part 3's straps land on two shoulders beside part 2's cheeks. Metal meets at 2.5 and 189° outward, counted from J1's own plane.
 - **Part 2 is one milled piece of 6061-T6,** about 315 g, and replaces the two bent brackets. J2's axis lies 62 mm in front of J1's face. By calculation it bends at 151 to 165 N·m, after the arm (about 120).
 - **Part 1, the chest plate,** 4 mm 6061-T6, about 90 g, in the same file. Nine countersunk M3 into the RS02. The outline follows rose's posts and isn't final.
-- **J1's cable fits by calculation:** between r 20 and 35.5 with four wires on top of each other. Wires 2 mm thick leave about 10 % spare length over the 265° (530 mm, about 3 turns), 2.5 mm thick only 4 %. **The usual 16 AWG silicone wire (3 mm) doesn't fit.** Plan: plus and minus in thin-walled 16 AWG silicone wire (Cooner AS999-16, 2.18 mm, 150 °C), the bonding wire in AS999-18 (1.83 mm), and a CAN pair of 1.0 mm wires side by side. That makes 7.2 mm of the 8.7 there are, with about 8 % spare length. By calculation, bundled in 60 °C air: 87 to 102 °C at a lasting 15 A, but 138 to 195 °C at a lasting 24 A, which is over the wire's limit. 3 m there and back loses 0.8 V at 15 A. The inner end goes through the plate's slot, the outer end through part 2's floor. Not tried.
+- **J1's and J2's cable:** [below](#cables-through-the-shoulder).
 - **Part 2 stays within 53.5 mm of J1's axis from 13.5 to 22 mm in front of its face,** for the chest's skin (rose), and within 60 mm further out. J2's screw heads reach about 62. Its shoulders have feet on the inside to make up for that. J1's plug points 30° off straight down, to the front.
 - **The arm's shells, not the chosen look any more (2026-12-23, the smooth closed ones in `arm/lymb_mini.loon` are the target):** four prints: two closed sleeves and two halves for the forearm. The motors at J2 and J4 stay bare, because part 2 passes 42 mm from J2's axis. The elbow bends 125° to one side (checked in the drawing, metal and shells) and at least 90° to the other. The K1 has 129 and 39.
 - **Not checked:** the plate on rose's new posts, the chest's skin, the bearing, the cable's bending life.
+
+### Cables through the shoulder
+[`lymb_mini_cables.loon`](../../lymb_mini_cables.loon), 2026-12-23, **do not make**. Drawn and calculated, never tried with real wire. Right arm, the left one is its mirror image. The same for A and B, only the straight piece up to J2 is 12 mm longer for B.
+
+**The hole in part 2's floor was in the wrong place.** It came out under the arm's round end with 0.5 mm of room. The new way needs changed cuts in parts 1 and 2. **They aren't in the part files yet,** they go in when part 2 is redrawn after Cam's choice.
+
+- **Wires:** plus and minus in thin-walled 16 AWG silicone wire (Cooner AS999-16, 2.18 mm, 150 °C), the bonding wire in AS999-18 (1.83 mm), a CAN pair of 1.0 mm wires side by side. Stacked: 7.2 mm. **The usual 16 AWG silicone wire (3 mm) doesn't fit.** Bundled in 60 °C air, calculated: 87 to 102 °C at a lasting 15 A, 138 to 195 °C at a lasting 24 A, over the wire's limit. 3 m there and back loses 0.8 V at 15 A.
+- **J1:** flat spiral between chest plate and part 2, about 2.9 to 3.7 turns, about 0.55 m. By its length 12 to 14 % to spare over the 265°.
+  - **Chest's end, outside:** down through a slot in part 1, over the motor's face, then between the motor and rose's front upright. Smallest bend about 6.5 mm at the wire's middle. That bend doesn't move.
+  - **Arm's end, inside:** climbs along the hub through a slot in part 2's floor, passes below the arm's round end with no air to spare at one spot (it just touches in the drawing, so the shell has to give way there by about 0.5 mm), and comes up beside the rear cheek.
+- **J2:** one loop in the back cap, 7.2 mm wide in 8.2 mm of room. Inner run on the cheek's rim, one bend of about 10.8 mm radius, outer run at 47 mm back to a clamp on the arm. About 130 mm from the straight piece to the clamp, without spare. The bend travels, nothing twists.
+- **Part 2 gets about 2 % weaker** (block model, 1.5 mm, slot on the other side of the hub; 2 mm for this one: 143 to 158 N·m in 6061 against 151 to 165 without). In 7075 that's still about 240.
+- **Checked in the drawing:** 28 positions, J1 −80 to 185°, J2 2.5 to 189°. The cables miss parts 1 and 2, the stop block, J1's motor and each other.
+- **Sticks out:** at the arm's end the bottom wire reaches 55 mm from J1's axis, 21 to 22 mm in front of its face. 53.5 was agreed with rose.
+- **Replacing J2's loop** without taking the motors apart: back cap off, loop out. **No plug fits there,** the XT30 (2+2) is 12.3 mm wide. So one crimp per wire at each end, one set beside the cheek, one inside the upper arm. Not drawn. J1's spiral only comes out with part 2 off.
+- **Not known:** how long the wires last, how the stack behaves when it moves (it may need a thin tape around it), and whether the layers climb over each other.
 
 ## Before the arm goes above the present limit
 1. The bench test above, passed.
