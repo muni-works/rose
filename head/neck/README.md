@@ -2,7 +2,7 @@
 
 23 December 2026. Calculated by hand, nothing measured, nothing to be made. Cam: "no clutches, just motors. No extra boards. No oil."
 
-- **Neck:** one RS05 turns, one nods, straight on the joints. The computer drives them through a USB-to-CAN adapter in the head. Position mode only. Torque 0.5 / 0.35 Nm, speed 20 / 40 degrees a second and the timeout are written and read back before every enable. The stored torque limit stays as the maker set it.
+- **Neck:** one RS05 turns, one nods, straight on the joints. The computer drives them through a USB-to-CAN adapter in the head. Position mode only. Torque 0.5 / 0.35 Nm, speed, current and timeout are saved in the motor and, with the mode, read back before every enable; one mismatch, no enable. On the desk 20 degrees a second for both axes until the line has been measured, see the desk rules in `../desk/cooling/LAYOUT.md`.
 - **Force on a finger:** `neck_direct.mjs`. Gentle while the motor keeps its limits, 184 N and more close to the neck if it does not. **Nobody within reach of a powered head until the limits have been measured on a real motor** (coordinator).
 - **Two supplies through the chuk:** about 19 V for the computer, a separate one for the motors, on the robot 48 V from an arm's port that goes off at every stop. On the desk both get the base's 19 to 20 V.
 - **Contacts (chuk v3's map):** ground 90 / r 18.5 and 330 / r 18.5; seated 90 / r 21.5, last to close; motor plus 150 / r 18.5; USB 210, both; computer plus 270, both. Empty: 150 / r 21.5 and 330 / r 21.5. The 19 V never sits where an arm has 48 V.

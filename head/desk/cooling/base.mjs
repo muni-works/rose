@@ -12,7 +12,7 @@ const P=[
  disc('lock, upper',0,0,36.2,-11.5,0,'lock'),disc('lock, lower',0,0,30.7,-22,-11.5,'lock'),
  box('latch',-8,8,-45.5,-25,0,-22,0,'latch'),box('latch cap',-8,8,-45.5,-38,0,-5.5,0,'latch'),box('latch cap',-8,8,-45.5,-38,0,-5.5,0,'latch'), // gryp, flat_lock.loon
  box('drain, front',-3,3,-R+1,-25,180,-22,-20,'drain'),box('drain, back',-3,3,-R+1,-R+20,0,-22,-20,'drain'),
- box('USB-C board',-19.5,19.5,-R-1,-R+39,0,-19,-9,'usb'),box('cable to the contacts',-6,6,-R+39,-29,0,-22,-16,'usb')]
+ box('USB-C part',-9.5,9.5,-R-1,-R+38,0,-19,-9,'usb'),box('cable to the contacts',-6,6,-R+38,-29,0,-22,-16,'usb')] // PPSTrigger V2.2, 14.4 x 28.5, with 2.3 beside it for the holder and 8 behind it for the wires
 const own={'lock':1,'latch':1,'board':2,'usb':1,'button':2,'foot':4,'drain':1}
 const S=.5,edge=(x,y,z)=>{const t=-z<ET?R-ET+Math.sqrt(ET*ET-(ET+z)**2):R,b=z+H<EB?R-EB+Math.sqrt(EB*EB-(EB-z-H)**2):R;return Math.hypot(x,y)<=Math.min(t,b)} // flat side, edges round: 5 at the top, 3 below
 // steel left between pockets that do not belong together
@@ -35,5 +35,5 @@ for(const[n,m,b,u]of[['light',.703,-7.6,44.3],['expected',.942,-8.1,43.9],['heav
 const col={lock:'#8fa3b8',latch:'#e8913a',board:'#5aa06c',usb:'#5b7fc4',button:'#b0559c',foot:'#6b6b6b',drain:'#35b5c9'};const k=4,O=440
 let s=`<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="900" font-family="sans-serif" font-size="17"><rect width="1240" height="900" fill="#fff"/><circle cx="${O}" cy="${O}" r="${R*k}" fill="#e6e6e3" stroke="#999"/><circle cx="${O}" cy="${O}" r="${(RIN+RW/2)*k}" fill="none" stroke="#333" stroke-width="${4*k}" opacity=".25"/>`
 for(const p of P){const st=`fill="${col[p.c]}" fill-opacity=".75" stroke="#222"`;if(p.b){const[a,b,c,d,t]=p.b;s+=`<polygon ${st} points="${[[a,c],[b,c],[b,d],[a,d]].map(([x,y])=>rot(x,y,t)).map(([x,y])=>`${(O+x*k).toFixed(1)},${(O-y*k).toFixed(1)}`).join(' ')}"/>`}else s+=`<circle ${st} cx="${O+p.cx*k}" cy="${O-p.cy*k}" r="${p.r*k}"/>`}
-s+=`<text x="${O}" y="24" text-anchor="middle">front</text><text x="${O}" y="878" text-anchor="middle">back</text>`;[['lock','lock (gryp)'],['latch','latch (gryp)'],['usb','USB-C and wires'],['drain','drains'],].forEach(([c,t],i)=>s+=`<rect x="900" y="${60+i*34}" width="20" height="20" fill="${col[c]}"/><text x="930" y="${76+i*34}">${t}</text>`)
+s+=`<text x="${O}" y="24" text-anchor="middle">front</text><text x="${O}" y="878" text-anchor="middle">back</text>`;[['lock','lock (gryp)'],['latch','latch (gryp)'],['usb','USB-C part (PPSTrigger) and wires'],['drain','drains'],].forEach(([c,t],i)=>s+=`<rect x="900" y="${60+i*34}" width="20" height="20" fill="${col[c]}"/><text x="930" y="${76+i*34}">${t}</text>`)
 s+=`<rect x="900" y="264" width="20" height="20" fill="#333" opacity=".25"/><text x="930" y="280">rubber ring it stands on</text><text x="900" y="330">Seen from above, as if</text><text x="900" y="352">the disc were glass.</text><text x="900" y="386">On paper.</text></svg>`;fs.writeFileSync(process.env.OUT||'base.svg',s)
