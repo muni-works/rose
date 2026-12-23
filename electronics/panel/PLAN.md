@@ -488,7 +488,7 @@ Agreed with the coordinator. None of it is written yet.
     | 5 V, up to tray 2 | 44 to 48 | 44 to 48 | 224 to 262 | left front capacitor's wires 3.0, capacitors 4.7, nerv's left plugs 5.6 |
 
     Limits: 10 mm to the pack's case (hart), 3 mm to its shield, never tied to a capacitor. **Tied** to the capacitors' metal clamp (not drawn yet, two points, a little inside its ends), to the front left post at about z 210 and 226, and for the 5 V once more above z 232. The 10 mm to the pack are a guess until hart's gas test, but nothing goes below them. **brake's wires cross above this line,** undersides at z 232.5, 4.5 mm of air: the capacitors' at x -42 to -36 and 36 to 41, the resistors' at x 16 to 32. At least 3 mm to all of them. **The capacitors' vents are at about x 0, 2 mm beside the line.** Rubycon wants no wiring around a vent: the gas is over 100 °C and what comes out conducts (brake). So from x -20 to 20: glass fibre sleeve on all three, no plug or joint, y 44.5 to 48.5, which leaves 3 mm to the shield. rose has proposed a small mineral sheet on the clamp; hart decides whether that's enough. **Beside the pack's upper gas opening** (hart, 2026-12-23): at least 10 mm to its side, a glass fibre sleeve on that part, and tied so that nothing can move in front of the opening, also if one tie breaks. Used for the blower cables there as well, not only for the 5 V. Two ties there: a small clip on the back left post's rear edge at about x -57, z 226, and the back end of the capacitors' clamp (rose, neither is drawn). **Open:** whether the opening reaches further forward than x -60 (hart).
-  - **brake said yes on conditions (`e445dfe8`, 2026-12-23). Still open: rose (what holds the insulating sheet) and audit (chafed cable). Then this replaces the way beside the capacitors: over the brake board** (rose agreed to the way 2026-12-23 and moved it a little). About 30 mm from the capacitors' vents and 31 mm from the pack, so it avoids both gas ways. Nominal, all three cables as one 4 mm bundle, z 244 to 248:
+  - **brake said yes on conditions (`e445dfe8`, 2026-12-23). audit said yes to sheet and sleeve on conditions, for the first robot in its support. Still open: rose (what holds the insulating sheet) and the stop table below (nerv, then audit). Then this replaces the way beside the capacitors: over the brake board** (rose agreed to the way 2026-12-23 and moved it a little). About 30 mm from the capacitors' vents and 31 mm from the pack, so it avoids both gas ways. Nominal, all three cables as one 4 mm bundle, z 244 to 248:
 
     | Part | x | y | Closest, mm |
     |---|---|---|---|
@@ -499,7 +499,7 @@ Agreed with the coordinator. None of it is written yet.
     | Out to the front left post, 5 V on to tray 2 | 44 to 48 | 23 to 50 | post 4, tray 2 4 |
     | Blowers, down on the post, z 204 to 248 | 46 to 50 | 50 to 54 | post 0, nerv's left plugs 3.6, pack 12.4 |
 
-    - **Sleeve all the way:** has to take tray 1's 98 °C in a fault and separate from the brake board's 94 V. Type open.
+    - **Sleeve all the way:** also has to take tray 1's 98 °C in a fault. audit's conditions below. Type open.
     - **Ties:** a clip on the front left post at z 246 (rose), and **a small aluminium arm on tray 1's front left corner** that holds the bundle in the swing, near x -20 (kore, part of the tray). Nothing gets tied to the brake board.
     - Tray 1 can't move to the right: only 2.5 mm to the right shoulder motor there.
     - **brake's conditions:**
@@ -508,7 +508,26 @@ Agreed with the coordinator. None of it is written yet.
       - Each signal wire twisted with a ground wire. No distance needed to brake's current sensing.
       - Speed inputs ignore pulses under 1 us: `C21`, `C22` 10 nF behind `R37`, `R38` (10 us). Calculated: a pulse of 1.8 V for 1.3 us, three times brake's worst case, leaves 0.22 V at the chip, a low ends at 0.8 V. The speed signal's rise takes 0.22 ms of about 2 ms. The control wires have no filter, a pulse of 1 us does nothing to a blower's speed (my judgement, bench)
       - Wire rated 105 °C over the board, its heat isn't calculated. The blowers' own leads are UL 1061, normally 80 °C, so **both blowers get a 105 °C cable, joined to their leads near the front left post,** tied on both sides of the joint. This replaces "the upper one reaches" below.
-    - **Asked of audit: a cable chafed through there puts the brake bus onto the panel's 5 V, its ground or a signal wire.** The bus has no fuse. The panel's 5 V is made for 5 V, the supply's crowbar for the module's own fault, and the panel shares its ground with nerv and hangs on nerv's plug. So separation has to hold by itself: wire insulation, sleeve, fixed sheet, ties
+    - **audit's conditions (2026-12-23): sheet and sleeve are the two barriers, each good enough alone.** The wires' own insulation doesn't count.
+      - Each rated for at least 600 V by its maker's sheet, good for at least 130 °C, flame-rated. Tested once as built, 500 V DC for a minute, before anything else is connected.
+      - Sleeve: closed, with a stated voltage. Braided, expandable sleeve doesn't count.
+      - Sheet: solid, at least 0.5 mm, no holes under the bundle, at least 10 mm wider than the bundle on both sides (nominal y 13 to 37). Stays in place with one fixing broken, and keeps its 1.4 mm to the parts when someone pushes on the bundle.
+      - No sharp edge at the arm or the front left post: rounded or with a grommet. Rubbing starts at the ties.
+      - The blowers' joints aren't over the brake board.
+      - Service check: look at both, and measure the sleeve again whenever the cables were taken out. *Goes into `../SERVICE_CHECKS.md` once the parts are chosen.*
+    - **If the brake bus reaches the panel anyway, can nerv still stop the motors?** (audit's question.) **DRAFT by kore, read from nerv's `nerv.loon` at `9444623b`. nerv hasn't confirmed it, nothing is simulated or measured.** Bus up to 94 V, no guaranteed ceiling:
+
+      | Wire that gets the bus | At nerv's end | Stop still works? |
+      |---|---|---|
+      | Panel's 5 V | nothing, `J5` pin 1 is open in the panel. Reaches nerv through the panel's dead chips, so as SDA, SCL and wire 6 below | as below |
+      | Ground, good contact | shorts the bus to nerv's ground through pins 2 and 5. Every limb port that's on should switch off, as with a shorted capacitor on the brake board (brake's figures) | robot drops into its support, to be confirmed |
+      | Ground, poor contact | too little current for a trip: the thin ground wires or plug pins can burn open. Then the whole panel sits at bus voltage and **all signal wires get it at once** | as below, all together |
+      | SDA, SCL | `U57` directly, no resistor. It dies and can pass the voltage to `+3V3` | latch 1 may be lost (`U4` takes 4.6 V). **Latch 2 stops by itself through `U60`,** own supply. nerv has shown that up to 58 V only |
+      | BTN_PWR | processor pin directly, 22k to the button filter. The processor dies and can pass it to `+3V3` | the same |
+      | Wire 6, today's board (`ARM_STAT`) | not connected in the panel, so only if it's hit itself: 1k to latch 1's output, 91 mA, 8 W | latch 1 may be lost, the same |
+      | Wire 6, next board (gas) | drain of a 30 V transistor | open: what its broken gate passes on |
+
+      **So on paper no single wire prevents the stop, but one latch is left, and above 58 V nobody has calculated it.** At 94 V `U60`'s inputs would get about 10 V, 7 allowed. It has probably stopped latch 2 by then, not shown. **kore's proposal for nerv's next board:** stop it at the plug, so that `+3V3` never gets it: 47k and a clamp ahead of the processor's button pin; the kind of high-voltage transistor nerv already uses towards `U3` in SDA and SCL; a high-voltage transistor with 47k at its gate on wire 6
   - **Blower wires** ([sheet](https://www.sameskydevices.com/product/resource/cbm-50bf.pdf), page 5): they leave the edge farthest from the air outlet, about in its middle, and are loose, 285 to 315 mm. The way to the panel, by hand along the boxes: upper blower 210 to 275 mm, lower blower 275 to 335, depending on which edge the wires leave. **So the upper one reaches, the lower one needs a longer cable** (one joint, tied down on both sides, not beside the capacitors). Which way the blowers face is open until the chest's air outlet is drawn. Wish noted by rose: wires up or to the front, never toward the pack
   - **Wall:** about 4 mm from the box to the wall's inside, wall 3 mm (assumed). Button and window have to bridge that.
   - Sounder, button and light are assumed sizes until the types are chosen
