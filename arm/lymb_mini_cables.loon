@@ -37,15 +37,15 @@
 [let sp [fn [d k] [let u [/ k 180.0]] [let a [* RAD [+ [* [- 1.0 u] [+ a-in q]] [* u a-out]]]] [let r [+ d [+ 20.14 [* u 14.7]]]] #[[* r [cos a]] [* r [sin a]]]]]
 [pub let spiral [prism [flatten #[[map [fn [k] [sp 1.09 k]] [range 0 181]] [map [fn [k] [sp -1.09 [- 180 k]]] [range 0 181]]]] 4.5 11.71]]
 
-; ---- J1, chest's end: three wires side by side in a slot in part 1, the CAN pair on top of the thin one, then down between the motor and the front upright ----
+; ---- J1, chest's end: three wires side by side in a slot in part 1, the CAN pair on top of the thin one, then down between the motor and the front upright: x 40.5 at most, 41 with a sleeve (rose: upright at 43, its window edge gets rounded) ----
 ; the last bit from the spiral down into the slot (5 mm turn, bent by hand) is not drawn
 [let slot-pts #[#[25.0 -1.0] #[43.0 -1.0] #[43.0 6.0] #[25.0 6.0]]]
 [pub let cut-plate [union [bx 24.0 16.4 -1.0 42.0 23.8 6.0] [bx 21.5 21.5 1.0 28.0 26.5 6.0]]]
 [pub let plate-cable [difference cut-plate plate]]
 [let down [fn [y d z] [extrude 0.0 d 0.0 [sketch 0.0 [- y [/ d 2.0]] 0.0 1.0 0.0 0.0 0.0 0.0 1.0
-  [segs [flatten #[#[#[28.0 [- z d]] #[33.9 [- z d]]] [map [fn [k] #[[+ 33.9 [* [+ 5.41 0.0] [sin [* RAD [* k 9.0]]]]] [+ [- [- z d] 5.41] [* 5.41 [cos [* RAD [* k 9.0]]]]]]] [range 1 11]]
-     #[#[39.31 -20.0] #[[+ 39.31 d] -20.0]]
-     [map [fn [k] #[[+ 33.9 [* [+ 5.41 d] [sin [* RAD [- 90.0 [* k 9.0]]]]]] [+ [- [- z d] 5.41] [* [+ 5.41 d] [cos [* RAD [- 90.0 [* k 9.0]]]]]]]] [range 0 11]] #[#[28.0 z]]]]]]]]]
+  [segs [flatten #[#[#[28.0 [- z d]] #[32.9 [- z d]]] [map [fn [k] #[[+ 32.9 [* [+ 5.41 0.0] [sin [* RAD [* k 9.0]]]]] [+ [- [- z d] 5.41] [* 5.41 [cos [* RAD [* k 9.0]]]]]]] [range 1 11]]
+     #[#[38.31 -20.0] #[[+ 38.31 d] -20.0]]
+     [map [fn [k] #[[+ 32.9 [* [+ 5.41 d] [sin [* RAD [- 90.0 [* k 9.0]]]]]] [+ [- [- z d] 5.41] [* [+ 5.41 d] [cos [* RAD [- 90.0 [* k 9.0]]]]]]]] [range 0 11]] #[#[28.0 z]]]]]]]]]
 [pub let wire-chest [union [down 17.9 2.18 2.4] [union [down 20.15 2.18 2.4] [down 22.25 1.83 2.05]]]]
 
 ; ---- J2: one loop in the cap at the robot's back. Inner run on the cheek's rim, bend, outer run back to a clamp on the arm. Four layers side by side, 7.2 wide ----
