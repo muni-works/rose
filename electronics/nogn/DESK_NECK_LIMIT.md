@@ -224,7 +224,7 @@ By hand with [`tools/desk_cutoff_model.rs`](tools/desk_cutoff_model.rs), nothing
 
 **Does 16 V dip under 15 when the motor starts?** Steady at least 15.7 V at the converter (hart). **As soon as my power limit acts, yes:** 300 µF give 3.3 mJ on the way from 16 to 15.3 V, so 1 W too much lasts about 3 ms. **So the motor's own current limit has to stay below my limit in normal use.** That's a program, so it only avoids false trips. The hardware has to be safe without it. Between 15.7 and 15.3 V there's little room for leads and tolerance, to be worked out with hart.
 
-**Afterwards it stays off:** the nod lock only takes a person's buttons, and only while the motor's supply is under 10 V. Then the start test runs again. **But that's still at 30 V, the robot's value.** On the desk the same threshold has to be the 15.3 V. Neither is in the lock's model or drawn.
+**Afterwards it stays off:** the nod lock only takes a person's buttons, and only while the motor's supply is under 10 V. Then the start test runs again. **But that's still at 30 V, the robot's value.** On the desk the same threshold has to be the 15.3 V. Not drawn. In the lock's model since 2026-12-23.
 
 ### Values decided on 2026-12-23 (audit, hart)
 
@@ -246,7 +246,7 @@ Clutch stuck, program hung, 500 µF, 75 N per mm, cut-off at its lowest (15.15 V
 - **How far does the motor's supply fall meanwhile?** It starts at 15.15 V at worst. After 1 ms by hand, with 1 W too much: 15.02 V at 500 µF, 14.93 at 300. During a slow press at 38 N (about 7.5 W too much): 14.1 and 13.4 V. A hung program asking for everything empties the capacitors. **So it can go under 15 V for a moment, then it's off for good.** The audit accepts that.
 - **±1 % for the threshold, temperature and ageing included:** by hand possible, without reserve: reference 0.5 % over temperature and life, two 0.1 % resistors with their drift 0.3 %, comparator 0.1 to 0.2 %. No part chosen.
 - **The head reports the motor supply's voltage at its contacts** and keeps the last value when the undervoltage cut-off trips (hart). Worn contacts then show.
-- **Start test:** measures the threshold and compares it with the place the head sits in, neck or desk. No match: not enabled (audit). Not in the model yet.
+- **Start test:** measures the threshold and compares it with the place the head sits in, neck or desk. No match: not enabled (audit). In the rules and the model since 2026-12-23, see [U37_NOD_LOCK.md](U37_NOD_LOCK.md).
 
 **Nod with a finger at 33 mm (audit: skul's new underside of the head presses there at 15° to the side),** same values, pass at 40 N:
 
@@ -267,6 +267,19 @@ Clutch stuck, program hung, 500 µF, 75 N per mm, cut-off at its lowest (15.15 V
 | 0.02 | 36 | 19 | 7 |
 | 0.04 (gryp, with tolerances) | **52** | **36** | 12 |
 | 0.05 (the limit) | **59** | **44** | 19 |
+
+**Decided (audit, 2026-12-23): turning cut-off 25°/s everywhere, planned speed about 20. The 1.5 ms are a limit, measured on the shaft of the first board. With any one spring unhooked at most 0.04 Nm may be left after the motor's drag, at every angle, warm, measured on every finished head.** The drag's own limit is dropped.
+
+**Is 0.04 Nm enough? With gryp's springs yes, by itself no.** What counts is the energy over the whole way, not the peak:
+
+| Torque left after the drag | Force at 40 and 33 mm |
+|---|---|
+| gryp's curve, 0.04 at its peak | **34 N** |
+| gryp's curve, 0.045 at its peak | 38 N |
+| 0.04 over 12° of the way, nothing elsewhere | 37 N |
+| **0.04 over the whole 39°** | **65 N** |
+
+- **So a second figure is needed (proposed): added up over the way it may be at most 8 mJ,** measured every 5°. gryp's curve has 7.2 mJ at 0.04. With a flat curve that's 0.012 Nm.
 
 - **With the new springs 0.04 Nm of leftover and 0.10 Nm of drag stay under 40 N,** 0.05 and 0.10 don't. The drag has to be there warm and while moving.
 - With gryp's older, stronger springs it was 59 N at 0.05 and 0.10.

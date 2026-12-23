@@ -17,6 +17,11 @@ pub const CLOCK_OFF: u32 = 8; // ms they may differ in it: the slow one is 7 % o
 pub const PASS_MAX: u32 = 1000; // passes in which at least one clock has to get that far
 pub const ROBOT_MV: (u16, u16) = (850, 1400);
 pub const BASE_MV: (u16, u16) = (1950, 2550);
+/// Where the hardware's undervoltage threshold has to be, as this chip measures it: 30 V on a robot, 15.3 V on the desk. Tells the two apart, it can't prove the 1 %.
+pub const ROBOT_THR: (u32, u32) = (28_000, 32_000);
+pub const BASE_THR: (u32, u32) = (14_600, 16_050);
+pub const THR_BAD: u32 = 100; // ms a wrong threshold may be read before it's a fault for good
+pub const BASE_TOP: u32 = 20_000; // port 6 on the desk: the base's own cut-out ends at 18.6 V, more isn't a desk
 pub const DEAD_MV: u32 = 10_000; // port 6 and behind a switch: less counts as off. A motor turned by hand makes about 6 V
 
 /// A reading in mV and the time at which its conversion finished. A converter that stopped leaves an old time.
@@ -31,11 +36,13 @@ pub struct In {
     pub count: Option<u16>, // control loop's counter, checksum right
     pub bus_off: bool,
     pub seat1: Read, pub port6: Read, pub behind_a: Read, pub behind_b: Read,
+    /// Undervoltage threshold as the start test measures it, only while both memories are locked. 0 with an old time: not measured.
+    pub thr: Read,
     pub free_a: bool, pub free_b: bool, // the two memories
     /// Start test, the switches are in series, A first: 1 both told to close, 2 B alone off, 3 A alone off, 0 no test. Not final, it changes with the circuit.
     pub step: u8,
     pub neck_open: bool, // neck motors' switch open, motors still fed
-    pub trip: u8, // 7 too fast, 8 too much current, 9 current without movement, 0 none
+    pub trip: u8, // 7 too fast, 14 undervoltage, 8 too much current, 9 current without movement, 0 none
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -43,7 +50,7 @@ pub enum Place { Unknown, Robot, Base }
 
 pub struct Out { pub pin_a: bool, pub pin_b: bool, pub frame: Option<[u8; 8]> }
 
-pub struct Lock { pub place: Place, pub go: bool, pub why: u8, pub fault: bool, pub seen: u8, begun: bool, level: bool,
+pub struct Lock { pub place: Place, pub go: bool, pub why: u8, pub fault: bool, pub seen: u8, thr_ok: Place, thr_bad: Option<u32>, was_on6: bool, begun: bool, level: bool,
     nerv_at: Option<u32>, seq: Option<u8>, start: Option<u16>, bit3: bool, bit6: bool, count: Option<u16>, count_at: Option<u32>,
     seat_ok: u32, base_from: Option<u32>, off_at: u32, on_at: Option<u32>, differ: Option<u32>, t0: u32, s0: u32, passes: u32,
     prev: u32, sent: u32, sent_s: u32, sent_n: u32, last: [u8; 3], out_seq: u8, was_free: bool }
@@ -53,7 +60,7 @@ fn age(now: u32, at: u32) -> u32 { now.wrapping_sub(at) }
 fn within(r: Read, t: u32, w: (u16, u16)) -> bool { age(t, r.at) <= READ_AGE && r.mv >= w.0 as u32 && r.mv <= w.1 as u32 }
 
 impl Lock {
-    pub fn new() -> Self { Lock { place: Place::Unknown, go: false, why: 1, fault: false, seen: 0, begun: false, level: false,
+    pub fn new() -> Self { Lock { place: Place::Unknown, go: false, why: 1, fault: false, seen: 0, thr_ok: Place::Unknown, thr_bad: None, was_on6: false, begun: false, level: false,
         nerv_at: None, seq: None, start: None, bit3: false, bit6: false, count: None, count_at: None, seat_ok: 0, base_from: None, off_at: 0, on_at: None, differ: None, t0: 0, s0: 0, passes: 0,
         prev: 0, sent: 0, sent_s: 0, sent_n: 0, last: [0xff; 3], out_seq: 0, was_free: false } }
 
@@ -102,9 +109,19 @@ impl Lock {
 
         // the two memories
         let (free, any) = (i.free_a && i.free_b, i.free_a || i.free_b);
+        // the threshold has to fit the place, neck or desk (audit). Measured anew after every time port 6 was on, and for another place
+        let on6 = age(t, i.port6.at) <= READ_AGE && i.port6.mv >= DEAD_MV;
+        if self.was_on6 && low6 { self.thr_ok = Place::Unknown } self.was_on6 = on6 || self.was_on6 && !low6;
+        if self.place != Place::Unknown && !any && (if self.place == Place::Base { base } else { robot }) && age(t, i.thr.at) <= READ_AGE && i.thr.mv > 0 {
+            let w = if self.place == Place::Base { BASE_THR } else { ROBOT_THR };
+            if i.thr.mv >= w.0 && i.thr.mv <= w.1 { self.thr_ok = self.place; self.thr_bad = None }
+            else { self.thr_ok = Place::Unknown; let from = *self.thr_bad.get_or_insert(t); if age(t, from) > THR_BAD { self.fail(13) } } }
+        else { self.thr_bad = None }
+
         if i.free_a != i.free_b { let from = *self.differ.get_or_insert(t); if age(t, from) > DIFFER { self.fail(12) } } else { self.differ = None }
         if any { let from = *self.on_at.get_or_insert(t); if age(t, from) >= NOD_TIME { stop = 6 } } else { self.on_at = None }
 
+        if self.thr_ok != self.place || self.place == Place::Base && on6 && i.port6.mv > BASE_TOP { stop = if low6 && self.was_free { 2 } else { 13 } }
         if i.trip != 0 { stop = i.trip }
         if !va || !vb || seat_bad || held { stop = 11 }
         if self.count_at.is_none() { stop = 10 }

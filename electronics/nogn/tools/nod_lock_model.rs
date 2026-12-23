@@ -6,11 +6,11 @@ use nod_lock_rules::*;
 #[derive(Clone, Copy, PartialEq)] enum Mem { Ok, StuckA, StuckB, Both }
 /// Everything outside the rules. Fields with "dead" or "stop" are the faults.
 struct W { l: Lock, t: u32, slow: u32, t_stop: bool, slow_stop: bool, t_rate: u32, adc_stop: bool, hang: bool, in_a: bool, in_b: bool,
-    nerv: bool, bit3: bool, start: u16, seq: u8, same: bool, bad: u8, bus: bool, comp: bool, cnt: u16, seat: u32, p6: bool, p6_ms: u32, p6_dead: bool, p6_stale: bool, p6_high: bool, short_a: bool, short_b: bool, mem: Mem, test: bool, trip: u8,
+    nerv: bool, bit3: bool, start: u16, seq: u8, same: bool, bad: u8, bus: bool, comp: bool, cnt: u16, seat: u32, p6: bool, p6_ms: u32, p6_dead: bool, p6_stale: bool, p6_high: bool, volts: u32, thr: Option<u32>, thr_stop: bool, thr_rd: Read, short_a: bool, short_b: bool, mem: Mem, test: bool, trip: u8,
     a: bool, b: bool, pin: (bool, bool), still: (u32, u32), rd: [Read; 4], ms: u32, last: [u8; 8], frames: u32, gap: u32, gap_max: u32, off: u32 }
 impl W {
     fn new(base: bool) -> W { W { l: Lock::new(), t: 7, slow: 3, t_stop: false, slow_stop: false, t_rate: 100, adc_stop: false, hang: false, in_a: true, in_b: true,
-        nerv: !base, bit3: false, start: 2, seq: 0, same: false, bad: 0, bus: true, comp: true, cnt: 0, seat: if base { 2250 } else { 1050 }, p6: true, p6_ms: 0, p6_dead: false, p6_stale: false, p6_high: false, short_a: false, short_b: false, mem: Mem::Ok, test: true, trip: 0,
+        nerv: !base, bit3: false, start: 2, seq: 0, same: false, bad: 0, bus: true, comp: true, cnt: 0, seat: if base { 2250 } else { 1050 }, p6: true, p6_ms: 0, p6_dead: false, p6_stale: false, p6_high: false, volts: if base { 16_200 } else { 50_000 }, thr: None, thr_stop: false, thr_rd: Read::default(), short_a: false, short_b: false, mem: Mem::Ok, test: true, trip: 0,
         a: false, b: false, pin: (false, false), still: (99, 99), rd: [Read::default(); 4], ms: 0, last: [0; 8], frames: 0, gap: 0, gap_max: 0, off: 0 } }
     fn msg(&mut self) -> [u8; 8] { if !self.same { self.seq = self.seq.wrapping_add(1) } let s = self.start.to_le_bytes(); let mut m = [s[0], s[1], 3, 0, (self.bit3 as u8) << 3 | (!self.p6 as u8) << 6, 1, self.seq, 0]; m[7] = crc8(0x13, &m[..7]);
         if self.bad == 1 { m[7] ^= 1 } if self.bad == 2 { m[5] = 2; m[7] = crc8(0x13, &m[..7]) } m }
@@ -20,16 +20,19 @@ impl W {
         self.p6_ms = if self.p6 { self.p6_ms + 1 } else { 0 };
         let step = if self.test { match self.p6_ms { 200..=229 => 1, 230..=259 => 2, 260..=289 => 3, _ => 0 } } else { 0 };
         let a = self.p6 && (self.short_a || match step { 0 => self.a, 3 => false, _ => true }); let b = a && (self.short_b || match step { 0 => self.b, 2 => false, _ => true });
-        if !self.adc_stop { let v = |on: bool| if on { 50_000 } else { 0 }; let p = if self.p6_stale { self.rd[3] } else { Read { mv: v(self.p6_high || self.p6 && !self.p6_dead), at: self.t } };
+        if !self.adc_stop { let volts = self.volts; let v = |on: bool| if on { volts } else { 0 }; let p = if self.p6_stale { self.rd[3] } else { Read { mv: v(self.p6_high || self.p6 && !self.p6_dead), at: self.t } };
+            // hardware picks the threshold by SEAT1, unless `thr` says it's stuck. Measured only while both memories are locked
+            if !self.thr_stop && !self.a && !self.b { self.thr_rd = Read { mv: self.threshold(), at: self.t } }
             self.rd = [Read { mv: self.seat, at: self.t }, Read { mv: v(a && self.in_a), at: self.t }, Read { mv: v(b && self.in_b), at: self.t }, p] }
         let nerv = if self.nerv && self.bus && self.ms % 50 == 0 { Some(self.msg()) } else { None };
         if self.comp && self.ms % 5 == 0 { self.cnt = self.cnt.wrapping_add(1) }
-        if !self.hang { let o = self.l.pass(In { t: self.t, slow: self.slow, nerv, count: if self.ms % 5 == 0 { Some(self.cnt) } else { None }, bus_off: false, seat1: self.rd[0], port6: self.rd[3], behind_a: self.rd[1], behind_b: self.rd[2],
+        if !self.hang { let o = self.l.pass(In { t: self.t, slow: self.slow, nerv, count: if self.ms % 5 == 0 { Some(self.cnt) } else { None }, bus_off: false, seat1: self.rd[0], port6: self.rd[3], behind_a: self.rd[1], behind_b: self.rd[2], thr: self.thr_rd,
             free_a: self.a, free_b: self.b, step, neck_open: false, trip: self.trip });
             self.gap += 1; if let Some(f) = o.frame { self.last = f; self.frames += 1; self.gap_max = self.gap_max.max(self.gap); self.gap = 0 }
             self.still.0 = if o.pin_a != self.pin.0 { 0 } else { self.still.0 + 1 }; self.still.1 = if o.pin_b != self.pin.1 { 0 } else { self.still.1 + 1 }; self.pin = (o.pin_a, o.pin_b) }
         else { self.still.0 += 1; self.still.1 += 1 }
-        if (self.still.0 > 20 || !self.p6) && self.mem != Mem::StuckA && self.mem != Mem::Both { self.a = false } if (self.still.1 > 20 || !self.p6) && self.mem != Mem::StuckB && self.mem != Mem::Both { self.b = false } } self }
+        let under = !self.p6 || self.volts < self.threshold(); if (self.still.0 > 20 || under) && self.mem != Mem::StuckA && self.mem != Mem::Both { self.a = false } if (self.still.1 > 20 || under) && self.mem != Mem::StuckB && self.mem != Mem::Both { self.b = false } } self }
+    fn threshold(&self) -> u32 { self.thr.unwrap_or(if (1950..=2550).contains(&self.seat) { 15_300 } else { 30_000 }) }
     /// both buttons, a set edge: only counts where "clear" isn't held. The model presses with port 6 on, the hardware's own rule for that isn't in here
     fn press(&mut self) -> bool { if self.still.0 <= 20 { self.a = true } if self.still.1 <= 20 { self.b = true } self.a && self.b }
     fn nod(&self) -> bool { self.a && self.b }
@@ -57,7 +60,7 @@ fn main() {
         ("second oscillator stops", false, 90, 11, |w| w.slow_stop = true), ("both stop, loop runs on", false, 1022, 11, |w| { w.t_stop = true; w.slow_stop = true }),
         ("timer 30 % slow", false, 120, 11, |w| w.t_rate = 70),
         ("converter stops, last value stays", false, 45, 11, |w| w.adc_stop = true), ("converter stops, base", true, 45, 11, |w| w.adc_stop = true),
-        ("base: seat contact gone", true, 45, 11, |w| w.seat = 0), ("base: seat contact at the robot's level", true, 45, 4, |w| w.seat = 1050),
+        ("base: seat contact gone", true, 45, 11, |w| w.seat = 0), ("base: seat contact at the robot's level", true, 45, 11, |w| w.seat = 1050),
         ("base: one message from nerv", true, 45, 11, |w| { w.nerv = true; w.run(50); w.nerv = false }) ];
     for (n, base, most, why, f) in cases { let (mut worst, mut good) = (0, true);
         for off in 0..50 { let mut w = W::ready(base); w.run(off); let before = w.nod(); f(&mut w); let mut k = 0; while w.nod() && k < 1500 { w.run(1); k += 1 } worst = worst.max(k); w.run(60);
@@ -99,6 +102,16 @@ fn main() {
     let mut w = W::ready(false); w.run(100); let f = w.frames; for k in 0..1000 { w.trip = if k % 2 == 0 { 8 } else { 0 }; w.run(1); } ok(&format!("flickering input: {} messages in a second, 200 at most", w.frames - f), w.frames - f <= 201);
     let mut w = W::ready(false); w.hang = true; w.run(500); w.comp = false; w.hang = false; let mut any = false; for _ in 0..900 { w.run(1); any |= w.press() } w.run(3000); ok("loop stood still for 0.5 s and goes on: locked for a second, and nothing old counts", !any && !w.press());
     let mut w = W::ready(false); w.bit3 = true; w.run(1500); w.bit3 = false; w.hang = true; w.run(500); w.comp = false; w.hang = false; let mut any = false; for _ in 0..3000 { w.run(1); any |= w.press(); w.a = false; w.b = false } ok("the same when it was locked before: one old count doesn't enable", !any);
+    // audit, 2026-12-23: the threshold has to fit the place
+    for base in [false, true] { let n = if base { "desk" } else { "robot" };
+        let mut w = W::new(base); w.thr = Some(if base { 30_000 } else { 15_300 }); if base { w.volts = 50_000 } let mut any = false; for _ in 0..6000 { w.run(1); any |= w.press(); w.a = false; w.b = false } ok(&format!("{n} with the other place's threshold: never enabled, fault 13"), !any && w.last[1] == 13 && w.last[0] & 8 != 0);
+        let mut bad = 0; let good = if base { 14_600..=16_050 } else { 28_000..=32_000 }; for mv in (0..=60_000).step_by(50) { let mut w = W::new(base); w.thr = Some(mv); w.run(3400); let on = w.l.go; if on != good.contains(&mv) { bad += 1 } } ok(&format!("{n}: threshold from 0 to 60 V: only its own window can be enabled"), bad == 0);
+        let mut w = W::new(base); w.thr_stop = true; w.run(6000); ok(&format!("{n}: threshold never measured: not enabled"), !w.press());
+        let mut w = W::ready(base); let on = w.nod(); w.thr_stop = true; w.p6 = false; w.run(300); w.p6 = true; w.run(3000); ok(&format!("{n}: next start without a new measurement: not enabled"), on && !w.press());
+        let mut w = W::ready(base); w.volts = if base { 15_100 } else { 29_000 }; w.run(1); let off = !w.nod(); w.volts = if base { 16_200 } else { 50_000 }; let mut any = false; for _ in 0..5000 { w.run(1); any |= w.nod() } ok(&format!("{n}: supply dips under the threshold: locked at once, stays locked when it comes back"), off && !any && w.press()) }
+    for base in [false, true] { let mut w = W::new(base); w.run(4000); w.thr = Some(if base { 30_000 } else { 15_300 }); w.run(30); let no = !w.l.go; w.run(200); w.thr = None; w.run(3000); ok(&format!("{}: threshold right at first, then wrong: not enabled within 30 ms, fault for good", if base { "desk" } else { "robot" }), no && !w.press()) }
+    let mut w = W::ready(true); w.volts = 48_000; let k = w.until(); w.run(60); ok(&format!("desk with 48 V on the motors: locked after {k} ms, reason 13"), k <= 22 && w.last[1] == 13);
+    let mut w = W::ready(true); w.nerv = true; w.run(51); w.run(3000); ok("a desk that turns out to be a robot: the desk's threshold doesn't count there", w.l.place == Place::Robot && !w.press());
     // random: any fault at any time, for any length, with somebody pressing all the time. The judge below only knows what really happened
     let mut s = 0x9E37_79B9_7F4A_7C15u64; let mut r = |n: u64| { s ^= s << 13; s ^= s >> 7; s ^= s << 17; s % n };
     let (mut wrong, mut free_ms, mut events, mut why) = (0u32, 0u64, 0u32, [0u32; 7]);

@@ -49,6 +49,19 @@ Assumed **[E]:** 3.3 V of the base and of nerv ±2 %, the head's own reading ±3
 
 **On a robot by mistake "base"?** Then nerv's own window (0.95 to 1.35 V, in hardware) must be dead and its CAN silent, both at once. Without nerv's window ports 5 and 6 stay off anyway.
 
+## The undervoltage threshold has to fit the place (audit, 2026-12-23)
+
+**Rules and tests written, 0 failed, to be read by the audit. Its earlier "passed" doesn't cover this. No circuit drawn.**
+
+- **On a robot the hardware clears both memories under 30 V, on the desk under 15.3 V.** It's the same head in both places (Cam), so the threshold isn't a matter of which board is fitted: **the hardware has to switch it by `SEAT1`'s level.** Off, broken or in doubt: 30 V, so the nod stays locked on the desk.
+- **The start test measures the threshold,** only while both memories are locked. This chip compares: 28 to 32 V on a robot, 14.6 to 16.05 V on the desk. Never measured, measured before the last time port 6 was on, or for the other place: no wave, so no enabling. Wrong for over 100 ms: fault 13 until the supply has been off.
+- **This only tells the two apart.** The chip reads with about ±3.5 %, so it can't prove the 1 %. That's measured on the bench for every board.
+- **Desk with more than 20 V on the motors:** locked after 22 ms at most, reason 13.
+- **A dip under the threshold:** the hardware locks at once, and it stays locked when the voltage comes back.
+- New in `0x016`: reasons 13 "threshold or voltage doesn't fit the place" and 14 "undervoltage". **nerv hasn't agreed to these two yet.**
+- Each of the 13 new conditions taken out once: the tests notice 12. The other one, "only measured while locked", is covered by the age of the reading.
+- **Open:** how the circuit measures its own threshold. Slip lock, 0.5 s rule and angle sensor aren't in the rules yet.
+
 ## After locking
 
 - The wave stays off for at least 1 s **and until both memories read "locked".** If one doesn't: fault, no wave until the supply has been off, message "nod can't be locked", nerv takes port 6 away.
