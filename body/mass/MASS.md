@@ -1,6 +1,6 @@
 # Mass budget: mini and full
 
-**Mini 23.6 kg, or 24.6 kg with RS03 shoulders. Full 60 kg.** Nothing has been weighed. The part-by-part lists are `mini.loon` and `full.loon`; run either one to print its totals.
+**Mini 23.6 kg, or 24.6 kg with RS03 shoulders. Full 60 kg.** Nothing has been weighed. *(23 December: brake board gone, one resistor instead of three, about 0.1 kg less. The totals here were not run again.)* The part-by-part lists are `mini.loon` and `full.loon`; run either one to print its totals.
 
 | | Total | Likely range | Every line at its low / high | Planned with before |
 |---|---:|---:|---:|---:|

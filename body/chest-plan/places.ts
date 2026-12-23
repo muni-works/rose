@@ -17,7 +17,7 @@ const BOX: Record<string, P> = {
   'battery wires over the front bar': [34, 66, -37, -23, 242, 249], 'battery wires over the shield': [27, 41, -37, 54.5, 233, 240], 'battery wires beside the shield': [27, 41, 47.5, 54.5, 206, 240], 'battery wires over the blower': [-19, 41, 47.5, 54.5, 206, 220], 'battery wires into the plug': [-15.5, -8.5, 47.5, 61.5, 186, 220],
   'front plate': [41, 43, -58, 43, 84, 230], 'front plate to the left rail': [41, 43, 43, 63.2, 90, 146], nerv: [46, 64.6, -47, 43, 95, 230], 'nerv right plugs': [47.7, 64.6, -64, -47, 95, 176], 'nerv left plugs': [53.6, 64.6, 43, 63, 115, 167], 'nerv resistor plug': [53.6, 64.6, 43, 67, 205.5, 220], 'nerv J1 and mark plug': [53.6, 64.6, -45, 0, 230, 241.5],
   // bars and steel straps are new, see "Side frame" in NARROW.md. Ribs on the rails aren't in the boxes
-  'bar back': [-55, -45, -54, 54, 232.5, 240.5], 'bar front': [43, 52, -59, 54, 232.5, 240.5], 'front left strap': [43, 52.5, 66.4, 72.4, 176, 206], 'back left strap': [-55, -43, 66.4, 72.4, 176, 206], 'back right strap': [-55, -43, -66.7, -60.7, 176, 206],
+  'bar back': [-55, -45, -54, 54, 232.5, 240.5], 'bar front': [43, 52, -59, 54, 232.5, 240.5], 'front left strap': [43, 52.5, 66.4, 74.4, 176, 206], 'back left strap': [-55, -43, 66.4, 73.4, 176, 206], 'back right strap': [-55, -43, -68.7, -60.7, 176, 206],
   // 23 December, air round the pack (audit, hart): front plate 1 mm forward with nerv, right rail, left rail, blowers and resistor cover 1 mm out.
   // left rail 8 mm further out than drawn before, past plug and blowers, right one 2.5. Tabs go up beside the posts and are screwed flat to them
   'left rail': [-46, 42.5, 63.2, 66.4, 84, 206], 'right rail': [-46, 42.5, -60.7, -57.5, 84, 206],

@@ -385,15 +385,28 @@ An earlier version of this table loaded the posts across their thin side and cam
 | and steel down to z 176 | 7.4 / 14 | 4.6 / 7.9 | 2.2 / 3.8 | 1.3 |
 | **and two crossbars at z 232.5 to 240.5** | **9.4** / 31 | **6.7** / 13 | **3.3** / 6.4 | 1.0 |
 
-**With lymb's fore-aft bending on top (about 13 N.m per post) the worst fall is left with about 2.5 at z 206, and about 1.8 at the front left, which is only 9.5 mm wide.** The stress peak at the screw holes isn't in it and can use up most of that.
+**With lymb's fore-aft bending on top (about 13 N.m per post) the worst fall is left with about 2.5 at z 206, and about 1.8 at the front left, which is only 9.5 mm wide.** Without the screw holes. With them:
+
+**At a screw hole in the strap, by hand** (net section, fore-aft bending included; in brackets with a stress peak of 1.6 for a plate with a hole, a rough book value):
+
+| Strap | Load | 12 wide, M5 | front left, 9.5 wide, M4 |
+|---|---|---:|---:|
+| 6 mm | in the support, 10 N.m | 3.8 (2.6) | 2.7 (1.9) |
+| | in the support, limp arm falls onto its stop, 105 N.m | 2.2 (1.5) | 1.6 (1.1) |
+| | worst fall outside | 1.5 (1.0) | 1.1 (0.8) |
+| **8 mm** | in the support, 10 N.m | 5.2 (3.6) | 3.8 (2.7) |
+| | **in the support, limp arm falls onto its stop** | **2.9 (1.9)** | **2.2 (1.5)** |
+| | worst fall outside | 2.1 (1.4) | 1.5 (1.0) |
+
+**The limp arm belongs to the support too:** nerv's trip switches everything off, arms included. So the straps should be 8 mm where the skin allows it, 7 at the back left. **The worst fall outside the support is not proven.**
 
 What the frame needs:
 1. **Front plate screwed to both side rails and to the deck.** On the left at z 90 to 146, below the blower. Without it the rest doesn't help enough.
 2. **Two aluminium crossbars** from left to right post, 8 high, z 232.5 to 240.5: at the back x -55 to -45, in front x 43 to 52. 3 mm to the shield, 2.5 to nerv. They take the brake board's old level. They're counted as stiffly joined to the posts.
-3. **Steel straps, 6 mm, instead of the aluminium tabs,** down outside the rails to z 176, one M5 below z 206 and one above. The rails get as wide as the straps there. Skin 4 mm at the back left, 5.9 and 7 elsewhere. The front right post already goes down to z 176.
+3. **Steel straps, 8 mm (7 at the back left), instead of the aluminium tabs,** down outside the rails to z 176, one M5 below z 206 and one above. The rails get as wide as the straps there. With that, 3 mm to the skin's inside at the back left, 3.9 at the front left, 5 at the back right. Not calculated: how the strap's end passes its bending on into the 3.2 mm rail, the screws themselves, the front plate's own strength. The front right post already goes down to z 176.
 4. **Side rails with ribs:** milled `6061-T6`, 3.2 mm, ribs 10 mm high and 5.4 wide on both upright edges, outward, lower below z 110 (4.5 mm at the deck's back edge). Rail and ribs end at x 42.5 where straps or the front right post stand (lymb: they overlapped by 1 mm). For the rail alone, `rail_openings.mjs`: factor 2.3 in the worst fall, 0.6 without ribs.
 
-**Until this is drawn and checked, no arm load above 10 N.m** (lymb's proposal, audit decides).
+**Until audit has said yes: no raised arm at all on the narrow frame, arms tied down or left off** (coordinator, 23 December, in `DECISIONS.md`).
 
 ### Air round the pack, wires and sheet (audit, hart, kore, 23 December)
 Box check, nominal. **The first three rows of the table are accepted and in `places.ts` since 23 December, the wires aren't yet.** The rules count until the gas test.
