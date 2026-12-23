@@ -1709,13 +1709,13 @@ hart's board between the cameras and its small sensor board are out of the head.
   6. Motors let go when pushed faster than 90 degrees a second. Motors off before the computer shuts down. Never the motor's own emergency stop.
   7. **First runs:** motors alone on a bench supply, computer powered separately, line recorded with a fast meter during normal stops, pushing by hand and a wrong far target. Only if it stays below 20 V in all of them do motors and computer share the desk line. Also measure that the computer never takes less than 5 W when idle, the sums count on it.
   - **Remaining risk: if the limits fail, the computer, the USB-C board and perhaps the charger can be damaged.**
-- **Robot, 12 V:** about 37 W with losses (computer 25), so about 3.1 A, jack 3.5 at most. Small ones estimated. Over 3 A measured: computer to 15 W. Mill-Max 0853 for the computer line and ground, not 0906. Shared ground with the motors up to about 6 A, spare contacts to be checked.
+- **Robot, 12 V (nerv, 23 December):** converter in the chest. About 36 W at the jack, estimated (module 25, the rest guesses): 3.0 A at 12 V, 3.3 with tolerances and wire drop. The kit takes 9 to 20 V and its jack 3.5 A at most (nerv, from NVIDIA SP-11324-001 v1.3). So the 25 W cap stays and nothing more goes on the kit's USB. Over 2.8 A lasting, measured at the jack: tell nerv, who then raises the voltage to 13.2. Contacts and ground: see `../../neck/README.md`.
 - **Open:** posts, holders for the plugs, cables, CAN adapter (which one?), microphones. Shell strength: see `../../frame/README.md`. Only 1.1 left under the seam's groove where the wall is 2. Assumed tolerance 0.5 for the shell and 0.3 for the mounts, a guess.
 - **Heat, by hand, air through the head guessed at 1.2 l/s, room 35 C:** 25 W module, 30 W in all: air 21 warmer, chip near 80 C (limit 99). NX at 40 W: over the limit. So 25 W is the cap until measured.
 - **Desk plug:** the SparkFun DEV-15801 is out, replaced by the PPSTrigger above.
 - **Tests before motors or computer are connected:**
   1. Desk part with three chargers: no PPS, PPS that stops at 11 or 16 V, PPS to 21 V. Output has to be off or below 20 V each time, also when plugged in again.
-  2. Round plug at 3.5 A for an hour in a closed box, with its sleeve on. Temperature at the plug and the socket.
+  2. Round plug at 3.5 A for an hour in a closed box, with its sleeve on. Temperature at the plug and the socket. Then the current at the jack at 12 V with everything running at full load.
   3. The first runs in rule 7 above.
   4. The four saved limits after power off and on, and a run that shows the motor really keeps speed and torque.
 - **First print, check:** the groove at the seam, 1.6 of wall under it at its thinnest.
