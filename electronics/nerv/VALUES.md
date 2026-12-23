@@ -383,7 +383,9 @@ Estimates by nerv, `C1` left out, 58.1 V. multisim has to confirm them.
   - 5a finds that before every arming, the full-gate check after every switch-off. **In between, no stop opens the breaker.**
   - **Second PNP at each pad, drawn 2026-12-23** (audit): own base pair, own collector resistor. nerv's idea of firing the strikes at every stop is withdrawn: a strike only pulls the pad to ground, and with the source below ground the gate is on again. *Not simulated as drawn.* Hot leakage of the PNPs on `U2`'s gate supply doubles.
 - **Fast trip and latch, multisim 2026-12-23** (rose `5f72dfc9`, predicted): **after a real short the stop latch might never have set.** The strike ends after 2.4 to 3.3 us, and a weak `BSS123W` can't empty `C185` (470 nF) in that time. multisim's assumption is realistic: Diodes' sheet allows 2.0 V threshold and 80 mS. The start test hides it, its strike lasts 60 us.
-  - **Changed: the transistor holds itself on for about 0.3 ms** (`D216`/`D226`, 100 pF, 2.2 MOhm, 4.7k instead of 47k). By hand about 12 V at its gate after 2.4 us, then `C185` is empty within some us. `C185` stays, so the stop cable's protection against static doesn't change.
+  - **Changed as audit asked: the trip acts behind the slow parts.** 2.2k between `U51` and latch 2's clear input (`L2_CLR`), copy 2 and copy 1's own second transistor (`Q92`) pull there. Copy 1 pulls `STOP_CLR` directly, where `C11` sits behind 470 ohm. Gate resistor 10k instead of 47k: under 1 us with the weakest `BSS123W`, by hand. `C185` stays 470n. (An earlier fix with a self-holding gate is out.)
+    - A shorted trip transistor is a stop. An open one shows at the start test, except that copy 1's two hide behind each other only if both latches aren't read separately: **firmware reads both latches.**
+    - The clock of the fast gate bits waits 2 to 3 us longer (`C1038`), because `STOP_KILL` now falls after about 1 us.
   - **Shunt inductance and false trips:** Vishay gives 0.5 to 5 nH for the series. Fastest rise at the breaker with a short at one limb, coil and four capacitors per feed: about 10 A/us (scratch copy of multisim's port model). The trip then sees 43 A at 2 nH and 59 at 5 nH, **with 64 A flowing before about 107 and 123, the lowest trip is 131.** So no false trip by these numbers, but at 5 nH only 8 A of room. Measure the shunt's inductance before the first powered run.
 - **multisim must also show for A:** the choke's real saturation curve at 225 A; ringing against the bus capacitors at plug-in, at a load step and with motors that draw constant power; the ripple case with tolerances and temperature, or a lowest trip of about 150 A; the latch at power-up and with a fading supply (hart's fast trip lost its supply before its latch had set, and closed onto the short again); the freewheel diode open and shorted.
 - **Choke:** Vishay IHLP6767GZER1R0M01 (sheet 34000), second source Bourns SRP1770TA-1R0M with practically the same pads. Read off the makers' graphs, which end at 75-80 A; the rest is extrapolated:
@@ -607,8 +609,8 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
 
     - **Why not only the filter:** `CS-` and the `ISCP` tap have to be equally slow. 2.2 % apart (0.1 % resistors, 1 % capacitors) and 0.33 us gave up to 79 mV at the neighbour with two capacitors per feed, 44 with four. A limb trips from 75 mV. So a short at one leg could have switched off the others. **44 mV is not proven to be enough:** the chip's own reaction time to such a short bump isn't in the sheet.
     - **What the filter costs:** the trip comes about 0.33 us later. Highest peak with 0.6 uH: limb 204 A (320 allowed by the 80 % rule), ports 5 and 6 153 A, **port 7 166 A (175 allowed), the tightest.** `SRC` -17 V.
-    - **Short right on the motor bus** (5 nH): the sense pins stay above about -0.75 V with the Schottkys (about 0.17 A each, by a simple diode model), but fall at **about 60 V/us, right at the limit, no margin.** So port chips still count as damaged after a bus short until each has shown it switches off and trips (audit).
-    - **`CS+` to `CS-` over 0.3 V:** covered by TI's 100 mA for 1 ms as long as 100 ohm stay in `CS+` (audit): at most 45 mA at 4.5 V. The two 3.3 nF sit behind the 100 ohm and add some mA, by hand.
+    - **Short right on the motor bus** (5 nH): with the clamps first drawn (Schottky to ground) the sense pins stayed above about -0.75 V, by a simple diode model. Not run again with today's clamps. They fall at **about 60 V/us, right at the limit, no margin.** So port chips still count as damaged after a bus short until each has shown it switches off and trips (audit).
+    - **`CS+` to `CS-` over 0.3 V:** covered by TI's 100 mA for 1 ms as long as 100 ohm stay in `CS+` (audit): at most 45 mA at 4.5 V. The filter capacitors sit behind the 100 ohm and add some mA, by hand.
     - **Set-points with 100 ohm in `CS-`** (160 to 200 uA, looks like 16 to 20 mV of shunt voltage):
 
       | Port | instant trip | slow trip | `RISCP` / `RIWRN` |
@@ -618,9 +620,32 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
       | 6 | 7.0 A (6.0-8.1) | 4.8 A | 11.8k / 8.66k |
       | 7 | 15 A (12.8-17.3) | 7.5 A | 10.2k / 12.7k |
 
-      rose's worst peak of 35 A leaves only 2.3 A at the limbs. The Schottkys' hot leakage takes more: 10 uA are 0.5 A.
+      rose's worst peak of 35 A leaves only 2.3 A at the limbs. The clamps' hot leakage takes more: 10 uA are 0.5 A, see below.
     - **Current reading:** new zero of 9 A at the limbs, 0.7 at 5. `RIMON` at 1-4 3.92k instead of 4.99k so the range still fits: **70.6 mV/A plus 0.65 V.** Port 5 0.45 V/A plus 0.33 V. Firmware has to take the zero off.
-    - **One Schottky or 3.3 nF at a sense pin shorted:** 58 V across a 100 ohm in 0402. The port trips or stays off, the resistor burns open. *Question for audit: is that fine as it is?*
+    - **A shorted part at a sense pin** (audit: not accepted as first drawn). What one 58 V short to ground would have done, by the sheet's block diagram, not tested:
+
+      | Node at ground | What happens | Port surely off? |
+      |---|---|---|
+      | `CS-` | looks like a huge current, so it trips, and stays so once the 100 ohm has burned open. Up to 0.6 A through the pins, over TI's 0.1 A | likely, but not if the chip dies first |
+      | `CS+` | measured current reads zero, the slow trip is gone, 0.6 A through the pins | **no** |
+      | `ISCP` tap | the instant trip is gone, nothing shows it | **no** |
+
+      **So it's drawn differently now: no single shorted part puts 58 V across a 100 ohm.** Two 6.8 nF in series per filter. Clamp diode into 1 uF that stands at 3.3 V through 1 MOhm, not into ground: a shorted diode then costs 5.5 mV, 2.8 A at a limb. *Stays hidden:* one 6.8 nF shorted makes that filter twice as slow, one clamp diode open.
+    - **Hot leakage: BAT46WJ is out.** About 33 uA at 85 C (scaled from Diodes' BAT46W, Nexperia's own hot figure is missing), 1.7 A at a limb, of 2.3 A in all. **Now BAV21WS:** at most 15 uA at 100 C and full voltage (sheets quoted in distributors' copies), so at most 0.75 A if only `CS-` leaks. The higher forward voltage doesn't matter with 3.3 V behind it: the pin stays at about +1.5 V, by hand.
+      - Same at `U2`: its Schottky at `ISCP` (`D97`) would have moved the backup trip by about 400 A when warm. Removed. `D95`, `D96` are BAV21WS now.
+    - **PORT SWITCHES ON INTO A SHORT: DOES NOT PASS** (audit's question; TI SLPS414B fig. 10 and SLPS549B fig. 5-10, read by eye at 58 V, half of it at 85 C; by hand):
+
+      | Port | trip | time until then, 100k | as heat like | sheet allows, hot | |
+      |---|---|---|---|---|---|
+      | 1-4, CSD19532Q5B | 45 A | 0.21 ms, 0.19 J | 45 A for 70 us | about 7 A | **far over** |
+      | 1-4 with the old 10k | 45 A | 21 us | 45 A for 9 us | about 24 A | over as well |
+      | 7, CSD19537Q3 | 15 A | about 0.13 ms | 15 A for 45 us | about 10 A | over |
+      | 6, CSD19537Q3 | 7 A | about 0.1 ms | 7 A for 30 us | about 13 A | passes |
+
+      - **10k isn't the way back:** then the brake board's capacitors trip the port, and the port's own capacitors heat it too long.
+      - The port test before each switch-on finds a short that's already there. It doesn't cover one that appears within those 15 ms.
+      - **Way out, already decided in principle by the coordinator:** a hot-swap type as `FET A`, the only one that takes this heat. **Requirement: 58 V, 45 A for 70 us at 85 C at ports 1 to 4, 15 A for 45 us at port 7.** Type open. No motor before that.
+      - **Gap to the brake bus:** 8 A at 9 V falling to 0 within 3 ms. Sheet for 10 ms at 9 V about 11 A hot, so it passes by hand. At 14 V about 7 A allowed: doesn't pass, the 9 V limit is needed.
     - **Room:** 21 more 1210, 35 diodes, 21 small capacitors and the coils, about 6 to 7 cm2 over both sides without the coils, rough estimate. A new trial placement comes after multisim.
   - **`U2` has the same speed problem, but only once the breaker opens** (scratch copy of multisim's breaker model, predicted). `VIN` with 2 uF left in `C1`: 69 V/us from 0 A, **102 with 64 A flowing.** It never went below +10 V. With 4 uF left 54, with 6 uF 34. *Proposed, not drawn, the breaker is with multisim:* two more 10 uF at `C1`. It also takes 2 to 4 V off, but lifts the peak in a short from 204 to 240 A, so multisim has to run it. A filter would need about 0.7 us and 100 ohm in `CS-`, and at 1 mohm that shifts the slow trip by 18 A.
   - **Ports switching onto the brake bus** (question from brake and audit). It stands about 6 V below the pack, and nerv neither measured nor limited that. **As drawn until now the first limb port would trip:** 10k and 22 nF raise the output by about 34 V/ms, 1,880 uF then draw about 65 A (up to 78 with +20 %), the trip is at 45. **Now 100k: 3.4 V/ms, about 6.4 to 7.8 A whatever the gap,** for about 2 ms at 6 V, 4 ms at 14. *By hand; the transistor's safe area for it isn't checked.*

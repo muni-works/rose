@@ -120,9 +120,10 @@
 [cfp "C183" "100n 100V X7R (VS filter)" C0603 "HS_VS" "GND"]
 ;; A dead short pulls VIN to -4..-13 V for up to 4 us (multisim 2026-12-22); these pins allow -1 V. PROPOSED, clamps not simulated.
 [r "R257" "10 (CS- clamp current; shifts the trip by about 2 A)" "HS_SNSN" "HS_CSM"]
-[part "D95" "Device:D_Schottky" "BAT46WJ 100V (CS- not below GND)" SOD323 #["1" "HS_CSM" "2" "GND"]]
-[part "D96" "Device:D_Schottky" "BAT46WJ 100V (CS+ not below GND)" SOD323 #["1" "HS_CSP" "2" "GND"]]
-[part "D97" "Device:D_Schottky" "BAT46WJ 100V (ISCP not below GND)" SOD323 #["1" "HS_ISCP" "2" "GND"]]
+[part "D95" "Device:D" "BAV21WS (CS- not far below GND)" SOD323 #["1" "HS_CSM" "2" "GND"]]
+[part "D96" "Device:D" "BAV21WS (CS+ not far below GND)" SOD323 #["1" "HS_CSP" "2" "GND"]]
+;; D97 (Schottky at ISCP) is GONE: 33 uA of hot leakage through 12.4k would have moved the backup trip by 400 A. VIN stays above +10 V in every run since the choke (multisim's model),
+;; so nothing here has to be held above ground any more. D95 and D96 stay as silicon, just in case.
 ;; Every pin that joins a 48 V chip to logic has its own resistor or 100 V diode (audit 2026-12-22): a dead chip can short it to the pack.
 [rhv "R250" "47k (keeps a dead U2 off the logic; 53 mW at 50 V)" "HS_INP" "HS_INPC"]
 [rhv "R251" "47k (keeps a dead U2 off the logic; 53 mW at 50 V)" "HS_INP_G" "HS_INP_GC"]
@@ -229,7 +230,7 @@
 ;; ---- fast gate bits: was each pad empty BEFORE the latch opened U2? (start test of the strikes, audit 2026-12-23) ----
 ;; By hand, NOT SIMULATED. Two capacitors in series from each pad, so no DC load on U2's gate supply. A strike drops the pad by about 12.7 V: 11 pF against 100 pF and stray, 0.8 to 1.3 V
 ;; at GSn_N, fading by about 9 % in 12 us through 1 M. The threshold sits 0.40 V below the bias. Works only while HS_SRC stands still: ports off, bus charged.
-;; Clock: STOP_KILL falling, squared up and turned round by U98. Strike to pad empty 0.3 us, to STOP_KILL about 8, to HS_G through U2 about 17.
+;; Clock: STOP_KILL falling, squared up and turned round by U98. Strike to pad empty 0.3 us, to STOP_KILL about 1, to the clock about 3 to 4, to HS_G through U2 about 8 or more.
 ;;   NOT HS_G as clock: a strike pulls HS_G down with the pads through D170 and D180.
 ;; Cleared by HS_INP low, so every closing starts at 0. Firmware reads 0 0 before the test and 1 1 after it, else no arming. An old "good" can't stay.
 ;; NOT SEEN: only one of a strike's two branches open. The other branch then pulls the shared line, and the PNP empties the pad just as fast; the PNP has its own test.
@@ -256,6 +257,8 @@
 [part "U98" "74xGxx:74LVC1G14" "SN74LVC1G14DCKR (STOP_KILL falling = clock)" "Package_TO_SOT_SMD:SOT-353_SC-70-5" #["2" "GS_K" "4" "GS_CK" "5" "+3V3" "3" "GND"]]
 [c "C1037" "100n 16V (U98)" "+3V3" "GND"]
 [r "R1037" "47k (a dead U98 can't hold STOP_KILL up)" "STOP_KILL" "GS_K"]
+;; The latch is faster now, so the clock waits: about 2 to 3 us, by hand. It has to come after both pads are empty (0.3 us) and before U2 opens (7 us or more).
+[c "C1038" "47p 50V C0G (clock 2 to 3 us after STOP_KILL)" "GS_K" "GND"]
 [part "Q2" "Transistor_FET:IPT015N10N5" "IPT015N10N5 100V 1.5mR" TOLL
   #["1" "Q2_G" "2" "HS_SRC" "3" "VIN_S"]]
 [part "Q3" "Transistor_FET:IPT015N10N5" "IPT015N10N5 100V 1.5mR (parallel)" TOLL
@@ -319,13 +322,9 @@
     [part [str "R" [+ b 12]] "Device:R" "20 1206 pulse-proof (strike, Q3)" R1206 #["1" "Q3_G" "2" [nn "D3"]]]
     [part [str "D" [+ d 4]] "Device:D" "ES1D 200V fast (strike, Q3)" "Diode_SMD:D_SMA" #["1" [nn "D"] "2" [nn "D3"]]]
     ;; stops the latch: a transistor, not diodes in a row (0.9 V is the latch's limit)
-    ;; In a real short the strike lasts only 2.4 to 3.3 us (the current is gone, the comparator lets go), too short for a weak BSS123W to empty C185: the latch would not have set
-    ;; (multisim 5f72dfc9). So the strike charges this gate through a diode and it stays on for some 0.3 ms by itself. By hand, NOT SIMULATED. C185 stays as it is.
-    ;; Diode shorted: the hold is gone and the start test doesn't see it, because its strike lasts 60 us.
-    [rhv [str "R" [+ b 13]] "4.7k (strike to latch transistor)" [nn "SG"] [nn "LD"]]
-    [part [str "D" [+ d 6]] "Device:D" "BAV21WS (keeps the latch transistor on)" SOD323 #["1" [nn "LG"] "2" [nn "LD"]]]
-    [c [str "C" [+ b 6]] "100p 50V C0G (keeps the latch transistor on)" [nn "LG"] "GND"]
-    [r [str "R" [+ 1060 n]] "2.2M (latch transistor off)" [nn "LG"] "GND"]
+    ;; In a real short the strike lasts only 2.4 to 3.3 us (multisim 5f72dfc9). So it acts BEHIND the slow parts: copy 2 and Q92 on L2_CLR after the buffer U51, copy 1 straight on STOP_CLR, where C11
+    ;; sits behind 470 ohm. Nothing to empty. 10k: under 1 us with 60 pF and 2.0 V of threshold, by hand. Drain shorted to gate: at most 5.4 V on L2_CLR during a strike (U48 takes 6.5).
+    [rhv [str "R" [+ b 13]] "10k (strike to latch transistor)" [nn "SG"] [nn "LG"]]
     [part [str "Q" [+ q 1]] "Transistor_FET:2N7002" "BSS123W 100V (fast trip stops the latch)" "Package_TO_SOT_SMD:SOT-323_SC-70" #["1" [nn "LG"] "2" "GND" "3" stop]]
     ;; test
     [r [str "R" [+ b 14]] "499 (test)" [nn "TA"] [nn "TK"]]
@@ -338,8 +337,11 @@
     [r [str "R" [+ b 17]] "47k (test line)" [nn "TC"] [nn "TG"]]
     [r [str "R" [+ b 18]] "220k (no test by default)" [nn "TG"] "GND"]]]]
 ;; Copy 1 stops both latches, copy 2 only latch 2, directly.
-[ftrip 1 "VIN" "HS_SNSP" "HS_SNSN" "STOP_BOTH"]
-[ftrip 2 "VIN_M" "FT2_SP" "FT2_SN" "STOP2_CLR"]
+[ftrip 1 "VIN" "HS_SNSP" "HS_SNSN" "STOP_CLR"]
+[ftrip 2 "VIN_M" "FT2_SP" "FT2_SN" "L2_CLR"]
+;; Copy 1's own way to latch 2. Its gate resistor and transistor share nothing with copy 2.
+[rhv "R1063" "10k (strike 1 to latch 2)" "FT1_SG" "FT1_LG2"]
+[part "Q92" "Transistor_FET:2N7002" "BSS123W 100V (fast trip 1 stops latch 2)" "Package_TO_SOT_SMD:SOT-323_SC-70" #["1" "FT1_LG2" "2" "GND" "3" "L2_CLR"]]
 
 ;; ---- two holds: more than about 8 V across the breaker keeps the gates off. No supply, no firmware ----
 ;; They also refuse to close onto an empty or shorted bus: the bus has to stand above about 85 % of the pack first (precharge).
@@ -442,7 +444,11 @@
 ;; SCHOTTKY beside the clamp: without it the SMBJ58A takes 200 to 300 A forward (sheet 100). Type and its pulse rating OPEN until multisim has its current.
 ;; SENSE PINS: 60 V/us, not below -1 V. Two measures, because a filter alone doesn't do it:
 ;;  - 4 x 2.2u at the feed instead of 1. The jump at CS- is the FET's current going into that capacitor: about 133 V/us with one, about 30 with four (model). All four right between shunt and ground.
-;;  - 100 ohm and 3.3n at CS+ (R?00 is that resistor), CS- and the tap for ISCP, 0.33 us each, Schottky to ground behind each 100 ohm.
+;;  - 100 ohm and 3.4n at CS+ (R?00 is that resistor), CS- and the tap for ISCP, 0.34 us each, and a clamp behind each 100 ohm.
+;;    No single shorted part may put 58 V across a 100 ohm (audit: a grounded CS+ can kill the chip with the port on; a grounded ISCP tap silently ends the instant trip). So:
+;;     - two 6.8n in series instead of one 3.3n. One shorted: that filter is twice as slow, not noticed.
+;;     - the clamp goes to a 1u that stands at 3.3 V through 1M, not to ground. Diode shorted: 55 uA, the pin reads 5.5 mV wrong (2.8 A at a limb). 1u shorted: a plain diode to ground.
+;;    BAV21WS, not BAT46WJ: the Schottky may leak some 33 uA at 85 C, 1.7 A at a limb. With 3.3 V behind it the silicon diode holds the pin at about +1.5 V, by hand.
 ;;    ISCP itself gets no clamp: 1 uA of leakage there is 3 A at the limbs. Its clamp sits on _ISN, and 10n across RISCP make the pin follow _ISN at once, pin capacitance included.
 ;;    R 0.1 %, C 1 %: the three have to stay equally slow. 2.2 % apart gives up to about 45 mV at a healthy port while its neighbour is shorted; the limbs trip at 75 mV or more. NOT SHOWN to be enough.
 ;;    A short right on the bus: about 60 V/us, so AT the limit, no margin. Port chips still count as damaged after one (audit).
@@ -458,12 +464,21 @@
     [r [str "R" [+ 100 k]] "100 0.1% (RSET, CS+ filter; never less, audit)" [str p "_SNP"] [str p "_CSP"]]
     [r [str "R" [+ 1130 n]] "100 0.1% (CS- filter)" [str p "_SNN"] [str p "_CSN"]]
     [r [str "R" [+ 1140 n]] "100 0.1% (ISCP filter)" [str p "_SNP"] [str p "_ISN"]]
-    [cfp [str "C" [+ 1130 n]] "3.3n 100V C0G 1% (CS+ filter)" C0603 [str p "_CSP"] "GND"]
-    [cfp [str "C" [+ 1140 n]] "3.3n 100V C0G 1% (CS- filter)" C0603 [str p "_CSN"] "GND"]
-    [cfp [str "C" [+ 1150 n]] "3.3n 100V C0G 1% (ISCP filter)" C0603 [str p "_ISN"] "GND"]
-    [part [str "D" [+ 1100 n]] "Device:D_Schottky" "BAT46WJ 100V (CS+ not below GND)" SOD323 #["1" [str p "_CSP"] "2" "GND"]]
-    [part [str "D" [+ 1110 n]] "Device:D_Schottky" "BAT46WJ 100V (CS- not below GND)" SOD323 #["1" [str p "_CSN"] "2" "GND"]]
-    [part [str "D" [+ 1120 n]] "Device:D_Schottky" "BAT46WJ 100V (ISCP tap not below GND)" SOD323 #["1" [str p "_ISN"] "2" "GND"]]
+    [cfp [str "C" [+ 1130 n]] "6.8n 100V C0G 1% (CS+ filter, 1 of 2 in series)" C0603 [str p "_CSP"] [str p "_CSPM"]]
+    [cfp [str "C" [+ 1170 n]] "6.8n 100V C0G 1% (CS+ filter, 2 of 2 in series)" C0603 [str p "_CSPM"] "GND"]
+    [cfp [str "C" [+ 1140 n]] "6.8n 100V C0G 1% (CS- filter, 1 of 2 in series)" C0603 [str p "_CSN"] [str p "_CSNM"]]
+    [cfp [str "C" [+ 1180 n]] "6.8n 100V C0G 1% (CS- filter, 2 of 2 in series)" C0603 [str p "_CSNM"] "GND"]
+    [cfp [str "C" [+ 1150 n]] "6.8n 100V C0G 1% (ISCP filter, 1 of 2 in series)" C0603 [str p "_ISN"] [str p "_ISNM"]]
+    [cfp [str "C" [+ 1190 n]] "6.8n 100V C0G 1% (ISCP filter, 2 of 2 in series)" C0603 [str p "_ISNM"] "GND"]
+    [part [str "D" [+ 1100 n]] "Device:D" "BAV21WS (CS+ not below GND)" SOD323 #["1" [str p "_CSP"] "2" [str p "_CCP"]]]
+    [cfp [str "C" [+ 1200 n]] "1u 100V X7R (CS+ clamp)" C0805 [str p "_CCP"] "GND"]
+    [rhv [str "R" [+ 1180 n]] "1M (CS+ clamp stands at 3.3 V)" "+3V3" [str p "_CCP"]]
+    [part [str "D" [+ 1110 n]] "Device:D" "BAV21WS (CS- not below GND)" SOD323 #["1" [str p "_CSN"] "2" [str p "_CCN"]]]
+    [cfp [str "C" [+ 1210 n]] "1u 100V X7R (CS- clamp)" C0805 [str p "_CCN"] "GND"]
+    [rhv [str "R" [+ 1190 n]] "1M (CS- clamp stands at 3.3 V)" "+3V3" [str p "_CCN"]]
+    [part [str "D" [+ 1120 n]] "Device:D" "BAV21WS (ISCP tap not below GND)" SOD323 #["1" [str p "_ISN"] "2" [str p "_CCI"]]]
+    [cfp [str "C" [+ 1220 n]] "1u 100V X7R (ISCP tap clamp)" C0805 [str p "_CCI"] "GND"]
+    [rhv [str "R" [+ 1200 n]] "1M (ISCP tap clamp stands at 3.3 V)" "+3V3" [str p "_CCI"]]
     [r [str "R" [+ 101 k]] riscp [str p "_ISN"] [str p "_ISCP"]]
     [c [str "C" [+ 1160 n]] "10n 50V X7R (ISCP follows its tap)" [str p "_ISN"] [str p "_ISCP"]]
     [r [str "R" [+ 102 k]] riwrn [str p "_IWRN"] "GND"]
@@ -906,7 +921,7 @@
 [part "D105" "Device:D_Zener" "BZT52C5V1S (U51 input, if 48 V touches the stop cable; its short stops)" SOD323 #["1" "STOP2_CLR" "2" "GND"]]
 [c "C185" "470n 16V (contact 2 alone stops in about 5-8 ms)" "STOP2_CLR" "GND"]
 [part "U48" "74xGxx:74AUP1G74" "SN74LVC1G74DCUR (second STOP latch)" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
-  #["1" "STOP_ARM2" "2" "ARM2_D" "7" "+3V3L" "6" "STOP2_CLRB" "5" "ARM2_Q" "3" "ARM2_QN" "8" "+3V3L" "4" "GND"]]
+  #["1" "STOP_ARM2" "2" "ARM2_D" "7" "+3V3L" "6" "L2_CLR" "5" "ARM2_Q" "3" "ARM2_QN" "8" "+3V3L" "4" "GND"]]
 ;; D comes from +3V3, not +3V3L: if only +3V3 dies, BTN_F falls and U55 makes an arm edge. With D low that edge stops instead of arming (audit).
 [rhv "R311" "22k (latch 2 arms only with +3V3; U48 leaks up to 5 uA)" "+3V3" "ARM2_D"]
 [r "R312" "412k 1% (+3V3 too low, top)" "ARM2_D" "WCH_LO"]
@@ -940,7 +955,9 @@
 [part "TP3" "Connector:TestPoint" "WATCH 3V3" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "WCH_T3"]]
 [r "R335" "100k (watch test)" "WCH_HI5" "WCH_T5"]
 [part "TP4" "Connector:TestPoint" "WATCH 5V" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "WCH_T5"]]
-[r "R199" "100k (open joint at U51 = stop)" "STOP2_CLRB" "GND"]
+[r "R199" "100k (open joint at U51 or R1064 = stop)" "L2_CLR" "GND"]
+;; The fast trip pulls L2_CLR down against U51 through this. Open = stop. Shorted: the trip has to beat U51's output, not noticed.
+[r "R1064" "2.2k (fast trip acts behind the buffer)" "STOP2_CLRB" "L2_CLR"]
 ;; J7, the backup timer and a sagging +3V3 stop BOTH latches, so a dead U4 doesn't disable them. Either half shorted still stops.
 [part "D88" "Device:D_Schottky" "BAT46WJ 100V (a dead chip's pack voltage stops here)" SOD323 #["1" "STOP_BOTH" "2" "STOP_CLR"]]
 [part "D93" "Device:D_Schottky" "BAT46WJ 100V (a dead chip's pack voltage stops here)" SOD323 #["1" "STOP_BOTH" "2" "STOP2_CLR"]]
@@ -1694,7 +1711,6 @@
   #["R257" "U2 pins stay within -1 V in a hard short"]
   #["D95" "same"]
   #["D96" "same"]
-  #["D97" "same"]
   #["C209" "stop contact readings: keeps a clamp peak off PE11"]
   #["C210" "same, PE9"]
   #["C203" "frame to ground for static, 11 nF"]
@@ -2390,7 +2406,6 @@
 [EcadPlaceBack "R257" 35.40 8.20 0.0]
 [EcadPlace "D95" 44.20 5.40 0.0]
 [EcadPlace "D96" 38.20 3.60 270.0]
-[EcadPlaceBack "D97" 34.60 5.40 180.0]
 [EcadPlaceBack "D103" 77.40 55.40 90.0]
 [EcadPlaceBack "Q54" 19.40 10.00 270.0]
 [EcadPlace "Q55" 71.40 56.60 180.0]

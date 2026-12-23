@@ -4116,15 +4116,435 @@
    "low": -27,
    "why": "PNP collector, 10 ohm from HS_SRC; up to the gate voltage while it empties the gate"
   },
-  "FT1_LD": {
+  "P1_CSPM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P1_CSNM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P1_ISNM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P1_CCP": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P1_CCN": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P1_CCI": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P2_CSPM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P2_CSNM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P2_ISNM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P2_CCP": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P2_CCN": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P2_CCI": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P3_CSPM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P3_CSNM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P3_ISNM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P3_CCP": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P3_CCN": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P3_CCI": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P4_CSPM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P4_CSNM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P4_ISNM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P4_CCP": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P4_CCN": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P4_CCI": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P5_CSPM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P5_CSNM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P5_ISNM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P5_CCP": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P5_CCN": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P5_CCI": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P6_CSPM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P6_CSNM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P6_ISNM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P6_CCP": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P6_CCN": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P6_CCI": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P7_CSPM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P7_CSNM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P7_ISNM": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "port rail: same as VBUS48, and a limb can push back through a switched-off port"
+  },
+  "P7_CCP": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P7_CCN": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "P7_CCI": {
+   "high": 20,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "3.3 V through 1M; the diode shorted puts the pin's voltage here"
+  },
+  "FT1_LG2": {
    "high": 0.1,
    "fault": 16,
    "why": "held by its 15 V Zener while the PNP conducts"
   },
-  "FT2_LD": {
-   "high": 0.1,
-   "fault": 16,
-   "why": "held by its 15 V Zener while the PNP conducts"
+  "L2_CLR": {
+   "high": 3.4,
+   "fault": 5.4,
+   "why": "latch 2 logic on +3V3L"
   }
  },
  "between": [

@@ -21,6 +21,8 @@
 
 **Start small:** 12 V first, then 24, 36, 50.4 V. Stop at the first value over a limit, or when the next step would by the trend so far go over one.
 
-**The same setup, one more run:** 1,880 uF on the brake bus, 6 V and then 14 V below the pack, first limb port on. Pass: no trip, at most 10 A.
+**Port switched on into an existing short** (audit): port test bypassed on purpose, short closed first, then the port's enable. **Only after a transistor has been chosen that passes on paper,** today's doesn't. Start at 12 V, one try per minute, case temperature noted. Pass: port trips, stays off, transistor still blocks and its on-resistance is unchanged within 5 %.
+
+**The same setup, one more run:** 1,880 uF on the brake bus, 6 V and then 9 V below the pack, first limb port on. Pass: no trip, at most 10 A.
 
 **Not part of it:** a short on the motor bus itself. It can damage every port chip, so it comes last, on a board that's written off.
