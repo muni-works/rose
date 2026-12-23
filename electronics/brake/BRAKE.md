@@ -246,7 +246,7 @@ Both channels good, three falls 0.8 s apart and another after 10 s: 86, 99, 111 
   - **Their vents sit at the outer ends** (leads meet in the middle). At least 3 mm free there (from memory, to be read in Rubycon's sheet).
   - **Wires to the board as a tight pair or flat strip, at most 40 mm on the left. Right side up to 55 mm,** because they have to go up and over the edge of hart's shield: about 31 nH for a tight pair plus the capacitor's own, just under the 60 nH. To be measured on the first one built. hart has to agree to the way past the shield.
   - Clamped to the rail on an insulating, soft pad, never metal on the sleeve: the sleeve doesn't count as insulation. On the right the skin is 4 mm away: ribs there too, so nobody can press it onto the capacitors.
-  - **Resistor wires:** 7 mm in front of the left pair are enough if the four stand on top of each other (about 4 mm deep, 16 high) and are fixed, so 3 mm stay to the vent. rose has them at x 39 to 43, z 206.5 to 223, over the left rail and **right against post and tab, which are frame metal.** So: each wire at most 3.9 mm thick **including its second insulation** (four then make 15.6 of the 16.5 mm), no sharp edge or screw where they touch, clamped so they can't rub. A 3.9 mm wire with a sleeve on top wouldn't fit. Wire not chosen yet.
+  - **Resistor wires:** 7 mm in front of the left pair are enough if the four stand on top of each other (about 4 mm deep, 16 high) and are fixed, so 3 mm stay to the vent. rose has them at x 39 to 43, z 206.5 to 223, over the left rail and **right against post and tab, which are frame metal.** So: each wire at most 3.9 mm thick **including its second insulation** (four then make 15.6 of the 16.5 mm), no sharp edge or screw where they touch, clamped so they can't rub. A 3.9 mm wire with a sleeve on top wouldn't fit. In rose's `NARROW.md` since `fa61c58a`, with an M4 head 1.2 mm beside them (nominal). They can't move off the metal: both vents need their 3 mm. **At 3.9 mm only 0.1 mm of depth is left, so look for at most 3.6 mm** and leave the rest to the clamp's tolerance. Wire not chosen yet.
   - **kore's 5 V and blower cables 2 mm beside the left pair:** fine if tied down, without a plug there, and the capacitors' wires cross them at a right angle with 3 mm between.
 - Both lead ends face each other in the middle and leave toward the board: 9 mm for the leads of both. To be checked in the drawing.
 - Each has its own pair of wires. One open joint loses one capacitor, and the self-test finds it.
@@ -786,6 +786,16 @@ nerv keeps the full list (`electronics/nerv/STATUS.md`).
 - Minus of U35, U36, U55, U56: straight from the shunt, not from the plane.
 - NTC insulated against the film.
 - RS1, RS2, RS7, RS8: sense tracks straight from each resistor's own small pads. All current of a contact only through its resistor, no copper past it.
+
+## Before the order
+
+**To be decided by Cam before the order** (coordinator, 2026-12-23: nobody asks the makers for now). Word for word from their sheets:
+
+- **L3, L5: Coilcraft 2222SQ-221G** (document 720-1, revised 12/01/21): "This product may not be used in medical or high risk applications without prior Coilcraft approval."
+- **F11, F12, F21, F22: Littelfuse 0466.125NRHF** (466 series, revised 06/21/23): "Littelfuse products are not designed for, and shall not be used for, any purpose (including, without limitation, automotive, military, aerospace, medical, life-saving, life-sustaining or nuclear facility applications, devices intended for surgical implant into the body, or any other application in which the failure or lack of desired operation of the product may result in personal injury, death, or property damage) other than those expressly set forth in applicable Littelfuse product documentation."
+- **RS1, RS2, RS3, RS5, RS7, RS8: Vishay WSK25122L000FEA** (document 30108, 11-Dec-2023, legal page): "Vishay products are not designed for use in life-saving or life-sustaining applications or any application in which the failure of the Vishay product could result in personal injury or death unless specifically qualified in writing by Vishay. Customers using or selling Vishay products not expressly indicated for use in such applications do so at their own risk."
+
+Littelfuse's is the strictest: it names no approval that would allow it. Amass's sheet has no such line. The other makers' sheets haven't been searched for such lines.
 
 ## Open
 
