@@ -3450,7 +3450,7 @@
   "FT1_LG": {
    "high": 0.1,
    "fault": 16,
-   "why": "FT_SG behind 47k"
+   "why": "held by its 15 V Zener while the PNP conducts"
   },
   "FT1_D": {
    "high": 66,
@@ -3618,7 +3618,7 @@
   "FT2_LG": {
    "high": 0.1,
    "fault": 16,
-   "why": "FT_SG behind 47k"
+   "why": "held by its 15 V Zener while the PNP conducts"
   },
   "FT2_D": {
    "high": 66,
@@ -4091,6 +4091,40 @@
    "high": 27,
    "fault": 93.6,
    "why": "middle of a port divider; one shorted gives the port"
+  },
+  "Q2_PB2": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "PNP base, behind 100 ohm from the gate line (between list)"
+  },
+  "Q2_PC2": {
+   "high": 60,
+   "fault": 107,
+   "low": -27,
+   "why": "PNP collector, 10 ohm from HS_SRC; up to the gate voltage while it empties the gate"
+  },
+  "Q3_PB2": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "PNP base, behind 100 ohm from the gate line (between list)"
+  },
+  "Q3_PC2": {
+   "high": 60,
+   "fault": 107,
+   "low": -27,
+   "why": "PNP collector, 10 ohm from HS_SRC; up to the gate voltage while it empties the gate"
+  },
+  "FT1_LD": {
+   "high": 0.1,
+   "fault": 16,
+   "why": "held by its 15 V Zener while the PNP conducts"
+  },
+  "FT2_LD": {
+   "high": 0.1,
+   "fault": 16,
+   "why": "held by its 15 V Zener while the PNP conducts"
   }
  },
  "between": [
@@ -5430,6 +5464,90 @@
    "high": 0,
    "fault": 1,
    "why": "as above"
+  },
+  {
+   "a": "Q2_G",
+   "b": "Q2_PB2",
+   "high": 1.0,
+   "fault": 1.5,
+   "why": "emitter to base, conducting"
+  },
+  {
+   "a": "Q2_PB2",
+   "b": "Q2_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "base above emitter: one diode drop of the pad diode"
+  },
+  {
+   "a": "Q2_G",
+   "b": "Q2_PC2",
+   "high": 13,
+   "fault": 16,
+   "why": "emitter to collector, at most the gate drive (15 V Zener)"
+  },
+  {
+   "a": "Q2_PB2",
+   "b": "Q2_PC2",
+   "high": 13,
+   "fault": 16,
+   "why": "base to collector, as above"
+  },
+  {
+   "a": "Q2_PC2",
+   "b": "HS_SRC",
+   "high": 13,
+   "fault": 16,
+   "why": "10 ohm carries the pulse, at most the gate drive"
+  },
+  {
+   "a": "Q2_GL",
+   "b": "Q2_PB2",
+   "high": 13,
+   "fault": 16,
+   "why": "base resistors"
+  },
+  {
+   "a": "Q3_G",
+   "b": "Q3_PB2",
+   "high": 1.0,
+   "fault": 1.5,
+   "why": "emitter to base, conducting"
+  },
+  {
+   "a": "Q3_PB2",
+   "b": "Q3_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "base above emitter: one diode drop of the pad diode"
+  },
+  {
+   "a": "Q3_G",
+   "b": "Q3_PC2",
+   "high": 13,
+   "fault": 16,
+   "why": "emitter to collector, at most the gate drive (15 V Zener)"
+  },
+  {
+   "a": "Q3_PB2",
+   "b": "Q3_PC2",
+   "high": 13,
+   "fault": 16,
+   "why": "base to collector, as above"
+  },
+  {
+   "a": "Q3_PC2",
+   "b": "HS_SRC",
+   "high": 13,
+   "fault": 16,
+   "why": "10 ohm carries the pulse, at most the gate drive"
+  },
+  {
+   "a": "Q3_GL",
+   "b": "Q3_PB2",
+   "high": 13,
+   "fault": 16,
+   "why": "base resistors"
   }
  ],
  "floats": {

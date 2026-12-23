@@ -170,7 +170,11 @@
 ;; PNP, OPEN 4: ROHM 2SAR552P5 (sheet 20150730 Rev.001): 30 V, 3 A, 6 A for 10 ms, SOT-89 with 1 base, 2 collector, 3 emitter. D170/D180 only feed the pad, so at every switch-off
 ;;   the whole gate charge goes out through it. Two 200 ohm in parallel at the base (one open leaves 200), 10 ohm at the collector: multisim a9193547 with 100 and 10 ohm: HS_SRC -24.1 V,
 ;;   emitter 1.1 A, base 0.08 A. Without them it beats the gate clamp and HS_SRC goes to -48..-60 V. NOT SIGNED: hot leakage to be measured at 125 C and 15 V, at least 5 parts.
-;;   A loose base joint leaves this gate FULL when the breaker opens; the readback has to see that (FIRMWARE.md).
+;;   A loose base joint or a dead PNP leaves this gate FULL at every ordinary stop, and hot in a short the transistor is lost (share 3.1, multisim 95bd54b2): a strike only pulls the pad to
+;;   GROUND, and with HS_SRC below ground the gate is on again. So TWO PNPs per pad (audit 2026-12-23), nothing shared: own base pair, own collector resistor. NOT SIMULATED as a pair.
+;;   LAYOUT: base and emitter of each with their own joint and copper to Qn_GL and to the pad, never through the other one's pads.
+;;   One shorted keeps the breaker off, seen at the start. One dead isn't noticed: 5a only sees both. Measure each by itself before the board's first powered test (FIRMWARE.md).
+;;   Twice the PNPs is twice their hot leakage on U2's gate supply.
 [let gcell [fn [n]
   [let k [* 10 n]]
   [let pad [str "Q" n "_G"]] [let ln [str "Q" n "_GL"]] [let ck [str "Q" n "_GCK"]]
@@ -182,6 +186,10 @@
     [rhv [str "R" [+ 916 k]] "200 (PNP base, 1 of 2 in parallel)" ln pb]
     [rhv [str "R" [+ 917 k]] "200 (PNP base, 2 of 2 in parallel)" ln pb]
     [part [str "R" [+ 918 k]] "Device:R" "10 0805 pulse-proof (PNP collector)" R0805 #["1" pc "2" "HS_SRC"]]
+    [part [str "Q" [+ 88 n]] "Transistor_BJT:BCX53" "2SAR552P5 30V 3A PNP (second one, empties this gate; hot leakage OPEN 4)" "Package_TO_SOT_SMD:SOT-89-3" #["1" [str "Q" n "_PB2"] "2" [str "Q" n "_PC2"] "3" pad]]
+    [rhv [str "R" [+ 1200 k]] "200 (second PNP base, 1 of 2 in parallel)" ln [str "Q" n "_PB2"]]
+    [rhv [str "R" [+ 1201 k]] "200 (second PNP base, 2 of 2 in parallel)" ln [str "Q" n "_PB2"]]
+    [part [str "R" [+ 1202 k]] "Device:R" "10 0805 pulse-proof (second PNP collector)" R0805 #["1" [str "Q" n "_PC2"] "2" "HS_SRC"]]
     [r [str "R" [+ 912 k]] "1M (both traces broken = PNP on)" ln "HS_SRC"]
     [part [str "D" [+ 151 k]] "Device:D_Zener" "BZT52C15 15V (gate to source)" "Diode_SMD:D_SOD-123" #["1" pad "2" "HS_SRC"]]
     ;; pin 1 = cathode at ground
@@ -266,7 +274,7 @@
 ;; Highest filtered current in normal use 107 A, only if no motor pulses below 20 kHz.
 ;; Everything hangs BELOW the pack side of its own shunt, so nothing here comes from +5V or +3V3. FTn_P is that point behind 10 ohm, FTn_N sits 5 V below it.
 ;;  SN falls below SP by 1 mV per amp. 1k and 300 pF: 0.3 us. When IP falls below TH the comparator goes low: PNP on, strike transistor on.
-;;  100 nF in the base ends the strike by itself after 30 to 80 us (by hand), also if the comparator sticks. The latch must have opened U2 by then: about 17 us by hand, 8 for the latch and 9 through HS_EN.
+;;  100 nF in the base ends the strike by itself after 30 to 80 us (by hand), also if the comparator sticks. In a real short it ends after 2.4 to 3.3 us (multisim); until U2 is off the holds keep the gates down.
 ;; Filter to gate falling: at most 0.35 us was simulated; by hand 0.20 to 0.26.
 ;; Test (firmware, one copy at a time, before every arming): FTn_T high pulls the MEASURING input down through D and R, never the threshold. A stuck test line can only trip.
 ;;  2.2k to SP keeps a hot, leaking test transistor off the measuring input. 47k: a dead part can't put the pack on the logic.
@@ -311,7 +319,13 @@
     [part [str "R" [+ b 12]] "Device:R" "20 1206 pulse-proof (strike, Q3)" R1206 #["1" "Q3_G" "2" [nn "D3"]]]
     [part [str "D" [+ d 4]] "Device:D" "ES1D 200V fast (strike, Q3)" "Diode_SMD:D_SMA" #["1" [nn "D"] "2" [nn "D3"]]]
     ;; stops the latch: a transistor, not diodes in a row (0.9 V is the latch's limit)
-    [rhv [str "R" [+ b 13]] "47k (keeps the strike off the latch)" [nn "SG"] [nn "LG"]]
+    ;; In a real short the strike lasts only 2.4 to 3.3 us (the current is gone, the comparator lets go), too short for a weak BSS123W to empty C185: the latch would not have set
+    ;; (multisim 5f72dfc9). So the strike charges this gate through a diode and it stays on for some 0.3 ms by itself. By hand, NOT SIMULATED. C185 stays as it is.
+    ;; Diode shorted: the hold is gone and the start test doesn't see it, because its strike lasts 60 us.
+    [rhv [str "R" [+ b 13]] "4.7k (strike to latch transistor)" [nn "SG"] [nn "LD"]]
+    [part [str "D" [+ d 6]] "Device:D" "BAV21WS (keeps the latch transistor on)" SOD323 #["1" [nn "LG"] "2" [nn "LD"]]]
+    [c [str "C" [+ b 6]] "100p 50V C0G (keeps the latch transistor on)" [nn "LG"] "GND"]
+    [r [str "R" [+ 1060 n]] "2.2M (latch transistor off)" [nn "LG"] "GND"]
     [part [str "Q" [+ q 1]] "Transistor_FET:2N7002" "BSS123W 100V (fast trip stops the latch)" "Package_TO_SOT_SMD:SOT-323_SC-70" #["1" [nn "LG"] "2" "GND" "3" stop]]
     ;; test
     [r [str "R" [+ b 14]] "499 (test)" [nn "TA"] [nn "TK"]]
