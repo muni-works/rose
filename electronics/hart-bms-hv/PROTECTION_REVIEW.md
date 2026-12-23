@@ -1400,8 +1400,8 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
       1. 90 V stays.
       2. Warm and full: at least 60 mΩ, as before, **not proven for 90 V:** warm with the longer loop still has to be run.
       3. **Cold, provisional until the run with the whole loop: at least 70 mΩ at the coldest temperature the pack may be used at.** One pack of each kind is measured as in the warm rule, with the same tester, at 0 °C and at −10 °C (the firmware stops below −10). The reading minus the tester's error has to be 70 mΩ or more.
-      4. **Until that's measured and multisim's runs pass: no powered test on nerv with cells below 20 °C.** *The runs now fail at 25 °C with 60 mΩ too, so 20 °C isn't a safe line any more. hart recommends: no powered test with a pack on nerv at any temperature until a changed design passes. audit decides.*
-      5. **`D25`'s own path at most 10 nH, the whole way round at most 20.** `D25` may go by the lugs. (Replaces "right next to `Q5`/`Q6`, 10 nH for everything" from earlier the same day.)
+      4. **Until that's measured and multisim's runs pass: no powered test on nerv with cells below 20 °C.** **Replaced (audit, 2026-12-23): no battery on nerv with power, at any temperature, until a new version has passed in simulation and been measured. No layout of this board either.**
+      5. **`D25`'s own path at most 10 nH, the whole way round at most 20.** *The 20 are withdrawn (audit, 2026-12-23), not strict enough. New target 10 nH, a starting point and not a pass.* `D25` may go by the lugs. (Replaces "right next to `Q5`/`Q6`, 10 nH for everything" from earlier the same day.)
     - **Loop through `D25`, both places (hart, by hand from the drawing, ±50 %).** `D25` isn't placed yet. The plug and the cable aren't in this loop: `D25` takes over their current. Under everything lies the whole `B_NEG` plane on `In1.Cu`, 0.2 to 0.4 mm down (0.30 nominal, in the Loon).
 
       ```
@@ -1451,6 +1451,35 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
         - Passes at 30: done, no further proof of the inductance.
         - Passes at 20, not at 30: worked out again from the finished copper before an order, and the first board is checked with a small current step.
         - Fails at 20: a choice between a second small diode at the transistors, clamps with a lower voltage, and a higher pack limit. Two more ideas from hart, not decided: two `D25` in parallel, or its anode on `B_NEG`; then the shunts see the current until it has died away.
+      - **PROPOSED CHANGE (hart, 2026-12-23): two small flat diodes right at `Q5` and `Q6`, and `R34`/`R35` from 10 to 15 Ω.** Only scanned by hart, to pick values: a copy of multisim's `9d20d95f`, plus one diode model of our own. **It counts only after multisim's runs and audit's reading.** Not in the Loon yet.
+        - **Diodes:** two in parallel, one beside each transistor, cathode on `PACK_POS` at the source pads, anode straight to `B_NEG` on `In1.Cu`. So bar, shunts and P− copper aren't in their way. Candidate: Vishay V15PM10, 100 V, 15 A, SMPC (TO-277A), 1.1 mm high, 220 A for a 10 ms half sine ([sheet](https://www.vishay.com/docs/87624/v15pm10.pdf)). By its curve about 0.65 V + 13 mΩ, read by eye up to 30 A and extended by hand to 390. The sheet gives no rating for a few µs. By I²t (about 240 A²s) the pulse is far below, which isn't proof.
+        - **Layout limit:** at most 5 nH for each diode's way, vias included (by hand about 2 to 3).
+        - `D25` stays: it takes over within a few µs and carries the rest.
+
+        Common to all: `run=short board=pro u10a=207 vgr=2.15 pump=50`. "Cold" is −10 °C, `beta=100 load=0.5`; "25 °C" is `beta=100 load=28`; "hot, fast" 85 °C, `beta=100 load=28`; "hot, slow" 85 °C, `beta=20 load=28`, 0.2 µH. 0.3 µH unless noted, 60 mΩ except "cold 70". Voltage across `Q5` / share of its limit curve. Marks 90 V and 0.70.
+
+        | change | cold 70, 20 nH | cold 60, 20 nH | 25 °C, 20 nH | hot fast, 20 nH | hot slow, 20 nH | 25 °C, 30 nH | hot slow, 30 nH |
+        |---|---|---|---|---|---|---|---|
+        | none (10 Ω) | **93.2** / 0.26 | **96.4** (multisim) | **94.6** / 0.36 | **90.4** / 0.59 | 82.1 / 0.64 | **fails** (multisim) | 86.0 / 0.68 (multisim) |
+        | 15 Ω | 87.2 / 0.25 | – | 88.1 / 0.34 | 84.5 / 0.57 | 76.0 / **0.72** | – | – |
+        | 22 Ω | 81.7 / 0.25 | – | 82.4 / 0.35 | 79.7 / 0.57 | 70.5 / **0.81** | – | – |
+        | 33 Ω | 75.5 / 0.26 | – | 76.8 / 0.36 | 74.0 / 0.68 | 64.5 / **1.02** | – | – |
+        | 15 Ω, `R117` 3.3 kΩ | 87.2 / 0.25 | – | 88.1 / 0.34 | 84.4 / 0.57 | 76.3 / **0.71** | – | – |
+        | one diode, 8 mΩ, 3 nH, 10 Ω | 86.8 / 0.25 | – | 88.5 / 0.35 | 86.2 / 0.57 | 78.2 / 0.63 | – | – |
+        | the same, 8.2 Ω | 89.0 / 0.25 | – | **90.8** / 0.36 | 88.5 / 0.59 | 80.4 / 0.64 | – | – |
+        | two diodes, 6.5 mΩ and 2 nH together, 10 Ω | 86.9 / 0.25 | 89.1 / 0.27 | 88.3 / 0.34 | – | 77.7 / 0.63 | **92.9** / 0.36 | 80.1 / 0.63 |
+        | the same, 12 Ω | 85.9 / 0.25 | 89.2 / 0.27 | 88.1 / 0.34 | – | 76.4 / 0.63 | 89.1 / 0.35 | 78.2 / 0.63 |
+        | one diode, 13 mΩ, 3 nH, 12 Ω | 86.2 / 0.25 | 89.1 / 0.27 | 87.9 / 0.34 | – | 77.2 / 0.63 | 89.1 / 0.35 | 78.4 / 0.67 |
+        | one diode, 13 mΩ, 5 nH, 12 Ω | 86.5 / 0.25 | 89.0 / 0.27 | 86.3 / 0.34 | – | 76.3 / 0.64 | 89.3 / 0.35 | 78.8 / 0.69 |
+        | **two diodes, 6.5 mΩ and 3 nH together, 15 Ω: proposed** | – | **87.0 / 0.27** | **85.5 / 0.34** | **80.4 / 0.63** (0.2 µH) | **73.6 / 0.64** | **87.1 / 0.34** | **76.5 / 0.64** |
+        | **the same with one of them open: 13 mΩ, 5 nH, 15 Ω** | – | 86.8 / 0.27 | 85.3 / 0.34 | 79.6 / 0.63 (0.2 µH) | 74.1 / 0.67 | 86.9 / 0.34 | 77.0 / 0.68 |
+
+        - **The proposal passes every corner run, with 2.9 V and 0.06 to spare, and with one small diode open 3.1 V and 0.02.** The chart is read by eye, 5 to 10 %, so 0.02 is no real room.
+        - A small diode peaks at 217 to 299 A alone, the pair at 292 to 388 A together, 2 to 4 mJ.
+        - A gentler switch-off alone can't do it: at 15 Ω the voltage passes, but the slow hot case goes to 0.72. `R117` hardly helps.
+        - Returning the gate stage to P+ behind the bar instead of at the transistors gains about 3 V more together with the diode. Alone it goes to 0.71 to 0.76 when hot. Left out.
+        - **Not run:** 0.5 µH, 10 nH, 70 mΩ and 0 °C with the final values, `D25` open, the 13 mm between `Q5` and `Q6`, the AFE's inputs while the current through the shunts dies away (14 to 24 µs instead of 2 to 8), normal switching and plug-in with 15 Ω.
+        - **The lowest loop hart can defend by layout alone is about 15 nH, not 10** (by hand 12 to 20, ±50 %). With the two diodes the long way matters much less: even 30 nH passes.
       - **Prepared on paper in case 20 nH fails (hart, nothing drawn). It has failed, see the result above: 1 and 2 don't solve it, 3 isn't run.** In audit's order:
         1. **Two `D25` in parallel,** side by side by the lugs: 2.5 to 4 nH instead of 5 to 8, about 3 to 4 less for the whole way.
         2. **`D25`'s anode on `B_NEG`:** takes the shunts out, 1 to 2 nH. The trip and the current reading need a new check.
