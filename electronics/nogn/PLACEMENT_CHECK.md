@@ -229,6 +229,28 @@ Head frame: z = 124.5 − y of the board, sides at ±38, front face at x −37. 
 - **Its price:** a third board, 3 to 5 W of heat in another place, and safety signals over one more plug. **Each of those wires has to mean "off" when it's open.** Not designed.
 - The corner cut-out isn't the problem, it costs about 80 mm² on both sides together.
 - **From now on the parts list is made from `nogn.loon` before every check.**
+
+### Way out, proposed: a wider front board takes the 48 V part
+
+skul has room for **72 × 29 mm instead of 48 × 30** (head frame x 30 to 39, y ±36, z 64 to 93, 9 deep with everything). No third board then. Checked with today's parts, 4.4 mm high on one side, 2.9 on the other, corners free for screws:
+
+| | Parts' area | Overlapping | Capacitors too far |
+|---|---|---|---|
+| front board: CAN, Ethernet, heartbeat **and the whole 48 V part** without `L11`, 3 runs | **69 %** | 0, 0 and 0 | 8, 5 and 5 of 63 |
+| main board 76 × 61.5 without battery part, `L11` stays | 44 % | 1 | 1 of 101 |
+| main board with battery part | 52 % | 1 | 0 of 118 |
+
+- **69 % is too full for tracks,** and the main board has room left. Shared out evenly both come to about 53 % without the battery part, 58 % with it **[C]**. So about 450 mm² have to go back to the main board. Which parts: open.
+- **22 nets cross between the 48 V part and the rest,** 12 V and ground among them. The flat cable has 30 contacts and is full. So a second plug for power, and **every safety wire has to mean "off" when it's open.** Not designed, the audit has to read it.
+- **Heat:** 3 to 5 W more at the front **[E]**, beside the fan (2.5 mm) and the speaker (2 mm). skul has to check it. Away from the module, which is good.
+- **48 V then runs at the front:** neck, `L11` on the main board, front board. Not good yet, `L11` is 11 high and doesn't fit the front board's 9. Another choke or another way in: open.
+- **The neck motors' switch, the nod's circuit and the heat line aren't in any of these figures,** because they aren't drawn yet.
+
+**Battery part, what would leave the main board (for the head with a cell later),** as found from the netlist, to be checked before anything is taken out:
+`U48` `U53` `U54` `U15` `Q15` `U27` `D66` `L7` `Q71` `Q72` `D67` `D68` `D32` `R914` `Q790` `D69` `D33` `D48` `D17` `Q62` `D38` `J14` `D55` `R797` `R1053` `R1067` `C972` `C989` `C990` `R1118` `R1126` `C790` `C888` `C889` `C971` `C974` `C986` `C987` `C988` `C991` `C992` `C993` `C994` `C995` `C996` `C997`
+
+**48 V part for the front board,** same way:
+`U3` `Q1` `Q2` `L1` `Q76` `Q801` `D65` `D27` `D28` `R912` `R908` `U32` `Q44` `Q78` `D74` `Q81` `R1151` `R1152` `D71` `U57` `D72` `D73` `Q77` `D76` `Q79` `Q80` `D75` `D29` `Q48` `D30` `D62` `Q45` `Q53` `Q46` `Q66` `D39` `D47` `D64` `U42` `Q63` `D41` `Q60` `Q61` `D42` `R838` `R839` `U4` `Q3` `U26` `D24` `D25` `D37` `D51` `D53` `Q67` `C10` `C24` `R907` `C904` `C905` `R12` `R1036` `R1149` `R1170` `R1178` `C12` `C13` `C14` `C15` `C16` `C17` `C18` `C19` `C20` `C21` `C22` `C23` `C25` `C26` `C27` `C792` `C793` `C886` `C887` `C901` `C902` `C903` `C944` `C945` `C1000` `C1001` `C11` `C28` `R871` `D22` `R882` `R883` `R884` `D23` `R943` `R967` `R977` `R978` `C934` `R987` `R988` `R989` `R979` `R980` `R981` `R976` `R903` `R904` `R905` `R906` `R909` `R805` `R806` `C809` `R910` `R911` `R10` `R11` `R13` `R14` `R15` `R16` `R17` `R18` `R1001` `R1002` `R1003` `R1004` `R1005` `R1006` `R1039` `C956` `R1040` `R1043` `R1074` `R1121` `R1142` `R1143` `R1148` `R1150` `R1176` `R1177` `R1175` `R1174` `R1159` `R1160` `R1153` `R1154` `R1155` `R1156` `R1157` `R1158` `R1161` `R1162` `R1163` `R1164` `R1165` `R1166` `R1167` `C1002` `R1168` `R1169` `R1171` `R1172` `R1173` `R1179`
 - **Not checked:** the 48 × 30 board with the switch on it (48 × 25 passed), the 48 V wires' way in, `J11`'s cable length, the 12 mm from `Q44` to `Q1` with real edges, every pair of fast signals.
 - **No wall and no cell.** The power parts have no room for hart's wall with 15 mm past them. **Nobody may call this board ready for a cell** (skul, nogn).
 
