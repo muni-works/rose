@@ -29,7 +29,7 @@ Written before any hardware is here, so that it can be run the day a motor is on
 |---|---|---|
 | Friction test, no power | yes | yes |
 | Test 1, temperature | only after B has passed and audit has seen B's results | **first** |
-| Test 2, 60 V | drives, on its own supply, at 48 V. **Step 4 once, up to 61 V at rest, before it goes into the robot** (audit, only after B has passed) | **under test, the only one that sees 60 V** |
+| Test 2, 60 V | drives, on its own supply, at 48 V. **Step 4 once, up to 60.0 V at rest, before it goes into the robot** (audit, only after B has passed) | **under test, the only one that sees 60 V** |
 | Afterwards | ankle tests, robot | bench only, even if it still runs |
 
 **Which one becomes B:** the one with a visible or audible defect. Without a difference, the one with the higher serial number. Decided before the first test and written down here: A = ______, B = ______.
@@ -198,7 +198,7 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 1. Write down type, serial number, **firmware version** and the overvoltage setting, if it can be read.
 2. Test the box, all steps (`LOAD-BOX.md`). **Then set the supply back for the motor: rewired, 48 V, at most 62 V in step 4, and checked with a meter,** because the box test went up to 70. A written tick for it, every time. Only then connect the motor and check the joints.
 3. Cover on, everyone in place. **Switch and timeout tried at 3 rad/s, box at 54 V:** once cut the supplies with the switch, once stop the commands. The shaft has to stop both times.
-4. Shaft at rest, motor enabled at zero torque: raise its supply slowly from 48 to 61 V, box held at 64 V. **That needs longer than the window, so this step uses channel 2 alone,** with S2 on TEST (called jumper here). Conditions (audit): **drive motor's supply unplugged and locked out by the relay while the jumper is in,** tested motor's supply at 0.5 A at most with its own cut-off at 62 V, steps of 0.1 V above 58. **Stop raising as soon as it reports the fault,** and note that voltage. Back to 48 V, **jumper out, step 2 of the box test again.**
+4. Shaft at rest, motor enabled at zero torque: raise its supply slowly from 48 to 61 V, box held at 64 V. **That needs longer than the window, so this step uses channel 2 alone,** with S2 on TEST (called jumper here). Conditions (audit): **drive motor's supply unplugged and locked out by the relay while the jumper is in,** tested motor's supply at 0.5 A at most with its own cut-off at 62 V, steps of 0.1 V above 58. **Stop raising as soon as it reports the fault,** and note that voltage. The 61 V are for RS00 B only, motors that are kept stop at 60.0. Back to 48 V, **jumper out, step 2 of the box test again.**
 5. 3 rad/s, box at 54 V. The bus settles at 54 V, **measured at the motor's connector,** and the box's light is on. That proves the joint under load. **Without that no 64 V window, in any run** (audit). Stop after 1 s. S1 off.
 6. The same with S1 on. **The box starts the 64 V window by itself,** 0.14 to 0.24 s after the bus reaches 54 V, for 0.2 to 0.4 s. The bus climbs from 54 to 60. Record for 10 s, commands keep coming. Then the drive motor goes limp.
 7. Does the tested motor come back by itself during those 10 s, with the bus at 48 V again?
@@ -246,7 +246,7 @@ Not covered: a second pulse before they've cooled, a damaged clamp, drives that 
 ### Before the robot runs (audit, 2026-12-23)
 
 - **Every type used** has passed, with the firmware that's in the robot.
-- **Every single motor that gets fitted does step 4 once, at rest:** does it report the fault between 57.5 and 61 V? **Does that harm it? Not known.** 60 V is the highest supply the maker allows, so a motor that reports late sees up to 1 V more, for seconds, with 0.5 A at most. That's why the voltage stops rising at the report. A motor that reports by 60.0 V never leaves the maker's range. Above that audit has to say yes to the last volt, for motors that are meant to be kept.
+- **Every single motor that gets fitted does step 4 once, at rest, and only up to 60.0 V** (audit): that's the highest supply the maker allows, and nobody knows whether more harms it. **It has to report the fault between 57.5 and 60.0 V.** If it hasn't by then, it isn't fitted, and its reading goes to audit. Only RS00 B goes to 61. If good motors all report just above 60, the limit stays where it is, and audit and brake look for another way.
 - **Several drives on one bus:** they don't switch off at the same voltage, so the last one decides. On paper the 0.11 J in all covers it. Shown once on the robot: hanging in the strap, brake channel unplugged, slowly, one limb first and then all. **Its own procedure, not written yet.**
 
 **Not covered:** a drive whose switch-off breaks later.

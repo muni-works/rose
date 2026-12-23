@@ -12,3 +12,5 @@ const run = (P: number, esr: number, dly: number, C: number, R = 6.8 * 1.05, on 
 const C = 94e-6 * .8 * .7, DIODE = .75, WIRE = .05 // port diode; limb cable there and back, ohm (assumed)
 console.log(`capacitors ${f(C * 1e6, 0)} uF at worst. Highest volts: bus / motor's connector (all power through one limb), and how often it switches`)
 for (const P of [26, 141, 336, 400]) for (const dly of [2e-6, 10e-6]) console.log(`${P} W, ${dly * 1e6} us: ` + [.05, .2, .4, .8, 1.5].map(e => { const x = run(P, e, dly, C); return `${e} ohm ${f(x.hi)} / ${f(x.hi + DIODE + P / 53 * WIRE)} (${f(x.kHz, 0)} kHz)` }).join(" | "))
+console.log("336 W, how little capacitance is enough (real value at 55 V, own resistance as given)? bus / motor's connector")
+for (const e of [.01, .1, .2]) for (const dly of [2e-6, 5e-6, 10e-6]) console.log(`${e} ohm, ${dly * 1e6} us: ` + [10, 20, 30, 40, 53].map(c => { const x = run(336, e, dly, c * 1e-6); return `${c} uF ${f(x.hi)} / ${f(x.hi + DIODE + 336 / 53 * WIRE)} (${f(x.kHz, 0)} kHz)` }).join(" | "))
