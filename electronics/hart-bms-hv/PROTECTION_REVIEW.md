@@ -1453,7 +1453,7 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
         - Passes at 30: done, no further proof of the inductance.
         - Passes at 20, not at 30: worked out again from the finished copper before an order, and the first board is checked with a small current step.
         - Fails at 20: a choice between a second small diode at the transistors, clamps with a lower voltage, and a higher pack limit. Two more ideas from hart, not decided: two `D25` in parallel, or its anode on `B_NEG`; then the shunts see the current until it has died away.
-      - **NEW VERSION (hart, 2026-12-23), replaces the proposal below: two diodes in series per branch, `R34`/`R35` 15 Ω, and a faster trip filter, `R108`–`R111` from 20 to 14 Ω, 1 % (4 to 2.8 µs).** Run with 15 Ω, which is 14 Ω with everything 6 to 7 % slow. hart's own runs, multisim hasn't confirmed them. Not in the Loon.
+      - **NEW VERSION (hart, 2026-12-23), replaces the proposal below: two diodes in series per branch, `R34`/`R35` 15 Ω, and a faster trip filter, `R108`–`R111` from 20 to 14 Ω, 1 % (4 to 2.8 µs).** **Not settled, see the sweep below.** hart's own runs, multisim hasn't confirmed them. Not in the Loon.
         - **Why series:** one diode shorted leaves the branch working. The middle of each pair is checked at every start. Anodes on `B_NEG`. **The proposal below is rejected (audit):** one shorted diode there would short the pack.
         - **audit's marks:** 90 V; 0.70 for the flat and calculated part of the limit curve; 0.5 for the steep part. The curve's bend slides from 100 V at 1 µs to 53 V at 10 µs, and it must also pass with the bend 15 V lower in between.
         - Common to all: 60 mΩ unless noted, `run=short board=pro`, 207 A unless noted. Shares: flat and calculated part / steep part, the worse of the two bends.
@@ -1475,11 +1475,19 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
         | *15.9 Ω, one branch open, 217 A* | 20 / 25 nH | 74.8 V, 0.678 / 0.434; 76.3 V, 0.681 / **0.624** | – | – | – |
 
         Also at 30 nH, all good: 0.5 µH 81.6 V, 0.456 / 0.251; 70 mΩ cold 85.7 V, 0.242 / 0.093.
-        - **15 Ω as the fixed value isn't enough:** 6 % slower and with the highest trip it fails at 25 and 30 nH, only by the lower bend (0.58 to 0.62 over 0.5; 0.42 to 0.44 with the normal one). **That's why 14 Ω:** its slow end is the 15 Ω run, up to 7 % for resistor, capacitor and ageing together. 14 Ω itself wasn't run.
-        - **At 15 Ω it passes with everything good at 20 and 30 nH, 217 A included, and with one branch open at 20 and 25.**
+        - **Not solved: with the highest trip (217 A) it fails at 25 nH, also with 14 Ω.** Sweep by hart, hot slow, steep part, mark 0.5:
+
+          | filter | 14 Ω | 14.5 | 15 | 15.2 | 15.45 | 15.7 | 15.9 | 16.5 |
+          |---|---|---|---|---|---|---|---|---|
+          | all good | **0.573** | – | **0.633** | – | **0.606** | – | **0.616** | – |
+          | one branch open | 0.419 | 0.424 | 0.423 | 0.413 | **0.619** | 0.416 | **0.624** | **0.653** |
+
+          Flat part 0.646 to 0.692, voltage 75.2 to 77.2 V, both fine. **The jumping comes from the counting:** the worst points sit at 74 to 75 V and about 1.5 µs, and the lowered bend is at about 73.6 V there. A point just beside the line counts as flat (0.70 allowed) or as steep (0.5). **So the single passes at 217 A in the table above, 30 nH included, prove nothing.**
+        - **audit, 2026-12-23: the lowered bend stays as it is, 15 V over the whole stretch from 1 to 10 µs.** From now on by distance: every point over 0.5 stays at least 15 V below the normal bend. If no filter value between 14 and 16.5 Ω passes in multisim's sweep, the circuit changes, not the mark. No value changes before that.
+        - Other runs with 14 Ω at 25 nH: one branch open, 207 A, 76.6 V, 0.641 / 0.410; hot fast 80.9 V, 0.604 / 0.332; cold 88.8 V, 0.260 / 0.103; all good, cold 86.9 V, 0.258 / 0.099. 15 Ω, one branch open, cold, 217 A: 89.1 V, 0.267 / 0.107.
         - **It fails with one branch open at 30 nH:** 0.597 over 0.5, and 90.4 V.
         - **The steep part jumps,** from about 0.42 to 0.6, as soon as the switch-off starts a little later. So the distance to 0.5 looks larger than it is.
-        - hart's estimate of the loop is 15 to 20 nH, ±50 %. **Proposal: the bare board's loop is measured before anything is fitted, pass at 25 nH or less, measuring error included.** Then one branch open passes too.
+        - hart's estimate of the loop is 15 to 20 nH, ±50 %. **The bare board's loop is measured before anything is fitted, pass at 25 nH or less, measuring error included** (audit agrees).
         - **Price of the faster filter, by hand:** short current peaks trip a bit sooner: about 216 instead of 235 A at 3 µs, 195 instead of 199 at 10 µs (for 15 Ω, 14 a little lower). Plug-in, normal switching and a short at a leg have to be run again.
       - **Older proposal, rejected (hart, 2026-12-23): two small flat diodes right at `Q5` and `Q6`, and `R34`/`R35` from 10 to 15 Ω.** Only scanned by hart, to pick values: a copy of multisim's `9d20d95f`, plus one diode model of our own. **It counts only after multisim's runs and audit's reading.** Not in the Loon yet.
         - **Diodes:** two in parallel, one beside each transistor, cathode on `PACK_POS` at the source pads, anode straight to `B_NEG` on `In1.Cu`. So bar, shunts and P− copper aren't in their way. Candidate: Vishay V15PM10, 100 V, 15 A, SMPC (TO-277A), 1.1 mm high, 220 A for a 10 ms half sine ([sheet](https://www.vishay.com/docs/87624/v15pm10.pdf)). By its curve about 0.65 V + 13 mΩ, read by eye up to 30 A and extended by hand to 390. The sheet gives no rating for a few µs. By I²t (about 240 A²s) the pulse is far below, which isn't proof.
