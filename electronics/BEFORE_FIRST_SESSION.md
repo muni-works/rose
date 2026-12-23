@@ -18,7 +18,7 @@
 | **Battery cut-off outside the robot.** A physical cut that a person reaches and works in a hurry, with the robot powered and maybe moving. Depends on no board ([`BENCH.md`](../body/BENCH.md), section 8) | hart | chosen, built, and pulled under load |
 | **No real motors on nerv's ports 1-4, 6 and 7** (set by the coordinator, 2026-12-22) | nerv | the port transistors are changed |
 | Reactions to faults ("Which reaction in which case", nerv's `FIRMWARE.md`). Blocks any session with the robot standing | nerv, rose | agreed, and simulated by rose |
-| Test of `Q1` at every start; shorted means no start. **Until then: measure `Q1` by hand before every test with power** ([why](BUS_VOLTAGE.md)) | nerv | drawn, built, tested |
+| **`Q1` measured by hand before every session** ([steps](nerv/STATUS.md)). For the first robot in its support this replaces the test at every start, which this board can't do (coordinator, 2026-12-23); the gap that remains: a `Q1` that shorts during a session stays hidden until the next check, and if the brake channel fails too in that time, the bus voltage has no safe limit ([why](BUS_VOLTAGE.md)). **Open again before walking without a rope, and for the next board version** | nerv | both limits read on a known good board at the first power-up; after that a box before every session |
 | Power to the legs only once both blowers report speed | nerv | programmed and tested. nerv has confirmed it as a requirement |
 | First service check "heat switch" ([steps](SERVICE_CHECKS.md)) | kore | passed on the built supply |
 
