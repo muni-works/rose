@@ -1,0 +1,3 @@
+; 4-upper of the lymb mini, right arm. DO NOT MAKE until its exported file has been measured. Drawn in ../lymb_mini_folded.loon
+[use arm.lymb_mini_folded [p4-upper-dist]]
+[root p4-upper-dist "al6061"]

@@ -1,11 +1,11 @@
 ; mini shoulder with plain metal stops: chest block, chest plate, part 2. DO NOT MAKE: drawn, nothing exported or measured.
-; Cam, 2026-12-23: no rubber, no coil. Replaces the two rings, cage and ties of ../j1-stop.
+; Cam, 2026-12-23: no rubber, no coil. Replaces the two rings, cage and ties of study/arm-range/j1-stop.
 ;
 ; FRAME    z = J1's axis, 0 = its front face, + away from the chest. x forward, y up. Arm hanging = -y.
-;          J2's axis lies along x at z = hj. Angles in the plane: 0 = down, + = forward (as in ../j1-stop).
+;          J2's axis lies along x at z = hj. Angles in the plane: 0 = down, + = forward (as in study/arm-range/j1-stop).
 ; J1 STOP  one lug under part 2's floor, one curved block on the chest in front. Metal meets at -80 and +185 deg.
 ; J2 STOP  none added: part 3's straps land on part 2's shoulders beside the cheeks. Metal meets at 2.5 and 189 deg outward, counted from J1's own plane (10 deg off vertical).
-; IMPORT   run with VCAD_LOON_PATH set to the repo root
+; IMPORT   run with VCAD_LOON_PATH set to the repo root. lymb_mini_folded.loon takes plate, block and part 2 from here
 
 [use shared.robstride [holes ring-pts RS02_FRONT_PTS RS02_OUT_PTS RS02_PIN_PTS]]
 [let q   0.0]                      ; J1's angle
@@ -13,7 +13,7 @@
 [let zp   4.0]                     ; chest plate, level with the output
 [let zf  13.5]                     ; underside of part 2's floor
 [let zt  20.0]                     ; its top
-[let hj  62.0]                     ; J2's axis
+[pub let hj 62.0]                     ; J2's axis
 [let r-hub 19.0]                   ; the hub gets this wide 2 mm above the RS02's fixed ring
 [let r-cab 36.0]                   ; the cable's flat spiral lies between the hub and this
 [let r1  38.5] [let r2 46.0]       ; lug and block
@@ -21,20 +21,24 @@
 [let b-mid 90.0] [let b-half 35.5] ; block: 54.5 to 125.5 deg, so each end sits next to a screw
 [let a-lug 217.5]                  ; lug at q = 0
 [let xc  48.1]                     ; cheek's inner face
-[let tc   8.0]                     ; its thickness
+[pub let tc 8.0]                     ; its thickness
 [let xs  42.6]                     ; the shoulders start here, 0.1 behind part 3's inner face
 
 [material "steel" 0.6 0.6 0.62 0.95 0.3]
 [material "al6061" 0.675 0.695 0.72 0.92 0.22]
 [let bx   [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
-[let cz   [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 128]]]]
+; round things as many-sided outlines, pushed up along z: these export cleanly
+[let RAD 0.017453292519943295]
+[let prism [fn [pts z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0
+  [map [fn [k] [let a [nth pts k]] [let b [nth pts [if [= k [- [len pts] 1]] 0 [+ k 1]]]] [line [nth a 0] [nth a 1] [nth b 0] [nth b 1]]] [range 0 [len pts]]]]]]]
+[let pol  [fn [r a] #[[* r [cos [* RAD a]]] [* r [sin [* RAD a]]]]]]                       ; a counted from +x
+[let arcp [fn [r a0 a1 n] [map [fn [k] [pol r [+ a0 [/ [* [- a1 a0] k] n]]]] [range 0 [+ n 1]]]]]
+[pub let cz   [fn [r z0 z1] [prism [map [fn [k] [pol r [* k 3.75]]] [range 0 96]] z0 z1]]]
 [let turn [fn [a o] [rotate 0.0 0.0 a o]]]
 [let big  200.0]
-; ring sector: a = middle, h = half width, both deg
-[let sector [fn [ra rb z0 z1 a h]
-  [turn [- a 90.0]
-    [intersection [intersection [turn h [bx 0.0 [- 0.0 big] z0 big 0.0 z1]] [turn [- 0.0 h] [bx 0.0 0.0 z0 big big z1]]]
-      [difference [cz ra [- z0 1.0] [+ z1 1.0]] [cz rb z0 z1]]]]]]
+; ring sector: a = middle, h = half width, both deg, a counted from down
+[let sector [fn [ra rb z0 z1 a h] [let m [- a 90.0]]
+  [prism [flatten #[[arcp rb [- m h] [+ m h] 16] [arcp ra [+ m h] [- m h] 16]]] z0 z1]]]
 [let xy   [fn [x y z0 z1 r] [translate x y z0 [cylinder-n r [- z1 z0] 32]]]]
 
 ; ---- chest block, one piece, 42CrMo4 hardened and tempered, 700 MPa yield or better ----
@@ -42,32 +46,31 @@
 [let screws [fn [r z0 z1] [union [union [xy 49.0 -34.5 z0 z1 r] [xy 47.7 -47.0 z0 z1 r]] [xy 49.0 32.0 z0 z1 r]]]]
 ; pins: 72 mm apart, one by each end. Both low (12.6 apart) they'd get 13 kN each when the lug hits the upper end, now 2.8 at most (4.3 kN on the block, pins alone)
 [let pins   [fn [z0 z1] [union [xy 40.5 -48.0 z0 z1 2.0] [xy 47.0 23.5 z0 z1 2.0]]]]
-[let chest-block
-  [difference [union [screws 2.15 0.0 20.0] [pins 0.0 20.0]]
-    [union [union [sector r1 r2 zp [- zf 0.4] b-mid b-half] [sector r1 [+ r2 2.0] zp [+ zp 3.0] b-mid b-half]]
-      [difference [cz [+ r2 0.5] 0.0 20.0]
-        [intersection [cz 72.0 zp [+ zp 3.0]] [bx 30.0 -52.5 zp 54.5 37.0 [+ zp 3.0]]]]]]]
+[let foot [prism [flatten #[#[#[54.5 37.0] #[30.0 37.0]] [arcp 46.5 49.82 b-half 4] [arcp r1 b-half [- 0.0 b-half] 24] [arcp 46.5 [- 0.0 b-half] -49.82 4]
+                            #[#[30.0 -52.5] #[49.2 -52.5] #[54.5 -47.0]]]] zp [+ zp 3.0]]]
+[pub let chest-block [difference [union [screws 2.15 0.0 20.0] [pins 0.0 20.0]] [union foot [sector r1 r2 zp [- zf 0.4] b-mid b-half]]]]
 
-; ---- part 1, chest plate, 6061-T6, 4 mm. Outline as in ../j1-stop, not final: rose's posts decide ----
+; ---- part 1, chest plate, 6061-T6, 4 mm. Outline as in study/arm-range/j1-stop, not final: rose's posts decide ----
 ; "csk": the nine M3x10 are countersunk 90 deg, 6.0 across, 1.35 deep, in front, flush: the cable lies over them and the block covers their edge, so the motor goes on first
 [let motor-screws [holes RS02_FRONT_PTS 3.4 -1.0 6.0]]
 [let back-screws [union [xy -49.0 33.5 -1.0 9.0 2.15] [xy -49.0 -36.5 -1.0 9.0 2.15]]]
-[let trim  [fn [r o] [intersection [cz r -1.0 9.0] o]]]
+[let cyl   [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 128]]]]
+[let trim  [fn [r o] [intersection [cyl r -1.0 9.0] o]]]
 [let ears  [union [union [trim 73.5 [bx 0.0 -52.5 0.0 54.5 -29.0 zp]] [trim 64.5 [bx -55.0 15.0 0.0 0.0 38.5 zp]]] [union [trim 63.6 [bx 0.0 20.0 0.0 54.5 37.0 zp]] [trim 73.5 [bx -55.0 -47.0 0.0 0.0 -30.0 zp]]]]]
 [let cab-slot [turn 40.0 [bx 25.0 -6.0 -1.0 47.0 6.0 5.0]]]       ; the cable's inner end goes down here and runs outward over the motor's face
-[let plate [difference [union [union [cz 21.6 -1.0 5.0] cab-slot] [union motor-screws [union [pins -1.0 9.0] [union [screws 2.15 -1.0 9.0] back-screws]]]]
-                       [union [cz 54.0 0.0 zp] ears]]]
+[pub let plate [difference [union [union [cyl 21.6 -1.0 5.0] cab-slot] [union motor-screws [union [pins -1.0 9.0] [union [screws 2.15 -1.0 9.0] back-screws]]]]
+                       [union [cyl 54.0 0.0 zp] ears]]]
 
 ; ---- part 2, 6061-T6, milled from one block ----
 [let y-w 40.0]                     ; half width at the floor
 ; the top of a shoulder: part 3's strap (31 to each side of the arm's middle) rests on it at the end of its travel
 [let above-in  [translate 0.0 0.0 hj [rotate -2.5 0.0 0.0 [bx -100.0 -150.0 -31.0 100.0 150.0 200.0]]]]       ; arm hanging, 2.5 deg out
 [let above-out [translate 0.0 0.0 hj [rotate -9.0 0.0 0.0 [bx -100.0 -150.0 -31.0 100.0 150.0 200.0]]]]     ; arm 189 deg out
-[let swing [translate -100.0 0.0 hj [rotate 0.0 90.0 0.0 [cylinder-n 41.5 200.0 96]]]]                      ; part 3's round end
+[let swing [translate -100.0 0.0 hj [rotate 0.0 90.0 0.0 [cz 41.5 0.0 200.0]]]]                      ; part 3's round end
 [let mir [fn [f] [union [f 1.0] [f -1.0]]]]
 [let sbx [fn [s x0 y0 z0 x1 y1 z1] [if [> s 0.0] [bx x0 y0 z0 x1 y1 z1] [bx [- 0.0 x1] y0 z0 [- 0.0 x0] y1 z1]]]]
 [let cheek [fn [s] [union [sbx s xc -24.0 zf [+ xc tc] 24.0 hj]
-  [union [intersection [sbx s xc -60.0 0.0 [+ xc tc] 60.0 150.0] [translate -100.0 0.0 hj [rotate 0.0 90.0 0.0 [cylinder-n 24.0 200.0 96]]]]
+  [union [intersection [sbx s xc -60.0 0.0 [+ xc tc] 60.0 150.0] [translate -100.0 0.0 hj [rotate 0.0 90.0 0.0 [cz 24.0 0.0 200.0]]]]
          [sbx s xc [- 0.0 y-w] zf [+ xc tc] y-w 32.0]]]]]
 [let shoulder [fn [s] [difference [union swing [union above-in above-out]] [sbx s xs [- 0.0 y-w] zf xc y-w 34.0]]]]
 [let j2-holes [translate 0.0 0.0 hj [rotate 0.0 90.0 0.0 [holes RS02_OUT_PTS 4.5 -80.0 160.0]]]]
@@ -77,7 +80,7 @@
          [sector r1 r2 [+ zp 0.4] zf a-lug h-lug]]]]]
 [let part2-cuts [union [union [holes RS02_OUT_PTS 4.5 0.0 30.0] [holes RS02_OUT_PTS 7.8 17.5 20.0]]        ; J1: 6x M4x20 cut to 19, 13.5 mm under the head, heads 1.5 mm proud
   [union [holes RS02_PIN_PTS 4.1 0.0 7.0] [union j2-holes [sector 24.0 35.0 0.0 30.0 270.0 11.0]]]]]        ; cable goes through toward the arm's back
-[let part2 [turn q [difference part2-cuts [intersection [cz 60.0 0.0 100.0] part2-solid]]]]      ; corners cut to 60, so the hole in the chest's skin stays small
+[pub let part2 [turn q [difference part2-cuts [intersection [cz 60.0 0.0 100.0] part2-solid]]]]      ; corners cut to 60, so the hole in the chest's skin stays small
 
 [assembly
  #[[part "plate" plate "al6061"] [part "block" chest-block "steel"] [part "part2" part2 "al6061"]]

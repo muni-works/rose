@@ -1,0 +1,3 @@
+; 3-right of the lymb mini, right arm. DO NOT MAKE until its exported file has been measured. Drawn in ../lymb_mini_folded.loon
+[use arm.lymb_mini_folded [p3-right]]
+[root p3-right "al6061"]

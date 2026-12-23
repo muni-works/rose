@@ -1,0 +1,3 @@
+; 2-turret of the lymb mini, right arm. DO NOT MAKE until its exported file has been measured. Drawn in ../lymb_mini_shoulder.loon
+[use arm.lymb_mini_shoulder [part2]]
+[root part2 "al6061"]

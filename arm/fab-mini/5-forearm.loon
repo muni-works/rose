@@ -1,0 +1,3 @@
+; 5-forearm of the lymb mini, right arm. DO NOT MAKE until its exported file has been measured. Drawn in ../lymb_mini_folded.loon
+[use arm.lymb_mini_folded [p5-forearm]]
+[root p5-forearm "al6061"]
