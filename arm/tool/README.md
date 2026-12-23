@@ -142,7 +142,9 @@ Free bands for a pocket at r 19.25: about 80–118°, 242–280° and −2..+2°
 v2 (§1 and `gen_chuk.py`) is superseded. It stays in the repo for reference. The finish carries over: the arm half is black anodized.
 
 **Contact map, line-wide** (agreed with nogn, the head board, 2026-12-18). Every tool uses a subset; the head uses all 10.
-Rule: each pair of wires sits on one angle, one wire per radius, 3 mm apart. Each tool pad arc runs from (angle − arc) to (angle + 2°).
+Rule: each pair of wires sits on one angle, one wire per radius, 3 mm apart. Each tool pad arc runs from (angle − 2°) to (angle + arc).
+Angles are seen from the motor side, looking at the back of the arm half. **The tool turns by +45° into the lock, so each pin comes in
+from the higher angles.** Until 2026-12-23 the pads were drawn the other way round: the 48 V pin slid over the CAN pads during the turn.
 
 | angle | r 18.5 | r 21.5 | arc |
 |---|---|---|---|
@@ -166,8 +168,8 @@ the tool, which leaves one fewer motion to learn.
 
 **Tool half:** a plate Ø48 × 5 with:
 - a Ø16 × 1.5 spigot;
-- 3 outward lugs, 40° wide, reaching r 28.1;
-- a latch hole;
+- 3 outward lugs reaching r 28.1: two 40° wide, the first one 60° (−20 to 40°), so the tool goes in only one way;
+- a latch hole, Ø5.1 × 2.5, with a shallow ramp on its unloaded edge;
 - arc-shaped contact pads.
 
 **Location, 3 constraints, nothing redundant:**
@@ -183,7 +185,8 @@ the tool, which leaves one fewer motion to learn.
 - **This is the weak point to bench first:** a thicker leaf or a two-leaf stack is the fallback.
 - Twist to lock is about 1.2 N·m. J7 has the torque on every arm.
 
-**Latch.** A Ø3 pin, spring-loaded down, at r 21.5 / 20°. It rides on the plate top during the turn and drops into the hole at 45°.
+**Latch.** (The new arm half has a Ø5 pin that stands 2 mm out; the tool half here fits that one. The arm half drawn by `gen_chuk3.py` is the old one with Ø3.)
+A Ø3 pin, spring-loaded down, at r 21.5 / 20°. It rides on the plate top during the turn and drops into the hole at 45°.
 That one part gives the click, the angle datum and the anti-rotation lock. The side button lifts it. For automatic changes, the
 dock has a post that presses the button. That cam isn't drawn yet.
 
@@ -212,7 +215,16 @@ The visible end becomes a plain Ø60 black disc with one button.
 **Costs and open items:**
 - The pogo tips wipe 45° on every change, so they need gold pads and a wear test.
 - Single 48V and GND pins: check the current per pin once a pin part is picked.
-- gryp D's plate (fixed 2026-12-18, `gen_chuk3.py --tool --gryp`): the pads go on a 0.8 mm PCB ring in a pocket over the screw heads, so no hole opens on the pins' r 17.6–22.4 band. 4× M3 csk at r 17.5 ±30 / ±140, button-head pockets r 19.25 at 0 / 90 / 270, 2.5 deep. gryp4 matched on `claude/gryp-beauty-618404`.
+- gryp D's plate (fixed 2026-12-18, `gen_chuk3.py --tool --gryp`): the pads go on a 0.8 mm PCB ring in a pocket over the screw heads, so no hole opens on the pins' r 17.6–22.4 band. The pocket and the ring stay closed at 4–32° outside r 19.3, so the latch pin bears on solid metal. 4× M3 csk at r 17.5, 40 / −30 / ±140, button-head pockets r 19.25 at 0 / 90 / 270, 2.5 deep. gryp4 matched on `claude/gryp-beauty-618404`.
+- **The contact ring in gryp has no board file yet, so it can't be ordered.** Its own job, after the head and the desk base. When it is drawn:
+  - **Pad order**, looking at the ring's gold side (the side that touches the arm half), latch hole on the right, going counterclockwise from
+    the latch: GND with EN outside it, 48V with MOT_A, CANH with CANL, T1_N with T1_P, ESTOP with MOT_B, back to the latch. First name r 18.5, second r 21.5.
+  - **Turning:** seen like that, the tool turns counterclockwise into the lock, so every pad starts at its contact's locked place and reaches on counterclockwise. GND is longest
+    and closes first, EN is shortest and closes last.
+  - Picture, actual size, drawn from the exported parts: `chuk-contacts.pdf` (`chuk-contacts.png`). Page 2 laid on page 1 must put every contact on its own colour.
+  - Outline: r 17.1 to 22.9, cut back to r 19.15 from 3.6 to 32.4° round the latch hole. Pads stay 0.5 from the edge.
+- **Nothing switches a tool's 48 V yet.** The table above plans an eFuse that waits for EN, but that board isn't designed. Until then a tool's 48 V is
+  live as soon as its contact closes, about 33° before the lock.
 - Any future tool body must be turnable (the knub ball and gryp D's round shell are).
 - Not drawn yet: the release cam, the dock, the leaf lead-in bend, and adapter pocketing (−10 g possible).
 - nogn wants this mount for the head: it would need about 2 more positions and a link spec (sent them a brief).
@@ -221,6 +233,8 @@ The visible end becomes a plain Ø60 black disc with one button.
 
 **LOCKED by Cam (2026-12-16, "Yes, lock both"):** knub mounts on the chuk like any tool; sizes Ø64 lymb mini / Ø72 lymb pro / Ø84 lymb max
 (this doc's mini / lymb / pro); a knub ball ships in the box with every lymb.
+
+**OUTDATED (2026-12-23):** the knub plates (`knub_*.loon`) are the v2 plate and don't fit chuk v3 or the new arm half. Not redrawn.
 
 **It's a tool: it mounts on the chuk like gryp does.** Arm end = chuk, always. `gen_chuk.py --tool --locked --knub D`.
 

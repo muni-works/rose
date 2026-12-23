@@ -1,5 +1,8 @@
 # chuk v3: in-house prototype (FDM + desktop CNC)
 
+> **OUTDATED (2026-12-23): do not use the three tool plates (`chuk3_tool_plate_fdm*`) with the new arm half, or as a pattern.** They have the old Ø3 latch hole and three equal lugs, so they would go into the new arm half in three positions, two of them wrong. `chuk3_base` and `chuk3_claw_ring` are the old arm half, outdated too.
+> `chuk3_base` and the tool plates are also drawn **mirrored**: `gen_chuk3.py` gives the angles with the arm half facing down and the tool facing up, these files use the same angles the other way up. The claw ring is the right way round, so its screw holes miss the base by 5°.
+
 > **DO NOT PRINT `chuk3_base`: wrong geometry in export (2026-12-22, vcad `990ec30`).** This covers `stl/chuk3_base.stl`, `chuk3_base.gcode.3mf` and `chuk3_round1_kit.3mf` (the base is on that plate).
 > - **What's wrong:** beside the release-button slot, from about 5° to 42°, the outer wall slopes away instead of standing straight. At 30°, r 29.2 the STL is solid to z 7.49; the design is 8.60. The last cut (`btn_bore`) causes it: without that cut the wall is right.
 > - **vcad says nothing:** the export reports ok, and `vcad check` still says PRINTABILITY PASS. That check covers printability, not whether the shape matches the design.

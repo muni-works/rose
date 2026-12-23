@@ -23,7 +23,7 @@ Joints, both sizes (fastener size F = M3 gryp / M2.5 mini for the frame):
     plate at 11 / 191 deg (clear of the racks, y < 6.8), 2x M3 through-bolts from under the bottom plate through
     the bar at 56 / 236 deg. The EduLite is clocked so its back-face M3s sit at 0/90/180/270; its connector then faces ~194 deg (el05.stp centroid 51 deg - 37), toward the chuk pad strip.
   - top disc: 3x M3 button heads (0/90/270 deg) down into the EduLite's back face (4x M3 on Ø38.5 at 37+90k in el05.stp; motor rotated -37 deg) over 1.2 shims;
-    the chuk v3 tool plate (gen_chuk3.py --gryp): 4x M3 flat heads down into the tapped disc at r 17.5, +-30 / +-140 deg,
+    the chuk v3 tool plate (gen_chuk3.py --gryp): 4x M3 flat heads down into the tapped disc at r 17.5, 40 / -30 / +-140 deg,
     under the 0.8 mm pad PCB ring that the pogo pins wipe (so no hole opens on the r 17.6-22.4 band); button-head
     pockets 2.5 deep (was 3) so 1.7 mm stays under the ring. The disc is the load path: tool plate -> disc -> EduLite -> standoffs -> frame.
   - hub (turned): 6x M4 x 6 low heads in counterbores up into the output (depth 3), 3x Ø4 pins, Ø17.7 pilot
@@ -70,7 +70,7 @@ TAP = {'M2': 1.6, 'M2.5': 2.05, 'M3': 2.5, 'M4': 3.3}           # tap drills; Se
 HEAD = {'M2': (3.8, 2.0), 'M2.5': (4.5, 2.5), 'M3': (5.5, 3.0), 'M4': (7.0, 4.0)}   # SHCS head Ø, height (ISO 4762)
 R_SD = 41.5 / 2                      # EduLite front 8x M3 on Ø41.5 (README)
 R_BK = 38.5 / 2                      # EduLite back face 4x M3 depth 8 on Ø38.5 (README); clocking: 37+90k in el05.stp, motor rotated -37 deg
-R_TP, A_TP = 17.5, (30.0, -30.0, 140.0, -140.0)   # chuk v3 tool plate 4x M3 into the disc (gen_chuk3.py --gryp, rose claude/gryp-nub)
+R_TP, A_TP = 17.5, (40.0, -30.0, 140.0, -140.0)   # chuk v3 tool plate 4x M3 into the disc (gen_chuk3.py --gryp, rose claude/gryp-nub)
 SHIM = 1.2                           # EduLite back face to top disc (shims, chosen at assembly)
 
 

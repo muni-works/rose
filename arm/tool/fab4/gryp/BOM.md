@@ -80,7 +80,7 @@ Fasteners seen from outside: the 4 shell bolts' heads, counterbored flush in the
 - **POM bars** (x2): machine from POM-C sheet: 70 x 5.70 x 10.40 (+0/-0.02 on the 10.40 height: it sets the rack running clearance), drill the stack-bolt holes (Ø3.4) at (-31.0, 23.0), (31.0, 23.0); tap 2x M3 x 5.5 into the outer face at x +-6, mid-height (spine ties)
 - **688ZZ seat** (x1): bottom plate Ø16.0 laser bore: check the fit; Loctite 641 retains the bearing (axial load ~0: the two racks cancel the separating force)
 - **sleeve** (x1): cut the 2.5" x 0.049" 6061-T6 tube to 27.2 (square, deburr), black anodize
-- **chuk tool plate** (x1): chuk v3 tool plate Ø48 (gen_chuk3.py --tool --gryp, rose claude/gryp-nub): 4x Ø3.4 countersunk 90 deg at r 17.5, 30/-30/140/-140 deg, heads 0.9 under the top in a Ø6.2 counterbore; 3x Ø6.5 x 2.5 pockets in the underside at r 19.25, 0/90/270 deg (the disc button heads); 0.8 deep pocket r 17-23 for the pad PCB ring, which covers the screw heads (the pogo pins wipe r 17.6-22.4); cable slot under the ring at 180 deg (r 19-22, y +4..+12)
+- **chuk tool plate** (x1): chuk v3 tool plate Ø48 (gen_chuk3.py --tool --gryp, rose claude/gryp-nub): 4x Ø3.4 countersunk 90 deg at r 17.5, 40/-30/140/-140 deg, heads 0.9 under the top in a Ø6.2 counterbore; 3x Ø6.5 x 2.5 pockets in the underside at r 19.25, 0/90/270 deg (the disc button heads); 0.8 deep pocket r 17-23 for the pad PCB ring, which covers the screw heads (the pogo pins wipe r 17.6-22.4); cable slot under the ring at 180 deg (r 19-22, y +4..+12)
 
 ## Mass (gryp4.py, without the 34 g chuk tool half)
 

@@ -1,3 +1,4 @@
+;; OUTDATED: old 3 mm latch hole and three equal lugs, would go into the new arm half in wrong positions. See PROTO.md.
 ;; chuk3_tool_plate_fdm0.15.loon — flat-bed tool plate (C=0.15 mm), print-ready face down on z=0
 ;; Lugs sit flush on the build plate (z 0..1.65-C); Ø16 through-bore accepts chuk3_spigot_plug.
 ;; 100% support-free FDM; 2-op 3-axis CNC.
