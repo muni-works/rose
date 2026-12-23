@@ -57,8 +57,8 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 5. **Opens?** `FT1_T` high: both gates down within 2 us (needs the planned "gate is on" signal), latches stopped, and the bus falls with its known time. Then the same with `FT2_T`, which stops latch 2 only.
    - **Correction, nerv 2026-12-23, with audit: step 5 does NOT find a loose PNP base, a missing PNP or an open collector resistor.** The strike goes straight to each pad (`R971`, `R991`, `R972`, `R992`) and empties the gate without the PNP.
    - ***Proposed* instead, two tests at every start, each gate by itself:**
-     - **5a, ordinary switch-off** (`HS_INP` low, no strike, no latch): 40 ms later both taps have to read empty. With a loose base or no PNP the gate stays nearly full (22 M against about 15 nF: about 0.3 s). The readback as drawn is enough.
-     - **5b, strike:** each pad has to be empty **before** `HS_G` falls, which comes 9 to 17 us later through the latch. Needs the fast signal per gate: one stored bit each, set by `HS_G` falling. *Not drawn.*
+     - **5a, ordinary switch-off** (`HS_INP` low, no strike, no latch), before any port is on: each gate has to drop as above, 50 ms, 70 %. **Agreed with audit 2026-12-23,** the readback as drawn is enough.
+     - **5b, strike** (step 5 stays for it, audit): each pad has to be empty **before** `HS_G` falls, which comes 9 to 17 us later through the latch. Needs the fast signal per gate: one stored bit each, set by `HS_G` falling. *Not drawn, this way of judging it is with audit.*
      - *Left over:* an open collector resistor only makes the PNP slower, by hand a few us. multisim has to show whether that matters.
    - **Start test again after 2 hours at the latest** (audit), because these faults stay hidden in between.
 - **Each test in step 5 stops a latch, so each needs a new press of the start button:** three presses after a trip, two at a normal start.
@@ -70,7 +70,10 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 - **Open until all three are done:** the readback is drawn (done 2026-12-23), multisim has passed the "broke earlier" case with margin, audit agrees.
 - **Gate check, drawn 2026-12-23, not simulated, not written:** `U94` (ADS7128, I2C address `0x11`) reads `Q2_RBA` (AIN0), `Q3_RBA` (AIN1) and `HS_SRC_RBA` (AIN2) every 5 ms. Whole gate: about 0.52 V above the source, empty: about 0. Limit 0.26 V, five in a row (*proposed*), about 50 to 75 ms.
   - **Breaker on and a gate empty:** motors to zero, then breaker open, no new arming (audit 2026-12-22, replaces "finish the step, sit"). **Motors first:** opening at 64 A with a broken line isn't covered. So the robot goes down; only in the overhead support.
-  - **Breaker commanded off and a gate still full after 100 ms:** its PNP or that PNP's base has come loose. That transistor is still on and the bus stays live. Both STOP latches off, ports off, no new arming (*proposed, audit hasn't read it*).
+  - **After every switch-off, a gate still full:** its PNP or that PNP's base has come loose. That transistor is still on and the bus stays live. Both STOP latches off, all ports off, no new arming, stored (audit 2026-12-23: enough for the first robot in the support).
+    - **Read after about 50 ms** (audit; was 100): a full gate only empties through the taps, 23 M and about 16 nF, 0.37 s. After 50 ms about 13 % is gone, after 100 ms already 24 %, hot leakage faster. A healthy one reads empty by then: the filter has 10 ms.
+    - **Compared with the same gate's own reading just before switching off:** gate minus source has to drop by at least 70 %, after the zero below has been taken off.
+    - *Left over, accepted in the support:* hidden until the first switch-off. The ports and the strikes still switch off.
   - **At every start:** both gates have to read empty before and full after closing. Finds a stuck reading.
   - Reading outside 0 to 0.8 V above the source, or five missing in a row: counts as an empty gate.
   - **Not seen, accepted by audit (2026-12-23) for the first robot in the support:** one of a gate's two doubled traces broken. Also not seen: one of the two base resistors open (multisim runs it).
@@ -1275,6 +1278,7 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
 - [ ] **The other way round, plus on `VIN`, minus on `VIN_F`:** climbs and ends at "open" or above 1.5 V. Give it 30 s, capacitors charge first. Written down: ____
 - [ ] Near 0 both ways: `Q1` is shorted. **"Open" both ways: `Q1` or a joint is broken.** Either way: no power, board out.
 - [ ] **Neck turn motor unplugged,** until its slip clutch and end stops are fitted and tested (audit 2026-12-22). Not enabling it isn't enough.
+- [ ] **Once per board, before its first powered test: both traces of each doubled gate line measured one by one** (audit 2026-12-23), because nothing notices a single broken one. How to measure them apart is decided at layout: they meet at both ends. Written down with the board's number.
 - [ ] Both brake plugs back in, before the pack.
 - [ ] **After the test, before anyone touches the neck:** outside of the neck measured, 48 °C or below (audit 2026-12-22). Written down: ____ °C
 - [ ] **The person with the stop button watches the legs the whole time and presses at the first leg that gives way, sticks or shakes** (audit 2026-12-22). nerv doesn't notice a leg motor that still answers but is limp or jammed. Nobody else notices it either. This line belongs in every written procedure for a powered run.
