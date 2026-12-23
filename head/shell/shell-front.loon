@@ -3,7 +3,7 @@
 [use skin [SKIN]]
 [use inside [INSIDE]]
 [use groove [GROOVE]]
-[use joint [TONGUE_OUT TONGUE_IN]]
+[use joint [KEY_OUT KEY_IN]]
 [material "pa12" 0.9 0.9 0.88 0.0 0.6]
 [let PI 3.141592653589793]
 [let sq [fn [v] [* v v]]]
@@ -44,11 +44,15 @@
 [let up-hole [fn [s r z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch SCREW_X [* s SCREW_Y] z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [round r 32]]]]]]]
 [let lo [fn [s a b] [if [> s 0.0] a [- 0.0 b]]]] [let hi [fn [s a b] [if [> s 0.0] b [- 0.0 a]]]]        ; a to b outward, left or right
 [let along-y [fn [r y0 y1 x z] [extrude 0.0 [- y1 y0] 0.0 [sketch x y0 z 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round r 24]]]]]]]
-; tongue: straight along x, 1.8 thick, on a web behind the seam, 0.5 of air to the rear half, reaches 5.5 into it. Left out at the neck, beside the board at the upper left, at one spot on the right and round the catch
-[let TIP_X 11.5] [let WEB_X0 17.6] [let WEB_X1 19.4]
+; the joint's stretches: from, to, in degrees about (y 0, z 92), looking along x, 0 is the left
+[let STRETCH #[#[10.5 25.5] #[42.0 88.5] #[108.5 134.5] #[155.0 169.5] #[186.5 214.0] #[326.0 345.0]]]
+[let ray [fn [a] #[[* 90.0 [cos [* a [/ PI 180.0]]]] [+ 92.0 [* 90.0 [sin [* a [/ PI 180.0]]]]]]]]
+[let wedge [fn [s m x0 x1] [let a [+ [nth s 0] m]] [let b [- [nth s 1] m]] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten #[#[0.0 92.0] [ray a] [ray [/ [+ a b] 2.0]] [ray b]]]]]]]]]
 [let band [fn [pts x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon pts]]]]]]
-[let gaps #[[bx 0.0 -36.0 0.0 40.0 36.0 70.0] [bx 0.0 -47.0 0.0 40.0 47.0 62.0] [bx 0.0 28.0 101.0 40.0 68.0 129.5] [bx 0.0 -70.0 89.0 40.0 -38.0 100.5] [bx 0.0 -16.5 120.0 17.55 0.5 170.0]]]
-[let tongue [cut gaps [difference [band TONGUE_IN 10.0 30.0] [union [band TONGUE_OUT TIP_X 18.5] [intersection [bx WEB_X0 -80.0 0.0 WEB_X1 80.0 200.0] [skin-of GROOVE]]]]]]
+; tongue: straight along x, reaches 4 into a slot of the rear half and is held from both sides with 0.15 of air. On a web behind the seam. As thick as board and frame allow (joint.rs)
+[let TIP_X 13.0] [let WEB_X0 17.6] [let WEB_X1 19.4]
+[let tongue-all [difference [band KEY_IN 10.0 30.0] [union [band KEY_OUT TIP_X 18.5] [intersection [bx WEB_X0 -80.0 0.0 WEB_X1 80.0 200.0] [skin-of GROOVE]]]]]
+[let tongue [union-all [map [fn [s] [intersection [wedge s 0.4 5.0 40.0] tongue-all]] STRETCH]]]
 ; catch: a tongue 11 wide, free for 9, with a round nose that snaps 0.5 behind the rear half's edge
 [let spring [union [along-y 1.0 -12.0 -4.0 CATCH_X CATCH_Z] [union [bx 6.5 [- CATCH_Y CATCH_W] [- CATCH_Z 2.0] 19.7 [+ CATCH_Y CATCH_W] [- CATCH_Z 0.1]] [intersection [bx 17.7 [- CATCH_Y CATCH_W] [- CATCH_Z 1.8] 19.6 [+ CATCH_Y CATCH_W] 170.0] [skin-of GROOVE]]]]]
 ; lugs for the two screws, with a web down into the wall
