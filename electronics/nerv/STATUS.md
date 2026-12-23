@@ -61,6 +61,13 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 
 **Rules for the program (not written yet)**
 - Before pre-charge: `VBUS48` must be below 5 V. If not, a breaker transistor is stuck: don't arm.
+- **No test of `Q1` at start, the program can't do one.** nerv measures only behind `Q1` (`VIN_ADC`), not in front of it, and can't switch `Q1` off (`U1`'s off pin is tied to its ground). So a shorted `Q1` reads the same as a good one, and one that no longer opens fully only reads about 0.7 V low, which looks like a less full pack. Only a `Q1` that is open altogether shows: the board stays dead. **The hand check before every session stays.**
+- **Hand check of `Q1` with the board mounted:** pack unplugged for 10 minutes. Point A: plus contact of the battery plug on nerv's side (`J1` pin 2, reaches `Q1` through `F1`). Point B: plus input screw of the computer's converter (reaches `Q1` through `F2` and `J2` pin 1).
+  - First the voltage from A and from B to ground (minus contact of `J1`): both below 5 V. Otherwise wait.
+  - Diode test, plus on A, minus on B: 0.3 to 0.7 V. The other way round, after up to 30 s: "open" or above 1.5 V. Anything else: no session, board out.
+  - Near 0 both ways: `Q1` or a part next to it is shorted. Open both ways: `Q1`, `F1`, `F2` or the cable to the converter is open.
+  - It doesn't find a dead `U1` or a fault at the gate. `Q1` then carries the current through its body diode, roughly 10 W at 15 A, and gets hot.
+  - Limits by hand from the circuit, nothing measured. Take both readings once on a known good board with the converter connected, before the first session.
 - **Bus gone without an order.** Three causes, told apart in this order: `STOP_CLR` low = button or charging plug. `VIN_ADC` below 36 V = empty pack or pack's own cut-off. Otherwise = breaker tripped. A trip shows only on `VBUS_ADC`, `U2`'s fault pin isn't wired to `U7`. In all three: `BUS_CUT` high, `HS_INP` and all `P*_ENM` low, and stay there. **Never arm again by itself**, only after a person has pressed and turned the button and given the start command. This matters most for the empty pack: without load its voltage rises, and above 35.4 V the breaker chip would switch on again by itself.
 - Arming: only after the stop button was seen open and closed once since power-on, `STOP_CLR` high, no charging plug.
 - Start: pre-charge through `R10` with all ports off, then the breaker, then the ports one after the other.
