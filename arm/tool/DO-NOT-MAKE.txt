@@ -1,0 +1,2 @@
+gryp-chuk-plate.stl (sha256 6b2be906...) and gryp-chuk-plate.loon: DO NOT MAKE.
+Its lugs are 1.65 thick, 1.0 too thin for the final arm half: the springs don't reach them and the tool sits loose.
