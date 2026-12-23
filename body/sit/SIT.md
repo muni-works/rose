@@ -720,3 +720,22 @@ This was tried first. Every joint follows a stored table to a crouch over 2 s, k
 `node getup.ts 951 10` runs ten times sitting down and getting up; the options are at the top of the file.
 
 `npm install`, then `node damping.ts 0` (0 to 4: nerv, knee 5, knee 12, left leg limp, waist limp) or `node stored.ts 2 '{"delay":0.3}'`. `node squat.ts 911 35 '{"fr":2}'` runs 35 varied squats with random seed 911 and 2 N.m of friction. The tables use seeds 911 to 916 (rows of 105: 911 to 913), 35 runs each; the power cuts use 48 each with `'{"fr":2,"rest":10}' '{"cuts":1}'`. Other options: `'{"fr":1,"frr":3,"frj":["roll","aroll"]}'` for more friction in some joints, `"limp":"R"` or `"LW"` for faults, and `'{"toe":0,"heel":0}'` as the last one for the foot as drawn. `LIST=1` in front prints every run. The searches aren't included.
+
+## What flows back into the 48 V bus in the support (23 December)
+For brake's question whether the first robot needs a brake at all. `BODY=narrow HIP=95 node regen.ts CASE SEED RUNS FRICTION`, narrow body, 16 runs per case and more, joint friction 0 to 1 N.m. Simulated, no motor measured.
+
+| Case | After winding and gear losses | Half the winding loss, no gear loss | No losses at all |
+|---|---:|---:|---:|
+| Slow sit, the planned one | 0 J | 0 J | 46 J, 23 W, 7 s |
+| Sit at normal speed (not allowed now) | 0 | 0 | 50 J, 113 W, 2.4 s |
+| Push while standing, up to 0.5 m/s | 0 | 0 | 3 J, 93 W |
+| Push in mid-step | 0 | 0.02 J, 1 W | 13 J, 92 W |
+| A leg motor goes limp, all motors off 30 ms after it's seen, strap catches | 0 | 0 | 0.5 J standing, 22 J in the slow sit, almost all of it from the sit before |
+| Every motor suddenly holds still, in the middle of a sit at normal speed | 0 | 0 | 23 J, 60 W |
+| Every motor to damping only, standing, 50 mm of slack | 0 | 0.03 J, 1 W | 15 J, 84 W |
+| The same in the slow sit, 10 mm | 0 | 0.01 J, 1 W | 26 J, 46 W |
+
+- **Why nothing comes back:** the joints turn slowly. A motor only returns power while its braking torque in N.m is below about 2.3 times the joint's speed in rad/s (hips and knees; ankles 0.9, arms 1.2). Above that its own winding eats everything.
+- **Upper limit, whatever the motors are told:** from the joint speeds in all these runs at most 59 J and 141 W, and that's in the fall after a fault, when the motors are off. In the cases where they stay on (pushes, damping): at most 1.7 J and 26 W. Fastest joint 11 rad/s in a fall, 12 at an ankle in a pushed step.
+- **All of it rests on the winding loss from the makers' data,** 0.377 W per (N.m)2 at the leg joints and 0.721 at arms and waist. The first bench test is one motor turned by hand or by a second one, with the bus voltage watched.
+- **Not simulated:** a fall without the strap, walking, somebody moving a limb by hand, fast arm movements, the energy in the windings at the moment of switching off (very small), a motor with a broken drive.
