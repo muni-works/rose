@@ -18,6 +18,7 @@ rose's shoulder without the base (part 1).
 | **J1 beyond ±60° or faster than 1.5 rad/s, or with the elbow free.** The elbow is strapped straight and the block at +65° has soft padding (section 4) | the end-stop spring is fitted (section 4, step 0) |
 | **J1 above +90°, the robot leaning more than 20°, or more than 0.35 kg in the hand,** with the spring fitted | the first tests are done and the coordinator changes the rule ([why](../study/arm-range/README.md#narrow-shoulder-where-the-end-stops-go)). **Coordinator's rule, 2026-12-22.** J2's 60° limit doesn't protect J1's stop |
 | **A raised arm on the narrow shoulders, even with the robot in its support: tied down or left off** (coordinator, 2026-12-23, until audit says yes) | the side frame is strong enough. Steel straps, a front plate and crossbars are proposed instead of the aluminium tabs (rose), not finished. By hand the old tabs have a factor of 2.3 at 10 N·m, less at the screw holes, 0.9 at 50 and 0.5 at 105. **It counts whatever the cause, a limp fall too, so a torque limit in the motor isn't enough:** a limp arm from 40° outward already brings about 15 N·m at J2's soft stop, from 60° about 23, and the first tests were planned with up to 50. Tests on the bench, without the frame, aren't affected |
+| **Power on an arm that has slipped or fallen limp from above 40°** (coordinator, 2026-12-23) | a person has done the [check by hand](#after-a-slip-or-a-limp-fall) and it passed |
 | **Sitting down with the arms further forward than 30°, or with anything in the hands** | the coordinator changes the rule ([MINI-POWER.md](MINI-POWER.md#when-the-robot-sits-down-at-once)) |
 | **J2 more than 5° inward** (toward the body) | never: at 10° the arm touches the cover of J1's spring. **Once J2's [own stop](../study/mini-j1-stop/HIDDEN.md#j2s-own-stop) is fitted, the software limit is −4°** |
 | **An arm more than 60° outward (J2 below −60°), also not in the support** | the arm is strong enough for a limp fall from there ([what that costs](../study/mini-j1-stop/HIDDEN.md#what-a-stronger-arm-would-cost)). **Coordinator's rule for the first tests, 2026-12-22** |
@@ -163,7 +164,40 @@ Thread locker (Loctite 243) on every screw into a motor.
 | J1 bearing, side load from the end stop: 770 N sideways, about 15 mm in front of J1's face, 20 times. Then check play and turning torque | whether the first coiled stop is allowed to push on it. RobStride gives no limit. **The [smaller coil](../study/mini-j1-stop/HIDDEN.md) needs about 960 N, the [107 mm stop](../study/arm-range/README.md#narrow-shoulder-where-the-end-stops-go) 1,300 N, 20 times, then 1,600 and 2,200 once each,** about 11 mm in front of the face. [How](#sideways-pull-on-j1s-bearing). **Has to pass before that stop gets built** (coordinator) |
 | J1's torque reading against a luggage scale, at about 2.4 and 5 N·m, slowly in and out | whether the motor itself can notice a missing ring in the stop (nerv) |
 | J2's cable loop: bend it 180° many times, unpowered, then measure each wire's resistance and look at the insulation. Number of bends not set yet | how long the loop lasts. The wire's maker gives no bending life. **The loop must be replaceable without taking the shoulder motors apart** |
+| **Unknown: do the bearings of J1, J3 (RS02) and J4 (RS00) survive a limp fall from level?** Calculated tilting load, empty hand: about 128, 83 and 59 N·m. No published limit. Test not planned yet. Until then the [check by hand](#after-a-slip-or-a-limp-fall) after every fall | whether the 40° limit can ever be raised. **Nobody asks RobStride without Cam** |
 | Input capacitance of an RS00, later an RS02, [at 3 V at most](#input-capacitance-of-a-motor) | nerv chooses the port transistors with it. **Until then no real motor on nerv's arm and leg ports** (coordinator): use another supply |
+
+### After a slip or a limp fall
+**Rule (coordinator, 2026-12-23): after a slip or any limp fall from above 40°, no power on that arm until a person has checked J1, J3 and J4 by hand.** If nobody knows how high it was, do the check. The method and the 1 mm are lymb's, not tried yet.
+
+**When the arm is new,** do the check once on both arms and write down how each joint feels and how much it moves. That's what you compare with if the other arm is missing or has fallen too.
+
+**Before you start:** robot sitting or in its support, stop button pressed, motors off, nothing in the hand. Let the arm hang and keep it below 40° the whole time. Fingers out of the shoulder gap and the elbow.
+
+**Look first:** bent or cracked metal, loose screws, a pinched cable, a gap at a seam that wasn't there.
+
+**Then each joint, first on the other arm, then on the one that fell:**
+
+| joint | turn it slowly, about 5 s each way | then rock it: push and pull across its axis, without turning it |
+|---|---|---|
+| J1 | elbow straight, swing the whole arm forward and back | hold the upper arm close to the shoulder and push it up and down, then pull it away from the chest and push it back |
+| J3 | elbow bent to about 90°, use the forearm as a lever and turn the upper arm's lower half | hold the upper arm still above J3 with one hand, rock the elbow forward and back, then sideways |
+| J4 | bend and straighten the elbow | hold the elbow still, rock the forearm sideways, across the way it bends |
+
+Do J3 and J4 twice, with the upper arm's lower half turned by 90° the second time. J2 can move too when you rock J1: watch the seam at J1, not the hand.
+
+**It fails if any of these is true:**
+- It grinds, clicks, scrapes or catches anywhere, and the other arm doesn't.
+- It is clearly harder to turn than the other arm, or hard in one spot and easy in the next. An even, light resistance is normal: that's the gears.
+- It rocks more than the other arm: a knock you can feel, or more than 1 mm of extra movement at the seam or 10 cm away from it.
+- A joint doesn't turn through the range it had.
+- You found something under "Look first".
+- **You aren't sure.** That counts as a fail.
+
+**Failed:** the arm stays without power, tied down or taken off. Don't open the motor. Write down which joint and what you felt, and tell the coordinator.
+**Passed:** write down the date, how high it fell from, and who checked. Then power is allowed again, first moves slowly, below 40° and with an empty hand.
+
+**A pass doesn't prove the bearing is fine,** small damage may not be felt. So repeat the check after the first hour of use.
 
 ### Fixed order for the one RS02
 **Not a preference** (coordinator, 2026-12-22). Each step only starts when the ones above it are done and written down. Mark the motor with a label that says which step it has reached.
