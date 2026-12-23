@@ -339,7 +339,7 @@ When: before the first run, after the first 10 hours with motors, then at every 
 
 ## Brake board: how fast does the short-circuit comparator react?
 
-**Draft, not approved, not read by audit yet.** For U35 and U55. No real short, no motor, no resistors, bus only from a small supply with a current limit. Limits from audit (2026-12-23), the room temperature one is being asked again, see below.
+**Yes on paper from audit (2026-12-23, at `f0ac2d82`), nothing runs from this text.** Still needs a finished board and the coordinator's and Cam's yes. For U35 and U55. No real short, no motor, no resistors, bus only from a small supply with a current limit. Limits from audit (2026-12-23).
 
 Pulse: generator through 1 kohm to the comparator's side of R320 (R520), minus at TP5. Step of 0.5 V (open), 10 us long, once. With R320 that makes 0.25 V behind the filter, and it climbs about as fast as in a hard short. Never above 1 V. **A sharper step would make the chip look faster than it is in a short.**
 
@@ -348,7 +348,11 @@ Measured with two probes: from the moment the filter crosses the threshold (meas
 | | When | At most |
 |---|---|---|
 | First board, both channels | -10 C, room temperature, 85 C at the chip | 0.6 us |
-| Every further board, both channels | room temperature, once | 0.45 us (audit). **About what TI's typical chip needs, so good boards could fail** |
+| Every further board, both channels | room temperature, once | 0.6 us divided by how many times slower the first board gets at its worst temperature, minus the measuring error |
+
+**A board over its limit isn't used, no exceptions by calculation** (audit). If the filter (R320, C320) or the threshold changes, both the 0.6 us and the 0.5 V of the pulse have to be set again.
+
+Audit's check by hand: the filter climbs about 0.22 V/us at the threshold in this test, 0.20 to 0.22 in a hard short from zero current. A short during braking climbs slower, about 0.15, but its current ends lower.
 
 ## Capacitor vents: does the splash sheet work? (hart's wish, later)
 
