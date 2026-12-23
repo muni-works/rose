@@ -1329,3 +1329,45 @@ audit: yes to the shape as the basis for drawing, on paper only. Checked from 19
 - Soft cover not checked, none is drawn. Combined errors in two directions not run.
 
 **Shoulder for gryp:** origin on the nod axis, x forward, y left, z up. ((sqrt(x^2 + z^2) / 41)^2.5 + (|y| / 31)^2.5) = 1, outer face. Opening the same with 43 and 33. Stem r 26.5 from 42 below the axis upward, joined to the shoulder with a small blend about 30 below. At the back it is needed up to 12.5 over the axis.
+
+### Second round with audit and hart (2026-12-23, calculated, nothing measured)
+
+**Edge of the opening: audit agrees to about 1.2 mm, smooth, no burr.** Smallest opening angle (`pinch.rs`, sides drawn 0.2 tighter there):
+
+| Opening off by | Edge 1.2 | Edge 1.5 |
+|---|---:|---:|
+| 1 mm in one direction | 70 (first run) | 68 |
+| 0.7 back and 0.7 up | 68 | **63, fails** |
+| 1 back and 1 up | **64, fails** | not run |
+
+- So: edge at most about 1.2, not 1.5, and all errors together at most 1 mm in any direction. 1 and 1 also opens the gap to 3.32.
+- Sides 0.2 tighter gives 1.85 to 2.06 centred, but only 0.87 when 1 mm off sideways. About 0.1 tighter is the better middle: roughly 0.9 allowed to either side.
+
+**Where the head presses on a finger (`press.rs`), 1 mm off in one direction included (not every direction for the angles). Distance of the touching point from the nod axis / lever of the pressing force / smallest opening angle:**
+
+| Direction | 8 mm | 12 | 16 | 20 |
+|---|---|---|---|---|
+| front, back | 43 / 40 / 70 | 44 / 40 / 70 | 45 / 41 / 71 | 46 / 42 / 70 |
+| 15 degrees aside | 42 / 38 / 72 | 43 / 39 / 71 | 44 / 40 / 71 | 44 / 41 / 72 |
+| 30 aside | 36 / 32 / 103 | 37 / 32 / 73 | 37 / 33 / 73 | 38 / 33 / 73 |
+| **45 aside** | **27 / 21 / 106** | **27 / 21 / 76** | **27 / 21 / 76** | **27 / 21 / 76** |
+| 60 aside | 19 / 10 / 102 | 19 / 10 / 93 | 19 / 9 / 80 | 19 / 9 / 80 |
+| side | 16 / 0 | 16 / 0 | 16 / 0 | 16 / 0 |
+
+Diagonally the lever is only about half of the 40 mm used so far, so the same motor torque presses about twice as hard if the finger cannot slide away. It can on paper (76 degrees and more). With audit.
+
+**Tipping with the new neck top (`tipdesk.mjs`, TOP holds the head's highest point per nod, from the drawn head).** Disc 22 thick, standing ring 10 inside the rim, pocket guessed at 80 x 30 x 13, balance point from before the new shell, nod 19 back to 20 down. Crown at most 202 over the desk.
+
+| Disc | Weight | Light head | Expected | Heavy |
+|---:|---:|---:|---:|---:|
+| 200 | 4.3 kg | 22.6 N | 23.4 | 24.6 |
+| **204** | 4.5 kg | **24.1** | 25.0 | 26.1 |
+| 212 | 5.0 kg | 27.2 | 28.2 | 29.4 |
+
+204 stays. It leaves about 2 N, roughly 0.45 kg or 60 cm3 of steel, for a bigger pocket. It slides at 27 N only if friction is 0.5; below about 0.45 it slides before it tips.
+
+**Air: first heads carry a block, not a cell, so the gas rules do not bind them (hart).** Openings are drawn so some can be closed later. Rooms at 36 W, clean / dirty / harsh (`newair2.rs`, `newair.rs`), old cooler and fan:
+
+- **First head:** in 7.8 cm2 (gap 4.6, slots at 60 % open under the chin and behind the neck 3.2), warm air out under the back step again. The step is about 124 long and 6 deep, so 7.4 cm2 rather than the 10.5 counted earlier: **about 30 / 29 / 16 C.** With 10.5 it would be 32 / 31 / 19. No thick seam and no moved ears needed.
+- **Head with a cell:** in about 4.2 (front and sides only), out through a 4 mm seam 5.2: **21 / 20 / 2 C.** With a 2 mm seam 9 / 8 / none.
+- So the seam at the back stays open in the first head. Slot 9 high with room for 10. hart's board has no place yet.

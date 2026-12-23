@@ -94,4 +94,7 @@ fn main(){LV.store(2,std::sync::atomic::Ordering::Relaxed);BK.set(S{b:0.,c:0.,w:
  for z in [124.0f64,127.,130.,133.]{for xe in [-10.0f64,-23.]{let mut pts=vec![];let mut x=xe;while x> -45.{pts.push([x,out_y(x,z)]);x-=0.5}let ys=pts.last().unwrap()[1];let mut y=ys;while y>=0.{let xx=out_x(y,z);if xx< -45.{pts.push([xx,y])}y-=0.5}let l:f64=pts.windows(2).map(|w|(w[1][0]-w[0][0]).hypot(w[1][1]-w[0][1])).sum::<f64>()*2.;print!("slot at z {z}, from x {xe} round the back: {l:.0} long; middle half covered, open");for h in [8.,9.,10.]{print!(" {h} high {:.1}",l/2.*h/100.)}println!(" cm2")}}
  // seam at x 17
  for (z0,z1) in [(60.0f64,125.0f64),(70.,125.)]{let mut l=0.;let mut z=z0;let mut p=out_y(17.,z);while z<z1{z+=0.5;let q=out_y(17.,z);l+=0.5f64.hypot(q-p);p=q}println!("seam from z {z0} to {z1}: {l:.0} long per side; 2.6 cm2 needs {:.1} mm, 2 mm gives {:.1} cm2, 3 mm {:.1}",260./l,l*0.02,l*0.03)}
+ // warm air out under the back step: strip between the upper shell's lower edge (z 57 - 0.004 y^2) and 4.2 below it, on the back and rear flanks
+ let mut l=0.0f64;let mut a=0.0f64;let mut q:Option<P>=None;for yi in 0..=100{let y=yi as f64*0.5;let e=57.-0.004*y*y;let x=out_x(y,e+3.);if x> -40.{break}let p=[x,y,e];if let Some(b)=q{let d=(p[0]-b[0]).hypot(p[1]-b[1]);l+=d;let on=1.-ss(-52.,-28.,x);a+=d*4.2*on}q=Some(p)}
+ println!("back step: about {:.0} long, dark strip {:.1} cm2, seen from behind; step 6 deep",2.*l,2.*a/100.);
 }
