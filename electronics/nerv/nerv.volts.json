@@ -1,0 +1,1186 @@
+{
+ "by": "nerv",
+ "nets": {
+  "+3V3": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "+5V": {
+   "high": 5.1,
+   "fault": 5.7,
+   "why": "behind U28 from +5V_BK"
+  },
+  "+5V_BK": {
+   "high": 5.1,
+   "fault": 5.7,
+   "why": "behind U58 when U5 shorts: 5.33 V at most with the fast trip, 5.61 V if only the over-voltage input acts (audit, nerv-5v-samsung.ts: 50 mohm, 5 x 22 and 4 x 100 uF, switching times assumed at twice TI typical), microseconds; bench test 15 gates it"
+  },
+  "BK1_BST": {
+   "high": 70,
+   "fault": 102,
+   "why": "above VIN by the gate supply; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+  },
+  "BK1_EN": {
+   "high": 2.7,
+   "fault": 95,
+   "why": "VIN_BUCK x 0.0509; R21 open: full input voltage"
+  },
+  "BK1_FB": {
+   "high": 1.22,
+   "fault": 4.8,
+   "why": "U5 regulates 1.2 V; one divider resistor open or C90 coupling, +5V_RAW stays under 8 V then"
+  },
+  "BK1_PG": {
+   "high": 3.4,
+   "fault": 95,
+   "why": "dead U5: only R25 (100k) hangs on it, 0.8 mA into +3V3"
+  },
+  "BK1_RIPP": {
+   "high": 5.1,
+   "fault": 20,
+   "why": "sits at +5V_RAW through C89"
+  },
+  "BK1_RON": {
+   "high": 1.3,
+   "fault": 2,
+   "why": "set resistor to ground"
+  },
+  "BK1_SW": {
+   "high": 56,
+   "fault": 88,
+   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+  },
+  "BK2_FB": {
+   "high": 0.61,
+   "fault": 3.6,
+   "why": "0.6 V feedback of the 3.3 V supply"
+  },
+  "BK2_SW": {
+   "high": 5.1,
+   "fault": 5.9,
+   "why": "swings between 0 and +5V"
+  },
+  "BOOT0": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "BRK_12": {
+   "high": 14.5,
+   "fault": 57,
+   "why": "D5 less Q9 threshold; Q9 shorted: bus through R93 1k"
+  },
+  "BRK_D": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "BRK_F": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "BRK_G": {
+   "high": 14.5,
+   "fault": 57,
+   "why": "U22 from BRK_12"
+  },
+  "BRK_M": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "BRK_O": {
+   "high": 14.5,
+   "fault": 57,
+   "why": "U22 from BRK_12"
+  },
+  "BRK_OK": {
+   "high": 3.0,
+   "fault": 4.7,
+   "why": "1:18.8 of BRK_D; PC1 is 5 V tolerant only as digital input, 80 uA at most"
+  },
+  "BRK_P": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "BRK_PG": {
+   "high": 15.6,
+   "fault": 16.5,
+   "why": "D5 15 V"
+  },
+  "BRK_REF": {
+   "high": 5.01,
+   "fault": 5.1,
+   "why": "U21 5.000 V"
+  },
+  "BRK_S": {
+   "high": 5.4,
+   "fault": 8.3,
+   "why": "200k over 20.8k, 88 V bus"
+  },
+  "BTN_PWR": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "10k to +3V3"
+  },
+  "BUS_CUT": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "CAN1_RX": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "CAN1_TX": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "CAN2_RX": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "CAN2_TX": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "CAN3_RX": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "CAN3_TX": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "CANX4_CS": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "CANX_INT": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "CAN_STBY": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "CHG_NC": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "100k to +3V3"
+  },
+  "CHG_S": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "from STOP_Q"
+  },
+  "FL_CS": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "FL_MISO": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "FL_MOSI": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "FL_SCK": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "HSE_IN": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "HSE_OUT": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "HS_BST": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "HS_CSP": {
+   "high": 56,
+   "fault": 88,
+   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+  },
+  "HS_DIODE": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "HS_EN": {
+   "high": 2.1,
+   "fault": 3.4,
+   "why": "470k/16.2k of VIN"
+  },
+  "HS_FLT_T": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "HS_G": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "HS_IMON": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "HS_INP": {
+   "high": 3.1,
+   "fault": 4.3,
+   "why": "dead U2: 95 V through 47k into 2.2k = 4.25 V"
+  },
+  "HS_INP_G": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "through C57; D41 holds -0.4 V",
+   "low": -0.5
+  },
+  "HS_ISCP": {
+   "high": 56,
+   "fault": 88,
+   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+  },
+  "HS_IWRN": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "HS_PCG": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "HS_PCH": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "MCU pin"
+  },
+  "HS_PD": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "HS_PU": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "HS_SNSN": {
+   "high": 56,
+   "fault": 88,
+   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+  },
+  "HS_SNSP": {
+   "high": 56,
+   "fault": 88,
+   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+  },
+  "HS_TMR": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "I2C_SCL": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "I2C_SDA": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "ID_G": {
+   "high": 70,
+   "fault": 102,
+   "why": "above VIN by the gate supply; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+  },
+  "ID_GND": {
+   "high": 1,
+   "fault": 45,
+   "why": "U1 ground behind D10 and R320; in the 10 us spike D111 (62 V Zener) lifts it to VIN_F minus about 60 V, 35 V nominal, 45 V with the lowest Zener voltage and margin (calculated)"
+  },
+  "ID_VS": {
+   "high": 56,
+   "fault": 88,
+   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+  },
+  "IMU_CS": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "IMU_INT": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "IMU_SDO": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "NRST": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P1_BST": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P1_CANH": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P1_CANL": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P1_CSP": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P1_DIODE": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P1_EN": {
+   "high": 3.1,
+   "fault": 5.1,
+   "why": "1k from the MCU, 10k down"
+  },
+  "P1_ENM": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P1_FLTT": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P1_GB": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P1_IMON": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P1_ISCP": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P1_IWRN": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P1_OUT": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P1_PD": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P1_PU": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P1_SH": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P1_SNN": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P1_SNP": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P1_SRC": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes. Below ground -4 V when a short is cut, D31-D34 (chip takes -30)",
+   "low": -4
+  },
+  "P1_TMR": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P2_BST": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P2_CANH": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P2_CANL": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P2_CSP": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P2_DIODE": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P2_EN": {
+   "high": 3.1,
+   "fault": 5.1,
+   "why": "1k from the MCU, 10k down"
+  },
+  "P2_ENM": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P2_FLTT": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P2_GB": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P2_IMON": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P2_ISCP": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P2_IWRN": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P2_OUT": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P2_PD": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P2_PU": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P2_SH": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P2_SNN": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P2_SNP": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P2_SRC": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes. Below ground -4 V when a short is cut, D31-D34 (chip takes -30)",
+   "low": -4
+  },
+  "P2_TMR": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P3_BST": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P3_CANH": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P3_CANL": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P3_CSP": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P3_DIODE": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P3_EN": {
+   "high": 3.1,
+   "fault": 5.1,
+   "why": "1k from the MCU, 10k down"
+  },
+  "P3_ENM": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P3_FLTT": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P3_GB": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P3_IMON": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P3_ISCP": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P3_IWRN": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P3_OUT": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P3_PD": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P3_PU": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P3_SH": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P3_SNN": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P3_SNP": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P3_SRC": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes. Below ground -4 V when a short is cut, D31-D34 (chip takes -30)",
+   "low": -4
+  },
+  "P3_TMR": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P4_BST": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P4_CANH": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P4_CANL": {
+   "high": 5,
+   "fault": 57,
+   "why": "CAN; a crushed cable can put the port voltage on it"
+  },
+  "P4_CSP": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P4_DIODE": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P4_EN": {
+   "high": 3.1,
+   "fault": 5.1,
+   "why": "1k from the MCU, 10k down"
+  },
+  "P4_ENM": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P4_FLTT": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P4_GB": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P4_IMON": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P4_ISCP": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P4_IWRN": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P4_OUT": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P4_PD": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P4_PU": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P4_SH": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P4_SNN": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P4_SNP": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "P4_SRC": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes. Below ground -4 V when a short is cut, D31-D34 (chip takes -30)",
+   "low": -4
+  },
+  "P4_TMR": {
+   "high": 5,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "PC48": {
+   "high": 56,
+   "fault": 88,
+   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+  },
+  "PC_S": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "PMUX_PR1": {
+   "high": 1.2,
+   "fault": 1.4,
+   "why": "+5V_BK x 0.233"
+  },
+  "PORT_FLT": {
+   "high": 3.4,
+   "fault": 3.9,
+   "why": "dead port chip: 1.9 mA through 47k into D110; D92 blocks U2"
+  },
+  "Q2_G": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "Q3_G": {
+   "high": 70,
+   "fault": 102,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "SPI_MISO": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "SPI_MOSI": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "SPI_SCK": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "STOP_CLR": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "STOP_KILL": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "470k/16.2k of VIN"
+  },
+  "STOP_NC": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "100k to +3V3"
+  },
+  "STOP_PRE": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "10k to +3V3"
+  },
+  "STOP_Q": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "STOP_QN": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "SWCLK": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "SWDIO": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "U18_RXCAN": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "U18_TXCAN": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply or logic; 5.1 V if U6 shorts"
+  },
+  "USB_CC1": {
+   "high": 1.2,
+   "fault": 5.5,
+   "why": "5.1k to ground; a bad cable could join it to VBUS"
+  },
+  "USB_CC2": {
+   "high": 1.2,
+   "fault": 5.5,
+   "why": "5.1k to ground; a bad cable could join it to VBUS"
+  },
+  "USB_DM": {
+   "high": 3.6,
+   "fault": 5.5,
+   "why": "USB data; a bad cable could join it to VBUS"
+  },
+  "USB_DP": {
+   "high": 3.6,
+   "fault": 5.5,
+   "why": "USB data; a bad cable could join it to VBUS"
+  },
+  "USB_VBUS": {
+   "high": 5.5,
+   "fault": 5.5,
+   "why": "USB 5 V supply, 4.75-5.5 V"
+  },
+  "VBUS48": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+  },
+  "VBUS_ADC": {
+   "high": 3.2,
+   "fault": 4.9,
+   "why": "1:18, 187k limits to 0.5 mA"
+  },
+  "VCAP1": {
+   "high": 1.36,
+   "fault": 1.4,
+   "why": "processor core supply"
+  },
+  "VCAP2": {
+   "high": 1.36,
+   "fault": 1.4,
+   "why": "processor core supply"
+  },
+  "VDDA": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V supply behind FB2; 5.1 V if U6 shorts"
+  },
+  "VIN": {
+   "high": 56,
+   "fault": 88,
+   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+  },
+  "VIN_ADC": {
+   "high": 3.2,
+   "fault": 4.9,
+   "why": "1:18, 187k limits to 0.5 mA"
+  },
+  "VIN_BUCK": {
+   "high": 56,
+   "fault": 88,
+   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+  },
+  "VIN_F": {
+   "high": 56,
+   "fault": 88,
+   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+  },
+  "VIN_RAW": {
+   "high": 56,
+   "fault": 88,
+   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+  },
+  "VIN_S": {
+   "high": 56,
+   "fault": 88,
+   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+  },
+  "Y4_OSC1": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "Y4_OSC2": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "crystal pins, inside the 3.3 V supply"
+  }
+ },
+ "between": [
+  {
+   "a": "P1_BST",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P1_PU",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P1_PD",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P1_GB",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P2_BST",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P2_PU",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P2_PD",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P2_GB",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P3_BST",
+   "b": "P3_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P3_PU",
+   "b": "P3_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P3_PD",
+   "b": "P3_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P3_GB",
+   "b": "P3_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P4_BST",
+   "b": "P4_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P4_PU",
+   "b": "P4_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P4_PD",
+   "b": "P4_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P4_GB",
+   "b": "P4_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "Q3_G",
+   "b": "VBUS48",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "HS_PCG",
+   "b": "PC_S",
+   "high": 13,
+   "fault": 14,
+   "why": "same charge pump"
+  },
+  {
+   "a": "HS_ISCP",
+   "b": "HS_SNSN",
+   "high": 0.1,
+   "fault": 8,
+   "why": "both hang on RS1 through ohms; 542 A in 0.3 mohm is 0.16 V, and D95-D97 hold the pins"
+  },
+  {
+   "a": "BK1_BST",
+   "b": "BK1_SW",
+   "high": 5.2,
+   "fault": 5.5,
+   "why": "U5 makes 5 V for its high-side drive (SNVSAU4D)"
+  },
+  {
+   "a": "ID_VS",
+   "b": "ID_GND",
+   "high": 50.4,
+   "fault": 84,
+   "why": "R1 and D139"
+  },
+  {
+   "a": "ID_G",
+   "b": "VIN_F",
+   "high": 13,
+   "fault": 15,
+   "why": "LM74700 gate drive above ANODE"
+  },
+  {
+   "a": "P1_SRC",
+   "b": "P1_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "P2_SRC",
+   "b": "P2_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "P3_SRC",
+   "b": "P3_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "P4_SRC",
+   "b": "P4_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "BK1_SW",
+   "b": "BK1_BST",
+   "high": 0.3,
+   "fault": 1,
+   "why": "the bootstrap diode in the chip conducts"
+  },
+  {
+   "a": "HS_SNSN",
+   "b": "HS_ISCP",
+   "high": 0.1,
+   "fault": 8,
+   "why": "as the other way round"
+  },
+  {
+   "a": "HS_G",
+   "b": "Q2_G",
+   "high": 1,
+   "fault": 16,
+   "why": "one diode drop; the whole gate drive if the line breaks"
+  },
+  {
+   "a": "Q2_G",
+   "b": "HS_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "Q2_G",
+   "b": "HS_G",
+   "high": 1,
+   "fault": 16,
+   "why": "PNP conducts above one drop"
+  },
+  {
+   "a": "HS_G",
+   "b": "Q3_G",
+   "high": 1,
+   "fault": 16,
+   "why": "one diode drop; the whole gate drive if the line breaks"
+  },
+  {
+   "a": "Q3_G",
+   "b": "HS_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "the other way: a conducting diode or ohms"
+  },
+  {
+   "a": "Q3_G",
+   "b": "HS_G",
+   "high": 1,
+   "fault": 16,
+   "why": "PNP conducts above one drop"
+  }
+ ],
+ "floats": {}
+}

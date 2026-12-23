@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "5b3e2a909be9175ff03bada6a066de40fd4e24dc84364e3f37ab4b5050a0a446",
+  "part": "TI TPS48111LQDGXRQ1",
+  "drawing": "TI 4226944/A, land pattern, SLUSEE5E page 48; pin numbers page 5",
+  "date": "2026-12-22",
+  "drawn_by": "gen_lib.py (nerv, PR #11); pin 1 mark by the nerv worker",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
+}

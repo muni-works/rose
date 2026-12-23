@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "f5a3312a4c79b1d1c130a64cdc8b4b0d8db6aae0a9922694ff5abc87afac361c",
+  "part": "Schurter 3403.0281.23",
+  "drawing": "Schurter UMT-H datasheet, page 2, soldering pads (copy hosted by CERN; 5 A type in the table on page 4)",
+  "date": "2026-12-22",
+  "drawn_by": "nerv worker (Claude agent)",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": "not needed: fuse, both ways round are the same"
+  }
+}

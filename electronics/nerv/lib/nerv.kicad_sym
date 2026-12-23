@@ -316,4 +316,37 @@
 			(pin passive line (at 17.78 -5.08 180) (length 5.08) (name "EP" (effects (font (size 1.27 1.27)))) (number "9" (effects (font (size 1.27 1.27)))))
 		)
 	)
+	(symbol "NMOS_LFPAK88"
+		(exclude_from_sim no) (in_bom yes) (on_board yes)
+		(property "Reference" "Q" (at 0 7.62 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "NMOS_LFPAK88" (at 0 -7.62 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Package_TO_SOT_SMD:LFPAK88" (at 0 0.00 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(symbol "NMOS_LFPAK88_0_1"
+			(rectangle (start -15.24 5.08) (end 15.24 -5.08) (stroke (width 0.254) (type default)) (fill (type background)))
+		)
+		(symbol "NMOS_LFPAK88_1_1"
+			(pin passive line (at -20.32 2.54 0) (length 5.08) (name "S" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
+			(pin passive line (at -20.32 0.00 0) (length 5.08) (name "S" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
+			(pin passive line (at -20.32 -2.54 0) (length 5.08) (name "S" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27)))))
+			(pin input line (at 20.32 1.27 180) (length 5.08) (name "G" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+			(pin passive line (at 20.32 -1.27 180) (length 5.08) (name "D" (effects (font (size 1.27 1.27)))) (number "5" (effects (font (size 1.27 1.27)))))
+		)
+	)
+	(symbol "TLV1805DBV"
+		(exclude_from_sim no) (in_bom yes) (on_board yes)
+		(property "Reference" "U" (at 0 7.62 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "TLV1805DBV" (at 0 -7.62 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(symbol "TLV1805DBV_0_1"
+			(rectangle (start -10.16 5.08) (end 10.16 -5.08) (stroke (width 0.254) (type default)) (fill (type background)))
+		)
+		(symbol "TLV1805DBV_1_1"
+			(pin input line (at -15.24 2.54 0) (length 5.08) (name "IN+" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27)))))
+			(pin input line (at -15.24 0.0 0) (length 5.08) (name "IN-" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
+			(pin power_in line (at -15.24 -2.54 0) (length 5.08) (name "V-" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
+			(pin power_in line (at 15.24 2.54 180) (length 5.08) (name "V+" (effects (font (size 1.27 1.27)))) (number "6" (effects (font (size 1.27 1.27)))))
+			(pin output line (at 15.24 0.0 180) (length 5.08) (name "OUT" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+			(pin input line (at 15.24 -2.54 180) (length 5.08) (name "SHDN" (effects (font (size 1.27 1.27)))) (number "5" (effects (font (size 1.27 1.27)))))
+		)
+	)
 )

@@ -1,3 +1,13 @@
+**2026-12-23: circuit changed for the first robot (75 x 90 mm). Not placed, not routed, not reviewed. DO NOT ORDER.**
+- `nerv.loon` and `nerv.kicad_sch` are new. **`place/`, `fab/`, `renders/`, `SPEC.md`, `VALUES.md` and the text below still describe the old 85 x 56 board.**
+- Pack: 12 cells, own BMS, XT60. Charging goes straight to the pack, never through this board. Gone: Ethernet, neck and hart CAN, panel and HAT plugs, the INA228, port 5.
+- New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4`, clamps, port transistors made for inrush.
+- Fixed: `J1` polarity, CAN pins of `J11` to `J14`, `D1`'s clamp voltage, endless retry after a trip.
+- ERC (KiCad 10.0.9): 0 errors, 3 known warnings. Simulations (ngspice) used approximate transistor and clamp models.
+- Open: jump at the breaker chip's input when a short is cut (above 60 V/us), the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper.
+
+---
+
 **2026-12-22: rev A3 (JLC-stock build). Layout and fab files regenerated; NOT orderable.**
 - **Blocker, also in A2:** high-current nets are joined by ~0.11 mm tracks, including the 30 A input `F1` → `Q1`. Measured table in `fab/FAB_README.md`. Needs a power-copper pass.
 - ERC 0 errors, DRC 0 errors / 0 unconnected on a KiCad refill, parity and BOM/CPL clean.
