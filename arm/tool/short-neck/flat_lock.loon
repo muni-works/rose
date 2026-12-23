@@ -59,11 +59,9 @@
 ;; ---- the torso's or disc's half. Claws with the shoulder that rests on the lip, wall, ledge under the lugs. On the robot the tube and the flange under the crush ring
 [let torso-top [union [tube 27.4 35.4 -11.4 -8.6] [union [three 24.6 27.6 -11.4 -8.6 LUG 18.5] [union [tube 27.4 29.8 -17.8 -11.3] [tube 21.6 27.6 -17.8 -15.0]]]]]
 [let torso-round [if [> DESK 0.5] torso-top [union torso-top [union [tube 23.8 25.6 -44.0 -17.0] [union [tube 23.8 27.4 -44.0 -39.5] [tube 25.5 31.9 -44.0 -41.0]]]]]]
-;; desk only: the board has a tongue to nogn's board, which lies in front (skul). It runs under the ring, which is 0.4 thinner there so metal and tracks don't touch
-[let at-tongue [fn [s] [rotate 0 0 180.0 s]]]
-[let torso-half [difference [if [> DESK 0.5] [at-tongue [box -11.0 -32.0 -18.5 11.0 -23.4 -17.4]] [box 90.0 90.0 90.0 91.0 91.0 91.0]] [difference [at-latch [box -6.3 -31.0 -18.5 6.3 -20.0 -12.7]] torso-round]]]
+[let torso-half [difference [at-latch [box -6.3 -31.0 -18.5 6.3 -20.0 -12.7]] torso-round]]
 ;; pads on a board under the ledge, with the post for switch B
-[let torso-board [union [if [> DESK 0.5] [union [disc 23.2 -19.4 -17.8] [at-tongue [box -10.0 -45.0 -19.4 10.0 -15.0 -17.8]]] [disc 23.2 -19.4 -17.8]] [rotate 0 0 202.0 [translate 11.6 0 -18.0 [cylinder 1.0 5.5]]]]]
+[let torso-board [union [disc 23.2 -19.4 -17.8] [rotate 0 0 202.0 [translate 11.6 0 -18.0 [cylinder 1.0 5.5]]]]]
 ;; three flat springs 0.7 thick with a nose each. Their pockets aren't drawn
 [let springs [union [three 24.7 25.4 -14.6 -11.8 SPRING 16.0] [if [> SNAP 0.5] [three 24.1 24.8 -14.6 -11.8 SPRING 2.5] [three 24.7 24.8 -14.6 -11.8 SPRING 2.5]]]]
 ;; latch: one piece, slides straight down. Tongue in the hub's notch, tab beside the foot, level with the surface. A step at its side for the bolt, nothing under it there, so the bolt doesn't catch when everything leans
@@ -77,15 +75,19 @@
 [let lip-ring [difference [twelve hole] [difference [at-latch [box -8.0 -60.0 -20.0 8.0 -25.0 -10.0]] [union [tube 30.7 35.7 -19.5 -11.5] [tube 35.6 52.0 -19.5 -15.5]]]]]
 [let screws [union [twelve screw] [twelve head]]]
 [let bolt [at-latch [translate [* 5.5 [- 1.0 BOLT]] 0 0 [translate 3.0 -40.0 -9.4 [rotate 0 90 0 [cylinder 1.25 7.0]]]]]]
-[let coil [difference [at-latch [translate 0 -40.0 -9.4 [rotate 0 90 0 [cylinder 1.5 40.0]]]] [at-latch [box 9.0 -47.5 -12.5 23.0 -38.8 -4.3]]]]
+[let coil [difference [at-latch [translate 0 -40.0 -9.4 [rotate 0 90 0 [cylinder 1.5 40.0]]]] [at-latch [box 9.0 -47.5 -12.5 23.0 -38.8 -5.3]]]]
 [let plate [difference [twelve hole] [difference [disc 40.0 -31.0 -18.0] [box -60.0 -58.0 -29.5 60.0 58.0 -19.5]]]]
 [let skin [difference [at-latch [box -8.0 -45.5 -5.0 8.0 -30.0 1.0]] [difference [disc 42.0 -5.0 1.0] [box -60.0 -58.0 -4.0 60.0 58.0 0.0]]]]
 [let crush [tube 30.7 31.9 -41.0 -19.5]]
 ;; shoulder motors, simple outline from rose: 65 across from x 43, 73 across from x 58
 [let along [fn [r x0 x1] [translate x0 0 -71.5 [rotate 0 90 0 [cylinder r [- x1 x0]]]]]]
 [let shoulder [union [along 32.5 43.0 58.5] [along 36.5 58.0 70.0]]]
-;; desk disc 22 thick: carries the shoulder at r 30.7 to 35.7 like the lip, room for board, latch and coil. Outer edge is skul's
-[let desk-disc [difference [union [at-tongue [box -11.0 -46.0 -20.0 11.0 -25.0 -17.0]] [union [union [disc 30.7 -19.5 1.0] [disc 36.2 -11.5 1.0]] [union [union [at-latch [box -8.0 -43.0 -19.5 8.0 -25.0 1.0]] [at-latch [box -8.0 -45.5 -5.0 8.0 -30.0 1.0]]] [at-latch [box 1.0 -48.0 -13.0 24.0 -38.5 -4.0]]]]] [disc 102.0 -22.0 0.0]]]
+;; desk disc 24 thick, only a base (Cam): no board but the contacts, no bolt, no coil. Carries the shoulder at r 30.7 to 35.7 like the lip. Outer edge is skul's
+;; wires from the contacts straight back to the USB-C, on the floor under the latch. Four screws from below with spacers pull the lower half down onto its shoulder
+[let wires [at-latch [union [box -4.0 -60.0 -21.9 4.0 -10.0 -19.5] [box -4.0 -60.0 -21.9 4.0 -25.0 -18.4]]]]
+[let post [fn [a] [rotate 0 0 a [translate 25.4 0 -24.0 [cylinder 2.0 6.15]]]]]
+[let posts [union [union [post 45.0] [post 135.0]] [union [post 225.0] [post 315.0]]]]
+[let desk-disc [difference [union [union [disc 30.7 -22.0 1.0] [disc 36.2 -11.5 1.0]] [union [union [at-latch [box -8.0 -45.5 -22.0 8.0 -25.0 1.0]] [at-latch [box -6.0 -62.0 -22.0 6.0 -40.0 -16.0]]] [union posts [translate 0 27.0 -30.0 [cylinder 3.0 20.0]]]]] [disc 95.0 -24.0 0.0]]]
 [material "steel" 0.62 0.66 0.70 0.8 0.35]
 [material "gold" 0.86 0.62 0.18 0.5 0.4]
 [material "red" 0.80 0.25 0.20 0.2 0.5]
@@ -112,10 +114,12 @@
 [root [show [leaning torso-board]] "green"]
 [root [show [leaning springs]] "steel"]
 [root [show [leaning latch]] "orange"]
-[root [show bolt] "red"]
-[root [show coil] "dark"]
 ;; on the desk the disc stands for lip ring, plate, skin and shoulder motors
-[let on-robot [fn [s] [if [> DESK 0.5] coil s]]]
+[let on-robot [fn [s] [if [> DESK 0.5] desk-disc s]]]
+[root [show [on-robot bolt]] "red"]
+[root [show [on-robot coil]] "dark"]
+[root [show [if [> DESK 0.5] wires plate]] "green"]
+[root [show [if [> DESK 0.5] posts plate]] "steel"]
 [root [show [if [> DESK 0.5] desk-disc plate]] "pale"]
 [root [show [on-robot lip-ring]] "steel"]
 [root [show [on-robot screws]] "dark"]

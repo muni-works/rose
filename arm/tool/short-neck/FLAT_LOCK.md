@@ -109,15 +109,19 @@ audit says yes for the first robot on the bench, and looks at it again before it
 
 If 5 Nm turn out too low after wear, a deeper notch or thicker lugs come first (audit). If 2 can't be done at all, the bolt has to hold the lock itself, and that's a question for Cam.
 
-## Contact board in the desk disc
-- **On the desk the board has a tongue,** 20 mm wide, that runs under the lock's ring to nogn's board in front (skul). Drawn, no overlaps with the lock on the desk. The ring is 0.4 mm thinner there, so metal and tracks don't touch.
-- **Its pocket in the disc starts 17 mm below the surface, not 14.** Above it the disc carries the lock's shoulder. With 5.5 mm of steel left about 110 MPa at 2,000 N, with 2.5 about 530, by hand.
-- **The contacts push the board down,** so it needs support: a plate that doesn't conduct, 0.6 mm, between board and steel floor. It also keeps 48 V away from the steel.
-- **Port 5's contacts and wires have to take 4.6 A for good** with one contact of a pair missing (nerv), perhaps less with another shunt. Neither pins nor wires are chosen, so not shown above 3 A. Tested after the 500 swaps.
-- **Not drawn:** how the lock's lower half is held in the desk disc. Its shoulder only rests there, so it needs something from below against being pulled out and turned.
+## Desk base, simple (Cam, 23 December 2026)
+Only a base for the head: the lock's lower half, the latch, the contacts, and wires to the USB-C. No other board, no bolt, no coil. audit's yes to the electronics is still open. Disc 24 mm high.
+- **Wires:** from under the contact board straight back, on the floor at -22 under the latch. With the latch pressed 4.4 mm of height stay free there, 12 wide. Drawn, clear.
+- **Switches A and B stay,** they sit in the head's half and only feel latch and turn. On the desk the head itself has to read them.
+- **Pressing the latch can be the fast stop:** A opens before anything turns, and the head has to cut its motors then. Needs nogn.
+- **Taking the head off isn't a fast stop.** The head turns against the neck first, up to its stop at 95 degrees, at most 190 when it looks the wrong way. Only then does the lock turn, 45 degrees more. By hand the flat springs hold about 7 Nm, more than the base's rubber holds on the desk (2 to 5 Nm), so someone has to hold the base with the other hand.
+- **Contacts:** the line that wakes the charger has short pads and parts after about 11 degrees, the power ones after 26 or more. In the head it also has to run through A, so it opens first and closes last. How long the charger then takes to switch off has to be measured, until then the pads can still carry voltage for a moment.
+- **Held from below:** four M3 with spacers at r 25.4, at 45 degrees to the latch, pull the lower half onto its shoulder. Drawn as posts.
+- **Water:** the floor at -22 is the lowest spot, the board's lower edge 2.6 above it, the pads 4.2. Drain at r 27 in front, drawn with 6 mm. Solder joints under the board have to be sealed.
 
 ## Side by side: contacts, springs, latch
 By hand and with `lock_layout.mjs`, angles only, no tolerances. **They fit.**
+- **Port 5's contacts and wires have to take 4.6 A for good** with one contact of a pair missing (nerv), perhaps less with another shunt. Neither pins nor wires are chosen, so not shown above 3 A. Tested after the 500 swaps.
 - **Contacts:** 11 connections on three rings (r 16, 11.5, 7), the four power ones doubled. Each pin only leaves its own pad, at least 1.0 mm stays to other nets. **The power pads run on for 26 degrees** (audit asked for 22). Switch B opens at 3 degrees, with tolerances perhaps only at 6. Then 23 ms are left at 15 rad/s, about twice a quick hand by guess.
 - **For the finished drawing (audit):** at least 0.5 mm to other nets with all tolerances, a worn bearing and a slightly bent pin. No bare copper between the rings.
 - **Switch B:** 13 x 5 mm, across the two inner rings where no pins are, r 6.5 to 11.5, its post just ahead of it. 3 degrees are only 0.61 mm there, so it needs a precise switch or an adjustable post. Only 0.3 mm to switch A.

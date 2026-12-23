@@ -9,7 +9,7 @@ const { VCAD, SHARP } = process.env, here = dirname(fileURLToPath(import.meta.ur
 if (!VCAD || !SHARP) throw Error('set VCAD and SHARP')
 const src = readFileSync(join(here, 'flat_lock.loon'), 'utf8').split('[root ')[0]
 const inner = { cables: '#9fd8b4', neck: '#c9ced6', driver: '#c33', linings: '#ee7a11', 'press-ring': '#8a4aa8', hub: '#3f74b8', motor: '#5a5d63', plug: '#3a9a62', bearing: '#8fa3b8', 'slide-ring': '#8a4aa8', 'head-board': '#3a9a62', 'switch-a': '#222', 'switch-b': '#222', 'torso-half': '#d9a72e', 'torso-board': '#2d7a4b', springs: '#111', latch: '#ee7a11' }
-const robot = { plate: '#9a9ea6', 'lip-ring': '#7d8894', screws: '#444', skin: '#e4e1da', crush: '#c33', bolt: '#c33', coil: '#855' }, desk = { 'desk-disc': '#e4e1da', bolt: '#c33', coil: '#855' }
+const robot = { plate: '#9a9ea6', 'lip-ring': '#7d8894', screws: '#444', skin: '#e4e1da', crush: '#c33', bolt: '#c33', coil: '#855' }, desk = { 'desk-disc': '#e4e1da', wires: '#2d9a6b', posts: '#444' }
 // direction of the cut seen from the side: 0 left to right, 90 back to front, through the latch
 const views = [['On the robot, side to side', robot, 0, 0], ['On the desk, side to side', desk, 1, 0], ['On the robot, back with latch (left) to front', robot, 0, 90], ['On the desk, back with latch (left) to front', desk, 1, 90]]
 const run = (c, a) => new Promise((res, rej) => execFile(c, a, { maxBuffer: 1e8 }, (e, o, err) => e ? rej(Error((err || e.message).slice(-600))) : res(o)))
@@ -32,7 +32,7 @@ let odd = 0, body = ''
 views.forEach(([title, out, d, deg], i) => { const X = 20 + (i % 2) * (W * S + 30), Y = 60 + (i >> 1) * (H * S + 60)
   for (const [p, colour] of Object.entries({ ...out, ...inner })) body += fill(cut(mesh[p + d], deg), colour, X, Y)
   body += `<line x1="${X}" x2="${X + W * S}" y1="${Y + top * S}" y2="${Y + top * S}" stroke="#0a7" stroke-dasharray="6 5"/><text x="${X}" y="${Y - 14}" font-size="24" fill="#111">${title}</text>` })
-const names = { ...inner, ...robot, 'desk-disc': desk['desk-disc'] }, w = 2 * W * S + 70, y0 = 60 + 2 * (H * S + 60)
+const names = { ...inner, ...robot, ...desk }, w = 2 * W * S + 70, y0 = 60 + 2 * (H * S + 60)
 Object.entries(names).forEach(([n, c], i) => { const x = 20 + (i % 7) * 258, y = y0 + Math.floor(i / 7) * 34; body += `<rect x="${x}" y="${y - 17}" width="22" height="22" fill="${c}" stroke="#333"/><text x="${x + 30}" y="${y}" font-size="19" fill="#111">${n}</text>` })
 const h = y0 + 34 * Math.ceil(Object.keys(names).length / 7), svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" font-family="sans-serif"><rect width="100%" height="100%" fill="#fff"/>${body}</svg>`
 await createRequire(import.meta.url)(SHARP)(Buffer.from(svg)).png().toFile(join(here, 'flat_lock.png'))

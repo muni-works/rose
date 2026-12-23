@@ -13,7 +13,7 @@ for (const t of [3, 15, 30, 45]) cases[`turn-${t}`] = [{ ...open, TURN: t }]
 for (const l of [2, 5, 9, 14]) cases[`lift-${l}`] = [{ ...open, TURN: 45, LIFT: l }]
 for (const l of [30, 60, 94, 266, 300, 330]) cases[`look-${l}`] = [{ LOOK: l }]
 Object.assign(cases, { 'motor-long': [{ LONG: 0.8 }], 'motor-short': [{ LONG: -0.8 }] })
-Object.assign(cases, { 'stop-left': [{ LOOK: 97 }, 'hub neck'], 'stop-right': [{ LOOK: 263 }, 'hub neck'], 'latch-blocks': [{ TURN: 3, SNAP: 0 }, 'hub latch'], 'latch-blocks-back': [{ TURN: 357, SNAP: 0 }, 'hub latch'], 'bolt-blocks': [{ PRESS: 1 }, 'bolt latch'], 'lock-holds-pull': [{ LIFT: 0.5 }, 'hub torso_half'] })
+Object.assign(cases, { 'stop-left': [{ LOOK: 97 }, 'hub neck'], 'stop-right': [{ LOOK: 263 }, 'hub neck'], 'latch-blocks': [{ TURN: 3, SNAP: 0 }, 'hub latch'], 'desk-latch-blocks': [{ DESK: 1, TURN: 3, SNAP: 0 }, 'hub latch'], 'desk-turn-45': [{ DESK: 1, PRESS: 2.1, SNAP: 0, TURN: 45 }], 'latch-blocks-back': [{ TURN: 357, SNAP: 0 }, 'hub latch'], 'bolt-blocks': [{ PRESS: 1 }, 'bolt latch'], 'lock-holds-pull': [{ LIFT: 0.5 }, 'hub torso_half'] })
 if (process.argv[2] === 'list') { console.log(Object.keys(cases).join('\n')); process.exit() }
 const { VCAD, CLASH } = process.env, step = process.argv[2] || '0.2', pick = process.argv[3] || 'all', dir = mkdtempSync(join(tmpdir(), 'flatlock-'))
 if (!VCAD || !CLASH) throw Error('set VCAD and CLASH')
@@ -24,7 +24,7 @@ const run = (c, a, ok = []) => new Promise((res, rej) => execFile(c, a, { maxBuf
 const id = n => n.replaceAll('-', '_')
 let bad = 0
 for (const [name, [set, want]] of Object.entries(cases).filter(([n]) => pick === 'all' || n === pick)) {
-  const still = set.DESK ? ['desk-disc', 'bolt', 'coil'] : ['lip-ring', 'screws', 'bolt', 'coil', 'plate', 'skin', 'shoulder', 'shoulder-far', ...(set.LEAN ? [] : ['crush'])]
+  const still = set.DESK ? ['desk-disc', 'wires', 'posts'] : ['lip-ring', 'screws', 'bolt', 'coil', 'plate', 'skin', 'shoulder', 'shoulder-far', ...(set.LEAN ? [] : ['crush'])]
   const parts = [...lean.map(n => [n, `[leaning ${n}]`]), ...still.map(n => [n, n === 'shoulder-far' ? '[rotate 0 0 180.0 shoulder]' : n])]
   let s = src
   for (const [k, v] of Object.entries(set)) { const n = s.replace(new RegExp(`^\\[let ${k} [-0-9.]+\\]`, 'm'), `[let ${k} ${v.toFixed(1)}]`); if (n === s && v) throw Error('not set: ' + k); s = n }
