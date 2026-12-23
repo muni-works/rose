@@ -167,7 +167,7 @@ the tool, which leaves one fewer motion to learn.
 - Parts: a leaf spring on each claw, one latch pin with a flush release button on the side, and 7 pogo pins.
 - Gone from v2: the turning ring, retaining ring, shim, wave spring, ball plungers and datum pins (about 12 parts down to about 6).
 
-**Tool half:** a plate Ø48 × 5 with:
+**Tool half:** a plate Ø48 × 5 (gryp's is 7 with thicker lugs, for the final arm half: `gryp-chuk-plate.md`) with:
 - a Ø16 × 1.5 spigot;
 - 3 outward lugs reaching r 28.1: two 40° wide, the first one 60° (−20 to 40°), so the tool goes in only one way;
 - a latch hole, Ø5.1 × 2.5, with a shallow ramp on its unloaded edge;
@@ -181,6 +181,7 @@ the tool, which leaves one fewer motion to learn.
 **Clamp.**
 - The tool goes in with its lugs in the gaps between the claws (80° gaps), then turns +45°. The lugs ride onto the leaf springs.
 - Each leaf is 17-7 PH, 0.75 × 3.2 × 15, spanning the claw's end lands over a 0.6 mm relief.
+- **Don't rely on this clamp until the spring is drawn and tested.**
 - The leaves push the lugs up, which pulls the plate onto the face. About 100 N per leaf, 300 N total, about the same as v2.
 - Leaf rate is 315–504 N/mm and stress 620–1240 MPa, depending on how the lug load spreads (est).
 - **This is the weak point to bench first:** a thicker leaf or a two-leaf stack is the fallback.
@@ -222,7 +223,7 @@ The visible end becomes a plain Ø60 black disc with one button.
     the latch: GND with EN outside it, 48V with MOT_A, CANH with CANL, T1_N with T1_P, ESTOP with MOT_B, back to the latch. First name r 18.5, second r 21.5.
   - **Turning:** seen like that, the tool turns counterclockwise into the lock, so every pad starts at its contact's locked place and reaches on counterclockwise. GND is longest
     and closes first, EN is shortest and closes last.
-  - **DO NOT MAKE `gryp-chuk-plate.stl` as it is: its lugs are 1.0 too thin for the final arm half, so the springs don't reach them.** The file: `gryp-chuk-plate.stl` (drawing `gryp-chuk-plate.loon`, same numbers as `gen_chuk3.py --gryp`). Closed, all measured points within 0.05 mm. sha256 `6b2be906ae7da23f0e0b383d39bea27d02a42cf1eb09b2b8d63fe9f4581e40e6`. Use exactly this file, a new export has to be measured again. Only the plate is measured, not the contact ring. **Not released for making yet.**
+  - **Plate file:** `gryp-chuk-plate.stl`, 7 thick with 2.35 lugs. Checksum, sizes the shop has to hold and all checks: `gryp-chuk-plate.md`. Only the plate is measured, not the contact ring. **Not released for making yet.**
   - Picture, actual size, drawn from the exported parts: `chuk-contacts.pdf` (`chuk-contacts.png`). Page 2 laid on page 1 must put every contact on its own colour.
   - Outline: r 17.1 to 22.9, cut back to r 19.15 from 3.6 to 32.4° round the latch hole. Pads stay 0.5 from the edge.
 - **Nothing in the chuk switches a tool's 48 V.** A tool's 48 V is live as soon as its contact closes, about 33° before the lock, and the contact takes the

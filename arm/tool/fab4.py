@@ -241,7 +241,7 @@ def ops_list(g):
         o.append(('motor plate', 1, 'countersink the two holes at 14.5 / 194.5 deg 90 deg, Ø6.3 on the UNDERSIDE (rack side), so the M3 flat heads sit flush: the racks run right under them (the laser shop does not countersink 2 mm sheet)'))
     if g.SLEEVE:
         o.append(('sleeve', 1, 'cut the 2.5" x 0.049" 6061-T6 tube to %.1f (square, deburr), black anodize' % (g.ZT - G4.DECK_T - g.zcol() - 1.0)))
-    o.append(('chuk tool plate', 1, 'chuk v3 tool plate Ø48 (gen_chuk3.py --tool --gryp, rose claude/gryp-nub): 4x Ø3.4 countersunk 90 deg at r %.1f, %s deg, heads 0.9 under the top in a Ø6.2 counterbore; 3x Ø6.5 x 2.5 pockets in the underside at r %.2f, 0/90/270 deg (the disc button heads); 0.8 deep pocket r 17-23 for the pad PCB ring, which covers the screw heads (the pogo pins wipe r 17.6-22.4); cable slot under the ring at 180 deg (r 19-22, y +4..+12)'
+    o.append(('chuk tool plate', 1, 'chuk v3 tool plate Ø48 x 7, 7075 (drawing and file: ../../gryp-chuk-plate.loon / .stl, sizes to hold: ../../gryp-chuk-plate.md): 4x Ø3.4 countersunk 90 deg at r %.1f, %s deg, heads 0.9 under the top in a Ø6.2 counterbore; 3x Ø6.5 x 2.5 pockets in the underside at r %.2f, 0/90/270 deg (the disc button heads); 0.8 deep pocket r 17-23 for the pad PCB ring, which covers the screw heads (the pogo pins wipe r 17.6-22.4); cable slot under the ring at 180 deg (r 19-22, y +4..+12)'
               % (G4.R_TP, '/'.join('%g' % a for a in G4.A_TP), G4.R_BK)))
     return o
 
@@ -284,7 +284,7 @@ def assembly(g):
     if g.SLEEVE:
         S.append('Column: slide the sleeve down over the spines (gap pads on the spines\' outer faces) onto the flare, over the shell\'s spigot lip; drop the deck ring on the spine shoulders (tabs in its notches, cable notch at 180 deg).')
     S += ['Top disc: 3 shim stacks (%.2f nominal; shim so the disc lands on the %s without rocking) on the EduLite back face, the disc on top (spine tabs in its rim notches, cable through the notch), 3x M3 button heads at 0 / 90 / 270 deg into the back face.' % (g.shim, 'deck ring' if g.SLEEVE else 'shell lid'),
-          'Chuk tool plate: wire the EduLite lead to the pad strip through the tool-plate hole, then 4x M3 x 8 flat heads down into the tapped disc.',
+          'Chuk tool plate: wire the EduLite lead to the pad strip through the tool-plate hole, then 4x M3 x 10 flat heads down into the tapped disc. The plate is 7 thick: M3 x 8 (the spines\' screws, or an older list) would hold on less than 2 mm of thread. Measure one before fitting: 10 long over all.',
           'Bench check before firmware: turn by hand 0 to full open, no rub; then the firmware caps (gryp mini peak 3.8 N.m, jaw speed cap, metal <= 60 C).']
     return S
 
@@ -393,11 +393,11 @@ def write_size(size):
     for what, q, how in ops_list(g):
         w('- **%s** (x%d): %s' % (what, q, how))
     w('')
-    w('## Mass (gryp4.py, without the 34 g chuk tool half)')
+    w('## Mass (gryp4.py, without the 38 g chuk tool half)')
     w('')
     for line, grams, how in g.mass:
         w('- %s: %.1f g (%s)' % (line, grams, how))
-    w('- **total %.1f g, %.1f g with the tool half**' % (g.total(), g.total() + 34))
+    w('- **total %.1f g, %.1f g with the tool half**' % (g.total(), g.total() + 38))
     open(os.path.join(d, 'BOM.md'), 'w').write('\n'.join(L) + '\n')
     # ---- ASSEMBLY
     A = ['# gryp D %s - assembly order' % ('gryp' if size == 'gryp' else 'gryp mini'), '',

@@ -54,7 +54,7 @@ The spine DXF is a flat pattern from an assumed bend (inside radius = T, K 0.45)
 | EduLite front standoffs | Ø7 / Ø3.2 x 7 round spacer, 6061 (bought; or turned) | 4 | 0.00 |
 | top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; motor rotated +37 deg so holes land on 0/90/180/270) | M3x10 button head ISO 7380, A2-70 | 3 | 0.63 |
 | top disc shims | shim ring Ø3.2/Ø7, 1.0 + 0.1 / 0.2 (DIN 988), to make 1.20 at assembly | 4 | 0.30 |
-| chuk tool plate -> top disc (tapped), countersunk in the tool plate top | M3x8 flat head ISO 10642, A2-70 | 4 | 0.00 |
+| chuk tool plate -> top disc (tapped), countersunk in the tool plate top. x10, NOT the x8 of the spines | M3x10 flat head ISO 10642, A2-70 | 4 | 0.00 |
 | hub -> EduLite output (6 of 6x M4 depth 3) | M4x6 low head DIN 7984, 12.9 black oxide | 6 | 1.02 |
 | pinion -> shaft | spring pin ISO 8752 Ø2 x 16 + Loctite 648 | 1 | 0.30 |
 | rack end: carrier + blade ear -> rack (tapped axially), countersunk flush in the carrier end | M2.5x16 flat head ISO 10642, 10.9 black oxide | 4 | 0.59 |
@@ -65,7 +65,7 @@ The spine DXF is a flat pattern from an assumed bend (inside radius = T, K 0.45)
 | shell half -> bottom plate -> bar -> motor plate (tapped), from below, counterbored | M3x25 socket head ISO 4762, A2-70 | 4 | 1.45 |
 | shell halves: crossbar-end dowels | dowel pin Ø3 m6 x 8, ISO 8734 (press in shell_a, slip in shell_b) | 2 | 0.44 |
 
-Totals by spec: 8x M3x8 flat head ISO 10642, A2-70; 4x M3x14 flat head ISO 10642, A2-70; 4x Ø7 / Ø3.2 x 7 round spacer, 6061 (bought; or turned); 3x M3x10 button head ISO 7380, A2-70; 4x shim ring Ø3.2/Ø7, 1.0 + 0.1 / 0.2 (DIN 988), to make 1.20 at assembly; 6x M4x6 low head DIN 7984, 12.9 black oxide; 1x spring pin ISO 8752 Ø2 x 16 + Loctite 648; 4x M2.5x16 flat head ISO 10642, 10.9 black oxide; 4x M2.5x8 socket head ISO 4762, A2-70; 4x M3x5 low head DIN 7984, A2-70; 1x Loctite 406 + 770 primer (TPU to PA12); 1x Loctite 641; 4x M3x25 socket head ISO 4762, A2-70; 2x dowel pin Ø3 m6 x 8, ISO 8734 (press in shell_a, slip in shell_b)
+Totals by spec: 4x M3x8 flat head ISO 10642, A2-70; 4x M3x14 flat head ISO 10642, A2-70; 4x Ø7 / Ø3.2 x 7 round spacer, 6061 (bought; or turned); 3x M3x10 button head ISO 7380, A2-70; 4x shim ring Ø3.2/Ø7, 1.0 + 0.1 / 0.2 (DIN 988), to make 1.20 at assembly; 4x M3x10 flat head ISO 10642, A2-70; 6x M4x6 low head DIN 7984, 12.9 black oxide; 1x spring pin ISO 8752 Ø2 x 16 + Loctite 648; 4x M2.5x16 flat head ISO 10642, 10.9 black oxide; 4x M2.5x8 socket head ISO 4762, A2-70; 4x M3x5 low head DIN 7984, A2-70; 1x Loctite 406 + 770 primer (TPU to PA12); 1x Loctite 641; 4x M3x25 socket head ISO 4762, A2-70; 2x dowel pin Ø3 m6 x 8, ISO 8734 (press in shell_a, slip in shell_b)
 
 Fasteners seen from outside: the 4 shell bolts' heads, counterbored flush in the crossbar's underside (unavoidable: the halves need a pull toward the frame). The top disc's rim shows the spine tab ends in their notches. Everything else is inside the shell, under the pads or under the chuk tool plate.
 
@@ -79,9 +79,9 @@ Fasteners seen from outside: the 4 shell bolts' heads, counterbored flush in the
 - **POM bars** (x2): machine from POM-C sheet: 70 x 5.70 x 10.40 (+0/-0.02 on the 10.40 height: it sets the rack running clearance), drill the stack-bolt holes (Ø3.4) at (-31.0, 23.0), (31.0, 23.0); tap 2x M3 x 5.5 into the outer face at x +-6, mid-height (spine ties)
 - **688ZZ seat** (x1): bottom plate Ø16.0 laser bore: check the fit; Loctite 641 retains the bearing (axial load ~0: the two racks cancel the separating force)
 - **sleeve** (x1): cut the 2.5" x 0.049" 6061-T6 tube to 27.2 (square, deburr), black anodize
-- **chuk tool plate** (x1): chuk v3 tool plate Ø48 (gen_chuk3.py --tool --gryp, rose claude/gryp-nub): 4x Ø3.4 countersunk 90 deg at r 17.5, 40/-30/140/-140 deg, heads 0.9 under the top in a Ø6.2 counterbore; 3x Ø6.5 x 2.5 pockets in the underside at r 19.25, 0/90/270 deg (the disc button heads); 0.8 deep pocket r 17-23 for the pad PCB ring, which covers the screw heads (the pogo pins wipe r 17.6-22.4); cable slot under the ring at 180 deg (r 19-22, y +4..+12)
+- **chuk tool plate** (x1): chuk v3 tool plate Ø48 x 7, 7075 (drawing and file: ../../gryp-chuk-plate.loon / .stl, sizes to hold: ../../gryp-chuk-plate.md): 4x Ø3.4 countersunk 90 deg at r 17.5, 40/-30/140/-140 deg, heads 0.9 under the top in a Ø6.2 counterbore; 3x Ø6.5 x 2.5 pockets in the underside at r 19.25, 0/90/270 deg (the disc button heads); 0.8 deep pocket r 17-23 for the pad PCB ring, which covers the screw heads (the pogo pins wipe r 17.6-22.4); cable slot under the ring at 180 deg (r 19-22, y +4..+12)
 
-## Mass (gryp4.py, without the 34 g chuk tool half)
+## Mass (gryp4.py, without the 38 g chuk tool half)
 
 - column sleeve, 2.5" x 0.049" 6061 tube, 27.2 long, black anodized: 17.8 g (geometry)
 - deck ring Ø63.5/Ø50 x 1.6, 6061, tab + cable notches: 4.8 g (geometry)
@@ -118,4 +118,4 @@ Fasteners seen from outside: the 4 shell bolts' heads, counterbored flush in the
 - fasteners: pads -> jaws (1x Loctite 406 + 770 primer (TPU to PA12)): 0.2 g (est (BOM count))
 - fasteners: shell half -> bottom plate -> bar -> motor plate (tapped), from below, counterbored (4x M3x25 socket head ISO 4762, A2-70): 5.8 g (est (BOM count))
 - fasteners: shell halves: crossbar-end dowels (2x dowel pin Ø3 m6 x 8, ISO 8734 (press in shell_a, slip in shell_b)): 0.9 g (est (BOM count))
-- **total 562.7 g, 596.7 g with the tool half**
+- **total 562.7 g, 600.7 g with the tool half**

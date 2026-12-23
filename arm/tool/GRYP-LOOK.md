@@ -136,7 +136,7 @@ Prototype set for one gripper per size. Nothing ordered or quoted.
 - Interference: 0 unintended overlaps closed and at full open, screw heads included (modelled).
 - Joints: every screw lands in tapped aluminium except the 4 gryp spine ties (tapped POM, est, not checked). Only the 4 shell bolts from below are visible outside.
   gryp spines are flat 6061 tied to the POM bars; mini spines are bent 5052 with a bolted foot.
-- Mass (modelled + est): gryp 598 g, gryp mini 441 g with the tool half (limit 442).
+- Mass (modelled + est): gryp 598 g, gryp mini 441 g with the tool half (limit 442). With the 7 thick chuk plate: 601 and 444 g, 2 over the limit.
 - Still open: the chuk tool plate needs the 4 M3 flat-head holes and cable notch in `gen_chuk` (listed, not edited);
   rack pitch height on the bought rack is TBC.
 

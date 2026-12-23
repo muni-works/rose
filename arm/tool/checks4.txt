@@ -29,14 +29,14 @@ gryp (lymb pro / max)
   carrier bending, 6.35 x 9, arm 45                               131.4 MPa vs   276  ok (SF 2.1)
   rack-end screws, 2x M2.5 10.9 flat head, tension (moment 10.8 N.m)  416.6 MPa vs   830  ok (SF 2.0)
   rack-end thread strip in 6061, M2.5 x 4.0 engaged                74.5 MPa vs   166  ok (SF 2.2)
-  tool plate -> top disc, 4x M3 (A2-70), tension (3.0 kg x3 at 135 mm)   71.3 MPa vs   450  ok (SF 6.3)
-  tool plate -> top disc thread strip in 6061, M3 x 3.17 engaged   20.0 MPa vs   166  ok (SF 8.3)
-  top disc -> EduLite back, 3x M3, 3.3 of thread in at worst (housing alloy TBC, 6061 assumed), thread strip   17.6 MPa vs   166  ok (SF 9.4)
+  tool plate -> top disc, 4x M3 (A2-70), tension (3.0 kg x3 at 137 mm)   72.2 MPa vs   450  ok (SF 6.2)
+  tool plate -> top disc thread strip in 6061, M3 x 3.17 engaged   20.2 MPa vs   166  ok (SF 8.2)
+  top disc -> EduLite back, 3x M3, 3.3 of thread in at worst (housing alloy TBC, 6061 assumed), thread strip   17.8 MPa vs   166  ok (SF 9.3)
   rack bending at the plate edge (moment 10.77 N.m)                64.6 MPa vs   276  ok (SF 4.3)
   standoff screw shear, reaction 6.0 N.m, M3 (A2 / 7075 >= 210 MPa shear)   14.4 MPa vs   210  ok (SF 14.6)
  arm side
-  tool 597 g with the tool half; CoM 45 mm below the chuk flange (est); grasp point 114 mm below
-  moment at the flange, tool straight out: 0.26 N.m (v2: 576 g at ~45 mm = 0.25 N.m, README)
+  tool 601 g with the tool half; CoM 46 mm below the chuk flange (est); grasp point 116 mm below
+  moment at the flange, tool straight out: 0.27 N.m (v2: 576 g at ~45 mm = 0.25 N.m, README)
 
 gryp mini (lymb mini)
  heat
@@ -63,11 +63,11 @@ gryp mini (lymb mini)
   carrier bending, 4.75 x 9, arm 36                               112.3 MPa vs   276  ok (SF 2.5)
   rack-end screws, 2x M2.5 10.9 flat head, tension (moment 6.9 N.m)  342.9 MPa vs   830  ok (SF 2.4)
   rack-end thread strip in 6061, M2.5 x 4.0 engaged                61.3 MPa vs   166  ok (SF 2.7)
-  tool plate -> top disc, 4x M3 (A2-70), tension (2.8 kg x3 at 117 mm)   58.8 MPa vs   450  ok (SF 7.7)
-  tool plate -> top disc thread strip in 6061, M3 x 2.03 engaged   25.7 MPa vs   166  ok (SF 6.4)
-  top disc -> EduLite back, 3x M3, 3.3 of thread in at worst (housing alloy TBC, 6061 assumed), thread strip   14.5 MPa vs   166  ok (SF 11.4)
+  tool plate -> top disc, 4x M3 (A2-70), tension (2.8 kg x3 at 119 mm)   59.8 MPa vs   450  ok (SF 7.5)
+  tool plate -> top disc thread strip in 6061, M3 x 2.03 engaged   26.2 MPa vs   166  ok (SF 6.3)
+  top disc -> EduLite back, 3x M3, 3.3 of thread in at worst (housing alloy TBC, 6061 assumed), thread strip   14.7 MPa vs   166  ok (SF 11.2)
   rack bending at the plate edge (moment 6.88 N.m)                 80.7 MPa vs   276  ok (SF 3.4)
   standoff screw shear, reaction 3.8 N.m, M3 (A2 / 7075 >= 210 MPa shear)    9.1 MPa vs   210  ok (SF 23.1)
  arm side
-  tool 440 g with the tool half; CoM 38 mm below the chuk flange (est); grasp point 102 mm below
-  moment at the flange, tool straight out: 0.16 N.m (v2: 576 g at ~45 mm = 0.25 N.m, README)
+  tool 444 g with the tool half; CoM 40 mm below the chuk flange (est); grasp point 104 mm below
+  moment at the flange, tool straight out: 0.17 N.m (v2: 576 g at ~45 mm = 0.25 N.m, README)

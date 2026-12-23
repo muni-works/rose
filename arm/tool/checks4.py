@@ -227,7 +227,7 @@ def section_arm(g):
     for name, mass, _ in g.mass:
         z = next((v for k, v in zs.items() if k.lower() in name.lower()), (g.zb0 + g.ZD) / 2)
         m += mass; mz += mass * z
-    m += 34; mz += 34 * (g.seat() - 2.5)
+    m += 38; mz += 38 * (g.seat() - 3.5)
     d = g.seat() - mz / m
     grasp = g.seat() - (g.zk - g.JAW / 2)
     p('  tool %.0f g with the tool half; CoM %.0f mm below the chuk flange (est); grasp point %.0f mm below' % (m, d, grasp))

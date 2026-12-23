@@ -1,2 +1,0 @@
-gryp-chuk-plate.stl (sha256 6b2be906...) and gryp-chuk-plate.loon: DO NOT MAKE.
-The final arm half has taller claws: this plate's lugs are too thin to reach its springs, and at 5 thick gryp's top disc hits the claws by 1.0, so the tool never seats.
