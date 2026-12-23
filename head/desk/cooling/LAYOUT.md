@@ -1373,3 +1373,7 @@ Diagonally the lever is only about half of the 40 mm used so far, so the same mo
 - So the seam at the back stays open in the first head. Slot 9 high with room for 10. hart's board has no place yet.
 
 **Room beside the nod joint (`width.rs`, inside of the 3 mm wall at x -5, no air taken off):** half width 36.5 at z 38, 38.4 at 40, 41.2 at 46, 42.6 at 50 (axis), 43.8 at 54, 45.9 at 62. In front it is less: at x 6 about 0.9, at x 12 about 1.5. So gryp's 42 holds at the axis and above it, not below: the lower edge of the shell is rounded. A hole of r 14 in the shoulder's ends stays 3 mm above the underside at every nod, so it cannot be seen or reached.
+
+**audit on the diagonal (2026-12-23): enough to go on drawing, not enough for people near the head.** About 60 N at the 21 mm lever, so only the finger sliding out protects there. Test without a motor: [`FINGER-SLIDE-TEST.md`](FINGER-SLIDE-TEST.md). Confirmed: edge 1.0 to 1.2, all errors 1 mm, 0.9 to the sides. Tipping 204 across fine on paper, again with the real pocket and balance point. Ring's rubber: friction at least 0.5 on a smooth desk. No cover in the 2 mm gap, but a fine mesh further inside, before the fan and before the axle, against hair.
+
+**Disc: 22 thick.** Cam picked the flat disc from a picture with 20 on 22 December, was told the same evening that it became 22 for the lock, and every picture since shows 22, the neck Cam chose included.
