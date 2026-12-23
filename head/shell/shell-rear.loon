@@ -3,7 +3,7 @@
 [use skin [SKIN]]
 [use inside [INSIDE]]
 [use groove [GROOVE]]
-[use joint [SLOT_OUT SLOT_IN CHEEK KEY_IN]]
+[use joint [SLOT_OUT SLOT_IN CHEEK SLOT_MID]]
 [material "pa12" 0.9 0.9 0.88 0.0 0.6]
 [let PI 3.141592653589793]
 [let sq [fn [v] [* v v]]]
@@ -56,10 +56,9 @@
 [let wedge [fn [s m x0 x1] [let a [+ [nth s 0] m]] [let b [- [nth s 1] m]] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten #[#[0.0 92.0] [ray a] [ray [/ [+ a b] 2.0]] [ray b]]]]]]]]]
 [let band [fn [pts x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon pts]]]]]]
 ; along the joint: a cheek inside, then the slot for the front half's tongue
-[let cheek-all [difference [band CHEEK 8.0 30.0] [intersection [bx 10.4 -80.0 0.0 16.3 80.0 200.0] [skin-of GROOVE]]]]
-[let lip-all [difference [band CHEEK 8.0 30.0] [band KEY_IN 15.8 17.8]]]          ; the cheek up to the seam
-[let cheek [union-all [flatten [map [fn [s] #[[intersection [wedge s -2.1 5.0 40.0] cheek-all] [intersection [wedge s -1.9 5.0 40.0] lip-all]]] STRETCH]]]]
+[let cheek-all [difference [band CHEEK 8.0 30.0] [union [band SLOT_MID 15.8 17.8] [intersection [bx 10.4 -80.0 0.0 16.3 80.0 200.0] [skin-of GROOVE]]]]]   ; one body, up to the seam
+[let cheek [union-all [map [fn [s] [intersection [wedge s -2.4 5.0 40.0] cheek-all]] STRETCH]]]
 [let slot-all [difference [band SLOT_IN 10.0 30.0] [band SLOT_OUT 12.6 20.0]]]
-[let slots [map [fn [s] [intersection [wedge s -0.35 5.0 40.0] slot-all]] STRETCH]]
+[let slots [map [fn [s] [intersection [wedge s -0.55 5.0 40.0] slot-all]] STRETCH]]
 [let whole [union-all #[shell cheek ledge [post 1.0] [post -1.0] [socket 1.0] [socket -1.0]]]]
 [root [cut [flatten #[slots #[[bx [- SEAM_X SPLIT] -80.0 0.0 120.0 80.0 200.0] [up-hole 1.0 3.07 20.0 SEAT_Z] [up-hole -1.0 3.07 20.0 SEAT_Z] [up-hole 1.0 1.7 30.0 60.0] [up-hole -1.0 1.7 30.0 60.0] [along-y 1.3 -13.0 -3.0 CATCH_X CATCH_Z] [peg-hole 1.0] [peg-hole -1.0]]]] whole] "pa12"]
