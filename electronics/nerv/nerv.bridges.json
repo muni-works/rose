@@ -538,20 +538,6 @@
   "safe": true,
   "why": "As R355."
  },
- "U63": {
-  "value": "LM5164DDAR 48 V -> 5 V (panel)",
-  "ends": "VPN_IN (VIN) | BK3_BST (BST), BK3_EN (EN/UVLO), BK3_FB (FB), BK3_RON (RON), BK3_SW (SW)",
-  "by": "audit (Claude Opus 5.6)",
-  "safe": true,
-  "why": "SW: D122 holds +5VP_RAW below 20 V, U64 opens, F4 opens. Only the panel and its blowers hang on it, never the board's own 5 V. EN: 100k. FB, BST, RON reach no logic. Peak on the panel's 5 V 5.45 V, 5.53 V in the strictest reading (audit's program, calculated)."
- },
- "R340": {
-  "value": "100k",
-  "ends": "VPN_IN (1) | BK3_EN (2)",
-  "by": "audit (Claude Opus 5.6)",
-  "safe": true,
-  "why": "BK3_EN only reaches U63's EN (100 V) and R341, which burns open. U63 then starts at any pack voltage."
- },
  "R390": {
   "value": "100k 0.1% (port 1 sense, top 1)",
   "ends": "P1_OUT (1) | P1_T (2)",

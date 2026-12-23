@@ -731,10 +731,12 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
           - Pulse rating 1020 A for 10 us, 80 % is 816; expected peak about 215 A. Switching off about 0.1 us slower through the larger gate, by estimate about 10 A more. For multisim.
           - Room: land 9.2 x 9.4 mm. About 246 mm2 more in all by the courtyards, see `LAYOUT_NOTES.md`. KiCad 10 has `LFPAK88`, not compared with the sheet yet.
           - **Not for the input breaker:** every simulated case there rests on `IPT015N10N5`, which passes. No reason to change.
-        - **CHARGE FIRST, THEN SWITCH ON: drawn 2026-12-23, ports 1 to 4** (`U101`, `Q100`, `U102`, `U103`, per port `D140n`, `Q11n`, `U11n`). *By hand, not simulated, not signed. **Audit agreed to a constant 1 A; this is constant power, about 60 W, and needs audit's yes.***
+        - **CHARGE FIRST, THEN SWITCH ON: drawn 2026-12-23, ports 1 to 4** (`U101`, `Q100`, `U102`, `U103`, per port `D140n`, `Q11n`, `U11n`). *By hand, not simulated. **Constant power of about 60 W instead of 1 A: audit's yes on paper (2026-12-23), multisim still has to pass it,** at most 0.5 of `Q100`'s typical curve.*
           - **Why not 1 A:** the chip that limits, times and latches in hardware (TI LM5069) always limits power too, that can't be switched off. Into a short at 48 V: 0.95 / 1.25 / 1.55 A, 3.1 A at most as the port rises. Weakest case at 8 V on the port and 58 V: 0.92 A, six motors need 0.65.
-          - **Heat in `Q100`:** at most 74 W for 46 ms, 3.4 J. At 58 V that's 1.3 A against about 5 A on the 100 ms line at 125 C (read by eye): **share about 0.25, mark 0.5.**
-          - **Three time limits:** program 50 ms, `U102` 30 to 46 ms per edge and about 1 s of rest, `U101` 31 to 82 ms. **STOP ends it in hardware** through `D1302` and through every port chip's EN.
+          - **Heat in `Q100`:** at most 74 W for 46 ms, 3.4 J (up to 78 W at 58 V, share 0.27: audit). At 58 V that's 1.3 A against about 5 A on the 100 ms line at 125 C (read by eye): **share about 0.25, mark 0.5.**
+          - **Three time limits:** program 50 ms, `U102` 30 to 46 ms per edge and about 1 s of rest, `U101` 28 to 90 ms (audit, with 10 % on `C1302`). At the low end `U101` ends the pulse first.
+          - **The motors' capacitance decides whether it works** (audit). The weakest pulse, 46 W for 30 ms, is 1.4 J: about 1,000 uF at 50.4 V, less what the motors draw. Counted on here: 156 uF per port. hart assumed 500 uF for one motor type; six of those would be 3,000 uF and the port stays off. **Measure every fitted type before layout, then set the pulse.** multisim: the gate alone takes about 8 ms before current flows, so 30 ms may be too short even for 156.
+          - **A light fault passes:** around 50 ohm at 58 V the port may reach the mark (multisim is looking for the value). That's up to about 60 W into a fault, only found by the current check afterwards. **STOP ends it in hardware** through `D1302` and through every port chip's EN.
           - **Two switches in series from bus to port:** `Q100` and `Q11n`. One stuck is found by the start test (`FIRMWARE.md`).
           - **Mark: 94.5 % of the bus,** 2.0 V below it at 36 V and 3.2 at 58. Diodes and `FET B` take 1.4 V at 0.2 A, 1.8 at 1 A. **So the port has to take under about 1 A at the mark, tight at 36 V.**
           - **The memory needs an edge.** Comparator stuck high: no edge, the port stays off. A trip stays in the port chip until EN goes low.
@@ -747,7 +749,7 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
           | `D140n` shorted | this port, when on, feeds `PC_BUS` and through it the next empty port past its shunt | next port's EN high, 60 ms before `PCH_ON`: it must still read 0 |
           | Comparator or memory stuck at "charged" | port switches on while empty, transistor sees the full step | EN without `PCH_ON` |
           | ... stuck at "not charged" | port stays off | at once |
-          | `U102` stuck on | `U101`'s own timer ends it | **not noticed** |
+          | `U102` stuck on | `U101`'s own timer ends it | EN without `PCH_ON`: the port comes up (audit) |
           | `D1302` open | STOP still takes EN away, so `Q11n` opens | **not noticed** |
 
           The first look, kept for its reasons (audit 2026-12-23: today's port test is the program's half of it, the missing half is hardware that keeps a port off when the test hasn't passed): a source lifts the ports **one at a time**, and a comparator per port lets the enable through only when the port is within about 2 V of the bus. In hardware, so a hung program can't skip it.
@@ -908,3 +910,20 @@ For the full body (own design later): 1.2 ohm per channel holds 2,144 W, both 4,
 
 ## Still Cam's call
 - Whether 30 A continuous input is enough for 5 chains in normal use.
+
+## Blower, sensors and 5 V (2026-12-23, by hand, nothing measured)
+- **The blower's 5 V, one part broken** (audit asks: never above 5.5 V for long). `U56` hangs on `+5V_BK`, behind `U58`. **`U58` cuts at 5.30 to 5.49 V** (1.183 to 1.223 V, 34.8k and 10.0k at 0.1 %), measured in front of itself, so what can stay behind it is at most **5.49 V,** 10 mV below the limit.
+  - `U5` shorted, or `R24` open: `U58` cuts. For microseconds the voltage may go higher, see the 5 V section; the blower's 22 uF sits behind `U56`'s limit.
+  - `R293` open: `U58` off. `R292` open or `U58` shorted: never cuts, but the 5 V are healthy then. Not noticed by itself, so `U58`'s bench test at `TP1` stays at every service.
+  - USB's 5 V doesn't reach the blower: `U28` only feeds `+5V`.
+- **Load:** 0.76 A with the blower running (kore), at least 1.04 A available. The blower's 0.30 A at most costs 15 mV in `R316`.
+- **Sensors, how much too low they can read** (10k 0.1 % pull-up, `U105`: 2 steps of offset, 0.065 % gain, about 1 step each for linearity and rounding, all added up, 0.16 % of full scale at most):
+
+  | | 48 °C | 70 °C |
+  |---|---|---|
+  | Sensor, 1 % in resistance and curve (kore) | 0.56 | 0.85 |
+  | Pull-up | 0.03 | 0.03 |
+  | `U105` | 0.23 | 0.35 |
+  | **Together** | **0.82** | **1.23** |
+
+  So kore's 0.9 and 1.3 stay as they are. Leakage through the 10k filter resistor isn't in it (type of `U105`'s input current unread).

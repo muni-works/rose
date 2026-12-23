@@ -6,6 +6,36 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 
 **Rule:** nothing safety-critical may depend on firmware alone. The places where that isn't true yet are listed under "Gaps".
 
+## No panel, no head at first, no warning counts (Cam, coordinator, audit, 2026-12-23)
+**This section beats everything below it.** The back panel is retired, no board replaces it. Lines below that name the panel, its button, light or sounder, "panel lost", two blowers or the old brake board are old and get cleaned out when the program is written. Circuit drawn (`J5`, `U56`, `U105`, `J22`, `J23`, `D1501`), nothing written or measured. **`START` isn't drawn yet, so this board can't arm.**
+
+- **Start: only with the start button on the stop box.** Stop pressed, start pressed once and let go (press test), support attached, everyone outside the 1.5 m, stop released, start held for 1 s within 2 minutes. No mark at the robot. Nothing starts from a computer. Stored faults are cleared by service, never by the start button.
+- **Press test light `D1501`:** blinks slowly only when both contacts were seen open, each by itself, and the same program does the reading and the blinking (audit). Quick = only one, or a fault. Dark or steady never counts. Read at the robot only with stop pressed and motors off.
+- **Blower:** always on while the robot is on. Start test: off = `BLW_VS` under 1 V, on = 2.3 to 2.75 V, then speed. **Speed lost for 5 s = arms down and sit.** After a block `BLW_EN` low and high again, three tries. No power to the legs without speed.
+- **Neck air `NTC1`, neck plate `NTC2`:** limits as below. Open or shorted counts as too hot = sit.
+- **Motors on for at most 20 minutes at a time, 15 with an aged pack, standing included,** then sit. nerv counts. **After any restart the time counts as used up.** Next start only when pack and neck air are no warmer than the start values from the heated box.
+- **"No head":** a plug in the head's port with a mark of its own: seat contacts outside both windows (*proposed* 20k at `SEAT1`, about 2.2 V, 3.9k at `SEAT2`, about 0.9 V), `ESTOP` to ground through 2.2k, otherwise the backup timer cuts the limbs after about 60 s. The seat check keeps ports 5 and 6 off in hardware. Counts for one start. Mark plus a head's message = fault. **It allows only this:** a short fixed list of slow movements, one joint and one limb at a time, robot hanging in its strap, started at the stop box, ends by itself. Limits (audit): 0.5 rad/s, 15 degrees either way, 60 s per start, torque at most 1.3 times the need and never above 20 N·m, both limits held by the drive and read back, 100 ms timeout in the drive. No arms for now. USB still blocks arming.
+- **Pack (hart, first robot):** no start below 15 °C, below 45.0 V at rest or above 190 mohm. `sit_now` at 44.0 V at rest.
+
+**What ended only in a warning, and what it ends in now** (*proposed by nerv, audit decides*):
+
+| Case | Until now | Now |
+|---|---|---|
+| Contact 2's resistor shorted, `STOP_R2` 1.56 to 1.90 V, while running | warning | **sit,** no new start |
+| Stop plug loose, contact 1 opens for a moment three times a minute | warning | **sit,** no new start |
+| Contact 1's filter missing, or slower than 1.3 times its first value | warning, no block | **no start** until service |
+| Voltage on a port that should be off, while others run | message | **all motors off:** something there can't be switched off |
+| A sit that can't finish or is in doubt: legs stay on, a person comes | loud warning | **all motors off after 60 s,** only in the strap. Before free walking this needs another answer |
+| A leg motor gets limp from heat, from 90 °C | warning | **all motors off,** as for any failed leg motor |
+| Neck sensor broken | arms down, sit after 15 minutes | **sit at once** |
+| Blower lost | other one to full speed, sit within a minute | **sit after 5 s** |
+| nerv at 70 °C, neck air 45, plate 55, board's edge 52 | warning, arms down | stays: **harmless as a first step,** the sit follows at 80, 48, 60 and 55 |
+| Less than 5 minutes of pack left | warning | stays, the sit follows by itself |
+| A port above 14 A for 0.6 s | load gets lowered | stays, the hardware trips behind it |
+| `START` high while running | warning | harmless, no new start until it's low |
+| A knock or free fall in nerv's own sensor | logged | harmless in the strap. **Open before free walking** |
+| Press test older than 3.5 hours | warning | falls away, a session is 20 minutes and every start has its own test |
+
 ## Must do
 
 | # | Task | How | Limit |
@@ -1294,7 +1324,8 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
         - **EN of each port high, `PCH_ON` low, 100 ms:** all stay at 0. Voltage = `Q100` stuck on, or the port's comparator or memory says "charged" by itself. This is audit's test of each comparator.
         - **`PCH_ON` high with no EN:** all stay at 0. Voltage = that port's `Q11n` is stuck on.
         - **One EN high, `PCH_ON` taken away again after about 1 ms:** the port stays part-way up and must not jump to the bus. A jump = its mark sits too low.
-     2. **Order for a port:** `BRK_BUS` within 9 V of the pack, port reads empty, EN high, wait 60 ms (the chip's gate supply), **the port must still read 0** (otherwise a diode `D140n` of a port that's on is shorted), `PCH_ON` high. It must reach the bus within 50 ms. `PCH_ON` low.
+     2. **Once after the breaker has closed: wait 2 s.** The charging chip first waits 0.45 to 1.5 s for itself (audit), or the first try fails for no reason.
+        **Order for a port:** `BRK_BUS` within 9 V of the pack, port reads empty, EN high, wait 60 ms (the chip's gate supply), **the port must still read 0** (otherwise a diode `D140n` of a port that's on is shorted), `PCH_ON` high. It must reach the bus within 50 ms. `PCH_ON` low.
      3. Read port and bus with `U65`/`U3` during the rise: the jump may only come within 4 V of the bus.
      4. Then the current: above twice standby = port off, message (audit). **No motor is enabled before that.**
      5. **One port at a time.** Failed: EN low, 30 s rest, at most three tries, then only after a restart. The rest is also there for `Q100`'s heat. Hardware itself only enforces about 1 s.

@@ -16,16 +16,6 @@
    "fault": 5.7,
    "why": "behind U28 from +5V_BK"
   },
-  "+5VP": {
-   "high": 5.1,
-   "fault": 5.9,
-   "why": "behind U64 when U63 shorts: 5.45 V, 5.53 V in the strictest reading with a third 100 uF (audit, not signed)"
-  },
-  "+5VP_RAW": {
-   "high": 5.1,
-   "fault": 20,
-   "why": "as +5V_RAW: D122 holds under 20 V until F4 opens"
-  },
   "+5V_BK": {
    "high": 5.1,
    "fault": 5.7,
@@ -141,51 +131,6 @@
    "fault": 5.9,
    "why": "swings between 0 and +5V"
   },
-  "BK3_BST": {
-   "high": 55.9,
-   "fault": 100.5,
-   "why": "5.5 V above BK3_SW"
-  },
-  "BK3_EN": {
-   "high": 2.7,
-   "fault": 95,
-   "why": "VPN_IN x 0.0509; R341 open: full input voltage"
-  },
-  "BK3_FB": {
-   "high": 1.22,
-   "fault": 4.8,
-   "why": "as BK1_FB"
-  },
-  "BK3_OVB": {
-   "high": 1,
-   "fault": 15,
-   "why": "behind D123"
-  },
-  "BK3_OVZ": {
-   "high": 1,
-   "fault": 15,
-   "why": "behind D123"
-  },
-  "BK3_RIPP": {
-   "high": 5.1,
-   "fault": 20,
-   "why": "sits at +5VP_RAW through C237"
-  },
-  "BK3_RON": {
-   "high": 1.3,
-   "fault": 2,
-   "why": "set resistor to ground"
-  },
-  "BK3_SW": {
-   "high": 50.4,
-   "fault": 95,
-   "short": {
-    "seconds": 1e-05,
-    "lasting": 60,
-    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
-   },
-   "why": "swings between 0 and VPN_IN"
-  },
   "BOOT0": {
    "high": 3.4,
    "fault": 5.1,
@@ -220,11 +165,6 @@
    "high": 3.3,
    "fault": 6.1,
    "why": "behind R252, both Zeners of D115: 5.88 V at 20 mA plus 0.12 V at 85 C (Diodes DS31039, 2 mV/K). 58.1 V on the far side: 15 mW, 200 mW allowed"
-  },
-  "BTN_PWR": {
-   "high": 3.4,
-   "fault": 5.9,
-   "why": "pull-up to 3.3 V; a crushed panel cable can join it to PANEL_5V"
   },
   "BT_CLR": {
    "high": 3.4,
@@ -799,11 +739,6 @@
    "high": 3.4,
    "fault": 5.1,
    "why": "+3V3 behind D103"
-  },
-  "J5_NC7": {
-   "high": 3.4,
-   "fault": 5.1,
-   "why": "3.3 V logic; 5.1 V if U6 shorts"
   },
   "KILL_G": {
    "high": 3.3,
@@ -2190,11 +2125,6 @@
    "fault": 4.5,
    "why": "port / 21: 4.46 V at 93.6 V without U65; U65 leads at most 0.9 mA into +3V3 through its input diodes"
   },
-  "PANEL_5V": {
-   "high": 5.1,
-   "fault": 5.9,
-   "why": "behind U64 when U63 shorts: 5.45 V, 5.53 V in the strictest reading with a third 100 uF (audit, not signed)"
-  },
   "PANEL_INT": {
    "high": 3.4,
    "fault": 5.1,
@@ -2289,36 +2219,6 @@
    "high": 1.2,
    "fault": 1.4,
    "why": "+5V_BK x 0.233"
-  },
-  "PNL_EN": {
-   "high": 5.1,
-   "fault": 5.9,
-   "why": "220k from +5V"
-  },
-  "PNL_FLT": {
-   "high": 3.4,
-   "fault": 5.1,
-   "why": "3.3 V logic; 5.1 V if U6 shorts"
-  },
-  "PNL_ILIM": {
-   "high": 3.4,
-   "fault": 5.1,
-   "why": "3.3 V logic; 5.1 V if U6 shorts"
-  },
-  "PNL_RDY": {
-   "high": 3.4,
-   "fault": 5.1,
-   "why": "3.3 V logic; 5.1 V if U6 shorts"
-  },
-  "PNL_SCL": {
-   "high": 3.4,
-   "fault": 5.9,
-   "why": "pull-up to 3.3 V; a crushed panel cable can join it to PANEL_5V"
-  },
-  "PNL_SDA": {
-   "high": 3.4,
-   "fault": 5.9,
-   "why": "pull-up to 3.3 V; a crushed panel cable can join it to PANEL_5V"
   },
   "PORT_FLT": {
    "high": 3.4,
@@ -2822,36 +2722,6 @@
    "fault": 5.1,
    "why": "3.3 V logic; 5.1 V if U6 shorts"
   },
-  "U64_EN": {
-   "high": 1.38,
-   "fault": 5.41,
-   "why": "+5VP_RAW / 3.7"
-  },
-  "U64_ILM": {
-   "high": 0.6,
-   "fault": 1,
-   "why": "set resistor to ground"
-  },
-  "U64_OUT": {
-   "high": 5.1,
-   "fault": 5.9,
-   "why": "behind U64 when U63 shorts: 5.45 V, 5.53 V in the strictest reading with a third 100 uF (audit, not signed)"
-  },
-  "U64_OV": {
-   "high": 1.14,
-   "fault": 4.46,
-   "why": "+5VP_RAW / 4.48"
-  },
-  "U64_SR": {
-   "high": 10,
-   "fault": 25,
-   "why": "as U58_SR"
-  },
-  "U64_TST": {
-   "high": 1.14,
-   "fault": 4.46,
-   "why": "as U64_OV"
-  },
   "U65_CAP": {
    "high": 1.8,
    "fault": 2,
@@ -2981,36 +2851,6 @@
     "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
    },
    "why": "full 12S pack 50.4 V; behind Q1 or a small resistor from VIN, so the same spike as VIN_F"
-  },
-  "VPN_F": {
-   "high": 50.4,
-   "fault": 95,
-   "short": {
-    "seconds": 1e-05,
-    "lasting": 60,
-    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
-   },
-   "why": "behind F4 from VIN"
-  },
-  "VPN_IN": {
-   "high": 50.4,
-   "fault": 95,
-   "short": {
-    "seconds": 1e-05,
-    "lasting": 60,
-    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
-   },
-   "why": "behind F4 from VIN"
-  },
-  "VPN_R": {
-   "high": 50.4,
-   "fault": 95,
-   "short": {
-    "seconds": 1e-05,
-    "lasting": 60,
-    "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
-   },
-   "why": "behind F4 from VIN"
   },
   "WCH_HI3": {
    "high": 0.36,
@@ -5010,6 +4850,96 @@
    "high": 66,
    "fault": 107,
    "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "START_W": {
+   "high": 3.4,
+   "fault": 5.9,
+   "why": "3.3 V pull-up only, until START is drawn"
+  },
+  "BLW_EN": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "BLW_FLT": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "BLW_TACH": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "BLW_TACHJ": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "BLW_ILIM": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "BLW_VS": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "PRESS_LED": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "PRESS_LEDA": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "NTC1": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "NTC2": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "LAB_MARK": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "BLW_5V": {
+   "high": 5.1,
+   "fault": 5.7,
+   "why": "behind U58 when U5 shorts: 5.33 V at most with the fast trip, 5.61 V if only the over-voltage input acts (audit, nerv-5v-samsung.ts: 50 mohm, 5 x 22 and 4 x 100 uF, switching times assumed at twice TI typical), microseconds; bench test 15 gates it"
+  },
+  "NTC1J": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "NTC2J": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "LAB_MARKJ": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "U105_CAP": {
+   "high": 1.8,
+   "fault": 2,
+   "why": "U94 makes 1.8 V"
+  },
+  "U105_ADDR": {
+   "high": 1.8,
+   "fault": 2,
+   "why": "address pin, up to U94 DECAP"
   }
  },
  "between": [
@@ -5280,13 +5210,6 @@
    "why": "U5 makes 5 V for its high-side drive (SNVSAU4D)"
   },
   {
-   "a": "BK3_BST",
-   "b": "BK3_SW",
-   "high": 5.2,
-   "fault": 5.5,
-   "why": "U63 makes 5 V for its high-side drive"
-  },
-  {
    "a": "HCAN_5V",
    "b": "HCAN_GND",
    "high": 5.2,
@@ -5387,13 +5310,6 @@
   {
    "a": "BK1_SW",
    "b": "BK1_BST",
-   "high": 0.3,
-   "fault": 1,
-   "why": "the bootstrap diode in the chip conducts"
-  },
-  {
-   "a": "BK3_SW",
-   "b": "BK3_BST",
    "high": 0.3,
    "fault": 1,
    "why": "the bootstrap diode in the chip conducts"

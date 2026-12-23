@@ -710,7 +710,6 @@
 [rhv "R1171" "100k 0.1% (brake bus sense, top 1)" "BRK_BUS" "BRKV_T"]
 [rhv "R1172" "100k 0.1% (brake bus sense, top 2)" "BRKV_T" "BRKV_S"]
 [r "R1173" "6.34k 0.1% (brake bus sense, bottom; 93.6 V gives 2.9 V)" "BRKV_S" "GND"]
-;; 11 pins on purpose: the panel plug J5 is a GH-8, the stop plug a GH-4, so neither cable fits the other socket.
 [part "D50" "Diode:SS110" "SS110 100V 1A (brake precharge)" "Diode_SMD:D_SMA" #["2" "VIN_F" "1" "BRK_PC"]]
 [part "R110" "Device:R" "4.7k 2512 2W (brake precharge; TE 35214K7FT C2075739)" R2512 #["1" "BRK_PC" "2" "BRK_BUS"]]
 [part "R115" "Device:R" "4.7k 2512 2W (brake precharge; TE 35214K7FT C2075739)" R2512 #["1" "BRK_PC" "2" "BRK_BUS"]]
@@ -1117,7 +1116,7 @@
 ;; The arm clock is the power button itself, not the MCU (coordinator 2026-12-22): only the START of a press arms. A stuck button or a shorted
 ;; wire gives no edge, and a press that began before STOP_CLR came back gives none either. R198 x C187 = 48 ms, so contact bounce when a held
 ;; button is let go can't look like a new press. The MCU can only refuse: ARM_HOLD high (or floating, R18) blocks latch 1.
-[rhv "R198" "22k 1% (button filter, 48 ms)" "BTN_PWR" "BTN_F"]
+[rhv "R198" "22k 1% (button filter, 48 ms)" "START_W" "BTN_F"]
 [cfp "C187" "2.2u 16V X7R 10% (button filter)" C0603 "BTN_F" "GND"]
 [part "U50" "74xGxx:74LVC1G14" "SN74LVC1G14DCKR (start of a press = arm edge)" "Package_TO_SOT_SMD:SOT-353_SC-70-5" #["2" "BTN_F" "4" "STOP_ARM" "5" "+3V3" "3" "GND"]]
 [c "C189" "100n 16V" "+3V3" "GND"]
@@ -1252,7 +1251,7 @@
     "15" "SEAT1_F" "28" "SEAT2_F" "34" "P5_VSM" "42" "SEAT_OK"
     "38" "BUS_CUT" "37" "HEAD_EN" "8" "HEAD_ESTOP_M" "87" "HS_INP_G_M" "7" "HS_INP_M"
     "98" "PORT_FLT" "65" "STOP_Q" "66" "ARM_HOLD" "69" "STOP_CLR_M"
-    "77" "BTN_PWR" "78" "P4_ENU"
+    "77" "BLW_TACH" "78" "P4_ENU"
     "62" "CAN_STBY" "79" "WD_KICK" "67" "STOP_T1" "68" "STOP_T2" "41" "STOP_R1" "39" "STOP_R2" "9" "KILL_R"
     ;; The IMU has SPI3 to itself: on the shared bus one stuck CAN chip would take it out, and the head-off sit depends on it.
     "89" "IMU_SCK" "90" "IMU_MISO" "80" "IMU_MOSI"]]
@@ -1454,10 +1453,9 @@
 [c "C70" "100n 16V" "+3V3" "GND"]
 
 
-;; ==== UI: panel plug J5 (JST GH-8, no stop contact) + klik HAT stacking header J7 (Samtec ESW-104-12-x-D) ====
+;; ==== UI: klik HAT stacking header J7 (Samtec ESW-104-12-x-D) ====
 ;; The real E-stop button goes on J4 ONLY, both contacts (coordinator 2026-12-22). J7 is an extra stop input, never the only one.
 ;; Button: about 2 mA per contact at 5 V.
-;; Both older GH-10 pinouts of J5 are WITHDRAWN.
 ;; Silkscreen at J4: "E-STOP HERE". At J7: "EXTRA STOP ONLY. NO HAT: SHUNT 1-2".
 ;; NC fail-safe e-stop (STOP_NC): closed loop to GND holds Q7 OFF -> STOP_CLR stays HIGH via R17 (armed/OK).
 ;; Open switch or unplugged cable/HAT lets R90 pull STOP_NC HIGH -> Q7 ON -> STOP_CLR pulled LOW -> trips U4 latch.
@@ -1465,79 +1463,50 @@
 ;; Bench without a button: J4 needs links 2-4 (contact 1) and 1-3 (contact 2).
 ;; Without klik, J7 needs a 2.54 mm shunt across pins 1-2 (GND - STOP7_NC) or the board stays stopped. The shunt does not replace the button on J4.
 
-;; J5 = panel, no stop contacts. GH-8: the stop plug is a GH-4 and the brake plug a GH-11, so none fits another socket.
-[part "J5" "Connector_Generic_MountingPin:Conn_01x08_MountingPin" "panel: +5V, GND, SDA, SCL, GND, ARM, INT, PWR (JST GH-8)" "Connector_JST:JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal"
-  #["1" "PANEL_5V" "2" "GND" "3" "PNL_SDA" "4" "PNL_SCL" "5" "GND" "6" "ARM_STAT" "7" "J5_NC7" "8" "BTN_PWR" "MP" "GND"]]
-;; Pin 7 stays open: an interrupt line next to the power button would look like presses if the two short.
-;; A crushed panel cable must not take +5V down: about 0.4 A limit (TI SLVS841: 130 mA at 210k, 520 mA at 49.9k), reacts in about 2 us.
-;; The panel waits for the 5 V to finish rising: U5 may limit at 0.95 A, and capacitors plus every load would take about 1.1 A. EN stays under
-;; 0.66 V (TI's low level) for at least 18 ms. The fastest ramp is over in 4 ms; the slowest takes about 18 ms, but then the capacitors need only 0.03 A.
-;; ---- the panel's own 5 V (coordinator 2026-12-22): only J5 and the blowers hang on it. Neither the stop chain nor the power button needs it ----
-;; Same circuit and parts as U5, F3, D86 and U58, so the same limits hold: at least 1.04 A; a shorted U63 is held under 20 V by D122 until F4 opens, and U64 cuts at 5.30-5.48 V.
-;; Peak behind U64 with U63 shorted: 5.62 V at worst with 5 x 22u in front, 2 x 100u behind and 150 mohm (audit's program with these values, 2026-12-22; nerv's own run,
-;; NOT SIGNED; 5.73 V in the strictest reading; both reaction times assumed). kore allows 5.5 V for good and 6 V for a moment. Needs its own bench test before J5 is used.
-[part "F4" "Device:Fuse" "1.25A Bel 0685F1250-01 (C1F, 63 VDC, breaks 50 A at 63 VDC, 0.023 A2s)" "Fuse:Fuse_1206_3216Metric" #["1" "VIN" "2" "VPN_F"]]
-[part "R339" "Device:R" "1.0 2010 0.75W pulse (fault current limit, input damping)" "Resistor_SMD:R_2010_5025Metric" #["1" "VPN_F" "2" "VPN_R"]]
-[part "FB6" "Device:FerriteBead_Small" "BLM31KN601SN1 (1206, 100 V)" "Inductor_SMD:L_1206_3216Metric" #["1" "VPN_R" "2" "VPN_IN"]]
-[flag "PF22" "VPN_IN"]
-[cfp "C234" "2.2u 100V X7S" C1210 "VPN_IN" "GND"]
-[cfp "C235" "2.2u 100V X7S" C1210 "VPN_IN" "GND"]
-[part "U63" "Regulator_Switching:LM5164DDA" "LM5164DDAR 48 V -> 5 V (panel)" "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm"
-  #["2" "VPN_IN" "3" "BK3_EN" "4" "BK3_RON" "1" "GND" "9" "GND" "7" "BK3_BST" "8" "BK3_SW" "5" "BK3_FB"]]
-[rhv "R340" "100k" "VPN_IN" "BK3_EN"]
-[r "R341" "5.36k (start 29.5V on / 27.5V off typ)" "BK3_EN" "GND"]
-[r "R342" "42.2k 1% (295 kHz)" "BK3_RON" "GND"]
-[c "C236" "2.2n 50V X7R" "BK3_BST" "BK3_SW"]
-[part "L5" "Device:L" "47u (SRN6045TA-470M: 1.6 A heating, 2.0 A saturation)" "Inductor_SMD:L_Bourns_SRN6045TA" #["1" "BK3_SW" "2" "+5VP_RAW"]]
-[r "R343" "100k 0.1%" "+5VP_RAW" "BK3_FB"]
-[r "R344" "31.6k 0.1%" "BK3_FB" "GND"]
-[rhv "R345" "150k (COT ripple Ra)" "BK3_SW" "BK3_RIPP"]
-[c "C237" "3.3n 50V (COT ripple Ca)" "BK3_RIPP" "+5VP_RAW"]
-[c "C238" "470p 50V C0G (COT ripple Cb)" "BK3_RIPP" "BK3_FB"]
-[cfp "C239" "22u 25V X5R CL31A226KAHNNN (sees 20 V if U63 shorts)" C1206 "+5VP_RAW" "GND"]
-[cfp "C240" "22u 25V X5R CL31A226KAHNNN (sees 20 V if U63 shorts)" C1206 "+5VP_RAW" "GND"]
-[cfp "C241" "22u 25V X5R CL31A226KAHNNN (sees 20 V if U63 shorts)" C1206 "+5VP_RAW" "GND"]
-[cfp "C242" "22u 25V X5R CL31A226KAHNNN (sees 20 V if U63 shorts)" C1206 "+5VP_RAW" "GND"]
-[cfp "C243" "22u 25V X5R CL31A226KAHNNN (sees 20 V if U63 shorts)" C1206 "+5VP_RAW" "GND"]
-[flag "PF23" "+5VP_RAW"]
-[part "D122" "Device:D_Zener" "SMBJ12A one-way (holds +5VP_RAW under 20 V if U63 shorts)" "Diode_SMD:D_SMB" #["1" "+5VP_RAW" "2" "GND"]]
-[part "D123" "Device:D_Zener" "BZT52C6V8S (U63 off when +5VP_RAW is too high)" SOD323 #["1" "+5VP_RAW" "2" "BK3_OVZ"]]
-[rhv "R353" "1k (U63 off)" "BK3_OVZ" "BK3_OVB"]
-[r "R354" "10k (U63 off)" "BK3_OVB" "GND"]
-[part "Q58" "Transistor_BJT:MMBT5551L" "MMBT5551 160V (pulls BK3_EN low)" "Package_TO_SOT_SMD:SOT-23" #["1" "BK3_OVB" "2" "GND" "3" "BK3_EN"]]
-[part "U64" "nerv:TPS259470A" "TPS259470ARPWR (panel 5 V cut-off)" "nerv:Texas_RPW0010A_VQFN-HR-10"
-  #["1" "U64_EN" "2" "U64_OV" "5" "+5VP_RAW" "6" "U64_OUT" "7" "U64_SR" "8" "GND" "9" "U64_ILM"]]
-[r "R346" "34.8k 0.1% (panel 5 V cut-off)" "+5VP_RAW" "U64_OV"]
-[r "R347" "10.0k 0.1% (panel 5 V cut-off)" "U64_OV" "GND"]
-[r "R348" "47k (U64 test: TP5 to TP2 must cut the panel)" "U64_OV" "U64_TST"]
-[part "TP5" "Connector:TestPoint" "U64 TEST" "TestPoint:TestPoint_Pad_D1.0mm" #["1" "U64_TST"]]
-[r "R349" "270k 1% (U64 on)" "+5VP_RAW" "U64_EN"]
-[r "R350" "100k 1% (U64 on)" "U64_EN" "GND"]
-[part "R351" "Device:R" "150m 1% 1206 0.25W WSL1206R1500FEA (panel 5 V peak when U63 shorts)" R1206 #["1" "U64_OUT" "2" "+5VP"]]
-[r "R352" "1.65k 1% (U64 limit 2 A)" "U64_ILM" "GND"]
-[c "C244" "10n 50V X7R (U64 slew)" "U64_SR" "GND"]
-[cfp "C245" "100u 10V X5R CL32A107MPVNNN" C1210 "+5VP" "GND"]
-[cfp "C246" "100u 10V X5R CL32A107MPVNNN" C1210 "+5VP" "GND"]
-[cfp "C249" "100u 10V X5R CL32A107MPVNNN" C1210 "+5VP" "GND"]
-[flag "PF24" "+5VP"]
-[part "U56" "nerv:TPS2553DBV" "TPS2553DBVR (panel 5 V, 0.53-0.66 A limit; 1 IN 2 GND 3 EN 4 FAULT 5 ILIM 6 OUT)" "Package_TO_SOT_SMD:SOT-23-6" #["1" "+5VP" "2" "GND" "3" "PNL_EN" "4" "PNL_FLT" "5" "PNL_ILIM" "6" "PANEL_5V"]]
-[r "R317" "220k (panel waits for the 5 V)" "+5V" "PNL_EN"]
-[c "C215" "1u 10V X7R (panel waits for the 5 V)" "PNL_EN" "GND"]
-[r "R263" "44.2k 1% (panel 5 V limit, 0.53-0.66 A: kore, quiet blowers)" "PNL_ILIM" "GND"]
-[c "C199" "100n 16V" "+5VP" "GND"]
-[c "C200" "100n 16V" "PANEL_5V" "GND"]
-;; The buffer lets go of a stuck panel bus after about 40 ms, so the pack current meter keeps working.
-[part "U57" "nerv:TCA4307DGK" "TCA4307DGKR (1 EN 2 SCLOUT 3 SCLIN 4 GND 5 READY 6 SDAIN 7 SDAOUT 8 VCC)" "Package_SO:VSSOP-8_3x3mm_P0.65mm" #["1" "+3V3" "2" "PNL_SCL" "3" "I2C_SCL" "4" "GND" "5" "PNL_RDY" "6" "I2C_SDA" "7" "PNL_SDA" "8" "+3V3"]]
-[r "R264" "4.7k" "+3V3" "PNL_SDA"]
-[r "R265" "4.7k" "+3V3" "PNL_SCL"]
-[r "R266" "10k" "+3V3" "PNL_RDY"]
-[c "C201" "100n 16V" "+3V3" "GND"]
+;; ==== blower, two temperature sensors, press-test light, lab supply mark (audit, kore, coordinator 2026-12-23: the back panel is retired, no board takes its place) ====
+;; Blower CBM-5015BF-045-348-20, 0.21 A at most while running. It hangs on +5V_BK, behind U58, so U58's cut-off covers it: 5.30 to 5.49 V is the most that can stay (audit asks for 5.5).
+;; U56 TPS2553-1: 0.234-0.303 A with 100k (kore), latches off on a lasting overload; BLW_EN low and high again clears it, three tries. Off until the program switches it on.
+;; Start test: off = BLW_5V under 2 V, on = near 5 V, then speed. J5 pins: 1 +5 V, 2 GND, 3 speed (open collector, about 117 Hz at 3,500 rpm). GH-3, fits no other socket here.
+[part "J5" "Connector_Generic_MountingPin:Conn_01x03_MountingPin" "blower: +5V, GND, speed (JST GH-3)" "Connector_JST:JST_GH_SM03B-GHS-TB_1x03-1MP_P1.25mm_Horizontal" #["1" "BLW_5V" "2" "GND" "3" "BLW_TACHJ" "MP" "GND"]]
+[part "U56" "nerv:TPS2553DBV" "TPS2553DBVR-1 (blower 5 V, 0.23-0.30 A, latch-off; 1 IN 2 GND 3 EN 4 FAULT 5 ILIM 6 OUT)" "Package_TO_SOT_SMD:SOT-23-6" #["1" "+5V_BK" "2" "GND" "3" "BLW_EN" "4" "BLW_FLT" "5" "BLW_ILIM" "6" "BLW_5V"]]
+[r "R263" "100k 1% (blower limit 0.234-0.303 A)" "BLW_ILIM" "GND"]
+[cfp "C199" "1u 10V X7R (U56 IN)" C0603 "+5V_BK" "GND"]
+[cfp "C200" "22u 10V (U56 OUT)" C0805 "BLW_5V" "GND"]
+[r "R317" "100k (blower off until switched on)" "BLW_EN" "GND"]
+[r "R264" "10k" "+3V3" "BLW_FLT"]
+[r "R265" "10k (speed pull-up)" "+3V3" "BLW_TACHJ"]
+[r "R266" "1k (speed)" "BLW_TACHJ" "BLW_TACH"]
+[r "R1501" "10k 0.1% (blower 5 V readback)" "BLW_5V" "BLW_VS"]
+[r "R1502" "10k 0.1% (blower 5 V readback)" "BLW_VS" "GND"]
+;; U105 measures against the same +3V3 that feeds the sensors, so its error drops out. TI: offset 2 steps, gain 0.065 %. Error of the whole reading: VALUES.md. Open or shorted = too hot.
+[part "U105" "nerv:ADS7128RTE" "ADS7128IRTER (sensors, blower, light, lab mark; address 0x12)" "Package_DFN_QFN:WQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm"
+  #["15" "NTC1" "16" "NTC2" "1" "BLW_EN" "2" "BLW_FLT" "3" "PRESS_LED" "4" "LAB_MARK" "5" "BLW_VS" "6" "GND" "7" "+3V3" "10" "+3V3" "8" "U105_CAP" "11" "U105_ADDR" "13" "I2C_SCL" "14" "I2C_SDA" "9" "GND" "17" "GND"]]
+[r "R1503" "33k 1% (U105 address 0x12)" "U105_ADDR" "GND"]
+[c "C1501" "1u 10V X5R (U105 AVDD, DVDD)" "+3V3" "GND"]
+[c "C1502" "1u 10V X5R (U105 DECAP)" "U105_CAP" "GND"]
+;; J22: air at the neck (1-2) and neck plate (3-4), NTCLE413E2103F102L, 1 m each. Five pins, one spare, so it can't be swapped with the stop plug J4 (GH-4) or the blower (GH-3).
+[part "J22" "Connector_Generic_MountingPin:Conn_01x05_MountingPin" "neck air, neck plate (JST GH-5, pin 5 free, so the stop plug can't go in)" "Connector_JST:JST_GH_SM05B-GHS-TB_1x05-1MP_P1.25mm_Horizontal" #["1" "NTC1J" "2" "GND" "3" "NTC2J" "4" "GND" "5" "GND" "MP" "GND"]]
+[part "R1504" "Device:R" "10k 0.1% 0805 (sensor 1)" R0805 #["1" "+3V3" "2" "NTC1J"]]
+[part "R1505" "Device:R" "10k 0.1% 0805 (sensor 2)" R0805 #["1" "+3V3" "2" "NTC2J"]]
+[rhv "R1506" "10k (sensor 1 filter; 48 V on the wire: 5 mA)" "NTC1J" "NTC1"]
+[rhv "R1507" "10k (sensor 2 filter; 48 V on the wire: 5 mA)" "NTC2J" "NTC2"]
+[c "C1503" "100n 16V" "NTC1" "GND"]
+[c "C1504" "100n 16V" "NTC2" "GND"]
+;; Press test: slow blinking = the program that reads both contacts has seen each one open. Dark or steady never counts (audit). U105 pulls it down, open drain.
+[part "D1501" "Device:LED" "green, side view (press test)" LEDSIDE #["1" "PRESS_LED" "2" "PRESS_LEDA"]]
+[r "R1508" "680 (press-test light, about 1.5 mA)" "+3V3" "PRESS_LEDA"]
+;; Lab supply mark: 10k in a small plug on the supply's own cable = half of +3V3. Open, shorted or anything else = no mark (audit). Bench tests only, the robot runs on hart's battery.
+[part "J23" "Connector_Generic_MountingPin:Conn_01x02_MountingPin" "lab supply mark: 10k (JST GH-2)" "Connector_JST:JST_GH_SM02B-GHS-TB_1x02-1MP_P1.25mm_Horizontal" #["1" "LAB_MARKJ" "2" "GND" "MP" "GND"]]
+[r "R1509" "10k 1% (lab mark)" "+3V3" "LAB_MARKJ"]
+[rhv "R1510" "10k (lab mark filter)" "LAB_MARKJ" "LAB_MARK"]
+[c "C1505" "100n 16V" "LAB_MARK" "GND"]
 [part "J7" "Connector_Generic:Conn_02x04_Odd_Even" "klik HAT stacking header (Samtec ESW-104-12-G-D, 2x4 2.54mm THT)" "nerv:Samtec_ESW_2x04_klik"
-  #["1" "GND" "2" "STOP7_NC" "3" "BTN_PWR" "4" "+5V" "5" "I2C_SDA" "6" "I2C_SCL" "7" "PANEL_INT" "8" "ARM_STAT"]]
+  #["1" "GND" "2" "STOP7_NC" "4" "+5V" "5" "I2C_SDA" "6" "I2C_SCL" "7" "PANEL_INT" "8" "ARM_STAT"]]
 [part "Q7" "Transistor_FET:2N7002" "NTR4003NT1G (NC fail-safe STOP inverter; on-resistance specified at 2.5 V gate)" "Package_TO_SOT_SMD:SOT-23"
   #["1" "STOP_G" "2" "GND" "3" "STOP_CLR"]]
 [r "R90" "2.2k 1% (contact 1 pull-up, 2 mA through the button)" "+5V" "STOP_NC"]
-[r "R65" "10k" "+3V3" "BTN_PWR"]
+;; The power button is gone with the panel (audit 2026-12-23). START from the stop box takes its place as the arming edge and isn't drawn yet: until then START_W is tied high here = never pressed, so THIS BOARD CANNOT ARM.
+[r "R65" "10k (no press; until START is drawn)" "+3V3" "START_W"]
 ;; J7 pin 7: pulled up and not read. A HAT gets polled, like the panel. Its processor pin went to P4_ENU, so that PB2 can measure the frame.
 [r "R66" "10k" "+3V3" "PANEL_INT"]
 [r "R68" "1k (ARM_STAT series protection)" "STOP_Q" "ARM_STAT"]
@@ -1622,7 +1591,6 @@
   #["R289" "same"]
   #["R290" "same"]
   #["R291" "same"]
-  #["R263" "panel 5 V current limit, 0.53-0.66 A"]
   #["R180" "stop contact 1 reading"]
   #["R181" "stop contact 2 reading"]
   #["R198" "button filter, 48 ms: bounce cannot arm"]
@@ -1801,8 +1769,6 @@
   #["R299" "test of the 5 V cut-off"]
   #["C213" "5 V peak when U5 shorts"]
   #["C214" "same"]
-  #["R317" "panel waits for the 5 V"]
-  #["C215" "same"]
   #["R314" "USB power seen: blocks arming"]
   #["R315" "same"]
   #["U59" "both latches stopped while latch 2 supply is low or just back"]
@@ -1849,20 +1815,6 @@
   #["R337" "same"]
   #["R338" "same"]
   #["C228" "same"]
-  #["F4" "opens when U63 shorts"]
-  #["R341" "panel converter start voltage"]
-  #["R342" "panel converter frequency"]
-  #["L5" "panel converter: current ripple"]
-  #["R343" "panel 5 V"]
-  #["R344" "same"]
-  #["R346" "panel 5 V cut-off"]
-  #["R347" "same"]
-  #["R351" "panel 5 V peak when U63 shorts"]
-  #["R352" "U64 current limit"]
-  #["C244" "U64 ramp"]
-  #["C245" "panel 5 V peak when U63 shorts"]
-  #["C246" "same"]
-  #["C249" "same"]
   #["R355" "port test current"]
   #["R384" "same"]
   #["R385" "same, port 5"]
@@ -2245,7 +2197,6 @@
 [EcadPlace "J15" 68.40 59.40 90.0]
 [EcadPlace "J3" 15.50 3.93 180.0]
 [EcadPlaceBack "J4" 22.40 67.50 180.0]
-[EcadPlace "J5" 29.80 3.80 180.0]
 [EcadPlace "J6" 71.50 2.75 0.0]
 [EcadPlace "J7" 73.50 9.00 0.0]
 [EcadPlace "Q7" 48.40 2.80 0.0]
@@ -2454,8 +2405,6 @@
 [EcadPlaceBack "D112" 62.30 10.10 180.0]
 [EcadPlace "R314" 25.40 30.20 270.0]
 [EcadPlace "R315" 25.00 28.60 0.0]
-[EcadPlace "R317" 76.00 4.60 270.0]
-[EcadPlace "C215" 76.00 3.00 0.0]
 [EcadPlaceBack "R299" 68.00 6.20 270.0]
 [EcadPlace "TP1" 59.20 6.00 0.0]
 [EcadPlaceBack "TP2" 59.00 9.40 0.0]
@@ -2493,15 +2442,6 @@
 [EcadPlaceBack "R267" 29.60 28.20 270.0]
 [EcadPlace "R268" 61.80 2.80 270.0]
 [EcadPlaceBack "C202" 35.00 34.40 270.0]
-[EcadPlaceBack "U56" 76.40 2.40 270.0]
-[EcadPlace "R263" 75.80 1.40 90.0]
-[EcadPlace "C199" 77.60 3.40 90.0]
-[EcadPlace "C200" 77.00 1.40 90.0]
-[EcadPlace "U57" 81.20 67.40 180.0]
-[EcadPlace "R264" 78.40 70.20 270.0]
-[EcadPlace "R265" 83.60 70.20 270.0]
-[EcadPlaceBack "R266" 75.60 67.00 0.0]
-[EcadPlace "C201" 79.60 70.20 90.0]
 [EcadPlace "R287" 8.60 1.20 0.0]
 [EcadPlaceBack "R288" 8.20 1.20 180.0]
 [EcadPlace "R289" 83.60 8.40 90.0]
