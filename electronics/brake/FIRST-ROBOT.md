@@ -1,6 +1,6 @@
 # What is the simplest brake that's enough for the first robot?
 
-**Brake, 2026-12-23, read by audit.** For Cam, asked by the coordinator. The first robot only ever runs in its overhead support. By hand (`support.ts`), simulated or read from makers' pages. Nothing is measured, ordered or asked from a company. rose's and nerv's answers are still missing.
+**Brake, 2026-12-23, read by audit.** For Cam, asked by the coordinator. The first robot only ever runs in its overhead support. By hand (`support.ts`), simulated or read from makers' pages. Nothing is measured, ordered or asked from a company. rose's figures are in, nerv's answer is still missing.
 
 **Audit: yes in principle for the first robot in its support, on these conditions. Not for free walking. No order and no power from this page.** Nobody within 1.5 m.
 
@@ -11,18 +11,23 @@
 A motor that brakes sends energy back. Nothing takes it: the battery counts as 0 (hart, audit) and nerv's input diode blocks. From 48 V up to the motors' limit of 60 V, nerv's own capacitors take **0.02 to 0.07 J.** Arms and legs moving at only 1 rad/s hold 0.8 J. A calm sit stays below that, because the windings burn nearly everything, but a firm stop or a push may not. So without a brake the robot could switch off in the middle of ordinary movements.
 
 ## How much comes back in the support
-| Case | Energy | Highest power |
-|---|---:|---:|
-| Calm sit (rose, simulated) | 0.4 J | 4 W |
-| Every joint braking at once at 2 / 4 rad/s | 3 / 13 J | 45 / 180 W |
-| The same at 7.6 rad/s, today's speed limit | 46 J | 655 W |
-| Dropped into the strap while standing, 50 mm of slack | 10 J | **280 W** |
-| Dropped in a moving squat, 10 mm of slack | 3.5 J | 130 W |
-| Turned by hand, drives off, at 10 rad/s | the bus gets 15 V at most | harmless |
-| Pushed by hand, drives on | rose is asked | under the rows above for the same speed |
-| For comparison: real fall, what today's board is for | 170 J | 780 W |
+**Expected: practically nothing.** rose simulated it on 2026-12-23 (`body/sit/SIT.md`, `c89251b8`, 16 or more runs each, no motor measured):
 
-Only the motors' windings are counted as loss, everything else would lower the figures. The strap drop leaves out the arms' motion. A heavier case is a drop into the second strap, which is 0.3 m longer: that already means the first one broke.
+| Case | With losses | No losses at all |
+|---|---:|---:|
+| Slow sit, the planned one | 0 J | 46 J, 23 W |
+| Push while standing / in mid-step | 0 J | 3 J, 93 W / 13 J, 92 W |
+| Leg fault, motors off, strap catches | 0 J | 0.5 J standing, 22 J in the slow sit |
+| Every joint stops at once in a sit at normal speed | 0 J | 23 J, 60 W |
+| **Upper limit, motors on, whatever they are told** | **1.7 J, 26 W** | |
+| Upper limit in the fall after a fault, when the motors should be off | 59 J, 141 W | |
+| For comparison: real fall, what today's board is for | 170 J, 780 W | |
+
+**Why so little:** the joints turn slowly, and a motor's own winding burns more than it returns, unless it brakes very gently. So weak damping is the setting to avoid (rose: under about 2.3 N.m.s/rad at hips and knees, 1.2 at arms, 0.9 at ankles).
+
+**Not in it:** fast arms, somebody moving a limb by hand while the drives are on, a motor with a broken drive, the makers' winding data being wrong. brake's sums by hand for bad luck, with every motor braking exactly the way that returns most: all joints at once at 4 rad/s 13 J and 180 W, dropped into the strap with 50 mm of slack 10 J and 280 W. **The channel is sized for these, not for what's expected.** With the drives off, a limb turned by hand at 10 rad/s makes 15 V at most, harmless.
+
+**So could it do without any brake?** For slow sits alone probably yes. But 0.07 J is all nerv can take, and the upper limit is 1.7 J. One quick arm or one wrong setting would be enough. A brake is cheap against that.
 
 ## The options
 | | Brake in the chest | Bus at worst while it works | If it fails unnoticed |
@@ -41,7 +46,7 @@ Part counts, area and voltages of 2 and 3 are guesses until someone draws them.
 
 ## Option 3 in detail
 - **On at about 53.3 V, off at about 52.6.** That's above a full battery (50.4), so the same channel also works with a battery later. It has to stay under 57.
-- **430 W, 7.9 A** with 6.8 ohm (audit's wish, 355 W were too tight): the drop's 280 W plus about 56 W from arms and waist make 336. At today's speed limit all joints at once would be too much. So the drives get a **limit of 4 rad/s** for the support. That's a program, accepted by audit because the 60 V cut-off sits behind it. In a drop the strap's jerk can still turn a knee at up to 10 rad/s, that is in the 280 W. rose is asked to check these figures.
+- **430 W, 7.9 A** with 6.8 ohm (audit's wish, 355 W were too tight): the drop's 280 W plus about 56 W from arms and waist make 336. At today's speed limit all joints at once would be too much. So the drives get a **limit of 4 rad/s** for the support. That's a program, accepted by audit because the 60 V cut-off sits behind it. In a drop the strap's jerk can still turn a knee at up to 10 rad/s, that is in the 280 W. By rose's simulation 26 W are the most with motors on, so half of the 430 W would do too: 12 ohm, 240 W, and a stuck switch would be far less of a problem. audit is asked.
 - **Heat:** 10 J warm a closed 50 W aluminium resistor by less than 1 K, and the frame not noticeably. About 50 x 30 x 16 mm. It's insulated all round, so no mica, no steel cover, no film to touch.
 - **Two switches in series: not needed.** Yes from audit, with these conditions:
   - One stuck on makes 430 W. **A timer in hardware sets nerv's STOP latch after about 1 s, and that opens the breaker,** not only the ports. About 430 J by then.
@@ -68,6 +73,9 @@ Part counts, area and voltages of 2 and 3 are guesses until someone draws them.
 
 ## Checked and out
 ODrive's Regen Clamp: right voltage (2.35 to 2.5 V above its input), but shown as sold out, only for 0 to 40 C around it, and it would sit in nerv's main current. Outside the robot it would fit. Pololu: up to 35 V. AMC SRST50: 50 V, below a full battery. Bigger capacitors alone: 10 J would need about 28,000 uF.
+
+## Before the first run (rose)
+One motor turned from outside with the bus voltage watched, to check the winding losses all of this rests on.
 
 ## Before free walking
 All of today's board has to come back, with its tests. Its papers and audit's signatures stay as they are.
