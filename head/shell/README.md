@@ -25,7 +25,7 @@ The slices need the board's points, which are not in here (NVIDIA's model).
 
 ## Cooling air
 
-In through 39 round holes, 2.5 cm2, in the flat underside behind the neck. They match mouth and ears: same grid, same biggest hole, smaller toward the edge (`../desk/cooling/airholes.mjs`). Nothing in the back. Then through a duct behind the computer, over its rear edge, to a hood over the suction side of the kit's own fan. Out at the ears (2.9 cm2), the gap round the neck (4.6) and the eye holes (2.1 beside the lenses). The duct is part of the rear half, no extra part, no second fan. Narrowest place 3.7 cm2.
+In through 39 round holes, 2.5 cm2, in the flat underside behind the neck. They match mouth and ears: same grid, same biggest hole, smaller toward the edge (`../desk/cooling/airholes.mjs`). Nothing in the back. Then through a duct behind the computer, over its rear edge, to a hood over the suction side of the kit's own fan. Out at the ears (2.9 cm2), the gap round the neck (4.6) and the eye holes (2.1 beside the lenses). The duct is part of the rear half, no extra part, no second fan. Narrowest place 3.6 cm2.
 
 - **Room:** duct and hood to the computer 1.3, to the sound board 1.1, to the frame 2.3, to the neck 2.2, also while the half slides on.
 - **Cables (sockets from NVIDIA's own 3D file, paths by hand with 10 mm bends, 5 for the ribbons):** all sockets we use are on the robot's left edge or the front edge, the duct is at the back and on the right. Nearest to the duct: power 24, USB to the sound board 33, USB to the CAN adapter 47, both camera ribbons 34. A straight plug 45 long in any socket on the left edge still clears it by 12. **Not in NVIDIA's file: the fan's own lead.** Look at it on the real board, it must not stand up between hood and fan.
@@ -75,7 +75,7 @@ Cut at the seam. Both slide on along x, the rear one first.
 
 **Open: the eyes.** The agreed look has a dark disc in each lens dish. It is neither drawn nor in the parts list. As drawn there is an open hole of about 15 mm in front of each camera, so rain gets in.
 
-**Exported files measured (`halves.rs`), 57.3 and 100.7 cm3, together about 160 g. Both closed. Front at most 0.1 off its drawing, rear at most 0.2:**
+**Exported files measured, front 57.3 cm3, rear with its duct 114.8, together about 174 g. Both closed. Front at most 0.1 off its drawing, rear at most 0.2 (the duct has its own room, see "Cooling air"):**
 
 | Smallest room | Fitted | Sliding on |
 |---|---:|---:|
@@ -89,22 +89,33 @@ Cut at the seam. Both slide on along x, the rear one first.
     node measure-loft.mjs shell-front.vcad shell-front.stl 1
 
 It works out the drawing itself, without the exporter's kernel, and checks edges, surface and volume. It uses 8 threads (`PARTS`), about a minute and a half for the rear half. Front half: closed, but the tool says WRONG: 41 of 554,990 points are 0.05 to 0.1 mm off, all on the left side wall, none more. Probably the faces between two slices, which are not flat and get split into triangles.
-Rear half: closed, no edge shared by more than two triangles, 72,128 triangles. The tool says WRONG here too: at its default step 148 of 10.5 million points are 0.1 to 0.2 mm off, 3,621 are 0.05 to 0.1, none more. None over 0.05 at the screws or where a tongue runs, so it is accepted for this part. An older export was open; keep only one with 0 open edges. The biggest are inside, at the lower left near (-59, 35, 60) and (-44, 41, 61).
+Rear half before the duct: closed, no edge shared by more than two triangles, 72,128 triangles. The tool says WRONG here too: at its default step 148 of 10.5 million points are 0.1 to 0.2 mm off, 3,621 are 0.05 to 0.1, none more. None over 0.05 at the screws or where a tongue runs, so it is accepted for this part. An older export was open; keep only one with 0 open edges. The biggest are inside, at the lower left near (-59, 35, 60) and (-44, 41, 61).
 
-`bowgap.rs` is the check of the head against rose's bow and lugs.
+### Rear half: two bodies in one file, for the first print only
+
+The drawing is one design with two named parts, `shell` and `duct`. The export doesn't join them, joining them bent some walls. So the file holds two closed bodies that overlap inside the shell's wall. As soon as they join cleanly, the file becomes one body again.
+
+- **Both bodies:** closed, surfaces outwards, volume positive: shell 100.1 cm3, duct 15.7. Overlap counted once: 1.3, so **114.8 cm3 together, about 116 g** in PA12 (1.01 g/cm3, by hand).
+- **Overlap along the whole joint:** 0.89 mm at the least, near (-16.5, -44, 133). At least 0.85 is left to the outer skin, near (-57, ±27, 37), so the duct comes through nowhere. Checked on the two exported bodies, points every 0.25.
+- **The overlap must come out solid.** Some slicers and print services count twice-covered areas as empty, then there is a gap exactly at the joint. **Before printing: slice it and look at the layers all along the joint.** A print service has to be told: two overlapping bodies, merge them into one solid part, don't remove one. No repair function on the file, a changed file has to be measured again.
+- **Measured independently (steps of 0.25):** both closed, nothing doubled, nothing over 0.2 off. Shell 148 points between 0.1 and 0.2, duct 2,346, nearly all on its wall towards the neck. Nothing over 0.05 at the screws. sha256 of the file: 2b2a1fcaab8957d0.
+
+`bowgap.rs` was the check against the support's bow and lugs, which are dropped.
 
 ## Push along the seam (`seam_push.rs`)
 
-Calculated on the exported files, two separate bodies that touch only in the joint: tongues, ends of the tongues, and the cut faces where the halves butt. 42 spots, each push spread over 10 mm, PA12 with 1870 MPa. Screws and pegs held. All holders are in, 164 solves, all converged. Room is counted to the computer with its plugs and heat sink only, not to the frame and the small parts. Not measured on a print.
+Calculated on the exported files, two separate bodies that touch only in the joint: tongues, ends of the tongues, and the cut faces where the halves butt. 42 spots, each push spread over 10 mm, PA12 with 1870 MPa. Screws and pegs held. All holders and the duct are in, all solves converged. Shell and duct count as one solid piece here, **so this only holds if the slicer fuses them.** Room is counted to the computer with its plugs, heat sink and NVIDIA's own 3D file, not to the frame and the small parts. Not measured on a print.
 
 | Push | Smallest room to the computer | Goal |
 |---|---:|---|
-| 50 N | 0.83 | nothing touches, 0.4 left |
-| 100 N | 0.25 | may touch board edge, heat sink or frame |
+| 50 N | 0.86 | nothing touches, 0.4 left |
+| 100 N | 0.35 | may touch board edge, heat sink or frame |
 
-- **With 0.6 of gap in the seam instead of 0.1:** 0.65 and 0.25. With 0.25 of air at the tongues instead of 0.15, and 0.2 in the seam: 0.73 and 0.13.
-- **It needs the cut faces.** Without them only 0.18 would be left at 50 N, and at 100 N the wall would press on the computer.
-- **Highest stress at 100 N:** 32 MPa in the front half, at its lug at (18, -41, 50), 31 in the rear half, at the seam at (17, 49, 91). All 42 pushes calculated, with the seam gap at 0.1. Blocks of 0.5 mm, so real peaks can be higher. PA12 breaks at about 45.
+- **With 0.6 of gap in the seam instead of 0.1:** 0.67 and 0.35. With 0.25 of air at the tongues instead of 0.15, and 0.2 in the seam: 0.76 and 0.23.
+- **The shell doesn't need the duct.** The same pushes with the duct not connected at all: 0.83 and 0.24, with the wide seam 0.65 and 0.24, with the loose tongues 0.73 and 0.12.
+- **It needs the cut faces.** Without them only 0.21 would be left at 50 N (0.18 without the duct), and at 100 N the wall would press on the computer.
+- **Highest stress at 100 N:** 32 MPa in the front half, at its lug at (18, -41, 50), 30 in the rear half, at the seam at (17, 49, 91). Rear half with the duct not connected: 31, same place. All 42 pushes calculated, with the seam gap at 0.1. Blocks of 0.5 mm, so real peaks can be higher. PA12 breaks at about 45.
+- **Where the duct joins the shell: 6 MPa at the most** at 100 N, near (-11, -47, 124). So the joint is loaded lightly, and if it came loose the shell would still hold. The 6 MPa are with the overlap solid. What a loose duct itself would touch, the fan for example, is not calculated.
 - Before the ribs, 100 N pressed the wall on the computer at 12 of the 42 spots.
 
 ## Check on the first print, before the computer goes in
