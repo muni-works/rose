@@ -1,9 +1,10 @@
 ; lymb mini: LOOK MODEL ONLY, solid shapes without walls, screws or motors. DO NOT MAKE, not a print file.
 ; look 0 = the smooth shells of ../../lymb_mini.loon, unchanged. 1 = A: J2 stays 62 mm from J1's face, the arm's top end is 82 mm high.
 ; look 2 = B: J2 74 mm from J1's face, full 104 mm ball. A and B share the two round shoulder caps, the round elbow cap and the 120 deg elbow.
+; look 3 = the original grown just enough to move and to close over the metal: closed ball in a sleeve, round elbow, even taper. A and B (1, 2) were turned down 2026-12-23.
 ; front false = on the desk, pose of lymb_mini.loon. true = both arms hanging straight down, seen from the front, on a plain block (rose's chest is put in for the picture only).
 ; J1's faces: 78.5 mm from the middle, 271 above the waist, axes 10 deg down (rose, 2026-12-23).
-[let look  1]
+[let look  3]
 [let front false]
 [let back  false]                                        ; true: the wall behind the hanging arms moves to the other side
 [let q-j1 [if front 0.0 -25.0]]
@@ -17,7 +18,7 @@
 [material "desk"          0.140 0.142 0.148 0.00 0.65]
 [material "stand_in"      0.150 0.155 0.165 0.00 0.70]
 [let z-sh 132.0] [let x-el 175.0] [let xs3 109.5]
-[let hj [if [= look 0] 90.5 [if [= look 1] 62.0 74.0]]]     ; J1's face to J2's axis
+[let hj [if [= look 0] 90.5 [if [= look 1] 62.0 [if [= look 2] 74.0 76.0]]]]     ; J1's face to J2's axis
 [let zj1 [- z-sh hj]]
 [let CS  #[1.000000 0.991445 0.965926 0.923880 0.866025 0.793353 0.707107 0.608761 0.500000 0.382683 0.258819 0.130526 0.000000]]
 [let SE3 #[1.000000 0.994289 0.977153 0.948591 0.908560 0.856982 0.793701 0.718393 0.629961 0.526681 0.405480 0.257282 0.000000]]
@@ -218,11 +219,36 @@
 [let bump [loft #[[bs 250.0 29.0 20.0] [bs 275.0 31.5 20.0] [bs 298.0 35.0 19.0] [bs 312.0 36.4 18.0] [bs 323.0 36.4 17.5] [bs 336.0 32.5 16.0] [bs 349.0 23.5 14.0]]]]
 [let fo-new [union [union fo-main fo-near] bump]]
 
+; ------------------------------------------------------------------ 3: the original, grown ----
+; the sleeve's edge stays 2 mm below the hanging arm, that is as high as it can be with full range
+[let lip [difference [knob-se 0.0 54.0 120.8] [intersection [bx -90.0 [- 0.0 y-seam] -20.0 90.0 y-seam 85.0]
+  [loft #[[circ-z-sec [+ zj1 9.5] 54.0] [xy-sec [+ zj1 20.0] 52.0 60.0] [xy-sec [+ zj1 32.0] 52.0 60.0]]]]]]
+[let tur-c [union caps lip]]
+[let up-c [mid-y [union [knob-se 0.0 52.0 [* 2.0 y-cap]]
+  [loft #[[arm-sec 0.0 -45.0 45.0 104.0] [arm-sec 26.0 -45.0 45.0 102.0] [arm-sec 56.0 -44.5 45.5 96.0] [arm-sec 84.0 -43.7 44.7 89.0]
+          [arm-sec 106.0 -43.0 44.0 86.0] [arm-sec 107.3 -42.0 43.0 84.2] [arm-sec 108.0 -40.8 41.8 82.0]]]]]]
+; elbow: needs J4 moved 5.5 mm along its own axis, then part 4 and part 5 lie evenly on both sides
+[let y-ec 38.2]
+[let sleeve-c [difference [union [cup-cut x-el 40.0 [* 2.0 y-ec] 2.5] [bx 148.0 -60.0 0.0 230.0 60.0 z-sh]]
+  [loft #[[arm-sec 111.0 -40.8 41.8 82.0] [arm-sec 111.7 -42.0 43.0 84.2] [arm-sec 113.0 -43.0 44.0 86.0] [arm-sec 126.0 -35.0 42.5 82.0]
+          [arm-sec 138.0 -18.0 41.0 79.0] [arm-sec 148.0 0.0 40.0 77.5] [arm-sec 162.0 0.0 38.0 76.4] [arm-sec 172.0 0.0 36.0 76.4]]]]]
+; forearm: the original's taper seen from the front. J7 a quarter turn round, so its plug sits on the +z side, where the outline runs straight instead of tapering
+[let fore-full [union [knob-se x-el 40.0 [* 2.0 y-ec]]
+  [loft #[[arm-sec 175.0 -40.0 40.0 76.4] [arm-sec 205.0 -35.5 39.4 70.6] [arm-sec 242.0 -31.5 38.5 63.6] [arm-sec 280.0 -28.5 37.6 57.5]
+          [arm-sec 314.0 -27.0 36.8 54.5] [arm-sec 324.0 -26.6 36.0 53.5] [arm-sec 338.0 -26.0 31.5 52.0] [arm-sec 350.0 -24.5 24.5 49.0]]]]]
+; the cap on part 4's side is cut out of the forearm's own shape, so it lies flush with it
+; what the forearm sweeps further out than the cap, 120 deg
+[let cap-cut [difference [cyl-y x-el -70.0 z-sh 41.0 140.0] [translate 0.0 -29.0 0.0 bend-cut]]]
+[let cheek-c [difference cap-cut [intersection [bx 60.0 -60.0 40.0 400.0 -26.0 230.0] [union [intersection [cyl-y x-el -60.0 z-sh 40.0 60.0] fore-full]
+  [loft #[[arm-sec 113.0 -43.0 44.0 86.0] [arm-sec 140.0 -41.0 42.0 79.0] [arm-sec x-el -40.0 40.0 [* 2.0 y-ec]]]]]]]]
+[let ud-c [union [difference [translate 0.0 5.5 0.0 bend-cut] sleeve-c] cheek-c]]
+[let fo-c [difference [cyl-y x-el -60.0 z-sh 41.0 35.0] fore-full]]
+
 ; ------------------------------------------------------------------ the chosen one ----
-[let g-tur [if [= look 0] turret-saddle tur-new]]
-[let g-up  [if [= look 0] upper-prox [if [= look 1] up-a up-b]]]
-[let g-ud  [if [= look 0] upper-dist ud-new]]
-[let g-fo  [if [= look 0] forearm fo-new]]
+[let g-tur [if [= look 0] turret-saddle [if [= look 3] tur-c tur-new]]]
+[let g-up  [if [= look 0] upper-prox [if [= look 1] up-a [if [= look 3] up-c up-b]]]]
+[let g-ud  [if [= look 0] upper-dist [if [= look 3] ud-c ud-new]]]
+[let g-fo  [if [= look 0] forearm [if [= look 3] fo-c fo-new]]]
 [let g-base [translate 0.0 0.0 [- zj1 41.5] [scale [if [= look 0] 1.0 1.17] [if [= look 0] 1.0 1.17] 1.0 [union j1-base [cyl-z 0.0 0.0 41.0 46.0 9.0]]]]]
 
 [let place [fn [o] [if front [translate 78.5 0.0 271.0 [rotate 0.0 100.0 0.0 [translate 0.0 0.0 [- 0.0 zj1] o]]] [translate 0.0 0.0 [- 86.5 zj1] o]]]]
