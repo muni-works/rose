@@ -1,0 +1,15 @@
+; lymb mini: ROUGH LAYOUT of the LEFT arm. DO NOT MAKE, nothing here is a part. The right arm is one_motor.loon, the numbers live there.
+; FRAME  mm, x along the arm from J2's axis, z away from the body, both as on the right arm. +y is the robot's BACK here, so the frame stays right-handed.
+; Milled parts, stop, cable and plugs are the right arm's mirror image. The motors are the same motors, only turned. Part 5 gets its own J7 holes.
+[use shared.robstride [rs00-body rs02-body el05-body]]
+[use arm.study.layout.one_motor [part2 bush part3o part3b ring3 pin pad spiral down2 through part4 part5-plain j7-holes screws2 screws3 plug2 plug3 plug4 plug7 a2 a3 a4 a7 yf yf4 xf3 xe xf7 hj]]
+[let mir [fn [o] [mirror 0.0 0.0 0.0 0.0 1.0 0.0 o]]]
+[pub let m1 [translate 0.0 0.0 [- 0.0 hj] rs02-body]]
+[pub let m2 [translate 0.0 [- 0.0 yf] 0.0 [rotate 90.0 0.0 0.0 [rotate 0.0 0.0 [- 0.0 a2] rs02-body]]]]
+[pub let m3 [translate xf3 0.0 0.0 [rotate 0.0 90.0 0.0 [rotate 0.0 0.0 [- 0.0 a3] rs00-body]]]]
+[pub let m4 [translate xe [- 0.0 yf4] 0.0 [rotate 90.0 0.0 0.0 [rotate 0.0 0.0 [- 0.0 a4] rs00-body]]]]
+[pub let m7 [translate xf7 0.0 0.0 [rotate 0.0 90.0 0.0 [rotate 0.0 0.0 [- 0.0 a7] el05-body]]]]
+[pub let part5 [difference [j7-holes [- 0.0 a7]] [mir part5-plain]]]
+[pub let rest [map mir #[part2 bush part3o part3b ring3 pin pad spiral down2 through part4 screws2 screws3 plug2 plug3 plug4 plug7]]]
+[let all [fold m1 [fn [a b] [union a b]] [flatten #[#[m2 m3 m4 m7 part5] rest]]]]
+[root all "al6061"]
