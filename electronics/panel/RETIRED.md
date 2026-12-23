@@ -2,7 +2,7 @@
 
 **Cam, 2026-12-23: "Delete the front board and back panel".** Nobody works on it any more. Files and history stay, nothing here gets built or ordered. The panel's own supply in [`../panel-power/`](../panel-power/PLAN.md) goes with it.
 
-**What it did, and where that goes on the first robot.** *Proposed by kore, open until audit, nerv and rose have answered.* No new board.
+**What it did, and where that goes on the first robot.** *Proposed by kore, open until audit and nerv have answered. rose has taken panel, trays and cable out of the chest.* No new board.
 
 | | Does the first robot need it? | Simplest home |
 |---|---|---|
