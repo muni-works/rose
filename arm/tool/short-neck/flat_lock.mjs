@@ -12,6 +12,7 @@ for (const w in way) for (const a of [4, 8, 15.3]) cases[`${w}-${a}`] = [{ LEAN:
 for (const t of [3, 15, 30, 45]) cases[`turn-${t}`] = [{ ...open, TURN: t }]
 for (const l of [2, 5, 9, 14]) cases[`lift-${l}`] = [{ ...open, TURN: 45, LIFT: l }]
 for (const l of [30, 60, 94, 266, 300, 330]) cases[`look-${l}`] = [{ LOOK: l }]
+Object.assign(cases, { 'motor-long': [{ LONG: 0.8 }], 'motor-short': [{ LONG: -0.8 }] })
 Object.assign(cases, { 'stop-left': [{ LOOK: 97 }, 'hub neck'], 'stop-right': [{ LOOK: 263 }, 'hub neck'], 'latch-blocks': [{ TURN: 3, SNAP: 0 }, 'hub latch'], 'latch-blocks-back': [{ TURN: 357, SNAP: 0 }, 'hub latch'], 'bolt-blocks': [{ PRESS: 1 }, 'bolt latch'], 'lock-holds-pull': [{ LIFT: 0.5 }, 'hub torso_half'] })
 if (process.argv[2] === 'list') { console.log(Object.keys(cases).join('\n')); process.exit() }
 const { VCAD, CLASH } = process.env, step = process.argv[2] || '0.2', pick = process.argv[3] || 'all', dir = mkdtempSync(join(tmpdir(), 'flatlock-'))
