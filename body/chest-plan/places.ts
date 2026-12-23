@@ -1,6 +1,7 @@
 // Narrow mini chest: where do kore's two trays and the panel with the button go? Boxes, mm, nominal. DO NOT MAKE.
 // node places.ts   Search in 3 mm steps: every box position that keeps its distance to everything, best one per zone.
-// x forward, y left, z up. Neck plate +110 (top z 345.5), pack's front at x 39, hart's shield up to z 229.5.
+// node places.ts pairs   every part against every other
+// x forward, y left, z up. Neck plate 15 mm lower than +110 (top z 330.5), pack's front at x 39, hart's shield up to z 229.5.
 const D = Math.PI / 180, S = Math.sin(10 * D), C = Math.cos(10 * D)
 type P = number[]
 const lin = (q: P[], z: number) => { if (z <= q[0][0]) return q[0][1]; for (let i = 1; i < q.length; i++) if (z <= q[i][0]) return q[i - 1][1] + ((q[i][1] - q[i - 1][1]) * (z - q[i - 1][0])) / (q[i][0] - q[i - 1][0]); return q.at(-1)![1] }
@@ -9,10 +10,13 @@ const deep = (z: number, x: number) => lin(x > 0 ? [[78, 67.5], [92, 71.5], [115
 // depth inside the skin's outer face (chest tub and rounded top only, the shoulder caps would only add room)
 const skin = (x: number, y: number, z: number) => { const Y = Math.abs(y), w = half(z), a = deep(z, x), side = (1 - ((Math.abs(x) / a) ** 4.6 + (Y / w) ** 4.6) ** (1 / 4.6)) * Math.min(a, w), top = 350 - (23 * Math.max(0, Y - 34)) / 49 - Math.max(0, Math.abs(x) - 48) ** 2 / 40 - z; return Math.min(side, top - Math.max(0, 14 - side) * 0.3) }
 const BOX: Record<string, P> = {
-  pack: [-58.5, 39, -53.5, 41.5, 90, 212], shield: [-58.5, 39, -53.5, 41.5, 212, 229.5], 'pack plug': [-60.5, -2, 41.5, 60.5, 96, 186], 'blowers and battery cables': [-10, 45, 41.5, 62, 90, 204], capacitors: [-52.5, 20.5, 42, 58, 206, 222.5],
+  pack: [-58.5, 39, -53.5, 41.5, 90, 212], shield: [-58.5, 39, -53.5, 41.5, 212, 229.5], 'pack plug': [-60.5, -11.5, 41.5, 60.5, 96, 186], 'blowers and battery cables': [-10, 45, 41.5, 62, 90, 204], capacitors: [-41, 32, 42, 58, 206, 222.5],
   'brake board': [-42.5, 37.5, -40, 40, 232.5, 240.5], 'front plate': [40, 42, -58, 34, 84, 215], nerv: [42, 67.1, -55, 35, 121, 231], 'nerv upper plugs': [53.6, 64.6, -41, -7, 231, 256], 'nerv left plugs': [53.6, 64.6, 35, 62, 121, 231],
-  'left rail': [-46, 44, 55, 58.2, 84, 236], 'right rail': [-46, 44, -58.2, -55, 84, 236], 'front left post': [43, 55, 54, 60, 215, 335.5], 'front right post': [43, 55, -65, -59, 215, 335.5], 'back left post': [-55, -43, 54, 60, 215, 335.5], 'back right post': [-55, -43, -60, -54, 215, 335.5],
-  'neck plate': [-58, 58, -57, 57, 335.5, 345.5], 'lip legs (gryp)': [-48, 48, -12, 12, 321.5, 335.5], 'latch with spring (gryp)': [-41, -17, -41, -17, 315, 345], 'neck cable, straight down': [-10, 10, -10, 10, 240.5, 290],
+  // left rail 7 mm further out than drawn before, past plug and blowers; tabs go up beside the posts and are screwed flat to them
+  'left rail': [-46, 44, 62.2, 65.4, 84, 206], 'right rail': [-46, 44, -58.2, -55, 84, 206], 'front left tab': [43, 52.5, 60, 65.4, 206, 232], 'front left tab, upper': [43, 55, 60, 65.4, 232, 257], 'back left tab': [-55, -43, 60, 65.4, 206, 257], 'back right tab': [-55, -43, -65.4, -60, 206, 257], 'front right tab': [43, 55, -70.4, -65, 182, 222],
+  'front left post': [43, 52.5, 54, 60, 206, 232], 'front left post, upper': [43, 55, 54, 60, 232, 320.5], 'front right post': [43, 55, -65, -59, 182, 320.5], 'back left post': [-55, -43, 54, 60, 206, 320.5], 'back right post': [-55, -43, -60, -54, 214, 320.5],
+  'foot front left': [37, 55, 42, 54, 312.5, 320.5], 'foot front right': [37, 55, -59, -42, 312.5, 320.5], 'foot back left': [-55, -37, 42, 54, 312.5, 320.5], 'foot back right': [-55, -37, -54, -42, 312.5, 320.5],
+  'neck plate': [-58, 58, -57, 57, 320.5, 330.5], 'latch (gryp), above the plate': [-41, -17, -41, -17, 330.5, 345], 'neck cable, straight down': [-10, 10, -10, 10, 240.5, 290],
   'way from the hatch to the jammed bolt (gryp)': [-75, 0, -7.5, 7.5, 277, 290],
 }
 const pts: P[] = []
@@ -59,6 +63,12 @@ const PARTS: Record<string, [P, number, (b: P) => boolean]> = {
   // clear of the cables that leave nerv's upper plugs, y -41 to -7
   'tray 1 front': [[30, 44, 61], 1, (b) => b[0] > 30 && b[2] >= -8 && b[4] > 240], 'tray 1 back': [[30, 44, 61], 1, (b) => b[1] < -20 && b[4] > 228],
   'tray 2 front': [[41, 31, 14], 1.5, (b) => b[0] > 25 && b[4] > 232], 'tray 2 back': [[41, 31, 14], 2, (b) => b[1] < -12 && b[4] > 228], 'tray 2 side': [[41, 31, 14], 2, (b) => Math.abs(b[2] + b[3]) > 110],
+}
+if (part === 'pairs') { // every part against every other: overlaps and gaps under 2 mm. Frame parts that are screwed together are left out
+  const frame = (n: string) => /rail|tab|post|foot|neck plate|front plate/.test(n), K = { ...BOX, 'tray 1 (kore)': [-69, -25, -33, 28, 245, 275], 'tray 2 (kore)': [45, 59, 6, 37, 252, 293] } as Record<string, P>, N = Object.keys(K)
+  N.forEach((a, i) => { for (const b of N.slice(i + 1)) { if (frame(a) && frame(b)) continue; const g = boxGap(K[a], K[b]), o = Math.min(...[0, 2, 4].map((k) => Math.min(K[a][k + 1], K[b][k + 1]) - Math.max(K[a][k], K[b][k]))); if (g < 2) console.log(`${a} / ${b}: ${o > 0 ? 'OVERLAP ' + o.toFixed(1) : g.toFixed(1)}`) }
+    if (/tab|rail|post|foot|capac/.test(a)) { const k = K[a]; let s = 99; for (const x of [k[0], k[1]]) for (const y of [k[2], k[3]]) for (const z of [k[4], k[5]]) s = Math.min(s, skin(x, y, z) - 3); console.log(`${a}: to the skin's inside ${s.toFixed(1)}, to shoulder motor or neck ${Math.min(...pts.map((p) => ptGap(k, p))).toFixed(1)}`) } })
+  process.exit()
 }
 const [size, min, ok] = PARTS[part]
 show(part + (without.length ? ', without ' + without : ''), search(size, all, min, ok))

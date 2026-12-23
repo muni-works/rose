@@ -283,7 +283,35 @@ The skin itself is about 3 mm thick, so the plate is already too high from the h
 - **gryp: nothing of the lock clashes.** lymb: motor and shoulder plate go in and out sideways past posts and feet, 4.3 mm to the posts.
 - **But not with the motor's plug in:** it hits the back post after 8 mm. **So the order is: skin's top and neck plate off, motor in, then its plug from above, then the trays, then the plate.** Whether a hand gets to the plug past the foot has to be tried on a printed model. If not, the wire gets long enough to be plugged in outside.
 - **The neck plate (116 x 114) doesn't fit through the skin's 84 mm hole,** so the skin's top has to come off first. Where that seam goes is open, with skul.
-- **Open:** the posts' lower end at the side rails.
+
+### The posts' lower end at the side rails (rose, 23 December, not drawn)
+Box check with `node places.ts pairs`, nominal sizes. Drawn as before, the left rail ran through the battery plug and the blowers, and the capacitors through the back left post.
+
+| | |
+|---|---|
+| Left rail | **7 mm further out:** y 62.2 to 65.4, up to z 206. 4.4 mm to the skin's inside |
+| Right rail | stays at y -58.2 to -55, up to z 206 |
+| Tabs | 5.4 mm thick, part of the rails, up along the outside of each post and **screwed flat to it** |
+| Front left, back left | tab y 60 to 65.4, z 206 to 257 |
+| Back right | tab y -65.4 to -60, z 206 to 257. The post ends at z 214, above the pack's shield |
+| Front right | tab y -70.4 to -65, z 182 to 222. The post goes down to z 182 for it |
+| Front left, below z 232 | post and tab only to x 52.5, because of nerv's left plugs, 1.1 mm away |
+| Capacitors | x -41 to 32, y 42 to 58, z 206 to 222.5 |
+| Pack plug | box x -60.5 to -11.5, 1.7 mm to the left rail |
+
+- **Screws:** M5 at about z 212 and 251, and lymb's M4 go through the tab as well. The cross strip under the motors sits at the z 251 screw. The front right tab ends lower and needs its own pattern, not laid out.
+- **The tab takes the place of part of lymb's wedge** at the lower screws, 5.4 mm of about 5.7. **At the right front there are only 2.7 mm,** so that tab stays below the shoulder plate.
+- **Room:** tabs to the shoulder motors 7 mm, to the skin's inside 6 or more. Both trays and the button panel still find their places.
+- **Too tight as drawn, tolerances not included:** blowers to the left rail 0.2, shield to the back right post 0.5, capacitors to pack and shield 0.5.
+- **Strength, only the worst corner and only by hand:** right front post at its lap about 450 MPa, factor about 2 with the posts' steel. Screws about 1,750 N each, 65 MPa of pressure in the aluminium. Holes' stress peaks aren't in it.
+- **Open:** the step from the right rail out to its two tabs (1.8 and 6.8 mm), the other three corners, the rails themselves, tolerances.
+- **The brake resistors move out with the left rail and 35 mm up:** cover z 130 to 198, its outside at y 73.2. At the old height the printed skin would be only 2.5 mm away. Up there it is 6.8 mm, before the move it was 8.5. brake and kore haven't checked the heat at 6.8 yet.
+
+### Neck foot, skin hole and head turn (rose with gryp, 22 December)
+- **Foot 75 mm, -0.1 / +0. Hole in the skin 82.4 +-0.2, its position +-0.2.** The skin's top piece is centred on the edge of gryp's lip ring at r 52.
+- **Slit around the foot at worst about 4.15 mm.** Audit allows up to 5 for the first robot. **Before anyone gets near it: 4 or less, or closed.** In a hard fall about 0.1 mm of air is left at worst, so it may touch once.
+- **The head turns 90 degrees to each side,** end stops at about 95.
+- The skin near the neck isn't finished before skul's neck drawing is there.
 
 ## Neck 2a, "soft foot", sunk into the chest (by hand and box check, 22 December)
 skul's sketch: turn motor in the neck, 57 mm visible if it stands on the skin. **Nothing chosen by Cam yet, nothing drawn.** Head shape and chest skin are the renders of 22 December, distances good to about 1 mm.
