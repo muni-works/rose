@@ -286,3 +286,16 @@ For the fast cut-off (audit, 2026-12-23). Needs the finished board, its firmware
 4. Stored value deleted, one digit changed, and 5 % off: no start each time.
 
 **Pack and wires, on the real pack before the first run:** voltage at the brake board without load and with about 10 A for a second, full pack, warm. Gives the resistance for the plug test (50 to 130 mohm assumed) and for the 50.9 V. **Under 50 mohm: back to audit.** nerv's diodes are in that figure, so their drop is measured separately. Needs its own yes, as every test with a battery (hart's rule).
+
+## Brake board: the plug's measuring resistors
+
+**Not approved, nothing runs from this text.** Needs the coordinator's, audit's and Cam's yes, on the bench list first. No motor, no nerv, no pack: only the board and a bench supply with a current limit.
+
+When: before the first run, after the first 10 hours with motors, then at every service.
+
+1. The four fuses F11 to F22: each 2.5 to 6 ohm at room temperature, measured with at most 10 mA. Once before fitting, once on the board, without supply.
+2. Known current through plug 1 only (plus and ground), then through plug 2 only, each at two levels: about 5 A and at least 10 A. The current is read by a meter good for 0.5 %, not by the board. Note the board's temperature.
+3. U20 reads its amplifiers at both levels. From the difference: RS1 and RS7 with plug 1, RS2 with plug 2. In the plug 2 run also RS8's voltage by voltmeter at its small pads.
+4. First time: store the values with board number, date and checksum. Later: compare with the first ones. **More than 3 % off (*proposed, audit has allowed 5*): replaced, and audit is told.**
+
+Open: how the current gets through the board. The bus has to be above the voltage where the amplifiers get their supply, and the brake must not switch on. To be worked out before this goes on the bench list.
