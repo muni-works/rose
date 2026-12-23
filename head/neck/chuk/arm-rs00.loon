@@ -2,6 +2,9 @@
 ;; DRAWING, do not make before the exported file has been measured. Motor side z 0, tool rests on z 6, claws end at z 12, outside 62.
 ;; Goes in only one way: only the gap from claw C to claw A (280 to 360) lets the wide lug in.
 ;; Not drawn: threads, springs, pins, sleeves, corner radii of the cutter.
+;; Latch pin's hole (3.1 across, from z 1): drilled and reamed to the bottom, corner clean. The exported file leaves about 0.2 in that corner (x 19.3, y 8.4, z 1.0 to 1.2).
+;; Latch pin: 3 across, lower end with a chamfer of at least 0.3, never below z 1.3. Spring under it at most 2.6 across.
+;; The latch does not work yet with the old pin and button, see ../README.md. Do not make before that is settled.
 ;; round 62 with two small flats: 12 wide at 180 for the wires (0.6 deep), 7 wide at 20 for the button (0.2 deep)
 [let body [extrude 0.0 0.0 12.0 [sketch 0.0 0.0 0.0  1.0 0.0 0.0  0.0 1.0 0.0
   #[[arc 27.747140 13.823755 14.519191 27.389653 0.0 0.0 true]
