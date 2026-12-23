@@ -1384,3 +1384,10 @@ Diagonally the lever is only about half of the 40 mm used so far, so the same mo
 - **Wall behind the power parts** (z 54 to 104): its lower edge is in the way up to z 65. It has to start at about z 65, so the parts it covers may have to move up. Open with nogn and hart.
 - Fan, speaker, tray with block, cameras and the new board shape are clear.
 - **gryp's bracket for the balance springs** (25 wide, 30 front to back, up to 40 over the axis) runs into the fan at z 78 to 88. Free over the motor is only z 74 to 78, and the fan draws its air there. Asked for: a flat strip from the side arms instead.
+
+**nogn on the wide board (outline check, no tracks, nothing measured): possible, about as tight as today's.** Connector 73.2 wide, module z 69 to 117.5, SSD (42 with socket) and Wi-Fi card z 76 to 117.5, 26 wide each. `L11` needs a spot 11 deep. No microphone switch. Wall and power parts for a cell do not fit with it, so **this board is not ready for a cell**; the first heads have none. Fit in the shell (`fit5.rs`):
+
+- Module 5 higher: 5.8 to the shell. Cooler 44 cm3, straight fins 13.5 in the middle, 9.8 at y 25, 3.8 at the edge.
+- `L11`: front of the board, z 63 to 76, reaching to x -26. Free there: 2 under the fan, about 3 to the motor.
+- **Correction:** the second board at z 63 to 93 would have sat in the fan. Works if the fan moves back 6 (x -25.5 to 27.5) and the board 2 forward (x 30 to 39): y -24 to 24, 2.4 to the shell, 2.5 to the fan, 2 to the speaker and the cameras.
+- **Correction, air (`newair2.rs`):** the wide board leaves only about 8.6 cm2 for the air to get past it to the cooler, which the earlier figure left out. First head, 36 W, clean / dirty / harsh: about 28 / 27 / 12 instead of 30 / 29 / 16. The way of the air round the board into the fins is not drawn.
