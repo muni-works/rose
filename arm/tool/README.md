@@ -221,6 +221,7 @@ The visible end becomes a plain Ø60 black disc with one button.
     the latch: GND with EN outside it, 48V with MOT_A, CANH with CANL, T1_N with T1_P, ESTOP with MOT_B, back to the latch. First name r 18.5, second r 21.5.
   - **Turning:** seen like that, the tool turns counterclockwise into the lock, so every pad starts at its contact's locked place and reaches on counterclockwise. GND is longest
     and closes first, EN is shortest and closes last.
+  - **Final plate file:** `gryp-chuk-plate.stl` (drawing `gryp-chuk-plate.loon`, same numbers as `gen_chuk3.py --gryp`). Closed, all measured points within 0.05 mm. sha256 `6b2be906ae7da23f0e0b383d39bea27d02a42cf1eb09b2b8d63fe9f4581e40e6`. Use exactly this file, a new export has to be measured again. Only the plate is measured, not the contact ring. **Not released for making yet.**
   - Picture, actual size, drawn from the exported parts: `chuk-contacts.pdf` (`chuk-contacts.png`). Page 2 laid on page 1 must put every contact on its own colour.
   - Outline: r 17.1 to 22.9, cut back to r 19.15 from 3.6 to 32.4° round the latch hole. Pads stay 0.5 from the edge.
 - **Nothing in the chuk switches a tool's 48 V.** A tool's 48 V is live as soon as its contact closes, about 33° before the lock, and the contact takes the
