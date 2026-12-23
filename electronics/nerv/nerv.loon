@@ -435,7 +435,7 @@
 ;; IOC 16 A, about 14.5-17 A by hand (blanked): RIWRN = 11.9 x 100 / (0.002 x 16 + 18.3 mV) = 23.7k. The XT30 plug carries 15 A for good, so 20 A forever was too much.
 ;; CTMR 100u with 100k: 1.6 s typ, 0.85-2.4 s. rose, simulated: at most 0.61 s above 14 A (get-up at 1.5x load, 36 V), walking 0.16 s. TI: a shorter overload empties
 ;; CTMR through a switch in the chip, so walking peaks should not add up. TO BE TESTED: with only the 2.5 uA sink they would, and cut a leg. PROPOSED, multisim to run it.
-;; ISC 45 A instant (37.3-52.8 A; was 38.9-50.1): RISCP = (2 mohm x 45 A + 18.3 mV) / 15.6 uA - 464 - 100 = 6.34k. 10 A continuous is a firmware
+;; ISC 48 A instant, 37.7-61.5 A with the shunt 7.5 % off (audit 2026-12-23: 1 % + 5 % ageing, plus 1.5 % for 60 K): RISCP = (2 mohm x 48.4 A + 18.3 mV) / 15.6 uA - 464 - 100 = 6.81k. Was 6.34k: 34.7 A at the low end, under rose's 35 A. 10 A continuous is a firmware
 ;; limit from IMON (VALUES.md). Port 5 (neck) has its own, lower values: see below.
 ;; Back-to-back, both FETs on PU/PD (SLUSEE5E 9.1). FET A (drain to the shunt) blocks forward current and
 ;; FET B blocks backfeed from a live chain; a body diode means only FET A can cut a port. G unused (INP_G = GND).
@@ -522,7 +522,7 @@
     [part [str "L" [+ 1100 n]] "Device:L" "at least 0.6u left at 200 A and hot (port coil, type OPEN)" "" #["1" [str p "_OUT"] "2" [str p "_PLG"]]]
     [part [str "Q" [+ 30 n]] "Transistor_BJT:MMBT3904" "MMBT3904 (FET temp)" "Package_TO_SOT_SMD:SOT-23"
        #["1" [str p "_DIODE"] "3" [str p "_DIODE"] "2" "GND"]]]]]
-[let LIMB #["2m 4-term (WSK25122L000FEA)" "23.7k (RIWRN, 16 A)" "6.34k (RISCP, 45 A)" "3.92k (RIMON)" "100k (PU slew)" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V 4.9mR"]]
+[let LIMB #["2m 4-term (WSK25122L000FEA)" "23.7k (RIWRN, 16 A)" "6.81k (RISCP, 48 A)" "3.92k (RIMON)" "100k (PU slew)" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V 4.9mR"]]
 [port 1 "P1" "U11" 200 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
 [port 2 "P2" "U12" 300 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
 [port 3 "P3" "U13" 400 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
@@ -531,7 +531,7 @@
 ;; seated: see the seat check below. 25 mR shunt (0.23 W at 3 A).
 ;; IOC 3.7 A typ, above nogn's 3.28 A: RIWRN = 11.9 x 100 / (0.025 x 3.7 + 18.3 mV) = 10.7k. The CS- resistor adds about +-0.1 A of spread.
 ;; CTMR 15u holds a trip off for at least 0.14 s, so nogn's 6.6 A / 31 ms pulses ride through.
-;; ISC 7.9 A, 6.8-9.1 A with tolerance: RISCP = (198 mV + 18.3 mV) / 15.6 uA - 464 - 100 = 13.3k. RIMON 2.0k: 0.45 V/A.
+;; ISC 8.8 A, 7.1-10.8 A with the shunt 6.5 % off: RISCP = (220 mV + 18.3 mV) / 15.6 uA - 464 - 100 = 14.7k. Was 13.3k: 6.4 A at the low end, under nogn's 6.6 A pulses. RIMON 2.0k: 0.45 V/A.
 [let limb [fn [n p]
   #[[part [str "D" [+ 10 n]] "Device:D_Schottky" "BAT54WS (STOP pulls EN)" SOD323 #["1" "STOP_KILL" "2" [str p "_EN"]]]
     ;; regen: each limb output feeds the brake bus through its own diode, so a cut port still has the brake
@@ -662,7 +662,7 @@
 [part "Q39" "Transistor_BJT:MMBT5551L" "MMBT5551 160V (series switch drive)" "Package_TO_SOT_SMD:SOT-23" #["1" "P5_SB" "2" "GND" "3" "P5_SD"]]
 [r "R132" "22k" "P5_EN" "P5_SB"]
 [r "R133" "47k" "P5_SB" "GND"]
-[port 5 "P5" "U15" 600 "P5_IN" "15u 10V (CTMR, 0.22 s)" "25m 4-term (WSK2512R0250FEA)" SHUNT "10.7k (RIWRN, 3.7 A)" "13.3k (RISCP, 8 A)" "2.0k (RIMON)" "10k (PU slew)" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
+[port 5 "P5" "U15" 600 "P5_IN" "15u 10V (CTMR, 0.22 s)" "25m 4-term (WSK2512R0250FEA)" SHUNT "10.7k (RIWRN, 3.7 A)" "14.7k (RISCP, 9 A)" "2.0k (RIMON)" "10k (PU slew)" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
 [cfp "C705" "2.2u 100V X7S (port 5 local, at RS15)" C1210 "P5_IN" "GND"]
 ;; Pack voltage on a port's CAN line (coordinator and audit 2026-12-22): the chips take 70 V per line and between them, nothing here conducts to ground below that, and a fuse
 ;; per line opens when a chip has died. Littelfuse 466: 125 V DC, breaks 50 A at 125 V DC, 3.9 ohm, opens within 5 s at 250 mA. P?_CANH/L = our side, P?_CXH/L = plug side.

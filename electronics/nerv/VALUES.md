@@ -526,7 +526,20 @@ Up to 10 mm for this one shunt only (9.2 mm and 7.2 mm today), because the break
 **Measuring resistors, corrected 2026-12-23 (found by brake; Vishay 30108, 11-Dec-2023, pages 1 to 3):**
 - **Footprint was wrong for everything under 5 mohm.** `RS1`, `RS20` (1 mohm) and `RS11` to `RS14` (2 mohm) have terminals 2.21 mm long, not 1.19. Now KiCad's `..._T2.21mm`: big pads 3.30 instead of 2.29 mm long, small pads unchanged. `RS15`, `RS16` (25 mohm) and `RS17` (10 mohm) were right. **Old boards have the old pads.** Room around the longer pads is only checked with the next placement.
 - **Drift:** 250 ppm/K at 1 and 2 mohm, as already used in the trip windows.
-- **Ageing: the sheet's test limits are 1 % plus 0.5 mohm.** On paper 51 % at 1 mohm, 26 % at 2 mohm, 6 % at 10, 3 % at 25. The trip windows only assume 1 %. Vishay writes that typical parts do better, but promises no more. If `RS20` aged by all of that, the fast trip would come at about 100 A or 300 A instead of 147. **Not covered. Open for audit.** *Proposed:* at every start and once a minute, `RS1`'s current against the sum of the ports, and once per 100 h each against an outside meter.
+- **Ageing: the sheet's test limits are 1 % plus 0.5 mohm.** On paper 51 % at 1 mohm, 26 % at 2 mohm, 6 % at 10, 3 % at 25. The trip windows only assume 1 %. Vishay writes that typical parts do better, but promises no more. If `RS20` aged by all of that, the fast trip would come at about 100 A or 300 A instead of 147. **Audit 2026-12-23, enough for the first robot:**
+  - `RS1` against the sum of the ports at every start with at least 10 A flowing (brake's test pulses, for example), while running only above 10 A.
+  - Every shunt against an outside meter: before the first run, after the first 10 hours with motors, then every 100 hours. Two currents each, so the zero drops out.
+  - **More than 5 % off: no start, replace it, tell audit.** Before free walking: a type whose maker promises its ageing (brake searches for both boards), or a check of `RS20` at every start.
+- **Trip points with 5 % of ageing plus 1 %, by hand:**
+
+  | | before | with 5 % + 1 % | |
+  |---|---|---|---|
+  | breaker, fast trip | 131-163 A | **about 125-169 A** | 17 % above the 107 A of normal use. 169 A isn't simulated, multisim has stopped at 163 |
+  | limbs, instant | 37.3-52.8 A | 34.7-57, under rose's 35 A | **changed to 48 A: 37.7-61.5.** After 0.75 A of hot leakage about 5 % above rose |
+  | port 5, instant | 6.8-9.1 A | 6.4-9.7, under nogn's 6.6 A | **changed to 8.8 A: 7.1-10.8** |
+  | port 6, instant | 6.0-8.1 A | 5.6-8.6 | stays, needs 3.8 |
+  | port 7, instant | 12.8-17.3 A | 12.0-18.5 | stays |
+  | port 5, slow | 3.7 A typical | about 3.3 at the low end, by estimate, nogn needs 3.28 | **no margin.** *Proposed:* 10.2k, 3.9 A. Not drawn |
 
 The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121L000FEA`** (1 mΩ ±1 %, 2512 4-terminal, LCSC C4248455). The hot-swap and INA228 values were re-derived for it.
 
@@ -622,8 +635,8 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
 
       | Port | instant trip | slow trip | `RISCP` / `RIWRN` |
       |---|---|---|---|
-      | 1-4 | 45 A (37.3-52.8) | 16 A | 6.34k / 23.7k |
-      | 5 | 7.9 A (6.8-9.1) | 3.7 A | 13.3k / 10.7k |
+      | 1-4 | 48 A (37.7-61.5) | 16 A | 6.81k / 23.7k |
+      | 5 | 8.8 A (7.1-10.8) | 3.7 A | 14.7k / 10.7k |
       | 6 | 7.0 A (6.0-8.1) | 4.8 A | 11.8k / 8.66k |
       | 7 | 15 A (12.8-17.3) | 7.5 A | 10.2k / 12.7k |
 
@@ -671,6 +684,27 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
         - "Slowest gate curve": threshold at its 4.0 V maximum, curve at 125 C, and stretched 1.85 times (limb) or 1.5 times. **The stretch is nerv's assumption** from the sheet's smallest transconductance, not a maker's curve.
         - **So no limb type yet.** `RY7P250BM` would need less than 15k, and below about 27k the brake bus gets close to the trip (audit). Next: types whose maker tests every part. Nexperia `PSMN2R3-100SSE`, Infineon `IPT017N10NM5LF2` and `IPB017N10N5LF` are sold for hot-swap, *sheets not read.*
         - `RS7P200BM` fits ports 5 and 6. Port 7 needs a stronger one or under 33k.
+        - **Nexperia `PSMN2R3-100SSE`** (100 V, 2.28 mohm, LFPAK88; sheet of 6 February 2023, sent by Cam). Has its own curve for 125 C: at 58 V about 380 A for 10 us, 86 for 100 us, 24 for 1 ms, read by eye. **The sheet doesn't say that this curve is tested on every part,** only the avalanche energy. The curve stands under "Limiting values". Audit decides which share counts. Case at 85 C, interpolated between 25 and 125, largest input capacitance and threshold:
+
+          | Port, highest trip | `PU` | curve as in the sheet | slope 1.5 times flatter (nerv's assumption) |
+          |---|---|---|---|
+          | **7,** 17.3 A | 100k | 0.32 | **0.41, passes at 0.5** |
+          | 1-4, 61.5 A | 100k | 1.67 | 2.24 |
+          | | 27k | 0.82 | **1.15, over** |
+          | | 10k | 0.46 | 0.66 |
+          | | 4.7k | 0.31 | **0.43, passes at 0.5** |
+
+          - **So the limbs need a fast gate, and that needs a charged port first** (next point). With 4.7k and an empty port the brake bus alone would draw about 70 A and trip.
+          - Pulse rating 1020 A for 10 us, 80 % is 816; expected peak about 215 A. Switching off about 0.1 us slower through the larger gate, by estimate about 10 A more. For multisim.
+          - Room: land 9.2 x 9.4 mm. About 50 mm2 more per limb port and 70 at port 7, so about 270 in all. KiCad 10 has `LFPAK88`, not compared with the sheet yet.
+          - **Not for the input breaker:** every simulated case there rests on `IPT015N10N5`, which passes. No reason to change.
+        - **CHARGE FIRST, THEN SWITCH ON** (audit's second way, *a first look, not drawn, not agreed*): a source of about 100 mA lifts the ports, and a comparator per port lets the enable through only when the port is within about 2 V of the bus. In hardware, so a hung program can't skip it.
+          - **A port that's shorted never comes up, so its transistor never switches on.** Left over: a short in the 0.1 to 0.2 ms of switching on. With 4.7k that also stays under 0.5.
+          - **It fills the brake bus too,** through the port's diode: 9 V in about 0.2 s. Then the first port finds no gap.
+          - **Time:** four ports with 47 uF plus 100 uF of motors at each of six, about 830 uF: about 0.7 s with the brake bus. Today's 2.2 kOhm can't do it: the ports' own bleeds take about 9 mA and leave a 20 V gap.
+          - Into a short 100 mA are 5.8 W, for about a second at most.
+          - **THE CATCH:** the motors wake up while they charge and draw current. **If the motors of a port need more than the source gives, it never comes up.** Nobody has measured what a RobStride draws in standby. Needed before drawing.
+          - Also open: a trip pulls the port down and so clears its own enable. The trip must stay stored.
         - **Has to survive ten shorts** (audit). Firmware: a tripped port stays off until a person acts, at least 30 s between tries, after three failed ones only after a restart. Bench: ten times, leakage and threshold unchanged afterwards.
         - The motors' capacitance decides the inrush, not the short. It has to be in before the first motor is plugged in (audit).
       - **Gap to the brake bus:** 8 A at 9 V falling to 0 within 3 ms. Sheet for 10 ms at 9 V about 11 A hot, so it passes by hand. At 14 V about 7 A allowed: doesn't pass, the 9 V limit is needed.
@@ -708,12 +742,12 @@ Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:**
 
 | Port | Continuous | Peak (blanked) | Hard trip | Inrush |
 |---|---|---|---|---|
-| 1-4 | **10 A** average, 17 A for 0.6 s | 35 A for 0.3 s; above 16 A (14.9-16.5 A) it opens after 1.6 s (0.85 s at the low end), *proposed 2026-12-22* | 45 A (37-53 A) instant | 100k since 2026-12-23: 110 µF at 0.4 A in 15 ms, see "20 uF real" |
+| 1-4 | **10 A** average, 17 A for 0.6 s | 35 A for 0.3 s; above 16 A (14.9-16.5 A) it opens after 1.6 s (0.85 s at the low end), *proposed 2026-12-22* | 48 A (38-62 A) instant | 100k since 2026-12-23: 110 µF at 0.4 A in 15 ms, see "20 uF real" |
 | 5 (neck) | **3 A** | 3.7 A typ for ≥ 0.14 s | 8 A instant | nogn's own eFuse |
 
 - The limb numbers match torc's chain rating.
 - **Neck port, 3 A (2026-12-22):** `J15` is one 12-way latched Molex Nano-Fit (1053141112). **Not hot-pluggable: never connect or disconnect it with 48 V on.** Its hot current rating at 12 circuits isn't confirmed yet, and that blocks the order.
-  - `RS15` 25 mΩ, `R702` (RIWRN) 10.7k: 3.7 A typical. `R701` (RISCP) 13.3k: 7.9 A, 6.8-9.1 A. `R703` (RIMON) 2.0k: 0.45 V/A plus 0.33 V (all changed 2026-12-23 for the 100 ohm in `CS-`). Timer 15 µF, at least 0.14 s.
+  - `RS15` 25 mΩ, `R702` (RIWRN) 10.7k: 3.7 A typical. `R701` (RISCP) 14.7k: 8.8 A, 7.1-10.8 A. `R703` (RIMON) 2.0k: 0.45 V/A plus 0.33 V (all changed 2026-12-23 for the 100 ohm in `CS-`). Timer 15 µF, at least 0.14 s.
   - **Off by default, on only with the head seated.** Two contacts, SEAT1 4.7k and SEAT2 10k to the head's GND. `U33` holds the port off in hardware unless SEAT1 is 0.95-1.35 V and SEAT2 is 1.50-1.90 V. The MCU must ask as well, so a dead or blank MCU also means off. 48 V on a seat wire reads "wrong" and switches both ports off in hardware. **To change in the next circuit version:** `R93` and `R94` (22k) from 0603 to 0805 0.5 W; at 58 V they take 0.14 W. The pull-ups `R91`/`R92` take 0.30 W of their 0.5 W.
   - **Trying again after a trip** (*proposed* 2026-12-22, firmware only, no new parts): see `FIRMWARE.md`, "Port 5 tripped". Switching `P5_EN` off and on resets `U15` (TI SLUSEE5E 8.3.3.2). The gate rises at about 40 V/ms (0.9 mA into 22 nF): about 0.7 A into the head's 16 uF, below the 3.46 A trip. *Estimated.*
   - **Heat per try,** estimated: dead short about 3 mJ in `Q15` (8-13 A for a few microseconds at 58 V), at most 10 mJ. A resistive fault around 6 ohm: about 80 mJ in the 1.2 ms ramp, 100 W at the peak. **Check both against the transistor's SOA curve, then multisim.** The slow timer trip (0.14-0.3 s at up to 9 A) can put 140 J into the fault itself, so no retry after that one.
