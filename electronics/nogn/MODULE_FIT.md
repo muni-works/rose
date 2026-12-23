@@ -39,7 +39,35 @@
 
 **Use the XAL7030-472 at about 400 kHz with option D.** Peak current is about 8 A **[C]**. The top FET loses about 0.25 W more than at 300 kHz **[E]**.
 
+## kore and Orin on one board (Cam, 2026-12-23): not possible as drawn
+
+**This board carries kore as well as Orin modules (Cam).** That overrides "Orin NX only" from 2026-12-22 below. Compared from both netlists, nothing measured, nothing changed yet.
+
+- **Supply: kore takes 5 V, this board gives 9 to 12.6 V.** kore's input chip clamps at 5.74 V (its own drawing, open `OVCSEL`). It isn't meant to hold 12 V off for good.
+- **The lock against wrong modules doesn't catch kore.** It lets the voltage through when pin 217 is open, and kore leaves pin 217 open. **So no kore into this board as drawn.**
+- **Proposed: 5 V for every module,** as the board had it until 2026-12-22 (`U5` TPS56C215). The preliminary NVIDIA sheet gives the Orin NX 4.75 to 20 V. Price: about 1.4 W more heat at 34 W, `U5` and its coil come back, and the Orin's 40 W mode is out (it needs 8 V). That mode isn't planned. The lock at pin 217 is then no longer needed for the voltage.
+- Not proposed: switching between 5 and 12 V by pin 217. One open contact there would put 12 V on kore.
+- To check before drawing: current per contact at 5 V (20 W are 4 A over 10 pins), `U24`'s limits, what `U36` takes for "module supply good".
+
+**Signals: 222 of 260 pins still agree with kore's table,** which was made from an old version of this board (`74ce4c8`). kore isn't routed, so its side can still follow. The other 38:
+
+| Pins | This board now | kore's table |
+|---|---|---|
+| 251 to 260 | module supply | the same pins, 5 V |
+| 3, 5, 15, 17 | left camera's data | open. kore has it on 4, 6, 16, 18, which are open here |
+| 97, 99, 101, 203, 205, 228, 233 | trip test, pack's data out and in, heartbeat counter, latch chip's messages, camera trigger, shutdown request | open |
+| 114, 120 | cameras' run lines | open |
+| 217 | `MODULE_ID` | open |
+| 87 | `ESTOP_TOG`, has to keep moving | `ESTOP_RUN_1V8`, a steady level |
+| 118 | reads the camera light | output for the camera's trigger. **Both could drive this pin** |
+| 127 | `DOCK_OFF`, reads "48 V missing" | `PWR_HOLD`, an output. **Both could drive this pin** |
+| 218 | cameras on | the old camera chip's power-down |
+| 126, 128 | open | old signals |
+| 213, 215, 236, 238 | same job, other name | |
+
 ## Decided: the module runs straight from `VSYS_OR`
+
+**Superseded by "kore and Orin on one board" above once the 5 V supply is agreed.**
 
 The coordinator agreed on 2026-12-22, on conditions. It is a drawing choice until NVIDIA's data sheets confirm the input range, absolute maximum, ripple, rise time and sequence for the Orin NX.
 

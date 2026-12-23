@@ -1,5 +1,7 @@
 # Head on the desk: what a limit on the motors' supply can guarantee
 
+**Handed back on 2026-12-23: nogn only works on the carrier board now (Cam). New owner: open.** Last figures (`tools/desk_cutoff_model.rs usb`, clutch stuck, 500 µF, cut-off under 15.15 V, 75 N/mm, 1.5 ms): with **21 V** at the motors 41.8 N for the nod at 40 mm, 45.5 at 33 mm, 42.9 for turning at 55 and 74 mm. At 18.6 V 37.8, 41.1, 39.1 and 38.7. So 21 V is over 40 N everywhere.
+
 **Working basis (coordinator, 2026-12-22). On 2026-12-23 the test of an EduLite on 20 V was dropped (Cam): RobStride's 15 to 60 V counts as given.** What the sheets don't say, the motor's capacitors, the electronics' draw at low voltage and what happens at the supply's limit, stays an assumption until there's an RS05. **The desk base belongs to skul since then,** with hart and the audit.
 
 **hart, gryp and nogn agree on the split. The audit reads it next. [Turning gets a clutch as well](#answers-from-2026-12-22-evening) (audit).**

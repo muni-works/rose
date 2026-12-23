@@ -105,6 +105,14 @@ fn main() {
             let mut t = format!("  {v} V, {name}, {:.0} mm, {} kg m2, trip {}:", a.r * 1e3, a.j, a.trip);
             for d in [1.5e-3, 2.0e-3, 2.5e-3] { t += &format!(" {:.1}", worst(a, c, End::Whole(d)).2); if d < 1.6e-3 { t += &format!(" / {:.1} |", (0..3).map(|q| search(a, c, 75e3, d, false, 0.12, false, q)).fold(0.0, f64::max)); } }
             out.lock().unwrap().push((n, t)); }); } }); let mut o = out.into_inner().unwrap(); o.sort(); for l in o { println!("{}", l.1); } return; }
+    if std::env::args().nth(1).map_or(false, |x| x == "usb") {
+        println!("head on a 20 V charger, clutch stuck, 500 uF, 75 N per mm, torque gone 1.5 ms after a trip. V at the motors, cut-off below: simple programs / any program (best of 2)");
+        let mut cases = vec![]; for (v, uv) in [(18.6f64, 15.15), (21.0, 15.15), (21.0, 16.8)] { let u = (uv / v).powi(2);
+            for (n, r, trip, p, g, js) in [("nod", 0.04, 15.0, 1.5, 0.05, [0.0056, 0.01]), ("nod", 0.033, 15.0, 1.5, 0.05, [0.0056, 0.01]), ("turn", 0.055, 25.0, 1.23, 0.0, [0.0026, 0.0041]), ("turn", 0.074, 25.0, 1.23, 0.0, [0.0026, 0.0041])] { for j in js { cases.push((n, v, uv, Axis { j, r, trip, p, g, most: 99.0, uv: u })); } } }
+        let next = std::sync::atomic::AtomicUsize::new(0); let out = std::sync::Mutex::new(vec![]);
+        std::thread::scope(|s| { for _ in 0..8 { s.spawn(|| loop { let n = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed); if n >= cases.len() { break; } let (name, v, uv, a) = cases[n]; let c = 500.0 * v * v / 400.0;
+            let t = format!("  {v} V, off under {uv}: {name}, {:.0} mm, {} kg m2: {:.1} / {:.1}", a.r * 1e3, a.j, worst(a, c, End::Whole(1.5e-3)).2, (0..2).map(|q| search(a, c, 75e3, 1.5e-3, false, 0.12, false, q)).fold(0.0, f64::max)); out.lock().unwrap().push((n, t)); }); } });
+        let mut o = out.into_inner().unwrap(); o.sort(); for l in o { println!("{}", l.1); } return; }
     let free = 99.0; let turn = |j, most| Axis { j, r: 0.074, trip: 30.0, p: 1.23, g: 0.0, most, uv: 0.0 }; let nod = |j, r| Axis { j, r, trip: 25.0, p: 1.5, g: 0.1, most: free, uv: 0.0 };
     let axes = [("turn 0.0026, 74 mm, stuck", turn(0.0026, free)), ("turn 0.0041, 74 mm, stuck", turn(0.0041, free)), ("turn 0.0026, clutch 0.63", turn(0.0026, 0.63)), ("turn 0.0041, clutch 0.63", turn(0.0041, 0.63)),
         ("nod 0.0056, 40 mm, stuck", nod(0.0056, 0.04)), ("nod 0.01, 40 mm, stuck", nod(0.01, 0.04)), ("nod 0.0056, crown 100 mm, stuck", nod(0.0056, 0.1)), ("nod 0.01, crown 100 mm, stuck", nod(0.01, 0.1))];

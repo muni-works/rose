@@ -1,5 +1,7 @@
 # `U37`: the part of its program that locks the nod
 
+**Handed back on 2026-12-23: nogn only works on the carrier board now (Cam). New owner: open, the coordinator decides.** State of the rules: supply range by place, slip test at both stops, 0.5 s rule, angle sensor, daily test on the desk are in `tools/nod_lock_rules.rs`, 137 checks, 0 failed. **Not finished:** taking each new rule out once to see whether the tests notice (ran out of time twice, no result), and how the circuit measures its own threshold. The audit hasn't read this version. The desk's yes by two switches (`Yes` in the rules) was written before Cam dropped every switch in the base, it isn't needed any more.
+
 **2026-12-22. The audit passed the description at `a1ec3000` with four additions, all in below. The rules are written: `tools/nod_lock_rules.rs`, tests in `tools/nod_lock_model.rs`, 0 failed. The audit read the rules at `21ed06e9`: the locking is right, two changes to the word "locked". They're in, to be read again. Not built into a chip program, nothing drawn, nothing tested on a chip.** nogn writes the program (coordinator), in Rust, like the heartbeat rules in `tools/heartbeat_rules.rs`: one file for the tests and the chip. nerv's message format: `electronics/nerv/FIRMWARE.md`, "Messages for the nod lock" (`68950c20` on #50). Both checksum examples there recalculated with the function in `tools/heartbeat_rules.rs`: right. The circuit around it: [NOD_SUPPLY.md](NOD_SUPPLY.md).
 
 ## What it can do
@@ -62,7 +64,9 @@ Assumed **[E]:** 3.3 V of the base and of nerv ±2 %, the head's own reading ±3
 - Each of the 13 new conditions taken out once: the tests notice 12. The other one, "only measured while locked", is covered by the age of the reading.
 - **Open:** how the circuit measures its own threshold. Slip lock, 0.5 s rule and angle sensor aren't in the rules yet.
 
-## Clutch check by hand before every session near people (audit, 2026-12-23)
+## Clutch check by hand before every session near people: dropped (audit, 2026-12-23)
+
+**The slip test at every start does it instead:** the motor turns at least 5° on while the head moves less than 0.5°, at both stops. What follows is the old plan.
 
 **Somebody pushes the head in both directions, nod and turn, until the clutch slips.** The sensor on the head's side has to see it move while the motor holds still. No slip or no reading: not enabled. Not in the rules yet.
 
