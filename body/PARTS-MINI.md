@@ -38,7 +38,7 @@ All prices are my own guesses for one robot from an online shop, possibly wrong 
 |---|---|---|---:|---:|---:|
 | Rear plate | `pelvis_mech` | 7075-T6, 9.5 mm | 1 | 383 g | $140 |
 | Waist bracket | `pelvis_mech` | 7075-T6 | 1 | 200 g | $200 |
-| Hip arm, left and right | `pelvis_mech` | 6061-T6 | 2 | 289 g | $200 |
+| Hip arm, left and right, **each marked "7075"** | `pelvis_mech` | **7075-T651,** certificate with at least 435 MPa yield | 2 | about 300 g | $200, for 6061; 7075 somewhat more |
 | Upper thigh | `leg_mech` | 7075-T6 | 2 | 225 g | $180 |
 | Lower thigh | `leg_mech` | 7075-T6 | 2 | 413 g | $300 |
 | Shin | `leg_mech` | 7075-T6 | 2 | 439 g | $300 |
@@ -66,8 +66,8 @@ All prices are my own guesses for one robot from an online shop, possibly wrong 
 | Brake resistor, TE HCF80, 4.7 ohm, two side by side give 2.35 | 2 | $52 | search result only, for [another value](https://uk.rs-online.com/web/p/chassis-mount-resistors/2059516) (GBP 39.35) |
 | M5 rod end, male, DIN ISO 12240-4 series K | 8 | $27 | search result only, for a [similar one](https://www.motion.com/products/sku/00148497). Check ball 11.11, width 8, 33 mm to the ball |
 | Bushing [igus GFM-0810-10](https://uk.rs-online.com/web/p/plain-bearings/2692709) and [GFM-0810-08](https://uk.rs-online.com/web/p/plain-bearings/2692708) | 4 + 4 | $1 | search result only (GBP 0.60) |
-| Ankle pins 8 mm hardened, 4 mm and 3 mm pins (three of the 4 mm go into the waist motor's disc, **required**), shims 5x10x0.5 | 1 lot | $20 | guess |
-| Screws for legs, pelvis and chest. **Waist motor's disc: 6x M4x14 class 12.9, never 8.8,** bagged and labelled apart | 1 lot | $40 | guess |
+| Ankle pins 8 mm hardened, 4 mm and 3 mm pins (three of the 4 mm go into the waist motor's disc and three into each hip-roll motor's, **required**), shims 5x10x0.5 | 1 lot | $20 | guess |
+| Screws for legs, pelvis and chest. **Waist motor's disc: 6x M4x14, each hip-roll motor's disc: 6x M4x16, all class 12.9, never 8.8,** bagged and labelled apart | 1 lot | $40 | guess |
 | Neck plate screws: 8x M5x18. The handle's own screws aren't known yet | 8 | in the line above | |
 | **DROPPED, don't buy:** the "WITH LUGS" set, 4x M5x25 class 12.9 and 4x M5x25 flat button head with washers | 0 | | |
 | Stop switch that stays pressed, start button | 1 each | $30 together | guess, no models chosen |
