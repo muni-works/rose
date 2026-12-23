@@ -5,8 +5,12 @@
 // BODY=narrow HIP=95 node fault.ts drop  SEED RUNS stand|step|sit FRICTION limp|jam JOINT SLACK both|tilt   the same in the support: motors off 20 ms after a limit, fall into the strap
 // BODY=narrow HIP=95 node fault.ts check SEED RUNS FRICTION DEGREES none|limp|jam PULL               both legs move a little, knees twice DEGREES. PULL = N on the strap, 0 = no strap
 // BODY=narrow HIP=95 node fault.ts press SEED RUNS FRICTION DEGREES none|limp|jam PULL               the legs push against each other, one kind of joint at a time: torque each motor adds
+// BODY=narrow HIP=95 node fault.ts winch SEED RUNS FRICTION none|limp|jam JOINT even|plan|pull PACE [STOP]   slow sit on a strap that stays tight: 100 N at the start, the winch lets out PACE times as fast as it should.
+//      even = steady speed, plan = as fast as the lifting points sink in the undisturbed run, pull = the winch keeps 100 N by itself, at most PACE x 0.1 m/s.
+//      REACT=0.5 = seconds until the winch stops after motors off. STOP = the winch stops after that part of the way (0 to 1), 2 s later motors off, then back up
+// OFF=0.03 = seconds from a limit to motors off. TWIST=1 watches the twist joints too
 // JOINT: pitch (hip) knee apitch (ankle) roll (hip sideways) aroll (ankle sideways) yaw (twist). SLACK in m, 0 = tight.  LIST=1 prints every run
-import { buildRobot, randomStarts, run } from './robot.ts'
+import { buildRobot, randomStarts, run, UNDISTURBED } from './robot.ts'
 
 const DEG = Math.PI / 180
 const [, , what, seed, runs, ...rest] = process.argv
@@ -18,7 +22,9 @@ for (let i = 0; i < 5; i++) random()
 
 // ---- limits (provisional, audit 2026-12-23, only in the support) ----
 const LIMIT = { joint: 6, hold: 0.05, lean: 8.5, side: 7, forward: 70, back: 47, sideways: 36 } // degrees, s, degrees/s
-const WATCHED = /^[lr](roll|pitch|knee|apitch|aroll)$/
+const WATCHED = process.env.TWIST ? /^[lr](roll|pitch|knee|apitch|aroll|yaw)$/ : /^[lr](roll|pitch|knee|apitch|aroll)$/
+const OFF = +(process.env.OFF ?? 0.02) // s from a limit to motors off
+const REACT = +(process.env.REACT ?? 0.5) // s from motors off until the winch stops paying out
 const JOINTS = ['roll', 'pitch', 'yaw', 'knee', 'apitch', 'aroll'].flatMap((j) => ['l' + j, 'r' + j])
 
 const reading = (s) => ({
@@ -80,6 +86,13 @@ const strap = () => {
     set(s, slack) {
       length = self.now(s).long + slack
     },
+    pay(more) {
+      length += more
+    },
+    slack(s) {
+      return length - self.now(s).long
+    },
+    height: (s) => s.d.xpos[3 * s.torso + 2] + s.d.xmat[9 * s.torso + 8] * 0.3,
     pull(s) {
       const { top, line, long } = self.now(s)
       const F = Math.max(0, (long - length) * STRETCH)
@@ -106,15 +119,16 @@ const start = (mode, fr) => ({ ...next(), fr, slower: 3, gain: { rate: 0.05 }, r
 
 if (what === 'good') {
   const [mode, fr] = rest
-  const most = { joint: 0, offForward: 0, offBack: 0, side: 0, forward: 0, back: 0, sideways: 0 }
+  const most = { joint: 0, twist: 0, offForward: 0, offBack: 0, side: 0, forward: 0, back: 0, sideways: 0 }
   let [stayed, pushed] = [0, 0]
   for (let i = 0; i < +runs; i++) {
     const [dir, speed] = [random() * 2 * Math.PI, 0.05 + 0.45 * random()]
     random()
     const at = mode === 'sit' ? 0.3 + 7 * random() : 1
     const push = i % 3 !== 0
-    const mine = { ...most, fell: false }
+    const mine = { ...Object.fromEntries(Object.keys(most).map((k) => [k, 0])), fell: false } as Record<string, any>
     let done = false
+    const twists = []
     run(robot, {
       ...start(mode, +fr),
       each: (s) => {
@@ -127,6 +141,10 @@ if (what === 'good') {
         if (s.t > 0.3 && s.step % 5 === 0) {
           const r = reading(s)
           for (const [k, x] of [['joint', r.joint], ['offForward', r.off], ['offBack', -r.off], ['side', Math.abs(r.side)], ['forward', r.forward], ['back', -r.forward], ['sideways', Math.abs(r.sideways)]] as [string, number][]) mine[k] = Math.max(mine[k], x)
+          const twist = Math.max(...s.names.map((n, i) => (/yaw/.test(n) ? Math.abs(s.command[i] / s.stiffness[i] - s.q[s.qi[i]]) / DEG : 0)))
+          twists.push(twist)
+          if (twists.length > 5) twists.shift()
+          mine.twist = Math.max(mine.twist, twists.length > 4 ? Math.min(...twists) : 0) // held for 50 ms
           if (Math.abs(r.side) > 25 || Math.abs(r.off) > 25) mine.fell = true
         }
         if (mode !== 'sit' && s.t > 5) return 'end'
@@ -149,7 +167,7 @@ if (what === 'watch' || what === 'drop') {
     const at = mode === 'sit' ? 0.5 + 7 * random() : (random(), 1.5)
     const line = strap()
     const watch = watcher(use)
-    const row = { i, at, seen: null, why: null, fell: false, before: false, low: null }
+    const row = { i, at, seen: null, why: null, fell: false, before: false, low: null, twist: 0 }
     let failed = false
     let offAt = null
     run(robot, {
@@ -172,12 +190,13 @@ if (what === 'watch' || what === 'drop') {
           if (s.powered) {
             const r = reading(s)
             const why = watch(s.t, r)
-            if (why && row.seen === null) Object.assign(row, { seen: s.t - at, why, then: h })
+            if (why && row.seen === null) Object.assign(row, { seen: s.t - at, why, then: h, off: r.off, side: r.side, wrong: r.joint })
             if (Math.abs(r.side) > 25 || Math.abs(r.off) > 25) row.fell = true
+            row.twist = Math.max(row.twist, ...s.names.map((n, i) => (/yaw/.test(n) ? Math.abs(s.command[i] / s.stiffness[i] - s.q[s.qi[i]]) / DEG : 0)))
           }
         }
         if (what === 'watch') return s.t > at + 3 ? 'end' : undefined
-        if (s.powered && row.seen !== null && s.t >= at + row.seen + 0.02) {
+        if (s.powered && row.seen !== null && s.t >= at + row.seen + OFF) {
           offAt = s.t
           for (let k = 6; k < s.m.nv; k++) if (s.m.dof_frictionloss[k] < 100) s.m.dof_frictionloss[k] = 0 // worst case for the fall
           return 'off'
@@ -315,4 +334,104 @@ if (what === 'press') {
     return `${f1(Math.min(...a))} to ${f1(Math.max(...a))}`
   }
   console.log(`press ${degrees} degrees, friction ${fr}, ${kind}, strap ${pull} N, seed ${seed}: ${rows.length - up.length} of ${runs} fell, at most ${f1(Math.max(...up.map((r) => r.off)))} off | torque added N.m: ` + kinds.map((k) => `${k} ${span(k, 'added')}`).join(', ') + ' | moved: ' + kinds.map((k) => `${k} ${span(k, 'moved')}`).join(', '))
+}
+
+if (what === 'winch') {
+  const [fr, kind, joint, how, pace, stop = '9'] = rest
+  // how the lifting points sink in the undisturbed sit, every 10 ms from the moment the robot starts to move
+  const sink = []
+  let high = null
+  run(robot, {
+    ...UNDISTURBED, fr: 1, slower: 3, gain: { rate: 0.05 }, rest: 0.02,
+    each: (s) => {
+      const h = (s.d.xpos[3 * s.torso + 2] + s.d.xmat[9 * s.torso + 8] * 0.3)
+      if (s.t < (UNDISTURBED.delay ?? 0)) return void (high = h)
+      high ??= h
+      if (s.step % 5 === 0) sink.push([s.t - (UNDISTURBED.delay ?? 0), high - h])
+    },
+  })
+  const [way, time] = [Math.max(...sink.map((p) => p[1])), sink.at(-1)[0]]
+  if (process.env.SINK) console.log('sinks', (way * 1e3).toFixed(0), 'mm in', time.toFixed(1), 's:', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((k) => ((sink[Math.min(sink.length - 1, Math.round((k / 10) * sink.length))][1]) * 1e3).toFixed(0)).join(' '))
+  const planned = (t) => (t <= 0 ? 0 : how === 'even' ? Math.min(way, (way * t) / time) : sink[Math.min(sink.length - 1, Math.floor((t / time) * sink.length))][1])
+  const rows = []
+  for (let i = 0; i < +runs; i++) {
+    const side = random() < 0.5 ? 'l' : 'r'
+    const at = kind === 'none' ? 99 : 0.5 + 7 * random()
+    const late = 0.3 * random() - 0.15 // the person at the winch starts a little early or late
+    const line = strap()
+    const watch = watcher()
+    const begin = { ...start('sit', +fr), rest: +stop < 1 ? 13 : 3 }
+    const row = { i, at, seen: null, why: null, before: false, low: null, least: Infinity, slack: 0, knees: 0, back: null, end: null }
+    const STEP = 0.002 // s, as in robot.ts
+    let [paid, offAt, stopped, failed] = [0, null, null, false]
+    run(robot, {
+      ...begin,
+      each: (s) => {
+        line.now(s)
+        if (s.step === 0 || !line.ready) {
+          line.ready = true
+          line.set(s, -100 / STRETCH)
+        }
+        const t = s.t - begin.delay - late
+        // the winch: goes on for REACT s after motors off, then holds
+        if (offAt === null || s.t < offAt + REACT) {
+          if (how === 'pull') {
+            if (paid < +stop * way) {
+              const v = 0.1 * +pace * Math.max(-1, Math.min(1, (line.force - 100) / 100)) // m/s, out when it pulls too hard, in when it's loose
+              line.pay(v * STEP)
+              paid += v * STEP
+            } else stopped ??= s.t
+          } else {
+            let want = planned(t * +pace)
+            if (want >= +stop * way) {
+              want = +stop * way
+              stopped ??= s.t
+            }
+            if (want > paid) {
+              line.pay(want - paid)
+              paid = want
+            }
+          }
+        } else if (stopped !== null && s.t > offAt + 1.5 && paid > 0) {
+          line.pay(-0.03 * STEP) // back up, 30 mm/s
+          paid -= 0.03 * STEP
+        }
+        if (s.t >= at) {
+          failed = true
+          fail(s, side + joint, kind)
+        }
+        line.pull(s)
+        if (s.step % 5) return
+        const h = heights(s)
+        row.low = row.low ? Object.fromEntries(Object.entries(h).map(([k, x]) => [k, Math.min(x, row.low[k])])) : h
+        if (s.powered) {
+          if (s.t > 0.3) {
+            row.least = Math.min(row.least, line.force)
+            row.slack = Math.max(row.slack, line.slack(s) * 1e3)
+          }
+          const why = s.t > 0.3 && watch(s.t, reading(s))
+          if (why && row.seen === null) {
+            Object.assign(row, { seen: s.t, why })
+            if (!failed && stopped === null) row.before = true
+          }
+          row.knees = s.q[s.qi[s.names.indexOf('lknee')]] / DEG
+          if ((row.seen !== null && s.t >= row.seen + OFF) || (stopped !== null && s.t > stopped + 2)) {
+            offAt = s.t
+            for (let k = 6; k < s.m.nv; k++) if (s.m.dof_frictionloss[k] < 100) s.m.dof_frictionloss[k] = 0
+            return 'off'
+          }
+        } else {
+          offAt ??= s.t
+          if (stopped !== null && s.t > offAt + 1.5) row.back = Math.min(row.back ?? Infinity, h.knee)
+          row.end = h
+          if (s.t > offAt + (+stop < 1 ? 11 : 3)) return 'end'
+        }
+      },
+    })
+    const out = { ...row, pull: line.most }
+    list(out)
+    rows.push(out)
+  }
+  const m = (f, k) => Math[f](...rows.map(k)).toFixed(0)
+  console.log(`winch ${how} x${pace}${+stop < 1 ? ', stops at ' + stop : ''}, friction ${fr}, ${kind} ${kind === 'none' ? '' : joint}, seed ${seed}: ${rows.length} runs, a limit passed in ${rows.filter((r) => r.seen !== null).length}, ${rows.filter((r) => r.before).length} of them without a fault | strap ${m('min', (r) => r.least)} to ${m('max', (r) => r.pull)} N, slack up to ${m('max', (r) => r.slack)} mm | lowest knee ${m('min', (r) => r.low.knee)} (${rows.filter((r) => r.low.knee < 60).length} under 60), hand ${m('min', (r) => r.low.hand)}, seat ${m('min', (r) => r.low.seat)}, head ${m('min', (r) => r.low.head)} mm` + (+stop < 1 ? ` | knees at the stop ${m('min', (r) => r.knees)} to ${m('max', (r) => r.knees)}, on the way up lowest knee ${m('min', (r) => r.back ?? 999)}, at the end ${m('min', (r) => r.end?.knee ?? -1)}` : ''))
 }

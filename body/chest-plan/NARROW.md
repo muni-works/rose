@@ -284,28 +284,59 @@ The skin itself is about 3 mm thick, so the plate is already too high from the h
 - **But not with the motor's plug in:** it hits the back post after 8 mm. **So the order is: skin's top and neck plate off, motor in, then its plug from above, then the trays, then the plate.** Whether a hand gets to the plug past the foot has to be tried on a printed model. If not, the wire gets long enough to be plugged in outside.
 - **The neck plate (116 x 114) doesn't fit through the skin's 84 mm hole,** so the skin's top has to come off first. Where that seam goes is open, with skul.
 
-### The posts' lower end at the side rails (rose, 23 December, not drawn)
-Box check with `node places.ts pairs`, nominal sizes. Drawn as before, the left rail ran through the battery plug and the blowers, and the capacitors through the back left post.
+### The posts' lower end at the side rails (rose, 23 December, second version, not drawn)
+Box check with `node places.ts pairs`, nominal sizes. Drawn as before, the left rail ran through the battery plug and the blowers. The first version of this section put the capacitors too close to the pack (hart) and made them too small (brake).
+
+**Rule from hart: 3 mm of air at least between pack and fixed metal, 10 mm to anything that can burn and to the back right post.** Guesses until the gas test.
 
 | | |
 |---|---|
+| Pack and shield | **2 mm further back:** x -60.5 to 37. 3 mm to the front plate, 5 to the skin's inside |
 | Left rail | **7 mm further out:** y 62.2 to 65.4, up to z 206. 4.4 mm to the skin's inside |
-| Right rail | stays at y -58.2 to -55, up to z 206 |
+| Right rail | **1.5 mm further out:** y -59.7 to -56.5, up to z 206. 3 mm to the pack |
 | Tabs | 5.4 mm thick, part of the rails, up along the outside of each post and **screwed flat to it** |
 | Front left, back left | tab y 60 to 65.4, z 206 to 257 |
-| Back right | tab y -65.4 to -60, z 206 to 257. The post ends at z 214, above the pack's shield |
-| Front right | tab y -70.4 to -65, z 182 to 222. The post goes down to z 182 for it |
-| Front left, below z 232 | post and tab only to x 52.5, because of nerv's left plugs, 1.1 mm away |
-| Capacitors | x -41 to 32, y 42 to 58, z 206 to 222.5 |
-| Pack plug | box x -60.5 to -11.5, 1.7 mm to the left rail |
+| Back right | tab y -65.4 to -60, z 206 to 257 |
+| Back right post | ends at z 222. **Below z 232.5 only 3.5 mm thick,** cut back on the inside: 10.4 mm to the pack's case, 3 to the shield |
+| Front right | tab y -70.4 to -65, **z 176 to 216** (lymb's plate reaches down to about 219). The post goes down to z 176 |
+| Front left, below z 232 | post and tab only to x 52.5, because of nerv's left plugs, 1.1 mm away. |
+| Capacitors 1 and 2 | beside the shield, above the left rail: x -40 to 36, y 51.6 to 68.1, z 207 to 223.5. 10 mm to pack and shield, 9.4 to the shoulder motor |
+| Capacitors 3 and 4 | the same on the right: y -80.1 to -63.6. 10 mm to pack and shield, 4 to the skin's inside |
+| kore's cables | in the gap between shield and left capacitors: y 45.5 to 49.5, z 224 to 228. Down to the blowers along the inside of the front left post, x 46 to 50, y 50 to 54, 12 mm from the pack |
+| brake's four resistor wires | over the left rail between capacitors and front post: x 39 to 43, on top of each other. 3 mm stay free for the capacitor's vent |
+| Brake resistors | on the left rail, 35 mm higher: cover z 130 to 198, outside at y 73.2. 6.8 mm to the skin's inside |
 
-- **Screws:** M5 at about z 212 and 251, and lymb's M4 go through the tab as well. The cross strip under the motors sits at the z 251 screw. The front right tab ends lower and needs its own pattern, not laid out.
-- **The tab takes the place of part of lymb's wedge** at the lower screws, 5.4 mm of about 5.7. **At the right front there are only 2.7 mm,** so that tab stays below the shoulder plate.
-- **Room:** tabs to the shoulder motors 7 mm, to the skin's inside 6 or more. Both trays and the button panel still find their places.
-- **Too tight as drawn, tolerances not included:** blowers to the left rail 0.2, shield to the back right post 0.5, capacitors to pack and shield 0.5.
-- **Strength, only the worst corner and only by hand:** right front post at its lap about 450 MPa, factor about 2 with the posts' steel. Screws about 1,750 N each, 65 MPa of pressure in the aluminium. Holes' stress peaks aren't in it.
-- **Open:** the step from the right rail out to its two tabs (1.8 and 6.8 mm), the other three corners, the rails themselves, tolerances.
-- **The brake resistors move out with the left rail and 35 mm up:** cover z 130 to 198, its outside at y 73.2. At the old height the printed skin would be only 2.5 mm away. Up there it is 6.8 mm, before the move it was 8.5. brake and kore haven't checked the heat at 6.8 yet.
+- **Screws:** M5 at z 212 and 251. In front on the left the one at z 212 and lymb's M4 at z 226 sit at x 47.7. lymb's M4 go through the tab as well. The M5 at z 251 is behind lymb's plate, so it's tightened first. The front right tab needs its own pattern, not laid out.
+- **lymb's wedge stays on top of the tab,** 5 to 7 mm thick in front on the left, about 6 at the back (lymb).
+- **Resistor cover (brake, by hand):** 78 C after five falls, 115 C with a stuck switch, the skin's inside then 64. At least 4 mm must be left after all tolerances. Behind the cover and 20 mm around it the skin is flame-retardant polycarbonate, not ASA.
+- **Both trays and the button panel keep their places.**
+
+**Fire (hart, waits for audit):** every distance is a guess until the gas test.
+- **Back right tab (6.5 mm to the pack) and front right post (8.1):** 2 mm of mineral sheet on the side towards the pack, from z 200 up as far as they stand beside the shield, at least 3 mm of air left. A steel tab would be better still.
+- **Blowers and battery cables beside the pack:** 0.5 mm of steel towards the pack, 1 mm of mineral paper behind it, 3 mm of air. That's 4.5 of the 5 mm there. Fixed so that it can't rattle, no sharp edges, the blowers' inlets stay open but don't pull from in front of a gas opening.
+- **Gas openings:** both blow straight back. No capacitor sits behind one. kore's 5 V cable under the panel passes beside the upper one, so that spot gets checked again with the opening's real width.
+
+**Ribs hold the skin off (audit, brake),** outside the hot area: at the resistor cover and at the right capacitors. Pass: 200 N on a palm-sized flat block, at least 4 mm left to the cover. The cover is connected to the frame. All of it only for the first robot in its support.
+
+**Air in the chest:** the 55 C is a lasting figure for walking in a 30 to 35 C room, by hand and rough, not the worst case. By audit's sum the skin's outside gets about 52 C then, over the 48 allowed where people can touch it. **So more air or insulation is needed before anyone gets near.**
+
+**Strength, by hand, posts in tempered steel (900 MPa), 6 mm thick, with lymb's corrected loads:** 2.8 kN at z 239 and 1.7 at z 226 at the same time, plus the arm's 105 N.m.
+
+| | Stress | Factor | With a peak of 2.2 at the hole (rough) |
+|---|---:|---:|---:|
+| Front left and right at z 239 | 245 MPa | 3.7 | 1.7 |
+| the same if the z 226 screw carried nothing | 289 | 3.1 | 1.4 |
+| the other posts, if lymb pins the lug's foot to the plate (0.7 kN sideways) | 119 | 7.5 | 3.4 |
+
+An earlier version of this table loaded the posts across their thin side and came out far too high.
+
+**Open**
+- **lymb's two 4 mm pins** from the lug's foot into the plate: agreed, not drawn. They share the lug's load over all four posts.
+- **Back lower M4 moved up to z 237** (lymb). It ends flush with the post's inside or a little below. The back right M5 sits at z 227 instead of 212, because that post ends at z 222.
+- **Blowers (kore: two of 51.2 x 51.6 x 15 mm):** which way they blow isn't decided. 0.7 mm to the left rail.
+- **Battery plug:** 1.7 mm to the left rail, so an insulating sheet goes on the rail. 1.7 to the skin at the back corner, that corner gets rounded or the skin thinner there.
+- **brake's wires from the right capacitors** need about 55 mm, that's the upper limit, and pass over the shield's edge. hart decides at what distance.
+- The holes in the aluminium tabs, the back corners, the step from the right rail out to its two tabs (0.3 and 5.3 mm), the rails themselves, tolerances.
 
 ### Neck foot, skin hole and head turn (rose with gryp, 22 December)
 - **Foot 75 mm, -0.1 / +0. Hole in the skin 82.4 +-0.2, its position +-0.2.** The skin's top piece is centred on the edge of gryp's lip ring at r 52.

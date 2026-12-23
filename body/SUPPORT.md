@@ -201,12 +201,12 @@ Highest simulated pull with the allowed strap 1,279 N, times 1.29 for what the s
 | Automatic climbing belay | **No for now.** Some makers allow 10 to 12 kg and up, but it lowers the robot instead of holding it, and it pulls upward all the time. Only with the maker's written agreement |
 | Someone holding a rope | **Never** |
 
-**A slow squat goes in steps.** The lifting points sink 0.23 m in the whole squat. **Steps of 10 mm, so about 23** (it was six of 40 mm):
-1. The robot stands still, **both hands empty** (with something in a hand the circle is 2.5 m from the shoulder). The strap is tight. Crank out 10 mm, from outside the 1.5 m circle.
-2. The robot lowers itself until the strap is tight again, 10 mm, and stops.
+**A slow squat goes in steps.** The lifting points sink 0.23 m in the whole squat. **Steps of 5 mm** (audit; it was six of 40 mm). First measure how exactly the winch really pays out:
+1. The robot stands still, **both hands empty** (with something in a hand the circle is 2.5 m from the shoulder). The strap is tight. Crank out 5 mm, from outside the 1.5 m circle.
+2. The robot lowers itself until the strap is tight again, 5 mm, and stops.
 3. Look at the load cell, then repeat.
 
-While it moves the slack is at most 10 mm, and nobody has to keep pace with the robot. **Never held with the knees past 80 degrees, so these steps end there.** The way further down isn't solved: a step needs a stop, and a stop there isn't allowed. This is a squat test: own written procedure, dummy head, padded floor.
+While it moves the real slack is at most 10 mm, with every error in it: winch, stretch, how the robot stands. Nobody has to keep pace with the robot. **Never held with the knees past 80 degrees, so these steps end there.** **Deeper than that isn't allowed for now.** A strap that stays tight all the way doesn't help: past 90 degrees a knee came down to the floor in simulated drops, however tight it was ([`sit/SIT.md`](sit/SIT.md)). This is a squat test: own written procedure, dummy head, padded floor.
 
 **If something fails**
 - **The winch jams:** the strap goes tight early and carries the robot. The robot must notice the missing weight or be stopped by the button. Nothing falls.
@@ -226,7 +226,7 @@ Each step only after the one before has passed.
 4. **Robot hanging, motors off.** Lift it 50 mm, turn it, let it swing gently. Nothing hits the frame, no wire goes tight, no joint is forced past its stop. **Not simulated:** what the limp legs do to their end stops.
 5. **Standing, 20 mm of slack.** Motors on, then off by the button. This is the first drop of step 10 as well, if everything there is recorded.
 6. **Slow squats in steps, with most of the weight on the strap.** This needs a soft spring in the line, about 2 kN/m: 180 N then stretches it 90 mm, so the load doesn't jump at every millimetre. The fixed second strap stays beside it.
-7. The same with half the weight, then a quarter, then with 10 mm of slack per step.
+7. The same with half the weight, then a quarter, then with steps of 5 mm.
 8. **Powered squat at full speed,** loose strap, 0.3 m of slack, padded floor, dummy head, own written procedure.
 9. **Squat with the power cut at the end,** as the last step. Only after 6 to 8 have passed, several times each. Dummy head, own written procedure.
 10. **Drop test before the first walk,** above.
