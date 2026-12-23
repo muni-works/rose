@@ -4014,7 +4014,7 @@
 				)
 			)
 		)
-		(property "Value" "5.0SMDJ54CA (input clamp, pack side)"
+		(property "Value" "8.0SMDJ54CA (input clamp, pack side)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-00000000010e")
@@ -4069,7 +4069,7 @@
 				)
 			)
 		)
-		(property "Value" "5.0SMDJ54CA (bus clamp)"
+		(property "Value" "8.0SMDJ54CA (bus clamp)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-000000000111")
@@ -5223,7 +5223,7 @@
 				)
 			)
 		)
-		(property "Value" "5.0SMDJ54CA (input clamp, breaker side)"
+		(property "Value" "8.0SMDJ54CA (input clamp, breaker side)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-00000000014d")

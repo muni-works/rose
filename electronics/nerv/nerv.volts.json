@@ -78,7 +78,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "BRK_F": {
@@ -88,7 +88,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "BRK_G": {
@@ -238,7 +238,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "HS_DIODE": {
@@ -284,7 +284,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "HS_IWRN": {
@@ -319,7 +319,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "HS_SNSP": {
@@ -329,7 +329,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "HS_TMR": {
@@ -350,7 +350,7 @@
   "ID_G": {
    "high": 70,
    "fault": 101,
-   "why": "gate supply 12 to 14 V above VIN_F; 87 V + 14 V for microseconds"
+   "why": "gate supply 12 V above VIN_F, 14 V at most (TI): 87 V + 14 V for microseconds. 98 V in the simulation with the maker's model, see STATUS.md"
   },
   "ID_GND": {
    "high": 1,
@@ -364,7 +364,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "IMU_CS": {
@@ -409,7 +409,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P1_DIODE": {
@@ -439,7 +439,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 71,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P1_IMON": {
@@ -454,7 +454,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P1_IWRN": {
@@ -469,7 +469,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P1_PD": {
@@ -489,7 +489,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P1_SNN": {
@@ -499,7 +499,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P1_SNP": {
@@ -509,7 +509,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P1_SRC": {
@@ -520,7 +520,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P1_TMR": {
@@ -550,7 +550,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P2_DIODE": {
@@ -580,7 +580,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 71,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P2_IMON": {
@@ -595,7 +595,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P2_IWRN": {
@@ -610,7 +610,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P2_PD": {
@@ -630,7 +630,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P2_SNN": {
@@ -640,7 +640,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P2_SNP": {
@@ -650,7 +650,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P2_SRC": {
@@ -661,7 +661,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P2_TMR": {
@@ -691,7 +691,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P3_DIODE": {
@@ -721,7 +721,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 71,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P3_IMON": {
@@ -736,7 +736,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P3_IWRN": {
@@ -751,7 +751,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P3_PD": {
@@ -771,7 +771,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P3_SNN": {
@@ -781,7 +781,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P3_SNP": {
@@ -791,7 +791,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P3_SRC": {
@@ -802,7 +802,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P3_TMR": {
@@ -832,7 +832,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P4_DIODE": {
@@ -862,7 +862,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 71,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P4_IMON": {
@@ -877,7 +877,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P4_IWRN": {
@@ -892,7 +892,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P4_PD": {
@@ -912,7 +912,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P4_SNN": {
@@ -922,7 +922,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P4_SNP": {
@@ -932,7 +932,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P4_SRC": {
@@ -943,7 +943,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P4_TMR": {
@@ -958,7 +958,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "PC_S": {
@@ -1083,7 +1083,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "VBUS_ADC": {
@@ -1113,7 +1113,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "VIN_ADC": {
@@ -1128,7 +1128,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "VIN_RAW": {
@@ -1143,7 +1143,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "Y4_OSC1": {
@@ -1163,7 +1163,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "HS_CSN": {
@@ -1173,7 +1173,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P1_VS": {
@@ -1183,7 +1183,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P2_VS": {
@@ -1193,7 +1193,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P3_VS": {
@@ -1203,7 +1203,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P4_VS": {
@@ -1213,7 +1213,7 @@
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
-    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
   "P1_IMA": {

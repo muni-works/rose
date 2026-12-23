@@ -47,9 +47,9 @@
 ;; Input clamps, one on each side of the ideal diode. D1 is bidirectional, so a reversed pack doesn't short through it.
 ;; D79 takes what comes back from the computer's cable when a short is cut: without it 129 V on 100 V parts, with it 85 V at most
 ;; (ngspice, approximate models).
-[part "D1" "Device:D_TVS" "5.0SMDJ54CA (input clamp, pack side)" "Diode_SMD:D_SMC"
+[part "D1" "Device:D_TVS" "8.0SMDJ54CA (input clamp, pack side)" "Diode_SMD:D_SMC"
   #["1" "VIN_F" "2" "GND"]]
-[part "D79" "Device:D_TVS" "5.0SMDJ54CA (input clamp, breaker side)" "Diode_SMD:D_SMC"
+[part "D79" "Device:D_TVS" "8.0SMDJ54CA (input clamp, breaker side)" "Diode_SMD:D_SMC"
   #["1" "VIN" "2" "GND"]]
 ;; 5 x 2.2u with C12: hold VIN when a short is cut. They sit at RS1 and U2, not at the plug.
 [cfp "C1" "2.2u 100V X7S" C1210 "VIN" "GND"]
@@ -152,7 +152,7 @@
 [rhv "R91" "187k 1%" "VIN" "VIN_ADC"]
 [r "R92" "11k 1%" "VIN_ADC" "GND"]
 [c "C49" "10n" "VIN_ADC" "GND"]
-[part "D3" "Device:D_TVS" "5.0SMDJ54CA (bus clamp)" "Diode_SMD:D_SMC"
+[part "D3" "Device:D_TVS" "8.0SMDJ54CA (bus clamp)" "Diode_SMD:D_SMC"
   #["1" "VBUS48" "2" "GND"]]
 [cfp "C8" "2.2u 100V X7S" C1210 "VBUS48" "GND"]
 [cfp "C9" "2.2u 100V X7S" C1210 "VBUS48" "GND"]

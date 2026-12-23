@@ -3,7 +3,6 @@
 - Pack: 12 cells, own BMS, XT60. Charging goes straight to the pack, never through this board. Gone: Ethernet, neck and hart CAN, panel and HAT plugs, the INA228, port 5.
 - New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4` (the socket sits low at the rear of the chest), clamps, port transistors made for inrush.
 - Fixed: `J1` polarity, CAN pins of `J11` to `J14`, `D1`'s clamp voltage, endless retry after a trip.
-- Simulations (ngspice) used approximate transistor and clamp models.
 - Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, `Fuse_Bel_0680L_2410` pads not yet compared by a second person.
 - **Checks:** `./build.sh` makes the schematic and the board from `nerv.loon` and compares every pin with its pad, every pad with its footprint, polarity, voltages and ERC. It stops at the first new finding.
 - Placement and all copper are in `nerv.loon` (303 parts on the board, 809 vias, 57 power areas). Plugs: battery, brake resistor, converter and legs (`J11`, `J12`) at the bottom, arms (`J13`, `J14`), USB and `J4` at the top.
@@ -31,7 +30,7 @@
 - 100 ohm and 100 nF at the supply pin of all five TPS48111 (`R106`/`C64`, one pair per port): with real track inductance the jump at the pin would pass the chip's 60 V/us limit. With the filter it's about 2 V/us.
 - `R107`, `C36`, `C37`, `C39` at `U2`'s sense pins, 100 ns: the same jump there.
 - `C7` removed, `C61` to `C63` added (9 x 2.2 uF on `VBUS48`): `C7` is rated for 148 mA of ripple and would see 0.3 to 0.6 A in braking.
-- `D3` is now a 5.0SMDJ54CA: with the old clamp the bus reached 89 V when a port's plug is shorted, now 80 to 81 V.
+- `D1`, `D79` and `D3` are 8.0SMDJ54CA, the 8 kW version on the same pads. With 5 kW clamps `U1`'s gate reached 103 V in the worst short, with these 98 V.
 - `D4` is now an ES5D (5 A lasting): it carries up to about 4 A in a stumble.
 - 10k in the current-reading lines and the port fault line to `U7`: a dead port chip can't put the battery's voltage on `U7`.
 - `R114`, `R115`, `C65`: `U7` reads the brake's 12 V supply on `PB0`, so a failed supply shows before arming.
@@ -71,10 +70,19 @@
 | 35 | A dead TPS48111 (five of them) puts its supply on its own small pins, their timer capacitor and temperature transistor | The chip is lost anyway. `U7` sits behind 10k |
 | 4 | `Q9` shorted: the brake's 12 V supply goes to 57 V (`Q8`, `U22`, `C54`, `C56`) | The brake is lost. The program sees it in `BRK_VS` |
 | 3 | `U6` shorted: `+3V3` goes to 5.1 V, `U4` takes 4.6 V, `U26` 4.8 V (two rows) | `U4` is the stop latch and may die. The button still opens the breaker through `D43`. `U26` is only the motion chip |
-| 1 | `U1`'s gate 101 V, takes 100 V | Microseconds, only in the worst short |
+| 1 | `U1`'s gate 101 V, takes 100 V | Everything at its limit at once. Simulated 98 V, see below |
 | 1 | `U5`'s `PGOOD` if `U5` is dead | Behind 100k |
 | 1 | `D5` | A Zener, conducts on purpose |
 | 1 | `U24` on USB: 5.5 V, made for 5.25 V | Highest USB voltage allowed |
+
+**Simulation with the makers' models (ngspice, 2026-12-23)**
+
+| Part | Model | Result |
+|---|---|---|
+| `U1` LM5050-1 | TI's own (SNVM010), rewritten line by line for ngspice | Dead short right at a plug, full pack, 0.3 to 1 uH and 40 to 80 mOhm in the pack and its wires. Gate at most 95 V with cold clamps, 98 V with warm ones (101 V if the wires are only 0.3 uH). TI allows the gate 14 V instead of the model's 11.5 V, that would add 2.5 V. Limit 100 V |
+| `Q8` CSD19532Q5B | TI's own (SLPM094A) doesn't work in ngspice: 105 nC gate charge, the data sheet says 48 | My model kept: 62 nC and 9.4 nC gate to drain (sheet 48 and 8.7). About 5 W in `Q8` at 600 W braking, 1 W at 60 W |
+| TPS48111 | TI's is encrypted, only runs in PSpice | My model from the data sheet's numbers |
+| Infineon and Nexperia transistors, Littelfuse clamps | Their sites refuse automatic downloads | Models from the data sheets' numbers |
 
 ---
 
