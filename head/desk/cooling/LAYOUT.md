@@ -1549,3 +1549,12 @@ Cam: "i don't think we need a board at all - why doesn't the usb just connect th
 - **Tipping gets better:** light head 25.2 N, expected 26.1, no pins that push up. By hand.
 
 **hart on the simple base (23 December, by hand):** best with a charger that can only give 20 V. In the head: converter to 16.2 V +-1 % for the neck motors, about 6 W, and the latching cut-out at 18.2 V. The clamp may go if audit agrees. Forces in nogn's model, nod clutch stuck and program hung: 37.8 N at 18.6 V without the clamp, about 41 N at 21 V with converter and cut-out both failed (hart's extrapolation). Undervoltage cut-off, speed cut-offs, clutches and slip test stay. 0.5 to 1 W more heat in the head, not in the air sum yet. **Depends on nogn: can the head's computer run from 20 V?** Suggested: the converter feeds the motors only on the desk and only has to withstand the robot's voltage. Foot switches are out, audit is asked whether the head's motion sensor is enough.
+
+**audit on the simple base (23 December, provisional until nogn has compared the ways of powering it).** Shape, steel and lock can go on, nothing electrical gets drawn before.
+- **In the head before people may be near:** clutches, voltage and power limits per motor, speed cut-off, undervoltage cut-off, balance springs, self-test, proven by the 40 N test (base held tight, a clutch blocked) and the finger test.
+- **After a power cut the head starts by itself:** 10-second signal, gentle self-test. If that fails it stays off.
+- **Lifted or leaning:** the head's motion sensor stops the motors, it does not count as a protection.
+- **A drink:** no power at the contacts without a head, water runs out outside the ring, flame-rated plastic round the contacts, contacts apart from the steel, the head switches off when too much voltage is missing on the way. Test with 250 ml of cola at both places stays.
+- **Stop:** pull the plug or take the head off, so the plug is easy to reach and the head comes off with one hand on the latch, also while moving.
+
+**hart:** desk is the default, only real 48 V at the robot's contacts switches to robot, in hardware. Or 16.2 V for the neck motors on the robot too, then one set of limits holds everywhere. nogn compares. The desk's force figures never cover the robot at 48 V.
