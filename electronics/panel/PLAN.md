@@ -12,14 +12,14 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 
 **For the mini** (coordinator, through nerv, 2026-12-22): klik comes off, so **this is the only place with a power button.** Without this board nobody can arm the robot. It's built as planned here, with light and sounder, not a smaller version. nerv's `J5` and its pins stay as they are.
 
-**Which nerv: the next version, the one with this panel's own converter** (coordinator, 2026-12-22). No nerv board has ever been made, so the first runs use that one, and the panel needs no second supply. "Today's nerv" or "today's board" below means the version drawn so far; it won't be used with this panel.
+**Which nerv: the next version** (coordinator, 2026-12-22). No nerv board has ever been made, so the first runs use that one. "Today's nerv" or "today's board" below means the version drawn before; it won't be used with this panel.
 
-**Decided for the first mini (coordinator): two quiet 5 V blowers, Same Sky CBM-5015BF-035-293-22,** driven by this board, each with its own limiter. Planned with the maker's 0.14 A each. **They don't run on today's nerv.** nerv first needs a converter only for this board, see below. "Fan" below means one of these blowers.
+**One quiet blower, on nerv** (coordinator, 2026-12-23): Same Sky CBM-5015BF-035-293-20, as long as the heated box says it's enough, see [`BLOWER_TEST.md`](BLOWER_TEST.md). It replaces the two decided before.
 
 ## Plug to nerv (J5, JST SM08B-GHS-TB, nerv's commit 99c75334)
 | Pin | Signal | Used here |
 |---|---|---|
-| 1 | +5V, limited by nerv's `U56`, 0.355 to 0.445 A | yes, the panel's only supply |
+| 1 | +5V, limited by nerv's `U56`. *Proposed:* 0.150 to 0.204 A, see `SIMPLER.md` | yes, the panel's only supply |
 | 2, 5 | GND | yes |
 | 3, 4 | SDA, SCL | yes, pulled up on nerv with 4.7k |
 | 6 | was planned for gas | no, open. The gas cut-off sits on nerv |

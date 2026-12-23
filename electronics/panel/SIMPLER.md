@@ -13,14 +13,14 @@
 
 **Why it left nerv, and whether that still holds:**
 - *Two blowers were too much for nerv's 5 V.* It gives at least 1.04 A, nerv's logic takes up to 0.55. **With one blower it fits,** and stays inside the 0.27 A for the panel that nerv's signed budget already has.
-- *A short in the panel must not take the processor's 5 V along.* With one blower nerv's limiter `U56` can stay at its earlier value (66.5k, 0.36 to 0.44 A), so even a dead short stays below 1.04 A. With two it can't.
+- *A short in the panel must not take the processor's 5 V along.* The blower now has its own limiter on nerv, so `U56` only feeds the panel's 0.07 A. ***Proposed to nerv:* 154k as for the blower, 0.150 to 0.204 A.** Then even a dead short leaves reserve.
 - *No room on nerv.* `U56` is all that comes back, about 10 mm².
 - **Everything after that** (module, limiter, crowbar, heat switches, trays) only protects the extra 48 V converter. No converter, no need.
 
 | On nerv's 5 V | Total | Reserve |
 |---|---|---|
 | **One blower running / starting or stuck** | 0.76 / 0.82 A | **37 / 26 %** |
-| Panel cable shorted | 0.99 A | 5 % |
+| Panel cable shorted, blower running / stuck too (`U56` with 154k) | 0.89 / 0.96 A | 16 / 9 %, until `U56` switches off |
 | Two running / one of them stuck | 0.90 / 0.96 A | 16 / 8 %, 20 wanted |
 
 | | **1. One blower, nerv's 5 V** | 2. Two blowers, small converter on nerv | 3. 48 V fans |
@@ -42,7 +42,7 @@
 - A sagging 5 V has to end in a stop, never in a half-working processor. **nerv: yes in the end, but not always by the latch.** The latches come at 2.93 V on the 3.3 V, before the processor leaves its range. Between about 3.5 and 4.5 V on the 5 V the CAN chips aren't guaranteed, there the motors stop only by their own timeout. audit has to say whether that's enough.
 - After a lasting short `U56` switches off and stays off until the next start. Its latching version, TPS2553-1, does that. Without the brake board nerv has a free pin to switch it.
 - `U56` shorted is a hidden fault. At every start nerv switches it off, and the panel's 5 V has to go away. **Test, agreed with nerv:** within 2 s, until the bench has the real time, the panel either stops answering or reads its own 5 V below 2 V (`R42`, fourth input of the measuring chip). Afterwards on again, and it answers with a normal 5 V. **Silence alone isn't to be relied on:** nerv's pull-ups feed up to about 2 V into the panel's 3.3 V through both data lines, and some chips may live on that. Not audited.
-- **A half short in the panel** can make about 2.2 W for good without any limiter noticing. Either no plastic gets too hot from it, or nerv notices the current. Neither is shown.
+- **A half short in the panel** can make about 1 W for good (0.204 A; it was 2.2 W with the higher limit) without any limiter noticing. Either no plastic gets too hot from it, or nerv notices the current. Neither is shown.
 - The heated box shows the chest as it will be, without brake board and pack. With the blower dead, the temperature limits alone have to stop the robot, not only the missing speed signal.
 
 **Before free walking:** a second blower with its own supply, and a warning that doesn't hang on nerv's 5 V or that cable.
