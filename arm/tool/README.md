@@ -226,11 +226,12 @@ The visible end becomes a plain Ø60 black disc with one button.
 - **Nothing in the chuk switches a tool's 48 V.** A tool's 48 V is live as soon as its contact closes, about 33° before the lock, and the contact takes the
   inrush. The switch planned in the table above was never designed. It is an open question for the contact ring's job, not a protection to count on.
 - **Rule for the first robot: change hands only with that arm's port off** (coordinator, 2026-12-23). nerv switches each port on its own. The program's "change hand" step:
-  1. Rest the arm on something. Port off means the arm's motors let go.
+  1. The robot sits or is held, and the arm rests on something. Port off means the arm's motors let go, and with them whatever else hangs on that port:
+     the neck on one side, the waist on the other. On the waist's side never change a hand while the robot stands (nerv).
   2. Port off.
   3. Wait until no motor on that arm answers any more, then 10 s longer.
   4. Change the tool and let it lock.
-  5. Port on. Recognise the tool before the arm moves.
+  5. Port on, never sooner than the full wait: the port's transistor has to cool down. Recognise the tool before the arm moves.
   - The 10 s are a start value, not calculated: RobStride doesn't publish the motors' capacitors. A motor needs at least 15 V to run and draws at most 18 mA
     at rest, so silence means the big part is gone and some volts may stay. Before the first change, measure once with a meter at the open chuk how long it takes to fall under 12 V,
     with every motor and gryp on, and set the wait to at least twice that.
