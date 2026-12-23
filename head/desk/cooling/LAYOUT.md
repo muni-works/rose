@@ -1683,3 +1683,12 @@ hart's board between the cameras and its small sensor board are out of the head.
 - **Nod, 6 on each side: does not fit today's head** (`jointwidth.rs`). gryp's arms would end at 43.0, the shell's inside is 42.5 at the axis; beside the opening only 1.6 of shell would be left at z 38. The head would have to be 4 to 5 wider per side at the bottom, the neck's top 74 instead of 62. Free without a change outside: about 2 to 3 in all.
 - **Further up in the head:** no, fan and tray are there.
 - Asked gryp: springs still needed, last step as a toothed piece at about 35 from the axis, length of each part in the stack.
+
+## Simplified by Cam, 23 December: this replaces everything above where they disagree
+
+"No clutches, just motors. No extra boards. No oil." No springs, no extra gears, no battery in the head, nogn dropped. Computer: Cam's Orin NX on Cam's carrier, SSD, cooler, two Pi v2 cameras. skul owns neck and chuk, chuk v3 for head and arm.
+
+**Does the computer fit (`kitfit.rs`, blocks, 3 of wall and 2 of air, first argument the shape, second how much bigger the head is all round; calculated)?** Carrier not known yet.
+- **Dev kit size, 100 x 79, 31 high: no.** Board, ports and cooler need the head about 4 bigger all round, with 20 for plugs about 8.
+- **At most, 31 high:** about 72 x 70 or 80 x 60. **87 x 52 and 28 high (Seeed A603) fits.** Frame, plugs of the small one and air not counted.
+- **Open:** a bare USB-C socket gives 5 V only, so the desk base needs another plug or something that asks for 20 V. 48 V from the robot is too much for a dev kit.
