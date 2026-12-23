@@ -33,8 +33,8 @@ Holds the kit board on its four holes, down to the neck's two arms. Head frame o
 | Part | Box counted | Middle | Room left |
 |---|---|---|---:|
 | Speaker, Same Sky CES-36269-24-L200, upright behind the mouth | 9 x 36 x 26 | (41.5, 0, 63) | 1 |
-| Sound board, Seeed reSpeaker Lite (107990273), top back | 84 x 45 x 10, with an angled USB plug | (-26, 3, 122) | 0.95 |
-| USB to CAN adapter, model still open, behind the speaker | up to 70 x 25 x 13, with its plugs | (27, 2, 78) | 3.9 |
+| Sound board, Seeed reSpeaker Lite (107990273), top back | 82 x 34 x 6, plug end 12 high, plus an angled USB plug | (-23, 14, 120), tilted 14 degrees | 1.6 |
+| USB to CAN adapter, model still open, on a shelf over the speaker | up to 60 x 22 x 13 | (33, 0, 84) | 1.1 |
 
   The sound board has both microphones on it, takes the speaker directly and takes the head's own voice out of what it hears. A straight USB plug does not fit.
   **To try on the bench:** how well it hears from the top back with the fan running, whether it removes the echo over USB, and that it drives a 4 ohm speaker. Seeed's pages don't say.

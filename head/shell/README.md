@@ -2,7 +2,7 @@
 
 **DO NOT PRINT, see `DO-NOT-PRINT.md`: not finished.**
 
-**Drawing, do not make.** The outside, the wall and the joint between the two halves are done. The holders for sound board and CAN adapter are missing.
+**Drawing, do not make.** The outside, the wall and the joint between the two halves are done. All holders are drawn. The rear half's export still has a few open edges.
 
 `shell-outside.loon` is the head Cam agreed on: 2.5 mm wall, two lens dishes, oval mouth and ear holes, one seam at x 17 (1.0 wide, 0.9 deep), opening for the neck. Every number has a name in the file.
 
@@ -36,7 +36,7 @@ Cut at the seam. Both slide on along x, the rear one first.
 - **Catch** at the top
 - **Lifting, by hand (`../frame/lift.mjs`, PA12 45 MPa):** a pull upward presses lug and frame together, the screws carry nothing. Head and neck: 6 N each side. The whole robot, 28 kg, all on one half: lug 23 MPa, reserve only 1.9, frame's strut 7.5 MPa. The neck is not in this. **So don't lift the robot by the head.** Pulled downward the inserts carry it, 137 N each; how much they hold in this print is not measured.
 
-**Exported files measured (`halves.rs`), 52.4 and 98.2 cm3, together about 155 g. Front closed, rear with a few flaws of 0.001 mm:**
+**Exported files measured (`halves.rs`), 57.3 and 100.7 cm3, together about 160 g. Front closed and at most 0.1 off its drawing, rear with a few flaws of up to 0.004 mm:**
 
 | Smallest room | Fitted | Sliding on |
 |---|---:|---:|
@@ -71,4 +71,9 @@ Calculated on the exported files, two separate bodies that touch only in the joi
 
 - **Cameras (Raspberry Pi Camera Module 2):** four posts each, for 2.2 x 6 plastic screws in 1.7 holes. From the maker's drawing RPI-CAM-V2_1: 25 x 23.86, holes 21 x 12.5 apart, lens 9.46 from the plug's edge, so not in the middle of the board. The plug points up: 2 mm to the shell instead of 0.6. The picture is upside down and the software turns it. The drawing gives no height for the lens; x 40 for its tip is an assumption, measure it on the real camera.
 - **Speaker:** a frame round it behind the mouth, 0.3 of air, a bead of silicone holds and seals it.
-- Missing: sound board and USB to CAN adapter.
+- **USB to CAN adapter, model still open:** a shelf over the speaker with two slots for a strap up to 10 wide. Takes up to 60 x 22 x 13, lying across.
+
+## Holder in the rear half
+
+- **Sound board (Seeed reSpeaker Lite v1.1)** hangs under the roof, microphones up, plugs to the front, tilted 14 degrees. Its rear end sits in a fork 2.3 deep, one 2.2 x 6 plastic screw holds the front, a second post supports it beside that. Sizes from Seeed's 3D file: 82.1 x 34 x 1.5, two holes of 2.2. Room 1.6 to everything, also while the half slides on. That counts a USB plug reaching 14 out of the socket, 13 wide and 10.5 high, **so buy an angled one and measure it.**
+- Leave enough cable to open the halves: sound board to computer, speaker to sound board, cameras to computer.

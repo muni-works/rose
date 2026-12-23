@@ -73,4 +73,6 @@
 ; ---- speaker, Same Sky CES-36269-24-L200, 36 x 26 x 9, behind the mouth: a frame round it, 0.3 of air, held with a bead of silicone ----
 [let SPK_X 38.0] [let SPK_Z 63.0]
 [let speaker-frame [difference [bx 30.0 -18.3 [- SPK_Z 13.3] 80.0 18.3 [+ SPK_Z 13.3]] [intersection [skin-of GROOVE] [bx SPK_X -19.9 [- SPK_Z 14.9] 70.0 19.9 [+ SPK_Z 14.9]]]]]
-[root [cut cam-pilots [union-all #[front cam-posts speaker-frame rib tongue spring [lug 1.0] [lug -1.0]]]] "pa12"]
+; ---- shelf over the speaker for the USB to CAN adapter, model still open: up to 60 x 22 x 13 lying across, a strap up to 10 wide through two slots ----
+[let shelf [difference [union [bx 24.5 -16.0 70.0 27.0 -5.5 90.0] [bx 24.5 5.5 70.0 27.0 16.0 90.0]] [bx 22.0 -19.9 [+ SPK_Z 13.3] 39.0 19.9 [+ SPK_Z 14.9]]]]
+[root [cut cam-pilots [union-all #[front cam-posts speaker-frame shelf rib tongue spring [lug 1.0] [lug -1.0]]]] "pa12"]

@@ -64,5 +64,14 @@
 ; stiff edge: a rib inside along the seam, as deep as board and frame allow (ribroom.rs). At the top it runs under the catch
 ; not below z 54: there the neck and the screws need the room
 [let rib [difference [bx 0.0 -80.0 0.0 40.0 80.0 54.0] [difference [bx 0.0 -16.0 141.6 16.0 0.0 200.0] [difference [band RIB_REAR 0.0 30.0] [intersection [bx 5.6 -80.0 0.0 11.8 80.0 200.0] [skin-of GROOVE]]]]]]
-[let whole [union-all #[shell rib cheek ledge [post 1.0] [post -1.0] [socket 1.0] [socket -1.0]]]]
-[root [cut [flatten #[slots #[[bx [- SEAM_X SPLIT] -80.0 0.0 120.0 80.0 200.0] [up-hole 1.0 3.07 20.0 SEAT_Z] [up-hole -1.0 3.07 20.0 SEAT_Z] [up-hole 1.0 1.7 30.0 60.0] [up-hole -1.0 1.7 30.0 60.0] [along-y 1.3 -13.0 -3.0 CATCH_X CATCH_Z] [peg-hole 1.0] [peg-hole -1.0]]]] whole] "pa12"]
+; ---- sound board, Seeed reSpeaker Lite v1.1, under the roof, microphones up, plugs to the front. Sizes from the maker's 3D file:
+; 82.1 x 34 x 1.5, holes 2.2 at (-38.52 14.62) and (19.19 -14.30) from its middle. Its rear end sits in a fork, one 2.2 x 6 plastic screw holds the front
+[let SND #[-23.27 14.19 119.63]] [let SX #[0.9688571419183 0.0118374119421 0.2473372479682]] [let SY #[0.0317552003847 -0.9965487354738 -0.0766956652886]] [let SZ #[0.2455757435141 0.0821613869409 -0.9658892590217]]       ; middle of the board, its own directions (SZ points down)
+[let snd-at [fn [k x y z] [+ [nth SND k] [+ [* x [nth SX k]] [+ [* y [nth SY k]] [* z [nth SZ k]]]]]]]
+[let snd-prism [fn [pts z0 z1] [extrude [* [- z1 z0] [nth SZ 0]] [* [- z1 z0] [nth SZ 1]] [* [- z1 z0] [nth SZ 2]] [sketch [snd-at 0 0.0 0.0 z0] [snd-at 1 0.0 0.0 z0] [snd-at 2 0.0 0.0 z0] [nth SX 0] [nth SX 1] [nth SX 2] [nth SY 0] [nth SY 1] [nth SY 2] #[[polygon pts]]]]]]
+[let disc [fn [x y r] [flatten [map [fn [i] [let a [/ [* 2.0 PI i] 24]] #[[+ x [* r [cos a]]] [+ y [* r [sin a]]]]] [range 0 24]]]]]
+[let rect [fn [x0 y0 x1 y1] #[x0 y0 x1 y0 x1 y1 x0 y1]]]
+[let snd-hold [intersection [skin-of GROOVE] [union-all #[[snd-prism [disc 19.19 -14.3 3.2] -60.0 0.0] [snd-prism [disc 19.19 14.3 3.2] -60.0 0.0] [snd-prism [rect -70.0 -6.0 -38.9 6.0] -2.6 4.2]]]]]
+[let snd-cuts #[[snd-prism [disc 19.19 -14.3 0.85] -7.0 5.0] [snd-prism [rect -41.4 -20.0 -30.0 20.0] -0.15 1.75]]]
+[let whole [union-all #[shell snd-hold rib cheek ledge [post 1.0] [post -1.0] [socket 1.0] [socket -1.0]]]]
+[root [cut [flatten #[slots snd-cuts #[[bx [- SEAM_X SPLIT] -80.0 0.0 120.0 80.0 200.0] [up-hole 1.0 3.07 20.0 SEAT_Z] [up-hole -1.0 3.07 20.0 SEAT_Z] [up-hole 1.0 1.7 30.0 60.0] [up-hole -1.0 1.7 30.0 60.0] [along-y 1.3 -13.0 -3.0 CATCH_X CATCH_Z] [peg-hole 1.0] [peg-hole -1.0]]]] whole] "pa12"]
