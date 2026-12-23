@@ -48,7 +48,7 @@ A small steel tongue replaces the hard stop: 3 mm sheet, 10 wide, 12 long, root 
 
 | part | made from | worst stress at 75 N·m | margin | finer blocks |
 |---|---|---|---|---|
-| 2 | 6 mm sheet, 700 MPa, hub widened to 38 mm | 416 MPa | about 1.6 | still rising (379, 416) |
+| 2 | 6 mm sheet, 700 MPa, hub widened to 38 mm | 463 MPa, fall about J1 | about 1.5 | still rising (402, 463) |
 | 3 | 4.5 mm sheet, 700 MPa | 579 MPa in one inner corner at the fold | 1.2, not enough yet | still rising (407, 579) |
 | 4 | 8 mm sheet, 700 MPa | 355 MPa | 2.0 | settled (340, 355) |
 | 5 | milled 7075, elbow and web widened, about 133 g | 293 MPa | about 1.5 on 435 | still rising (244, 293) |
