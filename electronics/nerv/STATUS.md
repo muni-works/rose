@@ -1,6 +1,6 @@
 **2026-12-23: circuit for the first robot (90 x 75 mm). Reviewed by the coordinator. Routed again after the check for single broken parts. Not released for order. DO NOT ORDER.**
 - `nerv.loon` and `nerv.kicad_sch` are new. **`place/`, `renders/`, `SPEC.md` and `VALUES.md` still describe the old 85 x 56 board.** `fab/` has the order files of this board. The log is in `HISTORY.md`.
-- Pack: 12 cells, own BMS, XT60. Charging goes straight to the pack, never through this board. Gone: Ethernet, neck and hart CAN, panel and HAT plugs, the INA228, port 5.
+- Pack: 12 cells, own BMS, on an XT60 here (the pack itself ends in an XT30, see the parts around the board). Charging goes straight to the pack, never through this board. Gone: Ethernet, neck and hart CAN, panel and HAT plugs, the INA228, port 5.
 - New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4` (the socket sits low at the rear of the chest), clamps, port transistors made for inrush.
 - Fixed: `J1` polarity, CAN pins of `J11` to `J14`, `D1`'s clamp voltage, endless retry after a trip.
 - Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, the port transistors (type and supply), `Q21` to `Q24` and `Q4` (no data sheet here, **not checked**), the whole robot dropping on a cable short (before walking without a rope).
@@ -95,19 +95,23 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - Clearing a trip: always with `BUS_CUT` for the breaker and `P*_ENM` low for a port. After a short circuit TI's chip only resets with its enable pin below 0.3 V; the stop button's diode doesn't pull that low, and `HS_INP` alone isn't enough.
 - Tool coupling (chuk), contacts at 150 and 330 degrees: ground on the head, tool motor on an arm. **Whatever drives them stays off until it has read which tool is attached.** nerv has no driver for them and no wires to them.
 - `U7`: spare pins to analog mode, also `PB3` and `PB4`. `U18`: `GPIO0` and `GPIO1` to outputs.
-- **First robot, until `Q1`'s temperature was measured at the first power-up: at most 10 A on average over any 1 s, never above 28 A.** That is 28 A for at most 0.36 s in any second. It covers a `Q1` that runs on its body diode unnoticed. Above it the program lowers all motors' torque, then the robot sits down. The 20 A for 60 s and 30 A for 20 s are out until then.
+- **First robot, until `Q1`'s temperature was measured at the first power-up: at most 15 A on average over any 1 s, never above 28 A in what the program commands.** Above it the program lowers all motors' torque, then the robot sits down. The 20 A for 60 s and 30 A for 20 s are out until then.
+  - Raised from 10 A on 2026-12-23 on the coordinator's condition that rose's runs need it. They do (simulated, 36 V, highest 1 s average, with 1 A for the computer): walking at 0.3 m/s 8.6 A, **getting up in 3 s 12.3 A, in 5 s 10.9 A**, bumps 11.8 A, walking backward 14.3 A. Only getting up includes the arms.
+  - **A hard shove from the front (8 N s) needs 15.2 A, without the arms.** The limit then cuts torque for a moment and the robot can fall. In its support the strap catches it, without a rope this is open.
+  - **What it costs:** a `Q1` on its body diode stays under its limit with a typical part (140 C), not with the highest diode voltage Infineon allows (191 C). The hand check before every session finds that fault, except for a gate that is only partly on. So it would take this fault during a session, a part at the edge and 15 A for a long time.
+  - Single milliseconds go up to 36 A, 41 A at worst (rose). That doesn't matter for the heat, and the breaker opens at 36 A only after 0.65 s.
   - `HS_IMON` doesn't see the computer, its 48 V branches off before `RS1`. Add 1 A for it until its real draw is measured.
   - Calculated, not measured, with the board's real copper (6.8 of 8 layers filled on average, 6.5 around `Q1`). Sensor at 60 C, `Q1`'s limit 175 C. "Highest" is Infineon's highest diode voltage (diagram 12), about 1.07 V at 28 A; typical is about 0.66 V.
 
     | Rule | Typical diode | Highest diode | Highest, vias carry no heat |
     |---|---|---|---|
     | 15 A over 2 s | 148 C | **204 C** | **254 C** |
-    | 15 A over 1 s | 140 C | **191 C** | **235 C** |
+    | **15 A over 1 s, the rule** | **140 C** | **191 C** | **235 C** |
     | 15 A over 0.25 s | 130 C | 175 C, no reserve | **218 C** |
     | 10 A over 2 s | 131 C | **177 C** | **210 C** |
-    | **10 A over 1 s** | **121 C** | **159 C** | **189 C** |
+    | 10 A over 1 s | 121 C | 159 C | 189 C |
 
-  - The last column is on the pessimistic side. It's the reason to measure before the limit is raised.
+  - The last column is on the pessimistic side. It's the reason to measure before the limit is raised any further.
   - With only a quarter of the copper even 15 A without peaks would be far too much (well over 200 C). This board has over three times that.
 - Pack, once that measurement allows it: 15 A average for good. After that limit the robot slows down, then sits down.
 - **No motor is enabled before its torque limit was written and read back**, the waist's and neck's too. Without the limits one arm could draw 35 to 53 A (lymb, calculated). Neck (skul): two RS05, 0.35 N m turning and 0.5 N m nodding, under 0.5 A together; with failed limits roughly up to 14 A. The computer drives them, so its program checks them. Waist: 8.5 N m, enough for getting up and walking (rose, simulated).
@@ -200,6 +204,11 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 **Conditions for the first power-up** (coordinator, 2026-12-23; everything else of `d2728f4b` is signed)
 - **All motors together under 28 A, arms, neck and waist included. A condition for walking on the battery**, because the breaker reaches 0.91 of its time limit and nobody states how long the pack holds its 58 A. The program adds up what the commands will draw and scales torque, stiffness and damping of every command by the same factor **before** sending it, every 5 ms. Simulated by rose at 36 V, 80 hard cases and 10 of walking: one leg 32 A at most, whole robot 41 A for single ms. Every 10 ms: 33 A and 48 A, only just enough. Without it: 49 A and 81 A. **Not in these runs: the arms.** The sum relies on the motors' efficiency in rose's model, so measure that on the bench first. The fixed limits (hip and knee 26 Nm, waist 8.5 Nm) stay in the motors on top. No walking on the battery before all this is written, read back and tested.
 - **The ports after the bus was gone.** If `U7` restarts or loses its supply, all four go off in hardware: none of its four pins has a pull-up in reset, 47k pull them down. **If `U7` keeps running, only the program switches them off.** Until it does, the bus coming back above 35.4 V also brings the ports back. Test both with a slowly rising supply, no motor connected.
+- **`Q1`'s temperature on its body diode, on the bench, no pack, no motors.** A good `Q1` stays too cool to measure, so `U1` has to be off, and it needs 5 V to work.
+  1. Supply to 4 V, limit 3 A, into `J1`. Bridge the two contacts of a cable in `J2`, so the 3 A flow through `Q1` and `F2` (5 A).
+  2. Meter from the test cable's plus to `F2`'s upper end: 0.5 V or more. Less means `U1` is partly on and the reading doesn't count.
+  3. After 20 minutes: temperature of `Q1`, of `U26` and of `U7` with a thermocouple. Their own sensors are off at 4 V.
+  4. (`Q1` minus the warmer of the two) divided by (3 A x the measured voltage) = degrees per watt. Calculated: 6 to 9. The voltage shows whether this part has a typical diode (about 0.7 V cold) or one near the limit (about 1 V). Both together replace the calculated table above.
 - **No port is ever switched on with a bare or half-assembled cable in it.**
 - **Every finished cable:** check it for shorts first, every pin against every other. Then pin by pin against the motor's own marking, before a motor is plugged in. Pin 1 48 V, 2 GND, 3 CAN_L, 4 CAN_H.
 - **The motors' input capacitance, one motor of each type.** Not through a port: the breaker only closes above 35.4 V. Needs an adjustable supply, a multimeter, a stopwatch, a 47k and a 1k resistor. At most 0.1 mA flows.
@@ -240,6 +249,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - **The charging switch** goes to `J4`, pins 2 and 4, never to the charging wires. It opens when the plug presses it. The plug has to press it, not the socket's cap, and the lever sits in the middle of its travel then. Accepted by the coordinator for the first robot in its support. If it stays open, the robot can't be armed, which shows. If it sticks closed, nothing shows, so the test above is done every day.
 - `J4` sends 0.03 mA through that switch, Omron's guide value is 1 mA at 5 V. If the contact doesn't like that, the robot refuses to arm.
 - **Charging fuse:** the value stays open until the pack's label is seen. 5 A would suit a 2 A charger. It sits close to the pack. The 58 V blade fuse from before is out: its holder is rated 32 V in Littelfuse's own sheet (0FHM0003ZXJB, Rev. 021319, page 1). The new holder isn't watertight, so it sits inside the chest. Push insulated receptacles onto its tabs, they carry the pack's voltage. If no place is found: Littelfuse LEB-AA, watertight, but 114 to 236 mm long.
+- **Lead from the pack to `J1`:** the listed pack ends in an XT30 (rose), `J1` is an XT60. So the lead has an XT30 at the pack, the separate cut-off in the middle and an XT60 at `J1`. An XT30 is made for about 15 A lasting and 30 A for a minute (Amass, from the XT30PW(2+2) sheet), which fits the 15 A rule but leaves no room above it. Check it again on the pack's own label and plug.
 - Charging minus goes only to the pack's XT30, never to the frame or this board's ground.
 
 **Bench list for this board** (all without motors first)
