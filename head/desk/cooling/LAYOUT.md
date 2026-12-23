@@ -1607,3 +1607,11 @@ Cam: "i don't think we need a board at all - why doesn't the usb just connect th
 - **Up to 20 wires cross the nod joint,** plus the motors' data lines. Asked gryp.
 
 **Switch B's voltage on the desk (23 December, open):** nogn suggested one resistor of about 110 kohm in the base, from plus to the `SEAT2` contact. **Declined: nothing but steel, socket, wires and lock in the base (Cam).** Proposed instead: the head feeds B itself through a large resistor, only at 18 to 22 V on its input, off on the robot where nerv supplies it, nothing flowing between the two, a failed feed counts as "B open". The base leaves `SEAT2` empty. nogn checks it with nerv. If it does not work: `CC` alone, and audit decides, because a stuck short pad would then go unnoticed.
+
+**Switch B on the desk, settled between skul and nogn (23 December, on paper, nerv and audit still read it):** no resistor in the base, `SEAT2` empty there. nogn's USB-C chip feeds B from its own 3.3 V through 10 kohm and a diode, about 1.4 V closed, 0 open. The chip gets no supply above 22 V, so the feed is off on the robot. Chip dead or feed broken reads as open, current off. Diode shorted: nerv reads 1.1 V, under its limit of 1.50, a fault. Open: whether the chip may give that current.
+
+**Wires through the neck (gryp, 23 December, by hand, nothing drawn):** on the desk 12 lines pass the turn motor and 20 the nod; on the robot three network wires come on top and `CC1`, `CC2` go.
+- **Nod: probably works.** Two channels in front of the motor, about 6 x 5 each. The wires have to give about 18 over the whole nod, the slack lies under the fan. **The 4.8 mm there are gryp's, nothing else goes in.**
+- **Turning: the tight spot.** A ring 8 wide and 3 high with a flat strip rolling in a loop, about seven strips for 12 lines, four of them for 5 A. Bend about 3 mm inside. It fits, its life is not known. A test on a printed ring decides, gryp writes it.
+- **Current on the desk, by hand:** computer 47 W at 18.2 V, 2.6 A, motors about 0.3, together about 2.9. At 3 A two strips would go. No reserve; nogn and hart asked for real maximum figures.
+- 16.2 V for both motors on the robot is fine with gryp. audit still decides.
