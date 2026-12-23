@@ -23,12 +23,7 @@ One part, 7075, the same for gryp and gryp mini. Drawing `gryp-chuk-plate.loon` 
 
 ## Along the axis (`chuk-mate.rs`, on the exported files, both final arm halves)
 
-| | Room behind the flat spring | Spring pressed | Force of one spring, by hand |
-|---|---:|---:|---:|
-| tightest | 0.17 | 0.43 | 91 N |
-| nominal | 0.30 | 0.25 | 53 N |
-| loosest | 0.43 | 0.07 | 15 N |
-| lug 0.2 too thick | 0.10 | 0.45 | doesn't jam |
+Room behind the flat spring: 0.17 at the tightest, 0.30 nominal, 0.43 at the loosest. A lug 0.2 too thick leaves 0.10 and doesn't jam. Force: 30 to 95 N each, with a leaf picked for the claw (`chuk-spring.md`).
 
 The room is also how far the tool can be pulled off the face when the springs give. The contacts reach 0.8.
 
