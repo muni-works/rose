@@ -1,5 +1,7 @@
 # Head shell
 
+**DO NOT PRINT, see `DO-NOT-PRINT.md`: the joint of the two halves is too weak at the upper left.**
+
 **Drawing, do not make.** The outside, the wall and the joint between the two halves are done. The camera seats and the holders for the small parts are missing.
 
 `shell-outside.loon` is the head Cam agreed on: 2.5 mm wall, two lens dishes, oval mouth and ear holes, one seam at x 17 (1.0 wide, 0.9 deep), opening for the neck. Every number has a name in the file.
@@ -15,7 +17,7 @@
 - Closed, 137.5 cm3, about 140 g.
 - **Room (`gap.rs`, on the exported file):** board 1.22 at rest, frame 2.25 and 4.57.
 - **Correction:** while the halves slide on, the plain 2.5 wall passed the board by only 0.2 to 0.3, at (17,48,88) beside the left plugs and (17,-44,125) beside the cooler. The search for the board's place had allowed that. A print would have scraped there. With the wall at 1.85 at both spots it is 0.83. The frame passes with 1.9.
-- **100 N from outside:** at least 0.84 left to the board, calculated on this file. Table in `../frame/README.md`.
+- **100 N from outside:** at least 0.84 left to the board, calculated on this file **as one piece. With the two halves as first drawn it is not reached: the edge touches the board.** Table in `../frame/README.md`.
 
 The slices need the board's points, which are not in here (NVIDIA's model).
 
@@ -26,7 +28,7 @@ Cut at the seam. Both slide on along x, the rear one first.
 - **Two M3 x 14 screws from below, 37 to each side, hold everything:** head in the rear half, through the front half's lug, thread in the frame. Brass insert M3 x 5.7 in the frame (4.0 hole), so the head can be opened often. Accepted by the coordinator on 23 December, Cam can still object.
 - **The recesses for the heads open straight down,** so water runs out.
 - **Two pegs on the frame** sit in sockets at the back of the rear half, 0.3 of air. Without them the shell could only rock about the two screws.
-- **Tongue** on the front half, 1.8 thick, reaches 5.5 into the rear half. Not at the neck, at one spot on the right, and at the upper left beside the computer: the halves only butt there. **Not tight against rain there: foam tape inside.**
+- **Tongue** on the front half, 1.8 thick, reaches 5.5 into the rear half. Not at the neck, at one spot on the right, and at the upper left beside the computer: the halves only butt there. **Too weak: 100 N bend the edge 3 to 7 mm, 1.3 are free.** Also not tight against rain there: foam tape inside.**
 - **Catch** at the top, right of the middle: gives 0.5, about 21 N, strain 1.7 %. It only keeps the top closed.
 - **Lifting, by hand (`../frame/lift.mjs`, PA12 45 MPa):** a pull upward presses lug and frame together, the screws carry nothing. Head and neck: 6 N each side. The whole robot, 28 kg, all on one half: lug 23 MPa, reserve only 1.9, frame's strut 7.5 MPa. The neck is not in this. **So don't lift the robot by the head.** Pulled downward the inserts carry it, 137 N each; how much they hold in this print is not measured.
 
