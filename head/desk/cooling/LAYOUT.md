@@ -1615,3 +1615,10 @@ Cam: "i don't think we need a board at all - why doesn't the usb just connect th
 - **Turning: the tight spot.** A ring 8 wide and 3 high with a flat strip rolling in a loop, about seven strips for 12 lines, four of them for 5 A. Bend about 3 mm inside. It fits, its life is not known. A test on a printed ring decides, gryp writes it.
 - **Current on the desk, by hand:** computer 47 W at 18.2 V, 2.6 A, motors about 0.3, together about 2.9. At 3 A two strips would go. No reserve; nogn and hart asked for real maximum figures.
 - 16.2 V for both motors on the robot is fine with gryp. audit still decides.
+
+**Current through the neck on the desk (nogn, 23 December, calculated at 18.2 V, motors 0.3 A not confirmed by hart):** normal 2.3 A, worst case 2.9; 3.2 if the 20 W mode has failed; up to 3.7 without a time limit with a program fault. Only the program holds it at 3. **For gryp: 3 A continuous, 3.7 without danger.** 20 W mode not confirmed: 15 W or off.
+
+**A short in the neck, open, audit decides:** nogn's board sits behind it, the charger can give 5 A and its limit is not known.
+- Thicker wires do not help against a half-short, its heat sits in one spot. So plus and ground are kept apart in the loop, insulation that does not keep burning, and the wear test watches the insulation too. Asked gryp whether it fits in 3 mm.
+- Proposed to nogn, not checked: if clearly more voltage is missing than its own current explains, the head opens `CC` and the charger switches off. An extra only, small shorts are not noticed.
+- A fuse or limiter in front of the neck would sit in the base, so only after asking Cam.
