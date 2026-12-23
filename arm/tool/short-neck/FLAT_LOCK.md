@@ -108,6 +108,12 @@ audit says yes for the first robot on the bench, and looks at it again before it
 
 If 5 Nm turn out too low after wear, a deeper notch or thicker lugs come first (audit). If 2 can't be done at all, the bolt has to hold the lock itself, and that's a question for Cam.
 
+## Contact board in the desk disc
+- **On the desk the board has a tongue,** 20 mm wide, that runs under the lock's ring to nogn's board, 22 degrees to the left of straight back (skul). Drawn, no overlaps with the lock on the desk. The ring is 0.4 mm thinner there, so metal and tracks don't touch.
+- **Its pocket in the disc starts 17 mm below the surface, not 14.** Above it the disc carries the lock's shoulder. With 5.5 mm of steel left about 110 MPa at 2,000 N, with 2.5 about 530, by hand.
+- **The contacts push the board down,** so it needs support: a plate that doesn't conduct, 0.6 mm, between board and steel floor. It also keeps 48 V away from the steel.
+- **Not drawn:** how the lock's lower half is held in the desk disc. Its shoulder only rests there, so it needs something from below against being pulled out and turned.
+
 ## Side by side: contacts, springs, latch
 By hand and with `lock_layout.mjs`, angles only, no tolerances. **They fit.**
 - **Contacts:** 11 connections on three rings (r 16, 11.5, 7), the four power ones doubled. Each pin only leaves its own pad, at least 1.0 mm stays to other nets. **The power pads run on for 26 degrees** (audit asked for 22). Switch B opens at 3 degrees, with tolerances perhaps only at 6. Then 23 ms are left at 15 rad/s, about twice a quick hand by guess.
@@ -146,8 +152,9 @@ Drawing `nod_joint.loon`, check `nod_joint.mjs`, springs `nod_springs.mjs`, pict
 - **Slip clutch for nodding:** two linings, r 13 to 18. For 0.36 Nm a wave spring has to press with about 77 N if the friction is 0.15, which is a guess.
 - **skul's shoulder** ends 2 mm below the axis, no lower (skul). The rear bar has 1 mm of air to it at the hard stop.
 - **Tight:** 1.8 mm from the rear bar to the coil on nogn's board. Coil, fan and second board are skul's boxes, not measured. The arms are drawn for skul's softer chin, about 1 mm of air to the head's wall below the axis.
-- **Head against shoulder:** about 0.3 mm in each direction from my parts, 0.45 diagonally, by hand. The shells' shape comes on top, skul wants to stay under 1 mm in all. Plan: 0.5 mm of room in the arms' screw holes, head set with a gauge in the gap at 20 down, level and 19 back. Then two dowel pins go through head and arm, drilled in place, so it can't slip after a knock. Moved by 0.5 the arms still have about 0.6 mm of air toward the front.
-- **My parts that nod along** weigh about 80 g by volume (arms in aluminium), 2.5 mm in front of the axis and 6 above, without screws.
+- **Head against shoulder:** about 0.3 mm in each direction from my parts, 0.45 diagonally, by hand. The shells' shape comes on top, skul wants to stay under 1 mm in all. Plan: 0.5 mm of room in the arms' screw holes, head set with a gauge in the gap at 20 down, level and 19 back. Then two dowel pins on each side go through arm and head frame, drilled in place, so it can't slip after a knock.
+- **Where the head gets fixed (skul: solid block from 15 mm above the axis up):** each arm widens to 57 mm there. M4 at 24 in front, 38 above the axis and at 24 behind, 20 above. Dowel pins of 4 mm at 24 in front, 20 above and at 24 behind, 38 above. Screw heads inside, drawn and clear, the holes aren't drawn. At 80 Nm on one side about 1,500 N on each pin, too much for a printed block, so it needs aluminium or an insert. Moved by 0.5 the arms still have about 0.6 mm of air toward the front.
+- **My parts that nod along** weigh about 97 g by volume (arms in aluminium), without screws.
 - **By hand at 80 Nm:** 1,633 N on each lug, 294 MPa at its free end, twice that if one side takes it all. Axle about 48 MPa. The bearing's static rating for about 1.6 kN isn't checked.
 - **Stops with rubber:** 2 mm thick, half of it in a pocket. It touches about 2.3 degrees before the steel, so from about 17.7 down and 16.7 back. Wear part.
 - **Not drawn:** screws, wires, covers for bearing, sensor and springs against dust, water, fingers and hair. The strain relief for the six wires of the sensor board.

@@ -74,9 +74,12 @@
 ;; right arm: housing round the clutch, shaft through the bearing, plate up into the head with two stop faces
 [let above [box -60.0 -60.0 -6.8 60.0 60.0 70.0]]                ; beside the shoulder nothing goes further down, the head's floor is there
 [let bar-plate [fn [y0 y1] [union [box -32.0 y0 8.5 32.0 y1 13.5] [box -9.0 y0 8.5 9.0 y1 14.0]]]]
-[let arm-right [nodded [union [bar-plate 34.0 37.0] [union [union [ytube 13.0 20.2 18.95 20.15] [union [ytube 19.4 20.2 18.95 25.3] [ycyl 20.2 25.25 26.6]]] [union [ycyl 6.0 26.5 35.0] [union [ycyl 9.5 31.3 34.5] [union [box -9.5 34.0 -6.8 9.5 37.0 45.0] [intersection above [ysector 5.0 28.0 34.0 37.0 [+ LUG 4.0] 51.0]]]]]]]]]
+;; wide plates from 15 above the axis up, there the head's frame has a solid block outside them (skul). Each side two M4 and two dowel pins of 4, about 52 apart
+[let mount [fn [y0 y1] [box -28.5 y0 15.0 28.5 y1 43.0]]]
+[let screw-heads [nodded [union [union [ypin 3.5 30.0 33.95 24.0 38.0] [ypin 3.5 30.0 33.95 -24.0 20.0]] [union [ypin 3.5 -33.75 -29.8 24.0 38.0] [ypin 3.5 -33.75 -29.8 -24.0 20.0]]]]]
+[let arm-right [nodded [union [union [mount 34.0 37.0] [bar-plate 34.0 37.0]] [union [union [ytube 13.0 20.2 18.95 20.15] [union [ytube 19.4 20.2 18.95 25.3] [ycyl 20.2 25.25 26.6]]] [union [ycyl 6.0 26.5 35.0] [union [ycyl 9.5 31.3 34.5] [union [box -9.5 34.0 -6.8 9.5 37.0 45.0] [intersection above [ysector 5.0 28.0 34.0 37.0 [+ LUG 4.0] 51.0]]]]]]]]]
 ;; left arm: cup on the bearing, cut flat below for the head's floor
-[let arm-left [nodded [union [bar-plate -36.7 -33.8] [union [difference [box -10.2 -38.0 -4.2 10.2 -36.75 4.2] [difference [box -15.0 -40.0 -14.0 15.0 -33.1 -6.8] [ytube 9.0 12.0 -37.0 -28.8]]] [union [union [ypin 1.8 -36.8 -33.0 8.8 0.0] [ypin 1.8 -36.8 -33.0 -8.8 0.0]] [union [ysector 11.0 28.0 -36.7 -33.8 [+ LUG 4.0] 51.0] [box -9.5 -36.7 11.0 9.5 -33.8 45.0]]]]]]]
+[let arm-left [nodded [union [union [mount -36.7 -33.8] [bar-plate -36.7 -33.8]] [union [difference [box -10.2 -38.0 -4.2 10.2 -36.75 4.2] [difference [box -15.0 -40.0 -14.0 15.0 -33.1 -6.8] [ytube 9.0 12.0 -37.0 -28.8]]] [union [union [ypin 1.8 -36.8 -33.0 8.8 0.0] [ypin 1.8 -36.8 -33.0 -8.8 0.0]] [union [ysector 11.0 28.0 -36.7 -33.8 [+ LUG 4.0] 51.0] [box -9.5 -36.7 11.0 9.5 -33.8 45.0]]]]]]]
 ;; what the head's wall leaves: skul's half widths 11 in front of the axis (softer chin), less 1 mm. Only for the check, turns with the head
 [let wall-step [fn [y z0 z1] [union [box -12.0 y z0 12.0 60.0 z1] [box -12.0 -60.0 z0 12.0 [- 0.0 y] z1]]]]
 [let head-wall [nodded [union [union [wall-step 43.1 8.5 45.0] [wall-step 40.7 0.0 8.55]] [union [union [wall-step 39.3 -4.15 0.05] [wall-step 37.5 -7.0 -4.1]] [union [wall-step 35.6 -10.0 -6.95] [wall-step 33.4 -12.0 -9.95]]]]]]
@@ -99,6 +102,7 @@
 [root [show linings] "steel"]
 [root [show press-ring] "steel"]
 [root [show stops] "steel"]
+[root [show screw-heads] "steel"]
 [root [show rubber] "steel"]
 [root [show arm-right] "steel"]
 [root [show arm-left] "steel"]

@@ -59,9 +59,11 @@
 ;; ---- the torso's or disc's half. Claws with the shoulder that rests on the lip, wall, ledge under the lugs. On the robot the tube and the flange under the crush ring
 [let torso-top [union [tube 27.4 35.4 -11.4 -8.6] [union [three 24.6 27.6 -11.4 -8.6 LUG 18.5] [union [tube 27.4 29.8 -17.8 -11.3] [tube 21.6 27.6 -17.8 -15.0]]]]]
 [let torso-round [if [> DESK 0.5] torso-top [union torso-top [union [tube 23.8 25.6 -44.0 -17.0] [union [tube 23.8 27.4 -44.0 -39.5] [tube 25.5 31.9 -44.0 -41.0]]]]]]
-[let torso-half [difference [at-latch [box -6.3 -31.0 -18.5 6.3 -20.0 -12.7]] torso-round]]
+;; desk only: the board has a tongue to nogn's board, 22 deg to the left of straight back (skul). It runs under the ring, which is 0.4 thinner there so metal and tracks don't touch
+[let at-tongue [fn [s] [rotate 0 0 338.0 s]]]
+[let torso-half [difference [if [> DESK 0.5] [at-tongue [box -11.0 -32.0 -18.5 11.0 -23.4 -17.4]] [box 90.0 90.0 90.0 91.0 91.0 91.0]] [difference [at-latch [box -6.3 -31.0 -18.5 6.3 -20.0 -12.7]] torso-round]]]
 ;; pads on a board under the ledge, with the post for switch B
-[let torso-board [union [disc 23.2 -19.4 -17.8] [rotate 0 0 247.0 [translate 11.6 0 -18.0 [cylinder 1.0 5.5]]]]]
+[let torso-board [union [if [> DESK 0.5] [union [disc 23.2 -19.4 -17.8] [at-tongue [box -10.0 -45.0 -19.4 10.0 -15.0 -17.8]]] [disc 23.2 -19.4 -17.8]] [rotate 0 0 247.0 [translate 11.6 0 -18.0 [cylinder 1.0 5.5]]]]]
 ;; three flat springs 0.7 thick with a nose each. Their pockets aren't drawn
 [let springs [union [three 24.7 25.4 -14.6 -11.8 SPRING 16.0] [if [> SNAP 0.5] [three 24.1 24.8 -14.6 -11.8 SPRING 2.5] [three 24.7 24.8 -14.6 -11.8 SPRING 2.5]]]]
 ;; latch: one piece, slides straight down. Tongue in the hub's notch, tab beside the foot, level with the surface. A step at its side for the bolt, nothing under it there, so the bolt doesn't catch when everything leans
@@ -83,7 +85,7 @@
 [let along [fn [r x0 x1] [translate x0 0 -71.5 [rotate 0 90 0 [cylinder r [- x1 x0]]]]]]
 [let shoulder [union [along 32.5 43.0 58.5] [along 36.5 58.0 70.0]]]
 ;; desk disc 22 thick: carries the shoulder at r 30.7 to 35.7 like the lip, room for board, latch and coil. Outer edge is skul's
-[let desk-disc [difference [union [union [disc 30.7 -19.5 1.0] [disc 36.2 -11.5 1.0]] [union [at-latch [box -8.0 -43.0 -19.5 8.0 -25.0 1.0]] [at-latch [box 1.0 -48.0 -13.0 24.0 -38.5 -4.0]]]] [disc 102.0 -22.0 0.0]]]
+[let desk-disc [difference [union [at-tongue [box -11.0 -46.0 -20.0 11.0 -25.0 -17.0]] [union [union [disc 30.7 -19.5 1.0] [disc 36.2 -11.5 1.0]] [union [at-latch [box -8.0 -43.0 -19.5 8.0 -25.0 1.0]] [at-latch [box 1.0 -48.0 -13.0 24.0 -38.5 -4.0]]]]] [disc 102.0 -22.0 0.0]]]
 [material "steel" 0.62 0.66 0.70 0.8 0.35]
 [material "gold" 0.86 0.62 0.18 0.5 0.4]
 [material "red" 0.80 0.25 0.20 0.2 0.5]
