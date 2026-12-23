@@ -1587,3 +1587,11 @@ Cam: "i don't think we need a board at all - why doesn't the usb just connect th
 **Order of the pads (nogn, 23 December, on paper, `USB_C_INPUT.md`):** the head's board watches both wake-up lines in hardware and switches its input off 1 to 2 ms after they open. At least 10 ms have to stay between the short pads opening and the first power pad parting, worn and with tolerances. From 11 to 26 degrees a quick turn takes about 17 ms, so about 6 degrees may be lost. gryp checks it with the weaker springs. If one line sticks, the board does not notice.
 
 **Place for the neck motors' board (hart owns it since 23 December; boxes against the shell's inside, by hand):** standing between the cameras, x 13 to 38, z 95 to 135, 40 high, 25 deep, up to about 10 thick, 0.3 to the shell at the front upper corner. 45 high only with that corner cut by about 5. The shock indicator, 12 thick, stands beside it, together about 22 of roughly 24 between the cameras. Stays free with a cell. Not free: beside the tray (its ends reach y 43), beside the arms (frame blocks), the neck. Open: size and heat from hart, interference with the cameras, cables to both motors.
+
+**Lock on the desk, settled on paper (gryp and audit, 23 December):**
+- **Springs about 2 Nm in the desk base:** at least 1.5 with all three, 1.0 with one removed, at most 3 by hand. Calculated 2.2 and 1.5.
+- **13 pads fit.** `CC1` and `CC2` on their own ring, 19.7 from the middle, 1.2 from the power pads, no pads there on the robot.
+- **Short pads open at 6.5 degrees, power pads at 26.** 16 to 19 ms between them at a quick turn, 10 if someone pushes on with 7 Nm. To measure on the real lock. A stuck short pad: nogn is asked whether switch B can stop the current too.
+- **5 A not shown yet,** no pin chosen, test with one contact of a pair missing.
+- **Lifted by the head (audit): 100 N up and 3 Nm of turning at once.** The disc holds it at gryp's four M3, by hand: 25 N each straight up, about 55 more if the base hangs 90 off to one side, about 10 MPa in the 2 mm plate, which is pressed against the disc by the pull. The plate has to bear all round the opening. What holds the neck on its bearing is not drawn yet (gryp).
+- **Wish for later:** before someone takes the head off, the software turns it to the stop on the side where only 45 degrees are left, counterclockwise from above.
