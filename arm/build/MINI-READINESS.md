@@ -78,16 +78,16 @@ Screw length into the motor against its thread depth. Friction is taken as 0.15,
 |---|---|---|---|
 | J2 fronts to part 3 | 9 × M3×10 flat, each | 5.5 / 8 mm | friction holds 98 N·m against 17 |
 | J3 front to part 3 | 6 × M3×10 flat | 5.5 / 8 mm | friction holds 65 N·m against 17. Bending adds about 0.2 to 0.4 kN per screw |
-| J3 output to part 4 | 6 × M4×18, or M4×20 cut to 18 | 5.4 / 7 mm | through the 1.6 mm spacer, heads 2 mm sunk |
-| J2 outputs to turret | 6 × M4×10, each | 5.2 / 7 mm | through the 1.6 mm spacer |
+| J3 output to part 4 | 6 × M4×20 cut to 17 | 4.4 / 6 mm | through the 1.6 mm spacer, heads 2 mm sunk |
+| J2 outputs to turret | 6 × M4×16 cut to 14, each | 4.4 / 6 mm | through the 1.6 mm spacer |
 | J4 back to part 4 | 4 × M3×10 flat | **3.6 / 4 mm, tight** | **the weak one.** Tighten to 0.6 N·m: friction then holds about 11 N·m against 14, and the screws carry the rest in shear (184 N each) |
 | J4 output to part 5 | 6 × M3×12 | 4.0 / 5 mm | through a 1.6 mm spacer. 173 N each in shear |
-| J7 back to part 5 | 4 × M3×14 | 5.0 / 8 mm | |
+| J7 back to part 5 | 4 × M3×16 | 7.0 / 8 mm, 5.1 of it thread | the thread starts 1.9 mm in (STEP) |
 | J7 output to flange | 6 × M4×10 flat | 2.8 / 3 mm | J7's three raised pins take the torque |
 
 - **J3 uses 6 of its 9 holes.** The other three fall on the seam or too close to a bend.
 - **The 3 mm holes locate only.** Both J2 plates get all three; at J3 only the −y bracket's two line up.
-- **Nothing rubs:** a 29 mm spacer sits on each RS02 output (30 mm disc), so the driven part clears the fixed ring by 2.1 mm and the plate by 2.4 mm. The EL05's turning disc size isn't known; the flange has a 29 mm raised boss as a guess.
+- **Nothing rubs:** a 29 mm spacer sits on each RS02 output (30 mm disc), so the driven part clears the fixed ring by 2.1 mm and the plate by 2.4 mm. The EL05's turning disc is 30 mm and level with the fixed front (RobStride's 3D file), so what bolts to it needs a raised pad that ends before 37 mm across.
 
 ## Bends against SCS
 | check | design (C) | SCS | result |

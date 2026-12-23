@@ -113,8 +113,8 @@
          [holes #[#[-49.0 33.5] #[-49.0 -36.5]] 7.0 4.0 4.0]]]]]
 [let scr-turret
   [union
-    [sh-at [holes RS02_OUT_PTS 7.0 17.5 4.0]]                                      ; C3: 6x M4x20 SHCS, cut to 19
-    [union [at-j2p [holes RS02_OUT_PTS 7.0 [+ [+ 4.0 sp] tc] 4.0]]                 ; C4: 2x 6x M4x16 SHCS, cut to 15
+    [sh-at [holes RS02_OUT_PTS 7.0 17.5 4.0]]                                      ; C3: 6x M4x20 SHCS, cut to 18
+    [union [at-j2p [holes RS02_OUT_PTS 7.0 [+ [+ 4.0 sp] tc] 4.0]]                 ; C4: 2x 6x M4x16 SHCS, cut to 14
            [at-j2m [holes RS02_OUT_PTS 7.0 [+ [+ 4.0 sp] tc] 4.0]]]]]
 [pub let spacer [difference [holes RS02_OUT_PTS 4.5 3.0 4.0] [disc 14.5 4.0 [+ 4.0 sp]]]]    ; part 7, in the motor's frame
 
@@ -169,7 +169,7 @@
   [difference cuts body]]]
 
 [let scr-upper-dist
-  [union [at-j3o [holes RS02_OUT_PTS 7.0 [+ [+ 4.0 sp] [- t4a 2.0]] 4.0]]           ; C7: 6x M4x18 SHCS, or M4x20 cut to 18
+  [union [at-j3o [holes RS02_OUT_PTS 7.0 [+ [+ 4.0 sp] [- t4a 2.0]] 4.0]]           ; C7: 6x M4x20 SHCS, cut to 17
          [at-j4 [holes RS00_BACK_PTS 6.0 [- [- 0.0 51.1] grip] 1.35]]]]             ; C8: 4x M3x10 flat head
 
 ; ==================================================================
@@ -201,7 +201,7 @@
 
 [let scr-forearm
   [union [at-j4 [holes RS00_OUT_PTS 5.5 [+ [+ 1.0 sp] grip] 3.0]]                   ; C9:  6x M3x12 SHCS
-         [at-j7 [holes EL05_BACK_PTS 5.5 [- [- 0.0 44.0] [+ t5b 3.0]] 3.0]]]]       ; C10: 4x M3x14 SHCS
+         [at-j7 [holes EL05_BACK_PTS 5.5 [- [- 0.0 44.0] [+ t5b 3.0]] 3.0]]]]       ; C10: 4x M3x16 SHCS: J7's thread starts 1.9 mm in
 
 ; ==================================================================
 ; 6. PART 6: TOOL FLANGE (6061-T6)

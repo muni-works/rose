@@ -54,17 +54,20 @@ About $200 from a print shop (guess), about $10 of material on our own printer.
 | stop block and plate to rose's front upright | M4×16 | 3 |
 | plate to rose's rear upright | M4×14 | 2 |
 | stop block to plate | hardened pin 4 × 7, flush at the back | 2 |
-| J1's output to part 2 | M4×20, **cut to 19** | 6 |
-| J2's outputs to part 2 | M4×16, **cut to 15** | 12 |
+| J1's output to part 2 | M4×20, **cut to 18** | 6 |
+| J2's outputs to part 2 | M4×16, **cut to 14** | 12 |
 | J2 to part 3 | M3×10 flat head | 18 |
 | J3 to part 3 | M3×10 flat head | 6 |
-| J3's output to part 4 | M4×20, **cut to 18** | 6 |
+| J3's output to part 4 | M4×20, **cut to 17** | 6 |
 | J4 to part 4 | M3×10 flat head | 4 |
 | J4's output to part 5 | M3×12 | 6 |
-| J7 to part 5 | M3×14 | 4 |
+| J7 to part 5 | M3×16 | 4 |
 | shells | M3×8, one M3×16 with washer at J7 | 8 + 1 |
 
-The cut lengths keep the screws 1.5 mm off the bottom of the motors' threads. Measure one motor before cutting.
+**Screw depths, checked against RobStride's 3D files (2026-12-23).** The rule: hole depth minus 1.5 mm at an output, minus 1.0 at a front or back.
+- **RS02's M4 output holes are 6 mm deep** in the 3D file; the manual (p. 7) says at least 7. The cut lengths reach 4.4 to 4.5 mm in and are right for 6. Measure one motor before cutting.
+- **J7's thread only starts 1.9 mm behind its back face:** an M3×14 would hold on 3 mm of thread, the M3×16 holds on 5.
+- **J4's screws are 0.6 mm too long for the rule** at both ends (3.65 of 4 mm at the back, 4.05 of 5 at the output). When parts 4 and 5 are redrawn, the metal under the heads goes from 6.35 to 7.0 mm; the screws stay as listed.
 
 ## Checked (2026-12-23)
 Every file was exported and compared with its drawing, metal parts twice with different checks. That only shows whether file and drawing match.

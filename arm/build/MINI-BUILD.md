@@ -61,12 +61,12 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
 |---|---|---:|
 | J1 | see [MINI-PARTS.md](MINI-PARTS.md#screws-for-one-arm) | |
 | J2 fronts to part 3 | M3×10 flat head | 18 |
-| J2 outputs to turret, through spacers | M4×16 SHCS, cut to 15 | 12 |
+| J2 outputs to turret, through spacers | M4×16 SHCS, cut to 14 | 12 |
 | J3 front to part 3 | M3×10 flat head | 6 |
 | J3 output to part 4, through a spacer | **open,** M4×14 is deeper than the rule below | 6 |
 | J4 back to part 4 | **open,** M3×10 flat head is deeper than the rule below: the thread is only 4 mm deep | 4 |
 | J4 output to part 5, through a spacer | **open,** M3×12 is deeper than the rule below | 6 |
-| J7 back to part 5 | M3×12 SHCS | 4 |
+| J7 back to part 5 | M3×16 SHCS, through 9 mm | 4 |
 | J7 output to tool flange | M4×10 flat head | 6 |
 | Tool to flange | M5×10 SHCS, on a **38 mm** circle (was 34, which cut into the M4 heads). No tool uses it yet: the chuk's arm half bolts straight to the EL05 | 4 |
 | Shells to tapped holes in parts 3, 4 and 5 | M3×8 | 8 |
@@ -75,15 +75,15 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
 
 | screw | reaches in | hole | at most | |
 |---|---:|---:|---:|---|
-| J2 output, M4×10 | 5.2 mm | 7 | 5.5 | fine |
-| **J3 output, M4×14** | **6.05** | 7 | 5.5 | too deep |
+| **J2 output, M4×10** | **5.2 mm** | 6 | 4.5 | too deep |
+| **J3 output, M4×14** | **6.05** | 6 | 4.5 | **no,** hits the bottom |
 | **J4 output, M3×12** | **4.05** | 5 | 3.5 | too deep |
 | **J4 back, M3×10** | **3.65** | 4 | 3.0 | too deep |
-| J7 back, M3×12 | 5.65 | 8 | 7.0 | fine |
+| **J7 back, M3×12** | **5.65** | 8 | 7.0 | too short: the thread starts 1.9 mm in, so it holds on 3.75 |
 | **J7 output, M4×10** | **2.8** | 3 | | **no** (audit): only 0.2 mm left |
 | J2 and J3 fronts, M3×10 | 6.8 | 8 | 7.0 | fine |
 
-None of them would touch the bottom by the drawings, but the reserve is too small for an unmeasured motor. **No screw is bought from this table:** parts 3 to 5 get redrawn with other thicknesses, and the lengths are set then.
+The RS02's output holes are 6 mm deep in RobStride's 3D file, the manual says at least 7; the table uses 6 (corrected 2026-12-23). The other reserves are too small for an unmeasured motor. **No screw is bought from this table:** parts 3 to 5 get redrawn with other thicknesses, and the lengths are set then.
 
 ## 4. Order of assembly
 0. **Bench each motor alone** on a 48 V current-limited supply with an e-stop in line. Set CAN IDs and measure thread depth on every motor face.
