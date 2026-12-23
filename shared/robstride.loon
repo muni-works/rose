@@ -150,7 +150,7 @@
 [pub let RS06_COVER_L 16.0]
 [pub let RS06_FRONT_D 82.0]      [pub let RS06_FRONT_THREAD "M3"] [pub let RS06_FRONT_DEPTH 8.5]
 [pub let RS06_FRONT_PTS [ring-pts 8 41.0 22.5 45.0]]   ; 8x M3
-[pub let RS06_OUT_BCD 24.0]      [pub let RS06_OUT_THREAD "M4"]   [pub let RS06_OUT_DEPTH 6.0]
+[pub let RS06_OUT_BCD 24.0]      [pub let RS06_OUT_THREAD "M4"]   [pub let RS06_OUT_DEPTH 4.7]  ; manual: 6. In the STEP the turning disc is only 4.7 thick and threaded right through: a longer screw sticks out behind it
 [pub let RS06_OUT_PTS   [ring-pts 6 12.0 0.0 60.0]]    ; 6x M4
 [pub let RS06_PIN_PTS   [ring-pts 3 12.0 30.0 120.0]]  ; 3x 4.0 +0.05/0 HOLES for pins, 4 deep
 [pub let RS06_CONN_ANG #[0.0 180.0]]                   ; two connectors, face at r 33 (STEP). Type not read yet

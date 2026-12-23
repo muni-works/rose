@@ -2,47 +2,63 @@
 
 **Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../electronics/BEFORE_FIRST_SESSION.md).
 
-**Nothing on the mini body can be made today.** Most of what blocks it is our own redraw, and most of that can start now. State of 2026-12-22, main at `bf5fe61`, updated the same day for the pelvis.
+**Nothing on the mini body can be made today.** State of 2026-12-23.
 
-- **Every frame part has to be redrawn.** Apart from four holes in the neck flange, no metal part has a screw hole. The thigh frame is drawn as five separate pieces and the shin as three, with gaps between them.
-- **Covers can wait.** The robot can take its first steps without them, and they need the most vcad help.
-- **Everything made with vcad's cuts or joins stays do-not-make,** with or without a warning from vcad. It can export a wrong shape silently. Each file has to be compared with its drawing, and only that exact file counts.
+> **History on this page:** hart, audit, the panel board and the chest blowers no longer exist. The battery is a bought pack, the coordinator does the safety review.
+
+- **The frame parts of legs and chest are redrawn** as complete parts with motor mounts and screw holes: [`LEG.md`](loon/mini/LEG.md), [`CHEST.md`](loon/mini/CHEST.md), [`PELVIS.md`](loon/mini/PELVIS.md). What is open in each is listed there.
+- **All parts with prices:** [`PARTS-MINI.md`](PARTS-MINI.md), about $12,700. **Weight:** 26.4 kg, [`MASS.md`](mass/MASS.md).
+- **In simulation it walks,** slowly, and takes a moderate shove: [`WALK.md`](walk/WALK.md).
+- **Before any metal is cut:** measure one real motor of each type and the real battery, review the drawings, and measure each exported file against its drawing. Only that exact file counts.
+- **Covers can wait.** The first steps need none.
 
 ## Decisions that hold up work
 | Who | Decision | Holds up | Suggested |
 |---|---|---|---|
-| Cam | Motor that turns the leg at the hip | thigh frame, thigh covers | C, the RS06 |
-| Cam | Chest layout, 1 or 2 | torso frame, battery and board mounts, chest cover | 2 |
-| Cam | Shoulder motor, RS02 or RS03 | torso side rails, arms | RS03 if the arm needs it; lymb to advise |
-| Cam | Neck layout | neck flange, chest top | not needed for first steps |
+| done | Motor that turns the leg at the hip | | **RS06** (Cam) |
+| done | Chest shape: **Cam picked E** on 2026-12-22. The depth can still grow by up to 20 mm for the battery | torso frame, battery and board mounts, chest cover | settled. A to D are closed |
+| Cam | Shoulder motor | torso side rails, arms | **decided: RS02.** The chest has to carry its heat away with both arms loaded, otherwise arms down after about a minute |
+| Cam | Battery on a tray that is also the hatch in the chest's side? | two screw holes in the uprights | see [`chest_hatch.loon`](loon/mini/chest_hatch.loon) |
 | Coordinator | First steps without covers, head and arms, with weights in their place? | the order below | **decided: yes.** The weights go where the real parts sit. The computer rides on the torso or beside the robot |
-| Cam | Buy one RS06, one RS02 and one RS00 to measure first? | cutting any metal | yes: nobody has measured a real motor |
+| Cam | Buy one RS06, one RS02 and one RS05 to measure with a calliper first? Two RS00 are here | cutting any metal | yes: nobody has measured a real motor |
 
 ## Safety: walk only under an overhead support
 Until the robot is proven to get down safely when its head computer dies, **it walks only under an overhead support that can carry its whole weight.** What that support has to do: [`SUPPORT.md`](SUPPORT.md).
 - **If the head stops in mid-step, the robot falls.** nerv can then only hold or damp the joints; the stored squat needs both feet side by side. The support has to catch it.
 - **This stays so until a way to get down from mid-step is proven.** An idea to simulate later: a short fixed routine on nerv that puts the swinging foot down, brings the feet side by side and then sits, using only what nerv measures itself. Nothing of it exists yet.
-- **The lifting point isn't drawn.** It has to be on the torso frame, for the mini and the full body. It waits for the chest layout.
+- **The lifting points** (a bow over the head and the points it hangs on, at the neck plate) are being drawn.
 - **Never lift the robot by its head.** The neck is made to come apart.
+
+**Before it walks or sits without the support, all of this is needed.** None of it is done:
+1. A way to get down from mid-step when the head stops, proven.
+2. **A number for the load in a fall,** from a drop test or a measured impact. So far there are only simulated ones, up to 4.3 kN on the chest and 189 N.m on a shoulder: [`WALK.md`](walk/WALK.md).
+3. **A warning that still sounds with the battery or its lead gone and the head silent,** such as a buzzer with its own small supply. Nothing is planned for it today. Test: pull the battery's lead, and it must be heard. It needs an opening for the sound.
+4. A test with a dummy battery that no edge, screw or broken rail is pushed into it in a fall.
+5. **An answer for the battery switching itself off in mid-step.** The bought pack has its own protection, and it can do that without a warning. Then the robot falls, whatever the software does.
+6. A way to sit down with the arms forward or something in the hands. For now it sits only with the upper arms hanging or up to 30 degrees forward and nothing in the hands (coordinator). **Nor with somebody holding its hand:** in simulation it then mostly falls. A blocked arm has to go limp ([`sit/SIT.md`](sit/SIT.md)).
+7. An answer for a robot left standing: nerv's timer cuts the legs 60 to 69 s after the head goes silent, also when the robot can't sit because an arm is blocked.
+8. **A jammed leg joint has no way down.** In 108 simulated rises with a hip, knee or ankle jammed it fell in 96 when nerv did nothing, and in 102 when nerv noticed the joint and went back down. For now the support catches that.
+   - **A second kind, not simulated: a joint suddenly brakes and no command releases it.** A short inside its drive lets the turning motor feed itself, so it resists strongly when moved fast and little when moved slowly. Its drive goes silent on CAN in the same moment. Switching the power off doesn't help. It isn't locked, so by hand it still moves, slowly. The other joints should keep their supply, not tested. **For now the support catches that too.** Whether the mini's RobStride drives can fail this way isn't known. To simulate: hip, knee and ankle, sitting down, getting up and in mid-step, and an arm that's touching somebody. That needs the braking torque of the motor in question.
+9. **An answer for wrong angles from the head while walking.** For getting up and sitting down nerv uses its own stored path. For walking the angles have to come from the head, and 50 ms of wrong ones can tip it over.
+10. **A battery that is cut off for certain.** The pack's own cut-off isn't proven. For the first mini a person opens the separate battery cut-off outside the robot.
+11. **A waist that holds.** The waist motor's bearing has no rating, and it takes the whole load of falling arms: up to 81 N.m for one, 149 for two at once. By estimate it's good for 50 to 65. Deck, bracket and rear plate hold by calculation, the last two only in 7075: [`CHEST.md`](loon/mini/CHEST.md), [`PELVIS.md`](loon/mini/PELVIS.md).
+
+**With or without the support: after a fall the robot stays off until a person has checked it.** nerv is to notice the fall and hold it off. nerv's plan: tilted more than 60 degrees for 0.5 s, kept through a power cut, cleared only by a person. Not programmed. A fall that ends below 60 degrees, such as onto the knees, isn't noticed.
+
+## Before the first powered leg
+**Two joints have no metal stop, only a limit in software: hip yaw (45 degrees each way) and ankle roll (20 each way).** Past them the legs hit each other or the ankle's rods collide.
+- [ ] **Both limits are written into the motors and read back,** on both legs, before any leg motor is enabled. For the ankle, two motors move pitch and roll together, so the program also has to keep the pair inside the range in [`LEG.md`](loon/mini/LEG.md).
+- [ ] The torque limits below, too.
 
 ## The order that gets it walking soonest
 "Us" means the rose worker. Steps 1 to 3 can start now.
 
-| Step | Part | What is wrong | Waits for |
+| Step | Part | State | Still open |
 |---:|---|---|---|
-| 1 | **Pelvis frame** `pelvis-chassis` | redrawn as a flat 3/8" plate, see [`PELVIS.md`](loon/mini/PELVIS.md) | review, a measured motor, vcad |
-| 1 | **Waist motor bracket** `pelvis-yaw-cap` | redrawn, now milled; pads for the brake resistors still missing | the same, and nerv's resistor part |
-| 1 | **Hip arms** x2 `cnc-hip-arm` | redrawn; inside corner still to be rounded | the same; no usable STEP file yet |
-| 2 | **Shin frames** x2 | three loose pieces; stops 20 mm below the knee axis, so it can't reach the knee motor; no ankle motor holes | us |
-| 2 | **Ankle yokes** x2, **cranks** x4 | no bearings, pins or holes | us |
-| 2 | **Foot plates** x2 | no ankle pin holes, no sole | us |
-| 2 | **Ankle rods, collars, rod ends** | the rods look usable; the rod ends are bought, not made | the cranks and yokes |
-| 3 | **Thigh frames** x2, upper half | loose pieces, no motor holes | us |
-| 4 | **Thigh frames** x2, lower half | loose pieces, no mount for the hip-yaw motor | Cam: hip motor. Then us |
-| 5 | **Torso side rails** x2 | shoulder motor can't be bolted on; corners stick out of the chest | Cam: chest and shoulder motor. Then us |
-| 5 | **Torso lower deck** | no holes to the waist motor or the rails | Cam: chest. Then us |
-| 5 | **Battery tray, board and brake mounts** | not drawn | Cam: chest; outlines from hart and nerv. Then us |
-| 6 | Torso upper deck, neck flange | nothing bolts them together | Cam: neck. Then gryp and us |
+| 1 | Pelvis frame, waist motor bracket, hip arms x2 | drawn | review |
+| 2 | Shins, ankle crosses, cranks, rods, foot plates | drawn, rod ends and bushings chosen | review, cable clips |
+| 3 | Thighs, upper and lower half | drawn | review |
+| 4 | Chest: two uprights, deck, neck plate | drawn | charging socket, the waist motor's own bearing |
 
 **Before cutting any of these:** measure a real motor, get vcad's all-clear for the part, and check the finished drawing against the motor maker's.
 
@@ -56,6 +72,8 @@ Until the robot is proven to get down safely when its head computer dies, **it w
 | Upper thigh covers x2 | drawn solid | Cam: hip motor. Then us |
 | Waist, ankle and foot covers | drawn solid | us |
 
+**Open before it's a product, not needed for the first steps:** it has to stay put when a child leans on it while it sits. Today 18 to 35 N tips it. A latched parking stand is the best answer on paper: [`sit/SIT.md`](sit/SIT.md), "What it would take to stay put". Any visible change to the foot goes to Cam.
+
 The last motion check had the solid covers blocking the hips: hip pitch reached only -70 to 0 degrees and hip roll 5 degrees inward. It used an older leg length, so it must be rerun with hollow covers.
 
 ## Also needed to walk, owned by others
@@ -63,12 +81,12 @@ None of these can be ordered today.
 
 | What | State | Owner |
 |---|---|---|
-| nerv power board | do not order; power copper being redone | nerv |
-| Brake resistors and their cut-out | no part chosen; must fit 29 x 28 x 15 mm each | nerv |
-| Bus voltage in a fall that pushes every joint | being simulated; must stay under 58 V | multisim, nerv |
-| nogn, the brain board | do not order | nogn |
-| 216 Wh pack and its electronics | drawings in progress | hart |
-| Walking software for the real weight and motor limits | not covered here | coordinator |
+| nerv power board | in work, not to be ordered yet | nerv |
+| Battery | bought 48 V pack, 12 cells in series, 145 x 120 x 40 mm; not ordered | coordinator |
+| Computer | Orin NX on its carrier board, already there | coordinator |
+| Walking software for the real weight and motor limits | only a hand-made one for the simulation | coordinator |
+| **Torque limits in the motors:** 26 N.m at hip and knee, 8.5 at the waist, set and read back before enabling. Without them one leg can draw 50 A for a moment and trip its port | not written | coordinator |
+| **Folding when it falls:** knees give way, elbows bent, motors soft | simulated only, see [`WALK.md`](walk/WALK.md) | coordinator |
 
 Without head, arms and covers the robot is about 9 kg lighter. The walking software must be trained for the weight it really carries, so weights in their place keep the test honest.
 

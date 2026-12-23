@@ -79,8 +79,60 @@ rose's controller owns this for legs, waist and arms. **None of it is written ye
 2. If the current is still too high 1 s later, lower the torque limits to what holds the arm: J1 8.5, each J2 motor 4.5, J3 4, J4 4, J7 1, gripper 0.6 N.m. All motors stalled at these draw about 3.1 A, +-30 %.
 3. Then go to the low-torque pose: hanging, J2 at -20 degrees, the rest at 0. J2 outward first, then J1, then J3 and J4. **Meanwhile that side's hip rolls outward 15 degrees at most.** Not checked in the squat yet.
 4. If the arm doesn't move, hold and report. Don't push.
+5. **While sitting down it's the other way round: the blocked arm goes limp at once.** Holding or pressing tips the robot (`sit/SIT.md`, "An arm is blocked or held"). Limp means no stiffness and a little damping, not RobStride's stop command.
 
 **Don't rely on current alone:** 6.5 A could really be 4.6. Also treat a joint that stays off its target for 1 s as a jam. **Never use RobStride's stop command here: the arm falls.** Until the bench shows whether torque drops out while a limit changes, step 2 is a last resort.
+
+## When a motor can give less torque soon
+**On paper only, nothing programmed.** A drive that is hot, or runs from a low battery, gives less torque, and a loaded joint then sinks. Some drives will announce it over CAN: limit now, reason, time until it drops further.
+For RobStride motors rose's controller makes the same warning itself from their measured temperature. The threshold comes from the bench.
+
+**How long the robot needs, worst pose:**
+
+| | Time | From |
+|---|---:|---|
+| Arm from straight out to hanging | 2.8 s | simulated; in 1 s the robot tips if it sits at the same time |
+| Arm from straight up (140 degrees) to hanging | 1.5 s at the speed limit, 4.4 s at the calm speed | calculated |
+| Put an object down on something | about 5 s, with reaching for the place | guess |
+| Sit down from standing | 2.8 s, power for 3.5 s | simulated |
+| Arms down first, then sit | 6.3 s | sum of the two |
+| In mid-step: finish the step, feet side by side, then sit | about 6 s, 8 to 9 with the arms out | guess, no walking simulation exists |
+
+**So a warning of 5 s is needed for the arms and 9 s for the legs.** Where a drive can't give that much, the robot must not start such a load:
+
+1. **Holding without a time limit is the normal case.** Any pose or load held longer than a moment stays under the torque the motor can hold for ever. Peak torque is only for moving, catching a stumble, rising and sitting.
+2. **The legs always keep enough for one sit.** It needs up to 18 / 26 / 19.5 N.m per leg at hip, knee and ankle, and the knee holds about 11 N.m or more for the last 1.5 s (by hand). If the announced limit or time no longer
+   covers that, sit now, while it still works. A rise only starts if it covers the rise and a sit after it.
+3. **Never start a move that needs more than the limit now.**
+
+| Warning | Arms | Legs |
+|---|---|---|
+| Reason set, more time left than needed | no new load, move to the carrying pose: upper arm hanging, forearm level | walk slower, shorter steps, no stairs, no rise |
+| Time left is about what's needed | put the object down if there's a place, otherwise lower it slowly with the arm to hanging. Don't drop it | end the walk in order, feet side by side, arms down, sit |
+| Limit already below what the joint holds | lower with what is left, in the direction it sinks anyway. Don't fight it | both feet down: sit at once. In mid-step: put the foot down first; if that fails, only the support catches the robot |
+| Low battery, "possible at any time" | as the second row, at once | as the second row, at once |
+| Warning missing for 200 ms | counts as "time is up": second row | the same |
+
+- **One arm getting weak is an arm matter. One leg joint getting weak is a matter for the whole robot.**
+- **A sit that has begun is finished,** also if a new warning comes.
+- **Neck and waist:** neck to straight ahead, waist to the middle, before the sit starts.
+- **If the head is gone, nerv reacts, and it doesn't need the warning for that:** it already sits when the head falls silent. Proposed to nerv: it keeps the drives' last limits and refuses a rise that they don't cover.
+
+## After the pack's warning: what the robot may still draw
+Agreed with hart on 2026-12-22, by hand, whole robot: **900 W for 0.2 s, 630 W over 10 s.** Not below 10 C.
+
+Order: 1. nerv lowers the arms' torque limits to what holding them needs, 2. the arms come down while the robot stands (at most 10 s), 3. it sits.
+
+| Highest of 40 simulated starts, W | Legs | Arms (lymb) | Head and nerv, at most | Sum | Allowed |
+|---|---:|---:|---:|---:|---:|
+| Standing, arms coming down, average | 284 | 185 | 140 | 609 | 630 |
+| Sitting down, worst 0.2 s | 477 | 160 | 140 | 777 | 900 |
+| The same, both arms jam, limits lowered | 477 | 270 | 140 | 887 | 900 |
+| The same, limits **not** lowered | 477 | 540 | 140 | 1,157 | **900, not allowed** |
+
+The middle start needs 119 W for standing. Whether the arms still come down in time with lowered limits is open (lymb).
+
+**Nothing comes back from the motors in a normal sit.** After winding and gear loss it's at most 4 W in any 10 ms, and no leg or arm alone goes below zero. Falls, pushes and a blocked arm aren't covered by that.
 
 ## Heartbeat and timing
 nerv starts the stored squat when the control loop is silent for 50 ms with motors enabled. The head's emergency stop does the same. Someone has to enable the robot again afterwards.
@@ -106,10 +158,10 @@ nerv starts the stored squat when the control loop is silent for 50 ms with moto
   - **The walking policy runs on the processor, inside the loop,** not on the graphics part, so nothing has to take over when that part hangs. Proposed limit: 1 ms at worst on the real module. By hand, 80 inputs and layers of 512, 256 and 128 take about 0.4 ms. There's no policy for the mini yet. Anything with cameras only gives it a wish, such as speed and direction.
   - **The loop itself sends "squatting",** so a sit is still announced when the supervisor is dead.
 - **The squat only works with both feet side by side, and isn't ready to rely on.** In mid-step it topples, with or without the delay. See [`sit/SIT.md`](sit/SIT.md).
-- **Feet not side by side, or nerv's tilt sensor lost or not plausible: nerv doesn't sit.** It holds every joint stiffly and calls for help. Only the 60 s timer or the stop button switches the motors off.
+- **Feet not side by side, or nerv's tilt sensor lost or not plausible: nerv doesn't sit.** It only damps the joints and calls for help. Only the 60 s timer or the stop button switches the motors off.
 - **Then the robot drops into the overhead support,** so the support must hold a full drop, not only steady it. See [`BENCH.md`](BENCH.md), section 8.
 - **A press on the power button while the robot is running may stop it at once. The robot then drops.** The panel and the manual have to say the same.
-- **After a sit starts, power stays on for 4 s.**
+- **After a sit starts, the motors keep their power until it's finished,** also when the head has gone silent. nerv has no time limit of its own for it; the backup timer ends it at the earliest 60 s after the head goes silent.
 - **"Squatting" and "wants to get up or walk"** go to nerv in their own message, every 100 ms. Proposed by nerv, not programmed; the identifier is provisional.
   - `0x012`, 8 bytes. Byte 0: bit 0 squatting, bit 1 wants to get up or walk. Bytes 1 to 4 zero. Bytes 5, 6, 7: format version, sequence, checksum.
   - **Set "squatting" 0.2 s before the legs start to bend, and clear it only when the robot stands again.** Then 100 ms is fast enough.
@@ -129,5 +181,5 @@ Open: the low-torque pose for legs and waist.
 - **Carrying pose for the arms, with RS02 shoulders:** upper arm hanging, forearm level and straight forward, not inward. J1 then holds about 2.8 N.m instead of 6.3 and stays much cooler (lymb, calculated). Whether the robot can squat from this pose hasn't been simulated.
 - **Never get up on one leg.** It needs about 41 N.m at the knee, and the motor's peak is 36 (calculated, [`power/POWER.md`](power/POWER.md)).
 - **Arm poses to avoid while walking and before a planned sit:** hand low (J1 below 45 degrees) with the elbow bent 30 degrees or more toward the middle of the body. A rising thigh can catch it. Details: [`../arm/build/MINI-POWER.md`](../arm/build/MINI-POWER.md).
-- **No motor of the whole robot is enabled until a stop button on a cable exists,** for the person standing 1.5 m away. kore and nerv design it.
-- **Nobody within 1.5 m of the robot's feet, in any direction, while its motors are enabled.** The person with the stop button stands outside it too.
+- **No motor of the whole robot is enabled until a stop button on a cable exists,** for the person standing 1.5 m away, or 2.5 m with something in a hand. kore and nerv design it.
+- **Nobody within 1.5 m of the robot's feet, in any direction, while its motors are enabled.** The person with the stop button stands outside it too. **With anything in a hand, at any arm height: nobody within 2.5 m of that shoulder.** Without power the hand may let go. In tests the load is also tied to the arm with a short cord, and it's soft or unbreakable. Where both distances apply, the larger one counts. Ends only when the brake test has passed for the motor really used at J2 and it's known whether the gripper holds without power (`arm/build/MINI-POWER.md`).

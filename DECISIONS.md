@@ -190,7 +190,7 @@ Simulated only. Details in `body/sit/SIT.md`, newest state in [#192](https://git
 | 2026-12-22 | **A stiff, hinged bow over the head instead of a spreader bar.** Direction only, not drawn | rose | a bar 0.45 m wide leaves about 6 mm to the head, the bow 57 on paper. A wider bar pulls the eyes too far sideways |
 | 2026-12-22 | **No walk before the drop test is passed:** motors off from three held poses, with a dummy head. Knees stay 40 mm above the floor, head 30 mm from line, bow and frame, and nothing is much worse than the figures written down before | rose, on audit's request | only simulated so far, steps in `body/SUPPORT.md` in [#192](https://github.com/muni-works/rose/pull/192) |
 | 2026-12-22 | **A passed drop test isn't enough for walking.** It also needs simulated falls from real walking, or a written procedure of its own with limits | audit, pointed out by rose | falls from mid-step are simulated, walking isn't |
-| 2026-12-22 | **A person checks the floor before each session,** box 7 in [`PRE_SESSION.md`](PRE_SESSION.md) | rose, nerv, kore | the robot can't measure it well enough |
+| 2026-12-22 | **A person checks the floor before each session,** box 6 in [`PRE_SESSION.md`](PRE_SESSION.md) | rose, nerv, kore | the robot can't measure it well enough |
 | 2026-12-22 | **No more sit simulations until joint friction is measured.** Then they run again with that figure | Coordinator | every result so far rests on a guessed friction |
 
 ## Body: mountings and places in the mini

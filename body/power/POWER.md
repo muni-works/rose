@@ -9,7 +9,23 @@ Current per limb, pack current and braking energy, for sizing nerv, the pack lea
 
 Treat all of it as +/-30 %. Assumed weight and height: mini 24.5 kg / 1.06 m, full 45 kg / 1.7 m.
 
-**The full body's numbers are too low.** Its parts add up to 60 kg, not 45, and its tables are not redone yet; [`../mass/MASS.md`](../mass/MASS.md) shows how much the main ones change. The mini tables use its design weight, 24.5 kg. Its parts now add up to 22.3 kg, which leaves room for changes.
+**The full body's numbers are too low.** Its parts add up to 60 kg, not 45, and its tables are not redone yet; [`../mass/MASS.md`](../mass/MASS.md) shows how much the main ones change. The mini tables use 24.5 kg; its parts now add up to 26.4. **Where the walking simulation has a figure, that one counts:** [`../walk/WALK.md`](../walk/WALK.md).
+
+## A long walk sits at the limit of the mini's leg motors
+**Read this before planning any walking time.** Taken from 14 recordings of a real K1 (5 to 40 s each, walking slowly) and scaled to the mini, 24.5 kg and 1.06 m. **+-30 %, a guess. Our own robot walks in simulation since 23 December, with 8.8 N.m at the knee: [`../walk/WALK.md`](../walk/WALK.md).** Script `walk-rms.mjs`.
+
+| Worse leg, N.m rms while walking | 11 recordings, 0 to 0.2 m/s | 3 earlier ones | Highest | Maker: stalled for good | Maker: turning, rated |
+|---|---:|---:|---:|---:|---:|
+| **Hip roll, RS06** | **10.5 to 12.3** | 7.4 to 9.8 | **12.3** | 8 | 11 |
+| **Knee, RS06** | **10 to 11** | 5 to 6 | **11.1** | 8 | 11 |
+| Hip pitch, RS06 | 5 | 2.4 to 4.2 | 5.3 | 8 | 11 |
+| Hip yaw, RS02 | 6.5 to 7.4 | 2.2 to 3 | 7.4 | 6 | not looked up |
+| One ankle motor, RS00 | 4 to 5 | 3.4 to 3.9 | 5.2 | 3.6, scaled | 5, scaled |
+
+- **Hip roll may be the worse case than the knee.** It carries the robot sideways on every step.
+- **The way of walking decides more than the motor:** 5 to 6 or 10 to 11 N.m at the knee, on the same kind of robot.
+- A knee that turns back and forth is neither stalled nor turning steadily, so its real limit lies between the two columns.
+- **Decided (coordinator):** walking is limited by motor temperature, so that one sit is always left. No part changes before a warm RS06 has been measured, see [`../BENCH.md`](../BENCH.md). A walk with straighter knees and less load on the hips is tried in parallel.
 
 ## One nerv design does not cover both bodies
 The current nerv is for the **mini**. The full body needs its own power layout, not designed yet. Its inputs:

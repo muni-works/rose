@@ -1,5 +1,7 @@
 # Heat in the mini's chest
 
+**Decided on 23 December: no blower in the first mini,** its space stays free. nerv limits the chest to 50 C with its own sensor, and the robot rests when it gets there. What follows is the older calculation.
+
 **A closed chest gets too hot. It needs a fan and vents, and the pack must not be used in a closed chest at all.** Nothing here is measured; the sums are rough, +-50 %. Fan, slots and air guide aren't drawn yet.
 
 **Operating limit for the first mini (coordinator, 2026-12-22): a room of up to 30 C.** Between 30 and 35 C only standing, sitting and short walks. How long, and how long the arms stay out, follows the measured motor temperatures. The sums below use 35 C, to have a margin; they don't promise it. The lowest limit of any part counts for the whole robot, the head included.
@@ -10,7 +12,7 @@
 | Pack at 10 A, slow walking | 16 | 157 mohm pack resistance |
 | nerv board at 10 A | 5 | nerv, calculated (21 W at 30 A and hot) |
 | Neck motor, head moving a lot | 4 | gryp |
-| Brake board | 3 | **guess** |
+| Brake board | 3 | **guess.** Retired on 23 December (Cam). Still in the sums below; nerv now counts with 6 instead of 5 W, so walking comes to about 29 instead of 31 |
 | **Walking, arms hanging** | **28** | |
 | The motors' own electronics: neck, both J1, waist, 0.86 W each | **+3.4** | up to 18 mA at 48 V by the manual (EL05, RS00, RS02), through gryp; planning figure until measured. For the RS06 the same figure is a **guess** |
 | **Together** | **31** | |
@@ -23,7 +25,7 @@
 | Arms straight out, empty | 32 | 7 |
 | Arms straight out, 0.35 kg each | 57 | 13 |
 
-Calculated by lymb. Cam hasn't chosen the shoulder motor.
+Calculated by lymb. Cam has chosen the RS02. Condition: the chest carries its heat away with both arms loaded, or the arms go down in time.
 
 ## What it reaches in a 35 C room, after a long time
 **Closed chest, or fan dead: about 82 C air just walking.** A closed chest sheds only about 0.6 W per degree, the low end of `../../battery/DESIGN.md`'s figure for a sealed box. The robot has to notice a dead fan and sit down or be carried off, not carry on.

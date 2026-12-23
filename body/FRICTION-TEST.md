@@ -1,5 +1,7 @@
 # How hard is an unpowered RS00 to turn?
 
+> **Not planned any more (Cam, 2026-12-23): no bench tests of bought motors.** Kept as history, not a task.
+
 **The first test on real hardware. No power supply, one afternoon.** The only electricity is two AA cells, in the last step. For the two RS00 already here. Everything you need is on this page.
 
 **It only answers for the ankle.** The RS00 sits there, two per joint. Hips and knees have other motors, so this says nothing about them.
