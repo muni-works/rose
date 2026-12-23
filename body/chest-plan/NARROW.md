@@ -361,9 +361,24 @@ Box check, nominal. **The first three rows of the table are accepted and in `pla
 | Capacitors | 10 mm | enough |
 | Capacitor and resistor wires over the shield | 3 mm | underside at z 234 instead of 232.5, and tied to a stand on the shield's edge so that they rise and fall with it. 4.5 mm = 3 + 1 swelling + 0.5 for the tie, measured too. audit: yes. **The stand (hart):** steel, on the shield's steel next to one of its fixings, ties of steel or glass cord. 20 N at the wires, no lasting bend. The shield hangs on the frame, not on the pack, fixed on one side and in slots with at least 1 mm of travel on the other, because it grows about 0.8 mm at 500 C. On the slotted side the stand slides along the wires, so they get 1 mm of slack there (hart is asked). Capacitor wires: at least 8.6 mm to the shoulder motors |
 
-**Resistor wires:** each gets its own glass fibre sleeve (hart), about 5 mm outside. Four side by side at x 16 to 32 then hit the shoulder motor at z 234. **In pairs they fit, brake said yes: x 21 to 31 and x -32 to -22,** 2.6 mm to the motor in front and 3.2 at the back, 2 to the capacitors' wires, with a rib between them on the same stand. A+/A- in one pair, B+/B- in the other. The two wires of a pair stay together all the way.
+**Resistor wires:** each gets its own glass fibre sleeve (hart), about 5 mm outside. It doesn't count as the second insulating layer (audit). Four side by side at x 16 to 32 then hit the shoulder motor at z 234. **In pairs they fit, brake said yes: x 21 to 31 and x -32 to -22,** 2.6 mm to the motor in front and 3.2 at the back, 2 to the capacitors' wires, with a rib between them on the same stand. A+/A- in one pair, B+/B- in the other. The two wires of a pair stay together all the way.
 
-**Vents:** nothing extra at pack and shoulder motor (hart), as long as no hole, seam, plug or cable of the pack is within 20 mm of the gap at x 0 and no motor plug or cable within 30. The pack's plug ends 21 mm below the capacitors. lymb's motor plug points back, about 40 mm away by hand. **Not checked:** whether the RS02's housing is closed there. Until then a small mineral sheet under the motor is planned (hart). **brake wants a splash sheet between gap and board as well.** Room, x -18 to 18, 1 mm thick: left at y 45 to 46, z 224 to 234, right at y -58 to -57, z 224 to 232. 5.6 mm to the capacitors, 3 to the motor, 3.5 to the shield. Both cover the straight line from the gap to the board's edge. The brake board isn't above the gap: its edge is at y 40, the capacitors start at y 51.6 and -63.6.
+**Vents:** nothing extra at pack and shoulder motor (hart), as long as no hole, seam, plug or cable of the pack is within 20 mm of the gap at x 0 and no motor plug or cable within 30. The pack's plug ends 21 mm below the capacitors. lymb's motor plug points back, about 40 mm away by hand. **Not checked:** whether the RS02's housing is closed there. Until then a small mineral sheet under the motor is planned (hart). **hart and brake want a splash sheet at both gaps, L-shaped, rigid mica:** a stand between gap and board, a foot under the gap with a lip at its outer edge, open at the top. Box check, x -20 to 19, 1 mm thick:
+
+| | Left | Right |
+|---|---|---|
+| Stand | y 46 to 47, z 203.5 to 234 | y -58.5 to -57.5, z 203.5 to 232 |
+| Foot, z 203.5 to 204.5 | y 46 to 70.5 | y -82.5 to -57.5 |
+| To the capacitors' bodies (wanted: 5 to the vents) | 4.6 beside, 2.5 below | 5.1 beside, 2.5 below |
+| To the shield (wanted 3) | 4.5 | 4.0 |
+| **To the pack's case (wanted 10)** | **4.5** | **4.0** |
+| To the shoulder motor | 2.7 | 2.8 |
+
+- **10 mm to the pack's case can't be had:** there are only 10.1 mm between case and capacitors. hart decides whether 4 are enough for mica.
+- The vents sit in the middle of the end faces, so the foot is about 11 mm below their centre.
+- **It only fits if two things move:** both side rails get a notch, 4.5 mm deep and 48 long, at x -24 to 24 (not calculated), and the upper blower ends at z 200 instead of 204 (kore is asked).
+- What holds it isn't drawn.
+ The brake board isn't above the gap: its edge is at y 40, the capacitors start at y 51.6 and -63.6.
 
 **Lower gas opening's field:** has to open at 0.01 bar, at the latest at 0.02 (hart). That's 1.3 to 2.6 N in the middle of 13 cm2, more if the field is bigger (0.13 to 0.26 N per cm2). 10 g or less, swings fully clear and stays open, on its tether, never off from walking or a knock. Check: ten times cold, ten times at 55 C.
 
