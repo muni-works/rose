@@ -421,14 +421,21 @@ Every limit made for the old cells, from the library on main. **All new values a
               | power gone | spring and gear friction hold the head, no brake | gryp |
               | gaps | round shoulder, 2 ±1 mm, within 40 mm of the axis; nothing that catches a finger within 45 mm of the turning axis (audit) | skul |
 
-              - **PAUSED (Coordinator, 2026-12-22, until Cam is back). Open, with hart's recommendation:**
-                1. *nogn's board, about 10 mm in the way at the back of the new head.* skul and nogn solve it. Move or reshape the board first; shoulder and gap stay as they are.
-                2. *Nod 44 to 45 N, turning 40 to 41 N at 45 mm, clutch blocked and program hung.* Measure the capacitors first, for the nod on an RS05. No design change before that.
+              - **Open points (work goes on since 2026-12-23), with hart's recommendation:**
+                1. *nogn's board in the new head.* The board moves or changes shape, shoulder and gap stay (Coordinator, 2026-12-23). Cam has seen the new neck top and likes it.
+                2. *Nod 44 to 45 N, turning 40 to 41 N at 45 mm, clutch blocked and program hung.* **No longer "measure first" (audit, 2026-12-23): the RS05's capacitors won't be measured soon, so the design has to hold 40 N with a cautious guess.** In this order: (a) a clutch with two sliding faces one after the other, gryp; (b) 16 instead of 20 V, nogn; (c) the finger's real distance from the axis, skul.
+                   - *hart on 16 V:* a base converter with ±2 % can hold it over RobStride's 15 V in normal use and at the start. When a hardware limit acts it falls below, that's fine as protection. The clamp then goes to 18 V, and the energy counts at the clamp's voltage.
+                   - *hart on two faces, what blocks both at once:* one spring or nut for both, a splinter or a long screw across the middle plate, glue, rust or dust on both, side load. So each face gets its own spring against a fixed stop, and each is tested by itself: in an ordinary slip test only the weaker one moves.
                 3. *Kind of angle sensor for turning.* nogn's row 140 decides.
                 4. *Latch tab at 38.5 to 41.5 mm from the turning axis.* gryp confirms that nothing turns past it closely enough to catch a finger.
                 5. *Finger test, only 3° to spare.* Redo it with the opening 1 mm off to one side and with the soft cover, once the shape stands.
-                6. *Gas slot in the new shell, only for a head with a cell.* skul redoes the sum; at least 6.4 cm² free.
-                7. *nogn's drawing of the nod sensor.* Waits; audit then checks pins and limits.
+                6. *Air and gas in the new shell (skul, 2026-12-23, by hand).*
+                   - **First head, no cell:** air in through the gap round the shoulder, under the chin and behind the neck, out under the back step. At 36 W good for a room of about 28 °C clean, 27 with a dirty filter, 12 in the harsh sum; 30 was the goal. At 25 W 35, 34 and 22.
+                   - **Head with a cell:** no inlet behind the neck and none in the back part of the gap, because both lie under the gas slot; the ears are no outlet. Air out only through a 4 mm seam near x 17. 21 °C at 36 W before the wider board was counted, so less now.
+                   - Slot 9 mm high, room for 10, ends at x −23: 7.1 cm² of the 6.4 planned.
+                   - **This head isn't ready for a cell.** The wall, a place for hart's board and the air need their own round of work. Nobody calls board or shell ready for a cell.
+                7. *nogn's drawing of the nod sensor.* audit then checks pins and limits.
+                8. skul leads the desk base, inside and out (audit, 2026-12-23).
               - **The gap round the nod axis (skul, 2026-12-22, from the new shell's formula, nothing measured, the shape can still change and Cam hasn't seen it):** the neck's top is a round shoulder, 41 mm in radius, 31 mm to each side, the head's opening 2 mm bigger. **2.0 to 2.1 mm at every angle from 21° back to 22° down,** without tolerances; the ±1 mm has to be shown on real parts.
                 - Finger test, fingers of 8 to 20 mm, all the way round: smallest opening angle 68°, audit asks for 65. It passes on paper with a flat floor, with 3° to spare.
                 - **Not solved: nogn's board is in the way by about 10 mm inside, at the back.** So not ready for audit's look at the whole.
