@@ -8,6 +8,7 @@ The picture is cut from the exported meshes (`flat_lock_picture.mjs`).
 ## Drawn in 3D and checked for clashes
 `flat_lock.mjs`, 41 cases on a 0.2 mm grid: standing still on robot and desk, latch pressed, leaning up to 15.3 degrees in five directions, head looking to both sides up to its stops, turn motor 0.8 mm longer and shorter, turning out, lifting off, and whether latch and bolt really block. **No clashes, with one exception that's allowed:** if everything leans toward the latch in a hard fall, the latch's step presses on the bolt. The bolt bends and gets swapped afterwards.
 - **It only shows overlaps, not how much air is left.** Anything smaller than the grid can be missed.
+- **The latch is straight back now,** in line with the desk's USB-C (Cam), on the robot too, because it's the same head. Lugs, contacts, switches, bolt and coil turned along by 45 degrees, nothing changed between them. `lock_layout.mjs` still counts in the old angles, only the distances matter there. The older sketches show it at the back right. rose checks notch and screws.
 - **Changed from the sketch:** the latch's tab is 11.2 mm wide instead of 12, its tongue starts at r 20 instead of 19 so that it clears switch A while turning, and the post of switch B stands at r 11.6.
 - **Not drawn:** threads, wires, coil winding, the springs' pockets, two springs under the latch, the edge against pulling off, the joint between motor and neck, the turning sensor, the turning stops' rubber.
 - **Turning stops,** at 95 degrees to each side (rose needs 90): a block hanging in the neck at the back, two noses on the hub. They have to take what the hands give when the head goes on, planned for about 20 Nm. By hand that's about 690 N on a nose, 216 MPa at its root, so plenty in 17-4PH. How the 1 mm sleeve carries it isn't calculated. They sit on the head's side of the clutch, so clutch and gears don't feel that.
@@ -82,7 +83,7 @@ The picture is cut from the exported meshes (`flat_lock_picture.mjs`).
 |---|---|
 | Ring | r 30.7 to 35.7, 8 mm high |
 | Edge that stands on the plate | out to r 52, **4 mm thick,** factor about 3.2. 3 mm would only have 1.8 |
-| Gap for the latch | 16 mm wide, back right at 45 degrees |
+| Gap for the latch | 16 mm wide, straight back |
 | Screws | **12 x M5, class 8.8 or better, at r 47** (rose), heads at most 3 mm high, at most 2 mm out at the plate's underside. The first ones 17.5 degrees to each side of the gap's middle, then every 29.5 |
 | Load on the worst screw | about 4,000 N, because the edge levers on it. Factor about 2 for the screw, 3 for 8 mm of thread in 6061 |
 | rose's plate | holds it on paper, factor about 2.5 in 6061. Stress peaks at holes and the arms pulling at the same time aren't in it |
@@ -109,9 +110,10 @@ audit says yes for the first robot on the bench, and looks at it again before it
 If 5 Nm turn out too low after wear, a deeper notch or thicker lugs come first (audit). If 2 can't be done at all, the bolt has to hold the lock itself, and that's a question for Cam.
 
 ## Contact board in the desk disc
-- **On the desk the board has a tongue,** 20 mm wide, that runs under the lock's ring to nogn's board, 22 degrees to the left of straight back (skul). Drawn, no overlaps with the lock on the desk. The ring is 0.4 mm thinner there, so metal and tracks don't touch.
+- **On the desk the board has a tongue,** 20 mm wide, that runs under the lock's ring to nogn's board in front (skul). Drawn, no overlaps with the lock on the desk. The ring is 0.4 mm thinner there, so metal and tracks don't touch.
 - **Its pocket in the disc starts 17 mm below the surface, not 14.** Above it the disc carries the lock's shoulder. With 5.5 mm of steel left about 110 MPa at 2,000 N, with 2.5 about 530, by hand.
 - **The contacts push the board down,** so it needs support: a plate that doesn't conduct, 0.6 mm, between board and steel floor. It also keeps 48 V away from the steel.
+- **Port 5's contacts and wires have to take 4.6 A for good** with one contact of a pair missing (nerv), perhaps less with another shunt. Neither pins nor wires are chosen, so not shown above 3 A. Tested after the 500 swaps.
 - **Not drawn:** how the lock's lower half is held in the desk disc. Its shoulder only rests there, so it needs something from below against being pulled out and turned.
 
 ## Side by side: contacts, springs, latch
@@ -155,7 +157,7 @@ Drawing `nod_joint.loon`, check `nod_joint.mjs`, springs `nod_springs.mjs`, pict
 - **skul's shoulder** ends 2 mm below the axis, no lower (skul). The rear bar has 1 mm of air to it at the hard stop.
 - **Tight:** 1.8 mm from the rear bar to the coil on nogn's board. Coil, fan and second board are skul's boxes, not measured. The arms are drawn for skul's softer chin, about 1 mm of air to the head's wall below the axis.
 - **Head against shoulder:** about 0.3 mm in each direction from my parts, 0.45 diagonally, by hand. The shells' shape comes on top, skul wants to stay under 1 mm in all. Plan: 0.5 mm of room in the arms' screw holes, head set with a gauge in the gap at 20 down, level and 19 back. Then two dowel pins on each side go through arm and head frame, drilled in place, so it can't slip after a knock.
-- **Where the head gets fixed (skul: solid block from 15 mm above the axis up):** each arm widens to 57 mm there. M4 at 24 in front, 38 above the axis and at 24 behind, 20 above. Dowel pins of 4 mm at 24 in front, 20 above and at 24 behind, 38 above. Screw heads inside, drawn and clear, the holes aren't drawn. At 80 Nm on one side about 1,500 N on each pin, too much for a printed block, so it needs aluminium or an insert. Moved by 0.5 the arms still have about 0.6 mm of air toward the front.
+- **Where the head gets fixed (skul: solid block from 15 mm above the axis up):** each arm widens to 54 mm there, 28.5 in front of the axis and 25.5 behind. M4 at 24 in front, 38 above the axis and at 21.5 behind, 20 above. Dowel pins of 4 mm at 24 in front, 20 above and at 21.5 behind, 38 above. Screwed from outside with the shell off, flat inside. The holes aren't drawn. At 80 Nm on one side about 1,600 N on each pin, so the block is aluminium (skul). Moved by 0.5 the arms still have about 0.6 mm of air toward the front.
 - **My parts that nod along** weigh about 97 g by volume (arms in aluminium), without screws.
 - **By hand at 80 Nm:** 1,633 N on each lug, 294 MPa at its free end, twice that if one side takes it all. Axle about 48 MPa. The bearing's static rating for about 1.6 kN isn't checked.
 - **Stops with rubber:** 2 mm thick, half of it in a pocket. It touches about 2.3 degrees before the steel, so from about 17.7 down and 16.7 back. Wear part.

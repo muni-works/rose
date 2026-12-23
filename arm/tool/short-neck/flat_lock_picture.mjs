@@ -10,8 +10,8 @@ if (!VCAD || !SHARP) throw Error('set VCAD and SHARP')
 const src = readFileSync(join(here, 'flat_lock.loon'), 'utf8').split('[root ')[0]
 const inner = { cables: '#9fd8b4', neck: '#c9ced6', driver: '#c33', linings: '#ee7a11', 'press-ring': '#8a4aa8', hub: '#3f74b8', motor: '#5a5d63', plug: '#3a9a62', bearing: '#8fa3b8', 'slide-ring': '#8a4aa8', 'head-board': '#3a9a62', 'switch-a': '#222', 'switch-b': '#222', 'torso-half': '#d9a72e', 'torso-board': '#2d7a4b', springs: '#111', latch: '#ee7a11' }
 const robot = { plate: '#9a9ea6', 'lip-ring': '#7d8894', screws: '#444', skin: '#e4e1da', crush: '#c33', bolt: '#c33', coil: '#855' }, desk = { 'desk-disc': '#e4e1da', bolt: '#c33', coil: '#855' }
-// direction of the cut seen from the side: 0 left to right, 315 through the latch
-const views = [['On the robot, side to side', robot, 0, 0], ['On the desk, back (left) to front (right)', desk, 1, 90], ['On the robot, through the latch (right)', robot, 0, 315], ['On the desk, through the latch (right)', desk, 1, 315]]
+// direction of the cut seen from the side: 0 left to right, 90 back to front, through the latch
+const views = [['On the robot, side to side', robot, 0, 0], ['On the desk, side to side', desk, 1, 0], ['On the robot, back with latch (left) to front', robot, 0, 90], ['On the desk, back with latch (left) to front', desk, 1, 90]]
 const run = (c, a) => new Promise((res, rej) => execFile(c, a, { maxBuffer: 1e8 }, (e, o, err) => e ? rej(Error((err || e.message).slice(-600))) : res(o)))
 const jobs = new Map(); for (const [, out, d] of views) for (const p of [...Object.keys(out), ...Object.keys(inner)]) jobs.set(p + d, [p, d])
 const mesh = {}, todo = [...jobs]

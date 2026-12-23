@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-const way = { side: 0, front: 1, back: -1, latch: -0.5, far: 1.5 }        // far: away from the latch
+const way = { side: 0, front: 1, latch: -1, 'back-right': -0.5, 'front-left': 1.5 }        // the latch is straight back
 const open = { PRESS: 2.1, BOLT: 0, SNAP: 0 }
 const cases = { upright: [{}], desk: [{ DESK: 1 }], pressed: [{ PRESS: 2.1, BOLT: 0 }], 'desk-pressed': [{ DESK: 1, PRESS: 2.1, BOLT: 0 }] }
 for (const w in way) for (const a of [4, 8, 15.3]) cases[`${w}-${a}`] = [{ LEAN: a, FRONT: way[w] }]

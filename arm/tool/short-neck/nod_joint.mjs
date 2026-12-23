@@ -14,7 +14,7 @@ const { VCAD, CLASH } = process.env, step = process.argv[2] || '0.2', pick = pro
 if (!VCAD || !CLASH) throw Error('set VCAD and CLASH')
 if (pick !== 'all' && !cases[pick]) throw Error('no such case')
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'nod_joint.loon'), 'utf8').split('[root ')[0]
-const parts = ['holder', 'shoulder', 'lid', 'motor', 'output-pins', 'magnet', 'lugs', 'seat', 'bearing-right', 'bearing-left', 'springs', 'pins', 'bars', 'fan', 'coil', 'front-board', 'head-wall', 'sensor', 'clutch-disc', 'linings', 'press-ring', 'stops', 'screw-heads', 'rubber', 'arm-right', 'arm-left']
+const parts = ['holder', 'shoulder', 'lid', 'motor', 'output-pins', 'magnet', 'lugs', 'seat', 'bearing-right', 'bearing-left', 'springs', 'pins', 'bars', 'fan', 'coil', 'front-board', 'head-wall', 'sensor', 'clutch-disc', 'linings', 'press-ring', 'main-parts', 'stops', 'rubber', 'arm-right', 'arm-left']
 // one piece or fixed to each other: these may overlap
 const joined = ['holder lid', 'holder shoulder', 'lugs shoulder', 'lid shoulder', 'holder lugs', 'motor output_pins', 'arm_right stops', 'arm_left stops', 'arm_right bars', 'arm_left bars', 'holder pins', 'holder seat', 'lugs seat']
 const run = (c, a, ok = []) => new Promise((res, rej) => execFile(c, a, { maxBuffer: 1e8 }, (e, o, err) => e && !ok.includes(e.code) ? rej(Error((err || e.message).slice(-900))) : res(o)))
