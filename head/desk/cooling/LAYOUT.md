@@ -1664,3 +1664,10 @@ hart's board between the cameras and its small sensor board are out of the head.
 - **Weight that nods:** 940 g expected.
 
 **nogn with the new outline (23 December, by area, not decided):** 76 x 61.5 plus the tab, corner cut kept: 59 % full with every cut, 65 without those audit has to allow. The 48 V input is in the 36 W; the 5 V converter for every module adds 1 to 1.5 W: **about 37 W realistic, 48 at worst.** Warmest room at 37.5 W, same sum: clean 26.6 dirty 25.6 harsh 10.9 C. Goal 30. **Space between the cameras is not for nogn:** it cannot be one board with the main board, a piece of its own there would be the front board again, which Cam deleted.
+
+**The main board's tab: yes from hart (23 December).** Nothing above z 129.5, parts and cables included, 6.4 cm2 of gas way stay free over it, measured on the real part.
+
+**Gentle neck without a board (hart, top of #272's `PLAN.md`; gryp decides; by hand, nothing measured).** The clutch alone limits the force, not the swing: without a speed limit up to about 190 N for a moment, with a stuck clutch and full motor about 180 standing and 350 for a moment. hart suggests a clutch set to 0.30 to 0.36 Nm, the motor's own limits, and a damper between head and neck. **So the rule stays: nobody within reach of a moving neck.**
+- **Damper:** about 0.4 Nm at 25 degrees a second, 0.16 at 10. hart's page says 0.9 at 25, probably per rad/s, asked.
+- **Room at the axle:** 4 to 5 outside gryp's arms at the axis, none below it. Idea given to gryp: a thin disc in thick silicone on each side, 32 across, about 4 thick, 0.2 gaps, about 500 Pa s. Room, sealing and temperature are open.
+- Turning is not calculated.
