@@ -10,8 +10,8 @@
 ;  - J1: a fall about J1 puts about 3.3 kN on J2's output bearing at 192 N.m, also without a published limit. Same check for play after any fall.
 ;  - J4 strap (part 4), 17-4PH H1025, 1000 MPa: limp fall from level with 0.35 kg in the gripper, block model on this drawing: worst corner 587 MPa at 1.5 mm blocks. One small step earlier: 617, 643 and 701 at 1.5, 1.0 and 0.8, the last one where the model glues the strap to J4's stiff motor edge. About 308 g.
 ;  - J7 (EL05): in the same fall about 36 N.m of tilt and 307 N on its output bearing, no published limit found. AFTER ANY FALL check J7 for play too.
-;  - Part 5 and the spacer have no block model yet.
-;  - Part 2, block model, limp fall from 60 deg (128 N.m), 7075-T651 with 400 MPa: about 1.6 on yield in the bearing cheek and at J1's neck, 1.9 in a fall about J1. Counts only once the final part has its own run.
+;  - Part 5, milled 7075, block model, worst pose of the level fall: 602, 603, 635 MPa at 2, 1.5, 1.2 mm blocks, still rising. Margin about 0.7 on 435. NOT ENOUGH. The spacer has no block model yet.
+;  - Part 2, block model, limp fall from 60 deg (128 N.m), 7075-T651 with 400 MPa: about 1.6 on yield in the bearing cheek and at J1's neck, 1.9 in a fall about J1. Level fall (177 N.m): only about 1.1, and 0.9 to 1.0 about J1. NOT ENOUGH.
 ; J1/J2 LIMITS for the software: LIMITS.md
 ;  - Bend test with the real cable, before anything is made.
 [use shared.robstride [holes rs00-body rs02-body el05-body RS02_FRONT_PTS RS02_OUT_PTS RS00_FRONT_PTS RS00_OUT_PTS RS00_BACK_PTS EL05_BACK_PTS EL05_OUT_PTS EL05_PIN_PTS]]
