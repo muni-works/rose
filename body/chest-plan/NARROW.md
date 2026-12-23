@@ -343,10 +343,36 @@ An earlier version of this table loaded the posts across their thin side and cam
 - **The capacitors' wires to the brake board:** each capacitor has its own pair at its outer end, at x -42 to -34 and 34 to 42 (left front 33 to 41), 8 mm wide and 4 high with a sleeve on each wire. Up outside the shield and inward only at z 232.5 or higher. In the middle the shoulder motor would block them, it reaches down to z 231.7. At the ends 11 mm are left to it.
   - **Rules (hart, audit):** 3 mm of air to the shield, counted from the sleeve, with sag, shaking, tolerances and someone pulling at the wire. 10 mm to the pack's case. Glass fibre sleeve for 500 C over the whole crossing and 10 mm past the edge. Tied down right at the shield's edge and right at the board. In the gas test, afterwards no contact between the two or to the shield, measured at 100 V. On the right they cross 13.5 mm of shield, on the left 1.5.
   - **Length (brake, calculated):** at most 60 mm from the capacitor's end to the board, with a sleeve on each wire. **Right side, by my boxes: 54 mm with square corners** (2.5 out of the end, 19.5 up, 32 in), about 48 pulled tight. The soldered end on the board isn't in that. Left about 42 with square corners.
-  - **The vents blow in the middle, right under the shoulder motor and 2 mm beside kore's cables.** The gas is over 100 C and what comes out conducts, so Rubycon wants no wiring there (brake). There's no other way for the cables between shield and capacitors. Proposal: glass fibre sleeve on them from x -20 to 20, no plug or joint, and a small mineral sheet on the capacitors' clamp between gap and cables. hart is asked.
-  - **Better, if brake agrees: kore's three cables go over the brake board instead** (kore's idea, 23 December). They then stay about 30 mm away from the vents, the pack and the upper gas opening. Way for one 4 mm bundle at z 244 to 248: past tray 1 at y 31 to 35, then over the board at y 23 to 27, out to the front left post, down on it as before. By box check 3.5 mm to the brake board, 3 to tray 1, 5 to the shoulder motor beside tray 1 and 6.5 over the board, 4 to tray 2. Where it changes over between the two, just in front of tray 1, at least 2.8 to the motor. The board has up to 94 V, tray 1 can reach about 98 C in a fault: sleeve all the way, ties at tray 1's front corner and at the front left post. Tray 1 can't move to the right, the right shoulder motor is 2.5 mm away. Until brake has answered the old way stays the plan.
+  - **The vents blow in the middle, right under the shoulder motor and 2 mm beside kore's cables.** The gas is over 100 C and what comes out conducts, so Rubycon wants no wiring there (brake). There's no other way for the cables between shield and capacitors. If they stay there: glass fibre sleeve from x -20 to 20, no plug or joint, and a small mineral sheet on the capacitors' clamp between gap and cables (hart agrees). Over the board neither is needed.
+  - **Better, if brake agrees: kore's three cables go over the brake board instead** (kore's idea, 23 December). They then stay about 30 mm away from the vents, the pack and the upper gas opening. Way for one 4 mm bundle at z 244 to 248: past tray 1 at y 31 to 35, then over the board at y 23 to 27, out to the front left post, down on it as before. By box check 3.5 mm to the brake board, 3 to tray 1, 5 to the shoulder motor beside tray 1 and 6.5 over the board, 4 to tray 2. Where it changes over between the two, just in front of tray 1, at least 2.8 to the motor. The board has up to 94 V, tray 1 can reach about 98 C in a fault: sleeve all the way, ties at tray 1's front corner and at the front left post. Tray 1 can't move to the right, the right shoulder motor is 2.5 mm away. **brake said yes on conditions, audit to sheet plus sleeve** (kore, 23 December), see "Sheet over the brake board" below. audit still waits for one answer from nerv. The swing from one line to the other runs from x -27 to -7 with a radius of 14.5 mm: 4.2 mm to the motor, 2.8 to tray 1.
   - Bare leads are insulated up to the capacitor, and no wire pulls on a lead (brake).
 - The holes in the aluminium tabs, the back corners, the step from the right rail out to its two tabs (0.3 and 5.3 mm), the rails themselves, tolerances.
+
+### Air round the pack, wires and sheet (audit, hart, kore, 23 December)
+Box check, nominal, **nothing here is moved in the drawing or in `places.ts` yet.** The rules count until the gas test.
+
+**Rules (audit with hart):** 1 mm of swelling on every side of the pack (an allowance, no published figure) plus 2 mm of tolerance. After both, 3 mm of air stay to everything that can burn or carries current: blowers, battery cables, capacitors, their wires. Front plate and right rail: 4 mm as drawn. Back right tab: the 1.5 mm left are fine as a plan.
+
+| Place | Now | Proposal |
+|---|---|---|
+| Front plate | 3 mm | 1 mm forward, x 41 to 43. nerv's board moves with it |
+| Right rail | 3 mm | 1 mm out, y -60.7 to -57.5, 7.9 to the skin's inside. The step to its tabs grows |
+| Blowers, battery cables | 0.5 left, 2.5 missing | **Moving everything on the left out by 2.5 is too much:** the rail keeps 2.6 mm to the skin's inside, the resistor cover 4.7 instead of 6.8, with 2 mm of tolerance too little for its 4 mm. Moving the pack right instead uses up the back right tab's air and brings the right capacitors under 10 mm. **So: 1 mm out** (blowers, left rail, cover: 3.7 mm rail to skin, 5.9 cover to skin) **and a fixed stop between the pack's guide and the blowers' sheet** that brings the tolerance there from 2 to 0.5 mm. The stop isn't drawn, its 0.5 is an aim. audit is asked |
+| Capacitors | 10 mm | enough |
+| Capacitor and resistor wires over the shield | 3 mm | underside at z 234 instead of 232.5, and tied to a stand on the shield's edge so that they rise and fall with it. 4.5 mm = 3 + 1 swelling + 0.5 for the tie, an aim too. Capacitor wires: at least 8.6 mm to the shoulder motors |
+
+**Resistor wires:** each gets its own glass fibre sleeve (hart), about 5 mm outside. Four side by side at x 16 to 32 then hit the shoulder motor at z 234. **In pairs they fit: x 22 to 32 and x -32 to -22,** 3.2 mm to the motor, 1 mm to the front capacitor's wires, 2 to the back one's. brake is asked.
+
+**Vents:** nothing extra at pack and shoulder motor (hart), as long as no hole, seam, plug or cable of the pack is within 20 mm of the gap at x 0 and no motor plug or cable within 30. The pack's plug ends 21 mm below the capacitors. lymb's motor plug points back, about 40 mm away by hand. **Not checked:** whether the RS02's housing is closed there. The brake board isn't above the gap: its edge is at y 40, the capacitors start at y 51.6 and -63.6.
+
+**Lower gas opening's field:** has to open at 0.01 bar, at the latest at 0.02 (hart). That's 1.3 to 2.6 N in the middle of 13 cm2, more if the field is bigger (0.13 to 0.26 N per cm2). 10 g or less, swings fully clear and stays open, on its tether, never off from walking or a knock. Check: ten times cold, ten times at 55 C.
+
+**Sheet over the brake board** (kore, brake, audit): solid, flame-rated, for 130 C, at least 0.5 mm, 10 mm wider than the bundle on both sides.
+- **At z 242.5 to 243:** 3.4 mm over brake's parts (tops at 239.1), 1.4 after 2 mm of tolerance. That's brake's figure. 1 mm to the cables, 2 to tray 1.
+- **Width: y 13 to 37 fits,** 2.4 mm to the shoulder motor. **In the swing only to y 41, not 45** (1.0 to the motor). The board itself ends at y 40.
+- **Held in four places:** two under tray 1, where it runs on as tray 1's own sheet, and two tabs that nerv's front plate gets at its top edge, y 14 to 22 and 28 to 36, x 40 to 42. 2.5 mm to the brake board. The front plate has to grow upward for nerv's bigger board anyway.
+- The two free edges between tray and tabs are about 65 mm long. Whether 0.5 mm is stiff enough there when someone pushes on the cables isn't calculated.
+- **Clip on the front left post:** rounded, no edge at the cables. The blowers' two joints go below it on the post, one above the other: up to 6 x 6 x 20 mm each, z 206 to 246. With nerv's 90 x 135 mm board 5 mm stay round them.
 
 ### Neck foot, skin hole and head turn (rose with gryp, 22 December)
 - **Foot 75 mm, -0.1 / +0. Hole in the skin 82.4 +-0.2, its position +-0.2.** The skin's top piece is centred on the edge of gryp's lip ring at r 52.
@@ -461,6 +487,39 @@ nerv asks for **80 x 110 mm** (88.5 high before), the same thickness, and about 
 - **nerv lowers the load in steps before anything trips** (planned, not written): 70 C warning, arms down, a walk ends within 30 s; 80 C sit; 95 C the hardware switches off and the robot drops. Whether a walk always ends within 30 s isn't simulated.
 
 **Battery plug, latch and frame (coordinator, hart):** in a shake and drop test no signal contact opens for more than 0.1 ms and no power contact for more than 10 microseconds (nerv), also with worn contacts, dust and moisture. Frame and latch carry the pack's whole weight, never the contacts. The robot's half of the plug floats and moves with the pack.
+
+### Bigger board (nerv asks, 23 December)
+nerv needs about 12,000 mm2 ([BOARD_OPTIONS.md](../../electronics/nerv/BOARD_OPTIONS.md) on #50). Box check, nominal, nothing moved, the outside of the chest stays. Counted: board 9 mm in front of the plate and 1.6 thick, 6 mm of parts behind, 11 in front. Tolerance is 2 mm at worst.
+
+| Size, wide x high | Least gap | |
+|---|---:|---|
+| 90 x 110 | 5.6 mm | |
+| 90 x 125 | 4.4 | |
+| **90 x 135** | **3.4** | skin at the lower corners, blowers 3.5. y -47 to 43, lower edge at z 95 |
+| 95 x 126 | 3.5 | |
+| 100 x 120 | 1.5 | blowers and skin. Too little with tolerances |
+| 120 x 100, 135 x 90 | 0, no | posts, rail |
+| 90 x 80 and 90 x 70 behind each other | no | 82 mm needed from the chest's middle, 70.5 there. Plates not counted |
+| the same above each other | 2.7 | without any gap between them |
+
+**For 90 x 135:**
+- **The front plate grows** to about y -50 to 43 and z 230, 2.5 mm to the capacitors' wires. It's 1 mm less at z 231.
+- **Every plug has to be arranged again.** Room past the edge, 1 mm of air kept, lower edge at z 95:
+
+  | Edge | Plugs 11 mm high | Flat ones, 4.3 mm |
+  |---|---|---|
+  | Left, z 95 to 115 | 10 mm | 23 |
+  | Left, z 115 to 175 | 19 to 24 | 28 to 32 |
+  | Left, z 175 to 230 | 26 to 28 | 34, above z 195 only 10 |
+  | Right, up to z 175 | 6 to 20 | 19 to 28 |
+  | Right, above z 175 | 11 | 11 |
+  | Top | free at y -45 to -15, 21 further left (tray 2) | |
+  | Bottom | 7 to 13 | |
+
+  So the battery plug (50 mm) needs a notch about 25 to 30 mm deep, and plugs of 27 mm on the left sit high up or in small notches.
+- Pushed up by 9 mm (z 104 to 239) the bottom gets 16 to 22 mm and the top 12 under tray 2, with 3 mm to the capacitors' wires.
+- kore's cables stay where they are, 5 mm away.
+- Not checked: the air past the coils, real plugs and cables.
 
 ## Top of the torso, one shared interface (draft: skul neck, gryp chuk, rose torso)
 Heights from the chuk's top face, up is plus.
