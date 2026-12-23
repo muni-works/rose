@@ -1,6 +1,8 @@
 # Panel power supply (on paper, 2026-12-22)
 
-**PARKED, 2026-12-23 (coordinator). Not in the first robot, don't build on it.** Panel and one blower run on nerv's own 5 V instead, see [`../panel/SIMPLER.md`](../panel/SIMPLER.md). This page and both schematics are kept in case two blowers are needed. Open before any layout: the heat of a half-shorted `Q4` and `Q101`.
+**PARKED, 2026-12-23 (coordinator). Not in the first robot, don't build on it.** Panel and one blower run on nerv's own 5 V instead, see [`../panel/SIMPLER.md`](../panel/SIMPLER.md). This page and both schematics are kept in case two blowers are needed. Open before any layout:
+- the heat of a half-shorted `Q4` and `Q101`
+- **never simulated:** start through `D6` and `Q101`, stability without an output capacitor, the 95 V surge. multisim stopped before its model ran once. Its estimate by hand, unchecked: near a full battery the 1.5 W limit takes about 11 ms to charge 10 uF, so more capacitance may run into the start timer
 
 **Hangs on `VIN_F`, the pack side of nerv, see [`../BUS_VOLTAGE.md`](../BUS_VOLTAGE.md):** 50.4 V full, 58.1 V lasting in a pack fault, 95 V for 20 us. Its parts are built for those three. **Not for 94 V that last:** those only get here with two faults, brake board dead and nerv's `Q1` shorted.
 
