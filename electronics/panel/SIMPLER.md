@@ -36,14 +36,15 @@
 - If the blower fails, the robot sits within a minute, as already planned for both.
 - If nerv's 5 V fails, the panel is dark. Then nerv's latch 2 stops the motors as well, it hangs on the same 5 V.
 - **The weak spot: pin 1.** The panel's 5 V comes over nerv's plug again, past the brake board, so nerv has to protect that pin too against the brake bus. **Clamp and fuse don't solve it (nerv):** `U56` takes 7 V, a clamp lets about 9 through, and a small fuse can't break the brake bus. No simple part known. **No panel cable over the brake board with power on** (audit). Without a brake board the question goes away. A diode would cost too much voltage: 4.6 V are left at the blower at worst, it needs 4.5. Sleeve and sheet over the brake board stay.
+- **The blower's place depends on the brake board too** (rose): without it on the left beside the pack, with it outside the right rail.
 
 **audit's conditions, all still open:**
-- A sagging 5 V has to end in a stop, never in a half-working processor. nerv has to confirm it.
-- After a lasting short `U56` switches off and stays off until the next start. Proposed: its latching version, TPS2553-1.
-- `U56` shorted is a hidden fault. At every start nerv switches it off and the panel's 5 V has to go away; if nerv can't measure that, it's a service check.
+- A sagging 5 V has to end in a stop, never in a half-working processor. **nerv: yes in the end, but not always by the latch.** The latches come at 2.93 V on the 3.3 V, before the processor leaves its range. Between about 3.5 and 4.5 V on the 5 V the CAN chips aren't guaranteed, there the motors stop only by their own timeout. audit has to say whether that's enough.
+- After a lasting short `U56` switches off and stays off until the next start. Its latching version, TPS2553-1, does that. **But nerv only has a free pin to switch it if the brake board goes.**
+- `U56` shorted is a hidden fault. At every start nerv switches it off, and the panel's 5 V has to go away. **Proposed test:** the panel then either stops answering or reads its own 5 V below 2 V (`R42`, fourth input of the measuring chip). Afterwards on again, and it answers with a normal 5 V. **Silence alone isn't to be relied on:** nerv's pull-ups feed up to about 2 V into the panel's 3.3 V through both data lines, and some chips may live on that. Not audited.
 - **A half short in the panel** can make about 2.2 W for good without any limiter noticing. Either no plastic gets too hot from it, or nerv notices the current. Neither is shown.
 - The heated box shows the chest as it will be, without brake board and pack if those go. With the blower dead, the temperature limits alone have to stop the robot, not only the missing speed signal.
 
 **Before free walking:** a second blower with its own supply, and a warning that doesn't hang on nerv's 5 V or that cable.
 
-**Simpler still: the blower's plug on nerv,** right beside it. nerv has room for plug, limiter and speed signal and would take it. Then no blower cable crosses the brake board. The gas cut-off has to move there too, but the gas signal comes from nerv in the first place, so it needs no wire. Only the latch that remembers it is on the panel today. A robot without a cell in its head doesn't need it. Open with nerv.
+**Simpler still: the blower's plug on nerv,** right beside it. nerv has room for plug, limiter and speed signal and would take it. Then no blower cable crosses the brake board. The gas cut-off has to move there too, but the gas signal comes from nerv in the first place, so it needs no wire. Only the latch that remembers it is on the panel today. **nerv agrees:** plug, limiter, speed signal and off switch there, always full speed. The gas latch is left out of the first robot, which has no cell in its head, and gets room for later.
