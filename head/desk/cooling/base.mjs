@@ -12,7 +12,7 @@ const P=[
  disc('lock, upper',0,0,36.2,-11.5,0,'lock'),disc('lock, lower',0,0,30.7,-22,-11.5,'lock'),
  box('latch',-8,8,-45.5,-25,0,-22,0,'latch'),box('latch cap',-8,8,-45.5,-38,0,-5.5,0,'latch'),box('latch cap',-8,8,-45.5,-38,0,-5.5,0,'latch'), // gryp, flat_lock.loon
  box('drain, front',-3,3,-R+1,-25,180,-22,-20,'drain'),box('drain, back',-3,3,-R+1,-R+20,0,-22,-20,'drain'),
- box('USB-C',-10,10,-R-1,-R+20,0,-16,-6,'usb'),box('cable to the contacts',-6,6,-R+21,-29,0,-22,-16,'usb')]
+ box('USB-C board',-19.5,19.5,-R-1,-R+39,0,-19,-9,'usb'),box('cable to the contacts',-6,6,-R+39,-29,0,-22,-16,'usb')]
 const own={'lock':1,'latch':1,'board':2,'usb':1,'button':2,'foot':4,'drain':1}
 const S=.5,edge=(x,y,z)=>{const t=-z<ET?R-ET+Math.sqrt(ET*ET-(ET+z)**2):R,b=z+H<EB?R-EB+Math.sqrt(EB*EB-(EB-z-H)**2):R;return Math.hypot(x,y)<=Math.min(t,b)} // flat side, edges round: 5 at the top, 3 below
 // steel left between pockets that do not belong together

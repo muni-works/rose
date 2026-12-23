@@ -1691,4 +1691,7 @@ hart's board between the cameras and its small sensor board are out of the head.
 **Does the computer fit (`kitfit.rs`, blocks, 3 of wall and 2 of air, first argument the shape, second how much bigger the head is all round; calculated)?** Carrier not known yet.
 - **Dev kit size, 100 x 79, 31 high: no.** Board, ports and cooler need the head about 4 bigger all round, with 20 for plugs about 8.
 - **At most, 31 high:** about 72 x 70 or 80 x 60. **87 x 52 and 28 high (Seeed A603) fits.** Frame, plugs of the small one and air not counted.
-- **Open:** a bare USB-C socket gives 5 V only, so the desk base needs another plug or something that asks for 20 V. 48 V from the robot is too much for a dev kit.
+- **Desk plug (Cam: USB-C, one small bought part that asks for 20 V):** SparkFun DEV-15801 with ST's STUSB4500. 35.6 x 33.0, socket sticks out about 1.3, 20.3 wide without the ears. 5 to 20 V, up to 5 A by its data sheet; the need is about 3 A by hand. Not ordered, stock not checked.
+  - **Has to be set once over its two-wire bus before it goes in the base:** as sold it passes on any voltage. `POWER_ONLY_ABOVE_5V` on, and both higher requests at 20 V. Then a charger without 20 V gives no output and nothing moves. From the data sheet, to be tried on the bench with a 5 V and a 9 V charger before a motor is connected.
+  - **Room (`base.mjs`):** pocket 39 wide, 40 deep, 10 high behind the back edge. Base stays 190 x 24, steel 4.55 kg, tips at 24.7 N at the lightest (22 needed). Calculated.
+- **End stops for turn and nod: no rubber, no urethane.** Hard stops in the parts themselves, still to be drawn. 48 V from the robot is too much for a dev kit.
