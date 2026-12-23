@@ -11,7 +11,7 @@ const back=+(process.argv[2]??.6),front=back+44,mouth=22.5,deep=6,plug=11.8,bend
 const tip=mouth-deep+plug,w=1.6
 for(const z of [5,7.6,10.2]) row(`turn motor's plug at z ${(back+z).toFixed(1)}, corner`,foot(back+z)-w,Math.hypot(tip,6.95))
 {let worst=9e9,at=0;const R=3,o=.9;for(let a=0;a<=90;a+=2){const c=a*Math.PI/180,x=tip+R*Math.sin(c)+o*Math.sin(c),z=back+7.6-R*(1-Math.cos(c))+o*Math.cos(c);const l=foot(z)-w-x;if(l<worst){worst=l;at=z}}row(`its wires, bent down at the plug, radius 3, tightest at z ${at.toFixed(1)}`,worst,0)}
-row('waist: motor, 0.4 of air, wire 1.8 in a slot, skin 0.9',foot(32),23+.4+.1+1.8+.1+.9)
+row('waist: motor, 0.8 of air, wall 2.7 with the wires in it, see waist.mjs',foot(32),23+.8+2.7)
 row('yoke plate between the motors (pad 0.8 + 4.5 + 0.3 of air), under the middle',74-23-front,5.6)
 row('nod motor in the shoulder, half width at its rim',half(23),22+3)
 row('nod output: arm hub on the disc (pad 0.8 + 5)',half(16),22+.8+5)
