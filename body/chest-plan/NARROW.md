@@ -367,16 +367,38 @@ An earlier version of this table loaded the posts across their thin side and cam
 | down into the pack's plug from above | -15.5 to -8.5 / 47.5 to 61.5 / 186 to 220 | left rail 1.7, blowers 2: fixed guide |
 
 - The wires no longer touch the deck, a hot rail or the strip behind nerv's left plugs. About 200 mm plus the plug's bends.
-- **The left rail with its openings, by hand** (`6061-T6`, 3.2 mm, one rail takes its arm's tilt alone, pivoted at deck and neck plate):
-
-  | Arm's tilt | Plain | Openings | Openings, both upright edges bent out 10 mm |
-  |---|---:|---:|---:|
-  | 105 N.m, unbraked fall outside the support | factor 0.8 | 0.6 | **1.6** |
-  | 50 N.m | 1.6 | 1.2 | 3.4 |
-  | 10 N.m, about the first tests' limit | 8.2 | 5.9 | 17 |
-
-  So the plain rail was already too weak for the worst fall. The bent edges solve both. Near the bottom, up to about z 110, there isn't room for the full 10 mm, but the load is small there. The holes' stress peak, the fore-aft push and the joints aren't in it.
+- The side rails: see "Side rails get ribs" below.
 - **Everything about the splash sheets, resistor cover, mica and brake wires below waits** until it's decided whether the board stays (audit).
+
+### One blower, both cases (rose, 23 December, proposal)
+**Not checked: the flow, the joint to the waist cover, real plugs and bends, and a finished way out for the air.** One blower is the working plan if the heated box passes (coordinator, kore's #231). Box check, nominal, x / y / z. Nothing is drawn, and the left side stays undrawn until the brake board is decided.
+
+| | Blower with 2 mm for wires | Air at the inlet | Closest | Air's way out, straight ahead |
+|---|---|---|---|---|
+| **No brake board, high** | -6.5 to 46 / 47.5 to 62.5 / 148 to 202.5 | one 34 to 36 mm opening in the rail at x 20, z 173, **18 mm behind it** | rail 0.7, posts 3.5, nerv 4.5 | only nerv's `J17` is in the way, 7.6 mm ahead, and `J21` is 1 mm beside it. If the small brake channel comes instead, `J17` and `J21` go, but nerv then plans a resistor plug near z 200: it would have to sit elsewhere |
+| No brake board, low | same / same / 90 to 144.5 | same at z 118, **14 mm behind it** | rail 0.7, deck 2.8, nerv 4.5 | nerv's `J11` and `J12` are in the way, and both stay |
+| **With the brake board** | -24 to 28.5 / -77 to -62 / 148 to 200.5, outside the right rail | **5 mm to the skin, no opening needed** | right rail 1.3, skin 1.2 past the air | the front right post and its tab are partly in the way |
+
+- **High is my pick without the board.** The battery wires go over it as in the table above. The front plate then reaches the left rail below it (z 90 to 146: deck 2.8, nerv 3, pack 4.3).
+- **The low place doesn't work with the brake board as drawn.** The blower's box fits, but the resistor cover starts at z 130 and the opening goes up to z 135. The hot plates would stand beside the blower.
+- **With the board, the battery wires get the empty left bay:** one above the other at y 47.5 to 54.5, z 150 to 164 or 185 to 199, pack 6, rail 7 to 8. That leaves room for 1 mm of mica and 3 of air. nerv would then have no left plugs above z 200, and the strip behind the left ones stays reserved. At the pack's plug the wire is 1.7 mm from the rail, so it needs a guide and mica there.
+
+**Later, when the big brake board comes back:** board and capacitors can go back to their old place, and by a box search the battery wires still get past them. That search had the blower low. **I have no good place for the resistors.** On the left rail they sit beside the blower or its opening, and right behind the wires. The right rail has the pack 4 mm behind it. Untried: a single row above about z 161 with the blower low, whose way out is then blocked by `J11` and `J12`. So for now this chest has no proven place for the big board's resistors together with a blower on the left.
+
+### Side rails get ribs (rose, 23 December, by hand, not drawn)
+**Decided: both side rails milled from `6061-T6`, 3.2 mm, with a rib 10 mm high and 5.4 wide on both upright edges, pointing outward.** Milled, because 6061 cracks when it's bent. Room for the ribs: 10 mm from about z 110 up, 9 at z 100, 7 at z 90, 4.5 at the deck's back edge, so they taper there. 130 instead of 95 g each.
+
+`rail_openings.mjs`, factor to yield, worst place along the rail. First number: the front plate reaches both rails and takes the sideways push. In brackets: the rails take it alone.
+
+| Load | Today, flat 3.2 mm | 5 mm thick | **Ribs** |
+|---|---:|---:|---:|
+| In the support: arms 10 N.m, strap 1,190 N | 4.1 (1.1) | 8.2 (2.5) | **15.9 (4.2)** |
+| Arms 50 N.m, same push | 1.2 (0.9) | 2.8 (2.0) | **4.6 (3.9)** |
+| Worst fall outside: arm 105 N.m, 900 N in all | 0.6 (0.5) | 1.4 (1.1) | **2.3 (2.0)** |
+
+- **The numbers in brackets are for full ribs down to the deck, and there they aren't full.** With 4 mm there, the rail alone has a factor of only 0.8 at the deck in the worst fall. **So the front plate has to reach both rails.** With it the deck isn't the weak place.
+- 900 N is what the waist holds at most, by [`PLAN.md`](PLAN.md).
+- Not in it: the holes' stress peak, the joints, the tabs' own fixing, and the front plate itself.
 
 ### Air round the pack, wires and sheet (audit, hart, kore, 23 December)
 Box check, nominal. **The first three rows of the table are accepted and in `places.ts` since 23 December, the wires aren't yet.** The rules count until the gas test.
