@@ -1,3 +1,4 @@
+; DROPPED (Cam, 2026-12-23): bow and lugs are replaced by a handle for a hoist. Do not make. Kept only until the handle is drawn.
 ; support_mech.loon -- what the overhead support holds the mini by: two lugs on the neck plate and a stiff bow over the head. DO NOT MAKE, nothing measured.
 ; Reasons, forces, strength, use: ../../SUPPORT.md, "Bow and lugs". Both lugs are the same part, the right one is turned round.
 ; mm. x forward, y left, z up from the waist's zero, the same frame as chest_mech.loon. Run with VCAD_LOON_PATH=<repo root>:<repo root>/body/loon/mini

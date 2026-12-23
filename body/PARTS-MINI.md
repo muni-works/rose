@@ -1,5 +1,7 @@
 # Mini: one parts list with prices
 
+**Bow and lugs are dropped (Cam, 2026-12-23). A handle for a hoist replaces them. Don't buy or make the lugs, their pins or the "WITH LUGS" screws.** They're still in the list and in the sums below until the handle is drawn. The neck plate uses the "WITHOUT LUGS" set, 8x M5x18.
+
 **Nothing is ordered, and nothing on this list can be ordered yet.** Every metal part waits for a measured motor, a reviewed drawing and a measured export file. State of 2026-12-23, US dollars, without shipping, duty and tax.
 
 **All together about $13,110, likely between $9,700 and $17,800.** The biggest unknown is the milled metal: no shop has quoted any of it.
