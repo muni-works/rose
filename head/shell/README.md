@@ -82,7 +82,7 @@ Calculated on the exported files, two separate bodies that touch only in the joi
 | 100 N | 0.25 | may touch board edge, heat sink or frame |
 
 - **With 0.6 of gap in the seam instead of 0.1:** 0.65 and 0.25. With 0.25 of air at the tongues instead of 0.15, and 0.2 in the seam: 0.73 and 0.13.
-- **It needs the cut faces.** Without them only 0.17 would be left at 50 N, and at 100 N the wall would press on the computer.
+- **It needs the cut faces.** Without them only 0.18 would be left at 50 N, and at 100 N the wall would press on the computer.
 - **Highest stress at 100 N:** 32 MPa in the front half, at its lug at (18, -41, 50), 31 in the rear half, at the seam at (17, 49, 91). All 42 pushes calculated, with the seam gap at 0.1. Blocks of 0.5 mm, so real peaks can be higher. PA12 breaks at about 45.
 - Before the ribs, 100 N pressed the wall on the computer at 12 of the 42 spots.
 
