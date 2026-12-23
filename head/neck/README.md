@@ -18,12 +18,12 @@
 
 ## Middle part
 
-`middle.loon`, written by `middle.mjs`. Aluminium 6061-T6 or 6082-T6, milled in one piece.
+`middle.loon`, written by `middle.mjs`. Aluminium 6061-T6 or 6082-T6, milled in one piece, **40 g.**
 
 - Sits on the turn motor's disc (six M4 x 8 flat heads, three pins), holds the nod motor between two uprights 3 thick (six M3 flat heads on the disc's side, three on the back).
 - **Turn stop ± 70:** head of an M3 cap screw (5.5 across, 3 high) in the turn motor's fixed front, on r 20.75, in a groove underneath.
 - **Nod stop 20 down, 19 back:** the arm on the motor's disc, 9.6 wide there, meets the two ends of the left upright. Inside the shell, out of reach.
-- **Strength** (`middle_push.rs`), 100 N on the crown with the nod motor at 5.5 Nm on its stop, goal 1.5 on a yield of 276: **not shown yet.** The first version failed with 322 MPa in the sharp corner between plate and uprights. An earlier note here said 2.0 in reserve, that was wrong, the blocks were too coarse. Now there are feet under the round nod motor and a 2.0 radius.
+- **Strength** (`middle_push.rs`), 100 N on the crown with the nod motor at 5.5 Nm on its stop, goal 1.5 on a yield of 276: **1.8 forward, 1.9 backward** (152 and 147 MPa, 0.5 mm blocks). Worst where the arm meets the stop; at the 2.0 radius 144. Sideways 29, slanting 112, turn motor on its stop 28 (1 mm blocks). A run with 0.33 mm blocks is still going. The first version, without feet and radius, failed with 322; an earlier note here that said 2.0 for it was wrong.
 - **Radius 2.0** where feet and trough meet the uprights, and where the feet meet the plate. The first isn't in the file, it is a size on the drawing.
 - **Milling:** from above (plate, feet, inside of the uprights with a 4 mm ball or corner cutter), from below (groove, pins), from the left and the right (rings, outside of the feet, screws). Every inside corner is open to one of these, by looking at the drawing, no shop has seen it.
 - **Assembly:** 1. chuk plate on the turn motor's back, from below. 2. Stop screw into the turn motor's front. 3. Middle part on the turn motor's disc, six M4 from above. The driver goes straight down between the uprights, the nod motor isn't in yet. 4. Turn the nod motor's disc by hand so that one pin points sideways, let the motor down through the gap between the nod stops: 1.05 left on each side (`middle-insert.mjs`). 5. Its six screws on the left, then three on the right, all from outside. 6. Arms, then the shell.

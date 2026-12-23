@@ -23,7 +23,7 @@ fn part(p:V,ro:f64,arm:f64)->bool{let(x,y,z)=(p[0],p[1],p[2]);let r=x.hypot(y);l
 fn motor(p:V,h:f64)->bool{let q=(p[2]-AX).hypot(p[0]);if q>22.9||p[1].abs()>22.{return false}if p[1].abs()<22.-h{return q>18.||p[1].abs()>19.5}
  let(l,rr):(&[f64],f64)=if p[1]>0.{(&[0.,45.,90.,135.,-45.,-90.,-135.],20.75)}else{(&[75.5,-14.5,-104.5],19.25)};l.iter().any(|a|{let a=a.to_radians();(p[0]-rr*a.sin()).hypot(p[2]-AX+rr*a.cos())<3.})}
 fn main(){let a:Vec<f64>=std::env::args().skip(1).map(|v|v.parse().unwrap()).collect();let h=a[0];let ro=*a.get(1).unwrap_or(&24.5);let arm=*a.get(2).unwrap_or(&4.8);
- let o:V=[-25.,-28.5,44.6];let n=[(50./h).ceil() as usize,(53.5/h).ceil() as usize,(54./h).ceil() as usize];
+ let o:V=[-25.,-22.-(6.5/h).ceil()*h,44.6];let n=[(50./h).ceil() as usize,(53.5/h).ceil() as usize+2,(54./h).ceil() as usize];
  let mut kind=vec![0u8;n[0]*n[1]*n[2]];let c=|i:usize,j:usize,k:usize|->V{[o[0]+(i as f64+0.5)*h,o[1]+(j as f64+0.5)*h,o[2]+(k as f64+0.5)*h]};
  let(mut el,mut ek,mut ec)=(vec![],vec![],vec![]);let nid=|i:usize,j:usize,k:usize|i+(n[0]+1)*(j+(n[1]+1)*k);let mut map=vec![u32::MAX;(n[0]+1)*(n[1]+1)*(n[2]+1)];let mut pos:Vec<V>=vec![];let mut vol=0.;
  for k in 0..n[2]{for j in 0..n[1]{for i in 0..n[0]{let p=c(i,j,k);let t=if part(p,ro,arm){vol+=h*h*h;1}else if motor(p,h){2}else{0};kind[i+n[0]*(j+n[1]*k)]=t;if t==0{continue}
