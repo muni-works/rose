@@ -1305,7 +1305,7 @@
 					)
 				)
 			)
-			(property "Value" "Traco THR 10-4811WI, 5.0 V 2 A OPEN"
+			(property "Value" "Traco THR 10-4811WI, 5.0 V 2 A (land not checked)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -1313,7 +1313,7 @@
 					)
 				)
 			)
-			(property "Footprint" ""
+			(property "Footprint" "panel_power:Traco_THR10-48xxWI_THT"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -2378,7 +2378,7 @@
 				)
 			)
 		)
-		(property "Value" "Traco THR 10-4811WI, 5.0 V 2 A OPEN"
+		(property "Value" "Traco THR 10-4811WI, 5.0 V 2 A (land not checked)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -2386,7 +2386,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "panel_power:Traco_THR10-48xxWI_THT"
 			(at 0 0 0)
 			(effects
 				(font

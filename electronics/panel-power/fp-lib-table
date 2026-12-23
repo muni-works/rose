@@ -1,4 +1,4 @@
 (fp_lib_table
   (version 7)
-  (lib (name "panel_power")(type "KiCad")(uri "${KIPRJMOD}/panel_power.pretty")(options "")(descr "TI RPW0010A, copied unchanged from nerv with its record"))
+  (lib (name "panel_power")(type "KiCad")(uri "${KIPRJMOD}/panel_power.pretty")(options "")(descr "TI RPW0010A, copied unchanged from nerv with its record; Traco THR 10WI, drawn by kore"))
 )
