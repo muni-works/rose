@@ -1,5 +1,41 @@
 # Neck motor board: one page before anything is drawn
 
+> **RETIRED on 2026-12-23. Cam has deleted this board. Nothing here gets drawn, built or bought.** Kept for its figures only. What can take over its jobs without a new board: "Without this board" right below.
+
+## Without this board (hart, by hand, 2026-12-23, for gryp, skul, nogn and audit)
+
+Shortest lever 31 mm for nodding, 55 for turning. Finger 75 N per mm, leftover weight 0.04 Nm. Nothing measured, clutch figures from gryp. The gear's and the motor's own drag aren't in it.
+
+**What a finger feels, nodding:**
+
+| what fails | force |
+|---|---|
+| nothing: clutch 0.36 Nm, 10°/s | about **27 N** |
+| program asks for everything, clutch at 0.36 slips, speed held at 25°/s | about **31 N** |
+| the same, but the clutch has worn or stuck up to 0.50 | about **39 N** |
+| the same with 0.36, **and nothing limits the speed:** free swing over 30° first | **up to about 190 N,** a short hit |
+| **clutch stuck, but the motor's own current limit holds at 0.36 Nm,** 25°/s | about 31 N |
+| **clutch stuck and the motor pushes with all it has (5.5 Nm)** | **about 180 N standing, up to 350 for a moment** |
+
+**So the clutch alone isn't enough. It limits the force, but not the swing. The speed needs its own limit.**
+
+| job of the board | who can do it instead | what's left |
+|---|---|---|
+| **lower voltage** | **nobody needs to.** The motor takes 15 to 60 V by its sheet, so 20 V on the desk and 48 V on the robot go straight in. It only helped with a stuck clutch | with a stuck clutch the motor has its full force |
+| **power limit** | **mechanics: clutch set by measuring, 0.30 to 0.36 Nm.** Second: the motor's own current limit, set and read back at every start | the motor's limit is a setting. A hung program can't undo it by just hanging, one that writes nonsense can |
+| **speed cut-off** | **mechanics: a rotary damper between head and neck,** on the head's side of the clutch. About 0.9 Nm at 25°/s holds the speed there with the clutch slipping. At 10°/s it costs about 0.16 Nm. Second: the motor's own speed limit | no such damper found yet, size and wear unknown. Without it the 190 N hit hangs on the motor's setting alone |
+| **stuck clutch** | **mechanics: a second slip clutch in series,** or the slip test at every start by the program, with the angle sensor on the head's side | two clutches: both have to stick. Test only: up to a whole day unnoticed |
+| **latch switch** | on the robot nerv already cuts port 6 through `SEAT1`. On the desk a switch and one transistor in the motors' supply on nogn's main board, about 5 parts | one transistor stuck on isn't noticed without a test |
+
+**What I'd do, in this order:**
+1. Clutch 0.30 to 0.36 Nm, each one measured.
+2. The motor's own current and speed limits, read back at every start.
+3. Look for a damper. If it fits, the head is gentle without any electronics.
+4. Second clutch only if audit wants the stuck clutch covered while it runs. One clutch with the start test leaves the 180 to 350 N for that case.
+5. Softer edges help the hit, not the standing force. At 20 instead of 75 N per mm the swing's 190 N become about 105.
+
+**First robot:** adults only, nobody within 1.5 m, so all of this decides nothing there. It counts for the desk head. **Turning isn't calculated here.** The longer lever helps, the wider swing doesn't.
+
 2026-12-23, hart. **On paper only: nothing drawn, simulated as a circuit, measured or ordered.** audit has read the first version (`8aae950d`): **the circuit may be drawn, no layout yet.** What changed since then is marked *(new)* and not read yet. The rules are in `DECISIONS.md` (#271). It feeds the head's two neck motors (RS05) and stops them. The computer board is nogn's.
 
 ## The idea
