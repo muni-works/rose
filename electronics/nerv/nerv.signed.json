@@ -1,0 +1,74 @@
+{
+  "distances": {
+    "HV": {
+      "clearance": 0.3,
+      "upTo": 88,
+      "by": "fleet coordinator, 2026-12-23",
+      "why": "Only under solder mask: the mask must not be opened over these tracks. From IPC-2221C table 6-1, second-hand, not yet compared with the standard itself; that has to happen before the first order."
+    },
+    "HVS": {
+      "clearance": 0.3,
+      "upTo": 102,
+      "by": "fleet coordinator, 2026-12-23",
+      "why": "The nets above 100 V only get there for a moment while a clamp works. Only under solder mask: the mask must not be opened over these tracks. From IPC-2221C table 6-1, second-hand, not yet compared with the standard itself; that has to happen before the first order."
+    }
+  },
+  "less": {
+    "HV inner layers": {
+      "by": "fleet coordinator, 2026-12-23",
+      "why": "0.2 mm on inner layers. Signed as it stands in the review of the routed board."
+    },
+    "own pads 0402 resistors": {
+      "by": "fleet coordinator, 2026-12-23",
+      "why": "pads of one part, as KiCad draws them. Signed as it stands in the review of the routed board."
+    },
+    "own pads 0402 capacitors": {
+      "by": "fleet coordinator, 2026-12-23",
+      "why": "pads of one part, as KiCad draws them. Signed as it stands in the review of the routed board."
+    },
+    "own pads TOLL": {
+      "by": "fleet coordinator, 2026-12-23",
+      "why": "pads of one part, as its maker made them. Signed as it stands in the review of the routed board."
+    },
+    "own pads XT30 with signal pins": {
+      "by": "fleet coordinator, 2026-12-23",
+      "why": "pads of one part, as its maker made them. Signed as it stands in the review of the routed board."
+    },
+    "own pads SOT-23-6": {
+      "by": "fleet coordinator, 2026-12-23",
+      "why": "pads of one part. Signed as it stands in the review of the routed board."
+    },
+    "own pads LM5164": {
+      "by": "fleet coordinator, 2026-12-23",
+      "why": "pads of one part. Signed as it stands in the review of the routed board."
+    },
+    "own pads 0.5 mm pitch": {
+      "by": "fleet coordinator, 2026-12-23",
+      "why": "pads of one part, 0.5 mm pitch. Signed as it stands in the review of the routed board."
+    },
+    "escape U2": {
+      "by": "fleet coordinator, 2026-12-23",
+      "why": "track leaving a fine-pitch chip, only inside its courtyard. Signed as it stands in the review of the routed board."
+    },
+    "escape U11": {
+      "by": "fleet coordinator, 2026-12-23",
+      "why": "track leaving a fine-pitch chip, only inside its courtyard. Signed as it stands in the review of the routed board."
+    },
+    "escape U12": {
+      "by": "fleet coordinator, 2026-12-23",
+      "why": "track leaving a fine-pitch chip, only inside its courtyard. Signed as it stands in the review of the routed board."
+    },
+    "escape U13": {
+      "by": "fleet coordinator, 2026-12-23",
+      "why": "track leaving a fine-pitch chip, only inside its courtyard. Signed as it stands in the review of the routed board."
+    },
+    "escape U14": {
+      "by": "fleet coordinator, 2026-12-23",
+      "why": "track leaving a fine-pitch chip, only inside its courtyard. Signed as it stands in the review of the routed board."
+    },
+    "escape U29": {
+      "by": "fleet coordinator, 2026-12-23",
+      "why": "track leaving a fine-pitch chip, only inside its courtyard. Signed as it stands in the review of the routed board."
+    }
+  }
+}

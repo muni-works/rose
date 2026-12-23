@@ -1,5 +1,5 @@
 > **OUTDATED: the old 85 x 56 mm board (A2/A3). DO NOT ORDER, don't take numbers from here.**
-> The board for the first robot is in `../nerv.loon`, its state in `../STATUS.md`. Its motor ports: 15 A lasting, trip at 24 A after 0.22 s, at 45 A at once. New order files will replace this folder.
+> The board for the first robot is in `../nerv.loon`, its state in `../STATUS.md`. Its motor ports: 15 A lasting, trip after 0.22 s at 17.9 A (arms) or 24 A (legs), at 45 A at once. New order files will replace this folder.
 
 # nerv Rev A3 — Fabrication & Assembly Package
 

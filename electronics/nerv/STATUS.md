@@ -1,4 +1,4 @@
-**2026-12-23: circuit for the first robot (90 x 75 mm). Reviewed by the coordinator. Routed, board not yet reviewed. DO NOT ORDER.**
+**2026-12-23: circuit for the first robot (90 x 75 mm). Reviewed by the coordinator. Routed, routing reviewed. Not released for order. DO NOT ORDER.**
 - `nerv.loon` and `nerv.kicad_sch` are new. **`place/`, `fab/`, `renders/`, `SPEC.md`, `VALUES.md` and the text below still describe the old 85 x 56 board.**
 - Pack: 12 cells, own BMS, XT60. Charging goes straight to the pack, never through this board. Gone: Ethernet, neck and hart CAN, panel and HAT plugs, the INA228, port 5.
 - New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4` (the socket sits low at the rear of the chest), clamps, port transistors made for inrush.
@@ -7,10 +7,11 @@
 - Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, `Fuse_Bel_0680L_2410` pads not yet compared by a second person.
 - **Checks:** `./build.sh` makes the schematic and the board from `nerv.loon` and compares every pin with its pad, every pad with its footprint, polarity, voltages and ERC. It stops at the first new finding.
 - Placement and all copper are in `nerv.loon` (303 parts on the board, 809 vias, 57 power areas). Plugs: battery, brake resistor, converter and legs (`J11`, `J12`) at the bottom, arms (`J13`, `J14`), USB and `J4` at the top.
-- **KiCad 10.0.9, areas refilled: 0 errors, 0 unconnected, 0 shorts** (`./drc.sh BOARD OUT`). 0.3 mm for every net that can reach 30 V in a fault, 0.5 mm between bare pads, 0.2 mm on inner layers. The exceptions are in `nerv.kicad_dru` (pads of one part, tracks leaving 0.5 mm pitch chips) and still need a signature. The script first sets the class to 5 mm and expects errors, so a clean result means the rules counted.
+- **KiCad 10.0.9, areas refilled: 0 errors, 0 unconnected, 0 shorts** (`./drc.sh BOARD OUT`). 0.3 mm for every net that can reach 30 V in a fault, 0.5 mm between bare pads, 0.2 mm on inner layers. The exceptions are in `nerv.kicad_dru` (pads of one part, tracks leaving 0.5 mm pitch chips). Signed in `nerv.signed.json`. **The 0.3 mm only count under solder mask: never open the mask over tracks of these nets.** The script first sets the class to 5 mm and expects errors, so a clean result means the rules counted.
+- The board is `nerv.kicad_pcb`, exported from `nerv.loon`. Its areas are filled by KiCad, so refill them after opening (`B`). Pictures and the DRC report are in `board/`.
 - `node project.ts` writes the classes and limits from `nerv.loon` into `nerv.kicad_pro`.
 - The computer's 48 V runs from `F2` to `J2` through a cut-out in the 3.3 V plane.
-- `Y4`, the crystal of the fourth CAN chip (`U18`), sits about 10 mm away from it, on the other side. Longer than the maker likes. Look at its start-up on the bench.
+- `Y4`, the crystal of the fourth CAN chip (`U18`), sits about 10 mm away from it, on the other side. Longer than the maker likes, but there's no free place for it near `U18`. Look at its start-up on the bench.
 - **Heat (calculated, still air, not measured).** Rise over the air around the board, first figure with both faces free, second with the back mostly closed in:
 
 | Battery current | Heat | Board, average | Hottest spot |
@@ -51,16 +52,17 @@
 - Clearing a trip: always with `BUS_CUT` for the breaker and `P*_ENM` low for a port. After a short circuit TI's chip only resets with its enable pin below 0.3 V; the stop button's diode doesn't pull that low, and `HS_INP` alone isn't enough.
 - Tool coupling (chuk), contacts at 150 and 330 degrees: ground on the head, tool motor on an arm. **Whatever drives them stays off until it has read which tool is attached.** nerv has no driver for them and no wires to them.
 - `U7`: spare pins to analog mode, also `PB3` and `PB4`. `U18`: `GPIO0` and `GPIO1` to outputs.
-- Pack average above 26 A: warn the computer.
+- **Pack: 15 A average for good.** More only for a short time: 20 A for 60 s, 30 A for 20 s, then back to 15 A or less for 5 minutes. **These times are guesses** until the first heat measurement on the bench. After that the robot slows down, then sits down.
 - **No motor is enabled before its torque limit was written and read back**, the waist's and neck's too. Without the limits one arm could draw 35 to 53 A (lymb, calculated). Neck (skul): two RS05, 0.35 N m turning and 0.5 N m nodding, under 0.5 A together; with failed limits roughly up to 14 A. The computer drives them, so its program checks them. Waist: asked rose.
 - **Arm port above 14.3 A on average for 2 s** (`P*_IMA` reads to about +-5 % at 15 A at worst). In this order, from lymb: stop moving and hold; 1 s later, if it's still too high, lower the torque limits; then lower the arm gently; switch the port off last, at the latest 20 s after the start. Not the limits first: nobody has measured whether a loaded motor lets go for a moment when its limit changes. A jammed arm holds and reports, the 20 s still count. Leg ports: same limit, their order of steps isn't agreed yet.
 - **Brake heat:** add up the energy that goes into the brake resistors: `VBUS_ADC` squared over the lowest resistance the pair can have, while `BRK_OK` reads low. Both go to `U7`'s converter; read them together, at least 5000 times a second. The sum falls by 1/3000 of what is left every second. **Above 20 kJ: don't enable the motors again** (rose, by hand, for a chest already at 45 C; the first run with a sensor on the rear plate replaces both numbers). The hardware also brakes while the program restarts, and nobody counts that, so after every reset start at 10 kJ or at the value saved in `U27`, whichever is higher. No cooling counted for the time without power, because nerv has no clock that runs on. The 50 C rule stays as the second check.
 - Watchdog in `U7` with its own oscillator, started before the first port is switched on. A restart releases `P*_ENM`, and the ports' pull-downs switch them off.
 - Board at 50 C (motion chip, transistor sensors): the robot sits down. The board is warmer than the air, the offset isn't known, so the board's reading counts as the air's.
 
-**Open: port current between 15 and 24 A.** A port trips at 24 A after 0.22 s and at 45 A at once. Between 15 and 24 A nothing in the circuit acts, only the program. Proposed for the arm ports: `R502` and `R602` from 24.9k to 33.2k, the value `R4` already has. The trip is then 17.9 A (17.1 to 19.2). lymb agrees: with limits set, an arm working fast or stalled stays at 10 A or less, only a control fault on an empty battery gets to 19.6 A for 0.3 s. The 16 AWG wire levels off below 150 C at 17.9 A, also in 80 C air. All calculated, +-30 %. Not checked: the XT30 contacts above 15 A in warm air. Waits for the coordinator.
-
-**Open: the neck shares an arm's port.** A short in the neck switches that port off within microseconds and the arm falls. A fuse in the neck's wire can't prevent it, the port is faster. Only a fifth port would. Waits for the coordinator.
+**Port trips.** Arms: 17.9 A (17.1 to 19.2) after 0.22 s, `R502` and `R602` 33.2k. Legs: 24 A after 0.22 s, may go down to the same value once rose has the leg currents. All: 45 A at once.
+- Arm wire, 16 AWG: levels off below 150 C at 17.9 A, also in 80 C air. With torque limits set an arm draws 10 A at most. Only a control fault on an empty battery gets to 19.6 A for 0.3 s (lymb, calculated, +-30 %).
+- Plug, XT30PW(2+2) (Amass data sheet): 15 A rated, below 60 C rise after 4 h; 30 A for 1 min; up to 120 C. With 16 AWG it gives 20 A for a 60 C rise. So 17.9 A means about +48 C (fine up to 72 C air), 19.2 A about +55 C (up to 65 C air), 24 A about +78 C (only up to 42 C air).
+- The neck shares an arm's port. A short in the neck drops that arm. Accepted for the first robot; the neck's cable must be guided well (skul).
 
 **Voltages still over the rating (46 rows, `nerv.volts.over`).** The coordinator accepted all except `U1`'s gate, which waits for the simulation with the maker's model.
 

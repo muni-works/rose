@@ -40,7 +40,7 @@
 ;; not measured, not ordered. It charges through its own XT30, straight from the charging socket: that current never touches
 ;; this board, and THE CHARGING MINUS MUST NEVER BE JOINED TO GND HERE (it would bypass the BMS).
 ;; Pad 1 is -, pad 2 is + (signs in KiCad's Amass footprint).
-[part "J1" "Connector_Generic_MountingPin:Conn_01x02_MountingPin" "XT60PW-M pack in (1 -, 2 +)" "Connector_AMASS:AMASS_XT60PW-M_1x02_P7.20mm_Horizontal"
+[part "J1" "Connector_Generic:Conn_01x02" "XT60PW-M pack in (1 -, 2 +)" "Connector_AMASS:AMASS_XT60PW-M_1x02_P7.20mm_Horizontal"
   #["1" "GND" "2" "VIN_RAW"]]
 [part "F1" "Device:Fuse" "Littelfuse 0456040.DR 40A 72VDC very fast (600A @ 60VDC)" "nerv:Fuse_Littelfuse_456_40A"
   #["1" "VIN_RAW" "2" "VIN_F"]]
@@ -206,7 +206,7 @@
 
 
 ;; ==== ports x4: identical. TPS48111 + back-to-back FETs + 2 mR shunt ====
-;; IOC 24 A (blanked): RIWRN = 11.9 x 100 / (0.002 x 24) = 24.8k -> 24.9k. CTMR 15u: tOC = 0.22 s.
+;; IOC (blanked), legs 24 A: RIWRN = 11.9 x 100 / (0.002 x 24) = 24.8k -> 24.9k. Arms 17.9 A: 33.2k. CTMR 15u: tOC = 0.22 s.
 ;; ISC 45 A instant: 90 mV -> RISCP = 90 mV / 15.6 uA - 464 = 5.31k -> 5.36k. The plug takes 15 A for good (firmware limit from
 ;; IMON), 30 A for a minute. R[109+k] keeps a port off after a trip; the chip alone would retry for ever.
 ;; FET A is a hot-swap type: it carries the motors' inrush. ASSUMED, NOT PUBLISHED BY ROBSTRIDE: 330 uF per motor, 2 mF on a port with
@@ -257,11 +257,13 @@
     [r [str "R" [+ 10 k]] "120 (CAN term)" [str p "_CANH"] [str p "_CANL"]]
     [part [str "Q" [+ 30 n]] "Transistor_BJT:MMBT3904" "MMBT3904 (FET temp)" "Package_TO_SOT_SMD:SOT-23"
        #["1" [str p "_DIODE"] "3" [str p "_DIODE"] "2" "GND"]]]]]
-[let LIMB #["2m 4-term (WSK25122L000FEA)" "24.9k (RIWRN, 24 A)" "5.36k (RISCP, 45 A)"]]
-[port 1 "P1" "U11" 200 [nth LIMB 0] [nth LIMB 1] [nth LIMB 2]]
-[port 2 "P2" "U12" 300 [nth LIMB 0] [nth LIMB 1] [nth LIMB 2]]
-[port 3 "P3" "U13" 400 [nth LIMB 0] [nth LIMB 1] [nth LIMB 2]]
-[port 4 "P4" "U14" 500 [nth LIMB 0] [nth LIMB 1] [nth LIMB 2]]
+[let LEG #["2m 4-term (WSK25122L000FEA)" "24.9k (RIWRN, 24 A)" "5.36k (RISCP, 45 A)"]]
+;; Arms: 17.9 A (17.1 to 19.2) keeps the arm's 16 AWG wire below 150 C without the program (lymb, calculated)
+[let ARM #["2m 4-term (WSK25122L000FEA)" "33.2k (RIWRN, 17.9 A)" "5.36k (RISCP, 45 A)"]]
+[port 1 "P1" "U11" 200 [nth LEG 0] [nth LEG 1] [nth LEG 2]]
+[port 2 "P2" "U12" 300 [nth LEG 0] [nth LEG 1] [nth LEG 2]]
+[port 3 "P3" "U13" 400 [nth ARM 0] [nth ARM 1] [nth ARM 2]]
+[port 4 "P4" "U14" 500 [nth ARM 0] [nth ARM 1] [nth ARM 2]]
 [let xt30 [fn [n p]
   #[[part [str "J" [+ 10 n]] "Connector_Generic:Conn_01x04" [str "XT30PW(2+2)-M.G.B port " n] XT30
       #["1" [str p "_OUT"] "2" "GND" "3" [str p "_CANL"] "4" [str p "_CANH"]]]]]]
