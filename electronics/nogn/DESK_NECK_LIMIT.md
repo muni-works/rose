@@ -1,6 +1,6 @@
 # Head on the desk: what a limit on the motors' supply can guarantee
 
-**Working basis (coordinator, 2026-12-22). The paper work on the split stops here, [BENCH.md](BENCH.md) row 138 decides.**
+**Working basis (coordinator, 2026-12-22). On 2026-12-23 the test of an EduLite on 20 V was dropped (Cam): RobStride's 15 to 60 V counts as given.** What the sheets don't say, the motor's capacitors, the electronics' draw at low voltage and what happens at the supply's limit, stays an assumption until there's an RS05. **The desk base belongs to skul since then,** with hart and the audit.
 
 **hart, gryp and nogn agree on the split. The audit reads it next. [Turning gets a clutch as well](#answers-from-2026-12-22-evening) (audit).**
 
@@ -176,7 +176,7 @@ By hand with [`tools/desk_cutoff_model.rs`](tools/desk_cutoff_model.rs), nothing
 
 | Turning, clutch stuck | gone after 1.5 ms | 2 ms | 3 ms | 1.5 ms, touched between trip and cut-off |
 |---|---|---|---|---|
-| 0.0026, 74 mm | **34 N** | 38 | 45 | 34 |
+| 0.0026, 74 mm | **34 N** | 38 | 44 | 34 |
 | 0.0041, 74 mm | **34 N** | 34 | 40 | 31 |
 | 0.0026, 45 mm | **40 N** | 40 | 45 | 34 |
 | 0.0041, 45 mm | **41 N** | 41 | 41 | 31 |
@@ -185,10 +185,46 @@ By hand with [`tools/desk_cutoff_model.rs`](tools/desk_cutoff_model.rs), nothing
 - **A hit just before the cut-off is in there,** with the motor still pushing. The audit's higher sum has the push going on for good, that would need the cut-off to fail.
 - **At 45 mm the slow press alone gives 38 N,** so 40 isn't held there with 300 µF. With 250 µF it's 38 to 39, with 150 it's 33 to 34. The capacitor decides here too.
 - A random search finds bad programs, it doesn't prove there's no worse one.
+- **Corrected 2026-12-23:** the search gave an empty capacitor full torque for one step now and then. Its forces came out too high, never too low. Only one figure in this table changed, by 1 N.
+- **With the capacitors at the clamp's 22 V instead of 20:** 37 N at 74 mm and 39 N at 55 mm. So at 55 mm only 1 N is left.
 
 **Decided (audit), turning:** 34 N at 74 mm is enough on paper, the 6 N to 40 are room for a worse program. The hit test decides. **Until the capacitor is known, nothing that catches or closes on a finger within 55 mm of the turning axis,** 45 mm again at 150 µF or less.
 
 **Decided (audit): no exception for the nod.** First the capacitor gets measured. About 100 µF or less: fits. More: first the shape, nothing that closes on a finger within 50 mm of the nod axis, with a lower voltage if the motor starts on 16 V. A second clutch last. A soft cover alone doesn't count. **Until then nothing more on paper.**
+
+## Nod with a stuck clutch, once more with a larger capacitor (audit, 2026-12-23)
+
+**The nod gets one clutch and 16 V (audit; gryp has no room for a second one).** Same model, `nod` and `knobs`. Capacitors at the clamp's voltage, not the supply's (hart): 18 V for 16, 22 V for 20. **So the 44 to 45 N further up were too low, it's 46 to 47.** Highest force on 75 N per mm, cut-off after 1.5 ms, simple programs and any program, the higher one, both inertias:
+
+| Motor's capacitors | 20 V, 40 mm | 20 V, 46 mm | **16 V, 40 mm** | **16 V, 46 mm** |
+|---|---|---|---|---|
+| 100 µF | 37 to 39 N | 34 to 36 | 35 to 36 | 32 to 34 |
+| 150 | 40 to 41 | 37 to 39 | 37 to 39 | 34 to 36 |
+| 300 | 46 to 47 | 43 to 45 | **42 to 44** | **40 to 41** |
+| 500 | 52 to 53 | 49 to 50 | **47 to 49** | **45 to 46** |
+| 1,000 | 63 to 64 | 60 | **56 to 57** | **53 to 54** |
+
+**16 V alone isn't enough from 300 µF on.** What helps, at 16 V, for 300 / 500 / 1,000 µF:
+
+| Change | 40 mm | 46 mm |
+|---|---|---|
+| none | 44 / 49 / 57 N | 41 / 46 / 54 |
+| 1.0 W instead of 1.5 | 42 / 47 / 56 | 39 / 44 / 53 |
+| 0.5 W | 39 / 45 / 54 | 37 / 43 / 52 |
+| cut-off at 15°/s instead of 25 | 38 / 42 / 50 | 35 / 39 / 47 |
+| cut-off at 10°/s | 35 / 38 / 45 | 32 / 36 / 42 |
+| **undervoltage cut-off at 15.3 V** | 38 / 43 / 51 | 36 / 40 / 49 |
+| **undervoltage and 15°/s** | **34 / 38 / 46** | **33 / 37 / 44** |
+
+- **Undervoltage cut-off, proposed:** whoever presses with the energy in the capacitors has to lower their voltage. If the hardware switches off for good at 15.3 V, only what's between 18 and 15.3 V is there for the slow press, 28 % of it. The rest only works during the last 1.5 ms. Not drawn.
+- **1,000 µF doesn't get under 40 N with any of these.** No upper limit found in RobStride's papers. **Guess only:** the capacitors have to stand 60 V, and 1,000 µF for that need several cm³, in a motor 41 mm across that weighs 191 g. That makes 1,000 unlikely, it proves nothing about 300 or 500.
+- **A lower voltage doesn't go any further,** the motor needs 15 V.
+- **Condition for all of this: once the motor is off, the leftover weight (up to 0.1 Nm) doesn't move the head.** If it falls on after the cut-off, the finger gets 43 to 60 N, whatever the capacitors are. The motor's gear drags with about 0.13 Nm (0.14 A without load, RobStride). Whether that's there with a clutch that slips easily or a worn gear, and when the head is already moving, has to be measured.
+- Nothing measured. The finger is a spring without loss, the gears lose nothing.
+
+**Does 16 V dip under 15 when the motor starts?** Steady at least 15.7 V at the converter (hart). **As soon as my power limit acts, yes:** 300 µF give 3.3 mJ on the way from 16 to 15.3 V, so 1 W too much lasts about 3 ms. **So the motor's own current limit has to stay below my limit in normal use.** That's a program, so it only avoids false trips. The hardware has to be safe without it. Between 15.7 and 15.3 V there's little room for leads and tolerance, to be worked out with hart.
+
+**Afterwards it stays off:** the nod lock only takes a person's buttons, and only while the motor's supply is under 10 V. Then the start test runs again. **But that's still at 30 V, the robot's value.** On the desk the same threshold has to be the 15.3 V. Neither is in the lock's model or drawn.
 
 ## Angle sensor behind the clutch (hart, 2026-12-22, checked, not drawn)
 

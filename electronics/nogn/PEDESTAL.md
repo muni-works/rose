@@ -1,5 +1,7 @@
 # One head, on the robot, in the hand and on the desk
 
+**2026-12-23: the desk base belongs to skul now** (coordinator, after Cam). The parts about the base below are a handover, nogn doesn't draw it. They're for 48 V and older than the plan with about 20 V for the neck motors, see [DESK_NECK_LIMIT.md](DESK_NECK_LIMIT.md).
+
 For the coordinator, 2026-12-22, after Cam's decision: one head with a battery, swappable while it runs, also on a desk pedestal. **Paper only. Nothing drawn, ordered or measured.** **[D]** maker's sheet, **[C]** calculated, **[E]** estimate.
 
 ## Short version
