@@ -82,7 +82,21 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - Clearing a trip: always with `BUS_CUT` for the breaker and `P*_ENM` low for a port. After a short circuit TI's chip only resets with its enable pin below 0.3 V; the stop button's diode doesn't pull that low, and `HS_INP` alone isn't enough.
 - Tool coupling (chuk), contacts at 150 and 330 degrees: ground on the head, tool motor on an arm. **Whatever drives them stays off until it has read which tool is attached.** nerv has no driver for them and no wires to them.
 - `U7`: spare pins to analog mode, also `PB3` and `PB4`. `U18`: `GPIO0` and `GPIO1` to outputs.
-- **Pack: 15 A average for good.** More only for a short time: 20 A for 60 s, 30 A for 20 s, then back to 15 A or less for 5 minutes. **These times are guesses** until the first heat measurement on the bench. After that the robot slows down, then sits down.
+- **First robot, until `Q1`'s temperature was measured at the first power-up: at most 10 A on average over any 1 s, never above 28 A.** That is 28 A for at most 0.36 s in any second. It covers a `Q1` that runs on its body diode unnoticed. Above it the program lowers all motors' torque, then the robot sits down. The 20 A for 60 s and 30 A for 20 s are out until then.
+  - `HS_IMON` doesn't see the computer, its 48 V branches off before `RS1`. Add 1 A for it until its real draw is measured.
+  - Calculated, not measured, with the board's real copper (6.8 of 8 layers filled on average, 6.5 around `Q1`). Sensor at 60 C, `Q1`'s limit 175 C. "Highest" is Infineon's highest diode voltage (diagram 12), about 1.07 V at 28 A; typical is about 0.66 V.
+
+    | Rule | Typical diode | Highest diode | Highest, vias carry no heat |
+    |---|---|---|---|
+    | 15 A over 2 s | 148 C | **204 C** | **254 C** |
+    | 15 A over 1 s | 140 C | **191 C** | **235 C** |
+    | 15 A over 0.25 s | 130 C | 175 C, no reserve | **218 C** |
+    | 10 A over 2 s | 131 C | **177 C** | **210 C** |
+    | **10 A over 1 s** | **121 C** | **159 C** | **189 C** |
+
+  - The last column is on the pessimistic side. It's the reason to measure before the limit is raised.
+  - With only a quarter of the copper even 15 A without peaks would be far too much (well over 200 C). This board has over three times that.
+- Pack, once that measurement allows it: 15 A average for good. After that limit the robot slows down, then sits down.
 - **No motor is enabled before its torque limit was written and read back**, the waist's and neck's too. Without the limits one arm could draw 35 to 53 A (lymb, calculated). Neck (skul): two RS05, 0.35 N m turning and 0.5 N m nodding, under 0.5 A together; with failed limits roughly up to 14 A. The computer drives them, so its program checks them. Waist: 8.5 N m, enough for getting up and walking (rose, simulated).
 - **Arm port above 14.3 A on average for 2 s** (`P*_IMA` reads to about +-5 % at 15 A at worst). In this order, from lymb: stop moving and hold; 1 s later, if it's still too high, lower the torque limits; then lower the arm gently; switch the port off last, at the latest 20 s after the start. Not the limits first: nobody has measured whether a loaded motor lets go for a moment when its limit changes. A jammed arm holds and reports, the 20 s still count. Leg ports: same limit, their order of steps isn't agreed yet.
 - **Brake heat:** add up the energy that goes into the brake resistors: `VBUS_ADC` squared over the lowest resistance the pair can have, while `BRK_OK` reads low. Both go to `U7`'s converter; read them together, at least 5000 times a second. The sum falls by 1/3000 of what is left every second. **Above 20 kJ: don't enable the motors again** (rose, by hand, for a chest already at 45 C; the first run with a sensor on the rear plate replaces both numbers). The hardware also brakes while the program restarts, and nobody counts that, so after every reset start at 10 kJ or at the value saved in `U27`, whichever is higher. No cooling counted for the time without power, because nerv has no clock that runs on. The 50 C rule stays as the second check.
@@ -90,8 +104,8 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - Board at 50 C: the robot sits down. The program reads the motion chip `U26` and `U7`'s own sensor and takes the higher one. **Corrected on 2026-12-23:** the transistor sensors (`Q5`, `Q31` to `Q34`) can't be read. They only make their own chip switch off at about 150 C (140 to 160). The board is warmer than the air, the offset isn't known, so the board's reading counts as the air's.
 - **Board at 60 C (the same two sensors, the higher one, for 5 s): switch off.** Lower the arms, all ports off, then `BUS_CUT` high. Not to be armed again until the board is out and `Q1` with `U1` has been checked. This is for a `Q1` that runs on its body diode, 10 W at 15 A.
   - Both sensors are near enough: `U7` 23 mm and `U26` 33 mm from `Q1`. Calculated with a simple plate model, not measured: 10 W lasting lifts them by about 35 to 75 C (more in a closed chest), the 50 C rule comes first, after roughly 2 to 3 minutes from 25 C.
-  - `Q1` itself is then 35 to 70 C hotter than `U26`, about 95 to 130 C at 60 C (limit 175 C). With little copper around it, the model's worst case, it's 115 C hotter and right at the limit. So measure `Q1`'s temperature against both sensors at the first power-up and correct the 60 C with it.
-  - **Too slow for the short peaks:** 30 A for 20 s is 20 W in such a `Q1`. It gets about 115 C hotter in that time, the sensors only 10 to 20 C. From a board at 50 C that's about 165 C, with little copper over the limit. The program can't catch that.
+  - **Corrected on 2026-12-23** with the board's real copper: per watt `Q1` sits 6 to 9 C above the sensors. At 10 W and a reading of 60 C that's about 120 to 150 C (limit 175 C). The earlier 95 to 130 C came from a model that was too simple. Measure `Q1`'s temperature against both sensors at the first power-up and correct the 60 C with it.
+  - **Too slow for short peaks:** `Q1` heats up within seconds, the sensors take minutes. That's why the current limit above exists.
   - The sensors notice heat, not its cause: a long hard run on a good board can also reach 60 C. At a few ampere the fault may stay unnoticed, `Q1` then stays cooler too.
   - `U26` can be off by 15 C (ST, table 4). Before the first session compare it once with a thermometer at room temperature and store the difference. `U7`: use ST's stored calibration values.
 
