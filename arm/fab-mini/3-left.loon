@@ -1,3 +1,4 @@
+; OUT OF DATE since 2026-12-23, NOT RELEASED, DO NOT MAKE: gets reshaped so the smooth shell fits over it. Used for the right and the left arm. Older exports (STL, STEP) of this file are out of date too.
 ; 3-left of the lymb mini, both arms, the same part. DO NOT MAKE until its exported file has been measured. Drawn in ../lymb_mini_folded.loon
 [use arm.lymb_mini_folded [p3-left]]
 [root p3-left "al6061"]

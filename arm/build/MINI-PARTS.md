@@ -13,16 +13,16 @@ Prices: **list** = seen on a shop's page earlier in 2026, may have changed. **gu
 | wire (plus and minus Cooner AS999-16, bonding AS999-18, thin CAN pair), plugs (XT30 2+2) | 1 lot | | $80 | guess |
 
 ## Have made
-**Out of date since 2026-12-23: `1-chest-plate` and `2-turret`, right and left,** and every STL or STEP made from them, also the ones that passed the check. The way for J1's cable changes ([why](../study/arm-range/README.md#cables-through-the-shoulder)). They get redrawn, exported and measured again after Cam has picked the shoulder's look. `1-stop-block` doesn't change.
+**Out of date since 2026-12-23: `1-chest-plate`, `2-turret`, `3-right`, `3-left`, `4-upper` and `5-forearm`, for both arms,** and every STL or STEP made from them, also the ones that passed the check. In parts 1 and 2 the way for J1's cable changes ([why](../study/arm-range/README.md#cables-through-the-shoulder)), parts 3 to 5 get new shapes for the smooth shell. They get redrawn, exported and measured again after Cam has picked the shoulder's look. `1-stop-block` doesn't change.
 
 | file in `arm/fab-mini/` | material | right | left | each | sum, guess |
 |---|---|---:|---:|---:|---:|
 | **OUT OF DATE** `1-chest-plate`, `-left` (same cut, countersinks on the other face) | 6061-T6, 4 mm | 1 | 1 | 91 g | $90 |
 | `1-stop-block`, `-left` | 42CrMo4, hardened and tempered, 700 MPa yield or better | 1 | 1 | 59 g | $180 |
 | **OUT OF DATE** `2-turret`, `-left` | 7075-T651, milled | 1 | 1 | 314 g | $520 |
-| `3-right` and `3-left` | 7075-T651, milled | 1 + 1 | 1 + 1 | 122 g | $320 |
-| `4-upper` | 7075-T651, milled | 1 | 1 | 205 g | $250 |
-| `5-forearm` | 7075-T651, milled | 1 | 1 | 173 g | $250 |
+| **OUT OF DATE** `3-right` and `3-left` | 7075-T651, milled | 1 + 1 | 1 + 1 | 122 g | $320 |
+| **OUT OF DATE** `4-upper` | 7075-T651, milled | 1 | 1 | 205 g | $250 |
+| **OUT OF DATE** `5-forearm` | 7075-T651, milled | 1 | 1 | 173 g | $250 |
 | `7-spacer` | 5052, 1.6 mm | 3 | 3 | 2 g | $30 |
 | `8-spacer-j4` | 5052, 1.6 mm | 1 | 1 | 4 g | $10 |
 

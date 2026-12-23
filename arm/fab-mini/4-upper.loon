@@ -1,3 +1,4 @@
+; OUT OF DATE since 2026-12-23, NOT RELEASED, DO NOT MAKE: becomes 9 mm thick at J4 instead of 12, with a corner taken off. Used for the right and the left arm. Older exports (STL, STEP) of this file are out of date too.
 ; 4-upper of the lymb mini, both arms, the same part. DO NOT MAKE until its exported file has been measured. Drawn in ../lymb_mini_folded.loon
 [use arm.lymb_mini_folded [p4-upper-dist]]
 [root p4-upper-dist "al6061"]
