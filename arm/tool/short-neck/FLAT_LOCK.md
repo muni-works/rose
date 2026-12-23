@@ -6,7 +6,7 @@
 The picture is cut from the exported meshes (`flat_lock_picture.mjs`).
 
 ## Drawn in 3D and checked for clashes
-`flat_lock.mjs`, 41 cases on a 0.2 mm grid: standing still on robot and desk, latch pressed, leaning up to 15.3 degrees in five directions, head looking to both sides up to its stops, turn motor 0.8 mm longer and shorter, turning out, lifting off, and whether latch and bolt really block. **No clashes, with one exception that's allowed:** if everything leans toward the latch in a hard fall, the latch's step presses on the bolt. The bolt bends and gets swapped afterwards.
+`flat_lock.mjs`, 43 cases on a 0.2 mm grid: standing still on robot and desk, latch pressed, leaning up to 15.3 degrees in five directions, head looking to both sides up to its stops, turn motor 0.8 mm longer and shorter, turning out, lifting off, and whether latch and bolt really block. **No clashes, with one exception that's allowed:** if everything leans toward the latch in a hard fall, the latch's step presses on the bolt. The bolt bends and gets swapped afterwards.
 - **It only shows overlaps, not how much air is left.** Anything smaller than the grid can be missed.
 - **The latch is straight back now,** in line with the desk's USB-C (Cam), on the robot too, because it's the same head. Lugs, contacts, switches, bolt and coil turned along by 45 degrees, nothing changed between them. `lock_layout.mjs` still counts in the old angles, only the distances matter there. The older sketches show it at the back right. rose checks notch and screws.
 - **Changed from the sketch:** the latch's tab is 11.2 mm wide instead of 12, its tongue starts at r 20 instead of 19 so that it clears switch A while turning, and the post of switch B stands at r 11.6.
@@ -113,11 +113,18 @@ If 5 Nm turn out too low after wear, a deeper notch or thicker lugs come first (
 Only a base for the head: the lock's lower half, the latch, the contacts, and wires to the USB-C. No other board, no bolt, no coil. audit's yes to the electronics is still open. Disc 24 mm high.
 - **Wires:** from under the contact board straight back, on the floor at -22 under the latch. With the latch pressed 4.4 mm of height stay free there, 12 wide. Drawn, clear.
 - **Switches A and B stay,** they sit in the head's half and only feel latch and turn. On the desk the head itself has to read them.
-- **Pressing the latch can be the fast stop:** A opens before anything turns, and the head has to cut its motors then. Needs nogn.
-- **Taking the head off isn't a fast stop.** The head turns against the neck first, up to its stop at 95 degrees, at most 190 when it looks the wrong way. Only then does the lock turn, 45 degrees more. By hand the flat springs hold about 7 Nm, more than the base's rubber holds on the desk (2 to 5 Nm), so someone has to hold the base with the other hand.
-- **Contacts:** the line that wakes the charger has short pads and parts after about 11 degrees, the power ones after 26 or more. In the head it also has to run through A, so it opens first and closes last. How long the charger then takes to switch off has to be measured, until then the pads can still carry voltage for a moment.
+- **Pressing the latch is meant to be the fast stop** (audit, skul): A opens before anything turns and cuts the motors, nothing else. The computer stays on. **Until someone builds the part that cuts the motors, it isn't a stop.** One hand, at most 15 N, also while the head moves.
+- **Taking the head off isn't a fast stop.** One hand holds the base, its thumb presses the latch, the other turns the head. First freely to the stop, 95 degrees when it looks straight ahead, 190 at worst, then 45 more. The latch only has to be pressed at the start, then the hub's ring holds it down. Putting the head on needs no press.
+- **Weaker flat springs in the desk's half: about 2 Nm** (audit, skul). 0.45 mm thick, 3.6 high, by hand 2.2 Nm, 1.5 with one missing, 1.6 and 1.1 with the notch worn by 0.1 mm. **Limits, latch taken out, worn and greased after 500 swaps: at least 1.5 Nm with all three, at least 1.0 with one removed, at most 3 by hand.** And 1.0 has to stay at least 1.5 times above what the finished turning clutch really passes on. The robot keeps 4 and 2 Nm.
+- **The two lower halves can't be mixed up** (audit): the robot's has a tube 26 mm longer that doesn't fit over the desk's floor. The desk's has no flange, so nothing can hold it on a robot. The springs differ too: the desk's are higher than the robot's pocket, the robot's thicker than the desk's. Pockets still have to be drawn that way, both halves get a stamped mark as well.
+- **Lifting everything by the head** (audit): 100 N straight up and 3 Nm of turning at once, nothing lets go. The latch's tongue takes that easily by hand (about 130 N). **Not shown for the neck itself:** what keeps it from being pulled off the bearing isn't drawn.
+- **13 contacts instead of 11:** two new ones at r 19.7 for the USB-C's wake-up lines, CC1 and CC2. They fit, 1.2 mm to the power pads, 0.9 to the ledge. The robot's board has no pads there, so none of its voltage gets onto them. Only the head's power pair and these two are used on the desk (nogn).
+  - **They part at 6.5 degrees, the power pads at 26.** nogn's board needs 10 ms in between to stop drawing current. With 1.5 degrees lost on each side: 19 ms at 15 rad/s, and 10 ms up to 29 rad/s. If the head jumps out by itself with 3 Nm it's 16 ms, with 7 Nm just 10. By hand, head's inertia guessed at 0.004 kg m2, without friction and the hand's weight. Has to be measured.
+  - **If one wake-up line sticks or is bridged, nobody notices.** Proposal: the head also stops drawing current when switch B opens.
+  - The power pads may still carry up to 20 V when they part, without current from the computer.
+  - Up to 5 A at 20 V. No pin is chosen, so not shown, tested with one contact of a pair missing.
 - **Held from below:** four M3 with spacers at r 25.4, at 45 degrees to the latch, pull the lower half onto its shoulder. Drawn as posts.
-- **Water:** the floor at -22 is the lowest spot, the board's lower edge 2.6 above it, the pads 4.2. Drain at r 27 in front, drawn with 6 mm. Solder joints under the board have to be sealed.
+- **Water:** the floor at -22 is the lowest spot, the board's lower edge 2.6 above it, the pads 4.2. Two drains, 6 wide and 2 high, run on the steel plate to the outside, one in front from 25 mm on, one back from the wires' channel (skul). Solder joints under the board have to be sealed. nogn reads more than about 100 ohms at A as open.
 
 ## Side by side: contacts, springs, latch
 By hand and with `lock_layout.mjs`, angles only, no tolerances. **They fit.**
@@ -126,6 +133,9 @@ By hand and with `lock_layout.mjs`, angles only, no tolerances. **They fit.**
 - **For the finished drawing (audit):** at least 0.5 mm to other nets with all tolerances, a worn bearing and a slightly bent pin. No bare copper between the rings.
 - **Switch B:** 13 x 5 mm, across the two inner rings where no pins are, r 6.5 to 11.5, its post just ahead of it. 3 degrees are only 0.61 mm there, so it needs a precise switch or an adjustable post. Only 0.3 mm to switch A.
 - **Latch:** its tongue sits in the part that no pin and no lug passes while it's up. While turning it's down.
+  - **Guide:** a block on the lower half behind the shoulder, with a T slot. A rib on the latch slides in it, 10 mm high in use, 0.15 mm of play in all. Pressed 7.5 mm off centre it doesn't jam by hand calculation (friction 0.3), but just under half the force is lost. So the springs may push back with about 7 N at most, for 15 at the thumb.
+  - **Stop under the inner end,** so a tilted latch still frees the head. A feels the same end, so it opens first.
+  - **Still open:** where its two springs sit, and what holds it up when there's no head on.
 - **Springs:** 0.7 mm thick, about 15 mm long, one in each gap between the lugs. Notch 0.37 mm deep. By hand 7.3 Nm for all three, 4.9 with one missing, 5.3 with the notch worn by 0.1 mm. Friction and grease aren't in it, and at this depth every tenth of a millimetre counts. Each one gets a closed pocket.
 
 **Switches for hart's battery**
