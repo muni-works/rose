@@ -223,8 +223,17 @@ The visible end becomes a plain Ø60 black disc with one button.
     and closes first, EN is shortest and closes last.
   - Picture, actual size, drawn from the exported parts: `chuk-contacts.pdf` (`chuk-contacts.png`). Page 2 laid on page 1 must put every contact on its own colour.
   - Outline: r 17.1 to 22.9, cut back to r 19.15 from 3.6 to 32.4° round the latch hole. Pads stay 0.5 from the edge.
-- **Nothing switches a tool's 48 V yet.** The table above plans an eFuse that waits for EN, but that board isn't designed. Until then a tool's 48 V is
-  live as soon as its contact closes, about 33° before the lock.
+- **Nothing in the chuk switches a tool's 48 V.** A tool's 48 V is live as soon as its contact closes, about 33° before the lock, and the contact takes the
+  inrush. The switch planned in the table above was never designed. It is an open question for the contact ring's job, not a protection to count on.
+- **Rule for the first robot: change hands only with that arm's port off** (coordinator, 2026-12-23). nerv switches each port on its own. The program's "change hand" step:
+  1. Rest the arm on something. Port off means the arm's motors let go.
+  2. Port off.
+  3. Wait until no motor on that arm answers any more, then 10 s longer.
+  4. Change the tool and let it lock.
+  5. Port on. Recognise the tool before the arm moves.
+  - The 10 s are a start value, not calculated: RobStride doesn't publish the motors' capacitors. A motor needs at least 15 V to run and draws at most 18 mA
+    at rest, so silence means the big part is gone and some volts may stay. Before the first change, measure once with a meter at the open chuk how long it takes to fall under 12 V,
+    with every motor and gryp on, and set the wait to at least twice that.
 - Any future tool body must be turnable (the knub ball and gryp D's round shell are).
 - Not drawn yet: the release cam, the dock, the leaf lead-in bend, and adapter pocketing (−10 g possible).
 - nogn wants this mount for the head: it would need about 2 more positions and a link spec (sent them a brief).
