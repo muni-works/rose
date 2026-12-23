@@ -9,6 +9,8 @@
 [let BOLT 1.0]          ; 1 while the pads are live: the bolt sits under the latch's step. 0 without voltage
 [let SNAP 1.0]          ; 1: flat springs sit in the hub's notches. 0: pushed back while turning
 [let LOOK 0.0]          ; head looking to the side: neck turned against the motor, deg. The stops are at 95
+[let PULL 0.0]          ; neck pulled up against the hub, mm. Bearing and its fit left out of it
+[let RING 0.0]          ; slide ring pushed up along the sleeve, mm
 [let LONG 0.0]          ; turn motor longer or shorter than nominal, mm. Maker: 44 +-0.5, with our parts 0.8 at worst
 [let DESK 0.0]          ; 1 draws the desk disc instead of plate, skin and shoulder motors
 [let CUT 0.0]           ; for pictures: 1 cuts along x, 2 along y, 3 through the latch
@@ -29,11 +31,12 @@
 [let SPRING 319.0]        ; middle of the first flat spring, in the gap no lug passes
 ;; ---- head's half, stands still inside the neck
 ;; floor under the motor, seat of the bearing, long sleeve round the motor, hub with lugs. Window for the plug at the front
-[let hub-round [union [disc 24.4 -8.6 -6.1] [union [tube 23.2 25.0 -8.5 0.0] [union [tube 23.2 24.2 -0.5 36.0] [union [tube 21.4 24.4 -14.8 -8.4] [three 24.2 27.2 -14.8 -11.6 LUG 20.0]]]]]]
+[let hub-round [union [disc 24.4 -8.6 -6.1] [union [tube 23.2 25.0 -8.5 0.0] [union [tube 23.2 24.2 -0.5 37.0] [union [tube 21.4 24.4 -14.8 -8.4] [three 24.2 27.2 -14.8 -11.6 LUG 20.0]]]]]]
 [let hub-cuts [union [box -8.4 20.0 -1.3 8.4 30.0 5.6] [union [at-latch [box -6.3 -26.0 -15.8 6.3 -20.0 -12.7]] [three 23.9 25.0 -14.9 -11.5 SPRING 4.5]]]]
 ;; turning stops: two noses on the hub, a block hanging in the neck at the back. The strips for the head's cables lie under them, all round except at the plug
 [let nose [fn [a] [sector 24.6 32.0 3.0 5.8 a 6.0]]]
-[let hub [turned [union [nose 162.0] [union [nose 18.0] [difference hub-cuts hub-round]]]]]
+;; snap ring in a groove of the sleeve, over the slide ring: if someone lifts by the head, the neck's step pulls on slide ring and snap ring, not on the bearing's fit. Goes in from above before the clutch
+[let hub [turned [union [tube 23.8 24.7 35.1 35.9] [union [nose 162.0] [union [nose 18.0] [difference hub-cuts hub-round]]]]]]
 [let cables [turned [difference [sector 20.0 40.0 -2.0 4.0 90.0 22.0] [tube 25.3 33.6 -1.1 2.7]]]]
 ;; slip clutch on the motor's output, which is r 15: disc between two linings, pressed by a wave spring. Lower ring and pressure plate turn with the neck
 [let pin-hole [fn [a] [rotate 0 0 a [translate 9.5 0 38.0 [cylinder 2.1 4.2]]]]]
@@ -45,7 +48,7 @@
 [let motor [turned [union [disc 23.0 -6.0 [+ 38.0 LONG]] [union [drive-pin 2.0 30.0] [union [drive-pin 2.0 150.0] [drive-pin 2.0 270.0]]]]]]
 [let plug [turned [box -8.0 23.1 -1.0 8.0 32.3 5.3]]]
 [let bearing [turned [tube 25.0 32.5 -8.4 -1.4]]]             ; 50 x 65 x 7
-[let slide-ring [turned [tube 24.2 25.2 30.0 35.0]]]
+[let slide-ring [turned [translate 0 0 RING [tube 24.2 25.2 30.0 35.0]]]]
 ;; board under the floor with its pins: r 16 four power nets doubled, r 11.5 signals, r 7 network
 [let pin [fn [r a] [rotate 0 0 [- a 45.0] [translate r 0 -17.7 [cylinder 0.75 7.7]]]]]
 [let pins-out [union [union [union [pin 16.0 0.0] [pin 16.0 14.0]] [union [pin 16.0 71.0] [pin 16.0 85.0]]] [union [union [pin 16.0 142.0] [pin 16.0 156.0]] [union [pin 16.0 213.0] [pin 16.0 227.0]]]]]
@@ -57,7 +60,7 @@
 [let switch-a [turned [rotate 0 0 270.0 [box 13.5 -6.5 -16.0 18.5 6.5 -10.3]]]]
 [let switch-b [turned [rotate 0 0 245.0 [box 6.5 -6.5 -16.0 11.5 6.5 -10.3]]]]
 ;; ---- the neck's inside, turns round it. Wall round the bearing, room for the plug, body, step under the slide ring, block for the turning stops, lower ring of the clutch, lid
-[let neck [translate 0 0 LIFT [rotate 0 0 [+ LOOK 0.0001] [union [sector 26.0 32.0 3.0 6.2 270.0 7.0] [union [union [tube 32.5 35.0 -8.0 -1.3] [union [union [tube 34.0 35.0 -1.4 1.5] [tube 34.0 37.5 0.3 2.0]] [tube 34.0 35.6 1.9 6.1]]] [union [union [tube 25.3 35.0 6.0 7.5] [tube 25.3 26.3 7.4 38.5]] [union [union [tube 24.5 25.4 28.3 29.7] [tube 24.5 25.4 35.3 39.0]] [union [tube 15.6 25.4 38.9 40.4] [union [tube 25.3 26.3 38.4 46.5] [disc 26.3 46.3 48.7]]]]]]]]]]
+[let neck [translate 0 0 [+ LIFT PULL] [rotate 0 0 [+ LOOK 0.0001] [union [sector 26.0 32.0 3.0 6.2 270.0 7.0] [union [union [tube 32.5 35.0 -8.0 -1.3] [union [union [tube 34.0 35.0 -1.4 1.5] [tube 34.0 37.5 0.3 2.0]] [tube 34.0 35.6 1.9 6.1]]] [union [union [tube 25.3 35.0 6.0 7.5] [tube 25.3 26.3 7.4 38.5]] [union [union [tube 24.5 25.4 28.3 29.7] [tube 24.9 25.4 35.3 39.0]] [union [tube 15.6 25.4 38.9 40.4] [union [tube 25.3 26.3 38.4 46.5] [disc 26.3 46.3 48.7]]]]]]]]]]
 ;; ---- the torso's or disc's half. Claws with the shoulder that rests on the lip, wall, ledge under the lugs. On the robot the tube and the flange under the crush ring
 [let torso-top [union [tube 27.4 35.4 -11.4 -8.6] [union [three 24.6 27.6 -11.4 -8.6 LUG 18.5] [union [tube 27.4 29.8 -17.8 -11.3] [tube 21.6 27.6 -17.8 -15.0]]]]]
 [let torso-round [if [> DESK 0.5] torso-top [union torso-top [union [tube 23.8 25.6 -44.0 -17.0] [union [tube 23.8 27.4 -44.0 -39.5] [tube 25.5 31.9 -44.0 -41.0]]]]]]
