@@ -1273,3 +1273,39 @@ Answers in:
 - audit asked whether nothing could close nearer than 50 mm instead of 40. By hand: not in this head. An opening of about 51 round the axis is about 96 long on the underside, which is about 107 long, so little of the chin's underside is left, and the board would be about 19 in the way instead of 10.
 
 Next, after Cam is back: show the picture, then board place, finger test off centre, slot size, air in and out, balance point.
+
+### Board, air and gas slot in the new shell (2026-12-23, calculated from the shape, boxes, nothing measured)
+
+Cam on the new neck top: "beautiful, great work!". Coordinator: the board gives way, not the neck.
+
+**Board (`boardfit.rs`).** Free to the shell's inside, 3 mm wall; the shoulder sweeps up to z 62.5 at the back.
+
+| Try | Result |
+|---|---|
+| Today's place | 11 mm into the neck's space, cooler 6 mm through the shell at the bottom |
+| 15 up | clear of the neck, board 4 and cooler 12 mm through the shell at the top |
+| 10 back | cooler 16 mm through the back |
+| **Shorter and wider, computer lying** | **fits** |
+
+- Proposal: board 76 wide, z 63 to 124.5, front face stays at x -37 (4,670 mm2, today's 56 x 85 is 4,760). Computer module lying, 70 wide, z 64 to 114. SSD z 63 to 93 beside the wall. Smallest gap to the shell 4.8 at the board, 6.1 at the module.
+- Cooler 70 x 50, fins that follow the shell: 14 deep in the middle, 10 at y 25, 4 at the edge, about 46 cm3 against 42 drawn before. Its airflow is not calculated.
+- Beside the board 4.3 to 5.0 cm2 per side stay free for warm air. hart's board stood there and needs another place.
+
+**Gas slot (`openings.rs`), ended at x -23 so it does not blow across the ears, middle half covered:** at z 127 158 long, 8 high gives 6.3 cm2, **9 high 7.1**, 10 high 7.9. Needed 6.4. Ends turned backwards not counted.
+
+**Air in.** The flat underside has room for only 2.0 cm2 of slots under the chin, 0.8 beside the neck and 3.3 further back (before slot bars). The earlier 15 cm2 are gone, the new opening takes them. New idea: the 2 mm gap round the neck's shoulder is about 230 long, so about 4.6 cm2, faces down and is hidden. All together roughly 6 to 8 cm2. Dust, and whether the gap may stay open, not settled.
+
+**Air out.** The upright seam near x 17 is 66 long per side on the flanks (z 60 to 125). 2.6 cm2 per side need 3.9 mm of width, 2 mm give 1.3.
+
+**Warmest room at 36 W (`newair.rs`, clean / dirty filter / harsh), same fan and old cooler:**
+
+| In, cm2 | Out, cm2 | C |
+|---:|---:|---|
+| 7 | 2.6 | 12 / 12 / below 0 |
+| 7 | 5.2 | 26 / 25 / 10 |
+| 7 | 8 | 30 / 29 / 16 |
+| 9 | 10.5 | 33 / 31 / 20 |
+
+So a thin seam alone is not enough, and even a 4 mm seam misses the goal of 30 C. Open with hart: more outlet, for example through the ears if they move forward.
+
+gryp: skin hole on the robot 82.4 instead of 84, slit 3.7. Fine for the shape. Latch under a soft cap level with the surface, 15 x 7: liked, slightly dished, same colour, no mark. Cam has not seen it.
