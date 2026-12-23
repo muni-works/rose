@@ -580,7 +580,7 @@ Pushes above about 0.4 m/s mostly topple it, in a held step some from 0.16.
 
 **Correction, 23 December: healthy runs can go past these limits, but only when pushed hard while sitting down.** Two more sets of random starts: 6 of 60 healthy slow sits went past one of them, all pushed at 0.4 m/s or more (sideways lean up to 8.7 degrees, tilt rate up to 79 forward, 56 back and 37 sideways, one joint at 6.0). None of 24 sits without a push did, nor any of 109 runs standing or in a held step. In the support the motors then go off for nothing, which does no harm.
 
-**The twist joints:** in healthy runs they were at most 1.7 degrees off, held for 50 ms. A jammed or limp twist joint reached 0.1 to 3.4 in 46 runs, so the two overlap and **no limit finds it while the robot moves.** With 6 degrees none was noticed. None of those 46 runs toppled in the 3 s watched. Only the check before moving finds a jammed one.
+**The twist joints:** in healthy runs they were at most 1.7 degrees off, held for 50 ms. A jammed or limp twist joint reached 0.1 to 3.4 in 46 runs, so the two overlap and **no limit finds it while the robot moves.** With 6 degrees none was noticed. None of those 46 runs toppled in the 3 s watched. Only the check before moving finds a jammed one. **Audit accepts that in the support only: a limp twist joint has to be noticed before free walking.**
 
 **One leg joint fails** (counted with nearly the same limits, set separately for each of the three cases; held steps that fell by themselves left out):
 
@@ -626,7 +626,7 @@ Pushes above about 0.4 m/s mostly topple it, in a held step some from 0.16.
 | 3 degrees (knee 6) | 100 N | 4.8 | 1.5 | 1.5 | 2.8 | 1.9 | 1.9 | 0.03 |
 
 - **A tight strap doesn't make a jammed joint look healthy.** Nothing fell in any of these healthy or jammed runs.
-- **So it's 3 degrees (6 at the knee), and under 0.5 means no start (audit, 23 December).** Tested at 50, 100 and 150 N, 24 healthy and 24 jammed runs each: healthy joints move at least 1.3, the twist 1.8, a jammed one at most 0.04. Nothing fell. The strap is set to 80 to 120 N for now.
+- **So it's 3 degrees (6 at the knee), and under 0.5 means no start (audit, 23 December).** Tested at 50, 100 and 150 N, 24 healthy and 24 jammed runs each: healthy joints move at least 1.3, the twist 1.8, a jammed one at most 0.04. Nothing fell. **The strap may be set anywhere from 50 to 150 N, aim for 100 (audit). Only for this check.**
 
 **A limp joint, by torque** (asked by nerv). Two kinds: (1) the motor doesn't push, (2) something is broken between motor and leg, so the motor follows its target and feels only its own friction.
 - **Kind 1: compare the torque the motor reports with the torque it should make,** stiffness times error. While both legs move together a limp joint was 0.4 to 7.7 degrees off its target, so 2 N.m or more should be there and nothing is. **Judge a joint only where at least 5 N.m should be there,** about 1 degree of error at hips and knees and 1.1 at the ankles (rose, 23 December). In the check with 3 degrees every limp knee, hip and ankle got that far, but only about half of the sideways and twist joints. The rest is "not checked".
@@ -648,7 +648,7 @@ Pushes above about 0.4 m/s mostly topple it, in a held step some from 0.16.
 | Held step, 50 mm | 26 | 128 mm | 0 | 768 N |
 | Slow sit, 10 mm | 155 | 62 mm | 0 | 471 N |
 
-It makes no difference that matters. **30 ms is the figure nerv may use.**
+It makes no difference that matters. **30 ms is the figure nerv may use (audit agreed).**
 
 **A knee that is loose from its motor, seen by the trunk alone** (joint error not used): standing, in a held step and sitting down the trunk was 8.5 to 8.7 degrees off its plan at the limit, mostly backward, or 7 sideways, 0.5 to 3.6 s after the fault. In 15 of 24 sits no limit was passed at all.
 
