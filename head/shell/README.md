@@ -4,7 +4,7 @@
 
 **The way for the air is drawn, but the air is only calculated, see below. Not for 25 W.**
 
-**Drawing, do not make.** The outside, the wall and the joint between the two halves are done. All holders are drawn and both exports are closed. Still open: cooling, and nothing is printed or measured on a real part.
+**Drawing, do not make.** The outside, the wall and the joint between the two halves are done. All holders are drawn and both exports are closed. The air is only calculated, and nothing is printed or measured on a real part.
 
 `shell-outside.loon` is the agreed head: 2.5 mm wall, two lens dishes, oval mouth and ear holes, one seam at x 17 (1.0 wide, 0.9 deep), opening for the neck. Every number has a name in the file.
 
@@ -73,8 +73,6 @@ Cut at the seam. Both slide on along x, the rear one first.
 - **Catch** at the top
 - **Lifting, by hand (`../frame/lift.mjs`, PA12 45 MPa):** a pull upward presses lug and frame together, the screws carry nothing. Head and neck: 6 N each side. The whole robot, 28 kg, all on one half: lug 23 MPa, reserve only 1.9, frame's strut 7.5 MPa. The neck is not in this. **So don't lift the robot by the head.** Pulled downward the inserts carry it, 137 N each; how much they hold in this print is not measured.
 
-**Open: the eyes.** The agreed look has a dark disc in each lens dish. It is neither drawn nor in the parts list. As drawn there is an open hole of about 15 mm in front of each camera, so rain gets in.
-
 **Exported files measured, front 57.3 cm3, rear with its duct 114.8, together about 174 g. Both closed. Front at most 0.1 off its drawing, rear at most 0.2 (the duct has its own room, see "Cooling air"):**
 
 | Smallest room | Fitted | Sliding on |
@@ -120,6 +118,7 @@ Calculated on the exported files, two separate bodies that touch only in the joi
 
 ## Check on the first print, before the computer goes in
 
+- **Before printing:** look at the slicer's layers all along the joint between duct and shell. **If the overlap isn't solid, don't print it.** Don't rely on the 0.24 left without the duct.
 - **Seam gap:** screw the shell together and go round the whole seam with a feeler gauge. **Largest gap allowed: 0.6 mm.** The two cut faces press on each other when the head is pushed; up to 0.6 that is calculated. Over 0.6 anywhere: the computer stays out.
   The groove outside is 1.0 wide and only 0.9 deep. The gauge has to go into the cut at its bottom.
 - **Room at the upper left** beside the board, and the push test there.
@@ -127,7 +126,7 @@ Calculated on the exported files, two separate bodies that touch only in the joi
 
 ## Measurement on the first printed head: air at the nod motor
 
-Robot in the support, **nobody within reach of the head**. Thermometer at the nod motor, computer in the 15 W mode with its normal load, kit's fan on full. Run until the temperature stops rising. **Stop at 50.** Write down the room, the air at the motor, the chip and what both motors report, holding and moving. The two thresholds above come from this.
+Head clamped to a bench or on its desk base, **nobody within reach of the head**. Thermometer at the nod motor, computer in the 15 W mode with its normal load, kit's fan on full. Run until the temperature stops rising. **Stop at 50.** Write down the room, the air at the motor, the chip and what both motors report, holding and moving. The two thresholds above come from this.
 
 ## Holders in the front half
 

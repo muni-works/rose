@@ -50,7 +50,7 @@ import numpy   # noqa: before the path insert (this folder's numbers.py shadows 
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gryp3 as G
-from gryp3 import box, cyl, U, DIFF, mbox, mcyl, msph, hull, vol, RHO, MATS, FLIP, f, TT, NECK, CHUK_R, CHUK_T
+from gryp3 import box, cyl, U, DIFF, mbox, mcyl, msph, hull, vol, RHO, MATS, FLIP, f, TT, NECK, CHUK_R
 CHUK_R = 24.0   # chuk v3 tool plate Ø48 (Cam picked v3, 2026-12-18); gryp3 keeps v2's Ø52
 from manifold3d import CrossSection, Manifold
 
@@ -75,6 +75,7 @@ Z_SD = 4.6                           # longest reach into those front holes
 R_PIN = 17.7 / 2                     # the output's own three Ø4 pins, 3.0 proud, between the M4s; its face is level, there is no spigot
 R_PLUG, A_CONN = 28.5, 217.0         # XT30(2+2) plug in the EduLite's side: solder cups end at r 28.5, the column's inside is r 30.45
 R_TP, A_TP = 17.5, (40.0, -30.0, 140.0, -140.0)   # chuk v3 tool plate 4x M3 into the disc (gen_chuk3.py --gryp, rose claude/gryp-nub)
+CHUK_T = 7.0                          # chuk tool plate: the final arm half's claws reach 6.0 behind its face, so 1.0 stays to the top disc (was 5)
 SHIM = 1.2                           # EduLite back face to top disc (shims, chosen at assembly)
 
 
@@ -459,7 +460,7 @@ class Gryp4(G.Gryp):
         s.item('EduLite front standoffs', 'Ø7 / Ø3.2 x 7 round spacer, 6061 (bought; or turned)', 4, 0.0, 'mass in the standoff line')
         s.screw('top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; motor rotated +37 deg so holes land on 0/90/180/270)', 'M3', 3, s._stock(T + SHIM + 6.5, 'M3', exact_max=T + SHIM + 7.5), head='button', mat=AL)
         s.item('top disc shims', 'shim ring Ø3.2/Ø7, 1.0 + 0.1 / 0.2 (DIN 988), to make %.2f at assembly' % s.shim, 4, 0.3, 'est')
-        s.screw('chuk tool plate -> top disc (tapped), countersunk in the tool plate top', 'M3', 4, 8, head='flat', note='the tool half counts it (numbers.py: pad strip PCB + 4x M3)')
+        s.screw('chuk tool plate -> top disc (tapped), countersunk in the tool plate top. x10, NOT the x8 of the spines', 'M3', 4, 10, head='flat', note='the tool half counts it (numbers.py: pad strip PCB + 4x M3)')
         s.fast[-1]['g'] = 0.0
         nh = 6 if s.size == 'gryp' else 3      # mini: 3 of the 6 (3.8 N.m cap; the pins carry the torque)
         s.nhub = nh
@@ -619,4 +620,4 @@ if __name__ == '__main__':
     print(fn)
     for line, grams, how in g.mass:
         print('  %-70s %6.1f g  (%s)' % (line[:70], grams, how))
-    print('  %-70s %6.1f g   (%.0f with the tool half)' % ('TOTAL without the chuk tool half', g.total(), g.total() + 34))
+    print('  %-70s %6.1f g   (%.0f with the tool half)' % ('TOTAL without the chuk tool half', g.total(), g.total() + 38))
