@@ -386,6 +386,8 @@ skul's sketch: turn motor in the neck, 57 mm visible if it stands on the skin. *
 - **Neck leaning in a hard fall, 12 mm chin,** smallest gap head to chest over all directions: at 20 down 40.8, 39.3 and 37.2 mm with 5, 10 and 15.3 degrees of lean, at 19 back 40.0, 38.6 and 36.9. So the head doesn't hit the chest then. Enough for the first robot (audit).
 - **Later, before people may get close (audit): the 43.3 mm also have to hold with the neck leaning.** Or it has to be shown that the neck only leans that far in a hard fall and springs back by itself. Today's ring stays bent, so at 17 and 16 this is still open. All of it is repeated with the final shapes of head, neck and chest.
 - The gap between chin and neck isn't part of this.
+- **Softer chin (Cam, 23 December): these gaps stay as they are.** No point of the new head is lower or further out than with the 12 mm chin, the corners only rise (skul, compared on a 0.5 mm grid). The nodding part is about 907 g, 8.7 mm behind and 45.6 above the nod axis, under 2 mm from before, so the simulations stay too.
+- **Between chin and neck, just outside the opening, audit's rule "25 mm or never more than 4" isn't met.** The space opens like a wedge and closes when the head nods, before the change too. A bench test has to show that a finger slides out by itself (skul's `FINGER-SLIDE-TEST.md`, a draft). Until then nobody goes near the head.
 
 ## Places for the panel and kore's two trays, neck plate at +110
 Script `places.ts`: boxes, nominal sizes, against pack, shield, boards, posts, shoulder motors, skin and gryp's leaning lock with its free zone. **All three fit together, on paper.** This replaces the older place at the front, which nerv's bigger board and the deeper neck motor have taken.
