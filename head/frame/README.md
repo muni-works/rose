@@ -21,7 +21,7 @@ Holds the kit board on its four holes, down to the neck's two arms. Head frame o
 | upper right (-3,-46,126) | 1.81 | 0.67 | 1.14 |
 | new thin spot, right (17,-45,124) | 1.81 | 0.43 | 1.38 |
 
-  The goal was about 1 mm, so three spots are a little under. **Replaces the 1.07 to 1.17 given here before:** the shell gives about as much as calculated then, but the room was read from a coarse grid and came out up to 0.2 too big. With plastic a quarter softer (1400 MPa) about 0.7 is left at the first spot, by proportion.
+  The goal was about 1 mm, so four spots are a little under. **Replaces the 1.07 to 1.17 given here before:** the shell gives about as much as calculated then, but the room was read from a coarse grid and came out up to 0.2 too big. With plastic a quarter softer (1400 MPa) about 0.7 is left at the first spot, by proportion.
 
 - **Not covered:** print and mounting errors. Guessed at 0.5 and 0.3 mm, together 0.8, so they use up nearly all of it. So measure the gap at the upper left on the first print, and push on it, before a computer goes in.
 - **A fall is far beyond this.** rose's simulation gives 2,000 to 3,650 N on the floor. The shell is not made for that.
