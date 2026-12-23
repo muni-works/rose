@@ -298,24 +298,32 @@ For the fast cut-off (audit, 2026-12-23). Needs the finished board, its firmware
 
 ## Brake board: the plug's measuring resistors
 
-**Not approved, nothing runs from this text.** Needs the coordinator's, audit's and Cam's yes, on the bench list first. Needs the finished board and a service mode in U20's firmware. Not tried, by hand from the circuit.
+**Not approved, nothing runs from this text.** Audit has read the first version (`c50b50b6`) and wanted the changes that are in now. Needs audit's, the coordinator's and Cam's yes, on the bench list first. Needs the finished board and a service mode in U20's firmware. Not tried, by hand from the circuit.
 
 When: before the first run, after the first 10 hours with motors, then at every service.
 
-**The idea: 10 A only run in a loop of under 2 V, never across the bus.** The bus itself gets 35 V from a second, small supply, so the amplifiers work. The brake starts at 52.8 V, so 35 V can't switch it on. Everything stays under 60 V.
+**The idea: 10 A only run in a loop of under 2 V, never across the bus.** The bus itself gets 20 V from a second, small supply. The brake starts at 52.8 V, so it stays off.
+
+**Why 20 V and not 35** (audit's wish): the capacitors then hold 0.4 J instead of 1.2. The contact amplifiers' own supply needs about 30 V to be certain, so at 20 V it gets help from three AA cells through 1 kohm at TP6. The monitor's supply should manage 20 V by hand (4.8 kohm in front of a regulator that wants 7 V), step 3 shows it.
 
 | | |
 |---|---|
-| **Taken off** | both cables to nerv, **both brake resistors' wires (J3, J5),** no motor, no pack. The capacitors may stay |
-| **Supply 1, bus** | 35 V, limit 0.1 A, plus to PLUS2 and minus to MINUS2 with thin leads |
-| **Supply 2, loop** | limit 2 V, 0 to 10 A. **Its output must be isolated from supply 1 and from earth,** it sits at 35 V in runs 1 and 2 |
-| **Meters** | current in the loop good for 0.5 %, a voltmeter with 0.01 mV steps |
-| **Leads** | two finished test plugs with labelled wires, so nobody pokes into the sockets. 2.5 mm2 for the loop, a 15 A fuse in it |
-| **U20** | service mode: X and Y stay off, no self-test, contact amplifiers on, mean of at least 100 readings |
+| **Taken off** | both cables to nerv, **both brake resistors' wires (J3, J5),** no motor, no pack. The capacitors stay |
+| **Supply 1, bus** | 20 V, limit 0.1 A, plus to PLUS2 and minus to MINUS2 with thin leads |
+| **Supply 2, loop** | limit 2 V, 0 to 10 A, **output isolated** from earth and from supply 1 |
+| **Three AA cells** | plus through 1 kohm to TP6, minus to TP5 |
+| **Meters** | loop current good for 0.5 %, a voltmeter with 0.01 mV steps |
+| **Leads** | two finished test plugs, labelled. Loop leads 2.5 mm2, **a 15 A fuse in each one, right at the test plug.** The fuses are extra: a capacitor's short burst may not blow them |
+| **Emptying** | 1 kohm, 5 W across the bus |
+| **People** | safety glasses |
+| **U20** | service mode: X and Y stay off, no self-test, contact amplifiers on, mean of at least 100 readings. **It ends by itself when the power goes, and no normal start can get into it** (audit) |
 
-1. Without supply: F11, F12, F21, F22 each 2.5 to 6 ohm at room temperature, at most 10 mA. The same was done once before fitting.
-2. Supply 1 on. **Bus 34 to 36 V, at most 10 mA once the capacitors are full.** Otherwise off. Note the board's temperature, 20 to 30 C.
-3. Each run with 5 A, then 10 A, at most 10 s each. Supply 2 off before any lead is moved.
+**The rule that protects: leads and test plugs are only connected or moved while the bus is under 5 V, measured.** So between runs: supply 2 off, supply 1 off, 1 kohm across the bus, about 5 s, measure.
+
+1. **Before every use, with a meter:** supply 2's output has no connection to earth or to supply 1.
+2. Without supply: F11, F12, F21, F22 each 2.5 to 6 ohm at room temperature, at most 10 mA. The same was done once before fitting.
+3. Leads for run 1 on. Supply 1 on. **Bus 19 to 21 V, at most 10 mA once the capacitors are full, +2V85 at TP4 between 2.8 and 2.9 V, TP6 at least 2.9 V.** Otherwise off. Board at 20 to 30 C, note it.
+4. Each run with 5 A, then 10 A, at most 10 s each.
 
 | Run | Loop: supply 2 plus to | minus to | Read |
 |---|---|---|---|
@@ -323,10 +331,8 @@ When: before the first run, after the first 10 hours with motors, then at every 
 | 2 | PLUS2 | PLUS1 | RS2 through U23 |
 | 3 | MINUS2 | MINUS1 | RS7 through U24. RS8 by voltmeter at its small pads |
 
-4. Value = (reading at 10 A - reading at 5 A) / difference of the measured currents. So every zero error drops out. The amplifiers read in one direction only, that's why runs 1 and 2 are turned round.
-5. First time: each within 3 % of 2 mohm, then stored with board number, date and checksum. RS8's value goes on paper with it. Later: **more than 3 % off the first value (audit, 2026-12-23): replaced, and audit is told.**
-6. Supply 2 off, supply 1 off, wait until the bus is under 5 V.
+5. Value = (reading at 10 A - reading at 5 A) / difference of the measured currents. So every zero error drops out. The amplifiers read in one direction only, that's why runs 1 and 2 are turned round. The idle one then sees -20 mV, TI allows that (audit).
+6. First time: each within 3 % of 2 mohm, then stored with board number, date and checksum. RS8's value goes on paper with it. Later: **more than 3 % off the first value (audit, 2026-12-23): replaced, and audit is told.**
+7. Everything off, bus under 5 V, cells off.
 
-**Stop at once:** bus over 40 V, supply 1 at its limit after the first 2 s, loop at 2 V without 5 A flowing, anything smells or gets hot.
-
-At 10 A each resistor makes 0.2 W. The worst mistake is a loop lead on ground in run 1 or 2: the capacitors (1.2 J at 35 V) empty through it, the fuse is there for that.
+**Stop at once:** bus over 25 V, supply 1 at its limit after the first 2 s, loop at 2 V without 5 A flowing, anything smells or gets hot.

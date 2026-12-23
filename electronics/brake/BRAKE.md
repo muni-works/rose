@@ -804,6 +804,8 @@ nerv keeps the full list (`electronics/nerv/STATUS.md`).
 - NTC insulated against the film.
 - RS1, RS2, RS7, RS8: sense tracks straight from each resistor's own small pads. All current of a contact only through its resistor, no copper past it.
 - **kore's panel cables over this board (kore, 2026-12-23, proposed to rose, audit not asked yet):** bundle of 4 mm at z 243 to 247, x -50 to -20 at y 29 to 33, then x -20 to 44 at y 25 to 29. **Yes from brake, with conditions:** fixed insulating sheet for 94 V between board and cables, resting on something solid, not on parts. Tied down so they can't sag. For that, in the strip y 22 to 36: no coil, no part taller than 5 mm (top z 239.1), neither RS3, RS5 nor their sense tracks. Coils at least 15 mm beside it. With 2 mm of tolerance and 0.5 mm of sheet about 1.4 mm are left. The coils induce about 0.1 V for 0.1 us per switching there, 0.6 V right above one (rough, as a dipole).
+- **kore's three pairs between its trays (asked 2026-12-23): yes from brake in the same strip, with more conditions, audit has to agree.** 48 V to the module (up to 95 V), 5 V back (2 to 3 A), two thermal fuse wires on the 48 V side. The 48 V and the fuse pair each in their own sleeve, beside the panel cables and never in one bundle with them. All side by side in y 22 to 36, one layer, on the same sheet. Each pair twisted, the fuse pair with a capacitor at its input.
+- **TP6 on the contact amplifiers' supply** (new, 2026-12-23): only for the bench test, not beside a high net.
 
 ## Before the order
 

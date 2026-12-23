@@ -304,4 +304,4 @@
 [r "R13" "1k" "STAT_M" "BRK_STAT"]
 [r "R14" "10k" "BRK_TEST" "TEST_M"]
 [r "R15" "100k (no test with the cable out)" "BRK_TEST" "GND"]
-[tp "TP1" "SWDIO"] [tp "TP2" "SWCLK"] [tp "TP3" "NRST"] [tp "TP4" "+2V85"] [tp "TP5" "GND"]
+[tp "TP1" "SWDIO"] [tp "TP2" "SWCLK"] [tp "TP3" "NRST"] [tp "TP4" "+2V85"] [tp "TP5" "GND"] [tp "TP6" "PA_3V"]
