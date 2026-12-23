@@ -424,6 +424,14 @@ Every limit made for the old cells, from the library on main. **All new values a
 
               - **Open points (work goes on since 2026-12-23), with hart's recommendation:**
                 1. *nogn's board in the new head.* The board moves or changes shape, shoulder and gap stay (Coordinator, 2026-12-23). Cam has seen the new neck top and likes it.
+                **Changed on 2026-12-23: no electronics in the desk base (Cam, from skul). The low motor voltage moves into the head.** Where the lines above and below say base, clamp or foot switch, this counts instead. On paper, no owner yet (the coordinator decides), no place found, nothing drawn.
+                   - **Charger that can only give 20 V;** the head never asks for more. Open: whether the head runs from 20 V at all.
+                   - **Converter 16.2 V ±1 % for the neck motors only.** Desk is the default; only real 48 V at the robot's contacts switches over, in hardware. Nothing flows backwards to the other contacts. The motors' capacitors are emptied when the head leaves the robot.
+                   - **No clamp. Latching cut-out at 17.0 V ±1 % instead of 18.2,** 17.2 V at most with all tolerances (audit). Converter and cut-out share no part. Tested at every start by raising its input. Leaving out the clamp with the cut-out still at 18.2 V isn't allowed (audit).
+                   - **33 mm from the nod axis counts, not 40** (audit; skul's finger test: 34.8 mm centred, 31.0 at worst). Clutch stuck, 500 µF assumed, nogn's model: 18.6 V 37.8 N at 40 mm and **41.1 at 33**; 21 V 41.8 and 45.5. At 17.2 V about 39 to 40 N at 33 mm, scaled by hand: **has to be run in the model first,** at 33 and 31 mm.
+                   - 21 V needs two faults at once, converter and cut-out. Accepted by audit.
+                   - **To measure:** what the motors' electronics always draw (over about 0.33 W a push by hand doesn't raise the voltage). Then push the head by hand, both axes, slowly and quickly, 20 times each: no false trip.
+                   - Foot switches are gone, whether the head's motion sensor is enough is with audit. These figures don't cover the robot, where the motors may get 48 V.
 2. *Supply voltage of the neck motors (hart, by hand, 0.4 A, 2026-12-23).*
 
                    | | 16.0 V | 16.2 V |
