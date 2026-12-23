@@ -10,10 +10,10 @@ const box=(n,x0,x1,y0,y1,a,z0,z1,c)=>({n,z0,z1,c,b:[x0,x1,y0,y1,a],in:(x,y)=>{co
 const BA=+(process.env.BA||180),BY=+(process.env.BY||41) // board: turned to the left by 22, inner edge 41 from the middle
 const P=[
  disc('lock, upper',0,0,36.2,-11.5,0,'lock'),disc('lock, lower',0,0,30.7,-20,-11.5,'lock'),
- box('latch',-8,8,-43,-25,0,-20,0,'latch'),box('latch cap',-8,8,-45.5,-38,0,-5.5,0,'latch'),box('switches C1, C2',-12,-1,-55,-42,0,-12,-3.5,'latch'),box('bolt and coil',1,24,-48,-38.5,0,-13,-4,'latch'), // gryp, flat_lock.loon
+ box('latch',-8,8,-43,-25,0,-20,0,'latch'),box('latch cap',-8,8,-45.5,-38,0,-5.5,0,'latch'),box('switches C1, C2, leaf springs',-12,-1,-62.5,-42,0,-12,-3.5,'latch'),box('bolt and coil',1,24,-48,-38.5,0,-13,-4,'latch'), // gryp, flat_lock.loon
  box('board 80 x 30 x 12',-42,42,-BY-32,-BY,BA,-20,-6,'board'),
  box('contact board tongue',-11,11,-BY-1,-28,BA,-20,-17,'board'),
- box('USB-C',-10,10,-R-1,-R+20,0,-16,-6,'usb'),box('wires to USB-C',-6,6,-R+21,-BY-20,0,-20,-10,'usb'),
+ box('USB-C',-10,10,-R-1,-R+20,0,-16,-6,'usb'),box('wires to USB-C',1,9,-R+21,-60,0,-20,-10,'usb'),
  ...FA.map((a,i)=>disc('foot switch '+(i+1),PR*Math.cos(a*rad),PR*Math.sin(a*rad),7,-H,-H+13,'foot'))]
 const own={'lock':1,'latch':1,'board':2,'usb':2,'button':2,'foot':4}
 const S=.5,edge=(x,y,z)=>{const t=-z<ET?R-ET+Math.sqrt(ET*ET-(ET+z)**2):R,b=z+H<EB?R-EB+Math.sqrt(EB*EB-(EB-z-H)**2):R;return Math.hypot(x,y)<=Math.min(t,b)} // flat side, edges round: 5 at the top, 3 below
