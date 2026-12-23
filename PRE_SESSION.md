@@ -1,5 +1,7 @@
 # Before a session: tick every box
 
+**No session at all right now: there is no valid support.** The bow and lugs that box 5 speaks of are dropped (Cam, 2026-12-23), a handle for a hoist replaces them and isn't drawn yet. Box 5 and the arm limits in box 7 get rewritten for it.
+
 **For the first mini, under its overhead support, with motors that may switch on. One box you can't tick: no session.** Nothing here has been tried, because no robot is built yet. Written for the robot as planned on 2026-12-23: bought 48 V pack, one nerv board, motors only.
 
 Print it, one sheet per session. **Two people at least:** one at the stop button and the winch, one at the battery cut-off.

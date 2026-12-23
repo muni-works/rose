@@ -4,6 +4,8 @@
 
 **Nothing on the mini body can be made today.** State of 2026-12-23.
 
+**Bow and lugs are dropped (Cam, 2026-12-23). A handle for a hoist replaces them. There is no valid support right now:** [`SUPPORT.md`](SUPPORT.md).
+
 > **History on this page:** hart, audit, the panel board and the chest blowers no longer exist. The battery is a bought pack, the coordinator does the safety review.
 
 - **The frame parts of legs and chest are redrawn** as complete parts with motor mounts and screw holes: [`LEG.md`](loon/mini/LEG.md), [`CHEST.md`](loon/mini/CHEST.md), [`PELVIS.md`](loon/mini/PELVIS.md). What is open in each is listed there.

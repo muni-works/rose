@@ -1,5 +1,7 @@
 # Mini chest frame: two upright plates, a deck, a neck plate
 
+**Bow and lugs are dropped (Cam, 2026-12-23). A handle for a hoist replaces them. There is no valid support right now.** "Together with the strap of the support" and the lug screws below are outdated and get worked out again for the handle. The plates stay as they are, all four in 7075, and so does the rule of one raised arm at a time.
+
 **Do not make.** First measure the real battery pack and one real RS02, review this drawing, and measure every exported file against it. Nothing here has been built or tested; the strength figures are calculated.
 
 Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/body/loon/mini`. It replaces `torso_mech.loon`: no side rails, posts, crossbars or straps between them.

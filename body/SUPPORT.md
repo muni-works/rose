@@ -1,5 +1,13 @@
 # Overhead support for the mini
 
+**Bow and lugs are dropped (Cam, 2026-12-23). A handle for a hoist replaces them. It isn't chosen or drawn yet.**
+
+**There is no valid support right now, so the robot doesn't hang from anything and there is no session.** That holds until the handle is drawn, the falls and loads are simulated again with its lifting point, its strength is calculated and it's tested with weights.
+
+- **Outdated:** "Bow and lugs", all pulls, knee heights and strap lengths on this page that were worked out with the bow, and the distances to the head. They stay here only for comparison. The 2,000 N has to be confirmed for the new lifting point.
+- **For the handle:** a hoist only, nobody carries the robot by it by hand. The strap must not touch the head, and the second strap should get its own fixing.
+- **Still holds:** only one raised arm at a time. It comes from the chest and the waist bearing, not from the lugs.
+
 > **State of 2026-12-23:** hart, gryp and audit no longer exist; the coordinator decides instead. The neck is motors only, without a slipping clutch: **rows with a "free head" come from the old neck.** Joint friction isn't measured on a bench, so the falls without any friction count.
 
 **DO NOT MAKE, DO NOT BUY YET.** This page says what the support has to do. Only the bow and its lugs are drawn; nothing is ordered or tested. All forces are simulated for a **28 kg** robot (it weighs 27.6 by the drawings) with a rigid frame, or worked out by hand.
