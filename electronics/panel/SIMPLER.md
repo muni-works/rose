@@ -1,0 +1,42 @@
+# Panel and blowers on the first robot: what it really needs
+
+*kore, 2026-12-23. For the first robot, which only runs in its overhead support. By hand from makers' highest values, nothing measured. A proposal; nerv hasn't answered yet.*
+
+**Recommendation: way 1. One blower instead of two, everything on nerv's own 5 V. The separate supply goes: 64 parts, two trays, their tubes and the 48 V tap.**
+
+| What draws | Highest |
+|---|---|
+| Light, sounder, chips, sensors | 0.07 A, an estimate (light alone about 0.02 to 0.05) |
+| Each blower | 0.14 A running, 0.20 A starting or stuck (its limiter) |
+
+**Leaving out the light saves almost nothing,** and it carries the warnings and the power button. It stays.
+
+**Why it left nerv, and whether that still holds:**
+- *Two blowers were too much for nerv's 5 V.* It gives at least 1.04 A, nerv's logic takes up to 0.55. **With one blower it fits,** and stays inside the 0.27 A for the panel that nerv's signed budget already has.
+- *A short in the panel must not take the processor's 5 V along.* With one blower nerv's limiter `U56` can stay at its earlier value (66.5k, 0.36 to 0.44 A), so even a dead short stays below 1.04 A. With two it can't.
+- *No room on nerv.* `U56` is all that comes back, about 10 mm².
+- **Everything after that** (module, limiter, crowbar, heat switches, trays) only protects the extra 48 V converter. No converter, no need.
+
+| On nerv's 5 V | Total | Reserve |
+|---|---|---|
+| **One blower running / starting or stuck** | 0.76 / 0.82 A | **37 / 26 %** |
+| Panel cable shorted | 0.99 A | 5 % |
+| Two running / one of them stuck | 0.90 / 0.96 A | 16 / 8 %, 20 wanted |
+
+| | **1. One blower, nerv's 5 V** | 2. Two blowers, small converter on nerv | 3. 48 V fans |
+|---|---|---|---|
+| Extra parts for power | **about 5 on nerv:** `U56` and what belongs to it | about 45: that plus `U63`, `U64`, drawn until today | none on 5 V, but limiter and fuse per fan |
+| Room | none in the chest | about 350 mm² on nerv, which it needs badly | 60 x 60 x 25 mm each, there are 15 |
+| Weak spot | half the air, no spare blower | nerv's board | found only 36 to 60 V or 28 to 52 V, the pack goes from 30 to 58; pack voltage in the fan cable |
+
+**What falls away with way 1:** 48 V limiter, crowbar, second 5 V chip, heat switches, thermal fuses, `D6`. nerv's own cut-off (`U58`, 5.3 to 5.5 V) and fuse `F3` do that job for the panel too.
+
+**What it costs:**
+- **One blower moves at most 2.2 CFM, less inside the chest.** rose and nerv planned with 2 to 3. **Not shown to be enough: the heated box decides it,** before the chest is built. If it isn't, way 2.
+- If the blower fails, the robot sits within a minute, as already planned for both.
+- If nerv's 5 V fails, the panel is dark. Then nerv's latch 2 stops the motors as well, it hangs on the same 5 V.
+- The panel's 5 V now comes over nerv's plug again, so **nerv has to protect that pin too** against the brake bus (clamp and fuse, about 3 parts). A diode would cost too much voltage: 4.6 V are left at the blower at worst, it needs 4.5. Sleeve and sheet over the brake board stay.
+
+**Before free walking:** a second blower with its own supply, and a warning that doesn't hang on nerv's 5 V or that cable.
+
+**To ask nerv, may make it simpler still:** the blower sits right beside nerv. With its plug there, no blower cable crosses the brake board. But then the gas cut-off has to move there too.
