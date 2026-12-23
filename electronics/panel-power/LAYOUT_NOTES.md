@@ -1,5 +1,7 @@
 # Layout notes, protection board
 
+**PARKED, 2026-12-23, see [`PLAN.md`](PLAN.md).**
+
 No layout before rose has fixed the place. These conditions are fixed before that.
 
 ## Hard conditions

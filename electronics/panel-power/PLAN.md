@@ -1,5 +1,7 @@
 # Panel power supply (on paper, 2026-12-22)
 
+**PARKED, 2026-12-23 (coordinator). Not in the first robot, don't build on it.** Panel and one blower run on nerv's own 5 V instead, see [`../panel/SIMPLER.md`](../panel/SIMPLER.md). This page and both schematics are kept in case two blowers are needed. Open before any layout: the heat of a half-shorted `Q4` and `Q101`.
+
 **Hangs on `VIN_F`, the pack side of nerv, see [`../BUS_VOLTAGE.md`](../BUS_VOLTAGE.md):** 50.4 V full, 58.1 V lasting in a pack fault, 95 V for 20 us. Its parts are built for those three. **Not for 94 V that last:** those only get here with two faults, brake board dead and nerv's `Q1` shorted.
 
 **Decided (coordinator): a finished module in a metal tray.** Next to it a small protection board with crowbar and second limiter. **Its 48 V side is version C** (coordinator, 2026-12-22; nerv agreed the same day), with the switch-off by heat and the 5 V cut-off: 55 parts here and a diode on nerv, and `panel_power.loon` shows it. **What follows about a voltage holder is the way there, no longer the design.** The larger version audit had accepted before is in the history (`ec8f045c`). **Source after audit's yes, layout only once rose has fixed the place.**

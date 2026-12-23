@@ -1,6 +1,6 @@
 # Panel and blowers on the first robot: what it really needs
 
-*kore, 2026-12-23. For the first robot, which only runs in its overhead support. By hand from makers' highest values, nothing measured. A proposal. Read by audit, 2026-12-23: right from the safety side, with the conditions below. nerv hasn't answered yet.*
+*kore, 2026-12-23. For the first robot, which only runs in its overhead support. By hand from makers' highest values, nothing measured. **Way 1 is the working plan (coordinator, 2026-12-23), until the heated box has passed.** audit: right from the safety side, with the conditions below. nerv: its 5 V carries it.*
 
 **Recommendation: way 1. One blower instead of two, everything on nerv's own 5 V. The separate supply goes: 64 parts, two trays, their tubes and the 48 V tap.**
 
@@ -32,10 +32,10 @@
 **What falls away with way 1:** 48 V limiter, crowbar, second 5 V chip, heat switches, thermal fuses, `D6`. nerv's own cut-off (`U58`, 5.3 to 5.5 V) and fuse `F3` do that job for the panel too.
 
 **What it costs:**
-- **One blower moves at most 2.2 CFM, less inside the chest.** rose and nerv planned with 2 to 3. **Not shown to be enough: the heated box decides it,** before the chest is built. If it isn't, way 2.
+- **One blower moves at most 2.2 CFM, less inside the chest.** **By rose's sums that's probably too little for walking with a pack in the chest:** it takes 1.8 to 2.9 CFM in a 30 °C room, one blower gives about 1.7 there. Without the pack about half the heat is gone and it could be enough. **The heated box decides it, see [`BLOWER_TEST.md`](BLOWER_TEST.md).** If it isn't, way 2.
 - If the blower fails, the robot sits within a minute, as already planned for both.
 - If nerv's 5 V fails, the panel is dark. Then nerv's latch 2 stops the motors as well, it hangs on the same 5 V.
-- **The weak spot: pin 1.** The panel's 5 V comes over nerv's plug again, past the brake board, so nerv has to protect that pin too against the brake bus. Clamp and fuse, about 3 parts, **not shown to work yet; no cable lies there before that** (audit). Without a brake board the question goes away. A diode would cost too much voltage: 4.6 V are left at the blower at worst, it needs 4.5. Sleeve and sheet over the brake board stay.
+- **The weak spot: pin 1.** The panel's 5 V comes over nerv's plug again, past the brake board, so nerv has to protect that pin too against the brake bus. **Clamp and fuse don't solve it (nerv):** `U56` takes 7 V, a clamp lets about 9 through, and a small fuse can't break the brake bus. No simple part known. **No panel cable over the brake board with power on** (audit). Without a brake board the question goes away. A diode would cost too much voltage: 4.6 V are left at the blower at worst, it needs 4.5. Sleeve and sheet over the brake board stay.
 
 **audit's conditions, all still open:**
 - A sagging 5 V has to end in a stop, never in a half-working processor. nerv has to confirm it.
@@ -46,4 +46,4 @@
 
 **Before free walking:** a second blower with its own supply, and a warning that doesn't hang on nerv's 5 V or that cable.
 
-**To ask nerv, may make it simpler still:** the blower sits right beside nerv. With its plug there, no blower cable crosses the brake board. But then the gas cut-off has to move there too.
+**Simpler still: the blower's plug on nerv,** right beside it. nerv has room for plug, limiter and speed signal and would take it. Then no blower cable crosses the brake board. The gas cut-off has to move there too, but the gas signal comes from nerv in the first place, so it needs no wire. Only the latch that remembers it is on the panel today. A robot without a cell in its head doesn't need it. Open with nerv.

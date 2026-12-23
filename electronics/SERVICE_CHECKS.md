@@ -10,6 +10,8 @@
 - Passed: write it in the list, and the session can start. Failed: the part named in the step is swapped and the check done again.
 - **Nobody there who may open the robot, or the service function is missing: no session.**
 
+**The panel supply is parked (2026-12-23): the first robot doesn't have it.** For a robot without it, "Heat switch", "5 V cut-off" and "D6 and the grounds" don't apply. `U56` on nerv shorted takes their place: nerv tests it at every start, or it becomes a check here. Open with nerv.
+
 This is point 1 of [`../PRE_SESSION.md`](../PRE_SESSION.md).
 
 All of them look for a protection part that has died without any sign in use. The boards are on paper so far, so nobody has tried these steps yet.

@@ -1,5 +1,7 @@
 # Panel board: plan
 
+**Changed 2026-12-23 (coordinator): panel and one blower on nerv's own 5 V, no separate supply.** Reasons and conditions: [`SIMPLER.md`](SIMPLER.md). **The schematic and the text below still show two blowers and the separate supply over `J1`.** They change once nerv and the brake board's future are settled.
+
 **Before each session with a robot:** [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md).
 
 **The schematic is drawn (2026-12-22): [`panel.loon`](panel.loon), with the gas block. No layout, no outline, nothing bought or measured. Do not order.** audit has passed it on paper (`d5fd042a`, changes in `5ddea861`), not for layout or ordering, and without the lands, the open plugs, light, sounder and button. nerv has compared the cable's pins. A small board on the robot's upper back with the power button, light and sounder. It also runs the two chest blowers. The layout waits for the chest and for rose's places.
