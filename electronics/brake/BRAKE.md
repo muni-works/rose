@@ -202,6 +202,16 @@ Both channels good, three falls 0.8 s apart and another after 10 s: 86, 99, 111 
   | the same right after those 5 falls | 115 C | 64 C | 66 C |
 
   rose's limits for ASA: 70 C for good, 80 for a minute. **Yes from audit on paper (2026-12-23), only for the first robot in its support, not for walking or falling without it.** **Conditions:** at least 4 mm left after all tolerances and with the skin pushed in, because a skin that touches gets the cover's 115 C. **Held by something solid outside the hot area (spacers, ribs), tested with 200 N on a flat palm-sized block (audit).** Cover connected to the frame like the rail, so a burning film that touches it shows as a touch to ground (audit). Cover closed toward the skin, mica inside, 5 mm to the plates stay: a burning film may spit. Flame-retardant polycarbonate, not ASA, behind the cover and 20 mm around it, **with a maker's sheet: flame rating at the printed wall thickness, softening above 115 C. No order before that (audit).** Screws flush on the inside, the blowers are only 0.2 mm from the rail. **Resistor and sensor wires come in from above over the rail's top, never between cover and skin,** the last 15 mm in 200 C insulation.
+- **Cover 1 mm further out: 5.9 mm to the skin instead of 6.8 (audit and rose, 2026-12-23).** `cover.ts` and `touch.ts`, by hand, nothing measured, skin 2.5 mm thick (assumed). Skin inside / outside, in C. The higher figure is for a skin that is already warm outside (52 instead of 40):
+
+  | Case | 6.8 mm | 5.9 mm | 4 mm, worst |
+  |---|---|---|---|
+  | 5 falls in a row, one plate loose | 55 / 50 to 52 | 55 / 50 to 52 | 55 to 56 / 51 to 53 |
+  | touch at the far end, X stuck on | 55 to 58 / 52 to 55 | 56 to 59 / 53 to 55 | 57 to 60 / 54 to 56 |
+  | the same right after those 5 falls | 64 to 66 / 60 to 62 | **65 to 67 / 61 to 62** | **67 to 68 / 62 to 64** |
+  | touch in the middle, dead U20, plate already warm | 80 to 83 / 74 to 77 | 81 to 84 / 75 to 77 | 83 to 86 / 77 to 80 |
+
+  **So 0.9 mm less costs about 1 K, the 4 mm about 3 K.** The first three stay under 70 C. The last was over 80 before, audit accepted 83 C at 4 mm for the support only. With the warm start it's 86, that comes from the start and not from the new place. **The ribs must stand on the mount outside the hot area, never on the cover:** cover up to 115 C, in the middle case 160.
 - **A touch in the MIDDLE of the film is worse than 490 J (audit's question, `touch.ts`, by hand, nothing measured).** Only part of the film then lies between plus and rail, so more current flows. X stuck on, bus 52 V, 0.89 s, loose plate already at 127 C, 4 mm to the skin, **if the film lasts that long:**
 
   | Touch at | Current | Into this plate | Cover | Skin inside | Rail |
@@ -251,7 +261,11 @@ Both channels good, three falls 0.8 s apart and another after 10 s: 86, 99, 111 
     - **More than 60 nH doesn't raise the ports' voltage in the calculation:** 56.05 V with one open, 56.43 with one open and one at 1 ohm, the same at 60, 80 and 100 nH. The limit stays 60 until multisim has run 80.
     - **Board:** J8 to J11 go near its four corners, x about -36 and 32. Plus and minus planes between them without a gap. Not laid out.
     - **Resistor wires, newest (rose `fc2ebe4e`, 2026-12-23, boxes only): two pairs, x 22 to 32 and x -32 to -22, underside z 234, about 5 mm thick.** Four side by side hit the shoulder motor once hart's glass sleeve and audit's 3 mm of air are in. **Yes from brake:** A+/A- in one pair, B+/B- in the other, never mixed. Longer wires don't matter electrically up to about 400 mm each way (0.26 uH; multisim ran normal switching with 1 uH in all without a false trip). Glass sleeve on top of the two insulating layers, not instead of one, unless audit allows it. The conditions below stay.
-    - **Vents and the board (hart: what comes out conducts):** the board ends at y 40, 11.6 mm beside the left gap and 23.6 beside the right one. brake wants both: no bare joints, connectors or test points within 15 mm of x 0 along both edges, 10 mm deep, and an insulating splash sheet standing between gap and board, at least 5 mm from the vents and open at the top. hart to confirm.
+    - **Vents and the board: hart says yes on paper (2026-12-23), audit decides. Both of these:**
+      - **Board:** no bare joints, connectors or test points within 20 mm of x 0 along both edges, 10 mm deep. Coating helps but doesn't count.
+      - **Splash sheet, L-shaped, on both sides:** standing between gap and board, x -20 to 20 (15 if tight), open at the top. **A foot under the gap with a small lip,** because spray must not run down: the pack's plug sits 21 mm below, then blowers and battery cables. At least 5 mm to the vents, 3 to the shield, 10 to the pack's case.
+      - **Rigid mica (phlogopite), 0.5 to 1 mm,** foot as a second piece, riveted or screwed, clean edges. No polycarbonate, no FR4, no bare metal. Not only glued, not fixed to the capacitors' sleeves.
+      - Upwards sits the shoulder motor: rose checks whether its housing is closed, until then a small sheet under it is planned.
     - **Resistor wires, before that (rose): side by side at x 16 to 32,** over the left front capacitor, down outside it and into the cover from above. **Fine by hand:** a whole stop warms 2 mm2 by less than 1 K, 1 mm to the capacitor is enough, the vent is 14 mm away. Conditions:
       - order A+, A-, B+, B-, two layers of insulation, together at most 4 mm thick each, good for at least 180 C: the cover's top gets 115 C;
       - the capacitor's sleeve doesn't count as insulation, so clamp them so that they can't rub on it;

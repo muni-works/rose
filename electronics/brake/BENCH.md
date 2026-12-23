@@ -349,3 +349,9 @@ Measured with two probes: from the moment the filter crosses the threshold (meas
 |---|---|---|
 | First board, both channels | -10 C, room temperature, 85 C at the chip | 0.6 us |
 | Every further board, both channels | room temperature, once | 0.45 us (audit). **About what TI's typical chip needs, so good boards could fail** |
+
+## Capacitor vents: does the splash sheet work? (hart's wish, later)
+
+**Only an entry, no procedure, not approved.** Needs a written procedure first, then audit's and Cam's yes. One capacitor of the real type is vented on purpose, in a copy of the corner with sheet, shield, plug, cables and a dummy board.
+
+Pass (hart): nothing wet on board, plug or cables, and at least 1 Mohm between the board's edge pads at 100 V.
