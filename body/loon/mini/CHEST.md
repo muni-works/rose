@@ -23,7 +23,7 @@ Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/
 | What | Where it sits | Room |
 |---|---|---|
 | Battery, 145 x 120 x 40 mm, about 1.3 kg | upright in the middle, two straps. Comes out sideways, only with the arm lifted | 150 x 125 x 45 mm |
-| 48 to 19 V converter | behind the front plate, below | 14 mm to the outside |
+| 48 to 12 V converter (XP Power DTE6048S12) | behind the front plate, below | 14 mm to the outside |
 | nerv, 90 wide x 75 high | in front, on 8 mm spacers, 5 mm free behind it | 5.3 mm to the outside |
 | Two brake resistors (TE HCF80, 80 x 76 x 15 mm) | flat on the back of the rear plate, upper half | 6 to 8 mm to the outside |
 | Charging socket | rear, low, behind a 92 x 42 mm window, 10 mm or more below the resistors | open: the socket isn't chosen, so its screw holes aren't drawn |
@@ -46,7 +46,19 @@ Loads agreed with lymb, on both shoulders at once and always in the worst combin
 | 180 N.m twist about the motor's axis | 1.0 | 2.7 | 5.0 | 1.9 | 16 |
 | 105 N.m tilt and 105 twist together | 1.0 | 4.1 | 3.7 | 2.4 | 14 |
 
-- **180 N.m is a raised arm that falls without any braking.** The arm's own new parts bend at about 160 to 250 N.m (7075, lymb's calculation, not drawn yet).
+- **180 N.m is not the worst case.** A limp arm falling from straight up brings up to about 180 N.m with an empty hand, but about **230 with 0.35 kg in it** (lymb, calculated). So nothing may be in the hand of an arm raised above level (rule below).
+- **Margins at 230 N.m,** scaled from the runs at 180, in the same order of rows:
+
+| Load per shoulder | Front | Rear | Deck | Neck plate |
+|---|---:|---:|---:|---:|
+| arm falls forward or sideways | 2.3 | 1.9 | **1.17** | 11 |
+| about the upright axis | **1.25** | 2.2 | 1.7 | 3.6 |
+| twist about the motor's axis | 2.1 | 3.9 | 1.5 | 12.5 |
+| tilt and twist together (134 each) | 3.2 | 2.9 | 1.9 | 11 |
+
+- **So at 230 the deck and the front plate wouldn't bend by calculation, but they miss our goal of 1.5.** Not redrawn for it now.
+- **What it would take, by hand:** the deck in 7075 (about 2.1 at 230) or about 13 % thicker where it's stressed most. The front plate in 7075 (about 2.3) or about 10 % thicker. To be decided with the next change to these parts.
+- The arm's own new parts bend at about 160 to 250 N.m (7075, lymb's calculation, not drawn yet).
 - **Calculated with** 2 mm blocks, the most stressed 30 mm3 left out. With those blocks the lowest margin is 1.4.
 - **The neck plate** was calculated with a 72 mm hole in the middle. It's solid there now, except for the wire slot.
 - **Not in it:** the threads at the screws, loads from the neck, a fall of the whole robot.
@@ -75,7 +87,10 @@ Ratings come from search results, not read in the makers' tables. A single ball 
 
 - **Too little means dents, play and a rough waist, not that the chest comes off at once.** Breaking usually takes several times more. Not known for this motor.
 - **So: play measured when the motor is new** ([line 13](../../measure/RS02.md)) **and again after every fall with a raised arm.** More play than before: no more raised arms until it's settled.
-- **The way to stay under it is that two raised arms never fall freely at once.** Until the test on a real RS02: only one arm raised at a time, and only in the support. That's a proposal, not decided.
+- **The way to stay under it is that two raised arms never fall freely at once.** **Decided (coordinator, 2026-12-23), until it's known what a real RS02 takes:**
+  - only one arm raised at a time, and only in the support
+  - nothing in the hand of an arm raised above level
+  - on every normal stop the program lowers the arms first and only then switches off, so only a sudden loss of power lets a raised arm fall
 - Walking loads it at every step. How long it lasts isn't calculated.
 
 ## Screws

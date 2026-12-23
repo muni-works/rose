@@ -88,7 +88,7 @@
 ; ---- What is bolted on, as plain blocks: for fit and pictures ----
 [let act-j1-l [at-j1  1.0 rs02-body]] [let act-j1-r [at-j1 -1.0 rs02-body]]
 [let bay-pack [bx -39.0 -72.5 90.0 1.0 72.5 210.0]]                 ; bought pack, 40 x 145 x 120
-[let bay-conv [bx 5.0 -56.0 93.0 43.0 56.0 161.0]]                  ; 48 to 19 V converter
+[let bay-conv [bx 5.0 -56.0 93.0 43.0 56.0 161.0]]                  ; 48 to 12 V converter
 [let bay-nerv [bx 55.0 -45.0 180.0 56.6 45.0 255.0]]
 [let bay-res  [union [bx -63.0 -40.0 152.0 -48.0 40.0 228.0] [bx -63.0 -40.0 232.0 -48.0 40.0 308.0]]]   ; two TE HCF80
 [let chest-frame [fold-u #[cnc-chest-front cnc-chest-rear cnc-chest-deck cnc-neck-plate]]]

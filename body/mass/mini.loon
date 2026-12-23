@@ -23,7 +23,7 @@
   #["shell bosses, inserts, screws"                   1.0  200.0  100.0  350.0 "guess"]
   #["sole pad"                                        2.0   80.0   50.0  120.0 "guess"]
   #["nerv power board with its screws"                1.0   80.0   60.0  150.0 "guess"]
-  #["converter 48 to 19 V, DTE6048 size"              1.0  300.0  280.0  320.0 "sheet"]
+  #["converter 48 to 12 V, DTE6048S12"                1.0  300.0  280.0  320.0 "sheet"]
   #["two brake resistors"                             1.0  160.0  100.0  250.0 "guess"]
   #["wiring and connectors, without the arms"         1.0  450.0  250.0  750.0 "guess"]
   #["stop switch, radio, sensors, charge socket"      1.0  160.0   80.0  300.0 "guess"]

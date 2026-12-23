@@ -56,7 +56,7 @@ All prices are my own guesses for one robot from an online shop, possibly wrong 
 |---|---:|---:|---|
 | Battery, 48 V, 12 cells in series, 145 x 120 x 40 mm, XT30: [CASFROM](https://www.amazon.com/CASFROM-Replacement-Battery/dp/B0HCNX7ZC8) or [CPZZ](https://www.amazon.com/CPZZ-Rechargeable-Connector-Continuous-Skateboard/dp/B0H4569DLM) | 1 | $250 | **guess, no price seen:** both pages refused to load. Similar packs: $209 and [$320](https://boneeboard.com/products/12s-battery-pack-for-electric-skateboard), search results only. Pack and leads together must not be below 30 mOhm |
 | Charger, 50.4 V, to match the pack | 1 | $40 | guess |
-| Converter for the computer, XP Power DTE6048S12, 48 to 12 V. **Not fixed yet:** skul measures the computer's draw first. Up to 31 W this one; above that a Mean Well DDR-60L-12, which only fits above the battery | 1 | $78 | nerv, distributor search, stock not checked |
+| Converter for the computer, XP Power DTE6048S12, 48 to 12 V | 1 | $78 | nerv, distributor search, stock not checked |
 | Brake resistor, TE HCF80, 4.7 ohm, two side by side give 2.35 | 2 | $52 | search result only, for [another value](https://uk.rs-online.com/web/p/chassis-mount-resistors/2059516) (GBP 39.35) |
 | M5 rod end, male, DIN ISO 12240-4 series K | 8 | $27 | search result only, for a [similar one](https://www.motion.com/products/sku/00148497). Check ball 11.11, width 8, 33 mm to the ball |
 | Bushing [igus GFM-0810-10](https://uk.rs-online.com/web/p/plain-bearings/2692709) and [GFM-0810-08](https://uk.rs-online.com/web/p/plain-bearings/2692708) | 4 + 4 | $1 | search result only (GBP 0.60) |

@@ -1,5 +1,7 @@
 # Overhead support for the mini
 
+> **State of 2026-12-23:** hart, gryp and audit no longer exist; the coordinator decides instead. The neck is motors only, without a slipping clutch: **rows with a "free head" come from the old neck.** Joint friction isn't measured on a bench, so the falls without any friction count.
+
 **DO NOT MAKE, DO NOT BUY YET.** This page says what the support has to do. Nothing is designed, ordered or tested. All forces are simulated for a **28 kg** robot (it weighs 26.4 by the drawings) with a rigid frame, or worked out by hand.
 
 **In short**
@@ -131,14 +133,14 @@ The strap's stretch is measured: 25 to 50 mm under 100 kg, the whole line.
 | Seat | at least 58 mm up |
 
 - **With the free strap the strap lies against the head** in many of them, so that isn't allowed. With the bow it stays 57 mm away or more, up to 60 degrees of swing, and the bow swung 55 at most.
-- **The head counts as free to nod between its stops,** 20 down and 19 back, because its clutch slips on the robot (hart). 84 falls, with 50 mm, tight and with 0.3 m, repeated with a free head (1.25 kg on 0.26 N.m of friction, by hand from hart): it hits both stops, and the other figures stay the same to within a few mm. Whether the stops survive that is with gryp.
+- **The head counts as free to nod between its stops,** 20 down and 19 back, because the old neck's clutch slipped. **From the old neck;** without power the new one may drop to its stops too. 84 falls, with 50 mm, tight and with 0.3 m, repeated with a free head (1.25 kg on 0.26 N.m of friction, by hand from hart): it hits both stops, and the other figures stay the same to within a few mm. Whether the new neck's stops survive that isn't checked.
 - **Which head may be on (audit):**
   - **Dummy only, until the bow has passed its test.**
   - After that a real head, **without a battery.**
   - **A battery in it only after one more test:** the strap, with the highest force it can put on the head, doesn't press on the cells, and the head stays on. That force isn't known, the simulation doesn't have it.
 
 ### Test before the first walk
-**Not done. Until it's passed, no walk.** It is step 10 of the first tests below. It needs the written procedure and the yes from Cam and audit like every powered run.
+**Not done. Until it's passed, no walk.** It is step 10 of the first tests below. It needs the written procedure and the yes from Cam and the coordinator like every powered run.
 
 - **Robot with a dummy head** of the same size, weight and fixing. Both hands empty, padded floor, nobody within 1.5 m. Load cell in the line, two cameras (front and side), a ruler in the picture.
 - **Three poses, held by the motors, then off by the stop button. Nobody pushes.**
@@ -175,7 +177,7 @@ The strap's stretch is measured: 25 to 50 mm under 100 kg, the whole line.
 | Squat | tight | 140 / 125 mm | 492 / 558 N | **105 mm** | **642 N** |
 | Squat | 10 mm | 130 / 92 mm | 642 / 679 N | **72 mm** | **781 N** |
 
-The limits are 20 mm below the lowest and 15 % above the highest predicted value. **That holds only until joint friction is measured** (audit). Then everything is predicted again with the real friction, weight and stretch, before the test, and the limits count from that.
+The limits are 20 mm below the lowest and 15 % above the highest predicted value. Before the test everything is predicted again with the robot's real weight and the line's measured stretch, and the limits count from that. Friction stays unknown, so both columns are kept.
 
 - **Outside those limits the test isn't passed, even if nothing touched:** the simulation is wrong, and all falls run again.
 - A knee too low: less slack, then all of it again. The head too close: a wider or higher bow, then all of it again.
@@ -193,7 +195,7 @@ The limits are 20 mm below the lowest and 15 % above the highest predicted value
 - **A stiff bow over the head on two pins, one each side,** so that no strap touches the head or neck. See above.
 
 ## The frame
-- **Floor: flat and level, checked by a person before each session.** The one wording is box 7 in [`../PRE_SESSION.md`](../PRE_SESSION.md). Why: [`sit/SIT.md`](sit/SIT.md).
+- **Floor: flat and level, checked by a person before each session.** The one wording is box 6 in [`../PRE_SESSION.md`](../PRE_SESSION.md). Why: [`sit/SIT.md`](sit/SIT.md).
 - **Fixed point about 1.8 m above the floor:** the lifting points are at about 0.8 m, plus 1.0 m of strap. **With the narrow body it's 0.87 m, so about 1.9 m.** A longer strap swings further.
 - **0.8 m clear in every direction** from the point below the anchor, at every height. The body swings up to 0.37 m when it falls out of walking, 0.41 on the second strap, and the arms stick out. Anything closer gets padding: 50 mm of foam at least, also on the posts behind and beside.
 - **Tipping:** the strap pulls at up to 21 degrees from vertical, so up to about 425 N sideways at the top and 1,110 N down.

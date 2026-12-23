@@ -1,5 +1,10 @@
 # Can the mini get down when its head computer dies?
 
+> **State of 2026-12-23. Parts of this page are history:**
+> - **hart, audit, the panel board, the chest blowers and the brake plugs no longer exist.** The battery is a bought pack, reviews are done by the coordinator. Gas openings, spacers and other wishes from hart below don't count any more.
+> - **The neck is motors only, without a slipping clutch.** Every row here with a head that nods freely, and `NECK=0.4`, comes from the old neck. With power the new neck holds the head; without power only its motors' own drag does. Not simulated again.
+> - **Bought motors get no bench tests (Cam), so joint friction stays an open risk.** Best value: about 0.6 N.m for an RS02 (a hint from its data sheet), against the 2 N.m most tables here assume. RS06 and RS00: no figure. **So don't count on the robot sitting by itself without power.** It stays in its support, sitting too. It can only be judged on the finished robot in the support.
+
 **From standing: mostly, with a squat that ends resting on the joints' end stops and then needs no power.** In simulation 198 of 210 random runs end sitting (90 to 97 %). One of the 12 failures is a fall, the others have a tilted foot or don't quite come to rest. **That holds only if each unpowered joint has about 2 N.m of friction,** which nobody has measured, and with a foot and end stops that aren't drawn yet.
 
 **In mid-step: no.** Both feet must be side by side.
@@ -32,7 +37,7 @@ So walking stays under an overhead support that can carry the whole robot, and n
 | Needs | **nerv's own tilt sensor,** for a small correction at the ankles |
 
 ### Required since 22 December (coordinator)
-**No more simulations of the sit until joint friction is measured** ([`../BENCH.md`](../BENCH.md), section 2). Then `slowrun.ts` and `norest.ts` run again with that figure. All friction values here are guesses.
+**No more simulations of the sit for now.** Joint friction isn't measured on the bench (Cam, 2026-12-23), so all friction values here stay guesses, see the note at the top. If the finished robot shows a figure, `slowrun.ts` and `norest.ts` run again.
 
 - **Forward falls: 0 of 105, mark met.** Narrow body, hip stop 95 degrees, neck plate +110, heavy head, 2 N.m of friction. **Sitting: 102 of 105, the aim of 103 missed by one.** All three others stay upright. Script `slowrun.ts`:
 
@@ -124,7 +129,7 @@ Script `shape.ts`, new narrow body, hip stop 95 degrees, **zero friction in ever
 The counts that stood here before (232 of 232 and others) were wrong: they also counted robots whose legs had slid apart sideways, and stopped watching too early.
 
 ### How often it works
-**Every table assumes its joint friction. None of it is measured until the bench test in [`../BENCH.md`](../BENCH.md), section 2.**
+**Every table assumes its joint friction. None of it is measured, and no bench test is planned.**
 
 Everything varied together: mass 24.5 kg +-8 % (22.5 to 26.5 kg), balance +-20 mm, floor friction 0.4 to 1, slope up to 3 degrees in any direction, each end stop +-2 degrees, stiffness +-15 %, tilt sensor +-3 degrees and 2 degrees/s, one 20 ms gap in the sensor data, start off-centre (15 to 50 mm ahead of the ankle), drifting at up to 0.1 m/s and with twisted hips, arms from hanging to 60 degrees forward. All rows use the same random starts.
 
@@ -710,7 +715,7 @@ This was tried first. Every joint follows a stored table to a crouch over 2 s, k
 - **A half step needs a tilt sensor and real balancing,** or a gait that never leaves the robot where it can't stop.
 
 ## What the model assumes
-- 24.5 kg, with arms and head as fixed weights. **On the robot the head nods freely between its stops** (hart, 22 December). A loose neck was tried only in `NECK=0.4`, so the sits are repeated with a free head once friction is measured. Leg masses per link are estimates.
+- 24.5 kg, with arms and head as fixed weights. A loose neck was tried only in `NECK=0.4`, for the old neck with its clutch. Leg masses per link are estimates.
 - Damping only and the powered crouch: joints without gear friction, which would help a little. The squat has the joint friction given in its tables, also while the motors are on. Real motors may respond later.
 - Flat floor, friction 0.8. Halving or doubling the time step changed the two starts checked by less than 0.02 s.
 - Winding heat per torque is from the makers' ratings (`../power/`), not measured.
@@ -737,5 +742,5 @@ For brake's question whether the first robot needs a brake at all. `BODY=narrow 
 
 - **Why nothing comes back:** the joints turn slowly. A motor only returns power while its braking torque in N.m is below about 2.3 times the joint's speed in rad/s (hips and knees; ankles 0.9, arms 1.2). Above that its own winding eats everything.
 - **Upper limit, whatever the motors are told:** from the joint speeds in all these runs at most 59 J and 141 W, and that's in the fall after a fault, when the motors are off. In the cases where they stay on (pushes, damping): at most 1.7 J and 26 W. Fastest joint 11 rad/s in a fall, 12 at an ankle in a pushed step.
-- **All of it rests on the winding loss from the makers' data,** 0.377 W per (N.m)2 at the leg joints and 0.721 at arms and waist. The first bench test is one motor turned by hand or by a second one, with the bus voltage watched.
+- **All of it rests on the winding loss from the makers' data,** 0.377 W per (N.m)2 at the leg joints and 0.721 at arms and waist. No bench test is planned.
 - **Not simulated:** a fall without the strap, walking, somebody moving a limb by hand, fast arm movements, the energy in the windings at the moment of switching off (very small), a motor with a broken drive.
