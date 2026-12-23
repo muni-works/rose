@@ -39,6 +39,19 @@ awk '/^OVER/{r=$2; getline; sub(/^ +/,""); print r": "$0}' "$OUT/volts.txt" | LC
 if ! diff <(LC_ALL=C sort nerv.volts.over) "$OUT/volts.over"; then echo "FAILED: rows changed (> new, < gone)"; exit 1; fi
 echo "$(wc -l < "$OUT/volts.over") rows over, all known. Not a pass: they wait for a signature"
 
+step "one part shorted: pack voltage may not reach the stop button's path"
+last bridges 2 node "$shared/bridge-check/bridge.ts" "$OUT/nerv.vcad" --high VIN_RAW --high VBUS48 --high PC48 --high VIN_BK \
+  --high P1_OUT --high P2_OUT --high P3_OUT --high P4_OUT --read nerv.bridges.json
+
+step "every part named in STATUS.md and in the fault notes is on the board"
+grep -o '(property "Reference" "[^"]*"' "$OUT/nerv.kicad_pcb" | cut -d'"' -f4 | sort -u > "$OUT/refs"
+# lines about a part that was taken off say "removed"; P[A-H]0-15 are pins of U7
+{ grep -v 'removed' STATUS.md | grep -o '`[A-Z]\{1,3\}[0-9]\{1,3\}`' | tr -d '`'
+  grep -ho '"why": "[^"]*"' nerv.volts.json nerv.bridges.json | grep -oE '\b(C|D|F|J|L|Q|R|RS|U|Y)[0-9]{1,3}\b'
+} | grep -vE '^P[A-H][0-9]+$' | sort -u > "$OUT/named"
+if comm -23 "$OUT/named" "$OUT/refs" | grep .; then echo "FAILED: named, but not on the board"; exit 1; fi
+echo "$(wc -l < "$OUT/named") names, all on the board"
+
 step "KiCad 10.0.9 electrical rules"
 docker run --rm -u "$(id -u)" -e HOME=/tmp -m 4g -v "$OUT/sch:/w" kicad/kicad:10.0.9 \
   kicad-cli sch erc --severity-error --exit-code-violations -o /w/erc.rpt /w/nerv.kicad_sch | tail -n 2

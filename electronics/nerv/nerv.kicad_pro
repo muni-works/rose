@@ -380,6 +380,46 @@
       },
       {
         "netclass": "HVS",
+        "pattern": "HS_ENP"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "HS_ENT"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "HS_INP"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "HS_INP_G"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P1_EN"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P2_EN"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P3_EN"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P4_EN"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "PORT_FLT"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "STOP_KILL"
+      },
+      {
+        "netclass": "HVS",
         "pattern": "HS_G"
       },
       {
@@ -769,6 +809,10 @@
       {
         "netclass": "HV",
         "pattern": "VIN"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "VIN_BK"
       },
       {
         "netclass": "HV",

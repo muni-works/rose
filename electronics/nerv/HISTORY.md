@@ -1,0 +1,117 @@
+# nerv, earlier boards
+
+**None of this describes the board in `nerv.loon`.** It's the log of the 85 x 56 mm boards (A1 to A3), which must not be ordered. Parts and protections named here may be gone. The board for the first robot is in `STATUS.md`.
+
+**2026-12-22: rev A3 (JLC-stock build). Layout and fab files regenerated; NOT orderable.**
+- **Blocker, also in A2:** high-current nets are joined by ~0.11 mm tracks, including the 30 A input `F1` → `Q1`. Measured table in `fab/FAB_README.md`. Needs a power-copper pass.
+- ERC 0 errors, DRC 0 errors / 0 unconnected on a KiCad refill, parity and BOM/CPL clean.
+- Open: flagged BOM lines (`Q4/Q11–Q15/Q21–Q25`, `RS15`, `U3`, `J5`, `J7`), and the `RS1` 50 A / 0.5 s pulse rating.
+
+---
+
+**2026-12-20: PR #9 review fixes + `klik` v0.1 HAT update complete (local verification passed, awaiting Cam's go before push/fab).**
+- **Schematic & ERC (`nerv.loon` → `nerv.kicad_sch` → `erc.rpt`):** 309 parts, 233 nets. KiCad 9.0.3 ERC = **0 errors**, 4 benign warnings (strapped `U25`/`U26`/`U21` I/O pins tied to `GND`/`+3V3`).
+- **PCB & DRC (`place/nerv_card_fin.kicad_pcb`, `place/nerv_card_fin.kicad_pro`, `place/fp-lib-table`):** 85 × 56 mm, 8-layer JLCPCB controlled-impedance stackup (`JLC08161H-3313`, matte black ENIG). KiCad 9.0.3 DRC = **0 errors**, **0 unconnected**, 10 benign warnings (9 zone-entry `track_dangling` where tracks terminate inside copper pours, 1 `copper_sliver`; 0 silkscreen, 0 via_dangling, 0 starved_thermal, 0 lib_footprint_issues, 0 hole_to_hole @ 0.254 mm JLCPCB 8L spec).
+- **Review fixes addressed:**
+  1. High-current copper pours & stitching: filled all 25 zones including `P1_SRC`–`P5_SRC` and `P1_SH`–`P5_SH` (`P2_SH` 22.9 mm², `P5_SH` 18.7 mm²) with multi-via stitching on `P2_SH`.
+  2. Full 8-layer `JLC08161H-3313` stackup populated in `nerv_card_fin.kicad_pcb` (`F.Cu`/PP-3313/`In1.Cu`/Core/`In2.Cu`/PP-2116/`In3.Cu`/Core/`In4.Cu`/PP-2116/`In5.Cu`/Core/`In6.Cu`/PP-3313/`B.Cu`).
+  3. Tightened `.kicad_pro` DRC rules to JLCPCB 8L spec (`min_hole_to_hole = 0.254 mm`, `min_hole_clearance = 0.19 mm`, `min_via_diameter = 0.35 mm`, `min_via_annular_width = 0.10 mm`).
+  4. Regenerated `nerv.kicad_sch`, `vcad.kicad_sym`, `erc.rpt`, `SPEC.md`, and `STATUS.md` from `nerv.loon`; documented `LM74700` (65 V abs max) vs `SMBJ58A` (93.6 V clamp) recommending `LM5050-1-Q1` (100 V) + `BAV21` for rev B, and verified `XT90PW(2+2)`/`XT30(2+2)` polarity against `hart` and `torc`.
+  5. Mechanical/placement fixes: moved `F1` to `(42.93, 24.00)` mm (> 1.0 mm gap to `J1`), labeled `J6` `"TC2030 SWD (front)"` on `F.Cu`, confirmed `J4` outward orientation & low-profile back-side height (~2.9 mm).
+  6. Added `klik` v0.1 HAT parallel stacking header `J7` (`Samtec ESW-104-12-x-D`, 2×4 2.54 mm THT vertical female, Pin 1 = `(73.50, 9.00)` mm, 1.00 mm drill / 1.45 mm pad) wired 1:1 with `J5` (`GND`, `STOP_NC`, `BTN_PWR`, `+5V`, `I2C_SDA`, `I2C_SCL`, `PANEL_INT`, `ARM_STAT`), NC fail-safe inverter (`Q7` `2N7002` + `R90` `100k` → `STOP_PRE`), hardware-direct `ARM_STAT` bypass (`U4` Pin 3 `STOP_QN` via `R68` `330 Ω`), and silkscreen bench-shunt legend (`SHUNT 1-2 / RUN w/o klik`).
+
+---
+
+**2026-12-17: schematic v1 written.** `nerv.loon` → `nerv.kicad_sch` via `./build.sh`: 351 parts, ERC 0 errors, 4 benign warnings (strapped flash and IMU pins, unused STOP_QN). Values from VALUES.md, locked with Cam. No layout yet.
+
+## Changes from SCHEMATIC_PLAN.md
+- **Input hot-swap:** TPS48111 (same part as the ports, already in the lib), not LM5069.
+- **Always-on rail:** dropped TPS7A16. The LM5164 → TLV62569 chain stays up whenever 48 V or USB is present (~50 µA quiescent).
+- **5 V OR:** two Schottkys (buck vs USB VBUS), not LM66100.
+- **CAN:** MCP2562FD transceivers (v0.3's verified symbol), not TCAN1044V.
+- **Black box:** W25Q128JV, 16 MB. A 64 MB part needs a new symbol.
+- **Status LEDs:** 4 single LEDs on MCU pins. All new MCU roles reuse v0.3 GPIO/ADC pins; FDCAN, RMII, USB, I2C and SPI1 pins are unchanged from v0.3 (DS13313-checked).
+
+## Verified 2026-12-17: port topology against the TPS48111 datasheet (SLUSEE5E)
+- **Bug fixed.** v1 put the MCU's second-path cut on FET A, driven from the G pin, and the eFuse on FET B. But in a back-to-back pair only FET A (drain toward the bus) can block forward current, because B's body diode conducts. So an eFuse trip would not have cut the port.
+- **Now:** both FETs are on PU/PD, which is TI's back-to-back drive (§9.1). FET A cuts forward current, FET B blocks backfeed from a live chain. G is unused (INP_G = GND); the datasheet calls it a pre-charge driver with only 100 µA source.
+- **The second path is now the whole bus, not per port.** The MCU's BUS_CUT (via Q10) and the STOP latch (via D9) both pull the input hot-swap EN low. A port whose FETs fail short is still cut, but every port goes down with it. **Cam OK'd the whole-bus cut (2026-12-17).** This differs from SPEC's "per-port" second path.
+- **STOP fix.** STOP now also cuts the bus, so a shorted port FET can't defeat it.
+- **EN/UVLO threshold is 1.0 V** (Table 5-1), not 1.2 V. The input divider changed to 470k / 16.2k, which is 30 V on. Port ENs (3.0 V from the MCU, ~0.35 V when STOP pulls them through a BAT54) clear the threshold both ways.
+- Frees 4 MCU pins (the old per-port CUT pins).
+
+## Boost calculated 2026-12-17 (LM5122, SNVS954H §8.2.2)
+Design point: VIN(min) 30 V, 54 V out, 95 W. The full working is in the nerv.loon comment block.
+
+| Part | Value |
+|---|---|
+| fSW | 250 kHz (RT 36k) |
+| L | 47 µH, Isat ≥ 6 A |
+| RS | 12 mΩ (5.9 A peak limit) |
+| RSLOPE | 100k (K = 1) |
+| RCOMP / CCOMP / CHF | 13.3k / 10 nF / 220 pF (5 kHz crossover, RHP zero at 32 kHz; revised for the all-ceramic output) |
+| Output caps | 9 × 2.2 µF 100 V ceramic, ~0.35 V ripple (revised; was 6 × 2.2 µF + a 47 µF hybrid) |
+| Soft start | 4 ms |
+
+- **Added:** an external bootstrap diode (BAS316), the RS sense filter (100 Ω / 100 pF) and the VIN RC filter (3.3 Ω / 470 nF). The datasheet lists all three.
+- **Open:**
+  - The inductor MPN and its Isat.
+  - BAS316 leakage when hot.
+  - Bench step-load test of the loop. The calculation uses the datasheet's simplified single-pole model.
+
+## Open: verify before layout
+- **TPS48111 thresholds.** EN/UVLO and VOS_SET reference (SLUSEE5E).
+- **LM74700 65 V abs max** vs the SMBJ58A clamp (93.6 V).
+- **Parts picked 2026-12-17:**
+  - **Fuse:** Littelfuse 0456040.DR, 40 A, 72 V DC, 600 A at 60 V DC, with its datasheet land. It's *very fast-acting*, not slow-blow; fine, because the hot-swap limits inrush and 50 A peaks are only 125% of rating.
+  - **Buttons:** Panasonic EVQ-P7A01P side-push (KiCad land).
+  - **LEDs:** Kingbright APA1606 right-angle (KiCad land; colour suffixes OPEN).
+  - **RJ45:** Bel 0826-1X1T-HS-F (4PPoE 100 W). The symbol and land come from Bel drawing 08261X1THS-F rev A (schematic p.2, footprint p.4).
+    - PHY TX goes on TRD1 (RJ 1/2) and RX on TRD2 (RJ 3/6). The PoE positive is on VC1/VC3; the switched negative is on VC2 (ch1) and VC4 (ch2).
+    - **Re-check before fab:** the VC-to-pair order, and the pin x positions, which I inferred from the 0.080 pitch and the stagger.
+- **Still placeholders:**
+  - **ELRS RP1 land:** no vendor drawing exists; measure a module.
+- **Footprints:** XT30 signal offsets (meter-check, shared with torc); XT90 signal-hole offsets.
+- **Power button 10 s hard cut:** firmware only for now. A hardware push-button controller is open.
+- **No OV cut-off on the input.** TVS + INA228 alert only.
+- **Coverage gap:** `netcheck.py` reads literal `part`/`r`/`c` forms only. The function-generated port, CAN and LED blocks were spot-checked against the KiCad netlist by hand.
+
+## 3D models (2026-12-17)
+- **Source:** XT30PW(2+2)-M (LCSC C19268030), XT90PW(2+2)-M (C3040694) and Bel 0826-1X1T-HT-F (C3179450, sibling of our HS-F) come from LCSC/EasyEDA, downloaded with Cam's OK. The original OBJ + STEP files are in `nerv.3dshapes/easyeda/`, so the STEPs can go into the shell CAD.
+- **Alignment:** `lib/obj2wrl.py` pin-aligns each model to our footprint.
+  - XT30: exact (0.00 mm).
+  - Bel: all pads matched to within about 1 mm.
+- **XT90 land FIXED (2026-12-17), from the Amass spec sheet p.2 (安装孔尺寸示意图).** The EasyEDA model was right and our land was wrong:
+  - Signal holes: D1.8 at 0.65 and 4.65 mm from the power row, on the mating-face side (was 4.65/9.40, on the rear side).
+  - Hold-downs: two 1.50 × 0.60 slots, 18.90 apart, at 9.40 mm (was round D1.7 holes at 15.2).
+  - Body: 20.8 × 27.6 × 10.2 mm, with the rear wall 3.0 mm behind the power row.
+  - The model now pin-aligns to 0.03 mm.
+  - Signal map: CAN_H on the 0.65 hole (nearer the rear), CAN_L on 4.65, the same rule as the XT30. Check it against hart's harness.
+  - Still check: which power hole is "+" against a real part. The land keeps the earlier +/- assignment.
+- **Back side is low-profile (Cam 2026-12-17):**
+  - C7, the 100 µF input bulk can, moved to the top beside F1.
+  - C59, the 47 µF hybrid on the boost output, is now 4 more 2.2 µF 100 V ceramics, 9 in all.
+  - The boost was re-compensated for the all-ceramic output: RCOMP 13.3k, CCOMP 10 nF, CHF 220 pF. Crossover stays at 5 kHz, ripple about 0.35 V.
+  - OPEN: check the MLCC DC-bias curve at 54 V. The calculation assumes 45% of the 2.2 µF remains.
+  - J4 (aux I/O, JST GH) and M1 (ELRS RX) now sit on the left edge of the back, between H1 and the L ARM port.
+- **Still stand-ins:** the 40 A fuse, the ELRS module (placeholder land) and L3 (no SRP1245A model) are simple boxes or outlines.
+
+## Routing (2026-12-18, first full pass)
+- `place/route.sh` runs vcad; `place/finish_route.sh` runs the cleanup (v0.3's tools in `place/tools`, plus `add_pours.py` for the zones vcad drops). The result is `place/nerv_fin.kicad_pcb`.
+- **Through vias only:** all 1,291 vias are through vias. This needs a local vcad patch: `stitch_spans` in `router/auto.rs` returns full-stack spans when through-only is set. Without it the router emits blind and micro plane drops. OPEN: send this upstream as a vcad PR.
+- **Gotcha:** clear the `*.ckpt` folders before re-routing, or vcad reuses the old result.
+- **Router:** 89.5% routed, 7 copper areas synthesized.
+- **After cleanup:** 94 unconnected pads (50 on +3V3, then CAN_STBY, SPI, +5V, HART_CAN, P4_ENM) and 34 clearance errors.
+- **Mask and silkscreen:** 22 solder-mask bridges and 59 silkscreen errors.
+- NOT fab-ready.
+
+## Head port reworked for the chuk (2026-12-18, Cam: "rework it"; nogn's message, gryp owns the chuk)
+- Removed: Bel RJ45 (J2), PoE PSE (TPS23881B1, LM5122 54 V boost, VPSE54 net and its In3 island). In3 is one VBUS48 plane.
+- Ethernet is now DP83TC812S-Q1 (U21), RMII Leader (it clocks the H723), T1 leader. MDI per TI Table 9-1. PHY_INT on pin 64 (was PSE_INT).
+- Neck J15 = JST GH-10 mirroring nogn: 48V 48V GND GND CANH CANL EN ESTOP T1_P T1_N. Port 5 re-limited for it: 10 mΩ shunt, IOC 2.5 A, ISC 5 A.
+- New MCU I/O: HEAD_EN on PE7 (pin 37), HEAD_ESTOP on PE9 (pin 39). Not on v0.3's GPIO list; check pin conflicts in firmware.
+- OPEN:
+  - CLOSED (nogn 2026-12-18): NECK_EN 3.3 V through 1 kΩ gives ~2.97 V at nogn's TPS26631 SHDN (10k/100k there). nogn fitted its split CAN terminator and strapped its PHY as T1 follower; the GH-10 order matches.
+  - Whether HEAD_ESTOP should also set the hardware STOP latch. It is MCU-only now, because with no head fitted it would stop the whole body.
+  - DLW43MH201XK2L pinout vs the Coilcraft 1812CAN land.
+  - GH-10 is 1 A per pin, 2 pins for 48 V.

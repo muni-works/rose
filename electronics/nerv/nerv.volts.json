@@ -8,13 +8,13 @@
   },
   "+5V": {
    "high": 5.1,
-   "fault": 5.7,
-   "why": "behind U28 from +5V_BK"
+   "fault": 9.2,
+   "why": "behind U28, which may let through what D44 leaves when U5 shorts"
   },
   "+5V_BK": {
    "high": 5.1,
-   "fault": 5.7,
-   "why": "behind U58 when U5 shorts: 5.33 V at most with the fast trip, 5.61 V if only the over-voltage input acts (audit, nerv-5v-samsung.ts: 50 mohm, 5 x 22 and 4 x 100 uF, switching times assumed at twice TI typical), microseconds; bench test 15 gates it"
+   "fault": 9.2,
+   "why": "U5 shorted: D44 (SMBJ5.0A) clamps until F4 opens, about 1 ms. Robot off afterwards"
   },
   "BK1_BST": {
    "high": 70,
@@ -233,7 +233,7 @@
   },
   "HS_CSP": {
    "high": 56,
-   "fault": 88,
+   "fault": 91,
    "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
    "short": {
     "seconds": 0.0001,
@@ -248,8 +248,8 @@
   },
   "HS_EN": {
    "high": 2.1,
-   "fault": 3.4,
-   "why": "470k/16.2k of VIN"
+   "fault": 8.0,
+   "why": "470k/16.2k of VIN; dead U2: 88 V through 150k into 16.2k"
   },
   "HS_FLT_T": {
    "high": 5,
@@ -267,14 +267,14 @@
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "HS_INP": {
-   "high": 3.1,
-   "fault": 4.3,
-   "why": "dead U2: 95 V through 47k into 2.2k = 4.25 V"
+   "high": 2.8,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "HS_INP_G": {
    "high": 3.4,
-   "fault": 5.1,
-   "why": "through C57; D41 holds -0.4 V",
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins; D41 holds -0.4 V, C57 (50 V) keeps it from the MCU",
    "low": -0.5
   },
   "HS_ISCP": {
@@ -300,7 +300,7 @@
   "HS_PCH": {
    "high": 3.4,
    "fault": 5.1,
-   "why": "MCU pin"
+   "why": "MCU pin; dead U2 lifts it by a charge of 23 uC through C57, 0.8 V on +3V3"
   },
   "HS_PD": {
    "high": 70,
@@ -314,7 +314,7 @@
   },
   "HS_SNSN": {
    "high": 56,
-   "fault": 88,
+   "fault": 91,
    "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
    "short": {
     "seconds": 0.0001,
@@ -324,7 +324,7 @@
   },
   "HS_SNSP": {
    "high": 56,
-   "fault": 88,
+   "fault": 91,
    "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
    "short": {
     "seconds": 0.0001,
@@ -348,9 +348,9 @@
    "why": "3.3 V logic; 5.1 V if U6 shorts"
   },
   "ID_G": {
-   "high": 70,
-   "fault": 101,
-   "why": "gate supply 12 V above VIN_F, 14 V at most (TI): 87 V + 14 V for microseconds. 98 V in the simulation with the maker's model, see STATUS.md"
+   "high": 59,
+   "fault": 99.1,
+   "why": "8.7 V at most above VIN_F (D45): 90.4 V + 8.7 V when a dead short at a plug is cut. Simulated with every value at its worst, STATUS.md"
   },
   "ID_GND": {
    "high": 1,
@@ -359,7 +359,7 @@
   },
   "ID_VS": {
    "high": 56,
-   "fault": 88,
+   "fault": 91,
    "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
    "short": {
     "seconds": 0.0001,
@@ -419,13 +419,13 @@
   },
   "P1_EN": {
    "high": 3.1,
-   "fault": 5.1,
-   "why": "1k from the MCU, 10k down"
+   "fault": 88,
+   "why": "EN and INP of the port chip: dead port or breaker chip can put its supply on its own pins"
   },
   "P1_ENM": {
    "high": 3.4,
    "fault": 5.1,
-   "why": "3.3 V logic; 5.1 V if U6 shorts"
+   "why": "3.3 V logic; behind 4.7k: a dead port chip pushes 10 mA at most into the MCU, less than +3V3 uses"
   },
   "P1_FLTT": {
    "high": 5,
@@ -560,13 +560,13 @@
   },
   "P2_EN": {
    "high": 3.1,
-   "fault": 5.1,
-   "why": "1k from the MCU, 10k down"
+   "fault": 88,
+   "why": "EN and INP of the port chip: dead port or breaker chip can put its supply on its own pins"
   },
   "P2_ENM": {
    "high": 3.4,
    "fault": 5.1,
-   "why": "3.3 V logic; 5.1 V if U6 shorts"
+   "why": "3.3 V logic; behind 4.7k: a dead port chip pushes 10 mA at most into the MCU, less than +3V3 uses"
   },
   "P2_FLTT": {
    "high": 5,
@@ -701,13 +701,13 @@
   },
   "P3_EN": {
    "high": 3.1,
-   "fault": 5.1,
-   "why": "1k from the MCU, 10k down"
+   "fault": 88,
+   "why": "EN and INP of the port chip: dead port or breaker chip can put its supply on its own pins"
   },
   "P3_ENM": {
    "high": 3.4,
    "fault": 5.1,
-   "why": "3.3 V logic; 5.1 V if U6 shorts"
+   "why": "3.3 V logic; behind 4.7k: a dead port chip pushes 10 mA at most into the MCU, less than +3V3 uses"
   },
   "P3_FLTT": {
    "high": 5,
@@ -842,13 +842,13 @@
   },
   "P4_EN": {
    "high": 3.1,
-   "fault": 5.1,
-   "why": "1k from the MCU, 10k down"
+   "fault": 88,
+   "why": "EN and INP of the port chip: dead port or breaker chip can put its supply on its own pins"
   },
   "P4_ENM": {
    "high": 3.4,
    "fault": 5.1,
-   "why": "3.3 V logic; 5.1 V if U6 shorts"
+   "why": "3.3 V logic; behind 4.7k: a dead port chip pushes 10 mA at most into the MCU, less than +3V3 uses"
   },
   "P4_FLTT": {
    "high": 5,
@@ -973,8 +973,8 @@
   },
   "PORT_FLT": {
    "high": 3.4,
-   "fault": 3.9,
-   "why": "dead port chip: 1.9 mA through 47k into D110; D92 blocks U2"
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins. Only the four ports share it, U2 is off it"
   },
   "Q2_G": {
    "high": 70,
@@ -1004,12 +1004,12 @@
   "STOP_CLR": {
    "high": 3.4,
    "fault": 5.1,
-   "why": "3.3 V logic; 5.1 V if U6 shorts"
+   "why": "3.3 V logic; 5.1 V if U6 shorts. Dead U2: 3.6 V"
   },
   "STOP_KILL": {
    "high": 3.4,
-   "fault": 5.1,
-   "why": "470k/16.2k of VIN"
+   "fault": 88,
+   "why": "dead port chip through its diode, 88 V until Q6 pulls or dies. D11 to D14 (BAV21WS, 250 V) keep it away from the other ports, D9 from the breaker"
   },
   "STOP_NC": {
    "high": 3.4,
@@ -1108,8 +1108,8 @@
   },
   "VIN": {
    "high": 56,
-   "fault": 88,
-   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; up to 91 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -1123,7 +1123,7 @@
   },
   "VIN_F": {
    "high": 56,
-   "fault": 88,
+   "fault": 91,
    "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
    "short": {
     "seconds": 0.0001,
@@ -1138,7 +1138,7 @@
   },
   "VIN_S": {
    "high": 56,
-   "fault": 88,
+   "fault": 91,
    "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
    "short": {
     "seconds": 0.0001,
@@ -1158,7 +1158,7 @@
   },
   "HS_VS": {
    "high": 56,
-   "fault": 88,
+   "fault": 91,
    "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
    "short": {
     "seconds": 0.0001,
@@ -1168,7 +1168,7 @@
   },
   "HS_CSN": {
    "high": 56,
-   "fault": 88,
+   "fault": 91,
    "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
    "short": {
     "seconds": 0.0001,
@@ -1250,6 +1250,46 @@
    "high": 2.6,
    "fault": 3.9,
    "why": "BRK_12 / 6; 57 V if Q9 shorts gives 0.5 mA into the MCU"
+  },
+  "HS_ENP": {
+   "high": 2.1,
+   "fault": 88,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "HS_ENT": {
+   "high": 30.5,
+   "fault": 56,
+   "why": "half way down R11 + R175; R11 shorted: VIN"
+  },
+  "HS_INPM": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 22k: a dead U2 pushes 4 mA at most"
+  },
+  "STOP_SW": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "STOP_CLR behind 1k"
+  },
+  "VBUS_ADM": {
+   "high": 3.2,
+   "fault": 4.9,
+   "why": "behind 10k: R14 shorted pushes 6 mA at most, less than +3V3 uses"
+  },
+  "VIN_ADM": {
+   "high": 3.2,
+   "fault": 4.9,
+   "why": "behind 10k: R91 shorted pushes 6 mA at most, less than +3V3 uses"
+  },
+  "VIN_BK": {
+   "high": 56,
+   "fault": 88,
+   "why": "behind F4: 12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
   }
  },
  "between": [
@@ -1384,7 +1424,7 @@
    "b": "HS_CSN",
    "high": 0.1,
    "fault": 8,
-   "why": "both hang on RS1 through ohms; 542 A in 0.3 mohm is 0.16 V, and D95-D97 hold the pins"
+   "why": "both hang on RS1 through ohms; 542 A in 0.3 mohm is 0.16 V"
   },
   {
    "a": "BK1_BST",
@@ -1398,7 +1438,7 @@
    "b": "ID_GND",
    "high": 50.4,
    "fault": 84,
-   "why": "R1 and D139"
+   "why": "R1"
   },
   {
    "a": "ID_G",

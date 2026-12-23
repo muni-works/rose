@@ -54,3 +54,8 @@
 (rule "escape U29"
   (condition "A.Type == 'Track' && B.Type == 'Pad' && B.memberOfFootprint('U29') && A.intersectsCourtyard('U29')")
   (constraint clearance (min 0.19mm)))
+
+# INP_G of the port chips: an unused input tied to ground, microamps. It has its own track to a ground via, the area may add one spoke
+(rule "one spoke at INP_G"
+  (condition "(A.memberOfFootprint('U11') || A.memberOfFootprint('U12') || A.memberOfFootprint('U13') || A.memberOfFootprint('U14')) && A.Pad_Number == '2'")
+  (constraint min_resolved_spokes 1))
