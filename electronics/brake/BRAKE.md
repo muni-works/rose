@@ -300,7 +300,13 @@ CSD19532Q5B, 100 V. While braking 5.5 W conduction plus up to 3.6 W switching at
   - **Height:** 5.7 mm of the about 6.4 above a 1.6 mm board. **Shaking:** two solder joints aren't enough for a coil on its own, so glue it down along its length
 
    The bus peaks don't get worse with 0.2 to 0.25 uH (`peaks.ts`). With a shunt of 5 nH normal switching reaches 80 mV and could trip the short-circuit switch-off (79 at the lowest), so the shunt must then stay at 3 nH or less
-- **Normal switching doesn't trip it:** with a shunt of 5 nH 71 mV arrive behind the filter, it trips at 79 to 86. The BVR now drawn is under 3 nH by its sheet, the tracks come on top. **To be measured on the bench before the first run.**
+- **Hard short and false trips simulated by multisim (2026-12-23, rose `1700a2b0`, values of `7ff6347f`, nothing measured):**
+  - **Y stays under 400 A at a hard short at the pads, on two conditions.** 0.2 uH, 56 V, filter 10 % slow, trip at 86 mV. Worst with a LOW shunt inductance (0.5 nH): 254 A with 0.35 us of comparator delay, 309 with 0.6, 394 with 1.0. With 3 nH 155 and 213 A.
+  - **Condition 1, the comparator's delay: at most 0.6 us, measured on the bench.** TI's curves for 12 V (SNOSD50A, fig. 39 and 40, typical): 0.24 to 0.29 us from 100 mV of overdrive up, 0.5 to 0.7 at 20 mV. There's no maximum in the sheet, and they hold at half the supply on the inputs, not near 0 V.
+  - **Condition 2, a layout rule: the coil current's whole return path** (Y's drain, both diodes, bus capacitors, back to the shunt) **at most 10 nH.** Y's voltage then reaches 89 V, 77 with 5 nH. With 20 nH it reaches 100 V and Y breaks down.
+  - **False trips: none with up to 3 nH** (57 mV at the filter, trips from 79), also with the filter's capacitor 10 % low. **With 5 nH it trips by mistake** (80 to 88 mV). That channel is then off until the board has been without voltage. The BVR is under 3 nH, so with the tracks and what the coil couples in it must stay at 3 or little more.
+  - Not modelled: the coil's field in the sense wires, heating of Y, the diodes' pulse rating at 300 A.
+- **Older, simpler sum for normal switching:** with a shunt of 5 nH 71 mV arrive behind the filter, it trips at 79 to 86. The BVR now drawn is under 3 nH by its sheet, the tracks come on top. **To be measured on the bench before the first run.**
 - The latch can only hold from about 8 to 9.5 V of supply up (D39), because TI promises the comparator's output from 3.3 V only.
 
 ## Self-test
@@ -369,10 +375,10 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 - **Measuring resistors: Isabellenhuette BVR-I-R002-1.0 for all six (RS1, RS2, RS3, RS5, RS7, RS8), drawn 2026-12-23, audit agreed.** Sheet of 12-September-2024:
   - 2 mohm, 1 %, 50 ppm/K, 4 terminals, **under 3 nH,** 10.1 x 6.6 mm. At most 0.5 % after 2000 h with its inside up to 140 C, 1 % up to 170.
   - Replaces Vishay's WSK2512: 250 ppm/K, up to 5 nH, and each ageing test allows 1 % **plus 0.5 mohm,** 26 % of 2 mohm. With that an open ground 2 could have read 43.8 % and passed.
-  - **Footprint from KiCad (`R_Shunt_Isabellenhuette_BVR4026`), checked by brake against the sheet's pad drawing: fits** (0.9, 0.8, 5.5, 10.6 and 7.3 mm). **audit still compares it pin by pin, since they didn't draw it.** Both small pads are on the same long side, 1 and 2 at one end, 3 and 4 at the other.
+  - **Footprint from KiCad (`R_Shunt_Isabellenhuette_BVR4026`), checked by brake against the sheet's pad drawing: fits** (0.9, 0.8, 5.5, 10.6 and 7.3 mm). **Compared by audit pad by pad: right (`FOOTPRINTS.md`).** It also fits turned by 180 degrees and then reads its own solder joints: mark on the silkscreen, and a look at all six before the first power.
   - **Six of them take about 330 mm2 more board** than before. If that doesn't fit: Bourns CSS2H-2512K-2L00F for RS1, RS2, RS7, RS8 only (1 % after 2000 h, 0.5 % from soldering, 75 ppm/K, two terminals, under 5 nH).
   - **Pulses:** a whole stop through one contact makes 0.2 J in 0.23 s. The sheet's curves allow about 3 J there for 3 mohm and more for smaller values, repeated for good (read by eye, 2 mohm has no curve of its own). A hard short makes under 1 mJ.
-  - Its height isn't in the sheet. To be asked or measured, at most 5 to 6 mm may stand on the board. Price and stock not looked up.
+  - Its height isn't in the sheet, **4 mm assumed** until one is measured. Price and stock not looked up.
   - **Measured on the finished board and stored (audit, 2026-12-23):** at two currents, so the zero drops out, at least 10 A, through the board's own amplifiers and converter. Before the first run, after the first 10 hours with motors, then at every service. Stored like the bus calibration with board number, date and checksum, missing or wrong: no start. U20 corrects with the stored values. Steps in `BENCH.md`.
   - **Replaced at more than 3 % from the first value (audit).** With 0.3 of temperature and 0.5 of calibration that's 3.8 % in all, counted as 4. Longer intervals can be proposed once there are measurements.
   - RS8 has no amplifier. In the same run its voltage is measured with a voltmeter at its own small pads.
