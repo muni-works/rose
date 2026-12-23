@@ -3711,6 +3711,80 @@
     "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
    },
    "why": "hangs on the pack side of its shunt (between list)"
+  },
+  "Q2_PB": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "PNP base, behind 100 ohm from the gate line (between list)"
+  },
+  "Q2_PC": {
+   "high": 60,
+   "fault": 107,
+   "low": -27,
+   "why": "PNP collector, 10 ohm from HS_SRC; up to the gate voltage while it empties the gate"
+  },
+  "Q2_RBO": {
+   "high": 3.0,
+   "fault": 5.1,
+   "why": "follower output, not above its own supply; 5.1 V if U6 shorts"
+  },
+  "Q2_RBA": {
+   "high": 3.0,
+   "fault": 5.1,
+   "why": "follower output, not above its own supply; 5.1 V if U6 shorts"
+  },
+  "Q3_PB": {
+   "high": 66,
+   "fault": 107,
+   "low": -27,
+   "why": "PNP base, behind 100 ohm from the gate line (between list)"
+  },
+  "Q3_PC": {
+   "high": 60,
+   "fault": 107,
+   "low": -27,
+   "why": "PNP collector, 10 ohm from HS_SRC; up to the gate voltage while it empties the gate"
+  },
+  "Q3_RBO": {
+   "high": 3.0,
+   "fault": 5.1,
+   "why": "follower output, not above its own supply; 5.1 V if U6 shorts"
+  },
+  "Q3_RBA": {
+   "high": 3.0,
+   "fault": 5.1,
+   "why": "follower output, not above its own supply; 5.1 V if U6 shorts"
+  },
+  "HS_SRC_RBO": {
+   "high": 2.6,
+   "fault": 5.1,
+   "why": "as Q2_RBO"
+  },
+  "HS_SRC_RBA": {
+   "high": 2.6,
+   "fault": 5.1,
+   "why": "as Q2_RBA"
+  },
+  "U94_CAP": {
+   "high": 1.8,
+   "fault": 2,
+   "why": "U94 makes 1.8 V"
+  },
+  "U94_ADDR": {
+   "high": 1.8,
+   "fault": 2,
+   "why": "address pin, up to U94 DECAP"
+  },
+  "U94_FREE": {
+   "high": 0,
+   "fault": 0.1,
+   "why": "10k to ground, nothing else on it"
+  },
+  "U95_X": {
+   "high": 0,
+   "fault": 5.1,
+   "why": "spare follower at ground"
   }
  },
  "between": [
@@ -4798,6 +4872,118 @@
    "high": 0.1,
    "fault": 0.7,
    "why": "in use as FT2_IP. While the breaker opens the chip's own diode holds it; under 5 mA by hand through 1k, multisim has to show it"
+  },
+  {
+   "a": "Q2_G",
+   "b": "Q2_PB",
+   "high": 1.0,
+   "fault": 1.5,
+   "why": "emitter to base, conducting"
+  },
+  {
+   "a": "Q2_PB",
+   "b": "Q2_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "base above emitter: one diode drop of the pad diode"
+  },
+  {
+   "a": "Q2_G",
+   "b": "Q2_PC",
+   "high": 13,
+   "fault": 16,
+   "why": "emitter to collector, at most the gate drive (15 V Zener)"
+  },
+  {
+   "a": "Q2_PB",
+   "b": "Q2_PC",
+   "high": 13,
+   "fault": 16,
+   "why": "base to collector, as above"
+  },
+  {
+   "a": "Q2_PC",
+   "b": "HS_SRC",
+   "high": 13,
+   "fault": 16,
+   "why": "10 ohm carries the pulse, at most the gate drive"
+  },
+  {
+   "a": "Q2_GL",
+   "b": "Q2_PB",
+   "high": 13,
+   "fault": 16,
+   "why": "base resistors"
+  },
+  {
+   "a": "Q3_G",
+   "b": "Q3_PB",
+   "high": 1.0,
+   "fault": 1.5,
+   "why": "emitter to base, conducting"
+  },
+  {
+   "a": "Q3_PB",
+   "b": "Q3_G",
+   "high": 0.5,
+   "fault": 1.5,
+   "why": "base above emitter: one diode drop of the pad diode"
+  },
+  {
+   "a": "Q3_G",
+   "b": "Q3_PC",
+   "high": 13,
+   "fault": 16,
+   "why": "emitter to collector, at most the gate drive (15 V Zener)"
+  },
+  {
+   "a": "Q3_PB",
+   "b": "Q3_PC",
+   "high": 13,
+   "fault": 16,
+   "why": "base to collector, as above"
+  },
+  {
+   "a": "Q3_PC",
+   "b": "HS_SRC",
+   "high": 13,
+   "fault": 16,
+   "why": "10 ohm carries the pulse, at most the gate drive"
+  },
+  {
+   "a": "Q3_GL",
+   "b": "Q3_PB",
+   "high": 13,
+   "fault": 16,
+   "why": "base resistors"
+  },
+  {
+   "a": "Q2_RBA",
+   "b": "+3V3",
+   "high": 0,
+   "fault": 0,
+   "why": "U95's output, never above U95's own supply, which is U94's too"
+  },
+  {
+   "a": "Q3_RBA",
+   "b": "+3V3",
+   "high": 0,
+   "fault": 0,
+   "why": "U95's output, never above U95's own supply, which is U94's too"
+  },
+  {
+   "a": "HS_SRC_RBA",
+   "b": "+3V3",
+   "high": 0,
+   "fault": 0,
+   "why": "U95's output, never above U95's own supply, which is U94's too"
+  },
+  {
+   "a": "U94_FREE",
+   "b": "+3V3",
+   "high": 0,
+   "fault": 0,
+   "why": "10k to ground, nothing else on it"
   }
  ],
  "floats": {

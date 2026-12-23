@@ -61,8 +61,14 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 **Accepted by judgement, not a pass (coordinator 2026-12-22):** a gate line of the input breaker breaks **in the same microseconds** as a dead short, hot. The transistors' share is then **0.93 to 1.4 against our limit of 0.70** (multisim, predicted), 300 °C and 90 V hold.
 - **Why it's accepted:** the dangerous case is a line that broke minutes or days earlier and then meets a short. That one is refused, and the readback of both gates closes it. Both within the same microseconds is a different order of likelihood.
 - **Only valid because of the readback. If the readback isn't built, the acceptance is void** and 0.70 has to hold here too, with a stronger holding circuit.
-- **Open until all three are done:** the readback is drawn, multisim has passed the "broke earlier" case with margin, audit agrees.
-- **Readback finds a broken line:** finish the step, sit, no new start. **Stored in flash, a power cycle doesn't clear it,** only a person after the repair.
+- **Open until all three are done:** the readback is drawn (done 2026-12-23), multisim has passed the "broke earlier" case with margin, audit agrees.
+- **Gate check, drawn 2026-12-23, not simulated, not written:** `U94` (ADS7128, I2C address `0x11`) reads `Q2_RBA` (AIN0), `Q3_RBA` (AIN1) and `HS_SRC_RBA` (AIN2) every 5 ms. Whole gate: about 0.52 V above the source, empty: about 0. Limit 0.26 V, five in a row (*proposed*), about 50 to 75 ms.
+  - **Breaker on and a gate empty:** motors to zero, then breaker open, no new arming (audit 2026-12-22, replaces "finish the step, sit"). **Motors first:** opening at 64 A with a broken line isn't covered. So the robot goes down; only in the overhead support.
+  - **Breaker commanded off and a gate still full after 100 ms:** its PNP or that PNP's base has come loose. That transistor is still on and the bus stays live. Both STOP latches off, ports off, no new arming (*proposed, audit hasn't read it*).
+  - **At every start:** both gates have to read empty before and full after closing. Finds a stuck reading.
+  - Reading outside 0 to 0.8 V above the source, or five missing in a row: counts as an empty gate.
+  - **Not seen:** one of a gate's two doubled traces broken (question is with audit), one of the two base resistors open.
+  - Stored in flash, a power cycle doesn't clear it, only a person after the repair.
 - Numbers and circuit: `VALUES.md`, "each gate is held at its own pad".
 
 **Two latches, and motor power needs both armed** (coordinator 2026-12-22). `U4` is set by contact 1, the watchdog and an input trip. `U48`, another part type behind its own Schmitt buffer `U51`, is set by contact 2. `J7`, the backup timer and a sagging 3.3 V (`U52`) set both. Either one stopped cuts the input breaker and ports 1-4, 6 and 7.

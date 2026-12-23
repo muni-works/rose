@@ -95,8 +95,8 @@
 ;; OPEN 1: multisim run, one gate clamp's TVS shorted. It stays hidden, because its diode blocks. The pad can then not go below about -0.7 V.
 ;; OPEN 2: multisim run, a gate line broken well before the short, with the clamps fitted.
 ;; RESULTS (multisim a9193547, its own model): OPEN 1 passes. OPEN 2 FAILS hot with the 1 M (share 2.0); 47k gives 0.54, but HS_SRC still reaches -28 V (limit -27).
-;;   47k IS OUT (audit 2026-12-22), 1 M and the 50 uA stay. Instead, both NOT DRAWN: each line to a cell doubled (two traces, two joints), and the readback reports an empty gate
-;;   within 100 ms while armed. May be drawn, NOT DRAWN: 2SAR552P5 with two 200 ohm in parallel at the base and 10 ohm in the collector. See VALUES.md.
+;;   47k IS OUT (audit 2026-12-22), 1 M and the 50 uA stay. Instead, both drawn 2026-12-23, NOT SIMULATED: each line to a cell doubled, and the readback (U94, U95) reports an empty gate
+;;   within 100 ms while armed. See VALUES.md.
 ;; OPEN 3: load on U2's gate supply when hot, see at D173 and D183. NO ROUTING before all three are closed.
 ;; Rev A3: RSNS 1 mR (WSK25121L000FEA; the 0.5 mR WSK25120L500FEA has no stock; Cam OK 2026-12-22).
 ;; IOC 32 A: RIWRN = 11.9 x RSET / (RSNS x IOC) = 37.2k -> 37.4k (31.8 A; was 75k at 0.5 mR; VOS_SET OPEN, as v0.3).
@@ -151,9 +151,11 @@
 [r "R7" "10 (PD)" "HS_PD" "HS_G"]
 ;; Current path: VIN - RS1 - VIN_M - RS20 - VIN_S - Q2/Q3 - HS_SRC - L10 - VBUS48. HS_SRC swings below ground after every opening under load.
 ;; Layout: path from HS_SRC through the strings to ground and back designed for 10 nH, 20 is the check.
-;; U2's PD goes to the shared line. HS_G reaches Q2's and Q3's cells by two SEPARATE tracks, each ending at that cell's PNP base and 1 M.
-;; One cell per transistor (n = 2, 3), all of it within a few mm of the gate pad:
-;;  - two 4.7 ohm in parallel and a diode feed the pad. If the line breaks, the 1 M turns the PNP on and it empties the gate (audit: PNP, 1 M and the doubled resistors stay).
+;; U2's PD goes to the shared line. From there TWO separate traces go to each cell, one resistor in each, so one break changes nothing (audit 2026-12-22):
+;;  - trace A is Qn_GL: its 4.7 ohm (R930, R940) sits at the DRIVER end, next to R7. Trace B is HS_G: its 4.7 ohm (R931, R941) sits in the CELL. They meet only at Qn_GL in the cell.
+;;    Two different nets on the way, so no router can merge them. LAYOUT: apart from each other, no shared via.
+;;  - a diode feeds the pad from Qn_GL. If both break, the 1 M turns the PNP on and it empties the gate.
+;;  - one broken trace leaves 4.7 ohm instead of 2.35 and is NOT noticed by the readback (question is with audit).
 ;;  - 15 V Zener pad to source.
 ;;  - GATE CLAMP: ground - TVS - diode - pad. It conducts with the pad 17 to 20 V below ground and turns the transistor on a little, so HS_SRC stays above -27 V
 ;;    (U2 allows -30). At most 5 ohm in all including the parts, 0.8 A for some tens of ns (1.2 A if the other cell's clamp is open). No Schottky.
@@ -165,20 +167,22 @@
 ;;   DECIDED (audit 2026-12-22): feed HS_BST from a small floating supply through a silicon diode (TI SLUSEE5E 8.3.1 and figure 8-5 allow it), at least 1 mA. NOT DRAWN.
 ;;   12 to 13 V, not 14: the 15 V Zeners start at 13.8 V, lower when cold. Never above 15 V, even in a fault. At most 20 pF to ground, or show that more does no harm at 290 V/us.
 ;;   A dead supply is found before every arming. The 50 uA rule stays, for when only U2's own supply is left.
-;; OPEN 4, THE PNP IS TOO WEAK (audit 2026-12-22), Q70 and Q80 MUST CHANGE: D170/D180 only feed the pad, so at every switch-off the whole gate charge goes out through
-;;   this PNP, partly straight from emitter to base: about 0.6 A through R7, more with the holds. BC857C: 0.1 A, 0.2 peak. Wanted: 2 A peak at least, 20 V or more, and a HOT leakage
-;;   figure in its sheet. HS_G pulls straight on the base, so the base carries up to 0.6 A. The sheet uses 150 mA at most (audit's limit until shown otherwise):
-;;   PROPOSED, not drawn: 100 ohm in series with each base alone, 142 mA at 15 V; multisim also tries 0, 4.7 and 10 ohm in the collector. Leakage measured at 125 C and 15 V.
-;;   multisim may run it, not signed (audit): ROHM 2SAR552P5 (sheet 20150730 Rev.001 read): 30 V, 3 A, 6 A for 10 ms, SOT-89 with 1 base, 2 collector, 3 emitter.
-;;   Gain 200 at 0.5 A, 1.0 uA at 30 V and 25 C. NOT IN ITS SHEET: hot leakage (measure, counts into the 50 uA) and a limit for the base current. multisim repeats its runs with it, because a stronger PNP also pulls harder against the gate clamp.
+;; PNP, OPEN 4: ROHM 2SAR552P5 (sheet 20150730 Rev.001): 30 V, 3 A, 6 A for 10 ms, SOT-89 with 1 base, 2 collector, 3 emitter. D170/D180 only feed the pad, so at every switch-off
+;;   the whole gate charge goes out through it. Two 200 ohm in parallel at the base (one open leaves 200), 10 ohm at the collector: multisim a9193547 with 100 and 10 ohm: HS_SRC -24.1 V,
+;;   emitter 1.1 A, base 0.08 A. Without them it beats the gate clamp and HS_SRC goes to -48..-60 V. NOT SIGNED: hot leakage to be measured at 125 C and 15 V, at least 5 parts.
+;;   A loose base joint leaves this gate FULL when the breaker opens; the readback has to see that (FIRMWARE.md).
 [let gcell [fn [n]
   [let k [* 10 n]]
   [let pad [str "Q" n "_G"]] [let ln [str "Q" n "_GL"]] [let ck [str "Q" n "_GCK"]]
-  #[[r [str "R" [+ 910 k]] "4.7 (gate, 1 of 2 in parallel)" "HS_G" ln]
-    [r [str "R" [+ 911 k]] "4.7 (gate, 2 of 2 in parallel)" "HS_G" ln]
+  [let pb [str "Q" n "_PB"]] [let pc [str "Q" n "_PC"]]
+  #[[r [str "R" [+ 910 k]] "4.7 (gate trace A, at the driver end)" "HS_G" ln]
+    [r [str "R" [+ 911 k]] "4.7 (gate trace B, in the cell)" "HS_G" ln]
     [part [str "D" [+ 150 k]] "Device:D_Schottky" "BAT46WJ 100V (line to gate pad)" SOD323 #["1" pad "2" ln]]
-    [part [str "Q" [+ 50 k]] "Transistor_BJT:BC857" "BC857C (holds this gate if its line breaks; TOO WEAK, OPEN 4)" "Package_TO_SOT_SMD:SOT-23" #["1" "HS_G" "2" pad "3" "HS_SRC"]]
-    [r [str "R" [+ 912 k]] "1M (broken line = PNP on)" "HS_G" "HS_SRC"]
+    [part [str "Q" [+ 50 k]] "Transistor_BJT:BCX53" "2SAR552P5 30V 3A PNP (empties this gate; hot leakage OPEN 4)" "Package_TO_SOT_SMD:SOT-89-3" #["1" pb "2" pc "3" pad]]
+    [rhv [str "R" [+ 916 k]] "200 (PNP base, 1 of 2 in parallel)" ln pb]
+    [rhv [str "R" [+ 917 k]] "200 (PNP base, 2 of 2 in parallel)" ln pb]
+    [part [str "R" [+ 918 k]] "Device:R" "10 0805 pulse-proof (PNP collector)" R0805 #["1" pc "2" "HS_SRC"]]
+    [r [str "R" [+ 912 k]] "1M (both traces broken = PNP on)" ln "HS_SRC"]
     [part [str "D" [+ 151 k]] "Device:D_Zener" "BZT52C15 15V (gate to source)" "Diode_SMD:D_SOD-123" #["1" pad "2" "HS_SRC"]]
     ;; pin 1 = cathode at ground
     [part [str "D" [+ 152 k]] "Device:D_Zener" "SMF15A 15V TVS (gate clamp; shorted = hidden, OPEN 1)" "Diode_SMD:D_SOD-123F" #["1" "GND" "2" ck]]
@@ -194,7 +198,26 @@
 [rhv "R951" "11M 1% (source readback, 2 of 2)" "HS_SRC_RBM" "HS_SRC_RB"]
 [r "R952" "1M 1% (source readback)" "HS_SRC_RB" "GND"]
 [c "C950" "10n 50V X7R (source readback)" "HS_SRC_RB" "GND"]
-;; Q2_RB, Q3_RB and HS_SRC_RB end here: each needs a buffer with a tiny input current and a channel of the readback chip that comes with the charger inputs. NOT DRAWN.
+;; Reading side. U95 follows each tap and hardly loads it: OPA4376, 10 pA at most at 25 C, hot only as a typical curve; even 10 nA would be 10 mV of the 0.52 V in question.
+;; U94 (second ADS7128, address 0x11 through R957) measures. A whole gate reads 0.52 V above HS_SRC_RBO, an empty one about 0. Resistor errors: up to about 0.12 V at 70 V.
+;; Limit 0.26 V, five readings 5 ms apart, filter 10 ms: 50 to 75 ms by hand, wanted 100. U94 and U95 can't switch anything: nerv's program reacts (FIRMWARE.md).
+;; Free on U94: AIN3 to AIN7, meant for HV_REF, the charger inputs, P5_IN and the heat sensors at Q2/Q3. NOT DRAWN. Until then R958 holds them at ground.
+;; Coating and a clean gap round the three taps.
+[part "U95" "Amplifier_Operational:OPA4376" "OPA4376AIPWR (gate readback followers)" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
+  #["3" "Q2_RB" "2" "Q2_RBO" "1" "Q2_RBO" "5" "Q3_RB" "6" "Q3_RBO" "7" "Q3_RBO" "10" "HS_SRC_RB" "9" "HS_SRC_RBO" "8" "HS_SRC_RBO" "12" "GND" "13" "U95_X" "14" "U95_X" "4" "+3V3" "11" "GND"]]
+[c "C951" "100n 16V (U95)" "+3V3" "GND"]
+[r "R954" "1k (into U94)" "Q2_RBO" "Q2_RBA"]
+[r "R955" "1k (into U94)" "Q3_RBO" "Q3_RBA"]
+[r "R956" "1k (into U94)" "HS_SRC_RBO" "HS_SRC_RBA"]
+[c "C952" "1n 50V C0G (U94 input)" "Q2_RBA" "GND"]
+[c "C953" "1n 50V C0G (U94 input)" "Q3_RBA" "GND"]
+[c "C954" "1n 50V C0G (U94 input)" "HS_SRC_RBA" "GND"]
+[part "U94" "nerv:ADS7128RTE" "ADS7128IRTER (gate readback, address 0x11)" "Package_DFN_QFN:WQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm"
+  #["15" "Q2_RBA" "16" "Q3_RBA" "1" "HS_SRC_RBA" "2" "U94_FREE" "3" "U94_FREE" "4" "U94_FREE" "5" "U94_FREE" "6" "U94_FREE" "7" "+3V3" "10" "+3V3" "8" "U94_CAP" "11" "U94_ADDR" "13" "I2C_SCL" "14" "I2C_SDA" "9" "GND" "17" "GND"]]
+[r "R957" "11k 1% (U94 address 0x11)" "U94_ADDR" "GND"]
+[r "R958" "10k (free inputs at ground)" "U94_FREE" "GND"]
+[c "C955" "1u 10V X5R (U94 AVDD, DVDD)" "+3V3" "GND"]
+[c "C956" "1u 10V X5R (U94 DECAP)" "U94_CAP" "GND"]
 [part "Q2" "Transistor_FET:IPT015N10N5" "IPT015N10N5 100V 1.5mR" TOLL
   #["1" "Q2_G" "2" "HS_SRC" "3" "VIN_S"]]
 [part "Q3" "Transistor_FET:IPT015N10N5" "IPT015N10N5 100V 1.5mR (parallel)" TOLL

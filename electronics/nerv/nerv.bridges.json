@@ -669,7 +669,7 @@
   "ends": "Q2_G (1) | Q2_RBM (2)",
   "by": "",
   "safe": false,
-  "why": "DRAFT by nerv, not signed: Shorted, the other 11 M still stands before the tap: at most 8.9 V behind 0.9 M. Whatever reads the tap isn't drawn yet, so this stays open until it is."
+  "why": "DRAFT by nerv, not signed: Shorted, the other 11 M still stands before the tap: at most 8.9 V behind 0.9 M, under 10 uA into U95's input diodes and +3V3. The readback then reads far too high, which counts as a fault."
  },
  "D183": {
   "value": "MMBD1501A 200V (gate clamp; CANDIDATE, sheet and pin order not read, OPEN 3)",
@@ -683,14 +683,14 @@
   "ends": "Q3_G (1) | Q3_RBM (2)",
   "by": "",
   "safe": false,
-  "why": "DRAFT by nerv, not signed: Shorted, the other 11 M still stands before the tap: at most 8.9 V behind 0.9 M. Whatever reads the tap isn't drawn yet, so this stays open until it is."
+  "why": "DRAFT by nerv, not signed: Shorted, the other 11 M still stands before the tap: at most 8.9 V behind 0.9 M, under 10 uA into U95's input diodes and +3V3. The readback then reads far too high, which counts as a fault."
  },
  "R950": {
   "value": "11M 1% (source readback, 1 of 2)",
   "ends": "HS_SRC (1) | HS_SRC_RBM (2)",
   "by": "",
   "safe": false,
-  "why": "DRAFT by nerv, not signed: Shorted, the other 11 M still stands before the tap: at most 8.9 V behind 0.9 M. Whatever reads the tap isn't drawn yet, so this stays open until it is."
+  "why": "DRAFT by nerv, not signed: Shorted, the other 11 M still stands before the tap: at most 8.9 V behind 0.9 M, under 10 uA into U95's input diodes and +3V3. The readback then reads far too high, which counts as a fault."
  },
  "D191": {
   "value": "FSV20100V 100V 20A (freewheel, source side)",
@@ -943,5 +943,47 @@
   "by": "",
   "safe": false,
   "why": "DRAFT by nerv, not signed: Shorted, the test has no effect: the test before arming fails. In use nothing changes. The logic side sits behind 47k."
+ },
+ "Q70": {
+  "value": "2SAR552P5 30V 3A PNP (empties this gate; hot leakage OPEN 4)",
+  "ends": "Q2_G (E), Q2_PC (C) | Q2_PB (B)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: PNP shorted, emitter to collector: this gate stays at its source, that transistor stays off, the readback reports an empty gate. Emitter to base: the gate empties anyway. All of it stays within 13 V of HS_SRC, no logic."
+ },
+ "R936": {
+  "value": "200 (PNP base, 1 of 2 in parallel)",
+  "ends": "Q2_GL (1) | Q2_PB (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted: this PNP's base gets up to about 0.6 A at a switch-off instead of 0.14 and may die of it. Not noticed until the gate stays full or empty (readback). No logic."
+ },
+ "R937": {
+  "value": "200 (PNP base, 2 of 2 in parallel)",
+  "ends": "Q2_GL (1) | Q2_PB (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted: this PNP's base gets up to about 0.6 A at a switch-off instead of 0.14 and may die of it. Not noticed until the gate stays full or empty (readback). No logic."
+ },
+ "Q80": {
+  "value": "2SAR552P5 30V 3A PNP (empties this gate; hot leakage OPEN 4)",
+  "ends": "Q3_G (E), Q3_PC (C) | Q3_PB (B)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: PNP shorted, emitter to collector: this gate stays at its source, that transistor stays off, the readback reports an empty gate. Emitter to base: the gate empties anyway. All of it stays within 13 V of HS_SRC, no logic."
+ },
+ "R946": {
+  "value": "200 (PNP base, 1 of 2 in parallel)",
+  "ends": "Q3_GL (1) | Q3_PB (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted: this PNP's base gets up to about 0.6 A at a switch-off instead of 0.14 and may die of it. Not noticed until the gate stays full or empty (readback). No logic."
+ },
+ "R947": {
+  "value": "200 (PNP base, 2 of 2 in parallel)",
+  "ends": "Q3_GL (1) | Q3_PB (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Shorted: this PNP's base gets up to about 0.6 A at a switch-off instead of 0.14 and may die of it. Not noticed until the gate stays full or empty (readback). No logic."
  }
 }
