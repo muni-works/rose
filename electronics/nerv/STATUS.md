@@ -192,13 +192,13 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 | The other one, if the computer draws more | Mean Well DDR-60L-12 set to 13.2 V, price not checked | Input 18 to 75 V, **no higher short-time figure, compare it with the brake peaks first**. Cuts off at 13.8 to 16.2 V. 52.5 x 90 x 54.5 mm |
 | Charging socket | Weipu SP1312/S2, about $3.60, plug SP1310/P2 | 13 A, 250 V AC. Hole 13 mm with a flat at 12.3 mm, 23 mm long |
 | Switch at the socket | Omron D2SW-01L1-2M | Closed when not pressed, sealed to IP67. Clicks at 8.8 +-0.8 mm, at least 1.0 mm travel after that (page 4) |
-| Fuse in the charging plus | Littelfuse KLKD series, 10 x 38 mm, about $14 | 600 V DC, breaks 50 kA DC (page 2). **Value open** |
-| Its holder, in-line, watertight | Littelfuse LEB-AA (0LEB00AAXK), about $32 to 41 | 600 V AC/DC, 30 A (page 1). 114 mm long, 236 mm with both boots. Crimps for one 12 to 8 AWG wire (page 3) |
+| Fuse in the charging plus | Schurter SHF 6.3 x 32 mm, about $1 | 5 A type (8020.5075): 400 V DC, breaks 1500 A at 400 V DC and 20 kA at 63 V DC (pages 3 and 4). **Value open** |
+| Its holder, closed, for a panel or bracket | Schurter FEC 0031.1622 with cap, about 8 pounds | 600 V AC/DC, 20 A (UL/CSA), 500 V AC (VDE), IP40 (page 1). 56.5 mm long, hole 16 mm with a flat at 15, panel up to 9 mm (page 2). Tabs 6.3 x 0.8 mm |
 
 - **The computer's converter is bought only after skul has measured the kit's real draw on the desk.** The kit takes 9 to 20 V, its jack 3.5 A at most (NVIDIA SP-11324-001 v1.3, pages 27 and 26). skul's 36 W are the highest guess, 3.3 A at 11 V, 94 % of the jack. Up to 31 W lasting (2.8 A at 11 V): the XP Power. Above: the Mean Well. No 15 V one: its cut-off can be as high as 20.25 V.
 - **The charging switch** goes to `J4`, pins 2 and 4, never to the charging wires. It opens when the plug presses it. The plug has to press it, not the socket's cap, and the lever sits in the middle of its travel then. Accepted by the coordinator for the first robot in its support. If it stays open, the robot can't be armed, which shows. If it sticks closed, nothing shows, so the test above is done every day.
 - `J4` sends 0.03 mA through that switch, Omron's guide value is 1 mA at 5 V. If the contact doesn't like that, the robot refuses to arm.
-- **Charging fuse:** the value stays open until the pack's label is seen. 5 A would suit a 2 A charger. It sits close to the pack. The 58 V blade fuse from before is out: its holder is rated 32 V in Littelfuse's own sheet (0FHM0003ZXJB, Rev. 021319, page 1). The new holder's crimps don't fit thinner wire than 12 AWG, so it needs short 12 AWG tails.
+- **Charging fuse:** the value stays open until the pack's label is seen. 5 A would suit a 2 A charger. It sits close to the pack. The 58 V blade fuse from before is out: its holder is rated 32 V in Littelfuse's own sheet (0FHM0003ZXJB, Rev. 021319, page 1). The new holder isn't watertight, so it sits inside the chest. Push insulated receptacles onto its tabs, they carry the pack's voltage. If no place is found: Littelfuse LEB-AA, watertight, but 114 to 236 mm long.
 - Charging minus goes only to the pack's XT30, never to the frame or this board's ground.
 
 **Bench list for this board** (all without motors first)
