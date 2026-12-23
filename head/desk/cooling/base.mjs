@@ -1,7 +1,7 @@
 // Desk base, inside: first layout. Boxes and circles in mm, by hand, nothing measured. x to the right, y to the front, z 0 is the disc's top, -22 the bottom.
 // Checks steel left between the pockets (0.5 grid), weight, balance point and tipping. Writes base.svg (seen from above, as if the disc were glass).
 import fs from'fs'
-const R=102,H=22,rad=Math.PI/180,ro=7.85e-6,g=9.81,RING=92 // standing ring's outer edge
+const R=+(process.env.R||102),H=22,rad=Math.PI/180,ro=7.85e-6,g=9.81,RIN=+(process.env.RIN||91),RW=4,RING=RIN,UP=1,PIN=+(process.env.PIN||.5),EXTRA=+(process.env.EXTRA||0) // tips over the ring's INNER edge, because rubber gives way (audit). Ring 4 wide and 1 under the disc, three pins press up with PIN N each. EXTRA: kg in the middle not counted elsewhere (lock and neck parts beyond 0.25)
 const rot=(x,y,a)=>[x*Math.cos(a*rad)-y*Math.sin(a*rad),x*Math.sin(a*rad)+y*Math.cos(a*rad)]
 const disc=(n,cx,cy,r,z0,z1,c)=>({n,z0,z1,c,cx,cy,r,in:(x,y)=>Math.hypot(x-cx,y-cy)<=r})
 // box given for the straight back (y negative), then turned by a about the middle (+ = towards the right as seen from above)
@@ -24,20 +24,20 @@ let bad=0;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],
  let m=1e9;for(const p of cells[i])for(const q of cells[j]){const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<m)m=d}const ov=cells[i].some(([x,y])=>b.in(x,y))||cells[j].some(([x,y])=>a.in(x,y));const dz=Math.max(b.z0-a.z1,a.z0-b.z1)
  if(m<6||ov){console.log(`${a.n} / ${b.n}: ${ov?'over each other':m.toFixed(1)+' steel beside'}${dz>=0?', '+dz+' in height':''}`);if(ov&&dz<2||!ov&&m<2&&dz<2)bad++}}
 console.log(bad?bad+' TOO TIGHT':'no pocket closer than 2')
-let q=0;for(const[x,y]of cells[4])q=Math.max(q,Math.hypot(x,y));console.log('board pocket reaches out to',q.toFixed(1),'(standing ring starts at',RING-4,')')
+let q=0;for(const[x,y]of cells[4])q=Math.max(q,Math.hypot(x,y));console.log('board pocket reaches out to',q.toFixed(1),'(standing ring starts at',RIN,')')
 // weight
 let V=0,cx=0,cy=0,cut={};for(let x=-R;x<=R;x+=1)for(let y=-R;y<=R;y+=1)for(let z=-21.5;z<0;z+=1){if(!edge(x,y,z))continue;const p=P.find(p=>z>p.z0&&z<p.z1&&p.in(x,y));if(p){cut[p.c]=(cut[p.c]||0)+1;continue}V++;cx+=x;cy+=y}
 const mb=V*ro,bx=cx/V,by=cy/V;console.log('taken out, cm3:',Object.entries(cut).map(([k,v])=>k+' '+(v/1000).toFixed(0)).join(', '),'| steel',mb.toFixed(2),'kg, balance point',bx.toFixed(1),by.toFixed(1),'| parts inside not counted')
 // tipping: level push at the head's highest point in any direction, head turned up to 95 each way, tips over the standing ring
 const TOP=[[-19,101.4],[-10,102.8],[0,103.8],[10,105.6],[20,106.3]]
-for(const[n,m,b,u]of[['light',.703,-7.6,44.3],['expected',.942,-8.1,43.9],['heavy',1.268,-7.9,43.9],['back heavy',.881,-14.6,46.4],['front heavy',1.090,-2.4,42.1],['safety 1.5 kg',1.5,-8.1,43.9]]){let w=[1e9],s=(mb+.25+m)*g*.5
- for(const[a,top]of TOP)for(let t=-95;t<=95;t+=5)for(let f=0;f<360;f+=5){const o=b*Math.cos(a*rad)+u*Math.sin(a*rad),dx=Math.cos(f*rad),dy=Math.sin(f*rad),[hx,hy]=rot(0,o,t),F=g*(mb*(RING-bx*dx-by*dy)+.25*RING+m*(RING-hx*dx-hy*dy))/(96+top);if(F<w[0])w=[F,a,t,f]}
+for(const[n,m,b,u]of[['light',.703,-7.6,44.3],['expected',.942,-8.1,43.9],['heavy',1.268,-7.9,43.9],['back heavy',.881,-14.6,46.4],['front heavy',1.090,-2.4,42.1],['safety 1.5 kg',1.5,-8.1,43.9]]){let w=[1e9],s=((mb+.25+EXTRA+m)*g-3*PIN)*.5
+ for(const[a,top]of TOP)for(let t=-95;t<=95;t+=5)for(let f=0;f<360;f+=5){const o=b*Math.cos(a*rad)+u*Math.sin(a*rad),dx=Math.cos(f*rad),dy=Math.sin(f*rad),[hx,hy]=rot(0,o,t),pins=PIN*[75,195,315].reduce((q,a)=>q+RING-80*Math.cos((a-f)*rad),0),F=(g*(mb*(RING-bx*dx-by*dy)+(.25+EXTRA)*RING+m*(RING-hx*dx-hy*dy))-pins)/(96+UP+top);if(F<w[0])w=[F,a,t,f]}
  console.log(`${n.padEnd(12)} tips at ${w[0].toFixed(1)} N (nod ${w[1]}, turned ${w[2]}, pushed towards ${w[3]}), slides at ${s.toFixed(0)} with friction 0.5`)}
 // how far the base lifts before a foot switch notices: 1 mm at the farthest foot, worst direction
 let l=0;for(let f=0;f<360;f++){const d=Math.max(...[75,195,315].map(a=>RING+80*-Math.cos((a-f)*rad)));l=Math.max(l,Math.atan(1/d)/rad)}console.log('foot switches notice 1 mm at',l.toFixed(2),'degrees of lean at the latest')
 // picture
 const col={lock:'#8fa3b8',latch:'#e8913a',board:'#5aa06c',usb:'#5b7fc4',button:'#b0559c',foot:'#6b6b6b'};const k=4,O=440
-let s=`<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="900" font-family="sans-serif" font-size="17"><rect width="1240" height="900" fill="#fff"/><circle cx="${O}" cy="${O}" r="${R*k}" fill="#e6e6e3" stroke="#999"/><circle cx="${O}" cy="${O}" r="${90*k}" fill="none" stroke="#333" stroke-width="${4*k}" opacity=".25"/>`
+let s=`<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="900" font-family="sans-serif" font-size="17"><rect width="1240" height="900" fill="#fff"/><circle cx="${O}" cy="${O}" r="${R*k}" fill="#e6e6e3" stroke="#999"/><circle cx="${O}" cy="${O}" r="${(RIN+RW/2)*k}" fill="none" stroke="#333" stroke-width="${4*k}" opacity=".25"/>`
 for(const p of P){const st=`fill="${col[p.c]}" fill-opacity=".75" stroke="#222"`;if(p.b){const[a,b,c,d,t]=p.b;s+=`<polygon ${st} points="${[[a,c],[b,c],[b,d],[a,d]].map(([x,y])=>rot(x,y,t)).map(([x,y])=>`${(O+x*k).toFixed(1)},${(O-y*k).toFixed(1)}`).join(' ')}"/>`}else s+=`<circle ${st} cx="${O+p.cx*k}" cy="${O-p.cy*k}" r="${p.r*k}"/>`}
 s+=`<text x="${O}" y="24" text-anchor="middle">front</text><text x="${O}" y="878" text-anchor="middle">back</text>`;[['lock','lock (gryp)'],['latch','latch, bolt, coil (gryp)'],['board','board and contact board'],['usb','USB-C'],['button','button'],['foot','foot switches']].forEach(([c,t],i)=>s+=`<rect x="900" y="${60+i*34}" width="20" height="20" fill="${col[c]}"/><text x="930" y="${76+i*34}">${t}</text>`)
 s+=`<rect x="900" y="264" width="20" height="20" fill="#333" opacity=".25"/><text x="930" y="280">rubber ring it stands on</text><text x="900" y="330">Seen from above, as if</text><text x="900" y="352">the disc were glass.</text><text x="900" y="386">First layout, on paper.</text></svg>`;fs.writeFileSync(process.env.OUT||'base.svg',s)

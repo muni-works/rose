@@ -1464,3 +1464,17 @@ The outside stays: flat disc, 22 thick, 204 across, edge rounded.
 **nogn's main board does not fit yet (nogn, 23 December).** The check used an old parts list. With today's parts 76 x 61.5 is about 81 % full, 50 to 60 is what works. Module, connector and both cards stay, the rest is open, the battery part leaves first. So nothing gets fixed to that size. Room for more board (`boardfit.rs`' shell, boxes): **second board in front 72 x 29 instead of 48 x 30,** x 30 to 39, y -36 to 36, z 64 to 93. A third one standing at a side would sit in the air's way to the cooler, and with a cell in the warm air's way out, so only as a last resort: x -30 to 8, z 80 to 116, about 7 deep. Not in the tray: that place belongs to the cell later.
 
 **Back of the base, for Cam (`baseback.mjs`, picture `skul-desk-base-back.png`, not in the repo):** USB-C in the middle of the rim, a flush round button 8 across to its right, the latch as a soft cap 15 x 7 in the disc's top, back right beside the neck's foot. All in the disc's colour, no marks. Not decided until Cam says so.
+
+**Tipping again, audit's way (23 December): over the ring's inner edge, because rubber gives way, and less the pins' springs. This replaces the 22.6 N above.**
+
+| Ring, inner edge from the middle | Pins | Light head | Expected |
+|---|---|---:|---:|
+| 88 | 3 x 1 N | **20.2 N** | 21.1 |
+| 91 (91 to 95, still hidden, underside is 0.5 higher there) | 3 x 1 N | 20.9 | 21.9 |
+| 91 | 3 x 0.5 N | 21.6 | 22.6 |
+| 91, with 0.1 kg more in the middle | 3 x 0.5 N | **22.0** | 23.0 |
+| disc 208 across instead of 204, ring 93 | 3 x 1 N | 22.3 | 23.4 |
+
+So **not passed yet** with the light head (audit: 22). Taken: ring 91 to 95, pins 0.5 N. The sum counts 0.25 kg for the whole neck, which is about the turn motor alone, and nothing for the lock and boards in the pockets. gryp's weights decide. If they don't bring 0.1 kg, the disc has to grow to about 208, and Cam sees that first. Slides at 25 N or more at friction 0.5.
+
+**Pins and button (audit):** three in series cut the motors in hardware, a chip reads each one, on lifting all have to open, otherwise off until a person has looked. Only a new press while the base stands counts, a stuck button is not a yes.
