@@ -1,3 +1,3 @@
 # Do not print anything in this folder
 
-**Cooling is not solved, see README.md.** The rear half will probably still change for it. Both halves as drawn now are closed and measured against their drawings. This note goes away when the cooling is drawn and the changed files are measured again.
+**The rear half got holes and a duct for the air.** Its file now holds two closed bodies, shell and duct, that overlap inside the wall, so the slicer has to fuse them. **Slice it first and check in the layers that the overlap is solid, all along the joint.** Some slicers and print services count twice-covered areas as empty. Tell a print service about the two bodies. Both are measured independently: closed, nothing over 0.2 off. The air itself is only calculated, see README.md. Push and stress are calculated on this file and pass, but only with a solid overlap. This note goes away after the look at the slicer's layers.
