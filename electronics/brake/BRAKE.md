@@ -62,6 +62,7 @@ BRK_BUS --+-- switch AX --- resistor A --- choke --- switch AY --- shunt --- GND
 
   - Planned changes: R91-R94 0.15 ohm, air coil, and **no start above 0.165 ohm per capacitor.** Nearly all of the gain comes from that start block: with old capacitors in the cold the robot doesn't start.
   - With the planned changes and 20 uF: four old at -10 C 55.8 V, four new at 20 C 55.3 V. The motors' own terminals see up to 57.5 V, they report a fault at 60.
+  - **With nerv's new coil in each port, between plug and diode (nerv, 2026-12-23, `chain.ts`, last number):** 0.6, 1.0 and 1.5 uH change nothing that counts. One capacitor open, old, -10 C: port 56.05 V as before, at the plug 56.1, motor 56.8 instead of 56.7. One open and a second one gone: 56.55 V, motor 57.3. The peak builds up over about 1 ms, far too slow for 1 uH to matter. **Without the 20 uF 56.6 to 56.7 V instead of 56.1 to 56.5,** motor up to 58.0 (three seeds). Counted with the 20 uF on the diode's side of the coil. Not simulated by multisim, not measured.
   - The added capacitor may have up to 2 ohm (old, cold): port still 56.1 V. **Decided (coordinator, 2026-12-22): one each on nerv's four limb ports P1 to P4, none on neck and waist.** So a leg in the wrong port can't go over the limit. If four don't fit, two at the legs are ok, but only if a leg plug physically can't go into an arm port: a label or a software check isn't enough. **Only planned, not fixed (nerv `db2f44bb`): the inrush hasn't passed.** By nerv's hand sums 5.4 A and 270 W as drawn, with 100 uF of motors. With a gate resistor of 100k instead of 10k 0.5 A and 27 W over about 15 ms, with 300 uF 1.2 A and 62 W. Needs the port transistor's safe-area curve and the measured motor capacitance. Space (about 470 mm2) is open as well.
   - **If they don't pass:** the same capacitance on nerv's brake bus has no inrush through the port switches, because that bus is precharged through 2.35k. Calculated just as good (56.1 V). It then has to be two in series, so that one shorted capacitor doesn't take down all limbs. *Idea, not checked by nerv.* Without any: 56.5 V, and then one more fault has no room left. The motors' own capacitance is extra margin only.
   - **Why neck and waist don't need one:** Worst case again, planned changes in, this port without its own capacitor, the rest of the power through a port with one:
@@ -305,7 +306,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 
 ### The brake plug: no single contact may end all braking (coordinator, 2026-12-22)
 
-**This board's side is drawn in `brake.loon` (2026-12-23). audit read it at `7ff6347f`: no wiring fault found, three amplifiers are enough. No signature, the fuses' sheet is missing. nerv's side isn't drawn.** Two plus and two ground contacts, four wires, one common bus. Each contact alone has to carry 19 A for a whole fall (0.23 s).
+**This board's side is drawn in `brake.loon` (2026-12-23). audit read it at `7ff6347f`: no wiring fault found, three amplifiers are enough. No signature, the fuses' sheet is missing. nerv has drawn its second plug (`J21`), without a place yet.** Two plus and two ground contacts, four wires, one common bus. Each contact alone has to carry 19 A for a whole fall (0.23 s).
 
 - **nerv's end: two XT30 as well, one plus and one ground each,** cable clip right beside each (nerv, 2026-12-22, planned, no place yet: on hold until the chest is decided). The locking Molex Mega-Fit 2x2 is out: mated it stands 16.8 mm high, nerv has 11. **XT30 have no latch,** so the clips have to hold them.
 - **This board's end: two XT30PW-F side by side,** because only 8 mm of height are allowed. Each carries one plus and one ground. Rated 15 A for good and 30 A for a minute (Amass, plug half).
@@ -383,7 +384,8 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 
 With one channel only, ground 2 would fall to 37 to 41 %. That's why both pulse. **Assumed, the bench decides:** pack and wires 50 to 130 mohm, four port diodes, 2 steps of the converter after averaging. The motors' own capacitors are left out. They can feed the refill too, which changes the total (the 6 A and the comparison with the bus's drop), not the shares. **Passed by audit on paper at `a61fafef`.**
 
-**`Q3` stuck on isn't noticed by this board (audit):** the bus then sits about 8 V lower during precharge, on top of the 6 V that the board's own 2.7 mA already cost behind nerv's 2.35k. **Open with nerv:** ports only on once the brake bus is close enough to the pack. Which limit, and whether nerv measures the brake bus at all, is asked.
+**`Q3` stuck on isn't noticed by this board (audit), nerv blocks the start then** (nerv `9fa56d11`, 2026-12-23, by hand, nothing simulated). The board's own 2.7 mA cost 6 to 7 V behind nerv's 2.35k, `Q3` stuck on makes it about 14. nerv now measures the brake bus: **no port comes on more than 9 V below the pack** (*proposed*, audit has it). The ports also rise slower, so filling this board's capacitors takes 6 to 8 A instead of about 65.
+- **The self-test's pulses come on top (brake, by hand):** 0.85 V per channel and pulse, 1.7 V for both together, refilled only through 2.35k (4.4 s time constant). Three single pulses and one double right after each other: up to 11 V below the pack, about 5 s until it's under 9 again. From empty about 15 s. **So nerv waits and asks again instead of reporting a fault, *proposed* for up to 20 s.** With `Q3` stuck on it never gets there.
 
 **One ground contact open:** 19 A through the other one put 0.15 V between the two boards' grounds. D2 and D3 are silicon and carry next to nothing at that voltage, also hot (estimate, the sheet has no value that low), R16 lets 1.5 mA through.
 
@@ -411,9 +413,9 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 | Open | Recommendation | Who |
 |---|---|---|
-| Ports switch on into an empty-ish brake bus (6 V below the pack in normal use, 14 V with `Q3` stuck on) | nerv measures the brake bus and has a limit | nerv, brake |
+| 9 V limit for the brake bus before a port comes on, wait up to 20 s | as nerv proposed, heat of the port at that gap isn't checked | audit, nerv |
 | Double plug: the four small fuses | decide with the maker's sheet. No layout without it | brake, audit |
-| Double plug: nerv's side | two XT30, four wires of the same length and size, place once the chest is fixed | nerv |
+| Double plug: nerv's side | `J21` drawn like `J17` (`9fa56d11`), place once the chest is fixed. Four wires of the same length and size | nerv |
 | Start block at 0.165 ohm per capacitor: **part of the protection (audit, 2026-12-23)** | no run with motors before the firmware has it and it was tested with added resistors (BENCH.md). No program path skips it. A measurement that fails or makes no sense also means no start | brake |
 | Coil 2222SQ-221 or -271 | decide with the maker's sheet: at least 0.2 uH with all tolerances, and the height | brake |
 | Load box: open ratings, two fuses, 10 A diode | only once Cam agrees to the build | brake, audit |
@@ -438,7 +440,7 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 | **47k between `LIVE` and U20's pin (R26)** | audit: that pin failing low blinds the cut-off at once. With 47k it can't. Failing high it only lifts `LIVE` to 0.5 V, the cut-off trips from 1.58 V on: one single failure less that drops the robot |
 | R91 to R94: 0.15 instead of 0.22 ohm | margin to 57 V |
 | Air coil instead of the powder core: L3, L5 = Coilcraft 2222SQ-221. **Sheet missing** | conditions below |
-| **Two plus and two ground contacts, each with its own 2 mohm, three amplifiers (2026-12-23).** See "The brake plug". Every other connection of the board stays the same, checked net by net, only U20 has the bigger package. **nerv's side is missing, so nobody signs this yet** | one open contact ends all braking |
+| **Two plus and two ground contacts, each with its own 2 mohm, three amplifiers (2026-12-23).** See "The brake plug". Every other connection of the board stays the same, checked net by net, only U20 has the bigger package. **nerv's second plug has no place yet and the fuses' sheet is missing, so nobody signs this yet** | one open contact ends all braking |
 | Comment at D39, D59 | the latch holds from about 9 to 9.5 V of supply up, not 6 (audit) |
 
 **Air coil, audit's conditions:** at least 0.2 uH as built, one measured on the finished board. No copper under it on any layer, distance to the metal plate. The 3 nH of the shunt include what the coil couples into the sense wires: 1 nH adds about 15 mV, and with the wrong direction it delays the trip. About 330 A at 0.2 uH, the switch's 400 A are reached near 0.17 uH. **Distances count from the coil's centre,** and the fields of both coils add up at each shunt. **Metal above and below takes little** (`plate.ts`): with rose's 10 mm aluminium neck plate 2.5 mm above the board's 8 mm and the battery's case 3 mm below it about 1 %, with a plate 1 mm above the coil about 2 %, with copper right under the coil up to 5 %. So no copper under it, and 1 mm of air above is enough. With 5 % part tolerance (assumed) and 3 % for metal, 220 nH leave about 203. To be measured with everything mounted. A 270 nH type of the same series would leave more room (about 280 A calculated), if its height fits. Peaks with 0.2 to 0.25 uH are no higher (56.5 V with one capacitor open, 56.7 V new).
