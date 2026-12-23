@@ -569,6 +569,7 @@ Nobody within 1.5 m stays the rule, because the padding doesn't protect a finger
 - **Part 1, the chest plate,** 4 mm 6061-T6, about 90 g, in the same file. Nine countersunk M3 into the RS02. The outline follows rose's posts and isn't final.
 - **J1's and J2's cable:** [below](#cables-through-the-shoulder).
 - **Part 2 stays within 53.5 mm of J1's axis from 13.5 to 22 mm in front of its face,** for the chest's skin (rose), and within 60 mm further out. J2's screw heads reach about 62. Its shoulders have feet on the inside to make up for that. J1's plug points 30° off straight down, to the front.
+- **The smooth shoulder cap stays within 74.5 mm of J1's axis, all the way round** (agreed with rose, 2026-12-23), and no bigger than in `arm/study/look/mini_look.loon` closer to the chest. Rose's lugs for the support bow are drawn 5.7 mm away from it. **While those lugs are fitted the arm can't go straight up:** it touches them from about 145° sideways and 125° forward (C). They come off with four M5 screws each once the robot no longer needs the support.
 - **The arm's shells, not the chosen look any more (2026-12-23, the smooth closed ones in `arm/lymb_mini.loon` are the target):** four prints: two closed sleeves and two halves for the forearm. The motors at J2 and J4 stay bare, because part 2 passes 42 mm from J2's axis. The elbow bends 125° to one side (checked in the drawing, metal and shells) and at least 90° to the other. The K1 has 129 and 39.
 - **Not checked:** the plate on rose's new posts, the chest's skin, the bearing, the cable's bending life.
 
