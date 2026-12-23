@@ -369,11 +369,11 @@ Pass (hart): nothing wet on board, plug or cables, and at least 1 Mohm between t
 **The idea:** the same current rises through the air coil and the measuring resistor. So the voltages at the first moment are in the ratio of the inductances. 220 nH in the coil (2 %) and 3 nH in the resistor make 1.36 %.
 
 1. Bus 20 V from the small supply, limit 0.5 A. The capacitors then hold 0.4 J. Probes go on and off only with the bus under 5 V.
-2. Probe 1 across the coil L3 (L5), differential. Probe 2 across R320's (R520's) input and the ground pad of the shunt, with the shortest ground spring there is, at least 200 MHz.
-3. **First the zero check:** probe 2's tip on its own ground point, same pulse. What it still shows is pickup of the probe. More than 0.5 nH worth (about 45 mV at 20 V across the coil): better probe, don't subtract it.
+2. Probe 1 across the coil L3 (L5), differential. Probe 2 from R320's (R520's) input to **C320's (C520's) ground pad,** not the shunt's: the comparator sees the ground between them too (audit), with the shortest ground spring there is, at least 200 MHz.
+3. **First the zero check:** probe 2's tip on its own ground point, same pulse. What it still shows is pickup of the probe. **More than 0.23 % of probe 1 (0.5 nH): better probe. What's left is added to the result,** never subtracted (audit).
 4. Service mode: X on, 10 us later Y on for 20 us, once. About 8.5 A flow, under 0.01 J in the resistor.
 5. Read both at the same moment, while the current rises (the first 0.1 us or so). Take off 2 mohm times the current at that moment, at most 17 mV.
-6. **Inductance = 220 nH x probe 2 / probe 1.** With 20 V across the coil 3 nH are about 270 mV. Five pulses, the highest counts, plus 2 % for the coil and the probes' error.
+6. **Inductance = 220 nH x probe 2 / probe 1.** **3 nH are 1.36 % of probe 1.** The coil doesn't get the full 20 V, resistors and wires have inductance too, so only the ratio counts (audit): with 0.26 uH there it's about 9 V, and 3 nH make about 125 mV. Five pulses, the highest counts. Plus zero check, 2 % for the coil and the probes' error: the sum at most 3 nH. With another coil the percentages change.
 
 **Cross-check:** the filter's peak (comparator's side of R320) in the same pulse. It has to fit multisim's model run at 20 V, which doesn't exist yet.
 
