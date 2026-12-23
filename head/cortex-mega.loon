@@ -269,7 +269,7 @@
 [let run-x [fn [x0 x1 y z r] [bx [min #[x0 x1]] [- y r] [- z r] [max #[x0 x1]] [+ y r] [+ z r]]]]
 [let run-y [fn [y0 y1 x z r] [bx [- x r] [min #[y0 y1]] [- z r] [+ x r] [max #[y0 y1]] [+ z r]]]]
 [let run-z [fn [z0 z1 x y r] [bx [- x r] [- y r] [min #[z0 z1]] [+ x r] [+ y r] [max #[z0 z1]]]]]
-[let csi [fn [sy] [pipe [bx 18.0 [* sy 44.0] 70.0 19.0 [* sy 53.0] [- ze 6.0]]                   ; down behind the eye ...
+[let csi [fn [sy] [pipe [bx 18.0 [min #[[* sy 44.0] [* sy 53.0]]] 70.0 19.0 [max #[[* sy 44.0] [* sy 53.0]]] [- ze 6.0]]                   ; down behind the eye ...
                         [union [bx [- jxb 6.0] [min #[[* sy 44.0] [* sy 53.0]]] 70.0 19.0 [max #[[* sy 44.0] [* sy 53.0]]] 71.0]]]]]  ; ... into the A603 side
 [let mic-run [fn [sy] [run-y [* sy 77.5] [* sy 43.5] -20.0 zmic 1.5]]]                          ; mic -> A603
 [let audio [fn [sy] [pipe [run-z zm 39.8 -4.0 [* sy 77.0] 1.5]                               ; speaker -> amp

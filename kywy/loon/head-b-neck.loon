@@ -1,0 +1,3 @@
+; PROPOSED option B: head out on a visible neck. See head-options.loon.
+[use head-options [robot-b]]
+[robot-b 0.0 0.0 0.0]

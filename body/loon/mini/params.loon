@@ -1,3 +1,7 @@
+; !! RS06 NUMBERS BELOW ARE WRONG (length 64, output 8x M3 on D36). RobStride manual p.8: 49 mm body + 1.5 mm output,
+; output 6x M4 on D24 (6 mm deep) + 3x D4 dowel holes, mount 8x M3 on D82 (8.5 mm deep) on the front, no documented back mount.
+; RS02 has no 4x M4 back mount either (p.7). Don't use these for new parts; the shared motor data file will replace them.
+
 ; params.loon -- shared rose mini v2 parameters, materials, and geometry helpers.
 ; Frame: pelvis world frame, x fore, y left, z up, mm, degrees.
 ; Pure parametric Loon source for vcad (no Python / STL intermediaries).
@@ -73,6 +77,12 @@
 [let HIP_ROLL_HI  48.0]
 [let HIP_PITCH_LO -110.0]
 [let HIP_PITCH_HI   50.0]
+
+; ---- Joint speed limit ----
+; SAFETY: the brake that absorbs motor braking energy is sized for joints at or below this speed (its power grows with
+; speed squared). Enforce it in each motor's drive, not only in the commands. A fall or a person can still push a joint
+; past it: about 13 rad/s (estimated). At least two of the three brake channels must then be working, and the worst fall needs all three. See body/power/POWER.md.
+[let JOINT_SPEED_MAX 7.6]   ; rad/s, every joint
 
 ; ---- Hip / leg anchor (pelvis world frame) ----
 [let HIP_PITCH_X 0.0]

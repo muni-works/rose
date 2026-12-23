@@ -1,100 +1,96 @@
-# Lymb mini: manufacturing and assembly (2026-12-18)
+# Lymb mini: build guide, folded frame (2026-12-22)
 
-Supersedes MINI-FIRST.md (v9 fork, RS06 shoulder) for the kit-frame mini that's in the shop. Design only:
-nothing ordered, quoted or uploaded. Figures are modelled.
+**Decision (Cam, 2026-12-22): the mini is built on the folded frame, `arm/lymb_mini_folded.loon`.** It replaces the kit frame
+(`fab-kit/lymb-mini/`) and the billet frame (`fab-bones/lymb-mini/`). The lymb and lymb max kits are parked for a redesign.
 
-**The arm (rose_fork `ROSE_ARM=lymb-mini`):**
-- 220 / 150 mm links; reach 467 mm from J2 to the chuk flange.
-- 4.66 kg skinned; 0.5 kg claimed payload straight out.
+> **NOT READY TO MAKE.** Nothing is quoted, uploaded or ordered, and nothing will be without Cam's OK. There are no cut files yet.
+> What is left to settle first: [MINI-READINESS.md](MINI-READINESS.md).
 
-## 1. Blockers before anything is cut
-1. ~~Face-to-wall corner joint isn't designed.~~ **Designed 2026-12-18:**
-   - Each face plate now stops at its wall's inner face and passes through it on two tabs, 0.1 mm clear in the wall's slots.
-   - An M4×16 button head from the wall's outer face runs into a DIN 562 square nut in a T-slot in the face's edge, pulling them together.
-   - Each screw is placed clear of the tube, the motor's bolt holes and the tabs.
-   - The tabs sit in notches open to the wall's edge (a finger joint), so the wall keeps its size and the skin ranges are unchanged. A 4 mm ear on the wall, ±5 mm about the screw, keeps 4 mm of metal round its hole.
-   - The 1/8" twin-J2 web is too thin for an in-plane M4, so it has tabs only. It's clamped between the two RS02 backs, and its wall is held by the neck's T-nut.
-   - Mini: 3 corner screws (J4 body, J4 output, J6 body) plus 2 neck screws.
-   - Checked: a sampled-interior test found the old faces 2.3 mm into their walls; now 0 on every arm.
-2. ~~Base, turret and pedestal plates~~ **Done 2026-12-18:** `fab_bones.py` now writes them with the rest (`fab-kit/lymb-mini/`: foot, turret-disc, tower-a ×2, j2-spacer-a ×2, pedestal-side ×4, pedestal-base; 958 g). Two faults turned up and are fixed on every arm:
-   - **Foot:** the EL05's back bolt circle (bc 38.5) sat inside the foot's r 40 cable bore, so J1's back bolts had no metal. The bore is now inside the bolt circle with a 4 mm web: r 13.6 on the mini; the lymb and Max keep r 40.
-   - **Turret disc:** the tower tabs' slots left a 2.5 mm rim. The disc now grows to keep 1.5 T (4.8 mm) past them: mini r 63, Max r 73.
-   - The mini is now 4.66 kg (+90 g, mostly the foot's smaller bore). Payload is unchanged at 0.5 kg.
-3. ~~Skin print files~~ **Done 2026-12-18:** `skin_print_kit.py` → `skin-stl/print-kit/lymb-mini/` (+ parts.json). Each part is the render skin hollowed to a 1.2 mm wall, open where the frame passes through.
-   - **Slit:** each link sleeve is cut right through on its inner face, with a 1 mm lap (0.2 mm clear of the far edge) and magnet bosses for pairs of 6 × 2 N52 discs. Magnets: upper 3, upperd 1, fore 2, wrist 2.
-   - **Checks:** every part is watertight. Nothing enters the frame; the closest wall is 0.37 mm from a plate on its own link. The lap and bosses keep 0.8 mm.
-   - **Skin changes to make it fit:** the turret neck grows 1.5 mm across the arm (and 1 mm along x at its foot), and the desk puck grows to clear the base plate's rim. Ranges and coverage are unchanged.
-   - Not yet: the lymb / Max print sets (same script, `ROSE_ARM=v10 [ROSE_ARM_TWIN_SH=1]`). The drums, caps and chuk ring are turned 6061, per LYMB-SKIN-DFM.md.
-4. **Motor set (needs Cam's nod):** keep RS02 at J3. With an EL05 there (the lock note's "EduLite J3") the mini holds −0.30 kg sideways at J3: it can't carry its own forearm. Code as is: EL05 at J1 / J6 / J7, twin RS02 at J2, RS02 at J3, RS00 at J4.
-   - **Body-mount mini (rose):** J1 is the shoulder pitch there. An EL05 can't hold the arm (−1.0 kg modelled); an RS03 gives +1.6 kg bare. Recommended to the rose session: `ROSE_ARM_MOTORS=RS03,RS02,RS00,RS00,EDU05,EDU05`.
+Numbers are marked **C** calculated, **E** estimated, **Q** quoted (there are none).
 
-## 2. What gets made where
-| what | how | qty / arm | source |
-|---|---|---:|---|
-| Knuckle plates (faces, walls, flanges, necks, tongues) | laser 3/16" 6061 | 16 | SCS, from `fab-kit/lymb-mini/*.dxf` |
-| Twin-J2 centre web | laser 1/8" 6061 | 1 | SCS |
-| Forearm tube Ø38.1 × 1.65, L 80.8, 4 tab slots + 4 × Ø4.5 cross-holes | tube laser 6061 | 1 | SCS, from `forearm-tube.step` |
-| Tool disc | laser 1/8" 5052 | 1 | SCS |
-| Nub | laser 1/2" 6061, then face / chamfer by hand | 1 | SCS |
-| Base, turret, pedestal | laser 1/4" (foot) + 1/8" 6061 | 10 | SCS, from `fab-kit/lymb-mini/` |
-| Skin sleeves, turret shell | MJF PA12, dyed, vapour-smoothed | 4 sleeves + turret + desk puck + J7 ring + 2 inserts | MJF service, from `skin-stl/print-kit/lymb-mini/` |
-| J2 drum, cap discs, chuk ring | turned 6061, anodized | per LYMB-SKIN-DFM.md | local shop |
-| Motors | EL05 ×3, RS02 ×3, RS00 ×1 | 7 | RobStride / reseller |
-| Fasteners | M4 SHCS (RS02 / RS00 patterns), M3 SHCS (EL05 patterns), M4 + nyloc cross-bolts (4), M4×16 button head + DIN 562 nut (2 necks + 3 corners = 5) | lot | McMaster |
-| Bus | XT30(2+2) chain, 120 Ω at each end, USB-CAN, 48 V 600 W, e-stop, 3–10 Ω brake resistor | 1 | V10.9 "In the box" |
+**The arm:** 5 DOF, 175 mm upper + 186 mm forearm = 361 mm from J2 to the tool face. No wrist pitch. Used on a desk, or on
+rose's shoulder without the base (part 1).
 
-- **Cut from DXF:** `forearm-tongue-b` and `j6-face` have no clean STEP (vcad cracked the boolean). SCS cuts laser parts from DXF, so this costs nothing.
-- **Frame past J2:** 642 g in 19 parts. That's one SCS order plus one tube.
+## 1. Parts
+All are 5052-H32 sheet except the flange. Masses are from the model with holes cut (C).
 
-## 3. Checks on the parts, before the motors arrive
-1. **Tab-and-slot fit:** slots are drawn 0.1 mm clear; SCS's laser holds about ±0.13 mm. Test one tongue in one wall
-   slot and one tube end. Tight is fine (file it); loose means a thin shim, or adhesive at the tab.
-2. **Neck T-nut pocket:** 7.2 × 2.4 mm, about 1.3 mm from the plate's edge. Check the square nut drops in, and that the
-   M4×16 reaches through it.
-3. **Dry-fit every knuckle with screws only**, using motor dummies if the motors aren't in.
+| # | part | sheet | bends | qty | mass each (C) |
+|---|---|---|---:|---:|---:|
+| 1 | Base hat-channel (desk only). **On hold, still drawn with the wrong motor holes** | 3.175 mm | 4 | 1 | 213 g |
+| 2 | Turret, J1 to J2. **On hold, sketch only** | 3.175 mm | 1 | 2 | 68 g |
+| 3 | Upper proximal, J2 to J3: one flat blank, one bent each way | 3.175 mm | 1 | 2 | 81 g |
+| 4 | Upper distal, J3 to J4 | 6.35 mm (.250") | 1 | 1 | 107 g |
+| 5 | Forearm, J4 to J7 | 6.35 mm (.250") | 1 | 1 | 121 g |
+| 6 | Tool flange Ø48 × 7.2, 6061-T6, CNC | | 0 | 1 | 30 g |
+| 7 | Output spacer Ø29, for J2 (2) and J3 (1) | 1.6 mm (.063") | 0 | 3 | 2 g |
+| 8 | J4 output spacer Ø34 | 1.6 mm (.063") | 0 | 1 | 4 g |
 
-## 4. Assembly order
-Each step torques its screws with Loctite 243 before the next.
+430 g of this moves past J2. The shells are drawn for clearance only; there are no print files for this frame.
 
-0. **Bench each motor alone** (48 V current-limited supply, e-stop in line):
-   - Set CAN IDs 1–7. Run `measure/bringup.py scan`.
-   - Measure every motor face's thread depth, and fix the screw lengths before buying them.
-1. **Base:** pedestal tabs into the foot; J1 EL05 back face onto the foot; turret onto J1's output.
-2. **Shoulder sub-assembly, on the bench:**
-   1. Both J2 RS02 backs onto the centre web.
-   2. Shoulder-neck tab into j3-back-flange's slot, then j3-back-flange onto J3's back (this traps the tab).
-   3. The web's tabs into j2-wall's slots, and the neck's other tab into its slot. M4 T-nut screw from the can side, pulled tight.
-3. **Shoulder into the turret:** both J2 outputs onto the turret's towers.
-4. **Upper arm:**
-   1. j3-out-flange onto J3's output, with the upper-neck tab in its slot.
-   2. j4-face's tabs into j4-wall; corner T-nut from the wall's outer face. Then j4-face onto J4's back.
-   3. Neck's other end into j4-wall. Neck T-nut.
-5. **Forearm:**
-   1. j4o-face's tabs into j4o-wall; corner T-nut. Then j4o-face onto J4's output.
-   2. Tongue A through j4o-wall into the tube's slots; 2 M4 cross-bolts.
-   3. j6-face's tabs into j6-wall; corner T-nut. Tongue B through j6-wall the same way; j6-face onto J6's back.
-   - Do each corner screw before its face goes on the motor: the screw is driven from the wall's outer face, along the plate.
-6. **Wrist and tool:** j6o-face on J6's output, j7-back-flange tabbed to it, J7 EL05, tool disc, nub.
-7. **Harness:** XT30 daisy chain through each knuckle's cable hole; termination at both ends.
-   - After each motor goes in, power it alone, jog it ±10° in `bringup.py watch`, and check nothing rubs.
-8. **Firmware:** both J2 motors get the same torque command (one CAN group, or the same frame). The 0.5 kg figure assumes it.
-9. **Skin last:**
-   - The sleeves slide on over the knuckles before each joint closes. B' is one piece, so a sleeve goes on before the motor at its far end.
-   - Drums and caps go on after the motor at their joint.
-   - **Plan the order with the skin:** a sleeve can't be fitted afterwards without opening a joint.
+## 2. Motors
+| joint | motor | mass |
+|---|---|---:|
+| J1 yaw (shoulder pitch on rose) | **RS02** (was RS03 on the kit) | 380 g |
+| J2 shoulder pitch | 2 × RS02, back to back, same torque command | 760 g |
+| J3 upper-arm roll | RS02 | 380 g |
+| J4 elbow | RS00 | 310 g |
+| J7 tool roll | EL05 | 242 g |
 
-## 5. Measure (scripts in `measure/`)
-| test | script | what it settles |
-|---|---|---|
-| Hold, 30 min at 0.5 kg straight out | `hold.py --pose out --load 0.5` | the 0.5 kg claim; case under 80 °C |
-| Sag at 0 / 0.5 kg | dial on the flange + `hold.py` | tab-and-slot joint stiffness (not modelled) |
-| J1 bearing | `bearing.py` scaled to the mini's moment (about 6 N·m) | output-bearing moment, in the base pose |
-| Tool-point gate | `teach.py` + `report.py` | first measured ε, model vs encoders |
-| Thermal derate | thermocouple on the J4 case at the hold | the skin's 0.78 J4 derate |
+Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
 
-## 6. Time
-- Motors set the date: EL05 and RS02 lead times are unconfirmed (RS02 was 10–20 working days in October).
-- SCS laser: about 1 week.
-- MJF: about 1 week.
-- Turned parts: local.
-- Build: 1–2 days once blockers 1–3 are closed and the parts are in hand. Measure: 1 day.
+## 3. Fasteners (from the design; confirm lengths against a real motor before buying)
+| joint | screw | qty |
+|---|---|---:|
+| Base to desk | M6×16 SHCS | 4 |
+| J1 | on hold until its motor is chosen | |
+| J2 fronts to part 3 | M3×10 flat head | 18 |
+| J2 outputs to turret, through spacers | M4×10 SHCS | 12 |
+| J3 front to part 3 | M3×10 flat head | 6 |
+| J3 output to part 4, through a spacer | M4×14 SHCS | 6 |
+| J4 back to part 4 | M3×10 flat head. **Not a longer one**: the thread is only 4 mm deep. Tighten to 0.6 N·m | 4 |
+| J4 output to part 5, through a spacer | M3×12 SHCS | 6 |
+| J7 back to part 5 | M3×12 SHCS | 4 |
+| J7 output to tool flange | M4×10 flat head | 6 |
+| Tool to flange | M5×10 SHCS, on a **38 mm** circle (was 34, which cut into the M4 heads). No tool uses it yet: the chuk's arm half bolts straight to the EL05 | 4 |
+| Base skirt | M3×8 BHCS + M3 PEM nut | 4 + 4 |
+| Shells to tapped holes in parts 3, 4 and 5 | M3×8 | 8 |
+
+## 4. Order of assembly
+0. **Bench each motor alone** on a 48 V current-limited supply with an e-stop in line. Set CAN IDs and measure thread depth on every motor face.
+   **Before enabling any motor, at every start, set its CAN timeout and read it back** ([MOTOR-TIMEOUT.md](MOTOR-TIMEOUT.md)). The arm falls when it fires, so keep a rest under it.
+   **Set each motor's torque limit and read it back the same way,** and do the current tests before the arm shares a port ([MINI-POWER.md](MINI-POWER.md)).
+   **Keep-clear circle for all bench work and first tests: nobody within 1 m of J1 while a motor is enabled or the arm is propped up.** A limp arm hanging from J1 swings back up several times off its end stop. It reaches 0.47 m with the gripper; the rest is margin (E).
+   **With the arm on rose, keep 1.5 m from the robot's feet instead:** the arm swings out without warning when the robot sits down at once ([MINI-POWER.md](MINI-POWER.md)).
+   **Until J1 has its end-stop spring, only on the bench or hanging in the support** (coordinator, 2026-12-22): J1 never above +60° and at most 1.5 rad/s. Nobody lifts the limp arm past +60°. A limp fall from higher up into a solid stop bends the arm, and no speed or torque limit helps once the power is off.
+   These are software limits, so a fault can still drive J1 higher. **Clamp a solid, padded block in its way at about +65°, to the bench and not to the arm.** It has to take a driven hit: 42 N·m at J1, about 170 N at 250 mm from its axis, with a safety factor of 2.
+1. On the bench: one part 3 onto the front of each J2 motor, centred on its ring, with 3 mm pins in the three plain holes.
+2. Bring the two halves together around J3 and screw both onto J3's front. J2's backs end up 2 mm apart.
+3. Spacer and part 4 onto J3's output, **before J4 goes on**.
+4. J4's back onto part 4.
+5. On the bench: J7's back onto part 5, then the tool flange onto J7. Then part 5 onto J4's output, with its spacer.
+6. J1 and turret: on hold. In the sketch, both turret brackets go onto J1's output first, then the arm drops between the cheeks with its two spacers.
+7. Harness: one trunk with a short branch to each motor, and slack at J1 to J4 (the motors aren't hollow). CAN is terminated at both ends.
+8. Power up without shells. Check all six motors answer, set zeros, and jog each joint ±10° looking for rubbing.
+9. Shells last.
+
+Thread locker (Loctite 243) on every screw into a motor.
+
+## 5. Still undecided
+1. **J1's motor.** On rose, after the gripper, the arm holds about 0 kg with an RS02 and 0.35 to 0.4 kg with an RS03. Parts 1 and 2 wait for this.
+2. **Rated payload.** On a desk J4 limits it to 1.20 kg at the bare flange, or 0.35 to 0.4 kg after the gripper. A stronger J4 is costed in [MINI-READINESS.md](MINI-READINESS.md), not designed.
+3. **Part 5's J7 end**: SendCutSend has to confirm holes that close beside a narrow bend.
+4. **Shoulder on rose.** The turret is 103 mm wide over the cheeks in the sketch, up from 93.
+5. **Joint limits** in software: J3 about −190° to +90° for the cable. With an RS03, cap J1 at 20 N·m. J1 also needs a **soft end stop**: a limp fall into a rigid one bends part 4.
+6. **Cable thickness, loops and plug size.** The cable is drawn 5 mm thick, but needs about **7.5 mm** with its sleeve. The shell opening near the elbow has to grow with it. Loop lengths aren't drawn (about 25 mm inside bend radius), and the plug size is a guess.
+7. **Shells** need styling and a turret opening.
+
+## 6. Measure on the first arm
+| test | what it settles |
+|---|---|
+| Hold straight out for 30 min at the rated payload, case under 80 °C | the payload claim |
+| Sag at 0 and rated payload, in line and with J3 rolled 90° | the channels' sideways stiffness |
+| J1 bearing: 1.25× its worst bending moment for an hour, then check play | whether the RS02 is enough at J1 |
+| J1 bearing, side load from the end stop: 770 N sideways, about 15 mm in front of J1's face, 20 times. Then check play and turning torque | whether the [coiled stop](../study/mini-j1-stop/COIL.md) is allowed to push on it. RobStride gives no limit |
+
+The scripts in `measure/` were written for earlier arms and haven't been checked against this one.
+The kit-frame build plan this replaces is in git history (last at 8f7bb7f).

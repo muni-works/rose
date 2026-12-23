@@ -1,3 +1,8 @@
+; !! DO NOT MAKE `cover-chest` (torso / chest shell): WRONG GEOMETRY IN EXPORT !!
+; vcad's `hull` (the `yoke` below) comes out as an open, non-convex mesh, yet vcad reports ok / exit 0.
+; Don't slice, quote or order any STL, STEP or 3MF exported from it. Don't rework the design to dodge the bug.
+; Lift this only after the vcad fix: re-export, then check volume, 0 open edges and a section view.
+
 ; torso.loon -- low-clavicle pec-ledge torso with sloping traps for rose mini v2.
 ; Ports rose full's sculpted anatomy (column-chest-low + concave-neck-flare +
 ; direct rounded-shoulder-collar hull) to K1-class ~1.015 m scale:

@@ -28,9 +28,14 @@
 [let HEAD_R 38.0]
 [let BILL_LEN 105.0]
 [let BILL_R 6.5]
-[let SERVO_X 40.0]
-[let SERVO_Y 20.1]
-[let SERVO_Z 36.0]
+; LX-225, from the dimension drawing on openelab.io (a reseller, not Hiwonder's own page).
+[let SERVO_X 40.0]      ; case length
+[let SERVO_Y 20.14]     ; case width
+[let SERVO_CASE 40.0]   ; case depth along the shaft axis
+[let SERVO_SPAN 51.1]   ; over both output shafts
+[let HORN_PCD 14.0]      ; horn screw circle, 8 holes at 45 degrees
+[let HORN_HOLE 2.2]      ; PROVISIONAL horn hole diameter: the drawing gives no screw size
+[let LEG_BLOCK 36.0]    ; size of the visual leg blocks in model.loon, not a servo dimension
 
 ; ---- egg seam (tilted seam plane) ----
 [let SEAM_TILT -14.0]

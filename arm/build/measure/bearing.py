@@ -62,7 +62,7 @@ def main():
     print(f'bar alone {bar:.1f} N.m; hang {m:.2f} kg at {a.lever * 1000:.0f} mm for {a.moment:.0f} N.m')
     input('weight on, bar clear of everything, output at 0 deg? Enter to start ')
     mot = R.Motor(R.open_bus(), a.id, 'RS04')
-    mot.enable()
+    R.enable_all([mot])
     os.makedirs(os.path.join(HERE, 'runs'), exist_ok=True)
     out = os.path.join(HERE, 'runs', time.strftime('bearing_%Y%m%d-%H%M') + f'_{a.moment:g}Nm.csv')
     period = 4 * AMP / SPEED                           # triangle sweep 0 -> +90 -> -90 -> 0
@@ -72,13 +72,16 @@ def main():
         w = csv.writer(f)
         w.writerow(['t', 'pos', 'vel', 'tau', 'temp'])
         try:
+            mot.move(0.0, KP, KD, speed=SPEED)
+            t0 = time.time()
             while (t := time.time() - t0) < t_end:
                 ph = (t % period) / period
                 tri = 4 * ph if ph < 0.25 else (2 - 4 * ph if ph < 0.75 else 4 * ph - 4)
                 vel = SPEED if (ph < 0.25 or ph >= 0.75) else -SPEED
                 mot.mit(tri * AMP, vel, KP, KD)
-                if mot.fault or (mot.temp or 0) > T_LIMIT:
-                    verdict = f'FAIL fault 0x{mot.fault:02x} temp {mot.temp}'
+                mot.check()
+                if (mot.temp or 0) > T_LIMIT:
+                    verdict = f'FAIL temp {mot.temp}'
                     break
                 if abs(tri) < 0.8:                     # constant-speed middle of each stroke
                     (plus if vel > 0 else minus).append(mot.tau)
@@ -86,10 +89,15 @@ def main():
                 time.sleep(0.002)
         except KeyboardInterrupt:
             verdict = 'interrupted'
+        except R.MotorError as e:
+            verdict = f'FAIL {e}'
         finally:
-            mot.mit(0.0, 0.0, KP, KD)
-            time.sleep(0.5)
-            mot.stop()
+            try:
+                mot.move(0.0, KP, KD, speed=SPEED)       # keeps sending all the way back, then stops
+            except R.MotorError as e:
+                R.loud(f'{e}. The bar is not being driven back to 0.')
+            finally:
+                R.stop_all([mot])
 
     def stats(v):
         mu = sum(v) / len(v)

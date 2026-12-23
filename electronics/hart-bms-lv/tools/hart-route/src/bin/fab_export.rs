@@ -1,8 +1,9 @@
 //! Pure-Rust RS-274X Gerber, Excellon 2 Drill, and Variant-Aware JLCPCB BOM/CPL Exporter
 //! for `hart-bms-lv` (head 3S FIT + mini 2S DNP).
 //!
-//! Usage:
-//!   fab_export <input.kicad_pcb> <output_dir>
+//! OUT OF USE since 2026-12-22, `main` refuses to run: the copper it writes differs from the board file's.
+//! Back-side pads land in the wrong place, custom pads lose their polygons, rounded pads get the wrong corners
+//! and copper arcs are left out. Fab files come from KiCad 10.0.9 only.
 
 use std::collections::{BTreeMap, HashSet};
 use std::env;
@@ -407,7 +408,11 @@ fn is_non_placed_pad_only(fp: &str) -> bool {
     fp.contains("PowerPad_1x02") || fp.contains("SWD_Pogo") || fp.contains("WeldTab_21700")
 }
 
+#[allow(unreachable_code)]
 fn main() {
+    eprintln!("fab_export is out of use: its copper differs from the board file's. Export from KiCad 10.0.9.");
+    std::process::exit(2);
+
     let args: Vec<String> = env::args().collect();
     if args.len() < 3 {
         eprintln!("Usage: fab_export <input.kicad_pcb> <output_dir>");

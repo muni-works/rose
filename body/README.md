@@ -1,9 +1,15 @@
 # body
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../electronics/BEFORE_FIRST_SESSION.md).
+
+> **The real rose bodies are the Loon files in [`loon/`](loon) (full) and [`loon/mini/`](loon/mini).** The Python body described below, with its plates and shells in [`fab/`](fab) and its exports in [`vcad/`](vcad), is superseded: don't make it. [`fab/README.md`](fab/README.md) lists what it has that the Loon bodies still lack. [`MINI-TO-WALKING.md`](MINI-TO-WALKING.md) says what the mini still needs before anything is made.
+
 The rose humanoid: mini (100 cm, 22 DoF) and a full-size variant in the same design
 language, on RobStride actuators, with the cortex head from [`../head`](../head).
 Joint layout follows the Booster K1; structure is router-cut 3.2 mm aluminium
 plates inside printed skins.
+
+**Do not lift the robot by its head.** The neck is made to come apart in a knock, so the body can drop. A lifting point on the torso isn't drawn yet. What happens at the neck is worked out in `arm/tool/neck/NECK-LAYOUT.md` (pull request #70).
 
 ## Sources
 
@@ -17,6 +23,11 @@ The scripts form one flat Python package: run them from this folder.
 | `quad.py`, `leg.py`, `body.py` | Actuator data and the leg geometry the humanoid was built from (they began as a quadruped leg). |
 | `k1.py`, `k1_teardown.py` | Booster K1 reference: its URDF and meshes, read from `~/Developer/booster_assets`. |
 | `vcad_export.py` | Exports mini and full to vcad as loon assemblies, in [`vcad/`](vcad). |
+| [`MINI-TO-WALKING.md`](MINI-TO-WALKING.md) | **Start here for the mini:** every part that can't be made yet, what it waits for, and in what order. |
+| [`BENCH.md`](BENCH.md) | What to measure on the first three motors, in order. |
+| [`SUPPORT.md`](SUPPORT.md) | What the overhead support for the mini must hold and do, and the order of the first squats. Do not make. |
+| [`WALKING-SOFTWARE.md`](WALKING-SOFTWARE.md) | Weights, joint limits and motor limits the mini's walking software needs. |
+| [`power/`](power/POWER.md) | Motor current per limb, pack current and braking energy, for mini and full. |
 | `lymb_arms.py`, `lymb_check.py`, `lymb_rom.py` | The full body's arms are two Lymb Pros from [`../arm`](../arm): placement, masses and shoulder / waist loads, and the arm sweep against the body. See [`LYMB.md`](LYMB.md). |
 | `rom_mini.py` | Range-of-motion sweeps: where each joint first collides. |
 | `harness_check.py` | Every cable run clears every part, at rest and across head motion. |

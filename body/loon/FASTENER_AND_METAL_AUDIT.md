@@ -1,5 +1,9 @@
 # rose (body / compute) — Folded Sheet-Metal & Fastener Audit
 
+> **Do not make any metal part or buy motor screws from this file: the motor mounts are wrong.** RS02, RS03 and RS04 mounting sides, the RS04 output pattern, and fasteners F1-F12 don't match the RobStride manuals. Details are at the top of the `*_mech.loon` files. With 3.175 mm plate, M4x10 into the RS04 rear holes (6 mm deep) and M5x12 into its output (6.5 mm) would also bottom out.
+
+> **Do not make the torso / chest shell (`cover-chest`): wrong geometry in export.** vcad exports it as an open mesh without an error. Don't slice, quote or order it until vcad is fixed and the re-export passes the checks at the top of `body/loon/torso.loon`.
+
 **Native Loon models:** `body/loon/full_mech.loon` (cutaway skeleton + hardware) and `body/loon/full_mech_kin.loon` (15-DOF kinematic assembly verified with `vcad check-joint-range`).
 **Locked shells:** Option D solid rear pelvis + low-clavicle pec-ledge torso + Option C legs (`35b8b86`, untouched).
 
@@ -35,8 +39,8 @@ Matches `lymb/arm/lymb_v11_folded.loon` verbatim (SendCutSend / OSHCut standard 
 | 3 | `al-torso-spine` | 3.175 mm 5052-H32 | 4× 90° | 238.47 | **639.1** | U-channel spanning both waist-lean RS04 stators; 2× Ø38 cable cutouts; 16 mm upper flanges |
 | 4 | `al-shoulder-bridge` | 3.175 mm 5052-H32 | 2× 90° | 87.13 | **233.5** | L/R 10°-canted J1 RS03 stator cheeks (`J1_STATOR_Y = ±89.0`, `56.6 mm` stack) |
 | 5 | `al-shoulder-xbar` | 3.175 mm 5052-H32 | 1× 90° | 19.63 | **52.6** | Upper spine cross-tie bar under neck chuk |
-| 6 | `al-thigh-up-l/r` | 3.175 mm 5052-H32 | 3× 90° ea | 50.22 / 50.26 | **134.6 / 134.7** | Hip-pitch RS04 output → hip-yaw RS03 stator bulkhead; 14 mm flanges |
-| 7 | `al-thigh-lo-l/r` | 3.175 mm 5052-H32 | 3× 90° ea | 74.25 / 74.25 | **199.0 / 199.0** | Hip-yaw RS03 output → knee RS04 stator cheek; `torc max` standoffs on web |
+| 6 | `al-thigh-up-l/r` | 3.175 mm 5052-H32 | 3× 90° ea | 50.22 / 50.26 | **134.6 / 134.7** | Hip-pitch RS04 output → hip-yaw RS04 stator bulkhead (r58, z −233.9); 14 mm flanges |
+| 7 | `al-thigh-lo-l/r` | 3.175 mm 5052-H32 | 3× 90° ea | 74.25 / 74.25 | **199.0 / 199.0** | Hip-yaw RS04 output → knee RS04 stator cheek; `torc max` standoffs on web |
 | 8 | `al-shin-l/r` | 3.175 mm 5052-H32 | 4× 90° ea | 115.07 / 115.07 | **308.4 / 308.4** | Knee RS04 output → ankle ear; 14 mm flanges; internal RS02 standoffs; `torc max` web |
 | 9 | `al-foot-l/r` | 3.175 mm 5052-H32 | 2× 90° ea | 80.41 / 80.41 | **215.5 / 215.5** | Hat-channel on 11 mm TPU sole pad; folded upright pushrod anchor tabs |
 | 10 | `cnc-hip-arm-l/r` | 10 mm 6061-T6 CNC | 0 | 73.33 / 73.00 | **198.0 / 197.1** | Stays billet inside Option D solid rear wall (`x ≤ -34.5`); aft pocketed web |
@@ -63,15 +67,15 @@ Confirmed `torc` ladder (2026-12-20 CoS directive):
 | Torso | Shoulder J1 L/R (`lymb` mount) | RS03 (Ø107×56.6) | 2 | `torc pro` ×2 | 4× M2.5 (`6.825 mm` standoffs) on `torso-spine` (`x = -54.0`) |
 | Torso | Neck / `skul pro` | — (in `skul pro`) | — | `torc mini` ×1 | 4× M2.5 (`10.5 mm` standoffs) under `cnc-neck-flange` spider tabs (`NECK_X = +4.0 mm`, `Ø78 → Ø72 → Ø78` collar) |
 | Legs | Hip pitch L/R | RS04 | 2 | `torc max` ×2 (thigh web) | 4× M3 (`4.0 mm` standoffs) on `thigh-lower-c` |
-| Legs | Hip yaw L/R | RS03 | 2 | *(paired above)* | — |
+| Legs | Hip yaw L/R | RS04 (Ø120×52.2) | 2 | *(paired above)* | — |
 | Legs | Knee pitch L/R | RS04 (Ø120×52.2) | 2 | `torc max` ×2 (shin web) | 4× M3 (`3.0 mm` standoffs) on `shin-c` |
 | Legs | Ankle diff L/R (calf pair) | RS02 (Ø78.4×41.5) | 4 | *(paired above)* | Internal `rs02_stand` into `shin-c` |
 
-### Knee & Hip-Yaw RS03 vs. RS04 Sizing Note (matched to Booster T2)
+### Knee & Hip-Yaw RS04 Sizing Note (matched to Booster T2)
 - **Booster T2 knee reference:** direct coaxial joint (no linkage/reduction), `135 N·m` URDF effort limit (`140 N·m` max joint peak), `20.9 rad/s`, `0..148°` range, ~`Ø152 × 108 mm` knee housing at `1.4 m` / `42 kg`.
 - **Knee fit (RS04):** `RS04` (`Ø120×52.2`, `120 N·m` peak / `25 N·m` cont) is the closest RobStride to T2's knee class. It fits the locked Option C `Ø128` thigh with `4.0 mm` radial wall (`r = 64 mm` shell over `r = 60 mm` can) and `r = 65 mm` knee drum (`5 mm` wrap); shin clevis cut `r = 67 mm` gives the `2 mm` reveal.
 - **Static squat check (~28–32 kg total humanoid mass, ~15 kg per leg standing / ~24 kg single-leg peak):** at 45° knee bend (`~0.24 m` CoM lever), static holding torque is ~`35 N·m` total (**~`17.5 N·m`/knee** double-leg, **~`35 N·m`** single-leg stance) — within RS04 peak (`120 N·m`) and above RS03 continuous (`13 N·m`); RS04 continuous (`25 N·m`) covers double-leg but not sustained single-leg squat.
-- **Hip yaw:** remains `RS03` (`Ø107×56.6`, `13 N·m` cont / `60 N·m` peak) for its low gravity moment; T2 uses the same 135 N·m limit class across the leg, so hip yaw is the remaining leg-joint gap if dynamic duty demands it.
+- **Hip yaw (RS04):** T2 publishes no per-joint torque, only ±160° hip-yaw range, a `140 N·m` max joint peak and direct cross-roller PMSM joints; `RS04` (`120 N·m` peak, ~`35–40 N·m` rated, `1.42 kg`) is the only RobStride in that class and makes hip roll / pitch / yaw / knee one SKU. Replaces `RS03` (`60 N·m` / ~`21 N·m`, ~`0.88–0.90 kg`): **+~0.53 kg per leg**. Output boss stays on the seam (`z −286.1`); stator top drops `−229.5 → −233.9`. The Ø128 thigh is unchanged: the probe shows ≥ `3.5 mm` from the `r = 60` can to the shell surface (`r = 63.5` gives `0` protrusion, `r = 66` gives `34 cm³`).
 - **`lymb` J1 flank datum:** `lymb v11` (`e82c47b`) uses `55.0 mm` stalk (`Ø106 OD`) vs `torso_mech.loon`'s `56.6 mm` RS03 stack (`1.6 mm` nominal recess on the torso shoulder cheek).
 
 ## 5. Fastener BOM (Body Skeleton + `torc` Mounts)
@@ -85,8 +89,8 @@ Confirmed `torc` ladder (2026-12-20 CoS directive):
 | F5 | Waist-lean RS04 stators → `torso-spine` | M4×10 SHCS | 20 | 2× 10 @ Ø106 | 2.8 N·m |
 | F6 | J1 RS03 stators → `shoulder-bridge` | M4×10 SHCS | 16 | 2× 8 @ Ø98 | 2.8 N·m |
 | F7 | Hip-pitch RS04 outputs → `thigh-upper-c` | M5×12 SHCS | 16 | 2× 8 @ Ø36 | 5.5 N·m |
-| F8 | Hip-yaw RS03 stators → `thigh-upper-c` | M4×10 SHCS | 16 | 2× 8 @ Ø98 | 2.8 N·m |
-| F9 | Hip-yaw RS03 outputs → `thigh-lower-c` | M4×10 SHCS | 12 | 2× 6 @ Ø30.36 | 2.8 N·m |
+| F8 | Hip-yaw RS04 stators → `thigh-upper-c` | M4×10 SHCS | 20 | 2× 10 @ Ø106 | 2.8 N·m |
+| F9 | Hip-yaw RS04 outputs → `thigh-lower-c` | M5×12 SHCS | 16 | 2× 8 @ Ø36 | 5.5 N·m |
 | F10 | Knee RS04 stators → `thigh-lower-c` | M4×10 SHCS | 20 | 2× 10 @ Ø106 | 2.8 N·m |
 | F11 | Knee RS04 outputs → `shin-c` | M5×12 SHCS | 16 | 2× 8 @ Ø36 | 5.5 N·m |
 | F12 | Calf RS02 stators → `shin-c` standoffs | M4×16 SHCS | 16 | 4× 4 @ Ø52 | 2.8 N·m |

@@ -264,7 +264,7 @@ def pose_prim(T, prim):
 
 def prim_loon(prim):
     _, _, o, u, v, ol, vec = prim
-    f = lambda p: '%.3f %.3f' % (p[0] * 1e3, p[1] * 1e3)
+    f = lambda p: '%.9f %.9f' % (p[0] * 1e3, p[1] * 1e3)   # 9 decimals, so an arc keeps one radius: at 3 its two ends were up to 0.001 mm apart
     segs = []
     for it in ol:
         if it[0] == 'line':

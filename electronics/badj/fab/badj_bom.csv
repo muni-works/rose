@@ -7,8 +7,8 @@ C13,1,4.7uF 10V X5R 0402,C_0402_1005Metric,Samsung Electro-Mechanics,CL05A475MP5
 "D1,D2,D3",3,MBR0530T1G SOD-123,D_SOD-123,onsemi,MBR0530T1G,,SMT,Turnkey,bottom,"30 V 500 mA Schottky (D1 boost; D2 charge pump; D3 clamp)"
 "H1,H2,H3,H4",4,M3 Mounting Hole,MountingHole_3.2mm_M3_Pad_Via,N/A,NP,,NP,No-Pop,top,"3.2 mm plated M3 mounting hole (GND pad)"
 J1,1,SM08B-GHS-TB(LF)(SN),JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal,JST,SM08B-GHS-TB(LF)(SN),,SMT,Turnkey,top,"Remote harness JST GH-8 horizontal; matches nerv J5 1:1"
-J2,1,TSW-204-07-G-D,PinHeader_2x04_P2.54mm_Vertical,Samtec,TSW-204-07-G-D,,THT,Turnkey,bottom,"2x4 2.54 mm stacker; mates ESW-104-12-x-D on nerv J7 (15 mm standoffs)"
-J3,1,FH12-24S-0.5SH(55),Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal,Hirose,FH12-24S-0.5SH(55),,SMT,Turnkey,bottom,"E-Ink FPC socket 24P 0.5 mm bottom-contact ZIF (mates GDEY0213Z98)"
+J2,1,TSW-104-07-G-D,PinHeader_2x04_P2.54mm_Vertical,Samtec,TSW-104-07-G-D,,THT,Turnkey,bottom,"2x4 2.54 mm stacker; mates ESW-104-12-x-D on nerv J7 (15 mm standoffs)"
+J3,1,0.5K-GX-24PWB-R,GUOCONN_0.5K-GX-24PWB-R_1x24-1MP_P0.50mm_Horizontal,GUOCONN,0.5K-GX-24PWB-R,,SMT,Turnkey,bottom,"Approved 2026-12-22, needs a real-panel check before fab. E-Ink FPC socket 24P 0.5 mm, contacts both sides, takes 3.0 mm min exposed contact (mates GDEY0213Z98; J3 pad = 25 - panel pin)"
 J4,1,FTS-104-01-L-S,PinHeader_1x04_P1.27mm_Vertical,Samtec,FTS-104-01-L-S,,THT,Turnkey,bottom,"Internal SWD header (1x4 1.27 mm)"
 JP_STOP,1,TSW-102-07-G-S + shunt,PinHeader_1x02_P2.54mm_Vertical,Samtec,TSW-102-07-G-S,SNT-100-BK-G (2.54 mm shunt),THT,Turnkey,bottom,"Service-bay NC stop (shunt fitted on bench; open trips nerv latch; hidden behind service hatch)"
 L1,1,47uH 0.5A,L_Changjiang_FNR3015S,APV,PNR3015-470M,"CDRH2D18/LDNP-470NC (Sumida); FNR3015S470MT (cjiang, 440 mA)",SMT,Turnkey,bottom,47 uH boost inductor (3.0x3.0 mm)

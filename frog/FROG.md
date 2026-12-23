@@ -1,5 +1,14 @@
 # frog
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../electronics/BEFORE_FIRST_SESSION.md).
+
+> **Do not cut or order frog's plates: `wall-front`, `wall-rear` and `yoke-f2` bolt to the backs of the motors (mini, pro and max).** The hole patterns match RobStride's manuals, but they are the front patterns, drawn on plates that sit against the back.
+> - max (RS04): the back holes sit 13.2 mm in front of the end of the motor, behind a Ø94 cover, so a flat plate can't reach them.
+> - mini (RS02) and pro (RS03, RS06): the manuals show no mount on the back.
+> - `yoke-f1` and the output patterns match the manuals. `leg_r8.loon` still has the RS06 at 64 mm; it is 49 mm + 1.5 mm.
+>
+> The mounts need a redesign before any quote, including the pro package that section 6b calls fab-ready.
+
 frog is a line of 12-DoF hopping quadrupeds (mini / pro / max) built from rose's parts: the cortex head, nerv
 limb controllers, rose's plate-and-skin language, and RobStride motors now, with muni's own actuators (rana)
 later. It is a design study. Nothing has been ordered, cut or built, every image is a render, and every number

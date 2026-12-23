@@ -1,0 +1,13 @@
+(version 1)
+
+# Laser microvia, one dielectric deep: 0.10 drill / 0.25 pad (0.075 ring).
+# Downstream-only: Loon's EcadRules has no microvia rule yet, so this file is
+# the only place the microvia minimum is written for KiCad.
+# Blind vias that cross more than one dielectric are left out on purpose.
+# A 0.10 hole that deep is not a laser via, so they stay errors against the
+# 0.40/0.20 board rule until the stackup is decided.
+(rule "laser_microvia"
+  (condition "A.Type == 'Via' && A.Via_Type == 'Micro'")
+  (constraint via_diameter (min 0.25mm))
+  (constraint hole_size (min 0.10mm))
+  (constraint annular_width (min 0.075mm)))

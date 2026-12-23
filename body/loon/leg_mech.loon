@@ -1,3 +1,13 @@
+; !! DO NOT MAKE: thigh-upper-c, thigh-lower-c, shin-c, calf cranks. WRONG MOTOR MOUNTS !!
+; RS02: the back has no 4x M4 on D52; those are small cover screws. The documented body mount is on the FRONT: 9x M3,
+;   8 mm deep, on D73. In front stands a fixed D43 ring (3.5 mm); only the D29.8 disc inside it turns (4 mm). D78.5 is the front 28 mm, D65 the rear.
+;   The calf standoffs (r22) also land on the turning output, and the cranks overlap the shin plate.
+; RS04: the 13.2 mm step is the rear cover (D94), not the output. The output is on the D120 face. The rear M4 holes (D106,
+;   6 mm deep) sit 13.2 mm in front of the back of the motor, so a flat plate at the back can't reach them.
+;   Output is 9x M5 (6.5 mm deep) + 3 pins on D36 at 30 deg steps, not 8x M5 at 45 deg: only 3 holes line up.
+; Don't cut, print, quote or order these parts. Lift this only when the mounts are redrawn from the shared motor data
+; and checked against the maker's drawings. (RobStride manuals: RS02 p.7, RS03 p.9, RS04 p.9, RS06 p.8, RS00 p.7)
+
 ; leg_mech.loon -- folded 3.175 mm 5052-H32 leg C-channel skeleton (thigh upper, thigh lower,
 ; shin w/ stacked dual RS02 ankle differential pair + 7075 pushrods, CNC ankle yoke, foot hat-channel)
 ; and torc max controller bays. Mirrors lymb_v11_folded.loon inside the locked Option C leg shells.
@@ -41,13 +51,15 @@
   [let y0 [if [> sy 0.0] [+ yc [- RS04_HL M_RS04_BOSS_L]] [- yc RS04_HL]]]
   [cyl-y32 HIP_PITCH_X y0 HIP_PITCH_Z M_RS04_BOSS_R M_RS04_BOSS_L]]]
 
-; Hip-yaw RS03 (Ø107 OD, fits Ø128 upper thigh w/ 10.5 mm wall margin): z in [-283.6, -229.5], boss down to -286.1
-[let HY_Z_BOT [- LEG_HIP_YAW_Z -1.9]]   ; -286.1 (boss bottom)
-[let HY_Z_TOP [+ HY_Z_BOT 56.6]]       ; -229.5 (stator top)
+; Hip-yaw RS04 (Ø120 OD, T2-class 120 N·m peak, same SKU as hip roll/pitch + knee; Booster T2 hip yaw
+; is a direct cross-roller joint, ±160°, 140 N·m max-joint class). Fits Ø128 upper thigh w/ >= 3.8 mm wall
+; (shell ay >= 63.8 over the can span). z in [-272.9, -233.9], output boss down to -286.1.
+[let HY_Z_BOT [- LEG_HIP_YAW_Z -1.9]]   ; -286.1 (boss bottom, unchanged: sits on the Ø128 hip-yaw seam)
+[let HY_Z_TOP [+ HY_Z_BOT RS04_L]]      ; -233.9 (stator top; was -229.5 w/ RS03 56.6)
 [let leg-m-hipyaw-can [fn [sy]
-  [cyl-z32 0.0 [* sy HIP_PITCH_Y] [+ HY_Z_BOT M_RS03_BOSS_L] M_RS03_R M_RS03_CAN]]]
+  [cyl-z32 0.0 [* sy HIP_PITCH_Y] [+ HY_Z_BOT M_RS04_BOSS_L] M_RS04_R M_RS04_CAN]]]
 [let leg-m-hipyaw-boss [fn [sy]
-  [cyl-z32 0.0 [* sy HIP_PITCH_Y] HY_Z_BOT M_RS03_BOSS_R M_RS03_BOSS_L]]]
+  [cyl-z32 0.0 [* sy HIP_PITCH_Y] HY_Z_BOT M_RS04_BOSS_R M_RS04_BOSS_L]]]
 
 ; Knee pitch RS04 (Ø120 OD, T2-class 120 N·m peak; fits Ø128 thigh w/ 4 mm wall and knee_cut r=67): output outboard
 [let KNEE_HL RS04_HL]                   ; 26.1 (52.2 / 2)
@@ -77,12 +89,12 @@
     [cyl-y32 ANK_MOT_X2 y0_b ANK_MOT_Z2 M_RS02_BOSS_R M_RS02_BOSS_L]]]]
 
 ; ---- 1. Upper Thigh folded 3.175 mm 5052-H32 C-channel ----
-; Hip-pitch RS04 output (|y| = 132.1) -> 90-deg bend -> hip-yaw RS03 stator bulkhead (z = -229.5..-226.3)
+; Hip-pitch RS04 output (|y| = 132.1) -> 90-deg bend -> hip-yaw RS04 stator bulkhead (z = -233.9..-230.7)
 [let thigh-upper-c-side [fn [sy]
   [let yc [* sy HIP_PITCH_Y]]
   [let y_chk_in  [if [> sy 0.0] [+ yc RS04_HL] [- yc [+ RS04_HL SHEET_T]]]]
   [let y_chk_out [+ y_chk_in SHEET_T]]
-  [let z_bh HY_Z_TOP]                                ; -229.5 (top of hip-yaw RS03 stator)
+  [let z_bh HY_Z_TOP]                                ; -233.9 (top of hip-yaw RS04 stator)
   ; Circular hip-pitch output hub (covers Ø36 BCD)
   [let hub [difference
     [cyl-y 0.0 [- y_chk_in 1.0] HIP_PITCH_Z 12.0 [+ SHEET_T 2.0]]
@@ -99,24 +111,24 @@
   ; 90-deg press-brake bend into horizontal hip-yaw bulkhead
   [let bend_y [if [> sy 0.0] y_chk_in y_chk_out]]
   [let bend [qbend-x -30.0 60.0 bend_y [+ z_bh R_OUT] sy -1.0]]
-  ; Horizontal bulkhead disc carrying hip-yaw RS03 stator (8x M4 Ø98 BCD + Ø34 cable bore)
+  ; Horizontal bulkhead disc carrying hip-yaw RS04 stator (10x M4 Ø106 BCD + Ø34 cable bore)
   [let bh_plate [difference
     [cyl-z 0.0 yc [- z_bh 1.0] 17.0 [+ SHEET_T 2.0]]
     [union
-      [cyl-z32 0.0 yc z_bh 54.5 SHEET_T]
+      [cyl-z32 0.0 yc z_bh 58.0 SHEET_T]   ; r58: M4 heads on r53 BCD, inside r60 can
       [if [> sy 0.0]
         [bx -30.0 yc z_bh 30.0 bend_y [+ z_bh SHEET_T]]
         [bx -30.0 bend_y z_bh 30.0 yc [+ z_bh SHEET_T]]]]]]
   [fold-u #[hub web fl_f fl_r bend bh_plate]]]]
 
 ; ---- 2. Lower Thigh folded 3.175 mm 5052-H32 C-channel ----
-; Hip-yaw RS03 output (z = -289.3..-286.1) -> 90-deg bend -> inboard knee RS04 stator cheek (|y| = 79.9)
+; Hip-yaw RS04 output (z = -289.3..-286.1) -> 90-deg bend -> inboard knee RS04 stator cheek (|y| = 79.9)
 [let thigh-lower-c-side [fn [sy]
   [let yc [* sy HIP_PITCH_Y]]
   [let y_chk_out [if [> sy 0.0] [- yc KNEE_HL] [+ yc [+ KNEE_HL SHEET_T]]]]   ; faces knee stator
   [let y_chk_in  [- y_chk_out SHEET_T]]
   [let z_top HY_Z_BOT]                                                        ; -286.1
-  ; Horizontal top disc on hip-yaw output (6x M4 Ø30.36 BCD)
+  ; Horizontal top disc on hip-yaw RS04 output (8x M5 Ø36 BCD)
   [let top_tab [union
     [cyl-z32 0.0 yc [- z_top SHEET_T] 28.0 SHEET_T]
     [if [> sy 0.0]
@@ -284,8 +296,8 @@
   [let y_kn_out [if [> sy 0.0] [+ yc KNEE_HL SHEET_T] [- yc [+ KNEE_HL SHEET_T 4.0]]]]
   [fold-u #[
     [bcd-y-at 0.0 y_hp_out HIP_PITCH_Z M_RS04_OUT_BCD 4.25 4.5 P8]        ; 8x M5 hip-pitch output
-    [bcd-z-at 0.0 yc [+ HY_Z_TOP SHEET_T] M_RS03_STATOR_BCD 3.5 4.0 P8]   ; 8x M4 hip-yaw stator
-    [bcd-z-at 0.0 yc [- HY_Z_BOT SHEET_T 4.0] M_RS03_OUT_BCD 3.5 4.0 P6]  ; 6x M4 hip-yaw output
+    [bcd-z-at 0.0 yc [+ HY_Z_TOP SHEET_T] M_RS04_STATOR_BCD 3.5 4.0 P10]  ; 10x M4 hip-yaw stator
+    [bcd-z-at 0.0 yc [- HY_Z_BOT SHEET_T 4.5] M_RS04_OUT_BCD 4.25 4.5 P8]  ; 8x M5 hip-yaw output
     [bcd-y-at 0.0 y_kn_in LEG_KNEE_Z M_RS04_STATOR_BCD 3.5 4.0 P10]       ; 10x M4 knee stator
     [bcd-y-at 0.0 y_kn_out LEG_KNEE_Z M_RS04_OUT_BCD 4.25 4.5 P8]         ; 8x M5 knee output
     [bcd-y-at ANK_MOT_X1 y_kn_out ANK_MOT_Z1 M_RS02_STATOR_BCD 3.5 4.0 P4] ; 4x M4 upper RS02

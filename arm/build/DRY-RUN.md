@@ -11,6 +11,7 @@ During `teach.py`, `hand()` stands in for Cam's hands and holds the ball in the 
 
 ```bash
 cd arm/build/measure
+LYMB_SIM=1 uv run --with python-can python sim_bus.py        # tests of the CAN timeout and the hold prompts
 LYMB_SIM=1 uv run --with python-can python bringup.py scan
 yes "" | LYMB_SIM=1 SIM_LOAD_KG=0 uv run --with python-can python teach.py --load 0
 yes "" | LYMB_SIM=1 SIM_LOAD_KG=1 uv run --with python-can python teach.py --load 1.0
@@ -19,6 +20,21 @@ LYMB_SIM=1 SIM_LOAD_KG=1.27 uv run --with python-can python hold.py --load 1.27 
 ```
 
 ## Results (v10.2 model)
+
+> **`poses.csv` regenerated 2026-12-22.** It had fallen 17 to 18 mm behind the arm model, so the tool-point gate failed at 18.3 mm RMS. Re-run `poses.py` after any change to the arm model.
+
+Gate results with the new file, 50 poses each (the limit is 2.0 mm RMS):
+
+| simulator run | raw RMS | gate |
+|---|---:|---|
+| 0 kg, and 1 kg | 0.56 mm | pass, both |
+| planted: J2 zero 0.5° off | 2.74 mm | fail |
+| planted: J4 zero 1.0° off | 6.88 mm | fail |
+| planted: seats listed 3 mm too high | 2.63 mm | fail |
+| the old `poses.csv` | 18.30 mm | fail |
+
+- These runs used a 3 s CAN timeout, in test copies only. On a busy computer the scripts' own 100 ms timeout fires partway through, as it should. **Run them on an idle computer.**
+- `cal_plate.dxf` is **still the old file**: its four foot holes are on Ø152, and the model's foot is Ø144. The seats haven't moved. It waits with the other flat DXFs; don't cut it.
 
 | script | result |
 |---|---|
@@ -37,6 +53,7 @@ LYMB_SIM=1 SIM_LOAD_KG=1.27 uv run --with python-can python hold.py --load 1.27 
 5. **The rig's weights were too light.** 35 N·m at 270 mm needs 13.2 kg, and the purchase list had 10 kg. It now lists 14 kg (+$15).
 
 ## What can't be checked without hardware
+- How a real motor's CAN timeout behaves. The simulator has one, with two assumptions: see [MOTOR-TIMEOUT.md](MOTOR-TIMEOUT.md).
 - CAN framing against real firmware.
 - The RobStride adapter vs a candleLight adapter.
 - Sign conventions and zeroing on real motors.

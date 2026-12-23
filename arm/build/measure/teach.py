@@ -12,7 +12,6 @@ import argparse
 import csv
 import math
 import os
-import threading
 import time
 
 import arm
@@ -33,28 +32,27 @@ def main():
     os.makedirs(os.path.join(arm.HERE, 'runs'), exist_ok=True)
     out = os.path.join(arm.HERE, 'runs', time.strftime('%Y%m%d-%H%M') + f'_{a.load:g}kg.csv')
     q = {}
-    stop = threading.Event()
+    ms = list(motors.values())
 
-    def float_loop():
-        for m in motors.values():
-            m.enable()
-        while not stop.is_set():
-            for j, m in motors.items():
-                if m.pos is not None:
-                    q[j] = arm.to_model(jm, j, m.pos)
-            g = arm.gravity(q, a.load) if len(q) == 6 else {j: 0.0 for j in motors}
-            for j, m in motors.items():
-                tau = g[j] / jm[j]['sign']
-                m.mit(m.pos or 0.0, 0.0, 0.0, KD[m.model], tau)
-                if m.fault:
-                    print(f'\n{j} FAULT 0x{m.fault:02x} - stopping')
-                    stop.set()
+    # One loop, in this thread: if sending fails, the script stops here and says so. A separate sending thread
+    # could die while the prompt below still looked normal.
+    def send():
+        for j, m in motors.items():
+            q[j] = arm.to_model(jm, j, m.pos)
+        g = arm.gravity(q, a.load)
+        for j, m in motors.items():
+            m.mit(m.pos, 0.0, 0.0, KD[m.model], g[j] / jm[j]['sign'])
+
+    def run(seconds, each=lambda: None):
+        t0 = time.time()
+        while time.time() - t0 < seconds:
+            send()
+            for m in ms:
+                m.check()
+            each()
             time.sleep(0.002)
-        for m in motors.values():
-            m.stop()
 
-    th = threading.Thread(target=float_loop, daemon=True)
-    th.start()
+    R.enable_all(ms)
     with open(out, 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['pose', 'seat', 'load_kg', 'x', 'y', 'z'] + arm.JOINTS + ['temp_max'])
@@ -63,14 +61,10 @@ def main():
                 tgt = '  '.join(f'{j[:6]} {float(p[j]):+6.1f}' for j in arm.JOINTS)
                 if hasattr(bus, 'hand'):          # dry run: the simulator stands in for Cam's hands
                     bus.hand({j: float(p[j]) for j in arm.JOINTS})
-                    time.sleep(0.3)
-                input(f'pose {p["pose"]:>2} seat {p["seat"]:>2}  target {tgt}  -> seat the ball, Enter ')
+                    run(0.3)
+                R.ask(f'pose {p["pose"]:>2} seat {p["seat"]:>2}  target {tgt}  -> seat the ball, Enter ', send, ms)
                 acc = {j: [] for j in arm.JOINTS}
-                t0 = time.time()
-                while time.time() - t0 < 0.5:
-                    for j in arm.JOINTS:
-                        acc[j].append(q[j])
-                    time.sleep(0.01)
+                run(0.5, lambda: [acc[j].append(q[j]) for j in arm.JOINTS])
                 qm = {j: sum(v) / len(v) for j, v in acc.items()}
                 temp = max(m.temp or 0 for m in motors.values())
                 w.writerow([p['pose'], p['seat'], a.load, p['x'], p['y'], p['z']] +
@@ -78,9 +72,11 @@ def main():
                 f.flush()
                 e = [u - float(p[k]) for u, k in zip(arm.tool_point(qm), 'xyz')]
                 print(f'   error {math.sqrt(sum(v * v for v in e)) * 1000:.2f} mm')
-        finally:
-            stop.set()
-            th.join(1)
+        except KeyboardInterrupt:
+            print('\ninterrupted')
+        except Exception as e:
+            R.loud(f'{e}. THE ARM MAY NOT BE HELD. Take its weight now.')
+        R.release(ms, send)
     print('wrote', out)
 
 

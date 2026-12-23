@@ -1,0 +1,3 @@
+; The room inside the egg shell, for tools/packsearch.rs.
+[use fab [inner-ell]]
+[root-named [inner-ell] "asa" "inside"]

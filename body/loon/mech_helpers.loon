@@ -1,3 +1,6 @@
+; !! MOTOR CONSTANTS BELOW ARE WRONG for RS02, RS03 (mount side), RS04 (body steps, output holes). Don't use them for new parts.
+; They'll be replaced by the shared motor data file. (RobStride manuals: RS02 p.7, RS03 p.9, RS04 p.9, RS06 p.8, RS00 p.7)
+
 ; mech_helpers.loon -- shared 3.175 mm (1/8") 5052-H32 bent sheet-metal primitives,
 ; bolt-circle helpers, RobStride actuator envelopes, and Muni electronics bays (torc / hart / nerv).
 ; Matches lymb/arm/lymb_v11_folded.loon press-brake spec: R_in = 3.175 mm (1t), R_out = 6.350 mm, K = 0.44.
