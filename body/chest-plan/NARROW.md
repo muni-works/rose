@@ -359,7 +359,7 @@ Box check, nominal. **The first three rows of the table are accepted and in `pla
 | Right rail | 3 mm | 1 mm out, y -60.7 to -57.5, 7.9 to the skin's inside. The step to its tabs grows |
 | Blowers, battery cables | 0.5 left, 2.5 missing | **Moving everything on the left out by 2.5 is too much:** the rail keeps 2.6 mm to the skin's inside, the resistor cover 4.7 instead of 6.8, with 2 mm of tolerance too little for its 4 mm. Moving the pack right instead uses up the back right tab's air and brings the right capacitors under 10 mm. **So: 1 mm out** (blowers, left rail, cover: 3.7 mm rail to skin, 5.9 cover to skin) **and a fixed stop between the pack's guide and the blowers' sheet** that brings the tolerance there from 2 to 0.5 mm. **audit: yes, as a plan.** The 0.5 mm are measured on the real parts before the gas test, together with hart's swelling. The stop is metal or keeps its shape in heat, touches the pack only at its edge, never a cell, and has no edge towards the cables. It isn't drawn. **Cover: 4 mm have to stay with 200 N on the skin.** So the ribs start at the cover's mount or the frame, not at its hot face. brake recalculates its heat with 5.9 mm |
 | Capacitors | 10 mm | enough |
-| Capacitor and resistor wires over the shield | 3 mm | underside at z 234 instead of 232.5, and tied to a stand on the shield's edge so that they rise and fall with it. 4.5 mm = 3 + 1 swelling + 0.5 for the tie, measured too. audit: yes. **The stand (hart):** steel, on the shield's steel next to one of its fixings, ties of steel or glass cord. 20 N at the wires, no lasting bend. The shield hangs on the frame, not on the pack, fixed on one side and in slots with at least 1 mm of travel on the other, because it grows about 0.8 mm at 500 C. On the slotted side the stand slides along the wires, so they get 1 mm of slack there (hart is asked). Capacitor wires: at least 8.6 mm to the shoulder motors |
+| Capacitor and resistor wires over the shield | 3 mm | underside at z 234 instead of 232.5, and tied to a stand on the shield's edge so that they rise and fall with it. 4.5 mm = 3 + 1 swelling + 0.5 for the tie, measured too. audit: yes. **The stand (hart):** steel, on the shield's steel next to one of its fixings, ties of steel or glass cord. 20 N at the wires, no lasting bend. The shield hangs on the frame, not on the pack, fixed on one side and in slots with at least 1 mm of travel on the other, because it grows about 0.8 mm at 500 C. On the slotted side the stand slides along the wires, so they get 2 mm of slack there (hart). The 3 mm of air stay with the slack pushed all the way down. Capacitor wires: at least 8.6 mm to the shoulder motors |
 
 **Resistor wires:** each gets its own glass fibre sleeve (hart), about 5 mm outside. It doesn't count as the second insulating layer (audit). Four side by side at x 16 to 32 then hit the shoulder motor at z 234. **In pairs they fit, brake said yes: x 21 to 31 and x -32 to -22,** 2.6 mm to the motor in front and 3.2 at the back, 2 to the capacitors' wires, with a rib between them on the same stand. A+/A- in one pair, B+/B- in the other. The two wires of a pair stay together all the way.
 
@@ -376,7 +376,8 @@ Box check, nominal. **The first three rows of the table are accepted and in `pla
 
 - **10 mm to the pack's case can't be had:** there are only 10.1 mm between case and capacitors. hart decides whether 4 are enough for mica.
 - The vents sit in the middle of the end faces, so the foot is about 11 mm below their centre.
-- **It only fits if two things move:** both side rails get a notch, 4.5 mm deep and 48 long, at x -24 to 24 (not calculated), and the upper blower ends at z 200 instead of 204 (kore is asked).
+- **It only fits if two things move:** both side rails get a notch, 4.5 mm deep and 48 long, at x -24 to 24 (not calculated), and the blowers' box shrinks to z 96 to 200 instead of 90 to 204. Two blowers of 51.6 mm need 103.2 (kore is asked).
+- **audit's conditions:** both pieces held mechanically, also when a capacitor opens, and not by the capacitors' sleeves. The capacitors can't creep together: the 4 mm between the vents count after tolerances. Nothing else in or over the gap. By my boxes kore's cables don't cross it on the new way over the board, on the old way they would.
 - What holds it isn't drawn.
  The brake board isn't above the gap: its edge is at y 40, the capacitors start at y 51.6 and -63.6.
 
@@ -543,12 +544,14 @@ nerv needs about 12,000 mm2 ([BOARD_OPTIONS.md](../../electronics/nerv/BOARD_OPT
   | Forward past the front left post | 57 to 64 / 46 to 60 / 202 to 250 | post 2 |
   | Down behind the left plugs | 46.5 to 53.5 / 46 to 60 / 84 to 202 | blowers 1.5 |
   | Back under the blowers | -12 to 52 / 47.5 to 61.5 / 80 to 87 | left rail 1.7, blowers 3, pack 6 |
-  | Up into the pack's plug from below | | not drawn |
+  | Up into the pack's plug from below | -23.5 to -16.5 / 47.5 to 61.5 / from 108 up | left rail 1.7, resistor cover 4.9 with the rail between |
 
   - About 350 mm long. **So no left plugs above z 200, and nothing of nerv in the strip behind the left plugs.** `J20`'s cable has to go another way.
   - Every other way leads past the capacitors' vents, a gas opening or the resistor cover.
-  - The 1.5 mm at the blowers are less than the tolerance: a fixed guide is needed there, no steel edge at the cables (audit).
-  - **Not checked:** the chest's floor and whatever else is below z 84, bends, and whether the pack's plug can take its cables from below (hart).
+  - **hart: from below is fine, as a plan** until the plug is chosen and the dummy has shown the bend. Plug and its board go to the top of the box, z 112 to 182. **The bend goes forward, away from the pack's half,** radius 25 mm: upright at x -20, flat from x 5 at z 80 to 87. The pack slides in from behind and never gets there. **At the lower blower's corner that leaves 0.4 mm today, 5 with the blowers from z 96.**
+  - Last tie 50 to 60 mm before the solder joints, about 5 mm of extra length in the arc. The half has to move 1 mm every way with less than 5 N (dummy).
+  - The 1.5 mm at the blowers and 1.7 at the left rail are less than the tolerance: a fixed guide is needed there, no steel edge at the cables (audit).
+  - **Not checked:** the chest's floor and whatever else is below z 84, bends, and the pack's real plug.
   - **Which way the air goes past the board isn't decided.** With the guide planned here it comes from the neck, so from above, and the breaker sits in the coolest air. nerv counts with air from below.
 - Not checked: the air past the coils, real plugs and cables.
 
