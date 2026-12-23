@@ -176,4 +176,4 @@
 [pub let EL05_CONN_Z   -36.4]    ; 7.6 mm in from the back (READ)
 [pub let EL05_PEAK 6.0] [pub let EL05_HOLD 1.1]        ; N.m; hold on 70 x 70 mm
 [pub let el05-body [union [cz 23.0 -44.0 0.0] [holes EL05_PIN_PTS 4.0 0.0 3.0]]]
-; Not known: the radius of EL05's turning disc, and whether it is flush with the front ring.
+; EL05's turning disc: radius 15.0, LEVEL with the fixed front (STEP, 2026-12-23, not measured on a motor). So a driven part needs a step or a spacer inside r 15, or it rubs.
