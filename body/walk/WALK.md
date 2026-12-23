@@ -27,7 +27,7 @@ Run: `npm i`, then `node --experimental-strip-types cases.ts walk 5`. Groups: st
 | Shove from the side, 4 / 8 / 10 N.s | 15 of 15 / **6 of 10** / **3 of 10** |
 | Standing, squatting to 0.33 m and up again | 9 of 9 |
 
-**Why side shoves are the weakest: the program.** Wider steps (120 to 170 mm) didn't help, and neither did 36 instead of 26 N.m at the hip. It falls mostly when it's pushed over the outer edge of the foot it stands on: 13 of 24 stayed up, against 20 of 24 toward the swinging foot. The way out there is a quick extra step, and this program can't do one.
+**Why side shoves are the weakest: the program.** Wider steps (120 to 170 mm) didn't help, and neither did 36 instead of 26 N.m at the hip. It falls mostly when it's pushed over the outer edge of the foot it stands on: 13 of 24 stayed up, against 20 of 24 toward the swinging foot. The way out there is a quick extra step. **Known limit: this program has no catch step.** Not being worked on now.
 
 ## Torque and heat, at 0.3 m/s
 | Joint | Lasting N.m (rms) | Rated |
@@ -38,7 +38,7 @@ Run: `npm i`, then `node --experimental-strip-types cases.ts walk 5`. Groups: st
 | **Knee** | **8.8** | 11 |
 | Knee, 5 degrees uphill | **12.7** | 11 |
 
-- **11 N.m is RobStride's figure for a turning motor** on a 130 x 160 mm plate; for one that stands still it's 8. The maker's table gives about 23 minutes at 13 N.m, so uphill lasts roughly that long. The heat is worked out from that table, it isn't in the simulation.
+- **11 N.m is RobStride's figure for a turning motor** on a 130 x 160 mm plate; for one that stands still it's 8. **Uphill at 5 degrees: at most about 23 minutes at a time,** then let the knees cool. That's the maker's time for 13 N.m. The heat is worked out from that table, it isn't in the simulation.
 - **Standing straighter helps most and costs nothing.** What was tried:
 
 | Change | Knee, flat |
@@ -53,8 +53,11 @@ Run: `npm i`, then `node --experimental-strip-types cases.ts walk 5`. Groups: st
 - **8.5 N.m at the waist is enough** for walking, curves and shoves. Getting up from sitting gave the same with 17, 8.5 and 4.
 
 ## Battery current
-- **Mean 6 to 9 A, highest 44 A** (5 ms average at 44 V).
-- **One leg at 36 V:** 2.5 to 4.6 A mean, highest single millisecond 41 A. Above 17 A for up to 19 ms walking, 64 ms backward, 123 ms after a shove.
+- **Condition for walking on battery: all motors together stay under 28 A,** on top of the torque limits, until nerv and rose agree on something else. **Not solved yet:** in the simulation the limit acts every millisecond, but commands only come every 10.
+- **It costs nothing in stability:** over eight kinds of hard cases, 52 of 80 runs stayed up with it and 53 without; plain walking 10 of 10 both ways.
+- **Without that limit, at the lowest pack voltage (36 V), single milliseconds:** 57 A for the whole robot after a shove from the front, for up to 6 ms above the pack's 50 A; 41 A in one leg over 10 mm bumps, close to the 45 A at which its port opens. With the limit one leg draws 25 A at most.
+- **Lasting:** 6 to 9 A for the whole robot at 44 V, 2.5 to 4.6 A per leg at 36 V. One leg is above 17 A for up to 19 ms walking, 64 ms backward, 123 ms after a shove.
+- The model's motors don't get slower on an empty pack, so its peaks are more likely too high than too low.
 - **Nothing flows back to the pack on average.**
 
 ## Falling
@@ -71,7 +74,7 @@ Run: `npm i`, then `node --experimental-strip-types cases.ts walk 5`. Groups: st
 - **Fold is the gentlest.** It starts at 25 degrees of tilt, or at 14 if it tips quickly. nerv's cut-off at 60 degrees comes much later.
 - **It isn't enough on a hard floor:** 189 N.m is above the 180 the chest was calculated for, and the shoulder takes up to 4.5 kN. The neck's 100 N.m hasn't been compared with skul's limits yet.
 - **These loads depend on how hard floor and covers are, and that's a guess.** The comparison counts, not the numbers.
-- **Rule until this is proven: first real steps only on a gantry or rope.**
+- **Rule: no free walking on a hard floor without a rope** until this is solved or measured. The first real steps are on a gantry or rope anyway.
 
 ## What is idealised
 - The ankle is two direct joints; the real one is driven by two motors through rods.
