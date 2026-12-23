@@ -316,7 +316,8 @@ Box check with `node places.ts pairs`, nominal sizes. Drawn as before, the left 
 **Fire (hart, waits for audit):** every distance is a guess until the gas test.
 - **Back right tab (6.5 mm to the pack) and front right post (8.1):** 2 mm of mineral sheet on the side towards the pack, from z 200 up as far as they stand beside the shield, at least 3 mm of air left. A steel tab would be better still.
 - **Blowers and battery cables beside the pack:** 0.5 mm of steel towards the pack, 1 mm of mineral paper behind it, 3 mm of air. That's 4.5 of the 5 mm there. Fixed so that it can't rattle, no sharp edges, the blowers' inlets stay open but don't pull from in front of a gas opening.
-- **Gas openings:** both blow straight back. No capacitor sits behind one. kore's 5 V cable under the panel passes beside the upper one, so that spot gets checked again with the opening's real width.
+- **Gas openings:** both blow straight back. No capacitor sits behind one. kore's 5 V cable passes about 10 mm beside the upper one, the least hart allows, with a glass fibre sleeve and tied so that it can't move in front of it.
+- **Lower gas opening:** only 5 mm to the skin now. **So the skin's field right behind it has to be at least as big as the opening, 82 x 16 mm (13 cm2),** come off at very little pressure and not rest on the pack. Gas that had to turn and leave sideways would only get about 10 cm2. The same rule for the upper one. Neither field is drawn, the gas test decides.
 
 **Ribs hold the skin off (audit, brake),** outside the hot area: at the resistor cover and at the right capacitors. Pass: 200 N on a palm-sized flat block, at least 4 mm left to the cover. The cover is connected to the frame. All of it only for the first robot in its support.
 
@@ -337,7 +338,7 @@ An earlier version of this table loaded the posts across their thin side and cam
 - **Back lower M4 moved up to z 237** (lymb). It ends flush with the post's inside or a little below. The back right M5 sits at z 227 instead of 212, because that post ends at z 222.
 - **Blowers (kore: two of 51.2 x 51.6 x 15 mm):** which way they blow isn't decided. 0.7 mm to the left rail.
 - **Battery plug:** 1.7 mm to the left rail, so an insulating sheet goes on the rail. 1.7 to the skin at the back corner, that corner gets rounded or the skin thinner there.
-- **brake's wires from the right capacitors** need about 55 mm, that's the upper limit, and pass over the shield's edge. hart decides at what distance.
+- **The capacitors' wires to the brake board don't work yet.** hart's rule: up outside the shield and inward only at z 232.5 or higher, so 3 mm of air to the shield, 10 to the case, glass fibre sleeve for 500 C, tied down on both sides. **But in the middle, where the leads come out, the shoulder motor reaches down to z 231.7.** By box check 4 mm high wires fit only near the capacitors' ends, x -40 to -32 or 28 to 36, with 7 to 11 mm to the motor. Proposal to brake: turn the capacitors round, leads at the outer ends. The right side has about 55 mm at most. audit is asked too.
 - The holes in the aluminium tabs, the back corners, the step from the right rail out to its two tabs (0.3 and 5.3 mm), the rails themselves, tolerances.
 
 ### Neck foot, skin hole and head turn (rose with gryp, 22 December)
