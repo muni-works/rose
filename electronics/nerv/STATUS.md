@@ -1,7 +1,7 @@
 **2026-12-23: circuit for the first robot (90 x 75 mm). Reviewed by the coordinator. Routed again after the check for single broken parts. Not released for order. DO NOT ORDER.**
 - `nerv.loon` and `nerv.kicad_sch` are new. **`place/`, `renders/`, `SPEC.md` and `VALUES.md` still describe the old 85 x 56 board.** `fab/` has the order files of this board. The log is in `HISTORY.md`.
-- Pack: 12 cells, own BMS, on an XT60 here (the pack itself ends in an XT30, see the parts around the board). Charging goes straight to the pack, never through this board. Gone: Ethernet, neck and hart CAN, panel and HAT plugs, the INA228, port 5.
-- New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4` (the socket sits low at the rear of the chest), clamps, port transistors made for inrush.
+- Pack: 12 cells, own BMS, XT60 (still to be confirmed on the pack, see the parts around the board). Charging goes straight to the pack, never through this board. Gone: Ethernet, neck and hart CAN, panel and HAT plugs, the INA228, port 5.
+- New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4` (bridged on the first robot), clamps, port transistors made for inrush.
 - Fixed: `J1` polarity, CAN pins of `J11` to `J14`, `D1`'s clamp voltage, endless retry after a trip.
 - Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, the port transistors (type and supply), `Q21` to `Q24` and `Q4` (no data sheet here, **not checked**), the whole robot dropping on a cable short (before walking without a rope).
 - **`Q21` to `Q24` and `Q4` (PSMN5R5-100YSF) count as not checked** until their data sheet is here. Until then the board isn't released for order.
@@ -81,8 +81,8 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - **Why 15 V from a supply and not the pack:** the computer's converter only starts above 18 V and the breaker above 35.4 V, both in hardware, so neither the computer nor a motor gets power. A slip to ground gives 0.5 A and a small spark. With the pack in, the plug covers point A. A slip there would be a short straight across the pack, up to about 1700 A (50 V, 30 mOhm) ahead of every fuse on this board. A fuse in the meter's lead doesn't help, because that current flows through the clip and not through the meter.
   - **What it doesn't find:** a gate that is only partly on, roughly 3 to 5 V. At a small current it reads like a good one, and at 15 A `Q1` gets hot. For that the 60 C rule and the current limit below stay. Finding it would take a load of 15 A or more.
   - Limits from data sheets, nothing measured. Take both readings on a known good board at the first power-up.
-- **Bus gone without an order.** Three causes, told apart in this order: `STOP_CLR` low = button (once stopped, also a missing run plug). `VIN_ADC` below 36 V = empty pack or pack's own cut-off. Otherwise = breaker tripped. A trip shows only on `VBUS_ADC`, `U2`'s fault pin isn't wired to `U7`. In all three: `BUS_CUT` high, `HS_INP` and all `P*_ENM` low, and stay there. **Never arm again by itself**, only after a person has pressed and turned the button and given the start command. This matters most for the empty pack: without load its voltage rises, and above 35.4 V the breaker chip would switch on again by itself.
-- Arming: only after the stop button was seen open and closed once since power-on, `STOP_CLR` high, run plug in.
+- **Bus gone without an order.** Three causes, told apart in this order: `STOP_CLR` low = button. `VIN_ADC` below 36 V = empty pack or pack's own cut-off. Otherwise = breaker tripped. A trip shows only on `VBUS_ADC`, `U2`'s fault pin isn't wired to `U7`. In all three: `BUS_CUT` high, `HS_INP` and all `P*_ENM` low, and stay there. **Never arm again by itself**, only after a person has pressed and turned the button and given the start command. This matters most for the empty pack: without load its voltage rises, and above 35.4 V the breaker chip would switch on again by itself.
+- Arming: only after the stop button was seen open and closed once since power-on, `STOP_CLR` high.
 - Start: pre-charge through `R10` with all ports off, then the breaker, then the ports one after the other.
 - Messages from the computer end: stop. Watchdog on the program itself.
 - Every stop that isn't the button or a fault on an arm's port (switching off, low battery, messages end): lower the arms gently first, up to 180 degrees at 60 degrees/s, about 4 s, then cut the ports. The button cuts at once, in hardware.
@@ -147,10 +147,10 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - Arm wire, 16 AWG: levels off below 150 C at 17.9 A, also in 80 C air. With torque limits set an arm draws 10 A at most. Only a control fault on an empty battery gets to 19.6 A for 0.3 s (lymb, calculated, +-30 %).
 - Plug, XT30PW(2+2) (Amass data sheet): 15 A rated, below 60 C rise after 4 h; 30 A for 1 min; up to 120 C. With 16 AWG it gives 20 A for a 60 C rise. So 17.9 A means about +48 C (fine up to 72 C air), 19.2 A about +55 C (up to 65 C air).
 - **A hard short in any motor cable usually drops the whole robot at once**, neck and arms too, because the breaker opens with the port. The arms aren't lowered first. Accepted by the coordinator for the first robot, **only in its support or on a rope**. So every motor cable has to be guided and held well (rose, skul).
-- **Open, before walking without a rope:** that whole-robot drop, the 28 A limit for all motors together (see the first power-up), the run plug, which isn't watched while the robot is armed, so the charger can be plugged into an armed robot (see the parts around the board), a `Q1` that shorts during a session and stays hidden until the next hand check, and a `Q1` whose gate is only partly on (roughly 3 to 5 V), which the hand check can't find.
+- **Open, before walking without a rope:** that whole-robot drop, the 28 A limit for all motors together (see the first power-up), nothing on the robot stops anybody from charging with the cut-off closed (see the parts around the board), a `Q1` that shorts during a session and stays hidden until the next hand check, and a `Q1` whose gate is only partly on (roughly 3 to 5 V), which the hand check can't find.
 - **Open, for the next board version:**
   - A test of `Q1` at every start. It needs the voltage in front of `Q1` (`VIN_F`) at `U7` and a way for the program to switch `Q1` off.
-  - nerv notices the charger by itself, so the run plug can go. `U7` has to be able to read that contact while the robot is armed; today it isn't wired to `U7`, only to `Q40`. Then the program's rule is: contact open means no new movement, arms down, sit, motors off, not an instant stop (coordinator, 2026-12-23).
+  - nerv notices the charger by itself. `U7` has to be able to read that contact while the robot is armed; today `J4` pin 4 goes only to `Q40`. Then the program's rule is: charger in means no new movement, arms down, sit, motors off, not an instant stop (coordinator, 2026-12-23).
 
 **Voltages still over the rating (76 rows, `nerv.volts.over`), all only after a part has already failed, except the last two.** 45 were accepted by the coordinator. New since then: the rows of pins that now count as hit by a dead chip, and the 9.2 V rows. `U1`'s gate stays under its 100 V, but only just: 99.5 V signed, see below.
 
@@ -233,39 +233,25 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - `U2`'s trip, on a current-limited supply first.
 - The real peak at `U1`'s gate: low cut-off current first, then in steps, with the real pack wires. Keep the wires between pack and board short. **0.5 uH is about 0.5 m of wire there and 0.5 m back, lying side by side** (rule of thumb, 0.5 to 1 uH per metre of pair), the pack's own part included. Write down the longest length that passed.
 
-**Start of every day**
-- **Charger plug in, try to arm: it must refuse.** Ten seconds. If it arms, the two signal wires are shorted: don't use the robot until it's repaired. Also at the first power-up and at every service.
-
 **Parts around the board** (chosen 2026-12-23 with the coordinator, nothing ordered, prices from search results)
 
 | Part | Model | From the maker's sheet |
 |---|---|---|
 | Converter for the computer | XP Power DTE6048S12, about $78 | 12 V, 5 A. Input 18 to 75 V, 100 V for 100 ms. 112 x 67.8 x 38 mm, 300 g |
 | The other one, if the computer draws more | Mean Well DDR-60L-12 set to 13.2 V, price not checked | Input 18 to 75 V, **no higher short-time figure, compare it with the brake peaks first**. Cuts off at 13.8 to 16.2 V. 52.5 x 90 x 54.5 mm |
-| Charging socket, four contacts | Weipu SP1312/S4 | 5 A and 200 V AC per contact, wires up to 0.785 mm2. Hole 13 mm with a flat at 12.3 mm, 23 mm long (page 2) |
-| Its two plugs: charger, and run plug | Weipu SP1310/P4, two pieces | 48 mm long, ring 18 mm (page 2) |
+| Charging socket | Weipu SP1312/S2, about $3.60, plug SP1310/P2, flush cap | 13 A, 250 V AC. Hole 13 mm with a flat at 12.3 mm, 23 mm long |
 | Fuse in the charging plus | Schurter SHF 6.3 x 32 mm, about $1 | 5 A type (8020.5075): 400 V DC, breaks 1500 A at 400 V DC and 20 kA at 63 V DC (pages 3 and 4). **Value open** |
 | Its holder, closed, for a panel or bracket | Schurter FEC 0031.1622 with cap, about 8 pounds | 600 V AC/DC, 20 A (UL/CSA), 500 V AC (VDE), IP40 (page 1). 56.5 mm long, hole 16 mm with a flat at 15, panel up to 9 mm (page 2). Tabs 6.3 x 0.8 mm |
 
 - **The computer's converter is bought only after skul has measured the kit's real draw on the desk.** The kit takes 9 to 20 V, its jack 3.5 A at most (NVIDIA SP-11324-001 v1.3, pages 27 and 26). skul's 36 W are the highest guess, 3.3 A at 11 V, 94 % of the jack. Up to 31 W lasting (2.8 A at 11 V): the XP Power. Above: the Mean Well. No 15 V one: its cut-off can be as high as 20.25 V.
-- **Run plug instead of a switch** (coordinator, 2026-12-23, for the first robot in its support). The Omron switch can't be pressed properly by this plug (rose). Now a second plug with a wire bridge sits in the charging socket, and the robot only arms with it screwed in. The charger uses the same socket, so the two can't be in together. Missing, loose or broken: no arming.
-
-    | Contact (Weipu's numbers, they form a square) | In the robot | Charger's plug | Run plug |
-    |---|---|---|---|
-    | 1 | charging plus, through the fuse | plus | empty |
-    | 2 | charging minus | minus | empty |
-    | 3 | `J4` pin 4, signal | empty | bridged to 4 |
-    | 4 | `J4` pin 2, ground | empty | bridged to 3 |
-
-  - **The signal input can't take 50 V,** so contact 3 sits diagonally opposite plus. Heat-shrink on every contact. Plus slipping to 2 or 4 blows the charging fuse.
-  - **Never the bridge in the charger's plug:** a broken one would read as "no charger", and nobody would notice.
-  - **Turned round or the wrong plug:** Weipu's drawing shows a key notch and a different contact pattern for every count. The sheet doesn't say in words that other counts can't go in, so try it on the real parts: turned round, and with every other SP13 plug in the workshop. **No other SP13 with four contacts on or near the robot.** The charger's plug fits, on purpose, and can't enable arming because its 3 and 4 are empty.
-  - The run plug hangs on a short cord at the robot's back and is marked, so it isn't lost or mixed up.
-  - It stands out about 50 mm. No shorter or angled SP13 plug was found.
-  - **It only counts at arming.** If it comes off while the robot is armed, nothing happens: `Q40` gets no gate voltage then, the motors keep running. The robot just can't be armed again after the next stop. So a shaky contact can't make it fall, but nothing stops anybody from plugging the charger into an armed robot either. **Press the stop button first, then change plugs.** That goes on a label right at the socket (coordinator).
-- **Charging fuse:** the value stays open until the pack's label is seen. **5 A at most, and a charger under 4 A,** because the socket's contacts carry 5 A. It sits close to the pack. The 58 V blade fuse from before is out: its holder is rated 32 V in Littelfuse's own sheet (0FHM0003ZXJB, Rev. 021319, page 1). The new holder isn't watertight, so it sits inside the chest. Push insulated receptacles onto its tabs, they carry the pack's voltage. If no place is found: Littelfuse LEB-AA, watertight, but 114 to 236 mm long.
-- **Lead from the pack to `J1`:** the listed pack ends in an XT30 (rose), `J1` is an XT60. So the lead has an XT30 at the pack, the separate cut-off in the middle and an XT60 at `J1`. An XT30 is made for about 15 A lasting and 30 A for a minute (Amass, from the XT30PW(2+2) sheet), which fits the 15 A rule but leaves no room above it. Check it again on the pack's own label and plug.
-- Charging minus goes only to the pack's XT30, never to the frame or this board's ground.
+- **Charge only with the separate cut-off open. No interlock on the first robot** (coordinator, 2026-12-23): no switch, no run plug. With the cut-off open nerv has no power and nothing can move.
+  - The charging wires go from the socket through the fuse to the pack's own charging plug, so they join on the pack's side of the cut-off. **The cut-off has to interrupt plus.** If the pack turns out to have only one plug, the charging wires branch off between the pack and the cut-off.
+  - **If somebody forgets and charges with the cut-off closed:** by hand nothing on nerv breaks or burns. It sees the pack's voltage as always, at most the charger's 50.4 V, and braking current can't get past `Q1`. The charger may not notice that the pack is full, because the computer keeps drawing. An armed robot can pull on the cable; arming still takes the stop button and a start command. How the pack's BMS behaves when it charges and delivers at once isn't known.
+  - **The charger:** made for 12 cells, 50.4 V at most, output isolated from the mains earth. Otherwise a USB cable to an earthed computer could join charging minus to this board's ground and bypass the BMS, even with the cut-off open.
+  - **`J4` pins 2 and 4 are bridged for good,** in the cable a few cm behind the plug, not two wires in one contact. All it does is hold `Q40` off, at 0.03 mA. If the bridge breaks, the robot can't be armed. **Never bridge pin 1,** that would switch the stop button off; its press test shows it.
+- **Charging fuse:** the value stays open until the pack's label is seen. 5 A would suit a 2 A charger. It sits close to the pack. The 58 V blade fuse from before is out: its holder is rated 32 V in Littelfuse's own sheet (0FHM0003ZXJB, Rev. 021319, page 1). The new holder isn't watertight, so it sits inside the chest. Push insulated receptacles onto its tabs, they carry the pack's voltage. If no place is found: Littelfuse LEB-AA, watertight, but 114 to 236 mm long.
+- **Lead from the pack to `J1`:** the cut-off sits in it. **Corrected:** the shop's figures in `nerv.loon` give the pack an XT60 for its output and an XT30 for charging. rose's parts list names only an XT30. If it's as in `nerv.loon`, the lead is XT60 at both ends. If the output is an XT30 after all: about 15 A lasting, 30 A for a minute (Amass, XT30PW(2+2) sheet), no room above the 15 A rule. The photo of the pack's page settles it, nothing gets made before.
+- Charging minus goes only to the pack's charging plug, never to the frame or this board's ground.
 
 **Bench list for this board** (all without motors first)
 - `U2`, the breaker, isn't simulated with TI's model. Test its trip first on a current-limited supply: slow trip (36 A, 0.65 s) with a scaled `RS1` signal or a load, stays off afterwards, comes back only through `BUS_CUT`. Then the instant trip (80 A) from capacitors.
