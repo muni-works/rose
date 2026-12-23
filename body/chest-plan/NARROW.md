@@ -155,7 +155,7 @@ Drawing only, `arm/tool/short-neck`. **Neck plate at +110 assumed.** By hand, si
 | Ring starts to fold / limit | 25 / 80 Nm |
 | Lean | 15.3 degrees |
 | **Hole in the plate / in the skin** | **80 / 82 mm across** |
-| Notch for the latch | back right, 45 degrees from the back, 22 mm wide, out to r 43 |
+| Notch for the latch | **straight back since 23 December (gryp, Cam's wish), 16 mm wide, out to r 45.5.** Before: back right, 45 degrees |
 | Legs of the lip, front and back | r 38.5 to 48, 24 mm wide, under the plate |
 | **Below the plate's top: motor with contacts, r 25.5** | **52 mm** |
 | **Bolt's coil under it, 14 mm wide, 10 to 21 mm in front of the middle** | **64 mm** |
@@ -255,7 +255,7 @@ The skin itself is about 3 mm thick, so the plate is already too high from the h
 - **gryp takes the larger bearing,** that's why it's 15 and not 14. In a hard fall gryp's flange comes within 1.4 mm of the hole's edge, 1.9 once it's 0.5 smaller. The latch keeps 2.1 to the plate.
 - **Depth with this plate (gryp): 44 mm below the skin's top needed, about 46 there.** The plate's hole sets that limit now, not the shoulder motors. It replaces the 40 mm below the old plate's top.
 - **Foot 75 mm across, hole in the skin 84** (rose): 1.2 mm of air in a hard fall. A foot of 77 leaves only 0.15.
-- **Lip ring (gryp, by hand):** r 30.7 to 35.7, 8 mm high, 17-4PH, with a 4 mm edge on the plate, open for 16 mm under the latch. **12 x M5 at r 47, edge out to r 52** (rose: at r 46 only 3.5 mm are left from thread to hole, now 4.5). They miss the posts by 23 mm.
+- **Lip ring (gryp, by hand):** r 30.7 to 35.7, 8 mm high, 17-4PH, with a 4 mm edge on the plate, open for 16 mm under the latch. **12 x M5 at r 47, edge out to r 52** (rose: at r 46 only 3.5 mm are left from thread to hole, now 4.5). They miss the posts by 23 mm. **Turned with the latch (gryp, 23 December): the first ones 17.5 degrees to each side of straight back, then every 29.5.** 5.7 mm to the posts' feet, 11 mm of air under the plate above the shoulder motors. Bolt and coil have 1.0 mm to the skin's inside at the outer edge, as before, less than the tolerance.
 - **The plate holds that, on paper.** Script `neck_plate.mjs`, 6061, 10 mm, held only at the four posts, gryp's loads in a hard fall (2,000 N up on one side, 1,200 down on the other), from five directions: **38 to 43 MPa in the plate, 90 at the posts,** 0.06 mm of bending. The edge's levering adds about 50 at the worst screw, by hand. Against 240 MPa a factor of about 2.5. **Not in it:** the peaks at the screw holes, the arms pulling at the same time, and how the posts are joined to the plate.
 - **The right front post stands at y -59 to -65, outside the plate's edge at 57,** and the other posts are half outside. Solved without ears, see below.
 - **Not settled:** gryp's latch now sits above the plate (notch only in the skin, 16 mm wide, out to r 45.5, back right), the lip ring's screws, and the plate's strength with that ring. With another neck than 2a this has to be looked at again.
@@ -357,28 +357,29 @@ Box check, nominal. **The first three rows of the table are accepted and in `pla
 |---|---|---|
 | Front plate | 3 mm | 1 mm forward, x 41 to 43. nerv's board moves with it |
 | Right rail | 3 mm | 1 mm out, y -60.7 to -57.5, 7.9 to the skin's inside. The step to its tabs grows |
-| Blowers, battery cables | 0.5 left, 2.5 missing | **Moving everything on the left out by 2.5 is too much:** the rail keeps 2.6 mm to the skin's inside, the resistor cover 4.7 instead of 6.8, with 2 mm of tolerance too little for its 4 mm. Moving the pack right instead uses up the back right tab's air and brings the right capacitors under 10 mm. **So: 1 mm out** (blowers, left rail, cover: 3.7 mm rail to skin, 5.9 cover to skin) **and a fixed stop between the pack's guide and the blowers' sheet** that brings the tolerance there from 2 to 0.5 mm. **audit: yes, as a plan.** The 0.5 mm are measured on the real parts before the gas test, together with hart's swelling. The stop is metal or keeps its shape in heat, touches the pack only at its edge, never a cell, and has no edge towards the cables. It isn't drawn. **Cover: 4 mm have to stay with 200 N on the skin.** So the ribs start at the cover's mount or the frame, not at its hot face. brake recalculates its heat with 5.9 mm |
+| Blowers, battery cables | 0.5 left, 2.5 missing | **Moving everything on the left out by 2.5 is too much:** the rail keeps 2.6 mm to the skin's inside, the resistor cover 4.7 instead of 6.8, with 2 mm of tolerance too little for its 4 mm. Moving the pack right instead uses up the back right tab's air and brings the right capacitors under 10 mm. **So: 1 mm out** (blowers, left rail, cover: 3.7 mm rail to skin, 5.9 cover to skin) **and a fixed stop between the pack's guide and the blowers' sheet** that brings the tolerance there from 2 to 0.5 mm. **audit: yes, as a plan.** The 0.5 mm are measured on the real parts before the gas test, together with hart's swelling. The stop is metal or keeps its shape in heat, touches the pack only at its edge, never a cell, and has no edge towards the cables. It isn't drawn. **Cover: 4 mm have to stay with 200 N on the skin.** So the ribs start at the cover's mount or the frame, not at its hot face. brake recalculated the heat with 5.9 mm, audit said yes. **The skin's plastic there has to soften above 125 C by its maker's sheet,** the worst fault gives up to 117 at the skin |
 | Capacitors | 10 mm | enough |
 | Capacitor and resistor wires over the shield | 3 mm | underside at z 234 instead of 232.5, and tied to a stand on the shield's edge so that they rise and fall with it. 4.5 mm = 3 + 1 swelling + 0.5 for the tie, measured too. audit: yes. **The stand (hart):** steel, on the shield's steel next to one of its fixings, ties of steel or glass cord. 20 N at the wires, no lasting bend. The shield hangs on the frame, not on the pack, fixed on one side and in slots with at least 1 mm of travel on the other, because it grows about 0.8 mm at 500 C. On the slotted side the stand slides along the wires, so they get 2 mm of slack there (hart). The 3 mm of air stay with the slack pushed all the way down. Capacitor wires: at least 8.6 mm to the shoulder motors |
 
 **Resistor wires:** each gets its own glass fibre sleeve (hart), about 5 mm outside. It doesn't count as the second insulating layer (audit). Four side by side at x 16 to 32 then hit the shoulder motor at z 234. **In pairs they fit, brake said yes: x 21 to 31 and x -32 to -22,** 2.6 mm to the motor in front and 3.2 at the back, 2 to the capacitors' wires, with a rib between them on the same stand. A+/A- in one pair, B+/B- in the other. The two wires of a pair stay together all the way.
 
-**Vents:** nothing extra at pack and shoulder motor (hart), as long as no hole, seam, plug or cable of the pack is within 20 mm of the gap at x 0 and no motor plug or cable within 30. The pack's plug ends 21 mm below the capacitors. lymb's motor plug points back, about 40 mm away by hand. **Not checked:** whether the RS02's housing is closed there. Until then a small mineral sheet under the motor is planned (hart). **hart and brake want a splash sheet at both gaps, L-shaped, rigid mica:** a stand between gap and board, a foot under the gap with a lip at its outer edge, open at the top. Box check, x -20 to 19, 1 mm thick:
+**Vents:** nothing extra at pack and shoulder motor (hart), as long as no hole, seam, plug or cable of the pack is within 20 mm of the gap at x 0 and no motor plug or cable within 30. The pack's plug ends 21 mm below the capacitors. lymb's motor plug points back, about 40 mm away by hand. **Not checked:** whether the RS02's housing is closed there. Until lymb shows that, a small mineral sheet under each motor is planned (hart, audit). **hart and brake want a splash sheet at both gaps, L-shaped, rigid mica:** a stand between gap and board, a foot under the gap with a lip at its outer edge, open at the top. Box check, x -20 to 19, 1 mm thick. **No notch in the rails** (hart, audit: they carry the shoulder), so both parts are fixed to the rails:
 
 | | Left | Right |
 |---|---|---|
-| Stand | y 46 to 47, z 203.5 to 234 | y -58.5 to -57.5, z 203.5 to 232 |
-| Foot, z 203.5 to 204.5 | y 46 to 70.5 | y -82.5 to -57.5 |
-| To the capacitors' bodies (wanted: 5 to the vents) | 4.6 beside, 2.5 below | 5.1 beside, 2.5 below |
-| To the shield (wanted 3) | 4.5 | 4.0 |
-| **To the pack's case (wanted 10)** | **4.5** | **4.0** |
-| To the shoulder motor | 2.7 | 2.8 |
+| Stand | y 46 to 47, z 203.5 to 234 | on the rail's top, y -59.5 to -58.5, z 206 to 232 |
+| Foot | y 46 to 62.7, z 203.5 to 204.5, lip at the rail up to z 205.5 | none, the rail is the wall |
+| To the capacitors' bodies | 4.6 beside, 2.5 below | 4.1 beside |
+| To the shield | 4.5 | 5.0 |
+| To the pack's case (hart, audit: 4 are enough for mica) | 4.5 | 5.0 |
+| To the shoulder motor | 2.7 | 2.5 |
 
-- **10 mm to the pack's case can't be had:** there are only 10.1 mm between case and capacitors. hart decides whether 4 are enough for mica.
-- The vents sit in the middle of the end faces, so the foot is about 11 mm below their centre.
-- **It only fits if two things move:** both side rails get a notch, 4.5 mm deep and 48 long, at x -24 to 24 (not calculated), and the blowers' box shrinks to z 96 to 200 instead of 90 to 204. Two blowers of 51.6 mm need 103.2 (kore is asked).
+- The vents sit in the middle of the end faces. The left one's middle is 3.3 mm inside the rail's inner face, the foot about 11 mm below it.
+- **What still drips outside:** on the left, past the rail, onto the top of the resistor cover (brake is asked whether that's sealed). On the right it runs down between rail and skin, where my boxes show nothing.
+- The blowers' box has to end at z 202 (kore is asked).
+- **Small sheet under the shoulder motors:** left y 50 to 62 at z 229.5, right y -61 to -54.5 at z 230. About 2 to 3 mm to the motor, 1.1 to the shield on the right.
 - **audit's conditions:** both pieces held mechanically, also when a capacitor opens, and not by the capacitors' sleeves. The capacitors can't creep together: the 4 mm between the vents count after tolerances. Nothing else in or over the gap. By my boxes kore's cables don't cross it on the new way over the board, on the old way they would.
-- What holds it isn't drawn.
+- **audit on top of that:** at least 1 mm stays to the case at worst, the holder comes no closer than the sheet, doesn't burn and holds with one fixing loose. No gas opening gets narrower. Rivets with the flat head towards the pack (hart). Not drawn.
  The brake board isn't above the gap: its edge is at y 40, the capacitors start at y 51.6 and -63.6.
 
 **Lower gas opening's field:** has to open at 0.01 bar, at the latest at 0.02 (hart). That's 1.3 to 2.6 N in the middle of 13 cm2, more if the field is bigger (0.13 to 0.26 N per cm2). 10 g or less, swings fully clear and stays open, on its tether, never off from walking or a knock. Check: ten times cold, ten times at 55 C.
@@ -535,8 +536,9 @@ nerv needs about 12,000 mm2 ([BOARD_OPTIONS.md](../../electronics/nerv/BOARD_OPT
 
   So the battery plug (50 mm) needs a notch about 25 to 30 mm deep, and plugs of 27 mm on the left sit high up or in small notches.
 - Pushed up by 9 mm (z 104 to 239) the bottom gets 16 to 22 mm and the top 12 under tray 2, with 3 mm to the capacitors' wires.
+- **Right edge again, per 10 mm** (front plate 1 mm forward): upright plugs of 11 mm get 9 mm at z 100, 13 at 110, 16 at 120, 17 at 130, 19 at 140, 20 at 150, 21 at 160, then 11 from z 170 up. Flat plugs on the back get 24 to 31 below z 170 and 11 above, because the front right post starts at z 176.
 - kore's cables stay where they are, 5 mm away.
-- **Battery plug `J1` without a notch: at the top edge, y -45 to -15** (nerv's wish, 78 % full instead of 82 to 83). 50 mm fit upright there, 16 mm to the neck. Way for two wires of 7 mm each, by box check:
+- **Battery plug `J1` without a notch: at the top edge, y -45 to -15** (nerv's wish, 78 % full instead of 82 to 83). 50 mm fit upright there, 16 mm to the neck. **OPEN, the way as listed here runs into the waist deck** (rose, 23 December, found afterwards: the deck lies at z 84 to 87.2 and wasn't in the box list). Two wires of 7 mm each:
 
   | Part | Place, x / y / z | Closest |
   |---|---|---|
@@ -548,9 +550,11 @@ nerv needs about 12,000 mm2 ([BOARD_OPTIONS.md](../../electronics/nerv/BOARD_OPT
 
   - About 350 mm long. **So no left plugs above z 200, and nothing of nerv in the strip behind the left plugs.** `J20`'s cable has to go another way.
   - Every other way leads past the capacitors' vents, a gas opening or the resistor cover.
-  - **hart: from below is fine, as a plan** until the plug is chosen and the dummy has shown the bend. Plug and its board go to the top of the box, z 112 to 182. **The bend goes forward, away from the pack's half,** radius 25 mm: upright at x -20, flat from x 5 at z 80 to 87. The pack slides in from behind and never gets there. **At the lower blower's corner that leaves 0.4 mm today, 5 with the blowers from z 96.**
+  - **What would save it: an opening in the deck's left edge,** about x -20 to 54, y 46 to 62. The front plate's corner ends at y 43, so its load doesn't go through there. But the left rail then loses most of its joint to the deck. **Not calculated, and the deck isn't drawn for this chest.** Above the deck about 8 mm of height are missing.
+  - **The other way,** over kore's trays at z 276 and down behind the back left post into the plug from above, passes the box check for one wire of 7 mm. The second wire, lymb's motor plug there and 11 mm to the upper gas opening aren't settled.
+  - **hart: from below is fine, as a plan** until the plug is chosen and the dummy has shown the bend. Plug and its board go to the top of the box, z 112 to 182. **The bend goes forward, away from the pack's half,** and the pack slides in from behind and never gets there. **By hart's plug plan the wire is upright at x -12** (pack's half x -60 to -31, robot's half to -18, board to -16). With a radius of 25 it hits the lower blower's corner. **With 20 mm and the blowers from z 98 to 202 1.5 mm are left,** tried on a dummy first.
   - Last tie 50 to 60 mm before the solder joints, about 5 mm of extra length in the arc. The half has to move 1 mm every way with less than 5 N (dummy).
-  - The 1.5 mm at the blowers and 1.7 at the left rail are less than the tolerance: a fixed guide is needed there, no steel edge at the cables (audit).
+  - **audit's conditions for these two wires, because nothing switches them off:** at the narrow spots (blowers 1.5, left rail 1.7) a fixed insulating part sits between wire and metal. Each has its own sleeve, with something solid between plus and minus there. The 6 mm to the pack aren't touched. Nothing reaches a blower's wheel, even with one tie open. 50 N on each wire at every narrow spot, once with each tie open: no metal touched, no mark. The insulation stands the rail's worst temperature plus its own heating with 20 K to spare (brake gives the first figure).
   - **Not checked:** the chest's floor and whatever else is below z 84, bends, and the pack's real plug.
   - **Which way the air goes past the board isn't decided.** With the guide planned here it comes from the neck, so from above, and the breaker sits in the coolest air. nerv counts with air from below.
 - Not checked: the air past the coils, real plugs and cables.
