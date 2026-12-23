@@ -249,7 +249,7 @@
 
 ;; ==== are the brake plugs' contacts closed? (reports only) ====
 ;; Three amplifiers x 50 on a supply of their OWN, never on +2V85: a broken amplifier can bring the full bus onto its supply, and U20 and U21 have to survive that.
-;; U20 switches it on for the plug test and while the ports are on. Off during nerv's precharge: 3 mA more through its 2.35k would leave the bus 7 V lower.
+;; U20 switches it on for the plug test only. Off during nerv's precharge: 3 mA more through its 2.35k would leave the bus 7 V lower.
 [r "R101" "10k (contact amplifiers on)" "PLUG_ON" "PA_B"]
 [r "R102" "100k (off without U20)" "PA_B" "GND"]
 [part "Q2" "Transistor_BJT:MMBTA42" "MMBTA42 300V NPN" "Package_TO_SOT_SMD:SOT-23" #["1" "PA_B" "2" "GND" "3" "PA_C"]]

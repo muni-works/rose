@@ -106,7 +106,10 @@ BRK_BUS --+-- switch AX --- resistor A --- choke --- switch AY --- shunt --- GND
 | the same, R14 and its likes 1.3 times larger | | 55.6 V | 55.8 V |
 
 - **Smaller resistors alone don't do it:** with old, cold capacitors their own resistance counts. A weaker kick alone doesn't either: 0.4 V at most, and the switches then run at up to 150 kHz.
-- **0.165 ohm per capacitor** is 5 times the new value. New ones at -10 C stay below (3.6 times), old ones at -10 C don't (7.3). **Proposal: the self-test measures it.** At 21 A three capacitors at the limit make the bus jump by about 1.2 V. Above that no start: too old or too cold. Firmware only, not checked yet whether U20 sees it cleanly behind its filter.
+- **0.165 ohm per capacitor** is 5 times the new value. New ones at -10 C stay below (3.6 times), old ones at -10 C don't (7.3). **Proposal: the self-test measures it.** At 21 A three capacitors at the limit make the bus jump by about 1.2 V. Above that no start: too old or too cold. Firmware only.
+  - **Can U20 see it? Yes on paper (`esr.ts`, not measured):** in one 80 us pulse, with every error at its limit (4 steps, filter +-15 %, current +-5 %, capacitance +-20 %), 0.165 ohm reads as 0.124 to 0.210 and a new 0.033 as 0.004 to 0.067. **So the firmware blocks from a reading of 0.12.** Price: new capacitors at -10 C (about 0.119) read 0.08 to 0.16 and can be refused too.
+  - It only sees all four together. One bad among three good hides (reads 0.03 to 0.09). That's no worse than one open capacitor, which is allowed for. A fully open one shows in the sag.
+  - U20 has to take its filter's lag out: the sag alone shifts the reading by about 19 steps, as much as the limit itself.
 
 **So the board takes four (J8 to J11).** The random sets left 1.1 V in the worst row. nerv and the coordinator have ruled out two. Each switch then runs at up to 24 kHz. The model is simple, multisim has to confirm it.
 
@@ -297,15 +300,15 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 
 | | Measuring resistors (chosen) | A transistor per contact |
 |---|---|---|
-| Finds an open contact | before every start, and at every real braking | about once a second |
+| Finds an open contact | before every start | about once a second |
 | Finds a bad contact | yes, the two currents of a pair differ | only from some tens of ohms up |
 | Costs margin to 57 V | 0.08 V with one contact open, half with both good | up to 0.8 V if a gate supply fails, on each side |
 | Own faults that end braking | none: an open resistor is one open contact, and is found | shorted or open transistors hide faults |
 | Parts | 4 resistors, 3 amplifiers | 4 transistors, 2 floating gate supplies, switched load |
 
 - **Test before the start, motors off but nerv's ports on:** the 80 us pulse of step 4 pulls the bus down, and the pack refills it through the contacts. Calculated 9 to 15 A in all, for about 0.2 ms: 9 to 15 mV per contact when both are good, 0 and 18 to 30 mV when one is open.
-- **While walking** a contact that opens stays unnoticed until the next braking. The other one carries everything until then, so ending braking takes two failed contacts.
-- `BRK_STAT` 72 % (nerv's choice): one contact open. Finish the step, sit, no new start. A failed channel goes first and sends its own value.
+- **While walking nothing is measured, and that's enough (audit, 2026-12-23), because one contact alone carries a whole stop.** 21 A for 0.23 s, calculated in `contacts.ts`: 0.9 W and 0.2 J in its 2 mohm (rated 1 W lasting), a 2 mm2 wire gets 0.1 K warmer, a contact of 10 mohm turns 1 J into heat. Amass allows 30 A for a minute, 15 A for good (sheet of the plug half, the socket's is missing). So ending braking takes two failed contacts, the second within the same run.
+- `BRK_STAT` 72 % (nerv's choice): one contact open, no start. Only comes after a plug test, never while running. A failed channel goes first and sends its own value.
 - **When (nerv):** after the start code and 5 s of beeps the ports come on, then this test, then the motors. If it fails, all ports go off. The rest of the self-test runs earlier with the ports off.
 - **How U20 tells the two tests apart (agreed with nerv, 2026-12-22, not written yet):** by the length of the pulse on `BRK_TEST`, about 10 ms for the self-test, about 50 ms for the plug test, at least 2 s apart. nerv enables the motors only after it has seen 20 % and then a fresh 35 % following the long pulse.
   - U20 measures the length first, so the test starts when the line goes low again. *Proposed limits:* 5 to 20 ms = self-test, 35 to 70 ms = plug test.
@@ -320,12 +323,13 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 | Ground contacts | RS7 (J1) with INA180A2 x 50. RS8 (J12) without an amplifier, it only keeps the two sharing evenly |
 | 19 A in one contact | 1.9 V of the amplifiers' 3.0 |
 | U20 | now STM32C031**C**6T6, 48 pins, same chip and same 7 x 7 mm body. The 32-pin one had no measuring input left. This one had three, that's why three amplifiers. **None is left now.** Pins from KiCad's symbol, not from ST's sheet |
-| Supply | **its own 3.0 V** (D101 behind 2x 8.2k), never +2V85. U20 switches it on (Q2, Q3) for the plug test and while the ports are on. **Off while nerv precharges:** through nerv's 2.35k it would leave the bus about 8 V lower, and the ports would then switch on into that gap |
+| Supply | **its own 3.0 V** (D101 behind 2x 8.2k), never +2V85. U20 switches it on (Q2, Q3) for the plug test only. **Off while nerv precharges:** through nerv's 2.35k it would leave the bus about 8 V lower, and the ports would then switch on into that gap |
 | To U20 | 47k, 330 pF (16 us), a diode into the clamped 2.85 V |
 
 - **An amplifier that shorts:** puts the bus on its own supply and all three can die. At most 6 mA get through the three 47k, D1 takes 15: U20 and U21 live, braking doesn't notice. The plug test fails, no start.
 - **PART OPEN, and it matters: F11, F12, F21, F22, a small fuse in front of each plus input.** Without them a shorted amplifier lies across the bus with nothing to limit it. TI allows at most 10 ohm there, so a resistor can't do it. Needed: 1206, about 125 mA, at most 10 ohm cold, breaks 100 V DC. Sheet on the download list (Littelfuse 466).
 - One fuse open: that contact reads wrong, no start.
+- **Why not fewer amplifiers:** four unknown currents, one rule (in = out), so three have to be measured. With only plus 1 and ground 1, a plug 2 that isn't plugged in at all looks like two good contacts at a higher current. Telling those apart would hang on how well the total is known, and that depends on the pack (9 to 15 A).
 - **Firmware:** supply on at least 5 ms before the pulse. During the pulse read the three and the bus in turn, each at most every 30 us (about 6 times in 0.2 ms): more often and the converter itself pulls the reading down through 47k. Whether that catches the pulse cleanly: bench.
 
 **audit's reading (2026-12-22): no single contact and no single part on this board ends braking. One thing still could: a single 2x2 plug at nerv.** If its latch breaks or it isn't pushed in fully, all four contacts can go together, also after a good test. Help: a latch that is visibly closed, the cable fixed close to the plug, a pull test at assembly. Two separate plugs would solve it. **Decided (coordinator, 2026-12-22): both XT30 at nerv from the first build on, in the overhead support too. nerv doesn't start if either is missing or open.** Each cable has its own clip, so one loose clip can't free both plugs. The shaking test in the support checks the clips.
@@ -384,13 +388,13 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 | Open | Recommendation | Who |
 |---|---|---|
-| audit's reading of the changes drawn at `f57512ae` and of the double plug drawn after it | needed before multisim runs again | audit |
+| audit's reading of the double plug (`7ff6347f` and later) | the changes at `f57512ae` are passed | audit |
 | Double plug: the four small fuses | decide with the maker's sheet. No layout without it | brake, audit |
 | Double plug: nerv's side | two XT30, four wires of the same length and size, place once the chest is fixed | nerv |
-| Is the start block at 0.165 ohm per capacitor part of the protection? | yes: no start with the motors on before that firmware exists and is tested | audit |
+| Start block at 0.165 ohm per capacitor: **part of the protection (audit, 2026-12-23)** | no run with motors before the firmware has it and it was tested with added resistors (BENCH.md). No program path skips it. A measurement that fails or makes no sense also means no start | brake |
 | Coil 2222SQ-221 or -271 | decide with the maker's sheet: at least 0.2 uH with all tolerances, and the height | brake |
 | Load box: open ratings, two fuses, 10 A diode | only once Cam agrees to the build | brake, audit |
-| multisim's cases not run yet: nothing brakes at all, short at the pads, false trips | needed before anyone signs | multisim |
+| multisim's cases not run yet: **a short at the pads with 220 nH first** (the coil alone has to keep it under 400 A), then nothing brakes at all, false trips | needed before anyone signs | multisim |
 
 ## After multisim's run: what is drawn and what is still open
 
@@ -403,7 +407,7 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 **The lower capacitor resistance does it, not the 0.15 ohm or the coil:** without it the changed board gives the same 56.53 V. So the start block at 0.165 ohm per capacitor (58 %) is part of the protection, and it only exists once the firmware does. 250 sets don't prove the worst case, so our own higher figures stay (56.1 and 56.5 V). Not run yet: nothing brakes at all, a short at the pads, false trips.
 
-**Drawn in `brake.loon` on 2026-12-22, audit hasn't read it yet: every row except the brake plug, which followed on 2026-12-23.** Up to then only these connections differed from before: A_OCL and B_OCL with two resistors more each, U20's `LIVE` input behind R26.
+**Drawn in `brake.loon` on 2026-12-22 and passed by audit on 2026-12-23 at `f57512ae`: every row except the brake plug, which followed on 2026-12-23 and isn't read yet.** Up to then only these connections differed from before: A_OCL and B_OCL with two resistors more each, U20's `LIVE` input behind R26.
 
 | Change | Why |
 |---|---|
@@ -480,7 +484,7 @@ The third channel isn't free: about 6 cm2 and a resistor's heat, both decided: n
 | Monitor U20 dead | after 20 ms |
 | X stuck on, Y stuck on, resistor open, touch to ground | all the time |
 | **X or Y stuck off (channel dead)** | only at the self-test before the start. At a real braking once the firmware compares both channels |
-| **One plug contact open** | only at the test before the start or the next real braking |
+| **One plug contact open** | only at the test before the start |
 
 So two of them can stay hidden while walking. **Test pulses while standing with the motors on: yes in principle (coordinator),** with these bounds:
 
