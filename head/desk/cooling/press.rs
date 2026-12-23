@@ -100,13 +100,15 @@ fn main(){LV.store(2,std::sync::atomic::Ordering::Relaxed);
 
  // where the head presses on a finger lying between head and neck: smallest distance of that point from the nod axis (in the nodding plane), and the lever of the pressing force (its line's distance from the axis). Only where nodding on closes the space.
  let out=std::sync::Mutex::new(vec![]);
- std::thread::scope(|sc|{for t in 0..4{let(out,neck,hs,toh)=(&out,&neck,&hs,&toh);sc.spawn(move||{BK.set(S{b:0.,c:0.,w:0.,n:6.,e:57.});let rho=[4.,6.,8.,10.][t];let mut op=[(999.0f64,0.0f64);13];let mut best=vec![[(99.0f64,0.0f64,0.0f64);2];13];
-  for ti in 0..=13{let th=lo+(hi-lo)*ti as f64/13.;for fi in 0..=12{let ph=(15.*fi as f64).to_radians();let(cp,sp)=(ph.cos(),ph.sin());let mut z= -70.;
+ std::thread::scope(|sc|{for t in 0..4{let(out,neck,hs,toh)=(&out,&neck,&hs,&toh);sc.spawn(move||{BK.set(S{b:0.,c:0.,w:0.,n:6.,e:57.});let rho=[4.,6.,8.,10.][t];let mut op=[(999.0f64,0.0f64);13];let mut lv85=[99.0f64;13];let mut best=vec![[(99.0f64,0.0f64,0.0f64);2];13];
+  for ti in 0..=13{let th=lo+(hi-lo)*ti as f64/13.;for fi in 0..=12{let ph=AN[fi].to_radians();let(cp,sp)=(ph.cos(),ph.sin());let mut z= -70.;
    while z< -4.{let mut r=60.;for _ in 0..40{r-=neck([r*cp,r*sp,z])*0.9}let p=[r*cp,r*sp,z];let g=grad(&neck,p);let l=len(g);let q:P=std::array::from_fn(|i|p[i]+rho*g[i]/l);
     if hs(toh(q,th))<=rho{let f=|x:P|hs(toh(x,th));let h=grad(&f,q);let hl=len(h);let n:P=std::array::from_fn(|i|h[i]/hl);let c:P=std::array::from_fn(|i|q[i]-rho*n[i]);
       // velocity of the head's point for nodding down: axis y, x forward goes down
       let v=[c[2],0.,-c[0]];let cl=v[0]*n[0]+v[2]*n[2];// along n = towards the finger
-      let lev=cl.abs();let dist=c[0].hypot(c[2]);let ang=180.-((0..3).map(|i|n[i]*g[i]/l).sum::<f64>()).clamp(-1.,1.).acos().to_degrees();if ang<op[fi].0{op[fi]=(ang,th)}let b=&mut best[fi];if dist<b[0].0{b[0]=(dist,th,lev)}if lev<b[1].0{b[1]=(lev,th,dist)}break}z+=0.25}}}
-  let mut o=format!("finger {:>2}:",2.*rho);for fi in 0..=12{let b=best[fi];o+=&format!(" {}:{:.0}/{:.0}/{:.0}",15*fi,b[0].0,b[1].0,op[fi].0)}out.lock().unwrap().push((t,o))});}});
- let mut r=out.into_inner().unwrap();r.sort();println!("direction from front : distance / lever, mm / smallest opening angle");for x in r{println!("{}",x.1)}
+      let lev=cl.abs();let dist=c[0].hypot(c[2]);let ang=180.-((0..3).map(|i|n[i]*g[i]/l).sum::<f64>()).clamp(-1.,1.).acos().to_degrees();if ang<op[fi].0{op[fi]=(ang,th)}if ang<85.&&cl.abs()<lv85[fi]{lv85[fi]=cl.abs()}let b=&mut best[fi];if dist<b[0].0{b[0]=(dist,th,lev)}if lev<b[1].0{b[1]=(lev,th,dist)}break}z+=0.25}}}
+  let mut o=format!("finger {:>2}:",2.*rho);for fi in 0..=12{let b=best[fi];o+=&format!(" {}:{:.0}/{}",AN[fi],op[fi].0,if lv85[fi]>98.{"-".to_string()}else{format!("{:.1}",lv85[fi])})}out.lock().unwrap().push((t,o))});}});
+ let mut r=out.into_inner().unwrap();r.sort();println!("direction from front : smallest opening angle / shortest lever where it is under 85");for x in r{println!("{}",x.1)}
 }
+
+const AN:[f64;13]=[0.,10.,15.,20.,25.,30.,37.,45.,180.,165.,160.,155.,150.];

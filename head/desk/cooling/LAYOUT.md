@@ -1394,7 +1394,7 @@ Diagonally the lever is only about half of the 40 mm used so far, so the same mo
 
 **gryp's balance springs, new way (by hand, not drawn):** four small pull springs inside the shoulder, thin steel cables over the motor to a strip 2 thick and 12 wide, 25.2 to 27.2 over the nod axis, held by two arms at 34 to 37 to each side. For that the fan goes 1 higher: z 79 to 89, x -25.5 to 27.5 with its soft mount. The gap above it to the tray shrinks from 6 to 5, not in the air figures.
 
-### Softer chin: more room for fingers diagonally (2026-12-23, sketch, Cam has not picked it yet)
+### Softer chin: more room for fingers diagonally (2026-12-23, Cam: "beautiful, i love it")
 
 audit held the rod test back: a 76 degree wedge holds a rod once friction is over about 0.78, so today's shape would probably fail. Goal 90 at the diagonals, at least 85. Head: `corner.rs` (seventh argument 2), finger sum: `press.rs` (last argument 2, 0 is the shape before). Picture `skul-chin-low-angles.png`, not in the repo.
 
@@ -1413,3 +1413,20 @@ Front and back stay at 70, the lever there is 40, so the force limit protects. 1
 **gryp's joint fits in 3D on a 0.2 mm grid:** two bars and springs, nothing over the motor. Shoulder's edge on the neck itself: 2 under the nod axis, front and back (the earlier "12.5 over" was as seen from the nodding head). Coil 14 to 27 over the axis. Second board z 64 to 94.
 
 **Desk base, nogn's handover:** `electronics/nogn/PEDESTAL.md` (48 V, older), `DESK_NECK_LIMIT.md` (current), `NOD_SUPPLY.md`, commit `0e509aec`. No schematic, no parts list. Board 80 x 30 x 12, not proven. Nod 16 V. Not read yet.
+
+**Between 15 and 30 degrees, and errors in two directions (`press.rs`, last argument 2). Ten cases: centred, 1 mm up, forward, back, 0.9 to either side, 0.7 with 0.7 forward or back with up or down.** Smallest over all of them:
+
+| Aside from front or back | Opening angle | Shortest lever where it is under 85 |
+|---|---:|---:|
+| 0 | 68 | 39.8 |
+| 10 (front only) | 70 | 38.7 |
+| 15 | 73 | 36.8 |
+| 20 | 77 | 34.8 |
+| 25 | 79 | 35.0 |
+| 30 | 79 | 35.6 |
+| 37 (front only) | 82 | 33.2 |
+| **45 (front only)** | **84** | **31.0** |
+
+The last line is one finger (12 mm) in one case (0.7 back and 0.7 up), under audit's 33. Centred, everything from 30 on is 90 or more.
+
+**Desk nod: about 10 degrees a second, cut-off at 15 (audit).** 20 down take 2 s. The shoulder stays at 41.
