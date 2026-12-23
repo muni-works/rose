@@ -45,7 +45,7 @@
 | [badj](badj/fab/FAB_README.md) v0.1 | no known fault, gate not passed, display cable unchecked | badj | both done, Cam |
 | [kore](kore/v0/README.md) v0 | unrouted, three wrong footprints. Work on hold | kore | redrawn and routed, Cam |
 | Brake board ([#222](https://github.com/muni-works/rose/pull/222)) | retired (Cam, 2026-12-23), replaced by a [small channel on nerv](brake/CHANNEL.md) | **closed** | never, not to be built |
-| [Panel](panel/PLAN.md), panel supply ([#231](https://github.com/muni-works/rose/pull/231)) | on paper | kore | audit's signature, rose's places, layout, gate, Cam |
+| Back [panel](panel/PLAN.md) and its supply ([#231](https://github.com/muni-works/rose/pull/231)) | retired (Cam, 2026-12-23) | **closed** | never, not to be built |
 | [brain](brain/README.md), carrier, module | superseded by nogn, unrouted | **closed** | never, not to be built |
 | [limb-controller](limb-controller/DESIGN.md) | superseded by nerv | **closed** | never, not to be built |
 | hat-skunkworks: contact with Turing, RK1 pin check | on hold (Cam) | Cam | Cam |

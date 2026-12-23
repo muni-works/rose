@@ -10,7 +10,7 @@
 | | Pack side | Motor side |
 |---|---|---|
 | **Nets** | `VIN_RAW`, `VIN_F`: ahead of nerv's `Q1` | `VIN`, `VIN_S`, `VBUS48`, `BRK_BUS`, motor ports 1-4, 6 and 7: behind `Q1` |
-| **What hangs there** | `F1`, `F2`, head (port 5). *Agreed, not drawn:* the panel's 48 V (`F4`, `R339`) | `F3` (nerv's own supply), breaker, all motors with the neck, the small brake channel (not drawn yet). *Today still:* the panel's `F4` |
+| **What hangs there** | `F1`, `F2`, head (port 5) | `F3` (nerv's own supply), breaker, all motors with the neck, the small brake channel (not drawn yet). *Still drawn there:* `F4` for the back panel, which is retired (Cam, 2026-12-23) |
 | Full pack | 50.4 V | 50.4 V |
 | Fault in the pack, lasting | 58.1 V | 58.1 V |
 | Braking in the support, small channel working | the pack's voltage | **up to 56.8 V at a motor's connector,** by hand, without cable inductance. Limit 57.0 (audit) |

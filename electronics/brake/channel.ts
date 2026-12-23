@@ -1,21 +1,22 @@
 // Small brake channel on nerv (CHANNEL.md): thresholds, highest voltage, start test, timer, waking up. By hand, nothing simulated with real parts, nothing measured. Run: node channel.ts
 const f = (x: number, d = 2) => x.toFixed(d)
 // ---- thresholds: divider RT over RB, RF from the output, reference 5 V. Worst corners.
-const RT = 200e3, RB = +(process.argv[2] ?? 20780), RF = 4.53e6, RX = +(process.argv[3] ?? 14e3)
+const RT = 200e3, RB = +(process.argv[2] ?? 20700), RF = 10e6, RX = +(process.argv[3] ?? 14e3)
 const G = (rb: number, rt = RT) => 1 / rt + 1 / rb + 1 / RF
-const on = (ref: number, rt: number, rb: number) => ref * G(rb, rt) * rt, off = (ref: number, rt: number, rb: number, vo: number) => (ref * G(rb, rt) - vo / RF) * rt
+// H = the comparator's own hysteresis, 14 mV typical, no limits in the sheet: 8 to 20 assumed
+const on = (ref: number, rt: number, rb: number, H = .014) => (ref + H / 2) * G(rb, rt) * rt, off = (ref: number, rt: number, rb: number, vo: number, H = .014) => ((ref - H / 2) * G(rb, rt) - vo / RF) * rt
 const REF = .001 + .002, R = .001 + .0004 // reference 0.1 % + 50 ppm x 40 K; resistors 0.1 % + 10 ppm x 40 K
-const OS = .005 // comparator offset and drift, V (load box: 5 mV)
+const OS = .0065 // comparator offset, V, -40 to 125 C (TI, limit)
 const lo = [5 * (1 - REF) - OS, RT * (1 - R), RB * (1 + R)] as const, hi = [5 * (1 + REF) + OS, RT * (1 + R), RB * (1 - R)] as const
-console.log(`on ${f(on(...lo))} / ${f(on(5, RT, RB))} / ${f(on(...hi))} V, off ${f(off(...lo, 14.8))} / ${f(off(5, RT, RB, 12.3))} / ${f(off(...hi, 11))} V`)
+console.log(`on ${f(on(...lo, .008))} / ${f(on(5, RT, RB))} / ${f(on(...hi, .02))} V, off ${f(off(...lo, 14.8, .02))} / ${f(off(5, RT, RB, 12.3))} / ${f(off(...hi, 11, .008))} V`)
 // ---- start test: Q_B2 opens, RX and CX then lower the threshold slowly from 53.3 V down. The moment the switch comes on shows where the real threshold is.
-const tRamp = (bus: number, ref = 5, rb = RB, rx = RX, cx = 4.7e-9, rt = RT) => { const s = 1 / (1 / rt + 1 / RF); let u = 0; for (let t = 0; t < 6e-4; t += 1e-7) { const n = (bus / rt + u / rb) / (1 / rt + 1 / RF + 1 / rb); if (n > ref) return t * 1e6; u += ((n - u) / rb - u / rx) / cx * 1e-7 } return NaN }
+const tRamp = (bus: number, ref = 5, rb = RB, rx = RX, cx = 4.7e-9, rt = RT) => { let u = 0; for (let t = 0; t < 6e-4; t += 1e-7) { const n = (bus / rt + u / rb) / (1 / rt + 1 / RF + 1 / rb); if (n > ref + .007) return t * 1e6; u += ((n - u) / rb - u / rx) / cx * 1e-7 } return NaN }
 console.log(`start test: threshold ends at ${f(on(5, RT, RB + RX), 1)} V. Comes on after (us), for a healthy channel at its corners, and with the reference 5 % too high:`)
 for (const bus of [36, 40, 44, 47.5, 50, 51]) { const xs = [-1, 1].flatMap(a => [-1, 1].flatMap(b => [-1, 1].map(d => tRamp(bus, a > 0 ? hi[0] : lo[0], RB * (1 - a * R), RX * (1 + b * .015), 4.7e-9 * (1 + d * .055), RT * (1 + a * R))))); console.log(`  bus ${bus} V: ${f(Math.min(...xs), 0)} to ${f(Math.max(...xs), 0)}, bad one from ${f(Math.min(...[-1, 1].flatMap(b => [-1, 1].map(d => { const x = tRamp(bus, 5 * 1.05, RB, RX * (1 + b * .015), 4.7e-9 * (1 + d * .055)); return isNaN(x) ? 9999 : x }))), 0)}`) }
-console.log("room below the lowest switch-off with a pack: " + [["charged full", 50.4], ["hart's first cut-off, 4.25 V a cell", 51], ["hart's second, 4.30 V", 51.6]].map(([n, v]) => `${n} ${v} V: ${f(off(...lo, 14.8) - +v)} V`).join(", ") + ", port diode not counted")
+console.log("room below the lowest switch-off with a pack: " + [["charged full", 50.4], ["hart's first cut-off, 4.25 V a cell", 51], ["hart's second, 4.30 V", 51.6], ["nerv's arming limit", 52.4]].map(([n, v]) => `${n} ${v} V: ${f(off(...lo, 14.8, .02) - +v)} V`).join(", ") + ", port diode not counted")
 // ---- switching: bus = cans (Ce, Rc) beside ceramics Cc; filter tau on the divider; comparator + gate = dly; resistor with inductance L, freewheel 2 x 0.9 V
 type P = { P: number, Cc: number, Rc: number, L: number, dly: number, tau: number, V0?: number, R?: number }
-const run = ({ P, Cc, Rc, L, dly, tau, V0 = 48, R = 6.8 * 1.05 }: P) => { const h = 1e-8, ON = on(...hi), OF = off(...hi, 11); let a = V0, v = V0, s = V0, i = 0, sw = 0, w = 0, at = 0, top = 0, n = 0, late = 0, first = 0
+const run = ({ P, Cc, Rc, L, dly, tau, V0 = 48, R = 6.8 * 1.05 }: P) => { const h = 1e-8, ON = on(...hi, .02), OF = off(...hi, 11, .008); let a = V0, v = V0, s = V0, i = 0, sw = 0, w = 0, at = 0, top = 0, n = 0, late = 0, first = 0
   for (let t = 0; t < 2.5e-3; t += h) { s += (v - s) / tau * h; const q = s > ON ? 1 : s < OF ? 0 : w; if (q !== w) { w = q; at = t + dly } if (t >= at && sw !== w) { sw = w; n++ }
     if (!first && v > ON) first = t; if (first && !late && i > .9 * v / R) late = t - first
     i = Math.max(0, i + ((sw ? v : -1.8) - R * i) / L * h); const m = P / Math.max(v, 30), c = (v - a) / Rc
@@ -41,3 +42,8 @@ console.log(`the poorest set allowed: 6 uF real with one open, cans 6 ohm togeth
 console.log(`current in the resistor (90 %) then after ${f(run({ ...base, L: 2e-6, dly: 1.1e-6, Rc: 6, Cc: 6e-6 }).late * 1e6)} us at 2 uH, ${f(run({ ...base, L: 10e-6, dly: 1.1e-6, Rc: 6, Cc: 6e-6 }).late * 1e6)} at 10 uH`)
 console.log(`rest current: ${f(.15 + .15 + .35 + 48 / 221 + 2 * 48 / 1066 + 48 / 99.8, 1)} mA`)
 for (const L of [2e-6, 5e-6, 10e-6, 20e-6]) console.log(`resistor and wires ${L * 1e6} uH, cans 6 ohm, 1.1 us, with one ceramic open: ` + [6, 7, 8].map(c => `${c} uF ${worst({ Rc: 6, Cc: c * 1e-6, dly: 1.1e-6, L })}`).join(", "))
+// ---- fuse Bel 0680L (2410, 125 V DC, Rev. Nov 2019): 200 % at most 120 s, 300 % at most 3 s. In between a straight line on log paper (assumed). Resistor TT WH: its overload graph
+const tf = (x: number) => x >= 3 ? 3 : x > 2 ? 120 * (3 / 120) ** (Math.log(x / 2) / Math.log(1.5)) : NaN
+const wh100 = (x: number) => x <= 1 ? Infinity : (10 / x) ** Math.log10(250), wh50 = (x: number) => x <= 1 ? Infinity : x > 5 ? 5 * (5 / x) ** (Math.log(5) / Math.log(2)) : 25 / x
+console.log("switch stuck on, no timer. Battery -> amps, watts, fuse opens after at most, resistor may take that power for (by its graph), heat, warmer: resistor and rail together (185 J/K) / rail alone (84)")
+for (const A of [2, 2.5]) for (const V of [36, 40, 44, 50.4, 57, 58.1]) { const R = 6.8 * 1.05 + .15, I = (V - .75) / R, W = I * I * 6.8 * 1.05, t = tf(I / A); console.log(`  ${A} A fuse, ${V} V: ${f(I, 1)} A (${f(I / A * 100, 0)} %), ${f(W, 0)} W, fuse ${f(t, 1)} s, one WH100 ${f(wh100(W / 100), 0)} s, two WH50 ${f(wh50(W / 2 / 50), 0)} s, ${f(W * t / 1e3, 1)} kJ, +${f(W * t / 185, 0)} / ${f(W * t / 84, 0)} K`) }
