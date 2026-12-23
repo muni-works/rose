@@ -15,6 +15,10 @@
 | **Sensor 1, air at the neck** | **yes.** It notices a blower that turns but moves no air | two wires to nerv |
 | **Sensor 2, neck plate** | **yes,** hart's limits hang on it | two wires to nerv |
 
+**The first sessions have no head on the robot, so no speaker** (coordinator, 2026-12-23). *Proposed for those, audit decides:*
+- **Warning before the motors come on:** the person at the stop box says it out loud and waits for an answer from everyone in the room, then starts. The tones stay needed: with a head they come from its speaker.
+- **Press test:** nerv's own LED shows whether it saw both contacts open. A second person at the robot reads it out, motors off, stop pressed. A meter at the plug would only show that the contacts open, not that nerv notices.
+
 - **Sensors:** Vishay NTCLE413E2103F102L, 10k, with 1 m of lead. 10k 0.1 % to the same voltage the measuring chip compares with, 100 nF at the input. Open or shorted counts as too hot. One JST GH plug with 4 pins would do for both. nerv recalculates the error, it was 0.9 and 1.3 °C here.
 - **Falls away on nerv:** `J5`, `U56`, `U57`, the power button's circuit if nothing else uses it, "panel lost" and its limits.
 - **The rule that replaces the warning** (nerv's words, with audit): if the robot sits down or goes quiet by itself, press stop and don't go near until the cause is found.
