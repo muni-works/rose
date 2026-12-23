@@ -359,3 +359,22 @@ Audit's check by hand: the filter climbs about 0.22 V/us at the threshold in thi
 **Only an entry, no procedure, not approved.** Needs a written procedure first, then audit's and Cam's yes. One capacitor of the real type is vented on purpose, in a copy of the corner with sheet, shield, plug, cables and a dummy board.
 
 Pass (hart): nothing wet on board, plug or cables, and at least 1 Mohm between the board's edge pads at 100 V.
+
+## Brake board: inductance of the measuring resistors RS3 and RS5 with their tracks
+
+**Draft, not approved, not read by audit yet. Not tried, by hand from the circuit.** Needs the finished board with its resistors and wires in place, a service mode in U20's firmware, and audit's, the coordinator's and Cam's yes. Every board, both channels, before the first run. No motor, no pack.
+
+**Limit: 3 nH at most, measuring error included.** Tracks and what the air coil couples into them count too, that's why the real coil has to carry the current. More: the board isn't used, back to audit.
+
+**The idea:** the same current rises through the air coil and the measuring resistor. So the voltages at the first moment are in the ratio of the inductances. 220 nH in the coil (2 %) and 3 nH in the resistor make 1.36 %.
+
+1. Bus 20 V from the small supply, limit 0.5 A. The capacitors then hold 0.4 J. Probes go on and off only with the bus under 5 V.
+2. Probe 1 across the coil L3 (L5), differential. Probe 2 across R320's (R520's) input and the ground pad of the shunt, with the shortest ground spring there is, at least 200 MHz.
+3. **First the zero check:** probe 2's tip on its own ground point, same pulse. What it still shows is pickup of the probe. More than 0.5 nH worth (about 45 mV at 20 V across the coil): better probe, don't subtract it.
+4. Service mode: X on, 10 us later Y on for 20 us, once. About 8.5 A flow, under 0.01 J in the resistor.
+5. Read both at the same moment, while the current rises (the first 0.1 us or so). Take off 2 mohm times the current at that moment, at most 17 mV.
+6. **Inductance = 220 nH x probe 2 / probe 1.** With 20 V across the coil 3 nH are about 270 mV. Five pulses, the highest counts, plus 2 % for the coil and the probes' error.
+
+**Cross-check:** the filter's peak (comparator's side of R320) in the same pulse. It has to fit multisim's model run at 20 V, which doesn't exist yet.
+
+**Stop at once:** supply stays at its limit longer than 2 s, more than 15 A, anything smells or gets hot.
