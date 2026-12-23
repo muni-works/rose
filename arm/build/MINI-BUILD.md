@@ -42,7 +42,7 @@ Parts 7 and 8 are 5052-H32 sheet, the others 6061-T6. Masses are from the model 
 | 7 | Output spacer Ø29, for J2 (2) and J3 (1) | 1.6 mm (.063") | 0 | 3 | 2 g |
 | 8 | J4 output spacer Ø34 | 1.6 mm (.063") | 0 | 1 | 4 g |
 
-430 g of this moves past J2. the shells are four prints per arm. All files are in `arm/fab-mini/`, list and prices in [MINI-PARTS.md](MINI-PARTS.md).
+430 g of this moves past J2. The four shell prints per arm are not the chosen look (2026-12-23): the smooth closed shells in `arm/lymb_mini.loon` are the target. All files are in `arm/fab-mini/`, list and prices in [MINI-PARTS.md](MINI-PARTS.md).
 
 ## 2. Motors
 | joint | motor | mass |

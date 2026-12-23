@@ -256,6 +256,7 @@
 
 ; ==================================================================
 ; 10. SHELLS: PA12, 2 mm wall, four prints per arm. J2's and J4's cans stay bare
+; NOT THE CHOSEN LOOK (2026-12-23): the smooth closed shells in lymb_mini.loon are the target. Kept for reference.
 ; ==================================================================
 ; Upper sleeve and elbow sleeve are closed rings: slide them on from the tool end before the forearm's cover goes on.
 ; Forearm: two halves. The +y one is screwed to part 5, the -y one hooks under it at the elbow and has one screw at J7.

@@ -8,7 +8,7 @@ Prices: **list** = seen on a shop's page earlier in 2026, may have changed. **gu
 |---|---:|---:|---:|---|
 | RS02 (J1, 2 × J2, J3) | 8 | $175 | $1,400 | list, OpenELAB. $190 at Amazon |
 | RS00 (J4) | 2 | $152 | $0 | two are here |
-| EL05 (J7) | 2 | $82 | $82 | one is here. List price is for the "EduLite 05": check it's the same motor |
+| EL05 (J7) | 2 | $82 | $82 | one is here. "EduLite 05" is the same motor: RobStride's EL05 manual has that name on its cover |
 | screws and pins, below | 1 lot | | $40 | guess |
 | wire, plugs (XT30 2+2) | 1 lot | | $80 | guess |
 
@@ -25,6 +25,8 @@ Prices: **list** = seen on a shop's page earlier in 2026, may have changed. **gu
 | `8-spacer-j4` | 5052, 1.6 mm | 1 | 1 | 4 g | $10 |
 
 ## Print (PA12, 2 mm wall)
+
+**Not the chosen look, do not print (2026-12-23).** The smooth closed shells in `arm/lymb_mini.loon` are the target. These four stay only for reference.
 | file | right | left | each |
 |---|---:|---:|---:|
 | `shell-1-upper` | 1 | 1 | 35 g |
