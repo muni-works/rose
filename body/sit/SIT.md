@@ -576,7 +576,7 @@ Asked by nerv and audit, 22 December. Simulated with the narrow body and the fin
 
 Pushes above about 0.4 m/s mostly topple it, in a held step some from 0.16.
 
-**Starting limits, just outside that (proposal, audit hasn't confirmed them):** a leg joint 6 degrees off its target for 50 ms, OR the trunk 8.5 degrees off its planned lean or 7 sideways, OR a tilt rate over 70 forward, 47 back, 36 sideways.
+**Starting limits, just outside that. Audit accepted them on 23 December, provisionally and only in the support;** they are set again once joint friction and sensor noise are measured. Any one of them switches all motors off: a leg joint 6 degrees off its target for 50 ms, OR the trunk 8.5 degrees off its planned lean or 7 sideways, OR a tilt rate over 70 forward, 47 back, 36 sideways.
 
 **One leg joint fails** (counted with nearly the same limits, set separately for each of the three cases; held steps that fell by themselves left out):
 
@@ -609,10 +609,34 @@ Pushes above about 0.4 m/s mostly topple it, in a held step some from 0.16.
 
 - **A jammed joint moves at most 0.06 degrees. Rule: under 0.5 degrees means no start.** With one jammed joint its neighbours move less too, down to 0.3, so it doesn't say which joint it is.
 - **2 degrees is the smallest useful size** (4 at the knee). At 1 the twist drowns in friction.
-- **The robot stayed up in all 12 healthy runs and all 24 with a jammed joint** at 2 degrees, at most 5 degrees off its planned lean.
-- **It doesn't find a limp joint:** the other leg moves it along, by 0.1 to 6.6 degrees where the robot stayed up. In 3 of 24 runs with a limp joint the robot toppled. **So the strap is tight during the check,** and a limp joint has to be found by the motor's own torque (nerv).
+- **The robot stayed up in all 12 healthy runs and all 24 with a jammed joint** at 2 degrees, at most 5 degrees off its planned lean. These runs had no strap.
+- **It doesn't find a limp joint:** the other leg moves it along, by 0.1 to 6.6 degrees where the robot stayed up. In 3 of 24 runs with a limp joint the robot toppled. **So the strap is tight during the check,** and a limp joint has to be found by the motor's own torque (nerv), see below.
 
-**Does the support still catch it when it's already falling as the motors go off?** Same faults, the starting limits above, motors off 20 ms later, joint friction 0.3 N.m before and none after. Hinged bow, 50 mm of slack measured in the pose at the moment of the fault. Half the runs switch off by tilt only. Only runs where a limit was passed:
+**With the strap tight** (23 December, asked by audit). Pull set to 50, 100 or 150 N before the check; it then changes between about 10 and 210 N as the robot moves. Least movement over friction 0.3 and 2 N.m, 24 healthy runs per row (the 100 N rows use other random starts):
+
+| Asked | Strap | Knee | Hip | Ankle | Hip sideways | Ankle sideways | Twist | Jammed joint at most |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 degrees (knee 4) | 50 N | 3.0 | 0.9 | 1.3 | 1.8 | 1.2 | 1.0 | 0.04 |
+| 2 degrees (knee 4) | 100 N | 2.9 | 0.9 | 0.8 | 1.8 | 1.1 | 0.9 | 0.02 |
+| 2 degrees (knee 4) | 150 N | 3.0 | 0.9 | 0.7 | 1.7 | 1.1 | 1.0 | 0.02 |
+| 3 degrees (knee 6) | 100 N | 4.8 | 1.5 | 1.5 | 2.8 | 1.9 | 1.9 | 0.03 |
+
+- **A tight strap doesn't make a jammed joint look healthy.** Nothing fell in any of these healthy or jammed runs.
+- **3 degrees instead of 2 (6 at the knee) is the better size:** the twist then has three times the 0.5 limit instead of not quite two. **Proposal to audit: 3 degrees, limit stays 0.5.**
+
+**A limp joint, by torque** (asked by nerv). Two kinds: (1) the motor doesn't push, (2) something is broken between motor and leg, so the motor follows its target and feels only its own friction.
+- **Kind 1: compare the torque the motor reports with the torque it should make,** stiffness times error. While both legs move together a limp joint was 0.4 to 7.7 degrees off its target, so 2 N.m or more should be there and nothing is.
+- **Kind 2 can't be told in that check.** Standing upright, the healthy torques are small and change sign: the largest of the three readings was as low as 0.2 to 1.9 N.m at 0.3 of friction, and 1.0 to 3.4 at 2. A loose motor shows up to its own friction.
+- **A second movement helps at the hips: the legs push against each other,** left 3 degrees forward, right 3 back. The floor holds the feet, so the torque rises and the joint hardly moves. A loose motor can change by twice its friction at most:
+
+| Torque added at 3 degrees, 24 runs each | Knee | **Hip** | Ankle | Hip sideways | Ankle sideways | Twist |
+|---|---:|---:|---:|---:|---:|---:|
+| friction 2, a loose motor up to 4 | 2.5 to 8.5 | **7.9 to 14.9** | 4.6 to 13.3 | 0.6 to 4.0 | -0.1 to 11.2 | 1.4 to 8.0 |
+| friction 0.3, a loose motor up to 0.6 | -0.4 to 7.2 | **6.7 to 14.5** | 1.6 to 11.0 | 0.0 to 1.8 | -1.7 to 9.9 | -0.3 to 5.2 |
+
+- **So for kind 2 only the hip (forward and back) is clear. The ankle is close, everything else stays "not checked".** Nothing here counts until reported torque has been checked on one real motor.
+
+**Does the support still catch it when it's already falling as the motors go off?** Same faults, the starting limits above, motors off 20 ms later, joint friction 0.3 N.m before and none after. Hinged bow, slack measured in the pose at the moment of the fault, 50 mm in this table. Half the runs switch off by tilt only. Only runs where a limit was passed:
 
 | | Drops | Latest switch-off | Lowest knee | Under 60 mm | Highest pull | Head at least |
 |---|---:|---:|---:|---:|---:|---:|
@@ -621,10 +645,21 @@ Pushes above about 0.4 m/s mostly topple it, in a held step some from 0.16.
 | **Sitting down, knee limp or hip, knee or ankle jammed** | 62 | 3.3 s | **28 mm** | **11** | 933 N | 717 |
 
 - **Standing and in a held step: still caught, with room.** Nothing touched the floor.
-- **Sitting down: nothing touched either, but the 60 mm aren't kept.** So a slow sit stays a squat test with its own written procedure and a dummy head, as in [`../SUPPORT.md`](../SUPPORT.md).
+- **Sitting down: nothing touched either, but the 60 mm aren't kept at 50 mm of slack.** Less slack helps:
+
+| Sitting down, same faults | Drops | Lowest knee | Under 60 mm | Highest pull |
+|---|---:|---:|---:|---:|
+| 50 mm | 62 | 28 mm | 11 | 933 N |
+| 20 mm | 154 | 47 mm | 4 | 634 N |
+| **10 mm** | 155 | **62 mm** | **0** | 477 N |
+| **tight** | 159 | **75 mm** | **0** | 447 N |
+
+  With only the first 62 cases 20 mm looked good enough (56 of them passed a limit, lowest 66 mm). Two more sets of random starts showed that it isn't. The 10 mm keep only 2 mm of room.
+- A stop by the button out of a healthy, moving squat, no joint friction: at 0 and 10 mm the lowest knee was 150 mm in 144 falls.
+- **A slow sit still stays a squat test with its own written procedure and a dummy head, as in [`../SUPPORT.md`](../SUPPORT.md).
 - Three of the twelve held steps had fallen by themselves before the fault and are left out: standing still with one foot in front isn't stable for long without steps.
 
-The scripts aren't in the repo yet.
+Scripts: `fault.ts` for this section, `strapfall.ts` for the falls in `../SUPPORT.md`. How to run them is at the top of each.
 
 ## Stopping halfway, at a powered crouch
 This was tried first. Every joint follows a stored table to a crouch over 2 s, knees at 110 degrees, using joint angles only. Stiffness 300 N.m/rad at hips and knees and 200 at each ankle motor; damping 5.

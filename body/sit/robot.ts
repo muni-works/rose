@@ -293,6 +293,15 @@ export function run(robot, start) {
   const pelvisHeight = () => d.xpos[pelvisPos + 2] - (d.xpos[leftFoot + 2] + d.xpos[rightFoot + 2]) / 2
 
   const standing = standUp(m, d, start, qAdr, geom, leftFoot, pelvisPos, NAMES.includes('lj4'))
+  // start.split = degrees: left leg that far forward, right leg back, both feet flat (a held step)
+  const split = (start.split ?? 0) * DEG
+  const splitBy = NAMES.map((n) => ({ lpitch: -split, lapitch: split, rpitch: split, rapitch: -split })[n] ?? 0)
+  if (split) {
+    NAMES.forEach((_, i) => (q[qi[i]] += splitBy[i]))
+    mj.mj_forward(m, d)
+    q[2] += 0.0385 - Math.min(d.xpos[leftFoot + 2], d.xpos[rightFoot + 2])
+    mj.mj_forward(m, d)
+  }
   const q0 = qi.map((i) => q[i])
   const stiffness = NAMES.map((n) => (isAnkle(n) ? 268 : n === 'waist' ? 90 : isArm(n) ? 60 : 300) * start.kp)
   const damping = NAMES.map((n) => (isAnkle(n) ? 6.7 : n === 'waist' ? 5 : isArm(n) ? 3 : 5))
@@ -355,6 +364,7 @@ export function run(robot, start) {
     for (let i = 0; i < COUNT; i++) d.ctrl[ai[i]] = command[i]
   }
   sendCommand()
+  let wantedLean = null // rad, planned lean on the way down
   let lastTick = -1
   let powered = true // of the squat
   let rising = false
@@ -377,6 +387,7 @@ export function run(robot, start) {
     const [fadeFrom, fadeTime] = start.straighten ?? [start.delay + BALANCE_FADES_FROM * slower, 0.4 * slower]
     const keep = 1 - smooth((t - fadeFrom) / fadeTime)
     const wanted = -(stored(t, 1) + stored(t, 2) + stored(t, 3)) * DEG + (lean0 - storedLean0) * keep
+    wantedLean = wanted
     const error = leanNow() + start.imu * DEG - wanted
     const rate = d.qvel[4] + start.rb * DEG
     const balance = (start.gain?.angle ?? SQUAT_GAIN.angle) * error + (start.gain?.rate ?? SQUAT_GAIN.rate) * rate
@@ -392,7 +403,8 @@ export function run(robot, start) {
         waist: () => q0[i] * Math.max(0, 1 - t / 0.5),
         straight: () => q0[i] * Math.max(0, 1 - t / 0.5),
       }[KIND[i]]
-      return stiffness[i] * target()
+      // start.move = (joint name, t) => degrees added to that joint's target on the way down
+      return stiffness[i] * (target() + splitBy[i] + (start.move?.(NAMES[i], t) ?? 0) * DEG)
     })
   }
 
@@ -624,6 +636,15 @@ export function run(robot, start) {
     if (start.push && pushStep(t)) break
     blockStep(t)
     if (start.rests) restsStep()
+    // start.each(state) runs before every step, for faults and straps from outside (fault.ts). It may return 'off' (motors off) or 'end'
+    if (start.each) {
+      const wish = start.each({ t, step, m, d, q, powered, names: NAMES, qi, vi, ai, command, stiffness, torso, geom, wantedLean, lean: leanNow(), side: sideNow() })
+      if (wish === 'end') break
+      if (wish === 'off' && powered) {
+        powered = false
+        powerOff()
+      }
+    }
     mj.mj_step(m, d)
 
     if (t >= tEnd - 5 && step % 25 === 0) {
@@ -635,7 +656,7 @@ export function run(robot, start) {
       start.frames.t.shift()
       start.frames.o.push(picture(d, body, t))
     }
-    if (!powered && !rising && step % 25 === 0 && SIDEWAYS.some((name) => Math.abs(q[qAdr(name)]) > 25 * DEG)) break
+    if (!start.each && !powered && !rising && step % 25 === 0 && SIDEWAYS.some((name) => Math.abs(q[qAdr(name)]) > 25 * DEG)) break
     if (step % 5 === 0) {
       for (const [a, b] of contacts(d)) {
         const part = partOf[ground.includes(a) ? b : a]

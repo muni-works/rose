@@ -3,12 +3,12 @@
 **DO NOT MAKE, DO NOT BUY YET.** This page says what the support has to do. Nothing is designed, ordered or tested. All forces are simulated for a 26 kg robot with a rigid frame, or worked out by hand.
 
 **In short**
-- A frame with a clear 0.8 m around the robot, one fixed point above it, and a **stretchy strap: at most 50 mm of slack for standing and walking, none for a held squat.** It was 50 to 100 before; with the taller, narrow body a knee touches at 100.
+- A frame with a clear 0.8 m around the robot, one fixed point above it, and a **stretchy strap: at most 50 mm of slack for standing, 10 mm while a slow squat moves, none for a held squat.** It was 50 to 100 before; with the taller, narrow body a knee touches at 100.
 - Every single part in the line carries **1,650 N on its own** as its rated load, at the angle it is really pulled.
 - Slow squats: a **winch with its own brake**, cranked from outside the 1.5 m circle while the robot stands still, **hands empty.** **Nobody ever holds the robot's weight or lets strap out by hand.**
 - A second, fixed strap catches the robot if the winch slips.
 
-## Slack: one rule for standing and walking, another for a held squat
+## Slack: one rule for standing, others for squats
 **Decided by rose, 2026-12-22. Slack is always measured in the pose the robot is held in.** Simulated only, nothing tested.
 
 | | Slack | Why |
@@ -18,7 +18,8 @@
 | **Deeper than 80 degrees** | **never held** | past 90 degrees a knee can come under 60 mm even on a tight strap |
 
 - **Pass mark on paper (audit): in every fall the lowest knee stays 60 mm or more above the floor.**
-- **The exception:** squat tests with their own written procedure and a dummy head may have more slack while the robot is moving. Never for walking or for holding a pose.
+- **While the robot is moving in a slow sit or squat: at most 10 mm** (23 December, was 50). If a leg motor fails on the way down, 20 mm left a knee at 47 mm; 10 mm kept 62, a tight strap 75 ([`sit/SIT.md`](sit/SIT.md)). Still only as a squat test: own written procedure, dummy head without battery, padded floor.
+- **The one exception is the squat at full speed (test 8),** with its own written procedure.
 - The second strap is 0.3 m longer and doesn't count as slack.
 
 **Simulated:** narrow body, 26.8 kg, motors off, line stretching 33 mm under 100 kg, lifting points 0.87 m above the floor, anchor 1.0 m above them. **No friction in the joints at all,** which is the worst case here. Floor friction 0.3 to 2, start pose varied slightly each time.
@@ -200,17 +201,17 @@ Highest simulated pull with the allowed strap 1,279 N, times 1.29 for what the s
 | Automatic climbing belay | **No for now.** Some makers allow 10 to 12 kg and up, but it lowers the robot instead of holding it, and it pulls upward all the time. Only with the maker's written agreement |
 | Someone holding a rope | **Never** |
 
-**A slow squat goes in steps.** The lifting points sink only 0.23 m in the whole squat, so six steps of about 40 mm are enough:
-1. The robot stands still, **both hands empty** (with something in a hand the circle is 2.5 m from the shoulder). Crank out 40 mm, from outside the 1.5 m circle.
-2. The robot lowers itself by 40 mm and stops.
+**A slow squat goes in steps.** The lifting points sink 0.23 m in the whole squat. **Steps of 10 mm, so about 23** (it was six of 40 mm):
+1. The robot stands still, **both hands empty** (with something in a hand the circle is 2.5 m from the shoulder). The strap is tight. Crank out 10 mm, from outside the 1.5 m circle.
+2. The robot lowers itself until the strap is tight again, 10 mm, and stops.
 3. Look at the load cell, then repeat.
 
-While it moves the slack is at most 50 mm, and nobody has to keep pace with the robot. **When it stops and holds, the strap is tightened first.** Never held with the knees past 80 degrees. This is a squat test: own written procedure, dummy head, padded floor.
+While it moves the slack is at most 10 mm, and nobody has to keep pace with the robot. **Never held with the knees past 80 degrees, so these steps end there.** The way further down isn't solved: a step needs a stop, and a stop there isn't allowed. This is a squat test: own written procedure, dummy head, padded floor.
 
 **If something fails**
 - **The winch jams:** the strap goes tight early and carries the robot. The robot must notice the missing weight or be stopped by the button. Nothing falls.
 - **The winch slips or its line breaks:** the second strap catches the robot. It's fixed to its own point on the frame and set 0.3 m longer than the standing height needs, so the robot can sit fully but not fall over. Knees and hands can then touch: padded floor.
-- **Power fails in mid-squat:** with 50 mm of slack nothing touched in 72 simulated falls out of a moving squat, lowest knee 68 mm, but only with friction in the joints. **Without friction a knee can touch.** So padded floor and dummy head.
+- **Power fails in mid-squat:** with at most 10 mm of slack the lowest knee was 150 mm in 144 simulated falls out of a healthy moving squat, no joint friction, and 62 mm after a leg motor had failed. Still padded floor and dummy head.
 
 ## Does the strap help too much?
 A squat only counts if the robot did it alone. **Load cell in the line, recorded with the motor data.**
@@ -225,7 +226,7 @@ Each step only after the one before has passed.
 4. **Robot hanging, motors off.** Lift it 50 mm, turn it, let it swing gently. Nothing hits the frame, no wire goes tight, no joint is forced past its stop. **Not simulated:** what the limp legs do to their end stops.
 5. **Standing, 20 mm of slack.** Motors on, then off by the button. This is the first drop of step 10 as well, if everything there is recorded.
 6. **Slow squats in steps, with most of the weight on the strap.** This needs a soft spring in the line, about 2 kN/m: 180 N then stretches it 90 mm, so the load doesn't jump at every millimetre. The fixed second strap stays beside it.
-7. The same with half the weight, then a quarter, then a loose strap.
+7. The same with half the weight, then a quarter, then with 10 mm of slack per step.
 8. **Powered squat at full speed,** loose strap, 0.3 m of slack, padded floor, dummy head, own written procedure.
 9. **Squat with the power cut at the end,** as the last step. Only after 6 to 8 have passed, several times each. Dummy head, own written procedure.
 10. **Drop test before the first walk,** above.
