@@ -1719,5 +1719,5 @@ hart's board between the cameras and its small sensor board are out of the head.
   3. The first runs in rule 7 above.
   4. The four saved limits after power off and on, and a run that shows the motor really keeps speed and torque.
 - **First print, check:** the groove at the seam, 1.6 of wall under it at its thinnest.
-- **Spare contacts:** 150 and 330 degrees at 21.5 can be extra ground on the neck. On an arm the same places are the tool motor's two wires, so nerv keeps them off until it knows which tool is on.
+- **Spare contacts:** 150 degrees at 21.5 can be extra ground on the neck. 330 at 21.5 stays empty, it would catch on the latch pin's hole. On an arm the same places are the tool motor's two wires, so nerv keeps them off until it knows which tool is on.
 - **End stops for turn and nod: no rubber, no urethane.** Hard stops in the parts themselves, still to be drawn. 48 V from the robot is too much for a dev kit.
