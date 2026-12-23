@@ -17,9 +17,9 @@ State 23 December 2026. Nothing is ordered. Nothing is weighed yet. The neck isn
 | Cables, plugs, screws | | about $40, guess | about 80 g, guess |
 | Neck metal and the head's half of the chuk | | about $250, guess | about 300 g, guess |
 
-**Head: about 0.55 kg, somewhere from 0.45 to 0.7.** About $470.
+**Head: about 0.55 kg, somewhere from 0.45 to 0.7.** About $500.
 **Neck with both motors: about 0.7 kg, somewhere from 0.6 to 0.8.** About $390 with motors at the factory price, $500 to $670 at shop prices.
-**Together: about 1.25 kg, and $860 to $1,140.**
+**Together: about 1.25 kg, and $890 to $1,170.**
 
 For anything about safety, falls and tipping keep counting **1.5 kg** until the real parts are weighed.
 
