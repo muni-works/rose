@@ -49,7 +49,7 @@ The radial layout gives every feature its own ring, so nothing shares space with
 | r (mm) | feature |
 |---|---|
 | 0–9 | EL05 pilot recess (mini only) |
-| 10.5–17 | output bolts + counterbores; EL05 Ø4 pins at r 12 between the bolts (pin PCD isn't on the drawing: measure) |
+| 10.5–17 | output bolts + counterbores; EL05 Ø4 pins between the bolts: on Ø17.7 ±0.03 (r 8.85), 3 mm proud, by RobStride's sheet and 3D file. The generators still draw them at r 12, which is wrong: the arm half is the one in `head/neck/chuk/` on `claude/skul-cooling` |
 | 18–24 | 9-pos contact strip, tangential, centred on 180°; datum pins at r 21, 60° (round) and 300° (diamond) |
 | 24–26 | adapter wall; the harness enters radially at 180° through a 9 mm notch |
 | 26–32 | bayonet: ring (Ø64) rides on the adapter OD; tool lugs r 26–28.8 sit above ring lugs r 26.4–29.2 |
@@ -360,7 +360,7 @@ Blockers:
 2. The contact-strip PCB (eFuse + pogo landing) isn't designed: there's design intent only.
 3. Four turned parts need a lathe or a shop: adapter, ring, tool plate, hub/spacer. The 4040 can't turn.
    A v0 could be a printed ring on a routed adapter.
-4. Measure the EL05 Ø4 pin PCD and the RS00 tapped depth. Bench the EduLite in hand: label, and stall heating in gryp
+4. Measure the RS00 tapped depth (5 on the sheet, 6 in the 3D file) and check the EL05 pin circle, Ø17.7. Bench the EduLite in hand: label, and stall heating in gryp
    (the sheet's thermal rows assume a 150×150 plate).
 5. The bayonet (v2) is modelled and its wave spring sized. It's unverified: the spring is a handbook estimate, likely made to order, and the clamp and torque are hand estimates.
 
