@@ -476,17 +476,18 @@ Agreed with the coordinator. None of it is written yet.
   - **rose's limits:** small parts on the back up to 1.5 mm high. Plugs there with their cable bend up to 15 mm from the board's back, J1's pins up to 5 mm behind the box and at least 9 mm from the outer edge. Along the outer edge, 8 mm wide: no pins, insulating sheet over the parts, a steel post runs behind it. In front of the board 4.4 mm belong to the box. J1 may be up to 6.4 mm high. J2 only if it sat 20 mm from the outer edge, which its 14.5 mm width doesn't allow. It doesn't need it, see below.
   - **To plan in the layout:** a tie point for the four small cables, so that none can reach the shoulder motor or the post's edge.
   - **Cables:** nerv's goes about 12 mm straight up, then inward. Nothing may hang into the battery's opening.
-  - **5 V and both blower cables run beside the capacitors** (with rose, 2026-12-23; box check, nominal sizes, 4 mm bundles, bends not included; rose's new capacitor places aren't on a branch yet). The old way, 5 V outward under the panel, is dead: 1.3 mm to the skin. Forward x, left y, up z:
+  - **WAITING FOR BRAKE: 5 V and both blower cables run beside the capacitors** (with rose, 2026-12-23; box check, nominal sizes, 4 mm bundles, bends not included). If brake needs the 7 mm gap in front of the capacitors or moves them, this line moves too. The old way, 5 V outward under the panel, is dead: 1.3 mm to the skin. Forward x, left y, up z:
 
     | Part | x | y | z | Closest, mm |
     |---|---|---|---|---|
     | Blowers, down behind the panel | -57.5 to -53.5 | 46 to 50 | 226 to 251 | back left post 4.0 |
     | 5 V, inward under the panel | -64 to -42 | 45.5 to 49.5 | 224 to 228 | back left post about 4 |
     | All three, beside the capacitors | -42 to 49 | 45.5 to 49.5 | 224 to 228 | capacitors 2.2, shield 4.0 |
-    | Blowers, down inside the front left post | 46 to 50 | 46 to 50 | 204 to 228 | nerv's left plugs 3.6, post 4.0, pack 10 |
-    | 5 V, up to tray 2 | 44 to 48 | 44 to 48 | 224 to 262 | shield 5.6, nerv's left plugs 5.6 |
+    | Blowers, down **on** the front left post's inside, in a sleeve | 46 to 50 | 46 to 50 | 204 to 228 | post 0 (it's 10 mm thick below z 232), nerv's left plugs 3.6, pack 10.1 |
+    | 5 V, up to tray 2 | 44 to 48 | 44 to 48 | 224 to 262 | post 2 below z 232, shield 5.6, nerv's left plugs 5.6 |
 
-    Limits: 10 mm to the pack's case (hart), 3 mm to its shield, never tied to a capacitor. Tied to the capacitors' metal clamp, which isn't drawn yet; rose gives it two tie points. brake still has to agree to the 2.2 mm
+    Limits: 10 mm to the pack's case (hart), 3 mm to its shield, never tied to a capacitor. **Tied** to the capacitors' metal clamp (not drawn yet, two points, one near x 30), to the front left post at about z 210 and 226, and for the 5 V once more above z 232. The 10 mm to the pack are a guess until hart's gas test, but nothing goes below them. The ties make them hold.
+  - **Blower wires** ([sheet](https://www.sameskydevices.com/product/resource/cbm-50bf.pdf), page 5): they leave the edge farthest from the air outlet, about in its middle, and are loose, 285 to 315 mm. The way to the panel, by hand along the boxes: upper blower 210 to 275 mm, lower blower 275 to 335, depending on which edge the wires leave. **So the upper one reaches, the lower one needs a longer cable** (one joint, tied down on both sides). Which way the blowers face, and so where the wires leave, is open: rose has them as a box only
   - **Wall:** about 4 mm from the box to the wall's inside, wall 3 mm (assumed). Button and window have to bridge that.
   - Sounder, button and light are assumed sizes until the types are chosen
 - [ ] Outline, thickness and holes. Provisional: 60 x 30 mm, 8 mm in all, four M2.5 holes at 54 x 24. If Cam picks chest A, rose plans it 33 mm deeper, which leaves about 4.4 mm spare behind the board (box sums, ±2 mm). The 8 mm stay. With the stop cable's board beside it, it moves 21 mm sideways, to y -53 to 7 and z 192 to 222. There it has 8 mm and 2 mm in reserve. Only 2 mm remain to the cable board's opening, so no plugs or wires on that side
