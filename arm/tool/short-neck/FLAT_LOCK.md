@@ -135,6 +135,9 @@ Drawing `nod_joint.loon`, check `nod_joint.mjs`, springs `nod_springs.mjs`, pict
   - **Made for 0.916 kg of nodding head,** balance point 44 mm above the axis and 8 behind. Left over at most 0.05 Nm (audit): 0.005 nominal, 0.025 with springs 10 % too weak, 0.042 if the balance point is also 2 mm further back.
   - With exact springs it holds from 0.8 to 1.05 kg, from about 1.1 kg on it needs others. **Every head gets weighed and balanced and its springs matched** (rule, audit).
   - **What counts is the torque left over, not the weight:** on the finished head with the clutch disconnected, at 19 back, level, 10 and 20 down, at most 0.05 Nm each. Measured both ways and averaged, so friction drops out, and with the head's cable fitted as in use, because it pulls too. The cable isn't in the sum above.
+  - **With any one spring unhooked at most 0.04 Nm may be left after the motor's drag,** at every angle, warm, measured on every finished head too (audit, nogn still checks the 0.04). By hand the drawn springs leave about 0.12 on skul's expected head. The motor drags about 0.13.
+  - **Springs are picked from a small kit after weighing,** no adjusters. skul expects 907 g, 8.7 behind and 45.6 above, but by estimate it can be 666 to 1,236 g. The drawn springs leave 0.014 Nm on the expected one, up to 0.084 on the others. With other wire (0.36 to 0.43 in front, 0.32 to 0.38 behind) and turns, same size outside, all five of skul's cases come to 0.013 or less. A very heavy head would still have 0.15 Nm with a spring unhooked, and that's too much if the motor drags little.
+  - **A broken spring stays put:** a short pin from each end reaches about 8 mm into it, so the pieces stay on their pins. A rod all the way through doesn't work, the spring goes from about 20 to over 40 mm. Not drawn.
   - Anything that changes the head's weight or balance (cover, camera, cable, board) means measuring again. Spring type and the four values get written down with the head's number.
   - **Least stretch** at the stops 1.45 mm, tolerances take 0.9 (rate 10 %, length 0.5, pin and bar 0.2 each). At least 0.3 has to stay (audit).
   - **Smallest distance** from a spring or its hook to anything else about 1.0 mm (lower hook to the shoulder's wall), about 0.5 with all tolerances. The springs' bodies have 1.4. The holder has small windows for that. Wires stay at least 3 mm away or in a fixed guide (audit), not drawn.
@@ -142,9 +145,11 @@ Drawing `nod_joint.loon`, check `nod_joint.mjs`, springs `nod_springs.mjs`, pict
 - **Slip clutch for nodding:** two linings, r 13 to 18. For 0.36 Nm a wave spring has to press with about 77 N if the friction is 0.15, which is a guess.
 - **skul's shoulder** ends 2 mm below the axis, no lower (skul). The rear bar has 1 mm of air to it at the hard stop.
 - **Tight:** 1.8 mm from the rear bar to the coil on nogn's board. Coil, fan and second board are skul's boxes, not measured. The arms are drawn for skul's softer chin, about 1 mm of air to the head's wall below the axis.
-- **Head against shoulder:** about 0.3 mm in each direction from my parts, 0.45 diagonally, by hand. The shells' shape comes on top, skul wants to stay under 1 mm in all. Plan: 0.5 mm of room in the arms' screw holes, head set with a gauge in the gap.
+- **Head against shoulder:** about 0.3 mm in each direction from my parts, 0.45 diagonally, by hand. The shells' shape comes on top, skul wants to stay under 1 mm in all. Plan: 0.5 mm of room in the arms' screw holes, head set with a gauge in the gap at 20 down, level and 19 back. Then two dowel pins go through head and arm, drilled in place, so it can't slip after a knock. Moved by 0.5 the arms still have about 0.6 mm of air toward the front.
+- **My parts that nod along** weigh about 80 g by volume (arms in aluminium), 2.5 mm in front of the axis and 6 above, without screws.
 - **By hand at 80 Nm:** 1,633 N on each lug, 294 MPa at its free end, twice that if one side takes it all. Axle about 48 MPa. The bearing's static rating for about 1.6 kN isn't checked.
-- **Not drawn:** rubber on the stops, screws, wires, a rod or sleeve in each spring so a broken one stays put, covers for bearing, sensor and springs against dust, water, fingers and hair. The strain relief for the six wires of the sensor board.
+- **Stops with rubber:** 2 mm thick, half of it in a pocket. It touches about 2.3 degrees before the steel, so from about 17.7 down and 16.7 back. Wear part.
+- **Not drawn:** screws, wires, covers for bearing, sensor and springs against dust, water, fingers and hair. The strain relief for the six wires of the sensor board.
 
 ## Turning and nodding on the desk next to people
 Cam wants it, audit's limits are in `DECISIONS.md` (#261), the common design in rose#221, 6b. By hand, nothing measured, nothing powered before audit has passed it. My part:
@@ -155,13 +160,13 @@ Cam wants it, audit's limits are in `DECISIONS.md` (#261), the common design in 
 | Balance | four pull springs, matched to 0.916 kg, about 0.40 Nm per radian, centred on 10 degrees down | none |
 | Most at the axis | 0.60 Nm, 0.70 with a front spring broken, 0.64 with a rear one, at most 0.75 (audit) | 0.63 Nm |
 | Inertia of what moves | 0.0056 kg m2 | 0.0026 to 0.0041, estimated |
-| Fault, cut off at 30 degrees/s, torque gone after 3 ms | about 48 degrees/s | 56 to 71 degrees/s, about 28 N at 74 mm |
+| Fault with the older cut-off at 30 degrees/s, torque gone after 3 ms | about 48 degrees/s | 56 to 71 degrees/s, about 28 N at 74 mm |
 
 - **Springs:** they cancel the head's weight, because it balances at 10 degrees down (centre of mass 44 mm above the nod axis and 8 behind it, skul, from before the new chin).
 - **Broken spring: someone looks at all four at every service, and before every run in the test phase** (audit, nogn). They have to be visible with at most one cover off. The start test can compare both ends of the nod as an extra, but not as protection: a front one shifts them by about 0.09 Nm, a rear one by 0.04, and the motor alone loses about 0.13.
-- **Expected, not a fault:** without power and with a front spring broken the head may slowly lean back to its stop (audit).
+- **If a front spring breaks while nodding,** the motor's drag has to hold the head. If it drags too little, the head speeds up backward, it doesn't lean slowly (nogn, audit). That's why the limit with one spring unhooked is measured on every head.
 - **The built joint gets measured:** torque over the whole travel, both ways, with all four springs, then with each one unhooked once. Over 0.75 Nm the clutch gets set lower, but not under 0.26 at its lowest.
-- **Nod speed on the desk:** about 10 degrees per second, cut-off at 15 (audit). Whether it runs smoothly that slowly has to be seen on the built joint, cold and warm.
+- **Nod speed on the desk:** about 10 degrees per second, cut-off at 15. Turning about 20, cut-off at 25 (audit). Whether it runs smoothly that slowly has to be seen on the built joint, cold and warm.
 - **Why turning needs a clutch:** nogn's power limit doesn't hold back what's in the motor's capacitors. Without a clutch a finger would get about 49 to 54 N.
 - **On the robot** the nod's weakest clutch slips when the body leans about 17 degrees or at a sideways jolt of 0.3 g.
 - **Not checked:** the angle sensors' tolerances with real parts, every scatter.
@@ -174,7 +179,7 @@ Cam wants it, audit's limits are in `DECISIONS.md` (#261), the common design in 
 
 | | Turning | Nodding |
 |---|---|---|
-| Normal, at most | 0.45 Nm, 40 degrees/s | not set yet |
+| Normal, at most | 0.45 Nm, about 20 degrees/s | about 10 degrees/s, torque not set yet |
 | Slip test, on the way at 5 degrees/s | 0.35 Nm | 0.34 Nm |
 | Slip test, at the stop | 0.85 Nm | 0.70 Nm |
 | Angle at the stop may be off by | 3 degrees | 2 degrees |

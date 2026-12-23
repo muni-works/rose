@@ -64,7 +64,11 @@
 [let clutch-disc [nodded [difference [union [disc-hole 9.5 0.0] [union [disc-hole -4.75 8.23] [disc-hole -4.75 -8.23]]] [union [ycyl 12.4 18.7 22.4] [ycyl 18.0 20.9 22.4]]]]]
 [let linings [nodded [union [ytube 13.0 18.0 20.2 20.85] [ytube 13.0 18.0 22.45 23.1]]]]
 [let press-ring [nodded [union [ytube 13.0 19.3 23.15 24.05] [ytube 13.0 18.0 24.1 25.2]]]]
-[let stop-face [fn [y0 y1] [union [ysector 20.8 28.0 y0 y1 [+ LUG 38.5] 9.0] [ysector 20.8 28.0 y0 y1 [- LUG 37.5] 9.0]]]]
+;; rubber in the stops: 2 thick, half of it in a pocket, 1 mm sticks out and touches about 2.3 deg before the steel. Wear part
+[let rub [fn [y0 y1 g] [union [ysector [- 22.3 g] [+ 25.0 g] y0 y1 [+ LUG 29.5] [+ 2.3 [* 0.4 g]]] [ysector [- 22.3 g] [+ 25.0 g] y0 y1 [- LUG 28.5] [+ 2.3 [* 0.4 g]]]]]]
+[let rubber [nodded [union [rub 30.4 32.6 0.0] [rub -32.6 -30.4 0.0]]]]
+[let stop-steel [fn [y0 y1] [union [ysector 20.8 28.0 y0 y1 [+ LUG 38.5] 9.0] [ysector 20.8 28.0 y0 y1 [- LUG 37.5] 9.0]]]]
+[let stop-face [fn [y0 y1] [difference [union [rub 30.2 32.8 0.2] [rub -32.8 -30.2 0.2]] [stop-steel y0 y1]]]]
 ;; right arm: housing round the clutch, shaft through the bearing, plate up into the head with two stop faces
 [let above [box -60.0 -60.0 -6.8 60.0 60.0 70.0]]                ; beside the shoulder nothing goes further down, the head's floor is there
 [let bar-plate [fn [y0 y1] [union [box -32.0 y0 8.5 32.0 y1 13.5] [box -9.0 y0 8.5 9.0 y1 14.0]]]]
@@ -92,5 +96,6 @@
 [root [show clutch-disc] "steel"]
 [root [show linings] "steel"]
 [root [show press-ring] "steel"]
+[root [show rubber] "steel"]
 [root [show arm-right] "steel"]
 [root [show arm-left] "steel"]
