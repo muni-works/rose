@@ -1527,3 +1527,13 @@ Smaller across always means higher. Below about 180 the board no longer fits bes
 **Test on the real cap:** dust, a sticky drink dried on, 10,000 presses, then again at about 45 and about 5 degrees C. Pass: at the middle and eight spots round the edge every press opens a switch with 15 N at most, and both close again on their own.
 
 Open with audit: a skin sealed all round does not fit, the gap stays open; and a drink on the 48 V contacts. Tipping at 22.4 N is enough on paper, the scale test decides.
+
+**A drink on the base, first proposal (23 December, by hand, not shown to work).** audit wants: keep it out, let it out outside the rubber ring, contacts, board and switches at least 5 above the highest level inside, two bare pads at the lowest spot that cut the 48 V ahead of the contacts, off until dry and a yes. Test with 250 ml of cola over the neck's foot and 250 over the latch, first without power.
+- **A raised rim round the foot and the latch was drawn and dropped:** it looks fussy, with a bump at the latch, and does not hold back a cup poured over the neck. Not shown to Cam.
+- **Instead a hidden gutter:** the ledge the lock sits on, r 30.7 to 36.2, 11.5 below the surface. Water from the foot's gap drips there from the neck's lower edge. A small lip on the lock's lower half sends it outward, a seal between that half and the disc keeps it out of the middle, two drains lead out to the sides. gryp has to say whether lip and seal fit.
+- **The latch's notch gets its own floor at -22 and its own drain,** with a wall to the lock up to -17.7 (gryp).
+- **Drains** 4 wide, 2 high, on top of the bottom plate, ending outside the rubber ring in the round lower edge.
+- **5 mm does not fit:** with the lock's floor lowered to -22 the bare contacts are 4.2 above it, the board 2.6.
+- Tipping with all that: 22.2 N light head, 23.0 expected. Little left.
+
+**Also from gryp:** latch straight back is done for desk and robot, 41 cases pass. The cap's plate stays level on two leaves, 2 to 4 N to press. One switch at each end of the cap's length (audit), sealed or read so that over about 100 ohms counts as open. The arms end at x -30.5 now, so nogn may have 5 high parts at the sides again. Head's screws from outside, rear M4 21.5 behind and 20 above the axis, rear pin 21.5 behind and 38 above. **Cables between nogn's boards: above z 78,** the arms are flat there.

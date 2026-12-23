@@ -9,13 +9,14 @@ const disc=(n,cx,cy,r,z0,z1,c)=>({n,z0,z1,c,cx,cy,r,in:(x,y)=>Math.hypot(x-cx,y-
 const box=(n,x0,x1,y0,y1,a,z0,z1,c)=>({n,z0,z1,c,b:[x0,x1,y0,y1,a],in:(x,y)=>{const[u,v]=rot(x,y,-a);return u>=x0&&u<=x1&&v>=y0&&v<=y1}})
 const BA=+(process.env.BA||180),BY=+(process.env.BY||41) // board: turned to the left by 22, inner edge 41 from the middle
 const P=[
- disc('lock, upper',0,0,36.2,-11.5,0,'lock'),disc('lock, lower',0,0,30.7,-20,-11.5,'lock'),
- box('latch',-8,8,-43,-25,0,-20,0,'latch'),box('latch cap',-8,8,-45.5,-38,0,-5.5,0,'latch'),box('switches C1, C2, leaf springs',-12,-1,-62.5,-42,0,-12,-3.5,'latch'),box('bolt and coil',1,24,-48,-38.5,0,-13,-4,'latch'), // gryp, flat_lock.loon
+ disc('lock, upper',0,0,36.2,-11.5,0,'lock'),disc('lock, lower',0,0,30.7,-22,-11.5,'lock'),
+ box('latch',-8,8,-45.5,-25,0,-22,0,'latch'),box('latch cap',-8,8,-45.5,-38,0,-5.5,0,'latch'),box('switches C1, C2, leaf springs',-12,-1,-62.5,-42,0,-12,-3.5,'latch'),box('bolt and coil',1,24,-48,-38.5,0,-13,-4,'latch'), // gryp, flat_lock.loon
  box('board 80 x 30 x 12',-42,42,-BY-32,-BY,BA,-20,-6,'board'),
  box('contact board tongue',-11,11,-BY-1,-28,BA,-20,-17,'board'),
+ box('drain, latch',-14,-10,-R,-44,0,-22,-20,'drain'),box('drain, lock, left',-2,2,-R,-34,-75,-22,-20,'drain'),box('drain, lock, right',-2,2,-R,-34,75,-22,-20,'drain'),
  box('USB-C',-10,10,-R-1,-R+20,0,-16,-6,'usb'),box('wires to USB-C',1,9,-R+21,-60,0,-20,-10,'usb'),
  ...FA.map((a,i)=>disc('foot switch '+(i+1),PR*Math.cos(a*rad),PR*Math.sin(a*rad),7,-H,-H+13,'foot'))]
-const own={'lock':1,'latch':1,'board':2,'usb':2,'button':2,'foot':4}
+const own={'lock':1,'latch':1,'board':2,'usb':2,'button':2,'foot':4,'drain':1}
 const S=.5,edge=(x,y,z)=>{const t=-z<ET?R-ET+Math.sqrt(ET*ET-(ET+z)**2):R,b=z+H<EB?R-EB+Math.sqrt(EB*EB-(EB-z-H)**2):R;return Math.hypot(x,y)<=Math.min(t,b)} // flat side, edges round: 5 at the top, 3 below
 // steel left between pockets that do not belong together
 const cells=P.map(p=>{const o=[];for(let x=-R;x<=R;x+=S)for(let y=-R;y<=R;y+=S)if(p.in(x,y))o.push([x,y]);const s=new Set(o.map(q=>q.join()));return o.filter(([x,y])=>[[S,0],[-S,0],[0,S],[0,-S]].some(([a,b])=>!s.has([x+a,y+b].join())))})
@@ -36,8 +37,8 @@ for(const[n,m,b,u]of[['light',.703,-7.6,44.3],['expected',.942,-8.1,43.9],['heav
 // how far the base lifts before a foot switch notices: 1 mm at the farthest foot, worst direction
 let l=0;for(let f=0;f<360;f++){const d=Math.max(...FA.map(a=>RING+PR*-Math.cos((a-f)*rad)));l=Math.max(l,Math.atan(1/d)/rad)}console.log('foot switches notice 1 mm at',l.toFixed(2),'degrees of lean at the latest')
 // picture
-const col={lock:'#8fa3b8',latch:'#e8913a',board:'#5aa06c',usb:'#5b7fc4',button:'#b0559c',foot:'#6b6b6b'};const k=4,O=440
+const col={lock:'#8fa3b8',latch:'#e8913a',board:'#5aa06c',usb:'#5b7fc4',button:'#b0559c',foot:'#6b6b6b',drain:'#35b5c9'};const k=4,O=440
 let s=`<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="900" font-family="sans-serif" font-size="17"><rect width="1240" height="900" fill="#fff"/><circle cx="${O}" cy="${O}" r="${R*k}" fill="#e6e6e3" stroke="#999"/><circle cx="${O}" cy="${O}" r="${(RIN+RW/2)*k}" fill="none" stroke="#333" stroke-width="${4*k}" opacity=".25"/>`
 for(const p of P){const st=`fill="${col[p.c]}" fill-opacity=".75" stroke="#222"`;if(p.b){const[a,b,c,d,t]=p.b;s+=`<polygon ${st} points="${[[a,c],[b,c],[b,d],[a,d]].map(([x,y])=>rot(x,y,t)).map(([x,y])=>`${(O+x*k).toFixed(1)},${(O-y*k).toFixed(1)}`).join(' ')}"/>`}else s+=`<circle ${st} cx="${O+p.cx*k}" cy="${O-p.cy*k}" r="${p.r*k}"/>`}
-s+=`<text x="${O}" y="24" text-anchor="middle">front</text><text x="${O}" y="878" text-anchor="middle">back</text>`;[['lock','lock (gryp)'],['latch','latch, bolt, coil (gryp)'],['board','board and contact board'],['usb','USB-C'],['foot','foot switches']].forEach(([c,t],i)=>s+=`<rect x="900" y="${60+i*34}" width="20" height="20" fill="${col[c]}"/><text x="930" y="${76+i*34}">${t}</text>`)
+s+=`<text x="${O}" y="24" text-anchor="middle">front</text><text x="${O}" y="878" text-anchor="middle">back</text>`;[['lock','lock (gryp)'],['latch','latch, bolt, coil (gryp)'],['board','board and contact board'],['usb','USB-C'],['foot','foot switches'],['drain','drains']].forEach(([c,t],i)=>s+=`<rect x="900" y="${60+i*34}" width="20" height="20" fill="${col[c]}"/><text x="930" y="${76+i*34}">${t}</text>`)
 s+=`<rect x="900" y="264" width="20" height="20" fill="#333" opacity=".25"/><text x="930" y="280">rubber ring it stands on</text><text x="900" y="330">Seen from above, as if</text><text x="900" y="352">the disc were glass.</text><text x="900" y="386">First layout, on paper.</text></svg>`;fs.writeFileSync(process.env.OUT||'base.svg',s)
