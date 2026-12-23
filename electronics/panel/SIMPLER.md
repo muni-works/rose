@@ -1,6 +1,6 @@
 # Panel and blowers on the first robot: what it really needs
 
-*kore, 2026-12-23. For the first robot, which only runs in its overhead support. By hand from makers' highest values, nothing measured. A proposal; nerv hasn't answered yet.*
+*kore, 2026-12-23. For the first robot, which only runs in its overhead support. By hand from makers' highest values, nothing measured. A proposal. Read by audit, 2026-12-23: right from the safety side, with the conditions below. nerv hasn't answered yet.*
 
 **Recommendation: way 1. One blower instead of two, everything on nerv's own 5 V. The separate supply goes: 64 parts, two trays, their tubes and the 48 V tap.**
 
@@ -35,7 +35,14 @@
 - **One blower moves at most 2.2 CFM, less inside the chest.** rose and nerv planned with 2 to 3. **Not shown to be enough: the heated box decides it,** before the chest is built. If it isn't, way 2.
 - If the blower fails, the robot sits within a minute, as already planned for both.
 - If nerv's 5 V fails, the panel is dark. Then nerv's latch 2 stops the motors as well, it hangs on the same 5 V.
-- The panel's 5 V now comes over nerv's plug again, so **nerv has to protect that pin too** against the brake bus (clamp and fuse, about 3 parts). A diode would cost too much voltage: 4.6 V are left at the blower at worst, it needs 4.5. Sleeve and sheet over the brake board stay.
+- **The weak spot: pin 1.** The panel's 5 V comes over nerv's plug again, past the brake board, so nerv has to protect that pin too against the brake bus. Clamp and fuse, about 3 parts, **not shown to work yet; no cable lies there before that** (audit). Without a brake board the question goes away. A diode would cost too much voltage: 4.6 V are left at the blower at worst, it needs 4.5. Sleeve and sheet over the brake board stay.
+
+**audit's conditions, all still open:**
+- A sagging 5 V has to end in a stop, never in a half-working processor. nerv has to confirm it.
+- After a lasting short `U56` switches off and stays off until the next start. Proposed: its latching version, TPS2553-1.
+- `U56` shorted is a hidden fault. At every start nerv switches it off and the panel's 5 V has to go away; if nerv can't measure that, it's a service check.
+- **A half short in the panel** can make about 2.2 W for good without any limiter noticing. Either no plastic gets too hot from it, or nerv notices the current. Neither is shown.
+- The heated box shows the chest as it will be, without brake board and pack if those go. With the blower dead, the temperature limits alone have to stop the robot, not only the missing speed signal.
 
 **Before free walking:** a second blower with its own supply, and a warning that doesn't hang on nerv's 5 V or that cable.
 
