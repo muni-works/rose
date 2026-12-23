@@ -42,8 +42,8 @@
 ; It is slimmer (30 instead of 46) where it leaves the ball: the arm swings past there and the skin needs its 2 mm. Outer edges 3 mm lower there
 [let ch-pl [fn [w] [flatten #[[arc 18.0 -44.0 224.0 24] #[#[-22.9 -22.1] #[-22.9 -24.0] #[[- -2.3 w] -29.7] #[[- -0.6 w] -32.2] #[[- 0.0 w] -35.3] #[[- 0.0 w] -38.5] #[[- -2.0 w] -42.0] #[-20.0 -44.5] #[-20.0 -46.0] #[-20.0 -57.0] #[20.0 -57.0] #[20.0 -46.0] #[20.0 -44.5] #[[+ w 2.0] -42.0] #[w -38.5] #[w -35.3] #[[+ w 0.6] -32.2] #[[+ w 2.3] -29.7] #[22.9 -24.0] #[22.9 -22.1]]]]]]
 [let cheek [fn [y0 y1] [let m [if [> y0 0.0] [- y1 3.0] y0]] [let n [if [> y0 0.0] y1 [+ y0 3.0]]] [union [union [slab [ch-pl 11.6] y0 y1] [slab [ch-pl 15.0] [if [> y0 0.0] y0 n] [if [> y0 0.0] m y1]]] [cy 0.0 0.0 [if [> y0 0.0] 18.0 22.0] y0 y1]]]]
-; 4 mm radius where the neck meets the disc (drawn in 1 mm steps): a sharp corner there has almost no margin
-[let floor2 [fold [union [cz 43.0 -57.5 -46.0] [cz 15.0 -67.0 -57.0]] [fn [o k] [union o [cz [- 19.0 [sqrt [- 16.0 [* k k]]]] [- -57.0 k] -56.9]]] #[0.0 1.0 2.0 3.0]]]
+; 7 mm radius where the neck meets the disc (drawn in 1 mm steps): a sharp corner there has almost no margin
+[let floor2 [fold [union [cz 43.0 -57.5 -46.0] [cz 15.0 -67.0 -57.0]] [fn [o k] [union o [cz [- 22.0 [sqrt [- 49.0 [* k k]]]] [- -57.0 k] -56.9]]] #[0.0 1.0 2.0 3.0 4.0 5.0 6.0]]]
 [let spacer [cy 0.0 0.0 14.5 [+ yf 4.0] [+ co 0.1]]]
 [pub let part2 [difference [cy 0.0 0.0 11.6 -60.0 [+ cb 1.0]] [union [union floor2 spacer] [union [cheek co [+ co tc]] [cheek [- cb tb] cb]]]]]
 [pub let bush [difference [cy 0.0 0.0 10.0 -60.0 0.0] [cy 0.0 0.0 11.5 [- cb tb] cb]]]

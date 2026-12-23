@@ -6,11 +6,9 @@
 ; OPEN RISKS (calculated, no published limits found)
 ;  - J3: we found no tilt limit for the RS00's output bearing. A fall onto J2's stop at 128 N.m puts about 87 to 92 N.m on it. No extra bearing (coordinator, 2026-12-23). AFTER ANY FALL check J3 for play before the arm is used again.
 ;  - J1: a fall about J1 puts about 3.3 kN on J2's output bearing at 192 N.m, also without a published limit. Same check for play after any fall.
-;  - J4 strap (part 4): as drawn here it is too weak at 120 and at 125 deg. It gets redrawn once the elbow angle is decided: thicker toward the front, 120 deg needed for a margin of 1.5.
-;  - Part 2, block model, limp fall from 60 deg (128 N.m), 7075-T651 with 400 MPa: about 1.6 on yield in the bearing cheek, 1.5 at J1's neck (1.3 in the single worst block), 1.9 in a fall about J1.
-; J1/J2 LIMITS (cover to chest at least 1.5 mm, elbow straight, any J3; calculated 2026-12-23, for the software, the metal stop allows -189 everywhere):
-;    J1 -80..105: J2 -2.5..-189 | 105..130: ..-186 | 130..140: ..-184 | 140..150: ..-180 | 150..160: ..-178 | 160..185: ..-176
-;    With the elbow bent the forearm can reach the chest inside these limits. That needs its own check in the software.
+;  - J4 strap (part 4): too weak as drawn here, at 120 and at 125 deg. Redrawn once the elbow angle is decided; steel (17-4PH H1025) proposed, aluminium stays below a margin of 1.5 with a 2 mm cover.
+;  - Part 2, block model, limp fall from 60 deg (128 N.m), 7075-T651 with 400 MPa: about 1.6 on yield in the bearing cheek and at J1's neck, 1.9 in a fall about J1. Counts only once the final part has its own run.
+; J1/J2 LIMITS for the software: LIMITS.md
 ;  - Bend test with the real cable, before anything is made.
 [use shared.robstride [holes rs00-body rs02-body el05-body RS02_FRONT_PTS RS02_OUT_PTS RS00_FRONT_PTS RS00_OUT_PTS RS00_BACK_PTS EL05_BACK_PTS]]
 [let q2 -12.5] [let q4 0.0]
@@ -53,8 +51,8 @@
 ; It is slimmer (30 instead of 46) where it leaves the ball: the arm swings past there and the skin needs its 2 mm. Outer edges 3 mm lower there
 [let ch-pl [fn [w] [flatten #[[arc 18.0 -44.0 224.0 24] #[#[-22.9 -22.1] #[-22.9 -24.0] #[[- -2.3 w] -29.7] #[[- -0.6 w] -32.2] #[[- 0.0 w] -35.3] #[[- 0.0 w] -38.5] #[[- -2.0 w] -42.0] #[-20.0 -44.5] #[-20.0 -46.0] #[-20.0 -57.0] #[20.0 -57.0] #[20.0 -46.0] #[20.0 -44.5] #[[+ w 2.0] -42.0] #[w -38.5] #[w -35.3] #[[+ w 0.6] -32.2] #[[+ w 2.3] -29.7] #[22.9 -24.0] #[22.9 -22.1]]]]]]
 [let cheek [fn [y0 y1] [let m [if [> y0 0.0] [- y1 3.0] y0]] [let n [if [> y0 0.0] y1 [+ y0 3.0]]] [union [union [slab [ch-pl 11.6] y0 y1] [slab [ch-pl 15.0] [if [> y0 0.0] y0 n] [if [> y0 0.0] m y1]]] [cy 0.0 0.0 [if [> y0 0.0] 18.0 22.0] y0 y1]]]]
-; 4 mm radius where the neck meets the disc (drawn in 1 mm steps): a sharp corner there has almost no margin
-[let floor2 [fold [union [cz 43.0 -57.5 -46.0] [cz 15.0 -67.0 -57.0]] [fn [o k] [union o [cz [- 19.0 [sqrt [- 16.0 [* k k]]]] [- -57.0 k] -56.9]]] #[0.0 1.0 2.0 3.0]]]
+; 7 mm radius where the neck meets the disc (drawn in 1 mm steps): a sharp corner there has almost no margin
+[let floor2 [fold [union [cz 43.0 -57.5 -46.0] [cz 15.0 -67.0 -57.0]] [fn [o k] [union o [cz [- 22.0 [sqrt [- 49.0 [* k k]]]] [- -57.0 k] -56.9]]] #[0.0 1.0 2.0 3.0 4.0 5.0 6.0]]]
 [let spacer [cy 0.0 0.0 14.5 [+ yf 4.0] [+ co 0.1]]]
 [pub let part2 [difference [cy 0.0 0.0 11.6 -60.0 [+ cb 1.0]] [union [union floor2 spacer] [union [cheek co [+ co tc]] [cheek [- cb tb] cb]]]]]
 [pub let bush [difference [cy 0.0 0.0 10.0 -60.0 0.0] [cy 0.0 0.0 11.5 [- cb tb] cb]]]
