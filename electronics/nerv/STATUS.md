@@ -62,12 +62,25 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 **Rules for the program (not written yet)**
 - Before pre-charge: `VBUS48` must be below 5 V. If not, a breaker transistor is stuck: don't arm.
 - **No test of `Q1` at start, the program can't do one.** nerv measures only behind `Q1` (`VIN_ADC`), not in front of it, and can't switch `Q1` off (`U1`'s off pin is tied to its ground). So a shorted `Q1` reads the same as a good one, and one that no longer opens fully only reads about 0.7 V low, which looks like a less full pack. Only a `Q1` that is open altogether shows: the board stays dead. **The hand check before every session replaces it for the first robot in its support** (coordinator, 2026-12-23).
-- **Hand check of `Q1` with the board mounted:** pack unplugged for 10 minutes. Point A: plus contact of the battery plug on nerv's side (`J1` pin 2, reaches `Q1` through `F1`). Point B: plus input screw of the computer's converter (reaches `Q1` through `F2` and `J2` pin 1).
-  - First the voltage from A and from B to ground (minus contact of `J1`): both below 5 V. Otherwise wait.
-  - Diode test, plus on A, minus on B: 0.3 to 0.7 V. The other way round, after up to 30 s: "open" or above 1.5 V. Anything else: no session, board out.
-  - Near 0 both ways: `Q1` or a part next to it is shorted. Open both ways: `Q1`, `F1`, `F2` or the cable to the converter is open.
-  - It doesn't find a dead `U1` or a fault at the gate. `Q1` then carries the current through its body diode, roughly 10 W at 15 A, and gets hot. The rule for 60 C below covers that.
-  - Limits by hand from the circuit, nothing measured. Take both readings on a known good board with the converter connected, at the first power-up (before the pack goes on).
+- **Hand check of `Q1`, two readings, board stays mounted, one trip.** Before every session.
+  - Needed: a lab supply set to **15 V, limit 0.5 A**, a meter, and a test cable: XT60 to two banana plugs, polarity checked once with the meter before its first use (`J1` pin 1 is minus, pin 2 plus).
+  - **Point A:** plus of the test cable. **Point B:** upper metal end of `F2`, the big fuse to the right of the battery plug (seen from the front, plug at the bottom). Both are at the front, no side cover has to come off.
+  - Stop button pressed, pack unplugged for 10 minutes. Test cable into `J1`, the supply not connected to it yet. A and B to minus: both below 5 V. Otherwise wait.
+  - **Reading 1, supply not connected, meter on diode test.** Plus on A, minus on B: 0.3 to 0.7 V. The other way round, after up to 30 s: "open" or above 1.5 V. Near 0 both ways: `Q1` or a part next to it is shorted. Open both ways: `Q1` or `F1` is open.
+  - **Reading 2, supply connected and on, meter on DC volts.** Plus on A, minus on B, hold for 5 s. First B to minus: about 15 V, otherwise the reading doesn't count.
+
+    | A to B | Meaning |
+    |---|---|
+    | below 0.05 V | good |
+    | 0.05 to 0.3 V | unclear: clean the contacts, repeat once. If it stays: no session, board out |
+    | above 0.3 V | bad: `Q1` runs on its body diode, `U1` is dead or off. No session, board out |
+
+  - Then supply off, test cable out, and only then the pack.
+  - **Why the limits hold at any load:** `U1` holds a good `Q1` at 4 to 37 mV (TI, page 6). The body diode has about 0.55 V at 30 mA and still about 0.4 V at 0.5 mA, and `U1` alone draws nearly that much. The board's own 5 V supply runs from about 6 V and adds some 10 mA.
+  - **Reading 1 is still needed:** a shorted `Q1` also shows a few millivolts in reading 2.
+  - **Why 15 V from a supply and not the pack:** the computer's converter only starts above 18 V and the breaker above 35.4 V, both in hardware, so neither the computer nor a motor gets power. A slip to ground gives 0.5 A and a small spark. With the pack in, the plug covers point A. A slip there would be a short straight across the pack, up to about 1700 A (50 V, 30 mOhm) ahead of every fuse on this board. A fuse in the meter's lead doesn't help, because that current flows through the clip and not through the meter.
+  - **What it doesn't find:** a gate that is only partly on, roughly 3 to 5 V. At a small current it reads like a good one, and at 15 A `Q1` gets hot. For that the 60 C rule and the current limit below stay. Finding it would take a load of 15 A or more.
+  - Limits from data sheets, nothing measured. Take both readings on a known good board at the first power-up.
 - **Bus gone without an order.** Three causes, told apart in this order: `STOP_CLR` low = button or charging plug. `VIN_ADC` below 36 V = empty pack or pack's own cut-off. Otherwise = breaker tripped. A trip shows only on `VBUS_ADC`, `U2`'s fault pin isn't wired to `U7`. In all three: `BUS_CUT` high, `HS_INP` and all `P*_ENM` low, and stay there. **Never arm again by itself**, only after a person has pressed and turned the button and given the start command. This matters most for the empty pack: without load its voltage rises, and above 35.4 V the breaker chip would switch on again by itself.
 - Arming: only after the stop button was seen open and closed once since power-on, `STOP_CLR` high, no charging plug.
 - Start: pre-charge through `R10` with all ports off, then the breaker, then the ports one after the other.
