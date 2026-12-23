@@ -225,7 +225,13 @@ Both channels good, three falls 0.8 s apart and another after 10 s: 86, 99, 111 
 
 **Four Rubycon 100ZLH470MEFC16X31.5** (470 uF, 100 V), 1,880 uF. Two lie end to end in rose's first place, capacitors 3 and 4 stand singly outside the right rail: **3 has room, 4 is only 0.7 mm from the shoulder motor.** Each is at most 16.5 mm thick and 33.5 mm long. The first place **fits on paper** at x -54 to 22, 76 x 19 x 17 mm, drawn by rose with tolerances: 4.0 mm left in height, 1.5 mm in length, if both battery cables lie flat side by side. Condition: capacitors clamped to the left rail, battery cable below clamped too.
 
-- **Narrow chest (rose, 2026-12-23): x -41 to 32, y 42 to 58, z 206 to 222.5 is too small.** That's 73 x 16 x 16.5. Two capacitors of 33.5 and 9 mm for their leads need 76 in length, and each is up to 16.5 thick. Plus room for the clamp. The wires to the board would be fine, about 30 mm. Places for capacitors 3 and 4 are missing, and the board needs all four.
+- **Narrow chest: places for all four (rose, 2026-12-23, nominal, not pushed yet). Fits, with conditions (brake, by hand).** Each pair 76 x 16.5 x 16.5, x -40 to 36, z 207 to 223.5. 1 and 2 left, y 51.6 to 68.1. 3 and 4 right, y -80.1 to -63.6. 10 mm to the pack, as hart wants.
+  - **9 mm above the resistors' cover is enough, no shield:** about 1 W for a few minutes on two capacitors of roughly 18 J/K each, so 5 to 10 K more on 55 to 60 C. They take 105. The cover has to be closed on top too, with mica.
+  - **Their vents sit at the outer ends** (leads meet in the middle). At least 3 mm free there (from memory, to be read in Rubycon's sheet).
+  - **Wires to the board as a tight pair or flat strip, at most 40 mm on the left. Right side up to 55 mm,** because they have to go up and over the edge of hart's shield: about 31 nH for a tight pair plus the capacitor's own, just under the 60 nH. To be measured on the first one built. hart has to agree to the way past the shield.
+  - Clamped to the rail on an insulating, soft pad, never metal on the sleeve: the sleeve doesn't count as insulation. On the right the skin is 4 mm away: ribs there too, so nobody can press it onto the capacitors.
+  - **Resistor wires:** 7 mm in front of the left pair are enough if the four stand on top of each other (about 4 mm deep, 16 high) and are fixed, so 3 mm stay to the vent.
+  - **kore's 5 V and blower cables 2 mm beside the left pair:** fine if tied down, without a plug there, and the capacitors' wires cross them at a right angle with 3 mm between.
 - Both lead ends face each other in the middle and leave toward the board: 9 mm for the leads of both. To be checked in the drawing.
 - Each has its own pair of wires. One open joint loses one capacitor, and the self-test finds it.
 - **At most 60 nH from the board to each capacitor,** as a wide strip or tight pair. rose has about 30 mm of way: roughly 20 to 30 nH plus the capacitor's own (estimate).
