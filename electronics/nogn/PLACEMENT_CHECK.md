@@ -232,6 +232,8 @@ Head frame: z = 124.5 − y of the board, sides at ±38, front face at x −37. 
 
 ### Way out, proposed: a wider front board takes the 48 V part
 
+**Dropped on 2026-12-23: Cam wants no front board and no back panel.** See "Everything on one board" at the end.
+
 skul has room for **72 × 29 mm instead of 48 × 30** (head frame x 30 to 39, y ±36, z 64 to 93, 9 deep with everything). No third board then. Checked with today's parts, 4.4 mm high on one side, 2.9 on the other, corners free for screws:
 
 | | Parts' area | Overlapping | Capacitors too far |
@@ -267,3 +269,44 @@ skul has room for **72 × 29 mm instead of 48 × 30** (head frame x 30 to 39, y 
 **SSD 4.5 mm further up, for skul's guard around the nod axis** (x 0 to 12, y 13 to 43 free of tall parts): one of three runs without overlap, the other two with two small parts slightly over, capacitors as before. Then the socket ends at x 38, in the fin at x 34 to 40, so the gap in the fins has to move too. **12 mm don't fit:** the card would end at x 43.5, where `Q1` and `Q2` are. **`J11` (USB-C, x 0.5 to 9.4, y 29 to 40, 3.2 mm high) stands in the guard's way as well,** and `SW1` in one corner. No decision, Cam picks the neck first.
 
 No tracks in any of these runs. **The nod motor's circuit isn't in there,** it needs about 45 × 25 mm of its own, see [NOD_SUPPLY.md](NOD_SUPPLY.md).
+
+## Everything on one board (2026-12-23)
+
+**Cam: no front board, no back panel.** Parts list made from `nogn.loon` at `fb4dfe0b`. Areas are courtyards **[C]**, nothing is cut from the netlist yet, nothing measured. 50 to 60 % is what a routed board needs.
+
+**As drawn: 6,008 of about 6,880 mm², 87 %. It doesn't fit.**
+
+| Step, each on top of the one before | Parts, mm² | 76 × 61.5 | 76 × 67.5 |
+|---|---|---|---|
+| no cable to a second board, last battery parts | 5,741 | 83 % | 74 % |
+| no light sensor, no board ID chip, debug plug as pads, small recovery button, one trigger plug instead of two | 5,551 | 81 % | 71 % |
+| no Ethernet through the neck, no USB hub. **nerv is asked** | 5,102 | 74 % | 66 % |
+| `Q44` cut by `U36`, fan timer by `U37`, no ideal diode. **Only with the audit's yes** | 4,639 | 67 % | 60 % |
+| neck plug as a short cable, smaller seat resistors | 4,449 | 65 % | 57 % |
+| still to be drawn: 20 V USB-C 90, current measuring 25, heat line 40 **[E]** | 4,604 | **67 %** | **59 %** |
+
+**Trial placement,** `tools/room_check.rs`, one run each, 25 million moves, 0.15 mm gap. The neck plug is left out in all of them, the parts still to be drawn are in as blocks, the seat resistors aren't smaller yet. The percentages differ a little from the table for that reason. No tracks.
+
+| Cut up to | 76 × 61.5: fill, overlapping, capacitors too far | 76 × 67.5: the same |
+|---|---|---|
+| cable, battery parts | 79 %, 108, 72 of 180 | 70 %, 8, 46 of 180 |
+| small parts | 76 %, 56, 67 of 178 | 68 %, 3, 40 of 178 |
+| Ethernet, hub | 70 %, 4, 45 of 144 | 62 %, 1, 22 of 144 |
+| audit's three | 63 %, 2, 26 of 139 | **56 %, 1, 6 of 139** |
+
+- **The extra 6 mm are assumed, skul hasn't agreed.** Every mm of height gives about 150 mm².
+- Parts under the module (3.38 mm) and under the cards (1.2 mm) are already counted.
+- **Where the front board's parts go:** 48 V input, CAN and heartbeat onto this board. Ethernet out, if nerv can do without. The neck plug onto a short cable. USB-C, recovery button and blue light: skul is asked.
+
+### Area by function
+
+| Function | mm² | | Function | mm² |
+|---|---|---|---|---|
+| 12 V converter | 365 | | latch chip | 222 |
+| Ethernet | 352 | | heartbeat | 215 |
+| neck plug `J800` | 317 | | 12 V clamps | 197 |
+| cut for a stuck `Q44` | 304 | | run path | 171 |
+| 48 V filter and clamps | 303 | | module 5 V, `U5` | 144 |
+| camera plugs, run lines | 298 | | USB-C, service | 141 |
+| 48 V switch | 256 | | fan timer | 139 |
+| cable to a second board | 240 | | 5 V and M.2 3.3 V, each | 130 |
