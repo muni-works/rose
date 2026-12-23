@@ -1,6 +1,6 @@
 # Heated box: is one blower enough for the first robot?
 
-*kore, 2026-12-23, asked by the coordinator. **Draft.** audit says yes on paper, to the runs like a walk too (2026-12-23). nerv says yes (2026-12-23), rose says yes with changes (2026-12-23), they're in. hart has confirmed the pack's figures, by hand, with changes (2026-12-23), they're in. **Open: does hart's 40 °C for the air at the pack count for a pass? audit decides.** Nothing is bought or built. **Nobody builds the box before rose has given blocks and slots.** Heat and limits are from rose's `MINI-COOLING.md` and nerv's `VALUES.md`, by hand and not measured. No motor, no battery, none of our boards in it.*
+*kore, 2026-12-23, asked by the coordinator. **Draft.** audit says yes on paper, to the runs like a walk too (2026-12-23). nerv says yes (2026-12-23), rose says yes with changes (2026-12-23), they're in. hart has confirmed the pack's figures, by hand, with changes (2026-12-23), they're in. **What's still missing: rose's blocks, slots and duct.** Nothing is bought or built. **Nobody builds the box before rose has given blocks and slots.** Heat and limits are from rose's `MINI-COOLING.md` and nerv's `VALUES.md`, by hand and not measured. No motor, no battery, none of our boards in it.*
 
 **The first robot has its battery pack in the chest** (Cam, 2026-12-23), and no brake board. **One blower only counts as enough with the pack in. Working plan (coordinator, the same day): one blower of the next size, -045-348, on nerv's 5 V.** A second blower has a place outside the right rail, kept free until this test has passed. There's no back panel any more (Cam).
 
@@ -52,8 +52,8 @@ Room (1 m away), air at the neck, air at each shoulder motor, air before, behind
 
 | Sensor in the robot | Starts | May read too low by |
 |---|---|---|
-| Air at the neck, just past the neck plate | arms down at 45 °C, sit at 48 | 0.9 °C, calculated for the old panel's circuit. **nerv has to redo it for its own** |
-| Neck plate | arms down after a minute at 55, sit at 60 | 1.3 °C, the same |
+| Air at the neck, just past the neck plate | arms down at 45 °C, sit at 48 | 0.9 °C. nerv gets about 0.8 with its own circuit, by hand, the chip's part assumed |
+| Neck plate | arms down after a minute at 55, sit at 60 | 1.3 °C, calculated for the old panel. nerv gets 1.0 at 60 with its own circuit, plus the mounting, so 1.3 stays |
 | Two at the breaker, beside `Q2` and `Q3` (nerv, next board) | warning at 70, sit at 80 | 3 °C, calculated. The transistor itself is about 1 °C hotter than the sensor at 11 A, up to 8 at 28 A (assumed) |
 
 The motors' own sensors don't count here, there are no motors in the box. **All other probes only show whether it got too hot somewhere the robot doesn't notice.**
@@ -84,6 +84,8 @@ The motors' own sensors don't count here, there are no motors in the box. **All 
 
 **So write down as results: the temperature of the dummy and of the neck's air at the start of b and of c.** Those become nerv's limits for the next start.
 
+**On a lab supply there's no pack temperature** (nerv gets it from the pack's own messages). Then only the neck's air counts, or a fixed pause. *audit decides.*
+
 **3, blower dead:** from the end of c, with the dummy at 29 W, blower off, heat on. The speed signal doesn't count here: **the temperatures alone have to stop the robot in time** (audit).
 - The minute starts when one of the robot's own sensors reaches its **sit** limit, plus its worst error. The room is counted as 30 °C.
 - One more minute with full heat, then 6 W.
@@ -112,7 +114,8 @@ The motors' own sensors don't count here, there are no motors in the box. **All 
 
 - **At least 3 °C must be left everywhere,** less counts as not passed. For the skin that means at most 45 °C, calculated for a 30 °C room (audit).
 - **Skin over 48, everything else fine:** then it only holds for the first robot in its support, **with nobody near until the outside is measured at 48 or below.** That goes into the result word for word.
-- **Air right at the pack: hart proposes 40 °C at most,** no maker's figure. In a 30 °C room that allows 10 °C, 7 with the reserve. The table at the top expects 10 to 15, so one blower would probably fail on it. Until audit has decided it's measured and reported, as the warmest room in which the air there stays at 40.
+- **Air right at the pack, 40 °C: reported, doesn't count for a pass** (audit and hart). Give the warmest room in which it stays at 40. The cells are protected by their own cut-off, not by the air beside them.
+- **Middle of the dummy against hart's 48 °C** (audit): for a, b and c, add its rise above the room to 30 °C, plus 3 °C reserve. Report when that gets to 48, or how much room is left at the end. **Getting there before the 20 or 15 minutes are over doesn't mean the blower failed, but the walk is that much shorter,** and the result has to say so.
 - **Runs 3 and 4:** the outside of the pack's dummy at most 80 °C, and over 60 for 5 minutes at most (hart). The breaker's sit starts at a true 83 °C (nerv: 80 plus the sensor's 3). Plastic at most 70 °C, skin at most 51, breaker spot below 95, where the hardware drops the robot. Highest values, also those after the heat is off.
 - **A pass holds only for the row that was run, and only for that place of the blower.** The pack's dummy is always in.
 - **Run 1 fails:** two quiet ones, if run 2 passes. Otherwise it goes to the coordinator. **If only the breaker is too warm:** rose's run with the raised spot and its pad.
@@ -123,6 +126,5 @@ Arms held out (up to 57 W more at the shoulders for a minute), 28 A for 5 s thro
 **The pack's cells, and they're the real limit** (hart): at 48 °C the robot has to sit, at 50 the pack switches off. Sand in a box doesn't show that. **In a warm room the pack ends the walk, not the blower:** with a new one from about 22 to 28 °C in the room, by hand. So a pass here doesn't promise 20 minutes of walking in a 30 °C room.
 
 ## Still needed
-- **audit:** does the 40 °C for the air at the pack count for a pass?
 - **rose:** blocks and slots, once the left side is settled. This page then replaces both air tests in `body/BENCH.md`, section 6.
 - **Buying:** one blower now, two more only if run 1 fails; resistors, thermal fuses, sensors. Cam decides, through the coordinator.
