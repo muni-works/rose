@@ -1,0 +1,7 @@
+one PNP missing, 20 ohm collectors, trip 169 A | short | 4/4 | SRC -23.8 | VDS 87.3 | share 0.61 rise 5 C | carries 0.36 us | emitter 0.18 A base 0.02 A
+one PNP missing, 20 ohm collectors, trip 169 A | stop | 4/4 | SRC -23.2 | VDS 79.9 | share 0.15 rise 1 C | carries 0.00 us | emitter 0.61 A base 0.08 A
+one of Q2/Q3 missing, high threshold, 20 ohm collectors, trip 169 A | short | 4/4 | SRC -26.2 | VDS 87.6 | share 0.62 rise 4 C | carries 0.32 us | emitter 0.28 A base 0.03 A
+one of Q2/Q3 missing, high threshold, 20 ohm collectors, trip 169 A | stop | 4/4 | SRC -25.9 | VDS 82.1 | share 0.15 rise 0 C | carries 0.00 us | emitter 0.56 A base 0.06 A
+all whole, 20 ohm collectors, trip 169 A | short | 4/4 | SRC -24.2 | VDS 87.7 | share 0.61 rise 5 C | carries 0.35 us | emitter 0.19 A base 0.02 A
+all whole, 20 ohm collectors, trip 169 A | stop | 4/4 | SRC -23.8 | VDS 80.0 | share 0.15 rise 1 C | carries 0.00 us | emitter 0.56 A base 0.06 A
+fixed: vz=1000 rs=.5 rh=5 h=.5 r6=100 rdn=11 zf=1 dz=0 zp=1 sg=1 strike=2.5 rsh=2 vt1=2.2 vt2=3.8 td=0.35 td2=0.35 u2=1000000 vh=9.5 vh2=9.5 fwv=3.6 rsg=20 trip=169 trip2=169 vin=58.1 lp=.3 rp=30 gckr=0.5 c1=2 tvs=14 pnp=1 gl=1 rbb=100 rpc=10 gck=19.5 span=60 

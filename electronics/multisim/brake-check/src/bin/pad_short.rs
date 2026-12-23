@@ -37,7 +37,7 @@ fn main() {
     let tau = n("tau", 1.5) * 1e-9; k.add(Device::Resistor { p: sh, n: cs, r: 1e3 }); pre.push((k.add(Device::Capacitor { p: cs, n: 0, c: tau }), 0.0));
     let (qg, qe) = (k.node(), k.node()); let qd = k.add(Device::VSource { p: qe, n: 0, v: 0.0 }); k.add(Device::Resistor { p: qe, n: qg, r: 40.0 }); pre.push((k.add(Device::Capacitor { p: qg, n: 0, c: 60e-12 }), 0.0));
     k.add(Device::Mosfet { d: gate, g: qg, s: 0, model: MosfetModel { kp: 1.0 / (n("rq", 5.0) * 10.0), vt0: 2.0, lambda: 0.0, polarity: Polarity::N } });
-    let h = n("h", 1.0) * 1e-9; let mut c = CircuitEnv::new(k, h); c.set_newton_tolerance(1e-5); for (x, v) in pre { c.precharge(x, v); }
+    let h = n("h", 1.0) * 1e-9; let mut fq = [0.0f64; 5]; let mut eon = 0.0f64; let mut c = CircuitEnv::new(k, h); c.set_newton_tolerance(1e-5); for (x, v) in pre { c.precharge(x, v); }
     let (thr, dcmp, dsd) = (n("thr", 86.0) * 1e-3, n("dcmp", 0.35) * 1e-6, n("dsd", 1.0) * 1e-6); let settle = 5e-6; let at = settle + if i0 > 0.0 { 15e-6 } else { 0.0 };
     let (mut over, mut hit, mut shut, mut hi, mut came) = (None::<f64>, None::<f64>, false, false, i0 == 0.0); let (mut iy, mut il, mut vd, mut ia, mut ea, mut ey, mut fm, mut ifd, mut vb, mut gone, mut pwm) = (0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0, 0.0, 0.0f64, 0.0f64, 0.0f64, None::<f64>, 0u32);
     let (mut t, mut nx, every) = (0.0, 0.0, n("trace", 0.0) * 1e-6); let end = settle + n("span", if short { 25.0 } else { 60.0 }) * 1e-6;
@@ -51,10 +51,10 @@ fn main() {
         if mark { c.mark_discontinuity(); }
         let o = match c.try_step() { Ok(o) => o, Err(x) => { println!("FAIL: the solver gave up at {:.2} us: {x}", t * 1e6); std::process::exit(1) } }; t += h; let (v, i) = (&o.node_voltages, &o.device_currents);
         if t < settle - 1e-7 { continue }
-        if over.is_none() && v[cs] > thr { over = Some(t); } fm = fm.max(v[cs]); let _ = i[shunt]; let y = i[ch] - i[av]; iy = iy.max(y); il = il.max(i[lc]); vd = vd.max(v[d] - v[s]); ia = ia.max(-i[av]); let w = (v[d] - v[s]).max(0.0); ea += (-i[av]).max(0.0) * w * h; if hit.is_some() { ey += y.max(0.0) * w * h; } ifd = ifd.max(i[fd]); vb = vb.max(v[bus]); let _ = out;
+        if over.is_none() && v[cs] > thr { over = Some(t); } fm = fm.max(v[cs]); let _ = i[shunt]; let y = i[ch] - i[av]; iy = iy.max(y); il = il.max(i[lc]); vd = vd.max(v[d] - v[s]); ia = ia.max(-i[av]); let w = (v[d] - v[s]).max(0.0); ea += (-i[av]).max(0.0) * w * h; { let q = i[fd]; for (x, l) in fq.iter_mut().zip([270.0, 200.0, 100.0, 50.0, 10.0]) { if q > l { *x += h; } } eon += y.max(0.0) * w * h; } if hit.is_some() { ey += y.max(0.0) * w * h; } ifd = ifd.max(i[fd]); vb = vb.max(v[bus]); let _ = out;
         if hit.is_some() && gone.is_none() && y < 1.0 { gone = Some(t); }
         if every > 0.0 && t >= nx && t > at - 1e-7 { nx = t + every; println!("  {:7.3} us  Y {y:6.1} A  coil {:6.1}  VDS {:5.1}  gate-source {:5.2}  filter {:5.1} mV  bus {:5.1}", (t - at) * 1e6, i[lc], v[d] - v[s], v[gate] - v[s], v[cs] * 1e3, v[bus]); }
     }
     let us = |x: Option<f64>| x.map_or("never".into(), |x| format!("{:.2} us", (x - at) * 1e6));
-    println!("Y at most {iy:.0} A | coil {il:.0} A | VDS {vd:.1} V, avalanche {ia:.0} A {:.2} mJ | Y's energy while opening {:.2} mJ | diodes {ifd:.0} A | bus {vb:.1} V | filter {:.1} mV of {:.0} | over {} gate pulled {} Y open {}{}", ea * 1e3, ey * 1e3, fm * 1e3, thr * 1e3, us(over), us(hit), us(gone), if short { String::new() } else { format!(" | {pwm} switchings") });
+    println!("Y at most {iy:.0} A | coil {il:.0} A | VDS {vd:.1} V, avalanche {ia:.0} A {:.2} mJ | Y's energy while opening {:.2} mJ | diodes {ifd:.0} A | bus {vb:.1} V | filter {:.1} mV of {:.0} | over {} gate pulled {} Y open {}{}", ea * 1e3, ey * 1e3, fm * 1e3, thr * 1e3, us(over), us(hit), us(gone), if short { format!(" | diodes over 270 / 200 / 100 / 50 / 10 A for {} us", fq.map(|x| format!("{:.2}", x * 1e6)).join(" / ")) } else { format!(" | {pwm} switchings, Y {:.0} uJ each", eon * 1e6 / pwm.max(1) as f64) });
 }

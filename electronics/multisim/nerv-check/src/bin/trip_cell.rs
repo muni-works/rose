@@ -2,6 +2,7 @@
 //! Values are typed in from nerv.loon. Predicted. The shunt current and the pack side's voltage are given: a straight rise of rate= A/us from i0= A, and a fall within fall= us once both gates are empty (breaker_a: 226 A in about 0.1 us). VIN falls from vin= to vlow= while the current rises.
 //! By rule: the comparator (delay tpd= ns, offset vos= mV on top of the threshold, output 40 ohm), the latches (logic delays), U2 (toff= us from its enable pin to the pull-down).
 //! old=1: the latch path of c8b4ec79 (47k, both latches through diodes, C185 to empty). Without it 7106946e: copy 1 pulls STOP_CLR (C11 behind 470 ohm) with Q74 and L2_CLR with Q92, copy 2 only L2_CLR, 10k at every gate, L2_CLR held up by U51 through 2.2k.
+//! tshort=1 with test=1: the test pulse ends the moment both pads are empty, as the current of a real short does.
 //! cg= pF at the strike transistor's gate: less of it makes the strike shorter. pn2=0: only one PNP per pad.
 //! kpn= gain of the latch transistor BSS123W, vtn= its threshold, c2= nF at STOP2_CLR.
 //! copy=1 pulls STOP_BOTH (both latches), copy=2 only STOP2_CLR with its 470 nF. stop= the stop input is ideal. test=1: no short, the test transistor pulls the measuring input down instead.
@@ -12,7 +13,7 @@ use vcad_ecad_sim::circuit::{BjtModel, Circuit, CircuitEnv, Device, MosfetModel,
 
 fn main() {
     let a: BTreeMap<String, String> = std::env::args().skip(1).map(|s| s.split_once('=').map(|(k, v)| (k.into(), v.into())).expect("key=value")).collect();
-    for k in a.keys() { assert!(["copy", "rate", "i0", "vin", "vlow", "fall", "lsh", "tj", "tpd", "vos", "toff", "test", "span", "h", "trace", "rin", "vtn", "cb", "thr", "kpn", "c2", "old", "cg", "pn2"].contains(&k.as_str()), "unknown option {k}"); }
+    for k in a.keys() { assert!(["copy", "rate", "i0", "vin", "vlow", "fall", "lsh", "tj", "tpd", "vos", "toff", "test", "span", "h", "trace", "rin", "vtn", "cb", "thr", "kpn", "c2", "old", "cg", "pn2", "tshort"].contains(&k.as_str()), "unknown option {k}"); }
     let o = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap());
     let old = o("old", 0.0) > 0.0; let (copy, tj, vin) = (o("copy", 1.0), o("tj", 25.0), o("vin", 58.1)); let test = o("test", 0.0) > 0.0;
     let mut k = Circuit::new(); let mut nm: Vec<(usize, f64)> = vec![];
@@ -57,7 +58,7 @@ fn main() {
     for _ in 0..(20e-6 / h) as usize { e.step(); }
     if test { e.set_value(ts, 10.0); e.mark_discontinuity(); }
     let (rate, i0, vlow, tf) = (o("rate", 60.0), o("i0", 0.0), o("vlow", 21.0), o("fall", 0.1)); let lim = o("thr", 0.1457) + o("vos", 0.0) * 1e-3; let i_trip = lim * 1000.0;
-    let (mut t, mut low, mut f, mut fx, mut ideal) = (0.0f64, false, i0, i0, None::<f64>); let mut flip = None::<(f64, bool)>; let mut at: BTreeMap<&str, f64> = BTreeMap::new(); let mut on = (f64::NAN, 0.0f64); let (mut ipos, mut ineg, mut vpn, mut vpnl, mut over) = (0.0f64, 0.0f64, 0.0f64, 9e9f64, 0.0f64); let mut empty = None::<(f64, f64)>; let mut nx = 0.0; let mut again = false; let mut lowest = [9e9f64; 2]; let mut peak = 0.0f64; let mut gmin = 0.0f64; let mut held = [0.0f64; 2]; let _ = &nm;
+    let (mut t, mut low, mut f, mut fx, mut ideal) = (0.0f64, false, i0, i0, None::<f64>); let mut flip = None::<(f64, bool)>; let mut at: BTreeMap<&str, f64> = BTreeMap::new(); let mut on = (f64::NAN, 0.0f64); let (mut ipos, mut ineg, mut vpn, mut vpnl, mut over) = (0.0f64, 0.0f64, 0.0f64, 9e9f64, 0.0f64); let mut empty = None::<(f64, f64)>; let mut nx = 0.0; let mut again = false; let mut lowest = [9e9f64; 2]; let mut peak = 0.0f64; let mut gmin = 0.0f64; let mut held = [0.0f64; 2]; let mut freed = false; let _ = &nm;
     while t < o("span", 60.0) * 1e-6 {
         let i = if test { i0 } else if let Some((te, ie)) = empty { (ie * (1.0 - (t - te) / (tf * 1e-6))).max(0.0) } else { i0 + rate * t * 1e6 };
         peak = peak.max(i); e.set_value(load, i); if !test { let frac = ((i - i0) / (rate * 3.7)).clamp(0.0, 1.0); if empty.is_none() { e.set_value(src, vin + (vlow - vin) * frac); } else { let x = ((t - empty.unwrap().0) / 1e-6).min(1.0); let v0 = vin + (vlow - vin) * ((peak - i0) / (rate * 3.7)).clamp(0.0, 1.0); e.set_value(src, v0 + (80.0 - v0) * x); } }
@@ -68,6 +69,7 @@ fn main() {
         if v[d] < 10.0 { at.entry("strike drain low").or_insert(t); if on.0.is_nan() { on.0 = t; } on.1 = t; }
         for (j, &q) in pads.iter().enumerate() { if v[q] - v[s] < 10.0 { at.entry(if j == 0 { "gate falling (10 V)" } else { "gate 2 falling" }).or_insert(t); } if v[q] - v[s] < 2.0 { at.entry(if j == 0 { "gate empty (2 V)" } else { "gate 2 empty" }).or_insert(t); } } gmin = gmin.min(v[pads[0]] - v[s]);
         if empty.is_none() && pads.iter().all(|&q| v[q] - v[s] < 2.5) && !test { empty = Some((t, i)); }
+        if test && !freed && o("tshort", 0.0) > 0.0 && pads.iter().all(|&q| v[q] - v[s] < 2.5) { freed = true; e.set_value(ts, 1e9); e.mark_discontinuity(); }
         ipos = ipos.max(c[dp]); ineg = ineg.max(c[dn]); vpn = vpn.max(v[p] - v[n]); vpnl = vpnl.min(v[p] - v[n]); over = over.max(v[inn] - v[p]);
         // Latch 1: preset below 0.9 V, 10 ns. Latch 2: Schmitt gate 0.8 V lowest falling threshold, 10 ns more.
         for (j, x, y) in [(0, "latch 1", 0.9), (1, "latch 2", 0.8)] { if lat[j] < y && (j == 1 || copy < 1.5) { held[j] += h; if !at.contains_key(x) { at.insert(x, t); } if !at.contains_key("latch set") { at.insert("latch set", t); e.set_value(kdrv, 3.3); e.mark_discontinuity(); } } }
