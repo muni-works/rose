@@ -26,7 +26,8 @@ for(const[g,n]of[[1,'ft0'],[-1,'ft1']])L(n,`[loft #[${(g>0?rows:rows.slice().rev
 const tr=[...curve(-x0-.6,x0+.6,14),[x0+.6,TOP+1],[-x0-.6,TOP+1]]
 const troughs=[ypoly(16,Y-16+3,tr),ypoly(-Y-3,Y-16+3,tr)]
 const wide=[[12.2,49.2],[16,52],[17,56.5]],wd=[...wide,...wide.slice().reverse().map(([x,z])=>[-x,z])]
-L('left',`[union ${ypoly(Y+.01,1.5,wd)} ${ypoly(Y,T,[...arc(RO,end(RO,FWD),180-J).slice(0,-1),...foot,...arc(RO,180+J,360-end(RO,BACK)).slice(1),...arc(17.6,360-end(17.6,BACK),end(17.6,FWD))])}]`)
+const EAR=28,pt=(r,a)=>arc(r,a,a+1)[0] // the two ends stand up as ears, so the stop's faces are 10 long
+L('left',`[union ${ypoly(Y+.01,1.5,wd)} ${ypoly(Y,T,[pt(EAR,end(EAR,FWD)),pt(EAR,end(EAR,FWD)+9),...arc(RO,56,180-J).slice(0,-1),...foot,...arc(RO,180+J,304).slice(1),pt(EAR,360-end(EAR,BACK)-9),pt(EAR,360-end(EAR,BACK)),...arc(17.6,360-end(17.6,BACK),end(17.6,FWD))])}]`)
 const E=Math.acos((84-AX)/RO)/R
 L('right',`[union ${ypoly(-Y-1.51,1.5,wd)} ${ypoly(-Y-T,T,[...arc(RO,E,180-J).slice(0,-1),...foot,...arc(RO,180+J,360-E).slice(1)])}]`)
 L('pivot',yc(0,-Y-T-6.2,AX,6,6.7)) // the right arm turns on it, plain bearing in between
