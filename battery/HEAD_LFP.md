@@ -410,7 +410,7 @@ Every limit made for the old cells, from the library on main. **All new values a
 
               | | what | who |
               |---|---|---|
-              | supply | **16.2 V for the neck motors** (was 20), ±1 %, regulated right before the plug to the head, about 6 W for both; clamp 17.0 V ±2 %; separate latching cut-out 18.2 V ±2 %. *hart's figures by hand; audit asked for 16 V and decides* | base, skul |
+              | supply | **16.2 V for the neck motors** (was 20), ±1 %, regulated right before the plug to the head, about 6 W for both; clamp 17.0 V ±2 %; separate latching cut-out 18.2 V ±2 %. **audit agrees (2026-12-23)**; regulated behind the losses, foot switches without the motor current, ±1 % with temperature and ageing. The clamp is tested at every start | base, skul |
               | base lifted or leaning | the motor supply goes off in hardware: a switch in every foot, in series. The weight figures only hold upright (audit) | base, nogn, skul |
               | foot switch stuck closed | a chip in the base reads each one; it sits behind resistors, so that a fault in it can't bridge the chain. One foot lifting is enough to switch off; when the base is lifted all must open, otherwise the motors stay off until a person has looked. The acceleration sensor in the head locks the nod too, by program, as an extra | nogn |
               | power limit per motor | turn 1.5 to 3 W, nod about 1.5 W, plus what the electronics draw, once measured | head, nogn |
@@ -434,6 +434,9 @@ Every limit made for the old cells, from the library on main. **All new values a
                    | cut-off at its highest, 15.3 V ±1 % | 15.45 | 15.45 |
 
                    So 16.0 has no room, 16.2 has 0.21 V. Only if the converter regulates behind its own losses and the foot switches don't carry the motor current; without that about 16.7. What counts for the force is the clamp, 17.35 V at most, 18.6 if it fails. nogn checks its cut-off's tolerance and speed: never under 15 V at the motor.
+                   - **audit (2026-12-23): yes.** nogn also calculates the failed clamp, 18.6 V: up to 40 N, not over.
+                   - **For the first bench run:** the voltage at the head while both motors start, contacts new and with 0.5 Ω more. The 0.3 V dip is a guess and bigger than the room of 0.21 V; too deep a dip only trips for nothing.
+                   - **The program reports the voltage at the head.** Worn contacts show as the head switching off for no reason. Then look at the plug first, never raise the supply.
                 3. *Kind of angle sensor for turning.* nogn's row 140 decides.
                 4. *Latch tab at 38.5 to 41.5 mm from the turning axis.* gryp confirms that nothing turns past it closely enough to catch a finger.
                 5. *Finger test, only 3° to spare.* Redo it with the opening 1 mm off to one side and with the soft cover, once the shape stands.
