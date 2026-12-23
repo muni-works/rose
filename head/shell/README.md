@@ -27,7 +27,7 @@ The slices need the board's points, which are not in here (NVIDIA's model).
 
 In through 39 round holes, 2.5 cm2, in the flat underside behind the neck. They match mouth and ears: same grid, same biggest hole, smaller toward the edge (`../desk/cooling/airholes.mjs`). Nothing in the back. Then through a duct behind the computer, over its rear edge, to a hood over the suction side of the kit's own fan. Out at the ears (2.9 cm2), the gap round the neck (4.6) and the eye holes (2.1 beside the lenses). The duct is part of the rear half, no extra part, no second fan. Narrowest place 3.7 cm2.
 
-- **Room:** duct and hood to the computer 1.2, to the sound board 2.4, to the frame 2.3, to the neck 1.9, also while the half slides on.
+- **Room:** duct and hood to the computer 1.3, to the sound board 1.1, to the frame 2.3, to the neck 2.2, also while the half slides on.
 - **Cables (sockets from NVIDIA's own 3D file, paths by hand with 10 mm bends, 5 for the ribbons):** all sockets we use are on the robot's left edge or the front edge, the duct is at the back and on the right. Nearest to the duct: power 24, USB to the sound board 33, USB to the CAN adapter 47, both camera ribbons 34. A straight plug 45 long in any socket on the left edge still clears it by 12. **Not in NVIDIA's file: the fan's own lead.** Look at it on the real board, it must not stand up between hood and fan.
 - **Water:** the holes face down. The duct's floor drains through them (a few mm may stay in the small ones), its wall, at least 8 high, keeps water off the rest.
 - **The head is not rainproof at the eyes.** The eye holes are open round the lenses, with no disc and no seal. That is on purpose, keep it simple. Making the holes tighter would change the look.
