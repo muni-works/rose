@@ -9,6 +9,7 @@ const flow=(f,slot,out,turns)=>{const[V,p]=FAN[f],v=V*1e-3,fin=p*.5/(v*.5)**2;re
 // P all in, C the chip's share, back: part of the drawn-in air that is the head's own warm air, R chip to cooler air K/W
 const hot=(P,C,q,back,ua,R)=>{const w=RHO*CP*q,t=P/(ua+w*(1-back));return{air:ROOM+t,chip:ROOM+back*t+R*C}}
 const good={ua:U(30,13)*SKIN,back:.1,R:1},mid={ua:U(19,10.5)*SKIN,back:.25,R:1.5},bad={ua:U(12,8)*SKIN,back:.5,R:2}
+export{flow,hot,good,mid,bad,bis}
 if(process.argv[2]!=='lib'){
 for(const slot of[3,4,5]){for(const f of['low','high']){const q=flow(f,slot,EAR+NECK,3);console.log(`slot ${slot} cm2, fan ${f}: ${(q*1e3).toFixed(2)} l/s`);for(const[P,C]of[[15,10],[20,15],[30,25]])console.log(`   ${P} W in all: air in the head / chip  `+[['good',good],['middle',mid],['bad',bad]].map(([n,c])=>{const h=hot(P,C,q,c.back,c.ua,c.R);return n+' '+h.air.toFixed(0)+' / '+h.chip.toFixed(0)}).join('   '))}}
 // fan speed cut to 60 percent for quiet: flow goes with speed
