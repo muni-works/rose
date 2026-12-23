@@ -1558,3 +1558,8 @@ Cam: "i don't think we need a board at all - why doesn't the usb just connect th
 - **Stop:** pull the plug or take the head off, so the plug is easy to reach and the head comes off with one hand on the latch, also while moving.
 
 **hart:** desk is the default, only real 48 V at the robot's contacts switches to robot, in hardware. Or 16.2 V for the neck motors on the robot too, then one set of limits holds everywhere. nogn compares. The desk's force figures never cover the robot at 48 V.
+
+**Simple base, gryp's lock drawn and clear (23 December, by hand):** no bolt, no coil, switches A and B stay in the head. Wires from the contacts under the latch to the back, 12 wide, 4.4 high left when pressed. Four M3 from below through the plate, 25.4 from the middle at 45, 135, 225 and 315 degrees, spacers 4 across.
+- **Taking the head off is no fast stop and needs two hands:** the head first turns against the neck up to 95 degrees, 190 at worst, then the lock turns 45. The springs hold about 7 Nm, the base's rubber only 2 to 5.
+- **Pressing the latch is the fast stop:** switch A in the head opens at once. The line that wakes the charger runs through A, with short pads as a backup that part after about 11 degrees, power pads after 26 or more. Open: whether A cuts only the motors or everything, and whether the head may start by itself after that. With audit and nogn.
+- **Water:** floor at -22 everywhere, pads 4.2 above it, board 2.6. Two drains, 6 wide and 2 high, from the front of the lock and from the wire channel, on top of the plate, down and out beyond the rubber ring.
