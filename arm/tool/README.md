@@ -180,8 +180,9 @@ the tool, which leaves one fewer motion to learn.
 
 **Clamp.**
 - The tool goes in with its lugs in the gaps between the claws (80° gaps), then turns +45°. The lugs ride onto the leaf springs.
-- Each leaf is 17-7 PH, 0.75 × 3.15, over the whole claw. Drawing, force and stress: `chuk-spring.md`. (The 0.75 × 3.2 × 15 leaf in `numbers.txt` and `gen_chuk3.py` is the old one.)
-- **Don't rely on this clamp until the spring is tested.**
+- Each leaf is 17-7 PH, 0.75 × 3.15, over the whole claw, in two heights, picked for each claw. Drawing, force and stress: `chuk-spring.md`. (The 0.75 × 3.2 × 15 leaf in `numbers.txt` and `gen_chuk3.py` is the old one.)
+- **Don't rely on this clamp until the spring is tested.** By hand it is too weak for the max's full payload.
+- **Power on only with a tool locked in.** Look for all three leaves before a tool goes in: a loose one can short the power.
 - The leaves push the lugs up, which pulls the plate onto the face. About 53 N per leaf, 159 N total, 45 to 274 with all tolerances.
 - **This is the weak point to bench first:** a thicker leaf or a two-leaf stack is the fallback.
 - Twist to lock is about 1.2 N·m. J7 has the torque on every arm.
