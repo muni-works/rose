@@ -9,17 +9,17 @@ State 23 December 2026. Nothing is ordered. Nothing is weighed yet. The neck isn
 | Neck motor, RobStride RS05 | 2 | about $70 ex factory (CNY 499 in RobStride's price list, July). Shops take about 1.8 to 3 times as much, no shop price seen | 191 g ±3 (manual) |
 | Computer, NVIDIA Jetson Orin Nano Super dev kit with its fan | 1 | $249, NVIDIA's list price, not checked again | about 190 g, guess |
 | Cameras, Raspberry Pi v2 | 2 | about $20, guess | 3 g, guess |
-| Speaker, Same Sky CES-36269-24-L200 | 1 | $6.87, seen | about 10 g, guess |
-| Sound board | 1 | not chosen: $8 to $25, seen | about 15 g, guess |
+| Speaker, [Same Sky CES-36269-24-L200](https://www.sameskydevices.com/product/resource/ces-36269-24-l200.pdf) | 1 | $6.87, seen | about 10 g, guess |
+| Sound board with two microphones, [Seeed reSpeaker Lite](https://www.seeedstudio.com/ReSpeaker-Lite-p-5928.html) 107990273, plus an angled USB-C cable | 1 | $22 to $25, seen, cable about $8, guess | about 20 g, guess |
 | USB to CAN adapter | 1 | Cam has one | about 20 g, guess |
 | Frame, printed PA12, two halves | 1 | about $25, guess | 10 g, from the drawing's volume |
 | Shell, printed PA12, two halves | 1 | about $120, guess | about 210 g, from an earlier shell's volume |
 | Cables, plugs, screws | | about $40, guess | about 80 g, guess |
 | Neck metal and the head's half of the chuk | | about $250, guess | about 300 g, guess |
 
-**Head: about 0.55 kg, somewhere from 0.45 to 0.7.** About $500.
+**Head: about 0.55 kg, somewhere from 0.45 to 0.7.** About $520.
 **Neck with both motors: about 0.7 kg, somewhere from 0.6 to 0.8.** About $390 with motors at the factory price, $500 to $670 at shop prices.
-**Together: about 1.25 kg, and $890 to $1,170.**
+**Together: about 1.25 kg, and $910 to $1,190.**
 
 For anything about safety, falls and tipping keep counting **1.5 kg** until the real parts are weighed.
 

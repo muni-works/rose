@@ -2,24 +2,37 @@
 
 Holds the kit board on its four holes, down to the neck's two arms. Head frame of reference: x forward, y the robot's left, z up.
 
-**Drawing, do not make.** Strength and the join to the neck's arms are not done.
+**Drawing, do not make.** The join to the neck's arms is not done.
 
 - `head-frame-left.loon`, `head-frame-right.loon`: written by `frame.mjs` (`PADS=none OV=2.2 NS=16`). Both exported files are closed.
 - **No landings.** Four pads were tried. One arm hit the board, and the pads gained only 0.1 to 0.15 mm. Left out.
-- **The shell gets 2 mm wall instead of 2.5 at three spots**, 14 round, running out over 6: (-55,41,70), (-56,-39,57), (20,44,121). 1.25 free to the board there.
-- **100 N on 10 mm, calculated (`push.rs`, 0.5 blocks, 1870 MPa):**
+- **The shell gets 1.85 mm wall instead of 2.5 at three spots**, 14 round, running out over 6: (-55,41,70), (-56,-39,57), (20,44,121).
+- **Stiffer seam, all on the inside:** within 26 of the seam the inner edge gets thicker, up to 6 mm, wherever board and frame leave at least 1.4 while the halves slide on. Within 24 of the two lower spots too. Nothing changes outside.
+- **100 N on 10 mm, calculated (`push.rs`, H0=0.9 H1=1.85 TH=6 HW=26 Z0=70, 0.5 blocks, 1870 MPa).** Goal was about 1 mm left to the board, met:
 
-| Pushed at | Shell moves at the tightest spot | Left to the board |
-|---|---:|---:|
-| seam, upper left (17,47,112) | 0.94 | 0.41 |
-| upper left front (22,46,122) | 0.90 | 0.45 |
-| seam, higher (17,45,126) | 0.86 | 0.49 |
-| lower left rear (-57,43,70) | 0.51 | 0.74 |
-| lower right rear (-57,-40,56) | 0.44 | 0.81 |
+| Pushed at | Left to the board |
+|---|---:|
+| seam, upper left (17,47,112) (22,46,122) (17,45,126) | 1.08 to 1.11 |
+| upper right | 1.07 |
+| lower left | 1.14 |
+| lower right | 1.15 |
+| (-40,48,80) | 1.17 |
+| upper left, seam counted as weak as a hinge | 1.08 |
+| upper left, plastic a quarter softer (1400 MPa) | 0.96 |
 
-  The seam counts only as a 0.5 thin web, so nearly a hinge. A good tongue should do better. With plastic a quarter softer (1400 MPa) 0.09 is left at the first spot. The upper right (-3,-46,126) was only run with 2.5 wall everywhere: 1.02 left.
-- **Not covered:** print and mounting errors. Guessed at 0.5 and 0.3 mm, together they use up the 0.4. So measure the gap at the upper left on the first print, and push on it, before a computer goes in.
+- **Not covered:** print and mounting errors. Guessed at 0.5 and 0.3 mm, together 0.8 of the 1.1. So measure the gap at the upper left on the first print, and push on it, before a computer goes in.
 - **A fall is far beyond this.** rose's simulation gives 2,000 to 3,650 N on the floor. The shell is not made for that.
-- **Fit with everything in (`fit.rs`, on the exported files):** frame to cameras 0.60, board and its plugs 1.53, neck 1.89, shell 1.01 while its halves slide on. Plug holder 15 away. CAN adapter, sound, speaker and both microphones have a place each, the tightest is the right microphone with 0.59. A 4 mm round cable passes from the plugs to the adapter and from the power plug to the neck's left arm. Sizes of adapter, sound, speaker and microphones are guesses until the parts are chosen.
+- **Fit with everything in (`fit.rs`, on the exported files):** frame to cameras 0.60, board and its plugs 1.53, neck 1.89, shell 1.01 while its halves slide on. Plug holder 15 away. A 4 mm round cable passes from the plugs to the adapter and from the power plug to the neck's left arm.
+- **Frame strength, by hand as bars (`frame_load.mjs`):** 30 N on one corner of the board gives up to 17 to 20 MPa and up to 2.4 to 3.3 mm, worst at the front left. On all four corners 7 MPa and 0.9 mm. Reserve about 2.3 to 2.6 in PA12. Not a fall.
+- **Places for the small parts, all in at once** (box, middle, room left all round):
 
-`fit.rs` and `push.rs` need `field.bin` and the board's points, which are not in here (NVIDIA's model).
+| Part | Box counted | Middle | Room left |
+|---|---|---|---:|
+| Speaker, Same Sky CES-36269-24-L200, upright behind the mouth | 9 x 36 x 26 | (41.5, 0, 63) | 1 |
+| Sound board, Seeed reSpeaker Lite (107990273), top back | 84 x 45 x 10, with an angled USB plug | (-26, 3, 122) | 0.95 |
+| USB to CAN adapter, model still open, behind the speaker | up to 70 x 25 x 13, with its plugs | (27, 2, 78) | 3.9 |
+
+  The sound board has both microphones on it, takes the speaker directly and takes the head's own voice out of what it hears. A straight USB plug does not fit.
+  **To try on the bench:** how well it hears from the top back with the fan running, whether it removes the echo over USB, and that it drives a 4 ohm speaker. Seeed's pages don't say.
+
+`fit.rs`, `push.rs` need `field.bin` and the board's points, which are not in here (NVIDIA's model).
