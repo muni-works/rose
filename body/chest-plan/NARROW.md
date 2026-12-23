@@ -361,7 +361,7 @@ An earlier version of this table loaded the posts across their thin side and cam
 | Its inlet | 36 mm opening in the left rail, x 20, z 173 | 18 mm of air to the skin's inside |
 | Its way out | straight ahead, z 185 to 202 | nerv's resistor plug 3.5 above. About 25 mm to the skin's inside. **Outlet in the skin and its duct: not drawn** |
 | **Place for a second blower** | -24 to 28.5 / -77 to -62 / 148 to 200.5, outside the right rail | inlet to the skin with 5 mm of air, right rail 1.3. **The front right post and its tab stand 14.5 mm ahead of its outlet,** so it needs a bent duct |
-| Small brake channel's resistor, room | -25 to 25 / -70.7 to -60.7 / 98 to 142, flat on the right rail's outside | skin 6, second blower 6. **The pack is 4 mm behind that rail,** so brake's heat decides |
+| **Small brake channel's resistor,** one closed one, about 50 x 30 x 16 (brake, guess), proposal | -45 to -29 / -25 to 25 / 240.5 to 270.5, upright on the back crossbar, facing forward | **pack 29 with the shield between, shield 11, battery wires 32,** shoulder motors 11, gryp's way to the jammed bolt 6.5. hart hasn't agreed yet. On the right rail it doesn't fit, 0.7 to the skin and 7 to the pack |
 | Battery wires, 7 mm each: up from `J1` over the front bar | 34 to 66 / -37 to -23 / 242 to 249 | bar 1.5 |
 | to the left over the shield | 27 to 41 / -37 to 54.5 / 233 to 240 | shield 3.5, bar 2, post 2 |
 | down beside the shield | 27 to 41 / 47.5 to 54.5 / 206 to 240 | motor 4.9, post 2 |

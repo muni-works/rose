@@ -10,7 +10,7 @@
 | Pack at 10 A, slow walking | 16 | 157 mohm pack resistance |
 | nerv board at 10 A | 5 | nerv, calculated (21 W at 30 A and hot) |
 | Neck motor, head moving a lot | 4 | gryp |
-| Brake board | 3 | **guess** |
+| Brake board | 3 | **guess.** Retired on 23 December (Cam). Still in the sums below; nerv now counts with 6 instead of 5 W, so walking comes to about 29 instead of 31 |
 | **Walking, arms hanging** | **28** | |
 | The motors' own electronics: neck, both J1, waist, 0.86 W each | **+3.4** | up to 18 mA at 48 V by the manual (EL05, RS00, RS02), through gryp; planning figure until measured. For the RS06 the same figure is a **guess** |
 | **Together** | **31** | |

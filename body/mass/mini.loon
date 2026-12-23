@@ -32,8 +32,7 @@
   #["shell bosses, inserts, screws"                   1.0  200.0  100.0  350.0 "guess"]
   #["sole pad"                                        2.0   80.0   50.0  120.0 "guess"]
   #["nerv power board with cover"                     1.0  150.0  100.0  250.0 "guess"]
-  #["brake board"                                     1.0   60.0   45.0   75.0 "estimate"] ; nerv
-  #["brake resistor"                                  3.0   35.0   20.0   45.0 "estimate"] ; nerv
+  #["brake resistor, closed, 50 W"                    1.0   50.0   30.0   80.0 "guess"]    ; brake board retired 2026-12-23, the channel sits on nerv
   #["wiring and connectors, without the arms"         1.0  450.0  250.0  750.0 "guess"]
   #["stop switch, radio, sensors, fan"                1.0  160.0   80.0  300.0 "guess"]
   #["torc boards: drawn, but RobStrides have their own drives" 1.0 0.0 0.0 495.0 "guess"]
