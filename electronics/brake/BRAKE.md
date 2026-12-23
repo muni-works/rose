@@ -490,7 +490,7 @@ So two of them can stay hidden while walking. **Test pulses while standing with 
 
 - Only in the support until the board has been measured there.
 - A pulse right before each walk starts. Failed or missing: no walk, sit down.
-- A stated longest time a fault can stay hidden. **5 minutes, accepted by audit,** a choice, not calculated. nerv agreed and starts ending a walk at 4.5 minutes. Each pulse has to show both channels and each plug contact by itself. It finds an open contact, not a bad one. So a pulse at least every 5 minutes while standing, and a walk ends after 5 minutes at the latest: stand, pulse, walk on. A real braking in which both channels and all contacts were seen good counts as well.
+- A stated longest time a fault can stay hidden. **5 minutes, accepted by audit,** a choice, not calculated. nerv agreed and starts ending a walk at 4.5 minutes. Each pulse has to show both channels and each plug contact by itself. It finds an open contact, not a bad one. So a pulse at least every 5 minutes while standing, and a walk ends after 5 minutes at the latest: stand, pulse, walk on. A real braking counts for the two channels only, the contacts need the pulse (their amplifiers are off otherwise).
 
 **audit's conditions for no extra hardware (2026-12-22):**
 
