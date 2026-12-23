@@ -51,7 +51,8 @@
 
 ;; ==== module ====
 ;; Pins: 1 +Vin, 2 -Vin, 3 remote (open = on), 4 +Vout, 5 -Vout, 6 trim (open = 5.0 V). Symbol is a plain 6-pin part.
-;; Land drawn by kore from Traco's sheet of October 8, 2026, not checked by a second person yet. Module on F.Cu, everything else on B.Cu.
+;; Land drawn by kore from Traco's sheet of October 8, 2026, positions checked by audit, record still to come. Module on F.Cu, soldered on B.Cu.
+;; No copper under it on either side except its pins. The switch's parts don't fit beside it: PROPOSED a small board of their own above, see PLAN.md.
 [part "U101" "Connector_Generic:Conn_01x06" "Traco THR 10-4811WI, 5.0 V 2 A (land not checked)" "panel_power:Traco_THR10-48xxWI_THT" #["1" "+48V_MOD" "2" "GND48" "4" "+5V_RAW" "5" "GND5"]]
 ;; behind Q101, which KiCad does not count as a supply
 [flag "PF103" "+48V_MOD"]
