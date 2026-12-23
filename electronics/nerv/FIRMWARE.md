@@ -705,7 +705,7 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 
     - **Limit to motors off within 20 ms** (rose's count). By hand yes, to be measured on the bench; "off" is the stop command arriving, the ports follow 5 ms later:
       - *Joint:* about 10 ms after the 50 are over (5 ms cycle, answer, command).
-      - *Trunk and tilt rate:* about 17 to 18 ms: sensor and its filter 5, cycle 5, **a second reading over the limit** 5, command and motor 2 to 3. **So two readings in a row are all that fits.** More filtering would break the 20 ms. Whether two are enough against noise and knocks has to show on the bench. **30 ms pass in rose's simulation too** (2026-12-23), so a third or fourth reading would fit. Sent to audit by rose; until audit answers it stays at 20.
+      - *Trunk and tilt rate:* about 17 to 18 ms: sensor and its filter 5, cycle 5, **a second reading over the limit** 5, command and motor 2 to 3. **So two readings in a row are all that fits.** More filtering would break the 20 ms. Whether two are enough against noise and knocks has to show on the bench. **30 ms pass in rose's simulation too** (2026-12-23), **and audit has accepted 30 ms** (through rose). So the trunk gets up to four readings in a row instead of two; how many it takes, the bench shows.
     - Every simulated fall after such a fault went past both, the knees still at least 168 mm up. Joint: after 0.3 to 1.0 s standing or sitting, up to 1.6 in a held step. Tilt: up to 1.9 s, once 2.5.
     - **Not seen by either:** a limp or jammed joint that doesn't topple the robot, mostly while it stands still. So the person with the stop button stays.
     - Little room between good runs and limits (joint 0.8°, sideways 1°), and the runs have no sensor noise. Measure on the real robot before relying on them.
@@ -718,7 +718,8 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
       - The movement: 3° (knees 6°), one kind of joint at a time, one leg with the other, commanded by the check itself. Under 0.5° no start (audit agreed).
       - **Judge a joint only where stiffness times error gives at least 5 N·m:** about 1.0° at hips and knees (sideways and twist too), 1.1° at both ankle directions. Below that the result is **"not checked", never "good".** 5 N·m is rose's choice, higher if the real motor's reading is coarser.
       - Every limp knee, hip (forward) and ankle (forward) got at least 1.0° off, the smallest just 1.0. **Hip sideways, ankle sideways and twist only in about half the runs,** so those will often read "not checked".
-      - Twist gets no limit while moving: healthy and failed overlap.
+      - Twist gets no limit while moving: healthy and failed overlap. **A limp twist joint nobody notices: accepted in the support, has to be solved before free walking** (rose).
+      - Strap for this check: 50 to 150 N, aim for 100 (rose).
     - **A knee loose from its motor, seen only by the trunk:** slow sit, 24 runs: caught in 9, after 1.2 to 3.6 s, 8.5 to 8.7° backward. **In 15 no limit was passed.** Standing and in a held step after 0.5 to 3.2 s. The support caught all of them, knee at least 60 mm up, with 50 mm of slack standing and 10 mm sitting. So it doesn't replace the support or the person with the stop button.
 - **The gap may stay open only for tests on the support, never for walking without it.** Until one of the two is there and tested, **the person with the stop button is the only one who notices.**
 
@@ -1256,7 +1257,7 @@ Agreed with kore: red, 1 s on, then the code as short blinks, then a 2 s pause. 
      1. **While stopped, `PT_ON` low:** every motor port must read near 0 V. Otherwise wait for it to empty, then fault.
      2. **Still stopped, `PT_ON` high:** the motor ports must **stay** near 0 V, because the stop line blocks the source. Any voltage: a switch of the source is stuck, no arming.
      3. **Port 5, before it is switched on:** `PT_ON` high, it must rise at a plausible speed. Twice as fast = `R385` or `R406` shorted: no arming (audit). It has its own branch, which a stop doesn't switch off.
-     4. **After both latches are armed, every port still off:** `PT_ON` high. Each port must first read low, rise above 10 V at a plausible speed (twice as fast = a shorted resistor), and fall again after `PT_ON` goes low.
+     4. **After both latches are armed, every port still off:** `PT_ON` high. Each port must first read low, rise above 10 V at a plausible speed (twice as fast = a shorted resistor), and fall again after `PT_ON` goes low. **Since the 47 uF at the limb ports (2026-12-23) one push of 200 ms may not be enough:** *proposed:* up to four pushes of 200 ms with at least 800 ms between them, the ports keep their charge meanwhile (47k beside it, seconds). Not above 10 V after four: that port stays off. Needs audit's yes, because of the heat in `R385`/`R406`.
      5. **Ports on one at a time, motors not enabled:** after each one, every port that should still be off must stay near 0 V (audit). This finds two shorted diodes that join two ports.
      6. **Voltage on a port that should be off, at any time:** message with the port's number, store it, **no arming while it's there** (coordinator 2026-12-22).
      7. High before the test, no rise, or no fall: that port stays off until a new arming, with a message. **Never run it on a port that is on, and never use it to call such a port safe.**

@@ -548,6 +548,15 @@
 [limb 2 "P2"]
 [limb 3 "P3"]
 [limb 4 "P4"]
+;; 20 uF or more that stay, for the brake (its bus then stays under 57 V whatever the motors have). On the FET's side of the coil, where brake's model has it. Limb ports only, none at 5, 6, 7.
+;; ALUMINIUM ONLY: its own resistance (some tenths of an ohm) keeps the discharge into a short at the plug to 100 to 200 A. A ceramic or polymer one would ring through the coil at about 500 A.
+;; Not in [limb]: port 6 uses that too.
+[let limb_cap [fn [n p]
+  [part [str "C" [+ 1230 n]] "Device:C_Polarized" "47u 100V alu 10x10.2 (Honor RVT2A470M1010; brake needs 20u left)" "Capacitor_SMD:CP_Elec_10x10.5" #["1" [str p "_OUT"] "2" "GND"]]]]
+[limb_cap 1 "P1"]
+[limb_cap 2 "P2"]
+[limb_cap 3 "P3"]
+[limb_cap 4 "P4"]
 
 ;; ==== port test (coordinator 2026-12-22): about 25 mA into every port that is off, before any FET closes. PROVISIONAL until multisim has run it ====
 ;; Two switches in series for the motor ports: VIN - Q60 - Q62 - R355 - R384 - PT_BUS - two diodes in series per port. STOP_KILL low takes Q63's drive away through D141, so any
