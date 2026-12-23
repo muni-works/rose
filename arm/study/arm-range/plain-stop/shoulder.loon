@@ -7,7 +7,7 @@
 ; J2 STOP  none added: part 3's straps land on part 2's shoulders beside the cheeks. Metal meets at 2.5 and 189 deg outward, counted from J1's own plane (10 deg off vertical).
 ; IMPORT   run with VCAD_LOON_PATH set to the repo root
 
-[use shared.robstride [holes ring-pts RS02_OUT_PTS RS02_PIN_PTS]]
+[use shared.robstride [holes ring-pts RS02_FRONT_PTS RS02_OUT_PTS RS02_PIN_PTS]]
 [let q   0.0]                      ; J1's angle
 
 [let zp   4.0]                     ; chest plate, level with the output
@@ -37,15 +37,26 @@
       [difference [cz ra [- z0 1.0] [+ z1 1.0]] [cz rb z0 z1]]]]]]
 [let xy   [fn [x y z0 z1 r] [translate x y z0 [cylinder-n r [- z1 z0] 32]]]]
 
-; ---- chest block, steel, one piece ----
+; ---- chest block, one piece, 42CrMo4 hardened and tempered, 700 MPa yield or better ----
 ; screws and pins where rose's front left post has them: 49/-34.5, 47.7/-47, 49/32
 [let screws [fn [r z0 z1] [union [union [xy 49.0 -34.5 z0 z1 r] [xy 47.7 -47.0 z0 z1 r]] [xy 49.0 32.0 z0 z1 r]]]]
-[let pins   [fn [z0 z1] [union [xy 40.5 -48.0 z0 z1 2.0] [xy 42.0 -35.5 z0 z1 2.0]]]]
+; pins: 72 mm apart, one by each end. Both low (12.6 apart) they'd get 13 kN each when the lug hits the upper end, now 2.8 at most (4.3 kN on the block, pins alone)
+[let pins   [fn [z0 z1] [union [xy 40.5 -48.0 z0 z1 2.0] [xy 47.0 23.5 z0 z1 2.0]]]]
 [let chest-block
   [difference [union [screws 2.15 0.0 20.0] [pins 0.0 20.0]]
     [union [union [sector r1 r2 zp [- zf 0.4] b-mid b-half] [sector r1 [+ r2 2.0] zp [+ zp 3.0] b-mid b-half]]
       [difference [cz [+ r2 0.5] 0.0 20.0]
         [intersection [cz 72.0 zp [+ zp 3.0]] [bx 30.0 -52.5 zp 54.5 37.0 [+ zp 3.0]]]]]]]
+
+; ---- part 1, chest plate, 6061-T6, 4 mm. Outline as in ../j1-stop, not final: rose's posts decide ----
+; "csk": the nine M3x10 are countersunk 90 deg, 6.0 across, 1.35 deep, in front, flush: the cable lies over them and the block covers their edge, so the motor goes on first
+[let motor-screws [holes RS02_FRONT_PTS 3.4 -1.0 6.0]]
+[let back-screws [union [xy -49.0 33.5 -1.0 9.0 2.15] [xy -49.0 -36.5 -1.0 9.0 2.15]]]
+[let trim  [fn [r o] [intersection [cz r -1.0 9.0] o]]]
+[let ears  [union [union [trim 73.5 [bx 0.0 -52.5 0.0 54.5 -29.0 zp]] [trim 64.5 [bx -55.0 15.0 0.0 0.0 38.5 zp]]] [union [trim 63.6 [bx 0.0 20.0 0.0 54.5 37.0 zp]] [trim 73.5 [bx -55.0 -47.0 0.0 0.0 -30.0 zp]]]]]
+[let cab-slot [turn 40.0 [bx 25.0 -6.0 -1.0 47.0 6.0 5.0]]]       ; the cable's inner end goes down here and runs outward over the motor's face
+[let plate [difference [union [union [cz 21.6 -1.0 5.0] cab-slot] [union motor-screws [union [pins -1.0 9.0] [union [screws 2.15 -1.0 9.0] back-screws]]]]
+                       [union [cz 54.0 0.0 zp] ears]]]
 
 ; ---- part 2, 6061-T6, milled from one block ----
 [let y-w 40.0]                     ; half width at the floor
@@ -69,6 +80,6 @@
 [let part2 [turn q [difference part2-cuts [intersection [cz 60.0 0.0 100.0] part2-solid]]]]      ; corners cut to 60, so the hole in the chest's skin stays small
 
 [assembly
- #[[part "block" chest-block "steel"] [part "part2" part2 "al6061"]]
- #[[instance "block_i" "block" 0.0 0.0 0.0] [instance "part2_i" "part2" 0.0 0.0 0.0]]
- #[] "block_i"]
+ #[[part "plate" plate "al6061"] [part "block" chest-block "steel"] [part "part2" part2 "al6061"]]
+ #[[instance "plate_i" "plate" 0.0 0.0 0.0] [instance "block_i" "block" 0.0 0.0 0.0] [instance "part2_i" "part2" 0.0 0.0 0.0]]
+ #[] "plate_i"]

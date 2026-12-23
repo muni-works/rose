@@ -538,11 +538,13 @@ Nobody within 1.5 m stays the rule, because the padding doesn't protect a finger
 
 ### Plain stop and part 2, drawn
 [`plain-stop/shoulder.loon`](plain-stop/shoulder.loon), **do not make**. Checked on a grid only, nothing exported or measured.
-- **J1:** one lug under part 2's floor, one curved steel block (65 g) on the chest in front, held by the front post's three screws and two pins. Metal meets at −80 and +185°. No rings, no cage.
+- **J1:** one lug under part 2's floor, one curved steel block (65 g) on the chest in front, held by the front post's three screws and two pins, one by each end. At 4.3 kN sideways a pin gets 2.8 kN at most if the pins carry it alone, and the block about 450 MPa apart from the sharpest corners. So it has to be 42CrMo4, hardened and tempered to at least 700 MPa yield. Metal meets at −80 and +185°. No rings, no cage.
 - **J2: no extra part.** Part 3's straps land on two shoulders beside part 2's cheeks. Metal meets at 2.5 and 189° outward, counted from J1's own plane.
-- **Part 2 is one milled piece of 6061-T6,** about 310 g, and replaces the two bent brackets. J2's axis lies 62 mm in front of J1's face. By calculation it bends at 148 to 161 N·m, after the arm (about 120).
+- **Part 2 is one milled piece of 6061-T6,** about 330 g, and replaces the two bent brackets. J2's axis lies 62 mm in front of J1's face. By calculation it bends at 148 to 161 N·m, after the arm (about 120).
+- **Part 1, the chest plate,** 4 mm 6061-T6, about 90 g, in the same file. Nine countersunk M3 into the RS02. The outline follows rose's posts and isn't final.
+- **J1's cable fits by calculation:** between r 20 and 35.5 with four wires on top of each other. Wires 2 mm thick leave about 10 % spare length over the 265° (530 mm, about 3 turns), 2.5 mm thick only 4 %. **So the wires may be 2 mm across at most, insulation included.** The inner end goes through the plate's slot, the outer end through part 2's floor. Not tried.
 - It sweeps a circle of 60 mm radius from 13.5 mm in front of J1's face.
-- **Not checked:** the cable's spiral in 8.7 mm of height between r 19 and 36, the block's screws, the chest's skin, the bearing.
+- **Not checked:** the plate on rose's new posts, the chest's skin, the bearing, the cable's bending life.
 
 ## Before the arm goes above the present limit
 1. The bench test above, passed.
