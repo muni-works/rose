@@ -104,7 +104,7 @@ Proposed by the brake board, lymb and the coordinator agree (2026-12-22). **Rose
 - **Tightening is what the short thread limits.** By estimate it strips at about 2.7 kN if it's cut in aluminium, nobody knows the material. So by hand, about 1.2 N·m. The screws then carry the torque sideways, not by friction, so **check all of them for tightness after every run at full torque** (audit).
 
 ### Closed cover for the pair
-**On paper, do not make.** Asked for by brake, 2026-12-23. **Audit, 2026-12-23: enough of a reason on paper for the RS00 marked B up to 13 rad/s** (at `f43ff2fc`, the ring has changed since). That's not a release to make or run it. In the same [drawing](bench/motor_pair.loon). Checked on a 1.3 mm grid with the RS00 pair and with RS02 + RS06: nothing overlaps, and both layers are closed (cable holes aside).
+**On paper, do not make.** Asked for by brake, 2026-12-23. **Audit, 2026-12-23: enough of a reason on paper for the RS00 marked B up to 13 rad/s** (at `f074d051`). That's not a release to make or run it. In the same [drawing](bench/motor_pair.loon). Checked on a 1.3 mm grid with the RS00 pair and with RS02 + RS06: nothing overlaps, and both layers are closed (cable holes aside).
 
 ![Two cuts through the covered pair](bench/pair_cover.png)
 
@@ -131,9 +131,9 @@ Proposed by the brake board, lymb and the coordinator agree (2026-12-22). **Rose
 | can | energy at most | what 6 mm holds, scaled down to the can's width |
 |---|---:|---:|
 | 13 × 25 mm (50 µF) | 25 J (audit's sum, mine was 22) | about 210 J |
-| 18 × 36 mm (150 µF) | 62 J | about 400 J |
+| 18 × 36 mm (150 µF) | 68 J (audit's sum, mine was 62) | about 400 J |
 
-- **So a factor of 6 to 8, but not proven** (audit accepts the scaling as an estimate)**:** the scaling is mine, our sheets are smaller and screwed, and a sharp splinter goes through more easily than a blunt cylinder. The motors' own housings aren't counted. Nobody has measured how hard a lid really flies.
+- **So a factor of about 6 to 8, but not proven** (audit accepts the scaling as an estimate)**:** the scaling is mine, our sheets are smaller and screwed, and a sharp splinter goes through more easily than a blunt cylinder. The motors' own housings aren't counted. Nobody has measured how hard a lid really flies.
 - **Pressure:** the same gas raises the box by at most 3 kPa, about 145 N on the largest sheet. The box isn't airtight, and that's right.
 - **A battery fire or a hydrogen flash is not covered.** There's no battery in this test.
 
