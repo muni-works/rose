@@ -1,0 +1,10 @@
+// rings of the smooth skin, inward by w. args: w n step out.loon NAME
+static CXV:std::sync::OnceLock<f64>=std::sync::OnceLock::new();
+fn cx()->f64{*CXV.get().unwrap_or(&-6.)}
+fn ray(z:f64,t:f64,w:f64)->f64{let f=|r:f64|sk([cx()+r*t.cos(),r*t.sin(),z])+w;if f(0.05)>0.{return 0.}let(mut a,mut b)=(0.05,0.05);while f(b)<0.&&b<95.{a=b;b+=1.}for _ in 0..40{let m=(a+b)/2.;if f(m)<0.{a=m}else{b=m}}(a+b)/2.}
+fn ring(z:f64,w:f64,n:usize)->Vec<f64>{(0..n).map(|i|ray(z,i as f64/n as f64*std::f64::consts::TAU,w)).collect()}
+fn main(){setup();let top=|x:f64|{let(mut lo,mut hi)=(100.,170.);for _ in 0..40{let m=(lo+hi)/2.;if sk([x,0.,m])<0.{lo=m}else{hi=m}}lo};let ap=(-300..100).map(|i|i as f64*0.1).max_by(|a,b|top(*a).partial_cmp(&top(*b)).unwrap()).unwrap();CXV.set(ap).unwrap();eprintln!("highest at x {ap:.1}");let a:Vec<String>=std::env::args().collect();let w:f64=a[1].parse().unwrap();let n:usize=a[2].parse().unwrap();let st:f64=a[3].parse().unwrap();
+ let ext=|s:f64|{let(mut lo,mut hi)=(90.,90.+s*80.);for _ in 0..50{let m=(lo+hi)/2.;if sk([cx(),0.,m])+w<0.{lo=m}else{hi=m}}lo};let(z0,z1)=(ext(-1.),ext(1.));eprintln!("z {z0:.3} .. {z1:.3}");
+ let mut zs=vec![z0+0.01];let mut z=z0+0.01;let mut r=ring(z,w,n);
+ while z<z1-0.007{let mut h=st;loop{let zz=(z+h).min(z1-0.005);let q=ring(zz,w,n);let m=r.iter().zip(&q).map(|(a,b)|(a-b).abs()).fold(0.,f64::max);if m<=st*1.2||h<0.005{z=zz;r=q;zs.push(z);break}h*=0.7}if z>=z1-0.006{break}}
+ let mut o=format!("[pub let {} #[\n",a[5]);for z in &zs{let r=ring(*z,w,n);o+=&format!("  #[{:.3} #[",z);for(i,q)in r.iter().enumerate(){let t=i as f64/n as f64*std::f64::consts::TAU;let c=|v:f64|{let s=format!("{:.3}",if v.abs()<5e-4{0.}else{v});s};o+=&format!("{}{} {}",if i>0{" "}else{""},c(cx()+q*t.cos()),c(q*t.sin()))}o+="]]\n"}o+="]]\n";std::fs::write(&a[4],o).unwrap();eprintln!("{} rings, smallest first ring {:.2}, last {:.2}",zs.len(),ring(zs[0],w,n).iter().cloned().fold(9e9,f64::min),ring(*zs.last().unwrap(),w,n).iter().cloned().fold(0.,f64::max))}

@@ -1,0 +1,78 @@
+; skul mini shell, front half. Same wall as shell-wall.loon, cut at the seam. DRAWING, do not make: camera seats are missing.
+; Head frame: x forward, y the robot's left, z up. Slices are written from the agreed shape: SKIN and GROOVE by rings.rs, INSIDE by inner.rs.
+[use skin [SKIN]]
+[use inside [INSIDE]]
+[use groove [GROOVE]]
+[use joint [KEY_OUT KEY_IN]]
+[use rib [RIB_FRONT]]
+[material "pa12" 0.9 0.9 0.88 0.0 0.6]
+[let PI 3.141592653589793]
+[let sq [fn [v] [* v v]]]
+[let max2 [fn [a b] [if [> a b] a b]]]
+[let union-all [fn [xs] [fold [nth xs 0] [fn [a b] [union a b]] [slice xs 1 [len xs]]]]]
+[let skin-of [fn [rs] [loft [map [fn [r] [sketch 0.0 0.0 [nth r 0] 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [nth r 1]]]]] rs]]]]
+[let round [fn [r n] [flatten [map [fn [i] [let a [/ [* 2.0 PI i] n]] #[[* r [cos a]] [* r [sin a]]]] [range 0 n]]]]]
+
+; ---- named numbers ----
+[let SEAM_X 17.0] [let SEAM_HALF 0.5]           ; seam: 1.0 wide, 0.9 deep
+[let EYE_Y 25.0] [let EYE_Z 107.0] [let EYE_X 46.52]   ; middle of the lens' front
+[let MOUTH_Z 63.0] [let EAR_X -14.0] [let EAR_Z 100.0]
+[let HOLE_SCALE 0.85]                           ; mouth and ears: the same oval, 22 x 11, pitch 5
+[let NECK_X -5.0] [let NECK_Z 50.0] [let NECK_R 43.0] [let NECK_HALF 33.0]    ; neck's top 41 / 31 plus 2 of room
+
+; one fading oval of holes: #[along across radius]
+[let oval-holes [flatten [map [fn [j] [flatten [map [fn [i]
+  [let u [* 5.0 [+ i [if [= [% [abs j] 2] 1] 0.5 0.0]]]] [let v [* 4.33 j]]
+  [let q [sqrt [+ [sq [/ u 22.0]] [sq [/ v 11.0]]]]]
+  [if [<= q 1.0] #[#[[* HOLE_SCALE u] [* HOLE_SCALE v] [* HOLE_SCALE [max2 0.6 [* 2.0 [- 1.0 [* 0.62 [pow q 1.6]]]]]]]] #[]]]
+  [range -5 6]]]] [range -3 4]]]]
+[let mouth [map [fn [h] [extrude 26.0 0.0 0.0 [sketch 38.0 [nth h 0] [+ MOUTH_Z [nth h 1]] 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [round [nth h 2] 20]]]]]] oval-holes]]
+[let ear [fn [s] [map [fn [h] [extrude 0.0 30.0 0.0 [sketch [+ EAR_X [nth h 1]] [if [> s 0.0] 36.0 -66.0] [+ EAR_Z [nth h 0]] 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round [nth h 2] 20]]]]]] oval-holes]]]
+[let eye-ring [fn [s u r] [sketch [+ EYE_X u] [* s EYE_Y] EYE_Z 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [round r 96]]]]]]
+[let eye [fn [s] [loft #[[eye-ring s -14.0 7.5] [eye-ring s 0.0 7.5] [eye-ring s 14.0 18.0]]]]]
+[let neck-ring [fn [t] [sketch NECK_X [* t NECK_HALF] NECK_Z 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round [* NECK_R [pow [- 1.0 [pow [abs t] 2.5]] 0.4]] 120]]]]]]
+[let neck-room [loft [map neck-ring #[-0.995 -0.98 -0.95 -0.9 -0.82 -0.7 -0.55 -0.43 -0.32 -0.21 -0.1 0.0 0.1 0.21 0.32 0.43 0.55 0.7 0.82 0.9 0.95 0.98 0.995]]]]
+[let rear-way [translate -30.0 -32.0 20.0 [cube 47.0 64.0 24.0]]]        ; the rear half slides on past the neck
+[let seam [difference [skin-of GROOVE] [translate [- SEAM_X SEAM_HALF] -80.0 0.0 [cube [* 2.0 SEAM_HALF] 160.0 200.0]]]]
+[let cut [fn [xs body] [fold body [fn [b c] [difference c b]] xs]]]
+[let shell [cut [flatten #[#[[skin-of INSIDE] seam neck-room rear-way [eye 1.0] [eye -1.0]] mouth [ear 1.0] [ear -1.0]]] [skin-of SKIN]]]
+; ---- the joint, same numbers in shell-front, shell-rear and the frame ----
+[let SPLIT 0.05]                                ; each half stops this far from the seam's middle
+[let SCREW_X 12.5] [let SCREW_Y 37.0]           ; two M3 x 14 from below: head in the rear half, through the front half's lug, thread in the frame
+[let SEAT_Z 41.0] [let LUG_Z 45.5] [let LUG_TOP 50.5]
+[let CATCH_X 8.5] [let CATCH_Y -8.0] [let CATCH_Z 145.4] [let CATCH_W 5.5]    ; spring catch at the top: middle of its nose, half its width
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let up-hole [fn [s r z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch SCREW_X [* s SCREW_Y] z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [round r 32]]]]]]]
+[let lo [fn [s a b] [if [> s 0.0] a [- 0.0 b]]]] [let hi [fn [s a b] [if [> s 0.0] b [- 0.0 a]]]]        ; a to b outward, left or right
+[let along-y [fn [r y0 y1 x z] [extrude 0.0 [- y1 y0] 0.0 [sketch x y0 z 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round r 24]]]]]]]
+; the joint's stretches: from, to, in degrees about (y 0, z 92), looking along x, 0 is the left
+[let STRETCH #[#[10.5 25.5] #[42.0 88.5] #[108.5 134.5] #[155.0 169.5] #[186.5 214.0] #[326.0 345.0]]]
+[let ray [fn [a] #[[* 90.0 [cos [* a [/ PI 180.0]]]] [+ 92.0 [* 90.0 [sin [* a [/ PI 180.0]]]]]]]]
+[let wedge [fn [s m x0 x1] [let a [+ [nth s 0] m]] [let b [- [nth s 1] m]] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten #[#[0.0 92.0] [ray a] [ray [/ [+ a b] 2.0]] [ray b]]]]]]]]]
+[let band [fn [pts x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon pts]]]]]]
+; tongue: straight along x, reaches 4 into a slot of the rear half and is held from both sides with 0.15 of air. On a web behind the seam. As thick as board and frame allow (joint.rs)
+[let TIP_X 13.0] [let WEB_X0 17.6] [let WEB_X1 19.4]
+[let tongue-all [difference [band KEY_IN 10.0 30.0] [union [band KEY_OUT TIP_X 18.5] [intersection [bx WEB_X0 -80.0 0.0 WEB_X1 80.0 200.0] [skin-of GROOVE]]]]]
+[let tongue [union-all [map [fn [s] [intersection [wedge s -0.38 5.0 40.0] tongue-all]] STRETCH]]]
+; catch: a tongue 11 wide, free for 9, with a round nose that snaps 0.5 behind the rear half's edge
+[let spring [union [along-y 1.0 -12.0 -4.0 CATCH_X CATCH_Z] [union [bx 6.5 [- CATCH_Y CATCH_W] [- CATCH_Z 2.0] 19.7 [+ CATCH_Y CATCH_W] [- CATCH_Z 0.1]] [intersection [bx 17.7 [- CATCH_Y CATCH_W] [- CATCH_Z 1.8] 19.6 [+ CATCH_Y CATCH_W] 170.0] [skin-of GROOVE]]]]]
+; lugs for the two screws, with a web down into the wall
+[let lug [fn [s] [difference [up-hole s 1.7 30.0 60.0] [union
+  [intersection [skin-of GROOVE] [bx 17.6 [lo s 32.6 40.9] 30.0 22.0 [hi s 32.6 40.9] LUG_TOP]]
+  [extrude 12.0 0.0 0.0 [sketch 8.0 0.0 0.0 0.0 s 0.0 0.0 0.0 1.0 #[[polygon #[32.6 LUG_Z 38.8 LUG_Z 39.8 48.6 39.8 LUG_TOP 32.6 LUG_TOP]]]]]]]]]
+[let front [difference [bx -110.0 -80.0 0.0 [+ SEAM_X SPLIT] 80.0 200.0] shell]]
+; stiff edge: a rib inside along the seam, as deep as board and frame allow (ribroom.rs)
+; not below z 54: there the neck and the screws need the room
+[let rib [difference [bx 0.0 -80.0 0.0 40.0 80.0 54.0] [difference [band RIB_FRONT 10.0 30.0] [intersection [bx 17.3 -80.0 0.0 22.6 80.0 200.0] [skin-of GROOVE]]]]]
+; ---- camera seats: Raspberry Pi Camera Module 2, maker's drawing RPI-CAM-V2_1. Board 25 x 23.86, holes 2.2, 21 x 12.5 apart, lens 9.46 from the plug's edge. Plug at the top, so the picture is upside down ----
+[let CAM_FACE 34.7] [let CAM_PILOT 1.7]        ; front of the board; pilot for a 2.2 x 6 plastic screw. Lens tip then at about x 40
+[let cam-spots [flatten [map [fn [s] [flatten [map [fn [u] [map [fn [v] #[[+ [* s EYE_Y] u] [+ EYE_Z v]]] #[-12.4 0.1]]] #[-10.5 10.5]]]] #[1.0 -1.0]]]]
+[let rod [fn [q r x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 [nth q 0] [nth q 1] 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [round r 24]]]]]]]
+[let cam-posts [intersection [skin-of GROOVE] [union-all [map [fn [q] [rod q 2.6 CAM_FACE 60.0]] cam-spots]]]]
+[let cam-pilots [map [fn [q] [rod q [/ CAM_PILOT 2.0] 30.0 [+ CAM_FACE 7.0]]] cam-spots]]
+; ---- speaker, Same Sky CES-36269-24-L200, 36 x 26 x 9, behind the mouth: a frame round it, 0.3 of air, held with a bead of silicone ----
+[let SPK_X 38.0] [let SPK_Z 63.0]
+[let speaker-frame [difference [bx 30.0 -18.3 [- SPK_Z 13.3] 80.0 18.3 [+ SPK_Z 13.3]] [intersection [skin-of GROOVE] [bx SPK_X -19.9 [- SPK_Z 14.9] 70.0 19.9 [+ SPK_Z 14.9]]]]]
+; ---- shelf over the speaker for the USB to CAN adapter, model still open: up to 60 x 22 x 13 lying across, a strap up to 10 wide through two slots ----
+[let shelf [difference [union [bx 24.5 -16.0 70.0 27.0 -5.5 90.0] [bx 24.5 5.5 70.0 27.0 16.0 90.0]] [bx 22.0 -19.9 [+ SPK_Z 13.3] 39.0 19.9 [+ SPK_Z 14.9]]]]
+[root [cut cam-pilots [union-all #[front cam-posts speaker-frame shelf rib tongue spring [lug 1.0] [lug -1.0]]]] "pa12"]
