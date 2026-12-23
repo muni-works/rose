@@ -3,6 +3,11 @@
 ; FRAME  mm, x along the arm from J2's axis, y along J2's axis (+y = J2's output side), z away from the body. The arm lies along +x (J2 = 0). J1's face at z = -71, J1's axis = z.
 ; HAND  x down, y front, z outward is right-handed only on the RIGHT arm, so this file is the right arm. The left arm is its mirror image across the robot's middle (J2's output in front, bearing, stop and cable at the back on both).
 ; Motors can't be mirrored: they are turned instead. RS02's and RS00's screw circles allow that, EL05's back holes (37 deg) don't, so part 5 gets its own holes at J7 per arm. J2 runs from -2.5 to -189, hanging straight is -12.5.
+; OPEN RISKS (calculated, no published limits found)
+;  - J3: we found no tilt limit for the RS00's output bearing. A fall onto J2's stop at 128 N.m puts about 87 to 92 N.m on it. No extra bearing (coordinator, 2026-12-23). AFTER ANY FALL check J3 for play before the arm is used again.
+;  - J1: a fall about J1 puts about 3.3 kN on J2's output bearing at 192 N.m, also without a published limit. Same check for play after any fall.
+;  - J4 at 125 deg: the strap's lower corner and J4's plug are 2.4 and 1.4 mm short of a 2 mm cover (arm_383.loon).
+;  - Bend test with the real cable, before anything is made.
 [use shared.robstride [holes rs00-body rs02-body el05-body RS02_FRONT_PTS RS02_OUT_PTS RS00_FRONT_PTS RS00_OUT_PTS RS00_BACK_PTS EL05_BACK_PTS]]
 [let q2 -12.5] [let q4 0.0]
 [let RAD 0.017453292519943295]
