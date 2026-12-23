@@ -103,7 +103,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - Arm wire, 16 AWG: levels off below 150 C at 17.9 A, also in 80 C air. With torque limits set an arm draws 10 A at most. Only a control fault on an empty battery gets to 19.6 A for 0.3 s (lymb, calculated, +-30 %).
 - Plug, XT30PW(2+2) (Amass data sheet): 15 A rated, below 60 C rise after 4 h; 30 A for 1 min; up to 120 C. With 16 AWG it gives 20 A for a 60 C rise. So 17.9 A means about +48 C (fine up to 72 C air), 19.2 A about +55 C (up to 65 C air).
 - **A hard short in any motor cable usually drops the whole robot at once**, neck and arms too, because the breaker opens with the port. The arms aren't lowered first. Accepted by the coordinator for the first robot, **only in its support or on a rope**. So every motor cable has to be guided and held well (rose, skul).
-- **Open, before walking without a rope:** that whole-robot drop, and the 28 A limit for all motors together (see the first power-up).
+- **Open, before walking without a rope:** that whole-robot drop, the 28 A limit for all motors together (see the first power-up), and the charging switch that can stick closed unnoticed (see the parts around the board).
 
 **Voltages still over the rating (76 rows, `nerv.volts.over`), all only after a part has already failed, except the last two.** 45 were accepted by the coordinator. New since then: the rows of pins that now count as hit by a dead chip, and the 9.2 V rows. `U1`'s gate stays under its 100 V, but only just: 99.5 V signed, see below.
 
@@ -180,6 +180,26 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - Only then a port at full voltage, first with one motor, then with all of them.
 - `U2`'s trip, on a current-limited supply first.
 - The real peak at `U1`'s gate: low cut-off current first, then in steps, with the real pack wires. Keep the wires between pack and board short. **0.5 uH is about 0.5 m of wire there and 0.5 m back, lying side by side** (rule of thumb, 0.5 to 1 uH per metre of pair), the pack's own part included. Write down the longest length that passed.
+
+**Start of every day**
+- **Charger plug in, try to arm: it must refuse.** Ten seconds. If it arms, the charging switch is stuck closed: don't use the robot until it's repaired. Also at the first power-up and at every service.
+
+**Parts around the board** (chosen 2026-12-23 with the coordinator, nothing ordered, prices from search results)
+
+| Part | Model | From the maker's sheet |
+|---|---|---|
+| Converter for the computer | XP Power DTE6048S12, about $78 | 12 V, 5 A. Input 18 to 75 V, 100 V for 100 ms. 112 x 67.8 x 38 mm, 300 g |
+| The other one, if the computer draws more | Mean Well DDR-60L-12 set to 13.2 V, price not checked | Input 18 to 75 V, **no higher short-time figure, compare it with the brake peaks first**. Cuts off at 13.8 to 16.2 V. 52.5 x 90 x 54.5 mm |
+| Charging socket | Weipu SP1312/S2, about $3.60, plug SP1310/P2 | 13 A, 250 V AC. Hole 13 mm with a flat at 12.3 mm, 23 mm long |
+| Switch at the socket | Omron D2SW-01L1-2M | Closed when not pressed, sealed to IP67. Clicks at 8.8 +-0.8 mm, at least 1.0 mm travel after that (page 4) |
+| Fuse in the charging plus | Littelfuse KLKD series, 10 x 38 mm, about $14 | 600 V DC, breaks 50 kA DC (page 2). **Value open** |
+| Its holder, in-line, watertight | Littelfuse LEB-AA (0LEB00AAXK), about $32 to 41 | 600 V AC/DC, 30 A (page 1). 114 mm long, 236 mm with both boots. Crimps for one 12 to 8 AWG wire (page 3) |
+
+- **The computer's converter is bought only after skul has measured the kit's real draw on the desk.** The kit takes 9 to 20 V, its jack 3.5 A at most (NVIDIA SP-11324-001 v1.3, pages 27 and 26). skul's 36 W are the highest guess, 3.3 A at 11 V, 94 % of the jack. Up to 31 W lasting (2.8 A at 11 V): the XP Power. Above: the Mean Well. No 15 V one: its cut-off can be as high as 20.25 V.
+- **The charging switch** goes to `J4`, pins 2 and 4, never to the charging wires. It opens when the plug presses it. The plug has to press it, not the socket's cap, and the lever sits in the middle of its travel then. Accepted by the coordinator for the first robot in its support. If it stays open, the robot can't be armed, which shows. If it sticks closed, nothing shows, so the test above is done every day.
+- `J4` sends 0.03 mA through that switch, Omron's guide value is 1 mA at 5 V. If the contact doesn't like that, the robot refuses to arm.
+- **Charging fuse:** the value stays open until the pack's label is seen. 5 A would suit a 2 A charger. It sits close to the pack. The 58 V blade fuse from before is out: its holder is rated 32 V in Littelfuse's own sheet (0FHM0003ZXJB, Rev. 021319, page 1). The new holder's crimps don't fit thinner wire than 12 AWG, so it needs short 12 AWG tails.
+- Charging minus goes only to the pack's XT30, never to the frame or this board's ground.
 
 **Bench list for this board** (all without motors first)
 - `U2`, the breaker, isn't simulated with TI's model. Test its trip first on a current-limited supply: slow trip (36 A, 0.65 s) with a scaled `RS1` signal or a load, stays off afterwards, comes back only through `BUS_CUT`. Then the instant trip (80 A) from capacitors.
