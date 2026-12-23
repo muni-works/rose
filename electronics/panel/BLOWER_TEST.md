@@ -1,6 +1,6 @@
 # Heated box: is one blower enough for the first robot?
 
-*kore, 2026-12-23, asked by the coordinator. **Draft.** audit says yes on paper, its additions are in. rose's and nerv's changes are in too. Nothing is bought or built. **Nobody builds the box before rose has given blocks and slots.** Heat and limits are from rose's `MINI-COOLING.md` and nerv's `VALUES.md`, by hand and not measured. No motor, no battery, none of our boards in it.*
+*kore, 2026-12-23, asked by the coordinator. **Draft.** audit says yes on paper, its additions are in. nerv says yes (2026-12-23), rose's changes are in, its yes is still to come. Nothing is bought or built. **Nobody builds the box before rose has given blocks and slots.** Heat and limits are from rose's `MINI-COOLING.md` and nerv's `VALUES.md`, by hand and not measured. No motor, no battery, none of our boards in it.*
 
 **What to expect: with a pack in the chest, one blower probably isn't enough for walking.** By rose's sums that takes 1.8 to 2.9 CFM in a 30 °C room. One blower gives 2.2 with nothing in the way, about 1.7 in the chest. **The first robot has no pack in its chest and no brake board** (Cam and coordinator, 2026-12-23), so it's better off: by rose's sum the leaving air is at most about 18 °C above the room, against 33 with a pack. The walls shed some heat too, so it's really less.
 
@@ -17,9 +17,21 @@
 |---|---|---|---|
 | Battery pack, **only for run 3** | 19 W at 11 A, a new one. An aged one makes more | 4 x 30 ohm, spread over a block of its size | **yes, block and all** |
 | Small brake's resistor on nerv, *proposed by brake* | none in normal use, 10 J at most warm it by under 1 K | block of 50 x 30 x 16 mm, no heat | no |
-| nerv's board | 6 W in all: 1.1 at the breaker, 0.7 at the 5 V converter right beside it at the top | rose's dummy board, its resistors arranged that way | no |
+| nerv's board | 6 W in all | dummy board of 90 x 135 mm, see below | no |
 | Neck motor | 4 W | 36 ohm on the neck plate | no |
 | Electronics of neck, both shoulders, waist | 4 x 0.9 W | 160 ohm each | no |
+
+**nerv's dummy board,** z 95 to 230, places from nerv's trial placement, they can still move by a few mm:
+
+| Heat | Where | Resistors, in parallel |
+|---|---|---|
+| Breaker, 1.1 W | front, y -7, z 182, over about 45 x 25 mm | 4 x 510 ohm |
+| 5 V converter, 0.7 W | top, y 22, z 220 to 228 | 2 x 430 ohm |
+| Leg ports, 0.7 W | y -5 to 15, z 125 to 160 | 2 x 430 ohm |
+| Logic, 2.75 W | back, around y 15, z 165 | 4 x 220 ohm |
+| Rest, 0.75 W | spread evenly | 4 x 750 ohm |
+
+**In front of it a block, 10 mm high, about 60 mm wide, z 105 to 170,** for the port coils. They stand in the air's way.
 
 **Safety:** resistors rated for at least twice their heat, a thermal fuse on each group, a base that can't burn, never left alone.
 
@@ -81,5 +93,4 @@ Arms held out (up to 57 W more at the shoulders for a minute), 28 A for 5 s thro
 
 ## Still needed
 - **rose:** blocks and slots, once the left side is settled. This page then replaces both air tests in `body/BENCH.md`, section 6.
-- **nerv:** size of the dummy board. rose's is 80 x 110 mm, nerv's next board 90 x 135.
 - **Buying:** two blowers, resistors, thermal fuses, sensors. Cam decides, through the coordinator.
