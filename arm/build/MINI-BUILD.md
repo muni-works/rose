@@ -27,14 +27,14 @@ rose's shoulder without the base (part 1).
 | **J1's plate in 5 mm 6061-T6: not accepted yet** | rose's full calculation holds with post load and spring hit together, and the frame behind it is checked for 12 kN |
 
 ## 1. Parts
-Parts 1, 2, 7 and 8 are 5052-H32 sheet, the others 6061-T6. Masses are from the model with holes cut (C).
+Parts 7 and 8 are 5052-H32 sheet, the others 6061-T6. Masses are from the model with holes cut (C).
 
-**Parts 3, 4 and 5 are drawn as milled 6061-T6** (Cam 2026-12-22, thicker version agreed with the coordinator 2026-12-23), in `lymb_mini_folded.loon`. By calculation (block model, ±20 %, guaranteed yield 240 MPa) they start to bend at 118 to 122 N·m at the shoulder. That's 1.5 times the 80 the arm may feel. About 230 g more per arm than the bent ones. **Not exported or measured yet, and the shells don't fit them yet:** they run into the upper shell by about 2 mm and the forearm shell by about 3 to 4. [Which falls that covers](../study/arm-range/README.md#bare-metal-stops-without-anything-soft-2026-12-23).
+**Parts 3, 4 and 5 are drawn as milled 6061-T6** (Cam 2026-12-22, thicker version agreed with the coordinator 2026-12-23), in `lymb_mini_folded.loon`. By calculation (block model, ±20 %, guaranteed yield 240 MPa) they start to bend at 118 to 122 N·m at the shoulder. That's 1.5 times the 80 the arm may feel. About 230 g more per arm than the bent ones. **Exported and compared with the drawing 2026-12-23, and the shells now fit them:** they run into the upper shell by about 2 mm and the forearm shell by about 3 to 4. [Which falls that covers](../study/arm-range/README.md#bare-metal-stops-without-anything-soft-2026-12-23).
 
 | # | part | sheet | bends | qty | mass each (C) |
 |---|---|---|---:|---:|---:|
-| 1 | Base hat-channel (desk only). **No cut file yet, still drawn with the wrong motor holes** | 3.175 mm | 4 | 1 | 213 g |
-| 2 | Turret, J1 to J2. **No cut file yet, sketch only: waits for the end stop** | 3.175 mm | 1 | 2 | 69 g |
+| 1 | Chest plate, and a stop block in 42CrMo4 (59 g). The desk base is gone. Outline waits for rose | 4 mm | 0 | 1 | 91 g |
+| 2 | Turret, J1 to J2, milled 6061-T6, with J2's stops ([why](../study/arm-range/README.md#plain-stop-and-part-2-drawn)) | milled | 0 | 1 | 314 g |
 | 3 | Upper proximal, J2 to J3, milled: one right, one mirrored | 4.5 mm | 0 | 2 | 124 g |
 | 4 | Upper distal, J3 to J4, milled | 13 mm at J3, 12 at J4 | 0 | 1 | 202 g |
 | 5 | Forearm, J4 to J7, milled | 9 mm | 0 | 1 | 173 g |
@@ -42,7 +42,7 @@ Parts 1, 2, 7 and 8 are 5052-H32 sheet, the others 6061-T6. Masses are from the 
 | 7 | Output spacer Ø29, for J2 (2) and J3 (1) | 1.6 mm (.063") | 0 | 3 | 2 g |
 | 8 | J4 output spacer Ø34 | 1.6 mm (.063") | 0 | 1 | 4 g |
 
-430 g of this moves past J2. The shells are drawn for clearance only; there are no print files for this frame.
+430 g of this moves past J2. the shells are four prints per arm. All files are in `arm/fab-mini/`, list and prices in [MINI-PARTS.md](MINI-PARTS.md).
 
 ## 2. Motors
 | joint | motor | mass |
@@ -58,10 +58,9 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
 ## 3. Fasteners (from the design; confirm lengths against a real motor before buying)
 | joint | screw | qty |
 |---|---|---:|
-| Base to desk | M6×16 SHCS | 4 |
-| J1 | on hold until the end stop is settled | |
+| J1 | see [MINI-PARTS.md](MINI-PARTS.md#screws-for-one-arm) | |
 | J2 fronts to part 3 | M3×10 flat head | 18 |
-| J2 outputs to turret, through spacers | M4×10 SHCS | 12 |
+| J2 outputs to turret, through spacers | M4×16 SHCS, cut to 15 | 12 |
 | J3 front to part 3 | M3×10 flat head | 6 |
 | J3 output to part 4, through a spacer | **open,** M4×14 is deeper than the rule below | 6 |
 | J4 back to part 4 | **open,** M3×10 flat head is deeper than the rule below: the thread is only 4 mm deep | 4 |
@@ -69,7 +68,6 @@ Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
 | J7 back to part 5 | M3×12 SHCS | 4 |
 | J7 output to tool flange | M4×10 flat head | 6 |
 | Tool to flange | M5×10 SHCS, on a **38 mm** circle (was 34, which cut into the M4 heads). No tool uses it yet: the chuk's arm half bolts straight to the EL05 | 4 |
-| Base skirt | M3×8 BHCS + M3 PEM nut | 4 + 4 |
 | Shells to tapped holes in parts 3, 4 and 5 | M3×8 | 8 |
 
 **How deep a screw goes into a motor** (checked 2026-12-22, by calculation, sheet parts as in the table above). Counted from the surface the part sits on. For an output that's the output's own surface, not the motor's face. **The rule on the bench:** hole depth minus 1.5 mm at an output, minus 1.0 at a back or front.

@@ -1,0 +1,4 @@
+; shell-2-elbow of the lymb mini, left arm. DO NOT MAKE until its exported file has been measured. Drawn in ../lymb_mini_folded.loon
+[use arm.lymb_mini_folded [shell-ud-left]]
+[let left shell-ud-left]
+[root left "pa12"]

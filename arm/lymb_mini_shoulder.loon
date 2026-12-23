@@ -29,10 +29,10 @@
 [let bx   [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
 ; round things as many-sided outlines, pushed up along z: these export cleanly
 [let RAD 0.017453292519943295]
-[let prism [fn [pts z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0
+[pub let prism [fn [pts z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0
   [map [fn [k] [let a [nth pts k]] [let b [nth pts [if [= k [- [len pts] 1]] 0 [+ k 1]]]] [line [nth a 0] [nth a 1] [nth b 0] [nth b 1]]] [range 0 [len pts]]]]]]]
 [let pol  [fn [r a] #[[* r [cos [* RAD a]]] [* r [sin [* RAD a]]]]]]                       ; a counted from +x
-[let arcp [fn [r a0 a1 n] [map [fn [k] [pol r [+ a0 [/ [* [- a1 a0] k] n]]]] [range 0 [+ n 1]]]]]
+[pub let arcp [fn [r a0 a1 n] [map [fn [k] [pol r [+ a0 [/ [* [- a1 a0] k] n]]]] [range 0 [+ n 1]]]]]
 [pub let cz   [fn [r z0 z1] [prism [map [fn [k] [pol r [* k 3.75]]] [range 0 96]] z0 z1]]]
 [let turn [fn [a o] [rotate 0.0 0.0 a o]]]
 [let big  200.0]
@@ -62,6 +62,8 @@
                        [union [cyl 54.0 0.0 zp] ears]]]
 
 ; ---- part 2, 6061-T6, milled from one block ----
+[let r-low 53.5] [let r-top 60.0] [let z-low 22.0]   ; outer radius below and above z-low: the chest's skin ends there (rose)
+[let x-foot 32.0] [let z-foot 29.0]    ; feet under the shoulders, inward, because r-low takes the outside away
 [let y-w 40.0]                     ; half width at the floor
 ; the top of a shoulder: part 3's strap (31 to each side of the arm's middle) rests on it at the end of its travel
 [let above-in  [translate 0.0 0.0 hj [rotate -2.5 0.0 0.0 [bx -100.0 -150.0 -31.0 100.0 150.0 200.0]]]]       ; arm hanging, 2.5 deg out
@@ -72,7 +74,7 @@
 [let cheek [fn [s] [union [sbx s xc -24.0 zf [+ xc tc] 24.0 hj]
   [union [intersection [sbx s xc -60.0 0.0 [+ xc tc] 60.0 150.0] [translate -100.0 0.0 hj [rotate 0.0 90.0 0.0 [cz 24.0 0.0 200.0]]]]
          [sbx s xc [- 0.0 y-w] zf [+ xc tc] y-w 32.0]]]]]
-[let shoulder [fn [s] [difference [union swing [union above-in above-out]] [sbx s xs [- 0.0 y-w] zf xc y-w 34.0]]]]
+[let shoulder [fn [s] [difference [union swing [union above-in above-out]] [union [sbx s xs [- 0.0 y-w] zf xc y-w 34.0] [union [sbx s x-foot 19.0 zf xc y-w z-foot] [sbx s x-foot [- 0.0 y-w] zf xc -19.0 z-foot]]]]]]
 [let j2-holes [translate 0.0 0.0 hj [rotate 0.0 90.0 0.0 [holes RS02_OUT_PTS 4.5 -80.0 160.0]]]]
 [let part2-solid [union [union [cz 46.0 zf zt] [bx [- 0.0 [+ xc tc]] [- 0.0 y-w] zf [+ xc tc] y-w zt]]
   [union [union [mir cheek] [mir shoulder]]
@@ -80,7 +82,7 @@
          [sector r1 r2 [+ zp 0.4] zf a-lug h-lug]]]]]
 [let part2-cuts [union [union [holes RS02_OUT_PTS 4.5 0.0 30.0] [holes RS02_OUT_PTS 7.8 17.5 20.0]]        ; J1: 6x M4x20 cut to 19, 13.5 mm under the head, heads 1.5 mm proud
   [union [holes RS02_PIN_PTS 4.1 0.0 7.0] [union j2-holes [sector 24.0 35.0 0.0 30.0 270.0 11.0]]]]]        ; cable goes through toward the arm's back
-[pub let part2 [turn q [difference part2-cuts [intersection [cz 60.0 0.0 100.0] part2-solid]]]]      ; corners cut to 60, so the hole in the chest's skin stays small
+[pub let part2 [turn q [difference part2-cuts [intersection [union [cz r-low 0.0 z-low] [cz r-top z-low 100.0]] part2-solid]]]]      ; corners cut to 60, so the hole in the chest's skin stays small
 
 [assembly
  #[[part "plate" plate "al6061"] [part "block" chest-block "steel"] [part "part2" part2 "al6061"]]

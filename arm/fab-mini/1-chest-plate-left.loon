@@ -1,0 +1,5 @@
+; 1-chest-plate of the lymb mini, left arm. DO NOT MAKE until its exported file has been measured. Drawn in ../lymb_mini_shoulder.loon
+; The right plate turned over: same cut, countersinks on the other face
+[use arm.lymb_mini_shoulder [plate]]
+[let left [translate 0.0 0.0 4.0 [rotate 0.0 180.0 0.0 plate]]]
+[root left "al6061"]

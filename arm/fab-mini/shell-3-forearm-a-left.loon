@@ -1,0 +1,3 @@
+; shell-3-forearm-a of the lymb mini, left arm. DO NOT MAKE until its exported file has been measured. Drawn in ../lymb_mini_folded.loon
+[use arm.lymb_mini_folded [shell-fo-a-left]]
+[root shell-fo-a-left "pa12"]

@@ -1,0 +1,4 @@
+; 2-turret of the lymb mini, left arm, mirror image of 2-turret.loon. DO NOT MAKE until its exported file has been measured. Drawn in ../lymb_mini_shoulder.loon
+[use arm.lymb_mini_shoulder [part2]]
+[let left [mirror 0.0 0.0 0.0 1.0 0.0 0.0 part2]]
+[root left "al6061"]
