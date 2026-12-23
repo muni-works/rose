@@ -76,13 +76,17 @@
          [sbx s xc [- 0.0 y-w] zf [+ xc tc] y-w 32.0]]]]]
 [let shoulder [fn [s] [difference [union swing [union above-in above-out]] [union [sbx s xs [- 0.0 y-w] zf xc y-w 34.0] [union [sbx s x-foot 19.0 zf xc y-w z-foot] [sbx s x-foot [- 0.0 y-w] zf xc -19.0 z-foot]]]]]]
 [let j2-holes [translate 0.0 0.0 hj [rotate 0.0 90.0 0.0 [holes RS02_OUT_PTS 4.5 -80.0 160.0]]]]
-[let part2-solid [union [union [cz 46.0 zf zt] [bx [- 0.0 [+ xc tc]] [- 0.0 y-w] zf [+ xc tc] y-w zt]]
+[let part2-solid [fn [s] [union [union [cz 46.0 zf zt] [bx [- 0.0 [+ xc tc]] [- 0.0 y-w] zf [+ xc tc] y-w zt]]
   [union [union [mir cheek] [mir shoulder]]
   [union [union [cz 15.0 zp zf] [cz r-hub 5.5 zf]]
-         [sector r1 r2 [+ zp 0.4] zf a-lug h-lug]]]]]
-[let part2-cuts [union [union [holes RS02_OUT_PTS 4.5 0.0 30.0] [holes RS02_OUT_PTS 7.8 17.5 20.0]]        ; J1: 6x M4x20 cut to 19, 13.5 mm under the head, heads 1.5 mm proud
-  [union [holes RS02_PIN_PTS 4.1 0.0 7.0] [union j2-holes [sector 24.0 35.0 0.0 30.0 270.0 11.0]]]]]        ; cable goes through toward the arm's back
-[pub let part2 [turn q [difference part2-cuts [intersection [union [cz r-low 0.0 z-low] [cz r-top z-low 100.0]] part2-solid]]]]      ; corners cut to 60, so the hole in the chest's skin stays small
+         [sector r1 r2 [+ zp 0.4] zf [if [> s 0.0] a-lug [- 360.0 a-lug]] h-lug]]]]]]
+[let pring [fn [r z0 z1] [prism [map [fn [k] [pol r [* k [/ 360.0 48.0]]]] [range 0 48]] z0 z1]]]
+[let pholes [fn [pts d z0 l] [let one [fn [p] [translate [nth p 0] [nth p 1] 0.0 [pring [/ d 2.0] z0 [+ z0 l]]]] [fold [one [nth pts 0]] [fn [a p] [union a [one p]]] [slice pts 1 [len pts]]]]]]
+[let part2-cuts [fn [s] [union [union [pholes RS02_OUT_PTS 4.5 0.0 30.0] [pholes RS02_OUT_PTS 7.8 17.5 20.0]]        ; J1: 6x M4x20 cut to 19, 13.5 mm under the head, heads 1.5 mm proud
+  [union [pholes RS02_PIN_PTS 4.1 0.0 7.0] [union j2-holes [sector 24.0 35.0 0.0 30.0 [if [> s 0.0] 270.0 90.0] 11.0]]]]]]        ; cable goes through toward the arm's back
+[let part2-of [fn [s] [difference [part2-cuts s] [intersection [union [cz r-low 0.0 z-low] [cz r-top z-low 100.0]] [part2-solid s]]]]]
+[pub let part2 [turn q [part2-of 1.0]]]
+[pub let part2-left [part2-of -1.0]]      ; corners cut to 60, so the hole in the chest's skin stays small
 
 [assembly
  #[[part "plate" plate "al6061"] [part "block" chest-block "steel"] [part "part2" part2 "al6061"]]

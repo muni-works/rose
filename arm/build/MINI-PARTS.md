@@ -66,6 +66,6 @@ The cut lengths keep the screws 1.5 mm off the bottom of the motors' threads. Me
 
 ## Checked (2026-12-23)
 Every file was exported and compared with its drawing, metal parts twice with different checks. That only shows whether file and drawing match.
-- **Not released: `2-turret` (both arms) and `shell-3-forearm-a`.** Their export is still being checked.
+- **`2-turret`, both arms, redrawn without changing the shape:** its exported files now match the drawing (2026-12-23, within 0.05 mm). Has to be measured again after J2's screw heads are sunk.
 - **All others match.** The shells were only compared with the coarser check, 0.5 mm grid.
 - After any change to a drawing: export and compare again.
