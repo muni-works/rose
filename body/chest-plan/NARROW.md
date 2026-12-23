@@ -348,6 +348,36 @@ An earlier version of this table loaded the posts across their thin side and cam
   - Bare leads are insulated up to the capacitor, and no wire pulls on a lead (brake).
 - The holes in the aluminium tabs, the back corners, the step from the right rail out to its two tabs (0.3 and 5.3 mm), the rails themselves, tolerances.
 
+### Blowers and battery wires: only without the brake board (rose, 23 December, proposal)
+**Not checked: where the air leaves the chest, the flow itself, real plugs and bends.** Box check, nominal, nothing drawn, `places.ts` unchanged. Whether the first robot needs the brake board is open (brake, audit, Cam). In the support practically nothing comes back into the bus, see [`SIT.md`](../sit/SIT.md), last section.
+
+**The problem:** both blowers have 0.7 mm in front of their inlet. kore wants at least 5 mm, or an opening of 34 mm or more in the rail at each one. Two, one above the other, need 110 mm of height and 52.5 of length (kore).
+
+**With the brake board it doesn't work.** The upper opening would sit right under the resistor plates, and behind those the rail can reach 267 C (brake). Moving them: in the whole chest I found only one place for one such blower with 5 mm of air, outside the right rail, none for the second. Two smaller ones of 40 x 40 x 10 mm would fit outside the right rail.
+
+**Without it, both stay beside the pack and it fits:**
+
+| Part | Place, x / y / z | Closest |
+|---|---|---|
+| Blowers, inlet towards the rail | -6.5 to 46 / 47.5 to 62.5 / 92 to 202 | pack 6, nerv 4.5, posts 2 |
+| Two openings in the left rail, 34 mm across | middle about x 20, z 118 and 173 | **behind them 14 and 18 mm of air to the skin's inside** |
+| Battery wires: from `J1` back over the front plate | 27 to 66 / 1 to 15 / 236 to 243 | nerv and shield 6 |
+| to the left over the shield, then down beside it | 27 to 41 / 1 to 54.5 / 206 to 243 | shoulder motor 2.8, post 2, kore's cables 1 |
+| back over the blowers, one above the other | -19 to 41 / 47.5 to 54.5 / 206 to 220 | pack 6, blowers 4 |
+| down into the pack's plug from above | -15.5 to -8.5 / 47.5 to 61.5 / 186 to 220 | left rail 1.7, blowers 2: fixed guide |
+
+- The wires no longer touch the deck, a hot rail or the strip behind nerv's left plugs. About 200 mm plus the plug's bends.
+- **The left rail with its openings, by hand** (`6061-T6`, 3.2 mm, one rail takes its arm's tilt alone, pivoted at deck and neck plate):
+
+  | Arm's tilt | Plain | Openings | Openings, both upright edges bent out 10 mm |
+  |---|---:|---:|---:|
+  | 105 N.m, unbraked fall outside the support | factor 0.8 | 0.6 | **1.6** |
+  | 50 N.m | 1.6 | 1.2 | 3.4 |
+  | 10 N.m, about the first tests' limit | 8.2 | 5.9 | 17 |
+
+  So the plain rail was already too weak for the worst fall. The bent edges solve both. Near the bottom, up to about z 110, there isn't room for the full 10 mm, but the load is small there. The holes' stress peak, the fore-aft push and the joints aren't in it.
+- **Everything about the splash sheets, resistor cover, mica and brake wires below waits** until it's decided whether the board stays (audit).
+
 ### Air round the pack, wires and sheet (audit, hart, kore, 23 December)
 Box check, nominal. **The first three rows of the table are accepted and in `places.ts` since 23 December, the wires aren't yet.** The rules count until the gas test.
 
