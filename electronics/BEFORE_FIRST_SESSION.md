@@ -38,7 +38,7 @@
 
 | Board | Why | Owner | Closed when |
 |---|---|---|---|
-| [nerv](nerv/fab/FAB_README.md), rev A2 and A3 | 30 A input joined by 0.11 mm tracks | nerv | new power copper, gate passed, Cam |
+| [nerv](nerv/STATUS.md), rev A2 and A3 | 30 A input joined by 0.11 mm tracks | nerv | new power copper, gate passed, Cam |
 | [nogn](nogn/README.md), all variants | thin power tracks, 3 shorts, three diodes backwards, wrong coil `L5` | nogn | power copper verified, Cam |
 | [hart-bms-lv](hart-bms-lv/fab/FAB_README.md) rev C, head and mini | shorts on the protection drive, fuse `F5` wired wrong, no program. **Connect no cells** | hart | faults fixed, protection tested on hardware, Cam |
 | hart-bms-hv | no released layout | hart | layout, gate, Cam |

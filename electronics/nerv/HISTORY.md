@@ -3,7 +3,7 @@
 **None of this describes the board in `nerv.loon`.** It's the log of the 85 x 56 mm boards (A1 to A3), which must not be ordered. Parts and protections named here may be gone. The board for the first robot is in `STATUS.md`.
 
 **2026-12-22: rev A3 (JLC-stock build). Layout and fab files regenerated; NOT orderable.**
-- **Blocker, also in A2:** high-current nets are joined by ~0.11 mm tracks, including the 30 A input `F1` → `Q1`. Measured table in `fab/FAB_README.md`. Needs a power-copper pass.
+- **Blocker, also in A2:** high-current nets are joined by ~0.11 mm tracks, including the 30 A input `F1` → `Q1`. Measured table in `fab/FAB_README.md` at `d2728f4b`. Needs a power-copper pass.
 - ERC 0 errors, DRC 0 errors / 0 unconnected on a KiCad refill, parity and BOM/CPL clean.
 - Open: flagged BOM lines (`Q4/Q11–Q15/Q21–Q25`, `RS15`, `U3`, `J5`, `J7`), and the `RS1` 50 A / 0.5 s pulse rating.
 

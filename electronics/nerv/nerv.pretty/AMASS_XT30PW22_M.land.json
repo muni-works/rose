@@ -1,0 +1,9 @@
+{
+  "footprint_sha256": "af2b66f3d5daab99914fa58918181e09a813ac9703a2f4efe647060415278278",
+  "part": "Amass XT30PW(2+2)-M.G.B",
+  "drawing": "Amass XT30PW(2+2)-M data sheet, page 2, section 9, hole drawing",
+  "date": "2026-12-23",
+  "drawn_by": "nerv worker (Claude agent)",
+  "checked_by": null,
+  "seen_from": "top"
+}

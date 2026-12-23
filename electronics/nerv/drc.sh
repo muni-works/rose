@@ -5,6 +5,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 pcb=$1; out=$2; mkdir -p "$out/real" "$out/proof"
+# order.sh only takes a board whose check ran on exactly these three files
+rm -f "$out/checked.sha256"
+sum=$(cat "$pcb" nerv.kicad_pro nerv.kicad_dru | sha256sum)
 for d in real proof; do
   # classes in the board file would win over the project's
   sed '/^\t(net_class/,/^\t)/d' "$pcb" > "$out/$d/nerv.kicad_pcb"
@@ -24,3 +27,4 @@ if((proof["error clearance"]??0)<50){console.log("FAILED: the rules do not count
 console.log("real:",count(real.violations),"unconnected:",real.unconnected_items.length)
 const errors=real.violations.filter(v=>v.severity==="error").length+real.unconnected_items.length
 process.exit(errors?1:0)' "$out"
+echo "$sum" > "$out/checked.sha256"

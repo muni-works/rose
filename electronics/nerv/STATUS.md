@@ -1,12 +1,12 @@
 **2026-12-23: circuit for the first robot (90 x 75 mm). Reviewed by the coordinator. Routed again after the check for single broken parts. Not released for order. DO NOT ORDER.**
-- `nerv.loon` and `nerv.kicad_sch` are new. **`place/`, `fab/`, `renders/`, `SPEC.md` and `VALUES.md` still describe the old 85 x 56 board.** Its log is in `HISTORY.md`.
+- `nerv.loon` and `nerv.kicad_sch` are new. **`place/`, `renders/`, `SPEC.md` and `VALUES.md` still describe the old 85 x 56 board.** `fab/` is empty until the ports' values are changed. Its log is in `HISTORY.md`.
 - Pack: 12 cells, own BMS, XT60. Charging goes straight to the pack, never through this board. Gone: Ethernet, neck and hart CAN, panel and HAT plugs, the INA228, port 5.
 - New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4` (the socket sits low at the rear of the chest), clamps, port transistors made for inrush.
 - Fixed: `J1` polarity, CAN pins of `J11` to `J14`, `D1`'s clamp voltage, endless retry after a trip.
-- Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, `Fuse_Bel_0680L_2410` pads not yet compared by a second person.
+- Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, `Fuse_Bel_0680L_2410` and `AMASS_XT30PW22_M` not yet compared by a second person.
 - **Checks:** `./build.sh` makes the schematic and the board from `nerv.loon` and compares every pin with its pad, every pad with its footprint, polarity, voltages, single broken parts (`nerv.bridges.json`) and ERC. It also stops if this file names a part that isn't on the board.
 - Placement and all copper are in `nerv.loon` (312 parts on the board, 819 vias, 57 power areas). Plugs: battery, brake resistor, converter and legs (`J11`, `J12`) at the bottom, arms (`J13`, `J14`), USB and `J4` at the top.
-- **KiCad 10.0.9, areas refilled: 0 errors, 0 unconnected, 0 shorts** (`./drc.sh BOARD OUT`). 0.3 mm for every net that can reach 30 V in a fault, 0.5 mm between bare pads, 0.2 mm on inner layers. The exceptions are in `nerv.kicad_dru` (pads of one part, tracks leaving 0.5 mm pitch chips, one ground spoke at the port chips' unused input). Signed in `nerv.signed.json` for 88 V. **Not yet signed:** 91 V on the input for microseconds, the worst case below. **The 0.3 mm only count under solder mask: never open the mask over tracks of these nets.** The script first sets the class to 5 mm and expects errors, so a clean result means the rules counted.
+- **KiCad 10.0.9, areas refilled: 0 errors, 0 unconnected, 0 shorts** (`./drc.sh BOARD OUT`). 0.3 mm for every net that can reach 30 V in a fault, 0.5 mm between bare pads, 0.2 mm on inner layers. The exceptions are in `nerv.kicad_dru` (pads of one part, tracks leaving 0.5 mm pitch chips, one ground spoke at the port chips' unused input). Signed in `nerv.signed.json`, also for 91 V on the input for microseconds, the worst case below. **The 0.3 mm only count under solder mask: never open the mask over tracks of these nets.** The script first sets the class to 5 mm and expects errors, so a clean result means the rules counted.
 - The board is `nerv.kicad_pcb`, exported from `nerv.loon`. Its areas are filled by KiCad, so refill them after opening (`B`). Pictures and the DRC report are in `board/`.
 - `node project.ts` writes the classes and limits from `nerv.loon` into `nerv.kicad_pro`.
 - The computer's 48 V runs from `F2` to `J2` through a cut-out in the 3.3 V plane.
@@ -68,6 +68,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - `BRK_OK` low for 1 s: open the main breaker. **Test this on the bench before any motor is connected.**
 - Bus above 54.5 V and `BRK_D` doesn't move: stop, don't arm again.
 - Brake supply (`BRK_VS`, x 6) below 10 V or above 16 V: don't arm.
+- **Changing a hand (skul, coordinator's rule): only with that arm's port off.** The robot sits or is held first, because the same port also feeds the neck or the waist. Port off, wait until no motor on it answers, then 10 s more (a start value, gets measured), change, lock, port on, recognise the tool, only then move. nerv can't read a port's voltage behind its switch and doesn't discharge it.
 - Low battery: the robot sits down and switches its motors off at 42 V at the latest, read as an average without the sag under load. Accepted: if the brake's transistor sticks on there, a resistor pair at the end of its tolerance goes up to 19 % over TE's pulse table.
 - Stop button seen (`STOP_CLR` low): also take `HS_INP` low. If `U4` is dead and `HS_INP` stays high, the breaker closes again as soon as the button is let go. **So the button has to be one that stays pressed until it's turned.**
 - Clearing a trip: always with `BUS_CUT` for the breaker and `P*_ENM` low for a port. After a short circuit TI's chip only resets with its enable pin below 0.3 V; the stop button's diode doesn't pull that low, and `HS_INP` alone isn't enough.
@@ -79,6 +80,8 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - **Brake heat:** add up the energy that goes into the brake resistors: `VBUS_ADC` squared over the lowest resistance the pair can have, while `BRK_OK` reads low. Both go to `U7`'s converter; read them together, at least 5000 times a second. The sum falls by 1/3000 of what is left every second. **Above 20 kJ: don't enable the motors again** (rose, by hand, for a chest already at 45 C; the first run with a sensor on the rear plate replaces both numbers). The hardware also brakes while the program restarts, and nobody counts that, so after every reset start at 10 kJ or at the value saved in `U27`, whichever is higher. No cooling counted for the time without power, because nerv has no clock that runs on. The 50 C rule stays as the second check.
 - Watchdog in `U7` with its own oscillator, started before the first port is switched on. A restart releases `P*_ENM`, and the ports' pull-downs switch them off.
 - Board at 50 C (motion chip, transistor sensors): the robot sits down. The board is warmer than the air, the offset isn't known, so the board's reading counts as the air's.
+
+**The ports' values are too weak, change proposed on 2026-12-23, not on the board yet.** The transistor was sized for six motors, the arms' ports carry nine (arm 6, gripper, neck 2) and eight (arm 6, gripper, waist). At 330 uF per motor (a guess) nine use 0.97 of the transistor's 125 C curve, where it was meant to be 0.67. And with TI's tolerances the 45 A can trip at 39 A and the 0.22 s can shrink to 0.13 s, while a leg peaks at 41 A and stays above 17 A for 123 ms (rose, simulated).
 
 **Port trips.** All four: 17.9 A (17.1 to 19.2) after 0.22 s (0.16 at the least), 45 A at once.
 - Legs (rose, simulated): 2.7 to 4.8 A on average, peaks of 30 A, longest above 17 A 111 ms in a stumble that was caught, 240 ms in a real fall. There the port may open. **Without a limit on all motors together a leg reaches 50 A for 1 ms, and that can trip the 45 A.** So the motors need torque limits that hold the whole robot at 28 A. Nobody has written them yet.
@@ -123,9 +126,23 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 | 51 V type | no | 102 V, 104 V | 99 V, 101 V |
 | 51 V type | yes | **99 V** | 96 V |
 
+**Conditions for the first power-up** (coordinator, 2026-12-23; everything else of `d2728f4b` is signed)
+- **All motors together under 28 A**, by torque limits per motor. Fixed limits (hip and knee 26 Nm, waist 8.5 Nm) come on top, they do not replace it: without the 28 A the whole robot peaks at 57 A for 1 ms at 36 V, arms not counted (rose, simulated). They have to keep any leg under 45 A for an instant and the sum under the cap, also in a stumble. No walking on the battery before that is written, read back and tested.
+- **The ports after the bus was gone.** If `U7` restarts or loses its supply, all four go off in hardware: none of its four pins has a pull-up in reset, 47k pull them down. **If `U7` keeps running, only the program switches them off.** Until it does, the bus coming back above 35.4 V also brings the ports back. Test both with a slowly rising supply, no motor connected.
+- **The motors' input capacitance, one of each type**, before a port is switched on at full voltage. First switch-on from a current-limited supply, voltage raised slowly.
+- `U2`'s trip, on a current-limited supply first.
+- The real peak at `U1`'s gate: low cut-off current first, then in steps, with the real pack wires. Keep the wires between pack and board short. **0.5 uH is about 0.5 m of wire there and 0.5 m back, lying side by side** (rule of thumb, 0.5 to 1 uH per metre of pair), the pack's own part included. Write down the longest length that passed.
+
 **Bench list for this board** (all without motors first)
 - `U2`, the breaker, isn't simulated with TI's model. Test its trip first on a current-limited supply: slow trip (36 A, 0.65 s) with a scaled `RS1` signal or a load, stays off afterwards, comes back only through `BUS_CUT`. Then the instant trip (80 A) from capacitors.
 - The same for one port: 17.9 A after 0.22 s, 45 A at once. Do overloads 20 ms apart start from zero? TI says the timer is emptied, but not how fast.
 - `U1`'s gate and `VIN` with the real pack's wires, short at a plug cut by the port.
 - Button to bus off, with the real cable.
 - `BRK_OK` low for 1 s opens the breaker. `Y4` starts up.
+
+**Order files (nothing is ordered)**
+- `./drc.sh $PWD/nerv.kicad_pcb OUT`, then `./order.sh OUT fab`. It only takes a board whose DRC was clean for exactly these files, and exports everything with KiCad 10.0.9.
+- `nerv.parts.json` holds the part numbers, found by value and footprint. A part without an entry, or an entry without a part, stops it.
+- Order as 8 layers, 1.6 mm, **1 oz inside as well** (the shop's default is 0.5 oz), vias filled and capped.
+- Not in stock at JLC on 2026-12-23, to be bought elsewhere: `Q11` to `Q14`, `Q4`, `Q21` to `Q24`, `D1`, `F2`, `R10`, `R96`. `D3` and `D79`: 10 left, exactly five boards' worth.
+- Before the order: compare every part's turn and pin 1 in the assembler's preview. Shops count turns differently from KiCad, and that isn't checked here.

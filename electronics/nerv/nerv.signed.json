@@ -2,9 +2,9 @@
   "distances": {
     "HV": {
       "clearance": 0.3,
-      "upTo": 88,
+      "upTo": 91,
       "by": "fleet coordinator, 2026-12-23",
-      "why": "Only under solder mask: the mask must not be opened over these tracks. From IPC-2221C table 6-1, second-hand, not yet compared with the standard itself; that has to happen before the first order."
+      "why": "Only under solder mask: the mask must not be opened over these tracks. From IPC-2221C table 6-1, second-hand, not yet compared with the standard itself; that has to happen before the first order. 91 V only for microseconds at the input, signed in the review of d2728f4b."
     },
     "HVS": {
       "clearance": 0.3,
@@ -69,6 +69,10 @@
     "escape U29": {
       "by": "fleet coordinator, 2026-12-23",
       "why": "track leaving a fine-pitch chip, only inside its courtyard. Signed as it stands in the review of the routed board."
+    },
+    "one spoke at INP_G": {
+      "by": "fleet coordinator, 2026-12-23",
+      "why": "the pin has its own track to a ground via. Signed in the review of d2728f4b."
     }
   }
 }
