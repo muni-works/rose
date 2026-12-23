@@ -410,22 +410,30 @@ Every limit made for the old cells, from the library on main. **All new values a
 
               | | what | who |
               |---|---|---|
-              | supply | 20 V for the neck motors, about 6 W for both; clamp at 22 V; separate latching cut-out at 24 V | base, nogn |
+              | supply | **16.2 V for the neck motors** (was 20), ±1 %, regulated right before the plug to the head, about 6 W for both; clamp 17.0 V ±2 %; separate latching cut-out 18.2 V ±2 %. *hart's figures by hand; audit asked for 16 V and decides* | base, skul |
               | base lifted or leaning | the motor supply goes off in hardware: a switch in every foot, in series. The weight figures only hold upright (audit) | base, nogn, skul |
               | foot switch stuck closed | a chip in the base reads each one; it sits behind resistors, so that a fault in it can't bridge the chain. One foot lifting is enough to switch off; when the base is lifted all must open, otherwise the motors stay off until a person has looked. The acceleration sensor in the head locks the nod too, by program, as an extra | nogn |
               | power limit per motor | turn 1.5 to 3 W, nod about 1.5 W, plus what the electronics draw, once measured | head, nogn |
               | nod's force | centring spring 0.55 Nm per radian, centred on about 10° down, where the head balances; **three springs** (gryp), at most 0.1 Nm left over; clutch 0.36 Nm nominal, 0.26 to 0.50. **At most 0.6 Nm at the axis,** heavy head with block; 0.68 with one spring broken, just under 40 N at 40 mm. The light head needs its own spring | gryp |
               | turn's force | **slip clutch, at most 0.63 Nm, scatter included** (audit; 0.7 just misses the 75°/s in nogn's model). gryp plans 0.45 Nm nominal, 0.32 to 0.63 with a guessed scatter. Needed 0.25 to 0.35 at the motor, about 0.13 of it stays inside the motor. Power limit 1.5 W behind it. End stops at about 95° to each side. **Room: by hand it fits under the nod motor with about 1.6 mm left, so the neck doesn't get taller; nod axis 74 mm above the disc.** gryp's clash check passes in all 39 cases, 0.2 mm grid, only overlaps, no tolerances (`FLAT_LOCK.md`, #234) | gryp, nogn |
-              | speed | rate sensor on the head for each axis, comparator, latch. Nod: off at 30°/s at most, runs at about 25, never over 50 in a fault. Turn: off at 30°/s at most, never over 75 in a fault (audit) | nogn |
+              | speed | rate sensor on the head for each axis, comparator, latch. **Nod: off at 15°/s true speed (audit, 2026-12-23, was 30), runs at about 10.** Turn: off at 30°/s at most, never over 75 in a fault (audit) | nogn |
               | cutting off | both switches open, a transistor empties the motor's capacitors, all within 3 ms of the speed being reached | nogn |
+              | motor supply falls to 15.3 V | cut off for good, in hardware: a bad program that presses slowly from the capacitors has to lower their voltage (audit, 2026-12-23) | head, nogn |
               | power gone | spring and gear friction hold the head, no brake | gryp |
               | gaps | round shoulder, 2 ±1 mm, within 40 mm of the axis; nothing that catches a finger within 45 mm of the turning axis (audit) | skul |
 
               - **Open points (work goes on since 2026-12-23), with hart's recommendation:**
                 1. *nogn's board in the new head.* The board moves or changes shape, shoulder and gap stay (Coordinator, 2026-12-23). Cam has seen the new neck top and likes it.
-                2. *Nod 44 to 45 N, turning 40 to 41 N at 45 mm, clutch blocked and program hung.* **No longer "measure first" (audit, 2026-12-23): the RS05's capacitors won't be measured soon, so the design has to hold 40 N with a cautious guess.** In this order: (a) a clutch with two sliding faces one after the other, gryp; (b) 16 instead of 20 V, nogn; (c) the finger's real distance from the axis, skul.
-                   - *hart on 16 V:* a base converter with ±2 % can hold it over RobStride's 15 V in normal use and at the start. When a hardware limit acts it falls below, that's fine as protection. The clamp then goes to 18 V, and the energy counts at the clamp's voltage.
-                   - *hart on two faces, what blocks both at once:* one spring or nut for both, a splinter or a long screw across the middle plate, glue, rust or dust on both, side load. So each face gets its own spring against a fixed stop, and each is tested by itself: in an ordinary slip test only the weaker one moves.
+2. *Supply voltage of the neck motors (hart, by hand, 0.4 A, 2026-12-23).*
+
+                   | | 16.0 V | 16.2 V |
+                   |---|---|---|
+                   | converter at its lowest, ±1 % | 15.84 | 16.04 |
+                   | wires, plug, neck contacts 0.2 Ω, and 0.3 V of dip (a guess) | −0.38 | −0.38 |
+                   | left at the head | 15.46 | **15.66** |
+                   | cut-off at its highest, 15.3 V ±1 % | 15.45 | 15.45 |
+
+                   So 16.0 has no room, 16.2 has 0.21 V. Only if the converter regulates behind its own losses and the foot switches don't carry the motor current; without that about 16.7. What counts for the force is the clamp, 17.35 V at most, 18.6 if it fails. nogn checks its cut-off's tolerance and speed: never under 15 V at the motor.
                 3. *Kind of angle sensor for turning.* nogn's row 140 decides.
                 4. *Latch tab at 38.5 to 41.5 mm from the turning axis.* gryp confirms that nothing turns past it closely enough to catch a finger.
                 5. *Finger test, only 3° to spare.* Redo it with the opening 1 mm off to one side and with the soft cover, once the shape stands.
@@ -442,7 +450,7 @@ Every limit made for the old cells, from the library on main. **All new values a
                 - 45 mm rule: the neck turns with the head and the slit is down at the disc, where the foot is round (skul's reading, gryp to confirm). Still to check: the latch tab beside the foot, at 38.5 to 41.5 mm.
               - **Stuck clutch: the power limit only holds back a steady push, about 0.6 to 0.7 Nm on the nod. It doesn't protect against a moving head,** because the capacitors get around it (audit). What protects there is the slip test, **at every start and after 2 hours at the latest.** Tested at every start, for both axes, in this order (audit): first motor and rate sensor have to agree while the head moves, then the clutch slips against the stop. Otherwise a sensor stuck at zero looks like a good clutch.
               - **With a stuck clutch the nod reaches 66 to 98°/s after the cut-off (nogn), about 50 to 53 N (audit), so over 40.** With a good one 35 to 44°/s. **The hit test is also run with a blocked clutch and the normal program, and has to stay under 40 N there too (audit).**
-              - **OPEN: a blocked clutch together with a hung program (audit).** The slip test is enough for drawing, not for people near the head. **nogn, by model (`420f2b86`): 1.5 ms is possible on paper,** with a rate sensor of 400 Hz or more, so CRM100/200 is out.
+              - **Blocked nod clutch together with a hung program: settled on paper (audit, 2026-12-23)** with about 16 V, the cut-off at 15.3 V, the nod's cut-off at 15°/s and at most 0.05 Nm of leftover weight with all springs whole. Then 500 µF in the motor give 38 N at 40 mm. **500 µF is an assumption, measured once an RS05 is here.** Two clutches in a row are out: gryp has no room, and both can block from one cause. What came before:
                 - Turning then stays at about 34 N at 74 mm. **At 45 mm it's 40 to 41 N** with the assumed 300 µF, so there too the capacitors decide.
                 - **The nod at 40 mm doesn't: 44 to 45 N, however fast the cut-off is,** because a bad program can press slowly from the motor's capacitors, always under the trip speed. With 150 µF instead of 300 it's 38 to 40. The 300 is a guess, **so the motor is measured first** (nogn's row 138, not run). audit decides.
               - **Turning speeds up faster than nodding (gryp, by hand):** 0.0026 to 0.0041 kg·m². With the clutch and the cut-off at 30 it reaches 56 to 71°/s, about 28 N on a finger at 74 mm. audit gets 30 to 32 N. **nogn's model (`fddd106c`), cut off after 2.7 ms, 0.62 Nm:** 71 and 56°/s, 21 to 28 N. With 0.7 Nm 76°/s and up to 30 N.
