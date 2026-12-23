@@ -21,3 +21,12 @@
 - **Letting go of `CC` in hardware makes the charger switch off.** That's a second way to cut the supply, without a board in the base.
 - **Desk or robot:** 18 to 22 V or 36 V and more. The voltage itself says it.
 - **A 48 V charger (240 W, TPS26750) changes less on this board,** but needs a rare charger and cable, puts 48 V on open contacts and can feed a short with 240 W. **I'd take 20 V.**
+
+## Conditions from the audit (2026-12-23)
+
+**20 V is the way for the desk.** Before anything is drawn:
+- **Plus on `CC` has to be solved for the robot's 48 V, 60 V at least.** The same contacts sit on the robot. `CC` never lies next to a plus contact. A part in the head can't protect the charger, so distance and a wall between the contacts have to.
+- **Desk or robot is decided once at start and kept until the power is off.** A robot bus that sags must never turn into "desk".
+- **Bad contact:** compare the voltage at low and at high load, that gives the resistance without the charger's tolerance. 0.1 Ω more than when new: less load. Over 0.2 Ω: off. By program is fine.
+  - **Open:** the result includes the cable. A cable at the usual limit of 0.75 V has 0.15 Ω at 5 A and 0.25 Ω at 3 A **[C]**, so another cable alone can look like a bad contact. Asked.
+- **The changed cut-off for a burning input switch goes to the audit before it's drawn.**
