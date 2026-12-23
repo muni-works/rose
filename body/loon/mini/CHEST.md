@@ -1,0 +1,79 @@
+# Mini chest frame: two upright plates, a deck, a neck plate
+
+**Do not make.** First measure the real battery pack and one real RS02, review this drawing, and measure every exported file against it. Nothing here has been built or tested; the strength figures are calculated.
+
+Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/body/loon/mini`. It replaces `torso_mech.loon`: no side rails, posts, crossbars or straps between them.
+
+| Part | Made from | Weight |
+|---|---|---:|
+| Front plate `cnc-chest-front` | 12 mm 6061-T6, pockets leave 4 mm | 522 g |
+| Rear plate `cnc-chest-rear` | 10 mm 6061-T6, pockets leave 4 mm | 537 g |
+| Deck with waist hub `cnc-chest-deck` | milled 6061-T6 | 366 g |
+| Neck plate `cnc-neck-plate` | 10 mm 6061-T6 | 341 g |
+| **Together** | | **about 1.8 kg** |
+
+**The exported STL files of all four parts match the drawing** (checked 23 December 2026). A STEP file for a shop needs its own check.
+
+## What carries what
+- **Both shoulder motors sit on lymb's own plate**, and that plate screws onto the slanted edges of the two uprights: three M4 in front, two behind, per side.
+- **The uprights stand on the deck,** the neck plate closes the top. The deck's hub bolts to the waist motor.
+- **The outside is E and stays 186 mm wide.** Only the rounded front and rear corners at the shoulders fill out by 3 to 6 mm, because lymb's 4 mm plate sits there.
+
+## Room inside
+| What | Where it sits | Room |
+|---|---|---|
+| Battery, 145 x 120 x 40 mm, about 1.3 kg | upright in the middle, two straps. Comes out sideways, only with the arm lifted | 150 x 125 x 45 mm |
+| 48 to 19 V converter | behind the front plate, below | 14 mm to the outside |
+| nerv, 90 wide x 75 high | in front, on 8 mm spacers, 5 mm free behind it | 5.3 mm to the outside |
+| Two brake resistors (TE HCF80, 80 x 76 x 15 mm) | flat on the back of the rear plate, upper half | 6 to 8 mm to the outside |
+| Charging socket | rear, low, behind a 92 x 42 mm window, 10 mm or more below the resistors | open: the socket isn't chosen, so its screw holes aren't drawn |
+| A blower, if ever needed | room above the battery stays free | |
+
+- **Nothing sharp points at the battery.** The threads for lymb's plate, nerv and the converter end in the plates.
+- **Charging:** two wires go from the socket through a fuse near the pack straight to its XT30. The charging minus is never joined to the frame's or nerv's ground. nerv only reads a contact in the socket.
+- **Neck:** skul's part screws straight onto the neck plate: six M4 on a 24 mm circle, wires through a curved slot in front. Flat and solid out to 31 mm.
+- **The cover around the neck:** straight at the back at least 5 mm of gap over 10 mm of width, down to z 333, and a rim that takes a light push. The head is released there with a thin tool.
+- **Brake heat:** the resistors warm the whole chest. From 45 C it takes 20 kJ before the battery's near side reaches about 50 C and the shell about 60 C, and about 35 minutes until half of that is gone. By hand, with a guessed resistor weight. nerv counts it.
+
+## Strength
+Loads agreed with lymb, on both shoulders at once and always in the worst combination. Margin is yield strength divided by stress.
+
+| Load per shoulder | Asked for | Front | Rear | Deck | Neck plate |
+|---|---:|---:|---:|---:|---:|
+| 180 N.m, arm falls forward or sideways | 1.0 | 2.9 | 2.4 | **1.5** | 14 |
+| 180 N.m about the upright axis | 1.0 | **1.6** | 2.8 | 2.2 | 4.6 |
+| 180 N.m twist about the motor's axis | 1.0 | 2.7 | 5.0 | 1.9 | 16 |
+| 105 N.m tilt and 105 twist together | 1.0 | 4.1 | 3.7 | 2.4 | 14 |
+
+- **180 N.m is a raised arm that falls without any braking.** The arm itself is built for 80.
+- **Calculated with** 2 mm blocks, the most stressed 30 mm3 left out. With those blocks the lowest margin is 1.4.
+- **The neck plate** was calculated with a 72 mm hole in the middle. It's solid there now, except for the wire slot.
+- **Not in it:** the threads at the screws, loads from the neck, a fall of the whole robot.
+- **The waist motor's own bearing takes all of it,** up to 180 N.m of tilt. The maker gives no rating. That is the open risk of this chest; the bench has to show it.
+
+## Screws
+| Joint | Screws |
+|---|---|
+| Deck hub to the waist motor's output | 6x M4 in counterbores, 3x 4 mm pins. By hand about 2.75 kN on the worst screw at 180 N.m |
+| Uprights to the deck, from below | 8x M5, 11.5 mm of thread, one 4 mm pin per side and plate |
+| Neck plate to the uprights, from above | 8x M5, 9 mm of thread |
+| lymb's plate to the uprights | 5x M4 per side, 14 mm deep |
+| nerv, converter, resistors, USB clamp | M3 and M4, see the drawing |
+
+## Order of assembly
+1. Deck onto the waist motor, M4 from above.
+2. Converter onto the back of the front plate, nerv and the USB clamp onto its front. Resistors and the charging socket onto the rear plate.
+3. Both uprights onto the deck, M5 from below, before the deck goes onto the waist motor if the bracket is in the way.
+4. Neck plate on top.
+5. lymb's shoulders onto both sides.
+6. Battery in from the side, straps closed.
+
+## Taking the battery out
+Only for service; it normally charges through the socket.
+1. Robot sitting. Stop button pressed, motors off.
+2. Lift the arm on that side by hand, straight out sideways to level, slowly. **With the arm hanging or forward the battery jams on the shoulder.**
+3. Lay the arm on your shoulder, so both hands are free. It weighs about 3 kg.
+4. Undo the straps or the hatch screws, pull the battery out until its plug is outside, hold it, unplug it.
+5. Back in: plug first, cable on top of the battery, then push.
+
+**A battery on a tray that is also the hatch** is proposed in `chest_hatch.loon` and not decided. It adds a bent sheet and a cover piece, and the straps go away.

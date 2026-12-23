@@ -1,0 +1,15 @@
+; chest_hatch.loon -- PROPOSAL, waits for a decision. DO NOT MAKE. The battery on a tray that is also the hatch in the robot's left side.
+; Not in the assembly yet. If it's accepted, both uprights in chest_mech.loon get a 30 high notch in the left edge, down to y 72.5,
+; with an M5 thread (4.2, 12 deep) at z 150,
+; and the two straps and their slots in the deck go away. mm, same frame as chest_mech.loon.
+[use mech_helpers [fold-u]]
+[use chest_mech [ext-x ext-z rr-pts ngon bay-pack]]
+
+[let ext-y [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let box [fn [x0 x1 y0 y1 z0 z1] [ext-z #[#[x0 y0] #[x1 y0] #[x1 y1] #[x0 y1]] z0 z1]]]
+; ---- One bent sheet, 3 mm 5052: floor, a 15 mm lip at the far end, an end plate with two ears that screw onto the uprights ----
+; bends drawn sharp. Two captive M5 screws at half height, level with the middle of the pack. The end plate stays between the uprights:
+; further out its lower corners would poke through the cover
+[let hatch-end [fold [union [ext-y [rr-pts -42.5 41.5 88.0 212.0 6.0] 72.5 75.5] [ext-y [rr-pts -54.0 55.0 136.0 164.0 4.0] 72.5 75.5]]
+  [fn [acc t] [difference t acc]] #[[ext-y [ngon -49.0 150.0 2.75 48] 72.0 76.0] [ext-y [ngon 49.0 150.0 2.75 48] 72.0 76.0]]]]
+[let hatch-tray [union hatch-end [union [box -39.0 1.0 -75.5 73.5 87.5 90.5] [box -39.0 1.0 -75.5 -72.5 87.5 105.0]]]]

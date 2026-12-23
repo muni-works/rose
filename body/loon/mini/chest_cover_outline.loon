@@ -1,0 +1,21 @@
+; chest_cover_outline.loon -- outside of the mini's chest cover, for pictures and for checking the room round the shoulders. Rough: straight between the heights given.
+; Shape E as Cam picked it, plus the two shoulder caps over the frame's corners (3 mm cover on the 4 mm shoulder plate). DO NOT MAKE.
+; mm. x forward, y left, z up from the waist's zero, the same frame as chest_mech.loon.
+; Shoulder motor's front face: middle at y +-78.5, z 271, axis pointing out and 10 degrees down.
+[let D2R 0.017453292519943295]
+[let neg [fn [v] [- 0.0 v]]]
+; height, half width, half depth in front, half depth behind; half width at the very top, where the slope to the neck cuts it
+[let RINGS #[#[78.0 75.0 67.5 70.0] #[92.0 80.0 71.5 73.5] #[121.0 85.0 74.7 74.4] #[160.0 88.0 76.2 74.5] #[195.0 90.0 76.8 74.5] #[225.0 91.0 77.0 74.5] #[262.0 93.0 77.0 74.5] #[305.0 92.4 75.5 73.0] #[322.0 92.2 73.6 71.3]]]
+[let N 72] [let E [/ 1.0 4.6]]
+[let ring-pts [fn [w f b] [flatten [map [fn [k]
+  [let a [* D2R [* k 5.0]]] [let c [cos a]] [let s [sin a]] [let d [if [> c 0.0] f b]]
+  [let r [pow [+ [pow [/ [+ 1e-6 [abs c]] d] 4.6] [pow [/ [+ 1e-6 [abs s]] w] 4.6]] [neg E]]]
+  #[[* r c] [* r s]]] [range 0 N]]]]]
+[let ring [fn [w f b z] [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [ring-pts w f b]]]]]]
+[pub let chest-e-rough [loft [concat [map [fn [q] [ring [nth q 1] [nth q 2] [nth q 3] [nth q 0]]] RINGS] #[[ring 34.0 71.0 69.0 350.0]]]]]
+; one cap: 7 mm in front of the shoulder motor's face, from z 262 up to where the slope to the neck begins. Corners rounded 8 mm in the drawing's front view
+[let y-out [fn [z] [+ 78.5 [/ [+ [* [- z 271.0] [sin [* D2R 10.0]]] 7.0] [cos [* D2R 10.0]]]]]]
+[let cap-pts [fn [sy] #[[* sy 60.0] 262.0 [* sy [y-out 262.0]] 262.0 [* sy [y-out 307.0]] 307.0 [* sy 92.0] 321.0 [* sy 80.0] 327.0 [* sy 60.0] 327.0]]]
+[pub let shoulder-cap [fn [sy] [extrude 115.0 0.0 0.0 [sketch -57.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [cap-pts sy]]]]]]]
+[pub let chest-cover [union [union chest-e-rough [shoulder-cap 1.0]] [shoulder-cap -1.0]]]
+chest-cover

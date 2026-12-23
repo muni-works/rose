@@ -305,7 +305,7 @@ export function run(robot, start) {
   const q0 = qi.map((i) => q[i])
   const stiffness = NAMES.map((n) => (isAnkle(n) ? 268 : n === 'waist' ? 90 : isArm(n) ? 60 : 300) * start.kp)
   const damping = NAMES.map((n) => (isAnkle(n) ? 6.7 : n === 'waist' ? 5 : isArm(n) ? 3 : 5))
-  const torqueLimit = { ankle: ANKLE_TORQUE, knee: LEG_TORQUE, hip: LEG_TORQUE }
+  const torqueLimit = { ankle: ANKLE_TORQUE, knee: LEG_TORQUE, hip: LEG_TORQUE, ...(start.waistMax && { waist: start.waistMax }) }
 
   // motors: torque = command - stiffness x angle - damping x speed
   const powerOn = () => {
