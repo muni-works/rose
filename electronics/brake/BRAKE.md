@@ -807,6 +807,7 @@ nerv keeps the full list (`electronics/nerv/STATUS.md`).
 - Minus of U35, U36, U55, U56: straight from the shunt, not from the plane.
 - NTC insulated against the film.
 - RS1, RS2, RS7, RS8: sense tracks straight from each resistor's own small pads. All current of a contact only through its resistor, no copper past it.
+- **kore's panel cables over this board (kore, 2026-12-23, proposed to rose, audit not asked yet):** bundle of 4 mm at z 243 to 247, x -50 to -20 at y 29 to 33, then x -20 to 44 at y 25 to 29. **Yes from brake, with conditions:** fixed insulating sheet for 94 V between board and cables, resting on something solid, not on parts. Tied down so they can't sag. For that, in the strip y 22 to 36: no coil, no part taller than 5 mm (top z 239.1), neither RS3, RS5 nor their sense tracks. Coils at least 15 mm beside it. With 2 mm of tolerance and 0.5 mm of sheet about 1.4 mm are left. The coils induce about 0.1 V for 0.1 us per switching there, 0.6 V right above one (rough, as a dipole).
 
 ## Before the order
 
