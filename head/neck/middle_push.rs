@@ -1,9 +1,13 @@
 // Neck's middle part under load, in small blocks, straight from the sizes in middle.mjs. Calculated, nothing tested.
 // Held at the pad on the turn motor's disc. The nod motor is a stiff can that touches the uprights only round its screws. rustc -O middle_push.rs && ./middle_push 0.5 24.5 4.8 LOAD (0 to 4)
 use std::f64::consts::PI;type V=[f64;3];
-const AX:f64=74.;const EM:f64=69000.;const NU:f64=0.33;
+const AX:f64=74.;const EM:f64=69000.;const NU:f64=0.33;const ZF:f64=54.;
 fn cone_cut(d:f64,t:f64)->bool{d<1.7||(t>=0.&&d<1.7+(1.7-t).max(0.)/1.7*1.4)} // t: depth from the outside face
-fn part(p:V,ro:f64,arm:f64)->bool{let(x,y,z)=(p[0],p[1],p[2]);let r=x.hypot(y);
+fn part(p:V,ro:f64,arm:f64)->bool{let(x,y,z)=(p[0],p[1],p[2]);let r=x.hypot(y);let(q0,ay)=((z-AX).hypot(x),y.abs());
+ // feet: solid under the round nod motor, 2.0 of radius up the inside of the uprights, 2.0 out on the plate
+ let ra=if ay<20.{25.}else if ay<22.{27.-(4.-(ay-20.).powi(2)).sqrt()*1.-0.}else{0.};let ra=if ay>=20.&&ay<22.{25.-(2.-(4.-(ay-20.).powi(2)).sqrt())}else{ra};
+ if ay>16.&&ay<22.&&z>47.9{if q0<ra{return false}let w=12.+if z<52.3{2.-(4.-(52.3-z.max(50.3)).powi(2)).max(0.).sqrt()}else{0.};if z<ZF&&x.abs()<w{return true}}
+ if ay>=22.&&ay<23.5&&z>49.2&&z<56.5{let w=if z<52.{12.2+(z-49.2)*1.35}else{16.+(z-52.)*0.22};if x.abs()<w&&(y<0.||q0>17.6)&&!(y<0.&&{let a=(-14.5f64).to_radians();cone_cut((x-19.25*a.sin()).hypot(z-AX+19.25*a.cos()),3.-(ay-22.))}){return true}}
  if z<44.6{return false}
  if z<50.3{ // plate
   let mut s=if z<45.4{r<16.}else{r<24.4};if s{for i in 0..6{let a=i as f64*PI/3.;let d=(x-12.*a.cos()).hypot(y-12.*a.sin());if d<2.2||(z>48.1&&d<2.2+(z-48.1)){s=false}}
@@ -14,7 +18,7 @@ fn part(p:V,ro:f64,arm:f64)->bool{let(x,y,z)=(p[0],p[1],p[2]);let r=x.hypot(y);
  let up=|d:f64|(d>=0.&&d<3.)&&(q<ro||x.abs()<lerp(&[(49.2,3.9),(50.,6.3),(52.,10.9),(54.,14.),(60.,14.)]));
  if y>0.{let d=y-22.;if !up(d)||q<17.6{return false}
   let(zz,f,b)=(z-AX,20f64.to_radians(),19f64.to_radians());if x*f.cos()-zz*f.sin()<arm&& -x*b.cos()-zz*b.sin()<arm&&zz>0.{return false}
-  for a in[0f64,45.,90.,135.,-45.,-90.,-135.]{let a=a.to_radians();if cone_cut((x-20.75*a.sin()).hypot(z-AX+20.75*a.cos()),3.-d){return false}}true}
+  for a in[45f64,90.,135.,-45.,-90.,-135.]{let a=a.to_radians();if cone_cut((x-20.75*a.sin()).hypot(z-AX+20.75*a.cos()),3.-d){return false}}true}
  else{let d=-y-22.;if d>=3.&&d<6.3{return q<8.}if !up(d)||z>84.{return false}for a in[75.5f64,-14.5,-104.5]{let a=a.to_radians();if cone_cut((x-19.25*a.sin()).hypot(z-AX+19.25*a.cos()),3.-d){return false}}true}}
 fn motor(p:V,h:f64)->bool{let q=(p[2]-AX).hypot(p[0]);if q>22.9||p[1].abs()>22.{return false}if p[1].abs()<22.-h{return q>18.||p[1].abs()>19.5}
  let(l,rr):(&[f64],f64)=if p[1]>0.{(&[0.,45.,90.,135.,-45.,-90.,-135.],20.75)}else{(&[75.5,-14.5,-104.5],19.25)};l.iter().any(|a|{let a=a.to_radians();(p[0]-rr*a.sin()).hypot(p[2]-AX+rr*a.cos())<3.})}
