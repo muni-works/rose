@@ -1,0 +1,20 @@
+// Point-by-point check of chuk3_base's export against the drawing: cmp file.stl [step]
+fn wedge(x:f64,y:f64,z:f64,r0:f64,r1:f64,z0:f64,h:f64,a0:f64,a1:f64)->bool{let r=x.hypot(y);if r<r0||r>r1||z<z0||z>z0+h{return false}(0..3).any(|k|{let a=(y.atan2(x).to_degrees()-120.*k as f64-a0).rem_euclid(360.);a<=a1-a0})}
+fn hole(x:f64,y:f64,z:f64,r:f64,a:f64,rr:f64,z0:f64,z1:f64)->bool{let a=a.to_radians();(x-r*a.cos()).hypot(y-r*a.sin())<=rr&&z>=z0&&z<=z1}
+fn design(p:[f64;3])->bool{let[x,y,z]=p;let r=x.hypot(y);if r>30.||z<0.||z>8.6{return false}
+ if r<=24.6&&z>=6.||wedge(x,y,z,23.,28.4,6.,3.6,65.5,169.5)||r<=8.02&&z>=4.5&&z<=7.{return false}
+ for k in 0..3{if hole(x,y,z,27.2,57.5+120.*k as f64,1.05,2.6,9.6){return false}}
+ for k in 0..6{let a=60.*k as f64;if hole(x,y,z,13.5,a,1.7,-1.,7.)||hole(x,y,z,13.5,a,3.,2.8,7.){return false}}
+ for k in 0..5{let a=90.+60.*k as f64;if hole(x,y,z,18.5,a,1.,1.5,7.)||hole(x,y,z,21.5,a,1.,1.5,7.){return false}}
+ if hole(x,y,z,21.5,20.,1.55,1.,7.){return false}
+ let(s,c)=20f64.to_radians().sin_cos();let(u,v)=(x*c+y*s,-x*s+y*c);!(u>=21.5&&u<=31.5&&v.abs()<=2.&&z>=2.&&z<=9.6)}
+fn main(){let a:Vec<String>=std::env::args().collect();let h:f64=a.get(2).map(|s|s.parse().unwrap()).unwrap_or(0.2);let b=std::fs::read(&a[1]).unwrap();let n=u32::from_le_bytes(b[80..84].try_into().unwrap()) as usize;assert_eq!(b.len(),84+50*n);
+ let t:Vec<[[f64;3];3]>=(0..n).map(|i|std::array::from_fn(|j|std::array::from_fn(|k|{let o=84+50*i+12+12*j+4*k;f32::from_le_bytes(b[o..o+4].try_into().unwrap()) as f64}))).collect();
+ let mut e=std::collections::HashMap::new();let q=|p:[f64;3]|p.map(|v|(v*1e4).round() as i64);let mut vol=0.;for t in &t{for k in 0..3{*e.entry((q(t[k]),q(t[(k+1)%3]))).or_insert(0i32)+=1;*e.entry((q(t[(k+1)%3]),q(t[k]))).or_insert(0)-=1}vol+=(t[0][0]*(t[1][1]*t[2][2]-t[1][2]*t[2][1])-t[0][1]*(t[1][0]*t[2][2]-t[1][2]*t[2][0])+t[0][2]*(t[1][0]*t[2][1]-t[1][1]*t[2][0]))/6.}
+ let open=e.values().filter(|v|**v!=0).count()/2;let lo:[f64;3]=std::array::from_fn(|k|t.iter().flatten().map(|p|p[k]).fold(9e9,f64::min));let hi:[f64;3]=std::array::from_fn(|k|t.iter().flatten().map(|p|p[k]).fold(-9e9,f64::max));println!("{n} triangles, {open} open edges, volume {vol:.1} mm3, box {lo:.2?} .. {hi:.2?}");
+ // vertical rays, offset so they miss edges; near the drawing's surface (0.08) differences are only rounding of circles
+ let m=(61./h) as i64;let near=|p:[f64;3]|{let d=design(p);for i in 0..26{let k=if i<13{i}else{i+1};let v=[(k%3) as f64-1.,(k/3%3) as f64-1.,(k/9) as f64-1.];let l=(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]).sqrt();if design(std::array::from_fn(|j|p[j]+0.08*v[j]/l))!=d{return true}}false};
+ let mut bins=std::collections::HashMap::<(i64,i64),Vec<usize>>::new();for(i,t)in t.iter().enumerate(){let c=|k:usize,f:fn(f64,f64)->f64,s:f64|t.iter().map(|p|p[k]).fold(s,f).floor() as i64;for x in c(0,f64::min,9e9)..=c(0,f64::max,-9e9){for y in c(1,f64::min,9e9)..=c(1,f64::max,-9e9){bins.entry((x,y)).or_default().push(i)}}}
+ let(mut pts,mut miss,mut extra,mut vd)=(0u64,vec![],vec![],0u64);for i in 0..m{for j in 0..m{let(x,y)=(-30.5+h*i as f64+0.01237,-30.5+h*j as f64+0.00713);let mut z=vec![];if let Some(b)=bins.get(&(x.floor() as i64,y.floor() as i64)){for &i in b{let t=&t[i];let s=|a:[f64;3],b:[f64;3]|(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);let w=[s(t[1],t[2]),s(t[2],t[0]),s(t[0],t[1])];if w.iter().all(|v|*v>0.)||w.iter().all(|v|*v<0.){let q=w[0]+w[1]+w[2];z.push((w[0]*t[0][2]+w[1]*t[1][2]+w[2]*t[2][2])/q)}}}
+  for k in 0..46{let p=[x,y,-0.17+0.2*k as f64];let me=z.iter().filter(|v|**v>p[2]).count()%2==1;let d=design(p);pts+=1;if d{vd+=1}if me!=d&&!near(p){if d{miss.push(p)}else{extra.push(p)}}}}}
+ println!("{pts} points; missing {} ({:.2} mm3), too much {} ({:.2} mm3); drawing's volume about {:.0} mm3",miss.len(),miss.len() as f64*h*h*0.2,extra.len(),extra.len() as f64*h*h*0.2,vd as f64*h*h*0.2);for(n,v)in[("missing",&miss),("too much",&extra)]{for p in v.iter().step_by((v.len()/5).max(1)).take(5){println!("  {n} at {p:.2?}, r {:.1}, {:.0} deg",p[0].hypot(p[1]),p[1].atan2(p[0]).to_degrees())}}}
