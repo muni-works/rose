@@ -48,7 +48,7 @@ Not settled: whether the full body carries one pack or two (assumed two; one sav
 | Braking, every joint at its speed limit | 590 W | 590 W |
 | Braking, one worst event | 154 J | 161 J (168 J at 26 kg) |
 
-The mini's tightest joints are the hip yaw (RS02), then the knee. Joint speed sets the braking power, not weight. `body/power/POWER.md` has the figures nerv designs to.
+The mini's tightest joint is the knee. Joint speed sets the braking power, not weight. `body/power/POWER.md` has the figures nerv designs to.
 
 | Full | At 45 kg | At 60.2 kg |
 |---|---:|---:|

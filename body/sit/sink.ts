@@ -4,7 +4,7 @@ export const mj=await load();const D=Math.PI/180
 const HR=[.048,-.03],HP=[.079,-.126],YAW=-.196,KN=-.316,AN=-.534,FL=-.572
 // k = winding heat per (N.m)^2 at the output, from body/power
 const K={RS06:.377,RS02:.721,RS00:1.335},R=.82
-// BODY=narrow: box check of body/chest-plan/NARROW.md, shoulders 65 mm higher 383 mm across, neck 110 mm higher; above the lock 1.9 kg for safety (skul: head 1.5 at most, 1.16 expected; gryp: motor and lock 0.4). m and kg; the 0.35 kg more in the chest are a guess. The chest's weight rises 22 mm (hand estimate: battery, nerv and blowers stay down), its outer box by more
+// BODY=narrow: box check of an earlier chest, shoulders 65 mm higher 383 mm across, neck 110 mm higher; above the lock 1.9 kg for safety (skul: head 1.5 at most, 1.16 expected; gryp: motor and lock 0.4). m and kg; the 0.35 kg more in the chest are a guess. The chest's weight rises 22 mm (hand estimate: battery, nerv and blowers stay down), its outer box by more
 export const SHAPE=process.env.BODY==='narrow'?{chestZ:.22,chestH:.135,chestM:5.18,chestMZ:+(process.env.CHESTMZ??.207),headZ:+(process.env.HEADZ??.426),headM:+(process.env.HEADM??1.9),armY:.148,armZ:.259,knobY:.11,knobZ:.271}:{chestZ:.185,chestH:.10,chestM:4.83,chestMZ:.185,headZ:.39,headM:1.5,armY:.125,armZ:.206,knobY:.12,knobZ:.206}
 const Q=SHAPE,rnd=x=>+x.toFixed(4);export const FIXED_ARM=s=>`<geom type="capsule" fromto="0 ${s*Q.armY} ${rnd(Q.armZ-.016)} 0 ${s*Q.armY} ${rnd(Q.armZ-.296)}" size=".03" mass="3.1" contype="0" conaffinity="0"/>`
 const block=process.env.STEP?.split(',').map(Number)

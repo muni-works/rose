@@ -29,7 +29,7 @@ Until the robot is proven to get down safely when its head computer dies, **it w
 
 **Before it walks or sits without the support, all of this is needed.** None of it is done:
 1. A way to get down from mid-step when the head stops, proven.
-2. **A number for the load in a fall,** from a drop test or a measured impact. So far there's only an average of about 4.4 kN by hand; the peak is higher. See [`chest-plan/PLAN.md`](chest-plan/PLAN.md).
+2. **A number for the load in a fall,** from a drop test or a measured impact. So far there are only simulated ones, up to 4.3 kN on the chest and 189 N.m on a shoulder: [`WALK.md`](walk/WALK.md).
 3. **A warning that still sounds with the battery or its lead gone and the head silent,** such as a buzzer with its own small supply on the panel board. Test: pull the battery's lead, and it must be heard. It needs an opening for the sound.
 4. A test with a dummy battery that no edge, screw or broken rail is pushed into it in a fall.
 5. **An answer for the battery switching itself off in mid-step.** The bought pack has its own protection, and it can do that without a warning. Then the robot falls, whatever the software does.
@@ -39,7 +39,7 @@ Until the robot is proven to get down safely when its head computer dies, **it w
    - **A second kind, not simulated: a joint suddenly brakes and no command releases it** (from audit). A short inside its drive lets the turning motor feed itself, so it resists strongly when moved fast and little when moved slowly. Its drive goes silent on CAN in the same moment. Switching the power off doesn't help. It isn't locked, so by hand it still moves, slowly. The other joints should keep their supply, not tested. **For now the support catches that too.** Whether the mini's RobStride drives can fail this way isn't known. To simulate: hip, knee and ankle, sitting down, getting up and in mid-step, and an arm that's touching somebody. That needs the braking torque of the motor in question.
 9. **An answer for wrong angles from the head while walking.** For getting up and sitting down nerv uses its own stored path. For walking the angles have to come from the head, and 50 ms of wrong ones can tip it over.
 10. **Blowers that stop when nerv is dead.** They run on then, also past a venting battery. Accepted for the first mini under the support, with a person next to it (coordinator). That person switches the pack off with its button, then unplugs it, and charges it the same day. The pack's own cut-off isn't proven yet.
-11. **A waist that holds.** The waist deck as drawn fails, the waist motor's bearing has no rating, and the bracket bends from about 0.7 kN from front or back. See [`chest-plan/PLAN.md`](chest-plan/PLAN.md), "Joints and waist".
+11. **A waist that holds.** The waist motor's bearing has no rating, and it takes the whole load of a falling arm, up to 180 N.m. The redrawn deck and bracket hold by calculation: [`CHEST.md`](loon/mini/CHEST.md), [`PELVIS.md`](loon/mini/PELVIS.md).
 
 **With or without the support: after a fall the robot stays off until a person has checked it.** nerv is to notice the fall and hold it off. nerv's plan: tilted more than 60 degrees for 0.5 s, kept through a power cut, cleared only by a person. Not programmed. A fall that ends below 60 degrees, such as onto the knees, isn't noticed.
 
