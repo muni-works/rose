@@ -480,13 +480,14 @@ Agreed with the coordinator. None of it is written yet.
 
     | Part | x | y | z | Closest, mm |
     |---|---|---|---|---|
-    | Blowers, down behind the panel | -57.5 to -53.5 | 46 to 50 | 226 to 251 | back left post 4.0 |
-    | 5 V, inward under the panel | -64 to -42 | 45.5 to 49.5 | 224 to 228 | back left post about 4 |
+    | Blowers, down behind the panel | -57.5 to -53.5 | 48 to 52 | 226 to 251 | back left post 2.0 |
+    | 5 V, inward under the panel, glass fibre sleeve | -64 to -56 | 48 to 52 | 224 to 228 | back left post 2.2, pack's upper gas opening about 13 (rose) |
+    | All three, swinging 2.5 mm inward, glass fibre sleeve | -56 to -42 | from 48 to 52, to 45.5 to 49.5 | 224 to 228 | back left post 2.0, bend radius about 20 |
     | All three, beside the capacitors | -42 to 49 | 45.5 to 49.5 | 224 to 228 | capacitors 2.2, brake's four thick wires below 2.7, shield 4.0 |
     | Blowers, down **on** the front left post's inside, in a sleeve | 46 to 50 | 50 to 54 | 204 to 228 | post 0, brake's four thick wires 3.0, pack 12.4 |
     | 5 V, up to tray 2 | 44 to 48 | 44 to 48 | 224 to 262 | brake's four thick wires 4.2, nerv's left plugs 5.6, post 6.0 |
 
-    Limits: 10 mm to the pack's case (hart), 3 mm to its shield, never tied to a capacitor. **Tied** to the capacitors' metal clamp (not drawn yet, two points, one near x 30), to the front left post at about z 210 and 226, and for the 5 V once more above z 232. The 10 mm to the pack are a guess until hart's gas test, but nothing goes below them. brake's capacitor wires cross this line at about x -10 to 6 and need 3 mm to it. **To watch:** the 5 V under the panel passes beside the pack's upper gas opening; rose checks again once hart has its real width.
+    Limits: 10 mm to the pack's case (hart), 3 mm to its shield, never tied to a capacitor. **Tied** to the capacitors' metal clamp (not drawn yet, two points, one near x 30), to the front left post at about z 210 and 226, and for the 5 V once more above z 232. The 10 mm to the pack are a guess until hart's gas test, but nothing goes below them. brake's capacitor wires cross this line at about x -10 to 6 and need 3 mm to it. **Beside the pack's upper gas opening** (hart, 2026-12-23): at least 10 mm to its side, a glass fibre sleeve on that part, and tied so that nothing can move in front of the opening, also if one tie breaks. Used for the blower cables there as well, not only for the 5 V. **Open:** the opening's real width, a tie point behind the panel at about x -57, and brake may turn the capacitors, then their wires cross near x -36 and x 32.
   - **Blower wires** ([sheet](https://www.sameskydevices.com/product/resource/cbm-50bf.pdf), page 5): they leave the edge farthest from the air outlet, about in its middle, and are loose, 285 to 315 mm. The way to the panel, by hand along the boxes: upper blower 210 to 275 mm, lower blower 275 to 335, depending on which edge the wires leave. **So the upper one reaches, the lower one needs a longer cable** (one joint, tied down on both sides, not beside the capacitors). Which way the blowers face is open until the chest's air outlet is drawn. Wish noted by rose: wires up or to the front, never toward the pack
   - **Wall:** about 4 mm from the box to the wall's inside, wall 3 mm (assumed). Button and window have to bridge that.
   - Sounder, button and light are assumed sizes until the types are chosen
