@@ -5,13 +5,21 @@
 - Fixed: `J1` polarity, CAN pins of `J11` to `J14`, `D1`'s clamp voltage, endless retry after a trip.
 - Simulations (ngspice) used approximate transistor and clamp models.
 - Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, `Fuse_Bel_0680L_2410` pads not yet compared by a second person.
-- Placement is in `nerv.loon` (277 parts, KiCad 10.0.9: no overlaps, nothing too close to the edge). Plugs: battery, brake resistor, converter and legs (`J11`, `J12`) at the bottom, arms (`J13`, `J14`), USB and `J4` at the top.
+- **Checks:** `./build.sh` makes the schematic and the board from `nerv.loon` and compares every pin with its pad, every pad with its footprint, polarity, voltages and ERC. It stops at the first new finding.
+- Placement is in `nerv.loon` (302 parts, KiCad 10.0.9: no overlaps, nothing too close to the edge). Plugs: battery, brake resistor, converter and legs (`J11`, `J12`) at the bottom, arms (`J13`, `J14`), USB and `J4` at the top.
 - Found while placing: `Q8`'s footprint had its drain on ground, and the USB plug's shield wasn't connected. Both fixed, every pad now has a matching pin.
 
 **Known hidden fault, accepted for the first robot:** a dead brake comparator (`U22`) can't be seen at start. It shows at the first real braking: bus above 54.5 V and `BRK_D` doesn't move. Then the program stops the robot and refuses to arm again.
 
 **Added after the review, and why**
-- `C58` to `C60`, `C1` moved to `VIN`, `FB1` removed: the jump at `U2`'s input stays under its 60 V/us limit when a short is cut.
+- `C58` to `C60`, `C1` moved to `VIN`, beside `RS1`; `FB1` removed: they carry the current when a short is cut.
+- 100 ohm and 100 nF at the supply pin of all five TPS48111 (`R106`/`C64`, one pair per port): with real track inductance the jump at the pin would pass the chip's 60 V/us limit. With the filter it's about 2 V/us.
+- `R107`, `C36`, `C37`, `C39` at `U2`'s sense pins, 100 ns: the same jump there.
+- `C7` removed, `C61` to `C63` added (9 x 2.2 uF on `VBUS48`): `C7` is rated for 148 mA of ripple and would see 0.3 to 0.6 A in braking.
+- `D3` is now a 5.0SMDJ54CA: with the old clamp the bus reached 89 V when a port's plug is shorted, now 80 to 81 V.
+- `D4` is now an ES5D (5 A lasting): it carries up to about 4 A in a stumble.
+- 10k in the current-reading lines and the port fault line to `U7`: a dead port chip can't put the battery's voltage on `U7`.
+- `R114`, `R115`, `C65`: `U7` reads the brake's 12 V supply on `PB0`, so a failed supply shows before arming.
 - `D42` at `J4`: static on the button's cable could short `Q7`'s gate, then the button would do nothing.
 - `F3` 7 A and a 2.2 to 2.4 ohm resistor (were 2 A and 6.8 ohm): the old fuse would open in the middle of a stumble, and no fuse could tell a stumble from a stuck `Q8`.
 
@@ -22,8 +30,23 @@
 - Every stop that isn't the button or a fault on an arm's port (switching off, low battery, messages end): lower the arms gently first, up to 180 degrees at 60 degrees/s, about 4 s, then cut the ports. The button cuts at once, in hardware.
 - `BRK_OK` low for 1 s: open the main breaker. **Test this on the bench before any motor is connected.**
 - Bus above 54.5 V and `BRK_D` doesn't move: stop, don't arm again.
+- Brake supply (`BRK_VS`, x 6) below 10 V or above 16 V: don't arm.
+- Low battery: the robot sits down and switches its motors off at 42 V at the latest. 44 V is better: if the brake's transistor sticks on, the two resistors stay inside TE's pulse table at 44 V, but at 42 V a pair at the end of its tolerance goes up to 19 % over it.
+- `U7`: spare pins to analog mode, also `PB3` and `PB4`. `U18`: `GPIO0` and `GPIO1` to outputs.
 - Pack average above 26 A: warn the computer. 15 A lasting per port.
 - Board at 50 C (motion chip, transistor sensors): the robot sits down. The board is warmer than the air, the offset isn't known, so the board's reading counts as the air's.
+
+**Voltages still over the rating (46 rows, `nerv.volts.over`), not signed yet**
+
+| Rows | What | What it means |
+|---|---|---|
+| 35 | A dead TPS48111 (five of them) puts its supply on its own small pins, their timer capacitor and temperature transistor | The chip is lost anyway. `U7` sits behind 10k |
+| 4 | `Q9` shorted: the brake's 12 V supply goes to 57 V (`Q8`, `U22`, `C54`, `C56`) | The brake is lost. The program sees it in `BRK_VS` |
+| 3 | `U6` shorted: `+3V3` goes to 5.1 V, `U4` takes 4.6 V, `U26` 4.8 V (two rows) | **`U4` is the stop latch.** Needs an answer before the order |
+| 1 | `U1`'s gate 101 V, takes 100 V | Microseconds, only in the worst short |
+| 1 | `U5`'s `PGOOD` if `U5` is dead | Behind 100k |
+| 1 | `D5` | A Zener, conducts on purpose |
+| 1 | `U24` on USB: 5.5 V, made for 5.25 V | Highest USB voltage allowed |
 
 ---
 

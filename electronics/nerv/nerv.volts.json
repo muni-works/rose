@@ -74,12 +74,22 @@
   "BRK_D": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "BRK_F": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "BRK_G": {
    "high": 14.5,
@@ -224,7 +234,12 @@
   "HS_CSP": {
    "high": 56,
    "fault": 88,
-   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "HS_DIODE": {
    "high": 5,
@@ -265,7 +280,12 @@
   "HS_ISCP": {
    "high": 56,
    "fault": 88,
-   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "HS_IWRN": {
    "high": 5,
@@ -295,12 +315,22 @@
   "HS_SNSN": {
    "high": 56,
    "fault": 88,
-   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "HS_SNSP": {
    "high": 56,
    "fault": 88,
-   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "HS_TMR": {
    "high": 5,
@@ -319,18 +349,23 @@
   },
   "ID_G": {
    "high": 70,
-   "fault": 102,
-   "why": "above VIN by the gate supply; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+   "fault": 101,
+   "why": "gate supply 12 to 14 V above VIN_F; 87 V + 14 V for microseconds"
   },
   "ID_GND": {
    "high": 1,
-   "fault": 45,
-   "why": "U1 ground behind D10 and R320; in the 10 us spike D111 (62 V Zener) lifts it to VIN_F minus about 60 V, 35 V nominal, 45 V with the lowest Zener voltage and margin (calculated)"
+   "fault": 1,
+   "why": "one diode drop (D10) above GND. If D10 opens, the whole chip floats up with its supply, see floats"
   },
   "ID_VS": {
    "high": 56,
    "fault": 88,
-   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "IMU_CS": {
    "high": 3.4,
@@ -370,7 +405,12 @@
   "P1_CSP": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P1_DIODE": {
    "high": 5,
@@ -394,8 +434,13 @@
   },
   "P1_GB": {
    "high": 70,
-   "fault": 102,
-   "why": "gate supply, 12 to 14 V above the source"
+   "fault": 99,
+   "why": "12 to 14 V above the source; 81 V + 14 V = 95 V while a short right at another plug is cut",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P1_IMON": {
    "high": 5,
@@ -405,7 +450,12 @@
   "P1_ISCP": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P1_IWRN": {
    "high": 5,
@@ -415,7 +465,12 @@
   "P1_OUT": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P1_PD": {
    "high": 70,
@@ -430,23 +485,43 @@
   "P1_SH": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P1_SNN": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P1_SNP": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P1_SRC": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes. Below ground -4 V when a short is cut, D31-D34 (chip takes -30)",
-   "low": -4
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "low": -4,
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P1_TMR": {
    "high": 5,
@@ -471,7 +546,12 @@
   "P2_CSP": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P2_DIODE": {
    "high": 5,
@@ -495,8 +575,13 @@
   },
   "P2_GB": {
    "high": 70,
-   "fault": 102,
-   "why": "gate supply, 12 to 14 V above the source"
+   "fault": 99,
+   "why": "12 to 14 V above the source; 81 V + 14 V = 95 V while a short right at another plug is cut",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P2_IMON": {
    "high": 5,
@@ -506,7 +591,12 @@
   "P2_ISCP": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P2_IWRN": {
    "high": 5,
@@ -516,7 +606,12 @@
   "P2_OUT": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P2_PD": {
    "high": 70,
@@ -531,23 +626,43 @@
   "P2_SH": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P2_SNN": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P2_SNP": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P2_SRC": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes. Below ground -4 V when a short is cut, D31-D34 (chip takes -30)",
-   "low": -4
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "low": -4,
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P2_TMR": {
    "high": 5,
@@ -572,7 +687,12 @@
   "P3_CSP": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P3_DIODE": {
    "high": 5,
@@ -596,8 +716,13 @@
   },
   "P3_GB": {
    "high": 70,
-   "fault": 102,
-   "why": "gate supply, 12 to 14 V above the source"
+   "fault": 99,
+   "why": "12 to 14 V above the source; 81 V + 14 V = 95 V while a short right at another plug is cut",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P3_IMON": {
    "high": 5,
@@ -607,7 +732,12 @@
   "P3_ISCP": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P3_IWRN": {
    "high": 5,
@@ -617,7 +747,12 @@
   "P3_OUT": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P3_PD": {
    "high": 70,
@@ -632,23 +767,43 @@
   "P3_SH": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P3_SNN": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P3_SNP": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P3_SRC": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes. Below ground -4 V when a short is cut, D31-D34 (chip takes -30)",
-   "low": -4
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "low": -4,
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P3_TMR": {
    "high": 5,
@@ -673,7 +828,12 @@
   "P4_CSP": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P4_DIODE": {
    "high": 5,
@@ -697,8 +857,13 @@
   },
   "P4_GB": {
    "high": 70,
-   "fault": 102,
-   "why": "gate supply, 12 to 14 V above the source"
+   "fault": 99,
+   "why": "12 to 14 V above the source; 81 V + 14 V = 95 V while a short right at another plug is cut",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 71,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P4_IMON": {
    "high": 5,
@@ -708,7 +873,12 @@
   "P4_ISCP": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P4_IWRN": {
    "high": 5,
@@ -718,7 +888,12 @@
   "P4_OUT": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P4_PD": {
    "high": 70,
@@ -733,23 +908,43 @@
   "P4_SH": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P4_SNN": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P4_SNP": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P4_SRC": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes. Below ground -4 V when a short is cut, D31-D34 (chip takes -30)",
-   "low": -4
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "low": -4,
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "P4_TMR": {
    "high": 5,
@@ -759,7 +954,12 @@
   "PC48": {
    "high": 56,
    "fault": 88,
-   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "PC_S": {
    "high": 57,
@@ -879,7 +1079,12 @@
   "VBUS48": {
    "high": 57,
    "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "VBUS_ADC": {
    "high": 3.2,
@@ -904,7 +1109,12 @@
   "VIN": {
    "high": 56,
    "fault": 88,
-   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "VIN_ADC": {
    "high": 3.2,
@@ -914,7 +1124,12 @@
   "VIN_F": {
    "high": 56,
    "fault": 88,
-   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "VIN_RAW": {
    "high": 56,
@@ -924,7 +1139,12 @@
   "VIN_S": {
    "high": 56,
    "fault": 88,
-   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
   },
   "Y4_OSC1": {
    "high": 3.4,
@@ -935,6 +1155,101 @@
    "high": 3.4,
    "fault": 5.1,
    "why": "crystal pins, inside the 3.3 V supply"
+  },
+  "HS_VS": {
+   "high": 56,
+   "fault": 88,
+   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
+  },
+  "HS_CSN": {
+   "high": 56,
+   "fault": 88,
+   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
+  },
+  "P1_VS": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
+  },
+  "P2_VS": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
+  },
+  "P3_VS": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
+  },
+  "P4_VS": {
+   "high": 57,
+   "fault": 88,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "5.0SMDJ54CA at its full pulse current, highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23 with a clamp model that reaches 87 V at 57 A"
+   }
+  },
+  "P1_IMA": {
+   "high": 3.3,
+   "fault": 3.9,
+   "why": "behind 10k: a dead chip pushes at most 9 mA into the MCU, less than +3V3 uses"
+  },
+  "P2_IMA": {
+   "high": 3.3,
+   "fault": 3.9,
+   "why": "behind 10k: a dead chip pushes at most 9 mA into the MCU, less than +3V3 uses"
+  },
+  "P3_IMA": {
+   "high": 3.3,
+   "fault": 3.9,
+   "why": "behind 10k: a dead chip pushes at most 9 mA into the MCU, less than +3V3 uses"
+  },
+  "P4_IMA": {
+   "high": 3.3,
+   "fault": 3.9,
+   "why": "behind 10k: a dead chip pushes at most 9 mA into the MCU, less than +3V3 uses"
+  },
+  "HS_IMA": {
+   "high": 3.3,
+   "fault": 3.9,
+   "why": "behind 10k: a dead chip pushes at most 9 mA into the MCU, less than +3V3 uses"
+  },
+  "PORT_FLTM": {
+   "high": 3.3,
+   "fault": 3.9,
+   "why": "behind 10k: a dead chip pushes at most 9 mA into the MCU, less than +3V3 uses"
+  },
+  "BRK_VS": {
+   "high": 2.6,
+   "fault": 3.9,
+   "why": "BRK_12 / 6; 57 V if Q9 shorts gives 0.5 mA into the MCU"
   }
  },
  "between": [
@@ -1066,7 +1381,7 @@
   },
   {
    "a": "HS_ISCP",
-   "b": "HS_SNSN",
+   "b": "HS_CSN",
    "high": 0.1,
    "fault": 8,
    "why": "both hang on RS1 through ohms; 542 A in 0.3 mohm is 0.16 V, and D95-D97 hold the pins"
@@ -1128,7 +1443,7 @@
    "why": "the bootstrap diode in the chip conducts"
   },
   {
-   "a": "HS_SNSN",
+   "a": "HS_CSN",
    "b": "HS_ISCP",
    "high": 0.1,
    "fault": 8,
