@@ -1,4 +1,4 @@
-// Like kitboard.rs, but both shell halves must also slide straight on along x to the seam at x 17 (seam groove left out, inside is smooth). EX=0.8 ./kitclose name points.txt wall 0 seconds: sliding may be 0.8 tighter than at rest. ./kitclose field first.
+// Like kitboard.rs, but both shell halves must also slide straight on along x to the seam at x 17. STRIP=2.5 EX=0.8 ./kitclose name points.txt 2 0 seconds: wall at the seam, sliding may be 0.8 tighter than at rest. ./kitclose field first.
 // Rough look study: quiet skull shell (printed) with one single-curved lens as the face. Mini units; the full size is the same shape times 1.45 with the lens keeping its real radius.
 // usage: mix out.ppm tile_px
 type P=[f64;3];fn dot(a:P,b:P)->f64{a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}fn len(p:P)->f64{dot(p,p).sqrt()}fn norm(a:P)->P{let l=len(a).max(1e-12);[a[0]/l,a[1]/l,a[2]/l]}fn add(a:P,b:P,s:f64)->P{[a[0]+s*b[0],a[1]+s*b[1],a[2]+s*b[2]]}
@@ -105,9 +105,9 @@ fn cams(p:P)->f64{let q=[p[0],p[1].abs(),p[2]];boxd(q,[31.,12.5,94.5],[40.,37.5,
 fn main(){let a:Vec<String>=std::env::args().collect();if a[1]=="field"{field();return}
  let f=F{d:std::fs::read("field.bin").unwrap().chunks(4).map(|c|f32::from_le_bytes(c.try_into().unwrap())).collect()};
  let extra:f64=std::env::var("EX").map(|v|v.parse().unwrap()).unwrap_or(0.);let f0=F{d:f.d.clone()};let f={let mut d=f.d.clone();let sx=(17.-X0[0]) as usize;for j in 0..NG[1]{for k in 0..NG[2]{for i in (0..sx).rev(){let n=d[gi(i+1,j,k)];let e=&mut d[gi(i,j,k)];*e=e.min(n)}for i in sx+1..NG[0]{let n=d[gi(i-1,j,k)];let e=&mut d[gi(i,j,k)];*e=e.min(n)}}}F{d}};
- let pts:Vec<(P,usize)>=std::fs::read_to_string(&a[2]).unwrap().lines().map(|l|{let v:Vec<f64>=l.split(' ').map(|x|x.parse().unwrap()).collect();([v[0]-46.,v[1]-22.5,v[2]-12.],v[3] as usize)}).collect();
+ let st0:f64=std::env::var("STRIP").map(|v|v.parse().unwrap()).unwrap_or(-50.);let pts:Vec<(P,usize)>=std::fs::read_to_string(&a[2]).unwrap().lines().map(|l|{let v:Vec<f64>=l.split(' ').map(|x|x.parse().unwrap()).collect();([v[0]-46.,v[1]-22.5,v[2]-12.],v[3] as usize)}).collect();
  let wall:f64=a[3].parse().unwrap();let grow:f64=a[4].parse().unwrap();let secs:u64=a[5].parse().unwrap(); // gap = distance to outside + grow - wall; to neck and cameras as is
- let nocam=a.get(6).is_some();let gap=|q:P|{let g=(f.at(q)+extra-wall).min(f0.at(q)-wall).min(neck(q));if nocam{g}else{g.min(cams(q))}};
+ let nocam=a.get(6).is_some();let gap=|q:P|{let strip:f64=st0;let g=(f0.at([17.,q[1],q[2]])-strip+1.0).min(f.at(q)+extra-wall).min(f0.at(q)-wall).min(neck(q));if nocam{g}else{g.min(cams(q))}};
  type Q=[f64;6];let place=|q:&Q|{let(sa,ca)=q[3].sin_cos();let(sb,cb)=q[4].sin_cos();let(sc,cc)=q[5].sin_cos();// Rz(a) Ry(b) Rx(c)
   [[ca*cb,ca*sb*sc-sa*cc,ca*sb*cc+sa*sc],[sa*cb,sa*sb*sc+ca*cc,sa*sb*cc-ca*sc],[-sb,cb*sc,cb*cc]]};
  let put=|q:&Q,m:&[[f64;3];3],p:&P|->P{std::array::from_fn(|i|q[i]+m[i][0]*p[0]+m[i][1]*p[1]+m[i][2]*p[2])};
