@@ -525,6 +525,24 @@ Nobody within 1.5 m stays the rule, because the padding doesn't protect a finger
 - **A thicker arm doesn't help much:** it's also stiffer, so the hit gets harder.
 - **What would hold from any height: the motors brake the fall with their input shorted.** With 0.1 ohm or less between plus and minus, wires included, J1 gets up to 72 N·m and J2 43 with 0.35 kg. With 1 ohm it's 115 and 93, with nerv's 6.8 ohm resistor 161 each. All motors of an arm share that resistance. With half the calculated braking J1 gets up to 125. **Not measured,** and it needs a switch on nerv's arm ports, unless the motor brakes by itself without power, as its manual hints. [Hand test](../../build/BRAKE-TEST.md#can-it-be-decided-without-a-motor). Not decided.
 - **The motors' bearings have no published limit** for any of these loads.
+- **The motor's own braking without power** ([RS02](https://files.seeedstudio.com/products/RobStride/Product%20Literature/RS02/RS02User%20Manual251112.pdf) and RS00 manual, 4.2.5): on from the factory, felt "if the motor is rotated rapidly while unpowered". **RobStride gives neither the speed where it starts nor how strong it is.** Published: 1.22 N·m/A and 9.6 V/krpm for the RS02, 1.48 and 9.5 for the RS00. Winding about 0.55 and 1.5 ohm, from a vendor page. If it shorts the windings fully (assumed), about 1.55 N·m per rad/s for an RS02 and 0.84 for the RS00:
+
+  | starts at, at the output | J1 / J2, 0.35 kg | 1.5 in hand (80)? |
+  |---|---:|---|
+  | 2 rad/s | 44 / 41 | yes |
+  | 3 | 68 / 64 | yes |
+  | 4 | 91 / 85 | no, 1.3 |
+  | 6 | 135 / 126 | no, bends |
+
+  So it would have to start below about 3.5 rad/s, half a turn per second. Cam doesn't want bench tests for this (2026-12-23).
+
+### Plain stop and part 2, drawn
+[`plain-stop/shoulder.loon`](plain-stop/shoulder.loon), **do not make**. Checked on a grid only, nothing exported or measured.
+- **J1:** one lug under part 2's floor, one curved steel block (65 g) on the chest in front, held by the front post's three screws and two pins. Metal meets at −80 and +185°. No rings, no cage.
+- **J2: no extra part.** Part 3's straps land on two shoulders beside part 2's cheeks. Metal meets at 2.5 and 189° outward, counted from J1's own plane.
+- **Part 2 is one milled piece of 6061-T6,** about 310 g, and replaces the two bent brackets. J2's axis lies 62 mm in front of J1's face. By calculation it bends at 148 to 161 N·m, after the arm (about 120).
+- It sweeps a circle of 60 mm radius from 13.5 mm in front of J1's face.
+- **Not checked:** the cable's spiral in 8.7 mm of height between r 19 and 36, the block's screws, the chest's skin, the bearing.
 
 ## Before the arm goes above the present limit
 1. The bench test above, passed.
