@@ -21,10 +21,10 @@ ok('first pin is off its long pad once open',(TURN-14-hold-tip/2/16*R)/R*16>.5,(
  console.log(`wake-up lines part at ${parts.toFixed(1)} deg, power at ${hold}. With tolerances ${late.toFixed(1)} and ${early}`)
  ok('10 ms between them at a steady 15 rad/s',(early-late)/R/15*1e3>=10,((early-late)/R/15*1e3).toFixed(0)+` ms, 10 ms up to ${((early-late)/R/.01).toFixed(0)} rad/s`)
  for(const T of [2,3,7])ok(`10 ms if the head jumps out with ${T} Nm`,t(early,T)-t(late,T)>=10,(t(early,T)-t(late,T)).toFixed(0)+' ms')}
-// switch B, 13 x 5, on the head, lies across at r 6.5 to 11.5, middle at 290 deg. Its post on the torso, 2 wide, just ahead of it. Switch A from r 13.5
+// switch B, 13 x 5, on the head, lies across at r 6.5 to 11.5, middle at 290 deg. Its post on the torso, 2 wide, just ahead of it. Switch A from r 17.5
 {const mid=290,ri=6.5,ra=11.5,half=6.5,rect=(x,y)=>{const a=-mid/R,X=x*Math.cos(a)-y*Math.sin(a),Y=x*Math.sin(a)+y*Math.cos(a);return Math.hypot(Math.max(ri-X,X-ra,0),Math.max(Math.abs(Y)-half,0))}
  let m=99,who='';for(const{r,pins}of rings)for(const[n,a,two]of pins)for(const o of two?[0,14]:[0]){const d=rect(r*Math.cos((a+o)/R),r*Math.sin((a+o)/R))-tip/2;if(d<m){m=d;who=n}}
- ok('switch B clear of all pins',m>.5,`${m.toFixed(1)} mm to ${who}`);ok('switch B clear of switch A',13.5-Math.hypot(ra,half)>.2,(13.5-Math.hypot(ra,half)).toFixed(1)+' mm')
+ ok('switch B clear of all pins',m>.5,`${m.toFixed(1)} mm to ${who}`);ok('switch B clear of switch A',17.5-Math.hypot(ra,half)>.2,(17.5-Math.hypot(ra,half)).toFixed(1)+' mm')
  const px=8.5,py=half+1.4,pr=Math.hypot(px,py),pa=mid-Math.atan2(py,px)*R;let c=99;for(const{r,pins}of rings)for(const[n,a,two]of pins)for(const o of two?[0,14]:[0])for(let t=0;t<=TURN;t+=.5)c=Math.min(c,Math.hypot(r*Math.cos((a+o+t)/R)-pr*Math.cos(pa/R),r*Math.sin((a+o+t)/R)-pr*Math.sin(pa/R))-tip/2-1)
  ok('its post is never met by a pin',c>.5,`at ${pa.toFixed(0)} deg, ${c.toFixed(1)} mm. 3 deg are only ${(3/R*pr).toFixed(2)} mm there`)}
 // gap between the lugs, r 24.8 to 27.8. Lug 40 wide, claw 37, three each

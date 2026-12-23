@@ -9,7 +9,7 @@ The picture is cut from the exported meshes (`flat_lock_picture.mjs`).
 `flat_lock.mjs`, 45 cases on a 0.2 mm grid: standing still on robot and desk, latch pressed, leaning up to 15.3 degrees in five directions, head looking to both sides up to its stops, turn motor 0.8 mm longer and shorter, turning out, lifting off, and whether latch and bolt really block. **No clashes, with one exception that's allowed:** if everything leans toward the latch in a hard fall, the latch's step presses on the bolt. The bolt bends and gets swapped afterwards.
 - **It only shows overlaps, not how much air is left.** Anything smaller than the grid can be missed.
 - **The latch is straight back now,** in line with the desk's USB-C (Cam), on the robot too, because it's the same head. Lugs, contacts, switches, bolt and coil turned along by 45 degrees, nothing changed between them. `lock_layout.mjs` still counts in the old angles, only the distances matter there. The older sketches show it at the back right. rose checks notch and screws.
-- **Changed from the sketch:** the latch's tab is 11.2 mm wide instead of 12, its tongue starts at r 20 instead of 19 so that it clears switch A while turning, and the post of switch B stands at r 11.6.
+- **Changed from the sketch:** the latch's tab is 11.2 mm wide instead of 12, its tongue has a narrower finger in to r 17.7 under switch A, and the post of switch B stands at r 11.6.
 - **Not drawn:** threads, wires, coil winding, the springs' pockets, two springs under the latch, the joint between motor and neck, the turning sensor, the turning stops' rubber.
 - **Turning stops,** at 95 degrees to each side (rose needs 90): a block hanging in the neck at the back, two noses on the hub. They have to take what the hands give when the head goes on, planned for about 20 Nm. By hand that's about 690 N on a nose, 216 MPa at its root, so plenty in 17-4PH. How the 1 mm sleeve carries it isn't calculated. They sit on the head's side of the clutch, so clutch and gears don't feel that.
 - **Slip clutch for turning,** above the turn motor: a disc on the motor's output between two linings, r 15.6 to 21, pressed by a wave spring. 0.45 Nm nominal, never over 0.63. **7.3 mm more height, its lid now ends 48.7 mm above the surface.** The nod axis is at 74 and the nod motor's case ends at 51 (skul). With a holder of 1 mm and 0.2 mm of air under the motor 1.1 mm are left, **0.65 at worst** (lid 0.1, axis 0.15, motor 0.1, holder 0.1, all guesses). So the neck doesn't get taller.
@@ -40,16 +40,26 @@ The picture is cut from the exported meshes (`flat_lock_picture.mjs`).
 By hand, not drawn. On the desk 12 have to get past the turning (supply, CC1 and CC2, A, B, turn motor, motors' data line, 2 each) and 20 through the nod (nod motor 2 and later the turning sensor 6 on top). The nod sensor's board sits on the head's side.
 - **Turning is the bottleneck.** Flat strips in a rolling loop in the ring under the stops, 8.3 wide, about 3 high. The plug blocks the ring in front, so no winding round several times. About seven strips, four of them only for a supply of 5 A. The bend is then about 3 mm in radius. **It fits, whether it lasts isn't known.** Under about 3 A two strips go away.
 - **Nod:** two channels in front, beside the springs, about 6 x 5 mm each. Behind it the coil is in the way. About 18 mm of slack over the whole nod, under the fan, where 4.8 mm are free (skul keeps them free). The holder's feet still need channels.
-- **Current:** 2.3 A normally, 2.9 at worst (nogn, calculated), hart's share not confirmed yet. Laid out for 3 A for good. With a program fault up to 3.7 A without a time limit. In a short the charger can give 5 A, audit decides what the wires have to take. So two variants: five strips, and seven for 5 A.
+- **Current:** 2.3 A normally, 2.9 at worst for the computer, 0.42 at most for the motors (nogn and hart, calculated). Laid out for 3 A for good, both at their worst come to 3.0 to 3.1. **Without danger, no time limit: 3.8 A** (program fault). In a short the charger can give 5 A, audit decides what the wires have to take. So two variants: five strips, and seven for 5 A.
 - **Plus and ground never lie on each other** (skul). Order in the stack from inside the bend to outside: plus, a blank strip, the thin lines and the motor's, a blank strip, ground. Then plus never faces the steel walls either, only ground does. Insulation that doesn't keep burning.
 
 **Test for the strips' life (draft, needs the coordinator's yes, nothing gets bought or printed yet)**
 1. The real strips in a ring with the real sizes: 8.3 wide, 3.2 high, the plug's block in front. Once with seven strips, once with five.
 2. Turned from stop to stop, 190 degrees, at 20 degrees per second. There and back takes 19 seconds, so about 4,500 a day.
-3. The confirmed supply current flows, from a supply with a current limit. Nobody has to be near, it switches off by itself at the first fault or above 60 degrees at the strips.
+3. 3 A flow, and once 3.8 A until the temperature stays level. They come from a supply with a current limit. Nobody has to be near, it switches off by itself at the first fault or above 60 degrees at the strips.
 4. Every line's resistance is recorded all the time. **So is the insulation between plus and every other line, and between plus and the steel.** **Stop at the first jump, or 10 % above the start** (my suggestion). Also stop as soon as the insulation drops noticeably.
 5. Afterwards look at every strip in the bend: cracks, rubbed spots, creases.
-6. **How many turns it has to last is open,** rose says how much the head looks around. Small movements count too, they always bend the same spot. So a second run with +-20 degrees round the middle.
+6. **How many turns: all guessed** (rose), for 3,600 hours, so 4 hours a day, 300 days a year, 3 years. There and back each, at 20 degrees per second without a pause:
+
+   | Movement | In 3,600 hours | Days on the test |
+   |---|---:|---:|
+   | small, about 15 degrees round the middle | 1,100,000 | 19 |
+   | medium, 45 degrees | 110,000 | 6 |
+   | from stop to stop, 190 degrees | 22,000 | 5 |
+
+   - **Step 1, for the first robot (300 hours), with a factor of 2:** 180,000 small, 18,000 medium, 3,600 full. About 5 days.
+   - **Step 2, the desk head:** first the full ones with a factor of 2, about 10 days. Then two weeks of small ones, about 800,000, which covers about 2,700 hours without any factor. The medium ones after that.
+   - **Not in it:** trembling while the head holds still. Has to be measured once a motor runs. skul may have a better figure for how lively the head is.
 7. If it fails: a wider ring or less turning, not more strips. skul decides on that first.
 
 ## Wires past the bearing: fits
@@ -144,10 +154,12 @@ Only a base for the head: the lock's lower half, the latch, the contacts, and wi
 
 ## Side by side: contacts, springs, latch
 By hand and with `lock_layout.mjs`, angles only, no tolerances. **They fit.**
+- **Clutches get set one by one** (hart agrees): after running in, with thin shims, nod to 0.30 to 0.36 Nm, turning to 0.36 to 0.42. The slip test only runs with the motor at 40 degrees or less (audit). Whether they stay there with wear and heat only the bench shows.
 - **Port 5's contacts and wires have to take 4.3 A for good** with one contact of a pair missing (nerv, audit agrees). Neither pins nor wires are chosen, so not shown above 3 A. Tested after the 500 swaps.
 - **Contacts:** 11 connections on three rings (r 16, 11.5, 7), the four power ones doubled. Each pin only leaves its own pad, at least 1.0 mm stays to other nets. **The power pads run on for 26 degrees** (audit asked for 22). Switch B opens at 3 degrees, with tolerances perhaps only at 6. Then 23 ms are left at 15 rad/s, about twice a quick hand by guess.
 - **For the finished drawing (audit):** at least 0.5 mm to other nets with all tolerances, a worn bearing and a slightly bent pin. No bare copper between the rings.
-- **Switch B:** 13 x 5 mm, across the two inner rings where no pins are, r 6.5 to 11.5, its post just ahead of it. 3 degrees are only 0.61 mm there, so it needs a precise switch or an adjustable post. Only 0.3 mm to switch A.
+- **Switch B:** 13 x 5 mm, across the two inner rings where no pins are, r 6.5 to 11.5, its post just ahead of it. 3 degrees are only 0.61 mm there, so it needs a precise switch or an adjustable post.
+- **Switch A is two tiny switches side by side,** one for hart's motor board, one for nerv, electrically separate, both pressed by the latch. Candidate Alps SPVE110600: 3.4 x 3.0 x 2.3 mm, at most 0.3 N, 50 µA at 3 V to 0.1 A at 30 V, 50,000 presses (maker's page). hart needs 5 V, 5 mA. They open after about 0.7 mm of the latch's travel by nominal sizes, limit 1.0. **Open:** it only goes to 60 degrees, right under the turn motor. No seal is stated, so the terminals have to be sealed after soldering, water across them could look like "closed". Second choice Omron D3SH: 85 degrees, but only 1 mA.
 - **Latch:** its tongue sits in the part that no pin and no lug passes while it's up. While turning it's down.
   - **Guide:** a block on the lower half behind the shoulder, with a T slot. A rib on the latch slides in it, 10 mm high in use, 0.15 mm of play in all. Pressed 7.5 mm off centre it doesn't jam by hand calculation (friction 0.3), but just under half the force is lost. So the springs may push back with about 7 N at most, for 15 at the thumb.
   - **Stop under the inner end,** so a tilted latch still frees the head. A feels the same end, so it opens first.

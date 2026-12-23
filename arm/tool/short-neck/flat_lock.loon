@@ -57,7 +57,9 @@
 [let pins-wake [union [pin 19.7 78.0] [pin 19.7 220.0]]]
 [let head-board [turned [union [disc 21.2 -10.2 -8.7] [union pins-wake [union pins-out pins-in]]]]]
 ;; switch A feels the latch's tongue, switch B the post in the last bit of the turn
-[let switch-a [turned [rotate 0 0 270.0 [box 13.5 -6.5 -16.0 18.5 6.5 -10.3]]]]
+;; A is two tiny switches side by side under the head's board, one for hart, one for nerv (size of Alps SPVE, 3.4 x 3.0 x 2.3). Plungers drawn pressed, free they reach 3.8 below the board
+[let tiny [fn [x] [union [box [- x 1.7] -20.5 -12.5 [+ x 1.7] -17.5 -10.25] [translate x -19.0 -12.95 [cylinder 0.6 1.0]]]]]
+[let switch-a [turned [at-latch [union [tiny 2.1] [tiny -2.1]]]]]
 [let switch-b [turned [rotate 0 0 245.0 [box 6.5 -6.5 -16.0 11.5 6.5 -10.3]]]]
 ;; ---- the neck's inside, turns round it. Wall round the bearing, room for the plug, body, step under the slide ring, block for the turning stops, lower ring of the clutch, lid
 [let neck [translate 0 0 [+ LIFT PULL] [rotate 0 0 [+ LOOK 0.0001] [union [sector 26.0 32.0 3.0 6.2 270.0 7.0] [union [union [tube 32.5 35.0 -8.0 -1.3] [union [union [tube 34.0 35.0 -1.4 1.5] [tube 34.0 37.5 0.3 2.0]] [tube 34.0 35.6 1.9 6.1]]] [union [union [tube 25.3 35.0 6.0 7.5] [tube 25.3 26.3 7.4 38.5]] [union [union [tube 24.5 25.4 28.3 29.7] [tube 24.9 25.4 35.3 39.0]] [union [tube 15.6 25.4 38.9 40.4] [union [tube 25.3 26.3 38.4 46.5] [disc 26.3 46.3 48.7]]]]]]]]]]
@@ -75,8 +77,9 @@
 ;; three flat springs 0.7 thick with a nose each. Their pockets aren't drawn
 [let springs [union [three 24.7 25.4 -14.6 -11.8 SPRING 16.0] [if [> SNAP 0.5] [three 24.1 24.8 -14.6 -11.8 SPRING 2.5] [three 24.7 24.8 -14.6 -11.8 SPRING 2.5]]]]
 ;; latch: one piece, slides straight down. Tongue in the hub's notch, tab beside the foot, level with the surface. A step at its side for the bolt, nothing under it there, so the bolt doesn't catch when everything leans
+[let latch-finger [box -4.5 -20.1 -15.5 4.5 -17.7 -13.0]]        ; under both switches
 [let latch-rib [union [box -3.0 -37.0 -13.1 3.0 -36.1 -0.8] [box -1.5 -38.6 -13.1 1.5 -36.9 -0.8]]]
-[let latch [at-latch [translate 0 0 [- 0.0 PRESS] [union latch-rib [union [union [box -6.0 -41.5 -15.5 2.0 -20.0 -13.0] [box -6.0 -36.0 -15.5 6.0 -20.0 -13.0]] [union [box -6.0 -41.5 -13.1 2.0 -38.5 -7.9] [box -5.6 -41.5 -8.0 5.6 -38.5 0.0]]]]]]]
+[let latch [at-latch [translate 0 0 [- 0.0 PRESS] [union [union latch-finger latch-rib] [union [union [box -6.0 -41.5 -15.5 2.0 -20.0 -13.0] [box -6.0 -36.0 -15.5 6.0 -20.0 -13.0]] [union [box -6.0 -41.5 -13.1 2.0 -38.5 -7.9] [box -5.6 -41.5 -8.0 5.6 -38.5 0.0]]]]]]]
 ;; ---- stands still: lip ring on rose's plate, 12 x M5 at r 47, open for the latch
 [let screw [fn [a] [rotate 0 0 a [translate 47.0 0 -25.5 [cylinder 2.5 10.0]]]]]
 [let head [fn [a] [rotate 0 0 a [translate 47.0 0 -15.5 [cylinder 4.75 2.75]]]]]
