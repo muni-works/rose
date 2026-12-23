@@ -98,7 +98,7 @@ The bench supply at 0.2 A, the drive's supply at 48 V. **The drive motor isn't c
 
 ## Open
 
-- **Once, after building, before anything else: how long does the relay take to drop?** From Q1 switching off until contacts 13-14 and 23-24 are both open. Pass: under 9 ms, ten times in a row. If not, the signal A_H, B_H has to last longer
+- **Once, right after building, before anything else: how long does the relay take to drop?** From Q1 switching off until contacts 13-14 and 23-24 are both open. Pass: under 9 ms, ten times in a row. If not, the signal A_H, B_H has to last longer
 - Not covered by audit: the 43 open ratings (41 when audit read it), clamp, fuses, 10 A diode, the 18 bridge answers. To be closed before anything is bought
 - Sheet of the clamp 1.5KE75CA. Types of the two fuses and the 10 A diode
 - Inductance of the resistors, and whether the leads ring as calculated: only a measurement shows it

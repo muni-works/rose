@@ -599,7 +599,7 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 The third channel isn't free: about 6 cm2 and a resistor's heat, both decided: nerv is 90 x 110 mm now and keeps the 6 cm2 free (coordinator, 2026-12-22). It has to sit between this board's 56.1 V peak and 60 V, and react within about 4 us at 1000 W with only nerv's 25 uF, 18 us with the four planned port capacitors. Not designed.
 
-**4. Does the bench test at 60 V settle it? It decides whether the third channel is needed, but it doesn't remove the bus side's rating.** Steps and limits for each motor type: [`BENCH.md`](BENCH.md#test-2-what-does-the-drive-do-at-60-v). All types pass: a peak of known height and length. One fails: the third channel gets built.
+**4. Does the bench test at 60 V settle it? It decides whether the third channel is needed, but it doesn't remove the bus side's rating.** Steps and limits for each motor type: [`BENCH.md`](BENCH.md#test-2-what-does-the-drive-do-at-60-v). All types pass: a peak of known height and length. **One fails: it isn't allowed in the robot with a single channel** (audit, 2026-12-23, replaces "the third channel gets built").
 
 **So:** kore draws version C on `VIN_F` (nerv agreed) and doesn't wait for the bench. The bus side stays "64 to 94 V, no guaranteed end" until the bench has spoken. **No run outside the support before that.**
 

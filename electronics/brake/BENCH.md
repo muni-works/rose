@@ -8,7 +8,7 @@ Written before any hardware is here, so that it can be run the day a motor is on
 
 **Before the first run:** the coordinator and audit have read this page, and Cam has said yes. For the two RS00 already here, the coordinator allowed 4 kg and **no supply** so far (`arm/build/BRAKE-TEST.md`). Both tests below need a supply. **That isn't approved** (coordinator, 2026-12-22): first this page as a procedure, then the coordinator takes it to Cam. **And before every test with power, nerv's `Q1` is measured by hand if nerv is part of the set-up** (it isn't in either test here).
 
-**Only the RS00 is here: which test first? Test 1, the temperature.** It stays within the maker's times, needs no second motor, and the rule for ending a walk hangs on it. The ankle is also the joint that runs out first by calculation. Test 2 can destroy the drive, so it comes last, on **one** of the two. The other drives it, from its own supply, so the 60 V don't reach it. **A fail in test 2 already decides:** one type failing is enough for the third channel. A pass counts for the RS00 only.
+**Only the RS00 is here: which test first? Test 1, the temperature.** It stays within the maker's times, needs no second motor, and the rule for ending a walk hangs on it. The ankle is also the joint that runs out first by calculation. Test 2 can destroy the drive, so it comes last, on **one** of the two. The other drives it, from its own supply, so the 60 V don't reach it. **A fail in test 2 already decides:** the RS00 isn't allowed in the robot with a single brake channel. A pass counts for the RS00 only.
 
 **Needs no power, so it can come before both: friction of the leg joints** (hart's wish too: cold, warm, new and after some running). Steps and limits are in `body/BENCH.md`, section 2, step 4, not here. No pose may rely on it (coordinator).
 
@@ -29,7 +29,7 @@ Written before any hardware is here, so that it can be run the day a motor is on
 |---|---|---|
 | Friction test, no power | yes | yes |
 | Test 1, temperature | only after B has passed and audit has seen B's results | **first** |
-| Test 2, 60 V | drives, on its own supply, never above 48 V | **under test, the only one that sees 60 V** |
+| Test 2, 60 V | drives, on its own supply, at 48 V. **Step 4 once, up to 61 V at rest, before it goes into the robot** (audit, only after B has passed) | **under test, the only one that sees 60 V** |
 | Afterwards | ankle tests, robot | bench only, even if it still runs |
 
 **Which one becomes B:** the one with a visible or audible defect. Without a difference, the one with the higher serial number. Decided before the first test and written down here: A = ______, B = ______.
@@ -139,13 +139,15 @@ With the output blocked, everything the motor draws becomes heat. Winding loss =
 
 **THIS CAN DESTROY THE DRIVE. One motor only, after everything else on that motor is done and written down. NOT APPROVED:** the coordinator takes this page to Cam first, together with the supply's real limits.
 
-**It decides whether the third brake channel in nerv gets built** (coordinator). **The energy limit hangs on how nerv's clamps share the load,** see "Pass".
+**The procedure passed audit on paper on 2026-12-23 (at `4264411e`), for the RS00 marked B only, up to 13 rad/s. The box's sums weren't recalculated. It isn't released.** First: the box's open points (`LOAD-BOX.md`, "Open"), read together at one commit; the closed cover drawn; the relay's release time measured. Then the coordinator and Cam.
+
+**It decides which motors may be in the robot with only one brake channel** (audit). **The energy limit hangs on how nerv's clamps share the load,** see "Pass".
 
 ### How it's held
 
 - **A second motor as the drive, no falling weight** (agreed with lymb and rose, `arm/build/BRAKE-TEST.md` at `9327ab81`). With a weight it would land with 40 to 144 J at the very moment the test succeeds. Two motors face to face, bolted by their front faces to one stiff plate, outputs joined by a coupling. Nothing falls when the tested motor goes limp. The torques cancel out inside the plate, so nothing pulls on the bench. The plate itself is clamped to the bench in two places.
 - **Plate, screws and coupling hold twice the highest torque:** 14 N.m for the RS00 pair, 22 for RS02, 34 for RS06. Drawn by lymb on paper: `arm/build/bench/` on `claude/j1-rs02`, its screws passed by audit on paper at `dc6fb7a0`. **After every run at full torque: check all coupling screws for tightness** (audit), with both supplies off and unplugged, the shaft at rest and the bus below 5 V. Two plates face to face with four spacers, a coupling that forgives a small offset.
-- **A closed cover over both motors and the coupling,** screwed on. It has to hold a broken coupling and a bursting capacitor. The box and the wiring sit under their own metal lid.
+- **A closed cover over both motors and the coupling,** screwed on. It has to hold a coupling that breaks at 14 rad/s and a bursting capacitor. **Not drawn yet: material, thickness and why it holds are missing** (audit). The box and the wiring sit under their own metal lid.
 
 | Under test | Drive | Highest torque | Comes back at 3 / 7.6 / 13 rad/s | Drive's supply takes at most |
 |---|---|---|---|---|
@@ -196,7 +198,7 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 1. Write down type, serial number, **firmware version** and the overvoltage setting, if it can be read.
 2. Test the box, all steps (`LOAD-BOX.md`). **Then set the supply back for the motor: rewired, 48 V, at most 62 V in step 4, and checked with a meter,** because the box test went up to 70. A written tick for it, every time. Only then connect the motor and check the joints.
 3. Cover on, everyone in place. **Switch and timeout tried at 3 rad/s, box at 54 V:** once cut the supplies with the switch, once stop the commands. The shaft has to stop both times.
-4. Shaft at rest, motor enabled at zero torque: raise its supply slowly from 48 to 61 V, box held at 64 V. **That needs longer than the window, so this step uses channel 2 alone,** with S2 on TEST (called jumper here). Conditions (audit): **drive motor's supply unplugged and locked out by the relay while the jumper is in,** tested motor's supply at 0.5 A at most with its own cut-off at 62 V, steps of 0.1 V above 58. Note the voltage at which it reports the fault. Back to 48 V, **jumper out, step 2 of the box test again.**
+4. Shaft at rest, motor enabled at zero torque: raise its supply slowly from 48 to 61 V, box held at 64 V. **That needs longer than the window, so this step uses channel 2 alone,** with S2 on TEST (called jumper here). Conditions (audit): **drive motor's supply unplugged and locked out by the relay while the jumper is in,** tested motor's supply at 0.5 A at most with its own cut-off at 62 V, steps of 0.1 V above 58. **Stop raising as soon as it reports the fault,** and note that voltage. Back to 48 V, **jumper out, step 2 of the box test again.**
 5. 3 rad/s, box at 54 V. The bus settles at 54 V, **measured at the motor's connector,** and the box's light is on. That proves the joint under load. **Without that no 64 V window, in any run** (audit). Stop after 1 s. S1 off.
 6. The same with S1 on. **The box starts the 64 V window by itself,** 0.14 to 0.24 s after the bus reaches 54 V, for 0.2 to 0.4 s. The bus climbs from 54 to 60. Record for 10 s, commands keep coming. Then the drive motor goes limp.
 7. Does the tested motor come back by itself during those 10 s, with the bus at 48 V again?
@@ -229,18 +231,25 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 
 Not covered: a second pulse before they've cooled, a damaged clamp, drives that don't switch off. Highest bus voltage with the clamps alive: 80 to 90 V in this pulse. **A drive may switch off within 57.5 to 61 V and still fail on energy: the stricter one counts.**
 
-**Switching off below 57.5 V** isn't dangerous, but too close to normal strong braking (57.6 V as drawn, 56.1 with the changes): report it, the robot could go limp for no reason.
+**Switching off below 57.5 V** isn't dangerous, but too close to normal strong braking (57.6 V as drawn, 56.1 with the changes): report it, the robot could go limp for no reason. **Is 57.5 V far enough away?** (`channel.ts`, `chain.ts`, by hand, at the motor's connector, all tolerances) With the small channel on nerv yes: 55.9 to 56.7 V, if its capacitors have at most 0.2 ohm. With today's board at 1000 W hardly: 56.8 V with nerv's new coil, up to 57.5 in the older sum.
 
 ### What the result means
 
 | Result | Then |
 |---|---|
-| **All four types pass** | no third channel. `BUS_VOLTAGE.md`: a short peak with a known end, 94 V at most. The robot still goes limp and falls |
-| **One type fails** | the third channel gets built. The other types don't have to be tested for this decision |
-| Only some types tested, all passed | **not decided.** The 6 cm2 stay free |
+| **All types used pass** | one brake channel is enough for the robot in its support. `BUS_VOLTAGE.md`: a short peak with a known end, 94 V at most. The robot still goes limp and falls |
+| **One type fails** | **it isn't allowed in the robot with one channel.** Two brakes that don't depend on each other, or another motor |
+| Only the RS00 B passed | enough to go on designing, not to run the robot |
+| Only some types tested, all passed | the untested ones stay out of the robot |
 | Other firmware on a drive later | that type again |
 
-**Not covered:** one drive whose switch-off is broken, several drives at once on one bus, and spread between motors of the same type.
+### Before the robot runs (audit, 2026-12-23)
+
+- **Every type used** has passed, with the firmware that's in the robot.
+- **Every single motor that gets fitted does step 4 once, at rest:** does it report the fault between 57.5 and 61 V? **Does that harm it? Not known.** 60 V is the highest supply the maker allows, so a motor that reports late sees up to 1 V more, for seconds, with 0.5 A at most. That's why the voltage stops rising at the report. A motor that reports by 60.0 V never leaves the maker's range. Above that audit has to say yes to the last volt, for motors that are meant to be kept.
+- **Several drives on one bus:** they don't switch off at the same voltage, so the last one decides. On paper the 0.11 J in all covers it. Shown once on the robot: hanging in the strap, brake channel unplugged, slowly, one limb first and then all. **Its own procedure, not written yet.**
+
+**Not covered:** a drive whose switch-off breaks later.
 
 ## Brake board: the start block for worn or cold capacitors
 
