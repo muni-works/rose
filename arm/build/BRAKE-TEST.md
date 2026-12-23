@@ -144,7 +144,7 @@ Proposed by the brake board, lymb and the coordinator agree (2026-12-22). **Rose
 **Audit's conditions:**
 1. The motor's capacitance is measured first (#236). **More than 150 µF, or a can bigger than 18 × 36 mm: calculate again before the run.**
 2. **If anything pops or smells:** supply off, brake's waiting time, air the room, then open. New sheets and a new ring afterwards.
-3. **Only the RS00 marked B.** Every other pair goes back to audit with its own numbers.
+3. **Only the RS00 marked B.** Every other pair goes to the coordinator with its own numbers.
 
 **Not covered:** the capacitor inside the load box (its metal lid), smoke, and anyone who opens the box too early. Brake's waiting times stay.
 
