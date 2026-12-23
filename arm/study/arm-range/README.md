@@ -520,7 +520,32 @@ Nobody within 1.5 m stays the rule, because the padding doesn't protect a finger
 | sideways, just before it bends (120) | about 60° | about 75° |
 | only to the front, 1.5 in hand | about 75° | about 80° |
 
-- **J2 sets the limit.** Straight out sideways it's 140 to 165 N·m with the load.
+
+**Again with parts 2 to 5 in 7075 (2026-12-23), sideways falls only, motors off.** Calculated, nothing measured. Range from arm stiffness 2,000 to 2,800 N·m/rad and motor inertia 0.03 to 0.06 kg·m² (guesses), low friction. The gripper is always on.
+
+| limp fall sideways from | empty hand, at J2's stop | 0.35 kg |
+|---|---:|---:|
+| 40° | 41 to 58 N·m | 55 to 73 |
+| 60° | 63 to 88 | 83 to 110 |
+| **90°, level** | **92 to 128** | 120 to 159 |
+| 110° | 107 to 149 | 139 to 185 |
+
+| empty hand, from level, worst case 128 N·m | gets | bends at | margin |
+|---|---:|---:|---:|
+| part 2, where the stop is | 128 | about 250 | 1.9 |
+| part 3 | 128 | about 245 | 1.9 |
+| part 4, 9 mm | about 83 (65 %) | about 160 | 1.9 |
+| part 5 | about 59 (46 %) | about 208 | 3.5 |
+| J1's six M4 | about 2.0 kN each | | tightened harder than that |
+| **J1's bearing (RS02), tilting** | **128** | **no figure from RobStride** | **unknown** |
+| **J3's bearing (RS02), tilting** | **about 83** | **no figure** | **unknown** |
+| **J4's bearing (RS00), tilting, only with J3 turned 90°** | **about 59** | **no figure** | **unknown** |
+
+- **With 0.35 kg from level the metal still has about 1.5.** The stop's local dent isn't calculated.
+- **This isn't permission to raise the arm.** The bearings are untested, the new shapes of parts 2 to 5 aren't drawn, and the falling hand is still fast (about 4.5 m/s).
+- J1's block and pins aren't touched in this fall.
+
+- **J2 sets the limit.** Straight out sideways it was 140 to 165 N·m with the load, over all poses of J1.
 - **Letting J1 swing past** (stops at −170 / +190°) works only for an arm that swings straight front to back. Out sideways it spins round J1's axis and hits with up to 176. With no stop at all it turns up to 610°.
 - **A thicker arm doesn't help much:** it's also stiffer, so the hit gets harder.
 - **What would hold from any height: the motors brake the fall with their input shorted.** With 0.1 ohm or less between plus and minus, wires included, J1 gets up to 72 N·m and J2 43 with 0.35 kg. With 1 ohm it's 115 and 93, with nerv's 6.8 ohm resistor 161 each. All motors of an arm share that resistance. With half the calculated braking J1 gets up to 125. **Not measured,** and it needs a switch on nerv's arm ports, unless the motor brakes by itself without power, as its manual hints. [Hand test](../../build/BRAKE-TEST.md#can-it-be-decided-without-a-motor). Not decided.
