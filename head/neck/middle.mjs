@@ -29,7 +29,7 @@ const wide=[[12.2,49.2],[16,52],[17,56.5]],wd=[...wide,...wide.slice().reverse()
 L('left',`[union ${ypoly(Y+.01,1.5,wd)} ${ypoly(Y,T,[...arc(RO,end(RO,FWD),180-J).slice(0,-1),...foot,...arc(RO,180+J,360-end(RO,BACK)).slice(1),...arc(17.6,360-end(17.6,BACK),end(17.6,FWD))])}]`)
 const E=Math.acos((84-AX)/RO)/R
 L('right',`[union ${ypoly(-Y-1.51,1.5,wd)} ${ypoly(-Y-T,T,[...arc(RO,E,180-J).slice(0,-1),...foot,...arc(RO,180+J,360-E).slice(1)])}]`)
-L('pivot',yc(0,-Y-T-3.3,AX,8,3.8))
+L('pivot',yc(0,-Y-T-6.2,AX,6,6.7)) // the right arm turns on it, plain bearing in between
 const cl=[]
 for(const a of[45,90,135,-45,-90,-135]){const x=20.75*Math.sin(a*R),z=AX-20.75*Math.cos(a*R);cl.push(yc(x,Y-1,z,1.7,T+2),ycone(x,Y+T-1.7,z,1.7,3.1,1.75))}
 const cr=[],cp=[];for(const a of[75.5,-14.5,-104.5]){const x=19.25*Math.sin(a*R),z=AX-19.25*Math.cos(a*R);cr.push(yc(x,-Y-T-1,z,1.7,T+2),ycone(x,-Y-T-.05,z,3.1,1.7,1.75))}
