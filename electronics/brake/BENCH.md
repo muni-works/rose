@@ -275,3 +275,14 @@ Also to be shown in the firmware, by a second person: no program path reaches "s
 **Runs 1 to 3 once more, cut after 30 ms like the fast cut-off:** the same, and skin inside at most 70 C.
 
 **The fast cut-off in the firmware (BRAKE.md, "Heat around the plates") is a condition for the first run with this chest in any case (audit).** Tested here once per channel, on the finished board: X held on, a real current of about 20 A past the shunt, `BRK_CUT` falls at most 30 ms later. And the other way round: one shunt amplifier without supply during real braking must not trip it.
+
+## Brake board: how exact is the bus reading?
+
+For the fast cut-off (audit, 2026-12-23). Needs the finished board, its firmware and the yes for a powered run. No motor, resistor wires off.
+
+1. Calibrate at about 50 V against a multimeter good to 0.1 %. Then read 48, 50, 51, 52 and 53 V.
+2. The same with the board at -10 C, at room temperature and at the hottest value it reaches in the chest (open).
+3. **Pass:** never more than 0.5 V off, calibration included. More: back to audit.
+4. Stored value deleted, one digit changed, and 5 % off: no start each time.
+
+**Pack and wires, on the real pack before the first run:** voltage at the brake board without load and with about 10 A for a second, full pack, warm. Gives the resistance for the plug test (50 to 130 mohm assumed) and for the 50.9 V. **Under 50 mohm: back to audit.** nerv's diodes are in that figure, so their drop is measured separately. Needs its own yes, as every test with a battery (hart's rule).

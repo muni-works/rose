@@ -218,9 +218,15 @@ Both channels good, three falls 0.8 s apart and another after 10 s: 86, 99, 111 
     2. under 2 A in its shunt, so the current takes another way,
     3. **bus under 51.5 V, so X should be off** (audit's idea). Braking only happens from 52.1 V up. A touch pulls the bus down to 50.9 V at most: pack 52.4, minus 0.5 for nerv's diodes, minus 21 A through at least 50 mohm. X holds on for up to 2.8 ms after braking, that's inside the 5.
     - **So one dead shunt amplifier alone can't drop the robot any more:** in real braking the bus is too high.
-    - **Between 50.9 and 52.1 there's little room.** U20's own parts are only good to a few per cent. So each board is calibrated once with a multimeter at about 50 V, to 0.3 % (0.15 V), and the value stored. Missing: no start. Drift with temperature: bench.
+    - **Between 50.9 and 52.1 there's little room, so each board's bus reading is calibrated** with a multimeter at about 50 V, to 0.3 % (0.15 V). **Closed with audit on paper (2026-12-23), with these rules:**
+      - Stored with the board's number, a date and a checksum, measured again at every service. More than 4 % from the calculated value, checksum wrong or missing: no start.
+      - **Every start checks it for gross drift** (after the ports are on, before the plug test, motors not enabled): U20 compares the bus with the port voltages on `BRK_S1` and `BRK_S2`, minus the diodes' 0.3 to 0.5 V, and its 2.85 V with the reference inside the chip. The second one is needed because all inputs share the 2.85 V, so the first alone wouldn't show it drifting. Over 1 V off (*proposed*): no start. The pack voltage itself can't be used, no wire brings it here.
+      - Calibration and temperature drift together at most 0.5 V from -10 C to the board's hottest value (bench). More: back to audit.
+      - The 50.9 V rest on at least 50 mohm of pack and wires. **Measured on the real pack before the first run,** the same figure as in the plug test.
+      - Off anyway, it fails to the safe side: read too high, only the slow cut-off acts. Read too low, the shunt still stops a false trip.
     - U20 then fills C18 through `CUT_T`: 13 ms by hand, 9 to 17 with tolerances. **`BRK_CUT` falls at most 30 ms after the touch.** Middle case about 34 J, cover 80 C.
-    - **A touch while the motors push back more than it takes** is only cut once the bus falls, at most 0.23 s later: about 260 J in the middle (audit), still less than the 470 J that keep the skin at 66 C.
+    - **Accepted by audit: a touch while the motors push back more than it takes** keeps the bus above 51.5 V. The fast cut-off then waits until it falls, at most 0.23 s: about 260 J in the middle, still less than the 470 J that keep the skin at 66 C.
+    - **A false trip is accepted in the support only.** For walking without it audit looks again once the bench figures are in.
     - **Tested at every start** with the cut-off's test (step 6): `BRK_CUT` has to fall 8 to 25 ms after U20 starts filling C18. Earlier means C18 has lost capacitance. Voltage and shunt of each channel are checked in step 4. Once on the bench with a real current past the shunt, per channel.
     - The shunt amplifiers have to stay on for it, but only once the ports are on, so the 2.7 mA during precharge don't grow.
   - **Left over with a dead U20:** up to 1,010 J in the middle, more near the plus end. Accepted by audit for the support only. So the skin's plastic is part of the protection, see its conditions above.
