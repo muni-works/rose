@@ -285,6 +285,12 @@ Scaled from RobStride's stall table (manual 260713, p. 10). **Rough, not measure
   - **The controller lowers the arm by itself, in time,** and keeps it down until the mount is cool again. It doesn't wait for a person.
   - **It must never run into RobStride's cut-off,** because then the arm drops.
   - Not written yet: no controller does this.
+- **Rule for the arm's controller, J1 and J2 (coordinator, 2026-12-23). The program enforces it, nobody has to remember it. NOT WRITTEN YET, and no powered arm test with a raised arm before it is:**
+  1. **Time:** arm straight out with 0.35 kg for at most 1 minute, then the controller lowers it.
+  2. **Temperature, whichever comes first:** it reads every motor's own temperature. At 60 °C or more it doesn't start a hold with the arm raised. At 80 °C it lowers the arm, whatever the time says. 80 is lymb's provisional figure, well below RobStride's cut-off at 135 °C (RS02).
+  3. **No fresh reading counts as too hot:** it lowers the arm.
+  4. It lowers under power and never switches off a raised arm.
+  - **J2 with the smooth closed shell** (rough estimate, ±50 %, 30 °C room): with 0.35 kg straight out the motor cases reach 60 °C after about 20 minutes, and would pass 100 °C if left there. So the shell isn't the limit, J1's minute is.
 - **Carry things with the elbow bent:** upper arm hanging and forearm level needs only 2.8 N·m at J1, about 6 W instead of 29. [Numbers, and why not a balance spring](../study/mini-j1-balance/README.md).
 - **Default carry pose (coordinator, 2026-12-22):** J1 0 to +20°, J2 −10 to −30°, forearm level or up to 45° up or down.
   - **Point the forearm straight forward, outward, or at most 15° inward.**

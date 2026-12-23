@@ -17,12 +17,18 @@ Prices: **list** = seen on a shop's page earlier in 2026, may have changed. **gu
 |---|---|---:|---:|---:|---:|
 | `1-chest-plate`, `-left` (same cut, countersinks on the other face) | 6061-T6, 4 mm | 1 | 1 | 91 g | $90 |
 | `1-stop-block`, `-left` | 42CrMo4, hardened and tempered, 700 MPa yield or better | 1 | 1 | 59 g | $180 |
-| `2-turret`, `-left` | 6061-T6, milled | 1 | 1 | 314 g | $440 |
-| `3-right` and `3-left` | 6061-T6, milled | 1 + 1 | 1 + 1 | 122 g | $280 |
-| `4-upper` | 6061-T6, milled | 1 | 1 | 205 g | $220 |
-| `5-forearm` | 6061-T6, milled | 1 | 1 | 173 g | $220 |
+| `2-turret`, `-left` | 7075-T651, milled | 1 | 1 | 314 g | $520 |
+| `3-right` and `3-left` | 7075-T651, milled | 1 + 1 | 1 + 1 | 122 g | $320 |
+| `4-upper` | 7075-T651, milled | 1 | 1 | 205 g | $250 |
+| `5-forearm` | 7075-T651, milled | 1 | 1 | 173 g | $250 |
 | `7-spacer` | 5052, 1.6 mm | 3 | 3 | 2 g | $30 |
 | `8-spacer-j4` | 5052, 1.6 mm | 1 | 1 | 4 g | $10 |
+
+**Parts 2 to 5 are 7075-T651 (coordinator, 2026-12-23), and the plate's certificate has to come with them.** It must show T651 and at least this yield strength:
+- **parts 3, 4 and 5: 435 MPa.** They fit in plate up to 50.8 mm, where the usual guaranteed minimum is 462.
+- **part 2: 400 MPa.** It stands 82 mm tall in the block, and plate from 76.2 to 88.9 mm is only guaranteed to 400.
+
+Minimums from [Gould Alloys' sheet](https://gouldalloys.com/resources/data-sheets/view/Aluminium-Alloy-QQ-A-25012-T651-Plate_221), read 2026-12-23. **The files don't have the new shapes of parts 2 to 5 yet** (J2's screw heads sunk 4 mm, parts 3 and 5 reshaped for the smooth shell, part 4 with 9 mm instead of 12), so the weights are the old ones.
 
 ## Print (PA12, 2 mm wall)
 
@@ -37,7 +43,7 @@ Prices: **list** = seen on a shop's page earlier in 2026, may have changed. **gu
 About $200 from a print shop (guess), about $10 of material on our own printer.
 
 ## Sum
-**About $3,300 for both arms,** $2,700 to 4,100 likely. $1,480 of it is motors. Without shipping, duty and grippers.
+**About $3,500 for both arms,** $2,800 to 4,400 likely (7075 adds about $180, a guess). $1,480 of it is motors. Without shipping, duty and grippers.
 
 ## Screws, for one arm
 | where | screw | how many |

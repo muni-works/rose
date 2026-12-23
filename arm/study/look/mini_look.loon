@@ -1,11 +1,12 @@
 ; lymb mini: LOOK MODEL ONLY, solid shapes without walls, screws or motors. DO NOT MAKE, not a print file.
 ; look 0 = the smooth shells of ../../lymb_mini.loon, unchanged. 1 = A: J2 stays 62 mm from J1's face, the arm's top end is 82 mm high.
 ; look 2 = B: J2 74 mm from J1's face, full 104 mm ball. A and B share the two round shoulder caps, the round elbow cap and the 120 deg elbow.
-; front false = on the desk, pose of lymb_mini.loon. true = both arms hanging on a plain block (NOT rose's chest), J1's faces 78.5 mm from the middle.
+; front false = on the desk, pose of lymb_mini.loon. true = both arms hanging straight down, seen from the front, on a plain block (rose's chest is put in for the picture only).
+; J1's faces: 78.5 mm from the middle, 271 above the waist, axes 10 deg down (rose, 2026-12-23).
 [let look  1]
 [let front false]
 [let q-j1 [if front 0.0 -25.0]]
-[let q-j2 [if front 0.0 -48.0]]
+[let q-j2 [if front -10.0 -48.0]]
 [let q-j3 [if front -90.0 18.0]]
 [let q-j4 [if front 0.0  96.0]]
 [material "pa12_skin"     0.840 0.840 0.832 0.00 0.55]
@@ -181,7 +182,7 @@
 ; stem and the two caps, one piece, turns with J1. Between the caps it ends level with part 2's floor
 [let stem  [loft #[[circ-z-sec [+ zj1 9.5] 54.0] [xy-sec [+ zj1 20.0] 52.0 60.0] [xy-sec [+ zj1 32.0] 52.0 60.0] [xy-sec z-sh 52.0 y-cap]]]]
 [let caps  [out-y [union stem [knob-se 0.0 52.0 [* 2.0 y-cap]]]]]
-[let collar [loft #[[circ-z-sec [+ zj1 9.5] 54.0] [xy-sec [+ zj1 20.0] 52.0 60.0]]]]
+[let collar [loft #[[circ-z-sec [+ zj1 9.5] 51.0] [xy-sec [+ zj1 16.0] 47.0 57.0] [xy-sec [+ zj1 20.0] 45.0 57.0]]]]
 [let tur-new [union caps collar]]
 ; upper arm up to J3
 [let up-a [union
@@ -212,7 +213,7 @@
 [let g-fo  [if [= look 0] forearm fo-new]]
 [let g-base [translate 0.0 0.0 [- zj1 41.5] [scale [if [= look 0] 1.0 1.17] [if [= look 0] 1.0 1.17] 1.0 [union j1-base [cyl-z 0.0 0.0 41.0 46.0 9.0]]]]]
 
-[let place [fn [o] [if front [translate [- 78.5 zj1] 0.0 0.0 [rotate 0.0 90.0 0.0 o]] [translate 0.0 0.0 [- 86.5 zj1] o]]]]
+[let place [fn [o] [if front [translate 78.5 0.0 271.0 [rotate 0.0 100.0 0.0 [translate 0.0 0.0 [- 0.0 zj1] o]]] [translate 0.0 0.0 [- 86.5 zj1] o]]]]
 [let pivot [fn [cx rx ry rz o] [translate cx 0.0 z-sh [rotate rx ry rz [translate [- 0.0 cx] 0.0 [- 0.0 z-sh] o]]]]]
 [let xf-j1 [fn [o] [place [rotate 0.0 0.0 q-j1 o]]]]
 [let xf-j2 [fn [o] [xf-j1 [pivot 0.0  0.0  q-j2 0.0 o]]]]
@@ -220,9 +221,9 @@
 [let xf-j4 [fn [o] [xf-j3 [pivot x-el 0.0  q-j4 0.0 o]]]]
 [let other [fn [o] [if front [mirror 0.0 0.0 0.0 1.0 0.0 0.0 o] [bx 0.0 0.0 -10.0 1.0 1.0 -9.0]]]]
 [let a1 [xf-j1 g-tur]] [let a2 [xf-j2 g-up]] [let a3 [xf-j3 g-ud]] [let a4 [xf-j4 g-fo]] [let a5 [xf-j4 ring-j7]] [let a6 [xf-j4 j7-flange]]
-[let stand [if front [bx -87.0 -70.0 -260.0 87.0 70.0 62.0] [place g-base]]]
-[let ground [if front [bx -480.0 260.0 -480.0 480.0 270.0 200.0] [bx -240.0 -260.0 -24.0 340.0 260.0 0.0]]]
-[let mark [if front [bx 0.0 -150.0 -100.0 0.1 -149.9 -99.9] [bx 0.0 0.0 330.0 0.1 0.1 330.1]]]     ; too small to see: keeps all pictures at the same scale
+[let stand [if front [bx -87.0 -70.0 78.0 87.0 70.0 330.0] [place g-base]]]
+[let ground [if front [bx -480.0 260.0 -210.0 480.0 270.0 470.0] [bx -240.0 -260.0 -24.0 340.0 260.0 0.0]]]
+[let mark [if front [bx 0.0 -150.0 200.0 0.1 -149.9 200.1] [bx 0.0 0.0 330.0 0.1 0.1 330.1]]]     ; too small to see: keeps all pictures at the same scale
 [assembly
  #[[part "ground" ground "desk"]
    [part "stand" stand [if front "stand_in" "pa12_skin"]]
