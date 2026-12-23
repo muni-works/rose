@@ -64,4 +64,13 @@
 ; stiff edge: a rib inside along the seam, as deep as board and frame allow (ribroom.rs)
 ; not below z 54: there the neck and the screws need the room
 [let rib [difference [bx 0.0 -80.0 0.0 40.0 80.0 54.0] [difference [band RIB_FRONT 10.0 30.0] [intersection [bx 17.3 -80.0 0.0 22.6 80.0 200.0] [skin-of GROOVE]]]]]
-[root [union-all #[front rib tongue spring [lug 1.0] [lug -1.0]]] "pa12"]
+; ---- camera seats: Raspberry Pi Camera Module 2, maker's drawing RPI-CAM-V2_1. Board 25 x 23.86, holes 2.2, 21 x 12.5 apart, lens 9.46 from the plug's edge. Plug at the top, so the picture is upside down ----
+[let CAM_FACE 34.7] [let CAM_PILOT 1.7]        ; front of the board; pilot for a 2.2 x 6 plastic screw. Lens tip then at about x 40
+[let cam-spots [flatten [map [fn [s] [flatten [map [fn [u] [map [fn [v] #[[+ [* s EYE_Y] u] [+ EYE_Z v]]] #[-12.4 0.1]]] #[-10.5 10.5]]]] #[1.0 -1.0]]]]
+[let rod [fn [q r x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 [nth q 0] [nth q 1] 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [round r 24]]]]]]]
+[let cam-posts [intersection [skin-of GROOVE] [union-all [map [fn [q] [rod q 2.6 CAM_FACE 60.0]] cam-spots]]]]
+[let cam-pilots [map [fn [q] [rod q [/ CAM_PILOT 2.0] 30.0 [+ CAM_FACE 7.0]]] cam-spots]]
+; ---- speaker, Same Sky CES-36269-24-L200, 36 x 26 x 9, behind the mouth: a frame round it, 0.3 of air, held with a bead of silicone ----
+[let SPK_X 38.0] [let SPK_Z 63.0]
+[let speaker-frame [difference [bx 30.0 -18.3 [- SPK_Z 13.3] 80.0 18.3 [+ SPK_Z 13.3]] [intersection [skin-of GROOVE] [bx SPK_X -19.9 [- SPK_Z 14.9] 70.0 19.9 [+ SPK_Z 14.9]]]]]
+[root [cut cam-pilots [union-all #[front cam-posts speaker-frame rib tongue spring [lug 1.0] [lug -1.0]]]] "pa12"]

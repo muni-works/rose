@@ -2,7 +2,7 @@
 
 **DO NOT PRINT, see `DO-NOT-PRINT.md`: not finished.**
 
-**Drawing, do not make.** The outside, the wall and the joint between the two halves are done. The camera seats and the holders for the small parts are missing.
+**Drawing, do not make.** The outside, the wall and the joint between the two halves are done. The holders for sound board and CAN adapter are missing.
 
 `shell-outside.loon` is the head Cam agreed on: 2.5 mm wall, two lens dishes, oval mouth and ear holes, one seam at x 17 (1.0 wide, 0.9 deep), opening for the neck. Every number has a name in the file.
 
@@ -60,3 +60,15 @@ Calculated on the exported files, two separate bodies that touch only in the joi
 - **It needs the cut faces.** Without them only 0.17 would be left at 50 N, and at 100 N the wall would press on the computer.
 - **Highest stress at 100 N:** 32 MPa, in the front half's lug, 16 harshest pushes calculated. Blocks of 0.5 mm, so real peaks can be higher. PA12 breaks at about 45.
 - Before the ribs, 100 N pressed the wall on the computer at 12 of the 42 spots.
+
+## Check on the first print, before the computer goes in
+
+- **Seam gap:** screw the shell together and go round the whole seam with a feeler gauge. **Largest gap allowed: 0.6 mm.** The two cut faces press on each other when the head is pushed; up to 0.6 that is calculated. Over 0.6 anywhere: the computer stays out.
+  The groove outside is 1.0 wide and only 0.9 deep. The gauge has to go into the cut at its bottom.
+- **Room at the upper left** beside the board, and the push test there.
+
+## Holders in the front half
+
+- **Cameras (Raspberry Pi Camera Module 2):** four posts each, for 2.2 x 6 plastic screws in 1.7 holes. From the maker's drawing RPI-CAM-V2_1: 25 x 23.86, holes 21 x 12.5 apart, lens 9.46 from the plug's edge, so not in the middle of the board. The plug points up: 2 mm to the shell instead of 0.6. The picture is upside down and the software turns it. The drawing gives no height for the lens; x 40 for its tip is an assumption, measure it on the real camera.
+- **Speaker:** a frame round it behind the mouth, 0.3 of air, a bead of silicone holds and seals it.
+- Missing: sound board and USB to CAN adapter.
