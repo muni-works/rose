@@ -38,6 +38,19 @@
 | same | 20 mm | none | 48 | **8 mm** | 991 N | nothing |
 | same | 50 mm | none | 48 | **0** | 1,078 N | **a knee, 6 times** |
 
+**One limb without power, everything else off 50 ms later** (nerv: any instant trip at a limb's port switches everything off, arms included; audit agreed, only in the support). `strapfall.ts` with `ARM` and `DEAD`, 55 cases of 24 falls, with the bow, no joint friction. Arms hanging, both forward 90 degrees, both out 60, both up at 150, and one forward.
+
+| Start | Slack | Lowest knee | Highest pull | Highest on one pin |
+|---|---|---:|---:|---:|
+| Standing, mid-step, one leg, pushed at 0.4 m/s, a leg or an arm dead first | 50 mm | 111 mm | 1,229 N | 1,217 N |
+| Moving squat, 0.9 to 2.7 s in, a leg dead first | 10 mm | 146 mm | 657 N | 453 N |
+| Held squat, knees 64 to 80 degrees, a leg dead first | none | 108 mm | 906 N | 781 N |
+| same | 10 mm | 99 mm | 967 N | 725 N |
+
+- **Every pose tried passes:** knee over 60, pull and pin under 1,650, nothing touches the floor. **So a held squat may be hit by this trip with up to 10 mm of slack.** It's still never dropped on purpose.
+- **Not checked: what limp arms hit.** They swing up to 100 degrees back, and arms that hung down swung up to 90 forward. In the model they pass through bow, strap and frame. So the 0.8 m of room round the robot stays a must, and the drop test is filmed from the side.
+- With the arms up, one pin gets the most, 1,217 N, and the bow swings to 45 degrees.
+
 **An earlier version of this page allowed 50 mm in every pose, with 68 mm left under the knee. That was wrong for a held squat:** those runs had friction in the joints and started from a moving squat.
 
 At 50 mm the strap tilts against the trunk by up to 22 degrees sideways and 32 front to back; with joint friction, up to 36 front to back.

@@ -234,6 +234,8 @@ Script `neck_room.ts`, middle of the chest, nominal sizes. The stop rings sit ou
 - Not counted: leaning after a hard knock, heat between three motors, wires.
 
 ## Panel's power supply (kore, #231)
+**Retired: Cam dropped the panel on 23 December.**
+
 A finished module, 53 x 34 x 26.5 mm, in a closed, earthed metal tray with a mineral sheet towards plastic. **Best place so far: upright at the front, left of the middle, above and beside nerv's upper corner:** x 42 to 72, y 6 to 50, z 233 to 294. It isn't under a shoulder motor and not above the battery plug.
 - That leaves 3 to 4 mm around the module's sides for tray and air, and about 0.6 mm to the skin's inside in front. **So the mineral sheet doesn't fit in front as the skin is drawn,** the skin has to come out by about 4 mm there. The small parts, 30 x 25 mm, aren't placed yet.
 - **Fixed (coordinator):** its tray is screwed to frame metal with 5 K/W or better, and the plastic next to it is the flame-retardant polycarbonate. The 4 mm bulge in the skin isn't drawn, kore makes the part smaller first.
@@ -348,57 +350,50 @@ An earlier version of this table loaded the posts across their thin side and cam
   - Bare leads are insulated up to the capacitor, and no wire pulls on a lead (brake).
 - The holes in the aluminium tabs, the back corners, the step from the right rail out to its two tabs (0.3 and 5.3 mm), the rails themselves, tolerances.
 
-### Blowers and battery wires: only without the brake board (rose, 23 December, proposal)
-**Not checked: where the air leaves the chest, the flow itself, real plugs and bends.** Box check, nominal, nothing drawn, `places.ts` unchanged. Whether the first robot needs the brake board is open (brake, audit, Cam). In the support practically nothing comes back into the bus, see [`SIT.md`](../sit/SIT.md), last section.
+### Chest after Cam's decisions of 23 December
+**No brake board, no big capacitors, no panel, no trays, no panel cable. The battery pack stays, as the hatch, with its rails, shield, gas ways and handle.** The upper back is closed and plain, no slots. What this page says elsewhere about the retired parts only shows how it got here.
 
-**The problem:** both blowers have 0.7 mm in front of their inlet. kore wants at least 5 mm, or an opening of 34 mm or more in the rail at each one. Two, one above the other, need 110 mm of height and 52.5 of length (kore).
-
-**With the brake board it doesn't work.** The upper opening would sit right under the resistor plates, and behind those the rail can reach 267 C (brake). Moving them: in the whole chest I found only one place for one such blower with 5 mm of air, outside the right rail, none for the second. Two smaller ones of 40 x 40 x 10 mm would fit outside the right rail.
-
-**Without it, both stay beside the pack and it fits:**
+**Not checked: air flow, real plugs and bends, screws, and the last part of every wire at its plug.** Nominal boxes in `places.ts`, by hand. Audit hasn't said yes to the battery wires' way.
 
 | Part | Place, x / y / z | Closest |
 |---|---|---|
-| Blowers, inlet towards the rail | -6.5 to 46 / 47.5 to 62.5 / 92 to 202 | pack 6, nerv 4.5, posts 2 |
-| Two openings in the left rail, 34 mm across | middle about x 20, z 118 and 173 | **behind them 14 and 18 mm of air to the skin's inside** |
-| Battery wires: from `J1` back over the front plate | 27 to 66 / 1 to 15 / 236 to 243 | nerv and shield 6 |
-| to the left over the shield, then down beside it | 27 to 41 / 1 to 54.5 / 206 to 243 | shoulder motor 2.8, post 2, kore's cables 1 |
-| back over the blowers, one above the other | -19 to 41 / 47.5 to 54.5 / 206 to 220 | pack 6, blowers 4 |
-| down into the pack's plug from above | -15.5 to -8.5 / 47.5 to 61.5 / 186 to 220 | left rail 1.7, blowers 2: fixed guide |
+| First blower, 2 mm for wires in the box | -6.5 to 46 / 47.5 to 62.5 / 148 to 202.5 | rail 0.7, posts 3.5, pack 6 |
+| Its inlet | 36 mm opening in the left rail, x 20, z 173 | 18 mm of air to the skin's inside |
+| Its way out | straight ahead, z 185 to 202 | nerv's resistor plug 3.5 above. About 25 mm to the skin's inside. **Outlet in the skin and its duct: not drawn** |
+| **Place for a second blower** | -24 to 28.5 / -77 to -62 / 148 to 200.5, outside the right rail | inlet to the skin with 5 mm of air, right rail 1.3. **The front right post and its tab stand 14.5 mm ahead of its outlet,** so it needs a bent duct |
+| Small brake channel's resistor, room | -25 to 25 / -70.7 to -60.7 / 98 to 142, flat on the right rail's outside | skin 6, second blower 6. **The pack is 4 mm behind that rail,** so brake's heat decides |
+| Battery wires, 7 mm each: up from `J1` over the front bar | 34 to 66 / -37 to -23 / 242 to 249 | bar 1.5 |
+| to the left over the shield | 27 to 41 / -37 to 54.5 / 233 to 240 | shield 3.5, bar 2, post 2 |
+| down beside the shield | 27 to 41 / 47.5 to 54.5 / 206 to 240 | motor 4.9, post 2 |
+| back over the blower | -19 to 41 / 47.5 to 54.5 / 206 to 220 | blower 3.5, pack 6, post 2 |
+| down into the pack's plug | -15.5 to -8.5 / 47.5 to 61.5 / 186 to 220 | left rail 1.7, blower 2: fixed guide |
+| nerv | 90 x 135 mm, y -47 to 43, z 95 to 230 | |
+| nerv's plugs | left edge in front: `J14`, `J11`, `J12` as before, brake resistor z 205.5 to 220. Left edge at the back: blower, z 124 to 132. Top edge: `J1` y -45 to -15, supply's mark y -14 to 0 | resistor plug: post and tab 1.1 |
 
-- The wires no longer touch the deck, a hot rail or the strip behind nerv's left plugs. About 200 mm plus the plug's bends.
-- The side rails: see "Side rails get ribs" below.
-- **Everything about the splash sheets, resistor cover, mica and brake wires below waits** until it's decided whether the board stays (audit).
+- **The low place on the left (z 90 to 144.5) is no longer the second blower's.** The front plate has to reach the left rail there, see below, and nerv's `J11` and `J12` stand in front of its outlet.
+- **How much heat the pack gives to the air in one walk, by hand:** 19 W into 1.25 kg warms it by about 18 C in 20 minutes. At 0.2 to 0.3 W per degree (a rough sum for the whole pack) that's 0 W at the start and about 4 to 5 at the end. An aged pack, 29 W, warms by about 21 C in 15 minutes: 4 to 6 W. A pack that starts warmer than the air gives more. So for the air of a single walk the pack counts about 5 W, not 19. Everything else is about 14 W: nerv 6, neck motor 4, motor electronics 3.6. **Together about 19 W, at 1.7 CFM about 20 C above the room if the walls shed nothing: just at the 50 C limit in a 30 C room.** So one blower may be enough for a walk. Only the heated box can tell.
 
-### One blower, both cases (rose, 23 December, proposal)
-**Not checked: the flow, the joint to the waist cover, real plugs and bends, and a finished way out for the air.** One blower is the working plan if the heated box passes (coordinator, kore's #231). Box check, nominal, x / y / z. Nothing is drawn, and the left side stays undrawn until the brake board is decided.
+### Side frame: ribs, crossbars, steel down past the rails' ends (rose, found by lymb, 23 December)
+**Proposal, by hand, nothing drawn for making. It replaces "ribs alone": the rail wasn't the weakest place.** lymb found that at z 206 the whole load goes through two aluminium tabs, 12 x 5.4 mm each. The posts' older factors (3.7 and so on) had only the local pull between lymb's screws in them, not the bending of the whole frame.
 
-| | Blower with 2 mm for wires | Air at the inlet | Closest | Air's way out, straight ahead |
-|---|---|---|---|---|
-| **No brake board, high** | -6.5 to 46 / 47.5 to 62.5 / 148 to 202.5 | one 34 to 36 mm opening in the rail at x 20, z 173, **18 mm behind it** | rail 0.7, posts 3.5, nerv 4.5 | only nerv's `J17` is in the way, 7.6 mm ahead, and `J21` is 1 mm beside it. If the small brake channel comes instead, `J17` and `J21` go, but nerv then plans a resistor plug near z 200: it would have to sit elsewhere |
-| No brake board, low | same / same / 90 to 144.5 | same at z 118, **14 mm behind it** | rail 0.7, deck 2.8, nerv 4.5 | nerv's `J11` and `J12` are in the way, and both stay |
-| **With the brake board** | -24 to 28.5 / -77 to -62 / 148 to 200.5, outside the right rail | **5 mm to the skin, no opening needed** | right rail 1.3, skin 1.2 past the air | the front right post and its tab are partly in the way |
+`side_frame.mjs`, both uprights, neck plate and crossbars as one flat frame, worst of both arms or one, deck hinged or stiff, push from either side. Factor to yield at z 206, where the rails end, and in the posts at z 232, sideways bending only:
 
-- **High is my pick without the board.** The battery wires go over it as in the table above. The front plate then reaches the left rail below it (z 90 to 146: deck 2.8, nerv 3, pack 4.3).
-- **The low place doesn't work with the brake board as drawn.** The blower's box fits, but the resistor cover starts at z 130 and the opening goes up to z 135. The hot plates would stand beside the blower.
-- **With the board, the battery wires get the empty left bay:** one above the other at y 47.5 to 54.5, z 150 to 164 or 185 to 199, pack 6, rail 7 to 8. That leaves room for 1 mm of mica and 3 of air. nerv would then have no left plugs above z 200, and the strip behind the left ones stays reserved. At the pack's plug the wire is 1.7 mm from the rail, so it needs a guide and mica there.
+| | In the support: 10 N.m, 446 N | 50 N.m, 446 N | Worst fall: 105 N.m, 900 N | Neck plate moves then |
+|---|---:|---:|---:|---:|
+| As drawn before | 1.1 / 3.5 | 0.8 / 2.5 | **0.4** / 1.2 | 23 mm |
+| Front plate reaches both rails | 2.4 / 21 | 1.5 / 8.9 | 0.7 / 4.3 | 1.8 |
+| and steel down to z 176 | 7.4 / 14 | 4.6 / 7.9 | 2.2 / 3.8 | 1.3 |
+| **and two crossbars at z 232.5 to 240.5** | **9.4** / 31 | **6.7** / 13 | **3.3** / 6.4 | 1.0 |
 
-**Later, when the big brake board comes back:** board and capacitors can go back to their old place, and by a box search the battery wires still get past them. That search had the blower low. **I have no good place for the resistors.** On the left rail they sit beside the blower or its opening, and right behind the wires. The right rail has the pack 4 mm behind it. Untried: a single row above about z 161 with the blower low, whose way out is then blocked by `J11` and `J12`. So for now this chest has no proven place for the big board's resistors together with a blower on the left.
+**With lymb's fore-aft bending on top (about 13 N.m per post) the worst fall is left with about 2.5 at z 206, and about 1.8 at the front left, which is only 9.5 mm wide.** The stress peak at the screw holes isn't in it and can use up most of that.
 
-### Side rails get ribs (rose, 23 December, by hand, not drawn)
-**Decided: both side rails milled from `6061-T6`, 3.2 mm, with a rib 10 mm high and 5.4 wide on both upright edges, pointing outward.** Milled, because 6061 cracks when it's bent. Room for the ribs: 10 mm from about z 110 up, 9 at z 100, 7 at z 90, 4.5 at the deck's back edge, so they taper there. 130 instead of 95 g each.
+What the frame needs:
+1. **Front plate screwed to both side rails and to the deck.** On the left at z 90 to 146, below the blower. Without it the rest doesn't help enough.
+2. **Two aluminium crossbars** from left to right post, 8 high, z 232.5 to 240.5: at the back x -55 to -45, in front x 43 to 52. 3 mm to the shield, 2.5 to nerv. They take the brake board's old level. They're counted as stiffly joined to the posts.
+3. **Steel straps, 6 mm, instead of the aluminium tabs,** down outside the rails to z 176, one M5 below z 206 and one above. The rails get as wide as the straps there. Skin 4 mm at the back left, 5.9 and 7 elsewhere. The front right post already goes down to z 176.
+4. **Side rails with ribs:** milled `6061-T6`, 3.2 mm, ribs 10 mm high and 5.4 wide on both upright edges, outward, lower below z 110 (4.5 mm at the deck's back edge). Rail and ribs end at x 42.5 where straps or the front right post stand (lymb: they overlapped by 1 mm). For the rail alone, `rail_openings.mjs`: factor 2.3 in the worst fall, 0.6 without ribs.
 
-`rail_openings.mjs`, factor to yield, worst place along the rail. First number: the front plate reaches both rails and takes the sideways push. In brackets: the rails take it alone.
-
-| Load | Today, flat 3.2 mm | 5 mm thick | **Ribs** |
-|---|---:|---:|---:|
-| In the support: arms 10 N.m, strap 1,190 N | 4.1 (1.1) | 8.2 (2.5) | **15.9 (4.2)** |
-| Arms 50 N.m, same push | 1.2 (0.9) | 2.8 (2.0) | **4.6 (3.9)** |
-| Worst fall outside: arm 105 N.m, 900 N in all | 0.6 (0.5) | 1.4 (1.1) | **2.3 (2.0)** |
-
-- **The numbers in brackets are for full ribs down to the deck, and there they aren't full.** With 4 mm there, the rail alone has a factor of only 0.8 at the deck in the worst fall. **So the front plate has to reach both rails.** With it the deck isn't the weak place.
-- 900 N is what the waist holds at most, by [`PLAN.md`](PLAN.md).
-- Not in it: the holes' stress peak, the joints, the tabs' own fixing, and the front plate itself.
+**Until this is drawn and checked, no arm load above 10 N.m** (lymb's proposal, audit decides).
 
 ### Air round the pack, wires and sheet (audit, hart, kore, 23 December)
 Box check, nominal. **The first three rows of the table are accepted and in `places.ts` since 23 December, the wires aren't yet.** The rules count until the gas test.
@@ -493,6 +488,8 @@ skul's sketch: turn motor in the neck, 57 mm visible if it stands on the skin. *
 - **Between chin and neck, just outside the opening, audit's rule "25 mm or never more than 4" isn't met.** The space opens like a wedge and closes when the head nods, before the change too. A bench test has to show that a finger slides out by itself (skul's `FINGER-SLIDE-TEST.md`, a draft). Until then nobody goes near the head.
 
 ## Places for the panel and kore's two trays, neck plate at +110
+**Retired: Cam dropped the panel on 23 December, and both trays with it.**
+
 Script `places.ts`: boxes, nominal sizes, against pack, shield, boards, posts, shoulder motors, skin and gryp's leaning lock with its free zone. **All three fit together, on paper.** This replaces the older place at the front, which nerv's bigger board and the deeper neck motor have taken.
 
 | Part | Place | Least room |
