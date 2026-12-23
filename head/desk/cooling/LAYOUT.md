@@ -1563,3 +1563,9 @@ Cam: "i don't think we need a board at all - why doesn't the usb just connect th
 - **Taking the head off is no fast stop and needs two hands:** the head first turns against the neck up to 95 degrees, 190 at worst, then the lock turns 45. The springs hold about 7 Nm, the base's rubber only 2 to 5.
 - **Pressing the latch is the fast stop:** switch A in the head opens at once. The line that wakes the charger runs through A, with short pads as a backup that part after about 11 degrees, power pads after 26 or more. Open: whether A cuts only the motors or everything, and whether the head may start by itself after that. With audit and nogn.
 - **Water:** floor at -22 everywhere, pads 4.2 above it, board 2.6. Two drains, 6 wide and 2 high, from the front of the lock and from the wire channel, on top of the plate, down and out beyond the rubber ring.
+
+**Stop on the desk, final (audit, 23 December): press the latch or pull the plug.** Taking the head off is no stop. Switch A in the head cuts the motors in hardware by itself, no torque within 0.1 s, one hand, at most 15 N, also at the cap's edge. Over about 100 ohms counts as open. After letting go the head starts by itself like after a power cut, at least 20 s before it moves. If it should stay off: pull the plug.
+
+**Instructions have to say:** "press the latch or pull the plug"; to keep it off, pull the plug; once a month press the latch, the head has to go dark, if not, stop using it.
+
+**To measure on real parts:** how long the charger takes until the contacts are dead, against a quick turn by hand. Open with nogn: water on the wake-up line may only ever bring 5 V to the contacts.
