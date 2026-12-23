@@ -1,8 +1,8 @@
-// Head as drawn with slots and duct: slots 4.3 cm2 in the underside, duct behind the computer, hood over the kit's own fan. EYE HOLES OPEN. By hand, nothing measured. node ductair.mjs
+// Head as drawn with slots and duct: 39 holes like mouth and ears, 2.45 cm2, in the underside, duct behind the computer, hood over the kit's own fan. EYE HOLES OPEN. By hand, nothing measured. node ductair.mjs
 // The hood can't touch the fan: all round it stays a gap, and warm air of the head gets sucked in there. That is in here, in kitslot.mjs it was not.
 process.argv[2]='lib';const{good,mid,bad,bis}=await import('./kitslot.mjs')
 const RHO=1.13,CP=1007,CD=.62,ROOM=25,EAR=2.94,NECK=4.6,EYE=2.09,OUT=EAR+NECK+EYE,MAX=50
-const SLOT=4.3,DUCT=3.7,TURNS=3,GAPS=[1.4,1.8,2.2],LEAK=g=>Math.PI*3.2*g/10  // cm2; gap to the fan in mm, good / middle / bad
+const SLOT=2.45,DUCT=3.7,TURNS=3,GAPS=[1.4,1.8,2.2],LEAK=g=>Math.PI*3.2*g/10  // cm2; gap to the fan in mm, good / middle / bad
 const FAN={low:[1.0,12],high:[2.62,35]},CASES=[['good',good],['middle',mid],['bad',bad]]
 // slot air qs, leak ql, fan qs+ql. Fan curve a straight line, the cooler's fins halve the free flow
 export const flow=(f,g,slot=SLOT,out=OUT)=>{const[V,p0]=FAN[f],v=V*1e-3,fin=p0*.5/(v*.5)**2,a=x=>x*1e-4

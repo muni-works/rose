@@ -25,23 +25,23 @@ The slices need the board's points, which are not in here (NVIDIA's model).
 
 ## Cooling air
 
-In through 11 slots, 3 wide, 4.3 cm2, in the flat underside behind the neck. Nothing in the back. Then through a duct behind the computer, over its rear edge, to a hood over the suction side of the kit's own fan. Out at the ears (2.9 cm2), the gap round the neck (4.6) and the eye holes (2.1 beside the lenses). The duct is part of the rear half, no extra part, no second fan. Narrowest place 3.7 cm2.
+In through 39 round holes, 2.5 cm2, in the flat underside behind the neck. They match mouth and ears: same grid, same biggest hole, smaller toward the edge (`../desk/cooling/airholes.mjs`). Nothing in the back. Then through a duct behind the computer, over its rear edge, to a hood over the suction side of the kit's own fan. Out at the ears (2.9 cm2), the gap round the neck (4.6) and the eye holes (2.1 beside the lenses). The duct is part of the rear half, no extra part, no second fan. Narrowest place 3.7 cm2.
 
 - **Room:** duct and hood to the computer 1.2, to the sound board 2.4, to the frame 2.3, to the neck 1.9, also while the half slides on.
 - **Cables (sockets from NVIDIA's own 3D file, paths by hand with 10 mm bends, 5 for the ribbons):** all sockets we use are on the robot's left edge or the front edge, the duct is at the back and on the right. Nearest to the duct: power 24, USB to the sound board 33, USB to the CAN adapter 47, both camera ribbons 34. A straight plug 45 long in any socket on the left edge still clears it by 12. **Not in NVIDIA's file: the fan's own lead.** Look at it on the real board, it must not stand up between hood and fan.
-- **Water:** the slots face down. The duct's floor drains through them, its wall, at least 8 high, keeps water off the rest.
+- **Water:** the holes face down. The duct's floor drains through them (a few mm may stay in the small ones), its wall, at least 8 high, keeps water off the rest.
 - **The head is not rainproof at the eyes.** The eye holes are open round the lenses, with no disc and no seal. That is on purpose, keep it simple. Making the holes tighter would change the look.
 
 **By hand, room 25, nothing measured** (`../desk/cooling/ductair.mjs`). Air at the nod motor, middle case (good to bad), in degrees. The kit fan's flow isn't published, so a low and a high guess:
 
-| In the whole head | Before, no slots | Slots, weak fan | Slots, strong fan |
+| In the whole head | Before, no holes | Holes, weak fan | Holes, strong fan |
 |---|---|---|---|
-| 15 W | 57 (51 to 65) | 49 (44 to 61) | 41 (38 to 49) |
-| 20 W, about the computer's 15 W setting | 66 (59 to 76) | **58 (50 to 73)** | **47 (42 to 57)** |
-| 30 W, about its 25 W setting | 84 (74 to 98) | 74 (62 to 96) | 57 (50 to 74) |
+| 15 W | 57 (51 to 65) | 51 (45 to 63) | 43 (39 to 52) |
+| 20 W, about the computer's 15 W setting | 66 (59 to 76) | **59 (51 to 75)** | **49 (43 to 61)** |
+| 30 W, about its 25 W setting | 84 (74 to 98) | 77 (64 to 100) | 61 (53 to 78) |
 
 - **The nod motor counts as NOT shown to be ok.** It may run in air up to 50 (RobStride's manual for the RS05, 13 July 2026, section 1.2). At the 15 W setting that isn't shown. Only the measurement on the first printed head decides, see below.
-- **Chip at the 15 W setting:** 66 (50 to 90) with a weak fan, 60 (47 to 79) with a strong one. It slows down at 99. **Not for 25 W for long.**
+- **Chip at the 15 W setting:** 69 (53 to 93) with a weak fan, 62 (49 to 82) with a strong one. It slows down at 99. **Not for 25 W for long.**
 - **Weakest guesses:** the fan, and how much warm air gets sucked in between hood and fan. The gap there is about 1.4 to 2.2, it can't touch.
 
 ### Computer's settings for the first robot
