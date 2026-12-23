@@ -323,6 +323,17 @@ CSD19532Q5B, 100 V. While braking 5.5 W conduction plus up to 3.6 W switching at
   - Extra margin, not counted: switch X passes only so much current. In multisim's runs with X as a transistor Y stays at 203 A at 0.35 and 0.6 us, but that rests on a typical curve.
   - **Condition 2, a layout rule: the coil current's whole return path** (Y's drain, both diodes, bus capacitors, back to the shunt) **at most 10 nH.** Y's voltage then reaches 89 V, 77 with 5 nH. With 20 nH it reaches 100 V and Y breaks down.
   - **False trips: none with up to 3 nH** (57 mV at the filter, trips from 79), also with the filter's capacitor 10 % low. **With 5 nH it trips by mistake** (80 to 88 mV). That channel is then off until the board has been without voltage. The BVR is under 3 nH, so with the tracks and what the coil couples in it must stay at 3 or little more.
+  - **Slower filter? Searched by multisim (2026-12-23), decided by brake: C320 and C520 stay at 1.5 nF.** audit's rule was both at once: no false trip at 5 nH and Y at about 309 A at most. No value does that:
+
+    | C320, C520 | Filter at most in normal use, 3 / 4 / 5 nH (trips from 79 mV) | Y in a hard short, 0.6 us | 1.0 us |
+    |---|---|---|---|
+    | **1.5 nF, stays** | 57 / 72 / **88 mV** | **309 A** | 394 A |
+    | 1.8 nF | 53 / 62 / 75 mV | 324 A | 408 A |
+    | 2.2 nF | 53 / 53 / 64 mV | 342 A | 425 A |
+    | 2.7 nF | 53 / 53 / 54 mV | 363 A | 445 A |
+
+    So shunt with tracks and pickup must measure 3 nH at most on the board. **Over 3 nH: the board isn't used, back to audit,** with 1.8 nF as the first candidate. A slower filter also makes the comparator itself a little slower, which these runs with a fixed delay don't show.
+  - **Freewheel diodes in that short (multisim):** both carry about 300 A at the peak, 210 A after 1 us, 130 after 3, 57 after 6, gone after about 13 us. Rough, their curve is a straight line continued up to 300 A. Still to be compared with onsemi's sheet (downloads no. 73).
   - Not modelled: the coil's field in the sense wires, heating of Y, the diodes' pulse rating at 300 A.
 - **Older, simpler sum for normal switching:** with a shunt of 5 nH 71 mV arrive behind the filter, it trips at 79 to 86. The BVR now drawn is under 3 nH by its sheet, the tracks come on top. **To be measured on the bench before the first run.**
 - The latch can only hold from about 8 to 9.5 V of supply up (D39), because TI promises the comparator's output from 3.3 V only.
