@@ -287,13 +287,13 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 
 ### The brake plug: no single contact may end all braking (coordinator, 2026-12-22)
 
-On paper only, goes into the circuit after multisim's run. **Two plus and two ground contacts, four wires, one common bus.** Each contact alone has to carry 19 A for a whole fall (0.23 s).
+**This board's side is drawn in `brake.loon` (2026-12-23), audit hasn't read it yet. nerv's side isn't drawn.** Two plus and two ground contacts, four wires, one common bus. Each contact alone has to carry 19 A for a whole fall (0.23 s).
 
 - **nerv's end: two XT30 as well, one plus and one ground each,** cable clip right beside each (nerv, 2026-12-22, planned, no place yet: on hold until the chest is decided). The locking Molex Mega-Fit 2x2 is out: mated it stands 16.8 mm high, nerv has 11. **XT30 have no latch,** so the clips have to hold them.
 - **This board's end: two XT30PW-F side by side,** because only 8 mm of height are allowed. Each carries one plus and one ground. Rated 15 A for good and 30 A for a minute (Amass, plug half).
 - **Not one plug per channel:** with one open, the other channel has only two capacitors, up to 57.3 V.
 
-**How an open contact is found: a 2 mohm resistor in series with each of the four, and an amplifier on each.**
+**How an open contact is found: a 2 mohm resistor in series with each of the four, and an amplifier on three.** What goes in through the two plus contacts comes out through the two grounds, so ground 2 is plus 1 + plus 2 - ground 1.
 
 | | Measuring resistors (chosen) | A transistor per contact |
 |---|---|---|
@@ -301,7 +301,7 @@ On paper only, goes into the circuit after multisim's run. **Two plus and two gr
 | Finds a bad contact | yes, the two currents of a pair differ | only from some tens of ohms up |
 | Costs margin to 57 V | 0.08 V with one contact open, half with both good | up to 0.8 V if a gate supply fails, on each side |
 | Own faults that end braking | none: an open resistor is one open contact, and is found | shorted or open transistors hide faults |
-| Parts | 4 resistors, 4 amplifiers | 4 transistors, 2 floating gate supplies, switched load |
+| Parts | 4 resistors, 3 amplifiers | 4 transistors, 2 floating gate supplies, switched load |
 
 - **Test before the start, motors off but nerv's ports on:** the 80 us pulse of step 4 pulls the bus down, and the pack refills it through the contacts. Calculated 9 to 15 A in all, for about 0.2 ms: 9 to 15 mV per contact when both are good, 0 and 18 to 30 mV when one is open.
 - **While walking** a contact that opens stays unnoticed until the next braking. The other one carries everything until then, so ending braking takes two failed contacts.
@@ -311,7 +311,22 @@ On paper only, goes into the circuit after multisim's run. **Two plus and two gr
   - U20 measures the length first, so the test starts when the line goes low again. *Proposed limits:* 5 to 20 ms = self-test, 35 to 70 ms = plug test.
   - **High for more than 100 ms = stuck line (nerv's rule):** no test and no 35 %. U20 sends 20 % for as long as it lasts, and after it until a valid test has passed. Failed channel, 72, 8 and 90 % go first.
   - Any other length: no test, and no 35 % until a valid test has passed.
-- **Open:** the amplifiers on the plus side have to take the full bus, 93.6 V for a short time (no part chosen, no sheet read); U20 needs four more measuring inputs, and it has none free; whether it catches 0.2 ms cleanly.
+
+**As drawn (2026-12-23, calculated in `contacts.ts`, nothing measured):**
+
+| | |
+|---|---|
+| Plus contacts | RS1 (J1) and RS2 (J12), INA290A2 x 50: inputs work up to 120 V, take 122 (TI SBOS961C). The bus reaches 93.6 at most |
+| Ground contacts | RS7 (J1) with INA180A2 x 50. RS8 (J12) without an amplifier, it only keeps the two sharing evenly |
+| 19 A in one contact | 1.9 V of the amplifiers' 3.0 |
+| U20 | now STM32C031**C**6T6, 48 pins, same chip and same 7 x 7 mm body. The 32-pin one had no measuring input left. This one had three, that's why three amplifiers. **None is left now.** Pins from KiCad's symbol, not from ST's sheet |
+| Supply | **its own 3.0 V** (D101 behind 2x 8.2k), never +2V85. U20 switches it on (Q2, Q3) for the plug test and while the ports are on. **Off while nerv precharges:** through nerv's 2.35k it would leave the bus about 8 V lower, and the ports would then switch on into that gap |
+| To U20 | 47k, 330 pF (16 us), a diode into the clamped 2.85 V |
+
+- **An amplifier that shorts:** puts the bus on its own supply and all three can die. At most 6 mA get through the three 47k, D1 takes 15: U20 and U21 live, braking doesn't notice. The plug test fails, no start.
+- **PART OPEN, and it matters: F11, F12, F21, F22, a small fuse in front of each plus input.** Without them a shorted amplifier lies across the bus with nothing to limit it. TI allows at most 10 ohm there, so a resistor can't do it. Needed: 1206, about 125 mA, at most 10 ohm cold, breaks 100 V DC. Sheet on the download list (Littelfuse 466).
+- One fuse open: that contact reads wrong, no start.
+- **Firmware:** supply on at least 5 ms before the pulse. During the pulse read the three and the bus in turn, each at most every 30 us (about 6 times in 0.2 ms): more often and the converter itself pulls the reading down through 47k. Whether that catches the pulse cleanly: bench.
 
 **audit's reading (2026-12-22): no single contact and no single part on this board ends braking. One thing still could: a single 2x2 plug at nerv.** If its latch breaks or it isn't pushed in fully, all four contacts can go together, also after a good test. Help: a latch that is visibly closed, the cable fixed close to the plug, a pull test at assembly. Two separate plugs would solve it. **Decided (coordinator, 2026-12-22): both XT30 at nerv from the first build on, in the overhead support too. nerv doesn't start if either is missing or open.** Each cable has its own clip, so one loose clip can't free both plugs. The shaking test in the support checks the clips.
 
@@ -329,16 +344,21 @@ On paper only, goes into the circuit after multisim's run. **Two plus and two gr
 - **A brake cable pulled at one end has live pins at the other:** from this board's capacitors, or from nerv's precharge (2.35k) whenever the pack is plugged in. So only with the pack unplugged and the bus below 5 V. Turning the sockets round would be worse: the brake cable would then fit limb ports and motors.
 
 **What the test has to do as well (audit):**
-- compare the sum of a pair with what the bus's rise calls for, and plus with ground, so equal faults on both contacts show
+- compare plus 1 + plus 2 with what the bus's rise calls for, so equal faults on both contacts of a pair show. *Plus against ground can't be compared any more with three amplifiers. A drifting amplifier moves the shares instead. For audit to judge*
 - each amplifier: zero before the pulse, a signal during it, zero again after it. That also takes out its offset
-- with a multiplexer in front of U20: one channel with a known, different voltage in the same round, or a stuck one looks perfect
 - four wires of the same length and size
 
-**Limit between good and bad:** with two wires 10 % apart, resistors and amplifiers at 1 % each and 4 steps of the converter, a good contact carries at least 46 % of its pair's current at the lowest 9 mV. **Limit 35 %: it finds a contact that has got about 7 mohm worse** (8 mohm per path assumed). Accuracy of the amplifier not read yet.
+**Limit between good and bad: 35 % of the pair's current.** All errors at their limit, wires 10 % apart, 9 A in all (`contacts.ts`):
+
+| | plus 1, plus 2 | ground 2 (calculated from the others) |
+|---|---|---|
+| Good contact shows at least | 45.9 % | 42.6 % |
+| Open contact shows at most | 0.4 % | 7.8 % |
+| Surely found from | 8 mohm more | 11.5 mohm more |
+
+Assumed: 8 mohm per path, 4 steps of the converter. Ground 1 lies in between.
 
 **One ground contact open:** 19 A through the other one put 0.15 V between the two boards' grounds. D2 and D3 are silicon and carry next to nothing at that voltage, also hot (estimate, the sheet has no value that low), R16 lets 1.5 mA through.
-
-**Plus-side amplifiers:** candidates TI INA281 and INA293, inputs up to 110 V, 120 V absolute (audit, limits only). Each gets its supply through its own resistor and a large resistor in front of U20's input, so a broken one can't put the bus onto the 2.85 V, U20 or nerv. To be gone through one short at a time.
 
 ### Single failures that can drop the robot, or end all braking
 
@@ -360,12 +380,13 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 **Never plug J1 in while nerv is live.** nerv's J17 is live as soon as the pack is connected, even with every port off. So: pack unplugged **and** brake bus measured below 5 V. With the bus arriving at once, the deciders say "on" for about 1.5 ms with only 3.3 to 4.7 V on the gates (audit). The empty capacitors would also short nerv's bus. With nerv's precharge neither happens.
 
-## Paused on 2026-12-22 (coordinator): open questions and what brake recommends
+## Open questions and what brake recommends (work goes on since 2026-12-23)
 
 | Open | Recommendation | Who |
 |---|---|---|
-| audit's reading of the changes drawn at `f57512ae` | wait for it, change nothing before | audit |
-| Brake plug in two halves: amplifier for 93.6 V, four measuring inputs | an amplifier made for more than 100 V on its inputs. A bigger package of the same U20 family rather than a switch in front of one input: fewer parts, and all four are read in the same pulse. No sheet read for either | brake, after the pause |
+| audit's reading of the changes drawn at `f57512ae` and of the double plug drawn after it | needed before multisim runs again | audit |
+| Double plug: the four small fuses | decide with the maker's sheet. No layout without it | brake, audit |
+| Double plug: nerv's side | two XT30, four wires of the same length and size, place once the chest is fixed | nerv |
 | Is the start block at 0.165 ohm per capacitor part of the protection? | yes: no start with the motors on before that firmware exists and is tested | audit |
 | Coil 2222SQ-221 or -271 | decide with the maker's sheet: at least 0.2 uH with all tolerances, and the height | brake |
 | Load box: open ratings, two fuses, 10 A diode | only once Cam agrees to the build | brake, audit |
@@ -382,15 +403,15 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 
 **The lower capacitor resistance does it, not the 0.15 ohm or the coil:** without it the changed board gives the same 56.53 V. So the start block at 0.165 ohm per capacitor (58 %) is part of the protection, and it only exists once the firmware does. 250 sets don't prove the worst case, so our own higher figures stay (56.1 and 56.5 V). Not run yet: nothing brakes at all, a short at the pads, false trips.
 
-**Drawn in `brake.loon` on 2026-12-22, audit hasn't read it yet: every row except the brake plug.** Only these connections differ from before: A_OCL and B_OCL with two resistors more each, U20 pin 3 behind R26.
+**Drawn in `brake.loon` on 2026-12-22, audit hasn't read it yet: every row except the brake plug, which followed on 2026-12-23.** Up to then only these connections differed from before: A_OCL and B_OCL with two resistors more each, U20's `LIVE` input behind R26.
 
-| Change (drawn, except the brake plug) | Why |
+| Change | Why |
 |---|---|
 | **R324, R524: two 150k in series (R324 + R348, R524 + R548). R325, R525: two 200k in parallel (R325, R349, R525, R549)** | found by audit: with 300k shorted or 100k open the shutdown pin of Y's comparator gets 12 V once the short-circuit latch trips, it takes 5.5. U20 gets the same 12 V through 1M. Hidden until a hard short, so it takes two faults. With the change one failed resistor gives 4.96 V at most, 3.0 V in normal use. **U20 must read A_OCM and B_OCM as plain inputs without pull resistors,** never with its converter (4 V at most then) |
-| **47k between `LIVE` and U20's pin 3 (R26)** | audit: that pin failing low blinds the cut-off at once. With 47k it can't. Failing high it only lifts `LIVE` to 0.5 V, the cut-off trips from 1.58 V on: one single failure less that drops the robot |
+| **47k between `LIVE` and U20's pin (R26)** | audit: that pin failing low blinds the cut-off at once. With 47k it can't. Failing high it only lifts `LIVE` to 0.5 V, the cut-off trips from 1.58 V on: one single failure less that drops the robot |
 | R91 to R94: 0.15 instead of 0.22 ohm | margin to 57 V |
 | Air coil instead of the powder core: L3, L5 = Coilcraft 2222SQ-221. **Sheet missing** | conditions below |
-| **NOT DRAWN: two plus and two ground contacts, each with its own 2 mohm and amplifier.** Needs an amplifier for 93.6 V, four measuring inputs that U20 doesn't have, and nerv's place for the two plugs (waits for the chest). **Until then this board isn't complete and nobody signs it** | one open contact ends all braking |
+| **Two plus and two ground contacts, each with its own 2 mohm, three amplifiers (2026-12-23).** See "The brake plug". Every other connection of the board stays the same, checked net by net, only U20 has the bigger package. **nerv's side is missing, so nobody signs this yet** | one open contact ends all braking |
 | Comment at D39, D59 | the latch holds from about 9 to 9.5 V of supply up, not 6 (audit) |
 
 **Air coil, audit's conditions:** at least 0.2 uH as built, one measured on the finished board. No copper under it on any layer, distance to the metal plate. The 3 nH of the shunt include what the coil couples into the sense wires: 1 nH adds about 15 mV, and with the wrong direction it delays the trip. About 330 A at 0.2 uH, the switch's 400 A are reached near 0.17 uH. **Distances count from the coil's centre,** and the fields of both coils add up at each shunt. **Metal above and below takes little** (`plate.ts`): with rose's 10 mm aluminium neck plate 2.5 mm above the board's 8 mm and the battery's case 3 mm below it about 1 %, with a plate 1 mm above the coil about 2 %, with copper right under the coil up to 5 %. So no copper under it, and 1 mm of air above is enough. With 5 % part tolerance (assumed) and 3 % for metal, 220 nH leave about 203. To be measured with everything mounted. A 270 nH type of the same series would leave more room (about 280 A calculated), if its height fits. Peaks with 0.2 to 0.25 uH are no higher (56.5 V with one capacitor open, 56.7 V new).
@@ -400,7 +421,7 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 - Sheet 1 mm below the board: **2.2 % less to 1.5 % more inductance.** 3 mm: 1.6 % less to 1.2 % more. 10 mm: about 1 % either way. The 3 % kept for metal still cover it, so the 203 nH stay.
 - Stray field at the shunt, 15 mm away: at most 1.5 times as strong as without metal, about 3 mV per coil. It trips at 79.
 - Stray field at 50 mm: at most about 5 times, roughly 0.05 mT at 25 A, as much as the earth's. The 50 mm to every encoder stay, and more is better.
-- **kore's power module in an aluminium tray over the rear edge (rose, 2026-12-22, x -42 to -25, y -33 to 28):** 4.5 mm above the board's 8 mm height. Minus a 0.5 mm insulating sheet and 2.0 mm of tolerance (rose's worst case), 2.0 mm are left. **Enough:** the coils need 1 mm of air and lose about 1 % even at 2.5 mm. The 8 mm already are 1.6 mm of board plus 6.4 of parts, so nothing more is hidden in there. Conditions, all with rose: aluminium only, no steel within 10 mm of a coil, sheet fixed to the underside and good for 94 V and the heat, tray hangs from frame metal and can't sag. It's joined to the frame only, nerv watches the frame. **Heat (kore):** its underside gets to 65 to 70 C in 55 C air, and in a fault its fuses only open at 89 to 95 C. **So the sheet and every part under it have to take 105 C for a while.** U20 (STM32C031K6**T6**, 85 C) and the LM4050A**I** references (85 C) must not sit there, or get their 105 or 125 C versions. Connectors only with a sheet that says 105 C. *(Ratings by the type codes, from memory, to be read before the layout.)* **The module** (Traco THR 10-4811WI, 50.8 x 25.4 x 11 mm, flat in the tray, lower face at z 248 to 250, kore): has ferrite inside, place unknown, so all of it counts as magnetic. It covers 7.7 mm of the board (x -42 to -34.3), confirmed by kore. Its face is 8 to 10 mm above the coils' tops, 6 with all tolerances. **Fine: the 10 mm rule is for steel beside a coil. Above it even an endless magnetic plate at that distance changes the coils by well under 1 %.** Their field at the module: 2 to 3 mT at 25 A in both, 20 to 36 mT for about 1 us in a hard short, without counting the tray as a shield. Ferrite saturates at a few hundred. Estimated, not measured. It also counts as a source: shunts and sense wires at least 15 mm from it.
+- **kore's power module in an aluminium tray over the rear edge (rose, 2026-12-22, x -42 to -25, y -33 to 28):** 4.5 mm above the board's 8 mm height. Minus a 0.5 mm insulating sheet and 2.0 mm of tolerance (rose's worst case), 2.0 mm are left. **Enough:** the coils need 1 mm of air and lose about 1 % even at 2.5 mm. The 8 mm already are 1.6 mm of board plus 6.4 of parts, so nothing more is hidden in there. Conditions, all with rose: aluminium only, no steel within 10 mm of a coil, sheet fixed to the underside and good for 94 V and the heat, tray hangs from frame metal and can't sag. It's joined to the frame only, nerv watches the frame. **Heat (kore):** its underside gets to 65 to 70 C in 55 C air, and in a fault its fuses only open at 89 to 95 C. **So the sheet and every part under it have to take 105 C for a while.** U20 (STM32C031C6**T6**, 85 C) and the LM4050A**I** references (85 C) must not sit there, or get their 105 or 125 C versions. Connectors only with a sheet that says 105 C. *(Ratings by the type codes, from memory, to be read before the layout.)* **The module** (Traco THR 10-4811WI, 50.8 x 25.4 x 11 mm, flat in the tray, lower face at z 248 to 250, kore): has ferrite inside, place unknown, so all of it counts as magnetic. It covers 7.7 mm of the board (x -42 to -34.3), confirmed by kore. Its face is 8 to 10 mm above the coils' tops, 6 with all tolerances. **Fine: the 10 mm rule is for steel beside a coil. Above it even an endless magnetic plate at that distance changes the coils by well under 1 %.** Their field at the module: 2 to 3 mT at 25 A in both, 20 to 36 mT for about 1 us in a hard short, without counting the tray as a shield. Ferrite saturates at a few hundred. Estimated, not measured. It also counts as a source: shunts and sense wires at least 15 mm from it.
 - Assumed: endless flat plates, nothing closer than 1 mm to the board. A steel screw, clip or edge right beside a coil isn't covered: keep those 10 mm away (a guess).
 
 **Self-test, step 6, after it (audit):** U20 pulls `CUT_T` low for about 1 us, makes it an input without pull resistors and reads it within a few microseconds. High means D4 is shorted: no arming. Read time to be confirmed on the bench, hot too.
@@ -674,7 +695,7 @@ nerv keeps the full list (`electronics/nerv/STATUS.md`).
 
 - **This board gets a new place:** Cam's direction is a torso 55 mm longer with the shoulders much closer, and the shoulder motors above the battery (rose, 2026-12-22, only a check in boxes so far). Every place and distance in this file is from the old chest.
 - **Upright is out for now:** about 50 mm of height are free behind the shoulder motors, the board needs 68. Flat between battery and shoulder motors works on paper, but 5 to 8 mm of height are missing for hart's air gap and fire shield (rose). So 8 mm stay the limit. In another place it may stand upright if each capacitor keeps its at most 40 mm of wire and is clamped to something solid, the board is held on at least two opposite edges, and no plug can fall out downwards. Coils at least 50 mm from every encoder, the neck's turn motor too. Steel above and below the coils is fine, see the air coil above.
-- **68 x 80 mm may get tight** with the second XT30, four measuring resistors with amplifiers and two air coils. Not checked by a layout. About 10 mm spare (a guess) could only go front to back, which rose hasn't checked: across, 85 mm are free.
+- **68 x 80 mm may get tight** with the second XT30, four measuring resistors, three amplifiers with fuses and two air coils. Not checked by a layout. About 10 mm spare (a guess) could only go front to back, which rose hasn't checked: across, 85 mm are free.
 - Resistors stay on the left rail, the shoulder motor now about 50 mm above them. Resistor wires about 150 to 250 mm, cables to nerv about 120 to 200 mm (rose, a guess).
 - From the old chest: All four capacitors fit from 8 mm more chest width on, not from 5.
 - **Not before Cam has chosen the chest size and rose has given new places.** The board then moves back about 15 mm (x -54.5 to 25.5 for now). Where tall parts can go is open again.
@@ -682,6 +703,7 @@ nerv keeps the full list (`electronics/nerv/STATUS.md`).
 - Both wires of each resistor: away from ground copper, insulated twice, fixed at both ends.
 - Minus of U35, U36, U55, U56: straight from the shunt, not from the plane.
 - NTC insulated against the film.
+- RS1, RS2, RS7, RS8: sense tracks straight from each resistor's own small pads. All current of a contact only through its resistor, no copper past it.
 
 ## Open
 
@@ -701,23 +723,24 @@ nerv keeps the full list (`electronics/nerv/STATUS.md`).
 
 | Check | Result |
 |---|---|
-| Polarity | 0 backwards, 19 diodes undecided |
-| Supply parts | 0 wrong, 5 of 21 chips partly checked, 16 without a rule |
-| Voltage (`brake.volts.json`) | **0 over** (U42 and U62 were, fixed 2026-12-22). **27 parts not checked by the program** (55 before 2026-12-22, see below). **D311 and D511 are among them:** these Zeners hold the gate of X at 10 V and conduct on purpose. The 12 V type was marked red for that, the 10 V type isn't in the list, so this is no pass. audit checked both by hand on 2026-12-22 and agrees, for the BZT52C10 with 2.2k only |
-| Bridges (`brake.bridges.json`) | 38 of 38 answered by the designer. U37 and U57 aren't listed since both their pins sit behind 10k: see the table of failures. audit agreed by name on 2026-12-22 (`25963a7e`) to U37, U57, R346, R347, R546 and R547. **That is void if R21, D5, D1, R1, R2 or one of these 10k change, or if anything else feeds the 2.85 V.** U20, the diodes, J7 and the capacitors: see the table of failures |
+| Polarity | 0 backwards, 23 diodes undecided |
+| Supply parts | 0 wrong, 5 of 24 chips partly checked, 19 without a rule |
+| Voltage (`brake.volts.json`) | **0 over** (U42 and U62 were, fixed 2026-12-22). **33 parts not checked by the program** (see below). **D311 and D511 are among them:** these Zeners hold the gate of X at 10 V and conduct on purpose. The 12 V type was marked red for that, the 10 V type isn't in the list, so this is no pass. audit checked both by hand on 2026-12-22 and agrees, for the BZT52C10 with 2.2k only |
+| Bridges (`brake.bridges.json`) | 45 of 45 answered by the designer. **The answers for U22 and U23 only hold with the right fuses (part open).** U37 and U57 aren't listed since both their pins sit behind 10k: see the table of failures. audit agreed by name on 2026-12-22 (`25963a7e`) to U37, U57, R346, R347, R546 and R547. **That is void if R21, D5, D1, R1, R2 or one of these 10k change, or if anything else feeds the 2.85 V.** *New since then: D111 to D113 can feed it, at most 6 mA and only with a dead amplifier. For audit.* U20, the diodes, J7 and the capacitors: see the table of failures |
 
-**The 27 that are left:**
+**The 33 that are left:**
 
 | Parts | Why | Needs |
 |---|---|---|
 | Q31, Q41, Q51, Q61 (NX3008NBKW) | sheet missing | Nexperia's sheet |
-| J1 (XT30PW-F), J7 (JST PH) | sheet missing. Amass gives 500 V for the plug half XT30PW-M | both sheets |
+| J1, J12 (XT30PW-F), J7 (JST PH) | sheet missing. Amass gives 500 V for the plug half XT30PW-M | both sheets |
 | J3, J5, J8 to J11 | solder pads, no maker's rating. The capacitors on J8 to J11 take 100 V (Rubycon ZLH) | wire chosen, distances in the layout |
 | U31, U41, U51, U61, D1 | references: the sheet limits their current, not a voltage. 0.14 mA (R39 and its likes shorted: 10.6) and at most 11 mA (U1 shorted). 15 mA lasting, 20 absolute | **passed by audit** |
 | U32, U35, U42, U52, U55, U62 (TLV1805) | supply and shutdown pins pass. Inputs may be 0.3 V above the supply, or more below 10 mA. Before the 12 V is up at most 0.5 mA flow in | **passed by audit.** Shutdown pins: see below |
+| D101, U22, U23, U24, Q3 (contact amplifiers, new) | D101: a reference, like D1, 3 mA, at most 11. U22 to U24: supply and inputs pass, the output has no rating in the list. Q3: base and emitter always within 1 V | audit |
 | D39, D59, D311, D511 | Zeners that conduct on purpose. The check can't say that | all four **passed by audit** by hand |
 
 ```
 VCAD_KICAD_SYMBOLS=<KiCad symbols + lib> VCAD_KICAD_FOOTPRINTS=<KiCad footprints + lib> vcad export brake.loon brake.vcad --no-cache
-node calc.ts; node chatter.ts 60 11; node cutoff.ts 24 11; node peaks.ts 7 500; node margin.ts 2 7 220; node plate.ts
+node calc.ts; node chatter.ts 60 11; node cutoff.ts 24 11; node peaks.ts 7 500; node margin.ts 2 7 220; node plate.ts; node contacts.ts
 ```

@@ -115,6 +115,7 @@ export const RATINGS: Rating[] = [
   chip(/TMP102/, "TI SBOS397I, June 2024", [/^V\+$/, 3.6, 4]),
   // Its IN+, IN- and OUT may be 0.3 V above V+, or more at 10 mA at most. That needs a person, so they stay "not checked".
   chip(/TLV1805/, "TI SNOSD50A, January 2020", [/^V\+$/, 40, 42], [/^SHDN$/, undefined, 5.5]),
+  chip(/INA290/, "TI SBOS961C", [/^V\+$/, 20, 22], [/^[+-]$/, 120, 122]),
   chip(/INA180/, "TI SBOS741H, July 2022", [/^V\+$/, 5.5, 6], [/^[+-]$/, 26, 26]),
   chip(/MSPM0L1306/, "TI SLASEX0D, January 2024", [/^VDD$/, undefined, 4.1]),
   chip(/STM32G0B1/, "ST DS13560 Rev 6, February 2026", [/^(VDD|VDDIO2|VBAT)$/, undefined, 4]),

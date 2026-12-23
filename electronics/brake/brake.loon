@@ -34,8 +34,19 @@
 
 ;; ==== power in, capacitors ====
 ;; Same socket and pads as nerv's J17: 1 = -, 2 = +. Female on both boards, so nothing live is exposed on a pulled cable's board side.
-[part "J1" "Connector_Generic:Conn_01x02" "XT30PW-F brake bus (motors return up to 19 A for 0.2 s)" "Connector_AMASS:AMASS_XT30PW-F_1x02_P2.50mm_Horizontal"
-  #["1" "GND" "2" "BRK_BUS"]]
+;; Two plugs side by side, J1 and J12, each with one plus and one ground: no single contact may end all braking (coordinator, 2026-12-22).
+;; Each contact has its own 2 mohm. With both good they share the current, an open one shows as zero and its partner as double.
+[part "J1" "Connector_Generic:Conn_01x02" "XT30PW-F brake bus, plug 1 (alone up to 21 A for 0.2 s)" "Connector_AMASS:AMASS_XT30PW-F_1x02_P2.50mm_Horizontal"
+  #["1" "MINUS1" "2" "PLUS1"]]
+[part "J12" "Connector_Generic:Conn_01x02" "XT30PW-F brake bus, plug 2 (alone up to 21 A for 0.2 s)" "Connector_AMASS:AMASS_XT30PW-F_1x02_P2.50mm_Horizontal"
+  #["1" "MINUS2" "2" "PLUS2"]]
+[let contact [fn [ref a sa sb b] [part ref "Device:R_Shunt" "2m 4-term (WSK25122L000FEA)" SHUNT #["1" a "2" sa "3" sb "4" b]]]]
+[contact "RS1" "PLUS1" "P1_SC" "P1_SB" "BRK_BUS"]
+[contact "RS2" "PLUS2" "P2_SC" "P2_SB" "BRK_BUS"]
+[contact "RS7" "MINUS1" "M1_SC" "M1_SG" "GND"]
+;; no amplifier here: what goes in through the two plus contacts comes out through the two grounds, so this one is plus 1 + plus 2 - ground 1.
+;; Its resistor stays, so that the two grounds share evenly.
+[contact "RS8" "MINUS2" "MINUS2" "GND" "GND"]
 ;; Four capacitors 16 x 31.5 mm. Two lie end to end in rose's place on the left rail, the place of the other two is open. EACH has its own pair of wires: one open joint then loses
 ;; only its own capacitance, and the self-test sees it (the bus sags further).
 ;; Limit for the layout and the wires: 60 nH per capacitor from here to its body (chatter.ts).
@@ -218,12 +229,15 @@
 [r "R4" "100k 1%" "M_FB" "GND"]
 [cfp "C12" "10u 25V X7R" C0805 "+2V85" "GND"]
 [part "D1" "Reference_Voltage:LM4040DBZ-3" "LM4040CIM3-3.0/NOPB (clamp, 15 mA)" "Package_TO_SOT_SMD:SOT-23" #["1" "+2V85" "2" "GND"]]
-[part "U20" "MCU_ST_STM32C0:STM32C031K6Tx" "STM32C031K6T6" "Package_QFP:LQFP-32_7x7mm_P0.8mm"
-  #["4" "+2V85" "5" "GND" "6" "NRST"
-    "7" "S1M" "8" "S2M" "9" "SGM" "10" "A_SHM" "11" "B_SHM" "12" "BUSM" "13" "A_DM" "14" "B_DM" "15" "A_PM" "16" "B_PM" "17" "A_NTM" "18" "B_NTM"
-    "19" "A_OCM" "20" "AMP_ON" "21" "B_OCM" "22" "A_FM" "23" "B_FM" "3" "LIVEM" "26" "CUT_T" "24" "SWDIO" "25" "SWCLK"
-    "27" "AX_T" "28" "AY_T" "29" "BX_T" "30" "BY_T"
-    "31" "TEST_M" "32" "STAT_M" "1" "OK_M"]]
+;; The 48-pin version of the same chip and body: the 32-pin one had no input left for the three contact amplifiers. Now all inputs that can measure are used, except the two of the programming plug.
+[part "U20" "MCU_ST_STM32C0:STM32C031C6Tx" "STM32C031C6T6" "Package_QFP:LQFP-48_7x7mm_P0.5mm"
+  #["6" "+2V85" "5" "+2V85" "7" "GND" "10" "NRST"
+    "11" "S1M" "12" "S2M" "13" "SGM" "14" "A_SHM" "15" "B_SHM" "16" "BUSM" "17" "A_DM" "18" "B_DM" "19" "A_PM" "20" "B_PM" "21" "A_NTM" "28" "B_NTM"
+    "29" "A_OCM" "30" "AMP_ON" "32" "B_OCM" "33" "A_FM" "34" "B_FM" "3" "LIVEM" "37" "CUT_T" "35" "SWDIO" "36" "SWCLK"
+    "42" "AX_T" "43" "AY_T" "44" "BX_T" "45" "BY_T"
+    "46" "TEST_M" "47" "STAT_M" "48" "OK_M"
+    "22" "P1_M" "23" "P2_M" "24" "M1_M" "25" "PLUG_ON"]]
+[c "C104" "100n 50V (reference pin)" "+2V85" "GND"]
 [c "C13" "100n 50V" "+2V85" "GND"]
 [c "C14" "100n 50V" "NRST" "GND"]
 [rfp "R5" "499k 1% (1 of 2)" R0805 "BRK_BUS" "BUSM1"]
@@ -233,14 +247,48 @@
 [r "R11" "10" "AMP_ON" "VAMP"]
 [c "C17" "100n 50V" "VAMP" "GND"]
 
+;; ==== are the brake plugs' contacts closed? (reports only) ====
+;; Three amplifiers x 50 on a supply of their OWN, never on +2V85: a broken amplifier can bring the full bus onto its supply, and U20 and U21 have to survive that.
+;; U20 switches it on for the plug test and while the ports are on. Off during nerv's precharge: 3 mA more through its 2.35k would leave the bus 7 V lower.
+[r "R101" "10k (contact amplifiers on)" "PLUG_ON" "PA_B"]
+[r "R102" "100k (off without U20)" "PA_B" "GND"]
+[part "Q2" "Transistor_BJT:MMBTA42" "MMBTA42 300V NPN" "Package_TO_SOT_SMD:SOT-23" #["1" "PA_B" "2" "GND" "3" "PA_C"]]
+;; two in series: with a single one shorted, Q2 and the base of Q3 would lie across the bus
+[rfp "R103" "47k 1% (1 of 2)" R1206 "PA_C" "PA_CM"]
+[rfp "R109" "47k 1% (2 of 2)" R1206 "PA_CM" "PA_BP"]
+[rfp "R104" "47k" R0805 "PA_BP" "BRK_BUS"]
+[part "Q3" "Transistor_BJT:MMBTA92" "MMBTA92 300V PNP" "Package_TO_SOT_SMD:SOT-23" #["1" "PA_BP" "2" "BRK_BUS" "3" "PA_1"]]
+[rfp "R105" "8.2k 0.5W (amplifier supply, 1 of 2)" R1206 "PA_1" "PA_2"]
+[rfp "R106" "8.2k 0.5W (amplifier supply, 2 of 2)" R1206 "PA_2" "PA_3V"]
+[part "D101" "Reference_Voltage:LM4040DBZ-3" "LM4040CIM3-3.0/NOPB (3.0 V for the amplifiers)" "Package_TO_SOT_SMD:SOT-23" #["1" "PA_3V" "2" "GND"]]
+;; Plus side. The inputs sit straight on the bus, and TI allows 10 ohm at most in front of them. So a small fuse each: an amplifier that shorts then can't pull
+;; the bus down. PART OPEN: at most 10 ohm cold, breaks 100 V DC.
+[map [fn [[n sc sb out]]
+  #[[part [str "F" n 1] "Device:Fuse" "125mA 125V 1206 (amplifier shorted; PART OPEN)" "Fuse:Fuse_1206_3216Metric" #["1" sc "2" [str "P" n "_AC"]]]
+    [part [str "F" n 2] "Device:Fuse" "125mA 125V 1206 (amplifier shorted; PART OPEN)" "Fuse:Fuse_1206_3216Metric" #["1" sb "2" [str "P" n "_AB"]]]
+    [part [str "U2" [+ n 1]] "Amplifier_Current:INA290A2xDCK" "INA290A2IDCKR (plus contact)" "Package_TO_SOT_SMD:SOT-353_SC-70-5" #["4" [str "P" n "_AC"] "5" [str "P" n "_AB"] "3" "PA_3V" "2" "GND" "1" out]]
+    [c [str "C10" n] "100n 50V" "PA_3V" "GND"]]]
+  #[#[1 "P1_SC" "P1_SB" "P1_O"] #[2 "P2_SC" "P2_SB" "P2_O"]]]
+;; Ground side: the current leaves this board, so the plus input is on GND.
+[r "R107" "10 (edges)" "M1_SG" "M1_AG"]
+[r "R108" "10 (edges)" "M1_SC" "M1_AC"]
+[part "U24" "Amplifier_Current:INA180A2" "INA180A2IDBVR (ground contact)" "Package_TO_SOT_SMD:SOT-23-5" #["3" "M1_AG" "4" "M1_AC" "5" "PA_3V" "2" "GND" "1" "M1_O"]]
+[c "C103" "100n 50V" "PA_3V" "GND"]
+;; 19 A = 1.9 V. If a broken amplifier puts the bus on its output: 47k and a diode into the clamped 2.85 V, at most 2 mA each, D1 takes 15.
+[map [fn [[n o m]]
+  #[[rfp [str "R11" n] "47k 1% (amplifier shorted to the bus)" R1206 o m]
+    [c [str "C11" n] "330p 50V (16 us)" m "GND"]
+    [part [str "D11" n] "Diode:1N4148WS" "1N4148WS (amplifier shorted to the bus)" "Diode_SMD:D_SOD-323" #["2" m "1" "+2V85"]]]]
+  #[#[1 "P1_O" "P1_M"] #[2 "P2_O" "P2_M"] #[3 "M1_O" "M1_M"]]]
+
 ;; ==== signals to nerv, pin for pin its J18 ====
 [part "J2" "Connector_Generic_MountingPin:Conn_01x11_MountingPin" "SM11B-GHS-TB signals to nerv" "Connector_JST:JST_GH_SM11B-GHS-TB_1x11-1MP_P1.25mm_Horizontal"
   #["1" "BRK_S1" "2" "BRK_S2" "5" "BRK_CUT" "6" "SGND" "7" "BRK_OK" "8" "BRK_STAT" "9" "BRK_TEST" "10" "SGND" "11" "SGND" "MP" "SGND"]]
-;; Pin 5 (BRK_S6 on nerv today) becomes BRK_CUT. Pins 3 and 4 (BRK_S3, S4) stay open: braking doesn't use the port voltages, and two ports are enough to notice an open J1.
-;; Ground of J2 isn't tied straight to GND. If the ground contact of J1 opens, the board's own 2.7 mA flows through R16: SGND sits 0.27 V
+;; Pin 5 (BRK_S6 on nerv today) becomes BRK_CUT. Pins 3 and 4 (BRK_S3, S4) stay open: braking doesn't use the port voltages, and two ports are enough to notice J1 and J12 both open.
+;; Ground of J2 isn't tied straight to GND. If the ground contacts of J1 and J12 are both open, the board's own 2.7 mA flows through R16: SGND sits 0.27 V
 ;; below GND and U20 reports it before arming. If it opens while running, D2 and D3 carry the motors' current, once. Silicon on purpose:
 ;; a Schottky would already conduct at 0.27 V.
-[rfp "R16" "100 1% (finds an open ground on J1)" R0805 "GND" "SGND"]
+[rfp "R16" "100 1% (finds both grounds of J1 and J12 open)" R0805 "GND" "SGND"]
 [part "D2" "Device:D" "S5BC 100V 5A (ground open, 1 of 2 in parallel)" "Diode_SMD:D_SMC" #["1" "SGND" "2" "GND"]]
 [part "D3" "Device:D" "S5BC 100V 5A (ground open, 2 of 2 in parallel)" "Diode_SMD:D_SMC" #["1" "SGND" "2" "GND"]]
 [r "R17" "100k 0.1%" "+2V85" "SGM"]

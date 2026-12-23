@@ -1,5 +1,5 @@
 {
- "by": "kore worker; leaks of D30, D40, D50, D60 and faults of A_OCL, B_OCL, A_OCM, B_OCM: brake",
+ "by": "kore worker; leaks of D30, D40, D50, D60 and faults of A_OCL, B_OCL, A_OCM, B_OCM: brake; contacts of the brake plugs: brake",
  "nets": {
   "BRK_BUS": {
    "high": 56.1,
@@ -1040,6 +1040,246 @@
    "high": 2.93,
    "fault": 3.05,
    "why": "LIVE through 47k"
+  },
+  "PLUS1": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "plus contacts of the brake plugs and their 2 mohm: within 0.05 V of the brake bus"
+  },
+  "PLUS2": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "plus contacts of the brake plugs and their 2 mohm: within 0.05 V of the brake bus"
+  },
+  "P1_SC": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "plus contacts of the brake plugs and their 2 mohm: within 0.05 V of the brake bus"
+  },
+  "P1_SB": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "plus contacts of the brake plugs and their 2 mohm: within 0.05 V of the brake bus"
+  },
+  "P2_SC": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "plus contacts of the brake plugs and their 2 mohm: within 0.05 V of the brake bus"
+  },
+  "P2_SB": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "plus contacts of the brake plugs and their 2 mohm: within 0.05 V of the brake bus"
+  },
+  "P1_AC": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "plus contacts of the brake plugs and their 2 mohm: within 0.05 V of the brake bus"
+  },
+  "P1_AB": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "plus contacts of the brake plugs and their 2 mohm: within 0.05 V of the brake bus"
+  },
+  "P2_AC": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "plus contacts of the brake plugs and their 2 mohm: within 0.05 V of the brake bus"
+  },
+  "P2_AB": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "plus contacts of the brake plugs and their 2 mohm: within 0.05 V of the brake bus"
+  },
+  "PA_BP": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "switch of the contact amplifiers' supply, up to the bus"
+  },
+  "PA_C": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "switch of the contact amplifiers' supply, up to the bus"
+  },
+  "PA_1": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "switch of the contact amplifiers' supply, up to the bus"
+  },
+  "PA_2": {
+   "high": 29.6,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "between the two 8.2k: half the bus; the lower one open: the bus"
+  },
+  "MINUS1": {
+   "high": 0.05,
+   "fault": 0.1,
+   "why": "ground contacts: 21 A through 2 mohm"
+  },
+  "MINUS2": {
+   "high": 0.05,
+   "fault": 0.1,
+   "why": "ground contacts: 21 A through 2 mohm"
+  },
+  "M1_SC": {
+   "high": 0.05,
+   "fault": 0.1,
+   "why": "ground contacts: 21 A through 2 mohm"
+  },
+  "M1_SG": {
+   "high": 0.05,
+   "fault": 0.1,
+   "why": "ground contacts: 21 A through 2 mohm"
+  },
+  "M1_AC": {
+   "high": 0.05,
+   "fault": 0.1,
+   "why": "ground contacts: 21 A through 2 mohm"
+  },
+  "M1_AG": {
+   "high": 0.05,
+   "fault": 0.1,
+   "why": "ground contacts: 21 A through 2 mohm"
+  },
+  "PA_B": {
+   "high": 0.8,
+   "fault": 0.9,
+   "why": "base of Q2"
+  },
+  "PLUG_ON": {
+   "high": 2.93,
+   "fault": 3.05,
+   "why": "from U20"
+  },
+  "PA_3V": {
+   "high": 3.02,
+   "fault": 3.02,
+   "why": "LM4040-3.0, 6.7 mA with one 8.2k shorted, it takes 15. NOT counted here: an amplifier or D101 itself broken. Then the bus can stand on it, only the amplifiers of this block see it, and the plug test fails"
+  },
+  "P1_O": {
+   "high": 3.02,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "out of an amplifier; fault: the amplifier is shorted and the bus stands on it"
+  },
+  "P2_O": {
+   "high": 3.02,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "out of an amplifier; fault: the amplifier is shorted and the bus stands on it"
+  },
+  "M1_O": {
+   "high": 3.02,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "out of an amplifier; fault: the amplifier is shorted and the bus stands on it"
+  },
+  "P1_M": {
+   "high": 2.1,
+   "fault": 3.8,
+   "why": "amplifier shorted to the bus: 47k and the diode into the clamped 2.85 V"
+  },
+  "P2_M": {
+   "high": 2.1,
+   "fault": 3.8,
+   "why": "amplifier shorted to the bus: 47k and the diode into the clamped 2.85 V"
+  },
+  "M1_M": {
+   "high": 2.1,
+   "fault": 3.8,
+   "why": "amplifier shorted to the bus: 47k and the diode into the clamped 2.85 V"
+  },
+  "PA_CM": {
+   "high": 56.1,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.001,
+    "lasting": 60,
+    "worst": "nerv's port clamps SMBJ58A at full pulse current: 93.6 V"
+   },
+   "why": "between the two 47k at the base of Q3"
   }
  },
  "between": [

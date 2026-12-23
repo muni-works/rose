@@ -264,5 +264,54 @@
   "by": "kore worker (Claude Opus 5.6)",
   "safe": true,
   "why": "R19 still limits: 3.8 V at 56 V on U20's pin, which takes 4 V while it measures (ST DS13867, table 21, note 3). U20 reads twice the bus voltage and reports a fault"
+ },
+ "J1": {
+  "value": "XT30PW-F brake bus, plug 1 (alone up to 21 A for 0.2 s)",
+  "ends": "PLUS1 (Pin_2) | MINUS1 (Pin_1)",
+  "by": "brake (Claude Opus 5.6)",
+  "safe": true,
+  "why": "plus to minus inside the plug shorts the 48 V bus, like at any other plug: nerv's breaker switches off and the robot falls. The second plug doesn't help against that. For the chips here: the 2 mohm lift the ground contact's net for a moment, U24 may die behind its 10 ohm, U20 and U21 stay on GND"
+ },
+ "J12": {
+  "value": "XT30PW-F brake bus, plug 2 (alone up to 21 A for 0.2 s)",
+  "ends": "PLUS2 (Pin_2) | MINUS2 (Pin_1)",
+  "by": "brake (Claude Opus 5.6)",
+  "safe": true,
+  "why": "plus to minus inside the plug shorts the 48 V bus, like at any other plug: nerv's breaker switches off and the robot falls. The second plug doesn't help against that. For the chips here: the 2 mohm lift the ground contact's net for a moment, U24 may die behind its 10 ohm, U20 and U21 stay on GND"
+ },
+ "R104": {
+  "value": "47k",
+  "ends": "BRK_BUS (2) | PA_BP (1)",
+  "by": "brake (Claude Opus 5.6)",
+  "safe": true,
+  "why": "base of Q3 tied to its emitter: the contact amplifiers stay off, the plug test fails, no start"
+ },
+ "Q3": {
+  "value": "MMBTA92 300V PNP",
+  "ends": "BRK_BUS (E), PA_1 (C) | PA_BP (B)",
+  "by": "brake (Claude Opus 5.6)",
+  "safe": true,
+  "why": "emitter to collector or base to collector: the amplifiers stay on or half on, 2x 8.2k still limit to 3 mA. Emitter to base: off. Base side: 2x 47k limit to 0.6 mA. Always on lowers the bus during precharge by about 7 V"
+ },
+ "R105": {
+  "value": "8.2k 0.5W (amplifier supply, 1 of 2)",
+  "ends": "PA_1 (1) | PA_2 (2)",
+  "by": "brake (Claude Opus 5.6)",
+  "safe": true,
+  "why": "the other 8.2k still limits: 6.5 mA at 56 V, 11 mA at 93.6 V, D101 takes 15. 0.35 W in the other one"
+ },
+ "U22": {
+  "value": "INA290A2IDCKR (plus contact)",
+  "ends": "P1_AB (-), P1_AC (+) | P1_O (1), PA_3V (V+)",
+  "by": "brake (Claude Opus 5.6)",
+  "safe": true,
+  "why": "ONLY WITH THE RIGHT FUSE (F11 to F22, part open: at most 10 ohm, breaks 100 V DC). The bus comes onto the amplifiers' own supply until the fuse opens, all three can die. Through 3x 47k and diodes at most 6 mA reach the 2.85 V, D1 takes 15: U20 and U21 live, the brake works. The plug test then fails: no start"
+ },
+ "U23": {
+  "value": "INA290A2IDCKR (plus contact)",
+  "ends": "P2_AB (-), P2_AC (+) | P2_O (1), PA_3V (V+)",
+  "by": "brake (Claude Opus 5.6)",
+  "safe": true,
+  "why": "ONLY WITH THE RIGHT FUSE (F11 to F22, part open: at most 10 ohm, breaks 100 V DC). The bus comes onto the amplifiers' own supply until the fuse opens, all three can die. Through 3x 47k and diodes at most 6 mA reach the 2.85 V, D1 takes 15: U20 and U21 live, the brake works. The plug test then fails: no start"
  }
 }
