@@ -120,8 +120,10 @@
 [cfp "C183" "100n 100V X7R (VS filter)" C0603 "HS_VS" "GND"]
 ;; A dead short pulls VIN to -4..-13 V for up to 4 us (multisim 2026-12-22); these pins allow -1 V. PROPOSED, clamps not simulated.
 [r "R257" "10 (CS- clamp current; shifts the trip by about 2 A)" "HS_SNSN" "HS_CSM"]
-[part "D95" "Device:D" "BAV21WS (CS- not far below GND)" SOD323 #["1" "HS_CSM" "2" "GND"]]
-[part "D96" "Device:D" "BAV21WS (CS+ not far below GND)" SOD323 #["1" "HS_CSP" "2" "GND"]]
+[part "D95" "Device:D" "BAV21WS (CS- not far below GND, 1 of 2 in series)" SOD323 #["1" "HS_CSM" "2" "HS_CSMD"]]
+[part "D1171" "Device:D" "BAV21WS (CS- not far below GND, 2 of 2 in series)" SOD323 #["1" "HS_CSMD" "2" "GND"]]
+[part "D96" "Device:D" "BAV21WS (CS+ not far below GND, 1 of 2 in series)" SOD323 #["1" "HS_CSP" "2" "HS_CSPD"]]
+[part "D1172" "Device:D" "BAV21WS (CS+ not far below GND, 2 of 2 in series)" SOD323 #["1" "HS_CSPD" "2" "GND"]]
 ;; D97 (Schottky at ISCP) is GONE: 33 uA of hot leakage through 12.4k would have moved the backup trip by 400 A. VIN stays above +10 V in every run since the choke (multisim's model),
 ;; so nothing here has to be held above ground any more. D95 and D96 stay as silicon, just in case.
 ;; Every pin that joins a 48 V chip to logic has its own resistor or 100 V diode (audit 2026-12-22): a dead chip can short it to the pack.
@@ -470,13 +472,17 @@
     [cfp [str "C" [+ 1180 n]] "6.8n 100V C0G 1% (CS- filter, 2 of 2 in series)" C0603 [str p "_CSNM"] "GND"]
     [cfp [str "C" [+ 1150 n]] "6.8n 100V C0G 1% (ISCP filter, 1 of 2 in series)" C0603 [str p "_ISN"] [str p "_ISNM"]]
     [cfp [str "C" [+ 1190 n]] "6.8n 100V C0G 1% (ISCP filter, 2 of 2 in series)" C0603 [str p "_ISNM"] "GND"]
-    [part [str "D" [+ 1100 n]] "Device:D" "BAV21WS (CS+ not below GND)" SOD323 #["1" [str p "_CSP"] "2" [str p "_CCP"]]]
+    ;; Two diodes in series at each pin: with one, a shorted diode charged the 1 uF through the chip, 0.5 A for 50 us (TI: 0.1 A).
+    [part [str "D" [+ 1100 n]] "Device:D" "BAV21WS (CS+ not below GND, 1 of 2 in series)" SOD323 #["1" [str p "_CSP"] "2" [str p "_CDP"]]]
+    [part [str "D" [+ 1140 n]] "Device:D" "BAV21WS (CS+ not below GND, 2 of 2 in series)" SOD323 #["1" [str p "_CDP"] "2" [str p "_CCP"]]]
     [cfp [str "C" [+ 1200 n]] "1u 100V X7R (CS+ clamp)" C0805 [str p "_CCP"] "GND"]
     [rhv [str "R" [+ 1180 n]] "1M (CS+ clamp stands at 3.3 V)" "+3V3" [str p "_CCP"]]
-    [part [str "D" [+ 1110 n]] "Device:D" "BAV21WS (CS- not below GND)" SOD323 #["1" [str p "_CSN"] "2" [str p "_CCN"]]]
+    [part [str "D" [+ 1110 n]] "Device:D" "BAV21WS (CS- not below GND, 1 of 2 in series)" SOD323 #["1" [str p "_CSN"] "2" [str p "_CDN"]]]
+    [part [str "D" [+ 1150 n]] "Device:D" "BAV21WS (CS- not below GND, 2 of 2 in series)" SOD323 #["1" [str p "_CDN"] "2" [str p "_CCN"]]]
     [cfp [str "C" [+ 1210 n]] "1u 100V X7R (CS- clamp)" C0805 [str p "_CCN"] "GND"]
     [rhv [str "R" [+ 1190 n]] "1M (CS- clamp stands at 3.3 V)" "+3V3" [str p "_CCN"]]
-    [part [str "D" [+ 1120 n]] "Device:D" "BAV21WS (ISCP tap not below GND)" SOD323 #["1" [str p "_ISN"] "2" [str p "_CCI"]]]
+    [part [str "D" [+ 1120 n]] "Device:D" "BAV21WS (ISCP tap not below GND, 1 of 2 in series)" SOD323 #["1" [str p "_ISN"] "2" [str p "_CDI"]]]
+    [part [str "D" [+ 1160 n]] "Device:D" "BAV21WS (ISCP tap not below GND, 2 of 2 in series)" SOD323 #["1" [str p "_CDI"] "2" [str p "_CCI"]]]
     [cfp [str "C" [+ 1220 n]] "1u 100V X7R (ISCP tap clamp)" C0805 [str p "_CCI"] "GND"]
     [rhv [str "R" [+ 1200 n]] "1M (ISCP tap clamp stands at 3.3 V)" "+3V3" [str p "_CCI"]]
     [r [str "R" [+ 101 k]] riscp [str p "_ISN"] [str p "_ISCP"]]
