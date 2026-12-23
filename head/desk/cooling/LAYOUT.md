@@ -1595,3 +1595,5 @@ Cam: "i don't think we need a board at all - why doesn't the usb just connect th
 - **5 A not shown yet,** no pin chosen, test with one contact of a pair missing.
 - **Lifted by the head (audit): 100 N up and 3 Nm of turning at once.** The disc holds it at gryp's four M3, by hand: 25 N each straight up, about 55 more if the base hangs 90 off to one side, about 10 MPa in the 2 mm plate, which is pressed against the disc by the pull. The plate has to bear all round the opening. What holds the neck on its bearing is not drawn yet (gryp).
 - **Wish for later:** before someone takes the head off, the software turns it to the stop on the side where only 45 degrees are left, counterclockwise from above.
+
+**Switch B also stops the current (nogn, 23 December, on paper):** its board stops drawing in hardware within 1 to 2 ms when both wake-up lines open or when B opens, each on its own. So one stuck short pad doesn't keep the current on. B is read through a large resistor, so nerv can still use it on the robot. Open: where B gets its voltage, nerv on the robot, the head on the desk, and the two must not feed each other. nogn settles that with nerv before drawing.
