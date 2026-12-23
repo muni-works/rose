@@ -4,7 +4,7 @@
 
 **Cooling is not solved either, see below. Not for 25 W.**
 
-**Drawing, do not make.** The outside, the wall and the joint between the two halves are done. All holders are drawn. The rear half's export still has open edges and doubled slivers.
+**Drawing, do not make.** The outside, the wall and the joint between the two halves are done. All holders are drawn and both exports are closed. Still open: cooling, and nothing is printed or measured on a real part.
 
 `shell-outside.loon` is the agreed head: 2.5 mm wall, two lens dishes, oval mouth and ear holes, one seam at x 17 (1.0 wide, 0.9 deep), opening for the neck. Every number has a name in the file.
 
@@ -54,7 +54,7 @@ Cut at the seam. Both slide on along x, the rear one first.
 
 **Open: the eyes.** The agreed look has a dark disc in each lens dish. It is neither drawn nor in the parts list. As drawn there is an open hole of about 15 mm in front of each camera, so rain gets in.
 
-**Exported files measured (`halves.rs`), 57.3 and 100.7 cm3, together about 160 g. Front closed and at most 0.1 off its drawing, rear at most 0.2 off, with open edges of up to 0.004 mm:**
+**Exported files measured (`halves.rs`), 57.3 and 100.7 cm3, together about 160 g. Both closed. Front at most 0.1 off its drawing, rear at most 0.2:**
 
 | Smallest room | Fitted | Sliding on |
 |---|---:|---:|
@@ -68,7 +68,7 @@ Cut at the seam. Both slide on along x, the rear one first.
     node measure-loft.mjs shell-front.vcad shell-front.stl 1
 
 It works out the drawing itself, without the exporter's kernel, and checks edges, surface and volume. It uses 8 threads (`PARTS`), about a minute and a half for the rear half. Front half: closed, but the tool says WRONG: 41 of 554,990 points are 0.05 to 0.1 mm off, all on the left side wall, none more. Probably the faces between two slices, which are not flat and get split into triangles.
-Rear half: not closed, see `DO-NOT-PRINT.md`. 18 of 868,303 points are 0.1 to 0.2 mm off, 401 are 0.05 to 0.1, none more. The biggest are inside, at the lower left near (-59, 35, 60) and (-44, 41, 61).
+Rear half: closed, no edge shared by more than two triangles, 72,128 triangles. The tool says WRONG here too: at its default step 148 of 10.5 million points are 0.1 to 0.2 mm off, 3,621 are 0.05 to 0.1, none more. None over 0.05 at the screws or where a tongue runs, so it is accepted for this part. An older export was open; keep only one with 0 open edges. The biggest are inside, at the lower left near (-59, 35, 60) and (-44, 41, 61).
 
 `bowgap.rs` is the check of the head against rose's bow and lugs.
 
@@ -81,10 +81,9 @@ Calculated on the exported files, two separate bodies that touch only in the joi
 | 50 N | 0.83 | nothing touches, 0.4 left |
 | 100 N | 0.25 | may touch board edge, heat sink or frame |
 
-- The first three points here were calculated before the holders were drawn. Without those changes 0.83 and 0.24 were left then.
-- **With 0.6 of gap in the seam instead of 0.1:** 0.65 and 0.24. With 0.25 of air at the tongues instead of 0.15, and 0.2 in the seam: 0.73 and 0.12.
+- **With 0.6 of gap in the seam instead of 0.1:** 0.65 and 0.25. With 0.25 of air at the tongues instead of 0.15, and 0.2 in the seam: 0.73 and 0.13.
 - **It needs the cut faces.** Without them only 0.17 would be left at 50 N, and at 100 N the wall would press on the computer.
-- **Highest stress at 100 N:** 32 MPa, in the front half's lug, 16 harshest pushes calculated. Blocks of 0.5 mm, so real peaks can be higher. PA12 breaks at about 45.
+- **Highest stress at 100 N:** 32 MPa in the front half, at its lug at (18, -41, 50), 31 in the rear half, at the seam at (17, 49, 91). All 42 pushes calculated, with the seam gap at 0.1. Blocks of 0.5 mm, so real peaks can be higher. PA12 breaks at about 45.
 - Before the ribs, 100 N pressed the wall on the computer at 12 of the 42 spots.
 
 ## Check on the first print, before the computer goes in
