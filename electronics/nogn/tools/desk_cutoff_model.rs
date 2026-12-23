@@ -1,5 +1,5 @@
 //! Speed and force when a neck motor's program goes wrong and the slip clutch is stuck. By hand figures, nothing measured.
-//! rustc -O -o /tmp/cutoff tools/desk_cutoff_model.rs && /tmp/cutoff   (about 25 s of CPU; `any`: turning with any program, about 15 s; `nod`: blocked nod clutch with large capacitors, a few minutes of CPU, `nod 300` for one size only; `knobs`: what helps the nod at 16 V; `c`: only the capacitors)
+//! rustc -O -o /tmp/cutoff tools/desk_cutoff_model.rs && /tmp/cutoff   (about 25 s of CPU; `any`: turning with any program, about 15 s; `nod`: blocked nod clutch with large capacitors, a few minutes of CPU, `nod 300` for one size only; `knobs`: what helps the nod at 16 V; `desk`: the values agreed on 2026-12-23; `c`: only the capacitors)
 //! Question (audit, 2026-12-22): does it stay under 40 N if the torque is gone 1.5 ms after the trip speed, instead of 3?
 //! Worst program found among these, not proven to be the worst of all: holds the head just under the trip speed against the finger for as long as it likes, then asks for one constant torque.
 //! `Whole`: full torque up to the end of the time, then nothing. Finger: a spring. Gears lose nothing. The rotor's own 0.00094 kg m^2 left out.
@@ -93,6 +93,16 @@ fn main() {
         let sets: [(&str, fn(Axis, f64) -> Axis); 9] = [("as it is", |a, _| a), ("trip at 15 deg/s", |a, _| Axis { trip: 15.0, ..a }), ("trip at 10", |a, _| Axis { trip: 10.0, ..a }), ("1.0 W", |a, _| Axis { p: 1.0, ..a }), ("0.5 W", |a, _| Axis { p: 0.5, ..a }), ("undervoltage", |a, u| Axis { uv: u, ..a }), ("undervoltage, 1.0 W", |a, u| Axis { uv: u, p: 1.0, ..a }), ("undervoltage, trip 15", |a, u| Axis { uv: u, trip: 15.0, ..a }), ("undervoltage, 15.3 of 16 V", |a, _| Axis { uv: 0.914, ..a })];
         let out = std::sync::Mutex::new(vec![]); std::thread::scope(|s| { for (n, set) in sets.iter().enumerate() { let out = &out; s.spawn(move || { let mut t = format!("  {}:", set.0);
             for r in [0.04, 0.046] { t += &format!("  {:.0} mm", r * 1e3); for j in [0.0056, 0.01] { let a = (set.1)(base(r, j), u); t += &format!(" {j}:"); for uf in [300.0, 500.0, 1000.0] { let v = if n == 8 { 16.0 } else { 18.0 }; let c = uf * v * v / 400.0; t += &format!(" {:.0}", worst(a, c, End::Whole(1.5e-3)).2); if a.uv > 0.0 { t += &format!("({:.0})", (0..2).map(|q| search(a, c, 75e3, 1.5e-3, false, 0.12, false, q)).fold(0.0, f64::max)); } } t += " |"; } }
+            out.lock().unwrap().push((n, t)); }); } }); let mut o = out.into_inner().unwrap(); o.sort(); for l in o { println!("{}", l.1); } return; }
+    if std::env::args().nth(1).map_or(false, |x| x == "desk") {
+        println!("desk, clutch stuck, 500 uF, undervoltage cut-off at 15.15 V, 75 N per mm. N: simple programs / any program (best of 3). Torque gone 1.5 ms after either trip, then 2.0 and 2.5 ms");
+        let mut cases = vec![]; for v in [17.35f64, 18.6] { let u = (15.15 / v).powi(2);
+            for j in [0.0056, 0.01] { cases.push(("nod", v, Axis { j, r: 0.04, trip: 15.0, p: 1.5, g: 0.1, most: 99.0, uv: u })); cases.push(("nod, 0.05 Nm of weight", v, Axis { j, r: 0.04, trip: 15.0, p: 1.5, g: 0.05, most: 99.0, uv: u })); }
+            for trip in [30.0, 25.0, 20.0] { for r in [0.055, 0.074] { for j in [0.0026, 0.0041] { cases.push(("turn", v, Axis { j, r, trip, p: 1.23, g: 0.0, most: 99.0, uv: u })); } } } }
+        let next = std::sync::atomic::AtomicUsize::new(0); let out = std::sync::Mutex::new(vec![]);
+        std::thread::scope(|s| { for _ in 0..8 { s.spawn(|| loop { let n = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed); if n >= cases.len() { break; } let (name, v, a) = cases[n]; let c = 500.0 * v * v / 400.0;
+            let mut t = format!("  {v} V, {name}, {:.0} mm, {} kg m2, trip {}:", a.r * 1e3, a.j, a.trip);
+            for d in [1.5e-3, 2.0e-3, 2.5e-3] { t += &format!(" {:.1}", worst(a, c, End::Whole(d)).2); if d < 1.6e-3 { t += &format!(" / {:.1} |", (0..3).map(|q| search(a, c, 75e3, d, false, 0.12, false, q)).fold(0.0, f64::max)); } }
             out.lock().unwrap().push((n, t)); }); } }); let mut o = out.into_inner().unwrap(); o.sort(); for l in o { println!("{}", l.1); } return; }
     let free = 99.0; let turn = |j, most| Axis { j, r: 0.074, trip: 30.0, p: 1.23, g: 0.0, most, uv: 0.0 }; let nod = |j, r| Axis { j, r, trip: 25.0, p: 1.5, g: 0.1, most: free, uv: 0.0 };
     let axes = [("turn 0.0026, 74 mm, stuck", turn(0.0026, free)), ("turn 0.0041, 74 mm, stuck", turn(0.0041, free)), ("turn 0.0026, clutch 0.63", turn(0.0026, 0.63)), ("turn 0.0041, clutch 0.63", turn(0.0041, 0.63)),

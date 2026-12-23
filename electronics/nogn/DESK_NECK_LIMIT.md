@@ -226,6 +226,40 @@ By hand with [`tools/desk_cutoff_model.rs`](tools/desk_cutoff_model.rs), nothing
 
 **Afterwards it stays off:** the nod lock only takes a person's buttons, and only while the motor's supply is under 10 V. Then the start test runs again. **But that's still at 30 V, the robot's value.** On the desk the same threshold has to be the 15.3 V. Neither is in the lock's model or drawn.
 
+### Values decided on 2026-12-23 (audit, hart)
+
+**Supply 16.2 V ±1 %, clamp 17.0 V ±2 % (17.35 at most), cut-out behind it 18.2 V (18.6 at most), undervoltage cut-off in the head 15.3 V ±1 %, speed cut-off of the nod 15°/s. Designed for 500 µF in each motor.** Pass: 38 N, with a failed clamp 40 N. Once an RS05 is here its capacitance gets measured without power, over 500 µF it goes back to the audit.
+
+Clutch stuck, program hung, 500 µF, 75 N per mm, cut-off at its lowest (15.15 V), torque gone 1.5 ms after either trip. Higher one of both inertias and both searches, mode `desk`:
+
+| | clamp works, 17.35 V | clamp failed, 18.6 V | |
+|---|---|---|---|
+| **nod, 40 mm, 15°/s,** 0.05 Nm of weight (the new limit) | **36.0 N** | **37.8** | passes |
+| the same with 0.1 Nm | 37.5 | 39.3 | passes |
+| turn, 74 mm, 30°/s | 37.7 | 39.8 | passes, 0.2 to 0.3 N left |
+| **turn, 55 mm, 30°/s** | **38.6** | **40.7** | **fails** |
+| **turn, 55 mm, 25°/s** | 37.3 | 39.1 | passes |
+| turn, 74 mm, 25°/s | 36.5 | 38.7 | passes |
+| turn, 55 mm, 20°/s | 35.7 | 37.6 | passes |
+
+- **The 1.5 ms have no room left.** With 2 ms the nod gives 37 to 39 N and turning at 25°/s 40.5, so over. That goes for both trips, undervoltage too: noticing and switching 0.8 ms at most, a filter of about 0.5 ms at most. **A longer dip trips it.**
+- **How far does the motor's supply fall meanwhile?** It starts at 15.15 V at worst. After 1 ms by hand, with 1 W too much: 15.02 V at 500 µF, 14.93 at 300. During a slow press at 38 N (about 7.5 W too much): 14.1 and 13.4 V. A hung program asking for everything empties the capacitors. **So it can go under 15 V for a moment, then it's off for good.** The audit accepts that.
+- **±1 % for the threshold, temperature and ageing included:** by hand possible, without reserve: reference 0.5 % over temperature and life, two 0.1 % resistors with their drift 0.3 %, comparator 0.1 to 0.2 %. No part chosen.
+- **The head reports the motor supply's voltage at its contacts** and keeps the last value when the undervoltage cut-off trips (hart). Worn contacts then show.
+- **Start test:** measures the threshold and compares it with the place the head sits in, neck or desk. No match: not enabled (audit). Not in the model yet.
+
+**Broken front spring, clutch fine, motor off (audit's question):** the head sinks by itself. Spring torque from gryp's table, drag constant, no other loss, starting at 15°/s, the finger where it hits hardest:
+
+| Leftover weight | drag 0.10 Nm | drag 0.13 Nm |
+|---|---|---|
+| 0.015 Nm (gryp calculates that) | 36 N, 100°/s | 16 N |
+| 0.03 | **46 N** | 26 |
+| 0.05 | **59 N,** 164°/s | 39 |
+
+- **So yes, over 40 N is possible,** and it isn't a slow leaning. At 0.05 Nm a drag of 0.10 isn't enough, 0.13 only just. At 0.10 the leftover may be about 0.02 Nm.
+- With all four springs whole and 0.05 Nm the head stays where it is.
+- A broken rear spring gives 17 N at most.
+
 ## Angle sensor behind the clutch (hart, 2026-12-22, checked, not drawn)
 
 **Decided (audit): TMAG5170 for the nod may be drawn, once its place is settled with gryp. For turning a sensor too, the kind after row 140, until then the turn motor stays unplugged. No limit in hardware may depend on the angle.**

@@ -1,7 +1,7 @@
-//! Room check: moves all parts around on 85 x 56 mm, both sides, with height limits, and reports overlaps and capacitors too far from their chip. No tracks.
+//! Room check: moves all parts around on 76 x 61.5 mm (2026-12-23, module connector lying at the top; the 85 x 56 version is in git at 0e509aec), both sides, with height limits, and reports overlaps and capacitors too far from their chip. No tracks.
 //! Run: rustc -O -o /tmp/room tools/room_check.rs; /tmp/room <input> <gap mm> <seed> <million moves> <output> <height under the cards> [start]. The input comes from the exported board and isn't committed.
 use std::io::Write;
-const W:f64=85.0;const HH:f64=56.0;const G:f64=2.0;const NX:usize=43;const NY:usize=28;
+const W:f64=76.0;const HH:f64=61.5;const G:f64=2.0;const NX:usize=38;const NY:usize=31;
 #[derive(Clone)]struct Part{name:String,fixed:bool,h:f64,c:[f64;4],pads:Vec<(f64,f64,usize,f64)>,x:f64,y:f64,r:u8,b:bool,ar:f64}
 struct Zone{b:bool,r:[f64;4],h:f64}
 fn z(b:bool,x0:f64,y0:f64,x1:f64,y1:f64,h:f64)->Zone{Zone{b,r:[x0,y0,x1,y1],h}}
@@ -33,14 +33,14 @@ fn main(){let a:Vec<String>=std::env::args().collect();let t=std::fs::read_to_st
  let dec:Vec<_>=(0..nd).map(|_|{let v:Vec<f64>=l.next().unwrap().split(' ').map(|v|v.parse().unwrap()).collect();(v[0]as usize,v[1]as usize,v[2]as usize,v[3])}).collect();
  let mut nets=vec![vec![];nn];let mut pn=vec![vec![];n];for(i,q)in p.iter().enumerate(){for(k,d)in q.pads.iter().enumerate(){if w[d.2]>0.0{nets[d.2].push((i,k));if !pn[i].contains(&d.2){pn[i].push(d.2)}}}}
  let mut pd=vec![vec![];n];for(k,d)in dec.iter().enumerate(){pd[d.0].push(k);pd[d.1].push(k)}
- let mut zones=vec![z(false,11.0,16.5,81.0,54.5,3.38),z(false,9.4,5.9,82.6,16.5,-1.0),z(false,9.4,16.5,13.0,25.6,-1.0),z(false,78.0,16.5,82.6,25.6,-1.0),
-  z(true,7.5,0.5,33.5,16.0,-1.0),z(true,47.7,0.5,73.7,16.0,-1.0),z(true,17.7,36.7,23.3,42.3,-1.0),z(true,57.9,36.7,63.5,42.3,-1.0),z(true,7.5,16.0,33.5,42.3,lowh),z(true,47.7,16.0,73.7,42.3,lowh),z(true,0.0,0.0,W,HH,3.41)];
+ let mut zones=vec![z(false,3.0,17.6,73.0,55.6,3.38),z(false,1.4,7.0,74.6,17.6,-1.0),z(false,1.4,17.6,5.0,26.7,-1.0),z(false,70.0,17.6,74.6,26.7,-1.0),
+ z(true,1.5,7.0,27.5,22.5,-1.0),z(true,46.7,7.0,72.7,22.5,-1.0),z(true,11.7,43.2,17.3,48.8,-1.0),z(true,56.9,43.2,62.5,48.8,-1.0),z(true,1.5,22.5,27.5,48.8,lowh),z(true,46.7,22.5,72.7,48.8,lowh),z(true,0.0,0.0,W,HH,5.0)];
  for q in &p{if q.fixed&&["U1","J31","J701"].contains(&q.name.as_str()){for d in &q.pads{if d.3>0.0{let c=tr(q,d.0,d.1);let e=d.3/2.0+0.2;zones.push(z(!q.b,c.0-e,c.1-e,c.0+e,c.1+e,-1.0))}}}
-  if q.name.starts_with('H'){let e=if ["H5","H6"].contains(&q.name.as_str()){2.6}else if q.name=="H2"{2.95}else{3.45};zones.push(z(true,q.x-e,q.y-e,q.x+e,q.y+e,-1.0))}}
+  if q.name.starts_with('H'){let e=if ["H5","H6"].contains(&q.name.as_str()){2.6}else if q.name=="H2"{3.45}else{3.45};zones.push(z(true,q.x-e,q.y-e,q.x+e,q.y+e,-1.0))}}
  // the module's and cards' own courtyards are replaced by the zones above
  let skip:Vec<bool>=p.iter().map(|q|["U1","J31","J701"].contains(&q.name.as_str())).collect();
  let fi=|s:&str|p.iter().position(|q|q.name==s).unwrap();let(q1,q44)=(fi("Q1"),fi("Q44"));
- for q in p.iter_mut(){if !q.fixed{q.x=5.0+r.u()*75.0;q.y=5.0+r.u()*46.0;q.r=r.n(4)as u8}}
+ for q in p.iter_mut(){if !q.fixed{q.x=5.0+r.u()*66.0;q.y=5.0+r.u()*51.0;q.r=r.n(4)as u8}}
  let warm=a.len()>7;if warm{for l in std::fs::read_to_string(&a[7]).unwrap().lines(){let v:Vec<&str>=l.split(' ').collect();if let Some(q)=p.iter_mut().find(|q|q.name==v[0]&&!q.fixed){q.b=v[1]=="B";q.x=v[2].parse().unwrap();q.y=v[3].parse().unwrap();q.r=(v[4].parse::<u32>().unwrap()/90) as u8}}}
  let mv:Vec<usize>=(0..n).filter(|&i|!p[i].fixed).collect();
  let gi=|s:&str|p.iter().position(|q|q.name==s).unwrap();let d15=[q44,gi("D27"),gi("D28"),gi("R908")];let xy=p.iter().map(|q|q.pads.iter().map(|d|tr(q,d.0,d.1)).collect()).collect();let mut s=S{xy,nc:vec![],d15,bb:vec![[0.0;4];n],p,zones,nets,w,pn,dec,pd,grid:vec![vec![];2*NX*NY],m,q1,q44};
