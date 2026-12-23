@@ -1,6 +1,6 @@
 # Heated box: is one blower enough for the first robot?
 
-*kore, 2026-12-23, asked by the coordinator. **Draft.** audit says yes on paper, to the runs like a walk too (2026-12-23). nerv says yes (2026-12-23), rose says yes with changes (2026-12-23), they're in. **hart's figures are still missing.** Nothing is bought or built. **Nobody builds the box before rose has given blocks and slots.** Heat and limits are from rose's `MINI-COOLING.md` and nerv's `VALUES.md`, by hand and not measured. No motor, no battery, none of our boards in it.*
+*kore, 2026-12-23, asked by the coordinator. **Draft.** audit says yes on paper, to the runs like a walk too (2026-12-23). nerv says yes (2026-12-23), rose says yes with changes (2026-12-23), they're in. hart has confirmed the pack's figures, by hand, with changes (2026-12-23), they're in. **Open: does hart's 40 °C for the air at the pack count for a pass? audit decides.** Nothing is bought or built. **Nobody builds the box before rose has given blocks and slots.** Heat and limits are from rose's `MINI-COOLING.md` and nerv's `VALUES.md`, by hand and not measured. No motor, no battery, none of our boards in it.*
 
 **The first robot has its battery pack in the chest** (Cam, 2026-12-23), and no brake board. **One blower only counts as enough with the pack in. Working plan (coordinator, the same day): one blower of the next size, -045-348, on nerv's 5 V.** A second blower has a place outside the right rail, kept free until this test has passed. There's no back panel any more (Cam).
 
@@ -18,14 +18,14 @@
 - **The narrow mini's inside at full size,** printed or in board (rose: `places.ts` and `NARROW.md`, "One blower, both cases"), with the slots at the neck, filter, outlet, rails, nerv's plate, and blocks for everything that stands in the air's way.
 - **The blower's place, high on the left** (rose): x -6.5 to 46, y 47.5 to 62.5, z 148 to 202.5. Inlet to the left rail, through a 36 mm opening at x 20, z 173, with 18 mm of air behind it. Outlet forward.
 - **The second one, for run 2, on the other side** (rose): outside the right rail, x -24 to 28.5, y -77 to -62, z 148 to 200.5. Inlet to the skin with 5 mm of air, no opening in the rail. The front right post stands 14.5 mm ahead of its outlet, so it needs a bent duct. For run 1 it's out.
-- **The pack's dummy, no real cells:** a closed metal box of the pack's size and place (rose: x -60.5 to 37, y -53.5 to 41.5, z 90 to 212), filled with dry sand, resistors spread through it. The pack weighs about 1.25 kg without its skin (hart's estimate, through rose; hart is asked). Sand stores a bit less heat per kilo than cells, so a little more of it. Same air round it as in the robot.
+- **The pack's dummy, no real cells:** a closed metal box of the pack's size and place (rose: x -60.5 to 37, y -53.5 to 41.5, z 90 to 212), with dry sand and resistors spread through it. The whole pack weighs about 1.25 kg with case and board, without its skin (hart, by hand). **Weigh the sand, don't fill the box up:** full it would hold about 1.8 kg, store too much heat and make the test too easy. About 1.3 kg of sand in a box of 1 mm aluminium stores what the pack does, roughly 1.2 kJ per degree (kore, by hand). Fill the rest with something light that can take the heat, in the middle, so the sand touches the walls. Same air round it as in the robot.
 - **Blowers: one CBM-5015BF-045-348-20, and two CBM-5015BF-035-293-20 only if it fails.** Same case, three wires, no speed control: they always run at full speed. By the maker's sheet 2.85 and 2.22 CFM with nothing in the way, 34.8 and 29.3 dB(A), 0.21 and 0.14 A at most.
 - **Blower at 4.6 V,** the least it gets on nerv's 5 V by hand.
 - **Each heat source has its own switch,** all on one supply at 12.1 V, the pack's dummy on a second one:
 
 | Stands for | Heat | Resistors | Can be taken out |
 |---|---|---|---|
-| **Battery pack** | 19 W at 11 A, a new one. **29 W, an aged one** (hart, through rose) | 4 x 30 ohm in the sand, at 12.1 V. For 29 W at 14.7 V, on a supply of its own | no |
+| **Battery pack** | 19 W at 11 A, a new one. **29 W, an aged one,** at 10 °C or warmer (hart) | 4 x 30 ohm in the sand, at 12.1 V. For 29 W at 14.7 V, for 10 W at 8.7 V, on a supply of its own | no |
 | Small brake's resistor on nerv, *proposed by brake* | none in normal use, 10 J at most warm it by under 1 K | block of 50 x 30 x 16 mm, no heat | no |
 | nerv's board | 6 W in all | dummy board of 90 x 135 mm, see below | no |
 | Neck motor | 4 W | 36 ohm on the neck plate | no |
@@ -46,7 +46,7 @@
 **Safety:** resistors rated for at least twice their heat, a thermal fuse on each group, a base that can't burn, never left alone.
 
 ## Measure
-Room (1 m away), air at the neck, air at each shoulder motor, air before, behind and after nerv, breaker spot, 5 V converter, processor, one leg port's transistor, neck plate, **middle and outside of the pack's dummy,** rails at the shoulders, plastic beside the shoulder motors, air leaving, **and the skin outside at its hottest spots, found by hand-held thermometer first.** Flow at the outlet with a 30 litre bag: 32 s is 2 CFM, 21 s is 3.
+Room (1 m away), air at the neck, air at each shoulder motor, air before, behind and after nerv, breaker spot, 5 V converter, processor, one leg port's transistor, neck plate, **middle and outside of the pack's dummy, air right beside it,** rails at the shoulders, plastic beside the shoulder motors, air leaving, **and the skin outside at its hottest spots, found by hand-held thermometer first.** Flow at the outlet with a 30 litre bag: 32 s is 2 CFM, 21 s is 3.
 
 **The robot's own sensors: only these may start a stop in runs 3 and 4** (audit). The box has one at the same place for each:
 
@@ -74,6 +74,11 @@ The motors' own sensors don't count here, there are no motors in the box. **All 
 | **b** | as warm as the air in the box, like after a break | 19 W for 20 minutes | **yes** |
 | **c** | as warm as the air in the box | 29 W for 15 minutes, an aged pack | **yes** |
 | **d** | goes on from b | 19 W until nothing rises any more | no, the hardest case |
+| **e** | any | 10 W until nothing rises any more | no, asked for by hart |
+
+**Why e:** hart gets 5 to 6 W from the pack into the air by hand, but nobody has measured how the heat gets out through the case. Once nothing rises any more, all 10 W go into the air. So e shows what happens if the pack passes on about twice as much as expected.
+
+**An aged pack lasts only 9 to 12 minutes** by hart's figures, so the 15 in c are on the safe side.
 
 **A pass with a, b and c holds only with a time limit** (audit): motors on for at most **20 minutes at a time, 15 with an aged pack,** standing included. nerv counts. **The next start only once pack and neck air are no warmer than they were at the start of b,** with an aged pack at the start of c. d is done and reported all the same.
 
@@ -102,18 +107,22 @@ The motors' own sensors don't count here, there are no motors in the box. **All 
 | Neck plate | 55 °C: arms down (sensor may read 1.3 low) | 23 °C |
 | Rails at the shoulders | 60 °C | 30 °C |
 | Breaker spot | 70 °C: warning. The sit comes at 80 | 40 °C |
+| Outside of the pack's dummy | 60 °C, lasting (hart) | 30 °C |
 | **Skin where people can touch it** | **48 °C** | **18 °C** |
 
 - **At least 3 °C must be left everywhere,** less counts as not passed. For the skin that means at most 45 °C, calculated for a 30 °C room (audit).
 - **Skin over 48, everything else fine:** then it only holds for the first robot in its support, **with nobody near until the outside is measured at 48 or below.** That goes into the result word for word.
-- **Runs 3 and 4:** the breaker's sit starts at a true 83 °C (nerv: 80 plus the sensor's 3). Plastic at most 70 °C, skin at most 51, breaker spot below 95, where the hardware drops the robot. Highest values, also those after the heat is off.
+- **Air right at the pack: hart proposes 40 °C at most,** no maker's figure. In a 30 °C room that allows 10 °C, 7 with the reserve. The table at the top expects 10 to 15, so one blower would probably fail on it. Until audit has decided it's measured and reported, as the warmest room in which the air there stays at 40.
+- **Runs 3 and 4:** the outside of the pack's dummy at most 80 °C, and over 60 for 5 minutes at most (hart). The breaker's sit starts at a true 83 °C (nerv: 80 plus the sensor's 3). Plastic at most 70 °C, skin at most 51, breaker spot below 95, where the hardware drops the robot. Highest values, also those after the heat is off.
 - **A pass holds only for the row that was run, and only for that place of the blower.** The pack's dummy is always in.
 - **Run 1 fails:** two quiet ones, if run 2 passes. Otherwise it goes to the coordinator. **If only the breaker is too warm:** rose's run with the raised spot and its pad.
 
 ## Not covered
-Arms held out (up to 57 W more at the shoulders for a minute), 28 A for 5 s through the breaker, the pack's own temperature, rooms over 30 °C.
+Arms held out (up to 57 W more at the shoulders for a minute), 28 A for 5 s through the breaker, rooms over 30 °C.
+
+**The pack's cells, and they're the real limit** (hart): at 48 °C the robot has to sit, at 50 the pack switches off. Sand in a box doesn't show that. **In a warm room the pack ends the walk, not the blower:** with a new one from about 22 to 28 °C in the room, by hand. So a pass here doesn't promise 20 minutes of walking in a 30 °C room.
 
 ## Still needed
-- **hart:** yes or no to 1.25 kg, 29 W for an aged pack, 20 and 15 minutes, and the pack's own limits.
+- **audit:** does the 40 °C for the air at the pack count for a pass?
 - **rose:** blocks and slots, once the left side is settled. This page then replaces both air tests in `body/BENCH.md`, section 6.
 - **Buying:** one blower now, two more only if run 1 fails; resistors, thermal fuses, sensors. Cam decides, through the coordinator.
