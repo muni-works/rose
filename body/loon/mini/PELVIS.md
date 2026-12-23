@@ -29,7 +29,7 @@ Load: each motor's own peak torque. Margin is yield strength divided by stress. 
 | Waist bracket, in 6061 | both hip-pitch motors, 72 N.m | 1.6 | same + 500 N down | 1.7 |
 | Hip arm | hip yaw 36 N.m | 3.0 | roll, pitch and yaw at peak + 510 N | **1.56** |
 
-- **Two raised arms falling at once: that's why plate and bracket are 7075 now.** 180 N.m on both shoulders puts up to 149 N.m on the waist in the simulation, not the 72 used above. Same shapes, same drawing:
+- **Two raised arms falling at once: that's why plate and bracket are 7075 now.** 180 N.m on both shoulders puts up to 149 N.m on the waist in the simulation, not the 72 used above. **With lymb's newer 199 N.m it's about 165, and the 7075 margins below drop to about 1.35 and 1.3.** That case is forbidden: one raised arm at a time. Same shapes, same drawing:
 
 | Part | Load | 6061-T6 | 7075-T6 |
 |---|---|---:|---:|
@@ -72,7 +72,7 @@ A motor can't be changed without undoing the later steps. The order comes from t
 ## Next parts have to respect
 - **Thigh frame:** the hip arm's foot ends at y 44.0. In the upper rear quarter its rib reaches in to y 34, so stay within 32 mm of the hip-pitch axis there.
 - **Torso:** the waist motor's output is at z 62.75, 2 mm below the bracket's top (z 64.75). The torso needs a hub no wider than the 29.8 mm output disc.
-- **The waist motor's own bearing carries the whole upper body,** up to 149 N.m of tilt when two raised arms fall. The maker gives no rating; estimate in [`CHEST.md`](CHEST.md).
+- **The waist motor's own bearing carries the whole upper body,** up to about 165 N.m of tilt when two raised arms fall (scaled, see above). The maker gives no rating; estimate in [`CHEST.md`](CHEST.md).
 
 Not drawn yet: pads for the brake resistors, holes for the covers.
 

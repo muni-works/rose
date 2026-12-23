@@ -1,6 +1,6 @@
 # Mini: one parts list with prices
 
-**Bow and lugs are dropped (Cam, 2026-12-23). A handle for a hoist replaces them. Don't buy or make the lugs, their pins or the "WITH LUGS" screws.** They're still in the list and in the sums below until the handle is drawn. The neck plate uses the "WITHOUT LUGS" set, 8x M5x18.
+**Bow and lugs are dropped (Cam, 2026-12-23). A handle for a hoist replaces them. Don't buy or make the lugs, their pins or the "WITH LUGS" screws.** They're still in the list and in the sums below until the handle is drawn. The neck plate uses 8x M5x18.
 
 **Nothing is ordered, and nothing on this list can be ordered yet.** Every metal part waits for a measured motor, a reviewed drawing and a measured export file. State of 2026-12-23, US dollars, without shipping, duty and tax.
 
@@ -55,7 +55,7 @@ All prices are my own guesses for one robot from an online shop, possibly wrong 
 | Bracket for the charging socket | `chest_mech` | 6061-T6 sheet, 3 mm | 1 | 22 g | $15 |
 | Shield behind the charging socket | `chest_mech` | plastic sheet (polycarbonate), 1 mm, bent | 1 | 5 g | $5 |
 | Bracket for the fuse holder | `chest_mech` | 6061-T6 sheet, 3 mm | 1 | 13 g | $15 |
-| Lug for the support's bow | `support_mech` | 7075-T6 | 2 | 519 g | $120 |
+| **DROPPED, don't make:** lug for the support's bow | `support_mech` | 7075-T6 | 2 | 519 g | $120 |
 
 ## Bought small parts, battery, wiring
 | What | Number | Each | Basis |
@@ -68,13 +68,14 @@ All prices are my own guesses for one robot from an online shop, possibly wrong 
 | Bushing [igus GFM-0810-10](https://uk.rs-online.com/web/p/plain-bearings/2692709) and [GFM-0810-08](https://uk.rs-online.com/web/p/plain-bearings/2692708) | 4 + 4 | $1 | search result only (GBP 0.60) |
 | Ankle pins 8 mm hardened, 4 mm and 3 mm pins (three of the 4 mm go into the waist motor's disc, **required**), shims 5x10x0.5 | 1 lot | $20 | guess |
 | Screws for legs, pelvis and chest. **Waist motor's disc: 6x M4x14 class 12.9, never 8.8,** bagged and labelled apart | 1 lot | $40 | guess |
-| **Neck plate screws, two sets, bagged and labelled apart:** **"WITH LUGS":** 4x M5x25 class 12.9, normal head, no washer, and 4x M5x25 with flat button head (ISO 7380, 10.9), each with a 1 mm washer. **"WITHOUT LUGS":** 8x M5x18. The long ones without a lug hit the bottom of their holes and leave the neck plate loose | 8 + 8 | in the line above | |
+| Neck plate screws: 8x M5x18. The handle's own screws aren't known yet | 8 | in the line above | |
+| **DROPPED, don't buy:** the "WITH LUGS" set, 4x M5x25 class 12.9 and 4x M5x25 flat button head with washers | 0 | | |
 | Stop switch that stays pressed, start button | 1 each | $30 together | guess, no models chosen |
 | Charging socket Weipu SP1312/S2, plug SP1310/P2 for the charger's cable, and a cap that closes flush with the cover | 1 + 1 + 1 | $10 | nerv: socket about $3.60 at DigiKey; the rest is a guess, no cap chosen |
 | Fuse for the charging wire: holder Schurter 0031.1622, fuse Schurter SHF 6.3 x 32 mm. **Value open** until the pack's label states a charging current | 1 + 1 | $12 | nerv: holder about 8 pounds in a box of 50, fuse about $1 |
 | Tool, stays out of the robot: test cable for the `Q1` check, XT60 to fit nerv's `J1` (XT60PW-M) and two stackable 4 mm banana plugs, about 1 m, 0.75 mm2 or thicker. Red is plus on pin 2, black minus on pin 1 | 1 | $10 | guess; nerv's wish |
 | Lead from the pack to nerv: XT60 at nerv's `J1`, the separate battery cut-off in between. The cut-off has to interrupt plus. **The pack's own plugs are open:** probably XT60 for the output and XT30 for charging (search extracts, 2026-12-23, nobody has seen the page). **Never charge through the XT60.** A photo of the pack settles it | 1 | $15 | guess, without the cut-off: no model chosen |
-| Pins for the support's bow, 12 mm hardened, with split pins | 2 | $5 | guess |
+| **DROPPED, don't buy:** pins for the support's bow, 12 mm hardened, with split pins | 2 | $5 | guess |
 | Wire, plugs, clips, sleeves for legs and chest | 1 lot | $80 | guess |
 | Battery tray and straps, rubber soles | 1 lot | $50 | guess; the tray is Cam's decision |
 
