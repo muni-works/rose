@@ -171,7 +171,7 @@
 [pub let EL05_BACK_PTS  [ring-pts 4 19.25 37.0 90.0]]  ; 4x M3, 90 deg apart: 37, 127, 217, 307
 [pub let EL05_OUT_BCD 24.0]      [pub let EL05_OUT_THREAD "M4"]   [pub let EL05_OUT_DEPTH 3.0]
 [pub let EL05_OUT_PTS   [ring-pts 6 12.0 0.0 60.0]]    ; 6x M4
-[pub let EL05_PIN_PTS   [ring-pts 3 12.0 30.0 120.0]]  ; 3x 4.0 raised PINS: the driven part needs holes
+[pub let EL05_PIN_PTS   [ring-pts 3 8.85 30.0 120.0]]  ; 3x 4.0 raised PINS on 17.7 (STEP; sheet p. 8, found by skul): the driven part needs holes. Was wrongly r 12 until 2026-12-23
 [pub let EL05_CONN_ANG #[0.0]]   ; one XT30PB(2+2)-M, plug goes in radially
 [pub let EL05_CONN_Z   -36.4]    ; 7.6 mm in from the back (READ)
 [pub let EL05_PEAK 6.0] [pub let EL05_HOLD 1.1]        ; N.m; hold on 70 x 70 mm
