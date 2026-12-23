@@ -1537,3 +1537,13 @@ Open with audit: a skin sealed all round does not fit, the gap stays open; and a
 - Tipping with all that: 22.2 N light head, 23.0 expected. Little left.
 
 **Also from gryp:** latch straight back is done for desk and robot, 41 cases pass. The cap's plate stays level on two leaves, 2 to 4 N to press. One switch at each end of the cap's length (audit), sealed or read so that over about 100 ohms counts as open. The arms end at x -30.5 now, so nogn may have 5 high parts at the sides again. Head's screws from outside, rear M4 21.5 behind and 20 above the axis, rear pin 21.5 behind and 38 above. **Cables between nogn's boards: above z 78,** the arms are flat there.
+
+### Desk base without electronics (Cam, 23 December)
+
+Cam: "i don't think we need a board at all - why doesn't the usb just connect through chuk to the head? keep this simple - it's just a base for the head to attach to on a desk". **Decided.** Everything above about a board, foot pins, switches C1 and C2, drains with pads and a yes at the latch is out for the base. The version with it stays in `base-with-board.mjs`.
+
+- **Base:** steel disc 190 x 24, USB-C at the back, wires straight to the contacts, gryp's lock with its latch, rubber ring. Nothing that switches, measures or converts.
+- **Moves to the head (nogn, hart, audit to work out):** talking to the charger, the low motor voltage with its clamp and cut-out, stop and start rules. The supply is a finished certified USB-C charger.
+- **Stop:** pull the plug or take the head off.
+- **Open:** whether the head can run from the charger's voltage directly, room for it on nogn's boards, which contacts carry the USB-C lines and how the head tells desk from robot, whether the lock on the desk still needs bolt and switches, a drink on the contacts with only the charger's own protection.
+- **Tipping gets better:** light head 25.2 N, expected 26.1, no pins that push up. By hand.
