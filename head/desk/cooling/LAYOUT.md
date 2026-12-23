@@ -1505,3 +1505,7 @@ Smaller across always means higher. Below about 180 the board no longer fits bes
 **Tipping:** both sizes pass on paper (audit). Calculate again with real weights before anything is ordered or cut. Scale test in eight directions round the disc, worst pose, 20 N at least. Below that the base gets heavier or wider, not a lower limit.
 
 **Switch C (audit, 23 December: yes in principle).** Separate, under the latch's cap, for the yes and the stop. A and B stay with the lock. Closed at rest, opens when pressed, cuts the motors directly in hardware, the computer stays on. Opens before the latch moves, anywhere on the cap, with all tolerances. A new yes after 2 hours at the latest, as with the slip test. The cap must not jam pressed, and if it does the motors stay off. Pressing hard with the bolt in must not damage anything. gryp is checking whether it fits. If not, audit hears it before any point is given up.
+
+**Decided by Cam, 23 December: the desk base is 190 across and 24 high** ("i like 1"), straight sides with rounded edges, latch straight back in line with the USB-C, no button.
+
+**The 2-hour hold is out.** Cam: "no, that catch is unacceptable. the head should stay on." No timer may stop the desk head and wait for a person. audit is looking for a replacement for checking the switch and for the slip test, gryp checks room for two switches under the cap. The yes after a cut-off or a power cut stays for now.
