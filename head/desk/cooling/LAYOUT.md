@@ -1650,3 +1650,15 @@ The back panel was the robot's, not the head's. The front board (72 x 29, x 30 t
 **Air, first head, 36 W at the plug plus hart's 0.6 W (`newair2.rs`' sum):** clean / dirty / harsh **27 / 26 / 12 C,** 26 / 25 / 11 with 78 wide, 25 / 24 / 9 with 80. Goal 30. The 48 V input's 3 to 5 W are taken as part of the 36 W, nogn has to confirm. They now sit on the main board, in the air on its way to the cooler. No gain counted for the free space in front.
 
 **Weight that nods (`balance.mjs`, front board out, its parts on the main board, hart's boards in as a guess of 18 g):** 958 g, 8.4 behind, 44.6 above, 713 to 1,292 g. Before 942 g. Safety weight stays 1.5 kg.
+
+### Neck motor board gone (Cam, 23 December: "What is the neck board? Please delete that too")
+
+hart's board between the cameras and its small sensor board are out of the head. **Everything above about them, their places, their heat and their current is history,** and so is everything that board was to do: 16.2 V, cut-outs for voltage and speed, power limits, switch A on the motors, start test. gryp looks for a mechanical way to keep the neck gentle.
+
+- **Nobody within reach of a neck that moves by motor,** desk or robot, until a new way exists, audit has agreed and it has been measured. What the latch does when pressed is open again. The only stop left on paper is pulling the plug. No instruction text may promise the latch until that is settled.
+- **The outside stays as Cam picked it.** Gaps or edges at the neck only change after Cam has seen it.
+- **Free again:** x 13 to 38 between the cameras (24 wide), z 95 to 140. The shock indicator still fits there.
+- **For nogn's main board this space gives nothing:** it is 50 in front of the board with the tray in between.
+- **What would give room, idea only (`boardflat.rs`, 2 of air to the shell, no parts checked): tray and gas way out, the board lying flat over the fan.** At z 124, over the cameras, 89 x 68 = 6,050 mm2 against 4,670 today, so about 30 % more; at z 116, behind the cameras, only 64 x 76, 4 % more. By nogn's figure 86 % full becomes about 66. It rules out a cell in this head, and module, cooler, air, camera cables and balance would have to be worked out again. Coordinator and Cam decide, nothing is changed for it.
+- **Air:** back to 36 W without hart's 0.6: 28 / 27 / 12 C.
+- **Weight that nods:** 940 g expected.
