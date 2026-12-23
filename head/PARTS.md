@@ -13,13 +13,13 @@ State 23 December 2026. Nothing is ordered. Nothing is weighed yet. The neck isn
 | Sound board with two microphones, [Seeed reSpeaker Lite](https://www.seeedstudio.com/ReSpeaker-Lite-p-5928.html) 107990273, plus an angled USB-C cable | 1 | $22 to $25, seen, cable about $8, guess | about 20 g, guess |
 | USB to CAN adapter | 1 | Cam has one | about 20 g, guess |
 | Frame, printed PA12, two halves | 1 | about $25, guess | 10 g, from the drawing's volume |
-| Shell, printed PA12, two halves | 1 | about $120, guess | about 210 g, from an earlier shell's volume |
+| Shell, printed PA12, two halves | 1 | about $120, guess | about 150 g: 125 from the drawing, 25 for bosses, guess |
 | Cables, plugs, screws | | about $40, guess | about 80 g, guess |
 | Neck metal and the head's half of the chuk | | about $250, guess | about 300 g, guess |
 
-**Head: about 0.55 kg, somewhere from 0.45 to 0.7.** About $520.
+**Head: about 0.5 kg, somewhere from 0.4 to 0.65.** About $520.
 **Neck with both motors: about 0.7 kg, somewhere from 0.6 to 0.8.** About $390 with motors at the factory price, $500 to $670 at shop prices.
-**Together: about 1.25 kg, and $910 to $1,190.**
+**Together: about 1.2 kg, and $910 to $1,190.**
 
 For anything about safety, falls and tipping keep counting **1.5 kg** until the real parts are weighed.
 
