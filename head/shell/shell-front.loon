@@ -1,4 +1,4 @@
-; skul mini shell, front half. Same wall as shell-wall.loon, cut at the seam. DRAWING, do not make: camera seats are missing.
+; skul mini shell, front half. Same wall as shell-wall.loon, cut at the seam. DRAWING, do not make: cooling is not solved, see README.md.
 ; Head frame: x forward, y the robot's left, z up. Slices are written from the agreed shape: SKIN and GROOVE by rings.rs, INSIDE by inner.rs.
 [use skin [SKIN]]
 [use inside [INSIDE]]

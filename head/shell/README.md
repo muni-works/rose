@@ -2,6 +2,8 @@
 
 **DO NOT PRINT, see `DO-NOT-PRINT.md`: not finished.**
 
+**Cooling is not solved either, see below. Not for 25 W.**
+
 **Drawing, do not make.** The outside, the wall and the joint between the two halves are done. All holders are drawn. The rear half's export still has open edges and doubled slivers.
 
 `shell-outside.loon` is the agreed head: 2.5 mm wall, two lens dishes, oval mouth and ear holes, one seam at x 17 (1.0 wide, 0.9 deep), opening for the neck. Every number has a name in the file.
@@ -20,6 +22,20 @@
 - **A push from outside:** see "Push along the seam" below. The table in `../frame/README.md` is the shell as one piece.
 
 The slices need the board's points, which are not in here (NVIDIA's model).
+
+## Cooling is not solved
+
+**Don't run the computer at 25 W for long in this shell.** By hand, room 25, nothing measured. The old 25 W rested on 1.2 l/s of air, a guess that was never held against the openings. Those are only the ears (2.9 cm2), the gap round the neck (4.6) and the eye holes (2.1 beside the lenses), and nothing leads the kit's own fan to any of them.
+
+Eye holes closed, middle case (good to bad), in degrees:
+
+| In the whole head | Air at the nod motor (rated to 50) | Chip (slows down at 99) |
+|---|---|---|
+| 15 W | 58 (52 to 67) | 73 (62 to 87) |
+| 20 W | 68 (60 to 80) | 91 (75 to 110) |
+| 30 W | 88 (76 to 104) | 126 (101 to 154), so it slows down before |
+
+With 25 W on the chip (30 in the head) and a warm start it slows down after about 7 minutes (2 to 26). The computer's 15 W setting covers the module only, so about 20 W are in the head (5 beside the module, estimated).
 
 ## Two halves (`shell-front.loon`, `shell-rear.loon`)
 
