@@ -1391,3 +1391,5 @@ Diagonally the lever is only about half of the 40 mm used so far, so the same mo
 - `L11`: front of the board, z 63 to 76, reaching to x -26. Free there: 2 under the fan, about 3 to the motor.
 - **Correction:** the second board at z 63 to 93 would have sat in the fan. Works if the fan moves back 6 (x -25.5 to 27.5) and the board 2 forward (x 30 to 39): y -24 to 24, 2.4 to the shell, 2.5 to the fan, 2 to the speaker and the cameras.
 - **Correction, air (`newair2.rs`):** the wide board leaves only about 8.6 cm2 for the air to get past it to the cooler, which the earlier figure left out. First head, 36 W, clean / dirty / harsh: about 28 / 27 / 12 instead of 30 / 29 / 16. The way of the air round the board into the fins is not drawn.
+
+**gryp's balance springs, new way (by hand, not drawn):** four small pull springs inside the shoulder, thin steel cables over the motor to a strip 2 thick and 12 wide, 25.2 to 27.2 over the nod axis, held by two arms at 34 to 37 to each side. For that the fan goes 1 higher: z 79 to 89, x -25.5 to 27.5 with its soft mount. The gap above it to the tray shrinks from 6 to 5, not in the air figures.
