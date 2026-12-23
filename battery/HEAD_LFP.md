@@ -424,7 +424,7 @@ Every limit made for the old cells, from the library on main. **All new values a
 
               - **Open points (work goes on since 2026-12-23), with hart's recommendation:**
                 1. *nogn's board in the new head.* The board moves or changes shape, shoulder and gap stay (Coordinator, 2026-12-23). Cam has seen the new neck top and likes it.
-                **Changed on 2026-12-23: no electronics in the desk base (Cam, from skul). The low motor voltage moves into the head.** Where the lines above and below say base, clamp or foot switch, this counts instead. On paper, owner is hart, plan in #272 (`electronics/neck-power/PLAN.md`), place reserved by skul, nothing drawn.
+                **Changed on 2026-12-23: no electronics in the desk base (Cam, from skul). The low motor voltage moves into the head.** Where the lines above and below say base, clamp or foot switch, this counts instead. On paper, **but the board for it is deleted again (Cam, same day), see #272.** What replaces it is open.
                    - **Charger that can only give 20 V;** the head never asks for more. Open: whether the head runs from 20 V at all.
                    - **Converter 16.2 V ±1 % for the neck motors only.** Desk is the default; only real 48 V at the robot's contacts switches over, in hardware. Nothing flows backwards to the other contacts. The motors' capacitors are emptied when the head leaves the robot.
                    - **No clamp. Latching cut-out at 17.0 V ±1 % instead of 18.2,** 17.2 V at most with all tolerances (audit). Converter and cut-out share no part. Tested at every start by raising its input. Leaving out the clamp with the cut-out still at 18.2 V isn't allowed (audit).
