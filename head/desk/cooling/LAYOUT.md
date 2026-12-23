@@ -1521,3 +1521,9 @@ Smaller across always means higher. Below about 180 the board no longer fits bes
 **Cap on leaf springs instead of a guide (gryp, 23 December, not drawn, waits for audit).** A sealed skin does not work at 15 x 7 with 3.3 of travel. Instead the cap's plate sits on two thin leaf springs, one above the other, about 20 long, so nothing slides and nothing can stick there. Pocket out to 62.5 from the middle, free in the disc now that the USB-C's wires go to the other side. Switch looked at: ZF Ultraminiature DH, 8.4 x 2.7 x 6.55, sheet not read, only IP40. Open: plate level when pressed at its edge, dirt in the gap round the cap, travel after switching.
 
 **Spilled drinks, new open point:** the notch for the latch and the gap round the neck's foot both lead down to the lock with its 48 V contacts, and the disc is closed below by a plate. A drink would stay in there. Needed: drain holes in the bottom plate at the lowest spot, contacts and board above it or covered. With gryp, nogn, audit.
+
+**Cap and switches, audit's conditions (23 December):** nothing slides, at least 0.5 of air round the plate, it may tilt. A press anywhere on the cap opens at least one switch before the latch moves; both are only needed for the yes. Order: C1 or C2, then the latch, then A once the bolt is clear and before the contacts part, measured on real switches. Lifting the base and pulling the USB-C are the second and third stop. **Instructions have to say: "press the cap, or lift it, or pull the plug".** Bolt once with 200 N on the real part.
+
+**Test on the real cap:** dust, a sticky drink dried on, 10,000 presses, then again at about 45 and about 5 degrees C. Pass: at the middle and eight spots round the edge every press opens a switch with 15 N at most, and both close again on their own.
+
+Open with audit: a skin sealed all round does not fit, the gap stays open; and a drink on the 48 V contacts. Tipping at 22.4 N is enough on paper, the scale test decides.
