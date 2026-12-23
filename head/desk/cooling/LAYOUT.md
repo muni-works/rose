@@ -1677,3 +1677,9 @@ hart's board between the cameras and its small sensor board are out of the head.
 - **Desk base:** two more wires for the motors' own contacts at 20 V, still no part. Four thick and two thin ones fit side by side in the 12 wide channel.
 - **Open:** the motors' contacts part under load, because the latch is only pressed at the start; computer 2.6 A and motors with a 3 A fuse are more than the charger's 5. The latch as a stop needs a stronger switch, not found yet.
 - **Wires:** 10 past the turning, 16 through the nod. The loop's layout stays until the option is decided.
+
+**Oil is out for the nod, extra gear instead (gryp's second version, #234, 23 December, calculated, not decided).** A quarter circle of oil brakes only a quarter as much, so the chamber on the left and `damperroom.rs` are history. New: a gear behind each RS05, two clutches in series, 15 degrees a second nodding and 24 turning at most on the desk, 18 and 16 N with a hung program. Needs 10 to 12 per axis, no gear found yet.
+- **Turning, neck 10 to 12 taller:** possible. Desk base 190 x 24 still passes (`base.mjs` with the head 12 higher): 23.9 N light, 24.8 expected, audit wants 22. The head sits higher over the disc, gaps, levers and air stay. It shows, Cam decides.
+- **Nod, 6 on each side: does not fit today's head** (`jointwidth.rs`). gryp's arms would end at 43.0, the shell's inside is 42.5 at the axis; beside the opening only 1.6 of shell would be left at z 38. The head would have to be 4 to 5 wider per side at the bottom, the neck's top 74 instead of 62. Free without a change outside: about 2 to 3 in all.
+- **Further up in the head:** no, fan and tray are there.
+- Asked gryp: springs still needed, last step as a toothed piece at about 35 from the axis, length of each part in the stack.
