@@ -61,6 +61,13 @@ Part counts, area and voltages of 2 and 3 are guesses until someone draws them.
 - **Falls away elsewhere:** the brake board, both plugs with cables and their contact checks, four big capacitors with wires and splash sheets, air coils, the hard-short trip, U20 and its program, the hot spot behind the battery's wires.
 - **One fault is enough to be without a brake:** comparator, its supply or reference, switch, fuse, resistor or its wire. Switch, fuse, resistor and wire are noticed at once, the rest at the next start, by a short test. **That test has to lift the comparator's input, not drive the switch directly** (nerv), or it doesn't show that the channel really comes on at 53.3 V. A yes/no pin is enough to watch the switch, and nerv has free ones. The program ignores it while the channel brakes.
 - **Acceptable in the support:** yes, **once test 2 has passed for every motor type used** (audit), because then it ends in the strap. Until then no untested motor type runs in the robot. **If a type doesn't switch off, it isn't allowed in the robot:** then it takes two brakes that don't depend on each other, or another motor. **Not acceptable for walking freely.**
+- **Audit's conditions for drawing it (2026-12-23), the capacitors accepted in principle:**
+  - One ceramic open: still 57.0 V at most. With nerv's ten that's about 56.4 V by hand, 0.9 uF real each.
+  - The 2 us count from the voltage at the channel to current in the resistor, filter and switch included, over the whole temperature range. Measured once on every board.
+  - The 9 uF are real ones at 57 V, warm and old, read from the maker's curve. Not read yet.
+  - Before layout multisim runs it with cable inductance, 57.0 V at the motor's connector. In the same run: waking up from 0 V with the motors turning, and a STOP in the middle of a movement.
+  - The timer gets its own start test: the input held high a little too long has to set the STOP latches. The short pulse of the normal test stays under 1 ms, so the lab supply doesn't trip.
+  - **To solve while drawing (brake):** at the start only nerv's gentle charging feeds the brake bus. If the switch stays on there, the bus collapses and the channel loses its own supply long before 1 s. So the timer needs a supply that doesn't come from the brake bus, and its test has to work with the bus down.
 - **Nothing open at nerv for this decision.** All of it is read from the circuit, nothing is simulated or measured.
 
 ## Lab supply instead of the battery (hart's idea)
