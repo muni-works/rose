@@ -1,3 +1,4 @@
+; OUT OF DATE since 2026-12-23, NOT RELEASED, DO NOT MAKE: the hole for J1's cable is in the wrong place, and J2's screw heads get sunk. New cuts: ../lymb_mini_cables.loon. Older exports (STL, STEP) of this file are out of date too.
 ; 2-turret of the lymb mini, left arm, mirror image of 2-turret.loon. DO NOT MAKE until its exported file has been measured. Drawn in ../lymb_mini_shoulder.loon
 [use arm.lymb_mini_shoulder [part2-left]]
 [root part2-left "al6061"]

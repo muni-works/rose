@@ -585,7 +585,7 @@ Nobody within 1.5 m stays the rule, because the padding doesn't protect a finger
 - **Part 2 gets about 2 % weaker** (block model, 1.5 mm, slot on the other side of the hub; 2 mm for this one: 143 to 158 N·m in 6061 against 151 to 165 without). In 7075 that's still about 240.
 - **Checked in the drawing:** 28 positions, J1 −80 to 185°, J2 2.5 to 189°. The cables miss parts 1 and 2, the stop block, J1's motor and each other.
 - **Sticks out:** at the arm's end the bottom wire reaches 55 mm from J1's axis, 21 to 22 mm in front of its face. 53.5 was agreed with rose.
-- **Replacing J2's loop** without taking the motors apart: back cap off, loop out. **No plug fits there,** the XT30 (2+2) is 12.3 mm wide. So one crimp per wire at each end, one set beside the cheek, one inside the upper arm. Not drawn. J1's spiral only comes out with part 2 off.
+- **Replacing J2's loop** without taking the motors apart: back cap off, loop out. **No plug fits there,** the XT30 (2+2) is 12.3 mm wide. So one crimp per wire at each end, one set beside the cheek, one inside the upper arm. **The crimps sit outside the moving part of the loop, each one insulated and fixed in place** (coordinator, 2026-12-23), because wires break first right beside a crimp. So the loop is also clamped between each crimp and the part that moves. Not drawn. J1's spiral only comes out with part 2 off.
 - **Not known:** how long the wires last, how the stack behaves when it moves (it may need a thin tape around it), and whether the layers climb over each other.
 
 ## Before the arm goes above the present limit

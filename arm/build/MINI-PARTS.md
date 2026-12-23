@@ -13,11 +13,13 @@ Prices: **list** = seen on a shop's page earlier in 2026, may have changed. **gu
 | wire (plus and minus Cooner AS999-16, bonding AS999-18, thin CAN pair), plugs (XT30 2+2) | 1 lot | | $80 | guess |
 
 ## Have made
+**Out of date since 2026-12-23: `1-chest-plate` and `2-turret`, right and left,** and every STL or STEP made from them, also the ones that passed the check. The way for J1's cable changes ([why](../study/arm-range/README.md#cables-through-the-shoulder)). They get redrawn, exported and measured again after Cam has picked the shoulder's look. `1-stop-block` doesn't change.
+
 | file in `arm/fab-mini/` | material | right | left | each | sum, guess |
 |---|---|---:|---:|---:|---:|
-| `1-chest-plate`, `-left` (same cut, countersinks on the other face) | 6061-T6, 4 mm | 1 | 1 | 91 g | $90 |
+| **OUT OF DATE** `1-chest-plate`, `-left` (same cut, countersinks on the other face) | 6061-T6, 4 mm | 1 | 1 | 91 g | $90 |
 | `1-stop-block`, `-left` | 42CrMo4, hardened and tempered, 700 MPa yield or better | 1 | 1 | 59 g | $180 |
-| `2-turret`, `-left` | 7075-T651, milled | 1 | 1 | 314 g | $520 |
+| **OUT OF DATE** `2-turret`, `-left` | 7075-T651, milled | 1 | 1 | 314 g | $520 |
 | `3-right` and `3-left` | 7075-T651, milled | 1 + 1 | 1 + 1 | 122 g | $320 |
 | `4-upper` | 7075-T651, milled | 1 | 1 | 205 g | $250 |
 | `5-forearm` | 7075-T651, milled | 1 | 1 | 173 g | $250 |
