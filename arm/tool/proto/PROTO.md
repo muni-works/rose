@@ -1,5 +1,8 @@
 # chuk v3: in-house prototype (FDM + desktop CNC)
 
+> **OUTDATED (2026-12-23): do not use the three tool plates (`chuk3_tool_plate_fdm*`) with the new arm half, or as a pattern.** They have the old Ø3 latch hole and three equal lugs, so they would go into the new arm half in three positions, two of them wrong. `chuk3_base` and `chuk3_claw_ring` are the old arm half, outdated too.
+> `chuk3_base` and the tool plates are also drawn **mirrored**: `gen_chuk3.py` gives the angles with the arm half facing down and the tool facing up, these files use the same angles the other way up. The claw ring is the right way round, so its screw holes miss the base by 5°.
+
 > **DO NOT MAKE `chuk3_base`: its exported files were wrong and have been removed (2026-12-22).** Removed: `stl/chuk3_base.stl`, `chuk3_base.gcode.3mf` and `chuk3_round1_kit.3mf` (the base was on that plate). Don't use older copies of them from git history or from another checkout.
 > - **Why:** the exported shape is wrong: the outer wall beside the release-button slot is damaged. The design in `chuk3_base.loon` is unchanged. The export reports ok and `vcad check` passes, because that check covers printability, not whether the shape matches the design.
 > - **STEP: on hold, do not make parts from it,** also for round 2.

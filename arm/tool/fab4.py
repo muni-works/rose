@@ -234,9 +234,11 @@ def ops_list(g):
           % (G4.CLR[FR], g.CL, g.zrs - g.dr, g.zrs + g.dr, g.dr, {'M2': 3.8, 'M2.5': 4.7}[FR] + 0.2, g.FL, g.zl[0], g.zl[1], g.TC)),
          ('pinion', 1, 'steel m1 %dT, bore Ø8 H7: cross-drill Ø%g through pinion + shaft at assembly for the spring pin' % (round(2 * R), 2 if R == 10 else 1.5)),
          ('shaft', 1, 'Ø8 h6 ground steel, cut to %.1f, chamfer both ends' % (g.zm - 1.5 - g.zbr)),
-         ('hub', 1, 'turned 6061: Ø32 x 6, Ø17.75 x 1.5 pilot recess on top (EduLite spigot height TBC), Ø8 press bore from below (H7 -0.015 interference, est), %dx Ø4.5 on Ø24 with Ø7.5 x 3 counterbores from below, 3x Ø4 H7 pin holes 4.5 deep on Ø24 at 30/150/270 deg (PCD TBC); black anodize' % g.nhub),
+         ('hub', 1, 'turned 6061: Ø32 x 6, flat top (the EduLite output is level, no spigot), Ø8 press bore from below (H7 -0.015 interference, est), %dx Ø4.5 on Ø24 with Ø7.5 x 2.4 counterbores from below, 3x Ø4 E8 (+0.02 / +0.038) reamed holes 3.3 deep from the top on Ø17.7 +-0.02 at 30/150/270 deg, true to the Ø8 bore: the EduLite brings its own pins and only they centre the hub (measure them first); mask the pin holes and the bore; black anodize' % g.nhub),
          ('POM bars', 2, 'machine from POM-C sheet: %.0f x %.2f x %.2f (+0/-0.02 on the %.2f height: it sets the rack running clearance), drill the stack-bolt holes (Ø%.1f) at %s%s' % (2 * g.PL, g.bar_t, g.z2 - g.z1, g.z2 - g.z1, G4.CLR[g.FB], ', '.join('(%.1f, %.1f)' % p for p in g.pos['foot'] + g.pos['shell'] + g.pos['sd_thru'] if p[1] > 0), '' if g.BENT else '; tap 2x M3 x 5.5 into the outer face at x +-6, mid-height (spine ties)')),
          ('688ZZ seat', 1, 'bottom plate Ø16.0 laser bore: check the fit; Loctite 641 retains the bearing (axial load ~0: the two racks cancel the separating force)')]
+    if g.size == 'mini':
+        o.append(('motor plate', 1, 'countersink the two holes at 14.5 / 194.5 deg 90 deg, Ø6.3 on the UNDERSIDE (rack side), so the M3 flat heads sit flush: the racks run right under them (the laser shop does not countersink 2 mm sheet)'))
     if g.SLEEVE:
         o.append(('sleeve', 1, 'cut the 2.5" x 0.049" 6061-T6 tube to %.1f (square, deburr), black anodize' % (g.ZT - G4.DECK_T - g.zcol() - 1.0)))
     o.append(('chuk tool plate', 1, 'chuk v3 tool plate Ø48 (gen_chuk3.py --tool --gryp, rose claude/gryp-nub): 4x Ø3.4 countersunk 90 deg at r %.1f, %s deg, heads 0.9 under the top in a Ø6.2 counterbore; 3x Ø6.5 x 2.5 pockets in the underside at r %.2f, 0/90/270 deg (the disc button heads); 0.8 deep pocket r 17-23 for the pad PCB ring, which covers the screw heads (the pogo pins wipe r 17.6-22.4); cable slot under the ring at 180 deg (r 19-22, y +4..+12)'
@@ -246,7 +248,7 @@ def ops_list(g):
 
 def bought(g):
     R, RK = g.R, g.RK
-    b = [('EduLite 05 (RobStride EL05) actuator', 1, 'RobStride / distributor', 'clock it so the connector faces 180 deg (the pad strip side)'),
+    b = [('EduLite 05 (RobStride EL05) actuator', 1, 'RobStride / distributor', 'clock it so the connector faces 217 deg: the back holes then sit at 0/90/180/270, the front ones at 14.5 + 45k'),
          ('m1 rack, 6061 aluminium, %gx%g, pitch line %g from the back (verify), >= %.0f long' % (RK, RK, RK - 1, g.RL), 2, 'gear stock house (KHK / MISUMI / RS type)', 'cut + secondary op, see Secondary ops'),
          ('m1 spur pinion %dT, steel, 20 deg, bore Ø8 H7, face >= %g, hubless (or hub turned off)' % (round(2 * R), RK), 1, 'gear stock house', ''),
          ('ground shaft Ø8 h6, steel', 1, 'MISUMI / McMaster type', 'cut to length'),
@@ -265,19 +267,19 @@ def bought(g):
 
 def assembly(g):
     FB, FR = g.FB, g.FR
-    sd = ('4x M3 flat heads from the motor plate UNDERSIDE through the plate and the standoffs into the EduLite front (45 + 90k deg)'
-          if g.size == 'gryp' else '2x M3 low heads from under the motor plate at 11 / 191 deg (the 56 / 236 deg pair comes in step 8, through the bar)')
+    sd = ('4x M3 flat heads from the motor plate UNDERSIDE through the plate and the standoffs into the EduLite front (59.5 + 90k deg)'
+          if g.size == 'gryp' else '2x M3 flat heads from the motor plate UNDERSIDE at 14.5 / 194.5 deg (the 59.5 / 239.5 deg pair comes in step 8, through the bar)')
     S = [
         'Secondary ops first (BOM: Secondary ops): racks cut, end-tapped and hard anodized; carriers drilled / tapped / countersunk; POM bars machined; hub turned; shaft cut.',
-        'Hub: press the Ø8 shaft into the hub from below (flush with the pilot-recess floor). Slide the pinion on to its height (bottom face %.2f above the bottom plate underside, i.e. 0.2 over the bottom plate), Loctite 648, cross-drill and drive the spring pin.' % (g.z1 + 0.2),
-        'Hub to the EduLite output: 3x Ø4 pins, then %dx M4 x 6 low heads (Loctite 243) up into the output. Clock the EduLite so its connector faces 180 deg.' % g.nhub,
+        'Hub: press the Ø8 shaft into the hub from below (its end 1.5 below the hub top). Slide the pinion on to its height (bottom face %.2f above the bottom plate underside, i.e. 0.2 over the bottom plate), Loctite 648, cross-drill and drive the spring pin.' % (g.z1 + 0.2),
+        'Hub to the EduLite output: on to its own three Ø4 pins, then %dx M4 x 6 low heads (Loctite 243) up into the output, 2.1 - 2.7 into its 3.0 deep holes. Clock the EduLite so its connector faces 217 deg.' % g.nhub,
         'Motor plate: put the 4 standoffs on the EduLite front, the motor plate under them, %s. Loctite 243.' % sd,
         'Spines: stick the gap pads on the EduLite can, slide each spine on: the motor plate tab drops into the spine slot.' + ('' if g.BENT else ' (gryp: the 4 spine-to-bar M3 flat heads go in at step 8, once the bars are in.)'),
         'Bottom plate: Loctite 641 the 688ZZ into its bore, top face 0.1 proud of the plate top.',
         'Fingers: on each rack, lay the blade ear on the rack\'s inner end and the carrier behind it; 2x %s flat heads (10.9, Loctite 222) through carrier + ear into the rack end; 2x %s from the blade side into the carrier.' % (FR, g.FL),
         'Rack stack: POM bars on the bottom plate, racks between pinion side and bar (blades down through the plate slots), both jaws at the closed mark with the pinion at its zero; close with the motor plate / EduLite sub-assembly (shaft into the 688ZZ). %s%s. Check: racks slide with 0.2 z / 0.3 y running clearance, no binding over the stroke.' % ('Foot bolts: clamp each bent spine in place, match-drill its foot Ø%.1f through the bottom plate hole (the hole is left out of the flat pattern: it is too close to the bend to cut), deburr; then %s up through foot + bottom plate + bar into the tapped motor plate' % (G4.CLR[FB], FB) if g.BENT else 'Spine ties (4x M3 x 8 flat heads through the spines into the tapped POM bars)', '; mini: 2x M3 through-bolts from under the bottom plate through the bar and motor plate into the standoffs at 56 / 236 deg' if g.size == 'mini' else ''),
         'Jaws: slide each PA12 jaw on its blade, 2x %s x 5 low heads from the pad seat into the tapped blade; bond the TPU pads (770 primer, then 406).' % g.FJ,
-        'Shell: route the EduLite lead up the can at 180 deg. Press the Ø3 dowels into shell_a\'s crossbar-end bosses; close shell_a and shell_b round the frame; 4x %s x %g from below through the bosses into the tapped motor plate.' % (FB, g.L_shell),
+        'Shell: XT30(2+2) plug into the EduLite: wires soldered to leave upwards, not straight out (2 mm between the cups and the column); lead up and round to the notch at 160 deg. Press the Ø3 dowels into shell_a\'s crossbar-end bosses; close shell_a and shell_b round the frame; 4x %s x %g from below through the bosses into the tapped motor plate.' % (FB, g.L_shell),
     ]
     if g.SLEEVE:
         S.append('Column: slide the sleeve down over the spines (gap pads on the spines\' outer faces) onto the flare, over the shell\'s spigot lip; drop the deck ring on the spine shoulders (tabs in its notches, cable notch at 180 deg).')

@@ -1,0 +1,9 @@
+DO NOT PRINT OR MAKE these files (2026-12-23):
+
+- chuk3_base.stl: drawn mirrored. Also has a damaged outer wall, see DO-NOT-MAKE-chuk3_base.txt.
+- chuk3_tool_plate_fdm0.15.stl, fdm0.25.stl, fdm0.35.stl: drawn mirrored. Old 3 mm latch hole and three equal lugs, so they would also go into the new arm half in wrong positions.
+- chuk3_claw_ring.stl: drawn the right way round, but it belongs to the base above. Its screw holes miss that base by 5 degrees.
+
+Reason: ../../gen_chuk3.py gives its angles with the arm half's face down and the tool's face up. The base and the plates use the same angles the other way up.
+The same goes for ../chuk3_round1_kit.3mf and ../chuk3_base.gcode.3mf, which are made from these files.
+The new arm half is a different part. See ../PROTO.md.
