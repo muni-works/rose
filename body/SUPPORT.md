@@ -2,7 +2,7 @@
 
 > **State of 2026-12-23:** hart, gryp and audit no longer exist; the coordinator decides instead. The neck is motors only, without a slipping clutch: **rows with a "free head" come from the old neck.** Joint friction isn't measured on a bench, so the falls without any friction count.
 
-**DO NOT MAKE, DO NOT BUY YET.** This page says what the support has to do. Only the bow and its lugs are drawn; nothing is ordered or tested. All forces are simulated for a **28 kg** robot (it weighs 27.4 by the drawings) with a rigid frame, or worked out by hand.
+**DO NOT MAKE, DO NOT BUY YET.** This page says what the support has to do. Only the bow and its lugs are drawn; nothing is ordered or tested. All forces are simulated for a **28 kg** robot (it weighs 27.6 by the drawings) with a rigid frame, or worked out by hand.
 
 **In short**
 - A frame with a clear 0.8 m around the robot, one fixed point above it, and a **stretchy strap: at most 50 mm of slack for standing, 10 mm while a slow squat moves, none for a held squat.** It was 50 to 100 before; with the taller, narrow body a knee touches at 100.
@@ -144,7 +144,7 @@ The strap's stretch is measured: 25 to 50 mm under 100 kg, the whole line.
 
 | Part | Made from | Weight |
 |---|---|---:|
-| Lug, one per side, both the same | milled 7075-T6 | 405 g each |
+| Lug, one per side, both the same | milled 7075-T6 | 519 g each |
 | Bow | cut from 24 mm 7075-T651 plate, 340 mm wide, 329 high | 1,100 g |
 | Pin, one per side | hardened steel, 12 mm, about 40 mm long, head outside, split pin inside | about 40 g |
 
@@ -155,11 +155,15 @@ The strap's stretch is measured: 25 to 50 mm under 100 kg, the whole line.
 | Head to bow, upright | 55 mm |
 | Head to bow, swung anywhere up to 70 degrees | 53 mm |
 | **Same, with 2,000 N on it, 30 degrees to the side:** the bow bends 9 mm, 0.3 mm of play at each foot | **52 mm** |
-| Head to lug | 50.3 mm at the expected height of 89.5, 49.9 at the lowest |
-| Neck to lug | 7.5 mm |
+| Head to lug | 50.4 mm at the expected height of 89.5, 50.0 at the lowest |
+| Head to the lug's screw heads, lowest height | 47.1 mm outer pair, 47.3 inner pair (46.8 if its round head is counted as a full cylinder) |
+| Neck to lug (outline, neck not final) | 11.5 mm |
 
 - **The first version had only 30 mm.** Its legs stood too close at the bottom. The pins are now 27 mm further out on each side, and the bow is narrower on top. The strap hangs from the same height as before.
-- **The lug stands on the neck plate** and is held by four M5x25 from above, with a 1 mm washer. The same screws hold the neck plate. About 7.7 mm of thread sits in the uprights.
+- **The lug stands on the neck plate** and is held by four M5x25 from above, which also hold the neck plate. Their tips stop 1.1 mm above the bottom of the 9 mm holes, with 7.9 mm of thread in the uprights:
+  - **Outer pair (y 50), the ones that carry:** normal head, class 12.9, no washer.
+  - **Inner pair (y 30):** flat button head, 10.9, **always with a 1 mm washer.** Without it the tip reaches the bottom. The flat head keeps the distance to the robot's head; a normal one there would leave 44.6 mm.
+- **The foot is 136 mm wide** and its top rises in steps away from the head.
 - **The bow swings about the pin** (124 mm to the side, z 363.5) and stops at 70 degrees to the front and back, on the sloped floor of the lug's slot.
 - **Inside it's 236 mm wide at the pins and 300 further up, its underside at z 640.** The shackle's hole is 13 mm wide, 297 mm above the pins.
 - **The second strap** goes through a 13 mm hole in each lug, not through bow or pins. Under it there are 13 mm of room for a shackle. It shares the lug and its four screws with the bow, though: if a lug comes off, both are gone on that side.
@@ -170,30 +174,32 @@ The strap's stretch is measured: 25 to 50 mm under 100 kg, the whole line.
 
 | Lug | Neck plate | Front plate | Rear plate | Deck |
 |---:|---:|---:|---:|---:|
-| **about 1.0** | 3.0 | 3.0 | 4.8 | 9.0 |
+| **2.2** | 3.7 | 4.8 | 5.6 | 12 |
 
-All of them 7075-T6.
+All of them 7075-T6. With arms hitting their stops at the same time: [`CHEST.md`](loon/mini/CHEST.md), "Together with the strap of the support".
 
-**The lug isn't strong enough yet and gets redrawn.** An earlier sum gave it 1.7, with its foot glued to the neck plate. In truth the foot lifts off at its outer edge and hangs on the two outer screws. With that in the sum it starts to bend at about 2,000 N, where it narrows from 114 to 80 mm (y 65): 1.15 pulled straight up, 1.0 with the bow pulled 30 degrees to the side. The second case is the worst one: 2,110 N up and 570 N inward on one pin. The plates' figures come from the glued sum; the neck plate stays above 2.5 with the foot lifting.
+**The lug was redrawn on 23 December.** The first one had 1.0: an earlier sum said 1.7, but with its foot glued to the neck plate. In truth the foot lifts off at its outer edge and hangs on the two outer screws. All figures here now have the foot free to lift, the four screws as parts of their own, and nothing from the tightening counted.
 
-**The four screws of each lug, M5x25.** Bow and second strap both hang on them. Foot lifting off, no help from the tightening counted, worst case as above:
+- **The worst case is the bow pulled 30 degrees to the side:** 2,110 N up and 570 N inward on one pin. The lug keeps 2.3 with 1.25 mm blocks and 2.2 with 1 mm blocks; pulled straight up it's 2.7.
+- **Left out, as before:** the most stressed 30 mm3, because sharp inside corners read too high in a block model. Leaving out only 8 mm3 gives 1.8 in the worst case. Those spots are the bottom edge of the inner notch and the rims of the outer screw holes; the real part gets rounded there (1 mm).
+
+**The four screws of each lug.** Bow and second strap both hang on them. Worst case as above:
 
 | | Load or limit | Margin |
 |---|---:|---:|
-| Each of the two outer screws (y 50) | **6.5 kN,** 5.6 pulled straight up | |
-| Each of the two inner screws (y 30) | next to nothing | |
-| Outer screw, class 12.9, until it stretches | 15.6 kN | **2.4** |
-| Same in 10.9 | 13.3 kN | 2.0 |
-| Thread in the 7075 upright, 7.7 mm in it, 6.9 counted | 20 kN | **3.1** |
-| Lug under the washer, 10 mm across, tightening included | 190 MPa | 2.6 |
-| Neck plate under the lug's edge | 53 MPa | 9 |
+| Each of the two outer screws (y 50) | **4.7 kN,** 4.0 pulled straight up | |
+| Each of the two inner screws (y 30) | about 0.1 kN | |
+| Outer screw, class 12.9, until it stretches | 15.6 kN | **3.3** |
+| Same in 10.9 | 13.3 kN | 2.8 |
+| Thread in the 7075 upright, 7.9 mm in it, 7.1 counted | 20.6 kN | **4.4** |
+| **Thread, tightening and strap together** | 9.0 kN | **2.3** |
 | Neck plate straight under the screw heads (M5x18, no lug) | 210 MPa | 2.4 |
 
-- **Class 12.9, tightened to 7 N.m, dry.** That's about 7 kN, between 6 and 9 depending on friction. Tightening and strap together put about 10.5 kN on a screw: under the 13.8 it's rated for, and 1.9 below the thread's limit.
-- **Why more than a rigid lug would give** (3.4 kN): the thin foot bends, so it presses on the plate at about y 35 instead of at its inner edge, y 22. Two separate sums agree within 5 %.
+- **Outer pair: class 12.9, tightened to 7 N.m, dry.** That's about 7 kN, between 6 and 9 depending on friction. With the strap's pull the screw then has up to 9.0 kN, of 13.8 it's rated for. At the slippery end (9 kN from tightening) it's 10.7, and the thread keeps 1.9. **Inner pair: 4 N.m,** they only hold the foot down.
+- **The tightening sum is a beam by hand,** the 4.7 kN comes from the block model. Without tightening the two agree within 17 %, the beam is higher.
 
 - **The chest isn't clamped in this sum, because it isn't in a fall:** arms, head and battery hold back by their weight. The waist takes 75 N.m, a good deal more than the fall simulation showed at the moment of the pull (about 55 when scaled to 2,000 N).
-- **The bow:** 6.3 straight up, 4.4 at 22 degrees to the side, 3.6 at 30 degrees. By hand formula, as a frame. Sideways one pin gets up to 2,110 N up, 6 % more than the 2,000 in the plates' figures: take 6 % off those. The lug's own figure has it in already.
+- **The bow:** 6.3 straight up, 4.4 at 22 degrees to the side, 3.6 at 30 degrees. By hand formula, as a frame. Sideways one pin gets up to 2,110 N up, 6 % more than the 2,000 of the other directions. That case is in all figures above.
 - **Hands stay away from bow and head while the neck has power.**
 - **Keep the 44 mm between the lugs at the back open:** the button that releases the head is reached there.
 
@@ -202,10 +208,10 @@ All of them 7075-T6.
 | Arm goes | Lug alone | Bow upright | Bow swung 35 or 70 degrees |
 |---|---:|---:|---:|
 | sideways, elbow straight / bent 90 / 120 | 145 / 145 / 145 | 155 / 120 / 105 | 155 / 145 / 110 |
-| forward, elbow straight / bent 90 / 120 | 125 / 125 / 125 | 155 / 145 / 110 | 125 / 85 / 75 |
+| forward, elbow straight / bent 90 / 120 | 125 / 125 / 120 | 155 / 145 / 110 | 125 / 85 / 75 |
 | backward, elbow bent 120 | no touch | no touch | 75 |
 
-- **Off:** one side at a time, because the same screws hold the neck plate. Four M5x25 out, lug off, four M5x18 in. Then nothing of it stays on the chest except screw heads, 5 mm high, within 55 mm of the middle.
+- **Off:** one side at a time, because the same screws hold the neck plate. Its four long screws out, lug off, four M5x18 in. Then nothing of it stays on the chest except screw heads, 5 mm high, within 55 mm of the middle.
 - **Never put the long screws back in without the lug:** their holes are 9 mm deep, so they would hit the bottom and leave the neck plate loose.
 - **The cover gets one flush lid per side** in its slope to the neck, because the screws sit under it. Lid off, lug in, four screws. The lids keep rain out like the rest of the cover. Agreed as the plan (coordinator, 2026-12-23), drawn together with the cover. Cam sees a picture first, lid closed and lid off.
 - **Full arm range is never tested in this support,** but seated: step in [`MINI-TO-WALKING.md`](MINI-TO-WALKING.md), "Testing a raised arm".

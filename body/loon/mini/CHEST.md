@@ -66,16 +66,23 @@ Loads agreed with lymb, on both shoulders at once and always in the worst combin
 - **The waist motor's own bearing takes all of it.** See the next section.
 
 ### Together with the strap of the support
-The lugs for the bow stand on the neck plate ([`SUPPORT.md`](../../SUPPORT.md), "Bow and lugs"). **The worst that can come together: both arms hit their stops at 230 N.m each in the same moment as the strap pulls 2,000 N on one lug.** Calculated with lymb's plate in place, in the 7 combinations I expected to be worst:
+The lugs for the bow stand on the neck plate ([`SUPPORT.md`](../../SUPPORT.md), "Bow and lugs"). Lowest margin of the four plates, all 7075, with 2,000 N on one lug. Lug and neck plate can lift off what they stand on; only their screws hold them:
 
-| All four in 7075 | Front | Rear | Deck | Neck plate |
+| | Neck plate | Front | Rear | Deck |
 |---|---:|---:|---:|---:|
-| Strap alone | 3.0 | 4.8 | 9.0 | 3.0 |
-| Both together | 2.0 | 2.0 | **1.9** | 2.0 |
+| Strap alone | 3.7 | 4.8 | 5.6 | 12 |
+| **Strap and one arm at its stop, 230 N.m, in the same moment** | 1.9 | 2.0 | 2.0 | 3.5 |
+| Strap and both arms at their stops, screws tightened to about 5 kN each | 1.8 | 1.9 | 2.0 | 2.9 |
+| The same without any tightening | **1.19** | 1.42 | 1.42 | 1.9 |
 
-- **Rear plate and neck plate are 7075 too now** (coordinator, 2026-12-23), same shapes. As 6061 they would be at 1.1 with both together. The rule of one raised arm stays, because of the waist motor's bearing.
-- **The four small threads for the two brackets** keep 3 in the same combinations: up to 50 MPa there, times 3 for the hole (by hand).
-- With the rule below (one raised arm, nothing in its hand) this load can't come up. In the simulated falls the strap pulls hardest about 0.2 s after the motors go off.
+- **One arm is what the rule below allows,** and it keeps more than our goal of 1.5 everywhere. That sum leaves out the tightening, which would help.
+- **Both arms, third row:** counts 5 kN per screw, not the 7 kN that 7 N.m should give, because tightening by hand scatters by 30 % and more. **Fourth row:** leaves the tightening out altogether, so it reads too low.
+- **The 1.19 is accepted because only one arm may be raised at a time** (rule below; coordinator, 2026-12-23). **If that rule is ever lifted, this has to be calculated again first.**
+- **An earlier version of this table had 2.0, 2.0, 2.0 and 1.9 for both arms, and 3.0, 3.0, 4.8 and 9.0 for the strap alone.** It treated all joints as glued. Both arms got worse without the glue. The strap alone got better for two other reasons: the first lug was narrow at its foot and pulled on one edge of the neck plate, and that sum left out lymb's shoulder plates, which tie front and rear plate together.
+- **Still treated as one piece:** uprights and deck, and the hub on the waist motor.
+- Calculated with 2 mm blocks, the most stressed 30 mm3 left out, in the directions and arm combinations I expected to be worst.
+- **The four small threads for the two brackets** kept 3 in the earlier sum: up to 50 MPa there, times 3 for the hole (by hand).
+- In the simulated falls the strap pulls hardest about 0.2 s after the motors go off.
 
 ## The waist motor's bearing: an estimate
 **It has room to spare for walking, just enough for a fall into the strap, and about 2.4 times too little for two raised arms falling at once.** RobStride gives no rating and doesn't say what bearing is inside.
@@ -113,7 +120,7 @@ Ratings come from search results, not read in the makers' tables. A single ball 
 |---|---|
 | Deck hub to the waist motor's output | 6x M4x14 in counterbores, not longer: 4.5 mm goes into the motor and 1.5 stays free. 3x 4 mm pins. By hand about 2.75 kN on the worst screw at 180 N.m |
 | Uprights to the deck, from below | 8x M5, 11.5 mm of thread, one 4 mm pin per side and plate |
-| Lugs of the support and neck plate to the uprights, from above | 8x M5x25 **class 12.9,** 1 mm washers, 7 N.m dry, about 7.7 mm of thread. Up to 6.5 kN on each outer one: screw 2.4, thread 3.1 ([`SUPPORT.md`](../../SUPPORT.md), "Bow and lugs"). Not longer: the thread is 9 deep. **Without the lugs M5x18, never the long ones:** they would hit the bottom and leave the plate loose |
+| Lugs of the support and neck plate to the uprights, from above | Per lug, outer pair: 2x M5x25 **class 12.9,** no washer, 7 N.m dry, 7.9 mm of thread. Inner pair: 2x M5x25 button head with a 1 mm washer, 4 N.m. Up to 4.7 kN on each outer one: screw 3.3, thread 4.4 ([`SUPPORT.md`](../../SUPPORT.md), "Bow and lugs"). Not longer: the thread is 9 deep. **Without the lugs M5x18, never the long ones:** they would hit the bottom and leave the plate loose |
 | lymb's plate to the uprights | 5x M4 per side, 14 mm deep |
 | nerv, converter, resistors, USB clamp | M3 and M4, see the drawing |
 | Socket bracket to the rear plate | 2x M3x16 with 6 mm spacers, the shield under them |

@@ -1,10 +1,10 @@
 # Mass budget: mini and full
 
-**Mini 27.4 kg. Full 60 kg.** Nothing has been weighed. The part-by-part lists are `mini.loon` and `full.loon`; run either one to print its totals. The walking simulation uses 26.8 kg.
+**Mini 27.6 kg. Full 60 kg.** Nothing has been weighed. The part-by-part lists are `mini.loon` and `full.loon`; run either one to print its totals. The walking simulation uses 26.8 kg.
 
 | | Total | Likely range | Every line at its low / high | Planned with before |
 |---|---:|---:|---:|---:|
-| Mini | **27.4 kg** | 26.7 to 28.6 | 24.8 / 31.0 | 23 kg |
+| Mini | **27.6 kg** | 26.9 to 28.8 | 25.0 / 31.2 | 23 kg |
 | Full | **60.2 kg** | 57.4 to 62.8 | 51.4 / 69.5 | 45 kg |
 
 The likely range assumes the errors of the lines are independent. It doesn't cover a part nobody has thought of.
@@ -17,15 +17,15 @@ The likely range assumes the errors of the lines are independent. It doesn't cov
 | Eight RS06 instead of six, two RS02 fewer | | +0.5 kg |
 | Fan, stops, neck ball and other guesses that aren't built | 0.6 kg | gone |
 
-**It passed the 25 kg at which I was to speak up, and the 26 kg planned as the high case.** The simulation already counts with it. **The support is worked out for 28 kg.** The likely range now reaches 28.6, so weigh the robot before its first drop test. The sit runs used 24.5 kg +-8 %, so 27.4 is just over their upper end (26.5).
+**It passed the 25 kg at which I was to speak up, and the 26 kg planned as the high case.** The simulation already counts with it. **The support is worked out for 28 kg.** The likely range now reaches 28.8, so weigh the robot before its first drop test. The sit runs used 24.5 kg +-8 %, so 27.6 is just over their upper end (26.5).
 
-**0.9 kg of it came with the support's bow:** two lugs with pins on the neck plate, which stay on as long as the support is used. The bow (1.1 kg) hangs on the strap and isn't counted.
+**1.1 kg of it comes with the support's bow:** two lugs with pins on the neck plate, which stay on as long as the support is used. The bow (1.1 kg) hangs on the strap and isn't counted.
 
 | Where the numbers come from | Mini | Full |
 |---|---:|---:|
 | Weighed | 0 | 0 |
 | Maker's sheet (motors, converter) | 7.6 kg | 20.9 kg |
-| From our model | 9.0 kg | 10.6 kg |
+| From our model | 9.3 kg | 10.6 kg |
 | Estimates from lymb, skul, hart, nerv | 8.9 kg | 24.0 kg |
 | Guess | 1.8 kg | 4.7 kg |
 

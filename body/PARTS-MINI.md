@@ -53,7 +53,7 @@ All prices are my own guesses for one robot from an online shop, possibly wrong 
 | Bracket for the charging socket | `chest_mech` | 6061-T6 sheet, 3 mm | 1 | 22 g | $15 |
 | Shield behind the charging socket | `chest_mech` | plastic sheet (polycarbonate), 1 mm, bent | 1 | 5 g | $5 |
 | Bracket for the fuse holder | `chest_mech` | 6061-T6 sheet, 3 mm | 1 | 13 g | $15 |
-| Lug for the support's bow | `support_mech` | 7075-T6 | 2 | 405 g | $120 |
+| Lug for the support's bow | `support_mech` | 7075-T6 | 2 | 519 g | $120 |
 
 ## Bought small parts, battery, wiring
 | What | Number | Each | Basis |
@@ -66,7 +66,7 @@ All prices are my own guesses for one robot from an online shop, possibly wrong 
 | Bushing [igus GFM-0810-10](https://uk.rs-online.com/web/p/plain-bearings/2692709) and [GFM-0810-08](https://uk.rs-online.com/web/p/plain-bearings/2692708) | 4 + 4 | $1 | search result only (GBP 0.60) |
 | Ankle pins 8 mm hardened, 4 mm and 3 mm pins, shims 5x10x0.5 | 1 lot | $20 | guess |
 | Screws for legs, pelvis and chest | 1 lot | $40 | guess |
-| **Neck plate screws, two sets, bagged and labelled apart:** M5x25 class 12.9 with 1 mm washers **only with the support's lugs on**, M5x18 **without them.** The long ones without a lug hit the bottom of their holes and leave the neck plate loose | 8 + 8 | in the line above | |
+| **Neck plate screws, two sets, bagged and labelled apart:** **"WITH LUGS":** 4x M5x25 class 12.9, normal head, no washer, and 4x M5x25 with flat button head (ISO 7380, 10.9), each with a 1 mm washer. **"WITHOUT LUGS":** 8x M5x18. The long ones without a lug hit the bottom of their holes and leave the neck plate loose | 8 + 8 | in the line above | |
 | Stop switch that stays pressed, start button | 1 each | $30 together | guess, no models chosen |
 | Charging socket Weipu SP1312/S2, plug SP1310/P2 for the charger's cable, and a cap that closes flush with the cover | 1 + 1 + 1 | $10 | nerv: socket about $3.60 at DigiKey; the rest is a guess, no cap chosen |
 | Fuse for the charging wire: holder Schurter 0031.1622, fuse Schurter SHF 6.3 x 32 mm. **Value open** until the pack's label states a charging current | 1 + 1 | $12 | nerv: holder about 8 pounds in a box of 50, fuse about $1 |
