@@ -3,6 +3,7 @@
 //! Chain: motor (constant power, cm= uF) - limb cable - port (2.2 uF, SMBJ58A, cp= uF with rx= ohm and track= nH) - FSV20100V - brake cable - bus. The other ports are behind their own diodes and take no part.
 //! Bus: n= capacitors 470 uF, each with its own wires; four strings of rd= ohm and 2x 4.7 uF; two channels, each resistor - choke - Y with its two freewheel diodes. X is taken as on from its first decision (held 2 ms).
 //! By rule: the comparators (delay dly=, threshold on=, output 0 or 12.1 V through 40 ohm). Real circuit: divider with 100 pF, 9.1M and 1.3M/22 pF feedback, gate of Y through 10 ohm.
+//! bad= ohm, cbad= share of 470 uF: one more capacitor that has gone bad without anyone noticing, beside the n= others.
 //! mode=one prints one run. mode=search tries n_try= sets of tolerances, random and then climbing, and reports the worst; every value stays inside brake's own ranges. row=0 four new, 20 C; 1 four old, -10 C; 2 three old, -10 C.
 use std::collections::BTreeMap;
 use vcad_ecad_sim::circuit::power::{ClampModel, MlccModel, PowerDevice};
@@ -22,6 +23,7 @@ fn sim(p: &P, h: f64, end: f64, every: f64) -> Out {
     let tvs = k.add(Device::Power(PowerDevice::Clamp { a: 0, k: port, model: ClampModel::tvs(64.4, 1e-3, 93.6, 6.4) }));
     k.add(Device::Power(PowerDevice::Clamp { a: port, k: sock, model: ClampModel { v_br: 100.0, i_test: 1e-3, r_br: 0.05, v_f0: 0.45, r_f: 0.013 } })); pre.push((k.add(Device::Capacitor { p: sock, n: 0, c: 0.2e-6 }), v0));
     for _ in 0..g("n") as usize { let (x, y) = (k.node(), k.node()); k.add(Device::Inductor { p: bus, n: x, l: g("lw") * 1e-9 }); k.add(Device::Resistor { p: x, n: y, r: 0.033 * g("esr") }); pre.push((k.add(Device::Capacitor { p: y, n: 0, c: 470e-6 * g("c") }), v0)); }
+    if g("bad") > 0.0 { let (x, y) = (k.node(), k.node()); k.add(Device::Inductor { p: bus, n: x, l: g("lw") * 1e-9 }); k.add(Device::Resistor { p: x, n: y, r: g("bad") }); pre.push((k.add(Device::Capacitor { p: y, n: 0, c: 470e-6 * g("cbad") }), v0)); }
     { let (x, y) = (k.node(), k.node()); k.add(Device::Inductor { p: bus, n: x, l: g("ls") * 1e-9 / 4.0 }); k.add(Device::Resistor { p: x, n: y, r: g("rd") / 4.0 + 2e-3 }); pre.push((k.add(Device::Capacitor { p: y, n: 0, c: g("cb") * 1e-6 }), v0)); }
     // Four deciders: 0 = AX, 1 = AY, 2 = BX, 3 = BY. The reference stands where the switching point comes out at on=.
     let (rt, rb, rf) = (400e3, 41675.0, 9.1e6); let gg: f64 = 1.0 / rt + 1.0 / rb + 1.0 / rf; let mut dec = vec![];
@@ -62,7 +64,7 @@ fn main() {
     // name, low, high. A value given on the command line is fixed.
     let r: Vec<(&'static str, f64, f64)> = vec![("p", 200.0, 1000.0), ("c", 0.8, 1.2), ("esr", elo, ehi), ("lw", 20.0, 60.0), ("cb", 5.0, 10.0), ("rd", if plan > 0.0 { 0.15 } else { 0.22 }, if plan > 0.0 { 0.15 } else { 0.22 }), ("ls", 2.0, 20.0), ("ra", 2.12, 2.87), ("rbb", 2.12, 2.87), ("chb", 0.0, 1.0),
         ("lc", if plan > 0.0 { 0.2 } else { 0.7 }, if plan > 0.0 { 0.25 } else { 1.2 }), ("on0", 52.76, 53.81), ("on1", 52.76, 53.81), ("on2", 52.76, 53.81), ("on3", 52.76, 53.81), ("hy", 0.45, 0.8), ("dly", 0.6, 1.6), ("cs", 0.93, 1.12), ("kr", 0.98, 1.02), ("kc", 0.92, 1.08), ("v0", 46.0, 51.5),
-        ("lk", 0.1, 0.2), ("rk", 0.005, 0.015), ("ll", 0.3, 0.8), ("rl", 0.01, 0.04), ("cm", 1.0, 1.0), ("cp", 20.0, 20.0), ("rx", 0.5, 0.5), ("track", 5.0, 20.0), ("n", n, n)];
+        ("lk", 0.1, 0.2), ("rk", 0.005, 0.015), ("ll", 0.3, 0.8), ("rl", 0.01, 0.04), ("cm", 1.0, 1.0), ("cp", 20.0, 20.0), ("rx", 0.5, 0.5), ("track", 5.0, 20.0), ("n", n, n), ("bad", 0.0, 0.0), ("cbad", 0.8, 0.8)];
     let own = ["row", "plan", "mode", "tries", "seed", "h", "ms", "trace"]; for k in a.keys() { assert!(own.contains(&k.as_str()) || r.iter().any(|x| x.0 == k), "unknown option {k}"); }
     let num = |k: &str, d: f64| a.get(k).map_or(d, |v| v.parse().unwrap()); let (h, end) = (num("h", 20.0) * 1e-9, num("ms", 0.8) * 1e-3);
     let mut seed = num("seed", 7.0) as u64; let mut u = move || { seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); (seed >> 33) as f64 / (1u64 << 31) as f64 };
