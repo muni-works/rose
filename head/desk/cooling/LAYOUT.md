@@ -1671,3 +1671,9 @@ hart's board between the cameras and its small sensor board are out of the head.
 - **Damper:** about 0.4 Nm at 25 degrees a second, 0.16 at 10. hart's page says 0.9 at 25, probably per rad/s, asked.
 - **Room at the axle:** 4 to 5 outside gryp's arms at the axis, none below it. Idea given to gryp: a thin disc in thick silicone on each side, 32 across, about 4 thick, 0.2 gaps, about 500 Pa s. Room, sealing and temperature are open.
 - Turning is not calculated.
+
+**gryp's proposal: oil dampers beside the clutches (`NECK_MECHANICAL.md`, #234, 23 December, calculated, not decided).** Replaces my disc idea above. Recommended: two clutches and two oil chambers per axis, 32 N at worst with one part failed and the program hung, but slow: about 5 degrees a second nodding, 7 turning. Speed is Cam's decision through the coordinator, 13 N of standing push is audit's. Gap, edge and travel of the head stay.
+- **Room for the nod's chamber on the left (`damperroom.rs`, 1 of air to the shell taken off):** 5 is there from 12 to 20 above the axis, within 45 degrees either side, if gryp's arm steps out 2 to 3 there. Free up to 43.2 to 46.5 from the middle; only 41.5 at the axis, where the nod sensor needs its place. The head does not get wider. Costs up to 0.5 of 7.8 cm2 of air by hand.
+- **Desk base:** two more wires for the motors' own contacts at 20 V, still no part. Four thick and two thin ones fit side by side in the 12 wide channel.
+- **Open:** the motors' contacts part under load, because the latch is only pressed at the start; computer 2.6 A and motors with a 3 A fuse are more than the charger's 5. The latch as a stop needs a stronger switch, not found yet.
+- **Wires:** 10 past the turning, 16 through the nod. The loop's layout stays until the option is decided.
