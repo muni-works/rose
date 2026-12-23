@@ -315,18 +315,6 @@
     "netclass_assignments": null,
     "netclass_patterns": [
       {
-        "netclass": "P1A",
-        "pattern": "+5V"
-      },
-      {
-        "netclass": "P1A",
-        "pattern": "+5V_BK"
-      },
-      {
-        "netclass": "P1A",
-        "pattern": "USB_VBUS"
-      },
-      {
         "netclass": "HVS",
         "pattern": "BK1_BST"
       },
@@ -825,6 +813,18 @@
       {
         "netclass": "HV",
         "pattern": "VIN_S"
+      },
+      {
+        "netclass": "P1A",
+        "pattern": "+5V"
+      },
+      {
+        "netclass": "P1A",
+        "pattern": "+5V_BK"
+      },
+      {
+        "netclass": "P1A",
+        "pattern": "USB_VBUS"
       }
     ]
   },

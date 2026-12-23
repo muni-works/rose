@@ -3,7 +3,7 @@
 - Pack: 12 cells, own BMS, XT60. Charging goes straight to the pack, never through this board. Gone: Ethernet, neck and hart CAN, panel and HAT plugs, the INA228, port 5.
 - New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4` (the socket sits low at the rear of the chest), clamps, port transistors made for inrush.
 - Fixed: `J1` polarity, CAN pins of `J11` to `J14`, `D1`'s clamp voltage, endless retry after a trip.
-- Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, the port transistors when switched on into a short.
+- Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, the port transistors (type and supply), `D45`'s value.
 - **Checks:** `./build.sh` makes the schematic and the board from `nerv.loon` and compares every pin with its pad, every pad with its footprint, polarity, voltages, single broken parts (`nerv.bridges.json`) and ERC. It also stops if this file names a part that isn't on the board.
 - Placement and all copper are in `nerv.loon` (312 parts on the board, 819 vias, 57 power areas). Plugs: battery, brake resistor, converter and legs (`J11`, `J12`) at the bottom, arms (`J13`, `J14`), USB and `J4` at the top.
 - **KiCad 10.0.9, areas refilled: 0 errors, 0 unconnected, 0 shorts** (`./drc.sh BOARD OUT`). 0.3 mm for every net that can reach 30 V in a fault, 0.5 mm between bare pads, 0.2 mm on inner layers. The exceptions are in `nerv.kicad_dru` (pads of one part, tracks leaving 0.5 mm pitch chips, one ground spoke at the port chips' unused input). Signed in `nerv.signed.json`, also for 91 V on the input for microseconds, the worst case below. **The 0.3 mm only count under solder mask: never open the mask over tracks of these nets.** The script first sets the class to 5 mm and expects errors, so a clean result means the rules counted.
@@ -90,17 +90,20 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 | Most the motors draw | 32 A with the 28 A limit written every 5 ms, 49 A without it (rose, simulated) | 25 A with a control fault and the waist (lymb, calculated) |
 | Longest above 17 A | 157 ms, walking backward, with that limit | not simulated |
 | Motors on it | 6 | neck's side 9 (arm 6, gripper, neck 2), waist's side 8 (arm 6, gripper, waist) |
-| Transistor's 125 C curve, charging 330 uF per motor | 0.53, worst parts 0.64 | 0.42, worst parts 0.54 |
-| The same, switched on into a dead short | **1.20, worst parts 1.64** | **0.96, worst parts 1.24** |
+| Transistor's 125 C curve, charging 330 uF per motor | 0.64, worst parts 0.77 | 0.54, worst parts 0.68 |
+| The same, switched on into a dead short | **0.98, worst parts 1.34** | 0.78, **worst parts 1.07** |
 
-- **Corrected on 2026-12-23, not solved yet.** The approval was for 0.82 and 1.08. That simulation gave the transistor a much steeper gate than its data sheet shows. With the sheet's gate it carries the short for longer. **So switching a port on into a dead short can destroy `Q11` to `Q14`.** Faster switch-on (smaller `R304`, `R404`, `R504`, `R604`) and perhaps another transistor are proposed to the coordinator.
-- The shares come from ngspice with approximate models, the curve from the maker's data sheet, read at 58 V.
+- `R304` and `R404` are 56k, `R504` and `R604` 150k (coordinator, 2026-12-23): the ports switch on faster, which is easier in a short.
+- **With PSMN2R3-100SSE a dead short at switch-on is still over the line, so the transistor isn't settled.** AOS AOLV66935 fits the same pads and stays under it (leg 0.63, worst 0.84; arm 0.53, worst 0.71), but no shop that sells it was found. If PSMN2R3 stays: check every port for a short with a meter before each first switch-on. That needs the coordinator's yes.
+- **Opening on a short while the port is on:** at most 0.78 of the curve with PSMN2R3, 0.40 with AOLV66935, cables from 2 cm to about 2 m (20 nH to 2 uH). **With most cables the breaker opens too**, because the current rises faster than either chip reacts. Then the robot loses power at once and falls.
+- **A dead short right at a plug (2 cm of wire):** about 990 A for a microsecond, mostly out of the nine bus capacitors. PSMN2R3 takes 1020 A cold, about 710 A at 125 C. AOLV66935 takes 1336 A. The port chip's `SRC` pin goes to about -26 V, it takes -30. From about 15 cm of cable on it's under 500 A and -8 V.
+- The shares come from ngspice. Each transistor model was compared with its data sheet at two independent points, transfer curve and gate charge. The 125 C curves are read at 58 V. `Q21` to `Q24` have no sheet here, their model is scaled from PSMN2R3.
 - Legs: without the limit on all motors together a leg can reach 49 A, more than the 45 A the port may open at. In a real fall the port may open.
 - Arm wire, 16 AWG: levels off below 150 C at 17.9 A, also in 80 C air. With torque limits set an arm draws 10 A at most. Only a control fault on an empty battery gets to 19.6 A for 0.3 s (lymb, calculated, +-30 %).
 - Plug, XT30PW(2+2) (Amass data sheet): 15 A rated, below 60 C rise after 4 h; 30 A for 1 min; up to 120 C. With 16 AWG it gives 20 A for a 60 C rise. So 17.9 A means about +48 C (fine up to 72 C air), 19.2 A about +55 C (up to 65 C air).
 - The neck shares an arm's port. A short in the neck drops that arm. Accepted for the first robot; the neck's cable must be guided well (skul).
 
-**Voltages still over the rating (76 rows, `nerv.volts.over`), all only after a part has already failed, except the last two.** 45 were accepted by the coordinator. New since then: the rows of pins that now count as hit by a dead chip, and the 9.2 V rows. `U1`'s gate is no longer over (99.1 V, takes 100 V).
+**Voltages still over the rating (76 rows, `nerv.volts.over`), all only after a part has already failed, except the last two.** 45 were accepted by the coordinator. New since then: the rows of pins that now count as hit by a dead chip, and the 9.2 V rows. **`U1`'s gate can be over in one corner case (102 V, takes 100 V), see below.**
 
 | Rows | What | What it means |
 |---|---|---|
@@ -116,7 +119,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 
 | Part | Model | Result |
 |---|---|---|
-| `U1` LM5050-1 | TI's own (SNVM010), rewritten line by line for ngspice | Gate 98.7 V at most, 99.1 V with `D45` at its highest. Limit 100 V. Every value at its worst, table below |
+| `U1` LM5050-1 | TI's own (SNVM010), rewritten line by line for ngspice | **Gate 98.9 V, 101.9 V with `Q2` and `Q3` at their highest gate-drain charge.** Limit 100 V. Table below |
 | `Q8` CSD19532Q5B | TI's own (SLPM094A) doesn't work in ngspice: 105 nC gate charge, the data sheet says 48 | My model kept: 62 nC and 9.4 nC gate to drain (sheet 48 and 8.7). About 5 W in `Q8` at 600 W braking, 1 W at 60 W |
 | TPS48111 | TI's is encrypted, only runs in PSpice | **The breaker `U2` and the ports are not simulated with the maker's model.** My own model uses the data sheet's numbers. See the bench list |
 | Infineon and Nexperia transistors, Littelfuse clamps | Their sites refuse automatic downloads | Models from the data sheets' numbers |
@@ -127,15 +130,16 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 |---|---|
 | Pack | 50.4 V, full. Braking lifts only the side behind `Q1` |
 | Clamps | Highest breakdown in Littelfuse's table plus 6 % for 60 K of heat: `D1` 66.7 V, `D79` 70.5 V, with the resistance from the table |
-| Current | 760 A at the moment of the cut. More can't flow before the chip cuts |
+| Current | about 990 A through the port at the moment of the cut, mostly from the bus capacitors. An earlier run without them gave 760 |
 | Pack and wires | 0.2 to 0.5 uH, 30 and 40 mOhm. **Assumed**, no such pack has been measured. 0.2 uH with 30 mOhm is the worst |
 | Gate above source | 8.7 V, `D45` at its highest. TI's 14 V without it |
 
-| `D1` | `D45` | Gate at 0.2 uH, 30 mOhm | At 0.3 uH, 40 mOhm |
-|---|---|---|---|
-| 54 V type | no | 104 V, 106 V with TI's highest gate drive | 101 V, 103 V |
-| 51 V type | no | 102 V, 104 V | 99 V, 101 V |
-| 51 V type | yes | **99 V** | 96 V |
+| `D1` 51 V type, `Q2` and `Q3` at their highest gate-drain charge | 0.2 uH, 30 mOhm | 0.2 uH, 40 mOhm | 0.3 uH, 30 mOhm | 0.3 uH, 40 mOhm |
+|---|---|---|---|---|
+| `D45` 8.2 V, on the board | **101.5 to 101.9 V** | 99.5 V | 99.1 V | 97.7 V |
+| `D45` 6.2 V, **proposed**, same case | 99.5 V | 97.3 V | 97.1 V | 95.7 V |
+
+- **Corrected on 2026-12-23:** the breaker's transistors `Q2`, `Q3` and `Q1` had the same mistake as the ports', a gate far too steep. Redone with the data sheet's values. `Q2` and `Q3` are fine: at most 0.10 of their 25 C curve when cutting a dead short, also with unequal thresholds, and 0.01 when closing into one. The trip times (0.65 s, 0.91 of the limit) don't depend on it. The brake's `Q8` already matched its sheet.
 
 **Conditions for the first power-up** (coordinator, 2026-12-23; everything else of `d2728f4b` is signed)
 - **All motors together under 28 A, arms, neck and waist included. A condition for walking on the battery**, because the breaker reaches 0.91 of its time limit and nobody states how long the pack holds its 58 A. The program adds up what the commands will draw and scales torque, stiffness and damping of every command by the same factor **before** sending it, every 5 ms. Simulated by rose at 36 V, 80 hard cases and 10 of walking: one leg 32 A at most, whole robot 41 A for single ms. Every 10 ms: 33 A and 48 A, only just enough. Without it: 49 A and 81 A. **Not in these runs: the arms.** The sum relies on the motors' efficiency in rose's model, so measure that on the bench first. The fixed limits (hip and knee 26 Nm, waist 8.5 Nm) stay in the motors on top. No walking on the battery before all this is written, read back and tested.
@@ -153,10 +157,10 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 
 | Port | Yes, go on | Stop, don't switch the port on |
 |---|---|---|
-| Leg (6 motors) | total x 1.2 is 2.5 mF or less | above 2.5 mF |
-| Arm (neck's side 9, waist's side 8) | total x 1.2 is 4.7 mF or less | above 4.7 mF |
+| Leg (6 motors) | total x 1.2 is 2.4 mF or less | above 2.4 mF |
+| Arm (neck's side 9, waist's side 8) | total x 1.2 is 4.1 mF or less | above 4.1 mF |
 
-- These limits are for full voltage and worst tolerances (0.82 of the transistor's curve or less, simulated). They change if the transistor or the switch-on resistors change.
+- These limits are for full voltage and worst tolerances (0.91 of PSMN2R3's curve, simulated). They change if the transistor or the switch-on resistors change.
 - Only then a port at full voltage, first with one motor, then with all of them.
 - `U2`'s trip, on a current-limited supply first.
 - The real peak at `U1`'s gate: low cut-off current first, then in steps, with the real pack wires. Keep the wires between pack and board short. **0.5 uH is about 0.5 m of wire there and 0.5 m back, lying side by side** (rule of thumb, 0.5 to 1 uH per metre of pair), the pack's own part included. Write down the longest length that passed.
@@ -173,5 +177,5 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - `nerv.parts.json` holds the part numbers, found by value and footprint. A part without an entry, or an entry without a part, stops it.
 - Order as 8 layers, 1.6 mm, **1 oz inside as well** (the shop's default is 0.5 oz), vias filled and capped.
 - Not in stock at JLC on 2026-12-23, to be bought elsewhere: `Q11` to `Q14`, `Q4`, `Q21` to `Q24`, `D1`, `F2`, `R10`, `R96`. `D3` and `D79`: 10 left, exactly five boards' worth.
-- **`Q11` to `Q14` (PSMN2R3-100SSEJ) come first: without them there's no board.** 4 per board. DigiKey's page, as a search engine saw it (no date): 0 in stock, 2,000 expected on 2027-07-26, 26 weeks from the factory. Live stock anywhere: not checked. No replacement has been looked at; it would need its own simulation.
+- **`Q11` to `Q14` (PSMN2R3-100SSEJ) come first: without them there's no board.** 4 per board. DigiKey's page, as a search engine saw it (no date): 0 in stock, 2,000 expected on 2027-07-26, 26 weeks from the factory. Live stock anywhere: not checked. Possible replacement: AOLV66935, see the port trips. **Buy neither before the transistor is settled.**
 - Before the order: compare every part's turn and pin 1 in the assembler's preview. Shops count turns differently from KiCad, and that isn't checked here.

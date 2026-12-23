@@ -128,8 +128,8 @@
  {"value": "W25Q128JVSIQ", "footprint": "SOIC-8_5.3x5.3mm_P1.27mm", "maker": "Winbond", "mpn": "W25Q128JVSIQ", "lcsc": "C97521"},
  {"value": "25MHz", "footprint": "Crystal_SMD_3225-4Pin_3.2x2.5mm", "maker": "Abracon", "mpn": "ABM8-25.000MHZ-B2-T", "lcsc": "C596899"},
  {"value": "40MHz", "footprint": "Crystal_SMD_3225-4Pin_3.2x2.5mm", "maker": "YXC", "mpn": "XL2EL89CRI-111YLC-40M", "lcsc": "C50387151"},
- {"value": "82k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-0782KL", "lcsc": "C137932"},
- {"value": "220k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-07220KL", "lcsc": "C138030"},
  {"value": "6.19k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-076K19L", "lcsc": "C112297"},
- {"value": "3.4k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-073K4L", "lcsc": "C273342"}
+ {"value": "3.4k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-073K4L", "lcsc": "C273342"},
+ {"value": "56k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-0756KL", "lcsc": "C114756"},
+ {"value": "150k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-07150KL", "lcsc": "C93947"}
 ]

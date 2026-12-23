@@ -11406,7 +11406,7 @@
 				)
 			)
 		)
-		(property "Value" "82k (PU slew)"
+		(property "Value" "56k (PU slew)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-0000000002c7")
@@ -11953,7 +11953,7 @@
 				)
 			)
 		)
-		(property "Value" "82k (PU slew)"
+		(property "Value" "56k (PU slew)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-0000000002ee")
@@ -12506,7 +12506,7 @@
 				)
 			)
 		)
-		(property "Value" "220k (PU slew)"
+		(property "Value" "150k (PU slew)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-000000000315")
@@ -13063,7 +13063,7 @@
 				)
 			)
 		)
-		(property "Value" "220k (PU slew)"
+		(property "Value" "150k (PU slew)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-00000000033c")

@@ -61,6 +61,7 @@
 [cfp "C2" "100n 100V X7R (VS bypass)" C0603 "ID_VS" "GND"]
 [rhv "R1" "100 (VS filter)" "ID_VS" "VIN"]
 ;; Q1's gate follows VIN_F up when a short is cut. D45 holds it at 8.7 V above VIN_F instead of 14, so U1's gate pin stays under its 100 V.
+;; OPEN: 102 V in the worst corner, a 6.2 V type would give 99.5 (STATUS.md).
 [part "D45" "Device:D_Zener" "BZT52C8V2S (Q1 gate)" SOD323 #["1" "ID_G" "2" "VIN_F"]]
 [part "D10" "Device:D" "BAV21WS (250V rev-pol GND block)" SOD323
   #["1" "GND" "2" "ID_GND"]]
@@ -220,15 +221,16 @@
 ;; (0.13 at the least; -20 % part, -15 % warm, -5 % age, TI's limits). With the 28 A limit written every 5 ms a leg stays above 17 A for 157 ms at most (rose, simulated).
 ;; ISC instant = 15.6 uA (13.7 to 17.6) x (RISCP + 464) / 2 mR. Legs 6.19k: 52 A (45 to 60), a leg peaks at 32 A with that limit, at 49 A without it (rose, simulated).
 ;; Arms 3.4k: 30 A (26 to 35), at most 25 A with a control fault and the waist (lymb, calculated). The breaker's own is 68.6 A at the
-;; least, so a port opens first. The plug takes 15 A for good (firmware limit from IMON), 30 A for a minute.
+;; least, so a port opens first in an overload. A hard short is faster than both, then the breaker opens too. The plug takes 15 A for good (firmware limit from IMON), 30 A for a minute.
 ;; R[109+k] keeps a port off after a trip; the chip alone would retry for ever.
 ;; FET A is a hot-swap type: it carries the motors' inrush. ASSUMED, NOT PUBLISHED BY ROBSTRIDE: 330 uF per motor. Six motors on a leg,
 ;; nine on the neck's side (arm 6, gripper, neck 2), eight on the waist's. RPU x 22n sets how slowly the port rises: slower is easier
 ;; when charging, worse when switched on into a short. Share of its 125 C curve (ngspice, approximate models, gate curve from the
-;; data sheet), typical / worst parts: legs 82k: charging 0.53 / 0.64, short 1.20 / 1.64. Arms 220k: charging 0.42 / 0.54, short
-;; 0.96 / 1.24. THE SHORT IS TOO MUCH, change proposed on 2026-12-23. The off path (RPD) is separate.
+;; data sheet), typical / worst parts: legs 56k: charging 0.64 / 0.77, short 0.98 / 1.34. Arms 150k: charging 0.54 / 0.68, short
+;; 0.78 / 1.07. OPEN: the short is still too much for this transistor, AOLV66935 on the same pads would do. The off path (RPD) is separate.
 ;; The motors' real capacitance is measured during the first power-up, the highest allowed one is in STATUS.md.
-;; D[30+n]: a short in the cable pulls SRC to about -50 V when the port opens, the chip takes -30. With it -3 to -4 V (ngspice).
+;; D[30+n]: a short in the cable pulls SRC to about -50 V when the port opens, the chip takes -30. With it -2 to -8 V from 15 cm of cable on, -26 V for a dead short
+;; right at the plug (ngspice).
 ;; Back-to-back, both FETs on PU/PD (SLUSEE5E 9.1). FET A (drain to the shunt) blocks forward current and
 ;; FET B blocks backfeed from a live chain; a body diode means only FET A can cut a port. G unused (INP_G = GND).
 ;; Second path for a port whose FETs fail short: the MCU (BUS_CUT) and the STOP latch also pull the INPUT
@@ -274,9 +276,9 @@
     [r [str "R" [+ 10 k]] "120 (CAN term)" [str p "_CANH"] [str p "_CANL"]]
     [part [str "Q" [+ 30 n]] "Transistor_BJT:MMBT3904" "MMBT3904 (FET temp)" "Package_TO_SOT_SMD:SOT-23"
        #["1" [str p "_DIODE"] "3" [str p "_DIODE"] "2" "GND"]]]]]
-[let LEG #["2m 4-term (WSK25122L000FEA)" "33.2k (RIWRN, 17.9 A)" "6.19k (RISCP, 52 A)" "82k (PU slew)" "22u 10V (CTMR, 0.35 s)"]]
+[let LEG #["2m 4-term (WSK25122L000FEA)" "33.2k (RIWRN, 17.9 A)" "6.19k (RISCP, 52 A)" "56k (PU slew)" "22u 10V (CTMR, 0.35 s)"]]
 ;; Arms: 17.9 A (17.1 to 19.2) keeps the arm's 16 AWG wire below 150 C without the program (lymb, calculated)
-[let ARM #["2m 4-term (WSK25122L000FEA)" "33.2k (RIWRN, 17.9 A)" "3.4k (RISCP, 30 A)" "220k (PU slew)" "15u 10V (CTMR, 0.24 s)"]]
+[let ARM #["2m 4-term (WSK25122L000FEA)" "33.2k (RIWRN, 17.9 A)" "3.4k (RISCP, 30 A)" "150k (PU slew)" "15u 10V (CTMR, 0.24 s)"]]
 [port 1 "P1" "U11" 200 [nth LEG 0] [nth LEG 1] [nth LEG 2] [nth LEG 3] [nth LEG 4]]
 [port 2 "P2" "U12" 300 [nth LEG 0] [nth LEG 1] [nth LEG 2] [nth LEG 3] [nth LEG 4]]
 [port 3 "P3" "U13" 400 [nth ARM 0] [nth ARM 1] [nth ARM 2] [nth ARM 3] [nth ARM 4]]

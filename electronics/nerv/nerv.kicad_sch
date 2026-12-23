@@ -13766,7 +13766,7 @@
 					)
 				)
 			)
-			(property "Value" "82k (PU slew)"
+			(property "Value" "56k (PU slew)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -17176,7 +17176,7 @@
 					)
 				)
 			)
-			(property "Value" "82k (PU slew)"
+			(property "Value" "56k (PU slew)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -20586,7 +20586,7 @@
 					)
 				)
 			)
-			(property "Value" "220k (PU slew)"
+			(property "Value" "150k (PU slew)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -23996,7 +23996,7 @@
 					)
 				)
 			)
-			(property "Value" "220k (PU slew)"
+			(property "Value" "150k (PU slew)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -46937,7 +46937,7 @@
 				)
 			)
 		)
-		(property "Value" "82k (PU slew)"
+		(property "Value" "56k (PU slew)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -48359,7 +48359,7 @@
 				)
 			)
 		)
-		(property "Value" "82k (PU slew)"
+		(property "Value" "56k (PU slew)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -49781,7 +49781,7 @@
 				)
 			)
 		)
-		(property "Value" "220k (PU slew)"
+		(property "Value" "150k (PU slew)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -51203,7 +51203,7 @@
 				)
 			)
 		)
-		(property "Value" "220k (PU slew)"
+		(property "Value" "150k (PU slew)"
 			(at 0 -3.81 0)
 			(effects
 				(font
