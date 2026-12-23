@@ -1,32 +1,20 @@
-// Neck's middle part under load, in small blocks, straight from the sizes in middle.mjs. Calculated, nothing tested.
-// Held at the pad on the turn motor's disc. The nod motor is a stiff can that touches the uprights only round its screws. rustc -O middle_push.rs && ./middle_push 0.5 24.5 4.8 LOAD (0 to 4)
+// Neck's middle part under load, in small blocks, read from the exported file itself. Calculated, nothing tested.
+// Held at the pad on the turn motor's disc. The nod motor is a stiff can that touches the uprights only round its screws. rustc -O middle_push.rs && ./middle_push middle.stl 0.5 LOAD (0 to 4)
 use std::f64::consts::PI;type V=[f64;3];
 const AX:f64=74.;const EM:f64=69000.;const NU:f64=0.33;const ZF:f64=54.;
-fn cone_cut(d:f64,t:f64)->bool{d<1.7||(t>=0.&&d<1.7+(1.7-t).max(0.)/1.7*1.4)} // t: depth from the outside face
-fn part(p:V,ro:f64,arm:f64)->bool{let(x,y,z)=(p[0],p[1],p[2]);let r=x.hypot(y);let(q0,ay)=((z-AX).hypot(x),y.abs());
- // feet: solid under the round nod motor, 2.0 of radius up the inside of the uprights, 2.0 out on the plate
- let ra=if ay<20.{25.}else if ay<22.{27.-(4.-(ay-20.).powi(2)).sqrt()*1.-0.}else{0.};let ra=if ay>=20.&&ay<22.{25.-(2.-(4.-(ay-20.).powi(2)).sqrt())}else{ra};
- if ay>16.&&ay<22.&&z>47.9{if q0<ra{return false}let w=12.+if z<52.3{2.-(4.-(52.3-z.max(50.3)).powi(2)).max(0.).sqrt()}else{0.};if z<ZF&&x.abs()<w{return true}}
- if ay>=22.&&ay<23.5&&z>49.2&&z<56.5{let w=if z<52.{12.2+(z-49.2)*1.35}else{16.+(z-52.)*0.22};if x.abs()<w&&(y<0.||q0>17.6)&&!(y<0.&&{let a=(-14.5f64).to_radians();cone_cut((x-19.25*a.sin()).hypot(z-AX+19.25*a.cos()),3.-(ay-22.))}){return true}}
- if z<44.6{return false}
- if z<50.3{ // plate
-  let mut s=if z<45.4{r<16.}else{r<24.4};if s{for i in 0..6{let a=i as f64*PI/3.;let d=(x-12.*a.cos()).hypot(y-12.*a.sin());if d<2.2||(z>48.1&&d<2.2+(z-48.1)){s=false}}
-   for a in[30f64,150.,270.]{let a=a.to_radians();if z<48.&&(x-9.5*a.cos()).hypot(y-9.5*a.sin())<2.03{s=false}}
-   let a=(y.atan2(-x)).to_degrees().abs();if z<47.9&&r>17.4&&a<77.6{s=false}if r>23.6&&a<58.{s=false}}
-  if s{return true}}
- let q=(z-AX).hypot(x);let lerp=|t:&[(f64,f64)]|{if z<t[0].0||z>t[t.len()-1].0{return -1.}let mut i=0;while z>t[i+1].0{i+=1}t[i].1+(z-t[i].0)/(t[i+1].0-t[i].0)*(t[i+1].1-t[i].1)};
- let up=|d:f64|(d>=0.&&d<3.)&&(q<ro||x.abs()<lerp(&[(49.2,3.9),(50.,6.3),(52.,10.9),(54.,14.),(60.,14.)]));
- if y>0.{let d=y-22.;if !up(d)||q<17.6{return false}
-  let(zz,f,b)=(z-AX,20f64.to_radians(),19f64.to_radians());if x*f.cos()-zz*f.sin()<arm&& -x*b.cos()-zz*b.sin()<arm&&zz>0.{return false}
-  for a in[45f64,90.,135.,-45.,-90.,-135.]{let a=a.to_radians();if cone_cut((x-20.75*a.sin()).hypot(z-AX+20.75*a.cos()),3.-d){return false}}true}
- else{let d=-y-22.;if d>=3.&&d<6.3{return q<8.}if !up(d)||z>84.{return false}for a in[75.5f64,-14.5,-104.5]{let a=a.to_radians();if cone_cut((x-19.25*a.sin()).hypot(z-AX+19.25*a.cos()),3.-d){return false}}true}}
 fn motor(p:V,h:f64)->bool{let q=(p[2]-AX).hypot(p[0]);if q>22.9||p[1].abs()>22.{return false}if p[1].abs()<22.-h{return q>18.||p[1].abs()>19.5}
  let(l,rr):(&[f64],f64)=if p[1]>0.{(&[0.,45.,90.,135.,-45.,-90.,-135.],20.75)}else{(&[75.5,-14.5,-104.5],19.25)};l.iter().any(|a|{let a=a.to_radians();(p[0]-rr*a.sin()).hypot(p[2]-AX+rr*a.cos())<3.})}
-fn main(){let a:Vec<f64>=std::env::args().skip(1).map(|v|v.parse().unwrap()).collect();let h=a[0];let ro=*a.get(1).unwrap_or(&24.5);let arm=*a.get(2).unwrap_or(&4.8);
+fn main(){let a:Vec<String>=std::env::args().collect();let h:f64=a[2].parse().unwrap();let arm=4.8;
  let o:V=[-25.,-22.-(6.5/h).ceil()*h,44.6];let n=[(50./h).ceil() as usize,(53.5/h).ceil() as usize+2,(54./h).ceil() as usize];
  let mut kind=vec![0u8;n[0]*n[1]*n[2]];let c=|i:usize,j:usize,k:usize|->V{[o[0]+(i as f64+0.5)*h,o[1]+(j as f64+0.5)*h,o[2]+(k as f64+0.5)*h]};
+ // solid where a line along x is inside the file's surface. The uprights' inner faces are at 22.1 in the file, 22.0 here: read 0.1 further out
+ let b=std::fs::read(&a[1]).unwrap();let shift=|y:f64|y+0.1*y.signum();let mut hit:Vec<Vec<(f64,i32)>>=vec![vec![];n[1]*n[2]];let cy:Vec<f64>=(0..n[1]).map(|j|shift(o[1]+(j as f64+0.5)*h)+0.00131).collect();let cz:Vec<f64>=(0..n[2]).map(|k|o[2]+(k as f64+0.5)*h+0.00171).collect();
+ for t in 0..(b.len()-84)/50{let p:Vec<V>=(0..3).map(|q|std::array::from_fn(|k|{let o=84+50*t+12+12*q+4*k;f32::from_le_bytes(b[o..o+4].try_into().unwrap()) as f64})).collect();let ar=(p[1][1]-p[0][1])*(p[2][2]-p[0][2])-(p[2][1]-p[0][1])*(p[1][2]-p[0][2]);if ar==0.{continue}
+  let mm=|m:usize|(p.iter().map(|q|q[m]).fold(f64::MAX,f64::min),p.iter().map(|q|q[m]).fold(f64::MIN,f64::max));let(yy,zz)=(mm(1),mm(2));
+  for k in cz.partition_point(|z|*z<zz.0)..cz.partition_point(|z|*z<=zz.1){for j in cy.partition_point(|y|*y<yy.0)..cy.partition_point(|y|*y<=yy.1){let(y,z)=(cy[j],cz[k]);let u=((y-p[0][1])*(p[2][2]-p[0][2])-(p[2][1]-p[0][1])*(z-p[0][2]))/ar;let v=((p[1][1]-p[0][1])*(z-p[0][2])-(y-p[0][1])*(p[1][2]-p[0][2]))/ar;if u<0.||v<0.||u+v>1.{continue}hit[j+n[1]*k].push((p[0][0]+u*(p[1][0]-p[0][0])+v*(p[2][0]-p[0][0]),if ar>0.{-1}else{1}))}}}
+ let part=|i:usize,j:usize,k:usize|{let x=o[0]+(i as f64+0.5)*h;hit[j+n[1]*k].iter().filter(|q|q.0<x).map(|q|q.1).sum::<i32>()!=0};
  let(mut el,mut ek,mut ec)=(vec![],vec![],vec![]);let nid=|i:usize,j:usize,k:usize|i+(n[0]+1)*(j+(n[1]+1)*k);let mut map=vec![u32::MAX;(n[0]+1)*(n[1]+1)*(n[2]+1)];let mut pos:Vec<V>=vec![];let mut vol=0.;
- for k in 0..n[2]{for j in 0..n[1]{for i in 0..n[0]{let p=c(i,j,k);let t=if part(p,ro,arm){vol+=h*h*h;1}else if motor(p,h){2}else{0};kind[i+n[0]*(j+n[1]*k)]=t;if t==0{continue}
+ for k in 0..n[2]{for j in 0..n[1]{for i in 0..n[0]{let p=c(i,j,k);let t=if part(i,j,k){vol+=h*h*h;1}else if motor(p,h){2}else{0};kind[i+n[0]*(j+n[1]*k)]=t;if t==0{continue}
   let e:[u32;8]=std::array::from_fn(|q|{let m=nid(i+(q&1),j+(q>>1&1),k+(q>>2&1));if map[m]==u32::MAX{map[m]=pos.len() as u32;pos.push([o[0]+(i+(q&1)) as f64*h,o[1]+(j+(q>>1&1)) as f64*h,o[2]+(k+(q>>2&1)) as f64*h])}map[m]});el.push(e);ek.push(t);ec.push(p)}}}
  let nn=pos.len();println!("{} blocks of {h}, {:.2} cm3, {:.1} g in aluminium",el.len(),vol/1000.,vol*2.7e-3);
  // block stiffness with bubble modes, so bending is right
@@ -43,7 +31,7 @@ fn main(){let a:Vec<f64>=std::env::args().skip(1).map(|v|v.parse().unwrap()).col
  let horn=|fw:bool|->Vec<usize>{(0..nn).filter(|&i|{let p=pos[i];let zz=p[2]-AX;let q=zz.hypot(p[0]);if p[1]<21.9||zz<0.||q<17.6||p[0]*(if fw{1.}else{-1.})<0.{return false}let t=(if fw{20f64}else{19.}).to_radians();let s=p[0].abs()*t.cos()-zz*t.sin()-arm;s>-h&&s<h*0.8}).collect()};
  let groove:Vec<usize>=(0..nn).filter(|&i|{let p=pos[i];let a=p[1].atan2(-p[0]).to_degrees();p[2]>45.3&&p[2]<47.9&&{let r=p[0].hypot(p[1]);r>18.&&r<23.5}&&(a-77.6).abs()*PI/180.*20.75<h*0.8&&p[1]>0.}).collect();
  let add=|f:&mut Vec<f64>,s:&[usize],v:V|{for &i in s{for m in 0..3{f[3*i+m]+=v[m]/s.len() as f64}}};let torque=|f:&mut Vec<f64>,t:f64|{let w:f64=body.iter().map(|&i|(pos[i][2]-AX).powi(2)+pos[i][0].powi(2)).sum();for &i in &body{let p=pos[i];f[3*i]+=t*(p[2]-AX)/w;f[3*i+2]-=t*p[0]/w}}; // about y
- let only=a.get(3).map(|v|*v as usize);for case in 0..5{if only.is_some_and(|o|o!=case){continue}let mut f=vec![0.;3*nn];let name=match case{
+ let only=a.get(3).map(|v|v.parse::<usize>().unwrap());for case in 0..5{if only.is_some_and(|o|o!=case){continue}let mut f=vec![0.;3*nn];let name=match case{
   0=>{add(&mut f,&disc,[0.,100.,0.]);let c=10700./51.;add(&mut f,&disc,[0.,0.,-c]);add(&mut f,&boss,[0.,0.,c]);"100 N sideways on the crown"}
   1|2=>{let fw=case==1;let s=if fw{1.}else{-1.};let t=(if fw{20f64}else{19.}).to_radians();let h=horn(fw);let c:V={let mut c=[0.;3];for &i in &h{for m in 0..3{c[m]+=pos[i][m]/h.len() as f64}}c};let n:V=[s*t.cos(),0.,-t.sin()];let lever=((c[2]-AX)*n[0]-c[0]*n[2]).abs();let fo=16200./lever;add(&mut f,&h,n.map(|v|v*fo));add(&mut f,&disc,n.map(|v|-v*fo));add(&mut f,&disc,[s*50.,0.,0.]);add(&mut f,&boss,[s*50.,0.,0.]);torque(&mut f,-s*5500.);if fw{"100 N forward on the crown and the nod motor at 5.5 Nm, on the stop"}else{"100 N backward and the nod motor at 5.5 Nm, on the stop"}}
   3=>{add(&mut f,&groove,[-265.*0.977,-265.*0.215,0.].map(|v:f64|-v));"turn motor at 5.5 Nm on the turn stop"}
