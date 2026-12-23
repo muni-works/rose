@@ -53,7 +53,7 @@
     "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
     "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_TOG" "205" "LATCH_TX" "203" "HB_COUNT_1V8" "233" "SHUTDOWN_REQ"
     "218" "CAM_ON_1V8" "114" "CAM0_RUN_1V8" "120" "CAM1_RUN_1V8" "228" "CAM_TRIG_1V8" "127" "DOCK_OFF"
-    "206" "FAN_PWM_1V8" "211" "HDQ_1V8" "101" "HDQ_1V8" "99" "PACK_TX" "97" "TRIP_OK_1V8"
+    "206" "FAN_PWM_1V8" "97" "TRIP_OK_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
     "217" "MODULE_ID" "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8" "118" "LIGHT_OK_N_1V8"]]
 [r "R1" "100k" "POWER_EN" "GND"]
@@ -364,7 +364,7 @@
 [cfp "C63" "10u 10V" C0603 "+3V3" "GND"]   ;; TI asks for 10 uF. With it 41 uF sit on +3V3 without extra ESR, 47 allowed (TPS629210, table 9-3)
 [cfp "C64" "10u 10V" C0603 "+1V8" "GND"]
 
-;; ======================================================================= head power: USB-C PD, charger, pack protector
+;; ======================================================================= USB-C, service only. The battery part is in battery_block.loon, not on this board
 ;; USB-C, service only: data and a "device" sign, no power (coordinator, 2026-12-22). R1123, R1124 tell a charger to give 5 V, nobody asks for more. Nothing on the board runs from VBUS_C.
 [part "J11" "Connector:USB_C_Receptacle_USB2.0_16P" "USB-C, data and service only" "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"
   #["A4" "VBUS_C" "A9" "VBUS_C" "B4" "VBUS_C" "B9" "VBUS_C" "A1" "GND" "A12" "GND" "B1" "GND" "B12" "GND" "S1" "GND"
@@ -383,95 +383,8 @@
 [r "R61" "2.2k" "+3V3" "PD_SDA"]
 [flag "PF10" "VBUS_C"]
 
-;; Head battery: three LFP cells in the pack, hart's board protects them (HEAD_LFP.md). The charger sits here, fed only from the 12 V rail: V12 -> U48 -> U53 -> D66 -> VBAT.
-;; It only steps down, so no fault in it can put more than the rail on the pack.
-;; Two ways to stop it, neither needs the module: U36 opens U48, and the pack takes its "may charge" line (J14 contact 5) away. On top, U54 opens U48 by itself when VBAT is too high.
 ;; R994: load on V12, so it falls in a known time (tools/latch_model.rs).
 [part "R994" "Device:R" "2k 1%" "Resistor_SMD:R_1206_3216Metric" #["1" "V12" "2" "GND"]]
-;; U48 TPS26600 (SLVSDG2). Limit with 13.7k: 0.82 to 0.93 A, breaker mode. It would try again after 0.54 s, but R1111 empties CHG_IN sooner, U54 trips and holds: one overload keeps the charger off until U36 releases it (audit). The limit holds the pack under 1.5 A at 7.5 V whatever U53 does (hart's condition): 0.96 A x 12.3 V / 7.9 V = 1.49 A, no losses counted.
-;; Opens at 13.4 to 14.1 V. V12 at its worst, 21.5 V for 3 us: C986 would pull far over 1.8 A, so its fast trip opens in 0.25 us (typical) and U53's PVCC (20 V) stays near 12 V. Not simulated.
-;; R1062 isn't fitted: charging stays off in hardware until hart's pack program has been tested on a real pack.
-[part "U48" "nxhat:TPS26600PWP" "TPS26600PWPR" "nxhat:Texas_PWP0016A_HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.3x3.3mm"
-  #["1" "V12" "2" "V12" "3" "CHG2_EN" "5" "CHG2_OVLO" "8" "GND" "9" "GND" "17" "GND" "11" "CHG2_ILM" "12" "CHG2_DVDT" "15" "CHG_IN" "16" "CHG_IN"]]
-[r "R1062" "4.7k 1% DNP" "CHG2_ON" "CHG2_EN"]   ;; EN gets 1.9 V at 2.8 V, needs 1.24 V. 4.7k: a U48 shorted from IN to EN puts 2 mA into U36
-[r "R1063" "10k 1%" "CHG2_EN" "GND"]
-[c "C971" "10n 50V" "CHG2_EN" "GND"]
-[r "R1064" "52.3k 0.1%" "V12" "CHG2_OVLO_A"]
-[r "R1065" "52.3k 0.1%" "CHG2_OVLO_A" "CHG2_OVLO"]
-[r "R1066" "10k 0.1%" "CHG2_OVLO" "GND"]
-[r "R1067" "13.7k 1%" "CHG2_ILM" "GND"]
-[c "C972" "100n 16V" "CHG2_DVDT" "GND"]
-[c "C974" "1u 50V" "V12" "GND"]
-[flag "PF19" "CHG_IN"]
-;; U53 BQ24172 (SLUSAD2C). VBAT 10.65 V: R1099 over R1100 and R1101 side by side, one of those open gives 6 V at most. 10.72 V at the highest. Measured behind D66, so its drop doesn't count.
-;; Current: 0.7 A with 2.5 V on J14 contact 5, 0.2 A with 0.7 V, off under 0.17 V. Under 7.2 to 7.5 V a tenth of that, off after 30 min; the line off and on starts it anew.
-;; TTC to ground: no "full" of its own, the pack decides. ACP = ACN: no input regulation. TS: fixed divider, the pack measures its cells. STAT and BATDRV open. ACDRV open with CMSRC on the input: not shown in TI's sheet.
-[part "U53" "nxhat:BQ24172" "BQ24172RGYR" "Package_DFN_QFN:Texas_RGY_R-PVQFN-N24_EP2.05x3.1mm"
-  #["1" "CHG_LX" "24" "CHG_LX" "2" "CHG_IN" "3" "CHG_IN" "4" "CHG_AVCC" "5" "CHG_IN" "6" "CHG_IN" "7" "CHG_CMSRC" "10" "CHG_TS" "11" "GND" "12" "CHG_VREF" "13" "CHG_ISET" "14" "CHG_FB"
-    "15" "CHG_OUT" "16" "CHG_SRP" "17" "CHG_VREF" "18" "CHG_OVPSET" "20" "CHG_REGN" "21" "CHG_BST" "22" "GND" "23" "GND" "25" "GND"]]
-[cfp "C986" "10u 35V" C1206 "CHG_IN" "GND"]   ;; at pins 2, 3 and 22, 23
-[part "R1111" "Device:R" "2.2k 1%" "Resistor_SMD:R_0805_2012Metric" #["1" "CHG_IN" "2" "GND"]]   ;; empties CHG_IN, so "off" can be seen. D66 and D32 may leak 1 mA together before 2.2 V stand here and Q72 can turn on (audit). 0.07 W, 0.11 at 15.3 V
-[r "R1097" "10R" "CHG_IN" "CHG_AVCC"]
-[cfp "C987" "1u 50V" C0603 "CHG_AVCC" "GND"]
-[r "R1110" "4.02k 1%" "CHG_IN" "CHG_CMSRC"]
-[c "C988" "1u 10V" "CHG_VREF" "GND"]
-[c "C989" "1u 10V" "CHG_REGN" "GND"]
-[c "C990" "47n 50V" "CHG_BST" "CHG_LX"]
-[part "L7" "Device:L" "XAL4030-682MEC 6.8u" "Inductor_SMD:L_Coilcraft_XAL4030-XXX" #["1" "CHG_LX" "2" "CHG_SRP"]]
-[part "R1098" "Device:R" "40mR 1% 0.25W" "Resistor_SMD:R_1206_3216Metric" #["1" "CHG_SRP" "2" "CHG_OUT"]]
-[cfp "C991" "10u 35V" C1206 "CHG_OUT" "GND"]
-[c "C992" "100n 50V" "CHG_SRP" "CHG_OUT"]
-[c "C993" "100n 50V" "CHG_SRP" "GND"]
-[c "C994" "100n 50V" "CHG_OUT" "GND"]
-;; D66 keeps the contact's worst case, 21.5 V for 2 us with Q1 shorted, off U53's 20 V pins, and the pack out of the switched-off charger. 0.4 W at 0.7 A at most.
-[part "D66" "Device:D_Schottky" "STPS3L60U" "Diode_SMD:D_SMB" #["1" "VBAT" "2" "CHG_OUT"]]
-[r "R1099" "76.8k 0.1%" "VBAT" "CHG_FB"]
-[r "R1100" "34.8k 0.1%" "CHG_FB" "GND"]
-[r "R1101" "41.2k 0.1%" "CHG_FB" "GND"]
-[r "R1102" "34.8k 1%" "PACK_CHG" "CHG_ISET"]
-[r "R1103" "10k 1%" "CHG_ISET" "GND"]
-[c "C995" "100n 16V" "CHG_ISET" "GND"]
-[r "R1104" "40.2k 1%" "CHG_IN" "CHG_OVPSET_A"]   ;; off over 14.5 V. Two above, two below: no single one puts more than 2.5 V on a pin that takes 7 V
-[r "R1105" "40.2k 1%" "CHG_OVPSET_A" "CHG_OVPSET"]
-[r "R1106" "20k 1%" "CHG_OVPSET" "GND"]
-[r "R1107" "20k 1%" "CHG_OVPSET" "GND"]
-[r "R1108" "10k 1%" "CHG_VREF" "CHG_TS"]
-[r "R1109" "14.7k 1%" "CHG_TS" "GND"]
-;; The stop that needs no program (audit): U54 TPS3701 (SBVS240) sees VBAT over 10.81 to 11.05 V, 1 ms filter, and pulls U48's enable low through D68. hart's own limit is 11.07 V.
-;; It stays off: OUTB low also turns Q71 on, which holds U54's input up from CHG2_ON. Only U36 letting go of CHG2_ON releases it, or a new start.
-;; Resistors: two above, two below. One of the upper two shorted, or a lower one open, trips early. A lower one shorted: blind, found by the test below. R1112 or R1113 OPEN: BLIND AND NOT FOUND by it (audit), so it is checked by hand at the first build and every battery service (BENCH.md row 121).
-[part "U54" "nxhat:TPS3701" "TPS3701DDCR" "Package_TO_SOT_SMD:TSOT-23-6"
-  #["5" "V12" "2" "GND" "3" "GND" "4" "CHG_OV_SNS" "6" "CHG_STOP_N"]]
-[c "C996" "100n 50V" "V12" "GND"]
-[r "R1112" "261k 0.1%" "VBAT" "CHG_OV_A"]
-[r "R1113" "255k 0.1%" "CHG_OV_A" "CHG_OV_SNS"]
-[r "R1114" "39.2k 0.1%" "CHG_OV_SNS" "GND"]
-[r "R1115" "39.2k 0.1%" "CHG_OV_SNS" "GND"]
-[c "C997" "47n 50V X7R" "CHG_OV_SNS" "GND"]
-[part "D68" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "CHG_STOP_N" "2" "CHG2_EN"]]
-[r "R1117" "100k" "CHG2_ON" "CHG_STOP_N"]
-[part "Q71" "Transistor_FET:BSS84" "BSS84" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_STOP_N" "2" "CHG2_ON" "3" "CHG_LATCH"]]
-[r "R1118" "47k" "CHG_LATCH" "GND"]   ;; takes Q71's leakage
-[part "D67" "Diode:BAV70" "BAV170, low leakage" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_OFF" "2" "CHG_LATCH" "3" "CHG_TRIP"]]
-[r "R1116" "47k" "CHG_TRIP" "CHG_OV_SNS"]
-;; Proof that the charger is off, and the comparator's test, both on U36 pin 10. CHG_OFF is high only with CHG_IN gone (Q72 off under 2.0 to 4.7 V).
-;; High, it also trips U54 through D67. So a start with pin 10 left alone, and the pack's line off, has to fail: that tests U54, D68 and U48 every time. Then U36 lets go of CHG2_ON, holds pin 10 low, switches on, and lets go of pin 10 once CHG_IN is up.
-;; A program that skips this can't charge at all. Without 48 V it reads low, but then L_V48 shows that the charger has no supply.
-[part "Q72" "Transistor_FET:BSS138" "FDV301N charger has supply" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_IN_G" "2" "GND" "3" "CHG_OFF"]]
-[r "R1119" "49.9k 1%" "CHG_IN" "CHG_IN_GA"]   ;; pair: one shorted leaves 6 V on Q72's gate, it takes 8 V
-[r "R1127" "49.9k 1%" "CHG_IN_GA" "CHG_IN_G"]
-[r "R1120" "47k 1%" "CHG_IN_G" "GND"]
-[r "R1121" "15k 1%" "L48_OUT" "CHG_OFF"]   ;; from the latch chip's own 48 V supply, not V12: shorted it can't lift LATCH_3V
-[r "R1122" "56k 1%" "CHG_OFF" "GND"]
-;; Wakes an empty pack on the neck: 9 mA at 2.3 V while CHG_IN is up, about 1 mA at 10.65 V. U36 switches U48 on for a moment, once.
-[part "D32" "Device:D_Schottky" "B5819W" D123 #["1" "WAKE_K" "2" "CHG_IN"]]
-[part "R914" "Device:R" "1k 1% 1W" "Resistor_SMD:R_2512_6332Metric" #["1" "WAKE_K" "2" "VBAT"]]
-[part "R1147" "Device:R" "22k 1%" "Resistor_SMD:R_0805_2012Metric" #["1" "VBAT" "2" "GND"]]   ;; hart, 2026-12-22: leakage through a hot Q15 and through the pack's own switches would lift the contact over 0.8 V and wake a sleeping pack. 10 uA now make about 0.15 V. 0.5 mA from a pack that's on, nothing from one that sleeps
-[r "R1073" "10k" "HDQ_3V3" "L_HDQ"]   ;; pack data to PA1, which takes 5 V also without supply (TI). U36 only listens
-;; Pack leads, soldered (MODULE_FIT.md). Wires lie flat on the back and leave over the x 85 edge, so nothing bends at the joint. GND sits between VBAT, charge and the signals.
-[part "J14" "Connector_Generic:Conn_01x08" "pack leads: 1-2 VBAT, 3-4 GND, 5 may charge, 6 GND, 7 gas, 8 data" "nxhat:Wire_Lap_6x20AWG_2x24AWG"
-  #["1" "VBAT" "2" "VBAT" "3" "GND" "4" "GND" "5" "PACK_CHG" "6" "GND" "7" "PACK_GAS" "8" "PACK_HDQ"]]
-[r "R1126" "100k" "PACK_GAS" "GND"]   ;; the pack's gas line (HEAD_LFP.md). Its comparators aren't drawn yet, nothing listens
 
 ;; ======================================================================= flat cable to the second board (SPLIT.md)
 ;; Three limiters, so a short on the cable or the second board can't overload a contact. A contact takes 0.5 A (Hirose).
@@ -511,36 +424,6 @@
 [part "J60" "Connector_Generic_MountingPin:Conn_01x30_MountingPin" "Hirose FH12S-30S-0.5SH(55), contacts at the bottom, stronger lever, 2.4 mm high" "Connector_FFC-FPC:Hirose_FH12-30S-0.5SH_1x30-1MP_P0.50mm_Horizontal"
   #["1" "LOOP_IN" "3" "CHUK_EN" "5" "ESTOP_TOG" "6" "GND" "7" "CAN_TX" "8" "CAN_RX" "9" "GND" "10" "LAN_USB_DP" "11" "LAN_USB_DN" "12" "GND" "13" "HB_COUNT_1V8"
     "14" "LATCH_TX" "15" "DOCK_OFF" "16" "HB_VMOD" "17" "GND" "18" "+1V8_S2" "19" "GND" "20" "+5V_S2" "21" "+5V_S2" "22" "GND" "23" "+3V3_S2" "24" "+3V3_S2" "25" "+3V3_S2" "26" "GND" "28" "GND" "29" "LOOP_OUT" "30" "GND" "MP" "GND"]]
-[part "Q790" "Transistor_FET:BSS138" "FDV301N HDQ 1.8 <-> 3.3 V" "Package_TO_SOT_SMD:SOT-23" #["1" "+1V8" "2" "HDQ_1V8" "3" "HDQ_3V3"]]
-[r "R796" "33k" "HDQ_3V3" "HDQ_PU"]
-[part "D69" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "HDQ_PU" "2" "+3V3"]]   ;; the pack drives this line high also while our +3V3 is dead, so U36 can read it with only 48 V there (hart). Without D69 that puts 0.1 mA into the dead rail
-;; If the pack's GND contact opens, the head's ground rises by up to the pack voltage and HDQ becomes the way back. R929 limits that to about 13 mA, D33 carries it.
-[part "R929" "Device:R" "1k 1% 0.25W" "Resistor_SMD:R_1206_3216Metric" #["1" "PACK_HDQ" "2" "HDQ_3V3"]]
-[part "D33" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "HDQ_3V3" "2" "GND"]]
-[r "R797" "33k" "HDQ_1V8" "+1V8"]   ;; agreed with hart: serial 9600 baud 8N1, pack to head only, into UART0_RXD (pin 101). Pin 211 stays an input
-;; "Battery swap" to the pack (coordinator, 2026-12-22): UART0_TXD can only pull the line low, through D48 and Q790. High or unpowered it's out of the way. The head hears its own bytes and drops them.
-;; Low at the pack about 0.4 V [C]. A pin stuck low makes the pack's data unreadable: no charging, no walking, never a switch-off (that takes two matching messages with a checksum, hart).
-[part "D48" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "PACK_TX" "2" "HDQ_1V8"]]
-;;   ;; with 1 k here and 1 k in the pack (hart) a low reaches 0.28 V; with 10 k pull-ups it was 0.73 V, too high for 1.8 V
-[part "D17" "Device:D_Zener" "SMBJ15A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMB" #["1" "VBAT" "2" "GND"]]
-;; pack VBAT -> VSYS_OR ideal diode
-[part "U15" "Power_Management:LM74700" "LM74700QDBVRQ1 pack->VSYS" "nxhat:SOT-23-6_Pad0.55"
-  #["6" "VBAT" "4" "VSYS_OR" "5" "OR2_G" "3" "U15_EN" "1" "OR2_CAP" "2" "GND"]]
-;; Start test of Q15 (tools/latch_rules.rs, Start::Pack): TEST_HOT2 high turns U15 off through Q62 and loads VSYS_OR with R995 + R998, 2.8 mA. A good Q15 then drops 0.35 to 0.7 V in its body diode, a shorted one nothing.
-;; EN comes from VSYS_OR, not VBAT: a pack plugged in fills VSYS_OR through the body diode, that turns U15 on. So there is no path from VSYS_OR's 21.5 V to the pack. EN takes 65 V. Q62 stuck on: Q15 stays off, the test sees that too.
-[r "R995" "2.2k 1%" "VSYS_OR" "U15_EN_A"]   ;; pair: one shorted gives 5.7 mA through Q62, not a short of VSYS_OR (audit)
-[r "R998" "2.2k 1%" "U15_EN_A" "U15_EN"]
-;; Q15 is also tested on every return of 48 V while the head runs from its pack, before Q44 closes (hart, coordinator). TEST_HOT2 can't do that, it would switch the head off. So OV_TEST turns U15 off too: 8 ms, only
-;; with V12 under 6 V, where it can't reach U42's trip point (7.9 V at worst [C]). Q15's diode carries the head meanwhile. Gate about 2.0 V at the lowest LATCH_3V, cold [C].
-[part "D55" "Diode:BAV70" "BAV70" "Package_TO_SOT_SMD:SOT-23" #["1" "TEST_HOT2" "2" "OV_TEST" "3" "U15_OFF"]]
-[r "R1053" "100k" "U15_OFF" "GND"]
-[part "Q62" "Transistor_FET:BSS138" "DMN62D0U-7, 60 V: sees the 12 V rail" "Package_TO_SOT_SMD:SOT-23" #["1" "U15_OFF" "2" "GND" "3" "U15_EN"]]
-;; Q15: a start without the pack's precharge sends up to 202 A through its body diode (multisim, hart). TI allows this one 400 A pulsed; the CSD17578Q5A before it 132 A.
-;; 40 V because VSYS_OR reaches 21.5 V when Q1 or U3 shorts, 28.8 V with the clamp used before, and with the pack out all of it is across Q15. Gate 11.4 nF at most: C790 has to be 114 nF or more.
-[part "Q15" "Transistor_FET:CSD17578Q5A" "CSD18510Q5B 40V 1 mR" "nxhat:Texas_Q5B_SON-8_5x6mm"
-  #["4" "OR2_G" "1" "VBAT" "2" "VBAT" "3" "VBAT" "5" "VSYS_OR"]]
-[cfp "C790" "220n 25V X7R" C0603 "OR2_CAP" "VBAT"]   ;; TI wants 100 nF real (audit)
-[flag "PF14" "VBAT"]
 ;; ======================================================================= head peripherals
 ;; Microphones always on with +3V3: no switch (Cam, 2026-12-22), so nothing mutes them in hardware. R110 holds U20 on.
 [r "R110" "100k" "+3V3" "MIC_ON"]
@@ -654,8 +537,7 @@
 [r "R701" "10k" "+3V3_M2" "WIFI_WDIS1"]   ;; radios on
 [r "R702" "10k" "+3V3_M2" "WIFI_WDIS2"]
 
-;; RTC: no coin cell (Cam 2026-12-17). PMIC_BBAT from VSYS_OR through a 2 uA LDO, so the RTC runs while the
-;; smart pack is connected; a shipped/flat pack loses time and NTP resyncs at boot.
+;; RTC: no coin cell (Cam 2026-12-17). PMIC_BBAT from VSYS_OR through a 2 uA LDO. Without a pack the clock loses the time whenever the head loses its supply; the network sets it again.
 [part "U706" "nxhat:TPS709" "TPS70930DBVR 3.0 V, 30 V in" "Package_TO_SOT_SMD:SOT-23-5"
   #["1" "VSYS_OR" "2" "GND" "5" "RTC_3V"]]   ;; EN open = on (TI)
 [cfp "C794" "1u 50V" C0603 "VSYS_OR" "GND"]
@@ -836,26 +718,16 @@
 [r "R883" "23.7k 1%" "L48_OUT" "L48_FB"]
 [r "R884" "11.5k 1%" "L48_FB" "GND"]
 [cfp "C887" "10u 10V X7R" C0805 "L48_OUT" "GND"]
-;; D37, D38: if U26 or U27 shorts through, 48 V or the pack would reach the latch chip and the temperature comparator at once. With R882 (0.35 W then, passes 4 mA at 36 V) and R975 the clamps hold about 5 V;
+;; D37: if U26 shorts through, 48 V would reach the latch chip and the temperature comparator at once. With R882 (0.35 W then, passes 4 mA at 36 V) the clamp holds about 5 V;
 ;; U28 takes 7 V. They sit before D22 and D23, so their leakage doesn't empty C890.
 [part "D37" "Device:D_Zener" "BZT52C5V1" D123 #["1" "L48_OUT" "2" "GND"]]
-[part "D38" "Device:D_Zener" "BZT52C5V1" D123 #["1" "LBAT_OUT" "2" "GND"]]
-[part "R975" "Device:R" "470R 1% 0.25W" "Resistor_SMD:R_1206_3216Metric" #["1" "VBAT" "2" "LBAT_IN"]]
-;; U27 TPS70933 (SBVS186), 30 V, about 1 uA, from the pack. EN 1M/680k: 5.1 V at 12.6 V, 6.1 V at 15 V (max 6.5 V).
-[part "U27" "nxhat:TPS709" "TPS70933DBVR" "Package_TO_SOT_SMD:SOT-23-5"
-  #["1" "LBAT_IN" "2" "GND" "3" "LBAT_EN" "5" "LBAT_OUT"]]
-[r "R885" "562k 1%" "VBAT" "LBAT_EN_A"]   ;; pair: one shorted gave 12.6 V at EN, it takes 7 V. U27 could then pass 5.9 V to U36 (voltage check)
-[r "R1086" "562k 1%" "LBAT_EN_A" "LBAT_EN"]
-[r "R886" "430k 1%" "LBAT_EN" "GND"]
-[cfp "C888" "1u 50V" C0603 "LBAT_IN" "GND"]
-[cfp "C889" "4.7u 16V X7R" C0805 "LBAT_OUT" "GND"]
 ;; D22 BAV70, silicon for low leakage: C890 has to hold the latch's memory with no supply. About 2.8-3.1 V after the diode.
-[part "D22" "Diode:BAV70" "BAV70" "Package_TO_SOT_SMD:SOT-23" #["1" "L48_OUT" "2" "LBAT_OUT" "3" "LATCH_3V"]]
+[part "D22" "Diode:BAV70" "BAV70" "Package_TO_SOT_SMD:SOT-23" #["1" "L48_OUT" "2" "L48_OUT" "3" "LATCH_3V"]]   ;; both halves side by side since the pack is gone: one open is no fault
 [cfp "C890" "100u 10V X5R" C1210 "LATCH_3V" "GND"]
 [c "C891" "100n 16V" "LATCH_3V" "GND"]
 ;; Temperature cut (SAFETY_LATCH.md). Its own diode D23 from the same two regulators: 25-75 uA would empty the latch's C890 in a few seconds.
 ;; TEMP_OK high = cool. No supply, sensor open or shorted = low = off. TH1 sits by the fan. Trips 58.7-61.5 C, releases 48-50.5 C.
-[part "D23" "Diode:BAV70" "BAV70" "Package_TO_SOT_SMD:SOT-23" #["1" "L48_OUT" "2" "LBAT_OUT" "3" "TEMP_3V"]]
+[part "D23" "Diode:BAV70" "BAV70" "Package_TO_SOT_SMD:SOT-23" #["1" "L48_OUT" "2" "L48_OUT" "3" "TEMP_3V"]]
 [cfp "C892" "1u 16V" C0603 "TEMP_3V" "GND"]
 [c "C893" "100n 16V" "TEMP_3V" "GND"]
 [r "R887" "33.2k 0.1%" "TEMP_3V" "TSENS"]
@@ -921,7 +793,7 @@
 ;; PA18: none of them makes the wave or LATCH_EN2, and PA23 high only forces "hot". All other pins are left without a drive until the program sets them, so R931 and R941 hold "off".
 ;; Programming only through TP1 to TP5. The module gets one line, PA0 to its UART1 receive: it can listen, not send.
 [part "U36" "nxhat:MSPM0L1306RHB32" "MSPM0L1306SRHBR" "Package_DFN_QFN:Texas_RHB0032E_VQFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm"
-  #["30" "L_VBAT" "31" "L_V48" "32" "L_VCORE" "1" "LATCH_TX" "2" "L_HDQ" "3" "L_NRST" "4" "LATCH_3V" "5" "GND" "6" "TEST_HOT1" "7" "CHG_OFF" "8" "L_FAN" "9" "CHG2_ON" "10" "RUN_WAVE" "11" "WB_HOLD" "12" "L_EN" "13" "OV_CLEAR" "14" "OV_TEST" "15" "LATCH_EN2" "16" "L_TRIP_N" "17" "L_CUT_TEST"
+  #["30" "L_FREE30" "31" "L_V48" "32" "L_VCORE" "1" "LATCH_TX" "2" "L_FREE2" "3" "L_NRST" "4" "LATCH_3V" "5" "GND" "6" "TEST_HOT1" "7" "L_FREE7" "8" "L_FAN" "9" "L_FREE9" "10" "RUN_WAVE" "11" "WB_HOLD" "12" "L_EN" "13" "OV_CLEAR" "14" "OV_TEST" "15" "LATCH_EN2" "16" "L_TRIP_N" "17" "L_CUT_TEST"
     "18" "SW_HOLD" "19" "L_V12" "20" "L_VSYS" "21" "L_VMOD" "22" "L_TS2" "23" "L_SWDIO" "24" "L_SWCLK" "25" "L_VWIDE" "26" "L_TS1" "27" "TEST_HOT2" "28" "L_SDREQ" "29" "L_SYSPU" "33" "GND"]]   ;; 32 pins since 2026-12-22 for VWIDE (audit). Every signal stays on its port, only TRIP_OK moved: PA21/A5 now reads VWIDE. PA7 and PA8 taken the same day. 17 (PA13) tests the cut for a stuck Q44, digital only
 ;; VWIDE behind Q44. After each short closing it has to stay up: that proves Q44 closed and that Q1 and Q2 aren't both shorted (Q1Probe in tools/latch_rules.rs). Same divider as 48 V. Takes 57 uA from VWIDE at 58 V.
 [part "R1143" "Device:R" "499k 0.1% 25ppm" R0805 #["1" "VWIDE" "2" "L_VWIDE_A"]]
@@ -967,9 +839,11 @@
 [part "R990" "Device:R" "499k 0.1% 25ppm" R0805 #["1" "L_V48_A" "2" "L_V48"]]
 [r "R944" "33.2k 0.1% 25ppm" "L_V48" "GND"]   ;; 0.1 %: U36's own reference is already 1.5 % off at worst, 3 % in all
 [c "C917" "1.5n 50V C0G" "L_V48" "GND"]   ;; 48 us, faster than U32's 95 us: U32 can't open without U36 seeing it. 10n missed dips under about 1 ms. Sample at least every 20 us, each time right after the chip's own VDD/3 channel: the sampler takes charge from here
-[r "R945" "1M 1%" "VBAT" "L_VBAT"]
-[r "R946" "200k 1%" "L_VBAT" "GND"]
-[c "C918" "10n 50V" "L_VBAT" "GND"]
+;; No pack on this board (audit, 2026-12-23): the four pins that used to read it or switch its charger are held low by a part each, so nothing can float into "pack is there" or "charging". The program must not drive them.
+[r "R1180" "47k" "L_FREE30" "GND"]
+[r "R1181" "47k" "L_FREE2" "GND"]
+[r "R1182" "47k" "L_FREE7" "GND"]
+[r "R1183" "47k" "L_FREE9" "GND"]
 [r "R947" "1M 1%" "VSYS_OR" "L_VSYS"]
 [r "R948" "200k 1%" "L_VSYS" "GND"]
 [c "C919" "10n 50V" "L_VSYS" "GND"]
@@ -1287,15 +1161,6 @@
   #["L4" "M.2 3.3 V ripple and peak current"]
   #["R51" "3.3 V output voltage"] #["R52" "same"]
   #["L5" "3.3 V ripple and peak current"]
-  #["R1067" "charger's input limit, 0.82 to 0.93 A"]
-  #["R1064" "charger's input over-voltage, 13.4 to 14.1 V"] #["R1065" "same"] #["R1066" "same"]
-  #["R1063" "charger off when nothing drives it"] #["R1062" "charge link, not fitted: charging off"]
-  #["R1099" "charge voltage, 10.65 V"] #["R1100" "same"] #["R1101" "same"]
-  #["R1098" "charge current"] #["R1102" "same"] #["R1103" "same"]
-  #["R1112" "charger's over-voltage stop, 10.81 to 11.05 V"] #["R1113" "same"] #["R1114" "same"] #["R1115" "same"]
-  #["R1104" "charger's own input over-voltage, 14.5 V"] #["R1105" "same"] #["R1106" "same"] #["R1107" "same"]
-  #["R914" "wake current, 12 mA at most"]
-  #["R929" "HDQ current if the pack's GND opens"]
   #["R838" "neck seat contact 1's level at nerv"]
   #["R839" "neck seat contact 2's level at nerv, 1.65 V"]
   #["L11" "48 V spike height and inrush"]
@@ -1319,7 +1184,6 @@
   #["R883" "latch supply from 48 V, 3.0 V before the diode"] #["R884" "same"]
   #["R882" "current into the latch supply"]
   #["C886" "latch supply's bridge over a gap"]
-  #["R885" "pack voltage where the latch supply starts"] #["R1086" "same"] #["R886" "same"]
   #["C890" "how long the latch remembers without supply, about 18 s"]
   #["R887" "temperature reading"]
   #["R888" "temperature cut, 58.7 to 61.5 C, and open-sensor level"] #["R889" "same"] #["R890" "same"]
@@ -1327,7 +1191,7 @@
   #["C894" "temperature cut's filters"] #["C895" "same"]
   #["R893" "temperature cut's output level"]
   #["R894" "Q40 off when hot or without supply"] #["R895" "same"] #["R936" "Q54 the same"] #["R937" "same"] #["R939" "same"] #["R940" "same"] #["R941" "Q54 off without the latch chip"]
-  #["R943" "48 V as the latch chip reads it"] #["R944" "same"] #["R945" "pack voltage, same"] #["R946" "same"] #["R947" "VSYS_OR, same"] #["R948" "same"] #["R949" "module supply, same"] #["R950" "same"]
+  #["R943" "48 V as the latch chip reads it"] #["R944" "same"] #["R947" "VSYS_OR, same"] #["R948" "same"] #["R949" "module supply, same"] #["R950" "same"]
   #["TH2" "second temperature limit"] #["R935" "same"] #["R955" "TH1 at the latch chip"] #["R960" "temperature cut, half of R889"] #["R961" "hysteresis, half of R891"] #["R951" "start test level"] #["R952" "same"] #["R953" "shutdown request level"] #["R954" "same"] #["R956" "fan-stopped level at the latch chip"] #["R957" "same"] #["R934" "latch chip's reset time"] #["C916" "same"]
   #["R927" "Q41 off while the temperature chip's supply is too low"] #["R928" "same"]
   #["R896" "fan-turning detector's lowest speed, 750 to 1,200 rpm"] #["C896" "same"] #["R897" "same"] #["C900" "same"] #["R898" "same"] #["R902" "same"]
@@ -1344,7 +1208,6 @@
   #["R1142" "off light's current, about 1 mA"]
   #["R1143" "VWIDE as the latch chip reads it"] #["R1144" "same"] #["R1145" "same"] #["C999" "its filter"]
   #["R1148" "12 V converter's start voltage"] #["R1149" "converter held off without a signal"] #["R1150" "enable contact as the latch chip reads it"]
-  #["R1147" "pack contact's voltage while the pack sleeps"]
   #["R818" "privacy LED's current"] #["R1141" "same"]
   #["R819" "privacy LED read-back level"] #["R997" "same"] #["R820" "same"]
   #["R1130" "left trigger's 1.8 V level"] #["R1131" "same"] #["R1133" "right trigger's 1.8 V level"] #["R1134" "same"]
@@ -1377,16 +1240,11 @@
 [EcadInClass "VMOD" "PWR8"]
 [EcadInClass "VMOD_SW" "PWR8"]
 [EcadInClass "VSYS_OR" "PWR5"]
-[EcadInClass "VBAT" "PWR5"]
 [EcadClass "PWR3" 0.3 0.15 0.45 0.2]
 [EcadInClass "P5_SW" "PWR3"]
 [EcadInClass "+5V" "PWR3"]
 [EcadInClass "M2_SW" "PWR3"]
 [EcadInClass "+3V3_M2" "PWR3"]
-[EcadInClass "CHG_IN" "PWR3"]
-[EcadInClass "CHG_LX" "PWR3"]
-[EcadInClass "CHG_SRP" "PWR3"]
-[EcadInClass "CHG_OUT" "PWR3"]
 ;; 0.3 mm for every net that can reach 30 V or more in a fault, on outer layers under solder mask (coordinator, 2026-12-22; IPC-2221C table 6-1, second-hand, still to be compared with the standard).
 ;; Bare pads need more, 0.5 mm over 50 V and 0.4 mm from 31 V: that is in nogn.kicad_dru.
 [EcadClass "HV48" 0.3 0.3 0.45 0.2]
@@ -1425,8 +1283,6 @@
 [EcadInClass "VWIDE" "HV48"]
 [EcadInClass "OR1_CAP" "HV48"]
 [EcadInClass "OR1_G" "HV48"]
-[EcadInClass "OR2_CAP" "HV48"]
-[EcadInClass "OR2_G" "HV48"]
 ;; the list comes from nogn.volts.json, checked with shared/rules-check, not by hand
 [EcadInClass "OV12_OFF" "HV48"]
 [EcadInClass "WB_ILIM" "HV48"]
@@ -1699,20 +1555,6 @@
 [EcadPourRect "VSYS_OR" "In6.Cu" 20.50 23.00 32.00 36.00 34.0]
 [EcadPourRect "VSYS_OR" "In6.Cu" 3.00 25.90 12.00 28.50 35.0]
 [EcadPourRect "VSYS_OR" "In6.Cu" 9.00 19.00 12.00 25.90 36.0]
-[EcadPourRect "VBAT" "F.Cu" 17.30 43.20 22.45 47.60 72.0]
-[EcadPourRect "VBAT" "F.Cu" 16.30 47.40 18.80 50.00 73.0]
-[EcadPourRect "PACK_CHG" "B.Cu" 15.60 36.70 17.30 43.20 74.0]
-[EcadPourRect "PACK_CHG" "F.Cu" 9.00 41.50 17.30 43.00 75.0]
-[EcadPourRect "PACK_CHG" "F.Cu" 9.00 41.50 11.00 46.90 76.0]
-[EcadVia 15.70 41.30 0.45 0.20 "PACK_CHG"]
-[EcadVia 16.25 41.30 0.45 0.20 "PACK_CHG"]
-[EcadVia 16.80 41.30 0.45 0.20 "PACK_CHG"]
-[EcadVia 15.70 41.85 0.45 0.20 "PACK_CHG"]
-[EcadVia 16.25 41.85 0.45 0.20 "PACK_CHG"]
-[EcadVia 16.80 41.85 0.45 0.20 "PACK_CHG"]
-[EcadVia 15.70 42.40 0.45 0.20 "PACK_CHG"]
-[EcadVia 16.25 42.40 0.45 0.20 "PACK_CHG"]
-[EcadVia 16.80 42.40 0.45 0.20 "PACK_CHG"]
 [EcadPourRect "+5V" "In5.Cu" 1.50 41.20 23.20 50.00 37.0]
 [EcadPourRect "+5V" "In5.Cu" 33.00 24.00 39.50 33.60 38.0]
 [EcadPourRect "+5V" "In5.Cu" 50.00 32.00 57.00 36.00 39.0]
@@ -2044,7 +1886,6 @@
 [EcadPlace "C706" 49.03 33.21 270.0]
 [EcadPlace "C707" 48.82 29.06 0.0]
 [EcadPlace "C708" 36.65 49.13 0.0]
-[EcadPlace "C790" 23.10 54.86 0.0]
 [EcadPlace "C792" 12.62 34.06 0.0]
 [EcadPlace "C793" 30.20 31.50 90.0]
 [EcadPlace "C806" 49.56 34.98 0.0]
@@ -2074,7 +1915,6 @@
 [EcadPlace "C881" 110.00 -600.00 0.0]
 [EcadPlace "C882" 120.00 -600.00 0.0]
 [EcadPlace "C883" 130.00 -600.00 0.0]
-[EcadPlace "D17" 17.51 50.80 90.0]
 [EcadPlaceBack "D810" 32.27 34.95 270.0]
 [EcadPlace "U23" -150.00 -10.00 0.0]
 [EcadPlace "R852" -156.00 -10.00 0.0]
@@ -2106,17 +1946,12 @@
 [EcadPlace "C885" -152.00 -45.00 0.0]
 [EcadPlace "R873" -20.00 -60.00 0.0]
 [EcadPlace "U26" -32.00 -60.00 0.0]
-[EcadPlace "U27" -44.00 -60.00 0.0]
 [EcadPlace "D22" -56.00 -60.00 0.0]
 [EcadPlace "R882" -68.00 -60.00 0.0]
 [EcadPlace "R883" -80.00 -60.00 0.0]
 [EcadPlace "R884" -92.00 -60.00 0.0]
-[EcadPlace "R885" -104.00 -60.00 0.0]
-[EcadPlace "R886" -116.00 -60.00 0.0]
 [EcadPlace "C886" -128.00 -60.00 0.0]
 [EcadPlace "C887" -140.00 -60.00 0.0]
-[EcadPlace "C888" -152.00 -60.00 0.0]
-[EcadPlace "C889" -20.00 -75.00 0.0]
 [EcadPlace "C890" -32.00 -75.00 0.0]
 [EcadPlace "C891" -44.00 -75.00 0.0]
 [EcadPlace "D24" -20.00 -90.00 0.0]
@@ -2158,8 +1993,6 @@
 [EcadPlace "U31" -164.00 -120.00 0.0]
 [EcadPlace "U33" -176.00 -120.00 0.0]
 [EcadPlace "R912" -30.00 -190.00 0.0]
-[EcadPlace "J14" -65.00 -190.00 0.0]
-[EcadPlace "R929" -65.00 -205.00 0.0]
 [EcadPlace "C911" -160.00 -245.00 0.0]
 [EcadPlace "D34" -154.00 -245.00 0.0]
 [EcadPlace "C912" -148.00 -245.00 0.0]
@@ -2180,8 +2013,6 @@
 [EcadPlace "R942" -76.00 -262.00 0.0]
 [EcadPlace "R943" -69.00 -262.00 0.0]
 [EcadPlace "R944" -160.00 -271.00 0.0]
-[EcadPlace "R945" -153.00 -271.00 0.0]
-[EcadPlace "R946" -146.00 -271.00 0.0]
 [EcadPlace "R947" -139.00 -271.00 0.0]
 [EcadPlace "R948" -132.00 -271.00 0.0]
 [EcadPlace "R949" -125.00 -271.00 0.0]
@@ -2197,7 +2028,6 @@
 [EcadPlace "C915" -153.00 -280.00 0.0]
 [EcadPlace "C916" -146.00 -280.00 0.0]
 [EcadPlace "C917" -139.00 -280.00 0.0]
-[EcadPlace "C918" -132.00 -280.00 0.0]
 [EcadPlace "C919" -125.00 -280.00 0.0]
 [EcadPlace "C920" -118.00 -280.00 0.0]
 [EcadPlace "TP1" -111.00 -280.00 0.0]
@@ -2300,20 +2130,19 @@
 [EcadPlace "R46" -116.00 -430.00 0.0]
 [EcadPlace "R996" -126.00 -440.00 0.0]
 [EcadPlace "R997" -116.00 -440.00 0.0]
-[EcadPlace "R998" -106.00 -440.00 0.0]
 [EcadPlace "R994" -106.00 -430.00 0.0]
-[EcadPlace "R995" -96.00 -430.00 0.0]
-[EcadPlace "Q62" -86.00 -430.00 0.0]
+[EcadPlace "R1180" -106.00 -440.00 0.0]
+[EcadPlace "R1181" -96.00 -430.00 0.0]
+[EcadPlace "R1182" -96.00 -440.00 0.0]
+[EcadPlace "R1183" -86.00 -440.00 0.0]
 [EcadPlace "Q60" -110.00 -340.00 0.0]
 [EcadPlace "Q61" -102.00 -340.00 0.0]
 [EcadPlace "R979" -20.00 -600.00 0.0]
 [EcadPlace "R980" -86.00 -340.00 0.0]
 [EcadPlace "R981" -78.00 -340.00 0.0]
 [EcadPlace "D42" -70.00 -340.00 0.0]
-[EcadPlace "R975" -124.00 -330.00 0.0]
 [EcadPlace "R976" -30.00 -600.00 0.0]
 [EcadPlace "D37" -112.00 -330.00 0.0]
-[EcadPlace "D38" -104.00 -330.00 0.0]
 [EcadPlace "R932" -160.00 -252.00 0.0]
 [EcadPlace "C913" -154.00 -252.00 0.0]
 [EcadPlace "R933" -148.00 -252.00 0.0]
@@ -2321,9 +2150,6 @@
 [EcadPlace "Q53" -124.00 -245.00 0.0]
 [EcadPlace "FB1" -45.00 -205.00 0.0]
 [EcadPlace "C910" -40.00 -205.00 0.0]
-[EcadPlace "D33" -58.00 -205.00 0.0]
-[EcadPlace "D32" -142.00 -230.00 0.0]
-[EcadPlace "R914" -156.00 -230.00 0.0]
 [EcadPlace "C906" -188.00 -120.00 0.0]
 [EcadPlace "R926" -200.00 -120.00 0.0]
 [EcadPlace "R927" -164.00 -105.00 0.0]
@@ -2377,9 +2203,7 @@
 [EcadPlaceBack "Q1" 23.50 30.00 270.0]
 [EcadPlaceBack "Q2" 23.50 34.60 270.0]
 [EcadPlace "Q3" 14.10 23.75 270.0]
-[EcadPlace "Q15" -90.00 -330.00 0.0]   ;; parked: its old place has vias too close
 [EcadPlace "Q30" 38.23 33.60 0.0]
-[EcadPlace "Q790" 25.88 52.00 0.0]
 [EcadPlace "Q800" 46.18 32.52 0.0]
 [EcadPlaceBack "R1" 6.61 8.40 270.0]
 [EcadPlaceBack "R3" 39.96 19.70 0.0]
@@ -2420,8 +2244,6 @@
 [EcadPlaceBack "R701" 37.18 10.77 0.0]
 [EcadPlaceBack "R702" 45.80 5.40 0.0]
 [EcadPlaceBack "R703" 44.75 41.33 0.0]
-[EcadPlaceBack "R796" 27.50 52.00 0.0]
-[EcadPlaceBack "R797" 6.23 11.56 270.0]
 [EcadPlace "R838" -80.00 -600.00 0.0]
 [EcadPlace "U802" 38.50 3.25 0.00]
 [EcadPlaceBack "U803" 44.25 26.75 270.00]
@@ -2454,7 +2276,6 @@
 [EcadPlace "U4" 18.68 23.55 270.0]
 [EcadPlaceBack "U8" 3.00 46.05 0.0]
 [EcadPlace "U9" 150.00 -600.00 0.0]
-[EcadPlace "U15" 22.20 51.70 270.0]
 [EcadPlaceBack "U20" 56.52 31.50 0.0]
 [EcadPlace "U21" 33.50 35.93 0.0]
 [EcadPlace "U22" 33.50 40.20 0.0]
@@ -2482,7 +2303,6 @@
 [EcadPlace "Q63" -90.00 -470.00 0.0]
 [EcadPlace "R1006" 40.00 -600.00 0.0]
 [EcadPlace "R1007" 50.00 -600.00 0.0]
-[EcadPlace "D48" -10.00 -470.00 0.0]
 [EcadPlace "R1012" -180.00 -490.00 0.0]
 [EcadPlace "R1013" -170.00 -490.00 0.0]
 [EcadPlace "D49" -160.00 -490.00 0.0]
@@ -2559,8 +2379,6 @@
 [EcadPlace "C966" 240.00 -510.00 0.0]
 [EcadPlace "C967" 250.00 -510.00 0.0]
 [EcadPlace "R1052" 260.00 -510.00 0.0]
-[EcadPlace "D55" 290.00 -510.00 0.0]
-[EcadPlace "R1053" 300.00 -510.00 0.0]
 [EcadPlace "U47" -160.00 -520.00 0.0]
 [EcadPlace "R1054" -150.00 -520.00 0.0]
 [EcadPlace "C968" -140.00 -520.00 0.0]
@@ -2569,17 +2387,6 @@
 [EcadPlace "R1057" -110.00 -520.00 0.0]
 [EcadPlace "C969" -100.00 -520.00 0.0]
 [EcadPlace "C970" -90.00 -520.00 0.0]
-[EcadPlace "U48" -160.00 -530.00 0.0]
-[EcadPlace "R1062" -150.00 -530.00 0.0]
-[EcadPlace "R1063" -140.00 -530.00 0.0]
-[EcadPlace "C971" -130.00 -530.00 0.0]
-[EcadPlace "R1064" -120.00 -530.00 0.0]
-[EcadPlace "R1065" -110.00 -530.00 0.0]
-[EcadPlace "R1066" -100.00 -530.00 0.0]
-[EcadPlace "R1067" -90.00 -530.00 0.0]
-[EcadPlace "C972" -80.00 -530.00 0.0]
-[EcadPlace "C974" -60.00 -530.00 0.0]
-[EcadPlace "R1073" 20.00 -530.00 0.0]
 [EcadPlace "Q69" 70.00 -530.00 0.0]
 [EcadPlace "R1074" 80.00 -530.00 0.0]
 [EcadPlace "R1075" 90.00 -530.00 0.0]
@@ -2607,7 +2414,6 @@
 [EcadPlace "TX1" 70.00 -575.00 0.0]
 [EcadPlace "D62" 90.00 -575.00 0.0]
 [EcadPlace "D63" 100.00 -575.00 0.0]
-[EcadPlace "R1086" 110.00 -575.00 0.0]
 [EcadPlace "D64" 135.00 -575.00 0.0]
 [EcadPlace "D65" 150.00 -575.00 0.0]
 [EcadPlace "R1087" 160.00 -575.00 0.0]
@@ -2625,54 +2431,6 @@
 [EcadPlace "R1123" -240.00 -700.00 0.0]
 [EcadPlace "R1124" -230.00 -700.00 0.0]
 [EcadPlace "R1125" -220.00 -700.00 0.0]
-[EcadPlace "U53" -210.00 -700.00 0.0]
-[EcadPlace "C986" -200.00 -700.00 0.0]
-[EcadPlace "R1111" -190.00 -700.00 0.0]
-[EcadPlace "R1097" -180.00 -700.00 0.0]
-[EcadPlace "C987" -170.00 -700.00 0.0]
-[EcadPlace "R1110" -160.00 -700.00 0.0]
-[EcadPlace "C988" -150.00 -700.00 0.0]
-[EcadPlace "C989" -140.00 -700.00 0.0]
-[EcadPlace "C990" -130.00 -700.00 0.0]
-[EcadPlace "L7" -120.00 -700.00 0.0]
-[EcadPlace "R1098" -110.00 -700.00 0.0]
-[EcadPlace "C991" -100.00 -700.00 0.0]
-[EcadPlace "C992" -90.00 -700.00 0.0]
-[EcadPlace "C993" -240.00 -712.00 0.0]
-[EcadPlace "C994" -230.00 -712.00 0.0]
-[EcadPlace "D66" -220.00 -712.00 0.0]
-[EcadPlace "R1099" -210.00 -712.00 0.0]
-[EcadPlace "R1100" -200.00 -712.00 0.0]
-[EcadPlace "R1101" -190.00 -712.00 0.0]
-[EcadPlace "R1102" -180.00 -712.00 0.0]
-[EcadPlace "R1103" -170.00 -712.00 0.0]
-[EcadPlace "C995" -160.00 -712.00 0.0]
-[EcadPlace "R1104" -150.00 -712.00 0.0]
-[EcadPlace "R1105" -140.00 -712.00 0.0]
-[EcadPlace "R1106" -130.00 -712.00 0.0]
-[EcadPlace "R1107" -120.00 -712.00 0.0]
-[EcadPlace "R1108" -110.00 -712.00 0.0]
-[EcadPlace "R1109" -100.00 -712.00 0.0]
-[EcadPlace "U54" -90.00 -712.00 0.0]
-[EcadPlace "C996" -240.00 -724.00 0.0]
-[EcadPlace "R1112" -230.00 -724.00 0.0]
-[EcadPlace "R1113" -220.00 -724.00 0.0]
-[EcadPlace "R1114" -210.00 -724.00 0.0]
-[EcadPlace "R1115" -200.00 -724.00 0.0]
-[EcadPlace "C997" -190.00 -724.00 0.0]
-[EcadPlace "D68" -180.00 -724.00 0.0]
-[EcadPlace "R1117" -170.00 -724.00 0.0]
-[EcadPlace "Q71" -160.00 -724.00 0.0]
-[EcadPlace "R1118" -150.00 -724.00 0.0]
-[EcadPlace "D67" -140.00 -724.00 0.0]
-[EcadPlace "R1116" -130.00 -724.00 0.0]
-[EcadPlace "Q72" -120.00 -724.00 0.0]
-[EcadPlace "R1119" -110.00 -724.00 0.0]
-[EcadPlace "R1120" -100.00 -724.00 0.0]
-[EcadPlace "R1121" -90.00 -724.00 0.0]
-[EcadPlace "R1122" -240.00 -736.00 0.0]
-[EcadPlace "R1127" -110.00 -748.00 0.0]
-[EcadPlace "R1126" -230.00 -736.00 0.0]
 [EcadPlace "U814" -240.00 -800.00 0.0]
 [EcadPlace "R817" -230.00 -800.00 0.0]
 [EcadPlace "R816" -220.00 -800.00 0.0]
@@ -2720,7 +2478,6 @@
 [EcadPlace "R1139" -200.00 -870.00 0.0]
 [EcadPlace "R1140" -190.00 -870.00 0.0]
 [EcadPlace "R1141" -190.00 -880.00 0.0]
-[EcadPlace "D69" -190.00 -890.00 0.0]
 [EcadPlace "D70" -180.00 -890.00 0.0]
 [EcadPlace "R1142" -170.00 -890.00 0.0]
 [EcadPlace "Q74" -160.00 -890.00 0.0]
@@ -2734,7 +2491,6 @@
 [EcadPlace "Q76" -70.00 -900.00 0.0]
 [EcadPlace "R1149" -60.00 -900.00 0.0]
 [EcadPlace "R1150" -50.00 -900.00 0.0]
-[EcadPlace "R1147" -90.00 -890.00 0.0]
 [EcadPlace "Q78" -260.00 -920.00 0.0]
 [EcadPlace "R1176" -250.00 -920.00 0.0]
 [EcadPlace "D74" -240.00 -920.00 0.0]
