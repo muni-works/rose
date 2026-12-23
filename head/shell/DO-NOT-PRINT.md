@@ -1,3 +1,3 @@
 # Do not print anything in this folder
 
-**Cooling is not solved, see README.md.** The rear half will probably still change for it. Both halves as drawn now are closed and measured against their drawings. This note goes away when the cooling is drawn and the changed files are measured again.
+**The rear half got slots and a duct for the air. Its new file is not measured yet.** The air itself is only calculated, see README.md. This note goes away when the new file is closed and measured, and fit, push and stress are repeated on it.

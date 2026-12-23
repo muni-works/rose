@@ -1,4 +1,4 @@
-; skul mini shell, rear half. Same wall as shell-wall.loon, cut at the seam. DRAWING, do not make: cooling is not solved, see README.md.
+; skul mini shell, rear half. Same wall as shell-wall.loon, cut at the seam. DRAWING, do not make: the air is only calculated, see README.md.
 ; Head frame: x forward, y the robot's left, z up. Slices are written from the agreed shape: SKIN and GROOVE by rings.rs, INSIDE by inner.rs.
 [use skin [SKIN]]
 [use inside [INSIDE]]
@@ -73,5 +73,21 @@
 [let rect [fn [x0 y0 x1 y1] #[x0 y0 x1 y0 x1 y1 x0 y1]]]
 [let snd-hold [intersection [skin-of GROOVE] [union-all #[[snd-prism [disc 19.19 -14.3 3.2] -60.0 0.0] [snd-prism [disc 19.19 14.3 3.2] -60.0 0.0] [snd-prism [rect -70.0 -6.0 -38.9 6.0] -2.6 4.2]]]]]
 [let snd-cuts #[[snd-prism [disc 19.19 -14.3 0.85] -7.0 5.0] [snd-prism [rect -41.4 -20.0 -30.0 20.0] -0.15 1.75]]]
-[let whole [union-all #[shell snd-hold rib cheek ledge [post 1.0] [post -1.0] [socket 1.0] [socket -1.0]]]]
-[root [cut [flatten #[slots snd-cuts #[[bx [- SEAM_X SPLIT] -80.0 0.0 120.0 80.0 200.0] [up-hole 1.0 3.07 20.0 SEAT_Z] [up-hole -1.0 3.07 20.0 SEAT_Z] [up-hole 1.0 1.7 30.0 60.0] [up-hole -1.0 1.7 30.0 60.0] [along-y 1.3 -13.0 -3.0 CATCH_X CATCH_Z] [peg-hole 1.0] [peg-hole -1.0]]]] whole] "pa12"]
+; ---- way for the cooling air: in through slots in the flat underside behind the neck, up behind the computer, over its rear edge to the suction side of the kit's own fan ----
+; All walls 1.5. The floor drains through the slots, the duct's wall (at least 8 high) keeps water off everything else
+[let FAN #[-27.3 -23.5 111.6]]                   ; middle of the fan's face. Along the board: ALONG, up from it: UP
+[let ALONG #[0.8525 0.0 0.5227]] [let UP #[-0.5227 0.0 0.8525]] [let FAN_UP #[-0.5205 -0.0701 0.8510]]
+[let fan-x [fn [s h] [+ [nth FAN 0] [+ [* s [nth ALONG 0]] [* h [nth UP 0]]]]]] [let fan-z [fn [s h] [+ [nth FAN 2] [+ [* s [nth ALONG 2]] [* h [nth UP 2]]]]]]
+[let AIR_SLOTS #[#[-25.0 -52.07 -35.86] #[-20.0 -55.78 -41.44] #[-15.0 -57.37 -44.73] #[-10.0 -58.29 -46.62] #[-5.0 -58.80 -47.56] #[0.0 -59.00 -47.84] #[5.0 -58.80 -47.56] #[10.0 -58.29 -46.62] #[15.0 -57.37 -44.73] #[20.0 -55.78 -41.44] #[25.0 -52.04 -35.86]]]   ; middle y, from x, to x: 3 wide, bars 2
+[let air-slots [map [fn [s] [bx [nth s 1] [- [nth s 0] 1.5] 30.0 [nth s 2] [+ [nth s 0] 1.5] 37.5]] AIR_SLOTS]]
+[let side [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon pts]]]]]]    ; pts: z x pairs
+[let duct-out #[30.0 -20.0 47.0 -20.0 47.0 -46.0 61.0 -62.3 77.0 -62.3 [fan-z -31.3 2.8] [fan-x -31.3 2.8] [fan-z 19.0 2.8] [fan-x 19.0 2.8] [fan-z 19.0 50.0] [fan-x 19.0 50.0] 165.0 -90.0 30.0 -90.0]]
+[let duct-in #[29.0 -20.0 45.5 -20.0 45.5 -46.6 60.4 -63.8 77.3 -63.8 [fan-z -31.8 4.3] [fan-x -31.8 4.3] [fan-z 17.5 4.3] [fan-x 17.5 4.3] [fan-z 17.5 51.0] [fan-x 17.5 51.0] 166.0 -91.0 29.0 -91.0]]
+[let neck-big [fn [r h] [loft [map [fn [t] [sketch NECK_X [* t h] NECK_Z 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round [* r [pow [- 1.0 [pow [abs t] 2.5]] 0.4]] 120]]]]] #[-0.995 -0.98 -0.95 -0.9 -0.82 -0.7 -0.55 -0.43 -0.32 -0.21 -0.1 0.0 0.1 0.21 0.32 0.43 0.55 0.7 0.82 0.9 0.95 0.98 0.995]]]]]
+; low part as wide as the slots, high part as wide as the fan
+[let duct-solid [intersection [skin-of GROOVE] [union [intersection [side duct-out -28.3 28.3] [bx -100.0 -40.0 0.0 20.0 40.0 90.5]] [intersection [side duct-out -42.7 -5.7] [bx -100.0 -60.0 70.5 20.0 0.0 200.0]]]]]
+[let duct-air [difference [neck-big 44.6 34.6] [union [intersection [side duct-in -26.8 26.8] [bx -100.0 -40.0 0.0 20.0 40.0 89.0]] [intersection [side duct-in -41.2 -7.2] [bx -100.0 -60.0 72.0 20.0 0.0 200.0]]]]]
+[let fan-disc [fn [r h0 h1] [extrude [* [- h1 h0] [nth FAN_UP 0]] [* [- h1 h0] [nth FAN_UP 1]] [* [- h1 h0] [nth FAN_UP 2]] [sketch [+ [nth FAN 0] [* h0 [nth FAN_UP 0]]] [+ [nth FAN 1] [* h0 [nth FAN_UP 1]]] [+ [nth FAN 2] [* h0 [nth FAN_UP 2]]] 0.0 0.996624 0.082096 -0.853882 0.042731 -0.518743 #[[polygon [round r 64]]]]]]]
+[let duct [difference [fan-disc 16.2 -1.0 8.0] [union [fan-disc 18.0 1.1 4.2] [difference duct-air [difference neck-room duct-solid]]]]]
+[let whole [union-all #[shell duct snd-hold rib cheek ledge [post 1.0] [post -1.0] [socket 1.0] [socket -1.0]]]]
+[root [cut [flatten #[slots air-slots snd-cuts #[[bx [- SEAM_X SPLIT] -80.0 0.0 120.0 80.0 200.0] [up-hole 1.0 3.07 20.0 SEAT_Z] [up-hole -1.0 3.07 20.0 SEAT_Z] [up-hole 1.0 1.7 30.0 60.0] [up-hole -1.0 1.7 30.0 60.0] [along-y 1.3 -13.0 -3.0 CATCH_X CATCH_Z] [peg-hole 1.0] [peg-hole -1.0]]]] whole] "pa12"]

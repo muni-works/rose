@@ -2,7 +2,7 @@
 
 **DO NOT PRINT, see `DO-NOT-PRINT.md`: not finished.**
 
-**Cooling is not solved either, see below. Not for 25 W.**
+**The way for the air is drawn, but the air is only calculated, see below. Not for 25 W.**
 
 **Drawing, do not make.** The outside, the wall and the joint between the two halves are done. All holders are drawn and both exports are closed. Still open: cooling, and nothing is printed or measured on a real part.
 
@@ -23,19 +23,40 @@
 
 The slices need the board's points, which are not in here (NVIDIA's model).
 
-## Cooling is not solved
+## Cooling air
 
-**Don't run the computer at 25 W for long in this shell.** By hand, room 25, nothing measured. The old 25 W rested on 1.2 l/s of air, a guess that was never held against the openings. Those are only the ears (2.9 cm2), the gap round the neck (4.6) and the eye holes (2.1 beside the lenses), and nothing leads the kit's own fan to any of them.
+In through 11 slots, 3 wide, 4.3 cm2, in the flat underside behind the neck. Nothing in the back. Then through a duct behind the computer, over its rear edge, to a hood over the suction side of the kit's own fan. Out at the ears (2.9 cm2), the gap round the neck (4.6) and the eye holes (2.1 beside the lenses). The duct is part of the rear half, no extra part, no second fan. Narrowest place 3.7 cm2.
 
-Eye holes closed, middle case (good to bad), in degrees:
+- **Room:** duct and hood to the computer 1.2, to the sound board 2.4, to the frame 2.3, to the neck 1.9, also while the half slides on.
+- **Cables (sockets from NVIDIA's own 3D file, paths by hand with 10 mm bends, 5 for the ribbons):** all sockets we use are on the robot's left edge or the front edge, the duct is at the back and on the right. Nearest to the duct: power 24, USB to the sound board 33, USB to the CAN adapter 47, both camera ribbons 34. A straight plug 45 long in any socket on the left edge still clears it by 12. **Not in NVIDIA's file: the fan's own lead.** Look at it on the real board, it must not stand up between hood and fan.
+- **Water:** the slots face down. The duct's floor drains through them, its wall, at least 8 high, keeps water off the rest.
+- **The head is not rainproof at the eyes.** The eye holes are open round the lenses, with no disc and no seal. That is on purpose, keep it simple. Making the holes tighter would change the look.
 
-| In the whole head | Air at the nod motor (rated to 50) | Chip (slows down at 99) |
-|---|---|---|
-| 15 W | 58 (52 to 67) | 73 (62 to 87) |
-| 20 W | 68 (60 to 80) | 91 (75 to 110) |
-| 30 W | 88 (76 to 104) | 126 (101 to 154), so it slows down before |
+**By hand, room 25, nothing measured** (`../desk/cooling/ductair.mjs`). Air at the nod motor, middle case (good to bad), in degrees. The kit fan's flow isn't published, so a low and a high guess:
 
-With 25 W on the chip (30 in the head) and a warm start it slows down after about 7 minutes (2 to 26). The computer's 15 W setting covers the module only, so about 20 W are in the head (5 beside the module, estimated).
+| In the whole head | Before, no slots | Slots, weak fan | Slots, strong fan |
+|---|---|---|---|
+| 15 W | 57 (51 to 65) | 49 (44 to 61) | 41 (38 to 49) |
+| 20 W, about the computer's 15 W setting | 66 (59 to 76) | **58 (50 to 73)** | **47 (42 to 57)** |
+| 30 W, about its 25 W setting | 84 (74 to 98) | 74 (62 to 96) | 57 (50 to 74) |
+
+- **The nod motor counts as NOT shown to be ok.** It may run in air up to 50 (RobStride's manual for the RS05, 13 July 2026, section 1.2). At the 15 W setting that isn't shown. Only the measurement on the first printed head decides, see below.
+- **Chip at the 15 W setting:** 66 (50 to 90) with a weak fan, 60 (47 to 79) with a strong one. It slows down at 99. **Not for 25 W for long.**
+- **Weakest guesses:** the fan, and how much warm air gets sucked in between hood and fan. The gap there is about 1.4 to 2.2, it can't touch.
+
+### Computer's settings for the first robot
+
+- **Start at the 15 W mode** (`nvpmodel -m 0`), the default is 25 W. NVIDIA lists these modes for the 8 GB module with the Super software: 15 W (0), 25 W (1), MAXN_SUPER (2). **There is no 7 or 10 W mode there.** 7 W exists only for the same module with the software that isn't Super, 10 W only for the 4 GB module. Own modes can be written in `/etc/nvpmodel.conf`; nothing is planned. Source: [Jetson Linux r36.5, power modes](https://docs.nvidia.com/jetson/archives/r36.5/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html). The budget is the module's, the rest of the kit comes on top.
+- **Kit's fan on full, all the time.** The default profile is "quiet", and "cool" too only gives full speed when the chip is near its limit. So full speed has to be set separately (NVIDIA names `jetson_clocks --fan`; not tried).
+
+### Requirement: temperature rule for the neck (software, not written yet)
+
+1. The computer reads the temperature both neck motors send with every answer. **Missing or old counts as too hot.**
+2. **From 45: only work that has nothing to do with walking is reduced** (cameras, speech, anything else). The walking loop runs on the same computer and must never get slower or stop because of this rule.
+3. If that isn't enough while the robot walks: **first it stops walking in a controlled way, then the computer is slowed down.**
+4. **At 50 the head goes slowly to its rest position, and only then the neck motors are switched off.** Never limp from an upright head.
+
+**What the motor's number means:** the manual isn't clear. The normal answer only says "current temperature", the same field in the motor's MIT protocol says "winding temperature". Inside the motor there are separate values for motor, board, processor and driver. It is not the air. **How far it sits above the air in our head isn't in the manual.** An upper bound from its load table (1.2 Nm standing still or 1.6 turning for good, winding limit 145, room 25, on a 70 x 70 aluminium plate, heat rising with the square of the torque): 4 to 7 while holding the head (0.21 to 0.29 Nm), 12 while turning at the 0.5 Nm limit, 21 pushing at it without moving. In our neck it can be more. So 45 and 50 on the motor's number come early rather than late and may trip in normal movement. **They are cautious starting values** until the first head is measured.
 
 ## Two halves (`shell-front.loon`, `shell-rear.loon`)
 
@@ -91,6 +112,11 @@ Calculated on the exported files, two separate bodies that touch only in the joi
 - **Seam gap:** screw the shell together and go round the whole seam with a feeler gauge. **Largest gap allowed: 0.6 mm.** The two cut faces press on each other when the head is pushed; up to 0.6 that is calculated. Over 0.6 anywhere: the computer stays out.
   The groove outside is 1.0 wide and only 0.9 deep. The gauge has to go into the cut at its bottom.
 - **Room at the upper left** beside the board, and the push test there.
+- **The fan's own lead** lies flat, nothing between hood and fan.
+
+## Measurement on the first printed head: air at the nod motor
+
+Robot in the support, **nobody within reach of the head**. Thermometer at the nod motor, computer in the 15 W mode with its normal load, kit's fan on full. Run until the temperature stops rising. **Stop at 50.** Write down the room, the air at the motor, the chip and what both motors report, holding and moving. The two thresholds above come from this.
 
 ## Holders in the front half
 
