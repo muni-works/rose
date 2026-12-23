@@ -1478,3 +1478,22 @@ The outside stays: flat disc, 22 thick, 204 across, edge rounded.
 So **not passed yet** with the light head (audit: 22). Taken: ring 91 to 95, pins 0.5 N. The sum counts 0.25 kg for the whole neck, which is about the turn motor alone, and nothing for the lock and boards in the pockets. gryp's weights decide. If they don't bring 0.1 kg, the disc has to grow to about 208, and Cam sees that first. Slides at 25 N or more at friction 0.5.
 
 **Pins and button (audit):** three in series cut the motors in hardware, a chip reads each one, on lifting all have to open, otherwise off until a person has looked. Only a new press while the base stands counts, a stuck button is not a yes.
+
+### Desk base: Cam's changes (23 December)
+
+Cam: "the latch should be aligned with the usb port, and i don't think we need a power button / also, can we make the base smaller? and the sides should be flat (but with rounded edges)". This replaces the round rim, the button and the latch at 45 degrees above.
+
+- **Sides flat,** edges round: 5 at the top, 3 below. **Latch straight back, in line with the USB-C.** gryp has to turn the lock's notch.
+- **No button.** audit wants a person's action before the motors start again. Proposed: pressing the latch, which already has a switch. Open.
+- **gryp's weights, by volume:** neck 0.72 kg with both motors, lock parts in the disc 0.085. Before, 0.25 was counted. The motors are 188 g each, the 243 g used in older sums is not to be used.
+- **Board moved to the front, contact tongue too.** Less steel in front helps against tipping forward. Tongue's pocket starts at -17 (gryp), 0.6 of insulation under the board, the bottom plate covers the lock, gryp screws it from below. The USB-C's wires round the lock to the board are not drawn.
+- **Sizes that pass (audit: 22 N, light head, over the ring's inner edge, pins 3 x 1 N), by hand:**
+
+| Across x high | Steel | Light head | Expected |
+|---|---:|---:|---:|
+| **190 x 24** | 4.3 kg | 22.5 N | 23.2 |
+| 180 x 29 | 4.8 kg | 22.4 N | 23.1 |
+
+Smaller across always means higher. Below about 180 the board no longer fits beside the lock. Picture for Cam: `skul-desk-base-sizes.png` (`basesize.mjs`), not in the repo. Not decided.
+
+**Head, nogn and gryp (23 December):** the 48 V part moves to the front board, 72 x 29, x 30 to 39: 69 % full there, 44 % on the main board. Not to be built on before heat (3 to 5 W there) and the cables are settled. **Way for the cables:** upright between fan (y 26.5) and gryp's arms (inner face y 34), one on each side, about 7 mm of room. **gryp's arms are 57 wide now,** x -33.5 to 23.5, z 65 to 93: parts 5 high on the main board's front would touch them at y 33 to 38.
