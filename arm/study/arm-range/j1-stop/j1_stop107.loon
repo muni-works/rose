@@ -72,7 +72,7 @@
 ; ---- stays with the chest ----
 ; screws at rose's posts, 12 x 6 each: x = +49 front and -49 back. Low lug: two M4. High lug: one M4 and below it a 4 mm pin, flush with the foot, because a screw head there would sit under the turning lip. One M4 at the others
 [let xy [fn [x y z0 z1 r] [translate x y z0 [cylinder-n r [- z1 z0] 32]]]]
-[let low-holes [fn [r] [union [xy 49.0 -34.5 -1.0 9.0 r] [xy 49.0 -47.0 -1.0 9.0 r]]]]
+[let low-holes [fn [r] [union [xy 49.0 -34.5 -1.0 9.0 r] [xy 47.7 -47.0 -1.0 9.0 r]]]]   ; the lower one at 47.7: rose's front left post is only x 43 to 52.5 there
 [let up-holes  [fn [r] [union [xy -49.0 22.5 -1.0 9.0 [- r 0.15]] [xy -49.0 33.5 -1.0 9.0 r]]]]
 [let other-holes [union [xy 49.0 32.0 -1.0 9.0 2.15] [xy -49.0 -41.0 -1.0 9.0 2.15]]]
 ; outer corners cut round, about the axis: 73.5 below, 64.5 high behind, 63.6 high in front. Not final, rose is checking the skin
