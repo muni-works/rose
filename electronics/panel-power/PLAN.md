@@ -187,7 +187,7 @@ Smallest tray for rose's first place (30 x 44 x 61 mm, 117 cm²), 3 mm of air to
 | Brake board dead | about 1 W | 2.4 W, 3.5 W with the panel overloaded |
 | **Both faults at once** | **about 11 W** | **about 9 W** |
 
-**So the two trays don't share a tab** (rose): the board's tray goes to other metal, more likely the right side rail. Wires between the trays: up to 150 mm by my judgement, not calculated. The thermal fuse's two wires decide that, they carry only microamps and pick up noise.
+**So the two trays don't share a tab** (rose): the board's tray goes to other metal, more likely the right side rail. Wires between the trays: up to 150 mm by my judgement, not calculated. The thermal fuse's two wires decide that, they carry only microamps and pick up noise. *Proposed 2026-12-23: those two wires go away, see "Wires between the trays".*
 
 **No tab is fixed yet:** hart still has to answer, because the head's battery is near. The last-but-one column is the one to plan with (rose). No ASA may lie on the neck plate.
 
@@ -405,6 +405,31 @@ So the worst real load keeps about 18 % at 27.8 V: 0.135 A, against 0.138 with t
 - **Insulation needed once open:** 0.1 Mohm at the lowest battery, 0.05 at 57 V, by hand with a gain of 100. The catalog's 0.2 Mohm would do, but its wording is unclear. **SCHOTT's drawing first, then build on it** (no. 60 on Cam's download list).
 - **Hottest healthy tray against the fuse's lasting limit** (55 °C air, blowers failed): this tray about 64 °C, the module's 62 to 65, limit 72. That's 7 °C to spare.
 - A broken wire or a loose thermal fuse switches off.
+
+### Wires between the trays, and a heat switch in each tray (kore, 2026-12-23, *proposed, not drawn*)
+**Why:** the module sits at the back (tray 1), this board at the front (tray 2), the brake board in between. If the two thermal fuse wires rub through against each other, the fuses are bridged and nobody notices (audit). brake wouldn't have them over its board either: a break there ends the supply for good, and its switches could reach them.
+
+**So those two wires go away.** `TF3` and `TF4` get their own switch in the module's tray, a copy of `Q4`, `Q5`, `D1`, `R7` and `R16` to `R19`, on the carrier's far side, ahead of the module's input. `TF1` and `TF2` keep theirs here. **8 parts more, `J5` goes.** Each tray then switches off what heats it.
+- Each string needs its own plug for the service check, which then has two rounds: pull one, dark; put it back, pull the other, dark.
+- **To check before drawing:** room on the carrier; the module's start with one more transistor (multisim); the second switch itself failing half shorted, by hand about 8 W in the module's tray, and that's the one part its fuses can't switch off.
+
+**Two pairs are left, not over the sheet's strip but higher, straight from tray to tray:** x -25 to 45, y 18 to 28, z 252 to 257, about 70 mm. By box check 6.5 mm to the shoulder motor, 8 to the neck cable, 11.5 to the brake board's box, 9 to the sheet, 3.5 to the panel's cables. In brake's strip they don't fit: 16 to 18 mm side by side, 14 are there.
+- **Each pair in its own closed, stiff tube,** 600 V, 130 °C, flame-rated, held at both trays, so it can't sag. The sheet lies under them as the second barrier; on the right it only reaches 5 mm past them.
+- Pack voltage pair twisted, about 4 mm with its tube. 5 V pair for 3 A for good, about 5 mm.
+- **Fuse ahead of the crossing: `F4` on nerv,** Schurter 0.25 A, breaks 100 A at 125 V DC by its sheet (read by nerv). In front of it only nerv's tap. The limiter in tray 2 is ahead as well: off after 11 to 27 ms above 0.165 to 0.206 A.
+
+| Fault on a pair | What this supply does | Panel, nerv |
+|---|---|---|
+| Any one of the four wires broken | module or panel without supply | dark, "panel lost", robot sits |
+| 48 V wire on its own minus | limiter off for good, `F4` behind it | the same |
+| 5 V wire on its own minus | module or limiter limits | the same |
+| 48 V wire on a 5 V wire (both tubes gone) | on plus: crowbar and limiter end it. On minus: the current goes back through nerv's ground joint until the limiter is off | dark, robot sits. *The peak at the panel isn't worked out for this case* |
+| The two minus wires on each other | a second ground joint. **Hidden** | works on. Service check: megohms between the grounds, both ends unplugged |
+| 48 V wire on brake's ground | limiter off for good, `F4` behind it | dark, robot sits |
+| 48 V minus on brake's ground | shares a little of the brake board's ground current. **Hidden** | works on. The same service check |
+| 48 V wire on the brake bus | the bus feeds back through `Q2` and `Q4`, which don't block that way, into clamp `D3`. **No fuse in that path:** wires or parts burn. nerv's diode at `F4` keeps it off the tap | dark. The module may die; whether its insulation holds then isn't known |
+| 5 V plus on the brake bus | crowbar fires, then burns. Can reach the panel | stop table in [`../panel/PLAN.md`](../panel/PLAN.md) |
+| 5 V minus on the brake bus | lifts the panel's ground, back through nerv's plug | the same table |
 
 **The module's tray then needs no metal for its heat.** Touching nothing, it's at 62 to 65 °C in 55 °C air in normal use; its thermal fuse may see 72 for good. With only one thermal fuse it would have needed 10 K/W to metal in case that one sticks, and rose's post gives about 14. The second one costs one part and ends that. So the module can sit away from the neck plate, and the plate's own cut-off isn't needed. Both trays need their screws to the frame anyway, so nerv notices 48 V on them.
 
