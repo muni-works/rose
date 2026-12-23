@@ -1626,3 +1626,27 @@ Cam: "i don't think we need a board at all - why doesn't the usb just connect th
 **Plus and ground apart in the loop: fits (gryp, 23 December, by hand).** The strips stand on edge side by side, so more layers cost width (of 8), not height (3). From the inside of the bend out: plus, empty strip, thin lines and turn motor, empty strip, ground. Only ground faces the steel. Price: plus has the tightest bend, about 3. Five strips for 3 A, seven for 5 A kept beside it until audit decides. The wear test also stops when the insulation from plus to any line or the steel drops. rose is asked how often the head looks around. **For audit: only a limit in the charger or the base protects the loop, a fuse in the head sits behind it.**
 
 **Motors' current (hart, 23 December, by hand, 1.5 W per motor for its electronics is a guess until the RS05 is on the bench):** desk 0.3 A normal, 0.42 at most with both stuck; robot 0.12 to 0.16, at most 0.21. Starting draws no more. **Replaces the 0.3 and 3.7 above:** worst normal case 3.0 to 3.1 A, 20 W mode failed 3.3, program fault 3.8. The wires stay at 3 A continuous and have to take 3.8 without danger. The computer is not cut for it. Both board places and the changed outline are fine with hart, only a layout proves that the parts fit.
+
+### Front board gone (Cam, 23 December: "Delete the front board and back panel")
+
+The back panel was the robot's, not the head's. The front board (72 x 29, x 30 to 39) is out of the head, its 48 V input goes back to nogn's main board. **Everything above about a second or front board is history.** hart's neck motor board between the cameras stays, nothing is added to it without hart and the coordinator.
+
+**Largest main board with the same outside (`boardmax.rs`, 2 of air to the shell's inside, calculated, nothing measured):**
+
+| Outline | Costs |
+|---|---|
+| 76 x 61.5, z 63 to 124.5 (today) | nothing |
+| **the same with a tab on top, y -28 to 28, up to z 129.5: 66.5 high in the middle** | nothing in the air sum. An older narrow board reached as high, gas way 6.4 to 7 cm2 there, hart has to look again |
+| 78 wide | about 1 C |
+| 80 wide, only up to z 124.5 | about 2 C |
+| full width up to z 131 | fits the shell, but takes the gas slot's way at the sides. Only if tray and gas way come out, coordinator |
+| lower than z 63 | no, neck when the head leans back |
+
+- **By nogn's figure (5,800 mm2 of parts, 86 %) the tab gives about 80 %, 80 wide as well about 75.** 50 to 60 are needed, so with the tab about 1,400 mm2 of parts have to go or get smaller for 60 %, 1,800 for 55. A bigger outline alone does not do it.
+- **Corner cut** (y 30 to 38, z 63 to 68) only stays if `J11` sits on the side towards the neck. On the module's side at the lower edge the cable goes straight back: 23 to 28 deep there up to y 28.
+- **Parts' height, neck side:** 11 at z 63 to 76 as before; 5 elsewhere, single parts up to 10 at z 95 to 124 for |y| under 30, not in a row, the air passes there. 5 at |y| over 33 up to z 95 (gryp's arms). 5 on the tab. **Module side, outside the module:** 5, up to 8 for single parts.
+- **The space in front (x 30 to 39) gives the main board nothing.** It stays free for air and cables.
+
+**Air, first head, 36 W at the plug plus hart's 0.6 W (`newair2.rs`' sum):** clean / dirty / harsh **27 / 26 / 12 C,** 26 / 25 / 11 with 78 wide, 25 / 24 / 9 with 80. Goal 30. The 48 V input's 3 to 5 W are taken as part of the 36 W, nogn has to confirm. They now sit on the main board, in the air on its way to the cooler. No gain counted for the free space in front.
+
+**Weight that nods (`balance.mjs`, front board out, its parts on the main board, hart's boards in as a guess of 18 g):** 958 g, 8.4 behind, 44.6 above, 713 to 1,292 g. Before 942 g. Safety weight stays 1.5 kg.
