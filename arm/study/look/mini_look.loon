@@ -2,9 +2,10 @@
 ; look 0 = the smooth shells of ../../lymb_mini.loon, unchanged. 1 = A: J2 stays 62 mm from J1's face, the arm's top end is 82 mm high.
 ; look 2 = B: J2 74 mm from J1's face, full 104 mm ball. A and B share the two round shoulder caps, the round elbow cap and the 120 deg elbow.
 ; look 3 = the original grown just enough to move and to close over the metal: closed ball in a sleeve, round elbow, even taper. A and B (1, 2) were turned down 2026-12-23.
+; look 4 = look 3 with narrow shoulders (coordinator, 2026-12-23): 90 mm ball just outside the agreed chest, which reaches 25 mm past J1's face. The neck goes through a hole in the chest. Same elbow.
 ; front false = on the desk, pose of lymb_mini.loon. true = both arms hanging straight down, seen from the front, on a plain block (rose's chest is put in for the picture only).
 ; J1's faces: 78.5 mm from the middle, 271 above the waist, axes 10 deg down (rose, 2026-12-23).
-[let look  3]
+[let look  4]
 [let strip true]                 ; outer side of the elbow in one surface. false: as in the picture Cam said yes to
 [let front false]
 [let back  false]                                        ; true: the wall behind the hanging arms moves to the other side
@@ -19,7 +20,7 @@
 [material "desk"          0.140 0.142 0.148 0.00 0.65]
 [material "stand_in"      0.150 0.155 0.165 0.00 0.70]
 [let z-sh 132.0] [let x-el 175.0] [let xs3 109.5]
-[let hj [if [= look 0] 90.5 [if [= look 1] 62.0 [if [= look 2] 74.0 76.0]]]]     ; J1's face to J2's axis
+[let hj [if [= look 0] 90.5 [if [= look 1] 62.0 [if [= look 2] 74.0 [if [= look 3] 76.0 71.6]]]]]     ; J1's face to J2's axis
 [let zj1 [- z-sh hj]]
 [let CS  #[1.000000 0.991445 0.965926 0.923880 0.866025 0.793353 0.707107 0.608761 0.500000 0.382683 0.258819 0.130526 0.000000]]
 [let SE3 #[1.000000 0.994289 0.977153 0.948591 0.908560 0.856982 0.793701 0.718393 0.629961 0.526681 0.405480 0.257282 0.000000]]
@@ -238,6 +239,29 @@
 [let up-c [mid-y [union [union [knob-se 0.0 52.0 [* 2.0 y-cap]] [cyl-y 0.0 0.0 z-sh 52.0 47.2]]
   [loft #[[mix-sec 0.0 y-cap 52.0 8.0] [mix-sec 26.0 57.0 50.0 9.0] [mix-sec 56.0 50.0 46.5 14.0] [mix-sec 84.0 44.5 44.5 18.0]
           [arm-sec 106.0 -43.0 44.0 86.0] [arm-sec 107.3 -42.0 43.0 84.2] [arm-sec 108.0 -40.8 41.8 82.0]]]]]]
+
+[let mid-n [fn [o] [intersection [bx -90.0 [- 0.0 y-seam] -20.0 90.0 y-seam 260.0] o]]]
+; ------------------------------------------------------------------ 4: narrow shoulders ----
+; both halves with the round edge
+[let full-sec [fn [x hy hz cb]
+  [let bk [fn [k] [if [= k 0] #[hy 0.0] [if [= k 12] #[0.0 hz] [do [let a [* 0.15707963267948966 [- k 1]]] #[[+ [- hy cb] [* cb [cos a]]] [+ [- hz cb] [* cb [sin a]]]]]]]]]
+  [let v [flatten #[[map bk [range 0 12]] [map [fn [k] [let p [bk [- 12 k]]] #[[- 0.0 [nth p 0]] [nth p 1]]] [range 0 12]] [map [fn [k] [let p [bk k]] #[[- 0.0 [nth p 0]] [- 0.0 [nth p 1]]]] [range 0 12]]
+    [map [fn [k] [let p [bk [- 12 k]]] #[[nth p 0] [- 0.0 [nth p 1]]]] [range 0 12]]]]]
+  [sketch x 0.0 z-sh 0.0 1.0 0.0 0.0 0.0 1.0 [map [fn [k] [let p [nth v k]] [let q [nth v [if [= k 47] 0 [+ k 1]]]] [line [nth p 0] [nth p 1] [nth q 0] [nth q 1]]] [range 0 48]]]]]
+[let rb 45.0] [let gap 1.5]                              ; the ball; air between arm and neck
+[let rn 48.5]                                            ; neck, turns with J1 in the chest's hole
+[let disc-n [loft #[[circ-y-sec 0.0 30.0 rb] [circ-y-sec 0.0 50.4 rb] [circ-y-sec 0.0 52.47 [- rb 0.27]] [circ-y-sec 0.0 54.4 [- rb 1.07]] [circ-y-sec 0.0 56.06 [- rb 2.34]] [circ-y-sec 0.0 57.33 [- rb 4.0]] [circ-y-sec 0.0 58.13 [- rb 5.93]] [circ-y-sec 0.0 58.4 [- rb 8.0]]]]]
+; the neck narrows into the ball, so no corner stands out beside it
+[let stem-n [loft #[[circ-z-sec [+ zj1 9.5] rn] [circ-z-sec [+ zj1 24.0] rn] [xy-sec [+ zj1 28.0] 43.0 53.0] [xy-sec [+ zj1 34.0] 38.5 56.0] [xy-sec [+ zj1 40.0] 36.0 57.0] [xy-sec [+ zj1 47.0] 33.5 57.0] [xy-sec [+ zj1 56.0] 29.0 56.0]]]]
+; both caps alike and as full as the back one: room for J2's cable at the back, for the hidden stop and the cheek at the front
+[let caps-n [union [front-y [union stem-n [mirror 0.0 0.0 0.0 0.0 1.0 0.0 disc-n]]] [back-y [union stem-n disc-n]]]]
+; the neck between the caps ends below the arm at every angle: +3 on one side, -189 on the other
+[let arm-room [fn [a] [translate 0.0 0.0 z-sh [rotate 0.0 a 0.0 [translate 0.0 0.0 [- 0.0 z-sh] [loft #[[full-sec -4.0 60.4 [+ rb gap] 10.0] [full-sec 90.0 60.4 [+ rb gap] 10.0]]]]]]]]
+[let neck-n [difference [union [arm-room 3.0] [union [arm-room -189.0] [cyl-y 0.0 -70.0 z-sh [+ rb gap] 140.0]]] [cyl-z 0.0 0.0 [+ zj1 9.5] rn 18.0]]]
+[let tur-n [union caps-n [mid-n neck-n]]]
+[let up-n [mid-y [union [cyl-y 0.0 -47.2 z-sh rb 94.4]
+  [loft #[[full-sec 0.0 y-cap rb 8.0] [full-sec 26.0 57.0 rb 9.0] [full-sec 56.0 50.0 44.9 14.0] [full-sec 84.0 44.5 44.5 18.0]
+          [arm-sec 106.0 -43.0 44.0 86.0] [arm-sec 107.3 -42.0 43.0 84.2] [arm-sec 108.0 -40.8 41.8 82.0]]]]]]
 ; Elbow: one turned shape round J4's axis, so forearm and cap stay flush at every angle. Needs J4 moved 5.5 mm along its own axis.
 [let y-ec 38.2]
 [let ball-c [loft #[[circ-y-sec x-el [* -0.99740 y-ec] 19.973] [circ-y-sec x-el [* -0.99113 y-ec] 24.443] [circ-y-sec x-el [* -0.97239 y-ec] 29.305] [circ-y-sec x-el [* -0.94143 y-ec] 32.797] [circ-y-sec x-el [* -0.89863 y-ec] 35.313] [circ-y-sec x-el [* -0.84452 y-ec] 37.106] [circ-y-sec x-el [* -0.77980 y-ec] 38.338] [circ-y-sec x-el [* -0.70527 y-ec] 39.134] [circ-y-sec x-el [* -0.62187 y-ec] 39.605] [circ-y-sec x-el [* -0.53065 y-ec] 39.850] [circ-y-sec x-el [* -0.43276 y-ec] 39.956] [circ-y-sec x-el [* -0.32942 y-ec] 39.991] [circ-y-sec x-el [* -0.22194 y-ec] 39.999] [circ-y-sec x-el [* -0.11167 y-ec] 40.000] [circ-y-sec x-el [* 0.00000 y-ec] 40.000] [circ-y-sec x-el [* 0.11167 y-ec] 40.000] [circ-y-sec x-el [* 0.22194 y-ec] 39.999] [circ-y-sec x-el [* 0.32942 y-ec] 39.991] [circ-y-sec x-el [* 0.43276 y-ec] 39.956] [circ-y-sec x-el [* 0.53065 y-ec] 39.850] [circ-y-sec x-el [* 0.62187 y-ec] 39.605] [circ-y-sec x-el [* 0.70527 y-ec] 39.134] [circ-y-sec x-el [* 0.77980 y-ec] 38.338] [circ-y-sec x-el [* 0.84452 y-ec] 37.106] [circ-y-sec x-el [* 0.89863 y-ec] 35.313] [circ-y-sec x-el [* 0.94143 y-ec] 32.797] [circ-y-sec x-el [* 0.97239 y-ec] 29.305] [circ-y-sec x-el [* 0.99113 y-ec] 24.443] [circ-y-sec x-el [* 0.99740 y-ec] 19.973]]]]
@@ -281,10 +305,10 @@
           [arm-sec 314.0 -27.0 36.6 54.2] [arm-sec 324.0 -26.6 35.8 53.4] [arm-sec 338.0 -26.0 31.5 52.0] [arm-sec 350.0 -24.5 24.5 49.0]]]]]]
 
 ; ------------------------------------------------------------------ the chosen one ----
-[let g-tur [if [= look 0] turret-saddle [if [= look 3] tur-c tur-new]]]
-[let g-up  [if [= look 0] upper-prox [if [= look 1] up-a [if [= look 3] up-c up-b]]]]
-[let g-ud  [if [= look 0] upper-dist [if [= look 3] ud-c ud-new]]]
-[let g-fo  [if [= look 0] forearm [if [= look 3] fo-c fo-new]]]
+[let g-tur [if [= look 0] turret-saddle [if [= look 3] tur-c [if [= look 4] tur-n tur-new]]]]
+[let g-up  [if [= look 0] upper-prox [if [= look 1] up-a [if [= look 3] up-c [if [= look 4] up-n up-b]]]]]
+[let g-ud  [if [= look 0] upper-dist [if [> look 2] ud-c ud-new]]]
+[let g-fo  [if [= look 0] forearm [if [> look 2] fo-c fo-new]]]
 [let g-base [translate 0.0 0.0 [- zj1 41.5] [scale [if [= look 0] 1.0 1.17] [if [= look 0] 1.0 1.17] 1.0 [union j1-base [cyl-z 0.0 0.0 41.0 46.0 9.0]]]]]
 
 [let place [fn [o] [if front [translate 78.5 0.0 271.0 [rotate 0.0 100.0 0.0 [translate 0.0 0.0 [- 0.0 zj1] o]]] [translate 0.0 0.0 [- 86.5 zj1] o]]]]
