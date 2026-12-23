@@ -104,7 +104,7 @@ Proposed by the brake board, lymb and the coordinator agree (2026-12-22). **Rose
 - **Tightening is what the short thread limits.** By estimate it strips at about 2.7 kN if it's cut in aluminium, nobody knows the material. So by hand, about 1.2 N·m. The screws then carry the torque sideways, not by friction, so **check all of them for tightness after every run at full torque** (audit).
 
 ### Closed cover for the pair
-**On paper, do not make. Not read by audit yet.** Asked for by brake, 2026-12-23. In the same [drawing](bench/motor_pair.loon). Checked on a 1.3 mm grid with the RS00 pair and with RS02 + RS06: nothing overlaps, and both layers are closed (cable holes aside).
+**On paper, do not make.** Asked for by brake, 2026-12-23. **Audit, 2026-12-23: enough of a reason on paper for the RS00 marked B up to 13 rad/s** (at `f43ff2fc`, the ring has changed since). That's not a release to make or run it. In the same [drawing](bench/motor_pair.loon). Checked on a 1.3 mm grid with the RS00 pair and with RS02 + RS06: nothing overlaps, and both layers are closed (cable holes aside).
 
 ![Two cuts through the covered pair](bench/pair_cover.png)
 
@@ -112,7 +112,7 @@ Proposed by the brake board, lymb and the coordinator agree (2026-12-22). **Rose
 
 | part | material | what it's for |
 |---|---|---|
-| ring round the coupling | steel tube 139.7 × 4, S235 or better, 23.8 long | lies loose between the two plates, the four spacers hold it in the middle (**now at ±55.1, not ±58**) |
+| ring round the coupling | steel tube 133 × 4, S235 or better, 23.8 long | lies loose between the two plates, the four spacers keep it in the middle (**now at ±53.5, not ±58**). 1.2 mm of play there and 3.5 to the base, because ordinary tube can be 0.7 mm off on the radius (audit) |
 | box, five sheets | **polycarbonate, 6 mm,** inside 190 × 190 × 170 high | round both motors, above too. Never acrylic, it shatters |
 | its edges | aluminium angle 20 × 20 × 3 | M4 with large washers, at most 60 mm apart, holes in the sheet 5 mm |
 | base | 6061, 8 mm, 250 × 290 | the plates stand on it, two M4 each from below, 10 mm into their lower edges. The box is screwed to it |
@@ -122,7 +122,7 @@ Proposed by the brake board, lymb and the coordinator agree (2026-12-22). **Rose
 
 **Why the ring holds the coupling:**
 - **Flying bits are harmless.** The coupling is 32 mm in radius. At 14 rad/s a piece leaves at 0.45 m/s, and at the drive's no-load speed (43 rad/s) at 1.4: 0.14 J for 150 g.
-- **What counts is a piece that jams while the motor pushes.** 7 N·m at 32 mm are 220 N: 74 MPa in the ring. The RS00's peak of 14 N·m gives 149 MPa, the RS02 with 17 N·m 181. Steel yields at 235. Beyond that it bends, by hand it gives way at about 1,000 N. **A wedge can push harder than that.** Then the box is still outside it.
+- **What counts is a piece that jams while the motor pushes.** 7 N·m at 32 mm are 220 N: 71 MPa in the ring. The RS00's peak of 14 N·m gives 142 MPa, the RS02 with 17 N·m 172. Steel yields at 235. Beyond that it bends, by hand it gives way at about 1,000 N. **A wedge can push harder than that.** Then the box is still outside it.
 
 **Why the box holds a bursting capacitor:**
 - **Measured by others** ([Mewes and Trapp, 2000](https://portal.ciop.pl/CIOPPortalWAR/file/72548/2013121202733&R2000-V6-N4-str507-520.pdf), table 3): a blunt 100 g steel cylinder, 20 mm across, is held at 85 m/s by 4 mm of polycarbonate and at 100 m/s by 6 mm. That's about 360 and 500 J. New sheet, 500 × 500 mm, held in a frame.
@@ -130,16 +130,21 @@ Proposed by the brake board, lymb and the coordinator agree (2026-12-22). **Rose
 
 | can | energy at most | what 6 mm holds, scaled down to the can's width |
 |---|---:|---:|
-| 13 × 25 mm (50 µF) | 22 J | about 210 J |
+| 13 × 25 mm (50 µF) | 25 J (audit's sum, mine was 22) | about 210 J |
 | 18 × 36 mm (150 µF) | 62 J | about 400 J |
 
-- **So a factor of 6 to 10, but not proven:** the scaling is mine, our sheets are smaller and screwed, and a sharp splinter goes through more easily than a blunt cylinder. The motors' own housings aren't counted. Nobody has measured how hard a lid really flies.
+- **So a factor of 6 to 8, but not proven** (audit accepts the scaling as an estimate)**:** the scaling is mine, our sheets are smaller and screwed, and a sharp splinter goes through more easily than a blunt cylinder. The motors' own housings aren't counted. Nobody has measured how hard a lid really flies.
 - **Pressure:** the same gas raises the box by at most 3 kPa, about 145 N on the largest sheet. The box isn't airtight, and that's right.
 - **A battery fire or a hydrogen flash is not covered.** There's no battery in this test.
 
 **Heat:** RS00 at 7 N·m loses about 50 W (from brake's 26 W at 5 N·m). Two motors for 1 s every 2 minutes are 0.9 W on average, and one run warms a motor by about 0.3 °C. Even 10 W all the time would warm the box by only about 8 °C. For the bigger pairs this has to be calculated again. **No long runs under this cover.**
 
 **Rules for the sheets:** no threadlocker, oil, brake cleaner or solvent near them, polycarbonate cracks from it (the same study saw old, oily sheets break into pieces). Look for cracks at the screw holes before every test day. After any hit: new sheet, new ring.
+
+**Audit's conditions:**
+1. The motor's capacitance is measured first (#236). **More than 150 µF, or a can bigger than 18 × 36 mm: calculate again before the run.**
+2. **If anything pops or smells:** supply off, brake's waiting time, air the room, then open. New sheets and a new ring afterwards.
+3. **Only the RS00 marked B.** Every other pair goes back to audit with its own numbers.
 
 **Not covered:** the capacitor inside the load box (its metal lid), smoke, and anyone who opens the box too early. Brake's waiting times stay.
 

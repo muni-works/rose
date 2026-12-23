@@ -8,7 +8,7 @@
 [let z2  [+ t gap]]              ; plate 2's inner face
 [let ze  [+ z2 t]]               ; plate 2's outer face = motor 2's front face
 [let hw  70.0]                   ; plates 140 x 140
-[let sp  55.1]                   ; spacers at +-55.1: they hold the steel ring in the middle. Was 58
+[let sp  53.5]                   ; spacers at +-53.5: they keep the steel ring in the middle, 1.2 mm of play. Was 58
 [let r-pin 22.0]                 ; six 8 mm coupling pins, turned 30 degrees against the screws
 
 [let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
@@ -37,8 +37,8 @@
                                            [union [cz 17.5 29.0 zo] [cz 32.0 20.0 30.0]]]]]
 [let cpins   [six 4.0 10.0 30.0]]
 [let sleeves [difference [six 4.0 19.0 31.0] [six 7.0 20.0 30.0]]]
-; FIRST COVER: steel ring round the coupling, tube 139.7 x 4 (S235 or better), 23.8 long, loose between the plates. Bits of the coupling can't leave
-[let guard [difference [cz 65.85 7.0 33.0] [cz 69.85 [+ t 0.1] [- z2 0.1]]]]
+; FIRST COVER: steel ring round the coupling, tube 133 x 4 (S235 or better), 23.8 long, loose between the plates. Ordinary tube can be 0.7 mm off on the radius (audit). Bits of the coupling can't leave
+[let guard [difference [cz 62.5 7.0 33.0] [cz 66.5 [+ t 0.1] [- z2 0.1]]]]
 
 ; SECOND COVER: closed box round both motors, 6 mm polycarbonate on a metal base. y is up, the base's top is at -70, the plates stand on it
 [let ix 95.0] [let iy 100.0] [let za -75.0] [let zb 115.0] [let w 6.0]        ; inside: 190 wide, 170 high, 190 long
