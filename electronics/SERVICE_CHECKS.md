@@ -42,7 +42,7 @@ Finds a shorted D6 (it keeps the brake bus out of the protection board) and two 
 
 1. Switch the robot off, unplug the battery, wait 10 minutes. Open the protection board's tray, pull its 48 V plug and its 5 V plug.
 2. Meter on diode test, red on D6's side towards Q2, black on its other side (the stripe): **about 0.4 to 0.7 V.** That shows that both probes touch.
-3. Swap the probes: **the meter has to show "open".** Any other value: D6 is shorted, swap the board.
+3. Swap the probes, wait 5 seconds (a capacitor charges first): **the meter has to show "open".** Any other value: D6 is shorted, swap the board.
 4. Meter on resistance, between the 48 V minus and the 5 V minus: **0.9 to 1.1 megohm.** Much less: the two minus wires touch somewhere, don't use the robot.
 5. Between the 48 V minus and the brake board's ground: **more than 10 megohm.** Less: a wire has rubbed through over the brake board. Look at tubes and sheet, don't use the robot.
 

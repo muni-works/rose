@@ -72,7 +72,7 @@ Size: not worked out again since 37 parts (35 x 25 mm, both sides used).
 
 **KiCad 10.0.9's circuit check: no errors.** Its first run by audit found one, a missing supply flag behind `Q4`; that's fixed. The 54 warnings left are about library paths in the copy that was checked.
 
-**audit signs once these are there:** SCHOTT's drawing of the SM092A, multisim's run of the module start and the 95 V surge, and the makers' sheets for DMP10H400SK3, TS420-600B, the zener diodes, the Nano-Fit plugs and Schurter's fuse. Also the standard KiCad lands against the makers' drawings.
+**audit signs once these are there:** SCHOTT's drawing of the SM092A, multisim's run of the module start and the 95 V surge, and the makers' sheets for TS420-600B, the zener diodes, the Nano-Fit plugs and Schurter's fuse. Also the standard KiCad lands against the makers' drawings.
 
 **Test at every start, without a wire or a part:** the limiter waits before it turns the module on. **If the panel answers within 0.6 s of nerv's processor start, or is already talking then, the transistor is shorted,** and nerv doesn't arm. nerv agrees. The bench has to show that nerv's processor starts within 0.4 s of the 48 V, otherwise the two times overlap.
 
@@ -407,14 +407,16 @@ So the worst real load keeps about 18 % at 27.8 V: 0.135 A, against 0.138 with t
 - **Hottest healthy tray against the fuse's lasting limit** (55 °C air, blowers failed): this tray about 64 °C, the module's 62 to 65, limit 72. That's 7 °C to spare.
 - A broken wire or a loose thermal fuse switches off.
 
-### Wires between the trays, and a heat switch in each tray (2026-12-23, drawn, circuit not read by audit yet)
+### Wires between the trays, and a heat switch in each tray (2026-12-23, drawn, audit passed the circuit on paper at `1119bffd`)
 **Why:** the module sits at the back (tray 1), this board at the front (tray 2), the brake board in between. If the two thermal fuse wires rub through against each other, the fuses are bridged and nobody notices (audit). brake wouldn't have them over its board either: a break there ends the supply for good, and its switches could reach them.
 
 **So those two wires go away** (audit agrees). `TF3` and `TF4` get their own switch in the module's tray: `Q101`, `Q102`, `D101`, `R101` to `R105` on the module's carrier, drawn in [`module_tray.loon`](module_tray.loon), a copy of `Q4`'s circuit. `TF1` and `TF2` keep theirs here. **8 parts more, and `D6` below.** Each tray then switches off what heats it; the one here also cuts off the module.
 - Each pair of fuses has its own plug, right at the fuses. The service check pulls one after the other.
 - **`Q101` half shorted: its own fuses can't end that.** But the limiter lets at most 0.206 A into the tray. **So module and switch together stay under 12.0 W at 58.1 V (a pack fault), 10.4 W at 50.4 V,** minus what leaves as 5 V, whatever the switch does. That's the case "module faulty, 12 W for good" in the table above. **Condition (audit): the module's tray stays screwed to metal.**
 - **`D6` keeps the brake bus out** (audit): a 400 V diode in this board's 48 V output. It costs up to 1 V, by hand: the worst real load takes 0.141 A instead of 0.135 at 27.8 V, so 15 % are left to the limiter's 0.165 A instead of 18. The module runs down to about 16 V.
-- **Open:** room on the carrier; the module's start through `D6` and `Q101` (multisim); audit reads the circuit before any layout.
+- **audit accepts both figures:** the 12.0 W, because that takes a faulty tray and a pack fault at once, and the 15 %, on paper. Bench: at 27.8 V, cold too, both blowers stuck.
+- **Lands of `Q4`, `Q101` and `D6` against the makers' drawings (kore, so not by a second person):** KiCad's TO-252-2 and D_SMA fit. Diodes DS35932 Rev. 5: pitch 4.572 against 4.56 mm, overall 10.7 against 10.6, tab 5.63 against 5.8 wide. DS16003 Rev. 24: pitch 4.00, pads 2.5 x 1.7 against 2.5 x 1.8.
+- **Open:** room on the carrier; the module's land; the module's start through `D6` and `Q101` (multisim).
 
 **Two pairs are left, not over the sheet's strip but higher, straight from tray to tray:** x -25 to 45, y 18 to 28, z 252 to 257, about 70 mm. By box check 6.5 mm to the shoulder motor, 8 to the neck cable, 11.5 to the brake board's box, 9 to the sheet, 3.5 to the panel's cables. In brake's strip they don't fit: 16 to 18 mm side by side, 14 are there. **brake agrees to the higher way (2026-12-23), as long as the tubes can't sag onto the panel's cables.** Its parts below stay within 8 mm. rose: the space is free, also for gryp's lock and the way to its bolt.
 - **Each pair in its own closed, stiff tube,** 600 V, 130 °C, flame-rated, held at both trays, so it can't sag. **Fixed at one, sliding at the other, 2 mm each way:** the trays can move against each other (rose). Tubes and trays come out together. The sheet lies under them as the second barrier; on the right it only reaches 5 mm past them. **audit: enough if** a tube with one end loose still can't get past the sheet's edge or down to the brake board, checked by hand on the real parts. Otherwise an upright edge on the sheet or a third holder.
@@ -440,7 +442,7 @@ So the worst real load keeps about 18 % at 27.8 V: 0.135 A, against 0.138 with t
 
 | Case | |
 |---|---|
-| **HIDDEN: the P-channel transistor `Q4` shorted, the small one `Q5` dead, `R18` or `R19` open, or the two wires to the module's tray touching each other,** then a half-shorted part | only the fuse is left, up to 24 to 28 W. Nothing notices it in use. **Service check "heat switch"** in [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md), step by step. Enough for audit, because it takes a second fault to heat anything |
+| **HIDDEN: a tray's heat switch dead: `Q4` shorted, `Q5` dead, `R18` or `R19` open in this one; `Q101` shorted, `Q102` dead, `R104` or `R105` open in the module's; or the two wires to that tray's fuses touching each other,** then a half-shorted part | only the fuse is left, up to 24 to 28 W. Nothing notices it in use. **Service check "heat switch"** in [`../SERVICE_CHECKS.md`](../SERVICE_CHECKS.md), step by step. Enough for audit, because it takes a second fault to heat anything |
 | **HIDDEN, and the service check doesn't find it: `D1` open** | `Q4`'s gate has no limit in the 95 V surge then. It only matters in those 20 us; `Q4` may be damaged, and if it shorts, the check finds that |
 | One thermal fuse stuck closed | not noticed, but covered: each tray has two |
 | Half short ahead of the transistor: plug, cable | only the fuse |

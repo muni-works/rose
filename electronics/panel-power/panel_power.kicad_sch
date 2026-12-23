@@ -2772,7 +2772,7 @@
 					)
 				)
 			)
-			(property "Value" "S1G 400V 1A SMA (blocks the brake bus) OPEN"
+			(property "Value" "S1G 400V 1A SMA (blocks the brake bus)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -8353,7 +8353,7 @@
 				)
 			)
 		)
-		(property "Value" "S1G 400V 1A SMA (blocks the brake bus) OPEN"
+		(property "Value" "S1G 400V 1A SMA (blocks the brake bus)"
 			(at 0 -3.81 0)
 			(effects
 				(font

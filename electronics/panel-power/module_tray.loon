@@ -1,5 +1,5 @@
 ;; module tray: carrier board with the 5 V module and its own switch-off by heat. Gets 48 V from panel_power.loon and sends 5 V back.
-;; Plan, sums and open points: PLAN.md, "Wires between the trays". SCHEMATIC ONLY: no layout, nothing ordered. Not read by audit yet.
+;; Plan, sums and open points: PLAN.md, "Wires between the trays". SCHEMATIC ONLY: no layout, nothing ordered. audit passed it on paper at 1119bffd (2026-12-23).
 ;; "OPEN" in a value = type, value or land not confirmed. Build: ./build.sh
 ;; GND48 and GND5 stay apart here. Neither may touch the tray. References from 101 up, so none is used on both boards.
 

@@ -38,7 +38,7 @@
 
 
 ;; ==== switch-off by heat: everything on this board behind Q4 ====
-;; Each tray has its own switch and its own two thermal fuses, so no fuse wires run over the brake board (audit's yes 2026-12-23, circuit not read yet).
+;; Each tray has its own switch and its own two thermal fuses, so no fuse wires run over the brake board (audit passed the circuit on paper at 1119bffd, 2026-12-23).
 ;; TF1 and TF2 in series short Q5's base to its emitter. Either one opens at 89 to 95 C, or a wire breaks, or a wire touches ground:
 ;; Q5 turns on and shorts Q4's gate to its source, Q4 off for good.
 ;; So an open thermal fuse only sees about 0.6 V, not 58 V (rated 50 V DC). It needs at least 0.1 Mohm once open, at the lowest battery.
@@ -91,7 +91,7 @@
 ;; D6 (audit 2026-12-23): if the 48 V wire gets onto the brake bus (94 V, no fuse), nothing flows back through Q2 and Q4 into D3.
 ;; It costs up to about 1 V: worst real load 0.141 instead of 0.135 A at 27.8 V, lowest limit 0.165.
 ;; Hidden: D6 shorted. Service check in ../SERVICE_CHECKS.md.
-[part "D6" "Device:D" "S1G 400V 1A SMA (blocks the brake bus) OPEN" "Diode_SMD:D_SMA" #["1" "+48V_OUT" "2" "+48V_M"]]
+[part "D6" "Device:D" "S1G 400V 1A SMA (blocks the brake bus)" "Diode_SMD:D_SMA" #["1" "+48V_OUT" "2" "+48V_M"]]
 [c "C4" "2.2u 100V X7S (module input)" C1210 "+48V_OUT" "GND48"]
 ;; Two, so one open one still leaves the other. They also empty the module's own capacitors, back through Q101.
 [r "R8" "220k (bleed)" R1206 "+48V_OUT" "GND48"]
