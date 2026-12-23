@@ -16,7 +16,7 @@
 | **How warm the RS06 gets** at knee and hip roll, 10 to 12 N.m on average while walking | the maker's ratings, +-30 % in our sum ([`POWER.md`](power/POWER.md)) | read the motor's own temperature on the finished robot, start with short walks |
 | **Whether an unpowered motor brakes itself** | not known | nothing counts on it |
 | **What the drive does above 58 V** | not known | nothing counts on it, nerv's brake holds the bus below |
-| **How much tilt the waist motor's bearing takes** | 50 to 65 N.m by estimate, 81 can arrive from one arm | the rules in [`CHEST.md`](loon/mini/CHEST.md), and its play measured after every fall with a raised arm |
+| **How much tilt the waist motor's bearing takes** | 50 to 65 N.m by estimate, about 97 can arrive from one arm (scaled to lymb's 199 N.m at the shoulder) | the rules in [`CHEST.md`](loon/mini/CHEST.md), and its play measured after every fall with a raised arm |
 
 ## 8. Whole robot, under the overhead support
 (The number stays, other pages point to it.)
@@ -36,5 +36,5 @@
   - Again after the first hours of running, after every fall and at every service. That's how a broken bonding wire is found.
 - **First the support itself, before the robot goes under it:** steps 1 and 2 in [`SUPPORT.md`](SUPPORT.md), which also has the order of the first squats. Drop 28 kg through the 100 mm of slack, five times: at most 1,850 N. When the 60 s timer or the stop button cuts power in mid-step, the support has to catch the whole robot.
 - **Look for cracks in both hip arms,** at the inside corner between leg and foot, with a magnifier and dye: after the first 10 minutes of walking, after 1 hour, then every 5 hours. Also after every fall into the support. The intervals are a guess; the calculated stress in the corner is above what 6061 takes for long.
-- **Open: the waist motor's own bearing** carries the whole chest, up to 149 N.m of tilt when two raised arms fall. RobStride gives no rating for it; by estimate it's good for 50 to 65 ([`CHEST.md`](loon/mini/CHEST.md)). So one raised arm at a time, only in the support, with nothing in the hand. Measure the play with the calliper when new and after every fall with a raised arm ([line 13](measure/RS02.md)).
+- **Open: the waist motor's own bearing** carries the whole chest, up to 149 N.m of tilt when two raised arms fall. RobStride gives no rating for it; by estimate it's good for 50 to 65 ([`CHEST.md`](loon/mini/CHEST.md)). So one raised arm at a time, only in the support (**right now not at all,** there's no valid support until the handle is calculated and tested), with nothing in the hand. Measure the play with the calliper when new and after every fall with a raised arm ([line 13](measure/RS02.md)).
 - **Acceleration at the chest, unfiltered,** from nerv's motion sensor: walking, squatting, getting up, a gentle push. It shows whether the simulated loads are about right.
