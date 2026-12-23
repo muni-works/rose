@@ -248,17 +248,29 @@ Clutch stuck, program hung, 500 µF, 75 N per mm, cut-off at its lowest (15.15 V
 - **The head reports the motor supply's voltage at its contacts** and keeps the last value when the undervoltage cut-off trips (hart). Worn contacts then show.
 - **Start test:** measures the threshold and compares it with the place the head sits in, neck or desk. No match: not enabled (audit). Not in the model yet.
 
-**Broken front spring, clutch fine, motor off (audit's question):** the head sinks by itself. Spring torque from gryp's table, drag constant, no other loss, starting at 15°/s, the finger where it hits hardest:
+**Nod with a finger at 33 mm (audit: skul's new underside of the head presses there at 15° to the side),** same values, pass at 40 N:
 
-| Leftover weight | drag 0.10 Nm | drag 0.13 Nm |
+| Leftover weight 0.05 Nm (0.1) | clamp works, 17.35 V | clamp failed, 18.6 V |
 |---|---|---|
-| 0.015 Nm (gryp calculates that) | 36 N, 100°/s | 16 N |
-| 0.03 | **46 N** | 26 |
-| 0.05 | **59 N,** 164°/s | 39 |
+| **clutch stuck, 15°/s** | **39.3 N** (41.0) | **41.1** (42.9) |
+| clutch stuck, 12°/s | 37.4 (39.1) | 40.2 (41.0) |
+| **clutch stuck, 10°/s** | 36.8 (38.5) | **38.6** (40.3) |
+| clutch works at 0.60 Nm, 15°/s | 27 (28) | 27 (28) |
 
-- **So yes, over 40 N is possible,** and it isn't a slow leaning. At 0.05 Nm a drag of 0.10 isn't enough, 0.13 only just. At 0.10 the leftover may be about 0.02 Nm.
-- With all four springs whole and 0.05 Nm the head stays where it is.
-- A broken rear spring gives 17 N at most.
+- **At 15°/s only the case with the working clamp passes,** with 0.7 N left. With a failed clamp as well it needs 10°/s.
+
+**Broken front spring, clutch fine, motor off (audit's question):** the head sinks by itself. gryp's new springs of 2026-12-23 for 0.916 kg: one missing in front gives 0.102 Nm at 19° back, 0.065 level, 0.012 at 20° down. Drag constant, no other loss, starting at 15°/s, the finger where it hits hardest. 33 and 40 mm give the same within 1 N:
+
+| Leftover weight | drag 0.08 Nm | drag 0.10 | drag 0.13 |
+|---|---|---|---|
+| 0.005 Nm (gryp, by hand) | 23 N | 9 | 7 |
+| 0.02 | 36 | 19 | 7 |
+| 0.04 (gryp, with tolerances) | **52** | **36** | 12 |
+| 0.05 (the limit) | **59** | **44** | 19 |
+
+- **With the new springs 0.04 Nm of leftover and 0.10 Nm of drag stay under 40 N,** 0.05 and 0.10 don't. The drag has to be there warm and while moving.
+- With gryp's older, stronger springs it was 59 N at 0.05 and 0.10.
+- With all four springs whole the head stays where it is. A broken rear spring gives 7 N at these values.
 
 ## Angle sensor behind the clutch (hart, 2026-12-22, checked, not drawn)
 

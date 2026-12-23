@@ -50,7 +50,7 @@ fn play(a: Axis, uf: f64, k: f64, d: f64, g: &[f64; 34], dt: f64, end: f64, fall
     let (mut i, mut left, mut f, mut touched, mut late) = (0usize, g[16].abs(), 0.0f64, false, false);
     while s < end { s += dt; left -= dt; while left <= 0.0 && i < 15 { i += 1; left += g[16 + i].abs() + 1e-6; }
         if since < 0.0 && (w.abs() >= speed || e < a.uv * e0) { since = 0.0 } else if since >= 0.0 { since += dt }
-        let on = since < d; let mut t = g[i].max(-TOP).min(TOP);
+        let on = since < d; let mut t = g[i].max(-TOP.min(a.most)).min(TOP.min(a.most));
         if !on { t = 0.0 } else { let need = BEST * t * t + t * w; if (need - a.p) * dt > e { let m = ((w * w + 4.0 * BEST * a.p).sqrt() - w) / (2.0 * BEST); t = t.min(m).max(-m); } e = (e - (BEST * t * t + t * w - a.p) * dt).min(e0).max(0.0); }
         let n = k * x.max(0.0) * a.r; if n > 0.0 && !touched { touched = true; late = since >= 0.0 && on; } if n <= 0.0 { touched = false; }
         w += (t + if on || falls { a.g } else { 0.0 } - n * a.r) / a.j * dt; x += w * dt; f = f.max(n); if !on && w <= 0.0 { break; } }
@@ -98,6 +98,7 @@ fn main() {
         println!("desk, clutch stuck, 500 uF, undervoltage cut-off at 15.15 V, 75 N per mm. N: simple programs / any program (best of 3). Torque gone 1.5 ms after either trip, then 2.0 and 2.5 ms");
         let mut cases = vec![]; for v in [17.35f64, 18.6] { let u = (15.15 / v).powi(2);
             for j in [0.0056, 0.01] { cases.push(("nod", v, Axis { j, r: 0.04, trip: 15.0, p: 1.5, g: 0.1, most: 99.0, uv: u })); cases.push(("nod, 0.05 Nm of weight", v, Axis { j, r: 0.04, trip: 15.0, p: 1.5, g: 0.05, most: 99.0, uv: u })); }
+            for (name, most) in [("nod, clutch stuck", 99.0), ("nod, clutch works at 0.60 Nm", 0.6)] { for trip in [15.0, 12.0, 10.0] { for g in [0.05, 0.1] { for j in [0.0056, 0.01] { if most > 1.0 || trip > 14.0 { cases.push((if g > 0.07 { if most > 1.0 { "nod, clutch stuck, 0.1 Nm of weight" } else { "nod, clutch works at 0.60 Nm, 0.1 Nm of weight" } } else { name }, v, Axis { j, r: 0.033, trip, p: 1.5, g, most, uv: u })); } } } } }
             for trip in [30.0, 25.0, 20.0] { for r in [0.055, 0.074] { for j in [0.0026, 0.0041] { cases.push(("turn", v, Axis { j, r, trip, p: 1.23, g: 0.0, most: 99.0, uv: u })); } } } }
         let next = std::sync::atomic::AtomicUsize::new(0); let out = std::sync::Mutex::new(vec![]);
         std::thread::scope(|s| { for _ in 0..8 { s.spawn(|| loop { let n = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed); if n >= cases.len() { break; } let (name, v, a) = cases[n]; let c = 500.0 * v * v / 400.0;
