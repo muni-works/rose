@@ -1,6 +1,6 @@
 # Head shell
 
-**Drawing, do not make.** The outside and the wall are done. The bosses, camera seats and the tongue between the halves are missing. It is still one piece.
+**Drawing, do not make.** The outside, the wall and the joint between the two halves are done. The camera seats and the holders for the small parts are missing.
 
 `shell-outside.loon` is the head Cam agreed on: 2.5 mm wall, two lens dishes, oval mouth and ear holes, one seam at x 17 (1.0 wide, 0.9 deep), opening for the neck. Every number has a name in the file.
 
@@ -18,3 +18,25 @@
 - **100 N from outside:** at least 0.84 left to the board, calculated on this file. Table in `../frame/README.md`.
 
 The slices need the board's points, which are not in here (NVIDIA's model).
+
+## Two halves (`shell-front.loon`, `shell-rear.loon`)
+
+Cut at the seam. Both slide on along x, the rear one first.
+
+- **Two M3 x 14 screws from below, 37 to each side, hold everything:** head in the rear half, through the front half's lug, thread in the frame. Brass insert M3 x 5.7 in the frame (4.0 hole), so the head can be opened often. Accepted by the coordinator on 23 December, Cam can still object.
+- **The recesses for the heads open straight down,** so water runs out.
+- **Two pegs on the frame** sit in sockets at the back of the rear half, 0.3 of air. Without them the shell could only rock about the two screws.
+- **Tongue** on the front half, 1.8 thick, reaches 5.5 into the rear half. Not at the neck, at one spot on the right, and at the upper left beside the computer: the halves only butt there. **Not tight against rain there: foam tape inside.**
+- **Catch** at the top, right of the middle: gives 0.5, about 21 N, strain 1.7 %. It only keeps the top closed.
+- **Lifting, by hand (`../frame/lift.mjs`, PA12 45 MPa):** a pull upward presses lug and frame together, the screws carry nothing. Head and neck: 6 N each side. The whole robot, 28 kg, all on one half: lug 23 MPa, reserve only 1.9, frame's strut 7.5 MPa. The neck is not in this. **So don't lift the robot by the head.** Pulled downward the inserts carry it, 137 N each; how much they hold in this print is not measured.
+
+**Exported files measured (`halves.rs`), both closed, 48.4 and 94.8 cm3, together about 145 g:**
+
+| Smallest room | Fitted | Sliding on |
+|---|---:|---:|
+| tongue and lugs to the rear half | 0.20 | 0.20 |
+| catch to its notch | 0.30 | snaps |
+| front half to board / frame / neck | 1.29 / 0.20 (lug under its post) / 1.92 | the same |
+| rear half to board / frame / neck | 1.21 / 0.25 (peg) / 1.92 | 0.73 / 0.25 / 1.92 |
+
+The outline for the tongue comes from `inner.rs` with `JOINT=joint.loon`. `bowgap.rs` is the check of the head against rose's bow and lugs.

@@ -5,6 +5,7 @@ Holds the kit board on its four holes, down to the neck's two arms. Head frame o
 **Drawing, do not make.** The join to the neck's arms is not done.
 
 - `head-frame-left.loon`, `head-frame-right.loon`: written by `frame.mjs` (`PADS=none OV=2.2 NS=16`). Both exported files are closed.
+- **Holds the shell:** one thread post on each side for the screw from below, with a strut, and a peg to the rear. See `../shell/README.md`.
 - **No landings.** Four pads were tried. One arm hit the board, and the pads gained only 0.1 to 0.15 mm. Left out.
 - **The shell gets 1.85 mm wall instead of 2.5 at three spots**, 14 round, running out over 6: (-55,41,70), (-56,-39,57), (20,44,121).
 - **Stiffer seam, all on the inside:** within 26 of the seam the inner edge gets thicker, up to 6 mm, wherever board and frame leave at least 1.4 while the halves slide on. Within 24 of the two lower spots too. Nothing changes outside.

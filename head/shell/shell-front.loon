@@ -1,0 +1,59 @@
+; skul mini shell, front half. Same wall as shell-wall.loon, cut at the seam. DRAWING, do not make: camera seats are missing.
+; Head frame: x forward, y the robot's left, z up. Slices are written from the agreed shape: SKIN and GROOVE by rings.rs, INSIDE by inner.rs.
+[use skin [SKIN]]
+[use inside [INSIDE]]
+[use groove [GROOVE]]
+[use joint [TONGUE_OUT TONGUE_IN]]
+[material "pa12" 0.9 0.9 0.88 0.0 0.6]
+[let PI 3.141592653589793]
+[let sq [fn [v] [* v v]]]
+[let max2 [fn [a b] [if [> a b] a b]]]
+[let union-all [fn [xs] [fold [nth xs 0] [fn [a b] [union a b]] [slice xs 1 [len xs]]]]]
+[let skin-of [fn [rs] [loft [map [fn [r] [sketch 0.0 0.0 [nth r 0] 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [nth r 1]]]]] rs]]]]
+[let round [fn [r n] [flatten [map [fn [i] [let a [/ [* 2.0 PI i] n]] #[[* r [cos a]] [* r [sin a]]]] [range 0 n]]]]]
+
+; ---- named numbers ----
+[let SEAM_X 17.0] [let SEAM_HALF 0.5]           ; seam: 1.0 wide, 0.9 deep
+[let EYE_Y 25.0] [let EYE_Z 107.0] [let EYE_X 46.52]   ; middle of the lens' front
+[let MOUTH_Z 63.0] [let EAR_X -14.0] [let EAR_Z 100.0]
+[let HOLE_SCALE 0.85]                           ; mouth and ears: the same oval, 22 x 11, pitch 5
+[let NECK_X -5.0] [let NECK_Z 50.0] [let NECK_R 43.0] [let NECK_HALF 33.0]    ; neck's top 41 / 31 plus 2 of room
+
+; one fading oval of holes: #[along across radius]
+[let oval-holes [flatten [map [fn [j] [flatten [map [fn [i]
+  [let u [* 5.0 [+ i [if [= [% [abs j] 2] 1] 0.5 0.0]]]] [let v [* 4.33 j]]
+  [let q [sqrt [+ [sq [/ u 22.0]] [sq [/ v 11.0]]]]]
+  [if [<= q 1.0] #[#[[* HOLE_SCALE u] [* HOLE_SCALE v] [* HOLE_SCALE [max2 0.6 [* 2.0 [- 1.0 [* 0.62 [pow q 1.6]]]]]]]] #[]]]
+  [range -5 6]]]] [range -3 4]]]]
+[let mouth [map [fn [h] [extrude 26.0 0.0 0.0 [sketch 38.0 [nth h 0] [+ MOUTH_Z [nth h 1]] 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [round [nth h 2] 20]]]]]] oval-holes]]
+[let ear [fn [s] [map [fn [h] [extrude 0.0 30.0 0.0 [sketch [+ EAR_X [nth h 1]] [if [> s 0.0] 36.0 -66.0] [+ EAR_Z [nth h 0]] 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round [nth h 2] 20]]]]]] oval-holes]]]
+[let eye-ring [fn [s u r] [sketch [+ EYE_X u] [* s EYE_Y] EYE_Z 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [round r 96]]]]]]
+[let eye [fn [s] [loft #[[eye-ring s -14.0 7.5] [eye-ring s 0.0 7.5] [eye-ring s 14.0 18.0]]]]]
+[let neck-ring [fn [t] [sketch NECK_X [* t NECK_HALF] NECK_Z 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round [* NECK_R [pow [- 1.0 [pow [abs t] 2.5]] 0.4]] 120]]]]]]
+[let neck-room [loft [map neck-ring #[-0.995 -0.98 -0.95 -0.9 -0.82 -0.7 -0.55 -0.43 -0.32 -0.21 -0.1 0.0 0.1 0.21 0.32 0.43 0.55 0.7 0.82 0.9 0.95 0.98 0.995]]]]
+[let rear-way [translate -30.0 -32.0 20.0 [cube 47.0 64.0 24.0]]]        ; the rear half slides on past the neck
+[let seam [difference [skin-of GROOVE] [translate [- SEAM_X SEAM_HALF] -80.0 0.0 [cube [* 2.0 SEAM_HALF] 160.0 200.0]]]]
+[let cut [fn [xs body] [fold body [fn [b c] [difference c b]] xs]]]
+[let shell [cut [flatten #[#[[skin-of INSIDE] seam neck-room rear-way [eye 1.0] [eye -1.0]] mouth [ear 1.0] [ear -1.0]]] [skin-of SKIN]]]
+; ---- the joint, same numbers in shell-front, shell-rear and the frame ----
+[let SPLIT 0.05]                                ; each half stops this far from the seam's middle
+[let SCREW_X 12.5] [let SCREW_Y 37.0]           ; two M3 x 14 from below: head in the rear half, through the front half's lug, thread in the frame
+[let SEAT_Z 41.0] [let LUG_Z 45.5] [let LUG_TOP 50.5]
+[let CATCH_X 8.5] [let CATCH_Y -8.0] [let CATCH_Z 145.4] [let CATCH_W 5.5]    ; spring catch at the top: middle of its nose, half its width
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let up-hole [fn [s r z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch SCREW_X [* s SCREW_Y] z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [round r 32]]]]]]]
+[let lo [fn [s a b] [if [> s 0.0] a [- 0.0 b]]]] [let hi [fn [s a b] [if [> s 0.0] b [- 0.0 a]]]]        ; a to b outward, left or right
+[let along-y [fn [r y0 y1 x z] [extrude 0.0 [- y1 y0] 0.0 [sketch x y0 z 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round r 24]]]]]]]
+; tongue: straight along x, 1.8 thick, on a web behind the seam, 0.5 of air to the rear half, reaches 5.5 into it. Left out at the neck, beside the board at the upper left, at one spot on the right and round the catch
+[let TIP_X 11.5] [let WEB_X0 17.6] [let WEB_X1 19.4]
+[let band [fn [pts x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon pts]]]]]]
+[let gaps #[[bx 0.0 -36.0 0.0 40.0 36.0 70.0] [bx 0.0 -47.0 0.0 40.0 47.0 62.0] [bx 0.0 28.0 101.0 40.0 68.0 129.5] [bx 0.0 -70.0 89.0 40.0 -38.0 100.5] [bx 0.0 -16.5 120.0 17.55 0.5 170.0]]]
+[let tongue [cut gaps [difference [band TONGUE_IN 10.0 30.0] [union [band TONGUE_OUT TIP_X 18.5] [intersection [bx WEB_X0 -80.0 0.0 WEB_X1 80.0 200.0] [skin-of GROOVE]]]]]]
+; catch: a tongue 11 wide, free for 9, with a round nose that snaps 0.5 behind the rear half's edge
+[let spring [union [along-y 1.0 -12.0 -4.0 CATCH_X CATCH_Z] [union [bx 6.5 [- CATCH_Y CATCH_W] [- CATCH_Z 2.0] 19.7 [+ CATCH_Y CATCH_W] [- CATCH_Z 0.1]] [intersection [bx 17.7 [- CATCH_Y CATCH_W] [- CATCH_Z 1.8] 19.6 [+ CATCH_Y CATCH_W] 170.0] [skin-of GROOVE]]]]]
+; lugs for the two screws, with a web down into the wall
+[let lug [fn [s] [difference [up-hole s 1.7 30.0 60.0] [union
+  [intersection [skin-of GROOVE] [bx 17.6 [lo s 32.6 40.9] 30.0 22.0 [hi s 32.6 40.9] LUG_TOP]]
+  [extrude 12.0 0.0 0.0 [sketch 8.0 0.0 0.0 0.0 s 0.0 0.0 0.0 1.0 #[[polygon #[32.6 LUG_Z 38.8 LUG_Z 39.8 48.6 39.8 LUG_TOP 32.6 LUG_TOP]]]]]]]]]
+[let front [difference [bx -110.0 -80.0 0.0 [+ SEAM_X SPLIT] 80.0 200.0] shell]]
+[root [union-all #[front tongue spring [lug 1.0] [lug -1.0]]] "pa12"]

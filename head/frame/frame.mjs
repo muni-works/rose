@@ -25,6 +25,9 @@ for(const[side,{posts,pads}]of Object.entries(sides)){const parts=[],holes=[]
   holes.push(bar(add(t,up),add(t,mul(up,q.cam?-4.6:-7.5)),1.25,12));if(q.cam)holes.push(`[translate 30.4 ${side=='left'?10:-50} 90 [cube 12 40 35]]`)
   holes.push(bar(t,add(t,mul(up,8)),9,12))})
  pads.filter((_,i)=>only.includes(i)).forEach((p,i)=>{const n=out(p.c),d=fa(p.c),e=add(p.c,mul(n,d-WALL-AIR));console.log(side,'pad',p.c,'end',f(e.map(v=>+v.toFixed(2))).replace(/0{6,}/g,''),'arm',len(sub(p.c,p.from)).toFixed(1));parts.push(bar(p.from,p.c,3.7-.017*i,undefined,0,OV),bar(add(p.c,mul(n,-1.5)),e,PR-.017*i))})
+ // holds the shell (same numbers as in ../shell/shell-front.loon): thread post for the screw from below, insert M3 x 5.7 in a 4.0 hole, a strut so the shell can carry a pull, and a peg into the rear half's socket
+ {const g=side=='left'?1:-1,A0=posts[0].v.at(-1),A=(A=>[A[0]+1,A[1]-.4*g,A[2]+.5])(A0),S=[12.5,37*g];parts.push(bar(A,[S[0],S[1],56.2],3.8,undefined,0,2),bar([12.5,36.2*g,50.7],[12.5,36.2*g,59.5],4.2,16),bar([12.5,36.2*g,57],side=='left'?[-9.6,35.3,69.5]:[-3.4,-35.6,65],3.6,undefined,0,1),bar(A,[-42,33.2*g,51.4],3.01,undefined,0,1),bar([-43,33*g,51],[-56.9,33*g,51],2.4,16))
+  holes.push(bar([...S,49.7],[...S,57.2],2,24))}
  fs.writeFileSync(`head-frame-${side}.loon`,`;; Holds the kit board in the head, ${side} side (the robot's own). written by frame.mjs, change it there.
 ;; DRAWING, do not make: strength not calculated, the join to the neck's arm is not drawn yet.
 ;; Two posts under the board's holes with 2.5 pilot holes for M3, landing pads ${AIR} off a ${WALL} wall.
