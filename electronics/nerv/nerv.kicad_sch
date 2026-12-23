@@ -12918,7 +12918,7 @@
 					)
 				)
 			)
-			(property "Value" "5.36k (RISCP, 45 A)"
+			(property "Value" "6.19k (RISCP, 52 A)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -13124,7 +13124,7 @@
 					)
 				)
 			)
-			(property "Value" "15u 10V (CTMR, 0.22 s)"
+			(property "Value" "22u 10V (CTMR, 0.35 s)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -13766,7 +13766,7 @@
 					)
 				)
 			)
-			(property "Value" "68k (PU slew)"
+			(property "Value" "82k (PU slew)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -16328,7 +16328,7 @@
 					)
 				)
 			)
-			(property "Value" "5.36k (RISCP, 45 A)"
+			(property "Value" "6.19k (RISCP, 52 A)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -16534,7 +16534,7 @@
 					)
 				)
 			)
-			(property "Value" "15u 10V (CTMR, 0.22 s)"
+			(property "Value" "22u 10V (CTMR, 0.35 s)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -17176,7 +17176,7 @@
 					)
 				)
 			)
-			(property "Value" "68k (PU slew)"
+			(property "Value" "82k (PU slew)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -19738,7 +19738,7 @@
 					)
 				)
 			)
-			(property "Value" "5.36k (RISCP, 45 A)"
+			(property "Value" "3.4k (RISCP, 30 A)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -19944,7 +19944,7 @@
 					)
 				)
 			)
-			(property "Value" "15u 10V (CTMR, 0.22 s)"
+			(property "Value" "15u 10V (CTMR, 0.24 s)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -20586,7 +20586,7 @@
 					)
 				)
 			)
-			(property "Value" "68k (PU slew)"
+			(property "Value" "220k (PU slew)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -23148,7 +23148,7 @@
 					)
 				)
 			)
-			(property "Value" "5.36k (RISCP, 45 A)"
+			(property "Value" "3.4k (RISCP, 30 A)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -23354,7 +23354,7 @@
 					)
 				)
 			)
-			(property "Value" "15u 10V (CTMR, 0.22 s)"
+			(property "Value" "15u 10V (CTMR, 0.24 s)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -23996,7 +23996,7 @@
 					)
 				)
 			)
-			(property "Value" "68k (PU slew)"
+			(property "Value" "220k (PU slew)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -46553,7 +46553,7 @@
 				)
 			)
 		)
-		(property "Value" "5.36k (RISCP, 45 A)"
+		(property "Value" "6.19k (RISCP, 52 A)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -46649,7 +46649,7 @@
 				)
 			)
 		)
-		(property "Value" "15u 10V (CTMR, 0.22 s)"
+		(property "Value" "22u 10V (CTMR, 0.35 s)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -46937,7 +46937,7 @@
 				)
 			)
 		)
-		(property "Value" "68k (PU slew)"
+		(property "Value" "82k (PU slew)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -47975,7 +47975,7 @@
 				)
 			)
 		)
-		(property "Value" "5.36k (RISCP, 45 A)"
+		(property "Value" "6.19k (RISCP, 52 A)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -48071,7 +48071,7 @@
 				)
 			)
 		)
-		(property "Value" "15u 10V (CTMR, 0.22 s)"
+		(property "Value" "22u 10V (CTMR, 0.35 s)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -48359,7 +48359,7 @@
 				)
 			)
 		)
-		(property "Value" "68k (PU slew)"
+		(property "Value" "82k (PU slew)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -49397,7 +49397,7 @@
 				)
 			)
 		)
-		(property "Value" "5.36k (RISCP, 45 A)"
+		(property "Value" "3.4k (RISCP, 30 A)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -49493,7 +49493,7 @@
 				)
 			)
 		)
-		(property "Value" "15u 10V (CTMR, 0.22 s)"
+		(property "Value" "15u 10V (CTMR, 0.24 s)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -49781,7 +49781,7 @@
 				)
 			)
 		)
-		(property "Value" "68k (PU slew)"
+		(property "Value" "220k (PU slew)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -50819,7 +50819,7 @@
 				)
 			)
 		)
-		(property "Value" "5.36k (RISCP, 45 A)"
+		(property "Value" "3.4k (RISCP, 30 A)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -50915,7 +50915,7 @@
 				)
 			)
 		)
-		(property "Value" "15u 10V (CTMR, 0.22 s)"
+		(property "Value" "15u 10V (CTMR, 0.24 s)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -51203,7 +51203,7 @@
 				)
 			)
 		)
-		(property "Value" "68k (PU slew)"
+		(property "Value" "220k (PU slew)"
 			(at 0 -3.81 0)
 			(effects
 				(font

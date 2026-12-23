@@ -216,13 +216,17 @@
 
 
 ;; ==== ports x4: identical. TPS48111 + back-to-back FETs + 2 mR shunt ====
-;; IOC (blanked) 17.9 A: RIWRN = 11.9 x 100 / (0.002 x 17.9) = 33.2k. CTMR 15u: tOC = 0.22 s (0.16 at the least). Legs: 111 ms above 17 A
-;; at most in a caught stumble, 30 A peaks (rose, simulated).
-;; ISC 45 A instant: 90 mV -> RISCP = 90 mV / 15.6 uA - 464 = 5.31k -> 5.36k. The plug takes 15 A for good (firmware limit from
-;; IMON), 30 A for a minute. R[109+k] keeps a port off after a trip; the chip alone would retry for ever.
-;; FET A is a hot-swap type: it carries the motors' inrush. ASSUMED, NOT PUBLISHED BY ROBSTRIDE: 330 uF per motor, 2 mF on a port with
-;; six. 68k x 22n then uses 0.67 of its 125 C curve for 2 mF, 0.64 for a short (ngspice, approximate models; 47k: 0.83 and 0.54).
-;; Well above 2 mF is too much. Checked when the first real motor is switched on at a current-limited bench supply.
+;; IOC (blanked) 17.9 A: RIWRN = 11.9 x 100 / (0.002 x 17.9) = 33.2k. Time: legs 22u, 0.35 s (0.19 at the least), arms 15u, 0.24 s
+;; (0.13 at the least; -20 % part, -15 % warm, -5 % age, TI's limits). With the 28 A limit written every 5 ms a leg stays above 17 A for 157 ms at most (rose, simulated).
+;; ISC instant = 15.6 uA (13.7 to 17.6) x (RISCP + 464) / 2 mR. Legs 6.19k: 52 A (45 to 60), a leg peaks at 32 A with that limit, at 49 A without it (rose, simulated).
+;; Arms 3.4k: 30 A (26 to 35), at most 25 A with a control fault and the waist (lymb, calculated). The breaker's own is 68.6 A at the
+;; least, so a port opens first. The plug takes 15 A for good (firmware limit from IMON), 30 A for a minute.
+;; R[109+k] keeps a port off after a trip; the chip alone would retry for ever.
+;; FET A is a hot-swap type: it carries the motors' inrush. ASSUMED, NOT PUBLISHED BY ROBSTRIDE: 330 uF per motor. Six motors on a leg,
+;; nine on the neck's side (arm 6, gripper, neck 2), eight on the waist's. RPU x 22n sets how slowly the port rises: slower is easier
+;; when charging, worse when switched on into a short. Share of its 125 C curve (ngspice, approximate models), typical / worst parts:
+;; legs 82k: charging 0.56 / 0.72, short 0.82 / 1.08. Arms 220k: charging 0.45 / 0.58, short 0.66 / 0.89. The off path (RPD) is separate.
+;; The motors' real capacitance is measured during the first power-up, the highest allowed one is in STATUS.md.
 ;; D[30+n]: a short in the cable pulls SRC to about -50 V when the port opens, the chip takes -30. With it -3 to -4 V (ngspice).
 ;; Back-to-back, both FETs on PU/PD (SLUSEE5E 9.1). FET A (drain to the shunt) blocks forward current and
 ;; FET B blocks backfeed from a live chain; a body diode means only FET A can cut a port. G unused (INP_G = GND).
@@ -230,7 +234,7 @@
 ;; hot-swap EN low, cutting VBUS48 for all ports (verified 2026-12-17; see STATUS.md).
 
 ;; INP hangs on EN, not on +3V3: a dead port chip would put 48 V on the whole 3.3 V supply. EN is 3.0 V when on.
-[let port [fn [n p u k rsh riwrn riscp]
+[let port [fn [n p u k rsh riwrn riscp rpu ctmr]
   #[[part [str "RS" [+ 10 n]] "Device:R_Shunt" rsh SHUNT
        #["1" "VBUS48" "4" [str p "_SH"] "2" [str p "_SNP"] "3" [str p "_SNN"]]]
     [part u "nerv:TPS48111Q1" "TPS48111LQDGXRQ1 (port)" "nerv:TI_DGX0019A_VSSOP-19"
@@ -243,13 +247,13 @@
     [r [str "R" [+ 100 k]] "100 (RSET)" [str p "_SNP"] [str p "_CSP"]]
     [r [str "R" [+ 101 k]] riscp [str p "_SNP"] [str p "_ISCP"]]
     [r [str "R" [+ 102 k]] riwrn [str p "_IWRN"] "GND"]
-    [cfp [str "C" [+ 100 k]] "15u 10V (CTMR, 0.22 s)" C0805 [str p "_TMR"] "GND"]
+    [cfp [str "C" [+ 100 k]] ctmr C0805 [str p "_TMR"] "GND"]
     [r [str "R" [+ 109 k]] "100k (latch-off)" [str p "_TMR"] "GND"]
     [r [str "R" [+ 103 k]] "4.99k (RIMON)" [str p "_IMON"] "GND"]
     [rhv [str "R" [+ 112 k]] "10k (chip to MCU)" [str p "_IMON"] [str p "_IMA"]]
     [c [str "C" [+ 101 k]] "1n" [str p "_IMA"] "GND"]
     [cfp [str "C" [+ 102 k]] "1u 25V (CBST)" C0603 [str p "_BST"] [str p "_SRC"]]
-    [r [str "R" [+ 104 k]] "68k (PU slew)" [str p "_PU"] [str p "_GB"]]
+    [r [str "R" [+ 104 k]] rpu [str p "_PU"] [str p "_GB"]]
     [r [str "R" [+ 105 k]] "10 (PD fast-off)" [str p "_PD"] [str p "_GB"]]
     [cfp [str "C" [+ 104 k]] "22n 100V X7R (gate slew)" C0603 [str p "_GB"] "GND"]
     [part [str "Q" [+ 10 n]] "nerv:NMOS_LFPAK88" "PSMN2R3-100SSE 100V 2.3mR (FET A, hot-swap type)" "Package_TO_SOT_SMD:LFPAK88"
@@ -269,13 +273,13 @@
     [r [str "R" [+ 10 k]] "120 (CAN term)" [str p "_CANH"] [str p "_CANL"]]
     [part [str "Q" [+ 30 n]] "Transistor_BJT:MMBT3904" "MMBT3904 (FET temp)" "Package_TO_SOT_SMD:SOT-23"
        #["1" [str p "_DIODE"] "3" [str p "_DIODE"] "2" "GND"]]]]]
-[let LEG #["2m 4-term (WSK25122L000FEA)" "33.2k (RIWRN, 17.9 A)" "5.36k (RISCP, 45 A)"]]
+[let LEG #["2m 4-term (WSK25122L000FEA)" "33.2k (RIWRN, 17.9 A)" "6.19k (RISCP, 52 A)" "82k (PU slew)" "22u 10V (CTMR, 0.35 s)"]]
 ;; Arms: 17.9 A (17.1 to 19.2) keeps the arm's 16 AWG wire below 150 C without the program (lymb, calculated)
-[let ARM #["2m 4-term (WSK25122L000FEA)" "33.2k (RIWRN, 17.9 A)" "5.36k (RISCP, 45 A)"]]
-[port 1 "P1" "U11" 200 [nth LEG 0] [nth LEG 1] [nth LEG 2]]
-[port 2 "P2" "U12" 300 [nth LEG 0] [nth LEG 1] [nth LEG 2]]
-[port 3 "P3" "U13" 400 [nth ARM 0] [nth ARM 1] [nth ARM 2]]
-[port 4 "P4" "U14" 500 [nth ARM 0] [nth ARM 1] [nth ARM 2]]
+[let ARM #["2m 4-term (WSK25122L000FEA)" "33.2k (RIWRN, 17.9 A)" "3.4k (RISCP, 30 A)" "220k (PU slew)" "15u 10V (CTMR, 0.24 s)"]]
+[port 1 "P1" "U11" 200 [nth LEG 0] [nth LEG 1] [nth LEG 2] [nth LEG 3] [nth LEG 4]]
+[port 2 "P2" "U12" 300 [nth LEG 0] [nth LEG 1] [nth LEG 2] [nth LEG 3] [nth LEG 4]]
+[port 3 "P3" "U13" 400 [nth ARM 0] [nth ARM 1] [nth ARM 2] [nth ARM 3] [nth ARM 4]]
+[port 4 "P4" "U14" 500 [nth ARM 0] [nth ARM 1] [nth ARM 2] [nth ARM 3] [nth ARM 4]]
 [let xt30 [fn [n p]
   #[[part [str "J" [+ 10 n]] "Connector_Generic:Conn_01x04" [str "XT30PW(2+2)-M.G.B port " n] XT30
       #["1" [str p "_OUT"] "2" "GND" "3" [str p "_CANL"] "4" [str p "_CANH"]]]]]]

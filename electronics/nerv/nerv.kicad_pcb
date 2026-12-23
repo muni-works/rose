@@ -2917,7 +2917,7 @@
 				)
 			)
 		)
-		(property "Value" "15u 10V (CTMR, 0.22 s)"
+		(property "Value" "22u 10V (CTMR, 0.35 s)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-0000000000c0")
@@ -3173,7 +3173,7 @@
 				)
 			)
 		)
-		(property "Value" "15u 10V (CTMR, 0.22 s)"
+		(property "Value" "22u 10V (CTMR, 0.35 s)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-0000000000d2")
@@ -3431,7 +3431,7 @@
 				)
 			)
 		)
-		(property "Value" "15u 10V (CTMR, 0.22 s)"
+		(property "Value" "15u 10V (CTMR, 0.24 s)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-0000000000e4")
@@ -3687,7 +3687,7 @@
 				)
 			)
 		)
-		(property "Value" "15u 10V (CTMR, 0.22 s)"
+		(property "Value" "15u 10V (CTMR, 0.24 s)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-0000000000f6")
@@ -11281,7 +11281,7 @@
 				)
 			)
 		)
-		(property "Value" "5.36k (RISCP, 45 A)"
+		(property "Value" "6.19k (RISCP, 52 A)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-0000000002be")
@@ -11406,7 +11406,7 @@
 				)
 			)
 		)
-		(property "Value" "68k (PU slew)"
+		(property "Value" "82k (PU slew)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-0000000002c7")
@@ -11826,7 +11826,7 @@
 				)
 			)
 		)
-		(property "Value" "5.36k (RISCP, 45 A)"
+		(property "Value" "6.19k (RISCP, 52 A)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-0000000002e5")
@@ -11953,7 +11953,7 @@
 				)
 			)
 		)
-		(property "Value" "68k (PU slew)"
+		(property "Value" "82k (PU slew)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-0000000002ee")
@@ -12377,7 +12377,7 @@
 				)
 			)
 		)
-		(property "Value" "5.36k (RISCP, 45 A)"
+		(property "Value" "3.4k (RISCP, 30 A)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-00000000030c")
@@ -12506,7 +12506,7 @@
 				)
 			)
 		)
-		(property "Value" "68k (PU slew)"
+		(property "Value" "220k (PU slew)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-000000000315")
@@ -12934,7 +12934,7 @@
 				)
 			)
 		)
-		(property "Value" "5.36k (RISCP, 45 A)"
+		(property "Value" "3.4k (RISCP, 30 A)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-000000000333")
@@ -13063,7 +13063,7 @@
 				)
 			)
 		)
-		(property "Value" "68k (PU slew)"
+		(property "Value" "220k (PU slew)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-00000000033c")

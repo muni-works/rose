@@ -14,9 +14,7 @@
  {"value": "22.1k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-0722K1L", "lcsc": "C163478"},
  {"value": "2.2k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-072K2L", "lcsc": "C114762"},
  {"value": "4.64k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-074K64L", "lcsc": "C309548"},
- {"value": "5.36k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-075K36L", "lcsc": "C185407"},
  {"value": "4.99k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-074K99L", "lcsc": "C137965"},
- {"value": "68k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-0768KL", "lcsc": "C137947"},
  {"value": "47k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-0747KL", "lcsc": "C93943"},
  {"value": "4.7k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-074K7L", "lcsc": "C105871"},
  {"value": "33.2k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-0733K2L", "lcsc": "C130276"},
@@ -129,5 +127,9 @@
  {"value": "STM32H723VGT6", "footprint": "LQFP-100_14x14mm_P0.5mm", "maker": "STMicroelectronics", "mpn": "STM32H723VGT6", "lcsc": "C730142"},
  {"value": "W25Q128JVSIQ", "footprint": "SOIC-8_5.3x5.3mm_P1.27mm", "maker": "Winbond", "mpn": "W25Q128JVSIQ", "lcsc": "C97521"},
  {"value": "25MHz", "footprint": "Crystal_SMD_3225-4Pin_3.2x2.5mm", "maker": "Abracon", "mpn": "ABM8-25.000MHZ-B2-T", "lcsc": "C596899"},
- {"value": "40MHz", "footprint": "Crystal_SMD_3225-4Pin_3.2x2.5mm", "maker": "YXC", "mpn": "XL2EL89CRI-111YLC-40M", "lcsc": "C50387151"}
+ {"value": "40MHz", "footprint": "Crystal_SMD_3225-4Pin_3.2x2.5mm", "maker": "YXC", "mpn": "XL2EL89CRI-111YLC-40M", "lcsc": "C50387151"},
+ {"value": "82k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-0782KL", "lcsc": "C137932"},
+ {"value": "220k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-07220KL", "lcsc": "C138030"},
+ {"value": "6.19k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-076K19L", "lcsc": "C112297"},
+ {"value": "3.4k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-073K4L", "lcsc": "C273342"}
 ]

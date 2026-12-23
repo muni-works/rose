@@ -1,9 +1,9 @@
 **2026-12-23: circuit for the first robot (90 x 75 mm). Reviewed by the coordinator. Routed again after the check for single broken parts. Not released for order. DO NOT ORDER.**
-- `nerv.loon` and `nerv.kicad_sch` are new. **`place/`, `renders/`, `SPEC.md` and `VALUES.md` still describe the old 85 x 56 board.** `fab/` is empty until the ports' values are changed. Its log is in `HISTORY.md`.
+- `nerv.loon` and `nerv.kicad_sch` are new. **`place/`, `renders/`, `SPEC.md` and `VALUES.md` still describe the old 85 x 56 board.** `fab/` has the order files of this board. The log is in `HISTORY.md`.
 - Pack: 12 cells, own BMS, XT60. Charging goes straight to the pack, never through this board. Gone: Ethernet, neck and hart CAN, panel and HAT plugs, the INA228, port 5.
 - New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4` (the socket sits low at the rear of the chest), clamps, port transistors made for inrush.
 - Fixed: `J1` polarity, CAN pins of `J11` to `J14`, `D1`'s clamp voltage, endless retry after a trip.
-- Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, `Fuse_Bel_0680L_2410` and `AMASS_XT30PW22_M` not yet compared by a second person.
+- Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, `Fuse_Bel_0680L_2410` and the CAN order of `AMASS_XT30PW22_M` not yet compared by a second checker.
 - **Checks:** `./build.sh` makes the schematic and the board from `nerv.loon` and compares every pin with its pad, every pad with its footprint, polarity, voltages, single broken parts (`nerv.bridges.json`) and ERC. It also stops if this file names a part that isn't on the board.
 - Placement and all copper are in `nerv.loon` (312 parts on the board, 819 vias, 57 power areas). Plugs: battery, brake resistor, converter and legs (`J11`, `J12`) at the bottom, arms (`J13`, `J14`), USB and `J4` at the top.
 - **KiCad 10.0.9, areas refilled: 0 errors, 0 unconnected, 0 shorts** (`./drc.sh BOARD OUT`). 0.3 mm for every net that can reach 30 V in a fault, 0.5 mm between bare pads, 0.2 mm on inner layers. The exceptions are in `nerv.kicad_dru` (pads of one part, tracks leaving 0.5 mm pitch chips, one ground spoke at the port chips' unused input). Signed in `nerv.signed.json`, also for 91 V on the input for microseconds, the worst case below. **The 0.3 mm only count under solder mask: never open the mask over tracks of these nets.** The script first sets the class to 5 mm and expects errors, so a clean result means the rules counted.
@@ -81,10 +81,21 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - Watchdog in `U7` with its own oscillator, started before the first port is switched on. A restart releases `P*_ENM`, and the ports' pull-downs switch them off.
 - Board at 50 C (motion chip, transistor sensors): the robot sits down. The board is warmer than the air, the offset isn't known, so the board's reading counts as the air's.
 
-**The ports' values are too weak, change proposed on 2026-12-23, not on the board yet.** The transistor was sized for six motors, the arms' ports carry nine (arm 6, gripper, neck 2) and eight (arm 6, gripper, waist). At 330 uF per motor (a guess) nine use 0.97 of the transistor's 125 C curve, where it was meant to be 0.67. And with TI's tolerances the 45 A can trip at 39 A and the 0.22 s can shrink to 0.13 s, while a leg peaks at 41 A and stays above 17 A for 123 ms (rose, simulated).
+**Port trips** (new values, approved by the coordinator on 2026-12-23). All four: 17.9 A (17.1 to 19.2) after a delay, and a higher limit at once.
 
-**Port trips.** All four: 17.9 A (17.1 to 19.2) after 0.22 s (0.16 at the least), 45 A at once.
-- Legs (rose, simulated): 2.7 to 4.8 A on average, peaks of 30 A, longest above 17 A 111 ms in a stumble that was caught, 240 ms in a real fall. There the port may open. **Without a limit on all motors together a leg reaches 50 A for 1 ms, and that can trip the 45 A.** So the motors need torque limits that hold the whole robot at 28 A. Nobody has written them yet.
+| | Legs `J11`, `J12` | Arms `J13`, `J14` |
+|---|---|---|
+| Opens at once | 52 A (45 to 60) | 30 A (26 to 35) |
+| 17.9 A opens after | 0.35 s (0.19 at the least) | 0.24 s (0.13 at the least) |
+| Most the motors draw | 32 A with the 28 A limit written every 5 ms, 49 A without it (rose, simulated) | 25 A with a control fault and the waist (lymb, calculated) |
+| Longest above 17 A | 157 ms, walking backward, with that limit | not simulated |
+| Motors on it | 6 | neck's side 9 (arm 6, gripper, neck 2), waist's side 8 (arm 6, gripper, waist) |
+| Transistor's 125 C curve, charging 330 uF per motor | 0.56, worst parts 0.72 | 0.45, worst parts 0.58 |
+| The same, switched on into a dead short | 0.82, worst parts 1.08 | 0.66, worst parts 0.89 |
+
+- The 1.08 is accepted by the coordinator: only into a dead short with every tolerance against us, and the breaker still opens after it.
+- The transistor's shares come from ngspice with approximate models.
+- Legs: without the limit on all motors together a leg can reach 49 A, more than the 45 A the port may open at. In a real fall the port may open.
 - Arm wire, 16 AWG: levels off below 150 C at 17.9 A, also in 80 C air. With torque limits set an arm draws 10 A at most. Only a control fault on an empty battery gets to 19.6 A for 0.3 s (lymb, calculated, +-30 %).
 - Plug, XT30PW(2+2) (Amass data sheet): 15 A rated, below 60 C rise after 4 h; 30 A for 1 min; up to 120 C. With 16 AWG it gives 20 A for a 60 C rise. So 17.9 A means about +48 C (fine up to 72 C air), 19.2 A about +55 C (up to 65 C air).
 - The neck shares an arm's port. A short in the neck drops that arm. Accepted for the first robot; the neck's cable must be guided well (skul).
@@ -127,15 +138,22 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 | 51 V type | yes | **99 V** | 96 V |
 
 **Conditions for the first power-up** (coordinator, 2026-12-23; everything else of `d2728f4b` is signed)
-- **All motors together under 28 A**, by torque limits per motor. Fixed limits (hip and knee 26 Nm, waist 8.5 Nm) come on top, they do not replace it: without the 28 A the whole robot peaks at 57 A for 1 ms at 36 V, arms not counted (rose, simulated). They have to keep any leg under 45 A for an instant and the sum under the cap, also in a stumble. No walking on the battery before that is written, read back and tested.
+- **All motors together under 28 A, arms, neck and waist included. A condition for walking on the battery**, because the breaker reaches 0.91 of its time limit and nobody states how long the pack holds its 58 A. The program adds up what the commands will draw and scales torque, stiffness and damping of every command by the same factor **before** sending it, every 5 ms. Simulated by rose at 36 V, 80 hard cases and 10 of walking: one leg 32 A at most, whole robot 41 A for single ms. Every 10 ms: 33 A and 48 A, only just enough. Without it: 49 A and 81 A. **Not in these runs: the arms.** The sum relies on the motors' efficiency in rose's model, so measure that on the bench first. The fixed limits (hip and knee 26 Nm, waist 8.5 Nm) stay in the motors on top. No walking on the battery before all this is written, read back and tested.
 - **The ports after the bus was gone.** If `U7` restarts or loses its supply, all four go off in hardware: none of its four pins has a pull-up in reset, 47k pull them down. **If `U7` keeps running, only the program switches them off.** Until it does, the bus coming back above 35.4 V also brings the ports back. Test both with a slowly rising supply, no motor connected.
-- **The motors' input capacitance, one of each type**, before a port is switched on at full voltage. First switch-on from a current-limited supply, voltage raised slowly.
+- **Every finished cable:** check it with a meter, pin by pin against the motor's own marking, before a motor is plugged in. Pin 1 48 V, 2 GND, 3 CAN_L, 4 CAN_H.
+- **The motors' input capacitance, one motor type at a time.** Not through a port: the breaker only closes above 35.4 V.
+  1. Motor alone on the lab supply, 12 V, limit 0.5 A, output off. Scope on the motor's plug.
+  2. Output on. Read how long the voltage takes from 2 V to 8 V. C = 0.5 A x time / 6 V. 330 uF takes 4 ms.
+  3. The same without a motor gives the supply's own capacitance. Subtract it. If the limit doesn't hold a steady current (the ramp isn't straight), measure the current too.
+  4. Add up all motors of a port, plus 20 % because other motors of the type can have more.
+- **Highest total allowed at full voltage, worst tolerances: 2.5 mF on a leg port, 4.7 mF on an arm port** (0.9 of the transistor's curve, simulated). At or below: yes. Above: no, the port isn't switched on and the values change first.
+- Only then a port at full voltage, first with one motor, then with all of them.
 - `U2`'s trip, on a current-limited supply first.
 - The real peak at `U1`'s gate: low cut-off current first, then in steps, with the real pack wires. Keep the wires between pack and board short. **0.5 uH is about 0.5 m of wire there and 0.5 m back, lying side by side** (rule of thumb, 0.5 to 1 uH per metre of pair), the pack's own part included. Write down the longest length that passed.
 
 **Bench list for this board** (all without motors first)
 - `U2`, the breaker, isn't simulated with TI's model. Test its trip first on a current-limited supply: slow trip (36 A, 0.65 s) with a scaled `RS1` signal or a load, stays off afterwards, comes back only through `BUS_CUT`. Then the instant trip (80 A) from capacitors.
-- The same for one port: 17.9 A after 0.22 s, 45 A at once. Do overloads 20 ms apart start from zero? TI says the timer is emptied, but not how fast.
+- The same for one port of each kind: 17.9 A after 0.35 s (leg) and 0.24 s (arm), then 52 A and 30 A at once. Do overloads 20 ms apart start from zero? TI says the timer is emptied, but not how fast.
 - `U1`'s gate and `VIN` with the real pack's wires, short at a plug cut by the port.
 - Button to bus off, with the real cable.
 - `BRK_OK` low for 1 s opens the breaker. `Y4` starts up.
@@ -145,4 +163,5 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - `nerv.parts.json` holds the part numbers, found by value and footprint. A part without an entry, or an entry without a part, stops it.
 - Order as 8 layers, 1.6 mm, **1 oz inside as well** (the shop's default is 0.5 oz), vias filled and capped.
 - Not in stock at JLC on 2026-12-23, to be bought elsewhere: `Q11` to `Q14`, `Q4`, `Q21` to `Q24`, `D1`, `F2`, `R10`, `R96`. `D3` and `D79`: 10 left, exactly five boards' worth.
+- **`Q11` to `Q14` (PSMN2R3-100SSEJ) come first: without them there's no board.** 4 per board. DigiKey's page, as a search engine saw it (no date): 0 in stock, 2,000 expected on 2027-07-26, 26 weeks from the factory. Live stock anywhere: not checked. No replacement has been looked at; it would need its own simulation.
 - Before the order: compare every part's turn and pin 1 in the assembler's preview. Shops count turns differently from KiCad, and that isn't checked here.

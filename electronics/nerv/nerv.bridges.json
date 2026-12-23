@@ -105,7 +105,7 @@
   "why": "port 1 lost, perhaps stuck on, and through PORT_FLT perhaps the other port chips. EN/INP: behind 4.7k to U7 (10 mA at most, less than +3V3 uses), D11 (250 V) blocks towards the other ports. IMON and FLT: 10k. FLT_T: 10k to +3V3. U4 may lose Q6, but the button still opens the breaker (Q7, D43, U2), nothing here reaches that path. U2 isn't on PORT_FLT"
  },
  "R301": {
-  "value": "5.36k (RISCP, 45 A)",
+  "value": "6.19k (RISCP, 52 A)",
   "ends": "P1_SNP (1) | P1_ISCP (2)",
   "by": "nerv",
   "safe": true,
@@ -140,7 +140,7 @@
   "why": "port 2 lost, perhaps stuck on, and through PORT_FLT perhaps the other port chips. EN/INP: behind 4.7k to U7 (10 mA at most, less than +3V3 uses), D12 (250 V) blocks towards the other ports. IMON and FLT: 10k. FLT_T: 10k to +3V3. U4 may lose Q6, but the button still opens the breaker (Q7, D43, U2), nothing here reaches that path. U2 isn't on PORT_FLT"
  },
  "R401": {
-  "value": "5.36k (RISCP, 45 A)",
+  "value": "6.19k (RISCP, 52 A)",
   "ends": "P2_SNP (1) | P2_ISCP (2)",
   "by": "nerv",
   "safe": true,
@@ -175,7 +175,7 @@
   "why": "port 3 lost, perhaps stuck on, and through PORT_FLT perhaps the other port chips. EN/INP: behind 4.7k to U7 (10 mA at most, less than +3V3 uses), D13 (250 V) blocks towards the other ports. IMON and FLT: 10k. FLT_T: 10k to +3V3. U4 may lose Q6, but the button still opens the breaker (Q7, D43, U2), nothing here reaches that path. U2 isn't on PORT_FLT"
  },
  "R501": {
-  "value": "5.36k (RISCP, 45 A)",
+  "value": "3.4k (RISCP, 30 A)",
   "ends": "P3_SNP (1) | P3_ISCP (2)",
   "by": "nerv",
   "safe": true,
@@ -210,7 +210,7 @@
   "why": "port 4 lost, perhaps stuck on, and through PORT_FLT perhaps the other port chips. EN/INP: behind 4.7k to U7 (10 mA at most, less than +3V3 uses), D14 (250 V) blocks towards the other ports. IMON and FLT: 10k. FLT_T: 10k to +3V3. U4 may lose Q6, but the button still opens the breaker (Q7, D43, U2), nothing here reaches that path. U2 isn't on PORT_FLT"
  },
  "R601": {
-  "value": "5.36k (RISCP, 45 A)",
+  "value": "3.4k (RISCP, 30 A)",
   "ends": "P4_SNP (1) | P4_ISCP (2)",
   "by": "nerv",
   "safe": true,

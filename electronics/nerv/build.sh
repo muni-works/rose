@@ -37,7 +37,7 @@ node "$shared/voltage-check/voltage.ts" "$OUT/nerv.vcad" --volts nerv.volts.json
 grep -q '^[0-9]* parts\. Over:' "$OUT/volts.txt" || { echo "FAILED: voltage check didn't run"; exit 1; }
 awk '/^OVER/{r=$2; getline; sub(/^ +/,""); print r": "$0}' "$OUT/volts.txt" | LC_ALL=C sort > "$OUT/volts.over"
 if ! diff <(LC_ALL=C sort nerv.volts.over) "$OUT/volts.over"; then echo "FAILED: rows changed (> new, < gone)"; exit 1; fi
-echo "$(wc -l < "$OUT/volts.over") rows over, all known. Not a pass: they wait for a signature"
+echo "$(wc -l < "$OUT/volts.over") rows over, all known. Not a pass: they are signed as known faults in nerv.signed.json"
 
 step "one part shorted: pack voltage may not reach the stop button's path"
 last bridges 2 node "$shared/bridge-check/bridge.ts" "$OUT/nerv.vcad" --high VIN_RAW --high VBUS48 --high PC48 --high VIN_BK \
