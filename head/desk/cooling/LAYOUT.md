@@ -1309,3 +1309,23 @@ Cam on the new neck top: "beautiful, great work!". Coordinator: the board gives 
 So a thin seam alone is not enough, and even a 4 mm seam misses the goal of 30 C. Open with hart: more outlet, for example through the ears if they move forward.
 
 gryp: skin hole on the robot 82.4 instead of 84, slit 3.7. Fine for the shape. Latch under a soft cap level with the surface, 15 x 7: liked, slightly dished, same colour, no mark. Cam has not seen it.
+
+### Neck top, audit's extra checks (2026-12-23, `pinch.rs`, calculated, nothing measured)
+
+audit: yes to the shape as the basis for drawing, on paper only. Checked from 19 back to 20 down, fingers 8, 12, 16 and 20 mm, opening 1 mm off forward, backward, sideways, up and down (the last three arguments), one direction at a time.
+
+| Edge of the opening, radius about | Smallest opening angle, centred | Smallest, 1 mm off |
+|---:|---:|---:|
+| **1.2** | 70 | **70** |
+| 2 | 70 | 62 |
+| 3 | 68 | 51 |
+| 4.3 | 60 | not run |
+| 5.5 | 51 | not run |
+
+- So a rounder edge makes it worse, not better: finger and neck then form a funnel. audit asked for at least 5 mm there. Open with audit. The drawn head has a small edge already.
+- Gap with 1 mm off: 1.02 to 3.03. At the sides it is 2.14 without any error, so all errors together may be at most about 0.85, or the side has to be drawn 0.15 tighter.
+- Lowest point of the head over the disc's top: 42.2 at 20 down (audit read 43 off the picture).
+- The dark seam at the back belongs to the head alone, both sides move together, so it does not change with the nod. No warm air leaves there any more, so it can be closed behind.
+- Soft cover not checked, none is drawn. Combined errors in two directions not run.
+
+**Shoulder for gryp:** origin on the nod axis, x forward, y left, z up. ((sqrt(x^2 + z^2) / 41)^2.5 + (|y| / 31)^2.5) = 1, outer face. Opening the same with 43 and 33. Stem r 26.5 from 42 below the axis upward, joined to the shoulder with a small blend about 30 below. At the back it is needed up to 12.5 over the axis.
