@@ -354,11 +354,11 @@ Measured with two probes: from the moment the filter crosses the threshold (meas
 
 Audit's check by hand: the filter climbs about 0.22 V/us at the threshold in this test, 0.20 to 0.22 in a hard short from zero current. A short during braking climbs slower, about 0.15, but its current ends lower.
 
-## Capacitor vents: does the splash sheet work? (hart's wish, later)
+## Capacitor vents: does the splash sheet work? (hart and audit, before anyone is near a robot with this chest)
 
-**Only an entry, no procedure, not approved.** Needs a written procedure first, then audit's and Cam's yes. One capacitor of the real type is vented on purpose, in a copy of the corner with sheet, shield, plug, cables and a dummy board.
+**Only an entry, no procedure, not approved.** Needs a written procedure first, then audit's and Cam's yes. One capacitor of the real type is made to open on purpose in the real holder, no battery nearby, in a copy of the corner with sheet, shield, plug, cables and a dummy board.
 
-Pass (hart): nothing wet on board, plug or cables, and at least 1 Mohm between the board's edge pads at 100 V.
+Pass (hart): nothing wet on board, plug or cables, and at least 1 Mohm between the board's edge pads at 100 V. The other capacitor still holds its value (audit).
 
 ## Brake board: inductance of the measuring resistors RS3 and RS5 with their tracks
 
