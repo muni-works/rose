@@ -39,6 +39,7 @@ Written before any hardware is here, so that it can be run the day a motor is on
 | For | Needs |
 |---|---|
 | Test 1 | one supply, 48 V, 2 A, adjustable current limit |
+| nerv's standby test, same session | the same supply: 0 to 51 V, limit adjustable down to 0.1 A. A current meter with 1 mA steps, finer than test 1 needs |
 | Test of the load box | **70 V** at 0.2 A, adjustable |
 | Test 2, motor under test | 48 V with a 3 A limit; up to 62 V for step 4 |
 | Test 2, drive motor | a second, separate 48 V supply with an adjustable limit: 4 A for the RS00 pair, 10 A for RS02 and RS06 |
@@ -50,6 +51,14 @@ Written before any hardware is here, so that it can be run the day a motor is on
 **Cam has two RS00 and no spares. Every limit here is set so that the motor survives even if the reported temperature is wrong or doesn't move at all.** Rewritten on 2026-12-22 after audit: the first version could have taken the hottest winding to 160-200 C. Audit passed this version for the RS00, see the top of the page.
 
 **Needs:** supply with adjustable current limit, USB-CAN adapter, meter for the supply's voltage and current, a power meter that shows changes of **0.25 W** (5 mA at 48 V, 10 readings a second), thermometer on the case, **a stop at the output that stands twice the drive's PEAK torque: 28 N.m for the RS00** (audit; a wrong command could give all of it), one switch that cuts the supply, a stopwatch in a second person's hand.
+
+### Together with nerv's standby test (`electronics/nerv/STANDBY_CURRENT_TEST.md`, draft, not released)
+
+nerv's comes first, with motor B already on the large plate, without the stop. No limit of test 1 changes.
+- **Before and after it:** read all of the drive's settings and save them. Different afterwards, or a fault that stays: no test 1, and motor A isn't used instead.
+- **Then the 2 hours without power from step 2, always,** also if B doesn't feel warm.
+- The stop goes on in those 2 hours, supply off and the motor under 5 V.
+- Test 1's steps 1 to 3 (settings, CAN timeout, temperatures) come after it, not before.
 
 ### Four stops, whichever comes first, and a torque limit in the drive
 
