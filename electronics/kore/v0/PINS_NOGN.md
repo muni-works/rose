@@ -1,6 +1,6 @@
 # New pin table for nogn (on paper, not drawn)
 
-*kore, 2026-12-23. Agreed with nogn, for audit to read. By reading both circuits, nothing measured. **kore's schematic, `pinmap.csv` and `gen_kore.py` still show the old table** (nogn `74ce4c8`). kore is on hold; this gets drawn when it resumes.*
+*kore, 2026-12-23. Agreed with nogn, read by audit: fine on paper. By reading both circuits, nothing measured. **kore's schematic, `pinmap.csv` and `gen_kore.py` still show the old table** (nogn `74ce4c8`). kore is on hold; this gets drawn when it resumes.*
 
 nogn (`37df5362`) now carries kore and Orin modules, and gives every module 5 V. kore follows its table. 224 of 260 pins stay as they are, 14 change only their name (213, 215, 236, 238, 251 to 260). These are different:
 
@@ -16,7 +16,7 @@ nogn (`37df5362`) now carries kore and Orin modules, and gives every module 5 V.
 | 127 | `DOCK_OFF` | in, high = 48 V missing | C25, GPIO1_A7 | was the output `PWR_HOLD` |
 | 203 | `HB_COUNT_1V8` | in | E27, GPIO1_B7 | |
 | 205 | `LATCH_TX` | in, serial data | E24, UART7_RX_M2 | was `HDQ_1V8` |
-| **217** | `MODULE_ID` | 10 kohm, 1 %, to ground | none | says "kore". **Never used to choose a voltage** |
+| **217** | `MODULE_ID` | 10 kohm, 1 %, to ground | none | says "kore". **Never used to choose a voltage.** A broken contact looks like an Orin, harmless, both get 5 V |
 | 218 | `CAM_ON_1V8` | out | C24, GPIO1_A6 | was `DESER_PWDN` |
 | 228 | `CAM_TRIG_1V8` | out | D27, GPIO1_B3 | |
 | **233** | `SHUTDOWN_REQ` | **out,** low = please switch me off | D25, GPIO1_B1, through a transistor | **see below** |
@@ -27,12 +27,12 @@ nogn (`37df5362`) now carries kore and Orin modules, and gives every module 5 V.
 
 ## 87: only the program itself may toggle it
 - **Never by PWM.** The ball can do it, and a PWM block keeps going when the program hangs. The robot would then never get its stop.
-- nogn counts a stop 37 to 90 ms after the last edge. **An edge at least every 30 ms, better every 10.**
+- nogn counts a stop 37 to 90 ms after the last edge. **The rule: an edge at least every 10 ms** (audit). 30 would be too close to the 37.
 - During nogn's start test the pin stays still for 150 ms first, then it starts.
 - The toggling has to come from the part of the program that would notice a hang, not from a timer interrupt that runs on by itself.
 
 ## 233: open drain
-nogn pulls this pin up to 5 V with 100 kohm, the RK3588 takes 1.8 V. **So a small transistor on kore:** gate on the ball with 100 kohm to ground, drain on pin 233. It has to switch fully with 1.8 V at the gate, type open. Off while kore boots. A program that hangs leaves it as it was, normally off.
+nogn pulls this pin up to 5 V with 100 kohm, the RK3588 takes 1.8 V. **So a small transistor on kore:** gate on the ball with 100 kohm to ground, drain on pin 233. It has to be fully on with 1.8 V at the gate, less tolerance (audit), type open. Off while kore boots. A program that hangs leaves it as it was, normally off.
 
 ## 118 and 127
 nogn adds 1 kohm in series to each, so that a wrong program on a module can't fight its circuit. nogn still has to calculate the levels.
@@ -53,5 +53,5 @@ So up to 6.12 V can reach the three RK860, even without a fast peak. The two SY8
 
 ***Proposed:* TPS259474A instead of the TPS259472A,** a cut-off instead of a clamp. Same package, same pins except pin 2, which gets a divider from the 5 V input: 36.5k over 10k, 0.1 %. **It then opens at 5.49 to 5.70 V,** after 1.2 us (typical), and stays 0.39 V above nogn's highest normal voltage.
 - **Not the same otherwise:** at too much current it switches off instead of limiting. Whether kore starts with that has to be checked.
-- Still to show: how far the voltage behind it gets in those 1.2 us. Stock isn't checked.
+- **audit: right, and no 5 V from nogn before it's there.** Still to show: how far the voltage behind it gets in those 1.2 us. Stock isn't checked.
 - **Without this, no kore gets 5 V from nogn.**
