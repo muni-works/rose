@@ -1377,3 +1377,10 @@ Diagonally the lever is only about half of the 40 mm used so far, so the same mo
 **audit on the diagonal (2026-12-23): enough to go on drawing, not enough for people near the head.** About 60 N at the 21 mm lever, so only the finger sliding out protects there. Test without a motor: [`FINGER-SLIDE-TEST.md`](FINGER-SLIDE-TEST.md). Confirmed: edge 1.0 to 1.2, all errors 1 mm, 0.9 to the sides. Tipping 204 across fine on paper, again with the real pocket and balance point. Ring's rubber: friction at least 0.5 on a smooth desk. No cover in the 2 mm gap, but a fine mesh further inside, before the fan and before the axle, against hair.
 
 **Disc: 22 thick.** Cam picked the flat disc from a picture with 20 on 22 December, was told the same evening that it became 22 for the lock, and every picture since shows 22, the neck Cam chose included.
+
+**What else sits in the shoulder's swept space (`swept.mjs`, old boxes, partly guesses, nothing measured):**
+
+- **Second board** (x 28 to 37, z 45 to 75): about half of it is in the way, up to z 63. Free would be z 63 to 93, 2 mm under the cameras. Open with nogn.
+- **Wall behind the power parts** (z 54 to 104): its lower edge is in the way up to z 65. It has to start at about z 65, so the parts it covers may have to move up. Open with nogn and hart.
+- Fan, speaker, tray with block, cameras and the new board shape are clear.
+- **gryp's bracket for the balance springs** (25 wide, 30 front to back, up to 40 over the axis) runs into the fan at z 78 to 88. Free over the motor is only z 74 to 78, and the fan draws its air there. Asked for: a flat strip from the side arms instead.
