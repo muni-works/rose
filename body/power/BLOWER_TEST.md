@@ -1,6 +1,6 @@
 # Heated box: is one blower enough for the first robot?
 
-*kore, 2026-12-23, asked by the coordinator. **Draft.** audit says yes on paper, its additions are in. nerv says yes (2026-12-23), rose says yes with changes (2026-12-23), they're in. **hart's figures are still missing.** Nothing is bought or built. **Nobody builds the box before rose has given blocks and slots.** Heat and limits are from rose's `MINI-COOLING.md` and nerv's `VALUES.md`, by hand and not measured. No motor, no battery, none of our boards in it.*
+*kore, 2026-12-23, asked by the coordinator. **Draft.** audit says yes on paper, to the runs like a walk too (2026-12-23). nerv says yes (2026-12-23), rose says yes with changes (2026-12-23), they're in. **hart's figures are still missing.** Nothing is bought or built. **Nobody builds the box before rose has given blocks and slots.** Heat and limits are from rose's `MINI-COOLING.md` and nerv's `VALUES.md`, by hand and not measured. No motor, no battery, none of our boards in it.*
 
 **The first robot has its battery pack in the chest** (Cam, 2026-12-23), and no brake board. **One blower only counts as enough with the pack in. Working plan (coordinator, the same day): one blower of the next size, -045-348, on nerv's 5 V.** A second blower has a place outside the right rail, kept free until this test has passed. There's no back panel any more (Cam).
 
@@ -75,7 +75,9 @@ The motors' own sensors don't count here, there are no motors in the box. **All 
 | **c** | as warm as the air in the box | 29 W for 15 minutes, an aged pack | **yes** |
 | **d** | goes on from b | 19 W until nothing rises any more | no, the hardest case |
 
-**If only d fails, one blower is enough for single walks,** and the robot's own temperature limits have to end a longer one. Run 3 has to show that they do. *Proposed, audit decides.*
+**A pass with a, b and c holds only with a time limit** (audit): motors on for at most **20 minutes at a time, 15 with an aged pack,** standing included. nerv counts. **The next start only once pack and neck air are no warmer than they were at the start of b,** with an aged pack at the start of c. d is done and reported all the same.
+
+**So write down as results: the temperature of the dummy and of the neck's air at the start of b and of c.** Those become nerv's limits for the next start.
 
 **3, blower dead:** from the end of c, with the dummy at 29 W, blower off, heat on. The speed signal doesn't count here: **the temperatures alone have to stop the robot in time** (audit).
 - The minute starts when one of the robot's own sensors reaches its **sit** limit, plus its worst error. The room is counted as 30 °C.
