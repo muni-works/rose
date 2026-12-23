@@ -38,7 +38,7 @@ Load: each motor's own peak torque. Margin is yield strength divided by stress. 
 
 **Our goal is 1.5. The rear plate's 1.45 is accepted for the first robot** (coordinator, 2026-12-23).
 
-- One arm alone gives up to 81 N.m at the waist; 6061 would have held that.
+- One arm alone gives up to about 97 N.m at the waist (scaled to lymb's 199 N.m at the shoulder); 6061 would have held that.
 - **The hip arm was at 1.15** with all three hip motors at peak. A thicker leg (14.5 mm), a 5 mm rounded inside corner and a lip beside the motor bring it to 1.56 in the worst direction.
 - **Fatigue, a rough estimate: about 1.5.** Every step loads the arm from 0 to about 96 MPa. That uses my own guess of the step loads (300 N up, roll 25, pitch 15, yaw 19 N.m) and 97 MPa as 6061's fatigue strength. **Single blocks read up to 234 MPa. They sit at the rim of the rear upper motor screw's hole, not in a corner.** The calculation holds the metal rigidly there, so it reads too high, but it can't say by how much. Crack checks on the first robot: `../../BENCH.md`, section 8.
 - **How it was calculated:** a block model with 1.0 to 1.6 mm blocks. The motor is treated as rigid and held only at its screws. The most stressed 30 mm3 is left out, because sharp corners in a block model read too high. Highest stresses including those corners: bracket 274, arm 319 MPa. The arm's is above 6061's 276 MPa yield, in single blocks.

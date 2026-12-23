@@ -66,8 +66,8 @@ All prices are my own guesses for one robot from an online shop, possibly wrong 
 | Brake resistor, TE HCF80, 4.7 ohm, two side by side give 2.35 | 2 | $52 | search result only, for [another value](https://uk.rs-online.com/web/p/chassis-mount-resistors/2059516) (GBP 39.35) |
 | M5 rod end, male, DIN ISO 12240-4 series K | 8 | $27 | search result only, for a [similar one](https://www.motion.com/products/sku/00148497). Check ball 11.11, width 8, 33 mm to the ball |
 | Bushing [igus GFM-0810-10](https://uk.rs-online.com/web/p/plain-bearings/2692709) and [GFM-0810-08](https://uk.rs-online.com/web/p/plain-bearings/2692708) | 4 + 4 | $1 | search result only (GBP 0.60) |
-| Ankle pins 8 mm hardened, 4 mm and 3 mm pins, shims 5x10x0.5 | 1 lot | $20 | guess |
-| Screws for legs, pelvis and chest | 1 lot | $40 | guess |
+| Ankle pins 8 mm hardened, 4 mm and 3 mm pins (three of the 4 mm go into the waist motor's disc, **required**), shims 5x10x0.5 | 1 lot | $20 | guess |
+| Screws for legs, pelvis and chest. **Waist motor's disc: 6x M4x14 class 12.9, never 8.8,** bagged and labelled apart | 1 lot | $40 | guess |
 | **Neck plate screws, two sets, bagged and labelled apart:** **"WITH LUGS":** 4x M5x25 class 12.9, normal head, no washer, and 4x M5x25 with flat button head (ISO 7380, 10.9), each with a 1 mm washer. **"WITHOUT LUGS":** 8x M5x18. The long ones without a lug hit the bottom of their holes and leave the neck plate loose | 8 + 8 | in the line above | |
 | Stop switch that stays pressed, start button | 1 each | $30 together | guess, no models chosen |
 | Charging socket Weipu SP1312/S2, plug SP1310/P2 for the charger's cable, and a cap that closes flush with the cover | 1 + 1 + 1 | $10 | nerv: socket about $3.60 at DigiKey; the rest is a guess, no cap chosen |

@@ -111,7 +111,7 @@ Ratings come from search results, not read in the makers' tables. A single ball 
 - **Too little means dents, play and a rough waist, not that the chest comes off at once.** Breaking usually takes several times more. Not known for this motor.
 - **So: play measured when the motor is new** ([line 13](../../measure/RS02.md)) **and again after every fall with a raised arm.** More play than before: no more raised arms until it's settled.
 - **The way to stay under it is that two raised arms never fall freely at once.** **Decided (coordinator, 2026-12-23), until it's known what a real RS02 takes:**
-  - only one arm raised at a time, and only in the support
+  - only one arm raised at a time, and only in the support. **Right now that means no raised arm at all:** there's no valid support until the handle is calculated and tested
   - nothing in the hand of an arm raised above level
   - on every normal stop the program lowers the arms first and only then switches off, so only a sudden loss of power lets a raised arm fall
   - **not in force yet:** until the new chest and waist parts are built and measured, the first RS02 has passed its brake check and the coordinator has said yes in writing, raised arms are tied down or left off, and no arm goes more than 60 degrees outward (lymb)
@@ -120,7 +120,7 @@ Ratings come from search results, not read in the makers' tables. A single ball 
 ## Screws
 | Joint | Screws |
 |---|---|
-| Deck hub to the waist motor's output | 6x M4x14 in counterbores, not longer: 4.5 mm goes into the motor and 1.5 stays free. 3x 4 mm pins. By hand about 2.75 kN on the worst screw at 180 N.m |
+| Deck hub to the waist motor's output | 6x M4x14 **class 12.9** in counterbores, not longer: 4.5 mm goes into the motor and 1.5 stays free. **Tightened to 2 N.m, dry,** crosswise. **3x 4 mm pins, required.** Sums below |
 | Uprights to the deck, from below | 8x M5, 11.5 mm of thread, one 4 mm pin per side and plate |
 | Lugs of the support and neck plate to the uprights, from above | Per lug, outer pair: 2x M5x25 **class 12.9,** no washer, 7 N.m dry, 7.9 mm of thread. Inner pair: 2x M5x25 button head with a 1 mm washer, 4 N.m. Up to 4.7 kN on each outer one: screw 3.3, thread 4.4 ([`SUPPORT.md`](../../SUPPORT.md), "Bow and lugs"). Not longer: the thread is 9 deep. **Without the lugs M5x18, never the long ones:** they would hit the bottom and leave the plate loose |
 | lymb's plate to the uprights | 5x M4 per side, 14 mm deep |
@@ -128,8 +128,27 @@ Ratings come from search results, not read in the makers' tables. A single ball 
 | Socket bracket to the rear plate | 2x M3x16 with 6 mm spacers, the shield under them |
 | Fuse bracket to the back of the front plate | 2x M3x8. The holder's own nut: 1.2 N.m at most |
 
+### Deck hub on the waist motor
+Calculated on 23 December, not tested. **Goal 1.5, everything reaches it.** Hub, motor disc and screws are separate parts in this sum, and the hub may lift off.
+
+**Load: 147 N.m of tilt.** One raised arm falling limp from straight up with an empty hand, 97, plus a fall into the support, 50, simply added. **The 50 comes from the bow, which is dropped. It's a placeholder: redo the sum when the handle's loads exist.** The 97 is the simulated 88 scaled to lymb's newer 199 N.m at the shoulder.
+
+| | Margin |
+|---|---:|
+| Hub, 7075, no tightening counted | 2.7 |
+| Hub, 7075, low end of the tightening (about 1.2 kN per screw) | about 2.6 |
+| Worst screw, class 12.9: 2.8 kN and some bending, by hand | 2.3 |
+| The same in class 8.8: **not allowed** | 1.35 |
+| Thread in the motor's disc, if it's 6061-T6 and 4.5 mm carry, by hand | 2.4 |
+
+- **Why the pins are required:** friction alone holds about 14 N.m of twist, the motor makes 17. With no friction at all the pins hold it: about 1 kN each, with 1.5 kN sideways assumed on top.
+- **The 2 N.m** should give about 2.5 kN per screw, between 2.0 and 3.3 depending on friction. Low enough for the thread: with the load on top it keeps about 1.7. By hand.
+- **Nobody knows the thread yet.** Read its depth and material and the pin holes on the real motor first ([`RS02.md`](../../measure/RS02.md), lines 2, 4 and 14). Less than 4.5 mm of thread, or softer than 6061-T6: calculate this joint again.
+- Blocks of 0.75 and 0.625 mm agree within 6 % without tightening; with it only 0.75 was run. The most stressed 30 mm3 are left out. The fine runs cover one tilt direction, the worst of the coarse ones.
+- The motor's own bearing isn't covered by this, see the section above.
+
 ## Order of assembly
-1. Deck onto the waist motor, M4 from above.
+1. Deck onto the waist motor: three 4 mm pins, then six M4x14 class 12.9 from above, 2 N.m, dry, crosswise.
 2. Converter onto the back of the front plate, nerv and the USB clamp onto its front. Fuse bracket onto the back of the front plate. Resistors and the socket bracket onto the rear plate.
 3. Both uprights onto the deck, M5 from below, before the deck goes onto the waist motor if the bracket is in the way.
 4. Neck plate on top, with the two lugs of the support.
