@@ -27,17 +27,17 @@ rose's shoulder without the base (part 1).
 | **J1's plate in 5 mm 6061-T6: not accepted yet** | rose's full calculation holds with post load and spring hit together, and the frame behind it is checked for 12 kN |
 
 ## 1. Parts
-All are 5052-H32 sheet except the flange. Masses are from the model with holes cut (C).
+Parts 1, 2, 7 and 8 are 5052-H32 sheet, the others 6061-T6. Masses are from the model with holes cut (C).
 
-**The first arm is now planned with parts 3, 4 and 5 milled from 6061-T6** (Cam, 2026-12-22), about 70 g more per arm. [Thicknesses and strength](../study/mini-j1-stop/HIDDEN.md#what-a-stronger-arm-would-cost). Not drawn yet, so the table still shows the bent ones. **Cam also wants the full range of a Booster K1:** [what that takes](../study/arm-range/README.md). Until that is built and tested, the list above stays as it is.
+**Parts 3, 4 and 5 are drawn as milled 6061-T6** (Cam 2026-12-22, thicker version agreed with the coordinator 2026-12-23), in `lymb_mini_folded.loon`. By calculation (block model, ±20 %, guaranteed yield 240 MPa) they start to bend at 118 to 122 N·m at the shoulder. That's 1.5 times the 80 the arm may feel. About 230 g more per arm than the bent ones. **Not exported or measured yet, and the shells don't fit them yet:** they run into the upper shell by about 2 mm and the forearm shell by about 3 to 4. [Which falls that covers](../study/arm-range/README.md#bare-metal-stops-without-anything-soft-2026-12-23).
 
 | # | part | sheet | bends | qty | mass each (C) |
 |---|---|---|---:|---:|---:|
 | 1 | Base hat-channel (desk only). **No cut file yet, still drawn with the wrong motor holes** | 3.175 mm | 4 | 1 | 213 g |
 | 2 | Turret, J1 to J2. **No cut file yet, sketch only: waits for the end stop** | 3.175 mm | 1 | 2 | 69 g |
-| 3 | Upper proximal, J2 to J3: one flat blank, one bent each way | 3.175 mm | 1 | 2 | 81 g |
-| 4 | Upper distal, J3 to J4 | 6.35 mm (.250") | 1 | 1 | 107 g |
-| 5 | Forearm, J4 to J7 | 6.35 mm (.250") | 1 | 1 | 121 g |
+| 3 | Upper proximal, J2 to J3, milled: one right, one mirrored | 4.5 mm | 0 | 2 | 124 g |
+| 4 | Upper distal, J3 to J4, milled | 13 mm at J3, 12 at J4 | 0 | 1 | 202 g |
+| 5 | Forearm, J4 to J7, milled | 9 mm | 0 | 1 | 173 g |
 | 6 | Tool flange Ø48 × 7.2, 6061-T6, CNC | | 0 | 1 | 30 g |
 | 7 | Output spacer Ø29, for J2 (2) and J3 (1) | 1.6 mm (.063") | 0 | 3 | 2 g |
 | 8 | J4 output spacer Ø34 | 1.6 mm (.063") | 0 | 1 | 4 g |

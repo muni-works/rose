@@ -7,9 +7,10 @@
 ;          The RS02 only mounts by its front face, so parts 3 hold J2 and J3 by their fronts.
 ; PARTS    1 base hat-channel      3.175 mm 5052-H32, 4 bends. HOLD, still drawn with the wrong RS02 back mount
 ;          2 turret                3.175 mm 5052-H32, SKETCH: two L-brackets, the RS02's holes
-;          3 upper proximal        3.175 mm 5052-H32, 1 bend, qty 2: one flat blank, bent up for one and down for the other
-;          4 upper distal          6.35 mm (.250") 5052-H32, 1 bend
-;          5 forearm               6.35 mm (.250") 5052-H32, 1 bend
+;          3 upper proximal        6061-T6, milled, 4.5 mm, qty 2: one right, one mirrored
+;          4 upper distal          6061-T6, milled, 13 mm on J3 and 12 mm on J4
+;          5 forearm               6061-T6, milled, 9 mm on both ends
+;          Faces that touch a motor or spacer lie where they did on the bent parts; the thickness grew away from them.
 ;          6 tool flange           6061-T6, CNC, 7.2 mm
 ;          7 output spacers        1.6 mm (.063") 5052, OD 29, qty 3: keep the driven parts off the RS02's fixed ring
 ;          8 J4 output spacer      1.6 mm (.063") 5052, OD 34, qty 1
@@ -71,8 +72,14 @@
 [use shared.robstride [holes rs00-body rs02-body el05-body RS02_FRONT_PTS RS02_LOC_PTS RS02_OUT_PTS
                        RS00_BACK_PTS RS00_OUT_PTS EL05_BACK_PTS EL05_OUT_PTS EL05_PIN_PTS]]
 
-[let t6   6.350]                 ; .250 in sheet, parts 4 and 5
-[let ri6  6.350]                 ; its inside bend radius
+[let t3   4.500]                 ; part 3, milled
+[let t4a 13.000]                 ; part 4: plate on J3
+[let t4b 12.000]                 ;         plate on J4
+[let t5a  9.000]                 ; part 5: plate on J4
+[let t5b  9.000]                 ;         plate on J7
+[let r3   3.175]                 ; inner corner of part 3
+[let r45  6.000]                 ; inner corners of parts 4 and 5
+[let grip 6.350]                 ; metal left under the M3 heads that sit in a pocket
 [let y2   42.5]                  ; J2: front faces at +-y2. Backs are 2 mm apart, which leaves J3's can clear of part 3's bend
 [let x3f  102.1]                 ; J3: front face
 [let y4f  18.65]                 ; J4: front face (the can sits off centre so part 5 stays inside a slim forearm shell)
@@ -95,6 +102,14 @@
     [difference [cyl-z32 cx cy [- z0 1.0] ri [+ [- z1 z0] 2.0]] [cyl-z32 cx cy z0 ro [- z1 z0]]]
     [bx [if [< sx 0.0] [- cx ro] cx] [if [< sy 0.0] [- cy ro] cy] [- z0 1.0]
         [if [< sx 0.0] cx [+ cx ro]] [if [< sy 0.0] cy [+ cy ro]] [+ z1 1.0]]]]]
+
+; milled corner along z, for two plates that meet at a right angle. cx cy = centre of the round, sx sy = which way the corner lies
+[let cor-in  [fn [cx cy r z0 z1 sx sy]      ; metal in the inner corner
+  [difference [cyl-z32 cx cy [- z0 1.0] r [+ [- z1 z0] 2.0]]
+    [bx [if [< sx 0.0] [- cx r] cx] [if [< sy 0.0] [- cy r] cy] z0 [if [< sx 0.0] cx [+ cx r]] [if [< sy 0.0] cy [+ cy r]] z1]]]]
+[let cor-out [fn [cx cy r z0 z1 sx sy]      ; what comes off the outer corner
+  [difference [cyl-z32 cx cy [- z0 2.0] r [+ [- z1 z0] 4.0]]
+    [bx [if [< sx 0.0] [- [- cx r] 1.0] cx] [if [< sy 0.0] [- [- cy r] 1.0] cy] [- z0 1.0] [if [< sx 0.0] cx [+ [+ cx r] 1.0]] [if [< sy 0.0] cy [+ [+ cy r] 1.0]] [+ z1 1.0]]]]]
 
 ; ------------------------------------------------------------------ bolt-circle helpers ----
 [let fold-u [fn [lst]
@@ -152,11 +167,11 @@
 [let spacer [difference [holes RS02_OUT_PTS 4.5 3.0 4.0] [disc 14.5 4.0 [+ 4.0 sp]]]]    ; part 7, in the motor's frame
 
 ; ==================================================================
-; 3. PART 3: UPPER PROXIMAL, J2 -> J3. One bend. The -y one is the mirror image
+; 3. PART 3: UPPER PROXIMAL, J2 -> J3. Milled 6061-T6. The -y one is the mirror image
 ; ==================================================================
 ; The side plate sits on J2's front and centres on its 43 mm ring. The front plate is half of J3's mount and centres the same way.
 ; J3 holes used: 3 of the 9 per bracket. The others fall on the seam or too close to the bend.
-[let h3 28.0]                    ; half height of the strap and the bend: at 20, J2's torque bent the front plate beside the bend
+[let h3 31.0]                    ; half height of the strap and the front plate: at 28 the plate was weakest beside J3's outer screw
 [let j3-half-pts #[#[23.462 27.960] #[31.610 -18.250] #[12.484 -34.299]]]         ; y z: J3's holes at 50, -30, -70 deg
 [let j3-half-pin #[#[12.484 34.299] #[23.462 -27.960]]]                           ; pin holes at 70, -50 deg: only the -y bracket's meet J3's
 [let sbx [fn [s x0 ya z0 x1 yb z1] [if [> s 0.0] [bx x0 ya z0 x1 yb z1] [bx x0 [- 0.0 yb] z0 x1 [- 0.0 ya] z1]]]]   ; a block at y or -y
@@ -165,67 +180,73 @@
   [let side [difference
     [union [at-j2 [holes RS02_FRONT_PTS 3.2 -1.0 6.0]]                            ; 9x csk M3
     [union [at-j2 [holes RS02_LOC_PTS 3.1 -1.0 6.0]]                              ; 3x locating pin
-    [union [at-j2 [disc 21.6 -1.0 5.0]]
+    [union [at-j2 [disc 21.6 -1.0 8.0]]
            [at-j2 [holes #[#[50.0 -12.0] #[50.0 12.0]] 2.5 -1.0 6.0]]]]]          ; 2x tap M3, shell
-    [union [at-j2 [disc 41.0 0.0 t]] [sbx s 0.0 y2 [- z-sh h3] [- x3f r-in] [+ y2 t] [+ z-sh h3]]]]]
+    [union [at-j2 [disc 41.0 0.0 t3]] [sbx s 0.0 y2 [- z-sh h3] [- x3f r3] [+ y2 t3] [+ z-sh h3]]]]]
   [let front [difference
-    [union [yz-holes s j3-half-pts 3.2 [- x3f 1.0] 6.0] [union [yz-holes s j3-half-pin 3.1 [- x3f 1.0] 6.0] [at-j3 [disc 21.6 -1.0 5.0]]]]
-    [union [sbx s x3f 25.0 [- z-sh h3] [+ x3f t] [- y2 r-in] [+ z-sh h3]]
-           [intersection [sbx s x3f 0.25 [- z-sh 38.5] [+ x3f t] 36.0 [+ z-sh 38.5]] [at-j3 [disc 40.5 0.0 t]]]]]]
-  [union [union side front] [bend-z [- x3f r-in] [* s [- y2 r-in]] r-in r-out [- z-sh h3] [+ z-sh h3] 1.0 s]]]]
+    [union [yz-holes s j3-half-pts 3.2 [- x3f 1.0] 6.0] [union [yz-holes s j3-half-pin 3.1 [- x3f 1.0] 6.0] [at-j3 [disc 21.6 -1.0 8.0]]]]
+    [union [sbx s x3f 25.0 [- z-sh h3] [+ x3f t3] [- y2 r3] [+ z-sh h3]]
+           [intersection [sbx s x3f 0.25 [- z-sh 38.5] [+ x3f t3] 36.0 [+ z-sh 38.5]] [at-j3 [disc 40.5 0.0 t3]]]]]]
+  [union [union side front] [bend-z [- x3f r3] [* s [- y2 r3]] r3 [+ r3 t3] [- z-sh h3] [+ z-sh h3] 1.0 s]]]]
 [let p3-right [p3  1.0 at-j2p]]
 [let p3-left  [p3 -1.0 at-j2m]]
 
 ; heads are flush with the plate; the thin discs only mark them
 [let scr-upper-prox
-  [union [union [at-j2p [holes RS02_FRONT_PTS 6.0 1.825 1.35]] [at-j2m [holes RS02_FRONT_PTS 6.0 1.825 1.35]]]    ; C5: 2x 9x M3x10 flat head
-         [union [yz-holes 1.0 j3-half-pts 6.0 [+ x3f 1.825] 1.35] [yz-holes -1.0 j3-half-pts 6.0 [+ x3f 1.825] 1.35]]]]   ; C6: 6x M3x10 flat head
+  [union [union [at-j2p [holes RS02_FRONT_PTS 6.0 [- t3 1.35] 1.35]] [at-j2m [holes RS02_FRONT_PTS 6.0 [- t3 1.35] 1.35]]]    ; C5: 2x 9x M3x10 flat head
+         [union [yz-holes 1.0 j3-half-pts 6.0 [+ x3f [- t3 1.35]] 1.35] [yz-holes -1.0 j3-half-pts 6.0 [+ x3f [- t3 1.35]] 1.35]]]]   ; C6: 6x M3x10 flat head
 
 ; ==================================================================
-; 4. PART 4: UPPER DISTAL, J3 -> J4. One bend
+; 4. PART 4: UPPER DISTAL, J3 -> J4. Milled 6061-T6
 ; ==================================================================
 [let h4 24.0]                    ; half height: J3's torque twists the tab, so it wants to be tall
 [let x4t [+ [+ x3f 4.0] sp]]     ; tab's back face, 107.7
 [let y4b [- y4f 51.1]]           ; J4's back, -32.45
+[let x4f [+ x4t t4a]]            ; tab's front face
+[let y4o [- y4b t4b]]            ; cheek's outer face
+[let ro4 [+ t4b r45]]            ; outer corner
 [let p4-upper-dist [do
-  [let tab [difference [at-j3o [holes RS02_OUT_PTS 4.5 4.0 11.0]]
-             [union [cyl-x32 x4t 0.0 z-sh h4 t6] [bx x4t [+ y4b ri6] [- z-sh h4] [+ x4t t6] 0.0 [+ z-sh h4]]]]]
-  [let cheek [difference
-             [union [at-j4 [holes RS00_BACK_PTS 3.2 -59.0 9.0]]                                       ; 4x csk M3
-                    [union [cyl-y 135.0 [- y4b 8.0] [- z-sh 10.0] 1.25 10.0] [cyl-y 135.0 [- y4b 8.0] [+ z-sh 10.0] 1.25 10.0]]]   ; 2x tap M3, shell
-             [union [bx [+ [+ x4t t6] ri6] [- y4b t6] [- z-sh h4] x-el y4b [+ z-sh h4]] [cyl-y32 x-el [- y4b t6] z-sh 24.0 t6]]]]
-  [union [union tab cheek] [bend-z [+ [+ x4t t6] ri6] [+ y4b ri6] ri6 [+ ri6 t6] [- z-sh h4] [+ z-sh h4] -1.0 -1.0]]]]
+  [let body [union [union [cyl-x32 x4t 0.0 z-sh h4 t4a] [bx x4t y4o [- z-sh h4] x4f 0.0 [+ z-sh h4]]]
+            [union [union [bx x4t y4o [- z-sh h4] x-el y4b [+ z-sh h4]] [cyl-y32 x-el y4o z-sh h4 t4b]]
+                   [cor-in [+ x4f r45] [+ y4b r45] r45 [- z-sh h4] [+ z-sh h4] -1.0 -1.0]]]]
+  [let cuts [union
+    [union [at-j3o [holes RS02_OUT_PTS 4.5 4.0 20.0]] [at-j3o [holes RS02_OUT_PTS 7.5 [+ [+ 4.0 sp] [- t4a 2.0]] 10.0]]]            ; 6x M4, heads 2 mm sunk
+    [union [union [at-j4 [holes RS00_BACK_PTS 3.2 -66.0 20.0]] [at-j4 [holes RS00_BACK_PTS 6.6 -66.0 [- 14.9 grip]]]]              ; 4x csk M3 at the bottom of a pocket
+    [union [union [cyl-y 135.0 [- y4o 1.0] [- z-sh 10.0] 1.25 7.0] [cyl-y 135.0 [- y4o 1.0] [+ z-sh 10.0] 1.25 7.0]]                ; 2x tap M3, 6 deep, shell
+           [cor-out [+ x4t ro4] [+ y4o ro4] ro4 [- z-sh h4] [+ z-sh h4] -1.0 -1.0]]]]]
+  [difference cuts body]]]
 
 [let scr-upper-dist
-  [union [at-j3o [holes RS02_OUT_PTS 7.0 [+ [+ 4.0 sp] t6] 4.0]]                    ; C7: 6x M4x14 SHCS
-         [at-j4 [holes RS00_BACK_PTS 6.0 -57.45 1.35]]]]                           ; C8: 4x M3x10 flat head
+  [union [at-j3o [holes RS02_OUT_PTS 7.0 [+ [+ 4.0 sp] [- t4a 2.0]] 4.0]]           ; C7: 6x M4x18 SHCS, or M4x20 cut to 18
+         [at-j4 [holes RS00_BACK_PTS 6.0 [- [- 0.0 51.1] grip] 1.35]]]]             ; C8: 4x M3x10 flat head
 
 ; ==================================================================
-; 5. PART 5: FOREARM, J4 -> J7. One bend
+; 5. PART 5: FOREARM, J4 -> J7. Milled 6061-T6
 ; ==================================================================
-; The bend is only 18 mm wide so that J7's holes sit beside it, not in its way.
+; The corner is only 18 mm wide so that J7's holes sit beside it, not in its way.
 [let y5  [+ [+ y4f 1.0] sp]]     ; J4's output face plus its spacer, 21.25
 [let h5  20.0]
 [let hb5 9.0]                    ; half width of the bend at J7
 [let x7b [- x7f 44.0]]           ; J7's back, 309.8
-[let xb5 [- [- x7b t6] ri6]]     ; bend starts, 297.1
+[let x5i [- x7b t5b]]            ; end plate's inner face, 300.8
+[let y5o [+ y5 t5a]]             ; cheek's outer face
+[let ro5 [+ t5b r45]]            ; outer corner
 [let p5-forearm [do
-  [let cheek [difference
-     [union [at-j4 [holes RS00_OUT_PTS 3.4 0.0 11.0]]
-     [union [cyl-y 215.0 y4f z-sh 1.25 11.0] [cyl-y 280.0 y4f z-sh 1.25 11.0]]]                         ; 2x tap M3, shell
-     [union [cyl-y32 x-el y5 z-sh 23.0 t6]
-     [union [bx x-el y5 [- z-sh h5] 285.0 [+ y5 t6] [+ z-sh h5]] [bx 285.0 y5 [- z-sh hb5] xb5 [+ y5 t6] [+ z-sh hb5]]]]]]
-  [let back [difference
-     [union [at-j7 [holes EL05_BACK_PTS 3.4 -52.0 10.0]]
-            [bx [- [- x7b t6] 1.0] [- y5 ri6] [- z-sh hb5] [+ x7b 1.0] 30.0 [+ z-sh hb5]]]                       ; the disc stops where the bend starts
-     [union [bx [- x7b t6] 0.0 [- z-sh hb5] x7b [- y5 ri6] [+ z-sh hb5]]
-     [intersection [bx [- x7b t6] -23.0 100.0 x7b 18.0 170.0] [cyl-x32 [- x7b t6] 0.0 z-sh 23.0 t6]]]]]
-  [let notch [union [bx [- x7b 8.0] 8.7 [+ z-sh hb5] [+ x7b 1.0] 30.0 [+ z-sh 10.6]] [bx [- x7b 8.0] 8.7 [- z-sh 10.6] [+ x7b 1.0] 30.0 [- z-sh hb5]]]]
-  [union [union cheek [difference notch back]] [bend-z xb5 [- y5 ri6] ri6 [+ ri6 t6] [- z-sh hb5] [+ z-sh hb5] 1.0 1.0]]]]
+  [let cheek [union [cyl-y32 x-el y5 z-sh 23.0 t5a]
+             [union [bx x-el y5 [- z-sh h5] 285.0 y5o [+ z-sh h5]] [bx 285.0 y5 [- z-sh hb5] x7b y5o [+ z-sh hb5]]]]]
+  [let back [union [bx x5i 0.0 [- z-sh hb5] x7b y5o [+ z-sh hb5]]
+             [intersection [bx x5i -23.0 100.0 x7b 18.0 170.0] [cyl-x32 x5i 0.0 z-sh 23.0 t5b]]]]
+  [let cuts [union
+    [union [union [at-j4 [holes RS00_OUT_PTS 3.4 0.0 14.0]] [at-j4 [holes RS00_OUT_PTS 6.0 [+ [+ 1.0 sp] grip] 8.0]]]               ; 6x M3, heads sunk
+           [at-j7 [holes EL05_BACK_PTS 3.4 -54.0 12.0]]]
+    [union [union [cyl-y 215.0 [- y5o 6.0] z-sh 1.25 7.0] [cyl-y 280.0 [- y5o 6.0] z-sh 1.25 7.0]]                                  ; 2x tap M3, 6 deep, shell
+    [union [cor-out [- x7b ro5] [- y5o ro5] ro5 [- z-sh hb5] [+ z-sh hb5] 1.0 1.0]
+           [union [bx [- x5i 1.0] 8.7 [+ z-sh hb5] [+ x7b 1.0] [- y5 r45] [+ z-sh 10.6]] [bx [- x5i 1.0] 8.7 [- z-sh 10.6] [+ x7b 1.0] [- y5 r45] [- z-sh hb5]]]]]]]
+  [difference cuts [union [union cheek back] [cor-in [- x5i r45] [- y5 r45] r45 [- z-sh hb5] [+ z-sh hb5] 1.0 1.0]]]]]
 
 [let scr-forearm
-  [union [at-j4 [holes RS00_OUT_PTS 5.5 [+ [+ 1.0 sp] t6] 3.0]]                    ; C9:  6x M3x12 SHCS
-         [at-j7 [holes EL05_BACK_PTS 5.5 -53.35 3.0]]]]                            ; C10: 4x M3x12 SHCS
+  [union [at-j4 [holes RS00_OUT_PTS 5.5 [+ [+ 1.0 sp] grip] 3.0]]                   ; C9:  6x M3x12 SHCS
+         [at-j7 [holes EL05_BACK_PTS 5.5 [- [- 0.0 44.0] [+ t5b 3.0]] 3.0]]]]       ; C10: 4x M3x14 SHCS
 
 ; ==================================================================
 ; 6. PART 6: TOOL FLANGE (6061-T6)
@@ -274,7 +295,7 @@
 [let cab-up [union
   [cable #[#[50.0 0.0 38.0] #[50.0 0.0 0.0] #[53.0 0.0 0.0] #[53.0 0.0 -38.0] #[53.0 29.0 -38.0] #[108.0 29.0 -38.0]]]
   [union [union [at-j2p [plug-02 0.0]] [at-j2m [plug-02 0.0]]] [at-j3 [plug-02 0.0]]]]]
-[let cab-ud [union [cable #[#[121.0 29.0 -38.0] #[121.0 29.0 0.0] #[121.0 -26.0 0.0] #[130.0 -26.0 0.0]]]
+[let cab-ud [union [cable #[#[127.5 29.0 -38.0] #[127.5 29.0 0.0] #[127.5 -26.0 0.0] #[132.0 -26.0 0.0]]]
   [union [at-j4 [plug-00 180.0]] [at-j4 [plug-00 0.0]]]]]
 [let cab-fo [union [cable #[#[226.0 -24.0 -12.0] #[302.0 -24.0 -12.0]]] [at-j7 plug-05]]]
 
@@ -333,10 +354,10 @@
 [assembly
  #[[part "al-base" [xf-b p1-base] "al5052"]
    [part "al-turret" [xf-j1 p2-turret] "al5052"]
-   [part "al-p3r" [xf-j2 p3-right] "al5052"]
-   [part "al-p3l" [xf-j2 p3-left] "al5052"]
-   [part "al-udist" [xf-j3 p4-upper-dist] "al5052"]
-   [part "al-fore" [xf-j4 p5-forearm] "al5052"]
+   [part "al-p3r" [xf-j2 p3-right] "al6061"]
+   [part "al-p3l" [xf-j2 p3-left] "al6061"]
+   [part "al-udist" [xf-j3 p4-upper-dist] "al6061"]
+   [part "al-fore" [xf-j4 p5-forearm] "al6061"]
    [part "al-flange" [xf-j4 p6-flange] "al6061"]
    [part "al-sp2" [xf-j2 spacers-2] "al5052"]
    [part "al-sp3" [xf-j3 spacer-3] "al5052"]

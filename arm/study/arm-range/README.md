@@ -511,6 +511,21 @@ Nobody within 1.5 m stays the rule, because the padding doesn't protect a finger
 - **Not calculated:** part 2 and J1's plate. Both would be new parts anyway.
 - **With braking as calculated all of this shrinks to about 10 N·m at the stop.** But it only counts once the [RS06's own brake test](../../build/BRAKE-TEST.md#if-j2-gets-one-rs06-instead-of-two-rs02) has passed, and the stop has to hold without it.
 
+## Bare metal stops, without anything soft (2026-12-23)
+**Cam wants no rubber and no coil. By metal alone nothing found so far holds a limp fall from the full height.** Calculated only: arm as an elastic spring of 2,000 to 2,800 N·m/rad (part of that is a guess), motor friction low, about 40 random poses per run. The stops sit where they did, −80 / +185° at J1.
+
+| arm raised, bare metal, thicker milled parts | 0.35 kg in the hand | empty |
+|---|---:|---:|
+| sideways, arm feels at most 80 N·m (1.5 in hand) | about 40° | about 50° |
+| sideways, just before it bends (120) | about 60° | about 75° |
+| only to the front, 1.5 in hand | about 75° | about 80° |
+
+- **J2 sets the limit.** Straight out sideways it's 140 to 165 N·m with the load.
+- **Letting J1 swing past** (stops at −170 / +190°) works only for an arm that swings straight front to back. Out sideways it spins round J1's axis and hits with up to 176. With no stop at all it turns up to 610°.
+- **A thicker arm doesn't help much:** it's also stiffer, so the hit gets harder.
+- **What would hold from any height: the motors brake the fall with their input shorted.** J1 then gets up to 65 N·m and J2 36, with half the calculated braking 110 and 54. **Not measured,** and it needs a switch on nerv's arm ports. Not decided.
+- **The motors' bearings have no published limit** for any of these loads.
+
 ## Before the arm goes above the present limit
 1. The bench test above, passed.
 2. The milled part 4 has held 60 N·m three times.
