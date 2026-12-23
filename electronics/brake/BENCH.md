@@ -336,3 +336,16 @@ When: before the first run, after the first 10 hours with motors, then at every 
 7. Everything off, bus under 5 V, cells off.
 
 **Stop at once:** bus over 25 V, supply 1 at its limit after the first 2 s, loop at 2 V without 5 A flowing, anything smells or gets hot.
+
+## Brake board: how fast does the short-circuit comparator react?
+
+**Draft, not approved, not read by audit yet.** For U35 and U55. No real short, no motor, no resistors, bus only from a small supply with a current limit. Limits from audit (2026-12-23), the room temperature one is being asked again, see below.
+
+Pulse: generator through 1 kohm to the comparator's side of R320 (R520), minus at TP5. Step of 0.5 V (open), 10 us long, once. With R320 that makes 0.25 V behind the filter, and it climbs about as fast as in a hard short. Never above 1 V. **A sharper step would make the chip look faster than it is in a short.**
+
+Measured with two probes: from the moment the filter crosses the threshold (measured first, 79 to 86 mV) until the comparator's output passes 2 V. The board's supply goes off after each pulse, because the channel then stays off.
+
+| | When | At most |
+|---|---|---|
+| First board, both channels | -10 C, room temperature, 85 C at the chip | 0.6 us |
+| Every further board, both channels | room temperature, once | 0.45 us (audit). **About what TI's typical chip needs, so good boards could fail** |
