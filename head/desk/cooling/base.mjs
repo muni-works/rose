@@ -10,7 +10,7 @@ const box=(n,x0,x1,y0,y1,a,z0,z1,c)=>({n,z0,z1,c,b:[x0,x1,y0,y1,a],in:(x,y)=>{co
 const BA=+(process.env.BA||180),BY=+(process.env.BY||41) // board: turned to the left by 22, inner edge 41 from the middle
 const P=[
  disc('lock, upper',0,0,36.2,-11.5,0,'lock'),disc('lock, lower',0,0,30.7,-20,-11.5,'lock'),
- box('latch',-8,8,-43,-25,0,-20,0,'latch'),box('latch cap',-8,8,-45.5,-38,0,-5,0,'latch'),box('bolt and coil',1,24,-48,-38.5,0,-13,-4,'latch'), // gryp, flat_lock.loon
+ box('latch',-8,8,-43,-25,0,-20,0,'latch'),box('latch cap',-8,8,-45.5,-38,0,-5.5,0,'latch'),box('switches C1, C2',-12,-1,-55,-42,0,-12,-3.5,'latch'),box('bolt and coil',1,24,-48,-38.5,0,-13,-4,'latch'), // gryp, flat_lock.loon
  box('board 80 x 30 x 12',-42,42,-BY-32,-BY,BA,-20,-6,'board'),
  box('contact board tongue',-11,11,-BY-1,-28,BA,-20,-17,'board'),
  box('USB-C',-10,10,-R-1,-R+20,0,-16,-6,'usb'),box('wires to USB-C',-6,6,-R+21,-BY-20,0,-20,-10,'usb'),
@@ -24,7 +24,7 @@ let bad=0;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],
  let m=1e9;for(const p of cells[i])for(const q of cells[j]){const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<m)m=d}const ov=cells[i].some(([x,y])=>b.in(x,y))||cells[j].some(([x,y])=>a.in(x,y));const dz=Math.max(b.z0-a.z1,a.z0-b.z1)
  if(m<6||ov){console.log(`${a.n} / ${b.n}: ${ov?'over each other':m.toFixed(1)+' steel beside'}${dz>=0?', '+dz+' in height':''}`);if(ov&&dz<2||!ov&&m<2&&dz<2)bad++}}
 console.log(bad?bad+' TOO TIGHT':'no pocket closer than 2')
-let q=0;for(const[x,y]of cells[4])q=Math.max(q,Math.hypot(x,y));console.log('board pocket reaches out to',q.toFixed(1),'(standing ring starts at',RIN,')')
+let q=0;for(const[x,y]of cells[P.findIndex(p=>/^board/.test(p.n))])q=Math.max(q,Math.hypot(x,y));console.log('board pocket reaches out to',q.toFixed(1),'(standing ring starts at',RIN,')')
 // weight
 let V=0,cx=0,cy=0,cut={};for(let x=-R;x<=R;x+=1)for(let y=-R;y<=R;y+=1)for(let z=-H+.5;z<0;z+=1){if(!edge(x,y,z))continue;const p=P.find(p=>z>p.z0&&z<p.z1&&p.in(x,y));if(p){cut[p.c]=(cut[p.c]||0)+1;continue}V++;cx+=x;cy+=y}
 const mb=V*ro,bx=cx/V,by=cy/V;console.log('taken out, cm3:',Object.entries(cut).map(([k,v])=>k+' '+(v/1000).toFixed(0)).join(', '),'| steel',mb.toFixed(2),'kg, balance point',bx.toFixed(1),by.toFixed(1),'| parts inside not counted')
