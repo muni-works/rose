@@ -561,11 +561,38 @@ Nobody within 1.5 m stays the rule, because the padding doesn't protect a finger
 
   So it would have to start below about 3.5 rad/s, half a turn per second. Cam doesn't want bench tests for this (2026-12-23).
 
+### J2's stop under the front cap
+**For 411 mm wide shoulders, not used for now (2026-12-23).** The shoulders get narrower again; the idea stays, the numbers will change.
+
+2026-12-23, coordinator's yes. **Why:** the old stop, two shoulders on part 2, stood where the new arm skin swings past. The seam would have become a 6 mm groove.
+A pad milled on the front part 3 (23 to 33 mm from J2's axis, 7 and 5.6 mm high) lands on the edges of part 2's front cheek. One side only: J2's cable loop lies in the back cap.
+
+**Calculated, nothing measured.** Force where it lands, screws with preload, contact that can open, push of the falling arm at both ends. 2 mm blocks, part 3 1.5 mm.
+
+| | 128 N·m | 192 N·m (1.5 times) | limit |
+|---|---:|---:|---|
+| force on the pad | 6.4 kN | 9.6 kN | |
+| part 2, inner corner at the hub, 1.6 mm blocks | 291 MPa | 431 MPa | yields at 400, breaks at 490 (plate minimum, certificate) |
+| part 2, hub's rim, where it presses on the motor | 397 | 562 | pressure at a contact line |
+| part 3, beside the contact | 324 | 486 | yields at 435, only next to the contact |
+| pad, even contact / only 2 mm of the width carries | 84 / 222 | 127 / 333 | |
+| J1's screws, highest | 4.2 kN | 5.1 kN | 8.5 (12.9) |
+| J3's M3, highest | 2.3 kN | 2.9 kN | 4.2 (10.9) |
+| J2's front M4, preload and side load, if friction doesn't hold | 508 MPa | 619 | 970 (12.9). **8.8 is too weak** |
+| end angle gives way, at most | 1.9° | 2.6° | shells: 5.5° free inward. **Outward 0° so far, the sleeve needs 3.5°** |
+
+- **With the floor at its old 6.5 mm part 2 didn't make it:** about 500 at 192. Now it's 8.1 mm inside r 37.
+- **J2's front output tilts with about 40 N·m at 192** and opens at about 75, so it stays closed. **The motor's own bearing gets up to about 190 N·m of tilt at 192 (130 at 128)** if the back motor doesn't help. RobStride gives no limit, same as for J1.
+- **The inner corner at the hub needs a radius,** 1.5 mm or more, for the shop.
+- **To check on the first RS02:** preload of 3.5 kN per M4, threads as strong as 6061-T6, 6 mm deep, output disc as good as rigid.
+- **Crooked contact, part 3 redrawn for the smooth shell:** the pad's pointed outer corner yielded (about 45 mm³ over 435 MPa at 128 N·m). Set back 0.5 mm past r 30.6, nothing goes over 435 at 128 in the calculation, with the force of the old, longer contact. **Not finished:** the shorter contact raises the force by about 12 %, to 7.2 and 10.8 kN, and that wasn't calculated, neither for part 3 nor for part 2.
+- J1's cable cuts aren't in part 2 yet and weren't calculated in this shape.
+
 ### Plain stop and part 2, drawn
 [`lymb_mini_shoulder.loon`](../../lymb_mini_shoulder.loon), **do not make**. Files and what was checked: [MINI-PARTS.md](../../build/MINI-PARTS.md).
 - **J1:** one lug under part 2's floor, one curved steel block (65 g) on the chest in front, held by the front post's three screws and two pins, one by each end. At 4.3 kN sideways a pin gets 2.8 kN at most if the pins carry it alone, and the block about 450 MPa apart from the sharpest corners. So it has to be 42CrMo4, hardened and tempered to at least 700 MPa yield. Metal meets at −80 and +185°. No rings, no cage.
-- **J2: no extra part.** Part 3's straps land on two shoulders beside part 2's cheeks. Metal meets at 2.5 and 189° outward, counted from J1's own plane.
-- **Part 2 is one milled piece of 6061-T6,** about 315 g, and replaces the two bent brackets. J2's axis lies 62 mm in front of J1's face. By calculation it bends at 151 to 165 N·m, after the arm (about 120).
+- **J2: no extra part.** Metal meets at 2.5 and 189° outward, counted from J1's own plane. [New place for the stop](#j2s-stop-under-the-front-cap): under the front cap.
+- **Part 2 is one milled piece of 7075-T651,** 344 g, and replaces the two bent brackets. J2's axis lies 76 mm in front of J1's face (62 before Cam chose the covered look).
 - **Part 1, the chest plate,** 4 mm 6061-T6, about 90 g, in the same file. Nine countersunk M3 into the RS02. The outline follows rose's posts and isn't final.
 - **J1's and J2's cable:** [below](#cables-through-the-shoulder).
 - **Part 2 stays within 53.5 mm of J1's axis from 13.5 to 22 mm in front of its face,** for the chest's skin (rose), and within 60 mm further out. J2's screw heads reach about 62. Its shoulders have feet on the inside to make up for that. J1's plug points 30° off straight down, to the front.
