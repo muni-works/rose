@@ -1,0 +1,78 @@
+two PNPs, one of Q2/Q3 missing, high threshold | short | 8/8 | SRC -27.1 | VDS 87.3 | share 0.59 rise 4 C | carries 0.30 us | emitter 0.54 A base 0.03 A
+two PNPs, one of Q2/Q3 missing, high threshold | stop | 8/8 | SRC -27.3 | VDS 83.4 | share 0.16 rise 0 C | carries 0.00 us | emitter 0.94 A base 0.06 A
+same, 20 ohm collectors | short | 4/4 | SRC -26.1 | VDS 87.3 | share 0.59 rise 4 C | carries 0.31 us | emitter 0.28 A base 0.03 A
+same, 20 ohm collectors | stop | 4/4 | SRC -25.9 | VDS 82.1 | share 0.15 rise 0 C | carries 0.00 us | emitter 0.56 A base 0.06 A
+one PNP, one of Q2/Q3 missing, high threshold | short | 4/4 | SRC -26.1 | VDS 87.2 | share 0.59 rise 4 C | carries 0.31 us | emitter 0.53 A base 0.04 A
+one PNP, one of Q2/Q3 missing, high threshold | stop | 4/4 | SRC -25.9 | VDS 82.1 | share 0.15 rise 0 C | carries 0.00 us | emitter 1.08 A base 0.08 A
+two PNPs, one base open | short | 8/8 | SRC -24.8 | VDS 87.4 | share 0.58 rise 4 C | carries 0.34 us | emitter 0.39 A base 0.02 A
+two PNPs, one base open | stop | 8/8 | SRC -25.8 | VDS 82.0 | share 0.15 rise 1 C | carries 0.00 us | emitter 1.08 A base 0.07 A
+two PNPs, C1 4 uF | short | 4/4 | SRC -24.5 | VDS 84.7 | share 0.50 rise 2 C | carries 0.36 us | emitter 0.34 A base 0.02 A
+two PNPs, C1 4 uF | stop | 4/4 | SRC -24.6 | VDS 80.8 | share 0.15 rise 0 C | carries 0.00 us | emitter 0.94 A base 0.06 A
+two PNPs, C1 4 uF, one of Q2/Q3 missing | short | 4/4 | SRC -26.7 | VDS 84.6 | share 0.50 rise 2 C | carries 0.32 us | emitter 0.51 A base 0.03 A
+two PNPs, C1 4 uF, one of Q2/Q3 missing | stop | 4/4 | SRC -27.3 | VDS 83.4 | share 0.16 rise 0 C | carries 0.00 us | emitter 0.94 A base 0.06 A
+
+fixed: vz=1000 rs=.5 rh=5 h=.5 r6=100 rdn=11 zf=1 dz=0 zp=1 sg=1 strike=2.5 rsh=2 vt1=2.2 vt2=3.8 td=0.35 td2=0.35 u2=1000000 vh=9.5 vh2=9.5 fwv=3.6 rsg=20 trip=162 trip2=162 vin=58.1 lp=.3 rp=30 gckr=0.5 c1=2 tvs=14 pnp=1 gl=1 rbb=100 rpc=10 gck=19.5 span=60 
+run=short load=0 bf=100 one=1 vt1=3.8 pn2=1 tj=-10 tz=-10 lfw=10  | SRC -26.9 VDS 78.3 share 0.14 rise 3 carries 0.21/0.00 us off 3.90 emitter 0.53 base 0.03 
+run=short load=0 bf=100 one=1 vt1=3.8 pn2=1 tj=125 tz=125 lfw=10  | SRC -26.4 VDS 86.6 share 0.58 rise 3 carries 0.22/0.00 us off 3.92 emitter 0.49 base 0.03 
+run=short load=0 bf=100 one=1 vt1=3.8 pn2=1 tj=125 tz=125 lfw=20  | SRC -26.7 VDS 87.3 share 0.59 rise 4 carries 0.30/0.00 us off 4.00 emitter 0.50 base 0.03 
+run=short load=0 bf=100 one=1 vt1=3.8 pn2=1 tj=-10 tz=-10 lfw=20  | SRC -27.1 VDS 79.2 share 0.14 rise 4 carries 0.29/0.00 us off 3.98 emitter 0.54 base 0.03 
+run=short load=0 bf=100 one=1 vt1=3.8 pn2=1 ts=1 tj=125 tz=125 lfw=10  | SRC -26.4 VDS 86.6 share 0.58 rise 3 carries 0.22/0.00 us off 3.92 emitter 0.49 base 0.03 
+run=short load=0 bf=100 one=1 vt1=3.8 pn2=1 ts=1 tj=125 tz=125 lfw=20  | SRC -26.7 VDS 87.3 share 0.59 rise 4 carries 0.30/0.00 us off 4.00 emitter 0.50 base 0.03 
+run=short load=0 bf=100 one=1 vt1=3.8 pn2=1 ts=1 tj=-10 tz=-10 lfw=10  | SRC -26.9 VDS 78.3 share 0.14 rise 3 carries 0.21/0.00 us off 3.90 emitter 0.53 base 0.03 
+run=short load=0 bf=100 one=1 vt1=3.8 pn2=1 ts=1 tj=-10 tz=-10 lfw=20  | SRC -27.1 VDS 79.3 share 0.14 rise 4 carries 0.29/0.00 us off 3.98 emitter 0.54 base 0.03 
+run=stop load=64 bf=100 one=1 vt1=3.8 pn2=1 tj=125 tz=125 lfw=10  | SRC -26.0 VDS 82.2 share 0.16 rise 0 carries 0.00/0.00 us off nan emitter 0.94 base 0.06 
+run=stop load=64 bf=100 one=1 vt1=3.8 pn2=1 tj=-10 tz=-10 lfw=10  | SRC -27.0 VDS 83.1 share 0.04 rise 0 carries 0.00/0.00 us off nan emitter 0.92 base 0.05 
+run=stop load=64 bf=100 one=1 vt1=3.8 pn2=1 tj=125 tz=125 lfw=20  | SRC -26.5 VDS 82.7 share 0.16 rise 0 carries 0.00/0.00 us off nan emitter 0.94 base 0.06 
+run=stop load=64 bf=100 one=1 vt1=3.8 pn2=1 tj=-10 tz=-10 lfw=20  | SRC -27.3 VDS 83.4 share 0.04 rise 0 carries 0.00/0.00 us off nan emitter 0.92 base 0.05 
+run=stop load=64 bf=100 one=1 vt1=3.8 pn2=1 ts=1 tj=125 tz=125 lfw=10  | SRC -26.0 VDS 82.2 share 0.16 rise 0 carries 0.00/0.00 us off nan emitter 0.94 base 0.06 
+run=stop load=64 bf=100 one=1 vt1=3.8 pn2=1 ts=1 tj=125 tz=125 lfw=20  | SRC -26.5 VDS 82.7 share 0.16 rise 0 carries 0.00/0.00 us off nan emitter 0.94 base 0.06 
+run=short load=0 bf=100 one=1 vt1=3.8 pn2=1 rpc=20 tj=125 tz=125 lfw=10  | SRC -25.5 VDS 86.6 share 0.58 rise 3 carries 0.22/0.00 us off 3.92 emitter 0.25 base 0.03 
+run=stop load=64 bf=100 one=1 vt1=3.8 pn2=1 ts=1 tj=-10 tz=-10 lfw=10  | SRC -27.0 VDS 83.1 share 0.04 rise 0 carries 0.00/0.00 us off nan emitter 0.92 base 0.05 
+run=short load=0 bf=100 one=1 vt1=3.8 pn2=1 rpc=20 tj=125 tz=125 lfw=20  | SRC -25.7 VDS 87.3 share 0.59 rise 4 carries 0.31/0.00 us off 4.00 emitter 0.26 base 0.03 
+run=stop load=64 bf=100 one=1 vt1=3.8 pn2=1 ts=1 tj=-10 tz=-10 lfw=20  | SRC -27.3 VDS 83.4 share 0.04 rise 0 carries 0.00/0.00 us off nan emitter 0.92 base 0.05 
+run=short load=0 bf=100 one=1 vt1=3.8 pn2=1 rpc=20 tj=-10 tz=-10 lfw=10  | SRC -26.0 VDS 78.3 share 0.14 rise 3 carries 0.22/0.00 us off 3.91 emitter 0.28 base 0.03 
+run=short load=0 bf=100 one=1 vt1=3.8 pn2=1 rpc=20 tj=-10 tz=-10 lfw=20  | SRC -26.1 VDS 79.2 share 0.14 rise 4 carries 0.30/0.00 us off 3.99 emitter 0.28 base 0.03 
+run=stop load=64 bf=100 one=1 vt1=3.8 pn2=1 rpc=20 tj=125 tz=125 lfw=10  | SRC -24.7 VDS 80.9 share 0.15 rise 0 carries 0.00/0.00 us off nan emitter 0.56 base 0.06 
+run=stop load=64 bf=100 one=1 vt1=3.8 pn2=1 rpc=20 tj=125 tz=125 lfw=20  | SRC -25.2 VDS 81.4 share 0.15 rise 0 carries 0.00/0.00 us off nan emitter 0.56 base 0.06 
+run=stop load=64 bf=100 one=1 vt1=3.8 pn2=1 rpc=20 tj=-10 tz=-10 lfw=10  | SRC -25.6 VDS 81.9 share 0.04 rise 0 carries 0.00/0.00 us off nan emitter 0.55 base 0.06 
+run=short load=0 bf=100 one=1 vt1=3.8 tj=125 tz=125 lfw=10  | SRC -25.4 VDS 86.6 share 0.58 rise 3 carries 0.22/0.00 us off 3.92 emitter 0.47 base 0.03 
+run=stop load=64 bf=100 one=1 vt1=3.8 pn2=1 rpc=20 tj=-10 tz=-10 lfw=20  | SRC -25.9 VDS 82.1 share 0.04 rise 0 carries 0.00/0.00 us off nan emitter 0.55 base 0.06 
+run=short load=0 bf=100 one=1 vt1=3.8 tj=125 tz=125 lfw=20  | SRC -25.6 VDS 87.2 share 0.59 rise 4 carries 0.31/0.00 us off 4.01 emitter 0.49 base 0.03 
+run=short load=0 bf=100 one=1 vt1=3.8 tj=-10 tz=-10 lfw=10  | SRC -25.9 VDS 78.3 share 0.14 rise 3 carries 0.22/0.00 us off 3.91 emitter 0.52 base 0.03 
+run=short load=0 bf=100 one=1 vt1=3.8 tj=-10 tz=-10 lfw=20  | SRC -26.1 VDS 79.2 share 0.14 rise 4 carries 0.30/0.00 us off 3.99 emitter 0.53 base 0.04 
+run=stop load=64 bf=100 one=1 vt1=3.8 tj=125 tz=125 lfw=10  | SRC -24.6 VDS 80.9 share 0.15 rise 0 carries 0.00/0.00 us off nan emitter 1.08 base 0.08 
+run=stop load=64 bf=100 one=1 vt1=3.8 tj=125 tz=125 lfw=20  | SRC -25.2 VDS 81.4 share 0.15 rise 0 carries 0.00/0.00 us off nan emitter 1.08 base 0.08 
+run=stop load=64 bf=100 one=1 vt1=3.8 tj=-10 tz=-10 lfw=10  | SRC -25.5 VDS 81.8 share 0.04 rise 0 carries 0.00/0.00 us off nan emitter 1.06 base 0.07 
+run=stop load=64 bf=100 one=1 vt1=3.8 tj=-10 tz=-10 lfw=20  | SRC -25.9 VDS 82.1 share 0.04 rise 0 carries 0.00/0.00 us off nan emitter 1.06 base 0.07 
+run=short load=0 bf=100 pn2=1 rbbx=1 tj=125 tz=125 lfw=10  | SRC -23.4 VDS 86.6 share 0.58 rise 3 carries 0.25/0.03 us off 3.95 emitter 0.29 base 0.02 
+run=short load=0 bf=100 pn2=1 rbbx=1 tj=125 tz=125 lfw=20  | SRC -23.6 VDS 87.3 share 0.58 rise 4 carries 0.34/0.03 us off 4.03 emitter 0.31 base 0.02 
+run=short load=0 bf=100 pn2=1 rbbx=1 tj=-10 tz=-10 lfw=10  | SRC -23.9 VDS 78.3 share 0.14 rise 3 carries 0.24/0.03 us off 3.93 emitter 0.34 base 0.02 
+run=short load=0 bf=100 pn2=1 rbbx=2 tj=125 tz=125 lfw=10  | SRC -24.1 VDS 86.7 share 0.58 rise 3 carries 0.25/0.03 us off 3.94 emitter 0.34 base 0.02 
+run=short load=0 bf=100 pn2=1 rbbx=1 tj=-10 tz=-10 lfw=20  | SRC -24.1 VDS 79.5 share 0.14 rise 4 carries 0.33/0.03 us off 4.02 emitter 0.35 base 0.02 
+run=short load=0 bf=100 pn2=1 rbbx=2 tj=125 tz=125 lfw=20  | SRC -24.3 VDS 87.4 share 0.58 rise 4 carries 0.33/0.03 us off 4.03 emitter 0.35 base 0.02 
+run=short load=0 bf=100 pn2=1 rbbx=2 tj=-10 tz=-10 lfw=10  | SRC -24.6 VDS 78.3 share 0.14 rise 3 carries 0.24/0.03 us off 3.92 emitter 0.38 base 0.02 
+run=short load=0 bf=100 pn2=1 rbbx=2 tj=-10 tz=-10 lfw=20  | SRC -24.8 VDS 79.4 share 0.14 rise 4 carries 0.32/0.03 us off 4.01 emitter 0.39 base 0.02 
+run=stop load=64 bf=100 pn2=1 rbbx=1 tj=125 tz=125 lfw=10  | SRC -19.7 VDS 76.3 share 0.14 rise 0 carries 0.00/0.00 us off nan emitter 1.08 base 0.07 
+run=stop load=64 bf=100 pn2=1 rbbx=1 tj=125 tz=125 lfw=20  | SRC -22.8 VDS 79.1 share 0.15 rise 1 carries 0.00/0.00 us off nan emitter 1.08 base 0.07 
+run=stop load=64 bf=100 pn2=1 rbbx=1 tj=-10 tz=-10 lfw=10  | SRC -23.3 VDS 79.7 share 0.04 rise 0 carries 0.00/0.00 us off nan emitter 1.05 base 0.07 
+run=stop load=64 bf=100 pn2=1 rbbx=1 tj=-10 tz=-10 lfw=20  | SRC -23.7 VDS 80.0 share 0.04 rise 1 carries 0.00/0.00 us off nan emitter 1.05 base 0.07 
+run=stop load=64 bf=100 pn2=1 rbbx=2 tj=125 tz=125 lfw=10  | SRC -23.8 VDS 80.0 share 0.13 rise 0 carries 0.00/0.00 us off nan emitter 1.08 base 0.07 
+run=stop load=64 bf=100 pn2=1 rbbx=2 tj=125 tz=125 lfw=20  | SRC -24.2 VDS 80.4 share 0.13 rise 0 carries 0.00/0.00 us off nan emitter 1.08 base 0.07 
+run=short load=0 bf=100 pn2=1 c1=4 tj=125 tz=125 lfw=10  | SRC -23.7 VDS 84.6 share 0.50 rise 1 carries 0.28/0.06 us off 3.44 emitter 0.28 base 0.02 
+run=stop load=64 bf=100 pn2=1 rbbx=2 tj=-10 tz=-10 lfw=10  | SRC -25.5 VDS 81.8 share 0.04 rise 0 carries 0.00/0.00 us off nan emitter 1.05 base 0.07 
+run=stop load=64 bf=100 pn2=1 rbbx=2 tj=-10 tz=-10 lfw=20  | SRC -25.8 VDS 82.0 share 0.04 rise 0 carries 0.00/0.00 us off nan emitter 1.05 base 0.07 
+run=short load=0 bf=100 pn2=1 c1=4 tj=125 tz=125 lfw=20  | SRC -23.9 VDS 84.7 share 0.50 rise 2 carries 0.36/0.06 us off 3.52 emitter 0.29 base 0.02 
+run=short load=0 bf=100 pn2=1 c1=4 tj=-10 tz=-10 lfw=10  | SRC -24.3 VDS 76.6 share 0.12 rise 1 carries 0.27/0.05 us off 3.42 emitter 0.33 base 0.02 
+run=short load=0 bf=100 pn2=1 c1=4 tj=-10 tz=-10 lfw=20  | SRC -24.5 VDS 76.7 share 0.12 rise 2 carries 0.35/0.05 us off 3.50 emitter 0.34 base 0.02 
+run=stop load=64 bf=100 pn2=1 c1=4 tj=125 tz=125 lfw=10  | SRC -23.1 VDS 79.4 share 0.15 rise 0 carries 0.00/0.00 us off nan emitter 0.94 base 0.06 
+run=stop load=64 bf=100 pn2=1 c1=4 tj=125 tz=125 lfw=20  | SRC -23.7 VDS 79.9 share 0.15 rise 0 carries 0.00/0.00 us off nan emitter 0.94 base 0.06 
+run=stop load=64 bf=100 pn2=1 c1=4 tj=-10 tz=-10 lfw=10  | SRC -24.3 VDS 80.5 share 0.04 rise 0 carries 0.00/0.00 us off nan emitter 0.92 base 0.05 
+run=short load=0 bf=100 one=1 vt1=3.8 pn2=1 c1=4 tj=125 tz=125 lfw=10  | SRC -25.9 VDS 84.5 share 0.50 rise 1 carries 0.25/0.00 us off 3.41 emitter 0.46 base 0.03 
+run=stop load=64 bf=100 pn2=1 c1=4 tj=-10 tz=-10 lfw=20  | SRC -24.6 VDS 80.8 share 0.04 rise 0 carries 0.00/0.00 us off nan emitter 0.92 base 0.05 
+run=short load=0 bf=100 one=1 vt1=3.8 pn2=1 c1=4 tj=125 tz=125 lfw=20  | SRC -26.2 VDS 84.6 share 0.50 rise 2 carries 0.32/0.00 us off 3.48 emitter 0.47 base 0.03 
+run=short load=0 bf=100 one=1 vt1=3.8 pn2=1 c1=4 tj=-10 tz=-10 lfw=10  | SRC -26.5 VDS 76.5 share 0.12 rise 1 carries 0.24/0.00 us off 3.39 emitter 0.50 base 0.03 
+run=short load=0 bf=100 one=1 vt1=3.8 pn2=1 c1=4 tj=-10 tz=-10 lfw=20  | SRC -26.7 VDS 76.5 share 0.12 rise 2 carries 0.31/0.00 us off 3.46 emitter 0.51 base 0.03 
+run=stop load=64 bf=100 one=1 vt1=3.8 pn2=1 c1=4 tj=125 tz=125 lfw=10  | SRC -26.0 VDS 82.2 share 0.16 rise 0 carries 0.00/0.00 us off nan emitter 0.94 base 0.06 
+run=stop load=64 bf=100 one=1 vt1=3.8 pn2=1 c1=4 tj=125 tz=125 lfw=20  | SRC -26.5 VDS 82.7 share 0.16 rise 0 carries 0.00/0.00 us off nan emitter 0.94 base 0.06 
+run=stop load=64 bf=100 one=1 vt1=3.8 pn2=1 c1=4 tj=-10 tz=-10 lfw=10  | SRC -27.0 VDS 83.1 share 0.04 rise 0 carries 0.00/0.00 us off nan emitter 0.92 base 0.05 
+run=stop load=64 bf=100 one=1 vt1=3.8 pn2=1 c1=4 tj=-10 tz=-10 lfw=20  | SRC -27.3 VDS 83.4 share 0.04 rise 0 carries 0.00/0.00 us off nan emitter 0.92 base 0.05 

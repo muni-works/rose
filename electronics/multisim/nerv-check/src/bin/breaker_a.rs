@@ -141,7 +141,7 @@ fn main() {
     if stuck == "hold" { held[0] = true; e.set_value(holds[0], 1.0); e.mark_discontinuity(); }
     let (mut pk, mut pi, mut psrc, mut pb, mut idz, mut ed, mut ef, mut pf, mut relit, mut wf, mut gmax) = (0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0, 0.0, 0.0f64, 0.0f64, 0.0f64, 0.0f64);
     let mut pe = vec![(0.0f64, 0.0f64); each.len()]; let mut ps = vec![(0.0f64, 0.0f64); strs.len()];
-    let mut q = [[0.0f64; 5]; 2]; let mut fo = [[0.0f64; 5]; 2]; let mut pi_ = [[(0.0f64, 0.0f64, 0.0f64); 2]; 4]; let mut last = vec![(None::<f64>, false); stores.len()]; let mut cleared = false; let (mut car, mut pre, mut vg0) = ([0.0f64; 2], [0.0f64; 2], [-99f64; 2]); let mut log: Vec<(f64, [(f64, f64); 2])> = vec![]; let every = n("trace", 0.0) * 1e-6; let mut nx = 0.0;
+    let mut q = [[0.0f64; 5]; 2]; let mut fo = [[0.0f64; 5]; 2]; let mut pi_ = [[(0.0f64, 0.0f64, 0.0f64); 2]; 4]; let mut last = vec![(None::<f64>, false); stores.len()]; let mut cleared = false; let mut kept = (0.0f64, 0.0f64); let (mut car, mut pre, mut vg0) = ([0.0f64; 2], [0.0f64; 2], [-99f64; 2]); let mut log: Vec<(f64, [(f64, f64); 2])> = vec![]; let every = n("trace", 0.0) * 1e-6; let mut nx = 0.0;
     // run=ripple: the load jumps between two values, amp= A apart, khz=, half the time each. mid=1: load= is the average, else the lower value.
     let (amp, half, lo) = (n("amp", 57.0), 0.5e-3 / n("khz", 20.0), load - if n("mid", 0.0) > 0.0 { n("amp", 57.0) / 2.0 } else { 0.0 }); let mut iold = load; let (mut high, mut fm, mut shorted) = (false, 0.0f64, !after);
     while t < n("span", if ripple { 600.0 } else { 80.0 }) * 1e-6 {
@@ -176,7 +176,7 @@ fn main() {
         let vds = v[vs] - v[src]; if struck.is_none() { vdm = vdm.max(vds); } vsl = vsl.min(v[vs]);
         for c in 0..2 { if n("holdoff", 0.0) != 0.0 || (stuck == "hold" && c == 0) { continue }
             if vds > vhs[c] { if t >= *big[c].get_or_insert(t) + th && !held[c] { held[c] = true; e.set_value(holds[c], 1.0); mark = true; } } else { big[c] = None; if held[c] && vds < vhs[c] - 1.0 { held[c] = false; e.set_value(holds[c], 0.0); mark = true; } } }
-        for (y, &(s, em, ba)) in last.iter_mut().zip(&stores) { let driven = v[em] - v[ba] > 0.5 - 2e-3 * (tj - 25.0); if driven { y.0 = Some(t); } let on = !driven && y.0.is_some_and(|x| t < x + n("ts", 0.0) * 1e-6); if on != y.1 { y.1 = on; e.set_value(s, on as u8 as f64); mark = true; } }
+        for (y, &(s, em, ba)) in last.iter_mut().zip(&stores) { let driven = v[em] - v[ba] > 0.5 - 2e-3 * (tj - 25.0); if driven { y.0 = Some(t); } let on = !driven && y.0.is_some_and(|x| t < x + n("ts", 0.0) * 1e-6); if y.1 { kept.0 += h; kept.1 = kept.1.max(c[s].abs()); } if on != y.1 { y.1 = on; e.set_value(s, on as u8 as f64); mark = true; } }
         if mark { e.mark_discontinuity(); }
         for &x in &gcks { gcki = gcki.max(-c[x]); }
         pk = pk.max(v[vin]); pi = pi.max(i); psrc = psrc.min(v[src]); pb = pb.max(v[bus]); idz = idz.max(-c[dz]); let wd = (-c[d1] * v[kd]).max(0.0); ed += wd * h; wf = wf.max(wd);
@@ -194,6 +194,7 @@ fn main() {
     }
     for (j, _) in pnps.iter().enumerate() { let (e, b) = (pi_[j][0], pi_[j][1]); println!("  PNP {}: emitter {:.2} A peak, {:.2} us over 0.2 A, {:.0} nC; base {:.2} A peak, {:.2} us over 0.2 A, {:.0} nC", j + 1, e.0, e.1 * 1e6, e.2 * 1e9, b.0, b.1 * 1e6, b.2 * 1e9); }
     println!("  Q2/Q3: carries over 5 A for {:.2}/{:.2} us after the strike; before it at most {:.0}/{:.0} A, gate-source at most {:.2}/{:.2} V", car[0] * 1e6, car[1] * 1e6, pre[0], pre[1], vg0[0], vg0[1]);
+    if !stores.is_empty() { println!("  storage: the {} PNPs stayed on after their drive for {:.2} us in all, at most {:.2} A", stores.len(), kept.0 * 1e6, kept.1); }
     if long { for j in 0..2 { println!("  Q{}: {:.3} J in all; 175 C {:?}, 300 C {:?} (s, J, A)", j + 2, en[j], dead[j][0], dead[j][1]); } }
     let m = log.len(); let stride = (m / 500).max(1); let mut out = String::new();
     for (j, y) in q.iter().enumerate() {
