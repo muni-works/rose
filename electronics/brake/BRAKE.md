@@ -1,5 +1,7 @@
 # Brake board (mini, 48 V side)
 
+> **RETIRED, not a plan any more. Cam, 2026-12-23: "Small brake on nerv. Retire brake board".** Nothing below gets built. What stays valid has moved to `electronics/brake/` in the pull request from `claude/brake-channel`: `CHANNEL.md`, `FIRST-ROBOT.md`, `BENCH.md`, `LOAD-BOX.md`.
+
 **Circuit on paper. DO NOT MAKE. No layout before nerv, audit and multisim have signed it.** Nothing is measured, and multisim hasn't run it yet. Numbers come from `calc.ts` and `chatter.ts`. Requirements: nerv, `electronics/nerv/VALUES.md` "Regen".
 
 **OPEN RISK, not covered by anything planned: the brake is gone and the robot falls.** Joints can reach about 13 rad/s then, up to about 1.5 kW come back (calculated), the bus goes above the motors' 60 V in under 1 ms. The motors' own damping only covers up to about 8.5 rad/s. It takes two faults once both plugs and the changes are in, with today's single plug one open contact. **So: no free walking, and no run outside the overhead support, before all of it is built and tested** (coordinator, 2026-12-22). See "Brake gone and a stumble".
