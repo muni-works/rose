@@ -1,0 +1,54 @@
+; support_mech.loon -- what the overhead support holds the mini by: two lugs on the neck plate and a stiff bow over the head. DO NOT MAKE, nothing measured.
+; Reasons, forces, strength, use: ../../SUPPORT.md, "Bow and lugs". Both lugs are the same part, the right one is turned round.
+; mm. x forward, y left, z up from the waist's zero, the same frame as chest_mech.loon. Run with VCAD_LOON_PATH=<repo root>:<repo root>/body/loon/mini
+[use mech_helpers [bx fold-u]]
+
+[let D2R 0.017453292519943295]
+[let neg [fn [v] [- 0.0 v]]]
+[let ext-x [fn [pts x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let ext-y [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let ext-z [fn [pts z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten pts]]]]]]]
+[let ngon [fn [u v r n] [map [fn [k] [let a [* D2R [/ [* 360.0 k] n]]] #[[+ u [* r [cos a]]] [+ v [* r [sin a]]]]] [range 0 n]]]]
+[let cut [fn [body tools] [fold body [fn [acc t] [difference t acc]] tools]]]
+[let both [fn [f] [union [f 1.0] [f -1.0]]]]
+
+[let PIN_Y 124.0] [let PIN_Z 363.5]       ; pin 12 mm, along y
+[let Z_NT 330.5]                          ; top of the neck plate
+
+; ---- 1. Lug, milled 7075-T6. Low under the head, 50 mm from it at every turn and nod; further out it rises over lymb's shoulder cap ----
+; the slot's floor falls 20 degrees to the middle, so the bow stops at 70 degrees to the front and back
+[let LUG_SEAT 337.6]
+; its top steps down towards the head: each cut takes the middle, |x| < its width, down to its own line
+[let cnc-support-lug [cut [ext-x #[#[22.0 330.5] #[58.0 330.5] #[58.6 330.8] #[98.0 330.8] #[124.0 344.7] #[142.0 344.7] #[142.0 375.5] #[112.4 375.5] #[88.4 350.5] #[61.0 350.5] #[56.0 348.0] #[48.0 344.9] #[44.0 343.7] #[36.0 341.7] #[28.0 340.3] #[22.0 339.4]] -68.0 68.0] #[
+  [ext-x #[#[20.0 338.167] #[28.0 339.1] #[36.0 340.3] #[44.0 342.1] #[48.0 343.2] #[56.0 346.0] #[62.0 348.8] #[70.0 352.5] #[70.0 379.0] #[20.0 379.0]] -63.0 63.0]
+  [ext-x #[#[20.0 337.233] #[28.0 337.9] #[36.0 338.9] #[44.0 340.5] #[48.0 341.5] #[56.0 344.0] #[62.0 346.6] #[66.0 348.5] #[69.5 350.6] #[70.0 353.0] #[70.0 379.0] #[20.0 379.0]] -58.0 58.0]
+  [ext-x #[#[20.0 336.7] #[30.0 336.7] #[36.0 337.0] #[44.0 337.8] #[48.0 338.4] #[56.0 340.4] #[62.0 342.4] #[66.0 344.0] #[72.0 347.1] #[78.0 350.65] #[78.6 353.0] #[78.6 379.0] #[20.0 379.0]] -53.0 53.0]
+  [ext-x #[#[20.0 336.7] #[46.0 336.7] #[52.0 337.5] #[56.0 338.1] #[62.0 339.6] #[66.0 340.9] #[72.0 343.3] #[78.0 346.5] #[84.0 350.2] #[85.0 353.0] #[85.0 379.0] #[20.0 379.0]] -40.0 40.0]
+  [ext-x #[#[20.0 336.6] #[50.0 336.6] #[56.0 337.1] #[62.0 338.3] #[66.0 339.3] #[72.0 341.6] #[78.0 344.5] #[84.0 348.0] #[87.4 350.7] #[88.0 354.0] #[88.0 379.0] #[20.0 379.0]] -23.4 23.4]
+  [ext-z #[#[-42.214 21.0] #[42.214 21.0] #[24.0 36.0] #[24.0 46.0] #[-24.0 46.0] #[-24.0 36.0]] 329.0 379.0]
+  [ext-z #[#[69.273 77.0] #[71.0 77.0] #[71.0 143.0] #[40.0 143.0] #[40.0 100.0]] 329.0 379.0]
+  [ext-z #[#[-69.273 77.0] #[-40.0 100.0] #[-40.0 143.0] #[-71.0 143.0] #[-71.0 77.0]] 329.0 379.0]
+  [both [fn [s] [fold-u #[[ext-z [ngon [* s 49.0] 30.0 2.75 48] 329.0 339.0] [ext-z [ngon [* s 49.0] 50.0 2.75 48] 329.0 339.0]]]]]
+  [both [fn [s] [fold-u #[[ext-z [ngon [* s 49.0] 30.0 5.0 48] 336.5 350.0] [ext-z [ngon [* s 49.0] 50.0 5.0 48] LUG_SEAT 350.0]]]]]
+  [both [fn [s] [fold-u #[[ext-z [ngon [* s 28.0] 83.4 6.5 48] 329.0 360.0] [ext-z #[#[[* s 19.0] 75.5] #[[* s 42.0] 75.5] #[[* s 42.0] 116.0] #[[* s 19.0] 116.0]] 328.0 337.0]]]]]
+  [ext-y #[#[17.0 376.1] #[41.0 361.7] #[41.0 377.0] #[17.0 377.0]] 88.0 143.0]
+  [ext-y #[#[-17.0 376.1] #[-17.0 377.0] #[-41.0 377.0] #[-41.0 361.7]] 88.0 143.0]
+  [ext-y [ngon 0.0 PIN_Z 6.05 48] 85.0 143.0]
+  [ext-y #[#[0.0 350.304] #[42.0 365.591] #[42.0 377.5] #[-42.0 377.5] #[-42.0 365.591]] 117.7 130.3]]]]
+
+; ---- 2. Bow, cut from 24 mm 7075-T651 plate. 236 mm free inside at the pins, 300 above, 276 from pin to its underside, 297 to the shackle's hole ----
+[let half-in #[#[118.0 351.5] #[118.0 380.0] #[150.0 438.0] #[150.0 560.0] #[96.0 640.0]]]
+[let half-out #[#[130.0 351.5] #[130.0 376.0] #[170.0 436.0] #[169.0 566.0] #[108.0 658.0] #[40.0 658.0] #[18.0 680.0]]]
+[let mir [fn [p] #[[neg [nth p 0]] [nth p 1]]]]
+[let rev [fn [pts n] [map [fn [k] [nth pts [- [- n 1] k]]] [range 0 n]]]]
+[let bow-pts [flatten #[half-out [rev [map mir half-out] 7] [map mir half-in] [rev half-in 5]]]]
+; each foot is rounded about the pin, 16-sided, so it can swing in the slot
+[let foot-cut [fn [s] #[#[[* s 12.0] 350.5] #[[* s 13.0] 350.5] #[[* s 13.0] 361.1] #[[* s 12.0] 361.1] #[[* s 10.17] 356.7] #[[* s 6.79] 353.33] #[[* s 2.386] 351.5] #[[* s 2.386] 350.5]]]]
+[let cnc-support-bow [cut [ext-x bow-pts -12.0 12.0] #[
+  [both [fn [s] [ext-y [ngon 0.0 PIN_Z 6.05 48] [- [* s PIN_Y] 8.0] [+ [* s PIN_Y] 8.0]]]]
+  [both [fn [s] [ext-y [foot-cut 1.0] [- [* s PIN_Y] 8.0] [+ [* s PIN_Y] 8.0]]]]
+  [both [fn [s] [ext-y [foot-cut -1.0] [- [* s PIN_Y] 8.0] [+ [* s PIN_Y] 8.0]]]]
+  [ext-x [ngon 0.0 661.0 6.5 48] -13.0 13.0]]]]
+
+[let pin [fn [s] [ext-y [ngon 0.0 PIN_Z 6.0 48] [if [> s 0.0] 102.0 -144.0] [if [> s 0.0] 144.0 -102.0]]]]
+[let support-parts [fold-u #[cnc-support-lug [rotate 0.0 0.0 180.0 cnc-support-lug] cnc-support-bow [pin 1.0] [pin -1.0]]]]

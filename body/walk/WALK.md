@@ -53,6 +53,19 @@ Run: `npm i`, then `node --experimental-strip-types cases.ts walk 5`. Groups: st
 - **8.5 N.m at the waist is enough** for walking, curves and shoves. Getting up from sitting gave the same with 17, 8.5 and 4.
 
 ## Battery current
+- **Until nerv's input transistor has been measured warm: at most 15 A on average over any 1 s for everything on the battery,** and never above 28 A in what the program commands (nerv and coordinator, 2026-12-23). With 1 A for the computer that leaves 14 A for all motors, arms included. Highest 1 s averages at 36 V, legs and waist only, 10 runs each that stayed up:
+
+| | 1 s average | 2 s average |
+|---|---:|---:|
+| Walking 0.3 m/s | 7.6 A | 7.3 A |
+| Walking 0.5 m/s | 9.4 | 8.3 |
+| Bumps up to 10 mm | 10.8 | 8.4 |
+| Backward 0.2 m/s | 13.3 | 11.4 |
+| Shove of 6 N.s from the side | 9.8 | 8.4 |
+| Shove of 8 N.s, worst: from the front | **14.2** | 10.8 |
+| Getting up from sitting in 3 s / 5 s (arms included, 12 runs) | 11.3 / 9.9 | 9.6 / 9.6 |
+
+  Runs that fell reached 17.9 A over 1 s. Then the limit cuts torque for a moment. In the support the strap catches that.
 - **Condition for walking on battery: the whole robot is held to 28 A, worked out again every 5 ms,** on top of the torque limits (coordinator, 2026-12-23). nerv works out the current from the last joint readings before each command goes out, and scales all commands down if it would be too much. **Not every 10 ms:** its 48 A is too close to the 50 A limit.
 - **That works at the real rate.** 90 runs each at 36 V, readings as old as the time between two commands, peaks of single milliseconds, falls included:
 

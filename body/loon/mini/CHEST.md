@@ -6,13 +6,13 @@ Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/
 
 | Part | Made from | Weight |
 |---|---|---:|
-| Front plate `cnc-chest-front` | 12 mm 6061-T6, pockets leave 4 mm | 522 g |
-| Rear plate `cnc-chest-rear` | 10 mm 6061-T6, pockets leave 4 mm | 537 g |
-| Deck with waist hub `cnc-chest-deck` | milled 6061-T6 | 366 g |
-| Neck plate `cnc-neck-plate` | 10 mm 6061-T6 | 339 g |
+| Front plate `cnc-chest-front` | 12 mm **7075-T6**, pockets leave 4 mm | 543 g |
+| Rear plate `cnc-chest-rear` | 10 mm **7075-T6**, pockets leave 4 mm | 558 g |
+| Deck with waist hub `cnc-chest-deck` | milled **7075-T6** | 381 g |
+| Neck plate `cnc-neck-plate` | 10 mm **7075-T6** | 353 g |
 | **Together** | | **about 1.8 kg** |
 
-**The exported STL files of all four parts match the drawing** (checked 23 December 2026). A STEP file for a shop needs its own check.
+**The exported STL files of all four parts, both brackets and the shield match the drawing** (checked 23 December 2026). A STEP file for a shop needs its own check.
 
 ## What carries what
 - **Both shoulder motors sit on lymb's own plate**, and that plate screws onto the slanted edges of the two uprights: three M4 in front, two behind, per side.
@@ -26,12 +26,13 @@ Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/
 | 48 to 12 V converter (XP Power DTE6048S12) | behind the front plate, below | 14 mm to the outside |
 | nerv, 90 wide x 75 high | in front, on 8 mm spacers, 5 mm free behind it | 5.3 mm to the outside |
 | Two brake resistors (TE HCF80, 80 x 76 x 15 mm) | flat on the back of the rear plate, upper half | 6 to 8 mm to the outside |
-| Charging socket | rear, low, behind a 92 x 42 mm window, 10 mm or more below the resistors | open: the socket isn't chosen, so its screw holes aren't drawn |
+| Charging socket (Weipu SP1312/S2) | rear, low, in a 92 x 42 mm window, on `cnc-socket-bracket` | its solder tabs end 9 mm from the battery. **Between them stands `cnc-socket-shield`,** 1 mm plastic sheet bent into a tray, 5.5 mm behind the tabs and 2.5 mm in front of the battery. The wires bend sideways behind the tabs (18 AWG, soft) and leave above the shield. Heat-shrink on both tabs as well. The room for the wires is to be tried with the real socket |
+| Charging fuse (holder Schurter 0031.1622) | above the battery, on `cnc-fuse-bracket` behind the front plate. The cap faces forward through the upper window | about 70 mm long with its wires, 20 mm to each shoulder motor |
 | A blower, if ever needed | room above the battery stays free | |
 
 - **Nothing sharp points at the battery.** The threads for lymb's plate, nerv and the converter end in the plates.
 - **Round the edges of the front plate's upper window (z 270 to 308) by hand, about 2 mm.** The shoulder motors' wires run past it. Not in the drawing, so it goes into the order as a note.
-- **Charging:** two wires go from the socket through a fuse near the pack straight to its XT30. The charging minus is never joined to the frame's or nerv's ground. nerv only reads a contact in the socket.
+- **Charging:** two wires go from the socket through a fuse near the pack straight to its charging plug, **never through its output plug (probably XT60).** The charging minus is never joined to the frame's or nerv's ground at the socket. **Charge only with the battery cut-off open** (coordinator, 2026-12-23): there's no switch, and nerv doesn't notice a charger. A cap closes the socket flush with the cover.
 - **Neck:** skul's part screws straight onto the neck plate: six M4 on a 24 mm circle, wires through a curved slot in front. A recess in the middle, 33.4 across and 0.9 deep, makes room for the pad on its back; around it the plate is flat and solid out to 31 mm.
 - **The cover around the neck:** straight at the back at least 5 mm of gap over 10 mm of width, down to z 333, and a rim that takes a light push. The head is released there with a thin tool.
 - **Brake heat:** the resistors warm the whole chest. From 45 C it takes 20 kJ before the battery's near side reaches about 50 C and the shell about 60 C, and about 35 minutes until half of that is gone. By hand, with a guessed resistor weight. nerv counts it.
@@ -56,13 +57,32 @@ Loads agreed with lymb, on both shoulders at once and always in the worst combin
 | twist about the motor's axis | 2.1 | 3.9 | 1.5 | 12.5 |
 | tilt and twist together (134 each) | 3.2 | 2.9 | 1.9 | 11 |
 
-- **So at 230 the deck and the front plate wouldn't bend by calculation, but they miss our goal of 1.5.** Not redrawn for it now.
-- **What it would take, by hand:** the deck in 7075 (about 2.1 at 230) or about 13 % thicker where it's stressed most. The front plate in 7075 (about 2.3) or about 10 % thicker. To be decided with the next change to these parts.
+- **These tables are for 6061.** At 230 the deck and the front plate miss our goal of 1.5, **so both are 7075 now** (coordinator, 2026-12-23), same shapes: deck about 2.1, front about 2.3. Rear and neck plate followed, see below.
+- **What it would take, by hand:** the deck in 7075 (about 2.1 at 230) or about 13 % thicker where it's stressed most. The front plate in 7075 (about 2.3) or about 10 % thicker.
 - The arm's own new parts bend at about 160 to 250 N.m (7075, lymb's calculation, not drawn yet).
 - **Calculated with** 2 mm blocks, the most stressed 30 mm3 left out. With those blocks the lowest margin is 1.4.
 - **The neck plate** was calculated with a 72 mm hole in the middle. It's solid there now, except for the wire slot.
 - **Not in it:** the threads at the screws, loads from the neck, a fall of the whole robot.
 - **The waist motor's own bearing takes all of it.** See the next section.
+
+### Together with the strap of the support
+The lugs for the bow stand on the neck plate ([`SUPPORT.md`](../../SUPPORT.md), "Bow and lugs"). Lowest margin of the four plates, all 7075, with 2,000 N on one lug. Lug and neck plate can lift off what they stand on; only their screws hold them:
+
+| | Neck plate | Front | Rear | Deck |
+|---|---:|---:|---:|---:|
+| Strap alone | 3.7 | 4.8 | 5.6 | 12 |
+| **Strap and one arm at its stop, 230 N.m, in the same moment** | 1.9 | 2.0 | 2.0 | 3.5 |
+| Strap and both arms at their stops, screws tightened to about 5 kN each | 1.8 | 1.9 | 2.0 | 2.9 |
+| The same without any tightening | **1.19** | 1.42 | 1.42 | 1.9 |
+
+- **One arm is what the rule below allows,** and it keeps more than our goal of 1.5 everywhere. That sum leaves out the tightening, which would help.
+- **Both arms, third row:** counts 5 kN per screw, not the 7 kN that 7 N.m should give, because tightening by hand scatters by 30 % and more. **Fourth row:** leaves the tightening out altogether, so it reads too low.
+- **The 1.19 is accepted because only one arm may be raised at a time** (rule below; coordinator, 2026-12-23). **If that rule is ever lifted, this has to be calculated again first.**
+- **An earlier version of this table had 2.0, 2.0, 2.0 and 1.9 for both arms, and 3.0, 3.0, 4.8 and 9.0 for the strap alone.** It treated all joints as glued. Both arms got worse without the glue. The strap alone got better for two other reasons: the first lug was narrow at its foot and pulled on one edge of the neck plate, and that sum left out lymb's shoulder plates, which tie front and rear plate together.
+- **Still treated as one piece:** uprights and deck, and the hub on the waist motor.
+- Calculated with 2 mm blocks, the most stressed 30 mm3 left out, in the directions and arm combinations I expected to be worst.
+- **The four small threads for the two brackets** kept 3 in the earlier sum: up to 50 MPa there, times 3 for the hole (by hand).
+- In the simulated falls the strap pulls hardest about 0.2 s after the motors go off.
 
 ## The waist motor's bearing: an estimate
 **It has room to spare for walking, just enough for a fall into the strap, and about 2.4 times too little for two raised arms falling at once.** RobStride gives no rating and doesn't say what bearing is inside.
@@ -81,8 +101,9 @@ Ratings come from search results, not read in the makers' tables. A single ball 
 |---|---:|---|
 | Walking at 0.3 m/s, also with a moderate shove | 26 typical, 35 highest | 1.8 times to spare |
 | Fall into the strap at 28 kg | 50 | 1.3 times to spare |
-| One raised arm falls | 81 | 1.3 times too little |
-| **Two raised arms fall at once** | **149** | **2.4 times too little** |
+| One raised arm falls, empty hand, sideways / forward | 70 / 88 | 1.1 to 1.4 times too little |
+| Same with 0.35 kg in the hand | 82 / 111 | 1.3 to 1.8 times too little |
+| **Two raised arms fall at once** | **up to 149** | **2.4 times too little** |
 | Fall on a hard floor, folding / motors off / stiff | 281 / 299 / 548 | 4 to 9 times too little |
 
 - **Too little means dents, play and a rough waist, not that the chest comes off at once.** Breaking usually takes several times more. Not known for this motor.
@@ -91,6 +112,7 @@ Ratings come from search results, not read in the makers' tables. A single ball 
   - only one arm raised at a time, and only in the support
   - nothing in the hand of an arm raised above level
   - on every normal stop the program lowers the arms first and only then switches off, so only a sudden loss of power lets a raised arm fall
+  - **not in force yet:** until the new chest and waist parts are built and measured, the first RS02 has passed its brake check and the coordinator has said yes in writing, raised arms are tied down or left off, and no arm goes more than 60 degrees outward (lymb)
 - Walking loads it at every step. How long it lasts isn't calculated.
 
 ## Screws
@@ -98,15 +120,17 @@ Ratings come from search results, not read in the makers' tables. A single ball 
 |---|---|
 | Deck hub to the waist motor's output | 6x M4x14 in counterbores, not longer: 4.5 mm goes into the motor and 1.5 stays free. 3x 4 mm pins. By hand about 2.75 kN on the worst screw at 180 N.m |
 | Uprights to the deck, from below | 8x M5, 11.5 mm of thread, one 4 mm pin per side and plate |
-| Neck plate to the uprights, from above | 8x M5, 9 mm of thread |
+| Lugs of the support and neck plate to the uprights, from above | Per lug, outer pair: 2x M5x25 **class 12.9,** no washer, 7 N.m dry, 7.9 mm of thread. Inner pair: 2x M5x25 button head with a 1 mm washer, 4 N.m. Up to 4.7 kN on each outer one: screw 3.3, thread 4.4 ([`SUPPORT.md`](../../SUPPORT.md), "Bow and lugs"). Not longer: the thread is 9 deep. **Without the lugs M5x18, never the long ones:** they would hit the bottom and leave the plate loose |
 | lymb's plate to the uprights | 5x M4 per side, 14 mm deep |
 | nerv, converter, resistors, USB clamp | M3 and M4, see the drawing |
+| Socket bracket to the rear plate | 2x M3x16 with 6 mm spacers, the shield under them |
+| Fuse bracket to the back of the front plate | 2x M3x8. The holder's own nut: 1.2 N.m at most |
 
 ## Order of assembly
 1. Deck onto the waist motor, M4 from above.
-2. Converter onto the back of the front plate, nerv and the USB clamp onto its front. Resistors and the charging socket onto the rear plate.
+2. Converter onto the back of the front plate, nerv and the USB clamp onto its front. Fuse bracket onto the back of the front plate. Resistors and the socket bracket onto the rear plate.
 3. Both uprights onto the deck, M5 from below, before the deck goes onto the waist motor if the bracket is in the way.
-4. Neck plate on top.
+4. Neck plate on top, with the two lugs of the support.
 5. lymb's shoulders onto both sides.
 6. Battery in from the side, straps closed.
 

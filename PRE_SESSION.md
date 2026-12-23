@@ -14,26 +14,31 @@ Once, not per session. Until all of it is ticked, there is no session at all.
 - [ ] **nerv's first power-up is done,** with every step in its status page passed (`electronics/nerv/STATUS.md`).
 - [ ] **All metal of the robot is joined,** measured as in [`BENCH.md`](body/BENCH.md), section 8.
 
-**Only for walking on the battery:** the program keeps all motors together under 28 A, worked out again every 5 ms. Written, read back and tested.
+**Only for walking on the battery:** the program keeps everything under 28 A, worked out again every 5 ms, and under 15 A on average over any 1 s. Written, read back and tested.
 
 ## Battery cut-off open, nothing has power
 - [ ] 1. **Cables:** none is bare, half-assembled, pinched or rubbing. Every new or repaired cable was checked for shorts, each pin against every other, before it was plugged in. All plugs sit tight.
-- [ ] 2. **`Q1` on nerv measured by hand,** needed until nerv tests it by itself at every start. Cut-off open for 10 minutes. First check that `VIN_F`, `VIN` and `VBUS48` are each below 5 V against ground. Then the meter on diode test:
-  - plus on `VIN_F`, minus on `VIN`: **0.3 to 0.7 V**
-  - the other way round, after up to 30 s: **"open" or above 1.5 V**
-  - **Anything else: no session.** Near 0 both ways means shorted, open both ways means broken.
+- [ ] 2. **`Q1` on nerv, two readings.** nerv's program can't test it. **Needed:** lab supply at 15 V with a 0.5 A limit, meter, test cable (XT60 to two banana plugs, polarity checked before its first use).
+  - Stop button pressed, battery unplugged from nerv for at least 10 minutes, front cover off. Test cable into `J1`, supply not connected yet.
+  - **Point A:** plus of the test cable. **Point B:** upper metal end of `F2`, the big fuse to the right of the battery plug. A and B to minus: both below 5 V, otherwise wait.
+  - **First reading,** supply not connected, meter on diode test. Plus on A, minus on B: **0.3 to 0.7 V.** The other way round, after up to 30 s: **open or above 1.5 V.**
+  - **Second reading,** supply connected and on, meter on DC volts. B to minus: about 15 V. Then plus on A, minus on B, for 5 s: **below 0.05 V is good.** 0.05 to 0.3 V: clean the contacts, repeat once. Still there, or above 0.3 V: bad.
+  - Write down all readings. **Anything else: no session, board out.** Afterwards supply off, test cable out, and only then the battery.
+  - The limits come from data sheets (nerv). They get checked on a board known to be good at the first power-up.
 - [ ] 3. **Hip arms checked for cracks,** if due: after 10 minutes of walking, after 1 hour, then every 5 hours, and after every fall or drop. Magnifier and dye, at the inside corner between leg and foot.
 - [ ] 4. **After a fall or a repair:** screws tight, nothing bent, all metal still joined. **After a fall with a raised arm also the play at the waist:** no more than when it was new ([line 13](body/measure/RS02.md)). More play: no more raised arms.
-- [ ] 5. **Support:** wheels locked, 0.8 m clear all round, main strap and second strap on, no strap touches the head.
+- [ ] 5. **Support:** wheels locked, 0.8 m clear all round, main strap and second strap on, no strap touches the head. Both pins of the bow are in, with their split pins. **Don't lift the robot by the head.**
+  - **All eight lug screws are tight:** the paint mark across each head and lug is in one line. If not: no session until it's tightened again (outer pair 7 N.m, inner pair with the flat heads 4) and marked anew. Both straps hang on them.
   - **Slack, measured in the pose the robot is held in:** at most 50 mm for standing and walking.
   - **Held squat:** none, the load cell shows a pull. Knees bent at most 80°.
   - The second strap is 0.3 m longer and doesn't count as slack. Squat tests with their own written procedure and a dummy head may differ while the robot moves.
 - [ ] 6. **Floor flat and level** over the whole area where the robot stands or can fall. Lay a 1 m straightedge everywhere: **no edge, rug or cable over 2 mm,** the stop cable neither. Slope at most 1°. In simulation the robot tipped over with 5 mm under one heel on a 3° slope.
 - [ ] 7. **Hands and arms:** for tests in the support the hands are empty and the upper arms at most 20° forward, or the elbows straight, so that the bow can't hit them. **For a test with a raised arm:**
   - **one arm only,** the other hangs
-  - only in the support, with its own written procedure: the bow over the head can hit a raised arm
+  - not before the new chest and waist parts are built and measured, the first RS02 has passed its brake check, and the coordinator has said yes in writing. Until then raised arms are tied down or left off, and no arm goes more than 60° outward
+  - only in the support, or seated without it as in [`MINI-TO-WALKING.md`](body/MINI-TO-WALKING.md), "Testing a raised arm". With its own written procedure: bow and lugs of the support are in the way of a raised arm, some poses touch from 75° on ([`SUPPORT.md`](body/SUPPORT.md))
   - **nothing in the hand of an arm raised above level**
-- [ ] 8. **Stop cable plugged in,** hanging free from the frame with a loop of slack.
+- [ ] 8. **Charger out. Charge only with the battery cut-off open:** nothing on the robot notices a charger. **Stop cable plugged in,** hanging free from the frame with a loop of slack.
 
 ## Cut-off closed
 **The motors switch on for the first time in box 12, so box 11 comes before it and stays ticked until the end.** After every start nerv only arms once the stop button was pressed and turned back.
@@ -41,11 +46,10 @@ Once, not per session. Until all of it is ticked, there is no session at all.
 - [ ] 9. **Battery** charged for the session. The robot sits down and switches its motors off at 42 V at the latest.
 - [ ] 10. **Limits read back:** the program shows the torque and joint limits of every motor, and they are the ones above.
 - [ ] 11. **Nobody within 1.5 m of the feet,** in any direction, as long as the motors can switch on, the person with the stop button included. **2.5 m from the shoulder** if anything is in a hand. **Nobody within reach of the head,** also with the motors off: without power it can drop to its stop and squeeze a finger.
-- [ ] 12. **Charger check, once a day:** stop button pressed, plug the charger in at the robot's back, step out of the circle. Turn the button back and try to arm. **It must refuse.** If it arms: press stop, no session, the switch at the socket is stuck. Afterwards press stop again and unplug the charger.
-- [ ] 13. **Battery cut-off** pulled once with the motors holding a small load, the strap tight: they lose power. Close it again. One person stays at it and does nothing else.
-- [ ] 14. **Stop button,** pressed once with the motors unloaded and the strap tight: they lose power and stay off until somebody turns the button and starts again. Pull its plug once: the same. Again after every plugging in and after 4 hours.
+- [ ] 12. **Battery cut-off** pulled once with the motors holding a small load, the strap tight: they lose power. Close it again. One person stays at it and does nothing else.
+- [ ] 13. **Stop button,** pressed once with the motors unloaded and the strap tight: they lose power and stay off until somebody turns the button and starts again. Pull its plug once: the same. Again after every plugging in and after 4 hours.
 
-| Date | Robot | `Q1`, both readings | Minutes walked since the last crack check | At the cut-off | At the stop button and winch |
+| Date | Robot | `Q1`, all readings | Minutes walked since the last crack check | At the cut-off | At the stop button and winch |
 |---|---|---|---|---|---|
 | | | | | | |
 
