@@ -88,6 +88,7 @@
 [let shunt [fn [ref val sp sn] [part ref "Device:R_Shunt" val "hart_bms_hv:R_2512_Kelvin" #["1" "B_NEG" "2" sp "3" sn "4" "PACK_NEG"]]]]
 [shunt "R2" "1mOhm 1% WSLF25121L000FEA (FIT pro+max)" "SH2_P" "SH2_N"]
 ;; Vishay WSLF2512, under 2 nH by its sheet: more inductance reads as current, and the short trip would fire on a live plug-in.
+;; WSK2512 is not a substitute: its sheet allows 1 % plus 0.5 mOhm of ageing per test, and the trip could move to about 129 or 410 A.
 [shunt "R3" "1mOhm 1% WSLF25121L000FEA (FIT pro+max)" "SH3_P" "SH3_N"]
 [r "R4" "100" "SH2_P" "AFE_SRP"]
 [r "R5" "100" "SH2_N" "AFE_SRN"]

@@ -28,6 +28,10 @@
 - Voltage of every cell.
 - Film from two sides, one of them fast (1,000 pictures a second), and a heat camera.
 - Weight before and after. The gas from the single cells: amount, CO, H2, HF.
+- **Chest pack, what stands around it (audit, 2026-12-23):** the real distances, metal and mineral sheets, blowers, battery cables and the capacitors' wires with their sleeves, the skin's fields and the part that turns the gas down. Temperature of the back right tab and the front right post too.
+- **How far the pack swells,** outside, on every side: new, warm and full, at the test pressure, and after the run. Planned: 1 mm per side at most, an allowance by hart, not a known figure.
+- **Does the skin's field come off in time,** seen on the fast film together with the pressure. Planned: at 0.01 bar, at the latest at 0.02 (1.3 to 2.6 N on 13 cm²).
+- **Afterwards, at 100 V: no contact** between the capacitors' wires, or from any of them to the shield.
 - **Head pack, if a head with cells is ever to be near people (2026-12-22, `HEAD_LFP.md` 6b in #221): HF, CO and the other poisonous gases at a face 0.5 m away,** in front, beside, behind and above, sitting and standing height. Closed room of a stated size, no ventilation, fan on and off, with and without the spark. A method made for HF, gas-washing bottles as a second one.
 - **Inside the chest too, for a head with a cell (Coordinator, 2026-12-22).** The chest sucks in air right under the head, and a slow, cold leak sinks without any flame or alarm. First with the harmless test gas: motor, brake board, body pack and blowers, blowers at full speed and off, **under 1.1 % everywhere.** Then with a real cell in the whole head on a chest with working blowers.
 
@@ -56,6 +60,7 @@ By hand, 2026-12-22. Nothing chosen, nothing ordered, no price looked up. **It s
 | **Next cell** | none goes off, watched for 1 hour. Stays under 85 °C | any second cell goes off |
 | **Pressure** | at most half of what rose or skul calculated the case to hold | above that |
 | **Case** | stays closed except at its openings | a crack, a lost part, a hole burnt through |
+| **Around the chest pack** | air still left at every sheet, wires without contact at 100 V, swelling at most 1 mm per side | a sheet or wire touching the case, a contact, more swelling |
 | **Openings** | open by themselves and stay open | stuck or blocked by pieces |
 | **Flame and gas** | only out of the planned opening and in the planned direction | towards face, hands, the other pack or a blower |
 | **Outside** | under 60 °C where a person touches the robot, for the first minute | above that |

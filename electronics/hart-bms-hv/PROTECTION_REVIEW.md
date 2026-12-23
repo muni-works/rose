@@ -1241,6 +1241,8 @@ multisim's run of 76422723, 60 mΩ in total: 217 to 234 A through `Q2`, rated 13
   - **With `R117` at 5.1 kΩ, live into 10 µF:** 122 / 134 / 164 A at 0 / 1 / 2 nH. Extrapolated, about 3 nH would trip.
 
   **So the shunt's inductance counts, and `R2`/`R3` are now a fixed part: Vishay WSLF25121L000FEA,** 1 mΩ ±1 %, 6 W at 70 °C, under 2 nH by its sheet ([30193](https://www.vishay.com/doc?30193)). Its drift of up to 170 ppm/°C is about 1 % over 60 K, so the lowest trip is about 193 A, not 195.
+  - **Ageing (same sheet, test limits in percent only):** 1.0 % each for load life and 170 °C storage, 0.5 % each for thermal shock, short overload, humidity and soldering, 0.1 to 0.2 % for the rest. With 1 % the trip stays within about 191 to 209 A, with all ten added (4.6 %, very unlikely) 185 to 217 A. By hand.
+  - **No substitute from another series.** Vishay's WSK2512 allows 1 % plus 0.5 mΩ in each test: on 1 mΩ the trip could move to about 129 or about 410 A. Its pads differ too. The WSLF's pad drawing is the same for every value, 1 mΩ included, and ours has that outline.
   - **To do at the re-route:** the loop of the sense traces adds to those 2 nH, so they run as a tight pair straight from the sense pads. multisim is asked to run 3 nH, 2 for the part and 1 for the loop.
   - **Footprint redrawn on Vishay's land** (kore found the old one too short and too far apart): 1.80 × 3.40 mm a side, 3.40 mm apart. The sense pad sits in the middle of each side, and its trace leaves at the inner edge. kore compares it again.
 
@@ -1451,7 +1453,35 @@ By hand, nothing measured. At 50.4 V, short right behind nerv's fuse, nerv's own
         - Passes at 30: done, no further proof of the inductance.
         - Passes at 20, not at 30: worked out again from the finished copper before an order, and the first board is checked with a small current step.
         - Fails at 20: a choice between a second small diode at the transistors, clamps with a lower voltage, and a higher pack limit. Two more ideas from hart, not decided: two `D25` in parallel, or its anode on `B_NEG`; then the shunts see the current until it has died away.
-      - **PROPOSED CHANGE (hart, 2026-12-23): two small flat diodes right at `Q5` and `Q6`, and `R34`/`R35` from 10 to 15 Ω.** Only scanned by hart, to pick values: a copy of multisim's `9d20d95f`, plus one diode model of our own. **It counts only after multisim's runs and audit's reading.** Not in the Loon yet.
+      - **NEW VERSION (hart, 2026-12-23), replaces the proposal below: two diodes in series per branch, `R34`/`R35` 15 Ω, and a faster trip filter, `R108`–`R111` from 20 to 14 Ω, 1 % (4 to 2.8 µs).** Run with 15 Ω, which is 14 Ω with everything 6 to 7 % slow. hart's own runs, multisim hasn't confirmed them. Not in the Loon.
+        - **Why series:** one diode shorted leaves the branch working. The middle of each pair is checked at every start. Anodes on `B_NEG`. **The proposal below is rejected (audit):** one shorted diode there would short the pack.
+        - **audit's marks:** 90 V; 0.70 for the flat and calculated part of the limit curve; 0.5 for the steep part. The curve's bend slides from 100 V at 1 µs to 53 V at 10 µs, and it must also pass with the bend 15 V lower in between.
+        - Common to all: 60 mΩ unless noted, `run=short board=pro`, 207 A unless noted. Shares: flat and calculated part / steep part, the worse of the two bends.
+
+        | case, filter 15 Ω | loop | hot slow, 0.2 µH | hot fast | cold | 25 °C |
+        |---|---|---|---|---|---|
+        | all good | 20 nH | 75.2 V, 0.618 / 0.389 | 79.9 V, 0.610 / 0.292 | 85.9 V, 0.257 / 0.096 | 84.3 V, 0.326 / 0.136 |
+        | **all good** | **30 nH** | **78.3 V, 0.610 / 0.381** | **82.7 V, 0.608 / 0.301** | **88.8 V, 0.265 / 0.102** | **85.9 V, 0.330 / 0.150** |
+        | one branch open | 20 nH | 75.3 V, 0.642 / 0.411 | 79.8 V, 0.610 / 0.321 | 86.8 V, 0.258 / 0.103 | 85.3 V, 0.326 / 0.142 |
+        | one branch open | 30 nH | 77.6 V, 0.674 / **0.597** | – | **90.4 V**, 0.266 / 0.109 | – |
+        | one branch open | 25 nH | 76.4 V, 0.655 / 0.419 | – | 88.6 V, 0.262 / 0.106 | – |
+        | one diode shorted | 30 nH | 78.0 V, 0.606 / 0.362 | – | 87.1 V, 0.262 / 0.101 | – |
+        | all good, trip at 217 A | 30 nH | 78.0 V, 0.631 / 0.397 | – | – | – |
+        | one branch open, 217 A | 20 nH | 75.2 V, 0.657 / 0.419 | – | – | – |
+        | one branch open, 217 A | 25 nH | 76.5 V, 0.662 / 0.423 | – | – | – |
+        | *15.9 Ω, all good* | 30 nH | 78.1 V, 0.630 / 0.394 | – | – | – |
+        | *15.9 Ω, all good, 217 A* | 25 / 30 nH | 75.5 V, 0.682 / **0.616**; 77.5 V, 0.663 / **0.578** | – | – | – |
+        | *15.9 Ω, one branch open* | 20 nH | 75.5 V, 0.641 / 0.411 | – | – | – |
+        | *15.9 Ω, one branch open, 217 A* | 20 / 25 nH | 74.8 V, 0.678 / 0.434; 76.3 V, 0.681 / **0.624** | – | – | – |
+
+        Also at 30 nH, all good: 0.5 µH 81.6 V, 0.456 / 0.251; 70 mΩ cold 85.7 V, 0.242 / 0.093.
+        - **15 Ω as the fixed value isn't enough:** 6 % slower and with the highest trip it fails at 25 and 30 nH, only by the lower bend (0.58 to 0.62 over 0.5; 0.42 to 0.44 with the normal one). **That's why 14 Ω:** its slow end is the 15 Ω run, up to 7 % for resistor, capacitor and ageing together. 14 Ω itself wasn't run.
+        - **At 15 Ω it passes with everything good at 20 and 30 nH, 217 A included, and with one branch open at 20 and 25.**
+        - **It fails with one branch open at 30 nH:** 0.597 over 0.5, and 90.4 V.
+        - **The steep part jumps,** from about 0.42 to 0.6, as soon as the switch-off starts a little later. So the distance to 0.5 looks larger than it is.
+        - hart's estimate of the loop is 15 to 20 nH, ±50 %. **Proposal: the bare board's loop is measured before anything is fitted, pass at 25 nH or less, measuring error included.** Then one branch open passes too.
+        - **Price of the faster filter, by hand:** short current peaks trip a bit sooner: about 216 instead of 235 A at 3 µs, 195 instead of 199 at 10 µs (for 15 Ω, 14 a little lower). Plug-in, normal switching and a short at a leg have to be run again.
+      - **Older proposal, rejected (hart, 2026-12-23): two small flat diodes right at `Q5` and `Q6`, and `R34`/`R35` from 10 to 15 Ω.** Only scanned by hart, to pick values: a copy of multisim's `9d20d95f`, plus one diode model of our own. **It counts only after multisim's runs and audit's reading.** Not in the Loon yet.
         - **Diodes:** two in parallel, one beside each transistor, cathode on `PACK_POS` at the source pads, anode straight to `B_NEG` on `In1.Cu`. So bar, shunts and P− copper aren't in their way. Candidate: Vishay V15PM10, 100 V, 15 A, SMPC (TO-277A), 1.1 mm high, 220 A for a 10 ms half sine ([sheet](https://www.vishay.com/docs/87624/v15pm10.pdf)). By its curve about 0.65 V + 13 mΩ, read by eye up to 30 A and extended by hand to 390. The sheet gives no rating for a few µs. By I²t (about 240 A²s) the pulse is far below, which isn't proof.
         - **Layout limit:** at most 5 nH for each diode's way, vias included (by hand about 2 to 3).
         - `D25` stays: it takes over within a few µs and carries the rest.
