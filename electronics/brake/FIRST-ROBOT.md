@@ -1,6 +1,8 @@
 # What is the simplest brake that's enough for the first robot?
 
-**Draft for audit, brake, 2026-12-23.** For Cam, asked by the coordinator. The first robot only ever runs in its overhead support. By hand (`support.ts`), simulated or read from makers' pages. Nothing is measured, ordered or asked from a company. rose's and nerv's answers are still missing.
+**Brake, 2026-12-23, read by audit.** For Cam, asked by the coordinator. The first robot only ever runs in its overhead support. By hand (`support.ts`), simulated or read from makers' pages. Nothing is measured, ordered or asked from a company. rose's and nerv's answers are still missing.
+
+**Audit: yes in principle for the first robot in its support, on these conditions. Not for free walking. No order and no power from this page.** Nobody within 1.5 m.
 
 ## In short
 **One small brake channel on nerv, and a lab supply outside instead of the battery.** No brake board, no big capacitors, no battery and no open resistor plates in the chest. Today's board stays on paper until the robot walks freely. **Before that, one bench test decides everything: do the motors switch off at 60 V by themselves?**
@@ -27,32 +29,40 @@ Only the motors' windings are counted as loss, everything else would lower the f
 |---|---|---|---|
 | **0. No brake** | nothing | 60 V in under 1 ms at 180 W | that is the normal case |
 | **1. Today's board** | 327 parts, 4 big capacitors, 4 plates, 2 plugs, 68 x 80 mm | about 56 V, up to 1,000 W | the other half goes on |
-| **2. Small board of its own** | about 40 parts, 1 resistor, 1 plug | about 55 V, up to 355 W | bus goes to 60 V |
-| **3. Small channel on nerv** | about 25 to 30 parts, 6 cm2 plus 1 capacitor, 1 resistor | about 55 V, up to 355 W | bus goes to 60 V |
+| **2. Small board of its own** | about 40 parts, 1 resistor, 1 plug | about 55 V, up to 430 W | bus goes to 60 V |
+| **3. Small channel on nerv** | about 25 to 30 parts, 6 cm2 plus 1 capacitor, 1 resistor | about 55 V, up to 430 W | bus goes to 60 V |
 | **4. Bought module inside** | ODrive 66 x 50 x 15 mm plus resistor | about 53 V | bus goes to 60 V. It stands only 58 |
 | **5. Bought module outside, lab supply** | nothing but a cable | about 55 to 56 V with 5 m of cable | bus goes to 60 V. **Also when the cable comes off** |
+| **6. maxon's module inside, in the battery's place** (audit's idea) | **doesn't fit** | about 54 V | bus goes to 60 V |
 
 Part counts, area and voltages of 2 and 3 are guesses until someone draws them.
 
-**What happens at 60 V, the same for 0 and 2 to 5:** the motors should switch off, and then they send nothing back. The robot goes limp and hangs in the strap. The makers' manuals only say that they report a fault. If they don't switch off, nerv's bus goes to 64 to 94 V, and nerv's protection takes only about 0.6 J. **So test 2 in `BENCH.md` comes first, for every option except today's board.**
+**What happens at 60 V, the same for 0 and 2 to 6:** the motors should switch off, and then they send nothing back. The robot goes limp and hangs in the strap. The makers' manuals only say that they report a fault. If they don't switch off, nerv's bus goes to 64 to 94 V, and nerv's protection takes only about 0.6 J. **So test 2 in `BENCH.md` comes first, for every option except today's board.**
 
 ## Option 3 in detail
 - **On at about 53.3 V, off at about 52.6.** That's above a full battery (50.4), so the same channel also works with a battery later. It has to stay under 57.
-- **355 W, 6.6 A** with 8.2 ohm: a quarter more than the 280 W of the drop. At today's speed limit all joints at once would be too much. So the drives get a **limit of 4 rad/s** for the support. In a drop the strap's jerk can still turn a knee at up to 10 rad/s, that is in the 280 W. Arms moving at the same moment come on top and aren't counted: rose is asked.
+- **430 W, 7.9 A** with 6.8 ohm (audit's wish, 355 W were too tight): the drop's 280 W plus about 56 W from arms and waist make 336. At today's speed limit all joints at once would be too much. So the drives get a **limit of 4 rad/s** for the support. That's a program, accepted by audit because the 60 V cut-off sits behind it. In a drop the strap's jerk can still turn a knee at up to 10 rad/s, that is in the 280 W. rose is asked to check these figures.
 - **Heat:** 10 J warm a closed 50 W aluminium resistor by less than 1 K, and the frame not noticeably. About 50 x 30 x 16 mm. It's insulated all round, so no mica, no steel cover, no film to touch.
-- **Two switches in series: not needed.** One stuck on makes 355 W. A timer in hardware switches nerv's ports off after about 1 s (355 J), and a fuse of its own opens a few seconds later. Both have to be tested, and the resistor sits away from the battery's place.
+- **Two switches in series: not needed.** Yes from audit, with these conditions:
+  - One stuck on makes 430 W. **A timer in hardware sets nerv's STOP latch after about 1 s, and that opens the breaker,** not only the ports. About 430 J by then.
+  - The channel's own fuse opens before the resistor gets dangerous, shown by both sheets. No parts chosen yet.
+  - **Resistor, wire, fuse and a stuck switch are watched all the time:** at rest the voltage at the switch is the bus voltage. If it's 0, one of the four has failed.
+  - **The channel still works after a STOP,** with breaker and ports off and the robot still moving. On paper yes: the limbs feed the brake bus through their own diodes, and the channel gets its supply from that same bus. nerv has to confirm it.
 - **Falls away:** the brake board, both plugs with cables and their contact checks, four big capacitors with wires and splash sheets, air coils, the hard-short trip, U20 and its program, the hot spot behind the battery's wires.
-- **One fault is enough to be without a brake:** comparator, its supply or reference, switch, fuse, resistor or its wire. nerv tests the channel at every start with a short pulse. A fault after that stays hidden until the next start.
-- **Acceptable in the support:** yes, if the motors switch off at 60 V, because then it ends in the strap. **Not acceptable for walking freely.**
+- **One fault is enough to be without a brake:** comparator, its supply or reference, switch, fuse, resistor or its wire. Switch, fuse, resistor and wire are noticed at once, the rest at the next start, by a short test pulse.
+- **Acceptable in the support:** yes, **once test 2 has passed for every motor type used** (audit), because then it ends in the strap. Until then no untested motor type runs in the robot. **Not acceptable for walking freely.**
 
 ## Lab supply instead of the battery (hart's idea)
 - Good with every option: nothing in the chest that can burn for long, the stop and the current limit are where the person stands, 48 V leave more room than 50.4.
 - **If the cable comes off in the middle of a movement,** a brake outside is gone too. The bus then passes 60 V after 0.07 J, so in 0.4 ms at 180 W or 7 ms at 10 W. **A brake inside, like option 3, keeps working.** That's why I prefer it to option 5. The robot then goes limp because it has no power.
 - **maxon's DSR 70/30 outside is the way that needs no new electronics:** 53 or 54 V can be set, 475 W for a short time, about 397 euros, 180 x 103 x 26 mm. No tolerance stated. When too hot, it stops protecting. A good second choice, and useful on the bench.
+  - **Inside, where the battery would sit, it doesn't fit:** it's 180 mm long, the battery's place is about 98 x 95 x 122 mm, 140 high with the shield's room (rose's drawing).
+  - Its 8,800 uF hold about 10 J at 48 V. nerv's gentle charging through 2.35k can't fill them, the module itself draws 15 mA. A supply with a 1 A limit does it in half a second. On the brake bus they can't feed a short at one of nerv's ports, the diodes block, but they do feed one in their own cable, so it needs a fuse.
+  - It reports faults only by two lights. Test before each run, motors off: turn the supply slowly up to 55 V with 0.5 A as the limit. The voltage has to stop at 53 or 54.
 - Open: how much current the robot needs, and the missing weight of the battery in the chest.
 
 ## audit's other questions
-- **What can burn, how close to the battery?** Options 2 and 3: one closed resistor, 355 W for about 1 s. With the lab supply there is no battery. Option 1: up to 267 C on the rail behind the battery's wires.
+- **What can burn, how close to the battery?** Options 2 and 3: one closed resistor, 430 W for about 1 s. With the lab supply there is no battery. Option 1: up to 267 C on the rail behind the battery's wires.
 - **Which limits, and who keeps them?** Power: the resistor, hardware. Slack: the strap, a person sets it. Speed: the motor drives' own setting, so a program. If it's broken, the bus reaches 60 V and the motors have to switch off.
 - **Weakest part on the bus:** the motors, 60 V. ODrive's module 58 V, maxon's 70. nerv's parts are meant to stand 94 V, nerv is asked again.
 
