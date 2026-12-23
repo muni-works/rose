@@ -7,7 +7,7 @@
 > **History on this page:** hart, audit, the panel board and the chest blowers no longer exist. The battery is a bought pack, the coordinator does the safety review.
 
 - **The frame parts of legs and chest are redrawn** as complete parts with motor mounts and screw holes: [`LEG.md`](loon/mini/LEG.md), [`CHEST.md`](loon/mini/CHEST.md), [`PELVIS.md`](loon/mini/PELVIS.md). What is open in each is listed there.
-- **All parts with prices:** [`PARTS-MINI.md`](PARTS-MINI.md), about $12,700. **Weight:** 26.4 kg, [`MASS.md`](mass/MASS.md).
+- **All parts with prices:** [`PARTS-MINI.md`](PARTS-MINI.md), about $13,050. **Weight:** 27.1 kg, [`MASS.md`](mass/MASS.md).
 - **In simulation it walks,** slowly, and takes a moderate shove: [`WALK.md`](walk/WALK.md).
 - **Before any metal is cut:** measure one real motor of each type and the real battery, review the drawings, and measure each exported file against its drawing. Only that exact file counts.
 - **Covers can wait.** The first steps need none.
@@ -26,7 +26,7 @@
 Until the robot is proven to get down safely when its head computer dies, **it walks only under an overhead support that can carry its whole weight.** What that support has to do: [`SUPPORT.md`](SUPPORT.md).
 - **If the head stops in mid-step, the robot falls.** nerv can then only hold or damp the joints; the stored squat needs both feet side by side. The support has to catch it.
 - **This stays so until a way to get down from mid-step is proven.** An idea to simulate later: a short fixed routine on nerv that puts the swinging foot down, brings the feet side by side and then sits, using only what nerv measures itself. Nothing of it exists yet.
-- **The lifting points** (a bow over the head and the points it hangs on, at the neck plate) are being drawn.
+- **The lifting points** are drawn: a bow over the head and two lugs on the neck plate, see [`SUPPORT.md`](SUPPORT.md), "Bow and lugs". Not built.
 - **Never lift the robot by its head.** The neck is made to come apart.
 
 **Before it walks or sits without the support, all of this is needed.** None of it is done:

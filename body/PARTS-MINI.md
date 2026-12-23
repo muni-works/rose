@@ -2,19 +2,19 @@
 
 **Nothing is ordered, and nothing on this list can be ordered yet.** Every metal part waits for a measured motor, a reviewed drawing and a measured export file. State of 2026-12-23, US dollars, without shipping, duty and tax.
 
-**All together about $12,700, likely between $9,600 and $17,400.** The biggest unknown is the milled metal: no shop has quoted any of it.
+**All together about $13,050, likely between $9,700 and $17,800.** The biggest unknown is the milled metal: no shop has quoted any of it.
 
 | | About | Range | Basis |
 |---|---:|---:|---|
 | Motors in legs and waist | $2,325 | 2,325 to 3,516 | shop pages |
-| Milled metal: legs, pelvis, chest | $3,810 | 1,900 to 5,700 | **guess** |
-| Bought small parts, battery, wiring | $945 | 700 to 1,300 | mostly guess |
+| Milled metal: legs, pelvis, chest | $4,090 | 2,000 to 6,100 | **guess** |
+| Bought small parts, battery, wiring | $980 | 720 to 1,350 | mostly guess |
 | nerv power board, 5 bare, 2 assembled | $925 | 840 to 1,010 | nerv's estimate |
 | Both arms, without grippers | $3,500 | 2,800 to 4,400 | lymb's estimate |
 | Head and neck, without a computer | $780 | 640 to 920 | skul's estimate |
 | Two grippers | $450 | 400 to 550 | skul's estimate |
 
-Not in it: covers, the overhead support, spare parts, tools. The computer is already here.
+Not in it: covers, the overhead support with its bow (about $250, guess), spare parts, tools. The computer is already here.
 
 **Lists kept by others, linked and not copied:** [arms](https://github.com/muni-works/rose/blob/claude/j1-rs02/arm/build/MINI-PARTS.md) (lymb), [head and neck](https://github.com/muni-works/rose/blob/claude/skul-cooling/head/PARTS.md) (skul), [power board](https://github.com/muni-works/rose/blob/nerv-a3-jlc/electronics/nerv/fab/nerv_bom.csv) (nerv).
 
@@ -46,10 +46,11 @@ All prices are my own guesses for one robot from an online shop, possibly wrong 
 | Foot plate | `leg_mech` | 6061-T6, 6 mm | 2 | 121 g | $70 |
 | Rod sleeve, long and short | `leg_mech` | steel | 4 | about 13 g | $15 |
 | Cones for the rod ends, 4 per leg | `leg_mech` | steel, turned | 8 | 0.5 g | $10 |
-| Chest front plate | `chest_mech` | 6061-T6, 12 mm | 1 | 522 g | $200 |
+| Chest front plate | `chest_mech` | 7075-T6, 12 mm | 1 | 543 g | $220 |
 | Chest rear plate | `chest_mech` | 6061-T6, 10 mm | 1 | 537 g | $200 |
-| Chest deck with waist hub | `chest_mech` | 6061-T6 | 1 | 366 g | $180 |
+| Chest deck with waist hub | `chest_mech` | 7075-T6 | 1 | 381 g | $200 |
 | Neck plate | `chest_mech` | 6061-T6, 10 mm | 1 | 339 g | $90 |
+| Lug for the support's bow | `support_mech` | 7075-T6 | 2 | 306 g | $120 |
 
 ## Bought small parts, battery, wiring
 | What | Number | Each | Basis |
@@ -66,6 +67,9 @@ All prices are my own guesses for one robot from an online shop, possibly wrong 
 | Charging socket Weipu SP1312/S2 and plug SP1310/P2 for the charger's cable | 1 + 1 | $10 | nerv: socket about $3.60 at DigiKey; plug is a guess |
 | Switch behind the socket, Omron D2SW-01L1-2M | 1 | $5 | guess |
 | Fuse for the charging wire: holder Schurter 0031.1622, fuse Schurter SHF 6.3 x 32 mm. **Value open** until the pack's label states a charging current | 1 + 1 | $12 | nerv: holder about 8 pounds in a box of 50, fuse about $1 |
+| Tool, stays out of the robot: test cable for the `Q1` check, XT60 to fit nerv's `J1` (XT60PW-M) and two stackable 4 mm banana plugs, about 1 m, 0.75 mm2 or thicker. Red is plus on pin 2, black minus on pin 1 | 1 | $10 | guess; nerv's wish |
+| Lead from the pack to nerv: XT30 at the pack, XT60 at nerv's `J1`, the separate battery cut-off in between. XT30 is good for about 15 A lasting, 30 A for a minute (nerv). Check the plug again when the pack's label is seen | 1 | $15 | guess, without the cut-off: no model chosen |
+| Pins for the support's bow, 12 mm hardened, with split pins | 2 | $5 | guess |
 | Wire, plugs, clips, sleeves for legs and chest | 1 lot | $80 | guess |
 | Battery tray and straps, rubber soles | 1 lot | $50 | guess; the tray is Cam's decision |
 

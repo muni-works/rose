@@ -6,9 +6,9 @@ Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/
 
 | Part | Made from | Weight |
 |---|---|---:|
-| Front plate `cnc-chest-front` | 12 mm 6061-T6, pockets leave 4 mm | 522 g |
+| Front plate `cnc-chest-front` | 12 mm **7075-T6**, pockets leave 4 mm | 543 g |
 | Rear plate `cnc-chest-rear` | 10 mm 6061-T6, pockets leave 4 mm | 537 g |
-| Deck with waist hub `cnc-chest-deck` | milled 6061-T6 | 366 g |
+| Deck with waist hub `cnc-chest-deck` | milled **7075-T6** | 381 g |
 | Neck plate `cnc-neck-plate` | 10 mm 6061-T6 | 339 g |
 | **Together** | | **about 1.8 kg** |
 
@@ -56,13 +56,25 @@ Loads agreed with lymb, on both shoulders at once and always in the worst combin
 | twist about the motor's axis | 2.1 | 3.9 | 1.5 | 12.5 |
 | tilt and twist together (134 each) | 3.2 | 2.9 | 1.9 | 11 |
 
-- **So at 230 the deck and the front plate wouldn't bend by calculation, but they miss our goal of 1.5.** Not redrawn for it now.
-- **What it would take, by hand:** the deck in 7075 (about 2.1 at 230) or about 13 % thicker where it's stressed most. The front plate in 7075 (about 2.3) or about 10 % thicker. To be decided with the next change to these parts.
+- **These tables are for 6061.** At 230 the deck and the front plate miss our goal of 1.5, **so both are 7075 now** (coordinator, 2026-12-23), same shapes: deck about 2.1, front about 2.3.
+- **What it would take, by hand:** the deck in 7075 (about 2.1 at 230) or about 13 % thicker where it's stressed most. The front plate in 7075 (about 2.3) or about 10 % thicker.
 - The arm's own new parts bend at about 160 to 250 N.m (7075, lymb's calculation, not drawn yet).
 - **Calculated with** 2 mm blocks, the most stressed 30 mm3 left out. With those blocks the lowest margin is 1.4.
 - **The neck plate** was calculated with a 72 mm hole in the middle. It's solid there now, except for the wire slot.
 - **Not in it:** the threads at the screws, loads from the neck, a fall of the whole robot.
 - **The waist motor's own bearing takes all of it.** See the next section.
+
+### Together with the strap of the support
+The lugs for the bow stand on the neck plate ([`SUPPORT.md`](../../SUPPORT.md), "Bow and lugs"). **The worst that can come together: both arms hit their stops at 230 N.m each in the same moment as the strap pulls 2,000 N on one lug.** Calculated with lymb's plate in place, in the 9 combinations I expected to be worst:
+
+| | Front (7075) | Rear | Deck (7075) | Neck plate |
+|---|---:|---:|---:|---:|
+| Strap alone | 3.5 | 3.0 | 8.8 | 2.8 |
+| Both together, as 6061 | | **1.1** | | **1.2** |
+| Both together, as 7075 | **2.0** | 2.0 | 2.1 | 2.1 |
+
+- **Rear plate and neck plate stay 6061 for now.** They don't bend even then, but they miss 1.5. In 7075, with the same shapes, all four are at 2.0 or more. Not decided.
+- With the rule below (one raised arm, nothing in its hand) this load can't come up. In the simulated falls the strap pulls hardest about 0.2 s after the motors go off.
 
 ## The waist motor's bearing: an estimate
 **It has room to spare for walking, just enough for a fall into the strap, and about 2.4 times too little for two raised arms falling at once.** RobStride gives no rating and doesn't say what bearing is inside.
@@ -81,8 +93,9 @@ Ratings come from search results, not read in the makers' tables. A single ball 
 |---|---:|---|
 | Walking at 0.3 m/s, also with a moderate shove | 26 typical, 35 highest | 1.8 times to spare |
 | Fall into the strap at 28 kg | 50 | 1.3 times to spare |
-| One raised arm falls | 81 | 1.3 times too little |
-| **Two raised arms fall at once** | **149** | **2.4 times too little** |
+| One raised arm falls, empty hand, sideways / forward | 70 / 88 | 1.1 to 1.4 times too little |
+| Same with 0.35 kg in the hand | 82 / 111 | 1.3 to 1.8 times too little |
+| **Two raised arms fall at once** | **up to 149** | **2.4 times too little** |
 | Fall on a hard floor, folding / motors off / stiff | 281 / 299 / 548 | 4 to 9 times too little |
 
 - **Too little means dents, play and a rough waist, not that the chest comes off at once.** Breaking usually takes several times more. Not known for this motor.
@@ -91,6 +104,7 @@ Ratings come from search results, not read in the makers' tables. A single ball 
   - only one arm raised at a time, and only in the support
   - nothing in the hand of an arm raised above level
   - on every normal stop the program lowers the arms first and only then switches off, so only a sudden loss of power lets a raised arm fall
+  - **not in force yet:** until the new chest and waist parts are built and measured, the first RS02 has passed its brake check and the coordinator has said yes in writing, raised arms are tied down or left off, and no arm goes more than 60 degrees outward (lymb)
 - Walking loads it at every step. How long it lasts isn't calculated.
 
 ## Screws
@@ -98,7 +112,7 @@ Ratings come from search results, not read in the makers' tables. A single ball 
 |---|---|
 | Deck hub to the waist motor's output | 6x M4x14 in counterbores, not longer: 4.5 mm goes into the motor and 1.5 stays free. 3x 4 mm pins. By hand about 2.75 kN on the worst screw at 180 N.m |
 | Uprights to the deck, from below | 8x M5, 11.5 mm of thread, one 4 mm pin per side and plate |
-| Neck plate to the uprights, from above | 8x M5, 9 mm of thread |
+| Lugs of the support and neck plate to the uprights, from above | 8x M5x30 with 1 mm washers, about 8 mm of thread. Not longer: the thread is 9 deep. Without the lugs M5x18 |
 | lymb's plate to the uprights | 5x M4 per side, 14 mm deep |
 | nerv, converter, resistors, USB clamp | M3 and M4, see the drawing |
 
@@ -106,7 +120,7 @@ Ratings come from search results, not read in the makers' tables. A single ball 
 1. Deck onto the waist motor, M4 from above.
 2. Converter onto the back of the front plate, nerv and the USB clamp onto its front. Resistors and the charging socket onto the rear plate.
 3. Both uprights onto the deck, M5 from below, before the deck goes onto the waist motor if the bracket is in the way.
-4. Neck plate on top.
+4. Neck plate on top, with the two lugs of the support.
 5. lymb's shoulders onto both sides.
 6. Battery in from the side, straps closed.
 

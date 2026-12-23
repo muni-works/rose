@@ -2,7 +2,7 @@
 
 > **State of 2026-12-23:** hart, gryp and audit no longer exist; the coordinator decides instead. The neck is motors only, without a slipping clutch: **rows with a "free head" come from the old neck.** Joint friction isn't measured on a bench, so the falls without any friction count.
 
-**DO NOT MAKE, DO NOT BUY YET.** This page says what the support has to do. Nothing is designed, ordered or tested. All forces are simulated for a **28 kg** robot (it weighs 26.4 by the drawings) with a rigid frame, or worked out by hand.
+**DO NOT MAKE, DO NOT BUY YET.** This page says what the support has to do. Only the bow and its lugs are drawn; nothing is ordered or tested. All forces are simulated for a **28 kg** robot (it weighs 27.1 by the drawings) with a rigid frame, or worked out by hand.
 
 **In short**
 - A frame with a clear 0.8 m around the robot, one fixed point above it, and a **stretchy strap: at most 50 mm of slack for standing, 10 mm while a slow squat moves, none for a held squat.** It was 50 to 100 before; with the taller, narrow body a knee touches at 100.
@@ -95,7 +95,7 @@ If nobody acts within 60 s, the motors go off anyway, also in a squat (audit). T
 ### So that the head doesn't hit the straps: a hinged bow instead of a bar
 **A spreader bar isn't enough.** With the real head shape, a bar 0.45 m wide leaves about 6 mm. For 50 mm it would have to be 0.9 m wide. The straps would then pull about 50 degrees sideways, with about 2,570 N on one eye, and an M10 eye isn't enough for that.
 
-**Direction, not drawn: a stiff bow over the head, like the handle of a bucket.**
+**Drawn: a stiff bow over the head, like the handle of a bucket.** See "Bow and lugs" below; the points here are what it was drawn to.
 - **Hinged on a pin at each shoulder,** about 95 mm left and right of the middle. It swings front to back only. The line hangs from its top.
 - **Inside at least 340 mm wide, its top about 290 mm above the chest's skin.** Then the head keeps **57 mm** with the neck leaning 15.3 degrees, at both ends of the nod and at any swing of the bow up to 60 degrees. With the neck upright, 75 mm.
 - **With a loose line it must never touch the head, also after a drop.** A light spring or elastic holds it up. Its weight and that spring belong in the drawing.
@@ -115,9 +115,9 @@ If nobody acts within 60 s, the motors go off anyway, also in a squat (audit). T
 | Squat, knees 64 to 80 degrees | tight | 48 | 122 mm | 541 N | 307 N | 18 | nothing |
 
 That's no worse than with the free strap.
-- **Open:** the chest around the pins and the second strap's points. The bow's weight. What keeps it off the head while the line is loose: the simulation always points it at the anchor.
+- **Open:** what keeps the bow off the head while the line is loose: the simulation always points it at the anchor.
 
-The drawing has to show at least 50 mm to the head, at both ends of the nod and with the neck leaning. The test asks for 30.
+The drawing was meant to show at least 50 mm to the head, at both ends of the nod. The test asks for 30. **As drawn it is less with the head nodded back and turned:** see "Bow and lugs".
 
 The strap's stretch is measured: 25 to 50 mm under 100 kg, the whole line.
 
@@ -138,6 +138,50 @@ The strap's stretch is measured: 25 to 50 mm under 100 kg, the whole line.
   - **Dummy only, until the bow has passed its test.**
   - After that a real head, **without a battery.**
   - **A battery in it only after one more test:** the strap, with the highest force it can put on the head, doesn't press on the cells, and the head stays on. That force isn't known, the simulation doesn't have it.
+
+### Bow and lugs
+**DO NOT MAKE.** Drawn, calculated, and the exported files of both parts match the drawing (2026-12-23). Nothing built or tested. Drawing: [`support_mech.loon`](loon/mini/support_mech.loon).
+
+| Part | Made from | Weight |
+|---|---|---:|
+| Lug, one per side, both the same | milled 7075-T6 | 306 g each |
+| Bow | cut from 24 mm 7075-T651 plate, 376 mm wide, 336 high | 1,170 g |
+| Pin, one per side | hardened steel, 12 mm, about 40 mm long, head outside, split pin inside | about 40 g |
+
+- **The lug stands on the neck plate** and is held by the four M5 that are there anyway, now M5x30 with a 1 mm washer. About 8 mm of thread is left in the uprights. By hand up to about 4.5 kN on the worst screw, 8.8 takes 8.
+- **The bow swings about the pin** (97 mm to the side, z 356) and stops at 70 degrees to the front and back, on the sloped floor of the lug's slot.
+- **Inside it's 340 mm wide, its underside at z 640.** The shackle's hole is 13 mm wide, 305 mm above the pins.
+- **The second strap** goes through a 13 mm hole in each lug, not through bow or pins. It shares the lug and its four screws with the bow, though: if a lug comes off, both are gone on that side.
+- **Underside of the lug at z 337 or higher outside the neck plate:** lymb's turning shoulder cap reaches 331. That leaves about 5 mm.
+- **Falls with the pins 56 mm higher than before,** 17 cases of 24 falls: nothing changes that matters. Pull at most 1,252 N at 50 mm of slack, 1,522 N on the second strap with one arm up. One pin gets 1,102 and 1,535 N. Lowest knee standing 121 mm.
+
+**Strength at 2,000 N on one lug,** pulled straight up, up to 60 degrees to the front and back, 30 out and 30 in, and four mixed directions. Lowest margin until it bends:
+
+| Lug | Neck plate | Front plate (7075) | Rear plate (6061) | Deck (7075) |
+|---:|---:|---:|---:|---:|
+| 3.9 | 2.8 | 3.5 | 3.0 | 8.8 |
+
+- **The chest isn't clamped in this sum, because it isn't in a fall:** arms, head and battery hold back by their weight. The waist takes 75 N.m, a good deal more than the fall simulation showed at the moment of the pull (about 55 when scaled to 2,000 N).
+- **The bow:** 5.2 straight up, 2.0 at 22 degrees to the side, 1.6 at 30 degrees if one pin takes all of the side pull. By hand formula, as a frame. Sideways one pin gets up to 2,600 N; the lug and plates still have a margin of 2 there.
+- **Head and neck touch neither bow nor lug** in any turn or nod up to their hard stops, bow upright or swung up to 70 degrees (skul's check with the measured files, +-1 mm, no play or bending taken off):
+
+| Smallest gap | Nod axis 74 mm above the neck plate | 89.5 mm |
+|---|---:|---:|
+| Head to bow | **22 mm** | 30 mm |
+| Head to lug | 21 | 32 |
+| Neck to lug | 7.5 | 7.5 |
+
+  **That's under the 50 mm asked for.** The tight spot is the lower part of the bow's legs, with the head nodded 19 degrees back and turned about 70. With the head level it's 29 to 39. More room would need the legs at about y 120, so pins further out and more load on the lugs. The axis height isn't final yet. **Hands stay away from bow and head while the neck has power.**
+- **Keep the 44 mm between the lugs at the back open:** the button that releases the head is reached there.
+- **A raised arm hits the bow** (lymb, for a bow 11 mm lower, in steps of 10 degrees, so take 10 off). First touch, counted from the hanging arm:
+
+| Arm goes | Bow upright | Bow swung 35 to 70 degrees |
+|---|---:|---:|
+| sideways, elbow straight / bent 90 / 120 | 160 / 130 / 120 | 170 / 160 / 160 |
+| forward, elbow straight / bent 90 / 120 | 180 / 140 / 130 | 130 / 90 / 80 |
+| backward, elbow bent 120 | no touch | 80 |
+
+  So an arm can't go straight up with this bow, and full arm range can't be tested in it. The stricter limits further up stay.
 
 ### Test before the first walk
 **Not done. Until it's passed, no walk.** It is step 10 of the first tests below. It needs the written procedure and the yes from Cam and the coordinator like every powered run.
@@ -191,7 +235,7 @@ The limits are 20 mm below the lowest and 15 % above the highest predicted value
 - **Not in the simulation:** the frame bending, the strap wrapping round the head, a second push, faster walking, a person falling against the robot.
 - **Each of the two pins and every single part of the line must carry all of it alone,** because a tilting robot loads one side first.
 - **If eye bolts are used anywhere: they lose rating when pulled sideways.** For one maker's metric eye bolts, pulled at 45 degrees, 30 % is left: M10 gives about 1,880 N and M8 about 1,180 N, **neither is enough.** Straight up, M10 is rated about 6,300 N.
-- The chest around the pins needs the same check. It isn't drawn yet.
+- The chest around the pins: checked, see "Bow and lugs".
 - **A stiff bow over the head on two pins, one each side,** so that no strap touches the head or neck. See above.
 
 ## The frame
@@ -266,7 +310,8 @@ After every fall or drop into the strap: check pins, bow, strap and frame, and l
 
 ## Still open
 - Which frame, winch, strap and load cell. Nothing is chosen or priced.
-- The bow, its pins and the chest around them, and where the second strap goes.
+- The spring or elastic that holds the bow up, and the light ties of the second strap.
+- The head's 22 to 31 mm to the bow, once the neck's height is final.
 - A frame that bends: it probably softens the pull but swings longer.
 - Falls while someone stands inside the circle. Nobody does while the motors have power.
 
