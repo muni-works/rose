@@ -14,6 +14,10 @@
 - **New: a chip that talks to the charger,** for example TPS25730 or STUSB4500. Both take 28 V at most on their supply pins, so on the robot's 48 V they need a 100 V transistor in front. About 80 to 100 mm² in all **[E]**.
 - **Two more neck contacts, `CC1` and `CC2`.** Joining them doesn't work with every cable.
 - **No head on: the contacts are dead,** because the chip that asks for the voltage sits in the head. Dirt that looks like it can bring 5 V, never 20. After lifting the head, 20 V may stay for up to 0.65 s (USB Power Delivery 2.0, `tSafe0V`, an old edition).
+- **What that rests on:** USB Power Delivery 2.0 (2014): a source starts with 0 or 5 V, and anything else only after a request the sink sends as a message with a checksum. Water can't send one. It's a rule for the charger, not a proof: a charger that breaks it isn't covered, nor is a head that's still seated, or the first 0.65 s after it's lifted.
+- **How fast it goes off:** same edition, section 7 and `tSafe5V`, `tSafe0V`: under 5.5 V within 0.275 s, near 0 V within 0.65 s after the plug is pulled. Over an open `CC` line alone the charger first has to notice. Not looked up in the current edition.
+- **Stop by switch A in the head (skul, audit, gryp), only on paper:** A opens both `CC` lines through two small transistors and holds this board's input off. One contact is enough for that. nerv on the robot also needs A, so either a second contact or nerv reads it through a resistor: open.
+- **Lines through the lock on the desk:** plus and ground thick, `CC1` and `CC2` thin. Two thin ones stay free.
 - **Letting go of `CC` in hardware makes the charger switch off.** That's a second way to cut the supply, without a board in the base.
 - **Desk or robot:** 18 to 22 V or 36 V and more. The voltage itself says it.
 - **A 48 V charger (240 W, TPS26750) changes less on this board,** but needs a rare charger and cable, puts 48 V on open contacts and can feed a short with 240 W. **I'd take 20 V.**
