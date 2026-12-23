@@ -253,3 +253,21 @@ Part of the protection (audit, 2026-12-23): **no run with motors before this has
 | One open, sense line open or shorted, one channel silent, no stored sag | no start |
 
 Also to be shown in the firmware, by a second person: no program path reaches "start allowed" without a fresh, passed measurement.
+
+## Resistor cover and printed skin: does anything burn?
+
+**Before the first run with this chest (audit, 2026-12-23). Fire risk: needs its own written procedure and its own yes from audit and Cam. This is only what it has to show.** Nothing here is approved.
+
+- **Set-up:** one plate, deliberately loose (1 mm of air to a piece of rail), the real cover connected to the frame, 4 mm behind it a piece of the real skin in the real material and thickness. Sensors on plate, cover and inside of the skin. No battery, no robot.
+- **Place:** outdoors or under an extractor, on something that can't burn, extinguisher ready, nobody in front of the cover, supply switched off from a distance.
+- **Warm-up:** plate to 127 C.
+
+| Run | Load | Why |
+|---|---|---|
+| 1 | 490 J in 0.9 s (about 540 W, 51 V at 4.7 ohm) | touch at the end of the film |
+| 2 | about 1,000 J in 0.9 s (about 1,110 W, 72 V, 15.5 A), new plate | touch in the middle, whole film loaded. It may burn open: time and energy until then are written down |
+| 3 | film really touching the rail in the middle, plus end on 52 V, a source that gives 30 A, cut after 0.9 s, new plate | the real case: does it burn open, does it arc, does it spit |
+
+**Pass, every run:** skin inside at most 70 C, nothing spits out of the cover, nothing smokes at the skin. Watched for 20 minutes after each run.
+
+If run 2 or 3 fails, the fast cut-off in the firmware (BRAKE.md, "Heat around the plates") becomes a condition, and the runs are repeated with its time.

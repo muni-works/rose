@@ -201,7 +201,19 @@ Both channels good, three falls 0.8 s apart and another after 10 s: 86, 99, 111 
   | touch to ground with X stuck on, that plate loose too | 88 C | 55 C | 56 C |
   | the same right after those 5 falls | 115 C | 64 C | 66 C |
 
-  rose's limits for ASA: 70 C for good, 80 for a minute. **Conditions:** at least 4 mm left after all tolerances and with the skin pushed in, because a skin that touches gets the cover's 115 C. Cover closed toward the skin, mica inside, 5 mm to the plates stay: a burning film may spit. Flame-retardant polycarbonate, not ASA, behind the cover and 20 mm around it. Screws flush on the inside, the blowers are only 0.2 mm from the rail. **Resistor and sensor wires come in from above over the rail's top, never between cover and skin,** the last 15 mm in 200 C insulation.
+  rose's limits for ASA: 70 C for good, 80 for a minute. **Yes from audit on paper (2026-12-23), only for the first robot in its support, not for walking or falling without it.** **Conditions:** at least 4 mm left after all tolerances and with the skin pushed in, because a skin that touches gets the cover's 115 C. **Held by something solid outside the hot area (spacers, ribs), tested with 200 N on a flat palm-sized block (audit).** Cover connected to the frame like the rail, so a burning film that touches it shows as a touch to ground (audit). Cover closed toward the skin, mica inside, 5 mm to the plates stay: a burning film may spit. Flame-retardant polycarbonate, not ASA, behind the cover and 20 mm around it, **with a maker's sheet: flame rating at the printed wall thickness, softening above 115 C. No order before that (audit).** Screws flush on the inside, the blowers are only 0.2 mm from the rail. **Resistor and sensor wires come in from above over the rail's top, never between cover and skin,** the last 15 mm in 200 C insulation.
+- **A touch in the MIDDLE of the film is worse than 490 J (audit's question, `touch.ts`, by hand, nothing measured).** Only part of the film then lies between plus and rail, so more current flows. X stuck on, bus 52 V, 0.89 s, loose plate already at 127 C, 4 mm to the skin, **if the film lasts that long:**
+
+  | Touch at | Current | Into this plate | Cover | Skin inside | Rail |
+  |---|---|---|---|---|---|
+  | the far end | 21 A | 470 J | 111 C | 66 C | +10 K |
+  | 3/4 of the film | 22 A | 690 J | 130 C | **73 C** | +10 K |
+  | the middle | 28 A | **1,010 J** | 160 C | **83 C** | +12 K |
+  | 1/4 | 46 A | 1,770 J | 243 C | 114 C | +19 K |
+
+  - **The 0.89 s still hold:** the light sees at least 24 V in all these cases, enough to stay on.
+  - **But the energy isn't limited by them any more, and the rail passes its 60 C.** Probably the film burns open much earlier: in the middle case it's loaded like 2,000 W on the whole plate, TT allows about 1,100 W for 0.16 s. That's a permitted load, not a promise that it opens, and an arc could go on. So it doesn't count as protection.
+  - **Proposed firmware, not written, for audit:** voltage across the resistor (over 10 V between `A_PM` and `A_DM`) but under 2 A in its shunt for 5 ms means the current takes another way: a touch. U20 then fills C18 through `CUT_T` (about 15 ms), `BRK_CUT` falls after 20 to 30 ms instead of 890. Middle case: about 34 J, cover 80 C. Normal braking always shows in the shunt, and with X healthy a touch is over after 2 ms. The shunt amplifiers have to stay on for it once the ports are on. The robot goes down then, as with the slow cut-off. That stays as it is, for a dead U20.
 - **What was near in the wider chest (rose, 2026-12-22):** the chest's skin, printed plastic, 18 to 30 mm away: **it can burn.** The pack's plug, plastic, 1 mm behind the rail, sees at most 60 C. Shoulder motor 6 mm above. rose plans a cover of 0.5 mm steel with mica or ceramic inside, 5 mm in front of the plates, 12 mm free to the skin, cables at least 15 mm away.
 - **A loose plate blocks the next start.** Each plate has its own sensor on its steel edge, two per channel in parallel. 30 s after a fall a tight plate is back at the rail's temperature, a loose one still 11 to 22 K above it. The pair then reads about half of that. U20 compares with its own reading before the fall, so the parts' tolerances (up to 3 K) mostly cancel.
 - **Hot is reported at a reading of 90 C.** One plate at 120 C beside a cool one reads 90 to 113 C.
@@ -771,6 +783,6 @@ nerv keeps the full list (`electronics/nerv/STATUS.md`).
 
 ```
 VCAD_KICAD_SYMBOLS=<KiCad symbols + lib> VCAD_KICAD_FOOTPRINTS=<KiCad footprints + lib> vcad export brake.loon brake.vcad --no-cache
-node calc.ts; node chatter.ts 60 11; node cutoff.ts 24 11; node peaks.ts 7 500; node margin.ts 2 7 220; node plate.ts; node contacts.ts; node esr.ts; node cover.ts
+node calc.ts; node chatter.ts 60 11; node cutoff.ts 24 11; node peaks.ts 7 500; node margin.ts 2 7 220; node plate.ts; node contacts.ts; node esr.ts; node cover.ts; node touch.ts
 node chain.ts 3 2 20 0 7 250 .2 1 20 3 1 0 1   # one capacitor open, one at 1 ohm (last number, 0 = gone too)
 ```
