@@ -77,6 +77,8 @@ None of these can be ordered today.
 | Battery | bought 48 V pack, 12 cells in series, 145 x 120 x 40 mm; not ordered | coordinator |
 | Computer | Orin NX on its carrier board, already there | coordinator |
 | Walking software for the real weight and motor limits | only a hand-made one for the simulation | coordinator |
+| **Torque limits in the motors:** 26 N.m at hip and knee, 8.5 at the waist, set and read back before enabling. Without them one leg can draw 50 A for a moment and trip its port | not written | coordinator |
+| **Folding when it falls:** knees give way, elbows bent, motors soft | simulated only, see [`WALK.md`](walk/WALK.md) | coordinator |
 
 Without head, arms and covers the robot is about 9 kg lighter. The walking software must be trained for the weight it really carries, so weights in their place keep the test honest.
 

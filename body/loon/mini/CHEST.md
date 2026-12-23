@@ -45,7 +45,7 @@ Loads agreed with lymb, on both shoulders at once and always in the worst combin
 | 180 N.m twist about the motor's axis | 1.0 | 2.7 | 5.0 | 1.9 | 16 |
 | 105 N.m tilt and 105 twist together | 1.0 | 4.1 | 3.7 | 2.4 | 14 |
 
-- **180 N.m is a raised arm that falls without any braking.** The arm itself is built for 80.
+- **180 N.m is a raised arm that falls without any braking.** The arm's own new parts bend at about 160 to 250 N.m (7075, lymb's calculation, not drawn yet).
 - **Calculated with** 2 mm blocks, the most stressed 30 mm3 left out. With those blocks the lowest margin is 1.4.
 - **The neck plate** was calculated with a 72 mm hole in the middle. It's solid there now, except for the wire slot.
 - **Not in it:** the threads at the screws, loads from the neck, a fall of the whole robot.
@@ -69,11 +69,13 @@ Loads agreed with lymb, on both shoulders at once and always in the worst combin
 6. Battery in from the side, straps closed.
 
 ## Taking the battery out
-Only for service; it normally charges through the socket.
-1. Robot sitting. Stop button pressed, motors off.
-2. Lift the arm on that side by hand, straight out sideways to level, slowly. **With the arm hanging or forward the battery jams on the shoulder.**
-3. Lay the arm on your shoulder, so both hands are free. It weighs about 3 kg.
-4. Undo the straps or the hatch screws, pull the battery out until its plug is outside, hold it, unplug it.
-5. Back in: plug first, cable on top of the battery, then push.
+Only for service; it normally charges through the socket. This is the one case where an arm may be lifted by hand; everywhere else raised arms are tied down or left off.
+1. Robot sitting. Stop button pressed, motors off, nothing in the robot's hand.
+2. Lift the arm on that side straight out sideways to level, slowly, fingers away from the shoulder gap. Not forward: J1 has to stay within about 5 degrees of its hanging angle. **With the arm hanging or forward the battery jams on the shoulder.** Hold or support the arm the whole time.
+3. **Before anyone reaches for the screws, rest the arm on something that can't slip: a strap or a simple stand, not only a person's shoulder.** An arm that slips from level loads the shoulder with 92 to 128 N.m (lymb's calculation), and the motor bearings have no published limit.
+4. Undo the straps, pull the battery out until its plug is outside, hold it, unplug it.
+5. Back in: plug first, cable flat on top of the battery, then push.
+
+**Room under the lifted arm,** from lymb's outer shapes of 23 December, level: with shoulder A 6.7 mm above the battery, so a cable up to about 6 mm thick. With shoulder B it only comes out tilted by 4 degrees and with almost no room for a cable. Straight up A has 9 mm, B is the same as level.
 
 **A battery on a tray that is also the hatch** is proposed in `chest_hatch.loon` and not decided. It adds a bent sheet and a cover piece, and the straps go away.

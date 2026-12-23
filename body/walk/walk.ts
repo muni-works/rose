@@ -21,17 +21,24 @@ export const SOLE = .038, FOOT = { x0: -.044, x1: .112, y: .029 }
 const LINK: { m: number, c: V3, I: V3 }[] = [{ m: .95, c: [-.012, .024, -.075], I: [.002, .002, .001] }, { m: .29, c: [0, -.02, -.03], I: [.0004, .0004, .0002] }, { m: 1.92, c: [0, 0, -.055], I: [.006, .006, .002] }, { m: 1.38, c: [.004, 0, -.11], I: [.006, .006, .001] }, { m: 0, c: [0, 0, 0], I: [0, 0, 0] }, { m: .42, c: [.03, 0, -.024], I: [.0003, .0009, .0009] }]
 const MOT = { RS06: { pk: 36, k: .377, w: 50 }, RS02: { pk: 17, k: .721, w: 43 }, RS00: { pk: 14, k: 1.335, w: 33 } }
 export const JN = ['roll', 'pitch', 'yaw', 'knee', 'apitch', 'aroll'], LIM = [36, 36, 36, 36, 26, 29], ETA = .85
-export const GAIN = { kz: 1.4, kt: 140, dt: 16, mid: .03, dbl: .06, lift: .05, end: .82, kh: 220, dh: 5, ks: 1.5, up: 1, sm: .5, fx: 0, by: 1 }
-export type Opt = { mu?: number, slope?: number, bumps?: number, seed?: number, extra?: number, T?: number, step?: number, h?: number, vx?: number, vy?: number, wz?: number, push?: { t: number, J: V3 }[], mode?: 'walk' | 'stand' | 'squat', noise?: number, delay?: number, ctrl?: number, width?: number, log?: boolean, low?: number, limit?: number, waistMax?: number, g?: Partial<typeof GAIN>, trace?: boolean, cap?: number, vary?: boolean, film?: boolean }
+export const GAIN = { kz: 1.4, kt: 140, dt: 16, mid: .03, dbl: .06, lift: .05, end: .82, kh: 220, dh: 5, ks: 1.5, up: 1, sm: .5, fx: 0, by: 1 } as { [k: string]: number }
+export type Opt = { mu?: number, slope?: number, bumps?: number, seed?: number, extra?: number, T?: number, step?: number, h?: number, vx?: number, vy?: number, wz?: number, push?: { t: number, J: V3 }[], mode?: 'walk' | 'stand' | 'squat', noise?: number, delay?: number, ctrl?: number, width?: number, log?: boolean, low?: number, limit?: number, waistMax?: number, g?: { [k: string]: number }, trace?: boolean, cap?: number, vary?: boolean, film?: boolean,
+  lim?: number /* hip and knee motors held to this torque */, legs?: boolean /* legs can hit each other */, play?: number /* gear play, degrees */, est?: number /* position, speed and tilt from joint angles and a motion sensor instead of the simulator; 1 = the errors in EST */,
+  body?: (x: string) => string /* changes the robot's description */, hook?: (h: Hook) => number[][] | null /* for falls: may take over the leg torques; the run then goes on to T */ }
+export type Hook = { mj: any, m: any, d: any, t: number, tilt: number, qa: number[][], va: number[][], U: number[][] }
+// errors of the estimate, each drawn once per run within +-: joint zero deg, tilt deg, accelerometer m/s2, gyro rad/s, centre of weight m; and noise per reading
+const EST = { zero: .3, tilt: .7, acc: .15, gyro: .01, com: .008, accN: .3, gyroN: .02, load: .15 }
 const rng = (s: number) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
 // ends of travel, left leg: metal stops, or the software limit where there is none (hip yaw, ankle roll)
 const LO = [-24 * D, -95 * D, -45 * D, 2 * D, -45 * D, -20 * D], HI = [48 * D, 50 * D, 45 * D, 124 * D, 35 * D, 20 * D]
 export const xml = (o: Opt) => {
   const mu = o.mu ?? .8, V = rng((o.seed ?? 1) * 7 + 3), v = (k: number) => o.vary ? 1 + k * (2 * V() - 1) : 1, sh = (k: number) => o.vary ? k * (2 * V() - 1) : 0, g = (t: string) => `<geom contype="1" conaffinity="2" friction="${mu} .01 .001" ${t}/>`, R = rng(o.seed ?? 1)
+  // for leg against leg: thigh with its motors, shin with its motors, foot
+  const hit = (i: number, s: number) => { const c = `contype="${s > 0 ? 4 : 8}" conaffinity="${s > 0 ? 8 : 4}" friction=".3 .01 .001"`; return i === 2 ? `<geom type="capsule" fromto="0 ${s * .014} 0 0 ${s * .014} -.12" size=".04" ${c}/>` : i === 3 ? `<geom type="capsule" fromto="0 ${s * .01} 0 0 ${s * .01} -.16" size=".035" ${c}/>` : i === 5 ? `<geom type="box" pos="${(FOOT.x0 + FOOT.x1) / 2} 0 -.02" size="${(FOOT.x1 - FOOT.x0) / 2} ${FOOT.y} .018" ${c}/>` : '' }
   const leg = (s: number, n: string) => { const go = (i: number): string => { if (i > 5) return ''; const L = LINK[i], p = OFF[i]
       const geo = i === 3 ? g(`name="${n}sh" type="capsule" fromto="0 0 -.03 0 0 -.17" size=".045"`) : i === 5 ? g(`name="${n}foot" type="box" pos="${(FOOT.x0 + FOOT.x1) / 2} 0 -.033" size="${(FOOT.x1 - FOOT.x0) / 2} ${FOOT.y} .005"`) : ''
       const inr = L.m ? `<inertial pos="${L.c[0]} ${s * L.c[1]} ${L.c[2]}" mass="${L.m * v(.1)}" diaginertia="${L.I.join(' ')}"/>` : `<inertial pos="0 0 0" mass=".01" diaginertia=".00002 .00002 .00002"/>`
-      return `<body name="${n}${i}" pos="${p[0]} ${s * p[1]} ${p[2]}"><joint name="${n}${JN[i]}" axis="${[0, 1, 2].map(k => +(k === AX[i])).join(' ')}" range="${s < 0 && i === 0 ? -HI[i] : LO[i]} ${s < 0 && i === 0 ? -LO[i] : HI[i]}" armature="${i < 4 ? .02 : .015}" damping=".1" frictionloss="${(i < 4 ? .4 : .3) * v(.8)}"/>${inr}${geo}${go(i + 1)}</body>` }
+      return `<body name="${n}${i}" pos="${p[0]} ${s * p[1]} ${p[2]}"><joint name="${n}${JN[i]}" axis="${[0, 1, 2].map(k => +(k === AX[i])).join(' ')}" range="${s < 0 && i === 0 ? -HI[i] : LO[i]} ${s < 0 && i === 0 ? -LO[i] : HI[i]}" armature="${i < 4 ? .02 : .015}" damping=".1" frictionloss="${(i < 4 ? .4 : .3) * v(.8)}"/>${inr}${geo}${o.legs ? hit(i, s) : ''}${go(i + 1)}</body>` }
     return go(0) }
   const bumps = o.bumps ? Array.from({ length: 160 }, (_, i) => { const h = R() * o.bumps!; return `<geom type="box" pos="${.25 + Math.floor(i / 4) * .12 + .03 * R()} ${((i % 4) - 1.5) * .13} ${h / 2}" size=".05 .055 ${Math.max(h / 2, .0005)}" contype="2" conaffinity="1" friction="${mu} .01 .001"/>` }).join('') : ''
   return `<mujoco><option timestep=".001" integrator="implicitfast" gravity="${G * Math.sin((o.slope ?? 0) * D)} 0 ${-G * Math.cos((o.slope ?? 0) * D)}"/><compiler angle="radian" autolimits="true"/><default><geom solref=".006 1" condim="4"/></default>
@@ -56,19 +63,30 @@ const ik = (s: number, p: V3, R: M3, q0: number[]) => { let q = [...q0]
   return q }
 const yawOf = (R: M3) => Math.atan2(R[3], R[0])
 export const run = (o: Opt) => {
-  const g_ = { ...GAIN, ...o.g }
-  const m = mj.MjModel.from_xml_string(xml(o)), d = new mj.MjData(m), id = (t: any, n: string) => mj.mj_name2id(m, t.value ?? t, n), Jt = mj.mjtObj.mjOBJ_JOINT, Bt = mj.mjtObj.mjOBJ_BODY, Gt = mj.mjtObj.mjOBJ_GEOM
+  const g_ = { bob: 0, ...GAIN, ...o.g }
+  const m = mj.MjModel.from_xml_string(o.body ? o.body(xml(o)) : xml(o)), d = new mj.MjData(m), id = (t: any, n: string) => mj.mj_name2id(m, t.value ?? t, n), Jt = mj.mjtObj.mjOBJ_JOINT, Bt = mj.mjtObj.mjOBJ_BODY, Gt = mj.mjtObj.mjOBJ_GEOM
   const S = [1, -1], N = ['l', 'r'], qa = N.map(n => JN.map(j => m.jnt_qposadr[id(Jt, n + j)])), va = N.map(n => JN.map(j => m.jnt_dofadr[id(Jt, n + j)])), wq = m.jnt_qposadr[id(Jt, 'waist')], wv = m.jnt_dofadr[id(Jt, 'waist')]
   const torso = id(Bt, 'torso'), feet = N.map(n => id(Gt, n + 'foot')), bodyGeoms = ['pel', 'chest'].map(n => id(Gt, n)), mass = m.body_subtreemass[0], dt = .001, Tc = o.ctrl ?? .01, nc = Math.round(Tc / dt), delay = Math.round((o.delay ?? .01) / dt), R = rng((o.seed ?? 1) + 77), nz = o.noise ?? 1
   const Ts = o.step ?? .4, W = o.width ?? .15, h0 = o.h ?? .545, T = o.T ?? 12, mode = o.mode ?? 'walk'
   // start: standing, knees bent, on a slope already leaning into it
   const q0 = S.map(s => ik(s, [o.slope ? .5 * Math.tan(o.slope * D) : 0, s * .079, -(h0 - SOLE)], [1, 0, 0, 0, 1, 0, 0, 0, 1], [0, -.4, 0, .8, -.4, 0])); q0.forEach((q, k) => q.forEach((v, i) => { d.qpos[qa[k][i]] = v })); d.qpos[2] = h0; mj.mj_forward(m, d)
+  const PL = (o.play ?? 0) * D, was = [0, 1].map(() => Array(6).fill(1)) // which way each gear is pressed
   type Sen = { p: V3, v: V3, R: M3, w: V3, q: number[][], dq: number[][], c: V3, cv: V3, f: number[], wq: number, wdq: number, tR: M3 }
   let lastc: V3 | null = null, cvf: V3 = [0, 0, 0]
   const sense = (): Sen => { const X = d.xmat, b = 9 * id(Bt, 'pelvis'), Rm = Array.from({ length: 9 }, (_, i) => X[b + i]), t = 9 * torso, n = (k: number) => nz * k * (R() + R() - 1)
     const tilt = mm(rot(0, n(.004)), rot(1, n(.004))), w = mv(Rm, [d.qvel[3] + n(.03), d.qvel[4] + n(.03), d.qvel[5] + n(.03)]), P: V3 = [d.qpos[0], d.qpos[1], d.qpos[2]], v: V3 = [d.qvel[0] + n(.03), d.qvel[1] + n(.03), d.qvel[2] + n(.02)]
     const c: V3 = [d.subtree_com[0] + n(.002), d.subtree_com[1] + n(.002), d.subtree_com[2]], cv: V3 = [d.subtree_linvel?.[0] ?? 0, 0, 0]; void cv
     return { p: P, v, R: mm(tilt, Rm), w, q: qa.map(a => a.map(i => d.qpos[i])), dq: va.map(a => a.map(i => d.qvel[i])), c, cv: [cvf[0] + n(.03), cvf[1] + n(.03), cvf[2]], f: load2(), wq: d.qpos[wq], wdq: d.qvel[wv], tR: Array.from({ length: 9 }, (_, i) => X[t + i]) } }
+  // what a robot really has: joint angles with a zero error and play, a motion sensor with bias, contact guessed from the leg motors
+  const Re = rng((o.seed ?? 1) * 13 + 5), E1 = o.est ?? 0, bi = (k: number) => E1 * k * (2 * Re() - 1), B = { q: [0, 1].map(() => Array.from({ length: 6 }, () => bi(EST.zero * D))), t: [bi(EST.tilt * D), bi(EST.tilt * D)], a: [bi(EST.acc), bi(EST.acc), bi(EST.acc)] as V3, w: [bi(EST.gyro), bi(EST.gyro), bi(EST.gyro)] as V3, c: [bi(EST.com), bi(EST.com), 0] as V3, f: [1 + bi(EST.load), 1 + bi(EST.load)] }
+  const es = { p: [0, 0, h0] as V3, v: [0, 0, 0] as V3, a: [null, null] as (V3 | null)[] }
+  const guess = (s: Sen): Sen => { const n = (k: number) => E1 * k * (R() + R() - 1), Rt: M3 = Array.from({ length: 9 }, (_, i) => d.xmat[9 * id(Bt, 'pelvis') + i]), RE = mm(mm(rot(0, B.t[0] + n(.002)), rot(1, B.t[1] + n(.002))), Rt), w = add(add(mv(Rt, [d.qvel[3], d.qvel[4], d.qvel[5]]), B.w), [n(EST.gyroN), n(EST.gyroN), n(EST.gyroN)])
+    const q = s.q.map((a, i) => a.map((v, j) => v + B.q[i][j] + PL / 2 * was[i][j])), f = s.f.map((v, i) => Math.max(0, v * B.f[i] + n(12))), acc = add(add([d.qacc[0], d.qacc[1], d.qacc[2]], B.a), [n(EST.accN), n(EST.accN), n(EST.accN)])
+    es.v = add(es.v, mul(acc, dt)); es.p = add(es.p, mul(es.v, dt)); const sum = f[0] + f[1]
+    for (const i of [0, 1]) { const F = fk(S[i], q[i]), r = mv(RE, F.p); if (f[i] < 30) { es.a[i] = null; continue } if (!es.a[i]) es.a[i] = add(es.p, r)
+      let vk = mul(cross(w, r), -1); for (let j = 0; j < 6; j++) vk = sub(vk, mul(mv(RE, cross(F.ax[j], sub(F.p, F.pos[j]))), s.dq[i][j])); const k = f[i] / sum; es.v = add(es.v, mul(sub(vk, es.v), 25 * dt * k)); es.p = add(es.p, mul(sub(sub(es.a[i]!, r), es.p), 25 * dt * k)) }
+    const rel: V3 = [d.subtree_com[0] - d.qpos[0], d.subtree_com[1] - d.qpos[1], d.subtree_com[2] - d.qpos[2]], c = add(es.p, mv(RE, add(mv(tr(Rt), rel), B.c))), cv = add(es.v, [cvf[0] - d.qvel[0], cvf[1] - d.qvel[1], cvf[2] - d.qvel[2]])
+    return { ...s, p: es.p, v: es.v, R: RE, w, q, f, c, cv } }
   const load2 = () => { const F = [0, 0], con = d.contact, f = new mj.DoubleBuffer(6); for (let i = 0; i < d.ncon; i++) { const k = con.get(i), a = k.geom1, b = k.geom2; k.delete(); for (const s of [0, 1]) if (a === feet[s] || b === feet[s]) { mj.mj_contactForce(m, d, i, f); F[s] += f.GetView()[0] } } f.delete(); return F }
   const hist: Sen[] = [], KP = [0, 0].map(() => Array(6).fill(0)), KD = [0, 0].map(() => Array(6).fill(1)), QD = q0.map(q => [...q]), VD = [0, 0].map(() => Array(6).fill(0)), TF = [0, 0].map(() => Array(6).fill(0)); let wT = 0
   let d0 = [0, 0] // floor height under each foot
@@ -76,10 +94,11 @@ export const run = (o: Opt) => {
   // gait
   let st = 0, t0 = mode === 'walk' ? 1.2 : 1e9, phase: 'stand' | 'step' = 'stand', lift: V3 = [0, 0, 0], goal: V3 = [0, 0, 0], anchor: V3[] = [], steps = 0, yawRef = 0, swq = [...q0[1]], lateDrop = 0, prevGoal: V3 | null = null, lastTd = 0
   const rec: { P: number, leg: number[], tq: number[], waist: number, regen: number }[] = [], peak = Array(6).fill(0), sq = Array(6).fill(0), maxW = Array(6).fill(0); let waistPk = 0, waistSq = 0, fall: number | null = null, n = 0, tiltMax = 0, stumble = 0, satT = 0, minStep = 9, tr2: string[] = [], capHit = 0; const film: number[][] = []
+  const LM = LIM.map((l, j) => Math.min(l * (o.vary ? .9 : 1), j < 4 ? o.lim ?? 99 : 99)), flip = [0, 1].map(() => Array(6).fill(0))
   const pushes = (o.push ?? []).map(p => ({ ...p })), cmd = { x: 0, y: 0, w: 0 }
   for (let k = 0; k * dt < T; k++) { const t = k * dt
     const cn: V3 = [d.subtree_com[0], d.subtree_com[1], d.subtree_com[2]]; if (lastc) { const a = .08; cvf = cvf.map((v, i) => v + a * ((cn[i] - lastc![i]) / dt - v)) as V3 } lastc = cn
-    hist.push(sense()); if (hist.length > delay + 1) hist.shift()
+    hist.push(o.est ? guess(sense()) : sense()); if (hist.length > delay + 1) hist.shift()
     // sl: on a slope the weight pulls sideways too. The robot knows it from its tilt sensor and its flat feet
     if (k % nc === 0) { const x = hist[0], up = (delay * dt + Tc / 2) * g_.up, om = Math.sqrt(G / Math.max(.3, x.c[2] - Math.min(d0[0], d0[1]))), c = add(x.c, mul(x.cv, up)), sl = Math.tan((o.slope ?? 0) * D) * (x.c[2] - Math.min(d0[0], d0[1])), xi: V3 = [c[0] + sl + x.cv[0] / om, c[1] + x.cv[1] / om, 0], pp = add(x.p, mul(x.v, up)), yaw = yawOf(x.R)
       const Rp = mm([1, -x.w[2] * up, x.w[1] * up, x.w[2] * up, 1, -x.w[0] * up, -x.w[1] * up, x.w[0] * up, 1], x.R)
@@ -101,6 +120,7 @@ export const run = (o: Opt) => {
         const foot0 = add(ank[st], H([g_.mid, 0, 0])), nom: V3 = [L / (E - 1) * Math.exp(om * tau), -s * by0 * Math.exp(om * tau) + sway / (E - 1) * Math.exp(om * tau), 0], er = sub(Hi(sub(xi, foot0)), nom), kz = g_.kz
         const want = add(foot0, H([kz * er[0], kz * er[1], 0])), z = inFoot(st, want)
         const dbl = steps > 0 ? clip(tau / g_.dbl, 0, 1) : 1; stance = dbl < 1 ? [0, 1] : [st]; share = st === 0 ? [dbl, 1 - dbl] : [1 - dbl, dbl]; zmp = [z, z]; zmp[sw] = inFoot(sw, z)
+        hz = h0 + g_.bob * Math.sin(Math.PI * clip(tau / Tl, 0, 1))
         // next step: from where the weight will be when this one ends
         const xe = add(z, mul(sub(xi, z), Math.exp(om * rest))), b = H([L / (E - 1), -(-s) * by0 + sway / (E - 1), 0]); let g = sub([xe[0], xe[1], 0], add(b, H([g_.mid, 0, 0])))
         const rel = Hi(sub(g, ank[st])); rel[0] = clip(rel[0], -.28, .34); const side = -s * rel[1]; rel[1] = -s * clip(side, .098, .30); g = add(ank[st], H([rel[0], rel[1], 0])); if (tau < .8 * Ts || !prevGoal) goal = prevGoal ? add(prevGoal, mul(sub(g, prevGoal), g_.sm)) : g; prevGoal = goal
@@ -119,19 +139,22 @@ export const run = (o: Opt) => {
           const light = on ? clip(1 - x.f[i] / (.25 * mass * G * share[i]), 0, 1) : 0
           if (on && j > 3) { const flat = mm(tr(mm(x.R, f.R)), rot(2, yawRef)), e = j === 4 ? (flat[2] - flat[6]) / 2 : (flat[7] - flat[5]) / 2; TF[i][j] = tq * (1 - light); QD[i][j] = x.q[i][j] + e; VD[i][j] = 0; KP[i][j] = light * .27 * g_.kh; KD[i][j] = .4 * g_.ks + light * .24 * g_.dh; continue }
           TF[i][j] = tq; if (on) { KP[i][j] = 0; KD[i][j] = (j < 4 ? 1 : .4) * g_.ks; VD[i][j] = x.dq[i][j] * .7 } else { KP[i][j] = [1, 1, .55, 1, .27, .27][j] * g_.kh; KD[i][j] = [1, 1, .6, 1, .24, .24][j] * g_.dh } } }
-      if (Math.acos(clip(x.tR[8], 1)) / D > 50 || x.p[2] < .22) { fall = t; break } }
+      if (Math.acos(clip(x.tR[8], 1)) / D > 50 || x.p[2] < .22) { fall ??= t; if (!o.hook) break } }
     // drives, 1 kHz
     let P = 0, Pr = 0; const leg = [0, 0], tqs: number[] = []
-    const weak = o.vary ? .9 : 1, power = (u: number[], i: number) => u.reduce((sum, t, j) => { const w = d.qvel[va[i][j]], pm = t * w; let heat = j < 4 ? MOT.RS06.k * t ** 2 : 0; if (j > 3) { const a = t / LIM[j] * 14; heat = 2 * MOT.RS00.k * a * a } return sum + (pm > 0 ? pm / ETA : pm * ETA) + heat }, 0)
-    const U = [0, 1].map(i => { const u = TF[i].map((f, j) => clip(f + KP[i][j] * (QD[i][j] - d.qpos[qa[i][j]]) + KD[i][j] * (VD[i][j] - d.qvel[va[i][j]]), LIM[j] * weak))
-      for (let j = 0; j < 6; j++) { const w = d.qvel[va[i][j]], w0 = j < 4 ? MOT.RS06.w : MOT.RS00.w; if (u[j] * w > 0) u[j] = clip(u[j], LIM[j] * clip(2.5 * (1 - Math.abs(w) / w0), 0, 1)) } // above 60 % of the no-load speed the torque falls to nothing
+    const power = (u: number[], i: number) => u.reduce((sum, t, j) => { const w = d.qvel[va[i][j]], pm = t * w; let heat = j < 4 ? MOT.RS06.k * t ** 2 : 0; if (j > 3) { const a = t / LIM[j] * 14; heat = 2 * MOT.RS00.k * a * a } return sum + (pm > 0 ? pm / ETA : pm * ETA) + heat }, 0)
+    const U = [0, 1].map(i => { const u = TF[i].map((f, j) => clip(f + KP[i][j] * (QD[i][j] - d.qpos[qa[i][j]]) + KD[i][j] * (VD[i][j] - d.qvel[va[i][j]]), LM[j]))
+      for (let j = 0; j < 6; j++) { const w = d.qvel[va[i][j]], w0 = j < 4 ? MOT.RS06.w : MOT.RS00.w; if (u[j] * w > 0) u[j] = clip(u[j], LM[j] * clip(2.5 * (1 - Math.abs(w) / w0), 0, 1)) } // above 60 % of the no-load speed the torque falls to nothing
       const over = Math.abs(u[4]) / LIM[4] + Math.abs(u[5]) / LIM[5]; if (over > 1) { u[4] /= over; u[5] /= over } return u })
+    // gear play: when the torque changes direction, the motor first crosses the gap and nothing arrives
+    if (PL) for (const i of [0, 1]) for (let j = 0; j < 6; j++) { const sg = Math.sign(U[i][j]) || 1; if (sg !== was[i][j]) { was[i][j] = sg; flip[i][j] = clip(Math.sqrt(2 * PL * (j < 4 ? .02 : .015) / Math.max(.5, Math.abs(U[i][j]))), 0, .02) } if (flip[i][j] > 0) { flip[i][j] -= dt; U[i][j] = 0 } }
     wT = clip(-120 * d.qpos[wq] - 5 * d.qvel[wv], o.waistMax ?? 17)
     const ww = wT * d.qvel[wv], Pw = (ww > 0 ? ww / ETA : ww * ETA) + MOT.RS02.k * wT * wT
     // the cap: all leg torques go down together until the pack gives no more than this many amps at 44 V
     if (o.cap) for (let q = 0; q < 8; q++) { const p = power(U[0], 0) + power(U[1], 1) + Pw + 120; if (p <= o.cap * 44) break; capHit += q ? 0 : dt; for (const u of U) for (let j = 0; j < 6; j++) u[j] *= Math.max(.7, Math.sqrt(o.cap * 44 / p)) }
+    const own = o.hook?.({ mj, m, d, t, tilt: Math.acos(clip(d.xmat[9 * torso + 8], 1)) / D, qa, va, U }); if (own) own.forEach((u, i) => { U[i] = u })
     for (const i of [0, 1]) { const u = U[i]; leg[i] = power(u, i)
-      for (let j = 0; j < 6; j++) { d.qfrc_applied[va[i][j]] = u[j]; peak[j] = Math.max(peak[j], Math.abs(u[j])); sq[j] += u[j] ** 2; maxW[j] = Math.max(maxW[j], Math.abs(d.qvel[va[i][j]])); if (Math.abs(u[j]) > .99 * LIM[j]) satT += dt; tqs.push(u[j]) } }
+      for (let j = 0; j < 6; j++) { d.qfrc_applied[va[i][j]] = u[j]; peak[j] = Math.max(peak[j], Math.abs(u[j])); sq[j] += u[j] ** 2; maxW[j] = Math.max(maxW[j], Math.abs(d.qvel[va[i][j]])); if (Math.abs(u[j]) > .99 * LM[j]) satT += dt; tqs.push(u[j]) } }
     d.qfrc_applied[wv] = wT; waistPk = Math.max(waistPk, Math.abs(wT)); waistSq += wT * wT
     P = leg[0] + leg[1] + Pw; Pr = P; n++
     if (k % 1 === 0) rec.push({ P: P + 120, leg, tq: tqs, waist: wT, regen: Pr })
