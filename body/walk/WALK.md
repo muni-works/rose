@@ -53,7 +53,7 @@ Run: `npm i`, then `node --experimental-strip-types cases.ts walk 5`. Groups: st
 - **8.5 N.m at the waist is enough** for walking, curves and shoves. Getting up from sitting gave the same with 17, 8.5 and 4.
 
 ## Battery current
-- **Condition for walking on battery: the whole robot is held to 28 A,** on top of the torque limits. nerv works out the current from the last joint readings before each command goes out, and scales all commands down if it would be too much.
+- **Condition for walking on battery: the whole robot is held to 28 A, worked out again every 5 ms,** on top of the torque limits (coordinator, 2026-12-23). nerv works out the current from the last joint readings before each command goes out, and scales all commands down if it would be too much. **Not every 10 ms:** its 48 A is too close to the 50 A limit.
 - **That works at the real rate.** 90 runs each at 36 V, readings as old as the time between two commands, peaks of single milliseconds, falls included:
 
 | | One leg, highest | Whole robot, highest | Hard runs that stayed up |
@@ -84,7 +84,7 @@ Run: `npm i`, then `node --experimental-strip-types cases.ts walk 5`. Groups: st
 - **It isn't enough on a hard floor:** 189 N.m is above the 180 the chest was calculated for, and the shoulder takes up to 4.5 kN. 
 - **These loads depend on how hard floor and covers are, and that's a guess.** The comparison counts, not the numbers.
 - **The neck and head aren't proven for a fall either, on a mat as well.** skul worked it out by hand: at 102 N.m the claws of the neck joint are at their limit, the neck motor's bearing has no published bending limit, and the head shell is made for 100 N, not 1,050 to 3,650. The simulated neck is stiffer than the real one and the head sits 15 to 30 mm too low, so these loads are rough.
-- **Rule: no free walking without a rope, on a hard floor or a mat,** until this is solved or measured. The first real steps are on a gantry or rope anyway.
+- **Rule: no free walking without a rope, on a hard floor or a mat,** until this is solved or measured. The first real steps are on a rope: [`SUPPORT.md`](../SUPPORT.md), calculated for 28 kg. Falls out of walking into it: `rope.ts`.
 
 ## What is idealised
 - The ankle is two direct joints; the real one is driven by two motors through rods.

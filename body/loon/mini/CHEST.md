@@ -50,7 +50,33 @@ Loads agreed with lymb, on both shoulders at once and always in the worst combin
 - **Calculated with** 2 mm blocks, the most stressed 30 mm3 left out. With those blocks the lowest margin is 1.4.
 - **The neck plate** was calculated with a 72 mm hole in the middle. It's solid there now, except for the wire slot.
 - **Not in it:** the threads at the screws, loads from the neck, a fall of the whole robot.
-- **The waist motor's own bearing takes all of it,** up to 180 N.m of tilt. The maker gives no rating. That is the open risk of this chest; the bench has to show it.
+- **The waist motor's own bearing takes all of it.** See the next section.
+
+## The waist motor's bearing: an estimate
+**It has room to spare for walking, just enough for a fall into the strap, and about 2.4 times too little for two raised arms falling at once.** RobStride gives no rating and doesn't say what bearing is inside.
+
+**What such a bearing usually carries: about 50 to 65 N.m of tilt** before the balls or rollers leave small dents. Worked out as rating x half the roller circle, from bearings that would fit behind a 30 mm disc:
+
+| Bearing | Size | Rating | Tilt |
+|---|---|---:|---:|
+| Ball bearing 6805 / [6806](https://www.oss.nsk.com/6806dd-dgbb-sr.html) | 25 x 37 / 30 x 42 mm | 3.15 / 3.65 kN | 49 / 66 N.m |
+| Crossed rollers, type RB2508 | 25 x 41 mm | 3.8 kN | 63 N.m |
+| The largest that could fit in the housing at all, RA5008 | 50 x 66 mm | 7.2 kN | about 205 N.m |
+
+Ratings come from search results, not read in the makers' tables. A single ball bearing takes tilt worse than this sum says.
+
+| Load on it, simulated | Tilt | Against 63 N.m |
+|---|---:|---|
+| Walking at 0.3 m/s, also with a moderate shove | 26 typical, 35 highest | 1.8 times to spare |
+| Fall into the strap at 28 kg | 50 | 1.3 times to spare |
+| One raised arm falls | 81 | 1.3 times too little |
+| **Two raised arms fall at once** | **149** | **2.4 times too little** |
+| Fall on a hard floor, folding / motors off / stiff | 281 / 299 / 548 | 4 to 9 times too little |
+
+- **Too little means dents, play and a rough waist, not that the chest comes off at once.** Breaking usually takes several times more. Not known for this motor.
+- **So: play measured when the motor is new** ([line 13](../../measure/RS02.md)) **and again after every fall with a raised arm.** More play than before: no more raised arms until it's settled.
+- **The way to stay under it is that two raised arms never fall freely at once.** Until the test on a real RS02: only one arm raised at a time, and only in the support. That's a proposal, not decided.
+- Walking loads it at every step. How long it lasts isn't calculated.
 
 ## Screws
 | Joint | Screws |
