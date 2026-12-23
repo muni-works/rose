@@ -1,6 +1,6 @@
 # Panel power supply (on paper, 2026-12-22)
 
-**PARKED, 2026-12-23 (coordinator). Not in the first robot, don't build on it.** Panel and one blower run on nerv's own 5 V instead, see [`../panel/SIMPLER.md`](../panel/SIMPLER.md). This page and both schematics are kept in case two blowers are needed. Open before any layout:
+**RETIRED, 2026-12-23, together with the panel** ([`../panel/RETIRED.md`](../panel/RETIRED.md)). Not built, don't build on it. The blower runs on nerv's own 5 V. Open before any layout:
 - the heat of a half-shorted `Q4` and `Q101`
 - **never simulated:** start through `D6` and `Q101`, stability without an output capacitor, the 95 V surge. multisim stopped before its model ran once. Its estimate by hand, unchecked: near a full battery the 1.5 W limit takes about 11 ms to charge 10 uF, so more capacitance may run into the start timer
 

@@ -1,5 +1,7 @@
 # Panel and blowers on the first robot: what it really needs
 
+**OUTDATED, 2026-12-23: the panel is retired (Cam), see [`RETIRED.md`](RETIRED.md).** What's left of this is one blower on nerv's 5 V, of the next size: [`BLOWER_TEST.md`](../../body/power/BLOWER_TEST.md). Kept for the reasons.
+
 *kore, 2026-12-23. For the first robot, which only runs in its overhead support. By hand from makers' highest values, nothing measured. **Way 1 is the working plan (coordinator, 2026-12-23), until the heated box has passed. Cam the same day: a small brake on nerv, no brake board. The first robot has its battery pack in the chest.** audit: right from the safety side, with the conditions below. nerv: its 5 V carries it.*
 
 **Recommendation: way 1. One blower instead of two, everything on nerv's own 5 V. The separate supply goes: 64 parts, two trays, their tubes and the 48 V tap.**
@@ -32,7 +34,7 @@
 **What falls away with way 1:** 48 V limiter, crowbar, second 5 V chip, heat switches, thermal fuses, `D6`. nerv's own cut-off (`U58`, 5.3 to 5.5 V) and fuse `F3` do that job for the panel too.
 
 **What it costs:**
-- **One blower moves at most 2.2 CFM, less inside the chest.** **By rose's sums that's probably too little for walking with a pack in the chest:** it takes 1.8 to 2.9 CFM in a 30 °C room, one blower gives about 1.7 there. **The first robot has one, so I expect one quiet blower to fail,** unless the pack passes on much less heat during a walk than it makes. **The second blower's place stays free.** In between there's one blower of the next size. **The heated box decides it, see [`BLOWER_TEST.md`](BLOWER_TEST.md).** If it isn't, way 2.
+- **One blower moves at most 2.2 CFM, less inside the chest.** **By rose's sums that's probably too little for walking with a pack in the chest:** it takes 1.8 to 2.9 CFM in a 30 °C room, one blower gives about 1.7 there. **The first robot has one, so I expect one quiet blower to fail,** unless the pack passes on much less heat during a walk than it makes. **The second blower's place stays free.** In between there's one blower of the next size. **The heated box decides it, see [`BLOWER_TEST.md`](../../body/power/BLOWER_TEST.md).** If it isn't, way 2.
 - If the blower fails, the robot sits within a minute, as already planned for both.
 - If nerv's 5 V fails, the panel is dark. Then nerv's latch 2 stops the motors as well, it hangs on the same 5 V.
 - **Pin 1, solved by leaving the brake board out:** the panel's 5 V comes over nerv's plug again. With a brake board under that cable nobody had a simple protection against its voltage. **Before a big brake board comes back, that has to be solved.**

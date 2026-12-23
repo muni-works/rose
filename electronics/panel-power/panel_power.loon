@@ -1,4 +1,4 @@
-;; PARKED 2026-12-23 (coordinator): not in the first robot, see PLAN.md. Kept, not deleted.
+;; RETIRED 2026-12-23 (Cam): never built, not to be built. See electronics/panel/RETIRED.md.
 ;; panel power, protection board: 48 V in, module (Traco THR 10-4811WI, 5.0 V) in its own tray, 5 V to the front panel.
 ;; Plan, sums and open points: PLAN.md. SCHEMATIC ONLY: no layout before rose has fixed the place, nothing ordered.
 ;; "OPEN" in a value = type, value or land not confirmed. Build: ./build.sh

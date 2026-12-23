@@ -10,7 +10,7 @@
 - Passed: write it in the list, and the session can start. Failed: the part named in the step is swapped and the check done again.
 - **Nobody there who may open the robot, or the service function is missing: no session.**
 
-**The panel supply is parked (2026-12-23): the first robot doesn't have it.** For a robot without it, "Heat switch", "5 V cut-off" and "D6 and the grounds" don't apply. `U56` on nerv shorted takes their place: nerv tests it at every start, or it becomes a check here. Open with nerv.
+**Panel and panel supply are retired (Cam, 2026-12-23), so none of the checks below applies to the first robot.** "Gas latch" moves to nerv and only counts for a robot with a cell in its head. New hidden faults, on nerv for example, get their check here once they're known. The three checks stay as a pattern.
 
 This is point 1 of [`../PRE_SESSION.md`](../PRE_SESSION.md).
 

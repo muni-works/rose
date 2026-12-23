@@ -1,5 +1,7 @@
 # Panel board: plan
 
+**RETIRED, 2026-12-23 (Cam). Not built, nobody works on it. See [`RETIRED.md`](RETIRED.md).**
+
 **Changed 2026-12-23 (coordinator, Cam, nerv): the panel is only button, light, sounder and two temperature sensors.** 52 parts instead of 115. Its 5 V come from nerv. **One blower, its limiter, its speed signal and the gas cut-off belong to nerv.** Reasons: [`SIMPLER.md`](SIMPLER.md).
 - **Everything below about blowers, fan chip, gas latch and `J1` is no longer on this board.** It stays as a reference for nerv until it's drawn there. The old schematic is in the history up to `794cb0d9`.
 - There's no brake board in the first robot. What's said about one below, code 4 included, waits for brake's and nerv's new text.
@@ -14,7 +16,7 @@ The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](
 
 **Which nerv: the next version** (coordinator, 2026-12-22). No nerv board has ever been made, so the first runs use that one. "Today's nerv" or "today's board" below means the version drawn before; it won't be used with this panel.
 
-**One quiet blower, on nerv** (coordinator, 2026-12-23): Same Sky CBM-5015BF-035-293-20, as long as the heated box says it's enough, see [`BLOWER_TEST.md`](BLOWER_TEST.md). It replaces the two decided before.
+**One quiet blower, on nerv** (coordinator, 2026-12-23): Same Sky CBM-5015BF-035-293-20, as long as the heated box says it's enough, see [`BLOWER_TEST.md`](../../body/power/BLOWER_TEST.md). It replaces the two decided before.
 
 ## Plug to nerv (J5, JST SM08B-GHS-TB, nerv's commit 99c75334)
 | Pin | Signal | Used here |

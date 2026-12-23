@@ -1,3 +1,4 @@
+;; RETIRED 2026-12-23 (Cam): never built, not to be built. See electronics/panel/RETIRED.md.
 ;; front panel: power button, light, sounder, two temperature sensors. For the first robot: blower and gas cut-off belong to nerv.
 ;; Plan, sums and fault table: PLAN.md, SIMPLER.md. SCHEMATIC ONLY: no layout, no outline, nothing ordered. audit has NOT read this version yet.
 ;; "OPEN" in a value = type, value or land not confirmed. Build: ./build.sh
