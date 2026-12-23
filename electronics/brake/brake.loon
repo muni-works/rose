@@ -16,7 +16,7 @@
 [let C0402 "Capacitor_SMD:C_0402_1005Metric"]
 [let C0805 "Capacitor_SMD:C_0805_2012Metric"]
 [let C1206 "Capacitor_SMD:C_1206_3216Metric"]
-[let SHUNT "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T2.21mm"]
+[let SHUNT "Resistor_SMD:R_Shunt_Isabellenhuette_BVR4026"]
 [let Q5B "brake:Texas_Q5B_SON-8_5x6mm"]    ;; TI's own pattern. Drawn by nogn, with its record, copied into lib/ (KiCad's TDSON-8-1 is Infineon's)
 [let C1210 "Capacitor_SMD:C_1210_3225Metric"]
 [let WIRE2 "Connector_Wire:SolderWire-2sqmm_1x02_P7.8mm_D2mm_OD3.9mm_Relief"]
@@ -40,7 +40,7 @@
   #["1" "MINUS1" "2" "PLUS1"]]
 [part "J12" "Connector_Generic:Conn_01x02" "XT30PW-F brake bus, plug 2 (alone up to 21 A for 0.2 s)" "Connector_AMASS:AMASS_XT30PW-F_1x02_P2.50mm_Horizontal"
   #["1" "MINUS2" "2" "PLUS2"]]
-[let contact [fn [ref a sa sb b] [part ref "Device:R_Shunt" "2m 4-term (WSK25122L000FEA)" SHUNT #["1" a "2" sa "3" sb "4" b]]]]
+[let contact [fn [ref a sa sb b] [part ref "Device:R_Shunt" "2m 4-term (Isabellenhuette BVR-I-R002-1.0)" SHUNT #["1" a "2" sa "3" sb "4" b]]]]
 [contact "RS1" "PLUS1" "P1_SC" "P1_SB" "BRK_BUS"]
 [contact "RS2" "PLUS2" "P2_SC" "P2_SB" "BRK_BUS"]
 [contact "RS7" "MINUS1" "M1_SC" "M1_SG" "GND"]
@@ -135,7 +135,7 @@
     [rfp [str "R" n 40] "499k 1% (2 of 2)" R0805 [str k "_FM1"] [str k "_FM"]]
     [r [str "R" n 41] "36k 1%" [str k "_FM"] "GND"]
     [c [str "C" n 28] "47p 50V" [str k "_FM"] "GND"]
-    [part [str "RS" n] "Device:R_Shunt" "2m 4-term (WSK25122L000FEA)" SHUNT #["1" [str k "_SH"] "4" "GND" "2" [str k "_CSP"] "3" "GND"]]
+    [part [str "RS" n] "Device:R_Shunt" "2m 4-term (Isabellenhuette BVR-I-R002-1.0)" SHUNT #["1" [str k "_SH"] "4" "GND" "2" [str k "_CSP"] "3" "GND"]]
     ;; resistor or its wires shorted: above about 43 A switch Y opens after about 2 us and stays open until the board has been without voltage
     [r [str "R" n 20] "1k" [str k "_CSP"] [str k "_CS"]]
     [c [str "C" n 20] "1.5n 50V C0G (1.5 us: hides the shunt's own inductance up to 5 nH)" [str k "_CS"] "GND"]

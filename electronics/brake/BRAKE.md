@@ -300,7 +300,7 @@ CSD19532Q5B, 100 V. While braking 5.5 W conduction plus up to 3.6 W switching at
   - **Height:** 5.7 mm of the about 6.4 above a 1.6 mm board. **Shaking:** two solder joints aren't enough for a coil on its own, so glue it down along its length
 
    The bus peaks don't get worse with 0.2 to 0.25 uH (`peaks.ts`). With a shunt of 5 nH normal switching reaches 80 mV and could trip the short-circuit switch-off (79 at the lowest), so the shunt must then stay at 3 nH or less
-- **Normal switching doesn't trip it:** with a shunt of 5 nH 71 mV arrive behind the filter, it trips at 79 to 86. Vishay's sheet gives 0.5 to 5 nH for the whole series and nothing for 2 mohm, so 3 nH isn't promised. **To be measured on the bench before the first run.**
+- **Normal switching doesn't trip it:** with a shunt of 5 nH 71 mV arrive behind the filter, it trips at 79 to 86. The BVR now drawn is under 3 nH by its sheet, the tracks come on top. **To be measured on the bench before the first run.**
 - The latch can only hold from about 8 to 9.5 V of supply up (D39), because TI promises the comparator's output from 3.3 V only.
 
 ## Self-test
@@ -366,20 +366,15 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 - **This board's end: two XT30PW-F side by side,** because only 8 mm of height are allowed. Each carries one plus and one ground. Amass's sheet for this socket (V1.2, read 2026-12-23): 500 V DC, 15 A rated, 30 A "momentary" **without a time**, 0.80 mohm, -20 to 120 C, 5.0 mm high, V0.
   - **One contact carrying a full stop still holds:** 21 A for 0.23 s is under the 30 A, and makes 0.35 W and 0.08 J in 0.80 mohm (calculated). How long 30 A may last is only on the sheet of the plug half (a minute).
   - **-10 C is inside its range, below -20 C is outside.** New capacitors may pass the start block at -20 C, so that block doesn't protect the plug. **No start below -10 C (audit, 2026-12-23):** the lowest NTC counts, a broken wire means no start.
-- **Measuring resistors, Vishay's sheet (30108, read 2026-12-23):**
-  - **The footprint was wrong and is changed:** 1 to 4.9 mohm have long terminals (2.21 mm) and need 3.30 mm pads. The 1.19 mm one is for 5 mohm and up.
-  - 250 ppm/K at 2 mohm, so 2.5 % with tolerance instead of 1 % (`contacts.ts`). Both channels together: good at least 39.8 %, open at most 10.3 %, limit 35 % stays.
-  - **Ageing isn't promised well enough:** each test allows 1 % **plus 0.5 mohm**, 26 % of a 2 mohm part. Vishay says typical parts do better. If all four drifted 26 % the worst way, an open ground 2 would read up to 43.8 % and pass. At 5 % each everything still works (36.7 and 14.6 %), up to 18 % an open contact is still found, but good ones may be refused.
-  - **Measured on the finished board and stored (audit, 2026-12-23, first robot only):** at two currents, so the zero drops out, at least 10 A, through the board's own amplifiers and converter. Before the first run, after the first 10 hours with motors, then at every service. Stored like the bus calibration with board number, date and checksum, missing or wrong: no start. Steps in `BENCH.md`.
-  - **Replaced at more than 3 % from the first value, not 5 (audit, 2026-12-23).** The 5 % in the calculation have to cover everything: 3 of ageing, 1.5 of temperature, 0.5 of calibration. **For that U20 corrects with the stored values.** With 5 % of ageing on top it would be 7: good ones could then read 34 % and be refused. An open one would still be found, at most about 20 %.
+- **Measuring resistors: Isabellenhuette BVR-I-R002-1.0 for all six (RS1, RS2, RS3, RS5, RS7, RS8), drawn 2026-12-23, audit agreed.** Sheet of 12-September-2024:
+  - 2 mohm, 1 %, 50 ppm/K, 4 terminals, **under 3 nH,** 10.1 x 6.6 mm. At most 0.5 % after 2000 h with its inside up to 140 C, 1 % up to 170.
+  - Replaces Vishay's WSK2512: 250 ppm/K, up to 5 nH, and each ageing test allows 1 % **plus 0.5 mohm,** 26 % of 2 mohm. With that an open ground 2 could have read 43.8 % and passed.
+  - **Footprint from KiCad (`R_Shunt_Isabellenhuette_BVR4026`), checked by brake against the sheet's pad drawing: fits** (0.9, 0.8, 5.5, 10.6 and 7.3 mm). **audit still compares it pin by pin, since they didn't draw it.** Both small pads are on the same long side, 1 and 2 at one end, 3 and 4 at the other.
+  - **Six of them take about 330 mm2 more board** than before. If that doesn't fit: Bourns CSS2H-2512K-2L00F for RS1, RS2, RS7, RS8 only (1 % after 2000 h, 0.5 % from soldering, 75 ppm/K, two terminals, under 5 nH).
+  - Its height isn't in the sheet. To be asked or measured, at most 5 to 6 mm may stand on the board. Price and stock not looked up.
+  - **Measured on the finished board and stored (audit, 2026-12-23):** at two currents, so the zero drops out, at least 10 A, through the board's own amplifiers and converter. Before the first run, after the first 10 hours with motors, then at every service. Stored like the bus calibration with board number, date and checksum, missing or wrong: no start. U20 corrects with the stored values. Steps in `BENCH.md`.
+  - **Replaced at more than 3 % from the first value (audit).** With 0.3 of temperature and 0.5 of calibration that's 3.8 % in all, counted as 4. Longer intervals can be proposed once there are measurements.
   - RS8 has no amplifier. In the same run its voltage is measured with a voltmeter at its own small pads.
-  - **Before free walking: a type whose maker promises its ageing** (audit). nerv needs the same. **Found, from the makers' sheets, proposed, not decided and not drawn (2026-12-23):**
-    - **Isabellenhuette BVR, 1 and 2 mohm** (issue 12-September-2024): under 3 nH, 50 ppm/K, at most 0.5 % after 2000 h with its inside up to 140 C, 1 % up to 170. 4 terminals, 10.1 x 6.6 mm, footprint in KiCad. BVR-I-R002 for RS3 and RS5, **the only one found that promises the 3 nH** the short-circuit sensing needs.
-    - **Bourns CSS2H-2512, 1 and 2 mohm** (rev. 01/26): at most 1 % after 2000 h at 130 C on its terminals, 0.5 % from soldering, 75 ppm/K, as small as today's. 1 mohm under 2 nH, **2 mohm only under 5.** Two terminals, the sense tracks branch off inside the pads, so the layout decides how exact it is. Would do for RS1, RS2, RS7, RS8.
-    - Out: Littelfuse L4CL (2 % **plus 0.5 mohm**), TT LRMA (275 ppm/K at 1 mohm, two terminals).
-    - **Cheapest to change before the layout,** nothing is laid out yet. The bigger BVR need room. Price and stock not looked up.
-    - Small print: Bourns doesn't recommend its parts where a failure may injure someone, except with written approval, otherwise at the user's sole risk. Isabellenhuette has no such line, it leaves the check to the customer.
-  - No pulse curve in the sheet, only a link to a calculator. 0.2 J per stop is small, but that is my estimate.
 - **Not one plug per channel:** with one open, the other channel has only two capacitors, up to 57.3 V in an older, simpler sum.
 
 **How an open contact is found: a 2 mohm resistor in series with each of the four, and an amplifier on three.** What goes in through the two plus contacts comes out through the two grounds, so ground 2 is plus 1 + plus 2 - ground 1.
@@ -451,12 +446,12 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 
 | | plus 1, plus 2 | ground 1 | ground 2 (from the others) | audit wants |
 |---|---|---|---|---|
-| Good contact shows at least, both channels pulsing | 43.7 % | 43.1 % | **39.8 %** | at least 36 |
-| The same at the end of the allowed ageing (5 % in all) | 42.5 / 4.0 % | 41.0 / 1.8 % | 36.7 / 14.6 % | |
-| Open contact shows at most | 3.9 % | 1.8 % | 10.3 % | below 25 |
-| The same at 6 A steady | 43.3 / 5.1 % | 41.5 / 2.2 % | 39.4 / 12.9 % | |
+| Good contact shows at least, both channels pulsing | 44.3 % | 44.1 % | **41.3 %** | at least 36 |
+| Good / open at the end of the allowed ageing (4 % in all) | 43.0 / 4.0 % | 41.9 / 1.8 % | 38.0 / 12.9 % | |
+| Open contact shows at most | 3.9 % | 1.8 % | 8.2 % | below 25 |
+| Good / open at 6 A steady | 43.9 / 5.1 % | 42.5 / 2.2 % | 40.8 / 10.9 % | |
 
-With one channel only, ground 2 would fall to 37 to 41 %. That's why both pulse. **Assumed, the bench decides:** pack and wires 50 to 130 mohm, four port diodes, 2 steps of the converter after averaging. The motors' own capacitors are left out. They can feed the refill too, which changes the total (the 6 A and the comparison with the bus's drop), not the shares. **Passed by audit on paper at `a61fafef`, with 1 % for the measuring resistors. Vishay's sheet makes it 2.5 % (new, table above): 39.8 %. Accepted by audit (2026-12-23), a good contact now has to show at least 36 %, so that ageing fits.** The plug test runs only after all four limb ports are on, the bus has filled up and the ramp of 2 to 4 ms is over (agreed with nerv).
+With one channel only, ground 2 would fall to 37 to 41 %. That's why both pulse. **Assumed, the bench decides:** pack and wires 50 to 130 mohm, four port diodes, 2 steps of the converter after averaging. The motors' own capacitors are left out. They can feed the refill too, which changes the total (the 6 A and the comparison with the bus's drop), not the shares. **Passed by audit on paper at `a61fafef`, with 1 % for the measuring resistors. The new ones count with 1.3 %. A good contact has to show at least 36 % (audit, 2026-12-23), so that ageing fits.** The plug test runs only after all four limb ports are on, the bus has filled up and the ramp of 2 to 4 ms is over (agreed with nerv).
 
 **`Q3` stuck on isn't noticed by this board (audit), nerv blocks the start then** (nerv `9fa56d11`, 2026-12-23, by hand, nothing simulated). The board's own 2.7 mA cost 6 to 7 V behind nerv's 2.35k, `Q3` stuck on makes it about 14. nerv now measures the brake bus: **no port comes on more than 9 V below the pack** (nerv `7106946e`; accepted by audit). The ports also rise slower, so filling this board's capacitors takes 6 to 8 A instead of about 65.
 - **The self-test's pulses come on top (brake, by hand):** 0.85 V per channel and pulse, 1.7 V for both together, refilled only through 2.35k (4.4 s time constant). Three single pulses and one double right after each other: up to 11 V below the pack, about 3 to 5 s until it's under 9 again. From empty about 15 s. **So nerv waits and asks again instead of reporting a fault, for up to 20 s. After that it's a fault and there's no start (audit, 2026-12-23).** With `Q3` stuck on it never gets there. **The ports will rise faster (nerv, 2026-12-23):** the limb transistor isn't chosen, the first candidate failed. Expect about 20 A for about 1 ms into this bus at a 9 V gap, not 8. nerv sends rise time, current and voltage drop before drawing it, then the plug test's numbers get checked again. *nerv is also looking at charging everything slowly first, now planned with 1 A per port, so this bus is full after about 20 ms (audit hasn't agreed). The 9 V check has to come before that: it would hide a stuck `Q3`, which only draws a few mA.* **The ports really must stay off then (nerv, by hand, read from TI's curve by eye, multisim will run it):** the port's transistor stands a gap of 9 V, 14 V not. **Only about 2 V are left to the limit: tell nerv before the 2.7 mA or the pulses grow.**
@@ -815,14 +810,14 @@ nerv keeps the full list (`electronics/nerv/STATUS.md`).
 
 - **L3, L5: Coilcraft 2222SQ-221G** (document 720-1, revised 12/01/21): "This product may not be used in medical or high risk applications without prior Coilcraft approval."
 - **F11, F12, F21, F22: Littelfuse 0466.125NRHF** (466 series, revised 06/21/23): "Littelfuse products are not designed for, and shall not be used for, any purpose (including, without limitation, automotive, military, aerospace, medical, life-saving, life-sustaining or nuclear facility applications, devices intended for surgical implant into the body, or any other application in which the failure or lack of desired operation of the product may result in personal injury, death, or property damage) other than those expressly set forth in applicable Littelfuse product documentation."
-- **RS1, RS2, RS3, RS5, RS7, RS8: Vishay WSK25122L000FEA** (document 30108, 11-Dec-2023, legal page): "Vishay products are not designed for use in life-saving or life-sustaining applications or any application in which the failure of the Vishay product could result in personal injury or death unless specifically qualified in writing by Vishay. Customers using or selling Vishay products not expressly indicated for use in such applications do so at their own risk."
+- **RS1, RS2, RS3, RS5, RS7, RS8: Isabellenhuette BVR-I-R002-1.0** (12-September-2024): no such line. It says: "It is the customer's responsibility to validate that a particular product with the properties described in the product specification is suitable for use in the application intended." Vishay's WSK2512, which it replaces, and Bourns's CSS2H, the fallback, both have one.
 
 Littelfuse's is the strictest: it names no approval that would allow it. Amass's sheet has no such line. The other makers' sheets haven't been searched for such lines.
 
 ## Open
 
 1. multisim: peaks, chatter, hard short, bus arriving at once, and the new switch X. My model is simple.
-2. The WSK2512's inductance (bench, before the first run), JST's PH sheet, the 4.7 uF 100 V ceramics (assumed 5 to 10 uF together).
+2. The measuring resistors' inductance with their tracks (bench, before the first run), JST's PH sheet, the 4.7 uF 100 V ceramics (assumed 5 to 10 uF together).
 3. rose: new places for the board, the strip and all four capacitors. The right rail has to be redrawn (shoulder motor and openings) and then calculated.
 4. The short-circuit switch-off itself isn't covered by the self-test.
 5. TLV1805's own hysteresis is 14 mV typical without limits. 0 to 28 mV is assumed.
