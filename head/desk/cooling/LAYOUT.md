@@ -1597,3 +1597,11 @@ Cam: "i don't think we need a board at all - why doesn't the usb just connect th
 - **Wish for later:** before someone takes the head off, the software turns it to the stop on the side where only 45 degrees are left, counterclockwise from above.
 
 **Switch B also stops the current (nogn, 23 December, on paper):** its board stops drawing in hardware within 1 to 2 ms when both wake-up lines open or when B opens, each on its own. So one stuck short pad doesn't keep the current on. B is read through a large resistor, so nerv can still use it on the robot. Open: where B gets its voltage, nerv on the robot, the head on the desk, and the two must not feed each other. nogn settles that with nerv before drawing.
+
+**Neck motors' board, hart's plan (#272, 23 December, waits for audit; places reserved, not fixed; `neckboard.rs`, boxes against the shell):**
+- **Correction to the place above: the front upper corner has to be cut by 10, not 5.** 45 x 25 at x 13 to 38, z 95 to 140: with 5 cut it is 1.2 inside the shell, with 9 there is 0.8 of air, with 10 about 1.3. 40 high without a cut leaves 0.4.
+- **Missed before: the lid edge of the tray** reaches x 15 at z 126 to 129. The board's rear edge gets a notch 2.5 deep, z 124 to 133. Both cuts take about 6 % of the area.
+- **Second small board for the turning sensor, 14 x 10, lying flat, 6 high in all:** above the camera beside the main board, x 17 to 31, y 14 to 24 from the middle, z 126 to 132. About 6 to the shell, 4 to the camera's box, 2 to the tray's lid edge. Rigid holder on the frame. The camera's cable is not in the boxes. Zero and noise to be tested with the fan running.
+- **Converter at the lower edge towards the back,** over the fan. The cameras stand on both sides there (z 96 to 122), so the picture test decides.
+- **Heat 0.6 W, 1 at most,** not in the air sum yet, goes in with nogn's front board.
+- **Up to 20 wires cross the nod joint,** plus the motors' data lines. Asked gryp.
