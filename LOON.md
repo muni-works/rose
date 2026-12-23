@@ -57,7 +57,7 @@ A mechanical product is the same without the copper file: `params.loon`, one Loo
 
 ## When is an output "the same"?
 
-First test: rebuilt with the pinned vcad commit, the bytes are identical. That is the normal case, and it already holds for our schematics and kywy's STLs.
+First test: rebuilt with the pinned vcad commit, the bytes are identical. That is the normal case, and it already holds for our schematics and kywy's STLs. That says nothing about the shape being right.
 
 When the vcad commit changes, bytes may change, so we compare meaning. All of these must hold:
 
@@ -104,11 +104,29 @@ Our RS02 motor model shows why: it had a mounting pattern of four M4 on a 52 mm 
 
 The order package records the result of each check, the sampling spacing, the shop limits used and the hash of the file. If the file changes, the record is void.
 
+## Before a part can touch a person
+
+**Our own mark (coordinator, 2026-12-22): the force on a finger never exceeds 20 N where children can be near, or 40 N where only adults are.** It's the highest force ever reached at the tightest spot a finger can get into. Not an average, not a nominal value, and it holds for a new, worn, cold and warm robot.
+
+- **These are upper bounds, never targets.** Less is always better where it costs nothing.
+- **They are about pain, not injury.** The 40 N come from one study: 109 adults had a finger clamped in a car window until they said stop. On average that was 43 N (spread 20) at the middle joint of the index finger and 37 N (spread 18) at the front joint. [Hohendorff and others, 2011](https://wbldb.lievers.net/10023916.html), J. Biomech. 44(11), 2158. Only the summary was read.
+- **The study clamped a finger that was already in the gap. It says nothing about a moving part that strikes a hand.** A clutch limits the motor, not the moving part, so its speed near people needs a limit of its own.
+- **On paper, the average stays under 20 N until the peak is measured** (coordinator, 2026-12-22, for the 40 N limit). The peak can be about twice the average. For the mini's nod axis, [`head/NOD-PEAK-TEST.md`](head/NOD-PEAK-TEST.md) decides.
+- **No standard we found gives a number for children.** The study says thinner fingers stand less. The 20 N are our choice, about the average minus the spread. Limits for trained adults at work don't count here.
+- **Pressure counts too.** Every edge that can squeeze has a radius of at least 5 mm or a soft cover. That's a judgement, not from a source.
+
+**First remove the spot where a finger can be squeezed. That's a requirement, not one option among several.** At least 25 mm stay free everywhere a finger gets in, in every position up to both hard stops, with play, wear and tolerances taken off. Or a soft cover keeps fingers out and never pushes back with more than the limit above. 25 mm protects fingers, not a hand or a wrist: those spots are listed with their gap and highest force.
+
+**The mini's nod axis is locked by default** (coordinator, 2026-12-22). A person enables nodding on purpose, for one session. It falls back to locked at every power-up, after any stop and after every head swap. With a child in the room it stays locked, full stop, until there is a neck that's safe for a child's hand. It must not depend on somebody remembering to lock it, nor on the robot recognising a child: that's a program, and a program is not a guard. While locked, the head can't sag onto a finger. How it's locked is still open.
+
+A clutch or a motor limit isn't made weaker instead, if that makes a part swing further in a stumble. First case: the mini's head keeps its 1.8 N·m nod clutch, and the squeeze spot under the chin goes.
+
 ## Before a board can be ordered
 
 Matching the source is not enough. nerv, nogn, hart and torc were each called clean while their power paths ran through signal-width tracks. A board is orderable only when all of these hold:
 
-1. **DRC in KiCad 10.0.9**, planes refilled, read by type. `shorting_items`, `tracks_crossing` and unconnected items are all zero, and every `clearance` error is explained one by one. KiCad stops listing most types at 199, so 199 means "at least 199". **0 shorts from KiCad alone doesn't count for hand-laid copper:** unless it hangs on its own trace, a via on another net's pad, trace or via silently gets that net, and KiCad reports nothing. The copper check (point 8) compares with the Loon and is needed too.
+1. **DRC in KiCad 10.0.9**, planes refilled, read by type. `shorting_items`, `tracks_crossing` and unconnected items are all zero, and every `clearance` error is explained one by one. **A clean DRC only counts with the design's own rules**, so the rules check passes too: `shared/rules-check` with `--volts`, `--signed` and `--kicad`. It counts every distance, width, hole and edge rule, also those KiCad only calls a warning or ignores, and it finds tracks narrower than their class, which KiCad never reports. The result names KiCad's version, the checksums of the board, project and rules files the DRC ran with, how many nets each class has, and who compared the classes and limits with the Loon. Every net that can reach 30 V is in a class whose distance has a signed reason, and for each class KiCad has reported a gap that was too narrow on purpose. A result without all this doesn't count. KiCad stops listing most types at 199 and some, such as `clearance`, at 499, so 199 means "at least 199" and 499 "at least 499". **0 shorts from KiCad alone doesn't count for hand-laid copper:** unless it hangs on its own trace, a via on another net's pad, trace or via silently gets that net, and KiCad reports nothing. The copper check (point 8) compares with the Loon and is needed too.
+   - **Open point: torc has no net classes,** so its 48 V nets get the same distance as every other net. It has no owner right now. Nobody edits the board; whoever takes it over adds the classes first.
 2. **Power check on the copper KiCad 10 filled.** Every declared power path meets its limits for resistance, voltage drop and temperature rise, at continuous and at peak current. The hottest via is checked too. The path must still hold with signal-width tracks removed.
 3. **No two pours of different nets overlap at equal priority.** DRC doesn't report this.
 4. **All its copper came from tools kept in a repo**, at a recorded commit. Nothing from a scratch folder.
@@ -119,15 +137,18 @@ Matching the source is not enough. nerv, nogn, hart and torc were each called cl
    - **Every power net's copper areas are drawn in the Loon.** An area that exists only on the board fails the check, unless its net is named with `--signal` because it carries no power. Boards finished before 2026-12-22 may use `--finished`, which only lists them, until they're redone.
    - **Open point: how much of each area is filled.** The check sees whether an area has any copper, not how much, and it doesn't read areas in the fab files. For hart-bms-hv, `pour_fill` measures it. On every other board a named person compares the filled copper of each power net with its outlines.
 9. **The bridge check passes** on every board with pack voltage: `shared/bridge-check`. Every part between a pack-voltage net and a logic net has a written result for "this part fails as a dead short", with a name, and none is unsafe. A listed part without a result blocks the order.
+   - **Every converter and regulator has its row** in [electronics/CONVERTER_FAULTS.md](electronics/CONVERTER_FAULTS.md), on boards without pack voltage too: its upper transistor shorts, what is the highest voltage on the low side, how long, what stops it, and which part there is the weakest. A missing row, a gap, or "not stopped" that nobody has accepted by name blocks the order.
 10. **The voltage check passes:** `shared/voltage-check`. The board's owner writes the highest normal and fault voltage of each net and signs it. No chip supply pin, connector, capacitor, clamp, diode or FET may be above its rating from the maker's sheet, or above 80 % of it for ceramic capacitors and connectors. A part without a rating, or a net without a voltage, is not checked and blocks the order.
 11. **The pad check passes, with `--loon`:** `shared/pad-check`. Every pad of the final KiCad board matches its source footprint: the whole copper outline with all its pieces, place, size, turn, hole, mask opening and paste. So does all copper drawn in the footprints. Every part has the footprint, place, side and turn the Loon gives it. A footprint without a source is not checked and blocks the order. A clean DRC doesn't replace this: vcad has written boards with wrong pads, and KiCad only sees the board it is given.
 12. **The fab files are exported by KiCad 10.0.9, from exactly the board file that passed these checks.** vcad's own Gerbers and drill files are never sent to a shop: they can have the same wrong pads. This is the one step where KiCad, not vcad, writes the shipped file (rule 3).
+13. **The land check passes:** `shared/pad-check/lands.ts`. Every footprint that isn't an unchanged KiCad 10.0.9 one has a record beside it: a named person, not the one who drew it, compared every pad's position, size and pin number and the pin 1 mark with the maker's drawing, seen from the top. No record, or a footprint changed since, blocks the order. The pad check can't replace this: it only compares the board with our own source.
+14. **The net check passes:** `shared/net-check`. Every pin with a net in the Loon ends on a pad with exactly that net in the final KiCad board. Every pad without a net, every part without any net and every net that reaches only one pin has a written reason, with a name. A clean DRC doesn't replace this: it only knows the nets the board has.
 
 **The pin check is a record kept next to the part.** It names the datasheet (document number and revision), who drew the part, who checked it and when. It has a table with one row per pin: number, name and function in the datasheet, then the same in our symbol, and the pad it lands on in our footprint. The footprint's view (top or bottom) and pin 1 are checked too. If the symbol, footprint or part number changes, the record is void.
 
 DRC, ERC and a netlist comparison can't catch these errors, because they all trust the symbol. Two that got through: hart-bms-hv's BQ77216 symbol had invented pin numbers, so its backup overvoltage protection didn't work. hart-bms-lv's SFH-1212A footprint sends pack current through the fuse's heater.
 
-The fab package records the KiCad version, the DRC count for each type, the power-check result, and the hash of the board they were run on. For the polarity, supply-parts, copper, bridge, voltage and pad checks it records the command, the counts, the commits of the board and of the check, and the file of a person's readings where there is one. If the board changes, the record is void.
+The fab package records the KiCad version, the DRC count for each type, the power-check result, and the hash of the board they were run on. For the polarity, supply-parts, copper, bridge, voltage, pad and land checks it records the command, the counts, the commits of the board and of the check, and the file of a person's readings where there is one. If the board changes, the record is void.
 
 A board's own checker can add to this evidence. It never replaces it: hart-bms-lv's own checker reported 0 shorts, and KiCad finds 14.
 
@@ -168,7 +189,7 @@ Found by searching rose and torc. Private repos list their own. "Checked" means 
 | `head/print_build.py`, `head/print/make_3mf.py` | cortex print STLs, rebuilt from the Loon's boolean tree in another kernel; plate 3MFs | it follows the Loon tree, but the result isn't compared |
 | deleted generator, not in the repo | hart mini, pro and max pack STLs and strips | no; can't be rebuilt |
 | `hart-route` (`main`, `finish_4l`, `fill_zones`) | hart-bms-lv tracks, vias and pours | pads and nets only |
-| `hart-route` `fab_export` | hart-bms-lv gerbers, drill, BOM, placement | no; front pads were spot-checked and match its board file |
+| `hart-route` `fab_export` | hart-bms-lv gerbers, drill, BOM, placement | **don't use:** its copper differs from the board file (back pads misplaced, custom pads incomplete, arcs missing). Fab files come from KiCad 10.0.9 |
 | nerv `fill_zones.rs` and routers, in `/tmp` | nerv A2/A3 pours and tracks | no, and not in any repo |
 | limb-controller `astar_fix`, `close_unconnected`, `stitch`, `manual_fixes` and others (Python) | tracks and vias edited on the KiCad board | pads and nets only |
 | brain `finish.py`; kore `art.py` | board finish; finish and silkscreen art | no |

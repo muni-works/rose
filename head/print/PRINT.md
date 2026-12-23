@@ -1,5 +1,7 @@
 # Cortex head: desk fit print
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../../electronics/BEFORE_FIRST_SESSION.md).
+
 > **DO NOT PRINT these for now (2026-12-22). Their export is being checked.**
 > - **Full head:** tub, floor and exhaust grille: `stl/cortex-full-tub.stl`, `-floor.stl`, `-exhaust-grille.stl`, and the plates `3mf/cortex-full-1-tub.3mf`, `-2-floor.3mf`, `-4-grilles.3mf`.
 > - **Mini head:** tub, floor and ear grilles: `stl/cortex-mini-tub.stl`, `-floor.stl`, `-ear-grilles.stl`, and the plates `3mf/cortex-mini-1-tub.3mf`, `-2-floor.3mf`, `-4-grilles.3mf`.

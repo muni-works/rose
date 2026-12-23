@@ -1,5 +1,7 @@
 # kore v0 footage: LPDDR5 routing, as it happened
 
+> **Made with a wrong memory footprint (rows 0.65 mm apart, the chip has 0.7).** The routed percentages, also in `runs.csv`, aren't kore's result, see [FOOTPRINTS.md](../FOOTPRINTS.md).
+
 Each file and what it shows. Numbers per run are in `runs.csv`; `moments.md` tells the story.
 
 | file | shows |

@@ -18,4 +18,4 @@ If probing the desk matters, B is the better one, and it frees the most room. A 
 
 Not checked: servo mounts, wiring, cap removal, whether B's bill reaches the desk, and the packing search with either option. A's cup comes within 0.1 mm of the head at the ends of its travel, so it needs to grow about 1–2 mm.
 
-Models: `loon/head-options.loon`, `loon/head-a-socket.loon`, `loon/head-b-neck.loon`. The approved look (`loon/kywy.loon`) and the printable parts are unchanged.
+Models: `loon/head-options.loon`, `loon/head-a-socket.loon`, `loon/head-b-neck.loon`. The approved look (`loon/kywy.loon`) and the fab parts are unchanged.

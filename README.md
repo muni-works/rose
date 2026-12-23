@@ -18,6 +18,8 @@ otherwise. Muni's overall plan, and where rose sits in it, is at
 | ![rose mini](body/renders/body-node/mini-34.png) | ![rose full](body/renders/body-node/full-34.png) |
 | rose mini with the cortex head (render) | rose full, same design language (render) |
 
+**Before you switch a robot on for a session:** tick [`PRE_SESSION.md`](PRE_SESSION.md). **Before you make or order anything:** the hold list, [`electronics/BEFORE_FIRST_SESSION.md`](electronics/BEFORE_FIRST_SESSION.md).
+
 ## Layout
 
 | path | what it is |
@@ -28,6 +30,8 @@ otherwise. Muni's overall plan, and where rose sits in it, is at
 | [`electronics/`](electronics) | The boards: [`nogn/`](electronics/nogn) (the brain), [`brain/`](electronics/brain) (superseded by nogn, kept for reference), [`nerv/`](electronics/nerv) (one per robot: power, stop and the motor buses; this board is for the mini, the full body needs its own power layout, see [`body/power/POWER.md`](body/power/POWER.md)), [`limb-controller/`](electronics/limb-controller) (superseded by nerv), and [`brand/`](electronics/brand) (logo footprints for board art). |
 | [`frog/`](frog) | frog, a 12-DoF research quadruped built from rose's limb module, cortex head, nerv and battery: sizing, CAD, renders, BOM and price ([`FROG.md`](frog/FROG.md)). Design study. |
 | [`sizing/`](sizing) | The size ladder ([`family.py`](sizing/family.py)) and the mega actuator sizing ([`MEGA-SIZING.md`](sizing/MEGA-SIZING.md)). |
+
+[`DECISIONS.md`](DECISIONS.md) lists what's been decided, by whom and why. A decision that isn't there doesn't exist.
 
 [`LOON.md`](LOON.md) is the standard for every design here: Loon is the source, and what must pass before a board or part can be ordered.
 

@@ -16,7 +16,7 @@ fn booted(adapter: bool) -> Rig {
     let mut r = Rig::new(HEALTHY);
     r.io.chg_ok = adapter;
     let mut r = r.boot();
-    r.run(200);
+    r.run(500);
     assert!(r.sim.fets_on());
     r
 }

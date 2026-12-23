@@ -109,6 +109,43 @@ A P28A gives about 50 mAh between 3.0 and 2.8 V (lygte-info.dk, 0.2 A). Nobody p
 - The chip's own shutdown below 2.0 V now waits 30 s, not 1 s, or the board would be off before the record is written. If the firmware dies, the chip's 5 s watchdog still opens the FETs.
 - Not tested on a real pack.
 
+**A cell that won't come back above 3.0 V ends the pack's life too** (Coordinator, 2026-12-22). Under 3.0 V the pack charges at 256 mA, and for one attempt it does so for **60 minutes in total**. By our figures a new P28A needs about 21 minutes from 2.0 V.
+- **Only real charging counts:** current into the cells while one reads under 3.0 V. Every minute is written to its own flash sector, `0x3BE000`, so a restart or another head doesn't start it again. A restart loses the minute that was running.
+- **Back to 0** only when every cell has stayed at 3.1 V or more for 10 minutes without charging. So deep discharges over the years don't add up.
+- **A count that can't be read or stored allows no such charge.** Normal charging isn't affected.
+- **What the user sees:** five flashes. **What the head gets:** stop code **11** (`0x8B` while active) and fault bit 13. The text for it: "don't charge, replace". No button clears it.
+- nogn's charge switch stops after 65 minutes by itself, as the backup.
+- At a bench, after replacing the cell: erase `0x3BF000` and `0x3BE000`, then restart.
+- Tested in simulation only.
+
+**The output is checked before the FETs close** (Coordinator, 2026-12-22). A shorted discharge FET shows nowhere while the pack runs, and then nothing can switch the head off any more.
+- **When:** at every start, and after every stop before the button works again. Not when only the processor restarts and the head is running.
+- **How:** both FETs off, two full rounds of measurements, then the output has to be at least 1.5 V under the cells' sum. A shorted FET leaves about 0.7 V, the charge FET's body diode. And less than 0.1 A may leave the cells. The head's own capacitors get 5 s to fall.
+- **If it stays live:** the pack stays off and says why. **What the user sees:** five flashes. **What the head gets:** stop code **12** (`0x8C` while active) and fault bit 13: "replace the pack". The button only makes it look again.
+- **The head has to shut down at once on code 12.** With the discharge FET shorted the pack can't switch it off, and the load runs through the charge FET's body diode: about 3 W at 4.7 A, by hand.
+- **Not found: a leak of up to about 0.1 A at the plug,** into whatever is connected at that moment. The board's own 22 mA are part of the reading, so the leak itself can be 78 mA before it's seen, give or take the reading's error. With nothing plugged in, no current flows, but the voltage shows a much smaller leak: microamperes are enough to lift an open output. **0.1 A at 12.6 V is about 1 W in the FET and empties a full P28A pack in about a day.** A leak that starts while the pack runs is found at the next start.
+- **Also not found:** a shorted charge FET.
+- **The start takes about 0.4 s longer,** two rounds of 189 ms.
+- **To measure:** the output voltage with both FETs off, hot, with nothing connected, and with a charger plugged in.
+
+**A dead protection chip ends with the FETs off** (Coordinator, 2026-12-22). Every other way to the gates goes through that chip. The processor has its own now: `AFE_DEAD` (GPIO9) high opens both FETs for as long as it stays high (circuit: rose#36). Tested in simulation only.
+- **It counts as dead** after 2 s without a valid answer, 3 s without a new round of measurements, or 1 s with its discharge FET on although it has to be off. After 1 s without a round the firmware first looks whether the chip has only restarted.
+- **What the user sees:** five flashes, if the chip still answers. **What the head gets:** stop code **13** (`0x8D` while active) and fault bit 13: "replace the pack". From a silent chip there are no frames at all.
+- **It stays off** until the button, also after a restart: the reason is in flash, and the pin goes high again within the first millisecond of normal running.
+- **The button gives it one more try:** the pin goes low, the chip has to keep its FETs off and finish two rounds, then the pack comes back. A chip stuck on connects the head for about 1 s then, without precharge.
+- **A restart of the processor alone** leaves the pin low and the head running.
+- **If the processor hangs with the pin low,** the chip's own trips and its 5 s watchdog are left.
+- **A dead chip can't switch the pack off for storage.** The board's 22 mA would empty a full P28A pack in about 5 days, so take it out and replace it.
+- **Still missing: the test of this path at every start.** An open `R83` shows nowhere. Needed before the first board runs, together with the test of the 3.3 V cut-off.
+
+**A second, slower overcurrent step** (Coordinator, 2026-12-22): 8 A for 10 s, on top of the chip's 10 A for 1 s. It protects the fuse from ageing; see `FUSES.md` (rose#36).
+- Time over 8 A adds up, and time under it takes it off again. So 3 s of load with 1 s of rest trips after about four rounds, and equal load and rest never does.
+- It counts in memory only: a restart in between starts it again. The trip itself is in flash and stays until the button, like any overcurrent.
+- The head may draw up to 7.8 A while it shuts down. That is 0.2 A below the step, so the current reading has to be right to 2 % there. To be measured.
+- If the processor hangs, this step is gone. The chip's 5 s watchdog opens the FETs then.
+
+Both tested in simulation only.
+
 ## Build and verification
 
 ```sh

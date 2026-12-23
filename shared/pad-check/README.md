@@ -38,7 +38,51 @@ Tolerance: 0.002 mm, and 0.05 degrees for a part's turn.
 **What it doesn't check**
 
 - The fab files. Export them from the checked board with KiCad, never with vcad.
-- Whether the source footprint fits the real part. That is the pin check's job.
+- Whether the source footprint fits the real part. `lands.ts` checks that somebody compared it, see below.
 - Nets, silkscreen and courtyard.
 - The outline and rules of keepouts inside a footprint. It compares only their number, and names the footprints that have some.
 - Pads on inner layers that KiCad leaves out because nothing connects there.
+
+## Does the footprint fit the real part?
+
+`pads.ts` can't tell: it only compares the board with our own source. kore's `U4` had a footprint with two pads lying across both of the chip's long pads, which would have shorted its 5 V input to its output, and every check passed.
+
+`lands.ts` lists every footprint that isn't byte for byte the KiCad 10.0.9 one: drawn by us, edited, or from elsewhere. Each needs a record that a named person has compared it with the maker's drawing.
+
+```
+node shared/pad-check/lands.ts board.vcad|board.kicad_pcb --footprints DIR [--footprints DIR]... --kicad DIR [--json]
+node --test shared/pad-check/lands.test.ts
+```
+
+- `--footprints` is the product's own folder, as above.
+- `--kicad` is the complete footprint folder from the `kicad/kicad:10.0.9` image. The check hashes all of it and stops if it is another version or has been changed.
+
+The record is a file beside the footprint: `NAME.land.json` next to `NAME.kicad_mod`.
+
+```json
+{
+  "footprint_sha256": "sha256sum NAME.kicad_mod",
+  "part": "TI TPS259470ARPWR",
+  "drawing": "TI 4225183/A, land pattern, SLVSFC9C page 73",
+  "date": "2026-12-22",
+  "drawn_by": "who drew the footprint",
+  "checked_by": "somebody else",
+  "seen_from": "top",
+  "fits": { "position": true, "size": true, "pin_numbers": true, "pin_1_mark": true }
+}
+```
+
+- **Compare every pad** with the maker's drawing: position, size and pin number, seen from the top, and the pin 1 mark on the silkscreen. Work from the drawing, not from the notes of whoever drew the footprint. If the maker shows the part from below, turn the drawing over first and say so in `drawing`.
+- Write `false` for whatever doesn't fit. The footprint then counts as wrong.
+- `pin_1_mark` may be `"not needed: "` with a reason, for example two equal pads. The other three can't.
+- For a footprint without a maker's drawing, such as a hole, a lug or a pad for a wire, `drawing` names what it was compared with: the screw, the lug's sheet, our own part's Loon.
+
+| Result | Meaning |
+|---|---|
+| fits | The record is complete, belongs to exactly this file, and somebody other than the drawer signed it |
+| wrong | The comparison found something that doesn't fit |
+| not checked | No record, an incomplete one, one signed by the drawer, or the footprint has changed since. Its sha256 is printed. Any change counts, even a comment |
+
+Wrong and not checked both block the order. The exit codes are the same as above. Footprints without pads, copper, mask or paste, such as art and notes, need no record.
+
+**It can't tell** whether the comparison was done well, or whether an unchanged KiCad footprint is the right one for its part. The second is point 5 of the order gate in `LOON.md`.

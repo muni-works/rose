@@ -24,10 +24,12 @@ pub mod cmd {
     pub const CELL2_VOLTAGE: u8 = 0x16;
     pub const CELL16_VOLTAGE: u8 = 0x32;
     pub const STACK_VOLTAGE: u8 = 0x34;
+    pub const PACK_VOLTAGE: u8 = 0x36;
     pub const CC2_CURRENT: u8 = 0x3A;
     pub const SUBCMD_LOW: u8 = 0x3E;
     pub const TRANSFER_BUF: u8 = 0x40;
     pub const TRANSFER_CKSUM: u8 = 0x60;
+    pub const ALARM_STATUS: u8 = 0x62;
     pub const INT_TEMP: u8 = 0x68;
     pub const TS1_TEMP: u8 = 0x70;
     pub const TS3_TEMP: u8 = 0x74;
@@ -57,7 +59,7 @@ type Setting = (u16, u16, usize);
 /// Every BQ76952 setting this firmware relies on (addresses: SLUUBY2B Table 13-37).
 /// Discharge levels are for the 2 mOhm shunt and the head pack; the parked 2S pack's still need their own review.
 /// A trip latches: SCD clears itself after 5 s and OCD after 3 s, but their latches (SCDL, OCDL) hold the FETs off.
-const fn settings(p: &PackProfile) -> [Setting; 58] {
+const fn settings(p: &PackProfile) -> [Setting; 59] {
     // The chip is left calibrated for 1 mOhm, so it reads twice the real current.
     let ocd3 = if p.max_discharge_ma > 16_384 { -32_768 } else { -2 * p.max_discharge_ma };
     [
@@ -130,6 +132,7 @@ const fn settings(p: &PackProfile) -> [Setting; 58] {
         (0x92A5, 80, 1),                // OTINT recovery
         (0x92AF, 3, 1),                 // time below a recovery level before a trip clears, s
         (0x92B2, 5, 2),                 // host watchdog, s
+        (0x926D, 0xF880, 2),            // factory alarms, and FULLSCAN: see `new_scan`
     ]
 }
 
@@ -143,6 +146,8 @@ pub struct AfeReading {
     pub cell_mv: [u16; 3],
     /// The whole stack, measured separately, in mV.
     pub stack_mv: u16,
+    /// The output, behind both FETs, in mV.
+    pub out_mv: u16,
     /// Signed CC2 current in mA (positive = charge, negative = discharge; 2 mOhm shunt -> 0.5 mA/LSB scaling).
     pub pack_ma: i32,
     /// Hottest cell, or the reading of a missing or shorted cell sensor, then the FETs, in 0.1 degC.
@@ -155,6 +160,8 @@ pub struct AfeReading {
     pub faults: FaultFlags,
     /// The chip reports a short or an overcurrent, and its discharge FET really is off.
     pub tripped: bool,
+    /// The discharge FET is told to be closed.
+    pub dsg_on: bool,
     /// Both FETs are closed.
     pub fets_on: bool,
     /// The heat or sensor cut-off the chip is in now, if any.
@@ -331,6 +338,18 @@ impl Bq76952 {
         self.send_subcmd(bus, subcmd::SHUTDOWN)
     }
 
+    /// Whether the chip has measured all voltages and temperatures anew since this last said yes. It answers reads
+    /// from its registers, so one that has stopped measuring would otherwise look healthy.
+    pub fn new_scan<B: I2cBus>(&self, bus: &mut B) -> Result<bool, BusError> {
+        const FULLSCAN: u16 = 1 << 7;
+        if self.read_u16(bus, cmd::ALARM_STATUS)? & FULLSCAN == 0 {
+            return Ok(false);
+        }
+        // Writing a 1 clears that bit and leaves the others.
+        self.write_reg_crc(bus, cmd::ALARM_STATUS, &FULLSCAN.to_le_bytes())?;
+        Ok(true)
+    }
+
     /// Poll active cell voltages, CC2 pack current, TS1/TS3 NTC temperatures, and Safety Status A/B/C.
     pub fn poll<B: I2cBus>(&self, bus: &mut B) -> Result<AfeReading, BusError> {
         let c1 = self.read_u16(bus, cmd::CELL1_VOLTAGE)?;
@@ -347,6 +366,9 @@ impl Bq76952 {
         // A cell driven backwards reads negative. That's a flat cell, not one at 65 V.
         let cell_mv = [c1, c2, c3].map(|c| (c as i16).max(0) as u16);
         let stack_mv = self.read_u16(bus, cmd::STACK_VOLTAGE)?.saturating_mul(10); // factory unit: 10 mV
+        // The same unit. Can read slightly below 0.
+        let out_mv = (self.read_u16(bus, cmd::PACK_VOLTAGE)? as i16).max(0) as u16;
+        let out_mv = out_mv.saturating_mul(10);
 
         // BQ76952 CC2 default userA = 1 mA with 1 mOhm; on our 2 mOhm Kelvin shunt, 1 LSB = 0.5 mA.
         let cc2_raw = self.read_u16(bus, cmd::CC2_CURRENT)? as i16;
@@ -375,12 +397,14 @@ impl Bq76952 {
         Ok(AfeReading {
             cell_mv,
             stack_mv,
+            out_mv,
             pack_ma,
             temp_dc,
             coldest_dc,
             die_dc,
             faults,
             tripped: faults.intersects(LATCHED_TRIPS) && !dsg_on,
+            dsg_on,
             fets_on: fets & 0b101 == 0b101,
             heat_stop: decode_heat_stop(sb),
         })

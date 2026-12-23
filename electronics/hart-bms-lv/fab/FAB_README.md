@@ -1,5 +1,7 @@
 # hart-bms-lv rev C — Fabrication & Assembly Package
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../../../electronics/BEFORE_FIRST_SESSION.md).
+
 > **DO NOT ORDER hart-bms-lv rev C, either variant (head or mini). On fab hold since 2026-12-22.**
 > **Safety issue, not just a dead board:** the SWD pad row `J4` sits on top of `U1`'s pins and shorts the pins that drive the protection FETs: `AFE_CHG` to `+3V3` and `AFE_DSG` to `GND`. `AFE_FUSE`, which fires the backup chemical fuse, is shorted to `SWDIO`. Pack protection can't be trusted. Don't connect cells to a board built from these files.
 > - KiCad 10.0.9 DRC (zones refilled) finds 14 shorts, all between overlapping pads: seven are `J4` on `U1`; the rest are `J1`/`SW2`, `R37` and `Y1` on `TP_B2`, `R34`/`D2`, and `D8`/`D10`/`D11`/`D12`. It also finds 65 unconnected items, 15 courtyard overlaps, 15 hole-to-hole errors, 4 copper-to-edge errors and 3 clearance errors (`J4` on unused `U1` pins).
@@ -9,11 +11,11 @@
 > - `VBAT_OUT` and `CHG_VSYS` pours overlap on `F.Cu` at equal priority (7.4 mm²), so fill order decides which net gets the copper. KiCad's DRC doesn't report it.
 > - The chemical fuse `F5` is wired wrong. On the SFH-1212A the fuse runs between terminals 2 and 4 (the long sides) and the heater ends at terminal 3 (a short side). Our footprint puts pack current through the short sides, so through the heater, and ties both fuse ends to the heater driver.
 > - The firmware is a library; no program for the board exists. It sets and reads back cell overvoltage and undervoltage, overcurrent, short circuit, charge and discharge temperature and the host watchdog, and keeps the FETs off if a setting doesn't hold. **Overcurrent, undervoltage, discharge temperature and the short-circuit level have only been tested against a simulated chip: don't order until they pass on hardware.** The `CFETOFF`/`DFETOFF` pins and the AFE's fuse output are still unused.
-> - The Gerber zip carries the shorts: all 322 front pads in its `F.Cu` match the board file. The placement is the same in `hart_bms_lv.loon`, so exporting again won't fix it.
+> - The deleted Gerber zip carried the shorts: all 322 front pads in its `F.Cu` matched the board file. The placement is the same in `hart_bms_lv.loon`, so exporting again won't fix it.
 >
 > Lift this only when the placement and power copper, `F5` and the firmware's protection setup are fixed, KiCad 10.0.9 DRC is clean on the re-routed board, new fab files are made, and Cam approves the order.
 
-Generated directly from `hart_bms_lv.kicad_pcb` via pure-Rust `fab_export` (RS-274X Gerbers, Excellon 2 drill, variant BOM/CPL).
+**The Gerbers and drill files were deleted on 2026-12-22.** They came from our own `fab_export`, whose copper differs from the board file's: back-side pads in the wrong place, custom pads incomplete, copper arcs left out. The tool now refuses to run. New ones come from KiCad 10.0.9 only, from exactly the board that passed its DRC. The BOM and CPL in `head/` and `mini/` came from the same tool and stay for reference, do not order from them.
 
 ## Board & JLCPCB stackup settings
 - **Dimensions:** `66.0 x 20.0 mm` (single PCB or 5-up V-score/mouse-bite panel)
@@ -23,7 +25,7 @@ Generated directly from `hart_bms_lv.kicad_pcb` via pure-Rust `fab_export` (RS-2
 - **Surface finish:** **ENIG-RoHS** (required for QFN-60 0.4 mm pitch `U3`, `J4` SWD pogo pads, and `TP_B0..B3` weld tabs)
 - **Solder mask / Silkscreen:** Matte Black / White (Muni board family standard)
 - **Min trace / space:** `0.10 / 0.10 mm` (`4 / 4 mil`), min via drill `0.25 mm` (`0.45 mm` pad)
-- **Verify before upload:** Spot-check `hart_bms_lv_revc_gerbers.zip` in JLCPCB Gerber Viewer, confirming the 4 `F.Mask` busbar relief bars over `B_NEG`, `B_FUSED`, `FET_MID`, and `VBAT_OUT` appear exposed for reflowed busbar/heavy solder fillet.
+- **Verify before upload:** Spot-check the new Gerber zip from KiCad in JLCPCB Gerber Viewer, confirming the 4 `F.Mask` busbar relief bars over `B_NEG`, `B_FUSED`, `FET_MID`, and `VBAT_OUT` appear exposed for reflowed busbar/heavy solder fillet.
 
 ## Assembly variants (`head` vs `mini`)
 

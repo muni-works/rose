@@ -70,6 +70,7 @@ Until this is measured, no design may count on the drive limiting what it return
 - **First edge ring, before the neck goes in:** the edge round the neck is its own part, pinned to the neck plate and not part of the chest shell: a hard ring with a soft ring on top. Measure its shape (0.3 mm allowed) and its position to the neck plate (0.5 mm allowed). The ball needs 1.97 mm of gap and has 2.0.
 
 - **Every assembled neck:** a 1.2 mm gauge has to fit between ball and edge all the way round, without pushing the edge aside: its top 13.5 mm is a soft ring that gives way under a finger. Check once more with the ring warm, at 45 °C.
+- **Edge round the neck, sagging:** measure its height and outside diameter new, and again after four weeks with the head on, once at room temperature and once warm. If it settles upward or outward, the gap to the nodding head gets smaller. **Pass:** aged and warm, it has grown by at most 0.5 mm outward or upward, in front and behind (gryp). The mini's head nods to 30 degrees at most, that's decided
 - **Edge round the neck, knock test:** on a test piece, break the bolt with a knock of 3 J, three times. **Pass:** no loose piece, no sharp edge a finger can reach, nothing fallen into the neck. That goes for the hard ring under the soft one too: by gryp's estimate up to 2 J can reach it. Both rings may be damaged and get replaced after such a knock; the neck plate and the chest shell may not be damaged. Then look at the coil and the strips next to it: with the head nodded down, the coil can touch the ring.
 - **Lock with its release button fitted.** Weigh the button's moving parts: 4 g at most. Press at the rod's end: 13 N at most when the lever is fully pressed, and never more than 40 N, however hard the button is pushed. Then knock the test piece as in a forward fall, 200 g measured on it, ten times. **Pass:** the switch SEAT never opens and the latch stays shut. The limits come from hand calculations by gryp and rose.
 
@@ -78,7 +79,8 @@ Until this is measured, no design may count on the drive limiting what it return
   - **Air at the neck: at most 10 C above the room.** Both inlets, chest and head, stay within 1 C of the room.
   - **One blower stopped,** with and without the flaps: flow, and air at the neck and leaving the chest. Then both stopped: how fast the chest warms up.
   - **Control wire open, shorted to minus and shorted to plus:** the blower must run at full speed each time. Also start current, current when blocked, and whether it starts again by itself.
-- **RS06, and every other motor type: current it draws when enabled and holding nothing,** at 48 V. We plan with 18 mA. For the RS06 that's a guess; we haven't found the figure in a public manual.
+- **RS06, and every other motor type: current it draws when enabled and commanded to zero,** at 36, 48 and 50 V, and at 5 to 10 V. nerv uses it to notice a hidden fault in a port. We plan with 18 mA. For the RS06 that's a guess; we haven't found the figure in a public manual.
+- **Every motor type on 58 V through 2.2 kilohm** (at most 27 mA), output free and then turned by hand: it must neither move nor hold. A double fault in nerv's port test could leave that on a plug after a stop
 
 Keep clear of the line of pull and wear eye protection: parts can fly when something breaks. Details: `arm/tool/neck/BENCH.md`, pull request #70.
 
@@ -94,6 +96,8 @@ On a test piece with the real parts: bare plate, 1 mm2 wire, crimped lug, toothe
 **A separate way to cut the pack, for all first tests** (required by the coordinator). A switch or pull-out plug in the pack lead, outside the robot, within reach of a person who does nothing else. It has to break the full current at 58 V DC, not just carry it. Before each session: pull it once with a small load and check that the motors lose power. The robot's own stop button doesn't replace it. **This goes for every test on this page that uses a pack.**
 
 - **For choosing the part later:** 40 A lasting (nerv's fuse), 58 V DC. A dead short can reach several hundred amps, but the fuse has to break that, not the switch. An ordinary battery plug isn't rated for being pulled under load.
+
+**Before each session, tick [`PRE_SESSION.md`](../PRE_SESSION.md).** One box you can't tick: no session.
 
 **Not before a stop button on a cable exists,** used from outside the 1.5 m circle. Test it first, with the motors unloaded: press it, and also pull its plug. Both must stop the robot.
 

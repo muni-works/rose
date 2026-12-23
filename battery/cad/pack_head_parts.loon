@@ -1,3 +1,8 @@
+; **DO NOT PRINT.** This is the old head pack (three 21700 cells). The P28A pack (three 18650 cells) replaced it on 2026-12-22.
+; Its opening for the plug (J3, XT30) is about 4.3 mm off in the lid and in the lower half: Y 23.0..37.4 instead of around the
+; connector's body at Y 27.5..41.5, so the wall covers the signal contacts. Not repaired on purpose.
+; The printed-part files (STL) were deleted; commit b2c627c1 had them.
+;
 ; hart-head hard shell & full mechanical assembly parts (3S1P P50B + hart-bms-lv rev C)
 ; Single source of truth for printable STLs (case-base.stl, case-lid.stl) and assembly views
 ; (closed, exploded, cutaway).

@@ -1,5 +1,7 @@
 # frog
 
+**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../electronics/BEFORE_FIRST_SESSION.md).
+
 > **Do not cut or order frog's plates: `wall-front`, `wall-rear` and `yoke-f2` bolt to the backs of the motors (mini, pro and max).** The hole patterns match RobStride's manuals, but they are the front patterns, drawn on plates that sit against the back.
 > - max (RS04): the back holes sit 13.2 mm in front of the end of the motor, behind a Ø94 cover, so a flat plate can't reach them.
 > - mini (RS02) and pro (RS03, RS06): the manuals show no mount on the back.

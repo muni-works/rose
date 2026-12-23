@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { RATINGS } from "./ratings.ts";
-import { check, wrong, type Part, type Schematic, type VoltsFile } from "./voltage.ts";
+import { check, wrong, type Between, type Part, type Schematic, type VoltsFile } from "./voltage.ts";
 
 /** Parts as [ref, value, { pin: net }, footprint]. */
 const board = (...parts: [string, string, Record<string, string>, string?][]): Schematic => {
@@ -224,4 +224,181 @@ test("a short fault that's incomplete is refused", () => {
   assert.equal(refused(good), undefined);
   for (const bad of [{ seconds: 0 }, { seconds: -1 }, { seconds: undefined }, { seconds: "1" }, { lasting: undefined }, { lasting: 49 }, { lasting: 91 }]) assert.match(refused({ ...good, ...bad }), /needs seconds/, JSON.stringify(bad));
   assert.match(refused({ ...good, worst: "" }), /worst/);
+});
+
+/** U1 at pack voltage, its 5 V pin with a capacitor, and a resistor to the processor's net. */
+const dead = (more: object = {}, extra: Parameters<typeof board> = [], file: object = {}) => {
+  const sch = board(["U1", "TLV757 test", { IN: "A", OUT: "SIG", EN: "STOP" }], ["C1", "1u 16V", { 1: "A", 2: "GND" }], ["R1", "47k", { 1: "A", 2: "LOGIC" }], ["R2", "1k", { 1: "A", 2: "GND" }], ...extra);
+  const entry = { chip: "U1", net: "A", parts: ["U1", "C1"], upTo: 50, otherwise: 5.5, safe: "latch 2", limit: { by: "R1", heats: "R1", watts: 0.05, rated: 0.1 }, noticed: { yes: true, how: "test" }, by: "someone else", ...more };
+  const v = { ...volts({ A: [5, 50], SIG: [3, 3], LOGIC: [3.3, 3.6], STOP: [3, 3], PACK: [50, 50] }), stop: ["STOP"], deadChips: [entry], ...file } as VoltsFile;
+  return { at: (ref: string) => check(sch, v).rows.find((x) => x.ref === ref && /^(IN=)?A/.test(x.pins))!, bad: () => wrong({ ...sch, nets: { ...sch.nets, PACK: sch.nets.PACK ?? [] } }, v) };
+};
+
+test("damage after a dead chip: signed by someone else it's its own result, for the parts named", () => {
+  assert.deepEqual(dead().bad(), []);
+  assert.deepEqual(["U1", "C1"].map((r) => dead().at(r).status), ["dead", "dead"]);
+  assert.match(dead().at("U1").why, /signed by someone else.*latch 2.*0.05 of 0.1 W.*Noticed.*stop nets: STOP/);
+  assert.match(dead({ noticed: { yes: false, how: "only by hand" } }).at("U1").why, /NOT NOTICED: only by hand/);
+  assert.equal(dead({ parts: ["U1"] }).at("C1").status, "over", "each row is signed on its own");
+});
+
+test("damage after a dead chip stays a fail when one condition is missing", () => {
+  const fails = (why: RegExp, ...args: Parameters<typeof dead>) => {
+    const row = dead(...args).at("U1");
+    assert.equal(row.status, "over", String(why));
+    assert.match(row.why, why);
+  };
+  fails(/U9 is on this net too/, {}, [["U9", "other chip", { 1: "A", 2: "GND" }]]);
+  fails(/J9 is on this net too/, {}, [["J9", "plug", { 1: "A", 2: "GND" }]]);
+  fails(/Q9 is on this net too/, {}, [["Q9", "FET", { G: "A", S: "GND" }]]);
+  fails(/D9 leads on to LOGIC/, {}, [["D9", "BAS21", { A: "A", K: "LOGIC" }]]);
+  fails(/R9 leads on to NOBODY/, {}, [["R9", "1k", { 1: "A", 2: "NOBODY" }]]);
+  fails(/belongs to a stop path/, {}, [], { stop: ["A"] });
+  fails(/gets 0.2 W and takes 0.1 W/, { limit: { by: "R1", heats: "R1", watts: 0.2, rated: 0.1 } });
+  fails(/signed by the board's owner/, { by: " Owner" });
+  fails(/nobody has signed/, { by: "" });
+  fails(/draft/, {}, [], { by: "" });
+  fails(/signed only up to 49 V/, { upTo: 49 });
+  fails(/other faults reach 7 V/, { otherwise: 7 });
+});
+
+test("another chip on a dead chip's net is fine when its own sheet says it takes the voltage", () => {
+  const [strong, weak] = ["LM5164", "TPS709"];
+  assert.equal(dead({}, [["U9", strong, { VIN: "A", GND: "GND" }]]).at("U1").status, "dead");
+  for (const part of [["U9", weak, { IN: "A", GND: "GND" }], ["U9", strong, { VIN: "A", FB: "A", GND: "GND" }], ["U9", "TPS4811", { G: "A", SRC: "GND" }], ["Q9", "CSD19532Q5B", { D: "A", S: "GND" }]] as Parameters<typeof board>)
+    assert.match(dead({ upTo: part[1] === "TPS4811" ? 112 : 50 }, [part]).at("U1").why, /9 is on this net too/, String(part[1]));
+});
+
+test("a dead chip loosens nothing in normal use", () => {
+  const nets = volts({ A: [7, 50], SIG: [3, 3], LOGIC: [3.3, 3.6], STOP: [3, 3] }).nets;
+  assert.equal(dead({}, [], { nets }).at("U1").status, "over");
+});
+
+test("a signature for a dead chip that's incomplete is refused", () => {
+  const cases: [RegExp, object, object?][] = [[/no such part: U7/, { chip: "U7" }], [/no such part: F9/, { limit: { by: "F9", heats: "R1", watts: 0, rated: 1 } }], [/no voltage/, { net: "NONE" }], [/needs "parts"/, { parts: [] }], [/"otherwise"/, { otherwise: undefined }], [/"safe"/, { safe: "" }], [/"noticed"/, { noticed: { how: "x" } }], [/needs "stop"/, {}, { stop: [] }], [/no such net/, {}, { stop: ["NIX"] }]];
+  for (const [why, more, file] of cases) assert.match(dead(more, [], file).bad().join(), why);
+});
+
+test("a Zener: leakage given, leakage unknown, conducting", () => {
+  const sch = board(["D94", "BZT52C5V1S (if U54 opens)", { K: "+3V3L", A: "GND" }]);
+  const at = (high: number, leaks?: Record<string, string>, by = "owner") => check(sch, { ...volts({ "+3V3L": [high, 20] }, by), leaks }).rows[0];
+  assert.equal(at(2).status, "within", "and it may conduct in a fault");
+  assert.equal(at(3.4).status, "open");
+  assert.match(at(3.4).why, /only given at 2 V.*5 mA from 4.8 V/);
+  assert.equal(at(3.4, { D94: "latch 2 stops" }).status, "within");
+  assert.equal(at(3.4, { D94: "latch 2 stops" }, "").status, "unsigned");
+  assert.equal(at(4.8, { D94: "latch 2 stops" }).status, "over", "no note helps once it conducts");
+  assert.match(wrong(sch, { ...volts({}), leaks: { D9: "x" } })[0], /no such part/);
+  assert.match(wrong(sch, { ...volts({}), leaks: { D94: "" } })[0], /no reason/);
+});
+
+/** A 10 V rail held by D1 behind R1 and R2, with an entry the audit can sign. */
+const held = ({ entry = {}, nets = {}, by = "owner", parts = {} as Record<string, string>, sign = "audit", print }: { entry?: object; nets?: Record<string, [number, number, number?]>; by?: string; parts?: Record<string, string>; sign?: string; print?: string } = {}) => {
+  const sch = board(["R1", parts.R1 ?? "4.7k 1W", { 1: "BUS", 2: "MID" }], ["R2", parts.R2 ?? "4.7k 1W", { 1: "MID", 2: "RAIL" }], ["D1", parts.D1 ?? "BZT52C10", { K: "RAIL", A: "GND" }], ["R9", "1k", { 1: "FAR", 2: "GND" }]);
+  const z = { ref: "D1", limitedBy: ["R1", "R2"], mA: { normal: 5, shorted: 10.3 }, hottest: 85, why: "holds the rail", ...entry };
+  const file = (signed?: object): VoltsFile => ({ ...volts({ BUS: [54, 58], MID: [32, 58], RAIL: [10.6, 12], ...nets }, by), conducts: [{ ...z, signed }] }) as VoltsFile;
+  const at = (signed?: object) => check(sch, file(signed)).rows.find((x) => x.ref === "D1")!;
+  const asked = /"print": "(\w+)"/.exec(at().why)?.[1];
+  return { bad: wrong(sch, file()), print: asked, row: at(sign ? { by: sign, print: print ?? asked } : undefined) };
+};
+
+test("a Zener that conducts on purpose: its own result once someone else has signed", () => {
+  assert.deepEqual(held().bad, []);
+  assert.equal(held().row.status, "conducts");
+  assert.match(held().row.why, /10.3 mA with one of R1 and R2 shorted: 0.11 W at 10.6 V, takes 0.19 W at 85 °C.*Signed by audit/);
+});
+
+test("a Zener that conducts on purpose fails without everything it needs", () => {
+  const fails = (why: RegExp, x: Parameters<typeof held>[0]) => {
+    assert.equal(held(x).row.status, "over", String(why));
+    assert.match(held(x).row.why, why);
+  };
+  fails(/nobody has signed/, { sign: "" });
+  fails(/board's owner/, { sign: "Owner" });
+  fails(/draft/, { by: "" });
+  fails(/0.19 W at 85/, { entry: { mA: { normal: 5, shorted: 20 } } });
+  fails(/takes 0.0 W at 150/, { entry: { hottest: 150 } });
+  fails(/may be up to 10.6 V/, { nets: { RAIL: [10, 12] } });
+  fails(/may be up to 10.6 V/, { nets: { RAIL: [6, 12] } });
+  fails(/none of R9 is on RAIL/, { entry: { limitedBy: ["R9"] } });
+});
+
+test("any change after signing voids it", () => {
+  const print = held().print!;
+  assert.match(print, /^[0-9a-f]{12}$/);
+  const changes: Parameters<typeof held>[0][] = [{ parts: { R1: "2.2k 1W" } }, { parts: { R2: "4.7k 0.5W" } }, { parts: { D1: "BZT52C10-7-F" } }, { entry: { hottest: 70 } }, { entry: { mA: { normal: 4, shorted: 10.3 } } }, { entry: { why: "other" } }, { entry: { limitedBy: ["R2"] } }, { nets: { BUS: [54, 60] } }, { nets: { RAIL: [10.6, 13] } }];
+  for (const x of changes) {
+    const { row } = held({ ...x, print });
+    assert.equal(row.status, "over", JSON.stringify(x));
+    assert.match(row.why, /something changed since audit signed/);
+  }
+});
+
+test("an entry for a conducting Zener that's incomplete is refused", () => {
+  const cases: [RegExp, object][] = [[/no such part: D7/, { ref: "D7" }], [/no such part: R7/, { limitedBy: ["R7"] }], [/not a Zener/, { ref: "R1" }], [/"limitedBy"/, { limitedBy: [] }], [/"limitedBy"/, { limitedBy: ["D1"] }], [/numbers/, { mA: { normal: 5 } }], [/normal <= shorted/, { mA: { normal: 5, shorted: 4 } }], [/numbers/, { hottest: undefined }], [/no reason/, { why: "" }]];
+  for (const [why, entry] of cases) assert.match(held({ entry }).bad.join(), why);
+});
+
+/** A comparator on a supply that rides on the 50 V bus, as nerv's U73. */
+const riding = ({ floats = { U73: { from: "V-", why: "rides on the bus" } } as VoltsFile["floats"], pins = {}, pairs = {}, by = "owner", extra = [] as Between[] }: { floats?: VoltsFile["floats"]; pins?: Record<string, string>; pairs?: Record<string, [number, number] | undefined>; by?: string; extra?: Between[] } = {}) => {
+  const sch = board(["U73", "TLV3201AIDBVR", { 1: "O", "V-": "N", "+": "IP", "-": "TH", "V+": "P", ...pins }]);
+  const all = { "P>N": [5.1, 6], "O>N": [5.1, 6], "IP>N": [5.1, 6], "TH>N": [5.1, 6], "IP>P": [0, 0.4], "TH>P": [0, 0.4], ...pairs };
+  const between = Object.entries(all).flatMap(([k, v]) => (v ? [{ a: k.split(">")[0], b: k.split(">")[1], high: v[0], fault: v[1], why: "test" }] : []));
+  const file: VoltsFile = { ...volts({ O: [50, 95], N: [50, 95], IP: [50, 95], TH: [50, 95], P: [50, 95] }, by), between: [...between, ...extra], floats };
+  return { bad: wrong(sch, file), rows: check(sch, file).rows };
+};
+const states = (x: Parameters<typeof riding>[0]) => [...new Set(riding(x).rows.map((r) => r.status))].sort();
+
+test("nerv U73: a chip that floats is compared with its own ground pin", () => {
+  assert.deepEqual(riding().bad, []);
+  assert.deepEqual(states({}), ["within"]);
+  assert.ok(states({ floats: {} }).includes("over"), "without the entry it counts from ground");
+  assert.deepEqual(states({ by: "" }), ["unsigned"], "a draft never passes");
+});
+
+test("a chip that floats still fails on its real limits", () => {
+  assert.deepEqual(states({ pairs: { "P>N": [5.1, 7.5] } }), ["over", "within"]);
+  assert.deepEqual(states({ pairs: { "P>N": [5.6, 6] } }), ["over", "within"]);
+  assert.deepEqual(states({ pairs: { "IP>P": [0, 1.5] } }), ["over", "within"], "an input above the supply");
+  assert.deepEqual(states({ pairs: { "O>N": [5.1, 8] } }), ["over", "within"]);
+});
+
+test("a chip that floats isn't checked without the written difference, or with a pin on ground", () => {
+  for (const k of ["P>N", "O>N", "IP>N", "TH>N", "IP>P", "TH>P"]) {
+    assert.ok(states({ pairs: { [k]: undefined } }).includes("open"), k);
+    assert.match(riding({ pairs: { [k]: undefined } }).rows.map((r) => r.why).join(), k.endsWith("N") ? /floats on N/ : /move apart|written/, k);
+  }
+  assert.ok(states({ pins: { "-": "GND" } }).includes("open"));
+  assert.ok(states({ pins: { NC: "GND" } }).includes("open"), "a pin without a rating too");
+});
+
+test("an entry for a floating chip that's wrong is refused", () => {
+  const says = (why: RegExp, ref: string, from: string, x: Parameters<typeof riding>[0] = {}) => assert.match(riding({ ...x, floats: { [ref]: { from, why: "test" } } }).bad.join(), why);
+  says(/no such part/, "U7", "V-");
+  says(/own ground pin/, "U73", "V+");
+  says(/own ground pin/, "U73", "VEE");
+  says(/is on ground/, "U73", "V-", { pins: { "V-": "GND" } });
+  assert.match(riding({ floats: { U73: { from: "V-", why: "" } } }).bad.join(), /no reason/);
+  const q = board(["Q1", "BSS123", { G: "A", S: "N", D: "B" }]);
+  assert.match(wrong(q, { ...volts({}), floats: { Q1: { from: "S", why: "x" } } }).join(), /only for chips/);
+  const sch = board(["U73", "TLV3201", { "V-": "B_NEG", "V+": "P" }]);
+  assert.match(wrong(sch, { ...volts({}), floats: { U73: { from: "V-", why: "x" } } }, { low: ["B_NEG"] }).join(), /is on ground/);
+});
+
+test("BAV99W goes by its pin numbers, because its symbol names them wrongly", () => {
+  const sch = board(["D44", "BAV99W", { 1: "GND", 2: "+3V3", 3: "IN" }]);
+  sch.components[0].pins.forEach((p) => (p.name = p.number === "2" ? "A" : "K"));
+  assert.deepEqual(new Set(status(sch, volts({ "+3V3": [3.3, 3.6], IN: [3.3, 58] }))), new Set(["D44 within"]));
+  assert.ok(status(sch, volts({ "+3V3": [3.3, 3.6], IN: [3.3, 101] })).includes("D44 over"));
+});
+
+test("a P-channel FET and two diodes in one package", () => {
+  const p = board(["Q60", "ZXMP10A13FTA", { G: "PT_G", S: "VIN", D: "GND" }]);
+  const between = (g: number) => [{ a: "VIN", b: "PT_G", high: g, fault: g, why: "test" }, { a: "PT_G", b: "VIN", high: 0, fault: 0, why: "test" }];
+  const at = (vin: number, g: number) => check(p, { ...volts({ VIN: [vin, vin], PT_G: [vin, vin] }), between: between(g) }).rows.map((r) => r.status);
+  assert.ok(at(58, 13).every((s) => s === "within"));
+  assert.ok(at(101, 13).includes("over"));
+  assert.ok(at(58, 21).includes("over"));
+  const two = board(["D131", "BAS21DW-7", { A1: "GND", K1: "X", A2: "GND", K2: "Y" }]);
+  assert.deepEqual(status(two, volts({ X: [58, 200], Y: [58, 201] })).sort(), ["D131 over", "D131 within"]);
 });
