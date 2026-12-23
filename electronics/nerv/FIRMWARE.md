@@ -55,6 +55,12 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 3. **Precharge:** the bus reaches 90 % in its usual time. Too slow or not at all: short or load on the bus.
 4. **Closes?** Both gate taps read about 12 V above the source, within 10 % of each other. Finds a broken gate line.
 5. **Opens?** `FT1_T` high: both gates down within 2 us (needs the planned "gate is on" signal), latches stopped, and the bus falls with its known time. Then the same with `FT2_T`, which stops latch 2 only.
+   - **Correction, nerv 2026-12-23, with audit: step 5 does NOT find a loose PNP base, a missing PNP or an open collector resistor.** The strike goes straight to each pad (`R971`, `R991`, `R972`, `R992`) and empties the gate without the PNP.
+   - ***Proposed* instead, two tests at every start, each gate by itself:**
+     - **5a, ordinary switch-off** (`HS_INP` low, no strike, no latch): 40 ms later both taps have to read empty. With a loose base or no PNP the gate stays nearly full (22 M against about 15 nF: about 0.3 s). The readback as drawn is enough.
+     - **5b, strike:** each pad has to be empty **before** `HS_G` falls, which comes 9 to 17 us later through the latch. Needs the fast signal per gate: one stored bit each, set by `HS_G` falling. *Not drawn.*
+     - *Left over:* an open collector resistor only makes the PNP slower, by hand a few us. multisim has to show whether that matters.
+   - **Start test again after 2 hours at the latest** (audit), because these faults stay hidden in between.
 - **Each test in step 5 stops a latch, so each needs a new press of the start button:** three presses after a trip, two at a normal start.
 - **Not found (multisim runs the first one, audit):** one of the two transistors open, one hold dead, a shorted strike diode, shorted turns in the choke, a shorted gate-clamp TVS.
 
@@ -67,7 +73,8 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
   - **Breaker commanded off and a gate still full after 100 ms:** its PNP or that PNP's base has come loose. That transistor is still on and the bus stays live. Both STOP latches off, ports off, no new arming (*proposed, audit hasn't read it*).
   - **At every start:** both gates have to read empty before and full after closing. Finds a stuck reading.
   - Reading outside 0 to 0.8 V above the source, or five missing in a row: counts as an empty gate.
-  - **Not seen:** one of a gate's two doubled traces broken (question is with audit), one of the two base resistors open.
+  - **Not seen, accepted by audit (2026-12-23) for the first robot in the support:** one of a gate's two doubled traces broken. Also not seen: one of the two base resistors open (multisim runs it).
+  - **Zero for each board:** after precharge and before closing, both gates are empty and all three taps sit at the bus voltage. Whatever they differ by there is resistor and buffer error: stored for this run and taken off. More than 0.15 V: no arming (*proposed*).
   - Stored in flash, a power cycle doesn't clear it, only a person after the repair.
 - Numbers and circuit: `VALUES.md`, "each gate is held at its own pad".
 
@@ -674,7 +681,7 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 - nerv stores which motor, which reason, and the time, **before the ports go off.** No arming until a person has cleared it.
 - **To measure (audit's pass mark):** over at least 30 minutes of the hardest motion we have, a healthy motor never misses more than two answers in a row. Three or more: find and fix the cause first, don't raise the five.
 - **Limp or jammed but still answering: a second way that doesn't need to know the motor** (audit): **`U26`.** The trunk leans further or tips faster than it ever does in the planned motion: everything off. Both this and the angle check per joint are wanted.
-  - **rose's figures** (`body/sit/SIT.md`, #192, 2026-12-22; simulated, few runs, no sensor noise). **Walking isn't simulated: no limits for walking.** Starting limits, *proposed, audit hasn't confirmed them; not built in*. Any one of them switches off:
+  - **rose's figures** (`body/sit/SIT.md`, #192, 2026-12-22; simulated, few runs, no sensor noise). **Walking isn't simulated: no limits for walking.** **Starting limits confirmed by audit** (2026-12-23, `892e5f87`), provisional, only for the robot in its support: standing, a held step, sitting down. They come on top of missed answers and a missing `U26`. *Not built in.* Any one of them switches all motors off:
 
     | | Limit | Highest in good runs, survivable pushes included |
     |---|---|---|
@@ -683,6 +690,9 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
     | the same, sideways | 7° | 6° |
     | tilt rate forward / back / sideways | 70 / 47 / 36 °/s | 62 / 42 / 32 °/s |
 
+    - **Limit to motors off within 20 ms** (rose's count). By hand yes, to be measured on the bench; "off" is the stop command arriving, the ports follow 5 ms later:
+      - *Joint:* about 10 ms after the 50 are over (5 ms cycle, answer, command).
+      - *Trunk and tilt rate:* about 17 to 18 ms: sensor and its filter 5, cycle 5, **a second reading over the limit** 5, command and motor 2 to 3. **So two readings in a row are all that fits.** More filtering would break the 20 ms. Whether two are enough against noise and knocks has to show on the bench.
     - Every simulated fall after such a fault went past both, the knees still at least 168 mm up. Joint: after 0.3 to 1.0 s standing or sitting, up to 1.6 in a held step. Tilt: up to 1.9 s, once 2.5.
     - **Not seen by either:** a limp or jammed joint that doesn't topple the robot, mostly while it stands still. So the person with the stop button stays.
     - Little room between good runs and limits (joint 0.8°, sideways 1°), and the runs have no sensor noise. Measure on the real robot before relying on them.
