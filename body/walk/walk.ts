@@ -24,6 +24,7 @@ export const JN = ['roll', 'pitch', 'yaw', 'knee', 'apitch', 'aroll'], LIM = [36
 export const GAIN = { kz: 1.4, kt: 140, dt: 16, mid: .03, dbl: .06, lift: .05, end: .82, kh: 220, dh: 5, ks: 1.5, up: 1, sm: .5, fx: 0, by: 1 } as { [k: string]: number }
 export type Opt = { mu?: number, slope?: number, bumps?: number, seed?: number, extra?: number, T?: number, step?: number, h?: number, vx?: number, vy?: number, wz?: number, push?: { t: number, J: V3 }[], mode?: 'walk' | 'stand' | 'squat', noise?: number, delay?: number, ctrl?: number, width?: number, log?: boolean, low?: number, limit?: number, waistMax?: number, g?: { [k: string]: number }, trace?: boolean, cap?: number, vary?: boolean, film?: boolean,
   lim?: number /* hip and knee motors held to this torque */, legs?: boolean /* legs can hit each other */, play?: number /* gear play, degrees */, est?: number /* position, speed and tilt from joint angles and a motion sensor instead of the simulator; 1 = the errors in EST */,
+  pre?: { A: number, V: number, every: number, age: number } /* the power board's limit as it would really run: every `every` ms it works out the current from joint readings `age` ms old and scales the commands to at most A amps at V volts */,
   body?: (x: string) => string /* changes the robot's description */, hook?: (h: Hook) => number[][] | null /* for falls: may take over the leg torques; the run then goes on to T */ }
 export type Hook = { mj: any, m: any, d: any, t: number, tilt: number, qa: number[][], va: number[][], U: number[][] }
 // errors of the estimate, each drawn once per run within +-: joint zero deg, tilt deg, accelerometer m/s2, gyro rad/s, centre of weight m; and noise per reading
@@ -93,7 +94,8 @@ export const run = (o: Opt) => {
   let Tl = .95 * Ts // how long steps really take, learned while walking
   // gait
   let st = 0, t0 = mode === 'walk' ? 1.2 : 1e9, phase: 'stand' | 'step' = 'stand', lift: V3 = [0, 0, 0], goal: V3 = [0, 0, 0], anchor: V3[] = [], steps = 0, yawRef = 0, swq = [...q0[1]], lateDrop = 0, prevGoal: V3 | null = null, lastTd = 0
-  const rec: { P: number, leg: number[], tq: number[], waist: number, regen: number }[] = [], peak = Array(6).fill(0), sq = Array(6).fill(0), maxW = Array(6).fill(0); let waistPk = 0, waistSq = 0, fall: number | null = null, n = 0, tiltMax = 0, stumble = 0, satT = 0, minStep = 9, tr2: string[] = [], capHit = 0; const film: number[][] = []
+  const rec: { P: number, leg: number[], tq: number[], waist: number, regen: number }[] = [], peak = Array(6).fill(0), sq = Array(6).fill(0), maxW = Array(6).fill(0); let waistPk = 0, waistSq = 0, fall: number | null = null, n = 0, tiltMax = 0, stumble = 0, satT = 0, minStep = 9, tr2: string[] = [], capHit = 0, scale = 1; const old: { q: number[][], w: number[][] }[] = []; const film: number[][] = []
+  const watts = (u: number[], ws: number[]) => u.reduce((sum, t, j) => { const w = ws[j], pm = t * w; let heat = j < 4 ? MOT.RS06.k * t ** 2 : 0; if (j > 3) { const a = t / LIM[j] * 14; heat = 2 * MOT.RS00.k * a * a } return sum + (pm > 0 ? pm / ETA : pm * ETA) + heat }, 0)
   const LM = LIM.map((l, j) => Math.min(l * (o.vary ? .9 : 1), j < 4 ? o.lim ?? 99 : 99)), flip = [0, 1].map(() => Array(6).fill(0))
   const pushes = (o.push ?? []).map(p => ({ ...p })), cmd = { x: 0, y: 0, w: 0 }
   for (let k = 0; k * dt < T; k++) { const t = k * dt
@@ -140,10 +142,14 @@ export const run = (o: Opt) => {
           if (on && j > 3) { const flat = mm(tr(mm(x.R, f.R)), rot(2, yawRef)), e = j === 4 ? (flat[2] - flat[6]) / 2 : (flat[7] - flat[5]) / 2; TF[i][j] = tq * (1 - light); QD[i][j] = x.q[i][j] + e; VD[i][j] = 0; KP[i][j] = light * .27 * g_.kh; KD[i][j] = .4 * g_.ks + light * .24 * g_.dh; continue }
           TF[i][j] = tq; if (on) { KP[i][j] = 0; KD[i][j] = (j < 4 ? 1 : .4) * g_.ks; VD[i][j] = x.dq[i][j] * .7 } else { KP[i][j] = [1, 1, .55, 1, .27, .27][j] * g_.kh; KD[i][j] = [1, 1, .6, 1, .24, .24][j] * g_.dh } } }
       if (Math.acos(clip(x.tR[8], 1)) / D > 50 || x.p[2] < .22) { fall ??= t; if (!o.hook) break } }
+    if (o.pre) { old.push({ q: qa.map(a => a.map(i => d.qpos[i])), w: va.map(a => a.map(i => d.qvel[i])) }); if (old.length > o.pre.age + 1) old.shift()
+      if (k % o.pre.every === 0) { const x = old[0], raw = [0, 1].map(i => TF[i].map((f, j) => f + KP[i][j] * (QD[i][j] - x.q[i][j]) + KD[i][j] * (VD[i][j] - x.w[i][j])))
+        const need = (s: number) => raw.reduce((a, u, i) => a + watts(u.map((v, j) => clip(s * v, LM[j])), x.w[i]), 120 + MOT.RS02.k * wT * wT + Math.abs(wT * d.qvel[wv]) / ETA)
+        let a = 0, b = 1; if (need(1) > o.pre.A * o.pre.V) { for (let q = 0; q < 14; q++) { const c = (a + b) / 2; if (need(c) > o.pre.A * o.pre.V) b = c; else a = c } scale = a; capHit += o.pre.every * dt } else scale = 1 } }
     // drives, 1 kHz
     let P = 0, Pr = 0; const leg = [0, 0], tqs: number[] = []
-    const power = (u: number[], i: number) => u.reduce((sum, t, j) => { const w = d.qvel[va[i][j]], pm = t * w; let heat = j < 4 ? MOT.RS06.k * t ** 2 : 0; if (j > 3) { const a = t / LIM[j] * 14; heat = 2 * MOT.RS00.k * a * a } return sum + (pm > 0 ? pm / ETA : pm * ETA) + heat }, 0)
-    const U = [0, 1].map(i => { const u = TF[i].map((f, j) => clip(f + KP[i][j] * (QD[i][j] - d.qpos[qa[i][j]]) + KD[i][j] * (VD[i][j] - d.qvel[va[i][j]]), LM[j]))
+    const power = (u: number[], i: number) => watts(u, va[i].map(a => d.qvel[a]))
+    const U = [0, 1].map(i => { const u = TF[i].map((f, j) => clip(scale * (f + KP[i][j] * (QD[i][j] - d.qpos[qa[i][j]]) + KD[i][j] * (VD[i][j] - d.qvel[va[i][j]])), LM[j]))
       for (let j = 0; j < 6; j++) { const w = d.qvel[va[i][j]], w0 = j < 4 ? MOT.RS06.w : MOT.RS00.w; if (u[j] * w > 0) u[j] = clip(u[j], LM[j] * clip(2.5 * (1 - Math.abs(w) / w0), 0, 1)) } // above 60 % of the no-load speed the torque falls to nothing
       const over = Math.abs(u[4]) / LIM[4] + Math.abs(u[5]) / LIM[5]; if (over > 1) { u[4] /= over; u[5] /= over } return u })
     // gear play: when the torque changes direction, the motor first crosses the gap and nothing arrives

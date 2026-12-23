@@ -53,9 +53,18 @@ Run: `npm i`, then `node --experimental-strip-types cases.ts walk 5`. Groups: st
 - **8.5 N.m at the waist is enough** for walking, curves and shoves. Getting up from sitting gave the same with 17, 8.5 and 4.
 
 ## Battery current
-- **Condition for walking on battery: all motors together stay under 28 A,** on top of the torque limits, until nerv and rose agree on something else. **Not solved yet:** in the simulation the limit acts every millisecond, but commands only come every 10.
-- **It costs nothing in stability:** over eight kinds of hard cases, 52 of 80 runs stayed up with it and 53 without; plain walking 10 of 10 both ways.
-- **Without that limit, at the lowest pack voltage (36 V), single milliseconds:** 57 A for the whole robot after a shove from the front, for up to 6 ms above the pack's 50 A; 41 A in one leg over 10 mm bumps, close to the 45 A at which its port opens. With the limit one leg draws 25 A at most.
+- **Condition for walking on battery: the whole robot is held to 28 A,** on top of the torque limits. nerv works out the current from the last joint readings before each command goes out, and scales all commands down if it would be too much.
+- **That works at the real rate.** 90 runs each at 36 V, readings as old as the time between two commands, peaks of single milliseconds, falls included:
+
+| | One leg, highest | Whole robot, highest | Hard runs that stayed up |
+|---|---|---|---|
+| No limit | 49 A | 81 A | 53 of 80 |
+| Limit every 5 ms | 32 A | 41 A | 53 of 80 |
+| Limit every 10 ms | 33 A | 48 A | 53 of 80 |
+
+- **Needed: under 44 A per leg and 50 A in total,** so 5 ms has room and 10 ms has almost none. Plain walking was 10 of 10 every time.
+- "No limit" leaves out the last 0.3 s before a fall. Without the limit, runs that later fell drew far more than the ones that stayed up (57 A).
+- **Arms aren't in these numbers.** 120 W for computer and electronics is. The limit has to count the arms too. Not tested: a wrong efficiency or torque reading in nerv's sum.
 - **Lasting:** 6 to 9 A for the whole robot at 44 V, 2.5 to 4.6 A per leg at 36 V. One leg is above 17 A for up to 19 ms walking, 64 ms backward, 123 ms after a shove.
 - The model's motors don't get slower on an empty pack, so its peaks are more likely too high than too low.
 - **Nothing flows back to the pack on average.**
@@ -72,9 +81,10 @@ Run: `npm i`, then `node --experimental-strip-types cases.ts walk 5`. Groups: st
 | Fold, onto a mat | 0 / 1,050 N | 40 / 49 | 68 / 125 | 0 / 2.4 kN |
 
 - **Fold is the gentlest.** It starts at 25 degrees of tilt, or at 14 if it tips quickly. nerv's cut-off at 60 degrees comes much later.
-- **It isn't enough on a hard floor:** 189 N.m is above the 180 the chest was calculated for, and the shoulder takes up to 4.5 kN. The neck's 100 N.m hasn't been compared with skul's limits yet.
+- **It isn't enough on a hard floor:** 189 N.m is above the 180 the chest was calculated for, and the shoulder takes up to 4.5 kN. 
 - **These loads depend on how hard floor and covers are, and that's a guess.** The comparison counts, not the numbers.
-- **Rule: no free walking on a hard floor without a rope** until this is solved or measured. The first real steps are on a gantry or rope anyway.
+- **The neck and head aren't proven for a fall either, on a mat as well.** skul worked it out by hand: at 102 N.m the claws of the neck joint are at their limit, the neck motor's bearing has no published bending limit, and the head shell is made for 100 N, not 1,050 to 3,650. The simulated neck is stiffer than the real one and the head sits 15 to 30 mm too low, so these loads are rough.
+- **Rule: no free walking without a rope, on a hard floor or a mat,** until this is solved or measured. The first real steps are on a gantry or rope anyway.
 
 ## What is idealised
 - The ankle is two direct joints; the real one is driven by two motors through rods.
