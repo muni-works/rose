@@ -1569,3 +1569,7 @@ Cam: "i don't think we need a board at all - why doesn't the usb just connect th
 **Instructions have to say:** "press the latch or pull the plug"; to keep it off, pull the plug; once a month press the latch, the head has to go dark, if not, stop using it.
 
 **To measure on real parts:** how long the charger takes until the contacts are dead, against a quick turn by hand. Open with nogn: water on the wake-up line may only ever bring 5 V to the contacts.
+
+**Power on the desk (nogn, 23 December, by hand, `USB_C_INPUT.md` at `3bfd44a3`): a 100 W USB-C charger at 20 V with a 5 A cable.** The head's computer runs from it without a step-up. Lines through the lock: plus, ground, `CC1`, `CC2`; gryp checks the two new contacts. No head, no voltage; up to 0.65 s until it is gone after lifting. The head tells desk from robot by the voltage, 18 to 22 or 36 and more.
+
+**No owner:** Cam has limited nogn to the carrier board. 16.2 V for the motors, cut-out, power limits, speed and undervoltage cut-off, switch A on the motors, nod lock and self-test need a new owner (coordinator) and a board of their own, which has no place yet. Without them the head does not move near people. 76 x 61.5 and 72 x 29 stay reserved, not settled; a 5 V converter with its coil may come back.
