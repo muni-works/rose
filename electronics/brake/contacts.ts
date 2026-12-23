@@ -6,7 +6,7 @@ const f = (x: number, d = 1) => x.toFixed(d)
 const STEP = 2.85 / 4096, G = 50, SH = 2e-3, CS = 5e-12, CF = 330e-12, RF = 47e3   // CS: the converter's own 5 pF, from memory
 const OFF = { p: 20e-6 + 30e-6 * 10, m: 150e-6 }                                    // V at the input: INA290's offset plus 30 uA through a fuse of 10 ohm against one of 0; INA180's offset
 const FLOOR = { p: .025 / G, m: .005 / G }                                          // lowest output (TI, at most): a negative zero can't be seen, it reads as this
-const GAIN = { p: .001, m: .01 }, SHT = .01
+const GAIN = { p: .001, m: .01 }, SHT = Number(process.argv[2] ?? .025)   // shunt: 1 % plus 250 ppm/K over 60 K (Vishay 30108). node contacts.ts .05: as if it had drifted
 type Sig = { t: number[], i: number[] }
 const DT = 1e-7
 const diode = (i: number) => .0286 * Math.log(1 + i / 4 / 2.6e-8) + .02 * i / 4    // nerv's diodes between port and brake bus, four side by side (assumed: 0.5 V at 1 A each). The motors' own capacitors are left out

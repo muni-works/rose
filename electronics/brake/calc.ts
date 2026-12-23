@@ -89,7 +89,7 @@ for (const v of [50, 36, 24]) { const s = v / (1 + Rt / Rb), t = -49.9e3 * 3.3e-
   console.log(`6. test pulse at ${v} V: about ${f(t * 1e6, 0)} us, ${f(v * v / R * t, 2)} J, bus falls ${f(v / R * t / C, 1)} V`) }
 // Can the test tell 2.35 ohm from 4.7 ohm? Bus and current are read by the same converter with the same reference, so its error cancels.
 for (const v of [50, 24]) { const cold = 1 - 6e-4 * 45, warm = 1 + 6e-4 * 80   // resistor -20 to 105 C
-  const gain = .01 + .01 + .015 + .02, zero = (.15e-3 + .1e-3) + 4 * 2.85 / 4096 / 20   // shunt, amplifier, bus divider, sag; offset + drift, 4 steps of the converter (assumed)
+  const gain = .025 + .01 + .015 + .02, zero = (.15e-3 + .1e-3) + 4 * 2.85 / 4096 / 20   // shunt, amplifier, bus divider, sag; offset + drift, 4 steps of the converter (assumed)
   const i = (r: number) => v / (r + .03), good = v / (2.35 * 1.1 * warm + .03 + .1) * SH * (1 - gain) - zero, open = i(4.7 * .9 * cold) * SH * (1 + gain) + zero
   console.log(`   test at ${v} V: good pair reads at least ${f(good / v * 1e3, 3)} mV per V of bus, one open at most ${f(open / v * 1e3, 3)}: ${good > open ? "always told apart" : "NOT SAFE"}, gap ${f((good - open) * 20 * 1e3, 0)} mV after the amplifier`) }
 { const q = (r: number) => 50 / r * 81e-6; console.log(`   the same test shows an open capacitor: bus sags ${f(q(R * 1.1) / (C * 1.2), 1)} to ${f(q(lo) / (C * .8), 1)} V with both, ${f(q(R * 1.1) / (C * .6), 1)} to ${f(q(lo) / (C * .4), 1)} V with one. Per amp-second: ${f(1 / (C * .8) / 1e3, 2)} at most against ${f(1 / (C * .6) / 1e3, 2)} at least`) }

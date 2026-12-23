@@ -305,13 +305,13 @@
   "ends": "P1_AB (-), P1_AC (+) | P1_O (1), PA_3V (V+)",
   "by": "brake (Claude Opus 5.6)",
   "safe": true,
-  "why": "ONLY WITH THE RIGHT FUSE (F11 to F22, part open: at most 10 ohm, breaks 100 V DC). The bus comes onto the amplifiers' own supply until the fuse opens, all three can die. Through 3x 47k and diodes at most 6 mA reach the 2.85 V, D1 takes 15: U20 and U21 live, the brake works. The plug test then fails: no start"
+  "why": "ONLY WITH THE RIGHT FUSE (F11 to F22, Littelfuse 0466.125: 3.9 ohm nominal, breaks 50 A at 125 V DC; at 93.6 V that needs 1.9 ohm, the sheet gives no lowest value). The bus comes onto the amplifiers' own supply until the fuse opens, all three can die. Through 3x 47k and diodes at most 6 mA reach the 2.85 V, D1 takes 15: U20 and U21 live, the brake works. The plug test then fails: no start"
  },
  "U23": {
   "value": "INA290A2IDCKR (plus contact)",
   "ends": "P2_AB (-), P2_AC (+) | P2_O (1), PA_3V (V+)",
   "by": "brake (Claude Opus 5.6)",
   "safe": true,
-  "why": "ONLY WITH THE RIGHT FUSE (F11 to F22, part open: at most 10 ohm, breaks 100 V DC). The bus comes onto the amplifiers' own supply until the fuse opens, all three can die. Through 3x 47k and diodes at most 6 mA reach the 2.85 V, D1 takes 15: U20 and U21 live, the brake works. The plug test then fails: no start"
+  "why": "ONLY WITH THE RIGHT FUSE (F11 to F22, Littelfuse 0466.125: 3.9 ohm nominal, breaks 50 A at 125 V DC; at 93.6 V that needs 1.9 ohm, the sheet gives no lowest value). The bus comes onto the amplifiers' own supply until the fuse opens, all three can die. Through 3x 47k and diodes at most 6 mA reach the 2.85 V, D1 takes 15: U20 and U21 live, the brake works. The plug test then fails: no start"
  }
 }

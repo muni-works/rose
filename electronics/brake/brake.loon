@@ -16,7 +16,7 @@
 [let C0402 "Capacitor_SMD:C_0402_1005Metric"]
 [let C0805 "Capacitor_SMD:C_0805_2012Metric"]
 [let C1206 "Capacitor_SMD:C_1206_3216Metric"]
-[let SHUNT "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm"]
+[let SHUNT "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T2.21mm"]
 [let Q5B "brake:Texas_Q5B_SON-8_5x6mm"]    ;; TI's own pattern. Drawn by nogn, with its record, copied into lib/ (KiCad's TDSON-8-1 is Infineon's)
 [let C1210 "Capacitor_SMD:C_1210_3225Metric"]
 [let WIRE2 "Connector_Wire:SolderWire-2sqmm_1x02_P7.8mm_D2mm_OD3.9mm_Relief"]
@@ -122,9 +122,9 @@
     [part [str "Q" m 0] "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V 4mR" Q5B #["4" [str k "Y_G"] "1" [str k "_SH"] "2" [str k "_SH"] "3" [str k "_SH"] "5" [str k "_D"]]]
     ;; resistor off the board: pad 1 = behind X, pad 2 = to the choke
     [part [str "J" n] "Connector_Generic:Conn_01x02" "resistor wires 2 mm2: 2x TT WDBR1/2-4R7KLW in parallel" "Connector_Wire:SolderWire-2sqmm_1x02_P7.8mm_D2mm_OD3.9mm_Relief" #["1" [str k "_P"] "2" [str k "_RD"]]]
-    ;; keeps a hard short at the pads under the 400 A of the switches until Y opens: about 330 A at 0.2 uH. PART OPEN, and the board depends on it: without it 1,400 A flow.
+    ;; keeps a hard short at the pads under the 400 A of the switches until Y opens: about 330 A at 0.2 uH. The board depends on it: without it 1,400 A flow.
     ;; Air core, so nothing saturates. No copper under it on any layer, shunt and sense wires 15 mm away, encoders 50 mm. One measured on the finished board.
-    [part [str "L" n] "Device:L" "220n air core, 0.2 to 0.25u as built, Coilcraft 2222SQ-221 (sheet missing; glue along its length)" "Inductor_SMD:L_Coilcraft_2222SQ-221" #["1" [str k "_RD"] "2" [str k "_D"]]]
+    [part [str "L" n] "Device:L" "220n air core, 0.2 to 0.25u as built, Coilcraft 2222SQ-221G, 2 % (glue along its length)" "Inductor_SMD:L_Coilcraft_2222SQ-221" #["1" [str k "_RD"] "2" [str k "_D"]]]
     ;; freewheel path of choke and wires. Two in series: one shorted diode then doesn't connect the bus straight to the switches. The two 47k
     ;; share the voltage, so during a test the point between them sits near half the bus. At 0 V or at the bus, one of the two is shorted.
     [part [str "D" n 5] "Device:D_Schottky_AAK" "FSV20100V 100V 20A (freewheel, 1 of 2)" "Package_TO_SOT_SMD:TO-277A" #["1" [str k "_D"] "2" [str k "_D"] "3" [str k "_F"]]]
@@ -263,10 +263,10 @@
 [rfp "R106" "8.2k 0.5W (amplifier supply, 2 of 2)" R1206 "PA_2" "PA_3V"]
 [part "D101" "Reference_Voltage:LM4040DBZ-3" "LM4040CIM3-3.0/NOPB (3.0 V for the amplifiers)" "Package_TO_SOT_SMD:SOT-23" #["1" "PA_3V" "2" "GND"]]
 ;; Plus side. The inputs sit straight on the bus, and TI allows 10 ohm at most in front of them. So a small fuse each: an amplifier that shorts then can't pull
-;; the bus down. PART OPEN: at most 10 ohm cold, breaks 100 V DC.
+;; the bus down. Littelfuse 0466.125: 3.9 ohm nominal, breaks 50 A at 125 V DC.
 [map [fn [[n sc sb out]]
-  #[[part [str "F" n 1] "Device:Fuse" "125mA 125V 1206 (amplifier shorted; PART OPEN)" "Fuse:Fuse_1206_3216Metric" #["1" sc "2" [str "P" n "_AC"]]]
-    [part [str "F" n 2] "Device:Fuse" "125mA 125V 1206 (amplifier shorted; PART OPEN)" "Fuse:Fuse_1206_3216Metric" #["1" sb "2" [str "P" n "_AB"]]]
+  #[[part [str "F" n 1] "Device:Fuse" "125mA 125V 1206 (Littelfuse 0466.125NRHF, amplifier shorted)" "Fuse:Fuse_1206_3216Metric" #["1" sc "2" [str "P" n "_AC"]]]
+    [part [str "F" n 2] "Device:Fuse" "125mA 125V 1206 (Littelfuse 0466.125NRHF, amplifier shorted)" "Fuse:Fuse_1206_3216Metric" #["1" sb "2" [str "P" n "_AB"]]]
     [part [str "U2" [+ n 1]] "Amplifier_Current:INA290A2xDCK" "INA290A2IDCKR (plus contact)" "Package_TO_SOT_SMD:SOT-353_SC-70-5" #["4" [str "P" n "_AC"] "5" [str "P" n "_AB"] "3" "PA_3V" "2" "GND" "1" out]]
     [c [str "C10" n] "100n 50V" "PA_3V" "GND"]]]
   #[#[1 "P1_SC" "P1_SB" "P1_O"] #[2 "P2_SC" "P2_SB" "P2_O"]]]

@@ -62,7 +62,7 @@ BRK_BUS --+-- switch AX --- resistor A --- choke --- switch AY --- shunt --- GND
 
   - Planned changes: R91-R94 0.15 ohm, air coil, and **no start above 0.165 ohm per capacitor.** Nearly all of the gain comes from that start block: with old capacitors in the cold the robot doesn't start.
   - With the planned changes and 20 uF: four old at -10 C 55.8 V, four new at 20 C 55.3 V. The motors' own terminals see up to 57.5 V, they report a fault at 60.
-  - **With nerv's new coil in each port, between plug and diode (nerv, 2026-12-23, `chain.ts`, last number):** 0.6, 1.0 and 1.5 uH change nothing that counts. One capacitor open, old, -10 C: port 56.05 V as before, at the plug 56.1, motor 56.8 instead of 56.7. One open and a second one gone: 56.55 V, motor 57.3. The peak builds up over about 1 ms, far too slow for 1 uH to matter. **Without the 20 uF 56.6 to 56.7 V instead of 56.1 to 56.5,** motor up to 58.0 (three seeds). Counted with the 20 uF on the diode's side of the coil. Not simulated by multisim, not measured.
+  - **With nerv's new coil in each port, between plug and diode (nerv, 2026-12-23, `chain.ts`, last number):** 0.6, 1.0 and 1.5 uH change nothing that counts. One capacitor open, old, -10 C: port 56.05 V as before, at the plug 56.1, motor 56.8 instead of 56.7. One open and a second one gone: 56.55 V, motor 57.3. The peak builds up over about 1 ms, far too slow for 1 uH to matter. **Without the 20 uF 56.6 to 56.7 V instead of 56.1 to 56.5,** motor up to 58.0 (three seeds). Counted with the 20 uF on the diode's side of the coil, which is where nerv puts it (confirmed 2026-12-23, not drawn yet). Not simulated by multisim, not measured.
   - The added capacitor may have up to 2 ohm (old, cold): port still 56.1 V. **Decided (coordinator, 2026-12-22): one each on nerv's four limb ports P1 to P4, none on neck and waist.** So a leg in the wrong port can't go over the limit. If four don't fit, two at the legs are ok, but only if a leg plug physically can't go into an arm port: a label or a software check isn't enough. **Only planned, not fixed (nerv `db2f44bb`): the inrush hasn't passed.** By nerv's hand sums 5.4 A and 270 W as drawn, with 100 uF of motors. With a gate resistor of 100k instead of 10k 0.5 A and 27 W over about 15 ms, with 300 uF 1.2 A and 62 W. Needs the port transistor's safe-area curve and the measured motor capacitance. Space (about 470 mm2) is open as well.
   - **If they don't pass:** the same capacitance on nerv's brake bus has no inrush through the port switches, because that bus is precharged through 2.35k. Calculated just as good (56.1 V). It then has to be two in series, so that one shorted capacitor doesn't take down all limbs. *Idea, not checked by nerv.* Without any: 56.5 V, and then one more fault has no room left. The motors' own capacitance is extra margin only.
   - **Why neck and waist don't need one:** Worst case again, planned changes in, this port without its own capacitor, the rest of the power through a port with one:
@@ -271,8 +271,16 @@ CSD19532Q5B, 100 V. While braking 5.5 W conduction plus up to 3.6 W switching at
 - **Y ends the short, alone. After a hard short X may be dead, also stuck on** (audit). Even without any limit from X, Y sees at most 312 A of its 400. After any short-circuit trip nerv doesn't arm until the whole self-test has passed, X alone included.
 - **X takes less than Y: IR allows 140 A pulsed.** What follows is a bonus and not counted on. With 10 V on the gate it passes about 102 A at 50 V (112 with the highest Zener) and then has nearly the full bus across it: 6 to 7 mJ, chip about +15 K. That's IR's typical curve (fig. 3), the sheet gives no maximum. With 12 V it would be 140 A. multisim checks whether the falling drain pushes the gate higher for a moment.
 - TI allows 400 A pulsed in Y. What flows is about 0.02 A2s and warms neither copper nor wires noticeably. The choke then returns about 8 mJ through D35/D38.
-- **The choke isn't chosen, and the demand on it stays,** although X limits as well: X's limit is only a typical curve. Without both, 1,500 A would flow, far over the 400 of Y. No part before the maker's curve up to 310 A is in hand. It must keep 0.2 uH at 310 A and be at most 6 mm high. Coilcraft's sheet can't be downloaded automatically.
-- **Proposal, not decided: an air-core coil of 220 nH.** Without a core nothing saturates, so no curve up to 310 A is needed. Calculated with 0.22 uH: 302 A at most without any limit from X, Y takes 400. Candidate Coilcraft 2222SQ-221: 5.7 mm high and 5 A continuous according to shop listings, sheet missing. **Open:** tolerance (at least 0.2 uH), height with tolerance, wire, steel nearby. Estimated with 14 turns of 1 mm wire, 4.5 mm mean diameter:
+- **The demand on the choke stays,** although X limits as well: X's limit is only a typical curve. Without both, 1,500 A would flow, far over the 400 of Y. It must keep 0.2 uH at 310 A and be at most 6 mm high.
+- **Proposal, not decided: an air-core coil of 220 nH.** Without a core nothing saturates, so no curve up to 310 A is needed. Calculated with 0.22 uH: 302 A at most without any limit from X, Y takes 400. **Coilcraft 2222SQ-221 in 2 % (2222SQ-221G), sheet 720 read 2026-12-23:**
+  - **0.216 uH at least,** 0.209 in 5 %. The 2 % one leaves room for metal nearby. 5.94 mm high at most, 9.9 mm long, 11 mohm at most.
+  - **The 5.7 A on the front page is the best of the series, this one has 5.0 A. That is +20 K for good, and Coilcraft says it is no absolute limit.** Up to 145 C in all. Pulse of 25 A for 0.23 s: 1.6 J into 0.55 g, **about +8 K** (calculated). 330 A for some microseconds: under 0.1 K. The sheet says nothing about pulses.
+  - A channel stuck on at 25 A would heat it by about 30 K per second.
+  - **"May not be used in medical or high risk applications without prior Coilcraft approval."** For Cam and the coordinator to decide before anything is ordered.
+  - 2222SQ-271 isn't needed: 4.3 A, 2 mm longer.
+  - **Open:** measured on the finished board.
+
+  Estimated before the sheet, with 14 turns of 1 mm wire, 4.5 mm mean diameter:
   - **Heat:** +1.6 K in the longest fall. At 250 W for 5 s in one channel +6 K. The 5 A only count for longer than the rail lasts anyway
   - **Stray field on its axis at 25 A:** 1.1 mT at 10 mm, 0.14 at 20 mm, 0.04 at 30 mm, 0.01 at 50 mm (the earth's: 0.05). In a hard short 12 times that for about 1 us
   - **Short-circuit sensing:** a loop of 10 mm2 picks up 7.5 mV behind the filter at 10 mm, 2.2 at 15 mm, 0.9 at 20 mm. It trips at 79. So at least 15 mm away, axis not pointing at the shunt, sense wires as a tight pair. The light sensor's signal is a slow 2.85 V and isn't bothered by that
@@ -280,7 +288,7 @@ CSD19532Q5B, 100 V. While braking 5.5 W conduction plus up to 3.6 W switching at
   - **Height:** 5.7 mm of the about 6.4 above a 1.6 mm board. **Shaking:** two solder joints aren't enough for a coil on its own, so glue it down along its length
 
    The bus peaks don't get worse with 0.2 to 0.25 uH (`peaks.ts`). With a shunt of 5 nH normal switching reaches 80 mV and could trip the short-circuit switch-off (79 at the lowest), so the shunt must then stay at 3 nH or less
-- **Normal switching doesn't trip it:** with a shunt of 5 nH 71 mV arrive behind the filter, it trips at 79 to 86. Distributors give 0.5 to 5 nH for the WSK series, Vishay's own sheet is missing. **To be measured on the bench before the first run.**
+- **Normal switching doesn't trip it:** with a shunt of 5 nH 71 mV arrive behind the filter, it trips at 79 to 86. Vishay's sheet gives 0.5 to 5 nH for the whole series and nothing for 2 mohm, so 3 nH isn't promised. **To be measured on the bench before the first run.**
 - The latch can only hold from about 8 to 9.5 V of supply up (D39), because TI promises the comparator's output from 3.3 V only.
 
 ## Self-test
@@ -343,7 +351,15 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 **This board's side is drawn in `brake.loon` (2026-12-23). audit read it at `7ff6347f`: no wiring fault found, three amplifiers are enough. No signature, the fuses' sheet is missing. nerv has drawn its second plug (`J21`), without a place yet.** Two plus and two ground contacts, four wires, one common bus. Each contact alone has to carry 19 A for a whole fall (0.23 s).
 
 - **nerv's end: two XT30 as well, one plus and one ground each,** cable clip right beside each (nerv, 2026-12-22, planned, no place yet: on hold until the chest is decided). The locking Molex Mega-Fit 2x2 is out: mated it stands 16.8 mm high, nerv has 11. **XT30 have no latch,** so the clips have to hold them.
-- **This board's end: two XT30PW-F side by side,** because only 8 mm of height are allowed. Each carries one plus and one ground. Rated 15 A for good and 30 A for a minute (Amass, plug half).
+- **This board's end: two XT30PW-F side by side,** because only 8 mm of height are allowed. Each carries one plus and one ground. Amass's sheet for this socket (V1.2, read 2026-12-23): 500 V DC, 15 A rated, 30 A "momentary" **without a time**, 0.80 mohm, -20 to 120 C, 5.0 mm high, V0.
+  - **One contact carrying a full stop still holds:** 21 A for 0.23 s is under the 30 A, and makes 0.35 W and 0.08 J in 0.80 mohm (calculated). How long 30 A may last is only on the sheet of the plug half (a minute).
+  - **-10 C is inside its range, below -20 C is outside.** New capacitors may pass the start block at -20 C, so that block doesn't protect the plug. *Proposed to audit: no start below -10 C, read from the resistors' NTCs. A broken NTC wire reads very cold too, so it also means no start.*
+- **Measuring resistors, Vishay's sheet (30108, read 2026-12-23):**
+  - **The footprint was wrong and is changed:** 1 to 4.9 mohm have long terminals (2.21 mm) and need 3.30 mm pads. The 1.19 mm one is for 5 mohm and up.
+  - 250 ppm/K at 2 mohm, so 2.5 % with tolerance instead of 1 % (`contacts.ts`). Both channels together: good at least 39.8 %, open at most 10.3 %, limit 35 % stays.
+  - **Ageing isn't promised well enough:** each test allows 1 % **plus 0.5 mohm**, 26 % of a 2 mohm part. Vishay says typical parts do better. If all four drifted 26 % the worst way, an open ground 2 would read up to 43.8 % and pass. At 5 % each everything still works (36.7 and 14.6 %), up to 18 % an open contact is still found, but good ones may be refused.
+  - *Proposed to audit: compare the four with a known current on the finished board, store the values, repeat at every service. More than 5 % off: replaced.*
+  - No pulse curve in the sheet, only a link to a calculator. 0.2 J per stop is small, but that is my estimate.
 - **Not one plug per channel:** with one open, the other channel has only two capacitors, up to 57.3 V in an older, simpler sum.
 
 **How an open contact is found: a 2 mohm resistor in series with each of the four, and an amplifier on three.** What goes in through the two plus contacts comes out through the two grounds, so ground 2 is plus 1 + plus 2 - ground 1.
@@ -377,7 +393,10 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 | To U20 | 47k, 330 pF (16 us), a diode into the clamped 2.85 V |
 
 - **An amplifier that shorts:** puts the bus on its own supply and all three can die. At most 6 mA get through the three 47k. Together with a light shorted to its output (5.4 mA) that's 11.4, D1 takes 15 (audit): U20 and U21 live, braking doesn't notice. The plug test fails, no start.
-- **PART OPEN, and it matters (audit agrees they belong there): F11, F12, F21, F22, a small fuse in front of each plus input.** Without them a shorted amplifier lies across the bus with nothing to limit it. TI allows at most 10 ohm there, so a resistor can't do it. Needed: 1206, about 125 mA, at most 10 ohm cold with tolerance, at least 100 V DC, and it has to break the current the bus pushes through its **lowest** cold resistance (1 ohm: 94 A). No layout before that sheet is read. Sheet on the download list (Littelfuse 466).
+- **It matters (audit agrees they belong there): F11, F12, F21, F22, a small fuse in front of each plus input.** Without them a shorted amplifier lies across the bus with nothing to limit it. TI allows at most 10 ohm there, so a resistor can't do it. Needed: 1206, about 125 mA, at most 10 ohm cold with tolerance, at least 100 V DC, and it has to break the current the bus pushes through its **lowest** cold resistance (1 ohm: 94 A). **Sheet read 2026-12-23, Littelfuse 0466.125NRHF:** 125 V, breaks 50 A at 125 V DC, 3.925 ohm nominal at 25 C, -55 to 90 C.
+  - At 56.1 V 14 A flow, at 93.6 V 24 A. About 29 A at -20 C (estimated, copper's temperature behaviour). To pass 50 A at 93.6 V it would have to be under 1.9 ohm, half the nominal.
+  - **The sheet gives no lowest or highest resistance.** *Proposed to audit: measure all four before fitting, 2.5 to 6 ohm is good.*
+  - Blown it still has only "over 10,000 ohm": up to 5.6 mA at 56 V, 0.3 W. The plug test fails then, no start.
 - One fuse open: that contact reads wrong, no start.
 - **Why not fewer amplifiers:** four unknown currents, one rule (in = out), so three have to be measured. With only plus 1 and ground 1, a plug 2 that isn't plugged in at all looks like two good contacts at a higher current. Telling those apart would hang on how well the total is known, and that depends on the pack (7 to 14 A).
 - **Firmware rules for the plug test (audit's conditions, numbers from brake):**
@@ -412,14 +431,14 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 
 | | plus 1, plus 2 | ground 1 | ground 2 (from the others) | audit wants |
 |---|---|---|---|---|
-| Good contact shows at least, both channels pulsing | 44.4 % | 44.4 % | 41.6 % | above 40 |
-| Open contact shows at most | 3.9 % | 1.7 % | 7.7 % | below 25 |
-| The same at 6 A steady | 44.1 / 5.0 % | 42.8 / 2.2 % | 41.2 / 10.3 % | |
+| Good contact shows at least, both channels pulsing | 43.7 % | 43.1 % | **39.8 %** | above 40 |
+| Open contact shows at most | 3.9 % | 1.8 % | 10.3 % | below 25 |
+| The same at 6 A steady | 43.3 / 5.1 % | 41.5 / 2.2 % | 39.4 / 12.9 % | |
 
-With one channel only, ground 2 would fall to 37 to 41 %. That's why both pulse. **Assumed, the bench decides:** pack and wires 50 to 130 mohm, four port diodes, 2 steps of the converter after averaging. The motors' own capacitors are left out. They can feed the refill too, which changes the total (the 6 A and the comparison with the bus's drop), not the shares. **Passed by audit on paper at `a61fafef`.**
+With one channel only, ground 2 would fall to 37 to 41 %. That's why both pulse. **Assumed, the bench decides:** pack and wires 50 to 130 mohm, four port diodes, 2 steps of the converter after averaging. The motors' own capacitors are left out. They can feed the refill too, which changes the total (the 6 A and the comparison with the bus's drop), not the shares. **Passed by audit on paper at `a61fafef`, with 1 % for the measuring resistors. Vishay's sheet makes it 2.5 % (new, table above): 39.8 % is just under audit's 40, still over the limit of 35. audit hasn't seen that yet.** The plug test runs only after all four limb ports are on, the bus has filled up and the ramp of 2 to 4 ms is over (agreed with nerv).
 
-**`Q3` stuck on isn't noticed by this board (audit), nerv blocks the start then** (nerv `9fa56d11`, 2026-12-23, by hand, nothing simulated). The board's own 2.7 mA cost 6 to 7 V behind nerv's 2.35k, `Q3` stuck on makes it about 14. nerv now measures the brake bus: **no port comes on more than 10 V below the pack** (first 9, raised for the test pulse below) (accepted by audit). The ports also rise slower, so filling this board's capacitors takes 6 to 8 A instead of about 65.
-- **The self-test's pulses come on top (brake, by hand):** 0.85 V per channel and pulse, 1.7 V for both together, refilled only through 2.35k (4.4 s time constant). Three single pulses and one double right after each other: up to 11 V below the pack, about 1.5 s until it's under 10 again. From empty about 12 s. **So nerv waits and asks again instead of reporting a fault, for up to 20 s. After that it's a fault and there's no start (audit, 2026-12-23).** With `Q3` stuck on it never gets there. **Only about 1 V is left to the limit (nerv): tell nerv before the 2.7 mA or the pulses grow.**
+**`Q3` stuck on isn't noticed by this board (audit), nerv blocks the start then** (nerv `9fa56d11`, 2026-12-23, by hand, nothing simulated). The board's own 2.7 mA cost 6 to 7 V behind nerv's 2.35k, `Q3` stuck on makes it about 14. nerv now measures the brake bus: **no port comes on more than 9 V below the pack** (nerv `7106946e`; accepted by audit). The ports also rise slower, so filling this board's capacitors takes 6 to 8 A instead of about 65.
+- **The self-test's pulses come on top (brake, by hand):** 0.85 V per channel and pulse, 1.7 V for both together, refilled only through 2.35k (4.4 s time constant). Three single pulses and one double right after each other: up to 11 V below the pack, about 3 to 5 s until it's under 9 again. From empty about 15 s. **So nerv waits and asks again instead of reporting a fault, for up to 20 s. After that it's a fault and there's no start (audit, 2026-12-23).** With `Q3` stuck on it never gets there. **The ports really must stay off then (nerv, by hand, read from TI's curve by eye, multisim will run it):** the port's transistor stands a gap of 9 V, 14 V not. **Only about 2 V are left to the limit: tell nerv before the 2.7 mA or the pulses grow.**
 
 **One ground contact open:** 19 A through the other one put 0.15 V between the two boards' grounds. D2 and D3 are silicon and carry next to nothing at that voltage, also hot (estimate, the sheet has no value that low), R16 lets 1.5 mA through.
 
@@ -451,7 +470,7 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 | Double plug: the four small fuses | decide with the maker's sheet. No layout without it | brake, audit |
 | Double plug: nerv's side | `J21` drawn like `J17` (`9fa56d11`), place once the chest is fixed. Four wires of the same length and size | nerv |
 | Start block at 0.165 ohm per capacitor: **part of the protection (audit, 2026-12-23)** | no run with motors before the firmware has it and it was tested with added resistors (BENCH.md). No program path skips it. A measurement that fails or makes no sense also means no start | brake |
-| Coil 2222SQ-221 or -271 | decide with the maker's sheet: at least 0.2 uH with all tolerances, and the height | brake |
+| Coil 2222SQ-221G | sheet read, fits. Coilcraft wants to approve "high risk" uses | Cam, coordinator |
 | Load box: open ratings, two fuses, 10 A diode | only once Cam agrees to the build | brake, audit |
 | multisim's cases not run yet: **a short at the pads with 220 nH first** (the coil alone has to keep it under 400 A), nothing brakes at all, false trips, **one capacitor open and one hidden bad one** | needed before anyone signs | multisim |
 
@@ -473,7 +492,7 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 | **R324, R524: two 150k in series (R324 + R348, R524 + R548). R325, R525: two 200k in parallel (R325, R349, R525, R549)** | found by audit: with 300k shorted or 100k open the shutdown pin of Y's comparator gets 12 V once the short-circuit latch trips, it takes 5.5. U20 gets the same 12 V through 1M. Hidden until a hard short, so it takes two faults. With the change one failed resistor gives 4.96 V at most, 3.0 V in normal use. **U20 must read A_OCM and B_OCM as plain inputs without pull resistors,** never with its converter (4 V at most then) |
 | **47k between `LIVE` and U20's pin (R26)** | audit: that pin failing low blinds the cut-off at once. With 47k it can't. Failing high it only lifts `LIVE` to 0.5 V, the cut-off trips from 1.58 V on: one single failure less that drops the robot |
 | R91 to R94: 0.15 instead of 0.22 ohm | margin to 57 V |
-| Air coil instead of the powder core: L3, L5 = Coilcraft 2222SQ-221. **Sheet missing** | conditions below |
+| Air coil instead of the powder core: L3, L5 = Coilcraft 2222SQ-221G, sheet read | conditions below |
 | **Two plus and two ground contacts, each with its own 2 mohm, three amplifiers (2026-12-23).** See "The brake plug". Every other connection of the board stays the same, checked net by net, only U20 has the bigger package. **nerv's second plug has no place yet and the fuses' sheet is missing, so nobody signs this yet** | one open contact ends all braking |
 | Comment at D39, D59 | the latch holds from about 9 to 9.5 V of supply up, not 6 (audit) |
 
@@ -771,7 +790,7 @@ nerv keeps the full list (`electronics/nerv/STATUS.md`).
 ## Open
 
 1. multisim: peaks, chatter, hard short, bus arriving at once, and the new switch X. My model is simple.
-2. The choke's sheet, the WSK2512's inductance (bench, before the first run), JST's PH sheet, the 4.7 uF 100 V ceramics (assumed 5 to 10 uF together).
+2. The WSK2512's inductance (bench, before the first run), JST's PH sheet, the 4.7 uF 100 V ceramics (assumed 5 to 10 uF together).
 3. rose: new places for the board, the strip and all four capacitors. The right rail has to be redrawn (shoulder motor and openings) and then calculated.
 4. The short-circuit switch-off itself isn't covered by the self-test.
 5. TLV1805's own hysteresis is 14 mV typical without limits. 0 to 28 mV is assumed.
@@ -789,14 +808,14 @@ nerv keeps the full list (`electronics/nerv/STATUS.md`).
 | Polarity | 0 backwards, 23 diodes undecided |
 | Supply parts | 0 wrong, 5 of 24 chips partly checked, 19 without a rule |
 | Voltage (`brake.volts.json`) | **0 over** (U42 and U62 were, fixed 2026-12-22). **33 parts not checked by the program** (see below). **D311 and D511 are among them:** these Zeners hold the gate of X at 10 V and conduct on purpose. The 12 V type was marked red for that, the 10 V type isn't in the list, so this is no pass. audit checked both by hand on 2026-12-22 and agrees, for the BZT52C10 with 2.2k only |
-| Bridges (`brake.bridges.json`) | 45 of 45 answered by the designer. **The answers for U22 and U23 only hold with the right fuses (part open), audit's yes waits for their sheet.** U37 and U57 aren't listed since both their pins sit behind 10k: see the table of failures. audit agreed by name on 2026-12-22 (`25963a7e`) to U37, U57, R346, R347, R546 and R547. **That is void if R21, D5, D1, R1, R2 or one of these 10k change, or if anything else feeds the 2.85 V.** *D111 to D113 came later. audit's approval stands (2026-12-23): 5.4 + 6 = 11.4 mA at worst. No fourth path.* U20, the diodes, J7 and the capacitors: see the table of failures |
+| Bridges (`brake.bridges.json`) | 45 of 45 answered by the designer. **The answers for U22 and U23 only hold with the right fuses. Sheet read, audit's yes is still missing.** U37 and U57 aren't listed since both their pins sit behind 10k: see the table of failures. audit agreed by name on 2026-12-22 (`25963a7e`) to U37, U57, R346, R347, R546 and R547. **That is void if R21, D5, D1, R1, R2 or one of these 10k change, or if anything else feeds the 2.85 V.** *D111 to D113 came later. audit's approval stands (2026-12-23): 5.4 + 6 = 11.4 mA at worst. No fourth path.* U20, the diodes, J7 and the capacitors: see the table of failures |
 
 **The 33 that are left:**
 
 | Parts | Why | Needs |
 |---|---|---|
 | Q31, Q41, Q51, Q61 (NX3008NBKW) | sheet missing | Nexperia's sheet |
-| J1, J12 (XT30PW-F), J7 (JST PH) | sheet missing. Amass gives 500 V for the plug half XT30PW-M | both sheets |
+| J1, J12 (XT30PW-F), J7 (JST PH) | J1, J12: 500 V DC in Amass's sheet, not in the program's list. J7: sheet missing | JST's sheet |
 | J3, J5, J8 to J11 | solder pads, no maker's rating. The capacitors on J8 to J11 take 100 V (Rubycon ZLH) | wire chosen, distances in the layout |
 | U31, U41, U51, U61, D1 | references: the sheet limits their current, not a voltage. 0.14 mA (R39 and its likes shorted: 10.6) and at most 11 mA (U1 shorted). 15 mA lasting, 20 absolute | **passed by audit** |
 | U32, U35, U42, U52, U55, U62 (TLV1805) | supply and shutdown pins pass. Inputs may be 0.3 V above the supply, or more below 10 mA. Before the 12 V is up at most 0.5 mA flow in | **passed by audit.** Shutdown pins: see below |
