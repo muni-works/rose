@@ -1,0 +1,15 @@
+;; chuk, tool plate: aluminium 7075-T6. Latch hole 5.1 across, 2.6 deep. DRAWING, do not make before the exported file has passed chuk_check.rs.
+;; The side that rests on the arm half is up, z 7; the tool bolts on at z 0. Seen like that all angles are the ones in arm/tool/gen_chuk3.py.
+[let wedge [fn [r0 r1 z0 h a0 a1]
+  [let ann [difference [translate 0 0 [- z0 0.5] [cylinder r0 [+ h 1.0]]] [translate 0 0 z0 [cylinder r1 h]]]]
+  [let h0 [rotate 0 0 a0 [translate -80.0 0 [- z0 1.0] [cube 160.0 80.0 [+ h 2.0]]]]]
+  [let h1 [rotate 0 0 a1 [translate -80.0 -80.0 [- z0 1.0] [cube 160.0 80.0 [+ h 2.0]]]]]
+  [intersection h0 h1 ann]]]
+[let at [fn [r a z0 rr h] [rotate 0 0 a [translate r 0 z0 [cylinder rr h]]]]]
+;; lugs 2.65 thick: A from -20 to 40 (the wide one), B 120 to 160, C 240 to 280; mirrored here
+[let lug-a [wedge 22.0 28.1 4.15 2.65 -20.0 40.0]]
+[let lug-b [wedge 22.0 28.1 4.15 2.65 120.0 160.0]]
+[let lug-c [wedge 22.0 28.1 4.15 2.65 240.0 280.0]]
+[let spigot [translate 0 0 5.0 [cylinder 8.0 3.4]]]
+[let latch [at 21.5 20.0 4.4 2.55 3.6]]
+[pipe [cylinder 24.0 7.0] [union lug-a] [union lug-b] [union lug-c] [union spigot] [difference latch]]
