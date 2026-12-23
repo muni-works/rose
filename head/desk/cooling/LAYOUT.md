@@ -1371,3 +1371,5 @@ Diagonally the lever is only about half of the 40 mm used so far, so the same mo
 - **First head:** in 7.8 cm2 (gap 4.6, slots at 60 % open under the chin and behind the neck 3.2), warm air out under the back step again. The step is about 124 long and 6 deep, so 7.4 cm2 rather than the 10.5 counted earlier: **about 30 / 29 / 16 C.** With 10.5 it would be 32 / 31 / 19. No thick seam and no moved ears needed.
 - **Head with a cell:** in about 4.2 (front and sides only), out through a 4 mm seam 5.2: **21 / 20 / 2 C.** With a 2 mm seam 9 / 8 / none.
 - So the seam at the back stays open in the first head. Slot 9 high with room for 10. hart's board has no place yet.
+
+**Room beside the nod joint (`width.rs`, inside of the 3 mm wall at x -5, no air taken off):** half width 36.5 at z 38, 38.4 at 40, 41.2 at 46, 42.6 at 50 (axis), 43.8 at 54, 45.9 at 62. In front it is less: at x 6 about 0.9, at x 12 about 1.5. So gryp's 42 holds at the axis and above it, not below: the lower edge of the shell is rounded. A hole of r 14 in the shoulder's ends stays 3 mm above the underside at every nod, so it cannot be seen or reached.
