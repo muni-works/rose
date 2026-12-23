@@ -65,9 +65,10 @@ About $200 from a print shop (guess), about $10 of material on our own printer.
 | shells | M3×8, one M3×16 with washer at J7 | 8 + 1 |
 
 **Screw depths, checked against RobStride's 3D files (2026-12-23).** The rule: hole depth minus 1.5 mm at an output, minus 1.0 at a front or back.
-- **RS02's M4 output holes are 6 mm deep** in the 3D file; the manual (p. 7) says at least 7. The cut lengths reach 4.4 to 4.5 mm in and are right for 6. Measure one motor before cutting.
+- **RS02's M4 output holes are 6 mm deep** in the 3D file; the manual (p. 7) says at least 7. The cut lengths reach 4.4 to 4.5 mm in and are right for 6. **To measure on the first RS02 that arrives, before any screw is cut:** the depth of these six holes, from the turning disc's face.
 - **J7's thread only starts 1.9 mm behind its back face:** an M3×14 would hold on 3 mm of thread, the M3×16 holds on 5.
 - **J4's screws are 0.6 mm too long for the rule** at both ends (3.65 of 4 mm at the back, 4.05 of 5 at the output). When parts 4 and 5 are redrawn, the metal under the heads goes from 6.35 to 7.0 mm; the screws stay as listed.
+- **The coupling's M4×6 in the EL05** reach 2.4 of 3 mm, closer than the rule allows. Accepted (coordinator, 2026-12-23) only if the real hole depth is measured on an EL05 before metal is ordered.
 
 ## Checked (2026-12-23)
 Every file was exported and compared with its drawing, metal parts twice with different checks. That only shows whether file and drawing match.
