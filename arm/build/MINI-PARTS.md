@@ -10,7 +10,7 @@ Prices: **list** = seen on a shop's page earlier in 2026, may have changed. **gu
 | RS00 (J4) | 2 | $152 | $0 | two are here |
 | EL05 (J7) | 2 | $82 | $82 | one is here. "EduLite 05" is the same motor: RobStride's EL05 manual has that name on its cover |
 | screws and pins, below | 1 lot | | $40 | guess |
-| wire, plugs (XT30 2+2) | 1 lot | | $80 | guess |
+| wire (plus and minus Cooner AS999-16, bonding AS999-18, thin CAN pair), plugs (XT30 2+2) | 1 lot | | $80 | guess |
 
 ## Have made
 | file in `arm/fab-mini/` | material | right | left | each | sum, guess |

@@ -5,6 +5,7 @@
 ; J1's faces: 78.5 mm from the middle, 271 above the waist, axes 10 deg down (rose, 2026-12-23).
 [let look  1]
 [let front false]
+[let back  false]                                        ; true: the wall behind the hanging arms moves to the other side
 [let q-j1 [if front 0.0 -25.0]]
 [let q-j2 [if front -10.0 -48.0]]
 [let q-j3 [if front -90.0 18.0]]
@@ -177,11 +178,22 @@
   [sketch x yc z-sh 0.0 1.0 0.0 0.0 0.0 1.0 [se-segs [/ [+ z-lo z-hi] 2.0] hy [/ [- z-hi z-lo] 2.0]]]]]
 [let y-cap  58.4]                                        ; half width over the shoulder caps: cheeks 56.1 + skin
 [let y-seam 48.2]                                        ; caps begin here, the arm ends at 47.2: 1 mm seam
-[let out-y  [fn [o] [difference [bx -90.0 [- 0.0 y-seam] -20.0 90.0 y-seam 260.0] o]]]
+[let front-y [fn [o] [intersection [bx -90.0 -90.0 -20.0 90.0 [- 0.0 y-seam] 260.0] o]]]
+[let back-y  [fn [o] [intersection [bx -90.0 y-seam -20.0 90.0 90.0 260.0] o]]]
+; the cap at the robot's back is fuller: J2's cable runs in it as a loop. Same diameter and thickness, edges rounded 8 mm
+[let rq [fn [hx hy k] [if [= k 0] #[hx 0.0] [if [= k 12] #[0.0 hy]
+  [do [let a [* 0.15707963267948966 [- k 1]]] #[[+ [- hx 8.0] [* 8.0 [cos a]]] [+ [- hy 8.0] [* 8.0 [sin a]]]]]]]]]
+[let rr-segs [fn [hx hy]
+  [let q [fn [sx sy ks] [map [fn [k] [let p [rq hx hy k]] #[[* sx [nth p 0]] [* sy [nth p 1]]]] ks]]]
+  [let v [flatten #[[q 1.0 1.0 [range 0 12]] [q -1.0 1.0 #[12 11 10 9 8 7 6 5 4 3 2 1]] [q -1.0 -1.0 [range 0 12]] [q 1.0 -1.0 #[12 11 10 9 8 7 6 5 4 3 2 1]]]]]
+  [map [fn [k] [let a [nth v k]] [let b [nth v [if [= k 47] 0 [+ k 1]]]] [line [nth a 0] [nth a 1] [nth b 0] [nth b 1]]] [range 0 48]]]]
+[let rr-z [fn [z hx hy] [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 [rr-segs hx hy]]]]
+[let disc-back [loft #[[circ-y-sec 0.0 30.0 52.0] [circ-y-sec 0.0 50.4 52.0] [circ-y-sec 0.0 52.47 51.73] [circ-y-sec 0.0 54.4 50.93] [circ-y-sec 0.0 56.06 49.66] [circ-y-sec 0.0 57.33 48.0] [circ-y-sec 0.0 58.13 46.07] [circ-y-sec 0.0 58.4 44.0]]]]
+[let stem-back [loft #[[circ-z-sec [+ zj1 9.5] 54.0] [xy-sec [+ zj1 20.0] 52.0 60.0] [rr-z [+ zj1 34.0] 52.0 y-cap] [rr-z z-sh 52.0 y-cap]]]]
 [let mid-y  [fn [o] [intersection [bx -90.0 -47.2 -20.0 400.0 47.2 260.0] o]]]
 ; stem and the two caps, one piece, turns with J1. Between the caps it ends level with part 2's floor
 [let stem  [loft #[[circ-z-sec [+ zj1 9.5] 54.0] [xy-sec [+ zj1 20.0] 52.0 60.0] [xy-sec [+ zj1 32.0] 52.0 60.0] [xy-sec z-sh 52.0 y-cap]]]]
-[let caps  [out-y [union stem [knob-se 0.0 52.0 [* 2.0 y-cap]]]]]
+[let caps  [union [front-y [union stem [knob-se 0.0 52.0 [* 2.0 y-cap]]]] [back-y [union stem-back disc-back]]]]
 [let collar [loft #[[circ-z-sec [+ zj1 9.5] 51.0] [xy-sec [+ zj1 16.0] 47.0 57.0] [xy-sec [+ zj1 20.0] 45.0 57.0]]]]
 [let tur-new [union caps collar]]
 ; upper arm up to J3
@@ -222,7 +234,7 @@
 [let other [fn [o] [if front [mirror 0.0 0.0 0.0 1.0 0.0 0.0 o] [bx 0.0 0.0 -10.0 1.0 1.0 -9.0]]]]
 [let a1 [xf-j1 g-tur]] [let a2 [xf-j2 g-up]] [let a3 [xf-j3 g-ud]] [let a4 [xf-j4 g-fo]] [let a5 [xf-j4 ring-j7]] [let a6 [xf-j4 j7-flange]]
 [let stand [if front [bx -87.0 -70.0 78.0 87.0 70.0 330.0] [place g-base]]]
-[let ground [if front [bx -480.0 260.0 -210.0 480.0 270.0 470.0] [bx -240.0 -260.0 -24.0 340.0 260.0 0.0]]]
+[let ground [if front [if back [bx -480.0 -270.0 -210.0 480.0 -260.0 470.0] [bx -480.0 260.0 -210.0 480.0 270.0 470.0]] [bx -240.0 -260.0 -24.0 340.0 260.0 0.0]]]
 [let mark [if front [bx 0.0 -150.0 200.0 0.1 -149.9 200.1] [bx 0.0 0.0 330.0 0.1 0.1 330.1]]]     ; too small to see: keeps all pictures at the same scale
 [assembly
  #[[part "ground" ground "desk"]
