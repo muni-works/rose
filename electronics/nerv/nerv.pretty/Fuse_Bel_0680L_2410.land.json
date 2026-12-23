@@ -1,0 +1,9 @@
+{
+  "footprint_sha256": "f7edf41917600fea6e991181c81e16527b5b54f4a0b07f00941c1b9df0ebe041",
+  "part": "Bel 0680L series, 2410",
+  "drawing": "Bel 0680L datasheet, Rev. Jul 2020, page 4, recommended pad layout (copy hosted by CERN)",
+  "date": "2026-12-23",
+  "drawn_by": "nerv worker (Claude agent)",
+  "checked_by": null,
+  "seen_from": "top"
+}

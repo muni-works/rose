@@ -1,10 +1,27 @@
-**2026-12-23: circuit changed for the first robot (75 x 90 mm). Not placed, not routed, not reviewed. DO NOT ORDER.**
+**2026-12-23: circuit for the first robot (90 x 75 mm). Reviewed by the coordinator. Not placed, not routed. DO NOT ORDER.**
 - `nerv.loon` and `nerv.kicad_sch` are new. **`place/`, `fab/`, `renders/`, `SPEC.md`, `VALUES.md` and the text below still describe the old 85 x 56 board.**
 - Pack: 12 cells, own BMS, XT60. Charging goes straight to the pack, never through this board. Gone: Ethernet, neck and hart CAN, panel and HAT plugs, the INA228, port 5.
 - New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4`, clamps, port transistors made for inrush.
 - Fixed: `J1` polarity, CAN pins of `J11` to `J14`, `D1`'s clamp voltage, endless retry after a trip.
-- ERC (KiCad 10.0.9): 0 errors, 3 known warnings. Simulations (ngspice) used approximate transistor and clamp models.
-- Open: jump at the breaker chip's input when a short is cut (above 60 V/us), the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper.
+- Simulations (ngspice) used approximate transistor and clamp models.
+- Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, `Fuse_Bel_0680L_2410` pads not yet compared by a second person.
+
+**Known hidden fault, accepted for the first robot:** a dead brake comparator (`U22`) can't be seen at start. It shows at the first real braking: bus above 54.5 V and `BRK_D` doesn't move. Then the program stops the robot and refuses to arm again.
+
+**Added after the review, and why**
+- `C58` to `C60`, `C1` moved to `VIN`, `FB1` removed: the jump at `U2`'s input stays under its 60 V/us limit when a short is cut.
+- `D42` at `J4`: static on the button's cable could short `Q7`'s gate, then the button would do nothing.
+- `F3` 7 A and a 2.2 to 2.4 ohm resistor (were 2 A and 6.8 ohm): the old fuse would open in the middle of a stumble, and no fuse could tell a stumble from a stuck `Q8`.
+
+**Rules for the program (not written yet)**
+- Arming: only after the stop button was seen open and closed once since power-on, `STOP_CLR` high, no charging plug.
+- Start: pre-charge through `R10` with all ports off, then the breaker, then the ports one after the other.
+- Messages from the computer end: stop. Watchdog on the program itself.
+- Every stop that isn't the button or a fault on an arm's port (switching off, low battery, messages end): lower the arms gently first, up to 180 degrees at 60 degrees/s, about 4 s, then cut the ports. The button cuts at once, in hardware.
+- `BRK_OK` low for 1 s: open the main breaker. **Test this on the bench before any motor is connected.**
+- Bus above 54.5 V and `BRK_D` doesn't move: stop, don't arm again.
+- Pack average above 26 A: warn the computer. 15 A lasting per port.
+- Board at 50 C (motion chip, transistor sensors): the robot sits down. The board is warmer than the air, the offset isn't known, so the board's reading counts as the air's.
 
 ---
 

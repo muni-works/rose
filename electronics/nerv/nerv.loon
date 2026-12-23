@@ -1,11 +1,11 @@
-;; nerv (75 wide x 90 high, the only own board) - the circuit as loon. Spec: SPEC.md, ../STANDARD.md. Values: VALUES.md (locked
+;; nerv (90 wide x 75 high, the only own board) - the circuit as loon. Spec: SPEC.md, ../STANDARD.md. Values: VALUES.md (locked
 ;; 2026-12-17). Layout lessons: LAYOUT_NOTES.md. Block plan: SCHEMATIC_PLAN.md. Replaces nerv v0.3 (retired).
 ;;
 ;; Parts are KiCad library symbols or local ones from lib/nerv.kicad_sym ("nerv:..."), generated from datasheet
 ;; pin tables by lib/gen_lib.py. Connectivity is data: [EcadConn net "REF.PIN"]. "OPEN" in a value = MPN, value
 ;; or land not yet confirmed. Build: ./build.sh
 ;;
-;; Net names: VIN_RAW (XT90 +) -> VIN_F (after fuse) -> VIN (after ideal diode) -> VBUS48 (after hot-swap)
+;; Net names: VIN_RAW (XT60 +) -> VIN_F (after fuse) -> VIN (after ideal diode) -> VBUS48 (after hot-swap)
 ;; -> P1..P4_OUT (ports). VIN also feeds the computer plug (own fuse, ahead of the breaker). +5V_BK (buck) / USB_VBUS -> +5V (OR) -> +3V3.
 
 [let R0402 "Resistor_SMD:R_0402_1005Metric"]
@@ -35,7 +35,7 @@
 [let flag [fn [ref net] [part ref "power:PWR_FLAG" "PWR_FLAG" "" #["1" net]]]]
 
 
-;; ==== pack in: XT90PW(2+2), fuse, TVS, reverse-polarity ideal diode ====
+;; ==== pack in: XT60PW, fuse, TVS, reverse-polarity ideal diode ====
 ;; Pack to design for (Cam 2026-12-23): CASFROM/CPZZ 12S, 5.2 Ah, 50.4 V full, 26 A lasting, 58 A peak, XT60 out. Shop's figures,
 ;; not measured, not ordered. It charges through its own XT30, straight from the charging socket: that current never touches
 ;; this board, and THE CHARGING MINUS MUST NEVER BE JOINED TO GND HERE (it would bypass the BMS).
@@ -51,7 +51,12 @@
   #["1" "VIN_F" "2" "GND"]]
 [part "D79" "Device:D_TVS" "5.0SMDJ54CA (input clamp, breaker side)" "Diode_SMD:D_SMC"
   #["1" "VIN" "2" "GND"]]
-[cfp "C1" "2.2u 100V X7S" C1210 "VIN_F" "GND"]
+;; 5 x 2.2u with C12: hold the jump at the breaker chip's input under 60 V/us (TPS48111 limit) when a short is cut: 33 V/us, with one
+;; part 200 (ngspice, approximate models). They sit at U2, not at the plug.
+[cfp "C1" "2.2u 100V X7S" C1210 "VIN" "GND"]
+[cfp "C58" "2.2u 100V X7S" C1210 "VIN" "GND"]
+[cfp "C59" "2.2u 100V X7S" C1210 "VIN" "GND"]
+[cfp "C60" "2.2u 100V X7S" C1210 "VIN" "GND"]
 [part "U1" "Power_Management:LM5050-1" "LM5050Q1MK-1/NOPB (100V ideal diode)" "Package_TO_SOT_SMD:SOT-23-6"
   #["1" "ID_VS" "2" "ID_GND" "3" "ID_GND" "4" "VIN_F" "5" "ID_G" "6" "VIN"]]
 [cfp "C2" "100n 100V X7R (VS bypass)" C0603 "ID_VS" "GND"]
@@ -78,7 +83,7 @@
 ;; one after the other with 0.7 s between them. R163 also keeps the breaker off after a trip; the chip alone would retry. ISC 80 A instant: SLUSEE5E Eq. 11
 ;; RISCP = ISC x RSNS / 15.6 uA - 464 R = 4.66k -> 4.64k (79.6 A; was 2.1k at 0.5 mR).
 ;; RIMON halved 4.99k -> 2.49k so IMON keeps its scale: 0.9 x RIMON / RSET x RSNS = 22.4 mV/A (was 22.5 mV/A).
-;; EN/UVLO: 35.4 V on / 33.3 V off (1.18 V / 1.11 V EN threshold, SLUSEE5E): 470k / 16.2k (12S LiPo safe).
+;; EN/UVLO: 35.4 V on / 33.3 V off (1.18 V / 1.11 V EN threshold, SLUSEE5E): 470k / 16.2k (empties below this are the pack BMS's job).
 ;; Rev A2: INP_G (HS_PCH, MCU PD6, through C57) and INP (HS_INP, MCU PC13) are independently sequenced by firmware with 100k
 ;; pull-downs so Q4/R10 precharges VBUS48 with all ports off (~30 ms) before Q2/Q3 close.
 ;; C57 with R76 ends the pulse after 30 to 75 ms whatever the program does (INP_G: on at 2 V, off at 0.8 to 1.2 V).
@@ -144,10 +149,13 @@
 
 ;; ==== small brake on VBUS48: burns what the motors push back. Voltage decides, no program ====
 ;; From CHANNEL.md (brake, 2026-12-23), trimmed. On 52.9-53.7 V, off 52.4-53.3 V: for a 12-cell pack (50.4 V full).
-;; ngspice, pack gone, up to 400 W, worst tolerances, 5 ceramics with one open: 56.98 V at the motor, limit 57. So 6 here
+;; ngspice (approximate models), pack gone, 2.2 ohm, slow comparator, 5 ceramics: 56.2 V at the motor at 400 W, 56.5 V at 600 W, limit 57. 6 here
 ;; (C8, C9, C50-C53). TLV1805: pin 3 is IN-, pin 4 is IN+.
-[part "F3" "Device:Fuse" "2A slow 125 VDC 2410 (Bel 0680L2000)" "Fuse:Fuse_2410_6125Metric" #["1" "VBUS48" "2" "BRK_F"]]
-[part "J5" "Connector_Generic:Conn_01x02" "brake resistor 6.8 ohm on the frame, Micro-Fit RA (Molex 43650-0200)" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal" #["1" "BRK_F" "2" "BRK_D"]]
+;; F3 and the resistor belong together. A stumble (400 W, 0.3 s) is 13 A effective: 55 A2s, the 7 A type stands at least 66 (Bel, 0.15 s at 300 %).
+;; Q8 stuck on: 18 to 23 A. The fuse opens in about 0.3 s (average curve), at the latest 13 s at 42 V, 2.5 s at 50 V (between Bel's limits, interpolated),
+;; at most 10 kJ. With 6.8 ohm no fuse could tell a stumble from a stuck Q8. BRK_OK lets the program open the breaker after 1 s.
+[part "F3" "Device:Fuse" "7A slow 125 VDC 2410 (Bel 0680L7000)" "nerv:Fuse_Bel_0680L_2410" #["1" "VBUS48" "2" "BRK_F"]]
+[part "J5" "Connector_Generic:Conn_01x02" "brake resistor 2.2 to 2.4 ohm on the frame (2 x TE HCF80 4.7 ohm in parallel), Micro-Fit RA (Molex 43650-0200)" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal" #["1" "BRK_F" "2" "BRK_D"]]
 [part "Q8" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V 4.9mR (brake)" "Package_SON:VSONP-8-1EP_5x6_P1.27mm" #["1" "GND" "2" "GND" "3" "GND" "4" "BRK_G" "5" "BRK_D"]]
 [part "D4" "Device:D" "ES3D 200V 3A (freewheel; silicon, no Schottky)" "Diode_SMD:D_SMC" #["1" "BRK_F" "2" "BRK_D"]]
 [cfp "C50" "2.2u 100V X7S" C1210 "VBUS48" "GND"]
@@ -268,13 +276,10 @@
 ;; U28 (TPS2116DRLR, 37 mR typ priority mux) replaces Schottky D4/D5 so 4.75 V USB-C yields 4.73 V (>4.5 V CAN UVLO)
 ;; and 48 V buck takes automatic priority above 4.3 V (R85/R86) with zero USB backfeed.
 
-[part "FB1" "Device:FerriteBead_Small" "BLM31KN601SN1 (1206, 100 V)" "Inductor_SMD:L_1206_3216Metric"
-  #["1" "VIN" "2" "VIN_BUCK"]]
-[flag "PF4" "VIN_BUCK"]
-[cfp "C12" "2.2u 100V X7S" C1210 "VIN_BUCK" "GND"]
+[cfp "C12" "2.2u 100V X7S" C1210 "VIN" "GND"]
 [part "U5" "Regulator_Switching:LM5164DDA" "LM5164DDAR 48 V -> 5 V" "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm"
-  #["2" "VIN_BUCK" "3" "BK1_EN" "4" "BK1_RON" "1" "GND" "9" "GND" "7" "BK1_BST" "8" "BK1_SW" "5" "BK1_FB" "6" "BK1_PG"]]
-[rhv "R20" "100k" "VIN_BUCK" "BK1_EN"]
+  #["2" "VIN" "3" "BK1_EN" "4" "BK1_RON" "1" "GND" "9" "GND" "7" "BK1_BST" "8" "BK1_SW" "5" "BK1_FB" "6" "BK1_PG"]]
+[rhv "R20" "100k" "VIN" "BK1_EN"]
 [r "R21" "32.4k" "BK1_EN" "GND"]
 [r "R22" "61.9k" "BK1_RON" "GND"]
 [c "C13" "2.2n" "BK1_BST" "BK1_SW"]
@@ -427,6 +432,9 @@
 ;; carries only this signal, never the charger's minus. Bench: bridge pins 1, 2 and 4.
 [part "J4" "Connector_Generic_MountingPin:Conn_01x04_MountingPin" "1 STOP_NC, 2 GND, 3 switch-on button, 4 charging contact (JST GH-4)" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
   #["1" "STOP_NC" "2" "GND" "3" "BTN_PWR" "4" "CHG_NC" "MP" "GND"]]
+;; Static on the button's cable could short Q7's gate, then the button would do nothing. The clamp takes it. A clamp that fails short does the
+;; same, so the program arms only after it has seen the button open and closed once since power-on (STOP_CLR low, then high).
+[part "D42" "Power_Protection:SP0503BAHT" "SP0503BAHTG (ESD, at J4)" "Package_TO_SOT_SMD:SOT-143" #["1" "GND" "2" "STOP_NC" "3" "BTN_PWR" "4" "CHG_NC"]]
 [r "R104" "100k (open contact = charging)" "+3V3" "CHG_NC"]
 [part "Q40" "Transistor_FET:2N7002" "NTR4003NT1G (no arming while charging)" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_NC" "2" "CHG_S" "3" "STOP_CLR"]]
 [r "R105" "1k" "CHG_S" "STOP_Q"]
@@ -444,8 +452,8 @@
 [part "H4" "Mechanical:MountingHole_Pad" "M3" "MountingHole:MountingHole_3.2mm_M3_Pad_Via" #["1" "GND"]]
 
 ;; ---- placement (place/place.py)
-;; board 75 wide x 90 high, stands in front of the pack, 8 layers: F sig / In1 GND / In2 sig / In3 VBUS48 plane / In4 +3V3 / In5 sig / In6 sig / B sig+GND, 1 oz
-[EcadBoard 0.0 0.0 75.0 90.0 2.0 1.6 8.0]
+;; board 90 wide x 75 high, stands in front of the pack, 8 layers: F sig / In1 GND / In2 sig / In3 VBUS48 plane / In4 +3V3 / In5 sig / In6 sig / B sig+GND, 1 oz
+[EcadBoard 0.0 0.0 90.0 75.0 2.0 1.6 8.0]
 [EcadRules 0.10 0.10 0.35 0.15 0.30 0.19]
 [EcadClass "HV" 0.20 0.20 0.45 0.20]
 [EcadClass "P5A" 0.50 0.20 0.50 0.25]

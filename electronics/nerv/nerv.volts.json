@@ -24,7 +24,7 @@
   "BK1_EN": {
    "high": 2.7,
    "fault": 95,
-   "why": "VIN_BUCK x 0.0509; R21 open: full input voltage"
+   "why": "VIN x 0.0509; R21 open: full input voltage"
   },
   "BK1_FB": {
    "high": 1.22,
@@ -910,11 +910,6 @@
    "high": 3.2,
    "fault": 4.9,
    "why": "1:18, 187k limits to 0.5 mA"
-  },
-  "VIN_BUCK": {
-   "high": 56,
-   "fault": 88,
-   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
   },
   "VIN_F": {
    "high": 56,
