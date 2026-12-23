@@ -1,4 +1,5 @@
 ; lymb mini: ROUGH LAYOUT of the LEFT arm. DO NOT MAKE, nothing here is a part.
+; OUT OF DATE (2026-12-23): parts 4 and 5, ring3, J7's place and the spacer are still the older version here. PAUSED together with the right arm.
 ; Same numbers as one_motor.loon (the right arm), which is the one to change first; its open risks hold here too. y is written as on the right arm and turned round only in the helpers (bx cy cx slab at2 at4), so the frame stays right-handed and +y is the robot's BACK here.
 ; Milled parts, stop, cable and plugs are the right arm's mirror image. The motors are the same motors, only turned. Part 5 has its own J7 holes.
 [use shared.robstride [holes rs00-body rs02-body el05-body RS02_FRONT_PTS RS02_OUT_PTS RS00_FRONT_PTS RS00_OUT_PTS RS00_BACK_PTS EL05_BACK_PTS]]
