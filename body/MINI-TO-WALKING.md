@@ -5,6 +5,7 @@
 **Nothing on the mini body can be made today.** State of 2026-12-23.
 
 - **The frame parts of legs and chest are redrawn** as complete parts with motor mounts and screw holes: [`LEG.md`](loon/mini/LEG.md), [`CHEST.md`](loon/mini/CHEST.md), [`PELVIS.md`](loon/mini/PELVIS.md). What is open in each is listed there.
+- **All parts with prices:** [`PARTS-MINI.md`](PARTS-MINI.md), about $12,700. **Weight:** 26.4 kg, [`MASS.md`](mass/MASS.md).
 - **In simulation it walks,** slowly, and takes a moderate shove: [`WALK.md`](walk/WALK.md).
 - **Before any metal is cut:** measure one real motor of each type and the real battery, review the drawings, and measure each exported file against its drawing. Only that exact file counts.
 - **Covers can wait.** The first steps need none.

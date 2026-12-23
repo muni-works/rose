@@ -1,5 +1,7 @@
 # Heat in the mini's chest
 
+**Decided on 23 December: no blower in the first mini,** its space stays free. nerv limits the chest to 50 C with its own sensor, and the robot rests when it gets there. What follows is the older calculation.
+
 **A closed chest gets too hot. It needs a fan and vents, and the pack must not be used in a closed chest at all.** Nothing here is measured; the sums are rough, +-50 %. Fan, slots and air guide aren't drawn yet.
 
 **Operating limit for the first mini (coordinator, 2026-12-22): a room of up to 30 C.** Between 30 and 35 C only standing, sitting and short walks. How long, and how long the arms stay out, follows the measured motor temperatures. The sums below use 35 C, to have a margin; they don't promise it. The lowest limit of any part counts for the whole robot, the head included.

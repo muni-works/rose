@@ -9,10 +9,10 @@ Current per limb, pack current and braking energy, for sizing nerv, the pack lea
 
 Treat all of it as +/-30 %. Assumed weight and height: mini 24.5 kg / 1.06 m, full 45 kg / 1.7 m.
 
-**The full body's numbers are too low.** Its parts add up to 60 kg, not 45, and its tables are not redone yet; [`../mass/MASS.md`](../mass/MASS.md) shows how much the main ones change. The mini tables use its design weight, 24.5 kg. Its parts now add up to 22.3 kg, which leaves room for changes.
+**The full body's numbers are too low.** Its parts add up to 60 kg, not 45, and its tables are not redone yet; [`../mass/MASS.md`](../mass/MASS.md) shows how much the main ones change. The mini tables use 24.5 kg; its parts now add up to 26.4. **Where the walking simulation has a figure, that one counts:** [`../walk/WALK.md`](../walk/WALK.md).
 
 ## A long walk sits at the limit of the mini's leg motors
-**Read this before planning any walking time.** Taken from 14 recordings of a real K1 (5 to 40 s each, walking slowly) and scaled to the mini, 24.5 kg and 1.06 m. **+-30 %, a guess. Our own robot has no walk yet, not even a simulated one.** Script `walk-rms.mjs`.
+**Read this before planning any walking time.** Taken from 14 recordings of a real K1 (5 to 40 s each, walking slowly) and scaled to the mini, 24.5 kg and 1.06 m. **+-30 %, a guess. Our own robot walks in simulation since 23 December, with 8.8 N.m at the knee: [`../walk/WALK.md`](../walk/WALK.md).** Script `walk-rms.mjs`.
 
 | Worse leg, N.m rms while walking | 11 recordings, 0 to 0.2 m/s | 3 earlier ones | Highest | Maker: stalled for good | Maker: turning, rated |
 |---|---:|---:|---:|---:|---:|

@@ -1,56 +1,44 @@
 # Mass budget: mini and full
 
-**Mini 23.6 kg, or 24.6 kg with RS03 shoulders. Full 60 kg.** Nothing has been weighed. *(23 December: brake board gone, one resistor instead of three, about 0.1 kg less. The totals here were not run again.)* The part-by-part lists are `mini.loon` and `full.loon`; run either one to print its totals.
+**Mini 26.4 kg. Full 60 kg.** Nothing has been weighed. The part-by-part lists are `mini.loon` and `full.loon`; run either one to print its totals. The walking simulation uses 26.8 kg.
 
 | | Total | Likely range | Every line at its low / high | Planned with before |
 |---|---:|---:|---:|---:|
-| Mini, RS02 shoulders | **23.6 kg** | 22.8 to 25.3 | 20.5 / 29.5 | 23 kg |
-| Mini, RS03 shoulders | **24.6 kg** | 23.8 to 26.3 | 21.5 / 30.5 | 23 kg |
+| Mini | **26.4 kg** | 25.7 to 27.6 | 23.9 / 29.9 | 23 kg |
 | Full | **60.2 kg** | 57.4 to 62.8 | 51.4 / 69.5 | 45 kg |
 
 The likely range assumes the errors of the lines are independent. It doesn't cover a part nobody has thought of.
 
-**The redrawn pelvis added 0.7 kg** (1,138 g instead of 449). The legs' real motor mounts are still a 300 g guess and may grow the same way.
+**The mini got 2.8 kg heavier on 23 December,** because legs and chest are now complete drawn parts and the hip turns with an RS06:
 
-Another 0.6 kg came from lines nobody had counted: deeper chest, fan, neck ball and plate, longer feet, end stops. All guesses. Friction rings at the hips and ankles would add about 0.15 kg.
+| | Before | Now |
+|---|---:|---:|
+| Frame metal of pelvis, legs and chest | 3.2 kg and guesses | 5.7 kg |
+| Eight RS06 instead of six, two RS02 fewer | | +0.5 kg |
+| Fan, stops, neck ball and other guesses that aren't built | 0.6 kg | gone |
 
-**24.5 kg, with 26 as the high case, only still holds with RS02 shoulders. With RS03 it would have to be about 25.5 and 27.** The plan stays 24.5 / 26, and Cam has chosen RS02 for the mini. **23.6 kg contains guesses, so speak up before the sum passes 25** (was 24; see "Mini: what still comes on top"). The tightest joint is the hip yaw: with option C it needs 7.7 N.m on average at 26 kg and about 8.0 at 27, against 8 when stalled. So 27 kg leaves it nothing.
-
-The tables below are still for 24.5 kg. The earlier 24.5 used the weight of the mini's old arm. An RS03 at each shoulder instead of an RS02 adds 1.0 kg.
-
-The grippers are counted empty.
+**It passed the 25 kg at which I was to speak up, and the 26 kg planned as the high case.** The simulation already counts with it. **The support is worked out for 26 kg and has to be checked again for 28.** The sit runs used 24.5 kg +-8 %, so 26.4 is at their upper end.
 
 | Where the numbers come from | Mini | Full |
 |---|---:|---:|
 | Weighed | 0 | 0 |
-| Maker's sheet (motors) | 6.9 kg | 20.9 kg |
-| From our model | 5.0 kg | 10.6 kg |
-| Estimates from lymb, skul, hart, nerv | 9.1 kg | 24.0 kg |
-| Guess | 2.7 kg | 4.7 kg |
+| Maker's sheet (motors, converter) | 7.6 kg | 20.9 kg |
+| From our model | 8.0 kg | 10.6 kg |
+| Estimates from lymb, skul, hart, nerv | 8.9 kg | 24.0 kg |
+| Guess | 1.8 kg | 4.7 kg |
 
-**Biggest items, full:** both arms 20.1 kg with their shoulder motors (33 %), eleven RS04 motors in the legs and waist 15.6 kg (26 %), two battery packs 4.5 kg. **Mini:** both arms 7.0 kg with their shoulder motors (31 %), the thirteen motors in the legs and waist 6.1 kg (27 %).
+**Biggest items, full:** both arms 20.1 kg with their shoulder motors (33 %), eleven RS04 motors in the legs and waist 15.6 kg (26 %), two battery packs 4.5 kg. **Mini:** both arms 7.0 kg with their shoulder motors, the thirteen motors in the legs and waist 6.6 kg, the frame metal 5.7 kg.
 
-Not settled: whether the full body carries one pack or two (assumed two; one saves 2.3 kg), and the mini's chest, which grows when Cam picks a layout.
+Not settled: whether the full body carries one pack or two (assumed two; one saves 2.3 kg).
 
-## Mini: what still comes on top
-**Working number: 24.5 kg** (coordinator, 2026-12-22). Speak up before the sum passes 25. Nothing has been weighed.
-
-| Item | Weight |
-|---|---|
-| Parts list with RS02 shoulders | 23.6 kg |
-| Coiled end stop at each shoulder (lymb, estimate) | +0.6 kg for both |
-| **Sum so far** | **24.2 kg** |
-| Deeper chest cover, about 30 mm in all, front and back together | open |
-| Waist: own bearing, stronger deck and bracket (`../chest-plan/PLAN.md`), if Cam wants it | +0.3 kg, by hand |
-| J1's plates, 4 mm instead of 3.2 | open, small |
-| Two blowers, their holder and flaps | open, about 0.1 kg (guess) |
-| Charge socket and its wires | open |
-| Lifting eyes and what holds them | open |
-| Holder for the pack's plug, wires across the waist | open, small |
-
-The sit runs use 24.5 kg +-8 %, so 22.5 to 26.5 kg. The support is worked out for 26 kg.
+## Mini: not in the sum
+- Coiled end stop at each shoulder, if it stays: 0.6 kg for both (lymb, estimate)
+- Lifting eyes and what holds them, cable clips: open
+- All covers still have the old shape. Without covers, head and arms the robot is about 9 kg lighter
 
 ## What it changes
+**The mini's table is still for 23 and 24.5 kg.** The figures from the walking simulation at 26.8 kg are in [`WALK.md`](../walk/WALK.md) and count instead.
+
 | Mini | At 23 kg | At 24.5 kg, the design weight |
 |---|---:|---:|
 | Knee, one-leg 90 degree squat (motor peak 36 N.m) | 30 N.m | 32 N.m |

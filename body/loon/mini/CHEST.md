@@ -55,7 +55,7 @@ Loads agreed with lymb, on both shoulders at once and always in the worst combin
 ## Screws
 | Joint | Screws |
 |---|---|
-| Deck hub to the waist motor's output | 6x M4 in counterbores, 3x 4 mm pins. By hand about 2.75 kN on the worst screw at 180 N.m |
+| Deck hub to the waist motor's output | 6x M4x14 in counterbores, not longer: 4.5 mm goes into the motor and 1.5 stays free. 3x 4 mm pins. By hand about 2.75 kN on the worst screw at 180 N.m |
 | Uprights to the deck, from below | 8x M5, 11.5 mm of thread, one 4 mm pin per side and plate |
 | Neck plate to the uprights, from above | 8x M5, 9 mm of thread |
 | lymb's plate to the uprights | 5x M4 per side, 14 mm deep |
