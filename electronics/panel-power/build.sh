@@ -1,5 +1,5 @@
 #!/bin/sh
-# panel power protection board: loon -> KiCad schematic via vcad (no Python).
+# panel power, protection board and module tray: loon -> KiCad schematic via vcad (no Python).
 set -e
 cd "$(dirname "$0")"
 VCAD=${VCAD:-/home/cam/fanout/target/release/vcad}
@@ -16,8 +16,10 @@ export VCAD_KICAD_SYMBOLS="$STAGE/syms"
 export VCAD_KICAD_FOOTPRINTS="$STAGE/fps"
 
 "$VCAD" export panel_power.loon panel_power.kicad_sch
+"$VCAD" export module_tray.loon module_tray.kicad_sch
 
 if [ -n "${KICAD_CLI:-}" ] && [ -x "$KICAD_CLI" ]; then
   "$KICAD_CLI" sch erc --severity-error --exit-code-violations -o erc.rpt panel_power.kicad_sch
+  "$KICAD_CLI" sch erc --severity-error --exit-code-violations -o erc_tray.rpt module_tray.kicad_sch
 fi
 echo ok

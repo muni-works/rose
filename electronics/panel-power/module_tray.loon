@@ -1,0 +1,62 @@
+;; module tray: carrier board with the 5 V module and its own switch-off by heat. Gets 48 V from panel_power.loon and sends 5 V back.
+;; Plan, sums and open points: PLAN.md, "Wires between the trays". SCHEMATIC ONLY: no layout, nothing ordered. Not read by audit yet.
+;; "OPEN" in a value = type, value or land not confirmed. Build: ./build.sh
+;; GND48 and GND5 stay apart here. Neither may touch the tray. References from 101 up, so none is used on both boards.
+
+[let R0402 "Resistor_SMD:R_0402_1005Metric"]
+[let R0603 "Resistor_SMD:R_0603_1608Metric"]
+[let R1206 "Resistor_SMD:R_1206_3216Metric"]
+[let C0402 "Capacitor_SMD:C_0402_1005Metric"]
+[let C0603 "Capacitor_SMD:C_0603_1608Metric"]
+[let C0805 "Capacitor_SMD:C_0805_2012Metric"]
+[let C1206 "Capacitor_SMD:C_1206_3216Metric"]
+[let C1210 "Capacitor_SMD:C_1210_3225Metric"]
+[let SOD123 "Diode_SMD:D_SOD-123"]
+[let DPAK "Package_TO_SOT_SMD:TO-252-2"]
+[let WIRES "Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm_Relief"]
+
+;; a part and its connections; pins is flat: #["pin" "net" "pin" "net" ...]
+[let part [fn [ref lib val fp pins]
+  #[[EcadSymbol ref lib val fp 0.0 0.0 0.0]
+    [map [fn [pn] [EcadConn [nth pn 1] [str ref "." [nth pn 0]]]] [chunk 2 pins]]]]]
+[let r [fn [ref val fp a b] [part ref "Device:R" val fp #["1" a "2" b]]]]
+[let c [fn [ref val fp a b] [part ref "Device:C" val fp #["1" a "2" b]]]]
+[let zener [fn [ref val k a] [part ref "Device:D_Zener" val SOD123 #["1" k "2" a]]]]
+[let flag [fn [ref net] [part ref "power:PWR_FLAG" "PWR_FLAG" "" #["1" net]]]]
+
+
+;; ==== 48 V from the protection board, behind its limiter and D6 ====
+[part "J101" "Connector_Generic:Conn_01x02" "wires from the protection board, 48 V + and -" WIRES #["1" "+48V_C" "2" "GND48"]]
+[flag "PF101" "+48V_C"]
+[flag "PF102" "GND48"]
+
+
+;; ==== switch-off by heat: copy of Q4's circuit on the protection board, same values ====
+;; TF3 and TF4 in series short Q102's base to its emitter. One opens, a wire breaks or touches ground: Q102 on, Q101 off for good.
+;; Q101 gate to source: 5.7 V at 24.5 V, 13.3 at 57.3, held at 15 V in a surge (20 allowed).
+;; Hidden: Q101 shorted; Q102, R104 or R105 open. Service check in ../SERVICE_CHECKS.md finds them. D101 open is hidden too and isn't found.
+;; Q101 half shorted: its own fuses can't end that. The limiter lets at most 0.206 A in, so under 12 W for the whole tray, see PLAN.md.
+[part "Q101" "Transistor_FET:Q_PMOS_GDS" "DMP10H400SK3 -100V (switch-off by heat) OPEN" DPAK #["1" "TS_G" "2" "+48V_MOD" "3" "+48V_C"]]
+[r "R101" "100k 1% (Q101 gate to source)" R0603 "TS_G" "+48V_C"]
+[r "R102" "330k 1% (Q101 gate to ground)" R1206 "TS_G" "GND48"]
+[zener "D101" "15V 5% SOD-123 (Q101 gate to source) OPEN" "+48V_C" "TS_G"]
+[part "Q102" "Transistor_BJT:Q_PNP_BEC" "BC857C (turns Q101 off) OPEN" "Package_TO_SOT_SMD:SOT-23" #["1" "TS_B" "2" "+48V_C" "3" "TS_G"]]
+;; R103 and R105 limit the current when a wire of the string touches ground: 0.34 W each at 58 V.
+[r "R103" "10k 1206 0.5W (string from the 48 V)" R1206 "+48V_C" "TF_1"]
+;; Wires soldered here; the plug sits at the far end, right at the fuses, so pulling it also finds two wires touching each other.
+[part "J103" "Connector_Generic:Conn_01x02" "wires to TF3 and TF4 in series, 2 x SCHOTT SM092A in this tray OPEN" WIRES #["1" "TF_1" "2" "TF_4"]]
+[r "R104" "3.3M 1% (turns Q102 on)" R1206 "TF_4" "GND48"]
+[r "R105" "10k 1206 0.5W (Q102 base)" R1206 "TF_4" "TS_B"]
+
+
+;; ==== module ====
+;; Pins: 1 +Vin, 2 -Vin, 3 remote (open = on), 4 +Vout, 5 -Vout, 6 trim (open = 5.0 V). Drawn as a 6-pin part, land OPEN.
+[part "U101" "Connector_Generic:Conn_01x06" "Traco THR 10-4811WI, 5.0 V 2 A OPEN" "" #["1" "+48V_MOD" "2" "GND48" "4" "+5V_RAW" "5" "GND5"]]
+;; behind Q101, which KiCad does not count as a supply
+[flag "PF103" "+48V_MOD"]
+
+
+;; ==== 5 V back to the protection board ====
+[part "J102" "Connector_Generic:Conn_01x02" "wires to the protection board, 5 V + and -" WIRES #["1" "+5V_RAW" "2" "GND5"]]
+[flag "PF104" "+5V_RAW"]
+[flag "PF105" "GND5"]

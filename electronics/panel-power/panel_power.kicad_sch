@@ -985,198 +985,6 @@
 				)
 			)
 		)
-		(symbol "vcad:TF1"
-			(pin_numbers
-				(hide no)
-			)
-			(pin_names
-				(offset 1.016)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "REF"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "SCHOTT SM092A (thermal, this tray, 1 of 2) OPEN"
-				(at 0 -2.54 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm_Relief"
-				(at 0 -5.08 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 -7.62 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "TF1_0_1"
-				(rectangle
-					(start 1.27 5.08)
-					(end 3.81 -5.08)
-					(stroke
-						(width 0.254)
-						(type solid)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "TF1_1_1"
-				(pin passive line
-					(at 0 3.81 0)
-					(length 2.54)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -3.81 0)
-					(length 2.54)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-		)
-		(symbol "vcad:TF2"
-			(pin_numbers
-				(hide no)
-			)
-			(pin_names
-				(offset 1.016)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "REF"
-				(at 0 0 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "SCHOTT SM092A (thermal, this tray, 2 of 2) OPEN"
-				(at 0 -2.54 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm_Relief"
-				(at 0 -5.08 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 -7.62 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(hide yes)
-				)
-			)
-			(symbol "TF2_0_1"
-				(rectangle
-					(start 1.27 5.08)
-					(end 3.81 -5.08)
-					(stroke
-						(width 0.254)
-						(type solid)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "TF2_1_1"
-				(pin passive line
-					(at 0 3.81 0)
-					(length 2.54)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -3.81 0)
-					(length 2.54)
-					(name "~"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-		)
 		(symbol "vcad:J5"
 			(pin_numbers
 				(hide no)
@@ -1195,7 +1003,7 @@
 					)
 				)
 			)
-			(property "Value" "wires to TF3 and TF4 in series, 2 x SCHOTT SM092A in the module's tray OPEN"
+			(property "Value" "wires to TF1 and TF2 in series, 2 x SCHOTT SM092A in this tray OPEN"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -2946,6 +2754,119 @@
 				)
 			)
 		)
+		(symbol "vcad:D6"
+			(pin_numbers
+				(hide no)
+			)
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "REF"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "S1G 400V 1A SMA (blocks the brake bus) OPEN"
+				(at 0 -2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Diode_SMD:D_SMA"
+				(at 0 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 -7.62 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "D6_0_1"
+				(polyline
+					(pts
+						(xy -1.27 1.27)
+						(xy -1.27 -1.27)
+						(xy 1.27 0)
+						(xy -1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.27)
+						(xy 1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "D6_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
 		(symbol "vcad:C4"
 			(pin_numbers
 				(hide no)
@@ -3281,7 +3202,7 @@
 					)
 				)
 			)
-			(property "Value" "wires to the module's input, + and -"
+			(property "Value" "wires to the module's tray, 48 V + and -"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -3377,7 +3298,7 @@
 					)
 				)
 			)
-			(property "Value" "wires from the module's 5 V, + and -"
+			(property "Value" "wires from the module's tray, 5 V + and -"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -7239,7 +7160,7 @@
 	)
 	(symbol
 		(lib_id "vcad:J1")
-		(at 91.44 382.27 0)
+		(at 121.92 34.29 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -7476,7 +7397,7 @@
 	)
 	(symbol
 		(lib_id "vcad:R16")
-		(at 182.88 116.84 0)
+		(at 152.4 114.3 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -7670,14 +7591,14 @@
 		)
 	)
 	(symbol
-		(lib_id "vcad:TF1")
-		(at 182.88 35.56 0)
+		(lib_id "vcad:J5")
+		(at 152.4 34.29 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(uuid "00000000-0000-0000-0000-00000000001d")
-		(property "Reference" "TF1"
+		(property "Reference" "J5"
 			(at 0 3.81 0)
 			(effects
 				(font
@@ -7685,7 +7606,7 @@
 				)
 			)
 		)
-		(property "Value" "SCHOTT SM092A (thermal, this tray, 1 of 2) OPEN"
+		(property "Value" "wires to TF1 and TF2 in series, 2 x SCHOTT SM092A in this tray OPEN"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -7711,102 +7632,6 @@
 		(instances
 			(project ""
 				(path "/00000000-0000-0000-0000-000000000001"
-					(reference "TF1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "vcad:TF2")
-		(at 213.36 35.56 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000020")
-		(property "Reference" "TF2"
-			(at 0 3.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "SCHOTT SM092A (thermal, this tray, 2 of 2) OPEN"
-			(at 0 -3.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm_Relief"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000021")
-		)
-		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000022")
-		)
-		(instances
-			(project ""
-				(path "/00000000-0000-0000-0000-000000000001"
-					(reference "TF2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "vcad:J5")
-		(at 213.36 54.61 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000023")
-		(property "Reference" "J5"
-			(at 0 3.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "wires to TF3 and TF4 in series, 2 x SCHOTT SM092A in the module's tray OPEN"
-			(at 0 -3.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm_Relief"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000024")
-		)
-		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000025")
-		)
-		(instances
-			(project ""
-				(path "/00000000-0000-0000-0000-000000000001"
 					(reference "J5")
 					(unit 1)
 				)
@@ -7815,12 +7640,12 @@
 	)
 	(symbol
 		(lib_id "vcad:R18")
-		(at 213.36 73.66 0)
+		(at 180.34 35.56 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000026")
+		(uuid "00000000-0000-0000-0000-000000000020")
 		(property "Reference" "R18"
 			(at 0 3.81 0)
 			(effects
@@ -7847,10 +7672,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000027")
+			(uuid "00000000-0000-0000-0000-000000000021")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000028")
+			(uuid "00000000-0000-0000-0000-000000000022")
 		)
 		(instances
 			(project ""
@@ -7863,12 +7688,12 @@
 	)
 	(symbol
 		(lib_id "vcad:R19")
-		(at 182.88 55.88 0)
+		(at 152.4 53.34 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000029")
+		(uuid "00000000-0000-0000-0000-000000000023")
 		(property "Reference" "R19"
 			(at 0 3.81 0)
 			(effects
@@ -7895,10 +7720,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-00000000002a")
+			(uuid "00000000-0000-0000-0000-000000000024")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-00000000002b")
+			(uuid "00000000-0000-0000-0000-000000000025")
 		)
 		(instances
 			(project ""
@@ -7911,12 +7736,12 @@
 	)
 	(symbol
 		(lib_id "vcad:D3")
-		(at 121.92 34.29 0)
+		(at 121.92 52.07 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-00000000002c")
+		(uuid "00000000-0000-0000-0000-000000000026")
 		(property "Reference" "D3"
 			(at 0 3.81 0)
 			(effects
@@ -7943,10 +7768,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-00000000002d")
+			(uuid "00000000-0000-0000-0000-000000000027")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-00000000002e")
+			(uuid "00000000-0000-0000-0000-000000000028")
 		)
 		(instances
 			(project ""
@@ -7964,7 +7789,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-00000000002f")
+		(uuid "00000000-0000-0000-0000-000000000029")
 		(property "Reference" "U1"
 			(at 0 3.81 0)
 			(effects
@@ -7991,34 +7816,34 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000030")
+			(uuid "00000000-0000-0000-0000-00000000002a")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000031")
+			(uuid "00000000-0000-0000-0000-00000000002b")
 		)
 		(pin "3"
-			(uuid "00000000-0000-0000-0000-000000000032")
+			(uuid "00000000-0000-0000-0000-00000000002c")
 		)
 		(pin "4"
-			(uuid "00000000-0000-0000-0000-000000000033")
+			(uuid "00000000-0000-0000-0000-00000000002d")
 		)
 		(pin "5"
-			(uuid "00000000-0000-0000-0000-000000000034")
+			(uuid "00000000-0000-0000-0000-00000000002e")
 		)
 		(pin "6"
-			(uuid "00000000-0000-0000-0000-000000000035")
+			(uuid "00000000-0000-0000-0000-00000000002f")
 		)
 		(pin "7"
-			(uuid "00000000-0000-0000-0000-000000000036")
+			(uuid "00000000-0000-0000-0000-000000000030")
 		)
 		(pin "8"
-			(uuid "00000000-0000-0000-0000-000000000037")
+			(uuid "00000000-0000-0000-0000-000000000031")
 		)
 		(pin "9"
-			(uuid "00000000-0000-0000-0000-000000000038")
+			(uuid "00000000-0000-0000-0000-000000000032")
 		)
 		(pin "10"
-			(uuid "00000000-0000-0000-0000-000000000039")
+			(uuid "00000000-0000-0000-0000-000000000033")
 		)
 		(instances
 			(project ""
@@ -8031,12 +7856,12 @@
 	)
 	(symbol
 		(lib_id "vcad:C1")
-		(at 121.92 53.34 0)
+		(at 121.92 71.12 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-00000000003a")
+		(uuid "00000000-0000-0000-0000-000000000034")
 		(property "Reference" "C1"
 			(at 0 3.81 0)
 			(effects
@@ -8063,10 +7888,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-00000000003b")
+			(uuid "00000000-0000-0000-0000-000000000035")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-00000000003c")
+			(uuid "00000000-0000-0000-0000-000000000036")
 		)
 		(instances
 			(project ""
@@ -8084,7 +7909,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-00000000003d")
+		(uuid "00000000-0000-0000-0000-000000000037")
 		(property "Reference" "R2"
 			(at 0 3.81 0)
 			(effects
@@ -8111,10 +7936,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-00000000003e")
+			(uuid "00000000-0000-0000-0000-000000000038")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-00000000003f")
+			(uuid "00000000-0000-0000-0000-000000000039")
 		)
 		(instances
 			(project ""
@@ -8132,7 +7957,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000040")
+		(uuid "00000000-0000-0000-0000-00000000003a")
 		(property "Reference" "R3"
 			(at 0 3.81 0)
 			(effects
@@ -8159,10 +7984,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000041")
+			(uuid "00000000-0000-0000-0000-00000000003b")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000042")
+			(uuid "00000000-0000-0000-0000-00000000003c")
 		)
 		(instances
 			(project ""
@@ -8175,12 +8000,12 @@
 	)
 	(symbol
 		(lib_id "vcad:C2")
-		(at 121.92 73.66 0)
+		(at 121.92 91.44 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000043")
+		(uuid "00000000-0000-0000-0000-00000000003d")
 		(property "Reference" "C2"
 			(at 0 3.81 0)
 			(effects
@@ -8207,10 +8032,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000044")
+			(uuid "00000000-0000-0000-0000-00000000003e")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000045")
+			(uuid "00000000-0000-0000-0000-00000000003f")
 		)
 		(instances
 			(project ""
@@ -8228,7 +8053,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000046")
+		(uuid "00000000-0000-0000-0000-000000000040")
 		(property "Reference" "R4"
 			(at 0 3.81 0)
 			(effects
@@ -8255,10 +8080,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000047")
+			(uuid "00000000-0000-0000-0000-000000000041")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000048")
+			(uuid "00000000-0000-0000-0000-000000000042")
 		)
 		(instances
 			(project ""
@@ -8271,12 +8096,12 @@
 	)
 	(symbol
 		(lib_id "vcad:R5")
-		(at 121.92 93.98 0)
+		(at 121.92 111.76 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000049")
+		(uuid "00000000-0000-0000-0000-000000000043")
 		(property "Reference" "R5"
 			(at 0 3.81 0)
 			(effects
@@ -8303,10 +8128,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-00000000004a")
+			(uuid "00000000-0000-0000-0000-000000000044")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-00000000004b")
+			(uuid "00000000-0000-0000-0000-000000000045")
 		)
 		(instances
 			(project ""
@@ -8319,12 +8144,12 @@
 	)
 	(symbol
 		(lib_id "vcad:C3")
-		(at 121.92 114.3 0)
+		(at 121.92 132.08 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-00000000004c")
+		(uuid "00000000-0000-0000-0000-000000000046")
 		(property "Reference" "C3"
 			(at 0 3.81 0)
 			(effects
@@ -8351,10 +8176,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-00000000004d")
+			(uuid "00000000-0000-0000-0000-000000000047")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-00000000004e")
+			(uuid "00000000-0000-0000-0000-000000000048")
 		)
 		(instances
 			(project ""
@@ -8372,7 +8197,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-00000000004f")
+		(uuid "00000000-0000-0000-0000-000000000049")
 		(property "Reference" "Q2"
 			(at 0 3.81 0)
 			(effects
@@ -8399,13 +8224,13 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000050")
+			(uuid "00000000-0000-0000-0000-00000000004a")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000051")
+			(uuid "00000000-0000-0000-0000-00000000004b")
 		)
 		(pin "3"
-			(uuid "00000000-0000-0000-0000-000000000052")
+			(uuid "00000000-0000-0000-0000-00000000004c")
 		)
 		(instances
 			(project ""
@@ -8423,7 +8248,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000053")
+		(uuid "00000000-0000-0000-0000-00000000004d")
 		(property "Reference" "R6"
 			(at 0 3.81 0)
 			(effects
@@ -8450,10 +8275,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000054")
+			(uuid "00000000-0000-0000-0000-00000000004e")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000055")
+			(uuid "00000000-0000-0000-0000-00000000004f")
 		)
 		(instances
 			(project ""
@@ -8471,7 +8296,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000056")
+		(uuid "00000000-0000-0000-0000-000000000050")
 		(property "Reference" "D4"
 			(at 0 3.81 0)
 			(effects
@@ -8498,10 +8323,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000057")
+			(uuid "00000000-0000-0000-0000-000000000051")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000058")
+			(uuid "00000000-0000-0000-0000-000000000052")
 		)
 		(instances
 			(project ""
@@ -8513,13 +8338,61 @@
 		)
 	)
 	(symbol
-		(lib_id "vcad:C4")
-		(at 121.92 134.62 0)
+		(lib_id "vcad:D6")
+		(at 91.44 260.35 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000059")
+		(uuid "00000000-0000-0000-0000-000000000053")
+		(property "Reference" "D6"
+			(at 0 3.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "S1G 400V 1A SMA (blocks the brake bus) OPEN"
+			(at 0 -3.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Diode_SMD:D_SMA"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "00000000-0000-0000-0000-000000000054")
+		)
+		(pin "2"
+			(uuid "00000000-0000-0000-0000-000000000055")
+		)
+		(instances
+			(project ""
+				(path "/00000000-0000-0000-0000-000000000001"
+					(reference "D6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "vcad:C4")
+		(at 152.4 134.62 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(uuid "00000000-0000-0000-0000-000000000056")
 		(property "Reference" "C4"
 			(at 0 3.81 0)
 			(effects
@@ -8546,10 +8419,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-00000000005a")
+			(uuid "00000000-0000-0000-0000-000000000057")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-00000000005b")
+			(uuid "00000000-0000-0000-0000-000000000058")
 		)
 		(instances
 			(project ""
@@ -8562,13 +8435,61 @@
 	)
 	(symbol
 		(lib_id "vcad:R8")
-		(at 121.92 154.94 0)
+		(at 152.4 154.94 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(uuid "00000000-0000-0000-0000-000000000059")
+		(property "Reference" "R8"
+			(at 0 3.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "220k (bleed)"
+			(at 0 -3.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "00000000-0000-0000-0000-00000000005a")
+		)
+		(pin "2"
+			(uuid "00000000-0000-0000-0000-00000000005b")
+		)
+		(instances
+			(project ""
+				(path "/00000000-0000-0000-0000-000000000001"
+					(reference "R8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "vcad:R9")
+		(at 152.4 175.26 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(uuid "00000000-0000-0000-0000-00000000005c")
-		(property "Reference" "R8"
+		(property "Reference" "R9"
 			(at 0 3.81 0)
 			(effects
 				(font
@@ -8602,21 +8523,21 @@
 		(instances
 			(project ""
 				(path "/00000000-0000-0000-0000-000000000001"
-					(reference "R8")
+					(reference "R9")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "vcad:R9")
-		(at 121.92 175.26 0)
+		(lib_id "vcad:J2")
+		(at 152.4 194.31 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(uuid "00000000-0000-0000-0000-00000000005f")
-		(property "Reference" "R9"
+		(property "Reference" "J2"
 			(at 0 3.81 0)
 			(effects
 				(font
@@ -8624,7 +8545,7 @@
 				)
 			)
 		)
-		(property "Value" "220k (bleed)"
+		(property "Value" "wires to the module's tray, 48 V + and -"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -8632,7 +8553,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+		(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm_Relief"
 			(at 0 0 0)
 			(effects
 				(font
@@ -8650,21 +8571,21 @@
 		(instances
 			(project ""
 				(path "/00000000-0000-0000-0000-000000000001"
-					(reference "R9")
+					(reference "J2")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "vcad:J2")
-		(at 121.92 194.31 0)
+		(lib_id "vcad:J3")
+		(at 208.28 54.61 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(uuid "00000000-0000-0000-0000-000000000062")
-		(property "Reference" "J2"
+		(property "Reference" "J3"
 			(at 0 3.81 0)
 			(effects
 				(font
@@ -8672,7 +8593,7 @@
 				)
 			)
 		)
-		(property "Value" "wires to the module's input, + and -"
+		(property "Value" "wires from the module's tray, 5 V + and -"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -8698,54 +8619,6 @@
 		(instances
 			(project ""
 				(path "/00000000-0000-0000-0000-000000000001"
-					(reference "J2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "vcad:J3")
-		(at 243.84 54.61 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000065")
-		(property "Reference" "J3"
-			(at 0 3.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "wires from the module's 5 V, + and -"
-			(at 0 -3.81 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm_Relief"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000066")
-		)
-		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000067")
-		)
-		(instances
-			(project ""
-				(path "/00000000-0000-0000-0000-000000000001"
 					(reference "J3")
 					(unit 1)
 				)
@@ -8759,7 +8632,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000068")
+		(uuid "00000000-0000-0000-0000-000000000065")
 		(property "Reference" "PF3"
 			(at 0 3.81 0)
 			(effects
@@ -8786,7 +8659,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000069")
+			(uuid "00000000-0000-0000-0000-000000000066")
 		)
 		(instances
 			(project ""
@@ -8804,7 +8677,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-00000000006a")
+		(uuid "00000000-0000-0000-0000-000000000067")
 		(property "Reference" "PF4"
 			(at 0 3.81 0)
 			(effects
@@ -8831,7 +8704,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-00000000006b")
+			(uuid "00000000-0000-0000-0000-000000000068")
 		)
 		(instances
 			(project ""
@@ -8849,7 +8722,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-00000000006c")
+		(uuid "00000000-0000-0000-0000-000000000069")
 		(property "Reference" "PF5"
 			(at 0 3.81 0)
 			(effects
@@ -8876,7 +8749,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-00000000006d")
+			(uuid "00000000-0000-0000-0000-00000000006a")
 		)
 		(instances
 			(project ""
@@ -8889,12 +8762,12 @@
 	)
 	(symbol
 		(lib_id "vcad:R14")
-		(at 243.84 73.66 0)
+		(at 208.28 73.66 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-00000000006e")
+		(uuid "00000000-0000-0000-0000-00000000006b")
 		(property "Reference" "R14"
 			(at 0 3.81 0)
 			(effects
@@ -8921,10 +8794,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-00000000006f")
+			(uuid "00000000-0000-0000-0000-00000000006c")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000070")
+			(uuid "00000000-0000-0000-0000-00000000006d")
 		)
 		(instances
 			(project ""
@@ -8937,12 +8810,12 @@
 	)
 	(symbol
 		(lib_id "vcad:C10")
-		(at 243.84 93.98 0)
+		(at 208.28 93.98 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000071")
+		(uuid "00000000-0000-0000-0000-00000000006e")
 		(property "Reference" "C10"
 			(at 0 3.81 0)
 			(effects
@@ -8969,10 +8842,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000072")
+			(uuid "00000000-0000-0000-0000-00000000006f")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000073")
+			(uuid "00000000-0000-0000-0000-000000000070")
 		)
 		(instances
 			(project ""
@@ -8985,12 +8858,12 @@
 	)
 	(symbol
 		(lib_id "vcad:Q3")
-		(at 243.84 35.56 0)
+		(at 208.28 35.56 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000074")
+		(uuid "00000000-0000-0000-0000-000000000071")
 		(property "Reference" "Q3"
 			(at 0 3.81 0)
 			(effects
@@ -9017,13 +8890,13 @@
 			)
 		)
 		(pin "3"
-			(uuid "00000000-0000-0000-0000-000000000075")
+			(uuid "00000000-0000-0000-0000-000000000072")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000076")
+			(uuid "00000000-0000-0000-0000-000000000073")
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000077")
+			(uuid "00000000-0000-0000-0000-000000000074")
 		)
 		(instances
 			(project ""
@@ -9036,12 +8909,12 @@
 	)
 	(symbol
 		(lib_id "vcad:D5")
-		(at 273.05 34.29 0)
+		(at 237.49 34.29 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000078")
+		(uuid "00000000-0000-0000-0000-000000000075")
 		(property "Reference" "D5"
 			(at 0 3.81 0)
 			(effects
@@ -9068,10 +8941,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000079")
+			(uuid "00000000-0000-0000-0000-000000000076")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-00000000007a")
+			(uuid "00000000-0000-0000-0000-000000000077")
 		)
 		(instances
 			(project ""
@@ -9084,12 +8957,12 @@
 	)
 	(symbol
 		(lib_id "vcad:R10")
-		(at 273.05 53.34 0)
+		(at 237.49 53.34 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-00000000007b")
+		(uuid "00000000-0000-0000-0000-000000000078")
 		(property "Reference" "R10"
 			(at 0 3.81 0)
 			(effects
@@ -9116,10 +8989,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-00000000007c")
+			(uuid "00000000-0000-0000-0000-000000000079")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-00000000007d")
+			(uuid "00000000-0000-0000-0000-00000000007a")
 		)
 		(instances
 			(project ""
@@ -9132,12 +9005,12 @@
 	)
 	(symbol
 		(lib_id "vcad:C5")
-		(at 273.05 73.66 0)
+		(at 237.49 73.66 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-00000000007e")
+		(uuid "00000000-0000-0000-0000-00000000007b")
 		(property "Reference" "C5"
 			(at 0 3.81 0)
 			(effects
@@ -9164,10 +9037,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-00000000007f")
+			(uuid "00000000-0000-0000-0000-00000000007c")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000080")
+			(uuid "00000000-0000-0000-0000-00000000007d")
 		)
 		(instances
 			(project ""
@@ -9185,7 +9058,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000081")
+		(uuid "00000000-0000-0000-0000-00000000007e")
 		(property "Reference" "U2"
 			(at 0 3.81 0)
 			(effects
@@ -9212,34 +9085,34 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000082")
+			(uuid "00000000-0000-0000-0000-00000000007f")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000083")
+			(uuid "00000000-0000-0000-0000-000000000080")
 		)
 		(pin "3"
-			(uuid "00000000-0000-0000-0000-000000000084")
+			(uuid "00000000-0000-0000-0000-000000000081")
 		)
 		(pin "4"
-			(uuid "00000000-0000-0000-0000-000000000085")
+			(uuid "00000000-0000-0000-0000-000000000082")
 		)
 		(pin "5"
-			(uuid "00000000-0000-0000-0000-000000000086")
+			(uuid "00000000-0000-0000-0000-000000000083")
 		)
 		(pin "6"
-			(uuid "00000000-0000-0000-0000-000000000087")
+			(uuid "00000000-0000-0000-0000-000000000084")
 		)
 		(pin "7"
-			(uuid "00000000-0000-0000-0000-000000000088")
+			(uuid "00000000-0000-0000-0000-000000000085")
 		)
 		(pin "8"
-			(uuid "00000000-0000-0000-0000-000000000089")
+			(uuid "00000000-0000-0000-0000-000000000086")
 		)
 		(pin "9"
-			(uuid "00000000-0000-0000-0000-00000000008a")
+			(uuid "00000000-0000-0000-0000-000000000087")
 		)
 		(pin "10"
-			(uuid "00000000-0000-0000-0000-00000000008b")
+			(uuid "00000000-0000-0000-0000-000000000088")
 		)
 		(instances
 			(project ""
@@ -9252,12 +9125,12 @@
 	)
 	(symbol
 		(lib_id "vcad:C6")
-		(at 273.05 93.98 0)
+		(at 237.49 93.98 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-00000000008c")
+		(uuid "00000000-0000-0000-0000-000000000089")
 		(property "Reference" "C6"
 			(at 0 3.81 0)
 			(effects
@@ -9284,10 +9157,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-00000000008d")
+			(uuid "00000000-0000-0000-0000-00000000008a")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-00000000008e")
+			(uuid "00000000-0000-0000-0000-00000000008b")
 		)
 		(instances
 			(project ""
@@ -9300,12 +9173,12 @@
 	)
 	(symbol
 		(lib_id "vcad:C7")
-		(at 121.92 213.36 0)
+		(at 121.92 152.4 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-00000000008f")
+		(uuid "00000000-0000-0000-0000-00000000008c")
 		(property "Reference" "C7"
 			(at 0 3.81 0)
 			(effects
@@ -9332,10 +9205,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000090")
+			(uuid "00000000-0000-0000-0000-00000000008d")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000091")
+			(uuid "00000000-0000-0000-0000-00000000008e")
 		)
 		(instances
 			(project ""
@@ -9348,12 +9221,12 @@
 	)
 	(symbol
 		(lib_id "vcad:R11")
-		(at 121.92 233.68 0)
+		(at 121.92 172.72 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000092")
+		(uuid "00000000-0000-0000-0000-00000000008f")
 		(property "Reference" "R11"
 			(at 0 3.81 0)
 			(effects
@@ -9380,10 +9253,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000093")
+			(uuid "00000000-0000-0000-0000-000000000090")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000094")
+			(uuid "00000000-0000-0000-0000-000000000091")
 		)
 		(instances
 			(project ""
@@ -9396,12 +9269,12 @@
 	)
 	(symbol
 		(lib_id "vcad:R12")
-		(at 121.92 254 0)
+		(at 121.92 193.04 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000095")
+		(uuid "00000000-0000-0000-0000-000000000092")
 		(property "Reference" "R12"
 			(at 0 3.81 0)
 			(effects
@@ -9428,10 +9301,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000096")
+			(uuid "00000000-0000-0000-0000-000000000093")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-000000000097")
+			(uuid "00000000-0000-0000-0000-000000000094")
 		)
 		(instances
 			(project ""
@@ -9444,12 +9317,12 @@
 	)
 	(symbol
 		(lib_id "vcad:C8")
-		(at 121.92 274.32 0)
+		(at 121.92 213.36 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-000000000098")
+		(uuid "00000000-0000-0000-0000-000000000095")
 		(property "Reference" "C8"
 			(at 0 3.81 0)
 			(effects
@@ -9476,10 +9349,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-000000000099")
+			(uuid "00000000-0000-0000-0000-000000000096")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-00000000009a")
+			(uuid "00000000-0000-0000-0000-000000000097")
 		)
 		(instances
 			(project ""
@@ -9492,12 +9365,12 @@
 	)
 	(symbol
 		(lib_id "vcad:R20")
-		(at 121.92 294.64 0)
+		(at 121.92 233.68 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-00000000009b")
+		(uuid "00000000-0000-0000-0000-000000000098")
 		(property "Reference" "R20"
 			(at 0 3.81 0)
 			(effects
@@ -9524,10 +9397,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-00000000009c")
+			(uuid "00000000-0000-0000-0000-000000000099")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-00000000009d")
+			(uuid "00000000-0000-0000-0000-00000000009a")
 		)
 		(instances
 			(project ""
@@ -9540,12 +9413,12 @@
 	)
 	(symbol
 		(lib_id "vcad:R21")
-		(at 121.92 314.96 0)
+		(at 121.92 254 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-00000000009e")
+		(uuid "00000000-0000-0000-0000-00000000009b")
 		(property "Reference" "R21"
 			(at 0 3.81 0)
 			(effects
@@ -9572,10 +9445,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-00000000009f")
+			(uuid "00000000-0000-0000-0000-00000000009c")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-0000000000a0")
+			(uuid "00000000-0000-0000-0000-00000000009d")
 		)
 		(instances
 			(project ""
@@ -9588,12 +9461,12 @@
 	)
 	(symbol
 		(lib_id "vcad:C11")
-		(at 121.92 335.28 0)
+		(at 121.92 274.32 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-0000000000a1")
+		(uuid "00000000-0000-0000-0000-00000000009e")
 		(property "Reference" "C11"
 			(at 0 3.81 0)
 			(effects
@@ -9620,10 +9493,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-0000000000a2")
+			(uuid "00000000-0000-0000-0000-00000000009f")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-0000000000a3")
+			(uuid "00000000-0000-0000-0000-0000000000a0")
 		)
 		(instances
 			(project ""
@@ -9641,7 +9514,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-0000000000a4")
+		(uuid "00000000-0000-0000-0000-0000000000a1")
 		(property "Reference" "U3"
 			(at 0 3.81 0)
 			(effects
@@ -9668,34 +9541,34 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-0000000000a5")
+			(uuid "00000000-0000-0000-0000-0000000000a2")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-0000000000a6")
+			(uuid "00000000-0000-0000-0000-0000000000a3")
 		)
 		(pin "3"
-			(uuid "00000000-0000-0000-0000-0000000000a7")
+			(uuid "00000000-0000-0000-0000-0000000000a4")
 		)
 		(pin "4"
-			(uuid "00000000-0000-0000-0000-0000000000a8")
+			(uuid "00000000-0000-0000-0000-0000000000a5")
 		)
 		(pin "5"
-			(uuid "00000000-0000-0000-0000-0000000000a9")
+			(uuid "00000000-0000-0000-0000-0000000000a6")
 		)
 		(pin "6"
-			(uuid "00000000-0000-0000-0000-0000000000aa")
+			(uuid "00000000-0000-0000-0000-0000000000a7")
 		)
 		(pin "7"
-			(uuid "00000000-0000-0000-0000-0000000000ab")
+			(uuid "00000000-0000-0000-0000-0000000000a8")
 		)
 		(pin "8"
-			(uuid "00000000-0000-0000-0000-0000000000ac")
+			(uuid "00000000-0000-0000-0000-0000000000a9")
 		)
 		(pin "9"
-			(uuid "00000000-0000-0000-0000-0000000000ad")
+			(uuid "00000000-0000-0000-0000-0000000000aa")
 		)
 		(pin "10"
-			(uuid "00000000-0000-0000-0000-0000000000ae")
+			(uuid "00000000-0000-0000-0000-0000000000ab")
 		)
 		(instances
 			(project ""
@@ -9708,12 +9581,12 @@
 	)
 	(symbol
 		(lib_id "vcad:R13")
-		(at 91.44 261.62 0)
+		(at 91.44 279.4 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-0000000000af")
+		(uuid "00000000-0000-0000-0000-0000000000ac")
 		(property "Reference" "R13"
 			(at 0 3.81 0)
 			(effects
@@ -9740,10 +9613,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-0000000000b0")
+			(uuid "00000000-0000-0000-0000-0000000000ad")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-0000000000b1")
+			(uuid "00000000-0000-0000-0000-0000000000ae")
 		)
 		(instances
 			(project ""
@@ -9756,12 +9629,12 @@
 	)
 	(symbol
 		(lib_id "vcad:R15")
-		(at 121.92 355.6 0)
+		(at 121.92 294.64 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-0000000000b2")
+		(uuid "00000000-0000-0000-0000-0000000000af")
 		(property "Reference" "R15"
 			(at 0 3.81 0)
 			(effects
@@ -9788,10 +9661,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-0000000000b3")
+			(uuid "00000000-0000-0000-0000-0000000000b0")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-0000000000b4")
+			(uuid "00000000-0000-0000-0000-0000000000b1")
 		)
 		(instances
 			(project ""
@@ -9804,12 +9677,12 @@
 	)
 	(symbol
 		(lib_id "vcad:C9")
-		(at 121.92 375.92 0)
+		(at 121.92 314.96 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-0000000000b5")
+		(uuid "00000000-0000-0000-0000-0000000000b2")
 		(property "Reference" "C9"
 			(at 0 3.81 0)
 			(effects
@@ -9836,10 +9709,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-0000000000b6")
+			(uuid "00000000-0000-0000-0000-0000000000b3")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-0000000000b7")
+			(uuid "00000000-0000-0000-0000-0000000000b4")
 		)
 		(instances
 			(project ""
@@ -9852,12 +9725,12 @@
 	)
 	(symbol
 		(lib_id "vcad:R22")
-		(at 91.44 281.94 0)
+		(at 91.44 299.72 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-0000000000b8")
+		(uuid "00000000-0000-0000-0000-0000000000b5")
 		(property "Reference" "R22"
 			(at 0 3.81 0)
 			(effects
@@ -9884,10 +9757,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-0000000000b9")
+			(uuid "00000000-0000-0000-0000-0000000000b6")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-0000000000ba")
+			(uuid "00000000-0000-0000-0000-0000000000b7")
 		)
 		(instances
 			(project ""
@@ -9900,12 +9773,12 @@
 	)
 	(symbol
 		(lib_id "vcad:R23")
-		(at 152.4 35.56 0)
+		(at 121.92 335.28 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-0000000000bb")
+		(uuid "00000000-0000-0000-0000-0000000000b8")
 		(property "Reference" "R23"
 			(at 0 3.81 0)
 			(effects
@@ -9932,10 +9805,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-0000000000bc")
+			(uuid "00000000-0000-0000-0000-0000000000b9")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-0000000000bd")
+			(uuid "00000000-0000-0000-0000-0000000000ba")
 		)
 		(instances
 			(project ""
@@ -9948,12 +9821,12 @@
 	)
 	(symbol
 		(lib_id "vcad:C12")
-		(at 152.4 55.88 0)
+		(at 121.92 355.6 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-0000000000be")
+		(uuid "00000000-0000-0000-0000-0000000000bb")
 		(property "Reference" "C12"
 			(at 0 3.81 0)
 			(effects
@@ -9980,10 +9853,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-0000000000bf")
+			(uuid "00000000-0000-0000-0000-0000000000bc")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-0000000000c0")
+			(uuid "00000000-0000-0000-0000-0000000000bd")
 		)
 		(instances
 			(project ""
@@ -9996,12 +9869,12 @@
 	)
 	(symbol
 		(lib_id "vcad:Q6")
-		(at 182.88 77.47 0)
+		(at 152.4 74.93 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-0000000000c1")
+		(uuid "00000000-0000-0000-0000-0000000000be")
 		(property "Reference" "Q6"
 			(at 0 3.81 0)
 			(effects
@@ -10028,13 +9901,13 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-0000000000c2")
+			(uuid "00000000-0000-0000-0000-0000000000bf")
 		)
 		(pin "3"
-			(uuid "00000000-0000-0000-0000-0000000000c3")
+			(uuid "00000000-0000-0000-0000-0000000000c0")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-0000000000c4")
+			(uuid "00000000-0000-0000-0000-0000000000c1")
 		)
 		(instances
 			(project ""
@@ -10047,12 +9920,12 @@
 	)
 	(symbol
 		(lib_id "vcad:R24")
-		(at 91.44 302.26 0)
+		(at 91.44 320.04 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-0000000000c5")
+		(uuid "00000000-0000-0000-0000-0000000000c2")
 		(property "Reference" "R24"
 			(at 0 3.81 0)
 			(effects
@@ -10079,10 +9952,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-0000000000c6")
+			(uuid "00000000-0000-0000-0000-0000000000c3")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-0000000000c7")
+			(uuid "00000000-0000-0000-0000-0000000000c4")
 		)
 		(instances
 			(project ""
@@ -10095,12 +9968,12 @@
 	)
 	(symbol
 		(lib_id "vcad:C13")
-		(at 182.88 137.16 0)
+		(at 152.4 213.36 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-0000000000c8")
+		(uuid "00000000-0000-0000-0000-0000000000c5")
 		(property "Reference" "C13"
 			(at 0 3.81 0)
 			(effects
@@ -10127,10 +10000,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-0000000000c9")
+			(uuid "00000000-0000-0000-0000-0000000000c6")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-0000000000ca")
+			(uuid "00000000-0000-0000-0000-0000000000c7")
 		)
 		(instances
 			(project ""
@@ -10143,12 +10016,12 @@
 	)
 	(symbol
 		(lib_id "vcad:R25")
-		(at 91.44 322.58 0)
+		(at 91.44 340.36 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-0000000000cb")
+		(uuid "00000000-0000-0000-0000-0000000000c8")
 		(property "Reference" "R25"
 			(at 0 3.81 0)
 			(effects
@@ -10175,10 +10048,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-0000000000cc")
+			(uuid "00000000-0000-0000-0000-0000000000c9")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-0000000000cd")
+			(uuid "00000000-0000-0000-0000-0000000000ca")
 		)
 		(instances
 			(project ""
@@ -10191,12 +10064,12 @@
 	)
 	(symbol
 		(lib_id "vcad:J6")
-		(at 182.88 97.79 0)
+		(at 152.4 95.25 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-0000000000ce")
+		(uuid "00000000-0000-0000-0000-0000000000cb")
 		(property "Reference" "J6"
 			(at 0 3.81 0)
 			(effects
@@ -10223,13 +10096,13 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-0000000000cf")
+			(uuid "00000000-0000-0000-0000-0000000000cc")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-0000000000d0")
+			(uuid "00000000-0000-0000-0000-0000000000cd")
 		)
 		(pin "3"
-			(uuid "00000000-0000-0000-0000-0000000000d1")
+			(uuid "00000000-0000-0000-0000-0000000000ce")
 		)
 		(instances
 			(project ""
@@ -10242,12 +10115,12 @@
 	)
 	(symbol
 		(lib_id "vcad:R26")
-		(at 91.44 342.9 0)
+		(at 91.44 360.68 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-0000000000d2")
+		(uuid "00000000-0000-0000-0000-0000000000cf")
 		(property "Reference" "R26"
 			(at 0 3.81 0)
 			(effects
@@ -10274,10 +10147,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-0000000000d3")
+			(uuid "00000000-0000-0000-0000-0000000000d0")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-0000000000d4")
+			(uuid "00000000-0000-0000-0000-0000000000d1")
 		)
 		(instances
 			(project ""
@@ -10290,12 +10163,12 @@
 	)
 	(symbol
 		(lib_id "vcad:R27")
-		(at 91.44 363.22 0)
+		(at 91.44 381 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-0000000000d5")
+		(uuid "00000000-0000-0000-0000-0000000000d2")
 		(property "Reference" "R27"
 			(at 0 3.81 0)
 			(effects
@@ -10322,10 +10195,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-0000000000d6")
+			(uuid "00000000-0000-0000-0000-0000000000d3")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-0000000000d7")
+			(uuid "00000000-0000-0000-0000-0000000000d4")
 		)
 		(instances
 			(project ""
@@ -10338,12 +10211,12 @@
 	)
 	(symbol
 		(lib_id "vcad:J4")
-		(at 152.4 77.47 0)
+		(at 121.92 377.19 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(uuid "00000000-0000-0000-0000-0000000000d8")
+		(uuid "00000000-0000-0000-0000-0000000000d5")
 		(property "Reference" "J4"
 			(at 0 3.81 0)
 			(effects
@@ -10370,16 +10243,16 @@
 			)
 		)
 		(pin "1"
-			(uuid "00000000-0000-0000-0000-0000000000d9")
+			(uuid "00000000-0000-0000-0000-0000000000d6")
 		)
 		(pin "2"
-			(uuid "00000000-0000-0000-0000-0000000000da")
+			(uuid "00000000-0000-0000-0000-0000000000d7")
 		)
 		(pin "3"
-			(uuid "00000000-0000-0000-0000-0000000000db")
+			(uuid "00000000-0000-0000-0000-0000000000d8")
 		)
 		(pin "4"
-			(uuid "00000000-0000-0000-0000-0000000000dc")
+			(uuid "00000000-0000-0000-0000-0000000000d9")
 		)
 		(instances
 			(project ""
@@ -10392,24 +10265,24 @@
 	)
 	(wire
 		(pts
-			(xy 86.36 382.27)
-			(xy 83.82 382.27)
+			(xy 116.84 34.29)
+			(xy 114.3 34.29)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000dd")
+		(uuid "00000000-0000-0000-0000-0000000000da")
 	)
 	(global_label "+48V_IN"
 		(shape input)
-		(at 83.82 382.27 180)
+		(at 114.3 34.29 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000de")
+		(uuid "00000000-0000-0000-0000-0000000000db")
 	)
 	(wire
 		(pts
@@ -10420,7 +10293,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000df")
+		(uuid "00000000-0000-0000-0000-0000000000dc")
 	)
 	(global_label "+48V_IN"
 		(shape input)
@@ -10430,7 +10303,7 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000e0")
+		(uuid "00000000-0000-0000-0000-0000000000dd")
 	)
 	(wire
 		(pts
@@ -10441,7 +10314,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000e1")
+		(uuid "00000000-0000-0000-0000-0000000000de")
 	)
 	(global_label "+48V_IN"
 		(shape input)
@@ -10451,7 +10324,7 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000e2")
+		(uuid "00000000-0000-0000-0000-0000000000df")
 	)
 	(wire
 		(pts
@@ -10462,7 +10335,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000e3")
+		(uuid "00000000-0000-0000-0000-0000000000e0")
 	)
 	(global_label "+48V_IN"
 		(shape input)
@@ -10472,7 +10345,7 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000e4")
+		(uuid "00000000-0000-0000-0000-0000000000e1")
 	)
 	(wire
 		(pts
@@ -10483,7 +10356,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000e5")
+		(uuid "00000000-0000-0000-0000-0000000000e2")
 	)
 	(global_label "+48V_IN"
 		(shape input)
@@ -10493,7 +10366,7 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000e6")
+		(uuid "00000000-0000-0000-0000-0000000000e3")
 	)
 	(wire
 		(pts
@@ -10504,7 +10377,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000e7")
+		(uuid "00000000-0000-0000-0000-0000000000e4")
 	)
 	(global_label "+48V_IN"
 		(shape input)
@@ -10514,7 +10387,7 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000e8")
+		(uuid "00000000-0000-0000-0000-0000000000e5")
 	)
 	(wire
 		(pts
@@ -10525,7 +10398,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000e9")
+		(uuid "00000000-0000-0000-0000-0000000000e6")
 	)
 	(global_label "+48V_IN"
 		(shape input)
@@ -10535,7 +10408,7 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000ea")
+		(uuid "00000000-0000-0000-0000-0000000000e7")
 	)
 	(wire
 		(pts
@@ -10546,7 +10419,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000eb")
+		(uuid "00000000-0000-0000-0000-0000000000e8")
 	)
 	(global_label "+48V_M"
 		(shape input)
@@ -10556,7 +10429,7 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000ec")
+		(uuid "00000000-0000-0000-0000-0000000000e9")
 	)
 	(wire
 		(pts
@@ -10567,7 +10440,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000ed")
+		(uuid "00000000-0000-0000-0000-0000000000ea")
 	)
 	(global_label "+48V_M"
 		(shape input)
@@ -10577,7 +10450,7 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000ee")
+		(uuid "00000000-0000-0000-0000-0000000000eb")
 	)
 	(wire
 		(pts
@@ -10588,7 +10461,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000ef")
+		(uuid "00000000-0000-0000-0000-0000000000ec")
 	)
 	(global_label "+48V_M"
 		(shape input)
@@ -10598,91 +10471,133 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000f0")
+		(uuid "00000000-0000-0000-0000-0000000000ed")
 	)
 	(wire
 		(pts
-			(xy 121.92 130.81)
-			(xy 119.38 130.81)
+			(xy 95.25 260.35)
+			(xy 95.25 262.89)
 		)
 		(stroke
 			(width 0)
 			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000000ee")
+	)
+	(global_label "+48V_M"
+		(shape input)
+		(at 95.25 262.89 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000000ef")
+	)
+	(wire
+		(pts
+			(xy 87.63 260.35)
+			(xy 87.63 262.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000000f0")
+	)
+	(global_label "+48V_OUT"
+		(shape input)
+		(at 87.63 262.89 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-0000000000f1")
 	)
-	(global_label "+48V_M"
-		(shape input)
-		(at 119.38 130.81 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 152.4 130.81)
+			(xy 149.86 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-0000000000f2")
 	)
-	(wire
-		(pts
-			(xy 121.92 151.13)
-			(xy 119.38 151.13)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "+48V_OUT"
+		(shape input)
+		(at 149.86 130.81 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-0000000000f3")
 	)
-	(global_label "+48V_M"
-		(shape input)
-		(at 119.38 151.13 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 152.4 151.13)
+			(xy 149.86 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-0000000000f4")
 	)
-	(wire
-		(pts
-			(xy 121.92 171.45)
-			(xy 119.38 171.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "+48V_OUT"
+		(shape input)
+		(at 149.86 151.13 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-0000000000f5")
 	)
-	(global_label "+48V_M"
-		(shape input)
-		(at 119.38 171.45 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000000f6")
-	)
 	(wire
 		(pts
-			(xy 116.84 194.31)
-			(xy 114.3 194.31)
+			(xy 152.4 171.45)
+			(xy 149.86 171.45)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000f7")
+		(uuid "00000000-0000-0000-0000-0000000000f6")
 	)
-	(global_label "+48V_M"
+	(global_label "+48V_OUT"
 		(shape input)
-		(at 114.3 194.31 180)
+		(at 149.86 171.45 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
+		(uuid "00000000-0000-0000-0000-0000000000f7")
+	)
+	(wire
+		(pts
+			(xy 147.32 194.31)
+			(xy 144.78 194.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
 		(uuid "00000000-0000-0000-0000-0000000000f8")
+	)
+	(global_label "+48V_OUT"
+		(shape input)
+		(at 144.78 194.31 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000000f9")
 	)
 	(wire
 		(pts
@@ -10693,7 +10608,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000f9")
+		(uuid "00000000-0000-0000-0000-0000000000fa")
 	)
 	(global_label "+48V_P"
 		(shape input)
@@ -10703,28 +10618,28 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000fa")
+		(uuid "00000000-0000-0000-0000-0000000000fb")
 	)
 	(wire
 		(pts
-			(xy 118.11 34.29)
-			(xy 118.11 36.83)
+			(xy 118.11 52.07)
+			(xy 118.11 54.61)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000fb")
+		(uuid "00000000-0000-0000-0000-0000000000fc")
 	)
 	(global_label "+48V_P"
 		(shape input)
-		(at 118.11 36.83 270)
+		(at 118.11 54.61 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000fc")
+		(uuid "00000000-0000-0000-0000-0000000000fd")
 	)
 	(wire
 		(pts
@@ -10735,7 +10650,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000fd")
+		(uuid "00000000-0000-0000-0000-0000000000fe")
 	)
 	(global_label "+48V_P"
 		(shape input)
@@ -10745,28 +10660,28 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000fe")
+		(uuid "00000000-0000-0000-0000-0000000000ff")
 	)
 	(wire
 		(pts
-			(xy 121.92 49.53)
-			(xy 119.38 49.53)
+			(xy 121.92 67.31)
+			(xy 119.38 67.31)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000000ff")
+		(uuid "00000000-0000-0000-0000-000000000100")
 	)
 	(global_label "+48V_P"
 		(shape input)
-		(at 119.38 49.53 180)
+		(at 119.38 67.31 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-000000000100")
+		(uuid "00000000-0000-0000-0000-000000000101")
 	)
 	(wire
 		(pts
@@ -10777,7 +10692,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-000000000101")
+		(uuid "00000000-0000-0000-0000-000000000102")
 	)
 	(global_label "+48V_P"
 		(shape input)
@@ -10787,7 +10702,7 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-000000000102")
+		(uuid "00000000-0000-0000-0000-000000000103")
 	)
 	(wire
 		(pts
@@ -10798,7 +10713,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-000000000103")
+		(uuid "00000000-0000-0000-0000-000000000104")
 	)
 	(global_label "+48V_P"
 		(shape input)
@@ -10808,7 +10723,7 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-000000000104")
+		(uuid "00000000-0000-0000-0000-000000000105")
 	)
 	(wire
 		(pts
@@ -10819,7 +10734,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-000000000105")
+		(uuid "00000000-0000-0000-0000-000000000106")
 	)
 	(global_label "+48V_S"
 		(shape input)
@@ -10829,7 +10744,7 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-000000000106")
+		(uuid "00000000-0000-0000-0000-000000000107")
 	)
 	(wire
 		(pts
@@ -10840,7 +10755,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-000000000107")
+		(uuid "00000000-0000-0000-0000-000000000108")
 	)
 	(global_label "+48V_S"
 		(shape input)
@@ -10850,7 +10765,7 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-000000000108")
+		(uuid "00000000-0000-0000-0000-000000000109")
 	)
 	(wire
 		(pts
@@ -10861,7 +10776,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-000000000109")
+		(uuid "00000000-0000-0000-0000-00000000010a")
 	)
 	(global_label "+48V_S"
 		(shape input)
@@ -10871,7 +10786,7 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-00000000010a")
+		(uuid "00000000-0000-0000-0000-00000000010b")
 	)
 	(wire
 		(pts
@@ -10882,7 +10797,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-00000000010b")
+		(uuid "00000000-0000-0000-0000-00000000010c")
 	)
 	(global_label "+5V_MID"
 		(shape input)
@@ -10892,28 +10807,28 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-00000000010c")
+		(uuid "00000000-0000-0000-0000-00000000010d")
 	)
 	(wire
 		(pts
-			(xy 121.92 209.55)
-			(xy 119.38 209.55)
+			(xy 121.92 148.59)
+			(xy 119.38 148.59)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-00000000010d")
+		(uuid "00000000-0000-0000-0000-00000000010e")
 	)
 	(global_label "+5V_MID"
 		(shape input)
-		(at 119.38 209.55 180)
+		(at 119.38 148.59 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-00000000010e")
+		(uuid "00000000-0000-0000-0000-00000000010f")
 	)
 	(wire
 		(pts
@@ -10924,7 +10839,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-00000000010f")
+		(uuid "00000000-0000-0000-0000-000000000110")
 	)
 	(global_label "+5V_MID"
 		(shape input)
@@ -10934,49 +10849,49 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-000000000110")
+		(uuid "00000000-0000-0000-0000-000000000111")
 	)
 	(wire
 		(pts
-			(xy 91.44 257.81)
-			(xy 88.9 257.81)
+			(xy 91.44 275.59)
+			(xy 88.9 275.59)
 		)
 		(stroke
 			(width 0)
 			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000111")
-	)
-	(global_label "+5V_MID"
-		(shape input)
-		(at 88.9 257.81 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000112")
 	)
-	(wire
-		(pts
-			(xy 91.44 278.13)
-			(xy 88.9 278.13)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000113")
-	)
 	(global_label "+5V_MID"
 		(shape input)
-		(at 88.9 278.13 180)
+		(at 88.9 275.59 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
+		(uuid "00000000-0000-0000-0000-000000000113")
+	)
+	(wire
+		(pts
+			(xy 91.44 295.91)
+			(xy 88.9 295.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
 		(uuid "00000000-0000-0000-0000-000000000114")
+	)
+	(global_label "+5V_MID"
+		(shape input)
+		(at 88.9 295.91 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-000000000115")
 	)
 	(wire
 		(pts
@@ -10987,7 +10902,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-000000000115")
+		(uuid "00000000-0000-0000-0000-000000000116")
 	)
 	(global_label "+5V_PANEL"
 		(shape input)
@@ -10997,91 +10912,91 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-000000000116")
+		(uuid "00000000-0000-0000-0000-000000000117")
 	)
 	(wire
 		(pts
-			(xy 91.44 306.07)
-			(xy 88.9 306.07)
+			(xy 91.44 323.85)
+			(xy 88.9 323.85)
 		)
 		(stroke
 			(width 0)
 			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000117")
-	)
-	(global_label "+5V_PANEL"
-		(shape input)
-		(at 88.9 306.07 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000118")
 	)
-	(wire
-		(pts
-			(xy 147.32 74.93)
-			(xy 144.78 74.93)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "+5V_PANEL"
+		(shape input)
+		(at 88.9 323.85 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000119")
 	)
-	(global_label "+5V_PANEL"
-		(shape input)
-		(at 144.78 74.93 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 116.84 374.65)
+			(xy 114.3 374.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-00000000011a")
 	)
-	(wire
-		(pts
-			(xy 147.32 77.47)
-			(xy 144.78 77.47)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "+5V_PANEL"
+		(shape input)
+		(at 114.3 374.65 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-00000000011b")
 	)
-	(global_label "+5V_PANEL"
-		(shape input)
-		(at 144.78 77.47 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-00000000011c")
-	)
 	(wire
 		(pts
-			(xy 238.76 54.61)
-			(xy 236.22 54.61)
+			(xy 116.84 377.19)
+			(xy 114.3 377.19)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-00000000011d")
+		(uuid "00000000-0000-0000-0000-00000000011c")
 	)
-	(global_label "+5V_RAW"
+	(global_label "+5V_PANEL"
 		(shape input)
-		(at 236.22 54.61 180)
+		(at 114.3 377.19 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
+		(uuid "00000000-0000-0000-0000-00000000011d")
+	)
+	(wire
+		(pts
+			(xy 203.2 54.61)
+			(xy 200.66 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
 		(uuid "00000000-0000-0000-0000-00000000011e")
+	)
+	(global_label "+5V_RAW"
+		(shape input)
+		(at 200.66 54.61 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-00000000011f")
 	)
 	(wire
 		(pts
@@ -11092,7 +11007,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-00000000011f")
+		(uuid "00000000-0000-0000-0000-000000000120")
 	)
 	(global_label "+5V_RAW"
 		(shape input)
@@ -11102,49 +11017,49 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-000000000120")
+		(uuid "00000000-0000-0000-0000-000000000121")
 	)
 	(wire
 		(pts
-			(xy 243.84 31.75)
-			(xy 246.38 31.75)
+			(xy 208.28 31.75)
+			(xy 210.82 31.75)
 		)
 		(stroke
 			(width 0)
 			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000121")
-	)
-	(global_label "+5V_RAW"
-		(shape input)
-		(at 246.38 31.75 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000122")
 	)
-	(wire
-		(pts
-			(xy 269.24 34.29)
-			(xy 269.24 36.83)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000123")
-	)
 	(global_label "+5V_RAW"
 		(shape input)
-		(at 269.24 36.83 270)
+		(at 210.82 31.75 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
+		(uuid "00000000-0000-0000-0000-000000000123")
+	)
+	(wire
+		(pts
+			(xy 233.68 34.29)
+			(xy 233.68 36.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
 		(uuid "00000000-0000-0000-0000-000000000124")
+	)
+	(global_label "+5V_RAW"
+		(shape input)
+		(at 233.68 36.83 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-000000000125")
 	)
 	(wire
 		(pts
@@ -11155,7 +11070,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-000000000125")
+		(uuid "00000000-0000-0000-0000-000000000126")
 	)
 	(global_label "+5V_RAW"
 		(shape input)
@@ -11165,28 +11080,49 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-000000000126")
+		(uuid "00000000-0000-0000-0000-000000000127")
 	)
 	(wire
 		(pts
-			(xy 273.05 90.17)
-			(xy 270.51 90.17)
+			(xy 237.49 90.17)
+			(xy 234.95 90.17)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-000000000127")
+		(uuid "00000000-0000-0000-0000-000000000128")
 	)
 	(global_label "+5V_RAW"
 		(shape input)
-		(at 270.51 90.17 180)
+		(at 234.95 90.17 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-000000000128")
+		(uuid "00000000-0000-0000-0000-000000000129")
+	)
+	(wire
+		(pts
+			(xy 121.92 168.91)
+			(xy 119.38 168.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-00000000012a")
+	)
+	(global_label "+5V_RAW"
+		(shape input)
+		(at 119.38 168.91 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-00000000012b")
 	)
 	(wire
 		(pts
@@ -11197,7 +11133,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-000000000129")
+		(uuid "00000000-0000-0000-0000-00000000012c")
 	)
 	(global_label "+5V_RAW"
 		(shape input)
@@ -11207,196 +11143,175 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-00000000012a")
-	)
-	(wire
-		(pts
-			(xy 121.92 290.83)
-			(xy 119.38 290.83)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-00000000012b")
-	)
-	(global_label "+5V_RAW"
-		(shape input)
-		(at 119.38 290.83 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-00000000012c")
-	)
-	(wire
-		(pts
-			(xy 185.42 82.55)
-			(xy 187.96 82.55)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
 		(uuid "00000000-0000-0000-0000-00000000012d")
 	)
-	(global_label "+5V_RAW"
-		(shape input)
-		(at 187.96 82.55 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 154.94 80.01)
+			(xy 157.48 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-00000000012e")
 	)
-	(wire
-		(pts
-			(xy 182.88 133.35)
-			(xy 180.34 133.35)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "+5V_RAW"
+		(shape input)
+		(at 157.48 80.01 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-00000000012f")
 	)
-	(global_label "+5V_RAW"
-		(shape input)
-		(at 180.34 133.35 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 152.4 209.55)
+			(xy 149.86 209.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-000000000130")
 	)
-	(wire
-		(pts
-			(xy 177.8 95.25)
-			(xy 175.26 95.25)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "+5V_RAW"
+		(shape input)
+		(at 149.86 209.55 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000131")
 	)
-	(global_label "+5V_RAW"
-		(shape input)
-		(at 175.26 95.25 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 147.32 92.71)
+			(xy 144.78 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-000000000132")
 	)
-	(wire
-		(pts
-			(xy 240.03 38.1)
-			(xy 237.49 38.1)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "+5V_RAW"
+		(shape input)
+		(at 144.78 92.71 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000133")
 	)
-	(global_label "CB_G"
-		(shape input)
-		(at 237.49 38.1 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 204.47 38.1)
+			(xy 201.93 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-000000000134")
 	)
-	(wire
-		(pts
-			(xy 276.86 34.29)
-			(xy 276.86 36.83)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "CB_G"
+		(shape input)
+		(at 201.93 38.1 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000135")
 	)
-	(global_label "CB_G"
-		(shape input)
-		(at 276.86 36.83 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 241.3 34.29)
+			(xy 241.3 36.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-000000000136")
 	)
-	(wire
-		(pts
-			(xy 273.05 49.53)
-			(xy 270.51 49.53)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "CB_G"
+		(shape input)
+		(at 241.3 36.83 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000137")
 	)
-	(global_label "CB_G"
-		(shape input)
-		(at 270.51 49.53 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 237.49 49.53)
+			(xy 234.95 49.53)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-000000000138")
 	)
-	(wire
-		(pts
-			(xy 273.05 69.85)
-			(xy 270.51 69.85)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "CB_G"
+		(shape input)
+		(at 234.95 49.53 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000139")
 	)
-	(global_label "CB_G"
-		(shape input)
-		(at 270.51 69.85 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-00000000013a")
-	)
 	(wire
 		(pts
-			(xy 86.36 384.81)
-			(xy 83.82 384.81)
+			(xy 237.49 69.85)
+			(xy 234.95 69.85)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-00000000013b")
+		(uuid "00000000-0000-0000-0000-00000000013a")
 	)
-	(global_label "GND48"
+	(global_label "CB_G"
 		(shape input)
-		(at 83.82 384.81 180)
+		(at 234.95 69.85 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
+		(uuid "00000000-0000-0000-0000-00000000013b")
+	)
+	(wire
+		(pts
+			(xy 116.84 36.83)
+			(xy 114.3 36.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
 		(uuid "00000000-0000-0000-0000-00000000013c")
+	)
+	(global_label "GND48"
+		(shape input)
+		(at 114.3 36.83 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-00000000013d")
 	)
 	(wire
 		(pts
@@ -11407,7 +11322,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-00000000013d")
+		(uuid "00000000-0000-0000-0000-00000000013e")
 	)
 	(global_label "GND48"
 		(shape input)
@@ -11417,70 +11332,70 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-00000000013e")
+		(uuid "00000000-0000-0000-0000-00000000013f")
 	)
 	(wire
 		(pts
-			(xy 182.88 120.65)
-			(xy 180.34 120.65)
+			(xy 152.4 118.11)
+			(xy 149.86 118.11)
 		)
 		(stroke
 			(width 0)
 			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-00000000013f")
-	)
-	(global_label "GND48"
-		(shape input)
-		(at 180.34 120.65 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000140")
 	)
-	(wire
-		(pts
-			(xy 213.36 77.47)
-			(xy 210.82 77.47)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "GND48"
+		(shape input)
+		(at 149.86 118.11 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000141")
 	)
-	(global_label "GND48"
-		(shape input)
-		(at 210.82 77.47 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-000000000142")
-	)
 	(wire
 		(pts
-			(xy 125.73 34.29)
-			(xy 125.73 36.83)
+			(xy 180.34 39.37)
+			(xy 177.8 39.37)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-000000000143")
+		(uuid "00000000-0000-0000-0000-000000000142")
 	)
 	(global_label "GND48"
 		(shape input)
-		(at 125.73 36.83 270)
+		(at 177.8 39.37 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
+		(uuid "00000000-0000-0000-0000-000000000143")
+	)
+	(wire
+		(pts
+			(xy 125.73 52.07)
+			(xy 125.73 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
 		(uuid "00000000-0000-0000-0000-000000000144")
+	)
+	(global_label "GND48"
+		(shape input)
+		(at 125.73 54.61 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-000000000145")
 	)
 	(wire
 		(pts
@@ -11491,7 +11406,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-000000000145")
+		(uuid "00000000-0000-0000-0000-000000000146")
 	)
 	(global_label "GND48"
 		(shape input)
@@ -11501,238 +11416,238 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-000000000146")
+		(uuid "00000000-0000-0000-0000-000000000147")
 	)
 	(wire
 		(pts
-			(xy 121.92 57.15)
-			(xy 119.38 57.15)
+			(xy 121.92 74.93)
+			(xy 119.38 74.93)
 		)
 		(stroke
 			(width 0)
 			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000147")
-	)
-	(global_label "GND48"
-		(shape input)
-		(at 119.38 57.15 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000148")
 	)
-	(wire
-		(pts
-			(xy 121.92 77.47)
-			(xy 119.38 77.47)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "GND48"
+		(shape input)
+		(at 119.38 74.93 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000149")
 	)
-	(global_label "GND48"
-		(shape input)
-		(at 119.38 77.47 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 121.92 95.25)
+			(xy 119.38 95.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-00000000014a")
 	)
-	(wire
-		(pts
-			(xy 121.92 97.79)
-			(xy 119.38 97.79)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "GND48"
+		(shape input)
+		(at 119.38 95.25 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-00000000014b")
 	)
-	(global_label "GND48"
-		(shape input)
-		(at 119.38 97.79 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 121.92 115.57)
+			(xy 119.38 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-00000000014c")
 	)
-	(wire
-		(pts
-			(xy 121.92 118.11)
-			(xy 119.38 118.11)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "GND48"
+		(shape input)
+		(at 119.38 115.57 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-00000000014d")
 	)
-	(global_label "GND48"
-		(shape input)
-		(at 119.38 118.11 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 121.92 135.89)
+			(xy 119.38 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-00000000014e")
 	)
-	(wire
-		(pts
-			(xy 121.92 138.43)
-			(xy 119.38 138.43)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "GND48"
+		(shape input)
+		(at 119.38 135.89 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-00000000014f")
 	)
-	(global_label "GND48"
-		(shape input)
-		(at 119.38 138.43 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 152.4 138.43)
+			(xy 149.86 138.43)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-000000000150")
 	)
-	(wire
-		(pts
-			(xy 121.92 158.75)
-			(xy 119.38 158.75)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "GND48"
+		(shape input)
+		(at 149.86 138.43 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000151")
 	)
-	(global_label "GND48"
-		(shape input)
-		(at 119.38 158.75 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 152.4 158.75)
+			(xy 149.86 158.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-000000000152")
 	)
-	(wire
-		(pts
-			(xy 121.92 179.07)
-			(xy 119.38 179.07)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "GND48"
+		(shape input)
+		(at 149.86 158.75 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000153")
 	)
-	(global_label "GND48"
-		(shape input)
-		(at 119.38 179.07 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 152.4 179.07)
+			(xy 149.86 179.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-000000000154")
 	)
-	(wire
-		(pts
-			(xy 116.84 196.85)
-			(xy 114.3 196.85)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "GND48"
+		(shape input)
+		(at 149.86 179.07 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000155")
 	)
-	(global_label "GND48"
-		(shape input)
-		(at 114.3 196.85 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 147.32 196.85)
+			(xy 144.78 196.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-000000000156")
 	)
-	(wire
-		(pts
-			(xy 243.84 69.85)
-			(xy 241.3 69.85)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "GND48"
+		(shape input)
+		(at 144.78 196.85 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000157")
 	)
-	(global_label "GND48"
-		(shape input)
-		(at 241.3 69.85 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 208.28 69.85)
+			(xy 205.74 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-000000000158")
 	)
-	(wire
-		(pts
-			(xy 243.84 90.17)
-			(xy 241.3 90.17)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "GND48"
+		(shape input)
+		(at 205.74 69.85 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000159")
 	)
-	(global_label "GND48"
-		(shape input)
-		(at 241.3 90.17 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-00000000015a")
-	)
 	(wire
 		(pts
-			(xy 238.76 57.15)
-			(xy 236.22 57.15)
+			(xy 208.28 90.17)
+			(xy 205.74 90.17)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-00000000015b")
+		(uuid "00000000-0000-0000-0000-00000000015a")
 	)
-	(global_label "GND5"
+	(global_label "GND48"
 		(shape input)
-		(at 236.22 57.15 180)
+		(at 205.74 90.17 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
+		(uuid "00000000-0000-0000-0000-00000000015b")
+	)
+	(wire
+		(pts
+			(xy 203.2 57.15)
+			(xy 200.66 57.15)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
 		(uuid "00000000-0000-0000-0000-00000000015c")
+	)
+	(global_label "GND5"
+		(shape input)
+		(at 200.66 57.15 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-00000000015d")
 	)
 	(wire
 		(pts
@@ -11743,7 +11658,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-00000000015d")
+		(uuid "00000000-0000-0000-0000-00000000015e")
 	)
 	(global_label "GND5"
 		(shape input)
@@ -11753,112 +11668,112 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-00000000015e")
+		(uuid "00000000-0000-0000-0000-00000000015f")
 	)
 	(wire
 		(pts
-			(xy 243.84 77.47)
-			(xy 241.3 77.47)
+			(xy 208.28 77.47)
+			(xy 205.74 77.47)
 		)
 		(stroke
 			(width 0)
 			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-00000000015f")
-	)
-	(global_label "GND5"
-		(shape input)
-		(at 241.3 77.47 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000160")
 	)
-	(wire
-		(pts
-			(xy 243.84 97.79)
-			(xy 241.3 97.79)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "GND5"
+		(shape input)
+		(at 205.74 77.47 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000161")
 	)
-	(global_label "GND5"
-		(shape input)
-		(at 241.3 97.79 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 208.28 97.79)
+			(xy 205.74 97.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-000000000162")
 	)
-	(wire
-		(pts
-			(xy 243.84 39.37)
-			(xy 246.38 39.37)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "GND5"
+		(shape input)
+		(at 205.74 97.79 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000163")
 	)
-	(global_label "GND5"
-		(shape input)
-		(at 246.38 39.37 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
+	(wire
+		(pts
+			(xy 208.28 39.37)
+			(xy 210.82 39.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
 		)
 		(uuid "00000000-0000-0000-0000-000000000164")
 	)
-	(wire
-		(pts
-			(xy 273.05 57.15)
-			(xy 270.51 57.15)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "GND5"
+		(shape input)
+		(at 210.82 39.37 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-000000000165")
 	)
-	(global_label "GND5"
-		(shape input)
-		(at 270.51 57.15 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-000000000166")
-	)
 	(wire
 		(pts
-			(xy 273.05 77.47)
-			(xy 270.51 77.47)
+			(xy 237.49 57.15)
+			(xy 234.95 57.15)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-000000000167")
+		(uuid "00000000-0000-0000-0000-000000000166")
 	)
 	(global_label "GND5"
 		(shape input)
-		(at 270.51 77.47 180)
+		(at 234.95 57.15 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
+		(uuid "00000000-0000-0000-0000-000000000167")
+	)
+	(wire
+		(pts
+			(xy 237.49 77.47)
+			(xy 234.95 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
 		(uuid "00000000-0000-0000-0000-000000000168")
+	)
+	(global_label "GND5"
+		(shape input)
+		(at 234.95 77.47 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-000000000169")
 	)
 	(wire
 		(pts
@@ -11869,7 +11784,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-000000000169")
+		(uuid "00000000-0000-0000-0000-00000000016a")
 	)
 	(global_label "GND5"
 		(shape input)
@@ -11879,28 +11794,70 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-00000000016a")
+		(uuid "00000000-0000-0000-0000-00000000016b")
 	)
 	(wire
 		(pts
-			(xy 273.05 97.79)
-			(xy 270.51 97.79)
+			(xy 237.49 97.79)
+			(xy 234.95 97.79)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-00000000016b")
+		(uuid "00000000-0000-0000-0000-00000000016c")
 	)
 	(global_label "GND5"
 		(shape input)
-		(at 270.51 97.79 180)
+		(at 234.95 97.79 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-00000000016c")
+		(uuid "00000000-0000-0000-0000-00000000016d")
+	)
+	(wire
+		(pts
+			(xy 121.92 156.21)
+			(xy 119.38 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-00000000016e")
+	)
+	(global_label "GND5"
+		(shape input)
+		(at 119.38 156.21 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-00000000016f")
+	)
+	(wire
+		(pts
+			(xy 121.92 196.85)
+			(xy 119.38 196.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-000000000170")
+	)
+	(global_label "GND5"
+		(shape input)
+		(at 119.38 196.85 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-000000000171")
 	)
 	(wire
 		(pts
@@ -11911,7 +11868,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-00000000016d")
+		(uuid "00000000-0000-0000-0000-000000000172")
 	)
 	(global_label "GND5"
 		(shape input)
@@ -11921,7 +11878,7 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-00000000016e")
+		(uuid "00000000-0000-0000-0000-000000000173")
 	)
 	(wire
 		(pts
@@ -11932,7 +11889,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-00000000016f")
+		(uuid "00000000-0000-0000-0000-000000000174")
 	)
 	(global_label "GND5"
 		(shape input)
@@ -11942,7 +11899,7 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-000000000170")
+		(uuid "00000000-0000-0000-0000-000000000175")
 	)
 	(wire
 		(pts
@@ -11953,7 +11910,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-000000000171")
+		(uuid "00000000-0000-0000-0000-000000000176")
 	)
 	(global_label "GND5"
 		(shape input)
@@ -11963,49 +11920,7 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-000000000172")
-	)
-	(wire
-		(pts
-			(xy 121.92 318.77)
-			(xy 119.38 318.77)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000173")
-	)
-	(global_label "GND5"
-		(shape input)
-		(at 119.38 318.77 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-000000000174")
-	)
-	(wire
-		(pts
-			(xy 121.92 339.09)
-			(xy 119.38 339.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000175")
-	)
-	(global_label "GND5"
-		(shape input)
-		(at 119.38 339.09 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-000000000176")
+		(uuid "00000000-0000-0000-0000-000000000177")
 	)
 	(wire
 		(pts
@@ -12016,7 +11931,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-000000000177")
+		(uuid "00000000-0000-0000-0000-000000000178")
 	)
 	(global_label "GND5"
 		(shape input)
@@ -12026,1099 +11941,7 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-000000000178")
-	)
-	(wire
-		(pts
-			(xy 121.92 359.41)
-			(xy 119.38 359.41)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
 		(uuid "00000000-0000-0000-0000-000000000179")
-	)
-	(global_label "GND5"
-		(shape input)
-		(at 119.38 359.41 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-00000000017a")
-	)
-	(wire
-		(pts
-			(xy 121.92 379.73)
-			(xy 119.38 379.73)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-00000000017b")
-	)
-	(global_label "GND5"
-		(shape input)
-		(at 119.38 379.73 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-00000000017c")
-	)
-	(wire
-		(pts
-			(xy 152.4 39.37)
-			(xy 149.86 39.37)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-00000000017d")
-	)
-	(global_label "GND5"
-		(shape input)
-		(at 149.86 39.37 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-00000000017e")
-	)
-	(wire
-		(pts
-			(xy 152.4 59.69)
-			(xy 149.86 59.69)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-00000000017f")
-	)
-	(global_label "GND5"
-		(shape input)
-		(at 149.86 59.69 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-000000000180")
-	)
-	(wire
-		(pts
-			(xy 147.32 80.01)
-			(xy 144.78 80.01)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000181")
-	)
-	(global_label "GND5"
-		(shape input)
-		(at 144.78 80.01 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-000000000182")
-	)
-	(wire
-		(pts
-			(xy 147.32 82.55)
-			(xy 144.78 82.55)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000183")
-	)
-	(global_label "GND5"
-		(shape input)
-		(at 144.78 82.55 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-000000000184")
-	)
-	(wire
-		(pts
-			(xy 35.56 31.75)
-			(xy 35.56 29.21)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000185")
-	)
-	(global_label "LIM_EN"
-		(shape input)
-		(at 35.56 29.21 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-000000000186")
-	)
-	(wire
-		(pts
-			(xy 91.44 186.69)
-			(xy 88.9 186.69)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000187")
-	)
-	(global_label "LIM_EN"
-		(shape input)
-		(at 88.9 186.69 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-000000000188")
-	)
-	(wire
-		(pts
-			(xy 121.92 69.85)
-			(xy 119.38 69.85)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000189")
-	)
-	(global_label "LIM_EN"
-		(shape input)
-		(at 119.38 69.85 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-00000000018a")
-	)
-	(wire
-		(pts
-			(xy 66.04 36.83)
-			(xy 68.58 36.83)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-00000000018b")
-	)
-	(global_label "LIM_GATE"
-		(shape input)
-		(at 68.58 36.83 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-00000000018c")
-	)
-	(wire
-		(pts
-			(xy 91.44 219.71)
-			(xy 88.9 219.71)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-00000000018d")
-	)
-	(global_label "LIM_GATE"
-		(shape input)
-		(at 88.9 219.71 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-00000000018e")
-	)
-	(wire
-		(pts
-			(xy 35.56 36.83)
-			(xy 33.02 36.83)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-00000000018f")
-	)
-	(global_label "LIM_PROG"
-		(shape input)
-		(at 33.02 36.83 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-000000000190")
-	)
-	(wire
-		(pts
-			(xy 91.44 207.01)
-			(xy 88.9 207.01)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000191")
-	)
-	(global_label "LIM_PROG"
-		(shape input)
-		(at 88.9 207.01 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-000000000192")
-	)
-	(wire
-		(pts
-			(xy 121.92 90.17)
-			(xy 119.38 90.17)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000193")
-	)
-	(global_label "LIM_PROG"
-		(shape input)
-		(at 119.38 90.17 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-000000000194")
-	)
-	(wire
-		(pts
-			(xy 35.56 39.37)
-			(xy 33.02 39.37)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000195")
-	)
-	(global_label "LIM_TMR"
-		(shape input)
-		(at 33.02 39.37 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-000000000196")
-	)
-	(wire
-		(pts
-			(xy 121.92 110.49)
-			(xy 119.38 110.49)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000197")
-	)
-	(global_label "LIM_TMR"
-		(shape input)
-		(at 119.38 110.49 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-000000000198")
-	)
-	(wire
-		(pts
-			(xy 35.56 34.29)
-			(xy 33.02 34.29)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-000000000199")
-	)
-	(global_label "LIM_VREF"
-		(shape input)
-		(at 33.02 34.29 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-00000000019a")
-	)
-	(wire
-		(pts
-			(xy 91.44 179.07)
-			(xy 88.9 179.07)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-00000000019b")
-	)
-	(global_label "LIM_VREF"
-		(shape input)
-		(at 88.9 179.07 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-00000000019c")
-	)
-	(wire
-		(pts
-			(xy 91.44 199.39)
-			(xy 88.9 199.39)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-00000000019d")
-	)
-	(global_label "LIM_VREF"
-		(shape input)
-		(at 88.9 199.39 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-00000000019e")
-	)
-	(wire
-		(pts
-			(xy 177.8 77.47)
-			(xy 175.26 77.47)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-00000000019f")
-	)
-	(global_label "LK_B"
-		(shape input)
-		(at 175.26 77.47 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001a0")
-	)
-	(wire
-		(pts
-			(xy 91.44 298.45)
-			(xy 88.9 298.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001a1")
-	)
-	(global_label "LK_B"
-		(shape input)
-		(at 88.9 298.45 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001a2")
-	)
-	(wire
-		(pts
-			(xy 182.88 140.97)
-			(xy 180.34 140.97)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001a3")
-	)
-	(global_label "LK_B"
-		(shape input)
-		(at 180.34 140.97 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001a4")
-	)
-	(wire
-		(pts
-			(xy 185.42 72.39)
-			(xy 187.96 72.39)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001a5")
-	)
-	(global_label "LK_C"
-		(shape input)
-		(at 187.96 72.39 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001a6")
-	)
-	(wire
-		(pts
-			(xy 91.44 318.77)
-			(xy 88.9 318.77)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001a7")
-	)
-	(global_label "LK_C"
-		(shape input)
-		(at 88.9 318.77 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001a8")
-	)
-	(wire
-		(pts
-			(xy 86.36 82.55)
-			(xy 83.82 82.55)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001a9")
-	)
-	(global_label "Q2_G"
-		(shape input)
-		(at 83.82 82.55 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001aa")
-	)
-	(wire
-		(pts
-			(xy 91.44 227.33)
-			(xy 88.9 227.33)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001ab")
-	)
-	(global_label "Q2_G"
-		(shape input)
-		(at 88.9 227.33 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001ac")
-	)
-	(wire
-		(pts
-			(xy 87.63 242.57)
-			(xy 87.63 245.11)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001ad")
-	)
-	(global_label "Q2_G"
-		(shape input)
-		(at 87.63 245.11 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001ae")
-	)
-	(wire
-		(pts
-			(xy 91.44 146.05)
-			(xy 88.9 146.05)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001af")
-	)
-	(global_label "TF_1"
-		(shape input)
-		(at 88.9 146.05 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001b0")
-	)
-	(wire
-		(pts
-			(xy 182.88 31.75)
-			(xy 180.34 31.75)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001b1")
-	)
-	(global_label "TF_1"
-		(shape input)
-		(at 180.34 31.75 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001b2")
-	)
-	(wire
-		(pts
-			(xy 182.88 39.37)
-			(xy 180.34 39.37)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001b3")
-	)
-	(global_label "TF_2"
-		(shape input)
-		(at 180.34 39.37 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001b4")
-	)
-	(wire
-		(pts
-			(xy 213.36 31.75)
-			(xy 210.82 31.75)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001b5")
-	)
-	(global_label "TF_2"
-		(shape input)
-		(at 210.82 31.75 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001b6")
-	)
-	(wire
-		(pts
-			(xy 213.36 39.37)
-			(xy 210.82 39.37)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001b7")
-	)
-	(global_label "TF_3"
-		(shape input)
-		(at 210.82 39.37 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001b8")
-	)
-	(wire
-		(pts
-			(xy 208.28 54.61)
-			(xy 205.74 54.61)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001b9")
-	)
-	(global_label "TF_3"
-		(shape input)
-		(at 205.74 54.61 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001ba")
-	)
-	(wire
-		(pts
-			(xy 208.28 57.15)
-			(xy 205.74 57.15)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001bb")
-	)
-	(global_label "TF_4"
-		(shape input)
-		(at 205.74 57.15 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001bc")
-	)
-	(wire
-		(pts
-			(xy 213.36 69.85)
-			(xy 210.82 69.85)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001bd")
-	)
-	(global_label "TF_4"
-		(shape input)
-		(at 210.82 69.85 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001be")
-	)
-	(wire
-		(pts
-			(xy 182.88 52.07)
-			(xy 180.34 52.07)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001bf")
-	)
-	(global_label "TF_4"
-		(shape input)
-		(at 180.34 52.07 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001c0")
-	)
-	(wire
-		(pts
-			(xy 177.8 97.79)
-			(xy 175.26 97.79)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001c1")
-	)
-	(global_label "TST_1"
-		(shape input)
-		(at 175.26 97.79 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001c2")
-	)
-	(wire
-		(pts
-			(xy 91.44 339.09)
-			(xy 88.9 339.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001c3")
-	)
-	(global_label "TST_1"
-		(shape input)
-		(at 88.9 339.09 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001c4")
-	)
-	(wire
-		(pts
-			(xy 177.8 100.33)
-			(xy 175.26 100.33)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001c5")
-	)
-	(global_label "TST_2"
-		(shape input)
-		(at 175.26 100.33 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001c6")
-	)
-	(wire
-		(pts
-			(xy 91.44 359.41)
-			(xy 88.9 359.41)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001c7")
-	)
-	(global_label "TST_2"
-		(shape input)
-		(at 88.9 359.41 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001c8")
-	)
-	(wire
-		(pts
-			(xy 86.36 59.69)
-			(xy 83.82 59.69)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001c9")
-	)
-	(global_label "TS_B"
-		(shape input)
-		(at 83.82 59.69 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001ca")
-	)
-	(wire
-		(pts
-			(xy 182.88 59.69)
-			(xy 180.34 59.69)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001cb")
-	)
-	(global_label "TS_B"
-		(shape input)
-		(at 180.34 59.69 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001cc")
-	)
-	(wire
-		(pts
-			(xy 86.36 36.83)
-			(xy 83.82 36.83)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001cd")
-	)
-	(global_label "TS_G"
-		(shape input)
-		(at 83.82 36.83 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001ce")
-	)
-	(wire
-		(pts
-			(xy 91.44 100.33)
-			(xy 88.9 100.33)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001cf")
-	)
-	(global_label "TS_G"
-		(shape input)
-		(at 88.9 100.33 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001d0")
-	)
-	(wire
-		(pts
-			(xy 182.88 113.03)
-			(xy 180.34 113.03)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001d1")
-	)
-	(global_label "TS_G"
-		(shape input)
-		(at 180.34 113.03 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001d2")
-	)
-	(wire
-		(pts
-			(xy 95.25 123.19)
-			(xy 95.25 125.73)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001d3")
-	)
-	(global_label "TS_G"
-		(shape input)
-		(at 95.25 125.73 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001d4")
-	)
-	(wire
-		(pts
-			(xy 93.98 54.61)
-			(xy 96.52 54.61)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001d5")
-	)
-	(global_label "TS_G"
-		(shape input)
-		(at 96.52 54.61 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001d6")
-	)
-	(wire
-		(pts
-			(xy 35.56 77.47)
-			(xy 35.56 74.93)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001d7")
-	)
-	(global_label "U2_EN"
-		(shape input)
-		(at 35.56 74.93 90)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001d8")
-	)
-	(wire
-		(pts
-			(xy 121.92 237.49)
-			(xy 119.38 237.49)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001d9")
-	)
-	(global_label "U2_EN"
-		(shape input)
-		(at 119.38 237.49 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001da")
-	)
-	(wire
-		(pts
-			(xy 66.04 85.09)
-			(xy 68.58 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001db")
-	)
-	(global_label "U2_ILM"
-		(shape input)
-		(at 68.58 85.09 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001dc")
-	)
-	(wire
-		(pts
-			(xy 121.92 250.19)
-			(xy 119.38 250.19)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001dd")
-	)
-	(global_label "U2_ILM"
-		(shape input)
-		(at 119.38 250.19 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001de")
-	)
-	(wire
-		(pts
-			(xy 35.56 80.01)
-			(xy 33.02 80.01)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001df")
-	)
-	(global_label "U2_OV"
-		(shape input)
-		(at 33.02 80.01 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001e0")
 	)
 	(wire
 		(pts
@@ -13129,9 +11952,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001e1")
+		(uuid "00000000-0000-0000-0000-00000000017a")
 	)
-	(global_label "U2_OV"
+	(global_label "GND5"
 		(shape input)
 		(at 119.38 298.45 180)
 		(effects
@@ -13139,112 +11962,1036 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001e2")
+		(uuid "00000000-0000-0000-0000-00000000017b")
 	)
 	(wire
 		(pts
-			(xy 121.92 311.15)
-			(xy 119.38 311.15)
+			(xy 121.92 318.77)
+			(xy 119.38 318.77)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001e3")
+		(uuid "00000000-0000-0000-0000-00000000017c")
+	)
+	(global_label "GND5"
+		(shape input)
+		(at 119.38 318.77 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-00000000017d")
+	)
+	(wire
+		(pts
+			(xy 121.92 339.09)
+			(xy 119.38 339.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-00000000017e")
+	)
+	(global_label "GND5"
+		(shape input)
+		(at 119.38 339.09 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-00000000017f")
+	)
+	(wire
+		(pts
+			(xy 121.92 359.41)
+			(xy 119.38 359.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-000000000180")
+	)
+	(global_label "GND5"
+		(shape input)
+		(at 119.38 359.41 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-000000000181")
+	)
+	(wire
+		(pts
+			(xy 116.84 379.73)
+			(xy 114.3 379.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-000000000182")
+	)
+	(global_label "GND5"
+		(shape input)
+		(at 114.3 379.73 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-000000000183")
+	)
+	(wire
+		(pts
+			(xy 116.84 382.27)
+			(xy 114.3 382.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-000000000184")
+	)
+	(global_label "GND5"
+		(shape input)
+		(at 114.3 382.27 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-000000000185")
+	)
+	(wire
+		(pts
+			(xy 35.56 31.75)
+			(xy 35.56 29.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-000000000186")
+	)
+	(global_label "LIM_EN"
+		(shape input)
+		(at 35.56 29.21 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-000000000187")
+	)
+	(wire
+		(pts
+			(xy 91.44 186.69)
+			(xy 88.9 186.69)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-000000000188")
+	)
+	(global_label "LIM_EN"
+		(shape input)
+		(at 88.9 186.69 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-000000000189")
+	)
+	(wire
+		(pts
+			(xy 121.92 87.63)
+			(xy 119.38 87.63)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-00000000018a")
+	)
+	(global_label "LIM_EN"
+		(shape input)
+		(at 119.38 87.63 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-00000000018b")
+	)
+	(wire
+		(pts
+			(xy 66.04 36.83)
+			(xy 68.58 36.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-00000000018c")
+	)
+	(global_label "LIM_GATE"
+		(shape input)
+		(at 68.58 36.83 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-00000000018d")
+	)
+	(wire
+		(pts
+			(xy 91.44 219.71)
+			(xy 88.9 219.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-00000000018e")
+	)
+	(global_label "LIM_GATE"
+		(shape input)
+		(at 88.9 219.71 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-00000000018f")
+	)
+	(wire
+		(pts
+			(xy 35.56 36.83)
+			(xy 33.02 36.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-000000000190")
+	)
+	(global_label "LIM_PROG"
+		(shape input)
+		(at 33.02 36.83 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-000000000191")
+	)
+	(wire
+		(pts
+			(xy 91.44 207.01)
+			(xy 88.9 207.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-000000000192")
+	)
+	(global_label "LIM_PROG"
+		(shape input)
+		(at 88.9 207.01 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-000000000193")
+	)
+	(wire
+		(pts
+			(xy 121.92 107.95)
+			(xy 119.38 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-000000000194")
+	)
+	(global_label "LIM_PROG"
+		(shape input)
+		(at 119.38 107.95 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-000000000195")
+	)
+	(wire
+		(pts
+			(xy 35.56 39.37)
+			(xy 33.02 39.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-000000000196")
+	)
+	(global_label "LIM_TMR"
+		(shape input)
+		(at 33.02 39.37 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-000000000197")
+	)
+	(wire
+		(pts
+			(xy 121.92 128.27)
+			(xy 119.38 128.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-000000000198")
+	)
+	(global_label "LIM_TMR"
+		(shape input)
+		(at 119.38 128.27 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-000000000199")
+	)
+	(wire
+		(pts
+			(xy 35.56 34.29)
+			(xy 33.02 34.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-00000000019a")
+	)
+	(global_label "LIM_VREF"
+		(shape input)
+		(at 33.02 34.29 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-00000000019b")
+	)
+	(wire
+		(pts
+			(xy 91.44 179.07)
+			(xy 88.9 179.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-00000000019c")
+	)
+	(global_label "LIM_VREF"
+		(shape input)
+		(at 88.9 179.07 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-00000000019d")
+	)
+	(wire
+		(pts
+			(xy 91.44 199.39)
+			(xy 88.9 199.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-00000000019e")
+	)
+	(global_label "LIM_VREF"
+		(shape input)
+		(at 88.9 199.39 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-00000000019f")
+	)
+	(wire
+		(pts
+			(xy 147.32 74.93)
+			(xy 144.78 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001a0")
+	)
+	(global_label "LK_B"
+		(shape input)
+		(at 144.78 74.93 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001a1")
+	)
+	(wire
+		(pts
+			(xy 91.44 316.23)
+			(xy 88.9 316.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001a2")
+	)
+	(global_label "LK_B"
+		(shape input)
+		(at 88.9 316.23 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001a3")
+	)
+	(wire
+		(pts
+			(xy 152.4 217.17)
+			(xy 149.86 217.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001a4")
+	)
+	(global_label "LK_B"
+		(shape input)
+		(at 149.86 217.17 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001a5")
+	)
+	(wire
+		(pts
+			(xy 154.94 69.85)
+			(xy 157.48 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001a6")
+	)
+	(global_label "LK_C"
+		(shape input)
+		(at 157.48 69.85 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001a7")
+	)
+	(wire
+		(pts
+			(xy 91.44 336.55)
+			(xy 88.9 336.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001a8")
+	)
+	(global_label "LK_C"
+		(shape input)
+		(at 88.9 336.55 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001a9")
+	)
+	(wire
+		(pts
+			(xy 86.36 82.55)
+			(xy 83.82 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001aa")
+	)
+	(global_label "Q2_G"
+		(shape input)
+		(at 83.82 82.55 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001ab")
+	)
+	(wire
+		(pts
+			(xy 91.44 227.33)
+			(xy 88.9 227.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001ac")
+	)
+	(global_label "Q2_G"
+		(shape input)
+		(at 88.9 227.33 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001ad")
+	)
+	(wire
+		(pts
+			(xy 87.63 242.57)
+			(xy 87.63 245.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001ae")
+	)
+	(global_label "Q2_G"
+		(shape input)
+		(at 87.63 245.11 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001af")
+	)
+	(wire
+		(pts
+			(xy 91.44 146.05)
+			(xy 88.9 146.05)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001b0")
+	)
+	(global_label "TF_1"
+		(shape input)
+		(at 88.9 146.05 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001b1")
+	)
+	(wire
+		(pts
+			(xy 147.32 34.29)
+			(xy 144.78 34.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001b2")
+	)
+	(global_label "TF_1"
+		(shape input)
+		(at 144.78 34.29 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001b3")
+	)
+	(wire
+		(pts
+			(xy 147.32 36.83)
+			(xy 144.78 36.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001b4")
+	)
+	(global_label "TF_4"
+		(shape input)
+		(at 144.78 36.83 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001b5")
+	)
+	(wire
+		(pts
+			(xy 180.34 31.75)
+			(xy 177.8 31.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001b6")
+	)
+	(global_label "TF_4"
+		(shape input)
+		(at 177.8 31.75 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001b7")
+	)
+	(wire
+		(pts
+			(xy 152.4 49.53)
+			(xy 149.86 49.53)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001b8")
+	)
+	(global_label "TF_4"
+		(shape input)
+		(at 149.86 49.53 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001b9")
+	)
+	(wire
+		(pts
+			(xy 147.32 95.25)
+			(xy 144.78 95.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001ba")
+	)
+	(global_label "TST_1"
+		(shape input)
+		(at 144.78 95.25 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001bb")
+	)
+	(wire
+		(pts
+			(xy 91.44 356.87)
+			(xy 88.9 356.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001bc")
+	)
+	(global_label "TST_1"
+		(shape input)
+		(at 88.9 356.87 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001bd")
+	)
+	(wire
+		(pts
+			(xy 147.32 97.79)
+			(xy 144.78 97.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001be")
+	)
+	(global_label "TST_2"
+		(shape input)
+		(at 144.78 97.79 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001bf")
+	)
+	(wire
+		(pts
+			(xy 91.44 377.19)
+			(xy 88.9 377.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001c0")
+	)
+	(global_label "TST_2"
+		(shape input)
+		(at 88.9 377.19 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001c1")
+	)
+	(wire
+		(pts
+			(xy 86.36 59.69)
+			(xy 83.82 59.69)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001c2")
+	)
+	(global_label "TS_B"
+		(shape input)
+		(at 83.82 59.69 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001c3")
+	)
+	(wire
+		(pts
+			(xy 152.4 57.15)
+			(xy 149.86 57.15)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001c4")
+	)
+	(global_label "TS_B"
+		(shape input)
+		(at 149.86 57.15 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001c5")
+	)
+	(wire
+		(pts
+			(xy 86.36 36.83)
+			(xy 83.82 36.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001c6")
+	)
+	(global_label "TS_G"
+		(shape input)
+		(at 83.82 36.83 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001c7")
+	)
+	(wire
+		(pts
+			(xy 91.44 100.33)
+			(xy 88.9 100.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001c8")
+	)
+	(global_label "TS_G"
+		(shape input)
+		(at 88.9 100.33 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001c9")
+	)
+	(wire
+		(pts
+			(xy 152.4 110.49)
+			(xy 149.86 110.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001ca")
+	)
+	(global_label "TS_G"
+		(shape input)
+		(at 149.86 110.49 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001cb")
+	)
+	(wire
+		(pts
+			(xy 95.25 123.19)
+			(xy 95.25 125.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001cc")
+	)
+	(global_label "TS_G"
+		(shape input)
+		(at 95.25 125.73 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001cd")
+	)
+	(wire
+		(pts
+			(xy 93.98 54.61)
+			(xy 96.52 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001ce")
+	)
+	(global_label "TS_G"
+		(shape input)
+		(at 96.52 54.61 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001cf")
+	)
+	(wire
+		(pts
+			(xy 35.56 77.47)
+			(xy 35.56 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001d0")
+	)
+	(global_label "U2_EN"
+		(shape input)
+		(at 35.56 74.93 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001d1")
+	)
+	(wire
+		(pts
+			(xy 121.92 176.53)
+			(xy 119.38 176.53)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001d2")
+	)
+	(global_label "U2_EN"
+		(shape input)
+		(at 119.38 176.53 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001d3")
+	)
+	(wire
+		(pts
+			(xy 66.04 85.09)
+			(xy 68.58 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001d4")
+	)
+	(global_label "U2_ILM"
+		(shape input)
+		(at 68.58 85.09 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001d5")
+	)
+	(wire
+		(pts
+			(xy 121.92 189.23)
+			(xy 119.38 189.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001d6")
+	)
+	(global_label "U2_ILM"
+		(shape input)
+		(at 119.38 189.23 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001d7")
+	)
+	(wire
+		(pts
+			(xy 35.56 80.01)
+			(xy 33.02 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001d8")
 	)
 	(global_label "U2_OV"
 		(shape input)
-		(at 119.38 311.15 180)
+		(at 33.02 80.01 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001e4")
+		(uuid "00000000-0000-0000-0000-0000000001d9")
 	)
 	(wire
 		(pts
-			(xy 121.92 331.47)
-			(xy 119.38 331.47)
+			(xy 121.92 237.49)
+			(xy 119.38 237.49)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001e5")
+		(uuid "00000000-0000-0000-0000-0000000001da")
 	)
 	(global_label "U2_OV"
 		(shape input)
-		(at 119.38 331.47 180)
+		(at 119.38 237.49 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001e6")
+		(uuid "00000000-0000-0000-0000-0000000001db")
 	)
 	(wire
 		(pts
-			(xy 91.44 326.39)
-			(xy 88.9 326.39)
+			(xy 121.92 250.19)
+			(xy 119.38 250.19)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001e7")
+		(uuid "00000000-0000-0000-0000-0000000001dc")
 	)
 	(global_label "U2_OV"
 		(shape input)
-		(at 88.9 326.39 180)
+		(at 119.38 250.19 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001e8")
-	)
-	(wire
-		(pts
-			(xy 91.44 346.71)
-			(xy 88.9 346.71)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001e9")
-	)
-	(global_label "U2_OV"
-		(shape input)
-		(at 88.9 346.71 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001ea")
-	)
-	(wire
-		(pts
-			(xy 66.04 80.01)
-			(xy 68.58 80.01)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001eb")
-	)
-	(global_label "U2_SR"
-		(shape input)
-		(at 68.58 80.01 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001ec")
+		(uuid "00000000-0000-0000-0000-0000000001dd")
 	)
 	(wire
 		(pts
@@ -13255,9 +13002,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001ed")
+		(uuid "00000000-0000-0000-0000-0000000001de")
 	)
-	(global_label "U2_SR"
+	(global_label "U2_OV"
 		(shape input)
 		(at 119.38 270.51 180)
 		(effects
@@ -13265,7 +13012,91 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001ee")
+		(uuid "00000000-0000-0000-0000-0000000001df")
+	)
+	(wire
+		(pts
+			(xy 91.44 344.17)
+			(xy 88.9 344.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001e0")
+	)
+	(global_label "U2_OV"
+		(shape input)
+		(at 88.9 344.17 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001e1")
+	)
+	(wire
+		(pts
+			(xy 91.44 364.49)
+			(xy 88.9 364.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001e2")
+	)
+	(global_label "U2_OV"
+		(shape input)
+		(at 88.9 364.49 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001e3")
+	)
+	(wire
+		(pts
+			(xy 66.04 80.01)
+			(xy 68.58 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001e4")
+	)
+	(global_label "U2_SR"
+		(shape input)
+		(at 68.58 80.01 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001e5")
+	)
+	(wire
+		(pts
+			(xy 121.92 209.55)
+			(xy 119.38 209.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001e6")
+	)
+	(global_label "U2_SR"
+		(shape input)
+		(at 119.38 209.55 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001e7")
 	)
 	(wire
 		(pts
@@ -13276,7 +13107,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001ef")
+		(uuid "00000000-0000-0000-0000-0000000001e8")
 	)
 	(global_label "U3_EN"
 		(shape input)
@@ -13286,28 +13117,28 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001f0")
+		(uuid "00000000-0000-0000-0000-0000000001e9")
 	)
 	(wire
 		(pts
-			(xy 91.44 265.43)
-			(xy 88.9 265.43)
+			(xy 91.44 283.21)
+			(xy 88.9 283.21)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001f1")
+		(uuid "00000000-0000-0000-0000-0000000001ea")
 	)
 	(global_label "U3_EN"
 		(shape input)
-		(at 88.9 265.43 180)
+		(at 88.9 283.21 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001f2")
+		(uuid "00000000-0000-0000-0000-0000000001eb")
 	)
 	(wire
 		(pts
@@ -13318,7 +13149,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001f3")
+		(uuid "00000000-0000-0000-0000-0000000001ec")
 	)
 	(global_label "U3_ILM"
 		(shape input)
@@ -13328,28 +13159,28 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001f4")
+		(uuid "00000000-0000-0000-0000-0000000001ed")
 	)
 	(wire
 		(pts
-			(xy 121.92 351.79)
-			(xy 119.38 351.79)
+			(xy 121.92 290.83)
+			(xy 119.38 290.83)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001f5")
+		(uuid "00000000-0000-0000-0000-0000000001ee")
 	)
 	(global_label "U3_ILM"
 		(shape input)
-		(at 119.38 351.79 180)
+		(at 119.38 290.83 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001f6")
+		(uuid "00000000-0000-0000-0000-0000000001ef")
 	)
 	(wire
 		(pts
@@ -13360,7 +13191,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-0000000001f7")
+		(uuid "00000000-0000-0000-0000-0000000001f0")
 	)
 	(global_label "U3_OV"
 		(shape input)
@@ -13370,91 +13201,91 @@
 				(size 1.27 1.27)
 			)
 		)
+		(uuid "00000000-0000-0000-0000-0000000001f1")
+	)
+	(wire
+		(pts
+			(xy 91.44 303.53)
+			(xy 88.9 303.53)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001f2")
+	)
+	(global_label "U3_OV"
+		(shape input)
+		(at 88.9 303.53 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001f3")
+	)
+	(wire
+		(pts
+			(xy 121.92 331.47)
+			(xy 119.38 331.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001f4")
+	)
+	(global_label "U3_OV"
+		(shape input)
+		(at 119.38 331.47 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001f5")
+	)
+	(wire
+		(pts
+			(xy 121.92 351.79)
+			(xy 119.38 351.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001f6")
+	)
+	(global_label "U3_OV"
+		(shape input)
+		(at 119.38 351.79 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "00000000-0000-0000-0000-0000000001f7")
+	)
+	(wire
+		(pts
+			(xy 91.44 384.81)
+			(xy 88.9 384.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
 		(uuid "00000000-0000-0000-0000-0000000001f8")
 	)
-	(wire
-		(pts
-			(xy 91.44 285.75)
-			(xy 88.9 285.75)
-		)
-		(stroke
-			(width 0)
-			(type default)
+	(global_label "U3_OV"
+		(shape input)
+		(at 88.9 384.81 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
 		)
 		(uuid "00000000-0000-0000-0000-0000000001f9")
-	)
-	(global_label "U3_OV"
-		(shape input)
-		(at 88.9 285.75 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001fa")
-	)
-	(wire
-		(pts
-			(xy 152.4 31.75)
-			(xy 149.86 31.75)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001fb")
-	)
-	(global_label "U3_OV"
-		(shape input)
-		(at 149.86 31.75 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001fc")
-	)
-	(wire
-		(pts
-			(xy 152.4 52.07)
-			(xy 149.86 52.07)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001fd")
-	)
-	(global_label "U3_OV"
-		(shape input)
-		(at 149.86 52.07 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001fe")
-	)
-	(wire
-		(pts
-			(xy 91.44 367.03)
-			(xy 88.9 367.03)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "00000000-0000-0000-0000-0000000001ff")
-	)
-	(global_label "U3_OV"
-		(shape input)
-		(at 88.9 367.03 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-		)
-		(uuid "00000000-0000-0000-0000-000000000200")
 	)
 	(wire
 		(pts
@@ -13465,7 +13296,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-000000000201")
+		(uuid "00000000-0000-0000-0000-0000000001fa")
 	)
 	(global_label "U3_SR"
 		(shape input)
@@ -13475,56 +13306,56 @@
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-000000000202")
+		(uuid "00000000-0000-0000-0000-0000000001fb")
 	)
 	(wire
 		(pts
-			(xy 121.92 372.11)
-			(xy 119.38 372.11)
+			(xy 121.92 311.15)
+			(xy 119.38 311.15)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "00000000-0000-0000-0000-000000000203")
+		(uuid "00000000-0000-0000-0000-0000000001fc")
 	)
 	(global_label "U3_SR"
 		(shape input)
-		(at 119.38 372.11 180)
+		(at 119.38 311.15 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
-		(uuid "00000000-0000-0000-0000-000000000204")
+		(uuid "00000000-0000-0000-0000-0000000001fd")
 	)
 	(no_connect
 		(at 66.04 41.91)
-		(uuid "00000000-0000-0000-0000-000000000205")
+		(uuid "00000000-0000-0000-0000-0000000001fe")
 	)
 	(no_connect
 		(at 35.56 82.55)
-		(uuid "00000000-0000-0000-0000-000000000206")
+		(uuid "00000000-0000-0000-0000-0000000001ff")
 	)
 	(no_connect
 		(at 35.56 85.09)
-		(uuid "00000000-0000-0000-0000-000000000207")
+		(uuid "00000000-0000-0000-0000-000000000200")
 	)
 	(no_connect
 		(at 66.04 87.63)
-		(uuid "00000000-0000-0000-0000-000000000208")
+		(uuid "00000000-0000-0000-0000-000000000201")
 	)
 	(no_connect
 		(at 35.56 59.69)
-		(uuid "00000000-0000-0000-0000-000000000209")
+		(uuid "00000000-0000-0000-0000-000000000202")
 	)
 	(no_connect
 		(at 35.56 62.23)
-		(uuid "00000000-0000-0000-0000-00000000020a")
+		(uuid "00000000-0000-0000-0000-000000000203")
 	)
 	(no_connect
 		(at 66.04 64.77)
-		(uuid "00000000-0000-0000-0000-00000000020b")
+		(uuid "00000000-0000-0000-0000-000000000204")
 	)
 	(sheet_instances
 		(path "/"

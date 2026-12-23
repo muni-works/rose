@@ -22,17 +22,29 @@ All of them look for a protection part that has died without any sign in use. Th
 
 For all: robot in its support, motors never armed. **The person who opens the robot unplugs the battery first and waits 10 minutes.**
 
-## Heat switch: is Q4 shorted, is Q5 dead?
+## Heat switches: is Q4 or Q101 shorted, is Q5 or Q102 dead?
+
+Each tray has its own switch and its own thermal fuses. **Do steps 1 to 5 twice:** once with the plug in the module's tray (Q101, Q102, R104, R105), once with the plug in the protection board's tray (Q4, Q5, R18, R19). Never both plugs at once, that would hide a dead one.
 
 1. Switch the robot off, unplug the battery, wait 10 minutes.
-2. Pull the plug of the thermal fuses in the module's tray. Look at the four paint marks on the carrier's screws. Press lightly on the carrier's edge with a plastic rod: nothing may move. **If a mark has moved, a screw is missing or the carrier has play: that tray is out of use. Don't tighten it and carry on.** Four more screws sit out of sight under the tray, and play can mean that one of those is loose.
-3. Plug the battery in, switch on, don't arm. **The panel has to stay completely dark for 10 seconds.** If any light comes on, Q4 is shorted, Q5 is dead, R18 or R19 is open, or the two wires touch each other: swap the board and check the wires, don't use the robot.
+2. Pull the plug of the thermal fuses in this round's tray. In the module's tray also look at the four paint marks on the carrier's screws. Press lightly on the carrier's edge with a plastic rod: nothing may move. **If a mark has moved, a screw is missing or the carrier has play: that tray is out of use. Don't tighten it and carry on.** Four more screws sit out of sight under the tray, and play can mean that one of those is loose.
+3. Plug the battery in, switch on, don't arm. **The panel has to stay completely dark for 10 seconds.** If any light comes on, this tray's switch is shorted, its small transistor is dead, one of its two resistors is open, or the two wires touch each other: swap the board and check the wires, don't use the robot.
 4. Switch off, unplug the battery, wait 10 minutes, put the thermal fuses' plug back in.
-5. Plug the battery in, switch on. **The panel has to light up as usual.** If it stays dark: the plug, a wire, a thermal fuse or Q4 is open, or a wire touches ground. Don't use the robot.
+5. Plug the battery in, switch on. **The panel has to light up as usual.** If it stays dark: the plug, a wire, a thermal fuse or the switch is open, or a wire touches ground. Don't use the robot.
 
-**What this doesn't show:** whether a thermal fuse would open when hot. That can't be tested without using it up. Each tray therefore has two. It also doesn't show whether D1 is open; that only matters in a surge of 95 V.
+**What this doesn't show:** whether a thermal fuse would open when hot. That can't be tested without using it up. Each tray therefore has two. It also doesn't show whether D1 or D101 is open; that only matters in a surge of 95 V.
 
-**If a wire of the fuses touched ground:** replace all four thermal fuses as well (audit).
+**If a wire of the fuses touched ground:** replace both thermal fuses in that tray as well (audit; it was all four while they shared one string).
+
+## D6 and the grounds: battery unplugged
+
+Finds a shorted D6 (it keeps the brake bus out of the protection board) and two minus wires touching each other.
+
+1. Switch the robot off, unplug the battery, wait 10 minutes. Open the protection board's tray, pull its 48 V plug and its 5 V plug.
+2. Meter on diode test, red on D6's side towards Q2, black on its other side (the stripe): **about 0.4 to 0.7 V.** That shows that both probes touch.
+3. Swap the probes: **the meter has to show "open".** Any other value: D6 is shorted, swap the board.
+4. Meter on resistance, between the 48 V minus and the 5 V minus: **0.9 to 1.1 megohm.** Much less: the two minus wires touch somewhere, don't use the robot.
+5. Between the 48 V minus and the brake board's ground: **more than 10 megohm.** Less: a wire has rubbed through over the brake board. Look at tubes and sheet, don't use the robot.
 
 ## 5 V cut-off: do both chips cut off, and does it stay off?
 

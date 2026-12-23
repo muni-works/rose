@@ -3,7 +3,8 @@
 ;; "OPEN" in a value = type, value or land not confirmed. Build: ./build.sh
 ;;
 ;; F4 (fuse), the diode against a reversed pack and R339 (4.7 ohm) sit on nerv at VIN_F, ahead of J1.
-;; Net names: +48V_IN (J1) -> +48V_P (behind Q4) -> +48V_S (behind the shunt) -> +48V_M (module in)
+;; The module's own board is module_tray.loon.
+;; Net names: +48V_IN (J1) -> +48V_P (behind Q4) -> +48V_S (behind the shunt) -> +48V_M (limiter out) -> +48V_OUT (behind D6, to the module)
 ;;            +5V_RAW (module out, crowbar) -> +5V_MID (between the two 5 V chips) -> +5V_PANEL (J4)
 ;; GND48 and GND5 are two grounds. They meet only through R14 and C10. Neither may touch the tray.
 
@@ -36,10 +37,10 @@
 [flag "PF2" "GND48"]
 
 
-;; ==== switch-off by heat: everything on this board and in the module's tray hangs behind Q4 ====
-;; PROPOSED: yes from the coordinator; audit said yes to the idea at 5701f796, not to this circuit yet (2026-12-22).
-;; TF1 and TF2 sit in this tray, TF3 and TF4 in the module's tray. The four in series short Q5's base to its emitter. Any of them opens
-;; at 89 to 95 C, or a wire breaks, or a wire touches ground: Q5 turns on and shorts Q4's gate to its source, Q4 off for good.
+;; ==== switch-off by heat: everything on this board behind Q4 ====
+;; Each tray has its own switch and its own two thermal fuses, so no fuse wires run over the brake board (audit's yes 2026-12-23, circuit not read yet).
+;; TF1 and TF2 in series short Q5's base to its emitter. Either one opens at 89 to 95 C, or a wire breaks, or a wire touches ground:
+;; Q5 turns on and shorts Q4's gate to its source, Q4 off for good.
 ;; So an open thermal fuse only sees about 0.6 V, not 58 V (rated 50 V DC). It needs at least 0.1 Mohm once open, at the lowest battery.
 ;; Q4 gate to source: 6.0 V at 25.8 V, 13.3 at 57.3, held at 15 V in a surge (20 allowed).
 ;; Hidden: Q4 shorted; Q5, R18 or R19 open. Service check in ../SERVICE_CHECKS.md finds them.
@@ -51,10 +52,8 @@
 [part "Q5" "Transistor_BJT:Q_PNP_BEC" "BC857C (turns Q4 off) OPEN" "Package_TO_SOT_SMD:SOT-23" #["1" "TS_B" "2" "+48V_IN" "3" "TS_G"]]
 ;; R17 and R19 limit the current when a wire of the string touches ground: 0.34 W each at 58 V.
 [r "R17" "10k 1206 0.5W (string from the bus)" R1206 "+48V_IN" "TF_1"]
-[part "TF1" "Device:Fuse" "SCHOTT SM092A (thermal, this tray, 1 of 2) OPEN" WIRES #["1" "TF_1" "2" "TF_2"]]
-[part "TF2" "Device:Fuse" "SCHOTT SM092A (thermal, this tray, 2 of 2) OPEN" WIRES #["1" "TF_2" "2" "TF_3"]]
-;; Wires soldered here; the plug sits at the far end, in the module's tray, so pulling it also finds two wires touching each other.
-[part "J5" "Connector_Generic:Conn_01x02" "wires to TF3 and TF4 in series, 2 x SCHOTT SM092A in the module's tray OPEN" WIRES #["1" "TF_3" "2" "TF_4"]]
+;; Wires soldered here; the plug sits at the far end, right at the fuses, so pulling it also finds two wires touching each other.
+[part "J5" "Connector_Generic:Conn_01x02" "wires to TF1 and TF2 in series, 2 x SCHOTT SM092A in this tray OPEN" WIRES #["1" "TF_1" "2" "TF_4"]]
 [r "R18" "3.3M 1% (turns Q5 on)" R1206 "TF_4" "GND48"]
 [r "R19" "10k 1206 0.5W (Q5 base)" R1206 "TF_4" "TS_B"]
 
@@ -88,15 +87,17 @@
 [zener "D4" "7.5V SOD-123 (Q2 gate to source) OPEN" "Q2_G" "+48V_M"]
 
 
-;; ==== module, in its own tray, on wires ====
-;; THR 10-4811WI pins: 1 +Vin, 2 -Vin, 3 remote (open = on), 4 +Vout, 5 -Vout, 6 trim (open = 5.0 V). J2 goes to 1 and 2, J3 to 4 and 5.
-;; It has pins, not screws: a small carrier or wires straight on the pins, OPEN.
-[c "C4" "2.2u 100V X7S (module input)" C1210 "+48V_M" "GND48"]
-;; Two, so one open one still leaves the other.
-[r "R8" "220k (bleed)" R1206 "+48V_M" "GND48"]
-[r "R9" "220k (bleed)" R1206 "+48V_M" "GND48"]
-[part "J2" "Connector_Generic:Conn_01x02" "wires to the module's input, + and -" WIRES #["1" "+48V_M" "2" "GND48"]]
-[part "J3" "Connector_Generic:Conn_01x02" "wires from the module's 5 V, + and -" WIRES #["1" "+5V_RAW" "2" "GND5"]]
+;; ==== to the module's tray, on wires ====
+;; D6 (audit 2026-12-23): if the 48 V wire gets onto the brake bus (94 V, no fuse), nothing flows back through Q2 and Q4 into D3.
+;; It costs up to about 1 V: worst real load 0.141 instead of 0.135 A at 27.8 V, lowest limit 0.165.
+;; Hidden: D6 shorted. Service check in ../SERVICE_CHECKS.md.
+[part "D6" "Device:D" "S1G 400V 1A SMA (blocks the brake bus) OPEN" "Diode_SMD:D_SMA" #["1" "+48V_OUT" "2" "+48V_M"]]
+[c "C4" "2.2u 100V X7S (module input)" C1210 "+48V_OUT" "GND48"]
+;; Two, so one open one still leaves the other. They also empty the module's own capacitors, back through Q101.
+[r "R8" "220k (bleed)" R1206 "+48V_OUT" "GND48"]
+[r "R9" "220k (bleed)" R1206 "+48V_OUT" "GND48"]
+[part "J2" "Connector_Generic:Conn_01x02" "wires to the module's tray, 48 V + and -" WIRES #["1" "+48V_OUT" "2" "GND48"]]
+[part "J3" "Connector_Generic:Conn_01x02" "wires from the module's tray, 5 V + and -" WIRES #["1" "+5V_RAW" "2" "GND5"]]
 [flag "PF3" "+5V_RAW"]
 [flag "PF4" "GND5"]
 ;; behind Q4, which KiCad does not count as a supply

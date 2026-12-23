@@ -43,9 +43,12 @@
 ;; ==== cable to nerv's J5 ====
 ;; Pin 1 is nerv's own limited 5 V: left open, the 5 V come from J1. Never join the two.
 ;; Pin 6 goes to the gas block only. On a board without it the wire ends here, as today's nerv needs it.
-;; Pin 7 (PANEL_INT) stays open: beside the button wire its pulses could look like presses. No pull-ups on SDA and SCL, nerv has them.
+;; Pin 7 (PANEL_INT) stays open: beside the button wire its pulses could look like presses. The cable has no wires on pins 1 and 7.
+;; R47, R48: nerv's next board has a 200 V transistor in SDA and SCL at the plug and no pull-ups on this side (nerv, audit 2026-12-23).
 [part "J2" "Connector_Generic_MountingPin:Conn_01x08_MountingPin" "JST SM08B-GHS-TB (nerv J5)" "Connector_JST:JST_GH_SM08B-GHS-TB_1x08-1MP_P1.25mm_Horizontal"
   #["2" "GND" "3" "SDA" "4" "SCL" "5" "GND" "6" "GAS_WIRE" "8" "BTN_PWR" "MP" "GND"]]
+[r "R47" "10k 1% (SDA pull-up)" R0402 "SDA" "+3V3"]
+[r "R48" "10k 1% (SCL pull-up)" R0402 "SCL" "+3V3"]
 
 
 ;; ==== 3.3 V for chips and sensors ====
