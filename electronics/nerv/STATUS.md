@@ -3,7 +3,7 @@
 - Pack: 12 cells, own BMS, XT60. Charging goes straight to the pack, never through this board. Gone: Ethernet, neck and hart CAN, panel and HAT plugs, the INA228, port 5.
 - New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4` (the socket sits low at the rear of the chest), clamps, port transistors made for inrush.
 - Fixed: `J1` polarity, CAN pins of `J11` to `J14`, `D1`'s clamp voltage, endless retry after a trip.
-- Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, `Fuse_Bel_0680L_2410` and the CAN order of `AMASS_XT30PW22_M` not yet compared by a second checker.
+- Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, the port transistors when switched on into a short.
 - **Checks:** `./build.sh` makes the schematic and the board from `nerv.loon` and compares every pin with its pad, every pad with its footprint, polarity, voltages, single broken parts (`nerv.bridges.json`) and ERC. It also stops if this file names a part that isn't on the board.
 - Placement and all copper are in `nerv.loon` (312 parts on the board, 819 vias, 57 power areas). Plugs: battery, brake resistor, converter and legs (`J11`, `J12`) at the bottom, arms (`J13`, `J14`), USB and `J4` at the top.
 - **KiCad 10.0.9, areas refilled: 0 errors, 0 unconnected, 0 shorts** (`./drc.sh BOARD OUT`). 0.3 mm for every net that can reach 30 V in a fault, 0.5 mm between bare pads, 0.2 mm on inner layers. The exceptions are in `nerv.kicad_dru` (pads of one part, tracks leaving 0.5 mm pitch chips, one ground spoke at the port chips' unused input). Signed in `nerv.signed.json`, also for 91 V on the input for microseconds, the worst case below. **The 0.3 mm only count under solder mask: never open the mask over tracks of these nets.** The script first sets the class to 5 mm and expects errors, so a clean result means the rules counted.
@@ -90,11 +90,11 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 | Most the motors draw | 32 A with the 28 A limit written every 5 ms, 49 A without it (rose, simulated) | 25 A with a control fault and the waist (lymb, calculated) |
 | Longest above 17 A | 157 ms, walking backward, with that limit | not simulated |
 | Motors on it | 6 | neck's side 9 (arm 6, gripper, neck 2), waist's side 8 (arm 6, gripper, waist) |
-| Transistor's 125 C curve, charging 330 uF per motor | 0.56, worst parts 0.72 | 0.45, worst parts 0.58 |
-| The same, switched on into a dead short | 0.82, worst parts 1.08 | 0.66, worst parts 0.89 |
+| Transistor's 125 C curve, charging 330 uF per motor | 0.53, worst parts 0.64 | 0.42, worst parts 0.54 |
+| The same, switched on into a dead short | **1.20, worst parts 1.64** | **0.96, worst parts 1.24** |
 
-- The 1.08 is accepted by the coordinator: only into a dead short with every tolerance against us, and the breaker still opens after it.
-- The transistor's shares come from ngspice with approximate models.
+- **Corrected on 2026-12-23, not solved yet.** The approval was for 0.82 and 1.08. That simulation gave the transistor a much steeper gate than its data sheet shows. With the sheet's gate it carries the short for longer. **So switching a port on into a dead short can destroy `Q11` to `Q14`.** Faster switch-on (smaller `R304`, `R404`, `R504`, `R604`) and perhaps another transistor are proposed to the coordinator.
+- The shares come from ngspice with approximate models, the curve from the maker's data sheet, read at 58 V.
 - Legs: without the limit on all motors together a leg can reach 49 A, more than the 45 A the port may open at. In a real fall the port may open.
 - Arm wire, 16 AWG: levels off below 150 C at 17.9 A, also in 80 C air. With torque limits set an arm draws 10 A at most. Only a control fault on an empty battery gets to 19.6 A for 0.3 s (lymb, calculated, +-30 %).
 - Plug, XT30PW(2+2) (Amass data sheet): 15 A rated, below 60 C rise after 4 h; 30 A for 1 min; up to 120 C. With 16 AWG it gives 20 A for a 60 C rise. So 17.9 A means about +48 C (fine up to 72 C air), 19.2 A about +55 C (up to 65 C air).
@@ -141,12 +141,22 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - **All motors together under 28 A, arms, neck and waist included. A condition for walking on the battery**, because the breaker reaches 0.91 of its time limit and nobody states how long the pack holds its 58 A. The program adds up what the commands will draw and scales torque, stiffness and damping of every command by the same factor **before** sending it, every 5 ms. Simulated by rose at 36 V, 80 hard cases and 10 of walking: one leg 32 A at most, whole robot 41 A for single ms. Every 10 ms: 33 A and 48 A, only just enough. Without it: 49 A and 81 A. **Not in these runs: the arms.** The sum relies on the motors' efficiency in rose's model, so measure that on the bench first. The fixed limits (hip and knee 26 Nm, waist 8.5 Nm) stay in the motors on top. No walking on the battery before all this is written, read back and tested.
 - **The ports after the bus was gone.** If `U7` restarts or loses its supply, all four go off in hardware: none of its four pins has a pull-up in reset, 47k pull them down. **If `U7` keeps running, only the program switches them off.** Until it does, the bus coming back above 35.4 V also brings the ports back. Test both with a slowly rising supply, no motor connected.
 - **Every finished cable:** check it with a meter, pin by pin against the motor's own marking, before a motor is plugged in. Pin 1 48 V, 2 GND, 3 CAN_L, 4 CAN_H.
-- **The motors' input capacitance, one motor type at a time.** Not through a port: the breaker only closes above 35.4 V.
-  1. Motor alone on the lab supply, 12 V, limit 0.5 A, output off. Scope on the motor's plug.
-  2. Output on. Read how long the voltage takes from 2 V to 8 V. C = 0.5 A x time / 6 V. 330 uF takes 4 ms.
-  3. The same without a motor gives the supply's own capacitance. Subtract it. If the limit doesn't hold a steady current (the ramp isn't straight), measure the current too.
-  4. Add up all motors of a port, plus 20 % because other motors of the type can have more.
-- **Highest total allowed at full voltage, worst tolerances: 2.5 mF on a leg port, 4.7 mF on an arm port** (0.9 of the transistor's curve, simulated). At or below: yes. Above: no, the port isn't switched on and the values change first.
+- **The motors' input capacitance, one motor of each type.** Not through a port: the breaker only closes above 35.4 V. Needs an adjustable supply, a multimeter, a stopwatch, a 47k and a 1k resistor. At most 0.1 mA flows.
+  1. Measure the 47k with the meter, call it R. Motor lying free, nothing on its plug.
+  2. Hold the 1k across the motor's plus and minus for 10 s. The meter has to show under 0.05 V, otherwise again.
+  3. Supply to 5.0 V, limit at its lowest. Minus to the motor's minus, plus through the 47k to the motor's plus. Meter on the motor's plus and minus. **Check plus and minus before connecting.**
+  4. Wait until the voltage stops rising, 2 minutes or more. Write it down as Vend. It is a bit under 5 V, because the motor draws a little itself.
+  5. Empty it again as in step 2. Connect the 47k and start the stopwatch at the same moment. Stop at 0.63 x Vend.
+  6. C = time x 5.0 V / (R x Vend). The Vend in it takes out the motor's own draw. 330 uF takes about 15 s. Do it three times, take the highest.
+  - **Stop and report** if Vend is under 4 V (the motor draws too much for this way), if the three differ by more than 10 %, or if C is under 100 uF (a switch inside the motor may hide the rest).
+  7. Add up all motors of a port and take that times 1.2, because other motors of the type can have more.
+
+| Port | Yes, go on | Stop, don't switch the port on |
+|---|---|---|
+| Leg (6 motors) | total x 1.2 is 2.5 mF or less | above 2.5 mF |
+| Arm (neck's side 9, waist's side 8) | total x 1.2 is 4.7 mF or less | above 4.7 mF |
+
+- These limits are for full voltage and worst tolerances (0.82 of the transistor's curve or less, simulated). They change if the transistor or the switch-on resistors change.
 - Only then a port at full voltage, first with one motor, then with all of them.
 - `U2`'s trip, on a current-limited supply first.
 - The real peak at `U1`'s gate: low cut-off current first, then in steps, with the real pack wires. Keep the wires between pack and board short. **0.5 uH is about 0.5 m of wire there and 0.5 m back, lying side by side** (rule of thumb, 0.5 to 1 uH per metre of pair), the pack's own part included. Write down the longest length that passed.

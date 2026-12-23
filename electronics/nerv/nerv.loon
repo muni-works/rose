@@ -224,8 +224,9 @@
 ;; R[109+k] keeps a port off after a trip; the chip alone would retry for ever.
 ;; FET A is a hot-swap type: it carries the motors' inrush. ASSUMED, NOT PUBLISHED BY ROBSTRIDE: 330 uF per motor. Six motors on a leg,
 ;; nine on the neck's side (arm 6, gripper, neck 2), eight on the waist's. RPU x 22n sets how slowly the port rises: slower is easier
-;; when charging, worse when switched on into a short. Share of its 125 C curve (ngspice, approximate models), typical / worst parts:
-;; legs 82k: charging 0.56 / 0.72, short 0.82 / 1.08. Arms 220k: charging 0.45 / 0.58, short 0.66 / 0.89. The off path (RPD) is separate.
+;; when charging, worse when switched on into a short. Share of its 125 C curve (ngspice, approximate models, gate curve from the
+;; data sheet), typical / worst parts: legs 82k: charging 0.53 / 0.64, short 1.20 / 1.64. Arms 220k: charging 0.42 / 0.54, short
+;; 0.96 / 1.24. THE SHORT IS TOO MUCH, change proposed on 2026-12-23. The off path (RPD) is separate.
 ;; The motors' real capacitance is measured during the first power-up, the highest allowed one is in STATUS.md.
 ;; D[30+n]: a short in the cable pulls SRC to about -50 V when the port opens, the chip takes -30. With it -3 to -4 V (ngspice).
 ;; Back-to-back, both FETs on PU/PD (SLUSEE5E 9.1). FET A (drain to the shunt) blocks forward current and

@@ -4,6 +4,12 @@
   "drawing": "Amass XT30PW(2+2)-M data sheet, page 2, section 9, hole drawing",
   "date": "2026-12-23",
   "drawn_by": "nerv worker (Claude agent)",
-  "checked_by": null,
-  "seen_from": "top"
+  "checked_by": "fleet coordinator, 2026-12-23",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
 }
