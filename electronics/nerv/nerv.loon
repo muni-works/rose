@@ -22,6 +22,8 @@
 [let TOLL "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1"]
 [let LFPAK "Package_TO_SOT_SMD:LFPAK56"]
 [let PQFN33 "Package_SO:Vishay_PowerPAK_1212-8_Single"]
+;; Vishay 30108 page 2: the terminals' length depends on the value. 1 to 4.9 mohm: 2.21 mm, pads 3.30. 5 mohm and up: 1.19 mm, pads 2.29. (0.5 to 0.99 mohm would be 2.66.)
+[let SHUNT_LOW "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T2.21mm"]
 [let SHUNT "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm"]
 [let XT30 "nerv:AMASS_XT30PW22_M"]
 [let SWSIDE "Button_Switch_SMD:SW_SPST_EVQP7A"]
@@ -108,10 +110,10 @@
 ;; pull-downs so Q4/R10 precharges VBUS48 cleanly (~40 ms) before Q2/Q3 close, and turns off on short/fault (prevents
 ;; BST UVLO startup stall and 48.8 W continuous R10 burn on a VBUS48 dead short).
 
-[part "RS1" "Device:R_Shunt" "1m 4-term (WSK25121L000FEA)" SHUNT
+[part "RS1" "Device:R_Shunt" "1m 4-term (WSK25121L000FEA)" SHUNT_LOW
   #["1" "VIN" "4" "VIN_M" "2" "HS_SNSP" "3" "HS_SNSN"]]
 ;; Second shunt behind the first: each fast trip measures on its own, so one torn sense pad blinds only one. U2 and U3 stay on RS1. About 1 W more at 32 A.
-[part "RS20" "Device:R_Shunt" "1m 4-term (WSK25121L000FEA, fast trip 2)" SHUNT
+[part "RS20" "Device:R_Shunt" "1m 4-term (WSK25121L000FEA, fast trip 2)" SHUNT_LOW
   #["1" "VIN_M" "4" "VIN_S" "2" "FT2_SP" "3" "FT2_SN"]]
 [part "U2" "nerv:TPS48111Q1" "TPS48111LQDGXRQ1 (input)" "nerv:TI_DGX0019A_VSSOP-19"
   #["20" "HS_VS" "18" "HS_CSP" "17" "HS_CSM" "19" "HS_ISCP" "1" "HS_ENP" "2" "HS_INP_GC" "3" "HS_INPC" "4" "HS_FLT_T" "5" "HS_FLT" "6" "GND" "7" "HS_IMON" "8" "HS_IWRN" "9" "HS_TMR" "10" "HS_DIODE" "11" "HS_PCG" "12" "HS_BST" "13" "HS_SRC" "14" "HS_PD" "15" "HS_PU"]]
@@ -456,8 +458,8 @@
 ;;    A short right on the bus: about 60 V/us, so AT the limit, no margin. Port chips still count as damaged after one (audit).
 ;; CS- draws 160 to 200 uA, so 100 ohm look like 18.3 mV (16 to 20) of shunt voltage. All three set-points are corrected for it (SLUSEE5E eq. 28, 29, 31).
 ;; R?04 100k instead of 10k on the motor ports: 3.4 V/ms. With 10k the first port to come on fills the brake board's 1,880 uF at about 65 A and trips.
-[let port [fn [n p u k feed ctmr rsh riwrn riscp rimon rpu fetsym fet fetfp]
-  #[[part [str "RS" [+ 10 n]] "Device:R_Shunt" rsh SHUNT
+[let port [fn [n p u k feed ctmr rsh rshfp riwrn riscp rimon rpu fetsym fet fetfp]
+  #[[part [str "RS" [+ 10 n]] "Device:R_Shunt" rsh rshfp
        #["1" feed "4" [str p "_SH"] "2" [str p "_SNP"] "3" [str p "_SNN"]]]
     [part u "nerv:TPS48111Q1" "TPS48111LQDGXRQ1 (port)" "nerv:TI_DGX0019A_VSSOP-19"
        #["20" feed "18" [str p "_CSP"] "17" [str p "_CSN"] "19" [str p "_ISCP"] "1" [str p "_ENP"] "2" "GND"
@@ -521,10 +523,10 @@
     [part [str "Q" [+ 30 n]] "Transistor_BJT:MMBT3904" "MMBT3904 (FET temp)" "Package_TO_SOT_SMD:SOT-23"
        #["1" [str p "_DIODE"] "3" [str p "_DIODE"] "2" "GND"]]]]]
 [let LIMB #["2m 4-term (WSK25122L000FEA)" "23.7k (RIWRN, 16 A)" "6.34k (RISCP, 45 A)" "3.92k (RIMON)" "100k (PU slew)" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V 4.9mR"]]
-[port 1 "P1" "U11" 200 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
-[port 2 "P2" "U12" 300 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
-[port 3 "P3" "U13" 400 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
-[port 4 "P4" "U14" 500 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
+[port 1 "P1" "U11" 200 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
+[port 2 "P2" "U12" 300 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
+[port 3 "P3" "U13" 400 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
+[port 4 "P4" "U14" 500 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
 ;; port 5 = neck, and only port 5 (Cam/coordinator 2026-12-22: 3 A, rose#70 option B). 48 V is on J15 only while the head is
 ;; seated: see the seat check below. 25 mR shunt (0.23 W at 3 A).
 ;; IOC 3.7 A typ, above nogn's 3.28 A: RIWRN = 11.9 x 100 / (0.025 x 3.7 + 18.3 mV) = 10.7k. The CS- resistor adds about +-0.1 A of spread.
@@ -651,7 +653,7 @@
 [part "Q39" "Transistor_BJT:MMBT5551L" "MMBT5551 160V (series switch drive)" "Package_TO_SOT_SMD:SOT-23" #["1" "P5_SB" "2" "GND" "3" "P5_SD"]]
 [r "R132" "22k" "P5_EN" "P5_SB"]
 [r "R133" "47k" "P5_SB" "GND"]
-[port 5 "P5" "U15" 600 "P5_IN" "15u 10V (CTMR, 0.22 s)" "25m 4-term (WSK2512R0250FEA)" "10.7k (RIWRN, 3.7 A)" "13.3k (RISCP, 8 A)" "2.0k (RIMON)" "10k (PU slew)" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
+[port 5 "P5" "U15" 600 "P5_IN" "15u 10V (CTMR, 0.22 s)" "25m 4-term (WSK2512R0250FEA)" SHUNT "10.7k (RIWRN, 3.7 A)" "13.3k (RISCP, 8 A)" "2.0k (RIMON)" "10k (PU slew)" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
 [cfp "C705" "2.2u 100V X7S (port 5 local, at RS15)" C1210 "P5_IN" "GND"]
 ;; Pack voltage on a port's CAN line (coordinator and audit 2026-12-22): the chips take 70 V per line and between them, nothing here conducts to ground below that, and a fuse
 ;; per line opens when a chip has died. Littelfuse 466: 125 V DC, breaks 50 A at 125 V DC, 3.9 ohm, opens within 5 s at 250 mA. P?_CANH/L = our side, P?_CXH/L = plug side.
@@ -668,7 +670,7 @@
 ;; ==== port 7: waist motor, own breaker, bus from port 1's CAN (coordinator 2026-12-22; PROVISIONAL until it fits) ====
 ;; 5 A average. IOC 7.5 A: 1190 / (0.010 x 7.5 + 18.3 mV) = 12.7k. ISC 15 A (12.8-17.3): (150 + 18.3 mV) / 15.6 uA - 464 - 100 = 10.2k. CTMR 33u as the limbs.
 ;; Separate from the arm in both directions: either port can trip and the other keeps power. No ADC pin and no brake-board sense line left.
-[port 7 "P7" "U49" 800 "VBUS48" "33u 10V (CTMR, 0.48 s)" "10m 4-term (WSK2512R0100FEA)" "12.7k (RIWRN, 7.5 A)" "10.2k (RISCP, 15 A)" "2.0k (RIMON)" "100k (PU slew)" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
+[port 7 "P7" "U49" 800 "VBUS48" "33u 10V (CTMR, 0.48 s)" "10m 4-term (WSK2512R0100FEA)" SHUNT "12.7k (RIWRN, 7.5 A)" "10.2k (RISCP, 15 A)" "2.0k (RIMON)" "100k (PU slew)" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
 [part "D17" "Device:D_Schottky" "BAT54WS (STOP pulls EN)" SOD323 #["1" "STOP_KILL" "2" "P7_EN"]]
 [part "D57" "Device:D_Schottky_AAK" "FSV20100V 100V 20A (waist to brake bus; LCSC C895438)" "Package_TO_SOT_SMD:TO-277A" #["1" "P7_OUT" "2" "P7_OUT" "3" "BRK_BUS"]]
 [part "D87" "Device:D_Zener" "SMBJ58A (one-way: positive spikes, and the negative swing when the port opens into a short)" "Diode_SMD:D_SMB" #["1" "P7_OUT" "2" "GND"]]
@@ -679,7 +681,7 @@
 ;; ==== port 6: neck motors (gryp 2026-12-22, PROVISIONAL: Cam hasn't picked the neck layout). Off the motor bus, so STOP cuts it ====
 ;; 3.8 A both motors peaking at 36 V. IOC 4.8 A: 1190 / (0.025 x 4.8 + 18.3 mV) = 8.66k. ISC 7 A (6.0-8.1 A), low to spare a worn chuk pin (gryp): (175 + 18.3 mV) / 15.6 uA - 464 - 100 = 11.8k.
 ;; Seat gated like port 5. No CAN here: the motors share port 5's bus. The MCU has no ADC pin left for P6_IMON.
-[port 6 "P6" "U16" 700 "VBUS48" "15u 10V (CTMR, 0.22 s)" "25m 4-term (WSK2512R0250FEA)" "8.66k (RIWRN, 4.8 A)" "11.8k (RISCP, 7 A)" "2.0k (RIMON)" "100k (PU slew)" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
+[port 6 "P6" "U16" 700 "VBUS48" "15u 10V (CTMR, 0.22 s)" "25m 4-term (WSK2512R0250FEA)" SHUNT "8.66k (RIWRN, 4.8 A)" "11.8k (RISCP, 7 A)" "2.0k (RIMON)" "100k (PU slew)" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
 [limb 6 "P6"]
 ;; SEAT open = port 6 off in hardware through D49, within about 5 ms, and it needs a fresh enable. A torn neck strip cuts both 48 V feeds (gryp 2026-12-22).
 ;; The neck motors then go limp; the friction ring holds the nod. J19 feeds nothing else.

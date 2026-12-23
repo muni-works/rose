@@ -43,7 +43,7 @@ What the firmware must do, the limits, and what the hardware does if the firmwar
 | Brake board silent | `BRK_BAD` starts the 60 s backup timer | No |
 | MCU hangs with ports on | **MCU hang: the robot may fall.** Ports stay on. Motors stop on their own CAN timeout, and only if it was set (task 9b). RobStride's timeout stops the motor; it is not a damping mode | Yes, see gaps |
 
-**Every port and the input latch off after a trip** (coordinator 2026-12-22). Firmware may try again twice, then must stay off and report. Port 6 needs a fresh enable after any loss of head power, head stop or E-stop.
+**Every port and the input latch off after a trip** (coordinator 2026-12-22). ~~Firmware may try again twice.~~ **Changed for ports (audit 2026-12-23): no try by itself. Off until a person acts, at least 30 s between two tries, after three failed ones only after a restart.** Port 6 needs a fresh enable after any loss of head power, head stop or E-stop.
 
 ## Stop path
 **Accepted again (audit 2026-12-22), after reading multisim's gate clamp** (`VALUES.md`, "a clamp at each gate pad"). The share is now 1.43 to 1.54 with 45 °C of rise and 79.6 V. **Audit adds a condition: after every trip the breaker has to show that it can open, before anything is armed again.** See the next list. The conditions below stay.
@@ -705,7 +705,7 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
 
     - **Limit to motors off within 20 ms** (rose's count). By hand yes, to be measured on the bench; "off" is the stop command arriving, the ports follow 5 ms later:
       - *Joint:* about 10 ms after the 50 are over (5 ms cycle, answer, command).
-      - *Trunk and tilt rate:* about 17 to 18 ms: sensor and its filter 5, cycle 5, **a second reading over the limit** 5, command and motor 2 to 3. **So two readings in a row are all that fits.** More filtering would break the 20 ms. Whether two are enough against noise and knocks has to show on the bench.
+      - *Trunk and tilt rate:* about 17 to 18 ms: sensor and its filter 5, cycle 5, **a second reading over the limit** 5, command and motor 2 to 3. **So two readings in a row are all that fits.** More filtering would break the 20 ms. Whether two are enough against noise and knocks has to show on the bench. **30 ms pass in rose's simulation too** (2026-12-23), so a third or fourth reading would fit. Sent to audit by rose; until audit answers it stays at 20.
     - Every simulated fall after such a fault went past both, the knees still at least 168 mm up. Joint: after 0.3 to 1.0 s standing or sitting, up to 1.6 in a held step. Tilt: up to 1.9 s, once 2.5.
     - **Not seen by either:** a limp or jammed joint that doesn't topple the robot, mostly while it stands still. So the person with the stop button stays.
     - Little room between good runs and limits (joint 0.8°, sideways 1°), and the runs have no sensor noise. Measure on the real robot before relying on them.
@@ -713,7 +713,13 @@ Stop walking at once, no fast moves, then sit or hold by rose's rules. The 60 s 
   - **Open, rose's question: can nerv see a limp joint from the motor's own torque?** *Recommendation, by reading, nothing tried:* probably yes, as part of the same check, compared with the torque expected there.
     - *Motor drives weakly or not at all:* off target, but reported torque far below what stiffness times error should give.
     - *Broken between motor and leg:* the motor follows its target with almost no torque, although the knee should carry load. Comparing torque with the error alone misses this one.
-    - *Weak points:* the reported torque comes from the current and its accuracy isn't in the manuals. Joints with little load in that stance (twist, sideways) may not show it. *Needed:* the expected torque per joint in the check from rose, and a bench test with one motor held, disabled and uncoupled.
+    - *Weak points:* the reported torque comes from the current and its accuracy isn't in the manuals. Joints with little load in that stance (twist, sideways) may not show it. *Needed:* a bench test with one motor held, disabled and uncoupled.
+    - **rose's figures** (2026-12-23, `body/sit/SIT.md`, #192 `cf1a2b47`, simulated):
+      - The movement: 3° (knees 6°), one kind of joint at a time, one leg with the other, commanded by the check itself. Under 0.5° no start (audit agreed).
+      - **Judge a joint only where stiffness times error gives at least 5 N·m:** about 1.0° at hips and knees (sideways and twist too), 1.1° at both ankle directions. Below that the result is **"not checked", never "good".** 5 N·m is rose's choice, higher if the real motor's reading is coarser.
+      - Every limp knee, hip (forward) and ankle (forward) got at least 1.0° off, the smallest just 1.0. **Hip sideways, ankle sideways and twist only in about half the runs,** so those will often read "not checked".
+      - Twist gets no limit while moving: healthy and failed overlap.
+    - **A knee loose from its motor, seen only by the trunk:** slow sit, 24 runs: caught in 9, after 1.2 to 3.6 s, 8.5 to 8.7° backward. **In 15 no limit was passed.** Standing and in a held step after 0.5 to 3.2 s. The support caught all of them, knee at least 60 mm up, with 50 mm of slack standing and 10 mm sitting. So it doesn't replace the support or the person with the stop button.
 - **The gap may stay open only for tests on the support, never for walking without it.** Until one of the two is there and tested, **the person with the stop button is the only one who notices.**
 
 #### When the tilt sensor counts as missing
