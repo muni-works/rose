@@ -190,7 +190,7 @@ KiCad 10.0.9 on a copy of `board/nogn_routed.kicad_pcb`, zones refilled, its own
 
 ## New shape, 76 × 61.5 mm, 2026-12-23
 
-**Agreed with skul, because the new neck top needs the room (Cam likes its shape). Replaces 85 × 56 mm and the positions below. Outlines and heights only, no track placed, `nogn.loon` not changed yet, nothing measured.**
+**Proposed with skul, because the new neck top needs the room (Cam likes its shape). NOT settled: today's parts don't fit, see below. Outlines and heights only, no track placed, `nogn.loon` not changed yet, nothing measured.**
 
 Head frame: z = 124.5 − y of the board, sides at ±38, front face at x −37. The side towards the inside of the head is the board's back.
 
@@ -200,20 +200,35 @@ Head frame: z = 124.5 − y of the board, sides at ±38, front face at x −37. 
 | SSD and Wi-Fi card, 26 mm wide each, side by side | y 7 to 48.8, 19 mm between them | z 76 to 117.5, 5 deep |
 | `L11`, 11 high | x 18 to 30.4, y 49.7 to 60.7 | lower strip, z 63 to 76, only there may anything be 11 deep |
 | `J11`, plug for the cable to USB-C, recovery button and `D58` | x 30.6 to 41.2, y 51.8 to 60.8 | lower strip, near the middle |
-| fuse `F1` | x 41.4 to 58.1, y 53.1 to 60.9 | lower strip |
+| cut corner for the USB-C cable (skul) | x 68 to 76, y 56.5 to 61.5 | y 30 to 38, z 63 to 68 |
 | `J14`, pack, not fitted in the first heads | x 28 to 48, y 0.6 to 6.6 | top edge |
 | board screws | (3.5, 3.5), (72.5, 3.5), (14, 58), (62, 58) | |
 | second board | 48 × 30, 9 deep with plugs, with the neck motors' switch | x 30 to 39, z 63 to 93 |
 
 `SW1` is gone. Everything else was free to move. The rest may be 5 mm high on the back, 3.38 under the module, 1.2 under the cards.
 
-| Second board with CAN, Ethernet and heartbeat; hub gone | Overlapping | Capacitors too far |
-|---|---|---|
-| USB-C charging in, 4 runs | 1, 1, 1 and 3 parts, slightly | 15, 15, 16 and 17 of 122 |
-| USB-C charging out, 2 runs | 0 and 0 | 9 and 13 of 107 |
-| before, 85 × 56 mm, charging in, 3 runs | 0, 1 and 1 | 13, 18 and 21 of 122 |
+**It doesn't fit with today's parts. My first check, committed at `a2a785ae`, used a parts list from the morning of 2026-12-22 and was wrong.** Since then about 340 parts came and 100 went. With `nogn.loon` of today, second board's parts and the hub taken out:
 
-- **As tight as before, not better.** By the rule of 40 to 50 % free for tracks it only has room without USB-C charging, as before.
+| | Parts' area of the free area | Overlapping | Capacitors too far |
+|---|---|---|---|
+| 76 × 61.5 mm, skul's corner cut off | **81 %** | 73 and 105 of 684 | 59 and 56 of 150 |
+| old shape, 85 × 56 mm | 78 % | 31 and 20 | 48 and 46 |
+
+**What gets it small enough,** 76 × 61.5 mm, one run each:
+
+| Taken off the main board | Parts' area | Overlapping | Capacitors too far |
+|---|---|---|---|
+| battery part (charger, pack switch, data wire, `J14`), about 610 mm² | 72 % | 3 | 39 of 133 |
+| the same and speakers and microphone supply, 200 mm² more | 69 % | 8 | 15 of 127 |
+| **48 V part on its own board,** battery part stays | **56 %** | 2 | 8 of 118 |
+| **48 V part on its own board, battery part gone** | **48 %** | 2 | 1 of 101 |
+| all three | 45 % | 0 | 2 of 95 |
+
+- **Only the 48 V part gets it under the 50 to 60 % a routed board needs.** The battery part alone doesn't.
+- **48 V part:** `L11`, both 48 V switches with cut and latch hardware, 12 V converter, the 12 V rail's clamps and cut-off. About 1,700 mm² found by the netlist, some resistors not counted, so up to about 2,200 **[E]**. That needs a board of roughly 60 × 35 mm, both sides **[E]**.
+- **Its price:** a third board, 3 to 5 W of heat in another place, and safety signals over one more plug. **Each of those wires has to mean "off" when it's open.** Not designed.
+- The corner cut-out isn't the problem, it costs about 80 mm² on both sides together.
+- **From now on the parts list is made from `nogn.loon` before every check.**
 - **Not checked:** the 48 × 30 board with the switch on it (48 × 25 passed), the 48 V wires' way in, `J11`'s cable length, the 12 mm from `Q44` to `Q1` with real edges, every pair of fast signals.
 - **No wall and no cell.** The power parts have no room for hart's wall with 15 mm past them. **Nobody may call this board ready for a cell** (skul, nogn).
 

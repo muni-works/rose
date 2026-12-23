@@ -257,7 +257,7 @@ Clutch stuck, program hung, 500 µF, 75 N per mm, cut-off at its lowest (15.15 V
 | **clutch stuck, 10°/s** | 36.8 (38.5) | **38.6** (40.3) |
 | clutch works at 0.60 Nm, 15°/s | 27 (28) | 27 (28) |
 
-- **At 15°/s only the case with the working clamp passes,** with 0.7 N left. With a failed clamp as well it needs 10°/s.
+- **At 15°/s only the case with the working clamp passes,** with 0.7 N left. **Decided (audit): 15°/s stays, about 10 planned.** The failed clamp doesn't count at 33 mm, because the clutch gets checked by hand before every session near people. Leftover weight at most 0.04 Nm with all four springs, drag at least 0.10 Nm, warm and moving.
 
 **Broken front spring, clutch fine, motor off (audit's question):** the head sinks by itself. gryp's new springs of 2026-12-23 for 0.916 kg: one missing in front gives 0.102 Nm at 19° back, 0.065 level, 0.012 at 20° down. Drag constant, no other loss, starting at 15°/s, the finger where it hits hardest. 33 and 40 mm give the same within 1 N:
 

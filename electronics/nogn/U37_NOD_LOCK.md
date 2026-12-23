@@ -62,6 +62,13 @@ Assumed **[E]:** 3.3 V of the base and of nerv ±2 %, the head's own reading ±3
 - Each of the 13 new conditions taken out once: the tests notice 12. The other one, "only measured while locked", is covered by the age of the reading.
 - **Open:** how the circuit measures its own threshold. Slip lock, 0.5 s rule and angle sensor aren't in the rules yet.
 
+## Clutch check by hand before every session near people (audit, 2026-12-23)
+
+**Somebody pushes the head in both directions, nod and turn, until the clutch slips.** The sensor on the head's side has to see it move while the motor holds still. No slip or no reading: not enabled. Not in the rules yet.
+
+- **Open:** the motor has to be on and holding. Its own drag is about 0.13 Nm and the clutch slips at 0.26 to 0.50, so without power the motor would turn along and nothing would slip. So a hand is on the head while the motor has power, and a stuck clutch isn't known yet. The person's hand belongs on the crown, away from every gap.
+- For turning it needs the angle sensor behind that clutch, which isn't chosen yet (row 140).
+
 ## After locking
 
 - The wave stays off for at least 1 s **and until both memories read "locked".** If one doesn't: fault, no wave until the supply has been off, message "nod can't be locked", nerv takes port 6 away.
