@@ -4,7 +4,7 @@ Replaces the nx-hat (`electronics/nx-hat`, retired; its routing stopped at 151 o
 Talks to [nerv](../nerv/SPEC.md) over one PoE cable. Runs alone on a desk from PoE, USB-C or its own battery.
 
 ## Front (module side)
-- SO-DIMM 260 socket, module centred (70 × 45). **Orin NX only** (coordinator, 2026-12-22): the module gets 9 to 12.6 V, see `MODULE_FIT.md`.
+- SO-DIMM 260 socket, module centred (70 × 45). **kore and Orin modules** (Cam, 2026-12-23): every module gets 5 V, see `MODULE_FIT.md`.
 - Placement (skul v2, rose `claude/desk-head` 299e7b9, `head/desk/SKUL-V2.md`): vertical in the head mid-plane, module side +y; board (u, v) -> head x = -52 + u, z = 96 - v. Back-side parts <= 6 mm; module + plate + fan <= 26 mm; 7 mm M3 standoffs from a printed keel.
 - Bottom edge (faces down, the neck): RJ45 PoE at u = 36; 2x HFM eye jacks at u 70-82 with the IMU (ISM330DHCX, I2C1 0x6A) beside them.
 - Right edge (the face side, 8 mm to the display): HDMI side-entry (+y) or right-angle at v 5-20; privacy LED at v ~52 (light pipe to the chin), hardwired to camera power.

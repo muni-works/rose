@@ -1,6 +1,6 @@
 # Battery part: leaves the first board, kept for later
 
-**Decided by the coordinator, 2026-12-23: not on the first board, not dropped.** This is the list before anything is taken out. **Nothing is removed from `nogn.loon` yet.** No head gets a cell before bench row 137 passes.
+**Decided by the coordinator, 2026-12-23: not on the first board, not dropped.** **Taken out of `nogn.loon` in `b85cb4c4`,** parts and joints are kept in `battery_block.loon`. No head gets a cell before bench row 137 passes.
 
 **90 parts, about 720 mm²,** found from the netlist. The 46 in `PLACEMENT_CHECK.md` were incomplete: the charger's resistors were missing.
 
@@ -11,7 +11,7 @@
 **Stays, although it also has to do with the pack:** `Q3`, `U4`, `Q78` (they also protect the neck's contacts), `R994` (the test of `Q1` needs it), `D22`, `D23`, `Q58`, `R959`, `R1039`, the 12 V rail's clamps and cut-off, `U706` for the module's clock.
 
 **What changes without it:**
-- `U36` pins 2, 7, 9 and 30 are free and need a fixed level. Its program has to take "no pack" as a constant.
+- `U36` pins 2, 7, 9 and 30 are free, each held low by 47 kΩ (`R1180` to `R1183`). Its program has to take "no pack" as a constant.
 - The latch chip and the temperature cut hang on 48 V alone. Without it both are off, and so is the head.
 - Any break in the supply turns the module off. Its clock loses the time.
 - "No pack, no walking" has no pack to ask any more.

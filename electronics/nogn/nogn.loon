@@ -55,7 +55,7 @@
     "218" "CAM_ON_1V8" "114" "CAM0_RUN_1V8" "120" "CAM1_RUN_1V8" "228" "CAM_TRIG_1V8" "127" "DOCK_OFF"
     "206" "FAN_PWM_1V8" "97" "TRIP_OK_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
-    "217" "MODULE_ID" "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8" "118" "LIGHT_OK_N_1V8"]]
+    "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8" "118" "LIGHT_OK_N_1V8"]]
 [r "R1" "100k" "POWER_EN" "GND"]
 [part "J1" "Connector_Generic:Conn_01x02" "force recovery (short to enter)" "Connector_PinHeader_1.27mm:PinHeader_1x02_P1.27mm_Vertical"
   #["1" "FORCE_REC" "2" "GND"]]
@@ -72,10 +72,10 @@
 [flag "PF2" "VMOD"]
 
 ;; POWER_EN: the module starts once U24's output is fully up. U24's PG (open drain) holds POWER_EN low until then, as NVIDIA
-;; asks (DG-10931 6.1). R3/R4 with R1 and the module's own 100k: 2.5 V at 8 V in, 4.0 V at 12.6 V. The module's threshold isn't in the
+;; asks (DG-10931 6.1). R3+R1021 over R4, R1 and the module's own 100k: 3.6 V at 5 V. kore switches on at about 2.4 V (its README). The module's threshold isn't in the
 ;; design guide: check it in the data sheet. The latch pulls it low too, see Q64.
-[r "R3" "11k 1%" "VMOD" "PWREN_A"]
-[r "R1021" "11k 1%" "PWREN_A" "POWER_EN"]   ;; pair with R3: one shorted would give 6.4 V at 12.6 V, D50 holds that to about 5 V at 0.6 mA
+[r "R3" "4.99k 1%" "VMOD" "PWREN_A"]
+[r "R1021" "4.99k 1%" "PWREN_A" "POWER_EN"]   ;; pair with R3: one shorted gives 4.2 V
 [part "D50" "Device:D_Zener" "BZT52C4V7" D123 #["1" "POWER_EN" "2" "GND"]]
 ;; Second way to stop the module (coordinator): U24 shorted through keeps VMOD up past the temperature cut, but not past this. Q64 holds POWER_EN low from VSYS_OR
 ;; until SYS_PU is there; Q65 then releases it. No SYS_PU = hot, latch says off, or either switch open. Only pulls to 0 V, so it fits a 1.8, 3.3 or 5 V input.
@@ -88,7 +88,7 @@
 [r "R1024" "499k 1%" "SYS_PU" "PWREN_ON_A"]
 [r "R1038" "499k 1%" "PWREN_ON_A" "PWREN_ON"]
 [r "R1025" "330k 1%" "PWREN_ON" "GND"]
-[r "R4" "13k 1%" "POWER_EN" "GND"]
+[r "R4" "49.9k 1%" "POWER_EN" "GND"]
 
 ;; ======================================================================= wide buck 9-58 V -> 12 V, LM5145
 ;; SNVSAI4B: fsw 300 kHz (Eq 3: RRT = 1e4/300 = 33.2k); UVLO on 10 V / off 9 V (Eq 1-2: RUV1 = 1 V/10 uA
@@ -209,53 +209,59 @@
 [c "C851" "100n 25V" "HOLD_VDD" "GND"]
 ;; U6, U7: LMR51440SDRRR (SLUSEP7), 38 V abs max, 36 V steady, 4 A; second source with the same pins: LMR51450SDRRR, 5 A. VREF 0.8 V. RT to GND = 1 MHz. Coil, capacitors, 22 pF + 1k from TI's table 9-1. XAL6030 so the coils stay over the peak limit of both chips, 7.5 and 9.6 A (TI 9.2.2.3, audit).
 ;; Loads at most 2.2 A (5 V) and about 3 A (M.2). EN: over 1.4 V on, under 0.8 V off. SYS_EN held low by U23.
-;; Module supply (MODULE_FIT.md): VSYS_OR -> U24 -> L10 -> VMOD, 9-12.6 V. Orin NX only, never an Orin Nano (coordinator, 2026-12-22).
-;; U24 TPS25983 (SLVSHH5C), circuit breaker. No reverse blocking FET on purpose: NVIDIA doesn't want reverse current blocked.
-;; OVLO R854/R855: 1 + 112.4/10 = 12.24, so trips at 13.5-15.4 V (VOV(R) 1.10-1.25 V). V12 must stay under 13.5 V.
-;; EN: SYS_EN, shared with U6 and U7. ILIM 182R: 7.1-9.0 A. ITIMER 4.7n: about 2 ms.
-;; dVdt 10n: 0.46 V/ms (Eq 4), about 27 ms to 12.6 V, 70 mA into 144 uF. RETRY_DLY to GND: latches off after a fault.
+;; Module supply, 5 V for every module, kore and Orin alike (Cam, coordinator, 2026-12-23; MODULE_FIT.md): VSYS_OR -> U5 -> M5_OUT -> U24 -> VMOD. NVIDIA's real Orin NX sheet has to confirm 5 V before any order.
+;; U5 LMR51450 (SLUSEP7), 5 A, 38 V abs max. Its lower switch limits at 5 A or more, so 5 A come out at least. Coil, capacitors and loop as at U6. 5 V +-2 %: 4.90 to 5.10 V.
+;; Feedback in front of U24, as at U45: behind it, an open switch would drive the converter to full voltage.
+[part "U5" "nxhat:LMR51440" "LMR51450SDRRR 5V0 module" "nxhat:Texas_DRR0012G_WSON-12_3x3mm"
+  #["10" "VSYS_OR" "11" "VSYS_OR" "12" "VSYS_OR" "9" "EN_M5" "6" "GND" "8" "GND" "13" "GND" "1" "M5_SW" "2" "M5_SW" "3" "M5_SW" "4" "M5_BOOT" "7" "M5_FB"]]
+[r "R22" "100k 1%" "M5_OUT" "M5_FB"]
+[r "R23" "19.1k 1%" "M5_FB" "GND"]
+[r "R24" "1k" "M5_OUT" "M5_FF"]
+[c "C30" "22p 50V C0G" "M5_FF" "M5_FB"]
+[c "C31" "100n 16V" "M5_BOOT" "M5_SW"]
+[part "L2" "Device:L" "3.3u XAL6030-332" "Inductor_SMD:L_Coilcraft_XAL6030-XXX" #["1" "M5_SW" "2" "M5_OUT"]]
+[cfp "C32" "4.7u 50V X7R" C1206 "VSYS_OR" "GND"]
+[cfp "C33" "4.7u 50V X7R" C1206 "VSYS_OR" "GND"]
+[c "C34" "100n 50V X7R" "VSYS_OR" "GND"]
+[cfp "C35" "22u 25V X5R" C1210 "M5_OUT" "GND"]
+[cfp "C36" "22u 25V X5R" C1210 "M5_OUT" "GND"]
+[cfp "C37" "22u 25V X5R" C1210 "M5_OUT" "GND"]   ;; 25 V: with U5 shorted this side rings up to 22 V, as at U6 [C]
+[r "R25" "47k" "SYS_EN" "EN_M5"]
+[c "C38" "100n 16V" "EN_M5" "GND"]
+;; U24 TPS25983 (SLVSHH5C) keeps 12 V off the module when U5 or L2 shorts. No reverse blocking FET on purpose: NVIDIA doesn't want reverse current blocked.
+;; OVLO R854+R991 over R855: 1 + 38.2/10 = 4.82, so it opens at 5.30 to 6.03 V (VOV(R) 1.10-1.25 V) after 2.6 us (TI, typical). One of the pair shorted: opens under 5 V, head stays off. kore's own input takes over at 5.74 V.
+;; EN: SYS_EN, later than U5's. ILIM 243R: 5.35-6.9 A [C, between TI's points at 182 and 300R]. 20 W are 4 A. ITIMER 4.7n: about 2 ms.
+;; dVdt 10n: 0.46 V/ms (Eq 4), about 11 ms to 5 V. RETRY_DLY to GND: latches off after a fault.
 [part "U24" "nxhat:TPS25983" "TPS259830ONRGER" "nxhat:Texas_RGE0024M_VQFN-24_4x4mm_P0.5mm_2EP"
-  #["1" "VSYS_OR" "2" "VSYS_OR" "3" "VSYS_OR" "16" "VSYS_OR" "25" "VSYS_OR" "4" "GND" "5" "GND" "14" "GND" "26" "GND"
-    "17" "VMOD_SW" "18" "VMOD_SW" "19" "VMOD_SW" "20" "VMOD_SW" "21" "VMOD_SW" "22" "VMOD_SW" "23" "VMOD_SW" "24" "VMOD_SW"
+  #["1" "M5_OUT" "2" "M5_OUT" "3" "M5_OUT" "16" "M5_OUT" "25" "M5_OUT" "4" "GND" "5" "GND" "14" "GND" "26" "GND"
+    "17" "VMOD" "18" "VMOD" "19" "VMOD" "20" "VMOD" "21" "VMOD" "22" "VMOD" "23" "VMOD" "24" "VMOD"
     "6" "EN_MOD" "7" "MOD_ITMR" "8" "MOD_ILIM" "9" "MOD_IMON" "10" "GND" "11" "GND" "12" "MOD_OVLO" "13" "POWER_EN" "15" "MOD_DVDT"]]
-[r "R854" "56.2k 0.1%" "VSYS_OR" "MOD_OVLO_A"]
-[r "R991" "56.2k 0.1%" "MOD_OVLO_A" "MOD_OVLO"]
+[r "R854" "19.1k 0.1%" "M5_OUT" "MOD_OVLO_A"]
+[r "R991" "19.1k 0.1%" "MOD_OVLO_A" "MOD_OVLO"]
 [r "R855" "10k 0.1%" "MOD_OVLO" "GND"]
 [r "R20" "5.1k 1%" "SYS_PU" "SYS_EN_A"]   ;; from VSYS_OR through Q40, which only conducts while the sensor says cool
 [r "R983" "5.1k 1%" "SYS_EN_A" "SYS_EN"]   ;; two in series: one shorted gives 3.8 V, not 12.6 V on pins that take 6.5 V (audit)
 [r "R21" "2.2k 1%" "SYS_EN" "GND"]   ;; 12.6 V -> 2.2 V. Stiff on purpose: U6, U7 or U24 shorted from VIN to EN lifts this line to 0.57 V only, through its own 47k, so both cuts still reach the other two (audit)
-;; That doesn't cover U24's own module supply: needs the planned FET on POWER_EN. Capacitors at the EN pins, not on SYS_EN: U23 may only sink 10 mA.
-[r "R984" "220k" "SYS_EN" "EN_MOD"]   ;; not 47k: D60 has to win against it. Same delay as before with C937 at 22n
+;; Capacitors at the EN pins, not on SYS_EN: U23 may only sink 10 mA.
+[r "R984" "220k" "SYS_EN" "EN_MOD"]
 [c "C937" "22n 50V X7R" "EN_MOD" "GND"]
-;; Wrong module (coordinator, 2026-12-22): MODULE_ID is open on modules for 5 to 20 V and tied to GND on 5 V ones (NVIDIA DS-10712-001 v0.4, tables 21 and 26, preliminary).
-;; HOW STRONGLY it's tied isn't in the sheet: ASSUMED 47k or less. Then EN_MOD stays at 0.75 V or less and U24 needs 1.18 V (TI): no VMOD, from the first moment, no software.
-;; NX: D60 blocks, EN_MOD follows SYS_EN. An open contact looks like an NX, so this isn't the only protection: see TX1.
-[r "R1087" "10k" "EN_MOD" "MOD_ID_S"]   ;; U24 shorted from IN to EN puts 12.6 V here, 21.5 V for an instant. EN_MOD with a 5 V module is then 0.84 V at most, was 0.75; U24 needs 1.18 V
-[part "D60" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "MODULE_ID" "2" "MOD_ID_S"]]
-[r "R1083" "1M" "+3V3" "MOD_ID_G"]
-[r "R1084" "100k" "MOD_ID_G" "MODULE_ID"]   ;; Q70 shorted must not hold MODULE_ID high
-[part "Q70" "Transistor_FET:BSS84" "BSS84 lights D61 with a 5 V module" "Package_TO_SOT_SMD:SOT-23" #["1" "MOD_ID_G" "2" "+3V3" "3" "WRONG_K"]]   ;; gate 20 V, was 8 V: U24 shorted from IN to EN gives 9 V, 16 V for an instant
-[r "R1085" "1k" "WRONG_K" "WRONG_A"]
-[part "D61" "Device:LED" "red, wrong module, beside TX1" "LED_SMD:LED_0603_1608Metric" #["2" "WRONG_A" "1" "GND"]]
-[part "TX1" "Mechanical:MountingHole" "silkscreen: ORIN NX ONLY" "nxhat:Text_Orin_NX_only" #[]]
+;; The lock for "Orin NX only" (R1087, D60, Q70, D61, TX1) is gone: every module gets 5 V, so no module can get too much. Pin 217 stays open until kore and the audit have settled how kore says who it is.
 [r "R985" "47k" "SYS_EN" "EN_P5"]
 [c "C938" "100n 16V" "EN_P5" "GND"]
 [r "R986" "47k" "SYS_EN" "EN_M2"]
 [c "C939" "100n 16V" "EN_M2" "GND"]
-[r "R858" "182R 1%" "MOD_ILIM" "GND"]
+[r "R858" "243R 1%" "MOD_ILIM" "GND"]
 [r "R859" "1k 1%" "MOD_IMON" "GND"]
 [c "C853" "4.7n 50V" "MOD_ITMR" "GND"]
 [c "C854" "10n 50V" "MOD_DVDT" "GND"]
-[cfp "C855" "1u 50V" C0603 "VSYS_OR" "GND"]   ;; at U24's IN
-[part "D20" "Device:D_Schottky" "40 V Schottky, under 0.8 V at the real short-circuit peak, hot (PN open)" "Diode_SMD:D_SMC" #["1" "VMOD_SW" "2" "GND"]]   ;; carries L10's current when U24 opens
-[part "L10" "Device:L" "3.3u XAL7030-332" "Inductor_SMD:L_Coilcraft_XAL7030-332" #["1" "VMOD_SW" "2" "VMOD"]]
+[cfp "C855" "1u 50V" C0603 "M5_OUT" "GND"]   ;; at U24's IN
 [cfp "C856" "22u 25V X5R" C1210 "VMOD" "GND"]
 [cfp "C857" "22u 25V X5R" C1210 "VMOD" "GND"]
-[part "C858" "Device:C_Polarized" "100u 25V polymer, 20-40 mR (PN open)" "Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D" #["1" "VMOD" "2" "GND"]]
+[part "C858" "Device:C_Polarized" "100u 10V polymer, 20-40 mR (PN open)" "Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D" #["1" "VMOD" "2" "GND"]]
 [c "C859" "100n 50V" "VMOD" "GND"]
-[part "D21" "nxhat:TVS2200" "TVS1400DRVR" "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"
-  #["4" "VMOD" "5" "VMOD" "6" "VMOD" "1" "GND" "2" "GND" "3" "GND" "7" "GND"]]   ;; same pins as TVS2200. 19.3 V max at 35 A, 125 C
-[flag "PF18" "VMOD_SW"]
+[part "D21" "nxhat:TVS2200" "TVS0500DRVR" "Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm"
+  #["4" "VMOD" "5" "VMOD" "6" "VMOD" "1" "GND" "2" "GND" "3" "GND" "7" "GND"]]   ;; 5 V stand-off, 9.5 V max (TI). Same footprint name as TVS2200, pins to be checked against its sheet
+[flag "PF18" "M5_OUT"]
 [part "U6" "nxhat:LMR51440" "LMR51440SDRRR 5V0 periph" "nxhat:Texas_DRR0012G_WSON-12_3x3mm"
   #["10" "VSYS_OR" "11" "VSYS_OR" "12" "VSYS_OR" "9" "EN_P5" "6" "GND" "8" "GND" "13" "GND" "1" "P5_SW" "2" "P5_SW" "3" "P5_SW" "4" "P5_BOOT" "7" "P5_FB"]]   ;; PG open: TI allows it
 [r "R34" "100k 1%" "P5_OUT" "P5_FB"]
@@ -848,13 +854,13 @@
 [r "R948" "200k 1%" "L_VSYS" "GND"]
 [c "C919" "10n 50V" "L_VSYS" "GND"]
 [r "R949" "1M 1%" "VMOD" "L_VMOD"]
-[r "R950" "430k 1%" "L_VMOD" "GND"]   ;; digital input: high for sure over 7.2 V, low under 2.8 V. At 12.6 V the pin clamps, under 10 uA
+[r "R950" "1.5M 1%" "L_VMOD" "GND"]   ;; digital input: 3.0 V at 5 V, high for sure over about 3.6 V, low under 1.4 V. The pin clamps a little when LATCH_3V is lower, under 1 uA
 [c "C920" "10n 50V" "L_VMOD" "GND"]
 [r "R951" "1M 1%" "SYS_PU" "L_SYSPU"]   ;; start test of Q40 and Q54. No capacitor: it has to be read within 1 ms
 [r "R952" "200k 1%" "L_SYSPU" "GND"]   ;; measured, so leakage and a half-shorted FET can be told apart: fault over a quarter of VSYS_OR (audit)
 [r "R953" "1M 1%" "SHUTDOWN_REQ" "L_SDREQ"]   ;; pulled up to VMOD inside the module, low = request. Counts only while VMOD is good
-[r "R954" "200k 1%" "L_SDREQ" "GND"]
-[r "R962" "100k DNP" "VMOD" "SHUTDOWN_REQ"]   ;; only if the module turns out to have no pull-up of its own (NVIDIA DG-10931-001 says it has)
+[r "R954" "1.5M 1%" "L_SDREQ" "GND"]   ;; 3.0 V at 5 V. 200k would have read as a request for ever
+[r "R962" "100k" "VMOD" "SHUTDOWN_REQ"]   ;; fitted since kore: it leaves this pin open, that would read as a request. The Orin has its own pull-up (NVIDIA DG-10931-001)
 [r "R955" "470k" "TSENS" "L_TS1"]   ;; TH1 as U36 sees it. The pin may leak 100 nA (audit): with 1M the chip could act before the comparator. A wrongly driven pin moves the cut to 58-61 C
 [c "C922" "10n 50V" "L_TS1" "GND"]
 [r "R956" "100k 1%" "FAN_DEAD" "L_FAN"]
@@ -944,7 +950,7 @@
 [r "R967" "10k" "DOCK_OFF" "HB_48V"]   ;; low = 48 V good, only under 50 mV: Q69 and R1074 both shorted leave about 80 mV
 [r "R968" "499k 1%" "VMOD" "HB_VMOD_A"]
 [r "R996" "499k 1%" "HB_VMOD_A" "HB_VMOD"]   ;; R968 and R819 are pairs: one shorted must not lift +3V3 or +1V8 (audit)
-[r "R969" "200k 1%" "HB_VMOD" "GND"]
+[r "R969" "620k 1%" "HB_VMOD" "GND"]   ;; 1.92 V at 5 V. The heartbeat program has to be told
 [c "C929" "10n 50V" "HB_VMOD" "GND"]
 ;; The control loop's counter, module UART1 transmit (pin 203), and the latch chip's report. Both one way, idle high.
 [part "U38" "Logic_LevelTranslator:SN74AUP1T34DCK" "SN74AUP1T34 counter 1V8->3V3" "Package_TO_SOT_SMD:SOT-353_SC-70-5"
@@ -1147,12 +1153,13 @@
   #["R852" "start over 10.3 V, stop under 7.15 V"] #["R853" "same"] #["R938" "same"]
   #["C850" "pack hold-off time, 1.7 to 3.9 s"]
   #["C852" "keeps SYS_EN low until U23 works"]
-  #["R854" "module supply's overvoltage trip, 13.5 to 15.4 V"] #["R855" "same"]
+  #["R854" "module supply's overvoltage trip, 5.30 to 6.03 V"] #["R855" "same"]
   #["R20" "SYS_EN level"] #["R21" "same"]
   #["R858" "module supply's current limit, 7.1 to 9.0 A"]
   #["R859" "module current reading"]
   #["C853" "module supply's overcurrent delay, 2 ms"]
   #["C854" "module supply's rise time"]
+  #["C30" "module 5 V loop"] #["R24" "same"] #["R22" "module 5 V output voltage"] #["R23" "same"] #["L2" "module 5 V ripple and peak current"]
   #["C40" "5 V loop"] #["R36" "same"]
   #["R34" "5 V output voltage"] #["R35" "same"]
   #["L3" "5 V ripple and peak current"]
@@ -1238,7 +1245,8 @@
 [EcadClass "PWR5" 0.3 0.13 0.45 0.2]
 [EcadInClass "V12" "PWR5"]
 [EcadInClass "VMOD" "PWR8"]
-[EcadInClass "VMOD_SW" "PWR8"]
+[EcadInClass "M5_OUT" "PWR8"]
+[EcadInClass "M5_SW" "PWR8"]
 [EcadInClass "VSYS_OR" "PWR5"]
 [EcadClass "PWR3" 0.3 0.15 0.45 0.2]
 [EcadInClass "P5_SW" "PWR3"]
@@ -1930,8 +1938,6 @@
 [EcadPlace "C853" -104.00 -30.00 0.0]
 [EcadPlace "C854" -116.00 -30.00 0.0]
 [EcadPlace "C855" -128.00 -30.00 0.0]
-[EcadPlace "D20" -140.00 -30.00 0.0]
-[EcadPlace "L10" -152.00 -30.00 0.0]
 [EcadPlace "C856" -20.00 -45.00 0.0]
 [EcadPlace "C857" -32.00 -45.00 0.0]
 [EcadPlace "C858" -44.00 -45.00 0.0]
@@ -2106,6 +2112,21 @@
 [EcadPlace "R989" -118.00 -390.00 0.0]
 [EcadPlace "R990" -110.00 -390.00 0.0]
 [EcadPlace "R991" -102.00 -390.00 0.0]
+[EcadPlace "U5" -160.00 -410.00 0.0]
+[EcadPlace "L2" -170.00 -410.00 0.0]
+[EcadPlace "C30" -180.00 -410.00 0.0]
+[EcadPlace "C31" -190.00 -410.00 0.0]
+[EcadPlace "C32" -200.00 -410.00 0.0]
+[EcadPlace "C33" -160.00 -420.00 0.0]
+[EcadPlace "C34" -170.00 -420.00 0.0]
+[EcadPlace "C35" -180.00 -420.00 0.0]
+[EcadPlace "C36" -190.00 -420.00 0.0]
+[EcadPlace "C37" -200.00 -420.00 0.0]
+[EcadPlace "C38" -160.00 -430.00 0.0]
+[EcadPlace "R22" -170.00 -430.00 0.0]
+[EcadPlace "R23" -180.00 -430.00 0.0]
+[EcadPlace "R24" -190.00 -430.00 0.0]
+[EcadPlace "R25" -200.00 -430.00 0.0]
 [EcadPlace "U6" -126.00 -410.00 0.0]
 [EcadPlace "L3" -116.00 -410.00 0.0]
 [EcadPlace "C40" -106.00 -410.00 0.0]
@@ -2405,18 +2426,10 @@
 [EcadPlace "TP9" 130.00 -560.00 0.0]
 [EcadPlace "TP10" 136.00 -560.00 0.0]
 [EcadPlace "TP11" 142.00 -560.00 0.0]
-[EcadPlace "D60" 0.00 -575.00 0.0]
-[EcadPlace "R1083" 10.00 -575.00 0.0]
-[EcadPlace "R1084" 20.00 -575.00 0.0]
-[EcadPlace "Q70" 30.00 -575.00 0.0]
-[EcadPlace "R1085" 40.00 -575.00 0.0]
-[EcadPlace "D61" 50.00 -575.00 0.0]
-[EcadPlace "TX1" 70.00 -575.00 0.0]
 [EcadPlace "D62" 90.00 -575.00 0.0]
 [EcadPlace "D63" 100.00 -575.00 0.0]
 [EcadPlace "D64" 135.00 -575.00 0.0]
 [EcadPlace "D65" 150.00 -575.00 0.0]
-[EcadPlace "R1087" 160.00 -575.00 0.0]
 [EcadPlace "C978" 190.00 -600.00 0.0]
 [EcadPlace "C979" 200.00 -600.00 0.0]
 [EcadPlace "C980" 210.00 -600.00 0.0]

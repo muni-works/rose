@@ -39,15 +39,24 @@
 
 **Use the XAL7030-472 at about 400 kHz with option D.** Peak current is about 8 A **[C]**. The top FET loses about 0.25 W more than at 300 kHz **[E]**.
 
-## kore and Orin on one board (Cam, 2026-12-23): not possible as drawn
+## kore and Orin on one board: 5 V for every module (Cam and coordinator, 2026-12-23)
 
-**This board carries kore as well as Orin modules (Cam).** That overrides "Orin NX only" from 2026-12-22 below. Compared from both netlists, nothing measured, nothing changed yet.
+**This board carries kore as well as Orin modules.** Every module gets 5 V. That replaces the 12 V decision of 2026-12-22, and the Orin's 40 W mode is given up. Drawn in `nogn.loon`, not placed, not routed, nothing measured.
 
-- **Supply: kore takes 5 V, this board gives 9 to 12.6 V.** kore's input chip clamps at 5.74 V (its own drawing, open `OVCSEL`). It isn't meant to hold 12 V off for good.
-- **The lock against wrong modules doesn't catch kore.** It lets the voltage through when pin 217 is open, and kore leaves pin 217 open. **So no kore into this board as drawn.**
-- **Proposed: 5 V for every module,** as the board had it until 2026-12-22 (`U5` TPS56C215). The preliminary NVIDIA sheet gives the Orin NX 4.75 to 20 V. Price: about 1.4 W more heat at 34 W, `U5` and its coil come back, and the Orin's 40 W mode is out (it needs 8 V). That mode isn't planned. The lock at pin 217 is then no longer needed for the voltage.
-- Not proposed: switching between 5 and 12 V by pin 217. One open contact there would put 12 V on kore.
-- To check before drawing: current per contact at 5 V (20 W are 4 A over 10 pins), `U24`'s limits, what `U36` takes for "module supply good".
+- **Chain:** `VSYS_OR` → `U5` (LMR51450, 5 A) → `M5_OUT` → `U24` (TPS25983, now behind the converter) → `VMOD` → module.
+- **`U5`:** same circuit, coil and capacitors as `U6`. 4.90 to 5.10 V **[C]**.
+- **`U24`:** opens at 5.30 to 6.03 V and at about 5.35 to 6.9 A **[C]**. With `U5` shorted `VMOD` peaks near 6.6 V before it opens **[C, U24's typical 2.6 µs]**. kore's own input clamps at 5.74 V.
+- **`D21`** is now a 5 V type, 9.5 V at most **[D]**.
+- **Dividers changed for 5 V:** `R3`, `R1021`, `R4` (`POWER_EN`), `R950`, `R954`, `R969`. `R962` is fitted, because kore leaves pin 233 open.
+- **The lock against wrong modules is gone** (`R1087`, `D60`, `R1083` to `R1085`, `Q70`, `D61`, `TX1`): no module can get more than 5 V now.
+- **Telling kore from an Orin:** proposed is 10 kΩ from pin 217 to ground on kore. Open means Orin NX, hard ground means a 5 V-only Jetson. Not agreed with kore, not read by the audit, not drawn. Until then this board can't tell them apart.
+
+**Before any order:**
+1. NVIDIA's real Orin NX sheet has to give 5 V. So far only the preliminary one does, 4.75 to 20 V.
+2. The limit per socket contact has to be looked up. 20 W are 4 A over 10 contacts, 0.4 A each. 25 W would leave no room.
+3. Copper from `U5` to the socket for the highest module current, with room.
+4. `POWER_EN` is 3.6 V **[C]** without the leakage of `D50`, a 4.7 V Zener with a soft knee. Its sheet has to say how much that takes off.
+5. The heartbeat program needs the new `HB_VMOD` level: 1.92 V at 5 V.
 
 **Signals: 222 of 260 pins still agree with kore's table,** which was made from an old version of this board (`74ce4c8`). kore isn't routed, so its side can still follow. The other 38:
 
@@ -67,7 +76,7 @@
 
 ## Decided: the module runs straight from `VSYS_OR`
 
-**Superseded by "kore and Orin on one board" above once the 5 V supply is agreed.**
+**Superseded on 2026-12-23 by "kore and Orin on one board" above. Kept for the reasons.**
 
 The coordinator agreed on 2026-12-22, on conditions. It is a drawing choice until NVIDIA's data sheets confirm the input range, absolute maximum, ripple, rise time and sequence for the Orin NX.
 
