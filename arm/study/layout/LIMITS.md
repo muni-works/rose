@@ -2,7 +2,9 @@
 
 Calculated 2026-12-23 from the drawn covers and the agreed chest, not measured. At least 1.5 mm between arm cover and chest, elbow straight, any J3 angle. Accepted by the coordinator as the software limits.
 
-| J1 (deg) | J2 may go from -2.5 to (deg) |
+**Until further notice J2 starts at -3, not -2.5.** At -2.5 there is only 0.9 mm to the new chest top (2026-12-23, evening). The far ends below were rechecked against it and hold, at least 1.54 mm.
+
+| J1 (deg) | J2 may go from -3 to (deg) |
 |---|---|
 | -80 to 105 | -189 |
 | 105 to 130 | -186 |

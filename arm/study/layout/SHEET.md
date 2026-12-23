@@ -39,3 +39,23 @@ Load case: limp fall from level onto the stop, 0.35 kg in the gripper, corners i
 - The second plate on part 4 only helps if screws or rivets carry the shear between both plates. Not calculated.
 - Part 3 has no block model yet. Parts 2 and 5 have only a rough one.
 - Grain direction: fold lines across the rolling direction, on every part.
+
+## Plan since the evening of 2026-12-23: a stop that bends, 700 MPa sheet, no hardening
+
+Planned, not approved by Cam yet. **Do not make.** Block models with glued joints, corners included. The arm is sized for 75 N·m at the stop.
+
+A small steel tongue replaces the hard stop: 3 mm sheet, 10 wide, 12 long, root clamped. It bends at about 50 N·m (37 to 69 with sheet tolerance and strength, hand sum). So far it only has a place at J2.
+
+| part | made from | worst stress at 75 N·m | margin | finer blocks |
+|---|---|---|---|---|
+| 2 | 6 mm sheet, 700 MPa, hub widened to 38 mm | 416 MPa | about 1.6 | still rising (379, 416) |
+| 3 | 4.5 mm sheet, 700 MPa | 579 MPa in one inner corner at the fold | 1.2, not enough yet | still rising (407, 579) |
+| 4 | 8 mm sheet, 700 MPa | 355 MPa | 2.0 | settled (340, 355) |
+| 5 | milled 7075, elbow and web widened, about 133 g | 293 MPa | about 1.5 on 435 | still rising (244, 293) |
+
+**Why part 5 stays milled:** in sheet it weighs about 400 g instead of 133, far out on the arm. That costs about 130 g of payload.
+
+**Build notes**
+- After every hard fall: replace the tongue, then check J1, J2, J3 and J7 for play.
+- A bent tongue must be visible without opening much. How is still open.
+- A second fall on a bent tongue ends on a solid step at roughly 120 N·m. The parts are then near or above yield.
