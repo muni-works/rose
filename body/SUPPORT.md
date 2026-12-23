@@ -156,7 +156,7 @@ The strap's stretch is measured: 25 to 50 mm under 100 kg, the whole line.
 | Bow | cut from 24 mm 7075-T651 plate, 340 mm wide, 329 high | 1,100 g |
 | Pin, one per side | hardened steel, 12 mm, about 40 mm long, head outside, split pin inside | about 40 g |
 
-**The head keeps 50 mm at every turn and nod** (checked at 95 degrees each way, 19 back to 20 down; skul's neck now stops at 75 each way, 72 in software, not final). The head file and its lowest axis height, 89 mm above the neck plate, are skul's. The gaps without a pull were measured on both exported files:
+**The head keeps 50 mm at every turn and nod** (checked at 95 degrees each way, 19 back to 20 down; skul's neck now stops at 70 each way, 67 in software). The head file and its lowest axis height, 89 mm above the neck plate, are skul's. The gaps without a pull were measured on both exported files:
 
 | Smallest gap | |
 |---|---:|
