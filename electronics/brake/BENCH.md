@@ -268,6 +268,10 @@ Also to be shown in the firmware, by a second person: no program path reaches "s
 | 2 | about 1,000 J in 0.9 s (about 1,110 W, 72 V, 15.5 A), new plate | touch in the middle, whole film loaded. It may burn open: time and energy until then are written down |
 | 3 | film really touching the rail in the middle, plus end on 52 V, a source that gives 30 A, cut after 0.9 s, new plate | the real case: does it burn open, does it arc, does it spit |
 
-**Pass, every run:** skin inside at most 70 C, nothing spits out of the cover, nothing smokes at the skin. Watched for 20 minutes after each run.
+**Order: 1, 2, then 3. Run 3 is the dangerous one, only after 1 and 2 have passed (audit).**
 
-If run 2 or 3 fails, the fast cut-off in the firmware (BRAKE.md, "Heat around the plates") becomes a condition, and the runs are repeated with its time.
+**Pass, every run:** nothing burns, nothing spits out of the cover, nothing smokes at the skin. The skin's temperature is measured. Watched for 20 minutes after each run.
+
+**Runs 1 to 3 once more, cut after 30 ms like the fast cut-off:** the same, and skin inside at most 70 C.
+
+**The fast cut-off in the firmware (BRAKE.md, "Heat around the plates") is a condition for the first run with this chest in any case (audit).** Tested here once per channel, on the finished board: X held on, a real current of about 20 A past the shunt, `BRK_CUT` falls at most 30 ms later. And the other way round: one shunt amplifier without supply during real braking must not trip it.
