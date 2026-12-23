@@ -30,6 +30,32 @@
 **20 V is the way for the desk.** Before anything is drawn:
 - **Plus on `CC` has to be solved for the robot's 48 V, 60 V at least.** The same contacts sit on the robot. `CC` never lies next to a plus contact. A part in the head can't protect the charger, so distance and a wall between the contacts have to.
 - **Desk or robot is decided once at start and kept until the power is off.** A robot bus that sags must never turn into "desk".
-- **Bad contact:** compare the voltage at low and at high load, that gives the resistance without the charger's tolerance. 0.1 Ω more than when new: less load. Over 0.2 Ω: off. By program is fine.
-  - **Open:** the result includes the cable. A cable at the usual limit of 0.75 V has 0.15 Ω at 5 A and 0.25 Ω at 3 A **[C]**, so another cable alone can look like a bad contact. Asked.
+- **Bad contact (audit accepted, 2026-12-23):** compare the voltage at low and high load, at every start and while running. Cable and contacts together over 0.25 Ω: less load. Over 0.35 Ω: off. Up by more than 0.1 Ω while running: off.
+  - **Never more than 2.5 W in the contact at worst, the motors' current counts too.** At 5 A that would be 0.1 Ω, so 0.35 Ω isn't enough there and it needs another way. **Open.**
+  - hart's board splits off at the neck's contacts, so it has to report its current. This board can't measure its own yet either.
+  - Cable: USB PD 2.0, table 3-7, allows 1 V in all at the cable's rated current. The 0.75 V named earlier was from memory and isn't confirmed.
+  - **Once on the bench:** a bad contact made on purpose, 2.4 W for an hour, plastic at least 20 K under its rating.
 - **The changed cut-off for a burning input switch goes to the audit before it's drawn.**
+
+## Switch B, the current in the neck and a short there (2026-12-23)
+
+On paper, not drawn. skul and nerv agree, **the audit hasn't read it.**
+- **Fast stop by switch B:** this board measures at `R839`, behind B. Under about 0.8 V means open, then the input switch opens within 1 to 2 ms, in hardware. Input at least 1 MΩ.
+- **Robot:** nerv feeds B with 3.3 V through 10 kΩ, 1.65 V when closed. nerv's 3.3 V stays through a reset. If it falls far enough to look open, port 5 is off anyway (nerv, calculated).
+- **Desk:** the base stays without a part. The USB-C chip's own 3.3 V feeds B through 10 kΩ and a diode, about 1.4 V when closed. **Condition: above 22 V that chip gets no supply.** Whether its output may give that current isn't checked.
+- **Failure list (nerv):** diode shorted, nerv reads 1.1 V. Feed on at the robot, 2.1 V. Both show only as "not seated", so nobody should look for a broken contact first. First joint test of both boards: a dip of nerv's 3.3 V.
+- **One fixed current limit for robot and desk.** 2.7 to 3.4 A would overlap nerv's lowest trip, 3.1 A. nerv and the audit hear it before it changes. Today: 2.2 to 2.8 A.
+
+| At 18.2 V **[C]** | This board | With hart's motors, 0.42 A at most |
+|---|---|---|
+| realistic, 36 W | 2.0 A | 2.4 A |
+| worst case, 47 to 48 W | 2.6 A | 3.0 to 3.1 A |
+| 20 W mode failed, 53 W | 2.9 A | 3.3 A |
+| program fault, just under the limit | 3.4 A, no time limit | 3.8 A |
+
+- gryp lays the wires out for 3 A in normal use and 3.8 A without danger.
+- **On the desk the computer runs in the confirmed 20 W mode, or in 15 W, or not at all.**
+- **A short in the neck sits in front of this board. It can't stop it.** The charger can give 5 A there.
+  - skul's idea: notice the missing voltage and open `CC`, the charger then switches off. A short of 2 A more only costs 0.2 to 0.5 V in a cable of 0.1 to 0.25 Ω, less than a good charger's own 5 %. **So only against the voltage just before, and only for large shorts [C].** 2 A at 20 V are 40 W in one spot already. An extra at best.
+  - What helps more: plus and ground apart, with something harmless between (gryp).
+  - **For the audit to decide:** whether that's enough, or something has to sit in front of the neck. That would be a part in the base, skul would have to ask Cam.

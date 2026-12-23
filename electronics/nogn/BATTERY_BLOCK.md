@@ -10,6 +10,14 @@
 
 **Stays, although it also has to do with the pack:** `Q3`, `U4`, `Q78` (they also protect the neck's contacts), `R994` (the test of `Q1` needs it), `D22`, `D23`, `Q58`, `R959`, `R1039`, the 12 V rail's clamps and cut-off, `U706` for the module's clock.
 
+**The latch program (2026-12-23):** "no pack" is a fixed value in `tools/latch_rules.rs` (`PACK`), no pin decides it. A stray pack, low pack or button signal changes nothing, tested over 1.2 million random steps. `--cfg pack` brings the old rules back.
+- **Start test:** the first step, 800 ms, no longer drives `TEST_HOT2` and tests nothing. `V12` empties meanwhile. `TEST_HOT2` keeps its other job, `Q55`. `OV_TEST` keeps the over-voltage trip.
+- **90 tests came out,** they all needed a pack or its button. 170 run: 0 failed. With `--cfg pack` 259 run: 0 failed.
+- **`Q44` stuck on:** `q44_opens()` needed the load `R995` and `R998`, both are gone. What finds it now is the hardware cut on `SW_MID` (`SAFETY_LATCH.md`), from 28 V up. **Not on the desk's 20 V,** that cut has to change for USB-C anyway.
+- **The latch's memory:** `C890` holds 13 s at worst (85 °C), about 18 s typical **[C]**. Pulling the plug briefly doesn't reset the three retries: only 10 s or more without 48 V does, that counts as a person, as before. So no rule changes. Failed starts, a shorted `Q1` and an over-voltage are in flash.
+- **Without the button only service clears** an over-voltage, a shorted `Q1` or the failed starts, over the programming pads.
+- **Open, for the audit:** `TRIP_OK` (pin 97, `R1041`, `Q75`, `R1146`, `R1042`, `C957`) only allowed a test while a pack carries the head. It looks useless now, still fitted.
+
 **What changes without it:**
 - `U36` pins 2, 7, 9 and 30 are free, each held low by 47 kΩ (`R1180` to `R1183`). Its program has to take "no pack" as a constant.
 - The latch chip and the temperature cut hang on 48 V alone. Without it both are off, and so is the head.

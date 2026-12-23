@@ -260,6 +260,8 @@ Whole start, neck at 48 and **61 V** (`U32` switches off at 61.4 to 68 V), 12 V 
 
 ### The pack's button
 
+**Not on the first board (2026-12-23), see `BATTERY_BLOCK.md`.** Only service clears what the button would.
+
 **Only the pack's message counts as "a person pressed it"** (hart and audit, 2026-12-22, on paper; `Button` in `tools/latch_rules.rs`, in the model, not read by the audit yet). Before, any return of the pack's voltage after 1 s counted. But the pack also comes back after a watchdog restart or when voltage wakes it, and a very low pack has no output to come back with: it could have stayed locked out for good.
 
 - **In the message:** a number that goes up with every real press, "this start came from the button" (for 60 s), "too low for output". Two equal frames in a row, and the number has to differ from the stored one.
@@ -401,7 +403,7 @@ The audit's hint, 2026-12-22: a chip on 48 V or the pack that shorts inside can 
 |---|---|---|
 | `U26` or `U27`, supplies of the latch chip and the comparator | 48 V or 12.6 V on both at once. Both protections gone, state unknown | `R882` 6.8 kΩ, 0.5 W, and `R975` 470 Ω in front, `D37` and `D38` clamp at about 5 V **[C]**. The comparator takes 7 V. The latch chip is allowed 4.1 V and may die, but the comparator still cuts |
 | `U23`, low-voltage hold | holds `SYS_EN` high from `VSYS_OR`, past `Q40` and `Q54` | its supply comes from `SYS_PU`, behind both switches, through `R974` 47 kΩ. With them open it has no voltage to pass on |
-| `U6` or `U7`, supply to EN | held `SYS_EN` high past both cuts | `SYS_EN` is ten times stiffer (`R20` + `R983`, `R21`), each EN pin has its own 47 kΩ: the line reaches 0.57 V, so the other converters still switch off (audit) |
+| `U5` (since 2026-12-23), `U6` or `U7`, supply to EN | held `SYS_EN` high past both cuts | `SYS_EN` is ten times stiffer (`R20` + `R983`, `R21`), each EN pin has its own 47 kΩ: the line reaches 0.57 V, so the other converters still switch off (audit) |
 | `U18` or `Q19`, dock charging | USB-C's 20 V on `V12`, up to 100 W into `D39` | `D44` in series still blocks. **Hidden fault:** a shorted `D44` isn't noticed. Its leakage, about 0.3 mA at 60 °C at most **[C]**, is under what the rail draws even when off, about 0.5 mA **[C]** |
 | `Q1` or `U3`, 48 V on `V12` | no answer in the netlist. It also reached the pack through `Q15`, a 30 V part (audit) | clamp `D39`; a small hardware latch opens `U32` and keeps it open, or `U32`'s own timer opens it after 4.4 to 4.9 ms if the latch doesn't set (multisim), see "48 V on the 12 V rail" below; the latch chip then keeps the head off for good. `Q15` is now a 40 V part. **Several parts on the rail don't take 26 V yet,** see `board/DO_NOT_BUILD.md` |
 | `U3`, 12 V converter | 48 V on `DOCK_PGOOD`, through `Q801`'s gate to the module and the heartbeat chip | `R976`, 100 kΩ, and the gate's own clamp |
@@ -932,6 +934,8 @@ From the makers' sheets, with `C890` at 70 µF real (estimate) from 2.8 V, witho
 **Checked by the audit at f5572573:** `U36`'s 20 pins and supply parts, and the values of the temperature cut. Pins 13, 14, 17 and 20 at 03cd0bf9. All small N-channel FETs are now onsemi FDV301N (the audit's proposal), because the NX3008NBK sheet was missing. `R894`/`R936` went to 47 kΩ and `R895`/`R937` to 22 kΩ, so 19 µA of leakage can't switch `Q40` or `Q54` on.
 
 ### Two switches in series, tested at every start
+
+**First board, no pack (2026-12-23): everything below about `Q15`, `U15` and `VBAT` doesn't apply.** The first step drives nothing. See `BATTERY_BLOCK.md`.
 
 `Q40` and `Q54` both have to be on. Each has its own gate resistors, its own driver on `TEMP_OK` (`Q41`, `Q55`) and its own chip signal (`Q52` needs the wave, `Q56` a steady high). They carry only the enable signal, about 0.1 mA. **The head's current doesn't pass through them, so they add no voltage drop or heat.**
 

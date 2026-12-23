@@ -1,6 +1,10 @@
 //! Rules of the shutdown latch chip (U36). No hardware access and no std, so tools/latch_model.rs and the chip's program use this same file.
 //! Integer milliseconds. The chip's program must not copy or change these rules.
 
+/// Is the battery part on the board? Not on the first one (coordinator, 2026-12-23, parts in battery_block.loon). A fixed value, no pin: "pack", "low pack" and "button" are then never true, whatever an input says.
+/// The old rules and tests stay for later: build with --cfg pack. Without a pack only service clears an over-voltage, a shorted Q1 or ten failed starts.
+pub const PACK: bool = cfg!(pack);
+
 pub const STEP: u32 = 50; // ms between calls of Chip::step
 pub const ABSENT: u32 = 1000; // a supply must be gone this long before its return counts
 /// 48 V away for less than this may be a loose contact, not a person: its return starts the head, but uses up one of the DIPS tries (audit). Longer, or the pack's button: a person.
@@ -78,7 +82,7 @@ impl Chip {
     pub fn stored_q1(&mut self, yes: bool) { self.q1 = yes }
     pub fn q1(&self) -> bool { self.q1 }
     /// Q1Probe says NoRail: VWIDE or V12 doesn't come. As after DIP_START, only sooner: with a pack 48 V is held off, without one the head is off and Starts counts it.
-    pub fn no_rail(&mut self, pack: bool) { let trial = self.trial(); if pack || trial { if !self.hold { self.by = Held::Rail } self.hold = true; self.keep |= self.came || trial } if !pack && !self.off { self.stop(Why::NoRail) } }
+    pub fn no_rail(&mut self, pack: bool) { let pack = PACK && pack; let trial = self.trial(); if pack || trial { if !self.hold { self.by = Held::Rail } self.hold = true; self.keep |= self.came || trial } if !pack && !self.off { self.stop(Why::NoRail) } }
 
     /// After each failed start and after `boot`, with pause_ms(Log::count). Only starts without a pack wait for it.
     pub fn pause(&mut self, ms: u32) { self.pause = ms }
@@ -124,6 +128,7 @@ impl Chip {
 
     /// Returns (RUN, REPORT). There is no input from the main computer that clears anything.
     pub fn step(&mut self, i: In) -> (bool, bool) {
+        let i = if PACK { i } else { In { pack: false, press: false, low: false, ..i } };
         let back48 = i.v48 && self.gone48 >= ABSENT; let long = i.v48 && self.gone48 >= LONG; let backp = i.pack && self.gonep >= ABSENT;
         let ret48 = i.v48 && self.gone48 > 0;
         self.gone48 = if i.v48 { 0 } else if i.low48 { self.gone48 } else { (self.gone48 + STEP).min(LONG) }; self.gonep = if i.pack { 0 } else { (self.gonep + STEP).min(ABSENT) };
@@ -199,7 +204,7 @@ impl Chip {
 /// While the charger may be on it holds VBAT up without a pack. Then "there" comes only from the pack's message: fresh, and its output on (audit, hart). `charger`: Charge::may_feed. `fresh`: Charge::output_on.
 pub const PACK_MV: u32 = 7_000;
 pub const PACK_GONE_MV: u32 = 6_000;
-pub fn pack_there(was: bool, mv: u32, charger: bool, fresh: bool) -> bool { (mv >= PACK_MV || (was && mv >= PACK_GONE_MV)) && (!charger || fresh) }
+pub fn pack_there(was: bool, mv: u32, charger: bool, fresh: bool) -> bool { PACK && (mv >= PACK_MV || (was && mv >= PACK_GONE_MV)) && (!charger || fresh) }
 
 /// The pack's button, by its message (agreed with hart and the audit on paper, 2026-12-22, hart's program doesn't exist yet). The pack also comes back by itself: after a restart by its watchdog, or woken by voltage. And a very low pack has no output to come back with.
 /// `n` goes up with every real press and is stored in the pack before its output comes on. `button`: this start came from it, 0 again after 60 s and after any other restart. `low`: too low for output.
@@ -293,7 +298,7 @@ pub fn has_voltage(sys_pu_mv: u32, vsys_mv: u32) -> bool { sys_pu_mv * 4 > vsys_
 /// Only with a pack: without one a missing neck supply would read as empty.
 /// Empty pack: VSYS_OR under 7.3 V, or the module's supply just gone with VSYS_OR under 10.7 V and no 48 V (U23 let go).
 /// The second case stops a weak pack after one try, and doesn't count as a hardware cut.
-pub fn is_low(vsys_mv: u32, v48: bool, pack: bool, just_lost: bool) -> bool { pack && !v48 && (vsys_mv < 7_300 || (just_lost && vsys_mv < 10_700)) }
+pub fn is_low(vsys_mv: u32, v48: bool, pack: bool, just_lost: bool) -> bool { PACK && pack && !v48 && (vsys_mv < 7_300 || (just_lost && vsys_mv < 10_700)) }
 
 /// Over-voltage: VSYS_OR over 14.0 V (nothing gets there in normal use: V12 12.3 V, pack 12.6 V). U32 may switch on and off meanwhile, so V12 can dip between readings.
 /// Called once per ms. Three readings within about 0.4 s count. One alone doesn't: hart's pack can overshoot for an instant when it is plugged in.
@@ -324,7 +329,7 @@ pub const Q15_TRIES: u8 = 3;
 pub const Q15_WAIT: u32 = 600; // ms. V12 falls from 12.3 V to 6 V in 0.19 s through R994 alone
 /// 48 V has to be tested in again: the head runs from its pack and Q44 has surely opened, or V12 is gone.
 /// `drop48`: lowest sample under STEADY_MV. U32 opens at 27.4 to 28.9 V, so a dip to 28 V can open Q44 too, and it closes by itself 29 ms later (audit).
-pub fn q15_need(pack: bool, drop48: bool, v12: bool) -> bool { pack && (!v12 || drop48) }
+pub fn q15_need(pack: bool, drop48: bool, v12: bool) -> bool { PACK && pack && (!v12 || drop48) }
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Live { Idle, Wait, Pulse, Rest, Good, Bad, Fed }
 pub struct Q15Live { pub at: Live, t: u32, n: u8, on: u32, dry: u32 }
@@ -485,6 +490,7 @@ impl Starts {
     pub fn new() -> Self { Starts { was: false, came: false, sure: false, steady: 0, after: None, gone: false, good: 0, need: false, open: false, stood: 0, loose: 0 } }
     /// Every STEP, after Chip::step. `run`: its RUN. `low48_mv`: lowest fast sample of 48 V in the step. `n`: Log::count.
     pub fn step(&mut self, run: bool, why: Why, i: &In, low48_mv: u32, v12_mv: u32, n: u8) -> Note {
+        let i = &In { pack: PACK && i.pack, ..*i };
         self.steady = if low48_mv >= STEADY_MV { (self.steady + STEP).min(CLEAN) } else { 0 };
         // Q44 is on for sure: 48 V was over V48_MV and hasn't been under STEADY_MV since. In between U32 may have switched off and not on again, that's no fault
         self.sure = low48_mv >= STEADY_MV && (self.sure || low48_mv >= V48_MV);
@@ -505,7 +511,7 @@ impl Starts {
     /// For Chip::pause after each note. A real fault can hide behind a bad contact (audit): those starts aren't counted, but from the fourth on they take the same growing pauses, about ten an hour.
     pub fn pause(&self, n: u8) -> u32 { pause_ms(n).max(pause_ms(self.loose.saturating_sub(3))) }
     /// Q44 may close: with a pack, once V12 has come in this run, or with the Try readable in flash.
-    pub fn may(&self, pack: bool, trying: bool) -> bool { pack || self.came || trying }
+    pub fn may(&self, pack: bool, trying: bool) -> bool { (PACK && pack) || self.came || trying }
 }
 
 /// The count's log in two flash sectors of its own. One 64 bit word per event, each word written once. Word 0 is the sector's number, written last after its erase: a power cut leaves either the old or the new sector valid.
@@ -572,7 +578,7 @@ impl Diode {
     /// Every STEP while the head runs, not during the start or trip test. Returns (warn, cut). A good step takes back what a bad one added, so a flicker can't hide it.
     pub fn step(&mut self, v12_mv: u32, pack_mv: u32, vsys_mv: u32) -> (bool, bool) {
         // 48 V carries the head: a full pack may stand 0.6 V higher behind a dead Q15 without carrying anything (audit)
-        let src = if v12_mv >= V12_MV { v12_mv } else { pack_mv };
+        let src = if v12_mv >= V12_MV { v12_mv } else if PACK { pack_mv } else { 0 };
         self.t = if src >= vsys_mv + DIODE_MV { (self.t + STEP).min(DIODE_CUT) } else { self.t.saturating_sub(STEP) };
         (self.t >= DIODE_WARN, self.t >= DIODE_CUT) }
 }
@@ -602,7 +608,7 @@ impl GoAhead { pub fn ms(&mut self, high: bool) -> bool {
     self.n >= GO_EDGES } }
 /// `on`: Start::On. `good`: the module has its supply. Then a pack has to carry it, and only the module knows if it can: `ok` is its go-ahead, see GoAhead.
 /// It gives it only with hart's bit 3 set, the coldest cell at 10 C or more and the lowest cell over "no new step". Goes false in the middle of a test: the test stops and the latch is released.
-pub fn trip_go(on: bool, v48: bool, good: bool, pack: bool, ok: bool) -> bool { on && v48 && (!good || (pack && ok)) }
+pub fn trip_go(on: bool, v48: bool, good: bool, pack: bool, ok: bool) -> bool { on && v48 && (!good || (PACK && pack && ok)) }
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct TripOut { pub push: bool, pub clear: bool }
 impl TripTest {
@@ -640,7 +646,7 @@ const KILL: Out = Out { hot1: true, hot2: true, ..OFF };
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Start { Pack, Quiet, NoWave, Probe, NoEn2, Hot1, Gap, Hot2, On, Fault }
 const SEQ: [(Start, u32, Out); 8] = [
-    (Start::Pack, 800, Out { hot2: true, ..OFF }),                // 48 V switch off, U15 off: Q15 and Q44, see above
+    (Start::Pack, 800, Out { hot2: PACK, ..OFF }),                // 48 V switch off. With a pack also U15 off: Q15 and Q44, see above. Without one this step tests nothing, V12 only empties
     (Start::Quiet, 500, OFF),                                    // both off, RUN_OK empties (needs 0.1 to 0.2 s)
     (Start::NoWave, 2, Out { en2: true, ..OFF }),                // Q40 or Q52 doesn't open
     (Start::Probe, 300, Out { wave: true, ..OFF }),              // RUN_OK fills, SW_HOLD still high. At its end Q1Probe runs, the step waits for it. Then Q44 closes

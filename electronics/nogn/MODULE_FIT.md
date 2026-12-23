@@ -49,7 +49,8 @@
 - **`D21`** is now a 5 V type, 9.5 V at most **[D]**.
 - **Dividers changed for 5 V:** `R3`, `R1021`, `R4` (`POWER_EN`), `R950`, `R954`, `R969`. `R962` is fitted, because kore leaves pin 233 open.
 - **The lock against wrong modules is gone** (`R1087`, `D60`, `R1083` to `R1085`, `Q70`, `D61`, `TX1`): no module can get more than 5 V now.
-- **Telling kore from an Orin:** proposed is 10 kΩ from pin 217 to ground on kore. Open means Orin NX, hard ground means a 5 V-only Jetson. Not agreed with kore, not read by the audit, not drawn. Until then this board can't tell them apart.
+- **Telling kore from an Orin:** 10 kΩ, 1 %, from pin 217 to ground on kore. Open means Orin NX, hard ground means a 5 V-only Jetson **[D, preliminary]**. Agreed with kore on 2026-12-23, only to recognise the module, never to choose a voltage. Not read by the audit, not drawn. Until then this board can't tell them apart.
+- **No kore gets 5 V from this board until kore has its own cut-off under 6.0 V (kore, 2026-12-23).** `U24` may open as late as 6.03 V, and a fault just under that lasts without a time limit. kore's converters stand 6.0 V at most, its input chip clamps at up to 6.12 V.
 
 **Before any order:**
 1. NVIDIA's real Orin NX sheet has to give 5 V. So far only the preliminary one does, 4.75 to 20 V.
@@ -58,7 +59,9 @@
 4. `POWER_EN` is 3.6 V **[C]** without the leakage of `D50`, a 4.7 V Zener with a soft knee. Its sheet has to say how much that takes off.
 5. The heartbeat program needs the new `HB_VMOD` level: 1.92 V at 5 V.
 
-**Signals: 222 of 260 pins still agree with kore's table,** which was made from an old version of this board (`74ce4c8`). kore isn't routed, so its side can still follow. The other 38:
+**kore follows this board (2026-12-23).** Its new pin table is `electronics/kore/v0/PINS_NOGN.md` (rose#274), compared with this netlist, with the audit. `R1184` and `R1185`, 1 kΩ, sit in pins 127 and 118, so a wrong program on a module can't fight this board.
+
+**What differed from kore's old table,** made from `74ce4c8`, before the battery part and the lock came out:
 
 | Pins | This board now | kore's table |
 |---|---|---|

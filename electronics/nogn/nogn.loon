@@ -52,10 +52,10 @@
     "140" "PCIE_TX1_N" "142" "PCIE_TX1_P" "148" "PCIE_TX2_N" "149" "PCIE_RX2_N" "150" "PCIE_TX2_P" "151" "PCIE_RX2_P"
     "154" "PCIE_TX3_N" "155" "PCIE_RX3_N" "156" "PCIE_TX3_P" "157" "PCIE_RX3_P" "160" "PCIE_CLK_N" "162" "PCIE_CLK_P"
     "179" "PCIE_WAKE" "180" "PCIE_CLKREQ" "181" "PCIE_RST" "143" "CAN_RX" "145" "CAN_TX" "87" "ESTOP_TOG" "205" "LATCH_TX" "203" "HB_COUNT_1V8" "233" "SHUTDOWN_REQ"
-    "218" "CAM_ON_1V8" "114" "CAM0_RUN_1V8" "120" "CAM1_RUN_1V8" "228" "CAM_TRIG_1V8" "127" "DOCK_OFF"
+    "218" "CAM_ON_1V8" "114" "CAM0_RUN_1V8" "120" "CAM1_RUN_1V8" "228" "CAM_TRIG_1V8" "127" "DOCK_OFF_M"
     "206" "FAN_PWM_1V8" "97" "TRIP_OK_1V8"
     "167" "PCIE1_RX_N" "169" "PCIE1_RX_P" "172" "PCIE1_TX_N" "174" "PCIE1_TX_P" "173" "PCIE1_CLK_N" "175" "PCIE1_CLK_P"
-    "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8" "118" "LIGHT_OK_N_1V8"]]
+    "182" "PCIE1_CLKREQ" "183" "PCIE1_RST" "235" "PMIC_BBAT" "124" "IMU_INT_1V8" "212" "ALS_INT_1V8" "216" "PRIV_LED_1V8" "118" "LIGHT_OK_M"]]
 [r "R1" "100k" "POWER_EN" "GND"]
 [part "J1" "Connector_Generic:Conn_01x02" "force recovery (short to enter)" "Connector_PinHeader_1.27mm:PinHeader_1x02_P1.27mm_Vertical"
   #["1" "FORCE_REC" "2" "GND"]]
@@ -131,6 +131,7 @@
 [part "Q801" "Transistor_FET:BSS138" "FDV301N 48 V missing" "Package_TO_SOT_SMD:SOT-23" #["1" "DOCK_PG_G" "2" "GND" "3" "DOCK_OFF"]]
 [part "R976" "Device:R" "100k" R0603 #["1" "DOCK_PGOOD" "2" "DOCK_PG_G"]]   ;; if U3 shorts, 48 V meets D65 through 100k: 0.5 mA, 27 mW. Q801's gate takes 8 V
 [part "D65" "Device:D_Zener" "BZT52C5V1" D123 #["1" "DOCK_PG_G" "2" "GND"]]   ;; leaks 2 uA at most at 2 V, 25 C: 0.3 V less at the gate. If it leaks more, the module reads "48 V missing"
+[r "R1184" "1k" "DOCK_OFF" "DOCK_OFF_M"]   ;; a module that drives this pin by mistake can't fight Q801 (kore, 2026-12-23). High 1.40 V at worst with 10 uA into the pin, the Orin needs 1.35 V [C]
 [r "R871" "22k" "+1V8" "DOCK_OFF"]   ;; not 100k: 10 uA of leakage in Q801 would read as "48 V good" (audit)
 [part "Q1" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V HS" SON8
   #["4" "WB_HO" "5" "VWIDE" "1" "WB_SW" "2" "WB_SW" "3" "WB_SW"]]
@@ -1085,6 +1086,7 @@
 [r "R820" "10k 1%" "PRIV_LED_1V8" "GND"]
 [r "R1139" "10k" "PRIV_K" "LIGHT_B"]
 [part "Q73" "Transistor_BJT:MMBTA42" "MMBTA42LT1G NPN, privacy light has current" "Package_TO_SOT_SMD:SOT-23" #["1" "LIGHT_B" "2" "GND" "3" "LIGHT_OK_N_1V8"]]
+[r "R1185" "1k" "LIGHT_OK_N_1V8" "LIGHT_OK_M"]   ;; same for the camera light
 [r "R1140" "47k" "+1V8" "LIGHT_OK_N_1V8"]
 ;; Both sensors answer at the same address, so U55 TCA9546A (SCPS148, address 0x70) connects one at a time. Cameras off resets it and cuts both off, so a camera that blocks the bus is freed that way.
 [part "U55" "nxhat:TCA9546A" "TCA9546APWR" "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
@@ -2112,6 +2114,8 @@
 [EcadPlace "R989" -118.00 -390.00 0.0]
 [EcadPlace "R990" -110.00 -390.00 0.0]
 [EcadPlace "R991" -102.00 -390.00 0.0]
+[EcadPlace "R1184" -160.00 -440.00 0.0]
+[EcadPlace "R1185" -170.00 -440.00 0.0]
 [EcadPlace "U5" -160.00 -410.00 0.0]
 [EcadPlace "L2" -170.00 -410.00 0.0]
 [EcadPlace "C30" -180.00 -410.00 0.0]
