@@ -1,10 +1,12 @@
-**2026-12-23: circuit for the first robot (90 x 75 mm). Reviewed by the coordinator. Not placed, not routed. DO NOT ORDER.**
+**2026-12-23: circuit for the first robot (90 x 75 mm). Reviewed by the coordinator. Placed, not routed. DO NOT ORDER.**
 - `nerv.loon` and `nerv.kicad_sch` are new. **`place/`, `fab/`, `renders/`, `SPEC.md`, `VALUES.md` and the text below still describe the old 85 x 56 board.**
 - Pack: 12 cells, own BMS, XT60. Charging goes straight to the pack, never through this board. Gone: Ethernet, neck and hart CAN, panel and HAT plugs, the INA228, port 5.
 - New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4`, clamps, port transistors made for inrush.
 - Fixed: `J1` polarity, CAN pins of `J11` to `J14`, `D1`'s clamp voltage, endless retry after a trip.
 - Simulations (ngspice) used approximate transistor and clamp models.
 - Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, `Fuse_Bel_0680L_2410` pads not yet compared by a second person.
+- Placement is in `nerv.loon` (277 parts, KiCad 10.0.9: no overlaps, nothing too close to the edge). Plugs: battery, brake resistor, converter and legs (`J11`, `J12`) at the bottom, arms (`J13`, `J14`), USB and `J4` at the top.
+- Found while placing: `Q8`'s footprint had its drain on ground, and the USB plug's shield wasn't connected. Both fixed, every pad now has a matching pin.
 
 **Known hidden fault, accepted for the first robot:** a dead brake comparator (`U22`) can't be seen at start. It shows at the first real braking: bus above 54.5 V and `BRK_D` doesn't move. Then the program stops the robot and refuses to arm again.
 
