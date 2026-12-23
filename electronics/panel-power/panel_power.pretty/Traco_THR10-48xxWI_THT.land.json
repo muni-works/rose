@@ -1,0 +1,10 @@
+{
+  "footprint_sha256": "0ece162e815f04e471e7be209e5704672141cf0a30d65a35017350141ef68a7c",
+  "part": "Traco THR 10-4811WI, standard version",
+  "drawing": "Traco THR 10WI datasheet, October 8, 2026, page 5, outline dimensions. Shown from below, turned over for the comparison. Hole 1.7 and pad 2.9 are our choice for the 1.0 +-0.05 pin with +-0.25 position",
+  "date": "2026-12-23",
+  "drawn_by": "kore worker (Claude agent)",
+  "checked_by": "audit (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": { "position": true, "size": true, "pin_numbers": true, "pin_1_mark": true }
+}
