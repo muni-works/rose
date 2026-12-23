@@ -92,10 +92,10 @@
  },
  "U11": {
   "value": "TPS48111LQDGXRQ1 (port)",
-  "ends": "P1_CSP (CS+), P1_SNN (CS-), P1_SRC (SRC), VBUS48 (VS) | P1_BST (BST), P1_DIODE (DIODE), P1_ENP (EN/UVLO), P1_FLT (FLT_I), P1_FLTT (FLT_T), P1_IMON (IMON), P1_INP (INP), P1_ISCP (ISCP), P1_IWRN (IWRN), P1_PD (PD), P1_PU (PU), P1_TMR (TMR)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Its logic pins (EN, INP, FLT, IMON) each go through their own 47k: at 93.6 V EN reaches 4.2 V at its 2.2k, PORT_FLT and IMONF stay at 3.9 V (D108-D110), INP pushes 1.9 mA into +3V3, far below its load. TMR, IWRN, DIODE and FLT_T end at local parts. The port may stay on; both latches still work and open the input breaker."
+  "ends": "P1_CSN (CS-), P1_CSP (CS+), P1_SRC (SRC), VBUS48 (VS) | P1_BST (BST), P1_DIODE (DIODE), P1_ENP (EN/UVLO), P1_FLT (FLT_I), P1_FLTT (FLT_T), P1_IMON (IMON), P1_INP (INP), P1_IPG (INP_G), P1_ISCP (ISCP), P1_IWRN (IWRN), P1_PD (PD), P1_PG (G), P1_PU (PU), P1_TMR (TMR)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: EN, INP, FLT, IMON go through their own 47k or 470k as before. INP and INP_G now end at the port's memory U11n instead of +3V3: 1.9 mA through 47k and 4.2 mA through 22k into its outputs, which pass it on to +3V3 while it has supply. U11n may die; it only drives this dead chip. G ends at Q11n, 1M. The port may stay on; both latches still open the input breaker."
  },
  "R301": {
   "value": "5.23k (RISCP, 44 A)",
@@ -112,11 +112,11 @@
   "why": "Shorted, the chip has no gate supply: port or breaker off. No logic on this net."
  },
  "Q11": {
-  "value": "PSMN5R5-100YSF 100V 5.6mR (FET A)",
+  "value": "PSMN2R3-100SSE 100V 2.3mR (FET A)",
   "ends": "P1_SH (D), P1_SRC (S) | P1_GB (G)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "Q21": {
   "value": "PSMN5R5-100YSF 100V 5.6mR (FET B)",
@@ -127,10 +127,10 @@
  },
  "U12": {
   "value": "TPS48111LQDGXRQ1 (port)",
-  "ends": "P2_CSP (CS+), P2_SNN (CS-), P2_SRC (SRC), VBUS48 (VS) | P2_BST (BST), P2_DIODE (DIODE), P2_ENP (EN/UVLO), P2_FLT (FLT_I), P2_FLTT (FLT_T), P2_IMON (IMON), P2_INP (INP), P2_ISCP (ISCP), P2_IWRN (IWRN), P2_PD (PD), P2_PU (PU), P2_TMR (TMR)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Its logic pins (EN, INP, FLT, IMON) each go through their own 47k: at 93.6 V EN reaches 4.2 V at its 2.2k, PORT_FLT and IMONF stay at 3.9 V (D108-D110), INP pushes 1.9 mA into +3V3, far below its load. TMR, IWRN, DIODE and FLT_T end at local parts. The port may stay on; both latches still work and open the input breaker."
+  "ends": "P2_CSN (CS-), P2_CSP (CS+), P2_SRC (SRC), VBUS48 (VS) | P2_BST (BST), P2_DIODE (DIODE), P2_ENP (EN/UVLO), P2_FLT (FLT_I), P2_FLTT (FLT_T), P2_IMON (IMON), P2_INP (INP), P2_IPG (INP_G), P2_ISCP (ISCP), P2_IWRN (IWRN), P2_PD (PD), P2_PG (G), P2_PU (PU), P2_TMR (TMR)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: EN, INP, FLT, IMON go through their own 47k or 470k as before. INP and INP_G now end at the port's memory U11n instead of +3V3: 1.9 mA through 47k and 4.2 mA through 22k into its outputs, which pass it on to +3V3 while it has supply. U11n may die; it only drives this dead chip. G ends at Q11n, 1M. The port may stay on; both latches still open the input breaker."
  },
  "R401": {
   "value": "5.23k (RISCP, 44 A)",
@@ -147,11 +147,11 @@
   "why": "Shorted, the chip has no gate supply: port or breaker off. No logic on this net."
  },
  "Q12": {
-  "value": "PSMN5R5-100YSF 100V 5.6mR (FET A)",
+  "value": "PSMN2R3-100SSE 100V 2.3mR (FET A)",
   "ends": "P2_SH (D), P2_SRC (S) | P2_GB (G)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "Q22": {
   "value": "PSMN5R5-100YSF 100V 5.6mR (FET B)",
@@ -162,10 +162,10 @@
  },
  "U13": {
   "value": "TPS48111LQDGXRQ1 (port)",
-  "ends": "P3_CSP (CS+), P3_SNN (CS-), P3_SRC (SRC), VBUS48 (VS) | P3_BST (BST), P3_DIODE (DIODE), P3_ENP (EN/UVLO), P3_FLT (FLT_I), P3_FLTT (FLT_T), P3_IMON (IMON), P3_INP (INP), P3_ISCP (ISCP), P3_IWRN (IWRN), P3_PD (PD), P3_PU (PU), P3_TMR (TMR)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Its logic pins (EN, INP, FLT, IMON) each go through their own 47k: at 93.6 V EN reaches 4.2 V at its 2.2k, PORT_FLT and IMONF stay at 3.9 V (D108-D110), INP pushes 1.9 mA into +3V3, far below its load. TMR, IWRN, DIODE and FLT_T end at local parts. The port may stay on; both latches still work and open the input breaker."
+  "ends": "P3_CSN (CS-), P3_CSP (CS+), P3_SRC (SRC), VBUS48 (VS) | P3_BST (BST), P3_DIODE (DIODE), P3_ENP (EN/UVLO), P3_FLT (FLT_I), P3_FLTT (FLT_T), P3_IMON (IMON), P3_INP (INP), P3_IPG (INP_G), P3_ISCP (ISCP), P3_IWRN (IWRN), P3_PD (PD), P3_PG (G), P3_PU (PU), P3_TMR (TMR)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: EN, INP, FLT, IMON go through their own 47k or 470k as before. INP and INP_G now end at the port's memory U11n instead of +3V3: 1.9 mA through 47k and 4.2 mA through 22k into its outputs, which pass it on to +3V3 while it has supply. U11n may die; it only drives this dead chip. G ends at Q11n, 1M. The port may stay on; both latches still open the input breaker."
  },
  "R501": {
   "value": "5.23k (RISCP, 44 A)",
@@ -182,11 +182,11 @@
   "why": "Shorted, the chip has no gate supply: port or breaker off. No logic on this net."
  },
  "Q13": {
-  "value": "PSMN5R5-100YSF 100V 5.6mR (FET A)",
+  "value": "PSMN2R3-100SSE 100V 2.3mR (FET A)",
   "ends": "P3_SH (D), P3_SRC (S) | P3_GB (G)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "Q23": {
   "value": "PSMN5R5-100YSF 100V 5.6mR (FET B)",
@@ -197,10 +197,10 @@
  },
  "U14": {
   "value": "TPS48111LQDGXRQ1 (port)",
-  "ends": "P4_CSP (CS+), P4_SNN (CS-), P4_SRC (SRC), VBUS48 (VS) | P4_BST (BST), P4_DIODE (DIODE), P4_ENP (EN/UVLO), P4_FLT (FLT_I), P4_FLTT (FLT_T), P4_IMON (IMON), P4_INP (INP), P4_ISCP (ISCP), P4_IWRN (IWRN), P4_PD (PD), P4_PU (PU), P4_TMR (TMR)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Its logic pins (EN, INP, FLT, IMON) each go through their own 47k: at 93.6 V EN reaches 4.2 V at its 2.2k, PORT_FLT and IMONF stay at 3.9 V (D108-D110), INP pushes 1.9 mA into +3V3, far below its load. TMR, IWRN, DIODE and FLT_T end at local parts. The port may stay on; both latches still work and open the input breaker."
+  "ends": "P4_CSN (CS-), P4_CSP (CS+), P4_SRC (SRC), VBUS48 (VS) | P4_BST (BST), P4_DIODE (DIODE), P4_ENP (EN/UVLO), P4_FLT (FLT_I), P4_FLTT (FLT_T), P4_IMON (IMON), P4_INP (INP), P4_IPG (INP_G), P4_ISCP (ISCP), P4_IWRN (IWRN), P4_PD (PD), P4_PG (G), P4_PU (PU), P4_TMR (TMR)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: EN, INP, FLT, IMON go through their own 47k or 470k as before. INP and INP_G now end at the port's memory U11n instead of +3V3: 1.9 mA through 47k and 4.2 mA through 22k into its outputs, which pass it on to +3V3 while it has supply. U11n may die; it only drives this dead chip. G ends at Q11n, 1M. The port may stay on; both latches still open the input breaker."
  },
  "R601": {
   "value": "5.23k (RISCP, 44 A)",
@@ -217,11 +217,11 @@
   "why": "Shorted, the chip has no gate supply: port or breaker off. No logic on this net."
  },
  "Q14": {
-  "value": "PSMN5R5-100YSF 100V 5.6mR (FET A)",
+  "value": "PSMN2R3-100SSE 100V 2.3mR (FET A)",
   "ends": "P4_SH (D), P4_SRC (S) | P4_GB (G)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "Q24": {
   "value": "PSMN5R5-100YSF 100V 5.6mR (FET B)",
@@ -231,32 +231,32 @@
   "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "R121": {
-  "value": "100k 0.1% (limb sense, top 1)",
-  "ends": "P1_OUT (1) | BRK_T1 (2)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "The second 100k is in series: the brake plug gets 8.5 V at 93.6 V instead of 4.5 V, through 100k. Reaches no logic on nerv."
+  "value": "100k 0.1% (charged?, top 1)",
+  "ends": "P1_OUT (1) | P1_CT (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: The second 100k is in series: the comparator's input gets 8.5 V at 93.6 V, at most 0.6 mA into its input diode. The port counts as charged from half its voltage. Found by comparing with U65 at every start."
  },
  "R122": {
-  "value": "100k 0.1% (limb sense, top 1)",
-  "ends": "P2_OUT (1) | BRK_T2 (2)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "The second 100k is in series: the brake plug gets 8.5 V at 93.6 V instead of 4.5 V, through 100k. Reaches no logic on nerv."
+  "value": "100k 0.1% (charged?, top 1)",
+  "ends": "P2_OUT (1) | P2_CT (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: The second 100k is in series: the comparator's input gets 8.5 V at 93.6 V, at most 0.6 mA into its input diode. The port counts as charged from half its voltage. Found by comparing with U65 at every start."
  },
  "R123": {
-  "value": "100k 0.1% (limb sense, top 1)",
-  "ends": "P3_OUT (1) | BRK_T3 (2)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "The second 100k is in series: the brake plug gets 8.5 V at 93.6 V instead of 4.5 V, through 100k. Reaches no logic on nerv."
+  "value": "100k 0.1% (charged?, top 1)",
+  "ends": "P3_OUT (1) | P3_CT (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: The second 100k is in series: the comparator's input gets 8.5 V at 93.6 V, at most 0.6 mA into its input diode. The port counts as charged from half its voltage. Found by comparing with U65 at every start."
  },
  "R124": {
-  "value": "100k 0.1% (limb sense, top 1)",
-  "ends": "P4_OUT (1) | BRK_T4 (2)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "The second 100k is in series: the brake plug gets 8.5 V at 93.6 V instead of 4.5 V, through 100k. Reaches no logic on nerv."
+  "value": "100k 0.1% (charged?, top 1)",
+  "ends": "P4_OUT (1) | P4_CT (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: The second 100k is in series: the comparator's input gets 8.5 V at 93.6 V, at most 0.6 mA into its input diode. The port counts as charged from half its voltage. Found by comparing with U65 at every start."
  },
  "Q38": {
   "value": "WSF45P10 100V 58mR P-FET (port 5 series switch; LCSC C148443)",
@@ -281,10 +281,10 @@
  },
  "U15": {
   "value": "TPS48111LQDGXRQ1 (port)",
-  "ends": "P5_CSP (CS+), P5_IN (VS), P5_SNN (CS-), P5_SRC (SRC) | P5_BST (BST), P5_DIODE (DIODE), P5_ENP (EN/UVLO), P5_FLT (FLT_I), P5_FLTT (FLT_T), P5_IMON (IMON), P5_INP (INP), P5_ISCP (ISCP), P5_IWRN (IWRN), P5_PD (PD), P5_PU (PU), P5_TMR (TMR)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Its logic pins (EN, INP, FLT, IMON) each go through their own 47k: at 93.6 V EN reaches 4.2 V at its 2.2k, PORT_FLT and IMONF stay at 3.9 V (D108-D110), INP pushes 1.9 mA into +3V3, far below its load. TMR, IWRN, DIODE and FLT_T end at local parts. The port may stay on; both latches still work and open the input breaker."
+  "ends": "P5_CSN (CS-), P5_CSP (CS+), P5_IN (VS), P5_SRC (SRC) | P5_BST (BST), P5_DIODE (DIODE), P5_ENP (EN/UVLO), P5_FLT (FLT_I), P5_FLTT (FLT_T), P5_IMON (IMON), P5_INP (INP), P5_ISCP (ISCP), P5_IWRN (IWRN), P5_PD (PD), P5_PG (G), P5_PU (PU), P5_TMR (TMR)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Its logic pins (EN, INP, FLT, IMON) each go through their own 47k: at 93.6 V EN reaches 4.2 V at its 2.2k, PORT_FLT and IMONF stay at 3.9 V (D108-D110), INP pushes 1.9 mA into +3V3, far below its load. TMR, IWRN, DIODE and FLT_T end at local parts. The port may stay on; both latches still work and open the input breaker. INP_G is grounded and G is open."
  },
  "R701": {
   "value": "12.4k (RISCP, 8 A)",
@@ -301,11 +301,11 @@
   "why": "Shorted, the chip has no gate supply: port or breaker off. No logic on this net."
  },
  "Q15": {
-  "value": "BSZ146N10LS5 100V 14.6mR (FET A)",
+  "value": "RS7P200BM 100V 4.0mR (FET A; land OPEN: not compared with ROHM's sheet)",
   "ends": "P5_SH (D), P5_SRC (S) | P5_GB (G)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "Q25": {
   "value": "BSZ146N10LS5 100V 14.6mR (FET B)",
@@ -316,10 +316,10 @@
  },
  "U49": {
   "value": "TPS48111LQDGXRQ1 (port)",
-  "ends": "P7_CSP (CS+), P7_SNN (CS-), P7_SRC (SRC), VBUS48 (VS) | P7_BST (BST), P7_DIODE (DIODE), P7_ENP (EN/UVLO), P7_FLT (FLT_I), P7_FLTT (FLT_T), P7_IMON (IMON), P7_INP (INP), P7_ISCP (ISCP), P7_IWRN (IWRN), P7_PD (PD), P7_PU (PU), P7_TMR (TMR)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Its logic pins (EN, INP, FLT, IMON) each go through their own 47k: at 93.6 V EN reaches 4.2 V at its 2.2k, PORT_FLT and IMONF stay at 3.9 V (D108-D110), INP pushes 1.9 mA into +3V3, far below its load. TMR, IWRN, DIODE and FLT_T end at local parts. The port may stay on; both latches still work and open the input breaker."
+  "ends": "P7_CSN (CS-), P7_CSP (CS+), P7_SRC (SRC), VBUS48 (VS) | P7_BST (BST), P7_DIODE (DIODE), P7_ENP (EN/UVLO), P7_FLT (FLT_I), P7_FLTT (FLT_T), P7_IMON (IMON), P7_INP (INP), P7_ISCP (ISCP), P7_IWRN (IWRN), P7_PD (PD), P7_PG (G), P7_PU (PU), P7_TMR (TMR)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Its logic pins (EN, INP, FLT, IMON) each go through their own 47k: at 93.6 V EN reaches 4.2 V at its 2.2k, PORT_FLT and IMONF stay at 3.9 V (D108-D110), INP pushes 1.9 mA into +3V3, far below its load. TMR, IWRN, DIODE and FLT_T end at local parts. The port may stay on; both latches still work and open the input breaker. INP_G is grounded and G is open."
  },
  "R901": {
   "value": "9.09k (RISCP, 15 A)",
@@ -336,11 +336,11 @@
   "why": "Shorted, the chip has no gate supply: port or breaker off. No logic on this net."
  },
  "Q17": {
-  "value": "BSZ146N10LS5 100V 14.6mR (FET A)",
+  "value": "PSMN2R3-100SSE 100V 2.3mR (FET A)",
   "ends": "P7_SH (D), P7_SRC (S) | P7_GB (G)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "Q27": {
   "value": "BSZ146N10LS5 100V 14.6mR (FET B)",
@@ -358,10 +358,10 @@
  },
  "U16": {
   "value": "TPS48111LQDGXRQ1 (port)",
-  "ends": "P6_CSP (CS+), P6_SNN (CS-), P6_SRC (SRC), VBUS48 (VS) | P6_BST (BST), P6_DIODE (DIODE), P6_ENP (EN/UVLO), P6_FLT (FLT_I), P6_FLTT (FLT_T), P6_IMON (IMON), P6_INP (INP), P6_ISCP (ISCP), P6_IWRN (IWRN), P6_PD (PD), P6_PU (PU), P6_TMR (TMR)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Its logic pins (EN, INP, FLT, IMON) each go through their own 47k: at 93.6 V EN reaches 4.2 V at its 2.2k, PORT_FLT and IMONF stay at 3.9 V (D108-D110), INP pushes 1.9 mA into +3V3, far below its load. TMR, IWRN, DIODE and FLT_T end at local parts. The port may stay on; both latches still work and open the input breaker."
+  "ends": "P6_CSN (CS-), P6_CSP (CS+), P6_SRC (SRC), VBUS48 (VS) | P6_BST (BST), P6_DIODE (DIODE), P6_ENP (EN/UVLO), P6_FLT (FLT_I), P6_FLTT (FLT_T), P6_IMON (IMON), P6_INP (INP), P6_ISCP (ISCP), P6_IWRN (IWRN), P6_PD (PD), P6_PG (G), P6_PU (PU), P6_TMR (TMR)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Its logic pins (EN, INP, FLT, IMON) each go through their own 47k: at 93.6 V EN reaches 4.2 V at its 2.2k, PORT_FLT and IMONF stay at 3.9 V (D108-D110), INP pushes 1.9 mA into +3V3, far below its load. TMR, IWRN, DIODE and FLT_T end at local parts. The port may stay on; both latches still work and open the input breaker. INP_G is grounded and G is open."
  },
  "R801": {
   "value": "10.7k (RISCP, 7 A)",
@@ -378,11 +378,11 @@
   "why": "Shorted, the chip has no gate supply: port or breaker off. No logic on this net."
  },
  "Q16": {
-  "value": "BSZ146N10LS5 100V 14.6mR (FET A)",
+  "value": "RS7P200BM 100V 4.0mR (FET A; land OPEN: not compared with ROHM's sheet)",
   "ends": "P6_SH (D), P6_SRC (S) | P6_GB (G)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
  },
  "Q26": {
   "value": "BSZ146N10LS5 100V 14.6mR (FET B)",
@@ -390,13 +390,6 @@
   "by": "loon-sot",
   "safe": true,
   "why": "Drain on gate puts pack voltage on the gate and into the chip that drives it; what comes out of that chip is covered in its own row. This one port can't switch off any more, so the input breaker has to: both latches still open it."
- },
- "R126": {
-  "value": "100k 0.1% (limb sense, top 1)",
-  "ends": "P6_OUT (1) | BRK_T6 (2)",
-  "by": "loon-sot",
-  "safe": true,
-  "why": "The second 100k is in series: the brake plug gets 8.5 V at 93.6 V instead of 4.5 V, through 100k. Reaches no logic on nerv."
  },
  "R140": {
   "value": "187k 0.1% 0805",
@@ -999,5 +992,82 @@
   "by": "audit (Claude Opus 5.6)",
   "safe": true,
   "why": "The second 22 pF is in series and takes the 107 V, so no DC reaches the logic. The edge at U96 doubles, 3 to 4 mA through 4.7k into its input diodes. Read against c8b4ec79."
+ },
+ "U101": {
+  "value": "LM5069MM-1/NOPB (charges the limb ports, latch-off)",
+  "ends": "PCH_S (SENSE), PC_BUS (OUT), VBUS48 (VIN) | PCH_G (GATE), PCH_PWR (PWR), PCH_TMR (TIMER), PCH_UV (UVLO)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: UVLO goes through 47k to U102: 2 mA into its output and +3V3. PWR and TIMER end at R1301 and C1302. GATE ends at Q100. Ports may get charging current without being asked, through Q11n only, and no more than the bus shorted."
+ },
+ "Q100": {
+  "value": "PSMN2R3-100SSE 100V 2.3mR (charging, constant power)",
+  "ends": "PCH_S (D), PC_BUS (S) | PCH_GQ (G)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Drain on gate puts the bus on U101's GATE. Charging can't be switched off here any more. Q11n still blocks every port. No logic. Start test: ports enabled without PCH_ON must stay at 0."
+ },
+ "R1310": {
+  "value": "100k 0.1% (bus for the comparators, top 1)",
+  "ends": "VBUS48 (1) | PC_REFT (2)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: The second 100k is in series: PC_REF gets 8.1 V at 93.6 V, at most 0.6 mA. The mark is then above the bus, no port comes on."
+ },
+ "Q111": {
+  "value": "CSD19537Q3 100V 14.5mR (charging, this port)",
+  "ends": "P1_PCD (D), P1_SRC (S) | P1_PG (G)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Drain on gate puts at most the charging bus on G of the port chip, see U1n. Charges this port whenever another one is charged. Start test: charging with no port enabled, all must stay at 0."
+ },
+ "R1321": {
+  "value": "1M (gate off without the chip)",
+  "ends": "P1_SRC (2) | P1_PG (1)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Q11n stays off: this port never gets charged and never comes on."
+ },
+ "Q112": {
+  "value": "CSD19537Q3 100V 14.5mR (charging, this port)",
+  "ends": "P2_PCD (D), P2_SRC (S) | P2_PG (G)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Drain on gate puts at most the charging bus on G of the port chip, see U1n. Charges this port whenever another one is charged. Start test: charging with no port enabled, all must stay at 0."
+ },
+ "R1322": {
+  "value": "1M (gate off without the chip)",
+  "ends": "P2_SRC (2) | P2_PG (1)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Q11n stays off: this port never gets charged and never comes on."
+ },
+ "Q113": {
+  "value": "CSD19537Q3 100V 14.5mR (charging, this port)",
+  "ends": "P3_PCD (D), P3_SRC (S) | P3_PG (G)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Drain on gate puts at most the charging bus on G of the port chip, see U1n. Charges this port whenever another one is charged. Start test: charging with no port enabled, all must stay at 0."
+ },
+ "R1323": {
+  "value": "1M (gate off without the chip)",
+  "ends": "P3_SRC (2) | P3_PG (1)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Q11n stays off: this port never gets charged and never comes on."
+ },
+ "Q114": {
+  "value": "CSD19537Q3 100V 14.5mR (charging, this port)",
+  "ends": "P4_PCD (D), P4_SRC (S) | P4_PG (G)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Drain on gate puts at most the charging bus on G of the port chip, see U1n. Charges this port whenever another one is charged. Start test: charging with no port enabled, all must stay at 0."
+ },
+ "R1324": {
+  "value": "1M (gate off without the chip)",
+  "ends": "P4_SRC (2) | P4_PG (1)",
+  "by": "",
+  "safe": false,
+  "why": "DRAFT by nerv, not signed: Q11n stays off: this port never gets charged and never comes on."
  }
 }

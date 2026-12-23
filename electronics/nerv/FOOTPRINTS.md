@@ -19,3 +19,7 @@ Only parts someone has compared who didn't draw them. Everything else is still o
   - a mark on the silkscreen for the side with the narrow legs (*not drawn yet*),
   - a look at all six after soldering, before the first power.
 - **Height: not in the sheet, 4 mm assumed** (audit, brake), to be measured on a real part.
+
+## Not compared with the maker's sheet yet (2026-12-23)
+- **`LFPAK88`** (`Q11`-`Q14`, `Q17`, `Q100`): KiCad 10's own land, Nexperia `PSMN2R3-100SSE`. Pins as drawn: 1 gate, 2 to 4 source, tab drain. Somebody other than nerv compares it.
+- **`TDSON-8-1` for ROHM `RS7P200BM`** (`Q15`, `Q16`): the same. ROHM's land may differ.

@@ -191,16 +191,6 @@
    "fault": 5.1,
    "why": "3.3 V logic; 5.1 V if U6 shorts"
   },
-  "BRK_AC": {
-   "high": 3.4,
-   "fault": 5.5,
-   "why": "behind R144"
-  },
-  "BRK_BAD": {
-   "high": 3.4,
-   "fault": 5.1,
-   "why": "3.3 V logic; 5.1 V if U6 shorts"
-  },
   "BRK_BUS": {
    "high": 53.2,
    "fault": 93.6,
@@ -211,21 +201,6 @@
    },
    "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
   },
-  "BRK_DC": {
-   "high": 3.4,
-   "fault": 5.5,
-   "why": "behind R144"
-  },
-  "BRK_OK": {
-   "high": 3.4,
-   "fault": 5.5,
-   "why": "signal of the brake board; its own supply is 5 V at most (fixed interface)"
-  },
-  "BRK_OKF": {
-   "high": 3.4,
-   "fault": 5.5,
-   "why": "behind R144"
-  },
   "BRK_PC": {
    "high": 53.2,
    "fault": 93.6,
@@ -235,66 +210,6 @@
     "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
    },
    "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
-  },
-  "BRK_S1": {
-   "high": 2.6,
-   "fault": 8.5,
-   "why": "port divided by 21: 2.53 V at 53.2 V, 4.5 V at 93.6 V, 8.5 V with one top resistor shorted"
-  },
-  "BRK_S2": {
-   "high": 2.6,
-   "fault": 8.5,
-   "why": "port divided by 21: 2.53 V at 53.2 V, 4.5 V at 93.6 V, 8.5 V with one top resistor shorted"
-  },
-  "BRK_S3": {
-   "high": 2.6,
-   "fault": 8.5,
-   "why": "port divided by 21: 2.53 V at 53.2 V, 4.5 V at 93.6 V, 8.5 V with one top resistor shorted"
-  },
-  "BRK_S4": {
-   "high": 2.6,
-   "fault": 8.5,
-   "why": "port divided by 21: 2.53 V at 53.2 V, 4.5 V at 93.6 V, 8.5 V with one top resistor shorted"
-  },
-  "BRK_S6": {
-   "high": 2.6,
-   "fault": 8.5,
-   "why": "port divided by 21: 2.53 V at 53.2 V, 4.5 V at 93.6 V, 8.5 V with one top resistor shorted"
-  },
-  "BRK_STAT": {
-   "high": 3.4,
-   "fault": 5.5,
-   "why": "signal of the brake board; its own supply is 5 V at most (fixed interface)"
-  },
-  "BRK_T1": {
-   "high": 53.2,
-   "fault": 93.6,
-   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
-  },
-  "BRK_T2": {
-   "high": 53.2,
-   "fault": 93.6,
-   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
-  },
-  "BRK_T3": {
-   "high": 53.2,
-   "fault": 93.6,
-   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
-  },
-  "BRK_T4": {
-   "high": 53.2,
-   "fault": 93.6,
-   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
-  },
-  "BRK_T6": {
-   "high": 53.2,
-   "fault": 93.6,
-   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
-  },
-  "BRK_TEST": {
-   "high": 3.4,
-   "fault": 5.5,
-   "why": "signal of the brake board; its own supply is 5 V at most (fixed interface)"
   },
   "BTN_F": {
    "high": 3.3,
@@ -4775,6 +4690,326 @@
     "worst": "multisim vin_f_peak_51fb01c0: four 5.0SMDJ54CA at top breakdown and 125 C, pack 54.8 V, 542 A at switch-off: 89.6 V, 93.1 V without Q3; rounded up to 95 V, above 80 V for 7.7 us, above 60 V for 18 us"
    },
    "why": "full 12S pack 50.4 V; behind Q1 or a small resistor from VIN, so the same spike as VIN_F"
+  },
+  "PCH_S": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "PC_BUS": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "PCH_G": {
+   "high": 66,
+   "fault": 93.6,
+   "why": "charges only with every motor off: pack 58.1 V plus 12.6 V is 70.7. Off, the gate sits at PC_BUS or below, so 93.6 V at most"
+  },
+  "PCH_GQ": {
+   "high": 66,
+   "fault": 93.6,
+   "why": "charges only with every motor off: pack 58.1 V plus 12.6 V is 70.7. Off, the gate sits at PC_BUS or below, so 93.6 V at most"
+  },
+  "PCH_UV": {
+   "high": 5,
+   "fault": 93.6,
+   "why": "any pin of a dead U101 can sit at its supply, as with the TPS4811",
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   }
+  },
+  "PCH_TMR": {
+   "high": 5,
+   "fault": 93.6,
+   "why": "any pin of a dead U101 can sit at its supply, as with the TPS4811",
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   }
+  },
+  "PCH_PWR": {
+   "high": 5,
+   "fault": 93.6,
+   "why": "any pin of a dead U101 can sit at its supply, as with the TPS4811",
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   }
+  },
+  "PC_REFT": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "middle of the bus divider; one shorted gives the bus"
+  },
+  "PC_REF": {
+   "high": 2.6,
+   "fault": 8.5,
+   "why": "bus divided by 22.2: 4.2 V at 93.6 V, 8.1 V with one top resistor shorted"
+  },
+  "PCH_TRG": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "PCH_CLR": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "PCH_Q": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "PCH_RC1": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "PCH_RDY": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "PCH_RC2": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "PCH_ON": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P1_IPG": {
+   "high": 5,
+   "fault": 93.6,
+   "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
+  },
+  "P1_PG": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P1_CT": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "P1_CS": {
+   "high": 2.6,
+   "fault": 8.5,
+   "why": "port divided by 21: 2.53 V at 53.2 V, 4.5 V at 93.6 V, 8.5 V with one top resistor shorted"
+  },
+  "P1_PCD": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "P1_CHOK": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P1_CCL": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P1_CQ": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P1_CQN": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P2_IPG": {
+   "high": 5,
+   "fault": 93.6,
+   "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
+  },
+  "P2_PG": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P2_CT": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "P2_CS": {
+   "high": 2.6,
+   "fault": 8.5,
+   "why": "port divided by 21: 2.53 V at 53.2 V, 4.5 V at 93.6 V, 8.5 V with one top resistor shorted"
+  },
+  "P2_PCD": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "P2_CHOK": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P2_CCL": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P2_CQ": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P2_CQN": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P3_IPG": {
+   "high": 5,
+   "fault": 93.6,
+   "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
+  },
+  "P3_PG": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P3_CT": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "P3_CS": {
+   "high": 2.6,
+   "fault": 8.5,
+   "why": "port divided by 21: 2.53 V at 53.2 V, 4.5 V at 93.6 V, 8.5 V with one top resistor shorted"
+  },
+  "P3_PCD": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "P3_CHOK": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P3_CCL": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P3_CQ": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P3_CQN": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P4_IPG": {
+   "high": 5,
+   "fault": 93.6,
+   "why": "any pin of a dead TPS4811 can sit at its supply (audit 2026-12-22). Everything on this net but the chip is a resistor, capacitor or transistor junction"
+  },
+  "P4_PG": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P4_CT": {
+   "high": 53.2,
+   "fault": 93.6,
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "P4_CS": {
+   "high": 2.6,
+   "fault": 8.5,
+   "why": "port divided by 21: 2.53 V at 53.2 V, 4.5 V at 93.6 V, 8.5 V with one top resistor shorted"
+  },
+  "P4_PCD": {
+   "high": 53.2,
+   "fault": 93.6,
+   "short": {
+    "seconds": 0.3,
+    "lasting": 78.2,
+    "worst": "SMBJ58A at top tolerance (71.2 V, 3.5 ohm) and 75 K hot (0.104 %/K, Vishay 88392): one clamp reaches 93.6 V at 4.4 A = 410 W. rose: up to 750 W and 170 J, 0.23 s, with the brake dead; that needs at least two of the seven clamps to share. More energy than about 1 J per clamp destroys them, usually as a short, so this only covers the voltage, not the missing brake"
+   },
+   "why": "brake switches on at 53.2 V; SMBJ58A lets 93.6 V through at its full rated pulse (Vishay 88392)"
+  },
+  "P4_CHOK": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P4_CCL": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P4_CQ": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P4_CQN": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; 5.1 V if U6 shorts"
+  },
+  "P5_PG": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P6_PG": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
+  },
+  "P7_PG": {
+   "high": 66,
+   "fault": 107,
+   "why": "gate supply, up to 13 V above the SRC net (between list)"
   }
  },
  "between": [
@@ -6198,6 +6433,62 @@
    "high": 13,
    "fault": 16,
    "why": "base resistors"
+  },
+  {
+   "a": "P1_PG",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P2_PG",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P3_PG",
+   "b": "P3_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P4_PG",
+   "b": "P4_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P5_PG",
+   "b": "P5_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P6_PG",
+   "b": "P6_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "P7_PG",
+   "b": "P7_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip takes 16 V"
+  },
+  {
+   "a": "PCH_GQ",
+   "b": "PC_BUS",
+   "high": 12.6,
+   "fault": 16.5,
+   "why": "LM5069 gate to OUT 12 V typical, 12.6 at most (SNVS452); clamp in the chip 16.5 V: number from the text, not measured"
   }
  ],
  "floats": {

@@ -731,7 +731,26 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
           - Pulse rating 1020 A for 10 us, 80 % is 816; expected peak about 215 A. Switching off about 0.1 us slower through the larger gate, by estimate about 10 A more. For multisim.
           - Room: land 9.2 x 9.4 mm. About 246 mm2 more in all by the courtyards, see `LAYOUT_NOTES.md`. KiCad 10 has `LFPAK88`, not compared with the sheet yet.
           - **Not for the input breaker:** every simulated case there rests on `IPT015N10N5`, which passes. No reason to change.
-        - **CHARGE FIRST, THEN SWITCH ON** (audit's second way, *a first look, not drawn, not agreed*; audit 2026-12-23: today's port test is the program's half of it, the missing half is hardware that keeps a port off when the test hasn't passed): a source lifts the ports **one at a time**, and a comparator per port lets the enable through only when the port is within about 2 V of the bus. In hardware, so a hung program can't skip it.
+        - **CHARGE FIRST, THEN SWITCH ON: drawn 2026-12-23, ports 1 to 4** (`U101`, `Q100`, `U102`, `U103`, per port `D140n`, `Q11n`, `U11n`). *By hand, not simulated, not signed. **Audit agreed to a constant 1 A; this is constant power, about 60 W, and needs audit's yes.***
+          - **Why not 1 A:** the chip that limits, times and latches in hardware (TI LM5069) always limits power too, that can't be switched off. Into a short at 48 V: 0.95 / 1.25 / 1.55 A, 3.1 A at most as the port rises. Weakest case at 8 V on the port and 58 V: 0.92 A, six motors need 0.65.
+          - **Heat in `Q100`:** at most 74 W for 46 ms, 3.4 J. At 58 V that's 1.3 A against about 5 A on the 100 ms line at 125 C (read by eye): **share about 0.25, mark 0.5.**
+          - **Three time limits:** program 50 ms, `U102` 30 to 46 ms per edge and about 1 s of rest, `U101` 31 to 82 ms. **STOP ends it in hardware** through `D1302` and through every port chip's EN.
+          - **Two switches in series from bus to port:** `Q100` and `Q11n`. One stuck is found by the start test (`FIRMWARE.md`).
+          - **Mark: 94.5 % of the bus,** 2.0 V below it at 36 V and 3.2 at 58. Diodes and `FET B` take 1.4 V at 0.2 A, 1.8 at 1 A. **So the port has to take under about 1 A at the mark, tight at 36 V.**
+          - **The memory needs an edge.** Comparator stuck high: no edge, the port stays off. A trip stays in the port chip until EN goes low.
+          - **Ports 5 to 7 don't have it:** they pass switching on into a short when empty, with their slower gates.
+
+          | One fault | What happens | Found |
+          |---|---|---|
+          | `Q100` shorted | once a port's EN is high its charging path has no limit, and it goes past the port's own shunt. Into a short only the breaker is left (125 to 169 A) | EN without `PCH_ON` |
+          | `Q11n` shorted | this port is charged along with the next one | charging without EN |
+          | `D140n` shorted | this port, when on, feeds `PC_BUS` and through it the next empty port past its shunt | next port's EN high, 60 ms before `PCH_ON`: it must still read 0 |
+          | Comparator or memory stuck at "charged" | port switches on while empty, transistor sees the full step | EN without `PCH_ON` |
+          | ... stuck at "not charged" | port stays off | at once |
+          | `U102` stuck on | `U101`'s own timer ends it | **not noticed** |
+          | `D1302` open | STOP still takes EN away, so `Q11n` opens | **not noticed** |
+
+          The first look, kept for its reasons (audit 2026-12-23: today's port test is the program's half of it, the missing half is hardware that keeps a port off when the test hasn't passed): a source lifts the ports **one at a time**, and a comparator per port lets the enable through only when the port is within about 2 V of the bus. In hardware, so a hung program can't skip it.
           - **A port that's shorted never comes up, so its transistor never switches on.** Left over: a short in the 0.1 to 0.2 ms of switching on. With 4.7k that also stays under 0.5.
           - **100 mA, nerv's first figure, is too little.** The manuals give up to 18 mA per motor at 48 V (EL05, RS00, RS02; RS06 a guess, nothing measured). If a motor takes constant power (coordinator's warning), that's 0.86 W each: six motors on a port need 0.65 A at 8 V. By hand, 156 uF per port, 36 to 58 V of pack:
 
@@ -779,7 +798,7 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
   - **Port 5 must not set the cell,** its three tries stay. Its fault line needs a diode away from the others.
   - **Open:** how to test the cell at every start. The program must refuse to arm with an enable left high. Not simulated, not drawn, audit hasn't read it.
 - **Measuring every port:** `U65` reads all seven on the next board. Boards up to now only read port 5.
-- **Emptying a port with 1 mF on it:** 47k beside 210k, 57.6 V to 5 V in about 95 s. Port 7 has only 47k: about 115 s.
+- **Emptying a port with 1 mF on it:** since 2026-12-23 22k beside 210k, 57.6 V to 5 V in about 49 s, below 10 V in about 35 s. Port 7 has only 22k: 54 and 39 s. The older times below and above count 47k.
 Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:** a 30 A trip doesn't protect the neck's contacts or 20 AWG wire. Same circuit and land pattern, different values.
 
 | Port | Continuous | Peak (blanked) | Hard trip | Inrush |

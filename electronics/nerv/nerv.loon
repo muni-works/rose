@@ -193,11 +193,11 @@
     [part [str "Q" [+ 50 k]] "Transistor_BJT:BCX53" "2SAR552P5 30V 3A PNP (empties this gate; hot leakage OPEN 4)" "Package_TO_SOT_SMD:SOT-89-3" #["1" pb "2" pc "3" pad]]
     [rhv [str "R" [+ 916 k]] "200 (PNP base, 1 of 2 in parallel)" ln pb]
     [rhv [str "R" [+ 917 k]] "200 (PNP base, 2 of 2 in parallel)" ln pb]
-    [part [str "R" [+ 918 k]] "Device:R" "10 0805 pulse-proof (PNP collector)" R0805 #["1" pc "2" "HS_SRC"]]
+    [part [str "R" [+ 918 k]] "Device:R" "20 0805 pulse-proof (PNP collector; 10 failed with one of Q2/Q3 missing, multisim 2026-12-23)" R0805 #["1" pc "2" "HS_SRC"]]
     [part [str "Q" [+ 88 n]] "Transistor_BJT:BCX53" "2SAR552P5 30V 3A PNP (second one, empties this gate; hot leakage OPEN 4)" "Package_TO_SOT_SMD:SOT-89-3" #["1" [str "Q" n "_PB2"] "2" [str "Q" n "_PC2"] "3" pad]]
     [rhv [str "R" [+ 1200 k]] "200 (second PNP base, 1 of 2 in parallel)" ln [str "Q" n "_PB2"]]
     [rhv [str "R" [+ 1201 k]] "200 (second PNP base, 2 of 2 in parallel)" ln [str "Q" n "_PB2"]]
-    [part [str "R" [+ 1202 k]] "Device:R" "10 0805 pulse-proof (second PNP collector)" R0805 #["1" [str "Q" n "_PC2"] "2" "HS_SRC"]]
+    [part [str "R" [+ 1202 k]] "Device:R" "20 0805 pulse-proof (second PNP collector)" R0805 #["1" [str "Q" n "_PC2"] "2" "HS_SRC"]]
     [r [str "R" [+ 912 k]] "1M (both traces broken = PNP on)" ln "HS_SRC"]
     [part [str "D" [+ 151 k]] "Device:D_Zener" "BZT52C15 15V (gate to source)" "Diode_SMD:D_SOD-123" #["1" pad "2" "HS_SRC"]]
     ;; pin 1 = cathode at ground
@@ -461,13 +461,21 @@
 ;;    A short right on the bus: about 60 V/us, so AT the limit, no margin. Port chips still count as damaged after one (audit).
 ;; CS- draws 160 to 200 uA, so 100 ohm look like 18.3 mV (16 to 20) of shunt voltage. All three set-points are corrected for it (SLUSEE5E eq. 28, 29, 31).
 ;; R?04 100k instead of 10k on the motor ports: 3.4 V/ms. With 10k the first port to come on fills the brake board's 1,880 uF at about 65 A and trips.
-[let port [fn [n p u k feed ctmr rsh rshfp riwrn riscp rimon rpu fetsym fet fetfp]
+;; FET A (takes the short): a type with a wide safe area. Nexperia PSMN2R3-100SSE at ports 1-4 and 7, pins 1 = G, 2-4 = S, tab 5 = D. ROHM RS7P200BM at ports 5 and 6, pins as before.
+;; Share of the maker's curve when a port is switched on into a short, mark 0.5: limbs 0.20-0.28 (multisim 2026-12-23), 0.43 with a flatter gain (by hand); port 7 0.41; port 6 0.26-0.35. CSD19532Q5B was 6.5 to 10 times over.
+[let feta_nx [fn [n p]
+  [part [str "Q" [+ 10 n]] "nerv:NMOS_LFPAK88" "PSMN2R3-100SSE 100V 2.3mR (FET A)" "Package_TO_SOT_SMD:LFPAK88"
+    #["1" [str p "_GB"] "2" [str p "_SRC"] "3" [str p "_SRC"] "4" [str p "_SRC"] "5" [str p "_SH"]]]]]
+[let feta_rm [fn [n p]
+  [part [str "Q" [+ 10 n]] "Transistor_FET:CSD19532Q5B" "RS7P200BM 100V 4.0mR (FET A; land OPEN: not compared with ROHM's sheet)" "Package_TO_SOT_SMD:TDSON-8-1"
+    #["4" [str p "_GB"] "1" [str p "_SRC"] "2" [str p "_SRC"] "3" [str p "_SRC"] "5" [str p "_SH"]]]]]
+[let port [fn [n p u k ipg feed ctmr rsh rshfp riwrn riscp rimon rpu fetsym fet fetfp]
   #[[part [str "RS" [+ 10 n]] "Device:R_Shunt" rsh rshfp
        #["1" feed "4" [str p "_SH"] "2" [str p "_SNP"] "3" [str p "_SNN"]]]
     [part u "nerv:TPS48111Q1" "TPS48111LQDGXRQ1 (port)" "nerv:TI_DGX0019A_VSSOP-19"
-       #["20" feed "18" [str p "_CSP"] "17" [str p "_CSN"] "19" [str p "_ISCP"] "1" [str p "_ENP"] "2" "GND"
+       #["20" feed "18" [str p "_CSP"] "17" [str p "_CSN"] "19" [str p "_ISCP"] "1" [str p "_ENP"] "2" ipg
          "3" [str p "_INP"] "4" [str p "_FLTT"] "5" [str p "_FLT"] "6" "GND" "7" [str p "_IMON"] "8" [str p "_IWRN"] "9" [str p "_TMR"]
-         "10" [str p "_DIODE"] "12" [str p "_BST"] "13" [str p "_SRC"] "14" [str p "_PD"] "15" [str p "_PU"]]]
+         "10" [str p "_DIODE"] "11" [str p "_PG"] "12" [str p "_BST"] "13" [str p "_SRC"] "14" [str p "_PD"] "15" [str p "_PU"]]]
     [r [str "R" [+ 100 k]] "100 0.1% (RSET, CS+ filter; never less, audit)" [str p "_SNP"] [str p "_CSP"]]
     [r [str "R" [+ 1130 n]] "100 0.1% (CS- filter)" [str p "_SNN"] [str p "_CSN"]]
     [r [str "R" [+ 1140 n]] "100 0.1% (ISCP filter)" [str p "_SNP"] [str p "_ISN"]]
@@ -496,7 +504,6 @@
     [cfp [str "C" [+ 100 k]] ctmr C0805 [str p "_TMR"] "GND"]
     ;; latch off after a trip instead of retrying (SLUSEE5E 8.3.3.2). 3.3 uA max x 100k = 0.33 V, under the 1.03 V a retry count needs.
     [r [str "R" [+ 109 k]] "100k (latch-off)" [str p "_TMR"] "GND"]
-    [rhv [str "R" [+ 220 n]] "47k (keeps a dead chip off +3V3)" "+3V3" [str p "_INP"]]
     [rhv [str "R" [+ 240 n]] "47k (keeps a dead chip off PORT_FLT; 72 mW at 60 V)" "PORT_FLT" [str p "_FLT"]]
     [r [str "R" [+ 103 k]] rimon [str p "_IMON"] "GND"]
     [rhv [str "R" [+ 230 n]] "47k (keeps a dead chip off the MCU)" [str p "_IMON"] [str p "_IMONF"]]
@@ -511,8 +518,6 @@
     [cfp [str "C" [+ 1100 n]] "2.2u 100V X7S (at the port's feed, 2 of 4)" C1210 feed "GND"]
     [cfp [str "C" [+ 1110 n]] "2.2u 100V X7S (at the port's feed, 3 of 4)" C1210 feed "GND"]
     [cfp [str "C" [+ 1120 n]] "2.2u 100V X7S (at the port's feed, 4 of 4)" C1210 feed "GND"]
-    [part [str "Q" [+ 10 n]] fetsym [str fet " (FET A)"] fetfp
-       #["4" [str p "_GB"] "1" [str p "_SRC"] "2" [str p "_SRC"] "3" [str p "_SRC"] "5" [str p "_SH"]]]
     [part [str "Q" [+ 20 n]] fetsym [str fet " (FET B)"] fetfp
        #["4" [str p "_GB"] "1" [str p "_SRC"] "2" [str p "_SRC"] "3" [str p "_SRC"] "5" [str p "_OUT"]]]
     ;; +3V3 at 58 V with the button pressed: 0.33 W in the 10k, for good (was 3.4 W in 1k), and EN stays under 0.4 V.
@@ -525,11 +530,83 @@
     [part [str "L" [+ 1100 n]] "Device:L" "at least 0.6u left at 200 A and hot (port coil, type OPEN)" "" #["1" [str p "_OUT"] "2" [str p "_PLG"]]]
     [part [str "Q" [+ 30 n]] "Transistor_BJT:MMBT3904" "MMBT3904 (FET temp)" "Package_TO_SOT_SMD:SOT-23"
        #["1" [str p "_DIODE"] "3" [str p "_DIODE"] "2" "GND"]]]]]
-[let LIMB #["2m 1% 4-term (BVR-I-R002-1.0)" "23.7k (RIWRN, 16 A)" "6.81k (RISCP, 48 A)" "3.92k (RIMON)" "100k (PU slew)" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V 4.9mR"]]
-[port 1 "P1" "U11" 200 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
-[port 2 "P2" "U12" 300 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
-[port 3 "P3" "U13" 400 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
-[port 4 "P4" "U14" 500 "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
+[let LIMB #["2m 1% 4-term (BVR-I-R002-1.0)" "23.7k (RIWRN, 16 A)" "6.81k (RISCP, 48 A)" "3.92k (RIMON)" "4.7k (PU; fast, because the port is charged first)" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V 4.9mR"]]
+[port 1 "P1" "U11" 200 "P1_IPG" "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
+[port 2 "P2" "U12" 300 "P2_IPG" "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
+[port 3 "P3" "U13" 400 "P3_IPG" "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
+[port 4 "P4" "U14" 500 "P4_IPG" "VBUS48" "100u 6.3V (CTMR, 1.6 s typ, 0.85 s low)" [nth LIMB 0] SHUNT_LOW [nth LIMB 1] [nth LIMB 2] [nth LIMB 3] [nth LIMB 4] [nth LIMB 5] [nth LIMB 6] "Package_TO_SOT_SMD:TDSON-8-1"]
+[feta_nx 1 "P1"]
+[feta_nx 2 "P2"]
+[feta_nx 3 "P3"]
+[feta_nx 4 "P4"]
+;; ==== charge first, then switch on: ports 1 to 4 (audit 2026-12-23). By hand, NOT SIMULATED, nothing measured. Only the limb ports need it: 5, 6 and 7 pass empty with their slower gates. ====
+;; VBUS48 - RS21 - Q100 (constant power, U101) - PC_BUS - D140n - Q11n - Pn_SRC - body diode of FET B - Pn_OUT. Two switches in series from the bus to every port.
+;; U101 LM5069-1: 1.25 A into a short at 48 V (0.95-1.55), more as the port rises, 3.1 A at most. That's 60 W in Q100 (46-74) whatever the voltage. Constant 1 A isn't possible with this chip: its power limit can't be switched off.
+;; Q100: 74 W for 46 ms at 58 V is 1.3 A, the 100 ms line at 125 C gives about 5 A (read by eye): share about 0.25, mark 0.5.
+;; Time, three limits: the processor, U102 (one pulse of 30 to 46 ms per edge of PCH_ON, then 1 s of rest), and U101's own timer (31 to 82 ms, C1302). U101's latch is cleared by the next pulse.
+;; STOP takes it away twice in hardware: D1302 ends U102's pulse, and every port chip loses its EN.
+;; Each port has a memory, U11n. It starts at 0 with EN low. Then the chip drives Q11n (INP_G) and keeps both big FETs off (INP). The port passing 94.5 % of the bus is an EDGE that sets it: INP on, INP_G off.
+;;   A comparator stuck high makes no edge, so the port never comes on. A shorted port never gets there.
+;;   A trip stays in the port chip: INP stays high until EN goes low. Then the memory is empty and the port has to be charged again. The comparator can't clear anything.
+;; D140n: without it, a port that's on would feed PC_BUS through Q11n's body diode, past its own shunt, into the next empty port.
+;; Threshold 94.5 %: 2.0 V below the bus at 36 V, 3.2 V at 58 V. D140n and FET B's body diode take about 1.4 V at 0.2 A, 1.8 at 1 A.
+;; The dividers were the brake board's (R121 to R284). They stay separate from U65's, so the program can compare both.
+[part "RS21" "Device:R" "20m 1% 1206 (charging current)" R1206 #["1" "VBUS48" "2" "PCH_S"]]
+[part "U101" "Power_Management:LM5069MM-1" "LM5069MM-1/NOPB (charges the limb ports, latch-off)" "Package_SO:VSSOP-10_3x3mm_P0.5mm"
+  #["1" "PCH_S" "2" "VBUS48" "3" "PCH_UV" "4" "GND" "5" "GND" "6" "PCH_TMR" "7" "PCH_PWR" "9" "PC_BUS" "10" "PCH_G"]]
+[cfp "C1301" "100n 100V (U101 VIN)" C0603 "VBUS48" "GND"]
+[cfp "C1302" "1u 100V X7R 10% (U101 timer)" C0805 "PCH_TMR" "GND"]
+[r "R1301" "150k 1% (power limit 60 W with 20m)" "PCH_PWR" "GND"]
+[r "R1302" "10 (gate)" "PCH_G" "PCH_GQ"]
+[part "Q100" "nerv:NMOS_LFPAK88" "PSMN2R3-100SSE 100V 2.3mR (charging, constant power)" "Package_TO_SOT_SMD:LFPAK88" #["1" "PCH_GQ" "2" "PC_BUS" "3" "PC_BUS" "4" "PC_BUS" "5" "PCH_S"]]
+[part "R1303" "Device:R" "47k 0805 (PC_BUS bleed)" R0805 #["1" "PC_BUS" "2" "GND"]]
+[part "U102" "74xx:74HC123" "74HC123PW,118 (one charging pulse, then rest)" "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
+  #["1" "GND" "2" "PCH_TRG" "3" "PCH_CLR" "13" "PCH_Q" "15" "PCH_RC1" "14" "GND"
+    "9" "PCH_Q" "10" "+3V3" "11" "+3V3" "12" "PCH_RDY" "7" "PCH_RC2" "6" "GND" "16" "+3V3" "8" "GND"]]
+[c "C1303" "100n 16V (U102)" "+3V3" "GND"]
+[r "R1304" "100k (off by default)" "PCH_ON" "GND"]
+[c "C1304" "10n 50V (edge only: PCH_ON stuck high gives one pulse)" "PCH_ON" "PCH_TRG"]
+[r "R1305" "100k" "PCH_TRG" "GND"]
+[r "R1306" "75k 1% (pulse 30 to 46 ms)" "+3V3" "PCH_RC1"]
+[cfp "C1305" "1u 16V X7R 10% (pulse)" C0603 "PCH_RC1" "GND"]
+[r "R1307" "1M (rest, about 1 s)" "+3V3" "PCH_RC2"]
+[cfp "C1306" "2.2u 16V X7R (rest)" C0805 "PCH_RC2" "GND"]
+[part "D1301" "Device:D" "BAV21WS (empties C1306 at power-off)" SOD323 #["1" "+3V3" "2" "PCH_RC2"]]
+[r "R1308" "10k (STOP wins)" "PCH_RDY" "PCH_CLR"]
+[part "D1302" "Device:D_Schottky" "BAT54WS (STOP ends the pulse)" SOD323 #["1" "STOP_KILL" "2" "PCH_CLR"]]
+[rhv "R1309" "47k (keeps a dead U101 off U102)" "PCH_Q" "PCH_UV"]
+[rhv "R1310" "100k 0.1% (bus for the comparators, top 1)" "VBUS48" "PC_REFT"]
+[rhv "R1311" "100k 0.1% (bus for the comparators, top 2)" "PC_REFT" "PC_REF"]
+[r "R1312" "9.42k 0.1% (94.5 % of the bus)" "PC_REF" "GND"]
+[c "C1307" "10n 50V X7R (a dip of the bus isn't a charged port)" "PC_REF" "GND"]
+[part "U103" "nerv:TLV1704PW" "TLV1704AIPWR (is the port charged?)" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
+  #["3" "+3V3" "12" "GND" "5" "P1_CS" "4" "PC_REF" "2" "P1_CHOK" "7" "P2_CS" "6" "PC_REF" "1" "P2_CHOK"
+    "9" "P3_CS" "8" "PC_REF" "14" "P3_CHOK" "11" "P4_CS" "10" "PC_REF" "13" "P4_CHOK"]]
+[c "C1308" "100n 16V (U103)" "+3V3" "GND"]
+[let chg [fn [n p]
+  #[[part [str "D" [+ 1400 n]] "Device:D" "ES2D 200V 2A (PC_BUS to this port only; type OPEN)" "Diode_SMD:D_SMB" #["1" [str p "_PCD"] "2" "PC_BUS"]]
+    [part [str "Q" [+ 110 n]] "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR (charging, this port)" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"
+      #["4" [str p "_PG"] "1" [str p "_SRC"] "2" [str p "_SRC"] "3" [str p "_SRC"] "5" [str p "_PCD"]]]
+    [rhv [str "R" [+ 1320 n]] "1M (gate off without the chip)" [str p "_PG"] [str p "_SRC"]]
+    [part [str "U" [+ 110 n]] "74xGxx:74AUP1G74" "SN74LVC1G74DCUR (this port has been charged)" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
+      #["1" [str p "_CHOK"] "2" "+3V3" "6" [str p "_CCL"] "7" "+3V3" "5" [str p "_CQ"] "3" [str p "_CQN"] "8" "+3V3" "4" "GND"]]
+    [c [str "C" [+ 1310 n]] "100n 16V (charge memory)" "+3V3" "GND"]
+    [r [str "R" [+ 1330 n]] "10k" "+3V3" [str p "_CHOK"]]
+    [r [str "R" [+ 1340 n]] "10k (memory empty while the port is off)" [str p "_ENM"] [str p "_CCL"]]
+    [rhv [str "R" [+ 220 n]] "47k (keeps a dead chip off the memory)" [str p "_CQ"] [str p "_INP"]]
+    [rhv [str "R" [+ 1350 n]] "22k (keeps a dead chip off the memory; INP_G's own pull-down isn't in TI's sheet, OPEN)" [str p "_CQN"] [str p "_IPG"]]
+    [rhv [str "R" [+ 120 n]] "100k 0.1% (charged?, top 1)" [str p "_OUT"] [str p "_CT"]]
+    [rhv [str "R" [+ 270 n]] "100k 0.1% (charged?, top 2)" [str p "_CT"] [str p "_CS"]]
+    [r [str "R" [+ 280 n]] "10k 0.1% (charged?, bottom)" [str p "_CS"] "GND"]]]]
+[chg 1 "P1"]
+[chg 2 "P2"]
+[chg 3 "P3"]
+[chg 4 "P4"]
+[part "D1303" "Diode:BAT54C" "BAT54CW (STOP empties the charge memory, ports 1 and 2)" "Package_TO_SOT_SMD:SOT-323_SC-70" #["1" "P1_CCL" "2" "P2_CCL" "3" "STOP_KILL"]]
+[part "D1304" "Diode:BAT54C" "BAT54CW (STOP empties the charge memory, ports 3 and 4)" "Package_TO_SOT_SMD:SOT-323_SC-70" #["1" "P3_CCL" "2" "P4_CCL" "3" "STOP_KILL"]]
+;; Ports 5, 6 and 7 switch on as before: INP high all the time, INP_G grounded, G open.
+[let nochg [fn [n p]
+  #[[rhv [str "R" [+ 220 n]] "47k (keeps a dead chip off +3V3)" "+3V3" [str p "_INP"]]]]]
 ;; port 5 = neck, and only port 5 (Cam/coordinator 2026-12-22: 3 A, rose#70 option B). 48 V is on J15 only while the head is
 ;; seated: see the seat check below. 25 mR shunt (0.23 W at 3 A).
 ;; IOC 3.7 A typ, above nogn's 3.28 A: RIWRN = 11.9 x 100 / (0.025 x 3.7 + 18.3 mV) = 10.7k. The CS- resistor adds about +-0.1 A of spread.
@@ -542,11 +619,7 @@
       #["1" [str p "_OUT"] "2" [str p "_OUT"] "3" "BRK_BUS"]]
     [part [str "D" [+ 60 n]] "Device:D_Zener" "SMBJ58A (one-way: positive spikes, and the negative swing when a port opens into a short)" "Diode_SMD:D_SMB"
       #["1" [str p "_OUT"] "2" "GND"]]
-    [part [str "R" [+ 110 n]] "Device:R" "47k 0805 (limb bleed: lets the brake board see a shorted diode)" R0805 #["1" [str p "_OUT"] "2" "GND"]]
-    ;; J18's contacts are rated 50 V: divide by 21 before the plug. 53.2 V -> 2.53 V, 93.6 V (bus clamp) -> 4.5 V. One top resistor shorted: 8.5 V.
-    [rhv [str "R" [+ 120 n]] "100k 0.1% (limb sense, top 1)" [str p "_OUT"] [str "BRK_T" n]]
-    [rhv [str "R" [+ 270 n]] "100k 0.1% (limb sense, top 2)" [str "BRK_T" n] [str "BRK_S" n]]
-    [r [str "R" [+ 280 n]] "10k 0.1% (limb sense, bottom)" [str "BRK_S" n] "GND"]]]]
+    [part [str "R" [+ 110 n]] "Device:R" "22k 1206 200V 0.25W (limb bleed: 0.15 W at 57 V; about 4 s per 100 uF, audit 2026-12-23)" R1206 #["1" [str p "_OUT"] "2" "GND"]]]]]
 [limb 1 "P1"]
 [limb 2 "P2"]
 [limb 3 "P3"]
@@ -601,8 +674,8 @@
 [part "D145" "Device:D" "BAV21WS (test current, port 7, port side)" SOD323 #["1" "P7_OUT" "2" "PT_M7"]]
 [part "D146" "Device:D" "BAV21WS (test current, port 5, bus side)" SOD323 #["1" "PT_M5" "2" "PT_BUS5"]]
 [part "D147" "Device:D" "BAV21WS (test current, port 5, port side)" SOD323 #["1" "P5_OUT" "2" "PT_M5"]]
-;; U65 measures ports 1-4, 6 and 7 itself and drives the test. Each port has its OWN divider, 100k + 100k over 10k. Nothing of nerv's logic may touch BRK_S1 to BRK_S6 (audit 2026-12-22):
-;; a dead U65 on those lines would have started the brake too late or kept it on. Ratio 1:21, 93.6 V gives 4.5 V: at most 0.5 mA into U65's own input diodes, 0.9 mA with one 100k shorted.
+;; U65 measures ports 1-4, 6 and 7 itself and drives the test. Each port has its OWN divider, 100k + 100k over 10k. The charge-first comparators (U103) have dividers of their own.
+;; Ratio 1:21, 93.6 V gives 4.5 V: at most 0.5 mA into U65's own input diodes, 0.9 mA with one 100k shorted.
 ;; U65's address is 0x10 with ADDR open. It takes no part in the stop chain.
 [part "U65" "nerv:ADS7128RTE" "ADS7128IRTER (port voltages, Q1 temperature, port test)" "Package_DFN_QFN:WQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm"
   #["15" "P1_VS" "16" "P2_VS" "1" "P3_VS" "2" "P4_VS" "3" "P6_VS" "4" "P7_VS" "5" "Q1_NTC" "6" "PT_ON" "7" "+3V3" "10" "+3V3" "8" "U65_CAP" "13" "I2C_SCL" "14" "I2C_SDA" "9" "GND" "17" "GND"]]
@@ -624,7 +697,7 @@
 [rhv "R399" "100k 0.1% (port 6 sense, top 2)" "P6_T" "P6_VS"]
 [r "R376" "10k 0.1% (port 6 sense, bottom)" "P6_VS" "GND"]
 ;; With the head off only this empties C703: under 10 V in about 0.15 s (audit: 1 s at most). The port reaches 107 V in a fault, so the type needs 150 V or more by its sheet.
-[part "R716" "Device:R" "47k 0805 150V or more (port 6 bleed; type OPEN)" R0805 #["1" "P6_OUT" "2" "GND"]]
+[part "R716" "Device:R" "22k 1206 200V 0.25W (port 6 bleed; type OPEN)" R1206 #["1" "P6_OUT" "2" "GND"]]
 [rhv "R377" "100k 0.1% (port 7 sense, top 1)" "P7_OUT" "P7_T"]
 [rhv "R378" "100k 0.1% (port 7 sense, top 2)" "P7_T" "P7_VS"]
 [r "R379" "10k 0.1% (port 7 sense, bottom)" "P7_VS" "GND"]
@@ -632,20 +705,12 @@
 [part "TH1" "Device:Thermistor_NTC" "100k 1% B4250 0603 NCP18WF104F03RC (beside Q1)" R0603 #["1" "Q1_NTC" "2" "GND"]]
 [r "R381" "100k 1% (Q1 temperature)" "+3V3" "Q1_NTC"]
 
-;; ==== brake: a separate board next to the resistors (coordinator 2026-12-22). nerv has the diodes, precharge and plugs ====
-;; The board makes its own decision from BRK_S1-4, so nerv logic can be dead. J17 is the only supply of that board: an open
-;; power contact means no BRK_OK. BRK_OK is a square wave, not a level. Female, so a limb cable cannot mate. Pads: 1 = -, 2 = + (KiCad silk).
-[part "J17" "Connector_Generic:Conn_01x02" "XT30PW-F brake bus (mini: 14 A peak)" "Connector_AMASS:AMASS_XT30PW-F_1x02_P2.50mm_Horizontal" #["1" "GND" "2" "BRK_BUS"]]
-;; Second brake plug (coordinator 2026-12-22: no single contact may end all braking). Same pins as J17. Four wires of the same length and size, at most 10 % apart (brake). NO PLACE YET, waits for the chest.
-[part "J21" "Connector_Generic:Conn_01x02" "XT30PW-F brake bus, second plug (mini: 14 A peak)" "Connector_AMASS:AMASS_XT30PW-F_1x02_P2.50mm_Horizontal" #["1" "GND" "2" "BRK_BUS"]]
+;; ==== brake bus: diodes and precharge. The brake board is retired (Cam 2026-12-23); brake's small channel gets drawn here next (electronics/brake/CHANNEL.md, rose#275). Until then this board has NO brake. ====
 ;; Brake bus voltage into U94, 1:32.5. It stands about 6 V below the pack (brake's 2.7 mA through 2.35k), about 14 V if brake's Q3 sticks on. Limit in FIRMWARE.md.
 [rhv "R1171" "100k 0.1% (brake bus sense, top 1)" "BRK_BUS" "BRKV_T"]
 [rhv "R1172" "100k 0.1% (brake bus sense, top 2)" "BRKV_T" "BRKV_S"]
 [r "R1173" "6.34k 0.1% (brake bus sense, bottom; 93.6 V gives 2.9 V)" "BRKV_S" "GND"]
 ;; 11 pins on purpose: the panel plug J5 is a GH-8, the stop plug a GH-4, so neither cable fits the other socket.
-[part "J18" "Connector_Generic_MountingPin:Conn_01x11_MountingPin" "SM11B-GHS-TB brake signals" "Connector_JST:JST_GH_SM11B-GHS-TB_1x11-1MP_P1.25mm_Horizontal"
-  #["1" "BRK_S1" "2" "BRK_S2" "3" "BRK_S3" "4" "BRK_S4" "5" "BRK_S6" "6" "GND" "7" "BRK_OK" "8" "BRK_STAT" "9" "BRK_TEST" "10" "GND" "11" "GND" "MP" "GND"]]
-;; Precharge from the pack side, always on: 2 x 4.7k = 2.35k. A shorted brake bus takes 0.54 W per resistor at 50.4 V (2 W parts), forever.
 [part "D50" "Diode:SS110" "SS110 100V 1A (brake precharge)" "Diode_SMD:D_SMA" #["2" "VIN_F" "1" "BRK_PC"]]
 [part "R110" "Device:R" "4.7k 2512 2W (brake precharge; TE 35214K7FT C2075739)" R2512 #["1" "BRK_PC" "2" "BRK_BUS"]]
 [part "R115" "Device:R" "4.7k 2512 2W (brake precharge; TE 35214K7FT C2075739)" R2512 #["1" "BRK_PC" "2" "BRK_BUS"]]
@@ -665,7 +730,9 @@
 [part "Q39" "Transistor_BJT:MMBT5551L" "MMBT5551 160V (series switch drive)" "Package_TO_SOT_SMD:SOT-23" #["1" "P5_SB" "2" "GND" "3" "P5_SD"]]
 [r "R132" "22k" "P5_EN" "P5_SB"]
 [r "R133" "47k" "P5_SB" "GND"]
-[port 5 "P5" "U15" 600 "P5_IN" "15u 10V (CTMR, 0.22 s)" "25m 4-term (WSK2512R0250FEA)" SHUNT "10.7k (RIWRN, 3.7 A)" "14.7k (RISCP, 9 A)" "2.0k (RIMON)" "10k (PU slew)" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
+[port 5 "P5" "U15" 600 "GND" "P5_IN" "15u 10V (CTMR, 0.22 s)" "25m 4-term (WSK2512R0250FEA)" SHUNT "10.7k (RIWRN, 3.7 A)" "14.7k (RISCP, 9 A)" "2.0k (RIMON)" "10k (PU slew)" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
+[feta_rm 5 "P5"]
+[nochg 5 "P5"]
 [cfp "C705" "2.2u 100V X7S (port 5 local, at RS15)" C1210 "P5_IN" "GND"]
 ;; Pack voltage on a port's CAN line (coordinator and audit 2026-12-22): the chips take 70 V per line and between them, nothing here conducts to ground below that, and a fuse
 ;; per line opens when a chip has died. Littelfuse 466: 125 V DC, breaks 50 A at 125 V DC, 3.9 ohm, opens within 5 s at 250 mA. P?_CANH/L = our side, P?_CXH/L = plug side.
@@ -682,18 +749,22 @@
 ;; ==== port 7: waist motor, own breaker, bus from port 1's CAN (coordinator 2026-12-22; PROVISIONAL until it fits) ====
 ;; 5 A average. IOC 7.5 A: 1190 / (0.010 x 7.5 + 18.3 mV) = 12.7k. ISC 15 A (12.8-17.3): (150 + 18.3 mV) / 15.6 uA - 464 - 100 = 10.2k. CTMR 33u as the limbs.
 ;; Separate from the arm in both directions: either port can trip and the other keeps power. No ADC pin and no brake-board sense line left.
-[port 7 "P7" "U49" 800 "VBUS48" "33u 10V (CTMR, 0.48 s)" "10m 4-term (WSK2512R0100FEA)" SHUNT "12.7k (RIWRN, 7.5 A)" "10.2k (RISCP, 15 A)" "2.0k (RIMON)" "100k (PU slew)" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
+[port 7 "P7" "U49" 800 "GND" "VBUS48" "33u 10V (CTMR, 0.48 s)" "10m 4-term (WSK2512R0100FEA)" SHUNT "12.7k (RIWRN, 7.5 A)" "10.2k (RISCP, 15 A)" "2.0k (RIMON)" "100k (PU slew)" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
+[feta_nx 7 "P7"]
+[nochg 7 "P7"]
 [part "D17" "Device:D_Schottky" "BAT54WS (STOP pulls EN)" SOD323 #["1" "STOP_KILL" "2" "P7_EN"]]
 [part "D57" "Device:D_Schottky_AAK" "FSV20100V 100V 20A (waist to brake bus; LCSC C895438)" "Package_TO_SOT_SMD:TO-277A" #["1" "P7_OUT" "2" "P7_OUT" "3" "BRK_BUS"]]
 [part "D87" "Device:D_Zener" "SMBJ58A (one-way: positive spikes, and the negative swing when the port opens into a short)" "Diode_SMD:D_SMB" #["1" "P7_OUT" "2" "GND"]]
-[part "R117" "Device:R" "47k 0805 (waist bleed)" R0805 #["1" "P7_OUT" "2" "GND"]]
+[part "R117" "Device:R" "22k 1206 200V 0.25W (waist bleed)" R1206 #["1" "P7_OUT" "2" "GND"]]
 [cfp "C193" "100n 100V (U49 VS)" C0603 "VBUS48" "GND"]
 [part "J20" "Connector_Generic:Conn_01x04" "waist: 1 48V, 2 GND, 3 CANH, 4 CANL (Micro-Fit 3.0 43650-0410 SMT)" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0410_1x04-1MP_P3.00mm_Horizontal" #["1" "P7_PLG" "2" "GND" "3" "P1_CXH" "4" "P1_CXL"]]
 
 ;; ==== port 6: neck motors (gryp 2026-12-22, PROVISIONAL: Cam hasn't picked the neck layout). Off the motor bus, so STOP cuts it ====
 ;; 3.8 A both motors peaking at 36 V. IOC 4.8 A: 1190 / (0.025 x 4.8 + 18.3 mV) = 8.66k. ISC 7 A (6.0-8.1 A), low to spare a worn chuk pin (gryp): (175 + 18.3 mV) / 15.6 uA - 464 - 100 = 11.8k.
 ;; Seat gated like port 5. No CAN here: the motors share port 5's bus. The MCU has no ADC pin left for P6_IMON.
-[port 6 "P6" "U16" 700 "VBUS48" "15u 10V (CTMR, 0.22 s)" "25m 4-term (WSK2512R0250FEA)" SHUNT "8.66k (RIWRN, 4.8 A)" "11.8k (RISCP, 7 A)" "2.0k (RIMON)" "100k (PU slew)" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
+[port 6 "P6" "U16" 700 "GND" "VBUS48" "15u 10V (CTMR, 0.22 s)" "25m 4-term (WSK2512R0250FEA)" SHUNT "8.66k (RIWRN, 4.8 A)" "11.8k (RISCP, 7 A)" "2.0k (RIMON)" "100k (PU slew)" "Transistor_FET:CSD19537Q3" "CSD19537Q3 100V 14.5mR" "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET"]
+[feta_rm 6 "P6"]
+[nochg 6 "P6"]
 [limb 6 "P6"]
 ;; SEAT open = port 6 off in hardware through D49, within about 5 ms, and it needs a fresh enable. A torn neck strip cuts both 48 V feeds (gryp 2026-12-22).
 ;; The neck motors then go limp; the friction ring holds the nod. J19 feeds nothing else.
@@ -744,20 +815,11 @@
 [c "C143" "100n 16V" "+5V" "GND"]
 [part "D47" "Device:D_Schottky" "BAT54WS (overvoltage clears SEAT_OK, so ports 5 and 6)" SOD323 #["1" "P5_OVN" "2" "SEAT_OK"]]
 
-;; ==== arming gate: U4 only arms if the pack voltage is right and the brake board is answering and the MCU allows it (ARM_BLOCK low) ====
-;; BRK_OK must be a square wave of 5 kHz or more: it is AC-coupled and rectified, so any steady level or an open wire reads as bad.
+;; ==== arming gate: U4 only arms if the pack voltage is right and the MCU allows it (ARM_BLOCK low) ====
 ;; Only arming is gated. A fault while moving doesn't cut the limbs, because moving motors still return energy.
-[r "R144" "1k" "BRK_OK" "BRK_OKF"]
-[r "R145" "100k" "BRK_OKF" "GND"]
-[c "C144" "10n 50V" "BRK_OKF" "BRK_AC"]
-[part "D48" "Diode:BAT54S" "BAT54SW (BRK_OK pump)" "Package_TO_SOT_SMD:SOT-323_SC-70" #["1" "GND" "2" "BRK_DC" "3" "BRK_AC"]]
-[c "C145" "100n 16V" "BRK_DC" "GND"]
-[r "R146" "100k" "BRK_DC" "GND"]
-[part "U39" "74xGxx:74LVC1G14" "SN74LVC1G14DBVR (LCSC C7835)" "Package_TO_SOT_SMD:SOT-23-5" #["2" "BRK_DC" "4" "BRK_BAD" "5" "+3V3" "3" "GND"]]
 [part "U40" "74xGxx:74LVC1G332" "SN74LVC1G332DCKR" "Package_TO_SOT_SMD:SOT-363_SC-70-6"
-  #["1" "ARM_HOLD" "3" "HV_BLOCK" "6" "BRK_BAD" "4" "ARM_BLOCK" "5" "+3V3" "2" "GND"]]
+  #["1" "ARM_HOLD" "3" "HV_BLOCK" "6" "GND" "4" "ARM_BLOCK" "5" "+3V3" "2" "GND"]]
 [c "C146" "100n 16V" "+3V3" "GND"]
-[c "C147" "100n 16V" "+3V3" "GND"]
 
 ;; ==== battery plug temperature: next to J1, so firmware can lower the current limit when it is hot (hart, contacts below 90 C) ====
 [part "U42" "Sensor_Temperature:TMP102xxDRL" "TMP102AIDRLR (at J1)" "Package_TO_SOT_SMD:SOT-563"
@@ -894,7 +956,6 @@
 [part "Q48" "Transistor_FET:2N7002" "NX3008NBKW (head stop starts the timer)" "Package_TO_SOT_SMD:SOT-323_SC-70" #["1" "HEAD_ESTOP" "2" "GND" "3" "BT_CLR"]]
 [r "R169" "100k" "+3V3" "BT_CLR"]
 ;; Brake board silent or its cable out: the same 60 s timer starts without firmware, so the board ends in "off" (coordinator 2026-12-22).
-[part "Q53" "Transistor_FET:2N7002" "NX3008NBKW (brake board silent starts the timer)" "Package_TO_SOT_SMD:SOT-323_SC-70" #["1" "BRK_BAD" "2" "GND" "3" "BT_CLR"]]
 [r "R171" "470k" "BT_RC" "BT_IN"]
 [r "R172" "71.5k (about 60 s; change only this one)" "BT_RC" "BT_RT"]
 [cfp "C182" "47n 25V C0G" C0805 "BT_RC" "BT_CT"]
@@ -1032,7 +1093,7 @@
 [part "U4" "74xGxx:74AUP1G74" "SN74AUP1G74DCUR" "Package_SO:VSSOP-8_2.3x2mm_P0.5mm"
   #["1" "STOP_ARM" "2" "ARM_D" "7" "STOP_CLR" "6" "+3V3" "5" "STOP_QN" "3" "STOP_Q" "8" "+3V3" "4" "GND"]]
 [c "C10" "100n 16V" "+3V3" "GND"]
-;; A press while the motors are enabled does nothing (coordinator 2026-12-22): HV_BLOCK or BRK_BAD high at that moment used to stop a walking robot.
+;; A press while the motors are enabled does nothing (coordinator 2026-12-22): HV_BLOCK high at that moment used to stop a walking robot.
 ;; Only with BOTH latches armed is STOP_KILL high and STOP_QN low: then Q57 and D113 hold D low and the edge reloads "armed". With either latch stopped
 ;; Q57 is off and D follows ARM_BLOCK as before, so arming still needs all three conditions. ~PRE (every real stop) doesn't pass through here.
 ;; Q57, not just a diode: if a stop only reached latch 2, a press must not arm latch 2 again with latch 1 still armed. Signed on paper by audit for 11e4c4d8. Bench test 30 still open.
@@ -1043,7 +1104,7 @@
 ;; 470k: with Q57 shorted gate to source, Q6 still gets its gate voltage and pulls STOP_KILL low; shorted gate to drain, ARM_D stays near 3.2 V (audit).
 [r "R324" "470k (a shorted Q57 can't hold STOP_KILL up)" "STOP_KILL" "KILL_G"]
 ;; Read at every start: ARM_HOLD high and only latch 1 armed = high, both armed = low. Finds Q57 shorted drain to source. Took HV_BLOCK's pin: with both
-;; latches stopped and ARM_HOLD low, ARM_D high without BRK_BAD means HV_BLOCK.
+;; latches stopped and ARM_HOLD low, ARM_D high means HV_BLOCK.
 [r "R325" "100k (readback)" "ARM_D" "ARM_D_M"]
 ;; R17 100k leaves about 13 uA for hot leakage of Q7, D67, D75 and D88 (audit). R17 x C11 is about 2 to 5 s with the capacitor derated: after the last stop cause has gone, STOP_CLR takes 1 to 3 s to rise, so no arm edge works before the button has been
 ;; released for about 1 s. R186 keeps C11 from slowing a stop: STOP_CLR itself drops at once. HS_FLT may sink 10 mA, R186 limits it to 7.
@@ -1186,7 +1247,7 @@
     "46" "FL_SCK" "53" "FL_MISO" "54" "FL_MOSI" "57" "FL_CS"
     "35" "P1_IMONF" "17" "P2_IMONF" "18" "P3_IMONF" "22" "P4_IMONF" "25" "P5_IMONF"
     "1" "P1_ENU" "5" "P2_ENU" "4" "P3_ENU" "36" "FRAME_X" "40" "P5_ENU" "63" "P6_ENU" "61" "PORT_LE"
-    "43" "BRK_OKF" "44" "BRK_STAT" "45" "BRK_TEST" "55" "BRK_BAD" "56" "P5_OVN" "58" "ARM_D_M"
+    "45" "PCH_ON" "56" "P5_OVN" "58" "ARM_D_M"
     ;; ADC pins freed by moving P3-P5_ENM (PC0, PA4, PB0): seat lines and P5_OUT
     "15" "SEAT1_F" "28" "SEAT2_F" "34" "P5_VSM" "42" "SEAT_OK"
     "38" "BUS_CUT" "37" "HEAD_EN" "8" "HEAD_ESTOP_M" "87" "HS_INP_G_M" "7" "HS_INP_M"
@@ -1664,10 +1725,6 @@
   #["R142" "same"]
   #["R143" "same"]
   #["C140" "filter of those limits, 9 us"]
-  #["C144" "brake board answer must be a square wave above about 5 kHz"]
-  #["C145" "same"]
-  #["R146" "same"]
-  #["R145" "same"]
   #["R110" "brake bus precharge current"]
   #["R115" "same"]
   #["R165" "neck motors arm only after a steady run signal: fixed minimum 150 ms, 210 ms calculated"]
@@ -2198,11 +2255,6 @@
 [EcadPlace "L4" 55.40 53.40 0.0]
 [EcadPlace "Q1" 29.25 14.00 270.0]
 [EcadPlaceBack "Q10" 70.80 69.40 90.0]
-[EcadPlace "Q11" 17.00 27.40 90.0]
-[EcadPlace "Q12" 23.00 36.50 90.0]
-[EcadPlace "Q13" 68.00 18.00 270.0]
-[EcadPlace "Q14" 62.00 37.90 90.0]
-[EcadPlaceBack "Q15" 64.60 50.20 0.0]
 [EcadPlace "Q2" 43.80 14.00 90.0]
 [EcadPlace "Q21" 17.00 18.00 270.0]
 [EcadPlace "Q22" 17.00 36.50 90.0]
@@ -2437,9 +2489,6 @@
 [EcadPlaceBack "R283" 67.60 54.60 0.0]
 [EcadPlaceBack "R274" 55.40 67.20 180.0]
 [EcadPlaceBack "R284" 54.60 65.40 270.0]
-[EcadPlaceBack "R276" 53.40 70.40 180.0]
-[EcadPlaceBack "R286" 53.20 68.60 270.0]
-[EcadPlaceBack "Q53" 69.60 26.60 0.0]
 [EcadPlace "D105" 71.60 5.80 0.0]
 [EcadPlaceBack "R267" 29.60 28.20 270.0]
 [EcadPlace "R268" 61.80 2.80 270.0]
@@ -2500,7 +2549,6 @@
 [EcadPlace "R904" 11.20 57.40 180.0]
 [EcadPlace "R905" 11.20 56.20 180.0]
 [EcadPlace "C904" 6.80 59.40 180.0]
-[EcadPlace "Q17" 11.10 62.35 0.0]
 [EcadPlace "Q27" 6.65 62.35 180.0]
 [EcadPlace "R197" 9.40 58.00 270.0]
 [EcadPlace "R907" 72.60 52.20 270.0]
@@ -2657,13 +2705,7 @@
 [EcadPlaceBack "R150" 45.40 28.00 0.0]
 [EcadPlace "C159" 48.20 38.20 0.0]
 [EcadPlace "U42" 48.00 40.00 270.0]
-[EcadPlaceBack "C147" 63.00 30.60 0.0]
 [EcadPlaceBack "C146" 51.40 28.40 90.0]
-[EcadPlaceBack "R146" 55.60 28.80 0.0]
-[EcadPlaceBack "C145" 53.80 29.80 90.0]
-[EcadPlace "C144" 49.20 6.00 270.0]
-[EcadPlaceBack "R145" 41.60 62.40 90.0]
-[EcadPlaceBack "R144" 39.20 59.20 270.0]
 [EcadPlaceBack "D47" 49.40 3.40 180.0]
 [EcadPlace "C143" 12.40 10.00 270.0]
 [EcadPlaceBack "C142" 55.80 34.40 180.0]
@@ -2674,7 +2716,6 @@
 [EcadPlace "R141" 9.60 7.80 270.0]
 [EcadPlaceBack "R140" 1.40 19.60 270.0]
 [EcadPlaceBack "D49" 20.80 60.80 90.0]
-[EcadPlaceBack "R126" 65.00 70.40 180.0]
 [EcadPlace "R116" 82.80 58.80 270.0]
 [EcadPlaceBack "D16" 59.00 53.40 0.0]
 [EcadPlaceBack "R808" 32.40 55.00 180.0]
@@ -2705,13 +2746,10 @@
 [EcadPlace "D46" 51.60 39.40 0.0]
 [EcadPlace "Q36" 53.00 35.80 90.0]
 [EcadPlaceBack "Q39" 35.80 56.00 180.0]
-[EcadPlaceBack "D48" 52.80 21.60 270.0]
 [EcadPlace "U37" 60.80 32.20 0.0]
 [EcadPlaceBack "U41" 60.60 64.60 0.0]
 [EcadPlaceBack "U40" 48.80 28.20 0.0]
-[EcadPlace "U39" 53.00 29.60 270.0]
 [EcadPlaceBack "C803" 82.75 29.95 90.0]
-[EcadPlace "Q16" 66.20 44.00 0.0]
 [EcadPlaceBack "Q26" 57.80 37.20 270.0]
 [EcadPlace "U38" 16.20 10.60 180.0]
 [EcadPlace "D50" 79.89 61.89 90.0]
@@ -2735,8 +2773,6 @@
 [EcadPlaceBack "U35" 80.60 67.40 180.0]
 [EcadPlaceBack "Q38" 51.20 36.00 270.0]
 [EcadPlace "J19" 75.60 59.40 90.0]
-[EcadPlaceBack "J18" 42.50 67.50 180.0]
-[EcadPlace "J17" 27.00 57.30 180.0]
 [EcadPlaceBack "D44" 65.20 65.80 270.0]
 [EcadPlaceBack "D41" 18.80 59.40 90.0]
 [EcadPlace "R100" 16.20 54.80 0.0]
