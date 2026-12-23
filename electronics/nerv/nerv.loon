@@ -480,8 +480,8 @@
 ;; ==== stop and switch-on button ====
 ;; NC fail-safe e-stop (STOP_NC): closed loop to GND holds Q7 OFF -> STOP_CLR stays HIGH via R17 (armed/OK).
 ;; Open switch, broken wire or unplugged cable lets R90 pull STOP_NC HIGH -> Q7 ON -> STOP_CLR LOW -> trips the U4 latch.
-;; Pin 4: contact in the charging socket, closed to GND without a plug. Plug in, wire broken or J4 off: Q40 holds the latch stopped,
-;; so the motors can't be armed. While armed STOP_Q is high, Q40 has no gate voltage and plugging in changes nothing. The contact
+;; Pin 4: bridged to pin 2 by the run plug in the charging socket. Run plug out, wire broken or J4 off: Q40 holds the latch stopped,
+;; so the motors can't be armed. While armed STOP_Q is high, Q40 has no gate voltage and pulling the run plug changes nothing. The contact
 ;; carries only this signal, never the charger's minus. Bench: bridge pins 1, 2 and 4.
 [part "J4" "Connector_Generic_MountingPin:Conn_01x04_MountingPin" "1 STOP_NC, 2 GND, 3 switch-on button, 4 charging contact (JST GH-4)" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
   #["1" "STOP_NC" "2" "GND" "3" "BTN_PWR" "4" "CHG_NC" "MP" "GND"]]
