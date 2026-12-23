@@ -111,6 +111,7 @@ The order package records the result of each check, the sampling spacing, the sh
 - **These are upper bounds, never targets.** Less is always better where it costs nothing.
 - **They are about pain, not injury.** The 40 N come from one study: 109 adults had a finger clamped in a car window until they said stop. On average that was 43 N (spread 20) at the middle joint of the index finger and 37 N (spread 18) at the front joint. [Hohendorff and others, 2011](https://wbldb.lievers.net/10023916.html), J. Biomech. 44(11), 2158. Only the summary was read.
 - **The study clamped a finger that was already in the gap. It says nothing about a moving part that strikes a hand.** A clutch limits the motor, not the moving part, so its speed near people needs a limit of its own.
+- **On paper, the average stays under 20 N until the peak is measured** (coordinator, 2026-12-22, for the 40 N limit). The peak can be about twice the average. For the mini's nod axis, [`head/NOD-PEAK-TEST.md`](head/NOD-PEAK-TEST.md) decides.
 - **No standard we found gives a number for children.** The study says thinner fingers stand less. The 20 N are our choice, about the average minus the spread. Limits for trained adults at work don't count here.
 - **Pressure counts too.** Every edge that can squeeze has a radius of at least 5 mm or a soft cover. That's a judgement, not from a source.
 
@@ -188,7 +189,7 @@ Found by searching rose and torc. Private repos list their own. "Checked" means 
 | `head/print_build.py`, `head/print/make_3mf.py` | cortex print STLs, rebuilt from the Loon's boolean tree in another kernel; plate 3MFs | it follows the Loon tree, but the result isn't compared |
 | deleted generator, not in the repo | hart mini, pro and max pack STLs and strips | no; can't be rebuilt |
 | `hart-route` (`main`, `finish_4l`, `fill_zones`) | hart-bms-lv tracks, vias and pours | pads and nets only |
-| `hart-route` `fab_export` | hart-bms-lv gerbers, drill, BOM, placement | no; front pads were spot-checked and match its board file |
+| `hart-route` `fab_export` | hart-bms-lv gerbers, drill, BOM, placement | **don't use:** its copper differs from the board file (back pads misplaced, custom pads incomplete, arcs missing). Fab files come from KiCad 10.0.9 |
 | nerv `fill_zones.rs` and routers, in `/tmp` | nerv A2/A3 pours and tracks | no, and not in any repo |
 | limb-controller `astar_fix`, `close_unconnected`, `stitch`, `manual_fixes` and others (Python) | tracks and vias edited on the KiCad board | pads and nets only |
 | brain `finish.py`; kore `art.py` | board finish; finish and silkscreen art | no |

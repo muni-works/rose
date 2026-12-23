@@ -87,7 +87,7 @@ gryp v4, without the chuk tool half
   top disc Ø57/Ø28 (the visible deck)                                      15.3 g  (geometry)
   2x POM backing bar 70 x 5.7 x 10.4, drilled                              11.0 g  (geometry)
   EduLite 05                                                              242.0 g  (sheet)
-  hub disc Ø32x6, 6061, turned, counterbored                                8.1 g  (geometry)
+  hub disc Ø32x6, 6061, turned, counterbored                                9.3 g  (geometry)
   4x standoff Ø7/Ø3.2 x 7, 6061                                             2.3 g  (geometry)
   thermal gap pads, EduLite can to both spines                              4.0 g  (est)
   steel m1 20T pinion + Ø8 shaft                                           22.0 g  (est)
@@ -104,10 +104,9 @@ gryp v4, without the chuk tool half
   pad_r, TPU 95A                                                            0.9 g  (mesh volume)
   fasteners: spine -> POM bar (tapped along y), countersunk flush in the spine outer face (4x M3x8 flat head ISO 10642, A2-70)    2.0 g  (est (BOM count))
   fasteners: EduLite front (4 of 8x M3 on Ø41.5) through motor plate + standoff, flush under the plate (4x M3x14 flat head ISO 10642, A2-70)    3.1 g  (est (BOM count))
-  fasteners: top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; motor rotated -37 deg so holes land on 0/90/180/270) (3x M3x10 button head ISO 7380, A2-70)    1.9 g  (est (BOM count))
+  fasteners: top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; motor rotated +37 deg so holes land on 0/90/180/270) (3x M3x10 button head ISO 7380, A2-70)    1.9 g  (est (BOM count))
   fasteners: top disc shims (4x shim ring Ø3.2/Ø7, 1.0 + 0.1 / 0.2 (DIN 988), to make 1.20 at assembly)    1.2 g  (est (BOM count))
   fasteners: hub -> EduLite output (6 of 6x M4 depth 3) (6x M4x6 low head DIN 7984, 12.9 black oxide)    6.1 g  (est (BOM count))
-  fasteners: hub torque pins (3x dowel pin Ø4 m6 x 8, ISO 8734 (PCD TBC, gen_chuk r 12))    2.3 g  (est (BOM count))
   fasteners: pinion -> shaft (1x spring pin ISO 8752 Ø2 x 16 + Loctite 648)    0.3 g  (est (BOM count))
   fasteners: rack end: carrier + blade ear -> rack (tapped axially), countersunk flush in the carrier end (4x M2.5x16 flat head ISO 10642, 10.9 black oxide)    2.3 g  (est (BOM count))
   fasteners: blade ear -> carrier (carrier drilled + tapped along x), heads on the blade inner face (4x M2.5x8 socket head ISO 4762, A2-70)    1.7 g  (est (BOM count))
@@ -115,19 +114,19 @@ gryp v4, without the chuk tool half
   fasteners: pads -> jaws (1x Loctite 406 + 770 primer (TPU to PA12))       0.2 g  (est (BOM count))
   fasteners: shell half -> bottom plate -> bar -> motor plate (tapped), from below, counterbored (4x M3x25 socket head ISO 4762, A2-70)    5.8 g  (est (BOM count))
   fasteners: shell halves: crossbar-end dowels (2x dowel pin Ø3 m6 x 8, ISO 8734 (press in shell_a, slip in shell_b))    0.9 g  (est (BOM count))
-  TOTAL                                                                     564 g
-  with the chuk v3 tool half: 591 g. v2 on the v2 chuk: 576 g. change +15 g
+  TOTAL                                                                     563 g
+  with the chuk v3 tool half: 590 g. v2 on the v2 chuk: 576 g. change +14 g
   envelope: column Ø64, crossbar 145 wide x 60 deep; chuk flange to bar bottom 90, to jaw tip 141
   cost incl. tool half, q1 / q10 (est): 275 / 170  (v2 203 / 138)
   payload left: lymb pro 0.41 kg, lymb max 2.41 kg
 
 gryp mini v4, without the chuk tool half
-  bottom plate + motor plate, 56 x 54, 2.032 6061, black anodized          19.7 g  (geometry)
+  bottom plate + motor plate, 56 x 54, 2.032 6061, black anodized          20.2 g  (geometry)
   2x spine 20 x 67 + bent foot, 2.032 5052-H32 (frame + heat path), black anodized   15.4 g  (geometry)
   top disc Ø57/Ø30 (the visible deck)                                       9.0 g  (geometry)
   2x POM backing bar 56 x 5.0 x 8.4, drilled                                6.0 g  (geometry)
   EduLite 05                                                              242.0 g  (sheet)
-  hub disc Ø32x6, 6061, turned, counterbored                                9.5 g  (geometry)
+  hub disc Ø32x6, 6061, turned, counterbored                               10.6 g  (geometry)
   4x standoff Ø7/Ø3.2 x 7, 6061                                             2.3 g  (geometry)
   thermal gap pads, EduLite can to both spines                              4.0 g  (est)
   steel m1 16T pinion + Ø8 shaft                                           12.0 g  (est)
@@ -142,12 +141,11 @@ gryp mini v4, without the chuk tool half
   jaw_r, PA12 MJF                                                           3.7 g  (mesh volume)
   pad_r, TPU 95A                                                            0.5 g  (mesh volume)
   fasteners: spine foot -> bottom plate -> bar -> motor plate (tapped) (2x M2.5x14 socket head ISO 4762, 7075-T6 anodized (Al screw, mass))    0.4 g  (est (BOM count))
-  fasteners: EduLite front, at 11 / 191 deg: under the motor plate (rack layer, y < 6.8) (2x M3x14 low head DIN 7984, 7075-T6 anodized (Al screw, mass))    0.6 g  (est (BOM count))
-  fasteners: EduLite front, at 56 / 236 deg: from under the bottom plate through the bar (2x M3x25 socket head ISO 4762, 7075-T6 anodized (Al screw, mass))    1.0 g  (est (BOM count))
-  fasteners: top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; motor rotated -37 deg so holes land on 0/90/180/270) (3x M3x10 button head ISO 7380, 7075-T6 anodized (Al screw, mass))    0.7 g  (est (BOM count))
+  fasteners: EduLite front, at 14.5 / 194.5 deg: through motor plate + standoff, flush under the plate (2x M3x12 flat head ISO 10642, 7075-T6 anodized (Al screw, mass))    0.5 g  (est (BOM count))
+  fasteners: EduLite front, at 59.5 / 239.5 deg: from under the bottom plate through the bar (2x M3x25 socket head ISO 4762, 7075-T6 anodized (Al screw, mass))    1.0 g  (est (BOM count))
+  fasteners: top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; motor rotated +37 deg so holes land on 0/90/180/270) (3x M3x10 button head ISO 7380, 7075-T6 anodized (Al screw, mass))    0.7 g  (est (BOM count))
   fasteners: top disc shims (4x shim ring Ø3.2/Ø7, 1.0 + 0.1 / 0.2 (DIN 988), to make 1.14 at assembly)    1.2 g  (est (BOM count))
   fasteners: hub -> EduLite output (3 of 6x M4 depth 3) (3x M4x6 low head DIN 7984, 12.9 black oxide)    3.1 g  (est (BOM count))
-  fasteners: hub torque pins (3x dowel pin Ø4 m6 x 8, ISO 8734 (PCD TBC, gen_chuk r 12))    2.3 g  (est (BOM count))
   fasteners: pinion -> shaft (1x spring pin ISO 8752 Ø1.5 x 12 + Loctite 648)    0.3 g  (est (BOM count))
   fasteners: rack end: carrier + blade ear -> rack (tapped axially), countersunk flush in the carrier end (4x M2.5x16 flat head ISO 10642, 10.9 black oxide)    2.3 g  (est (BOM count))
   fasteners: blade ear -> carrier (carrier drilled + tapped along x), heads on the blade inner face (4x M2x8 socket head ISO 4762, 7075-T6 anodized (Al screw, mass))    0.4 g  (est (BOM count))
@@ -155,8 +153,8 @@ gryp mini v4, without the chuk tool half
   fasteners: pads -> jaws (1x Loctite 406 + 770 primer (TPU to PA12))       0.2 g  (est (BOM count))
   fasteners: shell half -> bottom plate -> bar -> motor plate (tapped), from below, counterbored (4x M2.5x22 socket head ISO 4762, 7075-T6 anodized (Al screw, mass))    1.2 g  (est (BOM count))
   fasteners: shell halves: crossbar-end dowels (2x dowel pin Ø3 m6 x 8, ISO 8734 (press in shell_a, slip in shell_b))    0.9 g  (est (BOM count))
-  TOTAL                                                                     407 g
-  with the chuk v3 tool half: 434 g. v2 on the v2 chuk: 402 g. change +32 g
+  TOTAL                                                                     406 g
+  with the chuk v3 tool half: 433 g. v2 on the v2 chuk: 402 g. change +31 g
   envelope: column Ø64, crossbar 104 wide x 57 deep; chuk flange to bar bottom 85, to jaw tip 123
   cost incl. tool half, q1 / q10 (est): 224 / 142  (v2 166 / 116)
   payload left: lymb mini 0.17 kg

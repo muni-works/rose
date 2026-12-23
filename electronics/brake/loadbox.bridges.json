@@ -1,0 +1,128 @@
+{
+ "C12": {
+  "value": "10u 250V film (damping)",
+  "ends": "A_BUS (1) | A_DMP (2)",
+  "by": "brake",
+  "safe": true,
+  "why": "C_2 puts 1 ohm across the bus: the supply goes to its limit or R_1 burns open. Seen at once, bus low. The other channel shares nothing with this one and holds the bus"
+ },
+ "R12": {
+  "value": "1k 3W wirewound (follower shorted)",
+  "ends": "A_BUS (1) | A_C (2)",
+  "by": "brake",
+  "safe": true,
+  "why": "only takes away the limit for a second fault (follower shorted). Nothing changes by itself"
+ },
+ "R13": {
+  "value": "22k 0.5W",
+  "ends": "A_BUS (1) | A_B (2)",
+  "by": "brake",
+  "safe": true,
+  "why": "bus on the Zener and the follower's base: this channel's 12 V side is destroyed, the channel ends up on (bus low, seen) or dead. The other channel shares nothing with this one and holds the bus"
+ },
+ "R15": {
+  "value": "49.9k 0.1% 25ppm (sense, top 1)",
+  "ends": "A_BUS (1) | A_S1 (2)",
+  "by": "brake",
+  "safe": true,
+  "why": "threshold drops to about half: the channel is on below 48 V, the bus doesn't come up. Seen at once"
+ },
+ "Q12": {
+  "value": "IRFB4227PBF 200V 24mR (insulated on the plate)",
+  "ends": "A_D (D) | A_G (G)",
+  "by": "brake",
+  "safe": true,
+  "why": "bus on the gate and the driver: this channel is destroyed, on (bus low, seen) or dead. The other channel shares nothing with this one and holds the bus"
+ },
+ "R115": {
+  "value": "15k 1W",
+  "ends": "A_BUS (1) | A_LA (2)",
+  "by": "brake",
+  "safe": true,
+  "why": "the light burns out. If it shorts, the transistor empties the capacitors through itself and is destroyed. The other channel shares nothing with this one and holds the bus"
+ },
+ "D14": {
+  "value": "red, in the lid (conducts)",
+  "ends": "A_D (K) | A_LA (A)",
+  "by": "brake",
+  "safe": true,
+  "why": "the light stays dark, nothing else. Seen in the box test"
+ },
+ "C32": {
+  "value": "10u 250V film (damping)",
+  "ends": "B_BUS (1) | B_DMP (2)",
+  "by": "brake",
+  "safe": true,
+  "why": "C_2 puts 1 ohm across the bus: the supply goes to its limit or R_1 burns open. Seen at once, bus low. The other channel shares nothing with this one and holds the bus"
+ },
+ "R32": {
+  "value": "1k 3W wirewound (follower shorted)",
+  "ends": "B_BUS (1) | B_C (2)",
+  "by": "brake",
+  "safe": true,
+  "why": "only takes away the limit for a second fault (follower shorted). Nothing changes by itself"
+ },
+ "R33": {
+  "value": "22k 0.5W",
+  "ends": "B_BUS (1) | B_B (2)",
+  "by": "brake",
+  "safe": true,
+  "why": "bus on the Zener and the follower's base: this channel's 12 V side is destroyed, the channel ends up on (bus low, seen) or dead. The other channel shares nothing with this one and holds the bus"
+ },
+ "R35": {
+  "value": "49.9k 0.1% 25ppm (sense, top 1)",
+  "ends": "B_BUS (1) | B_S1 (2)",
+  "by": "brake",
+  "safe": true,
+  "why": "threshold drops to about half: the channel is on below 48 V, the bus doesn't come up. Seen at once"
+ },
+ "Q32": {
+  "value": "IRFB4227PBF 200V 24mR (insulated on the plate)",
+  "ends": "B_D (D) | B_G (G)",
+  "by": "brake",
+  "safe": true,
+  "why": "bus on the gate and the driver: this channel is destroyed, on (bus low, seen) or dead. The other channel shares nothing with this one and holds the bus"
+ },
+ "R315": {
+  "value": "15k 1W",
+  "ends": "B_BUS (1) | B_LA (2)",
+  "by": "brake",
+  "safe": true,
+  "why": "the light burns out. If it shorts, the transistor empties the capacitors through itself and is destroyed. The other channel shares nothing with this one and holds the bus"
+ },
+ "D34": {
+  "value": "red, in the lid (conducts)",
+  "ends": "B_D (K) | B_LA (A)",
+  "by": "brake",
+  "safe": true,
+  "why": "the light stays dark, nothing else. Seen in the box test"
+ },
+ "K1": {
+  "value": "Finder 62.32.9.048.4800 (48 V coil, blow-out magnet, 16 A at 48 V DC)",
+  "ends": "D_48 (13, 23) | D_COIL (A2), D_HOLD (A1, 24), D_OUT (14)",
+  "by": "brake",
+  "safe": true,
+  "why": "contact 13-14 welded: the drive keeps its supply after a trip; contact 23-24 welded: the relay comes back 20 ms after a trip. Both seen in the box test (green light must go out and stay out). The box itself still holds the bus, the switch by hand cuts the drive"
+ },
+ "S3": {
+  "value": "reset (in the lid)",
+  "ends": "D_48 (1) | D_HOLD (2)",
+  "by": "brake",
+  "safe": true,
+  "why": "the relay comes back after a trip. Seen in the box test (green light must stay out). The box still holds the bus"
+ },
+ "R2": {
+  "value": "10k 1W",
+  "ends": "D_48 (1) | D_LA (2)",
+  "by": "brake",
+  "safe": true,
+  "why": "test lamp burns out, and Q1 may die in TEST. Seen in the box test: lamp dark. The drive is off in TEST"
+ },
+ "R3": {
+  "value": "22k 0.5W",
+  "ends": "D_48 (1) | D_BASE (2)",
+  "by": "brake",
+  "safe": true,
+  "why": "Q1 and the two lights' outputs are destroyed: the relay drops, or never drops. Seen in step 3 of the box test. The box still holds the bus"
+ }
+}
