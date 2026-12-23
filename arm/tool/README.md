@@ -180,10 +180,9 @@ the tool, which leaves one fewer motion to learn.
 
 **Clamp.**
 - The tool goes in with its lugs in the gaps between the claws (80° gaps), then turns +45°. The lugs ride onto the leaf springs.
-- Each leaf is 17-7 PH, 0.75 × 3.2 × 15, spanning the claw's end lands over a 0.6 mm relief.
-- **Don't rely on this clamp until the spring is drawn and tested.**
-- The leaves push the lugs up, which pulls the plate onto the face. About 100 N per leaf, 300 N total, about the same as v2.
-- Leaf rate is 315–504 N/mm and stress 620–1240 MPa, depending on how the lug load spreads (est).
+- Each leaf is 17-7 PH, 0.75 × 3.15, over the whole claw. Drawing, force and stress: `chuk-spring.md`. (The 0.75 × 3.2 × 15 leaf in `numbers.txt` and `gen_chuk3.py` is the old one.)
+- **Don't rely on this clamp until the spring is tested.**
+- The leaves push the lugs up, which pulls the plate onto the face. About 53 N per leaf, 159 N total, 45 to 274 with all tolerances.
 - **This is the weak point to bench first:** a thicker leaf or a two-leaf stack is the fallback.
 - Twist to lock is about 1.2 N·m. J7 has the torque on every arm.
 
@@ -239,7 +238,7 @@ The visible end becomes a plain Ø60 black disc with one button.
     at rest, so silence means the big part is gone and some volts may stay. Before the first change, measure once with a meter at the open chuk how long it takes to fall under 12 V,
     with every motor and gryp on, and set the wait to at least twice that.
 - Any future tool body must be turnable (the knub ball and gryp D's round shell are).
-- Not drawn yet: the release cam, the dock, the leaf lead-in bend, and adapter pocketing (−10 g possible).
+- Not drawn yet: the release cam, the dock, and adapter pocketing (−10 g possible).
 - nogn wants this mount for the head: it would need about 2 more positions and a link spec (sent them a brief).
 
 ## 1b. knub (ball end)

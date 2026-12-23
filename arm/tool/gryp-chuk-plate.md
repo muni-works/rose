@@ -4,7 +4,7 @@ One part, 7075, the same for gryp and gryp mini. Drawing `gryp-chuk-plate.loon` 
 
 **Not released for making yet.** sha256 of the file: `ca0b43fcdc7951eefc518c39887b67965f9b32cef46d2f0bda3ce47de56eed57`. Use exactly this file, a new export has to be measured again. The one before (`6b2be906…`, 5 thick) is **do not make**: gryp's top disc hits the claws of the final arm half by 1.0, and its lugs don't reach the springs.
 
-**Don't rely on the clamp until the spring is drawn and tested.** Only its thickness is known. How far it stands up when free (0.6) is an assumption, and in the tightest case its stress may be at the steel's limit.
+**Don't rely on the clamp until the spring is drawn and tested.** It is drawn now, not tested: `chuk-spring.md`.
 
 ## Sizes to hold
 
@@ -25,15 +25,15 @@ One part, 7075, the same for gryp and gryp mini. Drawing `gryp-chuk-plate.loon` 
 
 | | Room behind the flat spring | Spring pressed | Force of one spring, by hand |
 |---|---:|---:|---:|
-| tightest | 0.17 | 0.43 | 135 to 217 N |
-| nominal | 0.30 | 0.30 | 94 to 151 N |
-| loosest | 0.43 | 0.17 | 54 to 86 N |
-| lug 0.2 too thick | 0.10 | 0.50 | doesn't jam |
+| tightest | 0.17 | 0.43 | 91 N |
+| nominal | 0.30 | 0.25 | 53 N |
+| loosest | 0.43 | 0.07 | 15 N |
+| lug 0.2 too thick | 0.10 | 0.45 | doesn't jam |
 
 The room is also how far the tool can be pulled off the face when the springs give. The contacts reach 0.8.
 
 - **Way in, turn, lock:** goes in only one way, ground first, enable last, no wrong contacts, also with 0.4 of side play and 1.5 degrees of twist. Least room between lug and claw is the same all the way.
-- **File against the drawing:** closed, 12.20 cm3, nothing over 0.05 off.
+- **File against the drawing:** closed, 12.20 cm3, nothing over 0.1 off. Two of 2.56 million points are between 0.05 and 0.1, at the rim of a screw hole near (15.05, 11.42, -13).
 - **Lug, one taking everything, by hand:** 76 MPa at 487 N, 296 at 1,900 N. 7075 gives at about 500.
 
       rustc --edition 2021 -O chuk-mate.rs && DISC=28.5 ./chuk-mate arm-half.stl gryp-chuk-plate.stl pads.stl 0.4 1.5
@@ -42,4 +42,4 @@ The room is also how far the tool can be pulled off the face when the springs gi
 
 - 2 mm further out. The plate is about 34 g, 10 more than the 5 thick one.
 - **Four M3 x 10 flat heads, not M3 x 8.** The spines use M3 x 8 flat heads that look the same. In the 7 thick plate those would hold on less than 2 mm of thread.
-- gryp mini comes to 444 g with the plate, contact ring and screws. Its limit was 442.
+- gryp mini comes to 444 g with the plate, contact ring and screws. Accepted.
