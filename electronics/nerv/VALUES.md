@@ -531,7 +531,11 @@ Up to 10 mm for this one shunt only (9.2 mm and 7.2 mm today), because the break
   - `RS1` against the sum of the ports at every start with at least 10 A flowing (brake's test pulses, for example), while running only above 10 A.
   - Every shunt against an outside meter: before the first run, after the first 10 hours with motors, then every 100 hours. Two currents each, so the zero drops out.
   - **More than 5 % off: no start, replace it, tell audit.** Before free walking: a type whose maker promises its ageing (brake searches for both boards), or a check of `RS20` at every start.
-- **Trip points with 5 % of ageing plus 1 %, by hand:**
+- **Types that promise their ageing** (found by brake, makers' sheets, `BRAKE.md` `7ac6cf2f`, #222; nerv hasn't read the sheets, price and stock open):
+  - ***nerv's choice for `RS1`, `RS20`:* Isabellenhuette BVR, 1 mohm.** Real 4 terminals, under 3 nH, 50 ppm/K, at most 0.5 % after 2000 h up to 140 C inside. 10.1 x 6.6 mm, KiCad `R_Shunt_Isabellenhuette_BVR4026`, 107 mm2 more for both. Breaker's window with it, by hand (1 % + 0.5 % ageing + 0.5 % for 100 K): **about 134 to 160 A,** inside what multisim has simulated. Not drawn, waits for audit.
+  - Bourns CSS2H-2512 (1 and 2 mohm): 2512 size, at most 1 % after 2000 h plus 0.5 % from soldering, 75 ppm/K. **Only two terminals,** so the layout decides how exact it is. Bourns advises against it where a failure may injure someone, unless approved in writing: Cam decides about that before any order.
+  - Limbs (2 mohm): BVR as well if there's room (about 53 mm2 more each), otherwise today's WSK2512 with audit's measuring rule. That's enough for the first robot only. 10 and 25 mohm: WSK2512 stays.
+- **Trip points with 5 % of ageing plus 1 %, by hand, for today's WSK2512:**
 
   | | before | with 5 % + 1 % | |
   |---|---|---|---|
@@ -711,6 +715,7 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
 
           - ***Proposed:* a constant 1 A, at most 50 ms, one port at a time.** Into a short that's 58 W for 50 ms, 2.9 J. A resistor would leave a gap of several volts, constant current doesn't.
           - **A short or motors just waking up?** The question is only whether the port gets within 2 V of the bus in 50 ms. A short of up to about 50 ohm at a full pack (34 at 36 V) doesn't. A weaker fault does, and then the transistor sees at most about 1 A from it when it switches on.
+          - **Order** (brake): brake's self-tests done, then the check that its bus is within 9 V of the pack, **only then** the charging. 1 A would hide a stuck `Q3`, which only draws a few mA.
           - **It fills the brake bus too,** through the port's diode: 9 V in about 17 ms. Then the first port finds no gap.
           - **Needed before drawing:** audit's yes to the principle, and the standby current, measured. Procedure: [`STANDBY_CURRENT_TEST.md`](STANDBY_CURRENT_TEST.md), a draft.
           - Also open: a trip pulls the port down and so clears its own enable. The trip must stay stored.
