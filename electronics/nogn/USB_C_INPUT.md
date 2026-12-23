@@ -32,7 +32,7 @@
 - **Desk or robot is decided once at start and kept until the power is off.** A robot bus that sags must never turn into "desk".
 - **Bad contact (audit accepted, 2026-12-23):** compare the voltage at low and high load, at every start and while running. Cable and contacts together over 0.25 Ω: less load. Over 0.35 Ω: off. Up by more than 0.1 Ω while running: off.
   - **Never more than 2.5 W in the contact at worst, the motors' current counts too.** At 5 A that would be 0.1 Ω, so 0.35 Ω isn't enough there and it needs another way. **Open.**
-  - hart's board splits off at the neck's contacts, so it has to report its current. This board can't measure its own yet either.
+  - **The neck motor board is dropped (Cam, 2026-12-23).** How the motors get their current, and who counts it here, is open. This board can't measure its own yet either.
   - Cable: USB PD 2.0, table 3-7, allows 1 V in all at the cable's rated current. The 0.75 V named earlier was from memory and isn't confirmed.
   - **Once on the bench:** a bad contact made on purpose, 2.4 W for an hour, plastic at least 20 K under its rating.
 - **The changed cut-off for a burning input switch goes to the audit before it's drawn.**
@@ -46,7 +46,7 @@ On paper, not drawn. skul and nerv agree, **the audit hasn't read it.**
 - **Failure list (nerv):** diode shorted, nerv reads 1.1 V. Feed on at the robot, 2.1 V. Both show only as "not seated", so nobody should look for a broken contact first. First joint test of both boards: a dip of nerv's 3.3 V.
 - **One fixed current limit for robot and desk.** 2.7 to 3.4 A would overlap nerv's lowest trip, 3.1 A. nerv and the audit hear it before it changes. Today: 2.2 to 2.8 A.
 
-| At 18.2 V **[C]** | This board | With hart's motors, 0.42 A at most |
+| At 18.2 V **[C]** | This board | With the neck motors, 0.42 A at most (hart, from before the motor board was dropped) |
 |---|---|---|
 | realistic, 36 W | 2.0 A | 2.4 A |
 | worst case, 47 to 48 W | 2.6 A | 3.0 to 3.1 A |

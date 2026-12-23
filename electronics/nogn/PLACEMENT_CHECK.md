@@ -294,7 +294,17 @@ No tracks in any of these runs. **The nod motor's circuit isn't in there,** it n
 | Ethernet, hub | 70 %, 4, 45 of 144 | 62 %, 1, 22 of 144 |
 | audit's three | 63 %, 2, 26 of 139 | **56 %, 1, 6 of 139** |
 
-- **The extra 6 mm are assumed, skul hasn't agreed.** Every mm of height gives about 150 mm².
+- **skul doesn't give 6 mm all over, only a tab on top:** 56 mm wide, 5 mm high (2026-12-23, calculated from the shell, hart still has to look). Width stays 76, nothing below z 63, corner cut stays. That's 7,214 mm² for the parts that can move.
+
+| On skul's outline with the tab | Fill | Runs | Overlapping | Capacitors too far |
+|---|---|---|---|---|
+| Ethernet and hub out, all safety parts stay | 65 % | 3 | 3, 2, 0 | 33, 31, 29 of 144 |
+| the audit's three out as well, seat resistors smaller | **59 %** | 4 | 0, 1, 0, 1 | 14, 23, 10, 17 of 139 |
+
+- **So 59 % is the edge of what can be routed, and only with every cut.** The placement was done by a program that knows no tracks. A real layout still has to show it.
+- **Neck:** a short cable at a side edge, z above 78, at most 5 high, instead of the 12-way plug (skul). Left or right: gryp. Its solder pads aren't in the sums.
+- **USB-C:** on a short cable to the service cover. Recovery button and blue light at the lower edge on the module's side (skul). `J11` can become a small cable plug then, not in the sums.
+- **Neck motors: nothing for them on this board** (coordinator). Their plugs, supply and CAN lines have no place here.
 - Parts under the module (3.38 mm) and under the cards (1.2 mm) are already counted.
 - **Where the front board's parts go:** 48 V input, CAN and heartbeat onto this board. Ethernet out, if nerv can do without. The neck plug onto a short cable. USB-C, recovery button and blue light: skul is asked.
 
