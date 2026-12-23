@@ -4,6 +4,7 @@
 [use inside [INSIDE]]
 [use groove [GROOVE]]
 [use joint [KEY_OUT KEY_IN]]
+[use rib [RIB_FRONT]]
 [material "pa12" 0.9 0.9 0.88 0.0 0.6]
 [let PI 3.141592653589793]
 [let sq [fn [v] [* v v]]]
@@ -52,7 +53,7 @@
 ; tongue: straight along x, reaches 4 into a slot of the rear half and is held from both sides with 0.15 of air. On a web behind the seam. As thick as board and frame allow (joint.rs)
 [let TIP_X 13.0] [let WEB_X0 17.6] [let WEB_X1 19.4]
 [let tongue-all [difference [band KEY_IN 10.0 30.0] [union [band KEY_OUT TIP_X 18.5] [intersection [bx WEB_X0 -80.0 0.0 WEB_X1 80.0 200.0] [skin-of GROOVE]]]]]
-[let tongue [union-all [map [fn [s] [intersection [wedge s 0.4 5.0 40.0] tongue-all]] STRETCH]]]
+[let tongue [union-all [map [fn [s] [intersection [wedge s -0.38 5.0 40.0] tongue-all]] STRETCH]]]
 ; catch: a tongue 11 wide, free for 9, with a round nose that snaps 0.5 behind the rear half's edge
 [let spring [union [along-y 1.0 -12.0 -4.0 CATCH_X CATCH_Z] [union [bx 6.5 [- CATCH_Y CATCH_W] [- CATCH_Z 2.0] 19.7 [+ CATCH_Y CATCH_W] [- CATCH_Z 0.1]] [intersection [bx 17.7 [- CATCH_Y CATCH_W] [- CATCH_Z 1.8] 19.6 [+ CATCH_Y CATCH_W] 170.0] [skin-of GROOVE]]]]]
 ; lugs for the two screws, with a web down into the wall
@@ -60,4 +61,7 @@
   [intersection [skin-of GROOVE] [bx 17.6 [lo s 32.6 40.9] 30.0 22.0 [hi s 32.6 40.9] LUG_TOP]]
   [extrude 12.0 0.0 0.0 [sketch 8.0 0.0 0.0 0.0 s 0.0 0.0 0.0 1.0 #[[polygon #[32.6 LUG_Z 38.8 LUG_Z 39.8 48.6 39.8 LUG_TOP 32.6 LUG_TOP]]]]]]]]]
 [let front [difference [bx -110.0 -80.0 0.0 [+ SEAM_X SPLIT] 80.0 200.0] shell]]
-[root [union-all #[front tongue spring [lug 1.0] [lug -1.0]]] "pa12"]
+; stiff edge: a rib inside along the seam, as deep as board and frame allow (ribroom.rs)
+; not below z 54: there the neck and the screws need the room
+[let rib [difference [bx 0.0 -80.0 0.0 40.0 80.0 54.0] [difference [band RIB_FRONT 10.0 30.0] [intersection [bx 17.3 -80.0 0.0 22.6 80.0 200.0] [skin-of GROOVE]]]]]
+[root [union-all #[front rib tongue spring [lug 1.0] [lug -1.0]]] "pa12"]

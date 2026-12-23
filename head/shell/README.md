@@ -1,6 +1,6 @@
 # Head shell
 
-**DO NOT PRINT, see `DO-NOT-PRINT.md`: the joint of the two halves is too weak, 100 N press the wall on the computer at 12 of 42 spots.**
+**DO NOT PRINT, see `DO-NOT-PRINT.md`: not finished.**
 
 **Drawing, do not make.** The outside, the wall and the joint between the two halves are done. The camera seats and the holders for the small parts are missing.
 
@@ -17,7 +17,7 @@
 - Closed, 137.5 cm3, about 140 g.
 - **Room (`gap.rs`, on the exported file):** board 1.22 at rest, frame 2.25 and 4.57.
 - **Correction:** while the halves slide on, the plain 2.5 wall passed the board by only 0.2 to 0.3, at (17,48,88) beside the left plugs and (17,-44,125) beside the cooler. The search for the board's place had allowed that. A print would have scraped there. With the wall at 1.85 at both spots it is 0.83. The frame passes with 1.9.
-- **100 N from outside:** at least 0.84 left to the board, calculated on this file **as one piece. With the two halves as first drawn it is not reached: the edge touches the board.** Table in `../frame/README.md`.
+- **A push from outside:** see "Push along the seam" below. The table in `../frame/README.md` is the shell as one piece.
 
 The slices need the board's points, which are not in here (NVIDIA's model).
 
@@ -32,10 +32,11 @@ Cut at the seam. Both slide on along x, the rear one first.
 - `joint.rs` measures the room at every 3 degrees and writes the outlines (`joint.loon`):
 
       node build.mjs joint j.rs && rustc --edition 2021 -O j.rs && ./j board.txt frame-left.stl frame-right.stl joint.loon
-- **Catch** at the top, right of the middle: gives 0.5, about 21 N, strain 1.7 %. It only keeps the top closed.
+- **Stiff edges:** a rib inside along the seam on both halves, up to 9 deep, 12 at the top under the catch (`ribroom.rs` writes `rib.loon`). 1.8 are kept to board and frame. No room for it on the front half beside the board's upper left corner, 24 to 42 degrees.
+- **Catch** at the top
 - **Lifting, by hand (`../frame/lift.mjs`, PA12 45 MPa):** a pull upward presses lug and frame together, the screws carry nothing. Head and neck: 6 N each side. The whole robot, 28 kg, all on one half: lug 23 MPa, reserve only 1.9, frame's strut 7.5 MPa. The neck is not in this. **So don't lift the robot by the head.** Pulled downward the inserts carry it, 137 N each; how much they hold in this print is not measured.
 
-**Exported files measured (`halves.rs`), both closed, 46.9 and 95.3 cm3, together about 145 g:**
+**Exported files measured (`halves.rs`), 52.4 and 98.2 cm3, together about 155 g. Front closed, rear with a few flaws of 0.001 mm:**
 
 | Smallest room | Fitted | Sliding on |
 |---|---:|---:|
@@ -45,3 +46,17 @@ Cut at the seam. Both slide on along x, the rear one first.
 | rear half to board / frame / neck | 1.21 / 0.25 (peg) / 1.92 | 0.73 / 0.25 / 1.92 |
 
 `bowgap.rs` is the check of the head against rose's bow and lugs.
+
+## Push along the seam (`seam_push.rs`)
+
+Calculated on the exported files, two separate bodies that touch only in the joint: tongues, ends of the tongues, and the cut faces where the halves butt. 42 spots, each push spread over 10 mm, PA12 with 1870 MPa. Screws and pegs held. Not measured on a print.
+
+| Push | Smallest room to the computer | Goal |
+|---|---:|---|
+| 50 N | 0.83 | nothing touches, 0.4 left |
+| 100 N | 0.24 | may touch board edge, heat sink or frame |
+
+- **With 0.6 of gap in the seam instead of 0.1:** 0.65 and 0.24. With 0.25 of air at the tongues instead of 0.15, and 0.2 in the seam: 0.73 and 0.12.
+- **It needs the cut faces.** Without them only 0.17 would be left at 50 N, and at 100 N the wall would press on the computer.
+- **Highest stress at 100 N:** 32 MPa, in the front half's lug, 16 harshest pushes calculated. Blocks of 0.5 mm, so real peaks can be higher. PA12 breaks at about 45.
+- Before the ribs, 100 N pressed the wall on the computer at 12 of the 42 spots.
