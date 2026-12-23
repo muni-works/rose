@@ -238,18 +238,18 @@ Not covered: a second pulse before they've cooled, a damaged clamp, drives that 
 Part of the protection (audit, 2026-12-23): **no run with motors before this has passed.** Needs the finished board and its firmware, neither exists. Also needs the yes for a powered run. No motor connected, resistors on their plates.
 
 1. Four new capacitors at room temperature, resistance measured first with an LCR meter at 100 kHz and written down.
-2. Self-test ten times. U20's value and an oscilloscope on the bus at the capacitors, both written down.
+2. Self-test ten times, both channels pulsing together, ports off. U20's value and an oscilloscope on the bus at the capacitors, both written down.
 3. The same with a resistor in series with **each** capacitor: 0.068 ohm (about 0.10 in all), 0.13 (0.165, the limit), 0.22 (0.25). Non-inductive, measured beforehand. Before every change: board off, bus below 5 V.
-4. The same with 0.13 ohm in one capacitor's wire only, and with one capacitor open.
+4. The same with 0.13, 0.5, 1, 2 and 5 ohm in one capacitor's wire only, and with one capacitor open. Shows from where on a single bad one is noticed (calculated: about 1 ohm at full capacitance, 5 at half).
 5. With the sense line to U20 open, and shorted to ground.
 6. Steps 1 and 3 again with the board cold and hot (temperatures open).
 
 | Case | Pass, every one of the ten |
 |---|---|
-| New, room temperature | start allowed, U20 within 0.034 ohm of the measured value (calculated: 0.004 to 0.067) |
-| **0.13 or 0.22 ohm added in each** | **no start** (calculated for 0.165: reads 0.124 to 0.210, block from 0.12) |
+| New, room temperature | start allowed, U20 within 0.034 ohm of the measured value (calculated: 0.013 to 0.058) |
+| **0.13 or 0.22 ohm added in each** | **no start** (calculated for 0.165: reads 0.134 to 0.203, block from 0.11) |
 | 0.068 added in each | value only, either result is fine |
-| One with 0.13 added | value only: expected not to be noticed |
+| One with 0.13 to 5 ohm added | value only, the lowest one that blocks is written down |
 | One open, sense line open or shorted | no start |
 
 Also to be shown in the firmware, by a second person: no program path reaches "start allowed" without a fresh, passed measurement.

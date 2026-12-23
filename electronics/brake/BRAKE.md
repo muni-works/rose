@@ -107,8 +107,11 @@ BRK_BUS --+-- switch AX --- resistor A --- choke --- switch AY --- shunt --- GND
 
 - **Smaller resistors alone don't do it:** with old, cold capacitors their own resistance counts. A weaker kick alone doesn't either: 0.4 V at most, and the switches then run at up to 150 kHz.
 - **0.165 ohm per capacitor** is 5 times the new value. New ones at -10 C stay below (3.6 times), old ones at -10 C don't (7.3). **Proposal: the self-test measures it.** At 21 A three capacitors at the limit make the bus jump by about 1.2 V. Above that no start: too old or too cold. Firmware only.
-  - **Can U20 see it? Yes on paper (`esr.ts`, not measured):** in one 80 us pulse, with every error at its limit (4 steps, filter +-15 %, current +-5 %, capacitance +-20 %), 0.165 ohm reads as 0.124 to 0.210 and a new 0.033 as 0.004 to 0.067. **So the firmware blocks from a reading of 0.12.** Price: new capacitors at -10 C (about 0.119) read 0.08 to 0.16 and can be refused too.
-  - It only sees all four together. One bad among three good hides (reads 0.03 to 0.09). That's no worse than one open capacitor, which is allowed for. A fully open one shows in the sag.
+  - **Can U20 see it? Yes on paper (`esr.ts`, not measured), with both channels pulsing together and the ports off.** Every error at its limit (4 steps, filter +-15 %, current +-5 %, capacitance +-20 %): 0.165 ohm reads as 0.134 to 0.203, a new 0.033 as 0.013 to 0.058. **The firmware blocks from a reading of 0.11 (audit).** Price: new capacitors at -10 C (about 0.119) read 0.09 to 0.15 and can be refused too.
+  - **One channel isn't enough, also not for an open capacitor:** its sag then disappears in the errors. So this is a pulse of its own in the self-test, with both channels.
+  - **One bad among three good stays hidden for long.** Surely seen, by the reading, the sag against the value stored at the first start (10 % drift assumed) or the slow rise up to 4 ms after the pulse: fully open always. Full capacitance: from about 1 ohm. Capacitance down to 80 %: from 2 ohm. Down to half: from 5 ohm. Down to 5 %: always.
+  - **So it counts as a hidden fault, and one more capacitor may open on top (audit's rule).** `chain.ts` row 3, -10 C, 1,000 W, planned changes and nerv's 20 uF, the other two at the start limit, three seeds: **bad one 0.5 ohm 56.3 V, 1 ohm 56.4 V, both gone completely 56.6 V. All under 57.** Without nerv's 20 uF as well (a third fault): 57.3 V. Our own model. **Settled only once multisim has run it too.**
+  - **Until then, for runs in the support (audit):** each capacitor measured one by one with the LCR meter before the first run and at every service, written down with the board's number. Over 0.07 ohm at room temperature: replaced.
   - U20 has to take its filter's lag out: the sag alone shifts the reading by about 19 steps, as much as the limit itself.
 
 **So the board takes four (J8 to J11).** The random sets left 1.1 V in the worst row. nerv and the coordinator have ruled out two. Each switch then runs at up to 24 kHz. The model is simple, multisim has to confirm it.
@@ -187,7 +190,16 @@ Both channels good, three falls 0.8 s apart and another after 10 s: 86, 99, 111 
 | 5 falls in a row, plates tight | about rail temperature between falls | about +200 K | 58.5 C from 50 C |
 | 5 falls in a row, one plate loose | **about 180 C** | **about 380 C** (TT's limit: 450) | no hotter than above: all of the plate's 425 J would be +4 K |
 
-- **What is near (rose, 2026-12-22):** the chest's skin, printed plastic, 18 to 30 mm away: **it can burn.** The pack's plug, plastic, 1 mm behind the rail, sees at most 60 C. Shoulder motor 6 mm above. rose plans a cover of 0.5 mm steel with mica or ceramic inside, 5 mm in front of the plates, 12 mm free to the skin, cables at least 15 mm away.
+- **New place in the narrow chest (rose, 2026-12-23, #192 `66dce906`): 35 mm higher, cover z 130 to 198, 6.8 mm to the printed skin instead of 12. Enough by `cover.ts` (by hand, nothing measured),** counted pessimistically: loose plate without any contact, no heat spreading sideways, chest 55 C, rail 60 C.
+
+  | Case | Cover | Skin inside at 6.8 mm | at 4.8 mm |
+  |---|---|---|---|
+  | 5 falls in a row, one plate loose | 78 C | 55 C | 55 C |
+  | touch to ground with X stuck on, that plate loose too | 88 C | 55 C | 56 C |
+  | the same right after those 5 falls | 115 C | 64 C | 66 C |
+
+  rose's limits for ASA: 70 C for good, 80 for a minute. **Conditions:** at least 4 mm left after all tolerances and with the skin pushed in, because a skin that touches gets the cover's 115 C. Cover closed toward the skin, mica inside, 5 mm to the plates stay: a burning film may spit. Flame-retardant polycarbonate, not ASA, behind the cover and 20 mm around it. Screws flush on the inside, the blowers are only 0.2 mm from the rail. **Resistor and sensor wires come in from above over the rail's top, never between cover and skin,** the last 15 mm in 200 C insulation.
+- **What was near in the wider chest (rose, 2026-12-22):** the chest's skin, printed plastic, 18 to 30 mm away: **it can burn.** The pack's plug, plastic, 1 mm behind the rail, sees at most 60 C. Shoulder motor 6 mm above. rose plans a cover of 0.5 mm steel with mica or ceramic inside, 5 mm in front of the plates, 12 mm free to the skin, cables at least 15 mm away.
 - **A loose plate blocks the next start.** Each plate has its own sensor on its steel edge, two per channel in parallel. 30 s after a fall a tight plate is back at the rail's temperature, a loose one still 11 to 22 K above it. The pair then reads about half of that. U20 compares with its own reading before the fall, so the parts' tolerances (up to 3 K) mostly cancel.
 - **Hot is reported at a reading of 90 C.** One plate at 120 C beside a cool one reads 90 to 113 C.
 - Locked screws and a hand check stay.
@@ -198,6 +210,7 @@ Both channels good, three falls 0.8 s apart and another after 10 s: 86, 99, 111 
 
 **Four Rubycon 100ZLH470MEFC16X31.5** (470 uF, 100 V), 1,880 uF. Two lie end to end in rose's first place, capacitors 3 and 4 stand singly outside the right rail: **3 has room, 4 is only 0.7 mm from the shoulder motor.** Each is at most 16.5 mm thick and 33.5 mm long. The first place **fits on paper** at x -54 to 22, 76 x 19 x 17 mm, drawn by rose with tolerances: 4.0 mm left in height, 1.5 mm in length, if both battery cables lie flat side by side. Condition: capacitors clamped to the left rail, battery cable below clamped too.
 
+- **Narrow chest (rose, 2026-12-23): x -41 to 32, y 42 to 58, z 206 to 222.5 is too small.** That's 73 x 16 x 16.5. Two capacitors of 33.5 and 9 mm for their leads need 76 in length, and each is up to 16.5 thick. Plus room for the clamp. The wires to the board would be fine, about 30 mm. Places for capacitors 3 and 4 are missing, and the board needs all four.
 - Both lead ends face each other in the middle and leave toward the board: 9 mm for the leads of both. To be checked in the drawing.
 - Each has its own pair of wires. One open joint loses one capacitor, and the self-test finds it.
 - **At most 60 nH from the board to each capacitor,** as a wide strip or tight pair. rose has about 30 mm of way: roughly 20 to 30 nH plus the capacitor's own (estimate).
@@ -294,7 +307,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 
 - **nerv's end: two XT30 as well, one plus and one ground each,** cable clip right beside each (nerv, 2026-12-22, planned, no place yet: on hold until the chest is decided). The locking Molex Mega-Fit 2x2 is out: mated it stands 16.8 mm high, nerv has 11. **XT30 have no latch,** so the clips have to hold them.
 - **This board's end: two XT30PW-F side by side,** because only 8 mm of height are allowed. Each carries one plus and one ground. Rated 15 A for good and 30 A for a minute (Amass, plug half).
-- **Not one plug per channel:** with one open, the other channel has only two capacitors, up to 57.3 V.
+- **Not one plug per channel:** with one open, the other channel has only two capacitors, up to 57.3 V in an older, simpler sum.
 
 **How an open contact is found: a 2 mohm resistor in series with each of the four, and an amplifier on three.** What goes in through the two plus contacts comes out through the two grounds, so ground 2 is plus 1 + plus 2 - ground 1.
 
@@ -335,7 +348,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
   - **First reading 110 us after the pulse began, then every 10 us: plus 1, plus 2, ground 1, ground 1, plus 2, plus 1.** Averaged per contact, so the falling current (0.02 to 0.1 A per us) cancels out.
   - **Total (plus 1 + plus 2) at least 6 A,** otherwise the test failed: no start.
   - The total has to fit the bus's drop, so the same fault on both contacts of a pair shows.
-  - **Each amplifier's zero is read right before the pulse. Above 25 mV at its output: failed. It isn't subtracted:** an amplifier can't go below its lowest output (up to 25 mV, TI), so a negative error looks like zero, and subtracting makes a good contact look worse.
+  - **Each amplifier's zero is read right before the pulse. Above 30 mV at its output: failed (25 is the healthy limit, the converter adds a step or two, audit). It isn't subtracted:** an amplifier can't go below its lowest output (up to 25 mV, TI), so a negative error looks like zero, and subtracting makes a good contact look worse.
   - Whether U20 catches this cleanly: bench.
 
 **audit's reading (2026-12-22): no single contact and no single part on this board ends braking. One thing still could: a single 2x2 plug at nerv.** If its latch breaks or it isn't pushed in fully, all four contacts can go together, also after a good test. Help: a latch that is visibly closed, the cable fixed close to the plug, a pull test at assembly. Two separate plugs would solve it. **Decided (coordinator, 2026-12-22): both XT30 at nerv from the first build on, in the overhead support too. nerv doesn't start if either is missing or open.** Each cable has its own clip, so one loose clip can't free both plugs. The shaking test in the support checks the clips.
@@ -366,7 +379,7 @@ Any failed step marks that channel in `BRK_STAT`, and nerv doesn't arm.
 | Open contact shows at most | 3.9 % | 1.7 % | 7.7 % | below 25 |
 | The same at 6 A steady | 44.1 / 5.0 % | 42.8 / 2.2 % | 41.2 / 10.3 % | |
 
-With one channel only, ground 2 would fall to 37 to 41 %. That's why both pulse. Assumed: pack and wires 50 to 130 mohm, four port diodes, 2 steps of the converter after averaging.
+With one channel only, ground 2 would fall to 37 to 41 %. That's why both pulse. **Assumed, the bench decides:** pack and wires 50 to 130 mohm, four port diodes, 2 steps of the converter after averaging. The motors' own capacitors are left out. They can feed the refill too, which changes the total (the 6 A and the comparison with the bus's drop), not the shares. **Passed by audit on paper at `a61fafef`.**
 
 **`Q3` stuck on isn't noticed by this board (audit):** the bus then sits about 8 V lower during precharge, on top of the 6 V that the board's own 2.7 mA already cost behind nerv's 2.35k. **Open with nerv:** ports only on once the brake bus is close enough to the pack. Which limit, and whether nerv measures the brake bus at all, is asked.
 
@@ -402,7 +415,7 @@ A dead decider, switch, choke or resistor costs one channel only, the other hold
 | Start block at 0.165 ohm per capacitor: **part of the protection (audit, 2026-12-23)** | no run with motors before the firmware has it and it was tested with added resistors (BENCH.md). No program path skips it. A measurement that fails or makes no sense also means no start | brake |
 | Coil 2222SQ-221 or -271 | decide with the maker's sheet: at least 0.2 uH with all tolerances, and the height | brake |
 | Load box: open ratings, two fuses, 10 A diode | only once Cam agrees to the build | brake, audit |
-| multisim's cases not run yet: **a short at the pads with 220 nH first** (the coil alone has to keep it under 400 A), then nothing brakes at all, false trips | needed before anyone signs | multisim |
+| multisim's cases not run yet: **a short at the pads with 220 nH first** (the coil alone has to keep it under 400 A), nothing brakes at all, false trips, **one capacitor open and one hidden bad one** | needed before anyone signs | multisim |
 
 ## After multisim's run: what is drawn and what is still open
 
@@ -754,5 +767,6 @@ nerv keeps the full list (`electronics/nerv/STATUS.md`).
 
 ```
 VCAD_KICAD_SYMBOLS=<KiCad symbols + lib> VCAD_KICAD_FOOTPRINTS=<KiCad footprints + lib> vcad export brake.loon brake.vcad --no-cache
-node calc.ts; node chatter.ts 60 11; node cutoff.ts 24 11; node peaks.ts 7 500; node margin.ts 2 7 220; node plate.ts; node contacts.ts
+node calc.ts; node chatter.ts 60 11; node cutoff.ts 24 11; node peaks.ts 7 500; node margin.ts 2 7 220; node plate.ts; node contacts.ts; node esr.ts; node cover.ts
+node chain.ts 3 2 20 0 7 250 .2 1 20 3 1 0 1   # one capacitor open, one at 1 ohm (last number, 0 = gone too)
 ```
