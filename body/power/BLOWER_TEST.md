@@ -78,7 +78,7 @@ The motors' own sensors don't count here, there are no motors in the box. **All 
 
 **Why e:** hart gets 5 to 6 W from the pack into the air by hand, but nobody has measured how the heat gets out through the case. Once nothing rises any more, all 10 W go into the air. So e shows what happens if the pack passes on about twice as much as expected.
 
-**An aged pack lasts only 9 to 12 minutes** by hart's figures, so the 15 in c are on the safe side.
+**An aged pack lasts only 9 to 12 minutes** by hart's figures, so the 15 in c are on the safe side. **c is the hard case, not the normal one:** the first robot uses only about half the charge and no aged pack, so its walks are shorter and nearer to 19 W (hart).
 
 **A pass with a, b and c holds only with a time limit** (audit): motors on for at most **20 minutes at a time, 15 with an aged pack,** standing included. nerv counts. **The next start only once pack and neck air are no warmer than they were at the start of b,** with an aged pack at the start of c. d is done and reported all the same.
 
