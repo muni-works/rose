@@ -1430,3 +1430,13 @@ Front and back stay at 70, the lever there is 40, so the force limit protects. 1
 The last line is one finger (12 mm) in one case (0.7 back and 0.7 up), under audit's 33. Centred, everything from 30 on is 90 or more.
 
 **Desk nod: about 10 degrees a second, cut-off at 15 (audit).** 20 down take 2 s. The shoulder stays at 41.
+
+**Desk turning: about 20 degrees a second, cut-off at 25 (audit, 23 December).** A quarter turn takes about 4.5 s. The nod stays at 10 and 15.
+
+**Softer chin against the 12 mm chin before (`chincmp.mjs`, for rose):** seen from below, front, back and side on a 0.5 mm grid, no point of the new shape is further out. Skin 608 instead of 613 cm2, its middle 0.1 mm further back and 0.6 higher, so about 0.1 mm for the whole head.
+
+**What the first head weighs, the part that nods (`balance.mjs`, tray, gas way and block included, nothing weighed):** about 907 g, 8.7 mm behind the nod axis and 45.6 above. All parts light or all heavy: 666 to 1,236 g. If only the back or only the front is heavy: 15.4 or 2.7 behind. By chance alone, one sigma: 47 g, 1.2 and 1.0 mm. The safety weight stays 1.5 kg.
+
+**Joint (gryp, by hand):** the bracket holds the head to the shoulder within 0.32 mm in each direction. About 0.5 of the 1 mm is left for both shells, the head's seat and give. gryp's arms get 0.5 mm of room at the screws, the head is set with a gauge and then fixed so it can't slip.
+
+**Main board, cable from `J11` to the USB-C at the back:** it can't go under the board near the middle, the neck's shoulder reaches up to z 62.5 there when the head leans back. Asked nogn for a cut corner: y 30 to 38, z 63 to 68. Then about 70 mm of cable plus slack, by hand.

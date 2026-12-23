@@ -1,0 +1,10 @@
+// Softer chin against the 12 mm chin before: outermost surface seen from below, front, back and side on a 0.5 mm grid, and the shell's middle.
+import fs from'fs';const S=.5,W=600
+const load=n=>{const b=fs.readFileSync(n+'.bin');return new Float32Array(b.buffer,b.byteOffset,b.length/4)}
+const map=(F,u,v,w,sg)=>{const M=new Float32Array(W*W).fill(-1e9);for(let i=0;i<F.length;i+=19){const p=[0,3,6].map(k=>[F[i+k+u]/S+W/2,F[i+k+v]/S+W/2,sg*F[i+k+w]]);const[a,b,c]=p,d=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]);if(Math.abs(d)<1e-9)continue
+for(let y=Math.max(0,Math.ceil(Math.min(a[1],b[1],c[1])));y<=Math.max(a[1],b[1],c[1])&&y<W;y++)for(let x=Math.max(0,Math.ceil(Math.min(a[0],b[0],c[0])));x<=Math.max(a[0],b[0],c[0])&&x<W;x++){const s=((x-a[0])*(c[1]-a[1])-(c[0]-a[0])*(y-a[1]))/d,t=((b[0]-a[0])*(y-a[1])-(x-a[0])*(b[1]-a[1]))/d;if(s<-1e-6||t<-1e-6||s+t>1+1e-6)continue;const z=a[2]+s*(b[2]-a[2])+t*(c[2]-a[2]);if(z>M[y*W+x])M[y*W+x]=z}}return M}
+const A=load('nt'),B=load('c2')
+for(const[n,u,v,w,sg]of[['below',0,1,2,-1],['front',1,2,0,1],['back',1,2,0,-1],['side',0,2,1,1]]){const a=map(A,u,v,w,sg),b=map(B,u,v,w,sg);let mx=[-9],mn=[9],nw=0,g=0,h=[0,0,0];for(let i=0;i<a.length;i++){if(b[i]<-1e8)continue;if(a[i]<-1e8){nw++;continue}const d=b[i]-a[i],at=[(i%W-W/2)*S,((i/W|0)-W/2)*S,(sg*b[i]).toFixed(1)];g++;if(d>.05)h[0]++;if(d>.2)h[1]++;if(d>.5)h[2]++;if(d>mx[0])mx=[d,...at];if(d<mn[0])mn=[d,...at]}
+console.log(n,'cells',g,'only in new',nw,'| further out than before by at most',mx[0].toFixed(3),'at',mx.slice(1).join(' '),'| further in by at most',(-mn[0]).toFixed(1),'at',mn.slice(1).join(' '),'| cells out >0.05/0.2/0.5:',h.join('/'))}
+const mid=F=>{let T=0,c=[0,0,0];for(let i=0;i<F.length;i+=19){const t=F.subarray(i,i+9),u=[t[3]-t[0],t[4]-t[1],t[5]-t[2]],v=[t[6]-t[0],t[7]-t[1],t[8]-t[2]],m=[0,1,2].map(k=>(t[k]+t[k+3]+t[k+6])/3);if(m[2]>33.6&&(Math.hypot(m[0]+5,m[2]-50)/43.6)**2.5+(Math.abs(m[1])/33.6)**2.5<1)continue;const a=.5*Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]);T+=a;m.forEach((q,k)=>c[k]+=a*q)}return[T/100,c[0]/T,c[2]/T].map(q=>q.toFixed(1))}
+console.log('skin cm2, x, z before',mid(A),'now',mid(B))
