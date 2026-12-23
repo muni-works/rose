@@ -11,6 +11,13 @@ Two plastic test prints. Try them on the real motors **before any metal arm half
 2. All six screws go in by hand and clamp the gauge before they reach the bottom. If it still wobbles with tight screws, a screw is bottoming out: stop.
 3. Turn it by hand once round. Nothing scrapes, a gap of about 0.8 stays all round to the fixed front.
 
+**EL05: three numbers to note, before the gauge goes on** (calliper, one minute)
+- **Depth of the M4 holes.** Turn an M4x6 by hand into a bare hole until it stops, and measure from the disc to the underside of its head. 6 minus that is the real depth. Paper says 3.0. The screws of the arm half reach 2.7 at most, so **below 2.8: stop**.
+- **Thickness of the three pins.** Paper says 4. The holes in gryp's hub are reamed to fit this number.
+- **How far the pins stand out.** Paper says 3.0. The hub's holes are 3.3 deep.
+
+This gauge also covers gryp's hub: same disc, same pins, same six holes. It fits in three positions, 120° apart, and so does the hub.
+
 **RS00** (`fit-gauge-rs00.stl`, six M3x8)
 1. It lies flat on the disc.
 2. All six screws clamp it before they reach the bottom.
