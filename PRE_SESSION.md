@@ -35,9 +35,9 @@ Once, not per session. Until all of it is ticked, there is no session at all.
 - [ ] 7. **Hands and arms:** for tests in the support the hands are empty and the upper arms at most 20° forward, or the elbows straight, so that the bow can't hit them. **For a test with a raised arm:**
   - **one arm only,** the other hangs
   - not before the new chest and waist parts are built and measured, the first RS02 has passed its brake check, and the coordinator has said yes in writing. Until then raised arms are tied down or left off, and no arm goes more than 60° outward
-  - only in the support, with its own written procedure: the bow over the head can hit a raised arm
+  - only in the support, or seated without it as in [`MINI-TO-WALKING.md`](body/MINI-TO-WALKING.md), "Testing a raised arm". With its own written procedure: bow and lugs of the support are in the way of a raised arm, some poses touch from 75° on ([`SUPPORT.md`](body/SUPPORT.md))
   - **nothing in the hand of an arm raised above level**
-- [ ] 8. **Stop cable plugged in,** hanging free from the frame with a loop of slack.
+- [ ] 8. **Charger out. Charge only with the battery cut-off open:** nothing on the robot notices a charger. **Stop cable plugged in,** hanging free from the frame with a loop of slack.
 
 ## Cut-off closed
 **The motors switch on for the first time in box 12, so box 11 comes before it and stays ticked until the end.** After every start nerv only arms once the stop button was pressed and turned back.
@@ -45,9 +45,8 @@ Once, not per session. Until all of it is ticked, there is no session at all.
 - [ ] 9. **Battery** charged for the session. The robot sits down and switches its motors off at 42 V at the latest.
 - [ ] 10. **Limits read back:** the program shows the torque and joint limits of every motor, and they are the ones above.
 - [ ] 11. **Nobody within 1.5 m of the feet,** in any direction, as long as the motors can switch on, the person with the stop button included. **2.5 m from the shoulder** if anything is in a hand. **Nobody within reach of the head,** also with the motors off: without power it can drop to its stop and squeeze a finger.
-- [ ] 12. **Charger check, once a day:** stop button pressed, plug the charger in at the robot's back, step out of the circle. Turn the button back and try to arm. **It must refuse.** If it arms: press stop, no session, the switch at the socket is stuck. Afterwards press stop again and unplug the charger.
-- [ ] 13. **Battery cut-off** pulled once with the motors holding a small load, the strap tight: they lose power. Close it again. One person stays at it and does nothing else.
-- [ ] 14. **Stop button,** pressed once with the motors unloaded and the strap tight: they lose power and stay off until somebody turns the button and starts again. Pull its plug once: the same. Again after every plugging in and after 4 hours.
+- [ ] 12. **Battery cut-off** pulled once with the motors holding a small load, the strap tight: they lose power. Close it again. One person stays at it and does nothing else.
+- [ ] 13. **Stop button,** pressed once with the motors unloaded and the strap tight: they lose power and stay off until somebody turns the button and starts again. Pull its plug once: the same. Again after every plugging in and after 4 hours.
 
 | Date | Robot | `Q1`, all readings | Minutes walked since the last crack check | At the cut-off | At the stop button and winch |
 |---|---|---|---|---|---|

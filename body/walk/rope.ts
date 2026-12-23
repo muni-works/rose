@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 const base: Opt = JSON.parse(readFileSync(new URL('./gait.json', import.meta.url), 'utf8')), D = Math.PI / 180
 const [, , what = 'off', KG = '28', SL = '.05', KL = '30000'] = process.argv, kg = +KG, slack = +SL, k = +KL
 const [PK, PUSH, ARMS, DIR] = (process.env.ARM ?? '180,2.292,2,front').split(','), TP = Math.PI * +PUSH / 2 / +PK // a half sine
-const EYE = +(process.env.EYE ?? .356), BOW = .305, ABOVE = 1, BEAR = .058 // lifting points, bow, anchor above the lifting points; the waist motor's front bearing above the pelvis' zero (a guess: a few mm behind its front face)
+const EYE = +(process.env.EYE ?? .3635), BOW = .2975, ABOVE = 1, BEAR = .058 // lifting points, bow, anchor above the lifting points; the waist motor's front bearing above the pelvis' zero (a guess: a few mm behind its front face)
 const body = (x: string) => x.replace('<body name="torso">', `<body name="torso"><site name="ws" pos="0 0 ${BEAR}"/>`).replace('</worldbody>', '</worldbody><sensor><force site="ws"/><torque site="ws"/></sensor>')
 const len = (a: number[]) => Math.hypot(...a)
 const one = (i: number) => {
@@ -31,7 +31,7 @@ const one = (i: number) => {
     if (t > .5 && (what !== 'arms' || t < t0 + .1)) { r.wM = Math.max(r.wM, len([s6[3], s6[4]])); r.wF = Math.max(r.wF, len(s6.slice(0, 3))) }
     if (F > 200) { const x = col(0); r.log.push([F, Math.atan2(f.reduce((a, v, j) => a + v * x[j], 0), f.reduce((a, v, j) => a + v * z[j], 0)) / D, Math.asin(f.reduce((a, v, j) => a + v * y[j], 0) / F) / D, ...s6]) }
     if (F > r.F) { r.F = F; r.at = t - t0 }
-    if (F > 0) { const fy = Math.abs(f.reduce((a, v, j) => a + v * y[j], 0)), fn = Math.abs(f.reduce((a, v, j) => a + v * n[j], 0)); r.pin = Math.max(r.pin, Math.hypot(fn / 2 + fy * BOW / .19, fy)) }
+    if (F > 0) { const fy = Math.abs(f.reduce((a, v, j) => a + v * y[j], 0)), fn = Math.abs(f.reduce((a, v, j) => a + v * n[j], 0)); r.pin = Math.max(r.pin, Math.hypot(fn / 2 + fy * BOW / .248, fy)) }
     if (cut) { r.knee = Math.min(r.knee, ...id.kn.map((c: number) => d.xpos[3 * c + 2] - .045)); r.chest = Math.min(r.chest, d.xpos[b + 2]); r.sway = Math.max(r.sway, len([eye[0] - A[0], eye[1] - A[1]])); r.tilt = Math.max(r.tilt, h.tilt) }
     if (!cut || !hits) return null
     return h.qa.map((a, l) => a.map((c, j) => what === 'stiff' ? Math.max(-26, Math.min(26, 220 * (hold[l][j] - d.qpos[c]) - 5 * d.qvel[h.va[l][j]])) : 0)) }

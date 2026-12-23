@@ -49,6 +49,7 @@
   [both [fn [sy] [union [cx [* sy 45.0] 102.0 1.7 42.0 56.0] [cx [* sy 45.0] 152.0 1.7 42.0 56.0]]]]            ; converter, behind: M3
   [both [fn [sy] [union [cx [* sy 41.25] 183.75 1.25 42.0 56.0] [cx [* sy 41.25] 243.3 1.25 42.0 56.0]]]]       ; nerv, in front: M3 threads, 8 mm spacers
   [union [cx -47.4 264.0 1.25 47.0 56.0] [cx -31.4 264.0 1.25 47.0 56.0]]                                       ; clamp for nerv's USB cable: M3 threads
+  [union [cx 14.0 264.0 1.25 42.0 56.0] [cx -14.0 264.0 1.25 42.0 56.0]]                                       ; bracket of the fuse holder, behind: M3 threads
   [union [ext-x [rr-pts -37.0 37.0 108.0 146.0 8.0] 42.0 56.0] [ext-x [rr-pts -58.0 58.0 99.0 166.0 8.0] [+ XF 4.0] 56.0]]
   [ext-x [rr-pts -66.0 66.0 270.0 308.0 14.0] 42.0 56.0]
   [union [ext-x [rr-pts -34.0 34.0 190.0 248.0 8.0] 42.0 56.0] [ext-x [rr-pts -54.0 54.0 176.0 258.0 8.0] [+ XF 4.0] 56.0]]]]]
@@ -60,7 +61,8 @@
 [let cnc-chest-rear [cut [ext-x upright-pts [- XB 10.0] XB] #[
   [arm-holes #[#[-49.0 -36.5] #[-49.0 33.5]]]
   [end-holes -49.0]
-  [ext-x [rr-pts -46.0 46.0 99.0 141.0 12.0] -55.0 -43.0]                                                          ; room for the charging socket. Its screw holes wait until it is chosen
+  [ext-x [rr-pts -46.0 46.0 99.0 141.0 12.0] -55.0 -43.0]                                                          ; room for the charging socket
+  [union [cx 54.0 120.0 1.25 -55.0 -43.0] [cx -54.0 120.0 1.25 -55.0 -43.0]]                                        ; bracket of the charging socket: M3 threads
   [ext-x step-pts -55.0 [- XB 4.0]]
   [both [fn [sy] [fold-u [map [fn [z] [cx [* sy 28.0] z 1.65 -55.0 -43.0]] #[160.0 220.0 240.0 300.0]]]]]]]]        ; resistors: M4 threads
 
@@ -84,6 +86,18 @@
   [fold-u [map [fn [k] [let a [* D2R [+ 200.0 [* 60.0 k]]] [cz [* 12.0 [cos a]] [* 12.0 [sin a]] 1.65 [- Z_NP 1.0] [+ Z_NP 11.0]]]] [range 0 6]]]
   [cz 0.0 0.0 16.7 [+ Z_NP 9.1] [+ Z_NP 11.0]]                    ; room for the 32 mm pad under skul's part. 33.4 wide, so no thin lip is left at the slot
   [ext-z [flatten #[[arc 0.0 0.0 24.5 -60.0 60.0 40] [arc 0.0 0.0 16.5 60.0 -60.0 40]]] [- Z_NP 1.0] [+ Z_NP 11.0]]]]]
+
+; ---- 5. Two brackets, cut from 3 mm 6061 sheet, flat ----
+; round hole of radius r with a flat on top, d above the middle; a is the angle from the top to the flat's end
+[let dee [fn [y z r a] [arc y z r [+ 90.0 a] [- 450.0 a] 48]]]
+; charging socket Weipu SP1312: hole 13 with a 12.3 flat. On 7 mm spacers behind the rear plate, M3x16
+[let cnc-socket-bracket [cut [ext-x [rr-pts -61.0 61.0 108.0 132.0 4.0] -64.0 -61.0] #[
+  [ext-x [dee 0.0 120.0 6.5 26.84] -65.0 -60.0]
+  [union [cx 54.0 120.0 1.7 -65.0 -60.0] [cx -54.0 120.0 1.7 -65.0 -60.0]]]]]
+; fuse holder Schurter 0031.1622: hole 16 with a 15 flat. On the back of the front plate, its cap in the upper window, M3x8
+[let cnc-fuse-bracket [cut [ext-x [rr-pts -20.0 20.0 258.0 304.0 4.0] 40.0 43.0] #[
+  [ext-x [dee 0.0 289.0 8.0 28.955] 39.0 44.0]
+  [union [cx 14.0 264.0 1.7 39.0 44.0] [cx -14.0 264.0 1.7 39.0 44.0]]]]]
 
 ; ---- What is bolted on, as plain blocks: for fit and pictures ----
 [let act-j1-l [at-j1  1.0 rs02-body]] [let act-j1-r [at-j1 -1.0 rs02-body]]

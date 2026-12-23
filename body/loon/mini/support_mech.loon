@@ -12,33 +12,34 @@
 [let cut [fn [body tools] [fold body [fn [acc t] [difference t acc]] tools]]]
 [let both [fn [f] [union [f 1.0] [f -1.0]]]]
 
-[let PIN_Y 97.3] [let PIN_Z 356.0]        ; pin 12 mm, along y
+[let PIN_Y 124.0] [let PIN_Z 363.5]       ; pin 12 mm, along y
 [let Z_NT 330.5]                          ; top of the neck plate
 
-; ---- 1. Lug, milled 7075-T6. Beyond the neck plate its underside is at 337: lymb's shoulder cap turns under it (up to 331.3) ----
+; ---- 1. Lug, milled 7075-T6. Low under the head, 50 mm from it at every turn and nod; further out it rises over lymb's shoulder cap ----
 ; the slot's floor falls 20 degrees to the middle, so the bow stops at 70 degrees to the front and back
 [let cnc-support-lug [cut [fold-u #[
-    [ext-z #[#[57.0 22.0] #[57.0 58.0] #[-57.0 58.0] #[-57.0 22.0] #[-41.0 22.0] #[-20.0 39.0] #[20.0 39.0] #[41.0 22.0]] Z_NT 341.5]
-    [ext-x #[#[46.0 336.0] #[56.0 336.0] #[56.0 337.0] #[112.0 337.0] #[112.0 347.5] #[46.0 347.5]] -40.0 40.0]
-    [ext-y #[#[-40.0 340.0] #[40.0 340.0] #[40.0 354.8] #[18.0 368.0] #[-18.0 368.0] #[-40.0 354.8]] 79.0 112.0]]] #[
-  [both [fn [s] [fold-u #[[ext-z [ngon [* s 49.0] 30.0 2.75 48] 329.0 343.0] [ext-z [ngon [* s 49.0] 50.0 2.75 48] 329.0 343.0]]]]]   ; M5 down through the neck plate into the uprights
-  [both [fn [s] [ext-z [ngon [* s 28.0] 68.0 6.5 48] 335.0 349.0]]]                                                                    ; second strap
-  [ext-y [ngon 0.0 PIN_Z 6.05 48] 78.0 113.0]
-  [ext-y #[#[0.0 342.804] #[41.0 357.727] #[41.0 370.0] #[-41.0 370.0] #[-41.0 357.727]] 91.0 103.6]]]]
+    [ext-z #[#[57.0 22.0] #[57.0 58.0] #[-57.0 58.0] #[-57.0 22.0] #[-41.0 22.0] #[-20.0 39.0] #[20.0 39.0] #[41.0 22.0]] Z_NT 336.8]
+    [ext-x #[#[46.0 332.0] #[56.0 332.0] #[56.0 330.8] #[98.0 330.8] #[124.0 344.7] #[142.0 344.7] #[142.0 375.5] #[112.0 375.5] #[90.0 352.5] #[76.0 343.0] #[56.0 336.4] #[46.0 336.0]] -40.0 40.0]]] #[
+  [both [fn [s] [fold-u #[[ext-z [ngon [* s 49.0] 30.0 2.75 48] 329.0 339.0] [ext-z [ngon [* s 49.0] 50.0 2.75 48] 329.0 339.0]]]]]   ; M5 down through the neck plate into the uprights
+  [both [fn [s] [fold-u #[[ext-z [ngon [* s 28.0] 83.4 6.5 48] 329.0 360.0] [ext-z #[#[[* s 19.0] 75.5] #[[* s 42.0] 75.5] #[[* s 42.0] 116.0] #[[* s 19.0] 116.0]] 328.0 337.0]]]]]                                                                    ; second strap
+  [ext-y #[#[17.0 376.1] #[41.0 361.7] #[41.0 377.0] #[17.0 377.0]] 88.0 143.0]
+  [ext-y #[#[-17.0 376.1] #[-17.0 377.0] #[-41.0 377.0] #[-41.0 361.7]] 88.0 143.0]
+  [ext-y [ngon 0.0 PIN_Z 6.05 48] 85.0 143.0]
+  [ext-y #[#[0.0 350.304] #[42.0 365.591] #[42.0 377.5] #[-42.0 377.5] #[-42.0 365.591]] 117.7 130.3]]]]
 
-; ---- 2. Bow, cut from 24 mm 7075-T651 plate. 340 mm free inside, 284 from pin to its underside, 305 to the shackle's hole ----
-[let half-in #[#[91.3 344.0] #[91.3 383.0] #[170.0 451.0] #[170.0 588.0] #[118.0 640.0]]]
-[let half-out #[#[103.3 344.0] #[103.3 377.0] #[188.0 445.0] #[188.0 596.0] #[126.0 658.0] #[40.0 658.0] #[18.0 680.0]]]
+; ---- 2. Bow, cut from 24 mm 7075-T651 plate. 236 mm free inside at the pins, 300 above, 276 from pin to its underside, 297 to the shackle's hole ----
+[let half-in #[#[118.0 351.5] #[118.0 380.0] #[150.0 438.0] #[150.0 560.0] #[96.0 640.0]]]
+[let half-out #[#[130.0 351.5] #[130.0 376.0] #[170.0 436.0] #[169.0 566.0] #[108.0 658.0] #[40.0 658.0] #[18.0 680.0]]]
 [let mir [fn [p] #[[neg [nth p 0]] [nth p 1]]]]
 [let rev [fn [pts n] [map [fn [k] [nth pts [- [- n 1] k]]] [range 0 n]]]]
 [let bow-pts [flatten #[half-out [rev [map mir half-out] 7] [map mir half-in] [rev half-in 5]]]]
 ; each foot is rounded about the pin, 16-sided, so it can swing in the slot
-[let foot-cut [fn [s] #[#[[* s 12.0] 343.0] #[[* s 13.0] 343.0] #[[* s 13.0] 353.6] #[[* s 12.0] 353.6] #[[* s 10.17] 349.2] #[[* s 6.79] 345.83] #[[* s 2.386] 344.0] #[[* s 2.386] 343.0]]]]
+[let foot-cut [fn [s] #[#[[* s 12.0] 350.5] #[[* s 13.0] 350.5] #[[* s 13.0] 361.1] #[[* s 12.0] 361.1] #[[* s 10.17] 356.7] #[[* s 6.79] 353.33] #[[* s 2.386] 351.5] #[[* s 2.386] 350.5]]]]
 [let cnc-support-bow [cut [ext-x bow-pts -12.0 12.0] #[
   [both [fn [s] [ext-y [ngon 0.0 PIN_Z 6.05 48] [- [* s PIN_Y] 8.0] [+ [* s PIN_Y] 8.0]]]]
   [both [fn [s] [ext-y [foot-cut 1.0] [- [* s PIN_Y] 8.0] [+ [* s PIN_Y] 8.0]]]]
   [both [fn [s] [ext-y [foot-cut -1.0] [- [* s PIN_Y] 8.0] [+ [* s PIN_Y] 8.0]]]]
   [ext-x [ngon 0.0 661.0 6.5 48] -13.0 13.0]]]]
 
-[let pin [fn [s] [ext-y [ngon 0.0 PIN_Z 6.0 48] [if [> s 0.0] 74.0 -114.0] [if [> s 0.0] 114.0 -74.0]]]]
+[let pin [fn [s] [ext-y [ngon 0.0 PIN_Z 6.0 48] [if [> s 0.0] 102.0 -144.0] [if [> s 0.0] 144.0 -102.0]]]]
 [let support-parts [fold-u #[cnc-support-lug [rotate 0.0 0.0 180.0 cnc-support-lug] cnc-support-bow [pin 1.0] [pin -1.0]]]]

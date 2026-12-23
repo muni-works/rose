@@ -7,7 +7,7 @@
 > **History on this page:** hart, audit, the panel board and the chest blowers no longer exist. The battery is a bought pack, the coordinator does the safety review.
 
 - **The frame parts of legs and chest are redrawn** as complete parts with motor mounts and screw holes: [`LEG.md`](loon/mini/LEG.md), [`CHEST.md`](loon/mini/CHEST.md), [`PELVIS.md`](loon/mini/PELVIS.md). What is open in each is listed there.
-- **All parts with prices:** [`PARTS-MINI.md`](PARTS-MINI.md), about $13,050. **Weight:** 27.1 kg, [`MASS.md`](mass/MASS.md).
+- **All parts with prices:** [`PARTS-MINI.md`](PARTS-MINI.md), about $13,075. **Weight:** 27.3 kg, [`MASS.md`](mass/MASS.md).
 - **In simulation it walks,** slowly, and takes a moderate shove: [`WALK.md`](walk/WALK.md).
 - **Before any metal is cut:** measure one real motor of each type and the real battery, review the drawings, and measure each exported file against its drawing. Only that exact file counts.
 - **Covers can wait.** The first steps need none.
@@ -58,9 +58,19 @@ Until the robot is proven to get down safely when its head computer dies, **it w
 | 1 | Pelvis frame, waist motor bracket, hip arms x2 | drawn | review |
 | 2 | Shins, ankle crosses, cranks, rods, foot plates | drawn, rod ends and bushings chosen | review, cable clips |
 | 3 | Thighs, upper and lower half | drawn | review |
-| 4 | Chest: two uprights, deck, neck plate | drawn | charging socket, the waist motor's own bearing |
+| 4 | Chest: two uprights, deck, neck plate | drawn | the waist motor's own bearing |
 
 **Before cutting any of these:** measure a real motor, get vcad's all-clear for the part, and check the finished drawing against the motor maker's.
+
+## Testing a raised arm
+**Planned (coordinator, 2026-12-23), nothing drawn. Not before the first RS02 has passed its brake check** and the other conditions in [`CHEST.md`](loon/mini/CHEST.md), "The waist motor's bearing", are met.
+- [ ] **The robot sits. Its legs have no power.** One arm at a time, nothing in the hand.
+- [ ] **The support's bow and both lugs are off,** with the short screws in. They would be in the arm's way: [`SUPPORT.md`](SUPPORT.md), "Bow and lugs".
+- [ ] **A bracket at the back holds the chest to a fixed post.** It uses the rear screw holes of the lugs and passes under the back of the head. It's a tool, not a robot part. It has to hold an arm hitting its stop, 230 N.m, which would tip a seated robot otherwise. Not drawn, not calculated.
+- [ ] lymb has checked the arm swinging backward against bracket and post.
+- [ ] Nobody within reach of the arm. Own written procedure.
+
+**Walking with a raised arm** comes only once the robot walks safely without the support.
 
 ## After the first steps
 | Part | What is wrong | Waits for |
