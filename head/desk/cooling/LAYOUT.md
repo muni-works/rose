@@ -1686,18 +1686,17 @@ hart's board between the cameras and its small sensor board are out of the head.
 
 ## Simplified by Cam, 23 December: this replaces everything above where they disagree
 
-"No clutches, just motors. No extra boards. No oil." No springs, no extra gears, no battery in the head, nogn dropped. Computer: Cam's Orin NX on Cam's carrier, SSD, cooler, two Pi v2 cameras. skul owns neck and chuk, chuk v3 for head and arm.
+"No clutches, just motors. No extra boards. No oil." No springs, no extra gears, no battery in the head, nogn dropped. Computer: Cam's Orin Nano Super developer kit, its bare board, SSD, cooler, two Pi v2 cameras. skul owns neck and chuk, chuk v3 for head and arm.
 
-**Does the computer fit (`kitfit.rs`, blocks, 3 of wall and 2 of air, first argument the shape, second how much bigger the head is all round; calculated)?** Carrier not known yet.
-- **Dev kit size, 100 x 79, 31 high: no.** Board, ports and cooler need the head about 4 bigger all round, with 20 for plugs about 8.
-- **At most, 31 high:** about 72 x 70 or 80 x 60. **87 x 52 and 28 high (Seeed A603) fits.** Frame, plugs of the small one and air not counted.
-- **Cam's board is the Orin Nano Super Developer Kit** (23 December). NVIDIA's size with ports, feet and cooler: 103 x 90.5 x 34.8. In blocks it fits once the head is 10 bigger on every side, so about 147 x 125 x 141 instead of 127 x 105 x 121, plugs and air not counted. The "4 to 8 bigger" above was for a smaller guess. Cam chooses.
-- **Small carrier (option A): the A603 is out,** its data sheet has one camera connector. **Connect Tech Hadron-DM (NGX024)** instead, from its manual CTIM-00088 rev. 0.18 and data sheet, nothing measured, not ordered:
-  - Takes Orin Nano and Orin NX, both with the "Super" mode. Two 22-pin camera connectors, so each Pi v2 needs a 22-to-15 cable. Wi-Fi slot 2230. **SSD only 2242 or 2230, not 2280.** Fan 5 V. Input 9 to 60 V.
-  - 82.65 x 58.8, 41.4 high with its own cooler (58 x 38 x 18), SSD and Wi-Fi. **Fits today's head** in blocks, also with 10 for plugs on one long side and 4 of air at the fan. With a cooler of 70 x 50 x 22, a guess for the kit's own, only lying across.
-  - **Two USB ports only:** nerv and the CAN adapter take both. Speaker and microphones by USB would need a small hub. No CAN on the board itself.
-  - The kit's cooler sits on the module and comes along. Its size and whether it clears this carrier are not in the sheets found. The maker's own software has to be installed on the module.
-  - **Heat, by hand, air through the head guessed at 1.2 l/s, room 35 C:** 25 W module, 30 W in all: air 21 warmer, chip near 80 C (limit 99). NX at 40 W: over the limit. So 25 W is the cap until measured.
+**Cam's own board, the bare Orin Nano Super kit board (100 x 79) with module, cooler and fan, fits in today's head, outside unchanged** (23 December, `kitboard.rs`, calculated from NVIDIA's own 3D file, nothing measured). This replaces the earlier "no" and "10 bigger on every side" from `kitfit.rs`: that counted the tray, took all sockets as one block and kept too much room at the neck. No bought carrier.
+- **Place:** leans about 37 degrees over the nod motor, sockets to the robot's left, fan up and back. Middle of the board and turns (x y z, yaw pitch roll in radians): -18.24 -1.13 99.34, 3.120 0.640 -0.036.
+- **Smallest gap 1.5 with a 3 wall,** two separate calculations (1.56 and 1.53). A 2280 SSD under the board fits too (1.55). Speaker box 9 x 40 x 20 behind the mouth is a guess.
+- **USB:** bare plug Lumberg 2410 07 with our own wires, sticks out 7 to 8, two above each other in one double socket: 1.4. Wall 2.5 gives 1.8, wall 2 gives 2.2.
+- **Power:** no round plug fits (8 out leaves 0.4, 10 hits). J18 on the board is NVIDIA's second input, 9 to 20 V, 3 A at most, but drawn as two empty holes. A 2-pin connector there fits. Cam is asked.
+- **Desk:** charger at 20 V may be 21, the board takes 20. Proposed: two silicon diodes in a row in the computer's line in the base, to be measured before the board is connected. 15 V is out, the RS05 needs 15 at least. Not approved yet.
+- **Robot, 12 V:** 2.5 to 3 A. Mill-Max 0853 for the computer line, not 0906. Shared ground with the motors up to about 6 A, nerv checks.
+- **Open:** the rear half does not slide straight on over the board, the seam's groove catches the cooler by 0.9 and a plug by 1.0. Tilting it on not checked. Posts, knocks, cables, CAN adapter, microphones not placed. Assumed tolerance 0.5 for the shell and 0.3 for the mounts, a guess.
+- **Heat, by hand, air through the head guessed at 1.2 l/s, room 35 C:** 25 W module, 30 W in all: air 21 warmer, chip near 80 C (limit 99). NX at 40 W: over the limit. So 25 W is the cap until measured.
 - **Desk plug (Cam: USB-C, one small bought part that asks for 20 V):** SparkFun DEV-15801 with ST's STUSB4500. 35.6 x 33.0, socket sticks out about 1.3, 20.3 wide without the ears. 5 to 20 V, up to 5 A by its data sheet; the need is about 3 A by hand. Not ordered, stock not checked.
   - **Has to be set once over its two-wire bus before it goes in the base:** as sold it passes on any voltage. `POWER_ONLY_ABOVE_5V` on, and both higher requests at 20 V. Then a charger without 20 V gives no output and nothing moves. From the data sheet, to be tried on the bench with a 5 V and a 9 V charger before a motor is connected.
   - **Room (`base.mjs`):** pocket 39 wide, 40 deep, 10 high behind the back edge. Base stays 190 x 24, steel 4.55 kg, tips at 24.7 N at the lightest (22 needed). Calculated.
