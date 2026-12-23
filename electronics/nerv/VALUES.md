@@ -644,7 +644,22 @@ The 0.5 mΩ `WSK25120L500FEA` has no JLC stock, so RS1 is now Vishay **`WSK25121
 
       - **10k isn't the way back:** then the brake board's capacitors trip the port, and the port's own capacitors heat it too long.
       - The port test before each switch-on finds a short that's already there. It doesn't cover one that appears within those 15 ms.
-      - **Way out, already decided in principle by the coordinator:** a hot-swap type as `FET A`, the only one that takes this heat. **Requirement: 58 V, 45 A for 70 us at 85 C at ports 1 to 4, 15 A for 45 us at port 7.** Type open. No motor before that.
+      - **Way out, already decided in principle by the coordinator:** a hot-swap type as `FET A`, the only one that takes this heat. Type open. No motor before that. **"45 A for 70 us" is only true for today's transistor:** hot-swap types need more gate voltage for the same current, so they stay in between for longer. Each candidate has to be calculated with its own curves.
+      - ***Candidates,* not drawn** (ROHM sheets rev. 002 / rev. 001, curves read by eye, 58 V, case at 85 C, by hand; gate: 22 nF plus largest input capacitance of `FET A` plus 4 nF for `FET B`). Share of what the sheet's curve allows, switching on into a short:
+
+        | Port, type | trip | 100k | 68k | **47k** |
+        |---|---|---|---|---|
+        | 1-4, `RY7P250BM` (100 V, 1.86 mohm, 8 x 8 mm) | 45 A | 0.87 | 0.70 | **0.57** |
+        | same, highest trip | 53 A | **1.11, over** | 0.89 | **0.73** |
+        | 1-4, `RS7P200BM` (100 V, 4 mohm, 5 x 6 mm) | 53 A | 2.9 | 2.4 | 2.0, **over** |
+        | 7, `RS7P200BM` | 17.3 A | **0.64** | 0.53 | 0.43 |
+        | 6, `RS7P200BM` | 8.1 A | **0.25** | 0.20 | 0.16 |
+
+        - *Proposed:* `RY7P250BM` with 47k at 1 to 4, `RS7P200BM` with 100k at 6 and 7. Port 5 (10k) to be checked.
+        - **The curve isn't a guarantee.** ROHM writes on it: 10 % below the typical point of failure. Audit has to say which share is enough for that.
+        - 47k doubles the current into the brake bus: about 16 A at a 9 V gap instead of 8. Inrush with 300 uF of motors 2.6 A for 7 ms, about a third of the curve hot. *Both by hand.*
+        - Slower switching off through the larger gate: not calculated, multisim.
+        - The choice waits for the motors' measured capacitance (coordinator).
       - **Gap to the brake bus:** 8 A at 9 V falling to 0 within 3 ms. Sheet for 10 ms at 9 V about 11 A hot, so it passes by hand. At 14 V about 7 A allowed: doesn't pass, the 9 V limit is needed.
     - **Room:** 21 more 1210, 35 diodes, 21 small capacitors and the coils, about 6 to 7 cm2 over both sides without the coils, rough estimate. A new trial placement comes after multisim.
   - **`U2` has the same speed problem, but only once the breaker opens** (scratch copy of multisim's breaker model, predicted). `VIN` with 2 uF left in `C1`: 69 V/us from 0 A, **102 with 64 A flowing.** It never went below +10 V. With 4 uF left 54, with 6 uF 34. *Proposed, not drawn, the breaker is with multisim:* two more 10 uF at `C1`. It also takes 2 to 4 V off, but lifts the peak in a short from 204 to 240 A, so multisim has to run it. A filter would need about 0.7 us and 100 ohm in `CS-`, and at 1 mohm that shifts the slow trip by 18 A.
