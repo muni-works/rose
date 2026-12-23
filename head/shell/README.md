@@ -15,6 +15,6 @@
 - Closed, 137.5 cm3, about 140 g.
 - **Room (`gap.rs`, on the exported file):** board 1.22 at rest, frame 2.25 and 4.57.
 - **Correction:** while the halves slide on, the plain 2.5 wall passed the board by only 0.2 to 0.3, at (17,48,88) beside the left plugs and (17,-44,125) beside the cooler. The search for the board's place had allowed that. A print would have scraped there. With the wall at 1.85 at both spots it is 0.83. The frame passes with 1.9.
-- The push test on this file is running, the figures in `../frame/README.md` are from before the two new thin spots.
+- **100 N from outside:** at least 0.84 left to the board, calculated on this file. Table in `../frame/README.md`.
 
 The slices need the board's points, which are not in here (NVIDIA's model).
