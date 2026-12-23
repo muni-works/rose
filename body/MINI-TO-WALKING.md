@@ -47,8 +47,8 @@ Until the robot is proven to get down safely when its head computer dies, **it w
 
 | Step | Part | State | Still open |
 |---:|---|---|---|
-| 1 | Pelvis frame, waist motor bracket, hip arms x2 | drawn | inside corner of the hip arms has to be rounded |
-| 2 | Shins, ankle crosses, cranks, rods, foot plates | drawn | rod ends and bushings to choose |
+| 1 | Pelvis frame, waist motor bracket, hip arms x2 | drawn | review |
+| 2 | Shins, ankle crosses, cranks, rods, foot plates | drawn, rod ends and bushings chosen | review, cable clips |
 | 3 | Thighs, upper and lower half | drawn | review |
 | 4 | Chest: two uprights, deck, neck plate | drawn | charging socket, the waist motor's own bearing |
 

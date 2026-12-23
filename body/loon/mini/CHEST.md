@@ -9,7 +9,7 @@ Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/
 | Front plate `cnc-chest-front` | 12 mm 6061-T6, pockets leave 4 mm | 522 g |
 | Rear plate `cnc-chest-rear` | 10 mm 6061-T6, pockets leave 4 mm | 537 g |
 | Deck with waist hub `cnc-chest-deck` | milled 6061-T6 | 366 g |
-| Neck plate `cnc-neck-plate` | 10 mm 6061-T6 | 341 g |
+| Neck plate `cnc-neck-plate` | 10 mm 6061-T6 | 339 g |
 | **Together** | | **about 1.8 kg** |
 
 **The exported STL files of all four parts match the drawing** (checked 23 December 2026). A STEP file for a shop needs its own check.
@@ -30,8 +30,9 @@ Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/
 | A blower, if ever needed | room above the battery stays free | |
 
 - **Nothing sharp points at the battery.** The threads for lymb's plate, nerv and the converter end in the plates.
+- **Round the edges of the front plate's upper window (z 270 to 308) by hand, about 2 mm.** The shoulder motors' wires run past it. Not in the drawing, so it goes into the order as a note.
 - **Charging:** two wires go from the socket through a fuse near the pack straight to its XT30. The charging minus is never joined to the frame's or nerv's ground. nerv only reads a contact in the socket.
-- **Neck:** skul's part screws straight onto the neck plate: six M4 on a 24 mm circle, wires through a curved slot in front. Flat and solid out to 31 mm.
+- **Neck:** skul's part screws straight onto the neck plate: six M4 on a 24 mm circle, wires through a curved slot in front. A recess in the middle, 33.4 across and 0.9 deep, makes room for the pad on its back; around it the plate is flat and solid out to 31 mm.
 - **The cover around the neck:** straight at the back at least 5 mm of gap over 10 mm of width, down to z 333, and a rim that takes a light push. The head is released there with a thin tool.
 - **Brake heat:** the resistors warm the whole chest. From 45 C it takes 20 kJ before the battery's near side reaches about 50 C and the shell about 60 C, and about 35 minutes until half of that is gone. By hand, with a guessed resistor weight. nerv counts it.
 

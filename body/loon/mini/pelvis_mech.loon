@@ -136,7 +136,7 @@
   [let foot [union [ext-y sy foot-outline Y_FT Y_HP] [ext-y sy rib-outline Y_RB Y_FT]]]
   [let boss [at-hr sy [translate 0.0 0.0 1.5 [cylinder-n 18.0 [+ [- [- X_HR X_ARM] 1.5] 2.0] 64]]]]
   [let shanks [at-hr sy [holes RS06_OUT_PTS 4.4 0.0 32.0]]]
-  [let heads [at-hr sy [holes RS06_OUT_PTS 7.6 12.0 22.0]]]        ; 10.5 left under the head: M4x16 goes 5.5 into the motor
+  [let heads [at-hr sy [holes RS06_OUT_PTS 7.6 13.0 21.0]]]        ; 11.5 left under the head: M4x16 goes 4.5 into the motor. NOT deeper: its disc is 4.7 thick
   [let pins [at-hr sy [holes RS06_PIN_PTS 4.0 0.0 7.5]]]
   [let pockets [at-hp sy [holes RS06_FRONT_PTS 7.0 T_FT 20.0]]]     ; the motor screws under the rib go in through it
   [pipe [union [union leg foot] boss]
@@ -152,5 +152,5 @@
 [let tab-heads [fn [sy] [fold-u [map [fn [p]
   [translate X_FT [* sy [nth p 0]] [nth p 1] [rotate 0.0 90.0 0.0 [cylinder-n 4.25 5.0 24]]]] TAB_PTS]]]]
 [let scr-pelvis [union
-  [union [at-hr 1.0 [holes RS06_OUT_PTS 7.0 12.1 4.0]] [at-hr -1.0 [holes RS06_OUT_PTS 7.0 12.1 4.0]]]
+  [union [at-hr 1.0 [holes RS06_OUT_PTS 7.0 13.1 4.0]] [at-hr -1.0 [holes RS06_OUT_PTS 7.0 13.1 4.0]]]
   [union [tab-heads 1.0] [tab-heads -1.0]]]]

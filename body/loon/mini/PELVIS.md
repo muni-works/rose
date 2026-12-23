@@ -30,7 +30,7 @@ Load: each motor's own peak torque. Margin is yield strength divided by stress. 
 | Hip arm | hip yaw 36 N.m | 3.0 | roll, pitch and yaw at peak + 510 N | **1.56** |
 
 - **The hip arm was at 1.15** with all three hip motors at peak. A thicker leg (14.5 mm), a 5 mm rounded inside corner and a lip beside the motor bring it to 1.56 in the worst direction.
-- **Fatigue, a rough estimate: about 1.5.** Every step loads the arm from 0 to about 96 MPa. That uses my own guess of the step loads (300 N up, roll 25, pitch 15, yaw 19 N.m) and 97 MPa as 6061's fatigue strength. **Single blocks in sharp corners read up to 204 MPa. If that is real, the arm would crack in time, so the sharp corners get rounded before an arm is ever made.** Crack checks on the first robot: `../../BENCH.md`, section 8.
+- **Fatigue, a rough estimate: about 1.5.** Every step loads the arm from 0 to about 96 MPa. That uses my own guess of the step loads (300 N up, roll 25, pitch 15, yaw 19 N.m) and 97 MPa as 6061's fatigue strength. **Single blocks read up to 234 MPa. They sit at the rim of the rear upper motor screw's hole, not in a corner.** The calculation holds the metal rigidly there, so it reads too high, but it can't say by how much. Crack checks on the first robot: `../../BENCH.md`, section 8.
 - **How it was calculated:** a block model with 1.0 to 1.6 mm blocks. The motor is treated as rigid and held only at its screws. The most stressed 30 mm3 is left out, because sharp corners in a block model read too high. Highest stresses including those corners: bracket 274, arm 319 MPa. The arm's is above 6061's 276 MPa yield, in single blocks.
 - **Not checked:** fatigue of plate and bracket, and a hard fall onto the pelvis.
 
@@ -40,7 +40,7 @@ Assumes friction 0.15 and 2.0 kN of pull per M3 screw. Thread depths are the mak
 | Joint | Screws | Load against what it holds |
 |---|---|---|
 | Hip-roll motor to plate, hip-pitch motor to arm | 8x M3x16 flat head each | 36 N.m; friction holds about 98 |
-| Hip arm to hip-roll output | 6x M4x16 in counterbores, 3x 4 mm pins | 36 N.m; friction alone holds about 38 at 3.5 kN per screw, **so the pins are needed** |
+| Hip arm to hip-roll output | 6x M4x16 in counterbores, 3x 4 mm pins. Never longer than 16: 4.5 mm goes into the motor, its disc is 4.7 thick | 36 N.m; friction alone holds about 38 at 3.5 kN per screw, **so the pins are needed** |
 | Waist motor to bracket | 9x M3x12 flat head | about 440 N per screw at 72 N.m |
 | Bracket to rear plate | 8x M5x16, threads in the plate | about 530 N on the highest screws |
 

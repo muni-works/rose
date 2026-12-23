@@ -82,6 +82,7 @@
 [let cnc-neck-plate [cut [ext-z #[#[-58.0 -57.0] #[58.0 -57.0] #[58.0 57.0] #[-58.0 57.0]] Z_NP [+ Z_NP 10.0]] #[
   [both [fn [sy] [fold-u [map [fn [p] [cz [nth p 0] [* sy [nth p 1]] 2.75 [- Z_NP 1.0] [+ Z_NP 11.0]]] #[#[49.0 30.0] #[49.0 50.0] #[-49.0 30.0] #[-49.0 50.0]]]]]]
   [fold-u [map [fn [k] [let a [* D2R [+ 200.0 [* 60.0 k]]] [cz [* 12.0 [cos a]] [* 12.0 [sin a]] 1.65 [- Z_NP 1.0] [+ Z_NP 11.0]]]] [range 0 6]]]
+  [cz 0.0 0.0 16.7 [+ Z_NP 9.1] [+ Z_NP 11.0]]                    ; room for the 32 mm pad under skul's part. 33.4 wide, so no thin lip is left at the slot
   [ext-z [flatten #[[arc 0.0 0.0 24.5 -60.0 60.0 40] [arc 0.0 0.0 16.5 60.0 -60.0 40]]] [- Z_NP 1.0] [+ Z_NP 11.0]]]]]
 
 ; ---- What is bolted on, as plain blocks: for fit and pictures ----

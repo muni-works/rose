@@ -46,6 +46,13 @@
 [let csk [fn [pts t] [fold-u [map [fn [p] [translate [nth p 0] [nth p 1] [- t 1.5] [cone 1.7 3.25 1.55]]] pts]]]]
 [let rs06-bore [fn [t] [translate 0.0 0.0 -1.0 [cylinder-n 26.05 [+ t 2.0] 96]]]]
 
+; Rounded inside corners along straight edges, radius c. The foot of each round boss isn't rounded here: the shop leaves 1 mm there
+; quarter: outline for an edge at (u, v), growing by su and sv (1 or -1), sunk 0.5 into both faces
+[let quarter [fn [u v su sv c] [flatten #[
+  #[#[[- u [* su 0.5]] [- v [* sv 0.5]]] #[[+ u [* su c]] [- v [* sv 0.5]]]]
+  [map [fn [k] [let a [* D2R [* 11.25 k]]] #[[+ u [* su [* c [- 1.0 [sin a]]]]] [+ v [* sv [* c [- 1.0 [cos a]]]]]]] [range 0 9]]
+  #[#[[- u [* su 0.5]] [+ v [* sv c]]]]]]]]
+
 ; ---- where things sit (left leg) ----
 [let ZH HIP_PITCH_Z]                      ; -126
 [let ZK LEG_KNEE_Z]                       ; -316
@@ -68,33 +75,36 @@
 [let Z_UO [+ Z_YF 1.5]]                   ; hip-yaw output face
 ; plate beside the hip arm. Its straight front edge and its cut rear corner are the hip's end stops
 [let upper-pts [flatten #[
-  [arc-pts 0.0 ZH 23.0 20.9 230.0 40]
+  [arc-pts 0.0 ZH 23.0 20.9 219.71 40] #[#[-17.69 -140.70] #[-17.71 -147.10]]
   #[#[-24.0 -154.6] #[-24.0 Z_UB] #[24.0 Z_UB]]
-  [arc-pts 0.0 ZH 45.0 -57.77 7.86 24]]]]
+  [arc-pts 34.0 -169.232 10.0 180.0 128.18 8] [arc-pts 0.0 ZH 45.0 -51.82 7.86 24]]]]
 [let shelf-pts [flatten #[#[#[-24.0 34.0] #[24.0 34.0]] [arc-pts 0.0 YC 24.0 0.0 180.0 40]]]]
 [let cnc-thigh-upper [fn [sy]
   [let body [fold-u #[
     [ext-y sy upper-pts 34.0 42.0]
     [ext-z sy shelf-pts Z_UB Z_UT]
     [cy sy 0.0 ZH 23.0 38.0 50.5] [cy sy 0.0 ZH 18.0 45.0 Y_HO]
-    [cz sy 0.0 YC 22.0 [+ Z_UO 2.0] [- Z_UT 4.0]] [cz sy 0.0 YC 18.0 Z_UO [- Z_UT 4.0]]]]]
+    [cz sy 0.0 YC 22.0 [+ Z_UO 2.0] [- Z_UT 4.0]] [cz sy 0.0 YC 18.0 Z_UO [- Z_UT 4.0]]
+    [ext-x sy [quarter 42.0 Z_UT 1.0 1.0 4.0] -23.8 23.8]]]]
   [cut body #[
     [on-in sy 0.0 Y_HO ZH [holes RS06_OUT_PTS 4.4 -1.0 25.0]]
-    [on-in sy 0.0 Y_HO ZH [holes RS06_OUT_PTS 7.6 10.5 12.0]]     ; 10.5 under the head: M4x16 goes 5.5 into the motor
+    [on-in sy 0.0 Y_HO ZH [holes RS06_OUT_PTS 7.6 11.5 12.0]]     ; 11.5 under the head: M4x16 goes 4.5 into the motor. NOT deeper: its disc is 4.7 thick
     [on-in sy 0.0 Y_HO ZH [holes RS06_PIN_PTS 4.0 -1.0 7.0]]
     [on-up sy 0.0 YC Z_UO [holes RS06_OUT_PTS 4.4 -1.0 25.0]]
-    [on-up sy 0.0 YC Z_UO [holes RS06_OUT_PTS 7.6 10.5 12.0]]
+    [on-up sy 0.0 YC Z_UO [holes RS06_OUT_PTS 7.6 11.5 12.0]]
     [on-up sy 0.0 YC Z_UO [holes RS06_PIN_PTS 4.0 -1.0 7.0]]]]]]
 
 ; ---- 2. Lower thigh ----
 [let ring-pts-xy [flatten #[
-  #[#[-50.0 46.0]] [arc-pts 0.0 YC 46.0 225.84 314.16 30]
-  #[#[50.0 46.0] #[50.0 64.0]] [arc-pts 0.0 YC 46.0 -19.03 199.03 60] #[#[-50.0 64.0]]]]]
+  #[#[-50.0 42.0]] [arc-pts 0.0 YC 46.0 258.8 281.2 8]
+  #[#[50.0 42.0] #[50.0 68.0]] [arc-pts 0.0 YC 46.0 13.6 166.4 60] #[#[-50.0 68.0]]]]]
+; the space for the shin when the knee is bent, with one cut corner
+[let knee-room [flatten #[#[#[-60.0 40.0] #[-36.0 40.0]] #[#[-36.0 55.0] #[-38.0 57.0]] #[#[-60.0 57.0]]]]]
 [let web-pts [flatten #[
   #[#[-50.0 -236.0] #[-50.0 -245.0] #[-32.0 -260.0]]
   [arc-pts 0.0 ZK 46.0 134.08 377.4 72]
   #[#[50.0 -248.0] #[50.0 -236.0]]]]]
-[let stop-b [map [fn [p] #[[nth p 0] [+ ZK [nth p 1]]]] #[#[27.0 -26.0] #[36.5 -26.0] #[42.0 -16.0] #[44.0 -8.0] #[32.0 -8.0] #[27.0 -19.0]]]]
+[let stop-b [map [fn [p] #[[nth p 0] [+ ZK [nth p 1]]]] #[#[27.0 -21.0] #[31.0 -26.0] #[36.5 -26.0] #[42.0 -16.0] #[44.0 -8.0] #[28.5 -8.0] #[27.0 -10.0]]]]
 [let KC [cos [* D2R 124.0]]] [let KS [sin [* D2R 124.0]]]
 [let stop-a [map [fn [p] #[[+ [* KC [nth p 0]] [* KS [nth p 1]]] [+ ZK [- [* KC [nth p 1]] [* KS [nth p 0]]]]]]
   #[#[-25.0 -21.0] #[-32.0 -8.0] #[-44.0 -8.0] #[-42.0 -16.0] #[-36.5 -26.0] #[-25.0 -26.0]]]]
@@ -102,8 +112,11 @@
 [let stop-screws [fn [sy] #[#[15.69 [* sy 37.88]] #[37.88 [* sy -15.69]]]]]
 ; drawn once, on the right, and mirrored for the left
 [let thigh-right [do [let sy -1.0]
-  [let posts [cut [union [box-s sy -50.0 46.0 -248.0 50.0 64.0 -187.0] [ext-y sy web-pts 49.0 Y_KF]]
-    #[[cz sy 0.0 YC 45.3 -243.5 -180.0] [box-s sy -60.0 40.0 -294.0 -36.0 57.0 -237.0]]]]
+  [let posts [cut [fold-u #[[box-s sy -50.0 46.0 -248.0 50.0 64.0 -187.0] [ext-y sy web-pts 49.0 Y_KF]
+      [ext-x sy #[#[63.0 -187.5] #[63.0 -198.0] #[64.0 -198.0] #[68.0 -194.0] #[68.0 -187.5]] -50.0 50.0]
+      ; 4 mm slopes under the ring, outside and inside. Keep them straight: with an arc the export goes wrong
+      [ext-x sy #[#[47.0 -187.5] #[47.0 -198.0] #[46.0 -198.0] #[42.0 -194.0] #[42.0 -187.5]] -50.0 50.0]]]
+    #[[cz sy 0.0 YC 45.3 -243.5 -180.0] [ext-z sy knee-room -294.0 -237.0]]]]
   [let body [fold-u #[posts [ext-z sy ring-pts-xy Z_YF -185.0] [ext-y sy stop-b 39.5 52.0] [ext-y sy stop-a 39.5 52.0]]]]
   [cut body #[
     ; keep this order: small holes first, the two big bores last
@@ -117,7 +130,8 @@
 [let Y_KO [- Y_KF 1.5]]                   ; knee output face, 58
 [let knee-pts [flatten #[
   [map [fn [p] #[[+ 1.0 [* 26.0 [nth p 0]]] [+ ZK [* 24.0 [nth p 1]]]]] [arc-pts 0.0 0.0 1.0 0.0 180.0 32]]
-  #[#[-25.0 -356.0] #[-5.0 -362.0] #[-5.0 -374.0] #[36.5 -374.0] #[36.5 -352.0] #[27.0 -342.0]]]]]
+  #[#[-25.0 -362.0]] [arc-pts -17.2 -373.5103 10.6 83.7966 0.0 10]     ; round the eye of rod 1, 1.7 mm clear with crank 1 up 52 degrees
+  #[#[-6.6 -374.0] #[36.5 -374.0] #[36.5 -352.0]] [arc-pts 37.0 -338.0072 10.0 -136.4688 -180.0 8]]]]
 [let spine-pts [flatten #[
   [arc-pts 0.0 ZK 47.5 -97.26 -38.84 24]
   #[#[37.0 -499.0] #[-13.5 -499.0] #[-13.5 -433.0] #[-6.0 -429.0]]]]]
@@ -133,12 +147,13 @@
     [ext-y sy [arc-pts 0.0 Z_A1 29.5 -101.73 101.73 48] 47.0 Y_F1]
     [box-s sy 33.5 46.0 -499.5 37.0 101.5 -350.0]
     [ext-z sy bridge-pts -500.0 -492.0]
-    [ext-y sy cheek-pts 57.0 64.0] [ext-y sy cheek-pts 94.0 101.0]]]]
+    [ext-y sy cheek-pts 57.0 64.0] [ext-y sy cheek-pts 94.0 101.0]
+    [ext-z sy [quarter 33.5 Y_B2 -1.0 1.0 4.0] -423.5 -352.0]]]]
   [cut body #[
     [on-in sy 0.0 Y_KO ZK [holes RS06_PIN_PTS 4.0 -1.0 7.0]]
     [on-in sy 0.0 Y_F1 Z_A1 [holes a1-screws 3.4 -1.0 20.0]] [on-in sy 0.0 Y_F1 Z_A1 [holes a1-screws 6.2 7.2 12.0]]
     [on-out sy X_A2 Y_B2 Z_A2 [holes RS00_BACK_PTS 3.4 -15.0 16.0]] [on-out sy X_A2 Y_B2 Z_A2 [holes RS00_BACK_PTS 6.0 -16.5 10.0]]
-    [on-in sy 0.0 Y_KO ZK [holes RS06_OUT_PTS 4.4 -1.0 25.0]] [on-in sy 0.0 Y_KO ZK [holes RS06_OUT_PTS 7.6 10.5 12.0]]
+    [on-in sy 0.0 Y_KO ZK [holes RS06_OUT_PTS 4.4 -1.0 25.0]] [on-in sy 0.0 Y_KO ZK [holes RS06_OUT_PTS 7.6 11.5 12.0]]
     [cy sy 0.0 ZA 5.0 55.0 103.0]                                  ; 10 mm for flanged 8 mm bushings
     [cy sy 0.0 Z_A1 18.6 38.0 60.0]]]]]                            ; crank 1 goes in through here
 [let cnc-shin [fn [sy] [if [> sy 0.0] shin-left [mirror 0.0 0.0 0.0 0.0 1.0 0.0 shin-left]]]]
@@ -154,13 +169,22 @@
 [let cnc-crank-2 [fn [sy] [crank-at sy X_A2 Z_A2 32.0 [+ Y_F2 1.0] [+ Y_F2 6.0] on-out [+ Y_F2 1.0]]]]
 
 ; ---- 5. Rods, straight up and down: M5 rod ends (33 mm from thread end to ball) screwed 14 mm into a 7 mm sleeve ----
-; The rod ends must tilt 22 degrees each way: spacer cones on both sides of the ball. Not chosen yet
+; Rod end: male M5, DIN ISO 12240-4 series K: bore 5, ball 11.11 and 8 wide, eye 18 across and 6 thick.
+; Between two flat faces it tilts 13 degrees. The foot needs 22, so there it sits between two steel cones whose tips are
+; only 6 mm across: 24 by calculation. At the cranks it leans 1.5 degrees at most: a 5x10x0.5 shim is enough
 [let Y_R1 45.75] [let Y_R2 112.35]
 [let rod-at [fn [sy y z0 z1] [difference [cz sy -28.0 y 2.1 [- z0 1.0] [+ z1 1.0]] [cz sy -28.0 y 3.5 z0 z1]]]]
 [let rod-1 [fn [sy] [rod-at sy Y_R1 [+ ZA 19.0] [- Z_A1 19.0]]]]
 [let rod-2 [fn [sy] [rod-at sy Y_R2 [+ ZA 19.0] [- Z_A2 19.0]]]]
 [let ball [fn [sy y z up] [union [cy sy -28.0 z 9.0 [- y 3.0] [+ y 3.0]] [cz sy -28.0 y 2.5 [if up z [- z 33.0]] [if up [+ z 33.0] z]]]]]
-[let rod-ends [fn [sy] [fold-u #[[ball sy Y_R1 ZA true] [ball sy Y_R1 Z_A1 false] [ball sy Y_R2 ZA true] [ball sy Y_R2 Z_A2 false]]]]]
+; the cones, turned from steel, hole 5.1. Tip (local z = 0) on the ball. inner: 3.35 long, against the lug. outer: 3 long, under the screw's head
+[let rod-cone [fn [l b] [difference [cylinder-n 2.55 20.0 48] [union [cylinder-n 3.0 1.0 48] [translate 0.0 0.0 0.8 [cone 3.0 b [- l 0.8]]]]]]]
+[let rod-cone-inner [rod-cone 3.35 4.5]]
+[let rod-cone-outer [rod-cone 3.0 4.25]]
+[let rod-cones [fn [sy] [fold-u #[
+  [on-out sy -28.0 [+ Y_R1 4.0] ZA rod-cone-inner] [on-in sy -28.0 [- Y_R1 4.0] ZA rod-cone-outer]
+  [on-in sy -28.0 [- Y_R2 4.0] ZA rod-cone-inner] [on-out sy -28.0 [+ Y_R2 4.0] ZA rod-cone-outer]]]]]
+[let rod-ends [fn [sy] [fold-u #[[rod-cones sy] [ball sy Y_R1 ZA true] [ball sy Y_R1 Z_A1 false] [ball sy Y_R2 ZA true] [ball sy Y_R2 Z_A2 false]]]]]
 
 ; ---- 6. Ankle cross: 8 mm pitch pin right through, 8 mm roll pin from each end. M3 set screws hold them ----
 [let ankle-cross [fn [sy]
@@ -170,19 +194,25 @@
       [cy sy 0.0 ZA 4.0 60.0 98.0] [cx sy YC ZA 4.0 9.0 25.0] [cx sy YC ZA 4.0 -25.0 -9.0]]]]]
 [let ankle-pins [fn [sy] [fold-u #[[cy sy 0.0 ZA 4.0 56.5 101.5] [cx sy YC ZA 4.0 9.0 33.0] [cx sy YC ZA 4.0 -33.0 -9.0]]]]]
 
+; plain bushings igus GFM-0810: 8 mm bore, pressed into 10 mm holes, 15 mm flange toward the cross. 8 long in the shin's cheeks, 10 in the lugs
+[let bush [fn [l] [difference [translate 0.0 0.0 -1.0 [cylinder-n 4.0 20.0 48]] [union [cylinder-n 7.5 1.0 48] [cylinder-n 5.0 l 48]]]]]
+[let bushings [fn [sy] [fold-u #[
+  [on-out sy 0.0 93.0 ZA [bush 8.0]] [on-in sy 0.0 65.0 ZA [bush 8.0]]
+  [translate 22.0 [* sy YC] ZA [rotate 0.0 90.0 0.0 [bush 10.0]]] [translate -22.0 [* sy YC] ZA [rotate 0.0 -90.0 0.0 [bush 10.0]]]]]]]
+
 ; ---- 7. Foot: two lugs screwed onto a flat plate from below. 5 mm rubber sole glued under the plate ----
 [let Z_FP [+ LEG_SOLE_Z 5.0]]             ; underside of the plate, -567
 [let Z_FT [+ Z_FP 6.0]]                   ; its top
 [let sym [fn [half] [flatten #[half [map [fn [k] [let p [nth half [- [- [len half] 1] k]]] #[[- [* 2.0 YC] [nth p 0]] [nth p 1]]] [range 0 [len half]]]]]]]
 [let yo [fn [d z] #[[- YC d] [+ ZA z]]]]
 [let lug-front-pts [sym #[[yo 24.5 -27.0] [yo 24.5 -19.0] [yo 16.0 -19.0] [yo 16.0 -12.0] [yo 14.5 -12.0] [yo 14.5 -3.0] [yo 12.0 -3.0] [yo 12.0 15.0]]]]
-[let lug-rear-pts  [sym #[[yo 24.5 -27.0] [yo 24.5 -19.0] [yo 16.0 -19.0] [yo 16.0 -7.0] [yo 28.8 -7.0] [yo 28.8 7.0] [yo 12.0 7.0] [yo 12.0 18.3]]]]
+[let lug-rear-pts  [sym #[[yo 24.5 -27.0] [yo 24.5 -19.0] [yo 16.0 -19.0] [yo 16.0 -7.0] [yo 26.0 -7.0] [yo 26.0 7.0] [yo 12.0 7.0] [yo 12.0 18.3]]]]
 [let foot-screws #[8.0 19.0 -8.0 -19.0]]
 [let foot-lug [fn [sy rear]
   [let x0 [if rear -33.0 23.0]]
   [let body [difference [cx sy YC ZA 5.0 [- x0 2.0] [+ x0 12.0]] [ext-x sy [if rear lug-rear-pts lug-front-pts] x0 [+ x0 10.0]]]]
   [let b2 [cut body [map [fn [d] [cz sy [+ x0 5.0] [+ YC d] 1.65 [- Z_FT 1.0] [+ Z_FT 10.0]]] foot-screws]]]
-  [if rear [cut b2 #[[cy sy -28.0 ZA 2.1 [- YC 30.0] [- YC 16.0]] [cy sy -28.0 ZA 2.1 [+ YC 16.0] [+ YC 30.0]]]] b2]]]
+  [if rear [cut b2 #[[cy sy -28.0 ZA 2.1 [- YC 30.0] [- YC 13.0]] [cy sy -28.0 ZA 2.1 [+ YC 13.0] [+ YC 30.0]]]] b2]]]
 [let plate-pts [flatten #[[arc-pts 100.0 [+ YC 17.0] 12.0 0.0 90.0 12] [arc-pts -32.0 [+ YC 17.0] 12.0 90.0 180.0 12]
   [arc-pts -32.0 [- YC 17.0] 12.0 180.0 270.0 12] [arc-pts 100.0 [- YC 17.0] 12.0 270.0 360.0 12]]]]
 [let foot-plate [fn [sy]
@@ -191,10 +221,10 @@
     #[[cz sy 0.0 YC 12.0 -570.0 -558.0] [cz sy 55.0 YC 13.0 -570.0 -558.0] [cz sy 85.0 YC 9.0 -570.0 -558.0]]]]]]]
 
 ; ---- order used by full_mech.loon and full_mech_kin.loon ----
-; 0 upper thigh, 1 lower thigh, 2 shin, 3 cranks, 4 rods, 5 rod ends, 6 cross, 7 pins, 8 lugs, 9 foot plate, 10 hip-yaw motor, 11 knee motor, 12 and 13 ankle motors
+; 0 upper thigh, 1 lower thigh, 2 shin, 3 cranks, 4 rods, 5 rod ends and their cones, 6 cross, 7 pins and bushings, 8 lugs, 9 foot plate, 10 hip-yaw motor, 11 knee motor, 12 and 13 ankle motors
 [let leg-parts [fn [sy] #[
   [cnc-thigh-upper sy] [cnc-thigh-lower sy] [cnc-shin sy] [union [cnc-crank-1 sy] [cnc-crank-2 sy]] [union [rod-1 sy] [rod-2 sy]] [rod-ends sy]
-  [ankle-cross sy] [ankle-pins sy] [union [foot-lug sy false] [foot-lug sy true]] [foot-plate sy]
+  [ankle-cross sy] [union [ankle-pins sy] [bushings sy]] [union [foot-lug sy false] [foot-lug sy true]] [foot-plate sy]
   [act-hy sy] [act-kn sy] [act-a1 sy] [act-a2 sy]]]]
 [let leg-l-parts [leg-parts  1.0]]
 [let leg-r-parts [leg-parts -1.0]]
