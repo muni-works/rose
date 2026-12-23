@@ -523,7 +523,7 @@ Nobody within 1.5 m stays the rule, because the padding doesn't protect a finger
 - **J2 sets the limit.** Straight out sideways it's 140 to 165 N·m with the load.
 - **Letting J1 swing past** (stops at −170 / +190°) works only for an arm that swings straight front to back. Out sideways it spins round J1's axis and hits with up to 176. With no stop at all it turns up to 610°.
 - **A thicker arm doesn't help much:** it's also stiffer, so the hit gets harder.
-- **What would hold from any height: the motors brake the fall with their input shorted.** J1 then gets up to 65 N·m and J2 36, with half the calculated braking 110 and 54. **Not measured,** and it needs a switch on nerv's arm ports. Not decided.
+- **What would hold from any height: the motors brake the fall with their input shorted.** With 0.1 ohm or less between plus and minus, wires included, J1 gets up to 72 N·m and J2 43 with 0.35 kg. With 1 ohm it's 115 and 93, with nerv's 6.8 ohm resistor 161 each. All motors of an arm share that resistance. With half the calculated braking J1 gets up to 125. **Not measured,** and it needs a switch on nerv's arm ports, unless the motor brakes by itself without power, as its manual hints. [Hand test](../../build/BRAKE-TEST.md#can-it-be-decided-without-a-motor). Not decided.
 - **The motors' bearings have no published limit** for any of these loads.
 
 ## Before the arm goes above the present limit
