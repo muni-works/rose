@@ -306,7 +306,9 @@ Box check with `node places.ts pairs`, nominal sizes. Drawn as before, the left 
 | brake's four resistor wires | over the left rail between capacitors and front post: x 39 to 43, on top of each other. 3 mm stay free for the capacitor's vent |
 | Brake resistors | on the left rail, 35 mm higher: cover z 130 to 198, outside at y 73.2. 6.8 mm to the skin's inside |
 
-- **Screws:** M5 at z 212 and 251. In front on the left the one at z 212 and lymb's M4 at z 226 sit at x 47.7. lymb's M4 go through the tab as well. The M5 at z 251 is behind lymb's plate, so it's tightened first. The front right tab needs its own pattern, not laid out.
+- **Screws:** M5 at z 212 and 251, except in front on the left at z 212 (below). In front on the left the one at z 212 and lymb's M4 at z 226 sit at x 47.7. lymb's M4 go through the tab as well. The M5 at z 251 is behind lymb's plate, so it's tightened first. The front right tab needs its own pattern, not laid out.
+- **Resistor wires, condition from brake:** they carry the full brake voltage and touch post and tab, which are frame metal. So two layers of insulation there, **each wire at most 3.9 mm thick with the second layer.** Four make 15.6 mm of the 16.5 there. Rounded edges on post and tab, no screw head or thread where they lie, a clamp above and below so they can't rub. There's no room to move them off the metal: both capacitor vents need their 3 mm.
+- **So the front left screw at z 212 is an M4 instead of an M5.** An M5 head would end 0.5 mm from the wires, an M4 head 1.2 (7 mm across). By hand it holds about 0.9 kN at most.
 - **lymb's wedge stays on top of the tab,** 5 to 7 mm thick in front on the left, about 6 at the back (lymb).
 - **Resistor cover (brake, by hand):** 78 C after five falls, 115 C with a stuck switch, the skin's inside then 64. At least 4 mm must be left after all tolerances. Behind the cover and 20 mm around it the skin is flame-retardant polycarbonate, not ASA.
 - **Both trays and the button panel keep their places.**
