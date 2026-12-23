@@ -536,7 +536,7 @@ Up to 10 mm for this one shunt only (9.2 mm and 7.2 mm today), because the break
     - **Pulses** (brake, read off page 5 by eye): 64 A for 0.3 s is 1.2 J, the curves allow about 4 to 5 J. 600 A for under 1 us is below 0.4 mJ; the curve starts at 0.1 ms with over 2 J. The sheet says nothing about shorter pulses.
     - Breaker's window with it, by hand (1 % + 0.5 % ageing + 0.5 % for 100 K): **about 134 to 160 A,** inside what multisim has simulated. The table below is for the old WSK2512.
     - 10.1 x 6.6 mm, KiCad `R_Shunt_Isabellenhuette_BVR4026`. All six together about 320 mm2 more. **If the limbs don't fit:** WSK2512 with audit's measuring rule, first robot only (audit).
-    - **Open:** footprint compared by audit, height (not in the sheet), price, stock. **The 3 nH get measured on the finished board.** Higher: the trip is looked at again with the real figure (audit).
+    - **Footprint and wiring compared by audit 2026-12-23,** `FOOTPRINTS.md`. Turned by 180 degrees it still fits: silkscreen mark and a look at all six before the first power. **Open:** height (4 mm assumed), price, stock. **The 3 nH get measured on the finished board.** Higher: the trip is looked at again with the real figure (audit).
   - Bourns CSS2H-2512 (1 and 2 mohm): 2512 size, at most 1 % after 2000 h plus 0.5 % from soldering, 75 ppm/K. **Only two terminals,** so the layout decides how exact it is. Bourns advises against it where a failure may injure someone, unless approved in writing: Cam decides about that before any order.
   - 10 and 25 mohm: WSK2512 stays.
 - **Trip points with 5 % of ageing plus 1 %, by hand, for today's WSK2512:**
@@ -810,11 +810,11 @@ Ports 1-4 (limbs) are identical. **Port 5 is the neck, and only port 5 can be:**
     - ***That it stays stopped is not shown.*** At 94 V `U60`'s input ends at 10.2 V. If `U60` dies, nothing holds the latch any more: `ARM2_D` is high, and an arc on `BTN_PWR` that lets go for about 0.1 s looks like a press.
     - `R311` and `R252` get up to 0.36 W, too much for 0603. `R311` burning open stops latch 2. `D78`, `D88`, `D93` see about 91 to 94 V, rated 100.
   - **A short from the brake bus to ground through the panel's wires doesn't trip the ports for certain.** All four limb ports feed the bus, so up to 4 x 61 A can flow without an instant trip. An arc of a few ampere trips nothing at all. The plug's thin wires burn first, then the panel sits at bus voltage.
-  - ***For the next board:* keep it out at the plug,** parts for 200 V or more:
-    - `SDA`, `SCL`: a transistor in each, gate at `+3V3`, between plug and `U57`. `U57`'s side has its own pull-up. **The pull-up on the plug's side goes through a 250 V silicon diode,** so nothing flows back into `+3V3`. High then reads about 2.7 V at the panel, its chips have to accept that (kore).
+  - ***For the next board:* keep it out at the plug,** parts for 200 V or more. **Audit 2026-12-23: right, to be drawn that way. `START` separate from the button wire comes first,** then nothing on the panel's cable can arm anything. Every new part gets its line in the failure table: open, shorted, what still protects. **Until it's drawn and checked, no panel cable runs over the brake board with power on.** kore's two barriers stay in addition.
+    - `SDA`, `SCL`: a transistor in each, gate at `+3V3`, between plug and `U57`. `U57`'s side has its own pull-up. **The plug's side has none on nerv:** kore pulls both up on the panel, 10k to the panel's own 3.3 V. So those wires have no path into `+3V3` at all. They must also hold off 5 V from the panel, which a gate at 3.3 V does.
     - `BTN_PWR`: 47k and a clamp ahead of the pin. **`R65` (10k to `+3V3`) sits on the wire's side today** and would pass 9 mA into `+3V3`: diode in series there too. Needs `START` first, the button filter hangs on this wire today.
     - Wire 6 (gas): transistor for 200 V, 47k at its gate, 47k ahead of any pin that reads it.
-    - **Wire 1 (5 V) was missing in the list:** `U56` takes 7 V at its output. It dies and `+5VP` follows, with `U57`'s neighbours and the converter behind it. Way out: a 200 V diode in series before the plug (about 0.5 V lost, kore's blowers have to agree), or a clamp and a fuse.
+    - **Wire 1 (5 V) goes:** the panel makes its own 5 V from nerv's 48 V tap behind `F4` (kore). Pins 1 and 7 stay open and the cable has no wire there. **`U56`, `U63`, `U64` and their parts leave the next board,** nothing else hangs on `+5VP`. About 350 mm2 less. `F4` and the tap stay, their rating and plug are open. *Not drawn.*
     - `J7` (not fitted) shares these nets, so it sits behind the parts.
 
 - **Start button on the stop box** (coordinator 2026-12-22, *on paper, not drawn, for audit to read*):
