@@ -6,7 +6,7 @@
 **One small brake channel on nerv, and a lab supply outside instead of the battery.** No brake board, no big capacitors, no battery and no open resistor plates in the chest. Today's board stays on paper until the robot walks freely. **Before that, one bench test decides everything: do the motors switch off at 60 V by themselves?**
 
 ## Why a brake at all
-A motor that brakes sends energy back. Nothing takes it: the battery counts as 0 (hart, audit) and nerv's input diode blocks. From 48 V up to the motors' limit of 60 V, nerv's own capacitors take **0.02 to 0.07 J.** Lowering an arm slowly can already be more. So without any brake the robot would switch off at nearly every firm movement.
+A motor that brakes sends energy back. Nothing takes it: the battery counts as 0 (hart, audit) and nerv's input diode blocks. From 48 V up to the motors' limit of 60 V, nerv's own capacitors take **0.02 to 0.07 J.** Arms and legs moving at only 1 rad/s hold 0.8 J. A calm sit stays below that, because the windings burn nearly everything, but a firm stop or a push may not. So without a brake the robot could switch off in the middle of ordinary movements.
 
 ## How much comes back in the support
 | Case | Energy | Highest power |
@@ -38,10 +38,10 @@ Part counts, area and voltages of 2 and 3 are guesses until someone draws them.
 
 ## Option 3 in detail
 - **On at about 53.3 V, off at about 52.6.** That's above a full battery (50.4), so the same channel also works with a battery later. It has to stay under 57.
-- **355 W, 6.6 A** with 8.2 ohm: a quarter more than the 280 W of the drop. At today's speed limit all joints at once would be too much. So the drives get a **limit of 4 rad/s** for the support.
+- **355 W, 6.6 A** with 8.2 ohm: a quarter more than the 280 W of the drop. At today's speed limit all joints at once would be too much. So the drives get a **limit of 4 rad/s** for the support. In a drop the strap's jerk can still turn a knee at up to 10 rad/s, that is in the 280 W. Arms moving at the same moment come on top and aren't counted: rose is asked.
 - **Heat:** 10 J warm a closed 50 W aluminium resistor by less than 1 K, and the frame not noticeably. About 50 x 30 x 16 mm. It's insulated all round, so no mica, no steel cover, no film to touch.
 - **Two switches in series: not needed.** One stuck on makes 355 W. A timer in hardware switches nerv's ports off after about 1 s (355 J), and a fuse of its own opens a few seconds later. Both have to be tested, and the resistor sits away from the battery's place.
-- **Falls away:** the brake board, both plugs with cables and their contact checks, four big capacitors with wires and splash sheets, air coils, the hard-short trip, two processors' worth of messages, the hot spot behind the battery's wires.
+- **Falls away:** the brake board, both plugs with cables and their contact checks, four big capacitors with wires and splash sheets, air coils, the hard-short trip, U20 and its program, the hot spot behind the battery's wires.
 - **One fault is enough to be without a brake:** comparator, its supply or reference, switch, fuse, resistor or its wire. nerv tests the channel at every start with a short pulse. A fault after that stays hidden until the next start.
 - **Acceptable in the support:** yes, if the motors switch off at 60 V, because then it ends in the strap. **Not acceptable for walking freely.**
 
