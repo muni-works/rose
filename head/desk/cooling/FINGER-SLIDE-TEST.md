@@ -1,6 +1,6 @@
 # Does a finger slide out between head and neck?
 
-Bench test without a motor. **Draft, waits for audit's yes to this page and Cam's yes to the prints. Nothing is printed yet.** Shape: the softer chin Cam chose on 23 December 2026.
+Bench test without a motor. **audit has read this page (23 December 2026) and it's ready for the bench list. It waits for Cam's yes to the two prints. Nothing is printed yet.** Shape: the softer chin Cam chose on 23 December 2026.
 
 **Why:** on paper a finger between the head's underside and the neck's top slides out by itself. Diagonally that is all that protects it, because no force limit helps so close to the nod axle (audit). Friction decides, and friction can't be calculated.
 
@@ -14,7 +14,7 @@ Bench test without a motor. **Draft, waits for audit's yes to this page and Cam'
 - **If both get printed:** a second head underside in the shape before, so the difference shows.
 - **Steel axle** through both, turning freely. Two end stops: 20 degrees down, 19 back.
 - **Lever arm on the head part** with a hook 100 mm from the axle, and a weight on the other side so the head part stays where you let go.
-- **Shims** to set the opening 1 mm off to the front, back, up and down, and 0.9 mm to the side.
+- **Shims** for two settings: head 0.7 mm forward and 0.7 low, head 0.7 back and 0.7 low, both measured from centred.
 - **Rods** of 8, 12, 16 and 20 mm, about 80 mm long, round ends. One set bare and smooth, one set with a rubber skin about 1 mm thick, measured over the skin.
 - **A flat plate** in the same plastic and surface, and something to read its tilt in degrees.
 - Pull scale to 20 N, feeler gauges 1 to 4 mm, water spray, cloth, a sheet with a mark every 15 degrees.
@@ -36,22 +36,34 @@ Lay each rod on the plate, along the tilt so it can't roll. Tilt slowly until it
 2. Lay the rod in as deep as it goes. Support it from below until it touches neck and head. Only then let go: it must not just fall out by its own weight.
 3. Pull the hook slowly and at right angles to the arm, so that the space closes. Go up to **7.5 N (0.75 Nm)**, no further.
 4. Write down whether it slides out by itself or is held at any moment, even if it comes free later. If held: the force, the nod angle, and the **lever**, which is how far the line of the pressing force passes from the axle. Take a photo.
-5. Three tries each.
+5. One try or three, see the order below.
 6. For the three worst directions again, with a thread pulling the rod inwards at about 2 N, because a hand doesn't give way by itself.
 
 At the back and the rear diagonals the space closes when the head leans back, at the front when it nods down. Straight to the side try both.
 
-## Order, hardest first
+## Order, about 300 tries
 
-1. Rubber skin, dry. Then rubber skin, damp. Then bare, damp. Then bare, dry.
-2. In each: all four rods, first lying across, then pointing in.
-3. Directions from straight ahead: 0, 15, 20, 25, 30, 45, 60, 75, 90, 105, 120, 135, 150, 155, 160, 165, 180. Then 45 and 135 on the other side as a check.
-4. Everything centred first. Then with each shim at 0, 20, 25, 30, 45, 60, 120, 135, 150, 155, 160 and 180 only. Then 0.7 mm back and 0.7 up at once, the worst case on paper.
+By guess three hours for the tries and one for setting up.
+
+| Step | Head | Skin | Directions from straight ahead | Rods | Tries |
+|---|---|---|---|---|---:|
+| 1 | centred | rubber, dry | 0, 15, 20, 25, 30, 37, 45, 60, 75, 90, 105, 120, 135, 145, 150, 155, 160, 165, 180, then 45 and 135 on the other side | all four, lying across and pointing in | 168, one each |
+| 2 | centred | rubber, dry | wherever a rod was held or barely slid | that rod | two more each, about 30 |
+| 3 | 0.7 forward, 0.7 low | rubber, dry | 20, 25, 30, 37, 45 | 12 and 16, across | 30, three each |
+| 4 | 0.7 back, 0.7 low | rubber, dry | 145, 150, 155, 160 | 12 and 16, across | 24, three each |
+| 5 | as where it was found | rubber damp, bare damp, bare dry | the five worst spots so far | the worst rod | 45, three each |
+| 6 | as where it was found | the worst so far | the three worst, with the thread (point 6 above) | the worst rod | 9, three each |
+
+More only if something surprising shows up.
 
 ## Passed or not (audit)
 
-- **From 30 degrees to the side on, up to 150: every rod has to slide out, every time.** Nothing else protects there. One held rod is a fail: finish that direction, then stop, because the shape has to change.
-- **Front, back and up to 30 degrees beside them: a rod may stay stuck,** because the force limit counts there. But the lever where it presses has to be **33 mm or more**. Shorter is a fail.
+- **Centred, 30 to 150 degrees: every rod slides out, every time.** One held rod is a fail: finish that direction, then stop, because the shape has to change.
+- **Centred, front, back and less than 30 degrees beside them: a rod may be held,** if the lever is **33 mm or more**.
+- **With a shim: a rod may be held anywhere,** if the lever is **33 mm or more**.
+- **Held with less than 33 mm is a fail, wherever it is.** With the head forward and low at 37 and 45 degrees the lever is 33.2 and 31.0 on paper. If a rod is held there with less than 33, audit tightens the limit for that offset.
+
+**On every finished head the real position of the head on the neck gets measured,** with gauges in the gap at 20 down, level and 19 back. This test only counts for heads within its offsets.
 
 A pass is good for this plastic, this surface and this edge only. It does not replace the later force test with the motor (0, 30, 45 and 60 degrees included).
 

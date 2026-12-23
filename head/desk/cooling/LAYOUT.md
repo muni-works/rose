@@ -1440,3 +1440,25 @@ The last line is one finger (12 mm) in one case (0.7 back and 0.7 up), under aud
 **Joint (gryp, by hand):** the bracket holds the head to the shoulder within 0.32 mm in each direction. About 0.5 of the 1 mm is left for both shells, the head's seat and give. gryp's arms get 0.5 mm of room at the screws, the head is set with a gauge and then fixed so it can't slip.
 
 **Main board, cable from `J11` to the USB-C at the back:** it can't go under the board near the middle, the neck's shoulder reaches up to z 62.5 there when the head leans back. Asked nogn for a cut corner: y 30 to 38, z 63 to 68. Then about 70 mm of cable plus slack, by hand.
+
+**Correction, which way the head was off (23 December).** `pinch.rs` and `press.rs` move the neck inside the head, not the head. So "0.7 back and 0.7 up" in the tables above means: **head 0.7 forward and 0.7 low.** "1 mm up" means 1 low, forward and back are swapped too. All directions were run both ways, so the smallest figures stay right.
+
+**Worst offset at the back:** head 0.7 back and 0.7 low, 12 mm finger: 145 degrees 80 with a lever of 34.3, 150 degrees 79 with 35.6. From 52 to 135 degrees every one of the ten cases gives 93 or more.
+
+**audit, 23 December:** the 45 degree case with 31.0 is fine for now, the rod test decides. nogn: 33 mm holds on paper with 39.3 N at 15 degrees a second. Slit of 3.7 at the robot's neck foot is fine for the first robot (at most 5); before people get near it has to be 4 or less with every tolerance, or closed. rose has about 4.15 at worst.
+
+**gryp, 23 December:** springs get picked from a kit after weighing. gryp's nodding parts are about 80 g, 2.5 in front of the axis and 6 above, instead of the 45 g first guessed. With them (`balance.mjs`): **942 g, 8.1 behind, 43.9 above,** 703 to 1,268 g. A head of 1,236 g with one spring broken would leave about 0.15 Nm, more than the motor's drag of about 0.13: keep the head light. Two dowel pins through head and arm after setting. The frame gets a solid block for them between arm and shell, above z 65: about 9 to 11 mm of room there, against 1.3 at the axis.
+
+### Desk base, inside: first layout (`base.mjs`, 23 December, by hand, nothing measured)
+
+The outside stays: flat disc, 22 thick, 204 across, edge rounded.
+
+- **Opens from below.** A steel plate 2 thick closes it flush. Middle for gryp's lock, latch at the back right, bolt and coil beside it as gryp drew them.
+- **Board 80 x 30 x 12:** at the back, turned 22 degrees to the left so it clears the latch. Pocket 84 x 32 x 14, 6 of steel above it, 4.9 to the lock.
+- **Contact board with a tongue:** gryp's round board has no room for wires under it (0.1). On the desk it gets a tongue 20 wide that runs under the lock's ring to the board. gryp and nogn have to agree.
+- **USB-C straight back in the rim,** button beside it, 20 degrees to the right.
+- **Standing on a closed rubber ring,** 88 to 92 from the middle. **Three spring pins inside it at 80 from the middle feel the desk, each with a switch.** So the ring carries and the pins only sense. If the base lifts anywhere, one pin is 1 mm off the desk after 0.43 degrees of lean at the latest.
+- **Steel 4.43 kg.** Tips at 22.5 N with the light head, 23.5 expected, 24.8 heavy, 25.9 at the 1.5 kg safety weight (audit: 22 on paper). It slides at 26 to 30 N if friction is 0.5. Parts inside not counted.
+- **Not done:** heat, clamp resistor's place, screws, the real board, tolerances, cable pull, the head being turned off by hand (tipping sideways while turning the lock).
+
+**nogn's main board does not fit yet (nogn, 23 December).** The check used an old parts list. With today's parts 76 x 61.5 is about 81 % full, 50 to 60 is what works. Module, connector and both cards stay, the rest is open, the battery part leaves first. So nothing gets fixed to that size. Room for more board (`boardfit.rs`' shell, boxes): **second board in front 72 x 29 instead of 48 x 30,** x 30 to 39, y -36 to 36, z 64 to 93. A third one standing at a side would sit in the air's way to the cooler, and with a cell in the warm air's way out, so only as a last resort: x -30 to 8, z 80 to 116, about 7 deep. Not in the tray: that place belongs to the cell later.
