@@ -9,7 +9,7 @@ The picture is cut from the exported meshes (`flat_lock_picture.mjs`).
 `flat_lock.mjs`, 41 cases on a 0.2 mm grid: standing still on robot and desk, latch pressed, leaning up to 15.3 degrees in five directions, head looking to both sides up to its stops, turn motor 0.8 mm longer and shorter, turning out, lifting off, and whether latch and bolt really block. **No clashes, with one exception that's allowed:** if everything leans toward the latch in a hard fall, the latch's step presses on the bolt. The bolt bends and gets swapped afterwards.
 - **It only shows overlaps, not how much air is left.** Anything smaller than the grid can be missed.
 - **Changed from the sketch:** the latch's tab is 11.2 mm wide instead of 12, its tongue starts at r 20 instead of 19 so that it clears switch A while turning, and the post of switch B stands at r 11.6.
-- **Not drawn:** threads, wires, coil winding, the springs' pockets, two springs under the latch, the edge against pulling off, the joint between motor and neck, the nod joint, angle sensors, the turning stops' rubber.
+- **Not drawn:** threads, wires, coil winding, the springs' pockets, two springs under the latch, the edge against pulling off, the joint between motor and neck, the turning sensor, the turning stops' rubber.
 - **Turning stops,** at 95 degrees to each side (rose needs 90): a block hanging in the neck at the back, two noses on the hub. They have to take what the hands give when the head goes on, planned for about 20 Nm. By hand that's about 690 N on a nose, 216 MPa at its root, so plenty in 17-4PH. How the 1 mm sleeve carries it isn't calculated. They sit on the head's side of the clutch, so clutch and gears don't feel that.
 - **Slip clutch for turning,** above the turn motor: a disc on the motor's output between two linings, r 15.6 to 21, pressed by a wave spring. 0.45 Nm nominal, never over 0.63. **7.3 mm more height, its lid now ends 48.7 mm above the surface.** The nod axis is at 74 and the nod motor's case ends at 51 (skul). With a holder of 1 mm and 0.2 mm of air under the motor 1.1 mm are left, **0.65 at worst** (lid 0.1, axis 0.15, motor 0.1, holder 0.1, all guesses). So the neck doesn't get taller.
   - **The disc isn't screwed on, it slides on the motor's three drive pins** (4 mm, on r 9.5). The motor is 44 +-0.5 mm long by the maker's drawing, with our own parts the face can sit 0.8 higher or lower at worst. Screwed on, the clutch's spring would pull at the motor's shaft. At worst 1.05 mm of pin stay in the disc, about 22 N on each, and 0.1 mm of air to the lower ring.
@@ -122,25 +122,41 @@ By hand and with `lock_layout.mjs`, angles only, no tolerances. **They fit.**
 
 **Coil (requirements, none chosen):** fed from both ports, a diode for each, sits in torso or disc. At most 0.05 A at full voltage, pulls in at 27 V at the latest, lets go below 10 V. A diode across it.
 
+## Nod joint, drawn in 3D
+![The nod joint, cut along and across the axis](nod_joint.png)
+
+Drawing `nod_joint.loon`, check `nod_joint.mjs`, springs `nod_springs.mjs`, picture `nod_joint_picture.mjs`. Nothing gets made (audit: on paper only).
+
+**No overlaps in ten cases on a 0.2 mm grid:** level, everything under the motor at its worst, motor 0.6 mm longer and shorter, nodding to 19.7 down and 18.7 back. At 21.5 down and 20.5 back the stops on both sides block. It only shows overlaps, not air or tolerances.
+- **The motor stays in the neck,** lying across in a holder that stands on the lid of the turning clutch. Head's left side: axle 12 mm, bearing 12 x 18 x 4, sensor. Right side: slip clutch, shaft, second bearing.
+- **The right bearing's seat** is a half ring that goes from the holder round the clutch, above the axis only. It has to be put on after the clutch, its joint isn't drawn. By hand about 14 MPa at 1.6 kN.
+- **Two arms carry the head,** beside skul's shoulder, up from there. Each has its own stop faces, the lugs on the holder run along the motor's shell.
+- **Balance: four pull springs, no cables.** Two in front (0.45 mm wire, 4.85 outside), two behind (0.4, 5.2). Each hooks onto a steel bar between the arms and onto a pin low on the holder. None goes slack up to the stops, but only 0.6 mm of stretch is left there. By hand at most 0.016 Nm are left over. The front ones reach about 720 MPa.
+- **Slip clutch for nodding:** two linings, r 13 to 18. For 0.36 Nm a wave spring has to press with about 77 N if the friction is 0.15, which is a guess.
+- **skul's shoulder** ends 1 mm below the axis at the back, 2 in front. The rear bar just about touches that edge at the hard stop, asked skul for 1 mm more.
+- **Tight:** 0.8 mm from the rear bar to the coil on nogn's board, about 0.4 from the front springs to the motor's holder. Coil, fan and second board are skul's boxes, not measured.
+- **By hand at 80 Nm:** 1,633 N on each lug, 294 MPa at its free end, twice that if one side takes it all. Axle about 48 MPa. The bearing's static rating for about 1.6 kN isn't checked.
+- **Not drawn:** rubber on the stops, screws, wires, a rod or sleeve in each spring so a broken one stays put, covers for bearing, sensor and springs against dust, water, fingers and hair. The head's width inside at the arms' ends, 30 mm in front of and behind the axis, isn't known yet (skul).
+
 ## Turning and nodding on the desk next to people
 Cam wants it, audit's limits are in `DECISIONS.md` (#261), the common design in rose#221, 6b. By hand, nothing measured, nothing powered before audit has passed it. My part:
 
 | | nodding | turning |
 |---|---|---|
 | Slip clutch | 0.36 Nm nominal, 0.26 to 0.50 with a guessed scatter of -28/+39 % | 0.45 nominal, 0.32 to 0.63. audit wants it, at most 0.7 |
-| Balance | three flat spiral springs, together 0.55 Nm per radian, centred on 10 degrees down | none |
-| Most at the axis | 0.6 Nm, 0.68 with one spring broken | 0.63 Nm |
+| Balance | four pull springs, together about 0.55 Nm per radian, centred on 10 degrees down | none |
+| Most at the axis | 0.60 Nm, 0.74 with a front spring broken, 0.67 with a rear one | 0.63 Nm |
 | Inertia of what moves | 0.0056 kg m2 | 0.0026 to 0.0041, estimated |
 | Fault, cut off at 30 degrees/s, torque gone after 3 ms | about 48 degrees/s | 56 to 71 degrees/s, about 28 N at 74 mm |
 
 - **Springs:** they cancel the head's weight, because it balances at 10 degrees down (centre of mass 44 mm above the nod axis and 8 behind it, 1.25 kg, skul). At most 0.1 Nm may be left over.
-- **Broken spring:** at every start the head nods slowly near both ends. The motor's torque averaged over up and down then differs by about 0.11 Nm between the ends. A worn clutch doesn't show there but in the slip test.
+- **Broken spring:** the idea is that the head nods slowly near both ends at every start and the motor's torque is compared. A missing front spring shifts the ends by about 0.13 Nm, a rear one only by about 0.06. Whether the motor shows that isn't known (nogn). Until then someone looks at the springs at every service. A worn clutch doesn't show there but in the slip test.
 - **Why turning needs a clutch:** nogn's power limit doesn't hold back what's in the motor's capacitors. Without a clutch a finger would get about 49 to 54 N.
 - **On the robot** the nod's weakest clutch slips when the body leans about 17 degrees or at a sideways jolt of 0.3 g.
-- **Not checked:** room for the springs beside bearing and wire loop (15 mm). Rough idea: the strips, each 8 x 0.5 x 95 mm, lie as a ring from r 14 to about r 18 around the bearing, so about 6 mm of width stay for the wire loop, the angle sensors' tolerances with real parts, every scatter.
+- **Not checked:** the angle sensors' tolerances with real parts, every scatter.
 
-**Angle sensors, on the head's side of each clutch** (audit). None drawn.
-- **Nod:** TMAG5170 on a small board on the bearing holder, opposite the axle's end. Magnet 6 x 2.5 mm, magnetised across, in a sleeve that isn't magnetic. Gap 1.0 mm, may stray by 0.55 (nogn).
+**Angle sensors, on the head's side of each clutch** (audit). The nod's is drawn as a space only.
+- **Nod:** TMAG5170 on a small board on the left arm, opposite the axle's end. Magnet 6 x 2.5 mm, magnetised across, flush in the aluminium axle. Gap 1.0 mm, may stray by 0.55 (nogn).
 - **Turning:** place kept for a ring on the lock's sleeve, r 24.3 to 25.9, 2 mm high. Sleeve, motor housing and ball bearing are steel right beside it, so nogn tests first whether a chip can read it. The ring takes about 0.6 mm from the cables' space.
 
 **Settings for the motors** (nerv, by hand, about 0.13 Nm of each is lost inside the motor)
@@ -154,7 +170,7 @@ Cam wants it, audit's limits are in `DECISIONS.md` (#261), the common design in 
 | Soft stop | 90 degrees to each side | not set yet |
 
 ## Hard stops of the nod (audit, through rose)
-For the chin 12 mm longer that Cam chose. Not drawn: the nod joint is open until it's clear how the head may turn and nod by motor next to people.
+For the chin 12 mm longer that Cam chose. Drawn in `nod_joint.loon`, without the rubber.
 - **Separate parts that can be swapped.**
 - **First robot:** 20 degrees down, 19 back.
 - **Before people may get close to the head:** 17 down, 16 back. 20 and 19 may stay if a 40 mm block slides through freely at chin and back on the real parts, with the head pushed against the stop with 50 N.
@@ -173,9 +189,9 @@ Not drawn.
 ## In progress, 23 December 2026
 - **Slit between foot and skin on the robot:** 4.5 mm, fine for the first robot up to 5 (audit), 4 or less or closed before people get near a robot's head. Agreed with rose and skul: skin's hole 82.4 +-0.2 mm across, centred on the outside of the lip ring's edge (r 52, within 0.1 of the lip's middle), foot 75 -0.1/+0. That gives 3.7 mm, about 4.15 at worst, and in a hard fall 0.5 mm of air, about 0.1 at worst. The drawing still has 84.
 - **Latch:** a strip of 11 x 3 mm that has to go 2 mm below the surface is hard to press with a fingertip. Proposal: a soft rubber cap, about 15 x 7 mm, fills the notch level with the surface and pushes the tab. skul agrees: level with the surface, slightly dished, no mark. Cam decides how it looks. How hard it presses only a real part shows.
-- **Nod sensor, for nogn:** aluminium axle, 12 mm across, its end 3 mm past the bearing, magnet flush in it. Board 8 x 20 mm on the bearing holder, two brass M2 at +-8 mm from the axle's centre. From the bearing's face 5.9 mm, with a bearing of 5 mm that's 10.9 of the 15 mm on that side.
+- **Nod sensor, for nogn:** aluminium axle, 12 mm across, its end 3 mm past the bearing, magnet flush in it. Board 8 x 20 mm on the left arm, two brass M2 at +-8.8 mm from the axle's centre. From the bearing's face 5.9 mm, with a bearing of 5 mm that's 10.9 of the 15 mm on that side.
 - **Nearer than 55 mm to the turning axis nothing may catch a finger** (audit, until the motor's capacitor is measured). By the drawing nothing does: round foot, stops inside, latch level with the surface.
-- **Next:** nod joint with clutch, three balance springs, buffered stops for 80 Nm and the sensor, audit has settled the common design (rose#221, 6b), so it can be drawn. Room for a second nod clutch if it costs nothing.
+- **Nod joint:** drawn, see below. One simple clutch and 16 V for the nod motor (audit).
 - **For the bench list:** loss inside the RS05 cold and warm, CAN H to CAN L without power, whether a new `limit_torque` acts while enabled in CSP, how fast the winding cools in the neck, real scatter of both clutches, the motor's real length.
 
 ## Not solved
