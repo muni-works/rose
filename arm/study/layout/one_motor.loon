@@ -6,7 +6,11 @@
 ; OPEN RISKS (calculated, no published limits found)
 ;  - J3: we found no tilt limit for the RS00's output bearing. A fall onto J2's stop at 128 N.m puts about 87 to 92 N.m on it. No extra bearing (coordinator, 2026-12-23). AFTER ANY FALL check J3 for play before the arm is used again.
 ;  - J1: a fall about J1 puts about 3.3 kN on J2's output bearing at 192 N.m, also without a published limit. Same check for play after any fall.
-;  - J4 at 125 deg: the strap's lower corner and J4's plug are 2.4 and 1.4 mm short of a 2 mm cover (arm_383.loon).
+;  - J4 strap (part 4): as drawn here it is too weak at 120 and at 125 deg. It gets redrawn once the elbow angle is decided: thicker toward the front, 120 deg needed for a margin of 1.5.
+;  - Part 2, block model, limp fall from 60 deg (128 N.m), 7075-T651 with 400 MPa: about 1.6 on yield in the bearing cheek, 1.5 at J1's neck (1.3 in the single worst block), 1.9 in a fall about J1.
+; J1/J2 LIMITS (cover to chest at least 1.5 mm, elbow straight, any J3; calculated 2026-12-23, for the software, the metal stop allows -189 everywhere):
+;    J1 -80..105: J2 -2.5..-189 | 105..130: ..-186 | 130..140: ..-184 | 140..150: ..-180 | 150..160: ..-178 | 160..185: ..-176
+;    With the elbow bent the forearm can reach the chest inside these limits. That needs its own check in the software.
 ;  - Bend test with the real cable, before anything is made.
 [use shared.robstride [holes rs00-body rs02-body el05-body RS02_FRONT_PTS RS02_OUT_PTS RS00_FRONT_PTS RS00_OUT_PTS RS00_BACK_PTS EL05_BACK_PTS]]
 [let q2 -12.5] [let q4 0.0]
@@ -15,7 +19,7 @@
 [pub let yf 23.0]                    ; J2's front face
 [let t3o 5.0] [let t3b 6.0]      ; part 3's walls, output side and bearing side
 [let air 1.5]                    ; between parts that move against each other
-[let tc 8.0]                     ; cheeks
+[let tc 8.0] [let tb 9.5]        ; cheeks: output side, bearing side (carries the stop)
 [let co [+ yf [+ t3o air]]]                      ; output cheek, inner face
 [let bw [- yf 42.5]]                             ; bearing wall of part 3, inner face: 1 behind the motor
 [let cb [- bw [+ t3b air]]]                      ; bearing cheek, inner face
@@ -47,12 +51,13 @@
 
 ; ---- part 2: floor, two cheeks. The cheek's edges run toward J2's axis, so the stop pushes straight across ----
 ; It is slimmer (30 instead of 46) where it leaves the ball: the arm swings past there and the skin needs its 2 mm. Outer edges 3 mm lower there
-[let ch-pl [fn [w] [flatten #[[arc 18.0 -44.0 224.0 24] #[#[-22.9 -22.1] #[-22.9 -24.0] #[[- 0.0 w] -32.0] #[[- 0.0 w] -42.0] #[-20.0 -46.0] #[-20.0 -57.0] #[20.0 -57.0] #[20.0 -46.0] #[w -42.0] #[w -32.0] #[22.9 -24.0] #[22.9 -22.1]]]]]]
-[let cheek [fn [y0 y1] [let m [if [> y0 0.0] [- y1 3.0] y0]] [let n [if [> y0 0.0] y1 [+ y0 3.0]]] [union [union [slab [ch-pl 12.0] y0 y1] [slab [ch-pl 15.0] [if [> y0 0.0] y0 n] [if [> y0 0.0] m y1]]] [cy 0.0 0.0 18.0 y0 y1]]]]
-[let floor2 [union [cz 43.0 -57.5 -46.0] [cz 15.0 -67.0 -57.0]]]
+[let ch-pl [fn [w] [flatten #[[arc 18.0 -44.0 224.0 24] #[#[-22.9 -22.1] #[-22.9 -24.0] #[[- -2.3 w] -29.7] #[[- -0.6 w] -32.2] #[[- 0.0 w] -35.3] #[[- 0.0 w] -38.5] #[[- -2.0 w] -42.0] #[-20.0 -44.5] #[-20.0 -46.0] #[-20.0 -57.0] #[20.0 -57.0] #[20.0 -46.0] #[20.0 -44.5] #[[+ w 2.0] -42.0] #[w -38.5] #[w -35.3] #[[+ w 0.6] -32.2] #[[+ w 2.3] -29.7] #[22.9 -24.0] #[22.9 -22.1]]]]]]
+[let cheek [fn [y0 y1] [let m [if [> y0 0.0] [- y1 3.0] y0]] [let n [if [> y0 0.0] y1 [+ y0 3.0]]] [union [union [slab [ch-pl 11.6] y0 y1] [slab [ch-pl 15.0] [if [> y0 0.0] y0 n] [if [> y0 0.0] m y1]]] [cy 0.0 0.0 [if [> y0 0.0] 18.0 22.0] y0 y1]]]]
+; 4 mm radius where the neck meets the disc (drawn in 1 mm steps): a sharp corner there has almost no margin
+[let floor2 [fold [union [cz 43.0 -57.5 -46.0] [cz 15.0 -67.0 -57.0]] [fn [o k] [union o [cz [- 19.0 [sqrt [- 16.0 [* k k]]]] [- -57.0 k] -56.9]]] #[0.0 1.0 2.0 3.0]]]
 [let spacer [cy 0.0 0.0 14.5 [+ yf 4.0] [+ co 0.1]]]
-[pub let part2 [difference [cy 0.0 0.0 11.6 -60.0 [+ cb 1.0]] [union [union floor2 spacer] [union [cheek co [+ co tc]] [cheek [- cb tc] cb]]]]]
-[pub let bush [difference [cy 0.0 0.0 10.0 -60.0 0.0] [cy 0.0 0.0 11.5 [- cb tc] cb]]]
+[pub let part2 [difference [cy 0.0 0.0 11.6 -60.0 [+ cb 1.0]] [union [union floor2 spacer] [union [cheek co [+ co tc]] [cheek [- cb tb] cb]]]]]
+[pub let bush [difference [cy 0.0 0.0 10.0 -60.0 0.0] [cy 0.0 0.0 11.5 [- cb tb] cb]]]
 
 ; ---- part 3: two walls beside J2's motor, four rails past J3, a ring that holds J3 by its front ----
 [let rail [fn [y0 y1 s z0 z1] [bx 20.0 y0 [if [> s 0.0] z0 [- 0.0 z1]] [+ xf3 0.5] y1 [if [> s 0.0] z1 [- 0.0 z0]]]]]
@@ -60,13 +65,13 @@
 [let wall-b [cy 0.0 0.0 36.0 [- bw t3b] bw]]
 [pub let ring3 [difference [cx 0.0 0.0 18.5 0.0 200.0] [intersection [bx 80.0 -34.0 -28.5 120.0 34.0 28.5] [cx 0.0 0.0 35.5 xf3 [+ xf3 5.0]]]]]
 [pub let part3o [union wall-o [union [rail yf [+ yf t3o] 1.0 19.0 26.0] [rail yf [+ yf t3o] -1.0 19.0 26.0]]]]
-[pub let part3b [union wall-b [union [rail [- bw t3b] bw 1.0 21.8 27.5] [rail [- bw t3b] bw -1.0 21.8 27.5]]]]
-[pub let pin [difference [cy 0.0 0.0 6.0 -60.0 0.0] [union [cy 0.0 0.0 9.95 [- [- cb tc] 0.5] [- bw 5.9]] [cy 0.0 0.0 13.0 [- [- cb tc] 8.4] [- [- cb tc] 0.5]]]]]
+[pub let part3b [union wall-b [union [rail [- bw t3b] bw 1.0 21.5 27.2] [rail [- bw t3b] bw -1.0 21.5 27.2]]]]
+[pub let pin [difference [cy 0.0 0.0 6.0 -60.0 0.0] [union [cy 0.0 0.0 9.95 [- [- cb tb] 0.5] [- bw 5.9]] [cy 0.0 0.0 13.0 [- [- cb tb] 8.4] [- [- cb tb] 0.5]]]]]
 ; J2's stop: one pad on part 3's bearing wall, in the plane of the bearing cheek. It lands on that cheek's edges at both ends
-[pub let pad [slab [flatten #[[arc 33.0 -46.5 35.0 16] [arc 23.0 35.0 -46.5 16]]] [+ [- cb tc] 0.5] [- bw 5.9]]]
+[pub let pad [slab [flatten #[[arc 33.0 -46.5 35.0 16] [arc 23.0 35.0 -46.5 16]]] [+ [- cb tb] 0.5] [- bw 5.9]]]
 
 ; ---- J2's cable: flat spiral outside the bearing cheek, 15.5 to 28, in through the bearing pin ----
-[let ys [- [- cb tc] 0.6]]
+[let ys [- [- cb tb] 0.6]]
 [pub let spiral [difference [cy 0.0 0.0 14.4 -60.0 0.0] [cy 0.0 0.0 29.1 [- ys 7.2] ys]]]
 [pub let down2 [bx -29.1 [- ys 7.2] -57.0 -26.9 ys 0.0]]
 [pub let through [union [cy 0.0 0.0 3.6 [- ys 7.2] [- bw 0.2]] [bx 0.0 [- bw 2.6] -3.6 37.0 [- bw 0.2] 3.6]]]
@@ -82,7 +87,7 @@
 [pub let part4 [union [union [cx 0.0 0.0 17.0 [+ xf3 1.0] [+ xf3 6.6]] [union [cx 0.0 0.0 20.0 [+ xf3 6.5] [+ xf3 17.5]] [bx [+ xf3 6.5] [- y4b 9.0] -12.0 [+ xf3 17.5] 0.0 14.0]]]
   [union [union [slab #[#[101.0 -6.0] #[114.0 -6.0] #[139.0 9.5] #[148.0 12.0] #[160.0 12.0] #[175.0 9.0] #[175.0 22.0] #[145.0 23.0] #[114.0 14.0] #[101.0 14.0]] [- y4b 6.0] y4b] [slab #[#[101.0 -6.0] #[114.0 -6.0] #[139.0 12.0] #[148.0 14.5] #[160.0 14.5] #[175.0 9.0] #[175.0 22.0] #[145.0 23.0] #[114.0 14.0] #[101.0 14.0]] [- y4b 9.0] [- y4b 5.9]]] [cy xe 0.0 22.0 [- y4b 9.0] y4b]]]]
 [let y5 [+ yf4 2.6]]
-[pub let part5-plain [union [union [cy xe 0.0 17.0 [+ yf4 1.0] [+ y5 8.5]] [bx xe y5 -15.0 206.0 [+ y5 8.5] 15.0]]
+[pub let part5-plain [union [union [cy xe 0.0 17.0 [+ yf4 1.0] [+ y5 8.5]] [bx xe y5 -14.2 206.0 [+ y5 8.5] 14.2]]
   [union [extrude 0.0 0.0 28.0 [sketch 0.0 0.0 -14.0 1.0 0.0 0.0 0.0 1.0 0.0 [segs #[#[205.0 26.75] #[204.0 35.25] #[232.0 22.0] #[309.8 20.0] #[309.8 12.0] #[230.0 13.5]]]]]
          [cx 0.0 0.0 22.0 300.8 309.8]]]]
 
