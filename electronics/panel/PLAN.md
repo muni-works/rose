@@ -543,6 +543,7 @@ Agreed with the coordinator. None of it is written yet.
   - Sounder, button and light are assumed sizes until the types are chosen
 - [ ] Outline, thickness and holes. Provisional: 60 x 30 mm, 8 mm in all, four M2.5 holes at 54 x 24. If Cam picks chest A, rose plans it 33 mm deeper, which leaves about 4.4 mm spare behind the board (box sums, ±2 mm). The 8 mm stay. With the stop cable's board beside it, it moves 21 mm sideways, to y -53 to 7 and z 192 to 222. There it has 8 mm and 2 mm in reserve. Only 2 mm remain to the cable board's opening, so no plugs or wires on that side
 - [x] Two blowers, CBM-5015BF-035-293-22
+- [ ] On the bench, "panel lost" by contents (audit): once with the panel's plug pulled, once with the panel plugged in but off. nerv has to report it both times
 - [ ] On the bench, with the blower running at full and at low speed: cut the control wire, it must go to full speed. Then short it to ground and note what it does; a stop is accepted, nerv must notice it and the robot sit
 - [ ] From a real blower, the rest of the list under "Part choices". Buying two for the bench is Cam's decision
 - [ ] Coordinates of both temperature sensors and their lead length
