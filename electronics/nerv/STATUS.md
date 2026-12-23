@@ -1,12 +1,26 @@
-**2026-12-23: circuit for the first robot (90 x 75 mm). Reviewed by the coordinator. Placed, not routed. DO NOT ORDER.**
+**2026-12-23: circuit for the first robot (90 x 75 mm). Reviewed by the coordinator. Routed, board not yet reviewed. DO NOT ORDER.**
 - `nerv.loon` and `nerv.kicad_sch` are new. **`place/`, `fab/`, `renders/`, `SPEC.md`, `VALUES.md` and the text below still describe the old 85 x 56 board.**
 - Pack: 12 cells, own BMS, XT60. Charging goes straight to the pack, never through this board. Gone: Ethernet, neck and hart CAN, panel and HAT plugs, the INA228, port 5.
-- New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4`, clamps, port transistors made for inrush.
+- New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4` (the socket sits low at the rear of the chest), clamps, port transistors made for inrush.
 - Fixed: `J1` polarity, CAN pins of `J11` to `J14`, `D1`'s clamp voltage, endless retry after a trip.
 - Simulations (ngspice) used approximate transistor and clamp models.
 - Open: the motors' input capacitance (330 uF each assumed), `R10`'s pulse curve, power copper, `Fuse_Bel_0680L_2410` pads not yet compared by a second person.
 - **Checks:** `./build.sh` makes the schematic and the board from `nerv.loon` and compares every pin with its pad, every pad with its footprint, polarity, voltages and ERC. It stops at the first new finding.
-- Placement is in `nerv.loon` (302 parts, KiCad 10.0.9: no overlaps, nothing too close to the edge). Plugs: battery, brake resistor, converter and legs (`J11`, `J12`) at the bottom, arms (`J13`, `J14`), USB and `J4` at the top.
+- Placement and all copper are in `nerv.loon` (303 parts on the board, 809 vias, 57 power areas). Plugs: battery, brake resistor, converter and legs (`J11`, `J12`) at the bottom, arms (`J13`, `J14`), USB and `J4` at the top.
+- **KiCad 10.0.9, areas refilled: 0 errors, 0 unconnected, 0 shorts** (`./drc.sh BOARD OUT`). 0.3 mm for every net that can reach 30 V in a fault, 0.5 mm between bare pads, 0.2 mm on inner layers. The exceptions are in `nerv.kicad_dru` (pads of one part, tracks leaving 0.5 mm pitch chips) and still need a signature. The script first sets the class to 5 mm and expects errors, so a clean result means the rules counted.
+- `node project.ts` writes the classes and limits from `nerv.loon` into `nerv.kicad_pro`.
+- The computer's 48 V runs from `F2` to `J2` through a cut-out in the 3.3 V plane.
+- `Y4`, the crystal of the fourth CAN chip (`U18`), sits about 10 mm away from it, on the other side. Longer than the maker likes. Look at its start-up on the bench.
+- **Heat (calculated, still air, not measured).** Rise over the air around the board, first figure with both faces free, second with the back mostly closed in:
+
+| Battery current | Heat | Board, average | Hottest spot |
+|---|---|---|---|
+| 10 A | 2.8 W | +16 / +24 C | +22 / +30 C |
+| 15 A | 4.6 W | +26 / +37 C | +33 / +44 C |
+| 20 A | 7.4 W | +38 / +54 C | +47 / +63 C |
+| 30 A | 15.5 W | +69 / +96 C | +86 / +114 C |
+
+  So 30 A lasting is too much without a way for the heat into metal. The copper itself is fine: 0.4 to 0.7 W per net, no via above 2.7 A.
 - Found while placing: `Q8`'s footprint had its drain on ground, and the USB plug's shield wasn't connected. Both fixed, every pad now has a matching pin.
 
 **Known hidden fault, accepted for the first robot:** a dead brake comparator (`U22`) can't be seen at start. It shows at the first real braking: bus above 54.5 V and `BRK_D` doesn't move. Then the program stops the robot and refuses to arm again.
@@ -20,6 +34,7 @@
 - `D4` is now an ES5D (5 A lasting): it carries up to about 4 A in a stumble.
 - 10k in the current-reading lines and the port fault line to `U7`: a dead port chip can't put the battery's voltage on `U7`.
 - `R114`, `R115`, `C65`: `U7` reads the brake's 12 V supply on `PB0`, so a failed supply shows before arming.
+- `D43` from `HS_EN` to `STOP_CLR`: the stop button opens the main breaker by itself, also with `U4`, `Q6`, `U6` or the program dead. `D43` and `D9` are BAV21WS: a hot Schottky would leak enough to move the breaker's 33 V cut-off by volts.
 - `D42` at `J4`: static on the button's cable could short `Q7`'s gate, then the button would do nothing.
 - `F3` 7 A and a 2.2 to 2.4 ohm resistor (were 2 A and 6.8 ohm): the old fuse would open in the middle of a stumble, and no fuse could tell a stumble from a stuck `Q8`.
 
@@ -31,18 +46,26 @@
 - `BRK_OK` low for 1 s: open the main breaker. **Test this on the bench before any motor is connected.**
 - Bus above 54.5 V and `BRK_D` doesn't move: stop, don't arm again.
 - Brake supply (`BRK_VS`, x 6) below 10 V or above 16 V: don't arm.
-- Low battery: the robot sits down and switches its motors off at 42 V at the latest. 44 V is better: if the brake's transistor sticks on, the two resistors stay inside TE's pulse table at 44 V, but at 42 V a pair at the end of its tolerance goes up to 19 % over it.
+- Low battery: the robot sits down and switches its motors off at 42 V at the latest, read as an average without the sag under load. Accepted: if the brake's transistor sticks on there, a resistor pair at the end of its tolerance goes up to 19 % over TE's pulse table.
+- Stop button seen (`STOP_CLR` low): also take `HS_INP` low. If `U4` is dead and `HS_INP` stays high, the breaker closes again as soon as the button is let go. **So the button has to be one that stays pressed until it's turned.**
+- Clearing a trip: always with `BUS_CUT` for the breaker and `P*_ENM` low for a port. After a short circuit TI's chip only resets with its enable pin below 0.3 V; the stop button's diode doesn't pull that low, and `HS_INP` alone isn't enough.
+- Tool coupling (chuk), contacts at 150 and 330 degrees: ground on the head, tool motor on an arm. **Whatever drives them stays off until it has read which tool is attached.** nerv has no driver for them and no wires to them.
 - `U7`: spare pins to analog mode, also `PB3` and `PB4`. `U18`: `GPIO0` and `GPIO1` to outputs.
-- Pack average above 26 A: warn the computer. 15 A lasting per port.
+- Pack average above 26 A: warn the computer.
+- **Port of a leg or an arm above 15 A on average for a few seconds:** first lower the motors' current limits, then lower the arm gently, then switch the port off. The time comes from the wire's warm-up (lymb). `U7` reads each port's current (`P*_IMA`), about +-5 % at 15 A at worst, so the limit has to sit at 14.3 A to be sure of 15.
+- **Brake heat:** add up the energy that goes into the brake resistors: `VBUS_ADC` squared over the lowest resistance the pair can have, while `BRK_OK` reads low. Both go to `U7`'s converter; read them together, at least 5000 times a second. The sum falls by 1/3000 of what is left every second. **Above 20 kJ: don't enable the motors again** (rose, by hand, for a chest already at 45 C; the first run with a sensor on the rear plate replaces both numbers). The hardware also brakes while the program restarts, and nobody counts that, so after every reset start at 10 kJ or at the value saved in `U27`, whichever is higher. No cooling counted for the time without power, because nerv has no clock that runs on. The 50 C rule stays as the second check.
+- Watchdog in `U7` with its own oscillator, started before the first port is switched on. A restart releases `P*_ENM`, and the ports' pull-downs switch them off.
 - Board at 50 C (motion chip, transistor sensors): the robot sits down. The board is warmer than the air, the offset isn't known, so the board's reading counts as the air's.
 
-**Voltages still over the rating (46 rows, `nerv.volts.over`), not signed yet**
+**Open: port current between 15 and 24 A.** A port trips at 24 A after 0.22 s and at 45 A at once. Between 15 and 24 A nothing in the circuit acts, only the program. Proposed for the arm ports: `R502` and `R602` from 24.9k to 33.2k, the value `R4` already has. The trip is then 17.9 A (17.1 to 19.2). Waits for lymb's peak currents: an arm that trips falls.
+
+**Voltages still over the rating (46 rows, `nerv.volts.over`).** The coordinator accepted all except `U1`'s gate, which waits for the simulation with the maker's model.
 
 | Rows | What | What it means |
 |---|---|---|
 | 35 | A dead TPS48111 (five of them) puts its supply on its own small pins, their timer capacitor and temperature transistor | The chip is lost anyway. `U7` sits behind 10k |
 | 4 | `Q9` shorted: the brake's 12 V supply goes to 57 V (`Q8`, `U22`, `C54`, `C56`) | The brake is lost. The program sees it in `BRK_VS` |
-| 3 | `U6` shorted: `+3V3` goes to 5.1 V, `U4` takes 4.6 V, `U26` 4.8 V (two rows) | **`U4` is the stop latch.** Needs an answer before the order |
+| 3 | `U6` shorted: `+3V3` goes to 5.1 V, `U4` takes 4.6 V, `U26` 4.8 V (two rows) | `U4` is the stop latch and may die. The button still opens the breaker through `D43`. `U26` is only the motion chip |
 | 1 | `U1`'s gate 101 V, takes 100 V | Microseconds, only in the worst short |
 | 1 | `U5`'s `PGOOD` if `U5` is dead | Behind 100k |
 | 1 | `D5` | A Zener, conducts on purpose |
