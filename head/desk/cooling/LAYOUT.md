@@ -1497,3 +1497,9 @@ Cam: "the latch should be aligned with the usb port, and i don't think we need a
 Smaller across always means higher. Below about 180 the board no longer fits beside the lock. Picture for Cam: `skul-desk-base-sizes.png` (`basesize.mjs`), not in the repo. Not decided.
 
 **Head, nogn and gryp (23 December):** the 48 V part moves to the front board, 72 x 29, x 30 to 39: 69 % full there, 44 % on the main board. Not to be built on before heat (3 to 5 W there) and the cables are settled. **Way for the cables:** upright between fan (y 26.5) and gryp's arms (inner face y 34), one on each side, about 7 mm of room. **gryp's arms are 57 wide now,** x -33.5 to 23.5, z 65 to 93: parts 5 high on the main board's front would touch them at y 33 to 38.
+
+**Starting again without a button (audit, 23 December):** hold the latch's cap 3 seconds and let go, base standing, head seated. Signal at 3 seconds, then 10 seconds with light or sound, then the slip test. A short press never starts anything. Over 10 seconds, or pressed when power comes on: stuck, no yes. Pressed while running: motors off in hardware. Pressing again, lifting or turning cancels. The release needs a real open and close of the switch since the last stop, so a hung program can't make up a yes. Lifting and setting down is no yes.
+
+**Problem found:** gryp's bolt blocks the latch while the contacts have voltage, and switch A cuts the head's 48 V too. Proposed: a separate switch C under the soft cap, felt after 0.5 to 0.8 mm, only for the motors. audit and gryp are checking, not decided.
+
+**Tipping:** both sizes pass on paper (audit). Calculate again with real weights before anything is ordered or cut. Scale test in eight directions round the disc, worst pose, 20 N at least. Below that the base gets heavier or wider, not a lower limit.
