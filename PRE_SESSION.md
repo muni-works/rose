@@ -28,6 +28,7 @@ Once, not per session. Until all of it is ticked, there is no session at all.
 - [ ] 3. **Hip arms checked for cracks,** if due: after 10 minutes of walking, after 1 hour, then every 5 hours, and after every fall or drop. Magnifier and dye, at the inside corner between leg and foot.
 - [ ] 4. **After a fall or a repair:** screws tight, nothing bent, all metal still joined. **After a fall with a raised arm also the play at the waist:** no more than when it was new ([line 13](body/measure/RS02.md)). More play: no more raised arms.
 - [ ] 5. **Support:** wheels locked, 0.8 m clear all round, main strap and second strap on, no strap touches the head. Both pins of the bow are in, with their split pins. **Don't lift the robot by the head.**
+  - **All eight lug screws are tight:** the paint mark across each head and lug is in one line. If not: no session until it's tightened to 7 N.m and marked again. Both straps hang on them.
   - **Slack, measured in the pose the robot is held in:** at most 50 mm for standing and walking.
   - **Held squat:** none, the load cell shows a pull. Knees bent at most 80°.
   - The second strap is 0.3 m longer and doesn't count as slack. Squat tests with their own written procedure and a dummy head may differ while the robot moves.

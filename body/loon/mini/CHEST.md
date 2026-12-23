@@ -113,7 +113,7 @@ Ratings come from search results, not read in the makers' tables. A single ball 
 |---|---|
 | Deck hub to the waist motor's output | 6x M4x14 in counterbores, not longer: 4.5 mm goes into the motor and 1.5 stays free. 3x 4 mm pins. By hand about 2.75 kN on the worst screw at 180 N.m |
 | Uprights to the deck, from below | 8x M5, 11.5 mm of thread, one 4 mm pin per side and plate |
-| Lugs of the support and neck plate to the uprights, from above | 8x M5x25 with 1 mm washers, about 7.7 mm of thread. Not longer: the thread is 9 deep. **Without the lugs M5x18, never the long ones:** they would hit the bottom and leave the plate loose |
+| Lugs of the support and neck plate to the uprights, from above | 8x M5x25 **class 12.9,** 1 mm washers, 7 N.m dry, about 7.7 mm of thread. Up to 6.5 kN on each outer one: screw 2.4, thread 3.1 ([`SUPPORT.md`](../../SUPPORT.md), "Bow and lugs"). Not longer: the thread is 9 deep. **Without the lugs M5x18, never the long ones:** they would hit the bottom and leave the plate loose |
 | lymb's plate to the uprights | 5x M4 per side, 14 mm deep |
 | nerv, converter, resistors, USB clamp | M3 and M4, see the drawing |
 | Socket bracket to the rear plate | 2x M3x16 with 6 mm spacers, the shield under them |
