@@ -41,6 +41,43 @@ Costs at 1 come from arm/build/MINI-PARTS.md (estimates, no quotes), at 100 they
 - **Used-up check:** power off, push the forearm gently to each end. New, it stops at 6 and 113 degrees. If it goes more than 1.5 degrees further at either end, swap the piece. That's 0.8 mm at the elbow's seam. At 1.5 degrees it has used about 0.7 J. No powered run after a hard fall before this check.
 - Before release: a static load test on one built elbow in steps up to 75 N·m, weights only, no power.
 
+### Room check and finer runs, 2026-12-24 evening (replaces the numbers above where they differ, do not make)
+
+Distances are to the outside of the approved cover, goal 2 mm. Stress at 75 N·m, block models with glued joints, average over the worst 5 mm³ (part 2: 10). The single worst corner is in brackets.
+
+| part | shape | fits? | stress at 75 | margin at 75 on 435 | margin at 120 on 510 (scaled) |
+|---|---|---|---|---|---|
+| 2 | milled, cheeks 7 mm, two noses out to r 30 for the J2 tab | yes, 5 mm | 240 (291), 1.5 mm blocks only | 1.8 (1.5) | 1.3 |
+| 3 | **three pieces:** two 6 mm side plates and a milled cup in front of J3, about 240 g with the tab's bar | yes, rails trimmed to 2.2 mm | 232 and 255 at 1.5 and 1 mm blocks (274, 362) | 1.7 (1.2) | 1.25 |
+| 4 | milled, 9 mm | yes, once about 50 mm³ is trimmed at the end's corner (1.6 mm there now) | 267 and 280 at 1.5 and 1.25 mm blocks (323) | 1.55 (1.35) | 1.14, short of 1.2 |
+| 5, elbow stop | milled, foot's wings cut away beside the bending piece | yes, only material removed | 254 and 283 at 1.5 and 1.25 mm blocks (401, 376) | 1.5 (1.1) | 1.13, short of 1.2 |
+| 5, fall | same | | 236 (241) | 1.8 | 1.35 |
+
+**Part 3 can't be one piece.** J3's motor is 57 mm across and 51 long, the gap between part 3's walls is 45 to 46.5. It can't be put in from any side. That also holds for the folded steel version, where I missed it. Split like this it goes in: the motor into the cup first, then the side plates.
+- Cup: ring 6 mm thick with four posts, 28 long, between the side plates, 0.7 mm clear of the motor. Two M4 per post through the plate's face. No screw in a plate's edge. The joint is glued in the model, the screws aren't calculated yet (hand: about 1.6 kN per post).
+- Front side plate: flat, outline cut only. Rear side plate: flat outline plus one hollow for the motor.
+- Part 4 has to move 0.8 mm away from J3 to clear the 6 mm ring by 1.5.
+- The rear plate's window corner needs a radius of 5. With it the corner falls from 274 to 212 at 1.5 mm blocks. The 1 mm run with it isn't finished.
+- Rear wall y -22 to -28, part 2's cheek -29.5 to -36.5, J2's cable where it was.
+
+**The plate try, on part 3:** flat plates only would be two sides, a base and four corner blocks, so seven pieces, and the slots for the tabs would leave 0 to 1 mm at the base's edge. Stopped there as agreed. The split above keeps the two sides as plate.
+
+**J2's tab has a place.** On the arm's middle line, in the plane of part 2's rear cheek, y -29.5 to -34.5. Its foot is a bar across part 3's rear plate at x 44 to 57, on 1.5 mm shims, countersunk screws, at least 2 mm under the cover. The noses touch it at r 28 instead of 33, at -12.5 and -182. Checked over the whole travel with 10 degrees of overrun at both ends: nothing else touches. Two posts beside it at r 31 to 36 are the solid step. 13.5 mm wide at the root, 3 at the tip, 16 long: 43 / 48 / 54 N·m at 6.8 J after 11.5 / 10.1 / 9.3 degrees, stretch 14 to 17 %. The tip needs a 6 mm wide head for the shear at the solid step. For soft sheet 11.5 degrees is more than the 10 checked, so the width needs one more step.
+
+**J4's piece: 5083-O doesn't reach the goal.** Goal: 25 % stretch or less at 8 degrees, and solid after that. Six links per end, 73 degrees of arc:
+
+| | stretch at 4.4 / 7 / 8 degrees | N·m at 4.4 / 7 / 8 | J at 8 | goes solid? |
+|---|---|---|---|---|
+| 5083-O, 3 mm links, wide round slots | 14 / 23 / 27 % | 19 / 21 / 22 | 2.4 | no, the slots are too wide to close |
+| 5083-O, 3 mm links, a bump in each slot that closes it | 30 / 37 / 46 % | 27 / 73 / 95 | 5.4 | from about 5 degrees |
+| stainless 304, 2.2 mm links, same bump | 15 / 24 / 32 % | 23 / 83 / 95 | 5.4 | from about 5.5 degrees |
+
+304 usually stretches 40 % or more before it breaks (to be checked on the certificate), 5083-O about 20 to 25. From 8 to 8.5 degrees the 304 run becomes unreliable.
+
+**Could later be cut from an extrusion or forged:** part 4 and part 5 forged, part 2 from an extruded U with the hub turned. Part 3's plates stay plate, the cup could be forged. None of it checked with a maker.
+
+**Not done:** 227 N·m on the new parts. Scaled straight up, parts 4 and 5 would be at about 850 of 510, so they only stay on if bending spreads the load. That needs its own run.
+
 **Corrected later the same day.** The first table was too optimistic. In the level fall (177 N·m at J2's stop) the milled 7075 parts don't reach 1.5 either:
 
 | milled 7075 | worst stress, block model | yield used | margin |
