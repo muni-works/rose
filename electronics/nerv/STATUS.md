@@ -326,9 +326,48 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   `F1` and the pack's own protection aren't counted: `F1` breaks 600 A and a pack may give up to 1700 A, the pack's figures aren't known. They would only be needed if the breaker had failed too, and that is tested before every pre-charge. The last row holds for every type of transistor, AOLV66935 too.
 - **Switched on into a dead short, `Q11` may fail closed, that has to be expected at 1.4 to 1.8 times its limit. Closed completely, the breaker opens in hardware (table above). Closed only partly, nothing in hardware is fast enough:** 0.65 s from 36 A on, never below that. Up to 1,800 W then sit in `Q11`, and with 20 to 25 ms a flame at the part can't be ruled out ("Half-shorted `Q11`"). How often it ends partly closed isn't known.
   - **At switch-on the program is blind too:** the motors don't answer yet, and the port's current and the breaker's agree. Only the port's chip reports, if it still works, below 52 A (arm 30) after 0.35 s, below 17.9 A (12.5) never.
-  - **Rule for the program (proposed, needs no board change):** add up current times time from the moment a port goes on. **More than 0.15 C on a leg or 0.25 C on an arm: `BUS_CUT`.** Charging needs at most 0.12 and 0.21. The same if more than 0.5 A still flows after 100 ms (leg) or 200 ms (arm), motors not enabled. That keeps `Q11` at 7.5 J (leg) or 12.5 J (arm) at any current, its base at about 145 and 185 C by the table under "Half-shorted `Q11`".
-  - It's still only the program and its watchdog. Until it's tested with a simulated fault, ports go on only from a current-limited supply.
-- **Decided (coordinator, 2026-12-24): order of choice for `Q11` to `Q14`, first boards only.** 1. AOLV66935 with the pair that keeps charging at 0.90 or below. 2. PSMN2R2-100SSEJ, 56k / 150k. 3. IPM018N10NM5LF2, 75k / 200k. 4. PSMN2R3-100SSEJ, 75k / 200k. The first one an authorized dealer really has. **PSMN2R3 with 56k / 150k is no longer approved.**
+  - **Rule for the program (decided by the coordinator, 2026-12-24, needs no board change):** add up current times time from the moment a port goes on. **More than 0.15 C on a leg or 0.25 C on an arm: `BUS_CUT`.** Charging needs at most 0.12 and 0.21. The same if more than 0.5 A still flows after 100 ms (leg) or 200 ms (arm), motors not enabled. That keeps `Q11` at 7.5 J (leg) or 12.5 J (arm) at any current, its base at about 145 and 185 C by the table under "Half-shorted `Q11`".
+  - **No battery on the ports until this rule has been tested on the real board with a simulated fault. Until then ports go on only from the current-limited bench supply** (coordinator, 2026-12-24). It's still only the program and its watchdog. The test needs a written procedure plus Cam's and the coordinator's yes.
+  - Motors are enabled 200 ms after their port went on, at the earliest (coordinator, 2026-12-24).
+- **Short test before the breaker closes, and charging through `R10`? Looked at on 2026-12-24 (coordinator's idea). Calculated and simulated, nothing measured, not decided.**
+  - **Result: the short test works with the board as it is, in the program only. Charging the motors through `R10` doesn't.**
+  - **The port chips do run in that state.** They get their supply from the bus and work from 3.2 V. After `EN` they need 60 to 111 ms before they can switch the port on (TI: 1 uF at about 100 uA up to 7.6 V). Meanwhile the bus drops by about 12 V at most.
+  - **How the test goes, one port at a time, breaker open:** fill the bus with a pulse, `EN` of the port high, wait until the bus drops (the port is on), then three pulses of 25 ms through `R10`. Look at the bus's **lowest** value in the last 8 ms. Then port off.
+
+    | Lowest bus voltage | 50.4 V | 36 V |
+    |---|---|---|
+    | Dead short | 0.0 | 0.0 |
+    | Leg, 2.4 mF empty | 9.3 | 6.4 |
+    | Arm, 4.1 mF empty | 4.1 | 2.7 |
+
+    Limit 2 V, for PSMN2R3 with 75k / 200k and PSMN2R2 with 56k / 150k. It also catches shorts below about 5 ohm. **Never use the average or a single reading:** with a dead short the chip loses its supply, drops the port, the bus rises to as much as 36 V and the port comes back, over and over.
+  - **Port transistor in the test:** the bus capacitors hold 34 mJ (26 uF). In a dead short that gives 6 to 23 A for 0.1 to 0.4 ms, at most 0.08 of the 125 C curve, PSMN2R0 0.22. The curve for 58 V was used, the real voltage is lower.
+  - **`R10`:** 1.1 J per port at most in the simulation, 1.6 J if the bus stayed at zero for all 75 ms. That's the pulse already checked against TE's curve. **It counts only for 75 ms and 10 s apart, so four ports take about 40 s.** Shorter needs the sheet again, it couldn't be fetched this time.
+  - **Pulses one after the other only work because the program starts each one.** `C57` still ends every pulse by itself, so a hung program can't leave `R10` on. The pulses must never come from a timer that runs on by itself.
+  - **Why charging doesn't work:** RobStride gives 18 mA standby per motor at most, in all five manuals, without saying at which voltage. Undervoltage fault below 12 V. When the motors' converters start isn't stated.
+    - All 27: 0.49 A, times 121 ohm that's 59 V, more than the battery has. As power it's 23 W, `R10` can pass 5.2 W at 50.4 V and 2.7 W at 36 V.
+    - One leg alone: the bus ends at 37 V if they draw 18 mA at any voltage, or stays where the motors wake up if they draw 0.86 W each.
+    - Then 13 V or more are left when the breaker closes, into 2.4 mF: some hundred amps, above its 80 A step. It would trip.
+    - Charging one port and leaving it isn't possible either: 6 motors pull 2.4 mF down by about 45 V per second.
+    - It would take a resistor of about 4 ohm that stands over 600 W in a short. That's another circuit, not proposed.
+  - **So charging still happens at full voltage through the port transistor, and it decides the type:**
+
+    | Charging, share of the 125 C curve | Leg | Arm |
+    |---|---|---|
+    | PSMN2R9, 75k / 200k | 1.69 | 1.58 |
+    | PSMN2R9, 300k / 680k | 0.75 | 0.72 |
+    | PSMN2R0, 75k / 200k | 12.5 | 11.1 |
+    | PSMN2R0, 1.5M / 1.5M | 1.29 | 2.17 |
+
+    **PSMN2R0 stays out with any resistor tried. PSMN2R9 only fits with 300k / 680k, and then everything hangs on the program:** switched on into a dead short it reaches 6.4 (leg) and 4.4 (arm) instead of 2.9 and 2.6. Charging would take about 0.2 and 0.4 s, so the times in the charge rule and the 200 ms wouldn't fit any more.
+  - **If the program gets the order wrong:**
+    - Test left out, breaker closed, port on into a short: the same as today, 1.4 to 1.8 times the limit with PSMN2R3 or PSMN2R2 on a leg. The charge rule, the breaker and the replacement rule still count.
+    - Breaker closed while a port is still on: with empty motors or a short behind it the current passes 52 A (leg), 30 A (arm) or 80 A, and port chip or breaker cut in hardware. Not simulated for this case. Counts as switched on into a short: both transistors and the port chip get replaced.
+    - Reading wrong or stuck: the bus must first read full, then drop. If it doesn't, the test counts as failed.
+  - **A port that has to go on later, breaker closed:** never. Open the breaker, start over with the test.
+  - It doesn't see a short that appears after the test, one that only appears under load, or anything above about 5 ohm.
+  - To measure first: at which voltage each motor type wakes up and what it draws there. If one wakes below 2 V or draws much more, the limit doesn't hold.
+- **Decided (coordinator, 2026-12-24): order of choice for `Q11` to `Q14`, first boards only.** 1. AOLV66935 with the pair that keeps charging at 0.90 or below. 2. PSMN2R2-100SSEJ, 56k / 150k. 3. PSMN2R3-100SSEJ, 75k / 200k. **IPM018N10NM5LF2 is out for now** (it doesn't fit `Q12`). If it's the only one that can be bought, moving two ground vias and `FL_MOSI` at `Q12` is acceptable. Not drawn. The first one an authorized dealer really has. **PSMN2R3 with 56k / 150k is no longer approved.**
 - **What 75k / 200k change (simulated, worst parts):**
   - Charging takes up to 46 ms on a leg and 119 on an arm (35 and 89 before). It peaks at 16 and 11 A, under the lowest point where the chip's delay starts (16.7 and 11.46 A), so that timer doesn't even start. Before, it peaked at 21 and 14 A.
   - Switching off doesn't go through these resistors but through 10 ohm. With a short while on, the figures stay the same (2, 10 and 30 cm, 75k against 10k). **The 30 cm rule stays right.**
@@ -595,6 +634,8 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   2. Meter from the test cable's plus to `F2`'s upper end: 0.5 V or more. Less means `U1` is partly on and the reading doesn't count.
   3. After 20 minutes: temperature of `Q1`, of `U26` and of `U7` with a thermocouple. Their own sensors are off at 4 V.
   4. (`Q1` minus the warmer of the two) divided by (3 A x the measured voltage) = degrees per watt. Calculated: 6 to 9. The voltage shows whether this part has a typical diode (about 0.7 V cold) or one near the limit (about 1 V). Both together replace the calculated table above.
+- **No battery on the ports, only the current-limited bench supply, until the charge rule (0.15 C leg, 0.25 C arm, or more than 0.5 A after 100 / 200 ms: main breaker opens) has been tested on the real board with a simulated fault** (coordinator, 2026-12-24). That test needs a written procedure plus Cam's and the coordinator's yes.
+- **Motors are enabled 200 ms after their port went on, at the earliest** (coordinator, 2026-12-24).
 - **No port is ever switched on with a bare or half-assembled cable in it.**
 - **Every finished cable:** check it for shorts first, every pin against every other. Then pin by pin against the motor's own marking, before a motor is plugged in. Pin 1 48 V, 2 GND, 3 CAN_L, 4 CAN_H.
 - **The motors' input capacitance, one motor of each type: RS06, RS02, RS00, RS05, EL05.** Cam has 2 RS00 and 1 EL05, so those two types can be measured before an order (optional). Not through a port: the breaker only closes above 35.4 V. Needs an adjustable supply, a multimeter, a stopwatch, a 47k and a 1k resistor. At most 0.1 mA flows.
