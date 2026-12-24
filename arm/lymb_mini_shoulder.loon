@@ -46,24 +46,28 @@
 [let xy   [fn [x y z0 z1 r] [translate x y z0 [cylinder-n r [- z1 z0] 32]]]]
 
 ; ---- chest block, one piece, 42CrMo4 hardened and tempered, 700 MPa yield or better ----
-; screws and pins where rose's front left post has them: 49/-34.5, 47.7/-47, 49/32
-[let screws [fn [r z0 z1] [union [union [xy 49.0 -34.5 z0 z1 r] [xy 47.7 -47.0 z0 z1 r]] [xy 49.0 32.0 z0 z1 r]]]]
-; pins: 72 mm apart, one by each end. Both low (12.6 apart) they'd get 13 kN each when the lug hits the upper end, now 2.8 at most (4.3 kN on the block, pins alone)
-[let pins   [fn [z0 z1] [union [xy 40.5 -48.0 z0 z1 2.0] [xy 47.0 23.5 z0 z1 2.0]]]]
-[let foot [prism [flatten #[#[#[54.5 37.0] #[30.0 37.0]] [arcp 46.5 49.82 b-half 4] [arcp r1 b-half [- 0.0 b-half] 24] [arcp 46.5 [- 0.0 b-half] -49.82 4]
-                            #[#[30.0 -52.5] #[49.2 -52.5] #[54.5 -47.0]]]] zp [+ zp 3.0]]]
+; screws and pins agreed with rose, 2026-12-24. M4, countersunk 90 deg and flush (not drawn): the lug passes over the rear ones. In front the head sits in the foot
+[let screws [fn [r z0 z1] [union [union [xy 49.0 -34.5 z0 z1 r] [xy 48.0 -47.0 z0 z1 r]] [union [xy 49.0 27.5 z0 z1 r] [xy 49.0 15.0 z0 z1 r]]]]]
+; pins: 80 mm apart, one by each end, through foot and plate only. The block's own strength with these holes isn't calculated yet
+[let pins   [fn [z0 z1] [union [xy 40.5 -48.0 z0 z1 2.0] [xy 42.0 32.5 z0 z1 2.0]]]]
+; rose's chest cover: largest radius for metal in the upper half, front and rear, up to z 4 and up to z 7 (table of 2026-12-23). 0.2 less here, corners joined by straight lines, so never outside
+[let lim [fn [v] [prism [flatten #[#[#[-90.0 -90.0] #[90.0 -90.0] #[90.0 0.0]] [map [fn [k] [pol [- [nth v k] 0.2] [nth #[20.0 30.0 37.0 45.0 60.0 75.0 90.0 105.0 120.0 135.0 143.0 150.0 160.0] k]]] [range 0 13]] #[#[-90.0 0.0]]]] -2.0 20.0]]]
+[let lim4 [lim #[63.0 60.3 58.5 56.9 54.7 53.6 53.4 53.6 54.8 57.1 58.9 60.7 63.2]]]
+[let lim7 [lim #[61.9 59.4 57.7 56.2 54.2 53.2 53.0 53.2 54.3 56.5 58.1 59.8 62.1]]]
+[let foot [intersection lim7 [prism [flatten #[#[#[54.5 37.0] #[30.0 37.0]] [arcp 46.5 49.82 b-half 4] [arcp r1 b-half [- 0.0 b-half] 24] [arcp 46.5 [- 0.0 b-half] -49.82 4]
+                            #[#[30.0 -52.5] #[49.2 -52.5] #[54.5 -47.0]]]] zp [+ zp 3.0]]]]
 [pub let chest-block [difference [union [screws 2.15 0.0 20.0] [pins 0.0 20.0]] [union foot [sector r1 r2 zp [- zf 0.4] b-mid b-half]]]]
 
 ; ---- part 1, chest plate, 6061-T6, 4 mm. Outline as in study/arm-range/j1-stop, not final: rose's posts decide ----
 ; "csk": the nine M3x10 are countersunk 90 deg, 6.0 across, 1.35 deep, in front, flush: the cable lies over them and the block covers their edge, so the motor goes on first
 [let motor-screws [holes RS02_FRONT_PTS 3.4 -1.0 6.0]]
-[let back-screws [union [xy -49.0 33.5 -1.0 9.0 2.15] [xy -49.0 -36.5 -1.0 9.0 2.15]]]
+[let back-screws [union [union [xy -47.0 27.5 -1.0 9.0 2.15] [xy -47.0 11.0 -1.0 9.0 2.15]] [union [xy -47.0 -36.5 -1.0 9.0 2.15] [xy -47.0 -47.0 -1.0 9.0 2.15]]]]
 [let cyl   [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 128]]]]
 [let trim  [fn [r o] [intersection [cyl r -1.0 9.0] o]]]
-[let ears  [union [union [trim 73.5 [bx 0.0 -52.5 0.0 54.5 -29.0 zp]] [trim 64.5 [bx -55.0 15.0 0.0 0.0 38.5 zp]]] [union [trim 63.6 [bx 0.0 20.0 0.0 54.5 37.0 zp]] [trim 73.5 [bx -55.0 -47.0 0.0 0.0 -30.0 zp]]]]]
+[let ears  [union [union [trim 73.5 [bx 0.0 -52.5 0.0 54.5 -29.0 zp]] [bx -55.0 5.0 0.0 0.0 38.5 zp]] [union [bx 0.0 9.0 0.0 54.5 37.0 zp] [trim 73.5 [bx -55.0 -52.5 0.0 0.0 -30.0 zp]]]]]
 [let cab-slot [turn 40.0 [bx 25.0 -6.0 -1.0 47.0 6.0 5.0]]]       ; the cable's inner end goes down here and runs outward over the motor's face
 [pub let plate [difference [union [union [cyl 21.6 -1.0 5.0] cab-slot] [union motor-screws [union [pins -1.0 9.0] [union [screws 2.15 -1.0 9.0] back-screws]]]]
-                       [union [cyl 54.0 0.0 zp] ears]]]
+                       [intersection lim4 [union [cyl 54.0 0.0 zp] ears]]]]
 
 ; ---- part 2, 6061-T6, milled from one block ----
 [let r-low 53.5] [let r-top 60.0] [let z-low 22.0]   ; outer radius below and above z-low: the chest's skin ends there (rose)
