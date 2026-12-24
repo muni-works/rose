@@ -30,7 +30,7 @@
 [let cheeks [difference room [union [slab front-o 10.0 36.5] [slab rear-o -36.5 -10.0]]]]
 [let boss [cyf 14.5 27.0 32.0]]                      ; touches J2's output face at y 27
 
-; ---- floor 7.5 thick, hub, J1's stop lug. Hub: 30 wide on J1's output, 38 wide above the motor's ring. Under the floor a SMOOTH radius of 3.5, no steps: the arm's highest load peaks there. The cable's coil has 0.18 of air to it
+; ---- floor 7.5 thick, hub, J1's stop lug. Hub: 30 wide on J1's output, 38 wide above the motor's ring. Under the floor a SMOOTH radius of 3.5, no steps: the arm's highest load peaks there. The cable's coil has 0.72 of air to it (round wire, coil at 20.9)
 [let fil 3.5]
 [let ring [fn [r z] [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 [segs [slice [arc 0.0 0.0 r 0.0 360.0 96] 0 96]]]]]
 [let radius [loft [flatten #[[map [fn [k] [let u [* RAD [* 7.5 k]]] [ring [+ 19.0 [* fil [- 1.0 [cos u]]]] [- [- 0.0 57.0] [* fil [- 1.0 [sin u]]]]]] [range 0 13]] #[[ring [+ 19.0 fil] -56.0]]]]]]

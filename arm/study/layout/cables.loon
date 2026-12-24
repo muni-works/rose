@@ -54,8 +54,8 @@
 ; ---- the two coils, drawn as one even ribbon as high as the four wires stacked. Really it lies looser or tighter: about 585 long at J1, 310 at J2 (the even ribbon drawn for J2 is longer, 362) ----
 [let stack 6.34]
 [let j1 0.0]          ; J1's angle, -80 to 185. The coil's inner end turns with it
-; inner end at part 2's slot (180 degrees), outer end at the shoulder plate's slot (130 degrees), 3.14 turns at 0
-[pub let coil-j1 [extrude 0.0 0.0 stack [sketch 0.0 0.0 -65.2 1.0 0.0 0.0 0.0 1.0 0.0 [coil 130.0 35.5 [+ 1260.0 j1] 20.7 dp 226]]]]
+; inner end at part 2's slot (180 degrees), outer end at the shoulder plate's slot (130 degrees), 3.14 turns at 0. Innermost turn 20.9, so the wire stays off part 2's 3.5 radius: 0.72 by drawing, 0.42 with the thickest wires
+[pub let coil-j1 [extrude 0.0 0.0 stack [sketch 0.0 0.0 -65.2 1.0 0.0 0.0 0.0 1.0 0.0 [coil 130.0 35.5 [+ 1260.0 j1] 20.9 dp 226]]]]
 ; outer end on the neck, inner end on the bearing pin. 2.68 turns at 0, 2.64 at -12.5, 2.14 at -190.5
 [pub let coil-j2 [extrude 0.0 stack 0.0 [sketch 0.0 -45.1 0.0 1.0 0.0 0.0 0.0 0.0 1.0 [coil -121.5 27.9 -1084.5 15.2 dp 192]]]]
 ; J7: space kept free for two 1.27 and two 1.09 wires wound round the 35 mm spacer, 3.2 to 4.8 turns

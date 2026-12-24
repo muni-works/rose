@@ -239,13 +239,13 @@ The other loosenings above are proposals and not in the drawings.
 
 **Left arm:** `arm/lymb_mini_left.loon`. Every part is a mirror image of the right one, except part 5's four holes for J7's motor and the ring's two pin holes, because those motors aren't symmetric. The exports were compared with the right ones: identical everywhere else. All holes were checked against the real motor patterns, turned the mirrored way: all there, all open. Tab and elbow pieces are the same on both arms. **Right and left part 5 almost look alike: mark them.**
 
-**J1's stop block at 199 N·m:** average 275 to 286 of 700 MPa on the two finest grids, so 2.4. The worst corner keeps climbing with finer blocks (734 MPa at (37, ±27, z 7)); a 2.5 mm radius is drawn there since, and has to be run again before release. 4.2 mm to the chest cover.
+**J1's stop block at 199 N·m:** 1.85 to yielding: true average over the worst 5 mm³ 378 of 700 MPa, run again with the 2.5 mm radius and the countersinks, one grid (0.6 mm). The older 2.4 used the lowest value in those 5 mm³. The worst single block is 740 MPa at (38, ±27, z 7) and keeps climbing with finer blocks. 4.2 mm to the chest cover.
 
 ## Part 2 at J1's stop
 **1.6 to yielding at 199 N·m, on three grids** (2026-12-24, calculated, elastic, no fatigue). The highest load sits where the hub meets the floor's underside. It was 1.41 to 1.47 there with a 2.5 mm radius drawn in steps.
 
 - **Changed, both arms:** a smooth 3.5 mm radius there, and the floor 7.5 mm instead of 7, thicker on top. 252 g, 7 g more.
-- **What sets the limit:** the arm's cable lies coiled right under the floor. It has 0.18 mm of air to the 3.5 radius, 4 mm would touch it. Upward nothing is in the way, the four wires lie 0.55 higher where they cross the floor.
+- **What sets the limit:** the arm's cable lies coiled right under the floor. With the coil at 20.7 the square outline used to check it had 0.18 mm of air to the 3.5 radius, a 4 mm radius would have touched. The coil has moved 0.2 outward since. Upward nothing is in the way, the four wires lie 0.55 higher where they cross the floor.
 
 True average over the worst 5 mm³ of each spot, in MPa, yield 435. Blocks chosen so that floor and cheek come out exact:
 
@@ -351,7 +351,7 @@ J1's motor sits on the chest and is fed there, its current doesn't go through th
 **Joint by joint**
 | joint | travel | how | wire in it | spare | tightest bend, middle of the wire | twist |
 |---|---|---|---:|---:|---:|---:|
-| J1 | -80 to 185 | flat coil between shoulder plate and part 2, wires stacked, 2.9 to 3.7 turns | 585 mm | 17 % | 20.7 mm | none |
+| J1 | -80 to 185 | flat coil between shoulder plate and part 2, wires stacked, 2.9 to 3.7 turns | 585 mm | 17 % | 20.9 mm | none |
 | J2 | -12.5 to -190.5, 203 counted | flat coil round the pin's end in the back cap, 2.1 to 2.6 turns | 310 mm | 26 % | 15.1 mm | none |
 | J3 | [-130 to 130](LIMITS.md#j3) | loose loop from the cup to J4's plug | 84 mm | | 6 mm | 130 degrees |
 | J4 | -2 to 121 | see "Wire from J4 to J7" | 69 mm | | 9.7 mm | |
@@ -373,7 +373,7 @@ J1's motor sits on the chest and is fed there, its current doesn't go through th
 
 - **Something smooth between wire and metal** at the slot, the waist, the pin's ends, the front plate and the notch: polyimide tape on the metal, about 0.07 mm with its glue. That leaves 0.29 past the front plate and 0.21 at the waist. The exact tape isn't picked.
 - **Condition: no metal is made before a printed mock-up with real wire and tape has shown that they pass the slot, the neck's waist and the front plate** (coordinator).
-- **The same mock-up decides the coil under part 2's floor** (coordinator). By drawing it has 0.18 mm to the 3.5 radius. **Tolerances use that up:** four wires stacked, each up to 0.1 thicker, are 0.4 higher, the radius can be 0.1 off. Then the innermost turn touches the radius and moves about 0.2 outward. There's room for that. Try it with the thickest wire of the batch, over J1's full travel, and look for rub marks.
+- **The same mock-up decides the coil under part 2's floor** (coordinator). The innermost turn is drawn 0.2 further out, at 20.9 mm. A round wire then has 0.72 mm of air to the 3.5 radius. With four wires each 0.1 thicker and the radius 0.1 off it's 0.42. To the hub it's 0.81. **The same tape goes on the radius and round the hub**, it leaves at least 0.35. The coil isn't held in place, so it can still lean on the hub when the shoulder turns: then it rubs on tape, not on aluminum. Try it with the thickest wire of the batch, over J1's full travel, and look for rub marks and worn tape.
 - **Bonding wire: not decided, not a part, only room kept** (blue in the drawing). Both cuts are big enough for it, so no metal is cut twice. J3 loses no range: simulated to 135 both ways with a 4.8 mm bundle, five wires make about 4.6. About 0.2 mm is missing at the neck's waist and past the front plate. A 1.5 mm wire would do at both. From J4 to J7 only up to 1.3 thick fits.
 - The neck's wires don't move with J2. Everything that does was turned from -10.5 to -192.5, so 2 degrees past both stops: metal stays at least 7 mm away, the bending tab 19, the upper cover 3.1. That includes a tab bent by its 1.3 degrees.
 - In the arm the wires cross to the front before they reach the tab, which is at the back. J3's loop ends at x 138, the first elbow piece begins at x 148.
