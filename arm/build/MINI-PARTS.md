@@ -15,6 +15,7 @@ This is the arm for 383 mm wide shoulders (2026-12-24). Strength, limits and wha
 | screws and pins, [below](#screws-pins-and-ties) | 1 lot | | $60 | guess |
 | wire, plugs, ties, [below](#wire-and-plugs) | 1 lot | | $80 | guess. Laid out, not released |
 | feeler gauge, 0.3 mm | 1 | | $10 | guess |
+| Loctite 243 and degreaser | 1 | | $20 | guess |
 
 ## Have made
 Files are in `arm/`, the left arm's shapes in `lymb_mini_left.loon`. **Right and left aren't interchangeable, mark them.** Prices at one piece each.
@@ -56,11 +57,11 @@ Ordinary printer, PETG or ASA, 0.4 nozzle. Not in the sum.
 | both arms | |
 |---|---:|
 | motors | $1,086 |
-| milled parts, plate, soft pieces | $3,420 |
+| milled parts, plate, soft pieces | $3,560 |
 | stop blocks and bearing pins | $440 |
 | spares (four J2 arcs, a pair of elbow pieces, a ring per arm) | $250 |
-| bush, screws, wire, gauge | $160 |
-| **together** | **about $5,400** |
+| bush, screws, wire, gauge, threadlocker | $180 |
+| **together** | **about $5,500** |
 
 The milled parts are guesses, so $3,300 to 7,500 is possible. Without covers, hands, shipping and duty.
 
@@ -105,7 +106,7 @@ All class 12.9 except the covers' screws. Quantities without spares, unless writ
 - **J7's thread only starts 1.9 mm behind its back face,** the hole is 8 mm deep.
 - **J7's output, M4:** 3.0 mm of thread, the hand's screws use 2.8. Measure the real depth on an EL05 before the screws are cut and before metal is ordered.
 
-After any change to a drawing: export and compare again. What has to pass before a part is made: [measuring rule](../study/layout/SHEET.md#for-the-shop). Parts 2, 4 and 5, the stop block, J7's spacer and J4's stop ring still need an exact STEP before anyone can order them.
+After any change to a drawing: export and compare again. What has to pass before a part is made: [measuring rule](../study/layout/SHEET.md#for-the-shop). Seven parts still need an exact STEP before anyone can order them, see the table below.
 
 ## Wire and plugs
 Lengths are from the drawing plus room to work, the piece in the chest is a guess until rose's board is placed. For both arms, buy about half more for the mock-up.
@@ -123,3 +124,28 @@ Lengths are from the drawing plus room to work, the piece in the chest is a gues
 | polyimide tape, heat-shrink with glue | | 1 roll, 1 set |
 
 The way and every length: [SHEET.md](../study/layout/SHEET.md#wire-from-j4-to-the-hand). J4 and everything after it gets no power from the port until that's decided in writing.
+
+## Is everything there?
+Checked 2026-12-24. All 46 different pieces for both arms were exported fresh and compared with their drawings. Every file is closed. "Off" is the deepest wrong spot of right and left together, in mm. An exact STEP is what a milling shop needs, and no STEP has been measured yet.
+
+| part | drawn, right and left | off | exact STEP | in this list | still missing |
+|---|---|---:|---|---|---|
+| shoulder plate | yes | 0.002 | yes | yes | rose's final uprights |
+| J1's stop block | yes | 0.001 | no | yes | STEP |
+| 2 | yes | 0.011 | no | yes | STEP |
+| 3, front plate | yes | 0.001 | no | yes | STEP |
+| 3, rear plate | yes | 0.001 | no, none at all | yes | STEP |
+| 3, cup | yes | 0.003 | yes | yes | |
+| 4 | yes | 0.001 | no | yes | STEP |
+| 5 | yes | 0.010 | no | yes | STEP |
+| J4's stop ring | yes | 0.083 | no | yes | STEP. Its channel may only be 0.05 off, so this file isn't good enough |
+| elbow pieces, J2's arcs | yes, same on both arms | 0.001 | yes | yes | |
+| lid of J2's stop | yes | 0.003 | yes | yes | |
+| J2's bearing pin | yes, same on both arms | 0.001 | yes | yes | |
+| J7's spacer | yes, same on both arms | 0.001 | yes | yes | |
+| clip and saddle, printed | yes, same on both arms | 0.004 | not needed | yes | |
+| covers, 9 pieces per arm, 277 g | yes | 0.027 | not needed | yes | wrist: soft or with a step |
+| motors, bush, screws, pins | | | | yes, screws match the drawings | 4 RS02, 2 RS00 and 1 EL05 to buy |
+| wires and plugs | the way is drawn | | | yes | crimp size, and the mock-up with real wire |
+| assembly order for this arm | no | | | | only the older frame has one, in MINI-BUILD.md |
+| hand and its arm half | skul's | | | no | their list |
