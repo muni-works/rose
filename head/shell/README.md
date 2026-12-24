@@ -168,7 +168,7 @@ Calculated on the exported files, two separate bodies that touch only in the joi
 ## Check on the first print, before the computer goes in
 
 - **Before printing:** look at the slicer's layers all along the joint between duct and shell. **If the overlap isn't solid, don't print it.** Don't rely on the 0.24 left without the duct.
-- **Hooks:** both snap in, and the front half doesn't rattle with its screws loose.
+- **Hooks:** both snap in, and the front half doesn't rattle with its screws loose. **Then open and close it 30 times and look at the roots of both hooks for cracks. The head doesn't go on the robot before that.**
 - **Seam gap:** screw the shell together and go round the whole seam with a feeler gauge. **Largest gap allowed: 0.6 mm.** The two cut faces press on each other when the head is pushed; up to 0.6 that is calculated. Over 0.6 anywhere: the computer stays out.
   The groove outside is 1.0 wide and only 0.9 deep. The gauge has to go into the cut at its bottom.
 - **Room at the upper left** beside the board, and the push test there.
