@@ -62,9 +62,9 @@ The radial layout gives every feature its own ring, so nothing shares space with
 | clamp | bayonet v2 (2026-12-18), see **Bayonet** below. 3 lugs, 30° wide. The ring turns 45°, a 10° lead-in ramp slides under each tool lug, the lug top dwells flat, a 0.4 mm ridge drops into a groove (detent), and a stop tab ends the turn |
 | contacts | 9 pogo pins at 2.54 in the arm half, gold pads in the tool plate: 48 V ×2, GND ×2, CANH, CANL, MOT_A, MOT_B, EN |
 | mate-last | EN stands 0.5 mm proud vs 1.0 mm for the rest: it closes only when seated and breaks first |
-| switching | tool 48 V stays dead until EN closes. A 60 V eFuse (TPS2660 class) sits on the contact strip's PCB. The tool straps EN to GND. Inrush is limited on the arm side, so the pins never make or break live current |
+| switching | **not built, EN has no wire (1c).** Was: tool 48 V stays dead until EN closes. A 60 V eFuse (TPS2660 class) sits on the contact strip's PCB. The tool straps EN to GND. Inrush is limited on the arm side, so the pins never make or break live current |
 | CAN | the chuk sits on nerv's **bus B**, which nerv's DESIGN.md already lists as "J5, J6 (RS02), J7 (RS00), gripper" (XT30 2+2). CAN 2.0 at 1 Mbit today (EL05 manual); the contacts are fine for CAN-FD. nerv's J15 (4th CAN-FD, "second limb or tool bus") is the upgrade path for a CAN-FD tool, at the cost of 2 more harness conductors |
-| MOT_A/B | optional pass-through for nerv's J16 (DRV8871 brushed, 12 V, ILIM 0.78 A, "gripper or tool without a RobStride"). Needs 2 more conductors in the J7 coil. It's what makes a light gryp mini possible (§3) |
+| MOT_A/B | **no wire, keep empty** (contact map, 1c). Was: optional pass-through for nerv's J16 (DRV8871 brushed, 12 V, ILIM 0.78 A, "gripper or tool without a RobStride"). Needs 2 more conductors in the J7 coil. It's what makes a light gryp mini possible (§3) |
 | harness | RS00 and EduLite are not hollow. The J7 harness keeps rose_fork's 3/4-turn coil round the J7 cartridge, then enters the adapter at 180° through a notch in the wall and shoulder. The ring has a 70° window, so the cable clears it open and locked. Roll stays ±180° |
 | tool ID | by CAN ID (gryp = a fixed motor ID), no ID pin |
 | gaps | adapter shoulder Ø62 sits 1 mm off the RS00 body face (RS00 output stands 1 mm proud): tight, check on the real motor |
@@ -142,20 +142,25 @@ Free bands for a pocket at r 19.25: about 80–118°, 242–280° and −2..+2°
 
 v2 (§1 and `gen_chuk.py`) is superseded. It stays in the repo for reference. The finish carries over: the arm half is black anodized.
 
-**Contact map, line-wide** (agreed with nogn, the head board, 2026-12-18). Every tool uses a subset; the head uses all 10.
+**Contact map, line-wide** (2026-12-18, wiring changed 2026-12-24).
+**An arm half or a tool's ring gets four wires only: 90 inside, 150 inside and the pair at 210.** The places marked "no wire" below stay empty,
+on the arm's side and in every tool. The head and the arm tools fit each other's chuk, and the head has ground, 12 V and USB there.
 Rule: each pair of wires sits on one angle, one wire per radius, 3 mm apart. Each tool pad arc runs from (angle − 2°) to (angle + arc).
 Angles are seen from the motor side, looking at the back of the arm half. **The tool turns by +45° into the lock, so each pin comes in
 from the higher angles.** Until 2026-12-23 the pads were drawn the other way round: the 48 V pin slid over the CAN pads during the turn.
 
-| angle | r 18.5 | r 21.5 | arc |
-|---|---|---|---|
-| 90° | GND | EN (mate-last) | GND 47°, EN 4° |
-| 150° | 48V | MOT_A | 30° |
-| 210° | CANH | CANL | 30° |
-| 270° | T1_N | T1_P (100BASE-T1, head) | 30° |
-| 330° | ESTOP (head, open = stop) | MOT_B | 30° |
+| angle | arm and its tools, r 18.5 | arm and its tools, r 21.5 | arc | head and neck, r 18.5 | head and neck, r 21.5 |
+|---|---|---|---|---|---|
+| 90° | GND | EN: no wire in the arm, the tool ties it to GND | GND 47°, EN 4° | ground | ground |
+| 150° | 48V | **no wire, keep empty** (was MOT_A) | 30° | motors' plus | ground |
+| 210° | CANH | CANL | 30° | **no wire, keep empty** | **no wire, keep empty** |
+| 270° | **no wire, keep empty** (was T1_N) | **no wire, keep empty** (was T1_P) | 30° | computer's plus, 12 V | computer's plus, 12 V |
+| 330° | **no wire, keep empty** (was ESTOP) | **no wire, keep empty** (was MOT_B) | 30° | USB | USB |
 
-`gen_chuk3.py` draws this map.
+- **Before anyone wires one of the empty places:** put it into [`contacts.mjs`](../../head/neck/contacts.mjs) and run it. It prints what meets what when the head sits on an arm or an arm tool on the neck. What that does is in the [neck's notes](../../head/neck/README.md).
+- **The head has no stop contact any more.** The robot is stopped by the stop button outside the head.
+- **EN switches nothing today.** The arm's cable has four wires: plus, minus and the CAN pair. So 48 V is on the arm's open contacts whenever its port is on. Where this file says the 48 V stays dead until EN closes, don't count on it. Fit or remove a tool only with the pack or bench supply unplugged.
+- `gen_chuk3.py` still draws the pins and pads under their old names. Parts and pads stay as they are, only the wires are left out.
 
 `gen_chuk3.py`; renders `chuk3_rs00_locked_iso.png` and `chuk3_arm_face.png`. Modelled only. The ring is gone: **the tool turns**,
 like a camera lens. J7 can make the turn itself (tool in a dock, J7 +45°), so tool changes need no hand. By hand you twist
@@ -192,7 +197,7 @@ A Ø3 pin, spring-loaded down, at r 21.5 / 20°. It rides on the plate top durin
 That one part gives the click, the angle datum and the anti-rotation lock. The side button lifts it. For automatic changes, the
 dock has a post that presses the button. That cam isn't drawn yet.
 
-**Contacts sequence themselves.** Seven pogo pins sit on two radii (r 18.5 and 21.5) at 90 / 150 / 210 / 270°. As the tool turns, each
+**Contacts sequence themselves** (the pads' order; which ones get a wire is in the contact map above)**.** Seven pogo pins sit on two radii (r 18.5 and 21.5) at 90 / 150 / 210 / 270°. As the tool turns, each
 pin wipes an arc pad on the tool:
 
 | pin | pad arc | makes |
@@ -221,6 +226,7 @@ The visible end becomes a plain Ø60 black disc with one button.
 - **The contact ring in gryp has no board file yet, so it can't be ordered.** Its own job, after the head and the desk base. When it is drawn:
   - **Pad order**, looking at the ring's gold side (the side that touches the arm half), latch hole on the right, going counterclockwise from
     the latch: GND with EN outside it, 48V with MOT_A, CANH with CANL, T1_N with T1_P, ESTOP with MOT_B, back to the latch. First name r 18.5, second r 21.5.
+    **MOT_A, T1_N, T1_P, ESTOP and MOT_B are only names of places: no wire and no copper track to them,** see the contact map in 1c.
   - **Turning:** seen like that, the tool turns counterclockwise into the lock, so every pad starts at its contact's locked place and reaches on counterclockwise. GND is longest
     and closes first, EN is shortest and closes last.
   - **Plate file:** `gryp-chuk-plate.stl`, 7 thick with 2.35 lugs. Checksum, sizes the shop has to hold and all checks: `gryp-chuk-plate.md`. Only the plate is measured, not the contact ring. **Not released for making yet.**
@@ -253,8 +259,7 @@ The visible end becomes a plain Ø60 black disc with one button.
 
 - **Body:** one PA12 (MJF) print: the standard Ø52 tool plate with the 3 bayonet lugs and 2 datum bores,
   and a hollow ball of 2 mm wall hanging off it. Two pressed steel bushings in the datum bores.
-- **No pad strip.** knub is passive, so the chuk's mate-last EN never closes: 48 V and CAN stay dead
-  at the face whenever the arm wears the ball. Firmware reads "no tool on bus" as knub.
+- **No pad strip.** knub is passive. **48 V is still on the arm's contacts behind the ball whenever the arm's port is on,** nothing switches it off (EN has no wire, 1c). Firmware reads "no tool on bus" as knub.
 - **Size per arm:** mini Ø64 (= the chuk ring OD, the smallest that reads as a ball not a cap), lymb Ø72, pro Ø84.
 - **Mass (geometry, PA12):** mini 34 g, lymb 40 g, pro 51 g. Cost ~$27 / $13 (q1 / q10, est), one size or all three.
 
@@ -315,7 +320,7 @@ output is a flange, not a shaft, so the pinion needs a hub. And v2's racks were 
   - Mass: 368 g + 34 g = **402 g**.
   - Grip: 55 N per finger continuous, 300 N peak. Stroke 30 mm per side.
   - Cost: $166 / $116.
-- **Light version:** drive it from nerv's J16 brushed channel through the chuk's MOT_A/B pins.
+- **Light version, not possible with today's contact map (1c, MOT_A/B stay without a wire).** It was: drive it from nerv's J16 brushed channel through the chuk's MOT_A/B pins.
   - An N20-class gearmotor + leadscrew (self-locking, so no holding current) puts ~150 g in reach.
   - No electronics in the tool, but no encoder: it's position-blind unless you add a sensor.
   - It's not RobStride and not CAN. Cam's call.
@@ -373,5 +378,5 @@ Blockers:
 - gryp mini: EduLite at ~402 g (0.20 kg left on the mini), or a J16 brushed drive to chase 150 g.
 - Accept gryp at 576 g and correct the brief's payload-left numbers.
 - EN on a pogo pin with a local eFuse (recommended), or no switching.
-- Run MOT_A/B (J16) and/or J15 CAN-FD through the J7 harness, or bus B only.
+- Run MOT_A/B (J16) and/or J15 CAN-FD through the J7 harness, or bus B only. **MOT_A/B would need the contact map (1c) checked again first.**
 - Guide bars (recommended for v0) or an MGN7 rail.
