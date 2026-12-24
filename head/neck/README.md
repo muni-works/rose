@@ -1,6 +1,6 @@
 # Neck
 
-**Drawing, do not make.** Drawn: the chuk plate, the folded tray between the motors and the flat parts of its stops. The arms are being drawn as printed parts. Nothing is printed or measured on a real part.
+**Drawing, do not make.** Drawn: the chuk plate, the folded tray between the motors and the flat parts of its stops. The printed arms are drawn, still without the rests for the head shell. Nothing is printed or measured on a real part.
 
 - **Both motors fit inside the agreed outside** (`layout.mjs`, by hand). The turn motor's back sits 0.6 over the claws of the chuk's arm half, so the contact wires get out between them. Tightest: 0.3 of way for the contact wires over the claws; 0.5 at the turn motor's plug.
 - **Plug:** the RS05's socket is 6.0 deep (RobStride's 3D file). Plug length 11.8 from a seller's listing. **To do: measure the real plug.**
@@ -27,8 +27,9 @@
 - **Exported files:** all four closed. Nothing over 0.005 off the drawing on the flat ones. Tray: 847 of 9.1 million points between 0.02 and 0.1, where screw heads meet pin holes.
 - **Strength of the tray before the blocks were changed:** 267 MPa at 100 N on the crown with the motor on its stop, reserve 2.6 on 700 and 1.9 on 500. To be run again with everything drawn. Block's screws by hand: 2,011 N across the worst one at 1,700 N on the finger, a 10.9 M3 gives at about 2,700.
 
-## Printed arms (rough model so far)
+## Printed arms
 
+- `print-arm-left.loon`, `print-arm-right.loon` and the right arm's steel pin `pivot.loon`, all from `print-arms.mjs`. Each arm is one piece with two of the computer's four posts. **Exported files:** all three closed, no point more than 0.005 off the drawing. Air to the head shell away from screws and pegs: 0.36 or more left, 0.5 or more right.
 - PA12. **31.5 MPa at 50 C across the layers is an estimate,** drawn on past the last measured point at 40 C.
 - Left arm 10 thick, bar 17 high, the finger's outer half 28 wide at the root. 100 N on the crown with the motor on its stop: 14 MPa forward, 15 backward. **Reserve 2.2 and 2.0 at 50 C, 1.8 and 1.6 if warm strength is another 20 % lower.** Coarse, 1.0 blocks.
 - **Room between shell and computer at 50 N: open.** Six rests were tried in the model at places where only 1.4 to 3 is free, so they can't be built. Four real places are being calculated: beside each front post's top and at the end of each arm's rear bar. The edge of the fan's hood was cut back by 0.3 either way.

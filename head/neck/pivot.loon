@@ -1,0 +1,2 @@
+;; Neck, the right arm's pin. Steel, turned. DRAWING, do not make. 12 across for the arm, 7.8 across at the end for the catch ring, M4 from the motor's side. Written by print-arms.mjs.
+[difference [translate 0 0 -1 [cylinder 1.65 9]] [union [cylinder 6 7.55] [translate 0 0 7 [cylinder 3.9 6]]]]
