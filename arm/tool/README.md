@@ -50,7 +50,7 @@ The radial layout gives every feature its own ring, so nothing shares space with
 
 | r (mm) | feature |
 |---|---|
-| 10.5–17 | output bolts + counterbores; EL05 Ø4 pins between the bolts: on Ø17.7 ±0.03 (r 8.85), 3 mm proud, by RobStride's sheet and 3D file. The arm half to make is the one in `head/neck/chuk/` on `claude/skul-cooling` |
+| 10.5–17 | output bolts + counterbores; EL05 Ø4 pins between the bolts: on Ø17.7 ±0.03 (r 8.85), 3 mm proud, by RobStride's sheet and 3D file. The arm half that counts is the lathe version, [`head/neck/chuk/LATHE.md`](../../head/neck/chuk/LATHE.md), do not make yet |
 | 18–24 | 9-pos contact strip, tangential, centred on 180°; datum pins at r 21, 60° (round) and 300° (diamond) |
 | 24–26 | adapter wall; the harness enters radially at 180° through a 9 mm notch |
 | 26–32 | bayonet: ring (Ø64) rides on the adapter OD; tool lugs r 26–28.8 sit above ring lugs r 26.4–29.2 |
