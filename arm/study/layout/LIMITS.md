@@ -102,9 +102,9 @@ Calculated with nerv, not measured. The torque limits stay as they are: nobody h
 
 ## Hand and head, on or off
 
-**A head or hand comes off or goes on only with the pack or bench supply unplugged** (coordinator, 2026-12-24). Stop and the emergency button don't cut the 12 V at the neck.
+**A head or hand comes off or goes on only with the pack or bench supply unplugged** (coordinator, 2026-12-24). Stop and the emergency button don't cut the 16.8 V at the neck, which charges the head's own battery.
 - Look at the part again before plugging in. For now a head also fits on an arm and an arm tool on the neck.
-- With the pack in, an empty neck mount has 12 V on open contacts. Never leave it like that: cover it or unplug.
+- With the pack in, an empty neck mount has 16.8 V on open contacts. Never leave it like that: cover it or unplug.
 
 ## Current, before J4 is powered
 
