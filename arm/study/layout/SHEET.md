@@ -477,7 +477,7 @@ True average over the worst 5 mm³ of each spot, in MPa, yield 435. Blocks chose
 
 Table: 0.75 mm blocks. The J2 rows are from the slot at 3.0 x 13. The highest single block at 199 N·m goes from 364 to 377 MPa, at a lug where the model has a sharp corner, not at the slot. No fatigue in any of it.
 
-**J4 and everything after it gets no power through this cable from a port or the battery, only from the current-limited bench supply, until Cam and the coordinator have decided in writing how the thin wire is protected** (coordinator, 2026-12-24). The port lets up to 14 A through for good. That ruins a thin wire if a fault draws, say, 10 A without being a dead short.
+**J4 and everything after it gets no power through this cable from a port or the battery, only from the current-limited bench supply, until Cam and the coordinator have decided in writing how the thin wire is protected** (coordinator, 2026-12-24). The bench supply is set to 2 A at most, and it is used only with a written procedure. That procedure is not written yet. The port lets up to 14 A through for good. That ruins a thin wire if a fault draws, say, 10 A without being a dead short.
 
 **Wires**
 | from, to | wire | thick | carries |
@@ -536,7 +536,7 @@ Time from 50 C to the wire's 150 C, both wires at the same current:
   - J1, J2 and elbow together at full torque: 6.6 A. The motors stand that only for short moments, and it trips after 7 to 8 s.
   - With the 30 % and neck or waist at rest: about 3.6 A. **So 5 A is enough,** except when the waist turns hard for the whole 10 s (up to 1.8 A more).
 - **Way without a new part: possible in software, not settled.** nerv's program could switch the arm port off when it averages more than 5 A over 10 s, really 4.4 to 5.6 A, with a calibration per board 4.8 to 5.2. No resistor value on the board protects the 20 AWG between 5 and 12.8 A. If nerv's controller hangs, the ports go off by themselves. A wrong current reading isn't caught.
-- **Until Cam and the coordinator have decided it in writing, J4 and everything after it gets no power from the port, only from the current-limited bench supply.**
+- **Until Cam and the coordinator have decided it in writing, J4 and everything after it gets no power from the port, only from the bench supply, limited to 2 A, with a written procedure.** The procedure is not written yet, so for now: no power there at all.
 - **A poor contact in the line is its own problem.** It doesn't raise the current, so no current limit and no fuse sees it. It only shows as lost voltage, and the heat is at that spot. **The real protection there is good crimps, strain relief and [the look at the wire](#checks-after-every-fall).**
 
 **The small fuse that was proposed: Cam: probably not needed, looking for a way without.** Nothing with a fuse gets drawn.
