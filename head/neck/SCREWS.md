@@ -15,6 +15,7 @@ Read from the drawings, nothing tried on real parts. Threads and depths of the m
 | Nod motor, right, 3 | M3 x 10 flat head | tray 2.0, hole 3.4, shim washers | motor's back, about 10 deep | 8 | fits |
 | Tray on the turn motor's disc, 6 | M4 x 8 flat head | tray's floor | motor's disc, 3.5 deep | 3.2 | fits, only 0.3 before the bottom |
 | Turn stop, 1 | M3 low head, 5.5 x 2.0 | nothing | turn motor's fixed front | by its depth | length after measuring |
+| Neck's cover, 2 | **M3 x 4** cap or button head, washer 9 across, 0.8 thick | cover's block 1.3 thick, 3.2 hole | square nut 5.5 x 1.8 in the block | whole nut | **no longer screw,** the still motor is 0.5 below. Thread lock, about 0.3 Nm, not tried |
 
 **Spring under each of the computer's four screws.** In a push the two arms move against each other, and a board screwed down tight gets bent by them. On springs it can tilt.
 
