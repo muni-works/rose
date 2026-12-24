@@ -11,7 +11,7 @@
 |---|---|---|---:|---|
 | Chest uprights, front and rear (1 + 1) | 7075 plate, 8 and 10 mm, flat | fine 2.6 and 2.2, [`CHEST-SHEET.md`](CHEST-SHEET.md) | 465, 706 | drawn |
 | Chest deck (1) | 7075 plate, 8 mm, flat | fine 9.3 | 148 | drawn |
-| Angles at the deck (4) | 6061 angle, sawn | fine 2.4 | 18 | drawn |
+| Angles at the deck (4) | 6061 angle, sawn | fine 2.4 | 17 | drawn |
 | Waist hub (1) | 7075 bar, turned | fine 1.5 | 147 | drawn, clamping rings open |
 | Neck bracket (1) | 5052 sheet, 6 mm, two folds, radius 10 | fine 2.0 | 166 | drawn |
 | Pelvis side plates (2), waist bracket (1) | 7075 plate | not calculated for the new hips | - | not drawn |

@@ -65,7 +65,7 @@ Loads agreed with lymb, on both shoulders at once and always in the worst combin
 - **Calculated with** 2 mm blocks, the most stressed 30 mm3 left out. With those blocks the lowest margin is 1.4.
 - **The neck plate** was calculated with a 72 mm hole in the middle. It's solid there now, except for the wire slot.
 - **Not in it:** the threads at the screws, loads from the neck, a fall of the whole robot.
-- **The waist motor's own bearing takes all of it.** See the next section.
+- **The waist motor's own bearing takes all of it.** See the next section, also for what changes with the new waist.
 
 ### Together with the strap of the support
 The lugs for the bow stand on the neck plate ([`SUPPORT.md`](../../SUPPORT.md), "Bow and lugs"). Lowest margin of the four plates, all 7075, with 2,000 N on one lug. Lug and neck plate can lift off what they stand on; only their screws hold them:
@@ -87,6 +87,8 @@ The lugs for the bow stand on the neck plate ([`SUPPORT.md`](../../SUPPORT.md), 
 - In the simulated falls the strap pulls hardest about 0.2 s after the motors go off.
 
 ## The waist motor's bearing: an estimate
+**This is about the old waist.** Once the new chest and hips are built, the 70 x 86 mm bearing at the waist takes this load instead of the motor's. The rule of one raised arm at a time stays until that bearing is calculated with its data sheet.
+
 **It has room to spare for walking, just enough for a fall into the strap, and about 2.6 times too little for two raised arms falling at once.** RobStride gives no rating and doesn't say what bearing is inside.
 
 **What such a bearing usually carries: about 50 to 65 N.m of tilt** before the balls or rollers leave small dents. Worked out as rating x half the roller circle, from bearings that would fit behind a 30 mm disc:

@@ -47,6 +47,8 @@ Load: each motor's own peak torque. Margin is yield strength divided by stress. 
 ### Hip arms in 7075
 Calculated on 23 December, not tested. Same shape as before, only the material changes. Arm, motor disc and screws are separate parts in this sum, and the arm may lift off. Load: all three hip motors at 36 N.m plus 510 N up, all eight sign combinations, the worst two again with 0.96 and 0.72 mm blocks.
 
+**Out of date, both the table and the fatigue figure below.** They're for 36 N.m per motor and from the old averaging, which made margins look too good. What counts is **1.47 at 207 N.m** for the new hip arm, below the goal of 1.5, so it's being changed: [`SHEET.md`](SHEET.md).
+
 | Finest blocks, worst direction | 6061-T6, 276 MPa | 7075-T651, 435 MPa |
 |---|---:|---:|
 | At the joint with the motor, no tightening | 1.98 | 3.1 |
@@ -60,7 +62,7 @@ Calculated on 23 December, not tested. Same shape as before, only the material c
 - **How the arm lies in the plate, goes on the shop drawing:** cut from 31.75 mm (1 1/4") plate. **The plate's thickness runs across the robot (y), the rolling direction runs up and down (z).** 7075 is weakest across its thickness. The highest pull that way is about 35 MPa at full load, away from the motor's screws, against 60 up and down. No guaranteed figure for that direction was found.
 - **Shop drawing too:** keep the 5 mm radius between leg and foot, smooth, no tool marks across it. 7075 forgives notches less than 6061.
 - **Marking:** every file and order line says 7075, for example `cnc-hip-arm-l_7075-T651`. The shop marks each part "7075" with a paint pen on the leg's flat back, no stamping or scratching. A part without the mark isn't fitted.
-- **Fatigue, by hand: about 1.6.** 159 MPa is 7075's usual handbook value at 500 million cycles, typical, not guaranteed; 30 % is taken off for the milled surface and scatter. Each step is counted as 0 to about 115 MPa: 0.6 times the worst full-load stress, from my own guess of the step loads (300 N up, roll 25, pitch 15, yaw 19 N.m). The crack checks in [`BENCH.md`](../../BENCH.md), section 8, stay.
+- **Fatigue, by hand: about 1.6. Out of date:** it comes from the same old stress as the table above. Open until it's calculated again. 159 MPa is 7075's usual handbook value at 500 million cycles, typical, not guaranteed; 30 % is taken off for the milled surface and scatter. Each step is counted as 0 to about 115 MPa: 0.6 times the worst full-load stress, from my own guess of the step loads (300 N up, roll 25, pitch 15, yaw 19 N.m). The crack checks in [`BENCH.md`](../../BENCH.md), section 8, stay.
 
 ## Screws
 Assumes friction 0.15 and 2.0 kN of pull per M3 screw. Thread depths are the maker's, not measured.
@@ -90,6 +92,7 @@ A motor can't be changed without undoing the later steps. The order comes from t
 ## Next parts have to respect
 - **Thigh frame:** the hip arm's foot ends at y 44.0. In the upper rear quarter its rib reaches in to y 34, so stay within 32 mm of the hip-pitch axis there.
 - **Torso:** the waist motor's output is at z 62.75, 2 mm below the bracket's top (z 64.75). The torso needs a hub no wider than the 29.8 mm output disc.
+- **The next line is about the old waist.** Once the new chest and hips are built, the 70 x 86 mm bearing at the waist takes this load instead of the motor's. The rule of one raised arm at a time stays until that bearing is calculated with its data sheet.
 - **The waist motor's own bearing carries the whole upper body,** up to about 165 N.m of tilt when two raised arms fall (scaled, see above). The maker gives no rating; estimate in [`CHEST.md`](CHEST.md).
 
 Not drawn yet: pads for the brake resistors, holes for the covers.

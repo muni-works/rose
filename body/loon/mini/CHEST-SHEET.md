@@ -8,7 +8,7 @@
 | Front upright | 7075-T6 plate, 8 mm | 460 | waterjet or routed, not laser. Eight M4 threads for the shoulder plates in its slanted edges, four per side |
 | Rear upright | 7075-T6 plate, 10 mm | 706 | the same |
 | Deck | 7075-T6 plate, 8 mm | 148 | flat, all holes from above |
-| Four angles | 6061-T6 angle, 22 x 22 x 4, 41 long | 18 each | sawn and drilled |
+| Four angles | 6061-T6 angle, 22 x 22 x 4, 41 long | 17 each | sawn and drilled |
 | Hub | 7075-T6 bar | 147 | turned |
 | Neck bracket | 5052-H32 sheet, 6 mm, inside radius 10 | 166 | cut, two folds, no hardening afterwards. The eight holes in its flanges get drilled after folding. The shop has to confirm the radius and use its own bend value for the flat length |
 
@@ -58,7 +58,7 @@ Fine grid, 1 mm blocks. Each value is the average of the 40 mm3 with the most st
 - Brake resistors: 10 mm lower, at z 142 to 218 and 222 to 298.
 - **Shoulder motors' plugs:** the upper windows reach down to z 266 beside the motors. At 272 the plug would have sat on the plate.
 - **Power board: on 3 mm spacers, 6 mm across at most.** In front of it a part may be 15 mm tall at most. The tabs in the window's corners are only as big as its screws need.
-- **Keep free behind the power board: no wire and no strap at x 36 to 56, y -27 to 30, z 220 to 252.** Three capacitors up to 13 mm tall are planned there, not decided. The nearest metal is the fuse bracket, 2.8 mm above one of them, about 1.3 in the worst case. That one may not sit higher than 11 mm below the board's top edge (its middle).
+- **Keep free behind the power board: no wire and no strap at x 36 to 56, y -27 to 30, z 220 to 252.** Three capacitors stand there, drawn and checked on nerv's board: C71 at 61.55 / 17.5, C72 at 32.5 / 22, C73 at 32 / 11 (mm from the board's left / top edge, middle of the part). 12.6 mm tall, 13.0 with tolerance. The nearest metal is the fuse bracket, 2.8 mm above C73, about 1.3 in the worst case. C73 may not sit higher than 11 mm below the board's top edge (its middle).
 - All cut edges of the upper windows get rounded about 2 mm by hand, the shoulder wires run past them. It isn't in the drawing, so it goes into the order as a note.
 
 **Exported files (STL) of all parts match the drawing**, checked 24 December 2026. A file for a shop needs its own check.

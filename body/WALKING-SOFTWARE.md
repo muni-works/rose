@@ -191,7 +191,11 @@ J2 counts more negative = further out. -10 is plumb down, -90 is along J1's axis
 - **Slow down before both slow zones,** so J2 arrives there with 10 deg/s or less.
 - **Walk with J2 at -15.5.** At -12.5 the arm knocks on the tab at a real 0.33 to 0.42 m/s, with up to 24 N.m. At -15.5 it stayed at least 2 degrees clear in steady walking and 1.8 while starting off, and 0.26 in shoves up to 8 N.s from walking and 12 N.s from standing. J1 didn't swing in these runs, so repeat them once it does. Go back to -12.5 slowly after standing still.
 - **Before another arm joint or the body moves fast,** J2 goes out to -15.5.
-- **Stuck motor:** if J2 doesn't follow its command in a slow zone and its torque is above 5 N.m for longer than 0.2 s, cut that motor's torque. It stays off until someone has looked at the tab. The arm is limp then and falls onto the lower tab.
+- **Stuck motor.** A program rule, agreed on paper, not written yet. Test it without load first, then with a dead weight. Stuck is when this lasts longer than 0.2 s:
+  1. **Between the slow zones, by movement, not by torque:** the target is moving or has moved within the last second, it's more than 3 degrees from the measured angle, and J2 has moved less than 0.5 degrees towards it. Then J2 **holds where the arm is:** target = measured angle, extra torque = only the calculated weight, not the last measured torque. So it doesn't fall and doesn't push on against whatever or whoever is in the way.
+  2. **Lower slow zone:** torque above 5 N.m. Then J2's torque is **cut.** The hanging arm drops 3 degrees at most and rests on its tab. J2 stays off until someone has looked at the tab.
+  3. **Upper slow zone:** torque above 5 N.m. Then J2 **holds** as in 1, with 5 N.m at most. **Never cut there: a raised arm would fall all the way.**
+  - **Holding ends:** after it the arm comes down slowly or gets a normal Stop, within the time and temperature limits: 6 N.m lasting, above that 1 minute at most (provisional, not measured).
 - **At the top the tab doesn't protect:** the shoulder's cover meets the chest 1 to 2 degrees after it touches.
 
 ## Deep squat with the new hips: arms first
