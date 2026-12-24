@@ -7,7 +7,7 @@
 ;             two set-ups, the second for the hollow round J3's motor. Cup: has to reach round a motor, no sheet shape does that.
 ; EDGES     each plate is wider on its inner side, the outer layer steps in so 2 mm of cover fit over it.
 ; SCREWS    all countersunk 90 deg, 12.9. Countersinks aren't drawn, true sizes:
-;   J2 motor to front plate   9x M3x12, through 3.4, sink 6.0 wide on the outer face y 29. 6 mm go into the motor
+;   J2 motor to front plate   7x M3x12 (of the motor's 9 threads, two would sit on the plate's edge), through 3.4, sink 6.0 wide on the outer face y 29. 6 mm go into the motor
 ;   J3 motor to cup           6x M3x10, through 3.4, sink 6.0 wide on the face x 100.5. 4 mm go into the motor. Longer ones hit the bottom (5.5 in RobStride's file): measure one first
 ;   plates to the cup's ring  4x M3x12, plate 3.4, sink 6.0 on the outer face. Thread M3 in the ring, 8 deep
 ;   plates to the cup's posts 4x M3x8, plate 3.4, sink 5.8 at the bottom of the recess. Thread M3 through the post. LONGER SCREWS PRESS INTO J3'S MOTOR
@@ -46,7 +46,9 @@
 [let f-out [sym [flatten #[[arc 44.5 12.0 6.0 180.0 90.0 8] #[#[xe3 18.0] #[xe3 26.3] #[80.0 26.3] #[70.0 26.8] #[60.0 27.5] #[50.0 28.5] #[40.0 29.5] #[30.0 30.2]] [arc 0.0 0.0 39.0 51.5 67.38 4] [arc 0.0 0.0 39.0 112.62 178.0 16]]]]]
 [let f-trim #[#[110.0 24.5] #[80.0 24.5] #[70.0 25.0] #[60.0 25.8] #[50.0 27.0] #[40.0 28.3] #[30.0 29.0] #[26.0 29.1] #[24.4 30.2] #[23.0 31.4] #[23.0 45.0] #[110.0 45.0]]]
 [let hy [fn [r y0 y1] [fn [x z] [cy x z r y0 y1]]]]
-[let f-holes [union [cyf 0.0 0.0 21.8 20.0 32.0] [union [translate 0.0 yf 0.0 [rotate -90.0 0.0 0.0 [rotate 0.0 0.0 a2 [holes RS02_FRONT_PTS 3.4 -2.0 10.0]]]]
+; seven of J2's nine motor screws: the two at x -6.3, z 35.9 up and down would sit half outside the plate's edge, there is no room under the cover
+[let j2-pts [flatten #[[slice RS02_FRONT_PTS 0 3] [slice RS02_FRONT_PTS 4 7] [slice RS02_FRONT_PTS 8 9]]]]
+[let f-holes [union [cyf 0.0 0.0 21.8 20.0 32.0] [union [translate 0.0 yf 0.0 [rotate -90.0 0.0 0.0 [rotate 0.0 0.0 a2 [holes j2-pts 3.4 -2.0 10.0]]]]
   [union [four [hy 1.7 20.0 32.0] 97.5 21.0] [union [four [hy 1.7 20.0 32.0] 86.0 23.0] [four [hy 1.5 20.0 32.0] 73.0 22.0]]]]]]
 [pub let front [difference f-holes [difference [four [hy 3.3 26.45 32.0] 86.0 23.0] [difference [both f-trim 26.5 32.0] [slab f-out yf yfo]]]]]
 
