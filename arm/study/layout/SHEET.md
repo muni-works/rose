@@ -63,9 +63,16 @@ Part 3 only fits because part 2's cheeks are 6 mm sheet now instead of 8 and 9.5
 
 **J2:** stop at -12.5, the arm hangs straight. With the weakest tongue the cover presses 2 to 3 mm into the chest in the worst fall.
 
-**J4: no place for the stop found yet.** The first idea, two 2 mm lugs beside the motor, stands in the elbow's skin: only 1.1 to 2.3 mm are free beyond the motor, and nothing below it. Next idea: in front of the motor, beside part 5's elbow bar. Planned travel 6 to 113 degrees instead of 0 to 120. The covers touch at about -2.5 and 121.4.
+**J4's stop: fits in front of the motor (layout, not a drawing).** Measured in the cover model with a 1.5 mm wall. A 2 mm ring lies on the motor's front face, held by all six M3 and two pins. On it a curved block, r 19 to 27, up to 31 mm in front of J4's middle. At least 2.3 mm from the block to the outside of the cover, over the whole travel including 8 degrees of overrun. Part 5's foot gets 1.5 mm hollowed out over the ring, and its two sides are cut radially at 45 degrees so they meet the block square.
+- Screws at 120 N·m: 1.25 kN each, 2.9 on shear. With a partial ring and three fasteners it would be 0.5 to 0.6, so the ring has to be complete. These screws don't hold the motor; its four rear ones do, 1.6 kN each at 120, 2.3.
+- Part 5 at 120 N·m with the new foot: worst 441, average 377 MPa of 435 in the stop case (1.25 mm blocks), 377 and 369 in the fall cases (1.5 mm blocks). So 1.15 on yield at worst average, one grid each, and the corner at the block is just above yield. Open.
+- Open: the bending tongue itself (only room for about 8 mm; two short links in a row by hand calculation), and whether the motor's housing carries 120 N·m from front to back.
 
-**Wire from J4 to J7: not laid out, no way found yet.** J4's second plug would stick out of the rounded elbow.
+Planned travel 6 to 113 degrees instead of 0 to 120. The covers touch at about -2.5 and 121.4.
+
+**Wire from J4 to J7: a way that fits (layout, one wire simulated).** J4's second plug can't be used: turned to the middle of the travel it still comes out through the forearm's skin at both ends. Instead J7's wires leave from the same plug that feeds J4, two wires per contact: one plug at J4, one at J7, no splice. They run over the top and round behind the motor (r 25.5), come forward beside it at -48 degrees, parallel to J4's axis, and swing from there into the forearm. No opening in the visible skin.
+- Free length 69 mm, clamped 65 mm in front of J4's axis. Bend radius at least 9.7 mm from -2 to 121 degrees. At least 3 mm from the wire's middle to the outside of the cover, more than 5 to part 5.
+- Wires up to 1.3 mm thick fit as is. With 1.7 mm the hidden lip in the seam has to lose 0.5 mm. The bundle of all wires and its life in bending aren't checked.
 
 **J1:** 8 mm tongue plus solid step at about 125 N·m.
 
@@ -75,3 +82,7 @@ Part 3 only fits because part 2's cheeks are 6 mm sheet now instead of 8 and 9.5
 **Build notes**
 - After every hard fall: cover off, look at each tongue, replace a bent one, then check J1, J2, J3, J4 and J7 for play.
 - A second fall on a bent tongue ends on a solid step at roughly 120 N·m.
+
+**Shoulder plate too weak (2026-12-24, do not make).** Under the chest's load case, 199 N·m tilt plus 545 N, the 4 mm 6061 plate bends too much between the motor's rim and the M4 screws: block model 0.4 to 0.8 on yield at the rear screws, 0.5 to 0.9 in front, motor taken as stiff and the block's steel foot left out. The flat heads themselves don't pull through (2.2 on shear). Not changed yet.
+
+**Stop block at 199 N·m:** 295 to 310 MPa average, 585 to 676 at the worst corner of 700, held only at screws and pins, without the spots directly at them. 4.2 mm to the chest cover.

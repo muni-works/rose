@@ -56,7 +56,11 @@
 [let lim7 [lim #[61.9 59.4 57.7 56.2 54.2 53.2 53.0 53.2 54.3 56.5 58.1 59.8 62.1]]]
 [let foot [intersection lim7 [prism [flatten #[#[#[54.5 37.0] #[30.0 37.0]] [arcp 46.5 49.82 b-half 4] [arcp r1 b-half [- 0.0 b-half] 24] [arcp 46.5 [- 0.0 b-half] -49.82 4]
                             #[#[30.0 -52.5] #[49.2 -52.5] #[54.5 -47.0]]]] zp [+ zp 3.0]]]]
-[pub let chest-block [difference [union [screws 2.15 0.0 20.0] [pins 0.0 20.0]] [union foot [sector r1 r2 zp [- zf 0.4] b-mid b-half]]]]
+; radius of about 2 mm where the wall's outer side meets the foot, only near both ends, drawn in steps: the stop's force peaks there
+[let root [fold [union [sector 45.0 48.0 zp [+ zp 3.3] [+ b-mid 27.5] 8.0] [sector 45.0 48.0 zp [+ zp 3.3] [- b-mid 27.5] 8.0]] [fn [o k] [let u [* k 0.4]] [let r [- 48.0 [sqrt [- 4.0 [pow [- 2.0 u] 2.0]]]]] [union o [union [sector 45.0 r zp [+ zp [+ 3.0 u]] [+ b-mid 27.5] 8.0] [sector 45.0 r zp [+ zp [+ 3.0 u]] [- b-mid 27.5] 8.0]]]] #[1.0 2.0 3.0 4.0 5.0]]]
+; the corner in plan between the wall's end and the foot's inner edge, 2.5 mm radius, as high as the foot. The lug needs a 3 mm chamfer at its outer edge there
+[let ends [union [prism #[#[39.658 27.060] #[37.626 29.909] #[36.486 29.096] #[36.792 28.520] #[36.939 27.884] #[36.916 27.232] #[36.726 26.608] #[36.380 26.054] #[35.902 25.609] #[36.483 24.795]] zp [+ zp 3.0]] [prism #[#[39.658 -27.060] #[37.626 -29.909] #[36.486 -29.096] #[36.792 -28.520] #[36.939 -27.884] #[36.916 -27.232] #[36.726 -26.608] #[36.380 -26.054] #[35.902 -25.609] #[36.483 -24.795]] zp [+ zp 3.0]]]]
+[pub let chest-block [difference [union [screws 2.15 0.0 20.0] [pins 0.0 20.0]] [union [union foot [union root ends]] [sector r1 r2 zp [- zf 0.4] b-mid b-half]]]]
 
 ; ---- part 1, chest plate, 6061-T6, 4 mm. Outline as in study/arm-range/j1-stop, not final: rose's posts decide ----
 ; "csk": the nine M3x10 are countersunk 90 deg, 6.0 across, 1.35 deep, in front, flush: the cable lies over them and the block covers their edge, so the motor goes on first
