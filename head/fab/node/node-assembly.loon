@@ -7,5 +7,5 @@
 [root [import-mesh "node-face.stl" :units "mm"] "petg_grey"]
 [root node-glass "glass"] [root node-face "face"] [root node-lenses "lens"]
 [root node-battery "cell_pack"] [root node-dk-board "pcb_green"] [root node-dk-io "heatsink"] [root node-dk-stack "heatsink"]
-[root node-display "heatsink"] [root node-stereo-board node-stereo-lens-l node-stereo-lens-r "pcb_green"] [root node-power "pcb_green"]
+[root node-display "heatsink"] [root node-stereo-board "pcb_green"] [root node-stereo-lens-l "pcb_green"] [root node-stereo-lens-r "pcb_green"] [root node-power "pcb_green"]
 [root node-speakers "heatsink"] [root node-usb-c "heatsink"]
