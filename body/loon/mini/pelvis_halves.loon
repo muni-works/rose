@@ -8,6 +8,9 @@
 ;        waist-cage    made once. Milled 7075-T651
 ; WHY MILLED   Ring, tube and foot are one closed shape round the motor. Folded sheet can't carry the hip motor's tilt
 ;        in the room under the cover. Everything thin is the motor's own outline plus 0.6.
+; LEFT AND RIGHT ARE THE SAME PART. No hole belongs to one side only: ring, foot, pin and tongue holes are all used on both,
+;        and so are both stop blocks. Clearance holes at 225 degrees, threads at 315, on both pieces. Don't make the second one mirrored.
+;        The two lowest lugs (247.5 and 292.5) get no hole on either.
 ; HOW IT GOES TOGETHER
 ;        1. The RS06 goes into its half from the robot's middle, front face against the ring. Six M3x10 flat heads from outside.
 ;           The two lowest holes stay empty, the cover has no room for metal there.
