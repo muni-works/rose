@@ -31,7 +31,7 @@ Hip pitch to knee 190 mm, knee to ankle 218, ankle to floor 38. Hip pitch axes a
 | Hip roll | -24 inward | 48 outward | **not both legs at 24 inward together: they meet in the middle** |
 | Hip pitch | -110 | 50 | |
 | Hip yaw | -45 | 45 | |
-| Knee | 0 | 128 | |
+| Knee | 0 | 128 | in the program only to 108 with the new covers, see [below](#knee-the-programs-limit-with-the-new-covers) |
 | Ankle pitch | -35 | 35 | |
 | Ankle roll | -20 | 20 | |
 
@@ -198,6 +198,18 @@ J2 counts more negative = further out. -10 is plumb down, -90 is along J1's axis
   - **Holding ends:** after it the arm comes down slowly or gets a normal Stop, within the time and temperature limits: 6 N.m lasting, above that 1 minute at most (provisional, not measured).
 - **At the top the tab doesn't protect:** the shoulder's cover meets the chest 1 to 2 degrees after it touches.
 
+## Knee: the program's limit with the new covers
+Calculated for one knee, nothing measured or programmed.
+
+- **The knee's target ends at 108 degrees, never further.** The knee itself then goes to 109.8 at most.
+- **Slow down before it:** target speed at most 4 per second times the angle still left to 108. That's 40 deg/s at 98 and 20 at 103.
+- **Why:** the new thigh and calf covers touch at about 113 degrees, and at about 111.7 if both are printed 0.5 mm too big. At 110 there are at least 2 mm between them as drawn.
+- **What the 109.8 covers:** squats at up to 3 rad/s, 30 % more weight on one knee than its half, the weight counted 15 % too low, a soft controller (150 N.m/rad, damping 8), and a leg in the air at up to 16 rad/s. The knee motor gives 36 N.m at most.
+- **Without slowing down it doesn't work:** from a squat at 2 rad/s the knee would run to about 115 or further.
+- **Not covered:** a fall, a dead motor, or all the weight on one bent knee. Then the covers touch before the knee's end stop. They may get marks, but must not come off or splinter.
+- **Measure on the hoist:** the real overshoot, first slowly and without load. If it's more than 2 degrees, the 108 goes down.
+- **The deep squat to 124 degrees below** was planned with the older covers. With these it ends at 108.
+
 ## Deep squat with the new hips: arms first
 Calculated with the covers, nothing measured or programmed.
 
@@ -213,7 +225,7 @@ Calculated with the covers, nothing measured or programmed.
 - **Limit hip-yaw motor temperature in software,** with less torque as it warms and a safe stop at the end. The threshold comes from the bench.
 - **Lower leg torque means more time.** 20 % less gives about 30 minutes on a new pack instead of 23.
 - **Walk only under an overhead support.** The stored squat doesn't work in mid-step; that needs real balancing with a tilt sensor.
-- **Hips, knees and ankles get new end stops at 99, 124 and 45 degrees** for that squat.
+- **Hips, knees and ankles get new end stops at 99, 124 and 45 degrees** for that squat. In the program the knee stops at 108, see [above](#knee-the-programs-limit-with-the-new-covers).
 - **Carrying pose for the arms, with RS02 shoulders:** upper arm hanging, forearm level and straight forward, not inward. J1 then holds about 2.8 N.m instead of 6.3 and stays much cooler (lymb, calculated). Whether the robot can squat from this pose hasn't been simulated.
 - **Never get up on one leg.** It needs about 41 N.m at the knee, and the motor's peak is 36 (calculated, [`power/POWER.md`](power/POWER.md)).
 - **Arm poses to avoid while walking and before a planned sit:** hand low (J1 below 45 degrees) with the elbow bent 30 degrees or more toward the middle of the body. A rising thigh can catch it. Details: [`../arm/build/MINI-POWER.md`](../arm/build/MINI-POWER.md).

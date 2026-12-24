@@ -15,7 +15,7 @@
 | Waist hub (1) | 7075 bar, turned | fine 1.5 | 147 | drawn, clamping rings open |
 | Neck bracket (1) | 5052 sheet, 6 mm, two folds, radius 10 | fine 2.0 | 166 | drawn |
 | Pelvis side plates (2), waist bracket (1) | 7075 plate | not calculated for the new hips | - | not drawn |
-| Hip arm (2) | milled 7075 | **fine 1.47 at 207 N.m, below the goal of 1.5**, gets thicker | 274 | strength model only |
+| Hip arm (2) | milled 7075 | fine 1.56 at 207 N.m, stays outside radius 45 round the roll motor (its lugs reach 44) | 281 | strength model only |
 | Upper thigh (2) | milled 7075, flat plates with angles still to be compared | not final | about 170 | strength model only |
 | Lower thigh (2) | milled 7075 | **below the goal of 1.5: about 1.3 at 408 N.m on the knee stop, about 1.1 at 475** (scaled from a fine run that reached 374), gets redrawn | 426 | strength model only |
 | Shin (2) | milled 7075 | to be calculated again for the knee stop | about 440 | old drawing |
@@ -23,6 +23,6 @@
 | Cranks (4), foot plates (2) | flat plate | over 2.5 with the old loads | - | old drawing |
 | Handle for the hoist (1) | sheet | - | - | not drawn. **Nothing hangs from the robot until it is, and has been tested with weights** |
 
-**Why the hip arm is milled:** it turns a corner between two motors that stand at a right angle, with only 12 mm of room in front of the lower one. Folded from sheet it needs 8 mm of steel, weighs 625 g instead of 274 and stands 10 mm further back.
+**Why the hip arm is milled:** it turns a corner between two motors that stand at a right angle, with only 12 mm of room in front of the lower one. Folded from sheet it needs 8 mm of steel, weighs 625 g instead of 281 and stands 10 mm further back.
 
 **Fatigue is open for every part in the path of the legs.** Nothing here covers it.

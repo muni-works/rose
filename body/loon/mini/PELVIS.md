@@ -47,7 +47,7 @@ Load: each motor's own peak torque. Margin is yield strength divided by stress. 
 ### Hip arms in 7075
 Calculated on 23 December, not tested. Same shape as before, only the material changes. Arm, motor disc and screws are separate parts in this sum, and the arm may lift off. Load: all three hip motors at 36 N.m plus 510 N up, all eight sign combinations, the worst two again with 0.96 and 0.72 mm blocks.
 
-**Out of date, both the table and the fatigue figure below.** They're for 36 N.m per motor and from the old averaging, which made margins look too good. What counts is **1.47 at 207 N.m** for the new hip arm, below the goal of 1.5, so it's being changed: [`SHEET.md`](SHEET.md).
+**Out of date, both the table and the fatigue figure below.** They're for 36 N.m per motor and from the old averaging, which made margins look too good. What counts is **1.56 at 207 N.m** for the new hip arm: [`SHEET.md`](SHEET.md).
 
 | Finest blocks, worst direction | 6061-T6, 276 MPa | 7075-T651, 435 MPa |
 |---|---:|---:|
