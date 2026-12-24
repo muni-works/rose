@@ -1,15 +1,15 @@
 ; lymb mini: part 5, right arm, with J4's stop ring and the elbow's two bending pieces. From J4's output to the back of J7's motor. DO NOT MAKE, NOT RELEASED: calculated only.
 ;
 ; FRAME     x along the arm from J2's axis, y along J2's axis (+y = front), z away from the body, elbow straight. J4's axis at x 175, its front face at y 24.15, its output at 25.15. J7's back at x 274.8.
-; METAL     part 5 and ring: 7075-T651, milled, certificate needed. Pieces: 3003-O sheet, 4.85 mm, waterjet or milled, no laser, certificate needed.
+; METAL     part 5 and ring: 7075-T651, milled, certificate needed. Pieces: 3003-O sheet, 5 mm as bought, waterjet or milled, no laser, certificate needed.
 ; WHY MILLED  part 5 is notched deep beside the foot and carries the elbow's stop; in sheet it weighs about 400 g. Two set-ups: from outside (y), from J7's end (x). The ring is turned, then milled from the front.
 ; STOP      in a hard fall part 5's notch squashes one piece against the ring's block, about 8 degrees, then the ring's step holds. Pieces are thrown away after that, see arm/study/layout/SHEET.md.
 ;           Two short arcs, not one long one: nothing could hold a long one in the middle. Each is held by shape, no thread locker: solid block behind it, the ring's step and rim on both
-;           sides, a low bump on the rim just past its free end, and part 5's round lid 0.3 above it at every elbow angle. They go in and out only while part 5 is off. Not tried on real parts
+;           sides, a low bump on the rim just past its free end, and part 5's round lid 0.35 above it at every elbow angle. They go in and out only while part 5 is off. Not tried on real parts
 ; SCREWS    12.9. J4's output 6x M3x12 low heads (DIN 7984), 7.0 (+0.1/0) under the head, so 5.0 go in. 5.0 is the full thread. TOO LONG: stands on the bottom and clamps nothing. Each must turn down to its head by hand first
 ;           ring 6x M3x6 countersunk, 6.0 wide at most 5.5 heads, flush with y 26.15, 4 mm go into the motor (5.5 is all there is). Two 3 mm pins in the motor's own holes, 5 deep
 ;           J7 4x M3x16 cap heads from behind, 8.5 under the head, 7.5 go in (8.0 is all there is). The key reaches two of them through the channels in the beam, before J4 is on
-; FITS      ring's channel 27.4 outside, 22.4 inside, 0/+0.05. Foot and disc flat within 0.03, square to each other within 0.05 (proposal). Pin holes in the ring 3.0 H7
+; FITS      ring's channel 27.4 outside, 22.4 inside, 0/+0.05. Foot and disc flat within 0.03, square to each other within 0.1. The underside of the lid (y 31.5) goes with the foot: 6.35 +0.05/0 above it, same set-up (proposal). Pin holes in the ring 3.0 H7
 ; Round holes are drawn many-sided: the diameters written here count.
 ; IMPORT    run with VCAD_LOON_PATH set to the repo root
 
@@ -33,7 +33,7 @@
 [let t1n #[#[180.000 -26.000] #[190.000 -22.500] #[198.000 -19.200] #[206.000 -18.700] #[215.000 -17.000] #[222.000 -17.000] #[222.000 -40.000] #[180.000 -40.000]]] [let t1p #[#[205.000 40.000] #[205.000 24.000] #[215.000 21.000] #[222.000 18.500] #[222.000 40.000]]]
 [let t2n #[#[180.000 -22.000] #[190.000 -18.600] #[198.000 -17.000] #[206.000 -16.600] #[212.000 -14.500] #[212.000 -40.000] #[180.000 -40.000]]] [let t2p #[#[180.000 40.000] #[180.000 24.000] #[190.000 22.700] #[206.000 21.200] #[212.000 19.500] #[212.000 40.000]]]
 [let t3n #[#[172.000 -15.300] #[175.000 -15.300] #[180.000 -14.900] #[190.000 -13.600] #[198.000 -13.800] #[210.000 -13.500] #[210.000 -40.000] #[172.000 -40.000]]] [let t3p #[#[172.000 40.000] #[172.000 17.300] #[175.000 17.300] #[190.000 17.800] #[198.000 17.400] #[206.000 16.800] #[210.000 16.500] #[210.000 40.000]]]
-; the two notches beside the foot: their faces (45 degrees) press on the bending pieces, 6 mm radius in the corner. Metal stays above y 31.3
+; the two notches beside the foot: their faces (45 degrees) press on the bending pieces, 6 mm radius in the corner. Metal stays above y 31.5
 [let n1 #[#[204.698 29.698] #[192.112 17.112] #[190.826 16.134] #[189.634 15.614] #[188.434 15.352] #[187.261 15.292] #[186.150 15.384] #[185.172 15.572] #[184.294 15.822] #[183.010 16.343] #[181.851 16.861] #[180.139 17.460] #[178.376 17.884] #[176.579 18.131] #[174.767 18.199] #[172.957 18.085] #[171.168 17.792] #[169.416 17.322] #[167.720 16.681] #[166.096 15.873] #[164.561 14.909] #[150.910 34.404] #[178.661 41.840]]]
 [let n2 #[#[178.661 -41.840] #[150.910 -34.404] #[164.561 -14.909] #[166.096 -15.873] #[167.720 -16.681] #[169.416 -17.322] #[171.168 -17.792] #[172.957 -18.085] #[174.767 -18.199] #[176.579 -18.131] #[178.376 -17.884] #[180.139 -17.460] #[181.851 -16.861] #[183.010 -16.343] #[184.294 -15.822] #[185.172 -15.572] #[186.150 -15.384] #[187.261 -15.292] #[188.434 -15.352] #[189.634 -15.614] #[190.826 -16.134] #[192.112 -17.112] #[204.698 -29.698]]]
 ; grooves the ring's rim runs into while a piece gets squashed
@@ -42,9 +42,9 @@
 [let cut2 [fn [a b y0 y1 o] [difference [union [slab a y0 y1] [slab b y0 y1]] o]]]
 [let blank [intersection [slab seen 0.0 45.0] [flat side -30.0 30.0]]]
 [let trimmed [cut2 t1n t1p 29.0 45.0 [cut2 t2n t2p 31.5 46.0 [cut2 t3n t3p 33.5 47.0 blank]]]]
-[let foot5 [cut2 g3 g4 14.5 28.1 [cut2 g1 g2 15.0 30.1 [cut2 n1 n2 14.0 31.3 trimmed]]]]
-; the round lid over both bending pieces: 0.3 above them at every elbow angle, so they can't lift out
-[let lid [cy 175.0 0.0 24.2 31.3 32.8 96]]
+[let foot5 [cut2 g3 g4 14.5 28.1 [cut2 g1 g2 15.0 30.1 [cut2 n1 n2 14.0 31.5 trimmed]]]]
+; the round lid over both bending pieces: 0.35 above them at every elbow angle, so they can't lift out
+[let lid [cy 175.0 0.0 24.2 31.5 32.8 96]]
 [let body5 [union lid [union [cy 175.0 0.0 17.4 25.15 28.0 96] [union [cx 0.0 0.0 22.0 265.0 274.8 96] foot5]]]]
 [let out-holes [ring6 [fn [a] [let x [+ 175.0 [* 13.5 [cos [* RAD [+ 30.0 a]]]]]] [let z [* 13.5 [sin [* RAD [+ 30.0 a]]]]] [union [cy x z 1.7 10.0 50.0 32] [cy x z 3.1 32.15 50.0 32]]]]]
 ; left arm: EL05's back holes and RS00's locating pins aren't symmetric, so the mirrored parts need the mirrored pattern here. Everything else is the same
@@ -66,14 +66,14 @@
 ; low bumps just past each piece's free end, 1 mm in front of its outer corner, 1.75 high: the piece can't slide along. Outside the squashed length
 [let bm1 #[#[197.631 16.992] #[196.837 18.001] #[196.104 17.397] #[196.330 17.119] #[195.355 16.337] #[195.404 16.114] #[195.655 15.792] #[195.952 15.731]]]
 [let bm2 #[#[151.084 -10.698] #[151.175 -10.409] #[151.014 -10.034] #[150.843 -9.883] #[149.686 -10.356] #[149.553 -10.024] #[148.669 -10.372] #[149.167 -11.556]]]
-[let ring-of [fn [loc] [difference [union [r-holes-of loc] low] [union [union [slab bm1 24.6 27.9] [slab bm2 24.65 27.9]] [union [union [slab st1 25.0 31.0] [slab st2 25.1 30.99]] [union [union [slab rim 25.2 29.5] [slab mid 25.3 30.98]] base]]]]]]
+[let ring-of [fn [loc] [difference [union [r-holes-of loc] low] [union [union [slab bm1 24.6 27.9] [slab bm2 24.65 27.9]] [union [union [slab st1 25.0 31.2] [slab st2 25.1 31.19]] [union [union [slab rim 25.2 29.5] [slab mid 25.3 31.18]] base]]]]]]
 [pub let ring [ring-of RS00_LOC_PTS]]
 [pub let ring-l0 [ring-of [flip-pts RS00_LOC_PTS]]]
 
 ; ---- one bending piece. Two per elbow, the same part turned over ----
 [let pc #[#[195.983 16.992] #[195.075 18.055] #[194.113 19.071] #[193.100 20.035] #[192.038 20.945] #[190.930 21.800] #[189.780 22.595] #[188.590 23.330] #[187.364 24.003] #[186.104 24.611] #[184.815 25.153] #[183.499 25.628] #[182.160 26.033] #[180.803 26.369] #[179.429 26.634] #[178.044 26.828] #[176.651 26.950] #[175.253 26.999] #[173.854 26.976] #[172.459 26.880] #[171.070 26.712] #[171.696 22.458] #[172.848 22.598] #[174.006 22.678] #[175.166 22.699] #[176.326 22.661] #[177.482 22.564] #[178.632 22.408] #[179.773 22.193] #[180.901 21.920] #[182.013 21.590] #[183.107 21.203] #[184.180 20.761] #[185.229 20.265] #[186.251 19.715] #[187.244 19.115] #[188.205 18.464] #[189.132 17.765] #[190.021 17.019] #[190.871 16.230] #[191.680 15.397] #[192.445 14.525] #[193.185 14.726]]]
-[pub let piece [slab pc 26.15 31.0]]
-[pub let piece-other [slab #[#[153.304 -8.766] #[153.839 -8.216] #[153.447 -7.124] #[153.111 -6.013] #[152.832 -4.886] #[152.611 -3.747] #[152.449 -2.598] #[152.346 -1.442] #[152.302 -0.283] #[152.317 0.878] #[152.391 2.036] #[152.525 3.189] #[152.717 4.333] #[152.968 5.466] #[153.276 6.585] #[153.641 7.687] #[154.062 8.768] #[154.537 9.827] #[155.066 10.860] #[155.647 11.864] #[156.279 12.838] #[156.959 13.778] #[153.542 16.388] #[152.722 15.254] #[151.962 14.080] #[151.264 12.868] #[150.629 11.622] #[150.060 10.344] #[149.558 9.039] #[149.124 7.709] #[148.759 6.359] #[148.465 4.991] #[148.242 3.610] #[148.091 2.220] #[148.013 0.823] #[148.006 -0.575] #[148.072 -1.972] #[148.210 -3.364] #[148.421 -4.747] #[148.702 -6.117] #[149.054 -7.471] #[149.476 -8.804] #[149.966 -10.114]] 26.15 31.0]]
+[pub let piece [slab pc 26.15 31.15]]
+[pub let piece-other [slab #[#[153.304 -8.766] #[153.839 -8.216] #[153.447 -7.124] #[153.111 -6.013] #[152.832 -4.886] #[152.611 -3.747] #[152.449 -2.598] #[152.346 -1.442] #[152.302 -0.283] #[152.317 0.878] #[152.391 2.036] #[152.525 3.189] #[152.717 4.333] #[152.968 5.466] #[153.276 6.585] #[153.641 7.687] #[154.062 8.768] #[154.537 9.827] #[155.066 10.860] #[155.647 11.864] #[156.279 12.838] #[156.959 13.778] #[153.542 16.388] #[152.722 15.254] #[151.962 14.080] #[151.264 12.868] #[150.629 11.622] #[150.060 10.344] #[149.558 9.039] #[149.124 7.709] #[148.759 6.359] #[148.465 4.991] #[148.242 3.610] #[148.091 2.220] #[148.013 0.823] #[148.006 -0.575] #[148.072 -1.972] #[148.210 -3.364] #[148.421 -4.747] #[148.702 -6.117] #[149.054 -7.471] #[149.476 -8.804] #[149.966 -10.114]] 26.15 31.15]]
 
 [assembly #[[part "part5" part5 "al7075"] [part "ring" ring "al7075"] [part "piece" piece "al3003"] [part "piece-other" piece-other "al3003"]]
  #[[instance "p5" "part5" 0.0 0.0 0.0] [instance "r" "ring" 0.0 0.0 0.0] [instance "a" "piece" 0.0 0.0 0.0] [instance "b" "piece-other" 0.0 0.0 0.0]] #[] "p5"]

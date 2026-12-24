@@ -5,7 +5,7 @@
 ; WHY MILLED  the load at the cheeks' roots: folded sheet reaches 0.75 to 1.2, see arm/study/layout/SHEET.md. Two set-ups: from above (outside, cheeks, floor), from below (hub, lug). The holes through the cheeks from the side.
 ; SCREWS    12.9. Six M4x20 cap heads into J1's output, 5.5 mm go in, 6.0 is all there is (RobStride's file): LONGER ONES HIT THE BOTTOM AND DON'T CLAMP. Heads from inside, before J2 goes in.
 ;           Six M4x12 low heads (DIN 7984) through the front cheek into J2's output, 5.7 mm go in, same limit. Heads flush.
-; FITS      rear cheek bore 23.0 H7 (0/+0.021) for a bought bush 20/23 x 7. Pin holes 4.0 H7, 4 mm pins into J1's output. J2's output face and J1's face flat within 0.03, square to each other within 0.05 (proposal)
+; FITS      rear cheek bore 23.0 H7 (0/+0.021) for a bought bush 20/23 x 7. Pin holes 4.0 H7, 4 mm pins into J1's output. J2's output face and J1's face flat within 0.03, square to each other within 0.1. J2's face to the bush bore within 0.05, cut in one set-up (proposal). Turn J2's six screws tight only when the bearing pin sits in the bush
 ; Round holes are drawn many-sided: the diameters written here count. Corner radii inside: 9 at the floor, 3 at the noses. The rear noses' tips have a 2 mm round, IT MATTERS: with a sharp tip J2's tab gets stiffer and is cut into.
 ; IMPORT    run with VCAD_LOON_PATH set to the repo root
 

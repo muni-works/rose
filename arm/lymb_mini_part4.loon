@@ -7,7 +7,7 @@
 ;             THE DEPTH MATTERS TWICE: this thread is the first thing to give in a fall (about 180 to 240 N.m of tilt if it's soft aluminum). SHORTER screws make that worse.
 ;             TOO LONG (20 mm, or a head recess cut too deep): the screw stands on the hole's bottom, feels tight and clamps nothing. Check: before tightening, each screw must turn down to its head by hand. Measure the hole in a real motor first.
 ; J4 SCREWS   4x M3x8 cap heads, 12.9, 4.5 under the head, 3.5 go into the motor's back (4.0 is all there is).
-; FITS      only screws and flat faces: flange face and J4's seat flat within 0.03, square to each other within 0.05 (proposal). Round r 17 fits the output's disc, no centring there
+; FITS      only screws and flat faces: flange face and J4's seat flat within 0.03, square to each other within 0.1 (proposal). Round r 17 fits the output's disc, no centring there
 ; Round holes are drawn many-sided: the diameters written here count. The flange's disc is drawn 0.05 lower than the wall below it, meant as one flat face.
 ; IMPORT    run with VCAD_LOON_PATH set to the repo root
 
