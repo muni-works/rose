@@ -242,13 +242,32 @@ Calculated for one knee, nothing measured or programmed.
 ## Deep squat with the new hips: arms first
 Calculated with the covers, nothing measured or programmed.
 
-- **Trunk leans 30 degrees.** In simulation it then takes a push of 4 N.s backward at the bottom, 8 of 8.
-- **It ends at the program's knee limit, 107.** Hip about 95, ankle about 42, hips 50 to 55 mm higher than in the squat to 120 planned before. Simulated: pushed 6 N.s backward it stays up, 3 of 3.
+> **Open: the squat isn't settled.** The earlier runs to 107 at the knee went to 45 at the ankle, past the ankle's bars, so their "stays up" doesn't count. Today's walk went to 43 and is open for the same reason. The runs below have every stop in.
+
+- **Proposal: ankle stop stays at 41, trunk leans 36 to 37 degrees.** Hips end 313 mm above the floor, 50 higher than in the squat to 120 planned before. That comes from the knee's limit, not the ankle's. Simulated: stays up in all 6 runs, pushed up to 6 N.s forward or backward, no stop touched. At 30 to 34 degrees of lean it falls when pushed 6 N.s backward.
+- **A later ankle stop at 48 doesn't bring the hips lower:** 317. It allows 33 degrees of lean, but the ankle's rods then hit each other in 42 of 96 simulated legs in falls, against none at 41.
 - **Arms before hips.** The hip starts down only when both arms report they are in place. If one isn't, the squat doesn't start.
 - **Pose for now: arms straight down or up to 30 back, 12 degrees outward.** More than 20 mm to the thighs. Hanging at 3 outward they touch, and about 30 forward they come down to 0 to 15 mm.
 - Arms 90 forward would also clear the thighs, but the rule against raised arms still stands. Once it's lifted: at most 1 minute, counted from when the arms go up. **If the squat stops halfway, come up first, then lower the arms.**
 - **Hip at most 117 forward when the leg is more than 20 out.** 2.4 mm between thigh and waist there, under 1 mm past 119. The controller's overshoot isn't measured yet.
 - **Never wait in a squat.** Too hot means stand up straight or sit on something, see [`STOPS.md`](STOPS.md).
+
+## Every motion against every joint's limit
+Simulated with all stops in, nothing measured. Largest angles in degrees. **The program ends 3.5 before each stop and pushes back before that:** the last 10 degrees before a straight knee, 3 before a bent one, 4 at the other joints, with 120 N.m/rad and 3 N.m.s/rad. Without this the taller walk runs the knee into its straight stop.
+
+| Joint | Walk, 30 mm taller | Same, shoved 5 N.s, 8 directions | Squat, lean 36, shoved up to 6 N.s | Program ends at | Stop |
+|---|---:|---:|---:|---:|---:|
+| Hip pitch, forward / back | 24.2 / 5.7 | 28.1 / 12.6 | 110.9 / - | 116.5 / 46.5 | 120 / 50 |
+| Hip roll, in / out | 0.9 / 10.9 | 6.7 / 18.5 | 0.9 / 0.9 | 20.5 / 44.5 | 24 / 48 |
+| Hip turn, either way | 8.1 | 11.3 | 1.1 | 41.5 | 45 |
+| Knee, straight / bent | 6.8 / 54.2 | 5.2 / 56.3 | 34.2 / 104.5 | 3.5 / 107 | 0 / 110.5 |
+| Ankle, toes up / down | 33.2 / 3.4 | 35.0 / 9.7 | 37.1 / - | 37.5 / 21.5 | 41 / 25 |
+| Ankle sideways | 9.3 | 12.7 | 1.6 | 16.5 | 20 |
+
+- Arms and waist are in the runs too: with +20 mm the waist turned at most 2.1 degrees, J1 stayed within 4, J2 between -13 and -22, J3 near 0, J4 between 2 and 6. No arm stop touched.
+- **Shoved 8 N.s it falls in 4 of 8 directions,** forward, backward and to both sides. When it stays up, no stop is touched.
+- Getting on and off a stand hasn't been simulated at all.
+- The stops of hip roll, hip turn and ankle sideways aren't drawn yet.
 
 ## Asked of the gait
 - **Requirement: turn the hips less.** With option C, hip yaw needs 7.3 N.m on average at 24.5 kg and 7.7 at 26, against 8 when stalled. That is the thinnest margin in the legs.

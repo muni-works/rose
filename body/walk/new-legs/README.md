@@ -9,3 +9,4 @@ Simulated only, nothing measured. Needs `npm install` in `body/walk` once.
   - The strap only starts to hold once the fall has started
 - `squat.ts` the deep squat. `LN` lean, `LE` 0.5 leans earlier, `LOW` depth in metres
 - `ankle.ts` ankle angles while walking. `HX` metres taller, `J` shove in N.s, `S` its direction in steps of 45 degrees
+- `motions.ts` one motion against every joint's limit, arms and waist included. `WHAT` walk, stand or squat, `AUP` and `ADN` the ankle's stops, `KG=0` turns the program's own limit off. Prints per joint: smallest and largest angle, then the milliseconds past the stop
