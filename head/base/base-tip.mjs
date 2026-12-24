@@ -1,0 +1,8 @@
+// Desk base: weight, how hard a push at the head's highest point tips it, and the force to press the cap. By hand, nothing measured
+import fs from'fs';const b=fs.readFileSync('base.stl');let V=0,c=[0,0,0];for(let i=0;i<b.readUInt32LE(80);i++){const[A,B,C]=[0,1,2].map(v=>[0,1,2].map(k=>b.readFloatLE(96+50*i+12*v+4*k))),d=(A[0]*(B[1]*C[2]-B[2]*C[1])-A[1]*(B[0]*C[2]-B[2]*C[0])+A[2]*(B[0]*C[1]-B[1]*C[0]))/6;V+=d;for(let k=0;k<3;k++)c[k]+=d*(A[k]+B[k]+C[k])/4}
+const g=9.81,D=Math.PI/180,mb=V*7.85e-6,bx=-c[0]/V,by=c[1]/V,EDGE=88,AX=74+1+24+1                 // tips over the ring's inner edge; nod axis over the desk. x to the front from here on
+console.log('disc',mb.toFixed(2),'kg, balance point',(-bx).toFixed(2),'to the back')
+const TOP=[[-19,101.4],[-10,102.8],[0,103.8],[10,105.6],[20,106.3]]                                  // crown over the nod axis, from the agreed outside
+for(const[n,m,x,z]of[['light',.472,-4.2,41.7],['middle',.548,-2.8,40.9],['heavy',.679,-1.4,40.3]]){let w=[1e9];const rest=.517+.078;for(const[a,t]of TOP)for(let q=-70;q<=70;q+=5)for(let f=0;f<360;f+=5){const o=x*Math.cos(a*D)+z*Math.sin(a*D),hx=o*Math.cos(q*D),hy=o*Math.sin(q*D),dx=Math.cos(f*D),dy=Math.sin(f*D),F=g*(mb*(EDGE-bx*dx-by*dy)+rest*EDGE+m*(EDGE-hx*dx-hy*dy))/(AX+t);if(F<w[0])w=[F,a,q,f]}
+ console.log(n.padEnd(7),`tips at ${w[0].toFixed(1)} N (nod ${w[1]}, turned ${w[2]}), whole thing ${(mb+rest+m).toFixed(1)} kg`)}
+for(const mu of[.1,.15,.2]){const p=Math.atan(mu),k=.51,t=Math.tan(60*D+2*p),lo=k*(8-6.0)*t,hi=k*(8-3.5)*t;const W=Math.tan(30*D+2*p);console.log(`friction ${mu}: button ${lo.toFixed(0)} to ${hi.toFixed(0)} N, cap ${(lo*W).toFixed(0)} to ${(hi*W).toFixed(0)} N`)}
