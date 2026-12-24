@@ -8,7 +8,7 @@
 - **Normal hard stops: parts 4 and 5 don't hold J1's full stop.** At 199 N·m part 4 comes out at 0.7 to 0.9 to yielding, part 5 at 1.1 to 1.3, and that value still climbs with finer blocks. They had only been run with 75 there. **So no arm above 60 degrees on any robot, powered or lifted by hand and let go** (coordinator). **What really happens when one arm falls limp from 60 degrees: it lands on J2's tab, 75 to 91 N·m, not on J1's stop.** There the arm's parts have 1.6 and up with an empty hand. The elbow's stop ring has 1.24 there at the worst, its goal is 1.2. [Which part was run against which stop](#every-part-against-every-stop), several places are still open.
 - **The worst simulated falls aren't shown to hold** at J3's output and at J4's housing screws.
 
-**First robot:** it stays on the hoist. One raised arm at a time, 60 degrees at most, **elbow at most 8 degrees on both arms, hands empty** ([why](#j3-without-power)). No powered J1 above 105 until the check over all four joints exists. J2 slows down toward its ends, and a stuck motor there is noticed, before J2 is powered for the first time. **J4 and everything after it gets no power through the arm's cable from a port or the battery until its thin wire is protected in hardware.** After that the program also limits the current in the wires ([table](#currents-for-the-program)). After every fall: the checks [below](#checks-after-every-fall).
+**First robot:** it stays on the hoist. One raised arm at a time, 60 degrees at most, **elbow at most 8 degrees on both arms, hands empty** ([why](#j3-without-power)). No powered J1 above 105 until the check over all four joints exists. J2 slows down toward its ends, and a stuck motor there is noticed, before J2 is powered for the first time. **J4 and everything after it gets no power through the arm's cable from a port or the battery, only from the current-limited bench supply, until Cam and the coordinator have decided in writing how its thin wire is protected.** After that the program also limits the current in the wires ([table](#currents-for-the-program)). After every fall: the checks [below](#checks-after-every-fall).
 
 **Before it walks without the hoist, still open:**
 - J3's stop in the worst falls: a block can break off, what the cable does then, and 4 to 10 kN sideways on J3's motor bearing ([numbers](#j3-without-power))
@@ -664,7 +664,7 @@ The software limit of 130 doesn't exist when the motors are off, and the motor's
 - The 120 ohm resistor goes near J7, not into the hand. Check first that no motor has one inside.
 
 **Still open**
-- **Thin wire after J4: a way without the fuse,** with nerv. Coordinator: J3's stop in hard falls, the bonding wire, after the housings were measured.
+- **Thin wire after J4:** slow limit possible in software, not settled. Cam and the coordinator decide. Coordinator: J3's stop in hard falls, the bonding wire, after the housings were measured.
 -
 - Whether the motors' solder cups take these wires, two at once at J4: measure a real plug. One shop's page [recommends 18 and 24 AWG](https://www.tradeinn.com/techinn/en/amass-am-xt30-2-2--f-adapter/143359317/p).
 - Tape, barrels, and room for the barrels.
