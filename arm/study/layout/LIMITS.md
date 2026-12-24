@@ -2,6 +2,8 @@
 
 Decided by the coordinator, 2026-12-24. Calculated from the drawn metal, covers and the agreed chest. Not measured, not tested. **Replaces all earlier J2 numbers.** -3, -2.5, -172.5, -179 and -189 from older notes don't count any more.
 
+**For now no arm goes above 60 degrees, in any direction, on any robot, neither powered nor lifted by hand and let go** (coordinator, 2026-12-24). Parts 4 and 5 don't hold J1's full stop yet ([table](SHEET.md#every-part-against-every-stop)). The larger ranges below are what the drawn metal allows, not what's released.
+
 ## Which way J2 counts
 
 **More negative = further out.** The arm seen from the front, the body on the left:

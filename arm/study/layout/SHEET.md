@@ -5,7 +5,7 @@
 ## Where it stands (2026-12-24)
 - **The metal parts of both arms are drawn, exported and compared with their drawings.** 7075, screws, pins, bearings and J1's stop block are steel. One color all over, white or black.
 - **Two soft aluminum pieces bend on purpose** in a hard fall, one at J2 and one at the elbow, and are swapped afterwards.
-- **Normal hard stops (75 N·m at J2 and the elbow, 199 at J1): only part 2 is shown to have at least 1.5 to yielding right now, 1.6** (calculated, [below](#part-2-at-j1s-stop)). **TAKEN BACK on 2026-12-24 for the shoulder plate and parts 3, 4 and 5:** their "average" was really the lowest value within the worst 5 mm³. They are being calculated again. First result for the shoulder plate: 1.2 instead of 1.53, right at the rim of a rear screw's head.
+- **Normal hard stops: parts 4 and 5 don't hold J1's full stop.** At 199 N·m part 4 comes out at 0.7 to 0.9 to yielding, part 5 at 1.3 to 1.5 (first, coarse runs). They had only been run with 75 there. **So no arm above 60 degrees on any robot, powered or lifted by hand and let go** (coordinator). J2's and the elbow's stops, 75 N·m: 1.7 and up. [Which part was run against which stop](#every-part-against-every-stop), several places are still open.
 - **The worst simulated falls aren't shown to hold** at J3's output and at J4's housing screws.
 
 **First robot:** it stays on the hoist. One raised arm at a time, 60 degrees at most, **elbow at most 8 degrees on both arms, hands empty** ([why](#j3-without-power)). No powered J1 above 105 until the check over all four joints exists. J2 slows down toward its ends, and a stuck motor there is noticed, before J2 is powered for the first time. **J4 and everything after it gets no power through the arm's cable from a port or the battery until its thin wire is protected in hardware.** After that the program also limits the current in the wires ([table](#currents-for-the-program)). After every fall: the checks [below](#checks-after-every-fall).
@@ -37,6 +37,33 @@ Not in it: chest block (58 g), J2's bearing pin (22 g, steel), screws, small pin
 
 Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.loon` to `lymb_mini_part5.loon`, `lymb_mini_j2_tab.loon`, `lymb_mini_j2_pin.loon`, `lymb_mini_left.loon`. Parts to buy, spares and screws: [MINI-PARTS.md](../../build/MINI-PARTS.md).
 
+## Every part against every stop
+**Started 2026-12-24, because parts 4 and 5 had only been run with 75 N·m at J1's stop, not 199.** Numbers are margins to yielding, true average over the worst 5 mm³, calculated, nothing tested. Goal 1.5. **Open** means not run, or run in a way that doesn't count any more. Worst of both directions of the stop unless it says otherwise.
+
+| part | J1's stop, 199 N·m | J2's stop, 75 | J3's stop, 14 (motor's full torque) | J4's stop (elbow), 75 |
+|---|---|---|---|---|
+| shoulder plate | 1.95 at 3,000 N per screw | **open** | **open**, small load | **open** |
+| its eight M4 | hold by friction at 2,300 N each, just reached at the loose end | **open** | **open** | **open** |
+| J1's stop block | 1.85 | not loaded | not loaded | not loaded |
+| part 2 | 1.6 | 2.1 lower, 2.5 upper (lowest value in the 5 mm³) | **open** | **open** |
+| J2's pin | by hand only, covered by J2 at 140 | 241 to 247 of 700 MPa at 140: 2.8 | **open** | **open** |
+| J2's tab | not loaded | meant to bend at 75, hardest sheet 91 | not loaded | not loaded |
+| part 3 | about 2.7 with J3 at 0 and 90, scaled from 75, 0.35 kg in the hand. **Other J3 angles open** | 2.3, at 91: 1.9 | cup 6 | **open** |
+| part 4 | **0.7, with the arm straight 0.86. NOT ENOUGH** (coarse, 1.25 mm blocks) | 1.8 (coarse, new loads) | 6 | **open**, old runs used the lowest value |
+| J3's screws and bearing | **open** | **open** | **open**, 5 kN sideways at 125 N·m, no figure from RobStride | **open** |
+| part 5 | **1.3, straight 1.5** (coarse, from a file with a strip missing) | 3.5 (coarse, same file) | **open**, small load | 1.7, both directions, from the drawing too |
+| J4's rear housing screws | **open** | **open** | **open** | 2.3 to breaking at 70, if they are 8.8 |
+| J4's stop ring | not loaded | not loaded | not loaded | 1.6 % stretch at 100, so it yields (old model). True average **open** |
+| J7's four M3 | **open** | **open** | **open** | **open** |
+
+**Where the loads come from:**
+- **J1, 199 N·m:** a straight arm with the gripper, nothing else in the hand, dropped from 176 degrees without any braking onto a stop just past hanging, with 2,400 N·m per rad of give (a guess). That was a fall sideways, taken over for J1 as the worst. J1's real stops are at -80 and +185. There the same drop brings about 141, and 98 to 226 for half to two and a half times the stiffness. So 199 stays the load to design for.
+- **J2, 75:** the tab bends at that, whatever hits it. 91 with the hardest sheet, 140 when the solid step closes.
+- **J3, 14:** RS00's full torque. Simulated limp falls reach 242 and more, on the hoist up to 80 with the elbow at 8 degrees at most.
+- **J4, 75:** the elbow pieces get squashed at about that, 85 with the hardest sheet, 141 with a used-up piece.
+- **"Hand empty" always includes** the gryp mini with its half of the coupling, 524 g at 419 mm from J2.
+- J3 and J4 give way at their motors' 14 N·m in these runs, unless the elbow lies on its stop.
+
 ## Strength
 From the exported files. 7075 counted with 435 MPa yield and 510 breaking, our own cautious figures until there's a certificate. Worst 5 mm³ unless it says otherwise. **Corrected 2026-12-24: "average over the worst 5 mm³" on this page is really the lowest value within those 5 mm³.** The true average is higher: about 2 to 8 % on smooth spots, up to 20 % at a sharp corner. So a 1.53 can really be just under 1.5, the plate and parts 3 to 5 are being looked at again. Only the table for part 2 [below](#part-2-at-j1s-stop) has true averages.
 
@@ -45,7 +72,7 @@ From the exported files. 7075 counted with 435 MPa yield and 510 breaking, our o
 | 2, lower stop | 207 and 204 MPa at 1.5 and 1 mm blocks: 2.1 | 1.7 | 1.1 |
 | 2, upper stop, nose moved | 173 MPa over the worst 10 mm³ at 1 mm blocks, single highest point 226: 2.5 (1.9) | 2.1 (1.6) | 1.35 to yield, 1.6 to breaking (1.03 and 1.2 by the single highest point). A second model that can yield, 0.7 mm blocks, J1's end held rigid: nothing yields at 168 N·m, 1.3 % in one point at 280. The lower stop does the same, 0.3 % at 280 |
 | 3, with countersinks and cable notch | 2.3 | 231 MPa at 0.6 mm blocks: 1.9 (true average, worst of six cases) | 319 and 311 MPa: 1.36, 1.6 to breaking (older shape, lowest value in the 5 mm³) |
-| 4, with J3's stop | 215 and 213 MPa at 1 and 0.75 mm blocks: 2.0 (true average, worst of 96 cases) | by scaling 258 MPa: 1.7 | only the surface starts to yield, 0.1 % stretch |
+| 4, with J3's stop. **Only for J2's stop, not J1's** | 215 and 213 MPa at 1 and 0.75 mm blocks: 2.0 (true average, worst of 96 cases) | by scaling 258 MPa: 1.7 | only the surface starts to yield, 0.1 % stretch |
 | 5, new lid, right arm | 197 MPa, single highest point 258: 2.2 (1.7) | | elbow's own stop: 100 N·m still below yield (262, highest 344). 212 N·m: 0.9 % stretch at the worst spot, both sides, used-up piece 0.3 % |
 | 5, left arm | not run on its own | | 212 N·m: 0.9 %, used-up piece 0.5 %, both sides |
 | shoulder plate, 6.35 mm, 149 g | 1.95 at 199 N·m with real screws at 3,000 N each, see [below](#shoulder-plate-with-real-screws) | | |
