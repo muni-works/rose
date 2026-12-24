@@ -1,8 +1,8 @@
 # Lymb mini: sheet metal instead of milling
 
-**What the elbow's bending piece protects: falls of up to about 5.5 J at the elbow's stop, which is the most seen in 24 simulated falls with the power off. A harder one may ruin the arm. It does nothing against the forearm hitting the floor sideways, and for that it isn't shown yet that the arm stays whole.** All calculated, nothing tested.
+**What the elbow's bending piece protects: falls of up to about 5.5 J at the elbow's stop, which is the most seen in 24 simulated falls with the power off. A harder one may ruin the arm. It does nothing when the robot falls onto its own arm and bends J3 between chest and floor. For that it isn't shown that the arm stays whole.** All calculated, nothing tested.
 
-Proposal, 2026-12-23. **Do not make** any of it: not parts 2, 3, 4 or 5, neither sheet nor milled. Nothing here is drawn as a part yet. The milled version is paused in `one_motor.loon`.
+Proposal, 2026-12-23. **Do not make** any of it: not parts 2, 3, 4 or 5, neither sheet nor milled. Drawn as parts so far: only the shoulder plate and J2's bending tab, both also do not make. The milled version is paused in `one_motor.loon`.
 
 ## Aluminum arm, basis since 2026-12-24 (rough table, do not make)
 
@@ -40,14 +40,34 @@ Costs at 1 come from arm/build/MINI-PARTS.md (estimates, no quotes), at 100 they
 - It needs a thin rim outside, r 27.15 to 28.4 and up to y 29.5, as part of the ring. Without it the links walk outward through the cover (7 mm in the stainless version). With it nothing jams.
 - 3.4 J (folded at 80 degrees) are taken at about 5 degrees and 62 N·m. The worst power-off case, 9.3 J, needs about 8 degrees and 155 N·m.
 - **Open: cracks.** More than about 33 % stretch at the slot ends, from about 4 degrees on, isn't shown to hold. The gaps close and the rim holds the pieces, so it can't fly apart, but it could lose force. Rounder slot ends come next. Stainless 304 gives nearly the same curve with 28 % at 5 degrees and 45 % at 8, and it can take much more. The strength spread is only run for stainless: 40 / 48 / 58 N·m at 3.8 degrees.
-- **Used-up check:** power off, push the forearm gently to each end. New, it stops at 6 and 113 degrees. If it goes more than 1.5 degrees further at either end, swap the piece. That's 0.8 mm at the elbow's seam. At 1.5 degrees it has used about 0.7 J. No powered run after a hard fall before this check.
+- **Used-up check, required after EVERY fall before the motors come on again, not only after hard ones:** power off, push the forearm gently to each end. New, it stops at 6 and 113 degrees. If it goes more than 1.5 degrees further at either end, swap the piece. That's 0.8 mm at the elbow's seam. At 1.5 degrees it has used about 0.7 J. A used-up piece leaves the motor's housing screws below 1 in the worst fall, so nobody should guess whether a fall was hard.
 - Before release: a static load test on one built elbow in steps up to 75 N·m, weights only, no power.
 
 ### Loads corrected, elbow piece, screws, assembly (2026-12-24 night, calculated, do not make)
 
 **The 227 N·m is out.** It came from a model in which the arm was one even bar. With the weight of each section (1.45 kg beyond the elbow) the chest's fall simulation gives, for 24 falls each and a hard stop: folded at 80 at most 89 N·m and 1.9 J, power off at most 141 N·m and 5.5 J. The section "Worst fall, 227 N·m" below stays as a check with a lot in reserve.
 
-**What loads the arm most is the forearm hitting the floor sideways.** At J3's output up to 441 to 475 N·m of tilt when folded, 266 to 316 with the power off, for about 5 ms. Half of all fallen arms see less than 15 to 35. The simulated arm is rigid and the floor hard, so the peaks are probably too high, by how much isn't known. The elbow's piece doesn't help against it. RobStride's RS00 manual gives no limit for tilt. By hand, with grade 8.8, the motor's six M2 housing screws in front break at about 220 N·m of tilt and the four M2.5 at the back at about 270. **Open.** After every hard fall check J3 and J4 for play.
+**What loads the arm most is the robot falling onto it: chest on one side, floor on the other, J3 bent in between.** (Corrected: it isn't the forearm hitting the floor sideways, and the earlier peaks came from a model whose upper arm passed through the chest.) Tilt in N·m, averaged over about 2 ms, highest of 44 to 48 simulated arms per box, behind it how many arms go above 75 / 150 / 220:
+
+| give at the arm | J3, folded, empty | J3, folded, 0.35 kg | J3, power off, empty | J3, power off, 0.35 kg | elbow, highest | J7's back, highest |
+|---|---|---|---|---|---|---|
+| none | 126; 1/0/0 | 416; 2/1/1 | 498; 9/7/5 | 546; 12/9/8 | 108 | 156 |
+| 3 mm | 70; 0/0/0 | 236; 3/3/1 | 285; 9/4/1 | 298; 10/7/3 | 62 | 106 |
+| 6 mm | 52; 0/0/0 | 43; 0/0/0 | 211; 8/3/0 | 230; 9/6/1 | 63 | 87 |
+
+What holds at J3, by hand, not tested:
+
+| | tilt |
+|---|---|
+| the motor's six M2 housing screws break, if grade 8.8 and if this load runs through them | about 220 |
+| first of the six M3 output screws reaches breaking, 12.9 (8.8) | about 249 (163) |
+| all six output screws broken, forearm off, 12.9 (8.8) | about 640 (420) |
+| thread in the output, 4.5 mm, if that metal is soft aluminum: starts to strip | about 180 to 240 |
+| output bearing | no limit published, not known |
+
+**So with the power off the arm isn't shown to stay whole.** Even with 6 mm of give one arm in 46 goes above 220, and how much real covers, floor and frame give isn't known. The chest in that simulation is a plain box and the arm a round bar, so the numbers will change. **Open, and a condition for walking without the hoist.** After every fall check J3 and J4 for play.
+
+**J2's stop catches before arm and chest meet, if the arm doesn't bend.** Metal touches at -12.5. With the elbow straight the cover first touches the chest at +1.5 to +2 (J1 between -10 and 10, at the elbow), later at every other J1. With the elbow at 80 and J3 at plus or minus 90 it's 0 to 0.5. The tab needs 8 to 10 degrees, so 1.5 to 3.5 degrees are left behind the solid step.
 
 **Elbow piece in soft aluminum, no slots.** One 4.85 mm plate of 3003-O. At each end a plain solid arc, 26 mm long, r 22.7 to 27, that gets squashed. It lies in a channel: the ring below, a 7075 step of the ring inside (r 19.2 to 22.4), the rim outside, part 5's wing above. The step is 7 degrees shorter and takes over after that.
 
@@ -62,7 +82,29 @@ Costs at 1 come from arm/build/MINI-PARTS.md (estimates, no quotes), at 100 they
 - Flat model of the arc. Bulging in height isn't in it: about 0.3 mm of room is planned above. The step inside is a hand sum: 160 MPa at 120 N·m, 480 at 227.
 - Its two ends together with the middle take 163 degrees, all there is.
 
-**A catch round the motor isn't needed for the elbow's stop any more.** With the piece intact the stop sees about 70 N·m, and the housing screws have 2.3 there (8.8, breaking). With a used-up piece, 141 N·m, it's 1.1. The screw grade isn't known, and all of it is read from RobStride's public 3D file, not from a motor. Fingers on part 4: two of them and two half shells were tried, none of the runs settled, so there's no number. Whether something is needed for the sideways hit is open.
+**No catch round the motor for the first robot, which stays on the hoist.** With the piece intact the stop sees about 70 N·m, and the housing screws have 2.3 there (8.8, breaking). With a used-up piece, 141 N·m, it's 1.1. The screw grade isn't known, and all of it is read from RobStride's public 3D file, not from a motor. **No fingers were calculated:** the runs with two fingers on part 4 and with two half shells never settled, so there's no number and nobody should assume one. The cup and the stainless 304 piece are both dropped.
+
+**Check load for parts 4, 5 and J4's housing: 175 N·m** (141 × 1.25, because 24 falls are few). One arm in the newer runs, weak sheet and power off, reached 189 N·m and 10.2 J, more than the piece can take, so 189 is checked too.
+
+| | 175 N·m | 189 N·m |
+|---|---|---|
+| part 5, fresh piece, 1 mm blocks | 0.8 % at the worst spot | 1.1 %, worst 5 mm³ at 440 MPa |
+| part 5, used-up piece | 0.3 % | 0.4 %, worst 5 mm³ at 435 MPa |
+| part 4 | covered by the run at 227: 0.5 % | same |
+| J4's housing screws, 8.8, breaking (front / back) | 0.90 / 0.95 | 0.84 / 0.88 |
+
+Part 5 has a 6 mm radius in its corner now. At 75 N·m its worst spot is at 332 MPa, below yield. The radius needs about 2 mm of chamfer on the ring's step and a small one on the piece. **The housing screws are the weak link and are below 1 here.** Their grade is unknown, all of it is read from RobStride's public file.
+
+**Release of the elbow piece:** three real pieces bent to 8 degrees without a crack at the clamped end. The model shows 43 % there against a guaranteed 25, so the pieces decide, not the model. Sheet with certificate. Write down the torque if it can be measured simply.
+
+**Swapping the elbow piece** (torque provisional, until the thread in a real RS00 is measured):
+1. Power off and battery out. Support the forearm.
+2. Elbow cover off. Unplug J7's cable so it isn't pulled.
+3. Out with the six M3 on J4's output, then part 5 comes off to the front.
+4. Take out the old piece and all crumbs. Look for marks or cracks on the ring, its step, the rim and part 5's wing. Damaged: replace that part too.
+5. New piece in, flat on the ring.
+6. Part 5 back on. Six new M3 (12.9), a drop of medium thread locker each, crosswise, first 0.8, then 1.5 N·m.
+7. Move the elbow by hand to both ends: it has to stop at 6 and 113 degrees. Check J4 for play. Let the thread locker cure as its sheet says, then power on.
 
 **Part 3's screws.** Two M4 per post don't work: beside the motor the rear posts have only about 3 mm of thread there. New: three M3 (12.9) and one 3 mm pin per post, at z 23, 4 mm of thread in the rear posts and 5 in the front ones. Hand sums for the worst post:
 
@@ -72,7 +114,7 @@ Costs at 1 come from arm/build/MINI-PARTS.md (estimates, no quotes), at 100 they
 | J2's stop, 120 N·m | 2.8 kN | slips | 4.0 |
 | sideways hit, 441 N·m of tilt at J3 | 4.8 kN | slips | 2.3 |
 
-The pins are there so slipping leaves no play. 4 mm of thread in 7075 holds about 7 kN, the screw is tightened to 3.8.
+The pins are there so slipping leaves no play. 3 mm hardened pins (m6, 3.002 to 3.008): pressed into the cup's posts (hole 2.985 to 2.995), just sliding in both side plates (F7, 3.006 to 3.016, so at most 0.014 of play). Drill plate and post together with the screws tight, then ream each to its own size. So each plate comes off again for service and the pins stay in the cup. 4 mm of thread in 7075 holds about 7 kN, the screw is tightened to 3.8.
 
 **Assembly order, right arm.** Checked with the drawing's numbers, not with a model or a tool.
 1. Part 2 onto J1: six M4 from between its cheeks, nothing else there yet.
@@ -133,7 +175,7 @@ Distances are to the outside of the approved cover, goal 2 mm. Stress at 75 N·m
 
 **The plate try, on part 3:** flat plates only would be two sides, a base and four corner blocks, so seven pieces, and the slots for the tabs would leave 0 to 1 mm at the base's edge. Stopped there as agreed. The split above keeps the two sides as plate.
 
-**J2's tab has a place.** On the arm's middle line, in the plane of part 2's rear cheek, y -29.5 to -34.5. Its foot is a bar across part 3's rear plate at x 44 to 57, on 1.5 mm shims, countersunk screws, at least 2 mm under the cover. The noses touch it at r 28 instead of 33, at -12.5 and -182. Checked over the whole travel with 10 degrees of overrun at both ends: nothing else touches. Two posts beside it at r 31 to 36 are the solid step. 13.5 mm wide at the root, 3 at the tip, 16 long: 43 / 48 / 54 N·m at 6.8 J after 11.5 / 10.1 / 9.3 degrees, stretch 14 to 17 %. The tip needs a 6 mm wide head for the shear at the solid step. For soft sheet 11.5 degrees is more than the 10 checked, so the width needs one more step.
+**J2's tab has a place.** On the arm's middle line, in the plane of part 2's rear cheek, y -29.5 to -34.5. Its foot is a bar across part 3's rear plate at x 44 to 57, on 1.5 mm shims, countersunk screws, at least 2 mm under the cover. The noses touch it at r 28 instead of 33, at -12.5 and -182. Checked over the whole travel with 10 degrees of overrun at both ends: nothing else touches. Two posts beside it at r 31 to 36 are the solid step. Final size: 15.5 mm wide at the root, 3.4 at the tip, 16 long, 6 mm wide head: 48 / 53 / 60 N·m at 6.8 J after 10.2 / 9.0 / 8.2 degrees for soft / normal / hard sheet, stretch 16 to 13 %. Checked with 13 degrees of overrun, so soft sheet keeps about 3 in reserve. **Drawn** in `arm/lymb_mini_j2_tab.loon`, four M3 countersunk and two 3 mm pins: about 1.8 kN per side at 60 N·m, 117 MPa under the pin. Its foot has 3 mm radii, which aren't in the bending sum: they make it a little stiffer. The export was measured against the drawing and matches. Before release: the bend on a real strip with the real radius, and the certificate's values.
 
 **J4's piece: 5083-O doesn't reach the goal.** Goal: 25 % stretch or less at 8 degrees, and solid after that. Six links per end, 73 degrees of arc:
 
@@ -233,7 +275,7 @@ Planned travel 6 to 113 degrees instead of 0 to 120. The covers touch at about -
 - J1's stop: a fall from straight overhead uses up the short tongue and ends on the solid step at about 125 N·m. Parts 1, 2 and the stop block need their own run at that load.
 
 **Build notes**
-- After every hard fall: cover off, look at each tongue, replace a bent one, then check J1, J2, J3, J4 and J7 for play.
+- After every fall: cover off, look at each tongue, replace a bent one, then check J1, J2, J3, J4 and J7 for play.
 - A second fall on a bent tongue ends on a solid step at roughly 120 N·m.
 
 **Shoulder plate: 7075-T6, 6 mm, flat (2026-12-24, do not make).** Load case 199 N·m tilt in every direction plus 545 N. Block models, average over the worst 5 mm³, worst screw each time, which is (-47, -36.5) unless noted:
@@ -250,5 +292,6 @@ Planned travel 6 to 113 degrees instead of 0 to 120. The covers touch at about -
 - M4x20 for all eight, heads flush, 1.85 mm deep. Rear: 4.15 mm of plate under the head, 14 mm in the upright. Front: 1.15 mm of the block's steel foot under the head, 11 mm in the upright. Holes in the uprights at least 16 mm deep.
 - The motor moves 2 mm in, its nine screws become M3x12 (6 mm in the motor). Part 2's hub gets 2 mm longer and keeps its M4x20 uncut. The hole round the output is now r 22, 0.5 mm of air instead of 0.1.
 - 4.1 mm or more to the chest cover.
+- **Drawn** in `arm/lymb_mini_shoulder.loon` (`plate`). The export was measured against the drawing and matches: outline, thickness, holes. Countersinks aren't in it, they're in writing only.
 
 **Stop block at 199 N·m:** average 275 to 286 of 700 MPa on the two finest grids (0.6 and 0.5 mm), so 2.4. The worst corner keeps climbing, 676, 726, 734 MPa: it's the sharp edge where the wall's end meets the foot's top at (37, ±27, z 7). It needs a real radius there before release. Held only at screws and pins, without the spots directly at them. 4.2 mm to the chest cover.

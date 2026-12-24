@@ -1,0 +1,21 @@
+; lymb mini: J2's bending tab. DO NOT MAKE, NOT RELEASED: the bend isn't tried on a real strip yet, and part 3, which it's screwed to, isn't drawn.
+; It bends on purpose in a hard fall and is then replaced. Same part on both arms and at both ends of J2's travel.
+;
+; FRAME     x along the arm from J2's axis, y = the arm's z (away from the body), z = through the sheet. In the arm it lies at y -29.5 to -34.5, behind part 3's rear plate, on 1.5 mm shims.
+; SHEET     5083-O, 5 mm, flat, waterjet or milled. No laser and no welding: heat changes the metal. Edges of the narrow part smooth and free of burrs. Certificate needed.
+; WORKS     part 2's noses touch it at x 28, first contact at -12.5 and -182 degrees. 15.5 wide at the foot (x 44), 3.4 at x 28, with a 6 wide head.
+;           Calculated, not tested: 48 / 53 / 60 N.m at 6.8 J after 10.2 / 9.0 / 8.2 degrees for soft / normal / hard sheet, stretch 13 to 16 %. Room for 13 degrees.
+; HOLES     4x 3.4 for M3 countersunk (12.9), 90 deg, 6.3 wide, flush: raised heads don't clear the cover. Countersinks not drawn. 2x 3.0 F7 (3.006 to 3.016) for 3 m6 pins pressed into part 3's rear plate, drilled together with it.
+;           Drawn as 32-sided outlines: the true diameters are the ones written here
+; IMPORT    run with VCAD_LOON_PATH set to the repo root
+
+[pub let t 5.0]
+[material "al5083" 0.72 0.74 0.76 0.9 0.3]
+; outline, counter-clockwise. Foot fillets 3 mm, head corners 1 mm, bar corners 2 mm, drawn in steps
+[let pts #[#[25.500 -2.000] #[25.576 -2.383] #[25.793 -2.707] #[26.117 -2.924] #[26.500 -3.000] #[31.438 -3.000] #[42.061 -7.017] #[42.472 -7.209] #[42.848 -7.460] #[43.183 -7.765] #[43.468 -8.118] #[43.697 -8.509] #[43.864 -8.930] #[43.966 -9.371] #[44.000 -9.823] #[44.000 -20.000] #[45.000 -21.000] #[56.000 -21.000] #[57.000 -20.000] #[57.000 20.000] #[56.000 21.000] #[45.000 21.000] #[44.000 20.000] #[44.000 9.823] #[43.966 9.371] #[43.864 8.930] #[43.697 8.509] #[43.468 8.118] #[43.183 7.765] #[42.848 7.460] #[42.472 7.209] #[42.061 7.017] #[31.438 3.000] #[26.500 3.000] #[26.117 2.924] #[25.793 2.707] #[25.576 2.383] #[25.500 2.000]]]
+[let segs [map [fn [k] [let a [nth pts k]] [let b [nth pts [if [= k [- [len pts] 1]] 0 [+ k 1]]]] [line [nth a 0] [nth a 1] [nth b 0] [nth b 1]]] [range 0 [len pts]]]]
+[let blank [extrude 0.0 0.0 t [sketch 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 segs]]]
+[let hole [fn [x y d] [translate x y -1.0 [cylinder-n [/ d 2.0] [+ t 2.0] 32]]]]
+[let side [fn [s] [union [union [hole 53.3 [* s 17.0] 3.4] [hole 50.5 [* s 9.5] 3.4]] [hole 48.0 [* s 17.0] 3.0]]]]
+[pub let tab [difference [union [side 1.0] [side -1.0]] blank]]
+[root tab "al5083"]
