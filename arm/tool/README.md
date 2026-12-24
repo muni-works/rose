@@ -144,7 +144,7 @@ v2 (§1 and `gen_chuk.py`) is superseded. It stays in the repo for reference. Th
 
 **Contact map, line-wide** (2026-12-18, wiring changed 2026-12-24).
 **An arm half or a tool's ring gets four wires only: 90 inside, 150 inside and the pair at 210.** The places marked "no wire" below stay empty,
-on the arm's side and in every tool. The head and the arm tools fit each other's chuk, and the head has ground, 12 V and USB there.
+on the arm's side and in every tool. The head and the arm tools fit each other's chuk, and the head has ground, 16.8 V for charging and USB there.
 Rule: each pair of wires sits on one angle, one wire per radius, 3 mm apart. Each tool pad arc runs from (angle − 2°) to (angle + arc).
 Angles are seen from the motor side, looking at the back of the arm half. **The tool turns by +45° into the lock, so each pin comes in
 from the higher angles.** Until 2026-12-23 the pads were drawn the other way round: the 48 V pin slid over the CAN pads during the turn.
@@ -154,7 +154,7 @@ from the higher angles.** Until 2026-12-23 the pads were drawn the other way rou
 | 90° | GND | EN: no wire in the arm, the tool ties it to GND | GND 47°, EN 4° | ground | ground |
 | 150° | 48V | **no wire, keep empty** (was MOT_A) | 30° | motors' plus | ground |
 | 210° | CANH | CANL | 30° | **no wire, keep empty** | **no wire, keep empty** |
-| 270° | **no wire, keep empty** (was T1_N) | **no wire, keep empty** (was T1_P) | 30° | computer's plus, 12 V | computer's plus, 12 V |
+| 270° | **no wire, keep empty** (was T1_N) | **no wire, keep empty** (was T1_P) | 30° | charging plus, 16.8 V | charging plus, 16.8 V |
 | 330° | **no wire, keep empty** (was ESTOP) | **no wire, keep empty** (was MOT_B) | 30° | USB | USB |
 
 - **Before anyone wires one of the empty places:** put it into [`contacts.mjs`](../../head/neck/contacts.mjs) and run it. It prints what meets what when the head sits on an arm or an arm tool on the neck. What that does is in the [neck's notes](../../head/neck/README.md).

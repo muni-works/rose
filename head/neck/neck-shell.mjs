@@ -30,7 +30,7 @@ const holes=[1,-1].flatMap(m=>[`[translate ${m*19.3} 0 44 [cylinder 1.6 6]]`,box
 // six open wire slots at the back, floor 1.2 under the outside of the waist; the ledge is open over them for the band's end
 const slots=[[-40,1.26],[-26,1.26],[-12,1.26],[12,1.26],[26,1.85],[40,1.85]].map(([a,w])=>`[rotate 0 0 ${180+a} ${box([21,-w/2,8],[25.3,w/2,45.5])}]`)
 const gapEnd=[...Array(13)].map((_,i)=>{const a=(180-50+100*i/12)*R;return[32.3*Math.cos(a),32.3*Math.sin(a)]})
-console.log(`;; Neck, printed cover (PA12, one piece). DRAWING, do not make. Written by neck-shell.mjs. Outside as agreed.
+console.log(`;; Neck, printed cover (PETG or ASA, 0.4 nozzle, one piece). DRAWING, do not make. Written by neck-shell.mjs. Outside as agreed.
 [let sk [fn [r] [sketch 0 0 [nth r 0] 1 0 0 0 1 0 #[[polygon [nth r 1]]]]]]
 [let outside [loft [map sk #[${O.map(z=>'\n '+ring(z,out(z))).join('')}]]]]
 [let inside [loft [map sk #[${I.map(z=>'\n '+ring(z,inn(z))).join('')}]]]]
@@ -43,4 +43,4 @@ console.log(`;; Neck, printed cover (PA12, one piece). DRAWING, do not make. Wri
 [let shell [cut #[room foot ledge gap-end${[...slots,...holes].map(l=>'\n '+l).join('')}
  ${xz(-.01,45,edge(1))}
  ${xz(-45,45,edge(-1))}] outside]]
-[root shell "pa12"]`)
+[root shell "print"]`)

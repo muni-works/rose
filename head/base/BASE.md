@@ -6,7 +6,7 @@
 |---|---|---|
 | Disc | steel, 4.8 kg | `base.loon`, `.stl` |
 | Chuk half | 7075, **the same part as on the robot's chest** | `../neck/chuk/arm-chest-lathe` |
-| Cap over the latch | printed PA12 | `base-cap.loon`, `.stl` |
+| Cap over the latch | printed PETG or ASA | `base-cap.loon`, `.stl` |
 | Button | 17-4PH, the chuk's button, only longer | `base-button.loon`, `.stl` |
 | Latch pin, its spring, stop screw | same as in the chuk | `../neck/chuk/LATCH.md` |
 | Holder for the power part | printed, ordinary filament | `base-holder.loon`, `.stl` |
@@ -37,12 +37,12 @@ No screws, two printed parts. Sizes of the power part come from the maker's 3D f
 
 ## Power
 
-- One bought part, the CentyLab PPSTrigger V2.2, set to 18.5 V, feeds motors and computer. Its pocket is 19 wide, 38 deep, 10 high, closed by the holder above.
-- Contacts as on the chest: ground 90 both and 150 outside, motors' plus 150 inside, computer's plus 270 both. USB at 330 gets no wire here.
+- One bought part, the CentyLab PPSTrigger V2.2, set to 16.8 V with its current limit at 1.5 A (its limit goes in steps, the next lower one is 1 A), charges the head's battery. The battery feeds computer and motors. Its pocket is 19 wide, 38 deep, 10 high, closed by the holder above.
+- Contacts as on the chest: ground 90 both and 150 outside, battery's charging plus 270 both. The motors' plus at 150 inside is no longer needed, the motors run from the battery. USB at 330 gets no wire here.
 - **The contacts are live as soon as a charger is in, with no head on too.** So pull the USB-C before the head comes off or goes on, the same rule as on the robot. **An empty base gets a cover,** not drawn yet.
 - **No way without a new part to keep it off until a head is on.** The maker's pages show no enable line, pad or switch on the power part for that ([shop page](https://www.tindie.com/products/centylab/ppstrigger-v22-current-limit-usb-pdpps-trigger/)).
 - **An ordinary USB-C charger, never 48 V.** By its maker, with a current limit set, the part gives nothing if the charger has no PPS.
-- **Wrong part on the base** (`../neck/contacts.mjs`, on paper): the robot's head is the same head and simply runs. An arm tool gets 18.5 V where it expects 48, its CAN pair meets nothing, so its motor gets no commands and stays off.
+- **Wrong part on the base** (`../neck/contacts.mjs`, on paper): the robot's head is the same head and simply runs. An arm tool gets nothing at 150, or 16.8 V where it expects 48 if that contact is still wired, its CAN pair meets nothing, so its motor gets no commands and stays off.
 - **Contacts:** their lowest bare metal is 2.4 above the pocket's floor and 5.4 above the wire ring under them.
 - **The pins stand in insulating holders** in the chuk half, see `../neck/chuk/PINS.md`. Water runs from there into the wire ring and out through the two drains.
 
