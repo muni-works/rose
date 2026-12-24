@@ -1,7 +1,7 @@
 # Mini J1 end stop: sketch (2026-12-22)
 
 **SKETCH ONLY, not for making. The rubber as drawn is too small.** It waits for Cam's chest and J1 motor choices. Drawing: `j1_stop.loon`.
-**Being replaced.** The stop will be a soft steel spring without the ring: see [COIL.md](COIL.md) for the shape now planned and [COMPARE.md](COMPARE.md) for the ones before it. This page stays for the lug, the cable and the numbers until that is drawn.
+**Being replaced.** The stop will be a soft steel spring without the ring: see [HIDDEN.md](HIDDEN.md) for the current proposal and [COMPARE.md](COMPARE.md) for the ones before it. This page stays for the lug, the cable and the numbers until that is drawn.
 Numbers are calculated from the arm model unless marked **guess**. Nothing has been tested.
 
 **Why:** if power drops, the arm falls around J1. A rigid stop would bend the arm.
@@ -51,7 +51,7 @@ The ring stays where it slipped, and the next fall the same way has less travel 
 - The software must know it is back. See "Still open".
 
 ## Lug on part 2
-- A flat 6.35 mm plate on top of part 2's floor, held by the same six J1 screws. **Part 2 doesn't change.** It has holes for the RS02 and the RS03.
+- A flat 6.35 mm plate on top of part 2's floor, held by the same six J1 screws. **Part 2 doesn't change.**
 - It pushes at 61 mm from the axis, with about 295 N at 18 N·m. It sits 8 to 14 mm above J1's output face. That replaces the 55 mm and 1.6 to 8 mm I first gave rose.
 - The J1 screws would grow from M4×14 to M4×20: 5.7 mm of thread, in 7 mm (RS02) or 6 mm (RS03).
 - It adds about 41 g to the arm, close to the axis.

@@ -1,0 +1,64 @@
+; lymb mini: chest plate (part 1) and J1's stop block, right arm. DO NOT MAKE, NOT RELEASED: calculated only.
+; Part 2 is in lymb_mini_part2.loon, the left arm in lymb_mini_left.loon. Metal stops only, no rubber, no coil.
+;
+; FRAME    z = J1's axis, 0 = its front face, + away from the chest. x forward, y up. Arm hanging = -y.
+;          Angles in the plane: 0 = down, + = forward (as in study/arm-range/j1-stop).
+; J1 STOP  one lug under part 2, one curved block on the chest in front. Metal meets at -80 and +185 deg.
+; IMPORT   run with VCAD_LOON_PATH set to the repo root.
+
+[use shared.robstride [holes RS02_FRONT_PTS]]
+
+[let zp   4.0]                     ; chest plate's outer face
+[let zpi -2.35]                    ; its inner face and the motor's front: 6.35 mm (1/4 inch), grown 2.35 inward with rose, 2026-12-24.
+[let zf  13.5]                     ; the stop block ends 0.4 below this
+[let r1  38.5] [let r2 46.0]       ; lug and block
+[let b-mid 90.0] [let b-half 35.5] ; block: 54.5 to 125.5 deg, so each end sits next to a screw
+
+[material "steel" 0.6 0.6 0.62 0.95 0.3]
+[material "al7075" 0.675 0.695 0.72 0.92 0.22]
+[let bx   [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+; round things as many-sided outlines, pushed up along z: these export cleanly
+[let RAD 0.017453292519943295]
+[pub let prism [fn [pts z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0
+  [map [fn [k] [let a [nth pts k]] [let b [nth pts [if [= k [- [len pts] 1]] 0 [+ k 1]]]] [line [nth a 0] [nth a 1] [nth b 0] [nth b 1]]] [range 0 [len pts]]]]]]]
+[let pol  [fn [r a] #[[* r [cos [* RAD a]]] [* r [sin [* RAD a]]]]]]                       ; a counted from +x
+[pub let arcp [fn [r a0 a1 n] [map [fn [k] [pol r [+ a0 [/ [* [- a1 a0] k] n]]]] [range 0 [+ n 1]]]]]
+[pub let cz   [fn [r z0 z1] [prism [map [fn [k] [pol r [* k 3.75]]] [range 0 96]] z0 z1]]]
+[let turn [fn [a o] [rotate 0.0 0.0 a o]]]
+; ring sector: a = middle, h = half width, both deg, a counted from down
+[let sector [fn [ra rb z0 z1 a h] [let m [- a 90.0]]
+  [prism [flatten #[[arcp rb [- m h] [+ m h] 16] [arcp ra [+ m h] [- m h] 16]]] z0 z1]]]
+[let xy   [fn [x y z0 z1 r] [translate x y z0 [cylinder-n r [- z1 z0] 32]]]]
+
+; ---- chest block, one piece, 42CrMo4 hardened and tempered, 700 MPa yield or better ----
+; screws and pins agreed with rose, 2026-12-24. M4x20, countersunk 90 deg and flush (not drawn): the lug passes over the rear ones. In front the head sits in the foot
+[let screws [fn [r z0 z1] [union [union [xy 49.0 -34.5 z0 z1 r] [xy 48.0 -47.0 z0 z1 r]] [union [xy 49.0 27.5 z0 z1 r] [xy 49.0 15.0 z0 z1 r]]]]]
+; pins: 80 mm apart, one by each end, through foot and plate only. The block's own strength with these holes isn't calculated yet
+[let pins   [fn [z0 z1] [union [xy 40.5 -48.0 z0 z1 2.0] [xy 42.0 32.5 z0 z1 2.0]]]]
+; rose's chest cover: largest radius for metal in the upper half, front and rear, up to z 4 and up to z 7 (table of 2026-12-23). 0.2 less here, corners joined by straight lines, so never outside
+[let lim [fn [v] [prism [flatten #[#[#[-90.0 -90.0] #[90.0 -90.0] #[90.0 0.0]] [map [fn [k] [pol [- [nth v k] 0.2] [nth #[20.0 30.0 37.0 45.0 60.0 75.0 90.0 105.0 120.0 135.0 143.0 150.0 160.0] k]]] [range 0 13]] #[#[-90.0 0.0]]]] -4.0 20.0]]]
+[let lim4 [lim #[63.0 60.3 58.5 56.9 54.7 53.6 53.4 53.6 54.8 57.1 58.9 60.7 63.2]]]
+[let lim7 [lim #[61.9 59.4 57.7 56.2 54.2 53.2 53.0 53.2 54.3 56.5 58.1 59.8 62.1]]]
+[let foot [intersection lim7 [prism [flatten #[#[#[54.5 37.0] #[30.0 37.0]] [arcp 46.5 49.82 b-half 4] [arcp r1 b-half [- 0.0 b-half] 24] [arcp 46.5 [- 0.0 b-half] -49.82 4]
+                            #[#[30.0 -52.5] #[49.2 -52.5] #[54.5 -47.0]]]] zp [+ zp 3.0]]]]
+; radius of about 2 mm where the wall's outer side meets the foot, only near both ends, drawn in steps: the stop's force peaks there
+[let root [fold [union [sector 45.0 48.0 zp [+ zp 3.3] [+ b-mid 27.5] 8.0] [sector 45.0 48.0 zp [+ zp 3.3] [- b-mid 27.5] 8.0]] [fn [o k] [let u [* k 0.4]] [let r [- 48.0 [sqrt [- 4.0 [pow [- 2.0 u] 2.0]]]]] [union o [union [sector 45.0 r zp [+ zp [+ 3.0 u]] [+ b-mid 27.5] 8.0] [sector 45.0 r zp [+ zp [+ 3.0 u]] [- b-mid 27.5] 8.0]]]] #[1.0 2.0 3.0 4.0 5.0]]]
+; the corner in plan between the wall's end and the foot's inner edge, 2.5 mm radius, as high as the foot. The lug needs a 3 mm chamfer at its outer edge there
+[let ends [union [prism #[#[39.658 27.060] #[37.626 29.909] #[36.486 29.096] #[36.792 28.520] #[36.939 27.884] #[36.916 27.232] #[36.726 26.608] #[36.380 26.054] #[35.902 25.609] #[36.483 24.795]] zp [+ zp 3.0]] [prism #[#[39.658 -27.060] #[37.626 -29.909] #[36.486 -29.096] #[36.792 -28.520] #[36.939 -27.884] #[36.916 -27.232] #[36.726 -26.608] #[36.380 -26.054] #[35.902 -25.609] #[36.483 -24.795]] zp [+ zp 3.0]]]]
+[pub let chest-block [difference [union [screws 2.15 0.0 20.0] [pins 0.0 20.0]] [union [union foot [union root ends]] [sector r1 r2 zp [- zf 0.4] b-mid b-half]]]]
+
+; ---- part 1, chest plate, 7075-T6, 6.35 mm (4 mm 6061 was too weak, 6.0 gives 1.40 with loose screws, 6.35 gives 1.53). Outline as in study/arm-range/j1-stop, not final: rose's posts decide ----
+; "csk": the nine M3x12 (5.65 mm into the motor) are countersunk 90 deg, 6.0 across, 1.35 deep, in front, flush: the cable lies over them and the block covers their edge, so the motor goes on first
+[let motor-screws [holes RS02_FRONT_PTS 3.4 -3.0 9.0]]       ; z -3 to 6, right through the plate
+[let back-screws [union [union [xy -47.0 27.5 -3.0 9.0 2.15] [xy -47.0 11.0 -3.0 9.0 2.15]] [union [xy -47.0 -36.5 -3.0 9.0 2.15] [xy -47.0 -47.0 -3.0 9.0 2.15]]]]
+[let cyl   [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 128]]]]
+[let trim  [fn [r o] [intersection [cyl r -3.0 9.0] o]]]
+[let ears  [union [union [trim 73.5 [bx 0.0 -52.5 zpi 54.5 -29.0 zp]] [bx -55.0 5.0 zpi 0.0 38.5 zp]] [union [bx 0.0 9.0 zpi 54.5 37.0 zp] [trim 73.5 [bx -55.0 -52.5 zpi 0.0 -30.0 zp]]]]]
+[let cab-slot [turn 40.0 [bx 25.0 -6.0 -3.0 47.0 6.0 5.0]]]       ; the cable's inner end goes down here and runs outward over the motor's face
+[pub let plate [difference [union [union [cyl 22.0 -3.0 5.0] cab-slot] [union motor-screws [union [pins -3.0 9.0] [union [screws 2.15 -3.0 9.0] back-screws]]]]
+                       [intersection lim4 [union [cyl 54.0 zpi zp] ears]]]]
+
+[assembly
+ #[[part "plate" plate "al7075"] [part "block" chest-block "steel"]]
+ #[[instance "plate_i" "plate" 0.0 0.0 0.0] [instance "block_i" "block" 0.0 0.0 0.0]]
+ #[] "plate_i"]

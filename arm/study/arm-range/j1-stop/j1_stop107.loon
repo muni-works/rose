@@ -1,0 +1,95 @@
+; j1_stop107 -- the mini's J1 end stop, 107 mm across: two plate-cut rings in a cage, in front of a flat chest plate.
+; FIRST DRAWING. DO NOT MAKE. Nothing built, nothing exported. Loads and reasons: ../README.md, "Narrow shoulder".
+; mm. J1's axis is z, z = 0 is the RS02's front face, + toward the arm. +x robot forward, +y up. Right arm; the left is the mirror.
+; Angles: 0 = straight down (arm hanging), + = forward and up. Run with VCAD_LOON_PATH set to the repo root.
+[use shared.robstride [holes ring-pts RS02_OUT_PTS RS02_PIN_PTS]]
+
+[let q  0.0]                     ; J1's angle
+[let g  140.0]                   ; where the middle of the rings' gap is: the set floats between the lugs
+
+; ---- along the axis ----
+[let zp   4.0]                   ; chest plate 0 to 4, level with the RS02's output
+[let a0   4.4]  [let a1  10.75]  ; ring A, 6.35
+[let w0  10.95] [let w1  11.95]  ; the cage's plate, 1.0, between the rings
+[let b0  12.15] [let b1  18.5]   ; ring B
+[let d0  18.9]  [let d1  21.9]   ; the arm's disc, 3.0
+[let tt   3.15]                  ; the rings' tabs are only this tall, on the side away from the cage's plate, so the rim passes under them
+[let rh   3.0]                   ; the rim stands this far to each side of the cage's plate, all the way round
+
+; ---- from the axis ----
+[let r-cab-in 15.5] [let r-cab 36.0]          ; cable spiral between these
+[let r-hub  38.3]                             ; +-0.05
+[let r-in   41.0] [let r-out  46.5]           ; rings, 5.5 wide
+[let r-rim  47.1] [let r-rimo 47.9]           ; +-0.1
+[let r-l1   48.3] [let r-l1o  50.2]           ; the arm's lugs
+[let r-l2   50.5] [let r-l2o  52.4]           ; the chest's lugs
+[let r-lip  52.7] [let r-disc 53.5]           ; the arm's disc with its lip: 107 across
+
+; ---- around the axis, half angles in degrees ----
+[let h-gap  22.5]                ; middle of the gap to the middle of a tab
+[let h-tab   4.5]
+[let h-blk   5.0]
+[let h-lug   8.5]                ; about 15 mm
+[let c-low  50.0] [let c-up 241.0]            ; the chest's lugs: low in front, high behind (rose). High one moved down so the plate stays under the skin
+[let m-1   -14.9] [let m-2  200.9]            ; the arm's lugs at q = 0
+
+[let bx   [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let cz   [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 256]]]]
+[let turn [fn [a o] [rotate 0.0 0.0 a o]]]
+[let at   [fn [r a z0 z1 rad] [turn [- a 90.0] [translate r 0.0 z0 [cylinder-n rad [- z1 z0] 32]]]]]
+[let tube [fn [r0 r1 z0 z1] [difference [cz r0 [- z0 1.0] [+ z1 1.0]] [cz r1 z0 z1]]]]
+; a piece of a ring, from -h to +h degrees about angle a (h under 90)
+[let sector [fn [r0 r1 z0 z1 a h]
+  [turn [- a 90.0] [intersection [turn [- h 90.0] [bx 0.0 -200.0 [- z0 2.0] 200.0 200.0 [+ z1 2.0]]]
+                   [intersection [turn [- 90.0 h] [bx 0.0 -200.0 [- z0 2.0] 200.0 200.0 [+ z1 2.0]]] [tube r0 r1 z0 z1]]]]]]
+
+; ---- the set that gets replaced together: two rings, cage, two tie pieces with four pins ----
+; rings: 51CrV4, 6.35 plate, 850 C in oil, tempered at 450 C. All edges round. Rounding at the tabs' roots (r 2) not drawn
+[let r-tie  50.3]                ; the 2 mm pins, 1.9 mm to each side of the tab's middle
+[let pin-holes [fn [a z0 z1] [union [at r-tie [- a 2.2] z0 z1 1.0] [at r-tie [+ a 2.2] z0 z1 1.0]]]]
+[let ring-body [fn [z0 z1] [difference [sector 30.0 60.0 [- z0 1.0] [+ z1 1.0] g [- h-gap h-tab]] [tube r-in r-out z0 z1]]]]
+[let tab  [fn [a z0 z1] [difference [pin-holes a [- z0 1.0] [+ z1 1.0]] [sector [- r-out 0.5] r-l2o z0 z1 a h-tab]]]]
+[let ring-a [union [ring-body a0 a1] [union [tab [- g h-gap] a0 [+ a0 tt]] [tab [+ g h-gap] a0 [+ a0 tt]]]]]
+[let ring-b [union [ring-body b0 b1] [union [tab [- g h-gap] [- b1 tt] b1] [tab [+ g h-gap] [- b1 tt] b1]]]]
+; tie pieces: join the two rings' tabs, so a tab that breaks off stays on its neighbour
+[let tie   [fn [a] [difference [pin-holes a a0 b1] [sector [+ r-rimo 0.3] r-l2o [+ a0 tt] [- b1 tt] a h-tab]]]]
+[let ties  [union [tie [- g h-gap]] [tie [+ g h-gap]]]]
+[let pins  [union [pin-holes [- g h-gap] a0 b1] [pin-holes [+ g h-gap] a0 b1]]]
+; cage: one piece with the block. Hardened steel, 1,200 MPa yield or better
+[let cage-plate [tube [+ r-hub 0.15] [+ r-rim 0.2] w0 w1]]
+[let cage-rim   [tube r-rim r-rimo [- w0 rh] [+ w1 rh]]]
+[let block      [sector [- r-rimo 0.3] r-l2o [+ a0 0.2] [- b1 0.2] g h-blk]]
+[let cage  [union [union cage-plate cage-rim] block]]
+
+; ---- turns with the arm: disc, hub, lip and two lugs in one piece, 7075-T6, hard-anodised ----
+[let arm-lug [fn [a] [sector r-l1 r-l1o [+ zp 0.4] [+ d0 0.5] [+ a q] h-lug]]]
+[let out-holes [turn [- q 90.0] [union [cz 5.0 3.0 23.0] [union [holes RS02_OUT_PTS 4.4 3.0 20.0] [holes RS02_PIN_PTS 4.0 3.0 6.0]]]]]
+[let cab-out [sector 27.0 36.0 [- d0 1.0] [+ d1 1.0] [+ q 90.0] 11.0]]      ; the cable leaves toward the arm. Place not settled
+[let disc-solid [union [union [cz r-cab-in zp d1] [cz r-disc d0 d1]]
+                [union [tube r-cab r-hub [+ zp 0.4] [+ d0 0.5]] [tube r-lip r-disc 7.6 [+ d0 0.5]]]]]
+[let disc [union [difference [union out-holes cab-out] disc-solid] [union [arm-lug m-1] [arm-lug m-2]]]]
+
+; ---- stays with the chest ----
+; screws at rose's posts, 12 x 6 each: x = +49 front and -49 back. Low lug: two M4. High lug: one M4 and below it a 4 mm pin, flush with the foot, because a screw head there would sit under the turning lip. One M4 at the others
+[let xy [fn [x y z0 z1 r] [translate x y z0 [cylinder-n r [- z1 z0] 32]]]]
+[let low-holes [fn [r] [union [xy 49.0 -34.5 -1.0 9.0 r] [xy 47.7 -47.0 -1.0 9.0 r]]]]   ; the lower one at 47.7: rose's front left post is only x 43 to 52.5 there
+[let up-holes  [fn [r] [union [xy -49.0 22.5 -1.0 9.0 [- r 0.15]] [xy -49.0 33.5 -1.0 9.0 r]]]]
+[let other-holes [union [xy 49.0 32.0 -1.0 9.0 2.15] [xy -49.0 -36.5 -1.0 9.0 2.15]]]   ; back one at -36.5: above the step in rose's back right post
+; short 4 mm pins, lug to plate only, flush on both sides, so the lug hands its load to the plate and not to one post. At the high lug the long pin above is the second one
+[let short-pins [fn [z0 z1] [union [union [xy 40.5 -48.0 z0 z1 2.0] [xy 42.0 -35.5 z0 z1 2.0]] [xy -46.0 28.5 z0 z1 2.0]]]]
+[let lug-pins [short-pins 0.0 7.0]]
+; outer corners cut round, about the axis: 73.5 below, 64.5 high behind, 63.6 high in front. Not final, rose is checking the skin
+[let trim [fn [r o] [intersection [cz r -1.0 9.0] o]]]
+; lugs: 42CrMo4 about 900 MPa, foot 3 mm on the plate, lug up to just under the disc
+[let foot  [fn [r holes x0 x1 y0 y1] [difference [union holes [cz [+ r-disc 0.4] 0.0 9.0]] [trim r [bx x0 y0 zp x1 y1 [+ zp 3.0]]]]]]
+[let neck  [fn [a] [sector r-l2 [+ r-disc 2.5] zp [+ zp 3.0] a h-lug]]]
+[let up    [fn [a] [sector r-l2 r-l2o zp [- d0 0.4] a h-lug]]]
+[let chest-lug-low [difference [short-pins -1.0 7.0] [union [union [neck c-low] [up c-low]] [foot 73.5 [low-holes 2.15] 36.0 54.5 -52.5 -29.0]]]]
+; the pin's hole nicks the lug's root by 0.5 mm, 4 mm off its middle
+[let chest-lug-up  [difference [union [short-pins -1.0 7.0] [xy -49.0 22.5 -1.0 7.0 2.0]] [union [union [neck c-up]  [up c-up]]  [foot 64.5 [up-holes 2.15] -55.0 -38.0 16.0 38.5]]]]
+; plate: 6061-T6. Rose calculates it on the posts
+[let motor-screws [holes [ring-pts 9 36.5 220.0 40.0] 3.4 -1.0 6.0]]
+[let slot  [turn 40.0 [bx 25.0 -6.0 -1.0 47.0 6.0 5.0]]]                 ; cable, at 130 degrees: high in front
+[let ears  [union [union [trim 73.5 [bx 0.0 -52.5 0.0 54.5 -29.0 zp]] [trim 64.5 [bx -55.0 15.0 0.0 0.0 38.5 zp]]] [union [trim 63.6 [bx 0.0 20.0 0.0 54.5 37.0 zp]] [trim 73.5 [bx -55.0 -47.0 0.0 0.0 -30.0 zp]]]]]
+[let plate [difference [union [union [cz 21.6 -1.0 5.0] slot] [union motor-screws [union [short-pins -1.0 9.0] [union [union [low-holes 2.15] [up-holes 2.15]] other-holes]]]]
+                       [union [cz 54.0 0.0 zp] ears]]]

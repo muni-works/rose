@@ -51,7 +51,8 @@ Phase resistance is not published; from the T-N curve (430 → 280 rpm at 57 A,
 N·m·s/rad. The sim used 3.3 — same order; it now has a sourced number.
 
 **Thermal: holding is the binding case.** Rated 11 N·m is *rotating* at 100 rpm
-on a 130 x 155 mm aluminium heat sink. **Stalled (holding a pose) the continuous
+on a 130 x 155 mm aluminium heat sink
+(manual 260713, p. 9; p. 8 says 130 x 160). **Stalled (holding a pose) the continuous
 rating is 8 N·m**: 11 N·m for 200 s, 17 for 15 s, 20 for 11 s, 36 for 1 s.
 Rotating: 13 N·m for 1360 s, 15 for 280 s, 18 for 70 s, 23 for 21 s.
 

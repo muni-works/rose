@@ -1,0 +1,34 @@
+; fixtures -- parts for two bench tests. ON PAPER ONLY. DO NOT MAKE. Nothing exported, no price asked.
+; mm. z = 0 is the RS02's front face, + away from the motor. Run with VCAD_LOON_PATH set to the repo root.
+[use shared.robstride [holes ring-pts RS02_FRONT_PTS RS02_OUT_PTS RS02_PIN_PTS]]
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let cz [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 128]]]]
+[let at [fn [x y r z0 z1] [translate x y z0 [cylinder-n r [- z1 z0] 48]]]]
+[let cx [fn [y z r x0 x1] [translate x0 y z [rotate 0.0 90.0 0.0 [cylinder-n r [- x1 x0] 48]]]]]
+
+; ==== A. sideways pull on J1's bearing. The base plate is also the frame, so the pull stays inside it ====
+; base: steel, 7 thick, so the link's middle comes to z = 11, where the stop's lugs push. nine M3 x 12 flat heads, sunk flush from the front (90 degrees):
+; 5.0 into the RS02's front, counted from its front face, of 8
+[let a-base [difference [union [cz 23.0 -1.0 8.0] [union [holes RS02_FRONT_PTS 3.4 -1.0 9.0] [union [at 445.0 -40.0 4.5 -1.0 8.0] [at 445.0 40.0 4.5 -1.0 8.0]]]] [bx -60.0 -60.0 0.0 470.0 60.0 7.0]]]
+; stub on the output: six M4 x 12 (7 under the head, so 5.0 into the output, counted from its surface, of 7), three 4 mm pins. Takes a 6807 bearing (35 x 47 x 7)
+[let a-stub [difference [union [union [holes RS02_OUT_PTS 4.4 3.0 20.0] [holes RS02_OUT_PTS 8.0 11.0 10.0]] [holes RS02_PIN_PTS 4.0 3.0 5.5]]
+                        [union [cz 17.5 4.0 16.0] [cz 19.0 4.5 7.5]]]]
+[let a-bearing [difference [cz 17.5 7.0 15.0] [cz 23.5 7.5 14.5]]]
+; link: 7 steel, bore 47, 10 mm hole for the shackle
+[let a-link [difference [union [cz 23.5 7.0 15.0] [at 95.0 0.0 5.2 7.0 15.0]] [union [cz 33.5 7.5 14.5] [bx 0.0 -15.0 7.5 110.0 15.0 14.5]]]]
+; end block: M12 rod pulls through it, two M8 from below
+[let a-block [difference [union [cx 0.0 14.0 6.5 420.0 470.0] [union [at 445.0 -40.0 3.4 6.0 24.0] [at 445.0 40.0 3.4 6.0 24.0]]] [bx 430.0 -55.0 7.0 460.0 55.0 40.0]]]
+[let a-motor [union [cz 39.25 -41.5 0.0] [union [cz 21.5 0.0 3.5] [cz 14.9 0.0 4.0]]]]
+
+; ==== B. J1's stop on the bench, no motor. The stop's own parts (../../study/arm-range/j1-stop/) go on top, z 0 and up ====
+; base: 10 steel under the chest plate, same post screws, M4 threads. Clamped to the bench by its free end
+[let b-posts [union [union [at 49.0 -34.5 1.65 -11.0 1.0] [at 49.0 -47.0 1.65 -11.0 1.0]] [union [union [at -49.0 22.5 2.0 -11.0 1.0] [at -49.0 33.5 1.65 -11.0 1.0]] [union [at 49.0 32.0 1.65 -11.0 1.0] [at -49.0 -41.0 1.65 -11.0 1.0]]]]]
+[let b-bolts [ring-pts 6 33.0 0.0 60.0]]
+[let b-base [difference [union b-posts [union [cz 26.0 -11.0 1.0] [holes b-bolts 5.0 -11.0 12.0]]] [bx -65.0 -65.0 -10.0 200.0 65.0 0.0]]]
+; housing with two 6005 bearings (25 x 47 x 12), held from below by six M6
+[let b-housing [difference [union [union [cz 20.0 -65.0 -9.0] [cz 23.5 -65.0 -48.0]] [union [cz 23.5 -22.0 -9.0] [holes b-bolts 6.6 -65.0 60.0]]] [cz 40.0 -60.0 -10.0]]]
+[let b-bearings [union [difference [cz 12.5 -61.0 -47.0] [cz 23.5 -60.0 -48.0]] [difference [cz 12.5 -23.0 -9.0] [cz 23.5 -22.0 -10.0]]]]
+; shaft: stands in for the motor's output, same six M4 (threads) and three pins
+[let b-shaft [difference [union [holes RS02_OUT_PTS 3.3 -5.0 10.0] [holes RS02_PIN_PTS 4.0 -2.0 7.0]] [union [cz 12.5 -64.0 -10.0] [cz 17.0 -10.0 4.0]]]]
+; lever: 0.5 m, 25 x 12 steel, on the disc under the same six M4, so they get longer. 12 mm hole for the weight
+[let b-lever [difference [union [holes RS02_OUT_PTS 4.4 21.0 14.0] [at 500.0 0.0 6.0 21.0 35.0]] [union [cz 20.0 21.9 33.9] [bx 0.0 -12.5 21.9 515.0 12.5 33.9]]]]
