@@ -9,7 +9,7 @@
 - New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4` (bridged on the first robot), clamps, port transistors made for inrush.
 - Fixed: `J1` polarity, CAN pins of `J11` to `J14`, `D1`'s clamp voltage, endless retry after a trip.
 - Open: the motors' input capacitance (330 uF each assumed), power copper, the port transistors (type and supply), **the brake's hidden faults** (dead comparator or `Q8`, before walking on a battery), the program for the port lock, the whole robot dropping on a cable short (before walking without a rope).
-- `Q21` to `Q24` are ISC022N10NM6 since 2026-12-24, `Q4` is still PSMN5R5-100YSF (PSMN7R2-100YSF once its sheet was read). Both checked against their data sheets. `Q4` is fine: `R10` keeps it to 0.42 A and 5.3 W at most. `Q21` to `Q24` are fine except in a dead short within about 10 cm of a plug. The coordinator accepted that for the first boards on 2026-12-24, with the port lock and the meter check below. **The board isn't released for order**, and the order itself needs Cam.
+- `Q21` to `Q24` are ISC022N10NM6 since 2026-12-24, `Q4` is still PSMN5R5-100YSF (PSMN7R2-100YSF once its sheet was read). Both checked against their data sheets. `Q4` is fine: 0.09 A and about 4 W for 75 ms at most (corrected, see "`R10` sits on the wrong side"). `Q21` to `Q24` are fine except in a dead short within about 10 cm of a plug. The coordinator accepted that for the first boards on 2026-12-24, with the port lock and the meter check below. **The board isn't released for order**, and the order itself needs Cam.
 - `U11` to `U14`, pins 2 and 11: on the TPS48111 pin 2 is `INP_G`, the input of the separate pre-charge output `G` (pin 11). Not used here. TI (SLUSEE5E): "Connect INP_G to GND if the G drive functionality is unused" (page 5), "Leave the G pin floating if the G drive functionality is unused" (page 6). Drawn that way.
 - `R10` (TE CRGP2512F120R, 120 ohm since 2026-12-24, 100 ohm has no stock) holds: into a dead short it takes 21 W for 75 ms at most, 1.6 J. TE's curve allows about 50 W for one such pulse and about 25 to 30 W for 1000 of them, 10 s apart (read off the graph). So the program waits at least 10 s before it tries the pre-charge again.
 - Also compared with their data sheets: BAV21WS (200 V working; two of them hot at 60 C lower the breaker's 33 V cut-off by about 1 V at most, estimated from the 100 C limit), 24AA02E48 (pins and 3.3 V). **`D44` signed by the coordinator on 2026-12-24** from Littelfuse's SMBJ sheet (revised 07/04/25): 5.0 V standoff, 6.4 to 7.0 V breakdown, 9.2 V at 65.3 A, 0.8 mA leakage. It fits `D_SMB`: lead at most 2.18 mm wide, pad 2.3, they ask for 2.26.
@@ -371,6 +371,38 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     - So 0.5 A stays; the reading can be 0.2 A off, a lower figure wouldn't be safe. Needs at least 250 uF in all on a leg port and 700 uF on an arm port, measured. Under 100 uF in any motor is already "stop and report".
     - **A single motor is therefore first tried on a leg port,** any type, if it has 250 uF or more. On an arm port the rule would switch it off as "nothing there".
     - **Port off and on again quickly:** motors still nearly full give a late pulse or none, then the port goes off and a person looks. That's the safe side.
+- **`R10` sits on the wrong side of `Q4` (nerv's mistake, found 2026-12-24, calculated, nothing measured).** `U2` drives `Q4`'s gate at most 12 V above its `SRC` pin, and that is the bus. `R10` is between `Q4`'s source and the bus, so it never sees more than about 8 to 9 V: **60 to 90 mA, not the 420 mA assumed everywhere here.** TI draws the resistor on the drain side (SLUSEE5E figure 8-8).
+  - **The normal start still works:** after 25 ms the bus is at most 1.6 V below the battery (worst parts, 50.4 V, 25 uF), 3 V are allowed. The pulse lasts 30 ms at least.
+  - **Into a dead short it's milder than written:** `R10` 0.07 J, `Q4` up to 0.27 J in 75 ms.
+  - **The short test below doesn't work as written.** Three pulses bring an empty leg to 1.8 to 2.8 V and an empty arm to 1.1 to 1.7 V, the limit is 2 V. A good port would fail. That's the safe side, but the robot wouldn't start. The table and the bench supply figures below count with 420 mA. More pulses might do it (5 to 7 leg, 8 to 12 arm for 4 V), not simulated: the port chips lose their supply below about 3 V.
+  - Fix at the next board change: swap `Q4` and `R10`. Nothing drawn.
+- **Pre-charge path at each port, so that an ordinary transistor does as `Q11` to `Q14`? Looked at on 2026-12-24 (coordinator's idea). Paper only, not decided.**
+  - **The chip can do it.** `G` (pin 11) is open on all four, `INP_G` (pin 2) is on ground. `EN` and `INP` share one wire and would have to be separated. `INP_G` can be one signal for all four, because `EN` picks the port. `INP` needs its own per port, and so does a voltage reading at the plug. That's 9 pins of `U7`, 35 are free, but only 3 of those can read voltages (to be checked), so one signal has to move.
+  - **Path:** from behind the shunt through the resistors and a small transistor to `SRC`, then through `Q2x`'s own diode to the plug. Resistors on the drain side. `Q2x` still blocks current coming back.
+  - **Parts:** DMN10H220L-7 (100 V, SOT-23, 11,744 at JLC, $0.29) and `R10`'s type CRGP2512F120R (857 at JLC, $0.56), two in parallel on a leg, three on an arm.
+
+    | | Leg, 2.4 mF, 2 x 120 ohm | Arm, 4.1 mF, 3 x 120 ohm |
+    |---|---|---|
+    | Energy per resistor, 50.4 V | 1.5 J | 1.7 J |
+    | Under 10 V left, motors awake | 0.4 to 0.6 s | 0.45 to 0.7 s |
+    | Left at the end, motors awake | 7 to 8 V, 11 at 42 V | 7 to 8 V, 11 at 42 V |
+    | Dead short | 42 W, 21 per resistor | 63 W, 21 per resistor |
+
+  - Motors awake: 18 mA each, or the same power (0.86 W) from 12 V up. **From 42 V up it's enough, at 36 V it can get stuck at about 12 V.** Then the port doesn't close.
+  - 21 W is the case already checked for `R10`, but only for 75 ms. The longer pulse has to be compared with TE's curve again.
+  - **TI: after an overcurrent or a short the chip switches off the main transistors, but not `G`.** So only the program ends a dead short in the pre-charge. If it hangs, its watchdog lets the pin fall after 2 to 2.5 ms. If it runs on and forgets, the resistors burn: 21 W each, made for 2. A capacitor at `INP_G` as at `U2` (`C57`, `R76`, `D41`) ends it by itself, one set for all four.
+  - **Closing with PSMN2R0, simulated:** with 10 V left 81 and 152 mJ, about 0.2 of a third of its 25 C curve. With 20 V left about 0.6 to 0.8. So 10 V is the limit. **Into empty motors or a short it's 7.5 to 14.8.**
+  - **Block in hardware:** a divider from the plug to `INP`, two resistors. The chip then can't close into a short or empty motors at all, whatever the program does. It's coarse (`INP` switches at 1.6 V typically, 2 V at most, no lower limit given): half-charged motors, up to 30 V left, could still get through, only the program stops those. **Side effect:** a short pulls `INP` low and that clears the chip's lock. If motors then push the voltage up, the port could close again by itself. So the program has to hold `INP` low after every trip, or a latch is needed.
+  - **Opening on a short while on, simulated, same setup as the table under "Opening on a short":**
+
+    | Cable | 0 cm | 2 | 5 | 10 | 20 | 30 |
+    |---|---|---|---|---|---|---|
+    | PSMN2R0, 125 C taken as a third of 25 C | 2.5 | 2.6 | 3.2 | 2.9 | 2.1 | 1.5 |
+    | PSMN2R0, 125 C taken like PSMN2R3's pulse current | 1.7 | 1.7 | 2.2 | 2.0 | 1.4 | 1.0 |
+    | PSMN2R3, for comparison | 2.0 | 2.2 | 1.7 | 1.3 | 0.6 | 0.5 |
+
+    Worse than today from about 5 cm on. Its sheet has no 125 C curve. The replacement rule covers it.
+  - **Count:** about 9 parts more per leg and 10 per arm, plus 3 for all: about 40. Within 16 mm of each column there's room by the parts' outlines, tracks and vias not looked at. The columns could stay.
 - **Short test before the breaker closes, and charging through `R10`? Looked at on 2026-12-24 (coordinator's idea). Calculated and simulated, nothing measured.**
   - **Decided (coordinator, 2026-12-24): the short test is part of every start.** One port at a time, breaker open, three pulses, limit 2 V on the lowest bus voltage, 10 s between ports. If a port fails: breaker stays open, a person looks.
     - **After the test every port has to be proven off before the breaker closes. A port that doesn't go off counts as failed.** The proof: port off, 10 s later a pulse, and after 25 ms the bus must be within 3 V of the battery. A port still on holds it down. That pulse is also the one that fills the bus for the next port. After the last port it's the normal pre-charge.
