@@ -20,6 +20,7 @@ Once, not per session. Until all of it is ticked, there is no session at all.
 
 ## Battery cut-off open, nothing has power
 - [ ] 1. **Cables:** none is bare, half-assembled, pinched or rubbing. Every new or repaired cable was checked for shorts, each pin against every other, before it was plugged in. All plugs sit tight.
+  - **No open contacts where a hand or the head is missing.** Battery unplugged first. **An arm without a hand:** cover its contacts, or that arm's port stays off the whole session. **A neck without a head: always cover it,** its 12 V is there as soon as the battery is in, with every port off too. The cover doesn't conduct and can't fall off.
 - [ ] 2. **`Q1` on nerv, two readings.** nerv's program can't test it. **Needed:** lab supply at 15 V with a 0.5 A limit, meter, test cable (XT60 to two banana plugs, polarity checked before its first use).
   - Stop button pressed, battery unplugged from nerv for at least 10 minutes, front cover off. Test cable into `J1`, supply not connected yet.
   - **Point A:** plus of the test cable. **Point B:** upper metal end of `F2`, the big fuse to the right of the battery plug. A and B to minus: both below 5 V, otherwise wait.
@@ -40,6 +41,7 @@ Once, not per session. Until all of it is ticked, there is no session at all.
   - **one arm only,** the other hangs
   - not before the new chest and waist parts are built and measured, the first RS02 has passed its brake check, and the coordinator has said yes in writing. Until then raised arms are tied down or left off, and no arm goes more than 60° outward
   - only in the support, or seated without it as in [`MINI-TO-WALKING.md`](body/MINI-TO-WALKING.md), "Testing a raised arm". With its own written procedure: bow and lugs of the support are in the way of a raised arm, some poses touch from 75° on ([`SUPPORT.md`](body/SUPPORT.md))
+  - **no arm above 60°, forward, back or outward, on any robot. Not under power, and not lifted by hand and let go,** also not in this support or seated. Two arm parts don't hold a drop from overhead yet ([why](arm/study/layout/SHEET.md#every-part-against-every-stop)). **The robot hangs upright on the hoist, less than 10° of lean before an arm goes up. If it leans more, the arm comes down first.** If the power goes with an arm above 60° anyway, that counts as a hit: checks as after a fall. Coordinator, 2026-12-24. This comes before every other line here that would allow more
   - **nothing in the hand of an arm raised above level**
 - [ ] 8. **Charger out. Charge only with the battery cut-off open:** nothing on the robot notices a charger. **Stop cable plugged in,** hanging free from the frame with a loop of slack.
 

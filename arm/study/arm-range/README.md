@@ -13,7 +13,7 @@ Degrees from the arm hanging straight down, elbow straight.
 |---|---|---|---|
 | J1, back / forward | 115 / 140 | no end | **75 / 180** |
 | J2, inward / outward | 6 / 50 | 25 / 170 | **6 / 125**, 170 with J1 near 0 |
-| J3, both ways | 190 / 90 | 210 / 120 | **190 / 90**, as now |
+| J3, both ways | 190 / 90 | 210 / 120 | **130 / 130** ([since 2026-12-24](../layout/LIMITS.md#j3)) |
 | J4, elbow, forward / back | 90 / 90 | 130 / 120 | **125 / 115** |
 | wrist roll | J7, not limited here | | as now |
 
@@ -27,7 +27,7 @@ Degrees from the arm hanging straight down, elbow straight.
 |---|---|---|---|
 | **J1** | 180° forward (straight up), 75° back | the hidden stop ends at +145° free, 84 mm below straight up | **turn stop and post 40° forward.** Free −80 to +185°, solid −105 to +210°, software −75 to +180°. Same parts, same travel, still hidden |
 | **J2** | 125° outward anywhere, 170° with J1 near 0 | the −60° limit, because a fall bends the arm. There's no stop at the far end | braking when the power is gone, and **a second soft stop that ends at −135°, so it starts at −125° and leaves about 115° outward.** Farther only where the chest isn't in the way (the option with J1 near 0). Inward stays −4° |
-| **J3** | nothing | cable limits the software to −190 to +90° | nothing |
+| **J3** | nothing | cable limits the software to ±130° | nothing |
 | **J4** | 125 / 115° | the shells stop it at 90° | wider openings in the shells. The metal goes to 130 / 120° |
 | **chest E** | | not J1: it turns freely all round, with J2 from hanging to 135° outward (rose, no tolerances, no cables). Beyond 135° the arm can hit the chest when J1 points backward or up | J2's limit depends on J1 in software |
 | **head** | | rose left it out, because it's being redesigned | check again with the new one |

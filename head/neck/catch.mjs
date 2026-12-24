@@ -1,0 +1,18 @@
+// Printed catch ring on the right, both arms broken. Flat ring round a stepped steel pin; pin presses on the ring's lower half when the head pulls away. 2D plane stress, 0.25 squares, plus the load from a tumbling head.
+const T=5,E=1000,NU=.4,h=.25
+const solve=(ri,B)=>{const W=11.5,top=13,nx=Math.round(2*W/h),nz=Math.round((B+top)/h),id=(i,j)=>j*(nx+1)+i
+ const inside=(x,z)=>Math.hypot(x,z)>ri&&(z>0||Math.hypot(x,z)<Math.max(W,B))&&z>-B&&(z>-2||Math.hypot(x,z)<12),el=[]
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)if(inside(-W+(i+.5)*h,-B+(j+.5)*h))el.push([i,j])
+ const g=1/Math.sqrt(3),C=E/(1-NU*NU),D=[[C,C*NU,0],[C*NU,C,0],[0,0,C*(1-NU)/2]],Ke=Array.from({length:8},()=>new Float64Array(8)),xi=[-1,1,1,-1],et=[-1,-1,1,1]
+ const Bm=(s,t)=>{const b=[new Float64Array(8),new Float64Array(8),new Float64Array(8)];for(let k=0;k<4;k++){const dx=xi[k]*(1+et[k]*t)/4*2/h,dz=et[k]*(1+xi[k]*s)/4*2/h;b[0][2*k]=dx;b[1][2*k+1]=dz;b[2][2*k]=dz;b[2][2*k+1]=dx}return b}
+ for(const s of[-g,g])for(const t of[-g,g]){const b=Bm(s,t);for(let a=0;a<8;a++)for(let c=0;c<8;c++){let v=0;for(let m=0;m<3;m++)for(let n=0;n<3;n++)v+=b[m][a]*D[m][n]*b[n][c];Ke[a][c]+=v*h*h/4*T}}
+ const N=2*(nx+1)*(nz+1),dof=el.map(([i,j])=>[id(i,j),id(i+1,j),id(i+1,j+1),id(i,j+1)].flatMap(n=>[2*n,2*n+1])),fix=new Uint8Array(N).fill(1);for(const d of dof)for(const k of d)fix[k]=0;for(let i=0;i<=nx;i++)fix[2*id(i,nz)]=fix[2*id(i,nz)+1]=1
+ const F=new Float64Array(N);let sum=0;const ld=[];for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=-W+i*h,z=-B+j*h,r=Math.hypot(x,z);if(!fix[2*id(i,j)]&&r<ri+h*1.0&&z<0){const c=-z/r;if(c>.34){ld.push([id(i,j),x/r*c,z/r*c]);sum+=c*c}}}for(const[n,a,b]of ld){F[2*n]+=1000*a/sum;F[2*n+1]+=1000*b/sum}
+ const mul=x=>{const y=new Float64Array(N);for(const d of dof)for(let a=0;a<8;a++){let v=0;for(let c=0;c<8;c++)v+=Ke[a][c]*x[d[c]];y[d[a]]+=v}for(let k=0;k<N;k++)if(fix[k])y[k]=0;return y}
+ const dg=new Float64Array(N);for(const d of dof)for(let a=0;a<8;a++)dg[d[a]]+=Ke[a][a];const u=new Float64Array(N),r=F.map((v,k)=>fix[k]?0:v),z=r.map((v,k)=>dg[k]?v/dg[k]:0),p=Float64Array.from(z);let rz=r.reduce((s,v,k)=>s+v*z[k],0),r0=rz
+ for(let it=0;it<4000&&rz>1e-12*r0;it++){const q=mul(p);let pq=0;for(let k=0;k<N;k++)pq+=p[k]*q[k];const a=rz/pq;for(let k=0;k<N;k++){u[k]+=a*p[k];r[k]-=a*q[k];z[k]=dg[k]?r[k]/dg[k]:0}let n=0;for(let k=0;k<N;k++)n+=r[k]*z[k];const b=n/rz;rz=n;for(let k=0;k<N;k++)p[k]=z[k]+b*p[k]}
+ const b0=Bm(0,0),S=el.map(([i,j],q)=>{const e=b0.map(b=>b.reduce((s,v,k)=>s+v*u[dof[q][k]],0)),s=D.map(d=>d[0]*e[0]+d[1]*e[1]+d[2]*e[2]),m=(s[0]+s[1])/2,R=Math.hypot((s[0]-s[1])/2,s[2]);return[m+R,-W+(i+.5)*h,-B+(j+.5)*h]}).sort((a,b)=>b[0]-a[0])
+ let d=0;for(const[n]of ld)d=Math.max(d,Math.abs(u[2*n+1]));const area=S.length;return{peak:S[0],p1:S[Math.floor(1/(h*h*T))][0],k:1000/d}}
+const M=.69,G=9.81,V=5.3,warm=31.5
+for(const ri of[3.4,4.4]){const s=solve(ri,11.5);console.log(`hole r ${ri}: at 1,000 N most pull ${s.peak[0].toFixed(0)} MPa at (${s.peak[1].toFixed(1)}, ${s.peak[2].toFixed(1)}), 1 mm3 passes ${s.p1.toFixed(0)}, ring gives ${s.k.toFixed(0)} N/mm; at limit 31.5: ${(1000*warm/s.p1).toFixed(0)} N`)
+ for(const[n,F0]of[['weight only',M*G],['tumbling on, 5.3 m/s, 0.8 round the feet',M*(G+V*V/.8)],['whipping round the pin itself at 5.3 m/s, 0.055',M*(G+V*V/.055)]])for(const sl of[.5,1,2]){const F=k=>F0+Math.sqrt(F0*F0+2*k*F0*sl),f=F(s.k);console.log(`   ${n}, slack ${sl}: ${f.toFixed(0)} N, reserve warm ${(1000*warm/s.p1/f).toFixed(1)} (with a softer frame behind it, 1,000 N/mm: ${F(1/(1/s.k+1/1000)).toFixed(0)} N, ${(1000*warm/s.p1/F(1/(1/s.k+1/1000))).toFixed(1)})`)}}

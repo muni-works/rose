@@ -6,11 +6,11 @@
 ; WHY MILLED  front plate: outline and one step, everything from one side. Rear plate: J2's solid step and the tab's seat stand on it in one piece, that saves two shims and two loose blocks;
 ;             two set-ups, the second for the hollow round J3's motor. Cup: has to reach round a motor, no sheet shape does that.
 ; EDGES     each plate is wider on its inner side, the outer layer steps in so 2 mm of cover fit over it.
-; SCREWS    all countersunk 90 deg, 12.9. Countersinks aren't drawn, true sizes:
+; SCREWS    all countersunk 90 deg, 12.9 (ISO 10642). Countersinks are drawn, sizes at the face +0.1/0. HEADS DIFFER BY MAKER, 5.54 to about 5.8: measure them, 5.9 at most, so they sit flush or below:
 ;   J2 motor to front plate   7x M3x12 (of the motor's 9 threads, two would sit on the plate's edge), through 3.4, sink 6.0 wide on the outer face y 29. 6 mm go into the motor
 ;   J3 motor to cup           6x M3x10, through 3.4, sink 6.0 wide on the face x 100.5. 4 mm go into the motor. Longer ones hit the bottom (5.5 in RobStride's file): measure one first
-;   plates to the cup's ring  4x M3x12, plate 3.4, sink 6.0 on the outer face. Thread M3 in the ring, 8 deep
-;   plates to the cup's posts 4x M3x8, plate 3.4, sink 5.8 at the bottom of the recess. Thread M3 through the post. LONGER SCREWS PRESS INTO J3'S MOTOR
+;   plates to the cup's ring  4x M3x12 at x 97.2, plate 3.4, sink 6.0 on the outer face, 0.3 from the plate's end: BREAK THAT EDGE BY HAND. Thread M3 in the ring, 8 deep
+;   plates to the cup's posts 4x M3x8, plate 3.4, sink 5.8 at the bottom of the recess (a head may stand 0.05 above it, the recess is deeper). Thread M3 through the post. LONGER SCREWS PRESS INTO J3'S MOTOR
 ;   pins                      4x 3 m6 x 8 (3.002 to 3.008). Post 2.985 to 2.995, pressed. Plate F7 (3.006 to 3.016), slides, so the plate comes off again
 ;   J2 tab                    2x M4x10, sunk 0.7 below flush, thread M4 in the rear plate, 2 pins 4 m6 x 10 pressed into it (3.983 to 3.993)
 ;   bearing pin               arm/lymb_mini_j2_pin.loon. Thread M16x1 6H through the rear plate (core hole 15.0 drawn), chamfer 17.0 wide outside, 16.2 inside, medium thread locker, shoulder against the outer face: flat there up to 20 across, square to the thread within 0.02
@@ -38,6 +38,11 @@
 [let both [fn [v y0 y1] [union [slab v y0 y1] [slab [flip v] y0 y1]]]]
 [let four [fn [f x z] [union [f x z] [f x [- 0.0 z]]]]]
 
+; countersinks: real cones, small end as wide as the hole (3.4), 0.2 past the face, always cut before the holes
+[let sinkp [fn [x z y r] [let h [- r 1.7]] [translate x [- y h] z [rotate -90.0 0.0 0.0 [cone 1.7 [+ r 0.2] [+ h 0.2]]]]]]               ; head toward +y, face at y
+[let sinkm [fn [x z y r] [let h [- r 1.7]] [translate x [- y 0.2] z [rotate -90.0 0.0 0.0 [cone [+ r 0.2] 1.7 [+ h 0.2]]]]]]           ; head toward -y
+[let sinks [fn [pts] [fold [translate [nth [nth pts 0] 0] [nth [nth pts 0] 1] 4.7 [cone 1.7 3.2 1.5]] [fn [a p] [union a [translate [nth p 0] [nth p 1] 4.7 [cone 1.7 3.2 1.5]]]] [slice pts 1 [len pts]]]]]   ; motor screws, face at z 6
+
 ; every piece is ONE outline pushed through, then cut: that exports cleanly
 ; ---- front plate: ring round J2's output, two arms to the cup ----
 ; solid to x 38.5, then a slot 36 wide with 6 mm corners. The arms' outer edge follows the cover
@@ -49,8 +54,9 @@
 ; seven of J2's nine motor screws: the two at x -6.3, z 35.9 up and down would sit half outside the plate's edge, there is no room under the cover
 [let j2-pts [flatten #[[slice RS02_FRONT_PTS 0 3] [slice RS02_FRONT_PTS 4 7] [slice RS02_FRONT_PTS 8 9]]]]
 [let f-holes [union [cyf 0.0 0.0 21.8 20.0 32.0] [union [translate 0.0 yf 0.0 [rotate -90.0 0.0 0.0 [rotate 0.0 0.0 a2 [holes j2-pts 3.4 -2.0 10.0]]]]
-  [union [four [hy 1.7 20.0 32.0] 97.5 21.0] [union [four [hy 1.7 20.0 32.0] 86.0 23.0] [four [hy 1.5 20.0 32.0] 73.0 22.0]]]]]]
-[pub let front [difference f-holes [difference [four [hy 3.3 26.45 32.0] 86.0 23.0] [difference [both f-trim 26.5 32.0] [slab f-out yf yfo]]]]]
+  [union [four [hy 1.7 20.0 32.0] 97.2 21.0] [union [four [hy 1.7 20.0 32.0] 86.0 23.0] [four [hy 1.5 20.0 32.0] 73.0 22.0]]]]]]
+[let f-sinks [union [translate 0.0 yf 0.0 [rotate -90.0 0.0 0.0 [rotate 0.0 0.0 a2 [sinks j2-pts]]]] [union [four [fn [x z] [sinkp x z yfo 3.0]] 97.2 21.0] [four [fn [x z] [sinkp x z 26.45 2.9]] 86.0 23.0]]]]
+[pub let front [difference f-holes [difference f-sinks [difference [four [hy 3.3 26.45 32.0] 86.0 23.0] [difference [both f-trim 26.5 32.0] [slab f-out yf yfo]]]]]]
 
 ; ---- rear plate: bearing pin in the middle, two arms, J2's solid step and the tab's seat outside ----
 [let r-out [sym [flatten #[[arc 47.0 7.0 5.0 180.0 90.0 8] #[#[xe3 12.0] #[xe3 26.6] #[80.0 26.6] #[70.0 27.1] #[60.0 27.8] #[50.0 28.8] #[40.0 29.8] #[30.0 30.5]] [arc 0.0 0.0 36.0 59.0 178.0 24]]]]]
@@ -58,12 +64,13 @@
 [let step #[#[31.0 7.4] #[41.5 4.9] #[41.5 17.0] #[31.0 17.0]]]             ; J2's solid step: the tab's strip leans against it after about 12.5 degrees
 [let seat #[#[47.0 12.5] #[63.0 12.5] #[63.0 20.0] #[47.0 20.0]]]            ; the tab's bar lies on this, 0.3 above the plate, so the strip doesn't rub
 [let r-holes [union [cyf 0.0 0.0 7.5 -40.0 -20.0]
-  [union [four [hy 1.7 -40.0 -20.0] 97.5 21.0] [union [four [hy 1.7 -40.0 -20.0] 86.0 23.0] [union [four [hy 1.5 -40.0 -20.0] 73.0 22.0]
+  [union [four [hy 1.7 -40.0 -20.0] 97.2 21.0] [union [four [hy 1.7 -40.0 -20.0] 86.0 23.0] [union [four [hy 1.5 -40.0 -20.0] 73.0 22.0]
   [union [four [hy 1.65 -40.0 -20.0] 58.4 16.0] [four [hy 2.0 -40.0 -20.0] 51.3 16.5]]]]]]]
 [let r-blank [difference [four [hy 3.3 -32.0 -25.95] 86.0 23.0] [difference [both r-trim -32.0 -26.0] [slab r-out ybo yb]]]]
 ; the hollow round J3's motor, r 29.2, drawn in 2.5 degree steps
 [let r-hollow [bar [flatten #[[arc 0.0 0.0 29.22 125.0 235.0 44] #[#[-10.0 -23.94] #[-10.0 23.94]]]] 43.0 xf3]]
-[pub let rear [difference r-holes [difference r-hollow [union [union [both step -35.3 -27.0] [both seat -28.3 -27.0]] r-blank]]]]
+[let r-sinks [union [four [fn [x z] [sinkm x z ybo 3.0]] 97.2 21.0] [four [fn [x z] [sinkm x z -25.95 2.9]] 86.0 23.0]]]
+[pub let rear [difference r-holes [difference r-sinks [difference r-hollow [union [union [both step -35.3 -27.0] [both seat -28.3 -27.0]] r-blank]]]]]
 
 ; ---- cup: ring in front of J3, four posts back between the plates. Its two tongues fill the plates' slots, J3's screws need them ----
 [let c-half #[#[-28.0 11.4] #[-22.0 11.4] #[-22.0 27.8] #[-19.0 28.8] #[0.0 30.0] #[19.0 28.8] #[23.0 27.0] #[23.0 17.4] #[29.0 17.4]]]
@@ -72,12 +79,19 @@
 ; what comes out behind the ring: round for the motor, straight through the middle and between the posts
 [let q1 [flatten #[#[#[40.0 17.6]] [arc 0.0 0.0 29.2 37.07 65.73 10] #[#[12.0 40.0]]]]]
 [let q2 [rev [turnz q1]]]
-[let hollow [bar [flatten #[q1 q2 [rev [flip q2]] [rev [flip q1]]]] 60.0 xf3]]
+; and the six countersinks for J3's motor screws in front, face x 100.5
+[let hollow [union [translate xf3 0.0 0.0 [rotate 0.0 90.0 0.0 [rotate 0.0 0.0 a3 [sinks RS00_FRONT_PTS]]]] [bar [flatten #[q1 q2 [rev [flip q2]] [rev [flip q1]]]] 60.0 xf3]]]
 [let hf [fn [r d] [fn [x z] [cy x z r d 25.0]]]] [let hr [fn [r d] [fn [x z] [cy x z r -25.0 d]]]]
 [let c-holes [union [cx 0.0 0.0 20.4 90.0 110.0] [union [translate xf3 0.0 0.0 [rotate 0.0 90.0 0.0 [rotate 0.0 0.0 a3 [holes RS00_FRONT_PTS 3.4 -2.0 12.0]]]]
-  [union [union [four [hf 1.25 15.0] 97.5 21.0] [four [hr 1.25 -14.0] 97.5 21.0]]
+  [union [union [four [hf 1.25 15.0] 97.2 21.0] [four [hr 1.25 -14.0] 97.2 21.0]]
   [union [union [four [hf 1.25 10.0] 86.0 23.0] [four [hr 1.25 -10.0] 86.0 23.0]] [union [four [hf 1.5 10.0] 73.0 22.0] [four [hr 1.5 -10.0] 73.0 22.0]]]]]]]
-[pub let cup [difference c-holes [difference hollow [bar c-out 66.5 xe3]]]]
+; notch for the cable in the front edge of the ring: 10 wide, bottom at y 27, corners 1.5. EDGES ROUNDED 0.5 AND SMOOTH: the wires lie on them (not drawn)
+[let notch [bar [flatten #[[arc 28.5 3.5 1.5 90.0 180.0 8] [arc 28.5 -3.5 1.5 180.0 270.0 8] #[#[35.0 -5.0] #[35.0 5.0]]]] 93.5 110.0]]
+; J3's stop: two blocks on the front face, one from -26 to -14 degrees from the front, one from 28 to 42. Out to r 28.8, higher toward the outside like part 4's strap above: 1.4 from r 23, 1.75 from 25.5, 2.2 from 27.5.
+; The gaps leave J3's screw heads free (+20 and -40).
+; Part 4's boss meets their outer ends at J3 +137 and -137. Metal on metal. Those two end faces flat and square to the ring within 0.05, edges broken 0.2 at most
+[let block [fn [a0 a1 n] [difference [union [cx 0.0 0.0 25.5 101.9 104.0] [cx 0.0 0.0 27.5 102.25 104.0]] [bar [flatten #[[arc 0.0 0.0 28.8 a0 a1 n] [arc 0.0 0.0 23.0 a1 a0 n]]] 100.0 102.7]]]]
+[pub let cup [difference notch [difference c-holes [difference hollow [union [union [block -26.0 -14.0 12] [block 28.0 42.0 14]] [bar c-out 66.5 xe3]]]]]]
 
 [assembly #[[part "front" front "al7075"] [part "rear" rear "al7075"] [part "cup" cup "al7075b"]]
  #[[instance "front_i" "front" 0.0 0.0 0.0] [instance "rear_i" "rear" 0.0 0.0 0.0] [instance "cup_i" "cup" 0.0 0.0 0.0]] #[] "front_i"]

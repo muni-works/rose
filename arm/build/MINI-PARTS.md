@@ -8,12 +8,12 @@ This is the arm for 383 mm wide shoulders (2026-12-24). Strength, limits and wha
 ## Buy
 | what | for both arms | each | sum | |
 |---|---:|---:|---:|---|
-| RS02 (J1, J2, J3) | 6 | $175 | $1,050 | list, OpenELAB. $190 at Amazon |
-| RS00 (J4) | 2 | $152 | $0 | two are here |
+| RS02 (J1, J2) | 4 | $175 | $700 | list, OpenELAB. $190 at Amazon |
+| RS00 (J3, J4) | 4 | $152 | $304 | two are here, two to buy |
 | EL05 (J7) | 2 | $82 | $82 | one is here. "EduLite 05" is the same motor: RobStride's EL05 manual has that name on its cover |
 | bush 20/23, 10 long, cut to 7 (J2's far side) | 2 | $5 | $10 | guess |
 | screws and pins, below | 1 lot | | $40 | guess |
-| wire and plugs | 1 lot | | $80 | guess. Not settled: J1's and J2's cable has to be laid out again |
+| wire and plugs | 1 lot | | $80 | guess. Laid out, not released: [SHEET.md](../study/layout/SHEET.md#cable-from-the-chest-to-the-hand) |
 | feeler gauge, 0.3 mm | 1 | | $10 | guess |
 
 ## Have made
@@ -21,14 +21,14 @@ Files are in `arm/`, the left arm's shapes in `lymb_mini_left.loon`. **Right and
 
 | part | file | material | per arm | weight | each, guess |
 |---|---|---|---:|---:|---:|
-| shoulder plate | `lymb_mini_shoulder.loon` | 7075-T651, 6.35 mm | 1 | 150 g | $40 |
+| shoulder plate | `lymb_mini_shoulder.loon` | 7075-T651, 6.35 mm | 1 | 149 g | $40 |
 | J1's stop block | `lymb_mini_shoulder.loon` | 42CrMo4, hardened and tempered, 700 MPa yield or better | 1 | 58 g | $180 |
-| 2 | `lymb_mini_part2.loon` | 7075-T651 | 1 | 246 g | $520 |
+| 2 | `lymb_mini_part2.loon` | 7075-T651 | 1 | 252 g | $520 |
 | 3: front plate, rear plate, cup | `lymb_mini_part3.loon` | 7075-T651 | 1 + 1 + 1 | 73 + 104 + 44 g | $490 together |
 | 4 | `lymb_mini_part4.loon` | 7075-T651 | 1 | 116 g | $250 |
 | 5 | `lymb_mini_part5.loon` | 7075-T651 | 1 | 139 g | $250 |
-| J4's stop ring | `lymb_mini_part5.loon` | 7075-T651 | 1, and 1 spare | 12 g | $80 |
-| elbow pieces, same on both arms | `lymb_mini_part5.loon` | 3003-O, 5 mm sheet | 2, and 2 spare | 1.6 g | $15 a pair |
+| J4's stop ring, **do not make yet** | `lymb_mini_part5.loon` | 7075-T651 | 1, and 1 spare | 11 g | $80 |
+| elbow pieces, same on both arms | `lymb_mini_part5.loon` | 3003-O, 4 mm sheet, **not 5** | 2, and 2 spare | 1.2 g | $15 a pair |
 | J2's tab, same on both arms | `lymb_mini_j2_tab.loon` | 5083-O, 7 mm sheet | 1, and 2 spare | 14 g | $5 |
 | J2's bearing pin, same on both arms | `lymb_mini_j2_pin.loon` | 42CrMo4, hardened and tempered, 700 MPa yield or better, turned | 1 | 22 g | $40 |
 
@@ -42,7 +42,7 @@ A new tab is also the gauge for the old one. Order text for the two soft sheets:
 ## Sum
 | both arms | |
 |---|---:|
-| motors | $1,132 |
+| motors | $1,086 |
 | milled parts, plate, soft pieces | $3,300 |
 | stop blocks and bearing pins | $440 |
 | spares (two tabs, a pair of elbow pieces, a ring per arm) | $210 |
@@ -57,7 +57,7 @@ All class 12.9. **Too long is as bad as too short:** most of these holes are bli
 | where | screw | how many |
 |---|---|---:|
 | J1's motor to the shoulder plate | M3x12 countersunk | 9 |
-| plate and stop block to rose's uprights | M4x20 countersunk, flush | 8 |
+| plate and stop block to rose's uprights | M4x20 countersunk, 12.9, flush, 2.9 N·m with Loctite 243, never used twice | 8, and 16 spare |
 | stop block to plate | 4 mm pin | 2 |
 | part 2 to J1's output | M4x20 cap head | 6 |
 | part 2 to J1's output | 4 mm pin | 3 |
@@ -72,7 +72,7 @@ All class 12.9. **Too long is as bad as too short:** most of these holes are bli
 | J2's tab | 4 m6 x 10 pin | 2 |
 | part 4 to J3's output | M3x18 low head | 6 |
 | J4's motor to part 4 | M3x8 cap head | 4 |
-| stop ring to J4 | M3x6 countersunk | 6 |
+| stop ring to J4 | M3x6 countersunk | 5 |
 | stop ring to J4 | 3 mm pin | 2 |
 | part 5 to J4's output | M3x12 low head | 6 |
 | J7's motor to part 5 | M3x16 cap head | 4 |
@@ -84,4 +84,4 @@ All class 12.9. **Too long is as bad as too short:** most of these holes are bli
 - **J7's thread only starts 1.9 mm behind its back face,** the hole is 8 mm deep.
 - **The hand's M4x6 in the EL05** reach 2.4 of 3 mm. Accepted (coordinator, 2026-12-23) only if the real hole depth is measured on an EL05 before metal is ordered.
 
-After any change to a drawing: export and compare again.
+After any change to a drawing: export and compare again. What has to pass before a part is made: [measuring rule](../study/layout/SHEET.md#for-the-shop). Parts 2, 4 and 5, the stop block and J4's stop ring still need an exact STEP before anyone can order them.

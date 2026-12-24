@@ -74,6 +74,12 @@ The one table for all stops. The body's notes and nerv's `STATUS.md` link here a
 Needed before the robot ever stands without the hoist. It's the answer to "too hot", "battery low" and "computer unsure" when there's no seat. It doesn't exist yet, not even in simulation.
 
 ## Before the hoist sessions
+- **No arm above 60 degrees, forward, back or outward, on any robot. Not powered, and not lifted by hand and let go** (coordinator, 2026-12-24). Parts 4 and 5 of the arm don't hold J1's full stop after a drop from overhead yet: part 4 would bend (calculated, [table](../arm/study/layout/SHEET.md#every-part-against-every-stop)). From 60 degrees a limp arm doesn't reach J1's stop upright. It lands on J2's bending tab, 75 to 91 N·m, and the arm's parts hold that. One arm at a time, hands empty, only after the coordinator's written yes.
+- **60 degrees only counts while the robot hangs upright.** When it leans, the arm falls further. Calculated for a limp arm from 60 degrees on J1's stop: nothing at 0 degrees of lean, 60 to 98 N·m at 20, 145 to 231 at 45. Part 4 holds about 97. So in the first sessions:
+  - the robot hangs upright on the hoist, **less than 10 degrees of lean before an arm goes up**
+  - **if it leans more, the arm comes down first**, before anything else
+- **J1's giving stop has to be in before the robot stands without the hoist.** It's only on paper so far. A fall adds more lean than an arm at 60 degrees allows.
+- **Until it's in, every power loss with an arm above 60 degrees counts as a hit:** do the checks after a fall, no raised arm before that.
 - **First sessions: elbow at most 8 degrees on both arms, and nothing in the hands.** The angle holds for the raised arm and the hanging one, the program enforces it. When the motors go off with a bent elbow, the forearm swings and turns hard into J3's stop (simulated). At 8 degrees with an empty hand every simulated hit stays below the 93 N.m where the stop's faces start to dent (at most 69). **With 0.35 kg in the hand one hit after a hard shove reached 96.** After a plain power loss nothing passes 60 N.m up to 30 degrees.
 - **After every fall, and after every drop into the strap: look at J3's stop faces and blocks.** A dent means no raised arm until the coordinator has seen it.
 - **After every fall, and after every drop into the strap, at each knee and ankle:**

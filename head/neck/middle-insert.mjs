@@ -1,4 +1,4 @@
-// can the nod motor's three pins pass the gap between the nod stops, and how much is left; disc turned so the gap is easiest
+// REPLACED by tray.mjs, kept for reference only. can the nod motor's three pins pass the gap between the nod stops, and how much is left; disc turned so the gap is easiest
 const R=Math.PI/180,ARM=4.8,sF=20*R,sB=19*R;let best=[-9]
 for(let rot=0;rot<120;rot++)for(let dx=-5;dx<=5;dx+=.05){let w=9;const P=[0,1,2].map(i=>[9.5*Math.cos((rot+120*i)*R)+dx,9.5*Math.sin((rot+120*i)*R)])
  for(let h=0;h<=45;h+=.25)for(const[x,z]of P){const Z=z+h,X=x

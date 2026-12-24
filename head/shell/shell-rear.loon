@@ -93,11 +93,11 @@
 [let neck-guard [union-all #[[neck-roll 60.0 38.6] [neck-roll 22.3 41.1] [neck-roll 19.4 42.0] [neck-roll 15.7 45.0]]]]
 [let fan-disc [fn [r h0 h1] [extrude [* [- h1 h0] [nth FAN_UP 0]] [* [- h1 h0] [nth FAN_UP 1]] [* [- h1 h0] [nth FAN_UP 2]] [sketch [+ [nth FAN 0] [* h0 [nth FAN_UP 0]]] [+ [nth FAN 1] [* h0 [nth FAN_UP 1]]] [+ [nth FAN 2] [* h0 [nth FAN_UP 2]]] 0.0 0.996624 0.082096 -0.853882 0.042731 -0.518743 #[[polygon [round r 64]]]]]]]
 [let post-up [fn [r n h0 h1] [extrude [* [- h1 h0] -0.5227] 0.0 [* [- h1 h0] 0.8525] [sketch [+ [nth FAN 0] [* h0 -0.5227]] [nth FAN 1] [+ [nth FAN 2] [* h0 0.8525]] 0.0 1.0 0.0 -0.8525 0.0 -0.5227 #[[polygon [round r n]]]]]]]   ; round, square to the plate
-; the ring stands square on the plate, only its underside is cut to the fan's own tilt, 1.1 over it
+; the ring stands square on the plate, only its underside is cut to the fan's own tilt, 1.4 over it: 1.1 left too little when the head is pushed forward
 [let neck-side [union-all #[[neck-roll 61.0 37.2] [neck-roll 20.8 39.5] [neck-roll 17.9 40.9] [neck-roll 14.5 43.4]]]]
 ; the walls end inside the shell's own wall, cut there by a coarser GROOVE: every second point of some of its slices
 [let coarse [fn [r] #[[nth r 0] [flatten [map [fn [i] #[[nth [nth r 1] [* 4 i]] [nth [nth r 1] [+ 1 [* 4 i]]]]] [range 0 [/ [len [nth r 1]] 4]]]]]]]
-[let duct [intersection [skin-of [map [fn [k] [coarse [nth GROOVE k]]] #[0 2 4 6 8 11 15 20 25 30 35 40 45 50 53 56 59 62 65 68 71 74 78]]] [difference [post-up 16.3 52 -6.0 9.0] [union [difference [fan-disc 26.0 -9.0 1.1] [post-up 17.5 52 -4.0 3.55]] [difference neck-side [difference [difference neck-guard duct-air] duct-body]]]]]]
+[let duct [intersection [skin-of [map [fn [k] [coarse [nth GROOVE k]]] #[0 2 4 6 8 11 15 20 25 30 35 40 45 50 53 56 59 62 65 68 71 74 78]]] [difference [post-up 16.3 52 -6.0 9.0] [union [difference [fan-disc 26.0 -9.0 1.4] [post-up 17.5 52 -4.0 3.55]] [difference neck-side [difference [difference neck-guard duct-air] duct-body]]]]]]
 [let whole [union-all #[shell snd-hold rib cheek ledge [post 1.0] [post -1.0] [socket 1.0] [socket -1.0]]]]
 ; Two bodies in one file: the duct overlaps the shell inside its wall by about 0.8, the slicer fuses them. Joining them in the export moved walls by up to 0.8
 [root [cut [flatten #[slots air-holes snd-cuts #[[bx [- SEAM_X SPLIT] -80.0 0.0 120.0 80.0 200.0] [up-hole 1.0 3.07 20.0 SEAT_Z] [up-hole -1.0 3.07 20.0 SEAT_Z] [up-hole 1.0 1.7 30.0 60.0] [up-hole -1.0 1.7 30.0 60.0] [along-y 1.3 -13.0 -3.0 CATCH_X CATCH_Z] [peg-hole 1.0] [peg-hole -1.0]]]] whole] "pa12"]
