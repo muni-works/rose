@@ -394,6 +394,20 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     - Joints being lowered hardly draw any current, but 100 ms would take 12.2 N.m, more than the 8.5 limit. They get 300 ms: 8.3 N.m and about 21 degrees from 2.5 rad/s (agreed with lymb). They don't run on to their target, or the arm leaves its planned path. **So the planner never lowers a joint faster than it can stop before its limit or the body.** First tests, empty hand: 1.5 rad/s, 240 ms, 10 degrees.
     - Waist and arm at the same time, not one after the other. Average over 50 ms, then the ramp: 150 ms and the bus, the port trips after 190 ms at the earliest. Its timer only runs above the trip point. If it's too tight, the averaging gets shorter, not the ramp.
   - This only prevents false trips. What protects the wire is the hardware.
+- **Without that fuse? Looked at on 2026-12-24, calculated, nothing decided and nothing changed.** Cam doubts the fuse below. Result: no resistor value on this board protects the thin wires and contacts.
+  - **What they take for good:** 20 AWG in the arm 5 A (lymb, cautious). The neck's plus pin 5.2 A by its data sheet, our own rule is 2 A until one has been measured. The hand's one contact 2 A by the same rule.
+  - **What the port has to let through:** the planner allows up to 9.5 A, the hardest normal movement is 10.0 A with 30 % on top.
+
+    | `R502`, `R602` | Trips after the delay at | Lowest to highest |
+    |---|---|---|
+    | 47.5k, today | 12.5 A | 11.5 to 14.0 A |
+    | **52.3k, the lowest that leaves 3 % above 10.0 A** | 11.4 A | 10.3 to 12.8 A |
+    | 68.1k | 8.7 A | 7.6 to 10.1 A, can drop an arm in normal use |
+
+    So 52.3k gains about 1 A, and a 20 AWG wire stays uncovered from 5 to 12.8 A. It gets from 50 to 150 C in about 50 s at 12.5 A and 150 s at 8 A (lymb).
+  - **Thicker or doubled wire doesn't fit:** not in the arm (16 and 18 AWG at joint 4, two 20 AWG at joint 7; lymb), not in the neck (skul). The contacts couldn't take 14 A either.
+  - **Slow limit, software only:** port average over 10 s above 5 A: stop moving, lower the arm, port off 10 s later at the latest. The port chip can't do that: one delayed limit, no averaging. A hanging program is caught by the watchdog, a wrong reading isn't. It covers the arm's wire, not the hand's contact.
+  - Reading of `P*_IMA`, everything at its worst: 3 A +-0.4, 5 A +-0.6, 8 A +-0.8. After one calibration per board about +-0.2 A at 5 A. The converter's reference is the 3.3 V supply, so the program has to correct it with `U7`'s own reference.
 - **Proposed, not decided, waits for Cam:** one 4 A fuse per arm in line before the thin wire (Littelfuse 0251004), beside joint 4's plug, sleeved, held on both sides, within reach. It fits (lymb: room for 22 mm of length, 5.2 mm thick). Behind it are only joint 7 and the hand: about 0.4 A lasting, 1 A in slow work, 3.5 to 5 A for 1 s with the hand stalled (lymb, calculated). The wire after it becomes 20 AWG, that fits too. Before any order its sheet has to be read from an official copy.
 
 **Voltages still over the rating (76 rows, `nerv.volts.over`), all only after a part has already failed, except the last two.** 45 were accepted by the coordinator. New since then: the rows of pins that now count as hit by a dead chip, and the 9.2 V rows. **With the capacitors' real values and motors on the other ports, input and bus stay at 91 V or less and the breaker's gate nets reach 105 V, see [Voltage peaks](#voltage-peaks-when-a-short-is-cut). `nerv.volts.json` has these figures since 2026-12-24. The same 76 rows stay over, only their numbers changed.**
