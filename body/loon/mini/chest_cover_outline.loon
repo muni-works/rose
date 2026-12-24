@@ -1,5 +1,6 @@
-; chest_cover_outline.loon -- outside of the mini's chest cover, for pictures and for checking the room round the shoulders. Rough: straight between the heights given.
-; Shape E as Cam picked it, plus the two shoulder caps over the frame's corners (3 mm cover on the 4 mm shoulder plate). DO NOT MAKE.
+; chest_cover_outline.loon -- FIT CHECK ONLY, NEVER FOR PICTURES. Rough room for the mini's chest cover: straight between the heights given.
+; Its shoulders are wrong: 185 mm wide with flat sides. The chest Cam agreed to is about 222 mm wide there, rounded, and isn't drawn in Loon yet.
+; Shape E below the shoulders, plus two rough shoulder caps over the frame's corners (3 mm cover on the 4 mm shoulder plate). DO NOT MAKE.
 ; mm. x forward, y left, z up from the waist's zero, the same frame as chest_mech.loon.
 ; Shoulder motor's front face: middle at y +-78.5, z 271, axis pointing out and 10 degrees down.
 [let D2R 0.017453292519943295]
