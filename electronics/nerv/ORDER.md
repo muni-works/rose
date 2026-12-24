@@ -22,13 +22,17 @@ All five in **one parcel to JLC**, a few spares of each in it. JLC [takes 2 %, $
 
 Second choice for the port transistor, PSMN2R2-100SSEJ: also [0 at DigiKey](https://www.digikey.sg/en/products/detail/nexperia-usa-inc/PSMN2R2-100SSEJ/27351645). AOLV66935 would be the best one, no shop found.
 
+**PSMN2R3's figures were corrected on 2026-12-24:** with today's resistors normal charging is slightly over its limit (1.02 and 1.01). PSMN2R2 is better (0.87 and 0.88), Infineon's IPM018N10NM5LF2 about the same (1.00). **The choice is open again, don't buy any of them yet.**
+
+**No: Nexperia PSMN2R9-100SSE.** Fits the pads, but takes less than half the current of PSMN2R3 at 1 ms. Charging 1.96 and 1.86, dead short 2.95 and 2.59. Don't buy the remaining stock.
+
 **Out for now, don't buy (coordinator, 2026-12-24): ROHM RY7P250BMTBC.** Made for hot-swap, same pads and pin order, so no board change. But its curve is drawn close to the typical failure point and only for 25 C. Counted like the others, already normal charging may be over the limit, see STATUS.md, "Port trips". Stock at DigiKey only from search results that contradict each other: 1,733 and 733 to ship at once, an older page 0 with 1,784 due on 2026-10-30. Check the live page.
 
-**No: Nexperia PSMN2R0-100SSF** (listed as in stock at DigiKey, Cam's search, 2026-12-24). It fits the pads, but it's made for fast switching, not for limiting current. In the same simulation with worst parts a dead short comes to 7.5 on a leg and 9.4 on an arm, charging to 14.8 and 13.2 (PSMN2R3: 1.38, 1.10, 0.90, 0.89). No switch-on resistor helps both. **Don't let a shop offer it as a replacement for PSMN2R3-100SSEJ.** Details in STATUS.md, "Port trips".
+**No: Nexperia PSMN2R0-100SSF** (listed as in stock at DigiKey, Cam's search, 2026-12-24). It fits the pads, but it's made for fast switching, not for limiting current. In the same simulation with worst parts a dead short comes to 7.5 on a leg and 9.4 on an arm, charging to 14.8 and 13.2 (PSMN2R3: 1.52, 1.23, 1.02, 1.01). No switch-on resistor helps both. **Don't let a shop offer it as a replacement for PSMN2R3-100SSEJ.** Details in STATUS.md, "Port trips".
 
 **Fallback Infineon IPM018N10NM5LF2** (fits the pads; $10.35 and "in stock" at DigiKey only in a search line, not checked). Simulated with worst parts, 1.0 is the limit of its 125 C curve:
 - **With today's resistors, charging is at 0.9 or less up to 2.1 mF on a leg port and 3.6 mF on an arm port.** That is measured total times 1.2, so 1.75 and 3.0 mF measured. With the assumed 330 uF per motor and the 1.2, the leg is over that (2.4), the arm under (3.2 with 8 motors).
-- **Other switch-on resistors alone do it for charging:** `R304`, `R404` 75k instead of 56k: 0.87 at 2.4 mF. `R504`, `R604` 200k instead of 150k: 0.88 at 4.1 mF. The trip times stay. **But a dead short at switch-on gets worse:** leg 1.84 instead of 1.56, arm 1.44 instead of 1.29 (PSMN2R3 today: 1.38 and 1.10). Not accepted by anybody yet.
+- **Other switch-on resistors alone do it for charging:** `R304`, `R404` 75k instead of 56k: 0.87 at 2.4 mF. `R504`, `R604` 200k instead of 150k: 0.88 at 4.1 mF. The trip times stay. **But a dead short at switch-on gets worse:** leg 1.84 instead of 1.56, arm 1.44 instead of 1.29 (PSMN2R3 today: 1.52 and 1.23, corrected). Not accepted by anybody yet.
 
 ## Cost, 5 bare boards, 2 of them assembled
 

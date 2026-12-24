@@ -173,7 +173,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - The last column is on the pessimistic side. It's the reason to measure before the limit is raised any further.
   - With only a quarter of the copper even 15 A without peaks would be far too much (well over 200 C). This board has over three times that.
 - Pack, once that measurement allows it: 15 A average for good. After that limit the robot slows down, then the session ends ("Ending a session").
-- **No motor is enabled before its torque limit was written and read back** (all five types, 0x700B), the waist's and neck's too. Without the limits one arm could draw 29 to 44 A at 44 V, up to 55 at 35 V (lymb, calculated). Neck (skul): two RS05, 0.35 N m turning and 0.5 N m nodding, under 0.5 A together; with failed limits roughly up to 14 A. The computer drives them, so its program checks them. Waist: 8.5 N m, enough for getting up and walking (rose, simulated).
+- **No motor is enabled before its torque limit was written and read back** (all five types, 0x700B), the waist's and neck's too. Without the limits one arm could draw 29 to 44 A at 44 V, up to 55 at 35 V (lymb, calculated). Neck (skul): two RS05, limit 0.5 N m, holding the head takes 0.27 at most; under 0.5 A together. With failed limits about 15 A for both at 36 V, 11.4 at 48 V (skul, calculated from the manual's 11 A peak and the sister motor's winding resistance). The computer drives them, so its program checks them. **Planned: port off when a neck motor reports more than 1.0 N m for 0.2 s, or stops reporting** (skul). Only a program, and it needs a motor that tells the truth. For now the neck gets no power from a port. Waist: 8.5 N m, enough for getting up and walking (rose, simulated).
 - **Arm port above 14.3 A on average for 2 s** (the limits per stretch under "Arm cable" are stricter and come first) (`P*_IMA` reads to about +-5 % at 15 A at worst). In this order, from lymb: stop moving and hold; 1 s later, if it's still too high, lower the torque limits; then lower the arm gently; switch the port off last, at the latest 20 s after the start. Not the limits first: nobody has measured whether a loaded motor lets go for a moment when its limit changes. A jammed arm holds and reports, the 20 s still count. Leg ports: same limit, their order of steps isn't agreed yet.
 - **Brake heat:** add up the energy that goes into the brake resistors: `VBUS_ADC` squared over the lowest resistance the pair can have, while `BRK_OK` reads low. Both go to `U7`'s converter; read them together, at least 5000 times a second. The sum falls by 1/3000 of what is left every second. **Above 20 kJ: don't enable the motors again** (rose, by hand, for a chest already at 45 C; the first run with a sensor on the rear plate replaces both numbers). The hardware also brakes while the program restarts, and nobody counts that, so after every reset start at 10 kJ or at the value saved in `U27`, whichever is higher. No cooling counted for the time without power, because nerv has no clock that runs on. The 50 C rule stays as the second check.
 - Watchdog in `U7` with its own oscillator, 2 ms, started before the breaker closes (why: "Half-shorted `Q11`"). A restart releases `P*_ENM`, and the ports' pull-downs switch them off.
@@ -195,8 +195,8 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 | Most the motors draw | 32 A with the 28 A limit written every 5 ms, 49 A without it (rose, simulated) | 23 A with a control fault and the waist (17.3 for the arm at 35 V with 30 % more, lymb; 5.4 for the waist). If the shoulder motors' speed limits fail too: 26.5 A. Was 25 with the older arm |
 | Longest above 17 A | 157 ms, walking backward, with that limit | not simulated |
 | Motors on it (types and sources below) | 6 | `J13` 8 (arm 5, hand 1, neck 2), `J14` 7 (arm 5, hand 1, waist 1) |
-| Transistor's 125 C curve, charging 330 uF per motor | 0.64, worst parts 0.77 | 0.49, worst parts 0.60 with 8 motors; 0.43 and 0.53 with 7 |
-| The same, switched on into a dead short | **0.98, worst parts 1.34** | 0.78, **worst parts 1.07** |
+| Transistor's 125 C curve, charging 2.4 mF (leg), 4.1 mF (arm), worst parts, PSMN2R3 | **1.02** | **1.01** |
+| The same, switched on into a dead short | **1.52** | **1.23** |
 
 - **Which motors hang on which port** (2026-12-24; the RS00 was missing here before, and the arm was counted with 6 joints):
 
@@ -229,7 +229,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - The old pads could have added up to 0.4 % on the 2 mOhm shunts and 0.7 % on `RS1` (estimated): 17.84 instead of 17.92 A, 35.6 instead of 35.8 A. The 12 and 15 A rules would have come 0.05 A early.
 - **Legs stay at 17.9 A with eight wires per pole** (2026-12-24). 12.5 A for a thinner cable was tried on paper: one leg lowering and lifting the robot by 150 mm stays above 11.6 A for up to 1.9 s, and even above 14.3 A for 1.2 s (rose, simulated). A trip would drop the robot.
 - `R304` and `R404` are 56k, `R504` and `R604` 150k (coordinator, 2026-12-23): the ports switch on faster, which is easier in a short.
-- **With PSMN2R3-100SSE a dead short at switch-on is still over the line. It stays for the first boards all the same (coordinator, 2026-12-24), indoors and with the replacement rule after a dead short.** AOS AOLV66935 fits the same pads and stays under it (leg 0.63, worst 0.84; arm 0.53, worst 0.71), but no shop that sells it was found. PSMN2R2-100SSE, also on the same pads, is no better: leg 1.03 to 1.08, worst 1.31 to 1.36; arm 0.76 to 0.79, worst 0.97 to 1.02. Infineon IPM018N10NM5LF2 fits the pads too, but is worse than PSMN2R3 (its own data sheet, same simulation, worst parts): dead short 1.56 on a leg and 1.29 on an arm, charging 1.00 and 0.99. Not used. **Order of choice (coordinator, 2026-12-24): AOLV66935, then PSMN2R3, then PSMN2R2, whichever can be bought.** AOLV66935 wasn't found at DigiKey, PSMN2R3-100SSEJ is listed there as in stock (Cam's search, 2026-12-24, no quantity). The last two for the first boards only, never for a series, and only if the coordinator accepts the next table. Every port is checked for a short with a meter before each first switch-on.
+- **With PSMN2R3-100SSE a dead short at switch-on is still over the line. It stays for the first boards all the same (coordinator, 2026-12-24), indoors and with the replacement rule after a dead short.** AOS AOLV66935 fits the same pads and stays under it (leg 0.63, worst 0.84; arm 0.53, worst 0.71), but no shop that sells it was found. PSMN2R2-100SSE, also on the same pads, is better than PSMN2R3 once that one's curve is read correctly: worst parts 1.36 and 1.01 in a dead short, 0.87 and 0.88 charging. Infineon IPM018N10NM5LF2 fits the pads too and is about as good as PSMN2R3: 1.56 and 1.29, 1.00 and 1.00. Not accepted so far. **Order of choice (coordinator, 2026-12-24, before the correction; open again): AOLV66935, then PSMN2R3, then PSMN2R2, whichever can be bought.** AOLV66935 wasn't found at DigiKey, PSMN2R3-100SSEJ is listed there as in stock (Cam's search, 2026-12-24, no quantity). The last two for the first boards only, never for a series, and only if the coordinator accepts the next table. Every port is checked for a short with a meter before each first switch-on.
 - **PSMN2R0-100SSF: no, at all four places** (`Q11` to `Q14`; `Q1` to `Q3` are another package). Its own data sheet of 16 December 2022, same simulation, worst parts, 2026-12-24. Nexperia lists it for rectifiers, motor bridges and battery protection, not for hot-swap.
 
   | | PSMN2R3-100SSE | PSMN2R0-100SSF |
@@ -238,33 +238,59 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   | Gate limit; threshold | +-20 V; 2 to 3.6 V | +-20 V; 2 to 4 V. Fine with our chip's 12 V |
   | On-resistance at 100 C, at most | 3.6 mOhm | 3.3 mOhm |
   | Gate charge, typical / at most | 161 / 242 nC | the same |
-  | Allowed current at 58 V, 125 C: 0.1 / 1 / 10 ms | 91.6 / 25.8 / 10.6 A | **35.9 / 1.5 / 0.8 A** |
-  | Dead short at switch-on, leg 56k / arm 150k | 1.38 / 1.10 | **7.5 / 9.4** |
-  | Charging, leg 2.4 mF / arm 4.1 mF | 0.90 / 0.89 | **14.8 / 13.2** |
+  | Allowed current at 58 V, 125 C: 0.1 / 1 / 10 ms | 85.8 / 23.2 / 9.3 A | **35.9 / 1.5 / 0.8 A** |
+  | Dead short at switch-on, leg 56k / arm 150k | 1.52 / 1.23 | **7.5 / 9.4** |
+  | Charging, leg 2.4 mF / arm 4.1 mF | 1.02 / 1.01 | **14.8 / 13.2** |
   | Opening on a short while on | up to 2.2 near the plug, 125 C | not simulated (the 0.78 and "about 2" here before were wrong) |
   - The sheet has a curve for 25 C only. For 125 C a third of it was taken, as its power curve asks. **Even with the 25 C curve it fails:** dead short 2.5 and 3.1, charging 4.9 and 4.4.
   - Other resistors: a dead short needs less than 10k on a leg (1.01) and about 22k on an arm (0.75), charging needs far more than 470k (still 3.4 and 5.7). They pull in opposite directions.
-- **Search for a port transistor that can be bought (2026-12-24). Nothing chosen, RY7P250BM out for now, board unchanged.** Next: PSMN2R9-100SSE, then IPB017N10N5LF, once their sheets are here. Worst parts, 1.0 is the limit of the 125 C curve:
+- **Search for a port transistor that can be bought (2026-12-24). Nothing chosen, RY7P250BM out for now, board unchanged.** PSMN2R9-100SSE is out too, see below. IPB017N10N5LF follows once its sheet is here. Worst parts, 1.0 is the limit of the 125 C curve:
 
   | | Dead short, leg / arm | Charging, leg / arm | Pads |
   |---|---|---|---|
-  | PSMN2R3-100SSE, 56k / 150k | 1.38 / 1.10 | 0.90 / 0.89 | ours |
+  | PSMN2R3-100SSE, 56k / 150k | 1.52 / 1.23 | 1.02 / 1.01 | ours |
   | **ROHM RY7P250BM**, 56k / 150k | 1.19 / 0.97 | 0.97 / 1.06 | ours |
   | the same, 75k / 200k | 1.40 / 1.12 | 0.87 / 0.94 | ours |
   | AOS AOTL66935, 56k / 150k | 0.62 / 0.91 | 1.14 / 1.25 | TOLL; no stock found |
   | the same, 75k / 200k | 1.00 / 1.27 | 1.02 / 1.10 | TOLL |
   - **RY7P250BM, the catch:** its sheet (ROHM, 2025-03-07, rev. 002) has a curve for 25 C only, "based on 10 % derating from typical failure point". Taken: 0.7 of it. Three hot-swap parts with a measured 125 C curve keep 0.67 to 0.79 (PSMN2R3, AOTL66935, IPM018N10NM5LF2). By the plain power rule only a third would be left at 125 C, then all its figures are 2.1 times higher and it fails. At 60 C, our limit for the board, the same rule gives 0.77.
   - Its land drawing has the same measures as ours (8.6, 6.8, 1.76, 3.74, 8.8, 1.2 x 1.4, pitch 2.0 mm), pin 1 gate, 2 to 4 source, drain opposite. +-20 V gate, threshold 2 to 4 V, 1.86 mOhm.
-  - **PSMN2R9-100SSE:** hot-swap type on our pads, discontinued, about 2,000 left at Rochester according to a search result. Its sheet is missing, so not simulated.
+  - **PSMN2R9-100SSE:** hot-swap type on our pads, discontinued, about 2,000 left at Rochester according to a search result. Simulated since: no, see below.
   - **Infineon IPB017N10N5LF:** linear type, a lot in stock according to search results, sheet missing. D2PAK is about 16 mm long, between shunt and second transistor there are 10.2 mm. All four port columns would have to be laid out again. A TOLL needs about 2 mm more than there is.
   - Two side by side: no. In a dead short on a leg none of the simulated parts in stock stays under 1.0 alone.
+- **PSMN2R3's 125 C curve was read wrongly, corrected on 2026-12-24.** The old values were 2 to 16 % too high (2 % at 10 us, 16 % at 100 ms). Read again two ways, from the drawing's lines and from its pixels. At 58 V: 380 / 85.8 / 23.2 / 9.3 / 5.2 A for 0.01 / 0.1 / 1 / 10 / 100 ms (before: 388 / 91.6 / 25.8 / 10.6 / 6.0). PSMN2R2, PSMN2R0, AOLV66935 and IPM018 were checked the same way and are right. Runs shorter than 10 us aren't affected.
+- **PSMN2R9-100SSE: no, with any resistor (2026-12-24).** Its own data sheet of 3 July 2024, same simulation, worst parts, 125 C. 1.0 is the limit:
+
+  | | Dead short, leg / arm | Charging 2.4 mF leg / 4.1 mF arm |
+  |---|---|---|
+  | **PSMN2R9, 56k / 150k** | **2.95 / 2.59** | **1.96 / 1.86** |
+  | PSMN2R9, 75k / 200k | 3.73 / 2.85 | 1.69 / 1.58 |
+  | **PSMN2R3, 56k / 150k (on the board)** | 1.52 / 1.23 | **1.02 / 1.01** |
+  | PSMN2R3, 62k / 160k | 1.61 / 1.25 | 0.97 / 0.98 |
+  | PSMN2R3, 68k / 180k | 1.72 / 1.31 | 0.93 / 0.92 |
+  | PSMN2R3, 75k / 200k | 1.79 / 1.37 | 0.89 / 0.87 |
+  | PSMN2R2, 56k / 150k | 1.36 / 1.01 | 0.87 / 0.88 |
+  | PSMN2R2, 75k / 200k | 1.57 / 1.13 | 0.76 / 0.77 |
+  | IPM018N10NM5LF2, 56k / 150k | 1.56 / 1.29 | 1.00 / 1.00 |
+  | IPM018N10NM5LF2, 75k / 200k | 1.84 / 1.44 | 0.87 / 0.88 |
+  - **Why:** at 58 V and 125 C it takes 386 / 69 / 11.1 / 5.1 / 2.5 A for 0.01 / 0.1 / 1 / 10 / 100 ms, at 1 ms less than half of PSMN2R3. Even on its 25 C curve charging a leg comes to about 1.2 and a dead short to about 2.0 (by hand).
+  - **What the curve means:** drawn like PSMN2R3's, 25 and 125 C in one figure, under "Limiting values". Neither sheet says whether every part reaches it or how much was taken off. "Protected by 100 % test" stands only at the avalanche figures. So the two compare directly.
+  - It would fit: SOT1235, same pads and pins as PSMN2R3, gate +-20 V, threshold 2 to 3.6 V. On-resistance at 100 C at most 4.6 mOhm (PSMN2R3 3.6): 1.0 instead of 0.8 W at 15 A on a leg, 0.4 instead of 0.3 W at 9.5 A on an arm.
+  - Opening on a short while on, 125 C, worse of the models:
+
+    | Cable up to the short | 0 cm | 2 | 5 | 10 | 20 | 30 |
+    |---|---|---|---|---|---|---|
+    | PSMN2R9 (638 A highest pulse) | 2.1 | 1.8 | 2.0 | 1.3 | 0.6 | 0.5 |
+    | PSMN2R3 (710 A) | 2.0 | 2.2 | 1.7 | 1.3 | 0.6 | 0.5 |
+  - It keeps only 0.59 to 0.70 of its cold curve at 125 C from 1 ms on. So the 0.7 assumed for RY7P250BM isn't on the safe side.
+  - **Open, for the coordinator:** charging with PSMN2R3 and 56k / 150k is over the limit, not at 0.90 as thought when it was accepted.
 - **Decided (coordinator, 2026-12-24): 125 C is the basis for choosing the port transistor, for every type.** On top, in the program and never counted in the choice: a port goes on only at 45 C or less on the higher of `U7` and `U26`, after 2 minutes off, one try and then a person looks.
 - **RY7P250BM checked at the real temperature (2026-12-24). Out for now (coordinator).** Simulated and calculated, nothing measured. Worst parts, share of the curve, 1.0 is the limit:
 
   | Switched on at 60 C at the transistor | Dead short, leg / arm | Charging, leg / arm |
   |---|---|---|
-  | PSMN2R3, 56k / 150k (0.93 of its 25 C curve, between its two measured curves) | 1.23 / 0.97 | 0.76 / 0.75 |
-  | PSMN2R3, 75k / 200k | 1.45 / 1.08 | 0.66 / 0.64 |
+  | PSMN2R3, 56k / 150k (0.93 of its 25 C curve, between its two measured curves) | 1.34 / 1.06 | 0.85 / 0.86 |
+  | PSMN2R3, 75k / 200k | 1.58 / 1.19 | 0.74 / 0.73 |
   | RY7P250BM, 56k / 150k (0.77 of its 25 C curve, power rule) | 1.12 / 0.91 | 0.87 / 0.95 |
   | **the same, made comparable** (x 1.3 to 1.5) | 1.4 to 1.7 / 1.2 to 1.4 | **1.1 to 1.3 / 1.2 to 1.4** |
   | RY7P250BM, 75k / 200k | 1.33 / 1.05 | 0.78 / 0.85 |
@@ -287,9 +313,8 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   |---|---|---|
   | PSMN2R2, leg 56k / 47k / 39k | 1.36 / 1.26 / 1.17 | 0.88 / 0.94 / 1.00 |
   | PSMN2R2, arm 150k / 120k / 100k | 1.02 / 0.92 / 0.85 | 0.89 / 0.98 / 1.05 |
-  | PSMN2R3, arm 150k / 120k | 1.08 / 0.95 | 0.90 / 1.00 |
 
-  **56k and 150k are on the board; open again until the transistor is chosen** (coordinator, 2026-12-24). The reason for them: charging happens at every switch-on, a dead short almost never, so charging stays at 0.90 or below with worst parts. PSMN2R2 is at 0.88 and 0.89 with them, one step lower (47k, 120k) at 0.94 and 0.98. No value gets a leg under 1.0 in a dead short.
+  **56k and 150k are on the board; open again until the transistor is chosen** (coordinator, 2026-12-24). The reason for them: charging happens at every switch-on, a dead short almost never, so charging was to stay at 0.90 or below with worst parts. **With PSMN2R3 it doesn't, see the correction above.** PSMN2R2 is at 0.88 and 0.89 with them, one step lower (47k, 120k) at 0.94 and 0.98. No value gets a leg under 1.0 in a dead short.
 - **If `Q11` (or `Q12` to `Q14`) has failed shorted and that port is shorted, the main breaker switches off:** `U2` with `Q2` and `Q3`. It has its own shunt, needs neither the port's chip nor the program, and stays off until it's cleared.
 
   | Fault through a stuck `Q11` | What switches off | How fast | What gets hot |
@@ -313,7 +338,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - The replacement rule for shorts within 30 cm covers both types. AOLV66935 wasn't run again.
   - **With most cables the breaker opens too**, because the current rises faster than either chip reacts. Then the robot loses power at once and falls.
 - **A dead short right at a plug (2 cm of wire):** about 990 A for a microsecond, mostly out of the nine bus capacitors. PSMN2R3 takes 1020 A cold, about 710 A at 125 C. AOLV66935 takes 1336 A. **`Q21` to `Q24` (ISC022N10NM6) carry the same current and take 920 A cold. They're over that by 8 % for 0.3 us** (PSMN5R5 before: 544 A, over it for 1.7 us). One of them may die shorted, and nobody would notice: the port still switches off, but no longer blocks current coming back. Rule (coordinator, 2026-12-24, first boards only): the port gets locked, both transistors and the port's chip are replaced and measured before it's used again, see "Meter check of the port transistors". The port chip's `SRC` pin goes to about -26 V, it takes -30. From about 15 cm of cable on it's under 500 A and -8 V.
-- **A dead short at switch-on is over the curve too** (`Q11` to `Q14`, worst parts: 1.38 on a leg, 1.10 on an arm with ISC022 as second transistor). So the same rule covers it: the port gets locked, both transistors and the port's chip are replaced, **no automatic retry, ever** (coordinator, 2026-12-24). The length of the cable doesn't help here.
+- **A dead short at switch-on is over the curve too** (`Q11` to `Q14`, worst parts: 1.52 on a leg, 1.23 on an arm with ISC022 as second transistor). So the same rule covers it: the port gets locked, both transistors and the port's chip are replaced, **no automatic retry, ever** (coordinator, 2026-12-24). The length of the cable doesn't help here.
 - **`Q21` to `Q24`: the metal face is wider than the pads.** At the end towards the source pins it reaches 0.4 mm past the pad on each side, over solder mask, and up to 0.6 mm with the largest part 0.15 mm out of place (0.1 mm placement, 0.05 mm of the sheet's position tolerance).
   - The drain's own copper now reaches under it, so ground areas stay at least 0.3 mm away, also from that largest part.
   - Solder: the paste ends 0.5 mm inside the pad's side there, and mask covers everything outside the pads. Nothing opens under the edge.
