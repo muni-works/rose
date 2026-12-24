@@ -28,6 +28,7 @@ The one table for all stops. The body's notes and nerv's `STATUS.md` link here a
 | **Leg cable too warm, stop** (15 A, RMS over 60 s, per leg port) | Normal stop. Without a computer: light and log only, a person presses the button | They don't, by this rule | The same with a computer. Without one: open |
 | **Arm port above 14.3 A, average over 2 s** | That arm stops and holds. 1 s later its torque limits go down, then it comes down gently | That port, with the neck or waist on it, 20 s after the start at the latest. The legs hold | The arm the same. **With the waist limp it can't be trusted to stand.** Open |
 | **A port trips** (short) | Hangs in the hoist, arms drop | At once, all of them. The port stays locked, also after a restart, until a person has measured it | It falls. Open |
+| **Bus above 51.5 V** (times provisional) | After 0.1 s: motors may push less power back into the bus. A motor that pushes nothing back keeps its full torque, so standing legs stay stiff. After 1 s: normal stop, arms down slowly | After 20 s in total within 5 minutes nerv opens the main breaker: all of them, at once | The breaker makes it fall. Open |
 | **Brake on for 1 s without a pause** (its transistor is stuck) | Hangs in the hoist, arms drop | At once, nerv opens the main breaker | It falls. Open |
 
 **About the leg cable rule**
