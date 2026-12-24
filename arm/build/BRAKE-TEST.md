@@ -155,11 +155,21 @@ Proposed by the brake board, lymb and the coordinator agree (2026-12-22). **Rose
 **If the driving motor doesn't stop:**
 - **Hardly any energy is stored:** about 2 J at 13 rad/s, 5 with the most cautious guess for the rotors. If it ran away to its no-load speed (43 rad/s) it would be about 18 J, 55 at most. RobStride doesn't publish the rotors' inertia, so **measure it first,** by timing a run-up at a small known torque.
 - **What counts is the power it keeps pushing in:** 17 N·m at 13 rad/s is about 220 W, for as long as it runs. So it has to be cut, not waited out.
-- **Four limits, each on its own:** its supply's current limit, set just above what the run needs. Torque limit `0x700B` and speed limit `0x7017`, a bit above the test speed, written and read back. The motor's own timeout, `0x7028` = 2000 (100 ms, **off by default**), so it stops when the computer does. And a run of 1 s at most, ended by the program.
+- **Four limits, each on its own:** its supply's current limit, set just above what the run needs. Torque limit `0x700B` and speed limit `0x7017`, a bit above the test speed, written and read back. **The manuals name `0x7017` only for position mode (CSP), and this test runs in speed mode. So it doesn't count until a test at 3 rad/s has shown it acts** (limit 2, command 3, output free). If it doesn't, the program watches the speed and ends the run. The motor's own timeout, `0x7028` = 2000 (100 ms, **off by default**), so it stops when the computer does. And a run of 1 s at most, ended by the program.
 - **One switch in reach cuts the driving motor's supply,** by hand and without any program. **It may cut both supplies at once** (brake, 2026-12-22): the load box feeds itself from the bus as long as the motor turns. **What must never be interrupted is the lead from the tested motor to the box:** no switch, no fuse, no loose plug. By calculation the box takes the 220 W for a minute.
 - **First run without a tested load:** the switch, then the timeout, each has to stop the drive at 3 rad/s before anything faster.
 
-**Rules as for every powered bench run** (coordinator): nobody in the plane the coupling turns in. Stand behind one of the motors, not beside the pair. Cover closed before power, 1.5 m away, eye protection. Motors off, supply unplugged and below 1 V on a meter before anyone opens the cover.
+**Above 13 rad/s** (checked on paper up to 20 rad/s, 2026-12-24; **not released,** needs a new written yes from the coordinator and Cam's):
+- **Test speeds:** 16 rad/s, the RS00 pair 18. Limits 17 and 19, checked at 3 rad/s first. The manuals don't say how accurate the speed reading is.
+- **Cover, plates, screws and coupling hold.** 150 g fly off with 0.03 J at 20 rad/s. Stored: about 5 J, 12 at most, 65 at runaway. Torque is what loads the plates, and it stays the same.
+- **RS00 driving an RS02: 10 N·m at 16,** not 11. The curve gives 11.9, a motor at the low end of its tolerance 11.0. The other pairs have enough.
+- **What still limits the drive without a program:** its own timeout, torque limit plus supply limit, the hand switch. **None of them limits the speed.** Against a runaway there's the program's speed watch and the hand switch. The load box's relay doesn't count for that, it only trips during and after the short test window.
+- **RS02 as the drive:** the manual gives 0 to 14 N·m for `0x700B` but 17 in another table. Read back. If it stays at 14, the RS06 is tested with 14.
+- With the run-up a run takes about 2 s, the maker allows 10 s at full torque.
+- **A sudden jam of the coupling isn't calculated.** That's one reason for where people stand, below.
+- The EL05 has no plate and no coupling half yet.
+
+**Rules as for every powered bench run** (coordinator): nobody in the plane the coupling turns in, nobody in line with the shaft or the box. So everyone stands off to one side at an angle, at least 2 m away, behind something solid, until both supplies are off (agreed with nerv, 2026-12-24). Cover closed before power, eye protection. Motors off, supply unplugged and below 1 V on a meter before anyone opens the cover.
 
 ## Can it be decided without a motor?
 **No.** Read 2026-12-22: RobStride's manuals and product page say nothing about reverse-polarity protection at the input or give a braking figure, and a search found no teardown and no measurement by anyone. The manuals do name the power transistors, and six plain transistors would let current back through. What sits between them and the plug isn't shown.
