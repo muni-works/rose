@@ -16,7 +16,7 @@ const cuts={
  ring:`[extrude 0 0 4 [sketch 0 0 -17.5 1 0 0 0 1 0 #[[polygon #[${ngon(24,120)}] #[#[${ngon(17,120).split('  ').reverse().join('  ')}]]]]]]`,
  latch:box(29,45.5,-8.1,8.1,-13.5,1),
  usb:box(57,97,-9.5,9.5,-19,-9),
- wires:`[extrude 76 0 0 [sketch 20 -3 -17.5  0 1 0  0 0 1 #[[polygon #[${circ(0,0,3.5/Math.cos(Math.PI/32),32)}]]]]]`,
+ wires:`[extrude 76 0 0 [sketch 20 -3 -16.45  0 1 0  0 0 1 #[[polygon #[${circ(0,0,2.5/Math.cos(Math.PI/32),32)}]]]]]`,
  ...Object.fromEntries([0,1,2,3,4,5].map(i=>[`m4${i}`,cyl(12*Math.cos((20+60*i)*D),12*Math.sin((20+60*i)*D),1.65,-25,-SINK+1,24)])),
  capscrew:cyl(42,5.9,1.4,-25,-13,24),caphead:cyl(42,5.9,2.6,-25,-18.5,32),
  ...Object.fromEntries([120,240].flatMap((a,i)=>[[`drain${i}`,cyl(20.5*Math.cos(a*D),20.5*Math.sin(a*D),2.5,-25,-17,32)],[`way${i}`,`[rotate 0 0 ${a} ${box(18,93.2,-3,3,-25,-22)}]`]]))}
@@ -24,8 +24,8 @@ const rim=[...arc(R-3,-H+3,3,-90,0,6),...arc(R-5,-5,5,0,90,10)],disc=`[loft #[${
 fs.writeFileSync('base.loon',[';; Desk base, steel, 190 across, 24 high. DRAWING, do not make before the exported file has been measured. Written by base.mjs.',';; Pocket for the chest\'s arm half, latch and USB-C at the back, two drains whose ways end outside the non-slip ring.',`[let disc ${disc}]`,...Object.entries(cuts).map(([k,v])=>`[let ${k} ${v}]`),'[pipe disc',...Object.keys(cuts).map((k,i,a)=>`  [difference ${k}]${i===a.length-1?']':''}`)].join('\n')+'\n')
 // ---- cap: pressed down, its slope, 30 degrees off upright, pushes the button in, 2.5 down for 1.44 in. Held by one M2.5 from below, which also stops it flush
 const Q=Math.tan(30*D),s=z=>33.5+(-7.268-z)*Q                                      // the button's end lies on x = s(z)
-fs.writeFileSync('base-cap.loon',[';; Desk base, cap over the latch, printed PA12. DRAWING, do not print. Written by base.mjs. Seen from above only 7 x 15.6 beside the neck\'s foot. Slope 30 degrees off upright against the button\'s end.',
-`[let cap ${side([[38.3,0],[45.2,0],[45.2,-10.2],[s(-10.2)+.1,-10.2],[s(-6.5)+.1,-6.5],[s(-6.5)+.1,-3],[38.3,-3]],-7.8,7.8)}]`,`[let screw ${cyl(42,5.9,1,-12,-4,24)}]`,'[pipe cap [difference screw]]'].join('\n')+'\n')
+fs.writeFileSync('base-cap.loon',[';; Desk base, cap over the latch, printed PA12. DRAWING, do not print. Written by base.mjs. Seen from above about 8 x 15.6, it runs on under the neck\'s foot. Slope 30 degrees off upright against the button\'s end.',
+`[let cap ${side([[45.2,0],[45.2,-10.2],[s(-10.2)+.1,-10.2],[s(-6.5)+.1,-6.5],[s(-6.5)+.1,0]],-7.8,7.8)}]`,`[let screw ${cyl(42,5.9,1,-12,-4,24)}]`,'[pipe cap [difference screw]]'].join('\n')+'\n')
 // ---- button: the chuk's, only longer, end cut 30 degrees off upright. x 0 is the blade's tip, at r 23 when locked
 const src=fs.readFileSync(process.argv[2],'utf8').split('\n'),L=src.filter(l=>!l.startsWith(';;'));const i=L.findIndex(l=>l.startsWith('[let round '));if(i<0||!L[i].includes('[cylinder 2.0 7.7]'))throw Error('button')
 L[i]='[let round [rotate 0 90 0 [cylinder 2.0 14.5]]]';const E=33.5-23                       // end's top edge from the tip
