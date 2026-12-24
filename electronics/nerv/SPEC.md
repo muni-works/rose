@@ -1,7 +1,9 @@
-# nerv: spinal cord (spec, updated 2026-12-20)
+# nerv: spinal cord (spec, partly outdated)
+
+**Most of this page still describes the old 85 x 56 mm board (`klik`, `hart`, Ethernet, five ports). Corrected on 2026-12-24: the paragraph on the computer, `J11` to `J14`, the neck, and Control. For everything else [STATUS.md](STATUS.md) and `nerv.loon` count, not this page.**
 
 Replaces nerv v0.3 (`electronics/limb-controller/v03`, retired). Outline, holes and art: [../STANDARD.md](../STANDARD.md).
-No compute module: the brain is [nogn](../nogn/SPEC.md), reached over 100BASE-T1 + CAN-FD through the neck chuk (Cam 2026-12-18; was PoE). Companion operator panel HAT is `klik` (85 × 56 mm, stacking directly over `nerv`).
+No compute module: the computer is a bought Jetson dev kit in the head. Its data goes over USB-C (`J3`), the only data plug this board has for it, its power from the head's own battery, which a bought module behind `J2` charges. **No Ethernet, no neck CAN, no `hart` CAN, no operator panel plug.**
 
 ## Job
 Power entry and distribution, safety (hardware stop, reflexes, limp/hold while nogn is away), the actuator CAN buses, and the head's fused 48 V feed.
@@ -13,8 +15,8 @@ Power entry and distribution, safety (hardware stop, reflexes, limp/hold while n
 
 ## Connectors & Operator Panel (`klik` v0.1 HAT)
 - **Battery input (`J1`):** `XT90PW(2+2)-M` on `F.Cu` (pinout verified against `hart`: Pin 1 `+48V / VIN_RAW`, Pin 2 `GND`, Pin 3 `HART_CANH` [0.65 mm hole], Pin 4 `HART_CANL` [4.65 mm hole]). Input fuse `F1` (`0456040.DR`, 40 A) placed at `(42.93, 24.00)` mm with > 1.0 mm mechanical clearance to `J1`.
-- **Actuator ports (`J11`–`J14`):** 4× `XT30PW(2+2)-M` on left/right edges (pinout verified against `torc`: Pin 1 `VBUS48`, Pin 2 `GND`, Pin 3 `CAN_H`, Pin 4 `CAN_L`).
-- **Neck port (`J15`):** JST GH-10 (`48V, 48V, GND, GND, CANH, CANL, EN, ESTOP, T1_P, T1_N`) mirroring `nogn`, fed via Port 5 (10 mΩ shunt, 2.5 A IOC / 5 A ISC).
+- **Actuator ports (`J11`–`J14`):** 4× `XT30PW(2+2)-M` on left/right edges (pinout verified against `torc`: Pin 1 `VBUS48`, Pin 2 `GND`, Pin 3 `CAN_L`, Pin 4 `CAN_H`; corrected 2026-12-24).
+- **Neck:** no port of its own on the first robot's board (`J15` is gone). Its motors' plus shares `J13`, the head has its own battery, charged by a bought 48 V to 16.8 V module behind `J2`, and the head has no stop contact.
 - **USB-C (`J3`):** logic-only +5 V bench/flashing/black-box supply (OR'd with buck `+5V` via Schottky diodes `D4`/`D5`).
 - **Aux I/O (`J4`):** JST GH-4 (`SM04B-GHS-TB`) on `B.Cu` (`+5V, GND, UART4_TX, UART4_RX`), oriented outward toward the board edge (low-profile height ~2.9 mm on back side, clear of chassis ribs; suitable for an external ELRS or telemetry receiver).
 - **SWD (`J6`):** Tag-Connect `TC2030-IDC-NL` on `F.Cu`, silkscreened `"TC2030 SWD (front)"`.
@@ -32,11 +34,13 @@ Power entry and distribution, safety (hardware stop, reflexes, limp/hold while n
 
 ## Power & Safety Notes
 - Pack in: 12S `hart` (36–50.4 V) or any third-party 48 V source with no CAN (bench supply).
-- Input chain: `F1` (40 A fuse) → `D1` (`SMBJ58CA` bidirectional 58 V TVS, ±93.6 V clamp) → `U1` (`LM5050Q1MK-1/NOPB`, 100 V abs max ideal-diode controller, `R1` 100 Ω + `C2` 100 nF 100 V `VS` RC filter, `D10` `BAV21WS-7-F` 250 V reverse-polarity GND blocking diode) + `Q1` (`IPT015N10N5`) → `RS1` (`WSK25120L500FEA`) / `U2` (`INA228` V/I/energy) → `TPS48111` input hot-swap (`Q2`/`Q3` + pre-charge `Q4` `PSMN5R5-100YSF` / `R10` `CRCW251247R0FKEGHP`) → `In3.Cu` `VBUS48` plane (`C7` `47 µF 100 V` `EEE-FK2A470SL` bulk aluminum electrolytic, Ø8 × 10.2 mm) → 5× `TPS48111` per-port eFuses (`Q11`–`Q15`/`Q21`–`Q25` `PSMN5R5-100YSF`, `RS11`–`RS14` `WSK25122L000FEA`, `RS15` `WSK2512R0100FEA`, `P1_SRC`–`P5_SRC` and `P1_SH`–`P5_SH` high-current copper pours + multi-via stitching).
+- Input chain: `F1` (40 A fuse) → `D1` (`SMBJ58CA` bidirectional 58 V TVS, ±93.6 V clamp) → `U1` (`LM5050Q1MK-1/NOPB`, 100 V abs max ideal-diode controller, `R1` 100 Ω + `C2` 100 nF 100 V `VS` RC filter, `D10` `BAV21WS-7-F` 250 V reverse-polarity GND blocking diode) + `Q1` (`IPT015N10N5`) → `RS1` (`WSK25121L000FEA`, 1 mΩ since rev A3) / `U2` (`INA228` V/I/energy) → `TPS48111` input hot-swap (`Q2`/`Q3` + pre-charge `Q4` `PSMN5R5-100YSF` / `R10` `CRGP2512F47R`) → `In3.Cu` `VBUS48` plane (`C7` `47 µF 100 V` `RVT2A470M1010` bulk aluminum electrolytic, 10 × 10.2 mm) → 5× `TPS48111` per-port eFuses (`Q11`–`Q15`/`Q21`–`Q25` `PSMN5R5-100YSF`, `RS11`–`RS14` `WSK25122L000FEA`, `RS15` `WSK2512R0100FEA`, `P1_SRC`–`P5_SRC` and `P1_SH`–`P5_SH` high-current copper pours + multi-via stitching).
 - Hardware STOP latch (`U4` `SN74AUP1G74`): cuts whole-bus hot-swap EN (`D9`) and all 5 port ENs with zero firmware in the path; `STOP_NC` fail-safe trips automatically if `klik` is unplugged or a cable breaks.
 
 ## Control
-- STM32H723: Ethernet MAC with PTP (RMII to `DP83TC812S-Q1` 100BASE-T1 leader, `L4` `DLW43MH201XK2L` CMC verified Pins 1–2 / 4–3), 5× CAN (4 limbs + neck; 1 Mbit/s classic CAN, 120 Ω on board), `hart` CAN on `J1` signal pins (250 kbit/s Daly protocol, optional), onboard IMU (`BMI088`), `W25Q128JVSIQ` black-box flash, external receiver/telemetry via `J4` UART4 (onboard ELRS module `M1` omitted on rev A1).
+- STM32H723 (`U7`), **four CAN lines, one per port** (1 Mbit/s classic CAN, 120 ohm on the board): `J11` right leg, `J12` left leg, `J13` right arm, `J14` left arm and waist. Ports 1 to 3 on the H723's own CAN (`MCP2562FD`), port 4 over SPI (`MCP2518FD` with `TCAN1044AV`).
+- **`U7` doesn't hear the two neck motors.** They only get their power from `J13`, their CAN goes to the computer in the head. The battery pack has no data line to this board.
+- Also on the board: motion sensor `ISM330DHCX`, 16 MB flash `W25Q128JVSIQ` as a black box, board ID `24AA02E48`.
 
 ## Fab
 Conformal coat (keep out of connectors/buttons/J7/J6). XT30PW(2+2) consigned to CircuitHub (Cam handles it). No upload, quote, or order without Cam's go.

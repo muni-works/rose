@@ -61,8 +61,9 @@ These are lessons from nerv v0.3 (`../limb-controller/v03`, retired) and nx-hat.
 
 ## Finish and silkscreen (spine look, Cam 2026-12-17)
 - Matte black solder mask, white silkscreen, ENIG (gold). `place/finish.py` stamps these into the board's stackup.
-- Reference designators go on Fab only; the white silk carries only the art from `lib/gen_art.py`:
-  - port legends (L ARM, L LEG, R ARM, R LEG, NECK, PACK 48V, HEAD PoE, USB, PWR MODE PAIR, STOP)
-  - a ▲+ key at the 48 V pin of every XT30/XT90
-  - the back: a "nerv" logotype in exposed ENIG copper with no net, plus a version tag; `place/place.py` reserves the clear patch for it
+- Part numbers go on Fab only. The white silk is Cam's art from the first board, strokes unchanged, cut into pieces (`nerv.pretty/SILK_*`) and moved to free places on 90 x 75. Placed in `nerv.loon`, between `;; ---- art` and `;; ---- end art`:
+  - front: logo, figure, hazard sign, ruler, + 48V - below the battery plug (covered once the battery is plugged in, the + and - behind the plug stay visible), and the plug names. Legs have a frame, arms don't. **L and R are the robot's own sides**, the board says so too. Where another plug is nearer, an arrow points at the right one (USB, STOP, PC48V)
+  - back: the face (the battery plug's two pads are the eyes, the smile sits below them, centred), the tagline, logo, title block, hazard sign, ruler, + and - at the pads of `J1`
+  - new against the first board: the names STOP, BRAKE and PC48V and the note about the sides, made from the letters of the old art, and REV A4. Gone with their plugs: NECK, PANEL, AUX I2C
+- `silk.ts` checks the finished board, in `build.sh` and `order.sh`: every piece there once, no part numbers, no line under 0.15 mm, nothing on a pad or a via, under a part or at the edge, every name at its plug, + and - at the right pins, the smile below its eyes. How it looks needs a person.
 - The exposed copper strip along the spine is not done: the centre is full of the 48 V parts. It could go along the back once the 48 V pours are drawn (there is no room on the front).

@@ -23,7 +23,7 @@
   - with a short, a hung processor and a few other faults
 
   Then the pack side sees the motor side's voltage. hart's cells stay protected; the clamp on the pack's output takes about 1 ms, not a fall. A lasting 94 V burns a resistor there, hart has it on the list.
-- **A shorted `Q1` isn't found by anything today** (nerv). It could stay hidden for good, so in practice one more fault is enough. **A test of `Q1` at every start is a requirement** (coordinator, 2026-12-22), nerv owns it, not drawn yet. **Until it exists: measure `Q1` by hand before every test with power.** Without that the left column doesn't count.
+- **A shorted `Q1` is found only by the hand check before every session** ([steps](nerv/STATUS.md)). For the first robot in its support that replaces the test at every start, which this board can't do (coordinator, 2026-12-23); the gap that remains: a `Q1` that shorts during a session stays hidden until the next check, and a dead brake channel in that time is the second fault that does the harm. **Open before walking without a rope, and for the next board version.** Without the hand check the left column doesn't count.
 - **Not in the table:** a pack plugged in backwards, and the swing below zero when a port opens into a short. nerv has both in `VALUES.md`.
 - **Opening nerv's breaker doesn't end it:** the body diodes of `Q2` and `Q3` still lead from `VBUS48` to `VIN`.
 - **What can end it: only the motors themselves, if they switch off at 60 V.** Not proven, the test is in [`brake/BENCH.md`](brake/BENCH.md). **No motor type runs in the robot before it has passed** (audit). The brake board that was planned here is retired (Cam, 2026-12-23), what comes instead is in [`brake/CHANNEL.md`](brake/CHANNEL.md).

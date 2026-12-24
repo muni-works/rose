@@ -1,0 +1,124 @@
+(version 1)
+
+# nerv: distances for nets that can reach 30 V or more in a fault (classes HV and HVS, 0.3 mm).
+# Values from shared/rules-check/README.md. Where two rules fit, KiCad takes the later one.
+
+# Areas stay a little further from pads: a part's metal can reach past its pad, and the part can sit 0.1 mm out of place.
+# shared/metal-check looks at the result.
+(rule "areas beside pads"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && A.NetClass != 'HV' && A.NetClass != 'HVS' && B.NetClass != 'HV' && B.NetClass != 'HVS'")
+  (constraint clearance (min 0.29mm)))
+(rule "areas beside pads HV"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (A.NetClass == 'HV' || A.NetClass == 'HVS' || B.NetClass == 'HV' || B.NetClass == 'HVS')")
+  (constraint clearance (min 0.41mm)))
+(rule "areas beside chips with a metal pad, and D42"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('U18') || B.memberOfFootprint('U29') || B.memberOfFootprint('D42'))")
+  (constraint clearance (min 0.36mm)))
+# Metal that reaches past its own pad
+(rule "areas beside R11, C39, C76 and C89"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('R11') || B.memberOfFootprint('C39') || B.memberOfFootprint('C76') || B.memberOfFootprint('C89'))")
+  (constraint clearance (min 0.5mm)))
+(rule "areas beside the pre-charge resistors"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('R320') || B.memberOfFootprint('R321') || B.memberOfFootprint('R322') || B.memberOfFootprint('R420') || B.memberOfFootprint('R421') || B.memberOfFootprint('R422') || B.memberOfFootprint('R520') || B.memberOfFootprint('R521') || B.memberOfFootprint('R522') || B.memberOfFootprint('R523') || B.memberOfFootprint('R620') || B.memberOfFootprint('R621') || B.memberOfFootprint('R622') || B.memberOfFootprint('R623'))")
+  (constraint clearance (min 0.69mm)))
+(rule "areas beside C12 and RS1"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('C12') || B.memberOfFootprint('RS1'))")
+  (constraint clearance (min 0.6mm)))
+(rule "areas beside the gates of the big transistors"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && B.memberOfFootprint('Q*') && (B.NetName == 'Q2_G' || B.NetName == 'Q3_G' || B.NetName == 'ID_G' || B.NetName == 'HS_PCG' || B.NetName == 'P1_GB' || B.NetName == 'P2_GB' || B.NetName == 'P3_GB' || B.NetName == 'P4_GB')")
+  (constraint clearance (min 0.57mm)))
+(rule "areas beside Q1 and Q4"
+  (layer outer)
+  (condition "A.Type == 'Zone' && B.Type == 'Pad' && A.NetName != B.NetName && (B.memberOfFootprint('Q1') || B.memberOfFootprint('Q4'))")
+  (constraint clearance (min 0.79mm)))
+(rule "HV inner layers"
+  (layer inner)
+  (condition "(A.NetClass == 'HV' || A.NetClass == 'HVS' || B.NetClass == 'HV' || B.NetClass == 'HVS')")
+  (constraint clearance (min 0.2mm)))
+(rule "bare pads HV"
+  (layer outer)
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && (A.NetClass == 'HV' || A.NetClass == 'HVS' || B.NetClass == 'HV' || B.NetClass == 'HVS')")
+  (constraint clearance (min 0.5mm)))
+
+# Two pads of one part, as its maker made them
+(rule "own pads 0402 resistors"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.memberOfFootprint('R*'))")
+  (constraint clearance (min 0.47mm)))
+(rule "own pads 0402 capacitors"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.memberOfFootprint('C*'))")
+  (constraint clearance (min 0.39mm)))
+(rule "own pads TOLL"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.memberOfFootprint('Q1') || A.memberOfFootprint('Q2') || A.memberOfFootprint('Q3'))")
+  (constraint clearance (min 0.39mm)))
+(rule "own pads XT30 with signal pins"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.memberOfFootprint('J11') || A.memberOfFootprint('J12') || A.memberOfFootprint('J13') || A.memberOfFootprint('J14'))")
+  (constraint clearance (min 0.39mm)))
+(rule "own pads SOT-23-6"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.memberOfFootprint('U1') || A.memberOfFootprint('U22'))")
+  (constraint clearance (min 0.34mm)))
+(rule "own pads LM5164"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.memberOfFootprint('U5'))")
+  (constraint clearance (min 0.44mm)))
+(rule "own pads 0.5 mm pitch"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && (A.memberOfFootprint('U2') || A.memberOfFootprint('U11') || A.memberOfFootprint('U12') || A.memberOfFootprint('U13') || A.memberOfFootprint('U14') || A.memberOfFootprint('U29'))")
+  (constraint clearance (min 0.19mm)))
+
+# A track leaving a 0.5 mm pitch chip passes its neighbour pad. Only inside the chip's own outline
+(rule "escape U2"
+  (condition "A.Type == 'Track' && B.Type == 'Pad' && B.memberOfFootprint('U2') && A.intersectsCourtyard('U2')")
+  (constraint clearance (min 0.19mm)))
+(rule "escape U11"
+  (condition "A.Type == 'Track' && B.Type == 'Pad' && B.memberOfFootprint('U11') && A.intersectsCourtyard('U11')")
+  (constraint clearance (min 0.19mm)))
+(rule "escape U12"
+  (condition "A.Type == 'Track' && B.Type == 'Pad' && B.memberOfFootprint('U12') && A.intersectsCourtyard('U12')")
+  (constraint clearance (min 0.19mm)))
+(rule "escape U13"
+  (condition "A.Type == 'Track' && B.Type == 'Pad' && B.memberOfFootprint('U13') && A.intersectsCourtyard('U13')")
+  (constraint clearance (min 0.19mm)))
+(rule "escape U14"
+  (condition "A.Type == 'Track' && B.Type == 'Pad' && B.memberOfFootprint('U14') && A.intersectsCourtyard('U14')")
+  (constraint clearance (min 0.19mm)))
+(rule "escape U29"
+  (condition "A.Type == 'Track' && B.Type == 'Pad' && B.memberOfFootprint('U29') && A.intersectsCourtyard('U29')")
+  (constraint clearance (min 0.19mm)))
+
+# These ground pads have one thermal spoke plus their own track to a ground via (C403's pad for U7). KiCad doesn't count that track.
+# J13 pin 2 is a through pad, connected in every ground layer.
+(rule "ground pad C24.2"
+  (condition "A.memberOfFootprint('C24') && A.Pad_Number == '2'")
+  (constraint min_resolved_spokes 1))
+(rule "ground pad C33.2"
+  (condition "A.memberOfFootprint('C33') && A.Pad_Number == '2'")
+  (constraint min_resolved_spokes 1))
+(rule "ground pad C10.2"
+  (condition "A.memberOfFootprint('C10') && A.Pad_Number == '2'")
+  (constraint min_resolved_spokes 1))
+(rule "ground pad U9.2"
+  (condition "A.memberOfFootprint('U9') && A.Pad_Number == '2'")
+  (constraint min_resolved_spokes 1))
+(rule "ground pad J13.2"
+  (condition "A.memberOfFootprint('J13') && A.Pad_Number == '2'")
+  (constraint min_resolved_spokes 1))
+(rule "ground pad U26.7"
+  (condition "A.memberOfFootprint('U26') && A.Pad_Number == '7'")
+  (constraint min_resolved_spokes 1))
+(rule "ground pad U18.7"
+  (condition "A.memberOfFootprint('U18') && A.Pad_Number == '7'")
+  (constraint min_resolved_spokes 1))
+(rule "ground pad U18.15"
+  (condition "A.memberOfFootprint('U18') && A.Pad_Number == '15'")
+  (constraint min_resolved_spokes 1))
+(rule "ground pad U7.74"
+  (condition "A.memberOfFootprint('U7') && A.Pad_Number == '74'")
+  (constraint min_resolved_spokes 1))
+(rule "ground pad U5.9"
+  (condition "A.memberOfFootprint('U5') && A.Pad_Number == '9'")
+  (constraint min_resolved_spokes 1))

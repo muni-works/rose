@@ -174,9 +174,11 @@ export const compare = (loon: LoonRules, boardText: string, project: Project, vo
     // A net that shares a part with a high one is where a forgotten net hides. Plugs join everything, so they're left out.
     const refs = (n: string) => (pins[n] ?? []).map((p) => p.slice(0, p.lastIndexOf("."))).filter((r) => !/^J\d/.test(r));
     const highParts = new Set(high.flatMap(refs));
-    const beside = nets.filter((n) => !volts[n] && !loonClass.has(n) && !/^(GND|AGND|PGND)$/.test(n)).flatMap((n) => refs(n).filter((r) => highParts.has(r)).slice(0, 1).map((r) => `${n} (${r})`));
+    // Every voltage is measured against ground, so ground itself has none.
+    const ground = /^(GND|AGND|PGND)$/;
+    const beside = nets.filter((n) => !volts[n] && !loonClass.has(n) && !ground.test(n)).flatMap((n) => refs(n).filter((r) => highParts.has(r)).slice(0, 1).map((r) => `${n} (${r})`));
     if (beside.length) open.push(`no voltage, but on a part with a high-voltage net: ${beside.join(" ")}`);
-    const unknown = nets.filter((n) => !volts[n] && !loonClass.has(n) && !beside.some((b) => b.startsWith(`${n} (`)));
+    const unknown = nets.filter((n) => !volts[n] && !loonClass.has(n) && !ground.test(n) && !beside.some((b) => b.startsWith(`${n} (`)));
     if (unknown.length) open.push(`no class and no voltage, so not checked: ${unknown.join(" ")}`);
     for (const [name, c] of want) {
       const top = Math.max(0, ...high.filter((n) => loonClass.get(n) === name).map((n) => volts[n].fault));

@@ -1,0 +1,338 @@
+{
+ "U2": {
+  "value": "TPS48111LQDGXRQ1 (input)",
+  "ends": "HS_CSN (CS-), HS_CSP (CS+), HS_VS (VS), VBUS48 (SRC) | HS_BST (BST), HS_DIODE (DIODE), HS_ENP (EN/UVLO), HS_FLT_T (FLT_T, FLT_I), HS_IMON (IMON), HS_INP (INP), HS_INP_G (INP_G), HS_ISCP (ISCP), HS_IWRN (IWRN), HS_PCG (G), HS_PD (PD), HS_PU (PU), HS_TMR (TMR)",
+  "by": "nerv",
+  "safe": true,
+  "why": "the breaker may stay on. Nothing of it reaches U4, Q6 or the port chips: EN behind 150k (STOP_CLR 3.6 V at most), INP 22k, IMON 10k, INP_G behind C57 (50 V), FLT_I and FLT_T only on R13, 10k to +3V3. The button and the program switch the four ports off through U4 and Q6"
+ },
+ "R3": {
+  "value": "4.64k (RISCP, 80 A)",
+  "ends": "HS_SNSP (1) | HS_ISCP (2)",
+  "by": "nerv",
+  "safe": true,
+  "why": "the breaker's instant trip falls to about 7 A, it opens as soon as the robot stands up. Seen at once"
+ },
+ "C5": {
+  "value": "470n 25V (CBST, >20x Q2+Q3 Ciss, 36ms BST start)",
+  "ends": "VBUS48 (2) | HS_BST (1)",
+  "by": "nerv",
+  "safe": true,
+  "why": "the breaker's gate gets no voltage, it stays off. Seen at start"
+ },
+ "Q2": {
+  "value": "IPT015N10N5 100V 1.5mR",
+  "ends": "VBUS48 (S), VIN_S (D) | Q2_G (G)",
+  "by": "nerv",
+  "safe": true,
+  "why": "drain to source: the breaker can't open. The button switches the four ports off through U4 and Q6. The program sees VBUS48 live before pre-charge and doesn't arm. Gate short: U2 is lost, see U2"
+ },
+ "Q3": {
+  "value": "IPT015N10N5 100V 1.5mR (parallel)",
+  "ends": "VBUS48 (S), VIN_S (D) | Q3_G (G)",
+  "by": "nerv",
+  "safe": true,
+  "why": "as Q2"
+ },
+ "Q4": {
+  "value": "PSMN5R5-100YSF 100V 5.6mR (pre-charge)",
+  "ends": "PC_D (D), VBUS48 (S) | HS_PCG (G)",
+  "by": "nerv",
+  "safe": true,
+  "why": "drain to source: VBUS48 is fed through R10 (120 ohm) with the breaker open. The program sees it before pre-charge and doesn't arm. Gate short: U2 is lost, see U2"
+ },
+ "R11": {
+  "value": "220k 1%",
+  "ends": "VIN (1) | HS_ENT (2)",
+  "by": "nerv",
+  "safe": true,
+  "why": "R175 (249k) stays in series: HS_EN 3.4 V at most, D43 doesn't conduct. The breaker's own low cut-off falls from 33 to 17 V; the program (42 V) and the pack's BMS keep theirs"
+ },
+ "R14": {
+  "value": "187k 1%",
+  "ends": "VBUS48 (1) | VBUS_ADC (2)",
+  "by": "nerv",
+  "safe": true,
+  "why": "VBUS_ADC at pack voltage, behind 10k (R173): 5 mA into U7, less than +3V3 uses. U7 may be lost, then its pull-downs switch the ports off. the button still opens the breaker (Q7, D43, U2), nothing here reaches that path"
+ },
+ "R91": {
+  "value": "187k 1%",
+  "ends": "VIN (1) | VIN_ADC (2)",
+  "by": "nerv",
+  "safe": true,
+  "why": "as R14, with R174"
+ },
+ "J5": {
+  "value": "brake resistor 2.2 to 2.4 ohm on the frame (2 x TE HCF80 4.7 ohm in parallel), Micro-Fit RA (Molex 43650-0200)",
+  "ends": "BRK_F (Pin_1) | BRK_D (Pin_2)",
+  "by": "nerv",
+  "safe": true,
+  "why": "the resistor is bridged: F3 (7 A) opens at the first braking. BRK_OK stays low or the bus passes 54.5 V, the program stops"
+ },
+ "D4": {
+  "value": "ES5D 200V 5A 35ns (freewheel; silicon, no Schottky)",
+  "ends": "BRK_F (K) | BRK_D (A)",
+  "by": "nerv",
+  "safe": true,
+  "why": "as J5"
+ },
+ "R93": {
+  "value": "1.0k 2W 2512",
+  "ends": "VBUS48 (1) | BRK_P (2)",
+  "by": "nerv",
+  "safe": true,
+  "why": "only the limit for a second fault is gone, Q9 holds the 12 V as before"
+ },
+ "R94": {
+  "value": "100k 0805",
+  "ends": "VBUS48 (1) | BRK_PG (2)",
+  "by": "nerv",
+  "safe": true,
+  "why": "D5 burns, the brake's 12 V supply goes to pack voltage: brake lost, seen on BRK_VS (behind 100k). Only the brake hangs on it"
+ },
+ "R95": {
+  "value": "200k 0.1% 10ppm 0805",
+  "ends": "VBUS48 (1) | BRK_S (2)",
+  "by": "nerv",
+  "safe": true,
+  "why": "U22 is lost: the brake stays off, or on. On: BRK_OK low for 1 s opens the breaker. Off: seen at the first braking, the bus passes 54.5 V. BRK_OK reaches U7 through its divider"
+ },
+ "U11": {
+  "value": "TPS48111LQDGXRQ1 (port)",
+  "ends": "P1_CSP (CS+), P1_SNN (CS-), P1_SRC (SRC), P1_VS (VS) | P1_BST (BST), P1_DIODE (DIODE), P1_EN (EN/UVLO), P1_FLT (FLT_T, FLT_I), P1_G (G), P1_IMON (IMON), P1_INP (INP), P1_INPG (INP_G), P1_ISCP (ISCP), P1_IWRN (IWRN), P1_PD (PD), P1_PU (PU), P1_TMR (TMR)",
+  "by": "nerv",
+  "safe": true,
+  "why": "port 1 lost, perhaps stuck on. EN: behind 4.7k and 100k. INP: behind 10k to U31. FLT_T and FLT_I: 10k to U31 and U7, no longer tied to the other ports. IMON: 10k. D11 (250 V) blocks towards the other ports. INP_G: 22k to PP_PLS, D46 holds that at 5.1 V (4 mA); the other ports' INP_G then stay high, so their pre-charge paths are on as long as their EN is: worst case for a port being shorted, its resistors burn open. the button still opens the breaker (Q7, D43, U2), nothing here reaches that path. U2 is on none of these nets"
+ },
+ "R301": {
+  "value": "6.19k (RISCP, 52 A)",
+  "ends": "P1_SNP (1) | P1_ISCP (2)",
+  "by": "nerv",
+  "safe": true,
+  "why": "the port's instant trip falls to about 4 A, the port opens as soon as a motor moves. Seen at once"
+ },
+ "C302": {
+  "value": "1u 25V (CBST)",
+  "ends": "P1_SRC (2) | P1_BST (1)",
+  "by": "nerv",
+  "safe": true,
+  "why": "the port's gate gets no voltage, it stays off. Seen at start"
+ },
+ "Q11": {
+  "value": "PSMN2R0-100SSFJ 100V 2.0mR (FET A)",
+  "ends": "P1_SH (D), P1_SRC (S) | P1_GB (G)",
+  "by": "nerv",
+  "safe": true,
+  "why": "drain to source: this port can't be cut any more; the button still opens the breaker (Q7, D43, U2), nothing here reaches that path, and BUS_CUT does the same. Gate short: the port chip is lost, see U11"
+ },
+ "Q21": {
+  "value": "ISC022N10NM6 100V 2.2mR (FET B)",
+  "ends": "P1_OUT (D), P1_SRC (S) | P1_GB (G)",
+  "by": "nerv",
+  "safe": true,
+  "why": "drain to source: only the blocking backwards is gone; the button still opens the breaker (Q7, D43, U2), nothing here reaches that path, and BUS_CUT does the same. Gate short: the port chip is lost, see U11"
+ },
+ "U12": {
+  "value": "TPS48111LQDGXRQ1 (port)",
+  "ends": "P2_CSP (CS+), P2_SNN (CS-), P2_SRC (SRC), P2_VS (VS) | P2_BST (BST), P2_DIODE (DIODE), P2_EN (EN/UVLO), P2_FLT (FLT_T, FLT_I), P2_G (G), P2_IMON (IMON), P2_INP (INP), P2_INPG (INP_G), P2_ISCP (ISCP), P2_IWRN (IWRN), P2_PD (PD), P2_PU (PU), P2_TMR (TMR)",
+  "by": "nerv",
+  "safe": true,
+  "why": "port 2 lost, perhaps stuck on. EN: behind 4.7k and 100k. INP: behind 10k to U32. FLT_T and FLT_I: 10k to U32 and U7, no longer tied to the other ports. IMON: 10k. D12 (250 V) blocks towards the other ports. INP_G: 22k to PP_PLS, D46 holds that at 5.1 V (4 mA); the other ports' INP_G then stay high, so their pre-charge paths are on as long as their EN is: worst case for a port being shorted, its resistors burn open. the button still opens the breaker (Q7, D43, U2), nothing here reaches that path. U2 is on none of these nets"
+ },
+ "R401": {
+  "value": "6.19k (RISCP, 52 A)",
+  "ends": "P2_SNP (1) | P2_ISCP (2)",
+  "by": "nerv",
+  "safe": true,
+  "why": "the port's instant trip falls to about 4 A, the port opens as soon as a motor moves. Seen at once"
+ },
+ "C402": {
+  "value": "1u 25V (CBST)",
+  "ends": "P2_SRC (2) | P2_BST (1)",
+  "by": "nerv",
+  "safe": true,
+  "why": "the port's gate gets no voltage, it stays off. Seen at start"
+ },
+ "Q12": {
+  "value": "PSMN2R0-100SSFJ 100V 2.0mR (FET A)",
+  "ends": "P2_SH (D), P2_SRC (S) | P2_GB (G)",
+  "by": "nerv",
+  "safe": true,
+  "why": "drain to source: this port can't be cut any more; the button still opens the breaker (Q7, D43, U2), nothing here reaches that path, and BUS_CUT does the same. Gate short: the port chip is lost, see U12"
+ },
+ "Q22": {
+  "value": "ISC022N10NM6 100V 2.2mR (FET B)",
+  "ends": "P2_OUT (D), P2_SRC (S) | P2_GB (G)",
+  "by": "nerv",
+  "safe": true,
+  "why": "drain to source: only the blocking backwards is gone; the button still opens the breaker (Q7, D43, U2), nothing here reaches that path, and BUS_CUT does the same. Gate short: the port chip is lost, see U12"
+ },
+ "U13": {
+  "value": "TPS48111LQDGXRQ1 (port)",
+  "ends": "P3_CSP (CS+), P3_SNN (CS-), P3_SRC (SRC), P3_VS (VS) | P3_BST (BST), P3_DIODE (DIODE), P3_EN (EN/UVLO), P3_FLT (FLT_T, FLT_I), P3_G (G), P3_IMON (IMON), P3_INP (INP), P3_INPG (INP_G), P3_ISCP (ISCP), P3_IWRN (IWRN), P3_PD (PD), P3_PU (PU), P3_TMR (TMR)",
+  "by": "nerv",
+  "safe": true,
+  "why": "port 3 lost, perhaps stuck on. EN: behind 4.7k and 100k. INP: behind 10k to U33. FLT_T and FLT_I: 10k to U33 and U7, no longer tied to the other ports. IMON: 10k. D13 (250 V) blocks towards the other ports. INP_G: 22k to PP_PLS, D46 holds that at 5.1 V (4 mA); the other ports' INP_G then stay high, so their pre-charge paths are on as long as their EN is: worst case for a port being shorted, its resistors burn open. the button still opens the breaker (Q7, D43, U2), nothing here reaches that path. U2 is on none of these nets"
+ },
+ "R501": {
+  "value": "3.4k (RISCP, 30 A)",
+  "ends": "P3_SNP (1) | P3_ISCP (2)",
+  "by": "nerv",
+  "safe": true,
+  "why": "the port's instant trip falls to about 4 A, the port opens as soon as a motor moves. Seen at once"
+ },
+ "C502": {
+  "value": "1u 25V (CBST)",
+  "ends": "P3_SRC (2) | P3_BST (1)",
+  "by": "nerv",
+  "safe": true,
+  "why": "the port's gate gets no voltage, it stays off. Seen at start"
+ },
+ "Q13": {
+  "value": "PSMN2R0-100SSFJ 100V 2.0mR (FET A)",
+  "ends": "P3_SH (D), P3_SRC (S) | P3_GB (G)",
+  "by": "nerv",
+  "safe": true,
+  "why": "drain to source: this port can't be cut any more; the button still opens the breaker (Q7, D43, U2), nothing here reaches that path, and BUS_CUT does the same. Gate short: the port chip is lost, see U13"
+ },
+ "Q23": {
+  "value": "ISC022N10NM6 100V 2.2mR (FET B)",
+  "ends": "P3_OUT (D), P3_SRC (S) | P3_GB (G)",
+  "by": "nerv",
+  "safe": true,
+  "why": "drain to source: only the blocking backwards is gone; the button still opens the breaker (Q7, D43, U2), nothing here reaches that path, and BUS_CUT does the same. Gate short: the port chip is lost, see U13"
+ },
+ "U14": {
+  "value": "TPS48111LQDGXRQ1 (port)",
+  "ends": "P4_CSP (CS+), P4_SNN (CS-), P4_SRC (SRC), P4_VS (VS) | P4_BST (BST), P4_DIODE (DIODE), P4_EN (EN/UVLO), P4_FLT (FLT_T, FLT_I), P4_G (G), P4_IMON (IMON), P4_INP (INP), P4_INPG (INP_G), P4_ISCP (ISCP), P4_IWRN (IWRN), P4_PD (PD), P4_PU (PU), P4_TMR (TMR)",
+  "by": "nerv",
+  "safe": true,
+  "why": "port 4 lost, perhaps stuck on. EN: behind 4.7k and 100k. INP: behind 10k to U34. FLT_T and FLT_I: 10k to U34 and U7, no longer tied to the other ports. IMON: 10k. D14 (250 V) blocks towards the other ports. INP_G: 22k to PP_PLS, D46 holds that at 5.1 V (4 mA); the other ports' INP_G then stay high, so their pre-charge paths are on as long as their EN is: worst case for a port being shorted, its resistors burn open. the button still opens the breaker (Q7, D43, U2), nothing here reaches that path. U2 is on none of these nets"
+ },
+ "R601": {
+  "value": "3.4k (RISCP, 30 A)",
+  "ends": "P4_SNP (1) | P4_ISCP (2)",
+  "by": "nerv",
+  "safe": true,
+  "why": "the port's instant trip falls to about 4 A, the port opens as soon as a motor moves. Seen at once"
+ },
+ "C602": {
+  "value": "1u 25V (CBST)",
+  "ends": "P4_SRC (2) | P4_BST (1)",
+  "by": "nerv",
+  "safe": true,
+  "why": "the port's gate gets no voltage, it stays off. Seen at start"
+ },
+ "Q14": {
+  "value": "PSMN2R0-100SSFJ 100V 2.0mR (FET A)",
+  "ends": "P4_SH (D), P4_SRC (S) | P4_GB (G)",
+  "by": "nerv",
+  "safe": true,
+  "why": "drain to source: this port can't be cut any more; the button still opens the breaker (Q7, D43, U2), nothing here reaches that path, and BUS_CUT does the same. Gate short: the port chip is lost, see U14"
+ },
+ "Q24": {
+  "value": "ISC022N10NM6 100V 2.2mR (FET B)",
+  "ends": "P4_OUT (D), P4_SRC (S) | P4_GB (G)",
+  "by": "nerv",
+  "safe": true,
+  "why": "drain to source: only the blocking backwards is gone; the button still opens the breaker (Q7, D43, U2), nothing here reaches that path, and BUS_CUT does the same. Gate short: the port chip is lost, see U14"
+ },
+ "J11": {
+  "value": "XT30PW(2+2)-M.G.B port 1",
+  "ends": "P1_OUT (Pin_1) | P1_CANH (Pin_4), P1_CANL (Pin_3)",
+  "by": "nerv",
+  "safe": true,
+  "why": "pack voltage on this port's CAN lines: the CAN chip takes 58 V to ground, D21 (24 V) conducts and burns or the port trips. CAN dead, motors time out. the button still opens the breaker (Q7, D43, U2), nothing here reaches that path"
+ },
+ "J12": {
+  "value": "XT30PW(2+2)-M.G.B port 2",
+  "ends": "P2_OUT (Pin_1) | P2_CANH (Pin_4), P2_CANL (Pin_3)",
+  "by": "nerv",
+  "safe": true,
+  "why": "pack voltage on this port's CAN lines: the CAN chip takes 58 V to ground, D22 (24 V) conducts and burns or the port trips. CAN dead, motors time out. the button still opens the breaker (Q7, D43, U2), nothing here reaches that path"
+ },
+ "J13": {
+  "value": "XT30PW(2+2)-M.G.B port 3",
+  "ends": "P3_OUT (Pin_1) | P3_CANH (Pin_4), P3_CANL (Pin_3)",
+  "by": "nerv",
+  "safe": true,
+  "why": "pack voltage on this port's CAN lines: the CAN chip takes 58 V to ground, D23 (24 V) conducts and burns or the port trips. CAN dead, motors time out. the button still opens the breaker (Q7, D43, U2), nothing here reaches that path"
+ },
+ "J14": {
+  "value": "XT30PW(2+2)-M.G.B port 4",
+  "ends": "P4_OUT (Pin_1) | P4_CANH (Pin_4), P4_CANL (Pin_3)",
+  "by": "nerv",
+  "safe": true,
+  "why": "pack voltage on this port's CAN lines: the CAN chip takes 58 V to ground, D24 (24 V) conducts and burns or the port trips. CAN dead, motors time out. the button still opens the breaker (Q7, D43, U2), nothing here reaches that path"
+ },
+ "U5": {
+  "value": "LM5164DDAR 48 V -> 5 V",
+  "ends": "VIN_BK (VIN) | BK1_BST (BST), BK1_EN (EN/UVLO), BK1_FB (FB), BK1_PG (PGOOD), BK1_RON (RON), BK1_SW (SW)",
+  "by": "nerv",
+  "safe": true,
+  "why": "48 V through L1 on +5V_BK: D44 holds it at 9.2 V at most until F4 (0.5 A) opens, about 1 ms. U28, U6 and what hangs on +5V and +3V3 may die, but Q7 (30 V, 1k from U4 and U7), D43 and U2's inputs (20 V) take 9.2 V: the button opens the breaker. After that all logic is without power, ports and breaker are off"
+ },
+ "R20": {
+  "value": "100k",
+  "ends": "VIN_BK (1) | BK1_EN (2)",
+  "by": "nerv",
+  "safe": true,
+  "why": "BK1_EN at pack voltage, the pin takes 100 V. The converter only loses its own low cut-off"
+ },
+ "R330": {
+  "value": "71.5k 1%",
+  "ends": "P1_OUT (1) | P1_DVT (2)",
+  "by": "nerv",
+  "safe": true,
+  "why": "R332, the second 71.5k, takes the rest: U30's input sees at most 7.8 V over R331 through 9.5k, 0.2 mA into its clamp to +5V (10 mA allowed). The comparator then reads charged too early or too late for this port only. the button still opens the breaker (Q7, D43, U2), nothing here reaches that path"
+ },
+ "Q41": {
+  "value": "DMN10H220L-7 100V (pre-charge)",
+  "ends": "P1_PCD (D), P1_SRC (S) | P1_G (G)",
+  "by": "nerv",
+  "safe": true,
+  "why": "drain to source: the pre-charge resistors stay on while the bus is live, the port can't be cut fully (up to 1.3 A through 40 ohm at 50.4 V, 21 W per resistor until they burn open). The program sees a port that doesn't fall when it's off. the button still opens the breaker (Q7, D43, U2), nothing here reaches that path. Gate short: G is internal to U11, see there"
+ },
+ "R430": {
+  "value": "71.5k 1%",
+  "ends": "P2_OUT (1) | P2_DVT (2)",
+  "by": "nerv",
+  "safe": true,
+  "why": "R432, the second 71.5k, takes the rest: U30's input sees at most 7.8 V over R431 through 9.5k, 0.2 mA into its clamp to +5V (10 mA allowed). The comparator then reads charged too early or too late for this port only. the button still opens the breaker (Q7, D43, U2), nothing here reaches that path"
+ },
+ "Q42": {
+  "value": "DMN10H220L-7 100V (pre-charge)",
+  "ends": "P2_PCD (D), P2_SRC (S) | P2_G (G)",
+  "by": "nerv",
+  "safe": true,
+  "why": "drain to source: the pre-charge resistors stay on while the bus is live, the port can't be cut fully (up to 1.3 A through 40 ohm at 50.4 V, 21 W per resistor until they burn open). The program sees a port that doesn't fall when it's off. the button still opens the breaker (Q7, D43, U2), nothing here reaches that path. Gate short: G is internal to U12, see there"
+ },
+ "R530": {
+  "value": "71.5k 1%",
+  "ends": "P3_OUT (1) | P3_DVT (2)",
+  "by": "nerv",
+  "safe": true,
+  "why": "R532, the second 71.5k, takes the rest: U30's input sees at most 7.8 V over R531 through 9.5k, 0.2 mA into its clamp to +5V (10 mA allowed). The comparator then reads charged too early or too late for this port only. the button still opens the breaker (Q7, D43, U2), nothing here reaches that path"
+ },
+ "Q43": {
+  "value": "DMN10H220L-7 100V (pre-charge)",
+  "ends": "P3_PCD (D), P3_SRC (S) | P3_G (G)",
+  "by": "nerv",
+  "safe": true,
+  "why": "drain to source: the pre-charge resistors stay on while the bus is live, the port can't be cut fully (up to 1.7 A through 30 ohm at 50.4 V, 21 W per resistor until they burn open). The program sees a port that doesn't fall when it's off. the button still opens the breaker (Q7, D43, U2), nothing here reaches that path. Gate short: G is internal to U13, see there"
+ },
+ "R630": {
+  "value": "71.5k 1%",
+  "ends": "P4_OUT (1) | P4_DVT (2)",
+  "by": "nerv",
+  "safe": true,
+  "why": "R632, the second 71.5k, takes the rest: U30's input sees at most 7.8 V over R631 through 9.5k, 0.2 mA into its clamp to +5V (10 mA allowed). The comparator then reads charged too early or too late for this port only. the button still opens the breaker (Q7, D43, U2), nothing here reaches that path"
+ },
+ "Q44": {
+  "value": "DMN10H220L-7 100V (pre-charge)",
+  "ends": "P4_PCD (D), P4_SRC (S) | P4_G (G)",
+  "by": "nerv",
+  "safe": true,
+  "why": "drain to source: the pre-charge resistors stay on while the bus is live, the port can't be cut fully (up to 1.7 A through 30 ohm at 50.4 V, 21 W per resistor until they burn open). The program sees a port that doesn't fall when it's off. the button still opens the breaker (Q7, D43, U2), nothing here reaches that path. Gate short: G is internal to U14, see there"
+ }
+}

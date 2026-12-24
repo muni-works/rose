@@ -16,9 +16,31 @@ It catches the energy if the motor under test doesn't switch off at 60 V. **Pape
 
 - **54 V is the resting state.** 64 V only comes for a window of 0.2 to 0.4 s and then goes back by itself: a capacitor ends it, however long the signal stays. A broken wire means 54 V.
 - **The box starts the window by itself.** The switch S1 only arms it. It starts once channel 1 has been switching at 54 V for 0.14 to 0.24 s. That can only happen if the motor really feeds the box, so no connection means no 64 V. One window per arming; for the next one S1 has to go off and on, and the proof at 54 V starts again from zero.
+- **Good for 16 rad/s too, 18 for the RS00, with the parts as drawn** (nerv, 2026-12-24, calculated, nothing measured), see "At 16 and 18 rad/s".
 - **Two channels that share nothing but the terminals and the metal plate:** each has its own divider, reference, comparator, switch, resistor and 12 V. A single failed part never leaves the bus without a load.
 - **Each makes its 12 V from the bus itself.** No battery to forget: when the bus is up, the box works.
 - **If either channel conducts during the 64 V window, a relay cuts the drive motor's supply and stays off** until someone resets it by hand. Channel 2 trips it at any time, channel 1 from 35 to 176 ms after the window starts and until S1 is off. (Before that, the signal from the 54 V is still fading.) The relay itself has to drop within 9 ms (Finder: 5 ms without a diode; a 47 V Zener keeps it fast): about 30 J from the worst RS06. So the energy ends after a fraction of a second. **If the relay and all other limits fail:** the drive motor gives at most 221 W at the shaft, and a part of that stays in the winding. Counted in full, 3 s are 660 J: the plate gets less than 1 C warmer, each resistor sees about its rated 100 W. A minute would be about 15 C at the plate. **The resistors take that:** TT's sheet for the WH100 gives 10 times its rating for 1 s, about 5 times for 5 s, once for good. Even all 221 W in one resistor is 2.2 times, by the curve good for about 35 s. *That holds on the maker's reference heatsink; our plate is judged by its weight, not measured.* With one of the two resistors open, channel 1 takes only 205 W at 64 V; the bus then climbs to at most 69.1 V, where channel 2 helps.
+
+## At 16 and 18 rad/s
+
+Calculated with one more rad/s, because the drive's own speed limit sits 1 above the test speed. 162 W was the figure up to 13 rad/s; now it's 197 W for an RS06 at 16, 214 at 17. That uses a cold winding. With rose's figures for a warm one it's less.
+
+| | RS06 at 17 rad/s, 214 W | If all the drive's shaft power came back, 289 W |
+|---|---|---|
+| One channel takes, both resistors 5 % high | 272 W at 54 V, 382 at 64, 432 at 68 | enough at 64 and 68 |
+| Bus at most, channel 1 / only channel 2 | 65.1 / 69.2 V | 65.3 / 69.3 V |
+| Both resistors may take it for | about 200 s | about 100 s |
+| All of it in one resistor | about 40 s | about 20 s |
+| Plate of 1 kg gets warmer per second | 0.24 C | 0.32 C |
+
+- **A run stays at 1 s at most, as up to 13 rad/s.** A shorter one isn't needed for the box, and wouldn't do: proof at 54 V and window together take up to 0.7 s.
+- **Rest: 2 minutes between runs, as in `BENCH.md`.** The box needs none, a run warms the plate by a quarter of a degree. The rest is for the motors.
+- **If a run had to be cut by hand after more than 3 s:** no further run that day before the plate is back at room temperature and the box test has passed again, resistors measured.
+- **One of two resistors open:** 191 W at 64 V in the worst case, no longer enough for the RS06. The bus climbs until channel 2 helps, 69.2 V at most. Same end as before, and the box test finds it first.
+- **If the drive runs away, the box still holds** (its speed limit may not work in speed mode, see `BENCH.md`). Worst case an RS02 that's 10 % fast, driving an RS06: 371 W back at about 35 rad/s, up to 406 W at the shaft. Channel 1 takes at least 382 W at 64 V, channel 2 432 at 68. Bus at most 65.5 V, 69.5 with channel 1 dead. The resistors may take that for about 45 s. From `BENCH.md`'s limits and RobStride's curves, calculated.
+- **The relay cuts after about 40 J** instead of 30.
+- One combination of leads and resistor makes a channel switch at up to 80 kHz instead of 35. The transistor, its driver and the 12 V take that for a second, `R11` and `R31` get up to 0.9 W of their 1 W. Short leads avoid it.
+- The resistor times are read off TT's overload curve and hold on the maker's reference heatsink, our plate is judged by its weight.
 
 ## Parts
 
@@ -32,7 +54,7 @@ It catches the energy if the motor under test doesn't switch off at 60 V. **Pape
 | LM2903B, LM4040 5 V 0.1 %, divider 0.1 %, 1 V of hysteresis | output open = channel on = seen at once | read |
 | **TC4420, driver for the transistor** | the comparator alone would take about 30 us, the box needs about 5 | read |
 | 12 V: MJE340 and a 13 V Zener | gives 9.7 V at a bus of 15 V, where a plain resistor wouldn't | read |
-| 1 uF, and 10 uF with 1 ohm, both film 250 V | **without the damping and the 3 us filter the leads ring and the channel chatters at up to 175 kHz.** With them 10 to 35 kHz | - |
+| 1 uF, and 10 uF with 1 ohm, both film 250 V | **without the damping and the 3 us filter the leads ring and the channel chatters at up to 175 kHz.** With them 10 to 35 kHz, up to 80 with an RS06 above 13 rad/s | - |
 
 | Shared part | |
 |---|---|

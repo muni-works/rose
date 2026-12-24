@@ -90,8 +90,10 @@ test("no voltage and no class is open, and so is a distance nobody signed", () =
   const v = (fault: number) => ({ high: fault, fault });
   const open = (volts?: Parameters<typeof compare>[3], d?: NonNullable<Parameters<typeof compare>[5]>["distances"]) => compare(loon, board(), project(), volts, "", { distances: d }).open.join("\n");
   assert.match(open(), /^no voltages/);
-  assert.match(open({ VIN: v(58) }), /no class and no voltage, so not checked: GND/);
-  const volts = { VIN: v(58), P1_OUT: v(58), GND: v(0) };
+  // Ground is what voltages are measured against, so it needs none. Any other net does.
+  const more = compare(loon, board("", ["VIN", "P1_OUT", "GND", "SDA"]), project(), { VIN: v(58), P1_OUT: v(58) }, "", {}).open.join("\n");
+  assert.match(more, /no class and no voltage, so not checked: SDA$/m);
+  const volts = { VIN: v(58), P1_OUT: v(58) };
   assert.match(open(volts), /^class HV: 0.2 mm for 58 V: nobody has written why/);
   const signed = { clearance: 0.2, upTo: 60, by: "name", why: "standard" };
   assert.equal(open(volts, { HV: signed }), "");
@@ -184,7 +186,7 @@ test("a forgotten net shows up on the parts it shares with the high-voltage side
   const pins = { VIN: ["R1.1", "J2.1"], SENSE: ["R1.2"], CABLE: ["J2.2"], GND: ["C1.2"] };
   const run = (volts: Parameters<typeof compare>[3]) => compare(loon, board("", ["VIN", "P1_OUT", "SENSE", "CABLE", "GND"]), project(), volts, "", {}, pins);
   const r = run({ VIN: v(58) });
-  assert.match(r.open.join("\n"), /but without a voltage: P1_OUT\nno voltage, but on a part with a high-voltage net: SENSE \(R1\)\nno class and no voltage, so not checked: CABLE GND/);
+  assert.match(r.open.join("\n"), /but without a voltage: P1_OUT\nno voltage, but on a part with a high-voltage net: SENSE \(R1\)\nno class and no voltage, so not checked: CABLE$/m);
   assert.ok(!run({ VIN: v(58), SENSE: v(3) }).open.some((o) => o.includes("on a part with")));
   assert.match(run({ VIN: v(58), OLD: v(5) }).wrong.join(), /has a voltage, but isn't on the board: OLD/);
   assert.match(run({ VIN: v(58), P1_OUT: v(12) }).notes.join(), /under 30 V: P1_OUT/);

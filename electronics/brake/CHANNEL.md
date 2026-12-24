@@ -135,7 +135,7 @@ Asked by the coordinator, 2026-12-23: the simplest thing that does the job, only
 **The timer looks at the same point, not at the comparator.** After 0.4 to 1.2 s at 0 it pulls `STOP_BOTH` low. At most about 400 J by then with a full battery, 600 J at 58.1 V (fault in the pack). Three things come with that:
 - It works with the brake bus down, because its supply comes from `+3V3`. nerv has to confirm that `+3V3` stays up after a STOP.
 - **Its own supply missing has to end in "no arming"** (audit). With `+3V3` gone the processor is gone too. If only its connection to `U_B3` is broken, the timer test before every start fails.
-- **An open resistor or fuse stops the robot too, after about 1 s.** It hangs limp in its strap then. **Audit has to say whether that's wanted.** The other way is a message and a slow sit without a brake.
+- **An open resistor or fuse stops the robot too, after about 1 s.** It hangs limp in its strap then. **Audit has to say whether that's wanted.** The other way is a message, then the session ends as in nerv's `STATUS.md`, "Ending a session". (It used to say a slow sit. There's no valid one for the new legs, 2026-12-24.)
 - While `BRK_BUS` comes up at power-on, it holds `STOP_BOTH` low. nerv resets its latches after that.
 
 **Hard braking for a long time trips it as well:** above about 280 W for a few seconds. In the support nothing comes near that.
