@@ -359,7 +359,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     | PSMN2R0, 75k / 200k | 12.5 | 11.1 |
     | PSMN2R0, 1.5M / 1.5M | 1.29 | 2.17 |
 
-    **PSMN2R0 stays out with any resistor tried. PSMN2R9 only fits with 300k / 680k, and then everything hangs on the program:** switched on into a dead short it reaches 6.4 (leg) and 4.4 (arm) instead of 2.9 and 2.6. Charging would take about 0.2 and 0.4 s, so the times in the charge rule and the 200 ms wouldn't fit any more.
+    **PSMN2R0 stays out with any resistor tried. PSMN2R9 only fits with 300k / 680k, and then everything hangs on the program:** switched on into a dead short it reaches 6.4 (leg) and 4.4 (arm), with 75k / 200k it's 3.7 and 2.9. Charging would take about 0.2 and 0.4 s, so the times in the charge rule and the 200 ms wouldn't fit any more.
   - **If the program gets the order wrong:**
     - Test left out, breaker closed, port on into a short: the same as today, 1.4 to 1.8 times the limit with PSMN2R3 or PSMN2R2 on a leg. The charge rule, the breaker and the replacement rule still count.
     - Breaker closed while a port is still on: with empty motors or a short behind it the current passes 52 A (leg), 30 A (arm) or 80 A, and port chip or breaker cut in hardware. Not simulated for this case. Counts as switched on into a short: both transistors and the port chip get replaced.

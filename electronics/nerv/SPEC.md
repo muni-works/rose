@@ -1,7 +1,9 @@
-# nerv: spinal cord (spec, updated 2026-12-20)
+# nerv: spinal cord (spec, partly outdated)
+
+**Most of this page still describes the old 85 x 56 mm board (`klik`, `hart`, Ethernet, five ports). Corrected on 2026-12-24: the paragraph on the computer, `J11` to `J14`, the neck, and Control. For everything else [STATUS.md](STATUS.md) and `nerv.loon` count, not this page.**
 
 Replaces nerv v0.3 (`electronics/limb-controller/v03`, retired). Outline, holes and art: [../STANDARD.md](../STANDARD.md).
-No compute module: the brain is [nogn](../nogn/SPEC.md), reached over 100BASE-T1 + CAN-FD through the neck chuk (Cam 2026-12-18; was PoE). Companion operator panel HAT is `klik` (85 × 56 mm, stacking directly over `nerv`).
+No compute module: the computer is a bought Jetson dev kit in the head. Its data goes over USB-C (`J3`), the only data plug this board has for it, its power through `J2` and a converter. **No Ethernet, no neck CAN, no `hart` CAN, no operator panel plug.**
 
 ## Job
 Power entry and distribution, safety (hardware stop, reflexes, limp/hold while nogn is away), the actuator CAN buses, and the head's fused 48 V feed.
@@ -36,7 +38,9 @@ Power entry and distribution, safety (hardware stop, reflexes, limp/hold while n
 - Hardware STOP latch (`U4` `SN74AUP1G74`): cuts whole-bus hot-swap EN (`D9`) and all 5 port ENs with zero firmware in the path; `STOP_NC` fail-safe trips automatically if `klik` is unplugged or a cable breaks.
 
 ## Control
-- STM32H723: Ethernet MAC with PTP (RMII to `DP83TC812R-Q1` 100BASE-T1 leader, `L4` `DLW43MH201XK2L` CMC verified Pins 1–2 / 4–3), 5× CAN (4 limbs + neck; 1 Mbit/s classic CAN, 120 Ω on board; ports 1–3 on the H723 FDCANs, ports 4/5 on SPI `MCP2518FD` + `TCAN1044AV` since rev A3), `hart` CAN on `J1` signal pins (also SPI `MCP2518FD` + `TCAN1044AV`) (250 kbit/s Daly protocol, optional), onboard IMU (`BMI088`), `W25Q128JVSIQ` black-box flash, external receiver/telemetry via `J4` UART4 (onboard ELRS module `M1` omitted on rev A1).
+- STM32H723 (`U7`), **four CAN lines, one per port** (1 Mbit/s classic CAN, 120 ohm on the board): `J11` right leg, `J12` left leg, `J13` right arm, `J14` left arm and waist. Ports 1 to 3 on the H723's own CAN (`MCP2562FD`), port 4 over SPI (`MCP2518FD` with `TCAN1044AV`).
+- **`U7` doesn't hear the two neck motors.** They only get their power from `J13`, their CAN goes to the computer in the head. The battery pack has no data line to this board.
+- Also on the board: motion sensor `ISM330DHCX`, 16 MB flash `W25Q128JVSIQ` as a black box, board ID `24AA02E48`.
 
 ## Fab
 Conformal coat (keep out of connectors/buttons/J7/J6). XT30PW(2+2) consigned to CircuitHub (Cam handles it). No upload, quote, or order without Cam's go.
