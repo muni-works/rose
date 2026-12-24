@@ -39,8 +39,9 @@
 [let m5-rows [fn [x0 x1] [both [fn [sy] [fold-u #[
   [cx [* sy 22.0] Z_M4L 2.25 x0 x1] [cx [* sy 52.0] Z_M4L 2.25 x0 x1] [cx [* sy 12.0] Z_M5U 2.75 x0 x1] [cx [* sy 36.0] Z_M5U 2.75 x0 x1]]]]]]]
 
-; window for the power board: 92 x 72 with a 11 x 12 tab left in each corner
-[let BOARD #[#[-46.0 190.0] #[-35.0 190.0] #[-35.0 178.0] #[35.0 178.0] #[35.0 190.0] #[46.0 190.0] #[46.0 238.0] #[35.0 238.0] #[35.0 250.0] #[-35.0 250.0] #[-35.0 238.0] #[-46.0 238.0]]]
+; window for the power board: 92 x 72. The tabs left in its corners are only as big as the screws need, so the board's solder points stay clear. 3 mm higher at y -24 to -2, for a capacitor on the board's back
+[let BOARD #[#[-46.0 187.75] #[-39.25 187.75] #[-37.25 185.75] #[-37.25 178.0] #[37.25 178.0] #[37.25 185.75] #[39.25 187.75] #[46.0 187.75]
+  #[46.0 239.3] #[39.25 239.3] #[37.25 241.3] #[37.25 250.0] #[-2.0 250.0] #[-2.0 253.0] #[-24.0 253.0] #[-24.0 250.0] #[-37.25 250.0] #[-37.25 241.3] #[-39.25 239.3] #[-46.0 239.3]]]
 ; ---- 1. Front upright, 7075-T6 plate 8 mm, waterjet or routed ----
 ; M3 threads: drill 2.5. The converter sits 20 mm higher than in chest_mech.loon, over the angles; fuse bracket and USB clamp 6 mm lower
 [let sheet-upright-front [cut [ext-x upright-pts XF [+ XF T_UP]] #[
