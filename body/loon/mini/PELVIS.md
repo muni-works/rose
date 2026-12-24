@@ -20,7 +20,7 @@ Drawing: `pelvis_halves.loon`, run like the other one. The old plate and bracket
 
 **Do not make. Calculated and simulated only, all on a 2 mm grid unless it says otherwise.** It replaces the rear plate and the waist bracket below. Load: falls on the hoist with 100 mm slack, soft aluminum bars at hip forward/back and sideways, both legs loaded at the same moment, plus the waist's 264 N.m both ways on top.
 
-- **Two parts, three pieces:** `pelvis-half` is made twice, the right one is the same part turned half round. `waist-cage` once.
+- **Two parts, three pieces:** `pelvis-half` is made twice, the right one is the same part turned half round. `waist-cage` once. **Weight: 326 g per half, 228 g the cage, 880 g together** (from the exported files).
 - **Shape:** a ring in front of the hip-pitch motor and a tube round it. Tongues at 225 and 315 degrees join the halves, 2x M4 flat head each. The cage round the waist motor stands on top: ten posts, eight M4x16 class 12.9 (7 mm of thread) and two 4 mm pins with a pull-out thread per half. 4 instead of 5 mm, there's more metal round them.
 - **The motor goes into its half from the robot's middle,** its lugs run in channels. The earlier plan had the joint at the bottom, inside the motor's outline: the motor couldn't have been put in.
 - **Milled from 7075, with a reason:** ring, tube and the foot for the waist are one closed shape round the motor. Folded sheet can't carry the tilt of the hip motor in the room under the cover.
