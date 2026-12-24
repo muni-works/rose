@@ -163,19 +163,22 @@ Damping to set in the tested motor, the one that returns the most: RS00 0.54 N.m
 
 **Above 13 rad/s: nothing here is released** (coordinator, 2026-12-24). In this order:
 
-1. **On paper, for 16 rad/s, 18 for the RS00, plus the speed reading's error:** the cover, the plate and screws that hold the motors, and the coupling, with **what flies off if something lets go.** Today's cover is for a coupling that breaks at 14.
+1. **Done on paper (lymb, 2026-12-24, calculated by hand for 20 rad/s): cover, plates, screws and coupling hold.** A 150 g piece of the coupling leaves at 0.64 m/s, at 1.5 if the drive runs away. Torque is what loads the plates, and that doesn't grow. **Not calculated: the blow if the coupling jams.** It can bend the ring and damage screws and gears. After a jam: new ring, new screws, no motor used again unchecked. Audit's acceptance still covers the RS00 marked B up to 13 only.
 2. **Done on paper (nerv, 2026-12-24): the load box and the drive motors.** The box stays as drawn, 1 s at most per run and 2 minutes in between, as before ([`LOAD-BOX.md`](LOAD-BOX.md), "At 16 and 18 rad/s"). The drives, by RobStride's curves at 48 V:
 
    | Under test | Drive | Speed | Torque wanted | Drive's curve there / 10 % slow motor | Comes back | Damping | Drive's supply |
    |---|---|---|---|---|---|---|---|
    | RS00 | RS00 | 18 rad/s | 7 N.m | 10.9 / 10.0 | 81 W | 0.39 | 3.7 A of 4 |
-   | RS02 | RS00 | 16 | 11 | **11.9 / 11.1** | 116 W | 0.69 | 6.3 A of 10 |
+   | RS02 | RS00 | 16 | **10,** not 11 | 11.9 / 11.0 | 110 W | 0.63 | 5.5 A of 10 |
    | RS06 | RS02 | 16 | 17 | 17 (its peak, up to 23) / 17 | 197 W | 1.06 | **9.0 A of 10** |
    | EL05 | RS00 | 16 | 1.6 | 11.9 / 11.1 | 15 to 20 W | 0.10 | 0.6 A of 10 |
 
-   - **All four reach their speed.** The RS00 driving an RS02 has the least room: with 11 N.m it gets to about 17.8 rad/s, a slow one to 16.0. If it stays below 16, take 10 N.m.
+   - **All four reach their speed** (lymb read the curves too, same result). With 11 N.m an RS00 that's 10 % slow has nothing left at 16, so the RS02 gets 10 there.
    - **The RS02's supply has little room.** Warm windings can bring it to 10 A. Then its voltage drops and the run doesn't count: 15 N.m instead, 7.6 A cold, 181 W back.
-   - The drive's speed limit is then 17, and 19 for the RS00, unless lymb finds a larger reading error.
+   - **The RS02 as the drive may not accept 17 N.m.** Its manual contradicts itself: 0 to 14 N.m for `0x700B` and 0 to 16 A for `0x7018` in one table, up to 17 N.m and 23 A in another. 17 N.m need about 20 A. Read both back. If it stays at 14: 14 N.m, 173 W back, 6.9 A.
+   - **Run-up:** by the manual the drive accelerates at 20 rad/s² unless told otherwise (`0x7022`), so 16 rad/s takes 0.8 s and 18 takes 0.9. **The 1 s counts from the test speed,** the whole run is about 2 s.
+   - Speed watch in the program at 17, and 19 for the RS00: 1 rad/s above, our choice, the manuals give no accuracy (lymb). First at 3 rad/s: a white mark, filmed at 240 frames a second over 10 turns, against the reported speed. If ripple and overshoot in the log are over 0.5 rad/s together: stop and calculate again.
+   - **No plate and no coupling half for the EL05 yet** (lymb): that pair can't be built from the drawing.
 3. A written procedure. 4. The coordinator's yes and Cam's, as for every powered run.
 
 A free fall reaches 17, the RS00 28. **That comes before a robot leaves the hoist** and isn't planned yet: nerv's `STATUS.md`.
@@ -186,7 +189,8 @@ A free fall reaches 17, the RS00 28. **That comes before a robot leaves the hois
 - **If the drive doesn't switch off, the [load box](LOAD-BOX.md) takes it.** Highest bus voltage 65.0 V, 69.1 if channel 1 is dead. It then cuts the drive motor's supply by itself. **No test without the box, and none without its own test passed that day.**
 - **The drive motor has a second, separate supply:** 48 V, limit 4 A for the RS00 pair, 10 A for the others. **Never the robot's battery,** it can't be limited. In speed mode: in torque mode it would run away as soon as the tested motor goes limp.
 - **The tested motor gets the same torque limit `0x700B`,** also read back (audit).
-- **Limits in the drive motor, all set and read back before every run** (lymb): speed `0x7017` = 1 rad/s above the test speed, 14 at most. Torque `0x700B` = the table's value. Timeout `0x7028` = 2000, that's 100 ms, **off by default.** Run time 1 s in the program.
+- **Limits in the drive motor, all set and read back before every run** (lymb): torque `0x700B` = the table's value, and `0x7018`, the current limit the manual names for speed mode, to match. Timeout `0x7028` = 2000, that's 100 ms, **off by default.** Run time 1 s in the program.
+- **The speed limit `0x7017` doesn't count as a limit** (lymb, 2026-12-24, corrected). The manuals list it for position mode (CSP), and the drive runs in speed mode. It's still set, 1 rad/s above the test speed. **The program watches the speed and ends the run 1 rad/s above the test speed.** Without a program there are the torque limit, the supply's limit, the timeout and the switch. If the drive runs away, the box still holds: 371 W back at most ([`LOAD-BOX.md`](LOAD-BOX.md)).
 - **If all of that fails, the drive keeps pushing up to about 220 W.** That gets cut with the switch, not waited out. The box takes it for 3 s and longer.
 - **To stop, the drive motor goes limp. It isn't braked,** or it feeds back into its own supply.
 - Bus capacitor: 50 uF in all for RS00, RS02 and EL05, 150 for RS06. The motor's own capacitance counts and is measured first, unpowered.
@@ -207,7 +211,7 @@ A free fall reaches 17, the RS00 28. **That comes before a robot leaves the hois
 | Bus above 65.5 V | channel 1 of the box is dead | switch. Box out of use |
 | Bus above 69.5 V | the box doesn't hold, or its joint is open | switch, stay away for 5 minutes |
 | Bus falls to near 0, supply at its limit | the drive has shorted | switch. Motor is dead |
-| Speed goes up | drive motor not in speed mode | switch |
+| Speed goes up | drive motor not in speed mode, or its speed control fails | switch. Don't wait for the program |
 | Noise, smell, smoke, coupling running out of true | mechanical, or a burnt part | switch, stay away for 5 minutes |
 | No CAN answer | drive reset or dead | switch, treat it as dead |
 
@@ -219,7 +223,7 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 
 1. Write down type, serial number, **firmware version** and the overvoltage setting, if it can be read.
 2. Test the box, all steps (`LOAD-BOX.md`). **Then set the supply back for the motor: rewired, 48 V, at most 62 V in step 4, and checked with a meter,** because the box test went up to 70. A written tick for it, every time. Only then connect the motor and check the joints.
-3. Cover on, everyone in place. **Switch and timeout tried at 3 rad/s, box at 54 V:** once cut the supplies with the switch, once stop the commands. The shaft has to stop both times.
+3. Cover on, everyone in place. **Switch and timeout tried at 3 rad/s, box at 54 V:** once cut the supplies with the switch, once stop the commands. The shaft has to stop both times. **Then see whether `0x7017` does anything:** output free, limit at 2 rad/s, command 3. Whatever comes out, the program's speed watch gets tried too: watch at 2, command 3, it has to end the run.
 4. Shaft at rest, motor enabled at zero torque: raise its supply slowly from 48 to 61 V, box held at 64 V. **That needs longer than the window, so this step uses channel 2 alone,** with S2 on TEST (called jumper here). Conditions (audit): **drive motor's supply unplugged and locked out by the relay while the jumper is in,** tested motor's supply at 0.5 A at most with its own cut-off at 62 V, steps of 0.1 V above 58. **Stop raising as soon as it reports the fault,** and note that voltage. The 61 V are for RS00 B only, motors that are kept stop at 60.0. Back to 48 V, **jumper out, step 2 of the box test again.**
 5. 3 rad/s, box at 54 V. The bus settles at 54 V, **measured at the motor's connector,** and the box's light is on. That proves the joint under load. **Without that no 64 V window, in any run** (audit). Stop after 1 s. S1 off.
 6. The same with S1 on. **The box starts the 64 V window by itself,** 0.14 to 0.24 s after the bus reaches 54 V, for 0.2 to 0.4 s. The bus climbs from 54 to 60. Record for 10 s, commands keep coming. Then the drive motor goes limp.

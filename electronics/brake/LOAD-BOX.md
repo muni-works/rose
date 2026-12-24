@@ -37,6 +37,7 @@ Calculated with one more rad/s, because the drive's own speed limit sits 1 above
 - **Rest: 2 minutes between runs, as in `BENCH.md`.** The box needs none, a run warms the plate by a quarter of a degree. The rest is for the motors.
 - **If a run had to be cut by hand after more than 3 s:** no further run that day before the plate is back at room temperature and the box test has passed again, resistors measured.
 - **One of two resistors open:** 191 W at 64 V in the worst case, no longer enough for the RS06. The bus climbs until channel 2 helps, 69.2 V at most. Same end as before, and the box test finds it first.
+- **If the drive runs away, the box still holds** (its speed limit may not work in speed mode, see `BENCH.md`). Worst case an RS02 that's 10 % fast, driving an RS06: 371 W back at about 35 rad/s, up to 406 W at the shaft. Channel 1 takes at least 382 W at 64 V, channel 2 432 at 68. Bus at most 65.5 V, 69.5 with channel 1 dead. The resistors may take that for about 45 s. From `BENCH.md`'s limits and RobStride's curves, calculated.
 - **The relay cuts after about 40 J** instead of 30.
 - One combination of leads and resistor makes a channel switch at up to 80 kHz instead of 35. The transistor, its driver and the 12 V take that for a second, `R11` and `R31` get up to 0.9 W of their 1 W. Short leads avoid it.
 - The resistor times are read off TT's overload curve and hold on the maker's reference heatsink, our plate is judged by its weight.
