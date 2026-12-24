@@ -66,7 +66,8 @@ Needed before the robot ever stands without the hoist. It's the answer to "too h
 - **First sessions: elbow at most 8 degrees on both arms, and nothing in the hands.** The angle holds for the raised arm and the hanging one, the program enforces it. When the motors go off with a bent elbow, the forearm swings and turns hard into J3's stop (simulated). At 8 degrees with an empty hand every simulated hit stays below the 93 N.m where the stop's faces start to dent (at most 69). **With 0.35 kg in the hand one hit after a hard shove reached 96.** After a plain power loss nothing passes 60 N.m up to 30 degrees.
 - **After every fall, and after every drop into the strap: look at J3's stop faces and blocks.** A dent means no raised arm until the coordinator has seen it.
 - **After every fall, and after every drop into the strap, at each knee and ankle:**
-  - Bars: squeezed ones are replaced, always all bars of that joint. Then the knee's zero is set again by touching the stop.
+  - Bars: squeezed ones are replaced, always all bars of that joint. The same after any touch of the knee's stop at full motor torque.
+  - **The knee's zero is set again,** both knees, [`KNEE-ZERO.md`](KNEE-ZERO.md). An angle that has changed can mean a dent.
   - **Pockets in the foot part: measure the depth.** 0.1 mm or more deeper than when new: replace the foot part.
   - Knee and motors: play, and the paint marks on the screws.
   - **Covers at the back of the knee: cracks, sharp edges, loose screws.** A cracked cover comes off before anybody touches the leg.

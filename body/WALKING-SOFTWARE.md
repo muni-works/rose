@@ -205,7 +205,8 @@ Calculated for one knee, nothing measured or programmed.
 
 - **The metal stop starts at 110.5 degrees** (working design, was 120). The covers touch at about 115 with the deeper groove behind the knee.
 - **The knee's target ends at 107 degrees, never further.** The knee itself then goes to 108.7 at most.
-- **The motor's zero is set by touching the stop:** once after assembly and after every work on the knee, 5 degrees per second, at most 5 N.m, leg hanging free. The program's limit is that measured angle minus 3.5, and never more than 107. **No measured angle: the knee stays below 90.**
+- **The motor's zero is set by touching the stop,** by the written procedure in [`KNEE-ZERO.md`](KNEE-ZERO.md). The program's limit is that measured angle minus 3.5, and never more than 107. **No measured angle: the knee stays below 90,** except in that procedure.
+- **Past 100 degrees the program pushes with at most 8 N.m towards bending.** Holding back stays at the full 36. A motor has only one torque limit for both directions, so the program does it through the target: never further ahead of the measured angle than 8 N.m divided by the stiffness (1.5 degrees at 300 N.m/rad, 3 at 150). The squat isn't touched by it: in simulation the knee only holds back past 100 degrees, always with at least 11 N.m.
 - **Slow down before it:** target speed at most 4 per second times the angle still left to the limit. That's 40 deg/s at 10 degrees before it and 20 at 5.
 - **What the 108.7 covers:** squats at up to 3 rad/s, 30 % more weight on one knee than its half, the weight counted 15 % too low, a soft controller (150 N.m/rad, damping 8), and a leg in the air at up to 16 rad/s. The knee motor gives 36 N.m at most.
 - **Without slowing down it doesn't work:** from a squat at 2 rad/s the knee would run well past the stop's start.
@@ -218,21 +219,31 @@ Calculated for one knee, nothing measured or programmed.
 | stop faces on thigh and shin, 0.05 mm each | 0.18 |
 | bar 0.1 mm longer, pocket 0.05 mm shallower | 0.27 |
 | screw holes of the motor and the shin's pins | 0.34 |
-| play in the knee's gear, assumed, not measured | 0.25 |
-| zero set by gauge instead of by the stop, assumed | 0.5 |
+| play in the knee's gear: **ASSUMED,** line 15 on the [measuring page](measure/RS06.md) | 0.25 |
+| zero set by gauge instead of by the stop: **ASSUMED** | 0.5 |
 | **all of it** | **1.5** |
 | **with the zero set by touching the stop** (play, reading, give) | **0.45** |
 
 - Of the 1.8 degrees as drawn, 0.3 are left without touching the stop and 1.35 with it. With a target of 108 it would be 0.7 as drawn and less than nothing without touching, so it went to 107.
 - **A pocket dented by 0.1 mm moves the stop 0.2 degrees later.** That costs room at the covers, not here. All late errors together: 0.6 degrees, about 0.6 mm less between the covers.
 
-**A slow touch doesn't dent the bars.** One bar alone gives way from about 87 N.m, both from about 175 (weakest metal of its class). If the zero is 3.5 degrees wrong, the program reaches the stop at about 14 deg/s and presses with 46 to 54 N.m, 83 with the motor's full torque behind it. Setting the zero: 17. **It can dent them** if the motor also pushes at full torque with the robot's weight on that knee (127), or without slowing down at 1 rad/s and more (130 to 290).
+**Touching the stop slowly.** One bar alone gives way from about 87 N.m, both from about 175 (weakest metal of its class). Calculated for a zero that is 3.5 degrees wrong, so the program arrives at about 14 deg/s:
+| What pushes | N.m at the stop | Bars |
+|---|---:|---|
+| setting the zero, 5 N.m | up to 17 | not dented |
+| program, with the 8 N.m limit | 31 to 39 | not dented |
+| the same with the robot's weight on that knee | 70 to 76 | shouldn't dent, but close |
+| full motor torque, without weight | 78 to 83 | **may dent one bar** |
+| full motor torque with weight | 124 to 127 | **may dent one bar** |
+| arriving without slowing down, 1 rad/s or more | 130 to 290 | **may dent them** |
+
+**After any touch at full motor torque or without slowing down: look at the bars and set the zero again,** as after a fall.
 
 ## Deep squat with the new hips: arms first
 Calculated with the covers, nothing measured or programmed.
 
 - **Trunk leans 30 degrees.** In simulation it then takes a push of 4 N.s backward at the bottom, 8 of 8.
-- **It ends at the program's knee limit, 107.** Hip about 95, ankle about 42, hips about 50 mm higher than in the squat to 120 planned before. Simulated with 108: pushed 4 and 6 N.s backward it stays up, 4 of 4 each.
+- **It ends at the program's knee limit, 107.** Hip about 95, ankle about 42, hips 50 to 55 mm higher than in the squat to 120 planned before. Simulated: pushed 6 N.s backward it stays up, 3 of 3.
 - **Arms before hips.** The hip starts down only when both arms report they are in place. If one isn't, the squat doesn't start.
 - **Pose for now: arms straight down or up to 30 back, 12 degrees outward.** More than 20 mm to the thighs. Hanging at 3 outward they touch, and about 30 forward they come down to 0 to 15 mm.
 - Arms 90 forward would also clear the thighs, but the rule against raised arms still stands. Once it's lifted: at most 1 minute, counted from when the arms go up. **If the squat stops halfway, come up first, then lower the arms.**
