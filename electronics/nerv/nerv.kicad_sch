@@ -14233,7 +14233,7 @@
 					)
 				)
 			)
-			(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET B)"
+			(property "Value" "ISC022N10NM6 100V 2.2mR (FET B)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -17643,7 +17643,7 @@
 					)
 				)
 			)
-			(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET B)"
+			(property "Value" "ISC022N10NM6 100V 2.2mR (FET B)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -21053,7 +21053,7 @@
 					)
 				)
 			)
-			(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET B)"
+			(property "Value" "ISC022N10NM6 100V 2.2mR (FET B)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -24463,7 +24463,7 @@
 					)
 				)
 			)
-			(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET B)"
+			(property "Value" "ISC022N10NM6 100V 2.2mR (FET B)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -47138,7 +47138,7 @@
 				)
 			)
 		)
-		(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET B)"
+		(property "Value" "ISC022N10NM6 100V 2.2mR (FET B)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -48560,7 +48560,7 @@
 				)
 			)
 		)
-		(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET B)"
+		(property "Value" "ISC022N10NM6 100V 2.2mR (FET B)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -49982,7 +49982,7 @@
 				)
 			)
 		)
-		(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET B)"
+		(property "Value" "ISC022N10NM6 100V 2.2mR (FET B)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -51404,7 +51404,7 @@
 				)
 			)
 		)
-		(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET B)"
+		(property "Value" "ISC022N10NM6 100V 2.2mR (FET B)"
 			(at 0 -3.81 0)
 			(effects
 				(font

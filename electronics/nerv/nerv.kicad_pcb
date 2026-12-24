@@ -7257,7 +7257,7 @@
 				)
 			)
 		)
-		(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET B)"
+		(property "Value" "ISC022N10NM6 100V 2.2mR (FET B)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-0000000001b6")
@@ -7338,7 +7338,7 @@
 				)
 			)
 		)
-		(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET B)"
+		(property "Value" "ISC022N10NM6 100V 2.2mR (FET B)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-0000000001b9")
@@ -7419,7 +7419,7 @@
 				)
 			)
 		)
-		(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET B)"
+		(property "Value" "ISC022N10NM6 100V 2.2mR (FET B)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-0000000001bc")
@@ -7500,7 +7500,7 @@
 				)
 			)
 		)
-		(property "Value" "PSMN5R5-100YSF 100V 5.6mR (FET B)"
+		(property "Value" "ISC022N10NM6 100V 2.2mR (FET B)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-0000000001bf")
@@ -47031,6 +47031,106 @@
 		(layer "F.Cu")
 		(uuid "00000000-0000-0000-0000-0000000011f8")
 		(hatch edge 0.508)
+		(priority 13)
+		(connect_pads yes
+			(clearance 0.2)
+		)
+		(min_thickness 0.2)
+		(filled_areas_thickness no)
+		(fill yes
+			(thermal_gap 0.508)
+			(thermal_bridge_width 0.508)
+		)
+		(polygon
+			(pts
+				(xy 8.2 56.7)
+				(xy 13.9 56.7)
+				(xy 13.9 58.65)
+				(xy 8.2 58.65)
+			)
+		)
+	)
+	(zone
+		(net 114)
+		(net_name "P2_OUT")
+		(layer "F.Cu")
+		(uuid "00000000-0000-0000-0000-0000000011f9")
+		(hatch edge 0.508)
+		(priority 13)
+		(connect_pads yes
+			(clearance 0.2)
+		)
+		(min_thickness 0.2)
+		(filled_areas_thickness no)
+		(fill yes
+			(thermal_gap 0.508)
+			(thermal_bridge_width 0.508)
+		)
+		(polygon
+			(pts
+				(xy 68.45 56.7)
+				(xy 74.15 56.7)
+				(xy 74.15 58.65)
+				(xy 68.45 58.65)
+			)
+		)
+	)
+	(zone
+		(net 136)
+		(net_name "P3_OUT")
+		(layer "F.Cu")
+		(uuid "00000000-0000-0000-0000-0000000011fa")
+		(hatch edge 0.508)
+		(priority 13)
+		(connect_pads yes
+			(clearance 0.2)
+		)
+		(min_thickness 0.2)
+		(filled_areas_thickness no)
+		(fill yes
+			(thermal_gap 0.508)
+			(thermal_bridge_width 0.508)
+		)
+		(polygon
+			(pts
+				(xy 19.65 16.35)
+				(xy 25.35 16.35)
+				(xy 25.35 18.3)
+				(xy 19.65 18.3)
+			)
+		)
+	)
+	(zone
+		(net 158)
+		(net_name "P4_OUT")
+		(layer "F.Cu")
+		(uuid "00000000-0000-0000-0000-0000000011fb")
+		(hatch edge 0.508)
+		(priority 13)
+		(connect_pads yes
+			(clearance 0.2)
+		)
+		(min_thickness 0.2)
+		(filled_areas_thickness no)
+		(fill yes
+			(thermal_gap 0.508)
+			(thermal_bridge_width 0.508)
+		)
+		(polygon
+			(pts
+				(xy 72.75 13.2)
+				(xy 78.45 13.2)
+				(xy 78.45 18.3)
+				(xy 72.75 18.3)
+			)
+		)
+	)
+	(zone
+		(net 92)
+		(net_name "P1_OUT")
+		(layer "F.Cu")
+		(uuid "00000000-0000-0000-0000-0000000011fc")
+		(hatch edge 0.508)
 		(priority 10)
 		(connect_pads yes
 			(clearance 0.2)
@@ -47054,7 +47154,7 @@
 		(net 92)
 		(net_name "P1_OUT")
 		(layer "F.Cu")
-		(uuid "00000000-0000-0000-0000-0000000011f9")
+		(uuid "00000000-0000-0000-0000-0000000011fd")
 		(hatch edge 0.508)
 		(priority 11)
 		(connect_pads yes
@@ -47079,7 +47179,7 @@
 		(net 114)
 		(net_name "P2_OUT")
 		(layer "F.Cu")
-		(uuid "00000000-0000-0000-0000-0000000011fa")
+		(uuid "00000000-0000-0000-0000-0000000011fe")
 		(hatch edge 0.508)
 		(priority 10)
 		(connect_pads yes
@@ -47104,7 +47204,7 @@
 		(net 136)
 		(net_name "P3_OUT")
 		(layer "F.Cu")
-		(uuid "00000000-0000-0000-0000-0000000011fb")
+		(uuid "00000000-0000-0000-0000-0000000011ff")
 		(hatch edge 0.508)
 		(priority 10)
 		(connect_pads yes
@@ -47129,7 +47229,7 @@
 		(net 136)
 		(net_name "P3_OUT")
 		(layer "F.Cu")
-		(uuid "00000000-0000-0000-0000-0000000011fc")
+		(uuid "00000000-0000-0000-0000-000000001200")
 		(hatch edge 0.508)
 		(priority 11)
 		(connect_pads yes
@@ -47154,7 +47254,7 @@
 		(net 158)
 		(net_name "P4_OUT")
 		(layer "F.Cu")
-		(uuid "00000000-0000-0000-0000-0000000011fd")
+		(uuid "00000000-0000-0000-0000-000000001201")
 		(hatch edge 0.508)
 		(priority 10)
 		(connect_pads yes
@@ -47179,7 +47279,7 @@
 		(net 158)
 		(net_name "P4_OUT")
 		(layer "F.Cu")
-		(uuid "00000000-0000-0000-0000-0000000011fe")
+		(uuid "00000000-0000-0000-0000-000000001202")
 		(hatch edge 0.508)
 		(priority 11)
 		(connect_pads yes
@@ -47204,7 +47304,7 @@
 		(net 205)
 		(net_name "VIN_S")
 		(layer "In5.Cu")
-		(uuid "00000000-0000-0000-0000-0000000011ff")
+		(uuid "00000000-0000-0000-0000-000000001203")
 		(hatch edge 0.508)
 		(priority 10)
 		(connect_pads yes
@@ -47229,7 +47329,7 @@
 		(net 199)
 		(net_name "VIN")
 		(layer "In5.Cu")
-		(uuid "00000000-0000-0000-0000-000000001200")
+		(uuid "00000000-0000-0000-0000-000000001204")
 		(hatch edge 0.508)
 		(priority 10)
 		(connect_pads yes

@@ -126,7 +126,7 @@
   "why": "drain to source: this port can't be cut any more; the button still opens the breaker (Q7, D43, U2), nothing here reaches that path, and BUS_CUT does the same. Gate short: the port chip is lost, see U11"
  },
  "Q21": {
-  "value": "PSMN5R5-100YSF 100V 5.6mR (FET B)",
+  "value": "ISC022N10NM6 100V 2.2mR (FET B)",
   "ends": "P1_OUT (D), P1_SRC (S) | P1_GB (G)",
   "by": "nerv",
   "safe": true,
@@ -161,7 +161,7 @@
   "why": "drain to source: this port can't be cut any more; the button still opens the breaker (Q7, D43, U2), nothing here reaches that path, and BUS_CUT does the same. Gate short: the port chip is lost, see U12"
  },
  "Q22": {
-  "value": "PSMN5R5-100YSF 100V 5.6mR (FET B)",
+  "value": "ISC022N10NM6 100V 2.2mR (FET B)",
   "ends": "P2_OUT (D), P2_SRC (S) | P2_GB (G)",
   "by": "nerv",
   "safe": true,
@@ -196,7 +196,7 @@
   "why": "drain to source: this port can't be cut any more; the button still opens the breaker (Q7, D43, U2), nothing here reaches that path, and BUS_CUT does the same. Gate short: the port chip is lost, see U13"
  },
  "Q23": {
-  "value": "PSMN5R5-100YSF 100V 5.6mR (FET B)",
+  "value": "ISC022N10NM6 100V 2.2mR (FET B)",
   "ends": "P3_OUT (D), P3_SRC (S) | P3_GB (G)",
   "by": "nerv",
   "safe": true,
@@ -231,7 +231,7 @@
   "why": "drain to source: this port can't be cut any more; the button still opens the breaker (Q7, D43, U2), nothing here reaches that path, and BUS_CUT does the same. Gate short: the port chip is lost, see U14"
  },
  "Q24": {
-  "value": "PSMN5R5-100YSF 100V 5.6mR (FET B)",
+  "value": "ISC022N10NM6 100V 2.2mR (FET B)",
   "ends": "P4_OUT (D), P4_SRC (S) | P4_GB (G)",
   "by": "nerv",
   "safe": true,

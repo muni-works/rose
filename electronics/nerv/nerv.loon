@@ -261,7 +261,9 @@
     [cfp [str "C" [+ 104 k]] "22n 100V X7R (gate slew)" C0603 [str p "_GB"] "GND"]
     [part [str "Q" [+ 10 n]] "nerv:NMOS_LFPAK88" "PSMN2R3-100SSE 100V 2.3mR (FET A, hot-swap type)" "Package_TO_SOT_SMD:LFPAK88"
        #["1" [str p "_GB"] "2" [str p "_SRC"] "3" [str p "_SRC"] "4" [str p "_SRC"] "5" [str p "_SH"]]]
-    [part [str "Q" [+ 20 n]] "nerv:NMOS_LFPAK56" "PSMN5R5-100YSF 100V 5.6mR (FET B)" LFPAK
+    ;; FET B, Infineon PG-TSON-8: ITS METAL FACE IS WIDER THAN THE PADS at the end towards the source pins, over solder mask: 0.4 mm on each
+    ;; side, 0.6 mm with the largest part 0.15 mm out of place. So the drain's own area reaches under it (marked "metal face" below).
+    [part [str "Q" [+ 20 n]] "nerv:NMOS_LFPAK56" "ISC022N10NM6 100V 2.2mR (FET B)" LFPAK
        #["4" [str p "_GB"] "1" [str p "_SRC"] "2" [str p "_SRC"] "3" [str p "_SRC"] "5" [str p "_OUT"]]]
     [r [str "R" [+ 106 k]] "10k" "+3V3" [str p "_FLTT"]]
     [r [str "R" [+ 107 k]] "47k (EN pull-down)" [str p "_EN"] "GND"]
@@ -700,6 +702,11 @@
 [EcadPourRect "P2_SRC" "F.Cu" 69.60 52.70 75.00 56.20 10.0]
 [EcadPourRect "P3_SRC" "F.Cu" 18.80 18.80 24.20 22.30 10.0]
 [EcadPourRect "P4_SRC" "F.Cu" 71.30 18.80 76.70 22.30 10.0]
+;; metal face of Q21 to Q24: the drain's area reaches past the largest part 0.15 mm out of place, so ground keeps 0.3 mm
+[EcadPourRect "P1_OUT" "F.Cu" 8.20 56.70 13.90 58.65 13.0]
+[EcadPourRect "P2_OUT" "F.Cu" 68.45 56.70 74.15 58.65 13.0]
+[EcadPourRect "P3_OUT" "F.Cu" 19.65 16.35 25.35 18.30 13.0]
+[EcadPourRect "P4_OUT" "F.Cu" 72.75 13.20 78.45 18.30 13.0]
 [EcadPourRect "P1_OUT" "F.Cu" 8.60 57.00 16.90 65.00 10.0]
 [EcadPourRect "P1_OUT" "F.Cu" 5.10 59.00 8.80 60.50 11.0]
 [EcadPourRect "P2_OUT" "F.Cu" 68.80 57.00 77.10 65.00 10.0]

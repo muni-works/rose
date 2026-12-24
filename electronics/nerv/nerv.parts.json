@@ -79,6 +79,7 @@
  {"value": "PESD2CANFD24LT-Q", "footprint": "SOT-23", "maker": "Nexperia", "mpn": "PESD2CANFD24LT-QR", "lcsc": "C6952426"},
  {"value": "2N7002", "footprint": "SOT-23", "maker": "Nexperia", "mpn": "2N7002,215", "lcsc": "C65189"},
  {"value": "PSMN2R3-100SSE 100V 2.3mR", "footprint": "LFPAK88", "maker": "Nexperia", "mpn": "PSMN2R3-100SSEJ", "lcsc": "C7508970"},
+ {"value": "ISC022N10NM6 100V 2.2mR", "footprint": "LFPAK56", "maker": "Infineon", "mpn": "ISC022N10NM6ATMA1", "lcsc": "C6061656"},
  {"value": "PSMN5R5-100YSF 100V 5.6mR", "footprint": "LFPAK56", "maker": "Nexperia", "mpn": "PSMN5R5-100YSFX", "lcsc": "C7508977"},
  {"value": "SS510 100V 5A", "footprint": "D_SMC", "maker": "MDD", "mpn": "SS510C", "lcsc": "C19229"},
  {"value": "ES5D 200V 5A 35ns", "footprint": "D_SMC", "maker": "GOODWORK", "mpn": "ES5D", "lcsc": "C2943754"},
