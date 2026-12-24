@@ -62,7 +62,7 @@ Once, not per session. Until all of it is ticked, there is no session at all.
 ## Cut-off closed
 **The motors switch on for the first time in box 12, so box 11 comes before it and stays ticked until the end.** After every start nerv only arms once the stop button was pressed and turned back.
 
-- [ ] 9. **Battery** charged for the session. The robot sits down and switches its motors off at 42 V at the latest.
+- [ ] 9. **Battery** charged for the session. The robot sits down and switches its motors off at 42 V at the latest. **Battery or bench supply at 44 V or more, otherwise the ports stay off.** That's intended, not a fault.
 - [ ] 10. **Limits read back:** the program shows the torque and joint limits of every motor, and they are the ones above. **Again after every power-up:** the motors forget a limit written this way when the power goes. **J7 and the hand: 2.5 N.m,** before either is switched on ([why](arm/study/layout/LIMITS.md#current-before-j4-is-powered)).
 - [ ] 11. **Nobody within 1.5 m of the feet,** in any direction, as long as the motors can switch on, the person with the stop button included. **2.5 m from the shoulder** if anything is in a hand. **Nobody within reach of the head,** also with the motors off: without power it can drop to its stop and squeeze a finger.
 - [ ] 12. **Battery cut-off** pulled once with the motors holding a small load, the strap tight: they lose power. Close it again. One person stays at it and does nothing else.
