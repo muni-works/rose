@@ -15,6 +15,26 @@ Drawing: `pelvis_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>
 
 The first two are no longer folded. They keep their old names because other files import them.
 
+## New pelvis: two halves and a cage, not drawn yet
+**Do not make. Calculated and simulated only, all on a 2 mm grid unless it says otherwise.** It replaces the rear plate and the waist bracket below. Load: falls on the hoist with 100 mm slack, soft aluminum bars at hip forward/back and sideways, both legs loaded at the same moment, plus the waist's 264 N.m both ways on top.
+
+- **Shape:** one half per hip-pitch motor, a ring in front of the motor and a tube round it. The halves meet in the middle, with a lap joint at the bottom. A cage round the waist motor sits on top: eight posts, eight M4 class 12.9 and two 5 mm pins per half.
+- **Milled from 7075, with a reason:** ring, tube and the foot for the waist are one closed shape round the motor. Folded sheet can't carry the tilt of the hip motor in the room under the cover.
+
+| Case | Halves | Cage, ring 6 thick | Worst waist screw | Worst ring screw |
+|---|---:|---:|---:|---:|
+| all screws tight | 2.3 | 1.65 | 3.6 kN | 3.3 kN |
+| worst waist screw loose | 2.0 | 1.49 | 4.6 kN | 3.7 kN |
+| worst ring screw loose | 1.9 | 1.7 | 3.4 kN | 3.7 kN |
+
+- **M3 into the motor's housing: the housing's metal isn't known.** Margin of the thread: 2.9 in 6061, 1.8 with one screw loose. **In weak cast aluminum only 1.9, and 1.15 with one loose.** By hand, with an earlier load of 1.8 kN per screw, 3.0 with one loose. **To be done again with the 3.3 and 3.7 above.**
+- **Screws:** M3x10 flat head class 12.9, 1.2 N.m, medium threadlocker, a paint mark on all six. The two lowest holes stay empty on purpose.
+- **A loose ring screw found:** screws and threads get checked before the next session. If one came loose in a fall, all of that ring's screws are changed.
+- **Any ring screw missing, or the bar at the forward/back stop missing: no session.** Without that bar the block is at 0.8 and the nose on the hip arm at 1.2 (0.5 mm grid). With it at 1.7 and 1.5.
+- **Forward/back stop:** the bar swells from 5.5 to about 6.6 mm when it's squashed (by hand), in a gap 7 high. The ring gets a groove 1.2 deep under its free part.
+- **Heat:** the pitch motor sits under a closed cover. By hand 35 to 40 degrees above the room in long walking, a rough guess. **On the list for the first sessions: read the motor's own temperature.**
+- **Open:** fine grid on the final shape, what takes the sideways force if the ring's joint opens for a moment, changing a motor tried in 3D with real tools, nothing catching at the stop with the thigh turned and tilted.
+
 ## Why it changed
 - **The old parts had no motor holes,** and held the RS06 from the back, where it has none.
 - **Folded sheet isn't strong enough for the waist bracket.** My first redraw used 3.2 mm folded sheet. The motor's load peels its tabs off: margin 0.25.
