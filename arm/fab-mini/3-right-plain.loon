@@ -1,5 +1,0 @@
-; FOR 411 mm SHOULDERS, NOT USED FOR NOW (2026-12-23): the shoulders get narrower again, so this shape will change. NOT RELEASED, DO NOT MAKE.
-; NOT RELEASED, DO NOT MAKE: nothing is made before the exported file is measured and the first RS02, RS00 and EL05 are checked. 7075-T651 (the file still says al6061, only for the colour).
-; 3-right-plain of the lymb mini, LEFT arm, back side, no pad. Drawn in ../lymb_mini_folded.loon
-[use arm.lymb_mini_folded [p3-right-plain]]
-[root p3-right-plain "al6061"]

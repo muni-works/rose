@@ -1,36 +1,20 @@
-; Parts 2 to 5 in here: FOR 411 mm SHOULDERS, NOT USED FOR NOW (2026-12-23): the shoulders get narrower again, so this shape will change. NOT RELEASED, DO NOT MAKE.
-; mini shoulder with plain metal stops: chest block, chest plate, part 2. DO NOT MAKE: drawn, nothing exported or measured.
-; Cam, 2026-12-23: no rubber, no coil. Replaces the two rings, cage and ties of study/arm-range/j1-stop.
+; lymb mini: chest plate (part 1) and J1's stop block, right arm. DO NOT MAKE, NOT RELEASED: calculated only.
+; Part 2 is in lymb_mini_part2.loon, the left arm in lymb_mini_left.loon. Metal stops only, no rubber, no coil.
 ;
 ; FRAME    z = J1's axis, 0 = its front face, + away from the chest. x forward, y up. Arm hanging = -y.
-;          J2's axis lies along x at z = hj. Angles in the plane: 0 = down, + = forward (as in study/arm-range/j1-stop).
-; J1 STOP  one lug under part 2's floor, one curved block on the chest in front. Metal meets at -80 and +185 deg.
-; J2 STOP  none added: a pad milled on the front part 3 lands on the edges of part 2's FRONT cheek, under the shoulder's front cap. Metal meets at 2.5 and 189 deg outward,
-;          counted from J1's own plane (10 deg off vertical). One side only: J2's cable loop lies in the back cap.
-; IMPORT   run with VCAD_LOON_PATH set to the repo root. lymb_mini_folded.loon takes plate, block and part 2 from here
+;          Angles in the plane: 0 = down, + = forward (as in study/arm-range/j1-stop).
+; J1 STOP  one lug under part 2, one curved block on the chest in front. Metal meets at -80 and +185 deg.
+; IMPORT   run with VCAD_LOON_PATH set to the repo root.
 
-[use shared.robstride [holes ring-pts RS02_FRONT_PTS RS02_OUT_PTS RS02_PIN_PTS]]
-[let q   0.0]                      ; J1's angle
+[use shared.robstride [holes RS02_FRONT_PTS]]
 
 [let zp   4.0]                     ; chest plate's outer face
-[let zpi -2.35]                    ; its inner face and the motor's front: 6.35 mm (1/4 inch), grown 2.35 inward with rose, 2026-12-24. The output now ends at z 1.65, part 2's hub still has to follow
-[let zf  13.5]                     ; underside of part 2's floor
-[let zt  20.5]                     ; its top. The sleeve's skin lies 1.5 above it
-[let zf2 12.4]                     ; underside inside r 37: thicker there, because J2's stop twists the floor. The cable's spiral ends at 11.7
-[pub let hj 76.0]                     ; J2's axis (was 62; Cam chose the covered look, 2026-12-23)
-[let sink 4.0]                     ; J2's screw heads lie this deep in the cheek, 4 mm of metal stay under them
-[let r-hub 19.0]                   ; the hub gets this wide 2 mm above the RS02's fixed ring
-[let r-cab 36.0]                   ; the cable's flat spiral lies between the hub and this
+[let zpi -2.35]                    ; its inner face and the motor's front: 6.35 mm (1/4 inch), grown 2.35 inward with rose, 2026-12-24.
+[let zf  13.5]                     ; the stop block ends 0.4 below this
 [let r1  38.5] [let r2 46.0]       ; lug and block
-[let h-lug 12.0]                   ; lug's half width, deg
 [let b-mid 90.0] [let b-half 35.5] ; block: 54.5 to 125.5 deg, so each end sits next to a screw
-[let a-lug 217.5]                  ; lug at q = 0
-[let xc  48.1]                     ; cheek's inner face
-[pub let tc 8.0]                     ; its thickness
-[let xs  42.6]                     ; the shoulders start here, 0.1 behind part 3's inner face
 
 [material "steel" 0.6 0.6 0.62 0.95 0.3]
-[material "al6061" 0.675 0.695 0.72 0.92 0.22]
 [material "al7075" 0.675 0.695 0.72 0.92 0.22]
 [let bx   [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
 ; round things as many-sided outlines, pushed up along z: these export cleanly
@@ -41,7 +25,6 @@
 [pub let arcp [fn [r a0 a1 n] [map [fn [k] [pol r [+ a0 [/ [* [- a1 a0] k] n]]]] [range 0 [+ n 1]]]]]
 [pub let cz   [fn [r z0 z1] [prism [map [fn [k] [pol r [* k 3.75]]] [range 0 96]] z0 z1]]]
 [let turn [fn [a o] [rotate 0.0 0.0 a o]]]
-[let big  200.0]
 ; ring sector: a = middle, h = half width, both deg, a counted from down
 [let sector [fn [ra rb z0 z1 a h] [let m [- a 90.0]]
   [prism [flatten #[[arcp rb [- m h] [+ m h] 16] [arcp ra [+ m h] [- m h] 16]]] z0 z1]]]
@@ -75,37 +58,7 @@
 [pub let plate [difference [union [union [cyl 22.0 -3.0 5.0] cab-slot] [union motor-screws [union [pins -3.0 9.0] [union [screws 2.15 -3.0 9.0] back-screws]]]]
                        [intersection lim4 [union [cyl 54.0 zpi zp] ears]]]]
 
-; ---- part 2, 6061-T6, milled from one block ----
-[let r-low 53.5] [let r-top 60.0] [let z-low 22.0]   ; outer radius below and above z-low: the chest's skin ends there (rose)
-[let z-foot 29.0]                  ; the cheeks are wide up to here
-[let y-w 40.0]                     ; half width at the floor
-; J2's stop. The pad is a piece of a ring on part 3, r-p1 to r-p2 from J2's axis, inside the screw heads at 36.5. The cheek it lands on is narrower: 2 x w-f
-[let w-f 19.5]
-; floor, feet and both cheeks are ONE outline pushed along y; then each cheek's shape is cut out of it. One outline, so the whole part exports as one body.
-; feet: inside the front cheek, because r-low takes the outside away, in steps that stay 1.5 under the sleeve's edge
-[let segs [fn [v] [map [fn [k] [let a [nth v k]] [let b [nth v [if [= k [- [len v] 1]] 0 [+ k 1]]]] [line [nth a 0] [nth a 1] [nth b 0] [nth b 1]]] [range 0 [len v]]]]]
-[let xo [+ xc tc]] [let xob [- 0.0 xo]] [let xcb [- 0.0 xc]] [let ztop [+ hj 30.0]]
-[let u-front #[#[xob zf] #[xo zf] #[xo ztop] #[xc ztop] #[xc 28.0] #[44.5 28.0] #[44.5 25.5] #[38.5 25.5] #[38.5 23.0] #[30.0 23.0] #[30.0 zt] #[xcb zt] #[xcb ztop] #[xob ztop]]]
-[let u-body [fn [s] [let o [extrude 0.0 [* 2.0 y-w] 0.0 [sketch 0.0 [- 0.0 y-w] 0.0 1.0 0.0 0.0 0.0 0.0 1.0 [segs u-front]]]] [if [> s 0.0] o [turn 180.0 o]]]]
-; what comes off beside and above a cheek, w = its half width
-[let around [fn [s w] [extrude 25.0 0.0 0.0 [sketch [if [> s 0.0] 45.0 -70.0] 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0
-  [segs [flatten #[#[#[-50.0 z-foot] #[[- 0.0 w] z-foot]] [map [fn [k] [let a [* RAD [- 180.0 [* k 5.0]]]] #[[* w [cos a]] [+ hj [* w [sin a]]]]] [range 0 37]]
-    #[#[w z-foot] #[50.0 z-foot] #[50.0 140.0] #[-50.0 140.0]]]]]]]]]
-[let j2-holes [translate 0.0 0.0 hj [rotate 0.0 90.0 0.0 [union [holes RS02_OUT_PTS 4.5 -80.0 160.0]
-  [union [holes RS02_OUT_PTS 7.8 [- [+ xc tc] sink] 20.0] [holes RS02_OUT_PTS 7.8 [- [- sink 20.0] [+ xc tc]] 20.0]]]]]]
-[let part2-solid [fn [s] [union [difference [union [around s w-f] [around [- 0.0 s] 24.0]] [u-body s]]
-  [union [union [cz 46.0 [- zf 0.1] [- zt 0.3]] [cz 37.0 zf2 [- zt 1.0]]]
-  [union [union [cz 15.0 zp 15.0] [cz r-hub 5.5 15.5]]
-         [sector r1 r2 [+ zp 0.4] 16.0 [if [> s 0.0] a-lug [- 360.0 a-lug]] h-lug]]]]]]
-[let pring [fn [r z0 z1] [prism [map [fn [k] [pol r [* k [/ 360.0 48.0]]]] [range 0 48]] z0 z1]]]
-[let pholes [fn [pts d z0 l] [let one [fn [p] [translate [nth p 0] [nth p 1] 0.0 [pring [/ d 2.0] z0 [+ z0 l]]]] [fold [one [nth pts 0]] [fn [a p] [union a [one p]]] [slice pts 1 [len pts]]]]]]
-[let part2-cuts [fn [s] [union [union [pholes RS02_OUT_PTS 4.5 0.0 30.0] [pholes RS02_OUT_PTS 7.8 17.5 20.0]]        ; J1: 6x M4x20 cut to 18, 13.5 mm under the head, heads 1.5 mm proud
-  [union [pholes RS02_PIN_PTS 4.1 0.0 7.0] [union j2-holes [sector 24.0 35.0 0.0 30.0 [if [> s 0.0] 270.0 90.0] 11.0]]]]]]        ; cable goes through toward the arm's back
-[let part2-of [fn [s] [difference [part2-cuts s] [intersection [turn 1.875 [union [cz r-low 0.0 [+ z-low 5.0]] [cz r-top z-low 140.0]]] [part2-solid s]]]]]
-[pub let part2 [turn q [part2-of 1.0]]]
-[pub let part2-left [part2-of -1.0]]      ; corners cut to 60, so the hole in the chest's skin stays small
-
 [assembly
- #[[part "plate" plate "al7075"] [part "block" chest-block "steel"] [part "part2" part2 "al6061"]]
- #[[instance "plate_i" "plate" 0.0 0.0 0.0] [instance "block_i" "block" 0.0 0.0 0.0] [instance "part2_i" "part2" 0.0 0.0 0.0]]
+ #[[part "plate" plate "al7075"] [part "block" chest-block "steel"]]
+ #[[instance "plate_i" "plate" 0.0 0.0 0.0] [instance "block_i" "block" 0.0 0.0 0.0]]
  #[] "plate_i"]

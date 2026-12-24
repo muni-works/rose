@@ -1,4 +1,0 @@
-; NOT THE CHOSEN LOOK (2026-12-23): the smooth closed shells in ../lymb_mini.loon are the target. Kept for reference, do not print.
-; shell-4-forearm-b of the lymb mini, right arm. DO NOT MAKE until its exported file has been measured. Drawn in ../lymb_mini_folded.loon
-[use arm.lymb_mini_folded [shell-fo-b]]
-[root shell-fo-b "pa12"]

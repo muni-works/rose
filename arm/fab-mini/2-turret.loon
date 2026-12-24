@@ -1,5 +1,0 @@
-; FOR 411 mm SHOULDERS, NOT USED FOR NOW (2026-12-23): the shoulders get narrower again, so this shape will change. NOT RELEASED, DO NOT MAKE.
-; NOT RELEASED, DO NOT MAKE: J1's cable cuts (../lymb_mini_cables.loon) are not in yet, and nothing is made before the exported file is measured and the first RS02 is checked.
-; 2-turret of the lymb mini, right arm. J2 76 mm from J1's face, 7075-T651. Drawn in ../lymb_mini_shoulder.loon
-[use arm.lymb_mini_shoulder [part2]]
-[root part2 "al6061"]

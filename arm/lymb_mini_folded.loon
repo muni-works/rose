@@ -1,4 +1,4 @@
-; Parts 2 to 5 in here: FOR 411 mm SHOULDERS, NOT USED FOR NOW (2026-12-23): the shoulders get narrower again, so this shape will change. NOT RELEASED, DO NOT MAKE.
+; OUTDATED, DO NOT MAKE. Older arm for 411 mm shoulders, kept for reference only. The current parts are lymb_mini_shoulder.loon, lymb_mini_part2.loon to lymb_mini_part5.loon, lymb_mini_j2_tab.loon and lymb_mini_left.loon. Part 2 is left out here on purpose.
 ; lymb_mini_folded -- the lymb mini's folded frame, front-mounted. 5 DOF, 361 mm: 175 upper + 186 forearm.
 ;
 ; NOT READY TO MAKE. See build/MINI-READINESS.md. J1 is an RS02 (Cam, 2026-12-22). Its stop is plain metal: lymb_mini_shoulder.loon.
@@ -7,7 +7,7 @@
 ; MOTORS   J1 RS02   J2 2x RS02, back to back, outputs outward   J3 RS02   J4 RS00   J7 EL05
 ;          The RS02 only mounts by its front face, so parts 3 hold J2 and J3 by their fronts.
 ; PARTS    1 chest plate and stop   4 mm 6061-T6 plate and a 42CrMo4 block. From lymb_mini_shoulder.loon. The outline waits for rose's posts
-;          2 turret                6061-T6, milled in one piece. From lymb_mini_shoulder.loon, J2's stops included
+;          2 taken out, see lymb_mini_part2.loon
 ;          3 upper proximal        6061-T6, milled, 4.5 mm, qty 2: one right, one mirrored
 ;          4 upper distal          6061-T6, milled, 13 mm on J3 and 12 mm on J4
 ;          5 forearm               6061-T6, milled, 9 mm on both ends
@@ -51,7 +51,8 @@
 [let cyl-z32 [fn [x y z0 r len] [translate x y z0 [cylinder-n r len 36]]]]
 
 ; ------------------------------------------------------------------ motors ----
-[use arm.lymb_mini_shoulder [cz prism arcp plate chest-block part2 hj tc]]
+[use arm.lymb_mini_shoulder [cz prism arcp plate chest-block]]
+[let hj 76.0]       ; where the old part 2 held J2
 [use shared.robstride [holes rs00-body rs02-body el05-body RS02_FRONT_PTS RS02_LOC_PTS RS02_OUT_PTS
                        RS00_BACK_PTS RS00_OUT_PTS EL05_BACK_PTS EL05_OUT_PTS EL05_PIN_PTS]]
 
@@ -110,21 +111,15 @@
   [fold-u [map [fn [p] [cyl-x x0 [* r-bcd [nth p 0]] [+ z-sh [* r-bcd [nth p 1]]] r-hd h-hd]] pts]]]]
 
 ; ==================================================================
-; 1. + 2. SHOULDER: chest plate, J1's stop block, part 2. Drawn in lymb_mini_shoulder.loon, turned so the arm points to +x
+; 1. SHOULDER: chest plate, J1's stop block. Drawn in lymb_mini_shoulder.loon, turned so the arm points to +x
 ; ==================================================================
 [let sh-at [fn [o] [at-j1 [rotate 0.0 0.0 90.0 o]]]]
 [let p1-plate  [sh-at plate]]
 [let p1-block  [sh-at chest-block]]
-[let p2-turret [sh-at part2]]
 [let scr-base [sh-at
   [union [holes RS02_FRONT_PTS 6.0 2.65 1.35]                                      ; C1: 9x M3x10 flat head, flush
   [union [holes #[#[49.0 -34.5] #[47.7 -47.0] #[49.0 32.0]] 7.0 7.0 4.0]           ; C2: 3x M4 through the block, 2x M4 at the back, into rose's posts
          [holes #[#[-49.0 33.5] #[-49.0 -36.5]] 7.0 4.0 4.0]]]]]
-[let scr-turret
-  [union
-    [sh-at [holes RS02_OUT_PTS 7.0 17.5 4.0]]                                      ; C3: 6x M4x20 SHCS, cut to 18
-    [union [at-j2p [holes RS02_OUT_PTS 7.0 [+ [+ 4.0 sp] tc] 4.0]]                 ; C4: 2x 6x M4x16 SHCS, cut to 14
-           [at-j2m [holes RS02_OUT_PTS 7.0 [+ [+ 4.0 sp] tc] 4.0]]]]]
 [pub let spacer [difference [holes RS02_OUT_PTS 4.5 3.0 4.0] [disc 14.5 4.0 [+ 4.0 sp]]]]    ; part 7, in the motor's frame
 
 ; ==================================================================
@@ -388,7 +383,6 @@
 [assembly
  #[[part "al-base" [xf-b p1-plate] "al6061"]
    [part "st-block" [xf-b p1-block] "bolt_steel"]
-   [part "al-turret" [xf-j1 p2-turret] "al6061"]
    [part "al-p3r" [xf-j2 p3-right] "al6061"]
    [part "al-p3l" [xf-j2 p3-left] "al6061"]
    [part "al-udist" [xf-j3 p4-upper-dist] "al6061"]
@@ -405,7 +399,6 @@
    [part "act-j4" [xf-j3 act-j4] "motor_can"]
    [part "act-j7" [xf-j4 act-j7] "motor_can"]
    [part "scr-base" [xf-b scr-base] "bolt_steel"]
-   [part "scr-tur" [xf-j1 scr-turret] "bolt_steel"]
    [part "scr-up" [xf-j2 scr-upper-prox] "bolt_steel"]
    [part "scr-ud" [xf-j3 scr-upper-dist] "bolt_steel"]
    [part "scr-fo" [xf-j4 scr-forearm] "bolt_steel"]
@@ -419,7 +412,6 @@
    [part "cab-fo" [xf-j4 cab-fo] "accent_orange"]]
  #[[instance "al-base_i" "al-base" 0.0 0.0 0.0]
    [instance "st-block_i" "st-block" 0.0 0.0 0.0]
-   [instance "al-turret_i" "al-turret" 0.0 0.0 0.0]
    [instance "al-p3r_i" "al-p3r" 0.0 0.0 0.0]
    [instance "al-p3l_i" "al-p3l" 0.0 0.0 0.0]
    [instance "al-udist_i" "al-udist" 0.0 0.0 0.0]
@@ -436,7 +428,6 @@
    [instance "act-j4_i" "act-j4" 0.0 0.0 0.0]
    [instance "act-j7_i" "act-j7" 0.0 0.0 0.0]
    [instance "scr-base_i" "scr-base" 0.0 0.0 0.0]
-   [instance "scr-tur_i" "scr-tur" 0.0 0.0 0.0]
    [instance "scr-up_i" "scr-up" 0.0 0.0 0.0]
    [instance "scr-ud_i" "scr-ud" 0.0 0.0 0.0]
    [instance "scr-fo_i" "scr-fo" 0.0 0.0 0.0]
@@ -448,8 +439,7 @@
    [instance "cab-up_i" "cab-up" 0.0 0.0 0.0]
    [instance "cab-ud_i" "cab-ud" 0.0 0.0 0.0]
    [instance "cab-fo_i" "cab-fo" 0.0 0.0 0.0]]
- #[[fixed-joint "f01" "al-base_i" 0.0 0.0 0.0 "al-turret_i" 0.0 0.0 0.0]
-   [fixed-joint "f02" "al-base_i" 0.0 0.0 0.0 "al-p3r_i" 0.0 0.0 0.0]
+ #[[fixed-joint "f02" "al-base_i" 0.0 0.0 0.0 "al-p3r_i" 0.0 0.0 0.0]
    [fixed-joint "f03" "al-base_i" 0.0 0.0 0.0 "al-p3l_i" 0.0 0.0 0.0]
    [fixed-joint "f04" "al-base_i" 0.0 0.0 0.0 "al-udist_i" 0.0 0.0 0.0]
    [fixed-joint "f05" "al-base_i" 0.0 0.0 0.0 "al-fore_i" 0.0 0.0 0.0]
@@ -465,7 +455,6 @@
    [fixed-joint "f15" "al-base_i" 0.0 0.0 0.0 "act-j4_i" 0.0 0.0 0.0]
    [fixed-joint "f16" "al-base_i" 0.0 0.0 0.0 "act-j7_i" 0.0 0.0 0.0]
    [fixed-joint "f17" "al-base_i" 0.0 0.0 0.0 "scr-base_i" 0.0 0.0 0.0]
-   [fixed-joint "f18" "al-base_i" 0.0 0.0 0.0 "scr-tur_i" 0.0 0.0 0.0]
    [fixed-joint "f19" "al-base_i" 0.0 0.0 0.0 "scr-up_i" 0.0 0.0 0.0]
    [fixed-joint "f20" "al-base_i" 0.0 0.0 0.0 "scr-ud_i" 0.0 0.0 0.0]
    [fixed-joint "f21" "al-base_i" 0.0 0.0 0.0 "scr-fo_i" 0.0 0.0 0.0]

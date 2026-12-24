@@ -1,4 +1,0 @@
-; OUT OF DATE since 2026-12-23, NOT RELEASED, DO NOT MAKE: the slot for J1's cable moves. New cuts: ../lymb_mini_cables.loon. Older exports (STL, STEP) of this file are out of date too.
-; 1-chest-plate of the lymb mini, right arm. DO NOT MAKE until its exported file has been measured. Drawn in ../lymb_mini_shoulder.loon
-[use arm.lymb_mini_shoulder [plate]]
-[root plate "al6061"]

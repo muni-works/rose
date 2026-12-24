@@ -1,3 +1,4 @@
+; OUTDATED, DO NOT MAKE. Early layout, its parts 2 to 5 are not the current ones. Those are in arm/lymb_mini_part2.loon to lymb_mini_part5.loon.
 ; lymb mini: ROUGH LAYOUT of the LEFT arm. DO NOT MAKE, nothing here is a part.
 ; OUT OF DATE (2026-12-23): parts 4 and 5, ring3, J7's place and the spacer are still the older version here. PAUSED together with the right arm.
 ; Same numbers as one_motor.loon (the right arm), which is the one to change first; its open risks hold here too. y is written as on the right arm and turned round only in the helpers (bx cy cx slab at2 at4), so the frame stays right-handed and +y is the robot's BACK here.
