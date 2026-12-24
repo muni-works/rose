@@ -40,6 +40,7 @@ The one table for all stops. The body's notes and nerv's `STATUS.md` link here a
 | **One leg or waist motor reports a fault or stops answering** | No more steps. The others hold, arms down | After the arms are down | It can fall. Open |
 | **A leg or waist motor moves without a command or doesn't follow** | Hangs in the hoist, arms drop | At once, all of them | It falls. Open |
 | **One arm or neck motor reports a fault** | Normal stop. The other motors hold | That port, with the neck or waist on it, when the arm hangs or is supported. The legs hold | The arm the same. With the waist limp: open |
+| **Upper arm sideways (J2) stuck near one of its ends:** doesn't follow, above 5 N.m for 0.2 s | Only that motor goes limp, the arm falls onto its tab. The robot stops normally | No port. That motor stays off until someone has looked at the tab | The same |
 | **A motor is too hot** | Leaves the bent pose while it still has the strength, and stands straight. If it keeps warming: switch off | Only with "switch off" | Stands straight or sits on something. Never waits in a squat |
 | **Too hot in a squat and no strength left to stand up** | The hoist takes the weight, then switch off | After the arms are down | Goes down to the floor slowly while it still can. Open, see below |
 | **Board at 50 C** | Switch off | After the arms are down | Walks to a seat and sits |

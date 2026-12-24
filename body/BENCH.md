@@ -18,6 +18,8 @@
 | **What the drive does above 58 V** | not known | nothing counts on it, nerv's brake holds the bus below |
 | **How much tilt the waist motor's bearing takes** | 50 to 65 N.m by estimate, about 97 can arrive from one arm (scaled to lymb's 199 N.m at the shoulder) | the rules in [`CHEST.md`](loon/mini/CHEST.md), and its play measured after every fall with a raised arm |
 
+**Later, no hurry:** turn one RS06 without power by hand, once with nothing connected and once right after its power was cut, and note whether it gets harder. It shows whether RobStride's own brake does anything. Nothing waits for it.
+
 ## 8. Whole robot, under the overhead support
 (The number stays, other pages point to it.)
 

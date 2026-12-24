@@ -1,0 +1,67 @@
+# Chest frame from flat plate
+
+**DO NOT MAKE.** Calculated, nothing weighed or tested. Drawing: [`chest_sheet.loon`](chest_sheet.loon). It replaces the uprights, deck and neck plate of [`chest_mech.loon`](chest_mech.loon) once the points at the end are closed. Room for battery, board and cables, brake heat and the arm rules: [`CHEST.md`](CHEST.md).
+
+## Parts
+| Part | Made from | Grams | How |
+|---|---|---:|---|
+| Front upright | 7075-T6 plate, 8 mm | 465 | waterjet or routed, not laser. Eight M4 threads for the shoulder plates in its slanted edges, four per side |
+| Rear upright | 7075-T6 plate, 10 mm | 706 | the same |
+| Deck | 7075-T6 plate, 8 mm | 148 | flat, all holes from above |
+| Four angles | 6061-T6 angle, 22 x 22 x 4, 41 long | 18 each | sawn and drilled |
+| Hub | 7075-T6 bar | 147 | turned |
+| Neck bracket | 5052-H32 sheet, 6 mm, inside radius 10 | 166 | cut, two folds, no hardening afterwards. The eight holes in its flanges get drilled after folding. The shop has to confirm the radius and use its own bend value for the flat length |
+
+Together about 1.7 kg.
+
+On the certificate: 7075 at least 435 MPa yield, 6061 at least 240, 5052 at least 160.
+
+## Strength
+Fine grid, 1 mm blocks. Each value is the average of the 40 mm3 with the most stress. Goal 1.5.
+
+| Part | Highest stress | Margin to yielding | Coarse grid, for comparison |
+|---|---:|---:|---:|
+| Front upright | 123 MPa | 3.5 | 2.6 |
+| Rear upright | 123 MPa | 3.5 | 2.3 |
+| Deck | 41 MPa | over 10 | 9 |
+| Angles | 80 MPa | 3.0 | 2.6 |
+| Hub | 169 MPa | 2.6 | 1.5 |
+| Neck bracket | 66 MPa | 2.4 | 2.2 |
+
+- **Left out of this table:** the rims of the screw spots. The model holds the parts together there as if glued, which gives false peaks. With them the uprights show 214 and 205 MPa, a margin of 2.0.
+- **The worst screw instead, on its own model** (M4 in the edge of an upright, contact that can open, 3 kN preload, 1.5 kN pull, 0.75 kN sideways, 0.5 mm blocks): 109 MPa at the thread, margin **4.0**, or 3.3 in the sharpest 1 mm3. Without preload 4.6. The plate itself adds at most 27 MPa along the edge there.
+- **One grid step still moves the uprights and the hub a lot,** in the safe direction. Read the table as "well above 1.5", not as exact.
+
+- **Load:** 199 N.m at one shoulder in every direction, plus 545 N sideways. The neck bracket also carries the hoist load of the handle, which isn't drawn yet.
+- **Screws, class 8.8, worst case:** hub and angles M4, at most 0.96 kN pull and 0.96 kN sideways each. Neck bracket M5, 1.0 kN pull, 1.5 kN sideways and 6.0 N.m of bending, about 2.5 times below its limit. Shoulder plates M4, up to 1.5 kN pull each, 16 mm of thread in the edge.
+
+## Screws
+- Angles: M4 through, nut on the inside. Two into each upright, two into the deck.
+- Hub: eight M4 from above through the deck, 10 mm of thread in the hub.
+- Neck bracket: M5 through each upright, four in front and four behind, low round heads outside, nuts inside.
+- Shoulder plates: M4 into the uprights' edges. Tighten these before the cover goes on.
+
+## Neck bracket: folding
+- **Drilled after folding, on the folded part:** the eight 5.5 holes in the flanges. In the drawing, `[neck-bracket true]` is the real part and `[neck-bracket false]` leaves these holes out, only for the flat pattern. `[neck-hole-list]` prints the list for the shop from the same numbers, so the list and the part can't differ.
+- **Ask the shop:** is an inside radius of 10 fine for 6 mm 5052-H32, and does the curved slot stay in shape? It ends 4.5 mm from the front bend, and the six neck screw holes 12 to 25 mm from the bends. What does not stay in shape gets cut after folding too.
+- Flat size 88 x 122.7 mm, folded back up by the export within 0.01 mm of the part. The length is a guess until the shop's own bend value is in; nothing gets cut before.
+
+## Waist bearing, 70 x 86 x 8 crossed roller
+- The outer ring sits in the hub: bore 86 H7, seat face at z 72. The inner ring sits on the pelvis side: 70 f6 (69.951 to 69.970).
+- **Clamping doesn't squeeze the rollers:** each clamping ring lies solid on its own metal and leaves a set gap to the bearing ring. It holds the ring without setting its preload.
+- **The fit waits for the real bearing's data sheet.** No order before that.
+
+## What changed for the parts inside
+- **The converter sits 20 mm higher,** at z 113 to 181, because the angles now need the space below it.
+- Fuse bracket and the clamp for the board's USB cable: 6 mm lower.
+- Brake resistors: 10 mm lower, at z 142 to 218 and 222 to 298.
+- **Shoulder motors' plugs:** the upper windows reach down to z 266 beside the motors. At 272 the plug would have sat on the plate.
+- All cut edges of the upper windows get rounded about 2 mm by hand, the shoulder wires run past them. It isn't in the drawing, so it goes into the order as a note.
+
+**Exported files (STL) of all parts match the drawing**, checked 24 December 2026. A file for a shop needs its own check.
+
+## Open
+- Fatigue, for everything here. Not calculated.
+- The clamping rings for the bearing aren't drawn.
+- Handle for the hoist: not drawn. **Nothing hangs from this frame until it is, and has been tested with weights.**
+- A real battery, converter and board to check the room.

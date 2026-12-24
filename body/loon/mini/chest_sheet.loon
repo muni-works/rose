@@ -1,5 +1,5 @@
 ; chest_sheet.loon -- mini chest frame from flat plate, one folded neck bracket, four angles and a turned hub. DO NOT MAKE, not released, nothing weighed or measured on a real part.
-; Reasons, strength, screws and open points will be in CHEST-SHEET.md (not written yet). Meant to replace the uprights, deck plate and neck plate of chest_mech.loon, which stays for now.
+; Reasons, strength, screws and open points: CHEST-SHEET.md. Meant to replace the uprights, deck plate and neck plate of chest_mech.loon, which stays for now.
 ; mm. x forward, y left, z up from the waist's zero. Run with VCAD_LOON_PATH=<repo root>:<repo root>/body/loon/mini
 ; Folds are drawn as the folded outline, pulled out sideways. The flat pattern is the shop's.
 [use mech_helpers [fold-u]]
@@ -28,15 +28,13 @@
 [let y-face [fn [z] [+ [+ J1_Y [/ PL_IN CC]] [/ [* [- z J1_Z] CS] CC]]]]                                   ; where both uprights end
 [let at-j1 [fn [sy o] [translate 0.0 [* sy J1_Y] J1_Z [rotate [* sy [neg [+ 90.0 CANT]]] 0.0 0.0 o]]]]     ; as in chest_mech.loon
 [let T_UP 8.0] [let T_RE 10.0] [let XF 45.0] [let XB -51.0]   ; front upright x 45 to 53, rear upright x -51 to -41
-[let Z_BOT 82.0] [let Z_M4L 102.0] [let Z_M5U 312.0]     ; bottom of the uprights; screw rows to the angles (M4) and the neck bracket (M5)
+[let Z_BOT 82.0] [let Z_M4L 102.0] [let Z_M5U 309.0]     ; bottom of the uprights; screw rows to the angles (M4) and the neck bracket (M5)
 
 ; ---- outline of both uprights ----
 [let half #[#[61.0 Z_BOT] #[61.0 87.0] #[69.0 100.0] #[74.0 130.0] #[75.0 203.0] #[[y-face 215.0] 215.0] #[[y-face 303.0] 303.0] #[74.0 306.0] #[52.0 314.0] #[43.0 318.0]]]
 [let upright-pts [flatten #[half [map [fn [k] [let p [nth half [- 9 k]]] #[[neg [nth p 0]] [nth p 1]]] [range 0 10]]]]]
 ; edge holes for lymb's plate: M4, drill 3.3, 16 deep. Points are x and the distance from J1 toward the head
 [let arm-holes [fn [pts] [both [fn [sy] [at-j1 sy [fold-u [map [fn [p] [ext-z [ngon [nth p 0] [* [neg sy] [nth p 1]] 1.65 48] [- PL_IN 16.0] 4.0]] pts]]]]]]]
-; edge holes for the dowel pins 4 mm, 10 deep
-[let pin-holes [fn [pts] [both [fn [sy] [at-j1 sy [fold-u [map [fn [p] [ext-z [ngon [nth p 0] [* [neg sy] [nth p 1]] 2.0 48] [- PL_IN 10.0] 4.0]] pts]]]]]]]
 ; screws through both uprights: M4 to the angles, hole 4.5; M5 to the neck bracket, hole 5.5
 [let m5-rows [fn [x0 x1] [both [fn [sy] [fold-u #[
   [cx [* sy 22.0] Z_M4L 2.25 x0 x1] [cx [* sy 52.0] Z_M4L 2.25 x0 x1] [cx [* sy 12.0] Z_M5U 2.75 x0 x1] [cx [* sy 36.0] Z_M5U 2.75 x0 x1]]]]]]]
@@ -44,21 +42,28 @@
 ; window for the power board: 92 x 72 with a 11 x 12 tab left in each corner
 [let BOARD #[#[-46.0 190.0] #[-35.0 190.0] #[-35.0 178.0] #[35.0 178.0] #[35.0 190.0] #[46.0 190.0] #[46.0 238.0] #[35.0 238.0] #[35.0 250.0] #[-35.0 250.0] #[-35.0 238.0] #[-46.0 238.0]]]
 ; ---- 1. Front upright, 7075-T6 plate 8 mm, waterjet or routed ----
-; NOT in here yet: screw holes for the power board, holes for the converter, the USB clamp and the fuse bracket
+; M3 threads: drill 2.5. The converter sits 20 mm higher than in chest_mech.loon, over the angles; fuse bracket and USB clamp 6 mm lower
 [let sheet-upright-front [cut [ext-x upright-pts XF [+ XF T_UP]] #[
   [arm-holes #[#[49.0 27.5] #[49.0 15.0] #[49.0 -34.5] #[48.0 -47.0]]]
   [m5-rows 44.0 54.0]
   [both [fn [sy] [ext-x [rr-pts [- [* sy 36.0] 8.0] [+ [* sy 36.0] 8.0] 79.0 98.0 4.0] 44.0 54.0]]]          ; leg cables, open at the bottom
   [ext-x [rr-pts -37.0 37.0 108.0 152.0 8.0] 44.0 54.0]
   [ext-x BOARD 44.0 54.0]                                                                                    ; power board, corners stay for its screws
-  [ext-x [rr-pts -60.0 60.0 272.0 298.0 12.0] 44.0 54.0]]]]
-; ---- 2. Rear upright, 7075-T6 plate 10 mm, waterjet or routed. Holes for the resistors and the charging socket are missing too ----
+  [ext-x [rr-pts -60.0 60.0 272.0 298.0 12.0] 44.0 54.0]
+  [both [fn [sy] [ext-x [rr-pts [- [* sy 43.5] 8.5] [+ [* sy 43.5] 8.5] 266.0 285.0 3.0] 44.0 54.0]]]                                ; deeper there for the shoulder motor's plug
+  [both [fn [sy] [union [cx [* sy 41.25] 183.75 1.25 44.0 54.0] [cx [* sy 41.25] 243.3 1.25 44.0 54.0]]]]                           ; power board, in front: M3 threads
+  [both [fn [sy] [union [cx [* sy 45.0] 122.0 1.7 44.0 54.0] [cx [* sy 45.0] 172.0 1.7 44.0 54.0]]]]                               ; converter, behind: M3 through
+  [union [cx -47.4 258.0 1.25 44.0 54.0] [cx -31.4 258.0 1.25 44.0 54.0]]                                                         ; clamp for the board's USB cable: M3 threads
+  [union [cx 14.0 258.0 1.25 44.0 54.0] [cx -14.0 258.0 1.25 44.0 54.0]]]]]                                                       ; fuse bracket, behind: M3 threads
+; ---- 2. Rear upright, 7075-T6 plate 10 mm, waterjet or routed. ----
 [let sheet-upright-rear [cut [ext-x upright-pts XB [+ XB T_RE]] #[
   [arm-holes #[#[-47.0 27.5] #[-47.0 11.0] #[-47.0 -36.5] #[-47.0 -47.0]]]
   [m5-rows -52.0 -40.0]
-  [ext-x [rr-pts -50.0 50.0 112.0 150.0 10.0] -52.0 -40.0]                                                     ; charging socket and air
-  [ext-x [rr-pts -46.0 46.0 164.0 224.0 12.0] -52.0 -40.0]
-  [ext-x [rr-pts -60.0 60.0 272.0 298.0 12.0] -52.0 -40.0]]]]
+  [ext-x [rr-pts -50.0 50.0 110.0 142.0 8.0] -52.0 -40.0]                                                      ; charging socket and air
+  [union [cx 54.0 120.0 1.25 -52.0 -40.0] [cx -54.0 120.0 1.25 -52.0 -40.0]]                                   ; bracket of the charging socket: M3 threads
+  [ext-x [rr-pts -46.0 46.0 158.0 202.0 12.0] -52.0 -40.0]
+  [both [fn [sy] [fold-u [map [fn [z] [cx [* sy 28.0] z 1.65 -52.0 -40.0]] #[150.0 210.0 230.0 290.0]]]]]      ; two brake resistors, flat behind: M4 threads
+  [both [fn [sy] [ext-x [rr-pts [- [* sy 48.0] 12.0] [+ [* sy 48.0] 12.0] 266.0 298.0 5.0] -52.0 -40.0]]]]]]   ; plugs of the shoulder motors
 
 ; ---- 3. Deck, 7075-T6 plate 8 mm, flat, all holes from above ----
 [let XR [+ XB T_RE]] [let Z_DK 82.0] [let T_DK 8.0]
@@ -83,14 +88,20 @@
   [cz 0.0 0.0 43.0 57.0 72.0] [cz 0.0 0.0 32.0 71.0 83.0]
   [fold-u [map [fn [p] [cz [nth p 0] [nth p 1] 1.65 71.0 83.0]] HUB_PTS]]]]]                                   ; M4 cut into the flange, 10 deep
 
-; folded channel: outside x0..x1, down from z; t thick, inside radius ri. up 1 = flanges upward, -1 = downward
+; 24 steps per bend, with 12 the flat pattern export refuses it. folded channel: outside x0..x1, down from z; t thick, inside radius ri. up 1 = flanges upward, -1 = downward
 [let channel [fn [x0 x1 z ht t ri up] [let ro [+ ri t]] [let P [fn [pts] [map [fn [p] #[[nth p 0] [+ z [* up [nth p 1]]]]] pts]]]
   [P [flatten #[
-    #[#[x1 ht]] #[#[[- x1 t] ht]] [arc [- x1 ro] ro ri 0.0 -90.0 12] [arc [+ x0 ro] ro ri -90.0 -180.0 12] #[#[[+ x0 t] ht]] #[#[x0 ht]]
-    [arc [+ x0 ro] ro ro 180.0 270.0 12] [arc [- x1 ro] ro ro 270.0 360.0 12]]]]]]
+    #[#[x1 ht]] #[#[[- x1 t] ht]] [arc [- x1 ro] ro ri 0.0 -90.0 24] [arc [+ x0 ro] ro ri -90.0 -180.0 24] #[#[[+ x0 t] ht]] #[#[x0 ht]]
+    [arc [+ x0 ro] ro ro 180.0 270.0 24] [arc [- x1 ro] ro ro 270.0 360.0 24]]]]]]
 ; ---- 4. Neck bracket, 5052-H32 sheet 6 mm, folded down front and rear. Top at 330.5, where skul's neck stands ----
-[let T_NK 6.0] [let R_NK 7.0] [let Z_NK 330.5]
-[let sheet-neck [cut [ext-y [channel XR XF Z_NK 26.5 T_NK R_NK -1.0] -44.0 44.0] #[
-  [both [fn [sy] [fold-u #[[cx [* sy 12.0] Z_M5U 2.75 -42.0 46.0] [cx [* sy 36.0] Z_M5U 2.75 -42.0 46.0]]]]]
-  [fold-u [map [fn [k] [let a [* D2R [+ 200.0 [* 60.0 k]]]] [cz [* 12.0 [cos a]] [* 12.0 [sin a]] 1.65 323.0 332.0]] [range 0 6]]]
-  [ext-z [flatten #[[arc 0.0 0.0 24.5 -60.0 60.0 40] [arc 0.0 0.0 16.5 60.0 -60.0 40]]] 323.0 332.0]]]]
+; One value switches the eight 5.5 holes in the flanges: [neck-bracket true] is the real part, [neck-bracket false] is only for the flat pattern.
+; Those holes get drilled after folding, they sit too close to the bend. NK_HOLES makes the holes and the list that neck-hole-list prints
+[let T_NK 6.0] [let R_NK 10.0] [let Z_NK 330.5] [let D_NK 5.5]
+[let NK_HOLES [flatten [map [fn [x0] [map [fn [y] #[x0 y Z_M5U]] #[-36.0 -12.0 12.0 36.0]]] #[[- XF T_NK] XR]]]]    ; x where the hole starts, y, z; along +x
+[let neck-bracket [fn [holes]
+  [let b [cut [ext-y [channel XR XF Z_NK 30.5 T_NK R_NK -1.0] -44.0 44.0] #[
+    [fold-u [map [fn [k] [let a [* D2R [+ 200.0 [* 60.0 k]]]] [cz [* 12.0 [cos a]] [* 12.0 [sin a]] 1.65 323.0 332.0]] [range 0 6]]]
+    [ext-z [flatten #[[arc 0.0 0.0 24.5 -60.0 60.0 40] [arc 0.0 0.0 16.5 60.0 -60.0 40]]] 323.0 332.0]]]]
+  [if holes [cut b [map [fn [p] [cx [nth p 1] [nth p 2] [/ D_NK 2.0] [- [nth p 0] 1.0] [+ [nth p 0] [+ T_NK 1.0]]]] NK_HOLES]] b]]]
+[let sheet-neck [neck-bracket true]]
+[let neck-hole-list [fn [] [map [fn [p] [println "drill after folding, through, along x: diameter" D_NK " x from" [nth p 0] "to" [+ [nth p 0] T_NK] " y" [nth p 1] " z" [nth p 2] " below the top face" [- Z_NK [nth p 2]]]] NK_HOLES]]]
