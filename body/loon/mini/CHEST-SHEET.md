@@ -17,22 +17,21 @@ Together about 1.7 kg.
 On the certificate: 7075 at least 435 MPa yield, 6061 at least 240, 5052 at least 160.
 
 ## Strength
-**Open, being recalculated (24 Dec 2026).** The stresses below are too low and the margins too high: the program printed the lowest stress within the worst 40 mm3, not their average. The screw figures below the table have the same mistake. Nothing gets made from these numbers.
+Fine grid, 1 mm blocks. Each value is the average of the 40 mm3 with the most stress. Goal 1.5. **Corrected on 24 Dec 2026:** the older figures were the lowest stress within those 40 mm3, not their average, so the margins looked better than they are.
 
-Fine grid, 1 mm blocks. Goal 1.5.
 
 | Part | Highest stress | Margin to yielding | Coarse grid, for comparison |
 |---|---:|---:|---:|
-| Front upright | 123 MPa | 3.5 | 2.6 |
-| Rear upright | 123 MPa | 3.5 | 2.3 |
-| Deck | 41 MPa | over 10 | 9 |
-| Angles | 80 MPa | 3.0 | 2.6 |
-| Hub | 169 MPa | 2.6 | 1.5 |
-| Neck bracket | 66 MPa | 2.4 | 2.2 |
+| Front upright | 165 MPa | 2.6 | 2.5 |
+| Rear upright | 201 MPa | 2.2 | 2.0 |
+| Deck | 47 MPa | 9.3 | 8.6 |
+| Angles | 98 MPa | 2.4 | 2.6 |
+| Hub | 285 MPa | **1.5** | 1.3 |
+| Neck bracket | 80 MPa | 2.0 | 2.1 |
 
-- **Left out of this table:** the rims of the screw spots. The model holds the parts together there as if glued, which gives false peaks. With them the uprights show 214 and 205 MPa, a margin of 2.0.
-- **The worst screw instead, on its own model** (M4 in the edge of an upright, contact that can open, 3 kN preload, 1.5 kN pull, 0.75 kN sideways, 0.5 mm blocks): 109 MPa at the thread, margin **4.0**, or 3.3 in the sharpest 1 mm3. Without preload 4.6. The plate itself adds at most 27 MPa along the edge there.
-- **One grid step still moves the uprights and the hub a lot,** in the safe direction. Read the table as "well above 1.5", not as exact.
+- **Left out of this table:** the rims of the screw spots. The model holds the parts together there as if glued, which gives false peaks. With them the uprights show 258 and 280 MPa, margins of 1.7 and 1.55.
+- **The worst screw instead, on its own model** (M4 in the edge of an upright, contact that can open, 3 kN preload, 1.5 kN pull, 0.75 kN sideways, 0.5 mm blocks): 126 MPa at the thread, margin **3.5**, or 3.2 in the sharpest 1 mm3. Without preload 3.8. The plate itself adds at most 27 MPa along the edge there.
+- **The hub has nothing to spare:** 1.53. A heavier load at the shoulder means calculating it again.
 
 - **Load:** 199 N.m at one shoulder in every direction, plus 545 N sideways. The neck bracket also carries the hoist load of the handle, which isn't drawn yet.
 - **Screws, class 8.8, worst case:** hub and angles M4, at most 0.96 kN pull and 0.96 kN sideways each. Neck bracket M5, 1.0 kN pull, 1.5 kN sideways and 6.0 N.m of bending, about 2.5 times below its limit. Shoulder plates M4, up to 1.5 kN pull each, 16 mm of thread in the edge.

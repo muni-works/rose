@@ -9,15 +9,15 @@
 
 | Part (number) | Made from | Margin | Grams each | State |
 |---|---|---|---:|---|
-| Chest uprights, front and rear (1 + 1) | 7075 plate, 8 and 10 mm, flat | fine 3.5, [`CHEST-SHEET.md`](CHEST-SHEET.md) | 465, 706 | drawn |
-| Chest deck (1) | 7075 plate, 8 mm, flat | fine, over 10 | 148 | drawn |
-| Angles at the deck (4) | 6061 angle, sawn | fine 3.0 | 18 | drawn |
-| Waist hub (1) | 7075 bar, turned | fine 2.6 | 147 | drawn, clamping rings open |
-| Neck bracket (1) | 5052 sheet, 6 mm, two folds, radius 10 | fine 2.4 | 166 | drawn |
+| Chest uprights, front and rear (1 + 1) | 7075 plate, 8 and 10 mm, flat | fine 2.6 and 2.2, [`CHEST-SHEET.md`](CHEST-SHEET.md) | 465, 706 | drawn |
+| Chest deck (1) | 7075 plate, 8 mm, flat | fine 9.3 | 148 | drawn |
+| Angles at the deck (4) | 6061 angle, sawn | fine 2.4 | 18 | drawn |
+| Waist hub (1) | 7075 bar, turned | fine 1.5 | 147 | drawn, clamping rings open |
+| Neck bracket (1) | 5052 sheet, 6 mm, two folds, radius 10 | fine 2.0 | 166 | drawn |
 | Pelvis side plates (2), waist bracket (1) | 7075 plate | not calculated for the new hips | - | not drawn |
-| Hip arm (2) | milled 7075 | open, being recalculated (1.72 was too high) | 274 | strength model only |
+| Hip arm (2) | milled 7075 | **fine 1.47 at 207 N.m, below the goal of 1.5**, gets thicker | 274 | strength model only |
 | Upper thigh (2) | milled 7075, flat plates with angles still to be compared | not final | about 170 | strength model only |
-| Lower thigh (2) | milled 7075 | open, being recalculated (1.85 was too high) | 426 | strength model only |
+| Lower thigh (2) | milled 7075 | **fine 1.42 at 408 N.m on the knee stop, 1.2 at 475, below the goal of 1.5**, gets redrawn | 426 | strength model only |
 | Shin (2) | milled 7075 | to be calculated again for the knee stop | about 440 | old drawing |
 | Foot lugs (4), ankle crosses (2) | extruded bar, sawn, drilled | to be calculated again for the ankle stop | - | old drawing |
 | Cranks (4), foot plates (2) | flat plate | over 2.5 with the old loads | - | old drawing |
