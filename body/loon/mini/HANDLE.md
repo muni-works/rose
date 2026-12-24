@@ -14,7 +14,7 @@
 | All of it on one outer opening, 20 degrees forward | 2.2 | 3.3 | **1.56** |
 
   45 degrees back and 30 degrees sideways are gentler (2 mm blocks). Worst screw: 1.6 kN sideways, and about 3 kN more pull from the tilting, by hand; an M5 8.8 yields at about 9 kN.
-- **Strap:** at most 30 mm wide, 24 kN breaking load, not ordered. **Strap and hoist together 30 to 100 N/mm:** softer stretches more than 10 mm under the robot, stiffer wasn't simulated and may pull more than 2.4 kN.
+- **Strap:** at most 30 mm wide and 2.5 thick, in the outer openings 15 wide and 1.5 thick, 24 kN breaking load, not ordered. **Strap and hoist together 30 to 100 N/mm:** softer stretches more than 10 mm under the robot, stiffer wasn't simulated and may pull more than 2.4 kN.
 - **The 2.4 kN comes from falls with the strap at the middle of the neck,** not at this bar 71 mm behind it. Not simulated again yet.
 - **Head:** the robot hangs about 12 degrees forward. The strap then passes the head with 16 mm of air, 4 mm with the head nodded all the way back, at any turn. **While standing the hoist has to be at least 25 cm behind the handle per metre of height above it,** otherwise the strap touches the head.
-- **Cover:** `cover-hollow` is the hollow round the bar, 10 mm of room behind and below it for the strap. It's not in the chest cover's drawing yet.
+- **Cover:** the hollow round the bar is in [`chest_cover.loon`](chest_cover.loon). Narrowest spot for the strap, between the bar's lower edge and the cover over the screw heads: 3.2 mm in the middle, 1.8 in the outer openings.
