@@ -110,7 +110,7 @@ Drawing: `ankle.loon`. It replaces the cranks, rods, cross, foot lugs and foot p
 | Rod ends to the foot | on `rod-pin`, with a 6x8x1.5 spacer and a 6x0.7 ring. The pin's M8 is glued into the foot |
 | Cranks to the motors | 6x M3x8 flat head and three 3 mm pins each |
 | Cross | hardened 8 mm pins: one 36, one 28 (front), one 24 (rear), three M3 set screws |
-| Bushings | 4x igus GFM-0810-10, flange toward the cross |
+| Bushings | igus GFM-0810, flange toward the cross: 2x 10 long in the foot; 2x in the shin's 6 mm cheeks, the shortest one that is 7 or longer |
 | Sole | 5 mm rubber, glued |
 
 ## Strength
