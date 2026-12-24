@@ -9,7 +9,7 @@
 | Cap over the latch | printed PA12 | `base-cap.loon`, `.stl` |
 | Button | 17-4PH, the chuk's button, only longer | `base-button.loon`, `.stl` |
 | Latch pin, its spring, stop screw | same as in the chuk | `../neck/chuk/LATCH.md` |
-| Holder for the power part | printed, plastic open, see below | `base-holder.loon`, `.stl` |
+| Holder for the power part | printed, ordinary filament | `base-holder.loon`, `.stl` |
 | Key that holds it | printed, same plastic | `base-key.loon`, `.stl` |
 | Six M4 x 12, one M2.5 x 14 | bought | |
 
@@ -43,7 +43,7 @@ No screws, two printed parts. Sizes of the power part come from the maker's 3D f
 - **No way without a new part to keep it off until a head is on.** The maker's pages show no enable line, pad or switch on the power part for that ([shop page](https://www.tindie.com/products/centylab/ppstrigger-v22-current-limit-usb-pdpps-trigger/)).
 - **An ordinary USB-C charger, never 48 V.** By its maker, with a current limit set, the part gives nothing if the charger has no PPS.
 - **Wrong part on the base** (`../neck/contacts.mjs`, on paper): the robot's head is the same head and simply runs. An arm tool gets 18.5 V where it expects 48, its CAN pair meets nothing, so its motor gets no commands and stays off.
-- **Flame-rated plastic round the contacts.** Their lowest bare metal is 2.4 above the pocket's floor and 5.4 above the wire ring under them. The holder of the power part needs it too.
+- **Contacts:** their lowest bare metal is 2.4 above the pocket's floor and 5.4 above the wire ring under them.
 - **The pins stand in insulating holders** in the chuk half, see `../neck/chuk/PINS.md`. Water runs from there into the wire ring and out through the two drains.
 
 ## Checked
@@ -51,7 +51,7 @@ No screws, two printed parts. Sizes of the power part come from the maker's 3D f
 | | Result |
 |---|---|
 | Files | all five closed, at most 0.01 off their drawings |
-| Holder, key and disc, exported parts, power part as boxes | nothing overlaps but the key's ribs, which are meant to press. Holder in the disc 0.15 of air all round. The board slides in from behind without touching, its rear edge is 0.3 from the key |
+| Holder, key and disc, exported parts, power part as boxes | nothing overlaps but the key's ribs, which are meant to press. Holder in the disc 0.2 of air all round. The board slides in from behind without touching, its rear edge is 0.3 from the key |
 | Fit (`base-fit.mjs`), exported parts, cap pressed in five steps | nothing overlaps. Foot over disc 1.0, button to disc 2.2 |
 | Tipping (`base-tip.mjs`), pushed at the head's highest point, worst pose | 24 N with the lightest head, 25 with the heaviest. Goal 22 on paper, 20 measured |
 | Force on the cap, by hand | 3 to 23 N, for friction from 0.1 to 0.2 |
@@ -61,7 +61,7 @@ The tipping sum takes the non-slip ring's inner edge at r 88.
 ## Open
 
 - **Power part:** measure a real one, above all its socket. Where: bench tests in `../neck/README.md`. How warm it gets closed in, one hour at full load.
-- **Plastic of holder and key:** the same flame-rated resin as the pin holders, V-0 at 0.8 by its supplier ([Arkema FR512](https://www.protolabs.com/media/a3ifr1bx/3dp_fr-black_data-sheet-051826.pdf)). It tears at 42 MPa, the most here is 15 by hand. It is black, and the plate round the USB-C shows. Not tried.
+- **Plastic of holder and key:** ordinary print plastic from a normal printer, PETG or ASA rather than PLA, in the colour of the part around it, no paint. **It can burn, so for now somebody stays with it while it runs.** Not tried.
 - The key: how hard it goes in, and whether it stays. Plug in and pull out 50 times.
 - **The cap's force and whether it comes back up by itself,** also slowly pressed and dirty. 23 N would be more than the 15 N we want. Smooth slopes, dry.
 - Weigh the real head and push the real base with a scale, in eight directions.
@@ -71,5 +71,5 @@ The tipping sum takes the non-slip ring's inner edge at r 88.
     sha256 base.stl 6b20216342373e4250df31da4546fabc5f2b76518a9f173cccadae9dd2b56ade
     sha256 base-cap.stl 235a9924fbce8d255cbf54d9b6f54d7cdde98b11e0d8b6b22f3452d4c3555517
     sha256 base-button.stl 18f4c5d09ca9c5954e1d46af15823e824de9a8944c8b584caac006e9c9536248
-    sha256 base-holder.stl 8f7593bf0455cfbd1149ee8ee7bfcecac55a3258212c0c949699180688e3b2b3
+    sha256 base-holder.stl be0b9489a80166088ab71bcf345241eb0f15d570c3796bf60009c32895663a8b
     sha256 base-key.stl e455381ac3360f363fd865927fb0e575cb8f7401851a0b8e9138f33a151421fb

@@ -1,29 +1,29 @@
 # Chuk: holders for the spring pins
 
-**Do not make or print.** Drawn and checked as files, nothing tried. For the chest half, which the desk base uses too. **The arm's two halves still have the old holes and can't be made like that** (last section).
+**Do not make or print.** Drawn and checked as files, nothing tried. For the chest half, which the desk base uses too, and for the arm's two halves.
 
 **Why:** the pins sat in 2.0 holes in bare aluminium. The pin's flange is 1.83, so nothing insulating fits between, and the plus pins would touch the frame. The holes were also 1.2 too shallow: pins pressed in 1.8 to 2.0, with 1.4 to give.
 
-**Now:** a pocket at each place in use, with one small printed holder for both pins. Four the same, seen from the motor side at 90, 150, 270 and 330. **Nothing at 210,** no wire goes there, so the metal stays whole. Pin positions as before.
+**Now:** a pocket at each place in use, with one small printed holder for both pins. All the same. Seen from the motor side: chest at 90, 150, 270 and 330, arm at 90, 150 and 210. **Nowhere else,** no wire goes there, so the metal stays whole. Pin positions as before.
 
-`chest.mjs` writes both drawings. Heights are over the back face, the rest face is at 9.5.
+`pockets.mjs` writes the holder and the arm's halves, `chest.mjs` the chest half. Heights are over the back face, the rest face is at 9.5.
 
 | | |
 |---|---|
-| Pocket | 4.0 x 7.0, round ends, down to a ledge at 2.9. Below it a window 3.2 x 6.2. A 4 mm cutter from the claw side |
-| Holder | 3.7 x 6.7, ends 0.15 under the rest face, four thin ribs press |
+| Pocket | 4.2 x 7.2, round ends, down to a ledge at 2.9. Below it a window 3.4 x 6.4. A 4 mm cutter from the claw side |
+| Holder | 3.9 x 6.9, ends 0.15 under the rest face, four thin ribs press |
 | Pin | Mill-Max 0908-1 as before, flange stands on the holder at 3.365 |
 
 ## Distance along the surface, by hand
 
 | From | To | Distance |
 |---|---|---|
-| inner pin (motors' plus at 150) | metal at the face, set back 0.4 all round | 1.6 |
-| outer pin (ground, 12 V, USB) | metal at the face | 1.5 |
+| inner pin (motors' plus at 150) | metal at the face, set back 0.4 all round | 1.7 |
+| outer pin (ground, 12 V, USB) | metal at the face | 1.6 |
 | pin | the other pin in the same holder | 1.9 |
-| bare end of the wire at the back | edge of the window | 1.6 |
+| bare end of the wire at the back | edge of the window | 1.7 |
 
-An air gap under 1 is counted straight across. If the holder sits 0.1 to one side, 1.5 at the inner pin. Goal: 1.5 to 1.6, as on the ring. That goal is still from memory, not from the standard.
+An air gap under 1 is counted straight across. If the holder sits 0.1 to one side, 1.5 at the outer pin. Goal: 1.5 to 1.6, as on the ring. That goal is still from memory, not from the standard.
 
 ## What holds it
 
@@ -46,10 +46,7 @@ Pressed in 0.75, **0.35 to 1.15 with everything at its worst at once.** Wanted 0
 
 ## Plastic
 
-Printed in a flame-rated resin, [Arkema FR512, black](https://www.protolabs.com/media/a3ifr1bx/3dp_fr-black_data-sheet-051826.pdf): V-0 at 0.8 thick, softens at 170 °C under light load and 94 under heavy load, tears at 42 MPa. All by its supplier. **No limit for long-term heat is given.** Thinnest wall here 0.8, the ribs aside.
-
-- **The holder keeps heat in.** By hand, with a guessed 0.2 W/mK and no heat leaving through wire or gold: 12 °C more at a good contact with 2 A, 31 at 50 mΩ, 62 at 100 mΩ. That fits the limits in `../PLUS-WIRE.md`: above 50 clean it, above 100 don't use it. Measure it on the bench.
-- **If the print isn't accurate or stiff enough:** the same shape milled from Ultem 1000 (PEI), [rated for 170 °C for long use](https://protolabs.com/media/1020056/ultem-resin_1000_americas_technical_data_sheet.pdf). Its flame rating at 0.8 has to be looked up first.
+Ordinary print plastic from a normal printer, PETG or ASA rather than PLA, in the colour of the part around it, no paint. **It can burn, so for now somebody stays with it while it runs.** Drawn for a 0.4 nozzle: walls 0.85 and more, claw side down on the bed. If the holes come out tight, a 2.0 and a 1.5 drill by hand.
 
 ## Strength
 
@@ -62,7 +59,7 @@ Printed in a flame-rated resin, [Arkema FR512, black](https://www.protolabs.com/
 | stop wall at 199, 1,000 N | 99 | 98 |
 | stop wall at 319, 1,000 N | 104 | 104 |
 
-Same loads as for the head's plate. 7075-T6 gives way at roughly 480 to 500, so reserve is over 4. Thinnest metal: **1.1, between the pocket at 150 and the slot behind the stop wall.** Hard falls are as open as everywhere else.
+Same loads as for the head's plate. 7075-T6 gives way at roughly 480 to 500, so reserve is over 4. Thinnest metal: **about 1.0, between the pocket at 150 and the slot behind the stop wall.** Hard falls are as open as everywhere else.
 
 ## Water
 
@@ -80,10 +77,10 @@ Same loads as for the head's plate. 7075-T6 gives way at roughly 480 to 500, so 
 
 ## Checked on the exported files
 
-- Both follow their drawings, the holder exactly, the chest half within 0.023 as before. One edge at the crown is shared by four triangles instead of two, the same as in the older file.
-- `pin-fit.mjs`: in all four places only the ribs touch the pocket's wall, the pins touch no metal.
-- The chest half differs from the older one only at the contact places.
-- Head's plate with its ring turned in, holders in place, also with 0.4 of side play and 1.5 degrees of twist: goes in one way, same order of contacts, no wrong pairs. The lock stops where it did.
+- Both follow their drawings, the holder exactly, the three halves within 0.023 as before. One edge at the crown is shared by four triangles instead of two, the same as in the older files.
+- `pin-fit.mjs`: in all places only the ribs touch the pocket's wall, the pins touch no metal.
+- The halves differ from the older ones only at the contact places.
+- Head's plate with its ring turned in, and the arm tool's plate in the arm's halves, holders in place, also with 0.4 of side play and 1.5 degrees of twist: goes in one way, same order of contacts, no wrong pairs. The lock stops where it did.
 
 ## The pin itself
 
@@ -91,6 +88,8 @@ It stays. One look through the maker's two catalogue pages for this family: the 
 
 ## Arm halves
 
-Same holes, with 48 V. They need the same pocket and holder at the places with wires, 90, 150 and 210. Not drawn: first the chest half gets checked, and the loads there are the arm's. They face down or sideways, so the pins must not fall out either.
+Same pockets, same holder, at the places with wires: 90, 150 and 210. `arm-rs00-lathe` and `arm-el05-lathe`, written by `pockets.mjs`. **They face down or sideways, and with the hand off nothing covers the holders.** What keeps them in: the pins' flanges stand on the holder, their wires are tied in the channel right behind, and the ribs press. A holder weighs 0.4 g, so even a hard knock of 1,000 g pulls with only about 4 N. By hand, not tried.
 
-    sha256 pin-holder.stl 1a6718c011d0305437f8d0bab46d1a6070f9170cdd297962d87e81f0964b2087
+Wire openings are 1.5, so a wire up to 1.4 over its insulation goes through. The insulation ends 2.4 over the back face, only the bare end goes on to the pin.
+
+    sha256 pin-holder.stl 4239adcc0ae053a7eee9d758f60c2321e754857cdf4eea47567645e1a5da82d8
