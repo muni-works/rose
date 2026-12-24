@@ -329,7 +329,11 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - **Rule for the program (decided by the coordinator, 2026-12-24, needs no board change):** add up current times time from the moment a port goes on. **More than 0.15 C on a leg or 0.25 C on an arm: `BUS_CUT`.** Charging needs at most 0.12 and 0.21. The same if more than 0.5 A still flows after 100 ms (leg) or 200 ms (arm), motors not enabled. That keeps `Q11` at 7.5 J (leg) or 12.5 J (arm) at any current, its base at about 145 and 185 C by the table under "Half-shorted `Q11`".
   - **No battery on the ports until this rule has been tested on the real board with a simulated fault. Until then ports go on only from the current-limited bench supply** (coordinator, 2026-12-24). It's still only the program and its watchdog. The test needs a written procedure plus Cam's and the coordinator's yes.
   - Motors are enabled 200 ms after their port went on, at the earliest (coordinator, 2026-12-24).
-- **Short test before the breaker closes, and charging through `R10`? Looked at on 2026-12-24 (coordinator's idea). Calculated and simulated, nothing measured, not decided.**
+- **Short test before the breaker closes, and charging through `R10`? Looked at on 2026-12-24 (coordinator's idea). Calculated and simulated, nothing measured.**
+  - **Decided (coordinator, 2026-12-24): the short test is part of every start.** One port at a time, breaker open, three pulses, limit 2 V on the lowest bus voltage, 10 s between ports. If a port fails: breaker stays open, a person looks.
+    - **After the test every port has to be proven off before the breaker closes. A port that doesn't go off counts as failed.** The proof: port off, 10 s later a pulse, and after 25 ms the bus must be within 3 V of the battery. A port still on holds it down. That pulse is also the one that fills the bus for the next port. After the last port it's the normal pre-charge.
+    - It replaces nothing: meter check before the first switch-on, charge rule, replacement rule and no battery on the ports until tested all stay.
+    - It's tested with a real short at the plug, on the bench supply, together with the charge rule. Same written procedure, same yes from Cam and the coordinator.
   - **Result: the short test works with the board as it is, in the program only. Charging the motors through `R10` doesn't.**
   - **The port chips do run in that state.** They get their supply from the bus and work from 3.2 V. After `EN` they need 60 to 111 ms before they can switch the port on (TI: 1 uF at about 100 uA up to 7.6 V). Meanwhile the bus drops by about 12 V at most.
   - **How the test goes, one port at a time, breaker open:** fill the bus with a pulse, `EN` of the port high, wait until the bus drops (the port is on), then three pulses of 25 ms through `R10`. Look at the bus's **lowest** value in the last 8 ms. Then port off.
@@ -359,10 +363,21 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     | PSMN2R0, 75k / 200k | 12.5 | 11.1 |
     | PSMN2R0, 1.5M / 1.5M | 1.29 | 2.17 |
 
-    **PSMN2R0 stays out with any resistor tried. PSMN2R9 only fits with 300k / 680k, and then everything hangs on the program:** switched on into a dead short it reaches 6.4 (leg) and 4.4 (arm), with 75k / 200k it's 3.7 and 2.9. Charging would take about 0.2 and 0.4 s, so the times in the charge rule and the 200 ms wouldn't fit any more.
+    **Both are out for good (coordinator, 2026-12-24).** PSMN2R0 fits with no resistor tried. PSMN2R9 only fits with 300k / 680k, and then everything hangs on the program:** switched on into a dead short it reaches 6.4 (leg) and 4.4 (arm), with 75k / 200k it's 3.7 and 2.9. Charging would take about 0.2 and 0.4 s, so the times in the charge rule and the 200 ms wouldn't fit any more.
   - **If the program gets the order wrong:**
     - Test left out, breaker closed, port on into a short: the same as today, 1.4 to 1.8 times the limit with PSMN2R3 or PSMN2R2 on a leg. The charge rule, the breaker and the replacement rule still count.
-    - Breaker closed while a port is still on: with empty motors or a short behind it the current passes 52 A (leg), 30 A (arm) or 80 A, and port chip or breaker cut in hardware. Not simulated for this case. Counts as switched on into a short: both transistors and the port chip get replaced.
+    - Breaker closed while a port is still on: with empty motors or a short behind it the current passes 52 A (leg), 30 A (arm) or 80 A, and port chip and breaker cut in hardware. Counts as switched on into a short: both transistors and the port chip get replaced. It takes two mistakes, because the 3 V check before every closing would already stop it.
+
+      Simulated on 2026-12-24, 116 runs: battery leads 0.2 and 1 uH, slow and fast chips, two transistor models, motors at 0 and 10 V. Worst values:
+
+      | Behind the port | Port current | Cut after | Port transistor, share of 125 C curve | Highest voltage |
+      |---|---|---|---|---|
+      | Dead short, 2 cm | 450 A | 3 us | 0.28 | 70 V at `Q1`'s gate |
+      | Dead short, 2 m | 193 A | 10 us | 0.07 | 73 V at the breaker's gate |
+      | Empty motors, 2.4 and 4.1 mF | 185 A | 5 us | 0.10 | 71 V at the breaker's gate |
+      | The same with a dead port chip | up to 566 A | the breaker alone, 11 us at most | 0.25 | 72 V |
+
+      `Q2` and `Q3` take 2 mJ in 0.3 us. With all ports off and an empty bus the breaker closes without tripping.
     - Reading wrong or stuck: the bus must first read full, then drop. If it doesn't, the test counts as failed.
   - **A port that has to go on later, breaker closed:** never. Open the breaker, start over with the test.
   - It doesn't see a short that appears after the test, one that only appears under load, or anything above about 5 ohm.
@@ -638,6 +653,10 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - **Motors are enabled 200 ms after their port went on, at the earliest** (coordinator, 2026-12-24).
 - **No port is ever switched on with a bare or half-assembled cable in it.**
 - **Every finished cable:** check it for shorts first, every pin against every other. Then pin by pin against the motor's own marking, before a motor is plugged in. Pin 1 48 V, 2 GND, 3 CAN_L, 4 CAN_H.
+- **Open, found on 2026-12-24, simulated: the bus can rise faster than TI allows at the port chips.** Limit 60 V/us at `VS`, `CS+`, `CS-` and `ISCP` (SLUSEE5E 6.1, absolute maximum, no time given). `VS` has a filter on all five chips. The sense pins have one only at `U2`, on the ports they sit almost straight on the bus.
+  - Bus after a dead short was cut: 81 to 97 V/us with 2 cm of cable, 64 to 100 with 10 cm, 39 to 90 with 30 cm, for up to 0.5 us. Breaker closing onto an empty bus: 87 to 129 V/us for 0.3 us.
+  - So it also reaches the three ports that had no short. The replacement rule doesn't cover their chips. Whether they get damaged isn't known.
+  - What to do is for the coordinator to decide. A real fix would be the filter `U2` already has, at every port: a board change, not drawn.
 - **The motors' input capacitance, one motor of each type: RS06, RS02, RS00, RS05, EL05.** Cam has 2 RS00 and 1 EL05, so those two types can be measured before an order (optional). Not through a port: the breaker only closes above 35.4 V. Needs an adjustable supply, a multimeter, a stopwatch, a 47k and a 1k resistor. At most 0.1 mA flows.
   1. Measure the 47k with the meter, call it R. Motor lying free, nothing on its plug.
   2. Hold the 1k across the motor's plus and minus for 10 s. The meter has to show under 0.05 V, otherwise again.
@@ -691,6 +710,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - Button to bus off, with the real cable.
 - **Before an arm moves at full force** (lymb, 2026-12-24), weight on a lever, nobody underneath, current-limited supply: does a loaded motor drop its torque for a moment when its limit is changed? Does it follow a 100 ms ramp to zero under 6 N.m without a dip? What does the port really draw meanwhile? **A powered test: written steps first, then the coordinator's yes.**
 - `BRK_OK` low for 1 s opens the breaker. `Y4` starts up.
+- **Wake-up voltage of the motors:** raise the supply slowly from 0 V, motor at rest, and write down at which voltage it starts to draw current and how much, up to 48 V. RS00 and EL05 first, because Cam has those. Only when the bench supply is out anyway, no separate session (coordinator, 2026-12-24).
 - **Added on 2026-12-24 (coordinator), on a current-limited supply:**
   1. **Motor voltage.** Port's chip simulated as silent, port off, a resistor across `Q11` and `Q21` (100 to 300 ohm, 50 W, chosen so that more than 3 V drop), one motor behind it at rest. **Pass: breaker's gates low within 25 ms, 10 of 10,** and no false trip in 1 h of normal running. Also: each type's accuracy against a meter at 24, 36 and 50 V, and how many questions a second it answers.
   2. **Brake without battery and program.** Breaker open, `U7` held in reset, second supply on `VBUS48`, raised slowly to 54 V at 0.5 A. **The switching point is measured on every board, cold and at 60 C. Pass: brake on between 52.1 and 53.5 V. A new board outside 52.4 to 53.2 V goes to the coordinator first,** the rest is for ageing (coordinator, 2026-12-24). **Repeated on every board, motors unplugged:** after any bus above 54 V, after a hard fall, and every 10 sessions or once a month, whichever comes first (interval proposed by nerv). It's the only thing that finds a dead `U22` or `Q8`. Then a port off: show that its plug no longer sees the brake, and that a motor at rest goes off by itself 20 ms after the last command. Then a trip with motors at rest: healthy ports off within 10 ms, and within 1 ms once `VBUS48` is 5 V lower.
