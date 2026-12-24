@@ -29,7 +29,7 @@
 
 ## Printed arms
 
-- `print-arm-left.loon`, `print-arm-right.loon` and the right arm's steel pin `pivot.loon`, all from `print-arms.mjs`. Each arm is one piece with two of the computer's four posts. **Exported files:** all three closed, no point more than 0.005 off the drawing. Air to the head shell away from screws and pegs: 0.36 or more left, 0.5 or more right.
+- `print-arm-left.loon`, `print-arm-right.loon` and the right arm's steel pin `pivot.loon`, all from `print-arms.mjs`. Each arm is one piece with two of the computer's four posts. **Exported files:** all three closed, one piece each, no point more than 0.005 off the drawing. Every hole was tested along its whole length: in the first version the rear posts filled part of the peg holes, and a file can match its drawing and still be drawn wrong. Air to the head shell away from screws and pegs: 0.36 or more left, 0.5 or more right.
 - PA12. **31.5 MPa at 50 C across the layers is an estimate,** drawn on past the last measured point at 40 C.
 - Left arm 10 thick, bar 17 high, the finger's outer half 28 wide at the root. 100 N on the crown with the motor on its stop: 14 MPa forward, 15 backward. **Reserve 2.2 and 2.0 at 50 C, 1.8 and 1.6 if warm strength is another 20 % lower.** Coarse, 1.0 blocks.
 - **Room between shell and computer at 50 N: open.** Six rests were tried in the model at places where only 1.4 to 3 is free, so they can't be built. Four real places are being calculated: beside each front post's top and at the end of each arm's rear bar. The edge of the fan's hood was cut back by 0.3 either way.

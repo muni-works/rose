@@ -29,15 +29,18 @@ const parts={}
  s.push(lay(1,22.1,25,circ(16.4,LOW)))
  // hub and finger as one outline: root as wide as the blocks let it be, then the 20 wide finger
  {const e=Math.acos(-LOW/16.4)/R,p=[],w=Math.sqrt(19.4**2-100),pt=(r,a)=>[AX+r*Math.sin(a*R),AZ+r*Math.cos(a*R)];for(let a=180-e;a>36;a-=4)p.push(pt(16.4,a));for(let a=36;a>31.1;a-=2)p.push(pt(19.4,a));p.push([5,AZ+w],[5,79],[-15,79],[-15,AZ+w]);for(let a=-32;a>=-36;a-=2)p.push(pt(19.4,a));for(let a=-37;a>-180+e;a-=4)p.push(pt(16.4,a));p.push(pt(16.4,-180+e))
-  s.push(lay(1,24.4,G+.5,p))}
+  s.push(lay(1,24.4,G+.5,p))
+  // the same further in, 0.6 off the motor's fixed front: holds the plastic round the two upper screws together
+  const q=[],h=Math.sqrt(19.2**2-9.8**2);for(let a=31;a>31;a-=1)q.push(pt(19.2,a));q.push([AX+9.8,AZ+h],[AX+9.8,78.7],[AX-9.8,78.7],[AX-9.8,AZ+h]);for(let a=-31;a>=-31;a-=1)q.push(pt(19.2,a));q.push(pt(12,-26),pt(12,26));s.push(lay(1,22.7,26,q))}
  // body outside the blocks, one outline: hub, block behind the finger, bar to the rear
  {const p=[[-20.3,42.8],[4.9,42.8],[6.1,44.1],[6.1,50.68]];for(let a=87.7;a>55.6;a-=4)p.push([AX+17*Math.sin(a*R),AZ+17*Math.cos(a*R)]);p.push([9,60],[9,74],[5,79],[-15,79],[-19,74],[-19,60],[-19.3,59.8],[-34,59.8],[-45.03,58],[-45.03,48],[-38,46],[-20.8,44.33])
   s.push(lay(1,G,O,p),lay(1,G+.05,40.6,box(4,16.5,50.72,59.2)))}
  const[ps,pc]=posts(1,[0,0],[9,34.6,77.4],[-5,34.4,72.6],[86,0],[-41,34,54]);
  for(const a of[-15,45,105,165]){const x=AX+12*Math.cos(a*R),z=AZ+12*Math.sin(a*R);c.push(yc(1,x,21,27.1,z,3.03),yc(1,x,27,44,z,3.83))} // steel sleeve 6 across, 5 long, under each M4's head: it stands on the disc and carries the head
  for(const a of[15,135])c.push(yc(1,AX+9.5*Math.cos(a*R),21,25.5,AZ+9.5*Math.sin(a*R),2.03))
- c.push(...front(1),PIN(1),0);c.pop();parts.left=[s,c,ps,pc]}
+ c.push(...front(1));parts.left=[s,c,ps,pc]}
 { // right: hub on the turned pin, then 0.5 of gap, then the catch ring round the pin's thin end
+ step=4
  const s=[],c=[]
  // hub, one outline: round the pin, a corner to the front block, a column up to the front post
  {const p=[],pt=a=>[AX+14*Math.cos(a*R),AZ+14*Math.sin(a*R)],e=Math.asin(LOW/14)/R;for(let a=e;a<25;a+=4)p.push(pt(a));p.push([7.9,56.2],[7.9,59.4],[5.4,59.4]);for(let a=46;a<63;a+=4)p.push(pt(a));p.push([1.2,71.8],[-11.2,71.8]);for(let a=117;a<180-e;a+=4)p.push(pt(a));p.push(pt(180-e))
@@ -50,13 +53,14 @@ const parts={}
  s.push(lay(-1,28.7,36.9,[[-20.4,44.1],[-20.4,58.9],[-34,58.6],[-45.03,58],[-45.03,50.6],[-42.4,48.3],[-38,46.6]]))
  s.push(lay(-1,28.4,40.6,box(6.6,16.5,50.7,59.2)))
  const[ps,pc]=posts(-1,[0,58],[15.4,-37.8,86.8],[-5,-33.8,70.4],[86,58],[-41,-32.8,53]);
- c.push(yc(-1,AX,24,31.65,AZ,7.05),yc(-1,AX,31,38,AZ,4.4),...front(-1),PIN(-1),0);c.pop();parts.right=[s,c,ps,pc]}
+ c.push(yc(-1,AX,24,31.65,AZ,7.05),yc(-1,AX,31,38,AZ,4.4),...front(-1));parts.right=[s,c,ps,pc]}
 for(const n of['left','right']){const[s,c,ps,pc]=parts[n],pipe=(a,b)=>`[pipe ${a[0]}
 ${[...a.slice(1).map(q=>'  [union '+q+']'),...b.map(q=>'  [difference '+q+']')].join('\n')}]`;fs.writeFileSync(`${D}/print-arm-${n}.loon`,`;; Neck's ${n} arm (the robot's own ${n}) with two posts for the computer. PA12, printed in one piece. DRAWING, do not make, nothing tested. Written by print-arms.mjs.
 ;; Posts and body are built apart and joined once: joined one by one, the export bent the posts.
 [let posts ${pipe(ps,[])}]
 [let body ${pipe(s,c)}]
-[union ${pipe(["posts"],pc)} body]
+;; A hole that meets both body and post is cut after joining, or one would plug the other's.
+${n=='left'?pipe([`[union ${pipe(['posts'],pc)} body]`],[PIN(1)]):pipe(['[union posts body]'],[...pc,PIN(-1)])}
 `)}
 fs.writeFileSync(D+'/pivot.loon',`;; Neck, the right arm's pin. Steel, turned. DRAWING, do not make. 12 across for the arm, 7.8 across at the end for the catch ring, M4 from the motor's side. Written by print-arms.mjs.
 [difference [translate 0 0 -1 [cylinder 1.65 9]] [union [cylinder 6 7.55] [translate 0 0 7 [cylinder 3.9 6]]]]
