@@ -370,76 +370,16 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 
 #### Voltage peaks when a short is cut
 
-**2026-12-24. Simulated, nothing measured. The signature for 99.5 V at `U1`'s gate is withdrawn.** Two mistakes in the old simulation:
+**2026-12-24. Simulated, nothing measured. The signature for 99.5 V at `U1`'s gate is withdrawn.** Today's board goes over 100 V when a dead short at a plug is cut with motors on the other ports: input 122 V, bus 112 V, `Q11` to `Q14` break down at 108 V. The old simulation took too much capacitance for the 2.2 uF parts and left out the motors on the healthy ports.
 
-1. It took 1.4 uF per 2.2 uF capacitor at 50 V, without a source. YAGEO's curve (CC1210KKX7R0BB225) gives 0.83 uF, and less the higher the voltage.
-2. It had at most one motor on the healthy ports. Three full ports push current through their cables into the short. When the port opens, that current goes into the bus, and through `Q2` and `Q3` into the input.
+**Proposed, not on the board: three Panasonic 100SXV27M (27 uF, 100 V) from the battery input to ground, and `R96` 21.0k instead of 20.8k.** No more clamps and no diode. Circuit, every value with its source, all cases, a calculation by hand, the stack, the brake and the requirement for the pack are on one page: [PEAKS.md](PEAKS.md).
 
-New model: capacitance falls with the voltage (10 % low, above 66 V extended by calculation), clamps two-way, at the top of Littelfuse's table and 60 K warm, `C12` behind `F4`, second transistor ISC022N10NM6, pack 0.2 uH and 30 mOhm. "Motors": three healthy ports, four motors each, 330 uF per motor, 0.2 uH per port cable, 20 mOhm in the capacitors. Peaks in volts:
-
-| Dead short at the plug (20 nH) | Limit | Two more clamps at the input, no motors | The same, motors | The same, motors, diode-fed 47 uF on the bus |
-|---|---|---|---|---|
-| `U1` gate | 100 | 93 | 94 | 91 |
-| Input `VIN`: `U1`, `C1`, `C58` to `C60` | 100 | 87 | **122** | 89 |
-| `U2`, current pins | 100 | 85 | **118** | 88 |
-| `U5` and `C12` (behind `F4`) | 100 | 79 | **104** | 81 |
-| Bus: port chips, nine capacitors | 100 | 50 | **112** | 89 |
-| `U2`, `BST`, `PU`, `PD` | 112 | 64 | **126** | 103 |
-| `Q2`, `Q3` drain to source | 100 | 96 | 27 | 20 |
-| `Q11` to `Q14` drain to source | 100 | 45 | **108, breaks down** | **108, breaks down** |
-
-- **From about 30 cm of cable (0.2 uH) on, today's single clamp is enough:** gate 91 V, input 85 V, bus 85 V, `BST` 99 V, with and without motors. Only the port transistor still reaches 102 V. Assumed: 0.6 to 0.7 uH per metre of cable.
-- One of three input clamps open: gate 98 V without motors, under the limit but less than 3 %. All three at the top of the tolerance share evenly, 94 A each. One at the bottom takes 131 A, the others 82 A, and the gate drops to 91 V.
-- **Proposed, not decided, not on the board:** two more 8.0SMDJ51CA at the input, and on the bus a diode with a 47 uF capacitor (100 V, at most 50 mOhm) and 1 kOhm to discharge it. It only takes the peak and gives nothing to the short.
-- Tried and not enough: three bus clamps (input 107 V, bus 101 V). A 47 uF capacitor with 0.1 ohm straight on the bus is enough (85 V), but the short gets 18 % more current and braking would push about 5 A through it.
-- Port transistor: the rule "dead short at a plug: lock the port, replace and measure both" stays.
-
-**Also run again with the real capacitance**
-
-| What | Result |
-|---|---|
-| Plugging in the pack, 0.2 to 3 uH, with three input clamps | 76 V at most |
-| Pre-charge | Was calculated with 25 uF, the real capacitors are 21.8 uF at most: 95 % after 5.5 ms. Holds |
-| Port switching on into motors or a short | The bus capacitors store as much as assumed before (16 mJ at most). **The transistors' share of their curve with motors on the other ports hasn't been recalculated** |
-| Brake at 600 W, pack gone | **Board 56.3 V, motor 57.7 V** (57.4 simulated, 0.3 for `R96`). Our limit for it is 57, the motors take 60. The 56.4 V stated before was too low |
-| Converter's input `C12` | 0.75 uF left, about 0.4 V of ripple at 1 A |
-| Noise on the stop line | Simulated with 48 V in 10 ns. The new peaks are about 100 V in 0.2 us or more, so far slower. Holds |
-
-**Numbers in these simulations without a source** (two more input clamps, dead short at the plug; "diode" with the diode-fed capacitor or, where marked *, with the 47 uF straight on the bus)
-
-| Value | Used | Half | Double |
-|---|---|---|---|
-| Pack and leads, inductance | 0.2 uH | gate 99 V, input 93 V | gate 88 V (0.4 uH) |
-| Pack and leads, resistance | 30 mOhm | gate 95 V, `Q2`/`Q3` 97 V | lower |
-| Cable of a healthy port | 0.2 uH | 0.15 uH*: input 83 V | 0.6 uH, diode: input 85 V |
-| Motor's input capacitance | 330 uF | no change* | no change* |
-| Resistance of the motors' capacitors | 20 mOhm | 10 mOhm not run | 40 mOhm: 3 V lower without the fix |
-| Capacitance (curve above 66 V is extended) | YAGEO's curve | diode: input 93 V, bus 94 V, `BST` 108 V | lower |
-| Inductance of the input capacitors | 1.2 nH | 1 V lower | gate 94 V, `Q2`/`Q3` 97 V |
-| Track at the breaker | 10 nH | **`Q2`/`Q3` 98 V** | 94 V |
-| Track to the port | 15 nH | port transistor 16 V | **port transistor 108 V, even without motors** |
-| Breaker's reaction | 1.2 us | **`Q2`/`Q3` 99 V, `SRC` pins -25 V (take -30)** | gate 99 V, input 93 V |
-| Computer's cable | 0.8 uH | gate 94 V | gate 92 V |
-| Heating of the clamps in the pulse | 60 K | lower | not run |
-| Contact resistance of plugs, 0.6 to 0.7 uH per metre of cable, 20 pF at `HS_INP`, 0.20 and 0.02 ms in the watchdog's restart | assumed | not run | not run |
-
-**`U1`'s gate when a dead short at a plug is cut, everything at its worst, with the old 1.4 uF per capacitor (outdated)**
-
-| Value | Taken |
-|---|---|
-| Pack | 50.4 V, full. Braking lifts only the side behind `Q1` |
-| Clamps | Highest breakdown in Littelfuse's table plus 6 % for 60 K of heat: `D1` 66.7 V, `D79` 70.5 V, with the resistance from the table |
-| Current | about 990 A through the port at the moment of the cut, mostly from the bus capacitors. An earlier run without them gave 760 |
-| Pack and wires | 0.2 to 0.5 uH, 30 and 40 mOhm. **Assumed**, no such pack has been measured. 0.2 uH with 30 mOhm is the worst. **Requirement: pack and leads together must not be below 30 mOhm** |
-| Gate above source | 6.3 V, `D45` at its highest. TI's 14 V without it |
-
-| `D1` 51 V type, `Q2` and `Q3` at their highest gate-drain charge | 0.2 uH, 30 mOhm | 0.2 uH, 40 mOhm | 0.3 uH, 30 mOhm | 0.3 uH, 40 mOhm |
-|---|---|---|---|---|
-| `D45` 6.2 V 2 % (6.08 to 6.32 V), **on the board** | **99.2 V** | 97.0 V | 96.8 V | 95.4 V |
-| 6.2 V 5 % (up to 6.6 V) | 99.5 V | 97.3 V | 97.1 V | 95.7 V |
-| 8.2 V, before | 101.5 to 101.9 V | 99.5 V | 99.1 V | 97.7 V |
-
-- **Withdrawn on 2026-12-24:** the signature for 99.5 V at 30 mOhm and 0.2 uH. The pack and its leads may not be below 30 mOhm. Measure it before the pack is used.
+- After every instant trip of a port: it stays locked, no automatic retry. Clear the short, measure both port transistors. **Replace both if the short was within 30 cm of the plug, or if the place isn't clear** (coordinator, 2026-12-24, first boards only).
+- **Brake as it is on the board, 600 W, pack gone: up to 57.7 V at the motor.** Our limit is 57, the motors take 60. With 21.0k it's 56.7 V.
+- Pre-charge: was calculated with 25 uF, the real capacitors on the bus are 21.8 uF at most. 95 % after 5.5 ms, holds. The new capacitors sit before it and don't change it.
+- Converter's input `C12`: 0.75 uF left, about 0.4 V of ripple at 1 A.
+- Noise on the stop line: simulated with 48 V in 10 ns, the peaks here are far slower. Holds.
+- Until the change is on the board the old requirement stands: pack and leads at most 0.2 uH and not below 30 mOhm. **A pack that hasn't been measured isn't connected.**
 - **`U1` can hold the lower Zener.** Its gate output is a current source, 20 to 41 uA at 12 to 75 V in (TI SNVS629F, page 5; how it works: page 12). TI's own table has the gate at only 4 to 9 V above the input when the input is 5 V (page 5), and the sheet has no fault or undervoltage detection on the gate.
 - **`Q1` with the gate at its lowest.** At 20 uA the Zener sits below its 5 mA voltage: at least 5.25 V, reckoned from its highest knee resistance (150 ohm at 1 mA). Calculated from Infineon's curves (Rev. 2.4, diagrams 6 and 9). Below 6 V Infineon states no highest resistance, so the worst column is reckoned with the highest threshold (3.8 V), not guaranteed:
 
