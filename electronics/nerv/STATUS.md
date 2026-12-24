@@ -147,7 +147,10 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     | D | C | "open" or above 1.5 V | the second one (`Q21` to `Q24`) is shorted. **Nothing else shows this** |
 
   - Near 0 both ways: both are shorted. Any bad reading: no session, port stays locked, board out.
-  - **After a short: replace both transistors, even if they measure good.** Then also measure each one alone, before anything is plugged in. **Point E:** the source legs of `Q21` to `Q24`, the side with four legs, the three next to each other. Plus on E: 0.3 to 0.7 V to C and to D. Minus on E: "open" or above 1.5 V from C and from D.
+  - **After any dead short at a port: replace both transistors and the port's chip, even if they measure good, unless the short is known to be farther than 30 cm from the plug** (coordinator, 2026-12-24). Chips: `U11` to `U14`. A trip whose cause isn't known counts as a dead short.
+    - **The exception only fits a short that came while the port was already on.** Switched on into a short, the transistor is over its curve at any distance: the pulse is about 60 A for 0.6 ms on a leg, half a metre of cable changes nothing there. So after that always replace (nerv, calculated; proposed to the coordinator, followed until decided).
+    - A planned trip test through a known resistor on a limited supply isn't a dead short.
+  - After replacing, also measure each transistor alone, before anything is plugged in. **Point E:** the source legs of `Q21` to `Q24`, the side with four legs, the three next to each other. Plus on E: 0.3 to 0.7 V to C and to D. Minus on E: "open" or above 1.5 V from C and from D.
   - It doesn't show a damaged gate. So the first switch-on afterwards is on a current-limited supply, without motors.
 - Tool coupling (chuk), contacts at 150 and 330 degrees: ground on the head, tool motor on an arm. **Whatever drives them stays off until it has read which tool is attached.** nerv has no driver for them and no wires to them.
 - `U7`: spare pins to analog mode, also `PB3` and `PB4`. `U18`: `GPIO0` and `GPIO1` to outputs.
@@ -241,7 +244,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   | Opening on a short while on | up to 2.2 near the plug, 125 C | not simulated (the 0.78 and "about 2" here before were wrong) |
   - The sheet has a curve for 25 C only. For 125 C a third of it was taken, as its power curve asks. **Even with the 25 C curve it fails:** dead short 2.5 and 3.1, charging 4.9 and 4.4.
   - Other resistors: a dead short needs less than 10k on a leg (1.01) and about 22k on an arm (0.75), charging needs far more than 470k (still 3.4 and 5.7). They pull in opposite directions.
-- **Search for a port transistor that can be bought (2026-12-24). Proposed, nothing decided, board unchanged.** Worst parts, 1.0 is the limit of the 125 C curve:
+- **Search for a port transistor that can be bought (2026-12-24). Nothing chosen, RY7P250BM out for now, board unchanged.** Next: PSMN2R9-100SSE, then IPB017N10N5LF, once their sheets are here. Worst parts, 1.0 is the limit of the 125 C curve:
 
   | | Dead short, leg / arm | Charging, leg / arm | Pads |
   |---|---|---|---|
@@ -255,7 +258,8 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - **PSMN2R9-100SSE:** hot-swap type on our pads, discontinued, about 2,000 left at Rochester according to a search result. Its sheet is missing, so not simulated.
   - **Infineon IPB017N10N5LF:** linear type, a lot in stock according to search results, sheet missing. D2PAK is about 16 mm long, between shunt and second transistor there are 10.2 mm. All four port columns would have to be laid out again. A TOLL needs about 2 mm more than there is.
   - Two side by side: no. In a dead short on a leg none of the simulated parts in stock stays under 1.0 alone.
-- **RY7P250BM checked at the real temperature (2026-12-24). Result: not cleared.** Simulated and calculated, nothing measured. Worst parts, share of the curve, 1.0 is the limit:
+- **Decided (coordinator, 2026-12-24): 125 C is the basis for choosing the port transistor, for every type.** On top, in the program and never counted in the choice: a port goes on only at 45 C or less on the higher of `U7` and `U26`, after 2 minutes off, one try and then a person looks.
+- **RY7P250BM checked at the real temperature (2026-12-24). Out for now (coordinator).** Simulated and calculated, nothing measured. Worst parts, share of the curve, 1.0 is the limit:
 
   | Switched on at 60 C at the transistor | Dead short, leg / arm | Charging, leg / arm |
   |---|---|---|
@@ -270,8 +274,8 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 
     | Condition | Hardware or program |
     |---|---|
-    | Port goes on only if the higher of `U7` and `U26` reads 45 C or less (proposed). That leaves 15 C for sensor error and distance | program |
-    | Ports off for at least 2 minutes before (proposed) | program |
+    | Port goes on only if the higher of `U7` and `U26` reads 45 C or less. That leaves 15 C for sensor error and distance | program |
+    | Ports off for at least 2 minutes before | program |
     | One try, then a person looks. After a trip the port is locked anyway | program. The chip stays off by itself after a trip, but forgets it without power, and the program can switch it on again |
     | Transistor at 140 to 160 C: port off (`Q31` to `Q34`) | hardware, far too late for this |
   - Distance to `U7` / `U26`: `Q11` 49 / 53 mm, `Q12` 12 / 18, `Q13` 47 / 56, `Q14` 32 / 42. Hotter than the sensors after running at 15 A (leg) or 9.5 A (arm), plate model without the package's own rise: `Q11` 10 to 17 C, the others 3 to 6. After 2 minutes off under 1 C. `U26` can be 15 C off until it's compared once, `U7`'s own error in place isn't measured.
@@ -285,7 +289,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   | PSMN2R2, arm 150k / 120k / 100k | 1.02 / 0.92 / 0.85 | 0.89 / 0.98 / 1.05 |
   | PSMN2R3, arm 150k / 120k | 1.08 / 0.95 | 0.90 / 1.00 |
 
-  **All types keep 56k and 150k** (coordinator, 2026-12-24): charging happens at every switch-on, a dead short almost never, so charging stays at 0.90 or below with worst parts. PSMN2R2 is at 0.88 and 0.89 with them, one step lower (47k, 120k) at 0.94 and 0.98. No value gets a leg under 1.0 in a dead short.
+  **56k and 150k are on the board; open again until the transistor is chosen** (coordinator, 2026-12-24). The reason for them: charging happens at every switch-on, a dead short almost never, so charging stays at 0.90 or below with worst parts. PSMN2R2 is at 0.88 and 0.89 with them, one step lower (47k, 120k) at 0.94 and 0.98. No value gets a leg under 1.0 in a dead short.
 - **If `Q11` (or `Q12` to `Q14`) has failed shorted and that port is shorted, the main breaker switches off:** `U2` with `Q2` and `Q3`. It has its own shunt, needs neither the port's chip nor the program, and stays off until it's cleared.
 
   | Fault through a stuck `Q11` | What switches off | How fast | What gets hot |
@@ -308,8 +312,8 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - Under a microsecond the limit is the sheet's highest pulse current: 1020 A for PSMN2R3 (710 at 125 C), 900 A for RY7P250BM. Its model above the sheet's curves is assumed.
   - The replacement rule for shorts within 30 cm covers both types. AOLV66935 wasn't run again.
   - **With most cables the breaker opens too**, because the current rises faster than either chip reacts. Then the robot loses power at once and falls.
-- **A dead short right at a plug (2 cm of wire):** about 990 A for a microsecond, mostly out of the nine bus capacitors. PSMN2R3 takes 1020 A cold, about 710 A at 125 C. AOLV66935 takes 1336 A. **`Q21` to `Q24` (ISC022N10NM6) carry the same current and take 920 A cold. They're over that by 8 % for 0.3 us** (PSMN5R5 before: 544 A, over it for 1.7 us). One of them may die shorted, and nobody would notice: the port still switches off, but no longer blocks current coming back. Rule (coordinator, 2026-12-24, first boards only): the port gets locked, both transistors are replaced and measured before it's used again, see "After a port trip". The port chip's `SRC` pin goes to about -26 V, it takes -30. From about 15 cm of cable on it's under 500 A and -8 V.
-- **A dead short at switch-on is over the curve too** (`Q11` to `Q14`, worst parts: 1.38 on a leg, 1.10 on an arm with ISC022 as second transistor). So the same rule covers it: the port gets locked, both transistors are replaced and measured, **no automatic retry, ever** (coordinator, 2026-12-24).
+- **A dead short right at a plug (2 cm of wire):** about 990 A for a microsecond, mostly out of the nine bus capacitors. PSMN2R3 takes 1020 A cold, about 710 A at 125 C. AOLV66935 takes 1336 A. **`Q21` to `Q24` (ISC022N10NM6) carry the same current and take 920 A cold. They're over that by 8 % for 0.3 us** (PSMN5R5 before: 544 A, over it for 1.7 us). One of them may die shorted, and nobody would notice: the port still switches off, but no longer blocks current coming back. Rule (coordinator, 2026-12-24, first boards only): the port gets locked, both transistors and the port's chip are replaced and measured before it's used again, see "Meter check of the port transistors". The port chip's `SRC` pin goes to about -26 V, it takes -30. From about 15 cm of cable on it's under 500 A and -8 V.
+- **A dead short at switch-on is over the curve too** (`Q11` to `Q14`, worst parts: 1.38 on a leg, 1.10 on an arm with ISC022 as second transistor). So the same rule covers it: the port gets locked, both transistors and the port's chip are replaced, **no automatic retry, ever** (coordinator, 2026-12-24). The length of the cable doesn't help here.
 - **`Q21` to `Q24`: the metal face is wider than the pads.** At the end towards the source pins it reaches 0.4 mm past the pad on each side, over solder mask, and up to 0.6 mm with the largest part 0.15 mm out of place (0.1 mm placement, 0.05 mm of the sheet's position tolerance).
   - The drain's own copper now reaches under it, so ground areas stay at least 0.3 mm away, also from that largest part.
   - Solder: the paste ends 0.5 mm inside the pad's side there, and mask covers everything outside the pads. Nothing opens under the edge.
@@ -522,7 +526,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 
 - **Highest on the 100 V parts (simulated): 96 V with all three working. With one open 95.4 V, except one rare mix:** port chip slow **and** breaker fast, 100.1 to 102.4 V at `Q11` to `Q14`. **Over the limit, not passed.** Accepted for the first boards, indoors only (coordinator, 2026-12-24). In the same rare mix the breaker's gate nets (`BST`, `PU`, `PD` of `U2`) reach 105 V, the chip allows 112. For the board's distances that's a signed exception, see `nerv.signed.json`.
 - **Pack with its leads: 0.2 to 1 uH, measured. A pack that hasn't been measured isn't connected.** The bench supply too. How to: PEAKS.md.
-- After every instant trip of a port: it stays locked, no automatic retry. Clear the short, measure. **Replace both port transistors and the port's chip,** unless the place is known and farther than 30 cm from the plug (coordinator, 2026-12-24, first boards only).
+- After every instant trip of a port: it stays locked, no automatic retry. Clear the short, measure. **After any dead short at a port: replace both transistors and the port's chip, even if they measure good, unless the short is known to be farther than 30 cm from the plug** (coordinator, 2026-12-24). Details: "Meter check of the port transistors".
 - Brake at 600 W with the pack gone: up to 56.7 V at the motor, limit 57.
 - Pre-charge: was calculated with 25 uF, the real capacitors on the bus are 21.8 uF at most. 95 % after 5.5 ms, holds. The new capacitors sit before it and don't change it.
 - Converter's input `C12`: 0.75 uF left, about 0.4 V of ripple at 1 A.
@@ -599,7 +603,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - **Stop at 62 V: no higher speed, type not passed.** Pass: never above 62 V, the motor goes off by itself every time, and it doesn't come back by itself.
 - `U2`, the breaker, isn't simulated with TI's model. Test its trip first on a current-limited supply: slow trip (36 A, 0.65 s) with a scaled `RS1` signal or a load, stays off afterwards, comes back only through `BUS_CUT`. Then the instant trip (80 A) from capacitors.
 - The same for one port of each kind: 17.9 A (leg) and 12.5 A (arm) after 0.35 s, then 52 A and 30 A at once. Do overloads 20 ms apart start from zero? TI says the timer is emptied, but not how fast.
-- `U1`'s gate and `VIN` with the real pack's wires, short at a plug cut by the port.
+- `U1`'s gate and `VIN` with the real pack's wires, short at a plug cut by the port. **That's a dead short: afterwards both transistors and the port's chip are replaced.**
 - **First leg strip** (rose's, eight 26 AWG wires per pole in two layers): 10 A, 15 A, then 19.2 A, in its closed cover, sensor between the layers. Everything that touches the strip has to take 170 C for some minutes. **A powered test: written steps first, then Cam's and the coordinator's yes.**
 - Button to bus off, with the real cable.
 - **Before an arm moves at full force** (lymb, 2026-12-24), weight on a lever, nobody underneath, current-limited supply: does a loaded motor drop its torque for a moment when its limit is changed? Does it follow a 100 ms ramp to zero under 6 N.m without a dip? What does the port really draw meanwhile? **A powered test: written steps first, then the coordinator's yes.**
