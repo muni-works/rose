@@ -36,7 +36,9 @@
 ; its lowest 3.2 mm have 3 mm chamfers at the outer corners, so they clear the radius in the stop block's foot
 [let lug [union [flat [flatten #[[arc 0.0 0.0 46.0 [- lug-a lug-h] [+ lug-a lug-h] 8] [arc 0.0 0.0 38.5 [+ lug-a lug-h] [- lug-a lug-h] 8]]] -63.4 -52.0]
                 [flat [flatten #[[arc 0.0 0.0 46.0 [- lug-a 8.2] [+ lug-a 8.2] 6] #[[pol 43.0 [+ lug-a lug-h]]] [arc 0.0 0.0 38.5 [+ lug-a lug-h] [- lug-a lug-h] 8] #[[pol 43.0 [- lug-a lug-h]]]]] -66.6 -63.0]]]
-[let cuts [union [union [holes RS02_OUT_PTS 4.5 -75.0 40.0] [holes RS02_OUT_PTS 7.8 -54.85 10.35]] [union [holes RS02_PIN_PTS 4.0 -75.0 11.65]
-  [union [cyf 11.5 -45.0 -20.0] [rotate -90.0 0.0 0.0 [union [holes RS02_OUT_PTS 4.5 20.0 30.0] [holes RS02_OUT_PTS 7.8 33.3 10.0]]]]]]]
+; slot for the cable, 3 wide, 13 long, round ends, through the floor beside the hub on the side away from the hanging arm. ALL ITS EDGES ROUNDED 0.5 AND SMOOTH, top and bottom: four wires lie on them (not drawn)
+[let slot [flat [flatten #[[arc -21.6 5.0 1.5 0.0 180.0 16] [arc -21.6 -5.0 1.5 180.0 360.0 16]]] -59.0 -49.0]]
+[let cuts [union slot [union [union [holes RS02_OUT_PTS 4.5 -75.0 40.0] [holes RS02_OUT_PTS 7.8 -54.85 10.35]] [union [holes RS02_PIN_PTS 4.0 -75.0 11.65]
+  [union [cyf 11.5 -45.0 -20.0] [rotate -90.0 0.0 0.0 [union [holes RS02_OUT_PTS 4.5 20.0 30.0] [holes RS02_OUT_PTS 7.8 33.3 10.0]]]]]]]]
 [pub let part2 [difference cuts [union [union boss cheeks] [union lug [union hub [disc 43.0 -57.0 -50.0]]]]]]
 [root part2 "al7075"]

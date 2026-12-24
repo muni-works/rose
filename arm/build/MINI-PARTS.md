@@ -23,7 +23,7 @@ Files are in `arm/`, the left arm's shapes in `lymb_mini_left.loon`. **Right and
 |---|---|---|---:|---:|---:|
 | shoulder plate | `lymb_mini_shoulder.loon` | 7075-T651, 6.35 mm | 1 | 150 g | $40 |
 | J1's stop block | `lymb_mini_shoulder.loon` | 42CrMo4, hardened and tempered, 700 MPa yield or better | 1 | 58 g | $180 |
-| 2 | `lymb_mini_part2.loon` | 7075-T651 | 1 | 246 g | $520 |
+| 2 | `lymb_mini_part2.loon` | 7075-T651 | 1 | 245 g | $520 |
 | 3: front plate, rear plate, cup | `lymb_mini_part3.loon` | 7075-T651 | 1 + 1 + 1 | 73 + 104 + 44 g | $490 together |
 | 4 | `lymb_mini_part4.loon` | 7075-T651 | 1 | 116 g | $250 |
 | 5 | `lymb_mini_part5.loon` | 7075-T651 | 1 | 139 g | $250 |
