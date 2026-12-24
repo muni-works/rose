@@ -187,6 +187,8 @@
 - [ ] **Neck's foot in the chest's rim:** feeler all round, then again with 100 N on the crown, motor supply off. Under 0.3 anywhere: tell us before turning it with power.
 - [ ] **Contacts in the chuk, power off:** resistance of each of the three grounds and of both computer plus contacts, one at a time. At first assembly and after every fall. Write them down, a failed pin doesn't show any other way.
 - [ ] Warming of one pin at 2 A in the real chuk, with a written procedure.
+- [ ] **Desk base's power part, no charger in:** put a caliper's depth rod on the USB-C socket's front face, at its middle, and measure to the board's front edge, left and right of the socket. Expected 1.11 or about 0.4. The mean goes into `OUT` in `../base/base.mjs`. Note the board's length, width and thickness and the socket's height too. No holder gets printed before that.
+- [ ] **Pin holders:** each tip 0.60 to 1.10 over the rest face, and 10 N from behind must not move a holder (`chuk/PINS.md`).
 - [ ] **Switch-on surge and input capacitance of the RS05,** both motors. Needed to choose what protects the neck's plus wire once it leaves the bench supply ([PLUS-WIRE.md](PLUS-WIRE.md)). **Written procedure and a yes first, nothing gets powered before that.** The maker's manual gives neither.
 - [ ] After the first hours of walking: look for rubbing on the inserts and round the board's holes.
 - [ ] Warm strength of the printed plastic: test bars from the printer that will be used, pulled at 50 C, along and across the layers. The arms count on 31.5 MPa across.

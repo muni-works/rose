@@ -60,7 +60,7 @@ The tipping sum takes the non-slip ring's inner edge at r 88.
 
 ## Open
 
-- **Power part:** measure a real one, above all its socket. How warm it gets closed in, one hour at full load.
+- **Power part:** measure a real one, above all its socket. Where: bench tests in `../neck/README.md`. How warm it gets closed in, one hour at full load.
 - **Plastic of holder and key:** the same flame-rated resin as the pin holders, V-0 at 0.8 by its supplier ([Arkema FR512](https://www.protolabs.com/media/a3ifr1bx/3dp_fr-black_data-sheet-051826.pdf)). It tears at 42 MPa, the most here is 15 by hand. It is black, and the plate round the USB-C shows. Not tried.
 - The key: how hard it goes in, and whether it stays. Plug in and pull out 50 times.
 - **The cap's force and whether it comes back up by itself,** also slowly pressed and dirty. 23 N would be more than the 15 N we want. Smooth slopes, dry.
