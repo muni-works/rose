@@ -1,4 +1,4 @@
-// Writes middle.loon: the neck's middle part. Sits on the turn motor's disc, holds the nod motor between two uprights. x forward, y the robot's left, z up from the foot's edge.
+// REPLACED by tray.mjs, kept for reference only. Writes middle.loon: the neck's middle part. Sits on the turn motor's disc, holds the nod motor between two uprights. x forward, y the robot's left, z up from the foot's edge.
 // Turn stop: a screw head on the turn motor's fixed front runs in the groove underneath. Nod stop: the arm on the motor's disc meets the two ends of the left upright.
 import fs from 'fs'
 const f=v=>+v.toFixed(4),R=Math.PI/180
