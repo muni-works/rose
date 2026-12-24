@@ -8,7 +8,7 @@
 - **Normal hard stops: parts 4 and 5 don't hold J1's full stop.** At 199 N·m part 4 comes out at 0.7 to 0.9 to yielding, part 5 at 1.1 to 1.3, and that value still climbs with finer blocks. They had only been run with 75 there. **So no arm above 60 degrees on any robot, powered or lifted by hand and let go** (coordinator). **What really happens when one arm falls limp from 60 degrees: it lands on J2's tab, 75 to 91 N·m, not on J1's stop.** There the arm's parts have 1.6 and up with an empty hand. The elbow's stop ring has 1.24 there at the worst, its goal is 1.2. [Which part was run against which stop](#every-part-against-every-stop), several places are still open.
 - **The worst simulated falls aren't shown to hold** at J3's output and at J4's housing screws.
 
-**First robot:** it stays on the hoist. One raised arm at a time, 60 degrees at most, **elbow at most 8 degrees on both arms, hands empty** ([why](#j3-without-power)). No powered J1 above 105 until the check over all four joints exists. J2 slows down toward its ends, and a stuck motor there is noticed, before J2 is powered for the first time. **J4 and everything after it gets no power through the arm's cable from a port or the battery until its thin wire is protected in hardware.** After that the program also limits the current in the wires ([table](#currents-for-the-program)). After every fall: the checks [below](#checks-after-every-fall).
+**First robot:** it stays on the hoist. One raised arm at a time, 60 degrees at most, **elbow at most 8 degrees on both arms, hands empty** ([why](#j3-without-power)). No powered J1 above 105 until the check over all four joints exists. J2 slows down toward its ends, and a stuck motor there is noticed, before J2 is powered for the first time. **J4 and everything after it gets no power through the arm's cable from a port or the battery, only from the current-limited bench supply, until Cam and the coordinator have decided in writing how its thin wire is protected.** After that the program also limits the current in the wires ([table](#currents-for-the-program)). After every fall: the checks [below](#checks-after-every-fall).
 
 **Before it walks without the hoist, still open:**
 - J3's stop in the worst falls: a block can break off, what the cable does then, and 4 to 10 kN sideways on J3's motor bearing ([numbers](#j3-without-power))
@@ -309,7 +309,7 @@ It's 10 to 15 % weaker than the old one, because it lost a sixth of its width. S
 Before the motors come on again, not only after hard falls:
 - **J2's tab** against a new one, 0.3 mm feeler gauge, see [the tab](#j2s-bending-tab). Any crack or dent: swap it.
 - **Once the two arcs are in, after any hit that squashed one:** look at part 2's prong for a bend. A bent one means a new part 2. How to see a used arc: [here](#the-two-arcs-that-replace-the-tab).
-- **The thin wire after J4 and its crimps:** look for chafed insulation, a brown spot, a loose crimp, a clamp that moved. A poor contact or an arc at one spot isn't covered by any current limit, a 4 A fuse wouldn't cover it either. Only good crimps, strain relief and this look help.
+- **The thin wire after J4 and its crimps:** look for chafed insulation, a brown spot, a loose crimp, a clamp that moved. No current limit and no fuse sees a poor contact in the line, so crimps, strain relief and this look are the protection there.
 - **Used-up check, required after EVERY fall before the motors come on again, not only after hard ones:** power off, push the forearm gently to each end. New, it stops at 6 and 113 degrees. If it goes more than 1.5 degrees further at either end, swap the piece. That's 0.8 mm at the elbow's seam. At 1.5 degrees it has used about 0.3 J. A used-up piece leaves the motor's housing screws below 1 in the worst fall, so nobody should guess whether a fall was hard. **More than about 6 degrees further: the step was hit, swap the ring as well.**
 - **J1, J2, J3, J4 and J7** by hand for play. At J2 also look at the paint line on the bearing pin, with the cover off: if it moved, the pin comes out and goes back in with new thread locker.
 - **J3's stop, after EVERY fall:** lower cover off, look at both faces of the boss and the end faces of both blocks on the cup, look for a loose chip and at the wires. **Any dent: no raised arm until the coordinator has seen it.**
@@ -477,7 +477,7 @@ True average over the worst 5 mm³ of each spot, in MPa, yield 435. Blocks chose
 
 Table: 0.75 mm blocks. The J2 rows are from the slot at 3.0 x 13. The highest single block at 199 N·m goes from 364 to 377 MPa, at a lug where the model has a sharp corner, not at the slot. No fatigue in any of it.
 
-**J4 and everything after it gets no power through this cable from a port or the battery until the thin wire is protected in hardware** (coordinator, 2026-12-24). The port lets up to 14 A through for good. That ruins a thin wire if a fault draws, say, 10 A without being a dead short.
+**J4 and everything after it gets no power through this cable from a port or the battery, only from the current-limited bench supply, until Cam and the coordinator have decided in writing how the thin wire is protected** (coordinator, 2026-12-24). The port lets up to 14 A through for good. That ruins a thin wire if a fault draws, say, 10 A without being a dead short.
 
 **Wires**
 | from, to | wire | thick | carries |
@@ -526,7 +526,7 @@ Time from 50 C to the wire's 150 C, both wires at the same current:
 - **What can draw 4 to 14 A there for long:**
   - **J7 or the hand stalled, limit written:** no. With `limit_torque` (0x700B) at 2.5 N·m both together draw 1.3 A stalled at 44 V, at most 2.7 A at 36 V and 7.6 rad/s.
   - **The same without the limit:** yes. At the motors' own 6 N·m both stalled draw 7.6 A at 44 V and 9.2 at 36 V. So the limit is written and read back after every power-up, before either motor is switched on. Hand counted as the same motor as J7. RobStride's manual for the RS00 says a value written this way is lost when the power goes.
-  - **Chafed wire:** rarely. Bare copper on the bonded frame is a dead short and trips. 4 to 14 A for long needs 3 to 11 ohm at the spot, so a poor contact, dirt or an arc. That can't be ruled out. The heat is then mostly at that spot, and no current limit covers it, a 4 A fuse neither. What helps: good crimps, strain relief, and [a look at the wire after a fall](#checks-after-every-fall).
+  - **Chafed wire:** rarely. Bare copper on the bonded frame is a dead short and trips. 4 to 14 A for long needs 3 to 11 ohm at the spot, so dirt or an arc from plus to the frame. That can't be ruled out. The heat is then mostly at that spot, and a limit made for the wire doesn't protect it.
 - **The hand's contact is weaker than the wire:** one spring contact carries its 48 V, and [the limit is 2 A per contact](../../../head/neck/README.md) until one has been measured. A lasting fault inside the hand above 2 A isn't covered by any limit at the port. With the torque limit written the hand's motor stays at 1.5 A or less. **Open.**
 - **Plugs at J4 and J7,** XT30(2+2): shops say 15 A lasting ([one](https://bto.pl/en/pakiety-akumulatorow/komponenty-do-pakietow/zlacza-wtyczki-gniazda/475,amass-xt30pb-2-2-m-connector)), [another](https://aws.robu.in/?p=2158351) 20 A with 16 AWG. No maker's sheet found.
 - **Is 2.5 N·m enough?** Yes, by calculation. J7: 0.35 kg held 0.2 m off its axis takes 0.7, locking a tool in the chuk up to 2.1. Hand: 1.1 already holds 2.2 kg by its [grip table](../../tool/README.md), we carry 0.35.
@@ -535,7 +535,9 @@ Time from 50 C to the wire's 150 C, both wires at the same current:
   - Moving without a pause, as hard as the motors stand for long: about 2.5 A. Heat sets that, not the program.
   - J1, J2 and elbow together at full torque: 6.6 A. The motors stand that only for short moments, and it trips after 7 to 8 s.
   - With the 30 % and neck or waist at rest: about 3.6 A. **So 5 A is enough,** except when the waist turns hard for the whole 10 s (up to 1.8 A more).
-- **Way without a new part, agreed with nerv on paper:** a slower limit, 5 A averaged over 10 s. **It works only in the program,** with a calibration per board (4.8 to 5.2 A, without it 4.4 to 5.6). If nerv's controller hangs, the ports go off by themselves. A wrong reading isn't caught. Whether software is enough here is the coordinator's decision. As first proposed: the port gets a second, slower limit, about 5 A averaged over 10 s. 5 A is what the wire takes for good even by the cautious sum, and 10 s is a quarter of the shortest time above. The arm's normal work stays below: 1.2 A holding, short peaks of 8 to 10 A for a second or so.
+- **Way without a new part: possible in software, not settled.** nerv's program could switch the arm port off when it averages more than 5 A over 10 s, really 4.4 to 5.6 A, with a calibration per board 4.8 to 5.2. No resistor value on the board protects the 20 AWG between 5 and 12.8 A. If nerv's controller hangs, the ports go off by themselves. A wrong current reading isn't caught.
+- **Until Cam and the coordinator have decided it in writing, J4 and everything after it gets no power from the port, only from the current-limited bench supply.**
+- **A poor contact in the line is its own problem.** It doesn't raise the current, so no current limit and no fuse sees it. It only shows as lost voltage, and the heat is at that spot. **The real protection there is good crimps, strain relief and [the look at the wire](#checks-after-every-fall).**
 
 **The small fuse that was proposed: Cam: probably not needed, looking for a way without.** Nothing with a fuse gets drawn.
 - **Which:** Littelfuse 0251004, 4 A, axial, soldered in line, nerv's pick. Body 2.8 thick and 7.11 long, leads 0.64. 125 V, breaks 300 A at 125 V DC (nerv, from a copy of the maker's sheet). J4's own motor is before it, only J7 and the hand are behind: about 0.4 A lasting.
@@ -662,7 +664,7 @@ The software limit of 130 doesn't exist when the motors are off, and the motor's
 - The 120 ohm resistor goes near J7, not into the hand. Check first that no motor has one inside.
 
 **Still open**
-- **Thin wire after J4: a way without the fuse,** with nerv. Coordinator: J3's stop in hard falls, the bonding wire, after the housings were measured.
+- **Thin wire after J4:** slow limit possible in software, not settled. Cam and the coordinator decide. Coordinator: J3's stop in hard falls, the bonding wire, after the housings were measured.
 -
 - Whether the motors' solder cups take these wires, two at once at J4: measure a real plug. One shop's page [recommends 18 and 24 AWG](https://www.tradeinn.com/techinn/en/amass-am-xt30-2-2--f-adapter/143359317/p).
 - Tape, barrels, and room for the barrels.
