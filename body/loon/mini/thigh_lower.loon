@@ -7,6 +7,7 @@
 ; MOTORS turn RS06: front face up against the ring at z -193, 8x M3x10 flat head from above. Knee RS06: front face against the plate at y 59.5,
 ;        8x M3x10 from the inner side, heads 3 deep
 ; STOPS  two feet for the soft bars of the knee stop on the plate's inner side, 73.5 to 92.5 and -7 to 10 degrees round the knee
+; TURN   two blocks on the ring, 30 x 15 x 10. Their flat ends meet the upper thigh's edges at 45 degrees of turn each way. One hides a motor screw, so it has a hole above it
 ; COVER  the outside follows the cover's inside with 2.4 to 2.7 mm between the cover's skin and the metal
 ; MUST   5 mm rounding between the plate and its thick rim beside the knee motor, 12 mm rounding where the posts meet the ring. Both carry the strength
 [use shared.robstride [RS06_FRONT_PTS]]
@@ -88,14 +89,22 @@
 [let edge-cut [difference [translate 0.0 [- Y_IN 0.01] ZK [rotate -90.0 0.0 0.0 [cone 43.0 45.0 2.0]]]
   [bx -46.0 [- Y_IN 0.01] -362.0 46.0 [+ Y_IN 1.99] -286.0]]]
 
+; ---- turn stop: a block on each side of the ring, face at 95 degrees round the turn axis, 3 mm rounding at the foot ----
+[let block-pts [flatten #[[arc 3.0 -182.0 3.0 270.0 180.0 8] #[#[0.0 -175.0] #[-30.0 -175.0]] [arc -33.0 -182.0 3.0 0.0 -90.0 8] #[#[-33.0 -185.6] #[3.0 -185.6]]]]]
+[let block-edge [loft [map [fn [p] [sketch 0.0 0.0 [nth p 0] 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [arc 0.0 0.0 [nth p 1] 0.0 356.25 95]]]]]]
+  #[#[-187.0 43.9] #[-185.0 44.4] #[-182.5 46.2] #[-170.0 46.2]]]]]
+[let block-l [translate 0.0 YC 0.0 [intersection block-edge [rotate 0.0 0.0 5.0 [ext-y block-pts 31.0 50.0]]]]]
+[let block-r [translate 0.0 [* 2.0 YC] 0.0 [mirror 0.0 0.0 0.0 0.0 1.0 0.0 block-l]]]
+
 ; ---- holes: eight M3 flat heads in the ring, eight in the plate with their heads 3 deep ----
 [let on-knee [fn [o] [translate 0.0 Y_KF ZK [rotate 90.0 0.0 0.0 o]]]]
-[let turn-holes [fold-u [map [fn [p] [translate [nth p 0] [+ YC [nth p 1]] 0.0 [union [cz 0.0 0.0 1.7 -194.0 -184.0] [translate 0.0 0.0 [- Z_TOP 1.6] [cone 1.7 3.35 1.65]]]]] RS06_FRONT_PTS]]]
+[let turn-holes [fold-u [map [fn [p] [translate [nth p 0] [+ YC [nth p 1]] 0.0 [union [cz 0.0 0.0 1.7 -194.0 -184.0] [union [translate 0.0 0.0 [- Z_TOP 1.6] [cone 1.7 3.35 1.65]] [cz 0.0 0.0 3.35 [- Z_TOP 0.02] -170.0]]]]] RS06_FRONT_PTS]]]
 [let knee-holes [on-knee [fold-u [map [fn [p] [translate [nth p 0] [nth p 1] 0.0 [union [cz 0.0 0.0 1.7 -1.0 9.0] [union [cz 0.0 0.0 3.0 7.5 22.0] [translate 0.0 0.0 5.95 [cone 1.7 3.0 1.6]]]]]] RS06_FRONT_PTS]]]]
 [let thigh-l [pipe body-raw
   [difference edge-cut]
   [union [foot 73.5 92.5]]
   [union [difference [ext-z #[#[33.0 38.0] #[33.0 39.0] #[45.0 47.0] #[46.0 38.0]] -330.0 -300.0] [foot -7.0 10.0]]]   ; its outer corner stays clear of the cover
+  [union block-l] [union block-r]
   [difference nose-room]
   [difference turn-holes]
   [difference knee-holes]
