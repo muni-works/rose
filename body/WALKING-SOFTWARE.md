@@ -35,6 +35,8 @@ Hip pitch to knee 190 mm, knee to ankle 218, ankle to floor 38. Hip pitch axes a
 | Ankle pitch | -35 | 35 | |
 | Ankle roll | -20 | 20 | |
 
+**Ankle, toes up and tilted sideways at once:** the two push rods touch each other. Up to 30 degrees up, 20 of tilt are free; at 45 up only 6 (straight line in between). The software has to limit both together. In simulation, today's crouched walk gets to 41 up and 9 of tilt at worst, right at that line. Walking 20 mm taller needs 36, 30 mm taller 33. Only the first 3 seconds of walking were simulated.
+
 Hip pitch, yaw, knee and ankle still have to be swept again with the redrawn frames. With the old solid covers on, the hips moved much less.
 
 ## Motor limits
@@ -48,6 +50,7 @@ Hip pitch, yaw, knee and ankle still have to be swept again with the redrawn fra
 - **"Holding still" is the maker's figure** for a stalled motor on a particular metal plate. A smaller plate gives less.
 - **Speed: 7.6 rad/s at most, every joint,** also enforced in each drive. The brake is sized for it.
 - **CAN timeout:** set in every drive and read back before enabling it.
+- **RobStride's own brake when power is lost** (setting `damper`, 0x702A; 0 = on, the factory setting): leave it on, **and read it back on every motor.** Its strength isn't published, so no calculation counts on it.
 - **Total pack current under 55 A.** Cut motor power as the voltage falls.
 - **Each leg port: 32 A at most.** Limit the leg's torque so that its calculated power stays under 32 A times the measured pack voltage. nerv's port may open at once from 38.6 A. Stays at 32 A until nerv has new port FETs and peaks have been measured. Reason and cost: [`power/POWER.md`](power/POWER.md).
 - **Whole robot: above 30 A only for 0.3 s at a time.** nerv's input breaker trips above about 32 A, at the earliest after 0.44 s, and then everything drops.
@@ -171,6 +174,39 @@ nerv starts the stored squat when the control loop is silent for 50 ms with moto
 nerv plans to send its measurement at 100 Hz, up to 12 ms old, within about 5 % above 3 A. Below 3 A it counts as low, not as zero.
 
 Open: the low-torque pose for legs and waist.
+
+## Upper arm sideways (J2): ends, slow zones, stuck motor
+Simulated and calculated, not tested. **All of this has to be in the program before J2 is powered for the first time.** The limits themselves belong to the arm: [`../arm/study/layout/LIMITS.md`](../arm/study/layout/LIMITS.md).
+
+J2 counts more negative = further out. -10 is plumb down, -90 is along J1's axis, -190 is straight up.
+
+| J2, degrees | What is allowed |
+|---|---|
+| -12.5 | the arm stands here. The bending tab touches here too |
+| -12.5 to -15.5 | slow only: at most 10 deg/s and 5 N.m |
+| -15.5 to -187 | normal, fast |
+| -187 to -190 | slow only, the same two numbers. -190 is the end, the tab touches at -190.5 |
+
+- **With J1 above 105 the far end is closer:** -186 up to J1 130, -184 up to 140, -180 up to 150, -178 up to 160, -176 up to 185, the last 3 degrees slow. No powered J1 above 105 until the check over all four joints exists.
+- **Slow down before both slow zones,** so J2 arrives there with 10 deg/s or less.
+- **Walk with J2 at -15.5.** At -12.5 the arm knocks on the tab at a real 0.33 to 0.42 m/s, with up to 24 N.m. At -15.5 it stayed at least 2 degrees clear in steady walking and 1.8 while starting off, and 0.26 in shoves up to 8 N.s from walking and 12 N.s from standing. J1 didn't swing in these runs, so repeat them once it does. Go back to -12.5 slowly after standing still.
+- **Before another arm joint or the body moves fast,** J2 goes out to -15.5.
+- **Stuck motor.** A program rule, agreed on paper, not written yet. Test it without load first, then with a dead weight. Stuck is when this lasts longer than 0.2 s:
+  1. **Between the slow zones, by movement, not by torque:** the target is moving or has moved within the last second, it's more than 3 degrees from the measured angle, and J2 has moved less than 0.5 degrees towards it. Then J2 **holds where the arm is:** target = measured angle, extra torque = only the calculated weight, not the last measured torque. So it doesn't fall and doesn't push on against whatever or whoever is in the way.
+  2. **Lower slow zone:** torque above 5 N.m. Then J2's torque is **cut.** The hanging arm drops 3 degrees at most and rests on its tab. J2 stays off until someone has looked at the tab.
+  3. **Upper slow zone:** torque above 5 N.m. Then J2 **holds** as in 1, with 5 N.m at most. **Never cut there: a raised arm would fall all the way.**
+  - **Holding ends:** after it the arm comes down slowly or gets a normal Stop, within the time and temperature limits: 6 N.m lasting, above that 1 minute at most (provisional, not measured).
+- **At the top the tab doesn't protect:** the shoulder's cover meets the chest 1 to 2 degrees after it touches.
+
+## Deep squat with the new hips: arms first
+Calculated with the covers, nothing measured or programmed.
+
+- **Trunk leans 30 degrees.** In simulation it then takes a push of 4 N.s backward at the bottom, 8 of 8.
+- **Arms before hips.** The hip starts down only when both arms report they are in place. If one isn't, the squat doesn't start.
+- **Pose for now: arms straight down or up to 30 back, 12 degrees outward.** More than 20 mm to the thighs. Hanging at 3 outward they touch, and about 30 forward they come down to 0 to 15 mm.
+- Arms 90 forward would also clear the thighs, but the rule against raised arms still stands. Once it's lifted: at most 1 minute, counted from when the arms go up. **If the squat stops halfway, come up first, then lower the arms.**
+- **Hip at most 117 forward when the leg is more than 20 out.** 2.4 mm between thigh and waist there, under 1 mm past 119. The controller's overshoot isn't measured yet.
+- **Never wait in a squat.** Too hot means stand up straight or sit on something, see [`STOPS.md`](STOPS.md).
 
 ## Asked of the gait
 - **Requirement: turn the hips less.** With option C, hip yaw needs 7.3 N.m on average at 24.5 kg and 7.7 at 26, against 8 when stalled. That is the thinnest margin in the legs.
