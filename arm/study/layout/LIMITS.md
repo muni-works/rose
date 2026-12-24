@@ -2,7 +2,7 @@
 
 Decided by the coordinator, 2026-12-24. Calculated from the drawn metal, covers and the agreed chest. Not measured, not tested. **Replaces all earlier J2 numbers.** -3, -2.5, -172.5, -179 and -189 from older notes don't count any more.
 
-**For now no arm goes above 60 degrees, in any direction, on any robot, neither powered nor lifted by hand and let go** (coordinator, 2026-12-24). Parts 4 and 5 don't hold J1's full stop yet ([table](SHEET.md#every-part-against-every-stop)). The larger ranges below are what the drawn metal allows, not what's released.
+**For now no arm goes above 60 degrees, in any direction, on any robot, neither powered nor lifted by hand and let go** (coordinator, 2026-12-24). Parts 4 and 5 don't hold J1's full stop yet ([table](SHEET.md#every-part-against-every-stop)). **60 only holds while the robot hangs upright, less than 10 degrees of lean** ([why](../../../body/STOPS.md#before-the-hoist-sessions)). The larger ranges below are what the drawn metal allows, not what's released.
 
 ## Which way J2 counts
 
@@ -45,6 +45,7 @@ Not to scale. A number closer to zero than -12.5 is never a valid limit: it lies
 - **If the motor sticks at its full 17 N·m:** harmless when the arm already lies on the tab. The strip sees 104 MPa at a steady push, its yield is at least 125; if the torque comes suddenly, about 0.06 degrees stay. With a run-up over the 3 degrees it arrives with 0.9 J and the tab stays bent by about 1.3 degrees. At 5 N·m and 10 deg/s nothing stays.
 - **Upper end:** the tab touches at -190.5, but the shoulder cover meets the chest at -191.5 (J1 60 to 100) to -192.5 (J1 0). So 3 degrees past vertical doesn't fit, and the tab can't bend far there before the covers press on each other.
 - Both arms can point straight up at the same time: they stand parallel, 297 mm apart, with the head between them.
+- **Head beside a straight arm** (skul, calculated from the drawings): 31 mm of air with the arm straight up, 13 mm at 5 degrees past that, touching by 10 past. J2 at -190 is straight up, so today's limit is fine. A bent elbow wasn't looked at.
 
 ## Far end when J1 is turned
 
