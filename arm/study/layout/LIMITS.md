@@ -96,6 +96,7 @@ Calculated with nerv, not measured. The torque limits stay as they are: nobody h
 - **Without power a solid stop catches J3 at 137 both ways,** before the strap can drag the wires along. It holds the motor, and the hoist with a straight elbow and empty hands. Otherwise it can get dented. **It isn't shown to hold in hard falls** ([numbers](SHEET.md#j3-without-power)).
 - After a fall, an emergency stop or turning it by hand: J3 beyond 130 isn't enabled. Look at the wires and the stop, turn it back by hand the way it came.
 - **First sessions on the hoist: elbow (J4) at most 8 degrees on both arms, hands empty,** the angle enforced by the program. Otherwise J3 can hit its stop too hard after a power loss or a shove. The elbow's own stop is at 6, so in practice it's held at 6 to 8. A larger angle only with the coordinator's yes.
+  - **One more reason for 8 degrees and for no arm above 60** (rose's simulated falls on the hoist, 2026-12-24): inside these limits the elbow's stop takes 0.4 J at most. With the arms anywhere it takes up to 6.6 J, more than a weak piece can (about 5), and it reaches the solid step, which gets crushed.
 - After every fall J3's stop is looked at. Any dent: no raised arm until the coordinator has seen it.
 - The folded pose needs J3 at +90, that is inside. The elbow doesn't fold before J3 is there.
 

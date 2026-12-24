@@ -35,6 +35,23 @@ One arm, metal only. Weights from the exported files at 2.81 g/cm³. **Costs are
 
 Not in it: chest block (58 g), J2's bearing pin (22 g, steel), screws, small pins, bush, motors, hand, covers, cables.
 
+### Weight per moving piece
+One arm, hanging straight, 2026-12-24, for the simulation. x in mm down the arm from J2's axis. Nothing weighed yet.
+
+| moves with | g | middle x | what's in it |
+|---|---:|---:|---|
+| nothing, stays on the chest | 597 | 0 | J1's motor 380, plate 149, stop block 58 |
+| J1 | 383 | 0 | part 2, bearing pin, neck cover 89 |
+| J2 | 1,048 | 32 | J2's motor 380 at 0, J3's motor 310 at 69, part 3, tab, upper cover 88 |
+| J3 | 517 | 159 | part 4, J4's motor 310 at 175, stop ring, elbow pieces, cover 59 |
+| J4 | 491 | 266 | part 5 at 229, J7's motor 242 at 297, forearm cover 92 |
+| J7 | 57 | 340 | spacer 35, end cover 8 |
+| hand | 517 | 419 | gryp mini 438, its arm half 79 |
+| **together** | **3,610** | | 4.7 N·m about J2, straight out and empty |
+
+- **Calculated from the exported files:** all metal parts except the spacer. **From data sheets or lists:** motors, middle at half their length. **From their drawings:** hand and arm half, the 419 is the older middle for 524 g.
+- **Guesses:** all covers (outside surface times 1.8 mm, no ribs, maybe 30 % off), and about 115 g of screws and wire spread over the rows (maybe half off).
+
 Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.loon` to `lymb_mini_part5.loon`, `lymb_mini_j2_tab.loon`, `lymb_mini_j2_pin.loon`, `lymb_mini_left.loon`. Parts to buy, spares and screws: [MINI-PARTS.md](../../build/MINI-PARTS.md).
 
 ## Every part against every stop
@@ -52,7 +69,7 @@ Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.
 | part 4 | **0.7, with the arm straight 0.86. NOT ENOUGH** | 2.0 / 1.6, at 97 1.53. **0.35 kg in the hand: 1.7 / 1.33** to yielding, 1.56 to breaking, at 97 about 1.28 | 6 | at 95: 1.52, 0.35 kg in the hand 1.57. Used-up piece, 141: 1.02 |
 | J3's six M3 at the output | by hand: 4,750 N each, the thread is not shown to hold | at 91 by hand 1,940 N each, 2.2 or more to breaking | far below | see 2 |
 | J3's bearing | **open** | **open**: 79 N·m of tilt at 91, RobStride gives no figure | **open**, 5 kN sideways at 125 N·m | **open** |
-| part 5 | **1.1, straight 1.26. NOT ENOUGH**, still climbing with finer blocks, see 5 | 3.4 / 2.8 with the 1 mm radius, 0.75 mm blocks. 0.35 kg in the hand: 2.8 / 2.1. See 5 | far below | 1.46 to 1.64 at 83 over four grids, worst sheet, 0.35 kg in the hand |
+| part 5 | **1.0, 0.35 kg in the hand 0.76. NOT ENOUGH**, see 5 | 2.7 / 2.2, at 97 2.06. 0.35 kg in the hand: 2.0 / 1.65, at 97 1.55. **Still falling with finer blocks**, see 5 | far below | 1.46 to 1.64 at 83 over four grids, worst sheet, 0.35 kg in the hand |
 | J4's motor housing: RobStride's own screws, six M2 and four M2.5 | not shown | by hand about 2.4 to breaking at 91, if they are 8.8, see 3 | far below | about 1.9 to breaking at 83, if they are 8.8, see 3 |
 | our four M3x8 (12.9) from part 4 into J4 | not shown | by hand 1,470 N each at 91, thread about 1.75 with 3.5 mm in | far below | only shear, 1,080 N each, over 3 |
 | our six M3 from J4 to part 5 | by hand 3,370 N each | by hand 1,340 N each at 91 | far below | only shear |
@@ -63,7 +80,7 @@ Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.
 2. **Elbow's stop at J3:** up to 83 N·m of tilt with the 4 mm piece. J2's stop brings 79, so this is the same load within 5 %.
 3. **These screws came with the motor,** an RS00: six M2 at the front flange, four M2.5 in the back cover. We can't pick their class, and the 8.8 is a guess from the public 3D file. **Read the marking on a real RS00 before the arm is loaded.** Only the four M3x8 behind it and the six in front are ours, all 12.9.
 4. **The ring has five screws, not six, and its block is solid. DO NOT MAKE yet.** The sixth screw sat 0.2 mm behind the pushed face, that was the weak wall (old shape: 1.05 at 75 N·m). That thread in the motor stays empty. The five screws: at most 1,460 N of shear each by hand at 91 N·m, about 2.5 to breaking, without counting friction or the two pins. Block, rim and step in numbers: [elbow piece](#elbow-piece-and-j4s-stop-ring).
-5. **Part 5's worst spot was one sharp corner,** at (192, 26, 3), where the round foot meets the beam's underside: 135, then 160 N/mm² at 91 N·m with 1 and 0.75 mm blocks. **It has a smooth 1 mm radius in the drawing now,** 0.75 clear of the ring's step. In the table J2's and the elbow's columns are with the radius, J1's is still from the sharp corner. At the elbow's stop the worst spot is another one, the ring's groove beside the pushed face.
+5. **Part 5's worst spot was one sharp corner,** at (192, 26, 3), where the round foot meets the beam's underside: 135, then 160 N/mm² at 91 N·m with 1 and 0.75 mm blocks. **It has a smooth 1 mm radius in the drawing now,** 0.75 clear of the ring's step. **J1's and J2's columns were run again with the new grooves for the elbow piece** (0.75 mm blocks; the older 3.4 / 2.8 are no longer valid). The worst spot is the same corner. With 1 mm blocks it was 2.5 at 91 and 1.16 at 199, so finer blocks may lower it further. J2's 75 is scaled from 91. At the elbow's stop the worst spot is another one, the ring's groove beside the pushed face.
 
 "Far below": the load is less than a fifth of one that already passed at the same place.
 
@@ -83,13 +100,18 @@ Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.
 | **shoulder, rear round cap:** part 3's rear plate with its solid step, and J2's tab | in the wall | 4 | the cap turns with J1, these two with J2. The plate goes 1.25 past the seam, step and tab run right through the cap's wall. **Can't be built this way** |
 | shoulder, front round cap: front plate | 0.25 beside the seam | 1.5 air | |
 | neck cover, J1's stop lug | 0 | 2.3 | the lug is as wide as the cover's outside, 46 |
-| neck cover, part 2's two cheeks | 1.4 | 2.3 | at (15, 36.5, -35.7) and its mirror places |
+| neck cover, part 2's two cheeks | 1.4 | 2.3 | at (15, 36.5, -35.7) and its mirror places. **Solved on paper:** about 4 mm³ off each of the four outer corners, no change in strength. Not drawn |
 | elbow, forearm's round cover: stop ring's block and rim | **2.8 to 2.9 now** (1.4 before) | 3.0 | solved with the new shape, exception agreed: the gap stays the same while turning |
 | the same, J4's motor | 2.9 | 4 | plain cylinder 57 counted. The cover's radius is 32, so 3.5 at the most |
-| elbow, upper arm's round cover: part 4 behind J4 | 1.2 | 2.3 | shows when the elbow bends |
+| elbow, upper arm's round cover: part 4 behind J4 | 1.2 | 2.3 | shows when the elbow bends. **Solved on paper:** about 1 g off its round edge, part 4 stays at 1.52 at the elbow's stop (95 N·m) and 1.63 at J2's (91). Not drawn |
 | lower edge of the rear cover: J2's tab, foot's corner | 1.3 | 2.3 | |
 | J3's seam: cup's front | 3.3 | 4 | the lower cover turns past it |
 | part 5's top, part 4's edge, cup's inner edge, J7's and J2's plugs | 1.95 to 2.2 | 2.3 | |
+
+**Which ones go away by taking metal off, and which don't** (2026-12-24):
+- **By taking metal off:** part 2's cheeks, the front plate, part 4 behind J4, the small spots. The front plate gets 1 mm thinner beyond r 38.5, no change in strength in the runs. Small spots of 2.0 to 2.3 may stay if they're single points on a cover that moves along.
+- **Goes with the tab:** the rear round cap and J2's foot corner, if [the two arcs](#the-two-arcs-that-may-replace-the-tab) come.
+- **Needs another shape:** J1's lug. It gets longer round the axis, together with block and plate, after the arcs. Part 2 is drawn once with everything in it.
 
 Fine: both plates beside J2, J2's, J3's and J7's motors, bearing pin, J3's plug, the screw heads that were modeled. Not checked: the left arm on its own, wires, flush screws, the hand's end, the motors' small lugs (simple stepped bodies used), the shoulder plate under the chest cover.
 
@@ -132,8 +154,7 @@ The limits are the ones calculated with.
 
 ## J2's bending tab
 **It doesn't fit under the shoulder's rear round cap, so it gets replaced or changed** (2026-12-24, nothing decided or drawn).
-- **Going ahead on paper for the robot on the hoist:** two soft arcs like the elbow's, stacked in one channel under the cap. They take 8 to 15 J in 3D, typical 11. **Falls on the hoist need 2.9 J at most** (rose's simulation, strap with 100 mm of slack, no arm above 60, 512 arms per curve, up to 6.9 of the 12.5 degrees). Not drawn, checks still to do. The tab takes 14.6, and simulated free falls need up to 16 to 18, so **not for free falls.**
-- **Raised arms, not allowed today:** up to 6.9 J at the upper end in the same simulation, up to 13 degrees in. The shoulder cover would meet the chest after 1 to 2 degrees. Not solved.
+- **Going ahead on paper for the robot on the hoist:** [two soft arcs](#the-two-arcs-that-may-replace-the-tab) in a channel under the cap. Not drawn, waits for Cam's yes.
 - **Later candidate for the free robot, hand sum only:** thin 5083 strips bent into a U that roll along between two walls, nearly even force, both directions. About 30 % stretch, probably too much for 5083.
 - The tab's 91 N·m for the hardest sheet has no friction in it. With 0.2 at the nose it may be about 97.
 
@@ -168,6 +189,55 @@ The limits are the ones calculated with.
 - With J2 at 0 the solid step is just closed. That's about where a folded arm touches the chest (0 to 0.5), a straight one 1.5 to 2 degrees later.
 
 **J2's stop catches before arm and chest meet, if the arm doesn't bend.** Metal touches at -12.5. With the elbow straight the cover first touches the chest at +1.5 to +2 (J1 between -10 and 10, at the elbow), later at every other J1. With the elbow at 80 and J3 at plus or minus 90 it's 0 to 0.5.
+
+### The two arcs that may replace the tab
+**Paper only, no part drawn, waits for Cam's yes.** For the robot on the hoist. All calculated 2026-12-24, nothing tested. New per shoulder: two arcs and one lid. Gone: the tab, its two screws and four pins.
+
+**How it works:** two soft arcs, 3003-O, lie one over the other in one channel on part 3's rear plate, under the rear cap. Part 2 gets a narrow prong on each side of its stem. At each end of J2's travel one prong slides into the channel and squashes one arc by up to 12 degrees. Then part 2's stem lands on the end of the channel's thick inner wall.
+
+| | |
+|---|---|
+| arc | 3.2 mm sheet (1/8 inch), 3.8 wide, r 29.3 to 33.1, 70 degrees long |
+| channel | r 28.7 to 33.7, 4.15 high for each arc, 90 degrees long in all |
+| prong | r 29.1 to 33.5, 3.65 high, 12 degrees long, 1.5 radius at its root |
+| lid | outer wall and lid in one L-shaped piece, foot in a groove in the rear plate, screwed to the inner wall (r 23 to 28.7) |
+| part 2's stem | 68 degrees wide between the prongs, its two rear noses go away |
+
+**What it takes,** peak within 12 degrees:
+
+| sheet | friction | N·m | J |
+|---|---|---|---|
+| weakest, 0.15 too thin | 0 | 50 | 6.9 |
+| typical | 0.1 / 0.2 | 66 / 71 | 9.3 / 10 |
+| hardest | 0.3 | 83 | 12.3 |
+| hardest, 0.15 too thick | 0.3 | 87, up to 100 in the last touch | 12.9 |
+
+- **Falls on the hoist need 2.9 J at most** in the allowed poses (rose's simulation, strap with 100 mm of slack, up to 6.9 degrees in). With the arms anywhere 7.3 J and 10.6 degrees at the inner end. Those runs used an earlier, slightly bigger arc.
+- **Not solved:** arms overhead. The shoulder cover meets the chest 1 to 2 degrees after touch, before the arc has done its work. **Free falls need up to 16 to 18 J: not for those.**
+- **The arc no longer folds** in any case run, also with a crooked or off-centre push. The prong may miss up to 0.65 mm of the arc's height. At 0.9 the hardest sheet jams at 130 N·m.
+- **No chamfer on the prong's tip,** only a broken edge: the arc's end squeezes past a bigger one. The lead-in goes on the channel's mouth.
+- **Tolerances:** 0.45 mm if all add up, so the stop may come 0.8 degrees early at each end, likely 0.4.
+
+**Strength,** true average over the worst 5 mm³, 7075 with 435 yield and 510 breaking:
+
+| place | load | to yielding |
+|---|---|---|
+| prong | 83 to 87 N·m | 1.5 to 1.4. Pushed half a millimetre off-centre as well: 1.0 |
+| prong | 150 / 206 N·m, alone | yields a little / crushed. The stem lands first: even 0.6 degrees late the prong sees 94 at most |
+| part 2, cheek corners trimmed too | 97 N·m | 2.1 |
+| part 2 | 206 N·m | begins to yield, doesn't break |
+| rear plate, 2.75 thinner at r 36 to 48 for the cap | 97 N·m | 1.6 |
+| the same | 206 N·m | 0.8 % stretch at one spot, doesn't break |
+| the same, with the front plate 1 mm thinner beyond r 38.5 | J1's stop, 199 N·m | 2.6 |
+| L-shaped lid | 2,700 N outward | over 3, moves about 0.02 mm (by hand) |
+
+206 N·m is a rough figure for the solid stop, with the arms anywhere.
+
+- **Room to the rear cap's outside:** 3.3 at the wall, 3.1 at the lid's edge if its corner is taken off to r 34.9.
+- **Neighbour arc:** friction from the squashed one can't deform it. Each arc has a small hook at its clamped end that sits in a notch in the inner wall, no extra part.
+- **J2's wire:** as drawn it stays about 2.5 mm from the moving channel over the whole travel.
+- **Seeing a used one:** like at the elbow. Power off, push the arm gently to each end after every fall. New it stops at -12.5 and -190.5. More than 1.5 degrees further: swap both arcs.
+- **Swapping:** rear cap off, wire coil lifted aside, lid off, both arcs out. The shoulder stays together. **Afterwards check the coil for rubbing by hand over the whole travel.**
 
 ## Elbow piece and J4's stop ring
 **What it protects: hits of about 5 J at the elbow's stop with the softest sheet, 6 to 8 with the others.** A harder one crushes the ring's step and may ruin the arm. It does nothing when the robot falls onto its own arm and bends J3 between chest and floor. All numbers here are calculated, nothing is tested.
@@ -567,6 +637,7 @@ The software limit of 130 doesn't exist when the motors are off, and the motor's
 **Wire from J4 to J7: a way that fits (layout, one wire simulated).** J4's second plug can't be used: turned to the middle of the travel it still comes out through the forearm's skin at both ends. Instead J7's wires leave from the same plug that feeds J4, two wires per contact: one plug at J4, one at J7, no splice. They run over the top and round behind the motor (r 25.5), come forward beside it at -48 degrees, parallel to J4's axis, and swing from there into the forearm. No opening in the visible skin.
 - Free length 69 mm, clamped 65 mm in front of J4's axis. Bend radius at least 9.7 mm from -2 to 121 degrees. At least 3 mm from the wire's middle to the outside of the cover, more than 5 to part 5.
 - Wires up to 1.3 mm thick fit as is. With 1.7 mm the hidden lip in the seam has to lose 0.5 mm.
+- **At the hand:** its arm half lets the wires out on the motor side, in a channel 9.0 wide and 2.2 deep at 180 degrees (skul's drawing). The wire from J7 to there isn't laid yet.
 - **Wire and current:** 20 AWG ETFE behind a small fuse is proposed, see [the wires above](#cable-from-the-chest-to-the-hand). J7 plus a gripper motor of the same kind draw about 0.2 A at 48 V holding still, 1 A in slow work and 9.4 A if both give their full 6 N·m at 10 rad/s, calculated from the motor sheet (0.94 N·m per A, 2.72 ohm), not measured. The fuse doesn't allow those 9.4 A. Nothing is known about the wire's life in this bend.
 - **Before release: bend test on a printed mock-up.** Real wires, all of them as one bundle, real plugs, full travel from -2 to 121 degrees, number of cycles written down, resistance checked before and after.
 
