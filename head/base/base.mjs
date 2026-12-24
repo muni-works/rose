@@ -36,17 +36,17 @@ L[i]='[let round [rotate 0 90 0 [cylinder 2.0 14.5]]]';const E=33.5-23          
 L.splice(i+1,0,`[let endcut ${side([[E,2],[E-Q,3],[20,3],[20,-3],[E+5*Q,-3]],-3,3)}]`);const q=L.join('\n').replace('[difference groove]]','[difference groove]\n  [difference endcut]]')
 fs.writeFileSync('base-button.loon',';; Desk base\'s release button, 17-4PH: the chuk\'s button (latch-button.loon), longer, end cut 30 degrees off upright for the cap. DRAWING, do not make. Written by base.mjs.\n'+q)
 // ---- holder for the power part (CentyLab PPSTrigger V2.2, sizes from the maker's 3D file): goes in from outside, parts side up. The key from below holds it in the disc and stops the board from behind
-const OUT=1.11,FACE=94.75,BX=FACE-OUT,BL=28.5,BZ=-16.9,BT=BZ+1.6,W=7.34          // OUT: how far the socket stands over the board's front edge. MEASURE IT on a real one first. BX front edge, BZ underside, W half the room across
+const OUT=1.11,FACE=94.75,BX=FACE-OUT,BL=28.5,BZ=-16.9,BT=BZ+1.6,W=7.45          // OUT: how far the socket stands over the board's front edge. MEASURE IT on a real one first. BX front edge, BZ underside, W half the room across
 const rim2=[...Array.from({length:21},(_,i)=>{const y=-11+1.1*i;return[Math.sqrt(94.9**2-y*y),y]}),[99,11],[99,-11]].map(p=>p.map(f).join(' ')).join('  ')
 const hold={
  room:box(56,BX+.05,-W,W,BZ-.05,-10.35),                                         // slides in from behind
  under:box(BX-28.5,BX-1,-6.3,6.3,-17.85,BZ+1),                                   // room for solder under the board, 1.0 of plastic below it
  way:box(56,BX-28,-6.2,6.2,-17.4,BZ+.9),                                          // 1.45 where the key pulls. Solder ends trimmed to 0.4 pass over it
  socket:rbar(BX-1,97,4.67,BT-.2,BT+3.35,1.7),
- wires:box(56,65,-6.1,0,-20,BZ+.8),key:cyl(KX,KY,2.55,-20,BZ+.7,32),front:pol(rim2,-20,12)}
+ wires:box(56,65,-6.1,0,-20,BZ+.8),key:cyl(KX,KY,2.65,-20,BZ+.7,32),front:pol(rim2,-20,12)}
 const keep={front1:box(BX-6.5,BX+.5,5.2,W+.5,BT+.15,-10),front2:box(BX-6.5,BX+.5,-W-.5,-5.2,BT+.15,-10)}
 fs.writeFileSync('base-holder.loon',[';; Desk base, holder for the USB-C power part, printed. DRAWING, do not print. Written by base.mjs. Goes in from outside, the board slides into it from behind, parts side up.',
-`[let outer ${rbar(57.15,96,9.35,-18.85,-9.15,2.6)}]`,...Object.entries(hold).map(([k,v])=>`[let ${k} ${v}]`),...Object.entries(keep).map(([k,v])=>`[let ${k} ${v}]`),
+`[let outer ${rbar(57.2,96,9.3,-18.8,-9.2,2.65)}]`,...Object.entries(hold).map(([k,v])=>`[let ${k} ${v}]`),...Object.entries(keep).map(([k,v])=>`[let ${k} ${v}]`),
 `[let hollow [pipe room ${Object.keys(keep).map(k=>`[difference ${k}]`).join(' ')}]]`,`[pipe outer [difference hollow] ${Object.keys(hold).filter(k=>k!=='room').map(k=>`[difference ${k}]`).join(' ')}]`].join('\n')+'\n')
 fs.writeFileSync('base-key.loon',[';; Desk base, key for the holder, printed. DRAWING, do not print. Written by base.mjs. Pressed in from below, three ribs hold it, the notch is for prying it out.',
 `[let pin ${cyl(KX,KY,2.45,-23,-14.8,32)}]`,`[let head ${cyl(KX,KY,3.4,-23.6,-22.6,32)}]`,...[0,1,2].map(i=>`[let rib${i} ${cyl(KX+2.15*Math.cos(120*i*D),KY+2.15*Math.sin(120*i*D),.5,-22.8,-19.5,12)}]`),`[let notch ${box(KX+2.1,KX+5,KY-1.5,KY+1.5,-24,-23.1)}]`,
