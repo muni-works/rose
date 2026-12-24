@@ -29,11 +29,40 @@ Motors per leg: RS06 at hip pitch, hip yaw and knee, two RS00 at the ankle. Hip 
 |---|---|---|
 | Hip pitch | 95 forward, 50 back | metal: upper thigh on the hip arm |
 | Hip yaw | 45 each way | **software only** |
-| Knee | 0 to 124 | metal: shin plate on two blocks of the knee ring |
-| Ankle pitch | 45 toes up, 35 toes down | metal: lugs under the shin's bridge |
+| Knee | 0 to 124. **New design, not drawn yet: 0 to 107 by the program, stop starts at 110.5** | metal: shin plate on two blocks of the knee ring. New: soft aluminum bars in pockets |
+| Ankle pitch | 45 toes up, 35 toes down. **New design, not drawn yet: 41 up, 25 down, the program ends 3.5 before** | metal: lugs under the shin's bridge. New: soft aluminum bars toes up, a longer rear lug toes down |
 | Ankle roll | 20 each way | **software only** |
 
 **Pitch and roll of the ankle can't both be at their end.** With the toes up 45 degrees the rods touch at 6 degrees of roll, at 30 up they collide at 20 degrees of roll, and at 25 down one rod comes near the lower ankle motor at 20 degrees outward. The software has to limit both together.
+
+**New knee and ankle stops, to go into the drawing:**
+- **The strength figures come from separate calculation models, not from this drawing.** Before a part's strength counts as final, its drawing is compared with that model: outline, wall and rib thickness, holes, pockets and inside corners. Where they differ by more than 0.2 mm, the calculation is run again with the drawing's shape. Not done yet for any leg part.
+- At least 4 mm of metal all round and under each pocket for a bar, **measured in the exported file**, not only in the drawing. The hardest bar presses with 7.2 kN on 23.8 mm2, 303 MPa. The first dent can start at 1.44 times that, the metal round the pocket gives way at 2.7 times (by hand). In the fine calculation the foot's pockets are at 1.37 and everything else at 1.53 or more.
+- **Ankle, toes up:** two bars, 20 mm to each side of the middle (it was 22, too close to the edges), pockets 5 deep in shin and foot part, shin's bridge 14 thick and out to 27 mm on the outside. Pocket in the shin on a fine round grid with the hardest bar: 1.7 over the worst 5 mm3, 1.3 over the worst 1. Rest of the shin at least 1.9 (1 mm grid, coarse).
+- **Ankle, toes down:** the rear lug ends 35 mm behind the pin and has its top as an arc round the tilt pin, 28 wide. The bridge gets a matching shallow groove, so the force always goes through the tilt pin. At 184 N.m the lug has at least 1.8 straight and 1.6 tilted 20 degrees (0.5 mm grid), the shin at least 1.7 (coarse), 1.5 if one cheek takes more.
+- **The bridge may reach 20 mm behind the pin only in the middle, 22 mm to each side.** Wider, the inner rod hits it with the toes up.
+- **Foot part with the bars at 20: to be calculated again.**
+- No wire behind the knee between the thigh and calf covers.
+- **Bars, two lengths, 5.5 mm stock: 16 at the hip, 14 at the ankle side and at the knee's second place.** Never swap them. A 16 at the ankle side starts the stop about 6 degrees early, at 11, and the foot hits it while walking. A 14 at the hip starts it about 4 degrees late. The 14 has a coloured band at its free end. **After fitting, measure: 11 mm sticks out for a 16, 9 for a 14.**
+- **A squashed bar gets thicker,** by hand 5.5 to about 6.6 mm at 25 % shorter. In the simulated falls they get at most 13 % shorter (knee, 2.3 degrees), so about 6.1 thick. **At least 0.7 mm free all round the free part, at every place,** measured in the exported file. That's enough for the full 6.6.
+- **Stop at hip forward/back, leg turned 45 either way and tilted 24 in to 48 out:** nothing on the thigh comes closer than 27 mm (simulated shapes, not measured).
+- **Weight that could still come off, nothing cut now,** guesses per robot: pelvis halves 100 g, chest deck 100, lower thigh round the knee motor 100, shin 80, foot plate 50. The chest deck first: it gets drawn at the thickness it needs.
+- **Weights in the simulation from 24 December:** 27.26 kg in all, with the current arms, head, thicker thighs, hip spacers and the new pelvis. Nothing weighed.
+- **Hip arm, new shape, 1 mm grid, new weights:** 1.52, about 300 g. Inside corner with radius 11, cut free round the roll motor's lugs.
+- **Upper thigh with a solid turn stop, 1 mm grid, new weights:** 1.55 without and 1.89 with the stop force at 400 N.m. Front plate 12 thick, lower plate 11 (8 under the roll motor), 252 g. The falls gave up to 397 at the turn stop. **The block on the lower thigh's ring:** 30 mm long, from 33 to 47 mm out, 10 high, corners rounded with 3, two per leg, about 12 g each, with a way through for the motor screw under it. 1.73 at 400 N.m (0.5 mm grid, pressed evenly over the contact). A block of 16 x 9.5 x 10, enough by hand, only had 1.1 to 1.2. The rare hits near 400 are real leg positions: squatting on one planted foot, leg turned 46 degrees.
+- **Steps instead of spacers:** the RS06's output disc stands 1.5 mm out of its housing. The room to the plate is filled by a step milled on the part itself, no loose rings. The screw heads sit deeper, so the screws stay short and the joint stays at the disc.
+- **Ankle rod: sized for 2.7 kN.** 96 falls on the hoist gave 2.57 at most, 2.52 with the new weights, with the give of crank, rod and foot part and an almost rigid gearbox.
+- **Rod end M5: its thread is too weak on paper,** 1.2 with a friction of 0.10 in the ball. **M6 it is,** 1.75. The calf gets 0.9 mm wider for it.
+- **Ankle motors, open risk, accepted for the first robot on the hoist only:** a hard fall may break an ankle motor's gearbox. The three hard falls that were repeated gave 38 to 42 N.m, its peak is 14. Check play and noise after every hard fall. To be settled before any fall without the hoist. The way back is a rod with disc springs (1.15 to 1.3 kN, 25 to 28 N.m, foot end 5 mm wider per side).
+- **Knee stop from 110.5 degrees, simulated with 720 falls on the hoist (100 mm slack) and 720 free,** bars of normal hardness, nothing measured:
+
+| | Highest torque | Energy | Knee ends at |
+|---|---:|---:|---:|
+| stumbling, before the strap holds | 359 N.m | 13.1 J | 113.3 |
+| on the hoist, strap holding | 323 N.m | 5.4 J | 112.0 |
+| free fall | 371 N.m | 15.4 J | 113.8 |
+
+- **The parts are still calculated with the higher loads, 408 and 475 N.m.** The lower value with the strap lowers nothing.
 
 ## Strength
 Load: 36 N.m on all three axes at once plus 510 N, the same as for the hip arm. Margin is yield strength divided by stress.

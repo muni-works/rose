@@ -2,6 +2,18 @@
 
 Nothing here has been weighed or measured. For the first steps: no covers, head or arms, with weights where they will sit.
 
+## Ending a session: there's no valid sit-down
+**These legs have no sit-down that may be used.** The stored one was made for the old legs and runs into the new knee stop. Wherever this file still says "sit" or "squat and switch off", read this instead:
+
+1. Warning, and no new movement.
+2. Arms down while the legs hold.
+3. A person takes the robot up on the hoist and confirms that it hangs.
+4. Motors off.
+
+It's nerv's rule "Ending a session" (`electronics/nerv/STATUS.md`). **Low battery:** warning at 44 V, arms down at 43 V, hard end at 42 V. All three are provisional until the real pack has been measured.
+
+**Condition for walking freely:** a new sit-down has to exist and be simulated first, with every joint's stop in the model. Without it there's no session off the hoist.
+
 ## Weight
 **Train for 24.5 kg and check at 26 kg.** The parts list adds up to 23.6 kg, or 24.6 with the bigger shoulder motors. With those, 25.5 and 27 kg are proposed instead (`mass/MASS.md`).
 
@@ -31,7 +43,7 @@ Hip pitch to knee 190 mm, knee to ankle 218, ankle to floor 38. Hip pitch axes a
 | Hip roll | -24 inward | 48 outward | **not both legs at 24 inward together: they meet in the middle** |
 | Hip pitch | -110 | 50 | |
 | Hip yaw | -45 | 45 | |
-| Knee | 0 | 128 | |
+| Knee | 0 | 128 | in the program only to 108 with the new covers, see [below](#knee-the-programs-limit-with-the-new-covers) |
 | Ankle pitch | -35 | 35 | |
 | Ankle roll | -20 | 20 | |
 
@@ -54,9 +66,9 @@ Hip pitch, yaw, knee and ankle still have to be swept again with the redrawn fra
 - **Total pack current under 55 A.** Cut motor power as the voltage falls.
 - **Each leg port: 32 A at most.** Limit the leg's torque so that its calculated power stays under 32 A times the measured pack voltage. nerv's port may open at once from 38.6 A. Stays at 32 A until nerv has new port FETs and peaks have been measured. Reason and cost: [`power/POWER.md`](power/POWER.md).
 - **Whole robot: above 30 A only for 0.3 s at a time.** nerv's input breaker trips above about 32 A, at the earliest after 0.44 s, and then everything drops.
-- **Head running on its own pack because 48 V is gone:** no new walking. Finish the step, put the feet side by side and stand. If 48 V is back within 10 s and the head allows another step, go on. Otherwise sit.
+- **Head running on its own pack because 48 V is gone:** no new walking. Finish the step, put the feet side by side and stand. If 48 V is back within 10 s and the head allows another step, go on. Otherwise [end the session](#ending-a-session-theres-no-valid-sit-down).
 - **For 5 s after a peak above 30 A: all motors under 28 A, and stop.** The 28 A apply at once when the 0.3 s peak ends, not only when the robot stands. Finish the step, put the feet side by side and stand still. nerv can't rule out that its breaker adds up two peaks close together and cuts the power. With 28 A a second stumble gets about 25 N.m at knee and hip pitch instead of about 30, enough for a knee bend of about 43 degrees instead of 53 (calculated). That's a weaker catch, but the legs keep their power. The 5 s can go once nerv's bench test 22 has measured it.
-- **Getting up, all of this together.** Simulated ([`sit/SIT.md`](sit/SIT.md), "Getting up again"), not measured, so still only under the overhead support:
+- **Getting up from a squat is only for later,** it belongs to the sit-down that doesn't exist yet. All of this together. Simulated ([`sit/SIT.md`](sit/SIT.md), "Getting up again"), not measured, so still only under the overhead support:
   1. Only from the squat, both feet side by side, **in 3 to 5 s, not faster.** At 2 s it draws half as much again and 1 of 77 simulated rises fell. No rough rise: 1.5x load needs about 1,470 W and trips nerv's breaker.
   2. Tell nerv first, wait for its bit "keep charging off", then 1 s more. Then port 5 must be below 48 W and the head's pack message must allow walking. Otherwise stay seated. nerv proposed this; the messages aren't written yet.
   3. The pack must be able to give 1,000 W for 2 s: at rest 41.3 V new and warm, 44.0 V aged or at 10 °C (hart, calculated). Below 10 °C stay seated.
@@ -65,7 +77,7 @@ Hip pitch, yaw, knee and ankle still have to be swept again with the redrawn fra
   6. If nerv still measures more for 0.1 s, lower the limits step by step. nerv's limits: all motors 29 A for 0.3 s, one leg 14.5 A for 0.6 s, at least 35 V.
   7. **If the head computer stops on the way up,** nerv brakes over 0.3 s and goes back down the same path to the joint angles it noted before the rise, then switches the power off. In simulation 176 of 180 end sitting and none falls. nerv needs the path up and about 3.6 s of power for that. Proposed, not programmed.
 - **A sitting robot isn't safe to leave free:** in simulation a push of 20 N at shoulder height tipped it over in 4 of 152 cases, and the weakest start tips at 18 N. Keep it on the overhead support or against a stand. **Nobody within reach of the head,** in any pose, until the neck's finger protection has passed its test ([`SIT.md`](sit/SIT.md)).
-- **Pack reserve while walking:** 1,300 W for 0.3 s and 1,000 W for 1 s. If either is missing, finish the step and sit down. By hart's calculation that's **42.1 V at rest new and warm, 45.8 V aged or at 10 °C.** It becomes 40.6 and 44.4 V only after a bench test: the head gets through 100 dips to 33 V each, with a cold, aged head pack. nerv says when it has passed.
+- **Pack reserve while walking:** 1,300 W for 0.3 s and 1,000 W for 1 s. If either is missing, finish the step and [end the session](#ending-a-session-theres-no-valid-sit-down). By hart's calculation that's **42.1 V at rest new and warm, 45.8 V aged or at 10 °C.** It becomes 40.6 and 44.4 V only after a bench test: the head gets through 100 dips to 33 V each, with a cold, aged head pack. nerv says when it has passed.
 - **Ankles:** two motors drive pitch and roll together through rods. As drawn, pitch gets about 0.82 of the motors' torque. This linkage will be redrawn.
 
 ## What the controller must guard, for the whole robot
@@ -87,6 +99,8 @@ rose's controller owns this for legs, waist and arms. **None of it is written ye
 **Don't rely on current alone:** 6.5 A could really be 4.6. Also treat a joint that stays off its target for 1 s as a jam. **Never use RobStride's stop command here: the arm falls.** Until the bench shows whether torque drops out while a limit changes, step 2 is a last resort.
 
 ## When a motor can give less torque soon
+> **Sitting down isn't valid for these legs.** Use [Ending a session](#ending-a-session-theres-no-valid-sit-down). What this section says about sitting is kept for the new sit-down, its numbers are from the old legs.
+
 **On paper only, nothing programmed.** A drive that is hot, or runs from a low battery, gives less torque, and a loaded joint then sinks. Some drives will announce it over CAN: limit now, reason, time until it drops further.
 For RobStride motors rose's controller makes the same warning itself from their measured temperature. The threshold comes from the bench.
 
@@ -119,9 +133,11 @@ For RobStride motors rose's controller makes the same warning itself from their 
 - **One arm getting weak is an arm matter. One leg joint getting weak is a matter for the whole robot.**
 - **A sit that has begun is finished,** also if a new warning comes.
 - **Neck and waist:** neck to straight ahead, waist to the middle, before the sit starts.
-- **If the head is gone, nerv reacts, and it doesn't need the warning for that:** it already sits when the head falls silent. Proposed to nerv: it keeps the drives' last limits and refuses a rise that they don't cover.
+- **If the head is gone, nerv reacts, and it doesn't need the warning for that:** for the new legs it holds them and brings the arms down, it doesn't sit. Proposed to nerv: it keeps the drives' last limits and refuses a rise that they don't cover.
 
 ## After the pack's warning: what the robot may still draw
+> **Sitting down isn't valid for these legs.** Use [Ending a session](#ending-a-session-theres-no-valid-sit-down). What this section says about sitting is kept for the new sit-down, its numbers are from the old legs.
+
 Agreed with hart on 2026-12-22, by hand, whole robot: **900 W for 0.2 s, 630 W over 10 s.** Not below 10 C.
 
 Order: 1. nerv lowers the arms' torque limits to what holding them needs, 2. the arms come down while the robot stands (at most 10 s), 3. it sits.
@@ -137,8 +153,29 @@ The middle start needs 119 W for standing. Whether the arms still come down in t
 
 **Nothing comes back from the motors in a normal sit.** After winding and gear loss it's at most 4 W in any 10 ms, and no leg or arm alone goes below zero. Falls, pushes and a blocked arm aren't covered by that.
 
+## In a fall: brake, don't switch off
+**Required: once the program notices a fall, all motors of legs, waist and arms brake. They aren't switched off.** Simulated only, 96 falls each on the hoist with 100 mm slack:
+
+| Highest in 96 falls | Motors off | All motors braking |
+|---|---:|---:|
+| Ankle rod | 2.52 kN | 1.16 kN |
+| Ankle motor's gearbox | 56 N.m | 26 N.m |
+| Hip forward/back stop | 152 N.m | 39 N.m |
+| Hip sideways stop | 165 N.m | 156 N.m |
+| Turn stop | 386 N.m | 183 N.m |
+| Knee stop | 344 N.m | 344 N.m |
+| Waist stop | 273 N.m | never reached |
+
+- No stop gets worse. The gearbox figures are for an almost rigid gearbox, so they're high.
+- **What braking means here:** each motor pushes against its own speed, 1/k in N.m per rad/s (k = 0.377 RS06, 0.721 RS02, 1.335 RS00), never above its peak torque.
+- **It never counts for the strength of any part.** The stop button, an open breaker or a lost pack takes it away.
+- Power fed back: earlier runs gave at most 164 W for 1 ms on the hoist, 320 W as a ceiling. nerv's brake is worked out for 1,700.
+- Not looked at: how fast and how surely the program notices a fall. The simulation brakes from the first moment.
+
 ## Heartbeat and timing
-nerv starts the stored squat when the control loop is silent for 50 ms with motors enabled. Someone has to enable the robot again afterwards.
+> **Blocked for the new legs.** The stored squat ends at a knee angle of 123 and rests on a stop at 124. The new stop starts at 110.5, so the path isn't valid and nerv must not have it or start it. A path whose knee angle goes past the program's limit is refused as a whole, never cut short. Until there is a new one, a silent loop means what [`STOPS.md`](STOPS.md) says under "Computer or its messages gone". Needed before any session off the hoist.
+
+**nerv has no stored sit-down path.** When the control loop is silent for 50 ms with motors enabled, the legs hold and the arms come down, on the hoist only. Someone has to enable the robot again afterwards.
 
 - **The loop itself raises a counter,** once per cycle, only after it has read fresh sensor data and sent its commands. No separate timer or thread. A reading older than 20 ms isn't fresh.
 - **Timing budget, a proposal:** one cycle every 5 ms, longest allowed pause 20 ms. The microcontroller passes the counter on every 10 ms, so 50 ms still leaves about 20 ms spare.
@@ -198,22 +235,83 @@ J2 counts more negative = further out. -10 is plumb down, -90 is along J1's axis
   - **Holding ends:** after it the arm comes down slowly or gets a normal Stop, within the time and temperature limits: 6 N.m lasting, above that 1 minute at most (provisional, not measured).
 - **At the top the tab doesn't protect:** the shoulder's cover meets the chest 1 to 2 degrees after it touches.
 
+## Knee: the program's limit with the new covers
+Calculated for one knee, nothing measured or programmed.
+
+- **The metal stop starts at 110.5 degrees** (working design, was 120). The covers touch at about 115 with the deeper groove behind the knee.
+- **The knee's target ends at 107 degrees, never further.** The knee itself then goes to 108.7 at most.
+- **The motor's zero is set by touching the stop,** by the written procedure in [`KNEE-ZERO.md`](KNEE-ZERO.md). The program's limit is that measured angle minus 3.5, and never more than 107. **No measured angle: the knee stays below 90,** except in that procedure.
+- **Past 100 degrees the program pushes with at most 8 N.m towards bending.** Holding back stays at the full 36. A motor has only one torque limit for both directions, so the program does it through the target: never further ahead of the measured angle than 8 N.m divided by the stiffness (1.5 degrees at 300 N.m/rad, 3 at 150). The squat isn't touched by it: in simulation the knee only holds back past 100 degrees, always with at least 11 N.m.
+- **Slow down before it:** target speed at most 4 per second times the angle still left to the limit. That's 40 deg/s at 10 degrees before it and 20 at 5.
+- **What the 108.7 covers:** squats at up to 3 rad/s, 30 % more weight on one knee than its half, the weight counted 15 % too low, a soft controller (150 N.m/rad, damping 8), and a leg in the air at up to 16 rad/s. The knee motor gives 36 N.m at most.
+- **Without slowing down it doesn't work:** from a squat at 2 rad/s the knee would run well past the stop's start.
+- **Not covered:** a fall, a dead motor, or all the weight on one bent knee. Then the stop catches it, see [`STOPS.md`](STOPS.md).
+- **Measure on the hoist:** the real overshoot, first slowly and without load. If it's more than 2 degrees, the limit goes down.
+
+**Room between 108.7 and the stop, worst case, everything added up** (1 mm at the stop is 1.8 degrees, lever 32 mm):
+| What can bring the stop earlier | degrees |
+|---|---:|
+| stop faces on thigh and shin, 0.05 mm each | 0.18 |
+| bar 0.1 mm longer, pocket 0.05 mm shallower | 0.27 |
+| screw holes of the motor and the shin's pins | 0.34 |
+| play in the knee's gear: **ASSUMED,** line 15 on the [measuring page](measure/RS06.md) | 0.25 |
+| zero set by gauge instead of by the stop: **ASSUMED** | 0.5 |
+| **all of it** | **1.5** |
+| **with the zero set by touching the stop** (play, reading, give) | **0.45** |
+
+- Of the 1.8 degrees as drawn, 0.3 are left without touching the stop and 1.35 with it. With a target of 108 it would be 0.7 as drawn and less than nothing without touching, so it went to 107.
+- **A pocket dented by 0.1 mm moves the stop 0.2 degrees later.** That costs room at the covers, not here. All late errors together: 0.6 degrees, about 0.6 mm less between the covers.
+
+**Touching the stop slowly.** One bar alone gives way from about 87 N.m, both from about 175 (weakest metal of its class). Calculated for a zero that is 3.5 degrees wrong, so the program arrives at about 14 deg/s:
+| What pushes | N.m at the stop | Bars |
+|---|---:|---|
+| setting the zero, 5 N.m | up to 17 | not dented |
+| program, with the 8 N.m limit | 31 to 39 | not dented |
+| the same with the robot's weight on that knee | 70 to 76 | shouldn't dent, but close |
+| full motor torque, without weight | 78 to 83 | **may dent one bar** |
+| full motor torque with weight | 124 to 127 | **may dent one bar** |
+| arriving without slowing down, 1 rad/s or more | 130 to 290 | **may dent them** |
+
+**After any touch at full motor torque or without slowing down: look at the bars and set the zero again,** as after a fall.
+
 ## Deep squat with the new hips: arms first
 Calculated with the covers, nothing measured or programmed.
 
-- **Trunk leans 30 degrees.** In simulation it then takes a push of 4 N.s backward at the bottom, 8 of 8.
+> The earlier runs to 107 at the knee went to 45 at the ankle, past the ankle's bars, so their "stays up" doesn't count. Today's walk went to 43 and is open for the same reason. The runs below have every stop in.
+
+- **Ankle stop stays at 41, trunk leans 36 to 37 degrees.** Hips end 313 mm above the floor, 50 higher than in the squat to 120 planned before. That comes from the knee's limit, not the ankle's. Simulated: stays up in all 6 runs, pushed up to 6 N.s forward or backward, no stop touched. At 30 to 34 degrees of lean it falls when pushed 6 N.s backward.
+- **A later ankle stop at 48 doesn't bring the hips lower:** 317. It allows 33 degrees of lean, but the ankle's rods then hit each other in 42 of 96 simulated legs in falls, against none at 41.
 - **Arms before hips.** The hip starts down only when both arms report they are in place. If one isn't, the squat doesn't start.
 - **Pose for now: arms straight down or up to 30 back, 12 degrees outward.** More than 20 mm to the thighs. Hanging at 3 outward they touch, and about 30 forward they come down to 0 to 15 mm.
 - Arms 90 forward would also clear the thighs, but the rule against raised arms still stands. Once it's lifted: at most 1 minute, counted from when the arms go up. **If the squat stops halfway, come up first, then lower the arms.**
 - **Hip at most 117 forward when the leg is more than 20 out.** 2.4 mm between thigh and waist there, under 1 mm past 119. The controller's overshoot isn't measured yet.
 - **Never wait in a squat.** Too hot means stand up straight or sit on something, see [`STOPS.md`](STOPS.md).
 
+## Every motion against every joint's limit
+**Required: the program pushes back before each limit.** The walk 30 mm taller only works with it, without it the knee runs into its straight stop. It has to run in the control loop at every joint of the legs, in every motion, and nothing may switch it off while the motors are on.
+
+Simulated with all stops in, nothing measured. Largest angles in degrees. **As simulated: the program ends 3.5 before each stop and starts pushing before that:** the last 10 degrees before a straight knee, 3 before a bent one, 4 at the other joints, with 120 N.m/rad and 3 N.m.s/rad. Without this the taller walk runs the knee into its straight stop.
+
+| Joint | Walk, 30 mm taller | Same, shoved 5 N.s, 8 directions | Squat, lean 36, shoved up to 6 N.s | Program ends at | Stop |
+|---|---:|---:|---:|---:|---:|
+| Hip pitch, forward / back | 24.2 / 5.7 | 28.1 / 12.6 | 110.9 / - | 116.5 / 46.5 | 120 / 50 |
+| Hip roll, in / out | 0.9 / 10.9 | 6.7 / 18.5 | 0.9 / 0.9 | 20.5 / 44.5 | 24 / 48 |
+| Hip turn, either way | 8.1 | 11.3 | 1.1 | 41.5 | 45 |
+| Knee, straight / bent | 6.8 / 54.2 | 5.2 / 56.3 | 34.2 / 104.5 | 3.5 / 107 | 0 / 110.5 |
+| Ankle, toes up / down | 33.2 / 3.4 | 35.0 / 9.7 | 37.1 / - | 37.5 / 21.5 | 41 / 25 |
+| Ankle sideways | 9.3 | 12.7 | 1.6 | 16.5 | 20 |
+
+- Arms and waist are in the runs too: with +20 mm the waist turned at most 2.1 degrees, J1 stayed within 4, J2 between -13 and -22, J3 near 0, J4 between 2 and 6. No arm stop touched.
+- **Shoved 8 N.s it falls in 4 of 8 directions,** forward, backward and to both sides. When it stays up, no stop is touched.
+- **Getting on and off a stand: not simulated.** Not needed for the first hoist sessions. Needed before anyone lets the robot do it.
+- The stops of hip roll, hip turn and ankle sideways aren't drawn yet.
+
 ## Asked of the gait
 - **Requirement: turn the hips less.** With option C, hip yaw needs 7.3 N.m on average at 24.5 kg and 7.7 at 26, against 8 when stalled. That is the thinnest margin in the legs.
 - **Limit hip-yaw motor temperature in software,** with less torque as it warms and a safe stop at the end. The threshold comes from the bench.
 - **Lower leg torque means more time.** 20 % less gives about 30 minutes on a new pack instead of 23.
 - **Walk only under an overhead support.** The stored squat doesn't work in mid-step; that needs real balancing with a tilt sensor.
-- **Hips, knees and ankles get new end stops at 99, 124 and 45 degrees** for that squat.
+- **Hips, knees and ankles were to get end stops at 99, 124 and 45 degrees** for that squat. Replaced: the knee's stop starts at 110.5 and the program ends at 107, see [above](#knee-the-programs-limit-with-the-new-covers).
 - **Carrying pose for the arms, with RS02 shoulders:** upper arm hanging, forearm level and straight forward, not inward. J1 then holds about 2.8 N.m instead of 6.3 and stays much cooler (lymb, calculated). Whether the robot can squat from this pose hasn't been simulated.
 - **Never get up on one leg.** It needs about 41 N.m at the knee, and the motor's peak is 36 (calculated, [`power/POWER.md`](power/POWER.md)).
 - **Arm poses to avoid while walking and before a planned sit:** hand low (J1 below 45 degrees) with the elbow bent 30 degrees or more toward the middle of the body. A rising thigh can catch it. Details: [`../arm/build/MINI-POWER.md`](../arm/build/MINI-POWER.md).

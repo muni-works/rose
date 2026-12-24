@@ -14,7 +14,7 @@ One page per motor type. **No metal is ordered for a motor before its page is fi
 
 ## Rules
 1. **The motor stays unplugged.** Turn it only by hand.
-2. **Screws only by hand, without a tool.** When it gets stiff, stop. A screw that's too long can push on the inside.
+2. **Screws only by hand, without a tool** (one exception: RS06, line 17). When it gets stiff, stop. A screw that's too long can push on the inside.
 3. **Clean the holes first,** a crumb at the bottom makes them look shallower.
 4. Hold the depth rod straight up. Measure three times, write down the smallest depth.
 5. All values in millimetres. A calliper is good to about 0.05, so ignore differences smaller than that.

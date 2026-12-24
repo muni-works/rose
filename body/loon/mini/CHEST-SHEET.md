@@ -31,6 +31,11 @@ Fine grid, 1 mm blocks. Each value is the average of the 40 mm3 with the most st
 
 - **Left out of this table:** the rims of the screw spots. The model holds the parts together there as if glued, which gives false peaks. With them the uprights show 258 and 280 MPa, margins of 1.7 and 1.55.
 - **The worst screw instead, on its own model** (M4 in the edge of an upright, contact that can open, 3 kN preload, 1.5 kN pull, 0.75 kN sideways, 0.5 mm blocks): 126 MPa at the thread, margin **3.5**, or 3.2 in the sharpest 1 mm3. Without preload 3.8. The plate itself adds at most 27 MPa along the edge there.
+- **Tightening included:** the 1.5 kN above is only the load. With lymb's worst total of 3.8 kN per M4 (3.6 from tightening with slippery threads, 0.2 load), by hand: thread in the upright 49 MPa over 10 mm, five times below its limit; if a third sits on the first turn, 233 against 251 there. Screw 8.8: about 1.35 to yielding while it's being tightened, 1.4 after. Metal round the hole, the model's 126 MPa scaled up: about 160, margin 2.7. **At least 10 mm of thread must be engaged.** lymb's M4x20 (12.9, countersunk) go in 13.65 behind and 10.65 in front. Holes 16 deep with at least 14 of full thread. The tightening torque isn't decided yet.
+- **Shoulder plate screws, settled with the arm side:** M4x20, class 12.9, 2.9 N.m in two steps (1.5, then 2.9). By calculation 2.3 to 3.5 kN per screw, up to about 5.1 if oil is left on. At 5.1 the thread in the upright sees about 66 MPa over 10 mm, still well below its limit of 251, by hand.
+  - Degrease and dry the threads and the outer faces under the plate. Nothing between the faces, **no paint or coating there**: the joint counts on friction 0.2 between bare dry metal. Thread lock 243 only in the thread and under the head.
+  - No pins. New screws after every hard fall that hit J1's stop, after 300 hard stops, or when a paint mark has moved. Clean the thread each time.
+  - If a thread wears out: an M4 wire insert would fit, with about 1.4 mm of metal left beside it. Not calculated.
 - **The hub has nothing to spare:** 1.53. A heavier load at the shoulder means calculating it again.
 
 - **Load:** 199 N.m at one shoulder in every direction, plus 545 N sideways. The neck bracket also carries the hoist load of the handle, which isn't drawn yet.
@@ -64,7 +69,7 @@ Fine grid, 1 mm blocks. Each value is the average of the 40 mm3 with the most st
 **Exported files (STL) of all parts match the drawing**, checked 24 December 2026. A file for a shop needs its own check.
 
 ## Open
-- **The neck bracket has no recess yet for the pad under the neck's part** (33.4 across, 0.9 deep in `chest_mech.loon`). The neck doesn't sit flat on it as drawn. Fix and strength open.
+- **The neck bracket has no recess, and needs none:** the pad under the neck's part is dropped (agreed with skul, 2026-12-24). Both flat, never mixed with an older neck part that still has the pad.
 - The strength numbers for the front upright are from before the power board's window changed (smaller tabs, 3 mm higher over one stretch). Not recalculated yet.
 - Fatigue, for everything here. Not calculated.
 - The clamping rings for the bearing aren't drawn.

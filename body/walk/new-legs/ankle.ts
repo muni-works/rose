@@ -1,0 +1,6 @@
+import { run } from './walk.ts'
+import { readFileSync } from 'node:fs'
+const { vc, vmax, step, width, h, ...gt } = JSON.parse(readFileSync('tuned.json', 'utf8')).mu, D = Math.PI / 180, A: number[] = [], C: number[] = [], big: any[] = []
+const J = +(process.env.J ?? 0), A2 = +(process.env.S ?? 0) * 45 * D; const r: any = run({ push: J ? [{ t: 3.1 + .07 * +(process.env.S ?? 0), J: [J * Math.cos(A2), J * Math.sin(A2), 0] }] : [], est: 1, play: .25, legs: true, lim: 28.8, step, width, h: h + +(process.env.HX ?? 0), vmax, g: { fx: 0, ...gt }, vx: vc * .8, vlim: 7.6, T: 7, seed: 300 + +(process.env.S ?? 0), stepper: ({ mj, m, d, qa, t }: any) => { mj.mj_step(m, d); if (t > 1) { const q = [0, 1].map(i => -d.qpos[qa[i][4]] / D), k = [0, 1].map(i => d.qpos[qa[i][3]] / D); A.push(...q); C.push(...k); if (Math.max(...q) > 38 && big.length < 400) big.push([t.toFixed(3), q.map((x: number) => x.toFixed(0)), k.map((x: number) => x.toFixed(0))]) } } } as any)
+A.sort((a, b) => a - b); const p = (f: number) => A[Math.floor(f * (A.length - 1))].toFixed(1)
+console.log('taller', process.env.HX, 'h', h, 'J', J, 'S', process.env.S, 'fall', r.fall, 'toes up %: 0/1/50/99/100', p(0), p(.01), p(.5), p(.99), p(1), 'share over 38', (A.filter(x => x > 38).length / A.length).toFixed(4), 'knee max', Math.max(...C).toFixed(0))

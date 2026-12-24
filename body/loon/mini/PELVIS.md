@@ -15,6 +15,53 @@ Drawing: `pelvis_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>
 
 The first two are no longer folded. They keep their old names because other files import them.
 
+## New pelvis: two halves and a cage, draft
+Drawing: `pelvis_halves.loon`, run like the other one. The old plate and bracket stay below until this one is approved.
+
+**Do not make. Calculated and simulated only, all on a 2 mm grid unless it says otherwise.** It replaces the rear plate and the waist bracket below. Load: falls on the hoist with 100 mm slack, soft aluminum bars at hip forward/back and sideways, both legs loaded at the same moment, plus the waist's 264 N.m both ways on top.
+
+- **Two parts, three pieces:** `pelvis-half` is made twice, the right one is the same part turned half round. `waist-cage` once. **Weight: 326 g per half, 228 g the cage, 880 g together** (from the exported files).
+- **Shape:** a ring in front of the hip-pitch motor and a tube round it. Tongues at 225 and 315 degrees join the halves, 2x M4 flat head each. The cage round the waist motor stands on top: ten posts, eight M4x16 class 12.9 (7 mm of thread) and two 4 mm pins with a pull-out thread per half. 4 instead of 5 mm, there's more metal round them.
+- **The motor goes into its half from the robot's middle,** its lugs run in channels. The earlier plan had the joint at the bottom, inside the motor's outline: the motor couldn't have been put in.
+- **Milled from 7075, with a reason:** ring, tube and the foot for the waist are one closed shape round the motor. Folded sheet can't carry the tilt of the hip motor in the room under the cover.
+
+| Case, 264 N.m on top of every fall, pins not counted | Halves | Cage | Worst waist screw | Worst ring screw |
+|---|---:|---:|---:|---:|
+| all screws tight | 2.24 | **1.55** | 3.6 kN | 3.1 kN |
+| worst waist screw loose | 2.2 | 1.45 | 4.6 kN | 3.6 kN |
+
+  **Falls as they really came,** hardest bars and a heavy head included, calculated with a sharp corner and an 8 mm flange, so a bit low for the cage: halves 2.8, cage 2.3. Worst waist screw loose: 2.6 and 1.8. The waist's stop itself saw up to 315 N.m there.
+- **2 mm grid only.** A 1 mm run wasn't finished.
+- **The cage's flange is 9 mm, with a 3 mm radius where each post meets it. The radius is a must:** without it, at 8 mm, the margin was 1.45. The flat seats for the M4 heads cut into the radius, that's why it's 9 and not 8.
+- **What could come off later:** the halves are well above 1.5 everywhere. Nothing gets thinner now.
+
+- **M3 into the motor's housing: the housing's metal isn't known.** By hand, by the pull on the worst screw:
+
+  | Pull on the worst screw | thread in 6061 | in weak cast aluminum |
+  |---|---:|---:|
+  | 2.3 kN, highest in the recorded falls as they really came | 2.3 | **1.5** |
+  | 2.8 kN, the same with the worst waist screw loose | 1.9 | **1.2** |
+  | 3.1 kN, the strict case with 264 on top | 1.7 | **1.1** |
+  | 3.6 kN, strict and one waist screw loose | 1.45 | **0.95** |
+
+- **Screws:** M3x10 flat head class 12.9, 1.2 N.m, medium threadlocker, a paint mark on all six. The two lowest holes stay empty on purpose.
+- **A loose ring screw found:** screws and threads get checked before the next session. If one came loose in a fall, all of that ring's screws are changed.
+- **Any ring screw missing, or the bar at the forward/back stop missing: no session.** Without that bar the block is at 0.8 and the nose on the hip arm at 1.2 (0.5 mm grid). With it at 1.7 and 1.5.
+- **Forward/back stop:** the bar swells from 5.5 to about 6.6 mm when it's squashed (by hand), in a gap 7 high. The ring gets a groove 1.2 deep under its free part.
+- **Heat:** the pitch motor sits under a closed cover. By hand 35 to 40 degrees above the room in long walking, a rough guess. **On the list for the first sessions: read the motor's own temperature.**
+- **If the ring's joint opens for a moment in a hard fall:** the ring's bore sits close round the motor's own fixed ring, 52 mm wide and 1.5 high. The hardest sideways force was 3.35 kN, about 54 MPa there (by hand), even if the screws held nothing sideways. Bore it after measuring the real motors: their ring plus 0.02 to 0.04.
+- **Stop blocks:** at the top of the ring, 31 to 61 and 119 to 149 degrees, the hip arm's nose at 235 when standing. Up to 36.5 mm from the motor's axis, so they stay inside the opening of the cover. 1.72 with the hardest load on the bar, 0.72 without it (0.6 mm grid).
+- **Pushing a bar out from behind** needs a 2 mm hole behind it. The bar then presses with 349 instead of 303 MPa at 7.2 kN. By hand the first dent starts at 1.25 times that, the metal round it gives way at 2.3 times.
+- **Changing a hip-pitch motor,** tried on the drawing with the tools as solid shapes (3 mm key with a 20 mm short leg, pin puller 7 mm across, 2.5 mm driver with a 20 mm handle):
+  1. Robot on the hoist, power off, covers off. Hold the leg, take out the six M4 of the hip arm, take the leg away. Pull both plugs.
+  2. Take out the four M4 on that half of the cage. The key swings 85 degrees at least, 60 are needed. Pull the two pins.
+  3. Take out the four M4 of the tongues, from outside.
+  4. Slide the half out sideways with its motor. Cage, waist motor and the other half stay. **Nobody touches the other leg meanwhile.**
+  5. On the bench: six M3, motor out towards the middle. New screws, new threadlocker, paint marks.
+- **Hip cover:** `pelvis_cover.loon`, a draft, not ready to print. Front and rear shell, 1.8 mm thick, one M3x8 per side from below for each shell. The four threads are in the halves already, at 259.5 and 280.5 degrees, where the tube sees about 50 MPa. The shape is the approved one, within 0.04 mm. At least 0.5 mm of air to the metal, except at the two screw pads.
+- **Exported files, compared with the drawing:** half 116,026 against 115,887 mm3, deepest spot 0.02 mm at (35.4, 25.1, -19.2). Cage 81,268 against 81,267, deepest spot 0.095 mm at (-37.1, -1.8, 63.6). Both closed. **No exact STEP yet, so do not order.**
+- **Open:** the housing's metal (measuring list, RS06, lines 16 and 17), the exact STEP files, the waist's stop. The waist saw up to 315 N.m in the falls.
+
 ## Why it changed
 - **The old parts had no motor holes,** and held the RS06 from the back, where it has none.
 - **Folded sheet isn't strong enough for the waist bracket.** My first redraw used 3.2 mm folded sheet. The motor's load peels its tabs off: margin 0.25.
@@ -47,7 +94,7 @@ Load: each motor's own peak torque. Margin is yield strength divided by stress. 
 ### Hip arms in 7075
 Calculated on 23 December, not tested. Same shape as before, only the material changes. Arm, motor disc and screws are separate parts in this sum, and the arm may lift off. Load: all three hip motors at 36 N.m plus 510 N up, all eight sign combinations, the worst two again with 0.96 and 0.72 mm blocks.
 
-**Out of date, both the table and the fatigue figure below.** They're for 36 N.m per motor and from the old averaging, which made margins look too good. What counts is **1.47 at 207 N.m** for the new hip arm, below the goal of 1.5, so it's being changed: [`SHEET.md`](SHEET.md).
+**Out of date, both the table and the fatigue figure below.** They're for 36 N.m per motor and from the old averaging, which made margins look too good. What counts is **1.56 at 207 N.m** for the new hip arm: [`SHEET.md`](SHEET.md).
 
 | Finest blocks, worst direction | 6061-T6, 276 MPa | 7075-T651, 435 MPa |
 |---|---:|---:|

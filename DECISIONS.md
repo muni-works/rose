@@ -10,6 +10,14 @@
 
 | Date | Decision | Who | Why |
 |---|---|---|---|
+| 2026-12-24 | **Slack of the hoist's strap: more than 50 mm means no session.** Measured with a fixed gauge before each one. The shoulder is sized for 60 in the case of a hand hitting the floor, everything else stays at 100 | coordinator | with 100 a straight hanging arm hits the floor in simulated falls and puts up to 316 N.m on the shoulder, 199 is what it's made for |
+| 2026-12-24 | **OPEN: a straight arm hitting the floor,** to be solved together with free falls before the robot ever leaves the hoist | coordinator | today's metal isn't made for it |
+| 2026-12-24 | **The robot never stands on its legs without the hoist until the metal of the RS06's turning disc is known** | coordinator | four joints per leg hang on its M4 threads: 1.2 to 1.4 if it's 6061-T6 |
+| 2026-12-24 | **Arms raised beyond the allowed hoist poses stay closed on the new legs too** | coordinator | up to 249 N.m of tilt at the shoulder without a stop, and 9.1 J at J2's stop with a limit of 8 |
+| 2026-12-24 | **Waist cage: 3 mm radius where a post meets the flange, in the drawing,** not only as a note | coordinator | with a sharp corner the margin is 1.45 |
+| 2026-12-24 | **Mini hips: the slightly fuller hip shell is approved,** up to about 4 mm fuller at the outer edge. The cover may be drawn | Cam | room for the new pelvis ring; the outline from the side stays |
+| 2026-12-24 | **Mini legs: six soft aluminum bars per robot, three per leg.** Hip forward/back, hip sideways, ankle side. 16 mm long at the hip, 14 at the ankle | Cam | they get squashed in a hard fall instead of the frame, and are swapped afterwards |
+| 2026-12-24 | **Mini knee: option 2,** the lighter one, closed all the way round. Has to reach 1.5 with the newest loads on the fine grid first | Cam | |
 | 2026-12-24 | **Mini arm, J2's stop: two soft stacked arcs and one lid in each shoulder, hidden under the rear cap.** Replaces the bending tab. For the robot on the hoist; arms overhead and free falls stay unsolved | Cam | the tab doesn't fit under the cap. Drawn once the prong and the rear plate hold on paper ([sheet](arm/study/layout/SHEET.md#the-two-arcs-that-replace-the-tab)) |
 | 2026-12-24 | **Mini arm: planned without the 4 A fuse.** Nothing with a fuse gets drawn. J4 and everything after it gets no power from the port, only from the current-limited bench supply, until Cam and the coordinator have decided in writing how the thin wire is protected. A slower limit is possible in software, not settled | Cam; rule: Coordinator | Cam isn't sure it's needed ([sums](arm/study/layout/SHEET.md#cable-from-the-chest-to-the-hand)) |
 | 2026-12-24 | **The head has no stop contact. The stop is the button outside the head, on nerv's hardware latch.** Replaces the line of 2026-12-22 about testing the head's stop line before arming | Coordinator | the contact is gone from the head's plan ([contact map](arm/tool/README.md)) |
