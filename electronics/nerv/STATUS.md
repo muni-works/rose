@@ -241,6 +241,20 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   | Opening on a short while on | 0.78 | about 2 (estimated from the curves, not simulated) |
   - The sheet has a curve for 25 C only. For 125 C a third of it was taken, as its power curve asks. **Even with the 25 C curve it fails:** dead short 2.5 and 3.1, charging 4.9 and 4.4.
   - Other resistors: a dead short needs less than 10k on a leg (1.01) and about 22k on an arm (0.75), charging needs far more than 470k (still 3.4 and 5.7). They pull in opposite directions.
+- **Search for a port transistor that can be bought (2026-12-24). Proposed, nothing decided, board unchanged.** Worst parts, 1.0 is the limit of the 125 C curve:
+
+  | | Dead short, leg / arm | Charging, leg / arm | Pads |
+  |---|---|---|---|
+  | PSMN2R3-100SSE, 56k / 150k | 1.38 / 1.10 | 0.90 / 0.89 | ours |
+  | **ROHM RY7P250BM**, 56k / 150k | 1.19 / 0.97 | 0.97 / 1.06 | ours |
+  | the same, 75k / 200k | 1.40 / 1.12 | 0.87 / 0.94 | ours |
+  | AOS AOTL66935, 56k / 150k | 0.62 / 0.91 | 1.14 / 1.25 | TOLL; no stock found |
+  | the same, 75k / 200k | 1.00 / 1.27 | 1.02 / 1.10 | TOLL |
+  - **RY7P250BM, the catch:** its sheet (ROHM, 2025-03-07, rev. 002) has a curve for 25 C only, "based on 10 % derating from typical failure point". Taken: 0.7 of it. Three hot-swap parts with a measured 125 C curve keep 0.67 to 0.79 (PSMN2R3, AOTL66935, IPM018N10NM5LF2). By the plain power rule only a third would be left at 125 C, then all its figures are 2.1 times higher and it fails. At 60 C, our limit for the board, the same rule gives 0.77.
+  - Its land drawing has the same measures as ours (8.6, 6.8, 1.76, 3.74, 8.8, 1.2 x 1.4, pitch 2.0 mm), pin 1 gate, 2 to 4 source, drain opposite. +-20 V gate, threshold 2 to 4 V, 1.86 mOhm.
+  - **PSMN2R9-100SSE:** hot-swap type on our pads, discontinued, about 2,000 left at Rochester according to a search result. Its sheet is missing, so not simulated.
+  - **Infineon IPB017N10N5LF:** linear type, a lot in stock according to search results, sheet missing. D2PAK is about 16 mm long, between shunt and second transistor there are 10.2 mm. All four port columns would have to be laid out again. A TOLL needs about 2 mm more than there is.
+  - Two side by side: no. In a dead short on a leg none of the simulated parts in stock stays under 1.0 alone.
 - **Gate resistors for the two fallbacks** (worst parts; 1.0 is the limit; the board has 56k and 150k):
 
   | | Dead short | Charging 2.4 mF (leg), 4.1 mF (arm) |

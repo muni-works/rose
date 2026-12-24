@@ -22,6 +22,8 @@ All five in **one parcel to JLC**, a few spares of each in it. JLC [takes 2 %, $
 
 Second choice for the port transistor, PSMN2R2-100SSEJ: also [0 at DigiKey](https://www.digikey.sg/en/products/detail/nexperia-usa-inc/PSMN2R2-100SSEJ/27351645). AOLV66935 would be the best one, no shop found.
 
+**Proposed, not decided (2026-12-24): ROHM RY7P250BMTBC.** Made for hot-swap, same pads and pin order, so no board change. In the simulation about as good as PSMN2R3, but with an assumed curve for 125 C, see STATUS.md, "Port trips". Stock at DigiKey only from search results that contradict each other: 1,733 and 733 to ship at once, an older page 0 with 1,784 due on 2026-10-30. Check the live page.
+
 **No: Nexperia PSMN2R0-100SSF** (listed as in stock at DigiKey, Cam's search, 2026-12-24). It fits the pads, but it's made for fast switching, not for limiting current. In the same simulation with worst parts a dead short comes to 7.5 on a leg and 9.4 on an arm, charging to 14.8 and 13.2 (PSMN2R3: 1.38, 1.10, 0.90, 0.89). No switch-on resistor helps both. **Don't let a shop offer it as a replacement for PSMN2R3-100SSEJ.** Details in STATUS.md, "Port trips".
 
 **Fallback Infineon IPM018N10NM5LF2** (fits the pads; $10.35 and "in stock" at DigiKey only in a search line, not checked). Simulated with worst parts, 1.0 is the limit of its 125 C curve:
