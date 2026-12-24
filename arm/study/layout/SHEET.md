@@ -22,7 +22,7 @@ One arm, metal only. Weights from the exported files at 2.81 g/cm³. **Costs are
 
 | part | weight | made how | rough cost at 1 / at 100 |
 |---|---|---|---|
-| shoulder plate, 7075, 6.35 mm | 150 g | flat, waterjet, holes and countersinks | $40 / $12 |
+| shoulder plate, 7075, 6.35 mm | 149 g | flat, waterjet, holes and countersinks | $40 / $12 |
 | 2 | 246 g | milled, block 1.9 kg | $520 / $130 |
 | 3: front plate, rear plate, cup | 73 + 104 + 44 g | plates from flat stock, waterjet outline and one or two finishing set-ups; cup from a block 34 x 57 x 60 | $490 / $120 (90 + 160 + 240) |
 | 4 | 116 g | milled | $250 / $60 |
@@ -187,7 +187,7 @@ J3's six output screws: 5 mm of thread in the output by the drawing, use 4.5. Me
 - **Room, both arms, from the exports:** 1.5 mm to part 2's cheek at every J2 angle, that's the bush. 15.6 to the tab, 3.7 to J2's motor, about 11 to the cover.
 - **Bush:** 20/23 in a 23 H7 bore, the makers ask for an h8 ([SKF composite](https://uk.rs-online.com/web/p/plain-bearings/2372254)) or h9 shaft ([igus G](https://uk.rs-online.com/web/p/plain-bearings/2724734)). The shortest I found is 10 mm, so it's cut to 7.
 
-**Shoulder plate:** M4x20 for all eight, heads flush, 1.85 mm deep. Holes in the uprights at least 16 mm deep. Its nine motor screws are M3x12. Countersinks are never in the drawing, they're in writing in each file.
+**Shoulder plate:** M4x20 for all eight, heads flush, 1.85 mm deep. Holes in the uprights at least 16 mm deep. Its nine motor screws are M3x12. All countersinks are drawn: shoulder plate, J2's tab, part 3's three pieces, the stop block's foot. **Strength with the sinks, calculated 2026-12-24** (true average over the worst 5 mm³, elastic): part 3 at its worst load case 231 of 435 MPa at 91 N·m, so 1.88 to yielding, and 2.3 at 75. The stop block at 199 N·m 352 to 378 of 700 MPa on two grids, so 1.85; its worst single block is at 740 and doesn't settle. At the cup's end of the front and rear plate the screws sit at x 97.2 since 2026-12-24, 0.3 further in, so the 6.0 sinks leave 0.3 mm to the plate's edge instead of none. Break that edge by hand. Between that thread and the cup's inner face 1.45 mm are left instead of 1.75. Heads of 12.9 countersunk M3 (ISO 10642) are 5.54 to about 5.8 wide, that's why the sinks stay at 6.0.
 
 ## Assembly
 **Assembly order, right arm.** Checked with the drawing's numbers, not with a model or a tool.
