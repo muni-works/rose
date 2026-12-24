@@ -15,6 +15,7 @@
 ;  - Part 2, block model, limp fall from 60 deg (128 N.m), 7075-T651 with 400 MPa: about 1.6 on yield in the bearing cheek and at J1's neck, 1.9 in a fall about J1. Level fall (177 N.m): only about 1.1, and 0.9 to 1.0 about J1. NOT ENOUGH.
 ; J1/J2 LIMITS for the software: LIMITS.md
 ;  - Bend test with the real cable, before anything is made.
+[use arm.lymb_mini_j7 [spacer clip]]
 [use shared.robstride [holes rs00-body rs02-body el05-body RS02_FRONT_PTS RS02_OUT_PTS RS00_FRONT_PTS RS00_OUT_PTS RS00_BACK_PTS EL05_BACK_PTS EL05_OUT_PTS EL05_PIN_PTS]]
 [let q2 -12.5] [let q4 0.0]
 [let RAD 0.017453292519943295]
@@ -121,12 +122,9 @@
 ; J7 screws to its back: 4x M3 at 37 deg from the plug. Not the same mirrored, so each arm gets its own holes
 [pub let j7-holes [fn [a] [at7 [rotate 0.0 0.0 a [holes EL05_BACK_PTS 3.4 -54.0 11.0]]]]]
 [pub let part5 [union p5-bar [union [difference [j7-holes a7] p5-web] [difference [j7-holes a7] p5-disc]]]]
-; spacer between J7's output (a disc of 30) and the hand: 7075-T651, 35 long. Six M4x45 flat heads go through hand and spacer into J7 and reach 2.8 of its 3.0 mm of thread.
-; Holes 4.1 for J7's three raised pins; three 4 mm dowels on the hand's side stand 3 out, so the hand finds what it would find on the motor
-[let slots [fold [bx 0.0 0.0 0.0 0.1 0.1 0.1] [fn [o k] [union o [rotate 0.0 0.0 [+ 30.0 [* k 60.0]] [bx 8.0 -2.0 4.5 20.0 2.0 30.5]]]] #[0.0 1.0 2.0 3.0 4.0 5.0]]]
-[let sp-cut [union [union [cylinder-n 5.8 80.0 64] slots] [union [holes EL05_OUT_PTS 4.5 -1.0 40.0] [union [holes EL05_PIN_PTS 4.1 -1.0 4.4] [holes EL05_PIN_PTS 4.0 30.0 6.0]]]]]
-[pub let spacer7 [at7 [difference sp-cut [cylinder-n 14.8 35.0 64]]]]
-[pub let screws7 [at7 [union [holes EL05_OUT_PTS 4.0 -2.8 45.0] [holes EL05_PIN_PTS 4.0 30.0 8.0]]]]
+; spacer between J7's output and the hand, 35 long, and the wire's clip on J7's front: arm/lymb_mini_j7.loon. Six M4 cap heads cut to 41.4 go through hand and spacer into J7 and reach 2.8 of its 3.0 mm of thread
+[pub let spacer7 [at7 [union spacer clip]]]
+[pub let screws7 [at7 [union [union [holes EL05_OUT_PTS 4.0 -2.8 41.4] [holes EL05_OUT_PTS 7.0 38.6 4.0]] [holes EL05_PIN_PTS 4.0 30.0 8.0]]]]
 
 ; ---- screws, heads included ----
 [pub let screws2 [union [translate 0.0 0.0 [- 0.0 hj] [union [holes RS02_OUT_PTS 4.0 0.0 18.0] [holes RS02_OUT_PTS 7.0 17.5 4.0]]]

@@ -1,6 +1,6 @@
 # Lymb mini: parts for a left and a right arm, with prices
 
-**DO NOT MAKE, DO NOT ORDER.** Rose's chest and the tool end (skul) aren't final yet, and nothing gets ordered without Cam's OK.
+**DO NOT MAKE, DO NOT ORDER.** Rose's chest isn't final yet, and nothing gets ordered without Cam's OK. The hand and its arm half are skul's and aren't in this list.
 Prices: **list** = seen on a shop's page earlier in 2026, may have changed. **guess** = my own figure, no quote, could be off by half.
 
 This is the arm for 383 mm wide shoulders (2026-12-24). Strength, limits and what is still open: [SHEET.md](../study/layout/SHEET.md).
@@ -12,8 +12,8 @@ This is the arm for 383 mm wide shoulders (2026-12-24). Strength, limits and wha
 | RS00 (J3, J4) | 4 | $152 | $304 | two are here, two to buy |
 | EL05 (J7) | 2 | $82 | $82 | one is here. "EduLite 05" is the same motor: RobStride's EL05 manual has that name on its cover |
 | bush 20/23, 10 long, cut to 7 (J2's far side) | 2 | $5 | $10 | guess |
-| screws and pins, below | 1 lot | | $40 | guess |
-| wire and plugs | 1 lot | | $80 | guess. Laid out, not released: [SHEET.md](../study/layout/SHEET.md#cable-from-the-chest-to-the-hand) |
+| screws and pins, [below](#screws-pins-and-ties) | 1 lot | | $60 | guess |
+| wire, plugs, ties, [below](#wire-and-plugs) | 1 lot | | $80 | guess. Laid out, not released |
 | feeler gauge, 0.3 mm | 1 | | $10 | guess |
 
 ## Have made
@@ -31,6 +31,7 @@ Files are in `arm/`, the left arm's shapes in `lymb_mini_left.loon`. **Right and
 | elbow pieces, same on both arms | `lymb_mini_part5.loon` | 3003-O, 4 mm sheet, **not 5** | 2, and 2 spare | 1.2 g | $15 a pair |
 | J2's arcs, same on both arms | `lymb_mini_j2_arcs.loon` | 3003-O, 1/8 inch sheet (3.175) | 2, and 4 spare | 1.3 g | $8 |
 | lid of J2's stop | `lymb_mini_j2_arcs.loon` | 7075-T651 | 1 | 4 g | $60 |
+| J7's spacer, same on both arms | `lymb_mini_j7.loon` | 7075-T651, turned and slotted | 1 | 37 g | $60 |
 | J2's bearing pin, same on both arms | `lymb_mini_j2_pin.loon` | 42CrMo4, hardened and tempered, 700 MPa yield or better, turned | 1 | 22 g | $40 |
 
 Order text for the two soft sheets: [SHEET.md](../study/layout/SHEET.md#order-text-for-the-two-soft-sheets).
@@ -38,52 +39,85 @@ Order text for the two soft sheets: [SHEET.md](../study/layout/SHEET.md#order-te
 **Every 7075 plate and block needs its certificate:** T651, and at least 435 MPa yield and 510 breaking in the thickness that's bought. Thicker blocks are guaranteed less, so check part 2's block before ordering ([Gould Alloys' minimums](https://gouldalloys.com/resources/data-sheets/view/Aluminium-Alloy-QQ-A-25012-T651-Plate_221)).
 
 ## Print
-**No print files yet.** The smooth closed covers are the chosen look, `arm/lymb_mini.loon`. Not in the sum.
+Ordinary printer, PETG or ASA, 0.4 nozzle. Not in the sum.
+
+| part | file | per arm | |
+|---|---|---:|---|
+| clip for the hand's wire on J7's front, same on both arms | `lymb_mini_j7.loon` | 1 | solid |
+| saddle for the wire on part 5's beam, same on both arms | `lymb_mini_j7.loon` | 1 | solid |
+| shoulder cover, front and rear half | not drawn yet | 2 | snap together at the seam |
+| upper arm, elbow and forearm cover, each an outer shell and a lid | not drawn yet | 6 | two small screws per lid, from the side facing the body |
+
+**No print files for the covers yet,** only how they split. The outside is the chosen look, `arm/lymb_mini.loon`.
 
 ## Sum
 | both arms | |
 |---|---:|
 | motors | $1,086 |
-| milled parts, plate, soft pieces | $3,300 |
+| milled parts, plate, soft pieces | $3,420 |
 | stop blocks and bearing pins | $440 |
 | spares (four J2 arcs, a pair of elbow pieces, a ring per arm) | $250 |
-| bush, screws, wire, gauge | $140 |
-| **together** | **about $5,200** |
+| bush, screws, wire, gauge | $160 |
+| **together** | **about $5,400** |
 
-The milled parts are guesses, so $3,200 to 7,300 is possible. Without covers, hands, shipping and duty.
+The milled parts are guesses, so $3,300 to 7,500 is possible. Without covers, hands, shipping and duty.
 
-## Screws, for one arm
-All class 12.9. **Too long is as bad as too short:** most of these holes are blind, or have a motor behind them. Measure each thread in a real motor first, before any screw is bought.
+## Screws, pins and ties
+<a id="screws-for-one-arm"></a>
 
-| where | screw | how many |
-|---|---|---:|
-| J1's motor to the shoulder plate | M3x12 countersunk | 9 |
-| plate to rose's uprights | M4x20 countersunk, 12.9, flush, 2.9 N·m with Loctite 243, never used twice | 5, and 10 spare |
-| stop block and plate to rose's uprights | **M4x25** countersunk, the same rules | 3, and 6 spare |
-| stop block to plate | **M4x12** countersunk, the same rules | 1, and 2 spare |
-| stop block to plate | 4 x 10 pin, **hardened,** ISO 8734, 58 HRC, not stainless | 2 |
-| part 2 to J1's output | M4x20 cap head | 6 |
-| part 2 to J1's output | 4 mm pin | 3 |
-| part 2 to J2's output | M4x12 low head | 6 |
-| J2's bearing pin to part 3's rear plate | its own M16x1, 10 mm hex key | 1 |
-| J2's motor to part 3's front plate | M3x12 countersunk | 7 |
-| J3's motor to the cup | M3x10 countersunk | 6 |
-| plates to the cup's ring | M3x12 countersunk | 4 |
-| plates to the cup's posts | M3x8 countersunk | 4 |
-| plates to the cup | 3 m6 x 8 pin | 4 |
-| lid of J2's stop | M3x8 countersunk | 4 |
-| part 4 to J3's output | M3x18 low head | 6 |
-| J4's motor to part 4 | M3x8 cap head | 4 |
-| stop ring to J4 | M3x6 countersunk | 5 |
-| stop ring to J4 | 3 mm pin | 2 |
-| part 5 to J4's output | M3x12 low head | 6 |
-| J7's motor to part 5 | M3x16 cap head | 4 |
+All class 12.9. Quantities without spares, unless written there. **Too long is as bad as too short:** most of these holes are blind, or have a motor behind them. Measure each thread in a real motor first, before any screw is bought.
+
+| where | screw | per arm | both arms |
+|---|---|---:|---:|
+| J1's motor to the shoulder plate | M3x12 countersunk | 9 | 18 |
+| plate to rose's uprights | M4x20 countersunk, 12.9, flush, 2.9 N·m with Loctite 243, never used twice | 5 + 10 spare | 10 + 20 |
+| stop block and plate to rose's uprights | **M4x25** countersunk, the same rules | 3 + 6 spare | 6 + 12 |
+| stop block to plate | **M4x12** countersunk, the same rules | 1 + 2 spare | 2 + 4 |
+| stop block to plate | 4 x 10 pin, **hardened,** ISO 8734, 58 HRC, not stainless | 2 | 4 |
+| part 2 to J1's output | M4x20 cap head | 6 | 12 |
+| part 2 to J1's output | 4 mm pin | 3 | 6 |
+| part 2 to J2's output | M4x12 low head | 6 | 12 |
+| J2's bearing pin to part 3's rear plate | its own M16x1, 10 mm hex key | 1 | 2 |
+| J2's motor to part 3's front plate | M3x12 countersunk | 7 | 14 |
+| J3's motor to the cup | M3x10 countersunk | 6 | 12 |
+| plates to the cup's ring | M3x12 countersunk | 4 | 8 |
+| plates to the cup's posts | M3x8 countersunk | 4 | 8 |
+| plates to the cup | 3 m6 x 8 pin | 4 | 8 |
+| lid of J2's stop | M3x8 countersunk | 4 | 8 |
+| part 4 to J3's output | M3x18 low head | 6 | 12 |
+| J4's motor to part 4 | M3x8 cap head | 4 | 8 |
+| stop ring to J4 | M3x6 countersunk | 5 | 10 |
+| stop ring to J4 | 3 mm pin | 2 | 4 |
+| part 5 to J4's output | M3x12 low head | 6 | 12 |
+| J7's motor to part 5 | M3x16 cap head | 4 | 8 |
+| the hand and the spacer to J7's output | M4 cap head, **M4x45 cut to 41.4 +0/-0.2** | 6 | 12 |
+| spacer to the hand | 4 x 8 pin, hardened, ISO 8734 | 3 | 6 |
+| wire clip to J7's front | M3x6 countersunk | 2 | 4 |
+| cover lids | small screws, size open until the covers are drawn | 6 | 12 |
+| wires: saddle, clip, spacer, chest to J4 | cable tie, 2.5 wide | about 13 | 26, buy 100 |
 
 **Hole depths,** from RobStride's 3D files, none measured on a motor:
 - **RS02's M4 output holes are 6 mm deep** in the 3D file, the manual (p. 7) says at least 7.
 - **J3's output, M3:** 5 mm of thread, 6 mm of hole.
 - **J4 (RS00):** 4 mm at the back, 5 at the output, 5.5 in front.
 - **J7's thread only starts 1.9 mm behind its back face,** the hole is 8 mm deep.
-- **The hand's M4x6 in the EL05** reach 2.4 of 3 mm. Accepted (coordinator, 2026-12-23) only if the real hole depth is measured on an EL05 before metal is ordered.
+- **J7's output, M4:** 3.0 mm of thread, the hand's screws use 2.8. Measure the real depth on an EL05 before the screws are cut and before metal is ordered.
 
-After any change to a drawing: export and compare again. What has to pass before a part is made: [measuring rule](../study/layout/SHEET.md#for-the-shop). Parts 2, 4 and 5, the stop block and J4's stop ring still need an exact STEP before anyone can order them.
+After any change to a drawing: export and compare again. What has to pass before a part is made: [measuring rule](../study/layout/SHEET.md#for-the-shop). Parts 2, 4 and 5, the stop block, J7's spacer and J4's stop ring still need an exact STEP before anyone can order them.
+
+## Wire and plugs
+Lengths are from the drawing plus room to work, the piece in the chest is a guess until rose's board is placed. For both arms, buy about half more for the mock-up.
+
+| what | per arm | both arms |
+|---|---|---:|
+| 16 AWG silicone, 2.18 thick, red and black: chest to J4 | 2 x 1.6 m, and four 0.1 m branches to J2 and J3 | 7.2 m |
+| 26 AWG silicone, 0.99 thick, two colors: the same way, CAN | 2 x 1.6 m, and four 0.1 m branches | 7.2 m |
+| 20 AWG ETFE, 1.27 thick, 200 C (M22759/44-20): J4 to J7 to the hand | 2 x 0.29 m and 2 x 0.54 m | 3.4 m |
+| 22 AWG ETFE, 1.09 thick (M22759/44-22 or /32-22): the same way, CAN | 2 x 0.29 m and 2 x 0.54 m | 3.4 m |
+| plug XT30(2+2)-F: J2, J3, J4, J7 | 4 | 8 |
+| J1's own plug and the plug at the board | on the chest's side | rose |
+| crimp barrels: J2 and J3, power and CAN | 8, size not picked | 16 |
+| 120 ohm resistor near J7, only if no motor has one inside | 1 | 2 |
+| polyimide tape, heat-shrink with glue | | 1 roll, 1 set |
+
+The way and every length: [SHEET.md](../study/layout/SHEET.md#wire-from-j4-to-the-hand). J4 and everything after it gets no power from the port until that's decided in writing.

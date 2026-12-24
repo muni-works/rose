@@ -51,10 +51,10 @@ One arm, hanging straight, 2026-12-24, for the simulation. x in mm down the arm 
 | hand | 517 | 419 | gryp mini 438, its arm half 79 |
 | **together** | **3,606** | | 4.7 N·m about J2, straight out and empty |
 
-- **Calculated from the exported files:** all metal parts except the spacer. **From data sheets or lists:** motors, middle at half their length. **From their drawings:** hand and arm half, the 419 is the older middle for 524 g.
+- **Calculated from the exported files:** all metal parts; the spacer was still 35 g then, now 37. **From data sheets or lists:** motors, middle at half their length. **From their drawings:** hand and arm half, the 419 is the older middle for 524 g.
 - **Guesses:** all covers (outside surface times 1.8 mm, no ribs, maybe 30 % off), and about 115 g of screws and wire spread over the rows (maybe half off).
 
-Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.loon` to `lymb_mini_part5.loon`, `lymb_mini_j2_arcs.loon`, `lymb_mini_j2_pin.loon`, `lymb_mini_left.loon`. Parts to buy, spares and screws: [MINI-PARTS.md](../../build/MINI-PARTS.md).
+Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.loon` to `lymb_mini_part5.loon`, `lymb_mini_j2_arcs.loon`, `lymb_mini_j2_pin.loon`, `lymb_mini_j7.loon` (spacer, wire clip, saddle), `lymb_mini_left.loon`. Parts to buy, spares and screws: [MINI-PARTS.md](../../build/MINI-PARTS.md).
 
 ## Every part against every stop
 **Updated the evening of 2026-12-24. Started because parts 4 and 5 had only been run with 75 N·m at J1's stop, not 199.** Numbers are margins to yielding, true average over the worst 5 mm³, calculated, nothing tested. Goal 1.5 with an empty hand; with 0.35 kg in the hand not breaking is enough. **Open** means not run or no figure. "By hand" is a sum, not a model. Worst of both directions of the stop unless it says otherwise.
@@ -493,7 +493,7 @@ Table: 0.75 mm blocks. The J2 rows are from the slot at 3.0 x 13. The highest si
 |---|---|---:|---|
 | chest to J4 | 2x 16 AWG silicone, [Cooner AS999-16](https://www.coonerwire.com/silicone-hookup-wire-as999/), 600 V, 150 C | 2.18 mm | J2, J3, J4, J7, hand |
 | chest to J4, CAN | 2x 26 AWG silicone, AS999-26 | 0.99 mm | signals |
-| J4 to J7 and hand, **not settled** | 2x 20 AWG ETFE, [M22759/32-20](https://nepp.nasa.gov/npsl/wire/22759/22759_32.htm), 600 V, 150 C | 1.27 +- 0.05 mm | J7 and hand |
+| J4 to J7 and hand | 2x 20 AWG ETFE, 200 C type, [M22759/44-20](https://nepp.nasa.gov/npsl/wire/22759/22759_44.htm), 600 V | 1.27 +- 0.05 mm | J7 and hand. No power from the port yet, see above |
 | the same way, CAN | 2x 22 AWG ETFE, M22759/32-22 | 1.09 mm | signals |
 
 J1's motor sits on the chest and is fed there, its current doesn't go through the arm.
@@ -513,7 +513,7 @@ J1's motor sits on the chest and is fed there, its current doesn't go through th
 | place | 20 AWG ETFE, 1.27 | 16 AWG ETFE, 1.73 | 16 AWG silicone, 2.18 |
 |---|---|---|---|
 | beside J4's motor, under the hidden lip | fits with the lip at 1.2 mm, the thinnest we print. **Nothing to spare:** 1.32 mm is the thickest the wire may be | 0.5 mm missing | 0.9 mm missing |
-| J7's winding on the 35 mm spacer, with the CAN pair | 28 to 31 mm long | 32 mm, no spare | 40 mm: no |
+| J7's winding on the 35 mm spacer, with the CAN pair, all lying flat | 27 mm long as drawn, 32 is there | not drawn | 40 mm: no |
 | J4's bend, 9.7 mm: stretch of the strands | 1.0 % | 1.5 % | 0.3 % |
 | the hand's plug | open, no plug measured | open | open |
 
@@ -530,7 +530,7 @@ Time from 50 C to the wire's 150 C, both wires at the same current:
 
 - Cautious: 60 C air, 8 W/m²K, half the wire's surface cools. Likely: 50 C air, 14 W/m²K, three quarters. With no cooling at all 20 AWG takes 290, 113, 46 and 37 s at 5, 8, 12.5 and 14 A. A wire that's already warm has less time. Resistance and insulation weight from memory of the usual tables, the wire's page doesn't list them.
 - **18 AWG doesn't fit:** 1.52 +- 0.05 thick, at J4's hidden lip 1.32 is the most. 0.25 mm missing, and the lip is already as thin as we print. So 20 AWG stays the thickest.
-- **Two 20 AWG side by side per pole don't fit either:** J7's winding would be 36 to 44 mm long with 5 to 8 % spare wire, the spacer has 35. One 20 AWG per pole needs 23 to 28.
+- **Two 20 AWG side by side per pole don't fit either:** J7's winding would be 36 to 44 mm long with 5 to 8 % spare wire, the spacer has 35. One 20 AWG per pole takes 27 as drawn.
 - **Same size, more heat:** [M22759/44-20](https://nepp.nasa.gov/npsl/wire/22759/22759_44.htm) is also 1.27 +- 0.05 thick but rated 200 C (silver instead of tin on the copper). **Take this one:** an ordinary stock item, about $0.40 a foot at several dealers ([one](https://www.awcwire.com/product/m22759_44-20)). It buys time: at 14 A about 58 s to 200 C, cautious. The printed cover beside it doesn't take 200 C, so it's reserve and not a reason to allow more.
 - **What can draw 4 to 14 A there for long:**
   - **J7 or the hand stalled, limit written:** no. With `limit_torque` (0x700B) at 2.5 N·m both together draw 1.3 A stalled at 44 V, at most 2.7 A at 36 V and 7.6 rad/s.
@@ -591,8 +591,8 @@ Time from 50 C to the wire's 150 C, both wires at the same current:
 | J1 | -80 to 185 | flat coil between shoulder plate and part 2, wires stacked, 2.9 to 3.7 turns | 585 mm | 17 % | 20.9 mm | none |
 | J2 | -12.5 to -190.5, 203 counted | flat coil round the pin's end in the back cap, 2.1 to 2.6 turns | 310 mm | 26 % | 15.1 mm | none |
 | J3 | [-130 to 130](LIMITS.md#j3) | loose loop from the cup to J4's plug | 84 mm | | 6 mm | 130 degrees |
-| J4 | -2 to 121 | see "Wire from J4 to J7" | 69 mm | | 9.7 mm | |
-| J7 | -180 to 180 | wound round the 35 mm spacer, 3 to 4 turns, 24 long | 400 mm | not much, more turns possible | 15.7 mm | none |
+| J4 | -2 to 121 | see ["Wire from J4 to the hand"](#wire-from-j4-to-the-hand) | 69 mm | | 9.7 mm | |
+| J7 | -180 to 180 | wound round the 35 mm spacer, 3.2 to 4.2 turns, 23 long in the drawing | 420 mm | 15.7 to 21.2 mm, room from 14.8 to 22.7 | 15 mm | none |
 
 - "Spare" is the room between the coil lying tight and lying loose. 17 % at J1 means the length may be off by about 40 mm either way.
 - **Neither wire's page gives a bend radius, a flex life or a twist limit.** So nothing here is shown to last. J3 is the hardest place: smallest bend and all the twist. In the simulation it reaches 135 degrees both ways.
@@ -680,11 +680,34 @@ The software limit of 130 doesn't exist when the motors are off, and the motor's
 - Room above the board for the chest's plug: rose.
 - **Before release: bend test on a printed mock-up,** real wires, all joints over their full travel, J3's loop and J4's ETFE first, number of cycles written down, resistance before and after.
 
-## Wire from J4 to J7
+## Wire from J4 to the hand
 **Wire from J4 to J7: a way that fits (layout, one wire simulated).** J4's second plug can't be used: turned to the middle of the travel it still comes out through the forearm's skin at both ends. Instead J7's wires leave from the same plug that feeds J4, two wires per contact: one plug at J4, one at J7, no splice. They run over the top and round behind the motor (r 25.5), come forward beside it at -48 degrees, parallel to J4's axis, and swing from there into the forearm. No opening in the visible skin.
 - Free length 69 mm, clamped 65 mm in front of J4's axis. Bend radius at least 9.7 mm from -2 to 121 degrees. At least 3 mm from the wire's middle to the outside of the cover, more than 5 to part 5.
 - Wires up to 1.3 mm thick fit as is. With 1.7 mm the hidden lip in the seam has to lose 0.5 mm.
-- **At the hand:** its arm half lets the wires out on the motor side, in a channel 9.0 wide and 2.2 deep at 180 degrees (skul's drawing). The wire from J7 to there isn't laid yet. **Condition from skul:** all four wires are tied right behind the spring pins, that tie helps keep the pin holders in. Loads at the chuk's rest face, by hand: at most 38 N·m of bending with 346 N across, on the hoist with empty hands 25 and 285. **The hand hitting the floor isn't in there:** the one simulated hit (70 mm of slack) puts about 8.1 kN on its tip, roughly 230 N·m at the chuk. Not held.
+- **The fixed point in front of J4** is at x 240, y 2, z 8, so 8 mm off part 5's beam. A small printed saddle holds the wires there.
+
+**From there to the hand: drawn** in [cables.loon](cables.loon), elbow straight, J7 at 0. Spacer, clip and saddle: [lymb_mini_j7.loon](../../lymb_mini_j7.loon). Four wires side by side as a flat ribbon, 4.9 wide at the most, no sleeve.
+
+| piece | length | held by |
+|---|---:|---|
+| J4's plug to beside J4's motor, behind it | about 125, estimated, not drawn | tape on the motor's housing, to be tried |
+| beside J4's motor to the saddle, the piece that bends | 69 | saddle on part 5's beam, one cable tie round everything |
+| saddle to J7's plug | 63 | plug |
+| J7's plug to the clip, along the back of J7's motor | 60 | printed clip on J7's front, two M3x6, one cable tie |
+| winding round the spacer | 420 | cable tie round the spacer, just before the hand |
+| tie to the pins | 18 to 36 | tied again in the hand's channel, right behind the pins (skul) |
+
+- **Cut: four wires of 290 from J4 to J7, four of 540 from J7 to the hand.** Two wires meet in each cup of J7's plug. No crimp and no plug after that, the hand's four are soldered to its pins.
+- **Free by calculation,** wire at its middle size, cover with a 1.8 wall: 0.6 to the cover at the loose winding, 0.3 to J7's motor, 0.2 to the clip's edge, 0.4 to the hand's metal in the channel. The three printed or milled pieces don't touch each other or the hand's arm half on the exported files.
+- **Bends:** where it moves, 9.7 at J4 and 15 at the winding. Bent once by hand and then still: 1.6 at J7's plug, 1.3 at the step into the hand's channel.
+- **Where each wire ends,** seen from the motor side (contact map, [tool README](../../tool/README.md), 1c): ground at 90 inside, 48 V at 150 inside, CANH at 210 inside, CANL at 210 outside. Everything else stays empty. The wires step into the channel from the motor side at 180, not out at the rim.
+- **Left arm:** the pieces up to J7's plug are the mirror image. **Winding, clip, spacer and the hand's end are the same as on the right, not mirrored,** because the hand's contacts aren't mirrored either.
+- **Only the drawing was checked. The mock-up with real wire decides,** as at the other tight spots. In the last bit into the hand the drawn wires touch each other.
+
+**Spacer:** 7075-T651, 35 long, 37 g. 29.6 across at the motor, 32 for the last 2 mm at the hand, because its arm half rests on a raised pad that wide. The pad is at x 353.8, the hand's rest face at 364.1. Six M4 cap heads, cut to 41.4: 3.6 in the hand, 35 in the spacer, 2.8 in J7's 3.0 mm of thread.
+
+**Loads at the hand's rest face,** by hand: at most 26.7 N·m of bending with 343 N across, on the hoist with empty hands 15.6 and 281. skul's arm half holds the older, higher 38.4 N·m with a margin of 3.0. **The hand hitting the floor isn't in there:** the one simulated hit (70 mm of slack) puts about 8.1 kN on its tip, roughly 180 N·m at the hand. Not held, the arm half would bend from about 115.
+
 - **Wire and current:** 20 AWG ETFE, how it's protected is open, see [the wires above](#cable-from-the-chest-to-the-hand). J7 plus a gripper motor of the same kind draw about 0.2 A at 48 V holding still, 1 A in slow work and 9.4 A if both give their full 6 N·m at 10 rad/s, calculated from the motor sheet (0.94 N·m per A, 2.72 ohm), not measured. Those 9.4 A aren't allowed. Nothing is known about the wire's life in this bend.
 - **Before release: bend test on a printed mock-up.** Real wires, all of them as one bundle, real plugs, full travel from -2 to 121 degrees, number of cycles written down, resistance checked before and after.
 
@@ -849,7 +872,7 @@ Load case: limp fall from level onto the stop, 0.35 kg in the gripper, corners i
 | 3 walls + J3 ring | 7075, three pieces that would have to be joined | one U from 3 mm steel, 700 MPa: ring in the middle, two walls | 2 | **do not make.** About 1.7 (hand, probably too high) | 171 → about 260 g | yes. One J3 screw head is close to a fold |
 | 4 elbow strap | 17-4PH, milled, about 1.4 to 1.6 | L from 8 mm plate, inside radius 12, plus a turned disc in J3's bore | 1 | **do not make.** **835 MPa (model, 1.33 mm blocks): 1.5 at 1,250 MPa yield, 1.2 at 1,000.** With a second 4 mm plate at the pinch 640: 1.55 at 1,000 | 307 → about 280 g (+22 with the second plate) | yes, but the cover is 0.8 mm short at one spot, x 150. The milled part has the same problem |
 | 5 forearm bracket | 7075, milled | Z from 6 mm plate, plus a cut disc behind J7 | 2 | **do not make.** Too high: about 1.9 at 1,250, 1.5 at 1,000 (hand). Block model, 2 mm blocks: 743 MPa, so 1.3 at 1,000 | 112 → about 230 g (block model: 355) | yes. Without the disc two J7 screws would sit in the fold |
-| J7 spacer | 7075, turned and slotted | turned bar or a cut length of extruded profile | 0 | joint opens at 65 N·m, load 36 (1.8) | 35 → 35 g | yes |
+| J7 spacer | 7075, turned and slotted | turned bar | 0 | joint opens at 65 N·m, load 36 (1.8) | 37 g | yes |
 | J7 flange | the arm half of the chuk replaces it | skul's part | | | | |
 
 **Milling:** no part needs milling from a block. Left over are turned parts (hub, two discs, pin, bearing ring, spacer) and reamed or countersunk holes in cut plates.
