@@ -37,6 +37,13 @@ Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/
 - **Charging:** two wires go from the socket through a fuse near the pack straight to its charging plug, **never through its output plug (probably XT60).** The charging minus is never joined to the frame's or nerv's ground at the socket. **Charge only with the battery cut-off open** (coordinator, 2026-12-23): there's no switch, and nerv doesn't notice a charger. A cap closes the socket flush with the cover.
 - **Neck:** skul's part screws straight onto the neck plate: six M4 on a 24 mm circle, wires through a curved slot in front. A recess in the middle, 33.4 across and 0.9 deep, makes room for the pad on its back; around it the plate is flat and solid out to 31 mm.
 - **The cover around the neck:** straight at the back at least 5 mm of gap over 10 mm of width, down to z 333, and a rim that takes a light push. The head is released there with a thin tool.
+- **Wires to the neck,** seen from below, inside the chest (contact plan: [`arm/tool/README.md`](../../../arm/tool/README.md), 1c). Inner contacts at r 18.5, outer at 21.5, at most 2 A each:
+  - 90: ground on both. 270: 12 V from the 48 to 12 V converter on both.
+  - 150: motors' plus inside, one contact on purpose, meant to come from the right arm's port `J13`. Ground outside. **Not connected to `J13` yet:** its fuse isn't decided. Until then the neck gets power only from a bench supply limited to 2 A, with a written procedure.
+  - 330: one USB pair. **Which one is D+ isn't fixed, don't solder it yet.**
+  - **210 stays without a wire, always.** No stop wire and no CAN wire to the neck.
+  - The 12 V is there as soon as the pack is in, so a neck without a head gets a cover ([`PRE_SESSION.md`](../../../PRE_SESSION.md), box 1).
+- **Height, from the head's drawing, without print tolerance or play:** with the neck's foot at z 346 the crown is at 523.7 level, 525.5 nodded down 20 (the highest point) and 521.0 up 19.
 - **Neck rim of the cover: r 38.5, not tighter and not wider.** The neck's foot (r 37.5, edge at z 346) turns inside it. Air as drawn 1.0 all round; with the neck leaning about the turn motor's middle 0.77 at 0.5 degrees, 0.57 at 1, 0.40 at 1.5, 0.18 at 2. With both prints 0.3 off it can already rub. Open until a bench test with a feeler gauge and 100 N on the head.
 - **Brake heat:** the resistors warm the whole chest. From 45 C it takes 20 kJ before the battery's near side reaches about 50 C and the shell about 60 C, and about 35 minutes until half of that is gone. By hand, with a guessed resistor weight. nerv counts it.
 
