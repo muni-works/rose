@@ -512,7 +512,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - **Slow limit, software only:** port average over 10 s above 5 A: stop moving, lower the arm, port off 10 s later at the latest. The port chip can't do that: one delayed limit, no averaging. A hanging program is caught by the watchdog, a wrong reading isn't. It covers the arm's wire, not the hand's contact.
   - Reading of `P*_IMA`, everything at its worst: 3 A +-0.4, 5 A +-0.6, 8 A +-0.8. After one calibration per board about +-0.2 A at 5 A. The converter's reference is the 3.3 V supply, so the program has to correct it with `U7`'s own reference.
   - **Comparing the port's current with what its motors should draw (skul's idea), software only, calculated, not written, not decided.** Runs on `U7`, not on the Jetson.
-    - Expected current: torque times speed, plus winding loss and idle current, over the bus voltage. Torque, speed and temperature come with every motor's normal reply, every 5 ms. The manuals give no accuracy for the torque. Assumed: up to 30 % off.
+    - Expected current: torque times speed, plus winding loss and idle current, over the bus voltage. Torque, speed and temperature come with every motor's normal reply, every 5 ms, for the motors on this board's four CAN lines. The two neck motors aren't among them, see `J13` below. The manuals give no accuracy for the torque. Assumed: up to 30 % off.
     - TI gives the reading's limits only from 3 A up. At 1 A about +-0.2 A calculated the same way, to be measured. I found nothing in the data sheet about current flowing back, so assume it reads as zero.
     - **Limit: 1 A plus 40 % of the expected current, both averaged over the same 0.5 s.** A fixed 2 A would raise false alarms above about 5 A.
 
@@ -522,7 +522,11 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
       | 2.5 A | 1.1 A | 2.0 A more | 100 W |
       | 5 A | 2.1 A | 3.0 A more | 150 W |
       | 10 A | 4.1 A | 5.0 A more | 250 W |
-    - A motor's data older than 20 ms: stop moving. Still missing after 100 ms: port off. Never no check.
+    - **`J13` also feeds the neck, and `U7` doesn't hear the neck motors.** The board has four CAN lines, one per port. The neck gets only its power here, its CAN goes to the computer in the head.
+      - So `J13` gets a fixed allowance of 0.5 A for the neck: limit 1.5 A plus 40 % of the arm's expected current. Nothing in it depends on that computer. In normal use the neck draws 0.4 A at most at 36 V with both limits working (skul, calculated).
+      - The price: on `J13` up to 0.5 A more stays unseen, 25 W at 50 V. The last two columns become 1.9, 2.5, 3.5 and 5.5 A, or 95, 125, 175 and 275 W.
+      - Both neck limits lost, about 15 A at 36 V or 11.4 A at 48 V: far above the limit, so the comparison sees it. It can't tell whether the neck or the arm's wire is the cause. A neck that draws only 1 or 2 A too much can stay unseen. That is left to the head computer's own check, which is planned.
+    - An arm, leg or waist motor's data older than 20 ms: stop moving. Still missing after 100 ms: port off. Never no check. Missing neck reports are for the head computer to notice, `U7` can't.
     - **It only sees current that leaks from plus to minus. A poor contact in the line doesn't raise the current, so this check, the slow limit and a fuse are all blind to it.** Only the motors' own bus voltage shows that one (`VBUS`, see "Motor voltage"): 1 V lost at 2 A is 2 W in the contact. How exactly the motors read it isn't in the manuals.
     - **Smallest loss the voltage check can see: about 0.5 V if the bench confirms it, 1 V until then (both estimated).** The value comes as a 32-bit number in volts, so the protocol isn't the coarse part. The motor's own converter is, and nothing is published about it. If it's 12 bit over 60 to 75 V, one step is 15 to 20 mV. Offset is taken out at rest, the cable's own drop is subtracted, averaged over 1 s or more.
 
