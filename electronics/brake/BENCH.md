@@ -148,7 +148,7 @@ With the output blocked, everything the motor draws becomes heat. Winding loss =
 - **A second motor as the drive, no falling weight** (agreed with lymb and rose, `arm/build/BRAKE-TEST.md` at `9327ab81`). With a weight it would land with 40 to 144 J at the very moment the test succeeds. Two motors face to face, bolted by their front faces to one stiff plate, outputs joined by a coupling. Nothing falls when the tested motor goes limp. The torques cancel out inside the plate, so nothing pulls on the bench. The plate itself is clamped to the bench in two places.
 - **Plate, screws and coupling hold twice the highest torque:** 14 N.m for the RS00 pair, 22 for RS02, 34 for RS06. Drawn by lymb on paper: `arm/build/bench/` on `claude/j1-rs02`, its screws passed by audit on paper at `dc6fb7a0`. **After every run at full torque: check all coupling screws for tightness** (audit), with both supplies off and unplugged, the shaft at rest and the bus below 5 V. Two plates face to face with four spacers, a coupling that forgives a small offset.
 - **A closed cover over both motors and the coupling,** screwed on. It has to hold a coupling that breaks at 14 rad/s and a bursting capacitor. **Drawn by lymb on paper (2026-12-23, `f074d051` on `claude/j1-rs02`, `arm/build/BRAKE-TEST.md`, "Closed cover for the pair"), accepted by audit on paper for the RS00 marked B up to 13 rad/s. Not a release, every other pair goes back to audit:** steel ring round the coupling, box of 6 mm polycarbonate round both motors. The load box stands right beside its base, because about 180 of the leads' 300 mm are used up by then. No threadlocker near it.
-  - **Measure the motor's capacitance first.** Over 150 uF, or a can bigger than 18 x 36 mm: calculate again before the run (audit).
+  - **Measure the motor's capacitance first.** Over 150 uF, or a can bigger than 18 x 36 mm: calculate again before the run (audit). **STOP if an RS06 has less than 28 uF, or all 27 motors together come to less than 430** (coordinator, 2026-12-24): see "Pass". Under 100 uF in any motor: report before going on.
   - **If anything pops or smells:** supplies off, the waiting time below, air the room, only then open. New sheets and a new ring afterwards (audit).
   - The box and the wiring sit under their own metal lid.
 
@@ -164,7 +164,18 @@ Damping to set in the tested motor, the one that returns the most: RS00 0.54 N.m
 **Above 13 rad/s: nothing here is released** (coordinator, 2026-12-24). In this order:
 
 1. **On paper, for 16 rad/s, 18 for the RS00, plus the speed reading's error:** the cover, the plate and screws that hold the motors, and the coupling, with **what flies off if something lets go.** Today's cover is for a coupling that breaks at 14.
-2. **The load box.** By hand, with the table's torque and the losses as at 13 rad/s: RS06 about 197 W, RS02 116, RS00 81 (at 18), EL05 15. **The box was calculated for 162 W, so the RS06 is over it.** Also whether the drive motor still gives the torque at that speed, its supply's current, the damping, and its speed limit of 14.
+2. **Done on paper (nerv, 2026-12-24): the load box and the drive motors.** The box stays as drawn, 1 s at most per run and 2 minutes in between, as before ([`LOAD-BOX.md`](LOAD-BOX.md), "At 16 and 18 rad/s"). The drives, by RobStride's curves at 48 V:
+
+   | Under test | Drive | Speed | Torque wanted | Drive's curve there / 10 % slow motor | Comes back | Damping | Drive's supply |
+   |---|---|---|---|---|---|---|---|
+   | RS00 | RS00 | 18 rad/s | 7 N.m | 10.9 / 10.0 | 81 W | 0.39 | 3.7 A of 4 |
+   | RS02 | RS00 | 16 | 11 | **11.9 / 11.1** | 116 W | 0.69 | 6.3 A of 10 |
+   | RS06 | RS02 | 16 | 17 | 17 (its peak, up to 23) / 17 | 197 W | 1.06 | **9.0 A of 10** |
+   | EL05 | RS00 | 16 | 1.6 | 11.9 / 11.1 | 15 to 20 W | 0.10 | 0.6 A of 10 |
+
+   - **All four reach their speed.** The RS00 driving an RS02 has the least room: with 11 N.m it gets to about 17.8 rad/s, a slow one to 16.0. If it stays below 16, take 10 N.m.
+   - **The RS02's supply has little room.** Warm windings can bring it to 10 A. Then its voltage drops and the run doesn't count: 15 N.m instead, 7.6 A cold, 181 W back.
+   - The drive's speed limit is then 17, and 19 for the RS00, unless lymb finds a larger reading error.
 3. A written procedure. 4. The coordinator's yes and Cam's, as for every powered run.
 
 A free fall reaches 17, the RS00 28. **That comes before a robot leaves the hoist** and isn't planned yet: nerv's `STATUS.md`.
