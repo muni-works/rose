@@ -84,7 +84,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - **Why 15 V from a supply and not the pack:** the computer's converter only starts above 18 V and the breaker above 35.4 V, both in hardware, so neither the computer nor a motor gets power. A slip to ground gives 0.5 A and a small spark. With the pack in, the plug covers point A. A slip there would be a short straight across the pack, up to about 1700 A (50 V, 30 mOhm) ahead of every fuse on this board. A fuse in the meter's lead doesn't help, because that current flows through the clip and not through the meter.
   - **What it doesn't find:** a gate that is only partly on, roughly 3 to 5 V. At a small current it reads like a good one, and at 15 A `Q1` gets hot. For that the 60 C rule and the current limit below stay. Finding it would take a load of 15 A or more.
   - Limits from data sheets, nothing measured. Take both readings on a known good board at the first power-up.
-- **Bus gone without an order.** Three causes, told apart in this order: `STOP_CLR` low = button. `VIN_ADC` below 36 V = empty pack or pack's own cut-off. Otherwise = breaker tripped. A trip shows only on `VBUS_ADC`, `U2`'s fault pin isn't wired to `U7`. In all three: `BUS_CUT` high, `HS_INP` and all `P*_ENM` low, and stay there. **Never arm again by itself**, only after a person has pressed and turned the button and given the start command. This matters most for the empty pack: without load its voltage rises, and above 35.4 V the breaker chip would switch on again by itself.
+- **Bus gone without an order.** Three causes, told apart in this order: `STOP_CLR` low = button. `VIN_ADC` below 36 V = empty pack or pack's own cut-off. Otherwise = breaker tripped. A trip shows only on `VBUS_ADC`, `U2`'s fault pin isn't wired to `U7`. In all three: `BUS_CUT` high, `HS_INP` and all `P*_ENM` low, and stay there (after a port trip the healthy ports up to 10 ms later, see "Half-shorted `Q11`"). **Never arm again by itself**, only after a person has pressed and turned the button and given the start command. This matters most for the empty pack: without load its voltage rises, and above 35.4 V the breaker chip would switch on again by itself.
 - Arming: only after the stop button was seen open and closed once since power-on, `STOP_CLR` high.
 - Start: pre-charge through `R10` with all ports off, then the breaker, then the ports one after the other.
 - Messages from the computer end: stop. Watchdog on the program itself.
@@ -236,16 +236,31 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     - **But a port that is off cuts its motors off from the brake:** `Q21` to `Q24` block the way back. That's the case for the tripped port, and for all ports after the stop button, a watchdog reset or `P*_ENM` low.
     - Then only the motors' own capacitors are left. A leg with 6 x 330 uF (assumed) goes from 50.4 to 60 V with 1.05 J: 7 ms at 141 W, 2 ms at 500 W. **Above that only the motors' own switch-off at 60 V helps, and it isn't proven. There's no upper figure for that wire.** On this board 100 V parts hang on it, without a clamp.
     - A motor that is off returns nothing below its no-load speed (RS02 42.9, RS06 50.3 rad/s; a fall reaches about 13, estimated by rose). So what counts is how fast the motors are off, not the brake.
-    - **Proposed, not decided: after a trip only the tripped port goes off, the others stay on until their motors report off, 100 ms at most.** So the brake keeps working for them. The program sends "stop" to every motor at once, on the tripped port too, three times within 5 ms. If `VBUS48` drops by more than 5 V within 3 ms, `Q11` is feeding the short: then all ports off at once (about 2 J from the motors' capacitors).
-    - Every motor gets its own time limit for missing commands (`canTimeout`, 0x7028, off by default): 20 ms, 400 in RobStride's units, written and read back before it's enabled. It then goes to its reset state by itself, also after a watchdog reset or the button.
-    - The test of the 60 V switch-off for every motor type (`electronics/brake/BENCH.md`) stays a condition. No type runs in the robot before it has passed.
+    - **After a trip only the tripped port goes off at once. The others stay on until their motors report off, 10 ms at most** (coordinator, 2026-12-24, who allowed 30 ms at most and less if anything besides `Q11` gets damaged). So the brake keeps working for them.
+      - The program sends "stop" to every motor at once, on the tripped port too, three times within 5 ms.
+      - **`VBUS48` more than 5 V below its value at the trip, at any time in the window: all ports off at once.** So is any port whose motors haven't reported off after 10 ms.
+      - **Why 10 ms and not 30:** motors turned by the fall can hold the bus up while they feed a half-shorted `Q11`, then the 5 V rule doesn't see it. Calculated as above, start at 60 C, with 2.5 J more from the motors' capacitors (13 mF on four ports, less the tripped leg):
+
+        | Fed back | Window | Energy | Base of `Q11` | Board under it | Board 2 mm beside it |
+        |---|---|---|---|---|---|
+        | 600 W | 30 ms | 20.5 J | 255 C | 260 C | about 115 C |
+        | 1000 W (the brake's design figure) | 30 ms | 32.5 J | about 370 C | about 380 C | about 150 C |
+        | 600 W | **10 ms** | 8.5 J | 143 C | 145 C | about 83 C |
+        | 1000 W | **10 ms** | 12.5 J | 184 C | 184 C | about 95 C |
+        | 1700 W (all joints at 13 rad/s at once, rose) | **10 ms** | 19.5 J | 254 C | 254 C | about 115 C |
+
+        With 30 ms the solder under `Q11` melts (217 C) and the board there gets as hot as in soldering or hotter. With 10 ms that only happens in the last row. The small parts on the back under `Q11` stay below 70 C in all rows. `Q11`'s silicon is another 250 to 600 C hotter, the part is lost.
+    - Every motor gets its own time limit for missing commands (`canTimeout`, 0x7028, off by default): 20 ms, 400 in RobStride's units. It then goes to its reset state by itself, also after a watchdog reset or the button.
+      - **Written and read back at every start, before any motor is enabled. If one motor doesn't confirm it: all ports off, breaker open, no start.** It can't be checked before the breaker closes, because the motors only answer once they have power. Until then all of them are off.
+      - A type that can't do it doesn't get the 10 ms window, and with this rule it doesn't run at all.
+    - The stop button and a watchdog reset still switch all ports off at once, so the gap stays there. **Until a motor type has passed the 60 V test with its port switched off while it's being turned (first on the bench list), no motor of that type is driven or turned fast on this board** (coordinator, 2026-12-24).
   - **The whole chain, worst case:**
 
     | Step | Longest |
     |---|---|
     | Watchdog: 16 steps of 4 clocks, clock 29.4 to 33.6 kHz (ST, DS13313, table 38) | 2.18 ms (shortest 1.90, normally 2.00) |
-    | Its restart taking effect across the two clocks (allowance, not from ST) | 0.20 ms |
-    | Reset, all pins open | 0.02 ms (allowance) |
+    | Its restart taking effect across the two clocks (**assumed until measured**, not from ST) | 0.20 ms |
+    | Reset, all pins open (**assumed until measured**) | 0.02 ms |
     | `HS_INP` falls from 2.7 to 0.8 V through `R77`, 20 pF assumed | 0.003 ms |
     | `U2` pulls the gates low (TI, 6.6: 1 us), `Q2` and `Q3` off | 0.01 ms |
     | **Together** | **2.42 ms, limit 2.5** |
@@ -373,6 +388,11 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - Charging minus goes only to the pack's charging plug, never to the frame or this board's ground.
 
 **Bench list for this board** (all without motors first)
+- **Before any motor type is driven or turned fast: its own 60 V switch-off, with the port off** (coordinator, 2026-12-24). For each type: RS06, RS02, RS05, EL05.
+  - Setup, people, cover and cut-off as in [`brake/BENCH.md`](../brake/BENCH.md): a second motor turns the tested one, nothing can fall. **The load box hangs directly on the tested motor's connector,** set to 64 V, because the brake doesn't reach that wire once the port is off.
+  - The tested motor brakes against the turning. Then the port goes off, by the stop button. Record voltage at its connector, current and CAN.
+  - Speeds: 1, 3, 5, 7.6, 10, 13 rad/s, five times each. First with commands going on, then with `canTimeout`. From 5 rad/s on each step needs the coordinator's yes.
+  - **Stop at 62 V: no higher speed, type not passed.** Pass: never above 62 V, the motor goes off by itself every time, and it doesn't come back by itself.
 - `U2`, the breaker, isn't simulated with TI's model. Test its trip first on a current-limited supply: slow trip (36 A, 0.65 s) with a scaled `RS1` signal or a load, stays off afterwards, comes back only through `BUS_CUT`. Then the instant trip (80 A) from capacitors.
 - The same for one port of each kind: 17.9 A after 0.35 s (leg) and 0.24 s (arm), then 52 A and 30 A at once. Do overloads 20 ms apart start from zero? TI says the timer is emptied, but not how fast.
 - `U1`'s gate and `VIN` with the real pack's wires, short at a plug cut by the port.
@@ -380,7 +400,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - `BRK_OK` low for 1 s opens the breaker. `Y4` starts up.
 - **Added on 2026-12-24 (coordinator), on a current-limited supply:**
   1. **Motor voltage.** Port's chip simulated as silent, port off, a resistor across `Q11` and `Q21` (100 to 300 ohm, 50 W, chosen so that more than 3 V drop), one motor behind it at rest. **Pass: breaker's gates low within 25 ms, 10 of 10,** and no false trip in 1 h of normal running. Also: each type's accuracy against a meter at 24, 36 and 50 V, and how many questions a second it answers.
-  2. **Brake without battery and program.** Breaker open, `U7` held in reset, second supply on `VBUS48`, raised slowly to 54 V at 0.5 A. Brake on between 52.9 and 53.7 V. Then a port off: show that its plug no longer sees the brake, and that a motor stops by itself after 20 ms without commands.
+  2. **Brake without battery and program.** Breaker open, `U7` held in reset, second supply on `VBUS48`, raised slowly to 54 V at 0.5 A. Brake on between 52.9 and 53.7 V. Then a port off: show that its plug no longer sees the brake, and that a motor at rest goes off by itself 20 ms after the last command. Then a trip with motors at rest: healthy ports off within 10 ms, and within 1 ms once `VBUS48` is 5 V lower.
   3. **Whole chain.** The program hangs on command: once at a random moment, once with interrupts off, once in a crash. Scope from the last watchdog restart to the gates of `Q2` and `Q3`. **Pass: 2.5 ms at most, 20 of 20, cold and at 60 C.** `PORT_FLT` pulled low by hand: **0.1 ms at most.** Then `HS_INP` through reset, boot and an empty `U27`: never above 0.8 V, breaker stays open for 60 s.
   4. **False resets.** 1 h with all CAN buses full, USB and `U27` writing. **Longest gap of the routine below 1.0 ms, no reset.**
 
