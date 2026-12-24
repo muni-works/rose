@@ -65,7 +65,7 @@ Loads agreed with lymb, on both shoulders at once and always in the worst combin
 - **Calculated with** 2 mm blocks, the most stressed 30 mm3 left out. With those blocks the lowest margin is 1.4.
 - **The neck plate** was calculated with a 72 mm hole in the middle. It's solid there now, except for the wire slot.
 - **Not in it:** the threads at the screws, loads from the neck, a fall of the whole robot.
-- **The waist motor's own bearing takes all of it.** See the next section.
+- **The waist motor's own bearing takes all of it.** See the next section, also for what changes with the new waist.
 
 ### Together with the strap of the support
 The lugs for the bow stand on the neck plate ([`SUPPORT.md`](../../SUPPORT.md), "Bow and lugs"). Lowest margin of the four plates, all 7075, with 2,000 N on one lug. Lug and neck plate can lift off what they stand on; only their screws hold them:
@@ -87,7 +87,9 @@ The lugs for the bow stand on the neck plate ([`SUPPORT.md`](../../SUPPORT.md), 
 - In the simulated falls the strap pulls hardest about 0.2 s after the motors go off.
 
 ## The waist motor's bearing: an estimate
-**It has room to spare for walking, just enough for a fall into the strap, and about 2.4 times too little for two raised arms falling at once.** RobStride gives no rating and doesn't say what bearing is inside.
+**This is about the old waist.** Once the new chest and hips are built, the 70 x 86 mm bearing at the waist takes this load instead of the motor's. The rule of one raised arm at a time stays until that bearing is calculated with its data sheet.
+
+**It has room to spare for walking, just enough for a fall into the strap, and about 2.6 times too little for two raised arms falling at once.** RobStride gives no rating and doesn't say what bearing is inside.
 
 **What such a bearing usually carries: about 50 to 65 N.m of tilt** before the balls or rollers leave small dents. Worked out as rating x half the roller circle, from bearings that would fit behind a 30 mm disc:
 
@@ -106,6 +108,7 @@ Ratings come from search results, not read in the makers' tables. A single ball 
 | One raised arm falls, empty hand, sideways / forward | 70 / 88 | 1.1 to 1.4 times too little |
 | Same with 0.35 kg in the hand | 82 / 111 | 1.3 to 1.8 times too little |
 | **Two raised arms fall at once** | **up to 149** | **2.4 times too little** |
+| *The falling arms above were simulated with 180 N.m at the shoulder. Scaled to lymb's newer 199, empty hand: one arm / two arms* | *97 / 165* | *1.5 / 2.6 times too little* |
 | Fall on a hard floor, folding / motors off / stiff | 281 / 299 / 548 | 4 to 9 times too little |
 
 - **Too little means dents, play and a rough waist, not that the chest comes off at once.** Breaking usually takes several times more. Not known for this motor.
@@ -122,7 +125,8 @@ Ratings come from search results, not read in the makers' tables. A single ball 
 |---|---|
 | Deck hub to the waist motor's output | 6x M4x14 **class 12.9** in counterbores, not longer: 4.5 mm goes into the motor and 1.5 stays free. **Tightened to 2 N.m, dry,** crosswise. **3x 4 mm pins, required.** Sums below |
 | Uprights to the deck, from below | 8x M5, 11.5 mm of thread, one 4 mm pin per side and plate |
-| Lugs of the support and neck plate to the uprights, from above | Per lug, outer pair: 2x M5x25 **class 12.9,** no washer, 7 N.m dry, 7.9 mm of thread. Inner pair: 2x M5x25 button head with a 1 mm washer, 4 N.m. Up to 4.7 kN on each outer one: screw 3.3, thread 4.4 ([`SUPPORT.md`](../../SUPPORT.md), "Bow and lugs"). Not longer: the thread is 9 deep. **Without the lugs M5x18, never the long ones:** they would hit the bottom and leave the plate loose |
+| **Neck plate to the uprights, from above** | **8x M5x18.** The handle's own screws aren't known yet |
+| **DROPPED, don't buy:** lugs of the support on the neck plate | Kept only until the handle is drawn. Per lug, outer pair: 2x M5x25 **class 12.9,** no washer, 7 N.m dry, 7.9 mm of thread. Inner pair: 2x M5x25 button head with a 1 mm washer, 4 N.m. Up to 4.7 kN on each outer one: screw 3.3, thread 4.4 ([`SUPPORT.md`](../../SUPPORT.md), "Bow and lugs"). Not longer: the thread is 9 deep. **Without the lugs M5x18, never the long ones:** they would hit the bottom and leave the plate loose |
 | lymb's plate to the uprights | 5x M4 per side, 14 mm deep |
 | nerv, converter, resistors, USB clamp | M3 and M4, see the drawing |
 | Socket bracket to the rear plate | 2x M3x16 with 6 mm spacers, the shield under them |
@@ -151,7 +155,7 @@ Calculated on 23 December, not tested. **Goal 1.5, everything reaches it.** Hub,
 1. Deck onto the waist motor: three 4 mm pins, then six M4x14 class 12.9 from above, 2 N.m, dry, crosswise.
 2. Converter onto the back of the front plate, nerv and the USB clamp onto its front. Fuse bracket onto the back of the front plate. Resistors and the socket bracket onto the rear plate.
 3. Both uprights onto the deck, M5 from below, before the deck goes onto the waist motor if the bracket is in the way.
-4. Neck plate on top, with the two lugs of the support.
+4. Neck plate on top, 8x M5x18. The support's lugs are dropped; the handle's step comes when it's drawn.
 5. lymb's shoulders onto both sides.
 6. Battery in from the side, straps closed.
 
