@@ -23,7 +23,7 @@
 [let both [fn [f] [union [f 1.0] [f -1.0]]]]           ; the same on the left and the right
 
 [let J1_Y 78.5] [let J1_Z 271.0] [let CANT 10.0]        ; front face of the shoulder motor before the plate grew inward, 10 degrees down
-[let PL_IN -2.0]                                        ; back of lymb's 6 mm plate, along J1's axis from there
+[let PL_IN -2.35]                                       ; back of lymb's 6.35 mm plate, along J1's axis from there
 [let CC [cos [* D2R CANT]]] [let CS [sin [* D2R CANT]]]
 [let y-face [fn [z] [+ [+ J1_Y [/ PL_IN CC]] [/ [* [- z J1_Z] CS] CC]]]]                                   ; where both uprights end
 [let at-j1 [fn [sy o] [translate 0.0 [* sy J1_Y] J1_Z [rotate [* sy [neg [+ 90.0 CANT]]] 0.0 0.0 o]]]]     ; as in chest_mech.loon
@@ -88,9 +88,9 @@
   [P [flatten #[
     #[#[x1 ht]] #[#[[- x1 t] ht]] [arc [- x1 ro] ro ri 0.0 -90.0 12] [arc [+ x0 ro] ro ri -90.0 -180.0 12] #[#[[+ x0 t] ht]] #[#[x0 ht]]
     [arc [+ x0 ro] ro ro 180.0 270.0 12] [arc [- x1 ro] ro ro 270.0 360.0 12]]]]]]
-; ---- 4. Neck bracket, 5052-H32 sheet 5 mm, folded down front and rear. Top at 330.5, where skul's neck stands ----
-[let T_NK 5.0] [let R_NK 5.0] [let Z_NK 330.5]
+; ---- 4. Neck bracket, 5052-H32 sheet 6 mm, folded down front and rear. Top at 330.5, where skul's neck stands ----
+[let T_NK 6.0] [let R_NK 7.0] [let Z_NK 330.5]
 [let sheet-neck [cut [ext-y [channel XR XF Z_NK 26.5 T_NK R_NK -1.0] -44.0 44.0] #[
   [both [fn [sy] [fold-u #[[cx [* sy 12.0] Z_M5U 2.75 -42.0 46.0] [cx [* sy 36.0] Z_M5U 2.75 -42.0 46.0]]]]]
-  [fold-u [map [fn [k] [let a [* D2R [+ 200.0 [* 60.0 k]]]] [cz [* 12.0 [cos a]] [* 12.0 [sin a]] 1.65 324.0 332.0]] [range 0 6]]]
-  [ext-z [flatten #[[arc 0.0 0.0 24.5 -60.0 60.0 40] [arc 0.0 0.0 16.5 60.0 -60.0 40]]] 324.0 332.0]]]]
+  [fold-u [map [fn [k] [let a [* D2R [+ 200.0 [* 60.0 k]]]] [cz [* 12.0 [cos a]] [* 12.0 [sin a]] 1.65 323.0 332.0]] [range 0 6]]]
+  [ext-z [flatten #[[arc 0.0 0.0 24.5 -60.0 60.0 40] [arc 0.0 0.0 16.5 60.0 -60.0 40]]] 323.0 332.0]]]]
