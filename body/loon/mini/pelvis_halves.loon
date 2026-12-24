@@ -15,7 +15,7 @@
 ;        1. The RS06 goes into its half from the robot's middle, front face against the ring. Six M3x10 flat heads from outside.
 ;           The two lowest holes stay empty, the cover has no room for metal there.
 ;        2. The halves slide together. At 225 and 315 degrees a tongue of each lies on a tongue of the other: 2x M4x6 flat head each.
-;        3. The cage stands on both feet: eight M4x16 cap heads, four 4 mm pins with a pull-out thread.
+;        3. The cage stands on both feet: eight M4x16 cap heads (8 mm of thread), four 4 mm pins with a pull-out thread.
 ; SIDEWAYS FORCE at the hip motor: the ring's bore sits close round the motor's fixed centring ring (52 mm, 1.5 high).
 ;        Bore it after measuring the real motors: their ring + 0.02 to 0.04.
 ; STRENGTH, screws, tightening: PELVIS.md, "New pelvis".
@@ -84,12 +84,18 @@
   [union [translate 0.0 Y_BAR 2.0 [cylinder-n 1.0 30.0 24]] [translate -5.4 54.0 -12.0 [cube 8.7 9.0 11.7]]]]]]
 [let mx [fn [o] [mirror 0.0 0.0 0.0 1.0 0.0 0.0 o]]]
 
+; ---- cover: two M3 from below, one holds the front shell, one the rear. The tube only sees 50 MPa here. Screw ends before r 41.6 ----
+[let COVER_A #[259.5 280.5]]
+[let Y_CV 34.0]
+[let cover-pads [fold-u [map [fn [a] [radial a [translate Y_CV 0.0 42.0 [cylinder-n 3.8 5.0 48]]]] COVER_A]]]
+[let cover-threads [fold-u [map [fn [a] [radial a [translate Y_CV 0.0 38.0 [cylinder-n 1.25 12.0 32]]]] COVER_A]]]
+
 ; ---- the half ----
 [let lug-pads [fold-u [map [fn [a] [cy 6.4 -28.0 38.0 41.0 a]] #[202.5 247.5 292.5 337.5]]]]
 [let lug-pads-up [fold-u [map [fn [a] [cy 6.4 15.0 38.0 41.0 a]] #[22.5 157.5]]]]
 ; everything runs past the middle plane and is cut flat there once
 [let body-raw [union [difference [bx -90.0 -60.0 -120.0 90.0 G0 60.0]
-  [fold-u #[[cy R_T -30.0 Y_R 0.0 0.0] [cy 37.5 40.0 Y_B 0.0 0.0] foot lug-pads lug-pads-up]]] join-tabs]]
+  [fold-u #[[cy R_T -30.0 Y_R 0.0 0.0] [cy 37.5 40.0 Y_B 0.0 0.0] foot lug-pads lug-pads-up cover-pads]]] join-tabs]]
 [let lug-ways [fold-u [map [fn [a] [cy 3.6 -20.0 Y_F 41.0 a]] LUGS]]]
 ; the motor's plugs come out here; open to the middle
 [let window [fn [s] [if [> s 0.0] [bx 30.0 -20.0 -63.6 60.0 16.0 -19.5] [bx -60.0 -20.0 -63.6 -30.0 16.0 -19.5]]]]
@@ -110,23 +116,26 @@
   [difference foot-holes]
   [difference lap-screw]
   [difference lap-thread]
+  [difference cover-threads]
   [union stop-block]
   [union [mx stop-block]]
   [difference bar-cut]
   [difference [mx bar-cut]]]]
 [let pelvis-half-right [rotate 0.0 0.0 180.0 pelvis-half]]
 
-; ---- cage round the waist motor: flange 6, ten posts 16 degrees wide, top ring 6. The RS02 comes in from below, front face under the top ring ----
+; ---- cage round the waist motor: flange 8, ten posts 16 degrees wide, top ring 6. The RS02 comes in from below, front face under the top ring ----
 [let R_CI 39.9]                           ; motor 39.25
 [let R_CO 47.5]
-; windows between the posts, each named by the angles where its two posts end
+[let Z_W 25.0]                            ; flange's top, 8 thick. 6 wasn't enough beside the M4
+; windows between the posts, corners drawn sharp: milled with up to 3 mm radius, the seats for the M4 heads stay flat.
+; each named by the angles where its two posts end
 [let WIN #[#[28.0 53.0] #[69.0 82.0] #[98.0 111.0] #[127.0 152.0] #[168.0 192.0] #[208.0 233.0] #[249.0 262.0] #[278.0 291.0] #[307.0 332.0] #[348.0 372.0]]]
 [let win-side [fn [a r0 r1] #[[* r0 [cos [* D2R a]]] [* r0 [sin [* D2R a]]] [* r1 [cos [* D2R a]]] [* r1 [sin [* D2R a]]]]]]
-[let win [fn [w] [extrude 0.0 0.0 36.0 [sketch 0.0 0.0 23.0 1.0 0.0 0.0 0.0 1.0 0.0
+[let win [fn [w] [extrude 0.0 0.0 34.0 [sketch 0.0 0.0 Z_W 1.0 0.0 0.0 0.0 1.0 0.0
   #[[polygon [flatten #[[win-side [nth w 0] 30.0 60.0] [win-side [nth w 1] 60.0 30.0]]]]]]]]]
 [let cage-blank [difference [cz R_CI 16.0 59.0 0.0 0.0] [cz R_CO 17.0 65.0 0.0 0.0]]]
 [let both [fn [v] [flatten #[v [map [fn [a] [+ a 180.0]] v]]]]]
-[let cage-holes [union [fold-u [map [fn [a] [cz 2.2 16.0 24.0 44.0 a]] [both PAD_A]]] [fold-u [map [fn [a] [cz 2.0 16.0 24.0 43.6 a]] [both PIN_A]]]]]
+[let cage-holes [union [fold-u [map [fn [a] [cz 2.2 16.0 28.0 44.0 a]] [both PAD_A]]] [fold-u [map [fn [a] [cz 2.0 16.0 28.0 43.6 a]] [both PIN_A]]]]]
 [let top-screws [translate 0.0 0.0 59.0 [union [holes RS02_FRONT_PTS 3.4 -1.0 8.0]
   [fold-u [map [fn [p] [translate [nth p 0] [nth p 1] 4.1 [cone 1.3 3.25 1.95]]] RS02_FRONT_PTS]]]]]
 [let waist-cage [pipe cage-blank
