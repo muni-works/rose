@@ -153,7 +153,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - The last column is on the pessimistic side. It's the reason to measure before the limit is raised any further.
   - With only a quarter of the copper even 15 A without peaks would be far too much (well over 200 C). This board has over three times that.
 - Pack, once that measurement allows it: 15 A average for good. After that limit the robot slows down, then sits down.
-- **No motor is enabled before its torque limit was written and read back**, the waist's and neck's too. Without the limits one arm could draw 35 to 53 A (lymb, calculated). Neck (skul): two RS05, 0.35 N m turning and 0.5 N m nodding, under 0.5 A together; with failed limits roughly up to 14 A. The computer drives them, so its program checks them. Waist: 8.5 N m, enough for getting up and walking (rose, simulated).
+- **No motor is enabled before its torque limit was written and read back** (all five types, 0x700B), the waist's and neck's too. Without the limits one arm could draw 29 to 44 A at 44 V, up to 55 at 35 V (lymb, calculated). Neck (skul): two RS05, 0.35 N m turning and 0.5 N m nodding, under 0.5 A together; with failed limits roughly up to 14 A. The computer drives them, so its program checks them. Waist: 8.5 N m, enough for getting up and walking (rose, simulated).
 - **Arm port above 14.3 A on average for 2 s** (the limits per stretch under "Arm cable" are stricter and come first) (`P*_IMA` reads to about +-5 % at 15 A at worst). In this order, from lymb: stop moving and hold; 1 s later, if it's still too high, lower the torque limits; then lower the arm gently; switch the port off last, at the latest 20 s after the start. Not the limits first: nobody has measured whether a loaded motor lets go for a moment when its limit changes. A jammed arm holds and reports, the 20 s still count. Leg ports: same limit, their order of steps isn't agreed yet.
 - **Brake heat:** add up the energy that goes into the brake resistors: `VBUS_ADC` squared over the lowest resistance the pair can have, while `BRK_OK` reads low. Both go to `U7`'s converter; read them together, at least 5000 times a second. The sum falls by 1/3000 of what is left every second. **Above 20 kJ: don't enable the motors again** (rose, by hand, for a chest already at 45 C; the first run with a sensor on the rear plate replaces both numbers). The hardware also brakes while the program restarts, and nobody counts that, so after every reset start at 10 kJ or at the value saved in `U27`, whichever is higher. No cooling counted for the time without power, because nerv has no clock that runs on. The 50 C rule stays as the second check.
 - Watchdog in `U7` with its own oscillator, 2 ms, started before the breaker closes (why: "Half-shorted `Q11`"). A restart releases `P*_ENM`, and the ports' pull-downs switch them off.
@@ -172,12 +172,29 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 | Opens at once | 52 A (44 to 61) | 30 A (25 to 35) |
 | Opens after a delay | 17.9 A (16.7 to 19.7) | **12.5 A (11.5 to 14.0)** |
 | The delay | 0.35 s (0.19 to 0.52) | 0.35 s (0.19 to 0.52) |
-| Most the motors draw | 32 A with the 28 A limit written every 5 ms, 49 A without it (rose, simulated) | 25 A with a control fault and the waist (lymb, calculated) |
+| Most the motors draw | 32 A with the 28 A limit written every 5 ms, 49 A without it (rose, simulated) | 23 A with a control fault and the waist (17.3 for the arm at 35 V with 30 % more, lymb; 5.4 for the waist). If the shoulder motors' speed limits fail too: 26.5 A. Was 25 with the older arm |
 | Longest above 17 A | 157 ms, walking backward, with that limit | not simulated |
-| Motors on it | 6 | neck's side 9 (arm 6, gripper, neck 2), waist's side 8 (arm 6, gripper, waist) |
-| Transistor's 125 C curve, charging 330 uF per motor | 0.64, worst parts 0.77 | 0.54, worst parts 0.68 |
+| Motors on it (types and sources below) | 6 | `J13` 8 (arm 5, hand 1, neck 2), `J14` 7 (arm 5, hand 1, waist 1) |
+| Transistor's 125 C curve, charging 330 uF per motor | 0.64, worst parts 0.77 | 0.49, worst parts 0.60 with 8 motors; 0.43 and 0.53 with 7 |
 | The same, switched on into a dead short | **0.98, worst parts 1.34** | 0.78, **worst parts 1.07** |
 
+- **Which motors hang on which port** (2026-12-24; the RS00 was missing here before, and the arm was counted with 6 joints):
+
+  | Port | Motors | Source |
+  |---|---|---|
+  | `J11`, `J12`, a leg each | 4 RS06 (hip roll, pitch, yaw, knee), 2 RS00 (ankle) | rose, `body/PARTS-MINI.md` |
+  | `J13`, right arm and neck | 2 RS02 (J1, J2), 2 RS00 (J3, J4), EL05 (J7), EL05 in the hand, 2 RS05 (neck; gets no power from a port for now) | lymb, `arm/build/MINI-PARTS.md`; hand: `arm/tool/fab4/*/BOM.md`; neck: skul |
+  | `J14`, left arm and waist | the same arm and hand, RS02 (waist) | lymb, rose |
+
+  Together 8 RS06, 5 RS02, 8 RS00, 4 EL05, 2 RS05.
+- **What each type can do, from its own manual** (PDF pages). Nothing of it is tested on a motor:
+
+  | | RS06 | RS02 | RS00 | RS05 | EL05 |
+  |---|---|---|---|---|---|
+  | Its own bus voltage, `VBUS`, 0x701C | p. 51 | p. 50 | p. 46 | p. 54 | p. 48 |
+  | Time limit for missing commands, `canTimeout`, 0x7028, 20000 = 1 s, off by default, then "reset mode" | p. 31, 51 | p. 31, 50 | p. 28, 46 | p. 33, 54 | p. 31, 49 |
+  | Torque limit, `limit_torque`, 0x700B, can be written and read | 0 to 36 N.m, p. 50 | 0 to 14, p. 49 | 0 to 14, p. 45 | 0 to 5.5, p. 53 | 0 to 6, p. 48 |
+  | Reports overvoltage at 60 V. What the motor does then and how fast isn't stated | p. 31 | p. 31 | p. 28 | p. 34 | p. 31 |
 - **Trip points calculated again (2026-12-24)** for the right shunt pads, from TI's limits (SLUSEE5E), 1 % each for shunt and resistor, and their drift 80 C warmer: 2 % for the shunt (Vishay 30108: 250 ppm per degree), 0.6 % for the resistor assumed.
 
   | | Set to | Without drift | With drift |
@@ -222,7 +239,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - Cost: 6 mm2 of ground on the front (0.2 % of that layer), nothing on the other three ground layers. The drains gained 1.2 to 4.6 mm2 each. No track or part moved. The new transistor makes less than half the heat: 0.7 instead of 1.8 W at 17.9 A.
 - The shares come from ngspice. Each transistor model was compared with its data sheet at two independent points, transfer curve and gate charge. The 125 C curves are read at 58 V. `Q21` to `Q24` were first scaled from PSMN2R3. With a model from their own sheet the shares move by 0.01 at most.
 - Legs: without the limit on all motors together a leg can reach 49 A, more than the 45 A the port may open at. In a real fall the port may open.
-- **Arm wire, corrected on 2026-12-24: 17.9 A lasting isn't surely below the wire's 150 C.** 16 AWG in 50 C air, by how well the wire is cooled (calculated, nothing measured): 91 to 210 C with silicone, 114 to 362 C with thin ETFE. The earlier "below 150 C even in 80 C air" was for a wire in free air. That's why the arm ports open at 12.5 A. At the top of the tolerance, 14 A lasting, silicone comes to about 130 C (143 in 60 C air) up to joint 4. The thinner wire after it isn't protected, see "Arm cable". With torque limits set an arm draws 10 A at most. Only a control fault on an empty battery gets to 19.6 A for 0.3 s (lymb, calculated, +-30 %).
+- **Arm wire, corrected on 2026-12-24: 17.9 A lasting isn't surely below the wire's 150 C.** 16 AWG in 50 C air, by how well the wire is cooled (calculated, nothing measured): 91 to 210 C with silicone, 114 to 362 C with thin ETFE. The earlier "below 150 C even in 80 C air" was for a wire in free air. That's why the arm ports open at 12.5 A. At the top of the tolerance, 14 A lasting, silicone comes to about 130 C (143 in 60 C air) up to joint 4. The thinner wire after it isn't protected, see "Arm cable". With torque limits set an arm draws 10 A at most. Only a control fault on an empty battery gets to 17.3 A for 0.3 s (lymb, calculated, the 30 % included; 19.6 with the older arm).
 - Plug, XT30PW(2+2) (Amass data sheet): 15 A rated, below 60 C rise after 4 h; 30 A for 1 min; up to 120 C. With 16 AWG it gives 20 A for a 60 C rise. So 17.9 A means about +48 C (fine up to 72 C air), 19.2 A about +55 C (up to 65 C air).
 - **A hard short in any motor cable usually drops the whole robot at once**, neck and arms too, because the breaker opens with the port. The arms aren't lowered first. Accepted by the coordinator for the first robot, **only in its support or on a rope**. So every motor cable has to be guided and held well (rose, skul).
 - **Next version:** a port transistor that takes a dead short at switch-on. **Open, before walking without a rope:** that whole-robot drop, the 28 A limit for all motors together (see the first power-up), nothing on the robot stops anybody from charging with the cut-off closed (see the parts around the board), a `Q1` that shorts during a session and stays hidden until the next hand check, and a `Q1` whose gate is only partly on (roughly 3 to 5 V), which the hand check can't find.
@@ -259,7 +276,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     | A port is off, breaker on | motors on that port | one still answers | less than its motors need to run, a few watts at most (estimated) |
 
     With its channel on, a half-shorted `Q11` carries nothing extra and stays cool. So it's found at the next switch-off or pre-charge. Whether TI's chip still measures current after its own trip isn't stated clearly, check on the bench.
-  - **Motor voltage.** All four types report it: `VBUS`, 0x701C, float in volts, read only (RobStride's manuals, PDF pages: RS06 51, RS02 50, RS05 54, EL05 48).
+  - **Motor voltage.** All five types report it: `VBUS`, 0x701C, float in volts, read only (pages in the table under "Port trips").
     - It isn't in the normal reply or the automatic report. It has to be asked for (type 17), one motor at a time, and only in RobStride's own protocol. The manuals give no accuracy and no highest rate.
     - Question and answer take about 0.3 ms at 1 Mbit/s. All motors on a port hang on the same wire, so **one motor per port every 5 ms, in turn,** gives the port's voltage every 5 ms.
     - The motors stay awake down to 12 to 24 V. So up to about 38 V can sit across `Q11` without any of them going silent. Within 20 ms that's 4 J at 5 A.
@@ -270,7 +287,8 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     - The brake hangs on `VBUS48`, on the motors' side of the breaker. It takes its supply from there too and needs neither the battery nor the program. With the breaker open and the ports on, the bus reaches **56.7 V at a motor at 600 W** (simulated, pack gone, `R96` 21.0k at the top of its range; 57.7 V with the old 20.8k). Our limit is 57. The lowest-rated parts there are the motors: 60 V. The parts on this board take more; `D3` starts to conduct at about 60 V.
     - **But a port that is off cuts its motors off from the brake:** `Q21` to `Q24` block the way back. That's the case for the tripped port, and for all ports after the stop button, a watchdog reset or `P*_ENM` low.
     - Then only the motors' own capacitors are left. A leg with 6 x 330 uF (assumed) goes from 50.4 to 60 V with 1.05 J: 7 ms at 141 W, 2 ms at 500 W. **Above that only the motors' own switch-off at 60 V helps, and it isn't proven. There's no upper figure for that wire.** On this board 100 V parts hang on it, without a clamp.
-    - A motor that is off returns nothing below its no-load speed (RS02 42.9, RS06 50.3 rad/s; a fall reaches about 13, estimated by rose). So what counts is how fast the motors are off, not the brake.
+    - A motor that is off returns nothing below its no-load speed (at 48 V, +-10 %: RS00 33.0, RS02 42.9, EL05 45.0, RS05 and RS06 50.3 rad/s, less in step with the bus voltage). So what counts is how fast the motors are off, not the brake.
+    - **How fast a fall turns them: more than the 13 rad/s used before** (rose, 2026-12-24, 40 simulated runs, motors off, highest single values): free fall 17.2 (hip roll), one ankle motor (RS00) 28; on the hoist with 100 mm of slack 15.7 (knee), ankle motor 18. **Switched off they still push nothing back above 41 V on the bus**, about 45 V for an RS00 at the slow end of its 10 %. On a low pack in a free fall the ankles could, for a few ms; that stays far below 60 V. Motors that are on and braking aren't in these runs.
     - **After a trip only the tripped port goes off at once. The others stay on until their motors report off, 10 ms at most** (coordinator, 2026-12-24, who allowed 30 ms at most and less if anything besides `Q11` gets damaged). So the brake keeps working for them.
       - The program sends "stop" to every motor at once, on the tripped port too, three times within 5 ms.
       - **`VBUS48` more than 5 V below its value at the trip, at any time in the window: all ports off at once.** So is any port whose motors haven't reported off after 10 ms.
@@ -282,7 +300,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
         | 1000 W (the brake's design figure) | 30 ms | 32.5 J | about 370 C | about 380 C | about 150 C |
         | 600 W | **10 ms** | 8.5 J | 143 C | 145 C | about 83 C |
         | 1000 W | **10 ms** | 12.5 J | 184 C | 184 C | about 95 C |
-        | 1700 W (all joints at 13 rad/s at once, rose) | **10 ms** | 19.5 J | 254 C | 254 C | about 115 C |
+        | 1700 W (all joints at 13 rad/s at once, rose; a free fall can be about a third faster, see above, so more) | **10 ms** | 19.5 J | 254 C | 254 C | about 115 C |
 
         With 30 ms the solder under `Q11` melts (217 C) and the board there gets as hot as in soldering or hotter. With 10 ms that only happens in the last row. The small parts on the back under `Q11` stay below 70 C in all rows. `Q11`'s silicon is another 250 to 600 C hotter, the part is lost.
     - Every motor gets its own time limit for missing commands (`canTimeout`, 0x7028, off by default): 20 ms, 400 in RobStride's units. It then goes to its reset state by itself, also after a watchdog reset or the button.
@@ -396,7 +414,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 
 **Conditions for the first power-up** (coordinator, 2026-12-23; everything else of `d2728f4b` is signed)
 - **The bench supply's leads are measured first, like a pack's: 0.2 to 1 uH with the supply, less and plus the measuring error** ([PEAKS.md](PEAKS.md)). Paired leads of 0.6 to 1.5 m by calculation. This counts for every supply that can switch a port on, which means above 35 V. The 15 V supply for the `Q1` check doesn't need it: at 15 V neither the breaker nor a port can switch on, so no short gets cut.
-- **All motors together under 28 A, arms, neck and waist included. A condition for walking on the battery**, because the breaker reaches 0.91 of its time limit and nobody states how long the pack holds its 58 A. The program adds up what the commands will draw and scales torque, stiffness and damping of every command by the same factor **before** sending it, every 5 ms. Simulated by rose at 36 V, 80 hard cases and 10 of walking: one leg 32 A at most, whole robot 41 A for single ms. Every 10 ms: 33 A and 48 A, only just enough. Without it: 49 A and 81 A. **Not in these runs: the arms.** The sum relies on the motors' efficiency in rose's model, so measure that on the bench first. The fixed limits (hip and knee 26 Nm, waist 8.5 Nm) stay in the motors on top. No walking on the battery before all this is written, read back and tested.
+- **All motors together under 28 A, arms, neck and waist included. A condition for walking on the battery**, because the breaker reaches 0.91 of its time limit and nobody states how long the pack holds its 58 A. The program adds up what the commands will draw and scales torque, stiffness and damping of every command by the same factor **before** sending it, every 5 ms. Simulated by rose at 36 V, 80 hard cases and 10 of walking: one leg 32 A at most, legs and waist with 120 W for the computer 41 A for single ms. Every 10 ms: 33 A and 48 A, only just enough. Without it: 49 A and 81 A. **Not in these runs: the arms.** The sum relies on the motors' efficiency in rose's model, so measure that on the bench first. The fixed limits (hip and knee 26 Nm, waist 8.5 Nm) stay in the motors on top. No walking on the battery before all this is written, read back and tested.
 - **The ports after the bus was gone.** If `U7` restarts or loses its supply, all four go off in hardware: none of its four pins has a pull-up in reset, 47k pull them down. **If `U7` keeps running, only the program switches them off.** Until it does, the bus coming back above 35.4 V also brings the ports back. Test both with a slowly rising supply, no motor connected.
 - **`Q1`'s temperature on its body diode, on the bench, no pack, no motors.** A good `Q1` stays too cool to measure, so `U1` has to be off, and it needs 5 V to work.
   1. Supply to 4 V, limit 3 A, into `J1`. Bridge the two contacts of a cable in `J2`, so the 3 A flow through `Q1` and `F2` (5 A).
@@ -405,7 +423,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   4. (`Q1` minus the warmer of the two) divided by (3 A x the measured voltage) = degrees per watt. Calculated: 6 to 9. The voltage shows whether this part has a typical diode (about 0.7 V cold) or one near the limit (about 1 V). Both together replace the calculated table above.
 - **No port is ever switched on with a bare or half-assembled cable in it.**
 - **Every finished cable:** check it for shorts first, every pin against every other. Then pin by pin against the motor's own marking, before a motor is plugged in. Pin 1 48 V, 2 GND, 3 CAN_L, 4 CAN_H.
-- **The motors' input capacitance, one motor of each type.** Not through a port: the breaker only closes above 35.4 V. Needs an adjustable supply, a multimeter, a stopwatch, a 47k and a 1k resistor. At most 0.1 mA flows.
+- **The motors' input capacitance, one motor of each type: RS06, RS02, RS00, RS05, EL05.** Cam has 2 RS00 and 1 EL05, so those two types can be measured before an order (optional). Not through a port: the breaker only closes above 35.4 V. Needs an adjustable supply, a multimeter, a stopwatch, a 47k and a 1k resistor. At most 0.1 mA flows.
   1. Measure the 47k with the meter, call it R. Motor lying free, nothing on its plug.
   2. Hold the 1k across the motor's plus and minus for 10 s. The meter has to show under 0.05 V, otherwise again.
   3. Supply to 5.0 V, limit at its lowest. Minus to the motor's minus, plus through the 47k to the motor's plus. Meter on the motor's plus and minus. **Check plus and minus before connecting.**
@@ -418,7 +436,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 | Port | Yes, go on | Stop, don't switch the port on |
 |---|---|---|
 | Leg (6 motors) | total x 1.2 is 2.4 mF or less | above 2.4 mF |
-| Arm (neck's side 9, waist's side 8) | total x 1.2 is 4.1 mF or less | above 4.1 mF |
+| Arm (`J13` 8, `J14` 7) | total x 1.2 is 4.1 mF or less | above 4.1 mF |
 
 - These limits are for full voltage and worst tolerances (0.91 of PSMN2R3's curve, simulated). They change if the transistor or the switch-on resistors change.
 - Only then a port at full voltage, first with one motor, then with all of them.
@@ -446,10 +464,10 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - Charging minus goes only to the pack's charging plug, never to the frame or this board's ground.
 
 **Bench list for this board** (all without motors first)
-- **Before any motor type is driven or turned fast: its own 60 V switch-off, with the port off** (coordinator, 2026-12-24). For each type: RS06, RS02, RS05, EL05.
+- **Before any motor type is driven or turned fast: its own 60 V switch-off, with the port off** (coordinator, 2026-12-24). For each type: RS06, RS02, RS00, RS05, EL05. Two RS00 and one EL05 are here.
   - Setup, people, cover and cut-off as in [`brake/BENCH.md`](../brake/BENCH.md): a second motor turns the tested one, nothing can fall. **The load box hangs directly on the tested motor's connector,** set to 64 V, because the brake doesn't reach that wire once the port is off.
   - The tested motor brakes against the turning. Then the port goes off, by the stop button. Record voltage at its connector, current and CAN.
-  - Speeds: 1, 3, 5, 7.6, 10, 13 rad/s, five times each. First with commands going on, then with `canTimeout`. From 5 rad/s on each step needs the coordinator's yes.
+  - Speeds: 1, 3, 5, 7.6, 10, 13 rad/s, five times each. **13 isn't the top any more:** a fall reaches 16 on the hoist and 17 without it, the RS00 at the ankle 18 and 28 (rose, simulated). Higher steps aren't planned yet: the drive motor, the cover and audit's check on paper only go to 13. The coordinator decides. First with commands going on, then with `canTimeout`. From 5 rad/s on each step needs the coordinator's yes.
   - **Stop at 62 V: no higher speed, type not passed.** Pass: never above 62 V, the motor goes off by itself every time, and it doesn't come back by itself.
 - `U2`, the breaker, isn't simulated with TI's model. Test its trip first on a current-limited supply: slow trip (36 A, 0.65 s) with a scaled `RS1` signal or a load, stays off afterwards, comes back only through `BUS_CUT`. Then the instant trip (80 A) from capacitors.
 - The same for one port of each kind: 17.9 A (leg) and 12.5 A (arm) after 0.35 s, then 52 A and 30 A at once. Do overloads 20 ms apart start from zero? TI says the timer is emptied, but not how fast.

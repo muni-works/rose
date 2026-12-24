@@ -206,7 +206,7 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 6. The same with S1 on. **The box starts the 64 V window by itself,** 0.14 to 0.24 s after the bus reaches 54 V, for 0.2 to 0.4 s. The bus climbs from 54 to 60. Record for 10 s, commands keep coming. Then the drive motor goes limp.
 7. Does the tested motor come back by itself during those 10 s, with the bus at 48 V again?
 8. Does it still run normally at 48 V? Then steps 6 to 8 four more times, with 2 minutes in between.
-9. The same at 7.6 rad/s, then at 13. **Go up only if the lower speed passed,** with the coordinator's yes to each step. 13 rad/s is a careful guess for a fall, not a proven maximum; the software limit is 7.6 (rose).
+9. The same at 7.6 rad/s, then at 13. **Go up only if the lower speed passed,** with the coordinator's yes to each step. **13 rad/s is too low for a fall** (rose, 2026-12-24, 40 simulated runs): on the hoist up to 16, the RS00 at the ankle 18; free fall 17 and 28. Cover and audit's check only go to 13, higher steps aren't planned yet. The software limit is 7.6.
 10. The highest speed once more with the motor warm: at most 60 C reported, or less if test 1 says so.
 
 **EL05:** 2.72 ohm between two wires, 0.94 N.m per A rms, both from RobStride's sheets (gryp). The planned neck motor RS05 has the same winding figures. **Whether it has the same electronics isn't stated, so it needs its own test before anyone relies on it.**
@@ -223,7 +223,9 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 | 5. The load box never switched on during the 64 V window | |
 | 6. The drive still works | |
 
-**Where the energy limit comes from:** 4 RS00, 9 RS02, 6 RS06 and 2 EL05 at their limit together give **0.11 J,** all audit allows until the clamps are measured: multisim's 0.14 J less a quarter, because the temperature limit behind it is read off a graph. multisim, 2026-12-22 (predicted, 1.9 kW for 0.15 ms from 60 V, clamps at 85 C, nerv `cc9e3c3a`): seven clamps count, and they share only partly. If one conducts earlier than the other six, it takes most of it. **Every one survives up to 0.14 J with nerv's own 25 uF, 0.24 J with four times 20 uF more.** The first limits here (10, 10, 25 and 5 mJ, 0.29 J in all) aren't proven.
+**The motor count has changed** (nerv, 2026-12-24): 8 RS00, 5 RS02, 8 RS06, 4 EL05 and 2 RS05 (counted like an EL05) at their limit give **0.14 J,** over the 0.11 J below. The clamps have changed too: today one 8.0SMDJ54CA sits on the bus instead of seven SMBJ58A. **Limits per motor to be confirmed by the coordinator before the first 60 V test.**
+
+**Where the energy limit comes from (old count, old board):** 4 RS00, 9 RS02, 6 RS06 and 2 EL05 at their limit together give **0.11 J,** all audit allows until the clamps are measured: multisim's 0.14 J less a quarter, because the temperature limit behind it is read off a graph. multisim, 2026-12-22 (predicted, 1.9 kW for 0.15 ms from 60 V, clamps at 85 C, nerv `cc9e3c3a`): seven clamps count, and they share only partly. If one conducts earlier than the other six, it takes most of it. **Every one survives up to 0.14 J with nerv's own 25 uF, 0.24 J with four times 20 uF more.** The first limits here (10, 10, 25 and 5 mJ, 0.29 J in all) aren't proven.
 
 **Between the new and the old limit a motor has neither passed nor failed.** The recording then waits for one of two measurements of the clamps. The motor doesn't have to be tested again for it.
 
