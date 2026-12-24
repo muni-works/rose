@@ -1,5 +1,7 @@
 # Lymb mini: sheet metal instead of milling
 
+**What the elbow's bending piece protects: falls up to about 3.5 J at the elbow, e.g. a fall with the arms folded (3.4 J). A fall with the power off can bring about 9 J. That may ruin the arm. The forearm has to stay on even then, see "Worst fall, 227 N·m".** All calculated, nothing tested.
+
 Proposal, 2026-12-23. **Do not make** any of it: not parts 2, 3, 4 or 5, neither sheet nor milled. Nothing here is drawn as a part yet. The milled version is paused in `one_motor.loon`.
 
 ## Aluminum arm, basis since 2026-12-24 (rough table, do not make)
@@ -41,6 +43,29 @@ Costs at 1 come from arm/build/MINI-PARTS.md (estimates, no quotes), at 100 they
 - **Used-up check:** power off, push the forearm gently to each end. New, it stops at 6 and 113 degrees. If it goes more than 1.5 degrees further at either end, swap the piece. That's 0.8 mm at the elbow's seam. At 1.5 degrees it has used about 0.7 J. No powered run after a hard fall before this check.
 - Before release: a static load test on one built elbow in steps up to 75 N·m, weights only, no power.
 
+### Worst fall, 227 N·m at the elbow's stop (2026-12-24, calculated, do not make)
+
+Block models in which 7075 yields at 435 and hardens to 510 MPa. The limit is the stretch: 5 % for the plate's weak direction, to be replaced by the certificate. Solver checked on a plain bar against the hand sum.
+
+| in the chain | at 227 N·m | stays on? |
+|---|---|---|
+| part 4, both directions | 0.5 % stretch at the worst spot, 1 mm blocks. At 272: 0.9 % | yes |
+| part 5 at the stop | 0.5 % over the worst 5 mm³, 3.7 % in the single worst block at (182, 30, 16), 1 mm blocks. That corner gets a bigger radius, the finer run isn't finished | yes, with little room at that corner |
+| J7's mounting, 4 × M3 | about 2.1 kN each, they break at about 4.0 (grade 8.8). In RobStride's 3D file they go through the back cover into the body | yes |
+| J3's output, 6 × M3 | 1.8 to 3.7 kN, depending on how freely the shoulder gives way. 8.8 breaks at 4.0, 12.9 at 6.1 | yes, with 12.9 |
+| J3's output bearing | tilted with 144 to 307 N·m, no limit known | **open** |
+| **J4's housing** | **the stop's force goes from the front flange to the back cover. By RobStride's 3D file those are held by six M2 and four M2.5. At 227 N·m each would carry 1.4 and 2.2 kN, and shears off at about 1.0 and 1.6 (8.8), or 1.5 and 2.5 (12.9). The grade isn't known** | **not shown: with 8.8 screws the forearm can come off** |
+
+At 75 N·m the same housing screws have a margin of 2.1, at 120 1.3 (both for 8.8, on breaking, without friction). Read from a 3D file, not from a motor.
+
+**The catch: a metal cup round J4's motor.** One turned 7075 part, about 25 g: a 2 mm disc behind the motor, screwed to part 4 with six M3, and a wall round the motor, inside r 28.6, outside 29.4 at the front to 30.1 in the middle. At the front twelve flush M2.5 pins tie it to the rim of the stop's ring. Slots for the plug and for J7's wire. It leads the stop's force past the housing, and it holds the forearm if the housing breaks.
+- With the motor's housing left out completely it carries 227 N·m by itself: 0.9 % stretch in the worst block, 368 MPa over the worst 5 mm³ (0.7 mm blocks, one block through the thin wall). The pins and screws themselves are hand sums: 0.7 kN per pin, 1.5 kN per M3.
+- It fits under the cover, but only with **1.2 mm of cover plus 0.4 of air** over the front 10 mm or so of the motor, instead of 2 mm of cover. The outside shape stays the same.
+- Part 4's end becomes 7 mm instead of 9 to make room for the disc. Not calculated yet.
+- Order: cup onto part 4, motor in from the front, its four back screws, stop ring onto the front, then the twelve pins from outside.
+
+**No through bolt:** the RS00's 3D file shows no hole through its middle.
+
 ### Room check and finer runs, 2026-12-24 evening (replaces the numbers above where they differ, do not make)
 
 Distances are to the outside of the approved cover, goal 2 mm. Stress at 75 N·m, block models with glued joints, average over the worst 5 mm³ (part 2: 10). The single worst corner is in brackets.
@@ -57,7 +82,7 @@ Distances are to the outside of the approved cover, goal 2 mm. Stress at 75 N·m
 - Cup: ring 6 mm thick with four posts, 28 long, between the side plates, 0.7 mm clear of the motor. Two M4 per post through the plate's face. No screw in a plate's edge. The joint is glued in the model, the screws aren't calculated yet (hand: about 1.6 kN per post).
 - Front side plate: flat, outline cut only. Rear side plate: flat outline plus one hollow for the motor.
 - Part 4 has to move 0.8 mm away from J3 to clear the 6 mm ring by 1.5.
-- The rear plate's window corner needs a radius of 5. With it the corner falls from 274 to 212 at 1.5 mm blocks. The 1 mm run with it isn't finished.
+- The rear plate's window corner needs a radius of 5. With it the corner falls from 274 to 212 at 1.5 mm blocks. At 1 mm blocks the worst corner of the whole part is then 255, the average 235, so 1.7 on yield everywhere.
 - Rear wall y -22 to -28, part 2's cheek -29.5 to -36.5, J2's cable where it was.
 
 **The plate try, on part 3:** flat plates only would be two sides, a base and four corner blocks, so seven pieces, and the slots for the tabs would leave 0 to 1 mm at the base's edge. Stopped there as agreed. The split above keeps the two sides as plate.
@@ -76,7 +101,7 @@ Distances are to the outside of the approved cover, goal 2 mm. Stress at 75 N·m
 
 **Could later be cut from an extrusion or forged:** part 4 and part 5 forged, part 2 from an extruded U with the hub turned. Part 3's plates stay plate, the cup could be forged. None of it checked with a maker.
 
-**Not done:** 227 N·m on the new parts. Scaled straight up, parts 4 and 5 would be at about 850 of 510, so they only stay on if bending spreads the load. That needs its own run.
+227 N·m on the new parts: see the section above.
 
 **Corrected later the same day.** The first table was too optimistic. In the level fall (177 N·m at J2's stop) the milled 7075 parts don't reach 1.5 either:
 
