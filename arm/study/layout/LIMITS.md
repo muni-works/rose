@@ -1,4 +1,4 @@
-# lymb mini, 383 mm arm: J1/J2 software limits
+# lymb mini, 383 mm arm: software limits
 
 Decided by the coordinator, 2026-12-24. Calculated from the drawn metal, covers and the agreed chest. Not measured, not tested. **Replaces all earlier J2 numbers.** -3, -2.5, -172.5, -179 and -189 from older notes don't count any more.
 
@@ -59,3 +59,16 @@ At least 1.5 mm between arm cover and chest, elbow straight. Up to J1 105 checke
 - **A limp arm past J1 105 can touch the chest cover.** These are software limits. The metal lets J2 go to -190.5 everywhere.
 
 Check again when the covers or the chest change.
+
+## J3
+
+**-130 to +130.** Coordinator, 2026-12-24. Replaces -190 to +90, which was for the older arm. The cable sets it: in the simulation the wires are fine to 135 both ways, then part 4's strap catches them.
+
+- **Nothing stops J3 when the motors are off.** From about -140 and +150 on, the strap drags the wires along and can tear or crush them. [What could stop it](SHEET.md#j3-without-power), not decided.
+- After a fall, an emergency stop or turning it by hand: J3 beyond 130 isn't enabled. Look at the wires, turn it back by hand the way it came.
+- The folded pose needs J3 at +90, that is inside. The elbow doesn't fold before J3 is there.
+
+## Current, before J4 is powered
+
+- **J4 and everything after it gets no power through the arm's cable from a port or the battery until the thin wire there is protected in hardware.** Coordinator, 2026-12-24. The port lets about 17 A through for good, far too much for that wire.
+- **On top of that the program limits the current in the wires.** Numbers per stretch and for the first power-up: [SHEET.md](SHEET.md#currents-for-the-program).

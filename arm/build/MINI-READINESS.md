@@ -110,12 +110,12 @@ Sampled on a 2.5 mm grid, one joint at a time from arm-straight, in 10 to 15° s
 | joint | metal, motors, cable | with shells |
 |---|---|---|
 | J2 | −180° to +15°; the tool meets the desk by +30°. **On rose: −60 to −4° for the first tests** | same |
-| J3 | clear, −210° to +120° | same |
+| J3 | clear, −210° to +120° (metal of the older arm). The cable allows ±130° | same |
 | J4, J3 at 0° | −130° to +120° (the tool meets the base by +130°) | ±90° |
 | J4, J3 at 90° | ±130° | ±90° |
 
 - **Tool access:** a straight driver reaches every screw in parts 2 to 6, in the order given in [MINI-BUILD.md](MINI-BUILD.md) (C).
-- **Cable:** drawn as one trunk with a short branch to each motor. It crosses J3 at the outside, so stop J3 at about +90° and −190°. J2's motors use only their forward connector, because the rear one points into the shell. The plug size is a guess. The run from the turret into the shoulder and the slack loops at J2, J3 and J4 aren't drawn.
+- **Cable:** drawn as one trunk with a short branch to each motor. It crosses J3 at the outside, so J3 stays within ±130° ([LIMITS.md](../study/layout/LIMITS.md#j3)). J2's motors use only their forward connector, because the rear one points into the shell. The plug size is a guess. The run from the turret into the shoulder and the slack loops at J2, J3 and J4 aren't drawn.
 - **Shells** are drawn for clearance, not styled. The upper one is 100 mm wide, up from 86 to 104 along its length.
 - **Not checked:** two joints moving together, rose's body.
 
