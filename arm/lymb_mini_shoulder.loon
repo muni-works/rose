@@ -46,7 +46,7 @@
 ; the corner in plan between the wall's end and the foot's inner edge, 2.5 mm radius, as high as the foot. The lug needs a 3 mm chamfer at its outer edge there
 [let ends [union [prism #[#[39.658 27.060] #[37.626 29.909] #[36.486 29.096] #[36.792 28.520] #[36.939 27.884] #[36.916 27.232] #[36.726 26.608] #[36.380 26.054] #[35.902 25.609] #[36.483 24.795]] zp [+ zp 3.0]] [prism #[#[39.658 -27.060] #[37.626 -29.909] #[36.486 -29.096] #[36.792 -28.520] #[36.939 -27.884] #[36.916 -27.232] #[36.726 -26.608] #[36.380 -26.054] #[35.902 -25.609] #[36.483 -24.795]] zp [+ zp 3.0]]]]
 [let foot-sinks [fold [translate 49.0 -34.5 5.15 [cone 2.15 4.2 2.05]] [fn [a p] [union a [translate [nth p 0] [nth p 1] 5.15 [cone 2.15 4.2 2.05]]]] #[#[48.0 -47.0] #[49.0 27.5] #[49.0 15.0]]]]
-; foot and wall are cut separately and joined afterwards, same shape
+; foot and wall are cut separately and joined afterwards, same shape. The wall's top edges at both ends: BROKEN 0.2 BY HAND, part 2's lug has a 0.5 radius just above
 [let holes-all [union [screws 2.15 0.0 20.0] [pins 0.0 20.0]]]
 [pub let chest-block [union [difference holes-all [difference foot-sinks [union foot [union root ends]]]] [difference holes-all [difference foot-sinks [sector r1 r2 zp [- zf 0.4] b-mid b-half]]]]]
 
