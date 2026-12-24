@@ -1,5 +1,7 @@
 # Chuk, arm half: version for a lathe
 
+**The mini doesn't use the RS00 half.** It stays here as it is.
+
 **Do not make.** Not seen by any shop, no real part measured. `arm-rs00-lathe` and `arm-el05-lathe`, 7075, 80 and 79 g. Same outside, same fit, same contacts as the older ones.
 
 **Replaced, don't make: `arm-rs00` and `arm-el05`.** They were never on main. They are on the branch `claude/skul-cooling`, in `head/neck/chuk/`.

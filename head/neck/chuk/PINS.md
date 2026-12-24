@@ -68,7 +68,7 @@ Same loads as for the head's plate. 7075-T6 gives way at roughly 480 to 500, so 
 
 - The set-back edge catches it. Two notches in each ledge let it run into the wire channel, and a groove under each flange drains the pin's hole.
 - **Desk base:** from there into the ring under the chuk half and out through its two drains.
-- **Chest:** out through the wire exit at the rim. **Open: the chest plate has a slot for the wires there. It has to be sealed round them, or water gets into the chest.**
+- **Chest:** out through the wire exit at the rim. The chest plate's slot for the wires is sealed from below once the chuk half is on and every pin is checked: [`CHEST.md`](../../../body/loon/mini/CHEST.md).
 - Bare metal at the back ends 2.4 over the chuk's back face.
 
 ## Putting it together
