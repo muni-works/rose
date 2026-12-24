@@ -1,5 +1,7 @@
 # Panel board: plan
 
+**No longer valid (coordinator, 2026-12-24):** the panel was dropped, and there is no sit-down for the new legs. How a session ends now: [`../nerv/STATUS.md`](../nerv/STATUS.md), "Ending a session".
+
 **Nothing is drawn, bought or measured. Do not order.** A small board on the robot's upper back with the power button, light and sounder. It also runs the two chest blowers. Drawing starts when Cam has picked the chest and nerv has drawn the panel's own converter.
 
 The stop button isn't on this board or its cable: see [`../stop-cable/PLAN.md`](../stop-cable/PLAN.md).

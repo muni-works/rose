@@ -1,5 +1,7 @@
 # Stop button on a cable: plan
 
+**No longer valid (coordinator, 2026-12-24):** the panel was dropped, and there is no sit-down for the new legs. How a session ends now: [`../nerv/STATUS.md`](../nerv/STATUS.md), "Ending a session".
+
 **Nothing is drawn, bought or measured.** Voltages are calculated. Drawing starts when nerv has committed its side.
 
 **Where the person stands** (coordinator, through rose, 2026-12-22), measured along the floor:
