@@ -3,6 +3,8 @@
 **DO NOT MAKE, DO NOT ORDER.** Rose's chest and the tool end (skul) aren't final yet, and nothing gets ordered without Cam's OK.
 Prices: **list** = seen on a shop's page earlier in 2026, may have changed. **guess** = my own figure, no quote, could be off by half.
 
+**New arm, 383 mm wide (2026-12-24): the table "Have made" below is out of date.** The current metal parts with weights and guessed prices are in [SHEET.md](../study/layout/SHEET.md), about $1,650 for one arm at one piece each. **Spares to order with them:** two J2 tabs and one set of elbow pieces (two arcs) per arm, about $25 together, guess. A new tab is also the gauge for the old one.
+
 ## Buy
 | what | right + left | each | sum | |
 |---|---:|---:|---:|---|

@@ -2,6 +2,10 @@
 
 **One RS02, a drum and a weight. Not bought, not built, not run.** The [arm range](../study/arm-range/README.md) hangs on it: until it has passed, 60° outward and nobody near a raised arm stay in force. The first two parts need no power supply.
 
+**Why the RS02 has to be checked (2026-12-24):** at a power loss the raised arm falls onto J2's bending tab. From 60 degrees the tab stays bent by 2.0 to 2.7 degrees if the motor doesn't brake at all, 1.0 to 1.6 if it brakes above 4 rad/s, 0.2 to 0.3 above 2 rad/s. From 90 degrees without braking it's 3.9 to 5.1. [Full table](../study/layout/SHEET.md). Until this is measured: one raised arm at a time, 60 degrees at most.
+
+**Same day on the bench, motors in hand:** measure the depth of the threads, each from the surface the screw goes in at. RS02: nine M3 in front, six M4 in the output. RS00: six M3 in front, four M3 at the back, six M3 in the output. EL05: four M3 at the back, and the output. Write down the grade on J4's housing screws if it can be read from outside. Don't open anything.
+
 ## Set-up
 - Motor clamped by its front face to a plate, the plate clamped to a bench or wall. Shaft level. The clamp has to take 4 N·m and 40 N, check it by hand with twice that.
 - **Drum with 100 mm radius** on the output, cord wound on it. **4.1 kg gives 4 N·m.** A small drum would need 8 kg.
