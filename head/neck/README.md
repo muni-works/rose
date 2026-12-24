@@ -21,6 +21,7 @@
 `tray.loon` from `tray.mjs`, `nod-block.loon`, `turn-stop.loon`, `turn-shim.loon` from `stops.mjs`. Cut flat and folded instead of milled.
 
 - **Tray:** one sheet 2.0, two folds with inside radius 2.0. **Hot-rolled S700MC sold with a bend radius of 0.8 x thickness (class D or E).** A cold-rolled 700 grade needs 4 and doesn't fit. Fallback S500MC, 1.0 x thickness. A turned steel pin for the right arm is held by one M4 from inside.
+- **In aluminium** (same loads, 0.5 blocks): folded 2.5 thick 201 MPa, folded 3.0 thick 208. 6061-T6 has 1.4 on 276 and 1.2 on its minimum of 240, 5052 bends. Goal is 1.5. Flat plates screwed together don't fit the neck.
 - **Nod stop:** two blocks of 5.0 aluminium plate, both the same part, one turned over. Each sits on one of the motor's M3 and on a second M3 tapped into the tray. The hole in the tray sets 20 down and 19 back. They stay over z 70, so the head hides them. One C-shaped plate was tried and dropped: it stood 1.7 out of the agreed outside under the chin.
 - **Turn stop at ± 70:** a low M3 head (5.5 across, **2.0 high**; a normal 3.0 head would touch the tray) on the turn motor's fixed front meets two lugs of a flat 2.0 steel plate under the tray. The 0.5 shim below it keeps the lugs off the motor. One part instead of plate and shim would need the lugs pressed up, so they stay two flat parts.
 - **Exported files:** all four closed. Nothing over 0.005 off the drawing on the flat ones. Tray: 847 of 9.1 million points between 0.02 and 0.1, where screw heads meet pin holes.
@@ -30,7 +31,7 @@
 
 - PA12. **31.5 MPa at 50 C across the layers is an estimate,** drawn on past the last measured point at 40 C.
 - Left arm 10 thick, bar 17 high, the finger's outer half 28 wide at the root. 100 N on the crown with the motor on its stop: 14 MPa forward, 15 backward. **Reserve 2.2 and 2.0 at 50 C, 1.8 and 1.6 if warm strength is another 20 % lower.** Coarse, 1.0 blocks.
-- **Room between shell and computer at 50 N, with the rests set by shims** (rough arms, shell in 1.3 blocks): forward 0.59, back 0.90, left 0.66, right 0.77, slanting back 0.82, on the seam 0.64 to 0.77. The smallest spots are beside a rest, so the shims take the print's error out. At the top rear, where there is no rest, 0.92, or 0.62 with a print 0.3 off. For that the edge of the fan's hood was cut back by 0.3. Left, right, slanting and the seam were run before that cut and before the finger's root got wider
+- **Room between shell and computer at 50 N: open.** Six rests were tried in the model at places where only 1.4 to 3 is free, so they can't be built. Four real places are being calculated: beside each front post's top and at the end of each arm's rear bar. The edge of the fan's hood was cut back by 0.3 either way.
 - **If both arms break** (`catch.mjs`): a printed ring round a step on the right arm's steel pin, 5 thick, 0.5 slack, holds the head. About 600 N warm. Head of 0.69 kg tumbling on at 5.3 m/s, 0.8 from the feet (a guess): about 290 N, reserve 2.1 with a stiff frame. **Open point, not covered:** the loose head whipping round the pin itself at that speed, about 1,300 N, breaks the ring. Our guess is that the shell meets the neck after a short tilt, so it can't get that fast. To be checked on the drawn parts. No extra strength for it now: after both arms broke, the head gets replaced.
 - For moulding later: the 10 thick bodies would become 2 to 2.5 walls with ribs. Not redrawn.
 
@@ -55,7 +56,7 @@
 
 ## Assembly checklist
 
-- [ ] **Rests in the head, set with shims.** Six rests on the computer's posts face the shell, so a push on the head ends on a rest and not on the computer. They must not touch when nobody pushes. **Gap to set: 0.1 to 0.2 at every rest.**
+- [ ] **Rests in the head, set with shims.** Four rests on the arms and the computer's posts face the shell, so a push on the head ends on a rest and not on the computer. They must not touch when nobody pushes. **Gap to set: 0.1 to 0.2 at every rest.**
   1. No computer in yet. Put a pea of soft modelling clay with cling film over it on each rest.
   2. Put both shell halves on and tighten their screws as for use. Wait a minute, take them off again.
   3. Measure each flattened pea in its middle with a caliper, film included. That is the gap.

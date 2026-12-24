@@ -21,7 +21,7 @@ const front=g=>{const[x,y]=SC,Y=g*y,hx=[];for(let i=0;i<6;i++)hx.push(`${f(2.8/M
   at(x-4.7,g>0?y-4.7:-y-4.7,55.4,`[cube 12 9.4 1]`)]} // washer 9 across slides in from the front, under the nut
 const posts=(g,h0,v0,end0,h1,end1)=>{const s=[],c=[];const a=P(...h0),b=P(...h1),a1=P(h0[0],h0[1],-3.2),b1=P(h1[0],h1[1],-5.5)
  s.push(bar(a,add(a,mul(up,-5)),3.25,16),bar(a1,v0,3.2,16,0,2.2),bar(v0,end0,4,16,0,3),bar(b,add(b,mul(up,-7)),4,16),bar(b1,end1,3.8,16,0,4))
- c.push(bar(add(a,up),add(a,mul(up,-4.6)),1.25,16),bar(add(b,up),add(b,mul(up,-7.5)),1.25,16),bar(a,add(a,mul(up,8)),9,24),bar(b,add(b,mul(up,8)),9,24),`[translate 30.31 ${g>0?10:-50} 90 [cube 12 40 35]]`);return[s,c]}
+ c.push(bar(add(a,up),add(a,mul(up,-4.6)),1.25,16),bar(add(b,up),add(b,mul(up,-7.5)),1.25,16),bar(a,add(a,mul(up,8)),9,24),bar(b,add(b,mul(up,8)),9,24),`[translate 29.83 ${g>0?10:-50} 90 [cube 12 40 35]]`);return[s,c]}
 const PIN=(g,z=51)=>`[extrude 31.13 0 0 [sketch -56.9 ${33.02*g} ${z} 0 1 0 0 0 1 #[[polygon #[${Array.from({length:24},(_,i)=>`${f(2.42*Math.cos((i+.5)*15*R))} ${f(2.42*Math.sin((i+.5)*15*R))}`).join('  ')}]]]]]`
 const parts={}
 { // left: hub on the motor's disc, stop finger between the two blocks, body outside them
