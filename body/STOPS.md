@@ -19,11 +19,18 @@ The one table for all stops. The body's notes and nerv's `STATUS.md` link here a
 | **Low battery** | Switch off | After the arms are down, at 42 V at the latest. So it has to start at a higher voltage, still open | Warns early enough to walk to a seat and sit. That voltage is open too |
 | **Pack cuts off, or the main breaker trips** | Hangs in the hoist, arms drop | At once, all of them. Never on again by itself: a person presses and turns the button and gives the start command | It falls. Open |
 | **All motors together above 15 A, average over 1 s** | nerv lowers all torque limits, then normal stop | They don't, by this rule | Sits down |
-| **Leg cable too warm, warning** (8 A, RMS over 10 s, provisional) | Warning to the computer | They don't | The same |
-| **Leg cable too warm, stop** (10 A, RMS over 10 s, provisional) | Normal stop. Without a computer: light and log only, a person presses the button | They don't, by this rule | The same with a computer. Without one: open |
+| **Leg cable too warm, warning** (12 A, RMS over 60 s, per leg port) | Warning to the computer | They don't | The same |
+| **Leg cable too warm, stop** (15 A, RMS over 60 s, per leg port) | Normal stop. Without a computer: light and log only, a person presses the button | They don't, by this rule | The same with a computer. Without one: open |
 | **Arm port above 14.3 A, average over 2 s** | That arm stops and holds. 1 s later its torque limits go down, then it comes down gently | That port, with the neck or waist on it, 20 s after the start at the latest. The legs hold | The arm the same. **With the waist limp it can't be trusted to stand.** Open |
 | **A port trips** (short) | Hangs in the hoist, arms drop | At once, all of them. The port stays locked, also after a restart, until a person has measured it | It falls. Open |
 | **Brake on for 1 s without a pause** (its transistor is stuck) | Hangs in the hoist, arms drop | At once, nerv opens the main breaker | It falls. Open |
+
+**About the leg cable rule**
+- Provisional until the strip has passed its bench step at 15 A in the closed cover. Bench steps: 10 A, 15 A, 19.2 A.
+- The port's own hardware limit and the 15 A rule for all motors together stay as they are.
+- A restart of the board must not wipe the history: it keeps the value, or starts as if the strip were at the warning level.
+- **Strip temperature, calculated for a 40 C room:** 72 C after a long time at 12 A. 60 s more at 15 A bring it to about 79 C, or 87 with two wires of one pole broken. If 15 A lasts, it settles at 93, or 104. The wire is rated for 200.
+- Stairs over 100 mm aren't a use for the first robot.
 
 ## Something is broken or too hot
 | What triggers it | On the hoist | Motors go off | Later, walking freely |
@@ -34,7 +41,7 @@ The one table for all stops. The body's notes and nerv's `STATUS.md` link here a
 | **A leg or waist motor moves without a command or doesn't follow** | Hangs in the hoist, arms drop | At once, all of them | It falls. Open |
 | **One arm or neck motor reports a fault** | Normal stop. The other motors hold | That port, with the neck or waist on it, when the arm hangs or is supported. The legs hold | The arm the same. With the waist limp: open |
 | **A motor is too hot** | Leaves the bent pose while it still has the strength, and stands straight. If it keeps warming: switch off | Only with "switch off" | Stands straight or sits on something. Never waits in a squat |
-| **Too hot in a squat and no strength left to stand up** | The hoist takes the weight, then switch off | After the arms are down | Goes down to the floor slowly while it still can. No such move exists yet. Open |
+| **Too hot in a squat and no strength left to stand up** | The hoist takes the weight, then switch off | After the arms are down | Goes down to the floor slowly while it still can. Open, see below |
 | **Board at 50 C** | Switch off | After the arms are down | Walks to a seat and sits |
 | **Board at 60 C for 5 s** | Switch off. Not armed again until the board has been taken out and checked | After the arms are down | It must be sitting before that |
 
@@ -43,6 +50,9 @@ The one table for all stops. The body's notes and nerv's `STATUS.md` link here a
 - Holding the last joint angles isn't balancing. It may stand for a while on a flat floor, and any push tips it.
 - Sitting down by a stored path was only simulated for the old legs, never for these. It works only with both feet side by side, and it needs a seat behind the robot or a squat to the floor.
 - **So this is a limit of the first robot: hoist only.** It has to be solved before it walks freely. No part or board is planned for it.
+
+## A move that is missing: down to the floor, slowly
+Needed before the robot ever stands without the hoist. It's the answer to "too hot", "battery low" and "computer unsure" when there's no seat. It doesn't exist yet, not even in simulation.
 
 ## Before the hoist sessions
 - **Bench test for "computer gone":** nerv sends to all motors every 5 ms and keeps sending the last angles when the computer goes quiet. Pull the computer's cable while the motors run without load: no motor may go limp, 20 of 20. Every motor goes limp by itself 20 ms after the last command, so a gap would show.

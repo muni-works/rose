@@ -29,7 +29,7 @@ Run: `npm i`, then `node --experimental-strip-types cases.ts walk 5`. Groups: st
 
 **Why side shoves are the weakest: the program.** Wider steps (120 to 170 mm) didn't help, and neither did 36 instead of 26 N.m at the hip. It falls mostly when it's pushed over the outer edge of the foot it stands on: 13 of 24 stayed up, against 20 of 24 toward the swinging foot. The way out there is a quick extra step. **Known limit: this program has no catch step.** Not being worked on now.
 
-## Torque and heat, at 0.3 m/s
+## Torque and heat, at 0.3 m/s asked for (real 0.21)
 | Joint | Lasting N.m (rms) | Rated |
 |---|---:|---:|
 | Hip roll | 7.2 | 11 |
@@ -57,10 +57,10 @@ Run: `npm i`, then `node --experimental-strip-types cases.ts walk 5`. Groups: st
 
 | | 1 s average | 2 s average |
 |---|---:|---:|
-| Walking 0.3 m/s | 7.6 A | 7.3 A |
-| Walking 0.5 m/s | 9.4 | 8.3 |
+| Walking, 0.3 m/s asked for, real 0.21 | 7.6 A | 7.3 A |
+| Walking, 0.5 m/s asked for, real 0.30 | 9.4 | 8.3 |
 | Bumps up to 10 mm | 10.8 | 8.4 |
-| Backward 0.2 m/s | 13.3 | 11.4 |
+| Backward, 0.2 m/s asked for | 13.3 | 11.4 |
 | Shove of 6 N.s from the side | 9.8 | 8.4 |
 | Shove of 8 N.s, worst: from the front | **14.2** | 10.8 |
 | Getting up from sitting in 3 s / 5 s (arms included, 12 runs) | 11.3 / 9.9 | 9.6 / 9.6 |
