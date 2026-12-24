@@ -79,10 +79,11 @@
   [union [union [four [hf 1.25 10.0] 86.0 23.0] [four [hr 1.25 -10.0] 86.0 23.0]] [union [four [hf 1.5 10.0] 73.0 22.0] [four [hr 1.5 -10.0] 73.0 22.0]]]]]]]
 ; notch for the cable in the front edge of the ring: 10 wide, bottom at y 27, corners 1.5. EDGES ROUNDED 0.5 AND SMOOTH: the wires lie on them (not drawn)
 [let notch [bar [flatten #[[arc 28.5 3.5 1.5 90.0 180.0 8] [arc 28.5 -3.5 1.5 180.0 270.0 8] #[#[35.0 -5.0] #[35.0 5.0]]]] 93.5 110.0]]
-; J3's stop: two blocks 1.5 high on the front face, r 22 to 26.8, one from -31 to -14 degrees from the front, one from 28 to 35. The gaps leave J3's screw heads free (+20 and -40).
+; J3's stop: two blocks on the front face, one from -26 to -14 degrees from the front, one from 28 to 42. Out to r 28.8, higher toward the outside like part 4's strap above: 1.4 from r 23, 1.75 from 25.5, 2.2 from 27.5.
+; The gaps leave J3's screw heads free (+20 and -40).
 ; Part 4's boss meets their outer ends at J3 +137 and -137. Metal on metal. Those two end faces flat and square to the ring within 0.05, edges broken 0.2 at most
-[let block [fn [a0 a1 n] [bar [flatten #[[arc 0.0 0.0 26.8 a0 a1 n] [arc 0.0 0.0 22.0 a1 a0 n]]] 100.0 102.0]]]
-[pub let cup [difference notch [difference c-holes [difference hollow [union [union [block -31.0 -14.0 17] [block 28.0 35.0 7]] [bar c-out 66.5 xe3]]]]]]
+[let block [fn [a0 a1 n] [difference [union [cx 0.0 0.0 25.5 101.9 104.0] [cx 0.0 0.0 27.5 102.25 104.0]] [bar [flatten #[[arc 0.0 0.0 28.8 a0 a1 n] [arc 0.0 0.0 23.0 a1 a0 n]]] 100.0 102.7]]]]
+[pub let cup [difference notch [difference c-holes [difference hollow [union [union [block -26.0 -14.0 12] [block 28.0 42.0 14]] [bar c-out 66.5 xe3]]]]]]
 
 [assembly #[[part "front" front "al7075"] [part "rear" rear "al7075"] [part "cup" cup "al7075b"]]
  #[[instance "front_i" "front" 0.0 0.0 0.0] [instance "rear_i" "rear" 0.0 0.0 0.0] [instance "cup_i" "cup" 0.0 0.0 0.0]] #[] "front_i"]
