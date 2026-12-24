@@ -5945,7 +5945,7 @@
 					)
 				)
 			)
-			(property "Value" "100 2512 2W pulse (TE CRGP2512F100R)"
+			(property "Value" "120 2512 2W pulse (TE CRGP2512F120R)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -10661,7 +10661,7 @@
 					)
 				)
 			)
-			(property "Value" "20.8k 0.1% 10ppm"
+			(property "Value" "20.8k 0.1% 25ppm"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -43544,7 +43544,7 @@
 				)
 			)
 		)
-		(property "Value" "100 2512 2W pulse (TE CRGP2512F100R)"
+		(property "Value" "120 2512 2W pulse (TE CRGP2512F120R)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -45620,7 +45620,7 @@
 				)
 			)
 		)
-		(property "Value" "20.8k 0.1% 10ppm"
+		(property "Value" "20.8k 0.1% 25ppm"
 			(at 0 -3.81 0)
 			(effects
 				(font

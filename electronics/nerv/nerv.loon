@@ -89,7 +89,7 @@
 ;; Rev A2: INP_G (HS_PCH, MCU PD6, through C57) and INP (HS_INP, MCU PC13) are independently sequenced by firmware with 100k
 ;; pull-downs so Q4/R10 precharges VBUS48 with all ports off (~30 ms) before Q2/Q3 close.
 ;; C57 with R76 ends the pulse after 30 to 75 ms whatever the program does (INP_G: on at 2 V, off at 0.8 to 1.2 V).
-;; Dead short: 25 W for that time, 2 J at most in R10. TE's curve allows about 50 W for one 75 ms pulse, 25 to 30 W for 1000 pulses 10 s apart.
+;; Dead short: 21 W for that time, 1.6 J at most in R10 (120 ohm; 100 ohm has no stock). TE's curve allows about 50 W for one 75 ms pulse, 25 to 30 W for 1000 pulses 10 s apart.
 
 [part "RS1" "Device:R_Shunt" "1m 4-term (WSK25121L000FEA)" SHUNT
   #["1" "VIN" "4" "VIN_S" "2" "HS_SNSP" "3" "HS_SNSN"]]
@@ -132,7 +132,7 @@
   #["1" "Q3_G" "2" "VBUS48" "3" "VIN_S"]]
 [part "Q4" "nerv:NMOS_LFPAK56" "PSMN5R5-100YSF 100V 5.6mR (pre-charge)" LFPAK
   #["4" "HS_PCG" "1" "PC_S" "2" "PC_S" "3" "PC_S" "5" "VIN_S"]]
-[part "R10" "Device:R" "100 2512 2W pulse (TE CRGP2512F100R)" R2512
+[part "R10" "Device:R" "120 2512 2W pulse (TE CRGP2512F120R)" R2512
   #["1" "PC_S" "2" "VBUS48"]]
 [part "Q5" "Transistor_BJT:MMBT3904" "MMBT3904 (FET temp)" "Package_TO_SOT_SMD:SOT-23"
   #["1" "HS_DIODE" "3" "HS_DIODE" "2" "GND"]]
@@ -170,8 +170,8 @@
 
 
 ;; ==== small brake on VBUS48: burns what the motors push back. Voltage decides, no program ====
-;; From CHANNEL.md (brake, 2026-12-23), trimmed. On 52.9-53.7 V, off 52.4-53.3 V: for a 12-cell pack (50.4 V full).
-;; ngspice (approximate models), pack gone, 2.2 ohm, slow comparator, 8 ceramics: 55.6 V at the motor at 400 W, 56.1 V at 600 W, limit 57. 9 here
+;; From CHANNEL.md (brake, 2026-12-23), trimmed. On 52.6-54.0 V, off 52.1-53.6 V with R96 aged (YAGEO RT, up to 0.5 % over its life): for a 12-cell pack (50.4 V full).
+;; ngspice (approximate models), pack gone, 2.2 ohm, slow comparator, 8 ceramics: 55.9 V at the motor at 400 W, 56.4 V at 600 W, limit 57 (0.3 V added by hand for R96). 9 here
 ;; (C8, C9, C50-C53, C61-C63). No electrolytic: a 47u one may carry 0.15 A and would get 0.3 to 0.6 A here, and it only helps with a resistance below what it has. TLV1805: pin 3 is IN-, pin 4 is IN+.
 ;; F3 and the resistor belong together. A stumble (400 W, 0.3 s) is 13 A effective: 55 A2s, the 7 A type stands at least 66 (Bel, 0.15 s at 300 %).
 ;; Q8 stuck on: 18 to 23 A. The fuse opens in about 0.3 s (average curve), at the latest 13 s at 42 V, 2.5 s at 50 V (between Bel's limits, interpolated),
@@ -200,7 +200,7 @@
 [r "R115" "20k 1%" "BRK_VS" "GND"]
 [c "C65" "10n" "BRK_VS" "GND"]
 [part "R95" "Device:R" "200k 0.1% 10ppm 0805" R0805 #["1" "VBUS48" "2" "BRK_S"]]
-[part "R96" "Device:R" "20.8k 0.1% 10ppm" R0603 #["1" "BRK_S" "2" "GND"]]
+[part "R96" "Device:R" "20.8k 0.1% 25ppm" R0603 #["1" "BRK_S" "2" "GND"]]
 [c "C55" "22p C0G" "BRK_S" "GND"]
 [rhv "R97" "10M (hysteresis)" "BRK_O" "BRK_S"]
 [part "U21" "Reference_Voltage:LM4050xEM3-5.0" "LM4050AIM3-5.0 0.1%" "Package_TO_SOT_SMD:SOT-23" #["1" "BRK_REF" "2" "GND"]]

@@ -8287,7 +8287,7 @@
 				)
 			)
 		)
-		(property "Value" "100 2512 2W pulse (TE CRGP2512F100R)"
+		(property "Value" "120 2512 2W pulse (TE CRGP2512F120R)"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "00000000-0000-0000-0000-0000000001ec")
@@ -10474,7 +10474,7 @@
 				)
 			)
 		)
-		(property "Value" "20.8k 0.1% 10ppm"
+		(property "Value" "20.8k 0.1% 25ppm"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-000000000285")
