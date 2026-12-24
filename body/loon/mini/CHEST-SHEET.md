@@ -31,6 +31,7 @@ Fine grid, 1 mm blocks. Each value is the average of the 40 mm3 with the most st
 
 - **Left out of this table:** the rims of the screw spots. The model holds the parts together there as if glued, which gives false peaks. With them the uprights show 258 and 280 MPa, margins of 1.7 and 1.55.
 - **The worst screw instead, on its own model** (M4 in the edge of an upright, contact that can open, 3 kN preload, 1.5 kN pull, 0.75 kN sideways, 0.5 mm blocks): 126 MPa at the thread, margin **3.5**, or 3.2 in the sharpest 1 mm3. Without preload 3.8. The plate itself adds at most 27 MPa along the edge there.
+- **Tightening included:** the 1.5 kN above is only the load. With lymb's worst total of 3.8 kN per M4 (3.6 from tightening with slippery threads, 0.2 load), by hand: thread in the upright 49 MPa over 10 mm, five times below its limit; if a third sits on the first turn, 233 against 251 there. Screw 8.8: about 1.35 to yielding while it's being tightened, 1.4 after. Metal round the hole, the model's 126 MPa scaled up: about 160, margin 2.7. **At least 10 mm of thread must be engaged.** The tightening torque isn't decided yet.
 - **The hub has nothing to spare:** 1.53. A heavier load at the shoulder means calculating it again.
 
 - **Load:** 199 N.m at one shoulder in every direction, plus 545 N sideways. The neck bracket also carries the hoist load of the handle, which isn't drawn yet.
