@@ -43,8 +43,8 @@ No screws, two printed parts. Sizes of the power part come from the maker's 3D f
 - **No way without a new part to keep it off until a head is on.** The maker's pages show no enable line, pad or switch on the power part for that ([shop page](https://www.tindie.com/products/centylab/ppstrigger-v22-current-limit-usb-pdpps-trigger/)).
 - **An ordinary USB-C charger, never 48 V.** By its maker, with a current limit set, the part gives nothing if the charger has no PPS.
 - **Wrong part on the base** (`../neck/contacts.mjs`, on paper): the robot's head is the same head and simply runs. An arm tool gets 18.5 V where it expects 48, its CAN pair meets nothing, so its motor gets no commands and stays off.
-- **Flame-rated plastic round the contacts,** contacts at least 4 above the pocket's floor. The holder of the power part needs it too.
-- **The pins in the chuk half have no insulation, and no room for it.** Holes 2.0 across in bare aluminium, the pin's flange is 1.83 ([Mill-Max 0908-1](https://www.mill-max.com/products/datasheet/0908-1-15-20-75-14-11-0)), so plus would touch the frame. The holes are also 1.2 too shallow: the pin would be pressed in 1.8 to 2.0 and has 1.4. **No chuk half gets made until that is changed.** The same holes are in the arm's two halves.
+- **Flame-rated plastic round the contacts.** Their lowest bare metal is 2.4 above the pocket's floor and 5.4 above the wire ring under them. The holder of the power part needs it too.
+- **The pins stand in insulating holders** in the chuk half, see `../neck/chuk/PINS.md`. Water runs from there into the wire ring and out through the two drains.
 
 ## Checked
 
@@ -60,8 +60,8 @@ The tipping sum takes the non-slip ring's inner edge at r 88.
 
 ## Open
 
-- **Power part:** measure a real one, above all its socket. How warm it gets closed in, one hour at full load.
-- **Plastic of holder and key.** It has to be flame-rated at 1.0 thick. Ordinary PA12 isn't, and [HP's PA 12 FR](https://www.protolabs.com/media/ohwkj0ab/hp-data-sheet-pa12fr.pdf) is only HB there.
+- **Power part:** measure a real one, above all its socket. Where: bench tests in `../neck/README.md`. How warm it gets closed in, one hour at full load.
+- **Plastic of holder and key:** the same flame-rated resin as the pin holders, V-0 at 0.8 by its supplier ([Arkema FR512](https://www.protolabs.com/media/a3ifr1bx/3dp_fr-black_data-sheet-051826.pdf)). It tears at 42 MPa, the most here is 15 by hand. It is black, and the plate round the USB-C shows. Not tried.
 - The key: how hard it goes in, and whether it stays. Plug in and pull out 50 times.
 - **The cap's force and whether it comes back up by itself,** also slowly pressed and dirty. 23 N would be more than the 15 N we want. Smooth slopes, dry.
 - Weigh the real head and push the real base with a scale, in eight directions.
