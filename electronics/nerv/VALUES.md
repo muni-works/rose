@@ -1,5 +1,7 @@
 # nerv: values (locked 2026-12-17, Cam OK)
 
+> **Out of date.** This describes an older board with five ports. The board has four (`J11` to `J14`), the neck shares `J13` with the right arm. `nerv.loon` and `STATUS.md` count.
+
 ## Inputs these come from
 - **torc A24:** chain rated 10 A continuous / 20 A short peaks through the board. Switched-bus capacitance about 107 µF per torc.
 - **XT30PW(2+2):** 15 A rated, 30 A for 1 min.

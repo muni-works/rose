@@ -6,11 +6,11 @@
 - Pack: 12 cells, own BMS, XT60 (still to be confirmed on the pack, see the parts around the board). Charging goes straight to the pack, never through this board. Gone: Ethernet, neck and hart CAN, panel and HAT plugs, the INA228, port 5.
 - New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4` (bridged on the first robot), clamps, port transistors made for inrush.
 - Fixed: `J1` polarity, CAN pins of `J11` to `J14`, `D1`'s clamp voltage, endless retry after a trip.
-- Open: the motors' input capacitance (330 uF each assumed), power copper, the port transistors (type and supply), `D44` (see below), the program for the port lock, the whole robot dropping on a cable short (before walking without a rope).
+- Open: the motors' input capacitance (330 uF each assumed), power copper, the port transistors (type and supply), **`U1`'s gate when a dead short is cut (over its limit, see the simulation below)**, the program for the port lock, the whole robot dropping on a cable short (before walking without a rope).
 - `Q21` to `Q24` are ISC022N10NM6 since 2026-12-24, `Q4` is still PSMN5R5-100YSF (PSMN7R2-100YSF once its sheet was read). Both checked against their data sheets. `Q4` is fine: `R10` keeps it to 0.42 A and 5.3 W at most. `Q21` to `Q24` are fine except in a dead short within about 10 cm of a plug. The coordinator accepted that for the first boards on 2026-12-24, with the port lock and the meter check below. **The board isn't released for order**, and the order itself needs Cam.
 - `U11` to `U14`, pins 2 and 11: on the TPS48111 pin 2 is `INP_G`, the input of the separate pre-charge output `G` (pin 11). Not used here. TI (SLUSEE5E): "Connect INP_G to GND if the G drive functionality is unused" (page 5), "Leave the G pin floating if the G drive functionality is unused" (page 6). Drawn that way.
 - `R10` (TE CRGP2512F120R, 120 ohm since 2026-12-24, 100 ohm has no stock) holds: into a dead short it takes 21 W for 75 ms at most, 1.6 J. TE's curve allows about 50 W for one such pulse and about 25 to 30 W for 1000 of them, 10 s apart (read off the graph). So the program waits at least 10 s before it tries the pre-charge again.
-- Also compared with their data sheets: BAV21WS (200 V working; two of them hot at 60 C lower the breaker's 33 V cut-off by about 1 V at most, estimated from the 100 C limit), 24AA02E48 (pins and 3.3 V). **Not signed off: `D44`.** The figures used here (9.2 V, 0.8 mA) come from SMC Diode Solutions' sheet for the same type. The parts list names Littelfuse's.
+- Also compared with their data sheets: BAV21WS (200 V working; two of them hot at 60 C lower the breaker's 33 V cut-off by about 1 V at most, estimated from the 100 C limit), 24AA02E48 (pins and 3.3 V). **`D44` signed by the coordinator on 2026-12-24** from Littelfuse's SMBJ sheet (revised 07/04/25): 5.0 V standoff, 6.4 to 7.0 V breakdown, 9.2 V at 65.3 A, 0.8 mA leakage. It fits `D_SMB`: lead at most 2.18 mm wide, pad 2.3, they ask for 2.26.
 - **Checks:** `./build.sh` makes the schematic and the board from `nerv.loon` and compares every pin with its pad, every pad with its footprint, polarity, voltages, single broken parts (`nerv.bridges.json`) and ERC. It also stops if this file names a part that isn't on the board.
 - **Two checks KiCad doesn't have, both in `drc.sh`, so no order files without them:** [`metal-check`](../../shared/metal-check/README.md) compares each part's own metal, from its maker's drawing (`nerv.metal.json`), with the copper around it. [`via-check`](../../shared/via-check/README.md) counts the vias side by side on every high-current path (`nerv.current.json`).
 - Silk: Cam's art is back (it got lost when the circuit was rewritten), see `LAYOUT_NOTES.md`. `silk.ts` checks it in `build.sh` and `order.sh`. Copper, parts and places didn't change.
@@ -345,7 +345,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - This only prevents false trips. What protects the wire is the hardware.
 - **Proposed, not decided, waits for Cam:** one 4 A fuse per arm in line before the thin wire (Littelfuse 0251004), beside joint 4's plug, sleeved, held on both sides, within reach. It fits (lymb: room for 22 mm of length, 5.2 mm thick). Behind it are only joint 7 and the hand: about 0.4 A lasting, 1 A in slow work, 3.5 to 5 A for 1 s with the hand stalled (lymb, calculated). The wire after it becomes 20 AWG, that fits too. Before any order its sheet has to be read from an official copy.
 
-**Voltages still over the rating (76 rows, `nerv.volts.over`), all only after a part has already failed, except the last two.** 45 were accepted by the coordinator. New since then: the rows of pins that now count as hit by a dead chip, and the 9.2 V rows. `U1`'s gate stays under its 100 V, but only just: 99.5 V signed, see below.
+**Voltages still over the rating (76 rows, `nerv.volts.over`), all only after a part has already failed, except the last two.** 45 were accepted by the coordinator. New since then: the rows of pins that now count as hit by a dead chip, and the 9.2 V rows. **`U1`'s gate goes over its 100 V with the capacitors' real values, see below.**
 
 | Rows | What | What it means |
 |---|---|---|
@@ -361,12 +361,28 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 
 | Part | Model | Result |
 |---|---|---|
-| `U1` LM5050-1 | TI's own (SNVM010), rewritten line by line for ngspice | **Gate 99.2 V at most**, `Q2` and `Q3` at their highest gate-drain charge. Limit 100 V. Table below |
+| `U1` LM5050-1 | TI's own (SNVM010), rewritten line by line for ngspice | **Over the limit: gate up to 112 V** in the worst corner with the capacitors' real values, `Q2` and `Q3` at their highest gate-drain charge. Limit 100 V. The 99.2 V stated before was wrong, see below |
 | `Q8` CSD19532Q5B | TI's own (SLPM094A) doesn't work in ngspice: 105 nC gate charge, the data sheet says 48 | My model kept: 62 nC and 9.4 nC gate to drain (sheet 48 and 8.7). About 5 W in `Q8` at 600 W braking, 1 W at 60 W |
 | TPS48111 | TI's is encrypted, only runs in PSpice | **The breaker `U2` and the ports are not simulated with the maker's model.** My own model uses the data sheet's numbers. See the bench list |
 | Infineon and Nexperia transistors, Littelfuse clamps | Their sites refuse automatic downloads | Models from the data sheets' numbers |
 
-**`U1`'s gate when a dead short at a plug is cut, everything at its worst**
+**Corrected on 2026-12-24: `U1`'s gate goes over its limit when a dead short at a plug is cut**
+
+- The table further down took 1.4 uF per 2.2 uF capacitor at 50 V, without a source. The makers' curves say about 0.84 uF (YAGEO CC1210KKX7R0BB225) and 0.95 uF (TDK C3225X7R2A225K230AB), and less the higher the voltage. Murata's curve hasn't been read; the same loss has to be expected.
+- Same simulation, capacitance falling with the voltage, fitted to those curves (above about 66 V extended by calculation). With a constant 1.4 uF it still gives 99.2 V, so only the capacitors make the difference:
+
+| Capacitors | 0.2 uH, 30 mOhm | 0.3 uH, 40 mOhm |
+|---|---|---|
+| 1.4 uF constant, assumed before | 99.2 V | 95.4 V |
+| TDK, nominal | **109.7 V** | **104.2 V** |
+| YAGEO, nominal | **111.1 V** | **105.8 V** |
+| YAGEO, 10 % low | **112.1 V** | **106.8 V** |
+
+- `U1`'s input gets up to 106 V in the same case. **The signature for 99.5 V doesn't cover this.**
+- **Proposed, not decided, not on the board:** a second 8.0SMDJ51CA beside `D1`. YAGEO 10 % low, 30 mOhm: 102.1 V at 0.2 uH, 98.2 V at 0.3 uH, 95.6 V at 0.4 uH. Two extra ones: 96.0 V at 0.2 uH.
+- Bigger capacitors don't solve it: 4.7 uF at the input alone still gives 101 to 104 V and puts the port transistor at 1.2 to 1.4 times what it may take; 4.7 uF everywhere gives 95 V and 2.8 times.
+
+**`U1`'s gate when a dead short at a plug is cut, everything at its worst, with the old 1.4 uF per capacitor (outdated)**
 
 | Value | Taken |
 |---|---|
@@ -382,7 +398,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 | 6.2 V 5 % (up to 6.6 V) | 99.5 V | 97.3 V | 97.1 V | 95.7 V |
 | 8.2 V, before | 101.5 to 101.9 V | 99.5 V | 99.1 V | 97.7 V |
 
-- **Signed by the coordinator on 2026-12-23: 99.5 V at 30 mOhm and 0.2 uH.** The pack and its leads may not be below 30 mOhm. Measure it before the pack is used.
+- **Signed by the coordinator on 2026-12-23: 99.5 V at 30 mOhm and 0.2 uH, on the old figures.** The pack and its leads may not be below 30 mOhm. Measure it before the pack is used.
 - **`U1` can hold the lower Zener.** Its gate output is a current source, 20 to 41 uA at 12 to 75 V in (TI SNVS629F, page 5; how it works: page 12). TI's own table has the gate at only 4 to 9 V above the input when the input is 5 V (page 5), and the sheet has no fault or undervoltage detection on the gate.
 - **`Q1` with the gate at its lowest.** At 20 uA the Zener sits below its 5 mA voltage: at least 5.25 V, reckoned from its highest knee resistance (150 ohm at 1 mA). Calculated from Infineon's curves (Rev. 2.4, diagrams 6 and 9). Below 6 V Infineon states no highest resistance, so the worst column is reckoned with the highest threshold (3.8 V), not guaranteed:
 

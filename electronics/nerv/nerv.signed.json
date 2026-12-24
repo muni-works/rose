@@ -4,13 +4,13 @@
       "clearance": 0.3,
       "upTo": 91,
       "by": "fleet coordinator, 2026-12-23",
-      "why": "Only under solder mask: the mask must not be opened over these tracks. From IPC-2221C table 6-1, second-hand, not yet compared with the standard itself; that has to happen before the first order. 91 V only for microseconds at the input, signed in the review of d2728f4b."
+      "why": "Only under solder mask: the mask must not be opened over these tracks. From IPC-2221C table 6-1, second-hand from two published copies that agree; accepted by the coordinator on 2026-12-24 for the first boards, 0.3 mm is more than twice what they ask under solder mask up to 100 V. Compare with the standard itself before a series. 91 V only for microseconds at the input, signed in the review of d2728f4b."
     },
     "HVS": {
       "clearance": 0.3,
       "upTo": 102,
       "by": "fleet coordinator, 2026-12-23",
-      "why": "The nets above 100 V only get there for a moment while a clamp works. Only under solder mask: the mask must not be opened over these tracks. From IPC-2221C table 6-1, second-hand, not yet compared with the standard itself; that has to happen before the first order."
+      "why": "The nets above 100 V only get there for a moment while a clamp works. Only under solder mask: the mask must not be opened over these tracks. From IPC-2221C table 6-1, second-hand from two published copies that agree; accepted by the coordinator on 2026-12-24 for the first boards, 0.3 mm is more than twice what they ask under solder mask up to 100 V. Compare with the standard itself before a series."
     }
   },
   "less": {
