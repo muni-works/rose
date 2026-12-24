@@ -42,20 +42,34 @@ Load case: limp fall from level onto the stop, 0.35 kg in the gripper, corners i
 
 ## Plan since the evening of 2026-12-23: a stop that bends, 700 MPa sheet, no hardening
 
-Planned, not approved by Cam yet. **Do not make.** Block models with glued joints, corners included. The arm is sized for 75 N·m at the stop.
+Working basis, not approved by Cam yet. **Do not make.** Block models with glued joints, corners included. The arm is sized for 75 N·m at J2's stop, and checked at 120 N·m, where a used tongue lies on its solid step.
 
-A small steel tongue replaces the hard stop: 3 mm sheet, 10 wide, 12 long, root clamped. It bends at about 50 N·m (37 to 69 with sheet tolerance and strength, hand sum). So far it only has a place at J2.
+A small steel tongue replaces the hard stop: 3 mm sheet, 10 wide, 12 long, root clamped. It bends at about 50 N·m (37 to 69 with sheet tolerance and strength, hand sum).
 
-| part | made from | worst stress at 75 N·m | margin | finer blocks |
-|---|---|---|---|---|
-| 2 | 6 mm sheet, 700 MPa, hub widened to 38 mm | 463 MPa, fall about J1 | about 1.5 | still rising (402, 463) |
-| 3 | 4.5 mm sheet, 700 MPa | 579 MPa in one inner corner at the fold | 1.2, not enough yet | still rising (407, 579) |
-| 4 | 8 mm sheet, 700 MPa | 355 MPa | 2.0 | settled (340, 355) |
-| 5 | milled 7075, elbow and web widened, about 133 g | 293 MPa | about 1.5 on 435 | still rising (244, 293) |
+Worst corner / average over the worst 5 mm³ (part 2: 10 mm³), coarse to fine blocks, in MPa:
 
-**Why part 5 stays milled:** in sheet it weighs about 400 g instead of 133, far out on the arm. That costs about 130 g of payload.
+| part | made from | corner at 75 N·m | average at 75 | margin on the corner | corner at 120 N·m (scaled) |
+|---|---|---|---|---|---|
+| 2 | 6 mm sheet, turned hub 38 mm wide with a 2.5 mm radius under the floor | 335, 405, 334 | 274, 298, 292 | 1.7 | 650 of 700 |
+| 3 | 5.5 mm sheet, rails 9 mm wide, bearing wall 4 mm further out | 407, 464 | 373, 394 | 1.5 | 740 of 700, average 630 |
+| 4 | 8 mm sheet | 340, 355 | 325, 314 | 2.0 | 570 of 700 |
+| 5 | milled 7075, foot flush on J4's disc, wider elbow, about 142 g | 172, 211, 236 | 168, 204, 227 | 1.8 | 378 of 435 |
+
+The single worst corner still rises with finer blocks on parts 3 and 5, and jumps on part 2. The averages of parts 2, 3 and 4 agree within 10 %, part 5's within 11.
+
+Part 3 only fits because part 2's cheeks are 6 mm sheet now instead of 8 and 9.5. Part 2's bearing cheek lies at y -30.5 to -36.5.
+
+**Why part 5 stays milled:** in sheet it weighs about 400 g instead of 142, far out on the arm. That costs about 130 g of payload.
+
+**J2:** stop at -12.5, the arm hangs straight. With the weakest tongue the cover presses 2 to 3 mm into the chest in the worst fall.
+
+**J4:** tongue on part 5 in the forearm's opening, radial, r 30 to 44, 55 N·m nominal. Two lugs on part 4 beside the motor, r 29 to 31. Travel 6 to 115 degrees nominal, 8 to 112 with the weakest tongue, instead of 0 to 120: the covers touch right after 0 and after 121.
+
+**J1:** 8 mm tongue plus solid step at about 125 N·m.
+
+**Before the rule "no raised arm" can go (added):**
+- J1's stop: a fall from straight overhead uses up the short tongue and ends on the solid step at about 125 N·m. Parts 1, 2 and the stop block need their own run at that load.
 
 **Build notes**
-- After every hard fall: replace the tongue, then check J1, J2, J3 and J7 for play.
-- A bent tongue must be visible without opening much. How is still open.
-- A second fall on a bent tongue ends on a solid step at roughly 120 N·m. The parts are then near or above yield.
+- After every hard fall: cover off, look at each tongue, replace a bent one, then check J1, J2, J3, J4 and J7 for play.
+- A second fall on a bent tongue ends on a solid step at roughly 120 N·m.
