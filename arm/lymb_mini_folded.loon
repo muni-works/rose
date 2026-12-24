@@ -1,4 +1,4 @@
-; OUTDATED, DO NOT MAKE. Older arm for 411 mm shoulders, kept for reference only. The current parts are lymb_mini_shoulder.loon, lymb_mini_part2.loon to lymb_mini_part5.loon, lymb_mini_j2_tab.loon and lymb_mini_left.loon. Part 2 is left out here on purpose.
+; OUTDATED, DO NOT MAKE. Older arm for 411 mm shoulders, kept for reference only. The current parts are lymb_mini_shoulder.loon, lymb_mini_part2.loon to lymb_mini_part5.loon, lymb_mini_j2_arcs.loon and lymb_mini_left.loon. Part 2 is left out here on purpose.
 ; lymb_mini_folded -- the lymb mini's folded frame, front-mounted. 5 DOF, 361 mm: 175 upper + 186 forearm.
 ;
 ; NOT READY TO MAKE. See build/MINI-READINESS.md. J1 is an RS02 (Cam, 2026-12-22). Its stop is plain metal: lymb_mini_shoulder.loon.
