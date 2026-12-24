@@ -6,7 +6,7 @@
 ; BENDS     in its own plane, toward +y or -y here: over the strip's WIDTH (10 mm at x 47), not over the sheet's 7 mm. Part 2's noses push on the head's side at x 28.
 ; SHEET     5083-O, 7 mm, flat, waterjet or milled. No laser, no welding: heat changes the metal. The strip's edges smooth and free of burrs, that's where it stretches. Certificate needed.
 ; WORKS     see arm/study/layout/SHEET.md. First contact at J2 -12.5 and -190.5 degrees, solid step after about 12.5 more. Calculated, not tested
-; HOLES     2x 4.3 for M4x10 countersunk (12.9), 90 deg, 7.8 wide, sunk 0.7 below flush so 3.7 mm of thread hold. LONGER SCREWS PRESS INTO J3'S MOTOR. Countersinks not drawn.
+; HOLES     2x 4.3 for M4x10 countersunk (12.9), 90 deg, 7.8 wide, sunk 0.7 below flush so 3.7 mm of thread hold. LONGER SCREWS PRESS INTO J3'S MOTOR. Drawn: a 7.8 bore 0.7 deep, then the cone, on the face z 7.
 ;           2x 4.0 F7 (4.010 to 4.022) for 4 m6 pins pressed into the rear plate, drilled together with it. Drawn as 32-sided outlines: the true diameters are the ones written here
 ; IMPORT    run with VCAD_LOON_PATH set to the repo root
 
@@ -18,5 +18,7 @@
 [let blank [extrude 0.0 0.0 t [sketch 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 segs]]]
 [let hole [fn [x y d] [translate x y -1.0 [cylinder-n [/ d 2.0] [+ t 2.0] 32]]]]
 [let side [fn [s] [union [hole 58.4 [* s 16.0] 4.3] [hole 51.3 [* s 16.5] 4.0]]]]
-[pub let tab [difference [union [side 1.0] [side -1.0]] blank]]
+; heads on the face z = t, away from part 3's plate. The part is symmetric, so it can be turned over for the other end. Cones and bores are cut before the holes
+[let sink [fn [y] [union [translate 58.4 y [- t 2.45] [cone 2.15 3.9 1.75]] [translate 58.4 y [- t 0.7] [cylinder 3.9 1.7]]]]]
+[pub let tab [difference [union [side 1.0] [side -1.0]] [difference [union [sink 16.0] [sink -16.0]] blank]]]
 [root tab "al5083"]

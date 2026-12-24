@@ -48,15 +48,19 @@
 [pub let chest-block [difference [union [screws 2.15 0.0 20.0] [pins 0.0 20.0]] [union [union foot [union root ends]] [sector r1 r2 zp [- zf 0.4] b-mid b-half]]]]
 
 ; ---- part 1, chest plate, 7075-T6, 6.35 mm (4 mm 6061 was too weak, 6.0 gives 1.40 with loose screws, 6.35 gives 1.53). Outline as in study/arm-range/j1-stop, not final: rose's posts decide ----
-; "csk": the nine M3x12 (5.65 mm into the motor) are countersunk 90 deg, 6.0 across, 1.35 deep, in front, flush: the cable lies over them and the block covers their edge, so the motor goes on first
+; "csk": the nine M3x12 (5.65 mm into the motor) are countersunk 90 deg, 6.0 across, 1.3 deep, in front, flush: the cable lies over them and the block covers their edge, so the motor goes on first
 [let motor-screws [holes RS02_FRONT_PTS 3.4 -3.0 9.0]]       ; z -3 to 6, right through the plate
 [let back-screws [union [union [xy -47.0 27.5 -3.0 9.0 2.15] [xy -47.0 11.0 -3.0 9.0 2.15]] [union [xy -47.0 -36.5 -3.0 9.0 2.15] [xy -47.0 -47.0 -3.0 9.0 2.15]]]]
+; countersinks, 90 deg, flush in the front face: 4x 8.00 for M4 at the rear, 9x 6.00 for M3. Real cones: small end as wide as its hole, large end 0.5 past the face, cut before the holes. The block's four screws have their heads in its foot, not in the plate
+[let csk   [fn [d dh] [let r [/ d 2.0]] [let rh [/ dh 2.0]] [translate 0.0 0.0 [- zp [- r rh]] [cone rh [+ r 0.5] [+ [- r rh] 0.5]]]]]
+[let at    [fn [pts o] [fold [translate [nth [nth pts 0] 0] [nth [nth pts 0] 1] 0.0 o] [fn [a p] [union a [translate [nth p 0] [nth p 1] 0.0 o]]] [slice pts 1 [len pts]]]]]
+[let sinks [union [at #[#[-47.0 27.5] #[-47.0 11.0] #[-47.0 -36.5] #[-47.0 -47.0]] [csk 8.0 4.3]] [at RS02_FRONT_PTS [csk 6.0 3.4]]]]
 [let cyl   [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 128]]]]
 [let trim  [fn [r o] [intersection [cyl r -3.0 9.0] o]]]
 [let ears  [union [union [trim 73.5 [bx 0.0 -52.5 zpi 54.5 -29.0 zp]] [bx -55.0 5.0 zpi 0.0 38.5 zp]] [union [bx 0.0 9.0 zpi 54.5 37.0 zp] [trim 73.5 [bx -55.0 -52.5 zpi 0.0 -30.0 zp]]]]]
 [let cab-slot [turn 40.0 [bx 25.0 -6.0 -3.0 47.0 6.0 5.0]]]       ; the cable's inner end goes down here and runs outward over the motor's face
 [pub let plate [difference [union [union [cyl 22.0 -3.0 5.0] cab-slot] [union motor-screws [union [pins -3.0 9.0] [union [screws 2.15 -3.0 9.0] back-screws]]]]
-                       [intersection lim4 [union [cyl 54.0 zpi zp] ears]]]]
+                       [difference sinks [intersection lim4 [union [cyl 54.0 zpi zp] ears]]]]]
 
 [assembly
  #[[part "plate" plate "al7075"] [part "block" chest-block "steel"]]
