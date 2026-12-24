@@ -43,7 +43,7 @@
 [let BOARD #[#[-46.0 187.75] #[-39.25 187.75] #[-37.25 185.75] #[-37.25 178.0] #[37.25 178.0] #[37.25 185.75] #[39.25 187.75] #[46.0 187.75]
   #[46.0 239.3] #[39.25 239.3] #[37.25 241.3] #[37.25 250.0] #[-2.0 250.0] #[-2.0 253.0] #[-24.0 253.0] #[-24.0 250.0] #[-37.25 250.0] #[-37.25 241.3] #[-39.25 239.3] #[-46.0 239.3]]]
 ; ---- 1. Front upright, 7075-T6 plate 8 mm, waterjet or routed ----
-; M3 threads: drill 2.5. The converter sits 20 mm higher than in chest_mech.loon, over the angles; fuse bracket and USB clamp 6 mm lower
+; M3 threads: drill 2.5. The module for the head sits over the angles; fuse bracket and USB clamp 6 mm lower
 [let sheet-upright-front [cut [ext-x upright-pts XF [+ XF T_UP]] #[
   [arm-holes #[#[49.0 27.5] #[49.0 15.0] #[49.0 -34.5] #[48.0 -47.0]]]
   [m5-rows 44.0 54.0]
@@ -53,7 +53,7 @@
   [ext-x [rr-pts -60.0 60.0 272.0 298.0 12.0] 44.0 54.0]
   [both [fn [sy] [ext-x [rr-pts [- [* sy 43.5] 8.5] [+ [* sy 43.5] 8.5] 266.0 285.0 3.0] 44.0 54.0]]]                                ; deeper there for the shoulder motor's plug
   [both [fn [sy] [union [cx [* sy 41.25] 183.75 1.25 44.0 54.0] [cx [* sy 41.25] 243.3 1.25 44.0 54.0]]]]                           ; power board, in front: M3 threads
-  [both [fn [sy] [union [cx [* sy 45.0] 122.0 1.7 44.0 54.0] [cx [* sy 45.0] 172.0 1.7 44.0 54.0]]]]                               ; converter, behind: M3 through
+  [both [fn [sy] [union [cx [* sy 45.0] 122.0 1.7 44.0 54.0] [cx [* sy 45.0] 172.0 1.7 44.0 54.0]]]]                               ; holder of the 48 to 16.8 V module, behind: M3 through
   [union [cx -47.4 258.0 1.25 44.0 54.0] [cx -31.4 258.0 1.25 44.0 54.0]]                                                         ; clamp for the board's USB cable: M3 threads
   [union [cx 14.0 258.0 1.25 44.0 54.0] [cx -14.0 258.0 1.25 44.0 54.0]]]]]                                                       ; fuse bracket, behind: M3 threads
 ; ---- 2. Rear upright, 7075-T6 plate 10 mm, waterjet or routed. ----
@@ -106,3 +106,11 @@
   [if holes [cut b [map [fn [p] [cx [nth p 1] [nth p 2] [/ D_NK 2.0] [- [nth p 0] 1.0] [+ [nth p 0] [+ T_NK 1.0]]]] NK_HOLES]] b]]]
 [let sheet-neck [neck-bracket true]]
 [let neck-hole-list [fn [] [map [fn [p] [println "drill after folding, through, along x: diameter" D_NK " x from" [nth p 0] "to" [+ [nth p 0] T_NK] " y" [nth p 1] " z" [nth p 2] " below the top face" [- Z_NK [nth p 2]]]] NK_HOLES]]]
+
+; ---- 5. Seal for the wire slot, printed in soft TPU, pushed in from below once the wires are through and skul's part is on ----
+; 0.1 bigger than the slot all round, ends 0.3 under the bracket's top, never above it: skul's part stands flat there
+; six holes for 22 gauge, two in the middle for the USB pair (26 gauge). Each has a slit to the outside, so a wire goes in from the side. Silicone on the slits and round the wires
+[let seal-pts [fn [r0 r1 a] [flatten #[[arc 0.0 0.0 r1 [neg a] a 40] [arc 0.0 0.0 r0 a [neg a] 40]]]]]
+[let seal-wire [fn [a r] [rotate 0.0 0.0 a [union [cz 20.5 0.0 r 320.0 332.0] [ext-z #[#[20.5 -0.2] #[30.0 -0.2] #[30.0 0.2] #[20.5 0.2]] 320.0 332.0]]]]]
+[let print-slot-seal [cut [union [ext-z [seal-pts 16.4 24.6 60.3] [- Z_NK 7.0] [- Z_NK 0.3]] [ext-z [seal-pts 14.6 27.5 66.0] [- Z_NK 7.5] [- Z_NK T_NK]]]
+  [concat [map [fn [a] [seal-wire a 0.55]] #[-49.0 -35.0 -21.0 21.0 35.0 49.0]] [map [fn [a] [seal-wire a 0.45]] #[-7.0 7.0]]]]]
