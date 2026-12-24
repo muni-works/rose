@@ -20,6 +20,15 @@
 - Bottom corner of the middle bore: 0.1 at most, or a small groove. The tool's spigot has a sharp edge.
 - Inside corners of the wire channels and gaps: radius 1.5 is fine.
 
+## The one on the chest, under the neck
+
+`arm-chest-lathe`, written by `chest.mjs` from the EL05 one, 77.6 g. Everything the head touches is the same.
+- **No raised pad:** it stands on its whole face, 62 across. The chest plate has to be flat there, without a recess. Don't mix: a flat one over a recess has nothing under its screws.
+- **No pin holes.** Those are for a motor's disc, here friction holds.
+- Six M4 on a 24 circle, their heads 2.8 over the chest plate. Pick the length from that.
+- By hand: 100 N sideways on the crown gives 17.8 Nm at the plate, 123 N on the worst screw. Tightened to 2 Nm each holds about 2,500 N.
+- Exported file: closed, 0.023 off the drawing. The head's plate turns in and its contacts meet exactly as with the EL05 one.
+
 ## The 3.60 and the spring's force
 
 By hand, same sum as in `arm/tool/chuk-spring-load.mjs`, nothing tested. Each leaf is picked by measuring its claw. Lug, sheet, leaf height and measuring error all at their worst at once.
@@ -61,4 +70,5 @@ By hand, same sum as in `arm/tool/chuk-spring-load.mjs`, nothing tested. Each le
 **With the head's own contact ring** (`../ring/RING.md`): both files, ground first, no wrong pairs.
 
     sha256 arm-rs00-lathe.stl 4a17cdbdb9579e6a9d6eb20c02d8175ca4d48bd541d36c131f68c604dc3ae517
+    sha256 arm-chest-lathe.stl ece303cce7d9a9f9d6fe370d0d79dd3ad2e6384edd8834395558511bc8e0c078
     sha256 arm-el05-lathe.stl c61a748eb8a795fe4d3bbcba18999a4416f4c9e8c412b00a67b6d84abf8b5220
