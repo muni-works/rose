@@ -45,7 +45,7 @@ Ordinary printer, PETG or ASA, 0.4 nozzle. Not in the sum.
 |---|---|---:|---|
 | clip for the hand's wire on J7's front, same on both arms | `lymb_mini_j7.loon` | 1 | solid |
 | saddle for the wire on part 5's beam, same on both arms | `lymb_mini_j7.loon` | 1 | solid |
-| shoulder cover, front and rear half | not drawn yet | 2 | snap together at the seam |
+| shoulder cover, front and rear half | `lymb_mini_cover_shoulder.loon` | 2 | 29 + 30 g, standing on the seam, support inside under the round cap. Snap together, no screws. Go on before the upper arm cover |
 | upper arm cover: outer shell and lid | `lymb_mini_cover_upper.loon` | 2 | 40 + 34 g, standing on the elbow end. Support only under the round top. Two screws at the back, two snaps |
 | elbow cover: outer shell, lid and a small cap under J4's round end | `lymb_mini_cover_elbow.loon` | 3 | 32 + 10 + 5 g. One screw at the back, three snaps |
 | forearm cover: outer shell and lid | not drawn yet | 2 | two small screws, not visible from the front or outside |

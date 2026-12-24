@@ -473,8 +473,13 @@ True average over the worst 5 mm³, MPa, yield 435:
 
 | piece | file | size | held by |
 |---|---|---|---|
+| shoulder, front half 29 g and rear half 30 g | `lymb_mini_cover_shoulder.loon` | 92 x 100 x 99 together | each grips the narrow neck of part 2's cheek, two snaps join them, no screws |
 | upper arm, shell 40 g and lid 34 g | `lymb_mini_cover_upper.loon` | 143 x 89 x 51 | two M2.5x10 at the back, a snap in front and one round J2 |
 | elbow, shell 32 g, lid 10 g and cap 5 g | `lymb_mini_cover_elbow.loon` | 106 x 78 x 67 together | lid: one M2.5x10 at the back, a snap in front. Cap: two snaps |
+
+**Order:** shoulder halves, upper arm shell with the arm hanging, then swing the unpowered arm up by hand (J2 at -135 or further) and put the upper arm lid on, then the elbow. The other way round the shoulder halves don't pass the upper arm cover.
+
+**Shoulder, checked on the exported files:** closed, at most 0.03 off the drawing. Nothing touches metal, motor or wires in place, and both halves slide on freely over the bare arm. Swung from 0 to -189 in steps, the arm keeps 0.7 to the rear half (lid over the arcs) and 1.0 to the front one (front plate); the approved rule was 1.5 where something turns past. The nearest wire is drawn 0.15 away. Grip and snaps are not tried. A window 45 wide stays open over part 2's floor, J2's motor hides it.
 
 **Upper arm, checked on the exported files:** closed, at most 0.002 off the drawing. Ribs stand 0.2 off the metal, nothing touches metal, motors, plugs or wires, neither in place nor on the way on. The shell passes the front plate beside J2 with no air at one spot, less than 0.2 of overlap, it gives way there. The snaps are not tried.
 
