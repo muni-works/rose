@@ -129,7 +129,7 @@ With the output blocked, everything the motor draws becomes heat. Winding loss =
    - **Cool enough here isn't cool enough in the leg:** the knee motor's and the second ankle motor's heat is missing.
 8. Which value is it? The same as `motorTemp` the whole time: the sensor. If it differs: calculated. **Expect both:** the RS00's manual says the drive calculates each phase from its current and the sensor when stalled (260713, p. 9, lymb). It doesn't say which one it sends. **Until this step has shown it, treat the reported value as possibly wrong** (audit).
 
-**No fast rise from a warm motor.** That's the case of a real sit after a walk, but the margins above don't cover it. It comes as its own step once audit has seen the cold results.
+**No fast rise from a warm motor.** That's the case of sitting down after a walk, once rose has a valid way for the new legs, but the margins above don't cover it. It comes as its own step once audit has seen the cold results.
 
 **Pass:** in every run the reported value is never more than **10 C** below the **hottest phase,** worked out as above, not below the mean. That's the 10 points of reserve in nerv's rule: 10 % of 120 - 25 C.
 
