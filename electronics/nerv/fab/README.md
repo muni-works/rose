@@ -1,6 +1,6 @@
 # nerv: order files
 
-**Board with the pre-charge path at each port, 2026-12-24. Not checked by the coordinator yet. Order only with Cam's yes.** Prices and missing parts: [`../ORDER.md`](../ORDER.md). What is still open is in [`../STATUS.md`](../STATUS.md).
+**Board with the pre-charge path at each port, 2026-12-24. Checked by the coordinator on 2026-12-24. Order only with Cam's yes.** Prices and missing parts: [`../ORDER.md`](../ORDER.md). What is still open is in [`../STATUS.md`](../STATUS.md).
 
 | File | What |
 |---|---|

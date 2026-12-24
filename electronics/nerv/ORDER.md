@@ -1,6 +1,6 @@
 # nerv: what an order needs
 
-**Nothing is ordered. Order only with Cam's yes.** Board and shop files: this version, with the pre-charge path at each port (2026-12-24). The coordinator hasn't checked them yet.
+**Nothing is ordered. Order only with Cam's yes.** Board and shop files: this version, with the pre-charge path at each port (2026-12-24). Checked by the coordinator on 2026-12-24.
 
 **5 bare boards, 2 of them assembled.** Parts sit on both sides: 139 on top, 241 on the bottom, 380 per board, 131 part numbers. `2252e0c2` had parts on both sides too, so the kind of assembly doesn't change.
 
@@ -51,7 +51,7 @@ All five in **one parcel to JLC**. JLC [takes 2 %, $10 at least, and duty and 13
 - One motor of each type, to measure its capacitance (at most 0.1 mA flows).
 - **A test program. The firmware doesn't exist yet.**
 
-Not needed for that: pack, computer converter.
+Not needed for that: pack, the head's 16.8 V module.
 
 ## What could still make this version useless
 

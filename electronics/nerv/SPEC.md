@@ -3,7 +3,7 @@
 **Most of this page still describes the old 85 x 56 mm board (`klik`, `hart`, Ethernet, five ports). Corrected on 2026-12-24: the paragraph on the computer, `J11` to `J14`, the neck, and Control. For everything else [STATUS.md](STATUS.md) and `nerv.loon` count, not this page.**
 
 Replaces nerv v0.3 (`electronics/limb-controller/v03`, retired). Outline, holes and art: [../STANDARD.md](../STANDARD.md).
-No compute module: the computer is a bought Jetson dev kit in the head. Its data goes over USB-C (`J3`), the only data plug this board has for it, its power through `J2` and a converter. **No Ethernet, no neck CAN, no `hart` CAN, no operator panel plug.**
+No compute module: the computer is a bought Jetson dev kit in the head. Its data goes over USB-C (`J3`), the only data plug this board has for it, its power from the head's own battery, which a bought module behind `J2` charges. **No Ethernet, no neck CAN, no `hart` CAN, no operator panel plug.**
 
 ## Job
 Power entry and distribution, safety (hardware stop, reflexes, limp/hold while nogn is away), the actuator CAN buses, and the head's fused 48 V feed.
@@ -16,7 +16,7 @@ Power entry and distribution, safety (hardware stop, reflexes, limp/hold while n
 ## Connectors & Operator Panel (`klik` v0.1 HAT)
 - **Battery input (`J1`):** `XT90PW(2+2)-M` on `F.Cu` (pinout verified against `hart`: Pin 1 `+48V / VIN_RAW`, Pin 2 `GND`, Pin 3 `HART_CANH` [0.65 mm hole], Pin 4 `HART_CANL` [4.65 mm hole]). Input fuse `F1` (`0456040.DR`, 40 A) placed at `(42.93, 24.00)` mm with > 1.0 mm mechanical clearance to `J1`.
 - **Actuator ports (`J11`–`J14`):** 4× `XT30PW(2+2)-M` on left/right edges (pinout verified against `torc`: Pin 1 `VBUS48`, Pin 2 `GND`, Pin 3 `CAN_L`, Pin 4 `CAN_H`; corrected 2026-12-24).
-- **Neck:** no port of its own on the first robot's board (`J15` is gone). Its motors' plus shares `J13`, the head's 12 V comes from the converter, and the head has no stop contact.
+- **Neck:** no port of its own on the first robot's board (`J15` is gone). Its motors' plus shares `J13`, the head has its own battery, charged by a bought 48 V to 16.8 V module behind `J2`, and the head has no stop contact.
 - **USB-C (`J3`):** logic-only +5 V bench/flashing/black-box supply (OR'd with buck `+5V` via Schottky diodes `D4`/`D5`).
 - **Aux I/O (`J4`):** JST GH-4 (`SM04B-GHS-TB`) on `B.Cu` (`+5V, GND, UART4_TX, UART4_RX`), oriented outward toward the board edge (low-profile height ~2.9 mm on back side, clear of chassis ribs; suitable for an external ELRS or telemetry receiver).
 - **SWD (`J6`):** Tag-Connect `TC2030-IDC-NL` on `F.Cu`, silkscreened `"TC2030 SWD (front)"`.
