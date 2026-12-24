@@ -5,7 +5,8 @@ Read from the drawings, nothing tried on real parts. Threads and depths of the m
 | Where | Screw | Goes through | Goes into | In thread | Result |
 |---|---|---|---|---|---|
 | Computer, 4 | **M2.5 x 8** cap head (4.5 across) with thread lock already on it, **on a small coil spring,** see below | spring 3.2 long when set, board 1.6, hole about 2.75 | brass insert M2.5, hole 4.0 x 3.7, room for the tip to 4.7 | about 3.2 | **was wrong:** 2.5 holes meant for M3, which doesn't pass the board |
-| Shell from below, 2 | **M3 x 20, low head** (5.5 across, 2.0 high) | rear half, front half's lug, arm, 3.4 holes, seat at z 41 | plain nut in the arm's pocket, 5.6 wide, washer 9 across under it | whole nut, tip to z 61, pocket open to 65 | **was wrong in the text:** x 14 for the old frame, too short here |
+| Shell's front half, 2 | **M3 x 16, low head** (5.5 across, 2.0 high) | its lug, arm, 3.4 holes, seat at z 45.5 | plain nut in the arm's pocket, 5.6 wide, washer 9 across under it | whole nut, tip to z 61.5, pocket open to 65 | new: hidden, the rear half covers it |
+| Shell's rear half, 2 | **M3 x 20, low head** | its post, 3.4 hole, seat at z 38; pad on the arm | plain nut from above in the pad, washer 7 across pushed in from behind | whole nut, tip to z 58 | new: under the head, behind the neck |
 | Cameras, 4 each | **2.0 x 6** for plastic | camera board, 2.2 holes | shell's posts, 1.7 pilot | about 5 | **was wrong:** 2.2 doesn't pass a 2.2 hole freely. A 2.0 screw bites less in 1.7: try one in the real plastic |
 | Sound board, 1 | **2.0 x 6** for plastic | its 2.2 hole | shell's post, 1.7 pilot | about 4 | same as the cameras |
 | Left arm on the motor's disc, 4 | M4 x 8 cap head | steel sleeve 5 long, 6 across, in a 6.06 hole; head in a 7.66 hole | motor's disc, 3.5 deep | 3.0 | fits, 0.5 left before the bottom |

@@ -15,10 +15,16 @@ let step=0
 const lay=(g,a,b,p)=>{const e=.007*(++step%9);a+=e;b-=e*.7;if(area(p)>0)p=p.slice().reverse();return`[extrude 0 ${f(b-a)} 0 [sketch 0 ${f(g>0?a:-b)} 0 1 0 0 0 0 1 #[[polygon #[${p.map(q=>f(q[0])+' '+f(q[1])).join('  ')}]]]]]`}
 const at=(x,y,z,s)=>`[translate ${f(x)} ${f(y)} ${f(z)} ${s}]`,yc=(g,x,a,b,z,r)=>at(x,g>0?a:-b,z,`[rotate -90 0 0 [cylinder ${r} ${f(b-a)}]]`),zc=(x,y,z,r,h)=>at(x,y,z,`[cylinder ${r} ${h}]`),box=(x0,x1,z0,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]
 const circ=(r,lo=-99,m=96)=>{const p=[];if(lo>-r){const e=Math.acos(-lo/r);for(let i=0;i<=m;i++){const t=-Math.PI/2+e+(2*Math.PI-2*e)*i/m;p.push([AX+r*Math.cos(t),AZ+r*Math.sin(t)])}}else for(let i=0;i<m;i++){const t=(i+.37)*2*Math.PI/m;p.push([AX+r*Math.cos(t),AZ+r*Math.sin(t)])}return p}
-const LOW=-7.2,SC=[12.5,37] // shell screw from below, x and |y|
+const LOW=-7.2,SC=[12.5,36],SR=[-43,26.5] // shell screws from below, x and |y|: front half, rear half
 const front=g=>{const[x,y]=SC,Y=g*y,hx=[];for(let i=0;i<6;i++)hx.push(`${f(2.8/Math.cos(30*R)*Math.cos((i*60+30)*R))} ${f(2.8/Math.cos(30*R)*Math.sin((i*60+30)*R))}`)
  return[zc(x,Y,49,1.7,12),`[extrude 0 0 9 [sketch ${x} ${Y} 56.27 0.9998476952 0.0174524064 0 -0.0174524064 0.9998476952 0 #[[polygon #[${hx.join('  ')}]]]]]`, // nut goes in from above
   at(x-4.7,g>0?y-4.7:-y-4.7,55.4,`[cube 12 9.4 1]`)]} // washer 9 across slides in from the front, under the nut
+// rear half's screw: pad beside the arm's rear end, over the shell's post. Nut from above, washer 7 across from behind
+const PAD=[47.5,57.2],rear=g=>{const[x,y]=SR,Y=g*y,hx=[0,1,2,3,4,5].map(i=>`${f(2.8/Math.cos(30*R)*Math.cos((i*60+1)*R))} ${f(2.8/Math.cos(30*R)*Math.sin((i*60+1)*R))}`)
+ const pad=(a,b,x1)=>lay(g,a,b,[[-45.8,PAD[0]],[x1,PAD[0]],[x1,PAD[1]],[-47.7,PAD[1]],[-47.7,49.4]])
+ // behind it runs the air duct's slope, inside it the neck
+ return[[pad(23.3,g>0?32.4:31.4,-38.4),pad(21.7,23.4,-40.3)],
+ [bar([x,Y,46],[x,Y,56],1.7,20),`[extrude 0 0 9 [sketch ${x} ${Y} 54.17 1 0 0 0 1 0 #[[polygon #[${hx.join('  ')}]]]]]`,at(x-12,Y-3.7,53.3,'[cube 15.7 7.4 1]'),at(-52,g>0?18:-32.3,40.013,'[cube 14.5 14.3 7.487]')]]}
 // thread for the computer's M2.5 screws: brass insert level with the post's top (hole 4.0 x 3.7, below it room for the screw's tip)
 const INS=[2,3.7],TIP=[1.4,4.7]
 // rests: place on the shell's inside, direction to it, start on the post or bar, radius. Pad 5 across, drawn GAP short of the shell, shims fill that to 0.1 to 0.2
@@ -46,7 +52,7 @@ const parts={}
  const[ps,pc]=posts(1,[0,0],[9,36,77.4],[-5,34.3,72.2],[86,0],[-41,34,54],[[27.07,43.34,109.04],[.1,.99,.03]],[[-47.03,39.84,54.77],[-.42,.89,.15],[-42,34.73,52.73]]);
  for(const a of[-15,45,105,165]){const x=AX+12*Math.cos(a*R),z=AZ+12*Math.sin(a*R);c.push(yc(1,x,21,27.1,z,3.03),yc(1,x,27,44,z,3.83))} // steel sleeve 6 across, 5 long, under each M4's head: it stands on the disc and carries the head
  for(const a of[15,135])c.push(yc(1,AX+9.5*Math.cos(a*R),21,25.5,AZ+9.5*Math.sin(a*R),2.03))
- parts.left=[s,c,ps,[...pc,...front(1)]]}
+ const[rs,rc]=rear(1);s.push(...rs);parts.left=[s,c,ps,[...pc,...front(1),...rc]]}
 { // right: hub on the turned pin, then 0.5 of gap, then the catch ring round the pin's thin end
  step=4
  const s=[],c=[]
@@ -61,7 +67,7 @@ const parts={}
  s.push(lay(-1,28.7,36.9,[[-20.4,44.1],[-20.4,58.9],[-34,58.6],[-45.03,58],[-45.03,50.6],[-42.4,48.3],[-38,46.6]]))
  s.push(lay(-1,28.4,40.6,box(6.6,16.5,50.7,59.2)))
  const[ps,pc]=posts(-1,[0,58],[16,-33,81],[-5,-33.8,72.4],[86,58],[-41,-32.8,53],[[29.53,-46.52,102.75],[.2,-.98,.05]],[[-46.68,-38.08,51.87],[-.17,-.8,-.57],[-42,-33.76,53.91]]);
- c.push(yc(-1,AX,24,31.65,AZ,7.05),yc(-1,AX,31,38,AZ,4.4),...front(-1));parts.right=[s,c,ps,pc]}
+ c.push(yc(-1,AX,24,31.65,AZ,7.05),yc(-1,AX,31,38,AZ,4.4),...front(-1));const[rs,rc]=rear(-1);s.push(...rs);parts.right=[s,c,ps,[...pc,...rc]]}
 for(const n of['left','right']){const[s,c,ps,pc]=parts[n],pipe=(a,b)=>`[pipe ${a[0]}
 ${[...a.slice(1).map(q=>'  [union '+q+']'),...b.map(q=>'  [difference '+q+']')].join('\n')}]`;fs.writeFileSync(`${D}/print-arm-${n}.loon`,`;; Neck's ${n} arm (the robot's own ${n}) with two posts for the computer. PA12, printed in one piece. DRAWING, do not make, nothing tested. Written by print-arms.mjs.
 ;; Posts and body are built apart and joined once: joined one by one, the export bent the posts.
