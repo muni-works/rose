@@ -23,16 +23,17 @@ Files are in `arm/`, the left arm's shapes in `lymb_mini_left.loon`. **Right and
 |---|---|---|---:|---:|---:|
 | shoulder plate | `lymb_mini_shoulder.loon` | 7075-T651, 6.35 mm | 1 | 149 g | $40 |
 | J1's stop block | `lymb_mini_shoulder.loon` | 42CrMo4, hardened and tempered, 700 MPa yield or better | 1 | 70 g | $180 |
-| 2, **do not make yet,** needs the new part 3 | `lymb_mini_part2.loon` | 7075-T651 | 1 | 248 g | $520 |
-| 3: front plate, rear plate, cup | `lymb_mini_part3.loon` | 7075-T651 | 1 + 1 + 1 | 73 + 104 + 44 g | $490 together |
+| 2 | `lymb_mini_part2.loon` | 7075-T651 | 1 | 248 g | $520 |
+| 3: front plate, rear plate, cup | `lymb_mini_part3.loon` | 7075-T651 | 1 + 1 + 1 | 72 + 100 + 44 g | $490 together |
 | 4 | `lymb_mini_part4.loon` | 7075-T651 | 1 | 116 g | $250 |
 | 5 | `lymb_mini_part5.loon` | 7075-T651 | 1 | 139 g | $250 |
 | J4's stop ring, **do not make yet** | `lymb_mini_part5.loon` | 7075-T651 | 1, and 1 spare | 11 g | $80 |
 | elbow pieces, same on both arms | `lymb_mini_part5.loon` | 3003-O, 4 mm sheet, **not 5** | 2, and 2 spare | 1.2 g | $15 a pair |
-| J2's tab, same on both arms | `lymb_mini_j2_tab.loon` | 5083-O, 7 mm sheet | 1, and 2 spare | 14 g | $5 |
+| J2's arcs, same on both arms | `lymb_mini_j2_arcs.loon` | 3003-O, 1/8 inch sheet (3.175) | 2, and 4 spare | 1.3 g | $8 |
+| lid of J2's stop | `lymb_mini_j2_arcs.loon` | 7075-T651 | 1 | 4 g | $60 |
 | J2's bearing pin, same on both arms | `lymb_mini_j2_pin.loon` | 42CrMo4, hardened and tempered, 700 MPa yield or better, turned | 1 | 22 g | $40 |
 
-A new tab is also the gauge for the old one. Order text for the two soft sheets: [SHEET.md](../study/layout/SHEET.md#order-text-for-the-two-soft-sheets).
+Order text for the two soft sheets: [SHEET.md](../study/layout/SHEET.md#order-text-for-the-two-soft-sheets).
 
 **Every 7075 plate and block needs its certificate:** T651, and at least 435 MPa yield and 510 breaking in the thickness that's bought. Thicker blocks are guaranteed less, so check part 2's block before ordering ([Gould Alloys' minimums](https://gouldalloys.com/resources/data-sheets/view/Aluminium-Alloy-QQ-A-25012-T651-Plate_221)).
 
@@ -45,7 +46,7 @@ A new tab is also the gauge for the old one. Order text for the two soft sheets:
 | motors | $1,086 |
 | milled parts, plate, soft pieces | $3,300 |
 | stop blocks and bearing pins | $440 |
-| spares (two tabs, a pair of elbow pieces, a ring per arm) | $210 |
+| spares (four J2 arcs, a pair of elbow pieces, a ring per arm) | $250 |
 | bush, screws, wire, gauge | $140 |
 | **together** | **about $5,200** |
 
@@ -70,8 +71,7 @@ All class 12.9. **Too long is as bad as too short:** most of these holes are bli
 | plates to the cup's ring | M3x12 countersunk | 4 |
 | plates to the cup's posts | M3x8 countersunk | 4 |
 | plates to the cup | 3 m6 x 8 pin | 4 |
-| J2's tab | M4x10 countersunk | 2 |
-| J2's tab | 4 m6 x 10 pin | 2 |
+| lid of J2's stop | M3x8 countersunk | 4 |
 | part 4 to J3's output | M3x18 low head | 6 |
 | J4's motor to part 4 | M3x8 cap head | 4 |
 | stop ring to J4 | M3x6 countersunk | 5 |

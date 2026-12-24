@@ -10,7 +10,7 @@ Decided by the coordinator, 2026-12-24. Calculated from the drawn metal, covers 
 
 ```
                  -190  straight up, end of travel
-                   |     (tab touches at -190.5)
+                   |     (arc touches at -190.5)
                    |
    body            |
    ______          |
@@ -20,12 +20,12 @@ Decided by the coordinator, 2026-12-24. Calculated from the drawn metal, covers 
   |      |         | \
   |______|         |  \
                    |   -15.5  end of fast movement
-                   |-12.5  the arm stands here, the tab touches
-                 -10  plumb: BEHIND the tab, can't be reached
+                   |-12.5  the arm stands here, the arc touches
+                 -10  plumb: BEHIND the arc's touch, can't be reached
                 0  solid step closed, 10 deg inward of plumb: only in a hard fall
 ```
 
-Not to scale. A number closer to zero than -12.5 is never a valid limit: it lies behind the tab.
+Not to scale. A number closer to zero than -12.5 is never a valid limit: it lies behind the soft arc's touch.
 
 ## J2
 
@@ -36,14 +36,14 @@ Not to scale. A number closer to zero than -12.5 is never a valid limit: it lies
 | -187 to -190 | slow only, same numbers |
 
 - The program slows J2 down so it enters a slow zone with at most 10 deg/s. **That has to be in before J2 is powered for the first time.**
-- When J2 is in the lower slow zone and another arm joint or the body moves fast, J2 goes out to -15.5 first. Arm swing must not knock on the tab.
-- **The program has to notice a stuck J2.** A program rule: it protects the tab only while the program runs. Wording agreed with nerv on paper, not written. **Test it without load first, then with a dead weight.** Stuck is when this lasts longer than 0.2 s:
+- When J2 is in the lower slow zone and another arm joint or the body moves fast, J2 goes out to -15.5 first. Arm swing must not knock on the arc.
+- **The program has to notice a stuck J2.** A program rule: it protects the arcs only while the program runs. Wording agreed with nerv on paper, not written. **Test it without load first, then with a dead weight.** Stuck is when this lasts longer than 0.2 s:
   1. **Between the slow zones:** the target is moving or has moved within the last second, it's more than 3 degrees from the measured angle, and J2 has moved less than 0.5 degrees towards it, whatever the torque. A torque threshold wouldn't work here: lifting 0.35 kg level leaves only 2.1 of the 8.5 N·m, so it would never trip. The arm's weight is always sent along as torque, so a healthy arm shouldn't lag 3 degrees without moving. If the bench shows that it does when starting up, the 3 degrees get raised. Then J2 **holds where the arm is:** target = measured angle, extra torque = only the calculated weight, not the last measured torque, so it doesn't keep pushing against whatever or whoever is in the way.
-  2. **Lower slow zone:** torque over 5 N·m. Then J2's torque is **cut.** The hanging arm drops 3 degrees at most. J2 stays off until someone has looked at the tab.
+  2. **Lower slow zone:** torque over 5 N·m. Then J2's torque is **cut.** The hanging arm drops 3 degrees at most. J2 stays off until someone has looked at the arcs.
   3. **Upper slow zone:** torque over 5 N·m. Then J2 **holds** as in 1, with 5 N·m at most. **Never cut there: a raised arm would fall all the way.**
   - **Holding ends** (coordinator, 2026-12-24): after it the arm is lowered slowly or gets a normal Stop, within the time and temperature limits [below](#j2s-torque).
-- **If the motor sticks at its full 17 N·m:** harmless when the arm already lies on the tab. The strip sees 104 MPa at a steady push, its yield is at least 125; if the torque comes suddenly, about 0.06 degrees stay. With a run-up over the 3 degrees it arrives with 0.9 J and the tab stays bent by about 1.3 degrees. At 5 N·m and 10 deg/s nothing stays.
-- **Upper end:** the tab touches at -190.5, but the shoulder cover meets the chest at -191.5 (J1 60 to 100) to -192.5 (J1 0). So 3 degrees past vertical doesn't fit, and the tab can't bend far there before the covers press on each other.
+- **Every push on an arc leaves a trace,** counted with the weakest sheet: 5 N·m about 0.5 degrees, a motor stuck at its full 17 N·m about 1.3. Above 1.5 both arcs get swapped, [how to see it](SHEET.md#j2s-stop-two-soft-arcs).
+- **Upper end:** the arc touches at -190.5, but the shoulder cover meets the chest at -191.5 (J1 60 to 100) to -192.5 (J1 0). So 3 degrees past vertical doesn't fit, and the arc can't give much there before the covers press on each other.
 - Both arms can point straight up at the same time: they stand parallel, 297 mm apart, with the head between them.
 - **Head beside a straight arm** (skul, calculated from the drawings): 31 mm of air with the arm straight up, 13 mm at 5 degrees past that, touching by 10 past. J2 at -190 is straight up, so today's limit is fine. A bent elbow wasn't looked at.
 
