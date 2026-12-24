@@ -19841,7 +19841,7 @@
 					)
 				)
 			)
-			(property "Value" "33.2k (RIWRN, 17.9 A)"
+			(property "Value" "47.5k (RIWRN, 12.5 A)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -19944,7 +19944,7 @@
 					)
 				)
 			)
-			(property "Value" "15u 10V (CTMR, 0.24 s)"
+			(property "Value" "22u 10V (CTMR, 0.35 s)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -23251,7 +23251,7 @@
 					)
 				)
 			)
-			(property "Value" "33.2k (RIWRN, 17.9 A)"
+			(property "Value" "47.5k (RIWRN, 12.5 A)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -23354,7 +23354,7 @@
 					)
 				)
 			)
-			(property "Value" "15u 10V (CTMR, 0.24 s)"
+			(property "Value" "22u 10V (CTMR, 0.35 s)"
 				(at 0 -2.54 0)
 				(effects
 					(font
@@ -49445,7 +49445,7 @@
 				)
 			)
 		)
-		(property "Value" "33.2k (RIWRN, 17.9 A)"
+		(property "Value" "47.5k (RIWRN, 12.5 A)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -49493,7 +49493,7 @@
 				)
 			)
 		)
-		(property "Value" "15u 10V (CTMR, 0.24 s)"
+		(property "Value" "22u 10V (CTMR, 0.35 s)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -50867,7 +50867,7 @@
 				)
 			)
 		)
-		(property "Value" "33.2k (RIWRN, 17.9 A)"
+		(property "Value" "47.5k (RIWRN, 12.5 A)"
 			(at 0 -3.81 0)
 			(effects
 				(font
@@ -50915,7 +50915,7 @@
 				)
 			)
 		)
-		(property "Value" "15u 10V (CTMR, 0.24 s)"
+		(property "Value" "22u 10V (CTMR, 0.35 s)"
 			(at 0 -3.81 0)
 			(effects
 				(font

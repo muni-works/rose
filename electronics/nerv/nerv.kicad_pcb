@@ -3431,7 +3431,7 @@
 				)
 			)
 		)
-		(property "Value" "15u 10V (CTMR, 0.24 s)"
+		(property "Value" "22u 10V (CTMR, 0.35 s)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-0000000000e4")
@@ -3687,7 +3687,7 @@
 				)
 			)
 		)
-		(property "Value" "15u 10V (CTMR, 0.24 s)"
+		(property "Value" "22u 10V (CTMR, 0.35 s)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-0000000000f6")
@@ -12420,7 +12420,7 @@
 				)
 			)
 		)
-		(property "Value" "33.2k (RIWRN, 17.9 A)"
+		(property "Value" "47.5k (RIWRN, 12.5 A)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-00000000030f")
@@ -12977,7 +12977,7 @@
 				)
 			)
 		)
-		(property "Value" "33.2k (RIWRN, 17.9 A)"
+		(property "Value" "47.5k (RIWRN, 12.5 A)"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(uuid "00000000-0000-0000-0000-000000000336")

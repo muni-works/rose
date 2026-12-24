@@ -1,5 +1,5 @@
 **WITHDRAWN: never order commit 284e3508, nor any version before it (coordinator, 2026-12-24).** All five current shunts sat on the wrong footprint: our 1 and 2 mOhm parts have terminals 2.21 mm long, the pads were those for 1.19 mm (Vishay 30108, page 2). About 1 mm of bare terminal at battery voltage lay over other nets, `STOP_KILL` among them, with only solder mask between. Other parts reached past their pads too.
-**This version fixes that and `fab/` belongs to it. The coordinator hasn't checked it yet, so DO NOT ORDER.** What changed: [Changes from 284e3508](#changes-from-284e3508).
+**This version fixes that and `fab/` belongs to it. The coordinator checked its copper (`c6d2c6a2`), only values changed since. Still not released: DO NOT ORDER.** What changed: [Changes from 284e3508](#changes-from-284e3508).
 
 **2026-12-23: circuit for the first robot (90 x 75 mm). Reviewed by the coordinator. Routed again after the check for single broken parts. Not released for order. DO NOT ORDER.**
 - `nerv.loon` and `nerv.kicad_sch` are new. **`place/`, `renders/`, `SPEC.md` and `VALUES.md` still describe the old 85 x 56 board.** `fab/` has the order files of this board. The log is in `HISTORY.md`.
@@ -161,19 +161,29 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - The sensors notice heat, not its cause: a long hard run on a good board can also reach 60 C. At a few ampere the fault may stay unnoticed, `Q1` then stays cooler too.
   - `U26` can be off by 15 C (ST, table 4). Before the first session compare it once with a thermometer at room temperature and store the difference. `U7`: use ST's stored calibration values.
 
-**Port trips** (new values, approved by the coordinator on 2026-12-23). All four: 17.9 A (17.1 to 19.2) after a delay, and a higher limit at once.
+**Port trips** (coordinator, legs 2026-12-23, arms 2026-12-24). Legs 17.9 A, arms 12.5 A, both after a delay, and a higher limit at once.
 
 | | Legs `J11`, `J12` | Arms `J13`, `J14` |
 |---|---|---|
-| Opens at once | 52 A (45 to 60) | 30 A (26 to 35) |
-| 17.9 A opens after | 0.35 s (0.19 at the least) | 0.24 s (0.13 at the least) |
+| Opens at once | 52 A (44 to 61) | 30 A (25 to 35) |
+| Opens after a delay | 17.9 A (16.7 to 19.7) | **12.5 A (11.5 to 14.0)** |
+| The delay | 0.35 s (0.19 to 0.52) | 0.35 s (0.19 to 0.52) |
 | Most the motors draw | 32 A with the 28 A limit written every 5 ms, 49 A without it (rose, simulated) | 25 A with a control fault and the waist (lymb, calculated) |
 | Longest above 17 A | 157 ms, walking backward, with that limit | not simulated |
 | Motors on it | 6 | neck's side 9 (arm 6, gripper, neck 2), waist's side 8 (arm 6, gripper, waist) |
 | Transistor's 125 C curve, charging 330 uF per motor | 0.64, worst parts 0.77 | 0.54, worst parts 0.68 |
 | The same, switched on into a dead short | **0.98, worst parts 1.34** | 0.78, **worst parts 1.07** |
 
-- **Trip points calculated again for the right shunt pads (2026-12-24), from TI's limits (SLUSEE5E) with 1 % each for shunt and resistor:** ports 17.9 A (17.1 to 19.2), at once 52 A (44.7 to 59.7) on a leg and 30 A (26.0 to 34.6) on an arm. Main breaker 35.8 A (34.2 to 38.4) after its delay, 80 A (68.6 to 91.6) at once. So they stay as they were.
+- **Trip points calculated again (2026-12-24)** for the right shunt pads, from TI's limits (SLUSEE5E), 1 % each for shunt and resistor, and their drift 80 C warmer: 2 % for the shunt (Vishay 30108: 250 ppm per degree), 0.6 % for the resistor assumed.
+
+  | | Set to | Without drift | With drift |
+  |---|---|---|---|
+  | Leg ports, after the delay | 17.9 A | 17.1 to 19.2 | 16.7 to 19.7 |
+  | **Arm ports, after the delay** (`R502`, `R602` 47.5k) | 12.5 A | 11.8 to 13.6 | **11.46 to 14.0** |
+  | Main breaker, after its delay | 35.8 A | 34.2 to 38.4 | 33.4 to 39.5 |
+  | Leg ports, at once | 52 A | 44.7 to 59.7 | 43.8 to 60.9 |
+  | Arm ports, at once | 30 A | 26.0 to 34.6 | 25.5 to 35.4 |
+  | Main breaker, at once | 80 A | 68.6 to 91.6 | 67.3 to 93.4 |
   - The sense tracks leave from the shunt's own sense pads between the big ones, and those now lie where Vishay's drawing has them. Then the shunt is as exact as it's sold, 1 %.
   - The old pads could have added up to 0.4 % on the 2 mOhm shunts and 0.7 % on `RS1` (estimated): 17.84 instead of 17.92 A, 35.6 instead of 35.8 A. The 12 and 15 A rules would have come 0.05 A early.
 - **Legs stay at 17.9 A with eight wires per pole** (2026-12-24). 12.5 A for a thinner cable was tried on paper: one leg lowering and lifting the robot by 150 mm stays above 11.6 A for up to 1.9 s, and even above 14.3 A for 1.2 s (rose, simulated). A trip would drop the robot.
@@ -208,7 +218,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - Cost: 6 mm2 of ground on the front (0.2 % of that layer), nothing on the other three ground layers. The drains gained 1.2 to 4.6 mm2 each. No track or part moved. The new transistor makes less than half the heat: 0.7 instead of 1.8 W at 17.9 A.
 - The shares come from ngspice. Each transistor model was compared with its data sheet at two independent points, transfer curve and gate charge. The 125 C curves are read at 58 V. `Q21` to `Q24` were first scaled from PSMN2R3. With a model from their own sheet the shares move by 0.01 at most.
 - Legs: without the limit on all motors together a leg can reach 49 A, more than the 45 A the port may open at. In a real fall the port may open.
-- **Arm wire, corrected on 2026-12-24: 17.9 A lasting isn't surely below the wire's 150 C.** 16 AWG in 50 C air, by how well the wire is cooled (calculated, nothing measured): 91 to 210 C with silicone, 114 to 362 C with thin ETFE. The earlier "below 150 C even in 80 C air" was for a wire in free air. So the port's 17.9 A doesn't protect the arm wire, see the next section. With torque limits set an arm draws 10 A at most. Only a control fault on an empty battery gets to 19.6 A for 0.3 s (lymb, calculated, +-30 %).
+- **Arm wire, corrected on 2026-12-24: 17.9 A lasting isn't surely below the wire's 150 C.** 16 AWG in 50 C air, by how well the wire is cooled (calculated, nothing measured): 91 to 210 C with silicone, 114 to 362 C with thin ETFE. The earlier "below 150 C even in 80 C air" was for a wire in free air. That's why the arm ports open at 12.5 A. At the top of the tolerance, 14 A lasting, silicone comes to about 130 C (143 in 60 C air) up to joint 4. The thinner wire after it isn't protected, see "Arm cable". With torque limits set an arm draws 10 A at most. Only a control fault on an empty battery gets to 19.6 A for 0.3 s (lymb, calculated, +-30 %).
 - Plug, XT30PW(2+2) (Amass data sheet): 15 A rated, below 60 C rise after 4 h; 30 A for 1 min; up to 120 C. With 16 AWG it gives 20 A for a 60 C rise. So 17.9 A means about +48 C (fine up to 72 C air), 19.2 A about +55 C (up to 65 C air).
 - **A hard short in any motor cable usually drops the whole robot at once**, neck and arms too, because the breaker opens with the port. The arms aren't lowered first. Accepted by the coordinator for the first robot, **only in its support or on a rope**. So every motor cable has to be guided and held well (rose, skul).
 - **Next version:** a port transistor that takes a dead short at switch-on. **Open, before walking without a rope:** that whole-robot drop, the 28 A limit for all motors together (see the first power-up), nothing on the robot stops anybody from charging with the cut-off closed (see the parts around the board), a `Q1` that shorts during a session and stays hidden until the next hand check, and a `Q1` whose gate is only partly on (roughly 3 to 5 V), which the hand check can't find.
@@ -239,7 +249,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     | When | Signal | Threshold | Smallest fault it can miss |
     |---|---|---|---|
     | Before every closing of the breaker, all ports off | `VBUS_ADC` against `VIN_ADC`, 25 ms into the pre-charge | more than 3 V apart. `R10` turns 25 mA into 3 V, good is about 0.2 to 0.3 V | 42 mA, 2.1 W in `Q11` (about 1.2 kOhm), with both dividers at the end of their tolerance. Only if something behind the port takes current |
-    | A port trips | `PORT_FLT` low, as an interrupt | legs 52 A at once, 17.9 A after 0.35 s; arms 30 A at once, 17.9 A after 0.24 s | none above that. A dead port chip may not report |
+    | A port trips | `PORT_FLT` low, as an interrupt | legs 52 A at once, 17.9 A after 0.35 s; arms 30 A at once, 12.5 A after 0.35 s | none above that. A dead port chip may not report |
     | That chip is dead or silent | sum of the four `P*_IMA` against `HS_IMON` | more than 5 A apart for 1 ms | 5 A, up to about 190 W with the motors still awake. The next row catches that |
     | The same, motors still fed through `Q11` | each motor's own bus voltage against `VBUS_ADC`, see below | more than 3 V apart in 4 readings in a row, 20 ms | 3 V times the port's current, 54 W at 17.9 A. For that the last rule below |
     | A port is off, breaker on (changing a hand) | motors on that port | one still answers | less than its motors need to run, a few watts at most (estimated) |
@@ -312,7 +322,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - The reason: after joint 4 only 22 AWG fits so far, and nothing on this board opens at the current that wire can take.
 - Which arm carries what: **waist (power and CAN) on the left arm's port `J14`, neck power on the right arm's port `J13`** (rose, 2026-12-24).
 - Wires (lymb): 16 AWG silicone from the chest to joint 4, branches up to joint 4 also 16 AWG, 22 AWG after it.
-- **Every crimp is measured**, with a limit in milliohm in the instructions. The limit isn't set yet.
+- **Every crimp is measured** with four contacts at 5 A or more, over 30 mm with the crimp in the middle, at room temperature: 16 AWG at most 0.6 mOhm, at joint 4's plug at most 0.9 mOhm (lymb's own figures, no standard behind them).
 - **Second layer, in the program.** Limits per stretch (lymb, calculated, nothing measured). They replace the 14.3 A for 2 s with up to 20 s of steps above, for the arms:
 
   | Stretch | Lasting | For a while |
@@ -322,17 +332,18 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   | Joint 4 to hand | 4 A | 5 A for 20 s, 9.4 A for 6 s |
 
   - Counted as heat: warming up with 52, 32 and 20 s, cooling down with 300 s (16 AWG) and 120 s (22 AWG). **After a restart the wires count as hot.**
+  - First tests with an empty hand, joint 2 at 6 N.m: with 0.35 kg level it needs 6.4 (coordinator, 2026-12-24).
   - Start at 2 A for the whole port: arm hanging, one joint at a time, no waist or neck motors. 4 A only once a wire's temperature was measured.
   - Joint 3 only from -130 to +130 degrees. If it reads more than that at power-on, it isn't enabled.
-- **Coming with the lower cut-off: when a port's averaged current rises above 9 A, the program takes load off that port so that it stays under 9.5 A** (coordinator, 2026-12-24). Details not settled, nothing tested:
+- **`J14`: the planner keeps arm plus waist under 9.5 A beforehand, with 30 % for the uncertainty** (coordinator, 2026-12-24). Second layer: when a port's averaged current rises above 9 A, the program takes load off that port. Nothing tested yet:
+  - Calculated at 36 V, averaged over 0.35 s (lymb, rose): hardest normal movement with the waist at 5 N.m 7.7 A, 10.0 with the 30 %. On `J13` with the neck 7.3 A, 9.5 with them. Holding still about 1.7 A.
   - **The waist never goes below 5 N.m, walking or standing** (rose, 2026-12-24, replaces the earlier 2 and 4 N.m). Simulated while walking, with a shove and a hard arm movement (an upper bound by hand): at 4 N.m and below the body turned 60 to 79 degrees, the waist's end stop is planned at 45. At 5 N.m 31 degrees, no fall in 16 runs. Standing with a hard arm movement wasn't simulated.
   - **The arm gives way by slowing down, its torque limits stay as they are** (lymb, 2026-12-24, calculated). Most of the current is torque times speed: the hardest normal movement draws 6.8 A at 36 V, holding the same arm still about 1.7 A.
     - Joints driven against their load: target speed to zero in a straight 100 ms ramp, all together, then hold. From 2.5 rad/s gravity does nearly all the braking. In 50 ms the motor would have to brake against the lift.
-    - Joints being lowered hardly draw any current, but 100 ms would take 12.2 N.m, more than the 8.5 limit. They get about 300 ms (8.3 N.m, nerv, calculated), not a free run to their target: otherwise the arm leaves its planned path and can hit the body. Not agreed with lymb yet.
-    - Waist and arm at the same time, not one after the other. Average over 50 ms, then the ramp: 150 ms and the bus, the port trips after 210 ms at the earliest. Its timer only runs above the trip point. If it's too tight, the averaging gets shorter, not the ramp.
+    - Joints being lowered hardly draw any current, but 100 ms would take 12.2 N.m, more than the 8.5 limit. They get 300 ms: 8.3 N.m and about 21 degrees from 2.5 rad/s (agreed with lymb). They don't run on to their target, or the arm leaves its planned path. **So the planner never lowers a joint faster than it can stop before its limit or the body.** First tests, empty hand: 1.5 rad/s, 240 ms, 10 degrees.
+    - Waist and arm at the same time, not one after the other. Average over 50 ms, then the ramp: 150 ms and the bus, the port trips after 190 ms at the earliest. Its timer only runs above the trip point. If it's too tight, the averaging gets shorter, not the ramp.
   - This only prevents false trips. What protects the wire is the hardware.
-- **Proposed, not decided, waits for Cam:** one 4 A fuse per arm in line before the thin wire (Littelfuse 0251004), in a stretch that doesn't move, sleeved, held on both sides, within reach. Before any order its sheet has to be read from an official copy.
-- **Coming as a separate change, values only:** the arm ports down to about 12 A, with a longer delay. Until then this board has 17.9 A on all four.
+- **Proposed, not decided, waits for Cam:** one 4 A fuse per arm in line before the thin wire (Littelfuse 0251004), beside joint 4's plug, sleeved, held on both sides, within reach. It fits (lymb: room for 22 mm of length, 5.2 mm thick). Behind it are only joint 7 and the hand: about 0.4 A lasting, 1 A in slow work, 3.5 to 5 A for 1 s with the hand stalled (lymb, calculated). The wire after it becomes 20 AWG, that fits too. Before any order its sheet has to be read from an official copy.
 
 **Voltages still over the rating (76 rows, `nerv.volts.over`), all only after a part has already failed, except the last two.** 45 were accepted by the coordinator. New since then: the rows of pins that now count as hit by a dead chip, and the 9.2 V rows. `U1`'s gate stays under its 100 V, but only just: 99.5 V signed, see below.
 
@@ -442,7 +453,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - Speeds: 1, 3, 5, 7.6, 10, 13 rad/s, five times each. First with commands going on, then with `canTimeout`. From 5 rad/s on each step needs the coordinator's yes.
   - **Stop at 62 V: no higher speed, type not passed.** Pass: never above 62 V, the motor goes off by itself every time, and it doesn't come back by itself.
 - `U2`, the breaker, isn't simulated with TI's model. Test its trip first on a current-limited supply: slow trip (36 A, 0.65 s) with a scaled `RS1` signal or a load, stays off afterwards, comes back only through `BUS_CUT`. Then the instant trip (80 A) from capacitors.
-- The same for one port of each kind: 17.9 A after 0.35 s (leg) and 0.24 s (arm), then 52 A and 30 A at once. Do overloads 20 ms apart start from zero? TI says the timer is emptied, but not how fast.
+- The same for one port of each kind: 17.9 A (leg) and 12.5 A (arm) after 0.35 s, then 52 A and 30 A at once. Do overloads 20 ms apart start from zero? TI says the timer is emptied, but not how fast.
 - `U1`'s gate and `VIN` with the real pack's wires, short at a plug cut by the port.
 - **First leg strip** (rose's, eight 26 AWG wires per pole in two layers): 10 A, 15 A, then 19.2 A, in its closed cover, sensor between the layers. Everything that touches the strip has to take 170 C for some minutes. **A powered test: written steps first, then Cam's and the coordinator's yes.**
 - Button to bus off, with the real cable.
@@ -464,9 +475,19 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 
 ## Changes from 284e3508
 
-Circuit, order numbers and values are the same. Different are one footprint, one part's place and the copper.
+**Order numbers and values:**
 
-- **Shunts:** new footprint `R_Shunt_Vishay_WSK2512_T2.21mm_S1.70`, drawn from Vishay 30108, page 2 (a 3.30, b 3.30, c 0.76, d 0.51, e 1.70, l 1.65 mm). Its record has no `checked_by` yet, somebody other than the drawer has to compare it.
+| Part | In 284e3508 | Now |
+|---|---|---|
+| `Q21` to `Q24` | PSMN5R5-100YSFX | ISC022N10NM6ATMA1 |
+| `R10` | 100 ohm, CRGP2512F100R | 120 ohm, CRGP2512F120R |
+| `R96` | RN73R1JTTD2082B10 (10 ppm) | RT0603BRD0720K8L (25 ppm), same value |
+| `R502`, `R602` (arm ports' limit) | 33.2k, RC0402FR-0733K2L | 47.5k, RC0402FR-0747K5L |
+| `C500`, `C600` (arm ports' delay) | 15 uF, C2012X5R1V156MT000E | 22 uF, GRM21BR61A226ME51L |
+
+No net changed. Besides that, one footprint, one part's place and the copper are different:
+
+- **Shunts:** new footprint `R_Shunt_Vishay_WSK2512_T2.21mm_S1.70`, drawn from Vishay 30108, page 2 (a 3.30, b 3.30, c 0.76, d 0.51, e 1.70, l 1.65 mm). Compared with Vishay's sheet by the coordinator on 2026-12-24.
 - **`C39`** 0.20 mm to the right. Its filter still has 100 ns, its ground pad sits 0.4 mm from a ground via, the next part is 0.5 mm away.
 - **Metal against foreign copper:** every pair keeps its distance with the largest part out of place, by the three classes in [`metal-check`](../../shared/metal-check/README.md). One named exception: the `HS_ENP` via at `C58`, 0.275 instead of 0.3 mm, until Murata's drawing of that capacitor is here.
 - **`HS_IMON` and `HS_IWRN` swapped places** beside `C3`, so `C3` could stay.

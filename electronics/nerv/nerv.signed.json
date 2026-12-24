@@ -73,6 +73,18 @@
     "one spoke at INP_G": {
       "by": "fleet coordinator, 2026-12-23",
       "why": "the pin has its own track to a ground via. Signed in the review of d2728f4b."
+    },
+    "areas beside pads": {
+      "by": "fleet coordinator, 2026-12-24",
+      "why": "areas only, they keep further away than before. Two bare pads still need 0.5 mm. Signed in the review of c6d2c6a2."
+    },
+    "areas beside pads HV": {
+      "by": "fleet coordinator, 2026-12-24",
+      "why": "areas only, they keep further away than before. Two bare pads still need 0.5 mm. Signed in the review of c6d2c6a2."
+    },
+    "areas beside chips with a metal pad, and D42": {
+      "by": "fleet coordinator, 2026-12-24",
+      "why": "areas only, they keep further away than before. Two bare pads still need 0.5 mm. Signed in the review of c6d2c6a2."
     }
   }
 }

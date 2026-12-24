@@ -212,8 +212,7 @@
 [r "R103" "56k 1% (2.68 V at 50.4 V)" "BRK_OK" "GND"]
 
 ;; ==== ports x4: identical. TPS48111 + back-to-back FETs + 2 mR shunt ====
-;; IOC (blanked) 17.9 A: RIWRN = 11.9 x 100 / (0.002 x 17.9) = 33.2k. Time: legs 22u, 0.35 s (0.19 at the least), arms 15u, 0.24 s
-;; (0.13 at the least; -20 % part, -15 % warm, -5 % age, TI's limits). With the 28 A limit written every 5 ms a leg stays above 17 A for 157 ms at most (rose, simulated).
+;; IOC (blanked): RIWRN = 11.9 x 100 / (0.002 x IOC). Legs 17.9 A: 33.2k. Arms 12.5 A: 47.5k. Time: 22u, 0.35 s (0.19 at the least; -20 % part, -15 % warm, -5 % age, TI's limits). With the 28 A limit written every 5 ms a leg stays above 17 A for 157 ms at most (rose, simulated).
 ;; ISC instant = 15.6 uA (13.7 to 17.6) x (RISCP + 464) / 2 mR. Legs 6.19k: 52 A (45 to 60), a leg peaks at 32 A with that limit, at 49 A without it (rose, simulated).
 ;; Arms 3.4k: 30 A (26 to 35), at most 25 A with a control fault and the waist (lymb, calculated). The breaker's own is 68.6 A at the
 ;; least, so a port opens first in an overload. A hard short is faster than both, then the breaker opens too. The plug takes 15 A for good (firmware limit from IMON), 30 A for a minute.
@@ -274,8 +273,8 @@
     [part [str "Q" [+ 30 n]] "Transistor_BJT:MMBT3904" "MMBT3904 (FET temp)" "Package_TO_SOT_SMD:SOT-23"
        #["1" [str p "_DIODE"] "3" [str p "_DIODE"] "2" "GND"]]]]]
 [let LEG #["2m 4-term (WSK25122L000FEA)" "33.2k (RIWRN, 17.9 A)" "6.19k (RISCP, 52 A)" "56k (PU slew)" "22u 10V (CTMR, 0.35 s)"]]
-;; Arms: 17.9 A (17.1 to 19.2) keeps the arm's 16 AWG wire below 150 C without the program (lymb, calculated)
-[let ARM #["2m 4-term (WSK25122L000FEA)" "33.2k (RIWRN, 17.9 A)" "3.4k (RISCP, 30 A)" "150k (PU slew)" "15u 10V (CTMR, 0.24 s)"]]
+;; Arms: 12.5 A (11.5 to 14.0 with the shunt's drift) keeps the arm's 16 AWG silicone wire below 150 C without the program (calculated), not the thinner wire after joint 4
+[let ARM #["2m 4-term (WSK25122L000FEA)" "47.5k (RIWRN, 12.5 A)" "3.4k (RISCP, 30 A)" "150k (PU slew)" "22u 10V (CTMR, 0.35 s)"]]
 [port 1 "P1" "U11" 200 [nth LEG 0] [nth LEG 1] [nth LEG 2] [nth LEG 3] [nth LEG 4]]
 [port 2 "P2" "U12" 300 [nth LEG 0] [nth LEG 1] [nth LEG 2] [nth LEG 3] [nth LEG 4]]
 [port 3 "P3" "U13" 400 [nth ARM 0] [nth ARM 1] [nth ARM 2] [nth ARM 3] [nth ARM 4]]
