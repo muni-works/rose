@@ -12,7 +12,7 @@
 [let zpi -2.35]                    ; its inner face and the motor's front: 6.35 mm (1/4 inch), grown 2.35 inward with rose, 2026-12-24.
 [let zf  13.5]                     ; the stop block ends 0.4 below this
 [let r1  38.5] [let r2 46.0]       ; lug and block
-[let b-mid 90.0] [let b-half 35.5] ; block: 54.5 to 125.5 deg, so each end sits next to a screw
+[let b-mid 60.0] [let b-half 31.5] ; block: 28.5 to 91.5 deg. Turned 30 lower 2026-12-24. Block half + lug half = 47.5 keeps the metal contact at -80 and +185
 
 [material "steel" 0.6 0.6 0.62 0.95 0.3]
 [material "al7075" 0.675 0.695 0.72 0.92 0.22]
@@ -31,38 +31,44 @@
 [let xy   [fn [x y z0 z1 r] [translate x y z0 [cylinder-n r [- z1 z0] 32]]]]
 
 ; ---- chest block, one piece, 42CrMo4 hardened and tempered, 700 MPa yield or better ----
-; screws and pins agreed with rose, 2026-12-24. M4x20, countersunk 90 deg and flush, drawn 8.0 wide, 1.85 deep in the foot: the lug passes over the rear ones. In front the head sits in the foot
-[let screws [fn [r z0 z1] [union [union [xy 49.0 -34.5 z0 z1 r] [xy 48.0 -47.0 z0 z1 r]] [union [xy 49.0 27.5 z0 z1 r] [xy 49.0 15.0 z0 z1 r]]]]]
-; pins: 80 mm apart, one by each end, through foot and plate only. The block's own strength with these holes isn't calculated yet
-[let pins   [fn [z0 z1] [union [xy 40.5 -48.0 z0 z1 2.0] [xy 42.0 32.5 z0 z1 2.0]]]]
+; SCREWS   four through the foot, heads flush in it, countersunk 90 deg, drawn 8.4 wide at the foot's top. Three M4x25 into the front upright, the same holes as before: 13.65 mm in, the hole is 16 deep.
+; One M4x12 at (21.5, -47.5) into the PLATE, thread through its full 6.35 mm. 12.9, all four: degreased, Loctite 243 in the thread and under the head, 2.9 N·m, new screw every time.
+[let up-screws [fn [r z0 z1] [union [xy 49.0 -34.5 z0 z1 r] [union [xy 48.0 -47.0 z0 z1 r] [xy 49.0 15.0 z0 z1 r]]]]]
+[let pl-screw  [fn [r z0 z1] [xy 21.5 -47.5 z0 z1 r]]]
+; PINS     two, 4 mm, 10 long, HARDENED steel, ISO 8734 (DIN 6325), 58 HRC or better. Soft or stainless pins are NOT allowed: up to 2.8 kN each if the screws slip, 225 MPa of shear. Through foot and plate only. Holes 4.0 H7, reamed together
+[let pins   [fn [z0 z1] [union [xy 31.0 -46.0 z0 z1 2.0] [xy 49.5 6.0 z0 z1 2.0]]]]
 ; rose's chest cover: largest radius for metal in the upper half, front and rear, up to z 4 and up to z 7 (table of 2026-12-23). 0.2 less here, corners joined by straight lines, so never outside
 [let lim [fn [v] [prism [flatten #[#[#[-90.0 -90.0] #[90.0 -90.0] #[90.0 0.0]] [map [fn [k] [pol [- [nth v k] 0.2] [nth #[20.0 30.0 37.0 45.0 60.0 75.0 90.0 105.0 120.0 135.0 143.0 150.0 160.0] k]]] [range 0 13]] #[#[-90.0 0.0]]]] -4.0 20.0]]]
 [let lim4 [lim #[63.0 60.3 58.5 56.9 54.7 53.6 53.4 53.6 54.8 57.1 58.9 60.7 63.2]]]
 [let lim7 [lim #[61.9 59.4 57.7 56.2 54.2 53.2 53.0 53.2 54.3 56.5 58.1 59.8 62.1]]]
-[let foot [intersection lim7 [prism [flatten #[#[#[54.5 37.0] #[30.0 37.0]] [arcp 46.5 49.82 b-half 4] [arcp r1 b-half [- 0.0 b-half] 24] [arcp 46.5 [- 0.0 b-half] -49.82 4]
-                            #[#[30.0 -52.5] #[49.2 -52.5] #[54.5 -47.0]]]] zp [+ zp 3.0]]]]
-; radius of about 2 mm where the wall's outer side meets the foot, only near both ends, drawn in steps: the stop's force peaks there
-[let root [fold [union [sector 45.0 48.0 zp [+ zp 3.3] [+ b-mid 27.5] 8.0] [sector 45.0 48.0 zp [+ zp 3.3] [- b-mid 27.5] 8.0]] [fn [o k] [let u [* k 0.4]] [let r [- 48.0 [sqrt [- 4.0 [pow [- 2.0 u] 2.0]]]]] [union o [union [sector 45.0 r zp [+ zp [+ 3.0 u]] [+ b-mid 27.5] 8.0] [sector 45.0 r zp [+ zp [+ 3.0 u]] [- b-mid 27.5] 8.0]]]] #[1.0 2.0 3.0 4.0 5.0]]]
-; the corner in plan between the wall's end and the foot's inner edge, 2.5 mm radius, as high as the foot. The lug needs a 3 mm chamfer at its outer edge there
-[let ends [union [prism #[#[39.658 27.060] #[37.626 29.909] #[36.486 29.096] #[36.792 28.520] #[36.939 27.884] #[36.916 27.232] #[36.726 26.608] #[36.380 26.054] #[35.902 25.609] #[36.483 24.795]] zp [+ zp 3.0]] [prism #[#[39.658 -27.060] #[37.626 -29.909] #[36.486 -29.096] #[36.792 -28.520] #[36.939 -27.884] #[36.916 -27.232] #[36.726 -26.608] #[36.380 -26.054] #[35.902 -25.609] #[36.483 -24.795]] zp [+ zp 3.0]]]]
-[let foot-sinks [fold [translate 49.0 -34.5 5.15 [cone 2.15 4.2 2.05]] [fn [a p] [union a [translate [nth p 0] [nth p 1] 5.15 [cone 2.15 4.2 2.05]]]] #[#[48.0 -47.0] #[49.0 27.5] #[49.0 15.0]]]]
-; foot and wall are cut separately and joined afterwards, same shape. The wall's top edges at both ends: BROKEN 0.2 BY HAND, part 2's lug has a 0.5 radius just above
-[let holes-all [union [screws 2.15 0.0 20.0] [pins 0.0 20.0]]]
-[pub let chest-block [union [difference holes-all [difference foot-sinks [union foot [union root ends]]]] [difference holes-all [difference foot-sinks [sector r1 r2 zp [- zf 0.4] b-mid b-half]]]]]
+[let ft 5.0]                                                 ; foot thickness
+; one end of the foot in plan: 1.5 radius between the wall's end and the foot's inner edge at r 48. a = the end's angle from +x, s = 1 or -1. The lug (r 46) passes 0.5 beside it
+[let corner [fn [a s] [map [fn [k] [let f [* RAD [- 1.8486 [* k 15.3081]]]] [let u [+ 46.4758 [* 1.5 [cos f]]]] [let v [* s [+ 1.5 [* 1.5 [sin f]]]]] [let c [cos [* RAD a]]] [let d [sin [* RAD a]]] #[[- [* u c] [* v d]] [+ [* u d] [* v c]]]] [range 0 7]]]]
+[let e-hi [- [+ b-mid b-half] 90.0]] [let e-lo [- [- b-mid b-half] 90.0]]      ; the ends, from +x: 1.5 and -61.5
+[let back [fn [v] [map [fn [k] [nth v [- [- [len v] 1] k]]] [range 0 [len v]]]]]
+; the foot's inner edge runs 1 mm inside the wall, which has its own metal down to the plate, so no two faces lie in one plane
+[let foot [prism [flatten #[#[#[12.5 -52.5] #[49.2 -52.5] #[54.5 -47.0] #[54.5 21.0] #[43.162 21.0]] [arcp 48.0 25.0 [+ e-hi 2.5] 10] [corner e-hi 1.0] [arcp 45.0 [- e-hi 2.0] [+ e-lo 2.0] 28] [back [corner e-lo -1.0]] [arcp 48.0 [- e-lo 2.5] -74.0 5] #[#[12.5 -46.344]]]] zp [+ zp ft]]]
+; the wall, r 38.5 to 46, one piece from the plate to its top, with a SMOOTH 2 mm radius where its outer side meets the foot, over the whole length
+[let w-ring [fn [r z] [let v [flatten #[[arcp r e-lo e-hi 32] [arcp r1 e-hi e-lo 32]]]] [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 [map [fn [k] [let p [nth v k]] [let q [nth v [if [= k [- [len v] 1]] 0 [+ k 1]]]] [line [nth p 0] [nth p 1] [nth q 0] [nth q 1]]] [range 0 [len v]]]]]]
+[let wall [loft [flatten #[#[[w-ring 47.9 zp] [w-ring 47.9 [+ zp [- ft 0.05]]]] [map [fn [k] [let u [* RAD [* 15.0 k]]] [w-ring [- 48.0 [* 2.0 [sin u]]] [+ [+ zp ft] [* 2.0 [- 1.0 [cos u]]]]]] [range 1 7]] #[[w-ring r2 [- zf 0.4]]]]]]]
+[let sink [fn [x y] [translate x y [+ zp 3.15] [cone 2.15 4.2 2.05]]]]
+[let foot-sinks [union [union [sink 49.0 -34.5] [sink 48.0 -47.0]] [union [sink 49.0 15.0] [sink 21.5 -47.5]]]]
+[let holes-all [union [union [up-screws 2.15 0.0 20.0] [pl-screw 2.15 0.0 20.0]] [pins 0.0 20.0]]]
+[pub let chest-block [difference holes-all [difference foot-sinks [union foot wall]]]]
 
 ; ---- part 1, chest plate, 7075-T6, 6.35 mm (4 mm 6061 was too weak, 6.0 gives 1.40 with loose screws, 6.35 gives 1.53). Outline as in study/arm-range/j1-stop, not final: rose's posts decide ----
 ; "csk": the nine M3x12 (5.65 mm into the motor) are countersunk 90 deg, 6.0 across, 1.3 deep, in front, flush: the cable lies over them and the block covers their edge, so the motor goes on first
 [let motor-screws [holes RS02_FRONT_PTS 3.4 -3.0 9.0]]       ; z -3 to 6, right through the plate
-[let back-screws [union [union [xy -47.0 27.5 -3.0 9.0 2.15] [xy -47.0 11.0 -3.0 9.0 2.15]] [union [xy -47.0 -36.5 -3.0 9.0 2.15] [xy -47.0 -47.0 -3.0 9.0 2.15]]]]
-; countersinks, 90 deg, flush in the front face: 4x 8.00 for M4 at the rear, 9x 6.00 for M3. Real cones: small end as wide as its hole, large end 0.5 past the face, cut before the holes. The block's four screws have their heads in its foot, not in the plate
+[let back-screws [union [xy 49.0 27.5 -3.0 9.0 2.15] [union [union [xy -47.0 27.5 -3.0 9.0 2.15] [xy -47.0 11.0 -3.0 9.0 2.15]] [union [xy -47.0 -36.5 -3.0 9.0 2.15] [xy -47.0 -47.0 -3.0 9.0 2.15]]]]]  ; M4x20. (49, 27.5) holds only the plate now
+; countersinks, 90 deg, flush in the front face: 5x 8.00 for the M4 that hold only the plate, 9x 6.00 for M3. Real cones: small end as wide as its hole, large end 0.5 past the face, cut before the holes. The block's four screws have their heads in its foot, not in the plate. (21.5, -47.5): drill 3.3, thread M4 right through
 [let csk   [fn [d dh] [let r [/ d 2.0]] [let rh [/ dh 2.0]] [translate 0.0 0.0 [- zp [- r rh]] [cone rh [+ r 0.5] [+ [- r rh] 0.5]]]]]
 [let at    [fn [pts o] [fold [translate [nth [nth pts 0] 0] [nth [nth pts 0] 1] 0.0 o] [fn [a p] [union a [translate [nth p 0] [nth p 1] 0.0 o]]] [slice pts 1 [len pts]]]]]
-[let sinks [union [at #[#[-47.0 27.5] #[-47.0 11.0] #[-47.0 -36.5] #[-47.0 -47.0]] [csk 8.0 4.3]] [at RS02_FRONT_PTS [csk 6.0 3.4]]]]
+[let sinks [union [at #[#[49.0 27.5] #[-47.0 27.5] #[-47.0 11.0] #[-47.0 -36.5] #[-47.0 -47.0]] [csk 8.0 4.3]] [at RS02_FRONT_PTS [csk 6.0 3.4]]]]
 [let cyl   [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 128]]]]
 [let trim  [fn [r o] [intersection [cyl r -3.0 9.0] o]]]
 [let ears  [union [union [trim 73.5 [bx 0.0 -52.5 zpi 54.5 -29.0 zp]] [bx -55.0 5.0 zpi 0.0 38.5 zp]] [union [bx 0.0 9.0 zpi 54.5 37.0 zp] [trim 73.5 [bx -55.0 -52.5 zpi 0.0 -30.0 zp]]]]]
 [let cab-slot [turn 40.0 [bx 25.0 -6.0 -3.0 47.0 6.0 5.0]]]       ; the cable's inner end goes down here and runs outward over the motor's face
-[pub let plate [difference [union [union [cyl 22.0 -3.0 5.0] cab-slot] [union motor-screws [union [pins -3.0 9.0] [union [screws 2.15 -3.0 9.0] back-screws]]]]
+[pub let plate [difference [union [union [cyl 22.0 -3.0 5.0] cab-slot] [union motor-screws [union [pins -3.0 9.0] [union [union [up-screws 2.15 -3.0 9.0] [pl-screw 1.65 -3.0 9.0]] back-screws]]]]
                        [difference sinks [intersection lim4 [union [cyl 54.0 zpi zp] ears]]]]]
 
 [assembly

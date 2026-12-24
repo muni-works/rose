@@ -34,7 +34,7 @@ Here the current does go up, from almost nothing to a full short. Between them l
 
 For 50 V in dirty surroundings the usual figure is 1.5 to 1.9 along a surface. **That is from memory, not looked up in the standard.** The soldering faces are below it, so they only pass once every joint is covered.
 
-- **Water:** the head's ring faces down, drops hang on it and fall off. The lower half faces up, so water collects **there**. The desk base has two drain holes and its contacts stand 4 above the floor. The sleeves round its pins are not drawn yet.
+- **Water:** the head's ring faces down, drops hang on it and fall off. The lower half faces up, so water collects **there**. The desk base has two drain holes and its contacts stand 5.4 above the wire ring under them. The pins stand in insulating holders with 1.5 to 1.6 to the metal, see `chuk/PINS.md`.
 - **Metal dust:** comes from the plate, latch and lugs, right next to the ring. Wipe both halves before every closing.
 - **Check on the bench:** motors unplugged, head locked, measure the resistance between plus and minus at the supply's end. It has to read open. Again with the head turned to both ends and nodded to both ends.
 
@@ -46,11 +46,13 @@ A comparison of the current with what the motors should draw is planned on the r
 |---|---|---|---|
 | Contact ring | 0 | FR4, 0.6 thick | V-0 has to be asked for in the order |
 | Tape on the slot's metal | 0.85 | polyimide | not looked up |
-| Wire jackets, tape round the coil | 0 | ETFE type jacket, PTFE glass tape, silicone | not looked up |
+| Wire jackets, tape on the wall beside the coil | 0 | ETFE type jacket, PTFE glass tape, silicone | not looked up |
 | Plate, latch, lugs | 0.85 and up | aluminium, steel | doesn't burn |
 | **Neck cover** | about 11 from the contacts, **but the coil lies against it** | printed PA12, 1.2 thick | **none clear in the data sheets read** |
 
-**A flame-retardant PA12 doesn't solve it.** [HP's PA 12 FR](https://www.protolabs.com/media/ohwkj0ab/hp-data-sheet-pa12fr.pdf) is V-0 only from 2.5 thick, V-2 at 1.8 and HB at 1. Our wall is 1.2 and there's no room for more. Proposal: keep the material, and keep the coil off the wall with the glass tape already in the plan.
+**A flame-retardant PA12 doesn't solve it.** [HP's PA 12 FR](https://www.protolabs.com/media/ohwkj0ab/hp-data-sheet-pa12fr.pdf) is V-0 only from 2.5 thick, V-2 at 1.8 and HB at 1. Our wall is 1.2 and there's no room for more. Proposal: keep the material, and keep the coil off the wall with glass tape.
+
+**The tape:** one layer of PTFE glass cloth ([3M 5451](https://www.3m.com/3M/en_US/p/d/b40068298/)), 0.14 thick, 260 °C. It lies on the wall and under the ledge, once all the way round, not round the coil: there it would cost 9 degrees of turning, here 2. **What holds it for good:** its ends overlap by 10 where the coil's moving end is tied to the cover, so that tie presses on them. The ledge keeps its upper edge from lifting, and the coil pushes it outward. Its glue on printed PA12 is not tried: one day at 50 °C on a printed ring, then it must not lift. **Look at it after every fall,** and whenever the neck is open.
 
 ## Where the wire can rub
 
@@ -58,7 +60,7 @@ A comparison of the current with what the motors should draw is planned on the r
 |---|---|---|
 | Edge of the plate's slot | metal | tape on the edge, silicone |
 | Ends of the waist's slots | printed edge | silicone and tape |
-| Coil, on the foot's wall and ledge | printed wall | glass tape round the coil, fixed end tied to the motor, moving end to the cover |
+| Coil, on the foot's wall and ledge | printed wall | glass tape on the wall, fixed end tied to the motor, moving end to the cover |
 | Turn motor's plug wires | motor and cover, 0.3 to 0.7 of air | tied |
 | Behind both motor plugs | the wire's own bend | not tried yet, needs the real plug |
 | Nod motor's loop, notches in the arms | printed edge | tied, still to check with broken arm pieces |
@@ -127,5 +129,6 @@ With working limits that is under the pin's 5.2 A everywhere, and under our 2 A 
 - [ ] Which of the three limits act in position mode, on a real motor nobody is within reach of
 - [ ] Real plug, its wires and the bend behind it
 - [ ] Flame ratings of tape and wire jacket, creepage figure from the standard
-- [ ] Sleeves round the base's pins
+- [x] Insulation round the pins of chest half and desk base, and the right depth, on paper (`chuk/PINS.md`)
+- [ ] The same for the two arm halves
 - [ ] What protects the neck's wire once it leaves the bench supply. **Undecided**

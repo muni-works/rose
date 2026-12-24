@@ -25,7 +25,7 @@ The slices need the board's points, which are not in here (NVIDIA's model).
 
 ## Cooling air
 
-In through 39 round holes, 2.5 cm2, in the flat underside behind the neck. They match mouth and ears: same grid, same biggest hole, smaller toward the edge (`../desk/cooling/airholes.mjs`). Nothing in the back. Then through a duct behind the computer, over its rear edge, to a hood over the suction side of the kit's own fan. Out at the ears (2.9 cm2), the gap round the neck (4.6) and the eye holes (2.1 beside the lenses). The duct is part of the rear half, no extra part, no second fan. Narrowest place 3.6 cm2.
+In through 35 round holes, 2.4 cm2, in the flat underside behind the neck. They match mouth and ears: same grid, same biggest hole, smaller toward the edge (`../desk/cooling/airholes.mjs`). Four small ones at the front corners made way for the rear half's two screws: 3 % less opening, by hand under 1 degree warmer (`ductair.mjs`, up to 30 W). The table below is still with 39. Nothing in the back. Then through a duct behind the computer, over its rear edge, to a hood over the suction side of the kit's own fan. Out at the ears (2.9 cm2), the gap round the neck (4.6) and the eye holes (2.1 beside the lenses). The duct is part of the rear half, no extra part, no second fan. Narrowest place 3.6 cm2.
 
 - **Hood's edge cut back by 0.3** (1.4 over the fan's face instead of 1.1), so it stays off the computer when the head is pushed forward. The ring of air that can slip past gets about 0.3 cm2 bigger. At 15 W, middle case: air at the nod motor +0.5 degrees, chip +0.8 (strong fan) to +1.1 (weak fan). The table below is from before that. The exported duct measured the same as before.
 - **Room:** duct and hood to the computer 1.3, to the sound board 1.1, to the frame 2.3, to the neck 2.2, also while the half slides on.
@@ -61,25 +61,35 @@ In through 39 round holes, 2.5 cm2, in the flat underside behind the neck. They 
 
 ## Two halves (`shell-front.loon`, `shell-rear.loon`)
 
-Cut at the seam. Both slide on along x, the rear one first.
+Cut at the seam. **On: front half first,** its two screws from below. Then the rear half from behind until both hooks snap, then its two screws. **Off: the other way round,** pull the rear half straight back.
 
-- **Two M3 x 20 screws with a low head (2.0 high) from below, 37 to each side, hold everything:** they must end flush or below the shell. A normal head, 3 high, stands 0.3 out of the rounded underside at one edge, a low one ends 0.2 inside. Head in the rear half, through the front half's lug, into a plain M3 nut in the neck's printed arm, with a washer 9 across under the nut. (Before the neck's arms were drawn: M3 x 14 into a brass insert in the head frame.)
-- **The recesses for the heads open straight down,** so water runs out.
-- **Two pegs on the frame** sit in sockets at the back of the rear half, 0.3 of air. Without them the shell could only rock about the two screws.
+- **Four M3 screws from below, low head (2.0 high), none seen from front, side or back:**
+  - Front half: two M3 x 16 at x 12.5, 36 to each side, through its lug into the neck's arm. The rear half's closed floor covers their heads.
+  - Rear half: two M3 x 20 at x -43, 26.5 to each side, in the flat underside behind the neck. Heads 0.7 above the flat, so nothing stands out.
+  - Each goes into a plain M3 nut in the arm, with a washer under it: 9 across in front, 7 behind.
+- Two screws alone don't do it: the rear half would hang on pegs with play, and 0.03 there is 0.2 at the top of the seam.
+- **The rear recesses open straight down,** so water runs out.
+- **Two pegs on the arms** sit in sockets at the back of the rear half, 0.3 of air.
 - **Tongue and slot** along six stretches of the seam (10–25, 42–88, 108–134, 155–169, 186–214 and 326–345 degrees, seen from the front about y 0, z 92, 0 is the robot's left). The front half's tongue reaches 4 into the rear half and is held from both sides, 0.15 of air in the drawing. Tongue 0.9 to 2.1 thick, as board and frame allow. Between the stretches the halves only butt.
 - `joint.rs` measures the room at every 3 degrees and writes the outlines (`joint.loon`):
 
       node build.mjs joint j.rs && rustc --edition 2021 -O j.rs && ./j board.txt frame-left.stl frame-right.stl joint.loon
-- **Stiff edges:** a rib inside along the seam on both halves, up to 9 deep, 12 at the top under the catch (`ribroom.rs` writes `rib.loon`). 1.8 are kept to board and frame. No room for it on the front half beside the board's upper left corner, 24 to 42 degrees.
-- **Catch** at the top
-- **Lifting, by hand (`../frame/lift.mjs`, PA12 45 MPa):** a pull upward presses lug and frame together, the screws carry nothing. Head and neck: 6 N each side. The whole robot, 28 kg, all on one half: lug 23 MPa, reserve only 1.9, frame's strut 7.5 MPa. The neck is not in this. **So don't lift the robot by the head.** Pulled downward the inserts carry it, 137 N each; how much they hold in this print is not measured.
+- **Stiff edges:** a rib inside along the seam on both halves, up to 9 deep, 12 at the top (`ribroom.rs` writes `rib.loon`). 1.8 are kept to board and frame. No room for it on the front half beside the board's upper left corner, 24 to 42 degrees. The rear rib is cut free where the two hooks pass.
+- **Two spring hooks at the top, 58 degrees to each side** (`hooks.mjs`), instead of one round catch with 0.3 of play. An arm on the front half, 12 wide, 2.1 thick at the nose and 4 at its root, goes under the slot's wall and holds behind a block with a 40 degree face.
+  - **No play:** drawn 0.4 into its block, so it always presses. That takes a print error of 0.15 in both directions, no shim needed.
+  - **Closed, it stays bent by 0.4:** about 20 N per hook, 12 MPa and 0.6 % stretch at the root (one hook in 0.4 blocks, 50 N/mm).
+  - **The tension fades.** For printed nylon 12 out of a laser machine, [a published creep test](https://utw10945.utweb.utexas.edu/Manuscripts/2004/2004-07-Moeskops.pdf) has 1.7 % stretch after 100 hours at 10 MPa and 23 °C, 2.5 % at 60 °C. By hand that leaves about a third of the tension at room temperature and a quarter at 60 °C, after months less. It isn't our print process, no figures found for that. **The play doesn't come back from that:** the nose stays on its sloped block, it only presses less. The table below has the seam for that case.
+  - **Opening and closing bends it 1.0:** 29 MPa, 1.6 % stretch. PA12 breaks at about 45 MPa, so by estimate dozens of times, **not tried. Test: 30 times on the first print, then look at both roots for cracks.** If a hook breaks, the four screws still hold everything, only the seam opens further under a pull. Then the front half gets printed again.
+  - **How to open it, no tool:** take the rear half's two screws out, put your fingers under its lower edge behind the neck and pull that edge back. It tips over the crown, by hand that takes about 20 to 30 N there, instead of 150 or more straight back. The tongues allow that tilt by drawing, about 6 at the bottom. **Not tried.** Computer and cameras are then open.
+  - Room while bent and sliding: 1.9 to the sound board's own plate, its small parts not counted, 7.7 to the computer.
+- **Lifting, by hand (`../frame/lift.mjs`, PA12 45 MPa):** a pull upward presses lug and frame together, the screws carry nothing. Head and neck: 6 N each side. The whole robot, 28 kg, all on one half: lug 23 MPa, reserve only 1.9, frame's strut 7.5 MPa. The neck is not in this. **So don't lift the robot by the head.** Pulled downward the four nuts and washers carry it.
 
-**Exported files measured, front 57.3 cm3, rear with its duct 114.8, together about 174 g. Both closed. Front at most 0.1 off its drawing, rear at most 0.2 (the duct has its own room, see "Cooling air"):**
+**Exported files measured, front 58.3 cm3, rear with its duct 114.0 (their overlap counted once), together about 174 g. Both closed.** Against the drawing: front at most 0.1 off (46 of 580,243 points over 0.05). Rear shell at most 0.2 (18 of 925,917 over 0.1, the same places as before), duct at most 0.1, each body measured alone. Files start with eac9c5d000be1e4f (front) and 97eae1012b4b25b0 (rear), sha256:
 
 | Smallest room | Fitted | Sliding on |
 |---|---:|---:|
 | tongue to its slot | 0.13 | 0.13 |
-| catch to its notch | 0.30 | snaps |
+| hook's arm to the rear half | 0.16 | presses |
 | front half to board / frame / neck | 1.29 / 0.20 (lug under its post) / 1.92 | the same |
 | rear half to board / frame / neck | 1.21 / 0.25 (peg) / 1.92 | 0.73 / 0.25 / 1.92 |
 
@@ -94,14 +104,49 @@ Rear half before the duct: closed, no edge shared by more than two triangles, 72
 
 The drawing is one design with two named parts, `shell` and `duct`. The export doesn't join them, joining them bent some walls. So the file holds two closed bodies that overlap inside the shell's wall. As soon as they join cleanly, the file becomes one body again.
 
-- **Both bodies:** closed, surfaces outwards, volume positive: shell 100.1 cm3, duct 15.7. Overlap counted once: 1.3, so **114.8 cm3 together, about 116 g** in PA12 (1.01 g/cm3, by hand).
+- **Both bodies:** closed, surfaces outwards, volume positive: shell 101.0 cm3, duct 14.1, overlap about 1.2.
+- **Two crumbs of the duct,** 0.01 mm3 each, are left in the wall of the rear screws' posts at (-40.5, ±28, 35). Harmless in the print, but a service may ask about four bodies instead of two.
 - **Overlap along the whole joint:** 0.89 mm at the least, near (-16.5, -44, 133). At least 0.85 is left to the outer skin, near (-57, ±27, 37), so the duct comes through nowhere. Checked on the two exported bodies, points every 0.25.
 - **The overlap must come out solid.** Some slicers and print services count twice-covered areas as empty, then there is a gap exactly at the joint. **Before printing: slice it and look at the layers all along the joint.** A print service has to be told: two overlapping bodies, merge them into one solid part, don't remove one. No repair function on the file, a changed file has to be measured again.
 - **Measured independently (steps of 0.25):** both closed, nothing doubled, nothing over 0.2 off. Shell 148 points between 0.1 and 0.2, duct 2,346, nearly all on its wall towards the neck. Nothing over 0.05 at the screws. sha256 of the file: 2b2a1fcaab8957d0.
 
 `bowgap.rs` was the check against the support's bow and lugs, which are dropped.
 
-## Push along the seam (`seam_push.rs`)
+## Pushes on the whole head, final halves (`../neck/whole_path.rs`)
+
+The exported shell, arms, screws and hooks, down to the turn motor. 29 pushes, everything can give, nothing tested. PA12 1870 MPa in the shell, 800 in the warm arms. Motor on its stop or holding.
+
+**Room between shell and computer, goal 0.5 at 100 N:**
+
+| Push | 50 N | 100 N |
+|---|---:|---:|
+| Pull on the face | 0.87 | 0.78 |
+| Push on the face | 1.12 | 1.21 |
+| Crown forward / back | 0.77 / 1.25 | 0.60 / 0.98 |
+| Crown from the left / right | 0.82 / 0.90 | 0.68 / 0.68 |
+| Crown at a slant, forward / back | 0.74 / 1.02 | **0.52** / 0.72 |
+| On the shell next to the four tightest places | 0.78 | 0.65 |
+
+- **It never touches.** The board can also slide by 0.15 in its holes, that isn't in the table: then 0.37 is the least at 100 N and 0.59 at 50 N.
+- The old design with two screws and one round catch touched the computer from the left (-0.18).
+
+**How far the seam opens when the face is pulled (50.8, 0, 92):**
+
+| | At the top (over z 125) | Widest place, left side (17, 49, 115) |
+|---|---:|---:|
+| **50 N, as drawn** | under 0.1 | **0.15** |
+| 50 N, hooks have lost half their tension | 0.14 | 0.23 |
+| 50 N, hooks print 0.2 too loose | 0.15 | 0.25 |
+| 50 N, hooks nearly without tension **and** all four screws let go in warm plastic | 0.29 | 0.39 |
+| 100 N, as drawn | 0.26 | 0.43 |
+
+- **Play in these figures: none.** 100 N opens it a bit more than twice as far as 50, so all of it is bending. The old round catch had 2.0 at 50 N, about 1.4 of that was play.
+- **Bottom ends of the seam, beside the neck:** a push on the crown opens them more, 0.48 at 50 N from the side, 0.90 at 100 N at a slant from behind. No tongue fits there, the neck and the screws need the room.
+- **It closes again by itself,** both hooks stay in: highest stress 32 MPa in the front half beside its left screw, 17 in the rear half, 22 in the arms, 115 in a screw. PA12 breaks at about 45, warm at about 31 by estimate, so **100 N on a warm head has no reserve beside that screw.** At 50 N 16 MPa.
+- **The two pegs at the back never touch** in any of these pushes; left out, two of the worst come out the same.
+- Four screws also bend the computer's board less: its four posts move 0.18 to 0.30 against each other at 50 N, before 0.23 to 0.49.
+
+## Older: push along the seam with the shell's points held still (`seam_push.rs`)
 
 Calculated on the exported files, two separate bodies that touch only in the joint: tongues, ends of the tongues, and the cut faces where the halves butt. 42 spots, each push spread over 10 mm, PA12 with 1870 MPa. Screws and pegs held. All holders and the duct are in, all solves converged. Shell and duct count as one solid piece here, **so this only holds if the slicer fuses them.** Room is counted to the computer with its plugs, heat sink and NVIDIA's own 3D file, not to the frame and the small parts. Not measured on a print.
 
@@ -110,7 +155,7 @@ Calculated on the exported files, two separate bodies that touch only in the joi
 | 50 N | 0.86 **(too good, see below)** | nothing touches, 0.4 left |
 | 100 N | 0.35 | may touch board edge, heat sink or frame |
 
-- **Correction: these numbers were calculated with the shell's four points held still.** They only show what the shell itself gives. With the arms, screws and neck giving too, a rough model (coarse blocks, arms not final) leaves nothing: at 50 N on the seam near (24, 46, 121) the shell touches the computer (-0.2), at 50 N sideways on the crown too (-0.15). With arms as stiff as aluminium the sideways push still leaves only 0.1. **So the goal of 0.4 at 50 N is not met yet.** Every room below in this section is with the points held still as well.
+- **Correction: these numbers were calculated with the shell's four points held still.** They only show what the shell itself gives. With the arms, screws and neck giving too, a rough model (coarse blocks, arms not final) leaves nothing: at 50 N on the seam near (24, 46, 121) the shell touches the computer (-0.2), at 50 N sideways on the crown too (-0.15). With arms as stiff as aluminium the sideways push still leaves only 0.1. **Replaced by the section above.** Every room below in this section is with the points held still as well.
 - **With 0.6 of gap in the seam instead of 0.1:** 0.67 and 0.35. With 0.25 of air at the tongues instead of 0.15, and 0.2 in the seam: 0.76 and 0.23.
 - **The shell doesn't need the duct.** The same pushes with the duct not connected at all: 0.83 and 0.24, with the wide seam 0.65 and 0.24, with the loose tongues 0.73 and 0.12.
 - **It needs the cut faces.** Without them only 0.21 would be left at 50 N (0.18 without the duct), and at 100 N the wall would press on the computer.
@@ -118,9 +163,12 @@ Calculated on the exported files, two separate bodies that touch only in the joi
 - **Where the duct joins the shell: 6 MPa at the most** at 100 N, near (-11, -47, 124). So the joint is loaded lightly, and if it came loose the shell would still hold. The 6 MPa are with the overlap solid. What a loose duct itself would touch, the fan for example, is not calculated.
 - Before the ribs, 100 N pressed the wall on the computer at 12 of the 42 spots.
 
+- **Two shallow hollows inside** (`hollows.mjs`), 0.45 at the front half's upper left and 0.3 at the rear half's right side near the top, so the shell stays off the computer in a hard push. Wall there at least 1.5 and 1.9.
+
 ## Check on the first print, before the computer goes in
 
 - **Before printing:** look at the slicer's layers all along the joint between duct and shell. **If the overlap isn't solid, don't print it.** Don't rely on the 0.24 left without the duct.
+- **Hooks:** both snap in, and the front half doesn't rattle with its screws loose. **Then open and close it 30 times and look at the roots of both hooks for cracks. The head doesn't go on the robot before that.**
 - **Seam gap:** screw the shell together and go round the whole seam with a feeler gauge. **Largest gap allowed: 0.6 mm.** The two cut faces press on each other when the head is pushed; up to 0.6 that is calculated. Over 0.6 anywhere: the computer stays out.
   The groove outside is 1.0 wide and only 0.9 deep. The gauge has to go into the cut at its bottom.
 - **Room at the upper left** beside the board, and the push test there.
