@@ -56,10 +56,15 @@ New: 5083-O, 7 mm sheet, strip 10 mm wide at the foot and 19 long, bends in its 
 | N·m, hardest | 44 | 66 | 72 | 80 | 88 | 91 | 91 | 89 | 16.6 J |
 
 - **Independent sums:** beam sum 81 N·m and 14.6 J. By hand, all of it plastic at 330 MPa: 85 N·m. The 3D model says 80 and 14.7. A narrower strip first came out 25 % apart: part 2's nose had a sharp tip that dug into the strip. With a 2 mm round there both meshes and the beam sum agree within 5 %, so the round is now in part 2's drawing.
-- **Solid step:** closes 12.5 to 12.9 degrees after contact, at 119 N·m rising to 123 (hardest sheet 138), because the strip gets squashed in between. By 14.5 degrees 19 to 22 J are used up. Further than that isn't calculated. Of 1344 simulated arms 13 went above 14 J, 3 above 17 and one above 20, but those falls ran with the withdrawn curve and are being repeated.
+- **Solid step:** closes 12.5 to 12.9 degrees after contact, at 119 N·m rising to 123 (hardest sheet 138), because the strip gets squashed in between. By 14.5 degrees 19 to 22 J are used up. Further than that isn't calculated. rose repeated the falls with this curve, see below.
 - **Stretch:** 14 to 25 % where the nose presses, up to 60 % in one corner of the coarser mesh, so the model doesn't settle that spot. A bend on a real strip with the real radius decides, with the certificate's values.
 - **Sideways:** pushed 10 % of the load sideways, the tip moves 1.3 mm and turns 3 degrees. It doesn't buckle, torque and energy stay the same.
 - **Starts to bend** at about 21 N·m (yield 125 MPa, by hand). J2's motor peaks at 17, the hanging arm's weight gives about 0.3 at the stop, and normal movement ends before it at -3.
+- **Why the strip carries that much:** the nose touches at x 27.6 and slides to 29.1, the foot is at 47, so 18 to 19.4 mm are free. The tip isn't guided, it slides along the nose. The 3 mm foot radius moves the weakest section to x 44. There the hardest sheet has 55 N·m at 12.5 degrees, about 370 MPa fully plastic. That isn't yield but metal hardened by about 14 % of stretch; the curve used gives 350 there for typical sheet and 400 for the hardest. Friction of 0.2 at the nose changes 78 N·m to 75 or 83.
+- **Room before the tab:** 9.5 degrees between the end of normal travel (-3) and contact (-12.5). Upper end: contact at -182, normal end not decided, proposal -172.5 for the same room. Braking with half of J2's peak torque stops 3.5 rad/s (200 deg/s) in that room, straight arm with 0.35 kg. So the program has to slow J2 down toward both ends.
+- **A run into it bends it.** Anything above about 1 rad/s leaves a bend. The tab takes about 11 rad/s, J2's top speed is 43 (410 rpm), which would be 145 to 217 J: nothing here survives that, only the program prevents it. The hanging arm is only 2.5 degrees from the stop: an arm that swings down from straight out without power or braking brings 5 to 6 J and bends the tab about 6 degrees. How much the unpowered motor brakes isn't measured.
+- **So the tab is a wear part.** After every fall, every run into the stop and every power loss with the arm raised: look at the strip and the spot where the nose presses, before the motors come on. Bent, dented or cracked: swap it.
+- **Beyond 14.5 degrees** nothing in the tab gives any more. By the sums part 2 yields first, at about 160 N·m, then part 3 at about 190. Part 4 has 0.3 % of stretch at 200 (elbow straight, one load case).
 - With J2 at 0 the solid step is just closed. That's about where a folded arm touches the chest (0 to 0.5), a straight one 1.5 to 2 degrees later.
 
 **Which way each bending or loaded part bends, checked against the assembled drawing:**
@@ -67,22 +72,46 @@ New: 5083-O, 7 mm sheet, strip 10 mm wide at the foot and 19 long, bends in its 
 | part | bends | over which dimension |
 |---|---|---|
 | J2's tab | in the sheet's plane, about J2's axis | the strip's width, 10 mm. The first version had this wrong |
-| elbow piece | along the arc in the plate's plane, about J4's axis | squashed over its 4.3 mm radial width, 4.85 thick. By hand 65 N·m, model 68 |
+| elbow pieces | along the arc in the plate's plane, about J4's axis | squashed over its 4.3 mm radial width, 4.85 thick. By hand 65 N·m, model 68 |
 | part 2 | rear cheek in its own plane, floor out of its plane | cheek 7 mm thick, neck 40 wide |
 | part 3 | side plates in their own plane, tab's force in the rear plate's plane | plates 6 mm thick |
 | part 4 | bend opens and closes, strap out of its plane | 9 mm |
 | part 5 | wing in the piece's plane, beam along the arm | as drawn, whole export in the model |
 | shoulder plate | out of its plane | 6 mm |
 
-**From the exported files, 75 N·m** (yield 435, average over the worst 5 mm³):
+**From the exported files** (yield 435, breaking 510; worst 5 mm³):
 
-| part | result |
-|---|---|
-| part 4, 116 g | 274 and 270 MPa at 1.5 and 1 mm blocks: 1.6 |
-| part 5 | below yield at 75. At 175 N·m at most 0.4 % stretch, both sides, with the used-up piece too |
-| shoulder plate, 142 g | **1.40 at one rear screw (-47, -36.5), screws loose, 0.6 mm blocks. Below 1.5, needs more metal there.** Others 1.6 and more. Screws tight: 1.85 and more. Load here is 199 N·m, not 75. The motor's nine M3 holes were drawn 1 mm too short and are through now |
-| part 2 | 207 and 204 MPa at 1.5 and 1 mm blocks (worst 10 mm³): 2.1 |
-| part 3 | with the hardest tab, 91 N·m: 264 MPa, 1.65. Solid step closed, 140 N·m: 319 MPa, 1.36. 1.5 mm blocks only, the finer run is still going |
+| part | normal stop, 75 N·m | hardest tab, 91 | solid step closed, 140 |
+|---|---|---|---|
+| 2 | 207 and 204 MPa at 1.5 and 1 mm blocks: 2.1 | 1.7 | 1.1 |
+| 3 | 1.7 | 264 and 305 MPa: 1.4, not settled, finer run going | 319 and 311 MPa: 1.36, 1.6 to breaking |
+| 4 | 274 and 270 MPa: 1.6 | 1.3 | only the surface starts to yield, 0.1 % stretch |
+| 5 | below yield | | elbow's own stop, 175 N·m: 0.4 % stretch, both sides, used-up piece too. At 212: 0.9 %, used-up 0.5 % (one side) |
+| shoulder plate, 6.35 mm, 150 g | **1.53** at the worst rear screw at 199 N·m, screws loose, 0.635 mm blocks (6.0 mm gave 1.40) | | |
+
+**rose's falls with the new tab** (48 falls, 96 arms per row, simulated): J2 at most 120 N·m, 138 with the hardest sheet, instead of 600 to 730. Two arms went past 14.5 degrees, by 0.1 and 0.7 J. J3's tilt at most 200 with typical sheet, 230 with weak, one or two arms in 96 for a few ms: still not shown to hold. Elbow at most 184 N·m and 7.4 J with typical sheet, **212 N·m and 10.4 J with weak sheet**, solid step reached in up to 16 of 96 arms. J2's stop at -182 wasn't in the simulation.
+
+**J4's housing screws are the weak spot at the elbow:** at 212 N·m they are at 0.74, at 184 at 0.86 (breaking, if they are 8.8, grade unknown). So in the worst simulated falls it isn't shown that the forearm stays on. Applies to walking without the hoist.
+
+**One arm, metal only** (weights from the exported files, costs are estimates or guesses, no quotes):
+
+| part | weight | made how | rough cost at 1 / at 100 |
+|---|---|---|---|
+| shoulder plate, 7075, 6.35 mm | 150 g | flat, waterjet, holes and countersinks | $40 / $12 |
+| 2 | 248 g | milled, block 1.9 kg | $520 / $130 |
+| 3: front plate, rear plate, cup | 73 + 104 + 44 g | two milled plates, one milled cup | $320 / $80 |
+| 4 | 116 g | milled | $250 / $60 |
+| 5 | 139 g | milled | $250 / $60 |
+| J4's stop ring | 12 g | turned and milled | $80 / $20, guess |
+| J2's tab, 5083-O | 14 g | flat, waterjet | $5 / $1 |
+| two elbow pieces, 3003-O | 3 g | flat, waterjet | $15 / $4 |
+| **together** | **903 g** | | **about $1,480 / $370** |
+
+Not in it: chest block, screws, pins, bush and bearing pin, motors, hand, covers, cables.
+
+**Part 3's front plate holds J2's motor with seven of its nine screws.** The other two would sit half outside the plate's edge, there's no room under the cover. By hand seven M3 (12.9) hold about 146 N·m by friction at 0.15, against 140 at the closed step.
+
+**Hole check:** every hole in every export is now shot through in nine places and compared with a list from the drawing (which holes, where, how wide, open or blind). It finds the shoulder plate's old mistake. Not covered: threads, countersinks, fits.
 
 **Arm stiffness, metal only, J2 to elbow:** 1.4 to 1.5 mm per kN sideways, 1.7 to 1.8 front to back. The bearings in the motors aren't in it, so the real arm gives more.
 
@@ -145,7 +174,7 @@ Part 5 has a 6 mm radius in its corner now. At 75 N·m its worst spot is at 332 
 2. Elbow cover off. Unplug J7's cable so it isn't pulled.
 3. Out with the six M3 on J4's output, then part 5 comes off to the front.
 4. Take out both old arcs, one at each end of the stop, and all crumbs. Always swap both. Look for marks or cracks on the ring, its step, the rim and part 5's wing. Damaged: replace that part too.
-5. Both new arcs in, flat on the ring, each against the solid block. The same part turned over fits the other end. A drop of thread locker keeps each in place. Whether that holds through normal use isn't shown yet.
+5. Both new arcs in, flat on the ring, each against the solid block. The same part turned over fits the other end. No thread locker: a low bump on the ring keeps each from sliding, part 5's round lid keeps both from lifting. Check that each sits behind its bump before part 5 goes on.
 6. Part 5 back on. Six new M3 (12.9), a drop of medium thread locker each, crosswise, first 0.8, then 1.5 N·m.
 7. Move the elbow by hand to both ends: it has to stop at 6 and 113 degrees. Check J4 for play. Let the thread locker cure as its sheet says, then power on.
 
@@ -162,13 +191,13 @@ The pins are there so slipping leaves no play. 3 mm hardened pins (m6, 3.002 to 
 **Assembly order, right arm.** Checked with the drawing's numbers, not with a model or a tool.
 1. Part 2 onto J1: six M4 from between its cheeks, nothing else there yet.
 2. J3 into the cup from behind, six M3 from the front.
-3. J2's motor onto part 3's front plate, nine M3 from outside.
+3. J2's motor onto part 3's front plate, seven M3 from outside.
 4. Front plate onto the cup: six M3 and two pins from the front.
 5. That goes into part 2 from the open side, pushed 2 mm toward the back so part 2's raised centre clears the front plate. This only works while the rear plate is off.
 6. Rear plate slides in between J2's motor and part 2's cheek, six M3 and two pins from the back.
 7. Six M4 through part 2's front cheek into J2's output. Bearing pin from the back. J2's tab onto its two pins, two M4x10 countersunk (12.9), LONGER ONES PRESS INTO J3'S MOTOR. Then J2's cable.
 8. Part 4 onto J3's output: six M3 (12.9) along the arm. The way is free until J4 is on.
-9. J4 onto part 4: four M3 from the back. The stop's ring onto J4: six M3 from the front. Then the elbow piece, two loose arcs with a drop of thread locker each.
+9. J4 onto part 4: four M3 from the back. The stop's ring onto J4: six M3 from the front. Then the elbow piece, two arcs, each behind its bump on the ring.
 10. J7 onto part 5 on the bench: four M3 from behind. Then part 5 onto J4's output, six M3 from the front. To swap the elbow piece, those six come off again.
 11. Hand onto J7, plugs, covers.
 
