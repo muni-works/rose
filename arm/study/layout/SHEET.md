@@ -5,7 +5,7 @@
 ## Where it stands (2026-12-24)
 - **The metal parts of both arms are drawn, exported and compared with their drawings.** 7075, screws, pins, bearings and J1's stop block are steel. One color all over, white or black.
 - **Two soft aluminum pieces bend on purpose** in a hard fall, one at J2 and one at the elbow, and are swapped afterwards.
-- **Normal hard stops: parts 4 and 5 don't hold J1's full stop.** At 199 N·m part 4 comes out at 0.7 to 0.9 to yielding, part 5 at 1.3 to 1.5 (first, coarse runs). They had only been run with 75 there. **So no arm above 60 degrees on any robot, powered or lifted by hand and let go** (coordinator). J2's and the elbow's stops, 75 N·m: 1.7 and up. [Which part was run against which stop](#every-part-against-every-stop), several places are still open.
+- **Normal hard stops: parts 4 and 5 don't hold J1's full stop.** At 199 N·m part 4 comes out at 0.7 to 0.9 to yielding, part 5 at 1.1 to 1.3, and that value still climbs with finer blocks. They had only been run with 75 there. **So no arm above 60 degrees on any robot, powered or lifted by hand and let go** (coordinator). **What really happens when one arm falls limp from 60 degrees: it lands on J2's tab, 75 to 91 N·m, not on J1's stop.** There the arm's parts have 1.6 and up with an empty hand. The elbow's stop ring has only 1.0 at the elbow's stop. [Which part was run against which stop](#every-part-against-every-stop), several places are still open.
 - **The worst simulated falls aren't shown to hold** at J3's output and at J4's housing screws.
 
 **First robot:** it stays on the hoist. One raised arm at a time, 60 degrees at most, **elbow at most 8 degrees on both arms, hands empty** ([why](#j3-without-power)). No powered J1 above 105 until the check over all four joints exists. J2 slows down toward its ends, and a stuck motor there is noticed, before J2 is powered for the first time. **J4 and everything after it gets no power through the arm's cable from a port or the battery until its thin wire is protected in hardware.** After that the program also limits the current in the wires ([table](#currents-for-the-program)). After every fall: the checks [below](#checks-after-every-fall).
@@ -13,7 +13,7 @@
 **Before it walks without the hoist, still open:**
 - J3's stop in the worst falls: a block can break off, what the cable does then, and 4 to 10 kN sideways on J3's motor bearing ([numbers](#j3-without-power))
 - J3's output: up to 230 N·m of tilt in the worst simulated falls
-- J4's housing screws: 0.74 to breaking at 212 N·m, if they are 8.8. The grade isn't known
+- J4's housing screws (RobStride's own, inside the motor): 0.74 to breaking at 212 N·m, if they are 8.8. The grade isn't known
 - what a robot falling onto its own arm does, with the real chest and covers
 
 **Before anything is made:** plate certificates, bend samples of both soft pieces, thread depths on real motors, wear from many small loads, the plates' flat files checked, and one built elbow loaded in steps up to 75 N·m with weights, no power.
@@ -38,23 +38,34 @@ Not in it: chest block (58 g), J2's bearing pin (22 g, steel), screws, small pin
 Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.loon` to `lymb_mini_part5.loon`, `lymb_mini_j2_tab.loon`, `lymb_mini_j2_pin.loon`, `lymb_mini_left.loon`. Parts to buy, spares and screws: [MINI-PARTS.md](../../build/MINI-PARTS.md).
 
 ## Every part against every stop
-**Started 2026-12-24, because parts 4 and 5 had only been run with 75 N·m at J1's stop, not 199.** Numbers are margins to yielding, true average over the worst 5 mm³, calculated, nothing tested. Goal 1.5. **Open** means not run, or run in a way that doesn't count any more. Worst of both directions of the stop unless it says otherwise.
+**Updated the evening of 2026-12-24. Started because parts 4 and 5 had only been run with 75 N·m at J1's stop, not 199.** Numbers are margins to yielding, true average over the worst 5 mm³, calculated, nothing tested. Goal 1.5 with an empty hand; with 0.35 kg in the hand not breaking is enough. **Open** means not run or no figure. "By hand" is a sum, not a model. Worst of both directions of the stop unless it says otherwise.
 
-| part | J1's stop, 199 N·m | J2's stop, 75 | J3's stop, 14 (motor's full torque) | J4's stop (elbow), 75 |
+| part | J1's stop, 199 N·m | J2's stop, 75 / hardest sheet 91 | J3's stop, 14 (motor's full torque) | J4's stop (elbow), 75 / hardest sheet 85 |
 |---|---|---|---|---|
-| shoulder plate | 1.95 at 3,000 N per screw | **open** | **open**, small load | **open** |
-| its eight M4 | hold by friction at 2,300 N each, just reached at the loose end | **open** | **open** | **open** |
+| shoulder plate | 1.95 at 3,000 N per screw | not less than J1's: run with 199 as tilt as well | far below | far below, see 1 |
+| its eight M4 | hold by friction at 2,300 N each, just reached at the loose end | same runs | far below | far below, see 1 |
 | J1's stop block | 1.85 | not loaded | not loaded | not loaded |
-| part 2 | 1.6 | 2.1 lower, 2.5 upper (lowest value in the 5 mm³) | **open** | **open** |
-| J2's pin | by hand only, covered by J2 at 140 | 241 to 247 of 700 MPa at 140: 2.8 | **open** | **open** |
+| part 2 | 1.6 | 2.1 / 1.7 lower, 2.5 / 2.1 upper (lowest value in the 5 mm³) | far below | far below, see 1 |
+| J2's pin | by hand only, covered by J2 at 140 | 2.8 at 140 | far below | far below, see 1 |
 | J2's tab | not loaded | meant to bend at 75, hardest sheet 91 | not loaded | not loaded |
-| part 3 | about 2.7 with J3 at 0 and 90, scaled from 75, 0.35 kg in the hand. **Other J3 angles open** | 2.3, at 91: 1.9 | cup 6 | **open** |
-| part 4 | **0.7, with the arm straight 0.86. NOT ENOUGH** (coarse, 1.25 mm blocks) | 1.8 (coarse, new loads) | 6 | **open**, old runs used the lowest value |
-| J3's screws and bearing | **open** | **open** | **open**, 5 kN sideways at 125 N·m, no figure from RobStride | **open** |
-| part 5 | **1.3, straight 1.5** (coarse, from a file with a strip missing) | 3.5 (coarse, same file) | **open**, small load | 1.7, both directions, from the drawing too |
-| J4's rear housing screws | **open** | **open** | **open** | 2.3 to breaking at 70, if they are 8.8 |
-| J4's stop ring | not loaded | not loaded | not loaded | 1.6 % stretch at 100, so it yields (old model). True average **open** |
-| J7's four M3 | **open** | **open** | **open** | **open** |
+| part 3 | 2.6, scaled, J3 at 0, 60, 90 and 130, elbow straight | 2.3 / 1.9, J3 at -30, 0, 90 and 130: the worst spot is the tab's seat, J3's angle hardly matters | cup 6 | tilt 75, less than J2's 79: see 2 |
+| part 4 | **0.7, with the arm straight 0.86. NOT ENOUGH** | 2.0 / 1.6. **0.35 kg in the hand: 1.7 / 1.33** to yielding, 1.56 to breaking | 6 | 1.9 / 1.7. Used-up piece, 141: 1.02 |
+| J3's six M3 at the output | by hand: 4,750 N each, the thread is not shown to hold | at 91 by hand 1,940 N each, 2.2 or more to breaking | far below | see 2 |
+| J3's bearing | **open** | **open**: 79 N·m of tilt at 91, RobStride gives no figure | **open**, 5 kN sideways at 125 N·m | **open** |
+| part 5 | **1.1, straight 1.26. NOT ENOUGH**, still climbing with finer blocks, see 5 | 3.3 / 2.7. 0.35 kg in the hand: 2.7 / 2.1. See 5 | far below | 1.7, both directions, 0.7 and 0.55 mm blocks |
+| J4's motor housing: RobStride's own screws, six M2 and four M2.5 | not shown | by hand about 2.4 to breaking at 91, if they are 8.8, see 3 | far below | 2.1 to 2.3 to breaking at 70 to 75, if they are 8.8, see 3 |
+| our four M3x8 (12.9) from part 4 into J4 | not shown | by hand 1,470 N each at 91, thread about 1.75 with 3.5 mm in | far below | only shear, 1,080 N each, over 3 |
+| our six M3 from J4 to part 5 | by hand 3,370 N each | by hand 1,340 N each at 91 | far below | only shear |
+| J4's stop ring | not loaded | not loaded | not loaded | **1.05 / 1.0 to yielding, 1.2 to breaking. BELOW 1.5**, see 4 |
+| J7's four M3 | by hand 1,950 N each | by hand 860 N each at 91 | far below | by hand about 1,220 N each |
+
+1. **Elbow's stop and everything above J2:** J1 and J2 turn away at their motors' 17 N·m, so plate, part 2 and pin see little more than that. They already pass with 75 and more at the same places.
+2. **Elbow's stop at J3:** 75 N·m of tilt, 85 with the hardest sheet. J2's stop brings 79, so this is the same load within 8 %.
+3. **These screws came with the motor.** We can't pick their class, and the 8.8 is a guess from the public 3D file. Only the four M3x8 behind it and the six in front are ours, all 12.9.
+4. **The ring's solid block has a screw hole near its pushed face,** and only a thin wall beside it. True average over 5 mm³ there: 409 and 415 N/mm² at 0.6 and 0.45 mm blocks. 1 to 2 mm³ yield, 0.6 to 0.8 % stretch, nothing over 20 mm³. So a normal elbow stop can leave a small mark, it doesn't come off. The "ring is fine" further down only meant that. Not decided yet.
+5. **Part 5's worst spot is one sharp corner,** at (192, 26, 3), where the round foot meets the beam's underside. The value there climbs with finer blocks: 135, then 160 N/mm² at 91 N·m with 1 and 0.75 mm blocks. A finer run is going. At 91 there is enough room for that, at 199 there isn't. A 1 mm radius would fit there, not drawn.
+
+"Far below": the load is less than a fifth of one that already passed at the same place.
 
 **Where the loads come from:**
 - **J1, 199 N·m:** a straight arm with the gripper, nothing else in the hand, dropped from 176 degrees without any braking onto a stop just past hanging, with 2,400 N·m per rad of give (a guess). That was a fall sideways, taken over for J1 as the worst. J1's real stops are at -80 and +185. There the same drop brings about 141, and 98 to 226 for half to two and a half times the stiffness. So 199 stays the load to design for.
@@ -163,7 +174,7 @@ Plain 5 mm sheet, 3003-O, as bought. At each end a plain solid arc, 26 mm long, 
 | 157 N·m on the step, about 212 in all with the softest sheet | the inner step | crushed at the edge, 22 mm³ over 5 %, gives 1.8 degrees | 8.7 % |
 | 212 N·m over step and piece together | used-up piece | 5.8 % | 0.6 % |
 
-So at the elbow piece's own force the ring is fine. In the worst simulated fall the step's edge gets crushed. The model holds the pushing side in line like the real motor does, and it can't show a crack, so nobody should read this as "it holds". The metal there is squeezed against the ring's body, the ring's foot stays at about 4 %. **After a hit that reached the step: swap the ring as well.**
+So at the elbow piece's own force only 1 to 2 mm³ of the ring yield. **That is below our 1.5** ([note 4](#every-part-against-every-stop)). In the worst simulated fall the step's edge gets crushed. The model holds the pushing side in line like the real motor does, and it can't show a crack, so nobody should read this as "it holds". The metal there is squeezed against the ring's body, the ring's foot stays at about 4 %. **After a hit that reached the step: swap the ring as well.**
 
 **No catch round the motor for the first robot, which stays on the hoist.** With the piece intact the stop sees about 70 N·m, and the housing screws have 2.3 there (8.8, breaking). With a used-up piece, 141 N·m, it's 1.1. The screw grade isn't known, and all of it is read from RobStride's public 3D file, not from a motor. **No fingers were calculated:** the runs with two fingers on part 4 and with two half shells never settled, so there's no number and nobody should assume one. The cup and the stainless 304 piece are both dropped.
 
