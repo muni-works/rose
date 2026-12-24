@@ -46,9 +46,10 @@ Ordinary printer, PETG or ASA, 0.4 nozzle. Not in the sum.
 | clip for the hand's wire on J7's front, same on both arms | `lymb_mini_j7.loon` | 1 | solid |
 | saddle for the wire on part 5's beam, same on both arms | `lymb_mini_j7.loon` | 1 | solid |
 | shoulder cover, front and rear half | not drawn yet | 2 | snap together at the seam |
-| upper arm, elbow and forearm cover, each an outer shell and a lid | not drawn yet | 6 | two small screws per lid, from the side facing the body |
+| upper arm cover: outer shell and lid | `lymb_mini_cover_upper.loon` | 2 | 40 + 33 g, standing on the elbow end. Support only under the round top. Two screws at the back, two snaps |
+| elbow and forearm cover, each an outer shell and a lid | not drawn yet | 4 | two small screws per lid, not visible from the front or outside |
 
-**No print files for the covers yet,** only how they split. The outside is the chosen look, `arm/lymb_mini.loon`.
+**Covers: do not print yet,** the seams may still change. The left ones are mirror images, in `lymb_mini_left.loon`. The outside is the chosen look, `arm/lymb_mini.loon`.
 
 ## Sum
 | both arms | |
@@ -65,7 +66,7 @@ The milled parts are guesses, so $3,300 to 7,500 is possible. Without covers, ha
 ## Screws, pins and ties
 <a id="screws-for-one-arm"></a>
 
-All class 12.9. Quantities without spares, unless written there. **Too long is as bad as too short:** most of these holes are blind, or have a motor behind them. Measure each thread in a real motor first, before any screw is bought.
+All class 12.9 except the covers' screws. Quantities without spares, unless written there. **Too long is as bad as too short:** most of these holes are blind, or have a motor behind them. Measure each thread in a real motor first, before any screw is bought.
 
 | where | screw | per arm | both arms |
 |---|---|---:|---:|
@@ -93,7 +94,7 @@ All class 12.9. Quantities without spares, unless written there. **Too long is a
 | the hand and the spacer to J7's output | M4 cap head, **M4x45 cut to 41.4 +0/-0.2** | 6 | 12 |
 | spacer to the hand | 4 x 8 pin, hardened, ISO 8734 | 3 | 6 |
 | wire clip to J7's front | M3x6 countersunk | 2 | 4 |
-| cover lids | small screws, size open until the covers are drawn | 6 | 12 |
+| cover lids | M2.5x10 screws for plastic, pan head, head at most 5 across | 6 | 12, buy 25 |
 | wires: saddle, clip, spacer, chest to J4 | cable tie, 2.5 wide | about 13 | 26, buy 100 |
 
 **Hole depths,** from RobStride's 3D files, none measured on a motor:

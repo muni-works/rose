@@ -12,6 +12,7 @@
 [use arm.lymb_mini_j2_arcs [lid]]
 [use arm.lymb_mini_part4 [part4]]
 [use arm.lymb_mini_part5 [part5-l0 ring-l0]]
+[use arm.lymb_mini_cover_upper [upper-shell upper-lid]]
 [material "al7075" 0.675 0.695 0.72 0.92 0.22]
 [let mz [fn [o] [mirror 0.0 0.0 0.0 0.0 0.0 1.0 o]]]
 [pub let plate-l [mirror 0.0 0.0 0.0 1.0 0.0 0.0 plate]]
@@ -24,4 +25,7 @@
 [pub let part4-l [mz part4]]
 [pub let part5-l [mz part5-l0]]
 [pub let ring-l [mz ring-l0]]
+; covers, printed
+[pub let upper-shell-l [mz upper-shell]]
+[pub let upper-lid-l [mz upper-lid]]
 [root part5-l "al7075"]

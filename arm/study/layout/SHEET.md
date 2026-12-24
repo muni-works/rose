@@ -95,7 +95,7 @@ Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.
 - J3 and J4 give way at their motors' 14 N·m in these runs, unless the elbow lies on its stop.
 
 ## Metal under the covers
-**Measured 2026-12-24 against the agreed outside (`arm/study/look/arm_383.loon`), right arm. The covers aren't drawn as parts yet.** Rule: 2.3 mm from the metal to the outside where the cover moves along (1.8 wall, 0.5 air), 4 mm where something moves past it (2.5 wall, 1.5 air). Until now this page only asked for 2 mm.
+**Measured 2026-12-24 against the agreed outside (`arm/study/look/arm_383.loon`), right arm. Drawn as parts since, see [Covers](#covers).** Rule: 2.3 mm from the metal to the outside where the cover moves along (1.8 wall, 0.5 air), 4 mm where something moves past it (2.5 wall, 1.5 air). Until now this page only asked for 2 mm.
 
 | place | has | needs | |
 |---|---:|---:|---|
@@ -467,6 +467,15 @@ True average over the worst 5 mm³, MPa, yield 435:
 - **Air:** the neck cover stays 2.35 mm off the cheeks. The arm's cable passes the slot's rim with 0.13 to 0.24 mm, the waist cable 0.52. Only a mock-up with real wire settles that.
 - **Floor and hub are as before:** 7.5 mm floor, smooth 3.5 mm radius underneath. A 4 mm one would touch the cable's coil.
 - J2's stop wasn't run again with this shape, except for the [prongs](#j2s-stop-two-soft-arcs).
+
+## Covers
+**Drawing only, do not print.** The seams may still change. Outside exactly the agreed shape, wall 1.8, ordinary filament. Shell from outside, lid from the body's side, seam at z -8.
+
+| piece | file | size | held by |
+|---|---|---|---|
+| upper arm, shell 40 g and lid 33 g | `lymb_mini_cover_upper.loon` | 143 x 89 x 51 | two M2.5x10 at the back, a snap in front and one round J2 |
+
+**Upper arm, checked on the exported files:** closed, at most 0.002 off the drawing. Ribs stand 0.2 off the metal, nothing touches metal, motors, plugs or wires, neither in place nor on the way on. The shell passes the front plate beside J2 with no air at one spot, less than 0.2 of overlap, it gives way there. The snaps are not tried.
 
 ## Cable from the chest to the hand
 **Layout only, DO NOT MAKE.** `arm/study/layout/cables.loon`, right arm; the left is the mirror image. Calculated, no real wire tried yet. The drawn wires were exported and checked against the parts with both cuts in them: nothing touches metal, no wire runs into another.
