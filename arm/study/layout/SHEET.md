@@ -95,10 +95,11 @@ New: 5083-O, 7 mm sheet, strip 10 mm wide at the foot and 19 long, bends in its 
 | part | normal stop, 75 N·m | hardest tab, 91 | solid step closed, 140 |
 |---|---|---|---|
 | 2, lower stop | 207 and 204 MPa at 1.5 and 1 mm blocks: 2.1 | 1.7 | 1.1 |
-| 2, upper stop, nose moved | 173 MPa over the worst 10 mm³ at 1 mm blocks, single highest point 226: 2.5 (1.9) | 2.1 (1.6) | 1.35 to yield, 1.6 to breaking (1.03 and 1.2 by the single highest point) |
+| 2, upper stop, nose moved | 173 MPa over the worst 10 mm³ at 1 mm blocks, single highest point 226: 2.5 (1.9) | 2.1 (1.6) | 1.35 to yield, 1.6 to breaking (1.03 and 1.2 by the single highest point) . A second model that can yield, 0.7 mm blocks, J1's end held rigid: nothing yields at 168 N·m, 1.3 % in one point at 280. The lower stop does the same, 0.3 % at 280 |
 | 3 | 1.7 | 264, 305 and 295 MPa at 1.5, 1 and 0.75 mm blocks: 1.4, settled | 319 and 311 MPa: 1.36, 1.6 to breaking |
 | 4 | 274 and 270 MPa: 1.6 | 1.3 | only the surface starts to yield, 0.1 % stretch |
-| 5 | below yield | | elbow's own stop, 175 N·m: 0.4 % stretch, both sides, used-up piece too. At 212: 0.9 %, used-up 0.5 % (one side) |
+| 5, new lid, right arm | 197 MPa, single highest point 258: 2.2 (1.7) | | elbow's own stop: 100 N·m still below yield (262, highest 344). 212 N·m: 0.9 % stretch at the worst spot, both sides, used-up piece 0.3 % |
+| 5, left arm | not run on its own | | 212 N·m: 0.9 %, used-up piece 0.5 %, both sides |
 | shoulder plate, 6.35 mm, 150 g | **1.53** at the worst rear screw at 199 N·m, screws loose, 0.635 mm blocks (6.0 mm gave 1.40) | | |
 
 **rose's falls with the new tab** (48 falls, 96 arms per row, simulated): J2 at most 120 N·m, 138 with the hardest sheet, instead of 600 to 730. Two arms went past 14.5 degrees, by 0.1 and 0.7 J. J3's tilt at most 200 with typical sheet, 230 with weak, one or two arms in 96 for a few ms: still not shown to hold. Elbow at most 184 N·m and 7.4 J with typical sheet, **212 N·m and 10.4 J with weak sheet**, solid step reached in up to 16 of 96 arms. J2's upper stop wasn't in the simulation.
@@ -144,7 +145,16 @@ The other loosenings above are proposals and not in the drawings.
 
 **Left arm:** `arm/lymb_mini_left.loon`. Every part is a mirror image of the right one, except part 5's four holes for J7's motor and the ring's two pin holes, because those motors aren't symmetric. The exports were compared with the right ones: identical everywhere else. All holes were checked against the real motor patterns, turned the mirrored way: all there, all open. Tab and elbow pieces are the same on both arms. **Right and left part 5 almost look alike: mark them.**
 
-**J4's stop ring, from the export:** at the elbow piece's own force (80 N·m, hardest sheet) 0.9 % of stretch at the worst spot, fine. In the worst simulated fall (212 N·m, weak sheet) the piece carries 58 and the inner step the rest, 154: that's more than its small face (about 14 mm²) holds. Its edge gets crushed, 15 to 20 mm³ with more than 5 % of stretch, and gives 1.7 degrees. It's squeezed, not torn, and the root of the ring stays below 5 %. WITHDRAWN: "160 MPa at 120 N·m, 480 at 227" for the step, that sum used too much area. So after a fall that reached the step: swap the ring as well.
+**J4's stop ring, from the export** (for 5 mm sheet, step 0.2 higher than before):
+
+| load | what presses | worst spot | worst 20 mm³ |
+|---|---|---|---|
+| 100 N·m | elbow piece on the solid block, more than the hardest sheet's 85 | 1.6 % stretch | 0 |
+| 117 N·m on the step, 175 in all | the inner step | 8.8 %, 3 mm³ over 5 % | 0.7 % |
+| 157 N·m on the step, about 212 in all with the softest sheet | the inner step | crushed at the edge, 22 mm³ over 5 %, gives 1.8 degrees | 8.7 % |
+| 212 N·m over step and piece together | used-up piece | 5.8 % | 0.6 % |
+
+So at the elbow piece's own force the ring is fine. In the worst simulated fall the step's edge gets crushed. The model holds the pushing side in line like the real motor does, and it can't show a crack, so nobody should read this as "it holds". The metal there is squeezed against the ring's body, the ring's foot stays at about 4 %. **After a hit that reached the step: swap the ring as well.** WITHDRAWN: "160 MPa at 120 N·m, 480 at 227" for the step, that sum used too much area.
 
 Not in it: chest block, screws, pins, bush and bearing pin, motors, hand, covers, cables.
 
