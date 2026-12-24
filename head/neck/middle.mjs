@@ -1,4 +1,4 @@
-// Writes middle.loon: the neck's middle part. Sits on the turn motor's disc, holds the nod motor between two uprights. x forward, y the robot's left, z up from the foot's edge.
+// REPLACED by tray.mjs, kept for reference only. Writes middle.loon: the neck's middle part. Sits on the turn motor's disc, holds the nod motor between two uprights. x forward, y the robot's left, z up from the foot's edge.
 // Turn stop: a screw head on the turn motor's fixed front runs in the groove underneath. Nod stop: the arm on the motor's disc meets the two ends of the left upright.
 import fs from 'fs'
 const f=v=>+v.toFixed(4),R=Math.PI/180
@@ -26,10 +26,11 @@ for(const[g,n]of[[1,'ft0'],[-1,'ft1']])L(n,`[loft #[${(g>0?rows:rows.slice().rev
 const tr=[...curve(-x0-.6,x0+.6,14),[x0+.6,TOP+1],[-x0-.6,TOP+1]]
 const troughs=[ypoly(16,Y-16+3,tr),ypoly(-Y-3,Y-16+3,tr)]
 const wide=[[12.2,49.2],[16,52],[17,56.5]],wd=[...wide,...wide.slice().reverse().map(([x,z])=>[-x,z])]
-L('left',`[union ${ypoly(Y+.01,1.5,wd)} ${ypoly(Y,T,[...arc(RO,end(RO,FWD),180-J).slice(0,-1),...foot,...arc(RO,180+J,360-end(RO,BACK)).slice(1),...arc(17.6,360-end(17.6,BACK),end(17.6,FWD))])}]`)
+const EAR=28,pt=(r,a)=>arc(r,a,a+1)[0] // the two ends stand up as ears, so the stop's faces are 10 long
+L('left',`[union ${ypoly(Y+.01,1.5,wd)} ${ypoly(Y,T,[pt(EAR,end(EAR,FWD)),pt(EAR,end(EAR,FWD)+9),...arc(RO,56,180-J).slice(0,-1),...foot,...arc(RO,180+J,304).slice(1),pt(EAR,360-end(EAR,BACK)-9),pt(EAR,360-end(EAR,BACK)),...arc(17.6,360-end(17.6,BACK),end(17.6,FWD))])}]`)
 const E=Math.acos((84-AX)/RO)/R
 L('right',`[union ${ypoly(-Y-1.51,1.5,wd)} ${ypoly(-Y-T,T,[...arc(RO,E,180-J).slice(0,-1),...foot,...arc(RO,180+J,360-E).slice(1)])}]`)
-L('pivot',yc(0,-Y-T-3.3,AX,8,3.8))
+L('pivot',yc(0,-Y-T-6.2,AX,6,6.7)) // the right arm turns on it, plain bearing in between
 const cl=[]
 for(const a of[45,90,135,-45,-90,-135]){const x=20.75*Math.sin(a*R),z=AX-20.75*Math.cos(a*R);cl.push(yc(x,Y-1,z,1.7,T+2),ycone(x,Y+T-1.7,z,1.7,3.1,1.75))}
 const cr=[],cp=[];for(const a of[75.5,-14.5,-104.5]){const x=19.25*Math.sin(a*R),z=AX-19.25*Math.cos(a*R);cr.push(yc(x,-Y-T-1,z,1.7,T+2),ycone(x,-Y-T-.05,z,3.1,1.7,1.75))}

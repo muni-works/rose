@@ -1,4 +1,4 @@
-// Neck's middle part under load, in small blocks, read from the exported file itself. Calculated, nothing tested.
+// REPLACED by tray.mjs, kept for reference only. Neck's middle part under load, in small blocks, read from the exported file itself. Calculated, nothing tested.
 // Held at the pad on the turn motor's disc. The nod motor is a stiff can that touches the uprights only round its screws. rustc -O middle_push.rs && ./middle_push middle.stl 0.5 LOAD (0 to 4)
 use std::f64::consts::PI;type V=[f64;3];
 const AX:f64=74.;const EM:f64=69000.;const NU:f64=0.33;const ZF:f64=54.;
