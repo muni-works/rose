@@ -2,13 +2,14 @@
 ;
 ; FRAME     as on the right arm, but mirrored at z = 0: x along the arm, +y = front, -z = away from the body (the right arm's +z). The chest plate is mirrored left to right (x), z stays its thickness.
 ; NOT A PLAIN MIRROR  part 5's four holes for J7's motor and the ring's two pin holes: those motors aren't symmetric. DON'T MIX UP left and right here, the other one almost fits. J1's stop block has a left and a right one too.
-; SAME ON BOTH ARMS   J2's bending tab and all four elbow pieces. Not in here
+; SAME ON BOTH ARMS   both arcs of J2's stop and all four elbow pieces. Not in here. The arcs' lid is NOT the same
 ; MOTORS    turned the mirrored way, so the plugs point the mirrored way. J1's output pins fit after turning the output by 60 degrees
 ; IMPORT    run with VCAD_LOON_PATH set to the repo root
 
 [use arm.lymb_mini_shoulder [plate chest-block]]
 [use arm.lymb_mini_part2 [part2]]
 [use arm.lymb_mini_part3 [front rear cup]]
+[use arm.lymb_mini_j2_arcs [lid]]
 [use arm.lymb_mini_part4 [part4]]
 [use arm.lymb_mini_part5 [part5-l0 ring-l0]]
 [material "al7075" 0.675 0.695 0.72 0.92 0.22]
@@ -19,6 +20,7 @@
 [pub let front-l [mz front]]
 [pub let rear-l [mz rear]]
 [pub let cup-l [mz cup]]
+[pub let lid-l [mz lid]]
 [pub let part4-l [mz part4]]
 [pub let part5-l [mz part5-l0]]
 [pub let ring-l [mz ring-l0]]

@@ -1,6 +1,8 @@
 # Chuk, arm half: version for a lathe
 
-**Do not make.** Not seen by any shop, no real part measured. `arm-rs00-lathe` and `arm-el05-lathe`, 7075, 80 and 79 g. Same outside, same fit, same contacts as the older ones.
+**The mini doesn't use the RS00 half.** It stays here as it is.
+
+**Do not make.** Not seen by any shop, no real part measured. `arm-rs00-lathe` and `arm-el05-lathe`, 7075, 78.5 and 77.8 g. Same outside, same fit, same contacts as the older ones. **Pockets for insulated pin holders at 90, 150 and 210:** `PINS.md`.
 
 **Replaced, don't make: `arm-rs00` and `arm-el05`.** They were never on main. They are on the branch `claude/skul-cooling`, in `head/neck/chuk/`.
 
@@ -22,8 +24,8 @@
 
 ## The one on the chest, under the neck
 
-`arm-chest-lathe`, written by `chest.mjs` from the EL05 one, 76.2 g. Everything the head touches is the same.
-- **Pockets for insulated pin holders instead of bare holes:** `PINS.md`. **The two arm halves still have the bare holes: no room for insulation and 1.2 too shallow. They can't be made like that.**
+`arm-chest-lathe`, written by `chest.mjs` from the EL05 one, 76.0 g. Everything the head touches is the same.
+- **Pockets for the pin holders** at 90, 150, 270 and 330: `PINS.md`.
 - **No raised pad:** it stands on its whole face, 62 across. The chest plate has to be flat there, without a recess. Don't mix: a flat one over a recess has nothing under its screws.
 - **No pin holes.** Those are for a motor's disc, here friction holds.
 - Six M4 on a 24 circle, their heads 2.8 over the chest plate. Pick the length from that.
@@ -66,10 +68,19 @@ By hand, same sum as in `arm/tool/chuk-spring-load.mjs`, nothing tested. Each le
 | stop wall at 199, 1,000 N | 97 | 99 |
 | stop wall at 319, 1,000 N | 103 | 104 |
 
+**Whole EL05 half with the arm's loads** (`lathe-whole.rs`, added up by `lathe-whole.mjs`): claws pull, rest face pushes, worst direction, 58 N of spring pull on top, held at the raised pad. Same blocks and average as above. The tool counts as stiff, how the load spreads over the claws is an assumption.
+
+| Load at the rest face | Highest stress | Reserve to 480 |
+|---|---|---|
+| 26.7 Nm with 343 N across, the arm's own worst stop | 112 MPa | 4.3 |
+| 38.4 Nm with 346 N across, an older, higher figure | 160 | 3.0 |
+
+Goal 1.5. It would give way at roughly 115 Nm. A fall onto the hand is about 180 by hand, so **a fall can bend it.**
+
 **Printed gauges:** the two on `claude/skul-cooling` (`head/neck/chuk/gauge/`) stay valid. They only try the motor side: bolt holes, pins and flat face, and those are the same. Not printed yet, on the later print list.
 
 **With the head's own contact ring** (`../ring/RING.md`): both files, ground first, no wrong pairs.
 
-    sha256 arm-rs00-lathe.stl 4a17cdbdb9579e6a9d6eb20c02d8175ca4d48bd541d36c131f68c604dc3ae517
-    sha256 arm-chest-lathe.stl e471e819cca5a2fb8736d7fc54ab8000aa3c5e4d9f91bd8e8b78332ac7bc2bf3
-    sha256 arm-el05-lathe.stl c61a748eb8a795fe4d3bbcba18999a4416f4c9e8c412b00a67b6d84abf8b5220
+    sha256 arm-rs00-lathe.stl ce1ad3fd00042299a33ee18fb93b841679dda4e86d3a25b829e033ee8616ada1
+    sha256 arm-chest-lathe.stl 1b5fa5ea294147b647b00c3116de387a4a8a0b593e7dfb6872ad2e4707268e45
+    sha256 arm-el05-lathe.stl d6d191f64ad2af771a245b69e62cb088970c1c89a7e46631ba4ed3c7ab1ed5d5

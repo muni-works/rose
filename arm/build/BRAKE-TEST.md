@@ -2,7 +2,7 @@
 
 **One RS02, a drum and a weight. Not bought, not built, not run.** The [arm range](../study/arm-range/README.md) hangs on it: until it has passed, 60° outward and nobody near a raised arm stay in force. The first two parts need no power supply.
 
-**Why the RS02 has to be checked (2026-12-24):** at a power loss the raised arm falls onto J2's bending tab. From 60 degrees the tab stays bent by 2.0 to 2.7 degrees if the motor doesn't brake at all, 1.0 to 1.6 if it brakes above 4 rad/s, 0.2 to 0.3 above 2 rad/s. From 90 degrees without braking it's 3.9 to 5.1. [Full table](../study/layout/SHEET.md). Until this is measured: one raised arm at a time, 60 degrees at most.
+**Why the RS02 has to be checked (2026-12-24):** at a power loss the raised arm falls onto one of J2's two soft arcs. How far it squashes the arc depends on how much the unpowered motor slows it. [What the arcs take](../study/layout/SHEET.md#j2s-stop-two-soft-arcs). Until this is measured: one raised arm at a time, 60 degrees at most.
 
 **Same day on the bench, motors in hand:** measure the depth of the threads, each from the surface the screw goes in at. RS02: nine M3 in front, six M4 in the output. RS00: six M3 in front, four M3 at the back, six M3 in the output. EL05: four M3 at the back, and the output. Write down the grade on J4's housing screws if it can be read from outside. Don't open anything.
 
