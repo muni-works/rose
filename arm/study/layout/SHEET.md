@@ -23,7 +23,7 @@ One arm, metal only. Weights from the exported files at 2.81 g/cm³. **Costs are
 
 | part | weight | made how | rough cost at 1 / at 100 |
 |---|---|---|---|
-| shoulder plate, 7075, 6.35 mm | 150 g | flat, waterjet, holes and countersinks | $40 / $12 |
+| shoulder plate, 7075, 6.35 mm | 149 g | flat, waterjet, holes and countersinks | $40 / $12 |
 | 2 | 252 g | milled, block 1.9 kg | $520 / $130 |
 | 3: front plate, rear plate, cup | 73 + 104 + 44 g | plates from flat stock, waterjet outline and one or two finishing set-ups; cup from a block 34 x 57 x 60 | $490 / $120 (90 + 160 + 240) |
 | 4 | 116 g | milled | $250 / $60 |
@@ -147,6 +147,8 @@ Before the motors come on again, not only after hard falls:
 - **J1, J2, J3, J4 and J7** by hand for play. At J2 also look at the paint line on the bearing pin, with the cover off: if it moved, the pin comes out and goes back in with new thread locker.
 - **J3's stop, after EVERY fall:** lower cover off, look at both faces of the boss and the end faces of both blocks on the cup, look for a loose chip and at the wires. **Any dent: no raised arm until the coordinator has seen it.**
 - After a hit at the upper end: both covers and J3's motor.
+- **Shoulder plate:** paint marks on its eight M4. One moved, or it was a hard fall with a J1 stop hit (or nobody saw): [change all eight](#shoulder-plate-with-real-screws).
+- **After every hard J1 stop, fall or not:** look for cracks in the stop block's corners where the wall's end meets the foot's top, at both ends.
 
 **Swapping the elbow piece** (torque provisional, until the thread in a real RS00 is measured):
 1. Power off and battery out. Support the forearm.
@@ -189,11 +191,17 @@ J3's six output screws: 5 mm of thread in the output by the drawing, use 4.5. Me
 - **Room, both arms, from the exports:** 1.5 mm to part 2's cheek at every J2 angle, that's the bush. 15.6 to the tab, 3.7 to J2's motor, about 11 to the cover.
 - **Bush:** 20/23 in a 23 H7 bore, the makers ask for an h8 ([SKF composite](https://uk.rs-online.com/web/p/plain-bearings/2372254)) or h9 shaft ([igus G](https://uk.rs-online.com/web/p/plain-bearings/2724734)). The shortest I found is 10 mm, so it's cut to 7.
 
-**Shoulder plate:** M4x20 for all eight, heads flush, 1.85 mm deep. Holes in the uprights at least 16 mm deep. Its nine motor screws are M3x12. Countersinks are never in the drawing, they're in writing in each file.
+**Shoulder plate:** M4x20 for all eight, heads flush, 1.85 mm deep. Holes in the uprights at least 16 mm deep. Its nine motor screws are M3x12. All countersinks are drawn: shoulder plate, J2's tab, part 3's three pieces, the stop block's foot. **Strength with the sinks, calculated 2026-12-24** (true average over the worst 5 mm³, elastic): part 3 at its worst load case 231 of 435 MPa at 91 N·m, so 1.88 to yielding, and 2.3 at 75. The stop block at 199 N·m 352 to 378 of 700 MPa on two grids, so 1.85; its worst single block is at 740 and doesn't settle. At the cup's end of the front and rear plate the screws sit at x 97.2 since 2026-12-24, 0.3 further in, so the 6.0 sinks leave 0.3 mm to the plate's edge instead of none. Break that edge by hand. Between that thread and the cup's inner face 1.45 mm are left instead of 1.75. Heads of 12.9 countersunk M3 (ISO 10642) are 5.54 to about 5.8 wide, that's why the sinks stay at 6.0.
 
 ## Assembly
 **Assembly order, right arm.** Checked with the drawing's numbers, not with a model or a tool.
-0. Shoulder plate onto the uprights, eight M4x20, 12.9. **2.2 N·m (not final, see [above](#shoulder-plate-with-real-screws)):** torque driver, medium thread locker, clean threads, no oil or grease, crosswise in two steps, 1.1 and then 2.2. Paint mark across head and plate, checked after every fall. J1's motor is on the plate before that.
+0. Shoulder plate onto the uprights, eight **new** M4x20, 12.9, with J1's motor already on the plate:
+   - [ ] **Degrease the eight screws and the threads in the uprights, let them dry.** Oil left on overloads the plate.
+   - [ ] Degrease the faces of plate and uprights where they touch, let them dry. No thread locker between them.
+   - [ ] Loctite 243 in the thread and under each head.
+   - [ ] Torque driver, crosswise, first 1.5 N·m, then **2.9**.
+   - [ ] Paint mark across head and plate.
+   - Used screws never go back in: new screw, cleaned thread, new 243 each time. [Why, and when to change them](#shoulder-plate-with-real-screws).
 1. Part 2 onto J1: six M4 from between its cheeks, nothing else there yet.
 2. J3 into the cup from behind, six M3 from the front.
 3. J2's motor onto part 3's front plate, seven M3 from outside.
@@ -240,14 +248,18 @@ The other loosenings above are proposals and not in the drawings.
 
 **Left arm:** `arm/lymb_mini_left.loon`. Every part is a mirror image of the right one, except part 5's four holes for J7's motor and the ring's two pin holes, because those motors aren't symmetric. The exports were compared with the right ones: identical everywhere else. All holes were checked against the real motor patterns, turned the mirrored way: all there, all open. Tab and elbow pieces are the same on both arms. **Right and left part 5 almost look alike: mark them.**
 
-**J1's stop block at 199 N·m:** 1.85 to yielding: true average over the worst 5 mm³ 378 and 356 of 700 MPa at 0.6 and 0.5 mm blocks, run again with the 2.5 mm radius and the countersinks. The older 2.4 used the lowest value in those 5 mm³. The worst single block is 740 MPa at (38, ±27, z 7) and keeps climbing with finer blocks. 4.2 mm to the chest cover.
+**J1's stop block at 199 N·m:** 1.85 to yielding: true average over the worst 5 mm³ 378 and 356 of 700 MPa at 0.6 and 0.5 mm blocks, run again with the 2.5 mm radius and the countersinks. The older 2.4 used the lowest value in those 5 mm³. The worst single block is 740 MPa at (38, ±27, z 7) and keeps climbing with finer blocks. **That corner gets looked at for cracks after every hard J1 stop** (coordinator), both ends, with a light and a magnifier. 4.2 mm to the chest cover.
 
 ## Shoulder plate with real screws
 **About 1.95 to yielding at 199 N·m** (2026-12-24, calculated, elastic, nothing tested). Whole plate with stop block, uprights and all eight M4 as steel bodies, then each rear screw in a finer model of its own. The older 1.53 and 1.2 came from screw heads without any give.
 
 - **Tightening decides, the load adds little.** True average over the worst 5 mm³ beside a rear screw, of 435 MPa: 168 with 2,000 N in the screw, 223 with 3,000 (three grids: 214, 221, 223), 271 with 3,900, 318 with 5,000. The worst single block reaches 408 at 3,000 and 428 at 3,900, right at the cone's lower edge, and climbs with finer blocks.
-- **So these eight are tightened to 2.2 N·m, not to the screw's own limit.** By hand that gives about 1,600 N with dry threads and 3,600 with slippery ones.
-- **NOT FINAL, the loose end:** with only 1,600 N in each, the plate can slide on the uprights at J1's hard stop. Friction (0.2) needs about 2,300 N per screw for 199 N·m and 545 N sideways. The two pins sit in foot and plate only, so just the screws would stop it: up to 541 N sideways in one, about 380 to 490 MPa of bending, by hand. That's above what an M4 takes forever (about 70 MPa back and forth, rule of thumb from memory). By the same rule about 3,000 such stops in the worst case, tens of thousands if friction carries its share. With tilt instead, up to 77 % of the contact beside one screw lifts off, and the highest pull is 2,040 N.
+- **Tightened to 2.9 N·m** (coordinator), screws and threads degreased, Loctite 243 in the thread and under the head. By calculation each screw then pulls with 2,330 to 3,510 N, and the plate keeps at least 1.7. **Oil left on is the dangerous mistake for the plate:** up to about 5,100 N, and only 1.25 to 1.3.
+- **How sure that is:** the friction (0.115 to 0.184) is converted from an [old Loctite figure for 3/8 screws in degreased steel](https://lotusmarques.com/info/technical/29-general/164-torquetension-relationship-the-forgotten-factor). For M4 in aluminum nothing is known, and today's data sheet for 243 gives no number.
+- **Sliding on the uprights is unlikely, not ruled out.** At J1's hard stop (199 N·m and 545 N sideways) friction needs about 2,300 N per screw, counted with 0.2 between dry, degreased faces. At the loosest end the screws just reach that, and a torque driver can be about 6 % off. The two pins sit in foot and plate only, so just the screws would stop a slide: up to 541 N sideways in one, about 380 to 600 MPa of bending, by hand. An M4 takes about 70 MPa back and forth forever (rule of thumb from memory), so roughly 3,000 such stops in the worst case.
+- **So the eight screws get changed** after every hard fall with a J1 stop hit, after 300 hard J1 stops, or when a paint mark has moved. nerv's program is to count the hits, planned, not written yet. It can't see any while the motors have no power, so its total is a lower limit. **If the arm was unwatched in a hard fall, it counts as a stop hit.** Until there's a speed from which a hit is hard, every contact counts.
+- **Look for rub marks:** after the first real assembly has had a hard stop, look at the faces of plate and uprights when the screws come out. That shows whether it slides. No extra test.
+- With 199 N·m of tilt and only 1,600 N in each screw, up to 77 % of the contact beside one screw lifts off, never all of it. Highest pull 2,040 N.
 - **Thread in the upright** (rose, by hand): 10 mm engaged, 5 times below its shear limit at 3,800 N. Rear screws reach 13.65 in, front ones 10.65.
 
 ## Part 2 at J1's stop

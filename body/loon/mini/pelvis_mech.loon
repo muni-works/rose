@@ -9,7 +9,7 @@
 ;   - Hip pitch: the RS06 bolts to the hip arm's foot, output pointing inward to the thigh frame.
 ; PARTS  pelvis-chassis-folded   rear plate, 9.525 mm 7075-T6, flat. Not folded: old names kept for the files that import them
 ;        pelvis-yaw-cap-folded   waist bracket, milled 7075-T6 (6061 bends when two raised arms fall). Folded sheet failed here: its tabs peel off (margin 0.25)
-;        cnc-hip-arm-l / -r      hip arm, milled 6061-T6. Left and right differ in their pin holes too, not only mirrored
+;        cnc-hip-arm-l / -r      hip arm, milled 7075-T651 from 31.75 mm plate, plate thickness along y, rolling direction along z. Left and right differ in their pin holes too, not only mirrored
 ; SCREWS M3 flat heads into every motor front: x16 through the plate and the hip arm's foot, x12 through the bracket.
 ;        M4x16 cap heads from the hip arm into the hip-roll output. M5x16 cap heads, bracket feet into threads in the plate.
 ;        Check lengths on a real motor first.
