@@ -5,7 +5,7 @@
 ; FRAME     x along the arm from J2's axis, y = the arm's z (away from the body), z = through the sheet. In the arm it lies at y -28.3 to -35.3, on part 3's rear plate.
 ; BENDS     in its own plane, toward +y or -y here: over the strip's WIDTH (10 mm at x 47), not over the sheet's 7 mm. Part 2's noses push on the head's side at x 28.
 ; SHEET     5083-O, 7 mm, flat, waterjet or milled. No laser, no welding: heat changes the metal. The strip's edges smooth and free of burrs, that's where it stretches. Certificate needed.
-; WORKS     see arm/study/layout/SHEET.md. First contact at J2 -12.5 and -182 degrees, solid step after about 12.5 more. Calculated, not tested
+; WORKS     see arm/study/layout/SHEET.md. First contact at J2 -12.5 and -190.5 degrees, solid step after about 12.5 more. Calculated, not tested
 ; HOLES     2x 4.3 for M4x10 countersunk (12.9), 90 deg, 7.8 wide, sunk 0.7 below flush so 3.7 mm of thread hold. LONGER SCREWS PRESS INTO J3'S MOTOR. Countersinks not drawn.
 ;           2x 4.0 F7 (4.010 to 4.022) for 4 m6 pins pressed into the rear plate, drilled together with it. Drawn as 32-sided outlines: the true diameters are the ones written here
 ; IMPORT    run with VCAD_LOON_PATH set to the repo root
