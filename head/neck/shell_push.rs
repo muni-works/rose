@@ -1,0 +1,67 @@
+// The neck's printed cover under a hand, in small blocks, read from the exported file itself. Calculated, nothing tested.
+// Held where the two screws clamp it (nut bed, under the washer) and at its four seats. That is right only while the screws keep the seats pressed on: see "held by", plus in z means a seat would have to pull
+// rustc --edition 2021 -O -C target-cpu=native shell_push.rs && ./shell_push neck-shell.stl BLOCK THREADS both|blocks|front|back|left|right CASE,CASE  (block 0.6 or 0.45, cases 0 to 12)
+type V=[f64;3];const EM:f64=1000.;const NU:f64=0.4; // PA12 at 50 C, stiffness assumed: about 1,800 cold, taken as 1,000 warm
+fn main(){let a:Vec<String>=std::env::args().collect();let h:f64=a[2].parse().unwrap();let seats=a[4]!="blocks";let side=a[4].clone();
+ let o:V=[-41.3,-37.8,-0.0];let n=[(82.6/h).ceil() as usize,(75.6/h).ceil() as usize,(74.2/h).ceil() as usize];
+ let c=|i:usize,j:usize,k:usize|->V{[o[0]+(i as f64+0.5)*h,o[1]+(j as f64+0.5)*h,o[2]+(k as f64+0.5)*h]};
+ let b=std::fs::read(&a[1]).unwrap();let mut hit:Vec<Vec<(f64,i32)>>=vec![vec![];n[1]*n[2]];let cy:Vec<f64>=(0..n[1]).map(|j|o[1]+(j as f64+0.5)*h+0.00131).collect();let cz:Vec<f64>=(0..n[2]).map(|k|o[2]+(k as f64+0.5)*h+0.00171).collect();
+ for t in 0..(b.len()-84)/50{let p:Vec<V>=(0..3).map(|q|std::array::from_fn(|k|{let o=84+50*t+12+12*q+4*k;f32::from_le_bytes(b[o..o+4].try_into().unwrap()) as f64})).collect();let ar=(p[1][1]-p[0][1])*(p[2][2]-p[0][2])-(p[2][1]-p[0][1])*(p[1][2]-p[0][2]);if ar==0.{continue}
+  let mm=|m:usize|(p.iter().map(|q|q[m]).fold(f64::MAX,f64::min),p.iter().map(|q|q[m]).fold(f64::MIN,f64::max));let(yy,zz)=(mm(1),mm(2));
+  for k in cz.partition_point(|z|*z<zz.0)..cz.partition_point(|z|*z<=zz.1){for j in cy.partition_point(|y|*y<yy.0)..cy.partition_point(|y|*y<=yy.1){let(y,z)=(cy[j],cz[k]);let u=((y-p[0][1])*(p[2][2]-p[0][2])-(p[2][1]-p[0][1])*(z-p[0][2]))/ar;let v=((p[1][1]-p[0][1])*(z-p[0][2])-(y-p[0][1])*(p[1][2]-p[0][2]))/ar;if u<0.||v<0.||u+v>1.{continue}hit[j+n[1]*k].push((p[0][0]+u*(p[1][0]-p[0][0])+v*(p[2][0]-p[0][0]),if ar>0.{-1}else{1}))}}}
+ let part=|i:usize,j:usize,k:usize|{let x=o[0]+(i as f64+0.5)*h;hit[j+n[1]*k].iter().filter(|q|q.0<x).map(|q|q.1).sum::<i32>()!=0};
+ let(mut el,mut ec)=(vec![],vec![]);let nid=|i:usize,j:usize,k:usize|i+(n[0]+1)*(j+(n[1]+1)*k);let mut map=vec![u32::MAX;(n[0]+1)*(n[1]+1)*(n[2]+1)];let mut pos:Vec<V>=vec![];
+ for k in 0..n[2]{for j in 0..n[1]{for i in 0..n[0]{if !part(i,j,k){continue}let p=c(i,j,k);
+  let e:[u32;8]=std::array::from_fn(|q|{let m=nid(i+(q&1),j+(q>>1&1),k+(q>>2&1));if map[m]==u32::MAX{map[m]=pos.len() as u32;pos.push([o[0]+(i+(q&1)) as f64*h,o[1]+(j+(q>>1&1)) as f64*h,o[2]+(k+(q>>2&1)) as f64*h])}map[m]});el.push(e);ec.push(p)}}}
+ let nn=pos.len();let sm:f64=el.len() as f64*h*h*h/1000.;println!("{} blocks of {h}, {sm:.2} cm3, held at the two blocks and seats: {}",el.len(),a[4]);
+ // block stiffness with bubble modes, so bending is right
+ let cc=EM/((1.+NU)*(1.-2.*NU));let mut d=[[0.;6];6];for i in 0..3{for j in 0..3{d[i][j]=cc*if i==j{1.-NU}else{NU}}d[i+3][i+3]=cc*(1.-2.*NU)/2.}
+ let g=1./3f64.sqrt();let bm=|s:V|->[[f64;33];6]{let mut b=[[0.;33];6];for m in 0..11{let gr:V=if m<8{let sg:V=std::array::from_fn(|q|if m>>q&1==1{1.}else{-1.});[sg[0]*(1.+sg[1]*s[1])*(1.+sg[2]*s[2])/8.,sg[1]*(1.+sg[0]*s[0])*(1.+sg[2]*s[2])/8.,sg[2]*(1.+sg[0]*s[0])*(1.+sg[1]*s[1])/8.]}else{std::array::from_fn(|q|if q==m-8{-2.*s[q]}else{0.})};let gr=gr.map(|v|v*2./h);let u=3*m;b[0][u]=gr[0];b[1][u+1]=gr[1];b[2][u+2]=gr[2];b[3][u]=gr[1];b[3][u+1]=gr[0];b[4][u+1]=gr[2];b[4][u+2]=gr[1];b[5][u]=gr[2];b[5][u+2]=gr[0]}b};
+ let mut kf=vec![[0.;33];33];for q in 0..8{let b=bm(std::array::from_fn(|m|if q>>m&1==1{g}else{-g}));let db:Vec<[f64;33]>=(0..6).map(|i|std::array::from_fn(|c|(0..6).map(|j|d[i][j]*b[j][c]).sum())).collect();for i in 0..33{for j in 0..33{for m in 0..6{kf[i][j]+=b[m][i]*db[m][j]*h*h*h/8.}}}}
+ let mut rec=vec![[0.;33];33];for i in 0..33{rec[i][i]=1.} // condense the nine bubble unknowns
+ for p in (24..33).rev(){let v=kf[p][p];let row=kf[p];for i in 0..p{let f=kf[i][p]/v;for j in 0..p{kf[i][j]-=f*row[j]}}rec[p]=std::array::from_fn(|j|if j<p{-row[j]/v}else{0.})}
+ // nodes that carry fewer than 8 blocks are on a surface
+ let mut cnt=vec![0u8;nn];for e in &el{for &q in e{cnt[q as usize]+=1}}
+ let sl:[(f64,f64);4]=[(18.74,55.11),(20.59,57.17),(18.6,57.9),(20.4,60.35)];
+ let fix:Vec<bool>=pos.iter().enumerate().map(|(i,p)|{if cnt[i]==8{return false}let d=(p[0].abs()-19.3).hypot(p[1]);
+  if p[2]>47.0-h*0.6&&p[2]<48.2+h*0.6&&p[2]!=0.&&(((p[2]-48.2).abs()<h*0.6&&d<4.5&&p[0].abs()<24.)||((p[2]-47.0).abs()<h*0.6&&(p[0].abs()-19.4).abs()<2.8&&p[1].abs()<2.8)){return true}
+  if !seats||(side=="right"&&p[1]>0.)||(side=="left"&&p[1]<0.)||(side=="front"&&p[0]<0.)||(side=="back"&&p[0]>0.){return false}let(q0,q1)=if p[1]>22.4&&p[1]<25.3{(sl[0],sl[1])}else if p[1]< -22.4&&p[1]> -24.3{(sl[2],sl[3])}else{return false};let x=p[0].abs();if x<q0.0-0.8||x>q1.0+0.8{return false}let z=q0.1+(x-q0.0)*(q1.1-q0.1)/(q1.0-q0.0);(p[2]-z).abs()<h*0.8}).collect();
+ println!("held nodes: {}",fix.iter().filter(|v|**v).count());
+ let mul=|x:&[f64]|->Vec<f64>{let nt:usize=a[3].parse().unwrap();let cs=el.len().div_ceil(nt);let ps:Vec<(usize,Vec<f64>)>=std::thread::scope(|s|{let hs:Vec<_>=el.chunks(cs).map(|c|{let kf=&kf;s.spawn(move||{let lo=c.iter().flatten().min().unwrap().clone() as usize;let hi=c.iter().flatten().max().unwrap().clone() as usize;let mut y=vec![0.;3*(hi-lo+1)];for e in c{let mut u=[0.;24];for q in 0..8{for m in 0..3{u[3*q+m]=x[3*e[q] as usize+m]}}for q in 0..8{for m in 0..3{let r:&[f64;24]=kf[3*q+m][..24].try_into().unwrap();let mut s=0.;for j in 0..24{s+=r[j]*u[j]}y[3*(e[q] as usize-lo)+m]+=s}}}(lo,y)})}).collect();hs.into_iter().map(|h|h.join().unwrap()).collect()});let mut y=vec![0.;3*nn];for(lo,p)in ps{for(i,v)in p.iter().enumerate(){y[3*lo+i]+=v}}for i in 0..nn{if fix[i]{for m in 0..3{y[3*i+m]=0.}}}y};
+ let mut dg=vec![0.;3*nn];for e in &el{for q in 0..8{for m in 0..3{dg[3*e[q] as usize+m]+=kf[3*q+m][3*q+m]}}}
+ // coarse helper: lumps of about AG across that move as stiff bodies, solved exactly each step. Only speeds things up, the answer is the fine grid's
+ let ag=(4.6f64).max(8.*h);let mut am:std::collections::BTreeMap<(i64,i64,i64),usize>=Default::default();for p in &pos{am.insert(((p[2]/ag) as i64,((p[1]+60.)/ag) as i64,((p[0]+60.)/ag) as i64),0);}for(i,v)in am.values_mut().enumerate(){*v=i}
+ let ai:Vec<usize>=pos.iter().map(|p|am[&((p[2]/ag) as i64,((p[1]+60.)/ag) as i64,((p[0]+60.)/ag) as i64)]).collect();let na=am.len();let mut cen=vec![[0.;4];na];for i in 0..nn{let q=&mut cen[ai[i]];for m in 0..3{q[m]+=pos[i][m]}q[3]+=1.}for q in &mut cen{for m in 0..3{q[m]/=q[3]}}
+ let pm=|i:usize|->[[f64;6];3]{if fix[i]{return[[0.;6];3]}let q=&cen[ai[i]];let d:V=std::array::from_fn(|m|(pos[i][m]-q[m])/ag);[[1.,0.,0.,0.,d[2],-d[1]],[0.,1.,0.,-d[2],0.,d[0]],[0.,0.,1.,d[1],-d[0],0.]]};
+ let nc=6*na;let mut bw=0;for e in &el{let mn=e.iter().map(|&q|ai[q as usize]).min().unwrap();let mx=e.iter().map(|&q|ai[q as usize]).max().unwrap();bw=bw.max(6*(mx-mn)+6)}let bw1=bw+1;let mut kb=vec![0f64;nc*bw1];
+ for e in &el{let p:[[[f64;6];3];8]=std::array::from_fn(|q|pm(e[q] as usize));let mut kp=[[[0f64;6];24];8];for q in 0..8{for r in 0..24{for m in 0..3{for t in 0..6{kp[q][r][t]+=kf[r][3*q+m]*p[q][m][t]}}}}
+  for w in 0..8{let ia=6*ai[e[w] as usize];for q in 0..8{let ja=6*ai[e[q] as usize];if ja>ia{continue}for t in 0..6{for u in 0..6{if ja+u>ia+t{continue}let mut v=0.;for m in 0..3{v+=p[w][m][t]*kp[q][3*w+m][u]}kb[(ia+t)*bw1+ja+u+bw-ia-t]+=v}}}}}
+ for i in 0..nc{let v=kb[i*bw1+bw];kb[i*bw1+bw]=v*(1.+1e-7)+1e-6}
+ for i in 0..nc{let lo=i.saturating_sub(bw);let(head,tail)=kb.split_at_mut(i*bw1);let ri=&mut tail[..bw1];for j in lo..=i{let l2=j.saturating_sub(bw).max(lo);let v=if j<i{let rj=&head[j*bw1..(j+1)*bw1];ri[l2+bw-i..j+bw-i].iter().zip(&rj[l2+bw-j..bw]).map(|(a,b)|a*b).sum::<f64>()}else{ri[l2+bw-i..bw].iter().map(|a|a*a).sum::<f64>()};let k=j+bw-i;if j<i{ri[k]=(ri[k]-v)/head[j*bw1+bw]}else{ri[k]=(ri[k]-v).max(1e-9).sqrt()}}}
+ let pre=|r:&[f64]|->Vec<f64>{let mut g=vec![0.;nc];for i in 0..nn{let p=pm(i);let a=6*ai[i];for m in 0..3{for t in 0..6{g[a+t]+=p[m][t]*r[3*i+m]}}}
+  for i in 0..nc{let lo=i.saturating_sub(bw);let s:f64=kb[i*bw1+lo+bw-i..i*bw1+bw].iter().zip(&g[lo..i]).map(|(a,b)|a*b).sum();g[i]=(g[i]-s)/kb[i*bw1+bw]}
+  for i in (0..nc).rev(){g[i]/=kb[i*bw1+bw];let v=g[i];let lo=i.saturating_sub(bw);for j in lo..i{g[j]-=kb[i*bw1+j+bw-i]*v}}
+  let mut z:Vec<f64>=r.iter().zip(&dg).map(|(a,b)|a/b).collect();for i in 0..nn{let p=pm(i);let a=6*ai[i];for m in 0..3{for t in 0..6{z[3*i+m]+=p[m][t]*g[a+t]}}}z};
+ println!("helper: {na} lumps, band {bw}");
+ for case in a[5].split(',').map(|v|v.parse::<usize>().unwrap()){let mut f=vec![0.;3*nn];
+  // spot: angle, height, radius of the spot, newton
+  let sp:[(f64,f64,f64,f64);10]=[(0.,3.,5.64,100.),(180.,3.,5.64,100.),(90.,3.,5.64,100.),(192.,30.,3.,50.),(206.,30.,3.,50.),(117.,52.,3.,50.),(45.,61.,3.,50.),(213.,58.,3.,50.),(0.,30.,3.,50.),(168.,40.,3.,50.)];
+  let(name,lift);if case<10{let(t,z,r,w)=sp[case];let t=t.to_radians();let u=[t.cos(),t.sin()];let mut s:Vec<usize>=vec![];
+    // outermost surface nodes inside the spot, seen along the push
+    let mut best=std::collections::HashMap::new();for i in 0..nn{if cnt[i]==8{continue}let p=pos[i];let along=p[0]*u[0]+p[1]*u[1];let side=-p[0]*u[1]+p[1]*u[0];if along<0.||side.hypot(p[2]-z)>r{continue}let k=((side/h).round() as i64,(p[2]/h).round() as i64);let e=best.entry(k).or_insert((along,i));if along>e.0{*e=(along,i)}}s.extend(best.values().map(|v|v.1));
+    for &i in &s{f[3*i]-=w*u[0]/s.len() as f64;f[3*i+1]-=w*u[1]/s.len() as f64}name=format!("{w:.0} N straight in, {:.0} across, angle {:.0}, {z:.0} up",2.*r,t.to_degrees());lift=s.len()}
+  else if case==12{lift=1;for e in &el{for q in 0..8{let i=e[q] as usize;let p=pos[i];if fix[i]&&p[1]>20.&&p[0]>0.{for w in 0..8{let j=e[w] as usize;if fix[j]{continue}for m in 0..3{f[3*j+m]-=(kf[3*w+m][3*q+1]+kf[3*w+m][3*q+2])*(-0.2)}}}}}name="left front seat moved 0.2 down and in by the tray".to_string()}
+  else{let s:Vec<usize>=(0..nn).filter(|&i|pos[i][2]<h*0.1&&(case==10||pos[i][0]>33.)).collect();for &i in &s{f[3*i+2]+=100./s.len() as f64}name=format!("100 N up on the foot's edge, {}",if case==10{"all round"}else{"front only"});lift=s.len()}
+  if lift==0{println!("no spot");continue}for i in 0..nn{if fix[i]{for m in 0..3{f[3*i+m]=0.}}}
+  let f0:f64=f.iter().map(|v|v*v).sum::<f64>().sqrt();let mut x=vec![0.;3*nn];let mut r=f.clone();let mut z=pre(&r);let mut p=z.clone();let mut rz:f64=r.iter().zip(&z).map(|(a,b)|a*b).sum();let mut it=0;
+  loop{let q=mul(&p);let al=rz/p.iter().zip(&q).map(|(a,b)|a*b).sum::<f64>();for i in 0..3*nn{x[i]+=al*p[i];r[i]-=al*q[i]}it+=1;if r.iter().map(|v|v*v).sum::<f64>().sqrt()<1e-5*f0||it>9000{break}z=pre(&r);let n2:f64=r.iter().zip(&z).map(|(a,b)|a*b).sum();let b=n2/rz;rz=n2;for i in 0..3*nn{p[i]=z[i]+b*p[i]}}
+  if case==12{for i in 0..nn{if fix[i]&&pos[i][1]>20.&&pos[i][0]>0.{x[3*i+1]=-0.2;x[3*i+2]=-0.2}}}
+  let b0=bm([0.;3]);let mut st:Vec<(f64,V)>=vec![];for(k,e)in el.iter().enumerate(){let mut u=[0.;33];for q in 0..8{for m in 0..3{u[3*q+m]=x[3*e[q] as usize+m]}}for i in 24..33{u[i]=(0..i).map(|j|rec[i][j]*u[j]).sum()}let ep:[f64;6]=std::array::from_fn(|i|(0..33).map(|j|b0[i][j]*u[j]).sum());let s:[f64;6]=std::array::from_fn(|i|(0..6).map(|j|d[i][j]*ep[j]).sum());st.push(((0.5*((s[0]-s[1]).powi(2)+(s[1]-s[2]).powi(2)+(s[2]-s[0]).powi(2))+3.*(s[3]*s[3]+s[4]*s[4]+s[5]*s[5])).sqrt(),ec[k]))}
+  let mut re=[[0f64;3];6];for e in &el{if !e.iter().any(|&q|fix[q as usize]){continue}for q in 0..8{let i=e[q] as usize;if !fix[i]{continue}let p=pos[i];let g=if p[1].abs()>20.{(if p[1]>0.{0}else{2})+(if p[0]>0.{0}else{1})}else if p[0]>0.{4}else{5};for m in 0..3{let mut v=0.;for w in 0..8{for t in 0..3{v+=kf[3*q+m][3*w+t]*x[3*e[w] as usize+t]}}re[g][m]+=v}}}
+  println!("  held by (x y z, N): {}",["seat left front","seat left back","seat right front","seat right back","block front","block back"].iter().zip(&re).map(|(n,r)|format!("{n} {:.0} {:.0} {:.0}",r[0],r[1],r[2])).collect::<Vec<_>>().join(" | "));
+  st.sort_by(|a,b|b.0.total_cmp(&a.0));let nb=((1./(h*h*h)) as usize).max(1);let av=|s:&[(f64,V)]|s[..nb].iter().map(|q|q.0).sum::<f64>()/nb as f64;
+  let mut w:Vec<(f64,V)>=vec![];for s in &st{if w.iter().all(|q|(0..3).map(|m|(q.1[m]-s.1[m]).powi(2)).sum::<f64>()>36.){w.push(*s);if w.len()==3{break}}}
+  let mv=x.chunks(3).map(|v|(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]).sqrt()).fold(0.,f64::max);
+  // how near does the inside come: radius after the push, by height; compared with the same node before it
+  let mut lo=[(99f64,0f64,0f64);3];let mut mi=[0f64;3];for i in 0..nn{if cnt[i]==8{continue}let p=pos[i];let r=p[0].hypot(p[1]);if r<1.{continue}let ur=(p[0]*x[3*i]+p[1]*x[3*i+1])/r;let b=if p[2]<5.2{0}else if p[2]<44.7{1}else{2};mi[b]=mi[b].min(ur);if r+ur<lo[b].0&&(b<2||p[2]>50.){lo[b]=(r+ur,ur,p[2])}}
+  println!("{name}: worst block {:.1} MPa, worst 1 mm3 {:.1}, reserve {:.1} on 31.5; moves {mv:.2}, inward: foot {:.2}, waist {:.2}, above 45 {:.2}; smallest inside radius waist {:.2} (motor 23) at {:.0} up; {it} steps\n    {}",st[0].0,av(&st),31.5/av(&st),-mi[0],-mi[1],-mi[2],lo[1].0,lo[1].2,w.iter().map(|q|format!("{:.0} at ({:.0},{:.0},{:.0})",q.0,q.1[0],q.1[1],q.1[2])).collect::<Vec<_>>().join("  "))}}

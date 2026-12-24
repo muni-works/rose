@@ -15,9 +15,23 @@
 - **Pack or bench supply unplugged before the head or a hand comes off or goes on. Stop isn't enough** (`first-power.md`). Power on only with the head locked in. An empty chuk has open contacts, and a loose spring leaf could short them.
 - **Chuk plate (`plate.loon`, written by `plate.mjs` from the arm tool's plate):** 6.6 thick, four M3 x 12 flat heads into the motor's back, covered by the contact ring. **Lugs 2.35 thick,** like the arm tool's plate, so a lug 0.2 too thick doesn't jam. Sizes to hold: `arm/tool/gryp-chuk-plate.md`, only the plate here is 6.6 thick.
 - **Its exported file:** closed, 11.77 cm3, nothing over 0.02 off the drawing. Contact check with both final arm halves (16.2 wire channel), straight and with 0.4 of side play and 1.5 degrees of twist: one way in, ground first, enable last, no wrong pairs. The arm tool's pads were used, the head's contact ring is not drawn yet.
-- **Contacts in the chuk, head's plan:** ground 90 and 330 inside, 150 outside; motors' plus 150 inside, **one contact**; computer's plus 270, both; USB 210, both; seated 90 outside. **330 outside stays empty.** A second plus there would hide a failed pin, and on an arm tool that spot is a gripper motor's wire.
-- **Limit for one contact: 2 A,** until a pin has been measured in the real chuk. The maker's sheet for this pin has higher figures, but for one pin alone in free air. By hand: the three grounds carry 1.5 A each with 2 A for the motors and 2.6 A for the computer. **If one contact fails, it's over 2 A:** 2.3 on each of the other two grounds, 2.6 on the other computer plus.
-- **OPEN: an arm tool on the neck's chuk, or the head on an arm.** They fit each other mechanically. The computer's 12 V at 270 is where an arm tool has its data pair. Nothing on the robot reads which part is attached, and the 12 V is there as soon as the pack is in: no program and not even Stop switches it off. Printed ridges on the neck's shell can't stop that, see the cover below. **Until something does, and afterwards too: fit or swap only with the pack unplugged, and look at the part again before plugging it in.**
+- **Contacts in the chuk, head's plan** (`contacts.mjs`, changed so that a wrong part does no harm): ground 90 both and 150 outside; motors' plus 150 inside, **one contact**; computer's plus 270, both; USB 330, both. **210 stays empty on purpose,** an arm and its tool have their CAN pair there. "Seated" is dropped, nothing read it.
+  | Contact | Head on an arm: the arm's side | Arm tool on the neck: the tool's side |
+  |---|---|---|
+  | 90 inside, ground | ground | ground |
+  | 90 outside, ground | no wire | enable, tied to ground |
+  | 150 inside, motors' plus | 48 V, what these motors run on | 48 V plus of the tool's motor |
+  | 150 outside, ground | no wire | no wire |
+  | 210, empty | CAN pair, meets nothing | CAN pair, meets nothing |
+  | 270, computer's plus, 12 V | no wire | no wire |
+  | 330, USB | no wire | no wire |
+  - **On paper nothing breaks, at any point of the turn.** The wrong part's motors get power but no commands, so they stay off. The head's computer stays dark, or the neck finds no head: that is how it shows.
+  - Before, USB met the CAN pair. CAN may go up to 4.5 V by its standard, USB data stands about 3.6. That could have broken the computer's port.
+  - **Only true while the arm tool's ring has no wire at 150 outside, 270 and 330.** A later tool with a motor on 150 and 330 outside, or a data pair at 270, needs this table again.
+  - On the way in, the outer USB pin slides up the latch ramp and over the plate's bare metal onto the ring. Ring and plate must be level there.
+  - The same plan goes to the desk base and the chest's wiring.
+- **Limit for one contact: 2 A,** until a pin has been measured in the real chuk. The maker's sheet for this pin has higher figures, but for one pin alone in free air. By hand: the three grounds carry 1.5 A each with 2 A for the motors and 2.6 A for the computer. **If one contact fails, it's over 2 A:** 2.3 on each of the other two grounds, 2.6 on the other computer plus. The motors' plus and USB show it at once. A lost ground or computer plus only shows when it's measured, so that stays on the list.
+- **An arm tool on the neck's chuk, or the head on an arm:** they fit each other mechanically and nothing on the robot reads which part is attached. With the contacts above it does no harm on paper. **The rule stays all the same: fit or swap only with the pack unplugged, and look at the part again before plugging it in.** The 12 V is there as soon as the pack is in, no program and not even Stop switches it off.
 
 ## Tray between the motors (replaces the milled middle part below)
 
@@ -106,16 +120,31 @@
 
 - **Ends under the head:** 74 up at front and back, down to about 61 at the sides where the arms swing. Worked out for every nod. Shell, tray, arms and head turn together, so turning changes none of these gaps. At the nod stops a bit of the arms shows in the dark gap beside the neck, so **the arms are printed in the head's colour.**
 - **Wall:** 1.2 at the least (floor of the wire slots), 1.25 beside the motor's plug, 1.3 to 1.8 above 45 up, up to 2.7 at the waist. As drawn, a print can be 0.3 off.
-- **How it's held, no change to the tray:** the tray goes in from above and lands on four sloping seats in the shell, under the lower edges of its uprights, 0.15 of air as drawn. Front and back, a block stands 0.3 beside the tray's floor. In each an **M3 x 4 with a washer 9 across** reaches over the floor's edge and pulls the shell up onto the seats. Square nut, 5.5 x 1.8, in the block. **Never a longer screw: the motor's still front is right below, the shell turns over it.** With M3 x 4 and a 0.8 washer the tip stays level with the nut.
+- **How it's held, no change to the tray:** the tray goes in from above and lands on four sloping seats in the shell, under the lower edges of its uprights, 0.15 of air as drawn. Front and back, a block stands 0.3 beside the tray's floor. In each an **M3 x 4 with a washer 9 across** reaches over the floor's edge and pulls the shell up onto the seats. Square nut, 5.5 x 1.8, in the block. The block is 0.4 lower than the floor so that the seats close first. **Check with the screws tight: no seat may take a 0.05 feeler, and there must still be a gap between block and washer at the floor's side.** No gap: sand the block. **Never a longer screw: the motor's still front is right below, the shell turns over it.** With M3 x 4 and a 0.8 washer the tip ends 0.8 above the motor.
 - **Order:** tray into the shell from above; turn motor from below, six M4 from above; the two shell screws; nod motor; arms; band and plugs from below. **So the shell only comes off again with the head, the arms and both motors out.** A broken shell means that whole job.
 - **Band:** straight wall r 34 up to 4.6, then a ledge to r 31.3 that keeps it from riding up. The ledge goes all the way round, open over 100 degrees at the back where the band's end climbs into six open slots. Slots at 12, 26 and 40 degrees each side of the back, 1.26 and 1.85 wide.
 - **Air on the exported file:** right arm 0.52, left arm 0.94, still turn motor 0.55, tray 0.49 outside its seats, nod motor 1.66, its plug 4.4, its wires 2.3, band 0.60, corners of the turn motor's plug 0.63 at any turn. The tray's way in from above is free, 0.48 at the least.
-- **File checked:** closed, one piece, nowhere more than 0.03 off the drawing. sha256 of `neck-shell.stl` `0f394bcf59e9…`.
+- **File checked:** closed, one piece, nowhere more than 0.03 off the drawing. sha256 of `neck-shell.stl` `396ee1d5e628…`.
 - **Turn motor's plug:** wires soldered on sideways, cups wrapped in two layers of PTFE glass cloth tape, 0.14 each ([3M 5451](https://www.3m.com/3M/en_US/p/d/b40068298/), 260 degrees). That leaves 1.2 of air there, so nothing should rub on it. Within 5 of the cups the wires are tied to the plug's own housing with lacing tape, and a drop of neutral-cure silicone goes on the tie, not on the joints. So the wire bends behind the tie, not at the solder. **Not tried on a real plug.**
 - **Head against the chest:** all nods, every turn angle: 40.7 of air to the chest top, 74.8 to the shoulder at any turn of its first joint. With the nod 5 degrees past both stops and the whole neck leaning 3 degrees: 34.5 and 68.7. **A straight arm lifted sideways reaches the head from about 185 degrees on** (180 is straight up): needs a limit in the arm's software.
 - **Neck's foot in the chest's rim: 1.0 of air as drawn,** foot r 37.5 in an edge of r 38.5. If the neck leans about the turn motor's middle: 0.77 left at half a degree, 0.57 at one, 0.18 at two. With both prints 0.3 off it can rub. **Measure the rim and the lean with 100 N on the crown.**
-- **Not in it: ridges against a wrong part on the chuk.** They can't work here. The foot turns, so it can't have a shape that fits only one way, and an arm tool is 60 across: it never gets near the foot at r 34.
-- **Not calculated:** strength of the seats, the nut's bed and the waist with this exact file. The foot's push figures above are for the earlier drawing.
+- **Not in it: ridges against a wrong part on the chuk.** They can't work here: the foot turns, and an arm tool is 60 across, it never gets near the foot at r 34. The contact plan above solves it instead.
+- **Strength** (`shell_push.rs`, this exact file, blocks of 0.6 and 0.45 agree). PA12 at 50 C: 31.5 MPa as for the arms, stiffness taken as 1,000, an assumption. Average over the worst 1 mm3:
+
+  | Push | MPa | Reserve | Moves in at the waist, 0.8 of air there |
+  |---|---|---|---|
+  | **50 N, 6 across, at the waist,** six places, on the 1.2 skin over the slots too | 7 to 9 | 3.4 and more | **up to 0.39** |
+  | 50 N at the shoulder, left front, near the edge | 27 | 1.2 | 0.02 |
+  | 50 N at the shoulder, other places | 12 to 19 | 1.7 and more | 0.15 |
+  | 100 N on the foot, 11 across, from the front, behind or the side | 22 to 26 | 1.2 to 1.4 | 1.4 to 1.5, lower down where there is more room; 0.3 left to the motor |
+  | 100 N up on the foot's front edge | 12 | 2.7 | 0.20 |
+  | Left front seat moved 0.2 by the tray | 17 | 1.9 | 0.28 |
+
+  - **100 N on the head** goes through arms and tray, not through this cover. It only feels the tray bend, under 0.1 at the seats by hand, that is half of the last row, or the chest's rim at its foot.
+  - **A hand on the waist doesn't press on the motor:** 0.4 is left as drawn, **0.1 with the wall printed 0.3 off.** The wires lie 0.36 deeper than the inner face and don't touch either.
+  - **All of this needs the seats pressed on.** Each screw at 0.2 Nm gives about 70 N per seat by hand. A grab at the waist needs up to 22, a 100 N push on the foot from the side 65. If the plastic lets go of half of that when warm, such a push makes the cover rock and **rub on the motor's still body.** It doesn't break: 28 MPa, reserve 1.1.
+  - At the left front shoulder the cover comes in by 0.6 and has 0.94 to the arm; at the right rear by 0.45 with 0.52 there.
+  - Not covered: a fall, a blow, layers of the print, creep over months.
 
 ## Assembly checklist
 
@@ -152,6 +181,7 @@
 
 - [ ] Coil in the foot: turn it stop to stop, motor supply off, with every wire watched for breaks. Count the turns to the first break. Listen for noise, look whether it rides up and whether the tape or the insulation wears.
 - [ ] Measure the real RS05 plug. The RS00 and EL05 have the same one by the maker's manuals.
+- [ ] **Neck's cover:** squeeze the waist with 50 N, motor supply off, and turn it: no rubbing. Check the two screws and the four seats after a day at 50 C.
 - [ ] **Neck's foot in the chest's rim:** feeler all round, then again with 100 N on the crown, motor supply off. Under 0.3 anywhere: tell us before turning it with power.
 - [ ] **Contacts in the chuk, power off:** resistance of each of the three grounds and of both computer plus contacts, one at a time. At first assembly and after every fall. Write them down, a failed pin doesn't show any other way.
 - [ ] Warming of one pin at 2 A in the real chuk, with a written procedure.

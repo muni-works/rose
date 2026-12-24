@@ -24,9 +24,9 @@ const xz=(y0,d,P)=>`[extrude 0 ${f(d)} 0 [sketch 0 ${f(y0)} 0 1 0 0 0 0 1 #[[pol
 const G=.15,L=[[17.7,54.65],[18.738,55.262],[19.693,56.268],[20.594,57.323],[21.439,58.424],[22.225,59.567]],Q=[[17.6,57.02],[18.2,57.6],[19,58.5],[19.7,59.5],[20.4,60.5],[21.1,61.5]]
 const seat=(P,m)=>{const T=P.map(([x,z])=>[m*x,z-G]),a=T[0],b=T.at(-1);const p=[...T,[m*36,b[1]],[m*36,a[1]-20],[a[0],a[1]-1.6]];return m>0?p:p.reverse()}
 const lumps=[xz(22.6,14,seat(L,1)),xz(22.6,14,seat(L,-1)),xz(-36.6,14,seat(Q,1)),xz(-36.6,14,seat(Q,-1)),
- // front and back block beside the tray's floor: M3 x 4 with a 9 washer over the floor's edge pulls it onto the seats, square nut 5.5 x 1.8 in the pocket
- box([16.8,-4.2,45.15],[36,4.2,48.45]),box([-36,-4.2,45.15],[-16.8,4.2,48.45])]
-const holes=[1,-1].flatMap(m=>[`[translate ${m*19.3} 0 44 [cylinder 1.6 6]]`,box([m>0?16:-22.15,-2.85,44],[m>0?22.15:-16,2.85,47.15])])
+ // front and back block beside the tray's floor, 0.4 lower than it so that the washer really pulls the seats on: M3 x 4, washer 9 across over the floor's edge, square nut 5.5 x 1.8 in the pocket
+ box([16.8,-4.2,45.15],[36,4.2,48.2]),box([-36,-4.2,45.15],[-16.8,4.2,48.2])]
+const holes=[1,-1].flatMap(m=>[`[translate ${m*19.3} 0 44 [cylinder 1.6 6]]`,box([m>0?16:-22.15,-2.85,44],[m>0?22.15:-16,2.85,47])])
 // six open wire slots at the back, floor 1.2 under the outside of the waist; the ledge is open over them for the band's end
 const slots=[[-40,1.26],[-26,1.26],[-12,1.26],[12,1.26],[26,1.85],[40,1.85]].map(([a,w])=>`[rotate 0 0 ${180+a} ${box([21,-w/2,8],[25.3,w/2,45.5])}]`)
 const gapEnd=[...Array(13)].map((_,i)=>{const a=(180-50+100*i/12)*R;return[32.3*Math.cos(a),32.3*Math.sin(a)]})
