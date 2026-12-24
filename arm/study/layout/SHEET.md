@@ -481,6 +481,8 @@ True average over the worst 5 mm³, MPa, yield 435:
 
 **Shoulder, checked on the exported files:** closed, at most 0.03 off the drawing. Nothing touches metal, motor or wires in place, and both halves slide on freely over the bare arm. Swung from 0 to -189 in steps, the arm keeps 0.7 to the rear half (lid over the arcs) and 1.0 to the front one (front plate); the approved rule was 1.5 where something turns past. The nearest wire is drawn 0.15 away. Grip and snaps are not tried. A window 45 wide stays open over part 2's floor, J2's motor hides it.
 
+**Forearm, started:** only the round end at the elbow, x up to 235, `lymb_mini_cover_forearm.loon`. No screws, snaps, ribs or wrist yet. A rim at the front corner closes the wedge at the elbow, flush, with 1.3 of air when straight. Swung from 0 to 120 in steps nothing touches: at least 0.4 to the elbow cover, 0.7 to J4's stop ring. The gap to the elbow's rear dome is 0.8 instead of 1.6, and the rear corner is cut back 3.5 at most, both so no edge runs out thinner than about 0.8. Part 5 is only 0.1 from the wall, it moves along.
+
 **Upper arm, checked on the exported files:** closed, at most 0.002 off the drawing. Ribs stand 0.2 off the metal, nothing touches metal, motors, plugs or wires, neither in place nor on the way on. The shell passes the front plate beside J2 with no air at one spot, less than 0.2 of overlap, it gives way there. The snaps are not tried.
 
 **Elbow, three pieces instead of two:** below the seam the notch for the bent forearm cuts J4's round end off from the lid, so that bit is a small cap of its own. The line you see is the same. No screw in the cap, there's no room beside part 4 and J4's wire.
