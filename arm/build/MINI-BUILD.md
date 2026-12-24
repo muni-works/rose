@@ -39,7 +39,7 @@ Parts 7 and 8 are 5052-H32 sheet, the others 6061-T6. Masses are from the model 
 
 | # | part | sheet | bends | qty | mass each (C) |
 |---|---|---|---:|---:|---:|
-| 1 | Chest plate, and a stop block in 42CrMo4 (59 g). The desk base is gone. Outline waits for rose | 4 mm | 0 | 1 | 91 g |
+| 1 | Chest plate, and a stop block in 42CrMo4 (70 g). The desk base is gone. Outline waits for rose | 4 mm | 0 | 1 | 91 g |
 | 2 | Turret, J1 to J2, milled 6061-T6, with J2's stops ([why](../study/arm-range/README.md#plain-stop-and-part-2-drawn)) | milled | 0 | 1 | 314 g |
 | 3 | Upper proximal, J2 to J3, milled: one right, one mirrored | 4.5 mm | 0 | 2 | 124 g |
 | 4 | Upper distal, J3 to J4, milled | 13 mm at J3, 12 at J4 | 0 | 1 | 202 g |
