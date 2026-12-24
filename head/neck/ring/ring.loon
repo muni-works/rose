@@ -371,7 +371,7 @@
 [EcadVia 16.865 6.729 0.55 0.3 "GND"]
 [EcadVia 15.920 7.180 0.55 0.3 "GND"]
 [EcadVia 15.000 7.680 0.55 0.3 "GND"]
-[EcadTrace 5.275 17.230 5.952 18.903 1.10 "B.Cu" "GND"]
+[EcadTrace 5.136 17.175 5.952 18.903 1.10 "B.Cu" "GND"]
 [EcadTrace 5.952 18.903 6.855 20.476 1.10 "B.Cu" "GND"]
 ;; computer's plus: land -> 270, over the 210 gap underneath
 [EcadTrace 6.669 22.911 6.608 23.542 1.80 "B.Cu" "PC_P"]
