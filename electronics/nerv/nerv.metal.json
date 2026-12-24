@@ -3,7 +3,7 @@
  "misplaced": 0.15, "ground": "GND",
  "danger": {"apart": 0.3, "from": 5.5, "fault": 10, "nets": ["STOP_*"], "parts": ["D1", "F2", "L1", "C603"], "why": "fleet coordinator, 2026-12-24: battery, port outputs, switch nodes, gate drive, brake and the stop chain"},
  "other": {"apart": 0.15, "why": "fleet coordinator, 2026-12-24: both nets at 5 V or below"},
- "light": {"misplaced": 0.1, "danger": 0.13, "other": 0.01, "why": "fleet coordinator, 2026-12-24: 0402 to 0805, SOT, SOD and chips without a metal pad underneath; the solder pulls them straight", "metals": ["0402 resistor", "0402 capacitor", "0603 resistor", "0603 resistor, long ends", "0603 capacitor", "0603 capacitor, long ends", "0603 ferrite", "0805 resistor", "0805 capacitor", "SOD-323", "SOD-123", "SOT-23", "SOT-23-6", "SOT-23-5", "SOT-143", "SOT-583", "VSSOP-19", "VSSOP-8", "SOIC-8", "SOIC-8 wide", "LQFP-100", "LGA-14", "crystal 3225"]},
+ "light": {"misplaced": 0.1, "danger": 0.13, "other": 0.01, "why": "fleet coordinator, 2026-12-24: 0402 to 0805, SOT, SOD and chips without a metal pad underneath; the solder pulls them straight", "metals": ["0402 resistor", "0402 capacitor", "0603 resistor", "0603 resistor, long ends", "0603 capacitor", "0603 capacitor, long ends", "0603 ferrite", "0805 resistor", "0805 capacitor", "SOD-323", "SOD-123", "SOT-23", "SOT-23, Diodes", "TSSOP-14", "SOT-23-6", "SOT-23-5", "SOT-143", "SOT-583", "VSSOP-19", "VSSOP-8", "SOIC-8", "SOIC-8 wide", "LQFP-100", "LGA-14", "crystal 3225"]},
  "metals": {
   "0402 resistor": [{"box": [0.175, -0.275, 0.525, 0.275]}, {"box": [-0.525, -0.275, -0.175, 0.275]}],
   "0402 capacitor": [{"box": [0.125, -0.275, 0.525, 0.275]}, {"box": [-0.525, -0.275, -0.125, 0.275]}],
@@ -23,6 +23,8 @@
   "SOD-323": [{"box": [0.75, -0.175, 1.35, 0.175]}, {"box": [-1.35, -0.175, -0.75, 0.175]}],
   "SOD-123": [{"box": [1.375, -0.31, 1.925, 0.31]}, {"box": [-1.925, -0.31, -1.375, 0.31]}],
   "SOT-23": [{"lead": [-1.32, -0.5], "half": 0.25, "at": [0.95, -0.95]}, {"lead": [0.5, 1.32], "half": 0.25, "at": [0]}],
+  "SOT-23, Diodes": [{"lead": [-1.275, -0.5], "half": 0.335, "at": [0.95, -0.95]}, {"lead": [0.5, 1.275], "half": 0.255, "at": [0]}],
+  "TSSOP-14": [{"lead": [2.55, 3.3], "half": 0.15, "at": [-1.95, -1.3, -0.65, 0, 0.65, 1.3, 1.95], "mirror": true}],
   "SOT-23-6": [{"lead": [0.7, 1.6], "half": 0.255, "at": [-0.95, 0, 0.95], "mirror": true}],
   "SOT-23-5": [{"lead": [-1.6, -0.7], "half": 0.255, "at": [-0.95, 0, 0.95]}, {"lead": [0.7, 1.6], "half": 0.255, "at": [-0.95, 0.95]}],
   "SOT-143": [{"lead": [-1.32, -0.5], "half": 0.45, "at": [0.75]}, {"lead": [-1.32, -0.5], "half": 0.25, "at": [-0.95]}, {"lead": [0.5, 1.32], "half": 0.25, "at": [-0.95, 0.95]}],
@@ -65,7 +67,7 @@
   {"mpn": ["CC0603JRNPO0BN220", "CC0603KRX7R9BB474"], "footprint": "C_0603_1608Metric", "metal": "0603 capacitor, long ends", "sheet": "YAGEO CC series X7R, p. 3 table 1 (L2/L3 .2-.6)"},
   {"mpn": ["8.0SMDJ51CA", "8.0SMDJ54CA"], "footprint": "D_SMC", "metal": "SMC", "sheet": "Littelfuse 8.0SMDJ, p. 5 (pads at least 3.30 across the lead: the footprint has 3.3)"},
   {"mpn": ["ES5D"], "footprint": "D_SMC", "metal": "SMC", "sheet": "GOODWORK ES5D, p. 3"},
-  {"mpn": ["BZT52C15-7-F"], "footprint": "D_SOD-123", "metal": "SOD-123", "sheet": "Diodes BZT52C, p. 4"},
+  {"mpn": ["BZT52C15-7-F", "BZT52C5V1-7-F"], "footprint": "D_SOD-123", "metal": "SOD-123", "sheet": "Diodes BZT52C, p. 4"},
   {"mpn": ["BAV21WS-7-F"], "footprint": "D_SOD-323", "metal": "SOD-323", "sheet": "Diodes BAV21WS, p. 4"},
   {"mpn": ["2N7002,215", "PESD2CANFD24LT-QR"], "footprint": "SOT-23", "metal": "SOT-23", "sheet": "Nexperia SOT23, p. 8"},
   {"mpn": ["SS510C"], "footprint": "D_SMC", "metal": "SMC", "sheet": "MDD SS510C, p. 1"},
@@ -91,10 +93,12 @@
   {"mpn": ["NTR4003NT1G"], "footprint": "SOT-23", "metal": "SOT-23", "sheet": "onsemi NTR4003N, p. 5"},
   {"mpn": ["CSD19532Q5B"], "footprint": "TDSON-8-1", "metal": "TI Q5B", "sheet": "TI CSD19532Q5B, p. 8"},
   {"mpn": ["BSS123LT1G"], "footprint": "SOT-23", "metal": "SOT-23", "sheet": "onsemi BSS123L, p. 5"},
-  {"mpn": ["PSMN2R3-100SSEJ"], "footprint": "LFPAK88", "metal": "LFPAK88", "sheet": "Nexperia PSMN2R3-100SSE, p. 10"},
+  {"mpn": ["DMN10H220L-7"], "footprint": "SOT-23", "metal": "SOT-23, Diodes", "sheet": "Diodes DS36720 Rev. 6, SOT23 (Standard): E 2.55, b .51, e1 2.05 max"},
+  {"mpn": ["TLV1704AIPWR"], "footprint": "TSSOP-14_4.4x5mm_P0.65mm", "metal": "TSSOP-14", "sheet": "TI PW0014A in SBOS589D: 6.6, .30, .75 max"},
+  {"mpn": ["PSMN2R0-100SSFJ"], "footprint": "LFPAK88", "metal": "LFPAK88", "sheet": "Nexperia PSMN2R0-100SSF, SOT1235 outline, the same as PSMN2R3-100SSE"},
   {"mpn": ["ISC022N10NM6ATMA1"], "footprint": "LFPAK56", "metal": "SuperSO8 of ISC022N10NM6", "sheet": "Infineon ISC022N10NM6, outline"},
-  {"mpn": ["RC0603FR-07100KL", "RC0603FR-07100RL", "RC0603FR-0710KL", "RC0603FR-0710ML", "RC0603FR-0710RL", "RC0603FR-07150KL", "RC0603FR-07187KL", "RC0603FR-07220KL", "RC0603FR-0722KL", "RC0603FR-07249KL", "RC0603FR-07499KL"], "footprint": "R_0603_1608Metric", "metal": "0603 resistor", "sheet": "YAGEO RC_L series, p. 4"},
-  {"mpn": ["RC0402FR-07100KL", "RC0402FR-07100RL", "RC0402FR-0710KL", "RC0402FR-0710RL", "RC0402FR-0711KL", "RC0402FR-07120RL", "RC0402FR-07150KL", "RC0402FR-0716K2L", "RC0402FR-071KL", "RC0402FR-0720KL", "RC0402FR-0722K1L", "RC0402FR-0727KL", "RC0402FR-072K2L", "RC0402FR-072K49L", "RC0402FR-072R2L", "RC0402FR-0732K4L", "RC0402FR-0733K2L", "RC0402FR-0747K5L", "RC0402FR-0733KL", "RC0402FR-0733RL", "RC0402FR-073K4L", "RC0402FR-0747KL", "RC0402FR-0749K9L", "RC0402FR-074K64L", "RC0402FR-074K7L", "RC0402FR-074K99L", "RC0402FR-0756KL", "RC0402FR-075K1L", "RC0402FR-0761K9L", "RC0402FR-076K19L"], "footprint": "R_0402_1005Metric", "metal": "0402 resistor", "sheet": "YAGEO RC_L series, p. 4"},
+  {"mpn": ["RC0603FR-07100KL", "RC0603FR-07100RL", "RC0603FR-0710KL", "RC0603FR-0710ML", "RC0603FR-0710RL", "RC0603FR-07150KL", "RC0603FR-07187KL", "RC0603FR-07220KL", "RC0603FR-0722KL", "RC0603FR-07249KL", "RC0603FR-07499KL", "RC0603FR-0771K5L"], "footprint": "R_0603_1608Metric", "metal": "0603 resistor", "sheet": "YAGEO RC_L series, p. 4"},
+  {"mpn": ["RC0402FR-07100KL", "RC0402FR-07100RL", "RC0402FR-0710KL", "RC0402FR-0710RL", "RC0402FR-0711KL", "RC0402FR-07120RL", "RC0402FR-07150KL", "RC0402FR-0716K2L", "RC0402FR-071KL", "RC0402FR-0720KL", "RC0402FR-0722K1L", "RC0402FR-0727KL", "RC0402FR-072K2L", "RC0402FR-072K49L", "RC0402FR-072R2L", "RC0402FR-0732K4L", "RC0402FR-0733K2L", "RC0402FR-0747K5L", "RC0402FR-0733KL", "RC0402FR-0733RL", "RC0402FR-073K4L", "RC0402FR-0747KL", "RC0402FR-0749K9L", "RC0402FR-074K64L", "RC0402FR-074K7L", "RC0402FR-074K99L", "RC0402FR-07470RL", "RC0402FR-0756KL", "RC0402FR-075K1L", "RC0402FR-0761K9L", "RC0402FR-076K19L"], "footprint": "R_0402_1005Metric", "metal": "0402 resistor", "sheet": "YAGEO RC_L series, p. 4"},
   {"mpn": ["CRGP2512F120R", "CRGP2512F1K0"], "footprint": "R_2512_6332Metric", "metal": "2512 resistor", "sheet": "TE 1773463-9, p. 2"},
   {"mpn": ["AC0402FR-0731K6L"], "footprint": "R_0402_1005Metric", "metal": "0402 resistor", "sheet": "YAGEO AC_L series, p. 4"},
   {"mpn": ["RC0805FR-07100KL"], "footprint": "R_0805_2012Metric", "metal": "0805 resistor", "sheet": "YAGEO RC_L series, p. 4"},
@@ -118,6 +122,6 @@
   {"mpn": ["TPS2116DRLR"], "footprint": "SOT-583-8", "metal": "SOT-583", "sheet": "TI DRL0008A, p. 23-24"},
   {"mpn": ["TCAN1044AVDRBRQ1"], "footprint": "VSON-8-1EP_3x3mm_P0.65mm_EP1.65x2.4mm", "metal": "VSON-8", "sheet": "TI DRB0008J, p. 38"},
   {"mpn": ["ABM8-25.000MHZ-B2-T"], "footprint": "Crystal_SMD_3225-4Pin_3.2x2.5mm", "metal": "crystal 3225", "sheet": "Abracon ABM8, p. 2"},
-  {"mpn": ["XL2EL89CRI-111YLC-40M"], "footprint": "Crystal_SMD_3225-4Pin_3.2x2.5mm", "metal": "crystal 3225", "open": "no YXC drawing; metal as Abracon's ABM8; accepted for the first boards, fleet coordinator, 2026-12-24"}
+  {"mpn": ["X1E0000210177"], "footprint": "Crystal_SMD_3225-4Pin_3.2x2.5mm", "metal": "crystal 3225", "sheet": "Seiko Epson TSX-3225, p. 1"}
  ]
 }

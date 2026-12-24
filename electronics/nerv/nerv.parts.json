@@ -79,7 +79,7 @@
  {"value": "Littelfuse 0456040.DR 40A 72VDC very fast", "footprint": "Fuse_Littelfuse_456_40A", "maker": "Littelfuse", "mpn": "0456040.DR", "lcsc": "C720195"},
  {"value": "PESD2CANFD24LT-Q", "footprint": "SOT-23", "maker": "Nexperia", "mpn": "PESD2CANFD24LT-QR", "lcsc": "C6952426"},
  {"value": "2N7002", "footprint": "SOT-23", "maker": "Nexperia", "mpn": "2N7002,215", "lcsc": "C65189"},
- {"value": "PSMN2R3-100SSE 100V 2.3mR", "footprint": "LFPAK88", "maker": "Nexperia", "mpn": "PSMN2R3-100SSEJ", "lcsc": "C7508970"},
+ {"value": "PSMN2R0-100SSFJ 100V 2.0mR", "footprint": "LFPAK88", "maker": "Nexperia", "mpn": "PSMN2R0-100SSFJ", "lcsc": "sent in"},
  {"value": "ISC022N10NM6 100V 2.2mR", "footprint": "LFPAK56", "maker": "Infineon", "mpn": "ISC022N10NM6ATMA1", "lcsc": "C6061656"},
  {"value": "PSMN5R5-100YSF 100V 5.6mR", "footprint": "LFPAK56", "maker": "Nexperia", "mpn": "PSMN5R5-100YSFX", "lcsc": "C7508977"},
  {"value": "SS510 100V 5A", "footprint": "D_SMC", "maker": "MDD", "mpn": "SS510C", "lcsc": "C19229"},
@@ -129,9 +129,13 @@
  {"value": "STM32H723VGT6", "footprint": "LQFP-100_14x14mm_P0.5mm", "maker": "STMicroelectronics", "mpn": "STM32H723VGT6", "lcsc": "C730142"},
  {"value": "W25Q128JVSIQ", "footprint": "SOIC-8_5.3x5.3mm_P1.27mm", "maker": "Winbond", "mpn": "W25Q128JVSIQ", "lcsc": "C97521"},
  {"value": "25MHz", "footprint": "Crystal_SMD_3225-4Pin_3.2x2.5mm", "maker": "Abracon", "mpn": "ABM8-25.000MHZ-B2-T", "lcsc": "C596899"},
- {"value": "40MHz", "footprint": "Crystal_SMD_3225-4Pin_3.2x2.5mm", "maker": "YXC", "mpn": "XL2EL89CRI-111YLC-40M", "lcsc": "C50387151"},
+ {"value": "40MHz", "footprint": "Crystal_SMD_3225-4Pin_3.2x2.5mm", "maker": "Seiko Epson", "mpn": "X1E0000210177", "lcsc": "C255943"},
  {"value": "6.19k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-076K19L", "lcsc": "C112297"},
  {"value": "3.4k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-073K4L", "lcsc": "C273342"},
- {"value": "56k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-0756KL", "lcsc": "C114756"},
- {"value": "150k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-07150KL", "lcsc": "C93947"}
+ {"value": "150k", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-07150KL", "lcsc": "C93947"},
+ {"value": "DMN10H220L-7 100V", "footprint": "SOT-23", "maker": "Diodes Incorporated", "mpn": "DMN10H220L-7", "lcsc": "C102615"},
+ {"value": "TLV1704AIPWR", "footprint": "TSSOP-14_4.4x5mm_P0.65mm", "maker": "Texas Instruments", "mpn": "TLV1704AIPWR", "lcsc": "C181596"},
+ {"value": "BZT52C5V1", "footprint": "D_SOD-123", "maker": "Diodes Incorporated", "mpn": "BZT52C5V1-7-F", "lcsc": "C151588"},
+ {"value": "71.5k 1%", "footprint": "R_0603_1608Metric", "maker": "YAGEO", "mpn": "RC0603FR-0771K5L", "lcsc": "C185312"},
+ {"value": "470", "footprint": "R_0402_1005Metric", "maker": "YAGEO", "mpn": "RC0402FR-07470RL", "lcsc": "C114877"}
 ]

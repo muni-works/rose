@@ -1,4 +1,4 @@
-**Copper and shop files of `2252e0c2` checked by the coordinator on 2026-12-24. Order only with Cam's yes.** Everything before it stays withdrawn: `8a2b02c5` and older let 48 V parts go over 100 V when a dead short at a plug is cut (simulated), see [Voltage peaks](#voltage-peaks-when-a-short-is-cut). What an order needs and costs: [ORDER.md](ORDER.md).
+**This version has the pre-charge path at each port, `Q4`/`R10` swapped and the missing 1 nF (2026-12-24). The board is finished: rules, connections and part spacing at 0 errors, `fab/` belongs to it. Not checked by the coordinator yet, not released, nothing measured.** By the coordinator's decision no version without the swap gets ordered. Order only with Cam's yes. Everything before `2252e0c2` stays withdrawn: `8a2b02c5` and older let 48 V parts go over 100 V when a dead short at a plug is cut (simulated), see [Voltage peaks](#voltage-peaks-when-a-short-is-cut). What an order needs and costs: [ORDER.md](ORDER.md).
 
 **WITHDRAWN: never order commit 284e3508, nor any version before it (coordinator, 2026-12-24).** All five current shunts sat on the wrong footprint: our 1 and 2 mOhm parts have terminals 2.21 mm long, the pads were those for 1.19 mm (Vishay 30108, page 2). About 1 mm of bare terminal at battery voltage lay over other nets, `STOP_KILL` among them, with only solder mask between. Other parts reached past their pads too.
 **This version fixes that and `fab/` belongs to it.** What changed: [Changes from 284e3508](#changes-from-284e3508).
@@ -9,15 +9,15 @@
 - New: computer's fused 48 V plug, small brake on `VBUS48`, charging contact on `J4` (bridged on the first robot), clamps, port transistors made for inrush.
 - Fixed: `J1` polarity, CAN pins of `J11` to `J14`, `D1`'s clamp voltage, endless retry after a trip.
 - Open: the motors' input capacitance (330 uF each assumed), power copper, the port transistors (type and supply), **the brake's hidden faults** (dead comparator or `Q8`, before walking on a battery), the program for the port lock, the whole robot dropping on a cable short (before walking without a rope).
-- `Q21` to `Q24` are ISC022N10NM6 since 2026-12-24, `Q4` is still PSMN5R5-100YSF (PSMN7R2-100YSF once its sheet was read). Both checked against their data sheets. `Q4` is fine: 0.09 A and about 4 W for 75 ms at most (corrected, see "`R10` sits on the wrong side"). `Q21` to `Q24` are fine except in a dead short within about 10 cm of a plug. The coordinator accepted that for the first boards on 2026-12-24, with the port lock and the meter check below. **The board isn't released for order**, and the order itself needs Cam.
-- `U11` to `U14`, pins 2 and 11: on the TPS48111 pin 2 is `INP_G`, the input of the separate pre-charge output `G` (pin 11). Not used here. TI (SLUSEE5E): "Connect INP_G to GND if the G drive functionality is unused" (page 5), "Leave the G pin floating if the G drive functionality is unused" (page 6). Drawn that way.
-- `R10` (TE CRGP2512F120R, 120 ohm since 2026-12-24, 100 ohm has no stock) holds: into a dead short it takes 21 W for 75 ms at most, 1.6 J (counts once `Q4` and `R10` are swapped, as drawn now it's 0.07 J). TE's curve allows about 50 W for one such pulse and about 25 to 30 W for 1000 of them, 10 s apart (read off the graph). So the program waits at least 10 s before it tries the pre-charge again.
+- `Q21` to `Q24` are ISC022N10NM6 since 2026-12-24, `Q4` is still PSMN5R5-100YSF (PSMN7R2-100YSF once its sheet was read). Both checked against their data sheets. `Q4` is fine: 0.09 A and about 4 W for 75 ms at most (corrected, see "`R10` sat on the wrong side"). `Q21` to `Q24` are fine except in a dead short within about 10 cm of a plug. The coordinator accepted that for the first boards on 2026-12-24, with the port lock and the meter check below. **The board isn't released for order**, and the order itself needs Cam.
+- `U11` to `U14`, pins 2 and 11: on the TPS48111 pin 2 is `INP_G`, the input of the separate pre-charge output `G` (pin 11). Used since 2026-12-24 for each port's pre-charge path, see "Pre-charge path at each port".
+- `R10` (TE CRGP2512F120R, 120 ohm since 2026-12-24, 100 ohm has no stock) holds: into a dead short it takes 21 W for 75 ms at most, 1.6 J. TE's curve allows about 50 W for one such pulse and about 25 to 30 W for 1000 of them, 10 s apart (read off the graph). So the program waits at least 10 s before it tries the pre-charge again.
 - Also compared with their data sheets: BAV21WS (200 V working; two of them hot at 60 C lower the breaker's 33 V cut-off by about 1 V at most, estimated from the 100 C limit), 24AA02E48 (pins and 3.3 V). **`D44` signed by the coordinator on 2026-12-24** from Littelfuse's SMBJ sheet (revised 07/04/25): 5.0 V standoff, 6.4 to 7.0 V breakdown, 9.2 V at 65.3 A, 0.8 mA leakage. It fits `D_SMB`: lead at most 2.18 mm wide, pad 2.3, they ask for 2.26.
 - **Checks:** `./build.sh` makes the schematic and the board from `nerv.loon` and compares every pin with its pad, every pad with its footprint, polarity, voltages, single broken parts (`nerv.bridges.json`) and ERC. It also stops if this file names a part that isn't on the board.
 - **Two checks KiCad doesn't have, both in `drc.sh`, so no order files without them:** [`metal-check`](../../shared/metal-check/README.md) compares each part's own metal, from its maker's drawing (`nerv.metal.json`), with the copper around it. [`via-check`](../../shared/via-check/README.md) counts the vias side by side on every high-current path (`nerv.current.json`).
-- Silk: Cam's art is back (it got lost when the circuit was rewritten), see `LAYOUT_NOTES.md`. `silk.ts` checks it in `build.sh` and `order.sh`. Copper, parts and places didn't change.
+- Silk: Cam's art is back (it got lost when the circuit was rewritten), see `LAYOUT_NOTES.md`. `silk.ts` checks it in `build.sh` and `order.sh`. The rulers have more gaps since the pre-charge resistors sit on them.
 - Size: 90 x 67 mm was tried on a scratch copy on 2026-12-24. All parts found a place, but the same heat on 11 % less area runs about 10 % warmer (calculated), so 90 x 75 stays.
-- Placement and all copper are in `nerv.loon` (315 parts on the board, 907 vias, 222 copper areas). Plugs: battery, brake resistor, converter and legs (`J11`, `J12`) at the bottom, arms (`J13`, `J14`), USB and `J4` at the top.
+- Placement and all copper are in `nerv.loon` (385 parts on the board, 1074 vias, 217 copper areas). Plugs: battery, brake resistor, converter and legs (`J11`, `J12`) at the bottom, arms (`J13`, `J14`), USB and `J4` at the top.
 - **KiCad 10.0.9, areas refilled: 0 errors, 0 unconnected, 0 shorts** (`./drc.sh BOARD OUT`). 0.3 mm for every net that can reach 30 V in a fault, 0.5 mm between bare pads, 0.2 mm on inner layers. The exceptions are in `nerv.kicad_dru` (pads of one part, tracks leaving 0.5 mm pitch chips, one ground spoke at the port chips' unused input and at ten more ground pads that also have their own track to a via or go through all layers). Signed in `nerv.signed.json`, also for 91 V on the input for microseconds, the worst case below. **The 0.3 mm only count under solder mask: never open the mask over tracks of these nets.** The script first sets the class to 5 mm and expects errors, so a clean result means the rules counted.
 - The board is `nerv.kicad_pcb`, exported from `nerv.loon`. Its areas are filled by KiCad, so refill them after opening (`B`). Pictures and the DRC report are in `board/`.
 - `node project.ts` writes the classes and limits from `nerv.loon` into `nerv.kicad_pro`.
@@ -129,7 +129,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - Stop button seen (`STOP_CLR` low): also take `HS_INP` low. If `U4` is dead and `HS_INP` stays high, the breaker closes again as soon as the button is let go. **So the button has to be one that stays pressed until it's turned.**
 - Clearing a trip: always with `BUS_CUT` for the breaker and `P*_ENM` low for a port. After a short circuit TI's chip only resets with its enable pin below 0.3 V; the stop button's diode doesn't pull that low, and `HS_INP` alone isn't enough.
 - **After a port trip (coordinator, 2026-12-24): the port is locked, also over a power cycle.** The board can store it, the program for it isn't written. **The hardware alone doesn't keep it:** the port's chip forgets the trip as soon as it loses power, and in most hard shorts the breaker takes that power away at once.
-  - Any trip of a port counts as a short. The chips report overload and short on the same line (`PORT_FLT`), shared by all four ports.
+  - Any trip of a port counts as a short. The chips report overload and short on the same line, `Px_OFF`, one per port.
   - **Marker before, not only after:** before the first port goes on, the program writes "ports on" into `U27`. It's cleared only after an orderly switch-off without a trip. If the pack cuts off or gets pulled during a short, there may be no time to write (up to 5 ms), but the marker is still there. A marker found at power-on locks all four ports. So does a pulled plug, which needs the check anyway.
   - If the breaker went too and it isn't clear which port it was: all four are locked. `U27` doesn't answer or its content is damaged: also locked.
   - **With any port locked, nothing is armed.** Neither the stop button, the start command nor a new power-on clears it.
@@ -371,36 +371,48 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     - So 0.5 A stays; the reading can be 0.2 A off, a lower figure wouldn't be safe. Needs at least 250 uF in all on a leg port and 700 uF on an arm port, measured. Under 100 uF in any motor is already "stop and report".
     - **A single motor is therefore first tried on a leg port,** any type, if it has 250 uF or more. On an arm port the rule would switch it off as "nothing there".
     - **Port off and on again quickly:** motors still nearly full give a late pulse or none, then the port goes off and a person looks. That's the safe side.
-- **`R10` sits on the wrong side of `Q4` (nerv's mistake, found 2026-12-24, calculated, nothing measured).** `U2` drives `Q4`'s gate at most 12 V above its `SRC` pin, and that is the bus. `R10` is between `Q4`'s source and the bus, so it never sees more than about 8 to 9 V: **60 to 90 mA, not the 420 mA assumed everywhere here.** TI draws the resistor on the drain side (SLUSEE5E figure 8-8).
+- **`R10` sat on the wrong side of `Q4` (nerv's mistake, found 2026-12-24, calculated, nothing measured). SWAPPED in this version.** What follows describes the old drawing. `U2` drives `Q4`'s gate at most 12 V above its `SRC` pin, and that is the bus. `R10` is between `Q4`'s source and the bus, so it never sees more than about 8 to 9 V: **60 to 90 mA, not the 420 mA assumed everywhere here.** TI draws the resistor on the drain side (SLUSEE5E figure 8-8).
   - **The normal start still works:** after 25 ms the bus is at most 1.6 V below the battery (worst parts, 50.4 V, 25 uF), 3 V are allowed. The pulse lasts 30 ms at least.
   - **Into a dead short it's milder than written:** `R10` 0.07 J, `Q4` up to 0.27 J in 75 ms.
   - **The short test below doesn't work as written.** Three pulses bring an empty leg to 1.8 to 2.8 V and an empty arm to 1.1 to 1.7 V, the limit is 2 V. A good port would fail. That's the safe side, but the robot wouldn't start. The table and the bench supply figures below count with 420 mA. More pulses might do it (5 to 7 leg, 8 to 12 arm for 4 V), not simulated: the port chips lose their supply below about 3 V.
-  - **Decided (coordinator, 2026-12-24): `Q4` and `R10` get swapped before the first order, whatever becomes of the port transistor.** No version is ordered without it. Not drawn yet.
+  - **Decided (coordinator, 2026-12-24): `Q4` and `R10` get swapped before the first order, whatever becomes of the port transistor.** No version is ordered without it. **Drawn.**
   - **After the swap, recalculated with `Q4`'s slow gate drive (72 to 140 uA):**
     - `R10`: 21 W for 75 ms, TE's curve allows 50 W once and 27 W for 1000 pulses 10 s apart. `Q4`: 1.5 mW on, at most 5 W for about 1 ms while switching. `C57` only sees `INP_G`, the current changes nothing for it.
     - The 420 mA are right again. 25 ms into the pulse the bus is 0.2 V below the battery, 36 and 50.4 V, slowest and fastest parts. `Q4` is fully on and stays cool, `R10` takes the 21 W and 1.6 J checked before.
     - The short test works with three pulses. Lowest bus voltage with empty motors, `Q4` on after 1.5 ms: leg 8.9 V, arm 3.7 V at 50.4 V; leg 6.1 V, arm 2.5 V at 36 V. Dead short 0.0. Limit 2 V. If `Q4` took 6 ms, an arm at 36 V would land right at the limit; the provisional battery limit is 42 V.
-  - **What changes on the board as drawn now:** only the short test fails. Start and `R10`'s load hold in both arrangements. The breaker's closing holds too, but with the slowest parts it could trip for nothing (1.6 V left), after the swap not. The bench supply figures for the short test counted with the larger current, so they are on the safe side.
+  - **What was wrong on the old drawing:** only the short test failed. Start and `R10`'s load hold in both arrangements. The breaker's closing holds too, but with the slowest parts it could trip for nothing (1.6 V left), after the swap not. The bench supply figures for the short test counted with the larger current, so they are on the safe side.
 - **Pin check of all power chips against the makers' drawings and sheets (2026-12-24, wiring and values, not the layout; nothing measured).** The five TPS48111 pin by pin, `U1`, both converters, the supply switch, the brake, the stop latch, all current and voltage readings. Found:
-  - **`Q4`/`R10`, above. The only wrong connection.**
-  - **1 nF at `DIODE` (pin 10) is missing on all five TPS48111.** TI: "a small 1000pF bypass capacitor must be placed in parallel with the MMBT3904 to reduce the effects of noise" (SLUSEE5E 9.6.1). Without it noise could look like 150 C, the port would switch off and stay locked. Not shown that it does.
-  - `U21` pin 3 is open. TI allows that and recommends ground near strong switching noise (LM4050-N sheet, table of pins). **Goes to ground at the next drawing.**
+  - **`Q4`/`R10`, above. The only wrong connection. Fixed.**
+  - **1 nF at `DIODE` (pin 10) was missing on all five TPS48111. Added: `C74`, `C307`, `C407`, `C507`, `C607`, 100 V C0G, beside their sensors.** TI: "a small 1000pF bypass capacitor must be placed in parallel with the MMBT3904 to reduce the effects of noise" (SLUSEE5E 9.6.1). Without it noise could look like 150 C, the port would switch off and stay locked. Not shown that it does.
+  - `U21` pin 3 is open. TI allows that and recommends ground near strong switching noise (LM4050-N sheet, table of pins). **Stays open after all.** The sheet's text for that pin: "This pin must be left floating or connected to pin 2". Pin 2 is ground here, and it's **connected to it** in this version.
   - No 1 nF between `ISCP` and `CS-`, which TI recommends against false trips. **Stays out (coordinator, 2026-12-24):** with 6.19k it would be a 6 us filter and slow the short-circuit cut-off, and speed counts more there. False trips are on the bench list.
   - **`U1` and a short on the pack side while running (simulated):** about 108 V between its `OUT` pin and its own ground, limit 100. TI's own circuit gives the same, `Q1`'s breakdown sets the level. A reversed battery is harmless.
     - **Rule (coordinator, 2026-12-24): after any short on the pack side replace `U1` and check `Q1` by hand, blocking and gate, before the battery goes back on.** Pack side means everything from the pack's cells through its wires and plug, `J1` and `F1` up to `Q1`'s source. A short at a motor plug or behind `Q1` is not meant, that's the replacement rule for ports (all five TPS48111 and the port's two transistors).
   - In the earlier simulations `U1`'s ground pin was tied to the board's ground by a naming mistake. Its gate voltages, measured at the chip, are about 0.6 V lower than stated. No conclusion changes.
 - **The way forward with the port transistor (coordinator, 2026-12-24):** Cam looked, Mouser has neither PSMN2R2 nor PSMN2R3. **So: pre-charge path at each port with PSMN2R0-100SSFJ, with the block, the end of the pulse and the latch in hardware.** No new layout for IPB017 or a TOLL type, no more searching. Order: paper, simulation, the coordinator's yes, then one drawing with `Q4`/`R10`, the five 1 nF, `U21` and the path.
-- **Pre-charge path at each port with PSMN2R0-100SSFJ. Design of 2026-12-24, on paper and simulated, nothing drawn, nothing measured. Drawn only after the coordinator's yes.**
-  - **Path, per port:** from behind the shunt (`Px_SH`) through 120 ohm resistors in parallel (CRGP2512F120R, 3 on a leg, 4 on an arm) to the drain of a DMN10H220L-7, source at `Px_SRC`, gate at the chip's `G` (pin 11). On through `Q2x`'s own diode to the plug. `Q2x` still blocks current coming back.
-  - **Pulse, one for all four, its end in hardware:** `U7` pin, 470 ohm, 10 uF, node. At the node 33k to ground and a 5.1 V Zener. From there 22k to each chip's `INP_G` (pin 2, today on ground). A pin that stays high gives 0.21 to 0.52 s, then it's over.
-  - **Block and latch in hardware, one part per port:** an SN74AUP1G74 (`U4`'s type) between `U7` and `INP` (pin 3, which gets separated from `EN`).
-    - `D`: a comparator, "the plug is charged". One TLV1704 for all four on +5 V, 143k / 11k from the plug against the existing `VBUS_ADC`. Yes from about 78 % of the bus voltage, so at most 9.3 to 13.1 V left at 50.4 V.
-    - `CLK`: one line for all four from `U7`, 100k to ground. Only a new edge closes, and only a charged port.
-    - `CLR`: the port's own `FLT_I` and `FLT_T`, 100k up to the port's `EN`. Any trip and `EN` low (stop button too) clear it. The port can't close again by itself.
-    - `Q`: 10k to `INP`. `PRE` to +3V3.
-  - Gate resistor `R_PU` 150k on the legs too (56k today). With 56k all four together trip the arms.
-  - **`U7` pins, all digital, all free. No signal has to move.** 37 pulse, 36 clock, 39 to 42 "charged" P1 to P4 (with `U7`'s own pull-ups: without them it's blocked), 43, 44, 45 and 98 trip P1 to P4. 98 is `PORT_FLTM` today. The order may change at the drawing.
-  - **Parts, per board:** 57 new, 6 fewer (`R306`, `R406`, `R506`, `R606`, `R16`, `R109`): **51 more.** About $13 of parts at JLC's single price.
+- **Pre-charge path at each port with PSMN2R0-100SSFJ. Drawn on 2026-12-24 after the coordinator's yes. Simulated, nothing measured.**
+  - **Path, per port:** from behind the shunt (`Px_SH`) through 120 ohm resistors in parallel (CRGP2512F120R, `R320` to `R322` and `R420` to `R422` on the legs, `R520` to `R523` and `R620` to `R623` on the arms) to the drain of a DMN10H220L-7 (`Q41` to `Q44`), source at `Px_SRC`, gate at the chip's `G` (pin 11). On through `Q2x`'s own diode to the plug. `Q2x` still blocks current coming back.
+  - **Pulse, one for all four, its end in hardware:** `U7` pin 4, 470 ohm (`R180`), 10 uF (`C76`), node `PP_PLS`. At the node 33k to ground (`R181`) and a 5.1 V Zener (`D46`). From there 22k to each chip's `INP_G` (pin 2). A pin that stays high gives 0.21 to 0.52 s, then it's over.
+  - **Block and latch in hardware, one part per port:** an SN74AUP1G74 (`U31` to `U34`, `U4`'s type) between `U7` and `INP` (pin 3, now separate from `EN`). **It's used upside down, so that every failure on the way ends in "off":**
+    - `U30` (TLV1704, one for all four, on +5 V) pulls `Px_NCH` **low when the plug is charged.** 10k holds it high otherwise. Dead comparator, no +5 V or a broken track: reads "not charged", the port stays off.
+    - It compares the plug, two times 71.5k over 11k, with the existing `VBUS_ADC` (through `R184`, 10k). Charged from about 78 % of the bus voltage, so at most 9.3 to 13.1 V left at 50.4 V. Two resistors in a row because one shorted resistor may not put pack voltage on the logic.
+    - `D` is `Px_NCH`, the port is driven by the **inverted** output: 10k to `INP`, 100k from there to ground.
+    - Clock: `PP_CLK`, `U7` pin 36, one line for all four, 100k to ground (`R183`). Only a new edge closes, and only a charged port.
+    - Off: `Px_OFF` at the part's `PRE` input. 10k to the port chip's own two fault pins, 100k to the port's `EN`. A trip, `EN` low (stop button too) or `U7` itself switches off. The port can't close again by itself.
+  - **State of every new control line when `U7` is in reset, being programmed or dead:**
+
+    | Line | State | Held by |
+    |---|---|---|
+    | Pulse `PP_GO`, `PP_PLS` | off | `R182` 100k, `R181` 33k to ground. If the pin dies high: 0.52 s, then over |
+    | Clock `PP_CLK` | still, low | `R183` 100k to ground |
+    | `Px_ENM`, `EN` | off | 100k to ground, as before |
+    | Flip-flop | "off" at power-up and as long as `EN` is low | `Px_OFF` follows `EN` through 100k |
+    | `INP` | off | 100k to ground, also with the flip-flop missing or without power |
+    | `Px_NCH` | "not charged" | 10k to +3V3 |
+
+  - **Pins of `U7`, all digital, all were free:** 4 pulse, 36 clock; `Px_NCH` 3, 39, 40, 47; `Px_OFF` 37, 43, 41, 51 (P1 to P4). `U7`'s built-in loader doesn't use 4 and 36, the two that could start something. **Pin 98 is free now:** the shared `PORT_FLT` line is gone, each port reports on its own `Px_OFF`.
+  - Gate resistor `R_PU` 150k on the legs too (`R304`, `R404`, 56k before). With 56k all four together trip the arms.
+  - **Parts, per board:** the path itself is 71 new and 6 fewer (`R306`, `R406`, `R506`, `R606`, `R16` and `R109`, all removed): **65 more,** and the five 1 nF: 70. On paper it was 51. The other 14: 100k at `INP` and `PP_GO`, the 10k that hold "not charged", the second divider resistor, `R184`.
 
     | Part | Per board | JLC, stock on 2026-12-24 |
     |---|---|---|
@@ -408,15 +420,25 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     | DMN10H220L-7 | 4 | C102615, 11,744 |
     | SN74AUP1G74DCUR, each with 100 nF | 4 + 4 | C140267, 22,798 |
     | TLV1704AIPWR with 100 nF | 1 + 1 | C181596, 2,034 |
-    | 143k 1% and 11k 1% | 4 + 4 | C163430 (0603 for the voltage), 54,680; C138063, 49,820 |
-    | 10k, 22k, 100k | 8 + 4 + 5 | on the list already |
+    | 71.5k 1% and 11k 1% | 8 + 4 | C185312; C138063, 49,820 |
+    | 10k, 22k, 100k | see `ORDER.md` | on the list already |
     | 10 uF, 470 ohm, 33k | 1 + 1 + 1 | C77075, C114877, C138003 |
     | BZT52C5V1-7-F | 1 | C151588, 25,138 |
     | PSMN2R0-100SSFJ | 4, instead of PSMN2R3 | not at JLC, sent in |
 
-  - **Room:** all of it fits by the parts' outlines, within 13 mm of each column, both sides. The five 1 nF fit 1 to 3 mm from their sensors. Tracks, vias and heat not looked at.
-  - **Start:** 1. main pre-charge, bus within 3 V of the battery. 2. Breaker closes. 3. All four `EN`, wait 130 ms. 4. Pulses of 150 ms with 20 ms between. After 100 ms of the first one: a port still taking 75 % of the short-circuit current gets switched off. 5. All "charged": one clock edge, all four ports are on. Not there after 2.5 s: everything off. No retry.
-  - **Start only from 44 V up.** At 42 V, with the fast parts and motors drawing constant power, no port gets there with these pulses, whatever the capacitance. It ends safely: nothing closes. 43 V still passes, up to 1.3 s.
+  - **The 14 resistors.** At least 3 mm from every plug, 5 mm from the big capacitors `C71` to `C73`, 2 mm from the port transistors and shunts. Nothing else on the board burns. Heat calculated with one sheet of copper and no cooling by air, that's too warm rather than too cold:
+
+    | | Resistor's body | Warmest neighbours |
+    |---|---|---|
+    | One start, 2.2 J each | +50 K | below +5 K |
+    | Five starts, 3 s apart | +62 to 79 K | `U31` +20, `RS11` +16, port transistors +13 |
+    | Hangs in the pulse into a dead short, 10.6 J | about +200 K | `U31` +20 |
+    | **Program forgets the check and keeps pulsing into a dead short, 46 J** | **+430 to 590 K, solder melts** | **`U31` +88, `RS11` +70, `Q11` +48** |
+
+    - In the last case count the port's resistors, its flip-flop and its port chip as lost, and look at the board before anything is switched on again. It needs a short and a program error at once.
+    - **How they fail:** TE's sheet doesn't say. Chip resistors of this kind normally go open or higher in value when overloaded (general knowledge, not from the sheet). Open or higher: the port charges slower or never and stays off. A shorted one would put the short's current through the small `Q4x` until the port chip or the breaker opens; the plug's comparator still blocks the closing.
+  - **Start:** 0. **Battery or bench supply at 44 V or more, else no start. All four `Px_NCH` have to read "not charged" before the first pulse.** One that reads "charged": wait, the motors may still be full after a quick restart. Still "charged" after the time limit: no start, a person looks (a comparator that fails to "charged" would take the block away). The limit comes from the bench, how long the motors take to empty isn't known; 60 s to begin with. 1. Main pre-charge, bus within 3 V of the battery. 2. Breaker closes. 3. All four `EN`, wait 130 ms. 4. Pulses of 150 ms with 20 ms between. After 100 ms of the first one: a port still taking 75 % of the short-circuit current gets switched off. 5. All "charged": one clock edge, all four ports are on. Not there after 2.5 s: everything off. No retry.
+  - **Start only from 44 V up (coordinator, 2026-12-24), on the bench supply too: set it to at least 44 V, otherwise the ports stay off.** At 42 V, with the fast parts and motors drawing constant power, no port gets there with these pulses, whatever the capacitance. It ends safely: nothing closes. 43 V still passes, up to 1.3 s.
   - **Simulated, normal start, all four together, slow and fast parts, motors at 0.6 and 1.2 times their capacitance:** at 43, 44 and 50.4 V all ports on 0.27 to 1.3 s after `EN`. At most 11 A per leg, 19 A per arm, 60 A in all. Transistor at 0.25 of a third of its 25 C curve. Resistors 2.2 J. Motors already full (45 V): closes at once, 0.17. One leg full and the rest empty: fine too.
   - **Simulated, faults. What stops it:**
 
@@ -424,7 +446,8 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     |---|---|---|
     | Dead short or 0.5 to 20 ohm at the start, one leg and one arm | off after 0.10 s, 2.2 J per resistor. The transistor never closes | program. If it forgets: hardware blocks the closing |
     | Same, program never checks and keeps pulsing | transistor never closes, but the resistors take 21 W for 2.25 s, 46 J: **about 1.6 times TE's curve** | program's 2.5 s limit only |
-    | 80 to 200 ohm | never charged, never closes | hardware |
+    | up to 80 ohm | never charged, never closes | hardware |
+    | 100 to 200 ohm | corrected on 2026-12-24: at the edge of the comparator's tolerance (100 ohm on an arm gives 76 % of the bus, it changes over between 75 and 81 %). May close, then 0.5 A flows at most, no harm | not needed |
     | Clock without a pulse, too early, high from the start, or at 50 Hz into the short | shorted or empty ports don't close | hardware |
     | Pulse before `EN` | closes only what's charged | hardware |
     | Hangs before the pulse, between pulses | nothing closes | hardware |
@@ -435,8 +458,10 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     | Battery side stuck at 36 V | stays at 12 V, never closes | hardware |
 
     The model caps the current of a short while on. For that case the table below counts.
-  - **Not covered:** a comparator output that fails to "charged" takes the block away. The program sees that before the first pulse, as long as the motors are empty. TI doesn't say whether `G` goes off when the stop button pulls `EN` only down to about 0.6 V. The breaker, opened by the same button, ends it.
-  - **Can be deleted if this is built (proposal):** the short test at every start with its 10 s waits and the proof that every port is off, the charge rule with its clocks, and `CHARGE-RULE-TEST.md` with its two resistors. **Stays:** meter check before the first switch-on, replacement rule, no battery on the ports until tested on the real board with a simulated fault.
+  - **Not covered:** a comparator output that fails to "charged" takes the block away. The program looks for that before the first pulse, see "Start". TI doesn't say whether `G` goes off when the stop button pulls `EN` only down to about 0.6 V. The breaker, opened by the same button, ends it.
+  - **Goes away when the test below is passed on the real board (coordinator's yes, 2026-12-24). Until then it all stays in force:** the short test at every start with its 10 s waits, the proof that every port is off, the charge rule with its clocks, and `CHARGE-RULE-TEST.md` with its two resistors.
+  - **Stays for good:** meter check before the first switch-on, replacement rule, no battery on the ports until tested on the real board with a simulated fault.
+  - **The test that replaces them: [PORT-START-TEST.md](PORT-START-TEST.md).** Dead short, 10 ohm and 100 ohm at a port, clock in the wrong order, program stopped in the pulse. Not released, needs Cam's and the coordinator's written yes.
   - **Opening on a short while on, simulated, same setup as the table under "Opening on a short":**
 
     | Cable | 0 cm | 2 | 5 | 10 | 20 | 30 |
@@ -446,7 +471,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     | PSMN2R3, for comparison | 2.0 | 2.2 | 1.7 | 1.3 | 0.6 | 0.5 |
 
     Worse than today from about 5 cm on. Its sheet has no 125 C curve. The replacement rule covers it.
-- **Short test before the breaker closes, and charging through `R10`? Looked at on 2026-12-24 (coordinator's idea). Calculated and simulated, nothing measured. DOESN'T WORK ON THIS VERSION: it needs `Q4` and `R10` swapped, see above.**
+- **Short test before the breaker closes, and charging through `R10`? Looked at on 2026-12-24 (coordinator's idea). Calculated and simulated, nothing measured. GOES AWAY when [PORT-START-TEST.md](PORT-START-TEST.md) is passed on the real board, stays in force until then.**
   - **Decided (coordinator, 2026-12-24): the short test is part of every start.** One port at a time, breaker open, three pulses, limit 2 V on the lowest bus voltage, 10 s between ports. If a port fails: breaker stays open, a person looks.
     - **After the test every port has to be proven off before the breaker closes. A port that doesn't go off counts as failed.** The proof: port off, 10 s later a pulse, and after 25 ms the bus must be within 3 V of the battery. A port still on holds it down. That pulse is also the one that fills the bus for the next port. After the last port it's the normal pre-charge.
     - It replaces nothing: meter check before the first switch-on, charge rule, replacement rule and no battery on the ports until tested all stay.
@@ -587,7 +612,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     | When | Signal | Threshold | Smallest fault it can miss |
     |---|---|---|---|
     | Before every closing of the breaker, all ports off | `VBUS_ADC` against `VIN_ADC`, 25 ms into the pre-charge | more than 3 V apart. `R10` turns 25 mA into 3 V, good is about 0.2 to 0.3 V | 42 mA, 2.1 W in `Q11` (about 1.2 kOhm), with both dividers at the end of their tolerance. Only if something behind the port takes current |
-    | A port trips | `PORT_FLT` low, as an interrupt | legs 52 A at once, 17.9 A after 0.35 s; arms 30 A at once, 12.5 A after 0.35 s | none above that. A dead port chip may not report |
+    | A port trips | its `Px_OFF` low, as an interrupt | legs 52 A at once, 17.9 A after 0.35 s; arms 30 A at once, 12.5 A after 0.35 s | none above that. A dead port chip may not report |
     | That chip is dead or silent | sum of the four `P*_IMA` against `HS_IMON` | more than 5 A apart for 1 ms | 5 A, up to about 190 W with the motors still awake. The next row catches that |
     | The same, motors still fed through `Q11` | each motor's own bus voltage against `VBUS_ADC`, see below | more than 3 V apart in 4 readings in a row, 20 ms | 3 V times the port's current, 54 W at 17.9 A. For that the last rule below |
     | A port is off, breaker on | motors on that port | one still answers | less than its motors need to run, a few watts at most (estimated) |
@@ -643,7 +668,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     | What | How long | Rule |
     |---|---|---|
     | Erasing `U7`'s flash | up to 3.6 s for 128 KB (ST) | never with the breaker closed. The routine, its interrupt table and data are in the fast RAM (ITCM, DTCM) |
-    | CAN, USB, `U27`, logging | bursts of up to some ms | the routine and `PORT_FLT` have the highest priority, everything else can be interrupted. It never waits for a bus, it uses the last values and their age |
+    | CAN, USB, `U27`, logging | bursts of up to some ms | the routine and the four `Px_OFF` have the highest priority, everything else can be interrupted. It never waits for a bus, it uses the last values and their age |
     | Code that switches all interrupts off | unknown | forbidden. Only the lower priorities may be masked |
     | Main program late | 5 to 20 ms | no reset. The routine checks a counter: 20 ms without a step means an orderly stop |
     | Debugger | any | not connected with a motor powered. It must not freeze the watchdog |
@@ -727,14 +752,14 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - **The limit that opens at once stays at 30 A.** By resistor it could go to about 18.5 A (15.7 to 21.8), but that changes nothing for a fault of 2 to 14 A, and short current peaks of the motors aren't measured.
 - **Proposed, not decided, waits for Cam:** one 4 A fuse per arm in line before the thin wire (Littelfuse 0251004), beside joint 4's plug, sleeved, held on both sides, within reach. It fits (lymb: room for 22 mm of length, 5.2 mm thick). Behind it are only joint 7 and the hand: about 0.4 A lasting, 1 A in slow work, 3.5 to 5 A for 1 s with the hand stalled (lymb, calculated). The wire after it becomes 20 AWG, that fits too. Before any order its sheet has to be read from an official copy.
 
-**Voltages still over the rating (76 rows, `nerv.volts.over`), all only after a part has already failed, except the last two.** 45 were accepted by the coordinator. New since then: the rows of pins that now count as hit by a dead chip, and the 9.2 V rows. **With the capacitors' real values and motors on the other ports, input and bus stay at 91 V or less and the breaker's gate nets reach 105 V, see [Voltage peaks](#voltage-peaks-when-a-short-is-cut). `nerv.volts.json` has these figures since 2026-12-24. The same 76 rows stay over, only their numbers changed.**
+**Voltages still over the rating (107 rows, `nerv.volts.over`), all only after a part has already failed, except the last two.** 45 were accepted by the coordinator. New since then: the rows of pins that now count as hit by a dead chip, and the 9.2 V rows. **With the capacitors' real values and motors on the other ports, input and bus stay at 91 V or less and the breaker's gate nets reach 105 V, see [Voltage peaks](#voltage-peaks-when-a-short-is-cut). `nerv.volts.json` has these figures since 2026-12-24. Since the pre-charge path there are 107 instead of 76 rows, the new ones are of the same two kinds: a dead chip, and `U6` shorted.**
 
 | Rows | What | What it means |
 |---|---|---|
-| 53 | A dead TPS48111 (five of them) puts its supply on its own small pins and the parts there. A dead port chip also reaches the other ports' `PORT_FLT` pins and `Q6` | The chip is lost anyway, perhaps all port chips. The button opens the breaker. `U7` sits behind 4.7k to 22k |
+| 62 | A dead TPS48111 (five of them) puts its supply on its own small pins and the parts there. A dead port chip no longer reaches the other ports' fault pins. Five of the rows are the new 1 nF at `DIODE`, 100 V parts used to 91 | The chip is lost anyway. The button opens the breaker. `U7` sits behind 4.7k to 22k |
 | 12 | `U5` shorted: 9.2 V on `+5V` and `+5V_BK` for about 0.1 ms, up to 15 ms at 5 A | The 5 V parts may die. The robot is without power afterwards |
 | 4 | `Q9` shorted: the brake's 12 V supply goes to 57 V (`Q8`, `U22`, `C54`, `C56`) | The brake is lost. The program sees it in `BRK_VS` |
-| 3 | `U6` shorted: `+3V3` goes to 5.1 V, `U4` takes 4.6 V, `U26` 4.8 V (two rows) | `U4` is the stop latch and may die. The button still opens the breaker through `D43` |
+| 25 | `U6` shorted: `+3V3` goes to 5.1 V, `U4` and `U31` to `U34` take 4.6 V (23 rows, every pin counted), `U26` 4.8 V (two rows) | `U4` is the stop latch and may die. The button still opens the breaker through `D43` |
 | 1 | `U5`'s `PGOOD` if `U5` is dead | Behind 100k |
 | 2 | `D5` and `D44` | Zeners. `D5` conducts on purpose, `D44` leaks 0.8 mA at most at 5.0 V, the converter makes 5.0 to 5.1 V |
 | 1 | `U24` on USB: 5.5 V, made for 5.25 V | Highest USB voltage allowed |
@@ -879,7 +904,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - **Added on 2026-12-24 (coordinator), on a current-limited supply:**
   1. **Motor voltage.** Port's chip simulated as silent, port off, a resistor across `Q11` and `Q21` (100 to 300 ohm, 50 W, chosen so that more than 3 V drop), one motor behind it at rest. **Pass: breaker's gates low within 25 ms, 10 of 10,** and no false trip in 1 h of normal running. Also: each type's accuracy against a meter at 24, 36 and 50 V, and how many questions a second it answers.
   2. **Brake without battery and program.** Breaker open, `U7` held in reset, second supply on `VBUS48`, raised slowly to 54 V at 0.5 A. **The switching point is measured on every board, cold and at 60 C. Pass: brake on between 52.1 and 53.5 V. A new board outside 52.4 to 53.2 V goes to the coordinator first,** the rest is for ageing (coordinator, 2026-12-24). **Repeated on every board, motors unplugged:** after any bus above 54 V, after a hard fall, and every 10 sessions or once a month, whichever comes first (interval proposed by nerv). It's the only thing that finds a dead `U22` or `Q8`. Then a port off: show that its plug no longer sees the brake, and that a motor at rest goes off by itself 20 ms after the last command. Then a trip with motors at rest: healthy ports off within 10 ms, and within 1 ms once `VBUS48` is 5 V lower.
-  3. **Whole chain.** The program hangs on command: once at a random moment, once with interrupts off, once in a crash. Scope from the last watchdog restart to the gates of `Q2` and `Q3`. **Pass: 2.5 ms at most, 20 of 20, cold and at 60 C.** `PORT_FLT` pulled low by hand: **0.1 ms at most.** Then `HS_INP` through reset, boot and an empty `U27`: never above 0.8 V, breaker stays open for 60 s.
+  3. **Whole chain.** The program hangs on command: once at a random moment, once with interrupts off, once in a crash. Scope from the last watchdog restart to the gates of `Q2` and `Q3`. **Pass: 2.5 ms at most, 20 of 20, cold and at 60 C.** One `Px_OFF` pulled low by hand: **0.1 ms at most.** Then `HS_INP` through reset, boot and an empty `U27`: never above 0.8 V, breaker stays open for 60 s.
   4. **False resets.** 1 h with all CAN buses full, USB and `U27` writing. **Longest gap of the routine below 1.0 ms, no reset.**
 
 **Order files (nothing is ordered)**
@@ -898,6 +923,14 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - **Glue `C71`, `C72` and `C73` on two opposite sides, between the can's plastic base and the board.** Neutral-cure silicone made for electronics or a two-part epoxy, **never one that smells of vinegar** (it eats copper). By name: DOWSIL 744, white, 90 ml (neutral cure; its data sheet still has to be read before use). None on the top of the can: its vent has to stay free.
 - `C73` stands straight before gluing, 2 degrees at most: rose has 1.3 mm of room there.
 - Clean flux off first, let it cure fully before the board goes in. Check: a light push with a finger, nothing moves.
+
+## Changes from 2252e0c2
+
+- **Circuit:** pre-charge path at each port, `Q4` and `R10` swapped, five 1 nF, `U21` pin 3 to ground, port transistor PSMN2R0-100SSFJ, `Y4` from Epson. 76 parts new, 6 removed (`R16`, `R109`, `R306`, `R406`, `R506`, `R606`).
+- **Same:** 90 x 75 mm, 8 layers, every plug, hole and port column.
+- **Routed again.** `C19` (100 nF on `+3V3`) moved to 64.0/69.3 on the back, some small parts by less than 0.3 mm. 1074 vias, 907 before.
+- **Copper areas** stay 0.29 mm from pads on the outer layers (0.26 before), 0.41 mm at high-voltage nets (0.37), more at parts whose metal reaches past the pad, see `nerv.kicad_dru`.
+- **Simulated with the values as drawn (2026-12-24):** normal start, all four ports close after 0.27 to 1.29 s from 43 to 50.4 V, at most 19 A. Dead short (5 mOhm) at a leg and at an arm port: the port never closes, with slow and with fast parts.
 
 ## Changes from 284e3508
 

@@ -1,11 +1,11 @@
 # nerv: order files
 
-**Copper and shop files checked by the coordinator on 2026-12-24 (`2252e0c2`). Order only with Cam's yes.** Prices and missing parts: [`../ORDER.md`](../ORDER.md). What is still open is in [`../STATUS.md`](../STATUS.md).
+**Board with the pre-charge path at each port, 2026-12-24. Not checked by the coordinator yet. Order only with Cam's yes.** Prices and missing parts: [`../ORDER.md`](../ORDER.md). What is still open is in [`../STATUS.md`](../STATUS.md).
 
 | File | What |
 |---|---|
 | `nerv_gerbers.zip` | Gerbers and drill files, from KiCad 10.0.9 |
-| `nerv_bom.csv` | 310 parts, 126 part numbers |
+| `nerv_bom.csv` | 380 parts, 131 part numbers |
 | `nerv_cpl.csv` | Position, side and turn of every part |
 | `checked.sha256` | Checksum of the board, project and rules the DRC passed |
 

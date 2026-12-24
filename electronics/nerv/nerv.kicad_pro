@@ -315,6 +315,126 @@
     "netclass_assignments": null,
     "netclass_patterns": [
       {
+        "netclass": "P1A",
+        "pattern": "+5V"
+      },
+      {
+        "netclass": "P1A",
+        "pattern": "+5V_BK"
+      },
+      {
+        "netclass": "P1A",
+        "pattern": "USB_VBUS"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "BRK_D"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "BRK_F"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "BRK_P"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P1_PCD"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P1_OUT"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P1_SH"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P1_SRC"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P2_PCD"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P2_OUT"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P2_SH"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P2_SRC"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P3_PCD"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P3_OUT"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P3_SH"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P3_SRC"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P4_PCD"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P4_OUT"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P4_SH"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "P4_SRC"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "PC48"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "PC_D"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "VBUS48"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "VIN"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "VIN_BK"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "VIN_F"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "VIN_RAW"
+      },
+      {
+        "netclass": "HV",
+        "pattern": "VIN_S"
+      },
+      {
         "netclass": "HVS",
         "pattern": "BK1_BST"
       },
@@ -400,10 +520,6 @@
       },
       {
         "netclass": "HVS",
-        "pattern": "PORT_FLT"
-      },
-      {
-        "netclass": "HVS",
         "pattern": "STOP_KILL"
       },
       {
@@ -480,7 +596,23 @@
       },
       {
         "netclass": "HVS",
-        "pattern": "P1_FLTT"
+        "pattern": "P1_FLT"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P1_INP"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P1_DVT"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P1_INPG"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P1_G"
       },
       {
         "netclass": "HVS",
@@ -544,7 +676,23 @@
       },
       {
         "netclass": "HVS",
-        "pattern": "P2_FLTT"
+        "pattern": "P2_FLT"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P2_INP"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P2_DVT"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P2_INPG"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P2_G"
       },
       {
         "netclass": "HVS",
@@ -608,7 +756,23 @@
       },
       {
         "netclass": "HVS",
-        "pattern": "P3_FLTT"
+        "pattern": "P3_FLT"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P3_INP"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P3_DVT"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P3_INPG"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P3_G"
       },
       {
         "netclass": "HVS",
@@ -672,7 +836,23 @@
       },
       {
         "netclass": "HVS",
-        "pattern": "P4_FLTT"
+        "pattern": "P4_FLT"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P4_INP"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P4_DVT"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P4_INPG"
+      },
+      {
+        "netclass": "HVS",
+        "pattern": "P4_G"
       },
       {
         "netclass": "HVS",
@@ -721,110 +901,6 @@
       {
         "netclass": "HVS",
         "pattern": "Q3_G"
-      },
-      {
-        "netclass": "P1A",
-        "pattern": "+5V"
-      },
-      {
-        "netclass": "P1A",
-        "pattern": "+5V_BK"
-      },
-      {
-        "netclass": "P1A",
-        "pattern": "USB_VBUS"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "BRK_D"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "BRK_F"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "BRK_P"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "P1_OUT"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "P1_SH"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "P1_SRC"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "P2_OUT"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "P2_SH"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "P2_SRC"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "P3_OUT"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "P3_SH"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "P3_SRC"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "P4_OUT"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "P4_SH"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "P4_SRC"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "PC48"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "PC_S"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "VBUS48"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "VIN"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "VIN_BK"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "VIN_F"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "VIN_RAW"
-      },
-      {
-        "netclass": "HV",
-        "pattern": "VIN_S"
       }
     ]
   },

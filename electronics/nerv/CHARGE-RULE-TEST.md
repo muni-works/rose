@@ -5,6 +5,8 @@
 - Cam: ____ (date)
 - Coordinator: ____ (date)
 
+**Goes away when [PORT-START-TEST.md](PORT-START-TEST.md) is passed on the real board** (coordinator, 2026-12-24). Until then it stays. **The supply has to be at 44 V or more, below that the ports don't start.**
+
 Draft of 2026-12-24. The coordinator accepted it as a draft, that isn't the yes. There's no board yet, the program isn't written, and the resistors aren't bought. All expected values are simulated or calculated.
 
 **Question:** does the program open the main breaker when a port draws too much after switching on? The rule: more than 0.15 C on a leg or 0.25 C on an arm, or still more than 0.5 A after 100 ms (leg) or 200 ms (arm). The 100 / 200 ms count from the first reading above 0.5 A, the charge from the command. Until this has passed, no battery on the ports.
