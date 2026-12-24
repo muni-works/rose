@@ -121,7 +121,7 @@ export const RATINGS: Rating[] = [
   chip(/SN74LVC1G02/, "TI SCES213Y, August 2026", [/^VCC$/, undefined, 6.5]),
   chip(/SN74LVC1G14/, "TI SCES218AA, October 2025", [/^VCC$/, undefined, 6.5]),
   chip(/SN74LVC1G332/, "TI SCES489F, November 2026", [/^VCC$/, undefined, 6.5]),
-  chip(/SN74AUP1G74/, "TI SCES644D, December 2015", [/^VCC$/, 3.6, 4.6]),
+  chip(/SN74AUP1G74/, "TI SCES644D, December 2015", [/^VCC$/, 3.6, 4.6], [/^(C|D|~\{S\}|~\{R\}|~\{PRE\}|~\{CLR\})$/, 3.6, 4.6]),
   chip(/SN74HC4060/, "TI SCLS161D, September 2003", [/^VDD$/, 6, 7]),
   chip(/LMV339/, "TI SLCS136V, May 2025", [/^V\+$/, 5.5, 5.5]),
   // Only the B version. The others take 36 V. KiCad calls its outputs "~".
@@ -163,6 +163,7 @@ export const RATINGS: Rating[] = [
   fet(/AO3400A/, "AOS AO3400A Rev. 3.1, July 2023", 30, 12),
   fet(/DMN62D0U/, "Diodes DS38023 Rev. 3", 60, 20),
   fet(/FDV301N/, "onsemi FDV301N/D Rev. 10, May 2025", 25, 8, 0.3),
+  fet(/DMN10H220L/, "Diodes DS36720 Rev. 6", 100, 16),
   fet(/BSS123W/, "Diodes DS30368 Rev. 14", 100, 20),
   fet(/BSS123N/, "Infineon BSS123N Rev 2.3, November 2012", 100, 20),
   fet(/BSS123(?![WN])/, "Diodes DS30366 Rev. 24", 100, 20),

@@ -420,17 +420,12 @@
   "P1_EN": {
    "high": 3.1,
    "fault": 91,
-   "why": "EN and INP of the port chip: dead port or breaker chip can put its supply on its own pins"
+   "why": "EN of the port chip: dead port or breaker chip can put its supply on its own pins"
   },
   "P1_ENM": {
    "high": 3.4,
    "fault": 5.1,
    "why": "3.3 V logic; behind 4.7k: a dead port chip pushes 10 mA at most into the MCU, less than +3V3 uses"
-  },
-  "P1_FLTT": {
-   "high": 5,
-   "fault": 91,
-   "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P1_GB": {
    "high": 70,
@@ -561,17 +556,12 @@
   "P2_EN": {
    "high": 3.1,
    "fault": 91,
-   "why": "EN and INP of the port chip: dead port or breaker chip can put its supply on its own pins"
+   "why": "EN of the port chip: dead port or breaker chip can put its supply on its own pins"
   },
   "P2_ENM": {
    "high": 3.4,
    "fault": 5.1,
    "why": "3.3 V logic; behind 4.7k: a dead port chip pushes 10 mA at most into the MCU, less than +3V3 uses"
-  },
-  "P2_FLTT": {
-   "high": 5,
-   "fault": 91,
-   "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P2_GB": {
    "high": 70,
@@ -702,17 +692,12 @@
   "P3_EN": {
    "high": 3.1,
    "fault": 91,
-   "why": "EN and INP of the port chip: dead port or breaker chip can put its supply on its own pins"
+   "why": "EN of the port chip: dead port or breaker chip can put its supply on its own pins"
   },
   "P3_ENM": {
    "high": 3.4,
    "fault": 5.1,
    "why": "3.3 V logic; behind 4.7k: a dead port chip pushes 10 mA at most into the MCU, less than +3V3 uses"
-  },
-  "P3_FLTT": {
-   "high": 5,
-   "fault": 91,
-   "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P3_GB": {
    "high": 70,
@@ -843,17 +828,12 @@
   "P4_EN": {
    "high": 3.1,
    "fault": 91,
-   "why": "EN and INP of the port chip: dead port or breaker chip can put its supply on its own pins"
+   "why": "EN of the port chip: dead port or breaker chip can put its supply on its own pins"
   },
   "P4_ENM": {
    "high": 3.4,
    "fault": 5.1,
    "why": "3.3 V logic; behind 4.7k: a dead port chip pushes 10 mA at most into the MCU, less than +3V3 uses"
-  },
-  "P4_FLTT": {
-   "high": 5,
-   "fault": 91,
-   "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P4_GB": {
    "high": 70,
@@ -961,20 +941,10 @@
     "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
   },
-  "PC_S": {
-   "high": 57,
-   "fault": 91,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 91 V at most when a dead short at a plug is cut"
-  },
   "PMUX_PR1": {
    "high": 1.2,
    "fault": 1.4,
    "why": "+5V_BK x 0.233"
-  },
-  "PORT_FLT": {
-   "high": 3.4,
-   "fault": 91,
-   "why": "dead port or breaker chip can put its supply on its own pins. Only the four ports share it, U2 is off it"
   },
   "Q2_G": {
    "high": 70,
@@ -1241,11 +1211,6 @@
    "fault": 3.9,
    "why": "behind 10k: a dead chip pushes at most 9 mA into the MCU, less than +3V3 uses"
   },
-  "PORT_FLTM": {
-   "high": 3.3,
-   "fault": 3.9,
-   "why": "behind 10k: a dead chip pushes at most 9 mA into the MCU, less than +3V3 uses"
-  },
   "BRK_VS": {
    "high": 2.6,
    "fault": 3.9,
@@ -1290,6 +1255,261 @@
     "lasting": 57,
     "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
    }
+  },
+  "P1_FLT": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P1_INP": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P1_INPG": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins. Behind 22k from PP_PLS, which D46 holds",
+   "low": -0.7
+  },
+  "P1_G": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P1_PCD": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P1_OFF": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop and U7, less than +3V3 uses"
+  },
+  "P1_ON": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop, less than +3V3 uses"
+  },
+  "P1_NCH": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; U30's outputs only pull down, its supply is +5V"
+  },
+  "P1_DVT": {
+   "high": 32,
+   "fault": 91,
+   "why": "middle of the plug's divider: half of it, all of it when one half is shorted"
+  },
+  "P1_DIV": {
+   "high": 4.1,
+   "fault": 9.2,
+   "why": "plug / 14: 4.1 V at 57 V. One half of the divider shorted: 7.6 V behind 71.5k, 6.5 at 91 V for microseconds. Above +5V U30's input takes less than 1 mA, 10 are allowed"
+  },
+  "P2_FLT": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P2_INP": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P2_INPG": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins. Behind 22k from PP_PLS, which D46 holds",
+   "low": -0.7
+  },
+  "P2_G": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P2_PCD": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P2_OFF": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop and U7, less than +3V3 uses"
+  },
+  "P2_ON": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop, less than +3V3 uses"
+  },
+  "P2_NCH": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; U30's outputs only pull down, its supply is +5V"
+  },
+  "P2_DVT": {
+   "high": 32,
+   "fault": 91,
+   "why": "middle of the plug's divider: half of it, all of it when one half is shorted"
+  },
+  "P2_DIV": {
+   "high": 4.1,
+   "fault": 9.2,
+   "why": "plug / 14: 4.1 V at 57 V. One half of the divider shorted: 7.6 V behind 71.5k, 6.5 at 91 V for microseconds. Above +5V U30's input takes less than 1 mA, 10 are allowed"
+  },
+  "P3_FLT": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P3_INP": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P3_INPG": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins. Behind 22k from PP_PLS, which D46 holds",
+   "low": -0.7
+  },
+  "P3_G": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P3_PCD": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P3_OFF": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop and U7, less than +3V3 uses"
+  },
+  "P3_ON": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop, less than +3V3 uses"
+  },
+  "P3_NCH": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; U30's outputs only pull down, its supply is +5V"
+  },
+  "P3_DVT": {
+   "high": 32,
+   "fault": 91,
+   "why": "middle of the plug's divider: half of it, all of it when one half is shorted"
+  },
+  "P3_DIV": {
+   "high": 4.1,
+   "fault": 9.2,
+   "why": "plug / 14: 4.1 V at 57 V. One half of the divider shorted: 7.6 V behind 71.5k, 6.5 at 91 V for microseconds. Above +5V U30's input takes less than 1 mA, 10 are allowed"
+  },
+  "P4_FLT": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P4_INP": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins"
+  },
+  "P4_INPG": {
+   "high": 3.4,
+   "fault": 91,
+   "why": "dead port or breaker chip can put its supply on its own pins. Behind 22k from PP_PLS, which D46 holds",
+   "low": -0.7
+  },
+  "P4_G": {
+   "high": 70,
+   "fault": 105,
+   "why": "gate supply, 12 to 14 V above the source"
+  },
+  "P4_PCD": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
+   "short": {
+    "seconds": 0.0001,
+    "lasting": 57,
+    "worst": "8.0SMDJ54CA at its full pulse current (92 A), highest tolerance, 87 V (Littelfuse); ngspice 2026-12-23, warm clamps"
+   }
+  },
+  "P4_OFF": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop and U7, less than +3V3 uses"
+  },
+  "P4_ON": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; behind 10k: a dead port chip pushes 9 mA at most into the flip-flop, less than +3V3 uses"
+  },
+  "P4_NCH": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic; U30's outputs only pull down, its supply is +5V"
+  },
+  "P4_DVT": {
+   "high": 32,
+   "fault": 91,
+   "why": "middle of the plug's divider: half of it, all of it when one half is shorted"
+  },
+  "P4_DIV": {
+   "high": 4.1,
+   "fault": 9.2,
+   "why": "plug / 14: 4.1 V at 57 V. One half of the divider shorted: 7.6 V behind 71.5k, 6.5 at 91 V for microseconds. Above +5V U30's input takes less than 1 mA, 10 are allowed"
+  },
+  "PC_D": {
+   "high": 57,
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 91 V at most when a dead short at a plug is cut"
+  },
+  "PP_GO": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic"
+  },
+  "PP_CLK": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "3.3 V logic"
+  },
+  "PP_CAP": {
+   "high": 3.4,
+   "fault": 5.1,
+   "why": "U7's pin behind 470 ohm"
+  },
+  "PP_PLS": {
+   "high": 3.4,
+   "fault": 5.4,
+   "why": "D46 holds it: 5.4 V when a dead chip pushes 4 mA through its 22k, -0.7 V when C76 swings back",
+   "low": -0.7
+  },
+  "VBUS_CMP": {
+   "high": 3.2,
+   "fault": 5.6,
+   "why": "VBUS_ADC behind 10k: R14 shorted pushes 5 mA at most into U30's inputs and +5V, 10 are allowed"
   }
  },
  "between": [
@@ -1414,7 +1634,7 @@
   },
   {
    "a": "HS_PCG",
-   "b": "PC_S",
+   "b": "VBUS48",
    "high": 13,
    "fault": 14,
    "why": "same charge pump"
@@ -1530,6 +1750,34 @@
    "high": 1,
    "fault": 16,
    "why": "PNP conducts above one drop"
+  },
+  {
+   "a": "P1_G",
+   "b": "P1_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip and the transistor take 16 V"
+  },
+  {
+   "a": "P2_G",
+   "b": "P2_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip and the transistor take 16 V"
+  },
+  {
+   "a": "P3_G",
+   "b": "P3_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip and the transistor take 16 V"
+  },
+  {
+   "a": "P4_G",
+   "b": "P4_SRC",
+   "high": 13,
+   "fault": 14,
+   "why": "TPS4811 charge pump on BST, about 12 V above SRC (SLUSEE5E); the chip and the transistor take 16 V"
   }
  ],
  "floats": {}
