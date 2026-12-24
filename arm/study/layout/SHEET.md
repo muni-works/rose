@@ -476,17 +476,22 @@ True average over the worst 5 mm³, MPa, yield 435:
 | shoulder, front half 29 g and rear half 30 g | `lymb_mini_cover_shoulder.loon` | 92 x 100 x 99 together | each grips the narrow neck of part 2's cheek, two snaps join them, no screws |
 | upper arm, shell 40 g and lid 34 g | `lymb_mini_cover_upper.loon` | 143 x 89 x 51 | two M2.5x10 at the back, a snap in front and one round J2 |
 | elbow, shell 32 g, lid 10 g and cap 5 g | `lymb_mini_cover_elbow.loon` | 106 x 78 x 67 together | lid: one M2.5x10 at the back, a snap in front. Cap: two snaps |
+| forearm, shell 58 g and lid 39 g | `lymb_mini_cover_forearm.loon` | 210 x 77 x 67 together | one M2.5x10 at the back, a snap in front and two at the wrist |
 
-**Order:** shoulder halves, upper arm shell with the arm hanging, then swing the unpowered arm up by hand (J2 at -135 or further) and put the upper arm lid on, then the elbow. The other way round the shoulder halves don't pass the upper arm cover.
+**Order:** shoulder halves, upper arm shell with the arm hanging, then swing the unpowered arm up by hand (J2 at -135 or further) and put the upper arm lid on, then the elbow, then the forearm. The other way round the shoulder halves don't pass the upper arm cover.
 
 **Shoulder, checked on the exported files:** closed, at most 0.03 off the drawing. Nothing touches metal, motor or wires in place, and both halves slide on freely over the bare arm. Swung from 0 to -189 in steps, the arm keeps 0.7 to the rear half (lid over the arcs) and 1.0 to the front one (front plate); the approved rule was 1.5 where something turns past. The nearest wire is drawn 0.15 away. Grip and snaps are not tried. A window 45 wide stays open over part 2's floor, J2's motor hides it.
+
+**Forearm, checked on the exported files:** closed, at most 0.015 off the drawing. In place nothing touches metal, motor, plug or wires. Part 5 is only 0.1 from the wall at one spot, it moves along. The shell goes on from outside with the elbow bent to 120, the lid from the body's side with the elbow straight. On the way the shell only grazes the elbow cover at single points, it gives way there. Swung from 0 to 120 in steps, at least 0.4 stays to the elbow cover and 0.7 to J4's stop ring. Screw and snaps are not tried.
+- **At the elbow** a rim at the front corner closes the wedge, flush, with 1.3 of air when straight. The gap to the elbow's rear dome is 0.8 instead of 1.6, and the rear corner is cut back 3.5 at most, both so no edge runs out thinner than about 0.8.
+- **At the wrist** it widens softly to the hand's disc, 62 across, with 1.6 of air. The slim wrist with a step is in the file too, one line to change. It also exports closed and touches nothing, with 0.9 to the wires instead of 1.7.
 
 **Upper arm, checked on the exported files:** closed, at most 0.002 off the drawing. Ribs stand 0.2 off the metal, nothing touches metal, motors, plugs or wires, neither in place nor on the way on. The shell passes the front plate beside J2 with no air at one spot, less than 0.2 of overlap, it gives way there. The snaps are not tried.
 
 **Elbow, three pieces instead of two:** below the seam the notch for the bent forearm cuts J4's round end off from the lid, so that bit is a small cap of its own. The line you see is the same. No screw in the cap, there's no room beside part 4 and J4's wire.
 - **Checked on the exported files:** closed, at most 0.003 off the drawing. In place nothing touches part 4, J4's motor, its plug or its wires. The forearm's round end turns past it from 0 to 120 degrees with 0.6 at the nearest, at the hidden lip.
 - **On the way on** the shell clicks over J4's motor with its lip, about 0.5 per side, and the cap's rear tongue passes part 4's strap with a slight tilt. Calculated, not tried.
-- **Behind J4 the wall behind the notch is open,** part 4's strap and J4's plug fill it. The edge over J4 is 0.8 to 1.0 thick near its end, more would rub on the forearm's round end. At the front corner the agreed shape runs out to 0.4, which doesn't print, so the edge is cut back there in a curve, 8.5 at most. **From the front corner you see a wedge there now,** 2 to 3 deep, with the forearm's cover under it, no hole.
+- **Behind J4 the wall behind the notch is open,** part 4's strap and J4's plug fill it. The edge over J4 is 0.8 to 1.0 thick near its end, more would rub on the forearm's round end. At the front corner the agreed shape runs out to 0.4, which doesn't print, so the edge is cut back there in a curve, 8.5 at most. The forearm cover's rim fills that wedge.
 
 ## Cable from the chest to the hand
 **Layout only, DO NOT MAKE.** `arm/study/layout/cables.loon`, right arm; the left is the mirror image. Calculated, no real wire tried yet. The drawn wires were exported and checked against the parts with both cuts in them: nothing touches metal, no wire runs into another.

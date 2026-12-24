@@ -101,7 +101,7 @@ Drawing: `ankle.loon`. It replaces the cranks, rods, cross, foot lugs and foot p
 - **The exported STL files of all parts match the drawing** (24 December 2026): nowhere more than 0.01 mm apart.
 - **Why the foot is milled in one piece:** the lugs' screws were the weakest spot of the two-piece foot. The round corners must be made as drawn, above all the 14 mm in front of the slopes.
 - Range 41 up, 25 down, 17 to each side. Least air: rods 1.5 mm to the foot, upper eye of rod 1 0.6 to the shin, cross 1 beside the cheeks (that's where the bushings' flanges sit).
-- Ankle bars: two 16 mm in the shin's bridge press on the foot's two slopes. For the side there's a pocket under each of the shin's cheeks, for a 14 mm bar.
+- Ankle bars: two 16 mm in the shin's bridge press on the foot's two slopes. For the side one 14 mm bar stands under each of the shin's cheeks, two per leg.
 
 | Bought, per leg | |
 |---|---|
