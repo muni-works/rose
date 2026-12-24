@@ -8,9 +8,9 @@
     },
     "HVS": {
       "clearance": 0.3,
-      "upTo": 102,
-      "by": "fleet coordinator, 2026-12-23",
-      "why": "The nets above 100 V only get there for a moment while a clamp works. Only under solder mask: the mask must not be opened over these tracks. From IPC-2221C table 6-1, second-hand from two published copies that agree; accepted by the coordinator on 2026-12-24 for the first boards, 0.3 mm is more than twice what they ask under solder mask up to 100 V. Compare with the standard itself before a series."
+      "upTo": 105,
+      "by": "fleet coordinator, 2026-12-24",
+      "why": "Up to 105 V for microseconds, only in the accepted rare fault. The table's next row, 101 to 150 V, asks for 0.4 mm on outer layers under coating and 0.2 mm on inner layers (looked up on 2026-12-24, the same in two published copies: Altair PollEx and Sierra Circuits). Our 0.3 mm on the outer layers is less than that: a deliberate exception for the first boards, no pass by the table. The highest lasting voltage on these nets is 70 V, that is the row 51 to 100 V. Only under solder mask: the mask must not be opened over these tracks. From IPC-2221C table 6-1, second-hand from two published copies that agree; accepted by the coordinator on 2026-12-24 for the first boards, 0.3 mm is more than twice what they ask under solder mask up to 100 V. Compare with the standard itself before a series."
     }
   },
   "less": {

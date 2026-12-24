@@ -1,6 +1,6 @@
 # Voltage peaks when a short is cut: the model on one page
 
-2026-12-24. Simulated and calculated, nothing measured. The capacitors and the new `R96` are drawn on the board. The coordinator's check of that board is still to come: **do not order.**
+2026-12-24. Simulated and calculated, nothing measured. The capacitors and the new `R96` are drawn on the board. Copper and shop files of `2252e0c2` checked by the coordinator on 2026-12-24. **Order only with Cam's yes.**
 
 ## Result
 

@@ -1,0 +1,58 @@
+# nerv: what an order needs
+
+**Nothing is ordered. Order only with Cam's yes.** Board and shop files: `2252e0c2`, checked by the coordinator on 2026-12-24.
+
+**The board can't be ordered complete today: no big shop shows stock of the port transistor (`Q11` to `Q14`).** Find those 8 first, then buy the rest.
+
+All prices were seen on 2026-12-24. JLC's stock and part prices come from its own parts search. **The other shops are search engine views, some may be old: look again before buying.** No tax included.
+
+## Parts JLC doesn't have
+
+For 2 boards. The other 121 of 126 part numbers are in stock there. Tight: `U21` 7 left, `D3`/`D79` 10 left (2 and 4 needed).
+
+| Part | Number | Needed | Where, stock, price for one |
+|---|---|---|---|
+| `Q11` to `Q14`, port transistor | Nexperia PSMN2R3-100SSEJ | 8 | **[DigiKey](https://www.digikey.com/en/products/detail/nexperia-usa-inc/PSMN2R3-100SSEJ/17874083): 0, 2,000 expected on 2027-07-26.** [DigiKey Germany](https://www.digikey.de/en/products/detail/nexperia-usa-inc/PSMN2R3-100SSEJ/17874083): 7.26 EUR, stock not seen. [LCSC](https://www.lcsc.com/product-detail/C7508970.html): 0, $23.37. Small dealers claim stock ([JAK](https://www.jakelectronics.com/productdetail/nexperia-psmn2r3100ssej-65013267) 1,641), origin unknown: not for this part |
+| `C71` to `C73` | Panasonic 100SXV27M | 6 | [DigiKey Canada](https://www.digikey.ca/en/products/detail/panasonic-industry/100SXV27M/10315802): 1,780, 5.61 CAD |
+| `Q4` | Nexperia PSMN5R5-100YSFX | 2 | [DigiKey UK](https://www.digikey.co.uk/en/products/detail/nexperia-usa-inc/PSMN5R5-100YSFX/17084898): 1,088, 2.62 GBP |
+| `D1` | Littelfuse 8.0SMDJ51CA | 2 | [DigiKey](https://www.digikey.bg/en/products/detail/littelfuse-inc/8-0SMDJ51CA/10269572): 2,990, 4.84 EUR |
+| `F2` | Schurter 3403.0281.23 | 2 | Mouser, seen through [thepartsdirect](https://thepartsdirect.com/part/3403028123~schurter): 1,276, $1.46 |
+
+All five in **one parcel to JLC**, a few spares of each in it. JLC [takes 2 %, $10 at least, and duty and 13 % tax as a deposit](https://jlcpcb.com/help/article/how-to-consign-parts-to-jlcpcb). It answers for the soldering, not for these parts.
+
+Second choice for the port transistor, PSMN2R2-100SSEJ: also [0 at DigiKey](https://www.digikey.sg/en/products/detail/nexperia-usa-inc/PSMN2R2-100SSEJ/27351645). AOLV66935 would be the best one, no shop found.
+
+## Cost, 5 bare boards, 2 of them assembled
+
+**Estimate, no quote.** Delivery to the US assumed.
+
+| | USD | From |
+|---|---|---|
+| 5 boards, 8 layers, 1 oz, filled vias | 80 to 300 | weakest number: no current price is public for this stack |
+| JLC's parts for 2 boards | 300 | its stock prices, extra pieces included |
+| Assembly, both sides | 300 | [price page](https://jlcpcb.com/help/article/pcb-assembly-price) (2026-10-22), about 190 of it for loading 126 part numbers |
+| The five missing parts, with spares | 140 to 300 | table above, the transistors at $7.50 to $23 |
+| Postage to JLC and its fee | 60 to 100 | postage assumed |
+| Shipping to us | 25 to 50 | assumed |
+| US duty, 25 to 37.5 % | 200 to 450 | two board shops disagree: [25](https://www.ourpcb.com/blog/china-us-pcb-tariffs-2026), [37.5](https://www.nextpcb.com/blog/pcb-manufacturing-tariffs-2026-china-sourcing). Not checked officially |
+| **Together** | **about 1,100 to 1,800** | plus sales tax, plus JLC's deposit until it comes back |
+
+## On hand for the first power-up
+
+- Adjustable supply with current limit, 0 to 60 V, and a second one that reaches 54 V. **Above 35 V only with leads measured at 0.2 to 1 uH.**
+- Multimeter, LCR meter (100 kHz) with a series capacitor, scope, thermocouple, stopwatch.
+- Resistors: 1k, 47k, and 100 to 300 ohm 50 W.
+- Cables: XT60 to banana, the `J2` bridge, the `J4` cable with a stop button that stays pressed until turned (pins 2 and 4 bridged).
+- Programming cable Tag-Connect TC2030 with an SWD programmer, USB-C cable.
+- Two brake resistors, TE HCF80J4R7J, screwed to metal: [DigiKey NZ](https://www.digikey.co.nz/en/products/detail/te-connectivity-passive-product/HCF80J4R7J/13166140) 53 in stock, 111.75 NZD each.
+- Glue for `C71` to `C73`: **DOWSIL 744, white, 90 ml**, [from $14](https://www.silmid.com/us/silicones/silicone-rtv/dow-corning-744-rtv-white-90ml-tube). Its data sheet still has to be read.
+- One motor of each type, to measure its capacitance (at most 0.1 mA flows).
+- **A test program. The firmware doesn't exist yet.**
+
+Not needed for that: pack, computer converter.
+
+## What could still make this version useless
+
+- **The motors' input capacitance isn't measured, 330 uF each is assumed.** If the measured total times 1.2 is above 2.4 mF on a leg port or 4.1 mF on an arm port, that port can't switch on, and the board needs other parts. That can be measured on the motors before ordering, but as far as nerv knows none are bought yet.
+- The port transistor goes over its limit when it's switched on into a dead short (simulated). It's accepted for the first boards only.
+- Voltage peaks and the breaker chip are only simulated or calculated. If the bench shows higher peaks than 100 V, the board has to change.

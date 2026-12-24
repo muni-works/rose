@@ -1,6 +1,6 @@
 # nerv: order files
 
-**NOT RELEASED. DO NOT ORDER.** What is still open is in [`../STATUS.md`](../STATUS.md).
+**Copper and shop files checked by the coordinator on 2026-12-24 (`2252e0c2`). Order only with Cam's yes.** Prices and missing parts: [`../ORDER.md`](../ORDER.md). What is still open is in [`../STATUS.md`](../STATUS.md).
 
 | File | What |
 |---|---|
