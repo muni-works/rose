@@ -46,7 +46,7 @@
 ; ---- neck, turns with J1 in the chest's round hole (hole r 47.5). It ends below the arm at both ends of J2 (-2.5 and -189, 1.5 mm air) ----
 [let zc [fn [z r] [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 [flat [fn [s] s] [map [fn [k] [let a [* 6.283185307179586 [/ [+ k 0.5] 96.0]]] #[[* r [cos a]] [* r [sin a]]]] [range 0 96]]]]]]
 ; above the round part a soft saddle covers part 2's cheeks where they leave the ball: z, half x, half y, roundness
-[let zs [fn [z a b n] [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 [flat [fn [s] s] [map [fn [k] [let w [* 6.283185307179586 [/ [+ k 0.5] 96.0]]] #[[* a [sg [cos w] [/ 2.0 n]]] [* b [sg [sin w] [/ 2.0 n]]]]] [range 0 96]]]]]]
+[pub let zs [fn [z a b n] [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 [flat [fn [s] s] [map [fn [k] [let w [* 6.283185307179586 [/ [+ k 0.5] 96.0]]] #[[* a [sg [cos w] [/ 2.0 n]]] [* b [sg [sin w] [/ 2.0 n]]]]] [range 0 96]]]]]]
 [let puck [loft [map [fn [p] [zs [nth p 0] [nth p 1] [nth p 2] [nth p 3]]] #[#[-70.0 46.0 46.0 2.0] #[-50.0 46.0 46.0 2.0] #[-46.5 45.7 45.7 2.0] #[-44.0 44.4 45.0 2.05] #[-42.0 41.0 44.2 2.2] #[-40.0 35.0 43.3 2.5] #[-38.0 28.5 42.5 2.8] #[-36.0 24.8 42.0 3.0] #[-33.0 22.0 39.8 3.0] #[-28.0 20.0 36.0 3.0] #[-20.0 18.0 30.0 3.0]]]]]
 [let arm-at [fn [a] [rotate 0.0 a 0.0 [run UP 0 5 1.5]]]]
 [let band [intersection [bx -90.0 -26.75 -90.0 90.0 29.25 90.0] [ball2 1.5]]]

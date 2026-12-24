@@ -4,7 +4,7 @@
 ; FRAME     as in arm/lymb_mini_part3.loon: x down the arm from J2's axis, y along J2's axis (+y = front), z away from the body
 ; OUTSIDE   exactly the agreed shape, arm/study/look/arm_383.loon. Nothing of it is changed here, only hollowed out: wall 1.8
 ; SEAM      straight, at z -8, on the side facing the body. The two pieces stand 0.2 apart
-; GOES ON   the shell from outside over the metal, the lid from the body's side. The shoulder's two halves go on after it
+; GOES ON   the shell from outside over the metal, the lid from the body's side. The shoulder's two halves go on BEFORE it. For the lid swing the bare arm up by hand, J2 at -135 or further, else the shoulder is in the way
 ; HOLDS     two M2.5x10 screws for plastic, pan head (5 across), from the body's side, sunk into the lid, both at the back: x 52 and x 85. In front and round J2 the lid has tongues that snap into the shell, 0.35 deep.
 ;           The front stays without screws: J3's plug and wire are in the way when the shell goes on
 ; SITS      ribs with 0.2 of air: on both plates' faces, on the cup's posts, and one in the gap between J2's and J3's motor that keeps it from sliding along the arm
