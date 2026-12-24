@@ -1,6 +1,6 @@
 # Neck
 
-**Drawing, do not make.** Drawn: the chuk plate, the folded tray between the motors and the flat parts of its stops. The printed arms are drawn, still without the rests for the head shell. Nothing is printed or measured on a real part.
+**Drawing, do not make.** Drawn: the chuk plate, the milled tray between the motors with its stops. The printed arms are drawn, still without the rests for the head shell. Nothing is printed or measured on a real part.
 
 - **Both motors fit inside the agreed outside** (`layout.mjs`, by hand). The turn motor's back sits 0.6 over the claws of the chuk's arm half, so the contact wires get out between them. Tightest: 0.3 of way for the contact wires over the claws; 0.5 at the turn motor's plug.
 - **Plug:** the RS05's socket is 6.0 deep (RobStride's 3D file). Plug length 11.8 from a seller's listing. **To do: measure the real plug.**
@@ -18,21 +18,34 @@
 
 ## Tray between the motors (replaces the milled middle part below)
 
-`tray.loon` from `tray.mjs`, `nod-block.loon`, `turn-stop.loon`, `turn-shim.loon` from `stops.mjs`. Cut flat and folded instead of milled.
+`tray.loon` from `tray.mjs`, `nod-block.loon` from `stops.mjs`. The folded steel tray, the steel turn-stop plate and its shim are dropped, git has them.
 
-- **Tray:** one sheet 2.0, two folds with inside radius 2.0. **Hot-rolled S700MC sold with a bend radius of 0.8 x thickness (class D or E).** A cold-rolled 700 grade needs 4 and doesn't fit. Fallback S500MC, 1.0 x thickness. A turned steel pin for the right arm is held by one M4 from inside.
-- **In aluminium** (same loads, 0.5 blocks): folded 2.5 thick 201 MPa, folded 3.0 thick 208. 6061-T6 has 1.4 on 276 and 1.2 on its minimum of 240, 5052 bends. Goal is 1.5. Flat plates screwed together don't fit the neck.
-- **Nod stop:** two blocks of 5.0 aluminium plate, both the same part, one turned over. Each sits on one of the motor's M3 and on a second M3 tapped into the tray. The hole in the tray sets 20 down and 19 back. They stay over z 70, so the head hides them. One C-shaped plate was tried and dropped: it stood 1.7 out of the agreed outside under the chin.
-- **Turn stop at ± 70:** a low M3 head (5.5 across, **2.0 high**; a normal 3.0 head would touch the tray) on the turn motor's fixed front meets two lugs of a flat 2.0 steel plate under the tray. The 0.5 shim below it keeps the lugs off the motor. One part instead of plate and shim would need the lugs pressed up, so they stay two flat parts.
-- **Exported files:** all four closed. Nothing over 0.005 off the drawing on the flat ones. Tray: 847 of 9.1 million points between 0.02 and 0.1, where screw heads meet pin holes.
-- **Strength of the tray before the blocks were changed:** 267 MPa at 100 N on the crown with the motor on its stop, reserve 2.6 on 700 and 1.9 on 500. To be run again with everything drawn. Block's screws by hand: 2,011 N across the worst one at 1,700 N on the finger, a 10.9 M3 gives at about 2,700.
+- **Tray:** one piece, 7075-T651 plate, **25 g.** Floor 3.5 thick, uprights 2.0. Every screw toward the arms and motors sits where it did, so the printed arms fit unchanged. The motor is held by four M3 on the left and three on the right.
+- **Milling:** two set-ups on a machine that also tilts: held by its foot, everything above and both sides; then turned over, the underside. On a plain three-axis machine it takes more. Inside radii 2.5 at the floor and 3 at the groove's ends, no pocket deeper than 2 except the open gap between the uprights, 44 wide. No shop has seen it.
+- **Nod stop:** two blocks of 5.0 aluminium plate, both the same part, one turned over. Each sits on one of the motor's M3 and on a second M3 tapped into the tray. The hole in the tray sets 20 down and 19 back. They stay over z 70, so the head hides them. The tray is as wide as the blocks behind them.
+- **Turn stop at ± 70:** a low M3 head (5.5 across, **2.0 high**) on the turn motor's fixed front runs in a groove under the floor. The groove's ends have the 6 cutter's own radius, so they lie round the head. Motor at its peak on the stop: 41 MPa in the tray, about 320 at the contact (by hand). **Wear of plain aluminium there is not tested.**
+- **Exported file:** closed, one piece, nothing over 0.05 off the drawing, sha256 `d7038d3a…`. Room: 0.34 to a 1.6 neck wall, 0.54 to the right arm and 0.59 to the left one over the whole nod, 0.5 to the stop screw on its way.
+- **Strength** (`tray_push.rs`, 0.5 blocks, yield taken as 440, **to be confirmed on the plate's certificate**, goal 1.5):
+
+  | Load | Worst | Reserve |
+  |---|---|---|
+  | 100 N forward or backward on the crown, motor at 5.5 Nm on its stop | 268, 271 MPa | **1.6** |
+  | 100 N slanting, the same | 230 | 1.9 |
+  | 100 N sideways | 100 | 4.4 |
+  | motor alone running into the nod stop | 92 | 4.8 |
+
+- **That needs tight screws.** It assumes the motor's M3 clamp 4.5 round each hole. If they hold only 3 round it, the first line is 358 MPa, reserve 1.2.
+- **Hitting the nod stop many times:** 92 MPa from zero and back. Plain 7075 takes about 180 that way, 500 million times, with a third off for a milled surface (by hand). Without the running start of a hard hit.
+- **Head tumbling on with both arms broken:** 290 N on the catch ring gives about 140 MPa. At the 600 N where the warm ring breaks, 295, reserve 1.5. **Not covered:** the whip of about 1,300 N, the tray would bend there too.
+- **A hard fall can bend the tabs before a cold arm breaks.** By hand from the table: at about 300 N on the crown both are near their end. After such a fall the tray gets replaced with the arms.
+- Block's screws by hand: 2,011 N across the worst one at 1,700 N on the finger, a 10.9 M3 gives at about 2,700.
 
 ## Printed arms
 
 - `print-arm-left.loon`, `print-arm-right.loon` and the right arm's steel pin `pivot.loon`, all from `print-arms.mjs`. Each arm is one piece with two of the computer's four posts. **Exported files:** all three closed, one piece each, no point more than 0.005 off the drawing. Every hole was tested along its whole length: in the first version the rear posts filled part of the peg holes, and a file can match its drawing and still be drawn wrong. Air to the head shell away from screws and pegs: 0.36 or more left, 0.5 or more right.
 - PA12. **31.5 MPa at 50 C across the layers is an estimate,** drawn on past the last measured point at 40 C.
-- Left arm 10 thick, bar 17 high, the finger's outer half 28 wide at the root. 100 N on the crown with the motor on its stop: 14 MPa forward, 15 backward. **Reserve 2.2 and 2.0 at 50 C, 1.8 and 1.6 if warm strength is another 20 % lower.** Coarse, 1.0 blocks.
-- **Room between shell and computer at 50 N: open.** Six rests were tried in the model at places where only 1.4 to 3 is free, so they can't be built. Four real places are being calculated: beside each front post's top and at the end of each arm's rear bar. The edge of the fan's hood was cut back by 0.3 either way.
+- Left arm 10 thick, bar 17 high. In 0.5 blocks with the real steel sleeves in the screw holes: **12 MPa at 50 N on the crown with the motor on its stop, reserve 2.6 at 50 C,** 2.1 if warm strength is another 20 % lower. At 100 N about 19, 1.7 and 1.4 (scaled by hand).
+- **Room between shell and computer, goal 0.4 at 50 N:** 0.45 or more in ten directions with four rests, two beside the front posts' tops and two at the rear ends of the bars. At 100 N 0.37 forward and 0.67 backward, no contact. Without rests the shell touches the computer when pushed from the side, without the rear ones 0.27 is left. **Calculated with the arms and tray before their last changes, to be run again on the final parts. The rests are not drawn yet:** the front ones put up to 46 N sideways into one of the computer's screws, which is not agreed. The edge of the fan's hood was cut back by 0.3 either way.
 - **If both arms break** (`catch.mjs`): a printed ring round a step on the right arm's steel pin, 5 thick, 0.5 slack, holds the head. About 600 N warm. Head of 0.69 kg tumbling on at 5.3 m/s, 0.8 from the feet (a guess): about 290 N, reserve 2.1 with a stiff frame. **Open point, not covered:** the loose head whipping round the pin itself at that speed, about 1,300 N, breaks the ring. Our guess is that the shell meets the neck after a short tilt, so it can't get that fast. To be checked on the drawn parts. No extra strength for it now: after both arms broke, the head gets replaced.
 - For moulding later: the 10 thick bodies would become 2 to 2.5 walls with ribs. Not redrawn.
 
