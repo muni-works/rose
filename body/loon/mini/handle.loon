@@ -1,0 +1,37 @@
+; handle.loon -- handle behind the mini's neck, for the hoist only. One piece, milled from 7075-T6. DO NOT MAKE, nothing measured or tested.
+; Shape, strength, strap and room for the head: HANDLE.md. mm. x forward, y left, z up from the waist's zero, the same frame as chest_sheet.loon.
+; A low arched bar follows the line of the shell. It stands on the outside of the rear upright and shares the four rear M5 screws of the neck bracket.
+; Middle opening: the hoist's strap. The two outer ones: the second strap, one leg each. Each side has its own two posts and its own two screws.
+[let D2R 0.017453292519943295]
+[let neg [fn [v] [- 0.0 v]]]
+[let arc [fn [cu cv r a0 a1 n]
+  [map [fn [k] [let a [* D2R [+ a0 [* [- a1 a0] [/ [* 1.0 k] n]]]]] #[[+ cu [* r [cos a]]] [+ cv [* r [sin a]]]]] [range 0 [+ n 1]]]]]
+[let rr-pts [fn [u0 u1 v0 v1 r] [flatten #[
+  [arc [- u1 r] [+ v0 r] r -90.0 0.0 8] [arc [- u1 r] [- v1 r] r 0.0 90.0 8]
+  [arc [+ u0 r] [- v1 r] r 90.0 180.0 8] [arc [+ u0 r] [+ v0 r] r 180.0 270.0 8]]]]]
+[let ext-x [fn [pts x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let ext-y [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let ngon [fn [u v r n] [map [fn [k] [let a [* D2R [/ [* 360.0 k] n]]] #[[+ u [* r [cos a]]] [+ v [* r [sin a]]]]] [range 0 n]]]]
+[let cut [fn [body tools] [fold body [fn [acc t] [difference t acc]] tools]]]
+
+[let XU -51.0] [let T_BASE 7.0]            ; outer face of the rear upright; thickness of the base
+[let Z_M5U 309.0] [let D_HOLE 5.5]         ; the same row as in chest_sheet.loon, y 12 and 36 on each side
+[let BAR_X -71.0] [let BAR_Z 322.0] [let BAR_W 12.0] [let BAR_H 12.0] [let BAR_R 4.5]
+[let BEND 5.0]                             ; the bar's ends lie this much further in than its middle
+; the bar in slices along y: y and size. Its ends are rounded off
+[let SLICES #[#[-51.0 0.5] #[-50.4 0.72] #[-49.2 0.88] #[-47.5 0.97] #[-45.5 1.0] #[-38.0 1.0] #[-30.0 1.0] #[-20.0 1.0] #[-10.0 1.0] #[0.0 1.0]
+  #[10.0 1.0] #[20.0 1.0] #[30.0 1.0] #[38.0 1.0] #[45.5 1.0] #[47.5 0.97] #[49.2 0.88] #[50.4 0.72] #[51.0 0.5]]]
+[let bar-x [fn [y] [+ BAR_X [* BEND [/ [* y y] 2500.0]]]]]
+[let slice [fn [p] [let y [nth p 0]] [let s [nth p 1]] [let x [bar-x y]] [let w [* 0.5 s BAR_W]] [let h [* 0.5 s BAR_H]]
+  [sketch 0.0 y 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten [rr-pts [- x w] [+ x w] [- BAR_Z h] [+ BAR_Z h] [* s BAR_R]]]]]]]]
+[let bar [loft [map slice SLICES]]]
+[let base [ext-x [rr-pts -50.0 50.0 299.5 316.0 4.0] [- XU T_BASE] XU]]
+; posts: y from, y to. Side view from the base up into the bar
+[let post [fn [y0 y1] [let d [+ BAR_X [* BEND [/ [* [* 0.5 [+ y0 y1]] [* 0.5 [+ y0 y1]]] 2500.0]]]]
+  [ext-y #[#[-52.5 301.5] #[-57.0 301.5] #[[- d 4.6] 319.0] #[[- d 4.6] 324.0] #[[+ d 3.0] 326.5] #[[+ d 4.6] 324.0] #[-57.0 314.8] #[-52.5 314.8]] y0 y1]]]
+[let handle [cut [fold bar [fn [acc o] [union acc o]] #[base [post -48.0 -41.0] [post -25.0 -18.0] [post 18.0 25.0] [post 41.0 48.0]]]
+  [map [fn [y] [ext-x [ngon y Z_M5U [/ D_HOLE 2.0] 48] -60.0 -49.0]] #[-36.0 -12.0 12.0 36.0]]]]
+; hollow in the chest cover round the bar, so a strap gets behind it. The cover gets its 2.5 mm wall under it. Take it away from chest_cover.loon's shape
+[let cover-hollow [intersection
+  [ext-y #[#[-95.0 306.0] #[-64.5 306.0] #[-64.5 314.0] #[-55.0 319.0] #[-55.0 341.0] #[-95.0 341.0]] -58.0 58.0]
+  [ext-x [rr-pts -58.0 58.0 306.0 341.0 14.0] -95.0 -50.0]]]

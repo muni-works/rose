@@ -1,6 +1,6 @@
 # Mini: one parts list with prices
 
-**Bow and lugs are dropped (Cam, 2026-12-23). A handle for a hoist replaces them. Don't buy or make the lugs, their pins or the "WITH LUGS" screws.** They're still in the list and in the sums below until the handle is drawn. The neck plate uses 8x M5x18.
+**Bow and lugs are dropped (Cam, 2026-12-23). A handle for a hoist replaces them. Don't buy or make the lugs, their pins or the "WITH LUGS" screws.** They're still in the list and in the sums below. The handle is drawn: [`HANDLE.md`](loon/mini/HANDLE.md), one part, milled 7075, 75 g.
 
 **Nothing is ordered, and nothing on this list can be ordered yet.** Every metal part waits for a measured motor, a reviewed drawing and a measured export file. State of 2026-12-23, US dollars, without shipping, duty and tax.
 
@@ -68,7 +68,7 @@ All prices are my own guesses for one robot from an online shop, possibly wrong 
 | Bushing [igus GFM-0810-10](https://uk.rs-online.com/web/p/plain-bearings/2692709) and [GFM-0810-08](https://uk.rs-online.com/web/p/plain-bearings/2692708) | 4 + 4 | $1 | search result only (GBP 0.60) |
 | Ankle pins 8 mm hardened, 4 mm and 3 mm pins (three of the 4 mm go into the waist motor's disc and three into each hip-roll motor's, **required**), shims 5x10x0.5 | 1 lot | $20 | guess |
 | Screws for legs, pelvis and chest. **Waist motor's disc: 6x M4x14, each hip-roll motor's disc: 6x M4x16, all class 12.9, never 8.8,** bagged and labelled apart | 1 lot | $40 | guess |
-| Neck plate screws: 8x M5x18. The handle's own screws aren't known yet | 8 | in the line above | |
+| Neck bracket screws: 4x M5x18 in front, 4x M5x30 behind, those also hold the handle | 8 | in the line above | |
 | **DROPPED, don't buy:** the "WITH LUGS" set, 4x M5x25 class 12.9 and 4x M5x25 flat button head with washers | 0 | | |
 | Stop switch that stays pressed, start button | 1 each | $30 together | guess, no models chosen |
 | Charging socket Weipu SP1312/S2, plug SP1310/P2 for the charger's cable, and a cap that closes flush with the cover | 1 + 1 + 1 | $10 | nerv: socket about $3.60 at DigiKey; the rest is a guess, no cap chosen |

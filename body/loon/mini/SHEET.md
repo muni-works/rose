@@ -21,7 +21,7 @@
 | Shin (2) | milled 7075 | to be calculated again for the knee stop | about 440 | old drawing |
 | Foot lugs (4), ankle crosses (2) | extruded bar, sawn, drilled | to be calculated again for the ankle stop | - | old drawing |
 | Cranks (4), foot plates (2) | flat plate | over 2.5 with the old loads | - | old drawing |
-| Handle for the hoist (1) | sheet | - | - | not drawn. **Nothing hangs from the robot until it is, and has been tested with weights** |
+| Handle for the hoist (1) | milled 7075 | 1.56 at 2.4 kN | 75 | [`HANDLE.md`](HANDLE.md). **Nothing hangs from the robot until it is made and tested with weights** |
 
 **Why the hip arm is milled:** it turns a corner between two motors that stand at a right angle, with only 12 mm of room in front of the lower one. Folded from sheet it needs 8 mm of steel, weighs 625 g instead of 281 and stands 10 mm further back.
 
