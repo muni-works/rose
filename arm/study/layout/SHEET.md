@@ -17,7 +17,7 @@ Load case: limp fall from level onto the stop, 0.35 kg in the gripper, corners i
 
 | part | today | sheet version | bends | margin (rough) | mass today → sheet | fits under the cover |
 |---|---|---|---|---|---|---|
-| 1 chest plate | 6061-T6 plate, 4 mm, cut | unchanged, already flat. Countersinks drilled | 0 | rose's run is open | 91 → 91 g | yes, rear corner waits for rose |
+| 1 chest plate | 6061-T6 plate, 4 mm: **too weak, out** | 7075-T6 plate, 6 mm, flat, grown 2 mm inward. Countersinks drilled | 0 | see below | 91 → about 140 g | yes, rear corner waits for rose |
 | chest block (J1 stop) | 42CrMo4, milled | two cut plates, 3 mm foot + 9 mm arc (6 above the foot, the rest let through it), pins and screws | 0 | not calculated | 59 → about 60 g | yes, front corner waits for rose |
 | 2 turret | 7075, milled from one block | U from 6 mm plate, inside radius 9, plus a turned hub on J1 | 2 | **do not make.** Too high: about 1.5 at 1,000 MPa (hand). Block model: 835 MPa in the cheek, 1,330 at the hub's edge, so 1.2 and 0.75 | 318 → about 520 g | yes, thinner than today |
 | bearing at J2 | bush in the milled cheek | bought bush 20/23 in a turned steel ring, screwed to the cheek | 0 | bush pressure low | 8 → about 20 g | yes |
@@ -63,16 +63,22 @@ Part 3 only fits because part 2's cheeks are 6 mm sheet now instead of 8 and 9.5
 
 **J2:** stop at -12.5, the arm hangs straight. With the weakest tongue the cover presses 2 to 3 mm into the chest in the worst fall.
 
-**J4's stop: fits in front of the motor (layout, not a drawing).** Measured in the cover model with a 1.5 mm wall. A 2 mm ring lies on the motor's front face, held by all six M3 and two pins. On it a curved block, r 19 to 27, up to 31 mm in front of J4's middle. At least 2.3 mm from the block to the outside of the cover, over the whole travel including 8 degrees of overrun. Part 5's foot gets 1.5 mm hollowed out over the ring, and its two sides are cut radially at 45 degrees so they meet the block square.
+**J4's stop: NOT SOLVED. The metal has a place, but the load isn't settled.** Measured in the cover model with a 1.5 mm wall. A 2 mm ring lies on the motor's front face, held by all six M3 and two pins. On it a curved block, r 19 to 27, up to 31 mm in front of J4's middle. At least 2.3 mm from the block to the outside of the cover, over the whole travel including 8 degrees of overrun. Part 5's foot gets 1.5 mm hollowed out over the ring, and its two sides are cut radially at 45 degrees so they meet the block square.
 - Screws at 120 N·m: 1.25 kN each, 2.9 on shear. With a partial ring and three fasteners it would be 0.5 to 0.6, so the ring has to be complete. These screws don't hold the motor; its four rear ones do, 1.6 kN each at 120, 2.3.
 - Part 5 at 120 N·m with the new foot: worst 441, average 377 MPa of 435 in the stop case (1.25 mm blocks), 377 and 369 in the fall cases (1.5 mm blocks). So 1.15 on yield at worst average, one grid each, and the corner at the block is just above yield. Open.
-- Open: the bending tongue itself (only room for about 8 mm; two short links in a row by hand calculation), and whether the motor's housing carries 120 N·m from front to back.
+- **The housing:** in this layout the stop's force goes through the RS00's housing from front to back. The motor makes 14 N·m at most and there's no number for its housing. So no 120 N·m through it.
+- **Strap beside the motor: doesn't work.** Between the motor (r 28.5) and the turning cover there's room up to r 30.3 in the middle and only r 29.4 at the front, so under 1 mm of metal. The motor's plug leaves about 13 mm of width. Even at 1.5 mm thick it would take 2 to 4 % of the load, with the housing's wall guessed at 1.5 to 4 mm, and bend at 1,500 to 2,400 MPa if it had to take all.
+- **Bending piece, by hand only:** one curved 5 mm plate, held by the six motor screws, with two short links in a row cut into each end. One part to swap. Links about 2.4 mm thick, about 50 N·m, 8 degrees until they close. That takes about 7 J. After that the end is solid again.
+- **Load in a fall of the whole robot (chest's simulation, 24 falls each, this arm's masses, stops at 6 and 113, not measured):** folded at 109 degrees the bent end sees up to 38.9 J. Folded at **80** it's 3.4 J with the bending piece, which then never closes. With the motors off 80 can't be counted on: one fall in 24 at each end uses the piece up, 156 N·m on the straight end and 113 on the bent one. With no piece, or one already used up, it was 90 and 227.
+- **What the parts reach, scaled from 120 N·m, average:** at 156 N·m part 5 490 of 435, part 4 709 of 700, so both would just bend. At 230 they'd be far over (723 and 1,045), and the motor's rear screws at 1.2. Open: which of the two loads counts, and what may bend.
 
 Planned travel 6 to 113 degrees instead of 0 to 120. The covers touch at about -2.5 and 121.4.
 
 **Wire from J4 to J7: a way that fits (layout, one wire simulated).** J4's second plug can't be used: turned to the middle of the travel it still comes out through the forearm's skin at both ends. Instead J7's wires leave from the same plug that feeds J4, two wires per contact: one plug at J4, one at J7, no splice. They run over the top and round behind the motor (r 25.5), come forward beside it at -48 degrees, parallel to J4's axis, and swing from there into the forearm. No opening in the visible skin.
 - Free length 69 mm, clamped 65 mm in front of J4's axis. Bend radius at least 9.7 mm from -2 to 121 degrees. At least 3 mm from the wire's middle to the outside of the cover, more than 5 to part 5.
-- Wires up to 1.3 mm thick fit as is. With 1.7 mm the hidden lip in the seam has to lose 0.5 mm. The bundle of all wires and its life in bending aren't checked.
+- Wires up to 1.3 mm thick fit as is. With 1.7 mm the hidden lip in the seam has to lose 0.5 mm.
+- **Current and wire:** J7 plus a gripper motor of the same kind draw about 0.2 A at 48 V holding still, 1 A in slow work and 9.4 A if both give their full 6 N·m at 10 rad/s, seconds at most. Calculated from the motor sheet (0.94 N·m per A, 2.72 ohm), not measured. 22 AWG with thin ETFE insulation, M22759/32-22, is 1.09 mm thick and has 53 mohm per metre ([NASA parts list](https://nepp.nasa.gov/npsl/wire/22759/22759_32.htm)). It's stiffer than silicone wire (1.7 mm in 22 AWG), and nothing is known about its life in this bend.
+- **Before release: bend test on a printed mock-up.** Real wires, all of them as one bundle, real plugs, full travel from -2 to 121 degrees, number of cycles written down, resistance checked before and after.
 
 **J1:** 8 mm tongue plus solid step at about 125 N·m.
 
@@ -83,6 +89,19 @@ Planned travel 6 to 113 degrees instead of 0 to 120. The covers touch at about -
 - After every hard fall: cover off, look at each tongue, replace a bent one, then check J1, J2, J3, J4 and J7 for play.
 - A second fall on a bent tongue ends on a solid step at roughly 120 N·m.
 
-**Shoulder plate too weak (2026-12-24, do not make).** Under the chest's load case, 199 N·m tilt plus 545 N, the 4 mm 6061 plate bends too much between the motor's rim and the M4 screws: block model 0.4 to 0.8 on yield at the rear screws, 0.5 to 0.9 in front, motor taken as stiff and the block's steel foot left out. The flat heads themselves don't pull through (2.2 on shear). Not changed yet.
+**Shoulder plate: 7075-T6, 6 mm, flat (2026-12-24, do not make).** Load case 199 N·m tilt in every direction plus 545 N. Block models, average over the worst 5 mm³, worst screw each time, which is (-47, -36.5) unless noted:
 
-**Stop block at 199 N·m:** 295 to 310 MPa average, 585 to 676 at the worst corner of 700, held only at screws and pins, without the spots directly at them. 4.2 mm to the chest cover.
+| plate | weight | margin, motor stiff | margin, motor elastic |
+|---|---|---|---|
+| 6061, 4 mm | 91 g | 0.40 to 0.51 | |
+| steel 700, 4 mm | 265 g | 1.18, screws loose 1.13 at (49, 15) | 1.21 |
+| steel 700, 5 mm | 331 g | 1.59, screws loose 1.49 at (49, 15) | |
+| **7075, 6 mm** | **142 g** | 1.29, screws loose 1.15 at (49, 15) | **tight 1.49 and 1.85, loose 1.48 and 1.43** (1 and 0.75 mm blocks; block's foot included) |
+
+- So 1.5 holds only with the M4 tightened, and at 1 mm blocks just about. Single corners reach 484 MPa of 435 at the edge of the clamped spot. Both go on the list for the release run.
+- Steel is 120 to 190 g heavier per side than 7075.
+- M4x20 for all eight, heads flush, 1.85 mm deep. Rear: 4.15 mm of plate under the head, 14 mm in the upright. Front: 1.15 mm of the block's steel foot under the head, 11 mm in the upright. Holes in the uprights at least 16 mm deep.
+- The motor moves 2 mm in, its nine screws become M3x12 (6 mm in the motor). Part 2's hub gets 2 mm longer and keeps its M4x20 uncut. The hole round the output is now r 22, 0.5 mm of air instead of 0.1.
+- 4.1 mm or more to the chest cover.
+
+**Stop block at 199 N·m:** average 275 to 286 of 700 MPa on the two finest grids (0.6 and 0.5 mm), so 2.4. The worst corner keeps climbing, 676, 726, 734 MPa: it's the sharp edge where the wall's end meets the foot's top at (37, ±27, z 7). It needs a real radius there before release. Held only at screws and pins, without the spots directly at them. 4.2 mm to the chest cover.
