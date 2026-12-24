@@ -59,6 +59,17 @@ The one table for all stops. The body's notes and nerv's `STATUS.md` link here a
 - **Sitting down by a stored path isn't valid for these legs and must stay blocked.** It was only simulated for the old legs and ends at a knee angle of 123; the new stop starts at 110.5. New end angles and new runs are needed before any session off the hoist. It works only with both feet side by side, and it needs a seat behind the robot or a squat to the floor.
 - **So this is a limit of the first robot: hoist only.** It has to be solved before it walks freely. No part or board is planned for it.
 
+## Open: free falls hit the joints' ends too hard
+**No walking without the hoist before this is solved.** Worst simulated torque at the end of each joint in 720 free cases, power off, knee stop at 110.5. The model has no yielding piece in these joints, so it shows them too hard; until a run with one exists these numbers stand.
+
+| Joint | N.m | Case in [`falls.ts`](walk/new-legs/falls.ts), `REACT=off SL=9` |
+|---|---:|---|
+| hip pitch, leg forward | 797 (16.5 J) | walk, lost, 42, right leg |
+| hip pitch, leg back | 752 (14.9 J) | walk, lost, 21, left |
+| hip roll | 601 (9.7 J) | walk, shove, 47, left |
+| hip turn | 537 (8.1 J) | walk, shove, 2, left |
+| ankle sideways | 360 (4.0 J) | stand, lost, 3, left |
+
 ## A move that is missing: down to the floor, slowly
 Needed before the robot ever stands without the hoist. It's the answer to "too hot", "battery low" and "computer unsure" when there's no seat. It doesn't exist yet, not even in simulation.
 

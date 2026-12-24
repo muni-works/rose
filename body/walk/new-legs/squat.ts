@@ -1,0 +1,6 @@
+import { run } from './walk.ts'
+import { readFileSync } from 'node:fs'
+const b = JSON.parse(readFileSync('gait.json', 'utf8')), P = process.env, L = +(P.LN ?? 30), low = +(P.LOW ?? .345), R = 57.2958
+let am = -99, at: any, km = 0, hm = 1e9, hip = 0, out: any[] = [], fall: any[] = [], hT = 0
+for (const [J, s] of JSON.parse(P.C ?? '[[0,0],[-4,1],[-6,2],[4,3],[6,4]]')) { let a1 = -99, w: any; const r: any = run({ ...b, lim: 36, mode: 'squat', lean: L, per: 5, low, T: 7, seed: 60 + s, push: J ? [{ t: 3.4, J: [J, 0, 0] }] : [], stepper: ({ mj, m, d, qa, va, t }: any) => { mj.mj_step(m, d); if (t < .5) return; for (const i of [0, 1]) { const q = qa[i].map((k: number) => d.qpos[k] * R), a = -q[4], j = (k: number) => m.dof_jntid[va[i][k]]; if (a > a1) { a1 = a; w = [t.toFixed(2), 'knee', q[3].toFixed(0), 'hip', (-q[0]).toFixed(0)] } km = Math.max(km, q[3]); hip = Math.max(hip, -q[0]); hT = Math.max(hT, Math.abs(d.qfrc_applied[va[i][0]])); hm = Math.min(hm, (d.xanchor[3 * j(0) + 2] - d.xanchor[3 * j(4) + 2]) * 1e3) } } } as any); if (r.fall !== null) fall.push(J); out.push(J + ':' + a1.toFixed(1) + '@' + w.join(' ')) }
+console.log('lean', L, 'early', P.LE ?? 1, 'low', low, '| falls at', fall.join() || 'none', '| knee', km.toFixed(0), 'hip', hip.toFixed(0), 'hip N.m', hT.toFixed(0), 'hip over ankle', hm.toFixed(0), '| ankle', out.join(' ; '))

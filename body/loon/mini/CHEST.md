@@ -17,7 +17,7 @@ Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/
 **The exported STL files of all four parts, both brackets and the shield match the drawing** (checked 23 December 2026). A STEP file for a shop needs its own check.
 
 ## What carries what
-- **Both shoulder motors sit on lymb's own plate**, and that plate screws onto the slanted edges of the two uprights: three M4 in front, two behind, per side.
+- **Both shoulder motors sit on lymb's own plate**, and that plate screws onto the slanted edges of the two uprights: three M4 in front, two behind, per side. (Old drawing. Now four in front and four behind, see [`CHEST-SHEET.md`](CHEST-SHEET.md).)
 - **The uprights stand on the deck,** the neck plate closes the top. The deck's hub bolts to the waist motor.
 - **The outside is E and stays 186 mm wide.** Only the rounded front and rear corners at the shoulders fill out by 3 to 6 mm, because lymb's 4 mm plate sits there.
 
@@ -127,7 +127,7 @@ Ratings come from search results, not read in the makers' tables. A single ball 
 | Uprights to the deck, from below | 8x M5, 11.5 mm of thread, one 4 mm pin per side and plate |
 | **Neck plate to the uprights, from above** | **8x M5x18.** The handle's own screws aren't known yet |
 | **DROPPED, don't buy:** lugs of the support on the neck plate | Kept only until the handle is drawn. Per lug, outer pair: 2x M5x25 **class 12.9,** no washer, 7 N.m dry, 7.9 mm of thread. Inner pair: 2x M5x25 button head with a 1 mm washer, 4 N.m. Up to 4.7 kN on each outer one: screw 3.3, thread 4.4 ([`SUPPORT.md`](../../SUPPORT.md), "Bow and lugs"). Not longer: the thread is 9 deep. **Without the lugs M5x18, never the long ones:** they would hit the bottom and leave the plate loose |
-| lymb's plate to the uprights | 5x M4 per side, 14 mm deep |
+| lymb's plate to the uprights | 5x M4 per side, 14 mm deep. **Old, now 8x per side and 16 deep:** [`CHEST-SHEET.md`](CHEST-SHEET.md) |
 | nerv, converter, resistors, USB clamp | M3 and M4, see the drawing |
 | Socket bracket to the rear plate | 2x M3x16 with 6 mm spacers, the shield under them |
 | Fuse bracket to the back of the front plate | 2x M3x8. The holder's own nut: 1.2 N.m at most |
