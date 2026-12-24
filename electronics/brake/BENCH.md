@@ -161,6 +161,14 @@ With the output blocked, everything the motor draws becomes heat. Winding loss =
 
 Damping to set in the tested motor, the one that returns the most: RS00 0.54 N.m.s/rad, EL05 0.12, RS02 1.0 (0.85 at 13 rad/s), RS06 1.9 (1.3 at 13 rad/s with the RS02 as the drive).
 
+**Above 13 rad/s: nothing here is released** (coordinator, 2026-12-24). In this order:
+
+1. **On paper, for 16 rad/s, 18 for the RS00, plus the speed reading's error:** the cover, the plate and screws that hold the motors, and the coupling, with **what flies off if something lets go.** Today's cover is for a coupling that breaks at 14.
+2. **The load box.** By hand, with the table's torque and the losses as at 13 rad/s: RS06 about 197 W, RS02 116, RS00 81 (at 18), EL05 15. **The box was calculated for 162 W, so the RS06 is over it.** Also whether the drive motor still gives the torque at that speed, its supply's current, the damping, and its speed limit of 14.
+3. A written procedure. 4. The coordinator's yes and Cam's, as for every powered run.
+
+A free fall reaches 17, the RS00 28. **That comes before a robot leaves the hoist** and isn't planned yet: nerv's `STATUS.md`.
+
 ### Where the energy goes
 
 - **The motor under test hangs on its own supply:** 48 V, **limit 3 A,** a fuse, and a 10 A 100 V diode in the plus lead, so that nothing gets back into the supply. That stands for `Q1`.
@@ -206,7 +214,7 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 6. The same with S1 on. **The box starts the 64 V window by itself,** 0.14 to 0.24 s after the bus reaches 54 V, for 0.2 to 0.4 s. The bus climbs from 54 to 60. Record for 10 s, commands keep coming. Then the drive motor goes limp.
 7. Does the tested motor come back by itself during those 10 s, with the bus at 48 V again?
 8. Does it still run normally at 48 V? Then steps 6 to 8 four more times, with 2 minutes in between.
-9. The same at 7.6 rad/s, then at 13. **Go up only if the lower speed passed,** with the coordinator's yes to each step. **13 rad/s is too low for a fall** (rose, 2026-12-24, 40 simulated runs): on the hoist up to 16, the RS00 at the ankle 18; free fall 17 and 28. Cover and audit's check only go to 13, higher steps aren't planned yet. The software limit is 7.6.
+9. The same at 7.6 rad/s, then at 13. **Go up only if the lower speed passed,** with the coordinator's yes to each step. The software limit is 7.6. **Then 16 rad/s, the RS00 18, for the hoist** (coordinator, 2026-12-24), plus a little for the speed reading's error. That's what a fall on the hoist reaches (rose, 40 simulated runs). **Not released: see "Above 13 rad/s".**
 10. The highest speed once more with the motor warm: at most 60 C reported, or less if test 1 says so.
 
 **EL05:** 2.72 ohm between two wires, 0.94 N.m per A rms, both from RobStride's sheets (gryp). The planned neck motor RS05 has the same winding figures. **Whether it has the same electronics isn't stated, so it needs its own test before anyone relies on it.**
@@ -223,9 +231,22 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 | 5. The load box never switched on during the 64 V window | |
 | 6. The drive still works | |
 
-**The motor count has changed** (nerv, 2026-12-24): 8 RS00, 5 RS02, 8 RS06, 4 EL05 and 2 RS05 (counted like an EL05) at their limit give **0.14 J,** over the 0.11 J below. The clamps have changed too: today one 8.0SMDJ54CA sits on the bus instead of seven SMBJ58A. **Limits per motor to be confirmed by the coordinator before the first 60 V test.**
+**The limits per motor stay, with today's 27 motors and today's clamp** (nerv, 2026-12-24, calculated by hand, nothing measured). 8 RS00, 5 RS02, 8 RS06, 4 EL05 and 2 RS05 (counted like an EL05) at their limit give **0.14 J.** On the bus sits one 8.0SMDJ54CA (`D3`) instead of the seven SMBJ58A.
 
-**Where the energy limit comes from (old count, old board):** 4 RS00, 9 RS02, 6 RS06 and 2 EL05 at their limit together give **0.11 J,** all audit allows until the clamps are measured: multisim's 0.14 J less a quarter, because the temperature limit behind it is read off a graph. multisim, 2026-12-22 (predicted, 1.9 kW for 0.15 ms from 60 V, clamps at 85 C, nerv `cc9e3c3a`): seven clamps count, and they share only partly. If one conducts earlier than the other six, it takes most of it. **Every one survives up to 0.14 J with nerv's own 25 uF, 0.24 J with four times 20 uF more.** The first limits here (10, 10, 25 and 5 mJ, 0.29 J in all) aren't proven.
+- **Several motors at once: yes, so all 27 count together.** Without the motors' capacitance the bus goes from 57.5 to 61 V in about 2 us, faster than anyone knows a drive to react. Nothing here counts on them taking turns.
+- **What the clamp takes:** 8 kW for 1 ms from 25 C, about 24 kW for 0.1 ms and 70 kW for 10 us (curve, read off), half of that from 150 C. Source: Littelfuse 8.0SMDJ series, revised 06/10/19, page 1 and figures 2 and 3. For a flat pulse only 0.7 of it is used here, that's nerv's own caution and not in the sheet.
+- **The peak just before:** in the two worst peaks simulated on nerv the clamp takes 3 mJ, 9 mJ with a clamp at the bottom of its tolerance and cold.
+
+| 0.14 J plus the peak before | Clamp at 85 C | Clamp at 150 C |
+|---|---|---|
+| at 2.7 kW, all motors at 17 rad/s (50 us) | 15 % of what it takes | 23 % |
+| all of it within 10 us | 40 % | 60 % |
+
+- **Condition: the motors' own capacitance.** The clamp survives the energy, but if it came within 10 us with nothing to soak it up, the voltage could pass 100 V. **An RS06 needs at least 28 uF of its own, all 27 together 430 uF,** then the bus stays below 66 V. With 100 uF each it rises to about 62 V. It's measured first anyway; under 100 uF: stop and report.
+- **A clamp at the bottom of its tolerance starts at 60 V,** before a drive that only switches off at 61. It can't hold the bus there: from about 5 A on (11 A if cold) its own resistance lifts the voltage past 61 V, and below that it warms up and starts later.
+- **Not covered:** a damaged clamp, a drive that doesn't switch off, and motors on a port that has opened, because they no longer reach the clamp.
+
+**Where the energy limit comes from (old count, old board; replaced by the above):** 4 RS00, 9 RS02, 6 RS06 and 2 EL05 at their limit together give **0.11 J,** all audit allows until the clamps are measured: multisim's 0.14 J less a quarter, because the temperature limit behind it is read off a graph. multisim, 2026-12-22 (predicted, 1.9 kW for 0.15 ms from 60 V, clamps at 85 C, nerv `cc9e3c3a`): seven clamps count, and they share only partly. If one conducts earlier than the other six, it takes most of it. **Every one survives up to 0.14 J with nerv's own 25 uF, 0.24 J with four times 20 uF more.** The first limits here (10, 10, 25 and 5 mJ, 0.29 J in all) aren't proven.
 
 **Between the new and the old limit a motor has neither passed nor failed.** The recording then waits for one of two measurements of the clamps. The motor doesn't have to be tested again for it.
 
@@ -252,6 +273,6 @@ Not covered: a second pulse before they've cooled, a damaged clamp, drives that 
 
 - **Every type used** has passed, with the firmware that's in the robot.
 - **Every single motor that gets fitted does step 4 once, at rest, and only up to 60.0 V** (audit): that's the highest supply the maker allows, and nobody knows whether more harms it. **It has to report the fault between 57.5 and 60.0 V.** If it hasn't by then, it isn't fitted, and its reading goes to audit. Only RS00 B goes to 61. If good motors all report just above 60, the limit stays where it is, and audit and brake look for another way.
-- **Several drives on one bus:** they don't switch off at the same voltage, so the last one decides. On paper the 0.11 J in all covers it. Shown once on the robot: hanging in the strap, brake channel unplugged, slowly, one limb first and then all. **Its own procedure, not written yet.**
+- **Several drives on one bus:** they don't switch off at the same voltage, so the last one decides. On paper the 0.14 J in all covers it. Shown once on the robot: hanging in the strap, brake channel unplugged, slowly, one limb first and then all. **Its own procedure, not written yet.**
 
 **Not covered:** a drive whose switch-off breaks later.
