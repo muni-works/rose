@@ -243,7 +243,17 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - Plug, XT30PW(2+2) (Amass data sheet): 15 A rated, below 60 C rise after 4 h; 30 A for 1 min; up to 120 C. With 16 AWG it gives 20 A for a 60 C rise. So 17.9 A means about +48 C (fine up to 72 C air), 19.2 A about +55 C (up to 65 C air).
 - **A hard short in any motor cable usually drops the whole robot at once**, neck and arms too, because the breaker opens with the port. The arms aren't lowered first. Accepted by the coordinator for the first robot, **only in its support or on a rope**. So every motor cable has to be guided and held well (rose, skul).
 - **Next version:** a port transistor that takes a dead short at switch-on. **Open, before walking without a rope:** that whole-robot drop, the 28 A limit for all motors together (see the first power-up), nothing on the robot stops anybody from charging with the cut-off closed (see the parts around the board), a `Q1` that shorts during a session and stays hidden until the next hand check, and a `Q1` whose gate is only partly on (roughly 3 to 5 V), which the hand check can't find.
-- **Open, before a robot leaves the hoist:** the 60 V test at a free fall's speeds, 17 rad/s and 28 for the RS00 at the ankle; how to drive an RS00 to 28 (by its curve an RS02 could: 14 N.m there, 12 if it's 10 % slow; that pair isn't drawn); the power the motors return then (1700 W is for 13 rad/s, rose simulates it when there's room).
+- **Open, before a robot leaves the hoist:** the 60 V test at a free fall's speeds, 17 rad/s and 28 for the RS00 at the ankle; how to drive an RS00 to 28 (by its curve an RS02 could: 14 N.m there, 12 if it's 10 % slow; that pair isn't drawn). The power the motors return is settled on paper, see the next point.
+- **Power fed back in a fall: at most about 1400 W, under the 1700 W used here** (rose, 2026-12-24, 1,440 simulated runs with warm windings and 288 with cold ones, nothing measured). 21 motors simulated, cold windings:
+
+  | | Free fall | Hoist, 100 mm slack |
+  |---|---|---|
+  | Highest that came back, for 1 / 10 / 50 ms | 708 / 570 / 189 W | 164 / 140 / 79 W |
+  | Energy per fall | 27 J | 14 J |
+  | Ceiling for any way of braking, 1 ms (worked out from the warm runs) | about 930 W | about 320 W |
+
+  - Not simulated: wrists, hands and neck, six motors. By hand at most about 80 W each, 480 W together. All at their highest in the same ms: 930 + 480, about 1400 W.
+  - Motors braking at their torque limits, or off, feed nothing back. Most comes back when they brake gently. The winding resistance decides, so correct this once a motor has been measured.
 - **At the next board change:** the comments in `nerv.loon` at the ports still have the old motor count (nine and eight on the arm ports) and 25 A for the arm. Today it's 8 on the neck's side, 7 on the waist's, and about 23 A. The board itself isn't affected. (same for `Q12` to `Q14`, any type). Accepted by the coordinator on 2026-12-24 for the first boards, in steps:
   - Bench, current-limited supply: once the port lock and `BUS_CUT` are written. Somebody present, supply switch within reach.
   - **Battery: only after `BUS_CUT` and the watchdog were tested on the real board with a simulated fault** (a resistor or an injected signal) and the measured times stand here. Never unattended. Measured so far: nothing.
@@ -301,7 +311,8 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
         | 1000 W (the brake's design figure) | 30 ms | 32.5 J | about 370 C | about 380 C | about 150 C |
         | 600 W | **10 ms** | 8.5 J | 143 C | 145 C | about 83 C |
         | 1000 W | **10 ms** | 12.5 J | 184 C | 184 C | about 95 C |
-        | 1700 W (all joints at 13 rad/s at once, rose; a free fall can be about a third faster, see above, so more) | **10 ms** | 19.5 J | 254 C | 254 C | about 115 C |
+        | 1050 W (highest over 10 ms in a simulated free fall, 570 W, plus 480 W for the six small motors, see above) | **10 ms** | 13 J | about 189 C | about 189 C | about 96 C |
+        | 1700 W (all joints at 13 rad/s at once; more than a free fall gives, see above) | **10 ms** | 19.5 J | 254 C | 254 C | about 115 C |
 
         With 30 ms the solder under `Q11` melts (217 C) and the board there gets as hot as in soldering or hotter. With 10 ms that only happens in the last row. The small parts on the back under `Q11` stay below 70 C in all rows. `Q11`'s silicon is another 250 to 600 C hotter, the part is lost.
     - Every motor gets its own time limit for missing commands (`canTimeout`, 0x7028, off by default): 20 ms, 400 in RobStride's units. It then goes to its reset state by itself, also after a watchdog reset or the button.

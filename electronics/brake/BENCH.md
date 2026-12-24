@@ -254,7 +254,7 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 
 | 0.14 J plus the peak before | Clamp at 85 C | Clamp at 150 C |
 |---|---|---|
-| at 2.7 kW, all motors at 17 rad/s (50 us) | 15 % of what it takes | 23 % |
+| at 2.7 kW, all motors at 17 rad/s (50 us). rose's simulated falls stay under about 1.4 kW, so this is cautious | 15 % of what it takes | 23 % |
 | all of it within 10 us | 40 % | 60 % |
 
 - **Condition: the motors' own capacitance.** The clamp survives the energy, but if it came within 10 us with nothing to soak it up, the voltage could pass 100 V. **An RS06 needs at least 28 uF of its own, all 27 together 430 uF,** then the bus stays below 66 V. With 100 uF each it rises to about 62 V. It's measured first anyway; under 100 uF: stop and report.
