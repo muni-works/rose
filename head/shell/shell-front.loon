@@ -1,11 +1,12 @@
 ; skul mini shell, front half. Same wall as shell-wall.loon, cut at the seam. DRAWING, do not make: the air is only calculated, see README.md.
 ; Head frame: x forward, y the robot's left, z up. Slices are written from the agreed shape: SKIN and GROOVE by rings.rs, INSIDE by inner.rs.
+; PRINT: PETG or ASA, 0.4 nozzle, upright as the head stands, support under the two spring hooks: lines along their arms.
 [use skin [SKIN]]
 [use inside [INSIDE]]
 [use groove [GROOVE]]
 [use joint [KEY_OUT KEY_IN]]
 [use rib [RIB_FRONT]]
-[material "pa12" 0.9 0.9 0.88 0.0 0.6]
+[material "print" 0.9 0.9 0.88 0.0 0.6]
 [let PI 3.141592653589793]
 [let sq [fn [v] [* v v]]]
 [let max2 [fn [a b] [if [> a b] a b]]]
@@ -89,4 +90,4 @@
 [let shelf [difference [union [bx 24.5 -16.0 70.0 27.0 -5.5 90.0] [bx 24.5 5.5 70.0 27.0 16.0 90.0]] [bx 22.0 -19.9 [+ SPK_Z 13.3] 39.0 19.9 [+ SPK_Z 14.9]]]]
 ; shallow hollow inside, 0.5 at its middle: a hard push from behind brings this corner closest to the computer
 [let hollow [extrude 8.81780 -1.70277 -0.58907 [sketch 19.96073 45.51759 122.19636 0.00000 -0.32694 0.94505 -0.20020 -0.92591 -0.32032 #[[polygon #[-9.00000 0.84169 -7.53125 0.44887 -6.04550 0.12625 -4.54611 -0.12543 -3.03645 -0.30561 -1.51994 -0.41388 0.00000 -0.45000 1.51994 -0.41388 3.03645 -0.30561 4.54611 -0.12543 6.04550 0.12625 7.53125 0.44887 9.00000 0.84169 9.00000 6.00000 -9.00000 6.00000]]]]]]
-[root [cut [flatten #[cam-pilots #[hollow]]] [union-all [flatten #[#[front cam-posts speaker-frame shelf rib-less amp-pad tongue [lug 1.0] [lug -1.0]] hooks]]]] "pa12"]
+[root [cut [flatten #[cam-pilots #[hollow]]] [union-all [flatten #[#[front cam-posts speaker-frame shelf rib-less amp-pad tongue [lug 1.0] [lug -1.0]] hooks]]]] "print"]

@@ -2,8 +2,8 @@
 // node weight.mjs DIR   (DIR: shell-front, shell-rear, frame-left, frame-right, battery-front, battery-rear, arm-left, arm-right .stl)
 import fs from 'fs'
 const vol=f=>{const b=fs.readFileSync(f),n=b.readUInt32LE(80);let V=0,c=[0,0,0];for(let i=0;i<n;i++){const p=[0,1,2].map(v=>[0,1,2].map(k=>b.readFloatLE(96+50*i+12*v+4*k))),[A,B,C]=p,d=(A[0]*(B[1]*C[2]-B[2]*C[1])-A[1]*(B[0]*C[2]-B[2]*C[0])+A[2]*(B[0]*C[1]-B[1]*C[0]))/6;V+=d;for(let k=0;k<3;k++)c[k]+=d*(A[k]+B[k]+C[k])/4}return[V/1000,c.map(v=>v/V)]}
-const D=process.argv[2],P=1.01,AL=2.7
-const L=[['shell-front',P],['shell-rear',P],['frame-left',P],['frame-right',P],['battery-front',P],['battery-rear',P],['arm-left',AL],['arm-right',AL]].map(([n,r])=>{const[v,c]=vol(`${D}/${n}.stl`);return[n,v*r,c]})
+const D=process.argv[2],P=1.01,PETG=1.27,AL=2.7
+const L=[['shell-front',PETG],['shell-rear',PETG],['frame-left',P],['frame-right',P],['battery-front',PETG],['battery-rear',PETG],['arm-left',AL],['arm-right',AL]].map(([n,r])=>{const[v,c]=vol(`${D}/${n}.stl`);return[n,v*r,c]})
 // guesses: grams low, middle, high, and the place (from the places in ../frame/README.md)
 const G=[['computer with cooler',160,180,220,[-19,-3,100]],['two cameras',6,7,10,[36,0,95]],['speaker',20,30,45,[41,0,63]],['battery, front half',50,55,62,[3,1,134]],['battery, rear half',50,55,62,[-48,0,119]],['protection board and leads',10,18,30,[-24,14,108]],['amplifier, two microphones',5,8,12,[10,12,85]],['USB to CAN adapter',10,18,30,[33,0,84]],['cables, plugs',35,60,100,[-5,15,85]],['screws, silicone, bearing',10,15,20,[-5,0,65]]]
 for(const l of L)console.log(l[0].padEnd(26),l[1].toFixed(1).padStart(6)+' g  at',l[2].map(v=>v.toFixed(0)).join(', '))

@@ -1,12 +1,13 @@
 ; skul mini shell, rear half. Same wall as shell-wall.loon, cut at the seam. DRAWING, do not make: the air is only calculated, see README.md.
 ; Head frame: x forward, y the robot's left, z up. Slices are written from the agreed shape: SKIN and GROOVE by rings.rs, INSIDE by inner.rs.
+; PRINT: PETG or ASA, 0.4 nozzle.
 [use skin [SKIN]]
 [use inside [INSIDE]]
 [use groove [GROOVE]]
 [use joint [SLOT_OUT SLOT_IN CHEEK SLOT_MID]]
 [use rib [RIB_REAR]]
 [use duct [duct-low]]
-[material "pa12" 0.9 0.9 0.88 0.0 0.6]
+[material "print" 0.9 0.9 0.88 0.0 0.6]
 [let PI 3.141592653589793]
 [let sq [fn [v] [* v v]]]
 [let max2 [fn [a b] [if [> a b] a b]]]
@@ -100,5 +101,5 @@
 ; Two bodies in one file: the duct overlaps the shell inside its wall by about 0.8, the slicer fuses them. Joining them in the export moved walls by up to 0.8
 ; shallow hollow inside, 0.3 at its middle: a hard push from the left brings this place closest to the computer
 [let hollow [extrude 10.99499 -0.31067 0.11692 [sketch -7.79750 -45.94466 124.64154 0.00000 -0.35223 -0.93591 0.03018 0.93549 -0.35207 #[[polygon #[-9.00000 1.83943 -7.58473 1.19401 -6.12358 0.66052 -4.62540 0.24221 -3.09923 -0.05841 -1.55432 -0.23951 0.00000 -0.30000 1.55432 -0.23951 3.09923 -0.05841 4.62540 0.24221 6.12358 0.66052 7.58473 1.19401 9.00000 1.83943 9.00000 6.00000 -9.00000 6.00000]]]]]]
-[root [cut [flatten #[#[way-in hollow] slots air-holes #[[bx [- SEAM_X SPLIT] -80.0 0.0 120.0 80.0 200.0] [head-room 1.0] [head-room -1.0] [rear-hole 1.0 2.95 20.0 SEAT_Z] [rear-hole -1.0 2.95 20.0 SEAT_Z] [rear-hole 1.0 1.7 30.0 60.0] [rear-hole -1.0 1.7 30.0 60.0] [peg-hole 1.0] [peg-hole -1.0] [pack-bar 1.0 1.25 -42.0 -30.0] [pack-bar -1.0 1.25 -42.0 -30.0]]]] whole] "pa12"]
-[root duct-low "pa12"]
+[root [cut [flatten #[#[way-in hollow] slots air-holes #[[bx [- SEAM_X SPLIT] -80.0 0.0 120.0 80.0 200.0] [head-room 1.0] [head-room -1.0] [rear-hole 1.0 2.95 20.0 SEAT_Z] [rear-hole -1.0 2.95 20.0 SEAT_Z] [rear-hole 1.0 1.7 30.0 60.0] [rear-hole -1.0 1.7 30.0 60.0] [peg-hole 1.0] [peg-hole -1.0] [pack-bar 1.0 1.25 -42.0 -30.0] [pack-bar -1.0 1.25 -42.0 -30.0]]]] whole] "print"]
+[root duct-low "print"]

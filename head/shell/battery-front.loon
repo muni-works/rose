@@ -1,6 +1,7 @@
 ; skul mini battery holder, front half: glued flat under the roof of the front shell, right behind the forehead. The pack slides in from behind. DRAWING, do not make, see README.md
+; PRINT: PETG or ASA, 0.4 nozzle.
 [use inside [INSIDE]]
-[material "pa12" 0.9 0.9 0.88 0.0 0.6]
+[material "print" 0.9 0.9 0.88 0.0 0.6]
 [let PI 3.141592653589793]
 [let cut [fn [xs body] [fold body [fn [b c] [difference c b]] xs]]]
 [let union-all [fn [xs] [fold [nth xs 0] [fn [a b] [union a b]] [slice xs 1 [len xs]]]]]
@@ -20,6 +21,6 @@
   [pb PF -30.9 15.5 -7.4 8.9 20.7 -6.2] [pb PF -33.3 -20.7 -7.4 8.9 -15.5 -6.2] [pb PF -33.45 -20.6 -7.35 -32.3 -16.1 -4.8]]]]
 [let shelf [union [side #[118.8 -20.92 129.0 -25.7 127.7 -16.8 122.35 -15.12] 19.5 20.6] [side #[116.035 -25.327 117.101 -25.981 124.419 -14.046 123.353 -13.392] 7.0 20.8]]]      ; the protection board is taped under it
 [let pack-room [pb PF -32.29 -19.3 -6.2 32.3 19.3 6.25]]
-[root [cut #[pack-room] [union pad rails]] "pa12"]
+[root [cut #[pack-room] [union pad rails]] "print"]
 ; second body: overlaps the left rail, the slicer fuses them
-[root shelf "pa12"]
+[root shelf "print"]

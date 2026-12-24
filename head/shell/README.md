@@ -12,11 +12,11 @@
 
     node build.mjs rings r.rs && rustc --edition 2021 -O r.rs && ./r 0 160 2.2 skin.loon SKIN      # 2.5 cav CAVITY, 0.9 groove GROOVE
 
-**Exported file measured (`check.rs`, 6.4 million points against the agreed shape):** closed, 123 cm3, about 125 g in PA12. Missing: 0.08 mm at most. Too much: 0.19 at most, at the edge of the neck opening. The hole pattern in the check comes from the look study, not from this drawing.
+**Exported file measured (`check.rs`, 6.4 million points against the agreed shape):** closed, 123 cm3, about 156 g in PETG. Missing: 0.08 mm at most. Too much: 0.19 at most, at the edge of the neck opening. The hole pattern in the check comes from the look study, not from this drawing.
 
 **With the finished wall (`shell-wall.loon`, slices `inside.loon` from `inner.rs`):** same outside. Inside 1.85 instead of 2.5 at five spots, and an edge up to 6 thick along the upper left seam and at the two lower spots, only where board and frame leave room.
 
-- Closed, 137.5 cm3, about 140 g.
+- Closed, 137.5 cm3, about 175 g in PETG.
 - **Room (`gap.rs`, on the exported file):** board 1.22 at rest, frame 2.25 and 4.57.
 - **Correction:** while the halves slide on, the plain 2.5 wall passed the board by only 0.2 to 0.3, at (17,48,88) beside the left plugs and (17,-44,125) beside the cooler. The search for the board's place had allowed that. A print would have scraped there. With the wall at 1.85 at both spots it is 0.83. The frame passes with 1.9.
 - **A push from outside:** see "Push along the seam" below. The table in `../frame/README.md` is the shell as one piece.
@@ -70,8 +70,9 @@ One pack of 4 flat lithium cells in a row, 16.8 V full, in two halves of two cel
 | Rear half | the same | at the back of the roof, 45 degrees |
 | Protection board | 46 x 20 x 8 | taped under the front holder's shelf, left of the fan |
 
-- **Cell:** [EEMB LP503759](https://www.eemb.com/product-198), 1250 mAh nominal, at most 5.3 x 37.5 x 60. Its sheet: charge at most 1.25 A, discharge at most 2.5 A, charging from 0 to 45 °C. The pack: about 100 g, about 17 Wh. **By hand 40 to 50 minutes** at 20 to 23 W. Tabs (3) and wrap (0.4) are guesses, no pack is made yet.
-- **Charging at 1 A or less,** the pack carries a temperature sensor.
+- **Cell:** [VARTA LPP 503759 8HH](https://www.elektronik.ropla.eu/pdf/stock/vmb/lpp503759.pdf), 1320 mAh at least, 1400 nominal, at most 5.0 x 37 x 59 without tabs ([older sheet of the bare cell](https://datasheet.octopart.com/56427201012-Varta-datasheet-8616712.pdf)). The space is drawn for 5.3 x 37.5 x 60. Charging at most 1.98 A, "limited by cell", 0 to 45 °C. The pack: about 100 g, about 19 Wh. **By hand 45 to 55 minutes** at 20 to 23 W. Tabs (3) and wrap (0.4) are guesses, no pack is made yet.
+- **Charging at 1.5 A, the same on the desk and on the robot,** the pack carries a temperature sensor. With the computer off all of it goes into the cells, which is under their 1.98. With the head running, 1.5 A gives 1.5 times the pack's voltage: 21 W from 14 V up, 23 W from 15.3 V up. **Above that it runs and charges at once, slowly. Below it a running head still empties the pack, so charge a nearly empty head with the computer off first.** By hand, not measured.
+- **The cell's sheets don't agree:** 1.98 A of charge is from 2018, the older one from 2007 says 1.32. Its discharge is given as 2.0 A with VARTA's own small board and as 1.32 in the older sheet. The head takes 1.4 to 1.9 A, 2.5 for moments. **Both figures have to come from the maker in writing.**
 - **Not shown:** the neck motors are specified from 15 V. By guess the pack is below that in about the last half of its charge. The motors switch off at 12.
 - **Front holder:** its pad is glued flat to the roof of the front half and stiffens it there. The half pack slides in from behind.
 - **Rear holder:** pack and holder go into the open rear half together, straight back, last 1.5 degrees tipped. Two M3 x 8 from the front into posts of the shell. It closes the duct and keeps the head's warm air off the pack.
@@ -90,6 +91,13 @@ One pack of 4 flat lithium cells in a row, 16.8 V full, in two halves of two cel
 
 - **What changed in the shell for it, all inside:** the rib is shallower at the crown over 45, the upper left stretch of tongue and slot ends at 65 degrees instead of 88, the next one starts at 115 instead of 108, and the thick edge at the upper left is cut to 3.7 or more. The push figures below are from before that and were not worked out again. **The outside is the same:** 8,472 rays from the middle, compared with the version before, nothing different on the outer face.
 - **Warm, by hand, room 25, 21 W in the head, middle case:** front half 45 with a weak fan and 39 with a strong one, rear half about 30. Worst case 54 at the front, then the sensor stops the charging.
+
+## Material
+
+**Ordinary printer, PETG or ASA, 0.4 nozzle,** shell and battery holders. From the drawings' volume, solid: shell 208 g in PETG, 175 in ASA, holders 5 and 18 g in PETG. **The strength figures in this file were worked out for PA12 and stay as they are.** What follows is a judgement, nothing printed:
+
+- **The two spring hooks work only if the front half is printed upright, as the head stands,** with support under the hooks. Then the lines run along the arm. Printed on its seam or on its face, the layers lie across the arm and it breaks when the head is opened. PETG and ASA are about as stiff as PA12, so 1.6 % stretch on opening is fine along the lines. The tension fades sooner in a warm head, the hook still holds.
+- **Thin walls work:** 0.9 at the thinnest tongue and 0.85 between the biggest holes of mouth and ears are two lines each, duct 1.5, shell 1.85. The thin tongue is the weakest spot, a knock with the head open can break it.
 
 ## Two halves (`shell-front.loon`, `shell-rear.loon`)
 

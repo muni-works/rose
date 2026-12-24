@@ -1,7 +1,8 @@
 ; skul mini battery holder, rear half: tray under the pack at the back of the roof, and the lid of the cooling duct. DRAWING, do not make, see README.md
+; PRINT: PETG or ASA, 0.4 nozzle.
 [use inside [INSIDE]]
 [use duct [hood]]
-[material "pa12" 0.9 0.9 0.88 0.0 0.6]
+[material "print" 0.9 0.9 0.88 0.0 0.6]
 [let PI 3.141592653589793]
 [let cut [fn [xs body] [fold body [fn [b c] [difference c b]] xs]]]
 [let union-all [fn [xs] [fold [nth xs 0] [fn [a b] [union a b]] [slice xs 1 [len xs]]]]]
@@ -30,6 +31,6 @@
   [pb PR -20.9 -33.9 -7.0 -19.4 -20.0 -2.0] [pb PR -12.0 -33.9 -7.0 12.0 -32.4 -2.0]
   [ear 1.0] [ear -1.0]
 ]]]
-[root [cut #[[bar 3.8 -60.0 -32.3 39.6 130.2] [bar 3.8 -60.0 -32.3 -39.6 130.2] [bar 1.7 -40.0 -20.0 39.6 130.2] [bar 1.7 -40.0 -20.0 -39.6 130.2]] [intersection [near 0.988 0.5] lid]] "pa12"]
+[root [cut #[[bar 3.8 -60.0 -32.3 39.6 130.2] [bar 3.8 -60.0 -32.3 -39.6 130.2] [bar 1.7 -40.0 -20.0 39.6 130.2] [bar 1.7 -40.0 -20.0 -39.6 130.2]] [intersection [near 0.988 0.5] lid]] "print"]
 ; second body: overlaps the floor by 0.3 to 0.4, the slicer fuses them
-[root [intersection [near 0.993 0.3] hood] "pa12"]
+[root [intersection [near 0.993 0.3] hood] "print"]
