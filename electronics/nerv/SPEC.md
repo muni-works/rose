@@ -12,8 +12,8 @@ Power entry and distribution, safety (hardware stop, reflexes, limp/hold while n
 - **JLCPCB 8L DRC rules (`nerv_card_fin.kicad_pro`):** min track/clearance 0.10 mm, min via 0.35 mm / 0.15 mm drill (0.10 mm annular ring), min hole-to-hole 0.254 mm, min hole clearance 0.19 mm, HV netclass clearance 0.20 mm (outer HV copper pours kept ≥ 0.52 mm).
 
 ## Connectors & Operator Panel (`klik` v0.1 HAT)
-- **Battery input (`J1`):** `XT90PW(2+2)-M` on `F.Cu` (pinout verified against `hart`: Pin 1 `+48V / VIN_RAW`, Pin 2 `GND`, Pin 3 `HART_CANH` [0.65 mm hole], Pin 4 `HART_CANL` [4.65 mm hole]). Input fuse `F1` (`0456040.DR`, 40 A) placed at `(42.93, 24.00)` mm with > 1.0 mm mechanical clearance to `J1`.
-- **Actuator ports (`J11`–`J14`):** 4× `XT30PW(2+2)-M` on left/right edges (pinout verified against `torc`: Pin 1 `VBUS48`, Pin 2 `GND`, Pin 3 `CAN_H`, Pin 4 `CAN_L`).
+- **Battery input (`J1`):** `XT90PW(2+2)-M` on `F.Cu` (**+ and - are swapped on A2 and A3, see [the fab notice](fab/FAB_README.md)**; as drawn: Pin 1 `+48V / VIN_RAW`, Pin 2 `GND`, Pin 3 `HART_CANH` [0.65 mm hole], Pin 4 `HART_CANL` [4.65 mm hole]). Input fuse `F1` (`0456040.DR`, 40 A) placed at `(42.93, 24.00)` mm with > 1.0 mm mechanical clearance to `J1`.
+- **Actuator ports (`J11`–`J14`):** 4× `XT30PW(2+2)-M` on left/right edges (**CAN pads 3 and 4 are swapped on A2 and A3, see [the fab notice](fab/FAB_README.md)**; as drawn: Pin 1 `VBUS48`, Pin 2 `GND`, Pin 3 `CAN_H`, Pin 4 `CAN_L`).
 - **Neck port (`J15`):** JST GH-10 (`48V, 48V, GND, GND, CANH, CANL, EN, ESTOP, T1_P, T1_N`) mirroring `nogn`, fed via Port 5 (10 mΩ shunt, 2.5 A IOC / 5 A ISC).
 - **USB-C (`J3`):** logic-only +5 V bench/flashing/black-box supply (OR'd with buck `+5V` via Schottky diodes `D4`/`D5`).
 - **Aux I/O (`J4`):** JST GH-4 (`SM04B-GHS-TB`) on `B.Cu` (`+5V, GND, UART4_TX, UART4_RX`), oriented outward toward the board edge (low-profile height ~2.9 mm on back side, clear of chassis ribs; suitable for an external ELRS or telemetry receiver).
