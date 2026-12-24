@@ -5,7 +5,7 @@
 | File | What |
 |---|---|
 | `nerv_gerbers.zip` | Gerbers and drill files, from KiCad 10.0.9 |
-| `nerv_bom.csv` | 307 parts, 124 part numbers |
+| `nerv_bom.csv` | 307 parts, 125 part numbers |
 | `nerv_cpl.csv` | Position, side and turn of every part |
 | `checked.sha256` | Checksum of the board, project and rules the DRC passed |
 

@@ -1517,7 +1517,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm"
+			(property "Footprint" "nerv:R_Shunt_Vishay_WSK2512_T2.21mm_S1.70"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -6023,7 +6023,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm"
+			(property "Footprint" "nerv:R_Shunt_Vishay_WSK2512_T2.21mm_S1.70"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -8822,7 +8822,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm"
+			(property "Footprint" "nerv:R_Shunt_Vishay_WSK2512_T2.21mm_S1.70"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -11621,7 +11621,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm"
+			(property "Footprint" "nerv:R_Shunt_Vishay_WSK2512_T2.21mm_S1.70"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -14420,7 +14420,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm"
+			(property "Footprint" "nerv:R_Shunt_Vishay_WSK2512_T2.21mm_S1.70"
 				(at 0 -5.08 0)
 				(effects
 					(font
@@ -17219,7 +17219,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Resistor_SMD:R_Shunt_Vishay_WSK2512_6332Metric_T1.19mm"
+			(property "Footprint" "nerv:R_Shunt_Vishay_WSK2512_T2.21mm_S1.70"
 				(at 0 -5.08 0)
 				(effects
 					(font

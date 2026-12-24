@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "3130ce07cf170d5a94eebc7ec8964e36584b8b5ecca1c53d43d0fbb41e1d2994",
+  "part": "Vishay Dale WSK25121L000FEA, WSK25122L000FEA",
+  "drawing": "Vishay document 30108, rev. 04-Apr-2022, page 2: dimensions and solder pads for 0.0005 to 0.0049 ohm (a 3.30, b 3.30, c 0.76, d 0.51, e 1.70, l 1.65). KiCad 10.0.9's T2.21mm footprint with e 1.70 instead of 1.40",
+  "date": "2026-12-24",
+  "drawn_by": "nerv worker (Claude agent)",
+  "checked_by": "",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": "not needed: turned by 180 degrees it is the same"
+  }
+}
