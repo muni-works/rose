@@ -348,9 +348,24 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   `F1` and the pack's own protection aren't counted: `F1` breaks 600 A and a pack may give up to 1700 A, the pack's figures aren't known. They would only be needed if the breaker had failed too, and that is tested before every pre-charge. The last row holds for every type of transistor, AOLV66935 too.
 - **Switched on into a dead short, `Q11` may fail closed, that has to be expected at 1.4 to 1.8 times its limit. Closed completely, the breaker opens in hardware (table above). Closed only partly, nothing in hardware is fast enough:** 0.65 s from 36 A on, never below that. Up to 1,800 W then sit in `Q11`, and with 20 to 25 ms a flame at the part can't be ruled out ("Half-shorted `Q11`"). How often it ends partly closed isn't known.
   - **At switch-on the program is blind too:** the motors don't answer yet, and the port's current and the breaker's agree. Only the port's chip reports, if it still works, below 52 A (arm 30) after 0.35 s, below 17.9 A (12.5) never.
-  - **Rule for the program (decided by the coordinator, 2026-12-24, needs no board change):** add up current times time from the moment a port goes on (`EN` high). The 100 and 200 ms below count from the first port reading above 0.5 A, because the gate only starts 60 to 111 ms after `EN` (nerv's reading of the rule). **More than 0.15 C on a leg or 0.25 C on an arm: `BUS_CUT`.** Charging needs at most 0.12 and 0.21. The same if more than 0.5 A still flows after 100 ms (leg) or 200 ms (arm), motors not enabled. That keeps `Q11` at 7.5 J (leg) or 12.5 J (arm) at any current, its base at about 145 and 185 C by the table under "Half-shorted `Q11`".
+  - **Rule for the program (decided by the coordinator, 2026-12-24, needs no board change):** add up current times time from the moment a port goes on (`EN` high). The 100 and 200 ms below count from the first port reading above 0.5 A, because the gate only starts 60 to 111 ms after `EN` (coordinator agrees). **More than 0.15 C on a leg or 0.25 C on an arm: `BUS_CUT`.** Charging needs at most 0.12 and 0.21. The same if more than 0.5 A still flows after 100 ms (leg) or 200 ms (arm), motors not enabled. That keeps `Q11` at 7.5 J (leg) or 12.5 J (arm) at any current, its base at about 145 and 185 C by the table under "Half-shorted `Q11`".
   - **No battery on the ports until this rule has been tested on the real board with a simulated fault. Until then ports go on only from the current-limited bench supply** (coordinator, 2026-12-24). It's still only the program and its watchdog. The test needs a written procedure plus Cam's and the coordinator's yes.
-  - Motors are enabled 200 ms after their port went on, at the earliest (coordinator, 2026-12-24). Counted from the first reading above 0.5 A too, else an arm could still be charging.
+  - **The clock's safeguards (coordinator, 2026-12-24, figures checked by nerv in simulation, nothing measured):**
+    - **Nothing above 0.5 A within 150 ms of the command: port off, motors not enabled, a person looks.** Plug not in, port doesn't switch, or the reading is dead.
+    - **Fixed end, counted from the command: by 240 ms (leg) and 360 ms (arm) the current has to be below 0.5 A, whatever the first clock says. If not, `BUS_CUT`.** The coordinator's 220 and 320 were too tight: 111 ms, up to 10 or 26 ms until a slow rise reads 0.5 A (47 ohm, reading 0.2 A low), then 100 or 200 ms makes 221 and 337. If the 1 uF capacitor gains 15 % with temperature, 238 and 354. Normal charging is over after 145 and 171 ms.
+    - The first clock doesn't restart if the reading drops below 0.5 A and rises again.
+    - **Motors are enabled when both hold:** 200 ms after the first reading above 0.5 A, and current below 0.5 A.
+  - **Is the smallest charging pulse clearly above 0.5 A? For a whole port yes, for a single motor on an arm port no.** Slowest case, PSMN2R3 with 75k / 200k:
+
+    | On the port | Leg | Arm |
+    |---|---|---|
+    | All motors, only 100 uF each (6 / 7) | 2.5 A | about 1.2 A |
+    | All motors, 330 uF each (assumed) | about 7.4 A | about 3.4 A |
+    | One motor, 330 uF | about 1.3 A | **about 0.5 A** |
+
+    - So 0.5 A stays; the reading can be 0.2 A off, a lower figure wouldn't be safe. Needs at least 250 uF in all on a leg port and 700 uF on an arm port, measured. Under 100 uF in any motor is already "stop and report".
+    - **A single motor is therefore first tried on a leg port,** any type, if it has 250 uF or more. On an arm port the rule would switch it off as "nothing there".
+    - **Port off and on again quickly:** motors still nearly full give a late pulse or none, then the port goes off and a person looks. That's the safe side.
 - **Short test before the breaker closes, and charging through `R10`? Looked at on 2026-12-24 (coordinator's idea). Calculated and simulated, nothing measured.**
   - **Decided (coordinator, 2026-12-24): the short test is part of every start.** One port at a time, breaker open, three pulses, limit 2 V on the lowest bus voltage, 10 s between ports. If a port fails: breaker stays open, a person looks.
     - **After the test every port has to be proven off before the breaker closes. A port that doesn't go off counts as failed.** The proof: port off, 10 s later a pulse, and after 25 ms the bus must be within 3 V of the battery. A port still on holds it down. That pulse is also the one that fills the bus for the next port. After the last port it's the normal pre-charge.
@@ -736,7 +751,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 | Arm (`J13` 8, `J14` 7) | total x 1.2 is 4.1 mF or less | above 4.1 mF |
 
 - These limits are for full voltage and worst tolerances (0.91 of PSMN2R3's curve, simulated). They change if the transistor or the switch-on resistors change.
-- Only then a port at full voltage, first with one motor, then with all of them.
+- Only then a port at full voltage, first with one motor (on a leg port, see "The clock's safeguards"), then with all of them.
 - `U2`'s trip, on a current-limited supply first.
 - The real peak at `U1`'s gate: low cut-off current first, then in steps, with the real pack wires. Keep the wires between pack and board short. **0.5 uH is about 0.5 m of wire there and 0.5 m back, lying side by side** (rule of thumb, 0.5 to 1 uH per metre of pair), the pack's own part included. Write down the longest length that passed.
 
