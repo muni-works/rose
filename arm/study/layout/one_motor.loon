@@ -50,11 +50,11 @@
 [let at3 [fn [o] [translate xf3 0.0 0.0 [rotate 0.0 90.0 0.0 o]]]]
 [let at4 [fn [o] [translate xe yf4 0.0 [rotate -90.0 0.0 0.0 o]]]]
 [let at7 [fn [o] [translate xf7 0.0 0.0 [rotate 0.0 90.0 0.0 o]]]]
-[let m1 [translate 0.0 0.0 [- 0.0 hj] rs02-body]]
+[pub let m1 [translate 0.0 0.0 [- 0.0 hj] rs02-body]]
 ; the motors are turned so their plugs point where there is room
 [pub let a2 -40.0] [pub let a3 110.0] [pub let a4 194.0] [pub let a7 -90.0]
-[let m2 [at2 [rotate 0.0 0.0 a2 rs02-body]]]
-[let m3 [at3 [rotate 0.0 0.0 a3 rs00-body]]] [let m4 [at4 [rotate 0.0 0.0 a4 rs00-body]]] [let m7 [at7 [rotate 0.0 0.0 a7 el05-body]]]
+[pub let m2 [at2 [rotate 0.0 0.0 a2 rs02-body]]]
+[pub let m3 [at3 [rotate 0.0 0.0 a3 rs00-body]]] [pub let m4 [at4 [rotate 0.0 0.0 a4 rs00-body]]] [pub let m7 [at7 [rotate 0.0 0.0 a7 el05-body]]]
 
 ; ---- part 2: floor, two cheeks. The cheek's edges run toward J2's axis, so the stop pushes straight across ----
 ; It is slimmer (30 instead of 46) where it leaves the ball: the arm swings past there and the skin needs its 2 mm. Outer edges 3 mm lower there
