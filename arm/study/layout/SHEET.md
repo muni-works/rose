@@ -334,25 +334,7 @@ J3's six output screws: 5 mm of thread in the output by the drawing, use 4.5. Me
 **Shoulder plate:** nine M4 per shoulder, three lengths, [list](#j1s-stop-turned-30-degrees), heads flush. Holes in the uprights at least 16 mm deep. Its nine motor screws are M3x12. All countersinks are drawn: shoulder plate, the lid of J2's stop, part 3's three pieces, the stop block's foot. **Strength with the sinks, calculated 2026-12-24** (true average over the worst 5 mm³, elastic): part 3 at its worst load case 231 of 435 MPa at 91 N·m, so 1.88 to yielding, and 2.3 at 75. At the cup's end of the front and rear plate the screws sit at x 97.2 since 2026-12-24, 0.3 further in, so the 6.0 sinks leave 0.3 mm to the plate's edge instead of none. Break that edge by hand. Between that thread and the cup's inner face 1.45 mm are left instead of 1.75. Heads of 12.9 countersunk M3 (ISO 10642) are 5.54 to about 5.8 wide, that's why the sinks stay at 6.0.
 
 ## Assembly
-**Assembly order, right arm.** Checked with the drawing's numbers, not with a model or a tool.
-0. Shoulder plate and stop block onto the uprights, with J1's motor already on the plate. All M4 **new**, 12.9: five M4x20 that hold only the plate, three M4x25 through the block's foot, one M4x12 from the foot into the plate at (21.5, -47.5). **Don't swap the lengths.** Two hardened 4 mm pins through foot and plate first:
-   - [ ] **Degrease the nine screws, the threads in the uprights and the one in the plate, let them dry.** Oil left on overloads the plate.
-   - [ ] Degrease the faces of plate and uprights where they touch, let them dry. No thread locker between them.
-   - [ ] Loctite 243 in the thread and under each head.
-   - [ ] Torque driver, crosswise, first 1.5 N·m, then **2.9**.
-   - [ ] Paint mark across head and plate.
-   - Used screws never go back in: new screw, cleaned thread, new 243 each time. [Why, and when to change them](#shoulder-plate-with-real-screws).
-1. Part 2 onto J1: six M4 from between its cheeks, nothing else there yet.
-2. J3 into the cup from behind, six M3 from the front.
-3. J2's motor onto part 3's front plate, seven M3 from outside.
-4. Front plate onto the cup: four M3 and two pins from the front.
-5. That goes into part 2 from the open side, pushed 2 mm toward the back so part 2's raised centre clears the front plate. This only works while the rear plate is off.
-6. Rear plate slides in between J2's motor and part 2's cheek, four M3 and two pins from the back.
-7. Six M4 through part 2's front cheek into J2's output. Bearing pin from the back, through the bush into the rear plate: 10 mm hex key, medium thread locker, 25 N·m (provisional), paint line across pin and plate. Only then tighten J2's six screws. Both arcs into the channel, hooks into their notches, lid on: four M3x8 countersunk (12.9), medium thread locker, LONGER ONES HIT THE BOTTOM. Then J2's cable.
-8. Part 4 onto J3's output: six M3 (12.9) along the arm. The way is free until J4 is on.
-9. J4 onto part 4: four M3 from the back. The stop's ring onto J4: five M3 from the front, the thread behind the solid block stays empty. Then the elbow piece, two arcs, each behind its bump on the ring.
-10. J7 onto part 5 on the bench: four M3 from behind. Then part 5 onto J4's output, six M3 from the front. To swap the elbow piece, those six come off again.
-11. Hand onto J7, plugs, covers. **Pack or bench supply unplugged,** see [hand and head](LIMITS.md#hand-and-head-on-or-off).
+Step by step, with wires and covers, both arms: [MINI-ASSEMBLY.md](../../build/MINI-ASSEMBLY.md).
 
 ## For the shop
 
@@ -482,7 +464,7 @@ True average over the worst 5 mm³, MPa, yield 435:
 
 **Shoulder, checked on the exported files:** closed, at most 0.03 off the drawing. Nothing touches metal, motor or wires in place, and both halves slide on freely over the bare arm. Swung from 0 to -189 in steps, the arm keeps 0.7 to the rear half (lid over the arcs) and 1.0 to the front one (front plate); the approved rule was 1.5 where something turns past. The nearest wire is drawn 0.15 away. Grip and snaps are not tried. A window 45 wide stays open over part 2's floor, J2's motor hides it.
 
-**Forearm, checked on the exported files:** closed, at most 0.015 off the drawing. In place nothing touches metal, motor, plug or wires. Part 5 is only 0.1 from the wall at one spot, it moves along. The shell goes on from outside with the elbow bent to 120, the lid from the body's side with the elbow straight. On the way the shell only grazes the elbow cover at single points, it gives way there. Swung from 0 to 120 in steps, at least 0.4 stays to the elbow cover and 0.7 to J4's stop ring. Screw and snaps are not tried.
+**Forearm, checked on the exported files:** closed, at most 0.015 off the drawing. In place nothing touches metal, motor, plug or wires. Part 5 is only 0.1 from the wall at one spot, it moves along. The shell goes on from outside with the elbow bent, the lid from the body's side with it straight. Checked at 120 and 0, and at 113 and 6, where the elbow's soft pieces stop it. On the way the shell only grazes the elbow cover at single points, it gives way there. Swung from 0 to 120 in steps, at least 0.4 stays to the elbow cover and 0.7 to J4's stop ring. Screw and snaps are not tried.
 - **At the elbow** a rim at the front corner closes the wedge, flush, with 1.3 of air when straight. The gap to the elbow's rear dome is 0.8 instead of 1.6, and the rear corner is cut back 3.5 at most, both so no edge runs out thinner than about 0.8.
 - **At the wrist** it widens softly to the hand's disc, 62 across, with 1.6 of air. The slim wrist with a step is in the file too, one line to change. It also exports closed and touches nothing, with 0.9 to the wires instead of 1.7.
 

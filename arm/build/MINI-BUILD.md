@@ -1,6 +1,6 @@
 # Lymb mini: build guide, folded frame (2026-12-22)
 
-> **Older frame.** The current arm is the aluminum one: [SHEET.md](../study/layout/SHEET.md), parts in [MINI-PARTS.md](MINI-PARTS.md). Only the motor list here is up to date.
+> **Older frame.** The current arm is the aluminum one: [SHEET.md](../study/layout/SHEET.md), parts in [MINI-PARTS.md](MINI-PARTS.md), assembly in [MINI-ASSEMBLY.md](MINI-ASSEMBLY.md). Only the motor list here is up to date.
 
 **Decision (Cam, 2026-12-22): the mini is built on the folded frame, `arm/lymb_mini_folded.loon`.** It replaces the kit frame
 (`fab-kit/lymb-mini/`) and the billet frame (`fab-bones/lymb-mini/`). The lymb and lymb max kits are parked for a redesign.
