@@ -29,7 +29,7 @@ Once, not per session. Until all of it is ticked, there is no session at all.
   - Write down all readings. **Anything else: no session, board out.** Afterwards supply off, test cable out, and only then the battery.
   - The limits come from data sheets (nerv). They get checked on a board known to be good at the first power-up.
 - [ ] 3. **Hip arms checked for cracks,** if due: after 10 minutes of walking, after 1 hour, then every 5 hours, and after every fall or drop. Magnifier and dye, at the inside corner between leg and foot.
-- [ ] 4. **After a fall or a repair:** screws tight, nothing bent, all metal still joined. **After a fall with a raised arm also the play at the waist:** no more than when it was new ([line 13](body/measure/RS02.md)). More play: no more raised arms.
+- [ ] 4. **After a fall or a repair:** screws tight, nothing bent, all metal still joined. **Arms:** [the checks after every fall](arm/study/layout/SHEET.md#checks-after-every-fall), the thin wire after J4 included. **After a fall with a raised arm also the play at the waist:** no more than when it was new ([line 13](body/measure/RS02.md)). More play: no more raised arms.
 - [ ] 5. **Support:** wheels locked, 0.8 m clear all round, main strap and second strap on, no strap touches the head. Both pins of the bow are in, with their split pins. **Don't lift the robot by the head.**
   - **All eight lug screws are tight:** the paint mark across each head and lug is in one line. If not: no session until it's tightened again (outer pair 7 N.m, inner pair with the flat heads 4) and marked anew. Both straps hang on them.
   - **Slack, measured in the pose the robot is held in:** at most 50 mm for standing and walking.
@@ -48,7 +48,7 @@ Once, not per session. Until all of it is ticked, there is no session at all.
 **The motors switch on for the first time in box 12, so box 11 comes before it and stays ticked until the end.** After every start nerv only arms once the stop button was pressed and turned back.
 
 - [ ] 9. **Battery** charged for the session. The robot sits down and switches its motors off at 42 V at the latest.
-- [ ] 10. **Limits read back:** the program shows the torque and joint limits of every motor, and they are the ones above.
+- [ ] 10. **Limits read back:** the program shows the torque and joint limits of every motor, and they are the ones above. **Again after every power-up:** the motors forget a limit written this way when the power goes. **J7 and the hand: 2.5 N.m,** before either is switched on ([why](arm/study/layout/LIMITS.md#current-before-j4-is-powered)).
 - [ ] 11. **Nobody within 1.5 m of the feet,** in any direction, as long as the motors can switch on, the person with the stop button included. **2.5 m from the shoulder** if anything is in a hand. **Nobody within reach of the head,** also with the motors off: without power it can drop to its stop and squeeze a finger.
 - [ ] 12. **Battery cut-off** pulled once with the motors holding a small load, the strap tight: they lose power. Close it again. One person stays at it and does nothing else.
 - [ ] 13. **Stop button,** pressed once with the motors unloaded and the strap tight: they lose power and stay off until somebody turns the button and starts again. Pull its plug once: the same. Again after every plugging in and after 4 hours.
