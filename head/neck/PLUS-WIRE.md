@@ -50,11 +50,11 @@ A comparison of the current with what the motors should draw is planned on the r
 | Tape on the slot's metal | 0.85 | polyimide | not looked up |
 | Wire jackets, tape on the wall beside the coil | 0 | ETFE type jacket, PTFE glass tape, silicone | not looked up |
 | Plate, latch, lugs | 0.85 and up | aluminium, steel | doesn't burn |
-| **Neck cover** | about 11 from the contacts, **but the coil lies against it** | printed PA12, 1.2 thick | **none clear in the data sheets read** |
+| **Neck cover** | about 11 from the contacts, **but the coil lies against it** | printed PETG or ASA, 1.2 thick | **none clear in the data sheets read** |
 
 **A flame-retardant PA12 doesn't solve it.** [HP's PA 12 FR](https://www.protolabs.com/media/ohwkj0ab/hp-data-sheet-pa12fr.pdf) is V-0 only from 2.5 thick, V-2 at 1.8 and HB at 1. Our wall is 1.2 and there's no room for more. Proposal: keep the material, and keep the coil off the wall with glass tape.
 
-**The tape:** one layer of PTFE glass cloth ([3M 5451](https://www.3m.com/3M/en_US/p/d/b40068298/)), 0.14 thick, 260 °C. It lies on the wall and under the ledge, once all the way round, not round the coil: there it would cost 9 degrees of turning, here 2. **What holds it for good:** its ends overlap by 10 where the coil's moving end is tied to the cover, so that tie presses on them. The ledge keeps its upper edge from lifting, and the coil pushes it outward. Its glue on printed PA12 is not tried: one day at 50 °C on a printed ring, then it must not lift. **Look at it after every fall,** and whenever the neck is open.
+**The tape:** one layer of PTFE glass cloth ([3M 5451](https://www.3m.com/3M/en_US/p/d/b40068298/)), 0.14 thick, 260 °C. It lies on the wall and under the ledge, once all the way round, not round the coil: there it would cost 9 degrees of turning, here 2. **What holds it for good:** its ends overlap by 10 where the coil's moving end is tied to the cover, so that tie presses on them. The ledge keeps its upper edge from lifting, and the coil pushes it outward. Its glue on printed plastic is not tried: one day at 50 °C on a printed ring, then it must not lift. **Look at it after every fall,** and whenever the neck is open.
 
 ## Where the wire can rub
 

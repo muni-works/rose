@@ -6,7 +6,7 @@
 |---|---|---|
 | Disc | steel, 4.8 kg | `base.loon`, `.stl` |
 | Chuk half | 7075, **the same part as on the robot's chest** | `../neck/chuk/arm-chest-lathe` |
-| Cap over the latch | printed PA12 | `base-cap.loon`, `.stl` |
+| Cap over the latch | printed PETG or ASA | `base-cap.loon`, `.stl` |
 | Button | 17-4PH, the chuk's button, only longer | `base-button.loon`, `.stl` |
 | Latch pin, its spring, stop screw | same as in the chuk | `../neck/chuk/LATCH.md` |
 | Holder for the power part | printed, ordinary filament | `base-holder.loon`, `.stl` |
@@ -37,7 +37,7 @@ No screws, two printed parts. Sizes of the power part come from the maker's 3D f
 
 ## Power
 
-- One bought part, the CentyLab PPSTrigger V2.2, set to 16.8 V with its current limit at 1.5 A, charges the head's battery. The battery feeds computer and motors. Its pocket is 19 wide, 38 deep, 10 high, closed by the holder above.
+- One bought part, the CentyLab PPSTrigger V2.2, set to 16.8 V with its current limit at 1.5 A (its limit goes in steps, the next lower one is 1 A), charges the head's battery. The battery feeds computer and motors. Its pocket is 19 wide, 38 deep, 10 high, closed by the holder above.
 - Contacts as on the chest: ground 90 both and 150 outside, battery's charging plus 270 both. The motors' plus at 150 inside is no longer needed, the motors run from the battery. USB at 330 gets no wire here.
 - **The contacts are live as soon as a charger is in, with no head on too.** So pull the USB-C before the head comes off or goes on, the same rule as on the robot. **An empty base gets a cover,** not drawn yet.
 - **No way without a new part to keep it off until a head is on.** The maker's pages show no enable line, pad or switch on the power part for that ([shop page](https://www.tindie.com/products/centylab/ppstrigger-v22-current-limit-usb-pdpps-trigger/)).

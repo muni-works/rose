@@ -118,7 +118,7 @@
 
 ## Printed cover of the neck (`neck-shell.loon`)
 
-**Drawing, do not make.** One piece, PA12, about 30 g. Written by `neck-shell.mjs` from the agreed outside (`outside.mjs`), nothing changed there. Room for tray and arms from `neck-shell-room.mjs`, top edge in `neck-shell-edge.json`.
+**Drawing, do not make.** One piece, PETG or ASA, 0.4 nozzle, about 38 g in PETG, better ASA because it lies close to a warm motor. **The figures below are for PA12 and stay as they are.** Judged, nothing printed: the 1.2 wall is three lines and works, but a hard knock at the foot more likely cracks it than dents it. Written by `neck-shell.mjs` from the agreed outside (`outside.mjs`), nothing changed there. Room for tray and arms from `neck-shell-room.mjs`, top edge in `neck-shell-edge.json`.
 
 - **Ends under the head:** 74 up at front and back, down to about 61 at the sides where the arms swing. Worked out for every nod. Shell, tray, arms and head turn together, so turning changes none of these gaps. At the nod stops a bit of the arms shows in the dark gap beside the neck, so **the arms are printed in the head's colour.**
 - **Wall:** 1.2 at the least (floor of the wire slots), 1.25 beside the motor's plug, 1.3 to 1.8 above 45 up, up to 2.7 at the waist. As drawn, a print can be 0.3 off.

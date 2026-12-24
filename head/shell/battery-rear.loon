@@ -25,7 +25,7 @@
   [side #[[pz PR 19.0 -7.7] [px PR 19.0 -7.7] [pz PR 20.6 -6.3] [px PR 20.6 -6.3] 129.617 -12.072 128.338 -11.288] -60.0 -3.0]      ; on to the duct's front wall
   [side #[126.472 -11.845 128.774 -13.256 129.506 -12.062 127.204 -10.651] -60.0 -3.0]
   [side #[121.749 -24.139 123.539 -25.237 128.766 -16.712 126.976 -15.614] -4.0 -2.8]
-  [pb PR 19.4 -60.0 -7.0 20.9 33.9 60.0]          ; wall behind the pack up to the roof: keeps the head's warm air out of the duct
+  [pb PR 19.4 -60.0 -7.0 20.9 34.3 60.0]          ; wall behind the pack up to the roof: keeps the head's warm air out of the duct
   [pb PR -20.7 -4.4 -7.0 -19.2 33.4 60.0]         ; left of the duct also at its lower end
   [difference [pb PR 9.0 30.0 -2.0 17.0 36.0 4.0] [pb PR -20.55 32.4 -7.1 20.5 33.7 60.0]]      ; with a slot for the leads
   [pb PR -20.9 -33.9 -7.0 -19.4 -20.0 -2.0] [pb PR -12.0 -33.9 -7.0 12.0 -32.4 -2.0]

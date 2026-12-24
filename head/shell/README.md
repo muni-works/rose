@@ -70,9 +70,9 @@ One pack of 4 flat lithium cells in a row, 16.8 V full, in two halves of two cel
 | Rear half | the same | at the back of the roof, 45 degrees |
 | Protection board | 46 x 20 x 8 | taped under the front holder's shelf, left of the fan |
 
-- **Cell:** [VARTA LPP 503759 8HH](https://www.elektronik.ropla.eu/pdf/stock/vmb/lpp503759.pdf), 1320 mAh at least, 1400 nominal, at most 5.0 x 37 x 59 without tabs ([older sheet of the bare cell](https://datasheet.octopart.com/56427201012-Varta-datasheet-8616712.pdf)). The space is drawn for 5.3 x 37.5 x 60. Charging at most 1.98 A, "limited by cell", 0 to 45 °C. The pack: about 100 g, about 19 Wh. **By hand 45 to 55 minutes** at 20 to 23 W. Tabs (3) and wrap (0.4) are guesses, no pack is made yet.
-- **Charging at 1.5 A, the same on the desk and on the robot,** the pack carries a temperature sensor. With the computer off all of it goes into the cells, which is under their 1.98. With the head running, 1.5 A gives 1.5 times the pack's voltage: 21 W from 14 V up, 23 W from 15.3 V up. **Above that it runs and charges at once, slowly. Below it a running head still empties the pack, so charge a nearly empty head with the computer off first.** By hand, not measured.
-- **The cell's sheets don't agree:** 1.98 A of charge is from 2018, the older one from 2007 says 1.32. Its discharge is given as 2.0 A with VARTA's own small board and as 1.32 in the older sheet. The head takes 1.4 to 1.9 A, 2.5 for moments. **Both figures have to come from the maker in writing.**
+- **Cell: open, the pack's maker proposes it.** It has to fit 5.3 x 37.5 x 60 and allow at least 1.5 A of charge (2.2 or more is better) and 2.5 A of discharge. Examples: [VARTA LPP 503759 8HH](https://www.elektronik.ropla.eu/pdf/stock/vmb/lpp503759.pdf), 1320 mAh, 1.98 A of charge, sold from 600 pieces only; [EEMB LP503759](https://www.eemb.com/product-198), 1250 mAh, 1.25 A of charge, 2.5 A of discharge. The pack: about 100 g, 17 to 19 Wh. **By hand 40 to 55 minutes** at 20 to 23 W. Tabs (3) and wrap (0.4) are guesses, no pack is made yet.
+- **Charging at 1.5 A, the same on the desk and on the robot,** the pack carries a temperature sensor. With the computer off all of it goes into the cells. With the head running it gives 1.5 times the pack's voltage: 21 W from 14 V up, 23 W from 15.3 V up, by hand. Above that the head runs and charges at once, slowly. Below it a running head still empties the pack, so charge a nearly empty head with the computer off first.
+- **Fallback: the EEMB cell with at most 1.2 A.** That is 20 W at a full pack and less below, so a head at 20 to 23 W doesn't charge while it runs, it only empties more slowly.
 - **Not shown:** the neck motors are specified from 15 V. By guess the pack is below that in about the last half of its charge. The motors switch off at 12.
 - **Front holder:** its pad is glued flat to the roof of the front half and stiffens it there. The half pack slides in from behind.
 - **Rear holder:** pack and holder go into the open rear half together, straight back, last 1.5 degrees tipped. Two M3 x 8 from the front into posts of the shell. It closes the duct and keeps the head's warm air off the pack.
@@ -94,10 +94,9 @@ One pack of 4 flat lithium cells in a row, 16.8 V full, in two halves of two cel
 
 ## Material
 
-**Ordinary printer, PETG or ASA, 0.4 nozzle,** shell and battery holders. From the drawings' volume, solid: shell 208 g in PETG, 175 in ASA, holders 5 and 18 g in PETG. **The strength figures in this file were worked out for PA12 and stay as they are.** What follows is a judgement, nothing printed:
+**Ordinary printer, PETG or ASA, 0.4 nozzle,** shell and battery holders. From the drawings' volume, solid: shell 208 g in PETG, 175 in ASA, holders 5 and 18 g in PETG. **The strength figures in this file were worked out for PA12 and stay as they are.** Thin walls are two lines or more, the 0.9 tongue is the weakest spot. Judged, nothing printed.
 
-- **The two spring hooks work only if the front half is printed upright, as the head stands,** with support under the hooks. Then the lines run along the arm. Printed on its seam or on its face, the layers lie across the arm and it breaks when the head is opened. PETG and ASA are about as stiff as PA12, so 1.6 % stretch on opening is fine along the lines. The tension fades sooner in a warm head, the hook still holds.
-- **Thin walls work:** 0.9 at the thinnest tongue and 0.85 between the biggest holes of mouth and ears are two lines each, duct 1.5, shell 1.85. The thin tongue is the weakest spot, a knock with the head open can break it.
+- **Spring hooks: print the front half upright, as the head stands, with support under them,** so the lines run along their arms. Otherwise they are likely to break on opening.
 
 ## Two halves (`shell-front.loon`, `shell-rear.loon`)
 
@@ -124,7 +123,7 @@ Cut at the seam. **On: front half first,** its two screws from below. Then the r
   - Room while bent and sliding: 1.9 to the sound board's own plate, its small parts not counted, 7.7 to the computer.
 - **Lifting, by hand (`../frame/lift.mjs`, PA12 45 MPa):** a pull upward presses lug and frame together, the screws carry nothing. Head and neck: 6 N each side. The whole robot, 28 kg, all on one half: lug 23 MPa, reserve only 1.9, frame's strut 7.5 MPa. The neck is not in this. **So don't lift the robot by the head.** Pulled downward the four nuts and washers carry it.
 
-**Files with the battery's room, measured against their drawings:** all four closed. Front half 59.5 cm3, at most 0.14 off (3 of 4,768 lines over 0.1). Rear half with the duct's low part 104.1, 0.16 (51 of 4,682). Rear holder 13.8, 0.21 (135 of 4,088). Front holder 3.8, 0.27 on the glued face.
+**Files with the battery's room, measured against their drawings:** all four closed. Front half 59.5 cm3, at most 0.14 off (3 of 4,768 lines over 0.1). Rear half with the duct's low part 104.1, 0.16 (51 of 4,682). Rear holder 13.8, 0.26 (224 of 4,254). Front holder 3.8, 0.27 on the glued face.
 
 **Before the battery: exported files measured, front 58.3 cm3, rear with its duct 114.0 (their overlap counted once), together about 174 g. Both closed.** Against the drawing: front at most 0.1 off (46 of 580,243 points over 0.05). Rear shell at most 0.2 (18 of 925,917 over 0.1, the same places as before), duct at most 0.1, each body measured alone. Files start with eac9c5d000be1e4f (front) and 97eae1012b4b25b0 (rear), sha256:
 

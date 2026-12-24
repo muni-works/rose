@@ -12,11 +12,11 @@ Weights are guesses unless the line says otherwise.
 | Speaker, [Same Sky CES-36269-24-L200](https://www.sameskydevices.com/product/resource/ces-36269-24-l200.pdf) | 1 | about 10 g, guess |
 | Amplifier, [Adafruit 3006](https://www.adafruit.com/product/3006), MAX98357A | 1 | about 3 g, guess |
 | Microphone, [Adafruit 3421](https://www.adafruit.com/product/3421), SPH0645 | 2 | about 2 g, guess |
-| Battery cell, [VARTA LPP 503759 8HH](https://www.elektronik.ropla.eu/pdf/stock/vmb/lpp503759.pdf), made up into one pack of two halves | 4 | 24 g (maker) |
+| Battery cell, **open, the maker proposes it**, made up into one pack of two halves | 4 | about 25 g |
 | Protection board for 4 cells, at most 46 x 20 x 8, with the temperature sensor | 1 | about 15 g, guess |
 | Battery holders, printed PETG or ASA | 2 | 5 g and 18 g in PETG, from the drawings' volume |
 | USB to CAN adapter, model open | 1 | about 20 g, guess |
-| Frame, printed PA12, two halves | 1 | 10 g, from the drawing's volume |
+| Frame, printed PETG or ASA, two halves | 1 | 9 g in PETG, from the drawing's volume |
 | Shell, printed PETG or ASA, two halves | 1 | about 208 g in PETG, 175 in ASA, from the drawing's volume |
 | Cables, plugs, screws | | about 80 g, guess |
 | Neck metal and the head's half of the chuk | | about 300 g, guess |
@@ -39,7 +39,7 @@ Seen on public pages in December 2026, without shipping. Nothing is ordered.
 
 | Part | How many | Price each |
 |---|---|---|
-| Cell VARTA LPP 503759 8HH | 4 | only on request, the maker sells it to companies from 600 |
+| Cell: **open, the maker proposes it.** Fits 5.3 x 37.5 x 60, at least 1.5 A of charge (2.2 or more is better), 2.5 A of discharge. Examples: [VARTA LPP 503759 8HH](https://www.elektronik.ropla.eu/pdf/stock/vmb/lpp503759.pdf), from 600 pieces only, and the fallback [EEMB LP503759](https://www.eemb.com/product-198), then with at most 1.2 A from both supplies | 4 | only on request |
 | Protection board | 1 | no named small one found yet |
 | Amplifier, Adafruit 3006 | 1 | $5.95 |
 | Microphone, Adafruit 3421 | 2 | $6.95 |

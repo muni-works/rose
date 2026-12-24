@@ -2,6 +2,8 @@
 
 Holds the kit board on its four holes, down to the neck's two arms. Head frame of reference: x forward, y the robot's left, z up.
 
+**PETG or ASA, 0.4 nozzle.** The figures below are for PA12 and stay as they are. Judged, nothing printed: it works along the lines, across the layers there is little left, so lay each half down with its struts as flat as they go.
+
 **Drawing, do not make.** The join to the neck's arms is not done.
 
 - `head-frame-left.loon`, `head-frame-right.loon`: written by `frame.mjs` (`PADS=none OV=2.2 NS=16`). Both exported files are closed.
