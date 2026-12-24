@@ -2,6 +2,45 @@
 
 Proposal, 2026-12-23. **Do not make** any of it: not parts 2, 3, 4 or 5, neither sheet nor milled. Nothing here is drawn as a part yet. The milled version is paused in `one_motor.loon`.
 
+## Aluminum arm, basis since 2026-12-24 (rough table, do not make)
+
+Cam wants the arm in aluminum. The steel sheet parts further down are out as the basis; their stresses are still used here, because the load doesn't depend on the material. Screws, pins, bearings and the J1 stop block stay steel.
+
+Load: 75 N·m at the capped stop, goal 1.5 on yield. "Worse fall" is 120 N·m on a tab that's already bent flat, compared with yield and with breaking strength. Yield used for 7075-T6: 435 MPa, breaking 510 (both our own cautious figures, to be replaced by the plate's certificate). Stress is the average over the worst 5 mm³ in the block models, one grid each.
+
+| part | steel, old | aluminum, new | stress at 75 | margin at 75 | at 120: yield / break | how | rough cost each at 1 / at 100 |
+|---|---|---|---|---|---|---|---|
+| 1 shoulder plate | (was 6061) | 7075, 6 mm, 142 g | sized for 199 | 1.4 to 1.9 at 199 | above 2 | flat, waterjet | $40 / $12 |
+| 2 turret | 6 mm, about 520 g | 7075, cheeks 7 mm, about 220 g (320 g in the older, thicker shape) | 239 (worst of three cases, 1.5 mm blocks) | 1.8 | 1.1 / 1.3 | milled | $520 / $130 |
+| 3 bracket at J3 | 5.5 mm, 497 g | 7075, 7 to 8 mm at the corner, thinner walls, about 200 to 260 g | 307 at 7 mm (342 at 5.5) | 1.4 at 7 mm | 0.9 / 1.0 | milled | $320 / $80 |
+| 4 elbow strap | 8 mm, 291 g | 7075, 9 mm, about 117 g | 267 | 1.6 | 1.0 / 1.2 | milled | $250 / $60 |
+| 5 forearm bracket | (was 7075) | 7075, 140 g | 260 in the fall, 284 to 375 at the elbow's stop | 1.7, and 1.2 to 1.5 | 1.0 in the fall | milled | $250 / $60 |
+| J2 bending tab | 3 mm steel, would tear | 5083-O, 5 mm, 15 long, 12 wide at the root, 3 at the tip, about 2 g | bends on purpose | | | flat, waterjet | $5 / $1 |
+| J4 bending piece | hand calculation only | 5083-O, 5 mm, about 6 g | bends on purpose | | | flat, waterjet or wire cut | $15 / $4 |
+
+Costs at 1 come from arm/build/MINI-PARTS.md (estimates, no quotes), at 100 they're a guess at a quarter of that. Weights for parts 2 to 4 are the block models' volume times 2.81.
+
+**Folding doesn't work.** At 75 N·m the parts see 239 to 342 MPa. 5052-H32 yields at about 160 and 6061-T6 at 240, so 0.5 to 0.9 before counting the softer bend. It would take roughly twice the thickness, which doesn't fit.
+
+**Flat 7075 plates screwed together don't work for 2, 3 and 4 (hand sum).** The fall's bending moment has to go round a corner in each of them, about 70 to 120 N·m. In the edge of a 6 to 9 mm plate a screw has 6 to 7 mm of lever, so it would have to pull 12 to 16 kN. An M4 manages about 5.
+
+**J2's bending tab, 5083-O:** 50 / 55 / 63 N·m for soft, normal and hard sheet at the energy of a level fall (6.8 J), after 9.8 / 8.7 / 8.1 degrees. Largest stretch 17 to 21 %. The sheet can be folded round 1 × its thickness at 6 mm ([Bluescope](https://bluescopedistribution.com.au/?p=7638)), which is about 33 %. So J2's stop stays at -12.5. It's 2 mm thicker and 3 mm longer than the steel tab, and its place isn't laid out. Slice model of a cantilever, not measured.
+**The planned steel tab was wrong:** by the same sum the straight 3 mm tab in 700 MPa steel stretches 51 to 56 %, far beyond what it can take. It would probably have torn.
+
+**J4's bending piece, 5083-O (2D plastic model):** one 5 mm plate, four links of 4.2 mm at each end, slots 1.2 mm, contact face slightly rounded, 53 degrees of arc per end, so both ends fit in the 163 degrees there are. Same at both ends, mirrored.
+
+| degrees | 1.3 | 2.3 | 3.3 | 4.4 | 5.4 | 6.4 | 7.5 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| N·m | 31 | 39 | 43 | 50 | 72 | 100 | 130 | 153 | 191 |
+| J | 0.6 | 1.2 | 1.9 | 2.8 | 3.9 | 5.5 | 7.7 | 9.0 | 12.2 |
+| largest stretch, % | 8 | 18 | 29 | 38 | 39 | 46 | 51 | 52 | 55 |
+
+- It needs a thin rim outside, r 27.15 to 28.4 and up to y 29.5, as part of the ring. Without it the links walk outward through the cover (7 mm in the stainless version). With it nothing jams.
+- 3.4 J (folded at 80 degrees) are taken at about 5 degrees and 62 N·m. The worst power-off case, 9.3 J, needs about 8 degrees and 155 N·m.
+- **Open: cracks.** More than about 33 % stretch at the slot ends, from about 4 degrees on, isn't shown to hold. The gaps close and the rim holds the pieces, so it can't fly apart, but it could lose force. Rounder slot ends come next. Stainless 304 gives nearly the same curve with 28 % at 5 degrees and 45 % at 8, and it can take much more. The strength spread is only run for stainless: 40 / 48 / 58 N·m at 3.8 degrees.
+- **Used-up check:** power off, push the forearm gently to each end. New, it stops at 6 and 113 degrees. If it goes more than 1.5 degrees further at either end, swap the piece. That's 0.8 mm at the elbow's seam. At 1.5 degrees it has used about 0.7 J. No powered run after a hard fall before this check.
+- Before release: a static load test on one built elbow in steps up to 75 N·m, weights only, no power.
+
 **Corrected later the same day.** The first table was too optimistic. In the level fall (177 N·m at J2's stop) the milled 7075 parts don't reach 1.5 either:
 
 | milled 7075 | worst stress, block model | yield used | margin |
@@ -40,7 +79,7 @@ Load case: limp fall from level onto the stop, 0.35 kg in the gripper, corners i
 - Part 3 has no block model yet. Parts 2 and 5 have only a rough one.
 - Grain direction: fold lines across the rolling direction, on every part.
 
-## Plan since the evening of 2026-12-23: a stop that bends, 700 MPa sheet, no hardening
+## OUT as the basis: plan of 2026-12-23 with 700 MPa steel sheet
 
 Working basis, not approved by Cam yet. **Do not make.** Block models with glued joints, corners included. The arm is sized for 75 N·m at J2's stop, and checked at 120 N·m, where a used tongue lies on its solid step.
 
