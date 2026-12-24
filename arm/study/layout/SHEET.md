@@ -187,7 +187,7 @@ J3's six output screws: 5 mm of thread in the output by the drawing, use 4.5. Me
 - **Room, both arms, from the exports:** 1.5 mm to part 2's cheek at every J2 angle, that's the bush. 15.6 to the tab, 3.7 to J2's motor, about 11 to the cover.
 - **Bush:** 20/23 in a 23 H7 bore, the makers ask for an h8 ([SKF composite](https://uk.rs-online.com/web/p/plain-bearings/2372254)) or h9 shaft ([igus G](https://uk.rs-online.com/web/p/plain-bearings/2724734)). The shortest I found is 10 mm, so it's cut to 7.
 
-**Shoulder plate:** M4x20 for all eight, heads flush, 1.85 mm deep. Holes in the uprights at least 16 mm deep. Its nine motor screws are M3x12. Countersinks are drawn in the shoulder plate and in J2's tab. In part 3 and in the stop block's foot they are still only in writing in the file.
+**Shoulder plate:** M4x20 for all eight, heads flush, 1.85 mm deep. Holes in the uprights at least 16 mm deep. Its nine motor screws are M3x12. All countersinks are drawn: shoulder plate, J2's tab, part 3's three pieces, the stop block's foot. **Part 3 and the stop block with their sinks haven't been through the strength runs.** At the cup's end of the front and rear plate the 6.0 sinks at x 97.5 reach exactly to the plate's edge and leave a sharp rim. 5.8 wide would leave 0.1, proposed.
 
 ## Assembly
 **Assembly order, right arm.** Checked with the drawing's numbers, not with a model or a tool.
