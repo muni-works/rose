@@ -1,5 +1,7 @@
 # Lymb mini: build guide, folded frame (2026-12-22)
 
+> **Older frame.** The current arm is the aluminum one: [SHEET.md](../study/layout/SHEET.md), parts in [MINI-PARTS.md](MINI-PARTS.md). Only the motor list here is up to date.
+
 **Decision (Cam, 2026-12-22): the mini is built on the folded frame, `arm/lymb_mini_folded.loon`.** It replaces the kit frame
 (`fab-kit/lymb-mini/`) and the billet frame (`fab-bones/lymb-mini/`). The lymb and lymb max kits are parked for a redesign.
 
@@ -52,12 +54,12 @@ Parts 7 and 8 are 5052-H32 sheet, the others 6061-T6. Masses are from the model 
 | joint | motor | mass |
 |---|---|---:|
 | J1 yaw (shoulder pitch on rose) | **RS02** (Cam, 2026-12-22, final for the first build) | 380 g |
-| J2 shoulder pitch | 2 × RS02, back to back, same torque command | 760 g |
-| J3 upper-arm roll | RS02 | 380 g |
+| J2 shoulder pitch | RS02, one motor | 380 g |
+| J3 upper-arm roll | RS00 | 310 g |
 | J4 elbow | RS00 | 310 g |
 | J7 tool roll | EL05 | 242 g |
 
-Six motors: RS02 × 4, RS00 × 1, EL05 × 1.
+Five motors: RS02 × 2, RS00 × 2, EL05 × 1, plus the hand's own. **This is the current 383 mm aluminum arm.** The folded frame on the rest of this page had six, with two RS02 at J2 and an RS02 at J3. Its screws below don't fit the current arm: use [MINI-PARTS.md](MINI-PARTS.md#screws-for-one-arm).
 
 ## 3. Fasteners (from the design; confirm lengths against a real motor before buying)
 | joint | screw | qty |
