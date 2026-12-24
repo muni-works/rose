@@ -30,6 +30,8 @@ Once, not per session. Until all of it is ticked, there is no session at all.
   - The limits come from data sheets (nerv). They get checked on a board known to be good at the first power-up.
 - [ ] 3. **Hip arms checked for cracks,** if due: after 10 minutes of walking, after 1 hour, then every 5 hours, and after every fall or drop. Magnifier and dye, at the inside corner between leg and foot.
 - [ ] 4. **After a fall, a new knee motor or new knee bars:** the zero of both knees is set again, [`KNEE-ZERO.md`](body/KNEE-ZERO.md). **After a fall or a repair:** screws tight, nothing bent, all metal still joined. **After a fall with a raised arm also the play at the waist:** no more than when it was new ([line 13](body/measure/RS02.md)). More play: no more raised arms.
+  - **Bars at the hip and the ankle side: all six are in,** none missing, none squashed. Without the one at the hip's forward/back stop the metal behind it doesn't hold. **After any bar was changed, measure what sticks out:** 11 mm at the hip, 9 at the ankle side and at the knee's second place. The 14 mm bar has a coloured band. A 16 at the ankle side only shows while walking.
+  - **No screw is missing at the ring in front of each hip-pitch motor,** all paint marks in one line. The two lowest holes are empty on purpose. (For the new legs and pelvis, not drawn yet.)
 - [ ] 5. **Support:** wheels locked, 0.8 m clear all round, main strap and second strap on, no strap touches the head. Both pins of the bow are in, with their split pins. **Don't lift the robot by the head.**
   - **All eight lug screws are tight:** the paint mark across each head and lug is in one line. If not: no session until it's tightened again (outer pair 7 N.m, inner pair with the flat heads 4) and marked anew. Both straps hang on them.
   - **Slack, measured in the pose the robot is held in:** at most 50 mm for standing and walking.
@@ -44,9 +46,6 @@ Once, not per session. Until all of it is ticked, there is no session at all.
   - **no arm above 60°, forward, back or outward, on any robot. Not under power, and not lifted by hand and let go,** also not in this support or seated. Two arm parts don't hold a drop from overhead yet ([why](arm/study/layout/SHEET.md#every-part-against-every-stop)). **The robot hangs upright on the hoist, less than 10° of lean before an arm goes up. If it leans more, the arm comes down first.** If the power goes with an arm above 60° anyway, that counts as a hit: checks as after a fall. Coordinator, 2026-12-24. This comes before every other line here that would allow more
   - **nothing in the hand of an arm raised above level**
 - [ ] 8. **Charger out. Charge only with the battery cut-off open:** nothing on the robot notices a charger. **Stop cable plugged in,** hanging free from the frame with a loop of slack.
-
-  - **Bars at the hip and the ankle side: all six are in,** none missing, none squashed. Without the one at the hip's forward/back stop the metal behind it doesn't hold. **After any bar was changed, measure what sticks out:** 11 mm at the hip, 9 at the ankle side and at the knee's second place. The 14 mm bar has a coloured band. A 16 at the ankle side only shows while walking.
-  - **No screw is missing at the ring in front of each hip-pitch motor,** all paint marks in one line. The two lowest holes are empty on purpose. (For the new legs and pelvis, not drawn yet.)
 
 ## Cut-off closed
 **The motors switch on for the first time in box 12, so box 11 comes before it and stays ticked until the end.** After every start nerv only arms once the stop button was pressed and turned back.
