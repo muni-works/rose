@@ -172,6 +172,16 @@ nerv plans to send its measurement at 100 Hz, up to 12 ms old, within about 5 % 
 
 Open: the low-torque pose for legs and waist.
 
+## Deep squat with the new hips: arms first
+Calculated with the covers, nothing measured or programmed.
+
+- **Trunk leans 30 degrees.** In simulation it then takes a push of 4 N.s backward at the bottom, 8 of 8.
+- **Arms before hips.** The hip starts down only when both arms report they are in place. If one isn't, the squat doesn't start.
+- **Pose for now: arms straight down or up to 30 back, 12 degrees outward.** More than 20 mm to the thighs. Hanging at 3 outward they touch, and about 30 forward they come down to 0 to 15 mm.
+- Arms 90 forward would also clear the thighs, but the rule against raised arms still stands. Once it's lifted: at most 1 minute, counted from when the arms go up. **If the squat stops halfway, come up first, then lower the arms.**
+- **Hip at most 117 forward when the leg is more than 20 out.** 2.4 mm between thigh and waist there, under 1 mm past 119. The controller's overshoot isn't measured yet.
+- **Never wait in a squat.** Too hot means stand up straight or sit on something, see [`STOPS.md`](STOPS.md).
+
 ## Asked of the gait
 - **Requirement: turn the hips less.** With option C, hip yaw needs 7.3 N.m on average at 24.5 kg and 7.7 at 26, against 8 when stalled. That is the thinnest margin in the legs.
 - **Limit hip-yaw motor temperature in software,** with less torque as it warms and a safe stop at the end. The threshold comes from the bench.
