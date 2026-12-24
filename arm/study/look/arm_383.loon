@@ -18,7 +18,7 @@
           #[250.0  31.4 37.9  29.9 26.0  2.8 2.5] #[270.0  29.2 37.5  28.8 26.0  2.5 2.3] #[284.0  28.0 36.7  28.0 26.0  2.3 2.2] #[300.0  26.9 33.6  27.0 25.8  2.2 2.1]
           #[318.0  26.1 29.6  26.1 25.6  2.1 2.0] #[336.0  25.6 26.7  25.6 25.3  2.0 2.0] #[354.0  25.1 25.4  25.1 25.1  2.0 2.0]]]
 ; outer half of the lower arm: a little squarer near the elbow, so its edge ends clean over the round part
-[let LT [map [fn [k] [let s [nth LO k]] [let c [nth #[0.0 1.6 0.8 0.0] [if [> k 3] 3 k]]] #[[nth s 0] [nth s 1] [nth s 2] [nth s 3] [nth s 4] [+ c [nth s 5]] [+ [* 0.56 c] [nth s 6]]]] [range 0 [len LO]]]]
+[pub let LT [map [fn [k] [let s [nth LO k]] [let c [nth #[0.0 1.6 0.8 0.0] [if [> k 3] 3 k]]] #[[nth s 0] [nth s 1] [nth s 2] [nth s 3] [nth s 4] [+ c [nth s 5]] [+ [* 0.56 c] [nth s 6]]]] [range 0 [len LO]]]]
 ; smooth curve through the stations
 [let slope [fn [T i j] [do [let n [- [len T] 1]] [let a [if [= i 0] 0 [- i 1]]] [let b [if [= i n] n [+ i 1]]] [/ [- [nth [nth T b] j] [nth [nth T a] j]] [- [nth [nth T b] 0] [nth [nth T a] 0]]]]]]
 [let at [fn [T i t] [do [let A [nth T i]] [let B [nth T [+ i 1]]] [let h [- [nth B 0] [nth A 0]]] [let t2 [* t t]] [let t3 [* t2 t]]
@@ -65,6 +65,6 @@
 [pub let disc [fn [r y0 y1] [translate 175.0 y0 0.0 [rotate -90.0 0.0 0.0 [cylinder-n r [- y1 y0] 96]]]]]
 [pub let low0 [union [difference bend [difference [ball4 1.2] sleeve]] [rear -16.2 [union [ball4 0.0] [difference [difference [ball4 0.4] bend-b] sleeve]]]]]
 [pub let low [union [disc 30.3 -17.0 -13.2] low0]]
-[let lo [difference [union [bx 100.0 -70.0 6.0 176.5 70.0 90.0] [bx 100.0 33.0 -90.0 176.5 71.0 7.0]] [union [intersection [bx 100.0 -70.0 0.0 400.0 70.0 90.0] [run LT 0 11 0.0]] [intersection [bx 100.0 -70.0 -90.0 400.0 70.0 0.05] [run LO 0 11 0.0]]]]]
+[pub let lo [difference [union [bx 100.0 -70.0 6.0 176.5 70.0 90.0] [bx 100.0 33.0 -90.0 176.5 71.0 7.0]] [union [intersection [bx 100.0 -70.0 0.0 400.0 70.0 90.0] [run LT 0 11 0.0]] [intersection [bx 100.0 -70.0 -90.0 400.0 70.0 0.05] [run LO 0 11 0.0]]]]]
 [pub let fore [difference [disc 31.1 -15.7 -12.6] [union [front -15.2 [ball4 0.0]] [difference [rear -15.2 [ball4 1.6]] lo]]]]
 [pub let tip [translate 355.0 0.0 0.0 [rotate 0.0 90.0 0.0 [loft [map [fn [p] [zc [nth p 0] [nth p 1]]] #[#[0.0 24.6] #[2.0 24.4] #[4.0 23.6] #[5.4 22.2] #[6.0 20.5]]]]]]]
