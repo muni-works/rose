@@ -138,7 +138,7 @@ The middle start needs 119 W for standing. Whether the arms still come down in t
 **Nothing comes back from the motors in a normal sit.** After winding and gear loss it's at most 4 W in any 10 ms, and no leg or arm alone goes below zero. Falls, pushes and a blocked arm aren't covered by that.
 
 ## Heartbeat and timing
-nerv starts the stored squat when the control loop is silent for 50 ms with motors enabled. The head's emergency stop does the same. Someone has to enable the robot again afterwards.
+nerv starts the stored squat when the control loop is silent for 50 ms with motors enabled. Someone has to enable the robot again afterwards.
 
 - **The loop itself raises a counter,** once per cycle, only after it has read fresh sensor data and sent its commands. No separate timer or thread. A reading older than 20 ms isn't fresh.
 - **Timing budget, a proposal:** one cycle every 5 ms, longest allowed pause 20 ms. The microcontroller passes the counter on every 10 ms, so 50 ms still leaves about 20 ms spare.
