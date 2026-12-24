@@ -239,6 +239,69 @@ The other loosenings above are proposals and not in the drawings.
 
 **J1's stop block at 199 N·m:** average 275 to 286 of 700 MPa on the two finest grids, so 2.4. The worst corner keeps climbing with finer blocks (734 MPa at (37, ±27, z 7)); a 2.5 mm radius is drawn there since, and has to be run again before release. 4.2 mm to the chest cover.
 
+## Cable from the chest to the hand
+**Layout only, DO NOT MAKE.** `arm/study/layout/cables.loon`, right arm; the left is the mirror image. Calculated, no real wire tried yet. The drawn wires were exported and checked against the parts: they touch metal only in the two cuts below, which are **not in the parts yet**.
+
+| cut it needs | why | strength, compared with no cut |
+|---|---|---|
+| part 2: slot 3 x 13 through the 7 mm floor, beside the hub (radius 20 to 23), on the side away from the hanging arm, edges rounded | the cable lies coiled under a closed floor, and the stop block and J1's 265 degrees use up the whole outer edge | 75 and 140 N·m, both directions, 1.5 mm blocks: highest stress the same, next to it at most 1 % more. No fatigue |
+| part 3's cup: notch 10 wide, 2 deep in the front edge, edges rounded | without it a power wire is 0.8 mm too thick to pass under the lower cover | 91 N·m at the tab and 140 at the step, 1.5 mm blocks: no change. No fatigue |
+
+**Wires**
+| from, to | wire | thick | carries |
+|---|---|---:|---|
+| chest to J4 | 2x 16 AWG silicone, [Cooner AS999-16](https://www.coonerwire.com/silicone-hookup-wire-as999/), 600 V, 150 C | 2.18 mm | J2, J3, J4, J7, hand |
+| chest to J4, CAN | 2x 26 AWG silicone, AS999-26 | 0.99 mm | signals |
+| J4 to J7 and hand | 4x 22 AWG ETFE, [M22759/32-22](https://nepp.nasa.gov/npsl/wire/22759/22759_32.htm), 600 V, 150 C | 1.09 mm | J7 and hand, CAN |
+
+- J1's motor sits on the chest and is fed there, its current doesn't go through the arm.
+- The arm port cuts at about 17.9 A after 0.24 s and at about 30 A at once; the planned rule is 14.3 A on average over 2 s. Design figures from nerv, nothing measured.
+- **Warming with no cooling counted:** 16 AWG gains 60 degrees in about 6 minutes at 9.4 A, 2.5 minutes at 14.3 A, 1.8 minutes at 17.1 A. 22 AWG in 84 s at 5.2 A and in 26 s at 9.4 A. So the program has to keep 9.4 A to a few seconds. The coils lie in closed covers, their lasting temperature isn't calculated.
+- The hand draws 0.12 to 0.17 A holding, 3.5 to 5 A for about 1 s when stalled (skul, calculated).
+
+**Joint by joint**
+| joint | travel | how | wire in it | spare | tightest bend, middle of the wire | twist |
+|---|---|---|---:|---:|---:|---:|
+| J1 | -80 to 185 | flat coil between shoulder plate and part 2, wires stacked, 2.9 to 3.7 turns | 585 mm | 17 % | 20.7 mm | none |
+| J2 | -12.5 to -190.5, 203 counted | flat coil round the pin's end in the back cap, 2.1 to 2.6 turns | 310 mm | 26 % | 15.1 mm | none |
+| J3 | **-130 to 130, proposed** | loose loop from the cup to J4's plug | 84 mm | | 6 mm | 130 degrees |
+| J4 | -2 to 121 | see "Wire from J4 to J7" | 69 mm | | 9.7 mm | |
+| J7 | -180 to 180 | wound round the 35 mm spacer, 3 to 4 turns, 24 long | 400 mm | not much, more turns possible | 15.7 mm | none |
+
+- "Spare" is the room between the coil lying tight and lying loose. 17 % at J1 means the length may be off by about 40 mm either way.
+- **Neither wire's page gives a bend radius, a flex life or a twist limit.** So nothing here is shown to last. J3 is the hardest place: smallest bend and all the twist. In the simulation it reaches 135 degrees, at 150 they hit part 4's strap.
+- Fixed bends are tighter: about 3.5 mm for one power wire at the neck's waist, 3.2 at the pin's outer end, 4 to 5 at the front plate. They are bent once by hand.
+
+**The way, and how close it gets.** Free means beyond the wire's own thickness.
+| place | free to metal | cover wall left |
+|---|---:|---|
+| under the neck cover, over part 2's floor and round the rear cheek | 0.3 mm | 2 mm, **no room to spare** at the waist (y -39, z -44) |
+| through the bearing pin (8.5 hole) | 1.9 mm to the pin and part 2 at its outer end | 2 mm |
+| between J2's motor and part 3's rear plate, 3.5 mm gap | 0.6 mm | 2 mm |
+| past the front plate, between its edge and J3's motor (x 41 to 45, z -11 to -16) | **0 to 0.5 mm** | **1.2 mm** on the hidden lip under the neck, not 2. The visible skin stays 2 |
+| beside J3's motor to the cup | 0.5 mm or more | 2 mm |
+
+- Where it is 0 the wires touch metal, so they need a sleeve and a clamp there, or a bit more room. The mock-up has to show it.
+- The neck's wires don't move with J2. Everything that does was turned from -10.5 to -192.5, so 2 degrees past both stops: metal stays at least 8 mm away, the bending tab 19, the upper cover 3.6. That includes a tab bent by its 1.3 degrees.
+- In the arm the wires cross to the front before they reach the tab, which is at the back. J3's loop ends at x 138, the first elbow piece begins at x 148.
+
+**Order**
+1. All wires come as bare ends. No plug fits through the pin or the slot.
+2. Coil in the shoulder plate, four ends through part 2's slot, part 2 onto J1.
+3. Round the cheek, coil in the back cap, through the pin, between the motors to the front. Then the caps.
+4. Crimps last: J2's and J3's branch beside J3's motor (x 45 to 90, in front), J4's plug at the end of the loop, the chest's XT30(2+2)-F on the other end.
+
+- **Each motor has only one plug that can be reached,** the second points into a cover or the tab. So the main wires run past and every motor gets a short branch. Proposed, not decided.
+- **Swapping a motor:** open the cover, pull its plug, no wire cut. J1's also needs part 2 off, J3's the front plate.
+- **Clamps:** at the shoulder plate's slot, on part 2 beside its slot, on the cheek before the J2 coil, on part 3 beside J3's motor on both sides of the crimps, 65 mm in front of J4's axis. Crimps insulated and outside every moving stretch.
+- The 120 ohm resistor goes near J7, not into the hand. Check first that no motor has one inside.
+
+**Still open**
+- Coordinator: both cuts, the branches, a bonding wire (not included). J3's limits aren't in LIMITS.md yet.
+- Whether the motors' plug takes 16 AWG or two wires in one contact: no maker's drawing found, measure a real one. One shop's page [recommends 18 and 24 AWG](https://www.tradeinn.com/techinn/en/amass-am-xt30-2-2--f-adapter/143359317/p).
+- Room above the board for the chest's plug: rose.
+- **Before release: bend test on a printed mock-up,** real wires, all joints over their full travel, number of cycles written down, resistance before and after.
+
 ## Wire from J4 to J7
 **Wire from J4 to J7: a way that fits (layout, one wire simulated).** J4's second plug can't be used: turned to the middle of the travel it still comes out through the forearm's skin at both ends. Instead J7's wires leave from the same plug that feeds J4, two wires per contact: one plug at J4, one at J7, no splice. They run over the top and round behind the motor (r 25.5), come forward beside it at -48 degrees, parallel to J4's axis, and swing from there into the forearm. No opening in the visible skin.
 - Free length 69 mm, clamped 65 mm in front of J4's axis. Bend radius at least 9.7 mm from -2 to 121 degrees. At least 3 mm from the wire's middle to the outside of the cover, more than 5 to part 5.

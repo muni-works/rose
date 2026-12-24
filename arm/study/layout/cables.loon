@@ -1,0 +1,86 @@
+; lymb mini: the cable from the chest to the hand, right arm. LAYOUT ONLY, DO NOT MAKE: calculated, never tried with real wire.
+; Two cuts it needs are NOT in the parts: a slot in part 2's floor, a notch in part 3's cup. Drawn here as "cut-floor" and "cut-cup".
+; FRAME    right arm, J1, J2 and J3 at 0, arm straight along x. y = front, z = away from the body. The left arm is the mirror image in y = 0
+; WIRES    up to J4: 2x 16 AWG silicone, 2.18 thick, and a CAN pair 2x 26 AWG silicone, 0.99. Layer 2.18, together 6.34 wide. From J4 on 22 AWG ETFE, 1.09
+; WHERE    J1 flat coil -> slot in part 2's floor -> under the neck cover, round the rear cheek -> J2 coil in the back cap -> through the bearing pin
+;          -> between J2's motor and part 3's rear plate -> between the motors of J2 and J3 to the front -> along J3's motor -> notch in the cup -> loose loop to J4's plug
+; numbers, limits and assembly: SHEET.md, "Cable from the chest to the hand"
+[let RAD 0.017453292519943295]
+[material "power" 0.75 0.12 0.08 0.0 0.5]
+[material "can" 0.9 0.75 0.1 0.0 0.5]
+[material "cut" 0.1 0.4 0.9 0.0 0.5]
+[let dp 2.18] [let dc 0.99]
+[let segs [fn [v] [map [fn [k] [let a [nth v k]] [let b [nth v [if [= k [- [len v] 1]] 0 [+ k 1]]]] [line [nth a 0] [nth a 1] [nth b 0] [nth b 1]]] [range 0 [len v]]]]]
+[let bx   [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+; a wire: eight-sided sections, one across the line at every point, joined into one body. o = how far beside the middle line it lies
+[let diff [fn [p q] [map [fn [k] [- [nth q k] [nth p k]]] [range 0 3]]]]
+[let unit [fn [v] [let l [sqrt [+ [* [nth v 0] [nth v 0]] [+ [* [nth v 1] [nth v 1]] [* [nth v 2] [nth v 2]]]]]] [map [fn [c] [/ c l]] v]]]
+[let cross [fn [a b] [map [fn [k] [let i [nth #[1 2 0] k]] [let j [nth #[2 0 1] k]] [- [* [nth a i] [nth b j]] [* [nth a j] [nth b i]]]] [range 0 3]]]]
+[let oct [fn [r] [segs [map [fn [k] [let a [* RAD [+ 22.5 [* k 45.0]]]] #[[* r [cos a]] [* r [sin a]]]] [range 0 8]]]]]
+[let wire [fn [v o r] [let n [len v]] [loft [map [fn [k]
+  [let p [nth v k]] [let s [slice p 3 6]]
+  [let t [unit [diff [nth v [if [= k 0] 0 [- k 1]]] [nth v [if [= k [- n 1]] k [+ k 1]]]]]]
+  [let y [unit [cross t s]]] [let x [cross y t]]
+  [sketch [+ [nth p 0] [* o [nth s 0]]] [+ [nth p 1] [* o [nth s 1]]] [+ [nth p 2] [* o [nth s 2]]] [nth x 0] [nth x 1] [nth x 2] [nth y 0] [nth y 1] [nth y 2] [oct r]]] [range 0 n]]]]]
+; a flat coil, evenly spread: ribbon t thick from angle a0, radius r0 to angle a1, radius r1, in the plane of u and v
+[let coil [fn [a0 r0 a1 r1 t n] [let at [fn [k d] [let u [/ [* 1.0 k] [* 1.0 n]]] [let a [* RAD [+ a0 [* u [- a1 a0]]]]] [let r [+ d [+ r0 [* u [- r1 r0]]]]] #[[* r [cos a]] [* r [sin a]]]]]
+  [segs [flatten #[[map [fn [k] [at k [/ t 2.0]]] [range 0 [+ n 1]]] [map [fn [k] [at [- n k] [- 0.0 [/ t 2.0]]]] [range 0 [+ n 1]]]]]]]]
+
+; ---- the wires' middle line, each point: x y z, then the direction in which the four wires lie side by side ----
+[let neck #[#[-21.60 0.00 -62.00 0.00 1.00 -0.02] #[-21.54 0.05 -58.99 0.03 1.00 0.04] #[-21.60 -0.30 -55.00 -0.01 0.98 0.17] #[-22.01 -1.39 -50.70 -0.28 0.90 0.33] #[-22.60 -3.50 -47.20 -0.78 0.47 0.41] #[-23.34 -7.33 -46.42 -0.99 0.16 0.03] #[-24.00 -12.00 -46.60 -0.99 0.10 0.00] #[-24.34 -17.00 -46.53 -1.00 0.03 -0.01] #[-24.30 -22.00 -46.50 -1.00 -0.07 0.00] #[-23.66 -26.49 -46.35 -0.97 -0.19 0.17] #[-22.60 -30.50 -46.20 -0.94 -0.28 0.21] #[-21.38 -33.99 -46.20 -0.77 -0.38 -0.51] #[-19.60 -36.70 -46.10 -0.13 -0.22 -0.97] #[-16.81 -38.27 -45.82 0.12 -0.14 -0.98] #[-13.40 -39.00 -45.00 0.35 -0.03 -0.94] #[-9.37 -38.91 -43.04 0.48 0.02 -0.87] #[-5.50 -38.50 -40.60 0.58 -0.00 -0.81] #[-2.54 -38.36 -38.14 0.71 -0.01 -0.70] #[-0.60 -38.30 -35.60 0.91 -0.00 -0.42] #[-0.13 -38.31 -32.98 1.00 0.04 0.04] #[-0.80 -38.50 -30.50 0.90 -0.04 0.44] #[-2.41 -39.04 -28.36 0.69 -0.40 0.61] #[-5.00 -39.80 -26.60 0.44 -0.69 0.58] #[-9.26 -40.88 -25.36 0.30 -0.90 0.31] #[-13.00 -41.80 -24.60 0.23 -0.97 -0.05]]]
+[let arm #[#[15.20 -42.00 -1.20 0.13 -0.99 -0.01] #[12.47 -42.35 -1.03 0.10 -0.98 0.15] #[9.00 -42.60 -0.80 0.05 -0.94 0.35] #[5.80 -42.51 -0.54 -0.07 -0.85 0.53] #[3.00 -41.80 -0.30 -0.03 -0.22 0.97] #[1.14 -40.07 -0.12 0.74 0.49 0.46] #[0.00 -37.50 0.00 0.95 0.22 0.23] #[-0.36 -33.79 0.02 0.98 0.04 0.19] #[-0.30 -30.00 0.00 0.98 0.00 0.22] #[-0.36 -27.29 0.03 0.94 -0.06 0.34] #[0.00 -25.00 0.00 0.79 -0.25 0.56] #[1.21 -22.68 -0.13 0.45 -0.25 0.86] #[3.00 -20.90 -0.40 0.19 -0.07 0.98] #[4.94 -20.32 -0.69 0.21 0.01 0.98] #[8.00 -20.25 -1.50 0.29 0.01 0.95] #[13.63 -20.18 -3.38 0.35 0.00 0.94] #[20.00 -20.20 -6.00 0.44 -0.01 0.90] #[25.78 -20.30 -9.34 0.54 0.00 0.84] #[31.00 -20.20 -13.00 0.60 0.09 0.79] #[35.32 -19.88 -16.66 0.60 0.33 0.73] #[38.50 -18.50 -20.00 0.29 0.63 0.72] #[39.92 -15.02 -22.75 0.01 0.47 0.89] #[40.40 -10.00 -24.50 0.01 0.16 0.99] #[40.51 -3.16 -24.63 0.01 -0.07 1.00] #[40.40 4.00 -23.50 0.00 -0.27 0.96] #[40.47 9.94 -20.96 -0.01 -0.45 0.89] #[40.60 15.00 -18.00 -0.04 -0.52 0.86] #[40.81 18.94 -15.52 -0.05 -0.52 0.85] #[41.10 22.00 -13.70 -0.04 -0.37 0.93] #[41.36 24.25 -13.35 -0.01 -0.05 1.00] #[41.90 26.00 -13.50 0.03 0.05 1.00] #[42.96 27.55 -13.57 -0.05 -0.06 1.00] #[44.60 29.00 -13.20 -0.29 -0.23 0.93] #[46.97 30.75 -11.52 -0.44 -0.26 0.86] #[50.00 32.20 -9.50 -0.45 -0.14 0.88] #[53.27 32.70 -7.99 -0.35 -0.03 0.94] #[58.00 32.80 -6.50 -0.24 -0.00 0.97] #[66.25 32.91 -4.71 -0.20 0.00 0.98] #[75.00 32.80 -3.00 -0.20 0.01 0.98] #[81.56 32.38 -1.62 -0.19 0.02 0.98] #[87.00 31.60 -0.60 -0.14 0.03 0.99] #[91.44 30.10 -0.15 -0.07 0.02 1.00] #[95.00 28.70 0.00 -0.03 0.01 1.00] #[98.00 28.32 0.04 0.00 0.00 1.00] #[100.00 28.30 0.00 0.02 0.00 1.00]]]
+; J3's side, J3 at 0: the loop from the cup to J4's plug, as one bundle 4.4 thick. From a simulation with a 6 mm smallest bend
+[let loop #[#[100.00 28.30 0.00 -0.18 -0.01 0.98] #[103.90 28.50 0.70 -0.48 -0.05 0.87] #[106.40 29.20 3.60 -0.86 -0.01 0.51] #[107.70 27.90 7.10 -0.79 -0.07 0.61] #[110.70 26.10 8.80 -0.38 -0.19 0.90] #[114.50 26.50 9.70 -0.41 -0.20 0.89] #[117.10 28.20 12.20 -0.68 -0.25 0.69] #[119.70 27.40 15.10 -0.68 -0.25 0.69] #[122.50 25.00 16.40 -0.62 -0.32 0.71] #[124.60 21.60 16.80 -0.63 -0.30 0.71] #[126.10 17.90 16.60 -0.64 -0.29 0.71] #[127.50 14.20 16.40 -0.64 -0.28 0.71] #[128.80 10.40 16.10 -0.65 -0.27 0.71] #[129.90 6.60 15.70 -0.65 -0.26 0.72] #[130.80 2.70 15.10 -0.65 -0.26 0.72] #[131.50 -1.10 14.40 -0.65 -0.22 0.72] #[131.90 -5.10 13.70 -0.66 -0.17 0.73] #[131.90 -9.00 12.90 -0.66 -0.14 0.74] #[131.70 -12.90 12.10 -0.66 -0.14 0.74] #[131.70 -16.80 11.30 -0.60 -0.36 0.72] #[134.20 -19.80 10.70 -0.28 -0.62 0.74] #[138.00 -20.60 10.50 -0.10 -0.67 0.74]]]
+; each wire in two pieces: -n from J1 to the pin's end, -a from there to the cup
+[pub let gnd-n [wire neck -2.08 [/ dp 2.0]]]
+[pub let gnd-a [wire arm -2.08 [/ dp 2.0]]]
+[pub let plus-n [wire neck 0.1 [/ dp 2.0]]]
+[pub let plus-a [wire arm 0.1 [/ dp 2.0]]]
+[pub let can-l-n [wire neck 1.69 [/ dc 2.0]]]
+[pub let can-l-a [wire arm 1.69 [/ dc 2.0]]]
+[pub let can-h-n [wire neck 2.68 [/ dc 2.0]]]
+[pub let can-h-a [wire arm 2.68 [/ dc 2.0]]]
+[pub let j3-loop [wire loop 0.0 2.2]]
+
+; ---- the two coils, drawn as one even ribbon as high as the four wires stacked. Really it lies looser or tighter: about 585 long at J1, 310 at J2 (the even ribbon drawn for J2 is longer, 362) ----
+[let stack 6.34]
+[let j1 0.0]          ; J1's angle, -80 to 185. The coil's inner end turns with it
+; inner end at part 2's slot (180 degrees), outer end at the shoulder plate's slot (130 degrees), 3.14 turns at 0
+[pub let coil-j1 [extrude 0.0 0.0 stack [sketch 0.0 0.0 -65.2 1.0 0.0 0.0 0.0 1.0 0.0 [coil 130.0 35.5 [+ 1260.0 j1] 20.7 dp 226]]]]
+; outer end on the neck, inner end on the bearing pin. 2.68 turns at 0, 2.64 at -12.5, 2.14 at -190.5
+[pub let coil-j2 [extrude 0.0 stack 0.0 [sketch 0.0 -45.1 0.0 1.0 0.0 0.0 0.0 0.0 1.0 [coil -121.5 27.9 -1084.5 15.2 dp 192]]]]
+; J7: space kept free for four 1.09 wires wound round the 35 mm spacer, 3.0 to 4.0 turns
+[pub let room-j7 [difference [translate 319.0 0.0 0.0 [rotate 0.0 90.0 0.0 [cylinder-n 15.2 40.0 64]]] [translate 322.0 0.0 0.0 [rotate 0.0 90.0 0.0 [cylinder-n 21.5 24.0 64]]]]]
+
+; ---- the cuts it needs, NOT in the parts ----
+[pub let cut-floor [bx -23.1 -6.5 -58.0 -20.1 6.5 -48.0]]     ; part 2: slot 3 x 13 through the 7 mm floor
+[pub let cut-cup   [bx 93.5 27.0 -5.0 101.5 31.0 5.0]]        ; part 3's cup: notch 10 wide, 2 deep
+
+[assembly #[[part "gnd_n" gnd-n "power"]
+            [part "gnd_a" gnd-a "power"]
+            [part "plus_n" plus-n "power"]
+            [part "plus_a" plus-a "power"]
+            [part "can_l_n" can-l-n "can"]
+            [part "can_l_a" can-l-a "can"]
+            [part "can_h_n" can-h-n "can"]
+            [part "can_h_a" can-h-a "can"]
+            [part "j3_loop" j3-loop "power"]
+            [part "coil_j1" coil-j1 "power"]
+            [part "coil_j2" coil-j2 "power"]
+            [part "room_j7" room-j7 "can"]
+            [part "cut_floor" cut-floor "cut"]
+            [part "cut_cup" cut-cup "cut"]]
+ #[[instance "gnd_n_i" "gnd_n" 0.0 0.0 0.0]
+   [instance "gnd_a_i" "gnd_a" 0.0 0.0 0.0]
+   [instance "plus_n_i" "plus_n" 0.0 0.0 0.0]
+   [instance "plus_a_i" "plus_a" 0.0 0.0 0.0]
+   [instance "can_l_n_i" "can_l_n" 0.0 0.0 0.0]
+   [instance "can_l_a_i" "can_l_a" 0.0 0.0 0.0]
+   [instance "can_h_n_i" "can_h_n" 0.0 0.0 0.0]
+   [instance "can_h_a_i" "can_h_a" 0.0 0.0 0.0]
+   [instance "j3_loop_i" "j3_loop" 0.0 0.0 0.0]
+   [instance "coil_j1_i" "coil_j1" 0.0 0.0 0.0]
+   [instance "coil_j2_i" "coil_j2" 0.0 0.0 0.0]
+   [instance "room_j7_i" "room_j7" 0.0 0.0 0.0]
+   [instance "cut_floor_i" "cut_floor" 0.0 0.0 0.0]
+   [instance "cut_cup_i" "cut_cup" 0.0 0.0 0.0]] #[] "gnd_n_i"]

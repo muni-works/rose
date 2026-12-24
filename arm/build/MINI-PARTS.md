@@ -8,12 +8,12 @@ This is the arm for 383 mm wide shoulders (2026-12-24). Strength, limits and wha
 ## Buy
 | what | for both arms | each | sum | |
 |---|---:|---:|---:|---|
-| RS02 (J1, J2, J3) | 6 | $175 | $1,050 | list, OpenELAB. $190 at Amazon |
-| RS00 (J4) | 2 | $152 | $0 | two are here |
+| RS02 (J1, J2) | 4 | $175 | $700 | list, OpenELAB. $190 at Amazon |
+| RS00 (J3, J4) | 4 | $152 | $304 | two are here, two to buy |
 | EL05 (J7) | 2 | $82 | $82 | one is here. "EduLite 05" is the same motor: RobStride's EL05 manual has that name on its cover |
 | bush 20/23, 10 long, cut to 7 (J2's far side) | 2 | $5 | $10 | guess |
 | screws and pins, below | 1 lot | | $40 | guess |
-| wire and plugs | 1 lot | | $80 | guess. Not settled: J1's and J2's cable has to be laid out again |
+| wire and plugs | 1 lot | | $80 | guess. Laid out, not released: [SHEET.md](../study/layout/SHEET.md#cable-from-the-chest-to-the-hand) |
 | feeler gauge, 0.3 mm | 1 | | $10 | guess |
 
 ## Have made
@@ -42,7 +42,7 @@ A new tab is also the gauge for the old one. Order text for the two soft sheets:
 ## Sum
 | both arms | |
 |---|---:|
-| motors | $1,132 |
+| motors | $1,086 |
 | milled parts, plate, soft pieces | $3,300 |
 | stop blocks and bearing pins | $440 |
 | spares (two tabs, a pair of elbow pieces, a ring per arm) | $210 |
