@@ -21,26 +21,28 @@ Drawing: `pelvis_halves.loon`, run like the other one. The old plate and bracket
 **Do not make. Calculated and simulated only, all on a 2 mm grid unless it says otherwise.** It replaces the rear plate and the waist bracket below. Load: falls on the hoist with 100 mm slack, soft aluminum bars at hip forward/back and sideways, both legs loaded at the same moment, plus the waist's 264 N.m both ways on top.
 
 - **Two parts, three pieces:** `pelvis-half` is made twice, the right one is the same part turned half round. `waist-cage` once.
-- **Shape:** a ring in front of the hip-pitch motor and a tube round it. Tongues at 225 and 315 degrees join the halves, 2x M4 flat head each. The cage round the waist motor stands on top: ten posts, eight M4 class 12.9 and two 4 mm pins with a pull-out thread per half. 4 instead of 5 mm, there's more metal round them.
+- **Shape:** a ring in front of the hip-pitch motor and a tube round it. Tongues at 225 and 315 degrees join the halves, 2x M4 flat head each. The cage round the waist motor stands on top: ten posts, eight M4x16 class 12.9 (7 mm of thread) and two 4 mm pins with a pull-out thread per half. 4 instead of 5 mm, there's more metal round them.
 - **The motor goes into its half from the robot's middle,** its lugs run in channels. The earlier plan had the joint at the bottom, inside the motor's outline: the motor couldn't have been put in.
 - **Milled from 7075, with a reason:** ring, tube and the foot for the waist are one closed shape round the motor. Folded sheet can't carry the tilt of the hip motor in the room under the cover.
 
-| Case | Halves | Cage, ring 6 thick | Worst waist screw | Worst ring screw |
+| Case, 264 N.m on top of every fall, pins not counted | Halves | Cage | Worst waist screw | Worst ring screw |
 |---|---:|---:|---:|---:|
-| all screws tight | 2.3 | 1.65 | 3.6 kN | 3.3 kN |
-| worst waist screw loose | 2.0 | 1.49 | 4.6 kN | 3.7 kN |
-| worst ring screw loose | 1.9 | 1.7 | 3.4 kN | 3.7 kN |
+| all screws tight | 2.24 | **1.55** | 3.6 kN | 3.1 kN |
+| worst waist screw loose | 2.2 | 1.45 | 4.6 kN | 3.6 kN |
 
-  The table is the strict case, 264 N.m on top of every fall. **Falls as they really came, with the weights of 24 December, the hardest bars and a heavy head included:** halves 2.7, cage 2.1. Worst waist screw loose: 2.2 and 1.9. Worst ring screw loose: 2.5 and 2.2. The waist's stop itself saw up to 315 N.m there.
+  **Falls as they really came,** hardest bars and a heavy head included, calculated with a sharp corner and an 8 mm flange, so a bit low for the cage: halves 2.8, cage 2.3. Worst waist screw loose: 2.6 and 1.8. The waist's stop itself saw up to 315 N.m there.
+- **2 mm grid only.** A 1 mm run wasn't finished.
+- **The cage's flange is 9 mm, with a 3 mm radius where each post meets it. The radius is a must:** without it, at 8 mm, the margin was 1.45. The flat seats for the M4 heads cut into the radius, that's why it's 9 and not 8.
+- **What could come off later:** the halves are well above 1.5 everywhere. Nothing gets thinner now.
 
 - **M3 into the motor's housing: the housing's metal isn't known.** By hand, by the pull on the worst screw:
 
   | Pull on the worst screw | thread in 6061 | in weak cast aluminum |
   |---|---:|---:|
-  | 2.5 kN, highest in 96 recorded falls, both legs and the waist as they really came | 2.1 | **1.4** |
-  | 2.9 kN, the same with the worst screw loose (scaled) | 1.8 | **1.2** |
-  | 3.2 kN, the strict case with 264 on top | 1.6 | **1.05** |
-  | 3.7 kN, strict and one loose | 1.4 | **0.9** |
+  | 2.3 kN, highest in the recorded falls as they really came | 2.3 | **1.5** |
+  | 2.8 kN, the same with the worst waist screw loose | 1.9 | **1.2** |
+  | 3.1 kN, the strict case with 264 on top | 1.7 | **1.1** |
+  | 3.6 kN, strict and one waist screw loose | 1.45 | **0.95** |
 
 - **Screws:** M3x10 flat head class 12.9, 1.2 N.m, medium threadlocker, a paint mark on all six. The two lowest holes stay empty on purpose.
 - **A loose ring screw found:** screws and threads get checked before the next session. If one came loose in a fall, all of that ring's screws are changed.
@@ -56,7 +58,9 @@ Drawing: `pelvis_halves.loon`, run like the other one. The old plate and bracket
   3. Take out the four M4 of the tongues, from outside.
   4. Slide the half out sideways with its motor. Cage, waist motor and the other half stay. **Nobody touches the other leg meanwhile.**
   5. On the bench: six M3, motor out towards the middle. New screws, new threadlocker, paint marks.
-- **Open:** the housing's metal (measuring list, RS06, lines 16 and 17), the cover, the waist's stop. The waist saw up to 315 N.m in the falls.
+- **Hip cover:** `pelvis_cover.loon`, a draft, not ready to print. Front and rear shell, 1.8 mm thick, one M3x8 per side from below for each shell. The four threads are in the halves already, at 259.5 and 280.5 degrees, where the tube sees about 50 MPa. The shape is the approved one, within 0.04 mm. At least 0.5 mm of air to the metal, except at the two screw pads.
+- **Exported files, compared with the drawing:** half 116,026 against 115,887 mm3, deepest spot 0.02 mm at (35.4, 25.1, -19.2). Cage 81,268 against 81,267, deepest spot 0.095 mm at (-37.1, -1.8, 63.6). Both closed. **No exact STEP yet, so do not order.**
+- **Open:** the housing's metal (measuring list, RS06, lines 16 and 17), the exact STEP files, the waist's stop. The waist saw up to 315 N.m in the falls.
 
 ## Why it changed
 - **The old parts had no motor holes,** and held the RS06 from the back, where it has none.

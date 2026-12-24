@@ -68,13 +68,13 @@
 [let both [fn [a r s] [union [radial a 34.0 r s] [radial a -34.0 r s]]]]
 [let shell [fn [e a] [difference [both a 50.3 [cylinder-n 3.2 3.0 48]] [difference [both a 48.75 [cone 1.7 3.2 1.65]]
   [difference [both a 40.0 [cylinder-n 1.7 14.0 32]] [union [both a 47.2 [cylinder-n 4.0 2.6 48]] [wall e]]]]]]]
-; ---- tongues at the top, left and right: 1.5 thick, reach 7 behind the rear shell and follow its slant, 0.25 mm of air ----
+; ---- tongues at the top, left and right: 1.5 thick, reach 7 behind the rear shell and follow its slant, 0.25 mm of air. They start above the pelvis' ring, which ends at z 4 ----
 ; y of the rear shell's inside at height z, beside the split
 [let y-in [fn [z] [- 53.75 [* 0.294 [- z 2.3]]]]]
 [let slab [fn [x0 x1 out in] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0
-  #[[polygon #[[- [y-in 2.0] in] 2.0 [- [y-in 2.0] out] 2.0 [- [y-in 8.0] out] 8.0 [- [y-in 8.0] in] 8.0]]]]]]]
-[let rib [fn [r l x d] [translate x [- [y-in 5.0] d] 5.0 [rotate 16.4 0.0 0.0 [translate 0.0 0.0 [- 0.0 [/ l 2.0]] [cylinder-n r l 24]]]]]]
-[let tongue [union [union [slab -7.0 6.0 0.25 1.75] [slab 0.6 6.0 -0.6 1.0]] [rib 0.8 5.0 -4.6 0.5]]]
+  #[[polygon #[[- [y-in 4.7] in] 4.7 [- [y-in 4.7] out] 4.7 [- [y-in 8.0] out] 8.0 [- [y-in 8.0] in] 8.0]]]]]]]
+[let rib [fn [r l x d] [translate x [- [y-in 6.3] d] 6.3 [rotate 16.4 0.0 0.0 [translate 0.0 0.0 [- 0.0 [/ l 2.0]] [cylinder-n r l 24]]]]]]
+[let tongue [union [union [slab -7.0 6.0 0.25 1.75] [slab 0.6 6.0 -0.6 1.0]] [rib 0.8 3.0 -4.6 0.5]]]
 [let groove [rib 1.0 9.0 -4.6 0.45]]
 [let mirror-y [fn [o] [mirror 0.0 0.0 0.0 0.0 1.0 0.0 o]]]
 [pub let cover-front [union [mirror-y tongue] [union tongue [shell 1.0 280.5]]]]

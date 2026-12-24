@@ -43,6 +43,11 @@ Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/
   - 330: one USB pair, **D- inside, D+ outside**, as on skul's ring ([`RING.md`](../../../head/neck/ring/RING.md)). Check both with a meter before soldering.
   - **210 stays without a wire, always.** No stop wire and no CAN wire to the neck.
   - The 12 V is there as soon as the pack is in, so a neck without a head gets a cover ([`PRE_SESSION.md`](../../../PRE_SESSION.md), box 1).
+- **The wire slot in the neck plate gets sealed against water.** skul's part lets water that got in at the neck run into its wire channel, right above this slot. Open, it would drip onto the power parts.
+  - Eight wires go through: six 22 gauge, up to 1.2 mm across, and two 26 gauge for USB, about 1 mm.
+  - Closed all round the wires over the slot's whole length, level with the plate's top or up to 0.5 below it, **never above:** skul's part stands flat on the plate. Neutral-cure silicone, the acid kind attacks copper. With a printed grommet each wire still gets sealed in its hole.
+  - Order: wires through, skul's part screwed on, every pin checked for shorts, then sealed from below.
+  - **Reached from below through the front plate's upper window** (132 x 38 mm, z 270 to 308), front cover off and fuse bracket out. On the drawing only, no hand has tried it. So it's done during assembly, before the chest cover goes on.
 - **Height, from the head's drawing, without print tolerance or play:** with the neck's foot at z 346 the crown is at 523.7 level, 525.5 nodded down 20 (the highest point) and 521.0 up 19.
 - **Neck rim of the cover: r 38.5, not tighter and not wider.** The neck's foot (r 37.5, edge at z 346) turns inside it. Air as drawn 1.0 all round; with the neck leaning about the turn motor's middle 0.77 at 0.5 degrees, 0.57 at 1, 0.40 at 1.5, 0.18 at 2. With both prints 0.3 off it can already rub. Open until a bench test with a feeler gauge and 100 N on the head.
 - **Brake heat:** the resistors warm the whole chest. From 45 C it takes 20 kJ before the battery's near side reaches about 50 C and the shell about 60 C, and about 35 minutes until half of that is gone. By hand, with a guessed resistor weight. nerv counts it.
@@ -164,8 +169,9 @@ Calculated on 23 December, not tested. **Goal 1.5, everything reaches it.** Hub,
 2. Converter onto the back of the front plate, nerv and the USB clamp onto its front. Fuse bracket onto the back of the front plate. Resistors and the socket bracket onto the rear plate.
 3. Both uprights onto the deck, M5 from below, before the deck goes onto the waist motor if the bracket is in the way.
 4. Neck plate on top, 8x M5x18. The support's lugs are dropped; the handle's step comes when it's drawn.
-5. lymb's shoulders onto both sides.
-6. Battery in from the side, straps closed.
+5. Neck wires through the slot, skul's part on, pins checked for shorts, slot sealed from below. Before the shoulders, there's more room for a hand.
+6. lymb's shoulders onto both sides.
+7. Battery in from the side, straps closed.
 
 ## Taking the battery out
 Only for service; it normally charges through the socket. This is the one case where an arm may be lifted by hand; everywhere else raised arms are tied down or left off.
