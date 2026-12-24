@@ -31,6 +31,7 @@
 - PA12. **31.5 MPa at 50 C across the layers is an estimate,** drawn on past the last measured point at 40 C.
 - Left arm 10 thick, bar 17 high, the finger's outer half 28 wide at the root. 100 N on the crown with the motor on its stop: 14 MPa forward, 15 backward. **Reserve 2.2 and 2.0 at 50 C, 1.8 and 1.6 if warm strength is another 20 % lower.** Coarse, 1.0 blocks.
 - **Room between shell and computer at 50 N, with the rests set by shims** (rough arms, shell in 1.3 blocks): forward 0.59, back 0.90, left 0.66, right 0.77, slanting back 0.82, on the seam 0.64 to 0.77. The smallest spots are beside a rest, so the shims take the print's error out. At the top rear, where there is no rest, 0.92, or 0.62 with a print 0.3 off. For that the edge of the fan's hood was cut back by 0.3. Left, right, slanting and the seam were run before that cut and before the finger's root got wider
+- **If both arms break** (`catch.mjs`): a printed ring round a step on the right arm's steel pin, 5 thick, 0.5 slack, holds the head. About 600 N warm. Head of 0.69 kg tumbling on at 5.3 m/s, 0.8 from the feet (a guess): about 290 N, reserve 2.1 with a stiff frame. **Not covered:** the loose head whipping round the pin itself at that speed, about 1,300 N. Not drawn yet.
 - For moulding later: the 10 thick bodies would become 2 to 2.5 walls with ribs. Not redrawn.
 
 ## Middle part (milled, superseded)
@@ -69,3 +70,4 @@
 
 - [ ] Coil in the foot: turn it stop to stop, motor supply off, with every wire watched for breaks. Count the turns to the first break. Listen for noise, look whether it rides up and whether the tape or the insulation wears.
 - [ ] Measure the real RS05 plug.
+- [ ] Warm strength of the printed plastic: test bars from the printer that will be used, pulled at 50 C, along and across the layers. The arms count on 31.5 MPa across.
