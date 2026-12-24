@@ -6,34 +6,39 @@
 **The arm's motors hang on `VBUS48`, the motor side, see `electronics/BUS_VOLTAGE.md`.** With the brake board dead it can reach 64 to 94 V, and 94 only as long as nerv's clamps live. RobStride allows 60 V.
 
 ## Current, one arm at 44 V, gripper included
-| | up to 0.3 s | 1 s | 10 s average |
-|---|---:|---:|---:|
-| Fast work with 0.35 kg, over and over: J1 swinging 90° in 1 s, the other big joints 90° in 0.4 s | 4.2 A | 2.1 A | 1.6 A |
-| Holding 0.35 kg still, worst pose | 1.8 A | 1.8 A | 1.8 A |
-| No limits, every motor stalled at its peak torque | 35 A | 35 A | not worked out |
-| No limits, every motor at peak torque and 7.6 rad/s | 53 A | up to 44 A | can't last |
-| With the limits below, every motor stalled | 6.1 A | 6.1 A | 6.1 A |
-| With the limits below, J1 at its 2.5 rad/s, every other joint at 7.6 rad/s | 12 A | 9.5 A | can't last |
+**Five motors per arm and the hand's:** J1 RS02, J2 RS02 (one motor), J3 RS00, J4 RS00, J7 EL05. The hand is counted as another EL05. New figures of 2026-12-24, the older arm had two motors at J2 and an RS02 at J3. Averaged over 0.35 s.
 
-- The last four rows are upper bounds, for a software fault or a jammed arm. The 1 s figures for moving joints assume 4 rad/s on average (guess).
-- For an RS02 at J1 with 8.5 N·m and 2.5 rad/s. If the speed limit fails, the last row is 13.2 A and 9.8 A. The earlier figures, with 10 N·m and no speed limit, were 6.5, 14 and 10.4 A.
+| | 44 V | 35 V | 35 V and 30 % more | older arm, 44 V |
+|---|---:|---:|---:|---:|
+| Holding 0.35 kg level | 1.4 A | 1.8 | 2.3 | 1.8 |
+| Raising one arm with 0.35 kg | 2.4 | 3.0 | 3.9 | |
+| Hardest normal movement: J1, J2 and the elbow together | 5.5 | 6.9 | 9.0 | 4.2 |
+| With the limits below, every motor stalled | 6.0 | 7.5 | 9.8 | 6.1 |
+| With the limits below, every joint at 2.5 rad/s, hand stalled | 8.1 | 10.2 | 13.2 | |
+| Fault: J1 and J2 at 2.5 rad/s, the others at 7.6 | 10.6 | 13.3 | 17.3 | 12 |
+| Fault: the speed limits of J1 and J2 gone too | 12.9 | 16.2 | 21.1 | |
+| No torque limits, every motor stalled at its peak | 29 | 37 | 48 | 35 |
+| No torque limits, every motor at peak and 7.6 rad/s | 44 | 55 | 72 | 53 |
+
+- The last five rows are upper bounds, for a software fault or a jammed arm. The two "hardest normal" figures aren't the same movement: the new one drives J1 and J2 at their limits at the same time.
+- More detail, waist and neck: [currents for the program](../study/layout/SHEET.md#currents-for-the-program). **Other places on this page that speak of J2's two motors or 10 s averages are still about the older arm.**
 - Kt and peak torque are RobStride's. Winding resistance is from `../thermal_v10.py`, ×1.3 for hot windings. Gears and driver at 85% and 14 W for idle electronics are guesses. Same method as rose's `body/power/POWER.md`.
 
 ## Proposed torque limits
 | joint | motor | peak | **limit, each** | needed to hold 0.35 kg level |
 |---|---|---:|---:|---:|
 | J1 | RS02 | 17 N·m | **8.5** (was 10) | 6.3 |
-| J2, two motors | RS02 | 17 | **6** | 3.2 |
-| J3 | RS02 | 17 | **6** | 2.8 |
-| J4 | RS00 | 14 | **6** | 2.8 |
+| J2, one motor | RS02 | 17 | **8.5 for short moments, 6 lasting, 6 in the first tests with nothing in the hand** | 6.4 |
+| J3 | RS00 | 14 | **6 for short moments** (RobStride rates it at 5 lasting) | 2.8 |
+| J4 | RS00 | 14 | **6 for short moments** (RobStride rates it at 5 lasting) | 2.8 |
 | J7, gripper | EL05 | 6 | **2.5** | not worked out |
 
 **J1's 8.5 N·m goes with its 2.5 rad/s speed limit** (coordinator, 2026-12-22). **Calculated, to be confirmed on the bench.** Reasons, stopping distance and what to do when it isn't enough: [DRIVEN.md](../study/mini-j1-stop/DRIVEN.md).
 
-**J2's two motors also get 2.5 rad/s** (coordinator, 2026-12-22): CSP position mode and `limit_spd`, index `0x7017`. Without it, a fault that drives J2 inward bends the arm at its stop.
+**J2 also gets 2.5 rad/s** (coordinator, 2026-12-22): CSP position mode and `limit_spd`, index `0x7017`. Without it, a fault that drives J2 inward bends the arm at its stop.
 - **It sits in the motor, and is written and read back at every start,** because written values are lost at power-off. The same after a motor has restarted by itself or been swapped.
 - **If one motor is silent or reads back anything else, enable none.**
-- Not written yet, and not tested on the bench. The current table above still assumes 7.6 rad/s at J2, so it's on the safe side.
+- Not written yet, and not tested on the bench. The current table has a row for the case that this limit fails.
 
 **Cost:** nothing at the 0.35 kg payload. The quickest lifts take about 1.4 to 2.2 times as long, a quarter turn of J1 about 0.7 s at best, and grip drops from 240 to about 100 N.
 
@@ -72,7 +77,7 @@ For the controller, when the current has to come down or the arm is jammed (coor
 | joint | needed for 0.35 kg, worst pose | **holding limit, each motor** | low-torque pose |
 |---|---:|---:|---:|
 | J1 | 6.3 N·m | **8.5** | 0° |
-| J2, two motors | 3.2 | **4.5** | **−20°** |
+| J2, one motor | 6.4 | **8.5, for 1 minute at most (provisional)** | **−20°** |
 | J3 | 2.8 | **4** | 0° |
 | J4 | 2.8 | **4** | 0° |
 | J7 | about 0.2 (guess) | **1** | as it is |
@@ -162,6 +167,8 @@ For the controller, when the current has to come down or the arm is jammed (coor
 - **"Arm blocked, don't sit" only counts while the head is alive.** Once it's silent, the robot sits and a blocked arm goes limp.
 
 ### If J2's two motors disagree
+**Only for the older arm. The current one has a single motor at J2:** nothing to disagree, and also no second motor that could lower the arm if this one fails. Then J2 goes limp.
+
 **Decided (coordinator, 2026-12-22): outside a sit hold, report, and put the arm down as soon as that's safe.** The numbers are proposed by lymb and nerv, nothing is written or tested.
 - **From 1°** nerv reports it. **From 2°, three readings in a row,** it's a fault. Adjustable until the play is measured on the first arm.
 - **Hold for 2 s at most, then nerv lowers the arm by itself:** J1 to 0° at up to 1.5 rad/s, J4 straight, both J2 motors by the same amount from their own readings, at 0.3 rad/s to −10°. In mid-step it waits until both feet are down.

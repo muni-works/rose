@@ -35,5 +35,13 @@
 [let ring [fn [f r n a0] [fold [f [* r [cos [* RAD a0]]] [* r [sin [* RAD a0]]]] [fn [o k] [let a [* RAD [+ a0 [* k [/ 360.0 n]]]]] [union o [f [* r [cos a]] [* r [sin a]]]]] [range 1 n]]]]
 [let cuts [union [cx 0.0 0.0 9.0 90.0 102.0 96] [union [union [ring [fn [y z] [cx y z 1.7 90.0 115.0 32]] 13.5 6 20.0] [ring [fn [y z] [cx y z 3.0 108.5 125.0 32]] 13.5 6 20.0]]
   [union [cy 175.0 0.0 13.0 -45.0 -20.0 96] [translate 175.0 0.0 0.0 [union [ring [fn [x z] [cy x z 1.7 -45.0 -20.0 32]] 19.0 4 31.0] [ring [fn [x z] [cy x z 3.1 -45.0 -31.5 32]] 19.0 4 31.0]]]]]]]
-[pub let part4 [difference cuts [union flange strap]]]
+; J3's stop: a boss under the strap, r 23 to 28.8, from 179 to 197 degrees from the front, down to x 100.8, so 0.3 off the cup's face. It meets the cup's two blocks at J3 +137 and -137
+; Its two side faces flat within 0.05, edges broken 0.2 at most
+[let sect [fn [r a0 a1 n] [map [fn [k] [let a [* RAD [+ a0 [/ [* [- a1 a0] k] n]]]] #[[* r [cos a]] [* r [sin a]]]] [range 0 [+ n 1]]]]]
+[let boss [extrude 8.2 0.0 0.0 [sketch 100.8 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 [segs [flatten #[[sect 28.8 179.0 197.0 9] [sect 23.0 197.0 179.0 9]]]]]]]
+; ---- behind J4 the outside is turned round J4's axis, 2.3 to the round cover's outside. Rows: y, radius that stays. From x 168 on, with a 45 degree start
+[let keep #[#[-35.13 1.31] #[-35.00 9.98] #[-34.80 20.28] #[-34.50 22.01] #[-34.00 23.65] #[-33.50 24.67] #[-33.00 25.40] #[-32.00 26.40] #[-31.00 27.08] #[-30.00 27.59] #[-29.00 27.98] #[-28.00 28.30] #[-27.00 28.55]]]
+[let kept [loft [map [fn [p] [sketch 175.0 [nth p 0] 0.0 0.0 0.0 1.0 1.0 0.0 0.0 [segs [map [fn [k] [let a [* RAD [* 3.75 [+ k 0.5]]]] #[[* [nth p 1] [cos a]] [* [nth p 1] [sin a]]]] [range 0 96]]]]] keep]]]
+[let behind [difference kept [flat #[#[168.0 -27.4] #[168.0 -35.13] #[166.0 -37.13] #[166.0 -45.0] #[210.0 -45.0] #[210.0 -27.4]] -40.0 40.0]]]
+[pub let part4 [difference cuts [difference behind [union boss [union flange strap]]]]]
 [root part4 "al7075"]

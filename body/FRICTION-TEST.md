@@ -145,7 +145,7 @@ The number is probably a bit too high for 48 V. That's the safe side for nerv's 
 | 0.76 to 1.22 kg | 0.75 to 1.2 | today's pose only works with added friction rings |
 | under 0.76 kg | | today's pose doesn't hold |
 
-- **It says nothing about hip and knee.** Those are RS06, and the hip's yaw is an RS02.
+- **It says nothing about hip and knee.** Those are RS06, the hip's yaw too.
 - **New motors only.** After some hours of running it has to be repeated, that needs power and comes later.
 - **It isn't a pass for the robot.** No pose is allowed to rely on friction, whatever comes out. rose is working on one that holds by its shape.
 - **How exact:** about 5 %. The scale gives 10 to 20 g, the bar's length 1 %. Sideways pull on the bearing comes along, a small part.

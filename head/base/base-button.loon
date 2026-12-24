@@ -1,0 +1,13 @@
+;; Desk base's release button, 17-4PH: the chuk's button (latch-button.loon), longer, end cut 30 degrees off upright for the cap. DRAWING, do not make. Written by base.mjs.
+[let round [rotate 0 90 0 [cylinder 2.0 14.5]]]
+[let endcut [extrude 0 6 0 [sketch 0 -3 0  0 0 1  1 0 0 #[[polygon #[2 10.5  3 9.92265  3 20  -3 20  -3 13.38675]]]]]]
+[let left [translate -1 1.0 -3 [cube 3.6 3 6]]]
+[let right [translate -1 -4.0 -3 [cube 3.6 3 6]]]
+[let slope [extrude 0 6 0 [sketch 0 -3 0  0 0 1  1 0 0 #[[polygon #[2.86603 -0.5  -2.33013 2.5  -3 2.5  -3 -0.5]]]]]]
+[let groove [extrude 0 0 2.17 [sketch 0 0 -3 1 0 0 0 1 0 #[[polygon #[5.34 -0.85  5.50583 -0.83367  5.66528 -0.7853  5.81223 -0.70675  5.94104 -0.60104  6.04675 -0.47223  6.1253 -0.32528  6.17367 -0.16583  6.19 0  6.17367 0.16583  6.1253 0.32528  6.04675 0.47223  5.94104 0.60104  5.81223 0.70675  5.66528 0.7853  5.50583 0.83367  5.34 0.85  4.1 0.85  3.93417 0.83367  3.77472 0.7853  3.62777 0.70675  3.49896 0.60104  3.39325 0.47223  3.3147 0.32528  3.26633 0.16583  3.25 0  3.26633 -0.16583  3.3147 -0.32528  3.39325 -0.47223  3.49896 -0.60104  3.62777 -0.70675  3.77472 -0.7853  3.93417 -0.83367  4.1 -0.85]]]]]]
+[pipe round
+  [difference left]
+  [difference right]
+  [difference slope]
+  [difference groove]
+  [difference endcut]]
