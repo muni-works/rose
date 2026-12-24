@@ -5,7 +5,7 @@
 ## Where it stands (2026-12-24)
 - **The metal parts of both arms are drawn, exported and compared with their drawings.** 7075, screws, pins, bearings and J1's stop block are steel. One color all over, white or black.
 - **Two soft aluminum pieces bend on purpose** in a hard fall, one at J2 and one at the elbow, and are swapped afterwards.
-- **Normal hard stops (75 N·m at J2 and the elbow, 199 at J1): parts 2 to 5 and the plate have at least 1.5 to yielding** by calculation at the worst spot. Part 2 reaches 1.6 (true average) since its floor is thicker and its radius larger, see [below](#part-2-at-j1s-stop).
+- **Normal hard stops (75 N·m at J2 and the elbow, 199 at J1): only part 2 is shown to have at least 1.5 to yielding right now, 1.6** (calculated, [below](#part-2-at-j1s-stop)). **TAKEN BACK on 2026-12-24 for the shoulder plate and parts 3, 4 and 5:** their "average" was really the lowest value within the worst 5 mm³. They are being calculated again. First result for the shoulder plate: 1.2 instead of 1.53, right at the rim of a rear screw's head.
 - **The worst simulated falls aren't shown to hold** at J3's output and at J4's housing screws.
 
 **First robot:** it stays on the hoist. One raised arm at a time, 60 degrees at most, **elbow at most 8 degrees on both arms, hands empty** ([why](#j3-without-power)). No powered J1 above 105 until the check over all four joints exists. J2 slows down toward its ends, and a stuck motor there is noticed, before J2 is powered for the first time. **J4 and everything after it gets no power through the arm's cable from a port or the battery until its thin wire is protected in hardware.** After that the program also limits the current in the wires ([table](#currents-for-the-program)). After every fall: the checks [below](#checks-after-every-fall).
@@ -48,7 +48,7 @@ From the exported files. 7075 counted with 435 MPa yield and 510 breaking, our o
 | 4 | 274 and 270 MPa: 1.6 | 1.3 | only the surface starts to yield, 0.1 % stretch |
 | 5, new lid, right arm | 197 MPa, single highest point 258: 2.2 (1.7) | | elbow's own stop: 100 N·m still below yield (262, highest 344). 212 N·m: 0.9 % stretch at the worst spot, both sides, used-up piece 0.3 % |
 | 5, left arm | not run on its own | | 212 N·m: 0.9 %, used-up piece 0.5 %, both sides |
-| shoulder plate, 6.35 mm, 150 g | **1.53** at the worst rear screw at 199 N·m, screws loose, 0.635 mm blocks (6.0 mm gave 1.40) | | |
+| shoulder plate, 6.35 mm, 150 g | ~~1.53~~ **taken back,** at the worst rear screw at 199 N·m, screws loose, 0.635 mm blocks (6.0 mm gave 1.40) | | |
 
 **rose's falls with the new tab** (48 falls, 96 arms per row, simulated): J2 at most 120 N·m, 138 with the hardest sheet, instead of 600 to 730. Two arms went past 14.5 degrees, by 0.1 and 0.7 J. J3's tilt at most 200 with typical sheet, 230 with weak, one or two arms in 96 for a few ms: still not shown to hold. Elbow at most 184 N·m and 7.4 J with typical sheet, **212 N·m and 10.4 J with weak sheet**, solid step reached in up to 16 of 96 arms. J2's upper stop wasn't in the simulation.
 
@@ -259,7 +259,7 @@ True average over the worst 5 mm³ of each spot, in MPa, yield 435. Blocks chose
 
 - **For comparison, 3.5 radius with the 7 mm floor:** 263, 281, 288 at the hub on 1.0, 0.7 and 0.5 mm. That's 1.51 and still rising, so the radius alone wasn't enough.
 - **Why the earlier grids disagreed:** the 7 mm floor came out 7.5 thick in 0.75 mm blocks and 6.6 in 0.6 mm ones.
-- **The lug's corner** climbs with finer blocks because it has no radius in the model (single block 370 to 436). **The milling cutter has to leave at least 0.5 mm there,** not drawn. The stop block's top edge passes 0.4 below it.
+- **The lug's corner** climbs with finer blocks because it has no radius in the model (single block 370 to 436). **It has a smooth 0.5 mm radius in the drawing now,** not run again. The stop block's top edge passes 0.4 below the floor and gets broken 0.2, so the two don't touch.
 - J2's stop wasn't run again with the new floor. Only metal was added, so it shouldn't get worse.
 
 ## Cable from the chest to the hand
@@ -373,6 +373,7 @@ J1's motor sits on the chest and is fed there, its current doesn't go through th
 
 - **Something smooth between wire and metal** at the slot, the waist, the pin's ends, the front plate and the notch: polyimide tape on the metal, about 0.07 mm with its glue. That leaves 0.29 past the front plate and 0.21 at the waist. The exact tape isn't picked.
 - **Condition: no metal is made before a printed mock-up with real wire and tape has shown that they pass the slot, the neck's waist and the front plate** (coordinator).
+- **The same mock-up decides the coil under part 2's floor** (coordinator). By drawing it has 0.18 mm to the 3.5 radius. **Tolerances use that up:** four wires stacked, each up to 0.1 thicker, are 0.4 higher, the radius can be 0.1 off. Then the innermost turn touches the radius and moves about 0.2 outward. There's room for that. Try it with the thickest wire of the batch, over J1's full travel, and look for rub marks.
 - **Bonding wire: not decided, not a part, only room kept** (blue in the drawing). Both cuts are big enough for it, so no metal is cut twice. J3 loses no range: simulated to 135 both ways with a 4.8 mm bundle, five wires make about 4.6. About 0.2 mm is missing at the neck's waist and past the front plate. A 1.5 mm wire would do at both. From J4 to J7 only up to 1.3 thick fits.
 - The neck's wires don't move with J2. Everything that does was turned from -10.5 to -192.5, so 2 degrees past both stops: metal stays at least 7 mm away, the bending tab 19, the upper cover 3.1. That includes a tab bent by its 1.3 degrees.
 - In the arm the wires cross to the front before they reach the tab, which is at the back. J3's loop ends at x 138, the first elbow piece begins at x 148.
