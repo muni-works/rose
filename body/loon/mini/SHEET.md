@@ -17,7 +17,7 @@
 | Pelvis side plates (2), waist bracket (1) | 7075 plate | not calculated for the new hips | - | not drawn |
 | Hip arm (2) | milled 7075 | **fine 1.47 at 207 N.m, below the goal of 1.5**, gets thicker | 274 | strength model only |
 | Upper thigh (2) | milled 7075, flat plates with angles still to be compared | not final | about 170 | strength model only |
-| Lower thigh (2) | milled 7075 | **fine 1.42 at 408 N.m on the knee stop, 1.2 at 475, below the goal of 1.5**, gets redrawn | 426 | strength model only |
+| Lower thigh (2) | milled 7075 | **below the goal of 1.5: about 1.3 at 408 N.m on the knee stop, about 1.1 at 475** (scaled from a fine run that reached 374), gets redrawn | 426 | strength model only |
 | Shin (2) | milled 7075 | to be calculated again for the knee stop | about 440 | old drawing |
 | Foot lugs (4), ankle crosses (2) | extruded bar, sawn, drilled | to be calculated again for the ankle stop | - | old drawing |
 | Cranks (4), foot plates (2) | flat plate | over 2.5 with the old loads | - | old drawing |
