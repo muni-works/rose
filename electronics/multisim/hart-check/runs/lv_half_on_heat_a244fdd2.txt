@@ -1,0 +1,8 @@
+hart LV, BSC007N04LS6 half on: time until the junction reaches 150 C. Predicted, rough: +-40 % by judgement. Side calculation, not the circuit model.
+Board: 66x20x1.6 mm, 0.5 mm grid, 2/1/1/2 oz, FET_MID island 14x5 mm on top, pads 4x4.5 mm with 0.25 mm of lead frame, other outer copper 30 or 80 %, no cooling to air. Zth junction-case: sheet's maximum, 0.8 K/W, four steps read by eye.
+P1 = Q1 through its body diode, P2 = Q2 at 3.3 V (12.3 V pack, head gives up at 9 V: hart's assumption).
+
+copper 0.3 | 7 + 26 W (8 A): 82 ms from 60 C, 46 ms from 85 C | 18 + 66 W (20 A): 15 ms, 8 ms
+copper 0.8 | 7 + 26 W (8 A): 89 ms, 48 ms | 18 + 66 W (20 A): 15 ms, 8 ms
+one FET alone, copper 0.3: 8 W 1122 / 447 ms, 20 W 133 / 74 ms, 26 W 83 / 46 ms, 66 W 15 / 8 ms. Half time step, 66 W from 85 C: 8.25 ms
+Safe-area chart at 3.3 V, scaled to an 85 C case (x0.6): DC 7 A, 10 ms 18 A, 1 ms 93 A.

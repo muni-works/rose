@@ -1,0 +1,12 @@
+1 stuck cg 2640: 432 runs, SEAT2 low in 432 263..444 ms (first v=48 rq=0 rl=15 tol=-1 tj=85 icc=1.6 vt77=0.8 zl=48 cg=2640 run=stuck rg=100)  | lowest 0.28 V timer 112 % heat 100 J Q78 -0.7..-0.5 V off 0.05 ms  
+6 hold cg 2640: 108 runs, SEAT2 low in 108 348..375 ms (first v=48 rl=26 tj=85 vt77=0.8 zl=48 cf=0.2 cg=2640 run=hold rg=100)  | lowest 0.28 V timer 407 % heat 52 J Q78 -0.7..-0.0 V off 0.05 ms held 142..486 
+7 rise cg 2640: 96 runs, SEAT2 low in 0   | lowest 1.70 V timer 127 % heat 0 J Q78 -0.6..9.8 V off 0.05 ms  
+7 rise 10 s cg 2640: 24 runs, SEAT2 low in 0   | lowest 1.63 V timer 151 % heat 0 J Q78 -0.6..9.8 V off 0.05 ms  
+1 stuck cg 1760: 432 runs, SEAT2 low in 432 261..433 ms (first v=48 rq=0 rl=15 tol=-1 tj=85 icc=1.6 vt77=0.8 zl=48 cg=1760 run=stuck rg=100)  | lowest 0.28 V timer 110 % heat 98 J Q78 -0.7..-0.5 V off 0.05 ms  
+6 hold cg 1760: 108 runs, SEAT2 low in 108 346..364 ms (first v=61 rl=26 tj=85 vt77=0.8 zl=48 cf=0.2 cg=1760 run=hold rg=100)  | lowest 0.28 V timer 402 % heat 51 J Q78 -0.7..-0.0 V off 0.05 ms held 111..355 
+7 rise cg 1760: 96 runs, SEAT2 low in 0   | lowest 1.70 V timer 127 % heat 0 J Q78 -0.6..9.8 V off 0.05 ms  
+7 rise 10 s cg 1760: 24 runs, SEAT2 low in 0   | lowest 1.47 V timer 151 % heat 0 J Q78 -0.6..9.8 V off 0.05 ms  
+1 stuck cg 1100: 432 runs, SEAT2 low in 432 260..425 ms (first v=48 rq=0 rl=15 tol=-1 tj=85 icc=1.6 vt77=0.8 zl=28 cg=1100 run=stuck rg=100)  | lowest 0.26 V timer 109 % heat 96 J Q78 -0.7..-0.5 V off 0.05 ms  
+6 hold cg 1100: 108 runs, SEAT2 low in 108 345..356 ms (first v=30 rl=26 tj=85 vt77=0.8 zl=48 cf=0.2 cg=1100 run=hold rg=100)  | lowest 0.26 V timer 398 % heat 50 J Q78 -0.7..-0.0 V off 0.05 ms held 78..238 
+7 rise cg 1100: 96 runs, SEAT2 low in 0   | lowest 1.70 V timer 127 % heat 0 J Q78 -0.6..9.8 V off 0.05 ms  
+7 rise 10 s cg 1100: 24 runs, SEAT2 low in 0   | lowest 1.29 V timer 151 % heat 0 J Q78 -0.6..9.8 V off 0.05 ms  

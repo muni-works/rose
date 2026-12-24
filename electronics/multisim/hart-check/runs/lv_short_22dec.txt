@@ -1,0 +1,192 @@
+r=0.026 l=0.1 tj=-20 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.1 tj=-20 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.1 tj=-20 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.1 tj=-20 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.1 tj=-20 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.1 tj=-20 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.1 tj=-20 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.1 tj=-20 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.1 tj=85 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.1 tj=85 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.1 tj=85 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.1 tj=85 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.1 tj=85 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.1 tj=85 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.1 tj=85 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.1 tj=85 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.2 tj=-20 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.2 tj=-20 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.2 tj=-20 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.2 tj=-20 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.2 tj=-20 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.2 tj=-20 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.2 tj=-20 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.2 tj=-20 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.2 tj=85 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.2 tj=85 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.2 tj=85 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.2 tj=85 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.2 tj=85 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.2 tj=85 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.2 tj=85 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.2 tj=85 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.4 tj=-20 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.4 tj=-20 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.4 tj=-20 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.4 tj=-20 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.4 tj=-20 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.4 tj=-20 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.4 tj=-20 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.4 tj=-20 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.4 tj=85 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.4 tj=85 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.4 tj=85 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.4 tj=85 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.4 tj=85 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.4 tj=85 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.4 tj=85 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=0.4 tj=85 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=1 tj=-20 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=1 tj=-20 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=1 tj=-20 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=1 tj=-20 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=1 tj=-20 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=1 tj=-20 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=1 tj=-20 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=1 tj=-20 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=1 tj=85 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=1 tj=85 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=1 tj=85 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=1 tj=85 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=1 tj=85 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=1 tj=85 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=1 tj=85 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.026 l=1 tj=85 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.1 tj=-20 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.1 tj=-20 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.1 tj=-20 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.1 tj=-20 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.1 tj=-20 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.1 tj=-20 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.1 tj=-20 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.1 tj=-20 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.1 tj=85 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.1 tj=85 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.1 tj=85 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.1 tj=85 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.1 tj=85 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.1 tj=85 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.1 tj=85 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.1 tj=85 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.2 tj=-20 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.2 tj=-20 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.2 tj=-20 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.2 tj=-20 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.2 tj=-20 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.2 tj=-20 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.2 tj=-20 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.2 tj=-20 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.2 tj=85 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.2 tj=85 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.2 tj=85 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.2 tj=85 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.2 tj=85 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.2 tj=85 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.2 tj=85 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.2 tj=85 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.4 tj=-20 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.4 tj=-20 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.4 tj=-20 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.4 tj=-20 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.4 tj=-20 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.4 tj=-20 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.4 tj=-20 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.4 tj=-20 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.4 tj=85 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.4 tj=85 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.4 tj=85 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.4 tj=85 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.4 tj=85 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.4 tj=85 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.4 tj=85 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=0.4 tj=85 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=1 tj=-20 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=1 tj=-20 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=1 tj=-20 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=1 tj=-20 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=1 tj=-20 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=1 tj=-20 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=1 tj=-20 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=1 tj=-20 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=1 tj=85 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=1 tj=85 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=1 tj=85 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=1 tj=85 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=1 tj=85 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=1 tj=85 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=1 tj=85 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.035 l=1 tj=85 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.1 tj=-20 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.1 tj=-20 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.1 tj=-20 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.1 tj=-20 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.1 tj=-20 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.1 tj=-20 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.1 tj=-20 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.1 tj=-20 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.1 tj=85 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.1 tj=85 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.1 tj=85 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.1 tj=85 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.1 tj=85 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.1 tj=85 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.1 tj=85 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.1 tj=85 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.2 tj=-20 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.2 tj=-20 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.2 tj=-20 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.2 tj=-20 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.2 tj=-20 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.2 tj=-20 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.2 tj=-20 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.2 tj=-20 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.2 tj=85 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.2 tj=85 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.2 tj=85 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.2 tj=85 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.2 tj=85 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.2 tj=85 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.2 tj=85 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.2 tj=85 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.4 tj=-20 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.4 tj=-20 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.4 tj=-20 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.4 tj=-20 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.4 tj=-20 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.4 tj=-20 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.4 tj=-20 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.4 tj=-20 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.4 tj=85 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.4 tj=85 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.4 tj=85 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.4 tj=85 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.4 tj=85 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.4 tj=85 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.4 tj=85 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=0.4 tj=85 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=1 tj=-20 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=1 tj=-20 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=1 tj=-20 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=1 tj=-20 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=1 tj=-20 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=1 tj=-20 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=1 tj=-20 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=1 tj=-20 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=1 tj=85 slow=1 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=1 tj=85 slow=1 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=1 tj=85 slow=1 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=1 tj=85 slow=1 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=1 tj=85 slow=0 vth=2.6 delay=3 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=1 tj=85 slow=0 vth=2.6 delay=3 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=1 tj=85 slow=0 vth=2.6 delay=8 cell=0.3 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1
+r=0.06 l=1 tj=85 slow=0 vth=2.6 delay=8 cell=0.8 acc=1.15 pull=1 set=FET:7,PNP:1,GG:4.7,GZ:16,C14:1e-8,C15:1e-13,C16:1e-13,TV:15,PF:1,PA:1.4,PB:2.4,SK:1,TVS:2,BODY:1

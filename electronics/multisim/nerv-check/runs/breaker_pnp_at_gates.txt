@@ -1,0 +1,28 @@
+today, 1 M | tj=125 tz=125 load=64 vin=58.1 lp=0.3 rp=30 rsg=20 rgs=1e6 | VDS 85.4 VIN 82.3 share 0.51 window 0.45 rise 1.0 C, strike 1.85 off 2.16 us src -18.6 |   
+PNP, 20 ohm | tj=125 tz=125 load=64 vin=58.1 lp=0.3 rp=30 rsg=20 pnp=1 rpc=20 | VDS 85.3 VIN 82.2 share 0.51 window 0.45 rise 1.0 C, strike 1.85 off 2.14 us src -23.9 |   
+PNP, 40 ohm | tj=125 tz=125 load=64 vin=58.1 lp=0.3 rp=30 rsg=20 pnp=1 rpc=40 | VDS 85.3 VIN 82.3 share 0.51 window 0.45 rise 1.0 C, strike 1.85 off 2.14 us src -21.4 |   
+PNP, 80 ohm | tj=125 tz=125 load=64 vin=58.1 lp=0.3 rp=30 rsg=20 pnp=1 rpc=80 | VDS 85.3 VIN 82.3 share 0.51 window 0.45 rise 1.0 C, strike 1.85 off 2.15 us src -20.1 |   
+today, 1 M | tj=125 tz=125 load=0 vin=58.1 lp=0.3 rp=30 rsg=20 rgs=1e6 | VDS 86.6 VIN 83.3 share 0.58 window 0.51 rise 2.0 C, strike 3.69 off 3.90 us src -26.4 |   
+PNP, 20 ohm | tj=125 tz=125 load=0 vin=58.1 lp=0.3 rp=30 rsg=20 pnp=1 rpc=20 | VDS 86.6 VIN 83.3 share 0.58 window 0.5 rise 2.0 C, strike 3.69 off 3.88 us src -33.3 |   
+PNP, 40 ohm | tj=125 tz=125 load=0 vin=58.1 lp=0.3 rp=30 rsg=20 pnp=1 rpc=40 | VDS 86.6 VIN 83.3 share 0.58 window 0.5 rise 2.0 C, strike 3.69 off 3.89 us src -30.3 |   
+PNP, 80 ohm | tj=125 tz=125 load=0 vin=58.1 lp=0.3 rp=30 rsg=20 pnp=1 rpc=80 | VDS 86.6 VIN 83.3 share 0.58 window 0.51 rise 2.0 C, strike 3.69 off 3.89 us src -28.6 |   
+today, 1 M | tj=-10 tz=-10 load=64 vin=58.1 lp=0.3 rp=30 rsg=20 rgs=1e6 | VDS 76.9 VIN 73.8 share 0.12 window 0.12 rise 1.0 C, strike 1.85 off 2.12 us src -26.3 |   
+PNP, 20 ohm | tj=-10 tz=-10 load=64 vin=58.1 lp=0.3 rp=30 rsg=20 pnp=1 rpc=20 | VDS 76.8 VIN 73.8 share 0.12 window 0.12 rise 1.0 C, strike 1.85 off 2.11 us src -31.6 |   
+PNP, 40 ohm | tj=-10 tz=-10 load=64 vin=58.1 lp=0.3 rp=30 rsg=20 pnp=1 rpc=40 | VDS 76.9 VIN 73.8 share 0.12 window 0.12 rise 1.0 C, strike 1.85 off 2.11 us src -28.2 |   
+PNP, 80 ohm | tj=-10 tz=-10 load=64 vin=58.1 lp=0.3 rp=30 rsg=20 pnp=1 rpc=80 | VDS 76.9 VIN 73.8 share 0.12 window 0.12 rise 1.0 C, strike 1.85 off 2.12 us src -26.4 |   
+today, 1 M | tj=125 tz=125 load=64 vin=54.8 lp=0.3 rp=60 rsg=20 rgs=1e6 | VDS 84.5 VIN 81.6 share 0.48 window 0.44 rise 1.0 C, strike 2.07 off 2.42 us src -17.1 |   
+PNP, 20 ohm | tj=125 tz=125 load=64 vin=54.8 lp=0.3 rp=60 rsg=20 pnp=1 rpc=20 | VDS 84.5 VIN 81.5 share 0.48 window 0.44 rise 1.0 C, strike 2.07 off 2.40 us src -22.0 |   
+PNP, 40 ohm | tj=125 tz=125 load=64 vin=54.8 lp=0.3 rp=60 rsg=20 pnp=1 rpc=40 | VDS 84.5 VIN 81.5 share 0.48 window 0.44 rise 1.0 C, strike 2.07 off 2.41 us src -19.6 |   
+PNP, 80 ohm | tj=125 tz=125 load=64 vin=54.8 lp=0.3 rp=60 rsg=20 pnp=1 rpc=80 | VDS 84.5 VIN 81.5 share 0.48 window 0.44 rise 1.0 C, strike 2.07 off 2.41 us src -18.4 |   
+line breaks, PNP gain 250 | tj=125 tz=125 load=0 vin=58.1 lp=0.3 rp=30 rsg=20 pnp=1 bf=250 gopen=1 long=1 span=300 | VDS 79.0 VIN 77.3 share 1.4 window 1.17 rise 39.0 C, strike 3.69 off 26.55 us src -3.2 | Q2: 0.068 J Q3: 0.000 J  
+line breaks, PNP gain 250 | tj=125 tz=125 load=64 vin=58.1 lp=1 rp=30 rsg=20 pnp=1 bf=250 gopen=1 long=1 span=300 | VDS 79.3 VIN 77.7 share 1.06 window 0.99 rise 40.0 C, strike 1.88 off 21.81 us src -2.2 | Q2: 0.056 J Q3: 0.000 J  
+line breaks, PNP gain 250 | tj=125 tz=125 load=0 vin=50.4 lp=0.3 rp=60 rsg=20 pnp=1 bf=250 gopen=1 long=1 span=300 | VDS 75.3 VIN 73.7 share 0.93 window 0.63 rise 28.0 C, strike 4.25 off 23.54 us src -4.3 | Q2: 0.042 J Q3: 0.000 J  
+line breaks, PNP gain 250 | tj=125 tz=125 load=28 vin=50.4 lp=2.5 rp=60 rsg=20 pnp=1 bf=250 gopen=1 long=1 span=300 | VDS 78.6 VIN 77.0 share 1.24 window 1.07 rise 42.0 C, strike 9.59 off 28.39 us src -2.3 | Q2: 0.065 J Q3: 0.000 J  
+line breaks, PNP gain 420 | tj=125 tz=125 load=0 vin=58.1 lp=0.3 rp=30 rsg=20 pnp=1 bf=420 gopen=1 long=1 span=300 | VDS 79.0 VIN 77.4 share 1.12 window 0.88 rise 38.0 C, strike 3.69 off 18.76 us src -4.3 | Q2: 0.051 J Q3: 0.000 J  
+line breaks, PNP gain 420 | tj=125 tz=125 load=64 vin=58.1 lp=1 rp=30 rsg=20 pnp=1 bf=420 gopen=1 long=1 span=300 | VDS 79.3 VIN 77.7 share 0.96 window 0.86 rise 38.0 C, strike 1.88 off 16.75 us src -2.2 | Q2: 0.049 J Q3: 0.000 J  
+line breaks, PNP gain 420 | tj=125 tz=125 load=0 vin=50.4 lp=0.3 rp=60 rsg=20 pnp=1 bf=420 gopen=1 long=1 span=300 | VDS 75.3 VIN 73.7 share 0.76 window 0.5 rise 28.0 C, strike 4.25 off 17.41 us src -6.5 | Q2: 0.033 J Q3: 0.000 J  
+line breaks, PNP gain 420 | tj=125 tz=125 load=28 vin=50.4 lp=2.5 rp=60 rsg=20 pnp=1 bf=420 gopen=1 long=1 span=300 | VDS 78.6 VIN 77.0 share 1.04 window 0.85 rise 37.0 C, strike 9.59 off 25.83 us src -2.8 | Q2: 0.052 J Q3: 0.000 J  
+line breaks, PNP gain 120 | tj=-10 tz=-10 load=0 vin=58.1 lp=0.3 rp=30 rsg=20 pnp=1 bf=120 gopen=1 long=1 span=300 | VDS 72.6 VIN 70.4 share 0.26 window 0.2 rise 30.0 C, strike 3.69 off 21.25 us src -2.6 | Q2: 0.043 J Q3: 0.000 J  
+line breaks, PNP gain 120 | tj=-10 tz=-10 load=64 vin=58.1 lp=1 rp=30 rsg=20 pnp=1 bf=120 gopen=1 long=1 span=300 | VDS 72.2 VIN 70.1 share 0.15 window 0.11 rise 17.0 C, strike 1.88 off 15.60 us src -2.3 | Q2: 0.023 J Q3: 0.000 J  
+line breaks, PNP gain 120 | tj=-10 tz=-10 load=0 vin=50.4 lp=0.3 rp=60 rsg=20 pnp=1 bf=120 gopen=1 long=1 span=300 | VDS 70.1 VIN 67.9 share 0.17 window 0.12 rise 21.0 C, strike 4.24 off 17.33 us src -2.7 | Q2: 0.025 J Q3: 0.000 J  
+line breaks, PNP gain 120 | tj=-10 tz=-10 load=28 vin=50.4 lp=2.5 rp=60 rsg=20 pnp=1 bf=120 gopen=1 long=1 span=300 | VDS 72.0 VIN 69.9 share 0.16 window 0.11 rise 18.0 C, strike 9.59 off 22.90 us src -2.4 | Q2: 0.024 J Q3: 0.000 J  

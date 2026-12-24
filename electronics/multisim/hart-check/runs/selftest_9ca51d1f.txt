@@ -1,0 +1,167 @@
+{"aq": "24", "board": "pro", "loon": "scratch/h9ca.loon", "low": "0", "pump": "86", "run": "seq"}
+  TRIP_LOW 3.22 V at 75 us, CP1 10.71 V
+  outputs off for 5 ms: CP1 10.99 V
+  reset for 30 ms: CP1 11.00 V
+  100 ms later: CP1 11.00 V
+  outputs on: CP1 falls to 9.70 V; after 2 ms the gates are at 8.89 and 8.68 V
+  lowest gate from 2 ms on 8.68 V, last under 9 V at 7.1 ms, 9.78 V at 60 ms with CP1 10.87 V
+  D7 backwards: at most -0 V (AFE_BAT_D 50, B_FUSED 50)
+  D33 backwards: at most -0 V (B_NEG 0, NEG_CLAMP 0)
+  D31 backwards: at most 51 V (AFE_PACK 51, NEG_CLAMP 0)
+  D32 backwards: at most 51 V (AFE_LD 52, NEG_CLAMP 0)
+  D13 backwards: at most 11 V (CHG_GB 61, CHG_DRV 50)
+  D15 backwards: at most 13 V (LAT_N 63, CHG_PD 50)
+  D14 backwards: at most 60 V (DSG_GB 60, DSG_DRV 0)
+  D16 backwards: at most 63 V (LAT_N 63, DSG_PD 0)
+  D30 backwards: at most 63 V (LAT_N 63, DSG_SWPD 0)
+  D19 backwards: at most 0 V (SEC_SET 0, SEC_COUT 0)
+  D20 backwards: at most 15 V (LAT_N 63, LAT_PD 48)
+  D38 backwards: at most 75 V (TRIP_C 75, TRIP_N 0)
+  D35 backwards: at most 75 V (TRIP_N 75, TRIP_PD 0)
+  D36 backwards: at most 75 V (TRIP_N 75, TRIP_SWPD -0)
+  D37 backwards: at most 84 V (TRIP_N 75, TRIP_PBD -9)
+  D39 backwards: at most 120 V (TRIP_N 75, TRIP_RD -45)
+  D34 backwards: at most 0 V (WAKE_BTN 0, BTN_SENSE 0)
+  this run leaves out: R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 R22 C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C20 C21 C23 C24 C25 U9 C27 U7 R91 C64 L2 R92 R93 R94 C65 C66 C67 C68 U1 R26 C28 R61 C48 R62 C49 R63 C50 R64 C51 R65 C52 R66 C53 R67 C54 R68 C55 R69 C56 R70 C57 R71 C58 R72 C59 U2 R73 U10 R41 R42 R43 R44 U3 L1 C36 C37 C38 C39 C40 C41 C42 C43 C44 R54 C45 C46 R55 U8 R56 C47 U4 R45 R46 R47 R48 R49 R50 D2 D3 D4 D5 Q17 R95 C69 R96 Q18 R97 U5 U6 C31 C71 C32 C73 C33 C34 C72 R51 R52 C35 R53 R98 Q23 D24
+  PASS for the parts it models
+{"aq": "24", "board": "pro", "loon": "scratch/h9ca.loon", "low": "0", "pump": "50", "run": "seq", "tj": "-20"}
+  TRIP_LOW 3.20 V at 75 us, CP1 9.21 V
+  outputs off for 5 ms: CP1 9.67 V
+  reset for 30 ms: CP1 11.00 V
+  100 ms later: CP1 11.00 V
+  outputs on: CP1 falls to 9.66 V; after 2 ms the gates are at 8.71 and 8.49 V
+  lowest gate from 2 ms on 8.37 V, last under 9 V at 60.0 ms, 8.37 V at 60 ms with CP1 9.53 V
+  D7 backwards: at most -0 V (AFE_BAT_D 50, B_FUSED 50)
+  D33 backwards: at most -1 V (B_NEG 0, NEG_CLAMP 1)
+  D31 backwards: at most 50 V (AFE_PACK 51, NEG_CLAMP 1)
+  D32 backwards: at most 51 V (AFE_LD 51, NEG_CLAMP 1)
+  D13 backwards: at most 10 V (CHG_GB 60, CHG_DRV 50)
+  D15 backwards: at most 13 V (LAT_N 63, CHG_PD 50)
+  D14 backwards: at most 59 V (DSG_GB 59, DSG_DRV 0)
+  D16 backwards: at most 63 V (LAT_N 63, DSG_PD 0)
+  D30 backwards: at most 63 V (LAT_N 63, DSG_SWPD 0)
+  D19 backwards: at most 0 V (SEC_SET 0, SEC_COUT 0)
+  D20 backwards: at most 15 V (LAT_N 63, LAT_PD 48)
+  D38 backwards: at most 74 V (TRIP_C 74, TRIP_N 0)
+  D35 backwards: at most 74 V (TRIP_N 75, TRIP_PD 0)
+  D36 backwards: at most 75 V (TRIP_N 75, TRIP_SWPD 0)
+  D37 backwards: at most 82 V (TRIP_N 75, TRIP_PBD -8)
+  D39 backwards: at most 119 V (TRIP_N 75, TRIP_RD -44)
+  D34 backwards: at most 0 V (WAKE_BTN 0, BTN_SENSE 0)
+  FAIL Q1: gate 8.6 V over source with the pack on, needs 9 to 17 (60 ms after switching on again)
+  FAIL Q2: gate 8.6 V over source with the pack on, needs 9 to 17 (60 ms after switching on again)
+  FAIL Q5: gate 8.4 V over source with the pack on, needs 9 to 17 (60 ms after switching on again)
+  FAIL Q6: gate 8.4 V over source with the pack on, needs 9 to 17 (60 ms after switching on again)
+  this run leaves out: R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 R22 C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C20 C21 C23 C24 C25 U9 C27 U7 R91 C64 L2 R92 R93 R94 C65 C66 C67 C68 U1 R26 C28 R61 C48 R62 C49 R63 C50 R64 C51 R65 C52 R66 C53 R67 C54 R68 C55 R69 C56 R70 C57 R71 C58 R72 C59 U2 R73 U10 R41 R42 R43 R44 U3 L1 C36 C37 C38 C39 C40 C41 C42 C43 C44 R54 C45 C46 R55 U8 R56 C47 U4 R45 R46 R47 R48 R49 R50 D2 D3 D4 D5 Q17 R95 C69 R96 Q18 R97 U5 U6 C31 C71 C32 C73 C33 C34 C72 R51 R52 C35 R53 R98 Q23 D24
+  4 limits failed
+{"aq": "24", "board": "pro", "loon": "scratch/h9ca.loon", "low": "0", "pump": "86", "run": "seq", "tj": "85", "vgr": "2.15"}
+  TRIP_LOW 3.23 V at 75 us, CP1 10.71 V
+  outputs off for 5 ms: CP1 10.99 V
+  reset for 30 ms: CP1 11.00 V
+  100 ms later: CP1 11.00 V
+  outputs on: CP1 falls to 9.69 V; after 2 ms the gates are at 9.01 and 8.80 V
+  lowest gate from 2 ms on 8.80 V, last under 9 V at 5.2 ms, 9.92 V at 60 ms with CP1 10.86 V
+  D7 backwards: at most -0 V (AFE_BAT_D 50, B_FUSED 50)
+  D33 backwards: at most -0 V (B_NEG 0, NEG_CLAMP 0)
+  D31 backwards: at most 51 V (AFE_PACK 51, NEG_CLAMP 0)
+  D32 backwards: at most 51 V (AFE_LD 52, NEG_CLAMP 0)
+  D13 backwards: at most 11 V (CHG_GB 61, CHG_DRV 50)
+  D15 backwards: at most 11 V (LAT_N 61, CHG_PD 50)
+  D14 backwards: at most 60 V (DSG_GB 60, DSG_DRV 0)
+  D16 backwards: at most 61 V (LAT_N 61, DSG_PD 0)
+  D30 backwards: at most 61 V (LAT_N 61, DSG_SWPD 0)
+  D19 backwards: at most 0 V (SEC_SET 0, SEC_COUT 0)
+  D20 backwards: at most 13 V (LAT_N 61, LAT_PD 48)
+  D38 backwards: at most 71 V (TRIP_C 71, TRIP_N 0)
+  D35 backwards: at most 70 V (TRIP_N 71, TRIP_PD 0)
+  D36 backwards: at most 70 V (TRIP_N 71, TRIP_SWPD 0)
+  D37 backwards: at most 80 V (TRIP_N 71, TRIP_PBD -9)
+  D39 backwards: at most 121 V (TRIP_N 71, TRIP_RD -51)
+  D34 backwards: at most 0 V (WAKE_BTN 0, BTN_SENSE 0)
+  this run leaves out: R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 R22 C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C20 C21 C23 C24 C25 U9 C27 U7 R91 C64 L2 R92 R93 R94 C65 C66 C67 C68 U1 R26 C28 R61 C48 R62 C49 R63 C50 R64 C51 R65 C52 R66 C53 R67 C54 R68 C55 R69 C56 R70 C57 R71 C58 R72 C59 U2 R73 U10 R41 R42 R43 R44 U3 L1 C36 C37 C38 C39 C40 C41 C42 C43 C44 R54 C45 C46 R55 U8 R56 C47 U4 R45 R46 R47 R48 R49 R50 D2 D3 D4 D5 Q17 R95 C69 R96 Q18 R97 U5 U6 C31 C71 C32 C73 C33 C34 C72 R51 R52 C35 R53 R98 Q23 D24
+  PASS for the parts it models
+{"aq": "24", "board": "pro", "loon": "scratch/h9ca.loon", "low": "1", "pump": "86", "run": "seq"}
+  TRIP_LOW 3.22 V at 75 us, CP1 10.71 V
+  outputs left on for 15 ms: CP1 -0.68 V
+  outputs off for 5 ms: CP1 0.30 V
+  reset for 30 ms: CP1 5.75 V
+  100 ms later: CP1 11.00 V
+  outputs on: CP1 falls to 9.70 V; after 2 ms the gates are at 8.89 and 8.68 V
+  lowest gate from 2 ms on 8.68 V, last under 9 V at 7.1 ms, 9.78 V at 60 ms with CP1 10.87 V
+  D7 backwards: at most -0 V (AFE_BAT_D 50, B_FUSED 50)
+  D33 backwards: at most -0 V (B_NEG 0, NEG_CLAMP 0)
+  D31 backwards: at most 51 V (AFE_PACK 51, NEG_CLAMP 0)
+  D32 backwards: at most 51 V (AFE_LD 52, NEG_CLAMP 0)
+  D13 backwards: at most 11 V (CHG_GB 61, CHG_DRV 50)
+  D15 backwards: at most 16 V (LAT_N 63, CHG_PD 47)
+  D14 backwards: at most 60 V (DSG_GB 60, DSG_DRV 0)
+  D16 backwards: at most 64 V (LAT_N 63, DSG_PD -1)
+  D30 backwards: at most 63 V (LAT_N 63, DSG_SWPD 0)
+  D19 backwards: at most 0 V (SEC_SET 0, SEC_COUT 0)
+  D20 backwards: at most 16 V (LAT_N 63, LAT_PD 47)
+  D38 backwards: at most 75 V (TRIP_C 75, TRIP_N 0)
+  D35 backwards: at most 75 V (TRIP_N 75, TRIP_PD 0)
+  D36 backwards: at most 75 V (TRIP_N 75, TRIP_SWPD 0)
+  D37 backwards: at most 84 V (TRIP_N 75, TRIP_PBD -9)
+  D39 backwards: at most 120 V (TRIP_N 75, TRIP_RD -45)
+  D34 backwards: at most 0 V (WAKE_BTN 0, BTN_SENSE 0)
+  this run leaves out: R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 R22 C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C20 C21 C23 C24 C25 U9 C27 U7 R91 C64 L2 R92 R93 R94 C65 C66 C67 C68 U1 R26 C28 R61 C48 R62 C49 R63 C50 R64 C51 R65 C52 R66 C53 R67 C54 R68 C55 R69 C56 R70 C57 R71 C58 R72 C59 U2 R73 U10 R41 R42 R43 R44 U3 L1 C36 C37 C38 C39 C40 C41 C42 C43 C44 R54 C45 C46 R55 U8 R56 C47 U4 R45 R46 R47 R48 R49 R50 D2 D3 D4 D5 Q17 R95 C69 R96 Q18 R97 U5 U6 C31 C71 C32 C73 C33 C34 C72 R51 R52 C35 R53 R98 Q23 D24
+  PASS for the parts it models
+{"aq": "24", "board": "pro", "loon": "scratch/h9ca.loon", "low": "1", "pump": "50", "run": "seq", "tj": "-20"}
+  TRIP_LOW 3.20 V at 75 us, CP1 9.21 V
+  outputs left on for 15 ms: CP1 -0.68 V
+  outputs off for 5 ms: CP1 -0.07 V
+  reset for 30 ms: CP1 3.08 V
+  100 ms later: CP1 11.00 V
+  outputs on: CP1 falls to 9.66 V; after 2 ms the gates are at 8.71 and 8.49 V
+  lowest gate from 2 ms on 8.37 V, last under 9 V at 60.0 ms, 8.37 V at 60 ms with CP1 9.53 V
+  D7 backwards: at most -0 V (AFE_BAT_D 50, B_FUSED 50)
+  D33 backwards: at most -1 V (B_NEG 0, NEG_CLAMP 1)
+  D31 backwards: at most 50 V (AFE_PACK 51, NEG_CLAMP 1)
+  D32 backwards: at most 51 V (AFE_LD 51, NEG_CLAMP 1)
+  D13 backwards: at most 10 V (CHG_GB 60, CHG_DRV 50)
+  D15 backwards: at most 17 V (LAT_N 63, CHG_PD 47)
+  D14 backwards: at most 59 V (DSG_GB 59, DSG_DRV 0)
+  D16 backwards: at most 64 V (LAT_N 63, DSG_PD -1)
+  D30 backwards: at most 63 V (LAT_N 63, DSG_SWPD 0)
+  D19 backwards: at most 0 V (SEC_SET 0, SEC_COUT 0)
+  D20 backwards: at most 17 V (LAT_N 63, LAT_PD 47)
+  D38 backwards: at most 74 V (TRIP_C 74, TRIP_N 0)
+  D35 backwards: at most 74 V (TRIP_N 75, TRIP_PD 0)
+  D36 backwards: at most 75 V (TRIP_N 75, TRIP_SWPD 0)
+  D37 backwards: at most 82 V (TRIP_N 75, TRIP_PBD -8)
+  D39 backwards: at most 119 V (TRIP_N 75, TRIP_RD -44)
+  D34 backwards: at most 0 V (WAKE_BTN 0, BTN_SENSE 0)
+  FAIL Q1: gate 8.6 V over source with the pack on, needs 9 to 17 (60 ms after switching on again)
+  FAIL Q2: gate 8.6 V over source with the pack on, needs 9 to 17 (60 ms after switching on again)
+  FAIL Q5: gate 8.4 V over source with the pack on, needs 9 to 17 (60 ms after switching on again)
+  FAIL Q6: gate 8.4 V over source with the pack on, needs 9 to 17 (60 ms after switching on again)
+  this run leaves out: R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 R22 C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C20 C21 C23 C24 C25 U9 C27 U7 R91 C64 L2 R92 R93 R94 C65 C66 C67 C68 U1 R26 C28 R61 C48 R62 C49 R63 C50 R64 C51 R65 C52 R66 C53 R67 C54 R68 C55 R69 C56 R70 C57 R71 C58 R72 C59 U2 R73 U10 R41 R42 R43 R44 U3 L1 C36 C37 C38 C39 C40 C41 C42 C43 C44 R54 C45 C46 R55 U8 R56 C47 U4 R45 R46 R47 R48 R49 R50 D2 D3 D4 D5 Q17 R95 C69 R96 Q18 R97 U5 U6 C31 C71 C32 C73 C33 C34 C72 R51 R52 C35 R53 R98 Q23 D24
+  4 limits failed
+{"aq": "24", "board": "pro", "loon": "scratch/h9ca.loon", "low": "1", "pump": "86", "run": "seq", "tj": "85", "vgr": "2.15"}
+  TRIP_LOW 3.23 V at 75 us, CP1 10.71 V
+  outputs left on for 15 ms: CP1 -0.68 V
+  outputs off for 5 ms: CP1 0.30 V
+  reset for 30 ms: CP1 5.75 V
+  100 ms later: CP1 11.00 V
+  outputs on: CP1 falls to 9.69 V; after 2 ms the gates are at 9.01 and 8.80 V
+  lowest gate from 2 ms on 8.80 V, last under 9 V at 5.3 ms, 9.92 V at 60 ms with CP1 10.86 V
+  D7 backwards: at most -0 V (AFE_BAT_D 50, B_FUSED 50)
+  D33 backwards: at most -0 V (B_NEG 0, NEG_CLAMP 0)
+  D31 backwards: at most 51 V (AFE_PACK 51, NEG_CLAMP 0)
+  D32 backwards: at most 51 V (AFE_LD 52, NEG_CLAMP 0)
+  D13 backwards: at most 11 V (CHG_GB 61, CHG_DRV 50)
+  D15 backwards: at most 15 V (LAT_N 62, CHG_PD 46)
+  D14 backwards: at most 60 V (DSG_GB 60, DSG_DRV 0)
+  D16 backwards: at most 63 V (LAT_N 62, DSG_PD -1)
+  D30 backwards: at most 62 V (LAT_N 62, DSG_SWPD 0)
+  D19 backwards: at most 0 V (SEC_SET 0, SEC_COUT 0)
+  D20 backwards: at most 15 V (LAT_N 62, LAT_PD 46)
+  D38 backwards: at most 70 V (TRIP_C 70, TRIP_N 0)
+  D35 backwards: at most 70 V (TRIP_N 70, TRIP_PD 0)
+  D36 backwards: at most 70 V (TRIP_N 70, TRIP_SWPD 0)
+  D37 backwards: at most 79 V (TRIP_N 70, TRIP_PBD -9)
+  D39 backwards: at most 120 V (TRIP_N 70, TRIP_RD -51)
+  D34 backwards: at most 0 V (WAKE_BTN 0, BTN_SENSE 0)
+  this run leaves out: R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 R22 C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C20 C21 C23 C24 C25 U9 C27 U7 R91 C64 L2 R92 R93 R94 C65 C66 C67 C68 U1 R26 C28 R61 C48 R62 C49 R63 C50 R64 C51 R65 C52 R66 C53 R67 C54 R68 C55 R69 C56 R70 C57 R71 C58 R72 C59 U2 R73 U10 R41 R42 R43 R44 U3 L1 C36 C37 C38 C39 C40 C41 C42 C43 C44 R54 C45 C46 R55 U8 R56 C47 U4 R45 R46 R47 R48 R49 R50 D2 D3 D4 D5 Q17 R95 C69 R96 Q18 R97 U5 U6 C31 C71 C32 C73 C33 C34 C72 R51 R52 C35 R53 R98 Q23 D24
+  PASS for the parts it models

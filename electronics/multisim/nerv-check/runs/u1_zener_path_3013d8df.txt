@@ -1,0 +1,3 @@
+VIN_F -73.3 to 0.0 V, U1's ground -72.6 to 0.2 V | to U1's ground: IN -0.7 to -0.2 V, VS 53.9 to 83.0 V, OUT 54.6 to 83.7 V | U3's pins at most 54.8 V, limit 85 | FAIL
+VIN_F -73.3 to 0.0 V, U1's ground -72.8 to 0.2 V | to U1's ground: IN -0.5 to -0.2 V, VS 53.9 to 81.4 V, OUT 54.6 to 83.8 V | U3's pins at most 54.8 V, limit 85 | FAIL
+VIN_F -73.3 to 0.0 V, U1's ground -72.8 to 0.2 V | to U1's ground: IN -0.5 to -0.2 V, VS 53.9 to 69.0 V, OUT 54.6 to 83.8 V | U3's pins at most 54.8 V, limit 85 | FAIL

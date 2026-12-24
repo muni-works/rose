@@ -1,0 +1,65 @@
+high=71.2 rlow=0.5 from=0 cp=0 | bus 82.0 V, port 82.2 V | most loaded D61: 0.175 J, 15.6 A, junction 190 C (OVER ITS LIMIT) | the others 0.016 J, 1.7 A at most | in all 0.29 J | most for all together 0.19 J
+high=71.2 rlow=0.5 from=0 cp=20 | bus 80.3 V, port 80.5 V | most loaded D61: 0.164 J, 12.8 A, junction 165 C (OVER ITS LIMIT) | the others 0.007 J, 1.3 A at most | in all 0.29 J | most for all together 0.28 J
+high=71.2 rlow=0.5 from=1 cp=0 | bus 82.0 V, port 82.2 V | most loaded D61: 0.179 J, 15.9 A, junction 192 C (OVER ITS LIMIT) | the others 0.015 J, 1.6 A at most | in all 0.29 J | most for all together 0.18 J
+high=71.2 rlow=0.5 from=1 cp=20 | bus 80.2 V, port 80.4 V | most loaded D61: 0.166 J, 13.1 A, junction 168 C (OVER ITS LIMIT) | the others 0.006 J, 1.2 A at most | in all 0.29 J | most for all together 0.27 J
+high=71.2 rlow=1 from=0 cp=0 | bus 83.8 V, port 83.9 V | most loaded D61: 0.138 J, 11.1 A, junction 165 C (OVER ITS LIMIT) | the others 0.022 J, 2.1 A at most | in all 0.29 J | most for all together 0.27 J
+high=71.2 rlow=1 from=0 cp=20 | bus 81.9 V, port 82.1 V | most loaded D61: 0.138 J, 9.5 A, junction 144 C (alive) | the others 0.011 J, 1.7 A at most | in all 0.29 J | most for all together 0.39 J
+high=71.2 rlow=1 from=1 cp=0 | bus 83.8 V, port 84.0 V | most loaded D61: 0.141 J, 11.3 A, junction 167 C (OVER ITS LIMIT) | the others 0.021 J, 2.1 A at most | in all 0.29 J | most for all together 0.27 J
+high=71.2 rlow=1 from=1 cp=20 | bus 81.9 V, port 82.1 V | most loaded D61: 0.140 J, 9.7 A, junction 145 C (alive) | the others 0.010 J, 1.7 A at most | in all 0.29 J | most for all together 0.38 J
+high=71.2 rlow=1.5 from=0 cp=0 | bus 84.9 V, port 85.0 V | most loaded D61: 0.115 J, 8.7 A, junction 150 C (alive) | the others 0.026 J, 2.4 A at most | in all 0.29 J | most for all together 0.36 J
+high=71.2 rlow=1.5 from=0 cp=20 | bus 82.8 V, port 83.0 V | most loaded D61: 0.119 J, 7.6 A, junction 131 C (alive) | the others 0.014 J, 1.9 A at most | in all 0.29 J | most for all together 0.51 J
+high=71.2 rlow=1.5 from=1 cp=0 | bus 84.9 V, port 85.2 V | most loaded D61: 0.117 J, 8.8 A, junction 152 C (alive) | the others 0.025 J, 2.3 A at most | in all 0.29 J | most for all together 0.35 J
+high=71.2 rlow=1.5 from=1 cp=20 | bus 82.8 V, port 83.1 V | most loaded D61: 0.120 J, 7.7 A, junction 132 C (alive) | the others 0.013 J, 1.9 A at most | in all 0.29 J | most for all together 0.49 J
+high=71.2 rlow=2.5 from=0 cp=0 | bus 86.3 V, port 86.3 V | most loaded D61: 0.088 J, 6.1 A, junction 132 C (alive) | the others 0.030 J, 2.7 A at most | in all 0.29 J | most for all together 0.54 J
+high=71.2 rlow=2.5 from=0 cp=20 | bus 83.8 V, port 83.9 V | most loaded D61: 0.093 J, 5.3 A, junction 117 C (alive) | the others 0.017 J, 2.2 A at most | in all 0.29 J | most for all together 0.74 J
+high=71.2 rlow=2.5 from=1 cp=0 | bus 86.3 V, port 86.6 V | most loaded D61: 0.090 J, 6.2 A, junction 133 C (alive) | the others 0.030 J, 2.6 A at most | in all 0.29 J | most for all together 0.53 J
+high=71.2 rlow=2.5 from=1 cp=20 | bus 83.8 V, port 84.1 V | most loaded D61: 0.094 J, 5.4 A, junction 118 C (alive) | the others 0.016 J, 2.1 A at most | in all 0.29 J | most for all together 0.71 J
+high=71.2 rlow=3.5 from=0 cp=0 | bus 87.0 V, port 87.1 V | most loaded D61: 0.073 J, 4.7 A, junction 122 C (alive) | the others 0.033 J, 2.8 A at most | in all 0.29 J | most for all together 0.72 J
+high=71.2 rlow=3.5 from=0 cp=20 | bus 84.3 V, port 84.4 V | most loaded D61: 0.076 J, 4.1 A, junction 110 C (alive) | the others 0.019 J, 2.3 A at most | in all 0.29 J | most for all together 0.97 J
+high=71.2 rlow=3.5 from=1 cp=0 | bus 87.0 V, port 87.4 V | most loaded D61: 0.074 J, 4.8 A, junction 123 C (alive) | the others 0.033 J, 2.8 A at most | in all 0.29 J | most for all together 0.70 J
+high=71.2 rlow=3.5 from=1 cp=20 | bus 84.3 V, port 84.7 V | most loaded D61: 0.077 J, 4.2 A, junction 110 C (alive) | the others 0.018 J, 2.3 A at most | in all 0.29 J | most for all together 0.94 J
+high=74.6 rlow=0.5 from=0 cp=0 | bus 84.1 V, port 84.2 V | most loaded D61: 0.204 J, 17.8 A, junction 206 C (OVER ITS LIMIT) | the others 0.011 J, 1.3 A at most | in all 0.29 J | most for all together 0.14 J
+high=74.6 rlow=0.5 from=0 cp=20 | bus 81.9 V, port 82.1 V | most loaded D61: 0.188 J, 14.5 A, junction 175 C (OVER ITS LIMIT) | the others 0.002 J, 0.8 A at most | in all 0.29 J | most for all together 0.25 J
+high=74.6 rlow=0.5 from=1 cp=0 | bus 84.0 V, port 84.1 V | most loaded D61: 0.208 J, 18.1 A, junction 209 C (OVER ITS LIMIT) | the others 0.010 J, 1.2 A at most | in all 0.29 J | most for all together 0.14 J
+high=74.6 rlow=0.5 from=1 cp=20 | bus 81.7 V, port 81.9 V | most loaded D61: 0.189 J, 14.8 A, junction 177 C (OVER ITS LIMIT) | the others 0.002 J, 0.7 A at most | in all 0.29 J | most for all together 0.24 J
+high=74.6 rlow=1 from=0 cp=0 | bus 86.1 V, port 86.2 V | most loaded D61: 0.163 J, 12.7 A, junction 178 C (OVER ITS LIMIT) | the others 0.018 J, 1.8 A at most | in all 0.29 J | most for all together 0.21 J
+high=74.6 rlow=1 from=0 cp=20 | bus 83.7 V, port 83.9 V | most loaded D61: 0.164 J, 10.8 A, junction 151 C (alive) | the others 0.006 J, 1.3 A at most | in all 0.29 J | most for all together 0.34 J
+high=74.6 rlow=1 from=1 cp=0 | bus 86.1 V, port 86.3 V | most loaded D61: 0.166 J, 12.9 A, junction 180 C (OVER ITS LIMIT) | the others 0.017 J, 1.7 A at most | in all 0.29 J | most for all together 0.21 J
+high=74.6 rlow=1 from=1 cp=20 | bus 83.7 V, port 83.9 V | most loaded D61: 0.166 J, 11.0 A, junction 153 C (alive) | the others 0.005 J, 1.2 A at most | in all 0.29 J | most for all together 0.33 J
+high=74.6 rlow=1.5 from=0 cp=0 | bus 87.4 V, port 87.5 V | most loaded D61: 0.138 J, 9.9 A, junction 161 C (alive) | the others 0.022 J, 2.1 A at most | in all 0.29 J | most for all together 0.30 J
+high=74.6 rlow=1.5 from=0 cp=20 | bus 84.8 V, port 84.9 V | most loaded D61: 0.145 J, 8.6 A, junction 137 C (alive) | the others 0.008 J, 1.5 A at most | in all 0.29 J | most for all together 0.45 J
+high=74.6 rlow=1.5 from=1 cp=0 | bus 87.4 V, port 87.6 V | most loaded D61: 0.140 J, 10.1 A, junction 162 C (alive) | the others 0.021 J, 2.0 A at most | in all 0.29 J | most for all together 0.29 J
+high=74.6 rlow=1.5 from=1 cp=20 | bus 84.7 V, port 85.0 V | most loaded D61: 0.146 J, 8.7 A, junction 138 C (alive) | the others 0.008 J, 1.5 A at most | in all 0.29 J | most for all together 0.44 J
+high=74.6 rlow=2.5 from=0 cp=0 | bus 88.9 V, port 89.0 V | most loaded D61: 0.107 J, 7.0 A, junction 140 C (alive) | the others 0.027 J, 2.4 A at most | in all 0.29 J | most for all together 0.47 J
+high=74.6 rlow=2.5 from=0 cp=20 | bus 85.9 V, port 86.0 V | most loaded D61: 0.116 J, 6.0 A, junction 123 C (alive) | the others 0.011 J, 1.8 A at most | in all 0.29 J | most for all together 0.67 J
+high=74.6 rlow=2.5 from=1 cp=0 | bus 88.9 V, port 89.2 V | most loaded D61: 0.109 J, 7.1 A, junction 141 C (alive) | the others 0.027 J, 2.4 A at most | in all 0.29 J | most for all together 0.45 J
+high=74.6 rlow=2.5 from=1 cp=20 | bus 85.9 V, port 86.2 V | most loaded D61: 0.117 J, 6.2 A, junction 124 C (alive) | the others 0.011 J, 1.8 A at most | in all 0.29 J | most for all together 0.65 J
+high=74.6 rlow=3.5 from=0 cp=0 | bus 89.8 V, port 89.9 V | most loaded D61: 0.089 J, 5.4 A, junction 128 C (alive) | the others 0.030 J, 2.6 A at most | in all 0.29 J | most for all together 0.64 J
+high=74.6 rlow=3.5 from=0 cp=20 | bus 86.5 V, port 86.6 V | most loaded D61: 0.096 J, 4.7 A, junction 116 C (alive) | the others 0.013 J, 2.0 A at most | in all 0.29 J | most for all together 0.89 J
+high=74.6 rlow=3.5 from=1 cp=0 | bus 89.8 V, port 90.1 V | most loaded D61: 0.090 J, 5.5 A, junction 129 C (alive) | the others 0.030 J, 2.6 A at most | in all 0.29 J | most for all together 0.62 J
+high=74.6 rlow=3.5 from=1 cp=20 | bus 86.5 V, port 86.8 V | most loaded D61: 0.097 J, 4.7 A, junction 116 C (alive) | the others 0.013 J, 1.9 A at most | in all 0.29 J | most for all together 0.86 J
+-- others
+rlow=1.5 rhigh=1.5 | bus 81.2 V, port 81.3 V | most loaded D61: 0.090 J, 6.8 A, junction 134 C (alive) | the others 0.030 J, 2.8 A at most | in all 0.29 J | most for all together 0.58 J
+rlow=1 rhigh=1 | bus 79.6 V, port 79.7 V | most loaded D61: 0.102 J, 8.5 A, junction 142 C (alive) | the others 0.028 J, 2.7 A at most | in all 0.29 J | most for all together 0.49 J
+low=71.2 | bus 86.6 V, port 86.7 V | most loaded D61: 0.064 J, 5.6 A, junction 127 C (alive) | the others 0.032 J, 2.7 A at most | in all 0.29 J | most for all together 0.52 J
+low=67.8 | bus 85.8 V, port 85.9 V | most loaded D61: 0.090 J, 7.1 A, junction 138 C (alive) | the others 0.029 J, 2.6 A at most | in all 0.29 J | most for all together 0.44 J
+at=0 | bus 84.9 V, port 85.0 V | most loaded D3: 0.116 J, 8.7 A, junction 150 C (alive) | the others 0.026 J, 2.3 A at most | in all 0.29 J | most for all together 0.36 J
+at=0 from=1 | bus 84.9 V, port 85.3 V | most loaded D3: 0.116 J, 8.7 A, junction 150 C (alive) | the others 0.027 J, 2.4 A at most | in all 0.29 J | most for all together 0.36 J
+at=5 | bus 85.0 V, port 85.1 V | most loaded D66: 0.114 J, 8.6 A, junction 149 C (alive) | the others 0.026 J, 2.4 A at most | in all 0.29 J | most for all together 0.37 J
+selfheat=0 | bus 83.1 V, port 83.2 V | most loaded D61: 0.129 J, 9.8 A, junction 159 C (alive) | the others 0.024 J, 2.2 A at most | in all 0.29 J | most for all together 0.30 J
+selfheat=0 rlow=0.5 | bus 78.2 V, port 78.5 V | most loaded D61: 0.221 J, 19.3 A, junction 225 C (OVER ITS LIMIT) | the others 0.009 J, 0.9 A at most | in all 0.29 J | most for all together 0.13 J
+tj=25 | bus 81.1 V, port 81.2 V | most loaded D61: 0.114 J, 8.9 A, junction 89 C (alive) | the others 0.027 J, 2.5 A at most | in all 0.29 J | most for all together 0.74 J
+low=64.4 high=64.4 rhigh=1.5 | bus 75.3 V, port 75.4 V | most loaded D66: 0.039 J, 3.6 A, junction 110 C (alive) | the others 0.039 J, 3.6 A at most | in all 0.29 J | most for all together 0.86 J
+h=0.25 | bus 84.9 V, port 85.0 V | most loaded D61: 0.115 J, 8.7 A, junction 150 C (alive) | the others 0.026 J, 2.4 A at most | in all 0.29 J | most for all together 0.36 J
+a=6 | bus 84.5 V, port 84.6 V | most loaded D61: 0.118 J, 8.9 A, junction 135 C (alive) | the others 0.025 J, 2.3 A at most | in all 0.29 J | most for all together 0.50 J
+a=10 | bus 85.4 V, port 85.5 V | most loaded D61: 0.112 J, 8.4 A, junction 164 C (OVER ITS LIMIT) | the others 0.026 J, 2.4 A at most | in all 0.29 J | most for all together 0.28 J
+p=200 | bus 72.4 V, port 72.5 V | most loaded D61: 0.016 J, 2.3 A, junction 95 C (alive) | the others 0.000 J, 0.0 A at most | in all 0.03 J | most for all together 0.36 J
+ms=0.3 p=950 | bus 80.1 V, port 80.2 V | most loaded D61: 0.138 J, 6.0 A, junction 143 C (alive) | the others 0.022 J, 1.1 A at most | in all 0.29 J | most for all together 0.46 J
+spread 1 V rlow=0.5 | bus 84.4 V, port 84.5 V | most loaded D61: 0.111 J, 10.6 A, junction 158 C (alive) | the others 0.025 J, 2.2 A at most | in all 0.29 J | most for all together 0.31 J
+spread 1 V rlow=1 | bus 85.6 V, port 85.7 V | most loaded D61: 0.086 J, 7.6 A, junction 141 C (alive) | the others 0.029 J, 2.5 A at most | in all 0.29 J | most for all together 0.40 J
+spread 2 V rlow=0.5 | bus 84.0 V, port 84.1 V | most loaded D61: 0.122 J, 11.5 A, junction 163 C (OVER ITS LIMIT) | the others 0.023 J, 2.1 A at most | in all 0.29 J | most for all together 0.28 J
+spread 2 V rlow=1 | bus 85.3 V, port 85.4 V | most loaded D61: 0.096 J, 8.2 A, junction 145 C (alive) | the others 0.027 J, 2.4 A at most | in all 0.29 J | most for all together 0.38 J
+spread 3 V rlow=0.5 | bus 83.6 V, port 83.7 V | most loaded D61: 0.134 J, 12.3 A, junction 169 C (OVER ITS LIMIT) | the others 0.021 J, 2.0 A at most | in all 0.29 J | most for all together 0.26 J
+spread 3 V rlow=1 | bus 85.0 V, port 85.1 V | most loaded D61: 0.106 J, 8.8 A, junction 149 C (alive) | the others 0.026 J, 2.4 A at most | in all 0.29 J | most for all together 0.36 J
+spread 4 V rlow=0.5 | bus 83.2 V, port 83.3 V | most loaded D61: 0.146 J, 13.1 A, junction 174 C (OVER ITS LIMIT) | the others 0.020 J, 2.0 A at most | in all 0.29 J | most for all together 0.24 J
+spread 4 V rlow=1 | bus 84.7 V, port 84.8 V | most loaded D61: 0.114 J, 9.4 A, junction 153 C (alive) | the others 0.025 J, 2.3 A at most | in all 0.29 J | most for all together 0.33 J

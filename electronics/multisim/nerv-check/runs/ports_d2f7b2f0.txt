@@ -1,0 +1,27 @@
+plug short, limb, feed capacitors whole | 8/8 | CS- lowest 43.84 V, 21 V/us; CS+ 43.90 V; ISCP 43.90 V; between CS+ and CS- 42 mA | coil 236 A, FETs 149 A, Schottky 131 A 37 us 3.68 mJ, clamp forward 21 A | SRC -2.7 V, across A 67 V
+plug short, limb, feed capacitors half | 8/8 | CS- lowest 41.60 V, 23 V/us; CS+ 41.60 V; ISCP 41.60 V; between CS+ and CS- 40 mA | coil 233 A, FETs 144 A, Schottky 129 A 37 us 3.60 mJ, clamp forward 20 A | SRC -2.6 V, across A 68 V
+plug short, port 7, feed capacitors whole | 4/4 | CS- lowest 48.20 V, 47 V/us; CS+ 48.20 V; ISCP 48.20 V; between CS+ and CS- 78 mA | coil 170 A, FETs 140 A, Schottky 199 A 38 us 3.67 mJ, clamp forward 78 A | SRC -8.6 V, across A 64 V
+plug short, port 7, feed capacitors half | 4/4 | CS- lowest 45.45 V, 44 V/us; CS+ 45.46 V; ISCP 45.46 V; between CS+ and CS- 74 mA | coil 169 A, FETs 137 A, Schottky 198 A 38 us 3.63 mJ, clamp forward 78 A | SRC -8.5 V, across A 65 V
+plug short, limb, 47 uF behind 0.1 ohm | 1/1 | CS- lowest 45.68 V, 11 V/us; CS+ 45.73 V; ISCP 45.73 V; between CS+ and CS- 7 mA | coil 314 A, FETs 120 A, Schottky 232 A 34 us 7.74 mJ, clamp forward 7 A | SRC -0.8 V, across A 66 V
+plug short, limb, 47 uF behind 1 ohm | 1/1 | CS- lowest 42.88 V, 15 V/us; CS+ 42.95 V; ISCP 42.95 V; between CS+ and CS- 8 mA | coil 219 A, FETs 170 A, Schottky 183 A 37 us 3.76 mJ, clamp forward 71 A | SRC -7.7 V, across A 67 V
+plug short, limb, no 47 uF | 1/1 | CS- lowest 42.27 V, 16 V/us; CS+ 42.33 V; ISCP 42.33 V; between CS+ and CS- 8 mA | coil 213 A, FETs 182 A, Schottky 248 A 37 us 5.26 mJ, clamp forward 99 A | SRC -10.8 V, across A 67 V
+plug short, limb, 5 nH at the clamps | 1/1 | CS- lowest 44.00 V, 14 V/us; CS+ 44.06 V; ISCP 44.06 V; between CS+ and CS- 7 mA | coil 235 A, FETs 149 A, Schottky 131 A 36 us 3.67 mJ, clamp forward 16 A | SRC -1.7 V, across A 66 V
+plug short, limb, 20 nH at the clamps | 1/1 | CS- lowest 44.00 V, 14 V/us; CS+ 44.06 V; ISCP 44.06 V; between CS+ and CS- 7 mA | coil 235 A, FETs 149 A, Schottky 129 A 36 us 3.57 mJ, clamp forward 24 A | SRC -3.2 V, across A 66 V
+one 6.8 nF shorted, limb | 3/3 | CS- lowest 11.27 V, 40 V/us; CS+ 11.83 V; ISCP 11.83 V; between CS+ and CS- 11 mA
+healthy neighbour at 30 A, shunt 0 nH | 4/4 | signal -50..174 mV at 8.7 us, over 75 mV for 19.08 us, real 64 A
+healthy neighbour at 30 A, shunt 0.5 nH | 4/4 | signal -45..171 mV at 7.0 us, over 75 mV for 6.66 us, real 61 A
+healthy neighbour at 30 A, shunt 3 nH | 4/4 | signal -64..204 mV at 4.9 us, over 75 mV for 4.90 us, real 52 A
+healthy neighbour, 3 nH, motor side 1 uF | 2/2 | signal -91..183 mV at 4.9 us, over 75 mV for 2.72 us, real 50 A
+healthy neighbour at 0.1 A, 3 nH | 1/1 | signal -141..124 mV at 3.3 us, over 75 mV for 0.60 us, real 13 A
+healthy neighbour at 2 A, 3 nH | 1/1 | signal -136..129 mV at 3.3 us, over 75 mV for 0.63 us, real 16 A
+healthy neighbour at 5 A, 3 nH | 1/1 | signal -129..137 mV at 3.3 us, over 75 mV for 0.69 us, real 20 A
+healthy neighbour at 15 A, 3 nH | 1/1 | signal -103..163 mV at 3.3 us, over 75 mV for 0.84 us, real 33 A
+healthy neighbour, 3 nH, filters equal | 1/1 | signal -28..174 mV at 4.9 us, over 75 mV for 4.60 us, real 52 A
+healthy neighbour, 3 nH, no 47 uF | 1/1 | signal -38..156 mV at 4.7 us, over 75 mV for 1.22 us, real 47 A
+short on the bus, limb | 2/2 | CS- lowest 1.39 V, 57 V/us; CS+ 1.35 V; ISCP 1.35 V; between CS+ and CS- 9 mA
+short on the bus, limb, one 1 uF shorted | 3/3 | CS- lowest -2.02 V, 57 V/us; CS+ -1.84 V; ISCP -1.84 V; between CS+ and CS- 11 mA
+short on the bus, limb, one 6.8 nF shorted | 3/3 | CS- lowest 0.73 V, 57 V/us; CS+ 0.72 V; ISCP 0.80 V; between CS+ and CS- 18 mA
+short on the bus, port 7 | 2/2 | CS- lowest 1.30 V, 62 V/us; CS+ 1.17 V; ISCP 1.17 V; between CS+ and CS- 26 mA
+short on the bus, port 7, one 1 uF shorted | 3/3 | CS- lowest -1.88 V, 62 V/us; CS+ -2.00 V; ISCP -2.00 V; between CS+ and CS- 26 mA
+short on the bus, port 7, one 6.8 nF shorted | 3/3 | CS- lowest 0.94 V, 62 V/us; CS+ 0.91 V; ISCP 0.99 V; between CS+ and CS- 26 mA
+fixed: off=1 vin=58.1 delay=1.6 pf=1 nf=4 lcf=0.5 sch=1 lp=1.1 rp=15 r=3 span=40 

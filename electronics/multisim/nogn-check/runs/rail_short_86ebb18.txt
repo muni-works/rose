@@ -1,0 +1,48 @@
+3.3 V d=1.2 worst : +3V3 20.9 of 41.8 uF, +3V3_S2 23.5 uF, opens over 3.66 V | over at 6.2 us, open at 7.4 us | +3V3_S2 at most 3.71 V, +3V3 itself 5.5 V
+3.3 V d=1.2 worst r2=0.22: +3V3 20.9 of 41.8 uF, +3V3_S2 23.5 uF, opens over 3.66 V | over at 4.9 us, open at 6.1 us | +3V3_S2 at most 3.46 V, +3V3 itself 5.4 V
+3.3 V d=1.2 worst r2=0.47: +3V3 20.9 of 41.8 uF, +3V3_S2 23.5 uF, opens over 3.66 V | over at 4.6 us, open at 5.8 us | +3V3_S2 at most 3.39 V, +3V3 itself 5.4 V
+3.3 V d=1.2 worst add=11: +3V3 31.9 of 41.8 uF, +3V3_S2 23.5 uF, opens over 3.66 V | over at 7.1 us, open at 8.3 us | +3V3_S2 at most 3.71 V, +3V3 itself 5.3 V
+3.3 V d=1.2 worst add=22: +3V3 42.9 of 41.8 uF, +3V3_S2 23.5 uF, opens over 3.66 V | over at 7.9 us, open at 9.1 us | +3V3_S2 at most 3.70 V, +3V3 itself 5.2 V
+3.3 V d=1.2 typ: +3V3 41.8 of 41.8 uF, +3V3_S2 47.1 uF, opens over 3.66 V | over at 10.8 us, open at 12.0 us | +3V3_S2 at most 3.66 V, +3V3 itself 5.1 V
+3.3 V d=3 worst : +3V3 20.9 of 41.8 uF, +3V3_S2 23.5 uF, opens over 3.66 V | over at 6.2 us, open at 9.2 us | +3V3_S2 at most 3.89 V, +3V3 itself 5.5 V
+3.3 V d=3 worst r2=0.22: +3V3 20.9 of 41.8 uF, +3V3_S2 23.5 uF, opens over 3.66 V | over at 4.9 us, open at 7.9 us | +3V3_S2 at most 3.57 V, +3V3 itself 5.4 V
+3.3 V d=3 worst r2=0.47: +3V3 20.9 of 41.8 uF, +3V3_S2 23.5 uF, opens over 3.66 V | over at 4.6 us, open at 7.6 us | +3V3_S2 at most 3.46 V, +3V3 itself 5.4 V
+3.3 V d=3 worst add=11: +3V3 31.9 of 41.8 uF, +3V3_S2 23.5 uF, opens over 3.66 V | over at 7.1 us, open at 10.1 us | +3V3_S2 at most 3.86 V, +3V3 itself 5.3 V
+3.3 V d=3 worst add=22: +3V3 42.9 of 41.8 uF, +3V3_S2 23.5 uF, opens over 3.66 V | over at 7.9 us, open at 10.9 us | +3V3_S2 at most 3.84 V, +3V3 itself 5.2 V
+3.3 V d=3 typ: +3V3 41.8 of 41.8 uF, +3V3_S2 47.1 uF, opens over 3.66 V | over at 10.8 us, open at 13.8 us | +3V3_S2 at most 3.74 V, +3V3 itself 5.1 V
+3.3 V d=5 worst : +3V3 20.9 of 41.8 uF, +3V3_S2 23.5 uF, opens over 3.66 V | over at 6.2 us, open at 11.2 us | +3V3_S2 at most 4.09 V, +3V3 itself 5.5 V
+3.3 V d=5 worst r2=0.22: +3V3 20.9 of 41.8 uF, +3V3_S2 23.5 uF, opens over 3.66 V | over at 4.9 us, open at 9.9 us | +3V3_S2 at most 3.73 V, +3V3 itself 5.4 V
+3.3 V d=5 worst r2=0.47: +3V3 20.9 of 41.8 uF, +3V3_S2 23.5 uF, opens over 3.66 V | over at 4.6 us, open at 9.6 us | +3V3_S2 at most 3.57 V, +3V3 itself 5.4 V
+3.3 V d=5 worst add=11: +3V3 31.9 of 41.8 uF, +3V3_S2 23.5 uF, opens over 3.66 V | over at 7.1 us, open at 12.1 us | +3V3_S2 at most 4.03 V, +3V3 itself 5.3 V
+3.3 V d=5 worst add=22: +3V3 42.9 of 41.8 uF, +3V3_S2 23.5 uF, opens over 3.66 V | over at 7.9 us, open at 12.9 us | +3V3_S2 at most 3.99 V, +3V3 itself 5.2 V
+3.3 V d=5 typ: +3V3 41.8 of 41.8 uF, +3V3_S2 47.1 uF, opens over 3.66 V | over at 10.8 us, open at 15.8 us | +3V3_S2 at most 3.83 V, +3V3 itself 5.1 V
+5 V d=1.2 worst : +5V 62.7 of 125.4 uF, +5V_S2 0.6 uF, opens over 6.12 V | over at 7.0 us, open at 8.2 us | +5V_S2 at most 6.53 V, +5V itself 15.8 V
+5 V d=1.2 worst r2=0.47: +5V 62.7 of 125.4 uF, +5V_S2 0.6 uF, opens over 6.12 V | over at 7.0 us, open at 8.2 us | +5V_S2 at most 6.43 V, +5V itself 15.8 V
+5 V d=1.2 worst n2=5: +5V 62.7 of 125.4 uF, +5V_S2 5.6 uF, opens over 6.12 V | over at 7.2 us, open at 8.4 us | +5V_S2 at most 6.47 V, +5V itself 15.8 V
+5 V d=1.2 worst n2=11: +5V 62.7 of 125.4 uF, +5V_S2 11.6 uF, opens over 6.12 V | over at 7.5 us, open at 8.7 us | +5V_S2 at most 6.40 V, +5V itself 15.8 V
+5 V d=1.2 worst r2=0.47 n2=5: +5V 62.7 of 125.4 uF, +5V_S2 5.6 uF, opens over 6.12 V | over at 7.1 us, open at 8.3 us | +5V_S2 at most 5.84 V, +5V itself 15.8 V
+5 V d=1.2 worst r2=0.47 n2=11: +5V 62.7 of 125.4 uF, +5V_S2 11.6 uF, opens over 6.12 V | over at 7.2 us, open at 8.4 us | +5V_S2 at most 5.54 V, +5V itself 15.8 V
+5 V d=1.2 worst r2=0.47 n2=22: +5V 62.7 of 125.4 uF, +5V_S2 22.6 uF, opens over 6.12 V | over at 7.2 us, open at 8.4 us | +5V_S2 at most 5.33 V, +5V itself 15.8 V
+5 V d=1.2 worst r2=1 n2=5: +5V 62.7 of 125.4 uF, +5V_S2 5.6 uF, opens over 6.12 V | over at 7.0 us, open at 8.2 us | +5V_S2 at most 5.54 V, +5V itself 15.8 V
+5 V d=1.2 worst r2=1 n2=11: +5V 62.7 of 125.4 uF, +5V_S2 11.6 uF, opens over 6.12 V | over at 7.1 us, open at 8.3 us | +5V_S2 at most 5.31 V, +5V itself 15.8 V
+5 V d=1.2 typ: +5V 125.4 of 125.4 uF, +5V_S2 1.2 uF, opens over 6.12 V | over at 11.2 us, open at 12.4 us | +5V_S2 at most 6.36 V, +5V itself 14.8 V
+5 V d=3 worst : +5V 62.7 of 125.4 uF, +5V_S2 0.6 uF, opens over 6.12 V | over at 7.0 us, open at 10.0 us | +5V_S2 at most 7.27 V, +5V itself 15.8 V
+5 V d=3 worst r2=0.47: +5V 62.7 of 125.4 uF, +5V_S2 0.6 uF, opens over 6.12 V | over at 7.0 us, open at 10.0 us | +5V_S2 at most 7.14 V, +5V itself 15.8 V
+5 V d=3 worst n2=5: +5V 62.7 of 125.4 uF, +5V_S2 5.6 uF, opens over 6.12 V | over at 7.2 us, open at 10.2 us | +5V_S2 at most 7.17 V, +5V itself 15.8 V
+5 V d=3 worst n2=11: +5V 62.7 of 125.4 uF, +5V_S2 11.6 uF, opens over 6.12 V | over at 7.5 us, open at 10.5 us | +5V_S2 at most 7.06 V, +5V itself 15.9 V
+5 V d=3 worst r2=0.47 n2=5: +5V 62.7 of 125.4 uF, +5V_S2 5.6 uF, opens over 6.12 V | over at 7.1 us, open at 10.1 us | +5V_S2 at most 6.35 V, +5V itself 15.8 V
+5 V d=3 worst r2=0.47 n2=11: +5V 62.7 of 125.4 uF, +5V_S2 11.6 uF, opens over 6.12 V | over at 7.2 us, open at 10.2 us | +5V_S2 at most 5.90 V, +5V itself 15.8 V
+5 V d=3 worst r2=0.47 n2=22: +5V 62.7 of 125.4 uF, +5V_S2 22.6 uF, opens over 6.12 V | over at 7.2 us, open at 10.2 us | +5V_S2 at most 5.55 V, +5V itself 15.8 V
+5 V d=3 worst r2=1 n2=5: +5V 62.7 of 125.4 uF, +5V_S2 5.6 uF, opens over 6.12 V | over at 7.0 us, open at 10.0 us | +5V_S2 at most 5.91 V, +5V itself 15.8 V
+5 V d=3 worst r2=1 n2=11: +5V 62.7 of 125.4 uF, +5V_S2 11.6 uF, opens over 6.12 V | over at 7.1 us, open at 10.1 us | +5V_S2 at most 5.53 V, +5V itself 15.8 V
+5 V d=3 typ: +5V 125.4 of 125.4 uF, +5V_S2 1.2 uF, opens over 6.12 V | over at 11.2 us, open at 14.2 us | +5V_S2 at most 6.77 V, +5V itself 14.8 V
+5 V d=5 worst : +5V 62.7 of 125.4 uF, +5V_S2 0.6 uF, opens over 6.12 V | over at 7.0 us, open at 12.0 us | +5V_S2 at most 8.23 V, +5V itself 15.8 V
+5 V d=5 worst r2=0.47: +5V 62.7 of 125.4 uF, +5V_S2 0.6 uF, opens over 6.12 V | over at 7.0 us, open at 12.0 us | +5V_S2 at most 8.09 V, +5V itself 15.8 V
+5 V d=5 worst n2=5: +5V 62.7 of 125.4 uF, +5V_S2 5.6 uF, opens over 6.12 V | over at 7.2 us, open at 12.2 us | +5V_S2 at most 8.08 V, +5V itself 15.8 V
+5 V d=5 worst n2=11: +5V 62.7 of 125.4 uF, +5V_S2 11.6 uF, opens over 6.12 V | over at 7.5 us, open at 12.5 us | +5V_S2 at most 7.92 V, +5V itself 15.9 V
+5 V d=5 worst r2=0.47 n2=5: +5V 62.7 of 125.4 uF, +5V_S2 5.6 uF, opens over 6.12 V | over at 7.1 us, open at 12.1 us | +5V_S2 at most 7.06 V, +5V itself 15.8 V
+5 V d=5 worst r2=0.47 n2=11: +5V 62.7 of 125.4 uF, +5V_S2 11.6 uF, opens over 6.12 V | over at 7.2 us, open at 12.2 us | +5V_S2 at most 6.42 V, +5V itself 15.8 V
+5 V d=5 worst r2=0.47 n2=22: +5V 62.7 of 125.4 uF, +5V_S2 22.6 uF, opens over 6.12 V | over at 7.2 us, open at 12.2 us | +5V_S2 at most 5.89 V, +5V itself 15.8 V
+5 V d=5 worst r2=1 n2=5: +5V 62.7 of 125.4 uF, +5V_S2 5.6 uF, opens over 6.12 V | over at 7.0 us, open at 12.0 us | +5V_S2 at most 6.44 V, +5V itself 15.8 V
+5 V d=5 worst r2=1 n2=11: +5V 62.7 of 125.4 uF, +5V_S2 11.6 uF, opens over 6.12 V | over at 7.1 us, open at 12.1 us | +5V_S2 at most 5.86 V, +5V itself 15.8 V
+5 V d=5 typ: +5V 125.4 of 125.4 uF, +5V_S2 1.2 uF, opens over 6.12 V | over at 11.2 us, open at 16.2 us | +5V_S2 at most 7.29 V, +5V itself 14.8 V

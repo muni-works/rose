@@ -1,0 +1,18 @@
+ | VBUS48 lowest -14.2 V at 0.83 us, 1.49 us in all under -1 V, 289 V/us | CS- lowest -24.2 V at 0.96 us, 1.47 us under -1 V, 150 V/us
+nd=0 | VBUS48 lowest -19.9 V at 1.10 us, 2.76 us in all under -1 V, 289 V/us | CS- lowest -26.2 V at 1.04 us, 4.46 us under -1 V, 150 V/us
+lcl=0.5 | VBUS48 lowest -12.5 V at 0.84 us, 1.53 us in all under -1 V, 289 V/us | CS- lowest -22.2 V at 1.00 us, 1.50 us under -1 V, 150 V/us
+lcl=10 | VBUS48 lowest -15.9 V at 0.84 us, 1.47 us in all under -1 V, 289 V/us | CS- lowest -27.1 V at 0.96 us, 1.74 us under -1 V, 150 V/us
+rff=0.03 | VBUS48 lowest -12.2 V at 0.80 us, 2.27 us in all under -1 V, 289 V/us | CS- lowest -17.9 V at 0.85 us, 3.15 us under -1 V, 150 V/us
+l=0.02 r=3 | VBUS48 lowest -9.6 V at 1.43 us, 2.93 us in all under -1 V, 101 V/us | CS- lowest -15.3 V at 1.41 us, 3.14 us under -1 V, 82 V/us
+l=0.05 | VBUS48 lowest -8.3 V at 1.91 us, 6.06 us in all under -1 V, 57 V/us | CS- lowest -10.6 V at 1.99 us, 6.31 us under -1 V, 52 V/us
+l=0.1 | VBUS48 lowest -6.0 V at 2.60 us, 7.22 us in all under -1 V, 36 V/us | CS- lowest -7.4 V at 2.68 us, 7.47 us under -1 V, 37 V/us
+l=0.3 | VBUS48 lowest -3.0 V at 4.57 us, 5.22 us in all under -1 V, 19 V/us | CS- lowest -3.5 V at 4.65 us, 5.47 us under -1 V, 19 V/us
+l=1 | VBUS48 lowest 6.8 V at 10.55 us, 0.00 us in all under -1 V, 9 V/us | CS- lowest 6.8 V at 10.54 us, 0.00 us under -1 V, 9 V/us
+r=10 | VBUS48 lowest -4.3 V at 0.87 us, 0.54 us in all under -1 V, 266 V/us | CS- lowest -13.5 V at 1.01 us, 0.95 us under -1 V, 133 V/us
+r=30 | VBUS48 lowest 2.6 V at 1.47 us, 0.00 us in all under -1 V, 228 V/us | CS- lowest -1.2 V at 1.31 us, 0.17 us under -1 V, 106 V/us
+l=0.1 r=30 | VBUS48 lowest -2.8 V at 2.98 us, 1.43 us in all under -1 V, 33 V/us | CS- lowest -3.8 V at 3.06 us, 1.70 us under -1 V, 33 V/us
+esr=1.5 | VBUS48 lowest -15.4 V at 0.83 us, 1.48 us in all under -1 V, 299 V/us | CS- lowest -24.6 V at 0.96 us, 1.47 us under -1 V, 153 V/us
+vin=36 | VBUS48 lowest -10.2 V at 0.86 us, 1.38 us in all under -1 V, 162 V/us | CS- lowest -16.5 V at 1.01 us, 1.36 us under -1 V, 90 V/us
+lb=5 | VBUS48 lowest -18.3 V at 0.77 us, 1.25 us in all under -1 V, 209 V/us | CS- lowest -25.4 V at 0.75 us, 1.27 us under -1 V, 171 V/us
+lb=40 | VBUS48 lowest -11.7 V at 1.00 us, 1.82 us in all under -1 V, 313 V/us | CS- lowest -20.5 V at 1.15 us, 2.20 us under -1 V, 125 V/us
+step=0.5 | VBUS48 lowest -14.3 V at 0.83 us, 1.49 us in all under -1 V, 290 V/us | CS- lowest -24.2 V at 0.96 us, 1.47 us under -1 V, 151 V/us

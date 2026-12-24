@@ -1,0 +1,129 @@
+nerv f8a15f3b input breaker, dead bus short, trip 128 A, 4.87 us filter, 1.6 us chip delay. gate=1 with fets=2|3, vpack in bus=1. Limits 0.70 / 90 V / no avalanche. Predicted.
+fets/thresholds x D72: worst share(rect), window share, VIN, avalanche mJ over all leads; passes/24 lead x pack corners
+2 worst    58A   share 2.51 window 2.80 VIN 86.4 aval 0 dT 163 pass 0/24 []
+2 worst    64A   share 1.79 window 1.33 VIN 93.1 aval 0 dT 128 pass 2/24 [(54.8, 2.0, 84), (58.1, 2.0, 84)]
+2 worst    70A   share 1.32 window 0.98 VIN 99.7 aval 0 dT 95 pass 3/24 [(54.8, 2.0, 42), (54.8, 2.0, 84), (58.1, 2.0, 84)]
+2 worst    none  share 1.18 window 0.81 VIN 102.8 aval 11 dT 25 pass 3/24 [(54.8, 2.0, 42), (54.8, 2.0, 84), (58.1, 2.0, 84)]
+2 matched  58A   share 1.13 window 1.08 VIN 87.3 aval 0 dT 77 pass 8/24 [(54.8, 0.3, 84), (54.8, 0.6, 84), (54.8, 1.0, 84), (54.8, 2.0, 84), (58.1, 0.3, 84), (58.1, 0.6, 84), (58.1, 1.0, 84), (58.1, 2.0, 84)]
+2 matched  64A   share 0.85 window 0.62 VIN 94.0 aval 0 dT 59 pass 4/24 [(54.8, 2.0, 30), (54.8, 2.0, 42), (54.8, 2.0, 84), (58.1, 2.0, 84)]
+2 matched  70A   share 0.64 window 0.45 VIN 100.8 aval 0 dT 43 pass 4/24 [(54.8, 2.0, 30), (54.8, 2.0, 42), (54.8, 2.0, 84), (58.1, 2.0, 84)]
+2 matched  none  share 0.64 window 0.43 VIN 103.0 aval 11 dT 20 pass 4/24 [(54.8, 2.0, 30), (54.8, 2.0, 42), (54.8, 2.0, 84), (58.1, 2.0, 84)]
+3 worst    58A   share 2.68 window 2.97 VIN 86.3 aval 0 dT 173 pass 0/24 []
+3 worst    64A   share 1.91 window 1.43 VIN 92.8 aval 0 dT 138 pass 2/24 [(54.8, 2.0, 84), (58.1, 2.0, 84)]
+3 worst    70A   share 1.44 window 1.08 VIN 99.5 aval 0 dT 105 pass 3/24 [(54.8, 2.0, 42), (54.8, 2.0, 84), (58.1, 2.0, 84)]
+3 worst    none  share 1.18 window 0.82 VIN 102.3 aval 9 dT 25 pass 3/24 [(54.8, 2.0, 42), (54.8, 2.0, 84), (58.1, 2.0, 84)]
+3 two low  58A   share 1.33 window 1.49 VIN 85.7 aval 0 dT 89 pass 7/24 [(54.8, 0.3, 84), (54.8, 0.6, 84), (54.8, 1.0, 84), (54.8, 2.0, 84), (58.1, 0.3, 84), (58.1, 0.6, 84), (58.1, 1.0, 84)]
+3 two low  64A   share 1.01 window 0.75 VIN 92.3 aval 0 dT 71 pass 5/24 [(54.8, 2.0, 30), (54.8, 2.0, 42), (54.8, 2.0, 84), (58.1, 2.0, 42), (58.1, 2.0, 84)]
+3 two low  70A   share 0.78 window 0.57 VIN 99.1 aval 0 dT 55 pass 2/24 [(54.8, 2.0, 84), (58.1, 2.0, 84)]
+3 two low  none  share 0.67 window 0.47 VIN 102.4 aval 9 dT 20 pass 2/24 [(54.8, 2.0, 84), (58.1, 2.0, 84)]
+3 matched  58A   share 0.80 window 0.77 VIN 86.9 aval 0 dT 56 pass 21/24 
+3 matched  64A   share 0.62 window 0.46 VIN 93.6 aval 0 dT 44 pass 3/24 [(54.8, 2.0, 42), (54.8, 2.0, 84), (58.1, 2.0, 84)]
+3 matched  70A   share 0.47 window 0.34 VIN 100.4 aval 0 dT 33 pass 3/24 [(54.8, 2.0, 42), (54.8, 2.0, 84), (58.1, 2.0, 84)]
+3 matched  none  share 0.44 window 0.31 VIN 102.6 aval 9 dT 17 pass 3/24 [(54.8, 2.0, 42), (54.8, 2.0, 84), (58.1, 2.0, 84)]
+
+per lead at 58.1/54.8 V, D72 70A & 64A, worst: share hot/cold, VIN hot(85) 
+64A 54.8 0.3 30 624 A | 2 worst: 1.53/1.13 93V | 2 matched: 0.73/0.53 94V | 3 worst: 1.64/1.22 93V | 3 two low: 0.87/0.64 92V | 3 matched: 0.53/0.39 94V
+64A 54.8 0.3 42 582 A | 2 worst: 1.18/0.86 92V | 2 matched: 0.55/0.40 93V | 3 worst: 1.25/0.92 92V | 3 two low: 0.67/0.48 92V | 3 matched: 0.40/0.29 93V
+64A 54.8 0.3 84 460 A | 2 worst: 0.79/0.58 91V | 2 matched: 0.42/0.29 92V | 3 worst: 0.79/0.60 91V | 3 two low: 0.42/0.31 90V | 3 matched: 0.29/0.20 92V
+64A 54.8 0.6 30 445 A | 2 worst: 1.33/0.95 93V | 2 matched: 0.60/0.43 94V | 3 worst: 1.44/1.03 93V | 3 two low: 0.75/0.54 92V | 3 matched: 0.44/0.32 94V
+64A 54.8 0.6 42 426 A | 2 worst: 1.08/0.76 93V | 2 matched: 0.49/0.34 94V | 3 worst: 1.17/0.83 92V | 3 two low: 0.61/0.43 92V | 3 matched: 0.36/0.25 93V
+64A 54.8 0.6 84 366 A | 2 worst: 0.64/0.45 91V | 2 matched: 0.33/0.22 93V | 3 worst: 0.64/0.47 91V | 3 two low: 0.33/0.24 91V | 3 matched: 0.22/0.16 92V
+64A 54.8 1.0 30 351 A | 2 worst: 1.14/0.82 92V | 2 matched: 0.49/0.34 93V | 3 worst: 1.24/0.90 92V | 3 two low: 0.64/0.48 92V | 3 matched: 0.36/0.25 93V
+64A 54.8 1.0 42 340 A | 2 worst: 0.96/0.66 92V | 2 matched: 0.41/0.28 93V | 3 worst: 1.04/0.72 92V | 3 two low: 0.54/0.38 92V | 3 matched: 0.30/0.21 93V
+64A 54.8 1.0 84 304 A | 2 worst: 0.54/0.37 90V | 2 matched: 0.26/0.18 92V | 3 worst: 0.59/0.40 90V | 3 two low: 0.31/0.20 90V | 3 matched: 0.18/0.13 92V
+64A 54.8 2.0 30 262 A | 2 worst: 0.89/0.69 90V | 2 matched: 0.35/0.25 90V | 3 worst: 0.96/0.77 90V | 3 two low: 0.50/0.41 90V | 3 matched: 0.26/0.19 90V
+64A 54.8 2.0 42 256 A | 2 worst: 0.76/0.56 90V | 2 matched: 0.30/0.20 89V | 3 worst: 0.83/0.62 90V | 3 two low: 0.43/0.33 90V | 3 matched: 0.22/0.15 90V
+64A 54.8 2.0 84 239 A | 2 worst: 0.48/0.30 88V | 2 matched: 0.20/0.13 88V | 3 worst: 0.52/0.33 88V | 3 two low: 0.27/0.18 88V | 3 matched: 0.14/0.10 88V
+64A 58.1 0.3 30 648 A | 2 worst: 1.79/1.33 93V | 2 matched: 0.85/0.62 94V | 3 worst: 1.91/1.43 93V | 3 two low: 1.01/0.75 92V | 3 matched: 0.62/0.46 94V
+64A 58.1 0.3 42 605 A | 2 worst: 1.37/1.00 92V | 2 matched: 0.65/0.47 94V | 3 worst: 1.45/1.08 92V | 3 two low: 0.77/0.56 92V | 3 matched: 0.47/0.34 93V
+64A 58.1 0.3 84 481 A | 2 worst: 0.81/0.60 91V | 2 matched: 0.43/0.30 92V | 3 worst: 0.82/0.63 91V | 3 two low: 0.44/0.33 90V | 3 matched: 0.30/0.22 92V
+64A 58.1 0.6 30 460 A | 2 worst: 1.57/1.13 93V | 2 matched: 0.71/0.51 94V | 3 worst: 1.69/1.23 93V | 3 two low: 0.88/0.64 92V | 3 matched: 0.52/0.38 94V
+64A 58.1 0.6 42 441 A | 2 worst: 1.27/0.91 93V | 2 matched: 0.57/0.41 94V | 3 worst: 1.37/0.98 92V | 3 two low: 0.72/0.51 92V | 3 matched: 0.42/0.30 93V
+64A 58.1 0.6 84 380 A | 2 worst: 0.67/0.48 92V | 2 matched: 0.35/0.23 93V | 3 worst: 0.71/0.50 91V | 3 two low: 0.37/0.25 91V | 3 matched: 0.24/0.17 93V
+64A 58.1 1.0 30 362 A | 2 worst: 1.37/1.05 92V | 2 matched: 0.59/0.42 94V | 3 worst: 1.48/1.16 92V | 3 two low: 0.77/0.61 92V | 3 matched: 0.43/0.32 93V
+64A 58.1 1.0 42 351 A | 2 worst: 1.14/0.82 92V | 2 matched: 0.49/0.34 94V | 3 worst: 1.23/0.91 92V | 3 two low: 0.64/0.48 92V | 3 matched: 0.36/0.25 93V
+64A 58.1 1.0 84 315 A | 2 worst: 0.65/0.44 91V | 2 matched: 0.28/0.18 92V | 3 worst: 0.70/0.47 91V | 3 two low: 0.36/0.25 91V | 3 matched: 0.20/0.13 92V
+64A 58.1 2.0 30 268 A | 2 worst: 1.07/0.90 90V | 2 matched: 0.42/0.32 91V | 3 worst: 1.15/1.00 90V | 3 two low: 0.60/0.52 90V | 3 matched: 0.31/0.25 92V
+64A 58.1 2.0 42 263 A | 2 worst: 0.92/0.74 90V | 2 matched: 0.36/0.26 90V | 3 worst: 0.99/0.81 90V | 3 two low: 0.52/0.43 90V | 3 matched: 0.27/0.20 91V
+64A 58.1 2.0 84 245 A | 2 worst: 0.57/0.39 88V | 2 matched: 0.22/0.14 88V | 3 worst: 0.62/0.42 89V | 3 two low: 0.32/0.23 89V | 3 matched: 0.16/0.10 89V
+70A 54.8 0.3 30 624 A | 2 worst: 1.13/0.82 100V | 2 matched: 0.61/0.41 101V | 3 worst: 1.23/0.91 99V | 3 two low: 0.66/0.48 99V | 3 matched: 0.43/0.30 100V
+70A 54.8 0.3 42 582 A | 2 worst: 1.06/0.74 99V | 2 matched: 0.57/0.38 100V | 3 worst: 1.06/0.75 99V | 3 two low: 0.60/0.42 98V | 3 matched: 0.39/0.27 100V
+70A 54.8 0.3 84 460 A | 2 worst: 0.84/0.58 96V | 2 matched: 0.44/0.29 98V | 3 worst: 0.85/0.60 96V | 3 two low: 0.45/0.31 96V | 3 matched: 0.30/0.20 98V
+70A 54.8 0.6 30 445 A | 2 worst: 0.84/0.57 99V | 2 matched: 0.44/0.29 100V | 3 worst: 0.91/0.63 99V | 3 two low: 0.49/0.34 99V | 3 matched: 0.30/0.20 100V
+70A 54.8 0.6 42 426 A | 2 worst: 0.80/0.55 99V | 2 matched: 0.42/0.27 100V | 3 worst: 0.82/0.57 98V | 3 two low: 0.43/0.29 98V | 3 matched: 0.29/0.19 100V
+70A 54.8 0.6 84 366 A | 2 worst: 0.66/0.45 96V | 2 matched: 0.34/0.22 96V | 3 worst: 0.68/0.47 96V | 3 two low: 0.35/0.24 96V | 3 matched: 0.23/0.16 96V
+70A 54.8 1.0 30 351 A | 2 worst: 0.65/0.43 97V | 2 matched: 0.33/0.21 97V | 3 worst: 0.66/0.46 97V | 3 two low: 0.34/0.24 97V | 3 matched: 0.23/0.15 98V
+70A 54.8 1.0 42 340 A | 2 worst: 0.61/0.42 96V | 2 matched: 0.31/0.20 96V | 3 worst: 0.63/0.45 97V | 3 two low: 0.33/0.23 97V | 3 matched: 0.21/0.15 97V
+70A 54.8 1.0 84 304 A | 2 worst: 0.52/0.37 92V | 2 matched: 0.26/0.18 92V | 3 worst: 0.54/0.40 93V | 3 two low: 0.28/0.20 93V | 3 matched: 0.18/0.13 93V
+70A 54.8 2.0 30 262 A | 2 worst: 0.44/0.31 90V | 2 matched: 0.22/0.15 90V | 3 worst: 0.45/0.33 91V | 3 two low: 0.23/0.17 91V | 3 matched: 0.15/0.11 91V
+70A 54.8 2.0 42 256 A | 2 worst: 0.43/0.30 90V | 2 matched: 0.22/0.14 89V | 3 worst: 0.44/0.32 90V | 3 two low: 0.22/0.17 90V | 3 matched: 0.15/0.11 90V
+70A 54.8 2.0 84 239 A | 2 worst: 0.40/0.27 88V | 2 matched: 0.20/0.13 88V | 3 worst: 0.40/0.29 88V | 3 two low: 0.20/0.15 88V | 3 matched: 0.14/0.10 88V
+70A 58.1 0.3 30 648 A | 2 worst: 1.32/0.98 100V | 2 matched: 0.64/0.45 101V | 3 worst: 1.44/1.08 100V | 3 two low: 0.78/0.57 99V | 3 matched: 0.47/0.34 100V
+70A 58.1 0.3 42 605 A | 2 worst: 1.09/0.76 99V | 2 matched: 0.59/0.39 100V | 3 worst: 1.10/0.79 99V | 3 two low: 0.62/0.43 98V | 3 matched: 0.41/0.28 100V
+70A 58.1 0.3 84 481 A | 2 worst: 0.87/0.60 97V | 2 matched: 0.46/0.30 98V | 3 worst: 0.88/0.63 97V | 3 two low: 0.48/0.33 97V | 3 matched: 0.32/0.22 98V
+70A 58.1 0.6 30 460 A | 2 worst: 0.97/0.68 99V | 2 matched: 0.45/0.29 101V | 3 worst: 1.08/0.77 99V | 3 two low: 0.58/0.41 99V | 3 matched: 0.33/0.23 100V
+70A 58.1 0.6 42 441 A | 2 worst: 0.83/0.56 99V | 2 matched: 0.43/0.28 100V | 3 worst: 0.85/0.59 99V | 3 two low: 0.46/0.32 98V | 3 matched: 0.30/0.20 100V
+70A 58.1 0.6 84 380 A | 2 worst: 0.70/0.48 97V | 2 matched: 0.36/0.24 97V | 3 worst: 0.72/0.50 96V | 3 two low: 0.37/0.25 97V | 3 matched: 0.25/0.17 98V
+70A 58.1 1.0 30 362 A | 2 worst: 0.68/0.45 98V | 2 matched: 0.35/0.22 99V | 3 worst: 0.77/0.51 98V | 3 two low: 0.41/0.28 98V | 3 matched: 0.24/0.16 99V
+70A 58.1 1.0 42 351 A | 2 worst: 0.65/0.43 97V | 2 matched: 0.33/0.21 98V | 3 worst: 0.67/0.46 97V | 3 two low: 0.34/0.23 97V | 3 matched: 0.23/0.15 98V
+70A 58.1 1.0 84 315 A | 2 worst: 0.55/0.38 94V | 2 matched: 0.28/0.18 94V | 3 worst: 0.57/0.41 94V | 3 two low: 0.29/0.21 94V | 3 matched: 0.19/0.13 94V
+70A 58.1 2.0 30 268 A | 2 worst: 0.47/0.31 91V | 2 matched: 0.24/0.16 91V | 3 worst: 0.48/0.34 92V | 3 two low: 0.24/0.17 92V | 3 matched: 0.16/0.11 92V
+70A 58.1 2.0 42 263 A | 2 worst: 0.45/0.31 90V | 2 matched: 0.23/0.15 90V | 3 worst: 0.46/0.33 91V | 3 two low: 0.23/0.17 91V | 3 matched: 0.16/0.11 91V
+70A 58.1 2.0 84 245 A | 2 worst: 0.40/0.28 88V | 2 matched: 0.20/0.14 88V | 3 worst: 0.41/0.31 89V | 3 two low: 0.21/0.16 89V | 3 matched: 0.14/0.10 89V
+
+closing onto short vs running
+(0.4099999999999999, (58.1, 1.0, 84, 4.87, '70A hi', '2 worst', 95, 25, 1, 315), 0.94) (0.2999999999999998, (58.1, 1.0, 30, 4.87, '58A lo', '2 worst', 95, 25, 1, 362), 2.63) -0.020000000000000018
+95 85 (1.69, 1.27, 93.1, 0.0, 120.0, 105.0)
+95 25 (1.79, 1.33, 88.7, 0.0, 126.0, 118.0)
+-20 -20 (0.76, 0.55, 85.3, 0.0, 128.0, 123.0)
+
+== 58.1 V: thresholds within 0.4 V, twice the input clamps (dr 0.09), C166 330p. Pass lists are (lead uH, mohm)
+{(0.3, 30, 2.36): 537, (0.3, 42, 2.36): 507, (0.3, 84, 2.36): 419, (0.6, 30, 2.36): 376, (0.6, 42, 2.36): 363, (0.6, 84, 2.36): 322, (1.0, 30, 2.36): 297, (1.0, 42, 2.36): 290, (1.0, 84, 2.36): 266, (2.0, 30, 2.36): 226, (2.0, 42, 2.36): 222, (2.0, 84, 2.36): 210}
+680p 4 TVS 2 worst 58A worst share 2.83 VIN 86.9 pass 0/12 []
+680p 4 TVS 2 worst 64A worst share 1.80 VIN 93.4 pass 0/12 []
+680p 4 TVS 2 worst 70A worst share 1.34 VIN 100.0 pass 0/12 []
+680p 4 TVS 2 worst none worst share 1.20 VIN 103.0 pass 0/12 []
+680p 4 TVS 2 within 0.4 V 58A worst share 2.14 VIN 87.6 pass 1/12 [(0.3, 84)]
+680p 4 TVS 2 within 0.4 V 64A worst share 1.28 VIN 94.3 pass 1/12 [(2.0, 84)]
+680p 4 TVS 2 within 0.4 V 70A worst share 0.94 VIN 101.1 pass 1/12 [(2.0, 84)]
+680p 4 TVS 2 within 0.4 V none worst share 0.79 VIN 103.2 pass 1/12 [(2.0, 84)]
+680p 4 TVS 3 worst 58A worst share 2.76 VIN 86.3 pass 0/12 []
+680p 4 TVS 3 worst 64A worst share 1.92 VIN 92.8 pass 0/12 []
+680p 4 TVS 3 worst 70A worst share 1.46 VIN 99.5 pass 0/12 []
+680p 4 TVS 3 worst none worst share 1.18 VIN 102.3 pass 0/12 []
+680p 4 TVS 3 within 0.4 V 58A worst share 2.05 VIN 86.9 pass 1/12 [(0.3, 84)]
+680p 4 TVS 3 within 0.4 V 64A worst share 1.15 VIN 93.7 pass 1/12 [(2.0, 84)]
+680p 4 TVS 3 within 0.4 V 70A worst share 0.87 VIN 100.5 pass 1/12 [(2.0, 84)]
+680p 4 TVS 3 within 0.4 V none worst share 0.63 VIN 102.5 pass 1/12 [(2.0, 84)]
+680p 8 TVS 2 worst 58A worst share 2.21 VIN 83.7 pass 0/12 []
+680p 8 TVS 2 worst 64A worst share 1.28 VIN 89.3 pass 0/12 []
+680p 8 TVS 2 worst 70A worst share 1.17 VIN 94.8 pass 0/12 []
+680p 8 TVS 2 worst none worst share 1.19 VIN 97.1 pass 0/12 []
+680p 8 TVS 2 within 0.4 V 58A worst share 1.53 VIN 84.4 pass 2/12 [(0.3, 84), (0.6, 84)]
+680p 8 TVS 2 within 0.4 V 64A worst share 0.86 VIN 90.2 pass 11/12 [(0.3, 42), (0.3, 84), (0.6, 30), (0.6, 42), (0.6, 84), (1.0, 30), (1.0, 42), (1.0, 84), (2.0, 30), (2.0, 42), (2.0, 84)]
+680p 8 TVS 2 within 0.4 V 70A worst share 0.78 VIN 95.6 pass 9/12 [(0.3, 84), (0.6, 42), (0.6, 84), (1.0, 30), (1.0, 42), (1.0, 84), (2.0, 30), (2.0, 42), (2.0, 84)]
+680p 8 TVS 2 within 0.4 V none worst share 0.78 VIN 97.1 pass 9/12 [(0.3, 84), (0.6, 42), (0.6, 84), (1.0, 30), (1.0, 42), (1.0, 84), (2.0, 30), (2.0, 42), (2.0, 84)]
+680p 8 TVS 3 worst 58A worst share 2.24 VIN 83.3 pass 0/12 []
+680p 8 TVS 3 worst 64A worst share 1.39 VIN 89.0 pass 3/12 [(2.0, 30), (2.0, 42), (2.0, 84)]
+680p 8 TVS 3 worst 70A worst share 1.15 VIN 94.7 pass 3/12 [(2.0, 30), (2.0, 42), (2.0, 84)]
+680p 8 TVS 3 worst none worst share 1.17 VIN 97.5 pass 3/12 [(2.0, 30), (2.0, 42), (2.0, 84)]
+680p 8 TVS 3 within 0.4 V 58A worst share 1.36 VIN 83.9 pass 3/12 [(0.3, 84), (0.6, 84), (1.0, 84)]
+680p 8 TVS 3 within 0.4 V 64A worst share 0.80 VIN 89.9 pass 11/12 [(0.3, 42), (0.3, 84), (0.6, 30), (0.6, 42), (0.6, 84), (1.0, 30), (1.0, 42), (1.0, 84), (2.0, 30), (2.0, 42), (2.0, 84)]
+680p 8 TVS 3 within 0.4 V 70A worst share 0.62 VIN 95.7 pass 9/12 [(0.3, 84), (0.6, 42), (0.6, 84), (1.0, 30), (1.0, 42), (1.0, 84), (2.0, 30), (2.0, 42), (2.0, 84)]
+680p 8 TVS 3 within 0.4 V none worst share 0.62 VIN 97.6 pass 9/12 [(0.3, 84), (0.6, 42), (0.6, 84), (1.0, 30), (1.0, 42), (1.0, 84), (2.0, 30), (2.0, 42), (2.0, 84)]
+330p 4 TVS 2 worst 58A worst share 2.23 VIN 86.3 pass 0/12 []
+330p 4 TVS 2 worst 64A worst share 1.38 VIN 92.8 pass 0/12 []
+330p 4 TVS 2 worst 70A worst share 1.06 VIN 99.3 pass 0/12 []
+330p 4 TVS 2 worst none worst share 1.07 VIN 102.1 pass 0/12 []
+330p 4 TVS 2 within 0.4 V 58A worst share 1.64 VIN 87.2 pass 1/12 [(0.3, 84)]
+330p 4 TVS 2 within 0.4 V 64A worst share 0.98 VIN 93.8 pass 3/12 [(2.0, 30), (2.0, 42), (2.0, 84)]
+330p 4 TVS 2 within 0.4 V 70A worst share 0.75 VIN 100.4 pass 3/12 [(2.0, 30), (2.0, 42), (2.0, 84)]
+330p 4 TVS 2 within 0.4 V none worst share 0.75 VIN 102.4 pass 3/12 [(2.0, 30), (2.0, 42), (2.0, 84)]
+330p 4 TVS 3 worst 58A worst share 2.20 VIN 86.1 pass 0/12 []
+330p 4 TVS 3 worst 64A worst share 1.50 VIN 92.6 pass 0/12 []
+330p 4 TVS 3 worst 70A worst share 1.08 VIN 99.1 pass 0/12 []
+330p 4 TVS 3 worst none worst share 1.05 VIN 101.8 pass 0/12 []
+330p 4 TVS 3 within 0.4 V 58A worst share 1.50 VIN 86.7 pass 2/12 [(0.3, 84), (0.6, 84)]
+330p 4 TVS 3 within 0.4 V 64A worst share 0.89 VIN 93.4 pass 3/12 [(2.0, 30), (2.0, 42), (2.0, 84)]
+330p 4 TVS 3 within 0.4 V 70A worst share 0.64 VIN 100.2 pass 3/12 [(2.0, 30), (2.0, 42), (2.0, 84)]
+330p 4 TVS 3 within 0.4 V none worst share 0.55 VIN 102.1 pass 3/12 [(2.0, 30), (2.0, 42), (2.0, 84)]

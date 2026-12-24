@@ -1,0 +1,325 @@
+hart-bms-hv 99762bd2: short circuit while the 5 V fades, with the drawn monitor U12. Simulated, nothing measured.
+Corner: U12 delay 54 us after 0.105 V of overdrive, C98 11 nF, Q40 gate 32 pF and highest threshold, R147 +1 %, R148 -1 %, +5V capacitors 7.5 uF each, C88 1.1 nF, U10 dead below 2.7 V, 0.2 uH, 50 mOhm (60 at -20 C).
+Times count from +5V passing v5 (4.06 or 4.23 V). wait = when the short lands. 'reclosed' = current comes back after the first trip.
+
+cor1 ('off', '85C', 30, 4.06, 0.3): gates off chg 84.5 dsg 89.0 us, U10 dead - us after the short, peak - A, share 0.03, no fail 
+cor1 ('off', '85C', 30, 4.06, 0.42): gates off chg 82.0 dsg 86.5 us, U10 dead - us after the short, peak - A, share 0.03, no fail 
+cor1 ('off', '85C', 30, 4.23, 0.3): gates off chg 79.0 dsg 77.5 us, U10 dead - us after the short, peak - A, share 0.07, FAIL Q14: reverse base-emitter V 9.37, limit 5 
+cor1 ('off', '85C', 30, 4.23, 0.42): gates off chg 82.5 dsg 87.0 us, U10 dead - us after the short, peak - A, share 0.03, no fail 
+cor1 ('off', '85C', 50.4, 4.06, 0.3): gates off chg 76.0 dsg 72.0 us, U10 dead - us after the short, peak - A, share 0.06, no fail 
+cor1 ('off', '85C', 50.4, 4.06, 0.42): gates off chg 73.5 dsg 69.5 us, U10 dead - us after the short, peak - A, share 0.06, no fail 
+cor1 ('off', '85C', 50.4, 4.23, 0.3): gates off chg 76.5 dsg 72.0 us, U10 dead - us after the short, peak - A, share 0.04, no fail 
+cor1 ('off', '85C', 50.4, 4.23, 0.42): gates off chg 74.0 dsg 70.0 us, U10 dead - us after the short, peak - A, share 0.06, no fail 
+cor1 ('off', '25C', 30, 4.06, 0.3): gates off chg 85.5 dsg 97.0 us, U10 dead - us after the short, peak - A, share 0.02, no fail 
+cor1 ('off', '25C', 30, 4.06, 0.42): gates off chg 83.0 dsg 94.5 us, U10 dead - us after the short, peak - A, share 0.02, no fail 
+cor1 ('off', '25C', 30, 4.23, 0.3): gates off chg 85.5 dsg 96.5 us, U10 dead - us after the short, peak - A, share 0.02, no fail 
+cor1 ('off', '25C', 30, 4.23, 0.42): gates off chg 83.5 dsg 95.0 us, U10 dead - us after the short, peak - A, share 0.02, no fail 
+cor1 ('off', '25C', 50.4, 4.06, 0.3): gates off chg 83.0 dsg 96.0 us, U10 dead - us after the short, peak - A, share 0.03, no fail 
+cor1 ('off', '25C', 50.4, 4.06, 0.42): gates off chg 80.0 dsg 93.5 us, U10 dead - us after the short, peak - A, share 0.03, no fail 
+cor1 ('off', '25C', 50.4, 4.23, 0.3): gates off chg 76.5 dsg 72.0 us, U10 dead - us after the short, peak - A, share 0.03, no fail 
+cor1 ('off', '25C', 50.4, 4.23, 0.42): gates off chg 74.0 dsg 87.0 us, U10 dead - us after the short, peak - A, share 0.03, no fail 
+cor1 ('off', '-20C', 30, 4.06, 0.3): gates off chg 87.0 dsg 109.5 us, U10 dead - us after the short, peak - A, share 0.01, no fail 
+cor1 ('off', '-20C', 30, 4.06, 0.42): gates off chg 84.5 dsg 107.0 us, U10 dead - us after the short, peak - A, share 0.01, no fail 
+cor1 ('off', '-20C', 30, 4.23, 0.3): gates off chg 86.5 dsg 109.0 us, U10 dead - us after the short, peak - A, share 0.01, no fail 
+cor1 ('off', '-20C', 30, 4.23, 0.42): gates off chg 85.0 dsg 107.5 us, U10 dead - us after the short, peak - A, share 0.01, no fail 
+cor1 ('off', '-20C', 50.4, 4.06, 0.3): gates off chg 77.0 dsg 101.0 us, U10 dead - us after the short, peak - A, share 0.09, no fail 
+cor1 ('off', '-20C', 50.4, 4.06, 0.42): gates off chg 74.5 dsg 98.0 us, U10 dead - us after the short, peak - A, share 0.02, no fail 
+cor1 ('off', '-20C', 50.4, 4.23, 0.3): gates off chg 76.0 dsg 100.0 us, U10 dead - us after the short, peak - A, share 0.02, no fail 
+cor1 ('off', '-20C', 50.4, 4.23, 0.42): gates off chg 75.0 dsg 99.0 us, U10 dead - us after the short, peak - A, share 0.02, no fail 
+cor1 ('sw', '85C', 30, 0): gates off chg - dsg - us, U10 dead 98.83 us after the short, peak 480 A, share 0.45, no fail 
+cor1 ('sw', '85C', 30, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 480 A, share 0.45, no fail 
+cor1 ('sw', '85C', 30, 40): gates off chg - dsg - us, U10 dead 58.33 us after the short, peak 480 A, share 0.45, no fail 
+cor1 ('sw', '85C', 30, 55): gates off chg - dsg - us, U10 dead 43.33 us after the short, peak 480 A, share 0.45, no fail 
+cor1 ('sw', '85C', 30, 62): gates off chg - dsg - us, U10 dead 36.84 us after the short, peak 480 A, share 0.45, no fail 
+cor1 ('sw', '85C', 30, 68): gates off chg - dsg - us, U10 dead 30.85 us after the short, peak 480 A, share 0.45, no fail 
+cor1 ('sw', '85C', 30, 74): gates off chg - dsg - us, U10 dead 24.87 us after the short, peak 468 A, share 0.43, no fail 
+cor1 ('sw', '85C', 30, 80): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share 0.11, FAIL: the AFE never trips; peak 70 A 
+cor1 ('sw', '85C', 50.4, 0): gates off chg - dsg - us, U10 dead 98.83 us after the short, peak 723 A, share 0.67, no fail 
+cor1 ('sw', '85C', 50.4, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 723 A, share 0.67, no fail 
+cor1 ('sw', '85C', 50.4, 40): gates off chg - dsg - us, U10 dead 58.33 us after the short, peak 723 A, share 0.67, no fail 
+cor1 ('sw', '85C', 50.4, 55): gates off chg - dsg - us, U10 dead 43.33 us after the short, peak 723 A, share 0.67, no fail 
+cor1 ('sw', '85C', 50.4, 62): gates off chg - dsg - us, U10 dead 36.84 us after the short, peak 724 A, share 0.67, no fail 
+cor1 ('sw', '85C', 50.4, 68): gates off chg - dsg - us, U10 dead 30.85 us after the short, peak 718 A, share 0.67, no fail 
+cor1 ('sw', '85C', 50.4, 74): gates off chg 73.5 dsg 69.5 us, U10 dead - us after the short, peak - A, share 0.06, no fail 
+cor1 ('sw', '85C', 50.4, 80): gates off chg 73.5 dsg 69.5 us, U10 dead - us after the short, peak - A, share 0.06, no fail 
+cor1 ('sw', '25C', 30, 0): gates off chg - dsg - us, U10 dead 98.83 us after the short, peak 482 A, share 0.27, no fail 
+cor1 ('sw', '25C', 30, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 482 A, share 0.27, no fail 
+cor1 ('sw', '25C', 30, 40): gates off chg - dsg - us, U10 dead 58.33 us after the short, peak 482 A, share 0.27, no fail 
+cor1 ('sw', '25C', 30, 55): gates off chg - dsg - us, U10 dead 43.33 us after the short, peak 482 A, share 0.27, no fail 
+cor1 ('sw', '25C', 30, 62): gates off chg - dsg - us, U10 dead 36.84 us after the short, peak 482 A, share 0.27, no fail 
+cor1 ('sw', '25C', 30, 68): gates off chg - dsg - us, U10 dead 30.85 us after the short, peak 482 A, share 0.27, no fail 
+cor1 ('sw', '25C', 30, 74): gates off chg - dsg - us, U10 dead 24.87 us after the short, peak 477 A, share 0.27, no fail 
+cor1 ('sw', '25C', 30, 80): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share 0.14, FAIL: the AFE never trips; peak 141 A 
+cor1 ('sw', '25C', 50.4, 0): gates off chg - dsg - us, U10 dead 98.83 us after the short, peak 726 A, share 0.4, no fail 
+cor1 ('sw', '25C', 50.4, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 726 A, share 0.4, no fail 
+cor1 ('sw', '25C', 50.4, 40): gates off chg - dsg - us, U10 dead 58.33 us after the short, peak 726 A, share 0.4, no fail 
+cor1 ('sw', '25C', 50.4, 55): gates off chg - dsg - us, U10 dead 43.33 us after the short, peak 726 A, share 0.4, no fail 
+cor1 ('sw', '25C', 50.4, 62): gates off chg - dsg - us, U10 dead 36.84 us after the short, peak 726 A, share 0.4, no fail 
+cor1 ('sw', '25C', 50.4, 68): gates off chg - dsg - us, U10 dead 30.85 us after the short, peak 725 A, share 0.4, no fail 
+cor1 ('sw', '25C', 50.4, 74): gates off chg - dsg - us, U10 dead 24.37 us after the short, peak 649 A, share 0.36, no fail 
+cor1 ('sw', '25C', 50.4, 80): gates off chg 80.0 dsg - us, U10 dead - us after the short, peak - A, share 0.12, FAIL: the AFE never trips; peak 95 A 
+cor1 ('sw', '-20C', 30, 0): gates off chg - dsg - us, U10 dead 98.83 us after the short, peak 434 A, share 0.19, no fail 
+cor1 ('sw', '-20C', 30, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 434 A, share 0.19, no fail 
+cor1 ('sw', '-20C', 30, 40): gates off chg - dsg - us, U10 dead 58.33 us after the short, peak 434 A, share 0.19, no fail 
+cor1 ('sw', '-20C', 30, 55): gates off chg - dsg - us, U10 dead 43.33 us after the short, peak 434 A, share 0.19, no fail 
+cor1 ('sw', '-20C', 30, 62): gates off chg - dsg - us, U10 dead 36.84 us after the short, peak 434 A, share 0.19, no fail 
+cor1 ('sw', '-20C', 30, 68): gates off chg - dsg - us, U10 dead 30.85 us after the short, peak 434 A, share 0.19, no fail 
+cor1 ('sw', '-20C', 30, 74): gates off chg - dsg - us, U10 dead 24.87 us after the short, peak 433 A, share 0.19, no fail 
+cor1 ('sw', '-20C', 30, 80): gates off chg - dsg - us, U10 dead 18.90 us after the short, peak 215 A, share 0.19, no fail 
+cor1 ('sw', '-20C', 50.4, 0): gates off chg - dsg - us, U10 dead 98.83 us after the short, peak 664 A, share 0.28, no fail 
+cor1 ('sw', '-20C', 50.4, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 664 A, share 0.28, no fail 
+cor1 ('sw', '-20C', 50.4, 40): gates off chg - dsg - us, U10 dead 58.33 us after the short, peak 664 A, share 0.28, no fail 
+cor1 ('sw', '-20C', 50.4, 55): gates off chg - dsg - us, U10 dead 43.33 us after the short, peak 664 A, share 0.28, no fail 
+cor1 ('sw', '-20C', 50.4, 62): gates off chg - dsg - us, U10 dead 36.84 us after the short, peak 665 A, share 0.28, no fail 
+cor1 ('sw', '-20C', 50.4, 68): gates off chg - dsg - us, U10 dead 30.85 us after the short, peak 665 A, share 0.28, no fail 
+cor1 ('sw', '-20C', 50.4, 74): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share 0.09, FAIL: the AFE never trips; peak 97 A 
+cor1 ('sw', '-20C', 50.4, 80): gates off chg 74.5 dsg - us, U10 dead - us after the short, peak - A, share 0.02, FAIL: the AFE never trips; peak 48 A 
+cor1 ('de', '85C', 30, 64, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 480 A, share 0.45, no fail 
+cor1 ('de', '85C', 30, 64, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 480 A, share 0.45, no fail 
+cor1 ('de', '85C', 30, 74, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 480 A, share 0.45, no fail 
+cor1 ('de', '85C', 30, 74, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 480 A, share 0.45, no fail 
+cor1 ('de', '85C', 30, 84, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 480 A, share 0.45, no fail 
+cor1 ('de', '85C', 30, 84, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 480 A, share 0.45, no fail 
+cor1 ('de', '85C', 30, 94, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 480 A, share 0.45, no fail 
+cor1 ('de', '85C', 30, 94, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 480 A, share 0.45, no fail 
+cor1 ('de', '85C', 50.4, 64, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 723 A, share 0.67, no fail 
+cor1 ('de', '85C', 50.4, 64, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 723 A, share 0.67, no fail 
+cor1 ('de', '85C', 50.4, 74, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 723 A, share 0.67, no fail 
+cor1 ('de', '85C', 50.4, 74, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 723 A, share 0.67, no fail 
+cor1 ('de', '85C', 50.4, 84, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 723 A, share 0.67, no fail 
+cor1 ('de', '85C', 50.4, 84, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 723 A, share 0.67, no fail 
+cor1 ('de', '85C', 50.4, 94, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 723 A, share 0.67, no fail 
+cor1 ('de', '85C', 50.4, 94, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 723 A, share 0.67, no fail 
+cor1 ('de', '25C', 30, 64, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 482 A, share 0.27, no fail 
+cor1 ('de', '25C', 30, 64, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 481 A, share 0.27, no fail 
+cor1 ('de', '25C', 30, 74, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 482 A, share 0.27, no fail 
+cor1 ('de', '25C', 30, 74, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 481 A, share 0.27, no fail 
+cor1 ('de', '25C', 30, 84, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 482 A, share 0.27, no fail 
+cor1 ('de', '25C', 30, 84, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 481 A, share 0.27, no fail 
+cor1 ('de', '25C', 30, 94, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 482 A, share 0.27, no fail 
+cor1 ('de', '25C', 30, 94, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 481 A, share 0.27, no fail 
+cor1 ('de', '25C', 50.4, 64, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 726 A, share 0.4, no fail 
+cor1 ('de', '25C', 50.4, 64, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 726 A, share 0.4, no fail 
+cor1 ('de', '25C', 50.4, 74, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 726 A, share 0.4, no fail 
+cor1 ('de', '25C', 50.4, 74, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 726 A, share 0.4, no fail 
+cor1 ('de', '25C', 50.4, 84, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 726 A, share 0.4, no fail 
+cor1 ('de', '25C', 50.4, 84, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 726 A, share 0.4, no fail 
+cor1 ('de', '25C', 50.4, 94, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 726 A, share 0.4, no fail 
+cor1 ('de', '25C', 50.4, 94, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 726 A, share 0.4, no fail 
+cor1 ('de', '-20C', 30, 64, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 434 A, share 0.19, no fail 
+cor1 ('de', '-20C', 30, 64, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 434 A, share 0.19, no fail 
+cor1 ('de', '-20C', 30, 74, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 434 A, share 0.19, no fail 
+cor1 ('de', '-20C', 30, 74, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 434 A, share 0.19, no fail 
+cor1 ('de', '-20C', 30, 84, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 434 A, share 0.19, no fail 
+cor1 ('de', '-20C', 30, 84, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 434 A, share 0.19, no fail 
+cor1 ('de', '-20C', 30, 94, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 434 A, share 0.19, no fail 
+cor1 ('de', '-20C', 30, 94, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 434 A, share 0.23, no fail 
+cor1 ('de', '-20C', 50.4, 64, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 664 A, share 0.28, no fail 
+cor1 ('de', '-20C', 50.4, 64, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 664 A, share 0.28, no fail 
+cor1 ('de', '-20C', 50.4, 74, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 664 A, share 0.28, no fail 
+cor1 ('de', '-20C', 50.4, 74, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 664 A, share 0.28, no fail 
+cor1 ('de', '-20C', 50.4, 84, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 664 A, share 0.28, no fail 
+cor1 ('de', '-20C', 50.4, 84, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 664 A, share 0.28, no fail 
+cor1 ('de', '-20C', 50.4, 94, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 664 A, share 0.28, no fail 
+cor1 ('de', '-20C', 50.4, 94, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 664 A, share 0.28, no fail 
+cor1 ('dip', '85C', 30, 3.9): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.90 V: U12 pulled yes, latch gate over 4 V 528 us, SUP_N last low 339 us, latch gate 5.41 V at the end, lowest gates -0.7 and -0.7 V, discharge gates at most 0.4 V after 3 ms
+cor1 ('dip', '85C', 30, 3.7): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.70 V: U12 pulled yes, latch gate over 4 V 504 us, SUP_N last low 341 us, latch gate 5.41 V at the end, lowest gates -0.1 and 0.3 V, discharge gates at most 0.4 V after 3 ms
+cor1 ('dip', '85C', 30, 3.3): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.30 V: U12 pulled yes, latch gate over 4 V 463 us, SUP_N last low 341 us, latch gate 5.41 V at the end, lowest gates -0.1 and 0.3 V, discharge gates at most 0.4 V after 3 ms
+cor1 ('dip', '85C', 58, 3.9): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.90 V: U12 pulled yes, latch gate over 4 V 223 us, SUP_N last low 344 us, latch gate 10.36 V at the end, lowest gates -0.7 and -0.7 V, discharge gates at most 0.0 V after 3 ms
+cor1 ('dip', '85C', 58, 3.7): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.70 V: U12 pulled yes, latch gate over 4 V 204 us, SUP_N last low 346 us, latch gate 10.36 V at the end, lowest gates -0.6 and 0.3 V, discharge gates at most 0.4 V after 3 ms
+cor1 ('dip', '85C', 58, 3.3): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.30 V: U12 pulled yes, latch gate over 4 V 163 us, SUP_N last low 347 us, latch gate 10.36 V at the end, lowest gates -0.4 and 0.3 V, discharge gates at most 0.4 V after 3 ms
+cor1 ('dip', '25C', 30, 3.9): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.90 V: U12 pulled yes, latch gate over 4 V 518 us, SUP_N last low 452 us, latch gate 5.41 V at the end, lowest gates 0.5 and 0.3 V, discharge gates at most 0.4 V after 3 ms
+cor1 ('dip', '25C', 30, 3.7): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.70 V: U12 pulled yes, latch gate over 4 V 497 us, SUP_N last low 452 us, latch gate 5.41 V at the end, lowest gates 0.1 and 0.3 V, discharge gates at most 0.4 V after 3 ms
+cor1 ('dip', '25C', 30, 3.3): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.30 V: U12 pulled yes, latch gate over 4 V 456 us, SUP_N last low 453 us, latch gate 5.41 V at the end, lowest gates 0.1 and 0.3 V, discharge gates at most 0.4 V after 3 ms
+cor1 ('dip', '25C', 58, 3.9): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.90 V: U12 pulled yes, latch gate over 4 V 221 us, SUP_N last low 457 us, latch gate 10.36 V at the end, lowest gates -0.7 and -0.5 V, discharge gates at most 0.0 V after 3 ms
+cor1 ('dip', '25C', 58, 3.7): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.70 V: U12 pulled yes, latch gate over 4 V 200 us, SUP_N last low 458 us, latch gate 10.36 V at the end, lowest gates -0.6 and -0.3 V, discharge gates at most 0.0 V after 3 ms
+cor1 ('dip', '25C', 58, 3.3): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.30 V: U12 pulled yes, latch gate over 4 V 159 us, SUP_N last low 459 us, latch gate 10.36 V at the end, lowest gates -0.4 and -0.2 V, discharge gates at most 0.0 V after 3 ms
+cor1 ('dip', '-20C', 30, 3.9): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.90 V: U12 pulled yes, latch gate over 4 V 520 us, SUP_N last low 546 us, latch gate 5.41 V at the end, lowest gates -0.6 and 0.3 V, discharge gates at most 0.4 V after 3 ms
+cor1 ('dip', '-20C', 30, 3.7): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.70 V: U12 pulled yes, latch gate over 4 V 500 us, SUP_N last low 547 us, latch gate 5.41 V at the end, lowest gates 0.5 and 0.3 V, discharge gates at most 0.4 V after 3 ms
+cor1 ('dip', '-20C', 30, 3.3): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.30 V: U12 pulled yes, latch gate over 4 V 459 us, SUP_N last low 548 us, latch gate 5.41 V at the end, lowest gates -0.4 and 0.3 V, discharge gates at most 0.4 V after 3 ms
+cor1 ('dip', '-20C', 58, 3.9): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.90 V: U12 pulled yes, latch gate over 4 V 222 us, SUP_N last low 553 us, latch gate 10.35 V at the end, lowest gates 0.1 and 0.3 V, discharge gates at most 0.4 V after 3 ms
+cor1 ('dip', '-20C', 58, 3.7): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.70 V: U12 pulled yes, latch gate over 4 V 201 us, SUP_N last low 553 us, latch gate 10.35 V at the end, lowest gates 0.2 and 0.1 V, discharge gates at most 0.2 V after 3 ms
+cor1 ('dip', '-20C', 58, 3.3): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share nan, no fail dip to 3.30 V: U12 pulled yes, latch gate over 4 V 160 us, SUP_N last low 554 us, latch gate 10.35 V at the end, lowest gates 0.2 and 0.1 V, discharge gates at most 0.2 V after 3 ms
+cor2 ('late', '85C', 30, 110, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 581 A, share 0.67, no fail 
+cor2 ('late', '85C', 30, 110, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 580 A, share 0.7, no fail 
+cor2 ('late', '85C', 30, 130, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 581 A, share 0.67, no fail 
+cor2 ('late', '85C', 30, 130, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 580 A, share 0.69, no fail 
+cor2 ('late', '85C', 30, 150, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 581 A, share 0.67, no fail 
+cor2 ('late', '85C', 30, 150, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 580 A, share 0.69, no fail 
+cor2 ('late', '85C', 30, 1000000.0, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 581 A, share 0.67, no fail 
+cor2 ('late', '85C', 30, 1000000.0, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 580 A, share 0.69, no fail 
+cor2 ('late', '85C', 50.4, 110, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 975 A, share 1.33, FAIL Q5: share of the limit curve 1.33, limit 0.7 
+cor2 ('late', '85C', 50.4, 110, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 974 A, share 1.36, FAIL Q5: share of the limit curve 1.36, limit 0.7 
+cor2 ('late', '85C', 50.4, 130, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 975 A, share 1.34, FAIL Q5: share of the limit curve 1.34, limit 0.7 
+cor2 ('late', '85C', 50.4, 130, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 974 A, share 1.35, FAIL Q5: share of the limit curve 1.35, limit 0.7 
+cor2 ('late', '85C', 50.4, 150, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 975 A, share 1.34, FAIL Q5: share of the limit curve 1.34, limit 0.7 
+cor2 ('late', '85C', 50.4, 150, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 974 A, share 1.35, FAIL Q5: share of the limit curve 1.35, limit 0.7 
+cor2 ('late', '85C', 50.4, 1000000.0, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 975 A, share 1.34, FAIL Q5: share of the limit curve 1.34, limit 0.7 
+cor2 ('late', '85C', 50.4, 1000000.0, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 974 A, share 1.35, FAIL Q5: share of the limit curve 1.35, limit 0.7 
+cor2 ('late', '25C', 30, 110, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 585 A, share 0.39, no fail 
+cor2 ('late', '25C', 30, 110, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 584 A, share 0.4, no fail 
+cor2 ('late', '25C', 30, 130, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 585 A, share 0.39, no fail 
+cor2 ('late', '25C', 30, 130, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 584 A, share 0.4, no fail 
+cor2 ('late', '25C', 30, 150, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 585 A, share 0.39, no fail 
+cor2 ('late', '25C', 30, 150, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 584 A, share 0.4, no fail 
+cor2 ('late', '25C', 30, 1000000.0, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 585 A, share 0.39, no fail 
+cor2 ('late', '25C', 30, 1000000.0, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 584 A, share 0.4, no fail 
+cor2 ('late', '25C', 50.4, 110, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 981 A, share 0.74, FAIL Q5: share of the limit curve 0.74, limit 0.7 
+cor2 ('late', '25C', 50.4, 110, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 981 A, share 0.74, FAIL Q5: share of the limit curve 0.74, limit 0.7 
+cor2 ('late', '25C', 50.4, 130, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 981 A, share 0.74, FAIL Q5: share of the limit curve 0.74, limit 0.7 
+cor2 ('late', '25C', 50.4, 130, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 981 A, share 0.74, FAIL Q5: share of the limit curve 0.74, limit 0.7 
+cor2 ('late', '25C', 50.4, 150, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 981 A, share 0.74, FAIL Q5: share of the limit curve 0.74, limit 0.7 
+cor2 ('late', '25C', 50.4, 150, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 981 A, share 0.74, FAIL Q5: share of the limit curve 0.74, limit 0.7 
+cor2 ('late', '25C', 50.4, 1000000.0, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 981 A, share 0.74, FAIL Q5: share of the limit curve 0.74, limit 0.7 
+cor2 ('late', '25C', 50.4, 1000000.0, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 981 A, share 0.74, FAIL Q5: share of the limit curve 0.74, limit 0.7 
+cor2 ('late', '-20C', 30, 110, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 493 A, share 0.24, no fail 
+cor2 ('late', '-20C', 30, 110, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 493 A, share 0.26, no fail 
+cor2 ('late', '-20C', 30, 130, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 493 A, share 0.24, no fail 
+cor2 ('late', '-20C', 30, 130, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 493 A, share 0.26, no fail 
+cor2 ('late', '-20C', 30, 150, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 493 A, share 0.24, no fail 
+cor2 ('late', '-20C', 30, 150, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 493 A, share 0.26, no fail 
+cor2 ('late', '-20C', 30, 1000000.0, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 493 A, share 0.24, no fail 
+cor2 ('late', '-20C', 30, 1000000.0, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 493 A, share 0.26, no fail 
+cor2 ('late', '-20C', 50.4, 110, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 828 A, share 0.44, no fail 
+cor2 ('late', '-20C', 50.4, 110, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 827 A, share 0.44, no fail 
+cor2 ('late', '-20C', 50.4, 130, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 828 A, share 0.45, no fail 
+cor2 ('late', '-20C', 50.4, 130, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 827 A, share 0.44, no fail 
+cor2 ('late', '-20C', 50.4, 150, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 828 A, share 0.45, no fail 
+cor2 ('late', '-20C', 50.4, 150, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 827 A, share 0.44, no fail 
+cor2 ('late', '-20C', 50.4, 1000000.0, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 828 A, share 0.45, no fail 
+cor2 ('late', '-20C', 50.4, 1000000.0, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 827 A, share 0.44, no fail 
+cor2 ('land', '85C', 30, 72): gates off chg - dsg - us, U10 dead 26.86 us after the short, peak 478 A, share 0.44, no fail 
+cor2 ('land', '85C', 30, 76): gates off chg - dsg - us, U10 dead 22.88 us after the short, peak 310 A, share 0.37, no fail 
+cor2 ('land', '85C', 30, 80): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share 0.11, no fail 
+cor2 ('land', '85C', 30, 84): gates off chg 82.0 dsg - us, U10 dead - us after the short, peak - A, share 0.03, no fail 
+cor2 ('land', '85C', 30, 90): gates off chg 82.0 dsg 86.5 us, U10 dead - us after the short, peak - A, share 0.03, no fail 
+cor2 ('land', '85C', 50.4, 72): gates off chg 69.5 dsg 69.5 us, U10 dead - us after the short, peak - A, share 0.14, no fail 
+cor2 ('land', '85C', 50.4, 76): gates off chg 73.5 dsg 69.5 us, U10 dead - us after the short, peak - A, share 0.06, no fail 
+cor2 ('land', '85C', 50.4, 80): gates off chg 73.5 dsg 69.5 us, U10 dead - us after the short, peak - A, share 0.06, no fail 
+cor2 ('land', '85C', 50.4, 84): gates off chg 73.5 dsg 69.5 us, U10 dead - us after the short, peak - A, share 0.06, no fail 
+cor2 ('land', '85C', 50.4, 90): gates off chg 73.5 dsg 69.5 us, U10 dead - us after the short, peak - A, share 0.06, no fail 
+cor2 ('land', '25C', 30, 72): gates off chg - dsg - us, U10 dead 26.86 us after the short, peak 482 A, share 0.27, no fail 
+cor2 ('land', '25C', 30, 76): gates off chg - dsg - us, U10 dead 22.88 us after the short, peak 367 A, share 0.2, no fail 
+cor2 ('land', '25C', 30, 80): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share 0.14, no fail 
+cor2 ('land', '25C', 30, 84): gates off chg 83.0 dsg - us, U10 dead - us after the short, peak - A, share 0.02, no fail 
+cor2 ('land', '25C', 30, 90): gates off chg 83.0 dsg - us, U10 dead - us after the short, peak - A, share 0.02, no fail 
+cor2 ('land', '25C', 50.4, 72): gates off chg - dsg - us, U10 dead 26.36 us after the short, peak 650 A, share 0.36, no fail 
+cor2 ('land', '25C', 50.4, 76): gates off chg - dsg - us, U10 dead 22.38 us after the short, peak 586 A, share 0.33, no fail 
+cor2 ('land', '25C', 50.4, 80): gates off chg 80.0 dsg - us, U10 dead - us after the short, peak - A, share 0.12, no fail 
+cor2 ('land', '25C', 50.4, 84): gates off chg 80.0 dsg - us, U10 dead - us after the short, peak - A, share 0.03, no fail 
+cor2 ('land', '25C', 50.4, 90): gates off chg 80.0 dsg - us, U10 dead - us after the short, peak - A, share 0.03, no fail 
+cor2 ('land', '-20C', 30, 72): gates off chg - dsg - us, U10 dead 26.86 us after the short, peak 435 A, share 0.19, no fail 
+cor2 ('land', '-20C', 30, 76): gates off chg - dsg - us, U10 dead 22.88 us after the short, peak 422 A, share 0.18, no fail 
+cor2 ('land', '-20C', 30, 80): gates off chg - dsg - us, U10 dead 18.90 us after the short, peak 215 A, share 0.19, no fail 
+cor2 ('land', '-20C', 30, 84): gates off chg - dsg - us, U10 dead - us after the short, peak - A, share 0.03, no fail 
+cor2 ('land', '-20C', 30, 90): gates off chg 84.5 dsg - us, U10 dead - us after the short, peak - A, share 0.01, no fail 
+cor2 ('land', '-20C', 50.4, 72): gates off chg - dsg - us, U10 dead 26.36 us after the short, peak 277 A, share 0.3, no fail 
+cor2 ('land', '-20C', 50.4, 76): gates off chg 74.5 dsg - us, U10 dead - us after the short, peak - A, share 0.02, no fail 
+cor2 ('land', '-20C', 50.4, 80): gates off chg 74.5 dsg - us, U10 dead - us after the short, peak - A, share 0.02, no fail 
+cor2 ('land', '-20C', 50.4, 84): gates off chg 74.5 dsg - us, U10 dead - us after the short, peak - A, share 0.02, no fail 
+cor2 ('land', '-20C', 50.4, 90): gates off chg 74.5 dsg - us, U10 dead - us after the short, peak - A, share 0.02, no fail 
+cor2 ('load', 0.6, 54, 10): gates off chg - dsg - us, U10 dead 61.19 us after the short, peak 434 A, share 0.19, no fail 
+cor2 ('load', 0.6, 54, 30): gates off chg - dsg - us, U10 dead 41.19 us after the short, peak 434 A, share 0.19, no fail 
+cor2 ('load', 0.6, 74, 10): gates off chg - dsg - us, U10 dead 61.19 us after the short, peak 493 A, share 0.25, no fail 
+cor2 ('load', 0.6, 74, 30): gates off chg - dsg - us, U10 dead 41.19 us after the short, peak 493 A, share 0.25, no fail 
+cor2 ('load', 0.6, 94, 10): gates off chg - dsg - us, U10 dead 61.19 us after the short, peak 493 A, share 0.26, no fail 
+cor2 ('load', 0.6, 94, 30): gates off chg - dsg - us, U10 dead 41.19 us after the short, peak 493 A, share 0.24, no fail 
+cor2 ('load', 0.85, 54, 10): gates off chg - dsg - us, U10 dead 42.82 us after the short, peak 434 A, share 0.49, no fail 
+cor2 ('load', 0.85, 54, 30): gates off chg - dsg - us, U10 dead 22.84 us after the short, peak 492 A, share 0.24, no fail 
+cor2 ('load', 0.85, 74, 10): gates off chg - dsg - us, U10 dead 42.82 us after the short, peak 493 A, share 0.25, no fail 
+cor2 ('load', 0.85, 74, 30): gates off chg - dsg - us, U10 dead 22.84 us after the short, peak 492 A, share 0.24, no fail 
+cor2 ('load', 0.85, 94, 10): gates off chg - dsg - us, U10 dead 42.82 us after the short, peak 493 A, share 0.25, no fail 
+cor2 ('load', 0.85, 94, 30): gates off chg - dsg - us, U10 dead 22.84 us after the short, peak 492 A, share 0.24, no fail 
+cor4 ('edge', '85C', 50.4, 97, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 723 A, share 0.67, no fail 
+cor4 ('edge', '85C', 50.4, 97, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 723 A, share 0.67, no fail 
+cor4 ('edge', '85C', 50.4, 100, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 723 A, share 0.67, no fail 
+cor4 ('edge', '85C', 50.4, 100, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 723 A, share 0.67, no fail 
+cor4 ('edge', '85C', 50.4, 103, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 723 A, share 0.67, no fail 
+cor4 ('edge', '85C', 50.4, 103, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 723 A, share 0.67, no fail 
+cor4 ('edge', '85C', 50.4, 106, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 723 A, share 183.76, FAIL Q5: share of the limit curve 183.76, limit 0.7; FAIL Q5: junction C 196.82, limit 175 
+cor4 ('edge', '85C', 50.4, 106, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 764 A, share 162.14, FAIL Q5: share of the limit curve 162.14, limit 0.7; FAIL Q5: junction C 198.74, limit 175 
+cor4 ('edge', '25C', 50.4, 97, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 726 A, share 0.4, no fail 
+cor4 ('edge', '25C', 50.4, 97, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 726 A, share 0.4, no fail 
+cor4 ('edge', '25C', 50.4, 100, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 726 A, share 0.45, no fail 
+cor4 ('edge', '25C', 50.4, 100, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 726 A, share 0.67, no fail 
+cor4 ('edge', '25C', 50.4, 103, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 829 A, share 1.13, FAIL Q5: share of the limit curve 1.13, limit 0.7 
+cor4 ('edge', '25C', 50.4, 103, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 981 A, share 0.75, FAIL Q5: share of the limit curve 0.75, limit 0.7 
+cor4 ('edge', '25C', 50.4, 106, 20): gates off chg - dsg - us, U10 dead 78.33 us after the short, peak 981 A, share 0.75, FAIL Q5: share of the limit curve 0.75, limit 0.7 
+cor4 ('edge', '25C', 50.4, 106, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 981 A, share 0.76, FAIL Q5: share of the limit curve 0.76, limit 0.7 
+cor4 ('edge30', '-20C', 30, 80, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 434 A, share 0.19, no fail 
+cor4 ('edge30', '-20C', 30, 80, 60): gates off chg - dsg - us, U10 dead 38.83 us after the short, peak 434 A, share 0.19, no fail 
+cor4 ('edge30', '-20C', 30, 85, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 434 A, share 0.19, no fail 
+cor4 ('edge30', '-20C', 30, 85, 60): gates off chg - dsg - us, U10 dead 38.83 us after the short, peak 434 A, share 0.19, no fail 
+cor4 ('edge30', '-20C', 30, 90, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 434 A, share 0.19, no fail 
+cor4 ('edge30', '-20C', 30, 90, 60): gates off chg - dsg - us, U10 dead 38.83 us after the short, peak 434 A, share 0.19, no fail 
+cor4 ('edge30', '-20C', 30, 97, 45): gates off chg - dsg - us, U10 dead 53.33 us after the short, peak 493 A, share 0.24, no fail 
+cor4 ('edge30', '-20C', 30, 97, 60): gates off chg - dsg - us, U10 dead 38.83 us after the short, peak 493 A, share 0.24, no fail 
+cor4 ('load', 0.5, 10): gates off chg - dsg - us, U10 dead 73.94 us after the short, peak 723 A, share 0.67, no fail 
+cor4 ('load', 0.5, 25): gates off chg - dsg - us, U10 dead 58.94 us after the short, peak 723 A, share 0.67, no fail 
+cor4 ('load', 0.5, 40): gates off chg - dsg - us, U10 dead 43.94 us after the short, peak 723 A, share 0.67, no fail 
+cor4 ('load', 0.6, 10): gates off chg - dsg - us, U10 dead 61.19 us after the short, peak 723 A, share 0.67, no fail 
+cor4 ('load', 0.6, 25): gates off chg - dsg - us, U10 dead 46.19 us after the short, peak 723 A, share 0.67, no fail 
+cor4 ('load', 0.6, 40): gates off chg - dsg - us, U10 dead 31.20 us after the short, peak 723 A, share 0.67, no fail 
+cor4 ('load', 0.7, 10): gates off chg - dsg - us, U10 dead 52.25 us after the short, peak 723 A, share 0.67, no fail 
+cor4 ('load', 0.7, 25): gates off chg - dsg - us, U10 dead 37.26 us after the short, peak 723 A, share 0.67, no fail 
+cor4 ('load', 0.7, 40): gates off chg - dsg - us, U10 dead 22.29 us after the short, peak 724 A, share 0.67, no fail 
+cor4 ('load', 0.85, 10): gates off chg - dsg - us, U10 dead 42.82 us after the short, peak 723 A, share 0.67, no fail 
+cor4 ('load', 0.85, 25): gates off chg - dsg - us, U10 dead 27.83 us after the short, peak 723 A, share 0.67, no fail 
+cor4 ('load', 0.85, 40): gates off chg - dsg - us, U10 dead 12.92 us after the short, peak 725 A, share 0.67, no fail 
+cor4 ('fine', '85C', 30): gates off chg 81.4 dsg 85.5 us, U10 dead - us after the short, peak - A, share 0.03, no fail 
+cor4 ('fine', '85C', 50.4): gates off chg 73.3 dsg 68.9 us, U10 dead - us after the short, peak - A, share 0.04, no fail 
+cor4 ('fine', '25C', 30): gates off chg 82.3 dsg 92.9 us, U10 dead - us after the short, peak - A, share 0.02, no fail 
+cor4 ('fine', '25C', 50.4): gates off chg 73.7 dsg 69.2 us, U10 dead - us after the short, peak - A, share 0.03, no fail 
+cor4 ('fine', '-20C', 30): gates off chg 83.7 dsg 105.5 us, U10 dead - us after the short, peak - A, share 0.01, no fail 
+cor4 ('fine', '-20C', 50.4): gates off chg 74.2 dsg 69.6 us, U10 dead - us after the short, peak - A, share 0.02, no fail 
+cor5 ('-20C', 30, 0.5, 54, 15): gates off chg - dsg - us, U10 dead 68.94 us after the short, peak 434 A, share 0.19, no fail 
+cor5 ('-20C', 30, 0.5, 54, 40): gates off chg - dsg - us, U10 dead 43.94 us after the short, peak 434 A, share 0.19, no fail 
+cor5 ('-20C', 30, 0.5, 64, 15): gates off chg - dsg - us, U10 dead 68.94 us after the short, peak 434 A, share 0.19, no fail 
+cor5 ('-20C', 30, 0.5, 64, 40): gates off chg - dsg - us, U10 dead 43.94 us after the short, peak 434 A, share 0.19, no fail 
+cor5 ('-20C', 30, 0.5, 74, 15): gates off chg - dsg - us, U10 dead 68.94 us after the short, peak 434 A, share 0.19, no fail 
+cor5 ('-20C', 30, 0.5, 74, 40): gates off chg - dsg - us, U10 dead 43.94 us after the short, peak 434 A, share 0.19, no fail 
+cor5 ('-20C', 30, 0.5, 84, 15): gates off chg - dsg - us, U10 dead 68.94 us after the short, peak 434 A, share 0.47, no fail 
+cor5 ('-20C', 30, 0.5, 84, 40): gates off chg - dsg - us, U10 dead 43.94 us after the short, peak 493 A, share 0.25, no fail 
+cor5 ('-20C', 30, 0.6, 54, 15): gates off chg - dsg - us, U10 dead 56.19 us after the short, peak 434 A, share 0.19, no fail 
+cor5 ('-20C', 30, 0.6, 54, 40): gates off chg - dsg - us, U10 dead 31.20 us after the short, peak 434 A, share 0.19, no fail 
+cor5 ('-20C', 30, 0.6, 64, 15): gates off chg - dsg - us, U10 dead 56.19 us after the short, peak 434 A, share 0.19, no fail 
+cor5 ('-20C', 30, 0.6, 64, 40): gates off chg - dsg - us, U10 dead 31.20 us after the short, peak 434 A, share 0.19, no fail 
+cor5 ('-20C', 30, 0.6, 74, 15): gates off chg - dsg - us, U10 dead 56.19 us after the short, peak 493 A, share 0.25, no fail 
+cor5 ('-20C', 30, 0.6, 74, 40): gates off chg - dsg - us, U10 dead 31.20 us after the short, peak 493 A, share 0.24, no fail 
+cor5 ('-20C', 30, 0.6, 84, 15): gates off chg - dsg - us, U10 dead 56.19 us after the short, peak 493 A, share 0.23, no fail 
+cor5 ('-20C', 30, 0.6, 84, 40): gates off chg - dsg - us, U10 dead 31.20 us after the short, peak 493 A, share 0.26, no fail 
+cor5 ('-20C', 30, 0.7, 54, 15): gates off chg - dsg - us, U10 dead 47.25 us after the short, peak 434 A, share 0.19, no fail 
+cor5 ('-20C', 30, 0.7, 54, 40): gates off chg - dsg - us, U10 dead 22.29 us after the short, peak 435 A, share 0.19, no fail 
+cor5 ('-20C', 30, 0.7, 64, 15): gates off chg - dsg - us, U10 dead 47.25 us after the short, peak 493 A, share 0.24, no fail 
+cor5 ('-20C', 30, 0.7, 64, 40): gates off chg - dsg - us, U10 dead 22.29 us after the short, peak 492 A, share 0.24, no fail 
+cor5 ('-20C', 30, 0.7, 74, 15): gates off chg - dsg - us, U10 dead 47.25 us after the short, peak 493 A, share 0.24, no fail 
+cor5 ('-20C', 30, 0.7, 74, 40): gates off chg - dsg - us, U10 dead 22.29 us after the short, peak 492 A, share 0.25, no fail 
+cor5 ('-20C', 30, 0.7, 84, 15): gates off chg - dsg - us, U10 dead 47.25 us after the short, peak 493 A, share 0.24, no fail 
+cor5 ('-20C', 30, 0.7, 84, 40): gates off chg - dsg - us, U10 dead 22.29 us after the short, peak 492 A, share 0.25, no fail 
+cor5 ('25C', 50.4, 0.5, 54, 15): gates off chg - dsg - us, U10 dead 68.94 us after the short, peak 726 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.5, 54, 40): gates off chg - dsg - us, U10 dead 43.94 us after the short, peak 726 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.5, 64, 15): gates off chg - dsg - us, U10 dead 68.94 us after the short, peak 726 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.5, 64, 40): gates off chg - dsg - us, U10 dead 43.94 us after the short, peak 726 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.5, 74, 15): gates off chg - dsg - us, U10 dead 68.94 us after the short, peak 726 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.5, 74, 40): gates off chg - dsg - us, U10 dead 43.94 us after the short, peak 726 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.5, 84, 15): gates off chg - dsg - us, U10 dead 68.94 us after the short, peak 726 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.5, 84, 40): gates off chg - dsg - us, U10 dead 43.94 us after the short, peak 726 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.6, 54, 15): gates off chg - dsg - us, U10 dead 56.19 us after the short, peak 726 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.6, 54, 40): gates off chg - dsg - us, U10 dead 31.20 us after the short, peak 726 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.6, 64, 15): gates off chg - dsg - us, U10 dead 56.19 us after the short, peak 726 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.6, 64, 40): gates off chg - dsg - us, U10 dead 31.20 us after the short, peak 726 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.6, 74, 15): gates off chg - dsg - us, U10 dead 56.19 us after the short, peak 726 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.6, 74, 40): gates off chg - dsg - us, U10 dead 31.20 us after the short, peak 726 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.6, 84, 15): gates off chg - dsg - us, U10 dead 56.19 us after the short, peak 981 A, share 0.74, FAIL Q5: share of the limit curve 0.74, limit 0.7 
+cor5 ('25C', 50.4, 0.6, 84, 40): gates off chg - dsg - us, U10 dead 31.20 us after the short, peak 979 A, share 0.77, FAIL Q5: share of the limit curve 0.77, limit 0.7 
+cor5 ('25C', 50.4, 0.7, 54, 15): gates off chg - dsg - us, U10 dead 47.25 us after the short, peak 726 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.7, 54, 40): gates off chg - dsg - us, U10 dead 22.29 us after the short, peak 727 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.7, 64, 15): gates off chg - dsg - us, U10 dead 47.25 us after the short, peak 726 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.7, 64, 40): gates off chg - dsg - us, U10 dead 22.29 us after the short, peak 727 A, share 0.4, no fail 
+cor5 ('25C', 50.4, 0.7, 74, 15): gates off chg - dsg - us, U10 dead 47.25 us after the short, peak 980 A, share 0.75, FAIL Q5: share of the limit curve 0.75, limit 0.7 
+cor5 ('25C', 50.4, 0.7, 74, 40): gates off chg - dsg - us, U10 dead 22.29 us after the short, peak 978 A, share 0.77, FAIL Q5: share of the limit curve 0.77, limit 0.7 
+cor5 ('25C', 50.4, 0.7, 84, 15): gates off chg - dsg - us, U10 dead 47.25 us after the short, peak 980 A, share 0.77, FAIL Q5: share of the limit curve 0.77, limit 0.7 
+cor5 ('25C', 50.4, 0.7, 84, 40): gates off chg - dsg - us, U10 dead 22.29 us after the short, peak 978 A, share 0.77, FAIL Q5: share of the limit curve 0.77, limit 0.7 
+
+cor1 'FAIL: the AFE never trips' lines: the short lands while U12 is switching off; the current ends without a trip (see cor2 'land'). Check corrected afterwards.
+cor1 off 85C 30 V 4.23 V 0.3 A: the Q14 warning is a numerical artefact of 0.5 us steps; gone at 0.1, 0.05 and 0.02 us (gates off 84.4/88.6, 84.3/88.5, 84.3/88.5 us).
