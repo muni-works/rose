@@ -15,9 +15,9 @@
 | Waist hub (1) | 7075 bar, turned | fine 2.6 | 147 | drawn, clamping rings open |
 | Neck bracket (1) | 5052 sheet, 6 mm, two folds, radius 10 | fine 2.4 | 166 | drawn |
 | Pelvis side plates (2), waist bracket (1) | 7075 plate | not calculated for the new hips | - | not drawn |
-| Hip arm (2) | milled 7075 | fine 1.72 at 207 N.m | 274 | strength model only |
+| Hip arm (2) | milled 7075 | open, being recalculated (1.72 was too high) | 274 | strength model only |
 | Upper thigh (2) | milled 7075, flat plates with angles still to be compared | not final | about 170 | strength model only |
-| Lower thigh (2) | milled 7075 | fine 1.85 at the knee stop | 426 | strength model only |
+| Lower thigh (2) | milled 7075 | open, being recalculated (1.85 was too high) | 426 | strength model only |
 | Shin (2) | milled 7075 | to be calculated again for the knee stop | about 440 | old drawing |
 | Foot lugs (4), ankle crosses (2) | extruded bar, sawn, drilled | to be calculated again for the ankle stop | - | old drawing |
 | Cranks (4), foot plates (2) | flat plate | over 2.5 with the old loads | - | old drawing |

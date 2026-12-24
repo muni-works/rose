@@ -17,7 +17,9 @@ Together about 1.7 kg.
 On the certificate: 7075 at least 435 MPa yield, 6061 at least 240, 5052 at least 160.
 
 ## Strength
-Fine grid, 1 mm blocks. Each value is the average of the 40 mm3 with the most stress. Goal 1.5.
+**Open, being recalculated (24 Dec 2026).** The stresses below are too low and the margins too high: the program printed the lowest stress within the worst 40 mm3, not their average. The screw figures below the table have the same mistake. Nothing gets made from these numbers.
+
+Fine grid, 1 mm blocks. Goal 1.5.
 
 | Part | Highest stress | Margin to yielding | Coarse grid, for comparison |
 |---|---:|---:|---:|
