@@ -16,7 +16,7 @@
 - **Chuk plate (`plate.loon`, written by `plate.mjs` from the arm tool's plate):** 6.6 thick, four M3 x 12 flat heads into the motor's back, covered by the contact ring. **Lugs 2.35 thick,** like the arm tool's plate, so a lug 0.2 too thick doesn't jam. Sizes to hold: `arm/tool/gryp-chuk-plate.md`, only the plate here is 6.6 thick. The six wires go through one curved slot, r 17.4 to 22.6 from 153 to 179 degrees, and out sideways in a groove 10 wide and 2.4 deep.
 - **Its exported file:** `plate.stl`, closed, 11.61 cm3, 0.006 off the drawing at most, sha256 `843479304a13…`. Contact check with both final arm halves (16.2 wire channel), straight and with 0.4 of side play and 1.5 degrees of twist: one way in, ground first, USB last, no wrong pairs. That is with the head's own ring, see `ring/RING.md`, also for where the wires are held.
 - **Plate's strength at the slot** (`plate-push.rs`, held only round its four screws, average over the worst 5 mm3): the lug beside the slot, 500 N toward the arm half, 90 MPa, on its two ends 112. 1,000 N along the turn 175. The narrow straight slot before gave 109, 137 and 217, because it cut the rim right at the lug.
-- **Contacts in the chuk, head's plan** (`contacts.mjs`, changed so that a wrong part does no harm): ground 90 both and 150 outside; motors' plus 150 inside, **one contact**; computer's plus 270, both; USB 330, both. **210 stays empty on purpose,** an arm and its tool have their CAN pair there. "Seated" is dropped, nothing read it.
+- **Contacts in the chuk, head's plan** (`contacts.mjs`, changed so that a wrong part does no harm): ground 90 both and 150 outside; motors' plus 150 inside, **one contact, no longer needed since the head has its battery (2026-12-24)**; charging plus for the head's battery 270, both; USB 330, both. **210 stays empty on purpose,** an arm and its tool have their CAN pair there. "Seated" is dropped, nothing read it.
   | Contact | Head on an arm: the arm's side | Arm tool on the neck: the tool's side |
   |---|---|---|
   | 90 inside, ground | ground | ground |
@@ -24,7 +24,7 @@
   | 150 inside, motors' plus | 48 V, what these motors run on | 48 V plus of the tool's motor |
   | 150 outside, ground | no wire | no wire |
   | 210, empty | CAN pair, meets nothing | CAN pair, meets nothing |
-  | 270, computer's plus, 12 V | no wire | no wire |
+  | 270, battery's charging plus, 16.8 V | no wire | no wire |
   | 330, USB | no wire | no wire |
   - **On paper nothing breaks, at any point of the turn.** The wrong part's motors get power but no commands, so they stay off. The head's computer stays dark, or the neck finds no head: that is how it shows.
   - Before, USB met the CAN pair. CAN may go up to 4.5 V by its standard, USB data stands about 3.6. That could have broken the computer's port.
@@ -32,7 +32,7 @@
   - On the way in, the outer USB pin slides up the latch ramp and over the plate's bare metal onto the ring. Ring and plate must be level there.
   - The same plan goes to the desk base and the chest's wiring.
 - **Limit for one contact: 2 A,** until a pin has been measured in the real chuk. The maker's sheet for this pin has higher figures, but for one pin alone in free air. By hand: the three grounds carry 1.5 A each with 2 A for the motors and 2.6 A for the computer. **If one contact fails, it's over 2 A:** 2.3 on each of the other two grounds, 2.6 on the other computer plus. The motors' plus and USB show it at once. A lost ground or computer plus only shows when it's measured, so that stays on the list.
-- **An arm tool on the neck's chuk, or the head on an arm:** they fit each other mechanically and nothing on the robot reads which part is attached. With the contacts above it does no harm on paper. **The rule stays all the same: fit or swap only with the pack unplugged, and look at the part again before plugging it in.** The 12 V is there as soon as the pack is in, no program and not even Stop switches it off.
+- **An arm tool on the neck's chuk, or the head on an arm:** they fit each other mechanically and nothing on the robot reads which part is attached. With the contacts above it does no harm on paper. **The rule stays all the same: fit or swap only with the pack unplugged, and look at the part again before plugging it in.** The 16.8 V is there as soon as the pack is in, no program and not even Stop switches it off.
 
 ## Tray between the motors (replaces the milled middle part below)
 

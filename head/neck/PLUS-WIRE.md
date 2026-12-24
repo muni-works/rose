@@ -4,6 +4,8 @@
 
 No current limit makes a fault here harmless: 2 A at 44 V is 88 W in one spot, 5 A is 220 W, and anything below a limit isn't seen at all. So the spot has to be unlikely, and harmless if it happens. There are two different faults, and what finds one doesn't find the other.
 
+**2026-12-24: the head has its own battery now, 16.8 V, and the neck motors run from it.** The contact at 150 is no longer needed. The page stays as the record of that contact. Its figures for 36 to 48 V don't apply to the battery.
+
 ## 1. A poor contact in the line
 
 The current does **not** go up. No fuse and no current limit sees this. The contact gets warm and the motor gets less voltage.

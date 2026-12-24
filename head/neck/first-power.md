@@ -13,4 +13,4 @@
 
 At the full 5.5 Nm across all 39 degrees the hit is 2,000 to 5,000 N by the same hand calculation. That can break the finger.
 
-**A head or hand comes off or goes on only with the pack (or bench supply) unplugged. Stop and the emergency button don't cut the 12 V at the neck.** It has no switch and is live as soon as the pack is in. Look at the part again before plugging in. **An empty neck chuk with the pack in has 12 V on open contacts: never leave it like that, cover it or unplug.**
+**A head or hand comes off or goes on only with the pack (or bench supply) unplugged. Stop and the emergency button don't cut the 16.8 V at the neck.** It has no switch and is live as soon as the pack is in. Look at the part again before plugging in. **An empty neck chuk with the pack in has 16.8 V on open contacts: never leave it like that, cover it or unplug.**

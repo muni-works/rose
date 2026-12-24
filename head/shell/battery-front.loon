@@ -1,0 +1,25 @@
+; skul mini battery holder, front half: glued flat under the roof of the front shell, right behind the forehead. The pack slides in from behind. DRAWING, do not make, see README.md
+[use inside [INSIDE]]
+[material "pa12" 0.9 0.9 0.88 0.0 0.6]
+[let PI 3.141592653589793]
+[let cut [fn [xs body] [fold body [fn [b c] [difference c b]] xs]]]
+[let union-all [fn [xs] [fold [nth xs 0] [fn [a b] [union a b]] [slice xs 1 [len xs]]]]]
+[let round [fn [r n] [flatten [map [fn [i] [let a [/ [* 2.0 PI i] n]] #[[* r [cos a]] [* r [sin a]]]] [range 0 n]]]]]
+[let side [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon pts]]]]]]    ; pts: z x pairs
+; the two battery halves, 64 x 38 x 11 each, 12 with swelling: middle, then the directions of length or slope, side and top
+[let PF #[#[3.000000 0.600000 133.600000] #[0.987252 -0.064143 -0.145669] #[0.047020 0.991889 -0.118089] #[0.152062 0.109734 0.982260]]]    ; front end 8.8 degrees down, rolled 6.3 and turned 3.7, so the rear half slides on straight past it
+[let PR #[#[-48.200000 0.000000 118.750000] #[0.700909 0.000000 0.713250] #[0.000000 1.000000 0.000000] #[-0.713250 0.000000 0.700909]]]
+[let pc [fn [P k u y n] [+ [nth [nth P 0] k] [+ [* u [nth [nth P 1] k]] [+ [* y [nth [nth P 2] k]] [* n [nth [nth P 3] k]]]]]]]
+[let px [fn [P u n] [pc P 0 u 0.0 n]]] [let pz [fn [P u n] [pc P 2 u 0.0 n]]]
+[let pb [fn [P u0 y0 n0 u1 y1 n1] [let h [- n1 n0]] [extrude [* h [nth [nth P 3] 0]] [* h [nth [nth P 3] 1]] [* h [nth [nth P 3] 2]] [sketch [pc P 0 u0 y0 n0] [pc P 1 u0 y0 n0] [pc P 2 u0 y0 n0] [nth [nth P 1] 0] [nth [nth P 1] 1] [nth [nth P 1] 2] [nth [nth P 2] 0] [nth [nth P 2] 1] [nth [nth P 2] 2] #[[polygon #[0.0 0.0 [- u1 u0] 0.0 [- u1 u0] [- y1 y0] 0.0 [- y1 y0]]]]]]]]    ; box in the frame of a half
+; the shell's inner face drawn in by g: every fourth slice, smaller about the head's middle
+[let near [fn [k dx] [loft [map [fn [i] [let r [nth INSIDE i]] [sketch 0.0 0.0 [+ 92.0 [* k [- [nth r 0] 92.0]]] 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [map [fn [j] #[[+ dx [* k [nth [nth r 1] [* 4 j]]]] [* k [nth [nth r 1] [+ 1 [* 4 j]]]]]] [range 0 [/ [len [nth r 1]] 4]]]]]]]] #[14 20 26 32 38 44 50 53 56 59 62 65 68 71 74 78 82 86 89]]]]]
+; PF: u along the pack to the front, y to the left, n up from its middle. Swollen pack: u +-32, y +-19, n +-6
+[let pad [intersection [near 0.9965 -0.1] [union [pb PF 19.7 -21.0 -4.1 26.6 20.8 40.0] [pb PF 26.0 -9.0 -4.6 34.0 14.0 40.5]]]]      ; glued to the roof, stiffens it where the rib is shorter
+[let rails [union-all #[[pb PF -31.0 19.3 -7.3 9.0 20.8 -0.5] [pb PF -33.4 -20.8 -7.3 9.0 -19.3 -0.5] [pb PF 8.0 19.35 -3.9 20.4 20.75 -0.6] [pb PF 8.0 -20.75 -3.9 20.4 -19.35 -0.6]
+  [pb PF -30.9 15.5 -7.4 8.9 20.7 -6.2] [pb PF -33.3 -20.7 -7.4 8.9 -15.5 -6.2] [pb PF -33.45 -20.6 -7.35 -32.3 -16.1 -4.8]]]]
+[let shelf [union [side #[118.8 -20.92 129.0 -25.7 127.7 -16.8 122.35 -15.12] 19.5 20.6] [side #[116.035 -25.327 117.101 -25.981 124.419 -14.046 123.353 -13.392] 7.0 20.8]]]      ; the protection board is taped under it
+[let pack-room [pb PF -32.29 -19.3 -6.2 32.3 19.3 6.25]]
+[root [cut #[pack-room] [union pad rails]] "pa12"]
+; second body: overlaps the left rail, the slicer fuses them
+[root shelf "pa12"]

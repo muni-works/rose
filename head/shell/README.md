@@ -27,6 +27,7 @@ The slices need the board's points, which are not in here (NVIDIA's model).
 
 In through 35 round holes, 2.4 cm2, in the flat underside behind the neck. They match mouth and ears: same grid, same biggest hole, smaller toward the edge (`../desk/cooling/airholes.mjs`). Four small ones at the front corners made way for the rear half's two screws: 3 % less opening, by hand under 1 degree warmer (`ductair.mjs`, up to 30 W). The table below is still with 39. Nothing in the back. Then through a duct behind the computer, over its rear edge, to a hood over the suction side of the kit's own fan. Out at the ears (2.9 cm2), the gap round the neck (4.6) and the eye holes (2.1 beside the lenses). The duct is part of the rear half, no extra part, no second fan. Narrowest place 3.6 cm2.
 
+- **Since the battery (2026-12-24)** the duct is in `duct.loon`: its low part is printed with the shell, the hood above z 91 with the battery's rear holder, 0.25 of air between them. The holder is the duct's lid. Behind the 40-pin plug the duct's wall sits 1.2 further back (5.5 from the pin tips). The narrowest place is therefore smaller than 3.6, by guess 3.3, not worked out again. The table below is from before that.
 - **Hood's edge cut back by 0.3** (1.4 over the fan's face instead of 1.1), so it stays off the computer when the head is pushed forward. The ring of air that can slip past gets about 0.3 cm2 bigger. At 15 W, middle case: air at the nod motor +0.5 degrees, chip +0.8 (strong fan) to +1.1 (weak fan). The table below is from before that. The exported duct measured the same as before.
 - **Room:** duct and hood to the computer 1.3, to the sound board 1.1, to the frame 2.3, to the neck 2.2, also while the half slides on.
 - **Cables (sockets from NVIDIA's own 3D file, paths by hand with 10 mm bends, 5 for the ribbons):** all sockets we use are on the robot's left edge or the front edge, the duct is at the back and on the right. Nearest to the duct: power 24, USB to the sound board 33, USB to the CAN adapter 47, both camera ribbons 34. A straight plug in the left edge's sockets clears the duct, **but not the head's left wall.** Room out of the socket until 2.3 is left under the outside: power 7.2, front USB pair 11.6, rear USB pair 9.8. **So angled plugs only: power at most 7 out, USB at most 9, cable leaving along the board.** None is picked. The cable paths were drawn without this wall and have to be drawn again with the real plugs. **Not in NVIDIA's file: the fan's own lead.** Look at it on the real board, it must not stand up between hood and fan.
@@ -59,6 +60,37 @@ In through 35 round holes, 2.4 cm2, in the flat underside behind the neck. They 
 
 **What the motor's number means:** the manual isn't clear. The normal answer only says "current temperature", the same field in the motor's MIT protocol says "winding temperature". Inside the motor there are separate values for motor, board, processor and driver. It is not the air. **How far it sits above the air in our head isn't in the manual.** An upper bound from its load table (1.2 Nm standing still or 1.6 turning for good, winding limit 145, room 25, on a 70 x 70 aluminium plate, heat rising with the square of the torque): 4 to 7 while holding the head (0.21 to 0.29 Nm), 12 while turning at the 0.5 Nm limit, 21 pushing at it without moving. In our neck it can be more. So 45 and 50 on the motor's number come early rather than late and may trip in normal movement. **They are cautious starting values** until the first head is measured.
 
+## Battery (`battery-front.loon`, `battery-rear.loon`)
+
+One pack of 4 flat lithium cells in a row, 16.8 V full, in two halves of two cells each, with one protection board. It feeds the computer and both neck motors. The contact at 270 charges it with 16.8 V, on the desk and on the robot.
+
+| | Size kept | Where |
+|---|---|---|
+| Front half | 64 x 38 x 11, 12 with swelling | under the crown, across the seam, front end 8.8 degrees down |
+| Rear half | the same | at the back of the roof, 45 degrees |
+| Protection board | 46 x 20 x 8 | taped under the front holder's shelf, left of the fan |
+
+- **Cell:** [EEMB LP503759](https://www.eemb.com/product-198), 1250 mAh nominal, at most 5.3 x 37.5 x 60. Its sheet: charge at most 1.25 A, discharge at most 2.5 A, charging from 0 to 45 °C. The pack: about 100 g, about 17 Wh. **By hand 40 to 50 minutes** at 20 to 23 W. Tabs (3) and wrap (0.4) are guesses, no pack is made yet.
+- **Charging at 1 A or less,** the pack carries a temperature sensor.
+- **Not shown:** the neck motors are specified from 15 V. By guess the pack is below that in about the last half of its charge. The motors switch off at 12.
+- **Front holder:** its pad is glued flat to the roof of the front half and stiffens it there. The half pack slides in from behind.
+- **Rear holder:** pack and holder go into the open rear half together, straight back, last 1.5 degrees tipped. Two M3 x 8 from the front into posts of the shell. It closes the duct and keeps the head's warm air off the pack.
+- **On and off:** as before, the rear half straight along x. Lifting it on the way doesn't work, its floor would meet the neck's arms.
+- **Room, on the exported files, every 1 to 8 mm of the way (`clash`, points every 0.35 to 0.8):**
+
+| Smallest room | Fitted | Sliding on |
+|---|---:|---:|
+| new front half to the shell | 1.5 | 0.57 |
+| front half, 1 mm swollen, to the shell | 0.66 | touches the wall by up to 0.2 at one corner, then take the pack out with the front half |
+| front half, swollen, to computer / camera | 0.83 / 1.3 | the same |
+| new front half to the rear holder | 0.60 | 0.60 |
+| the two holders to each other | 0.30 | 0.30 |
+| holders to the computer | 1.37 | 1.37 |
+| battery wires (3 x 3 strips) to computer / rear half | 0.28 / 0.43 | the same |
+
+- **What changed in the shell for it, all inside:** the rib is shallower at the crown over 45, the upper left stretch of tongue and slot ends at 65 degrees instead of 88, the next one starts at 115 instead of 108, and the thick edge at the upper left is cut to 3.7 or more. The push figures below are from before that and were not worked out again. **The outside is the same:** 8,472 rays from the middle, compared with the version before, nothing different on the outer face.
+- **Warm, by hand, room 25, 21 W in the head, middle case:** front half 45 with a weak fan and 39 with a strong one, rear half about 30. Worst case 54 at the front, then the sensor stops the charging.
+
 ## Two halves (`shell-front.loon`, `shell-rear.loon`)
 
 Cut at the seam. **On: front half first,** its two screws from below. Then the rear half from behind until both hooks snap, then its two screws. **Off: the other way round,** pull the rear half straight back.
@@ -70,7 +102,7 @@ Cut at the seam. **On: front half first,** its two screws from below. Then the r
 - Two screws alone don't do it: the rear half would hang on pegs with play, and 0.03 there is 0.2 at the top of the seam.
 - **The rear recesses open straight down,** so water runs out.
 - **Two pegs on the arms** sit in sockets at the back of the rear half, 0.3 of air.
-- **Tongue and slot** along six stretches of the seam (10–25, 42–88, 108–134, 155–169, 186–214 and 326–345 degrees, seen from the front about y 0, z 92, 0 is the robot's left). The front half's tongue reaches 4 into the rear half and is held from both sides, 0.15 of air in the drawing. Tongue 0.9 to 2.1 thick, as board and frame allow. Between the stretches the halves only butt.
+- **Tongue and slot** along six stretches of the seam (10–25, 42–65, 115–134, 155–169, 186–214 and 326–345 degrees, seen from the front about y 0, z 92, 0 is the robot's left). The front half's tongue reaches 4 into the rear half and is held from both sides, 0.15 of air in the drawing. Tongue 0.9 to 2.1 thick, as board and frame allow. Between the stretches the halves only butt.
 - `joint.rs` measures the room at every 3 degrees and writes the outlines (`joint.loon`):
 
       node build.mjs joint j.rs && rustc --edition 2021 -O j.rs && ./j board.txt frame-left.stl frame-right.stl joint.loon
@@ -84,7 +116,9 @@ Cut at the seam. **On: front half first,** its two screws from below. Then the r
   - Room while bent and sliding: 1.9 to the sound board's own plate, its small parts not counted, 7.7 to the computer.
 - **Lifting, by hand (`../frame/lift.mjs`, PA12 45 MPa):** a pull upward presses lug and frame together, the screws carry nothing. Head and neck: 6 N each side. The whole robot, 28 kg, all on one half: lug 23 MPa, reserve only 1.9, frame's strut 7.5 MPa. The neck is not in this. **So don't lift the robot by the head.** Pulled downward the four nuts and washers carry it.
 
-**Exported files measured, front 58.3 cm3, rear with its duct 114.0 (their overlap counted once), together about 174 g. Both closed.** Against the drawing: front at most 0.1 off (46 of 580,243 points over 0.05). Rear shell at most 0.2 (18 of 925,917 over 0.1, the same places as before), duct at most 0.1, each body measured alone. Files start with eac9c5d000be1e4f (front) and 97eae1012b4b25b0 (rear), sha256:
+**Files with the battery's room, measured against their drawings:** all four closed. Front half 59.5 cm3, at most 0.14 off (3 of 4,768 lines over 0.1). Rear half with the duct's low part 104.1, 0.16 (51 of 4,682). Rear holder 13.8, 0.21 (135 of 4,088). Front holder 3.8, 0.27 on the glued face.
+
+**Before the battery: exported files measured, front 58.3 cm3, rear with its duct 114.0 (their overlap counted once), together about 174 g. Both closed.** Against the drawing: front at most 0.1 off (46 of 580,243 points over 0.05). Rear shell at most 0.2 (18 of 925,917 over 0.1, the same places as before), duct at most 0.1, each body measured alone. Files start with eac9c5d000be1e4f (front) and 97eae1012b4b25b0 (rear), sha256:
 
 | Smallest room | Fitted | Sliding on |
 |---|---:|---:|
@@ -184,7 +218,15 @@ Head clamped to a bench or on its desk base, **nobody within reach of the head**
 - **Speaker:** a frame round it behind the mouth, 0.3 of air, a bead of silicone holds and seals it.
 - **USB to CAN adapter, model still open:** a shelf over the speaker with two slots for a strap up to 10 wide. Takes up to 60 x 22 x 13, lying across.
 
-## Holder in the rear half
+## Sound
+
+- **Amplifier:** [Adafruit 3006](https://www.adafruit.com/product/3006), MAX98357A, 19.4 x 17.8 x 3, taped to the flat pad on the front half's left wall, beside the speaker. Room 1.7 to the neck.
+- **Two microphones:** [Adafruit 3421](https://www.adafruit.com/product/3421), SPH0645, 16.7 x 12.7, taped lying behind the ear holes, one each side, their opening over a hole. Room to the computer 0.68 left, 0.9 while sliding on.
+- **Wires to the 40-pin header:** 12 clock, 35 frame, 38 in, 40 out, 3.3 V, 5 V, ground. The computer's own setup tool lists the microphone, the amplifier probably needs a small device file. Taking the head's own voice out of what it hears is a program on the computer. Nothing tried.
+
+### Dropped: the sound board in the rear half
+
+The battery sits there now.
 
 - **Sound board (Seeed reSpeaker Lite v1.1)** hangs under the roof, microphones up, plugs to the front, tilted 14 degrees. Its rear end sits in a fork 2.3 deep, one 2.0 x 6 plastic screw (its hole is 2.2 too) holds the front, a second post supports it beside that. Sizes from Seeed's 3D file: 82.1 x 34 x 1.5, two holes of 2.2. Room 1.6 to everything, also while the half slides on. That counts a USB plug reaching 14 out of the socket, 13 wide and 10.5 high, **so buy an angled one and measure it.**
 - Leave enough cable to open the halves: sound board to computer, speaker to sound board, cameras to computer.

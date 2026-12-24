@@ -19,7 +19,7 @@
 | From | To | Distance |
 |---|---|---|
 | inner pin (motors' plus at 150) | metal at the face, set back 0.4 all round | 1.7 |
-| outer pin (ground, 12 V, USB) | metal at the face | 1.6 |
+| outer pin (ground, 16.8 V, USB) | metal at the face | 1.6 |
 | pin | the other pin in the same holder | 1.9 |
 | bare end of the wire at the back | edge of the window | 1.7 |
 

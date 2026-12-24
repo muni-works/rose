@@ -14,8 +14,8 @@ Angles are those of the contact map (`arm/tool/README.md` 1c), looking at the go
 | Net | Gold faces | Wire land underneath | Wire |
 |---|---|---|---|
 | Ground | 90 both rows, 150 outside | 166 inside row and 158.5 outside row | two of 22 gauge |
-| Motors' plus, 48 V | 150 inside | 158.5 inside row | 22 |
-| Computer's plus, 12 V | 270 both rows | 173.5 inside row | 22 |
+| Motors' plus, 48 V, no longer needed | 150 inside | 158.5 inside row | 22 |
+| Battery's charging plus, 16.8 V | 270 both rows | 173.5 inside row | 22 |
 | USB D- | 330 inside | 173.5 outside row | 26 |
 | USB D+ | 330 outside | 166 outside row | 26 |
 
@@ -34,9 +34,9 @@ Angles are those of the contact map (`arm/tool/README.md` 1c), looking at the go
 ## Putting it in
 
 - **The gold has to end 0 to 0.2 under the plate's rest face, never above it.** If it stands higher, the head sits on the board instead of on metal. The pocket is 0.8 deep, so board and tape together 0.60 to 0.80. Measure the board first, then choose the tape, 0.05 to 0.15.
-- **The tape insulates (polyimide), the green lacquer alone doesn't count.** 48 V and 12 V run underneath, over aluminium and four screw heads. Cut the tape out over the slot.
+- **The tape insulates (polyimide), the green lacquer alone doesn't count.** 48 V and 16.8 V run underneath, over aluminium and four screw heads. Cut the tape out over the slot.
 - Solder all six wires before the ring goes in. Keep the solder inside the land and cover every joint with insulating varnish.
-- **48 V and 12 V against the slot's metal, two barriers.** Their lands are smaller (1.5) and sit 0.85 from the metal, the ground lands 0.4. The slot is also lined all round with the same polyimide tape, lapped 1 onto the pocket's floor, under the ring. So a loose wire meets tape, not the frame. The copper beside the slot is covered by lacquer and that lap.
+- **48 V and 16.8 V against the slot's metal, two barriers.** Their lands are smaller (1.5) and sit 0.85 from the metal, the ground lands 0.4. The slot is also lined all round with the same polyimide tape, lapped 1 onto the pocket's floor, under the ring. So a loose wire meets tape, not the frame. The copper beside the slot is covered by lacquer and that lap.
 - **Before any power:** measure every net against the plate and against every other net, all open. Then every net from its gold face to its wire's end.
 
 ## Where a pull ends
@@ -52,5 +52,5 @@ Then try it before the ring goes in: 10 N on the whole bundle from outside, the 
 
 - **Gold for a sliding contact.** The usual thin gold wears through. Wanted: hard gold over nickel. The faces are separate islands, and plating them needs a connection to each one. **Ask the board maker how they would do that** before anything is ordered.
 - **Lacquer near 144 degrees:** put in at the far end of the way in, the ground pin can rest on lacquer with the motors' plus under it. The motors' plus pin touches nothing at that point, and the pack is unplugged anyway. Look for scratches there after the trial.
-- USB runs about 60 mm round the ring beside the 12 V, without a ground layer under it. To be tried with the real cable.
+- USB runs about 60 mm round the ring beside the 16.8 V, without a ground layer under it. To be tried with the real cable.
 - 2 A for one contact stays the limit until a pin has been measured in the real chuk.
