@@ -34,7 +34,7 @@ Here the current does go up, from almost nothing to a full short. Between them l
 
 For 50 V in dirty surroundings the usual figure is 1.5 to 1.9 along a surface. **That is from memory, not looked up in the standard.** The soldering faces are below it, so they only pass once every joint is covered.
 
-- **Water:** the head's ring faces down, drops hang on it and fall off. The lower half faces up, so water collects **there**. The desk base has two drain holes and its contacts stand 5.4 above the wire ring under them. The pins stand in insulating holders with 1.5 to 1.6 to the metal, see `chuk/PINS.md`.
+- **Water:** the head's ring faces down, drops hang on it and fall off. The lower half faces up, so water collects **there**. The desk base has two drain holes and its contacts stand 5.4 above the wire ring under them. The pins stand in insulating holders with about 1.6 to the metal, see `chuk/PINS.md`.
 - **Metal dust:** comes from the plate, latch and lugs, right next to the ring. Wipe both halves before every closing.
 - **Check on the bench:** motors unplugged, head locked, measure the resistance between plus and minus at the supply's end. It has to read open. Again with the head turned to both ends and nodded to both ends.
 
@@ -130,5 +130,5 @@ With working limits that is under the pin's 5.2 A everywhere, and under our 2 A 
 - [ ] Real plug, its wires and the bend behind it
 - [ ] Flame ratings of tape and wire jacket, creepage figure from the standard
 - [x] Insulation round the pins of chest half and desk base, and the right depth, on paper (`chuk/PINS.md`)
-- [ ] The same for the two arm halves
+- [x] The same for the two arm halves, on paper
 - [ ] What protects the neck's wire once it leaves the bench supply. **Undecided**
