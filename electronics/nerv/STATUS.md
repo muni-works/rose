@@ -326,7 +326,10 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - Joint 3 only from -130 to +130 degrees. If it reads more than that at power-on, it isn't enabled.
 - **Coming with the lower cut-off: when a port's averaged current rises above 9 A, the program takes load off that port so that it stays under 9.5 A** (coordinator, 2026-12-24). Details not settled, nothing tested:
   - **The waist never goes below 5 N.m, walking or standing** (rose, 2026-12-24, replaces the earlier 2 and 4 N.m). Simulated while walking, with a shove and a hard arm movement (an upper bound by hand): at 4 N.m and below the body turned 60 to 79 degrees, the waist's end stop is planned at 45. At 5 N.m 31 degrees, no fall in 16 runs. Standing with a hard arm movement wasn't simulated.
-  - Below that the arm gives way. How fast it may do so is open (lymb), and whether a loaded motor lets go for a moment when its limit changes hasn't been measured.
+  - **The arm gives way by slowing down, its torque limits stay as they are** (lymb, 2026-12-24, calculated). Most of the current is torque times speed: the hardest normal movement draws 6.8 A at 36 V, holding the same arm still about 1.7 A.
+    - Joints driven against their load: target speed to zero in a straight 100 ms ramp, all together, then hold. From 2.5 rad/s gravity does nearly all the braking. In 50 ms the motor would have to brake against the lift.
+    - Joints being lowered hardly draw any current, but 100 ms would take 12.2 N.m, more than the 8.5 limit. They get about 300 ms (8.3 N.m, nerv, calculated), not a free run to their target: otherwise the arm leaves its planned path and can hit the body. Not agreed with lymb yet.
+    - Waist and arm at the same time, not one after the other. Average over 50 ms, then the ramp: 150 ms and the bus, the port trips after 210 ms at the earliest. Its timer only runs above the trip point. If it's too tight, the averaging gets shorter, not the ramp.
   - This only prevents false trips. What protects the wire is the hardware.
 - **Proposed, not decided, waits for Cam:** one 4 A fuse per arm in line before the thin wire (Littelfuse 0251004), in a stretch that doesn't move, sleeved, held on both sides, within reach. Before any order its sheet has to be read from an official copy.
 - **Coming as a separate change, values only:** the arm ports down to about 12 A, with a longer delay. Until then this board has 17.9 A on all four.
@@ -443,6 +446,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - `U1`'s gate and `VIN` with the real pack's wires, short at a plug cut by the port.
 - **First leg strip** (rose's, eight 26 AWG wires per pole in two layers): 10 A, 15 A, then 19.2 A, in its closed cover, sensor between the layers. Everything that touches the strip has to take 170 C for some minutes. **A powered test: written steps first, then Cam's and the coordinator's yes.**
 - Button to bus off, with the real cable.
+- **Before an arm moves at full force** (lymb, 2026-12-24), weight on a lever, nobody underneath, current-limited supply: does a loaded motor drop its torque for a moment when its limit is changed? Does it follow a 100 ms ramp to zero under 6 N.m without a dip? What does the port really draw meanwhile? **A powered test: written steps first, then the coordinator's yes.**
 - `BRK_OK` low for 1 s opens the breaker. `Y4` starts up.
 - **Added on 2026-12-24 (coordinator), on a current-limited supply:**
   1. **Motor voltage.** Port's chip simulated as silent, port off, a resistor across `Q11` and `Q21` (100 to 300 ohm, 50 W, chosen so that more than 3 V drop), one motor behind it at rest. **Pass: breaker's gates low within 25 ms, 10 of 10,** and no false trip in 1 h of normal running. Also: each type's accuracy against a meter at 24, 36 and 50 V, and how many questions a second it answers.
