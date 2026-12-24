@@ -408,6 +408,22 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - **Thicker or doubled wire doesn't fit:** not in the arm (16 and 18 AWG at joint 4, two 20 AWG at joint 7; lymb), not in the neck (skul). The contacts couldn't take 14 A either.
   - **Slow limit, software only:** port average over 10 s above 5 A: stop moving, lower the arm, port off 10 s later at the latest. The port chip can't do that: one delayed limit, no averaging. A hanging program is caught by the watchdog, a wrong reading isn't. It covers the arm's wire, not the hand's contact.
   - Reading of `P*_IMA`, everything at its worst: 3 A +-0.4, 5 A +-0.6, 8 A +-0.8. After one calibration per board about +-0.2 A at 5 A. The converter's reference is the 3.3 V supply, so the program has to correct it with `U7`'s own reference.
+  - **Comparing the port's current with what its motors should draw (skul's idea), software only, calculated, not written, not decided.** Runs on `U7`, not on the Jetson.
+    - Expected current: torque times speed, plus winding loss and idle current, over the bus voltage. Torque, speed and temperature come with every motor's normal reply, every 5 ms. The manuals give no accuracy for the torque. Assumed: up to 30 % off.
+    - TI gives the reading's limits only from 3 A up. At 1 A about +-0.2 A calculated the same way, to be measured. I found nothing in the data sheet about current flowing back, so assume it reads as zero.
+    - **Limit: 1 A plus 40 % of the expected current, both averaged over the same 0.5 s.** A fixed 2 A would raise false alarms above about 5 A.
+
+      | Expected | Error, everything at its worst | Port off at | Fault that stays unseen, at 50 V |
+      |---|---|---|---|
+      | 1 A | 0.5 A | 1.4 A more | 70 W |
+      | 2.5 A | 1.1 A | 2.0 A more | 100 W |
+      | 5 A | 2.1 A | 3.0 A more | 150 W |
+      | 10 A | 4.1 A | 5.0 A more | 250 W |
+    - A motor's data older than 20 ms: stop moving. Still missing after 100 ms: port off. Never no check.
+    - **It only sees current that leaks from plus to minus. A poor contact in the line doesn't raise the current, so this check, the slow limit and a fuse are all blind to it.** Only the motors' own bus voltage shows that one (`VBUS`, see "Motor voltage"): 1 V lost at 2 A is 2 W in the contact. How exactly the motors read it isn't in the manuals.
+    - First only count, don't switch: run it along on J1 to J3 and see how often it would have opened the port.
+  - More than 10 A for 3 s: port off without lowering first (lymb).
+  - **The limit that opens at once stays at 30 A.** By resistor it could go to about 18.5 A (15.7 to 21.8), but that changes nothing for a fault of 2 to 14 A, and short current peaks of the motors aren't measured.
 - **Proposed, not decided, waits for Cam:** one 4 A fuse per arm in line before the thin wire (Littelfuse 0251004), beside joint 4's plug, sleeved, held on both sides, within reach. It fits (lymb: room for 22 mm of length, 5.2 mm thick). Behind it are only joint 7 and the hand: about 0.4 A lasting, 1 A in slow work, 3.5 to 5 A for 1 s with the hand stalled (lymb, calculated). The wire after it becomes 20 AWG, that fits too. Before any order its sheet has to be read from an official copy.
 
 **Voltages still over the rating (76 rows, `nerv.volts.over`), all only after a part has already failed, except the last two.** 45 were accepted by the coordinator. New since then: the rows of pins that now count as hit by a dead chip, and the 9.2 V rows. **With the capacitors' real values and motors on the other ports, input and bus stay at 91 V or less and the breaker's gate nets reach 105 V, see [Voltage peaks](#voltage-peaks-when-a-short-is-cut). `nerv.volts.json` has these figures since 2026-12-24. The same 76 rows stay over, only their numbers changed.**
