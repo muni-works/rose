@@ -84,4 +84,4 @@ All class 12.9. **Too long is as bad as too short:** most of these holes are bli
 - **J7's thread only starts 1.9 mm behind its back face,** the hole is 8 mm deep.
 - **The hand's M4x6 in the EL05** reach 2.4 of 3 mm. Accepted (coordinator, 2026-12-23) only if the real hole depth is measured on an EL05 before metal is ordered.
 
-After any change to a drawing: export and compare again. What has to pass before a part is made: [measuring rule](../study/layout/SHEET.md#for-the-shop). Parts 2 and 4 and the stop block still need an exact STEP before anyone can order them.
+After any change to a drawing: export and compare again. What has to pass before a part is made: [measuring rule](../study/layout/SHEET.md#for-the-shop). Parts 2, 4 and 5, the stop block and J4's stop ring still need an exact STEP before anyone can order them.

@@ -245,11 +245,11 @@ The other loosenings above are proposals and not in the drawings.
 | shoulder plate | out of its plane | 6.35 mm |
 
 **Measuring rule: no part is made before its own exported file has passed all of this:**
-- the file is closed, its volume matches the drawing, and it equals the drawing point by point on two grids
+- the file is closed, its volume matches the drawing, and it equals the drawing point by point on two grids, compared by a separate program that doesn't write the files
 - the hole check below
 - wherever an exact STEP exists: every triangle of the STL lies on a face of it, and the volumes match
 
-**Exact STEP, 2026-12-24:** the current files of these arm parts were compared with their exact shape or the drawing, all right. **Parts 2 and 4 and J1's stop block have no exact STEP yet.** A shop needs one, so these three can't be ordered before it exists and has been compared too.
+**Exact STEP, 2026-12-24:** the current files of these arm parts were compared with their exact shape or the drawing, all right. **Parts 2, 4 and 5, J1's stop block and J4's stop ring have no exact STEP yet,** both arms. A shop needs one, so these can't be ordered before it exists and has been compared too.
 
 **Hole check:** every hole in every export is now shot through in nine places and compared with a list from the drawing (which holes, where, how wide, open or blind). It finds the shoulder plate's old mistake. Not covered: threads, countersinks, fits.
 
