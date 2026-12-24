@@ -2,7 +2,7 @@
 
 **What the elbow's bending piece protects: falls of up to about 5.5 J at the elbow's stop, which is the most seen in 24 simulated falls with the power off. A harder one may ruin the arm. It does nothing when the robot falls onto its own arm and bends J3 between chest and floor. For that it isn't shown that the arm stays whole.** All calculated, nothing tested.
 
-Proposal, 2026-12-23. **Do not make** any of it: not parts 2, 3, 4 or 5, neither sheet nor milled. Drawn as parts so far: only the shoulder plate and J2's bending tab, both also do not make. The milled version is paused in `one_motor.loon`.
+Proposal, 2026-12-23. **Do not make** any of it: not parts 2, 3, 4 or 5, neither sheet nor milled. Drawn as parts so far: the shoulder plate, J2's bending tab and parts 2 to 5, all also do not make. The milled version is paused in `one_motor.loon`.
 
 ## Aluminum arm, basis since 2026-12-24 (rough table, do not make)
 
@@ -17,7 +17,7 @@ Load: 75 N·m at the capped stop, goal 1.5 on yield. "Worse fall" is 120 N·m on
 | 3 bracket at J3 | 5.5 mm, 497 g | 7075, 7 to 8 mm at the corner, thinner walls, about 200 to 260 g | 307 at 7 mm (342 at 5.5) | 1.4 at 7 mm | 0.9 / 1.0 | milled | $320 / $80 |
 | 4 elbow strap | 8 mm, 291 g | 7075, 9 mm, about 117 g | 267 | 1.6 | 1.0 / 1.2 | milled | $250 / $60 |
 | 5 forearm bracket | (was 7075) | 7075, 140 g | 260 in the fall, 284 to 375 at the elbow's stop | 1.7, and 1.2 to 1.5 | 1.0 in the fall | milled | $250 / $60 |
-| J2 bending tab | 3 mm steel, would tear | 5083-O, 5 mm, 15 long, 12 wide at the root, 3 at the tip, about 2 g | bends on purpose | | | flat, waterjet | $5 / $1 |
+| J2 bending tab | 3 mm steel, would tear | WITHDRAWN: 5083-O, 5 mm, 15 long, 12 wide at the root, 3 at the tip, about 2 g. New one: 7 mm, see below | bends on purpose | | | flat, waterjet | $5 / $1 |
 | J4 bending piece | hand calculation only | 5083-O, 5 mm, about 6 g | bends on purpose | | | flat, waterjet or wire cut | $15 / $4 |
 
 Costs at 1 come from arm/build/MINI-PARTS.md (estimates, no quotes), at 100 they're a guess at a quarter of that. Weights for parts 2 to 4 are the block models' volume times 2.81.
@@ -26,7 +26,7 @@ Costs at 1 come from arm/build/MINI-PARTS.md (estimates, no quotes), at 100 they
 
 **Flat 7075 plates screwed together don't work for 2, 3 and 4 (hand sum).** The fall's bending moment has to go round a corner in each of them, about 70 to 120 N·m. In the edge of a 6 to 9 mm plate a screw has 6 to 7 mm of lever, so it would have to pull 12 to 16 kN. An M4 manages about 5.
 
-**J2's bending tab, 5083-O:** 50 / 55 / 63 N·m for soft, normal and hard sheet at the energy of a level fall (6.8 J), after 9.8 / 8.7 / 8.1 degrees. Largest stretch 17 to 21 %. The sheet can be folded round 1 × its thickness at 6 mm ([Bluescope](https://bluescopedistribution.com.au/?p=7638)), which is about 33 %. So J2's stop stays at -12.5. It's 2 mm thicker and 3 mm longer than the steel tab, and its place isn't laid out. Slice model of a cantilever, not measured.
+**WITHDRAWN, bent over the wrong dimension, see "second version" below. J2's bending tab, 5083-O:** 50 / 55 / 63 N·m for soft, normal and hard sheet at the energy of a level fall (6.8 J), after 9.8 / 8.7 / 8.1 degrees. Largest stretch 17 to 21 %. The sheet can be folded round 1 × its thickness at 6 mm ([Bluescope](https://bluescopedistribution.com.au/?p=7638)), which is about 33 %. So J2's stop stays at -12.5. It's 2 mm thicker and 3 mm longer than the steel tab, and its place isn't laid out. Slice model of a cantilever, not measured.
 **The planned steel tab was wrong:** by the same sum the straight 3 mm tab in 700 MPa steel stretches 51 to 56 %, far beyond what it can take. It would probably have torn.
 
 **J4's bending piece, 5083-O (2D plastic model):** one 5 mm plate, four links of 4.2 mm at each end, slots 1.2 mm, contact face slightly rounded, 53 degrees of arc per end, so both ends fit in the 163 degrees there are. Same at both ends, mirrored.
@@ -42,6 +42,49 @@ Costs at 1 come from arm/build/MINI-PARTS.md (estimates, no quotes), at 100 they
 - **Open: cracks.** More than about 33 % stretch at the slot ends, from about 4 degrees on, isn't shown to hold. The gaps close and the rim holds the pieces, so it can't fly apart, but it could lose force. Rounder slot ends come next. Stainless 304 gives nearly the same curve with 28 % at 5 degrees and 45 % at 8, and it can take much more. The strength spread is only run for stainless: 40 / 48 / 58 N·m at 3.8 degrees.
 - **Used-up check, required after EVERY fall before the motors come on again, not only after hard ones:** power off, push the forearm gently to each end. New, it stops at 6 and 113 degrees. If it goes more than 1.5 degrees further at either end, swap the piece. That's 0.8 mm at the elbow's seam. At 1.5 degrees it has used about 0.7 J. A used-up piece leaves the motor's housing screws below 1 in the worst fall, so nobody should guess whether a fall was hard.
 - Before release: a static load test on one built elbow in steps up to 75 N·m, weights only, no power.
+
+### J2's bending tab, second version (2026-12-24, calculated, do not make)
+
+**All earlier numbers for this tab are withdrawn** (48/53/60 and 50/55/63 N·m, 6.8 J, 8 to 10 degrees). The sum bent the strip over the sheet's 5 mm. In the arm it bends over its width, 15.5 mm. It would have been about three times too stiff, 140 to 170 N·m, and stretched more than 30 %. The old passages below are marked.
+
+New: 5083-O, 7 mm sheet, strip 10 mm wide at the foot and 19 long, bends in its own plane. Drawn in `arm/lymb_mini_j2_tab.loon`, the export matches the drawing.
+
+| degrees after contact | 1.2 | 2.7 | 4.8 | 5.8 | 7.3 | 8.9 | 10.4 | 12.5 | energy to 12.5 |
+|---|---|---|---|---|---|---|---|---|---|
+| N·m, weakest sheet | 36 | 52 | 56 | 62 | 68 | 70 | 70 | 68 | 12.9 J |
+| N·m, typical | 40 | 57 | 66 | 71 | 77 | 79 | 80 | 78 | 14.6 J |
+| N·m, hardest | 44 | 66 | 72 | 80 | 88 | 91 | 91 | 89 | 16.6 J |
+
+- **Independent sums:** beam sum 81 N·m and 14.6 J. By hand, all of it plastic at 330 MPa: 85 N·m. The 3D model says 80 and 14.7. A narrower strip first came out 25 % apart: part 2's nose had a sharp tip that dug into the strip. With a 2 mm round there both meshes and the beam sum agree within 5 %, so the round is now in part 2's drawing.
+- **Solid step:** closes 12.5 to 12.9 degrees after contact, at 119 N·m rising to 123 (hardest sheet 138), because the strip gets squashed in between. By 14.5 degrees 19 to 22 J are used up. Further than that isn't calculated. Of 1344 simulated arms 13 went above 14 J, 3 above 17 and one above 20, but those falls ran with the withdrawn curve and are being repeated.
+- **Stretch:** 14 to 25 % where the nose presses, up to 60 % in one corner of the coarser mesh, so the model doesn't settle that spot. A bend on a real strip with the real radius decides, with the certificate's values.
+- **Sideways:** pushed 10 % of the load sideways, the tip moves 1.3 mm and turns 3 degrees. It doesn't buckle, torque and energy stay the same.
+- **Starts to bend** at about 21 N·m (yield 125 MPa, by hand). J2's motor peaks at 17, the hanging arm's weight gives about 0.3 at the stop, and normal movement ends before it at -3.
+- With J2 at 0 the solid step is just closed. That's about where a folded arm touches the chest (0 to 0.5), a straight one 1.5 to 2 degrees later.
+
+**Which way each bending or loaded part bends, checked against the assembled drawing:**
+
+| part | bends | over which dimension |
+|---|---|---|
+| J2's tab | in the sheet's plane, about J2's axis | the strip's width, 10 mm. The first version had this wrong |
+| elbow piece | along the arc in the plate's plane, about J4's axis | squashed over its 4.3 mm radial width, 4.85 thick. By hand 65 N·m, model 68 |
+| part 2 | rear cheek in its own plane, floor out of its plane | cheek 7 mm thick, neck 40 wide |
+| part 3 | side plates in their own plane, tab's force in the rear plate's plane | plates 6 mm thick |
+| part 4 | bend opens and closes, strap out of its plane | 9 mm |
+| part 5 | wing in the piece's plane, beam along the arm | as drawn, whole export in the model |
+| shoulder plate | out of its plane | 6 mm |
+
+**From the exported files, 75 N·m** (yield 435, average over the worst 5 mm³):
+
+| part | result |
+|---|---|
+| part 4, 116 g | 274 and 270 MPa at 1.5 and 1 mm blocks: 1.6 |
+| part 5 | below yield at 75. At 175 N·m at most 0.4 % stretch, both sides, with the used-up piece too |
+| shoulder plate, 142 g | **1.40 at one rear screw (-47, -36.5), screws loose, 0.6 mm blocks. Below 1.5, needs more metal there.** Others 1.6 and more. Screws tight: 1.85 and more. Load here is 199 N·m, not 75. The motor's nine M3 holes were drawn 1 mm too short and are through now |
+| part 2 | 207 and 204 MPa at 1.5 and 1 mm blocks (worst 10 mm³): 2.1 |
+| part 3 | with the hardest tab, 91 N·m: 264 MPa, 1.65. Solid step closed, 140 N·m: 319 MPa, 1.36. 1.5 mm blocks only, the finer run is still going |
+
+**Arm stiffness, metal only, J2 to elbow:** 1.4 to 1.5 mm per kN sideways, 1.7 to 1.8 front to back. The bearings in the motors aren't in it, so the real arm gives more.
 
 ### Loads corrected, elbow piece, screws, assembly (2026-12-24 night, calculated, do not make)
 
@@ -67,7 +110,7 @@ What holds at J3, by hand, not tested:
 
 **So with the power off the arm isn't shown to stay whole.** Even with 6 mm of give one arm in 46 goes above 220, and how much real covers, floor and frame give isn't known. The chest in that simulation is a plain box and the arm a round bar, so the numbers will change. **Open, and a condition for walking without the hoist.** After every fall check J3 and J4 for play.
 
-**J2's stop catches before arm and chest meet, if the arm doesn't bend.** Metal touches at -12.5. With the elbow straight the cover first touches the chest at +1.5 to +2 (J1 between -10 and 10, at the elbow), later at every other J1. With the elbow at 80 and J3 at plus or minus 90 it's 0 to 0.5. The tab needs 8 to 10 degrees, so 1.5 to 3.5 degrees are left behind the solid step.
+**J2's stop catches before arm and chest meet, if the arm doesn't bend.** Metal touches at -12.5. With the elbow straight the cover first touches the chest at +1.5 to +2 (J1 between -10 and 10, at the elbow), later at every other J1. With the elbow at 80 and J3 at plus or minus 90 it's 0 to 0.5. WITHDRAWN: "The tab needs 8 to 10 degrees, so 1.5 to 3.5 degrees are left behind the solid step." The new tab uses all 12.5.
 
 **Elbow piece in soft aluminum, no slots.** One 4.85 mm plate of 3003-O. At each end a plain solid arc, 26 mm long, r 22.7 to 27, that gets squashed. It lies in a channel: the ring below, a 7075 step of the ring inside (r 19.2 to 22.4), the rim outside, part 5's wing above. The step is 7 degrees shorter and takes over after that.
 
@@ -101,8 +144,8 @@ Part 5 has a 6 mm radius in its corner now. At 75 N·m its worst spot is at 332 
 1. Power off and battery out. Support the forearm.
 2. Elbow cover off. Unplug J7's cable so it isn't pulled.
 3. Out with the six M3 on J4's output, then part 5 comes off to the front.
-4. Take out the old piece and all crumbs. Look for marks or cracks on the ring, its step, the rim and part 5's wing. Damaged: replace that part too.
-5. New piece in, flat on the ring.
+4. Take out both old arcs, one at each end of the stop, and all crumbs. Always swap both. Look for marks or cracks on the ring, its step, the rim and part 5's wing. Damaged: replace that part too.
+5. Both new arcs in, flat on the ring, each against the solid block. The same part turned over fits the other end. A drop of thread locker keeps each in place. Whether that holds through normal use isn't shown yet.
 6. Part 5 back on. Six new M3 (12.9), a drop of medium thread locker each, crosswise, first 0.8, then 1.5 N·m.
 7. Move the elbow by hand to both ends: it has to stop at 6 and 113 degrees. Check J4 for play. Let the thread locker cure as its sheet says, then power on.
 
@@ -123,9 +166,9 @@ The pins are there so slipping leaves no play. 3 mm hardened pins (m6, 3.002 to 
 4. Front plate onto the cup: six M3 and two pins from the front.
 5. That goes into part 2 from the open side, pushed 2 mm toward the back so part 2's raised centre clears the front plate. This only works while the rear plate is off.
 6. Rear plate slides in between J2's motor and part 2's cheek, six M3 and two pins from the back.
-7. Six M4 through part 2's front cheek into J2's output. Bearing pin from the back. J2's tab with its bar, then J2's cable.
+7. Six M4 through part 2's front cheek into J2's output. Bearing pin from the back. J2's tab onto its two pins, two M4x10 countersunk (12.9), LONGER ONES PRESS INTO J3'S MOTOR. Then J2's cable.
 8. Part 4 onto J3's output: six M3 (12.9) along the arm. The way is free until J4 is on.
-9. J4 onto part 4: four M3 from the back. The stop's ring onto J4: six M3 from the front. Then the elbow piece.
+9. J4 onto part 4: four M3 from the back. The stop's ring onto J4: six M3 from the front. Then the elbow piece, two loose arcs with a drop of thread locker each.
 10. J7 onto part 5 on the bench: four M3 from behind. Then part 5 onto J4's output, six M3 from the front. To swap the elbow piece, those six come off again.
 11. Hand onto J7, plugs, covers.
 
@@ -175,7 +218,7 @@ Distances are to the outside of the approved cover, goal 2 mm. Stress at 75 N·m
 
 **The plate try, on part 3:** flat plates only would be two sides, a base and four corner blocks, so seven pieces, and the slots for the tabs would leave 0 to 1 mm at the base's edge. Stopped there as agreed. The split above keeps the two sides as plate.
 
-**J2's tab has a place.** On the arm's middle line, in the plane of part 2's rear cheek, y -29.5 to -34.5. Its foot is a bar across part 3's rear plate at x 44 to 57, on 1.5 mm shims, countersunk screws, at least 2 mm under the cover. The noses touch it at r 28 instead of 33, at -12.5 and -182. Checked over the whole travel with 10 degrees of overrun at both ends: nothing else touches. Two posts beside it at r 31 to 36 are the solid step. Final size: 15.5 mm wide at the root, 3.4 at the tip, 16 long, 6 mm wide head: 48 / 53 / 60 N·m at 6.8 J after 10.2 / 9.0 / 8.2 degrees for soft / normal / hard sheet, stretch 16 to 13 %. Checked with 13 degrees of overrun, so soft sheet keeps about 3 in reserve. **Drawn** in `arm/lymb_mini_j2_tab.loon`, four M3 countersunk and two 3 mm pins: about 1.8 kN per side at 60 N·m, 117 MPa under the pin. Its foot has 3 mm radii, which aren't in the bending sum: they make it a little stiffer. The export was measured against the drawing and matches. Before release: the bend on a real strip with the real radius, and the certificate's values.
+**J2's tab has a place.** On the arm's middle line, in the plane of part 2's rear cheek, y -29.5 to -34.5. Its foot is a bar across part 3's rear plate at x 44 to 57, on 1.5 mm shims, countersunk screws, at least 2 mm under the cover. The noses touch it at r 28 instead of 33, at -12.5 and -182. Checked over the whole travel with 10 degrees of overrun at both ends: nothing else touches. Two posts beside it at r 31 to 36 are the solid step. **The rest of this paragraph is WITHDRAWN, see "second version" above.** Final size: 15.5 mm wide at the root, 3.4 at the tip, 16 long, 6 mm wide head: 48 / 53 / 60 N·m at 6.8 J after 10.2 / 9.0 / 8.2 degrees for soft / normal / hard sheet, stretch 16 to 13 %. Checked with 13 degrees of overrun, so soft sheet keeps about 3 in reserve. **Drawn** in `arm/lymb_mini_j2_tab.loon`, four M3 countersunk and two 3 mm pins: about 1.8 kN per side at 60 N·m, 117 MPa under the pin. Its foot has 3 mm radii, which aren't in the bending sum: they make it a little stiffer. The export was measured against the drawing and matches. Before release: the bend on a real strip with the real radius, and the certificate's values.
 
 **J4's piece: 5083-O doesn't reach the goal.** Goal: 25 % stretch or less at 8 degrees, and solid after that. Six links per end, 73 degrees of arc:
 
