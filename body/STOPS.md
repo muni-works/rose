@@ -13,6 +13,11 @@ The one table for all stops. The body's notes and nerv's `STATUS.md` link here a
 | **Switch off** | Normal stop, then switch off | After the arms are down | Sits on something first. Off only when it reports that it sits |
 | **Red button** | Hangs in the hoist, arms drop | At once, in hardware | It falls. The button is for danger to people, not for ending a session |
 
+## Taking a head or a hand off, or putting one on
+- **Only with the battery (or the bench supply) unplugged.** The normal stop and the red button don't cut the 12 V at the neck: it is there as soon as the battery is plugged in, ahead of the main breaker.
+- **Look at the part again before plugging the battery in:** is it the right one, and is it locked?
+- **Never leave an empty neck connector with the battery in.** It has 12 V on open contacts. Cover it, or unplug the battery.
+
 ## Battery and current
 | What triggers it | On the hoist | Motors go off | Later, walking freely |
 |---|---|---|---|
