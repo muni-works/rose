@@ -40,7 +40,7 @@
 **Added after the review, and why**
 - `C58` to `C60`, `C1` moved to `VIN`, beside `RS1`; the bead there (`FB1`) removed: they carry the current when a short is cut.
 - 100 ohm and 100 nF at the supply pin of all five TPS48111 (`R106`/`C64`, one pair per port): with real track inductance the jump at the pin would pass the chip's 60 V/us limit. With the filter it's about 2 V/us.
-- `R107`, `C36`, `C37`, `C39` at `U2`'s sense pins, 100 ns: the same jump there.
+- `R107`, `C36`, `C37`, `C39` at `U2`'s sense pins, 100 ns: the same jump there. **Corrected on 2026-12-24: that isn't enough.** The comment in `nerv.loon` says 24 V/us. With the motors' capacitors it's up to 138, the limit is 60. And `R107` shifts the breaker's limits, see "the bus can rise faster" below.
 - `C7` removed, `C61` to `C63` added (9 x 2.2 uF on `VBUS48`): `C7` is rated for 148 mA of ripple and would see 0.3 to 0.6 A in braking.
 - `D79` and `D3` are 8.0SMDJ54CA, `D1` 8.0SMDJ51CA: 8 kW on the same pads. `D45` (6.2 V Zener, 2 %) between `Q1`'s gate and source. Both keep `U1`'s gate pin under its 100 V, see the simulation below.
 - `D4` is now an ES5D (5 A lasting): it carries up to about 4 A in a stumble.
@@ -656,7 +656,22 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - **Open, found on 2026-12-24, simulated: the bus can rise faster than TI allows at the port chips.** Limit 60 V/us at `VS`, `CS+`, `CS-` and `ISCP` (SLUSEE5E 6.1, absolute maximum, no time given). `VS` has a filter on all five chips. The sense pins have one only at `U2`, on the ports they sit almost straight on the bus.
   - Bus after a dead short was cut: 81 to 97 V/us with 2 cm of cable, 64 to 100 with 10 cm, 39 to 90 with 30 cm, for up to 0.5 us. Breaker closing onto an empty bus: 87 to 129 V/us for 0.3 us.
   - So it also reaches the three ports that had no short. The replacement rule doesn't cover their chips. Whether they get damaged isn't known.
-  - What to do is for the coordinator to decide. A real fix would be the filter `U2` already has, at every port: a board change, not drawn.
+  - **In force (coordinator, 2026-12-24): after any dead short all four port chips are replaced, at any distance,** as long as the board has no filter.
+  - **The filter was checked on paper the same day: `U2`'s filter doesn't do it, and a stronger one brings a new fault. Nothing drawn, waits for the coordinator.** Simulated with the filter inside the trip circuit, slow and fast breaker, PSMN2R3 and PSMN2R2, 2, 10 and 30 cm of cable:
+
+    | Filter | Pins of the other three ports | Pins of the shorted port |
+    |---|---|---|
+    | none | 39 to 153 V/us | 95 V/us up to thousands for a few ns |
+    | 100 ns, like `U2` | 36 to 139 | 34 to 440 |
+    | 500 ns | 23 to 79 | 23 to 92 |
+    | 1 us | 16 to 47 | 16 to 48 |
+
+    A jump of 50 V under 45 V/us simply takes about 1.1 us.
+  - The later trip isn't the problem. Heat in the port transistor with 1 us, worked out over the whole pulse: PSMN2R3 at most 0.62 (0.69 without), PSMN2R2 0.68 (0.69). With a fast breaker chip PSMN2R3 goes from 0.42 to 0.49. **These shares are counted differently from the table by cable length,** which takes the highest moment. Don't mix them. The replacement rule stays.
+  - **The problem: all sense lines must lag by the same time.** With 1.1 us and only 5 % between them, a short next door looks like 0.1 to 0.6 V at the shunt. An arm trips at 60 mV, a leg at 104. That would only be a false trip in a fault. But `CS-` allows no more than about 10 ohm, so its capacitor would be about 100 nF. In a small size that's only made of X7R, which loses a good part of its value at 50 V (assumed 30 to 40 %). Then a bus change of about 0.15 V/us is enough to drop an arm, and normal motor current can do that (estimated).
+  - **`CS-` draws 160 to 200 uA itself.** 10 ohm in that line lowers a port's limits by 0.92 A: leg 17.9 to 17.0, arm 12.5 to 11.6, and the current reads 0.92 A too high. It could be corrected by resistor values.
+  - **`U2` has that 10 ohm (`R107`) today and nobody counted it in, my mistake.** The breaker's slow limit is 34.0 A, not 35.8, the instant one 77.8, not 79.6. `HS_IMON` reads 1.8 A too high. It opens earlier, so wires and plugs are safer. The lowest breaker is at about 31.8 A, 13 % above the 28 A limit for all motors. The program has to subtract the 1.8 A. `R4` = 31.6k would put it right at the next board change.
+  - **Checked once for all pins of the chip** (SLUSEE5E, whole sheet): only `VS`, `CS+`, `CS-` and `ISCP` have a limit on how fast they may rise. TI added it in a revision of the sheet, without saying for how long, from which voltage, or whether it counts for falling too.
 - **The motors' input capacitance, one motor of each type: RS06, RS02, RS00, RS05, EL05.** Cam has 2 RS00 and 1 EL05, so those two types can be measured before an order (optional). Not through a port: the breaker only closes above 35.4 V. Needs an adjustable supply, a multimeter, a stopwatch, a 47k and a 1k resistor. At most 0.1 mA flows.
   1. Measure the 47k with the meter, call it R. Motor lying free, nothing on its plug.
   2. Hold the 1k across the motor's plus and minus for 10 s. The meter has to show under 0.05 V, otherwise again.
