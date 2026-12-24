@@ -15,10 +15,14 @@ Drawing: `pelvis_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>
 
 The first two are no longer folded. They keep their old names because other files import them.
 
-## New pelvis: two halves and a cage, not drawn yet
+## New pelvis: two halves and a cage, draft
+Drawing: `pelvis_halves.loon`, run like the other one. The old plate and bracket stay below until this one is approved.
+
 **Do not make. Calculated and simulated only, all on a 2 mm grid unless it says otherwise.** It replaces the rear plate and the waist bracket below. Load: falls on the hoist with 100 mm slack, soft aluminum bars at hip forward/back and sideways, both legs loaded at the same moment, plus the waist's 264 N.m both ways on top.
 
-- **Shape:** one half per hip-pitch motor, a ring in front of the motor and a tube round it. The halves meet in the middle, with a lap joint at the bottom. A cage round the waist motor sits on top: eight posts, eight M4 class 12.9 and two 5 mm pins per half.
+- **Two parts, three pieces:** `pelvis-half` is made twice, the right one is the same part turned half round. `waist-cage` once.
+- **Shape:** a ring in front of the hip-pitch motor and a tube round it. Tongues at 225 and 315 degrees join the halves, 2x M4 flat head each. The cage round the waist motor stands on top: ten posts, eight M4 class 12.9 and two 4 mm pins with a pull-out thread per half. 4 instead of 5 mm, there's more metal round them.
+- **The motor goes into its half from the robot's middle,** its lugs run in channels. The earlier plan had the joint at the bottom, inside the motor's outline: the motor couldn't have been put in.
 - **Milled from 7075, with a reason:** ring, tube and the foot for the waist are one closed shape round the motor. Folded sheet can't carry the tilt of the hip motor in the room under the cover.
 
 | Case | Halves | Cage, ring 6 thick | Worst waist screw | Worst ring screw |
@@ -43,7 +47,16 @@ The first two are no longer folded. They keep their old names because other file
 - **Any ring screw missing, or the bar at the forward/back stop missing: no session.** Without that bar the block is at 0.8 and the nose on the hip arm at 1.2 (0.5 mm grid). With it at 1.7 and 1.5.
 - **Forward/back stop:** the bar swells from 5.5 to about 6.6 mm when it's squashed (by hand), in a gap 7 high. The ring gets a groove 1.2 deep under its free part.
 - **Heat:** the pitch motor sits under a closed cover. By hand 35 to 40 degrees above the room in long walking, a rough guess. **On the list for the first sessions: read the motor's own temperature.**
-- **Open:** fine grid on the final shape, what takes the sideways force if the ring's joint opens for a moment, changing a motor tried in 3D with real tools, nothing catching at the stop with the thigh turned and tilted.
+- **If the ring's joint opens for a moment in a hard fall:** the ring's bore sits close round the motor's own fixed ring, 52 mm wide and 1.5 high. The hardest sideways force was 3.35 kN, about 54 MPa there (by hand), even if the screws held nothing sideways. Bore it after measuring the real motors: their ring plus 0.02 to 0.04.
+- **Stop blocks:** at the top of the ring, 31 to 61 and 119 to 149 degrees, the hip arm's nose at 235 when standing. Up to 36.5 mm from the motor's axis, so they stay inside the opening of the cover. 1.72 with the hardest load on the bar, 0.72 without it (0.6 mm grid).
+- **Pushing a bar out from behind** needs a 2 mm hole behind it. The bar then presses with 349 instead of 303 MPa at 7.2 kN. By hand the first dent starts at 1.25 times that, the metal round it gives way at 2.3 times.
+- **Changing a hip-pitch motor,** tried on the drawing with the tools as solid shapes (3 mm key with a 20 mm short leg, pin puller 7 mm across, 2.5 mm driver with a 20 mm handle):
+  1. Robot on the hoist, power off, covers off. Hold the leg, take out the six M4 of the hip arm, take the leg away. Pull both plugs.
+  2. Take out the four M4 on that half of the cage. The key swings 85 degrees at least, 60 are needed. Pull the two pins.
+  3. Take out the four M4 of the tongues, from outside.
+  4. Slide the half out sideways with its motor. Cage, waist motor and the other half stay. **Nobody touches the other leg meanwhile.**
+  5. On the bench: six M3, motor out towards the middle. New screws, new threadlocker, paint marks.
+- **Open:** the housing's metal (measuring list, RS06, lines 16 and 17), the cover, the waist's stop. The waist saw up to 315 N.m in the falls.
 
 ## Why it changed
 - **The old parts had no motor holes,** and held the RS06 from the back, where it has none.

@@ -1,0 +1,136 @@
+; !! DO NOT MAKE: draft. One real motor of each type to measure, the cover's edge to be approved, exports to be checked !!
+;
+; pelvis_halves.loon -- rose mini, new pelvis: two equal halves round the hip-pitch motors, and a cage round the waist motor.
+; Replaces the rear plate and the waist bracket of pelvis_mech.loon. That file stays until this one is approved.
+; Run with VCAD_LOON_PATH=<repo root>. mm. x forward, y left, z up from the waist's zero.
+;
+; PARTS  pelvis-half   made TWICE. The right one is the same part turned half round about z. Milled 7075-T651
+;        waist-cage    made once. Milled 7075-T651
+; WHY MILLED   Ring, tube and foot are one closed shape round the motor. Folded sheet can't carry the hip motor's tilt
+;        in the room under the cover. Everything thin is the motor's own outline plus 0.6.
+; HOW IT GOES TOGETHER
+;        1. The RS06 goes into its half from the robot's middle, front face against the ring. Six M3x10 flat heads from outside.
+;           The two lowest holes stay empty, the cover has no room for metal there.
+;        2. The halves slide together. At 225 and 315 degrees a tongue of each lies on a tongue of the other: 2x M4x6 flat head each.
+;        3. The cage stands on both feet: eight M4x16 cap heads, four 4 mm pins with a pull-out thread.
+; SIDEWAYS FORCE at the hip motor: the ring's bore sits close round the motor's fixed centring ring (52 mm, 1.5 high).
+;        Bore it after measuring the real motors: their ring + 0.02 to 0.04.
+; STRENGTH, screws, tightening: PELVIS.md, "New pelvis".
+
+[use shared.robstride [holes RS02_FRONT_PTS]]
+[let D2R 0.017453292519943295]
+[let ZM -41.0]                            ; hip-pitch axis
+[let Y_F 50.0]                            ; the motor's front face
+[let R_B 41.6]                            ; bore round the motor, its body is 41.0
+[let R_T 45.0]                            ; tube outside
+[let R_C 26.02]                           ; ring's bore: motor's centring ring 26.0, 0/-0.025. Final size after measuring
+[let Y_R 52.5]                            ; ring's outer face at the screws
+[let Y_B 55.0]                            ; and inside r 37.5
+[let G0 0.1]                              ; the halves stay this far from the middle plane
+
+[let fold-u [fn [v] [fold [nth v 0] [fn [a b] [union a b]] [slice v 1 [len v]]]]]
+[let px [fn [r a] [* r [cos [* D2R a]]]]]
+[let pz [fn [r a] [+ ZM [* r [sin [* D2R a]]]]]]
+; cylinder along y, middle at radius ra and angle a round the motor's axis (0 = forward, 90 = up)
+[let cy [fn [r y0 y1 ra a] [translate [px ra a] y0 [pz ra a] [rotate -90.0 0.0 0.0 [cylinder-n r [- y1 y0] 96]]]]]
+; cylinder along z round the waist's axis
+[let cz [fn [r z0 z1 ra a] [translate [* ra [cos [* D2R a]]] [* ra [sin [* D2R a]]] z0 [cylinder-n r [- z1 z0] 96]]]]
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+; piece of a ring round the motor's axis, r0 to r1, angle a0 to a1, y0 to y1
+[let ln [fn [ra aa rb ab] [line [px ra aa] [pz ra aa] [px rb ab] [pz rb ab]]]]
+[let sec [fn [r0 r1 a0 a1 y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+  #[[arc [px r0 a0] [pz r0 a0] [px r0 a1] [pz r0 a1] 0.0 ZM true] [ln r0 a1 r1 a1]
+    [arc [px r1 a1] [pz r1 a1] [px r1 a0] [pz r1 a0] 0.0 ZM false] [ln r1 a0 r0 a0]]]]]]
+; put something drawn along +z at height 0 onto the line at angle a: +z points outward, local x along y
+[let radial [fn [a o] [translate 0.0 0.0 ZM [rotate 0.0 [- 90.0 a] 0.0 [rotate 0.0 0.0 90.0 o]]]]]
+
+[let LUGS #[22.5 67.5 112.5 157.5 202.5 247.5 292.5 337.5]]
+[let USED #[22.5 67.5 112.5 157.5 202.5 337.5]]
+
+; ---- tongues that join the halves ----
+[let R_S 44.85]                           ; where the two tongues lie on each other
+[let R_O 48.0]
+[let T_L 8.0]                             ; half the overlap
+; each half has the outer tongue at 225 and the inner one at 315. Both start as a full block, then the other half's room is cut away
+[let join-tabs [union [sec 39.0 R_O 213.5 236.5 [- 0.0 T_L] 22.0] [sec 39.0 R_O 303.5 326.5 [- 0.0 T_L] 22.0]]]
+[let room-in  [sec 30.0 [+ R_S 0.05] 213.0 237.0 -20.0 [+ T_L 0.2]]]       ; for the other half's inner tongue
+[let room-out [sec [- R_S 0.05] 60.0 303.0 327.0 -20.0 [+ T_L 0.2]]]       ; and for its outer one
+[let two [fn [o] [union [translate 0.0 -4.6 0.0 o] [translate 0.0 4.6 0.0 o]]]]
+[let lap-screw  [radial 225.0 [two [union [translate 0.0 0.0 38.0 [cylinder-n 2.2 8.0 32]]
+  [union [translate 0.0 0.0 45.2 [cone 1.7 4.2 2.5]] [translate 0.0 0.0 47.6 [cylinder-n 4.2 5.0 32]]]]]]]
+[let lap-thread [radial 315.0 [two [translate 0.0 0.0 38.0 [cylinder-n 1.65 8.0 32]]]]]
+
+; ---- foot for the waist's cage ----
+; one block with an ear for each pin, all cut to the cover's round shape
+[let foot [intersection [union [cz 53.3 -31.0 3.0 0.0 0.0] [cz 47.6 2.0 17.0 0.0 0.0]]
+  [union [bx -36.0 -29.0 -30.0 36.0 49.0 20.0] [bx -44.0 17.0 7.0 44.0 32.0 20.0]]]]
+[let PAD_A #[47.0 75.0 105.0 133.0]]
+[let PIN_A #[35.5 144.5]]
+[let foot-holes [union [fold-u [map [fn [a] [cz 1.65 4.5 18.0 44.0 a]] PAD_A]] [fold-u [map [fn [a] [cz 2.0 9.0 18.0 43.6 a]] PIN_A]]]]
+
+; ---- forward/back stop: two blocks, a soft aluminum bar in each. Nose on the hip arm at 235 when standing ----
+[let F_A 31.2]                            ; angle of the block's face
+[let R_BAR 28.4]
+[let Y_BAR 58.55]
+[let stop-block [sec 23.0 36.5 F_A 61.0 52.7 60.0]]
+; local frame at the face: x outward, z into the block, y stays y
+[let at-face [fn [o] [translate 0.0 0.0 ZM [rotate 0.0 [- 0.0 F_A] 0.0 [translate R_BAR 0.0 0.0 o]]]]]
+; pocket 5.4 deep and open upward, the hip arm's face keeps the bar in. Groove 1 deep in the ring under its free end, open to the bore. 2 mm hole to push it out from behind
+[let bar-cut [at-face [union
+  [translate -2.8 [- Y_BAR 2.8] -0.5 [cube 5.6 8.0 5.9]]
+  [union [translate 0.0 Y_BAR 2.0 [cylinder-n 1.0 30.0 24]] [translate -5.4 54.0 -12.0 [cube 8.7 9.0 11.7]]]]]]
+[let mx [fn [o] [mirror 0.0 0.0 0.0 1.0 0.0 0.0 o]]]
+
+; ---- the half ----
+[let lug-pads [fold-u [map [fn [a] [cy 6.4 0.4 38.0 41.0 a]] #[202.5 247.5 292.5 337.5]]]]
+[let lug-pads-up [fold-u [map [fn [a] [cy 6.4 15.0 38.0 41.0 a]] #[22.5 157.5]]]]
+; tube, ring and foot run past the middle plane and are cut flat there once. The lug pads start 0.3 later on purpose
+[let body-raw [fold-u #[[difference [bx -90.0 -60.0 -120.0 90.0 G0 60.0]
+  [fold-u #[[cy R_T -30.0 Y_R 0.0 0.0] [cy 37.5 40.0 Y_B 0.0 0.0] foot]]] lug-pads lug-pads-up join-tabs]]]
+[let lug-ways [fold-u [map [fn [a] [cy 3.6 -20.0 Y_F 41.0 a]] LUGS]]]
+; the motor's plugs come out here; open to the middle
+[let window [fn [s] [if [> s 0.0] [bx 30.0 -20.0 -63.6 60.0 16.0 -19.5] [bx -60.0 -20.0 -63.6 -30.0 16.0 -19.5]]]]
+; the cover is flatter at the bottom edge: the ring is cut off at a slant there
+[let bottom-cut [extrude 120.0 0.0 0.0 [sketch -60.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon #[49.0 -85.73 56.0 -75.79 56.0 -100.0 49.0 -100.0]]]]]]
+[let ring-screws [fold-u [map [fn [a] [union [cy 1.7 49.0 56.0 41.0 a]
+  [union [translate [px 41.0 a] [- Y_R 1.9] [pz 41.0 a] [rotate -90.0 0.0 0.0 [cone 1.3 3.25 1.95]]] [cy 3.4 Y_R 56.0 41.0 a]]]] USED]]]
+[let pelvis-half [pipe body-raw
+  [difference room-in]
+  [difference room-out]
+  [difference [cy R_B -20.0 Y_F 0.0 0.0]]
+  [difference lug-ways]
+  [difference [cy R_C 45.0 60.0 0.0 0.0]]
+  [difference [window 1.0]]
+  [difference [window -1.0]]
+  [difference bottom-cut]
+  [difference ring-screws]
+  [difference foot-holes]
+  [difference lap-screw]
+  [difference lap-thread]
+  [union stop-block]
+  [union [mx stop-block]]
+  [difference bar-cut]
+  [difference [mx bar-cut]]]]
+[let pelvis-half-right [rotate 0.0 0.0 180.0 pelvis-half]]
+
+; ---- cage round the waist motor: flange 6, ten posts 16 degrees wide, top ring 6. The RS02 comes in from below, front face under the top ring ----
+[let R_CI 39.9]                           ; motor 39.25
+[let R_CO 47.5]
+; windows between the posts, each named by the angles where its two posts end
+[let WIN #[#[28.0 53.0] #[69.0 82.0] #[98.0 111.0] #[127.0 152.0] #[168.0 192.0] #[208.0 233.0] #[249.0 262.0] #[278.0 291.0] #[307.0 332.0] #[348.0 372.0]]]
+[let win-side [fn [a r0 r1] #[[* r0 [cos [* D2R a]]] [* r0 [sin [* D2R a]]] [* r1 [cos [* D2R a]]] [* r1 [sin [* D2R a]]]]]]
+[let win [fn [w] [extrude 0.0 0.0 36.0 [sketch 0.0 0.0 23.0 1.0 0.0 0.0 0.0 1.0 0.0
+  #[[polygon [flatten #[[win-side [nth w 0] 30.0 60.0] [win-side [nth w 1] 60.0 30.0]]]]]]]]]
+[let cage-blank [difference [cz R_CI 16.0 59.0 0.0 0.0] [cz R_CO 17.0 65.0 0.0 0.0]]]
+[let both [fn [v] [flatten #[v [map [fn [a] [+ a 180.0]] v]]]]]
+[let cage-holes [union [fold-u [map [fn [a] [cz 2.2 16.0 24.0 44.0 a]] [both PAD_A]]] [fold-u [map [fn [a] [cz 2.0 16.0 24.0 43.6 a]] [both PIN_A]]]]]
+[let top-screws [translate 0.0 0.0 59.0 [union [holes RS02_FRONT_PTS 3.4 -1.0 8.0]
+  [fold-u [map [fn [p] [translate [nth p 0] [nth p 1] 4.1 [cone 1.3 3.25 1.95]]] RS02_FRONT_PTS]]]]]
+[let waist-cage [pipe cage-blank
+  [difference [cz 21.55 58.0 66.0 0.0 0.0]]
+  [difference [fold-u [map win WIN]]]
+  [difference cage-holes]
+  [difference top-screws]]]
+
+; ---- the bar in each block: 5.5 mm round, soft aluminum 3003-H14, 16 long. After pushing it in, 11 stick out ----
+[let stop-bar-16 [cylinder-n 2.75 16.0 48]]

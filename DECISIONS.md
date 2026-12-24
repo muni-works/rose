@@ -10,6 +10,9 @@
 
 | Date | Decision | Who | Why |
 |---|---|---|---|
+| 2026-12-24 | **Mini hips: the slightly fuller hip shell is approved,** up to about 4 mm fuller at the outer edge. The cover may be drawn | Cam | room for the new pelvis ring; the outline from the side stays |
+| 2026-12-24 | **Mini legs: six soft aluminum bars per robot, three per leg.** Hip forward/back, hip sideways, ankle side. 16 mm long at the hip, 14 at the ankle | Cam | they get squashed in a hard fall instead of the frame, and are swapped afterwards |
+| 2026-12-24 | **Mini knee: option 2,** the lighter one, closed all the way round. Has to reach 1.5 with the newest loads on the fine grid first | Cam | |
 | 2026-12-24 | **The head has no stop contact. The stop is the button outside the head, on nerv's hardware latch.** Replaces the line of 2026-12-22 about testing the head's stop line before arming | Coordinator | the contact is gone from the head's plan ([contact map](arm/tool/README.md)) |
 | 2026-12-23 | **Simplify: just motors, no clutches, no oil, no extra boards.** No new part, board, test or rule without Cam's yes | Cam | added features caused problems and cost time |
 | 2026-12-23 | **The goal is a full humanoid that walks freely, with its full arm range.** Running it in the support is a step on the way | Cam | |
