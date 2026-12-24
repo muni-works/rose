@@ -90,7 +90,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - Arming: only after the stop button was seen open and closed once since power-on, `STOP_CLR` high.
 - Start: pre-charge through `R10` with all ports off, then the breaker, then the ports one after the other.
 - Messages from the computer end: stop. Watchdog on the program itself.
-- Every stop that isn't the button or a fault on an arm's port (switching off, low battery, messages end): lower the arms gently first, up to 180 degrees at 60 degrees/s, about 4 s, then cut the ports. The button cuts at once, in hardware.
+- **Only while the robot is held by the hoist** (a standing robot would collapse; one shared table of all stops is coming from rose): every stop that isn't the button or a fault on an arm's port (switching off, low battery, messages end): lower the arms gently first, up to 180 degrees at 60 degrees/s, about 4 s, then cut the ports. The button cuts at once, in hardware.
 - `BRK_OK` low for 1 s: open the main breaker. **Test this on the bench before any motor is connected.**
 - Bus above 54.5 V and `BRK_D` doesn't move: stop, don't arm again.
 - Brake supply (`BRK_VS`, x 6) below 10 V or above 16 V: don't arm.
