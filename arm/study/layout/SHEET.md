@@ -5,7 +5,7 @@
 ## Where it stands (2026-12-24)
 - **The metal parts of both arms are drawn, exported and compared with their drawings.** 7075, screws, pins, bearings and J1's stop block are steel. One color all over, white or black.
 - **Two soft aluminum pieces bend on purpose** in a hard fall, one at J2 and one at the elbow, and are swapped afterwards.
-- **Normal hard stops: parts 4 and 5 don't hold J1's full stop.** At 199 N·m part 4 comes out at 0.7 to 0.9 to yielding, part 5 at 1.1 to 1.3, and that value still climbs with finer blocks. They had only been run with 75 there. **So no arm above 60 degrees on any robot, powered or lifted by hand and let go** (coordinator). **What really happens when one arm falls limp from 60 degrees: it lands on J2's tab, 75 to 91 N·m, not on J1's stop.** There the arm's parts have 1.6 and up with an empty hand. The elbow's stop ring has only 1.0 at the elbow's stop. [Which part was run against which stop](#every-part-against-every-stop), several places are still open.
+- **Normal hard stops: parts 4 and 5 don't hold J1's full stop.** At 199 N·m part 4 comes out at 0.7 to 0.9 to yielding, part 5 at 1.1 to 1.3, and that value still climbs with finer blocks. They had only been run with 75 there. **So no arm above 60 degrees on any robot, powered or lifted by hand and let go** (coordinator). **What really happens when one arm falls limp from 60 degrees: it lands on J2's tab, 75 to 91 N·m, not on J1's stop.** There the arm's parts have 1.6 and up with an empty hand. The elbow's stop ring has 1.24 there at the worst, its goal is 1.2. [Which part was run against which stop](#every-part-against-every-stop), several places are still open.
 - **The worst simulated falls aren't shown to hold** at J3's output and at J4's housing screws.
 
 **First robot:** it stays on the hoist. One raised arm at a time, 60 degrees at most, **elbow at most 8 degrees on both arms, hands empty** ([why](#j3-without-power)). No powered J1 above 105 until the check over all four joints exists. J2 slows down toward its ends, and a stuck motor there is noticed, before J2 is powered for the first time. **J4 and everything after it gets no power through the arm's cable from a port or the battery until its thin wire is protected in hardware.** After that the program also limits the current in the wires ([table](#currents-for-the-program)). After every fall: the checks [below](#checks-after-every-fall).
@@ -28,9 +28,9 @@ One arm, metal only. Weights from the exported files at 2.81 g/cm³. **Costs are
 | 3: front plate, rear plate, cup | 73 + 104 + 44 g | plates from flat stock, waterjet outline and one or two finishing set-ups; cup from a block 34 x 57 x 60 | $490 / $120 (90 + 160 + 240) |
 | 4 | 116 g | milled | $250 / $60 |
 | 5 | 139 g | milled | $250 / $60 |
-| J4's stop ring | 12 g | turned and milled | $80 / $20, guess |
+| J4's stop ring | 11 g | turned and milled | $80 / $20, guess |
 | J2's tab, 5083-O | 14 g | flat, waterjet | $5 / $1 |
-| two elbow pieces, 3003-O | 3 g | flat, waterjet | $15 / $4 |
+| two elbow pieces, 3003-O | 2 g | flat, waterjet | $15 / $4 |
 | **together** | **908 g** | | **about $1,650 / $410** |
 
 Not in it: chest block (58 g), J2's bearing pin (22 g, steel), screws, small pins, bush, motors, hand, covers, cables.
@@ -40,7 +40,7 @@ Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.
 ## Every part against every stop
 **Updated the evening of 2026-12-24. Started because parts 4 and 5 had only been run with 75 N·m at J1's stop, not 199.** Numbers are margins to yielding, true average over the worst 5 mm³, calculated, nothing tested. Goal 1.5 with an empty hand; with 0.35 kg in the hand not breaking is enough. **Open** means not run or no figure. "By hand" is a sum, not a model. Worst of both directions of the stop unless it says otherwise.
 
-| part | J1's stop, 199 N·m | J2's stop, 75 / hardest sheet 91 | J3's stop, 14 (motor's full torque) | J4's stop (elbow), 75 / 85. **TOO LOW, the drawn piece can push with 139**, see [elbow piece](#elbow-piece-and-j4s-stop-ring) |
+| part | J1's stop, 199 N·m | J2's stop, 75 / hardest sheet 91 | J3's stop, 14 (motor's full torque) | J4's stop (elbow), 4 mm piece: at most 83, run with 90 to 95. See [elbow piece](#elbow-piece-and-j4s-stop-ring) |
 |---|---|---|---|---|
 | shoulder plate | 1.95 at 3,000 N per screw | not less than J1's: run with 199 as tilt as well | far below | far below, see 1 |
 | its eight M4 | hold by friction at 2,300 N each, just reached at the loose end | same runs | far below | far below, see 1 |
@@ -49,21 +49,21 @@ Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.
 | J2's pin | by hand only, covered by J2 at 140 | 2.8 at 140 | far below | far below, see 1 |
 | J2's tab | not loaded | meant to bend at 75, hardest sheet 91 | not loaded | not loaded |
 | part 3 | 2.6, scaled, J3 at 0, 60, 90 and 130, elbow straight | 2.3 / 1.9, J3 at -30, 0, 90 and 130: the worst spot is the tab's seat, J3's angle hardly matters | cup 6 | tilt 75, less than J2's 79: see 2 |
-| part 4 | **0.7, with the arm straight 0.86. NOT ENOUGH** | 2.0 / 1.6. **0.35 kg in the hand: 1.7 / 1.33** to yielding, 1.56 to breaking | 6 | 1.9 / 1.7. Used-up piece, 141: 1.02 |
+| part 4 | **0.7, with the arm straight 0.86. NOT ENOUGH** | 2.0 / 1.6, at 97 1.53. **0.35 kg in the hand: 1.7 / 1.33** to yielding, 1.56 to breaking, at 97 about 1.28 | 6 | at 95: 1.52, 0.35 kg in the hand 1.57. Used-up piece, 141: 1.02 |
 | J3's six M3 at the output | by hand: 4,750 N each, the thread is not shown to hold | at 91 by hand 1,940 N each, 2.2 or more to breaking | far below | see 2 |
 | J3's bearing | **open** | **open**: 79 N·m of tilt at 91, RobStride gives no figure | **open**, 5 kN sideways at 125 N·m | **open** |
-| part 5 | **1.1, straight 1.26. NOT ENOUGH**, still climbing with finer blocks, see 5 | 3.4 / 2.8 with the 1 mm radius, 0.75 mm blocks. 0.35 kg in the hand: 2.8 / 2.1. See 5 | far below | 1.7, both directions, 0.7 and 0.55 mm blocks |
-| J4's motor housing: RobStride's own screws, six M2 and four M2.5 | not shown | by hand about 2.4 to breaking at 91, if they are 8.8, see 3 | far below | 2.1 to 2.3 to breaking at 70 to 75, if they are 8.8, see 3 |
+| part 5 | **1.1, straight 1.26. NOT ENOUGH**, still climbing with finer blocks, see 5 | 3.4 / 2.8 with the 1 mm radius, 0.75 mm blocks. 0.35 kg in the hand: 2.8 / 2.1. See 5 | far below | 1.46 to 1.64 at 83 over four grids, worst sheet, 0.35 kg in the hand |
+| J4's motor housing: RobStride's own screws, six M2 and four M2.5 | not shown | by hand about 2.4 to breaking at 91, if they are 8.8, see 3 | far below | about 1.9 to breaking at 83, if they are 8.8, see 3 |
 | our four M3x8 (12.9) from part 4 into J4 | not shown | by hand 1,470 N each at 91, thread about 1.75 with 3.5 mm in | far below | only shear, 1,080 N each, over 3 |
 | our six M3 from J4 to part 5 | by hand 3,370 N each | by hand 1,340 N each at 91 | far below | only shear |
-| J4's stop ring, new shape | not loaded | not loaded | not loaded | **rim about 1.0, block only:** at 91: 1.6 with an even push, 1.4 to 1.45 if a rigid face pushed it, see 4 |
+| J4's stop ring, new shape | not loaded | not loaded | not loaded | block 1.7 at 83 (1.56 at 90), rim 1.24 at the worst with its own goal of 1.2, **step crushed with a used-up piece**, see 4 |
 | J7's four M3 | by hand 1,950 N each | by hand 860 N each at 91 | far below | by hand about 1,220 N each |
 
 1. **Elbow's stop and everything above J2:** J1 and J2 turn away at their motors' 17 N·m, so plate, part 2 and pin see little more than that. They already pass with 75 and more at the same places.
-2. **Elbow's stop at J3:** 75 N·m of tilt, 85 with the hardest sheet (too low for the drawn 5 mm piece, up to 95 with the planned 4 mm one). J2's stop brings 79, so this is the same load within 8 %.
-3. **These screws came with the motor.** We can't pick their class, and the 8.8 is a guess from the public 3D file. Only the four M3x8 behind it and the six in front are ours, all 12.9.
-4. **The ring has five screws now, not six, and its block is solid. DO NOT MAKE yet.** The sixth screw sat 0.2 mm behind the pushed face, that was the weak wall (old shape: 1.05 at 75 N·m). That thread in the motor stays empty. True average over 5 mm³ at 91 N·m from the exported file: 238, 263 and 271 N/mm² at 0.6, 0.45 and 0.35 mm blocks with the even push a soft piece gives, the highest spot is then a screw seat. With the face held stiff: 314 and 300. The elbow piece pushes with 85 at most, that's 1.55 even then. The five screws: at most 1,460 N of shear each by hand, about 2.5 to breaking, without counting friction or the two pins. **Open: the block and the elbow piece stand too close to the forearm's round cover, see [covers](#metal-under-the-covers).**
-5. **Part 5's worst spot was one sharp corner,** at (192, 26, 3), where the round foot meets the beam's underside: 135, then 160 N/mm² at 91 N·m with 1 and 0.75 mm blocks. **It has a smooth 1 mm radius in the drawing now,** 0.75 clear of the ring's step. In the table the J2 column is with the radius, J1's and the elbow's are still from the sharp corner.
+2. **Elbow's stop at J3:** up to 83 N·m of tilt with the 4 mm piece. J2's stop brings 79, so this is the same load within 5 %.
+3. **These screws came with the motor,** an RS00: six M2 at the front flange, four M2.5 in the back cover. We can't pick their class, and the 8.8 is a guess from the public 3D file. **Read the marking on a real RS00 before the arm is loaded.** Only the four M3x8 behind it and the six in front are ours, all 12.9.
+4. **The ring has five screws, not six, and its block is solid. DO NOT MAKE yet.** The sixth screw sat 0.2 mm behind the pushed face, that was the weak wall (old shape: 1.05 at 75 N·m). That thread in the motor stays empty. The five screws: at most 1,460 N of shear each by hand at 91 N·m, about 2.5 to breaking, without counting friction or the two pins. Block, rim and step in numbers: [elbow piece](#elbow-piece-and-j4s-stop-ring).
+5. **Part 5's worst spot was one sharp corner,** at (192, 26, 3), where the round foot meets the beam's underside: 135, then 160 N/mm² at 91 N·m with 1 and 0.75 mm blocks. **It has a smooth 1 mm radius in the drawing now,** 0.75 clear of the ring's step. In the table J2's and the elbow's columns are with the radius, J1's is still from the sharp corner. At the elbow's stop the worst spot is another one, the ring's groove beside the pushed face.
 
 "Far below": the load is less than a fifth of one that already passed at the same place.
 
@@ -71,7 +71,7 @@ Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.
 - **J1, 199 N·m:** a straight arm with the gripper, nothing else in the hand, dropped from 176 degrees without any braking onto a stop just past hanging, with 2,400 N·m per rad of give (a guess). That was a fall sideways, taken over for J1 as the worst. J1's real stops are at -80 and +185. There the same drop brings about 141, and 98 to 226 for half to two and a half times the stiffness. So 199 stays the load to design for.
 - **J2, 75:** the tab bends at that, whatever hits it. 91 with the hardest sheet, 140 when the solid step closes.
 - **J3, 14:** RS00's full torque. Simulated limp falls reach 242 and more, on the hoist up to 80 with the elbow at 8 degrees at most.
-- **J4, 75:** the elbow pieces were thought to get squashed at about that, 85 with the hardest sheet. **Both are too low,** see [elbow piece](#elbow-piece-and-j4s-stop-ring). 141 with a used-up piece.
+- **J4, up to 83:** what the 4 mm elbow pieces push with at 8 degrees, hardest sheet, 0.2 too thick, friction 0.3. Typical 59 to 63. 141 with a used-up piece.
 - **"Hand empty" always includes** the gryp mini with its half of the coupling, 524 g at 419 mm from J2.
 - J3 and J4 give way at their motors' 14 N·m in these runs, unless the elbow lies on its stop.
 
@@ -84,7 +84,7 @@ Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.
 | shoulder, front round cap: front plate | 0.25 beside the seam | 1.5 air | |
 | neck cover, J1's stop lug | 0 | 2.3 | the lug is as wide as the cover's outside, 46 |
 | neck cover, part 2's two cheeks | 1.4 | 2.3 | at (15, 36.5, -35.7) and its mirror places |
-| elbow, forearm's round cover: stop ring's block and rim | 1.4 | 4 | top outer corner |
+| elbow, forearm's round cover: stop ring's block and rim | **2.8 to 2.9 now** (1.4 before) | 3.0 | solved with the new shape, exception agreed: the gap stays the same while turning |
 | the same, J4's motor | 2.9 | 4 | plain cylinder 57 counted. The cover's radius is 32, so 3.5 at the most |
 | elbow, upper arm's round cover: part 4 behind J4 | 1.2 | 2.3 | shows when the elbow bends |
 | lower edge of the rear cover: J2's tab, foot's corner | 1.3 | 2.3 | |
@@ -127,12 +127,13 @@ From the exported files. 7075 counted with 435 MPa yield and 510 breaking, our o
 ## Order text for the two soft sheets
 The limits are the ones calculated with.
 - **J2's tab:** "EN AW-5083, temper O, 7 mm, certificate 3.1 with measured values. Yield (0.2 %) 138 to 181 MPa, tensile strength 276 to 361 MPa." The standard only sets a lower yield limit (125), so the upper one has to be asked for.
-- **Elbow pieces:** "EN AW-3003, temper O, 5 mm, certificate 3.1 with measured values. Tensile strength 95 to 135 MPa, yield (0.2 %) 35 to 73 MPa." That's the ordinary standard range ([Righton Blackburns](https://www.rightonblackburns.co.uk/datasheets/view/3003-o-sheet), [Aalco](https://www.aalco.co.uk/datasheets/Aluminium-Alloy-3003-0-Sheet_59.ashx)) plus an upper yield limit.
+- **Elbow pieces:** "EN AW-3003, temper O, 4 mm, certificate 3.1 with measured values. Tensile strength 95 to 135 MPa, yield (0.2 %) 35 to 73 MPa." That's the ordinary standard range ([Righton Blackburns](https://www.rightonblackburns.co.uk/datasheets/view/3003-o-sheet), [Aalco](https://www.aalco.co.uk/datasheets/Aluminium-Alloy-3003-0-Sheet_59.ashx)) plus an upper yield limit.
 - The worst elbow load, 212 N·m, comes from the weak end of the 3003 sheet. A sheet near the middle is better than one at either end.
 
 ## J2's bending tab
 **It doesn't fit under the shoulder's rear round cap, so it gets replaced or changed** (2026-12-24, nothing decided or drawn).
-- **Being looked at for the robot on the hoist:** two soft arcs like the elbow's, stacked in one channel under the cap. They take 8 to 15 J in 3D, typical 11. The tab takes 14.6, and simulated free falls need up to 16 to 18. So only if the falls on the hoist stay under about 8 J.
+- **Going ahead on paper for the robot on the hoist:** two soft arcs like the elbow's, stacked in one channel under the cap. They take 8 to 15 J in 3D, typical 11. **Falls on the hoist need 2.9 J at most** (rose's simulation, strap with 100 mm of slack, no arm above 60, 512 arms per curve, up to 6.9 of the 12.5 degrees). Not drawn, checks still to do. The tab takes 14.6, and simulated free falls need up to 16 to 18, so **not for free falls.**
+- **Raised arms, not allowed today:** up to 6.9 J at the upper end in the same simulation, up to 13 degrees in. The shoulder cover would meet the chest after 1 to 2 degrees. Not solved.
 - **Later candidate for the free robot, hand sum only:** thin 5083 strips bent into a U that roll along between two walls, nearly even force, both directions. About 30 % stretch, probably too much for 5083.
 - The tab's 91 N·m for the hardest sheet has no friction in it. With 0.2 at the nose it may be about 97.
 
@@ -169,59 +170,70 @@ The limits are the ones calculated with.
 **J2's stop catches before arm and chest meet, if the arm doesn't bend.** Metal touches at -12.5. With the elbow straight the cover first touches the chest at +1.5 to +2 (J1 between -10 and 10, at the elbow), later at every other J1. With the elbow at 80 and J3 at plus or minus 90 it's 0 to 0.5.
 
 ## Elbow piece and J4's stop ring
-**CORRECTED 2026-12-24: the 70 and 85 N·m further down are too low.** They came from a flat model without height or friction at the walls. In 3D the piece gets thicker and jams under part 5's lid, which has 0.35 of air. All calculated, peak at 8 degrees:
+**What it protects: hits of about 5 J at the elbow's stop with the softest sheet, 6 to 8 with the others.** A harder one crushes the ring's step and may ruin the arm. It does nothing when the robot falls onto its own arm and bends J3 between chest and floor. All numbers here are calculated, nothing is tested.
 
-| sheet, friction | 5 mm as drawn, 0.35 air | 5 mm, 0.7 air | **4 mm, planned** |
+**Drawn 2026-12-24: plain 4 mm sheet, 3003-O, as bought.** At each end a plain solid arc, 26 mm long, r 22.15 to 26.35, that gets squashed by about 8 degrees. It lies in a channel: the ring below, a 7075 step of the ring inside (r 19.2 to 21.9), the rim outside (from r 26.6), part 5's round lid 1.35 above. The step is 8 degrees shorter and takes over after that. Before, it was 5 mm sheet with 0.35 of air: that jams under the lid and pushes with up to 139 N·m. **The 70 and 85 N·m that stood here before came from a flat model without height or friction and were too low.**
+
+3D model of the drawn shape, peak at 8 degrees:
+
+| sheet | friction | N·m | J |
 |---|---|---|---|
-| weakest, 0 | 70 N·m, 6.5 J | 66, 6.3 J | 51, 5.1 J |
-| typical, 0.1 | 94, 8.3 J | 85, 8.0 J | 63, 6.3 J |
-| typical, 0.2 | 106, 9.0 J | 89, 8.4 J | 70, 6.8 J |
-| hardest, 0.3 | **139, 11.5 J** | 109, 10.4 J | 87, 8.4 J |
+| weakest the standard allows | 0 / 0.1 | 50 / 50 | 5.0 / 5.3 |
+| typical | 0.1 / 0.2 | 59 / 63 | 6.2 / 6.7 |
+| hardest | 0.2 / 0.3 | 74 / 80 | 7.8 / 8.3 |
+| hardest, 0.2 too thick | 0.3 | **83** | 8.6 |
+| weakest, 0.2 too thin | 0 | 54, folds at the end, rough | 4.4 to 4.7 |
 
-- **Planned: 4 mm sheet instead of 5.** Then there's 1.35 of air and no part has to be cut deeper. 0.2 too thick: up to 95. 0.2 too thin and weakest: 4.8 J, just under the goal of 5. NOT DRAWN YET: the drawing still shows 5 mm.
-- **If part 5's face leans 4 to 5 degrees against the piece,** its corner folds: 4.7 J with the weakest sheet. Those runs break down locally, so that's a rough number.
-- **At 95 N·m, scaled from the runs at 85 and 91:** part 4 1.5, part 5 1.5, J4's housing screws 1.65 to breaking, **only if they're 8.8 or better**. With 6.8 it would be about 1.2. The grade isn't known, it has to be read off a real motor's screws.
-- **The ring's rim was never calculated, and it's the weak spot now.** A curved piece under pressure also pushes outward, with 2,300 N (typical) to 2,800 N (hardest). At 2,800 the drawn rim has 1.0 to yielding, beside the screw at 46 degrees. For the drawn 5 mm piece the push is higher still.
-- The first robot's limits don't change: elbow at most 8 degrees, hands empty.
+| degrees | 0.8 | 1.8 | 2.8 | 3.9 | 4.9 | 5.9 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| N·m, weakest, no friction | 4 | 27 | 32 | 32 | 41 | 44 | 47 | 50 |
+| N·m, typical, 0.2 | 6 | 35 | 44 | 50 | 54 | 58 | 61 | 63 |
+| N·m, hardest, 0.3 | 7 | 43 | 54 | 61 | 67 | 72 | 76 | 80 |
 
-**Everything below in this section up to "Release" is the OLD flat model.**
+- Goal: at least 5 J at 8 degrees. The weakest sheet just misses it when it's also 0.2 too thin. **Falls on the hoist need far less:** in rose's simulation (strap, 100 mm of slack, no arm above 60, elbow 0 or 8 degrees, 512 arms per curve) the elbow takes 0.4 J at most and pushes with 64 N·m at most, and the step is never reached. About 0.3 kg of new parts in pelvis and legs isn't in that yet.
+- **Arms anywhere, not allowed today:** in the same simulation 28 of 576 arms with the weakest sheet and 14 with the typical one reach the step, with up to 151 N·m. That crushes it. **Free falls stay closed for the elbow as well.**
+- The model shows 43 % stretch in one corner at the clamped end (old flat model). The sheet is guaranteed 23 to 25 % at 1.2 to 6.3 mm, depending on the source ([Atlas Steels](https://atlassteels.com.au/wp-content/uploads/2021/08/Aluminium-Alloy-3003-Data-Sheet-24-06-21.pdf), [BlueScope](https://www.bluescopedistribution.com.au/?p=7769)). So the test pieces decide.
+- Weakest means yield 35 and tensile strength 95 MPa, hardest 73 and 135. That's the whole range that's sold as 3003-O.
 
-**What it protects: hits of up to about 5.5 J at the elbow's stop, with the softest sheet. A harder one may ruin the arm.** It does nothing when the robot falls onto its own arm and bends J3 between chest and floor.
+**The ring's rim.** A curved piece under pressure also pushes outward, with 2,190 N (typical, friction 0.2) to 2,720 N (hardest, 0.2 too thick, 0.3). The rim is thicker and joined to the solid block now. True average over the worst 5 mm³, from the exported file:
 
-Plain 5 mm sheet, 3003-O, as bought. At each end a plain solid arc, 26 mm long, r 22.7 to 27, that gets squashed. It lies in a channel: the ring below, a 7075 step of the ring inside (r 19.2 to 22.4), the rim outside, part 5's wing above. The step is 7 degrees shorter and takes over after that.
-
-| degrees | 1.8 | 2.8 | 3.8 | 4.9 | 5.9 | 6.9 | 8 |
-|---|---|---|---|---|---|---|---|
-| N·m, typical sheet | 38 | 48 | 54 | 59 | 63 | 67 | 70 |
-| N·m, softest / hardest sheet | 26 / 46 | 38 / 59 | 44 / 66 | 48 / 72 | 52 / 77 | 55 / 81 | 58 / 85 |
-| J, softest / typical / hardest | 0.5 / 0.7 / 0.8 | 1.1 / 1.5 / 1.8 | 1.9 / 2.4 / 2.9 | 2.7 / 3.4 / 4.1 | 3.6 / 4.5 / 5.5 | 4.5 / 5.7 / 6.9 | 5.5 / 6.9 / 8.3 |
-
-- Deformation 14 to 15 % along the arc at 8 degrees, mostly squashing. The sheet is guaranteed 23 to 25 % of stretch at 1.2 to 6.3 mm, depending on the source ([Atlas Steels](https://atlassteels.com.au/wp-content/uploads/2021/08/Aluminium-Alloy-3003-Data-Sheet-24-06-21.pdf), [BlueScope](https://www.bluescopedistribution.com.au/?p=7769)), two thirds of that is 15 to 17, so there's hardly any room beyond 8 degrees. At the clamped end the model shows 43 % in one corner, where it holds the metal rigidly. That corner needs a radius and a look on the test pieces.
-- Goal: at least 5 J at 8 degrees. **Softest 5.5, typical 6.9, hardest 8.3.** Softest means yield 35 and tensile strength 95 MPa, the least the standard allows; hardest 73 and 135, the most it allows. So the whole range that's sold as 3003-O works, nothing special to order. No stainless needed.
-- OLD: the hardest sheet pushes with 85 N·m. J4's housing screws break at about 157 (if 8.8), part 4 has 1.4 to yielding there.
-- rose's falls used nearly the same curve for the weak sheet (58 N·m, 5.7 J), so they weren't run again.
-- Flat model of the arc. Bulging in height isn't in it: 0.35 mm of room is planned above. Sheet that comes 0.2 too thick still fits; measure it, 5.2 mm at most. The step inside: see "J4's stop ring, from the export".
-- Its two ends together with the middle take 163 degrees, all there is.
-
-**Release of the elbow piece:** three real pieces bent to 8 degrees without a crack at the clamped end. The model shows 43 % there against a guaranteed 25, so the pieces decide, not the model. Sheet with certificate. Write down the torque if it can be measured simply.
-
-**J4's stop ring, from the export, OLD SHAPE with six screws.** The new one is in [note 4](#every-part-against-every-stop), its step wasn't run again:
-
-| load | what presses | worst spot | worst 20 mm³ |
+| push | stress | to yielding | moves out |
 |---|---|---|---|
-| 100 N·m | elbow piece on the solid block, more than the hardest sheet's 85 | 1.6 % stretch | 0 |
-| 117 N·m on the step, 175 in all | the inner step | 8.8 %, 3 mm³ over 5 % | 0.7 % |
-| 157 N·m on the step, about 212 in all with the softest sheet | the inner step | crushed at the edge, 22 mm³ over 5 %, gives 1.8 degrees | 8.7 % |
-| 212 N·m over step and piece together | used-up piece | 5.8 % | 0.6 % |
+| 2,190 N, typical | 287 MPa | 1.5 | 0.07 mm |
+| 2,720 N, worst | 352 MPa | 1.24 | 0.09 mm |
+| 4,080 N, 1.5 times the worst | 445 MPa | yields, but holds: 445 of the 510 it breaks at | 0.14 mm |
 
-So at the elbow piece's own force only 1 to 2 mm³ of the ring yield. **That is below our 1.5** ([note 4](#every-part-against-every-stop)). In the worst simulated fall the step's edge gets crushed. The model holds the pushing side in line like the real motor does, and it can't show a crack, so nobody should read this as "it holds". The metal there is squeezed against the ring's body, the ring's foot stays at about 4 %. **After a hit that reached the step: swap the ring as well.**
+- **Own goal for the rim only** (coordinator): 1.5 to yielding with the typical sheet, 1.2 at the worst, and there it must still hold 1.5 times the load. It guides a soft piece, it doesn't carry the arm. It stays clear of the cover and of the next piece in all three cases.
+- **A bent rim means a new ring.**
+- The worst spot is beside the screw at 46 degrees. That screw can't move, it's the motor's own thread pattern.
+- **Exception at the cover:** the rim and the block stand 2.8 to 2.9 mm from the forearm's agreed outside instead of 3.0. That gap stays the same while the elbow turns.
+- The channel's width matters: 0.25 of play on each side of the piece. Tighter raises the push on the rim.
 
-**No catch round the motor for the first robot, which stays on the hoist.** With the piece intact the stop sees up to 95 N·m with the planned 4 mm piece (139 with the drawn 5 mm one), and the housing screws have 1.65 there (1.1 at 139; 8.8, breaking). With a used-up piece, 141 N·m, it's 1.1. The screw grade isn't known, and all of it is read from RobStride's public 3D file, not from a motor. **No fingers were calculated:** the runs with two fingers on part 4 and with two half shells never settled, so there's no number and nobody should assume one. The cup and the stainless 304 piece are both dropped.
+**The solid block:** 278 MPa at 90 N·m with an even push, 1.56 to yielding, about 1.48 at 95. The drawn piece pushes with 83 at most, that's 1.7. **Why even:** the soft sheet yields over its whole face at about the same pressure, so it can't lean on one edge.
+
+**The step, once a piece is used up. DOESN'T REACH 1.5 AT THE SOLID STOP:**
+
+| load on the step | |
+|---|---|
+| 34 N·m | 1.5 to yielding |
+| about 50 | begins to yield |
+| 90 | 0.8 % stretch over the worst 5 mm³, 19 mm³ yielded |
+| 141 | 22 % over 5 mm³: crushed |
+
+It's 10 to 15 % weaker than the old one, because it lost a sixth of its width. So it's a last stop for one hit, not something that survives. **After a hit that reached the step: swap the ring as well.** The model can't show a crack.
+
+**Part 5 at this stop,** exported file, even push, with 0.35 kg in the hand: at 83 N·m 296, 298, 281 and 266 MPa with 0.55, 0.5, 0.45 and 0.4 mm blocks: **1.46 to 1.64 to yielding, finer is better. Right at the goal of 1.5, no reserve.** The spread comes from the slanted face, which the blocks can only draw as stairs. 83 needs the hardest sheet, 0.2 too thick, and friction 0.3 all at once. With a stiff face glued to it, older groove: 1.36. The worst spot is the groove for the ring's rim, right beside the pushed face. The groove has a smooth 0.6 mm radius along its inner top edge now, 0.3 in the shallow one. **That radius has to be in the real part too.**
+
+**J4's motor is an RS00.** Its own housing screws, six M2 at the front flange and four M2.5 in the back cover, have about 1.9 to breaking at 83 N·m and 1.1 with a used-up piece at 141, **only if they're 8.8 or better**. The grade isn't known. **Read it off a real RS00 before the arm is loaded.** All of it comes from RobStride's public 3D file, not from a motor. No catch round the motor for the first robot, which stays on the hoist.
+
+**Clearances, exported files, whole elbow travel:** only the pieces (at 6.3 and 112.7 degrees) and the step (at -1.8 and 120.8) touch. Everything else has 0.27 mm or more, the least is the ring in part 5's grooves.
+
+**Release of the elbow piece:** three real pieces bent to 8 degrees without a crack at the clamped end. Sheet with certificate. Write down the torque if it can be measured simply.
 
 ## Checks after every fall
 Before the motors come on again, not only after hard falls:
 - **J2's tab** against a new one, 0.3 mm feeler gauge, see [the tab](#j2s-bending-tab). Any crack or dent: swap it.
-- **Used-up check, required after EVERY fall before the motors come on again, not only after hard ones:** power off, push the forearm gently to each end. New, it stops at 6 and 113 degrees. If it goes more than 1.5 degrees further at either end, swap the piece. That's 0.8 mm at the elbow's seam. At 1.5 degrees it has used about 0.7 J. A used-up piece leaves the motor's housing screws below 1 in the worst fall, so nobody should guess whether a fall was hard. **More than about 6 degrees further: the step was hit, swap the ring as well.**
+- **Used-up check, required after EVERY fall before the motors come on again, not only after hard ones:** power off, push the forearm gently to each end. New, it stops at 6 and 113 degrees. If it goes more than 1.5 degrees further at either end, swap the piece. That's 0.8 mm at the elbow's seam. At 1.5 degrees it has used about 0.3 J. A used-up piece leaves the motor's housing screws below 1 in the worst fall, so nobody should guess whether a fall was hard. **More than about 6 degrees further: the step was hit, swap the ring as well.**
 - **J1, J2, J3, J4 and J7** by hand for play. At J2 also look at the paint line on the bearing pin, with the cover off: if it moved, the pin comes out and goes back in with new thread locker.
 - **J3's stop, after EVERY fall:** lower cover off, look at both faces of the boss and the end faces of both blocks on the cup, look for a loose chip and at the wires. **Any dent: no raised arm until the coordinator has seen it.**
 - After a hit at the upper end: both covers and J3's motor.
@@ -315,7 +327,7 @@ The other loosenings above are proposals and not in the drawings.
 | part | bends | over which dimension |
 |---|---|---|
 | J2's tab | in the sheet's plane, about J2's axis | the strip's width, 10 mm |
-| elbow pieces | along the arc in the plate's plane, about J4's axis | squashed over its 4.3 mm radial width, 5 thick |
+| elbow pieces | along the arc in the plate's plane, about J4's axis | squashed along the arc, 4.2 mm wide, 4 thick |
 | part 2 | rear cheek in its own plane, floor out of its plane | cheek 7 mm thick, neck 40 wide |
 | part 3 | side plates in their own plane, tab's force in the rear plate's plane | plates 6 mm thick |
 | part 4 | bend opens and closes, strap out of its plane | 9 mm |
@@ -327,7 +339,7 @@ The other loosenings above are proposals and not in the drawings.
 - the hole check below
 - wherever an exact STEP exists: every triangle of the STL lies on a face of it, and the volumes match
 
-**Ring and part 5, new shape, both arms:** closed, no back-to-back faces, all holes open. Part 5 matches its drawing within 0.011 mm, the missing strip is gone. The ring still has up to 0.18 mm too much along the inner corner at (171.7, 26.2, 22.3), 0.7 mm³. That's where the elbow piece lies, so it has to be right before the ring is made.
+**Ring and part 5, new shape, both arms:** closed, no back-to-back faces, all holes open. Part 5 matches its drawing within 0.011 mm, the missing strip is gone. The ring is at most 0.08 mm off its drawing, 2.7 mm³ in all, nothing over 0.1. The elbow pieces are exact.
 
 **Exact STEP, 2026-12-24:** the current files of these arm parts were compared with their exact shape or the drawing, all right. **Parts 2, 4 and 5, J1's stop block and J4's stop ring have no exact STEP yet,** both arms. A shop needs one, so these can't be ordered before it exists and has been compared too.
 
