@@ -63,7 +63,9 @@ Part 3 only fits because part 2's cheeks are 6 mm sheet now instead of 8 and 9.5
 
 **J2:** stop at -12.5, the arm hangs straight. With the weakest tongue the cover presses 2 to 3 mm into the chest in the worst fall.
 
-**J4:** tongue on part 5 in the forearm's opening, radial, r 30 to 44, 55 N·m nominal. Two lugs on part 4 beside the motor, r 29 to 31. Travel 6 to 115 degrees nominal, 8 to 112 with the weakest tongue, instead of 0 to 120: the covers touch right after 0 and after 121.
+**J4: no place for the stop found yet.** The first idea, two 2 mm lugs beside the motor, stands in the elbow's skin: only 1.1 to 2.3 mm are free beyond the motor, and nothing below it. Next idea: in front of the motor, beside part 5's elbow bar. Planned travel 6 to 113 degrees instead of 0 to 120. The covers touch at about -2.5 and 121.4.
+
+**Wire from J4 to J7: not laid out, no way found yet.** J4's second plug would stick out of the rounded elbow.
 
 **J1:** 8 mm tongue plus solid step at about 125 N·m.
 
