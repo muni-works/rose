@@ -23,11 +23,17 @@
 **Putting it together:** spring into the pin, both into the hole, slot toward the button. Press the pin down, button in, blade first and slope down. Screw in from the motor side until it touches the button, then half a turn back. The button has to move freely over its whole way, and the screw must not stand out toward the motor. Then thread lock, a little, none on the button.
 
 **Measure before use**
-- **The screw's dog point.** The standard has a short one (0.63 to 0.88) and a long one (1.25 to 1.5), see [this table](https://fasten.it/en/norms/norm/din_en_iso_4028). We found no source that says which one an M2.5 x 4 has. With a short one the thread can jam the button.
+- **The screw's dog point.** The standard has a short one (0.63 to 0.88) and a long one (1.25 to 1.5), see [this table](https://fasten.it/en/norms/norm/din_en_iso_4028). We found no source that says which one an M2.5 x 4 has. With a short one the thread can jam the button. **If there is none with a long one:** a plain M2.5 screw with its tip turned down to 1.5 across, 1.25 to 1.5 long, does the same.
+- **The spring's force.** All figures here are by hand. No metal counts on them before the real spring has been measured.
 - The pin's way: 1.64 to 2.36 out when locked, under the face when pressed.
 - Force to press the button, 3 to 18 N by hand. The pin has to come back by itself in any position, also after 5,000 presses.
 
 **For the shop:** pin 5.00 + 0 / - 0.03, button 4.00 + 0 / - 0.05. Slopes smooth, no burr. The slot's deepest corner may have a radius of 0.1. The pin's hollow leaves only about 0.4 of wall to the slot.
+
+**Finish of the button's end:** one colour all over, so dark on the black robot and light on the white one.
+- It has to survive a pen pressing on it, and it may add almost nothing: the button has 0 to 0.05 of play across.
+- Black: a hard black coat of 2 to 4 thousandths of a mm (PVD or DLC). Coat first, then measure: 4.00 + 0 / - 0.05 counts with the coat on.
+- White: we know no white coat that is thin and hard enough. Paint and powder are 20 thousandths and more, and a pen wears them off. So the steel stays plain, blasted matt on the end only.
 
 How much the pin holds: `latch-sums.mjs`, by hand, nothing measured.
 
