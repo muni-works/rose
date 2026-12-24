@@ -1,0 +1,8 @@
+(footprint "SILK_HV_B" (version 20240108) (generator "vcad") (layer "F.Cu") (attr board_only exclude_from_pos_files exclude_from_bom)
+  (fp_line (start 0.0000 -1.7666) (end -2.0400 1.7666) (stroke (width 0.208) (type solid)) (layer "B.SilkS"))
+  (fp_line (start -2.0400 1.7666) (end 2.0400 1.7666) (stroke (width 0.208) (type solid)) (layer "B.SilkS"))
+  (fp_line (start 2.0400 1.7666) (end 0.0000 -1.7666) (stroke (width 0.208) (type solid)) (layer "B.SilkS"))
+  (fp_line (start -0.1855 -0.5404) (end 0.4080 0.5166) (stroke (width 0.195) (type solid)) (layer "B.SilkS"))
+  (fp_line (start 0.4080 0.5166) (end -0.3339 0.4610) (stroke (width 0.195) (type solid)) (layer "B.SilkS"))
+  (fp_line (start -0.3339 0.4610) (end 0.2225 1.4625) (stroke (width 0.195) (type solid)) (layer "B.SilkS"))
+)

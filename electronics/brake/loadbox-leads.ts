@@ -27,5 +27,5 @@ const S: Record<string, Part> = {
   "1u + 10u/1R, 3 us, kick 2 V 15 us": { film: 1e-6, damp: 1e-5, rd: 1, filt: 3e-6, kick: 2, kt: 1.5e-5, hy: 1 },
   "2.2u + 22u/0.5R, 3 us": { film: 2.2e-6, damp: 2.2e-5, rd: .5, filt: 3e-6, kick: 0, kt: 1e-5, hy: 1 } }
 for (const [n, p] of Object.entries(S)) { console.log(n)
-  for (const [m, P, Cm, Ca] of [["RS00", 46, 20e-6, 8e-6], ["RS06", 162, 20e-6, 108e-6], ["RS06, added capacitor open", 162, 20e-6, 1e-9]] as [string, number, number, number][])
+  for (const [m, P, Cm, Ca] of [["RS00", 46, 20e-6, 8e-6], ["RS06", 162, 20e-6, 108e-6], ["RS06, added capacitor open", 162, 20e-6, 1e-9], ["RS06 at 17 rad/s", 214, 20e-6, 108e-6], ["RS06 at 17, added capacitor open", 214, 20e-6, 1e-9]] as [string, number, number, number][])
     console.log(`  ${m}: ` + [[.3e-6, 5e-6], [.6e-6, 40e-6]].map(([L, R]) => `leads ${(L * 1e6).toFixed(1)} uH, resistor ${(R * 1e6).toFixed(0)} uH: ${run(P, Cm, Ca, L, R, p)}; channel 1 dead ${run(P, Cm, Ca, L, R, p, true)}`).join(" | ")) }

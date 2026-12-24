@@ -1,0 +1,385 @@
+{
+ "by": "nerv, 2026-12-24",
+ "each": 3.5,
+ "fewest": 4,
+ "why": "A 0.25 mm hole with 20 um of copper has 0.55 mOhm over the 0.5 mm from F.Cu to In3: 7 mW at 3.5 A, 27 mW if one takes double its share (calculated). Fewer than four never, so that one broken via doesn't matter",
+ "paths": [
+  {
+   "net": "VIN_RAW",
+   "from": [
+    "J1"
+   ],
+   "to": [
+    "F1"
+   ],
+   "amps": 40,
+   "why": "F1's rating"
+  },
+  {
+   "net": "VIN_F",
+   "from": [
+    "F1"
+   ],
+   "to": [
+    "Q1"
+   ],
+   "amps": 40
+  },
+  {
+   "net": "VIN",
+   "from": [
+    "Q1"
+   ],
+   "to": [
+    "RS1"
+   ],
+   "amps": 40
+  },
+  {
+   "net": "VIN_S",
+   "from": [
+    "RS1"
+   ],
+   "to": [
+    "Q2",
+    "Q3"
+   ],
+   "amps": 40
+  },
+  {
+   "net": "VBUS48",
+   "from": [
+    "Q2",
+    "Q3"
+   ],
+   "to": [
+    "RS11",
+    "RS12",
+    "RS13",
+    "RS14"
+   ],
+   "amps": 40
+  },
+  {
+   "net": "VBUS48",
+   "from": [
+    "Q2",
+    "Q3"
+   ],
+   "to": [
+    "RS11"
+   ],
+   "amps": 19.2,
+   "why": "port's lasting limit, highest"
+  },
+  {
+   "net": "P1_SH",
+   "from": [
+    "RS11"
+   ],
+   "to": [
+    "Q11"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "P1_SRC",
+   "from": [
+    "Q11"
+   ],
+   "to": [
+    "Q21"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "P1_OUT",
+   "from": [
+    "Q21"
+   ],
+   "to": [
+    "J11"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "GND",
+   "from": [
+    "J11"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "GND",
+   "from": [
+    "D31"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 5,
+   "why": "the cable's current when the port opens, D31's rating"
+  },
+  {
+   "net": "VBUS48",
+   "from": [
+    "Q2",
+    "Q3"
+   ],
+   "to": [
+    "RS12"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "P2_SH",
+   "from": [
+    "RS12"
+   ],
+   "to": [
+    "Q12"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "P2_SRC",
+   "from": [
+    "Q12"
+   ],
+   "to": [
+    "Q22"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "P2_OUT",
+   "from": [
+    "Q22"
+   ],
+   "to": [
+    "J12"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "GND",
+   "from": [
+    "J12"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "GND",
+   "from": [
+    "D32"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 5
+  },
+  {
+   "net": "VBUS48",
+   "from": [
+    "Q2",
+    "Q3"
+   ],
+   "to": [
+    "RS13"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "P3_SH",
+   "from": [
+    "RS13"
+   ],
+   "to": [
+    "Q13"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "P3_SRC",
+   "from": [
+    "Q13"
+   ],
+   "to": [
+    "Q23"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "P3_OUT",
+   "from": [
+    "Q23"
+   ],
+   "to": [
+    "J13"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "GND",
+   "from": [
+    "J13"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "GND",
+   "from": [
+    "D33"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 5
+  },
+  {
+   "net": "VBUS48",
+   "from": [
+    "Q2",
+    "Q3"
+   ],
+   "to": [
+    "RS14"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "P4_SH",
+   "from": [
+    "RS14"
+   ],
+   "to": [
+    "Q14"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "P4_SRC",
+   "from": [
+    "Q14"
+   ],
+   "to": [
+    "Q24"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "P4_OUT",
+   "from": [
+    "Q24"
+   ],
+   "to": [
+    "J14"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "GND",
+   "from": [
+    "J14"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 19.2
+  },
+  {
+   "net": "GND",
+   "from": [
+    "D34"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 5
+  },
+  {
+   "net": "VBUS48",
+   "from": [
+    "RS11",
+    "RS12",
+    "RS13",
+    "RS14"
+   ],
+   "to": [
+    "F3"
+   ],
+   "amps": 7,
+   "why": "F3's rating"
+  },
+  {
+   "net": "BRK_F",
+   "from": [
+    "F3"
+   ],
+   "to": [
+    "J5"
+   ],
+   "amps": 7
+  },
+  {
+   "net": "BRK_D",
+   "from": [
+    "J5"
+   ],
+   "to": [
+    "Q8"
+   ],
+   "amps": 7
+  },
+  {
+   "net": "GND",
+   "from": [
+    "Q8"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 7
+  },
+  {
+   "net": "VIN",
+   "from": [
+    "Q1"
+   ],
+   "to": [
+    "F2"
+   ],
+   "amps": 5,
+   "why": "F2's rating"
+  },
+  {
+   "net": "PC48",
+   "from": [
+    "F2"
+   ],
+   "to": [
+    "J2"
+   ],
+   "amps": 5
+  },
+  {
+   "net": "GND",
+   "from": [
+    "J2"
+   ],
+   "to": [
+    "J1"
+   ],
+   "amps": 5
+  }
+ ]
+}

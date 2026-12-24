@@ -1,0 +1,4 @@
+(footprint "SILK_PLUS_F" (version 20240108) (generator "vcad") (layer "F.Cu") (attr board_only exclude_from_pos_files exclude_from_bom)
+  (fp_line (start 0.0000 0.7229) (end 0.0000 -0.7229) (stroke (width 0.280) (type solid)) (layer "F.SilkS"))
+  (fp_line (start 0.7229 0.0000) (end -0.7229 0.0000) (stroke (width 0.280) (type solid)) (layer "F.SilkS"))
+)

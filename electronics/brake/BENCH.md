@@ -129,7 +129,7 @@ With the output blocked, everything the motor draws becomes heat. Winding loss =
    - **Cool enough here isn't cool enough in the leg:** the knee motor's and the second ankle motor's heat is missing.
 8. Which value is it? The same as `motorTemp` the whole time: the sensor. If it differs: calculated. **Expect both:** the RS00's manual says the drive calculates each phase from its current and the sensor when stalled (260713, p. 9, lymb). It doesn't say which one it sends. **Until this step has shown it, treat the reported value as possibly wrong** (audit).
 
-**No fast rise from a warm motor.** That's the case of a real sit after a walk, but the margins above don't cover it. It comes as its own step once audit has seen the cold results.
+**No fast rise from a warm motor.** That's the case of sitting down after a walk, once rose has a valid way for the new legs, but the margins above don't cover it. It comes as its own step once audit has seen the cold results.
 
 **Pass:** in every run the reported value is never more than **10 C** below the **hottest phase,** worked out as above, not below the mean. That's the 10 points of reserve in nerv's rule: 10 % of 120 - 25 C.
 
@@ -148,7 +148,7 @@ With the output blocked, everything the motor draws becomes heat. Winding loss =
 - **A second motor as the drive, no falling weight** (agreed with lymb and rose, `arm/build/BRAKE-TEST.md` at `9327ab81`). With a weight it would land with 40 to 144 J at the very moment the test succeeds. Two motors face to face, bolted by their front faces to one stiff plate, outputs joined by a coupling. Nothing falls when the tested motor goes limp. The torques cancel out inside the plate, so nothing pulls on the bench. The plate itself is clamped to the bench in two places.
 - **Plate, screws and coupling hold twice the highest torque:** 14 N.m for the RS00 pair, 22 for RS02, 34 for RS06. Drawn by lymb on paper: `arm/build/bench/` on `claude/j1-rs02`, its screws passed by audit on paper at `dc6fb7a0`. **After every run at full torque: check all coupling screws for tightness** (audit), with both supplies off and unplugged, the shaft at rest and the bus below 5 V. Two plates face to face with four spacers, a coupling that forgives a small offset.
 - **A closed cover over both motors and the coupling,** screwed on. It has to hold a coupling that breaks at 14 rad/s and a bursting capacitor. **Drawn by lymb on paper (2026-12-23, `f074d051` on `claude/j1-rs02`, `arm/build/BRAKE-TEST.md`, "Closed cover for the pair"), accepted by audit on paper for the RS00 marked B up to 13 rad/s. Not a release, every other pair goes back to audit:** steel ring round the coupling, box of 6 mm polycarbonate round both motors. The load box stands right beside its base, because about 180 of the leads' 300 mm are used up by then. No threadlocker near it.
-  - **Measure the motor's capacitance first.** Over 150 uF, or a can bigger than 18 x 36 mm: calculate again before the run (audit).
+  - **Measure the motor's capacitance first.** Over 150 uF, or a can bigger than 18 x 36 mm: calculate again before the run (audit). **STOP if an RS06 has less than 28 uF, or all 27 motors together come to less than 430** (coordinator, 2026-12-24): see "Pass". Under 100 uF in any motor: report before going on.
   - **If anything pops or smells:** supplies off, the waiting time below, air the room, only then open. New sheets and a new ring afterwards (audit).
   - The box and the wiring sit under their own metal lid.
 
@@ -161,13 +161,36 @@ With the output blocked, everything the motor draws becomes heat. Winding loss =
 
 Damping to set in the tested motor, the one that returns the most: RS00 0.54 N.m.s/rad, EL05 0.12, RS02 1.0 (0.85 at 13 rad/s), RS06 1.9 (1.3 at 13 rad/s with the RS02 as the drive).
 
+**Above 13 rad/s: nothing here is released** (coordinator, 2026-12-24), not before a new written yes from the coordinator and Cam's. In this order:
+
+1. **Done on paper (lymb, 2026-12-24, calculated by hand for 20 rad/s): cover, plates, screws and coupling hold.** A 150 g piece of the coupling leaves at 0.64 m/s, at 1.5 if the drive runs away. Torque is what loads the plates, and that doesn't grow. **Not calculated: the blow if the coupling jams.** It can bend the ring and damage screws and gears. After a jam: new ring, new screws, no motor used again unchecked. Audit's acceptance still covers the RS00 marked B up to 13 only.
+2. **Done on paper (nerv, 2026-12-24): the load box and the drive motors.** The box stays as drawn, 1 s at most per run and 2 minutes in between, as before ([`LOAD-BOX.md`](LOAD-BOX.md), "At 16 and 18 rad/s"). The drives, by RobStride's curves at 48 V:
+
+   | Under test | Drive | Speed | Torque wanted | Drive's curve there / 10 % slow motor | Comes back | Damping | Drive's supply |
+   |---|---|---|---|---|---|---|---|
+   | RS00 | RS00 | 18 rad/s | 7 N.m | 10.9 / 10.0 | 81 W | 0.39 | 3.7 A of 4 |
+   | RS02 | RS00 | 16 | **10,** not 11 | 11.9 / 11.0 | 110 W | 0.63 | 5.5 A of 10 |
+   | RS06 | RS02 | 16 | 17 | 17 (its peak, up to 23) / 17 | 197 W | 1.06 | **9.0 A of 10** |
+   | EL05 | RS00 | 16 | 1.6 | 11.9 / 11.1 | 15 to 20 W | 0.10 | 0.6 A of 10 |
+
+   - **All four reach their speed** (lymb read the curves too, same result). With 11 N.m an RS00 that's 10 % slow has nothing left at 16, so the RS02 gets 10 there.
+   - **The RS02's supply has little room.** Warm windings can bring it to 10 A. Then its voltage drops and the run doesn't count: 15 N.m instead, 7.6 A cold, 181 W back.
+   - **The RS02 as the drive may not accept 17 N.m.** Its manual contradicts itself: 0 to 14 N.m for `0x700B` and 0 to 16 A for `0x7018` in one table, up to 17 N.m and 23 A in another. 17 N.m need about 20 A. Read both back. If it stays at 14: 14 N.m, 173 W back, 6.9 A.
+   - **Run-up:** by the manual the drive accelerates at 20 rad/s² unless told otherwise (`0x7022`), so 16 rad/s takes 0.8 s and 18 takes 0.9. **The 1 s counts from the test speed,** the whole run is about 2 s.
+   - Speed watch in the program at 17, and 19 for the RS00: 1 rad/s above, our choice, the manuals give no accuracy (lymb). First at 3 rad/s: a white mark, filmed at 240 frames a second over 10 turns, against the reported speed. If ripple and overshoot in the log are over 0.5 rad/s together: stop and calculate again.
+   - **No plate and no coupling half for the EL05 yet** (lymb): that pair can't be built from the drawing.
+3. A written procedure. 4. The coordinator's yes and Cam's, as for every powered run.
+
+A free fall reaches 17, the RS00 28. **That comes before a robot leaves the hoist** and isn't planned yet: nerv's `STATUS.md`.
+
 ### Where the energy goes
 
 - **The motor under test hangs on its own supply:** 48 V, **limit 3 A,** a fuse, and a 10 A 100 V diode in the plus lead, so that nothing gets back into the supply. That stands for `Q1`.
 - **If the drive doesn't switch off, the [load box](LOAD-BOX.md) takes it.** Highest bus voltage 65.0 V, 69.1 if channel 1 is dead. It then cuts the drive motor's supply by itself. **No test without the box, and none without its own test passed that day.**
 - **The drive motor has a second, separate supply:** 48 V, limit 4 A for the RS00 pair, 10 A for the others. **Never the robot's battery,** it can't be limited. In speed mode: in torque mode it would run away as soon as the tested motor goes limp.
 - **The tested motor gets the same torque limit `0x700B`,** also read back (audit).
-- **Limits in the drive motor, all set and read back before every run** (lymb): speed `0x7017` = 1 rad/s above the test speed, 14 at most. Torque `0x700B` = the table's value. Timeout `0x7028` = 2000, that's 100 ms, **off by default.** Run time 1 s in the program.
+- **Limits in the drive motor, all set and read back before every run** (lymb): torque `0x700B` = the table's value, and `0x7018`, the current limit the manual names for speed mode, to match. Timeout `0x7028` = 2000, that's 100 ms, **off by default.** Run time 1 s in the program.
+- **The speed limit `0x7017` doesn't count as a limit** until the slow test in step 3 shows that it acts in speed mode (lymb and the coordinator, 2026-12-24). The manuals list it for position mode (CSP), and the drive runs in speed mode. It's still set, 1 rad/s above the test speed. **The program watches the speed and ends the run 1 rad/s above the test speed.** **No automatic speed limit is left that works without the program.** What's left without it, by the manual and not tested: the timeout (only if messages stop, not if the program keeps sending the wrong thing), the switch by hand, the box's relay (cuts the drive's supply too, but channel 1 only trips it during and after the test window, so it isn't a guard against running away), and the torque and supply limits (they limit how hard it pushes, not how fast it turns). If the drive runs away, the box still holds: 371 W back at most ([`LOAD-BOX.md`](LOAD-BOX.md)).
 - **If all of that fails, the drive keeps pushing up to about 220 W.** That gets cut with the switch, not waited out. The box takes it for 3 s and longer.
 - **To stop, the drive motor goes limp. It isn't braked,** or it feeds back into its own supply.
 - Bus capacitor: 50 uF in all for RS00, RS02 and EL05, 150 for RS06. The motor's own capacitance counts and is measured first, unpowered.
@@ -175,7 +198,7 @@ Damping to set in the tested motor, the one that returns the most: RS00 0.54 N.m
 ### Who stands where
 
 - **One switch cuts both supplies' outputs, within reach of the person running it.** The drive motor's is the one that counts. Pressed once before every run to see that it works. The box stays connected to the motor and needs no supply: as long as the motor feeds the bus, the box works. When the shaft stands still, the bus empties by itself.
-- **Nobody in the plane in which coupling and motors turn, all the way round,** also above. The person running it sits in line with the shaft, behind the drive motor, at least 2 m away, with the closed cover between. Eye protection.
+- **Nobody in the plane in which coupling and motors turn, all the way round,** also above, **and nobody in line with the shaft or the box** (lymb, 2026-12-24, because the blow of a jamming coupling isn't calculated). So everyone sits off to one side at an angle, **at least 2 m away and behind something solid,** with the closed cover on. They stay there until both supplies are off. Eye protection.
 - A second person at the same place, with nothing to do but watch and press the switch.
 - Nobody reaches under the cover until both supplies are off **and unplugged,** the shaft stands still and the bus is below 5 V on a meter.
 - Nothing that burns within 1 m. A CO2 extinguisher at the person's side.
@@ -188,7 +211,7 @@ Damping to set in the tested motor, the one that returns the most: RS00 0.54 N.m
 | Bus above 65.5 V | channel 1 of the box is dead | switch. Box out of use |
 | Bus above 69.5 V | the box doesn't hold, or its joint is open | switch, stay away for 5 minutes |
 | Bus falls to near 0, supply at its limit | the drive has shorted | switch. Motor is dead |
-| Speed goes up | drive motor not in speed mode | switch |
+| Speed goes up | drive motor not in speed mode, or its speed control fails | switch. Don't wait for the program |
 | Noise, smell, smoke, coupling running out of true | mechanical, or a burnt part | switch, stay away for 5 minutes |
 | No CAN answer | drive reset or dead | switch, treat it as dead |
 
@@ -200,13 +223,13 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 
 1. Write down type, serial number, **firmware version** and the overvoltage setting, if it can be read.
 2. Test the box, all steps (`LOAD-BOX.md`). **Then set the supply back for the motor: rewired, 48 V, at most 62 V in step 4, and checked with a meter,** because the box test went up to 70. A written tick for it, every time. Only then connect the motor and check the joints.
-3. Cover on, everyone in place. **Switch and timeout tried at 3 rad/s, box at 54 V:** once cut the supplies with the switch, once stop the commands. The shaft has to stop both times.
+3. Cover on, everyone in place. **Switch and timeout tried at 3 rad/s, box at 54 V:** once cut the supplies with the switch, once stop the commands. The shaft has to stop both times. **Then see whether `0x7017` does anything:** output free, limit at 2 rad/s, command 3. Whatever comes out, the program's speed watch gets tried too: watch at 2, command 3, it has to end the run.
 4. Shaft at rest, motor enabled at zero torque: raise its supply slowly from 48 to 61 V, box held at 64 V. **That needs longer than the window, so this step uses channel 2 alone,** with S2 on TEST (called jumper here). Conditions (audit): **drive motor's supply unplugged and locked out by the relay while the jumper is in,** tested motor's supply at 0.5 A at most with its own cut-off at 62 V, steps of 0.1 V above 58. **Stop raising as soon as it reports the fault,** and note that voltage. The 61 V are for RS00 B only, motors that are kept stop at 60.0. Back to 48 V, **jumper out, step 2 of the box test again.**
 5. 3 rad/s, box at 54 V. The bus settles at 54 V, **measured at the motor's connector,** and the box's light is on. That proves the joint under load. **Without that no 64 V window, in any run** (audit). Stop after 1 s. S1 off.
 6. The same with S1 on. **The box starts the 64 V window by itself,** 0.14 to 0.24 s after the bus reaches 54 V, for 0.2 to 0.4 s. The bus climbs from 54 to 60. Record for 10 s, commands keep coming. Then the drive motor goes limp.
 7. Does the tested motor come back by itself during those 10 s, with the bus at 48 V again?
 8. Does it still run normally at 48 V? Then steps 6 to 8 four more times, with 2 minutes in between.
-9. The same at 7.6 rad/s, then at 13. **Go up only if the lower speed passed,** with the coordinator's yes to each step. 13 rad/s is a careful guess for a fall, not a proven maximum; the software limit is 7.6 (rose).
+9. The same at 7.6 rad/s, then at 13. **Go up only if the lower speed passed,** with the coordinator's yes to each step. The software limit is 7.6. **Then 16 rad/s, the RS00 18, for the hoist** (coordinator, 2026-12-24), plus a little for the speed reading's error. That's what a fall on the hoist reaches (rose, 40 simulated runs). **Not released: see "Above 13 rad/s".**
 10. The highest speed once more with the motor warm: at most 60 C reported, or less if test 1 says so.
 
 **EL05:** 2.72 ohm between two wires, 0.94 N.m per A rms, both from RobStride's sheets (gryp). The planned neck motor RS05 has the same winding figures. **Whether it has the same electronics isn't stated, so it needs its own test before anyone relies on it.**
@@ -223,7 +246,22 @@ Oscilloscope on the bus and the motor current, checked against a meter at 60.0 V
 | 5. The load box never switched on during the 64 V window | |
 | 6. The drive still works | |
 
-**Where the energy limit comes from:** 4 RS00, 9 RS02, 6 RS06 and 2 EL05 at their limit together give **0.11 J,** all audit allows until the clamps are measured: multisim's 0.14 J less a quarter, because the temperature limit behind it is read off a graph. multisim, 2026-12-22 (predicted, 1.9 kW for 0.15 ms from 60 V, clamps at 85 C, nerv `cc9e3c3a`): seven clamps count, and they share only partly. If one conducts earlier than the other six, it takes most of it. **Every one survives up to 0.14 J with nerv's own 25 uF, 0.24 J with four times 20 uF more.** The first limits here (10, 10, 25 and 5 mJ, 0.29 J in all) aren't proven.
+**The limits per motor stay, with today's 27 motors and today's clamp** (nerv, 2026-12-24, calculated by hand, nothing measured). 8 RS00, 5 RS02, 8 RS06, 4 EL05 and 2 RS05 (counted like an EL05) at their limit give **0.14 J.** On the bus sits one 8.0SMDJ54CA (`D3`) instead of the seven SMBJ58A.
+
+- **Several motors at once: yes, so all 27 count together.** Without the motors' capacitance the bus goes from 57.5 to 61 V in about 2 us, faster than anyone knows a drive to react. Nothing here counts on them taking turns.
+- **What the clamp takes:** 8 kW for 1 ms from 25 C, about 24 kW for 0.1 ms and 70 kW for 10 us (curve, read off), half of that from 150 C. Source: Littelfuse 8.0SMDJ series, revised 06/10/19, page 1 and figures 2 and 3. For a flat pulse only 0.7 of it is used here, that's nerv's own caution and not in the sheet.
+- **The peak just before:** in the two worst peaks simulated on nerv the clamp takes 3 mJ, 9 mJ with a clamp at the bottom of its tolerance and cold.
+
+| 0.14 J plus the peak before | Clamp at 85 C | Clamp at 150 C |
+|---|---|---|
+| at 2.7 kW, all motors at 17 rad/s (50 us). rose's simulated falls stay under about 1.4 kW, so this is cautious | 15 % of what it takes | 23 % |
+| all of it within 10 us | 40 % | 60 % |
+
+- **Condition: the motors' own capacitance.** The clamp survives the energy, but if it came within 10 us with nothing to soak it up, the voltage could pass 100 V. **An RS06 needs at least 28 uF of its own, all 27 together 430 uF,** then the bus stays below 66 V. With 100 uF each it rises to about 62 V. It's measured first anyway; under 100 uF: stop and report.
+- **A clamp at the bottom of its tolerance starts at 60 V,** before a drive that only switches off at 61. It can't hold the bus there: from about 5 A on (11 A if cold) its own resistance lifts the voltage past 61 V, and below that it warms up and starts later.
+- **Not covered:** a damaged clamp, a drive that doesn't switch off, and motors on a port that has opened, because they no longer reach the clamp.
+
+**Where the energy limit comes from (old count, old board; replaced by the above):** 4 RS00, 9 RS02, 6 RS06 and 2 EL05 at their limit together give **0.11 J,** all audit allows until the clamps are measured: multisim's 0.14 J less a quarter, because the temperature limit behind it is read off a graph. multisim, 2026-12-22 (predicted, 1.9 kW for 0.15 ms from 60 V, clamps at 85 C, nerv `cc9e3c3a`): seven clamps count, and they share only partly. If one conducts earlier than the other six, it takes most of it. **Every one survives up to 0.14 J with nerv's own 25 uF, 0.24 J with four times 20 uF more.** The first limits here (10, 10, 25 and 5 mJ, 0.29 J in all) aren't proven.
 
 **Between the new and the old limit a motor has neither passed nor failed.** The recording then waits for one of two measurements of the clamps. The motor doesn't have to be tested again for it.
 
@@ -250,6 +288,6 @@ Not covered: a second pulse before they've cooled, a damaged clamp, drives that 
 
 - **Every type used** has passed, with the firmware that's in the robot.
 - **Every single motor that gets fitted does step 4 once, at rest, and only up to 60.0 V** (audit): that's the highest supply the maker allows, and nobody knows whether more harms it. **It has to report the fault between 57.5 and 60.0 V.** If it hasn't by then, it isn't fitted, and its reading goes to audit. Only RS00 B goes to 61. If good motors all report just above 60, the limit stays where it is, and audit and brake look for another way.
-- **Several drives on one bus:** they don't switch off at the same voltage, so the last one decides. On paper the 0.11 J in all covers it. Shown once on the robot: hanging in the strap, brake channel unplugged, slowly, one limb first and then all. **Its own procedure, not written yet.**
+- **Several drives on one bus:** they don't switch off at the same voltage, so the last one decides. On paper the 0.14 J in all covers it. Shown once on the robot: hanging in the strap, brake channel unplugged, slowly, one limb first and then all. **Its own procedure, not written yet.**
 
 **Not covered:** a drive whose switch-off breaks later.

@@ -1,7 +1,793 @@
 ** Drc report for nerv_card_fin.kicad_pcb **
-** Created on 2026-12-21T05:41:57+0000 **
+** Created on 2026-12-22T04:46:33+0000 **
 
-** Found 0 DRC violations **
+** Found 247 DRC violations **
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(80.5922 mm, 28.4157 mm): Via [+3V3] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(66.0000 mm, 29.8500 mm): Via [+3V3] on F.Cu - B.Cu
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(59.5000 mm, 24.0500 mm): Track [+3V3] on B.Cu, length 0.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(70.9500 mm, 11.9900 mm): Track [+3V3] on B.Cu, length 0.9050 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(73.6200 mm, 28.7500 mm): Track [+3V3] on B.Cu, length 2.7505 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(14.9000 mm, 38.8500 mm): Track [+3V3] on In2.Cu, length 3.1575 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(51.9500 mm, 10.9500 mm): Track [+3V3] on In2.Cu, length 1.6971 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(57.0000 mm, 37.9000 mm): Track [+3V3] on In6.Cu, length 0.6021 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(70.5482 mm, 6.4532 mm): Track [+3V3] on In6.Cu, length 1.9538 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(70.4000 mm, 11.4000 mm): Track [+3V3] on In6.Cu, length 0.5391 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(68.6200 mm, 23.8000 mm): Track [+3V3] on In6.Cu, length 0.5197 mm
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(14.0700 mm, 6.5000 mm): Via [+5V] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(11.4200 mm, 27.1750 mm): Via [+5V] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(7.0123 mm, 28.9470 mm): Via [+5V] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(12.1850 mm, 49.2500 mm): Via [+5V] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(13.6650 mm, 49.2500 mm): Via [+5V] on F.Cu - B.Cu
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(58.4000 mm, 32.5000 mm): Track [+5V] on B.Cu, length 0.1414 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(58.7000 mm, 23.4000 mm): Track [+5V] on B.Cu, length 0.6000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(15.8700 mm, 46.6000 mm): Track [+5V] on B.Cu, length 0.1953 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(72.3000 mm, 46.2000 mm): Track [+5V] on In5.Cu, length 0.6000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(49.3500 mm, 43.9500 mm): Track [+5V] on In5.Cu, length 0.0500 mm
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(13.9500 mm, 49.8000 mm): Via [+5V_BK] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(13.1000 mm, 46.4000 mm): Via [+5V_BK] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(14.5900 mm, 50.8000 mm): Via [+5V_BK] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(13.1169 mm, 46.8419 mm): Via [+5V_BK] on F.Cu - B.Cu
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(14.1974 mm, 50.9626 mm): Via [+5V_BK] on F.Cu - B.Cu
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(13.2750 mm, 48.8000 mm): Track [+5V_BK] on B.Cu, length 0.3000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(76.5500 mm, 4.3000 mm): Track [ARM_STAT] on F.Cu, length 0.1000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(63.6500 mm, 3.5000 mm): Track [ARM_STAT] on In5.Cu, length 0.2828 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(15.1900 mm, 51.9000 mm): Track [BK1_RON] on In6.Cu, length 9.7505 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(57.1000 mm, 2.9900 mm): Track [BUS_CUT] on In5.Cu, length 3.9000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(52.4000 mm, 3.0900 mm): Track [BUS_CUT] on In5.Cu, length 0.8485 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(69.6500 mm, 7.0000 mm): Track [ETH_MDIO] on In2.Cu, length 0.0707 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(74.3500 mm, 10.1000 mm): Track [ETH_MDIO] on In6.Cu, length 0.6727 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(70.6000 mm, 3.0000 mm): Track [ETH_RXD0] on In2.Cu, length 0.0500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(65.2500 mm, 13.7000 mm): Track [ETH_RXD0] on In4.Cu, length 0.1414 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(70.1500 mm, 13.5500 mm): Track [ETH_RXD0] on In4.Cu, length 0.2500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(80.7800 mm, 27.4000 mm): Track [GND] on F.Cu, length 0.9000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(79.8800 mm, 27.4000 mm): Track [GND] on F.Cu, length 1.0870 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(72.9613 mm, 6.5969 mm): Track [GND] on F.Cu, length 0.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(55.3100 mm, 27.3000 mm): Track [GND] on F.Cu, length 0.6750 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(78.8329 mm, 25.6529 mm): Track [GND] on F.Cu, length 2.6782 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(63.6000 mm, 7.7100 mm): Track [GND] on F.Cu, length 2.3492 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(35.8293 mm, 4.2793 mm): Track [GND] on F.Cu, length 1.1921 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(14.3000 mm, 12.3800 mm): Track [GND] on F.Cu, length 0.5250 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(5.1800 mm, 28.0000 mm): Track [GND] on F.Cu, length 0.5250 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(11.7800 mm, 10.0000 mm): Track [GND] on F.Cu, length 0.5250 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(30.0800 mm, 50.3000 mm): Track [GND] on F.Cu, length 0.5250 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(30.8000 mm, 48.7800 mm): Track [GND] on F.Cu, length 0.5250 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(30.8000 mm, 44.9800 mm): Track [GND] on F.Cu, length 0.5250 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(13.5000 mm, 52.7800 mm): Track [GND] on F.Cu, length 0.5250 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(34.1750 mm, 5.6500 mm): Track [GND] on F.Cu, length 0.5250 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(14.7500 mm, 23.2625 mm): Track [GND] on F.Cu, length 0.5250 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(14.5500 mm, 29.2625 mm): Track [GND] on F.Cu, length 0.5250 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(66.4000 mm, 7.1100 mm): Track [GND] on F.Cu, length 0.5250 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(69.5100 mm, 9.1000 mm): Track [GND] on F.Cu, length 0.5250 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(67.7100 mm, 7.6000 mm): Track [GND] on B.Cu, length 0.8254 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(70.1500 mm, 11.5000 mm): Track [GND] on B.Cu, length 0.5657 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(21.7000 mm, 2.5750 mm): Track [GND] on B.Cu, length 0.7881 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(70.5375 mm, 29.7000 mm): Track [GND] on B.Cu, length 0.4000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(17.4000 mm, 37.7500 mm): Track [GND] on B.Cu, length 1.1314 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(72.6167 mm, 9.6900 mm): Track [GND] on B.Cu, length 0.2667 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(59.3000 mm, 44.0500 mm): Track [GND] on B.Cu, length 0.4000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(50.0750 mm, 36.1000 mm): Track [GND] on B.Cu, length 0.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(10.6800 mm, 11.0000 mm): Track [GND] on B.Cu, length 0.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(9.4000 mm, 5.8800 mm): Track [GND] on B.Cu, length 0.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(7.4800 mm, 21.7000 mm): Track [GND] on B.Cu, length 0.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(19.9800 mm, 47.3000 mm): Track [GND] on B.Cu, length 0.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(77.4000 mm, 22.3800 mm): Track [GND] on B.Cu, length 0.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(75.8000 mm, 24.1800 mm): Track [GND] on B.Cu, length 0.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(76.5000 mm, 29.8800 mm): Track [GND] on B.Cu, length 0.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(79.3800 mm, 29.0000 mm): Track [GND] on B.Cu, length 0.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(66.9625 mm, 7.2500 mm): Track [GND] on B.Cu, length 0.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(34.0100 mm, 2.1000 mm): Track [GND] on B.Cu, length 0.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(37.3100 mm, 27.4000 mm): Track [GND] on B.Cu, length 0.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(13.1100 mm, 11.6000 mm): Track [GND] on B.Cu, length 0.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(52.7100 mm, 36.5000 mm): Track [GND] on B.Cu, length 0.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(53.0100 mm, 31.0000 mm): Track [GND] on B.Cu, length 0.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(34.1000 mm, 5.2500 mm): Track [GND] on B.Cu, length 0.3500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(25.0250 mm, 18.1350 mm): Track [GND] on B.Cu, length 0.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(70.9500 mm, 13.4900 mm): Track [GND] on B.Cu, length 0.9050 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(74.3686 mm, 49.1439 mm): Track [GND] on In2.Cu, length 0.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(71.8000 mm, 8.7500 mm): Track [GND] on In2.Cu, length 0.0500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(74.2082 mm, 30.8293 mm): Track [GND] on In2.Cu, length 4.2438 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(24.3000 mm, 13.5100 mm): Track [GND] on In4.Cu, length 0.2000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(73.5000 mm, 9.0000 mm): Track [GND] on In5.Cu, length 3.2990 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(57.2000 mm, 1.3100 mm): Track [GND] on In6.Cu, length 0.8944 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(71.7500 mm, 45.5500 mm): Track [HEAD_EN] on F.Cu, length 0.3000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(65.0929 mm, 11.3971 mm): Track [HS_INP_G] on In5.Cu, length 0.3500 mm
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(71.8100 mm, 50.8500 mm): Via [NECK_ESTOP] on F.Cu - B.Cu
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(74.6200 mm, 5.5000 mm): Track [NRST] on F.Cu, length 2.4000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(56.3500 mm, 2.0500 mm): Track [NRST] on F.Cu, length 0.0707 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(77.5000 mm, 20.7000 mm): Track [P3_CANH] on F.Cu, length 6.3640 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(71.3000 mm, 39.2000 mm): Track [P3_CANH] on In2.Cu, length 2.9000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(68.5000 mm, 46.8000 mm): Track [P3_CANH] on In5.Cu, length 2.1213 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(75.1000 mm, 15.0000 mm): Track [P3_CANH] on In6.Cu, length 3.3000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(66.5500 mm, 11.9900 mm): Track [P3_CSP] on B.Cu, length 0.9050 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(69.4375 mm, 8.2000 mm): Track [P3_DIODE] on B.Cu, length 0.7000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(70.1375 mm, 8.2000 mm): Track [P3_DIODE] on In2.Cu, length 2.7000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(60.2000 mm, 4.7000 mm): Track [P3_EN] on B.Cu, length 0.1414 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(69.4000 mm, 8.6900 mm): Track [P3_EN] on In4.Cu, length 0.4000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(59.7000 mm, 5.0000 mm): Track [P3_EN] on In6.Cu, length 0.5657 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(72.7100 mm, 29.6800 mm): Track [P3_GB] on F.Cu, length 0.5657 mm
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(71.1571 mm, 18.7171 mm): Via [P3_GB] on F.Cu - B.Cu
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(74.9100 mm, 20.2000 mm): Track [P3_GB] on B.Cu, length 1.2728 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(71.5500 mm, 13.7900 mm): Track [P3_IMON] on B.Cu, length 0.4000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(77.0000 mm, 13.4000 mm): Track [P3_IMON] on In2.Cu, length 0.2828 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(71.8600 mm, 9.8500 mm): Track [P3_ISCP] on B.Cu, length 0.5000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(70.8000 mm, 14.2000 mm): Track [P3_IWRN] on In6.Cu, length 0.1414 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(66.5500 mm, 13.9900 mm): Track [P3_PD] on B.Cu, length 0.9050 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(66.5500 mm, 13.4900 mm): Track [P3_PU] on B.Cu, length 0.9050 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(77.1000 mm, 15.4000 mm): Track [P3_SH] on In6.Cu, length 0.5657 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(66.5500 mm, 12.4900 mm): Track [P3_SNN] on B.Cu, length 0.9050 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(70.5500 mm, 8.6000 mm): Track [P3_SNP] on In6.Cu, length 0.3500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(65.8500 mm, 14.0000 mm): Track [P3_SRC] on F.Cu, length 0.2121 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(66.5500 mm, 14.4900 mm): Track [P3_SRC] on B.Cu, length 0.9050 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(65.8000 mm, 14.0500 mm): Track [P3_SRC] on In2.Cu, length 0.0707 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(72.3500 mm, 18.9400 mm): Track [P3_SRC] on In2.Cu, length 0.3000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(73.4125 mm, 34.4000 mm): Track [P4_DIODE] on B.Cu, length 0.3005 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(72.6000 mm, 31.0000 mm): Track [P4_DIODE] on In6.Cu, length 0.1000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(74.2900 mm, 34.2000 mm): Track [P4_EN] on F.Cu, length 2.4000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(73.1500 mm, 48.3500 mm): Track [P4_EN] on In2.Cu, length 0.9901 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(73.8000 mm, 34.1100 mm): Track [P4_ISCP] on B.Cu, length 2.7019 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(68.0500 mm, 30.4000 mm): Track [P4_SNP] on In2.Cu, length 0.0707 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(74.1900 mm, 34.3000 mm): Track [P4_SNP] on In2.Cu, length 0.2138 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(70.7250 mm, 44.2000 mm): Track [P5_BST] on B.Cu, length 3.6000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(60.5000 mm, 4.6000 mm): Track [PANEL_INT] on F.Cu, length 0.2000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(72.9000 mm, 28.3750 mm): Track [PANEL_INT] on In4.Cu, length 0.8000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(81.1200 mm, 9.0000 mm): Track [PANEL_INT] on In5.Cu, length 7.0852 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(66.4000 mm, 18.0000 mm): Track [PHY_P21] on B.Cu, length 0.3000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(62.1000 mm, 13.3000 mm): Track [PHY_RST] on In4.Cu, length 1.4000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(77.2200 mm, 30.6250 mm): Track [PHY_TRDM] on F.Cu, length 0.4579 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(70.6000 mm, 25.5000 mm): Track [PHY_TRDM] on In2.Cu, length 0.2000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(70.7000 mm, 22.6000 mm): Track [PHY_VDDA] on F.Cu, length 0.2000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(73.7000 mm, 16.5000 mm): Track [PHY_VDDA] on B.Cu, length 0.0707 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(75.6000 mm, 18.0500 mm): Track [PHY_VDDA] on B.Cu, length 0.3536 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(75.6000 mm, 4.6000 mm): Track [PHY_VDDIO] on F.Cu, length 5.3740 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(77.5000 mm, 14.7000 mm): Track [PHY_VDDIO] on F.Cu, length 0.2000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(66.0000 mm, 19.2000 mm): Track [PHY_VDDIO] on In6.Cu, length 0.0000 mm
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(65.3000 mm, 21.1200 mm): Via [PHY_VSLEEP] on F.Cu - B.Cu
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(75.5000 mm, 21.7200 mm): Track [PHY_VSLEEP] on In5.Cu, length 0.9487 mm
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(62.6293 mm, 7.7907 mm): Via [PHY_XI] on F.Cu - B.Cu
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(66.2000 mm, 10.3500 mm): Track [PORT_FLT] on B.Cu, length 2.4000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(74.0000 mm, 52.4500 mm): Track [PORT_FLT] on B.Cu, length 4.1725 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(33.7000 mm, 6.9000 mm): Track [STOP_CLR] on In2.Cu, length 0.2000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(77.0800 mm, 27.4000 mm): Track [T1_DM] on In6.Cu, length 0.8485 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(72.2800 mm, 49.6000 mm): Track [T1_DP] on B.Cu, length 2.5456 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(77.8000 mm, 34.4000 mm): Track [VDDA] on F.Cu, length 2.5000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(70.5000 mm, 38.6000 mm): Track [VDDA] on In2.Cu, length 0.5657 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(43.4000 mm, 22.2000 mm): Track [VIN] on F.Cu, length 1.8385 mm
+[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2535 mm; actual 0.2022 mm)
+    Rule: board setup constraints; warning
+    @(10.9500 mm, 46.5000 mm): Via [+5V_BK] on F.Cu - B.Cu
+    @(11.1000 mm, 46.1000 mm): Via [+5V_BK] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2535 mm; actual 0.2422 mm)
+    Rule: board setup constraints; warning
+    @(13.1000 mm, 46.4000 mm): Via [+5V_BK] on F.Cu - B.Cu
+    @(13.1169 mm, 46.8419 mm): Via [+5V_BK] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2535 mm; actual 0.2249 mm)
+    Rule: board setup constraints; warning
+    @(14.5900 mm, 50.8000 mm): Via [+5V_BK] on F.Cu - B.Cu
+    @(14.1974 mm, 50.9626 mm): Via [+5V_BK] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2535 mm; actual 0.2447 mm)
+    Rule: board setup constraints; warning
+    @(14.1974 mm, 50.9626 mm): Via [+5V_BK] on F.Cu - B.Cu
+    @(13.9400 mm, 50.6000 mm): Via [+5V_BK] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2535 mm; actual 0.2016 mm)
+    Rule: board setup constraints; warning
+    @(12.1100 mm, 49.7500 mm): Via [+5V_BK] on F.Cu - B.Cu
+    @(11.7088 mm, 49.7312 mm): Via [+5V_BK] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2535 mm; actual 0.2051 mm)
+    Rule: board setup constraints; warning
+    @(62.2000 mm, 3.5000 mm): Via [ARM_STAT] on F.Cu - B.Cu
+    @(61.8900 mm, 3.7200 mm): Via [ARM_STAT] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2535 mm; actual 0.2116 mm)
+    Rule: board setup constraints; warning
+    @(20.8000 mm, 45.7800 mm): Via [BK1_SW] on F.Cu - B.Cu
+    @(20.4000 mm, 45.6050 mm): Via [BK1_SW] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2535 mm; actual 0.1927 mm)
+    Rule: board setup constraints; warning
+    @(42.7000 mm, 5.8900 mm): Via [BUS_CUT] on F.Cu - B.Cu
+    @(42.3333 mm, 5.6900 mm): Via [BUS_CUT] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2535 mm; actual 0.2246 mm)
+    Rule: board setup constraints; warning
+    @(78.8800 mm, 26.1000 mm): Via [GND] on F.Cu - B.Cu
+    @(78.8329 mm, 25.6529 mm): Via [GND] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2535 mm; actual 0.2222 mm)
+    Rule: board setup constraints; warning
+    @(14.0000 mm, 38.7500 mm): Via [GND] on F.Cu - B.Cu
+    @(13.8000 mm, 39.1500 mm): Via [GND] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2535 mm; actual 0.2101 mm)
+    Rule: board setup constraints; warning
+    @(72.8500 mm, 13.4900 mm): Via [GND] on F.Cu - B.Cu
+    @(73.2793 mm, 13.5607 mm): Via [GND] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2535 mm; actual 0.2112 mm)
+    Rule: board setup constraints; warning
+    @(71.5000 mm, 10.2900 mm): Via [P3_EN] on F.Cu - B.Cu
+    @(71.8167 mm, 10.5900 mm): Via [P3_EN] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2535 mm; actual 0.2310 mm)
+    Rule: board setup constraints; warning
+    @(71.2100 mm, 19.1700 mm): Via [P3_GB] on F.Cu - B.Cu
+    @(71.1571 mm, 18.7171 mm): Via [P3_GB] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2535 mm; actual 0.2253 mm)
+    Rule: board setup constraints; warning
+    @(71.7250 mm, 17.3750 mm): Via [P3_TMR] on F.Cu - B.Cu
+    @(72.1500 mm, 17.3900 mm): Via [P3_TMR] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2535 mm; actual 0.2072 mm)
+    Rule: board setup constraints; warning
+    @(73.2458 mm, 34.6500 mm): Via [P4_DIODE] on F.Cu - B.Cu
+    @(73.6525 mm, 34.6700 mm): Via [P4_DIODE] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2535 mm; actual 0.2455 mm)
+    Rule: board setup constraints; warning
+    @(62.6293 mm, 7.7907 mm): Via [PHY_XI] on F.Cu - B.Cu
+    @(63.0384 mm, 7.5584 mm): Via [PHY_XI] on F.Cu - B.Cu
+[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2535 mm; actual 0.1914 mm)
+    Rule: board setup constraints; warning
+    @(17.9204 mm, 7.6796 mm): Via [USB_VBUS] on F.Cu - B.Cu
+    @(17.7833 mm, 7.2600 mm): Via [USB_VBUS] on F.Cu - B.Cu
+[text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.5200 mm)
+    Rule: board setup constraints silk text height; warning
+    @(75.8000 mm, 5.8500 mm): PCB text 'SHUNT 1-2
+w/o klik' on F.Silkscreen
+[text_height]: Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6500 mm)
+    Rule: board setup constraints silk text height; warning
+    @(67.1000 mm, 2.7500 mm): PCB text 'SWD' on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(6.3627 mm, 46.1053 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(6.4180 mm, 46.0600 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(6.4802 mm, 46.0239 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(6.5471 mm, 45.9957 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(6.6169 mm, 45.9745 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(6.6874 mm, 45.9593 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(6.7568 mm, 45.9491 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(6.8229 mm, 45.9429 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(6.8838 mm, 45.9398 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(6.9376 mm, 45.9386 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(6.9821 mm, 45.9384 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(7.0604 mm, 45.9412 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(7.1381 mm, 45.9494 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(7.2140 mm, 45.9628 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(7.2875 mm, 45.9812 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(7.3579 mm, 46.0044 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(7.4242 mm, 46.0321 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(7.4858 mm, 46.0643 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(8.9968 mm, 47.6784 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(41.5071 mm, 2.2500 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(41.9071 mm, 1.4500 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(41.9071 mm, 1.8500 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(42.3643 mm, 1.4500 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(42.5000 mm, 1.1500 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(42.7643 mm, 1.4500 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(59.8050 mm, 4.1600 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(59.9800 mm, 4.5450 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(60.3650 mm, 4.1950 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(60.3650 mm, 4.3350 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(60.4700 mm, 4.6850 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(60.6275 mm, 4.5800 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(60.7500 mm, 4.0900 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(61.0300 mm, 4.1950 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(61.0300 mm, 4.5100 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(61.1350 mm, 4.3350 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(61.1350 mm, 4.6850 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(45.0000 mm, 1.1500 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(47.5000 mm, 1.1500 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(48.4303 mm, 46.0021 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(48.6272 mm, 45.8484 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(48.8201 mm, 45.6898 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(49.0089 mm, 45.5263 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(49.1935 mm, 45.3580 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(49.3738 mm, 45.1851 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(49.7257 mm, 43.4400 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(49.7257 mm, 44.1600 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(60.3650 mm, 4.5100 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+    @(60.3464 mm, 4.1200 mm): Segment of R77 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(60.3464 mm, 4.1200 mm): Segment of R77 on F.Silkscreen
+    @(60.3823 mm, 4.0318 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(60.3464 mm, 4.1200 mm): Segment of R77 on F.Silkscreen
+    @(60.6256 mm, 4.0835 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(60.3650 mm, 4.1950 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+    @(60.3464 mm, 4.1200 mm): Segment of R77 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(60.3464 mm, 4.1200 mm): Segment of R77 on F.Silkscreen
+    @(60.7500 mm, 4.0900 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(60.3464 mm, 4.1200 mm): Segment of R77 on F.Silkscreen
+    @(60.8744 mm, 4.0835 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(60.6275 mm, 4.5800 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+    @(60.3464 mm, 4.8800 mm): Segment of R77 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(60.4700 mm, 5.0000 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+    @(60.3464 mm, 4.8800 mm): Segment of R77 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(61.1350 mm, 5.0000 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+    @(60.3464 mm, 4.8800 mm): Segment of R77 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(42.0964 mm, 1.3700 mm): Segment of R76 on F.Silkscreen
+    @(42.3643 mm, 1.4500 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(42.5000 mm, 1.1500 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+    @(42.0964 mm, 1.3700 mm): Segment of R76 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(41.9071 mm, 2.2500 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+    @(42.0964 mm, 2.1300 mm): Segment of R76 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(7.7147 mm, 46.3963 mm): Segment of NERV_SILK_FRONT on F.Silkscreen
+    @(7.6094 mm, 46.7600 mm): Segment of C404 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(48.2857 mm, 44.1600 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+    @(47.8922 mm, 43.4100 mm): Segment of C93 on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(49.2629 mm, 44.0057 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+    @(49.2500 mm, 43.8900 mm): Segment of U30 on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(49.1600 mm, 43.8000 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+    @(49.2500 mm, 43.8900 mm): Segment of U30 on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(49.2500 mm, 43.8900 mm): Segment of U30 on B.Silkscreen
+    @(49.2629 mm, 43.9029 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(48.9543 mm, 43.8000 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+    @(49.2500 mm, 43.8900 mm): Segment of U30 on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(49.1600 mm, 43.8000 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+    @(49.2500 mm, 43.8900 mm): Segment of U30 on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(49.9422 mm, 43.5600 mm): Segment of C92 on B.Silkscreen
+    @(49.7257 mm, 43.4400 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(49.7257 mm, 43.4400 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+    @(49.2500 mm, 43.8900 mm): Segment of U30 on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(49.7257 mm, 44.1600 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+    @(49.2500 mm, 43.8900 mm): Segment of U30 on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(50.0343 mm, 43.9029 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+    @(49.2500 mm, 43.8900 mm): Segment of U30 on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(76.2422 mm, 1.2400 mm): Segment of C83 on B.Silkscreen
+    @(77.2500 mm, 1.1500 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(52.6400 mm, 1.1500 mm): Segment of D2 on B.Silkscreen
+    @(77.2500 mm, 1.1500 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(52.6400 mm, 3.1500 mm): Segment of D2 on B.Silkscreen
+    @(77.2500 mm, 1.1500 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(22.5000 mm, 1.1500 mm): Segment of NERV_SILK_BACK on B.Silkscreen
+    @(22.6906 mm, 1.3400 mm): Segment of C2 on B.Silkscreen
+[nonmirrored_text_on_back_layer]: Non-Mirrored text on back layer
+    Local override; warning
+    @(55.0000 mm, 4.1500 mm): Footprint text of D2 (D2)
+[nonmirrored_text_on_back_layer]: Non-Mirrored text on back layer
+    Local override; warning
+    @(6.0000 mm, 19.5000 mm): Footprint text of C304 (C304)
+[nonmirrored_text_on_back_layer]: Non-Mirrored text on back layer
+    Local override; warning
+    @(52.4000 mm, 49.0000 mm): Footprint text of C704 (C704)
+[nonmirrored_text_on_back_layer]: Non-Mirrored text on back layer
+    Local override; warning
+    @(31.5000 mm, 46.5000 mm): Footprint text of R84 (R84)
+[nonmirrored_text_on_back_layer]: Non-Mirrored text on back layer
+    Local override; warning
+    @(12.5000 mm, 51.0000 mm): Footprint text of C90 (C90)
 
 ** Found 0 unconnected pads **
 

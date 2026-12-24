@@ -10,9 +10,11 @@ A motor that brakes sends energy back, and nothing takes it: the battery counts 
 ## How much comes back in the support
 rose simulated it on 2026-12-23 (`body/sit/SIT.md`, `c89251b8`, 16 or more runs each, no motor measured):
 
+**The rows with a sit are from the old legs.** There's no valid way to sit down for the new ones (coordinator, 2026-12-24), so nothing may count on it. How a session ends now: nerv's `STATUS.md`, "Ending a session".
+
 | Case | With losses | No losses at all |
 |---|---:|---:|
-| Slow sit, the planned one | 0 J | 46 J, 23 W |
+| Slow sit, old legs, no longer planned | 0 J | 46 J, 23 W |
 | Push while standing / in mid-step | 0 J | 3 J, 93 W / 13 J, 92 W |
 | Leg fault, motors off, strap catches | 0 J | 0.5 J standing, 22 J in the slow sit |
 | Every joint stops at once in a sit at normal speed | 0 J | 23 J, 60 W |
@@ -58,10 +60,10 @@ Each powered step needs its own written procedure and a yes from audit and Cam.
 | **At most 57.0 V at every motor's connector during that,** with worn, cold and single failed parts | the motors give up at 60, and then the robot falls |
 | **Counts on the battery for nothing,** full, warm or cold | over 45 C it takes no charge, and nerv's input blocks |
 | **No single failure ends all braking:** no switch, comparator, supply, fuse, resistor, wire or plug contact | without the strap nothing catches the robot |
-| **A failure is noticed while walking,** after 5 minutes at the latest, and the robot can then sit down safely | a hidden fault plus a new one counts as one |
+| **A failure is noticed while walking,** after 5 minutes at the latest, and the robot can then get down safely. **There's no valid way for the new legs yet** (rose) | a hidden fault plus a new one counts as one |
 | **Still brakes after a STOP and without a supply** | the joints keep moving |
 | **Several falls in a row without anything getting dangerously hot,** a stuck switch included. Battery case at most 80 C for 5 minutes, its plug 85, its wires 105 (hart) | the battery sits close by |
 | **The motors' own switch-off at 60 V shown for every type** | the last resort, and even then the robot falls |
-| **A way to sit down with no brake at all** | rose and nerv have ideas, nothing is programmed |
+| **A way to sit down with no brake at all** | nothing valid for the new legs, nothing programmed |
 
 A larger channel on nerv is one way to look at later, not now (coordinator).

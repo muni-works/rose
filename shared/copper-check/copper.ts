@@ -18,7 +18,7 @@ export type Zone = { outline: Point[]; layer: string; net: string; priority?: nu
 export type Pad = { name: string; net: string; layers: string[]; centre: Point; shapes: Shape[]; unread: string[] };
 /** Copper as a point, a line or a filled polygon with a rounded edge of `grow`. */
 export type Shape = { points: Point[]; filled: boolean; grow: number };
-export type Copper = { vias: Via[]; traces: Trace[]; pads: Pad[]; zones: (Zone & { filled: boolean })[]; parts: Map<string, Point>; layers: string[]; arcs: number };
+export type Copper = { vias: Via[]; traces: Trace[]; pads: Pad[]; zones: (Zone & { filled: boolean; /** The areas as filled, if the file has them. */ copper?: Point[][] })[]; parts: Map<string, Point>; layers: string[]; arcs: number };
 /** changed: in the right place with another size, layer, net or outline. shortened: only part of the trace is left. unfilled: the area is right but has no copper in it. */
 export type Status = "missing" | "shortened" | "changed" | "unfilled" | "kept";
 /** A via on copper of another net. KiCad can give such a via the other net, and then its DRC counts no short. */
@@ -86,8 +86,8 @@ const padShapes = (pad: Sexp[]): { shapes: Shape[]; unread: string[] } => {
   return { shapes, unread };
 };
 
-export const readBoard = (text: string): Copper => {
-  const pcb = parseSexp(text)[0];
+export const readBoard = (text: string | Sexp[]): Copper => {
+  const pcb = (typeof text === "string" ? parseSexp(text) : text)[0];
   const names = new Map(lists(pcb, "net").map((n) => [n[1], n[2]] as [string, string]));
   // KiCad 9 writes a net's number, KiCad 10 its name.
   const net = (s: Sexp) => names.get(args(s, "net")[0]) ?? args(s, "net")[0] ?? "";
@@ -120,7 +120,7 @@ export const readBoard = (text: string): Copper => {
       const outline = lists(lists(lists(z, "polygon")[0] ?? [], "pts")[0] ?? [], "xy").map((p) => ({ x: +p[1], y: +p[2] }));
       const on = [...args(z, "layer"), ...args(z, "layers")].flatMap((l) => (l === "F&B.Cu" ? ["F.Cu", "B.Cu"] : l === "*.Cu" ? copper.map((c) => c[1]) : [l]));
       const fills = lists(z, "filled_polygon");
-      return on.map((l) => ({ outline, layer: plain(l), net: args(z, "net_name")[0] ?? net(z), priority: +(args(z, "priority")[0] ?? 0), filled: fills.some((f) => args(f, "layer")[0] === l) }));
+      return on.map((l) => ({ outline, layer: plain(l), net: args(z, "net_name")[0] ?? net(z), priority: +(args(z, "priority")[0] ?? 0), filled: fills.some((f) => args(f, "layer")[0] === l), copper: fills.filter((f) => args(f, "layer")[0] === l).map((f) => xy(f, "pts")) }));
     }),
     parts: new Map(lists(pcb, "footprint").map((f) => [ref(f), point(f, "at")])),
     layers: ["FCu", ...inner.map(plain), "BCu"],

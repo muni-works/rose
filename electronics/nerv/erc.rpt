@@ -1,66 +1,21 @@
-ERC report (2026-12-21T05:30:49+0000, Encoding UTF8)
+ERC report (2026-12-22T03:02:03+0000, Encoding UTF8)
 
 ***** Sheet /
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
-    @(200.66 mm, 41.91 mm): Symbol U26 Pin 2 [SDx, Bidirectional, Line]
-    @(223.52 mm, 69.85 mm): Symbol PF2 Pin 1 [Power output, Line]
+    @(200.66 mm, 74.93 mm): Symbol U26 Pin 2 [SDx, Bidirectional, Line]
+    @(223.52 mm, 105.41 mm): Symbol PF2 Pin 1 [Power output, Line]
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
     @(45.72 mm, 209.55 mm): Symbol U21 Pin 8 [WAKE, Bidirectional, Line]
-    @(182.88 mm, 392.43 mm): Symbol PF13 Pin 1 [Power output, Line]
-[lib_symbol_issues]: Symbol 'U28' not found in symbol library 'vcad'
-    ; warning
-    @(190.50 mm, 128.27 mm): Symbol U28 [U28]
-[lib_symbol_mismatch]: Symbol 'J7' doesn't match copy in library 'vcad'
-    ; warning
-    @(274.32 mm, 128.27 mm): Symbol J7 [J7]
+    @(223.52 mm, 52.07 mm): Symbol PF13 Pin 1 [Power output, Line]
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
     @(320.04 mm, 46.99 mm): Symbol U25 Pin 3 [~{WP}/IO_{2}, Bidirectional, Line]
-    @(223.52 mm, 87.63 mm): Symbol PF7 Pin 1 [Power output, Line]
+    @(223.52 mm, 123.19 mm): Symbol PF7 Pin 1 [Power output, Line]
 [pin_to_pin]: Pins of type Bidirectional and Power output are connected
     ; warning
     @(320.04 mm, 49.53 mm): Symbol U25 Pin 7 [~{HOLD}/~{RESET}/IO_{3}, Bidirectional, Line]
-    @(223.52 mm, 87.63 mm): Symbol PF7 Pin 1 [Power output, Line]
-[lib_symbol_issues]: Symbol 'R76' not found in symbol library 'vcad'
-    ; warning
-    @(561.34 mm, 73.66 mm): Symbol R76 [R76]
-[lib_symbol_issues]: Symbol 'R77' not found in symbol library 'vcad'
-    ; warning
-    @(561.34 mm, 93.98 mm): Symbol R77 [R77]
-[lib_symbol_issues]: Symbol 'R84' not found in symbol library 'vcad'
-    ; warning
-    @(486.41 mm, 317.50 mm): Symbol R84 [R84]
-[lib_symbol_issues]: Symbol 'C89' not found in symbol library 'vcad'
-    ; warning
-    @(486.41 mm, 337.82 mm): Symbol C89 [C89]
-[lib_symbol_issues]: Symbol 'C90' not found in symbol library 'vcad'
-    ; warning
-    @(486.41 mm, 358.14 mm): Symbol C90 [C90]
-[lib_symbol_issues]: Symbol 'R85' not found in symbol library 'vcad'
-    ; warning
-    @(486.41 mm, 378.46 mm): Symbol R85 [R85]
-[lib_symbol_issues]: Symbol 'R86' not found in symbol library 'vcad'
-    ; warning
-    @(650.24 mm, 218.44 mm): Symbol R86 [R86]
-[lib_symbol_mismatch]: Symbol 'D2' doesn't match copy in library 'vcad'
-    ; warning
-    @(758.19 mm, 153.67 mm): Symbol D2 [D2]
-[lib_symbol_issues]: Symbol 'C304' not found in symbol library 'vcad'
-    ; warning
-    @(758.19 mm, 172.72 mm): Symbol C304 [C304]
-[lib_symbol_issues]: Symbol 'C404' not found in symbol library 'vcad'
-    ; warning
-    @(758.19 mm, 213.36 mm): Symbol C404 [C404]
-[lib_symbol_issues]: Symbol 'C504' not found in symbol library 'vcad'
-    ; warning
-    @(758.19 mm, 254.00 mm): Symbol C504 [C504]
-[lib_symbol_issues]: Symbol 'C604' not found in symbol library 'vcad'
-    ; warning
-    @(758.19 mm, 294.64 mm): Symbol C604 [C604]
-[lib_symbol_issues]: Symbol 'C704' not found in symbol library 'vcad'
-    ; warning
-    @(758.19 mm, 335.28 mm): Symbol C704 [C704]
+    @(223.52 mm, 123.19 mm): Symbol PF7 Pin 1 [Power output, Line]
 
- ** ERC messages: 19  Errors 0  Warnings 19
+ ** ERC messages: 4  Errors 0  Warnings 4

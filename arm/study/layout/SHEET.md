@@ -486,6 +486,10 @@ True average over the worst 5 mm³, MPa, yield 435:
 - **At the elbow** a rim at the front corner closes the wedge, flush, with 1.3 of air when straight. The gap to the elbow's rear dome is 0.8 instead of 1.6, and the rear corner is cut back 3.5 at most, both so no edge runs out thinner than about 0.8.
 - **At the wrist** it widens softly to the hand's disc, 62 across, with 1.6 of air. The slim wrist with a step is in the file too, one line to change. It also exports closed and touches nothing, with 0.9 to the wires instead of 1.7.
 
+**Order:** shoulder halves, upper arm shell with the arm hanging, then swing the unpowered arm up by hand (J2 at -135 or further) and put the upper arm lid on, then the elbow. The other way round the shoulder halves don't pass the upper arm cover.
+
+**Shoulder, checked on the exported files:** closed, at most 0.03 off the drawing. Nothing touches metal, motor or wires in place, and both halves slide on freely over the bare arm. Swung from 0 to -189 in steps, the arm keeps 0.7 to the rear half (lid over the arcs) and 1.0 to the front one (front plate); the approved rule was 1.5 where something turns past. The nearest wire is drawn 0.15 away. Grip and snaps are not tried. A window 45 wide stays open over part 2's floor, J2's motor hides it.
+
 **Upper arm, checked on the exported files:** closed, at most 0.002 off the drawing. Ribs stand 0.2 off the metal, nothing touches metal, motors, plugs or wires, neither in place nor on the way on. The shell passes the front plate beside J2 with no air at one spot, less than 0.2 of overlap, it gives way there. The snaps are not tried.
 
 **Elbow, three pieces instead of two:** below the seam the notch for the bent forearm cuts J4's round end off from the lid, so that bit is a small cap of its own. The line you see is the same. No screw in the cap, there's no room beside part 4 and J4's wire.
