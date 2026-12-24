@@ -473,9 +473,15 @@ True average over the worst 5 mm³, MPa, yield 435:
 
 | piece | file | size | held by |
 |---|---|---|---|
-| upper arm, shell 40 g and lid 33 g | `lymb_mini_cover_upper.loon` | 143 x 89 x 51 | two M2.5x10 at the back, a snap in front and one round J2 |
+| upper arm, shell 40 g and lid 34 g | `lymb_mini_cover_upper.loon` | 143 x 89 x 51 | two M2.5x10 at the back, a snap in front and one round J2 |
+| elbow, shell 32 g, lid 10 g and cap 5 g | `lymb_mini_cover_elbow.loon` | 106 x 78 x 67 together | lid: one M2.5x10 at the back, a snap in front. Cap: two snaps |
 
 **Upper arm, checked on the exported files:** closed, at most 0.002 off the drawing. Ribs stand 0.2 off the metal, nothing touches metal, motors, plugs or wires, neither in place nor on the way on. The shell passes the front plate beside J2 with no air at one spot, less than 0.2 of overlap, it gives way there. The snaps are not tried.
+
+**Elbow, three pieces instead of two:** below the seam the notch for the bent forearm cuts J4's round end off from the lid, so that bit is a small cap of its own. The line you see is the same. No screw in the cap, there's no room beside part 4 and J4's wire.
+- **Checked on the exported files:** closed, at most 0.003 off the drawing. In place nothing touches part 4, J4's motor, its plug or its wires. The forearm's round end turns past it from 0 to 120 degrees with 0.6 at the nearest, at the hidden lip.
+- **On the way on** the shell clicks over J4's motor with its lip, about 0.5 per side, and the cap's rear tongue passes part 4's strap with a slight tilt. Calculated, not tried.
+- **Behind J4 the wall behind the notch is open,** part 4's strap and J4's plug fill it. The edge over J4 is only 1.0 thick in the agreed shape, and 0.4 at its front corner. Thicker inward was tried: it rubs on the forearm's round end. **So this edge stays under the 1.2 that counts as the smallest printed wall.**
 
 ## Cable from the chest to the hand
 **Layout only, DO NOT MAKE.** `arm/study/layout/cables.loon`, right arm; the left is the mirror image. Calculated, no real wire tried yet. The drawn wires were exported and checked against the parts with both cuts in them: nothing touches metal, no wire runs into another.
