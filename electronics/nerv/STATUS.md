@@ -227,6 +227,20 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - **Legs stay at 17.9 A with eight wires per pole** (2026-12-24). 12.5 A for a thinner cable was tried on paper: one leg lowering and lifting the robot by 150 mm stays above 11.6 A for up to 1.9 s, and even above 14.3 A for 1.2 s (rose, simulated). A trip would drop the robot.
 - `R304` and `R404` are 56k, `R504` and `R604` 150k (coordinator, 2026-12-23): the ports switch on faster, which is easier in a short.
 - **With PSMN2R3-100SSE a dead short at switch-on is still over the line. It stays for the first boards all the same (coordinator, 2026-12-24), indoors and with the replacement rule after a dead short.** AOS AOLV66935 fits the same pads and stays under it (leg 0.63, worst 0.84; arm 0.53, worst 0.71), but no shop that sells it was found. PSMN2R2-100SSE, also on the same pads, is no better: leg 1.03 to 1.08, worst 1.31 to 1.36; arm 0.76 to 0.79, worst 0.97 to 1.02. Infineon IPM018N10NM5LF2 fits the pads too, but is worse than PSMN2R3 (its own data sheet, same simulation, worst parts): dead short 1.56 on a leg and 1.29 on an arm, charging 1.00 and 0.99. Not used. **Order of choice (coordinator, 2026-12-24): AOLV66935, then PSMN2R3, then PSMN2R2, whichever can be bought.** AOLV66935 wasn't found at DigiKey, PSMN2R3-100SSEJ is listed there as in stock (Cam's search, 2026-12-24, no quantity). The last two for the first boards only, never for a series, and only if the coordinator accepts the next table. Every port is checked for a short with a meter before each first switch-on.
+- **PSMN2R0-100SSF: no, at all four places** (`Q11` to `Q14`; `Q1` to `Q3` are another package). Its own data sheet of 16 December 2022, same simulation, worst parts, 2026-12-24. Nexperia lists it for rectifiers, motor bridges and battery protection, not for hot-swap.
+
+  | | PSMN2R3-100SSE | PSMN2R0-100SSF |
+  |---|---|---|
+  | Pins, outline, pads | SOT1235 | the same |
+  | Gate limit; threshold | +-20 V; 2 to 3.6 V | +-20 V; 2 to 4 V. Fine with our chip's 12 V |
+  | On-resistance at 100 C, at most | 3.6 mOhm | 3.3 mOhm |
+  | Gate charge, typical / at most | 161 / 242 nC | the same |
+  | Allowed current at 58 V, 125 C: 0.1 / 1 / 10 ms | 91.6 / 25.8 / 10.6 A | **35.9 / 1.5 / 0.8 A** |
+  | Dead short at switch-on, leg 56k / arm 150k | 1.38 / 1.10 | **7.5 / 9.4** |
+  | Charging, leg 2.4 mF / arm 4.1 mF | 0.90 / 0.89 | **14.8 / 13.2** |
+  | Opening on a short while on | 0.78 | about 2 (estimated from the curves, not simulated) |
+  - The sheet has a curve for 25 C only. For 125 C a third of it was taken, as its power curve asks. **Even with the 25 C curve it fails:** dead short 2.5 and 3.1, charging 4.9 and 4.4.
+  - Other resistors: a dead short needs less than 10k on a leg (1.01) and about 22k on an arm (0.75), charging needs far more than 470k (still 3.4 and 5.7). They pull in opposite directions.
 - **Gate resistors for the two fallbacks** (worst parts; 1.0 is the limit; the board has 56k and 150k):
 
   | | Dead short | Charging 2.4 mF (leg), 4.1 mF (arm) |
@@ -361,7 +375,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     | Crash, clock failure | any | `BUS_CUT` as the first instruction, then wait for the watchdog |
 
     So up to two rounds in a row may be missed without a false reset (1.5 ms against 1.90 ms). The routine itself takes 50 us at most and records its longest gap.
-- **Open, before free walking: opening the breaker at every port trip has to be decided again.** Without a support an arm's fault would make the robot fall (coordinator, 2026-12-24).
+- **Open, before free walking: opening the breaker at every port trip has to be decided again.** Without a support an arm's fault would make the robot fall (coordinator, 2026-12-24). Until then a port switched off by the program opens the breaker too, as long as the robot hangs on its support.
 - **Open, for the next board version:**
   - A way to the brake for the motors on a port that is off.
   - **A series board needs a hardware cut for a port that doesn't switch off, independent of the program** (coordinator, 2026-12-24). No circuit for it now.
@@ -421,7 +435,15 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
       | 10 A | 4.1 A | 5.0 A more | 250 W |
     - A motor's data older than 20 ms: stop moving. Still missing after 100 ms: port off. Never no check.
     - **It only sees current that leaks from plus to minus. A poor contact in the line doesn't raise the current, so this check, the slow limit and a fuse are all blind to it.** Only the motors' own bus voltage shows that one (`VBUS`, see "Motor voltage"): 1 V lost at 2 A is 2 W in the contact. How exactly the motors read it isn't in the manuals.
-    - First only count, don't switch: run it along on J1 to J3 and see how often it would have opened the port.
+    - **Smallest loss the voltage check can see: about 0.5 V if the bench confirms it, 1 V until then (both estimated).** The value comes as a 32-bit number in volts, so the protocol isn't the coarse part. The motor's own converter is, and nothing is published about it. If it's 12 bit over 60 to 75 V, one step is 15 to 20 mV. Offset is taken out at rest, the cable's own drop is subtracted, averaged over 1 s or more.
+
+      | | 1 A through the contact | 3 A |
+      |---|---|---|
+      | 0.5 V | 0.5 Ohm, 0.5 W | 0.17 Ohm, 1.5 W |
+      | 1 V | 1 Ohm, 1 W | 0.33 Ohm, 3 W |
+
+      A good contact has a few to 20 mOhm (assumed), so it only sees one that is already bad. 3 W is probably too much for a small spring pin, so 1 V isn't enough at the neck and the hand.
+    - **Decided (coordinator, 2026-12-24): the comparison, the slow limit and the voltage check may be written to count only, on J1 to J3, without switching anything.** Before the first powered run: a written procedure and a yes from Cam and the coordinator. No fuse for now, resistors stay, J4 onward and the neck only on the current-limited bench supply. Whether software is enough or a fuse comes in is Cam's decision, with the counted numbers.
   - More than 10 A for 3 s: port off without lowering first (lymb).
   - **The limit that opens at once stays at 30 A.** By resistor it could go to about 18.5 A (15.7 to 21.8), but that changes nothing for a fault of 2 to 14 A, and short current peaks of the motors aren't measured.
 - **Proposed, not decided, waits for Cam:** one 4 A fuse per arm in line before the thin wire (Littelfuse 0251004), beside joint 4's plug, sleeved, held on both sides, within reach. It fits (lymb: room for 22 mm of length, 5.2 mm thick). Behind it are only joint 7 and the hand: about 0.4 A lasting, 1 A in slow work, 3.5 to 5 A for 1 s with the hand stalled (lymb, calculated). The wire after it becomes 20 AWG, that fits too. Before any order its sheet has to be read from an official copy.
