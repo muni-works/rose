@@ -9,3 +9,6 @@ const tool=[pad(90,'in','ground',47),pad(90,'out','enable, tied to ground',4),pa
 const meet=(name,pins,ring)=>{const M=new Map;for(const[a,r,n]of pins)for(let left=45;left>=0;left-=.5)for(const p of ring){if(p.r!==r)continue;const d=(((a+left-p.a+180)%360)+360)%360-180;if(d>=-2-TIP&&d<=p.arc+TIP){const k=`${a} ${r}: ${n}  ->  ${p.n}`;const m=M.get(k)??[left,left];m[1]=left;M.set(k,m)}}console.log('\n'+name);for(const[k,m]of M)console.log('  '+k.padEnd(58),`from ${m[0]} before the lock to ${m[1]}`)}
 const pins=R=>R.map(p=>[p.a,p.r,p.n])
 for(const[n,H]of[['PLAN SO FAR',old],['NEW PLAN',neu]]){console.log('\n=== '+n);meet('head on the neck',pins(H),H);meet('head on an arm',arm,H);meet('arm tool on the neck',pins(H),tool)}
+// the desk base has the same chuk: 18.5 V on both plus lines, USB without a wire
+const base=[[90,'in','ground'],[90,'out','ground'],[150,'in','18.5 V'],[150,'out','ground'],[270,'in','18.5 V'],[270,'out','18.5 V']]
+console.log('\n=== DESK BASE');meet('robot head on the desk base',base,neu);meet('arm tool on the desk base',base,tool)

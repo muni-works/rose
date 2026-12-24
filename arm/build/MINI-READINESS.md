@@ -121,7 +121,7 @@ Sampled on a 2.5 mm grid, one joint at a time from arm-straight, in 10 to 15° s
 
 ## Payload
 What each joint can hold with the arm straight out (C from E inputs). "Bare" is at the flange with nothing fitted. "After gripper" takes off
-the gryp mini (438 g) and its arm half (82 g) and puts the object 100 to 115 mm past the flange.
+the gryp mini (438 g) and its arm half (79 g) and puts the object 100 to 115 mm past the flange.
 
 | joint | torque used | bare | **after gripper** |
 |---|---|---:|---:|

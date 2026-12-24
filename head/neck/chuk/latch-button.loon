@@ -1,0 +1,13 @@
+;; Chuk's release button, 17-4PH, 4 across, 7.7 long, 0.2 longer than first planned because the small flat outside is gone. DRAWING, do not make before the exported file has been measured.
+;; x 0 is the tip of the blade, x 7.7 the end a pen presses on, z up toward the claws. Blade 2 wide, 60 degree slope underneath, goes into the latch pin's slot.
+;; The round part starts at 2.6, so pressed all the way it stays clear of the pin. Groove underneath 1.7 wide, for the dog point of the M2.5 screw from the motor side (1.5 across): 2.94 long so the button can move 1.44.
+[let round [rotate 0 90 0 [cylinder 2.0 7.7]]]
+[let left [translate -1 1.0 -3 [cube 3.6 3 6]]]
+[let right [translate -1 -4.0 -3 [cube 3.6 3 6]]]
+[let slope [extrude 0 6 0 [sketch 0 -3 0  0 0 1  1 0 0 #[[polygon #[2.86603 -0.5  -2.33013 2.5  -3 2.5  -3 -0.5]]]]]]
+[let groove [extrude 0 0 2.17 [sketch 0 0 -3 1 0 0 0 1 0 #[[polygon #[5.34 -0.85  5.50583 -0.83367  5.66528 -0.7853  5.81223 -0.70675  5.94104 -0.60104  6.04675 -0.47223  6.1253 -0.32528  6.17367 -0.16583  6.19 0  6.17367 0.16583  6.1253 0.32528  6.04675 0.47223  5.94104 0.60104  5.81223 0.70675  5.66528 0.7853  5.50583 0.83367  5.34 0.85  4.1 0.85  3.93417 0.83367  3.77472 0.7853  3.62777 0.70675  3.49896 0.60104  3.39325 0.47223  3.3147 0.32528  3.26633 0.16583  3.25 0  3.26633 -0.16583  3.3147 -0.32528  3.39325 -0.47223  3.49896 -0.60104  3.62777 -0.70675  3.77472 -0.7853  3.93417 -0.83367  4.1 -0.85]]]]]]
+[pipe round
+  [difference left]
+  [difference right]
+  [difference slope]
+  [difference groove]]
