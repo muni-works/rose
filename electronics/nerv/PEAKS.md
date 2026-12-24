@@ -84,7 +84,7 @@ Dead short at the plug, no motors, one of three capacitors open (34.6 uF, 30 mOh
 |---|---|---|---|---|---|---|---|---|
 | 1.7 | 2.0 | **2.1** | 1.5 | 1.7 | 1.3 | 0.8 | 0.6 | 0.5 |
 
-The real peak is at about 2 cm. The numbers scatter by about 0.3, and with other tracks (6 nH) 2.9 came out at 2 cm. The 30 cm in the rule leave a factor of 2. (30 cm: run with 6 nH.)
+The real peak is at about 2 cm. The numbers scatter by about 0.3, and with other tracks (6 nH) 2.9 came out at 2 cm. At 30 cm there's a factor of 2 left. The rule no longer uses that distance (2026-12-24). (30 cm: run with 6 nH.)
 
 ## Brake with the capacitors
 
@@ -147,9 +147,9 @@ The capacitors only help while the breaker is closed. Once it's open they sit be
 
 1. The port stays locked. No automatic retry.
 2. Find the short and clear it. Measure both port transistors with the meter.
-3. **After any dead short at a port: replace both transistors and the port's chip, even if they measure good, unless the short is known to be farther than 30 cm from the plug** (coordinator, 2026-12-24). Chips: `U11` to `U14`. A trip whose cause isn't known counts as a dead short. If it isn't known whether the port was already on, it counts as switched on into it.
-   - The 30 cm fit only a short that came while the port was already on. Switched on into a short: always replace, at any distance (coordinator, 2026-12-24).
+3. **After any dead short at a port, at any distance: replace all four port chips and the breaker chip (`U11` to `U14`, `U2`) and the shorted port's two transistors, even if they measure good** (coordinator, 2026-12-24, first boards). The earlier exception for shorts farther than 30 cm is gone. A trip whose cause isn't known counts as a dead short.
    - A planned trip test through a known resistor on a limited supply isn't a dead short.
+4. Before the battery goes back on: check every port's and the breaker's trip on the bench supply, see "Damaged but not failed" in [STATUS.md](STATUS.md).
 
 A port transistor that takes a dead short stays on the list for the next version.
 

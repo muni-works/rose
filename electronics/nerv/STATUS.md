@@ -147,11 +147,28 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     | D | C | "open" or above 1.5 V | the second one (`Q21` to `Q24`) is shorted. **Nothing else shows this** |
 
   - Near 0 both ways: both are shorted. Any bad reading: no session, port stays locked, board out.
-  - **After any dead short at a port: replace both transistors and the port's chip, even if they measure good, unless the short is known to be farther than 30 cm from the plug** (coordinator, 2026-12-24). Chips: `U11` to `U14`. A trip whose cause isn't known counts as a dead short. If it isn't known whether the port was already on, it counts as switched on into it.
-    - **The exception only fits a short that came while the port was already on.** Switched on into a short, the transistor is over its curve at any distance: the pulse is about 60 A for 0.6 ms on a leg, half a metre of cable changes nothing there. So after that always replace (calculated by nerv; decided by the coordinator, 2026-12-24).
+  - **After any dead short at a port, at any distance: replace all four port chips and the breaker chip (`U11` to `U14`, `U2`) and the shorted port's two transistors, even if they measure good** (coordinator, 2026-12-24, first boards). The earlier exception for shorts farther than 30 cm is gone. A trip whose cause isn't known counts as a dead short.
+    - Why the other ports' chips and the breaker's too: "the bus can rise faster than TI allows", below.
     - A planned trip test through a known resistor on a limited supply isn't a dead short.
   - After replacing, also measure each transistor alone, before anything is plugged in. **Point E:** the source legs of `Q21` to `Q24`, the side with four legs, the three next to each other. Plus on E: 0.3 to 0.7 V to C and to D. Minus on E: "open" or above 1.5 V from C and from D.
   - It doesn't show a damaged gate. So the first switch-on afterwards is on a current-limited supply, without motors.
+- **Damaged but not failed: how to recognise a chip like that** (coordinator, 2026-12-24). After every such repair, on the current-limited bench supply, no motors, **before the battery goes back on. All four ports and the breaker, not only the repaired port.** Take the same values on the new board first and keep them: a chip that has moved away from its own first value is suspect even inside the limits.
+
+    | Check, each chip | Good |
+    |---|---|
+    | Own supply current: voltage across its 100 ohm (`R311`, `R411`, `R511`, `R611`, breaker `R106`), enabled | 61 mV typical, 70 at most |
+    | The same, disabled | under 0.6 mV |
+    | Gate supply, `BST` to `SRC`, after 0.2 s | 11 to 13 V |
+    | Port off | plug under 0.5 V with 10k to ground |
+    | Current reading at 0, 3 and 8 A against a meter | 3 A +-0.4, 8 A +-0.8. Breaker 1.8 A higher |
+    | Slow trip | leg 16.7 to 19.7 A, arm 11.46 to 14.0 A, breaker 31.4 to 37.8 A |
+    | Its time | ports 0.19 s or more, breaker 0.48 to 1.1 s |
+    | Instant trip, from capacitors | leg 43.8 to 60.9 A, arm 25.5 to 35.4 A, breaker 65 to 92 A |
+    | After the trip | stays off for 60 s, comes back only on command |
+
+  - Anything outside, or clearly different from the other ports: replace that chip, start again.
+  - The slow trips need 20 to 38 A through the shunt. Simplest with a second, floating supply of 1 to 5 V clipped across the shunt's two ends, so the current never passes the port. **Not tried. A written procedure first, then Cam's and the coordinator's yes.**
+  - **It can't find a chip that works today and only fails later.** That's why the chips are replaced and not just checked.
 - Tool coupling (chuk), contacts at 150 and 330 degrees: ground on the head, tool motor on an arm. **Whatever drives them stays off until it has read which tool is attached.** nerv has no driver for them and no wires to them.
 - `U7`: spare pins to analog mode, also `PB3` and `PB4`. `U18`: `GPIO0` and `GPIO1` to outputs.
 - **First robot, until `Q1`'s temperature was measured at the first power-up: at most 15 A on average over any 1 s, never above 28 A in what the program commands.** Above it the program lowers all motors' torque. If it stays above, the session ends ("Ending a session"). The 20 A for 60 s and 30 A for 20 s are out until then.
@@ -221,10 +238,10 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   |---|---|---|---|
   | Leg ports, after the delay | 17.9 A | 17.1 to 19.2 | 16.7 to 19.7 |
   | **Arm ports, after the delay** (`R502`, `R602` 47.5k) | 12.5 A | 11.8 to 13.6 | **11.46 to 14.0** |
-  | Main breaker, after its delay | 35.8 A | 34.2 to 38.4 | 33.4 to 39.5 |
+  | Main breaker, after its delay (with `R107`, corrected 2026-12-24) | 34.0 A | 32.2 to 36.8 | 31.4 to 37.8 |
   | Leg ports, at once | 52 A | 44.7 to 59.7 | 43.8 to 60.9 |
   | Arm ports, at once | 30 A | 26.0 to 34.6 | 25.5 to 35.4 |
-  | Main breaker, at once | 80 A | 68.6 to 91.6 | 67.3 to 93.4 |
+  | Main breaker, at once (with `R107`) | 78 A | 67 to 90 | 65 to 92 |
   - The sense tracks leave from the shunt's own sense pads between the big ones, and those now lie where Vishay's drawing has them. Then the shunt is as exact as it's sold, 1 %.
   - The old pads could have added up to 0.4 % on the 2 mOhm shunts and 0.7 % on `RS1` (estimated): 17.84 instead of 17.92 A, 35.6 instead of 35.8 A. The 12 and 15 A rules would have come 0.05 A early.
 - **Legs stay at 17.9 A with eight wires per pole** (2026-12-24). 12.5 A for a thinner cable was tried on paper: one leg lowering and lifting the robot by 150 mm stays above 11.6 A for up to 1.9 s, and even above 14.3 A for 1.2 s (rose, simulated). A trip would drop the robot.
@@ -366,7 +383,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     **Both are out for good (coordinator, 2026-12-24).** PSMN2R0 fits with no resistor tried. PSMN2R9 only fits with 300k / 680k, and then everything hangs on the program:** switched on into a dead short it reaches 6.4 (leg) and 4.4 (arm), with 75k / 200k it's 3.7 and 2.9. Charging would take about 0.2 and 0.4 s, so the times in the charge rule and the 200 ms wouldn't fit any more.
   - **If the program gets the order wrong:**
     - Test left out, breaker closed, port on into a short: the same as today, 1.4 to 1.8 times the limit with PSMN2R3 or PSMN2R2 on a leg. The charge rule, the breaker and the replacement rule still count.
-    - Breaker closed while a port is still on: with empty motors or a short behind it the current passes 52 A (leg), 30 A (arm) or 80 A, and port chip and breaker cut in hardware. Counts as switched on into a short: both transistors and the port chip get replaced. It takes two mistakes, because the 3 V check before every closing would already stop it.
+    - Breaker closed while a port is still on: with empty motors or a short behind it the current passes 52 A (leg), 30 A (arm) or 80 A, and port chip and breaker cut in hardware. Counts as a dead short, so the replacement rule applies. It takes two mistakes, because the 3 V check before every closing would already stop it.
 
       Simulated on 2026-12-24, 116 runs: battery leads 0.2 and 1 uH, slow and fast chips, two transistor models, motors at 0 and 10 V. Worst values:
 
@@ -385,7 +402,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - **Decided (coordinator, 2026-12-24): order of choice for `Q11` to `Q14`, first boards only.** 1. AOLV66935 with the pair that keeps charging at 0.90 or below. 2. PSMN2R2-100SSEJ, 56k / 150k. 3. PSMN2R3-100SSEJ, 75k / 200k. **IPM018N10NM5LF2 is out for now** (it doesn't fit `Q12`). If it's the only one that can be bought, moving two ground vias and `FL_MOSI` at `Q12` is acceptable. Not drawn. The first one an authorized dealer really has. **PSMN2R3 with 56k / 150k is no longer approved.**
 - **What 75k / 200k change (simulated, worst parts):**
   - Charging takes up to 46 ms on a leg and 119 on an arm (35 and 89 before). It peaks at 16 and 11 A, under the lowest point where the chip's delay starts (16.7 and 11.46 A), so that timer doesn't even start. Before, it peaked at 21 and 14 A.
-  - Switching off doesn't go through these resistors but through 10 ohm. With a short while on, the figures stay the same (2, 10 and 30 cm, 75k against 10k). **The 30 cm rule stays right.**
+  - Switching off doesn't go through these resistors but through 10 ohm. With a short while on, the figures stay the same (2, 10 and 30 cm, 75k against 10k). (The 30 cm exception is gone since then, for the chips' sake.)
   - Program: motors enabled 200 ms after their port went on, not earlier. The next port after that.
 - **IPM018N10NM5LF2 doesn't fit `Q12` without a board change (found 2026-12-24).** Data sheet rev. 1.0, 2025-03-07, figures 1 and 2, against our pads:
   - Good: pin 1 gate, 2 to 4 source, tab drain, same side. Leads 1.2 x 1.4 mm, pitch 2.0, row 3.825 mm from the middle (ours 3.82). Copper from -1.1 to 4.3 mm (ours -1.22 to 4.28). Paste on the drain 29 mm2, ours about 28.
@@ -402,10 +419,10 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   | RY7P250BM at 90 C, by the power rule (0.57) | 3.1 | 3.1 | 3.0 | 2.6 | 1.4 | 0.7 |
   - 90 C: board at 60, `Q11` up to 17 C above it, the package a few more, so about 80 to 100 C. Estimated.
   - Under a microsecond the limit is the sheet's highest pulse current: 1020 A for PSMN2R3 (710 at 125 C), 900 A for RY7P250BM. Its model above the sheet's curves is assumed.
-  - The replacement rule for shorts within 30 cm covers both types. AOLV66935 wasn't run again.
+  - The replacement rule covers both types. AOLV66935 wasn't run again.
   - **With most cables the breaker opens too**, because the current rises faster than either chip reacts. Then the robot loses power at once and falls.
-- **A dead short right at a plug (2 cm of wire):** about 990 A for a microsecond, mostly out of the nine bus capacitors. PSMN2R3 takes 1020 A cold, about 710 A at 125 C. AOLV66935 takes 1336 A. **`Q21` to `Q24` (ISC022N10NM6) carry the same current and take 920 A cold. They're over that by 8 % for 0.3 us** (PSMN5R5 before: 544 A, over it for 1.7 us). One of them may die shorted, and nobody would notice: the port still switches off, but no longer blocks current coming back. Rule (coordinator, 2026-12-24, first boards only): the port gets locked, both transistors and the port's chip are replaced and measured before it's used again, see "Meter check of the port transistors". The port chip's `SRC` pin goes to about -26 V, it takes -30. From about 15 cm of cable on it's under 500 A and -8 V.
-- **A dead short at switch-on is over the curve too** (`Q11` to `Q14`, worst parts: 1.52 on a leg, 1.23 on an arm with ISC022 as second transistor). So the same rule covers it: the port gets locked, both transistors and the port's chip are replaced, **no automatic retry, ever** (coordinator, 2026-12-24). The length of the cable doesn't help here.
+- **A dead short right at a plug (2 cm of wire):** about 990 A for a microsecond, mostly out of the nine bus capacitors. PSMN2R3 takes 1020 A cold, about 710 A at 125 C. AOLV66935 takes 1336 A. **`Q21` to `Q24` (ISC022N10NM6) carry the same current and take 920 A cold. They're over that by 8 % for 0.3 us** (PSMN5R5 before: 544 A, over it for 1.7 us). One of them may die shorted, and nobody would notice: the port still switches off, but no longer blocks current coming back. Rule (coordinator, 2026-12-24, first boards only): the port gets locked, its two transistors and all five chips are replaced and measured before it's used again, see "Meter check of the port transistors". The port chip's `SRC` pin goes to about -26 V, it takes -30. From about 15 cm of cable on it's under 500 A and -8 V.
+- **A dead short at switch-on is over the curve too** (`Q11` to `Q14`, worst parts: 1.52 on a leg, 1.23 on an arm with ISC022 as second transistor). So the same rule covers it: the port gets locked, its two transistors and all five chips are replaced, **no automatic retry, ever** (coordinator, 2026-12-24). The length of the cable doesn't help here.
 - **`Q21` to `Q24`: the metal face is wider than the pads.** At the end towards the source pins it reaches 0.4 mm past the pad on each side, over solder mask, and up to 0.6 mm with the largest part 0.15 mm out of place (0.1 mm placement, 0.05 mm of the sheet's position tolerance).
   - The drain's own copper now reaches under it, so ground areas stay at least 0.3 mm away, also from that largest part.
   - Solder: the paste ends 0.5 mm inside the pad's side there, and mask covers everything outside the pads. Nothing opens under the edge.
@@ -622,7 +639,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 
 - **Highest on the 100 V parts (simulated): 96 V with all three working. With one open 95.4 V, except one rare mix:** port chip slow **and** breaker fast, 100.1 to 102.4 V at `Q11` to `Q14`. **Over the limit, not passed.** Accepted for the first boards, indoors only (coordinator, 2026-12-24). In the same rare mix the breaker's gate nets (`BST`, `PU`, `PD` of `U2`) reach 105 V, the chip allows 112. For the board's distances that's a signed exception, see `nerv.signed.json`.
 - **Pack with its leads: 0.2 to 1 uH, measured. A pack that hasn't been measured isn't connected.** The bench supply too. How to: PEAKS.md.
-- After every instant trip of a port: it stays locked, no automatic retry. Clear the short, measure. **After any dead short at a port: replace both transistors and the port's chip, even if they measure good, unless the short is known to be farther than 30 cm from the plug** (coordinator, 2026-12-24). Details: "Meter check of the port transistors".
+- After every instant trip of a port: it stays locked, no automatic retry. Clear the short, measure. **After any dead short at a port, at any distance: replace all four port chips and the breaker chip (`U11` to `U14`, `U2`) and the shorted port's two transistors, even if they measure good** (coordinator, 2026-12-24, first boards). The earlier exception for shorts farther than 30 cm is gone. Details: "Meter check of the port transistors".
 - Brake at 600 W with the pack gone: up to 56.7 V at the motor, limit 57.
 - Pre-charge: was calculated with 25 uF, the real capacitors on the bus are 21.8 uF at most. 95 % after 5.5 ms, holds. The new capacitors sit before it and don't change it.
 - Converter's input `C12`: 0.75 uF left, about 0.4 V of ripple at 1 A.
@@ -655,9 +672,9 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - **Every finished cable:** check it for shorts first, every pin against every other. Then pin by pin against the motor's own marking, before a motor is plugged in. Pin 1 48 V, 2 GND, 3 CAN_L, 4 CAN_H.
 - **Open, found on 2026-12-24, simulated: the bus can rise faster than TI allows at the port chips.** Limit 60 V/us at `VS`, `CS+`, `CS-` and `ISCP` (SLUSEE5E 6.1, absolute maximum, no time given). `VS` has a filter on all five chips. The sense pins have one only at `U2`, on the ports they sit almost straight on the bus.
   - Bus after a dead short was cut: 81 to 97 V/us with 2 cm of cable, 64 to 100 with 10 cm, 39 to 90 with 30 cm, for up to 0.5 us. Breaker closing onto an empty bus: 87 to 129 V/us for 0.3 us.
-  - So it also reaches the three ports that had no short. The replacement rule doesn't cover their chips. Whether they get damaged isn't known.
-  - **In force (coordinator, 2026-12-24): after any dead short all four port chips are replaced, at any distance,** as long as the board has no filter.
-  - **The filter was checked on paper the same day: `U2`'s filter doesn't do it, and a stronger one brings a new fault. Nothing drawn, waits for the coordinator.** Simulated with the filter inside the trip circuit, slow and fast breaker, PSMN2R3 and PSMN2R2, 2, 10 and 30 cm of cable:
+  - So it also reaches the three ports that had no short. Whether they get damaged isn't known.
+  - **Decided (coordinator, 2026-12-24): no filter on the first boards.** Instead all four port chips and the breaker chip are replaced after any dead short, at any distance.
+  - **The filter was checked on paper the same day: `U2`'s filter doesn't do it, and a stronger one brings a new fault. Nothing drawn.** Simulated with the filter inside the trip circuit, slow and fast breaker, PSMN2R3 and PSMN2R2, 2, 10 and 30 cm of cable:
 
     | Filter | Pins of the other three ports | Pins of the shorted port |
     |---|---|---|
@@ -670,7 +687,18 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - The later trip isn't the problem. Heat in the port transistor with 1 us, worked out over the whole pulse: PSMN2R3 at most 0.62 (0.69 without), PSMN2R2 0.68 (0.69). With a fast breaker chip PSMN2R3 goes from 0.42 to 0.49. **These shares are counted differently from the table by cable length,** which takes the highest moment. Don't mix them. The replacement rule stays.
   - **The problem: all sense lines must lag by the same time.** With 1.1 us and only 5 % between them, a short next door looks like 0.1 to 0.6 V at the shunt. An arm trips at 60 mV, a leg at 104. That would only be a false trip in a fault. But `CS-` allows no more than about 10 ohm, so its capacitor would be about 100 nF. In a small size that's only made of X7R, which loses a good part of its value at 50 V (assumed 30 to 40 %). Then a bus change of about 0.15 V/us is enough to drop an arm, and normal motor current can do that (estimated).
   - **`CS-` draws 160 to 200 uA itself.** 10 ohm in that line lowers a port's limits by 0.92 A: leg 17.9 to 17.0, arm 12.5 to 11.6, and the current reads 0.92 A too high. It could be corrected by resistor values.
-  - **`U2` has that 10 ohm (`R107`) today and nobody counted it in, my mistake.** The breaker's slow limit is 34.0 A, not 35.8, the instant one 77.8, not 79.6. `HS_IMON` reads 1.8 A too high. It opens earlier, so wires and plugs are safer. The lowest breaker is at about 31.8 A, 13 % above the 28 A limit for all motors. The program has to subtract the 1.8 A. `R4` = 31.6k would put it right at the next board change.
+  - **`U2` has that 10 ohm (`R107`) today and nobody counted it in, my mistake.** The breaker's slow limit is 34.0 A, not 35.8, the instant one 77.8, not 79.6. `HS_IMON` reads 1.8 A too high. It opens earlier, so wires and plugs are safer. The program has to subtract the 1.8 A.
+  - **`R4` = 31.6k was looked at and left alone** (2026-12-24). Slow limit of the breaker, worst parts, 80 C warmer:
+
+    | `R4` | Set to | Lowest to highest | Lowest above the 28 A for all motors |
+    |---|---|---|---|
+    | 33.2k as first calculated, without the 10 ohm | 35.8 A | 33.4 to 39.5 | 19 % |
+    | **33.2k, what the board really does** | 34.0 A | 31.4 to 37.8 | 12 % |
+    | 32.4k | 34.9 A | 32.2 to 38.8 | 15 % |
+    | 31.6k | 35.8 A | 33.1 to 39.8 | 18 % |
+
+    With 31.6k the highest breaker opens 0.3 A later than what plugs and wires were checked for. The board as it is stays inside that on both sides. An earlier note here said 31.8 A for the lowest, that was without the drift.
+  - **For later, only if TI says the limit counts:** 100 nF in C0G for 100 V doesn't lose capacitance with voltage. Then the uneven lag may be solvable, at the price of space (coordinator, 2026-12-24).
   - **Checked once for all pins of the chip** (SLUSEE5E, whole sheet): only `VS`, `CS+`, `CS-` and `ISCP` have a limit on how fast they may rise. TI added it in a revision of the sheet, without saying for how long, from which voltage, or whether it counts for falling too.
 - **The motors' input capacitance, one motor of each type: RS06, RS02, RS00, RS05, EL05.** Cam has 2 RS00 and 1 EL05, so those two types can be measured before an order (optional). Not through a port: the breaker only closes above 35.4 V. Needs an adjustable supply, a multimeter, a stopwatch, a 47k and a 1k resistor. At most 0.1 mA flows.
   1. Measure the 47k with the meter, call it R. Motor lying free, nothing on its plug.
@@ -720,8 +748,14 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - **Stop at 62 V: no higher speed, type not passed.** Pass: never above 62 V, the motor goes off by itself every time, and it doesn't come back by itself.
 - `U2`, the breaker, isn't simulated with TI's model. Test its trip first on a current-limited supply: slow trip (36 A, 0.65 s) with a scaled `RS1` signal or a load, stays off afterwards, comes back only through `BUS_CUT`. Then the instant trip (80 A) from capacitors.
 - The same for one port of each kind: 17.9 A (leg) and 12.5 A (arm) after 0.35 s, then 52 A and 30 A at once. Do overloads 20 ms apart start from zero? TI says the timer is emptied, but not how fast.
-- `U1`'s gate and `VIN` with the real pack's wires, short at a plug cut by the port. **That's a dead short: afterwards both transistors and the port's chip are replaced.**
+- `U1`'s gate and `VIN` with the real pack's wires, short at a plug cut by the port. **That's a dead short: afterwards the replacement rule applies.**
 - **First leg strip** (rose's, eight 26 AWG wires per pole in two layers): 10 A, 15 A, then 19.2 A, in its closed cover, sensor between the layers. Everything that touches the strip has to take 170 C for some minutes. **A powered test: written steps first, then Cam's and the coordinator's yes.**
+- **Scope on the bus at the planned short test** (coordinator, 2026-12-24). For the 60 V/us question.
+  - Scope 200 MHz or more, 1 GS/s or more, single shot. Passive 10:1 probes, 200 MHz, 300 V, with a ground spring of 1 cm at most, never the long clip lead. Compensate them first. **A scope's ground is mains earth:** bench supply floating, no computer on USB.
+  - Channel 1: `VBUS48` at `U11` pin 17 (`CS-`), or the pin 17 of whichever port is tested. Channel 2: pin 17 of a port that is **not** shorted. Channel 3: `U2` pin 17. Channel 4: gate of the tested port's `Q11` to `Q14`, as the trigger. Not on pin 19: the probe's capacitance slows it down.
+  - Check first with all probes on the same point that they show the same.
+  - Read: steepest rise over 20 ns and over 100 ns, how long it stays above 60 V/us, height of the jump. Once at 0.2 us per division, once at 10 us. Save the raw data.
+  - **The planned test won't show the worst case.** With the breaker open, or a port going on slowly on a limited supply, the bus moves by only a few V/us (estimated: at most 60 A into 10 to 18 uF). The fast jump comes when a short hits a port that is already on, with charged motors on the others. That would be an extra test which costs five chips and two transistors. Not planned.
 - Button to bus off, with the real cable.
 - **Before an arm moves at full force** (lymb, 2026-12-24), weight on a lever, nobody underneath, current-limited supply: does a loaded motor drop its torque for a moment when its limit is changed? Does it follow a 100 ms ramp to zero under 6 N.m without a dip? What does the port really draw meanwhile? **A powered test: written steps first, then the coordinator's yes.**
 - `BRK_OK` low for 1 s opens the breaker. `Y4` starts up.
