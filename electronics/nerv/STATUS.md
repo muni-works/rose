@@ -219,12 +219,54 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     |---|---|---|---|
     | Before every closing of the breaker, all ports off | `VBUS_ADC` against `VIN_ADC`, 25 ms into the pre-charge | more than 3 V apart. `R10` turns 30 mA into 3 V, good is about 0.2 V | 50 mA, 2.5 W in `Q11` (about 1 kOhm), with both dividers at the end of their tolerance. Only if something behind the port takes current |
     | A port trips | `PORT_FLT` low, as an interrupt | legs 52 A at once, 17.9 A after 0.35 s; arms 30 A at once, 17.9 A after 0.24 s | none above that. A dead port chip may not report |
-    | That chip is dead or silent | sum of the four `P*_IMA` against `HS_IMON` | more than 5 A apart for 1 ms | 5 A, up to 250 W, but only if the port's chip died without reporting. Then no motor on that port answers: after 20 ms also `BUS_CUT` |
+    | That chip is dead or silent | sum of the four `P*_IMA` against `HS_IMON` | more than 5 A apart for 1 ms | 5 A, up to about 190 W with the motors still awake. The next row catches that |
+    | The same, motors still fed through `Q11` | each motor's own bus voltage against `VBUS_ADC`, see below | more than 3 V apart in 4 readings in a row, 20 ms | 3 V times the port's current, 54 W at 17.9 A. For that the last rule below |
     | A port is off, breaker on (changing a hand) | motors on that port | one still answers | less than its motors need to run, a few watts at most (estimated) |
 
     With its channel on, a half-shorted `Q11` carries nothing extra and stays cool. So it's found at the next switch-off or pre-charge. Whether TI's chip still measures current after its own trip isn't stated clearly, check on the bench.
-  - **Proposed, not decided: after any port trip `BUS_CUT` at once, for legs too, without lowering the arms first.** The 3 A comparison written here before would have left up to 150 W in `Q11` for the 4 s the arms take.
+  - **Motor voltage.** All four types report it: `VBUS`, 0x701C, float in volts, read only (RobStride's manuals, PDF pages: RS06 51, RS02 50, RS05 54, EL05 48).
+    - It isn't in the normal reply or the automatic report. It has to be asked for (type 17), one motor at a time, and only in RobStride's own protocol. The manuals give no accuracy and no highest rate.
+    - Question and answer take about 0.3 ms at 1 Mbit/s. All motors on a port hang on the same wire, so **one motor per port every 5 ms, in turn,** gives the port's voltage every 5 ms.
+    - The motors stay awake down to 12 to 24 V. So up to about 38 V can sit across `Q11` without any of them going silent. Within 20 ms that's 4 J at 5 A.
+    - No answer from any motor on a port that is on, for 20 ms: also `BUS_CUT`.
+    - Each motor's offset is stored at rest. **Slow rule for the rest:** voltage difference minus the cable's share, times the port's current, above 20 W for 1 s: `BUS_CUT`. Below that the board warms up slowly and the 50 and 60 C rules catch it.
+  - **Decided (coordinator, 2026-12-24): any port trip opens the main breaker at once, legs and arms,** without lowering the arms first. Only for the first robot and only while a tested support or hoist holds it. **There's no valid support today, so this allows no session.**
+  - **After a trip, is the brake still there?**
+    - The brake hangs on `VBUS48`, on the motors' side of the breaker. It takes its supply from there too and needs neither the battery nor the program. With the breaker open and the ports on, the bus reaches **56.1 V at a motor at 600 W** (simulated, pack gone), limit 57. The lowest-rated parts there are the motors: 60 V. The parts on this board take more; `D3` starts to conduct at about 60 V.
+    - **But a port that is off cuts its motors off from the brake:** `Q21` to `Q24` block the way back. That's the case for the tripped port, and for all ports after the stop button, a watchdog reset or `P*_ENM` low.
+    - Then only the motors' own capacitors are left. A leg with 6 x 330 uF (assumed) goes from 50.4 to 60 V with 1.05 J: 7 ms at 141 W, 2 ms at 500 W. **Above that only the motors' own switch-off at 60 V helps, and it isn't proven. There's no upper figure for that wire.** On this board 100 V parts hang on it, without a clamp.
+    - A motor that is off returns nothing below its no-load speed (RS02 42.9, RS06 50.3 rad/s; a fall reaches about 13, estimated by rose). So what counts is how fast the motors are off, not the brake.
+    - **Proposed, not decided: after a trip only the tripped port goes off, the others stay on until their motors report off, 100 ms at most.** So the brake keeps working for them. The program sends "stop" to every motor at once, on the tripped port too, three times within 5 ms. If `VBUS48` drops by more than 5 V within 3 ms, `Q11` is feeding the short: then all ports off at once (about 2 J from the motors' capacitors).
+    - Every motor gets its own time limit for missing commands (`canTimeout`, 0x7028, off by default): 20 ms, 400 in RobStride's units, written and read back before it's enabled. It then goes to its reset state by itself, also after a watchdog reset or the button.
+    - The test of the 60 V switch-off for every motor type (`electronics/brake/BENCH.md`) stays a condition. No type runs in the robot before it has passed.
+  - **The whole chain, worst case:**
+
+    | Step | Longest |
+    |---|---|
+    | Watchdog: 16 steps of 4 clocks, clock 29.4 to 33.6 kHz (ST, DS13313, table 38) | 2.18 ms (shortest 1.90, normally 2.00) |
+    | Its restart taking effect across the two clocks (allowance, not from ST) | 0.20 ms |
+    | Reset, all pins open | 0.02 ms (allowance) |
+    | `HS_INP` falls from 2.7 to 0.8 V through `R77`, 20 pF assumed | 0.003 ms |
+    | `U2` pulls the gates low (TI, 6.6: 1 us), `Q2` and `Q3` off | 0.01 ms |
+    | **Together** | **2.42 ms, limit 2.5** |
+
+    The 100k at `HS_INP` does this, not `BUS_CUT`: that pin goes low in a reset (`R75`) and releases `U2`'s enable. With the program alive it's shorter: interrupt, `Q10`, `U2` (TI: 6 us) and `R171` (3 us), under 0.1 ms.
+  - **The breaker stays open through reset and boot:** `HS_INP` has `R77` and a pull-down inside `U2`, `HS_PCH` reaches `U2` only through `C57`, `BOOT0` is tied low. It closes only when the program drives `HS_INP` high. Three rules for that: write the outputs low before switching them to output; never use `PC13` (`HS_INPM`) as a clock or tamper output, because that setting survives a reset; load a new program only with the pack out. The stop latch `U4` stays armed through such a reset, so it doesn't help here. The program asks for a new press and turn of the button after every reset.
+  - **What can hold up the 0.5 ms routine, and the rule for each:**
+
+    | What | How long | Rule |
+    |---|---|---|
+    | Erasing `U7`'s flash | up to 3.6 s for 128 KB (ST) | never with the breaker closed. The routine, its interrupt table and data are in the fast RAM (ITCM, DTCM) |
+    | CAN, USB, `U27`, logging | bursts of up to some ms | the routine and `PORT_FLT` have the highest priority, everything else can be interrupted. It never waits for a bus, it uses the last values and their age |
+    | Code that switches all interrupts off | unknown | forbidden. Only the lower priorities may be masked |
+    | Main program late | 5 to 20 ms | no reset. The routine checks a counter: 20 ms without a step means an orderly stop |
+    | Debugger | any | not connected with a motor powered. It must not freeze the watchdog |
+    | Crash, clock failure | any | `BUS_CUT` as the first instruction, then wait for the watchdog |
+
+    So up to two rounds in a row may be missed without a false reset (1.5 ms against 1.90 ms). The routine itself takes 50 us at most and records its longest gap.
+- **Open, before free walking: opening the breaker at every port trip has to be decided again.** Without a support an arm's fault would make the robot fall (coordinator, 2026-12-24).
 - **Open, for the next board version:**
+  - A way to the brake for the motors on a port that is off.
   - **A series board needs a hardware cut for a port that doesn't switch off, independent of the program** (coordinator, 2026-12-24). No circuit for it now.
   - A test of `Q1` at every start. It needs the voltage in front of `Q1` (`VIN_F`) at `U7` and a way for the program to switch `Q1` off.
   - nerv notices the charger by itself. `U7` has to be able to read that contact while the robot is armed; today `J4` pin 4 goes only to `Q40`. Then the program's rule is: charger in means no new movement, arms down, sit, motors off, not an instant stop (coordinator, 2026-12-23).
@@ -336,6 +378,11 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - `U1`'s gate and `VIN` with the real pack's wires, short at a plug cut by the port.
 - Button to bus off, with the real cable.
 - `BRK_OK` low for 1 s opens the breaker. `Y4` starts up.
+- **Added on 2026-12-24 (coordinator), on a current-limited supply:**
+  1. **Motor voltage.** Port's chip simulated as silent, port off, a resistor across `Q11` and `Q21` (100 to 300 ohm, 50 W, chosen so that more than 3 V drop), one motor behind it at rest. **Pass: breaker's gates low within 25 ms, 10 of 10,** and no false trip in 1 h of normal running. Also: each type's accuracy against a meter at 24, 36 and 50 V, and how many questions a second it answers.
+  2. **Brake without battery and program.** Breaker open, `U7` held in reset, second supply on `VBUS48`, raised slowly to 54 V at 0.5 A. Brake on between 52.9 and 53.7 V. Then a port off: show that its plug no longer sees the brake, and that a motor stops by itself after 20 ms without commands.
+  3. **Whole chain.** The program hangs on command: once at a random moment, once with interrupts off, once in a crash. Scope from the last watchdog restart to the gates of `Q2` and `Q3`. **Pass: 2.5 ms at most, 20 of 20, cold and at 60 C.** `PORT_FLT` pulled low by hand: **0.1 ms at most.** Then `HS_INP` through reset, boot and an empty `U27`: never above 0.8 V, breaker stays open for 60 s.
+  4. **False resets.** 1 h with all CAN buses full, USB and `U27` writing. **Longest gap of the routine below 1.0 ms, no reset.**
 
 **Order files (nothing is ordered)**
 - `./drc.sh $PWD/nerv.kicad_pcb OUT`, then `./order.sh OUT fab`. It only takes a board whose DRC was clean for exactly these files, and exports everything with KiCad 10.0.9.
