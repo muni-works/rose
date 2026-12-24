@@ -324,6 +324,10 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - Counted as heat: warming up with 52, 32 and 20 s, cooling down with 300 s (16 AWG) and 120 s (22 AWG). **After a restart the wires count as hot.**
   - Start at 2 A for the whole port: arm hanging, one joint at a time, no waist or neck motors. 4 A only once a wire's temperature was measured.
   - Joint 3 only from -130 to +130 degrees. If it reads more than that at power-on, it isn't enabled.
+- **Coming with the lower cut-off: when a port's averaged current rises above 9 A, the program takes load off that port so that it stays under 9.5 A** (coordinator, 2026-12-24). Details not settled, nothing tested:
+  - **The waist never goes below 5 N.m, walking or standing** (rose, 2026-12-24, replaces the earlier 2 and 4 N.m). Simulated while walking, with a shove and a hard arm movement (an upper bound by hand): at 4 N.m and below the body turned 60 to 79 degrees, the waist's end stop is planned at 45. At 5 N.m 31 degrees, no fall in 16 runs. Standing with a hard arm movement wasn't simulated.
+  - Below that the arm gives way. How fast it may do so is open (lymb), and whether a loaded motor lets go for a moment when its limit changes hasn't been measured.
+  - This only prevents false trips. What protects the wire is the hardware.
 - **Proposed, not decided, waits for Cam:** one 4 A fuse per arm in line before the thin wire (Littelfuse 0251004), in a stretch that doesn't move, sleeved, held on both sides, within reach. Before any order its sheet has to be read from an official copy.
 - **Coming as a separate change, values only:** the arm ports down to about 12 A, with a longer delay. Until then this board has 17.9 A on all four.
 
