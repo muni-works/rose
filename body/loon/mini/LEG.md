@@ -64,6 +64,16 @@ Motors per leg: RS06 at hip pitch, hip yaw and knee, two RS00 at the ankle. Hip 
 
 - **The parts are still calculated with the higher loads, 408 and 475 N.m.** The lower value with the strap lowers nothing.
 
+## New lower thigh
+Drawing: `thigh_lower.loon`, parts `thigh-l` and `thigh-r`. It replaces `cnc-thigh-lower` of `leg_mech.loon`. **Do not make yet:** the exact STEP file is missing and nobody has measured a real motor.
+
+- **506 g each** (180.1 cm3), one piece, milled 7075-T651. It has to be milled: posts, ring and plate are one closed shape in the room between motor and cover.
+- **The exported STL files of both sides match the drawing** (24 December 2026): nowhere more than 0.03 mm apart.
+- **Strength, calculated on the drawing's own shape, 1 mm grid, against yielding: 1.50** at the rear post under the ring, **1.66** at the plate round the knee motor. Loads: the simulated falls, and the knee stop at 408 and 475 N.m. The separate model before it had 1.54 and 1.56.
+- **Two roundings carry this and must be made as drawn:** 5 mm between the plate and its rim, 12 mm where the posts meet the ring.
+- **Screws:** 8x M3x10 flat head per motor. The heads at the knee sit 3 mm deep.
+- Two feet on the inner side for the knee stop's bars. The turn stop's blocks on the ring aren't drawn yet.
+
 ## Strength
 Load: 36 N.m on all three axes at once plus 510 N, the same as for the hip arm. Margin is yield strength divided by stress.
 
@@ -114,4 +124,4 @@ The order comes from the drawing; nobody has tried it with a tool.
 - **Cables:** the leg's cables have to be guided and held so they can't rub, get pinched or pull on a plug. No clips are drawn yet; that needs the real cables. A short in one of them switches the whole robot off, and then it falls.
 - **The covers don't fit any more.** The calf gets about 5 mm wider on each side; thigh and rear of the ankle change too. Not needed for the first steps.
 - No holes for covers yet.
-- **The left lower thigh is made by mirroring the measured file of the right one.** Exported directly it comes out wrong.
+- **Old lower thigh `cnc-thigh-lower`: the left one is made by mirroring the measured file of the right one.** The new one doesn't need that.
