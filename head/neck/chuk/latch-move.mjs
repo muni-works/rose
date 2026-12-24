@@ -1,0 +1,12 @@
+// pin, button and the screw's dog point in the real arm half, along the whole stroke: overlaps and least air. usage: move.mjs arm.stl
+import fs from'fs';const tri=f=>{const b=fs.readFileSync(f),T=[];for(let i=0;i<b.readUInt32LE(80);i++)T.push([0,1,2].map(j=>[0,1,2].map(k=>b.readFloatLE(96+50*i+12*j+4*k))));return T}
+const H=.05,D=Math.PI/180,A=tri(process.argv[2]),P=tri('latch-pin.stl'),B=tri('latch-button.stl')
+const c20=Math.cos(20*D),s20=Math.sin(20*D),arm=A.map(t=>t.map(p=>[p[0]*c20-p[1]*s20,p[0]*s20+p[1]*c20,p[2]])) // button's line now along +x
+const U0=17.5123,U1=32,V0=-3.2077,V1=3.2,nu=Math.ceil((U1-U0)/H),nv=Math.ceil((V1-V0)/H)
+const cols=M=>{const g=Array.from({length:nu*nv},()=>[]);for(const[a,b,c]of M){const d=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(Math.abs(d)<1e-10)continue;const f=(k,o,n,F,G)=>Math.min(n,Math.max(0,G((F(a[k],b[k],c[k])-o)/H)));for(let i=f(0,U0,nu-1,Math.min,Math.floor);i<=f(0,U0,nu-1,Math.max,Math.ceil);i++)for(let j=f(1,V0,nv-1,Math.min,Math.floor);j<=f(1,V0,nv-1,Math.max,Math.ceil);j++){const x=U0+i*H,y=V0+j*H,v=((x-a[0])*(c[1]-a[1])-(y-a[1])*(c[0]-a[0]))/d,w=((b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]))/d;if(v<0||w<0||v+w>1)continue;g[i*nv+j].push(a[2]+v*(b[2]-a[2])+w*(c[2]-a[2]))}}g.forEach(q=>q.sort((x,y)=>x-y));return g}
+const mv=(M,u,z)=>M.map(t=>t.map(p=>[p[0]+u,p[1],p[2]+z]))
+const cmp=(g,h)=>{let v=0,air=9,at=0,bad=0;for(let k=0;k<g.length;k++){const p=g[k],q=h[k];if(p.length%2||q.length%2){bad++;continue}for(let a=0;a<p.length;a+=2)for(let b=0;b<q.length;b+=2){const l=Math.min(p[a+1],q[b+1])-Math.max(p[a],q[b]);if(l>.02){v+=l*H*H;at=(U0+Math.floor(k/nv)*H).toFixed(1)}else air=Math.min(air,Math.max(0,-l))}}return`${v.toFixed(3)} mm3${v?' at '+at:''}, up/down air ${air.toFixed(2)}${bad>40?` (${bad} odd)`:''}`}
+const dog=[];for(let i=0;i<40;i++){const a=i*9*D,b=a+9*D,p=(t,z)=>[27+.75*Math.cos(t),.75*Math.sin(t),z];dog.push([p(a,2.85),p(b,2.85),[27,0,2.85]],[p(a,4.1),p(b,4.1),[27,0,4.1]])}
+const ga=cols(arm),gd=cols(dog)
+for(const s of[0,.36,.72,1.08,1.44]){const zp=4.5-Math.tan(60*D)*s,gp=cols(mv(P,21.5,zp)),gb=cols(mv(B,23-s,5.232));console.log(`button in ${s}: pin top ${(zp+7-9.5).toFixed(2)} over the face | pin-arm ${cmp(gp,ga)} | button-arm ${cmp(gb,ga)} | pin-button ${cmp(gp,gb)} | screw-button ${cmp(gd,gb)} | button's end at ${(30.7-s).toFixed(2)}`)}
+for(const s of[-.1,1.5]){const gb=cols(mv(B,23-s,5.232));console.log(`button ${s}: screw-button ${cmp(gd,gb)}`)}
