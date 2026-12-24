@@ -89,7 +89,7 @@
 ;; Rev A2: INP_G (HS_PCH, MCU PD6, through C57) and INP (HS_INP, MCU PC13) are independently sequenced by firmware with 100k
 ;; pull-downs so Q4/R10 precharges VBUS48 with all ports off (~30 ms) before Q2/Q3 close.
 ;; C57 with R76 ends the pulse after 30 to 75 ms whatever the program does (INP_G: on at 2 V, off at 0.8 to 1.2 V).
-;; Dead short: 25 W for that time, 2 J at most in R10. OPEN: check against R10's pulse curve.
+;; Dead short: 25 W for that time, 2 J at most in R10. TE's curve allows about 50 W for one 75 ms pulse, 25 to 30 W for 1000 pulses 10 s apart.
 
 [part "RS1" "Device:R_Shunt" "1m 4-term (WSK25121L000FEA)" SHUNT
   #["1" "VIN" "4" "VIN_S" "2" "HS_SNSP" "3" "HS_SNSN"]]
