@@ -68,4 +68,4 @@ Fine grid, 1 mm blocks. Each value is the average of the 40 mm3 with the most st
 - Fatigue, for everything here. Not calculated.
 - The clamping rings for the bearing aren't drawn.
 - Handle for the hoist: not drawn. **Nothing hangs from this frame until it is, and has been tested with weights.**
-- A real battery, converter and board to check the room.
+- A real battery, converter and board to check the room. **Measure the plugs on the board's front, wires plugged in, before the cover is drawn:** 15 mm of room, not confirmed for the battery plug (about 9 to 10 expected) and the Molex plugs (no drawing).
