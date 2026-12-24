@@ -1,3 +1,6 @@
+**WITHDRAWN: never order commit 284e3508, nor any version before it (coordinator, 2026-12-24). `fab/` has a withdrawn version too until this note is gone.**
+All five current shunts (`RS1`, `RS11` to `RS14`) sit on the wrong footprint. Our 1 and 2 mOhm parts have terminals 2.21 mm long, the pads are those for 1.19 mm (Vishay 30108, page 2). About 1 mm of bare terminal at battery voltage lies over other nets, `STOP_KILL` among them, with only solder mask between. Other parts have metal past their pads too. Being fixed.
+
 **2026-12-23: circuit for the first robot (90 x 75 mm). Reviewed by the coordinator. Routed again after the check for single broken parts. Not released for order. DO NOT ORDER.**
 - `nerv.loon` and `nerv.kicad_sch` are new. **`place/`, `renders/`, `SPEC.md` and `VALUES.md` still describe the old 85 x 56 board.** `fab/` has the order files of this board. The log is in `HISTORY.md`.
 - Pack: 12 cells, own BMS, XT60 (still to be confirmed on the pack, see the parts around the board). Charging goes straight to the pack, never through this board. Gone: Ethernet, neck and hart CAN, panel and HAT plugs, the INA228, port 5.
