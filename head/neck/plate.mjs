@@ -13,6 +13,10 @@ body,...['spigot','pocket','latch','ramp'].map(get),...['lug0','lug1','lug2'].ma
 const cut=['pocket','latch','ramp']
 A.forEach((a,i)=>{const x=R*Math.cos(a*Math.PI/180),y=R*Math.sin(a*Math.PI/180)
  L.push(`[let shaft${i} ${cyl(x,y,1.7,SEAT-1,8)}]`,`[let bore${i} ${cyl(x,y,3.1,-6.9,1.9)}]`,`[let sink${i} [translate ${f(x)} ${f(y)} -8.55 [cone 1.7 3.35 1.66]]]`);cut.push(`shaft${i}`,`bore${i}`,`sink${i}`)})
-L.push(`[let slot [translate -22 4 ${SEAT-1} [cube 3 8 ${f(-6-SEAT+1)}]]]`,`[let groove [translate -26 4 ${SEAT-1} [cube 5.5 8 3.4]]]`);cut.push('slot','groove')
+// slot under the ring's six wire lands, r 17.4 to 22.6, 153 to 179 degrees, corners 1.5 for a 3 mm cutter. The groove leads out sideways, 10 wide, 2.4 deep
+const D=Math.PI/180,arc=(cx,cy,r,a,b,n)=>Array.from({length:n+1},(_,i)=>{const t=(a+(b-a)*i/n)*D;return`${f(cx+r*Math.cos(t))} ${f(cy+r*Math.sin(t))}`})
+const slot=(r0,r1,a,b,c)=>{const P=[],o=Math.asin(c/(r1-c))/D,i=Math.asin(c/(r0+c))/D,at=(r,t)=>[r*Math.cos(t*D),r*Math.sin(t*D)]
+ P.push(...arc(...at(r1-c,a+o),c,a-90,a+o,8),...arc(0,0,r1,a+o,b-o,16).slice(1,-1),...arc(...at(r1-c,b-o),c,b-o,b+90,8),...arc(...at(r0+c,b-i),c,b+90,b-i+180,8),...arc(0,0,r0,b-i,a+i,16).slice(1,-1),...arc(...at(r0+c,a+i),c,a+i+180,a+270,8));return P.join('  ')}
+L.push(`[let slot [extrude 0 0 ${f(-6.2-SEAT+1)} [sketch 0 0 ${SEAT-1} 1 0 0 0 1 0 #[[polygon #[${slot(17.4,22.6,153,179,1.5)}]]]]]]`,`[let groove [translate -26 1 ${SEAT-1} [cube 7 10 3.4]]]`);cut.push('slot','groove')
 L.push('[pipe body',...cut.map(c=>`  [difference ${c}]`),'  [union spigot] [union lug0] [union lug1] [union lug2]]')
 fs.writeFileSync(process.argv[3],L.join('\n')+'\n')

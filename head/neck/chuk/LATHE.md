@@ -58,7 +58,7 @@ By hand, same sum as in `arm/tool/chuk-spring-load.mjs`, nothing tested. Each le
 
 **Printed gauges:** the two on `claude/skul-cooling` (`head/neck/chuk/gauge/`) stay valid. They only try the motor side: bolt holes, pins and flat face, and those are the same. Not printed yet, on the later print list.
 
-**Open:** the head's own contact ring isn't drawn yet, so its contacts get this check when it is.
+**With the head's own contact ring** (`../ring/RING.md`): both files, ground first, no wrong pairs.
 
     sha256 arm-rs00-lathe.stl 4a17cdbdb9579e6a9d6eb20c02d8175ca4d48bd541d36c131f68c604dc3ae517
     sha256 arm-el05-lathe.stl c61a748eb8a795fe4d3bbcba18999a4416f4c9e8c412b00a67b6d84abf8b5220
