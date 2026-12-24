@@ -14,6 +14,8 @@ Once, not per session. Until all of it is ticked, there is no session at all.
 - [ ] **A separate battery cut-off** in the pack's lead, outside the robot, that can break the full current at 58 V DC.
 - [ ] **Every motor's torque limit and joint limits are written into the motor and read back.** No motor is enabled otherwise. Hip and knee 26 N.m, waist 8.5. Hip yaw (45 degrees each way) and ankle roll (20 each way) have no metal stop, only this limit.
 - [ ] **nerv's first power-up is done,** with every step in its status page passed (`electronics/nerv/STATUS.md`).
+- [ ] **The metal of the RS06's turning disc is known,** line 14 in [`RS06.md`](body/measure/RS06.md), and strong enough for its M4 threads. Four joints per leg hang on them. **Until then the robot never stands on its legs without the hoist.**
+- [ ] **Before the robot ever leaves the hoist:** a straight arm hitting the floor is solved, together with free falls. In simulation that hit puts up to 6 kN and 316 N.m on the shoulder. Chest and shoulder are sized for 199 N.m. **Today's metal isn't made for it. Open.**
 - [ ] **All metal of the robot is joined,** measured as in [`BENCH.md`](body/BENCH.md), section 8.
 
 **Only for walking on the battery:** the program keeps everything under 28 A, worked out again every 5 ms, and under 15 A on average over any 1 s. Written, read back and tested.
@@ -35,8 +37,9 @@ Once, not per session. Until all of it is ticked, there is no session at all.
   - **No screw is missing at the ring in front of each hip-pitch motor,** all paint marks in one line. The two lowest holes are empty on purpose. (For the new legs and pelvis, not drawn yet.)
 - [ ] 5. **Support:** wheels locked, 0.8 m clear all round, main strap and second strap on, no strap touches the head. Both pins of the bow are in, with their split pins. **Don't lift the robot by the head.**
   - **All eight lug screws are tight:** the paint mark across each head and lug is in one line. If not: no session until it's tightened again (outer pair 7 N.m, inner pair with the flat heads 4) and marked anew. Both straps hang on them.
-  - **Slack, measured in the pose the robot is held in:** at most 50 mm for standing and walking.
-    How: feet flat on the floor, in that pose. Raise the hook slowly until the load cell first shows 20 N, the feet stay down. Measure the height of the hook above the floor with a tape. Lower it by 40 mm, never more than 50, and measure again. Write both heights down. Do this before the feet leave the floor for the first time, and again after every change of strap, pose or hoist position. The parts are sized for 100 mm: that is reserve, not room to use.
+  - **Slack: at most 50 mm. More than 50: no session.** Measured before every session, standing upright with the legs straight, and again after every change of strap or hoist, even a small one.
+    How: feet flat on the floor, legs straight. Raise the hook slowly until the load cell first shows 20 N, the feet stay down. Clamp the stop on the hoist's mast right under the hook's carriage. Lower the hook until the **gauge** just fits between the two: a metal bar 40 mm long, with a 50 mm bar on the same chain. **The 40 fits, the 50 doesn't.** No tape measure by eye. Do this before the feet leave the floor for the first time.
+    Why so strict: with 100 mm a straight hanging arm hits the floor in a fall, and the shoulder isn't sized for that (simulated). The other parts are sized for 100
   - **Held squat:** none, the load cell shows a pull. Knees bent at most 80°.
   - The second strap is 0.3 m longer and doesn't count as slack. Squat tests with their own written procedure and a dummy head may differ while the robot moves.
 - [ ] 6. **Floor flat and level** over the whole area where the robot stands or can fall. Lay a 1 m straightedge everywhere: **no edge, rug or cable over 2 mm,** the stop cable neither. Slope at most 1°. In simulation the robot tipped over with 5 mm under one heel on a 3° slope.
@@ -45,6 +48,7 @@ Once, not per session. Until all of it is ticked, there is no session at all.
   - not before the new chest and waist parts are built and measured, the first RS02 has passed its brake check, and the coordinator has said yes in writing. Until then raised arms are tied down or left off, and no arm goes more than 60° outward
   - only in the support, or seated without it as in [`MINI-TO-WALKING.md`](body/MINI-TO-WALKING.md), "Testing a raised arm". With its own written procedure: bow and lugs of the support are in the way of a raised arm, some poses touch from 75° on ([`SUPPORT.md`](body/SUPPORT.md))
   - **no arm above 60°, forward, back or outward, on any robot. Not under power, and not lifted by hand and let go,** also not in this support or seated. Two arm parts don't hold a drop from overhead yet ([why](arm/study/layout/SHEET.md#every-part-against-every-stop)). **The robot hangs upright on the hoist, less than 10° of lean before an arm goes up. If it leans more, the arm comes down first.** If the power goes with an arm above 60° anyway, that counts as a hit: checks as after a fall. Coordinator, 2026-12-24. This comes before every other line here that would allow more
+  - **with the new legs raised arms stay closed on the hoist too:** in simulated falls they put up to 249 N.m of tilt on the shoulder without touching a stop. Chest and shoulder plate are sized for 199. J2's stop would also see 9.1 J, and its limit is 8
   - **nothing in the hand of an arm raised above level**
 - [ ] 8. **Charger out. Charge only with the battery cut-off open:** nothing on the robot notices a charger. **Stop cable plugged in,** hanging free from the frame with a loop of slack.
 
