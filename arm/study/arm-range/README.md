@@ -1,58 +1,32 @@
-# Arm range like a Booster K1, and what happens when the power goes (2026-12-22)
+# Arm range, and what happens when the power goes (2026-12-22)
 
-**Cam: "arms need full range, like a booster k1", and the stronger arm now.** This compares ranges and proposes how to get there. **Nothing here is built, measured or released.** The [do-not-use list](../../build/MINI-BUILD.md) and the limits for first tests stay as they are.
+**Goal: the arm's full range, and stronger parts for it.** This works out how to get there. **Nothing here is built, measured or released.** The [do-not-use list](../../build/MINI-BUILD.md) and the limits for first tests stay as they are. The parts described here are the older arm for 411 mm shoulders; the current one is in [SHEET.md](../layout/SHEET.md) and [LIMITS.md](../layout/LIMITS.md).
 
 - **The range is possible without a new shoulder.** The hidden stop turns 40° forward, so the arm reaches straight up. J2 needs a second stop at its far end. The elbow's shells need a wider opening.
 - **The milled parts alone don't survive a fall from the highest poses.** They do if the motors brake the fall when the power is gone. On paper a quarter of the calculated braking is enough. **Nobody has measured any of it.**
 - **Above the shoulder near people stays closed.** Even with braking the hand still comes down at about 2 to 3 m/s.
 
 ## Ranges
-Degrees from the arm hanging straight down, elbow straight. Makers' zero poses differ, so their figures are converted; the raw values are below.
+Degrees from the arm hanging straight down, elbow straight.
 
-| joint | ours, planned for first tests | ours, with no stop | **Booster K1** | Booster T1 | Unitree G1 | Unitree R1 | Fourier N1 | **proposal** |
-|---|---|---|---|---|---|---|---|---|
-| J1, back / forward | 115 / 140 | no end | **69 / 168** | 69 / 188 | 153 / 177 | 120 / 180 | 170 / 170 | **75 / 180** |
-| J2, inward / outward | 6 / 50 | 25 / 170 | **4 / 184** | 9 / 183 | 91 / 129 | 13 / 142 | 10 / 160 | **6 / 125**, 170 with J1 near 0 |
-| J3, both ways | 190 / 90 | 210 / 120 | **109 / 109** | 128 / 128 | 150 / 150 | 110 / 110 | 105 / 105 | **190 / 90**, as now |
-| J4, elbow, forward / back | 90 / 90 | 130 / 120 | **129 / 39** | 128 / 119 in the model, 120 / 2 in the manual | 120 / 60 | 125 / 56 | 95 / 20 | **125 / 115** |
-| wrist roll | J7, not limited here | | none | none | 113 / 113 | 110 / 110 | 105 / 105 | as now |
+| joint | planned for first tests | with no stop | **proposal** |
+|---|---|---|---|
+| J1, back / forward | 115 / 140 | no end | **75 / 180** |
+| J2, inward / outward | 6 / 50 | 25 / 170 | **6 / 125**, 170 with J1 near 0 |
+| J3, both ways | 190 / 90 | 210 / 120 | **190 / 90**, as now |
+| J4, elbow, forward / back | 90 / 90 | 130 / 120 | **125 / 115** |
+| wrist roll | J7, not limited here | | as now |
 
 - J1 "no end" is the bare motor. J2 to J4 "with no stop" is where our metal touches, without cables.
-- **K1's upper-arm turn and elbow:** its model names them "elbow pitch" and "elbow yaw", its manual "shoulder yaw" and "elbow". I took the manual's names.
-- **T1's elbow contradicts itself** between the maker's model and manual. The model's elbow range is −119 to +95, its upper-arm turn ±128.
-- **Our elbow, forward / back:** with J3 at zero J4 bends outward and inward, not forward. A quarter turn of J3 makes it forward, and half a turn swaps the two sides. So either side can be the forward one: 125° on one arm, 115 on the other, unless J3 stands at its end. Signs from the drawing, check them on the first arm. The K1 bends 129° forward and 39 back.
+- **Our elbow, forward / back:** with J3 at zero J4 bends outward and inward, not forward. A quarter turn of J3 makes it forward, and half a turn swaps the two sides. So either side can be the forward one: 125° on one arm, 115 on the other, unless J3 stands at its end. Signs from the drawing, check them on the first arm.
 - J2's 170 outward isn't the only way up: J1 at 180 also points the arm straight up.
-
-| | ours | **K1** | T1 | G1 | R1 | N1 |
-|---|---|---|---|---|---|---|
-| shoulder to end | 361 mm to the tool face, about 470 to the middle of the grip | **about 395 mm to the ball hand** (model) | about 450 (maker) | about 410 to the palm (model) | 420, upper arm and forearm (maker) | not found |
-| moving arm | 2.95 kg with gripper | **1.6 kg**, no gripper | 2.0 | 3.5 | 3.4 | not found |
-| payload | 0.35 kg, elbow bent | **not stated** | not stated | 2 to 3 kg, pose not stated | 2 to 5 kg, sources disagree | not stated |
-| shoulder torque | 17 N·m peak, 8.5 allowed at J1 | **14** (model) | 38 | 25 | 60 | 54 / 30 |
-| shoulder speed | 43 rad/s unloaded, **2.5 allowed** | **33.5** (model) | 17.6 | 37 | 18.7 | 14.7 / 16.7 |
-
-- Torque and speed come from the makers' model files, except ours and N1's. They look like motor limits, not what the arm does with a load.
-- **None of the five sets of documents mentions a brake in the arm.** K1's manual says the robot goes limp when switched off, N1's says it goes limp at an e-stop. How fast an arm then falls isn't stated anywhere.
-- Nothing here is read from a video.
-
-<details><summary>Sources and raw values, all read 2026-12-22</summary>
-
-| robot | model file (date of its last change) | manual or spec page |
-|---|---|---|
-| K1 | [K1_22dof.urdf](https://github.com/BoosterRobotics/booster_assets/blob/main/robots/K1/K1_22dof.urdf), 38a0ae84, 2026-08-28: shoulder pitch −168/69, roll −94/93, turn ±108, elbow −128/47 | [Booster](https://docs.booster.tech/docs/product-manual/k1/getting-started/specifications/): −169/69, ±94, ±109, −129/39 |
-| T1 | [T1_23dof.urdf](https://github.com/BoosterRobotics/booster_assets/blob/main/robots/T1/T1_23dof.urdf), 45588c71, 2026-09-14: −188/69, −93/99, ±128, −119/95 | [Booster](https://docs.booster.tech/docs/product-manual/t1/getting-started/specifications/): −188/68, −94/88, ±128, −120/2 |
-| G1 | [g1_29dof_rev_1_0.urdf](https://github.com/unitreerobotics/unitree_ros/blob/master/robots/g1_description/g1_29dof_rev_1_0.urdf), 7c40519e, 2026-06-16: −177/153, −91/129, ±150, −60/120 | [Unitree](https://www.unitree.com/g1) |
-| R1 | [R1.urdf](https://github.com/unitreerobotics/unitree_ros/blob/master/robots/r1_description/R1.urdf): −180/120, −13/142, ±110, −56/125. [MuJoCo file](https://github.com/unitreerobotics/unitree_mujoco/tree/main/unitree_robots/r1), c598f103, 2026-05-18, has the same ranges | [Unitree](https://www.unitree.com/R1) |
-| N1 | none read | [Fourier](https://support-old.fftai.com/en/docs/GR-X-Humanoid-Robot/Fouriern1/N1_Introduction/): ±170, −10/160, ±105, −20/95 |
-
-Booster's zero pose is arms straight out sideways, so 90° is taken off or added at the shoulder roll. K1's length: 166 mm from the shoulder to the last joint, then 228 mm of forearm mesh.
-</details>
+- **The arm itself:** 361 mm from the shoulder to the tool face, about 470 to the middle of the grip. 2.95 kg moving with the gripper. Payload 0.35 kg with the elbow bent. At J1 17 N·m peak, 8.5 allowed, 43 rad/s unloaded, 2.5 allowed.
 
 ## What full range means for each joint, and what's in the way
 | joint | goal | in the way today | what changes |
 |---|---|---|---|
 | **J1** | 180° forward (straight up), 75° back | the hidden stop ends at +145° free, 84 mm below straight up | **turn stop and post 40° forward.** Free −80 to +185°, solid −105 to +210°, software −75 to +180°. Same parts, same travel, still hidden |
-| **J2** | 125° outward anywhere, 170° with J1 near 0 | the −60° limit, because a fall bends the arm. There's no stop at the far end | braking when the power is gone, and **a second soft stop that ends at −135°, so it starts at −125° and leaves about 115° outward.** Farther only where the chest isn't in the way (the option with J1 near 0). Inward stays −4°, about like the K1 |
+| **J2** | 125° outward anywhere, 170° with J1 near 0 | the −60° limit, because a fall bends the arm. There's no stop at the far end | braking when the power is gone, and **a second soft stop that ends at −135°, so it starts at −125° and leaves about 115° outward.** Farther only where the chest isn't in the way (the option with J1 near 0). Inward stays −4° |
 | **J3** | nothing | cable limits the software to −190 to +90° | nothing |
 | **J4** | 125 / 115° | the shells stop it at 90° | wider openings in the shells. The metal goes to 130 / 120° |
 | **chest E** | | not J1: it turns freely all round, with J2 from hanging to 135° outward (rose, no tolerances, no cables). Beyond 135° the arm can hit the chest when J1 points backward or up | J2's limit depends on J1 in software |
@@ -65,7 +39,7 @@ Booster's zero pose is arms straight out sideways, so 90° is taken off or added
 
 **A stop that allows more than 360° isn't needed.** Straight up in front plus 75° back is 255°, and the present ring gives 265. It would need a loose ring between lug and post, and there's no room in the sleeve for a track.
 
-**What turning the stop costs:** less range backward (75 instead of 115°, still more than the K1), and harder falls onto the back end. Limp arm with 0.35 kg, no braking, same spring:
+**What turning the stop costs:** less range backward (75 instead of 115°), and harder falls onto the back end. Limp arm with 0.35 kg, no braking, same spring:
 
 | robot leans | stop as now, −120 / +145° | **turned, −80 / +185°** |
 |---|---:|---:|
@@ -408,7 +382,7 @@ What padding has to be squeezed to bring that down to a given force, if it pushe
 **So 71 is the better figure.** The 8 mm go into tolerances, a stiffer bracket and the cable. **With J1's rings in front of the plate about 5.5 mm of them are used up,** so only 2 are left. The gap between the arm's knob and the chest's skin shrinks by the same 5.5, from about 19.5 to 14 with the arm parallel to the chest.
 
 ### J1's spring, bought or made
-**My pick: the two plate rings.** Cam (2026-12-22): "we can buy or make them ourselves." So wound flat wire is out. What any solution has to do: about 8.5 J in the worst fall, 10 with the reserve, within 25° of travel, about 830 N at 53 mm radius. The other solutions are sized for the earlier, larger channel, 42.5 to 65 mm radius and 16 mm high. In the smaller one now proposed they'd fit worse.
+**My pick: the two plate rings.** They have to be something we can buy or make ourselves (2026-12-22), so wound flat wire is out. What any solution has to do: about 8.5 J in the worst fall, 10 with the reserve, within 25° of travel, about 830 N at 53 mm radius. The other solutions are sized for the earlier, larger channel, 42.5 to 65 mm radius and 16 mm high. In the smaller one now proposed they'd fit worse.
 
 | | energy, 20 % to spare | travel | fits 130 mm | when it breaks | temperature | life | price per shoulder, guessed |
 |---|---|---|---|---|---|---|---|
@@ -589,21 +563,21 @@ A pad milled on the front part 3 (23 to 33 mm from J2's axis, 7 and 5.6 mm high)
 - J1's cable cuts aren't in part 2 yet and weren't calculated in this shape.
 
 ### Plain stop and part 2, drawn
-[`lymb_mini_shoulder.loon`](../../lymb_mini_shoulder.loon), **do not make**. Files and what was checked: [MINI-PARTS.md](../../build/MINI-PARTS.md).
+**Older arm for 411 mm shoulders, no longer drawn.** The stop block is still in [`lymb_mini_shoulder.loon`](../../lymb_mini_shoulder.loon), **do not make**. The current plate, part 2 and J2 stop are different, see [SHEET.md](../layout/SHEET.md).
 - **J1:** one lug under part 2's floor, one curved steel block (65 g) on the chest in front, held by the front post's three screws and two pins, one by each end. At 4.3 kN sideways a pin gets 2.8 kN at most if the pins carry it alone, and the block about 450 MPa apart from the sharpest corners. So it has to be 42CrMo4, hardened and tempered to at least 700 MPa yield. Metal meets at −80 and +185°. No rings, no cage.
 - **J2: no extra part.** Metal meets at 2.5 and 189° outward, counted from J1's own plane. [New place for the stop](#j2s-stop-under-the-front-cap): under the front cap.
 - **Part 2 is one milled piece of 7075-T651,** 344 g, and replaces the two bent brackets. J2's axis lies 76 mm in front of J1's face (62 before Cam chose the covered look).
-- **Part 1, the chest plate,** 4 mm 6061-T6, about 90 g, in the same file. Nine countersunk M3 into the RS02. The outline follows rose's posts and isn't final.
+- **Part 1, the chest plate,** was 4 mm 6061-T6, about 90 g. Too weak and replaced: the file now has the current one, 6.35 mm 7075. Nine countersunk M3 into the RS02. The outline follows rose's posts and isn't final.
 - **J1's and J2's cable:** [below](#cables-through-the-shoulder).
 - **Part 2 stays within 53.5 mm of J1's axis from 13.5 to 22 mm in front of its face,** for the chest's skin (rose), and within 60 mm further out. J2's screw heads reach about 62. Its shoulders have feet on the inside to make up for that. J1's plug points 30° off straight down, to the front.
 - **The smooth shoulder cap stays within 74.5 mm of J1's axis, all the way round** (agreed with rose, 2026-12-23), and no bigger than in `arm/study/look/mini_look.loon` closer to the chest. Rose's lugs for the support bow are drawn 5.7 mm away from it. **While those lugs are fitted the arm can't go straight up:** it touches them from about 145° sideways and 125° forward (C). They come off with four M5 screws each once the robot no longer needs the support.
-- **The arm's shells, not the chosen look any more (2026-12-23, the smooth closed ones in `arm/lymb_mini.loon` are the target):** four prints: two closed sleeves and two halves for the forearm. The motors at J2 and J4 stay bare, because part 2 passes 42 mm from J2's axis. The elbow bends 125° to one side (checked in the drawing, metal and shells) and at least 90° to the other. The K1 has 129 and 39.
+- **The arm's shells, not the chosen look any more (2026-12-23, the smooth closed ones in `arm/lymb_mini.loon` are the target):** four prints: two closed sleeves and two halves for the forearm. The motors at J2 and J4 stay bare, because part 2 passes 42 mm from J2's axis. The elbow bends 125° to one side (checked in the drawing, metal and shells) and at least 90° to the other.
 - **Not checked:** the plate on rose's new posts, the chest's skin, the bearing, the cable's bending life.
 
 ### Cables through the shoulder
-[`lymb_mini_cables.loon`](../../lymb_mini_cables.loon), 2026-12-23, **do not make**. Drawn and calculated, never tried with real wire. Right arm, the left one is its mirror image. The same for A and B, only the straight piece up to J2 is 12 mm longer for B.
+**Worked out for the older part 2 (2026-12-23), its drawing is taken out.** It has to be drawn again for the current shoulder. Calculated, never tried with real wire. Right arm, the left one is its mirror image. The same for A and B, only the straight piece up to J2 is 12 mm longer for B.
 
-**The hole in part 2's floor was in the wrong place.** It came out under the arm's round end with 0.5 mm of room. The new way needs changed cuts in parts 1 and 2. **They aren't in the part files yet,** they go in when part 2 is redrawn after Cam's choice.
+**The hole in part 2's floor was in the wrong place.** It came out under the arm's round end with 0.5 mm of room. The new way needs changed cuts in parts 1 and 2. **They aren't in the current part files yet.**
 
 - **Wires:** plus and minus in thin-walled 16 AWG silicone wire (Cooner AS999-16, 2.18 mm, 150 °C), the bonding wire in AS999-18 (1.83 mm), a CAN pair of 1.0 mm wires side by side. Stacked: 7.2 mm. **The usual 16 AWG silicone wire (3 mm) doesn't fit.** Bundled in 60 °C air, calculated: 87 to 102 °C at a lasting 15 A, 138 to 195 °C at a lasting 24 A, over the wire's limit. 3 m there and back loses 0.8 V at 15 A.
 - **J1:** flat spiral between chest plate and part 2, about 2.9 to 3.7 turns, about 0.55 m. By its length 12 to 14 % to spare over the 265°.

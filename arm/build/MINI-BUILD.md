@@ -29,6 +29,8 @@ rose's shoulder without the base (part 1).
 | **J1's plate in 5 mm 6061-T6: not accepted yet** | rose's full calculation holds with post load and spring hit together, and the frame behind it is checked for 12 kN |
 
 ## 1. Parts
+**OUTDATED, DO NOT MAKE (2026-12-24).** These metal parts belong to the older arm, their files are gone. The current ones, 383 mm shoulders, are in [SHEET.md](../study/layout/SHEET.md), screws and purchases in [MINI-PARTS.md](MINI-PARTS.md). The current arm has one RS02 at J2, not two. Sections 1 to 3 wait to be rewritten for it.
+
 Parts 7 and 8 are 5052-H32 sheet, the others 6061-T6. Masses are from the model with holes cut (C).
 
 **Parts 3, 4 and 5 are drawn as milled 6061-T6** (Cam 2026-12-22, thicker version agreed with the coordinator 2026-12-23), in `lymb_mini_folded.loon`. By calculation (block model, ±20 %, guaranteed yield 240 MPa) they start to bend at 118 to 122 N·m at the shoulder. That's 1.5 times the 80 the arm may feel. About 230 g more per arm than the bent ones. **Exported and compared with the drawing 2026-12-23, and the shells now fit them:** they run into the upper shell by about 2 mm and the forearm shell by about 3 to 4. [Which falls that covers](../study/arm-range/README.md#bare-metal-stops-without-anything-soft-2026-12-23).
@@ -44,7 +46,7 @@ Parts 7 and 8 are 5052-H32 sheet, the others 6061-T6. Masses are from the model 
 | 7 | Output spacer Ø29, for J2 (2) and J3 (1) | 1.6 mm (.063") | 0 | 3 | 2 g |
 | 8 | J4 output spacer Ø34 | 1.6 mm (.063") | 0 | 1 | 4 g |
 
-430 g of this moves past J2. The four shell prints per arm are not the chosen look (2026-12-23): the smooth closed shells in `arm/lymb_mini.loon` are the target. All files are in `arm/fab-mini/`, list and prices in [MINI-PARTS.md](MINI-PARTS.md).
+430 g of this moves past J2. The four shell prints per arm are not the chosen look (2026-12-23): the smooth closed shells in `arm/lymb_mini.loon` are the target.
 
 ## 2. Motors
 | joint | motor | mass |

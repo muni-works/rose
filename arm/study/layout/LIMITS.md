@@ -37,7 +37,7 @@ Not to scale. A number closer to zero than -12.5 is never a valid limit: it lies
 - When J2 is in the lower slow zone and another arm joint or the body moves fast, J2 goes out to -15.5 first. Arm swing must not knock on the tab.
 - **The program has to notice a stuck motor in a slow zone:** the position doesn't follow and the torque is over 5 N·m for longer than 0.2 s. Then it cuts that motor's torque. J2 stays off until someone has looked at the tab.
 - **If the motor sticks at its full 17 N·m:** harmless when the arm already lies on the tab. The strip sees 104 MPa at a steady push, its yield is at least 125; if the torque comes suddenly, about 0.06 degrees stay. With a run-up over the 3 degrees it arrives with 0.9 J and the tab stays bent by about 1.3 degrees. At 5 N·m and 10 deg/s nothing stays.
-- **Upper end:** the tab touches at -190.5, but the shoulder cover meets the chest at -191.5 (J1 60 to 100) to -192.5 (J1 0). So 3 degrees past vertical, as the K1 does, doesn't fit, and the tab can't bend far there before the covers press on each other.
+- **Upper end:** the tab touches at -190.5, but the shoulder cover meets the chest at -191.5 (J1 60 to 100) to -192.5 (J1 0). So 3 degrees past vertical doesn't fit, and the tab can't bend far there before the covers press on each other.
 - Both arms can point straight up at the same time: they stand parallel, 297 mm apart, with the head between them.
 
 ## Far end when J1 is turned

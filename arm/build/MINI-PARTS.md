@@ -3,79 +3,84 @@
 **DO NOT MAKE, DO NOT ORDER.** Rose's chest and the tool end (skul) aren't final yet, and nothing gets ordered without Cam's OK.
 Prices: **list** = seen on a shop's page earlier in 2026, may have changed. **guess** = my own figure, no quote, could be off by half.
 
-**New arm, 383 mm wide (2026-12-24): the table "Have made" below is out of date.** The current metal parts with weights and guessed prices are in [SHEET.md](../study/layout/SHEET.md), about $1,650 for one arm at one piece each. **Spares to order with them:** two J2 tabs, one set of elbow pieces (two arcs) and one of J4's stop rings per arm, about $105 together, guess. Plus one 0.3 mm feeler gauge. A new tab is also the gauge for the old one.
+This is the arm for 383 mm wide shoulders (2026-12-24). Strength, limits and what is still open: [SHEET.md](../study/layout/SHEET.md).
 
 ## Buy
-| what | right + left | each | sum | |
+| what | for both arms | each | sum | |
 |---|---:|---:|---:|---|
-| RS02 (J1, 2 × J2, J3) | 8 | $175 | $1,400 | list, OpenELAB. $190 at Amazon |
+| RS02 (J1, J2, J3) | 6 | $175 | $1,050 | list, OpenELAB. $190 at Amazon |
 | RS00 (J4) | 2 | $152 | $0 | two are here |
 | EL05 (J7) | 2 | $82 | $82 | one is here. "EduLite 05" is the same motor: RobStride's EL05 manual has that name on its cover |
+| bush 20/23 x 7 (J2's far side) | 2 | $5 | $10 | guess |
 | screws and pins, below | 1 lot | | $40 | guess |
-| wire (plus and minus Cooner AS999-16, bonding AS999-18, thin CAN pair), plugs (XT30 2+2) | 1 lot | | $80 | guess |
+| wire and plugs | 1 lot | | $80 | guess. Not settled: J1's and J2's cable has to be laid out again |
+| feeler gauge, 0.3 mm | 1 | | $10 | guess |
 
 ## Have made
-**Parts 2 to 5 are drawn for 411 mm wide shoulders and not used for now (2026-12-23):** the shoulders get narrower again, so these shapes will change. Nothing is released. Out of date: `1-chest-plate` (the way for J1's cable changes, [why](../study/arm-range/README.md#cables-through-the-shoulder)) and every STL or STEP made before that day. `2-turret` still gets its cable cuts.
+Files are in `arm/`, the left arm's shapes in `lymb_mini_left.loon`. **Right and left aren't interchangeable, mark them.** Prices at one piece each.
 
-| file in `arm/fab-mini/` | material | right | left | each | sum, guess |
-|---|---|---:|---:|---:|---:|
-| **OUT OF DATE** `1-chest-plate`, `-left` (same cut, countersinks on the other face) | 6061-T6, 4 mm | 1 | 1 | 91 g | $90 |
-| `1-stop-block`, `-left` | 42CrMo4, hardened and tempered, 700 MPa yield or better | 1 | 1 | 59 g | $180 |
-| `2-turret`, `-left`, new shape, cable cuts still missing | 7075-T651, milled | 1 | 1 | 344 g | $520 |
-| `3-right` (front, with J2's stop pad) and `3-left` (back) | 7075-T651, milled | 1 + 1 | | 143 + 135 g | $160 |
-| `3-left-pad` (front, with the pad) and `3-right-plain` (back) | 7075-T651, milled | | 1 + 1 | 143 + 135 g | $160 |
-| `4-upper` | 7075-T651, milled | 1 | 1 | 150 g | $250 |
-| `5-forearm` | 7075-T651, milled | 1 | 1 | 185 g | $250 |
-| `7-spacer` | 5052, 1.6 mm | 3 | 3 | 2 g | $30 |
-| `8-spacer-j4` | 5052, 1.6 mm | 1 | 1 | 4 g | $10 |
+| part | file | material | per arm | weight | each, guess |
+|---|---|---|---:|---:|---:|
+| shoulder plate | `lymb_mini_shoulder.loon` | 7075-T651, 6.35 mm | 1 | 150 g | $40 |
+| J1's stop block | `lymb_mini_shoulder.loon` | 42CrMo4, hardened and tempered, 700 MPa yield or better | 1 | 58 g | $180 |
+| 2 | `lymb_mini_part2.loon` | 7075-T651 | 1 | 246 g | $520 |
+| 3: front plate, rear plate, cup | `lymb_mini_part3.loon` | 7075-T651 | 1 + 1 + 1 | 73 + 104 + 44 g | $490 together |
+| 4 | `lymb_mini_part4.loon` | 7075-T651 | 1 | 116 g | $250 |
+| 5 | `lymb_mini_part5.loon` | 7075-T651 | 1 | 139 g | $250 |
+| J4's stop ring | `lymb_mini_part5.loon` | 7075-T651 | 1, and 1 spare | 12 g | $80 |
+| elbow pieces, same on both arms | `lymb_mini_part5.loon` | 3003-O, 5 mm sheet | 2, and 2 spare | 1.6 g | $15 a pair |
+| J2's tab, same on both arms | `lymb_mini_j2_tab.loon` | 5083-O, 7 mm sheet | 1, and 2 spare | 14 g | $5 |
+| bearing pin, M16x1 | **not drawn yet** | steel, turned | 1 | about 44 g | $40 |
 
-**Parts 2 to 5 are 7075-T651 (coordinator, 2026-12-23), and the plate's certificate has to come with them.** It must show T651 and at least this yield strength:
-- **parts 3, 4 and 5: 435 MPa.** Plate up to 50.8 mm is guaranteed to 462. The part 3 with the pad and part 5 are 54 mm deep and need the next size, guaranteed to 441.
-- **part 2: 400 MPa.** It now stands 96 mm tall, so it has to be cut with its 80 mm side across the plate, and plate from 76.2 to 88.9 mm is only guaranteed to 400.
+A new tab is also the gauge for the old one. Order text for the two soft sheets: [SHEET.md](../study/layout/SHEET.md#order-text-for-the-two-soft-sheets).
 
-Minimums from [Gould Alloys' sheet](https://gouldalloys.com/resources/data-sheets/view/Aluminium-Alloy-QQ-A-25012-T651-Plate_221), read 2026-12-23.
+**Every 7075 plate and block needs its certificate:** T651, and at least 435 MPa yield and 510 breaking in the thickness that's bought. Thicker blocks are guaranteed less, so check part 2's block before ordering ([Gould Alloys' minimums](https://gouldalloys.com/resources/data-sheets/view/Aluminium-Alloy-QQ-A-25012-T651-Plate_221)).
 
-## Print (PA12, 2 mm wall)
-
-**Not the chosen look, do not print (2026-12-23).** The smooth closed shells in `arm/lymb_mini.loon` are the target. These four stay only for reference.
-| file | right | left | each |
-|---|---:|---:|---:|
-| `shell-1-upper` | 1 | 1 | 35 g |
-| `shell-2-elbow`, `-left` | 1 | 1 | 17 g |
-| `shell-3-forearm-a`, `-left` | 1 | 1 | 42 g |
-| `shell-4-forearm-b`, `-left` | 1 | 1 | 25 g |
-
-About $200 from a print shop (guess), about $10 of material on our own printer.
+## Print
+**No print files yet.** The smooth closed covers are the chosen look, `arm/lymb_mini.loon`. Not in the sum.
 
 ## Sum
-**About $3,500 for both arms,** $2,800 to 4,400 likely (7075 adds about $180, a guess). $1,480 of it is motors. Without shipping, duty and grippers.
+| both arms | |
+|---|---:|
+| motors | $1,132 |
+| milled parts, plate, soft pieces | $3,300 |
+| stop blocks and bearing pins | $440 |
+| spares (two tabs, a pair of elbow pieces, a ring per arm) | $210 |
+| bush, screws, wire, gauge | $140 |
+| **together** | **about $5,200** |
+
+The milled parts are guesses, so $3,200 to 7,300 is possible. Without covers, hands, shipping and duty.
 
 ## Screws, for one arm
+All class 12.9. **Too long is as bad as too short:** most of these holes are blind, or have a motor behind them. Measure each thread in a real motor first, before any screw is bought.
+
 | where | screw | how many |
 |---|---|---:|
-| J1's motor to the plate | M3×10 flat head | 9 |
-| stop block and plate to rose's front upright | M4×16 | 3 |
-| plate to rose's rear upright | M4×14 | 2 |
-| stop block to plate | hardened pin 4 × 7, flush at the back | 2 |
-| J1's output to part 2 | M4×20, **cut to 18** | 6 |
-| J2's outputs to part 2 | M4×10, **class 12.9** | 12 |
-| J2 to part 3 | M3×10 flat head | 18 |
-| J3 to part 3 | M3×10 flat head | 6 |
-| J3's output to part 4 | M4×16, **cut to 14**, class 12.9 | 6 |
-| J4 to part 4 | M3×10 flat head | 4 |
-| J4's output to part 5 | M3×10, **class 12.9** | 6 |
-| J7 to part 5 | M3×16 | 4 |
-| shells | M3×8, one M3×16 with washer at J7 | 8 + 1 |
+| J1's motor to the shoulder plate | M3x12 countersunk | 9 |
+| plate and stop block to rose's uprights | M4x20 countersunk, flush | 8 |
+| stop block to plate | 4 mm pin | 2 |
+| part 2 to J1's output | M4x20 cap head | 6 |
+| part 2 to J1's output | 4 mm pin | 3 |
+| part 2 to J2's output | M4x12 low head | 6 |
+| J2's motor to part 3's front plate | M3x12 countersunk | 7 |
+| J3's motor to the cup | M3x10 countersunk | 6 |
+| plates to the cup's ring | M3x12 countersunk | 4 |
+| plates to the cup's posts | M3x8 countersunk | 4 |
+| plates to the cup | 3 m6 x 8 pin | 4 |
+| J2's tab | M4x10 countersunk | 2 |
+| J2's tab | 4 m6 x 10 pin | 2 |
+| part 4 to J3's output | M3x18 low head | 6 |
+| J4's motor to part 4 | M3x8 cap head | 4 |
+| stop ring to J4 | M3x6 countersunk | 6 |
+| stop ring to J4 | 3 mm pin | 2 |
+| part 5 to J4's output | M3x12 low head | 6 |
+| J7's motor to part 5 | M3x16 cap head | 4 |
 
-**Screw depths, checked against RobStride's 3D files (2026-12-23).** The rule: hole depth minus 1.5 mm at an output, minus 1.0 at a front or back.
-- **RS02's M4 output holes are 6 mm deep** in the 3D file; the manual (p. 7) says at least 7. The cut lengths reach 4.4 to 4.5 mm in and are right for 6. **To measure on the first RS02 that arrives, before any screw is cut:** the depth of these six holes, from the turning disc's face.
-- **J7's thread only starts 1.9 mm behind its back face:** an M3×14 would hold on 3 mm of thread, the M3×16 holds on 5.
-- **J4's screws keep the rule at both ends now:** 3.0 of 4 mm at the back (7.0 mm of metal under the heads) and 3.4 of 5 at the output (5.0 mm of metal and M3×10 instead of M3×12, so the heads stay under the elbow's round cap).
-- **The coupling's M4×6 in the EL05** reach 2.4 of 3 mm, closer than the rule allows. Accepted (coordinator, 2026-12-23) only if the real hole depth is measured on an EL05 before metal is ordered.
+**Hole depths,** from RobStride's 3D files, none measured on a motor:
+- **RS02's M4 output holes are 6 mm deep** in the 3D file, the manual (p. 7) says at least 7.
+- **J3's output, M3:** 5 mm of thread, 6 mm of hole.
+- **J4 (RS00):** 4 mm at the back, 5 at the output, 5.5 in front.
+- **J7's thread only starts 1.9 mm behind its back face,** the hole is 8 mm deep.
+- **The hand's M4x6 in the EL05** reach 2.4 of 3 mm. Accepted (coordinator, 2026-12-23) only if the real hole depth is measured on an EL05 before metal is ordered.
 
-## Checked (2026-12-23)
-Every file was exported and compared with its drawing, metal parts twice with different checks. That only shows whether file and drawing match.
-- **`2-turret`, both arms, new shape (J2 at 76 mm, hidden stop):** for 411 mm, not used for now. The exported files match the drawing within 0.05 mm (1 mm grid, and 0.7 mm with a second check).
-- **Parts 3, 4 and 5, new shapes for 411 mm, not used for now:** only one check so far (0.5 to 0.7 mm grid), nothing thicker than about 1.5 mm differs. The second check can't read their rounded shapes.
-- **All others match,** except the outdated `1-chest-plate`. The shells were only compared with the coarser check, 0.5 mm grid.
-- After any change to a drawing: export and compare again.
+After any change to a drawing: export and compare again.

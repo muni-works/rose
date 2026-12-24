@@ -1,5 +1,7 @@
 # Folded mini: readiness for fab files (2026-12-22)
 
+**OUTDATED (2026-12-24):** this checks the older folded arm. The current metal and what is still open: [SHEET.md](../study/layout/SHEET.md).
+
 **Verdict: not ready.** Parts 3, 4 and 5 now hold the motors the right way and pass the checks below. J1 is an RS02 (Cam, 2026-12-22, final for the first build). Parts 1 and 2 wait for
 the [hidden end stop](../study/mini-j1-stop/HIDDEN.md), which may change them. No real motor has been measured, and vcad can't write cut files yet.
 
