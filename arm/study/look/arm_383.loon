@@ -62,8 +62,9 @@
 [let sleeve [intersection [bx 101.0 -70.0 -90.0 175.5 70.0 90.0] [run UP 5 8 0.0]]]
 ; The seam lies in front of J4's plug, so the plug stays in the upper side and never crosses the turning cover
 ; a tongue on the fixed half reaches 2 mm under the turning half, so nothing shows through the seam
-[let disc [fn [r y0 y1] [translate 175.0 y0 0.0 [rotate -90.0 0.0 0.0 [cylinder-n r [- y1 y0] 96]]]]]
-[pub let low [union [disc 30.3 -17.0 -13.2] [union [difference bend [difference [ball4 1.2] sleeve]] [rear -16.2 [union [ball4 0.0] [difference [difference [ball4 0.4] bend-b] sleeve]]]]]]
+[pub let disc [fn [r y0 y1] [translate 175.0 y0 0.0 [rotate -90.0 0.0 0.0 [cylinder-n r [- y1 y0] 96]]]]]
+[pub let low0 [union [difference bend [difference [ball4 1.2] sleeve]] [rear -16.2 [union [ball4 0.0] [difference [difference [ball4 0.4] bend-b] sleeve]]]]]
+[pub let low [union [disc 30.3 -17.0 -13.2] low0]]
 [let lo [difference [union [bx 100.0 -70.0 6.0 176.5 70.0 90.0] [bx 100.0 33.0 -90.0 176.5 71.0 7.0]] [union [intersection [bx 100.0 -70.0 0.0 400.0 70.0 90.0] [run LT 0 11 0.0]] [intersection [bx 100.0 -70.0 -90.0 400.0 70.0 0.05] [run LO 0 11 0.0]]]]]
 [pub let fore [difference [disc 31.1 -15.7 -12.6] [union [front -15.2 [ball4 0.0]] [difference [rear -15.2 [ball4 1.6]] lo]]]]
 [pub let tip [translate 355.0 0.0 0.0 [rotate 0.0 90.0 0.0 [loft [map [fn [p] [zc [nth p 0] [nth p 1]]] #[#[0.0 24.6] #[2.0 24.4] #[4.0 23.6] #[5.4 22.2] #[6.0 20.5]]]]]]]
