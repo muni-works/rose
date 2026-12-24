@@ -4,12 +4,12 @@
 
 | Nod motor | Value | Why |
 |---|---|---|
-| Torque limit | 0.5 Nm | Holds the head everywhere: at most 0.12 Nm at 0.69 kg, centre 40 above and 2 to 5 behind the axis, at 19 back. 0.08 at 20 down. 0.38 is left to move it, by far enough for slow motion. Friction in the motor and pull of the cables are not known. |
+| Torque limit | 0.5 Nm | Holds the head everywhere: at most 0.12 Nm on an upright robot at 0.69 kg, 0.27 in the worst position a leaning robot can bring it to, 0.04 more to get it moving. Friction in the motor and pull of the cables are not known. Settings and modes: [PLUS-WIRE.md](PLUS-WIRE.md). |
 | Speed limit | 90 degrees/s | Reaching the stop at this speed and torque: about 235 N by hand (`runaway.mjs`). The printed stop finger breaks at about 1,700 N by hand, warm. |
 
-**No power for the neck from a robot port or the battery yet, only from a bench supply limited to 2 A and with a written procedure.** The motors' plus goes through a single contact in the chuk. The neck hangs on the right arm's port, and that trips only at about 12.5 A. That protects the arm's thick wire, not the neck's thin one. By hand, from 50 to the insulation's 150 degrees, cooling left out: 26 gauge takes 1.6 s at 12.5 A and 10 s at 5 A, 22 gauge 10 s and 65 s. A short that takes 10 A at 44 V makes up to 440 W in one spot.
+**No power for the neck from a robot port or the battery, only from a bench supply limited to 2 A and with a written procedure, until something else is decided in writing.** The motors' plus goes through a single contact in the chuk, and no fuse protects it. The neck would hang on the right arm's port, which can't trip below 11.4 A. That protects the arm's thick wire, not the neck's thin one. What can go wrong there, and what to check first: [PLUS-WIRE.md](PLUS-WIRE.md).
 
-**Once that is solved:** set the torque limit in both neck motors and read it back from both **before that port feeds anything else.** By hand, not measured: the two motors draw about 0.1 A at 44 V in normal movement and about 0.2 with both at their limits. One motor without its limit can take up to about 4.3 A at 36 V.
+**Once that is solved:** write the limits into both neck motors and read them back from both **before that port feeds anything else,** after every power-on. By hand, not measured: at 0.5 Nm both motors together draw about 0.12 A at 36 V in normal movement. Both without their limits can take about 15 A at 36 V.
 
 At the full 5.5 Nm across all 39 degrees the hit is 2,000 to 5,000 N by the same hand calculation. That can break the finger.
 

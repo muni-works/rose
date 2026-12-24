@@ -186,7 +186,7 @@
 - [ ] **Neck's foot in the chest's rim:** feeler all round, then again with 100 N on the crown, motor supply off. Under 0.3 anywhere: tell us before turning it with power.
 - [ ] **Contacts in the chuk, power off:** resistance of each of the three grounds and of both computer plus contacts, one at a time. At first assembly and after every fall. Write them down, a failed pin doesn't show any other way.
 - [ ] Warming of one pin at 2 A in the real chuk, with a written procedure.
-- [ ] **Switch-on surge and input capacitance of the RS05,** both motors. Needed for a fuse in the neck's plus wire. **Written procedure and a yes first, nothing gets powered before that.** The maker's manual gives neither.
+- [ ] **Switch-on surge and input capacitance of the RS05,** both motors. Needed to choose what protects the neck's plus wire once it leaves the bench supply ([PLUS-WIRE.md](PLUS-WIRE.md)). **Written procedure and a yes first, nothing gets powered before that.** The maker's manual gives neither.
 - [ ] After the first hours of walking: look for rubbing on the inserts and round the board's holes.
 - [ ] Warm strength of the printed plastic: test bars from the printer that will be used, pulled at 50 C, along and across the layers. The arms count on 31.5 MPa across.
 - [ ] **Trial post, before any arm is printed, and only after a yes to printing it:** one front post alone in the real material. Melt an insert in, look for bulges and cracks at the thin corner (0.6 of plastic left). Tighten to 0.25 Nm, keep it at 50 C for a day, measure what is left of the torque.

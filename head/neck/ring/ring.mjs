@@ -6,8 +6,9 @@ const arc=(r,a,b,step=2)=>{const n=Math.max(1,Math.ceil(Math.abs(b-a)/step));ret
 const sector=(r0,r1,a,b)=>[...arc(r1,a,b),...arc(r0,b,a)]
 // nets by pad number
 const N={1:'GND',2:'MOT_P',3:'PC_P',4:'USB_DN',5:'USB_DP'},IN=[17.55,19.5],OUT=[20.5,22.45]
+// At 150, motors' plus and ground lie side by side: 1.6 between them instead of 1.0, the pins still stay on gold with 0.4 of side play
 // gold faces, from the map: angle -2 to angle + arc. Ground at 90 and the computer's plus go over both rows, ground 90 inside reaches 15 further and closes first
-const gold=[[1,[...arc(OUT[1],88,122),...arc(OUT[0],122,122),...arc(IN[1],122,137),...arc(IN[0],137,88)]],[1,sector(...OUT,148,182)],[2,sector(...IN,148,182)],[3,sector(IN[0],OUT[1],268,302)],[4,sector(...IN,328,360)],[5,sector(...OUT,328,360)]]
+const gold=[[1,[...arc(OUT[1],88,122),...arc(OUT[0],122,122),...arc(IN[1],122,137),...arc(IN[0],137,88)]],[1,sector(20.8,OUT[1],148,182)],[2,sector(IN[0],19.2,148,182)],[3,sector(IN[0],OUT[1],268,302)],[4,sector(...IN,328,360)],[5,sector(...OUT,328,360)]]
 // wires, soldered from below in the plate's slot: 22 gauge on the 1.5 and 1.7 lands, 26 on the 1.3 ones. Both plus lands stay 0.85 off the slot's metal
 const land=[[2,19,158.5,1.5],[1,18.7,166,1.7],[3,19,173.5,1.5],[1,21.35,158.5,1.7],[5,21,166,1.3],[4,21,173.5,1.3]]
 const poly=p=>`(gr_poly (pts ${p.map(q=>`(xy ${q[0]} ${q[1]})`).join(' ')}) (width 0) (fill yes))`
@@ -33,8 +34,8 @@ const L=[`;; Head's contact ring: what the pins in the lower half of the chuk to
 const tr=(p,w,l,n)=>{for(let i=1;i<p.length;i++)L.push(`[EcadTrace ${(p[i-1][0]+C).toFixed(3)} ${(p[i-1][1]+C).toFixed(3)} ${(p[i][0]+C).toFixed(3)} ${(p[i][1]+C).toFixed(3)} ${w.toFixed(2)} "${l}" "${n}"]`)}
 const via=(r,a,n)=>{const p=xy(r,a);L.push(`[EcadVia ${(p[0]+C).toFixed(3)} ${(p[1]+C).toFixed(3)} 0.55 0.3 "${n}"]`)}
 const step=(a,b,s,g)=>{for(let x=a;x<=b+1e-6;x+=s)g(x)}
-L.push(';; motors\' plus: land -> 145, up, face at 150');tr(arc(18.5,145.5,158.5),1.9,'B.Cu',N[2]);tr(arc(18.5,145.5,149),1.9,'F.Cu',N[2]);for(const r of[17.95,18.5,19.05])for(const a of[144.5,147.3])via(r,a,N[2])
-L.push(';; ground: both lands, both faces');for(const r of[21.35])tr(arc(r,143,158.5),2,'B.Cu',N[1]);tr(arc(21.5,143,149),1.9,'F.Cu',N[1]);for(const r of[20.95,21.5,22.05])for(const a of[143,146])via(r,a,N[1])
+L.push(';; motors\' plus: land -> 145, up, face at 150');tr(arc(18.5,145.5,158.5),1.9,'B.Cu',N[2]);tr(arc(18.35,145.5,149),1.6,'F.Cu',N[2]);for(const r of[17.95,18.5,19.05])for(const a of[144.5,147.3])via(r,a,N[2])
+L.push(';; ground: both lands, both faces');for(const r of[21.35])tr(arc(r,143,158.5),2,'B.Cu',N[1]);tr(arc(21.65,143,149),1.6,'F.Cu',N[1]);for(const r of[20.95,21.5,22.05])for(const a of[143,146])via(r,a,N[1])
 tr(arc(21.35,90,143),2,'B.Cu',N[1]);tr(arc(19.6,90,134),2,'B.Cu',N[1]);tr(arc(18.5,90,134),1.9,'B.Cu',N[1]);tr([xy(18.5,90),xy(21.35,90)],2,'B.Cu',N[1]);step(90,120,3,a=>via(20,a,N[1]));tr([xy(21.35,158.5),xy(20,162.25),xy(18.7,166)],1.1,'B.Cu',N[1])
 L.push(';; computer\'s plus: land -> 270, over the 210 gap underneath');tr(arc(18.45,173.5,268),1.8,'B.Cu',N[3]);tr([...arc(18.45,268,270),xy(19,272)],1.8,'B.Cu',N[3]);tr(arc(19.4,270,300),1.8,'B.Cu',N[3]);step(270,300,3,a=>via(20,a,N[3]))
 L.push(';; USB, side by side near the outer edge');tr([xy(21,166),xy(22.2,170),...arc(22.3,171,321),xy(21.5,325)],.25,'B.Cu',N[5]);via(21.5,325,N[5]);tr([xy(21.5,325),xy(21.5,329)],.25,'F.Cu',N[5])

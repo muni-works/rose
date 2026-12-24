@@ -19,6 +19,7 @@ Angles are those of the contact map (`arm/tool/README.md` 1c), looking at the go
 | USB D- | 330 inside | 173.5 outside row | 26 |
 | USB D+ | 330 outside | 166 outside row | 26 |
 
+- **1.6 of bare board between the motors' plus and the ground beside it** (150 inside and outside), so water or metal dust doesn't bridge it easily. Why: `../PLUS-WIRE.md`.
 - 210 stays empty on purpose, an arm has its CAN pair there.
 - **The lower half and the desk base have to use the same USB sides:** D- inside, D+ outside.
 - No hole of the board lies where a pin rests on gold. They sit between the two rows or beside the faces.
