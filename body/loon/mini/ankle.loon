@@ -1,0 +1,97 @@
+; !! DO NOT MAKE: draft. Real motors to be measured, exact STEP file missing !!
+;
+; ankle.loon -- rose mini, new ankle: foot in one piece, cross, two cranks, two rods and the steel pins for the rods' lower ends.
+; Replaces cranks, rods, ankle-cross, foot-lug and foot-plate in leg_mech.loon. Run with VCAD_LOON_PATH=<repo root>. mm. x forward, y left, z up from the waist's zero, standing.
+;
+; PARTS, one leg   foot-l or foot-r, crank-1-l or -r, crank-2-l or -r, and for both legs alike: cross, rod-1, rod-2, rod-pin (2x)
+; FOOT   milled 7075-T651 in one piece: no screws between plate and lugs. 5 mm rubber sole glued under it
+; ROD ENDS   4x male M6, DIN ISO 12240-4 series E, maintenance-free (GAR 6 UK, SA 6 C): bore 6, ball 6 wide, eye 21 across, 36 from ball to thread end, 12 screwed in
+; UPPER ENDS   ball flat on the crank, M6x12 with an extra low head (1.5 high); for crank 2 shortened to 11: longer and it hits the motor
+; LOWER ENDS   on rod-pin, turned steel: 6 mm through the ball, then a 1.5 spacer (6x8) and a 6x0.7 ring; collar 12, M8 into the foot. Set square to its rod, so the ball only has to follow the foot's tilt
+; STOPS  toes up: two 16 mm bars in the shin press on the two slopes in front. Toes down: the round top of the rear lug in the shin's groove. Sideways: 14 mm bars in the pockets under the shin's cheeks
+[use shared.robstride [RS00_OUT_PTS RS00_PIN_PTS]]
+[let D2R 0.017453292519943295]
+[let ZA -534.0] [let YA 79.0]
+[let EX -23.586] [let EY 21.437] [let EZ -8.241]        ; middle of the lower rod ends, from the pin
+[let LEAN1 5.6] [let LEAN2 9.6]                          ; how far each rod leans outward, foot level
+[let WL 13.5]                                             ; half width of the rear lug
+
+[let fold-u [fn [v] [fold [nth v 0] [fn [a b] [union a b]] [slice v 1 [len v]]]]]
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let cx [fn [y z r x0 x1] [translate x0 y z [rotate 0.0 90.0 0.0 [cylinder-n r [- x1 x0] 64]]]]]
+[let cy [fn [x z r y0 y1] [translate x y0 z [rotate -90.0 0.0 0.0 [cylinder-n r [- y1 y0] 64]]]]]
+[let cz [fn [x y r z0 z1] [translate x y z0 [cylinder-n r [- z1 z0] 64]]]]
+[let ext-y [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let ext-z [fn [pts z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten pts]]]]]]]
+[let ext-x [fn [pts x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let arc [fn [cu cv r a0 a1 n]
+  [map [fn [k] [let a [* D2R [+ a0 [* [- a1 a0] [/ [* 1.0 k] n]]]]] #[[+ cu [* r [cos a]]] [+ cv [* r [sin a]]]]] [range 0 [+ n 1]]]]]
+
+; ---- foot, measured from the ankle's crossing point ----
+; plate 8 thick, thinner toward the toes
+[let outline [flatten #[[arc 86.0 15.0 16.0 0.0 90.0 12] [arc -26.0 19.0 12.0 90.0 180.0 10] [arc -26.0 -19.0 12.0 180.0 270.0 10] [arc 86.0 -15.0 16.0 270.0 360.0 12]]]]
+[let plate [intersection [ext-z outline -33.0 -20.0] [ext-y #[#[-40.0 -34.0] #[104.0 -34.0] #[104.0 -28.7] #[62.0 -25.0] #[-40.0 -25.0]] -32.0 32.0]]]
+; rear lug: eye for the tilt pin, rod pins from both sides. Leans back, so it stays clear of the shin's cheeks with the toes down
+[let rear-low [ext-y [flatten #[#[#[-33.0 -26.0] #[-33.0 2.0] #[-18.6 2.0]] [arc -12.6 -19.0 6.0 180.0 270.0 8] #[#[-12.6 -26.0]]]] [- 0.0 WL] WL]]
+[let rear-top [intersection [ext-x #[#[13.5 0.0] #[13.5 34.0] #[-9.0 34.0] #[-9.0 28.0] #[-13.5 4.0] #[-13.5 0.0]] -35.0 -18.0] [intersection [ext-y #[#[-33.0 0.0] #[-34.0 10.0] #[-34.0 34.0] #[-31.8 34.0] #[-20.6 10.0] #[-18.6 5.0] #[-18.6 0.0]] [- 0.0 WL] WL]
+  [translate -36.0 0.0 0.0 [rotate 0.0 90.0 0.0 [cone 23.38 32.71 20.0]]]]]]
+; front eye, and beside it the two slopes for the bars
+[let eye-pts [flatten #[[arc 0.0 0.0 10.0 0.0 180.0 24] [arc -15.0 -20.0 5.0 0.0 -90.0 6] #[#[-15.0 -26.0] #[15.0 -26.0]] [arc 15.0 -20.0 5.0 270.0 180.0 6]]]]
+[let eye [ext-x eye-pts 23.0 34.0]]
+[let slope-pts [flatten #[#[#[19.0 -26.0]] [arc 17.0 -19.0 6.0 270.0 360.0 6] #[#[23.0 -12.0] #[28.0 0.5] #[32.5 2.6] #[42.8 -7.0]] [arc 62.6 -11.0 14.0 200.0 270.0 10] #[#[62.6 -26.0]]]]]
+[let slopes [union [ext-y slope-pts 11.0 27.0] [ext-y slope-pts -27.0 -11.0]]]
+; pockets for the side bars: 5 deep from the pad's top, 4.7 of metal under them
+[let pads [union [cz 0.0 14.0 8.0 -26.0 -23.3] [cz 0.0 -14.0 8.0 -26.0 -23.3]]]
+[let pockets [union [cz 0.0 14.0 2.8 -28.3 -10.0] [cz 0.0 -14.0 2.8 -28.3 -10.0]]]
+; a tool along the axis of a rod pin: local z runs outward from the ball's middle. s -1 = inner rod, 1 = outer rod
+[let on-pin [fn [s lean body] [translate EX [* s EY] EZ [rotate [if [> s 0.0] [- -90.0 lean] [+ 90.0 lean]] 0.0 0.0 body]]]]
+[let pin-hole [union [translate 0.0 0.0 -14.8 [cylinder-n 3.4 10.0 48]] [translate 0.0 0.0 -7.7 [cylinder-n 6.4 12.0 64]]]]
+[let foot0 [pipe [fold-u #[plate rear-low rear-top eye slopes pads]]
+  [difference [cx 0.0 0.0 5.0 -28.8 -10.0]] [difference [cx 0.0 0.0 3.0 -40.0 -20.0]] [difference [cx 0.0 0.0 5.0 15.0 45.0]]
+  [difference pockets]
+  [difference [on-pin -1.0 LEAN1 pin-hole]] [difference [on-pin 1.0 LEAN2 pin-hole]]]]
+[let foot-l [translate 0.0 YA ZA foot0]]
+[let foot-r [mirror 0.0 0.0 0.0 0.0 1.0 0.0 foot-l]]
+
+; ---- cross: 8 mm pin right through sideways, 8 mm pins from front (28 long) and back (24), up against it, each held by an M3 set screw from above ----
+[let cross0 [pipe [bx -17.6 -10.0 -9.0 22.0 10.0 9.0]
+  [difference [cy 0.0 0.0 4.0 -15.0 15.0]] [difference [cx 0.0 0.0 4.0 -25.0 25.0]]
+  [difference [cz 0.0 0.0 1.25 2.0 12.0]] [difference [cz 14.0 0.0 1.25 2.0 12.0]] [difference [cz -11.5 0.0 1.25 2.0 12.0]]]]
+[let cross [translate 0.0 YA ZA cross0]]
+
+; ---- cranks. local: motor's disc at z 0, z toward the rod end, arm along -x, y up when standing ----
+; screws 6x M3x8 flat head, sunk to 4.5 above the disc, one of them under the rod's eye. 3x 3 mm pins 8 long
+; under the motor's edge side it reaches 0.5 lower than the disc, 0.5 above the motor's fixed face
+; the ball sits on the 9.2 mm boss, its middle 3 above that. Crank 1 is 6.2 thick, crank 2 is 5.2. Round the boss the arm is lower, so the rod's eye can lean
+[let RM1 24.49] [let RM2 23.85] [let RE 11.4]            ; crank lengths, room for the eye
+[let at-pts [fn [pts f] [fold-u [map [fn [p] [translate [nth p 0] [nth p 1] 0.0 f]] pts]]]]
+[let crank0 [fn [r outline h eye-room]
+  [let tip [- 0.0 r]]
+  [pipe [ext-z [flatten outline] -0.5 h]
+    [difference [translate 0.0 0.0 -2.0 [cylinder-n 17.8 2.0 96]]]
+    [union [cylinder-n 17.2 h 96]]
+    [difference [translate tip 0.0 0.0 eye-room]]
+    [union [translate tip 0.0 0.8 [cylinder-n 4.6 [- h 0.8] 48]]]
+    [difference [translate tip 0.0 -2.0 [cylinder-n 2.5 10.0 48]]]
+    [difference [translate 0.0 0.0 -2.0 [cylinder-n 4.0 12.0 48]]]
+    [difference [at-pts RS00_OUT_PTS [union [translate 0.0 0.0 -2.0 [cylinder-n 1.65 12.0 32]] [union [translate 0.0 0.0 2.95 [cone 1.65 3.2 1.55]] [translate 0.0 0.0 4.4 [cylinder-n 3.2 3.0 48]]]]]]
+    [difference [at-pts RS00_PIN_PTS [translate 0.0 0.0 -2.0 [cylinder-n 1.5 12.0 32]]]]]]]
+; crank 1: flat floor, and toward the hub it rises a little. crank 2: the floor falls 8 degrees toward the rod
+[let eye-room [fn [z0 a b] [intersection [ext-z [arc 0.0 0.0 RE 3.0 355.5 47] 0.9 8.9] [translate 0.0 0.0 z0 [rotate a b 0.0 [bx -20.0 -20.0 0.0 20.0 20.0 12.0]]]]]]
+; crank 1 has a waist: it turns 45 degrees down and 41 up between two corners of the shin
+[let outline-1 #[[arc 0.0 0.0 16.9 -140.0 138.0 40] [arc -16.0 13.1 4.0 -30.0 -150.0 10] [arc [- 0.0 RM1] 0.0 10.5 60.0 295.0 28] [arc -16.3 -12.3 4.0 150.0 30.0 10]]]
+[let crank-1-l [crank0 RM1 outline-1 6.2 [eye-room 5.8 3.0 -2.3]]]
+[let crank-1-r [mirror 0.0 0.0 0.0 0.0 1.0 0.0 crank-1-l]]
+[let crank-2-l [crank0 RM2 #[[arc 0.0 0.0 16.9 -115.0 115.0 40] [arc [- 0.0 RM2] 0.0 11.8 95.0 265.0 24]] 5.2 [eye-room 4.5 8.0 -2.9]]]
+[let crank-2-r [mirror 0.0 0.0 0.0 0.0 1.0 0.0 crank-2-l]]
+
+; ---- rods, 8 mm round 7075, M6 14 deep in both ends. Rod ends 12 in, glued at the length below (ball to ball) ----
+[let ROD1 146.14] [let ROD2 85.45]
+[let rod0 [fn [l] [let b [- l 48.0]] [pipe [cylinder-n 4.0 b 48] [difference [translate 0.0 0.0 -1.0 [cylinder-n 2.5 15.0 48]]] [difference [translate 0.0 0.0 [- b 14.0] [cylinder-n 2.5 15.0 48]]]]]]
+[let rod-1 [rod0 ROD1]] [let rod-2 [rod0 ROD2]]
+
+; ---- pin for a rod's lower end, turned 42CrMo4 +QT. z 0 = middle of the ball, thread M8 toward the foot, groove for a 6x0.7 ring, 3 mm hexagon socket ----
+; the neck and its cone let the rod end tilt 20 degrees
+[let rod-pin [pipe [fold-u #[[translate 0.0 0.0 -14.5 [cylinder-n 4.0 7.0 48]] [translate 0.0 0.0 -7.7 [cylinder-n 6.0 3.0 64]] [translate 0.0 0.0 -4.8 [cone 6.0 3.9 0.8]] [translate 0.0 0.0 -4.1 [cylinder-n 3.9 1.1 48]] [translate 0.0 0.0 -3.5 [cylinder-n 3.0 9.1 48]]]]
+  [difference [translate 0.0 0.0 4.5 [difference [translate 0.0 0.0 -1.0 [cylinder-n 2.85 3.0 48]] [cylinder-n 5.0 0.8 48]]]]
+  [difference [translate 0.0 0.0 2.6 [ext-z [arc 0.0 0.0 1.75 0.0 300.0 5] 0.0 5.0]]]]]
