@@ -85,6 +85,34 @@ Drawing: `shin.loon`, parts `shin-l` and `shin-r`. It replaces `cnc-shin` of `le
 - **On the inside of the leg the metal fills the groove between knee and calf.** The cover goes over it.
 - Air: at least 1.2 mm to the ankle rods, 1 mm to both ankle motors. The metal clears the lower thigh from 0 to 110 degrees, checked every 5 degrees.
 
+## New ankle
+Drawing: `ankle.loon`. It replaces the cranks, rods, cross, foot lugs and foot plate of `leg_mech.loon`, and fits `shin.loon`. **Do not make yet:** the exact STEP files are missing and nobody has measured a real motor.
+
+| Part, per leg | Made from | Weight | Lowest margin |
+|---|---|---:|---:|
+| Foot `foot-l`, `-r` | milled 7075-T651, one piece | 294 g | 1.51, plate in front of the two slopes, both toe bars at 6 kN each |
+| Crank 1 `crank-1-l`, `-r` | 7075-T651 | 18 g | 1.46 |
+| Crank 2 `crank-2-l`, `-r` | 7075-T651 | 17 g | 1.43 |
+| Cross `cross` | 7075-T651 | 32 g | by hand: its 8 mm pin 1.9 if hardened |
+| Rods `rod-1`, `rod-2` | 8 mm round 7075 | 12 + 4 g | by hand: 3.5 |
+| Two pins `rod-pin` | turned 42CrMo4 +QT, 900 yield | 16 g | by hand: 2.3 |
+
+- Margins are against yielding (7075: 435 MPa), calculated on the drawing's own shape, foot on a 1 or 1.5 mm grid, cranks on 0.5. Rods and cranks at 2.7 kN; the simulated falls gave 2.57, there the cranks have 1.50 or more.
+- **The exported STL files of all parts match the drawing** (24 December 2026): nowhere more than 0.01 mm apart.
+- **Why the foot is milled in one piece:** the lugs' screws were the weakest spot of the two-piece foot. The round corners must be made as drawn, above all the 14 mm in front of the slopes.
+- Range 41 up, 25 down, 17 to each side. Least air: rods 1.5 mm to the foot, upper eye of rod 1 0.6 to the shin, cross 1 beside the cheeks (that's where the bushings' flanges sit).
+- Ankle bars: two 16 mm in the shin's bridge press on the foot's two slopes. For the side there's a pocket under each of the shin's cheeks, for a 14 mm bar.
+
+| Bought, per leg | |
+|---|---|
+| 4 rod ends | male M6, DIN ISO 12240-4 series E, maintenance-free (GAR 6 UK, SA 6 C): ball 6 wide, eye 21 to 22, 36 to the thread's end, 12 screwed in and glued. Ball to ball 146.1 and 85.5 mm |
+| Rod ends to the cranks | M6x12 with an extra low head, 1.5 high. For crank 2 shortened to 11 |
+| Rod ends to the foot | on `rod-pin`, with a 6x8x1.5 spacer and a 6x0.7 ring. The pin's M8 is glued into the foot |
+| Cranks to the motors | 6x M3x8 flat head and three 3 mm pins each |
+| Cross | hardened 8 mm pins: one 36, one 28 (front), one 24 (rear), three M3 set screws |
+| Bushings | 4x igus GFM-0810-10, flange toward the cross |
+| Sole | 5 mm rubber, glued |
+
 ## Strength
 Load: 36 N.m on all three axes at once plus 510 N, the same as for the hip arm. Margin is yield strength divided by stress.
 
