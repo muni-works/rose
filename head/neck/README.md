@@ -1,6 +1,6 @@
 # Neck
 
-**Drawing, do not make.** Two parts are drawn, the chuk plate and the middle part. Nothing is printed or measured on a real part.
+**Drawing, do not make.** Drawn: the chuk plate, the folded tray between the motors and the flat parts of its stops. The arms are being drawn as printed parts. Nothing is printed or measured on a real part.
 
 - **Both motors fit inside the agreed outside** (`layout.mjs`, by hand). The turn motor's back sits 0.6 over the claws of the chuk's arm half, so the contact wires get out between them. Tightest: 0.3 of way for the contact wires over the claws; 0.5 at the turn motor's plug.
 - **Plug:** the RS05's socket is 6.0 deep (RobStride's 3D file). Plug length 11.8 from a seller's listing. **To do: measure the real plug.**
@@ -16,7 +16,24 @@
 - **Chuk plate (`plate.loon`, written by `plate.mjs` from the arm tool's plate):** 6.6 thick, four M3 x 12 flat heads into the motor's back, covered by the contact ring. **Lugs 2.35 thick,** like the arm tool's plate, so a lug 0.2 too thick doesn't jam. Sizes to hold: `arm/tool/gryp-chuk-plate.md`, only the plate here is 6.6 thick.
 - **Its exported file:** closed, 11.77 cm3, nothing over 0.02 off the drawing. Contact check with both final arm halves (16.2 wire channel), straight and with 0.4 of side play and 1.5 degrees of twist: one way in, ground first, enable last, no wrong pairs. The arm tool's pads were used, the head's contact ring is not drawn yet.
 
-## Middle part
+## Tray between the motors (replaces the milled middle part below)
+
+`tray.loon` from `tray.mjs`, `nod-block.loon`, `turn-stop.loon`, `turn-shim.loon` from `stops.mjs`. Cut flat and folded instead of milled.
+
+- **Tray:** one sheet 2.0, two folds with inside radius 2.0. **Hot-rolled S700MC sold with a bend radius of 0.8 x thickness (class D or E).** A cold-rolled 700 grade needs 4 and doesn't fit. Fallback S500MC, 1.0 x thickness. A turned steel pin for the right arm is held by one M4 from inside.
+- **Nod stop:** two blocks of 5.0 aluminium plate, both the same part, one turned over. Each sits on one of the motor's M3 and on a second M3 tapped into the tray. The hole in the tray sets 20 down and 19 back. They stay over z 70, so the head hides them. One C-shaped plate was tried and dropped: it stood 1.7 out of the agreed outside under the chin.
+- **Turn stop at ± 70:** a low M3 head (5.5 across, **2.0 high**; a normal 3.0 head would touch the tray) on the turn motor's fixed front meets two lugs of a flat 2.0 steel plate under the tray. The 0.5 shim below it keeps the lugs off the motor. One part instead of plate and shim would need the lugs pressed up, so they stay two flat parts.
+- **Exported files:** all four closed. Nothing over 0.005 off the drawing on the flat ones. Tray: 847 of 9.1 million points between 0.02 and 0.1, where screw heads meet pin holes.
+- **Strength of the tray before the blocks were changed:** 267 MPa at 100 N on the crown with the motor on its stop, reserve 2.6 on 700 and 1.9 on 500. To be run again with everything drawn. Block's screws by hand: 2,011 N across the worst one at 1,700 N on the finger, a 10.9 M3 gives at about 2,700.
+
+## Printed arms (rough model so far)
+
+- PA12. **31.5 MPa at 50 C across the layers is an estimate,** drawn on past the last measured point at 40 C.
+- Left arm 10 thick, bar 17 high, the finger's outer half 28 wide at the root. 100 N on the crown with the motor on its stop: 14 MPa forward, 15 backward. **Reserve 2.2 and 2.0 at 50 C, 1.8 and 1.6 if warm strength is another 20 % lower.** Coarse, 1.0 blocks.
+- **Room between shell and computer at 50 N, with the rests set by shims** (rough arms, shell in 1.3 blocks): forward 0.59, back 0.90, left 0.66, right 0.77, slanting back 0.82, on the seam 0.64 to 0.77. The smallest spots are beside a rest, so the shims take the print's error out. At the top rear, where there is no rest, 0.92, or 0.62 with a print 0.3 off. For that the edge of the fan's hood was cut back by 0.3. Left, right, slanting and the seam were run before that cut and before the finger's root got wider
+- For moulding later: the 10 thick bodies would become 2 to 2.5 walls with ribs. Not redrawn.
+
+## Middle part (milled, superseded)
 
 `middle.loon`, written by `middle.mjs`. Aluminium 6061-T6 or 6082-T6, milled in one piece, **39 g.**
 
@@ -37,6 +54,13 @@
 
 ## Assembly checklist
 
+- [ ] **Rests in the head, set with shims.** Six rests on the computer's posts face the shell, so a push on the head ends on a rest and not on the computer. They must not touch when nobody pushes. **Gap to set: 0.1 to 0.2 at every rest.**
+  1. No computer in yet. Put a pea of soft modelling clay with cling film over it on each rest.
+  2. Put both shell halves on and tighten their screws as for use. Wait a minute, take them off again.
+  3. Measure each flattened pea in its middle with a caliper, film included. That is the gap.
+  4. Glue on shims of 0.1 steps: shim = measured gap minus 0.15.
+  5. Do it once more with fresh clay. Every rest must read 0.1 to 0.2. Then the computer goes in.
+  Do it again whenever a shell half, a post or an arm is replaced.
 - [ ] Pull on each wire at the waist: none may lift out of its slot or stand above the shell's inner face.
 - [ ] Turn the neck by hand from stop to stop, motor supply off: nothing rubs, no wire pulls on a plug.
 - [ ] Check the finished cable for shorts before any port is switched on.
