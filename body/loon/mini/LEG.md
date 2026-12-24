@@ -38,6 +38,15 @@ Motors per leg: RS06 at hip pitch, hip yaw and knee, two RS00 at the ankle. Hip 
 **New knee and ankle stops, to go into the drawing:**
 - At least 4 mm of metal all round and under each pocket for a bar, **measured in the exported file**, not only in the drawing. The hardest bar presses with 7.2 kN on 23.8 mm2, 303 MPa. The first dent can start at 1.44 times that, the metal round the pocket gives way at 2.7 times (by hand). In the fine calculation the foot's pockets are at 1.37 and everything else at 1.53 or more.
 - No wire behind the knee between the thigh and calf covers.
+- **Knee stop from 110.5 degrees, simulated with 720 falls on the hoist (100 mm slack) and 720 free,** bars of normal hardness, nothing measured:
+
+| | Highest torque | Energy | Knee ends at |
+|---|---:|---:|---:|
+| stumbling, before the strap holds | 359 N.m | 13.1 J | 113.3 |
+| on the hoist, strap holding | 323 N.m | 5.4 J | 112.0 |
+| free fall | 371 N.m | 15.4 J | 113.8 |
+
+- **The parts are still calculated with the higher loads, 408 and 475 N.m.** The lower value with the strap lowers nothing.
 
 ## Strength
 Load: 36 N.m on all three axes at once plus 510 N, the same as for the hip arm. Margin is yield strength divided by stress.
