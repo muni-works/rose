@@ -67,13 +67,13 @@ Motors per leg: RS06 at hip pitch, hip yaw and knee, two RS00 at the ankle. Hip 
 ## New lower thigh
 Drawing: `thigh_lower.loon`, parts `thigh-l` and `thigh-r`. It replaces `cnc-thigh-lower` of `leg_mech.loon`. **Do not make yet:** the exact STEP file is missing and nobody has measured a real motor.
 
-- **524 g each** (186.3 cm3), one piece, milled 7075-T651. It has to be milled: posts, ring and plate are one closed shape in the room between motor and cover.
+- **523 g each** (185.9 cm3), one piece, milled 7075-T651. It has to be milled: posts, ring and plate are one closed shape in the room between motor and cover.
 - **The exported STL files of both sides match the drawing** (24 December 2026): nowhere more than 0.03 mm apart.
 - **Strength, calculated on the drawing's own shape, 1 mm grid, against yielding: 1.50** at the rear post under the ring, **1.66** at the plate round the knee motor. Loads: the simulated falls, and the knee stop at 408 and 475 N.m. The separate model before it had 1.54 and 1.56.
 - **Two roundings carry this and must be made as drawn:** 5 mm between the plate and its rim, 12 mm where the posts meet the ring.
 - **Screws:** 8x M3x10 flat head per motor. The heads at the knee sit 3 mm deep.
 - Two feet on the inner side for the knee stop's bars.
-- **Turn stop:** two blocks on the ring, 30 x 15.2 x 10, from 31 to 46.2 out, about 9 g each. 45 degrees of turn each way. 1.93 at 400 N.m (0.75 mm grid, block and ring only).
+- **Turn stop:** two blocks on the ring, 30 x 15 x 10, from 30 to 45 out, about 8 g each. 45 degrees of turn each way. 1.73 at 400 N.m (0.75 mm grid, block and ring only).
 
 ## Strength
 Load: 36 N.m on all three axes at once plus 510 N, the same as for the hip arm. Margin is yield strength divided by stress.

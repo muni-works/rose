@@ -92,8 +92,8 @@
 ; ---- turn stop: a block on each side of the ring, face at 95 degrees round the turn axis, 3 mm rounding at the foot ----
 [let block-pts [flatten #[[arc 3.0 -182.0 3.0 270.0 180.0 8] #[#[0.0 -175.0] #[-30.0 -175.0]] [arc -33.0 -182.0 3.0 0.0 -90.0 8] #[#[-33.0 -185.6] #[3.0 -185.6]]]]]
 [let block-edge [loft [map [fn [p] [sketch 0.0 0.0 [nth p 0] 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [arc 0.0 0.0 [nth p 1] 0.0 356.25 95]]]]]]
-  #[#[-187.0 43.9] #[-185.0 44.4] #[-182.5 46.2] #[-170.0 46.2]]]]]
-[let block-l [translate 0.0 YC 0.0 [intersection block-edge [rotate 0.0 0.0 5.0 [ext-y block-pts 31.0 50.0]]]]]
+  #[#[-187.0 43.4] #[-182.0 43.9] #[-176.0 45.4] #[-170.0 45.4]]]]]
+[let block-l [translate 0.0 YC 0.0 [intersection block-edge [rotate 0.0 0.0 5.0 [ext-y block-pts 30.0 50.0]]]]]
 [let block-r [translate 0.0 [* 2.0 YC] 0.0 [mirror 0.0 0.0 0.0 0.0 1.0 0.0 block-l]]]
 
 ; ---- holes: eight M3 flat heads in the ring, eight in the plate with their heads 3 deep ----
