@@ -2,14 +2,14 @@
 ; Left arm: mirror image, lymb_mini_left.loon.
 ;
 ; FRAME     as in arm/lymb_mini_part4.loon: x down the arm from J2's axis, y along J2's axis (+y = front), z away from the body. J4's axis at x 175
-; OUTSIDE   exactly the agreed shape, arm/study/look/arm_383.loon, hollowed out: wall 1.8, in front also behind the notch the forearm swings into
+; OUTSIDE   the agreed shape, except the front corner over J4 (see EDGE), arm/study/look/arm_383.loon, hollowed out: wall 1.8, in front also behind the notch the forearm swings into
 ; SEAM      straight, at z -8, on the side facing the body. The pieces stand 0.2 apart
 ; WHY THREE below the seam the notch cuts J4's round end off from the rest, so the lid can't hold it. The line you see is the same
 ; GOES ON   shell from outside, then lid and cap from the body's side. Before that part 5 is off or the elbow straight
 ; HOLDS     lid: one M2.5x10 screw for plastic at the back, x 105, and a snap in front. Cap: two snaps, 0.35 deep, no screw: no room beside part 4 and J4's wire
 ; SITS      with 0.2 of air: pads round the back of J4's motor, ribs on part 4's strap from outside, inside and above
 ; LIP       a ring 1.2 thick reaches under the forearm's round end, so the seam there shows nothing. Open at -48 degrees, where J7's wires come past
-; THIN      the edge over J4 is only 1.0 thick in the agreed shape, 0.4 at the corner in front. The forearm's cover turns 0.6 or more under it, so there is no room for more
+; EDGE      over J4 it is 0.8 to 1.0 thick, there is no room for more: the forearm's cover turns right under it. At the front corner it would run out to 0.4, so it is cut back there in a curve
 ; PRINT     PETG or ASA, 0.4 nozzle. Shell and lid stand on the J3 end (x 101), cap with the seam down, on support, since its tongues stick out there. The round end needs support inside
 ; IMPORT    run with VCAD_LOON_PATH set to the repo root
 
@@ -29,6 +29,9 @@
 
 ; ---- room that stays free: the strap's edge and J4's plug with its wires, open downwards so the shell can go on. The first box takes the thin end off the wall behind the notch ----
 [let way [union [bx 150.0 -14.5 10.0 156.0 32.0 27.0] [union [bx 123.0 -36.2 -9.0 168.0 -26.6 0.0] [bx 136.5 -26.7 -9.0 150.0 -16.5 14.5]]]]
+
+; ---- the edge over J4, cut back in a curve where it would be thinner than 0.8 ----
+[let back [flat #[#[175.7 13.5] #[174.9 16.0] #[173.1 19.3] #[171.0 22.5] #[168.7 26.5] #[166.2 30.5] #[163.4 34.0] #[160.6 36.5] #[157.0 39.0] #[157.0 48.0] #[185.0 48.0] #[185.0 13.5]] 15.0 45.0]]
 
 ; ---- lip under the forearm's round end ----
 [let lip [difference [at4 48.0 [bx 200.0 -20.0 -4.2 210.0 -10.0 4.2]] [difference [disc 29.1 -25.0 -10.0] [union [disc 30.3 -18.4 -13.2] [disc 31.0 -18.4 -16.4]]]]]
@@ -59,7 +62,7 @@
 
 [let above [bx 90.0 -60.0 [+ zs 0.1] 220.0 60.0 60.0]]
 [let below [bx 90.0 -60.0 -60.0 220.0 60.0 [- zs 0.1]]]
-[pub let elbow-shell [difference [pocket b-lid up] [difference [union [pocket b-rear down] [pocket b-tip tip]] [difference [bore 1.05 -10.0 1.2] [difference way [intersection above
+[pub let elbow-shell [difference [pocket b-lid up] [difference [union [pocket b-rear down] [pocket b-tip tip]] [difference [bore 1.05 -10.0 1.2] [difference [union way back] [intersection above
   [union wall [union lip [intersection inside [union ribs [union [pads #[-45.0 -135.0]] [blocks -9.0 2.2]]]]]]]]]]]]
 [pub let elbow-lid [difference [bore 2.65 -60.0 -10.0] [difference [bore 1.45 -20.0 0.0] [difference [ball4 0.8]
   [union [union [tongue t-lid up 1.2] [bump b-lid up]] [intersection below [union wall [intersection inside [blocks -60.0 -8.0]]]]]]]]]
