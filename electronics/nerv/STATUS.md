@@ -149,7 +149,12 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - Near 0 both ways: both are shorted. Any bad reading: no session, port stays locked, board out.
   - **After any dead short at a port, at any distance: replace all four port chips and the breaker chip (`U11` to `U14`, `U2`) and the shorted port's two transistors, even if they measure good** (coordinator, 2026-12-24, first boards). The earlier exception for shorts farther than 30 cm is gone. A trip whose cause isn't known counts as a dead short.
     - Why the other ports' chips and the breaker's too: "the bus can rise faster than TI allows", below.
-    - A planned trip test through a known resistor on a limited supply isn't a dead short.
+    - **A planned test is exempt only if all of this holds** (coordinator, 2026-12-24):
+      - port off before, supply current-limited, no motors connected, main breaker open or the battery not connected at all
+      - the simulation of exactly this setup, with the supply's own output capacitor, stays below 0.5 of the 125 C curve and below 60 V/us at the sense pins of all five chips
+      - it's in the written procedure before the test, with the supply's voltage and current limit
+      - if it goes differently than planned (supply not limited, wrong port, a bang, a trip nobody expected), it counts as a real dead short
+    - So far the short test meets it. The charge rule test with a real short doesn't, see "Bench supply" below. Every other planned test, trip tests through a resistor too, needs its own simulation first.
   - After replacing, also measure each transistor alone, before anything is plugged in. **Point E:** the source legs of `Q21` to `Q24`, the side with four legs, the three next to each other. Plus on E: 0.3 to 0.7 V to C and to D. Minus on E: "open" or above 1.5 V from C and from D.
   - It doesn't show a damaged gate. So the first switch-on afterwards is on a current-limited supply, without motors.
 - **Damaged but not failed: how to recognise a chip like that** (coordinator, 2026-12-24). After every such repair, on the current-limited bench supply, no motors, **before the battery goes back on. All four ports and the breaker, not only the repaired port.** Take the same values on the new board first and keep them: a chip that has moved away from its own first value is suspect even inside the limits.
@@ -351,6 +356,20 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     - **After the test every port has to be proven off before the breaker closes. A port that doesn't go off counts as failed.** The proof: port off, 10 s later a pulse, and after 25 ms the bus must be within 3 V of the battery. A port still on holds it down. That pulse is also the one that fills the bus for the next port. After the last port it's the normal pre-charge.
     - It replaces nothing: meter check before the first switch-on, charge rule, replacement rule and no battery on the ports until tested all stay.
     - It's tested with a real short at the plug, on the bench supply, together with the charge rule. Same written procedure, same yes from Cam and the coordinator.
+    - **Bench supply, simulated 2026-12-24, nothing measured.** Supply limited to 2 A, 30 mohm and 1 uH of leads, its output capacitor with 20 to 40 mohm. No battery, no motors.
+      - **Short test: exempt.** 50.4 V, 1000 uF in the supply, leg and arm, all three transistors: 7 A at most, 0.02 of the 125 C curve, no trip. **At most 0.4 V/us at the four port chips, below 0.1 at the breaker's.** With the breaker open the supply only feeds in through `R10`, 1 A at most.
+      - **Charge rule with a real short, breaker closed: not exempt, counts as a dead short.** It depends on the supply's capacitor, not on its limit. PSMN2R3 and PSMN2R2, the worse of the two (AOLV66935 not run):
+
+        | Capacitor in the supply | Leg, 36 V | Leg, 50.4 V | Arm, 36 V | Arm, 50.4 V |
+        |---|---|---|---|---|
+        | none | 0.07 | 0.11 | 0.07 | 0.10 |
+        | 470 uF | 0.32 | **0.59** | 0.26 | 0.47 |
+        | 2200 uF | **0.81**, trips | **1.26**, trips | **0.64**, can trip | **0.97**, trips |
+
+        At most 27 V/us at the shorted port's chip, 4 at the others, 18 at the breaker's.
+      - **A real short doesn't test the rule well either:** with little capacitance the bus is empty after 0.01 to 0.05 C, far below the limit. With a lot the port's chip trips first.
+      - **Proposed instead, not decided: a known resistor at the plug.** 50.4 V, supply limit 10 A, 2200 uF in the supply. **10 ohm** draws 5 A and reaches 0.15 C after about 30 ms and 0.25 C after about 50 ms. **47 ohm** draws 1.1 A and stays below both charge limits (0.11 and 0.21 C), so only "more than 0.5 A after 100 / 200 ms" can catch it. Simulated switch-on, all three transistors: at most 0.11 (10 ohm) and 0.02 (47 ohm) of the curve, no trip, below 0.1 V/us at all five chips. The breaker opening at 5 A isn't in the simulation, by hand it's about 0.2 V/us on the bus.
+      - **If the rule fails in that test, nothing in hardware stops 5 A.** The 10 ohm resistor then takes 250 W, so it has to stand that until somebody switches the supply off.
   - **Result: the short test works with the board as it is, in the program only. Charging the motors through `R10` doesn't.**
   - **The port chips do run in that state.** They get their supply from the bus and work from 3.2 V. After `EN` they need 60 to 111 ms before they can switch the port on (TI: 1 uF at about 100 uA up to 7.6 V). Meanwhile the bus drops by about 12 V at most.
   - **How the test goes, one port at a time, breaker open:** fill the bus with a pulse, `EN` of the port high, wait until the bus drops (the port is on), then three pulses of 25 ms through `R10`. Look at the bus's **lowest** value in the last 8 ms. Then port off.
@@ -362,7 +381,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     | Arm, 4.1 mF empty | 4.1 | 2.7 |
 
     Limit 2 V, for PSMN2R3 with 75k / 200k and PSMN2R2 with 56k / 150k. It also catches shorts below about 5 ohm. **Never use the average or a single reading:** with a dead short the chip loses its supply, drops the port, the bus rises to as much as 36 V and the port comes back, over and over.
-  - **Port transistor in the test:** the bus capacitors hold 34 mJ (26 uF). In a dead short that gives 6 to 23 A for 0.1 to 0.4 ms, at most 0.08 of the 125 C curve, PSMN2R0 0.22. The curve for 58 V was used, the real voltage is lower.
+  - **Port transistor in the test:** the bus capacitors hold 34 mJ (26 uF). In a dead short that gives 6 to 23 A for 0.1 to 0.4 ms, at most 0.08 of the 125 C curve, PSMN2R0 0.22. That was the rough estimate. The simulation with the bench supply gives 0.02, and at most 0.4 V/us at the five chips. The curve for 58 V was used, the real voltage is lower.
   - **`R10`:** 1.1 J per port at most in the simulation, 1.6 J if the bus stayed at zero for all 75 ms. That's the pulse already checked against TE's curve. **It counts only for 75 ms and 10 s apart, so four ports take about 40 s.** Shorter needs the sheet again, it couldn't be fetched this time.
   - **Pulses one after the other only work because the program starts each one.** `C57` still ends every pulse by itself, so a hung program can't leave `R10` on. The pulses must never come from a timer that runs on by itself.
   - **Why charging doesn't work:** RobStride gives 18 mA standby per motor at most, in all five manuals, without saying at which voltage. Undervoltage fault below 12 V. When the motors' converters start isn't stated.

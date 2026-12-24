@@ -148,7 +148,7 @@ The capacitors only help while the breaker is closed. Once it's open they sit be
 1. The port stays locked. No automatic retry.
 2. Find the short and clear it. Measure both port transistors with the meter.
 3. **After any dead short at a port, at any distance: replace all four port chips and the breaker chip (`U11` to `U14`, `U2`) and the shorted port's two transistors, even if they measure good** (coordinator, 2026-12-24, first boards). The earlier exception for shorts farther than 30 cm is gone. A trip whose cause isn't known counts as a dead short.
-   - A planned trip test through a known resistor on a limited supply isn't a dead short.
+   - A planned test is exempt only under the conditions in [STATUS.md](STATUS.md), "A planned test is exempt only if all of this holds". If it goes differently than planned, it counts as a dead short.
 4. Before the battery goes back on: check every port's and the breaker's trip on the bench supply, see "Damaged but not failed" in [STATUS.md](STATUS.md).
 
 A port transistor that takes a dead short stays on the list for the next version.
