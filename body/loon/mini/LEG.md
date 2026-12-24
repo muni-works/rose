@@ -37,6 +37,10 @@ Motors per leg: RS06 at hip pitch, hip yaw and knee, two RS00 at the ankle. Hip 
 
 **New knee and ankle stops, to go into the drawing:**
 - At least 4 mm of metal all round and under each pocket for a bar, **measured in the exported file**, not only in the drawing. The hardest bar presses with 7.2 kN on 23.8 mm2, 303 MPa. The first dent can start at 1.44 times that, the metal round the pocket gives way at 2.7 times (by hand). In the fine calculation the foot's pockets are at 1.37 and everything else at 1.53 or more.
+- **Ankle, toes up:** two bars, 20 mm to each side of the middle (it was 22, too close to the edges), pockets 5 deep in shin and foot part, shin's bridge 14 thick and out to 27 mm on the outside. Pocket in the shin on a fine round grid with the hardest bar: 1.7 over the worst 5 mm3, 1.3 over the worst 1. Rest of the shin at least 1.9 (1 mm grid, coarse).
+- **Ankle, toes down:** the rear lug ends 35 mm behind the pin and has its top as an arc round the tilt pin, 28 wide. The bridge gets a matching shallow groove, so the force always goes through the tilt pin. At 184 N.m the lug has at least 1.8 straight and 1.6 tilted 20 degrees (0.5 mm grid), the shin at least 1.7 (coarse), 1.5 if one cheek takes more.
+- **The bridge may reach 20 mm behind the pin only in the middle, 22 mm to each side.** Wider, the inner rod hits it with the toes up.
+- **Foot part with the bars at 20: to be calculated again.**
 - No wire behind the knee between the thigh and calf covers.
 - **Knee stop from 110.5 degrees, simulated with 720 falls on the hoist (100 mm slack) and 720 free,** bars of normal hardness, nothing measured:
 

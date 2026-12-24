@@ -2,7 +2,7 @@
 
 The one table for all stops. The body's notes and nerv's `STATUS.md` link here and don't repeat it. **Nothing in it is programmed or tested.**
 
-**First robot: only on the hoist, no free standing.** The hoist carries it in every row. **No valid hoist handle exists yet, so no sessions until one is calculated and tested with weights.** "Later, walking freely" says what would have to work first.
+**First robot: only on the hoist, no free standing.** The hoist carries it in every row. **No valid hoist handle exists yet, so no sessions until one is calculated and tested with weights.** "Later, walking freely" says what would have to work first. **One condition comes before all of them: a new sit-down has to exist and be simulated.** Today there's no valid one, so that column ends with a person and the hoist too.
 
 "Switch off" always means: normal stop, arms down in about 4 s, then motors off.
 
@@ -10,7 +10,7 @@ The one table for all stops. The body's notes and nerv's `STATUS.md` link here a
 | What triggers it | On the hoist | Motors go off | Later, walking freely |
 |---|---|---|---|
 | **Normal stop** | Finishes the step, feet side by side, stands straight, arms down | They don't. They hold | The same |
-| **Switch off** | Normal stop, then switch off | After the arms are down | Sits on something first. Off only when it reports that it sits |
+| **Switch off** | Normal stop, then switch off | After the arms are down | [Ends the session](WALKING-SOFTWARE.md#ending-a-session-theres-no-valid-sit-down): a person takes it up on the hoist and confirms that it hangs, only then off |
 | **Red button** | Hangs in the hoist, arms drop | At once, in hardware | It falls. The button is for danger to people, not for ending a session |
 
 ## Taking a head or a hand off, or putting one on
@@ -21,9 +21,9 @@ The one table for all stops. The body's notes and nerv's `STATUS.md` link here a
 ## Battery and current
 | What triggers it | On the hoist | Motors go off | Later, walking freely |
 |---|---|---|---|
-| **Low battery** | Switch off | After the arms are down, at 42 V at the latest. So it has to start at a higher voltage, still open | Warns early enough to walk to a seat and sit. That voltage is open too |
+| **Low battery** | Switch off | After the arms are down, at 42 V at the latest. Warning at 44 V, arms down at 43 V. Provisional until the real pack has been measured | [Ends the session](WALKING-SOFTWARE.md#ending-a-session-theres-no-valid-sit-down), same voltages |
 | **Pack cuts off, or the main breaker trips** | Hangs in the hoist, arms drop | At once, all of them. Never on again by itself: a person presses and turns the button and gives the start command | It falls. Open |
-| **All motors together above 15 A, average over 1 s** | nerv lowers all torque limits, then normal stop | They don't, by this rule | Sits down |
+| **All motors together above 15 A, average over 1 s** | nerv lowers all torque limits, then normal stop | They don't, by this rule | [Ends the session](WALKING-SOFTWARE.md#ending-a-session-theres-no-valid-sit-down) |
 | **Leg cable too warm, warning** (12 A, RMS over 60 s, per leg port) | Warning to the computer | They don't | The same |
 | **Leg cable too warm, stop** (15 A, RMS over 60 s, per leg port) | Normal stop. Without a computer: light and log only, a person presses the button | They don't, by this rule | The same with a computer. Without one: open |
 | **Arm port above 14.3 A, average over 2 s** | That arm stops and holds. 1 s later its torque limits go down, then it comes down gently | That port, with the neck or waist on it, 20 s after the start at the latest. The legs hold | The arm the same. **With the waist limp it can't be trusted to stand.** Open |
@@ -48,10 +48,10 @@ The one table for all stops. The body's notes and nerv's `STATUS.md` link here a
 | **One arm or neck motor reports a fault** | Normal stop. The other motors hold | That port, with the neck or waist on it, when the arm hangs or is supported. The legs hold | The arm the same. With the waist limp: open |
 | **Upper arm sideways (J2) stuck at its lower end:** above 5 N.m for longer than 0.2 s between -12.5 and -15.5 | Only that motor's torque is cut, the hanging arm drops 3 degrees at most and rests on its tab. The robot stops normally | No port. That motor stays off until someone has looked at the tab | The same |
 | **J2 stuck anywhere else:** in between it doesn't move towards its target, at the upper end above 5 N.m, each for longer than 0.2 s | **Never cut, a raised arm would fall.** J2 holds where the arm is (target = measured angle), so it neither falls nor pushes on. Then the arm comes down slowly, within its time limit. Rules: [`WALKING-SOFTWARE.md`](WALKING-SOFTWARE.md) | After the arm is down | The same |
-| **A motor is too hot** | Leaves the bent pose while it still has the strength, and stands straight. If it keeps warming: switch off | Only with "switch off" | Stands straight or sits on something. Never waits in a squat |
+| **A motor is too hot** | Leaves the bent pose while it still has the strength, and stands straight. If it keeps warming: switch off | Only with "switch off" | Stands straight, then [ends the session](WALKING-SOFTWARE.md#ending-a-session-theres-no-valid-sit-down). Never waits in a squat |
 | **Too hot in a squat and no strength left to stand up** | The hoist takes the weight, then switch off | After the arms are down | Goes down to the floor slowly while it still can. Open, see below |
-| **Board at 50 C** | Switch off | After the arms are down | Walks to a seat and sits |
-| **Board at 60 C for 5 s** | Switch off. Not armed again until the board has been taken out and checked | After the arms are down | It must be sitting before that |
+| **Board at 50 C** | Switch off | After the arms are down | [Ends the session](WALKING-SOFTWARE.md#ending-a-session-theres-no-valid-sit-down) |
+| **Board at 60 C for 5 s** | Switch off. Not armed again until the board has been taken out and checked | After the arms are down | It must hang in the hoist before that |
 
 ## Computer gone while it stands freely
 - **Mid-step nothing on the robot can save it.** Balancing needs the computer.
