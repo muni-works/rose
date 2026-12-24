@@ -1,3 +1,4 @@
+; OLD: the current chest frame is chest_sheet.loon. Still used from here: the brackets, the shield and the blocks for what is bolted on.
 ; chest_mech.loon -- mini chest frame: two upright aluminium plates, a deck, a neck plate. DO NOT MAKE, nothing measured.
 ; Reasons, strength, screws, order of assembly: CHEST.md. Replaces torso_mech.loon.
 ; mm. x forward, y left, z up from the waist's zero, the same frame as the pelvis. Run with VCAD_LOON_PATH=<repo root>:<repo root>/body/loon/mini
