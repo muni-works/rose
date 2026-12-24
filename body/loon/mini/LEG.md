@@ -45,9 +45,12 @@ Motors per leg: RS06 at hip pitch, hip yaw and knee, two RS00 at the ankle. Hip 
 - No wire behind the knee between the thigh and calf covers.
 - **Bars, two lengths, 5.5 mm stock: 16 at the hip, 14 at the ankle side and at the knee's second place.** Never swap them. A 16 at the ankle side starts the stop about 6 degrees early, at 11, and the foot hits it while walking. A 14 at the hip starts it about 4 degrees late. The 14 has a coloured band at its free end. **After fitting, measure: 11 mm sticks out for a 16, 9 for a 14.**
 - **A squashed bar gets thicker,** by hand 5.5 to about 6.6 mm at 25 % shorter. Room for that round its free part.
-- **Hip arm, new shape, 1 mm grid:** 1.59 with normal bars, 1.59 with the hardest ones once the inside corner has a radius of 10 (1.46 with 8). About 300 g.
-- **Upper thigh with a solid turn stop, 1 mm grid:** plate 11 thick (8 under the roll motor), 241 g, 1.56 with the hardest bars at 390 N.m. The block on the lower thigh's ring is by hand only.
-- **Ankle rod: sized for 2.7 kN.** 96 falls on the hoist gave 2.57 at most, with the give of crank, rod and foot part and an almost rigid gearbox.
+- **Weights in the simulation from 24 December:** 27.26 kg in all, with the current arms, head, thicker thighs, hip spacers and the new pelvis. Nothing weighed.
+- **Hip arm, new shape, 1 mm grid, new weights:** 1.52, about 300 g. Inside corner with radius 11, cut free round the roll motor's lugs.
+- **Upper thigh with a solid turn stop, 1 mm grid, new weights:** 1.55 without and 1.89 with the stop force at 400 N.m. Front plate 12 thick, lower plate 11 (8 under the roll motor), 252 g. The falls gave up to 397 at the turn stop. **The block on the lower thigh's ring is by hand only,** it gets calculated at 400 too.
+- **Steps instead of spacers:** the RS06's output disc stands 1.5 mm out of its housing. The room to the plate is filled by a step milled on the part itself, no loose rings. The screw heads sit deeper, so the screws stay short and the joint stays at the disc.
+- **Ankle rod: sized for 2.7 kN.** 96 falls on the hoist gave 2.57 at most, 2.52 with the new weights, with the give of crank, rod and foot part and an almost rigid gearbox.
+- **Rod end M5: its thread is too weak on paper,** 1.2 with a friction of 0.10 in the ball. M6 has 1.75. Open.
 - **Ankle motors, open risk, accepted for the first robot on the hoist only:** a hard fall may break an ankle motor's gearbox. The three hard falls that were repeated gave 38 to 42 N.m, its peak is 14. Check play and noise after every hard fall. To be settled before any fall without the hoist. The way back is a rod with disc springs (1.15 to 1.3 kN, 25 to 28 N.m, foot end 5 mm wider per side).
 - **Knee stop from 110.5 degrees, simulated with 720 falls on the hoist (100 mm slack) and 720 free,** bars of normal hardness, nothing measured:
 

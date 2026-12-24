@@ -45,6 +45,9 @@ Once, not per session. Until all of it is ticked, there is no session at all.
   - **nothing in the hand of an arm raised above level**
 - [ ] 8. **Charger out. Charge only with the battery cut-off open:** nothing on the robot notices a charger. **Stop cable plugged in,** hanging free from the frame with a loop of slack.
 
+  - **Bars at the hip and the ankle side: all six are in,** none missing, none squashed. Without the one at the hip's forward/back stop the metal behind it doesn't hold. **After any bar was changed, measure what sticks out:** 11 mm at the hip, 9 at the ankle side and at the knee's second place. The 14 mm bar has a coloured band. A 16 at the ankle side only shows while walking.
+  - **No screw is missing at the ring in front of each hip-pitch motor,** all paint marks in one line. The two lowest holes are empty on purpose. (For the new legs and pelvis, not drawn yet.)
+
 ## Cut-off closed
 **The motors switch on for the first time in box 12, so box 11 comes before it and stays ticked until the end.** After every start nerv only arms once the stop button was pressed and turned back.
 

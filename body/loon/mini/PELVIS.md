@@ -27,7 +27,17 @@ The first two are no longer folded. They keep their old names because other file
 | worst waist screw loose | 2.0 | 1.49 | 4.6 kN | 3.7 kN |
 | worst ring screw loose | 1.9 | 1.7 | 3.4 kN | 3.7 kN |
 
-- **M3 into the motor's housing: the housing's metal isn't known.** Margin of the thread: 2.9 in 6061, 1.8 with one screw loose. **In weak cast aluminum only 1.9, and 1.15 with one loose.** By hand, with an earlier load of 1.8 kN per screw, 3.0 with one loose. **To be done again with the 3.3 and 3.7 above.**
+  The table is the strict case, 264 N.m on top of every fall. **Falls as they really came, with the weights of 24 December, the hardest bars and a heavy head included:** halves 2.7, cage 2.1. Worst waist screw loose: 2.2 and 1.9. Worst ring screw loose: 2.5 and 2.2. The waist's stop itself saw up to 315 N.m there.
+
+- **M3 into the motor's housing: the housing's metal isn't known.** By hand, by the pull on the worst screw:
+
+  | Pull on the worst screw | thread in 6061 | in weak cast aluminum |
+  |---|---:|---:|
+  | 2.5 kN, highest in 96 recorded falls, both legs and the waist as they really came | 2.1 | **1.4** |
+  | 2.9 kN, the same with the worst screw loose (scaled) | 1.8 | **1.2** |
+  | 3.2 kN, the strict case with 264 on top | 1.6 | **1.05** |
+  | 3.7 kN, strict and one loose | 1.4 | **0.9** |
+
 - **Screws:** M3x10 flat head class 12.9, 1.2 N.m, medium threadlocker, a paint mark on all six. The two lowest holes stay empty on purpose.
 - **A loose ring screw found:** screws and threads get checked before the next session. If one came loose in a fall, all of that ring's screws are changed.
 - **Any ring screw missing, or the bar at the forward/back stop missing: no session.** Without that bar the block is at 0.8 and the nose on the hip arm at 1.2 (0.5 mm grid). With it at 1.7 and 1.5.

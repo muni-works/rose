@@ -153,6 +153,25 @@ The middle start needs 119 W for standing. Whether the arms still come down in t
 
 **Nothing comes back from the motors in a normal sit.** After winding and gear loss it's at most 4 W in any 10 ms, and no leg or arm alone goes below zero. Falls, pushes and a blocked arm aren't covered by that.
 
+## In a fall: brake, don't switch off
+**Required: once the program notices a fall, all motors of legs, waist and arms brake. They aren't switched off.** Simulated only, 96 falls each on the hoist with 100 mm slack:
+
+| Highest in 96 falls | Motors off | All motors braking |
+|---|---:|---:|
+| Ankle rod | 2.52 kN | 1.16 kN |
+| Ankle motor's gearbox | 56 N.m | 26 N.m |
+| Hip forward/back stop | 152 N.m | 39 N.m |
+| Hip sideways stop | 165 N.m | 156 N.m |
+| Turn stop | 386 N.m | 183 N.m |
+| Knee stop | 344 N.m | 344 N.m |
+| Waist stop | 273 N.m | never reached |
+
+- No stop gets worse. The gearbox figures are for an almost rigid gearbox, so they're high.
+- **What braking means here:** each motor pushes against its own speed, 1/k in N.m per rad/s (k = 0.377 RS06, 0.721 RS02, 1.335 RS00), never above its peak torque.
+- **It never counts for the strength of any part.** The stop button, an open breaker or a lost pack takes it away.
+- Power fed back: earlier runs gave at most 164 W for 1 ms on the hoist, 320 W as a ceiling. nerv's brake is worked out for 1,700.
+- Not looked at: how fast and how surely the program notices a fall. The simulation brakes from the first moment.
+
 ## Heartbeat and timing
 > **Blocked for the new legs.** The stored squat ends at a knee angle of 123 and rests on a stop at 124. The new stop starts at 110.5, so the path isn't valid and nerv must not have it or start it. A path whose knee angle goes past the program's limit is refused as a whole, never cut short. Until there is a new one, a silent loop means what [`STOPS.md`](STOPS.md) says under "Computer or its messages gone". Needed before any session off the hoist.
 

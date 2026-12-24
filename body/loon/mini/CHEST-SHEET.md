@@ -69,7 +69,7 @@ Fine grid, 1 mm blocks. Each value is the average of the 40 mm3 with the most st
 **Exported files (STL) of all parts match the drawing**, checked 24 December 2026. A file for a shop needs its own check.
 
 ## Open
-- **The neck bracket has no recess yet for the pad under the neck's part** (33.4 across, 0.9 deep in `chest_mech.loon`). The neck doesn't sit flat on it as drawn. Fix and strength open.
+- **The neck bracket has no recess, and needs none:** the pad under the neck's part is dropped (agreed with skul, 2026-12-24). Both flat, never mixed with an older neck part that still has the pad.
 - The strength numbers for the front upright are from before the power board's window changed (smaller tabs, 3 mm higher over one stretch). Not recalculated yet.
 - Fatigue, for everything here. Not calculated.
 - The clamping rings for the bearing aren't drawn.
