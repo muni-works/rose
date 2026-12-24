@@ -90,7 +90,7 @@ The capacitors only help while the breaker is closed. Once it's open they sit be
 
 ## The new capacitor
 
-- 10.3 x 11 mm, 12.6 mm tall. **Place: on the back, behind the input copper** (from the left 45 to 75 mm, from the top 24 to 35 mm). Checked for parts and pins, not yet for tracks and vias. The front has only one such spot near the input.
+- 10.3 x 11 mm, 13.1 mm with its solder pads, 12.6 mm tall. **Place, corrected on 2026-12-24:** the spot named here before (back, 45 to 75 mm from the left, 24 to 35 from the top) is taken by 27 small parts, the first search missed them. Free without moving anything, all on the back, centres from the left / top: **61 / 17.5, 32.5 / 22 and 32 / 11**. Pads checked against parts, vias and tracks. The way for the copper is only looked at, not drawn. Not approved yet.
 - Solid polymer, nothing in it that dries out. -55 to 125 C, 1000 h at 125 C. The sheet has no figure for 60 C under voltage, only 1000 h at 60 C in damp air without voltage.
 - Ripple: 3 A each at 100 kHz and above, 2.1 A from 10 to 100 kHz. In normal running the current isn't known. With the pack gone and the breaker closed the brake pushes 8 to 11 A through all three, too much for lasting use. Proposed: the program opens the breaker after one second of braking without a pack.
 - Resistance when cold: the sheet doesn't give it. Run with twice the aged resistance (120 mOhm each): gate 86 V, `Q11` 94 V. With port slow and breaker fast on top 95 V and 99.6 V, under the limit but less than 3 %. **To be decided: ask the maker for the figure, or accept it for robots kept indoors.**
