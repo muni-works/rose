@@ -85,11 +85,11 @@
 [let mx [fn [o] [mirror 0.0 0.0 0.0 1.0 0.0 0.0 o]]]
 
 ; ---- the half ----
-[let lug-pads [fold-u [map [fn [a] [cy 6.4 0.4 38.0 41.0 a]] #[202.5 247.5 292.5 337.5]]]]
+[let lug-pads [fold-u [map [fn [a] [cy 6.4 -28.0 38.0 41.0 a]] #[202.5 247.5 292.5 337.5]]]]
 [let lug-pads-up [fold-u [map [fn [a] [cy 6.4 15.0 38.0 41.0 a]] #[22.5 157.5]]]]
-; tube, ring and foot run past the middle plane and are cut flat there once. The lug pads start 0.3 later on purpose
-[let body-raw [fold-u #[[difference [bx -90.0 -60.0 -120.0 90.0 G0 60.0]
-  [fold-u #[[cy R_T -30.0 Y_R 0.0 0.0] [cy 37.5 40.0 Y_B 0.0 0.0] foot]]] lug-pads lug-pads-up join-tabs]]]
+; everything runs past the middle plane and is cut flat there once
+[let body-raw [union [difference [bx -90.0 -60.0 -120.0 90.0 G0 60.0]
+  [fold-u #[[cy R_T -30.0 Y_R 0.0 0.0] [cy 37.5 40.0 Y_B 0.0 0.0] foot lug-pads lug-pads-up]]] join-tabs]]
 [let lug-ways [fold-u [map [fn [a] [cy 3.6 -20.0 Y_F 41.0 a]] LUGS]]]
 ; the motor's plugs come out here; open to the middle
 [let window [fn [s] [if [> s 0.0] [bx 30.0 -20.0 -63.6 60.0 16.0 -19.5] [bx -60.0 -20.0 -63.6 -30.0 16.0 -19.5]]]]
