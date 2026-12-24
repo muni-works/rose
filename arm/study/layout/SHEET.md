@@ -56,14 +56,14 @@ Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.
 | J4's motor housing: RobStride's own screws, six M2 and four M2.5 | not shown | by hand about 2.4 to breaking at 91, if they are 8.8, see 3 | far below | 2.1 to 2.3 to breaking at 70 to 75, if they are 8.8, see 3 |
 | our four M3x8 (12.9) from part 4 into J4 | not shown | by hand 1,470 N each at 91, thread about 1.75 with 3.5 mm in | far below | only shear, 1,080 N each, over 3 |
 | our six M3 from J4 to part 5 | by hand 3,370 N each | by hand 1,340 N each at 91 | far below | only shear |
-| J4's stop ring | not loaded | not loaded | not loaded | **1.05 / 1.0 to yielding, 1.2 to breaking. BELOW 1.5**, see 4 |
+| J4's stop ring, new shape | not loaded | not loaded | not loaded | at 91: 1.6 with an even push, 1.4 to 1.45 if a rigid face pushed it, see 4 |
 | J7's four M3 | by hand 1,950 N each | by hand 860 N each at 91 | far below | by hand about 1,220 N each |
 
 1. **Elbow's stop and everything above J2:** J1 and J2 turn away at their motors' 17 N·m, so plate, part 2 and pin see little more than that. They already pass with 75 and more at the same places.
 2. **Elbow's stop at J3:** 75 N·m of tilt, 85 with the hardest sheet. J2's stop brings 79, so this is the same load within 8 %.
 3. **These screws came with the motor.** We can't pick their class, and the 8.8 is a guess from the public 3D file. Only the four M3x8 behind it and the six in front are ours, all 12.9.
-4. **The ring's solid block has a screw hole near its pushed face,** and only a thin wall beside it. True average over 5 mm³ there: 409 and 415 N/mm² at 0.6 and 0.45 mm blocks. 1 to 2 mm³ yield, 0.6 to 0.8 % stretch, nothing over 20 mm³. So a normal elbow stop can leave a small mark, it doesn't come off. The "ring is fine" further down only meant that. Not decided yet.
-5. **Part 5's worst spot is one sharp corner,** at (192, 26, 3), where the round foot meets the beam's underside. The value there climbs with finer blocks: 135, then 160 N/mm² at 91 N·m with 1 and 0.75 mm blocks. A finer run is going. At 91 there is enough room for that, at 199 there isn't. A 1 mm radius would fit there, not drawn.
+4. **The ring has five screws now, not six, and its block is solid. DO NOT MAKE yet.** The sixth screw sat 0.2 mm behind the pushed face, that was the weak wall (old shape: 1.05 at 75 N·m). That thread in the motor stays empty. True average over 5 mm³ at 91 N·m from the exported file: 238, 263 and 271 N/mm² at 0.6, 0.45 and 0.35 mm blocks with the even push a soft piece gives, the highest spot is then a screw seat. With the face held stiff: 314 and 300. The elbow piece pushes with 85 at most, that's 1.55 even then. The five screws: at most 1,460 N of shear each by hand, about 2.5 to breaking, without counting friction or the two pins. **Open: the block and the elbow piece stand too close to the forearm's round cover, see [covers](#metal-under-the-covers).**
+5. **Part 5's worst spot was one sharp corner,** at (192, 26, 3), where the round foot meets the beam's underside: 135, then 160 N/mm² at 91 N·m with 1 and 0.75 mm blocks. **It has a smooth 1 mm radius in the drawing now,** 0.75 clear of the ring's step. The numbers in the table are still from the sharp corner.
 
 "Far below": the load is less than a fifth of one that already passed at the same place.
 
@@ -74,6 +74,24 @@ Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.
 - **J4, 75:** the elbow pieces get squashed at about that, 85 with the hardest sheet, 141 with a used-up piece.
 - **"Hand empty" always includes** the gryp mini with its half of the coupling, 524 g at 419 mm from J2.
 - J3 and J4 give way at their motors' 14 N·m in these runs, unless the elbow lies on its stop.
+
+## Metal under the covers
+**Measured 2026-12-24 against the agreed outside (`arm/study/look/arm_383.loon`), right arm. The covers aren't drawn as parts yet.** Rule: 2.3 mm from the metal to the outside where the cover moves along (1.8 wall, 0.5 air), 4 mm where something moves past it (2.5 wall, 1.5 air). Until now this page only asked for 2 mm.
+
+| place | has | needs | |
+|---|---:|---:|---|
+| **shoulder, rear round cap:** part 3's rear plate with its solid step, and J2's tab | in the wall | 4 | the cap turns with J1, these two with J2. The plate goes 1.25 past the seam, step and tab run right through the cap's wall. **Can't be built this way** |
+| shoulder, front round cap: front plate | 0.25 beside the seam | 1.5 air | |
+| neck cover, J1's stop lug | 0 | 2.3 | the lug is as wide as the cover's outside, 46 |
+| neck cover, part 2's two cheeks | 1.4 | 2.3 | at (15, 36.5, -35.7) and its mirror places |
+| elbow, forearm's round cover: stop ring's block and rim | 1.4 | 4 | top outer corner |
+| the same, J4's motor | 2.9 | 4 | plain cylinder 57 counted. The cover's radius is 32, so 3.5 at the most |
+| elbow, upper arm's round cover: part 4 behind J4 | 1.2 | 2.3 | shows when the elbow bends |
+| lower edge of the rear cover: J2's tab, foot's corner | 1.3 | 2.3 | |
+| J3's seam: cup's front | 3.3 | 4 | the lower cover turns past it |
+| part 5's top, part 4's edge, cup's inner edge, J7's and J2's plugs | 1.95 to 2.2 | 2.3 | |
+
+Fine: both plates beside J2, J2's, J3's and J7's motors, bearing pin, J3's plug, the screw heads that were modeled. Not checked: the left arm on its own, wires, flush screws, the hand's end, the motors' small lugs (simple stepped bodies used), the shoulder plate under the chest cover.
 
 ## Strength
 From the exported files. 7075 counted with 435 MPa yield and 510 breaking, our own cautious figures until there's a certificate. Worst 5 mm³ unless it says otherwise. **Corrected 2026-12-24: "average over the worst 5 mm³" on this page is really the lowest value within those 5 mm³.** The true average is higher: about 2 to 8 % on smooth spots, up to 20 % at a sharp corner. So a 1.53 can really be just under 1.5, the plate and parts 3 to 5 are being looked at again. Only the table for part 2 [below](#part-2-at-j1s-stop) has true averages.
@@ -165,7 +183,7 @@ Plain 5 mm sheet, 3003-O, as bought. At each end a plain solid arc, 26 mm long, 
 
 **Release of the elbow piece:** three real pieces bent to 8 degrees without a crack at the clamped end. The model shows 43 % there against a guaranteed 25, so the pieces decide, not the model. Sheet with certificate. Write down the torque if it can be measured simply.
 
-**J4's stop ring, from the export:**
+**J4's stop ring, from the export, OLD SHAPE with six screws.** The new one is in [note 4](#every-part-against-every-stop), its step wasn't run again:
 
 | load | what presses | worst spot | worst 20 mm³ |
 |---|---|---|---|
@@ -248,14 +266,14 @@ J3's six output screws: 5 mm of thread in the output by the drawing, use 4.5. Me
 6. Rear plate slides in between J2's motor and part 2's cheek, four M3 and two pins from the back.
 7. Six M4 through part 2's front cheek into J2's output. Bearing pin from the back, through the bush into the rear plate: 10 mm hex key, medium thread locker, 25 N·m (provisional), paint line across pin and plate. Only then tighten J2's six screws. J2's tab onto its two pins, two M4x10 countersunk (12.9), LONGER ONES PRESS INTO J3'S MOTOR. Then J2's cable.
 8. Part 4 onto J3's output: six M3 (12.9) along the arm. The way is free until J4 is on.
-9. J4 onto part 4: four M3 from the back. The stop's ring onto J4: six M3 from the front. Then the elbow piece, two arcs, each behind its bump on the ring.
+9. J4 onto part 4: four M3 from the back. The stop's ring onto J4: five M3 from the front, the thread behind the solid block stays empty. Then the elbow piece, two arcs, each behind its bump on the ring.
 10. J7 onto part 5 on the bench: four M3 from behind. Then part 5 onto J4's output, six M3 from the front. To swap the elbow piece, those six come off again.
 11. Hand onto J7, plugs, covers. **Pack or bench supply unplugged,** see [hand and head](LIMITS.md#hand-and-head-on-or-off).
 
 ## For the shop
 
 **What drives the price of the milled parts, and what could be looser:**
-- **Part 2:** 1.9 kg block for 245 g, about 87 % is cut away, and it needs set-ups from three sides. The bush bore 23 H7 and the pin holes have to stay. Squareness between J2's and J1's face is now 0.1.
+- **Part 2:** 1.9 kg block for 252 g, about 87 % is cut away, and it needs set-ups from three sides. The bush bore 23 H7 and the pin holes have to stay. Squareness between J2's and J1's face is now 0.1.
 - **Part 3, cup:** screws from three sides in a small part, so two or three set-ups. The outside has no fit and could be 0.2. Its length between the plates has to stay tight, or the plates bend when screwed down.
 - **Part 3, plates:** the edge steps for the cover and the threads. Both big bores are only air around something and could be +0.2.
 - **Part 4:** 0.76 kg block for 116 g, two set-ups and a long reach along the strap. Squareness is now 0.1, flatness 0.03 under both motors stays.
@@ -286,6 +304,8 @@ The other loosenings above are proposals and not in the drawings.
 - the file is closed, its volume matches the drawing, and it equals the drawing point by point on two grids, compared by a separate program that doesn't write the files
 - the hole check below
 - wherever an exact STEP exists: every triangle of the STL lies on a face of it, and the volumes match
+
+**Ring and part 5, new shape, both arms:** closed, no back-to-back faces, all holes open. Part 5 matches its drawing within 0.011 mm, the missing strip is gone. The ring still has up to 0.18 mm too much along the inner corner at (171.7, 26.2, 22.3), 0.7 mm³. That's where the elbow piece lies, so it has to be right before the ring is made.
 
 **Exact STEP, 2026-12-24:** the current files of these arm parts were compared with their exact shape or the drawing, all right. **Parts 2, 4 and 5, J1's stop block and J4's stop ring have no exact STEP yet,** both arms. A shop needs one, so these can't be ordered before it exists and has been compared too.
 

@@ -23,11 +23,11 @@ Files are in `arm/`, the left arm's shapes in `lymb_mini_left.loon`. **Right and
 |---|---|---|---:|---:|---:|
 | shoulder plate | `lymb_mini_shoulder.loon` | 7075-T651, 6.35 mm | 1 | 149 g | $40 |
 | J1's stop block | `lymb_mini_shoulder.loon` | 42CrMo4, hardened and tempered, 700 MPa yield or better | 1 | 58 g | $180 |
-| 2 | `lymb_mini_part2.loon` | 7075-T651 | 1 | 245 g | $520 |
+| 2 | `lymb_mini_part2.loon` | 7075-T651 | 1 | 252 g | $520 |
 | 3: front plate, rear plate, cup | `lymb_mini_part3.loon` | 7075-T651 | 1 + 1 + 1 | 73 + 104 + 44 g | $490 together |
 | 4 | `lymb_mini_part4.loon` | 7075-T651 | 1 | 116 g | $250 |
 | 5 | `lymb_mini_part5.loon` | 7075-T651 | 1 | 139 g | $250 |
-| J4's stop ring | `lymb_mini_part5.loon` | 7075-T651 | 1, and 1 spare | 12 g | $80 |
+| J4's stop ring, **do not make yet** | `lymb_mini_part5.loon` | 7075-T651 | 1, and 1 spare | 12 g | $80 |
 | elbow pieces, same on both arms | `lymb_mini_part5.loon` | 3003-O, 5 mm sheet | 2, and 2 spare | 1.6 g | $15 a pair |
 | J2's tab, same on both arms | `lymb_mini_j2_tab.loon` | 5083-O, 7 mm sheet | 1, and 2 spare | 14 g | $5 |
 | J2's bearing pin, same on both arms | `lymb_mini_j2_pin.loon` | 42CrMo4, hardened and tempered, 700 MPa yield or better, turned | 1 | 22 g | $40 |
@@ -72,7 +72,7 @@ All class 12.9. **Too long is as bad as too short:** most of these holes are bli
 | J2's tab | 4 m6 x 10 pin | 2 |
 | part 4 to J3's output | M3x18 low head | 6 |
 | J4's motor to part 4 | M3x8 cap head | 4 |
-| stop ring to J4 | M3x6 countersunk | 6 |
+| stop ring to J4 | M3x6 countersunk | 5 |
 | stop ring to J4 | 3 mm pin | 2 |
 | part 5 to J4's output | M3x12 low head | 6 |
 | J7's motor to part 5 | M3x16 cap head | 4 |
