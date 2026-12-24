@@ -44,11 +44,11 @@ From the exported files. 7075 counted with 435 MPa yield and 510 breaking, our o
 |---|---|---|---|
 | 2, lower stop | 207 and 204 MPa at 1.5 and 1 mm blocks: 2.1 | 1.7 | 1.1 |
 | 2, upper stop, nose moved | 173 MPa over the worst 10 mm³ at 1 mm blocks, single highest point 226: 2.5 (1.9) | 2.1 (1.6) | 1.35 to yield, 1.6 to breaking (1.03 and 1.2 by the single highest point). A second model that can yield, 0.7 mm blocks, J1's end held rigid: nothing yields at 168 N·m, 1.3 % in one point at 280. The lower stop does the same, 0.3 % at 280 |
-| 3 | 1.7 | 264, 305 and 295 MPa at 1.5, 1 and 0.75 mm blocks: 1.4, settled | 319 and 311 MPa: 1.36, 1.6 to breaking |
-| 4 | 274 and 270 MPa: 1.6 | 1.3 | only the surface starts to yield, 0.1 % stretch |
+| 3, with countersinks and cable notch | 2.3 | 231 MPa at 0.6 mm blocks: 1.9 (true average, worst of six cases) | 319 and 311 MPa: 1.36, 1.6 to breaking (older shape, lowest value in the 5 mm³) |
+| 4, with J3's stop | 215 and 213 MPa at 1 and 0.75 mm blocks: 2.0 (true average, worst of 96 cases) | by scaling 258 MPa: 1.7 | only the surface starts to yield, 0.1 % stretch |
 | 5, new lid, right arm | 197 MPa, single highest point 258: 2.2 (1.7) | | elbow's own stop: 100 N·m still below yield (262, highest 344). 212 N·m: 0.9 % stretch at the worst spot, both sides, used-up piece 0.3 % |
 | 5, left arm | not run on its own | | 212 N·m: 0.9 %, used-up piece 0.5 %, both sides |
-| shoulder plate, 6.35 mm, 150 g | ~~1.53~~ **taken back,** at the worst rear screw at 199 N·m, screws loose, 0.635 mm blocks (6.0 mm gave 1.40) | | |
+| shoulder plate, 6.35 mm, 149 g | 1.95 at 199 N·m with real screws at 3,000 N each, see [below](#shoulder-plate-with-real-screws) | | |
 
 **rose's falls with the new tab** (48 falls, 96 arms per row, simulated): J2 at most 120 N·m, 138 with the hardest sheet, instead of 600 to 730. Two arms went past 14.5 degrees, by 0.1 and 0.7 J. J3's tilt at most 200 with typical sheet, 230 with weak, one or two arms in 96 for a few ms: still not shown to hold. Elbow at most 184 N·m and 7.4 J with typical sheet, **212 N·m and 10.4 J with weak sheet**, solid step reached in up to 16 of 96 arms. J2's upper stop wasn't in the simulation.
 
@@ -193,6 +193,7 @@ J3's six output screws: 5 mm of thread in the output by the drawing, use 4.5. Me
 
 ## Assembly
 **Assembly order, right arm.** Checked with the drawing's numbers, not with a model or a tool.
+0. Shoulder plate onto the uprights, eight M4x20, 12.9. **2.2 N·m (not final, see [above](#shoulder-plate-with-real-screws)):** torque driver, medium thread locker, clean threads, no oil or grease, crosswise in two steps, 1.1 and then 2.2. Paint mark across head and plate, checked after every fall. J1's motor is on the plate before that.
 1. Part 2 onto J1: six M4 from between its cheeks, nothing else there yet.
 2. J3 into the cup from behind, six M3 from the front.
 3. J2's motor onto part 3's front plate, seven M3 from outside.
@@ -239,7 +240,15 @@ The other loosenings above are proposals and not in the drawings.
 
 **Left arm:** `arm/lymb_mini_left.loon`. Every part is a mirror image of the right one, except part 5's four holes for J7's motor and the ring's two pin holes, because those motors aren't symmetric. The exports were compared with the right ones: identical everywhere else. All holes were checked against the real motor patterns, turned the mirrored way: all there, all open. Tab and elbow pieces are the same on both arms. **Right and left part 5 almost look alike: mark them.**
 
-**J1's stop block at 199 N·m:** 1.85 to yielding: true average over the worst 5 mm³ 378 of 700 MPa, run again with the 2.5 mm radius and the countersinks, one grid (0.6 mm). The older 2.4 used the lowest value in those 5 mm³. The worst single block is 740 MPa at (38, ±27, z 7) and keeps climbing with finer blocks. 4.2 mm to the chest cover.
+**J1's stop block at 199 N·m:** 1.85 to yielding: true average over the worst 5 mm³ 378 and 356 of 700 MPa at 0.6 and 0.5 mm blocks, run again with the 2.5 mm radius and the countersinks. The older 2.4 used the lowest value in those 5 mm³. The worst single block is 740 MPa at (38, ±27, z 7) and keeps climbing with finer blocks. 4.2 mm to the chest cover.
+
+## Shoulder plate with real screws
+**About 1.95 to yielding at 199 N·m** (2026-12-24, calculated, elastic, nothing tested). Whole plate with stop block, uprights and all eight M4 as steel bodies, then each rear screw in a finer model of its own. The older 1.53 and 1.2 came from screw heads without any give.
+
+- **Tightening decides, the load adds little.** True average over the worst 5 mm³ beside a rear screw, of 435 MPa: 168 with 2,000 N in the screw, 223 with 3,000 (three grids: 214, 221, 223), 271 with 3,900, 318 with 5,000. The worst single block reaches 408 at 3,000 and 428 at 3,900, right at the cone's lower edge, and climbs with finer blocks.
+- **So these eight are tightened to 2.2 N·m, not to the screw's own limit.** By hand that gives about 1,600 N with dry threads and 3,600 with slippery ones.
+- **NOT FINAL, the loose end:** with only 1,600 N in each, the plate can slide on the uprights at J1's hard stop. Friction (0.2) needs about 2,300 N per screw for 199 N·m and 545 N sideways. The two pins sit in foot and plate only, so just the screws would stop it: up to 541 N sideways in one, about 380 to 490 MPa of bending, by hand. That's above what an M4 takes forever (about 70 MPa back and forth, rule of thumb from memory). By the same rule about 3,000 such stops in the worst case, tens of thousands if friction carries its share. With tilt instead, up to 77 % of the contact beside one screw lifts off, and the highest pull is 2,040 N.
+- **Thread in the upright** (rose, by hand): 10 mm engaged, 5 times below its shear limit at 3,800 N. Rear screws reach 13.65 in, front ones 10.65.
 
 ## Part 2 at J1's stop
 **1.6 to yielding at 199 N·m, on three grids** (2026-12-24, calculated, elastic, no fatigue). The highest load sits where the hub meets the floor's underside. It was 1.41 to 1.47 there with a 2.5 mm radius drawn in steps.
@@ -416,7 +425,7 @@ The software limit of 130 doesn't exist when the motors are off, and the motor's
 
 **Order**
 1. All wires come as bare ends. No plug fits through the pin or the slot.
-2. Tape on the metal edges. Coil in the shoulder plate, four ends through part 2's slot, part 2 onto J1.
+2. Tape on the metal edges, **and on part 2's 3.5 radius and round its hub, where J1's coil can rub.** Coil in the shoulder plate, four ends through part 2's slot, part 2 onto J1.
 3. Round the cheek, coil in the back cap, through the pin, between the motors to the front. Then the caps.
 4. Crimps last.
 
