@@ -16,6 +16,7 @@
 [let C0603 "Capacitor_SMD:C_0603_1608Metric"]
 [let C0805 "Capacitor_SMD:C_0805_2012Metric"]
 [let C1210 "Capacitor_SMD:C_1210_3225Metric"]
+[let CP10 "Capacitor_SMD:CP_Elec_10x12.6"]
 [let SOD323 "Diode_SMD:D_SOD-323"]
 [let TOLL "Package_TO_SOT_SMD:Infineon_PG-HSOF-8-1"]
 [let LFPAK "Package_TO_SOT_SMD:LFPAK56"]
@@ -51,10 +52,15 @@
 [part "D79" "Device:D_TVS" "8.0SMDJ54CA (input clamp, breaker side)" "Diode_SMD:D_SMC"
   #["1" "VIN" "2" "GND"]]
 ;; 5 x 2.2u with C12: hold VIN when a short is cut. They sit at RS1 and U2, not at the plug.
-[cfp "C1" "2.2u 100V X7S" C1210 "VIN" "GND"]
-[cfp "C58" "2.2u 100V X7S" C1210 "VIN" "GND"]
-[cfp "C59" "2.2u 100V X7S" C1210 "VIN" "GND"]
-[cfp "C60" "2.2u 100V X7S" C1210 "VIN" "GND"]
+[cfp "C1" "2.2u 100V X7R" C1210 "VIN" "GND"]
+[cfp "C58" "2.2u 100V X7R" C1210 "VIN" "GND"]
+[cfp "C59" "2.2u 100V X7R" C1210 "VIN" "GND"]
+[cfp "C60" "2.2u 100V X7R" C1210 "VIN" "GND"]
+;; Three polymer capacitors straight on the battery input (coordinator, 2026-12-24). They hold the peak when a dead short at a plug is cut, see PEAKS.md.
+;; Two are enough, the third is for one that comes loose without anybody noticing. Pin 1 is plus. By hand after assembly: glue on two sides.
+[part "C71" "Device:C_Polarized" "27u 100V polymer" CP10 #["1" "VIN" "2" "GND"]]
+[part "C72" "Device:C_Polarized" "27u 100V polymer" CP10 #["1" "VIN" "2" "GND"]]
+[part "C73" "Device:C_Polarized" "27u 100V polymer" CP10 #["1" "VIN" "2" "GND"]]
 [part "U1" "Power_Management:LM5050-1" "LM5050Q1MK-1/NOPB (100V ideal diode)" "Package_TO_SOT_SMD:SOT-23-6"
   #["1" "ID_VS" "2" "ID_GND" "3" "ID_GND" "4" "VIN_F" "5" "ID_G" "6" "VIN"]]
 [cfp "C2" "100n 100V X7R (VS bypass)" C0603 "ID_VS" "GND"]
@@ -162,13 +168,13 @@
 [r "R174" "10k (a shorted R91 can't lift +3V3 through the MCU)" "VIN_ADC" "VIN_ADM"]
 [part "D3" "Device:D_TVS" "8.0SMDJ54CA (bus clamp)" "Diode_SMD:D_SMC"
   #["1" "VBUS48" "2" "GND"]]
-[cfp "C8" "2.2u 100V X7S" C1210 "VBUS48" "GND"]
-[cfp "C9" "2.2u 100V X7S" C1210 "VBUS48" "GND"]
+[cfp "C8" "2.2u 100V X7R" C1210 "VBUS48" "GND"]
+[cfp "C9" "2.2u 100V X7R" C1210 "VBUS48" "GND"]
 
 ;; ==== small brake on VBUS48: burns what the motors push back. Voltage decides, no program ====
-;; From CHANNEL.md (brake, 2026-12-23), trimmed. On 52.6-54.0 V, off 52.1-53.6 V with R96 aged (YAGEO RT, up to 0.5 % over its life): for a 12-cell pack (50.4 V full).
-;; ngspice (approximate models), pack gone, 2.2 ohm, slow comparator, 8 ceramics: 55.9 V at the motor at 400 W, 56.4 V at 600 W, limit 57 (0.3 V added by hand for R96). 9 here
-;; (C8, C9, C50-C53, C61-C63). No electrolytic: a 47u one may carry 0.15 A and would get 0.3 to 0.6 A here, and it only helps with a resistance below what it has. TLV1805: pin 3 is IN-, pin 4 is IN+.
+;; From CHANNEL.md (brake, 2026-12-23), trimmed. R96 21.0k since 2026-12-24 (was 20.8k): on 52.4 to 53.2 V new, 52.1 to 53.5 V aged, off 51.6 to 53.1 V, for a 12-cell pack (50.4 V full).
+;; ngspice (approximate models), pack gone, 600 W, top of the range: 56.7 V at the motor with the breaker open, 54.2 V with it closed, limit 57. Nine ceramics
+;; (C8, C9, C50-C53, C61-C63). C71 to C73 only help while the breaker is closed. TLV1805: pin 3 is IN-, pin 4 is IN+.
 ;; F3 and the resistor belong together. A stumble (400 W, 0.3 s) is 13 A effective: 55 A2s, the 7 A type stands at least 66 (Bel, 0.15 s at 300 %).
 ;; Q8 stuck on: 18 to 23 A. The fuse opens in about 0.3 s (average curve), at the latest 13 s at 42 V, 2.5 s at 50 V (between Bel's limits, interpolated),
 ;; at most 10 kJ. With 6.8 ohm no fuse could tell a stumble from a stuck Q8. BRK_OK lets the program open the breaker after 1 s.
@@ -178,13 +184,13 @@
 [part "J5" "Connector_Generic:Conn_01x02" "brake resistor 2.2 to 2.4 ohm on the frame (2 x TE HCF80 4.7 ohm in parallel), Micro-Fit RA (Molex 43650-0200)" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0200_1x02_P3.00mm_Horizontal" #["1" "BRK_F" "2" "BRK_D"]]
 [part "Q8" "Transistor_FET:CSD19532Q5B" "CSD19532Q5B 100V 4.9mR (brake)" "Package_TO_SOT_SMD:TDSON-8-1" #["1" "GND" "2" "GND" "3" "GND" "4" "BRK_G" "5" "BRK_D"]]
 [part "D4" "Device:D" "ES5D 200V 5A 35ns (freewheel; silicon, no Schottky)" "Diode_SMD:D_SMC" #["1" "BRK_F" "2" "BRK_D"]]
-[cfp "C50" "2.2u 100V X7S" C1210 "VBUS48" "GND"]
-[cfp "C51" "2.2u 100V X7S" C1210 "VBUS48" "GND"]
-[cfp "C52" "2.2u 100V X7S" C1210 "VBUS48" "GND"]
-[cfp "C53" "2.2u 100V X7S" C1210 "VBUS48" "GND"]
-[cfp "C61" "2.2u 100V X7S" C1210 "VBUS48" "GND"]
-[cfp "C62" "2.2u 100V X7S" C1210 "VBUS48" "GND"]
-[cfp "C63" "2.2u 100V X7S" C1210 "VBUS48" "GND"]
+[cfp "C50" "2.2u 100V X7R" C1210 "VBUS48" "GND"]
+[cfp "C51" "2.2u 100V X7R" C1210 "VBUS48" "GND"]
+[cfp "C52" "2.2u 100V X7R" C1210 "VBUS48" "GND"]
+[cfp "C53" "2.2u 100V X7R" C1210 "VBUS48" "GND"]
+[cfp "C61" "2.2u 100V X7R" C1210 "VBUS48" "GND"]
+[cfp "C62" "2.2u 100V X7R" C1210 "VBUS48" "GND"]
+[cfp "C63" "2.2u 100V X7R" C1210 "VBUS48" "GND"]
 [part "R93" "Device:R" "1.0k 2W 2512" R2512 #["1" "VBUS48" "2" "BRK_P"]]
 [part "Q9" "Transistor_FET:2N7002" "BSS123 100V (brake's 13 V supply)" "Package_TO_SOT_SMD:SOT-23" #["1" "BRK_PG" "2" "BRK_12" "3" "BRK_P"]]
 [part "R94" "Device:R" "100k 0805" R0805 #["1" "VBUS48" "2" "BRK_PG"]]
@@ -196,7 +202,7 @@
 [r "R115" "20k 1%" "BRK_VS" "GND"]
 [c "C65" "10n" "BRK_VS" "GND"]
 [part "R95" "Device:R" "200k 0.1% 10ppm 0805" R0805 #["1" "VBUS48" "2" "BRK_S"]]
-[part "R96" "Device:R" "20.8k 0.1% 25ppm" R0603 #["1" "BRK_S" "2" "GND"]]
+[part "R96" "Device:R" "21.0k 0.1% 25ppm" R0603 #["1" "BRK_S" "2" "GND"]]
 [c "C55" "22p C0G" "BRK_S" "GND"]
 [rhv "R97" "10M (hysteresis)" "BRK_O" "BRK_S"]
 [part "U21" "Reference_Voltage:LM4050xEM3-5.0" "LM4050AIM3-5.0 0.1%" "Package_TO_SOT_SMD:SOT-23" #["1" "BRK_REF" "2" "GND"]]
@@ -264,7 +270,7 @@
     [r [str "R" [+ 108 k]] "4.7k (EN from MCU)" [str p "_ENM"] [str p "_EN"]]
     [part [str "D" [+ 10 n]] "Device:D_Schottky" "BAV21WS (STOP pulls EN; 250 V, a dead port stays alone)" SOD323
        #["1" "STOP_KILL" "2" [str p "_EN"]]]
-    [cfp [str "C" [+ 103 k]] "2.2u 100V X7S" C1210 [str p "_OUT"] "GND"]
+    [cfp [str "C" [+ 103 k]] "2.2u 100V X7R" C1210 [str p "_OUT"] "GND"]
     [part [str "D" [+ 30 n]] "Device:D_Schottky" "SS510 100V 5A (carries the cable's current when the port opens)" "Diode_SMD:D_SMC"
        #["1" [str p "_OUT"] "2" "GND"]]
     [part [str "D" [+ 20 n]] "Device:D_TVS_Dual_AAC" "PESD2CANFD24LT-Q (port CAN)" "Package_TO_SOT_SMD:SOT-23"
@@ -318,7 +324,7 @@
 ;; U28 (TPS2116DRLR, 37 mR typ priority mux) replaces Schottky D4/D5 so 4.75 V USB-C yields 4.73 V (>4.5 V CAN UVLO)
 ;; and 48 V buck takes automatic priority above 4.3 V (R85/R86) with zero USB backfeed.
 
-[cfp "C12" "2.2u 100V X7S" C1210 "VIN_BK" "GND"]
+[cfp "C12" "2.2u 100V X7R" C1210 "VIN_BK" "GND"]
 ;; U5's upper transistor shorted puts 48 V through L1 on the logic supply. D44 holds it under 10 V until F4 opens (about 1 ms); the button's way
 ;; to the breaker (Q7, D43, U2) takes that. After it everything is off: ports and breaker open.
 [part "F4" "Device:Fuse" "500mA slow 125 VDC 2410 (Bel 0680L0500)" "nerv:Fuse_Bel_0680L_2410" #["1" "VIN" "2" "VIN_BK"]]
@@ -658,6 +664,15 @@
 [EcadPourRect "VIN_S" "F.Cu" 38.20 18.20 40.10 18.90 13.0]
 [EcadPourRect "PC_S" "F.Cu" 40.70 20.10 42.30 24.00 10.0]
 [EcadPourRect "PC_S" "F.Cu" 39.10 23.90 41.00 27.70 11.0]
+;; C71 to C73 on the back: C71 reaches VIN on the front beside it. C72 and C73 go through In5, which is free there. Nothing here runs along the breaker's sensing lines
+[EcadPourRect "VIN" "B.Cu" 60.60 19.40 64.60 24.20 180.0]
+[EcadPourRect "VIN" "B.Cu" 62.20 23.90 64.20 28.50 181.0]
+[EcadPourRect "VIN" "B.Cu" 34.50 20.80 39.20 23.20 182.0]
+[EcadPourRect "VIN" "B.Cu" 34.90 22.90 38.30 26.60 183.0]
+[EcadPourRect "VIN" "B.Cu" 33.90 9.80 38.70 12.20 184.0]
+[EcadPourRect "VIN" "B.Cu" 33.30 11.90 36.80 14.30 185.0]
+[EcadPourRect "VIN" "In5.Cu" 35.00 24.40 44.50 30.40 186.0]
+[EcadPourRect "VIN" "In5.Cu" 33.20 12.10 37.20 24.70 187.0]
 [EcadPourRect "PC48" "F.Cu" 60.70 55.20 66.40 59.20 10.0]
 ;; the computer's 48 V goes from F2 to J2 through the 3.3 V plane: the CAN chip U18 sits in between on the front
 [EcadPourRect "PC48" "In4.Cu" 58.90 55.00 63.90 66.10 10.0]
@@ -686,7 +701,7 @@
 [EcadPourRect "BRK_O" "F.Cu" 23.80 47.15 24.85 47.80 51.0]
 [EcadPourRect "BRK_OK" "B.Cu" 28.60 52.55 29.25 53.60 52.0]
 [EcadPourRect "BRK_P" "F.Cu" 24.00 40.35 25.40 44.20 53.0]
-[EcadPourRect "BRK_S" "B.Cu" 23.35 47.80 24.00 48.85 54.0]
+[EcadPourRect "BRK_S" "B.Cu" 23.20 47.80 24.00 48.85 54.0]
 [EcadPourRect "BRK_S" "B.Cu" 26.15 44.80 26.80 45.85 55.0]
 [EcadPourRect "GND" "F.Cu" 28.85 44.90 32.05 46.45 56.0]
 [EcadPourRect "GND" "F.Cu" 32.35 44.90 35.55 46.45 57.0]
@@ -4691,6 +4706,44 @@
 [EcadVia 89.025 6.550 0.45 0.25 "+3V3"]
 [EcadVia 85.325 4.825 0.45 0.25 "GND"]
 [EcadVia 85.300 6.900 0.45 0.25 "GND"]
+;; vias of C71 to C73
+[EcadVia 63.600 28.000 0.55 0.3 "VIN"]
+[EcadVia 62.600 26.100 0.55 0.3 "VIN"]
+[EcadVia 63.600 26.100 0.55 0.3 "VIN"]
+[EcadVia 62.600 27.100 0.55 0.3 "VIN"]
+[EcadVia 63.600 27.100 0.55 0.3 "VIN"]
+[EcadVia 62.600 28.100 0.55 0.3 "VIN"]
+[EcadVia 35.600 24.850 0.55 0.3 "VIN"]
+[EcadVia 36.600 24.850 0.55 0.3 "VIN"]
+[EcadVia 37.600 24.850 0.55 0.3 "VIN"]
+[EcadVia 35.600 25.750 0.55 0.3 "VIN"]
+[EcadVia 36.600 25.750 0.55 0.3 "VIN"]
+[EcadVia 37.600 25.750 0.55 0.3 "VIN"]
+[EcadVia 34.000 12.450 0.55 0.3 "VIN"]
+[EcadVia 35.000 12.450 0.55 0.3 "VIN"]
+[EcadVia 36.000 12.450 0.55 0.3 "VIN"]
+[EcadVia 35.000 13.450 0.55 0.3 "VIN"]
+[EcadVia 36.000 13.450 0.55 0.3 "VIN"]
+[EcadVia 60.050 11.500 0.55 0.3 "GND"]
+[EcadVia 60.050 12.500 0.55 0.3 "GND"]
+[EcadVia 60.050 13.500 0.55 0.3 "GND"]
+[EcadVia 60.050 14.500 0.55 0.3 "GND"]
+[EcadVia 63.000 11.500 0.55 0.3 "GND"]
+[EcadVia 63.000 12.500 0.55 0.3 "GND"]
+[EcadVia 64.000 11.500 0.55 0.3 "GND"]
+[EcadVia 27.000 20.500 0.55 0.3 "GND"]
+[EcadVia 28.000 20.500 0.55 0.3 "GND"]
+[EcadVia 29.000 20.500 0.55 0.3 "GND"]
+[EcadVia 30.000 20.500 0.55 0.3 "GND"]
+[EcadVia 28.500 23.500 0.55 0.3 "GND"]
+[EcadVia 29.500 23.500 0.55 0.3 "GND"]
+[EcadVia 26.500 12.450 0.55 0.3 "GND"]
+[EcadVia 27.500 12.450 0.55 0.3 "GND"]
+[EcadVia 28.500 12.450 0.55 0.3 "GND"]
+[EcadVia 29.500 12.450 0.55 0.3 "GND"]
+[EcadVia 26.000 9.500 0.55 0.3 "GND"]
+[EcadVia 27.000 9.500 0.55 0.3 "GND"]
+[EcadVia 28.000 9.500 0.55 0.3 "GND"]
 ;; ---- end joints
 ;; ---- parts: name, x, y, rotation. Origin top left, seen from the front. Plugs: battery, brake resistor, converter and legs at the
 ;; bottom edge, arms, USB and stop/charging plug at the top edge.
@@ -4878,6 +4931,9 @@
 [EcadPlaceBack "R19" 76.28 53.32 0.0]
 [EcadPlace "R20" 40.58 35.83 90.0]
 [EcadPlace "R21" 40.78 33.57 0.0]
+[EcadPlaceBack "C71" 61.55 17.50 270.0]
+[EcadPlaceBack "C72" 32.50 22.00 180.0]
+[EcadPlaceBack "C73" 32.00 11.00 180.0]
 [EcadPlaceBack "R22" 41.53 39.82 180.0]
 [EcadPlaceBack "R23" 34.57 37.28 90.0]
 [EcadPlaceBack "R24" 33.32 37.78 90.0]
@@ -5029,7 +5085,7 @@
 [EcadArt "SILK_TAG" "nerv:SILK_TAG" 44.25 67.40 0.0]
 [EcadArt "SILK_SMILE" "nerv:SILK_SMILE" 44.25 70.40 0.0]
 [EcadArt "SILK_TITLE" "nerv:SILK_TITLE" 85.40 35.50 0.0]
-[EcadArt "SILK_HV_B" "nerv:SILK_HV_B" 31.50 15.20 0.0]
+[EcadArt "SILK_HV_B" "nerv:SILK_HV_B" 8.00 28.50 0.0]
 [EcadArt "SILK_PLUS_B" "nerv:SILK_PLUS_B" 40.65 54.20 0.0]
 [EcadArt "SILK_MINUS_B" "nerv:SILK_MINUS_B" 44.27 50.60 0.0]
 [EcadArt "SILK_RULER_F" "nerv:SILK_RULER_F" 45.00 37.50 0.0]

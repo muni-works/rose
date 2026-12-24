@@ -22,6 +22,8 @@ step "export"
 for f in nerv.vcad nerv.kicad_pcb sch/nerv.kicad_sch; do "$VCAD" export nerv.loon "$OUT/$f" --no-cache | tail -n 1; done
 # vcad only keeps part numbers off the front silk; the ones on the back go to Fab here
 sed -i '/(property "Reference"/,/^\t\t)/s/"\([FB]\)\.SilkS"/"\1.Fab"/' "$OUT/nerv.kicad_pcb"
+# nor does it write the layer stack
+node stack.ts nerv.stack.json "$OUT/nerv.kicad_pcb"
 
 step "diodes and polarised parts the right way round"
 node "$shared/polarity-check/polarity.ts" "$OUT/nerv.vcad" > "$OUT/polarity.txt" 2>&1 || true   # it also fails for parts it can't judge

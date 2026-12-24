@@ -18,8 +18,8 @@
   },
   "BK1_BST": {
    "high": 70,
-   "fault": 102,
-   "why": "above VIN by the gate supply; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+   "fault": 105,
+   "why": "above VIN by the gate supply; 90 V at most at the input when a short is cut, 78 V when the pack is plugged in (ngspice, approximate models, PEAKS.md)"
   },
   "BK1_EN": {
    "high": 2.7,
@@ -48,8 +48,8 @@
   },
   "BK1_SW": {
    "high": 56,
-   "fault": 88,
-   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most at the input when a short is cut, 78 V when the pack is plugged in (ngspice, approximate models, PEAKS.md)"
   },
   "BK2_FB": {
    "high": 0.61,
@@ -73,8 +73,8 @@
   },
   "BRK_D": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -83,8 +83,8 @@
   },
   "BRK_F": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -98,8 +98,8 @@
   },
   "BRK_M": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 91 V at most when a dead short at a plug is cut"
   },
   "BRK_O": {
    "high": 14.5,
@@ -113,8 +113,8 @@
   },
   "BRK_P": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 91 V at most when a dead short at a plug is cut"
   },
   "BRK_PG": {
    "high": 15.6,
@@ -128,8 +128,8 @@
   },
   "BRK_S": {
    "high": 5.4,
-   "fault": 8.3,
-   "why": "200k over 20.8k, 88 V bus"
+   "fault": 8.7,
+   "why": "200k over 21.0k, 91 V bus"
   },
   "BTN_PWR": {
    "high": 3.4,
@@ -228,13 +228,13 @@
   },
   "HS_BST": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "HS_CSP": {
    "high": 56,
    "fault": 91,
-   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -243,7 +243,7 @@
   },
   "HS_DIODE": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "HS_EN": {
@@ -253,34 +253,34 @@
   },
   "HS_FLT_T": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "HS_G": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "HS_IMON": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "HS_INP": {
    "high": 2.8,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "HS_INP_G": {
    "high": 3.4,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins; D41 holds -0.4 V, C57 (50 V) keeps it from the MCU",
    "low": -0.5
   },
   "HS_ISCP": {
    "high": 56,
-   "fault": 88,
-   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -289,12 +289,12 @@
   },
   "HS_IWRN": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "HS_PCG": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "HS_PCH": {
@@ -304,18 +304,18 @@
   },
   "HS_PD": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "HS_PU": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "HS_SNSN": {
    "high": 56,
    "fault": 91,
-   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -325,7 +325,7 @@
   "HS_SNSP": {
    "high": 56,
    "fault": 91,
-   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -334,7 +334,7 @@
   },
   "HS_TMR": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "I2C_SCL": {
@@ -349,8 +349,8 @@
   },
   "ID_G": {
    "high": 59,
-   "fault": 99.5,
-   "why": "6.3 V at most above VIN_F (D45) when a dead short at a plug is cut: 99.2 V simulated with every value at its worst, 99.5 V signed. Only with 30 mOhm or more in the pack and its leads, STATUS.md"
+   "fault": 96,
+   "why": "6.3 V at most above VIN_F (D45). 95.4 V at most when a dead short at a plug is cut, one of C71 to C73 open and port slow, breaker fast (ngspice, approximate models, PEAKS.md). Only with 0.2 to 1 uH in the pack and its leads"
   },
   "ID_GND": {
    "high": 1,
@@ -360,7 +360,7 @@
   "ID_VS": {
    "high": 56,
    "fault": 91,
-   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -389,7 +389,7 @@
   },
   "P1_BST": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "P1_CANH": {
@@ -404,8 +404,8 @@
   },
   "P1_CSP": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -414,12 +414,12 @@
   },
   "P1_DIODE": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P1_EN": {
    "high": 3.1,
-   "fault": 88,
+   "fault": 91,
    "why": "EN and INP of the port chip: dead port or breaker chip can put its supply on its own pins"
   },
   "P1_ENM": {
@@ -429,13 +429,13 @@
   },
   "P1_FLTT": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P1_GB": {
    "high": 70,
-   "fault": 99,
-   "why": "12 to 14 V above the source; 81 V + 14 V = 95 V while a short right at another plug is cut",
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
    "short": {
     "seconds": 0.0001,
     "lasting": 71,
@@ -444,13 +444,13 @@
   },
   "P1_IMON": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P1_ISCP": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -459,13 +459,13 @@
   },
   "P1_IWRN": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P1_OUT": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -474,18 +474,18 @@
   },
   "P1_PD": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "P1_PU": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "P1_SH": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -494,8 +494,8 @@
   },
   "P1_SNN": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -504,8 +504,8 @@
   },
   "P1_SNP": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -514,8 +514,8 @@
   },
   "P1_SRC": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "low": -4,
    "short": {
     "seconds": 0.0001,
@@ -525,12 +525,12 @@
   },
   "P1_TMR": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P2_BST": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "P2_CANH": {
@@ -545,8 +545,8 @@
   },
   "P2_CSP": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -555,12 +555,12 @@
   },
   "P2_DIODE": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P2_EN": {
    "high": 3.1,
-   "fault": 88,
+   "fault": 91,
    "why": "EN and INP of the port chip: dead port or breaker chip can put its supply on its own pins"
   },
   "P2_ENM": {
@@ -570,13 +570,13 @@
   },
   "P2_FLTT": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P2_GB": {
    "high": 70,
-   "fault": 99,
-   "why": "12 to 14 V above the source; 81 V + 14 V = 95 V while a short right at another plug is cut",
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
    "short": {
     "seconds": 0.0001,
     "lasting": 71,
@@ -585,13 +585,13 @@
   },
   "P2_IMON": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P2_ISCP": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -600,13 +600,13 @@
   },
   "P2_IWRN": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P2_OUT": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -615,18 +615,18 @@
   },
   "P2_PD": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "P2_PU": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "P2_SH": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -635,8 +635,8 @@
   },
   "P2_SNN": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -645,8 +645,8 @@
   },
   "P2_SNP": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -655,8 +655,8 @@
   },
   "P2_SRC": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "low": -4,
    "short": {
     "seconds": 0.0001,
@@ -666,12 +666,12 @@
   },
   "P2_TMR": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P3_BST": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "P3_CANH": {
@@ -686,8 +686,8 @@
   },
   "P3_CSP": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -696,12 +696,12 @@
   },
   "P3_DIODE": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P3_EN": {
    "high": 3.1,
-   "fault": 88,
+   "fault": 91,
    "why": "EN and INP of the port chip: dead port or breaker chip can put its supply on its own pins"
   },
   "P3_ENM": {
@@ -711,13 +711,13 @@
   },
   "P3_FLTT": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P3_GB": {
    "high": 70,
-   "fault": 99,
-   "why": "12 to 14 V above the source; 81 V + 14 V = 95 V while a short right at another plug is cut",
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
    "short": {
     "seconds": 0.0001,
     "lasting": 71,
@@ -726,13 +726,13 @@
   },
   "P3_IMON": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P3_ISCP": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -741,13 +741,13 @@
   },
   "P3_IWRN": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P3_OUT": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -756,18 +756,18 @@
   },
   "P3_PD": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "P3_PU": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "P3_SH": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -776,8 +776,8 @@
   },
   "P3_SNN": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -786,8 +786,8 @@
   },
   "P3_SNP": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -796,8 +796,8 @@
   },
   "P3_SRC": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "low": -4,
    "short": {
     "seconds": 0.0001,
@@ -807,12 +807,12 @@
   },
   "P3_TMR": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P4_BST": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "P4_CANH": {
@@ -827,8 +827,8 @@
   },
   "P4_CSP": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -837,12 +837,12 @@
   },
   "P4_DIODE": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P4_EN": {
    "high": 3.1,
-   "fault": 88,
+   "fault": 91,
    "why": "EN and INP of the port chip: dead port or breaker chip can put its supply on its own pins"
   },
   "P4_ENM": {
@@ -852,13 +852,13 @@
   },
   "P4_FLTT": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P4_GB": {
    "high": 70,
-   "fault": 99,
-   "why": "12 to 14 V above the source; 81 V + 14 V = 95 V while a short right at another plug is cut",
+   "fault": 93,
+   "why": "12 to 14 V above the source; while a dead short at another plug is cut the bus reaches 91 V for less than 0.1 ms: through 56k or 150k into 22 nF and two gates it follows by 2 V at most, otherwise the source pulls it along through the gates to about the bus voltage (by hand)",
    "short": {
     "seconds": 0.0001,
     "lasting": 71,
@@ -867,13 +867,13 @@
   },
   "P4_IMON": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P4_ISCP": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -882,13 +882,13 @@
   },
   "P4_IWRN": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "P4_OUT": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -897,18 +897,18 @@
   },
   "P4_PD": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "P4_PU": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "P4_SH": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -917,8 +917,8 @@
   },
   "P4_SNN": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -927,8 +927,8 @@
   },
   "P4_SNP": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -937,8 +937,8 @@
   },
   "P4_SRC": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "low": -4,
    "short": {
     "seconds": 0.0001,
@@ -948,13 +948,13 @@
   },
   "P4_TMR": {
    "high": 5,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "PC48": {
    "high": 56,
-   "fault": 88,
-   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -963,8 +963,8 @@
   },
   "PC_S": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 88 V if Q2 and Q3 are shorted and the input spikes"
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor (ngspice, worst tolerances); D3 above that. 91 V at most when a dead short at a plug is cut"
   },
   "PMUX_PR1": {
    "high": 1.2,
@@ -973,17 +973,17 @@
   },
   "PORT_FLT": {
    "high": 3.4,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins. Only the four ports share it, U2 is off it"
   },
   "Q2_G": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "Q3_G": {
    "high": 70,
-   "fault": 102,
+   "fault": 105,
    "why": "gate supply, 12 to 14 V above the source"
   },
   "SPI_MISO": {
@@ -1008,8 +1008,8 @@
   },
   "STOP_KILL": {
    "high": 3.4,
-   "fault": 88,
-   "why": "dead port chip through its diode, 88 V until Q6 pulls or dies. D11 to D14 (BAV21WS, 250 V) keep it away from the other ports, D9 from the breaker"
+   "fault": 91,
+   "why": "dead port chip through its diode, 91 V until Q6 pulls or dies. D11 to D14 (BAV21WS, 250 V) keep it away from the other ports, D9 from the breaker"
   },
   "STOP_NC": {
    "high": 3.4,
@@ -1078,8 +1078,8 @@
   },
   "VBUS48": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -1109,7 +1109,7 @@
   "VIN": {
    "high": 56,
    "fault": 91,
-   "why": "12S pack 50.4 V, 56 V while braking; up to 91 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -1124,7 +1124,7 @@
   "VIN_F": {
    "high": 56,
    "fault": 91,
-   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -1133,13 +1133,13 @@
   },
   "VIN_RAW": {
    "high": 56,
-   "fault": 88,
-   "why": "12S pack 50.4 V, 56 V while braking; ngspice 2026-12-23, approximate models: 85 V at most at the input when a short is cut or the pack is plugged in"
+   "fault": 91,
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most at the input when a short is cut, 78 V when the pack is plugged in (ngspice, approximate models, PEAKS.md)"
   },
   "VIN_S": {
    "high": 56,
    "fault": 91,
-   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -1159,7 +1159,7 @@
   "HS_VS": {
    "high": 56,
    "fault": 91,
-   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -1169,7 +1169,7 @@
   "HS_CSN": {
    "high": 56,
    "fault": 91,
-   "why": "12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "why": "12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -1178,8 +1178,8 @@
   },
   "P1_VS": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -1188,8 +1188,8 @@
   },
   "P2_VS": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -1198,8 +1198,8 @@
   },
   "P3_VS": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -1208,8 +1208,8 @@
   },
   "P4_VS": {
    "high": 57,
-   "fault": 88,
-   "why": "brake holds 56 V at the board, 57 V at a motor; 81 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "brake holds 56 V at the board, 57 V at a motor; 91 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,
@@ -1253,7 +1253,7 @@
   },
   "HS_ENP": {
    "high": 2.1,
-   "fault": 88,
+   "fault": 91,
    "why": "dead port or breaker chip can put its supply on its own pins"
   },
   "HS_ENT": {
@@ -1283,8 +1283,8 @@
   },
   "VIN_BK": {
    "high": 56,
-   "fault": 88,
-   "why": "behind F4: 12S pack 50.4 V, 56 V while braking; 87 V for microseconds when a short right at a plug is cut (ngspice, approximate models)",
+   "fault": 91,
+   "why": "behind F4: 12S pack 50.4 V, 56 V while braking; 90 V at most for microseconds when a dead short at a plug is cut (ngspice, approximate models, PEAKS.md)",
    "short": {
     "seconds": 0.0001,
     "lasting": 57,

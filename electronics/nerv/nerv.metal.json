@@ -3,17 +3,19 @@
  "misplaced": 0.15, "ground": "GND",
  "danger": {"apart": 0.3, "from": 5.5, "fault": 10, "nets": ["STOP_*"], "parts": ["D1", "F2", "L1", "C603"], "why": "fleet coordinator, 2026-12-24: battery, port outputs, switch nodes, gate drive, brake and the stop chain"},
  "other": {"apart": 0.15, "why": "fleet coordinator, 2026-12-24: both nets at 5 V or below"},
- "light": {"misplaced": 0.1, "danger": 0.13, "other": 0.01, "why": "fleet coordinator, 2026-12-24: 0402 to 0805, SOT, SOD and chips without a metal pad underneath; the solder pulls them straight", "metals": ["0402 resistor", "0402 capacitor", "0603 resistor", "0603 capacitor", "0603 capacitor, long ends", "0603 ferrite", "0805 resistor", "0805 capacitor", "SOD-323", "SOD-123", "SOT-23", "SOT-23-6", "SOT-23-5", "SOT-143", "SOT-583", "VSSOP-19", "VSSOP-8", "SOIC-8", "SOIC-8 wide", "LQFP-100", "LGA-14", "crystal 3225"]},
+ "light": {"misplaced": 0.1, "danger": 0.13, "other": 0.01, "why": "fleet coordinator, 2026-12-24: 0402 to 0805, SOT, SOD and chips without a metal pad underneath; the solder pulls them straight", "metals": ["0402 resistor", "0402 capacitor", "0603 resistor", "0603 resistor, long ends", "0603 capacitor", "0603 capacitor, long ends", "0603 ferrite", "0805 resistor", "0805 capacitor", "SOD-323", "SOD-123", "SOT-23", "SOT-23-6", "SOT-23-5", "SOT-143", "SOT-583", "VSSOP-19", "VSSOP-8", "SOIC-8", "SOIC-8 wide", "LQFP-100", "LGA-14", "crystal 3225"]},
  "metals": {
   "0402 resistor": [{"box": [0.175, -0.275, 0.525, 0.275]}, {"box": [-0.525, -0.275, -0.175, 0.275]}],
   "0402 capacitor": [{"box": [0.125, -0.275, 0.525, 0.275]}, {"box": [-0.525, -0.275, -0.125, 0.275]}],
   "0603 resistor": [{"box": [0.35, -0.45, 0.85, 0.45]}, {"box": [-0.85, -0.45, -0.35, 0.45]}],
+  "0603 resistor, long ends": [{"box": [0.225, -0.45, 0.825, 0.45]}, {"box": [-0.825, -0.45, -0.225, 0.45]}],
   "0603 capacitor": [{"box": [0.25, -0.45, 0.85, 0.45]}, {"box": [-0.85, -0.45, -0.25, 0.45]}],
   "0603 capacitor, long ends": [{"box": [0.15, -0.45, 0.85, 0.45]}, {"box": [-0.85, -0.45, -0.15, 0.45]}],
   "0603 ferrite": [{"box": [0.125, -0.475, 0.875, 0.475]}, {"box": [-0.875, -0.475, -0.125, 0.475]}],
   "0805 resistor": [{"box": [0.4, -0.675, 1.05, 0.675]}, {"box": [-1.05, -0.675, -0.4, 0.675]}],
   "0805 capacitor": [{"box": [0.25, -0.725, 1.1, 0.725]}, {"box": [-1.1, -0.725, -0.25, 0.725]}],
   "1210 capacitor": [{"box": [0.65, -1.4, 1.8, 1.4]}, {"box": [-1.8, -1.4, -0.65, 1.4]}],
+  "SXV F12": [{"box": [2.2, -0.55, 5.6, 0.55]}, {"box": [-5.6, -0.55, -2.2, 0.55]}],
   "2512 resistor": [{"box": [2.275, -1.7, 3.225, 1.7]}, {"box": [-3.225, -1.7, -2.275, 1.7]}],
   "WSK2512, 2.21 mm ends": [{"box": [0.584, -1.717, 3.302, 1.717]}, {"box": [-3.302, -1.717, -0.584, 1.717]}],
   "SMC": [{"box": [2.355, -1.6, 4.065, 1.6]}, {"box": [-4.065, -1.6, -2.355, 1.6]}],
@@ -50,10 +52,11 @@
   "GH side entry": [{"box": [-2.075, -2.7, -1.675, -1.0]}, {"box": [-0.825, -2.7, -0.425, -1.0]}, {"box": [0.425, -2.7, 0.825, -1.0]}, {"box": [1.675, -2.7, 2.075, -1.0]}, {"box": [-4.225, 0, -3.225, 2.7]}, {"box": [3.225, 0, 4.225, 2.7]}]
  },
  "accepted": [
-  {"ref": "C58", "net": "HS_ENP", "at": [50.95, 25.0], "least": 0.275, "by": "fleet coordinator, 2026-12-24", "why": "no room between C58's ends for a via with 0.3 mm to both. The metal is an assumption: the largest 1210 of another maker", "until": "when Murata's drawing of GRM32ER72A225KA35L is here. If the part is bigger than assumed, the via moves"}
+  {"ref": "C58", "net": "HS_ENP", "at": [50.95, 25.0], "least": 0.275, "by": "fleet coordinator, 2026-12-24", "why": "no room between C58's ends for a via with 0.3 mm to both. The metal is the largest this maker's drawing allows", "until": "stays for this part; a 1210 of another maker is compared again"}
  ],
  "types": [
-  {"mpn": ["GRM32ER72A225KA35L"], "footprint": "C_1210_3225Metric", "metal": "1210 capacitor", "open": "Murata's catalogue gives 3.2 x 2.5 mm without tolerance or end length; metal as YAGEO's largest 1210 (3.2+-.4, 2.5+-.3, ends to .75)"},
+  {"mpn": ["CC1210KKX7R0BB225"], "footprint": "C_1210_3225Metric", "metal": "1210 capacitor", "sheet": "YAGEO CC1210KKX7R0BB225, p. 1-3 (3.2+-.4, 2.5+-.3, ends to .75)"},
+  {"mpn": ["100SXV27M"], "footprint": "CP_Elec_10x12.6", "metal": "SXV F12", "sheet": "Panasonic SXV, 21-Jun, p. 1 (C 11.0+-.2, P 4.6+-.2, R .8-1.1). The metal can has no contact with the board, the base is plastic"},
   {"mpn": ["GCM188R71E105KA64D", "GRM1885C2A102JA01D", "GRM188R71A225KE15D", "GRM188R71E474KA12D", "GRM188R72A104KA35D", "GRM188R72A223KAC4D"], "footprint": "C_0603_1608Metric", "metal": "0603 capacitor", "sheet": "Murata GRM188 sheet of its series, p. 1 (e .2-.5)", "open": "only the series drawing seen, not the one for this order number; accepted for the first boards, fleet coordinator, 2026-12-24"},
   {"mpn": ["C2012X5R1A336MTJ00E"], "footprint": "C_0805_2012Metric", "metal": "0805 capacitor", "sheet": "TDK C series, C2012, p. 3 (B .2 min, G .5 min)"},
   {"mpn": ["GRM1555C1H100JA01D", "GRM1555C1H220JA01D", "GRM1555C1H471JA01D", "GRM155R61A105KE15D", "GRM155R71C104KA88D", "GRM155R71E104KE14D", "GRM155R71H102KA01D", "GRM155R71H103KA88D", "GRM155R71H222KA01D", "GRM155R71H332KA01D"], "footprint": "C_0402_1005Metric", "metal": "0402 capacitor", "sheet": "Murata GRM155 sheets, p. 1-2 (e .15-.35)"},
@@ -96,7 +99,7 @@
   {"mpn": ["AC0402FR-0731K6L"], "footprint": "R_0402_1005Metric", "metal": "0402 resistor", "sheet": "YAGEO AC_L series, p. 4"},
   {"mpn": ["RC0805FR-07100KL"], "footprint": "R_0805_2012Metric", "metal": "0805 resistor", "sheet": "YAGEO RC_L series, p. 4"},
   {"mpn": ["RQ73C2A200KBTD"], "footprint": "R_0805_2012Metric", "metal": "0805 resistor", "open": "TE's page for it has no drawing; the metal is that of YAGEO's 0805; accepted for the first boards, fleet coordinator, 2026-12-24"},
-  {"mpn": ["RT0603BRD0720K8L"], "footprint": "R_0603_1608Metric", "metal": "0603 resistor", "sheet": "YAGEO RT series, p. 4"},
+  {"mpn": ["AR03BTCX2102"], "footprint": "R_0603_1608Metric", "metal": "0603 resistor, long ends", "sheet": "Viking AR series, p. 2 (L 1.55+-.10, W .80+-.10, ends .30+-.20)"},
   {"mpn": ["WSK25121L000FEA", "WSK25122L000FEA"], "footprint": "R_Shunt_Vishay_WSK2512_T2.21mm_S1.70", "metal": "WSK2512, 2.21 mm ends", "sheet": "Vishay 30108, p. 2"},
   {"mpn": ["LM5050Q1MK-1/NOPB"], "footprint": "SOT-23-6", "metal": "SOT-23-6", "sheet": "TI DDC0006A, p. 27"},
   {"mpn": ["TPS48111LQDGXRQ1"], "footprint": "TI_DGX0019A_VSSOP-19", "metal": "VSSOP-19", "sheet": "TI DGX0019A, p. 43"},
