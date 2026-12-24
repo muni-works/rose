@@ -75,6 +75,16 @@ Drawing: `thigh_lower.loon`, parts `thigh-l` and `thigh-r`. It replaces `cnc-thi
 - Two feet on the inner side for the knee stop's bars.
 - **Turn stop:** two blocks on the ring, 30 x 15 x 10, from 30 to 45 out, about 8 g each. 45 degrees of turn each way. 1.73 at 400 N.m (0.75 mm grid, block and ring only).
 
+## New shin
+Drawing: `shin.loon`, parts `shin-l` and `shin-r`. It replaces `cnc-shin` of `leg_mech.loon`. **Do not make yet:** the exact STEP file is missing and nobody has measured a real motor.
+
+- **559 g each** (198.9 cm3), one piece, milled 7075-T651. It has to be milled: only 10.5 mm of depth is free beside the knee motor, a folded sheet can't carry the sideways force there.
+- **The exported STL files of both sides match the drawing** (24 December 2026): nowhere more than 0.04 mm apart.
+- **Strength, calculated on the drawing's own shape, 2 mm grid, against yielding, for 95 simulated falls on a hoist with 100 mm of slack:** 72 have a margin of 1.5 or more, 19 lie between 1 and 1.5. **In 4 it bends:** 0.71 in the hardest, then 0.91 to 0.93, at the front of the neck under the knee. The shin is a part that gets swapped after a fall like that.
+- **Screws:** knee 6x M4x16 and three 4 mm pins. Upper ankle motor 3x M3x14 in 12.9, about 1.5 by hand; a fourth one would weaken the neck. Lower ankle motor 4x M3x14, never longer.
+- **On the inside of the leg the metal fills the groove between knee and calf.** The cover goes over it.
+- Air: at least 1.2 mm to the ankle rods, 1 mm to both ankle motors. The metal clears the lower thigh from 0 to 110 degrees, checked every 5 degrees.
+
 ## Strength
 Load: 36 N.m on all three axes at once plus 510 N, the same as for the hip arm. Margin is yield strength divided by stress.
 

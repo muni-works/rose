@@ -1,0 +1,102 @@
+; !! DO NOT MAKE: draft. Real motors to be measured, exact STEP file missing !!
+;
+; shin.loon -- rose mini, new shin: from the knee motor's disc down to the ankle's cross.
+; Replaces cnc-shin in leg_mech.loon. Run with VCAD_LOON_PATH=<repo root>. mm. x forward, y left, z up from the waist's zero, standing.
+;
+; PARTS  shin-l, shin-r   one each, mirrored. Milled 7075-T651: a folded sheet can't carry the sideways force past the knee motor, only 10.5 mm of depth is free there
+; KNEE   on the RS06's turning disc: 6x M4x16 cap head from the inner side, 3x 4 mm pins
+; ANKLE MOTORS   upper RS00 by its front, 3x M3x14 cap head in 12.9, 4.5 into the motor. Lower RS00 by its back, 4x M3x14 cap head, 3.5 into the motor (its thread is 4 deep: never longer). All from the inner side
+; CRANK  the upper motor's crank runs 3 mm in front of the shin: its screws have FLAT heads
+; STOPS  three pockets for the knee's soft bars, 5.5 mm: rear and front, and one in the hub's nose. Two pockets under the bridge for the ankle's bars
+; COVER  on the inner side the metal fills the groove between knee and calf, the cover goes over it there. Everywhere else 2.3 mm from the cover's outside
+; MUST   the slot for the upper rod keeps its 11.5 mm rounding on top. That corner carries the sideways force
+[use shared.robstride [RS06_OUT_PTS RS06_PIN_PTS RS00_BACK_PTS]]
+[let D2R 0.017453292519943295]
+[let ZK -316.0] [let ZA -534.0] [let YA 79.0]     ; knee, ankle, ankle's middle
+[let M1X 4.2] [let M1Z -396.0] [let M2X 12.0] [let M2Z -458.0]   ; ankle motors
+[let Y_I 37.5] [let Y_O 48.0]                     ; plate beside the knee motor
+[let Y_F1 53.4] [let Y_B2 54.6]                   ; upper motor's front, lower motor's back
+
+[let fold-u [fn [v] [fold [nth v 0] [fn [a b] [union a b]] [slice v 1 [len v]]]]]
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let neg [fn [v] [- 0.0 v]]]
+[let sgn [fn [v] [if [< v 0.0] -1.0 1.0]]]
+[let cy [fn [x z r y0 y1] [translate x y0 z [rotate -90.0 0.0 0.0 [cylinder-n r [- y1 y0] 96]]]]]
+[let cz [fn [x y r z0 z1] [translate x y z0 [cylinder-n r [- z1 z0] 48]]]]
+[let ext-y [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let ext-z [fn [pts z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten pts]]]]]]]
+[let ext-x [fn [pts x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let arc [fn [cu cv r a0 a1 n]
+  [map [fn [k] [let a [* D2R [+ a0 [* [- a1 a0] [/ [* 1.0 k] n]]]]] #[[+ cu [* r [cos a]]] [+ cv [* r [sin a]]]]] [range 0 [+ n 1]]]]]
+
+; ---- room for metal: z, middle in y, half depth in y, front reach, rear reach, exponent. Above -392 it opens to the filled groove ----
+[let ROOM #[
+  #[-506.0 80.5 35.36 31.5 34.54 3.6] #[-497.0 80.95 37.1 37.6 35.3 3.6] #[-489.0 81.28 38.5 41.0 36.1 3.54] #[-484.0 81.4 39.25 41.35 36.65 3.5]
+  #[-477.0 81.37 39.94 41.76 37.47 3.5] #[-460.0 80.96 40.99 42.29 39.17 3.47] #[-450.0 80.36 41.43 42.47 39.99 3.43]
+  #[-440.0 79.7 41.85 42.65 40.65 3.4] #[-430.0 78.95 42.34 42.83 41.22 3.4] #[-419.0 78.2 42.65 43.05 41.55 3.4] #[-410.0 77.87 42.65 43.29 41.5 3.4]
+  #[-400.0 77.6 42.65 43.65 41.45 3.4] #[-392.0 77.41 42.44 44.05 41.45 3.38] #[-377.0 77.6 41.0 42.8 44.0 5.5] #[-364.6 77.6 40.0 41.4 47.0 8.0] #[-325.0 77.6 40.0 41.4 47.0 8.0]]]
+[let room-sec [fn [t] [sketch 0.0 0.0 [nth t 0] 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten
+  [map [fn [k] [let a [* D2R [* 3.75 k]]] [let c [cos a]] [let s [sin a]] [let e [/ 2.0 [nth t 5]]]
+    #[[* [* [if [> c 0.0] [nth t 3] [nth t 4]] [sgn c]] [pow [+ [abs c] 1e-9] e]] [+ [nth t 1] [* [* [nth t 2] [sgn s]] [pow [+ [abs s] 1e-9] e]]]]] [range 0 96]]]]]]]]
+[let room [loft [map room-sec ROOM]]]
+
+; ---- raw pieces ----
+; beside the knee motor. Its two straight edges face the thigh's feet: 220 and -20.9 degrees round the knee
+[let knee-plate [flatten #[[arc 0.0 ZK 47.5 -20.9 -140.0 40] [arc 0.0 ZK 33.5 -140.0 -152.0 6] [arc 0.0 ZK 27.0 -153.0 -285.0 40] [arc 0.0 ZK 33.5 -285.0 -380.9 32]]]]
+[let calf-plate #[#[-24.9 -372.0] #[-12.0 -343.0] #[-4.0 -336.0] #[43.0 -336.0] #[46.0 -340.0] #[46.0 -501.0] #[-5.4 -501.0] #[-5.4 -430.0] #[-24.9 -380.0]]]
+; the front wall leaves a bay for the lower motor
+[let bay #[#[50.0 -444.0] #[50.0 -474.0] #[58.0 -479.0] #[80.0 -487.0] #[101.0 -488.0] #[125.0 -488.0] #[125.0 -376.0] #[79.0 -407.0] #[70.0 -416.0] #[65.0 -424.0] #[60.5 -429.0] #[56.6 -434.5]]]
+[let front-wall [difference [ext-x bay 28.0 50.0] [bx 32.0 28.0 -499.99 47.0 105.0 -341.0]]]
+[let bridge [ext-z #[#[42.0 40.0] #[42.0 106.0] #[-1.5 106.0] #[-9.0 102.0] #[-12.5 99.0] #[-24.0 96.5] #[-24.0 64.0] #[-10.0 60.5] #[-6.5 57.5] #[-5.5 50.0] #[-5.5 40.0]] -500.0 -486.0]]
+; free round the knee motor: flat to r 52.4, 14 mm rounding, then 45 degrees
+[let knee-tool [loft [map [fn [p] [sketch 0.0 [nth p 0] 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten [arc 0.0 ZK [nth p 1] 0.0 356.25 95]]]]]]
+  #[#[Y_O 52.4] #[49.0 55.5] #[50.0 57.51] #[51.0 58.94] #[52.1 60.2] #[56.0 64.1] #[110.0 118.1]]]]]
+; the upper rod's 20 mm eye with 1.5 mm of air, over the ankle's whole range, and the rod below it
+[let slot [flatten #[#[#[-60.0 -366.5] #[-23.0 -366.5]] [arc -12.8 -378.7 11.5 125.0 0.0 20]
+  #[#[-1.25 -383.0] #[-3.8 -386.0] #[-7.2 -390.0] #[-8.0 -394.0] #[-8.0 -400.0] #[-7.0 -403.0] #[-3.9 -406.4] #[-1.2 -410.0]]
+  [arc -12.8 -413.6 11.5 0.0 -42.0 8] #[#[-5.5 -426.0] #[-5.5 -510.0] #[-60.0 -510.0]]]]]
+[let calf-raw [pipe [intersection room [fold-u #[[ext-y calf-plate 28.0 55.2] front-wall bridge]]]
+  [union [ext-y knee-plate Y_I 52.0]] [difference knee-tool]
+  [difference [cy M1X M1Z 29.5 Y_F1 120.0]] [difference [cy M2X M2Z 29.5 Y_B2 120.0]]
+  [difference [cy M1X M1Z 18.75 45.0 60.0]]
+  [difference [ext-y slot 25.0 57.5]]]]
+[let hub [fold-u #[[translate 0.0 47.1 ZK [rotate -90.0 0.0 0.0 [cone 26.45 22.98 3.9]]] [cy 0.0 ZK 23.0 43.0 55.5] [cy 0.0 ZK 18.0 43.0 58.0]]]]
+; the nose stands behind the second bar, on the other side of the knee's axis. Beside that bar the plate is 0.6 lower
+[let nose [ext-y [flatten #[[arc 0.0 ZK 33.2 38.5 62.0 8] [arc 0.0 ZK 21.0 62.0 38.5 8]]] 45.0 54.9]]
+[let bar-room [ext-y [flatten #[[arc 0.0 ZK 34.5 12.0 40.0 8] [arc 0.0 ZK 25.2 40.0 12.0 8]]] 47.4 60.0]]
+; the two cheeks for the ankle's long pin, 10 mm for flanged 8 mm bushings
+[let cheek-pts [flatten #[#[#[-13.1 -499.0] #[24.3 -499.0]] [arc 0.0 ZA 10.5 14.0 -194.0 40]]]]
+; bevel at the lower rear: air for the rods at full tilt. ys -1 = inner cheek, 1 = outer cheek
+[let bevel [fn [y ys] [translate [* 9.1 [cos [* D2R 195.0]]] [- y [* ys 1.4]] [+ ZA [* 9.1 [sin [* D2R 195.0]]]]
+  [rotate 0.0 -195.0 0.0 [rotate 0.0 0.0 [* 45.0 ys] [bx 0.0 -20.0 -20.0 20.0 20.0 20.0]]]]]]
+[let cheeks [pipe [union [ext-y cheek-pts 62.0 68.0] [ext-y cheek-pts 90.0 96.0]] [difference [bevel 62.0 -1.0]] [difference [bevel 96.0 1.0]]]]
+
+; ---- pockets for the soft bars ----
+; along a circle round the knee: radius r, height y, face at angle a, dir 1 = the bar points to larger angles
+[let knee-pocket [fn [r y a dir deep] [let w [* D2R a]]
+  [translate [* r [cos w]] y [+ ZK [* r [sin w]]] [rotate 0.0 [- 0.0 a] 0.0 [if [> dir 0.0] [translate 0.0 0.0 [neg deep] [cylinder-n 2.8 [+ deep 6.0] 48]] [translate 0.0 0.0 -6.0 [cylinder-n 2.8 [+ deep 6.0] 48]]]]]]]
+; groove under the bridge, a cone round the foot's tilt axis at 25 degrees toes down: the foot's rear lug always presses through the tilt pin
+[let lug-groove [intersection [bx -30.0 68.3 -501.0 -4.0 89.7 -490.0]
+  [translate -18.126 YA -525.548 [rotate 0.0 -65.0 0.0 [cone 30.84 19.65 24.0]]]]]
+
+; ---- holes ----
+[let at-pts [fn [pts x z f] [fold-u [map [fn [p] [f [+ x [nth p 0]] [+ z [nth p 1]]]] pts]]]]
+[let knee-screws [at-pts RS06_OUT_PTS 0.0 ZK [fn [x z] [union [cy x z 2.2 25.0 60.0] [cy x z 3.9 25.0 46.5]]]]]
+[let knee-pins [at-pts RS06_PIN_PTS 0.0 ZK [fn [x z] [cy x z 2.0 51.0 60.0]]]]                ; ream to 4.0
+[let m1-screws [at-pts [arc 0.0 0.0 25.0 -90.0 30.0 2] M1X M1Z [fn [x z] [union [cy x z 1.7 25.0 56.0] [cy x z 3.1 25.0 43.9]]]]]
+; no fourth screw on top: that hole would sit in the most loaded strip
+[let m2-screws [at-pts RS00_BACK_PTS M2X M2Z [fn [x z] [union [cy x z 1.7 25.0 57.0] [cy x z 3.1 25.0 44.1]]]]]
+; 2 mm spring pins that keep the knee's bars in their pockets
+[let bar-pin [fn [r a y0 y1] [ext-y [arc [* r [cos [* D2R a]]] [+ ZK [* r [sin [* D2R a]]]] 1.0 2.0 339.5 15] y0 y1]]]
+[let bar-pins [fold-u #[[bar-pin 37.0 224.0 25.0 50.0] [bar-pin 37.0 -24.77 25.0 50.0] [bar-pin 29.5 43.36 48.6 58.0]]]]
+
+[let shin-l [pipe [union calf-raw cheeks]
+  [difference bar-room]
+  [union hub] [union nose]
+  [difference [knee-pocket 37.0 42.75 220.0 -1.0 5.0]] [difference [knee-pocket 37.0 42.75 -20.9 1.0 5.0]] [difference [knee-pocket 29.5 51.2 38.5 -1.0 5.0]]
+  [difference [cz 29.0 59.0 2.75 -505.0 -495.0]] [difference [cz 29.0 99.0 2.75 -505.0 -495.0]]
+  [difference lug-groove]
+  [difference bar-pins]
+  [difference knee-screws] [difference knee-pins] [difference m1-screws] [difference m2-screws]
+  [difference [cy 0.0 ZA 5.0 55.0 103.0]]]]
+[let shin-r [mirror 0.0 0.0 0.0 0.0 1.0 0.0 shin-l]]
