@@ -110,7 +110,7 @@ Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.
 
 **Which ones go away by taking metal off, and which don't** (2026-12-24):
 - **By taking metal off:** part 2's cheeks, the front plate, part 4 behind J4, the small spots. The front plate gets 1 mm thinner beyond r 38.5, no change in strength in the runs. Small spots of 2.0 to 2.3 may stay if they're single points on a cover that moves along.
-- **Goes with the tab:** the rear round cap and J2's foot corner, if [the two arcs](#the-two-arcs-that-may-replace-the-tab) come.
+- **Goes with the tab:** the rear round cap and J2's foot corner: [the two arcs](#the-two-arcs-that-replace-the-tab) take its place.
 - **Needs another shape:** J1's lug. It gets longer round the axis, together with block and plate, after the arcs. Part 2 is drawn once with everything in it.
 
 Fine: both plates beside J2, J2's, J3's and J7's motors, bearing pin, J3's plug, the screw heads that were modeled. Not checked: the left arm on its own, wires, flush screws, the hand's end, the motors' small lugs (simple stepped bodies used), the shoulder plate under the chest cover.
@@ -153,8 +153,8 @@ The limits are the ones calculated with.
 - The worst elbow load, 212 N·m, comes from the weak end of the 3003 sheet. A sheet near the middle is better than one at either end.
 
 ## J2's bending tab
-**It doesn't fit under the shoulder's rear round cap, so it gets replaced or changed** (2026-12-24, nothing decided or drawn).
-- **Going ahead on paper for the robot on the hoist:** [two soft arcs](#the-two-arcs-that-may-replace-the-tab) in a channel under the cap. Not drawn, waits for Cam's yes.
+**It doesn't fit under the shoulder's rear round cap, so it gets replaced or changed** (2026-12-24, nothing drawn).
+- **Going ahead on paper for the robot on the hoist:** [two soft arcs](#the-two-arcs-that-replace-the-tab) in a channel under the cap. **Cam said yes on 2026-12-24.** Not drawn yet.
 - **Later candidate for the free robot, hand sum only:** thin 5083 strips bent into a U that roll along between two walls, nearly even force, both directions. About 30 % stretch, probably too much for 5083.
 - The tab's 91 N·m for the hardest sheet has no friction in it. With 0.2 at the nose it may be about 97.
 
@@ -190,8 +190,8 @@ The limits are the ones calculated with.
 
 **J2's stop catches before arm and chest meet, if the arm doesn't bend.** Metal touches at -12.5. With the elbow straight the cover first touches the chest at +1.5 to +2 (J1 between -10 and 10, at the elbow), later at every other J1. With the elbow at 80 and J3 at plus or minus 90 it's 0 to 0.5.
 
-### The two arcs that may replace the tab
-**Paper only, no part drawn, waits for Cam's yes.** For the robot on the hoist. All calculated 2026-12-24, nothing tested. New per shoulder: two arcs and one lid. Gone: the tab, its two screws and four pins.
+### The two arcs that replace the tab
+**Cam said yes on 2026-12-24. No part drawn yet: prong and rear plate have to hold on paper first.** For the robot on the hoist. All calculated 2026-12-24, nothing tested. New per shoulder: two arcs and one lid. Gone: the tab, its two screws and four pins.
 
 **How it works:** two soft arcs, 3003-O, lie one over the other in one channel on part 3's rear plate, under the rear cap. Part 2 gets a narrow prong on each side of its stem. At each end of J2's travel one prong slides into the channel and squashes one arc by up to 12 degrees. Then part 2's stem lands on the end of the channel's thick inner wall.
 
@@ -225,6 +225,7 @@ The limits are the ones calculated with.
 | prong | 83 to 87 N·m | 1.5 to 1.4. Pushed half a millimetre off-centre as well: 1.0 |
 | prong | 150 / 206 N·m, alone | yields a little / crushed. The stem lands first: even 0.6 degrees late the prong sees 94 at most |
 | part 2, cheek corners trimmed too | 97 N·m | 2.1 |
+| part 2 | J1's stop, 199 N·m | 1.5 one way, at the rear cheek's narrow part. **1.35 the other way,** at J1's lug, the same on 0.75 and 0.625 mm blocks. That lug gets redrawn |
 | part 2 | 206 N·m | begins to yield, doesn't break |
 | rear plate, 2.75 thinner at r 36 to 48 for the cap | 97 N·m | 1.6 |
 | the same | 206 N·m | 0.8 % stretch at one spot, doesn't break |
@@ -477,7 +478,7 @@ Table: 0.75 mm blocks. The J2 rows are from the slot at 3.0 x 13. The highest si
 |---|---|---:|---|
 | chest to J4 | 2x 16 AWG silicone, [Cooner AS999-16](https://www.coonerwire.com/silicone-hookup-wire-as999/), 600 V, 150 C | 2.18 mm | J2, J3, J4, J7, hand |
 | chest to J4, CAN | 2x 26 AWG silicone, AS999-26 | 0.99 mm | signals |
-| J4 to J7 and hand, **not settled** | 2x 20 AWG ETFE, [M22759/32-20](https://nepp.nasa.gov/npsl/wire/22759/22759_32.htm), 600 V, 150 C, behind a fuse | 1.27 +- 0.05 mm | J7 and hand |
+| J4 to J7 and hand, **not settled** | 2x 20 AWG ETFE, [M22759/32-20](https://nepp.nasa.gov/npsl/wire/22759/22759_32.htm), 600 V, 150 C | 1.27 +- 0.05 mm | J7 and hand |
 | the same way, CAN | 2x 22 AWG ETFE, M22759/32-22 | 1.09 mm | signals |
 
 J1's motor sits on the chest and is fed there, its current doesn't go through the arm.
@@ -501,20 +502,40 @@ J1's motor sits on the chest and is fed there, its current doesn't go through th
 | J4's bend, 9.7 mm: stretch of the strands | 1.0 % | 1.5 % | 0.3 % |
 | the hand's plug | open, no plug measured | open | open |
 
-**A small fuse in plus where the thin wire starts. Needs Cam's yes, only a proposal, not drawn.**
+**The thin wire without a fuse** (2026-12-24, calculated, nothing measured). A dead short trips the port at 30 A at once. What's left is a lasting fault between about 4 and 14 A.
+
+Time from 50 C to the wire's 150 C, both wires at the same current:
+| A | 20 AWG, cautious | 20 AWG, likely | 18 AWG, cautious | 18 AWG, likely |
+|---:|---|---|---|---|
+| 5 | stays at 133 C | stays at 73 C | stays at 94 C | stays at 62 C |
+| 6 | 405 s | stays at 85 C | stays at 112 C | stays at 67 C |
+| 8 | 150 s | stays at 119 C | 600 s | stays at 82 C |
+| 12.5 | 51 s | 69 s | 130 s | stays at 145 C |
+| 14 | 40 s | 49 s | 100 s | 190 s |
+
+- Cautious: 60 C air, 8 W/m²K, half the wire's surface cools. Likely: 50 C air, 14 W/m²K, three quarters. With no cooling at all 20 AWG takes 290, 113, 46 and 37 s at 5, 8, 12.5 and 14 A. A wire that's already warm has less time. Resistance and insulation weight from memory of the usual tables, the wire's page doesn't list them.
+- **18 AWG doesn't fit:** 1.52 +- 0.05 thick, at J4's hidden lip 1.32 is the most. 0.25 mm missing, and the lip is already as thin as we print. So 20 AWG stays the thickest.
+- **Same size, more heat:** [M22759/44-20](https://nepp.nasa.gov/npsl/wire/22759/22759_44.htm) is also 1.27 +- 0.05 thick but rated 200 C (silver instead of tin on the copper). It buys time: at 14 A about 58 s to 200 C, cautious. The printed cover beside it doesn't take 200 C, so it's reserve and not a reason to allow more.
+- **What can draw 4 to 14 A there for long:**
+  - **J7 or the hand stalled, limit written:** no. With `limit_torque` (0x700B) at 2.5 N·m both together draw 1.3 A stalled at 44 V, at most 2.7 A at 36 V and 7.6 rad/s.
+  - **The same without the limit:** yes. At the motors' own 6 N·m both stalled draw 7.6 A at 44 V and 9.2 at 36 V. So the limit is written and read back after every power-up, before either motor is switched on. Hand counted as the same motor as J7. Whether the setting survives a power cut isn't tested.
+  - **Chafed wire:** rarely. Bare copper on the bonded frame is a dead short and trips. 4 to 14 A for long needs 3 to 11 ohm at the spot, so a poor contact, dirt or an arc. That can't be ruled out. The heat is then mostly at that spot, and no limit on the wire's temperature sees it.
+- **Way without a new part, proposed to nerv:** the port gets a second, slower limit, about 5 A averaged over 10 s. 5 A is what the wire takes for good even by the cautious sum, and 10 s is a quarter of the shortest time above. The arm's normal work stays below: 1.2 A holding, short peaks of 8 to 10 A for a second or so. Open: whether the port can do it, and whether in hardware.
+
+**The small fuse that was proposed: Cam: probably not needed, looking for a way without.** Nothing with a fuse gets drawn.
 - **Which:** Littelfuse 0251004, 4 A, axial, soldered in line, nerv's pick. Body 2.8 thick and 7.11 long, leads 0.64. 125 V, breaks 300 A at 125 V DC (nerv, from a copy of the maker's sheet). J4's own motor is before it, only J7 and the hand are behind: about 0.4 A lasting.
 - **Where: right beside J4's plug, under the lower cover, held on part 4.** It turns with J3 together with the plug, so no wire moves between the two. There's room for 5.2 thick and 22 long, body, solder joints and sleeve together: middle at x 133, y -18, z 17, nearly along the arm, 0.5 mm more free all round. Checked on a 1 mm grid against part 4, J4's motor and plug, part 5 over J4's whole travel, the cover with 2 mm wall, and J3's loop from -135 to 135. How it's held on both sides isn't drawn.
 - **Swapping it:** lower cover off, unsolder. No other part comes off.
 - **It protects only what's behind it.** Everything before it, the short branches to J2, J3 and J4 included, is 16 AWG.
 
 ### Currents for the program
-**The program has to keep to this as well, before J4 is powered for the first time.** A program doesn't replace the fuse. Calculated for 40 C in the room and an assumed 60 C in the closed cover, 30 degrees of warming, rounded down. Could be off by half either way: nothing measured.
+**The program has to keep to this as well, before J4 is powered for the first time.** A program doesn't replace protection in hardware. Calculated for 40 C in the room and an assumed 60 C in the closed cover, 30 degrees of warming, rounded down. Could be off by half either way: nothing measured.
 | stretch | wire | lasting | peak, from cold | cooling time constant to program |
 |---|---|---:|---|---:|
 | chest to J4 | 16 AWG silicone | 10 A | 14.3 A for 35 s, 17.9 A for 20 s | 300 s |
-| J4 to J7 and hand | 20 AWG ETFE behind the 4 A fuse | 3 A | J7 and hand together below 5 A, 1 s | 120 s |
+| J4 to J7 and hand | 20 AWG ETFE | 3 A | J7 and hand together below 5 A, 1 s | 120 s |
 
-- In the last row the fuse sets the limit, not the wire: 9.4 A, J7 and the hand both giving everything, would open it.
+- The last row's figures were set for the 4 A fuse. They stay until the way without one is settled.
 - The wire alone cools in 70 to 150 s (16 AWG) and 30 to 60 s (22 AWG, 20 is a little slower) by calculation. The air in the cover is slower, so the table has twice that. After a restart the wire counts as hot.
 - **First power-up of J4, once it's allowed:** the whole port stays below 2 A, arm hanging, one joint at a time (nerv). More only after the thin wire's temperature was measured in the closed cover.
 - Nothing measures the current per stretch, only the whole port's.
@@ -616,7 +637,7 @@ The software limit of 130 doesn't exist when the motors are off, and the motor's
 | J2, plus and minus | 16 through, 16 to the plug, so the port's cut-off covers the branch too | in the channel between J2's and J3's motor, x 38 to 40 |
 | J3, plus and minus | 16 through, 16 to the plug | beside J3's motor, in front, x 45 to 90 |
 | J2 and J3, CAN | 26 through, 26 to the plug | the same two places, not side by side with the power crimps |
-| J4's plug, plus and minus | 16 in, 20 on, the plus one through the fuse | open until the fuse is decided |
+| J4's plug, plus and minus | 16 in, 20 on | open until the way without a fuse is settled |
 
 - **Type:** closed copper barrel for the summed cross section, all wires side by side in it (parallel splice), pressed with the maker's own tool, heat-shrink with glue over it. The part number isn't picked, and whether the barrels fit beside the motors isn't drawn.
 - **Pull test before the first real one:** five samples of each combination with the real wire, barrel and tool, pulling on the thinnest wire. It must hold 133 N on 16 AWG and 13 N on 26 (30 and 3 lbf: UL 486A for terminals, stricter than UL 486C for splices, both from [a summary](https://cirris.com/crimp-pull-testers-pullout-force-per-wire-size/); check the current standard). One failure: change barrel or tool and start again.
@@ -626,7 +647,7 @@ The software limit of 130 doesn't exist when the motors are off, and the motor's
 - The 120 ohm resistor goes near J7, not into the hand. Check first that no motor has one inside.
 
 **Still open**
-- **Cam: the fuse where the thin wire starts.** Coordinator: J3's stop in hard falls, the bonding wire, after the housings were measured.
+- **Thin wire after J4: a way without the fuse,** with nerv. Coordinator: J3's stop in hard falls, the bonding wire, after the housings were measured.
 -
 - Whether the motors' solder cups take these wires, two at once at J4: measure a real plug. One shop's page [recommends 18 and 24 AWG](https://www.tradeinn.com/techinn/en/amass-am-xt30-2-2--f-adapter/143359317/p).
 - Tape, barrels, and room for the barrels.
@@ -638,7 +659,7 @@ The software limit of 130 doesn't exist when the motors are off, and the motor's
 - Free length 69 mm, clamped 65 mm in front of J4's axis. Bend radius at least 9.7 mm from -2 to 121 degrees. At least 3 mm from the wire's middle to the outside of the cover, more than 5 to part 5.
 - Wires up to 1.3 mm thick fit as is. With 1.7 mm the hidden lip in the seam has to lose 0.5 mm.
 - **At the hand:** its arm half lets the wires out on the motor side, in a channel 9.0 wide and 2.2 deep at 180 degrees (skul's drawing). The wire from J7 to there isn't laid yet.
-- **Wire and current:** 20 AWG ETFE behind a small fuse is proposed, see [the wires above](#cable-from-the-chest-to-the-hand). J7 plus a gripper motor of the same kind draw about 0.2 A at 48 V holding still, 1 A in slow work and 9.4 A if both give their full 6 N·m at 10 rad/s, calculated from the motor sheet (0.94 N·m per A, 2.72 ohm), not measured. The fuse doesn't allow those 9.4 A. Nothing is known about the wire's life in this bend.
+- **Wire and current:** 20 AWG ETFE, how it's protected is open, see [the wires above](#cable-from-the-chest-to-the-hand). J7 plus a gripper motor of the same kind draw about 0.2 A at 48 V holding still, 1 A in slow work and 9.4 A if both give their full 6 N·m at 10 rad/s, calculated from the motor sheet (0.94 N·m per A, 2.72 ohm), not measured. Those 9.4 A aren't allowed. Nothing is known about the wire's life in this bend.
 - **Before release: bend test on a printed mock-up.** Real wires, all of them as one bundle, real plugs, full travel from -2 to 121 degrees, number of cycles written down, resistance checked before and after.
 
 ---
