@@ -49,9 +49,10 @@ Found on 2026-12-23. By TI's and Rockchip's sheets, not simulated.
 | RK860 (three) | **6.0 V at most** |
 | RK806 | 6.5 V at most |
 
-So up to 6.12 V can reach the three RK860, even without a fast peak. The two SY8089 aren't looked up yet.
+So up to 6.12 V can reach the three RK860, even without a fast peak. The two SY8089 take 6.0 V at most too.
 
 ***Proposed:* TPS259474A instead of the TPS259472A,** a cut-off instead of a clamp. Same package, same pins except pin 2, which gets a divider from the 5 V input: 36.5k over 10k, 0.1 %. **It then opens at 5.49 to 5.70 V,** after 1.2 us (typical), and stays 0.39 V above nogn's highest normal voltage.
 - **Not the same otherwise:** at too much current it switches off instead of limiting. Whether kore starts with that has to be checked.
 - **audit: right, and no 5 V from nogn before it's there.** Still to show: how far the voltage behind it gets in those 1.2 us. Stock isn't checked.
+- **Worked out on paper: [INPUT_5V.md](INPUT_5V.md),** with peak, start-up and a lower divider as a proposal.
 - **Without this, no kore gets 5 V from nogn.**
