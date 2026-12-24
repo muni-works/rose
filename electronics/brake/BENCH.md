@@ -161,7 +161,7 @@ With the output blocked, everything the motor draws becomes heat. Winding loss =
 
 Damping to set in the tested motor, the one that returns the most: RS00 0.54 N.m.s/rad, EL05 0.12, RS02 1.0 (0.85 at 13 rad/s), RS06 1.9 (1.3 at 13 rad/s with the RS02 as the drive).
 
-**Above 13 rad/s: nothing here is released** (coordinator, 2026-12-24). In this order:
+**Above 13 rad/s: nothing here is released** (coordinator, 2026-12-24), not before a new written yes from the coordinator and Cam's. In this order:
 
 1. **Done on paper (lymb, 2026-12-24, calculated by hand for 20 rad/s): cover, plates, screws and coupling hold.** A 150 g piece of the coupling leaves at 0.64 m/s, at 1.5 if the drive runs away. Torque is what loads the plates, and that doesn't grow. **Not calculated: the blow if the coupling jams.** It can bend the ring and damage screws and gears. After a jam: new ring, new screws, no motor used again unchecked. Audit's acceptance still covers the RS00 marked B up to 13 only.
 2. **Done on paper (nerv, 2026-12-24): the load box and the drive motors.** The box stays as drawn, 1 s at most per run and 2 minutes in between, as before ([`LOAD-BOX.md`](LOAD-BOX.md), "At 16 and 18 rad/s"). The drives, by RobStride's curves at 48 V:
@@ -190,7 +190,7 @@ A free fall reaches 17, the RS00 28. **That comes before a robot leaves the hois
 - **The drive motor has a second, separate supply:** 48 V, limit 4 A for the RS00 pair, 10 A for the others. **Never the robot's battery,** it can't be limited. In speed mode: in torque mode it would run away as soon as the tested motor goes limp.
 - **The tested motor gets the same torque limit `0x700B`,** also read back (audit).
 - **Limits in the drive motor, all set and read back before every run** (lymb): torque `0x700B` = the table's value, and `0x7018`, the current limit the manual names for speed mode, to match. Timeout `0x7028` = 2000, that's 100 ms, **off by default.** Run time 1 s in the program.
-- **The speed limit `0x7017` doesn't count as a limit** (lymb, 2026-12-24, corrected). The manuals list it for position mode (CSP), and the drive runs in speed mode. It's still set, 1 rad/s above the test speed. **The program watches the speed and ends the run 1 rad/s above the test speed.** Without a program there are the torque limit, the supply's limit, the timeout and the switch. If the drive runs away, the box still holds: 371 W back at most ([`LOAD-BOX.md`](LOAD-BOX.md)).
+- **The speed limit `0x7017` doesn't count as a limit** until the slow test in step 3 shows that it acts in speed mode (lymb and the coordinator, 2026-12-24). The manuals list it for position mode (CSP), and the drive runs in speed mode. It's still set, 1 rad/s above the test speed. **The program watches the speed and ends the run 1 rad/s above the test speed.** **No automatic speed limit is left that works without the program.** What's left without it, by the manual and not tested: the timeout (only if messages stop, not if the program keeps sending the wrong thing), the switch by hand and the box's relay (both cut the drive's supply), and the torque and supply limits (they limit how hard it pushes, not how fast it turns). If the drive runs away, the box still holds: 371 W back at most ([`LOAD-BOX.md`](LOAD-BOX.md)).
 - **If all of that fails, the drive keeps pushing up to about 220 W.** That gets cut with the switch, not waited out. The box takes it for 3 s and longer.
 - **To stop, the drive motor goes limp. It isn't braked,** or it feeds back into its own supply.
 - Bus capacitor: 50 uF in all for RS00, RS02 and EL05, 150 for RS06. The motor's own capacitance counts and is measured first, unpowered.
@@ -198,7 +198,7 @@ A free fall reaches 17, the RS00 28. **That comes before a robot leaves the hois
 ### Who stands where
 
 - **One switch cuts both supplies' outputs, within reach of the person running it.** The drive motor's is the one that counts. Pressed once before every run to see that it works. The box stays connected to the motor and needs no supply: as long as the motor feeds the bus, the box works. When the shaft stands still, the bus empties by itself.
-- **Nobody in the plane in which coupling and motors turn, all the way round,** also above. The person running it sits in line with the shaft, behind the drive motor, at least 2 m away, with the closed cover between. Eye protection.
+- **Nobody in the plane in which coupling and motors turn, all the way round,** also above, **and nobody in line with the shaft or the box** (lymb, 2026-12-24, because the blow of a jamming coupling isn't calculated). So everyone sits off to one side at an angle, **at least 2 m away and behind something solid,** with the closed cover on. They stay there until both supplies are off. Eye protection.
 - A second person at the same place, with nothing to do but watch and press the switch.
 - Nobody reaches under the cover until both supplies are off **and unplugged,** the shaft stands still and the bus is below 5 V on a meter.
 - Nothing that burns within 1 m. A CO2 extinguisher at the person's side.
