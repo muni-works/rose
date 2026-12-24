@@ -106,9 +106,10 @@ Calculated on the exported files, two separate bodies that touch only in the joi
 
 | Push | Smallest room to the computer | Goal |
 |---|---:|---|
-| 50 N | 0.86 | nothing touches, 0.4 left |
+| 50 N | 0.86 **(too good, see below)** | nothing touches, 0.4 left |
 | 100 N | 0.35 | may touch board edge, heat sink or frame |
 
+- **Correction: these numbers were calculated with the shell's four points held still.** They only show what the shell itself gives. With the arms, screws and neck giving too, a rough model (coarse blocks, arms not final) leaves nothing: at 50 N on the seam near (24, 46, 121) the shell touches the computer (-0.2), at 50 N sideways on the crown too (-0.15). With arms as stiff as aluminium the sideways push still leaves only 0.1. **So the goal of 0.4 at 50 N is not met yet.** Every room below in this section is with the points held still as well.
 - **With 0.6 of gap in the seam instead of 0.1:** 0.67 and 0.35. With 0.25 of air at the tongues instead of 0.15, and 0.2 in the seam: 0.76 and 0.23.
 - **The shell doesn't need the duct.** The same pushes with the duct not connected at all: 0.83 and 0.24, with the wide seam 0.65 and 0.24, with the loose tongues 0.73 and 0.12.
 - **It needs the cut faces.** Without them only 0.21 would be left at 50 N (0.18 without the duct), and at 100 N the wall would press on the computer.
