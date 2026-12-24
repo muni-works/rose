@@ -40,7 +40,7 @@ Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/
 - **Wires to the neck,** seen from below, inside the chest (contact plan: [`arm/tool/README.md`](../../../arm/tool/README.md), 1c). Inner contacts at r 18.5, outer at 21.5, at most 2 A each:
   - 90: ground on both. 270: 12 V from the 48 to 12 V converter on both.
   - 150: motors' plus inside, one contact on purpose, meant to come from the right arm's port `J13`. Ground outside. **Not connected to `J13` yet:** its fuse isn't decided. Until then the neck gets power only from a bench supply limited to 2 A, with a written procedure.
-  - 330: one USB pair. **Which one is D+ isn't fixed, don't solder it yet.**
+  - 330: one USB pair, **D- inside, D+ outside**, as on skul's ring ([`RING.md`](../../../head/neck/ring/RING.md)). Check both with a meter before soldering.
   - **210 stays without a wire, always.** No stop wire and no CAN wire to the neck.
   - The 12 V is there as soon as the pack is in, so a neck without a head gets a cover ([`PRE_SESSION.md`](../../../PRE_SESSION.md), box 1).
 - **Height, from the head's drawing, without print tolerance or play:** with the neck's foot at z 346 the crown is at 523.7 level, 525.5 nodded down 20 (the highest point) and 521.0 up 19.
