@@ -67,7 +67,7 @@ Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.
 | part 2, new shape, from the exported file | **1.48 at the stop lug, just under the goal,** elsewhere 1.7 | 2.1 / 1.7 lower, 2.5 / 2.1 upper (lowest value in the 5 mm³) | far below | far below, see 1 |
 | J2's pin | by hand only, covered by J2 at 140 | 2.8 at 140 | far below | far below, see 1 |
 | J2's two arcs | not loaded | meant to be squashed, 49 to 89 | not loaded | not loaded |
-| part 3, new shape, from the exported files | 2.6, elbow straight, one angle of J3. The older shape hardly cared about J3's angle | 2.06 / 1.56, hanging end / upper end, at 97, more than the arcs ever push | cup 6 | tilt 75, less than J2's 79: see 2 |
+| part 3, new shape, from the exported files | 2.6, elbow straight, one angle of J3. The older shape hardly cared about J3's angle | 2.2 / 1.54, hanging end / upper end, at 89, the most the arcs push. 2.0 / 1.42 at 97 | cup 6 | tilt 75, less than J2's 79: see 2 |
 | part 4 | **0.7, with the arm straight 0.86. NOT ENOUGH** | 2.0 / 1.6, at 97 1.53. **0.35 kg in the hand: 1.7 / 1.33** to yielding, 1.56 to breaking, at 97 about 1.28 | 6 | at 95: 1.52, 0.35 kg in the hand 1.57. Used-up piece, 141: 1.02 |
 | J3's six M3 at the output | by hand: 4,750 N each, the thread is not shown to hold | at 91 by hand 1,940 N each, 2.2 or more to breaking | far below | see 2 |
 | J3's bearing | **open** | **open**: 79 N·m of tilt at 91, RobStride gives no figure | **open**, 5 kN sideways at 125 N·m | **open** |
@@ -102,10 +102,10 @@ Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.
 | shoulder, rear round cap: part 3's rear plate, J2's channel and lid | **3.1 at the lid, 3.2 at its wall, 4.2 at the plate** | 4, at least 3 | **solved and drawn:** the tab is gone, the plate is 2.75 thinner beyond r 37.4 |
 | shoulder, front round cap: front plate | 1.25 beside the seam | 1.5 air | drawn: 1 mm thinner beyond r 38.5 |
 | neck cover, J1's stop lug | 0 | 2.3 | the lug is as wide as the cover's outside, 46. The cover may only start above z -57.4, the block ends at -57.9 |
-| neck cover, part 2's two cheeks | 1.4 | 2.3 | at (15, 36.5, -35.7) and its mirror places. **Solved on paper:** about 4 mm³ off each of the four outer corners, no change in strength. Not drawn |
+| neck cover, part 2's two cheeks | 1.4 | 2.3 | at (15, 36.5, -35.7) and its mirror places. **drawn:** the four outer corners are cut, 2.35 now |
 | elbow, forearm's round cover: stop ring's block and rim | **2.8 to 2.9 now** (1.4 before) | 3.0 | solved with the new shape, exception agreed: the gap stays the same while turning |
 | the same, J4's motor | 2.9 | 4 | plain cylinder 57 counted. The cover's radius is 32, so 3.5 at the most |
-| elbow, upper arm's round cover: part 4 behind J4 | 1.2 | 2.3 | shows when the elbow bends. **Solved on paper:** about 1 g off its round edge, part 4 stays at 1.52 at the elbow's stop (95 N·m) and 1.63 at J2's (91). Not drawn |
+| elbow, upper arm's round cover: part 4 behind J4 | 2.1 | 2.3 | **drawn:** 0.8 g off its round edge, had 1.2 before. Part 4 stays at 1.52 at the elbow's stop (95 N·m) and 1.63 at J2's (91) |
 | J3's seam: cup's front | 3.3 | 4 | the lower cover turns past it |
 | part 5's top, part 4's edge, cup's inner edge, J7's and J2's plugs | 1.95 to 2.2 | 2.3 | |
 
@@ -210,7 +210,8 @@ The limits are the ones calculated with.
 | part 2, cheek corners trimmed too | 97 N·m | 2.1 |
 | part 2, as drawn with the new lug | J1's stop, 199 N·m | 1.48 and 1.52, [at the lug](#part-2-at-j1s-stop). Cheeks 1.7 |
 | part 2 | 206 N·m | begins to yield, doesn't break |
-| **part 3 as drawn,** all three pieces, from the exported files | 97 N·m, hanging end / upper end | 2.06 / 1.56 |
+| **part 3 as drawn,** all three pieces, from the exported files | 97 N·m, hanging end / upper end | 2.0 / **1.42** on the finer grid (0.6), 2.06 / 1.56 on 0.75 |
+| the same, by scaling | 89 N·m, the most the hardest sheet pushes | 2.2 / **1.54** |
 | the same | 206 N·m, both ends | yields in one small spot, 0.8 % stretch at most, doesn't break |
 | the same | J1's stop, 199 N·m, both ways | 2.6 |
 | L-shaped lid | 2,700 N outward | over 3, moves about 0.02 mm (by hand). Groove's outer lip 16 MPa of shear, the four screws about 350 N each |
