@@ -43,15 +43,14 @@ quarter-turn ring, 48 V + CAN-FD contacts, mate-last enable". The rest is my des
 - The tool side (Ø52) is the same on mini, lymb and pro: any tool fits any arm.
 - The arm side has two bolt patterns:
   - lymb and pro: J7 = RS00, 6× M3 on Ø27.
-  - mini: J7 = EduLite 05, 6× M4 ▼3 on Ø24, Ø17.7 pilot, 3× Ø4 pins.
+  - mini: J7 = EduLite 05, 6× M4 ▼3 on Ø24, level face (no spigot), its own 3× Ø4 pins on Ø17.7, 3 mm proud.
   - Same part outline either way: `gen_chuk.py --arm rs00|el05`.
 
-The radial layout gives every feature its own ring, so nothing shares space with the motor's pilot, pins or bolts:
+The radial layout gives every feature its own ring, so nothing shares space with the motor's pins or bolts:
 
 | r (mm) | feature |
 |---|---|
-| 0–9 | EL05 pilot recess (mini only) |
-| 10.5–17 | output bolts + counterbores; EL05 Ø4 pins at r 12 between the bolts (pin PCD isn't on the drawing: measure) |
+| 10.5–17 | output bolts + counterbores; EL05 Ø4 pins between the bolts: on Ø17.7 ±0.03 (r 8.85), 3 mm proud, by RobStride's sheet and 3D file. The arm half to make is the one in `head/neck/chuk/` on `claude/skul-cooling` |
 | 18–24 | 9-pos contact strip, tangential, centred on 180°; datum pins at r 21, 60° (round) and 300° (diamond) |
 | 24–26 | adapter wall; the harness enters radially at 180° through a 9 mm notch |
 | 26–32 | bayonet: ring (Ø64) rides on the adapter OD; tool lugs r 26–28.8 sit above ring lugs r 26.4–29.2 |
@@ -144,7 +143,9 @@ Free bands for a pocket at r 19.25: about 80–118°, 242–280° and −2..+2°
 v2 (§1 and `gen_chuk.py`) is superseded. It stays in the repo for reference. The finish carries over: the arm half is black anodized.
 
 **Contact map, line-wide** (agreed with nogn, the head board, 2026-12-18). Every tool uses a subset; the head uses all 10.
-Rule: each pair of wires sits on one angle, one wire per radius, 3 mm apart. Each tool pad arc runs from (angle − arc) to (angle + 2°).
+Rule: each pair of wires sits on one angle, one wire per radius, 3 mm apart. Each tool pad arc runs from (angle − 2°) to (angle + arc).
+Angles are seen from the motor side, looking at the back of the arm half. **The tool turns by +45° into the lock, so each pin comes in
+from the higher angles.** Until 2026-12-23 the pads were drawn the other way round: the 48 V pin slid over the CAN pads during the turn.
 
 | angle | r 18.5 | r 21.5 | arc |
 |---|---|---|---|
@@ -166,10 +167,10 @@ the tool, which leaves one fewer motion to learn.
 - Parts: a leaf spring on each claw, one latch pin with a flush release button on the side, and 7 pogo pins.
 - Gone from v2: the turning ring, retaining ring, shim, wave spring, ball plungers and datum pins (about 12 parts down to about 6).
 
-**Tool half:** a plate Ø48 × 5 with:
+**Tool half:** a plate Ø48 × 5 (gryp's is 7 with thicker lugs, for the final arm half: `gryp-chuk-plate.md`) with:
 - a Ø16 × 1.5 spigot;
-- 3 outward lugs, 40° wide, reaching r 28.1;
-- a latch hole;
+- 3 outward lugs reaching r 28.1: two 40° wide, the first one 60° (−20 to 40°), so the tool goes in only one way;
+- a latch hole, Ø5.1 × 2.5, with a shallow ramp on its unloaded edge;
 - arc-shaped contact pads.
 
 **Location, 3 constraints, nothing redundant:**
@@ -179,13 +180,15 @@ the tool, which leaves one fewer motion to learn.
 
 **Clamp.**
 - The tool goes in with its lugs in the gaps between the claws (80° gaps), then turns +45°. The lugs ride onto the leaf springs.
-- Each leaf is 17-7 PH, 0.75 × 3.2 × 15, spanning the claw's end lands over a 0.6 mm relief.
-- The leaves push the lugs up, which pulls the plate onto the face. About 100 N per leaf, 300 N total, about the same as v2.
-- Leaf rate is 315–504 N/mm and stress 620–1240 MPa, depending on how the lug load spreads (est).
+- Each leaf is 17-7 PH, 0.75 × 3.15, over the whole claw, in two heights, picked for each claw. Drawing, force and stress: `chuk-spring.md`. (The 0.75 × 3.2 × 15 leaf in `numbers.txt` and `gen_chuk3.py` is the old one.)
+- **Don't rely on this clamp until the spring is tested.** By hand it is too weak for the max's full payload.
+- **Power on only with a tool locked in.** Look for all three leaves before a tool goes in: a loose one can short the power.
+- The leaves push the lugs up, which pulls the plate onto the face. About 53 N per leaf, 159 N total, 45 to 274 with all tolerances.
 - **This is the weak point to bench first:** a thicker leaf or a two-leaf stack is the fallback.
 - Twist to lock is about 1.2 N·m. J7 has the torque on every arm.
 
-**Latch.** A Ø3 pin, spring-loaded down, at r 21.5 / 20°. It rides on the plate top during the turn and drops into the hole at 45°.
+**Latch.** (The new arm half has a Ø5 pin that stands 2 mm out; the tool half here fits that one. The arm half drawn by `gen_chuk3.py` is the old one with Ø3.)
+A Ø3 pin, spring-loaded down, at r 21.5 / 20°. It rides on the plate top during the turn and drops into the hole at 45°.
 That one part gives the click, the angle datum and the anti-rotation lock. The side button lifts it. For automatic changes, the
 dock has a post that presses the button. That cam isn't drawn yet.
 
@@ -214,15 +217,37 @@ The visible end becomes a plain Ø60 black disc with one button.
 **Costs and open items:**
 - The pogo tips wipe 45° on every change, so they need gold pads and a wear test.
 - Single 48V and GND pins: check the current per pin once a pin part is picked.
-- gryp D's plate (fixed 2026-12-18, `gen_chuk3.py --tool --gryp`): the pads go on a 0.8 mm PCB ring in a pocket over the screw heads, so no hole opens on the pins' r 17.6–22.4 band. 4× M3 csk at r 17.5 ±30 / ±140, button-head pockets r 19.25 at 0 / 90 / 270, 2.5 deep. gryp4 matched on `claude/gryp-beauty-618404`.
+- gryp D's plate (fixed 2026-12-18, `gen_chuk3.py --tool --gryp`): the pads go on a 0.8 mm PCB ring in a pocket over the screw heads, so no hole opens on the pins' r 17.6–22.4 band. The pocket and the ring stay closed at 4–32° outside r 19.3, so the latch pin bears on solid metal. 4× M3 csk at r 17.5, 40 / −30 / ±140, button-head pockets r 19.25 at 0 / 90 / 270, 2.5 deep. gryp4 matched on `claude/gryp-beauty-618404`.
+- **The contact ring in gryp has no board file yet, so it can't be ordered.** Its own job, after the head and the desk base. When it is drawn:
+  - **Pad order**, looking at the ring's gold side (the side that touches the arm half), latch hole on the right, going counterclockwise from
+    the latch: GND with EN outside it, 48V with MOT_A, CANH with CANL, T1_N with T1_P, ESTOP with MOT_B, back to the latch. First name r 18.5, second r 21.5.
+  - **Turning:** seen like that, the tool turns counterclockwise into the lock, so every pad starts at its contact's locked place and reaches on counterclockwise. GND is longest
+    and closes first, EN is shortest and closes last.
+  - **Plate file:** `gryp-chuk-plate.stl`, 7 thick with 2.35 lugs. Checksum, sizes the shop has to hold and all checks: `gryp-chuk-plate.md`. Only the plate is measured, not the contact ring. **Not released for making yet.**
+  - Picture, actual size, drawn from the exported parts: `chuk-contacts.pdf` (`chuk-contacts.png`). Page 2 laid on page 1 must put every contact on its own colour.
+  - Outline: r 17.1 to 22.9, cut back to r 19.15 from 3.6 to 32.4° round the latch hole. Pads stay 0.5 from the edge.
+- **Nothing in the chuk switches a tool's 48 V.** A tool's 48 V is live as soon as its contact closes, about 33° before the lock, and the contact takes the
+  inrush. The switch planned in the table above was never designed. It is an open question for the contact ring's job, not a protection to count on.
+- **Rule for the first robot: change hands only with that arm's port off** (coordinator, 2026-12-23). nerv switches each port on its own. The program's "change hand" step:
+  1. The robot sits or is held, and the arm rests on something. Port off means the arm's motors let go, and with them whatever else hangs on that port:
+     the neck on one side, the waist on the other. On the waist's side never change a hand while the robot stands (nerv).
+  2. Port off.
+  3. Wait until no motor on that arm answers any more, then 10 s longer.
+  4. Change the tool and let it lock.
+  5. Port on, never sooner than the full wait: the port's transistor has to cool down. Recognise the tool before the arm moves.
+  - The 10 s are a start value, not calculated: RobStride doesn't publish the motors' capacitors. A motor needs at least 15 V to run and draws at most 18 mA
+    at rest, so silence means the big part is gone and some volts may stay. Before the first change, measure once with a meter at the open chuk how long it takes to fall under 12 V,
+    with every motor and gryp on, and set the wait to at least twice that.
 - Any future tool body must be turnable (the knub ball and gryp D's round shell are).
-- Not drawn yet: the release cam, the dock, the leaf lead-in bend, and adapter pocketing (−10 g possible).
+- Not drawn yet: the release cam, the dock, and adapter pocketing (−10 g possible).
 - nogn wants this mount for the head: it would need about 2 more positions and a link spec (sent them a brief).
 
 ## 1b. knub (ball end)
 
 **LOCKED by Cam (2026-12-16, "Yes, lock both"):** knub mounts on the chuk like any tool; sizes Ø64 lymb mini / Ø72 lymb pro / Ø84 lymb max
 (this doc's mini / lymb / pro); a knub ball ships in the box with every lymb.
+
+**OUTDATED (2026-12-23):** the knub plates (`knub_*.loon`) are the v2 plate and don't fit chuk v3 or the new arm half. Not redrawn.
 
 **It's a tool: it mounts on the chuk like gryp does.** Arm end = chuk, always. `gen_chuk.py --tool --locked --knub D`.
 
@@ -260,7 +285,7 @@ The 4040 router (3.175 mm end mill) can't cut module-1 teeth, so the gear set is
 output is a flange, not a shaft, so the pinion needs a hub. And v2's racks were held only by the mesh
 (`rack_geom`; the fingers pass through an open palm slot): there was no guide.
 - **Drive:** stock steel m1 **20T** pinion (r 10, face 10) on a Ø8 shaft pressed into a turned **Ø32×6 hub disc**.
-  The hub bolts to the EduLite output: 6× M4, Ø17.7 pilot, torque through the 3× Ø4 pins.
+  The hub bolts to the EduLite output: 6× M4; the EduLite's own three Ø4 pins (on Ø17.7) centre it and carry the torque.
 - **EduLite mount:** stood off 7 mm on a Ø46/Ø35 spacer ring (front 8× M3 on Ø41.5), so the hub fits. plate_r gets a Ø35 bore.
 - **Shaft support:** the far end runs in a **688ZZ** pressed into plate_l. plate_l's window is split to leave the boss.
 - **Racks:** stock **POM m1, 10×10, 72 long** (travel + 2r + 2 at r 10). They're the wear item.
@@ -337,7 +362,7 @@ Blockers:
 2. The contact-strip PCB (eFuse + pogo landing) isn't designed: there's design intent only.
 3. Four turned parts need a lathe or a shop: adapter, ring, tool plate, hub/spacer. The 4040 can't turn.
    A v0 could be a printed ring on a routed adapter.
-4. Measure the EL05 Ø4 pin PCD and the RS00 tapped depth. Bench the EduLite in hand: label, and stall heating in gryp
+4. Measure the RS00 tapped depth (5 on the sheet, 6 in the 3D file) and check the EL05 pin circle, Ø17.7. Bench the EduLite in hand: label, and stall heating in gryp
    (the sheet's thermal rows assume a 150×150 plate).
 5. The bayonet (v2) is modelled and its wave spring sized. It's unverified: the spring is a handbook estimate, likely made to order, and the clamp and torque are hand estimates.
 

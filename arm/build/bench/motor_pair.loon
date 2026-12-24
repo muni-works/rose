@@ -1,0 +1,86 @@
+; motor_pair -- two RobStride motors face to face for the 60 V test: one drives, one is tested. See ../BRAKE-TEST.md
+; ON PAPER ONLY. DO NOT MAKE. Not agreed with rose yet, test speed open. Nothing exported.
+; mm. The shaft is z. Plate 1 is z 0 to 8, its motor sits behind it (z below 0). Run with VCAD_LOON_PATH set to the repo root.
+; Drawn: RS02 drives (plate 1), RS06 is tested (plate 2). For another pair use the lines at the bottom.
+[use shared.robstride [holes RS00_FRONT_PTS RS00_OUT_PTS RS02_FRONT_PTS RS02_OUT_PTS RS02_PIN_PTS RS06_FRONT_PTS RS06_OUT_PTS RS06_PIN_PTS]]
+[let t    8.0]                   ; plates, 6061-T6
+[let gap 24.0]                   ; between the plates
+[let z2  [+ t gap]]              ; plate 2's inner face
+[let ze  [+ z2 t]]               ; plate 2's outer face = motor 2's front face
+[let hw  70.0]                   ; plates 140 x 140
+[let sp  53.5]                   ; spacers at +-53.5: they keep the steel ring in the middle, 1.2 mm of play. Was 58
+[let r-pin 22.0]                 ; six 8 mm coupling pins, turned 30 degrees against the screws
+
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let cz [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 128]]]]
+[let at [fn [x y r z0 z1] [translate x y z0 [cylinder-n r [- z1 z0] 32]]]]
+[let four [fn [r z0 z1] [union [union [at sp sp r z0 z1] [at [- 0.0 sp] sp r z0 z1]] [union [at sp [- 0.0 sp] r z0 z1] [at [- 0.0 sp] [- 0.0 sp] r z0 z1]]]]]
+[let six  [fn [r z0 z1] [rotate 0.0 0.0 30.0 [union [union [union [at 22.0 0.0 r z0 z1] [at -22.0 0.0 r z0 z1]] [union [at 11.0 19.053 r z0 z1] [at -11.0 19.053 r z0 z1]]] [union [at 11.0 -19.053 r z0 z1] [at -11.0 -19.053 r z0 z1]]]]]]
+
+; holes along y, for base and plates' edges
+[let along-y [fn [x y0 z r h] [translate x y0 z [rotate -90.0 0.0 0.0 [cylinder-n r h 48]]]]]
+[let atx [fn [x z] [along-y x -80.0 z 15.0 12.0]]]
+[let aty [fn [x z] [along-y x -80.0 z 2.0 22.0]]]
+
+; plate: the motor's fixed ring centres it (bore = ring + 0.1), M3 clearance holes
+[let plate [fn [z0 pts bore] [difference [union [cz bore [- z0 1.0] [+ z0 9.0]] [union [holes pts 3.4 [- z0 1.0] 10.0] [four 3.3 [- z0 1.0] [+ z0 9.0]]]]
+                                         [bx [- 0.0 hw] [- 0.0 hw] z0 hw hw [+ z0 t]]]]]
+[let spacers [difference [four 3.3 0.0 40.0] [four 8.0 t z2]]]
+
+; SCREWS INTO THE MOTORS. Depth counts from the surface the part sits on: the OUTPUT'S own surface, or the motor's front face. No washers. Measure hole and screw first.
+;   outputs: RS02 M4 x 10, 5 of hub, 5.0 of 7.  RS00 M3 x 8, 5 of hub, 3.0 of 5.  RS06 M4 x 10, 6 of hub, 4.0 of 6.
+;   fronts:  RS02 M3 x 14, 8 of plate, 6.0 of 8.  RS06 M3 x 14, 8 of plate, 6.0 of 8.5.  RS00 M3 x 8, sunk 4 so 4 of plate, 4.0 of 5.5 (STEP only)
+; coupling. Hub 1 carries the pins, hub 2 has holes with 90A urethane sleeves, 14 outside, 8 inside
+[let hub-1 [fn [zo pts d head] [difference [union [holes pts d [- zo 1.0] 40.0] [holes pts head [+ zo 5.0] 40.0]]
+                                           [union [cz 17.5 zo 11.0] [cz 32.0 10.0 18.0]]]]]
+[let hub-2 [fn [zo pts d head seat] [difference [union [six 7.0 19.0 31.0] [union [holes pts d 19.0 40.0] [holes pts head 10.0 [- [- zo seat] 10.0]]]]
+                                           [union [cz 17.5 29.0 zo] [cz 32.0 20.0 30.0]]]]]
+[let cpins   [six 4.0 10.0 30.0]]
+[let sleeves [difference [six 4.0 19.0 31.0] [six 7.0 20.0 30.0]]]
+; FIRST COVER: steel ring round the coupling, tube 133 x 4 (S235 or better), 23.8 long, loose between the plates. Ordinary tube can be 0.7 mm off on the radius (audit). Bits of the coupling can't leave
+[let guard [difference [cz 62.5 7.0 33.0] [cz 66.5 [+ t 0.1] [- z2 0.1]]]]
+
+; SECOND COVER: closed box round both motors, 6 mm polycarbonate on a metal base. y is up, the base's top is at -70, the plates stand on it
+[let ix 95.0] [let iy 100.0] [let za -75.0] [let zb 115.0] [let w 6.0]        ; inside: 190 wide, 170 high, 190 long
+[let base-y -78.0]
+[let cable-holes [union [atx 70.0 -55.0] [atx 70.0 97.0]]]                    ; 30 mm, one per motor. Leads go DOWN through the base
+[let foot-screws [union [union [aty -35.0 4.0] [aty 35.0 4.0]] [union [aty -35.0 [+ z2 4.0]] [aty 35.0 [+ z2 4.0]]]]]  ; M4 x 18 from below, 10 into the plates' lower edges
+[let base  [difference [union cable-holes foot-screws] [bx -125.0 base-y -125.0 125.0 -70.0 165.0]]]  ; 6061, 8 mm, 250 x 290
+[let bars  [union [bx -125.0 -108.0 -125.0 125.0 base-y -95.0] [bx -125.0 -108.0 135.0 125.0 base-y 165.0]]]   ; 30 high, across the shaft: the clamps go on the base's ends above them
+[let box-top   [bx [- [- 0.0 ix] w] iy [- za w] [+ ix w] [+ iy w] [+ zb w]]]
+[let box-sides [union [bx [- [- 0.0 ix] w] -70.0 [- za w] [- 0.0 ix] iy [+ zb w]] [bx ix -70.0 [- za w] [+ ix w] iy [+ zb w]]]]
+[let box-ends  [union [bx [- 0.0 ix] -70.0 [- za w] ix iy za] [bx [- 0.0 ix] -70.0 zb ix iy [+ zb w]]]]
+; aluminium angle 20 x 20 x 3: four upright inside, four under the top inside, four at the base outside
+[let ang-in  [fn [sx ze0 sz] [union [bx [if [< sx 0.0] [- 0.0 ix] 75.0] -70.0 [if [< sz 0.0] [- ze0 3.0] ze0] [if [< sx 0.0] -75.0 ix] iy [if [< sz 0.0] ze0 [+ ze0 3.0]]]
+                                    [bx [if [< sx 0.0] [- 0.0 ix] 92.0] -70.0 [if [< sz 0.0] [- ze0 20.0] ze0] [if [< sx 0.0] -92.0 ix] iy [if [< sz 0.0] ze0 [+ ze0 20.0]]]]]]
+[let posts [union [union [ang-in -1.0 za 1.0] [ang-in 1.0 za 1.0]] [union [ang-in -1.0 zb -1.0] [ang-in 1.0 zb -1.0]]]]
+[let rail-x [fn [x0 x1 xa xb] [union [bx x0 97.0 [+ za 20.0] x1 iy [- zb 20.0]] [bx xa 80.0 [+ za 20.0] xb iy [- zb 20.0]]]]]
+[let rail-z [fn [z0 z1 zc zd] [union [bx -75.0 97.0 z0 75.0 iy z1] [bx -75.0 80.0 zc 75.0 iy zd]]]]
+[let top-rails [union [union [rail-x -95.0 -75.0 -95.0 -92.0] [rail-x 75.0 95.0 92.0 95.0]] [union [rail-z za [+ za 20.0] za [+ za 3.0]] [rail-z [- zb 20.0] zb [- zb 3.0] zb]]]]
+[let low-x [fn [s] [union [bx [if [< s 0.0] -121.0 101.0] -70.0 -81.0 [if [< s 0.0] -101.0 121.0] -67.0 121.0] [bx [if [< s 0.0] -104.0 101.0] -70.0 -81.0 [if [< s 0.0] -101.0 104.0] -50.0 121.0]]]]
+[let low-z [fn [z0 z1 zc zd] [union [bx -101.0 -70.0 z0 101.0 -67.0 z1] [bx -101.0 -70.0 zc 101.0 -50.0 zd]]]]
+[let low-rails [union [union [low-x -1.0] [low-x 1.0]] [union [low-z -101.0 -81.0 -84.0 -81.0] [low-z 121.0 141.0 121.0 124.0]]]]
+
+; ---- the pair as drawn: RS02 drives, output 4.0 proud; RS06 is tested, output 1.5 proud ----
+[let plate-1 [plate 0.0 RS02_FRONT_PTS 21.55]]
+[let plate-2 [plate z2 RS06_FRONT_PTS 26.05]]
+[let h1 [difference [six 4.0 9.0 19.0] [hub-1 4.0 RS02_OUT_PTS 4.4 8.0]]]
+[let h2 [hub-2 [- ze 1.5] RS06_OUT_PTS 4.4 8.0 6.0]]
+; screws, heads included
+[let s-front-1 [union [holes RS02_FRONT_PTS 3.0 -6.0 14.0] [holes RS02_FRONT_PTS 5.5 t 3.0]]]
+[let s-front-2 [union [holes RS06_FRONT_PTS 3.0 z2 14.0] [holes RS06_FRONT_PTS 5.5 [- z2 3.0] 3.0]]]
+[let s-out-1 [union [holes RS02_OUT_PTS 4.0 -1.0 10.0] [holes RS02_OUT_PTS 7.0 9.0 4.0]]]
+[let s-out-2 [union [holes RS06_OUT_PTS 4.0 [- ze 7.5] 10.0] [holes RS06_OUT_PTS 7.0 [- ze 11.5] 4.0]]]
+[let motor-1 [union [cz 39.25 -41.5 0.0] [union [cz 21.5 0.0 3.5] [cz 14.9 0.0 4.0]]]]
+[let motor-2 [union [cz 44.0 ze [+ ze 49.0]] [cz 26.0 [- ze 1.5] ze]]]
+; RS00: plate with RS00_FRONT_PTS and a bore of 17.8 (no fixed ring, so centre it with two 3 mm pins), hub with zo 1.0, RS00_OUT_PTS, d 3.4, head 6.5
+; front heads sunk 4, raised ones would hit the hub
+[let plate-rs00 [difference [holes RS00_FRONT_PTS 6.5 4.0 5.0] [plate 0.0 RS00_FRONT_PTS 17.8]]]
+[let motor-rs00 [union [cz 28.5 -51.1 0.0] [cz 17.5 0.0 1.0]]]
+; the RS00 pair: the same again on plate 2, mirrored
+[let plate-rs00-2 [difference [holes RS00_FRONT_PTS 6.5 [- z2 1.0] 5.0] [plate z2 RS00_FRONT_PTS 17.8]]]
+[let motor-rs00-2 [union [cz 28.5 ze [+ ze 51.1]] [cz 17.5 [- ze 1.0] ze]]]
+[let h2-rs00 [hub-2 [- ze 1.0] RS00_OUT_PTS 3.4 6.5 5.0]]
+[let s-front-rs00 [union [holes RS00_FRONT_PTS 3.0 -4.0 8.0] [holes RS00_FRONT_PTS 5.5 4.0 3.0]]]
+[let s-out-rs00 [union [holes RS00_OUT_PTS 3.0 -2.0 8.0] [holes RS00_OUT_PTS 5.5 6.0 3.0]]]
+[let h1-rs00 [difference [six 4.0 9.0 19.0] [hub-1 1.0 RS00_OUT_PTS 3.4 6.5]]]

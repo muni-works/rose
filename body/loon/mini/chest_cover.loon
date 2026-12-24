@@ -1,0 +1,90 @@
+; chest_cover.loon -- outside of the mini's chest cover with the rounder top. Cam said yes to this shape on 2026-12-23, front and back.
+; NOT READY TO PRINT. Drawn solid: no 2.5 mm wall, no arm openings, no fixings yet. The metal below still sticks into it (list at the end).
+; mm. x forward, y left, z up from the waist's zero, the same frame as chest_mech.loon.
+; The surface is a formula: (inside x y z) is below 0 inside the chest. It's cut into flat rings, and the rings are joined.
+; Shoulder motor's front face: middle at y +-78.5, z 271, axis pointing out and 10 degrees down.
+; Only the top is new. Below z 262 it's the chest of 22 December. The shapes in chest_e.loon and chest_cover_outline.loon are older at the top.
+; MEASURED on the formula, mm:
+;   Shoulders 383 wide with the arms, chest 222.8 wide over the sleeves, neck hole 77.0 across, rim level at z 347.2 to 347.3.
+;   Gap to the neck's foot: 1.0 all round. Head at least 40 away. Arms at least 1.55, low on the shoulder, as before.
+;   Fuller than the old chest only beside the arm openings, at most 1.4 at (-55, 104, 292): the dent there is filled.
+;   Height of the top at y 0: x 59.9 at z 325, 70.7 at z 305, 76.8 at z 275. At y 60: 45.1, 65.8, 74.6.
+; STILL IN THE WAY, needed 2.5 mm wall plus 1.5 mm air; how much is missing with the parts as drawn on 2026-12-23:
+;   neck plate's corners 14.5, its screw heads 14, front upright 7, rear upright 6, shoulder plate 4.5 in front and 3.2 behind,
+;   stop block 7.1 (2.4 with its corner cut to radius 61), upper brake resistor 0.8.
+; The exported surface stays within 0.5 of the formula, typically 0.1.
+[let D2R 0.017453292519943295]
+[let neg [fn [v] [- 0.0 v]]]
+[let hi2 [fn [a b] [if [> a b] a b]]] [let lo2 [fn [a b] [if [< a b] a b]]]
+[let hyp [fn [a b] [sqrt [+ [* a a] [* b b]]]]]
+[let CC [cos [* D2R 10.0]]] [let CS [sin [* D2R 10.0]]]
+; straight between the points of a table, level outside it
+[let lin [fn [t v] [fold [nth [nth t 0] 1] [fn [acc i]
+  [let p [nth t i]] [let q [nth t [+ i 1]]]
+  [if [> v [nth p 0]] [+ [nth p 1] [* [- [nth q 1] [nth p 1]] [lo2 1.0 [/ [- v [nth p 0]] [- [nth q 0] [nth p 0]]]]]] acc]] [range 0 [- [len t] 1]]]]]
+; 0 below a, 1 above b, smooth between
+[let step [fn [a b v] [let u [hi2 0.0 [lo2 1.0 [/ [- v a] [- b a]]]]] [* u u u [+ 10.0 [* u [- [* 6.0 u] 15.0]]]]]]
+; the larger of two, blended over k: plain, and one whose curvature has no jump
+[let max2 [fn [a b k] [let h [/ [hi2 0.0 [- k [abs [- a b]]]] k]] [+ [hi2 a b] [/ [* h h k] 4.0]]]]
+[let max3 [fn [a b k] [let h [/ [hi2 0.0 [- k [abs [- a b]]]] k]] [+ [hi2 a b] [/ [* h h h k] 6.0]]]]
+
+; ---- the chest below: half width, half depth in front and behind, by height ----
+[let WIDE  #[#[78.0 75.0] #[92.0 80.0] #[121.0 85.0] #[160.0 88.0] #[195.0 90.0] #[225.0 91.0] #[262.0 93.0]]]
+[let FRONT #[#[78.0 67.5] #[92.0 71.5] #[115.0 74.5] #[150.0 76.0] #[205.0 77.0] #[270.0 77.0]]]
+[let BACK  #[#[78.0 70.0] #[92.0 73.5] #[125.0 74.5] #[270.0 74.5]]]
+; ---- the top: one roll from the neck over the edge down to full depth ----
+[let T_TOP 343.6]                         ; height in the middle
+[let T_SIDE 18.0]                         ; lower by this much at y 83
+[let Z_FULL_F 272.0] [let Z_FULL_B 277.0] ; full depth is reached here, front and back
+[let P_ROLL 2.5]                          ; 2 would be round, more is fuller
+; ---- shoulder sleeve: a round barrel round the shoulder motor, blended in ----
+[let R_SLEEVE 55.5] [let O_END 25.0] [let K_SLEEVE 60.0]
+; ---- the rim at the neck: lifted so that it's level and round at z 347.3 ----
+[let R_HOLE 38.5]
+[let LIFT #[8.70781 -0.01611 0.47357 -0.04889 0.37272]]
+
+[let body [fn [x yy z]
+  [let ax [abs x]]
+  [let w [lin WIDE z]]
+  [let a [- [lin [if [> x 0.0] FRONT BACK] z] [* 2.6 [step 262.0 326.0 z]]]]
+  [let zc [+ Z_FULL_B [* [- Z_FULL_F Z_FULL_B] [step -25.0 25.0 x]]]]
+  [let n [- 4.6 [* 1.4 [step 250.0 325.0 z]]]]
+  [let r [pow [+ [pow [/ [+ ax 1e-9] a] n] [pow [/ [+ yy 1e-9] w] n]] [/ 1.0 n]]]
+  [let v [/ [hi2 0.0 [- z zc]] [hi2 8.0 [- T_TOP [* T_SIDE [pow [/ [+ yy 1e-9] 83.0] 2.2]] zc]]]]
+  [let l [lo2 a w]]
+  [let up [pow r P_ROLL]] [let vp [pow [+ v 1e-12] P_ROLL]]
+  [let q [pow [+ up vp] [/ 1.0 P_ROLL]]]
+  [let f [* [- q 1.0] [if [> v 0.0] [/ [+ [* l up] [* 70.0 vp]] [+ up vp]] l]]]
+  [let o [- [* [- yy 78.5] CC] [* [- z 271.0] CS]]]
+  [let s [neg [+ [* [- yy 78.5] CS] [* [- z 271.0] CC]]]]
+  [let sr [+ [- [hyp x s] R_SLEEVE] 5.0]] [let se [+ [- o O_END] 5.0]]
+  [let fade [/ [pow [+ [hi2 0.0 [- 20.0 o]] 1e-9] 3.0] 14000.0]]
+  [let sl [+ [- [+ [lo2 [hi2 sr se] 0.0] [hyp [hi2 sr 0.0] [hi2 se 0.0]]] 5.0] fade]]
+  [let m [step 262.0 300.0 z]]
+  [let j [- [* [neg [max2 [neg f] [neg sl] 26.0]] [- 1.0 m]] [* [max3 [neg f] [neg sl] K_SLEEVE] m]]]
+  [max2 j [- o 25.1 [* 0.35 [hi2 0.0 [- 240.0 z]]]] 3.0]]]
+[pub let inside [fn [x y z]
+  [let yy [abs y]] [let r [hyp x yy]]
+  [let c [/ x [hi2 r 1e-9]]] [let s [- 1.0 [* c c]]] [let c2 [- [* 2.0 c c] 1.0]]
+  [let d [if [> z 285.0]
+    [* [+ [nth LIFT 0] [* [nth LIFT 1] c] [* [nth LIFT 2] c2] [* [nth LIFT 3] [- [* 2.0 c c2] c]] [* [nth LIFT 4] [- [* 2.0 c2 c2] 1.0]]]
+       [exp [neg [/ [- [hi2 r 35.5] R_HOLE] [+ 16.0 s]]]] [step 285.0 325.0 z]] 0.0]]
+  [body x yy [- z d]]]]
+
+; ---- rings, closer where the surface bends more; directions in degrees from straight forward, one quarter ----
+[let HEIGHTS #[78.0 93.38 117.38 141.38 165.38 189.38 197.24 205.1 211.39 216.42 221.45 226.48 231.51 236.54 240.57 252.86 262.69 278.05 284.34 289.37 293.4 296.62 299.84 303.06 305.64 307.7 308.76 309.82 311.47 312.79 314.11 315.76 317.41 319.06 320.38 321.7 331.53 337.82 344.11 347.2]]
+[let QUARTER [concat #[0 4 8 12 16 20 24 27 30 32 34 36 38] [concat [range 40 70] #[70 72 74 76 78 80 82 84 86 88 90]]]]
+[let reach [fn [a z] [let c [cos [* D2R a]]] [let s [sin [* D2R a]]]
+  [fold 0.0 [fn [lo k] [let m [+ lo [/ 130.0 [pow 2.0 [+ k 1.0]]]]] [if [< [inside [* m c] [* m s] z] 0.0] m lo]] [range 0 15]]]] ; halving, leaves 0.004 mm
+[let back-half [map [fn [i] [- 180 [nth QUARTER [- [- [len QUARTER] 2] i]]]] [range 0 [- [len QUARTER] 1]]]]
+[let HALF [concat QUARTER back-half]]     ; 0 to 180: the left side, mirrored for the right
+[let ring [fn [z]
+  [let left [map [fn [a] [let r [reach a z]] #[[* r [cos [* D2R a]]] [* r [sin [* D2R a]]]]] HALF]]
+  [let n [len left]]
+  [let right [map [fn [i] [let p [nth left [- [- n 2] i]]] #[[nth p 0] [neg [nth p 1]]]] [range 0 [- n 2]]]]
+  [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [concat left right]]]]]]]
+; round hole for the neck's foot, 14 deep, 96 sides
+[let neck-hole [extrude 0.0 0.0 20.0 [sketch 0.0 0.0 334.0 1.0 0.0 0.0 0.0 1.0 0.0
+  #[[polygon [flatten [map [fn [k] [let a [* D2R [* 3.75 k]]] #[[* R_HOLE [cos a]] [* R_HOLE [sin a]]]] [range 0 96]]]]]]]]
+[pub let chest-cover [difference neck-hole [loft [map ring HEIGHTS]]]]
+chest-cover

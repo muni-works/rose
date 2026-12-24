@@ -1,12 +1,12 @@
 // Stored squat with everything varied together. Arms move outward with the legs and can touch them.
 // Joint friction is stiffened (dof_solref, dof_solimp, noslip): with the defaults a joint creeps under load and the robot tips after some seconds.
-import{mj,xml,table}from'./sink.ts'
+import{FIXED_ARM,SHAPE,mj,xml,table}from'./sink.ts'
 const D=Math.PI/180,O=mj.mjtObj,NB=mj.mjNBIAS,id=(m,t,n)=>mj.mj_name2id(m,t.value??t,n)
 const sm1=t=>{const u=Math.max(0,Math.min(1,t));return u*u*(3-2*u)};export const CAP={h:36,k:36,a:23}
 export function build(c){let x=xml({dt:.002});const L=c.L
  x=x.replaceAll('range="-110 50"',`range="${-L.hip} 50"`).replaceAll('range="0 128"',`range="0 ${L.knee}"`).replaceAll('range="-35 35"',`range="${-L.ankle} 45"`)
  for(const n of['l','r'])x=x.replace(`<body name="${n}lo"`,`<geom name="${n}seat" type="sphere" size=".045" contype="1" conaffinity="2" friction=".8 .01 .001"/><body name="${n}lo"`)
- for(const s of[1,-1]){const n=s>0?'l':'r';x=x.replace(`<geom type="capsule" fromto="0 ${s*.125} .19 0 ${s*.125} -.09" size=".03" mass="3.1" contype="0" conaffinity="0"/>`,`<body name="${n}ar" pos="0 ${s*.125} .206"><joint name="${n}j1" axis="0 -1 0" range="-100 210"/><joint name="${n}j2" axis="${s} 0 0" range="-30 170"/><geom type="capsule" fromto="0 0 -.015 0 0 -.295" size=".03" mass="3.1" contype="0" conaffinity="0"/><geom name="${n}armg" type="capsule" fromto="0 0 -.03 0 0 -.40" size=".03" mass="0" contype="4" conaffinity="0" friction=".5 .01 .001"/><geom name="${n}hand" type="sphere" pos="0 0 -.40" size=".03" mass="0.001" contype="1" conaffinity="2"/></body>`)}
+ for(const s of[1,-1]){const n=s>0?'l':'r';x=x.replace(FIXED_ARM(s),`<body name="${n}ar" pos="0 ${s*SHAPE.armY} ${SHAPE.armZ}"><joint name="${n}j1" axis="0 -1 0" range="-100 210"/><joint name="${n}j2" axis="${s} 0 0" range="-30 170"/><geom type="capsule" fromto="0 0 -.015 0 0 -.295" size=".03" mass="3.1" contype="0" conaffinity="0"/><geom name="${n}armg" type="capsule" fromto="0 0 -.03 0 0 -.40" size=".03" mass="0" contype="4" conaffinity="0" friction=".5 .01 .001"/><geom name="${n}hand" type="sphere" pos="0 0 -.40" size=".03" mass="0.001" contype="1" conaffinity="2"/></body>`)}
  x=x.replace(/<\/actuator>/,['l','r'].flatMap(n=>['j1','j2'].map(j=>`<general name="${n+j}" joint="${n+j}" gaintype="fixed" biastype="affine" gainprm="1" biasprm="0 0 0" forcerange="${j==='j1'?'-17 17':'-9 9'}"/>`)).join('')+'</actuator>')
  for(const n of['l','r'])for(const g of['thg','shg']){const a=x.length;x=x.replace(new RegExp(`<geom contype="1" conaffinity="2"([^>]*name="${n+g}")`),'<geom contype="1" conaffinity="6"$1')}if((x.match(/conaffinity="6"/g)??[]).length!==4)throw Error('leg geoms');
  const m=mj.MjModel.from_xml_string(x);return{m,mass:[...m.body_mass],ipos:[...m.body_ipos],inr:[...m.body_inertia],rng:[...m.jnt_range]}}

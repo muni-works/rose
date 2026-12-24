@@ -6,10 +6,10 @@ Drawing: `pelvis_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>
 
 | Part | Made from | Weight |
 |---|---|---:|
-| Rear plate `pelvis-chassis-folded` | flat 9.525 mm (3/8") 6061-T6 | 369 g |
-| Waist bracket `pelvis-yaw-cap-folded` | milled 6061-T6 | 192 g |
+| Rear plate `pelvis-chassis-folded` | flat 9.525 mm (3/8") **7075-T6** | 383 g |
+| Waist bracket `pelvis-yaw-cap-folded` | milled **7075-T6** | 200 g |
 | Hip arms `cnc-hip-arm-l`, `-r` | milled 6061-T6 | 289 g each |
-| **Together** | | **1,138 g** |
+| **Together** | | **1,161 g** |
 
 **That is 689 g more than the old drawing (449 g),** and the mass budget now counts it (`../../mass/MASS.md`). The stronger hip arms added 82 g for the pair. Holes in the rear plate took 20 g off.
 
@@ -25,12 +25,22 @@ Load: each motor's own peak torque. Margin is yield strength divided by stress. 
 
 | Part | Worst single load | Margin | All loads at once | Margin |
 |---|---|---:|---|---:|
-| Rear plate | hip pitch 36 N.m plus 10 N.m from body weight | 1.9 | roll, pitch and yaw at peak + 510 N | 1.6 |
-| Waist bracket | both hip-pitch motors, 72 N.m | 1.6 | same + 500 N down | 1.7 |
+| Rear plate, in 6061 | hip pitch 36 N.m plus 10 N.m from body weight | 1.9 | roll, pitch and yaw at peak + 510 N | 1.6 |
+| Waist bracket, in 6061 | both hip-pitch motors, 72 N.m | 1.6 | same + 500 N down | 1.7 |
 | Hip arm | hip yaw 36 N.m | 3.0 | roll, pitch and yaw at peak + 510 N | **1.56** |
 
+- **Two raised arms falling at once: that's why plate and bracket are 7075 now.** 180 N.m on both shoulders puts up to 149 N.m on the waist in the simulation, not the 72 used above. Same shapes, same drawing:
+
+| Part | Load | 6061-T6 | 7075-T6 |
+|---|---|---:|---:|
+| Waist bracket | 150 N.m front to back | **0.83, it bends** | 1.5 |
+| Rear plate | about 117 N.m front to back, what's left lower down (by hand) | **0.80, it bends** | 1.45 |
+
+**Our goal is 1.5. The rear plate's 1.45 is accepted for the first robot** (coordinator, 2026-12-23).
+
+- One arm alone gives up to about 97 N.m at the waist (scaled to lymb's 199 N.m at the shoulder); 6061 would have held that.
 - **The hip arm was at 1.15** with all three hip motors at peak. A thicker leg (14.5 mm), a 5 mm rounded inside corner and a lip beside the motor bring it to 1.56 in the worst direction.
-- **Fatigue, a rough estimate: about 1.5.** Every step loads the arm from 0 to about 96 MPa. That uses my own guess of the step loads (300 N up, roll 25, pitch 15, yaw 19 N.m) and 97 MPa as 6061's fatigue strength. **Single blocks in sharp corners read up to 204 MPa. If that is real, the arm would crack in time, so the sharp corners get rounded before an arm is ever made.** Crack checks on the first robot: `../../BENCH.md`, section 8.
+- **Fatigue, a rough estimate: about 1.5.** Every step loads the arm from 0 to about 96 MPa. That uses my own guess of the step loads (300 N up, roll 25, pitch 15, yaw 19 N.m) and 97 MPa as 6061's fatigue strength. **Single blocks read up to 234 MPa. They sit at the rim of the rear upper motor screw's hole, not in a corner.** The calculation holds the metal rigidly there, so it reads too high, but it can't say by how much. Crack checks on the first robot: `../../BENCH.md`, section 8.
 - **How it was calculated:** a block model with 1.0 to 1.6 mm blocks. The motor is treated as rigid and held only at its screws. The most stressed 30 mm3 is left out, because sharp corners in a block model read too high. Highest stresses including those corners: bracket 274, arm 319 MPa. The arm's is above 6061's 276 MPa yield, in single blocks.
 - **Not checked:** fatigue of plate and bracket, and a hard fall onto the pelvis.
 
@@ -40,8 +50,8 @@ Assumes friction 0.15 and 2.0 kN of pull per M3 screw. Thread depths are the mak
 | Joint | Screws | Load against what it holds |
 |---|---|---|
 | Hip-roll motor to plate, hip-pitch motor to arm | 8x M3x16 flat head each | 36 N.m; friction holds about 98 |
-| Hip arm to hip-roll output | 6x M4x16 in counterbores, 3x 4 mm pins | 36 N.m; friction alone holds about 38 at 3.5 kN per screw, **so the pins are needed** |
-| Waist motor to bracket | 9x M3x12 flat head | about 440 N per screw at 72 N.m |
+| Hip arm to hip-roll output | 6x M4x16 in counterbores, 3x 4 mm pins. Never longer than 16: 4.5 mm goes into the motor, its disc is 4.7 thick | 36 N.m; friction alone holds about 38 at 3.5 kN per screw, **so the pins are needed** |
+| Waist motor to bracket | 9x M3x12 flat head | about 440 N per screw at 72 N.m, 920 at 150 |
 | Bracket to rear plate | 8x M5x16, threads in the plate | about 530 N on the highest screws |
 
 ## Order of assembly
@@ -62,7 +72,7 @@ A motor can't be changed without undoing the later steps. The order comes from t
 ## Next parts have to respect
 - **Thigh frame:** the hip arm's foot ends at y 44.0. In the upper rear quarter its rib reaches in to y 34, so stay within 32 mm of the hip-pitch axis there.
 - **Torso:** the waist motor's output is at z 62.75, 2 mm below the bracket's top (z 64.75). The torso needs a hub no wider than the 29.8 mm output disc.
-- **The waist motor's own bearing carries the whole upper body,** up to 72 N.m of tilt. The maker gives no rating. If the bench shows play, the waist needs its own bearing.
+- **The waist motor's own bearing carries the whole upper body,** up to 149 N.m of tilt when two raised arms fall. The maker gives no rating; estimate in [`CHEST.md`](CHEST.md).
 
 Not drawn yet: pads for the brake resistors, holes for the covers.
 

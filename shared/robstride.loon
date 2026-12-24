@@ -59,7 +59,7 @@
 [pub let RS02_FRONT_D 73.0]      [pub let RS02_FRONT_THREAD "M3"] [pub let RS02_FRONT_DEPTH 8.0]
 [pub let RS02_FRONT_PTS [ring-pts 9 36.5 20.0 40.0]]   ; 9x M3
 [pub let RS02_LOC_PTS   [ring-pts 3 36.5 40.0 120.0]]  ; 3x 3.0 +0.1/0, 5 deep (STEP). "Process holes": locate with them, no load
-[pub let RS02_OUT_BCD 24.0]      [pub let RS02_OUT_THREAD "M4"]   [pub let RS02_OUT_DEPTH 7.0]  ; 7 minimum
+[pub let RS02_OUT_BCD 24.0]      [pub let RS02_OUT_THREAD "M4"]   [pub let RS02_OUT_DEPTH 6.0]  ; 6.0 from the disc's face, flat bottom (STEP). The manual (p. 7) says 7 minimum: measure one before using more than 6
 [pub let RS02_OUT_PTS   [ring-pts 6 12.0 0.0 60.0]]    ; 6x M4
 [pub let RS02_PIN_PTS   [ring-pts 3 12.0 30.0 120.0]]  ; 3x 4.0 +0.1/0 HOLES for pins, 5.5 deep (STEP)
 [pub let RS02_CONN_ANG #[0.0 180.0]]                   ; two XT30PB(2+2)-M, face at r 35, plug goes in radially (STEP)
@@ -150,10 +150,10 @@
 [pub let RS06_COVER_L 16.0]
 [pub let RS06_FRONT_D 82.0]      [pub let RS06_FRONT_THREAD "M3"] [pub let RS06_FRONT_DEPTH 8.5]
 [pub let RS06_FRONT_PTS [ring-pts 8 41.0 22.5 45.0]]   ; 8x M3
-[pub let RS06_OUT_BCD 24.0]      [pub let RS06_OUT_THREAD "M4"]   [pub let RS06_OUT_DEPTH 6.0]
+[pub let RS06_OUT_BCD 24.0]      [pub let RS06_OUT_THREAD "M4"]   [pub let RS06_OUT_DEPTH 4.7]  ; manual: 6. In the STEP the turning disc is only 4.7 thick and threaded right through: a longer screw sticks out behind it
 [pub let RS06_OUT_PTS   [ring-pts 6 12.0 0.0 60.0]]    ; 6x M4
 [pub let RS06_PIN_PTS   [ring-pts 3 12.0 30.0 120.0]]  ; 3x 4.0 +0.05/0 HOLES for pins, 4 deep
-[pub let RS06_CONN_ANG #[0.0 180.0]]                   ; two connectors, face at r 33 (STEP). Type not read yet
+[pub let RS06_CONN_ANG #[0.0 180.0]]                   ; two connectors, face at r 33 (STEP). XT30PB(2+2)-M (manual 2.3)
 [pub let RS06_CONN_Z   -38.9]    ; 10 mm in from the back (STEP)
 [pub let RS06_PEAK 36.0] [pub let RS06_HOLD 8.0]       ; N.m; hold on 130 x 155 mm
 [pub let rs06-body [union [union [cz 41.0 -33.0 0.0] [cz 35.0 -49.0 -33.0]]
@@ -165,15 +165,15 @@
 [pub let EL05_BODY_L 44.0]
 [pub let EL05_PIN_H 3.0]         ; the 3 output pins STAND this far above the front (READ: which face the 3 starts from)
 [pub let EL05_LEN 47.0]          ; overall: 44 + 3 pins
-[pub let EL05_FRONT_D 41.5]      [pub let EL05_FRONT_THREAD "M3"] [pub let EL05_FRONT_DEPTH 6.0]
+[pub let EL05_FRONT_D 41.5]      [pub let EL05_FRONT_THREAD "M3"] [pub let EL05_FRONT_DEPTH 5.0]  ; 5.0 in the STEP, 6 in the manual (p. 8)
 [pub let EL05_FRONT_PTS [ring-pts 8 20.75 22.5 45.0]]  ; 8x M3
-[pub let EL05_BACK_D 38.5]       [pub let EL05_BACK_THREAD "M3"]  [pub let EL05_BACK_DEPTH 8.0]
+[pub let EL05_BACK_D 38.5]       [pub let EL05_BACK_THREAD "M3"]  [pub let EL05_BACK_DEPTH 8.0]   ; manual p. 8. The back cover has 3.2 clearance holes: the thread only starts 1.9 in (STEP), so 8 deep gives 6.1 of thread
 [pub let EL05_BACK_PTS  [ring-pts 4 19.25 37.0 90.0]]  ; 4x M3, 90 deg apart: 37, 127, 217, 307
 [pub let EL05_OUT_BCD 24.0]      [pub let EL05_OUT_THREAD "M4"]   [pub let EL05_OUT_DEPTH 3.0]
 [pub let EL05_OUT_PTS   [ring-pts 6 12.0 0.0 60.0]]    ; 6x M4
-[pub let EL05_PIN_PTS   [ring-pts 3 12.0 30.0 120.0]]  ; 3x 4.0 raised PINS: the driven part needs holes
+[pub let EL05_PIN_PTS   [ring-pts 3 8.85 30.0 120.0]]  ; 3x 4.0 raised PINS on 17.7 (STEP; sheet p. 8, found by skul): the driven part needs holes. Was wrongly r 12 until 2026-12-23
 [pub let EL05_CONN_ANG #[0.0]]   ; one XT30PB(2+2)-M, plug goes in radially
 [pub let EL05_CONN_Z   -36.4]    ; 7.6 mm in from the back (READ)
 [pub let EL05_PEAK 6.0] [pub let EL05_HOLD 1.1]        ; N.m; hold on 70 x 70 mm
 [pub let el05-body [union [cz 23.0 -44.0 0.0] [holes EL05_PIN_PTS 4.0 0.0 3.0]]]
-; Not known: the radius of EL05's turning disc, and whether it is flush with the front ring.
+; EL05's turning disc: radius 15.0, LEVEL with the fixed front (STEP, 2026-12-23, not measured on a motor). So a driven part needs a step or a spacer inside r 15, or it rubs.

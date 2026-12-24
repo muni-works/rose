@@ -1,0 +1,9 @@
+;; Chuk spring, one per claw, low or high by the measured room. 17-7PH strip 0.75, cold rolled (condition C), cut, arched, then aged to CH900. DRAWING, do not make, not tested.
+;; Free shape. Underside stands 0.63 over the claw at the middle. Dimples 0.45 deep, pressed from above, stand in the claw's relief.
+[let arch [extrude 8 0 0 [sketch 22 0 0 0 1 0 0 0 1 #[[polygon #[-10.4 0  -9.36 0  -8.32 0.02654  -7.28 0.16855  -6.24 0.29134  -5.2 0.39503  -4.16 0.47973  -3.12 0.54552  -2.08 0.59247  -1.04 0.62062  0 0.63  1.04 0.62062  2.08 0.59247  3.12 0.54552  4.16 0.47973  5.2 0.39503  6.24 0.29134  7.28 0.16855  8.32 0.02654  9.36 0  10.4 0  10.53528 0.7377  9.48176 0.74005  8.42823 0.76869  7.3747 0.91254  6.32117 1.03693  5.26764 1.14197  4.21411 1.22777  3.16059 1.29442  2.10706 1.34198  1.05353 1.3705  0 1.38  -1.05353 1.3705  -2.10706 1.34198  -3.16059 1.29442  -4.21411 1.22777  -5.26764 1.14197  -6.32117 1.03693  -7.3747 0.91254  -8.42823 0.76869  -9.48176 0.74005  -10.53528 0.7377]]]]]]
+[let ring [difference [translate 0 0 -2 [cylinder 24.95 6]] [translate 0 0 -1 [cylinder 28.1 4]]]]
+[let end-a [rotate 0 0 19.2 [translate 0 0 -2 [cube 40 10 6]]]]
+[let end-b [rotate 0 0 -19.2 [translate 0 -10 -2 [cube 40 10 6]]]]
+;; Keep this order, others exported open or bent.
+[let leaf [pipe arch [difference end-a] [difference end-b] [intersection ring]]]
+[union [union leaf [translate 25.67892 6.54547 -0.19274 [cylinder 0.6 0.75]]] [translate 25.67892 -6.54547 -0.19274 [cylinder 0.6 0.75]]]

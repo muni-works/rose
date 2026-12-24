@@ -1,0 +1,37 @@
+; skul mini shell, still one piece: the agreed look outside, the finished wall inside. Bosses, seats and the joint are missing.
+; Head frame: x forward, y the robot's left, z up. Slices are written from the agreed shape: SKIN and GROOVE by rings.rs, INSIDE by inner.rs.
+[use skin [SKIN]]
+[use inside [INSIDE]]
+[use groove [GROOVE]]
+[material "pa12" 0.9 0.9 0.88 0.0 0.6]
+[let PI 3.141592653589793]
+[let sq [fn [v] [* v v]]]
+[let max2 [fn [a b] [if [> a b] a b]]]
+[let union-all [fn [xs] [fold [nth xs 0] [fn [a b] [union a b]] [slice xs 1 [len xs]]]]]
+[let skin-of [fn [rs] [loft [map [fn [r] [sketch 0.0 0.0 [nth r 0] 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [nth r 1]]]]] rs]]]]
+[let round [fn [r n] [flatten [map [fn [i] [let a [/ [* 2.0 PI i] n]] #[[* r [cos a]] [* r [sin a]]]] [range 0 n]]]]]
+
+; ---- named numbers ----
+[let SEAM_X 17.0] [let SEAM_HALF 0.5]           ; seam: 1.0 wide, 0.9 deep
+[let EYE_Y 25.0] [let EYE_Z 107.0] [let EYE_X 46.52]   ; middle of the lens' front
+[let MOUTH_Z 63.0] [let EAR_X -14.0] [let EAR_Z 100.0]
+[let HOLE_SCALE 0.85]                           ; mouth and ears: the same oval, 22 x 11, pitch 5
+[let NECK_X -5.0] [let NECK_Z 50.0] [let NECK_R 43.0] [let NECK_HALF 33.0]    ; neck's top 41 / 31 plus 2 of room
+
+; one fading oval of holes: #[along across radius]
+[let oval-holes [flatten [map [fn [j] [flatten [map [fn [i]
+  [let u [* 5.0 [+ i [if [= [% [abs j] 2] 1] 0.5 0.0]]]] [let v [* 4.33 j]]
+  [let q [sqrt [+ [sq [/ u 22.0]] [sq [/ v 11.0]]]]]
+  [if [<= q 1.0] #[#[[* HOLE_SCALE u] [* HOLE_SCALE v] [* HOLE_SCALE [max2 0.6 [* 2.0 [- 1.0 [* 0.62 [pow q 1.6]]]]]]]] #[]]]
+  [range -5 6]]]] [range -3 4]]]]
+[let mouth [map [fn [h] [extrude 26.0 0.0 0.0 [sketch 38.0 [nth h 0] [+ MOUTH_Z [nth h 1]] 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [round [nth h 2] 20]]]]]] oval-holes]]
+[let ear [fn [s] [map [fn [h] [extrude 0.0 30.0 0.0 [sketch [+ EAR_X [nth h 1]] [if [> s 0.0] 36.0 -66.0] [+ EAR_Z [nth h 0]] 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round [nth h 2] 20]]]]]] oval-holes]]]
+[let eye-ring [fn [s u r] [sketch [+ EYE_X u] [* s EYE_Y] EYE_Z 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [round r 96]]]]]]
+[let eye [fn [s] [loft #[[eye-ring s -14.0 7.5] [eye-ring s 0.0 7.5] [eye-ring s 14.0 18.0]]]]]
+[let neck-ring [fn [t] [sketch NECK_X [* t NECK_HALF] NECK_Z 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round [* NECK_R [pow [- 1.0 [pow [abs t] 2.5]] 0.4]] 120]]]]]]
+[let neck-room [loft [map neck-ring #[-0.995 -0.98 -0.95 -0.9 -0.82 -0.7 -0.55 -0.43 -0.32 -0.21 -0.1 0.0 0.1 0.21 0.32 0.43 0.55 0.7 0.82 0.9 0.95 0.98 0.995]]]]
+[let rear-way [translate -30.0 -32.0 20.0 [cube 47.0 64.0 24.0]]]        ; the rear half slides on past the neck
+[let seam [difference [skin-of GROOVE] [translate [- SEAM_X SEAM_HALF] -80.0 0.0 [cube [* 2.0 SEAM_HALF] 160.0 200.0]]]]
+[let cut [fn [xs body] [fold body [fn [b c] [difference c b]] xs]]]
+[let shell [cut [flatten #[#[[skin-of INSIDE] seam neck-room rear-way [eye 1.0] [eye -1.0]] mouth [ear 1.0] [ear -1.0]]] [skin-of SKIN]]]
+[root shell "pa12"]

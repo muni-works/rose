@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1330 530" font-family="sans-serif" font-size="15"><rect width="1330" height="530" fill="#fff"/><polygon points="90,68.4 464,68.4 464,354 246.40000000000003,354 246.40000000000003,272.4 375.59999999999997,272.4 375.59999999999997,150 90,150" fill="#c9ccd1" stroke="#111"/>
+<polygon points="256.59999999999997,246.9 365.40000000000003,246.9 365.40000000000003,272.4 256.59999999999997,272.4" fill="#e8a33d" stroke="#111"/>
+<polygon points="90,150 226,150 226,156.8 365.40000000000003,156.8 365.40000000000003,236.7 226,236.7 226,388 90,388" fill="#7fb0e6" stroke="#111"/>
+<polygon points="90,388 379,388 379,495.95000000000005 90,495.95000000000005" fill="#e4e6e9" stroke="#111"/>
+<path d="M492 150H504M492 272.4H504M498 150V272.4" stroke="#b00" fill="none"/>
+<path d="M375.59999999999997 150H498" stroke="#b00" stroke-width=".6" stroke-dasharray="3 3" fill="none"/>
+<path d="M375.59999999999997 272.4H498" stroke="#b00" stroke-width=".6" stroke-dasharray="3 3" fill="none"/>
+<text x="508" y="216.2" text-anchor="start" fill="#b00" font-weight="600">C 3.60 ± 0.05</text>
+<path d="M662 150H674M662 354H674M668 150V354" stroke="#b00" fill="none"/>
+<path d="M464 150H668" stroke="#b00" stroke-width=".6" stroke-dasharray="3 3" fill="none"/>
+<path d="M464 354H668" stroke="#b00" stroke-width=".6" stroke-dasharray="3 3" fill="none"/>
+<text x="678" y="257" text-anchor="start" fill="#b00" font-weight="600">D 6.0 ± 0.1</text>
+<path d="M815 150H827M815 388H827M821 150V388" stroke="#b00" fill="none"/>
+<path d="M379 150H821" stroke="#b00" stroke-width=".6" stroke-dasharray="3 3" fill="none"/>
+<path d="M379 388H821" stroke="#b00" stroke-width=".6" stroke-dasharray="3 3" fill="none"/>
+<text x="831" y="274" text-anchor="start" fill="#b00" font-weight="600">B 7.0 ± 0.1</text>
+<path d="M968 150H980M968 236.7H980M974 150V236.7" stroke="#b00" fill="none"/>
+<path d="M365.40000000000003 150H974" stroke="#b00" stroke-width=".6" stroke-dasharray="3 3" fill="none"/>
+<path d="M365.40000000000003 236.7H974" stroke="#b00" stroke-width=".6" stroke-dasharray="3 3" fill="none"/>
+<text x="984" y="198.35" text-anchor="start" fill="#b00" font-weight="600">A 2.55 ± 0.05</text>
+<path d="M1131.1999999999998 156.8H1143.1999999999998M1131.1999999999998 236.7H1143.1999999999998M1137.1999999999998 156.8V236.7" stroke="#b00" fill="none"/>
+<path d="M365.40000000000003 156.8H1137.1999999999998" stroke="#b00" stroke-width=".6" stroke-dasharray="3 3" fill="none"/>
+<path d="M365.40000000000003 236.7H1137.1999999999998" stroke="#b00" stroke-width=".6" stroke-dasharray="3 3" fill="none"/>
+<text x="1147.1999999999998" y="201.75" text-anchor="start" fill="#b00" font-weight="600">E lug 2.35 + 0 / − 0.1</text>
+<text x="100.20000000000002" y="116" text-anchor="start" fill="#111" font-weight="400">chuk arm half (on the arm)</text>
+<text x="96.79999999999998" y="292.8" text-anchor="start" fill="#111" font-weight="400">tool plate</text>
+<text x="261.70000000000005" y="201" text-anchor="start" fill="#111" font-weight="400">lug</text>
+<text x="260" y="263.9" text-anchor="start" fill="#111" font-weight="400">F spring, flat</text>
+<text x="260" y="320" text-anchor="start" fill="#111" font-weight="400">claw</text>
+<text x="100.20000000000002" y="445.79999999999995" text-anchor="start" fill="#111" font-weight="400">gryp's top disc</text>
+<text x="100.20000000000002" y="143.9" text-anchor="start" fill="#111" font-weight="400"></text>
+<text x="90" y="40" text-anchor="start" fill="#111" font-weight="700">gryp chuk plate, locked in the arm half: sizes to hold, mm</text>
+<text x="90" y="62" text-anchor="start" fill="#111" font-weight="400">All from the rest face (where plate and arm half touch). Section at a claw, axis of the arm to the left.</text></svg>

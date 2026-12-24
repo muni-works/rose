@@ -45,3 +45,4 @@ Actuator choice uses vendor RobStride peak/continuous torque (in `quad.py`) plus
 - The mega variant goes from 2.10 m to **1.95 m** and stops being a pure scale-up of the full. Limb sections get sized by the new actuators (thicker thighs, shanks and upper arms), which fixes the "thin at mega scale" look.
 - The pelvis cover comes back on full and mega; it's in progress in the body session.
 - Open: rana-L spec and partner (build in-house, or source a 400–500 N·m class actuator), RS04 speed curve, and a whole-body simulation of stairs and lifting.
+- **The shoulder has its own bearing** (requirement, 2026-12-22). The side load of a fall or a hit goes through that bearing and the structure, never through the motor, which only turns the joint. So the motor's output needs a connection that carries torque and gives a little sideways. The size of that load isn't known yet.

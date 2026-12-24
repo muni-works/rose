@@ -24,7 +24,7 @@ The scripts form one flat Python package: run them from this folder.
 | `k1.py`, `k1_teardown.py` | Booster K1 reference: its URDF and meshes, read from `~/Developer/booster_assets`. |
 | `vcad_export.py` | Exports mini and full to vcad as loon assemblies, in [`vcad/`](vcad). |
 | [`MINI-TO-WALKING.md`](MINI-TO-WALKING.md) | **Start here for the mini:** every part that can't be made yet, what it waits for, and in what order. |
-| [`BENCH.md`](BENCH.md) | What to measure on the first three motors, in order. |
+| [`BENCH.md`](BENCH.md) | What gets measured: motors by calliper, everything else on the finished robot in its support. |
 | [`SUPPORT.md`](SUPPORT.md) | What the overhead support for the mini must hold and do, and the order of the first squats. Do not make. |
 | [`WALKING-SOFTWARE.md`](WALKING-SOFTWARE.md) | Weights, joint limits and motor limits the mini's walking software needs. |
 | [`power/`](power/POWER.md) | Motor current per limb, pack current and braking energy, for mini and full. |

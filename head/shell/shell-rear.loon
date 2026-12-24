@@ -1,0 +1,104 @@
+; skul mini shell, rear half. Same wall as shell-wall.loon, cut at the seam. DRAWING, do not make: the air is only calculated, see README.md.
+; Head frame: x forward, y the robot's left, z up. Slices are written from the agreed shape: SKIN and GROOVE by rings.rs, INSIDE by inner.rs.
+[use skin [SKIN]]
+[use inside [INSIDE]]
+[use groove [GROOVE]]
+[use joint [SLOT_OUT SLOT_IN CHEEK SLOT_MID]]
+[use rib [RIB_REAR]]
+[material "pa12" 0.9 0.9 0.88 0.0 0.6]
+[let PI 3.141592653589793]
+[let sq [fn [v] [* v v]]]
+[let max2 [fn [a b] [if [> a b] a b]]]
+[let union-all [fn [xs] [fold [nth xs 0] [fn [a b] [union a b]] [slice xs 1 [len xs]]]]]
+[let skin-of [fn [rs] [loft [map [fn [r] [sketch 0.0 0.0 [nth r 0] 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [nth r 1]]]]] rs]]]]
+[let round [fn [r n] [flatten [map [fn [i] [let a [/ [* 2.0 PI i] n]] #[[* r [cos a]] [* r [sin a]]]] [range 0 n]]]]]
+
+; ---- named numbers ----
+[let SEAM_X 17.0] [let SEAM_HALF 0.5]           ; seam: 1.0 wide, 0.9 deep
+[let EYE_Y 25.0] [let EYE_Z 107.0] [let EYE_X 46.52]   ; middle of the lens' front
+[let MOUTH_Z 63.0] [let EAR_X -14.0] [let EAR_Z 100.0]
+[let HOLE_SCALE 0.85]                           ; mouth and ears: the same oval, 22 x 11, pitch 5
+[let NECK_X -5.0] [let NECK_Z 50.0] [let NECK_R 43.0] [let NECK_HALF 33.0]    ; neck's top 41 / 31 plus 2 of room
+
+; one fading oval of holes: #[along across radius]
+[let oval-holes [flatten [map [fn [j] [flatten [map [fn [i]
+  [let u [* 5.0 [+ i [if [= [% [abs j] 2] 1] 0.5 0.0]]]] [let v [* 4.33 j]]
+  [let q [sqrt [+ [sq [/ u 22.0]] [sq [/ v 11.0]]]]]
+  [if [<= q 1.0] #[#[[* HOLE_SCALE u] [* HOLE_SCALE v] [* HOLE_SCALE [max2 0.6 [* 2.0 [- 1.0 [* 0.62 [pow q 1.6]]]]]]]] #[]]]
+  [range -5 6]]]] [range -3 4]]]]
+[let mouth [map [fn [h] [extrude 26.0 0.0 0.0 [sketch 38.0 [nth h 0] [+ MOUTH_Z [nth h 1]] 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [round [nth h 2] 20]]]]]] oval-holes]]
+[let ear [fn [s] [map [fn [h] [extrude 0.0 30.0 0.0 [sketch [+ EAR_X [nth h 1]] [if [> s 0.0] 36.0 -66.0] [+ EAR_Z [nth h 0]] 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round [nth h 2] 20]]]]]] oval-holes]]]
+[let eye-ring [fn [s u r] [sketch [+ EYE_X u] [* s EYE_Y] EYE_Z 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [round r 96]]]]]]
+[let eye [fn [s] [loft #[[eye-ring s -14.0 7.5] [eye-ring s 0.0 7.5] [eye-ring s 14.0 18.0]]]]]
+[let neck-ring [fn [t] [sketch NECK_X [* t NECK_HALF] NECK_Z 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round [* NECK_R [pow [- 1.0 [pow [abs t] 2.5]] 0.4]] 120]]]]]]
+[let neck-room [loft [map neck-ring #[-0.995 -0.98 -0.95 -0.9 -0.82 -0.7 -0.55 -0.43 -0.32 -0.21 -0.1 0.0 0.1 0.21 0.32 0.43 0.55 0.7 0.82 0.9 0.95 0.98 0.995]]]]
+[let rear-way [translate -30.0 -32.0 20.0 [cube 47.0 64.0 24.0]]]        ; the rear half slides on past the neck
+[let seam [difference [skin-of GROOVE] [translate [- SEAM_X SEAM_HALF] -80.0 0.0 [cube [* 2.0 SEAM_HALF] 160.0 200.0]]]]
+[let cut [fn [xs body] [fold body [fn [b c] [difference c b]] xs]]]
+[let shell [cut [flatten #[#[[skin-of INSIDE] seam neck-room rear-way [eye 1.0] [eye -1.0]] mouth [ear 1.0] [ear -1.0]]] [skin-of SKIN]]]
+; ---- the joint, same numbers in shell-front, shell-rear and the frame ----
+[let SPLIT 0.05]                                ; each half stops this far from the seam's middle
+[let SCREW_X 12.5] [let SCREW_Y 37.0]           ; two M3 x 14 from below: head in the rear half, through the front half's lug, thread in the frame
+[let SEAT_Z 41.0] [let LUG_Z 45.5] [let LUG_TOP 50.5]
+[let CATCH_X 8.5] [let CATCH_Y -8.0] [let CATCH_Z 145.4] [let CATCH_W 5.5]    ; spring catch at the top: middle of its nose, half its width
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let up-hole [fn [s r z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch SCREW_X [* s SCREW_Y] z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [round r 32]]]]]]]
+[let lo [fn [s a b] [if [> s 0.0] a [- 0.0 b]]]] [let hi [fn [s a b] [if [> s 0.0] b [- 0.0 a]]]]        ; a to b outward, left or right
+[let along-y [fn [r y0 y1 x z] [extrude 0.0 [- y1 y0] 0.0 [sketch x y0 z 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round r 24]]]]]]]
+[let PEG_Y 33.0] [let PEG_Z 51.0]                ; the frame's two pegs sit in sockets at the back, so the head can't rock about the screws
+; seat for the screw's head, open downward so water runs out
+[let post [fn [s] [intersection [skin-of GROOVE] [bx 8.0 [lo s 32.5 42.0] 30.0 16.3 [hi s 32.5 42.0] [- LUG_Z 0.2]]]]]
+[let peg-hole [fn [s] [extrude 20.0 0.0 0.0 [sketch -57.5 [* s PEG_Y] PEG_Z 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [round 2.7 32]]]]]]]
+[let socket [fn [s] [intersection [skin-of GROOVE] [bx -70.0 [lo s 28.0 38.0] 46.5 -51.0 [hi s 28.0 38.0] 55.5]]]]
+[let ledge [intersection [skin-of GROOVE] [bx 6.0 -14.5 [+ CATCH_Z 0.5] 16.3 -1.5 170.0]]]   ; flat for the catch
+; the joint's stretches: from, to, in degrees about (y 0, z 92), looking along x, 0 is the left
+[let STRETCH #[#[10.5 25.5] #[42.0 88.5] #[108.5 134.5] #[155.0 169.5] #[186.5 214.0] #[326.0 345.0]]]
+[let ray [fn [a] #[[* 90.0 [cos [* a [/ PI 180.0]]]] [+ 92.0 [* 90.0 [sin [* a [/ PI 180.0]]]]]]]]
+[let wedge [fn [s m x0 x1] [let a [+ [nth s 0] m]] [let b [- [nth s 1] m]] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten #[#[0.0 92.0] [ray a] [ray [/ [+ a b] 2.0]] [ray b]]]]]]]]]
+[let band [fn [pts x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon pts]]]]]]
+; along the joint: a cheek inside, then the slot for the front half's tongue
+[let cheek-all [difference [band CHEEK 8.0 30.0] [union [band SLOT_MID 15.8 17.8] [intersection [bx 10.4 -80.0 0.0 16.3 80.0 200.0] [skin-of GROOVE]]]]]   ; one body, up to the seam
+[let cheek [union-all [map [fn [s] [intersection [wedge s -2.4 5.0 40.0] cheek-all]] STRETCH]]]
+[let slot-all [difference [band SLOT_IN 10.0 30.0] [band SLOT_OUT 12.6 20.0]]]
+[let slots [map [fn [s] [intersection [wedge s -0.55 5.0 40.0] slot-all]] STRETCH]]
+; stiff edge: a rib inside along the seam, as deep as board and frame allow (ribroom.rs). At the top it runs under the catch
+; not below z 54: there the neck and the screws need the room
+[let rib [difference [bx 0.0 -80.0 0.0 40.0 80.0 54.0] [difference [bx 0.0 -16.0 141.6 16.0 0.0 200.0] [difference [band RIB_REAR 0.0 30.0] [intersection [bx 5.6 -80.0 0.0 11.8 80.0 200.0] [skin-of GROOVE]]]]]]
+; ---- sound board, Seeed reSpeaker Lite v1.1, under the roof, microphones up, plugs to the front. Sizes from the maker's 3D file:
+; 82.1 x 34 x 1.5, holes 2.2 at (-38.52 14.62) and (19.19 -14.30) from its middle. Its rear end sits in a fork, one 2.2 x 6 plastic screw holds the front
+[let SND #[-23.27 14.19 119.63]] [let SX #[0.9688571419183 0.0118374119421 0.2473372479682]] [let SY #[0.0317552003847 -0.9965487354738 -0.0766956652886]] [let SZ #[0.2455757435141 0.0821613869409 -0.9658892590217]]       ; middle of the board, its own directions (SZ points down)
+[let snd-at [fn [k x y z] [+ [nth SND k] [+ [* x [nth SX k]] [+ [* y [nth SY k]] [* z [nth SZ k]]]]]]]
+[let snd-prism [fn [pts z0 z1] [extrude [* [- z1 z0] [nth SZ 0]] [* [- z1 z0] [nth SZ 1]] [* [- z1 z0] [nth SZ 2]] [sketch [snd-at 0 0.0 0.0 z0] [snd-at 1 0.0 0.0 z0] [snd-at 2 0.0 0.0 z0] [nth SX 0] [nth SX 1] [nth SX 2] [nth SY 0] [nth SY 1] [nth SY 2] #[[polygon pts]]]]]]
+[let disc [fn [x y r] [flatten [map [fn [i] [let a [/ [* 2.0 PI i] 24]] #[[+ x [* r [cos a]]] [+ y [* r [sin a]]]]] [range 0 24]]]]]
+[let rect [fn [x0 y0 x1 y1] #[x0 y0 x1 y0 x1 y1 x0 y1]]]
+[let snd-hold [intersection [skin-of GROOVE] [union-all #[[snd-prism [disc 19.19 -14.3 3.2] -60.0 0.0] [snd-prism [disc 19.19 14.3 3.2] -60.0 0.0] [snd-prism [rect -70.0 -6.0 -38.9 6.0] -2.6 4.2]]]]]
+[let snd-cuts #[[snd-prism [disc 19.19 -14.3 0.85] -7.0 5.0] [snd-prism [rect -41.4 -20.0 -30.0 20.0] -0.15 1.75]]]
+; ---- way for the cooling air: in through small holes in the flat underside behind the neck, up behind the computer, over its rear edge to the suction side of the kit's own fan ----
+; All walls 1.5. The floor drains through the holes, the duct's wall (at least 8 high) keeps water off everything else
+[let FAN #[-27.3 -23.5 111.6]]                   ; middle of the fan's face. Along the board: ALONG, up from it: UP
+[let ALONG #[0.8525 0.0 0.5227]] [let UP #[-0.5227 0.0 0.8525]] [let FAN_UP #[-0.5205 -0.0701 0.8510]]
+[let fan-x [fn [s h] [+ [nth FAN 0] [+ [* s [nth ALONG 0]] [* h [nth UP 0]]]]]] [let fan-z [fn [s h] [+ [nth FAN 2] [+ [* s [nth ALONG 2]] [* h [nth UP 2]]]]]]
+; holes like mouth and ears: the same staggered grid (4.25 apart, rows 3.68), the same biggest hole, smaller toward the edge. Written by ../desk/cooling/airholes.mjs: x y radius
+[let AIR_HOLES #[#[-56.78 -14.88 1.09] #[-56.78 -10.63 1.47] #[-56.78 -6.38 1.60] #[-56.78 -2.13 1.63] #[-56.78 2.13 1.63] #[-56.78 6.38 1.60] #[-56.78 10.63 1.47] #[-56.78 14.88 1.09] #[-53.10 -21.25 1.09] #[-53.10 -17.00 1.56] #[-53.10 -12.75 1.67] #[-53.10 -8.50 1.70] #[-53.10 -4.25 1.70] #[-53.10 0.00 1.70] #[-53.10 4.25 1.70] #[-53.10 8.50 1.70] #[-53.10 12.75 1.67] #[-53.10 17.00 1.56] #[-53.10 21.25 1.09] #[-49.42 -23.38 1.12] #[-49.42 -19.13 1.50] #[-49.42 -14.88 1.62] #[-49.42 -10.63 1.62] #[-49.42 -6.38 1.57] #[-49.42 -2.13 1.53] #[-49.42 2.13 1.53] #[-49.42 6.38 1.57] #[-49.42 10.63 1.62] #[-49.42 14.88 1.62] #[-49.42 19.13 1.50] #[-49.42 23.38 1.12] #[-45.74 -25.50 0.85] #[-45.74 -21.25 1.27] #[-45.74 -17.00 1.07] #[-45.74 17.00 1.07] #[-45.74 21.25 1.27] #[-45.74 25.50 0.85] #[-42.06 -23.38 0.68] #[-42.06 23.38 0.68]]]
+[let air-holes [map [fn [h] [extrude 0.0 0.0 7.5 [sketch [nth h 0] [nth h 1] 30.0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [round [nth h 2] 20]]]]]] AIR_HOLES]]
+[let side [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon pts]]]]]]    ; pts: z x pairs
+[let duct-out #[34.6 -30.93 47.0 -30.93 47.0 -46.0 61.0 -62.3 77.0 -62.3 [fan-z -31.3 2.8] [fan-x -31.3 2.8] [fan-z 20.62 2.8] [fan-x 20.62 2.8] [fan-z 20.62 50.0] [fan-x 20.62 50.0] 165.0 -90.0 34.6 -90.0]]
+[let duct-in #[29.0 -32.6 45.5 -32.6 45.5 -46.6 60.4 -63.8 77.3 -63.8 [fan-z -31.8 4.3] [fan-x -31.8 4.3] [fan-z 19.2 4.3] [fan-x 19.2 4.3] [fan-z 19.2 51.0] [fan-x 19.2 51.0] 166.0 -91.0 29.0 -91.0]]
+[let neck-big [fn [r h] [loft [map [fn [t] [sketch NECK_X [* t h] NECK_Z 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round [* r [pow [- 1.0 [pow [abs t] 2.5]] 0.4]] 120]]]]] #[-0.995 -0.98 -0.95 -0.9 -0.82 -0.7 -0.55 -0.43 -0.32 -0.21 -0.1 0.0 0.1 0.21 0.32 0.43 0.55 0.7 0.82 0.9 0.95 0.98 0.995]]]]]
+; Low part as wide as the holes, high part as wide as the fan. To the back and to the right the shell itself is the duct's wall. Every wall meets the skin at a clear angle, none runs along it
+[let duct-body [union [intersection [side duct-out -28.3 28.3] [bx -100.0 -40.0 0.0 20.0 40.0 90.37]] [intersection [side duct-out -60.0 -4.40] [bx -100.0 -70.0 70.5 20.0 0.0 200.0]]]]
+[let duct-air [union [intersection [side duct-in -26.8 26.8] [bx -101.0 -40.0 0.0 20.0 40.0 89.0]] [intersection [side duct-in -61.0 -5.90] [bx -101.0 -70.0 72.0 20.0 0.0 200.0]]]]
+; towards the neck: four straight steps round the nod axis, #[half its length, radius]. Outside the neck's room, inside every air hole
+[let neck-roll [fn [y r] [extrude 0.0 [* 2.0 y] 0.0 [sketch NECK_X [- 0.0 y] NECK_Z 0.0 0.0 1.0 1.0 0.0 0.0 #[[polygon [round r 48]]]]]]]
+[let neck-guard [union-all #[[neck-roll 60.0 38.6] [neck-roll 22.3 41.1] [neck-roll 19.4 42.0] [neck-roll 15.7 45.0]]]]
+[let fan-disc [fn [r h0 h1] [extrude [* [- h1 h0] [nth FAN_UP 0]] [* [- h1 h0] [nth FAN_UP 1]] [* [- h1 h0] [nth FAN_UP 2]] [sketch [+ [nth FAN 0] [* h0 [nth FAN_UP 0]]] [+ [nth FAN 1] [* h0 [nth FAN_UP 1]]] [+ [nth FAN 2] [* h0 [nth FAN_UP 2]]] 0.0 0.996624 0.082096 -0.853882 0.042731 -0.518743 #[[polygon [round r 64]]]]]]]
+[let post-up [fn [r n h0 h1] [extrude [* [- h1 h0] -0.5227] 0.0 [* [- h1 h0] 0.8525] [sketch [+ [nth FAN 0] [* h0 -0.5227]] [nth FAN 1] [+ [nth FAN 2] [* h0 0.8525]] 0.0 1.0 0.0 -0.8525 0.0 -0.5227 #[[polygon [round r n]]]]]]]   ; round, square to the plate
+; the ring stands square on the plate, only its underside is cut to the fan's own tilt, 1.1 over it
+[let neck-side [union-all #[[neck-roll 61.0 37.2] [neck-roll 20.8 39.5] [neck-roll 17.9 40.9] [neck-roll 14.5 43.4]]]]
+; the walls end inside the shell's own wall, cut there by a coarser GROOVE: every second point of some of its slices
+[let coarse [fn [r] #[[nth r 0] [flatten [map [fn [i] #[[nth [nth r 1] [* 4 i]] [nth [nth r 1] [+ 1 [* 4 i]]]]] [range 0 [/ [len [nth r 1]] 4]]]]]]]
+[let duct [intersection [skin-of [map [fn [k] [coarse [nth GROOVE k]]] #[0 2 4 6 8 11 15 20 25 30 35 40 45 50 53 56 59 62 65 68 71 74 78]]] [difference [post-up 16.3 52 -6.0 9.0] [union [difference [fan-disc 26.0 -9.0 1.1] [post-up 17.5 52 -4.0 3.55]] [difference neck-side [difference [difference neck-guard duct-air] duct-body]]]]]]
+[let whole [union-all #[shell snd-hold rib cheek ledge [post 1.0] [post -1.0] [socket 1.0] [socket -1.0]]]]
+; Two bodies in one file: the duct overlaps the shell inside its wall by about 0.8, the slicer fuses them. Joining them in the export moved walls by up to 0.8
+[root [cut [flatten #[slots air-holes snd-cuts #[[bx [- SEAM_X SPLIT] -80.0 0.0 120.0 80.0 200.0] [up-hole 1.0 3.07 20.0 SEAT_Z] [up-hole -1.0 3.07 20.0 SEAT_Z] [up-hole 1.0 1.7 30.0 60.0] [up-hole -1.0 1.7 30.0 60.0] [along-y 1.3 -13.0 -3.0 CATCH_X CATCH_Z] [peg-hole 1.0] [peg-hole -1.0]]]] whole] "pa12"]
+[root duct "pa12"]

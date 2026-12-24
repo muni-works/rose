@@ -21,9 +21,9 @@ Joints, both sizes (fastener size F = M3 gryp / M2.5 mini for the frame):
   - EduLite: 4 of its 8 front M3 on Ø41.5 through Ø7 x 7 standoffs. gryp: 4x M3 countersunk flat heads from the motor
     plate's underside (flush over the racks), at 45 + 90k. mini (no countersink on .080): 2x M3 low heads under the
     plate at 11 / 191 deg (clear of the racks, y < 6.8), 2x M3 through-bolts from under the bottom plate through
-    the bar at 56 / 236 deg. The EduLite is clocked so its back-face M3s sit at 0/90/180/270; its connector then faces ~194 deg (el05.stp centroid 51 deg - 37), toward the chuk pad strip.
+    the bar at 59.5 / 239.5 deg. The EduLite is clocked so its back-face M3s sit at 0/90/180/270; its connector then faces 217 deg.
   - top disc: 3x M3 button heads (0/90/270 deg) down into the EduLite's back face (4x M3 on Ø38.5 at 37+90k in el05.stp; motor rotated -37 deg) over 1.2 shims;
-    the chuk v3 tool plate (gen_chuk3.py --gryp): 4x M3 flat heads down into the tapped disc at r 17.5, +-30 / +-140 deg,
+    the chuk v3 tool plate (gen_chuk3.py --gryp): 4x M3 flat heads down into the tapped disc at r 17.5, 40 / -30 / +-140 deg,
     under the 0.8 mm pad PCB ring that the pogo pins wipe (so no hole opens on the r 17.6-22.4 band); button-head
     pockets 2.5 deep (was 3) so 1.7 mm stays under the ring. The disc is the load path: tool plate -> disc -> EduLite -> standoffs -> frame.
   - hub (turned): 6x M4 x 6 low heads in counterbores up into the output (depth 3), 3x Ø4 pins, Ø17.7 pilot
@@ -50,7 +50,7 @@ import numpy   # noqa: before the path insert (this folder's numbers.py shadows 
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gryp3 as G
-from gryp3 import box, cyl, U, DIFF, mbox, mcyl, msph, hull, vol, RHO, MATS, FLIP, f, TT, NECK, CHUK_R, CHUK_T
+from gryp3 import box, cyl, U, DIFF, mbox, mcyl, msph, hull, vol, RHO, MATS, FLIP, f, TT, NECK, CHUK_R
 CHUK_R = 24.0   # chuk v3 tool plate Ø48 (Cam picked v3, 2026-12-18); gryp3 keeps v2's Ø52
 from manifold3d import CrossSection, Manifold
 
@@ -63,14 +63,19 @@ SIZES = {
     'gryp': dict(PL=35.0, BAR=99.0, W=1.6, T=3.175, TN=3.175, R=10.0, TRAVEL=50.0, RK=10.0, FW=20.0, JAW=43.0, RB=12.0, LITE=True,
                  SPW=22.0, RCOL=31.75, SLEEVE=True, TB=3.175, TC=6.35, FB='M3', FR='M2.5', BORE_T=14.0, BORE_M=15.0),
     'mini': dict(PL=28.0, BAR=5.0, W=1.3, T=2.032, TN=2.0, R=8.0, TRAVEL=30.0, RK=8.0, FW=16.0, JAW=30.0, RB=11.0, LITE=True,
-                 SPW=20.0, RCOL=31.75, SLEEVE=False, TB=3.175, TC=4.75, FB='M2.5', FR='M2.5', BORE_T=15.0, BORE_M=17.5),
+                 SPW=20.0, RCOL=31.75, SLEEVE=False, TB=3.175, TC=4.75, FB='M2.5', FR='M2.5', BORE_T=15.0, BORE_M=16.5),
 }
 CLR = {'M2': 2.4, 'M2.5': 2.9, 'M3': 3.4, 'M4': 4.5}            # clearance holes (ISO medium)
 TAP = {'M2': 1.6, 'M2.5': 2.05, 'M3': 2.5, 'M4': 3.3}           # tap drills; SendCutSend tapping: draw their tap hole size (TBC per their list)
 HEAD = {'M2': (3.8, 2.0), 'M2.5': (4.5, 2.5), 'M3': (5.5, 3.0), 'M4': (7.0, 4.0)}   # SHCS head Ø, height (ISO 4762)
 R_SD = 41.5 / 2                      # EduLite front 8x M3 on Ø41.5 (README)
-R_BK = 38.5 / 2                      # EduLite back face 4x M3 depth 8 on Ø38.5 (README); clocking: 37+90k in el05.stp, motor rotated -37 deg
-R_TP, A_TP = 17.5, (30.0, -30.0, 140.0, -140.0)   # chuk v3 tool plate 4x M3 into the disc (gen_chuk3.py --gryp, rose claude/gryp-nub)
+R_BK = 38.5 / 2                      # EduLite back face 4x M3 on Ø38.5, depth 8 on the sheet, thread starts 1.9 behind the face; at 53+90k in el05.stp (its parts put in place), motor rotated +37 deg
+A_SD = 14.5                          # so the front's 8x M3 (22.5+45k in el05.stp, 5.0 deep) land on 14.5+45k, and the connector on 217
+Z_SD = 4.6                           # longest reach into those front holes
+R_PIN = 17.7 / 2                     # the output's own three Ø4 pins, 3.0 proud, between the M4s; its face is level, there is no spigot
+R_PLUG, A_CONN = 28.5, 217.0         # XT30(2+2) plug in the EduLite's side: solder cups end at r 28.5, the column's inside is r 30.45
+R_TP, A_TP = 17.5, (40.0, -30.0, 140.0, -140.0)   # chuk v3 tool plate 4x M3 into the disc (gen_chuk3.py --gryp, rose claude/gryp-nub)
+CHUK_T = 7.0                          # chuk tool plate: the final arm half's claws reach 6.0 behind its face, so 1.0 stays to the top disc (was 5)
 SHIM = 1.2                           # EduLite back face to top disc (shims, chosen at assembly)
 
 
@@ -227,7 +232,7 @@ class Gryp4(G.Gryp):
         # ---- fastener positions (modelled)
         s.BENT = s.size == 'mini'                            # mini: bent 5052 spine foot; gryp: flat 6061 spine tied to the POM bar it touches
         ybf_bend = GY - T - 2 * T - CLR[FB] / 2              # bend rule (est): hole edge 2 T past the bend's inside radius (ri = T)
-        ybf_bore = s.BORE_M + TAP[FB] / 2 + 0.5 * T + 0.05   # motor plate: tap hole clear of the shaft bore by 50% T
+        ybf_bore = (17.5 if s.size == 'mini' else s.BORE_M) + TAP[FB] / 2 + 0.5 * T + 0.05   # motor plate: tap hole clear of the shaft bore by 50% T
         ybf = max(ybf_bend, ybf_bore)                        # mini: the bore wins, the hole sits ~1 T from the bend tangent (flagged in DFM)
         s.foot_bend_gap = GY - T - (ybf + CLR[FB] / 2)       # hole edge to the bend tangent on the foot
         yf = ybf - CLR[FB] / 2 - 0.5 * T                     # foot inner edge
@@ -238,9 +243,9 @@ class Gryp4(G.Gryp):
         s.pos = dict(foot=[(0.0, sy * ybf) for sy in (-1, 1)] if s.BENT else [], tie=[] if s.BENT else [(sx * 6.0, sy) for sx in (-1, 1) for sy in (-1, 1)], shell=[(sx * xsb, sy * ysb) for sx in (-1, 1) for sy in (-1, 1)])
         pol = lambda r, a: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
         if s.size == 'gryp':
-            sd_cs = [pol(R_SD, 45 + 90 * k) for k in range(4)]; sd_hd, sd_thru = [], []
+            sd_cs = [pol(R_SD, A_SD + 45 + 90 * k) for k in range(4)]; sd_hd, sd_thru = [], []
         else:
-            sd_cs = []; sd_hd = [pol(R_SD, a) for a in (11.0, 191.0)]; sd_thru = [pol(R_SD, a) for a in (56.0, 236.0)]
+            sd_cs = [pol(R_SD, A_SD + a) for a in (0, 180)]; sd_hd = []; sd_thru = [pol(R_SD, A_SD + a) for a in (45, 225)]
         s.pos.update(sd_cs=sd_cs, sd_hd=sd_hd, sd_thru=sd_thru)
         bk = [pol(R_BK, a) for a in (0, 90, 270)]       # 3 of the back face's 4x M3: 180 deg sits under the chuk pad-strip pocket (gryp-nub, f415620)
         tp = [pol(R_TP, a) for a in A_TP]
@@ -275,9 +280,9 @@ class Gryp4(G.Gryp):
         add, cut = plate_outline(True)
         cut += [('c', 0, 0, s.BORE_M, 'shaft / hub clearance')] + windows(19.0 if s.size == 'gryp' else None)
         cut += [('c', x, y, TAP[FB] / 2, 'tap ' + FB) for x, y in s.pos['foot'] + s.pos['shell']]
-        cut += [('c', x, y, CLR['M3'] / 2, 'cs M3' if sd_cs else 'clr M3') for x, y in sd_cs + sd_hd + sd_thru]
+        cut += [('c', x, y, CLR['M3'] / 2, 'cs M3' if (x, y) in sd_cs and s.size == 'gryp' else 'clr M3') for x, y in sd_cs + sd_hd + sd_thru]
         mot = LP('plate_motor', '6061', T, 'xy', z2, add, cut,
-                 notes=['4x M3 countersunk 90 deg on the UNDERSIDE (rack side), flush'] if sd_cs else [])
+                 notes=['4x M3 countersunk 90 deg on the UNDERSIDE (rack side), flush'] if s.size == 'gryp' else [])      # mini: 2 mm sheet, countersunk by us (fab4)
         m_b = s.add_lp('plate_bottom', bot, 'g_plate'); m_m = s.add_lp('plate_motor', mot, 'g_plate')
         # ---- spines. mini: 5052-H32, bent foot under the bottom plate. gryp: flat 6061; 2x M3 flat heads, countersunk in the
         # spine's outer face (flush, inside the crossbar shell), into the POM bar that touches its inner face (tapped along y)
@@ -346,15 +351,15 @@ class Gryp4(G.Gryp):
         s.add('chuk_tool_plate', DIFF(cyl(0, 0, s.ZD, CHUK_R, CHUK_T), tpc), 'g_plate', m=tpm)
         # ---- hub (turned): Ø32 x 6 under the output face
         hz = zm - 6.0
-        hcut = [cyl(0, 0, hz - 1, 4.0, 8), cyl(0, 0, zm - 1.5, 17.75 / 2, 2)]
-        hm_ = mcyl((0, 0, hz), 16, 6) - mcyl((0, 0, hz - 1), 4.0, 8, seg=32) - mcyl((0, 0, zm - 1.5), 17.75 / 2, 2)
+        hcut = [cyl(0, 0, hz - 1, 4.0, 8)]
+        hm_ = mcyl((0, 0, hz), 16, 6) - mcyl((0, 0, hz - 1), 4.0, 8, seg=32)
         for k in range(6 if s.size == 'gryp' else 3):
             x, y = pol(12.0, (60 if s.size == 'gryp' else 120) * k)
-            hcut += [cyl(x, y, hz - 1, CLR['M4'] / 2, 8), cyl(x, y, hz - 1, 3.75, 4.0)]
-            hm_ = hm_ - mcyl((x, y, hz - 1), CLR['M4'] / 2, 8, seg=24) - mcyl((x, y, hz - 1), 3.75, 4.0, seg=24)
+            hcut += [cyl(x, y, hz - 1, CLR['M4'] / 2, 8), cyl(x, y, hz - 1, 3.75, 3.4)]
+            hm_ = hm_ - mcyl((x, y, hz - 1), CLR['M4'] / 2, 8, seg=24) - mcyl((x, y, hz - 1), 3.75, 3.4, seg=24)
         for k in range(3):
-            x, y = pol(12.0, 30 + 120 * k)
-            hcut.append(cyl(x, y, zm - 4.5, 2.0, 5)); hm_ -= mcyl((x, y, zm - 4.5), 2.0, 5, seg=24)
+            x, y = pol(R_PIN, 30 + 120 * k)
+            hcut.append(cyl(x, y, zm - 3.3, 2.0, 4)); hm_ -= mcyl((x, y, zm - 3.3), 2.0, 4, seg=24)
         s.add('hub', DIFF(cyl(0, 0, hz, 16, 6), hcut), 'g_plate', m=hm_)
         # ---- 4 standoffs on 4 of the EduLite's 8 front M3
         sdp = sd_cs + sd_hd + sd_thru
@@ -363,9 +368,9 @@ class Gryp4(G.Gryp):
             c = mcyl((x, y, z3), 3.5, 7, seg=32) - mcyl((x, y, z3 - 1), 1.6, 9, seg=24)
             sdm = c if sdm is None else sdm + c
         s.add('el05_spacer', U([DIFF(cyl(x, y, z3, 3.5, 7), [cyl(x, y, z3 - 1, 1.6, 9)]) for x, y in sdp]), 'g_drum', m=sdm)
-        s.add('el05', U([cyl(0, 0, zm + 3, 23, 41), cyl(0, 0, zm, 12, 3)]), 'g_drum',
-              m=mcyl((0, 0, zm + 3), 23, 41) + mcyl((0, 0, zm), 12, 3))
-        s.add('el05_conn', box(-27, -8, zm + 13, -22, 8, zm + 33), 'g_drum', m=mbox(-27, -8, zm + 13, -22, 8, zm + 33))   # clocked to 180 deg
+        s.add('el05', cyl(0, 0, zm, 23, 44), 'g_drum', m=mcyl((0, 0, zm), 23, 44))
+        s.add('el05_conn', '[rotate 0 0 %s %s]' % (f(A_CONN), box(22, -7, zm + 33.7, R_PLUG, 7, zm + 39)), 'g_drum',
+              m=mbox(22, -7, zm + 33.7, R_PLUG, 7, zm + 39).rotate([0, 0, A_CONN]))   # with its plug in
         zbr = T + 0.1 - 5.0
         s.zbr = zbr
         s.add('bearing_688', DIFF(cyl(0, 0, zbr, 8, 5), [cyl(0, 0, zbr - 1, 4, 7)]), 'g_steel', m=ring_m(4, 8, zbr, 5, seg=48))
@@ -446,21 +451,20 @@ class Gryp4(G.Gryp):
             s.screw('spine foot -> bottom plate -> bar -> motor plate (tapped)', FB, 2, s._stock(L_foot, FB, tip=0.1), mat=AL)
         else:
             s.screw('spine -> POM bar (tapped along y), countersunk flush in the spine outer face', 'M3', 4, s._stock(T + 5.0, 'M3', exact_max=T + 5.0), head='flat', mat=AL)
-        if sd_cs:
-            s.screw('EduLite front (4 of 8x M3 on Ø41.5) through motor plate + standoff, flush under the plate', 'M3', 4, s._stock(T + 7 + 5.9, 'M3', exact_max=T + 7 + 5.8), head='flat', mat=AL)
+        if len(sd_cs) == 4:
+            s.screw('EduLite front (4 of 8x M3 on Ø41.5) through motor plate + standoff, flush under the plate', 'M3', 4, s._stock(T + 7 + Z_SD, 'M3', exact_max=T + 7 + Z_SD), head='flat', mat=AL)
         else:
-            s.screw('EduLite front, at 11 / 191 deg: under the motor plate (rack layer, y < 6.8)', 'M3', 2, s._stock(T + 7 + 5.8, 'M3', exact_max=T + 7 + 5.8), head='low', mat=AL)
-            s.screw('EduLite front, at 56 / 236 deg: from under the bottom plate through the bar', 'M3', 2,
-                    s._stock(3 * T + (z2 - z1) + 7 + 5.8, 'M3', exact_max=3 * T + (z2 - z1) + 7 + 5.8), mat=AL)
+            s.screw('EduLite front, at 14.5 / 194.5 deg: through motor plate + standoff, flush under the plate', 'M3', 2, s._stock(T + 7 + Z_SD, 'M3', exact_max=T + 7 + Z_SD), head='flat', mat=AL)
+            s.screw('EduLite front, at 59.5 / 239.5 deg: from under the bottom plate through the bar', 'M3', 2,
+                    s._stock(3 * T + (z2 - z1) + 7 + Z_SD, 'M3', exact_max=3 * T + (z2 - z1) + 7 + Z_SD), mat=AL)
         s.item('EduLite front standoffs', 'Ø7 / Ø3.2 x 7 round spacer, 6061 (bought; or turned)', 4, 0.0, 'mass in the standoff line')
-        s.screw('top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; motor rotated -37 deg so holes land on 0/90/180/270)', 'M3', 3, s._stock(T + SHIM + 6.5, 'M3', exact_max=T + SHIM + 7.5), head='button', mat=AL)
+        s.screw('top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; motor rotated +37 deg so holes land on 0/90/180/270)', 'M3', 3, s._stock(T + SHIM + 6.5, 'M3', exact_max=T + SHIM + 7.5), head='button', mat=AL)
         s.item('top disc shims', 'shim ring Ø3.2/Ø7, 1.0 + 0.1 / 0.2 (DIN 988), to make %.2f at assembly' % s.shim, 4, 0.3, 'est')
-        s.screw('chuk tool plate -> top disc (tapped), countersunk in the tool plate top', 'M3', 4, 8, head='flat', note='the tool half counts it (numbers.py: pad strip PCB + 4x M3)')
+        s.screw('chuk tool plate -> top disc (tapped), countersunk in the tool plate top. x10, NOT the x8 of the spines', 'M3', 4, 10, head='flat', note='the tool half counts it (numbers.py: pad strip PCB + 4x M3)')
         s.fast[-1]['g'] = 0.0
         nh = 6 if s.size == 'gryp' else 3      # mini: 3 of the 6 (3.8 N.m cap; the pins carry the torque)
         s.nhub = nh
         s.screw('hub -> EduLite output (%d of 6x M4 depth 3)' % nh, 'M4', nh, 6, head='low', mat='12.9 black oxide')
-        s.item('hub torque pins', 'dowel pin Ø4 m6 x 8, ISO 8734 (PCD TBC, gen_chuk r 12)', 3, 0.78, 'est')
         s.item('pinion -> shaft', 'spring pin ISO 8752 Ø%g x %g + Loctite 648' % ((2, 16) if R == 10 else (1.5, 12)), 1, 0.3, 'est')
         Lr = s._stock(s.CL + s.TB + 5.8, FR, exact_max=s.CL + s.TB + 6.0)
         s.le_rack = Lr - s.CL - s.TB                         # thread engaged in the rack end (countersunk head flush)
@@ -616,4 +620,4 @@ if __name__ == '__main__':
     print(fn)
     for line, grams, how in g.mass:
         print('  %-70s %6.1f g  (%s)' % (line[:70], grams, how))
-    print('  %-70s %6.1f g   (%.0f with the tool half)' % ('TOTAL without the chuk tool half', g.total(), g.total() + 34))
+    print('  %-70s %6.1f g   (%.0f with the tool half)' % ('TOTAL without the chuk tool half', g.total(), g.total() + 38))

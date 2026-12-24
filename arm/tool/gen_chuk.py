@@ -5,7 +5,7 @@
 
 usage: python3 gen_chuk.py [--arm rs00|el05] [--tool] [--locked] > chuk.loon
   --arm rs00 : lymb and lymb pro (J7 RobStride RS00: output 6x M3 on Ø27)                    [rose_fork.py RS00]
-  --arm el05 : lymb mini (J7 EduLite 05: output 6x M4 deep 3 on Ø24, Ø17.7 pilot, 3x Ø4 pins) [EL sheet p2]
+  --arm el05 : lymb mini (J7 EduLite 05: output 6x M4 deep 3 on Ø24, level face, its own 3x Ø4 pins on Ø17.7) [EL sheet p8, el05.stp]
   --tool     : add the tool half (a blank tool plate)
   --gryp     : tool plate with gryp D features: 4x M3 csk r17.5 @ ±20/±140, button pockets r19.25 @ 0/90/270, cable hole @180
   --knub D   : the tool is the knub ball (Ø D): one PA12 print, plate + lugs + hollow ball, no pad strip
@@ -15,8 +15,7 @@ Z-up, mm. The J7 output face is z = 0; tools hang -Z. Interface plane z = -T_AD.
 the tool plate's bottom face: the arm half counts in the arm, the tool half in the tool (and so in payload).
 
 Radial layout (every feature has its own annulus):
-  r 0-9      EL05 pilot recess (mini only)
-  r 10.5-17  output bolts + counterbores (RS00 r 13.5, EL05 r 12) and the EL05 Ø4 pins (r 12, TBC)
+  r 10.5-17  output bolts + counterbores (RS00 r 13.5, EL05 r 12) and the EL05 Ø4 pins (r 8.85)
   r 18-24    contact block, tangential row centred on 180°, and the 2 datum pins (r 21, at 60° / 300°)
   r 24-26    adapter wall; harness enters radially at 180° through a notch
   r 26-32    bayonet: ring rides on the adapter OD, tool lugs r 26-28.8, ring lugs r 26.4-29.3 below them; M3 ball plunger in the skirt at each lug centre
@@ -44,7 +43,7 @@ PITCH, P_D = 2.54, 1.5
 HARNESS_W = 9.0
 
 ARM = {'rs00': dict(n=6, pcd=27.0, hole=3.4, cb=6.0, cbd=3.2, pilot=0.0, pin_r=0.0),
-       'el05': dict(n=6, pcd=24.0, hole=4.5, cb=7.5, cbd=3.7, pilot=17.7, pin_r=12.0)}[A.arm]
+       'el05': dict(n=6, pcd=24.0, hole=4.5, cb=7.5, cbd=3.7, pilot=0.0, pin_r=17.7 / 2)}[A.arm]
 
 f = lambda v: ('%.3f' % v).rstrip('0').rstrip('.')
 def U(items):
@@ -85,7 +84,7 @@ for k in range(ARM['n']):                  # bolts from the tool face up into J7
     cut += [cyl(x, y, ZI - 1, ARM['hole'] / 2, T_AD + 2), cyl(x, y, ZI - 1, ARM['cb'] / 2, ARM['cbd'] + 1)]
 if ARM['pilot']:
     cut.append(cyl(0, 0, -3.0, ARM['pilot'] / 2 + 0.02, 3.1))
-if ARM['pin_r']:                           # Ø4 torque pins, between the bolts; PCD NOT on the drawing: measure
+if ARM['pin_r']:                           # Ø4 torque pins, between the bolts; on Ø17.7 by the sheet and el05.stp
     for k in range(3):
         x, y = polar(ARM['pin_r'], 30.0 + 120.0 * k); cut.append(cyl(x, y, -3.0, 2.01, 3.1))
 cut.append(tang_box(18.0, 24.0, BLK_HALF, ZI - 1, -0.8, 180.0))          # contact block pocket (0.8 mm top skin)

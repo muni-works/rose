@@ -28,8 +28,8 @@
 - web 1.35 next to Ø2.90 at (-24.0, 18.5) [clr M2.5] is under the recommended 1.5 T = 3.05 (ok by the 50% rule)
 - web 1.35 next to Ø2.90 at (24.0, -18.5) [clr M2.5] is under the recommended 1.5 T = 3.05 (ok by the 50% rule)
 - web 1.35 next to Ø2.90 at (24.0, 18.5) [clr M2.5] is under the recommended 1.5 T = 3.05 (ok by the 50% rule)
-- web 2.64 next to Ø3.40 at (11.6, 17.2) [clr M3] is under the recommended 1.5 T = 3.05 (ok by the 50% rule)
-- web 2.64 next to Ø3.40 at (-11.6, -17.2) [clr M3] is under the recommended 1.5 T = 3.05 (ok by the 50% rule)
+- web 2.53 next to Ø3.40 at (10.5, 17.9) [clr M3] is under the recommended 1.5 T = 3.05 (ok by the 50% rule)
+- web 2.53 next to Ø3.40 at (-10.5, -17.9) [clr M3] is under the recommended 1.5 T = 3.05 (ok by the 50% rule)
 
 ### plate_motor (`plate_motor_2.032mm_6061.dxf`)
 - stock 2.03 mm 6061: anodize yes, countersink no, tapping yes (sourced)
@@ -37,8 +37,8 @@
 - web 1.78 next to Ø2.05 at (-24.0, 18.5) [tap M2.5] is under the recommended 1.5 T = 3.05 (ok by the 50% rule)
 - web 1.78 next to Ø2.05 at (24.0, -18.5) [tap M2.5] is under the recommended 1.5 T = 3.05 (ok by the 50% rule)
 - web 1.78 next to Ø2.05 at (24.0, 18.5) [tap M2.5] is under the recommended 1.5 T = 3.05 (ok by the 50% rule)
-- web 2.64 next to Ø3.40 at (11.6, 17.2) [clr M3] is under the recommended 1.5 T = 3.05 (ok by the 50% rule)
-- web 2.64 next to Ø3.40 at (-11.6, -17.2) [clr M3] is under the recommended 1.5 T = 3.05 (ok by the 50% rule)
+- web 2.53 next to Ø3.40 at (10.5, 17.9) [clr M3] is under the recommended 1.5 T = 3.05 (ok by the 50% rule)
+- web 2.53 next to Ø3.40 at (-10.5, -17.9) [clr M3] is under the recommended 1.5 T = 3.05 (ok by the 50% rule)
 
 ### spine (`spine_2.032mm_5052.dxf`)
 - stock 2.03 mm 5052: anodize yes, countersink no, tapping yes (UNCONFIRMED for 5052)

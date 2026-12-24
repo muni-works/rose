@@ -1,0 +1,88 @@
+# Mini leg metal: hip-pitch motor to foot
+
+**Do not make.** First measure one real motor of each type, review this drawing, and measure every exported file against it. Nothing here has been built or tested; the strength figures are calculated.
+
+Drawing: `leg_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/body/loon/mini`. The hip arms and everything above them: [`PELVIS.md`](PELVIS.md).
+
+| Part, per leg | Made from | Weight |
+|---|---|---:|
+| Upper thigh `cnc-thigh-upper` | milled 7075-T6 | 225 g |
+| Lower thigh `cnc-thigh-lower` | milled 7075-T6 | 413 g |
+| Shin `cnc-shin` | milled 7075-T6 | 439 g |
+| Two cranks `cnc-crank-1`, `-2` | 5 mm 7075-T6 | 30 g |
+| Ankle cross `ankle-cross` | milled 7075-T6 | 51 g |
+| Two foot lugs `foot-lug` | milled 6061-T6 | 78 g |
+| Foot plate `foot-plate` | 6 mm 6061-T6 | 121 g |
+| Two rod sleeves, one long and two short pins | steel | about 65 g |
+| **Metal, one leg** | | **about 1,420 g** |
+
+Motors per leg: RS06 at hip pitch, hip yaw and knee, two RS00 at the ankle. Hip roll is a third RS06 pair in the pelvis, so the robot has eight RS06.
+
+## How it works
+- **Upper thigh:** hangs on the hip-pitch output beside the leg, goes under that motor and holds the hip-yaw output from above.
+- **Lower thigh:** a ring holds the hip-yaw motor by its front, two posts go down past it to the knee motor's ring. That motor turns with the lower thigh.
+- **Shin:** bolts to the knee output and carries both ankle motors on one plate. Two cheeks at its end hold the ankle's pitch pin.
+- **Ankle:** a cross with a pin each way. Two cranks (28 and 32 mm) push the rear lug of the foot through two rods. Both the same way is pitch, against each other is roll.
+
+## Range
+| Joint | Range | Stopped by |
+|---|---|---|
+| Hip pitch | 95 forward, 50 back | metal: upper thigh on the hip arm |
+| Hip yaw | 45 each way | **software only** |
+| Knee | 0 to 124 | metal: shin plate on two blocks of the knee ring |
+| Ankle pitch | 45 toes up, 35 toes down | metal: lugs under the shin's bridge |
+| Ankle roll | 20 each way | **software only** |
+
+**Pitch and roll of the ankle can't both be at their end.** With the toes up 45 degrees the rods touch at 6 degrees of roll, at 30 up they collide at 20 degrees of roll, and at 25 down one rod comes near the lower ankle motor at 20 degrees outward. The software has to limit both together.
+
+## Strength
+Load: 36 N.m on all three axes at once plus 510 N, the same as for the hip arm. Margin is yield strength divided by stress.
+
+| Part | Margin |
+|---|---:|
+| Upper thigh | 2.4 |
+| Lower thigh | **1.87** |
+| Shin | 2.25 |
+
+- **Calculated with** 1.5 mm blocks, the most stressed 30 mm3 left out, motors rigid and held at their screws.
+- **By hand:** ankle pins 120 MPa, crank 42, toe end of the foot plate 98, the M5 screws at the rod ends 200 to 230.
+- **Inside corners:** the worst ones are rounded or widened now. Highest single 1.25 mm blocks at that load: upper thigh 351 MPa, lower thigh 389, shin 411 (it was 692, beside the top crank). The metal yields at 503.
+- **The feet of the round bosses aren't rounded in the drawing.** Tell the shop to leave a 1 mm radius there.
+- **Walking load in the simulation:** up to 24 N.m at hip roll, 26 at hip pitch and knee, 23 at hip yaw; the calculation uses 36 on all three axes at once.
+- **Not checked:** fatigue and a hard fall.
+
+## Bought parts and screws, one leg
+| Where | What |
+|---|---|
+| Hip-yaw and knee motor to the lower thigh | 16x M3 flat head, 8 each. Two at the knee go in through holes in the stops |
+| Upper thigh to hip-pitch output, to hip-yaw output, shin to knee output | 6x M4x16 cap head and 3x 4 mm pins each. **Never longer than 16:** 4.5 mm goes into the motor, and in the maker's 3D file its disc is only 4.7 thick with nothing behind it. The manual says 6 |
+| Ankle motor 1 to the shin | 4x M3 cap head by its front |
+| Ankle motor 2 to the shin | M3 cap heads by its back |
+| Cranks to the ankle motors | M3 cap heads and 3 mm pins |
+| Rods | 4x male M5 rod end, DIN ISO 12240-4 series K: bore 5, ball 11.11 and 8 wide, eye 18 across and 6 thick, 33 mm from thread end to ball |
+| Rod ends to the rear lug | 2x M5x25 class 12.9, each between two steel cones, `rod-cone-inner` and `rod-cone-outer`. Their 6 mm tips let the ball tilt 24 degrees by calculation; 22 are needed, and 0.2 mm of air is left there |
+| Rod ends to the cranks | 2x M5x14 class 12.9 and a 5x10x0.5 shim each. Not longer: motor 1 sits 0.5 mm behind the screw |
+| Ankle pins | 8 mm hardened: one 45 mm, two 24 mm, held by three M3 set screws in the cross |
+| Ankle bearings | igus GFM-0810-08 in the shin's two cheeks, GFM-0810-10 in the two lugs, flange toward the cross. About 0.5 mm of play per side |
+| Lugs to the foot plate | 8x M4 flat head from below |
+| Sole | 5 mm rubber, glued |
+
+Thread depths are the motor maker's, not measured. Check every screw length on a real motor first.
+
+## Order of assembly
+1. Hip-yaw motor into the lower thigh's ring, screws from below.
+2. Knee motor into its ring, screws from the inner side.
+3. Upper thigh onto the hip-yaw output, M4 from above.
+4. Both ankle motors onto the shin, then the cranks. Crank 1 goes in through the hole in the shin.
+5. Shin onto the knee output, M4 from the inner side.
+6. Ankle: cross between the cheeks, long pin, then the lugs with their short pins, then the set screws.
+7. Lugs onto the foot plate, then both rods. Set their length with the foot level.
+8. Upper thigh onto the hip-pitch output, M4 from the inner side.
+
+The order comes from the drawing; nobody has tried it with a tool.
+
+## Still open
+- **Cables:** the leg's cables have to be guided and held so they can't rub, get pinched or pull on a plug. No clips are drawn yet; that needs the real cables. A short in one of them switches the whole robot off, and then it falls.
+- **The covers don't fit any more.** The calf gets about 5 mm wider on each side; thigh and rear of the ankle change too. Not needed for the first steps.
+- No holes for covers yet.
+- **The left lower thigh is made by mirroring the measured file of the right one.** Exported directly it comes out wrong.
