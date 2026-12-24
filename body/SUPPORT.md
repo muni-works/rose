@@ -1,8 +1,8 @@
 # Overhead support for the mini
 
-**Bow and lugs are dropped (Cam, 2026-12-23). A handle for a hoist replaces them. It isn't chosen or drawn yet.**
+**Bow and lugs are dropped (Cam, 2026-12-23). A handle for a hoist replaces them, drawn in [`HANDLE.md`](loon/mini/HANDLE.md).**
 
-**There is no valid support right now, so the robot doesn't hang from anything and there is no session.** That holds until the handle is drawn, the falls and loads are simulated again with its lifting point, its strength is calculated and it's tested with weights.
+**There is no valid support right now, so the robot doesn't hang from anything and there is no session.** That holds until the falls and loads are simulated again with the handle's lifting point, and it's made and tested with weights.
 
 - **Outdated:** "Bow and lugs", all pulls, knee heights and strap lengths on this page that were worked out with the bow, and the distances to the head. They stay here only for comparison. The 2,000 N has to be confirmed for the new lifting point.
 - **For the handle:** a hoist only, nobody carries the robot by it by hand. The strap must not touch the head, and the second strap should get its own fixing.

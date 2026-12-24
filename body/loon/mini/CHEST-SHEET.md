@@ -39,13 +39,13 @@ Fine grid, 1 mm blocks. Each value is the average of the 40 mm3 with the most st
 - **The hub has nothing to spare:** 1.53. A heavier load at the shoulder means calculating it again.
 
 - **With the power board's final window** (2 mm blocks, compared with the old window on the same grid): front upright the same within 1 %, rear upright 3 % more stress, hub 4 % more. So by that the hub is at about 1.48.
-- **Load:** 199 N.m at one shoulder in every direction, plus 545 N sideways. The neck bracket also carries the hoist load of the handle, which isn't drawn yet.
+- **Load:** 199 N.m at one shoulder in every direction, plus 545 N sideways. The hoist's load on the neck bracket is in [`HANDLE.md`](HANDLE.md).
 - **Screws, class 8.8, worst case:** hub and angles M4, at most 0.96 kN pull and 0.96 kN sideways each. Neck bracket M5, 1.0 kN pull, 1.5 kN sideways and 6.0 N.m of bending, about 2.5 times below its limit. Shoulder plates M4, up to 1.5 kN pull each, 16 mm of thread in the edge.
 
 ## Screws
 - Angles: M4 through, nut on the inside. Two into each upright, two into the deck.
 - Hub: eight M4 from above through the deck, 10 mm of thread in the hub.
-- Neck bracket: M5 through each upright, four in front and four behind, low round heads outside, nuts inside.
+- Neck bracket: M5 through each upright, four in front and four behind, low round heads outside, nuts inside. The four behind also hold the [handle](HANDLE.md) and are 30 long.
 - Shoulder plates: M4 into the uprights' edges. Tighten these before the cover goes on.
 
 ## Neck bracket: folding
@@ -74,5 +74,5 @@ Fine grid, 1 mm blocks. Each value is the average of the 40 mm3 with the most st
 - **The neck bracket has no recess, and needs none:** the pad under the neck's part is dropped (agreed with skul, 2026-12-24). Both flat, never mixed with an older neck part that still has the pad.
 - Fatigue, for everything here. Not calculated.
 - The clamping rings for the bearing aren't drawn.
-- Handle for the hoist: not drawn. **Nothing hangs from this frame until it is, and has been tested with weights.**
+- Handle for the hoist: drawn, [`HANDLE.md`](HANDLE.md). **Nothing hangs from this frame until it has been made and tested with weights.**
 - A real battery, module and board to check the room. **Measure the plugs on the board's front, wires plugged in, before the cover is drawn:** 15 mm of room, not confirmed for the battery plug (about 9 to 10 expected) and the Molex plugs (no drawing).
