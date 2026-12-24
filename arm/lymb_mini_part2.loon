@@ -1,6 +1,6 @@
 ; lymb mini: part 2, right arm. Sits on J1's motor and carries J2: floor with hub, front cheek on J2's output, rear cheek with the bearing, J2's two noses, J1's stop lug. DO NOT MAKE, NOT RELEASED: calculated only.
 ;
-; FRAME     x along the hanging arm when J1 and J2 are at 0, y along J2's axis (+y = front), z away from the body. J2's axis at z 0, J1's axis = z. J1's output face at z -69.
+; FRAME     x along the hanging arm when J1 and J2 are at 0, y along J2's axis (+y = front), z away from the body. J2's axis at z 0, J1's axis = z. J1's output face at z -69.35 (the chest plate is 6.35 thick).
 ; METAL     7075-T651, milled from one block about 90 x 84 x 100. Certificate needed.
 ; WHY MILLED  the load at the cheeks' roots: folded sheet reaches 0.75 to 1.2, see arm/study/layout/SHEET.md. Two set-ups: from above (outside, cheeks, floor), from below (hub, lug). The holes through the cheeks from the side.
 ; SCREWS    12.9. Six M4x20 cap heads into J1's output, 5.5 mm go in, 6.0 is all there is (RobStride's file): LONGER ONES HIT THE BOTTOM AND DON'T CLAMP. Heads from inside, before J2 goes in.
@@ -31,12 +31,12 @@
 [let boss [cyf 14.5 27.0 32.0]]                      ; touches J2's output face at y 27
 
 ; ---- floor, hub, J1's stop lug. Hub: 30 wide on J1's output, 38 wide above the motor's ring, 2.5 radius under the floor in steps ----
-[let hub [union [disc 15.0 -69.0 -56.0] [union [disc 19.0 -67.4 -56.1] [union [disc 19.35 -58.7 -56.2] [union [disc 20.0 -57.9 -56.3] [disc 21.0 -57.35 -56.4]]]]]]
+[let hub [union [disc 15.0 -69.35 -56.0] [union [disc 19.0 -67.4 -56.1] [union [disc 19.35 -58.7 -56.2] [union [disc 20.0 -57.9 -56.3] [disc 21.0 -57.35 -56.4]]]]]]
 [let lug-a 217.5] [let lug-h 12.0]                    ; as in arm/lymb_mini_shoulder.loon: metal meets at J1 -80 and +185. 0.4 above the chest plate
 ; its lowest 3.2 mm have 3 mm chamfers at the outer corners, so they clear the radius in the stop block's foot
 [let lug [union [flat [flatten #[[arc 0.0 0.0 46.0 [- lug-a lug-h] [+ lug-a lug-h] 8] [arc 0.0 0.0 38.5 [+ lug-a lug-h] [- lug-a lug-h] 8]]] -63.4 -52.0]
                 [flat [flatten #[[arc 0.0 0.0 46.0 [- lug-a 8.2] [+ lug-a 8.2] 6] #[[pol 43.0 [+ lug-a lug-h]]] [arc 0.0 0.0 38.5 [+ lug-a lug-h] [- lug-a lug-h] 8] #[[pol 43.0 [- lug-a lug-h]]]]] -66.6 -63.0]]]
-[let cuts [union [union [holes RS02_OUT_PTS 4.5 -75.0 40.0] [holes RS02_OUT_PTS 7.8 -54.5 10.0]] [union [holes RS02_PIN_PTS 4.0 -75.0 12.0]
+[let cuts [union [union [holes RS02_OUT_PTS 4.5 -75.0 40.0] [holes RS02_OUT_PTS 7.8 -54.85 10.35]] [union [holes RS02_PIN_PTS 4.0 -75.0 11.65]
   [union [cyf 11.5 -45.0 -20.0] [rotate -90.0 0.0 0.0 [union [holes RS02_OUT_PTS 4.5 20.0 30.0] [holes RS02_OUT_PTS 7.8 33.3 10.0]]]]]]]
 [pub let part2 [difference cuts [union [union boss cheeks] [union lug [union hub [disc 43.0 -57.0 -50.0]]]]]]
 [root part2 "al7075"]

@@ -13,7 +13,7 @@
 [let q   0.0]                      ; J1's angle
 
 [let zp   4.0]                     ; chest plate's outer face
-[let zpi -2.0]                     ; its inner face and the motor's front: grown 2 mm inward with rose, 2026-12-24. The output now ends at z 2, part 2's hub still has to follow
+[let zpi -2.35]                    ; its inner face and the motor's front: 6.35 mm (1/4 inch), grown 2.35 inward with rose, 2026-12-24. The output now ends at z 1.65, part 2's hub still has to follow
 [let zf  13.5]                     ; underside of part 2's floor
 [let zt  20.5]                     ; its top. The sleeve's skin lies 1.5 above it
 [let zf2 12.4]                     ; underside inside r 37: thicker there, because J2's stop twists the floor. The cable's spiral ends at 11.7
@@ -64,8 +64,8 @@
 [let ends [union [prism #[#[39.658 27.060] #[37.626 29.909] #[36.486 29.096] #[36.792 28.520] #[36.939 27.884] #[36.916 27.232] #[36.726 26.608] #[36.380 26.054] #[35.902 25.609] #[36.483 24.795]] zp [+ zp 3.0]] [prism #[#[39.658 -27.060] #[37.626 -29.909] #[36.486 -29.096] #[36.792 -28.520] #[36.939 -27.884] #[36.916 -27.232] #[36.726 -26.608] #[36.380 -26.054] #[35.902 -25.609] #[36.483 -24.795]] zp [+ zp 3.0]]]]
 [pub let chest-block [difference [union [screws 2.15 0.0 20.0] [pins 0.0 20.0]] [union [union foot [union root ends]] [sector r1 r2 zp [- zf 0.4] b-mid b-half]]]]
 
-; ---- part 1, chest plate, 7075-T6, 6 mm (4 mm 6061 was too weak). Outline as in study/arm-range/j1-stop, not final: rose's posts decide ----
-; "csk": the nine M3x12 (6 mm into the motor) are countersunk 90 deg, 6.0 across, 1.35 deep, in front, flush: the cable lies over them and the block covers their edge, so the motor goes on first
+; ---- part 1, chest plate, 7075-T6, 6.35 mm (4 mm 6061 was too weak, 6.0 gives 1.40 with loose screws, 6.35 gives 1.53). Outline as in study/arm-range/j1-stop, not final: rose's posts decide ----
+; "csk": the nine M3x12 (5.65 mm into the motor) are countersunk 90 deg, 6.0 across, 1.35 deep, in front, flush: the cable lies over them and the block covers their edge, so the motor goes on first
 [let motor-screws [holes RS02_FRONT_PTS 3.4 -3.0 9.0]]       ; z -3 to 6, right through the plate
 [let back-screws [union [union [xy -47.0 27.5 -3.0 9.0 2.15] [xy -47.0 11.0 -3.0 9.0 2.15]] [union [xy -47.0 -36.5 -3.0 9.0 2.15] [xy -47.0 -47.0 -3.0 9.0 2.15]]]]
 [let cyl   [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 128]]]]
