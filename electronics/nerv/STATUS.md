@@ -238,7 +238,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   | Allowed current at 58 V, 125 C: 0.1 / 1 / 10 ms | 91.6 / 25.8 / 10.6 A | **35.9 / 1.5 / 0.8 A** |
   | Dead short at switch-on, leg 56k / arm 150k | 1.38 / 1.10 | **7.5 / 9.4** |
   | Charging, leg 2.4 mF / arm 4.1 mF | 0.90 / 0.89 | **14.8 / 13.2** |
-  | Opening on a short while on | 0.78 | about 2 (estimated from the curves, not simulated) |
+  | Opening on a short while on | up to 2.2 near the plug, 125 C | not simulated (the 0.78 and "about 2" here before were wrong) |
   - The sheet has a curve for 25 C only. For 125 C a third of it was taken, as its power curve asks. **Even with the 25 C curve it fails:** dead short 2.5 and 3.1, charging 4.9 and 4.4.
   - Other resistors: a dead short needs less than 10k on a leg (1.01) and about 22k on an arm (0.75), charging needs far more than 470k (still 3.4 and 5.7). They pull in opposite directions.
 - **Search for a port transistor that can be bought (2026-12-24). Proposed, nothing decided, board unchanged.** Worst parts, 1.0 is the limit of the 125 C curve:
@@ -255,6 +255,28 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - **PSMN2R9-100SSE:** hot-swap type on our pads, discontinued, about 2,000 left at Rochester according to a search result. Its sheet is missing, so not simulated.
   - **Infineon IPB017N10N5LF:** linear type, a lot in stock according to search results, sheet missing. D2PAK is about 16 mm long, between shunt and second transistor there are 10.2 mm. All four port columns would have to be laid out again. A TOLL needs about 2 mm more than there is.
   - Two side by side: no. In a dead short on a leg none of the simulated parts in stock stays under 1.0 alone.
+- **RY7P250BM checked at the real temperature (2026-12-24). Result: not cleared.** Simulated and calculated, nothing measured. Worst parts, share of the curve, 1.0 is the limit:
+
+  | Switched on at 60 C at the transistor | Dead short, leg / arm | Charging, leg / arm |
+  |---|---|---|
+  | PSMN2R3, 56k / 150k (0.93 of its 25 C curve, between its two measured curves) | 1.23 / 0.97 | 0.76 / 0.75 |
+  | PSMN2R3, 75k / 200k | 1.45 / 1.08 | 0.66 / 0.64 |
+  | RY7P250BM, 56k / 150k (0.77 of its 25 C curve, power rule) | 1.12 / 0.91 | 0.87 / 0.95 |
+  | **the same, made comparable** (x 1.3 to 1.5) | 1.4 to 1.7 / 1.2 to 1.4 | **1.1 to 1.3 / 1.2 to 1.4** |
+  | RY7P250BM, 75k / 200k | 1.33 / 1.05 | 0.78 / 0.85 |
+  | **the same, made comparable** | 1.7 to 2.0 / 1.4 to 1.6 | **1.0 to 1.2 / 1.1 to 1.3** |
+  - **"Made comparable" is an assumption.** ROHM draws its curve 10 % below the typical failure point. How far single parts scatter isn't in the sheet. TI takes 30 to 40 % off its measured failure line, depending on the scatter it sees ([TI, SSZTCR5](https://www.ti.com/document-viewer/lit/html/SSZTCR5/GUID-4DE26E22-4868-47CF-B116-A56C9220A742)). A ROHM curve drawn that way would be 1.3 to 1.5 times lower. Nexperia's sheet doesn't say how much it takes off, so for PSMN2R3 it's only assumed that its curve is a limit for every part.
+  - **What has to be true for 60 C.** Only the program can hold it:
+
+    | Condition | Hardware or program |
+    |---|---|
+    | Port goes on only if the higher of `U7` and `U26` reads 45 C or less (proposed). That leaves 15 C for sensor error and distance | program |
+    | Ports off for at least 2 minutes before (proposed) | program |
+    | One try, then a person looks. After a trip the port is locked anyway | program. The chip stays off by itself after a trip, but forgets it without power, and the program can switch it on again |
+    | Transistor at 140 to 160 C: port off (`Q31` to `Q34`) | hardware, far too late for this |
+  - Distance to `U7` / `U26`: `Q11` 49 / 53 mm, `Q12` 12 / 18, `Q13` 47 / 56, `Q14` 32 / 42. Hotter than the sensors after running at 15 A (leg) or 9.5 A (arm), plate model without the package's own rise: `Q11` 10 to 17 C, the others 3 to 6. After 2 minutes off under 1 C. `U26` can be 15 C off until it's compared once, `U7`'s own error in place isn't measured.
+  - **If the program fails, the figures for 125 C count again.** So 60 C is a condition held by firmware alone.
+- **Resistors 75k / 200k** (`R304`, `R404`; `R504`, `R604`) would be a change of the parts list only, same pads. Both values are open until the transistor is chosen.
 - **Gate resistors for the two fallbacks** (worst parts; 1.0 is the limit; the board has 56k and 150k):
 
   | | Dead short | Charging 2.4 mF (leg), 4.1 mF (arm) |
@@ -274,7 +296,18 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   | **Below 36 A, or `Q11` only half shorted, like a resistor** | **only the program**, with `BUS_CUT`. If the program hangs: its watchdog, then the pull-down at `HS_INP` | within 1 ms wanted, watchdog 2.5 ms at most | **`Q11` itself, see "Half-shorted `Q11`"** |
 
   `F1` and the pack's own protection aren't counted: `F1` breaks 600 A and a pack may give up to 1700 A, the pack's figures aren't known. They would only be needed if the breaker had failed too, and that is tested before every pre-charge. The last row holds for every type of transistor, AOLV66935 too.
-- **Opening on a short while the port is on:** at most 0.78 of the curve with PSMN2R3, 0.40 with AOLV66935, cables from 2 cm to about 2 m (20 nH to 2 uH). **With most cables the breaker opens too**, because the current rises faster than either chip reacts. Then the robot loses power at once and falls.
+- **Opening on a short while the port is on: over the curve near the plug. Corrected on 2026-12-24:** the 0.78 (PSMN2R3) and 0.40 (AOLV66935) that stood here came from an old run without the motors' capacitors. Now with them, one capacitor open, slow chips, the worse of two transistor models. Numbers scatter by about 0.3, older run in [PEAKS.md](PEAKS.md).
+
+  | Cable up to the short | 0 cm | 2 | 5 | 10 | 20 | 30 |
+  |---|---|---|---|---|---|---|
+  | PSMN2R3 at 125 C, measured curve | 2.0 | 2.2 | 1.7 | 1.3 | 0.6 | 0.5 |
+  | PSMN2R3 at 90 C | 1.8 | 1.9 | 1.5 | 1.1 | 0.5 | 0.4 |
+  | RY7P250BM at 90 C, if it loses as little as the measured types (0.87) | 2.0 | 2.1 | 2.0 | 1.7 | 0.9 | 0.4 |
+  | RY7P250BM at 90 C, by the power rule (0.57) | 3.1 | 3.1 | 3.0 | 2.6 | 1.4 | 0.7 |
+  - 90 C: board at 60, `Q11` up to 17 C above it, the package a few more, so about 80 to 100 C. Estimated.
+  - Under a microsecond the limit is the sheet's highest pulse current: 1020 A for PSMN2R3 (710 at 125 C), 900 A for RY7P250BM. Its model above the sheet's curves is assumed.
+  - The replacement rule for shorts within 30 cm covers both types. AOLV66935 wasn't run again.
+  - **With most cables the breaker opens too**, because the current rises faster than either chip reacts. Then the robot loses power at once and falls.
 - **A dead short right at a plug (2 cm of wire):** about 990 A for a microsecond, mostly out of the nine bus capacitors. PSMN2R3 takes 1020 A cold, about 710 A at 125 C. AOLV66935 takes 1336 A. **`Q21` to `Q24` (ISC022N10NM6) carry the same current and take 920 A cold. They're over that by 8 % for 0.3 us** (PSMN5R5 before: 544 A, over it for 1.7 us). One of them may die shorted, and nobody would notice: the port still switches off, but no longer blocks current coming back. Rule (coordinator, 2026-12-24, first boards only): the port gets locked, both transistors are replaced and measured before it's used again, see "After a port trip". The port chip's `SRC` pin goes to about -26 V, it takes -30. From about 15 cm of cable on it's under 500 A and -8 V.
 - **A dead short at switch-on is over the curve too** (`Q11` to `Q14`, worst parts: 1.38 on a leg, 1.10 on an arm with ISC022 as second transistor). So the same rule covers it: the port gets locked, both transistors are replaced and measured, **no automatic retry, ever** (coordinator, 2026-12-24).
 - **`Q21` to `Q24`: the metal face is wider than the pads.** At the end towards the source pins it reaches 0.4 mm past the pad on each side, over solder mask, and up to 0.6 mm with the largest part 0.15 mm out of place (0.1 mm placement, 0.05 mm of the sheet's position tolerance).
