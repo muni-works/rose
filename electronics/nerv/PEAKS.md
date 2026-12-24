@@ -147,8 +147,8 @@ The capacitors only help while the breaker is closed. Once it's open they sit be
 
 1. The port stays locked. No automatic retry.
 2. Find the short and clear it. Measure both port transistors with the meter.
-3. **After any dead short at a port: replace both transistors and the port's chip, even if they measure good, unless the short is known to be farther than 30 cm from the plug** (coordinator, 2026-12-24). Chips: `U11` to `U14`. A trip whose cause isn't known counts as a dead short.
-   - The 30 cm fit only a short that came while the port was already on. Switched on into a short: always replace, at any distance (nerv; proposed to the coordinator, followed until decided).
+3. **After any dead short at a port: replace both transistors and the port's chip, even if they measure good, unless the short is known to be farther than 30 cm from the plug** (coordinator, 2026-12-24). Chips: `U11` to `U14`. A trip whose cause isn't known counts as a dead short. If it isn't known whether the port was already on, it counts as switched on into it.
+   - The 30 cm fit only a short that came while the port was already on. Switched on into a short: always replace, at any distance (coordinator, 2026-12-24).
    - A planned trip test through a known resistor on a limited supply isn't a dead short.
 
 A port transistor that takes a dead short stays on the list for the next version.

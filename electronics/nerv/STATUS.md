@@ -147,8 +147,8 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
     | D | C | "open" or above 1.5 V | the second one (`Q21` to `Q24`) is shorted. **Nothing else shows this** |
 
   - Near 0 both ways: both are shorted. Any bad reading: no session, port stays locked, board out.
-  - **After any dead short at a port: replace both transistors and the port's chip, even if they measure good, unless the short is known to be farther than 30 cm from the plug** (coordinator, 2026-12-24). Chips: `U11` to `U14`. A trip whose cause isn't known counts as a dead short.
-    - **The exception only fits a short that came while the port was already on.** Switched on into a short, the transistor is over its curve at any distance: the pulse is about 60 A for 0.6 ms on a leg, half a metre of cable changes nothing there. So after that always replace (nerv, calculated; proposed to the coordinator, followed until decided).
+  - **After any dead short at a port: replace both transistors and the port's chip, even if they measure good, unless the short is known to be farther than 30 cm from the plug** (coordinator, 2026-12-24). Chips: `U11` to `U14`. A trip whose cause isn't known counts as a dead short. If it isn't known whether the port was already on, it counts as switched on into it.
+    - **The exception only fits a short that came while the port was already on.** Switched on into a short, the transistor is over its curve at any distance: the pulse is about 60 A for 0.6 ms on a leg, half a metre of cable changes nothing there. So after that always replace (calculated by nerv; decided by the coordinator, 2026-12-24).
     - A planned trip test through a known resistor on a limited supply isn't a dead short.
   - After replacing, also measure each transistor alone, before anything is plugged in. **Point E:** the source legs of `Q21` to `Q24`, the side with four legs, the three next to each other. Plus on E: 0.3 to 0.7 V to C and to D. Minus on E: "open" or above 1.5 V from C and from D.
   - It doesn't show a damaged gate. So the first switch-on afterwards is on a current-limited supply, without motors.
