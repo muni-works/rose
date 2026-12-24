@@ -25,7 +25,7 @@ Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/
 | What | Where it sits | Room |
 |---|---|---|
 | Battery, 145 x 120 x 40 mm, about 1.3 kg | upright in the middle, two straps. Comes out sideways, only with the arm lifted | 150 x 125 x 45 mm |
-| 48 to 12 V converter (XP Power DTE6048S12) | behind the front plate, below | 14 mm to the outside |
+| 48 to 16.8 V module that charges the head's battery (skul picks it, size to come; the space was measured for the old 12 V converter) | behind the front plate, below | 14 mm to the outside |
 | nerv, 90 wide x 75 high | in front, on 8 mm spacers, 5 mm free behind it | 5.3 mm to the outside |
 | Two brake resistors (TE HCF80, 80 x 76 x 15 mm) | flat on the back of the rear plate, upper half | 6 to 8 mm to the outside |
 | Charging socket (Weipu SP1312/S2) | rear, low, in a 92 x 42 mm window, on `cnc-socket-bracket` | its solder tabs end 9 mm from the battery. **Between them stands `cnc-socket-shield`,** 1 mm plastic sheet bent into a tray, 5.5 mm behind the tabs and 2.5 mm in front of the battery. The wires bend sideways behind the tabs (18 AWG, soft) and leave above the shield. Heat-shrink on both tabs as well. The room for the wires is to be tried with the real socket |
@@ -38,11 +38,11 @@ Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/
 - **Neck:** skul's part screws straight onto the neck plate: six M4 on a 24 mm circle, wires through a curved slot in front. **The plate is flat, no recess:** the pad on the back of skul's part is dropped, and the 0.9 deep recess that `chest_mech.loon` still shows goes with it (agreed 2026-12-24). Never mix a flat part with a recessed plate, or one with the pad with a flat plate. Solid out to 31 mm. No pins. The screw heads sit 2.8 over the plate's top.
 - **The cover around the neck:** straight at the back at least 5 mm of gap over 10 mm of width, down to z 333, and a rim that takes a light push. The head is released there with a thin tool.
 - **Wires to the neck,** seen from below, inside the chest (contact plan: [`arm/tool/README.md`](../../../arm/tool/README.md), 1c). Inner contacts at r 18.5, outer at 21.5, at most 2 A each:
-  - 90: ground on both. 270: 12 V from the 48 to 12 V converter on both.
+  - 90: ground on both. 270: 16.8 V from the 48 to 16.8 V module on both.
   - 150: motors' plus inside, one contact on purpose, meant to come from the right arm's port `J13`. Ground outside. **Not connected to `J13` yet:** its fuse isn't decided. Until then the neck gets power only from a bench supply limited to 2 A, with a written procedure.
   - 330: one USB pair, **D- inside, D+ outside**, as on skul's ring ([`RING.md`](../../../head/neck/ring/RING.md)). Check both with a meter before soldering.
   - **210 stays without a wire, always.** No stop wire and no CAN wire to the neck.
-  - The 12 V is there as soon as the pack is in, so a neck without a head gets a cover ([`PRE_SESSION.md`](../../../PRE_SESSION.md), box 1).
+  - The 16.8 V is there as soon as the pack is in, so a neck without a head gets a cover ([`PRE_SESSION.md`](../../../PRE_SESSION.md), box 1).
 - **The wire slot in the neck plate gets sealed against water.** skul's part lets water that got in at the neck run into its wire channel, right above this slot. Open, it would drip onto the power parts.
   - Eight wires go through: six 22 gauge, up to 1.2 mm across, and two 26 gauge for USB, about 1 mm.
   - Closed all round the wires over the slot's whole length, level with the plate's top or up to 0.5 below it, **never above:** skul's part stands flat on the plate. Neutral-cure silicone, the acid kind attacks copper. With a printed grommet each wire still gets sealed in its hole.

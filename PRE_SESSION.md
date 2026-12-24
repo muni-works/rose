@@ -22,8 +22,8 @@ Once, not per session. Until all of it is ticked, there is no session at all.
 
 ## Battery cut-off open, nothing has power
 - [ ] 1. **Cables:** none is bare, half-assembled, pinched or rubbing. Every new or repaired cable was checked for shorts, each pin against every other, before it was plugged in. All plugs sit tight.
-  - **No open contacts where a hand or the head is missing.** Battery unplugged first. **An arm without a hand:** cover its contacts, or that arm's port stays off the whole session. **A neck without a head: always cover it,** its 12 V is there as soon as the battery is in, with every port off too. The cover doesn't conduct and can't fall off.
-- [ ] 2. **`Q1` on nerv, two readings.** nerv's program can't test it. **Needed:** lab supply at 15 V with a 0.5 A limit, meter, test cable (XT60 to two banana plugs, polarity checked before its first use).
+  - **No open contacts where a hand or the head is missing.** Battery unplugged first. **An arm without a hand:** cover its contacts, or that arm's port stays off the whole session. **A neck without a head: always cover it,** its 16.8 V (the head has its own battery, charged over the neck) is there as soon as the battery is in, with every port off too. The cover doesn't conduct and can't fall off.
+- [ ] 2. **`Q1` on nerv, two readings.** nerv's program can't test it. **nerv's `J2`, the plug to the head's module, has to be out.** **Needed:** lab supply at 15 V with a 0.5 A limit, meter, test cable (XT60 to two banana plugs, polarity checked before its first use).
   - Stop button pressed, battery unplugged from nerv for at least 10 minutes, front cover off. Test cable into `J1`, supply not connected yet.
   - **Point A:** plus of the test cable. **Point B:** upper metal end of `F2`, the big fuse to the right of the battery plug. A and B to minus: both below 5 V, otherwise wait.
   - **First reading,** supply not connected, meter on diode test. Plus on A, minus on B: **0.3 to 0.7 V.** The other way round, after up to 30 s: **open or above 1.5 V.**
