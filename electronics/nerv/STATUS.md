@@ -5,6 +5,7 @@
 - Fixed: `J1` polarity, CAN pins of `J11` to `J14`, `D1`'s clamp voltage, endless retry after a trip.
 - Open: the motors' input capacitance (330 uF each assumed), power copper, the port transistors (type and supply), `D44` (its maker's sheet not read), the program for the port lock, the whole robot dropping on a cable short (before walking without a rope).
 - `Q21` to `Q24` and `Q4` (PSMN5R5-100YSF) are now checked against their data sheet. `Q4` is fine: `R10` keeps it to 0.5 A and 6.4 W at most. `Q21` to `Q24` are fine except in a dead short within about 12 cm of a plug. The coordinator accepted that for the first boards on 2026-12-24, with the port lock and the meter check below. **The board isn't released for order**, and the order itself needs Cam.
+- `U11` to `U14`, pins 2 and 11: on the TPS48111 pin 2 is `INP_G`, the input of the separate pre-charge output `G` (pin 11). Not used here. TI (SLUSEE5E): "Connect INP_G to GND if the G drive functionality is unused" (page 5), "Leave the G pin floating if the G drive functionality is unused" (page 6). Drawn that way.
 - `R10` (TE CRGP2512, 100 ohm) holds: into a dead short it takes 25 W for 75 ms at most. TE's curve allows about 50 W for one such pulse and about 25 to 30 W for 1000 of them, 10 s apart (read off the graph). So the program waits at least 10 s before it tries the pre-charge again.
 - Also compared with their data sheets: BAV21WS (200 V working; two of them hot at 60 C lower the breaker's 33 V cut-off by about 1 V at most, estimated from the 100 C limit), 24AA02E48 (pins and 3.3 V). **Not checked: `D44`.** The parts list names Littelfuse's SMBJ5.0A, and Littelfuse's own sheet hasn't been read. The one that was read is from SMC Diode Solutions (9.2 V, 0.8 mA, as used here).
 - **Checks:** `./build.sh` makes the schematic and the board from `nerv.loon` and compares every pin with its pad, every pad with its footprint, polarity, voltages, single broken parts (`nerv.bridges.json`) and ERC. It also stops if this file names a part that isn't on the board.
@@ -102,7 +103,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
   - **With any port locked, nothing is armed.** Neither the stop button, the start command nor a new power-on clears it.
   - Clearing: only over USB, motors off, one port at a time, by typing its number and its two meter readings.
   - **What the limb is told:** nothing, its motors have lost their power and nerv can't reach them. nerv tells the computer "port n locked, short" and keeps saying it. After clearing, its motors count as unknown: position read again, torque limits written and read back, no movement before that.
-  - **`Q11` to `Q14` stuck on:** with the breaker on and all ports off, no motor may answer on any port. If one does, open the breaker and lock that port. After any trip, compare `HS_IMON` with the sum of the other ports' currents: more than 3 A too much for 10 ms means `BUS_CUT` at once, without lowering the arms first.
+  - **`Q11` to `Q14` stuck on:** with the breaker on and all ports off, no motor may answer on any port. If one does, open the breaker and lock that port. The other signals and thresholds: "Half-shorted `Q11`".
 - **Meter check of the port transistors.** Before the first power-on, after any fall or pulled plug, and after replacing them. Calculated, not tried yet: take the values on a new board first.
   - Pack, brake plugs, computer plug and all motor plugs out for 10 minutes. `VBUS48` to ground below 0.5 V. Meter on diode test.
   - **Point C:** the port's big shunt, either end: `RS11` for `J11`, `RS12` for `J12`, `RS13` for `J13`, `RS14` for `J14`. **Point D:** the plus contact in that port's plug. Both on the front.
@@ -140,7 +141,7 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - **No motor is enabled before its torque limit was written and read back**, the waist's and neck's too. Without the limits one arm could draw 35 to 53 A (lymb, calculated). Neck (skul): two RS05, 0.35 N m turning and 0.5 N m nodding, under 0.5 A together; with failed limits roughly up to 14 A. The computer drives them, so its program checks them. Waist: 8.5 N m, enough for getting up and walking (rose, simulated).
 - **Arm port above 14.3 A on average for 2 s** (`P*_IMA` reads to about +-5 % at 15 A at worst). In this order, from lymb: stop moving and hold; 1 s later, if it's still too high, lower the torque limits; then lower the arm gently; switch the port off last, at the latest 20 s after the start. Not the limits first: nobody has measured whether a loaded motor lets go for a moment when its limit changes. A jammed arm holds and reports, the 20 s still count. Leg ports: same limit, their order of steps isn't agreed yet.
 - **Brake heat:** add up the energy that goes into the brake resistors: `VBUS_ADC` squared over the lowest resistance the pair can have, while `BRK_OK` reads low. Both go to `U7`'s converter; read them together, at least 5000 times a second. The sum falls by 1/3000 of what is left every second. **Above 20 kJ: don't enable the motors again** (rose, by hand, for a chest already at 45 C; the first run with a sensor on the rear plate replaces both numbers). The hardware also brakes while the program restarts, and nobody counts that, so after every reset start at 10 kJ or at the value saved in `U27`, whichever is higher. No cooling counted for the time without power, because nerv has no clock that runs on. The 50 C rule stays as the second check.
-- Watchdog in `U7` with its own oscillator, started before the first port is switched on. A restart releases `P*_ENM`, and the ports' pull-downs switch them off.
+- Watchdog in `U7` with its own oscillator, 2 ms, started before the breaker closes (why: "Half-shorted `Q11`"). A restart releases `P*_ENM`, and the ports' pull-downs switch them off.
 - Board at 50 C: the robot sits down. The program reads the motion chip `U26` and `U7`'s own sensor and takes the higher one. **Corrected on 2026-12-23:** the transistor sensors (`Q5`, `Q31` to `Q34`) can't be read. They only make their own chip switch off at about 150 C (140 to 160). The board is warmer than the air, the offset isn't known, so the board's reading counts as the air's.
 - **Board at 60 C (the same two sensors, the higher one, for 5 s): switch off.** Lower the arms, all ports off, then `BUS_CUT` high. Not to be armed again until the board is out and `Q1` with `U1` has been checked. This is for a `Q1` that runs on its body diode, 10 W at 15 A.
   - Both sensors are near enough: `U7` 23 mm and `U26` 33 mm from `Q1`. Calculated with a simple plate model, not measured: 10 W lasting lifts them by about 35 to 75 C (more in a closed chest), the 50 C rule comes first, after roughly 2 to 3 minutes from 25 C.
@@ -167,19 +168,19 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 
   | | Dead short | Charging 2.4 mF (leg), 4.1 mF (arm) |
   |---|---|---|
-  | PSMN2R2, leg 56k / **47k** / 39k | 1.36 / **1.26** / 1.17 | 0.88 / **0.94** / 1.00 |
-  | PSMN2R2, arm 150k / **120k** / 100k | 1.02 / **0.92** / 0.85 | 0.89 / **0.98** / 1.05 |
+  | PSMN2R2, leg 56k / 47k / 39k | 1.36 / 1.26 / 1.17 | 0.88 / 0.94 / 1.00 |
+  | PSMN2R2, arm 150k / 120k / 100k | 1.02 / 0.92 / 0.85 | 0.89 / 0.98 / 1.05 |
   | PSMN2R3, arm 150k / 120k | 1.08 / 0.95 | 0.90 / 1.00 |
 
-  PSMN2R2 would get 47k and 120k. PSMN2R3's arms would also be better with 120k, not decided. No value gets a leg under 1.0 in a dead short.
+  **All types keep 56k and 150k** (coordinator, 2026-12-24): charging happens at every switch-on, a dead short almost never, so charging stays at 0.90 or below with worst parts. PSMN2R2 is at 0.88 and 0.89 with them, one step lower (47k, 120k) at 0.94 and 0.98. No value gets a leg under 1.0 in a dead short.
 - **If `Q11` (or `Q12` to `Q14`) has failed shorted and that port is shorted, the main breaker switches off:** `U2` with `Q2` and `Q3`. It has its own shunt, needs neither the port's chip nor the program, and stays off until it's cleared.
 
   | Fault through a stuck `Q11` | What switches off | How fast | What gets hot |
   |---|---|---|---|
   | Hard short, 2 cm to about 2 m of cable (simulated) | breaker, 80 A step | battery current gone 2.6 to 7 us after the short, cable current after 3 to 11 us | `Q2`, `Q3` at 0.09 of their 25 C curve. `Q21` again sees up to 980 A near the plug |
   | Short with 0.4 ohm in it (simulated, 90 A) | breaker, 80 A step | 10 us, cable after 17 us | nothing |
-  | 36 to 80 A | breaker, slow step | 0.65 s | cable, plug, `Q21` |
-  | **Below 36 A, or `Q11` only half shorted, like a resistor** | **only the program**, with `BUS_CUT`. If the program hangs: its watchdog, then the pull-down at `HS_INP` | as fast as the program is written to be, 20 ms wanted | **`Q11` itself, up to about 900 W at 36 A. It burns if nobody cuts** |
+  | 36 to 80 A, `Q11` fully shorted | breaker, slow step | 0.65 s | cable, plug, `Q21` |
+  | **Below 36 A, or `Q11` only half shorted, like a resistor** | **only the program**, with `BUS_CUT`. If the program hangs: its watchdog, then the pull-down at `HS_INP` | within 1 ms wanted, watchdog 2.5 ms at most | **`Q11` itself, see "Half-shorted `Q11`"** |
 
   `F1` and the pack's own protection aren't counted: `F1` breaks 600 A and a pack may give up to 1700 A, the pack's figures aren't known. They would only be needed if the breaker had failed too, and that is tested before every pre-charge. The last row holds for every type of transistor, AOLV66935 too.
 - **Opening on a short while the port is on:** at most 0.78 of the curve with PSMN2R3, 0.40 with AOLV66935, cables from 2 cm to about 2 m (20 nH to 2 uH). **With most cables the breaker opens too**, because the current rises faster than either chip reacts. Then the robot loses power at once and falls.
@@ -190,7 +191,41 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - Plug, XT30PW(2+2) (Amass data sheet): 15 A rated, below 60 C rise after 4 h; 30 A for 1 min; up to 120 C. With 16 AWG it gives 20 A for a 60 C rise. So 17.9 A means about +48 C (fine up to 72 C air), 19.2 A about +55 C (up to 65 C air).
 - **A hard short in any motor cable usually drops the whole robot at once**, neck and arms too, because the breaker opens with the port. The arms aren't lowered first. Accepted by the coordinator for the first robot, **only in its support or on a rope**. So every motor cable has to be guided and held well (rose, skul).
 - **Open, before walking without a rope:** that whole-robot drop, the 28 A limit for all motors together (see the first power-up), nothing on the robot stops anybody from charging with the cut-off closed (see the parts around the board), a `Q1` that shorts during a session and stays hidden until the next hand check, and a `Q1` whose gate is only partly on (roughly 3 to 5 V), which the hand check can't find.
+- **Half-shorted `Q11`** (same for `Q12` to `Q14`, any type). Accepted by the coordinator on 2026-12-24 for the first boards, in steps:
+  - Bench, current-limited supply: once the port lock and `BUS_CUT` are written. Somebody present, supply switch within reach.
+  - **Battery: only after `BUS_CUT` and the watchdog were tested on the real board with a simulated fault** (a resistor or an injected signal) and the measured times stand here. Never unattended. Measured so far: nothing.
+  - **Corrected on 2026-12-24: 900 W isn't the worst case.** It's half the voltage at 36 A. With a dead short behind it `Q11` gets the whole 50 V: 1800 W at 36 A, about 3800 W just below the breaker's 80 A step. Between 36 and 80 A the breaker alone needs 0.65 s, up to 2.5 kJ.
+  - Calculated with the board's copper, start at 60 C, heat spread evenly over the part. In reality it sits in one spot, which gets hotter:
+
+    | Power | Time | Energy | Base of the part | Board under it | Plug's pads |
+    |---|---|---|---|---|---|
+    | 900 W | 2.5 ms | 2 J | 84 C | 83 C | 61 C |
+    | 900 W | 20 ms | 18 J | 234 C | 237 C | 65 C |
+    | 900 W | 25 ms | 22 J | 276 C | 281 C | 66 C |
+    | 1800 W | 2.5 ms | 4.5 J | 108 C | 105 C | 61 C |
+    | 1800 W | 25 ms | 45 J | 491 C | 501 C | 73 C |
+    | 3800 W | 2.5 ms | 9.5 J | 160 C | 155 C | 63 C |
+    | 3800 W | 25 ms | 95 J | over 900 C | over 900 C | about 90 C |
+
+    The silicon is 270 C (900 W) to over 1000 C (3800 W) hotter than its base, so the part is lost either way. The nearest plastic is its own case, then the port's plug about 1 cm away. The robot's covers aren't in this.
+  - **With 20 to 25 ms a flame at the part can't be ruled out, with 2.5 ms nothing outside the part gets above about 160 C.** So the watchdog is part of the protection:
+    - Set to 2 ms (2.5 ms at most with its tolerance), running before the breaker closes. It has its own oscillator and can't be stopped by the program once started. Debugger halt must not freeze it.
+    - Only the routine that checks the signals below may reset it, every 0.5 ms, after the check. No writing to `U7`'s flash while a port is on; `U27` is written without waiting for it.
+    - A restart releases all pins: `HS_INP` falls through `R77`, the ports through their own pull-downs. The marker in `U27` then keeps everything locked.
+    - **Without a working program and without the watchdog this can start a fire** (0.65 s, or no end at all below 36 A).
+  - **How the program sees it,** any one is enough for `BUS_CUT`:
+
+    | When | Signal | Threshold | Smallest fault it can miss |
+    |---|---|---|---|
+    | Before every closing of the breaker, all ports off | `VBUS_ADC` against `VIN_ADC`, 25 ms into the pre-charge | more than 3 V apart. `R10` turns 30 mA into 3 V, good is about 0.2 V | 50 mA, 2.5 W in `Q11` (about 1 kOhm), with both dividers at the end of their tolerance. Only if something behind the port takes current |
+    | A port trips | `PORT_FLT` low, as an interrupt | legs 52 A at once, 17.9 A after 0.35 s; arms 30 A at once, 17.9 A after 0.24 s | none above that. A dead port chip may not report |
+    | That chip is dead or silent | sum of the four `P*_IMA` against `HS_IMON` | more than 5 A apart for 1 ms | 5 A, up to 250 W, but only if the port's chip died without reporting. Then no motor on that port answers: after 20 ms also `BUS_CUT` |
+    | A port is off, breaker on (changing a hand) | motors on that port | one still answers | less than its motors need to run, a few watts at most (estimated) |
+
+    With its channel on, a half-shorted `Q11` carries nothing extra and stays cool. So it's found at the next switch-off or pre-charge. Whether TI's chip still measures current after its own trip isn't stated clearly, check on the bench.
+  - **Proposed, not decided: after any port trip `BUS_CUT` at once, for legs too, without lowering the arms first.** The 3 A comparison written here before would have left up to 150 W in `Q11` for the 4 s the arms take.
 - **Open, for the next board version:**
+  - **A series board needs a hardware cut for a port that doesn't switch off, independent of the program** (coordinator, 2026-12-24). No circuit for it now.
   - A test of `Q1` at every start. It needs the voltage in front of `Q1` (`VIN_F`) at `U7` and a way for the program to switch `Q1` off.
   - nerv notices the charger by itself. `U7` has to be able to read that contact while the robot is armed; today `J4` pin 4 goes only to `Q40`. Then the program's rule is: charger in means no new movement, arms down, sit, motors off, not an instant stop (coordinator, 2026-12-23).
 
