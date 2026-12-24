@@ -29,11 +29,15 @@ Motors per leg: RS06 at hip pitch, hip yaw and knee, two RS00 at the ankle. Hip 
 |---|---|---|
 | Hip pitch | 95 forward, 50 back | metal: upper thigh on the hip arm |
 | Hip yaw | 45 each way | **software only** |
-| Knee | 0 to 124 | metal: shin plate on two blocks of the knee ring |
+| Knee | 0 to 124. **New design, not drawn yet: 0 to 107 by the program, stop starts at 110.5** | metal: shin plate on two blocks of the knee ring. New: soft aluminum bars in pockets |
 | Ankle pitch | 45 toes up, 35 toes down | metal: lugs under the shin's bridge |
 | Ankle roll | 20 each way | **software only** |
 
 **Pitch and roll of the ankle can't both be at their end.** With the toes up 45 degrees the rods touch at 6 degrees of roll, at 30 up they collide at 20 degrees of roll, and at 25 down one rod comes near the lower ankle motor at 20 degrees outward. The software has to limit both together.
+
+**New knee and ankle stops, to go into the drawing:**
+- At least 4 mm of metal all round and under each pocket for a bar, **measured in the exported file**, not only in the drawing. The hardest bar presses with 7.2 kN on 23.8 mm2, 303 MPa. The first dent can start at 1.44 times that, the metal round the pocket gives way at 2.7 times (by hand). In the fine calculation the foot's pockets are at 1.37 and everything else at 1.53 or more.
+- No wire behind the knee between the thigh and calf covers.
 
 ## Strength
 Load: 36 N.m on all three axes at once plus 510 N, the same as for the hip arm. Margin is yield strength divided by stress.

@@ -1,5 +1,7 @@
 # Can the mini get down when its head computer dies?
 
+> **NOT VALID FOR THE NEW LEGS (24 December 2026). Don't program it.** Every path here ends with the knee at about 123 degrees, resting on a stop at 124. The new legs' knee stop starts at 110.5 and the program ends at 107. New end angles and new runs are needed before any session off the hoist.
+
 > **State of 2026-12-23. Parts of this page are history:**
 > - **hart, audit, the panel board, the chest blowers and the brake plugs no longer exist.** The battery is a bought pack, reviews are done by the coordinator. Gas openings, spacers and other wishes from hart below don't count any more.
 > - **The neck is motors only, without a slipping clutch.** Every row here with a head that nods freely, and `NECK=0.4`, comes from the old neck. With power the new neck holds the head; without power only its motors' own drag does. Not simulated again.

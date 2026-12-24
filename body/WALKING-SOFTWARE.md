@@ -138,6 +138,8 @@ The middle start needs 119 W for standing. Whether the arms still come down in t
 **Nothing comes back from the motors in a normal sit.** After winding and gear loss it's at most 4 W in any 10 ms, and no leg or arm alone goes below zero. Falls, pushes and a blocked arm aren't covered by that.
 
 ## Heartbeat and timing
+> **Blocked for the new legs.** The stored squat ends at a knee angle of 123 and rests on a stop at 124. The new stop starts at 110.5, so the path isn't valid and nerv must not have it or start it. A path whose knee angle goes past the program's limit is refused as a whole, never cut short. Until there is a new one, a silent loop means what [`STOPS.md`](STOPS.md) says under "Computer or its messages gone". Needed before any session off the hoist. The text below is for the old legs.
+
 nerv starts the stored squat when the control loop is silent for 50 ms with motors enabled. The head's emergency stop does the same. Someone has to enable the robot again afterwards.
 
 - **The loop itself raises a counter,** once per cycle, only after it has read fresh sensor data and sent its commands. No separate timer or thread. A reading older than 20 ms isn't fresh.
@@ -201,19 +203,36 @@ J2 counts more negative = further out. -10 is plumb down, -90 is along J1's axis
 ## Knee: the program's limit with the new covers
 Calculated for one knee, nothing measured or programmed.
 
-- **The knee's target ends at 108 degrees, never further.** The knee itself then goes to 109.8 at most.
-- **Slow down before it:** target speed at most 4 per second times the angle still left to 108. That's 40 deg/s at 98 and 20 at 103.
-- **Why:** the new thigh and calf covers touch at about 113 degrees, and at about 111.7 if both are printed 0.5 mm too big. At 110 there are at least 2 mm between them as drawn.
-- **What the 109.8 covers:** squats at up to 3 rad/s, 30 % more weight on one knee than its half, the weight counted 15 % too low, a soft controller (150 N.m/rad, damping 8), and a leg in the air at up to 16 rad/s. The knee motor gives 36 N.m at most.
-- **Without slowing down it doesn't work:** from a squat at 2 rad/s the knee would run to about 115 or further.
-- **Not covered:** a fall, a dead motor, or all the weight on one bent knee. Then the covers touch before the knee's end stop. They may get marks, but must not come off or splinter.
-- **Measure on the hoist:** the real overshoot, first slowly and without load. If it's more than 2 degrees, the 108 goes down.
-- **The deep squat to 124 degrees below** was planned with the older covers. With these it ends at 108.
+- **The metal stop starts at 110.5 degrees** (working design, was 120). The covers touch at about 115 with the deeper groove behind the knee.
+- **The knee's target ends at 107 degrees, never further.** The knee itself then goes to 108.7 at most.
+- **The motor's zero is set by touching the stop:** once after assembly and after every work on the knee, 5 degrees per second, at most 5 N.m, leg hanging free. The program's limit is that measured angle minus 3.5, and never more than 107. **No measured angle: the knee stays below 90.**
+- **Slow down before it:** target speed at most 4 per second times the angle still left to the limit. That's 40 deg/s at 10 degrees before it and 20 at 5.
+- **What the 108.7 covers:** squats at up to 3 rad/s, 30 % more weight on one knee than its half, the weight counted 15 % too low, a soft controller (150 N.m/rad, damping 8), and a leg in the air at up to 16 rad/s. The knee motor gives 36 N.m at most.
+- **Without slowing down it doesn't work:** from a squat at 2 rad/s the knee would run well past the stop's start.
+- **Not covered:** a fall, a dead motor, or all the weight on one bent knee. Then the stop catches it, see [`STOPS.md`](STOPS.md).
+- **Measure on the hoist:** the real overshoot, first slowly and without load. If it's more than 2 degrees, the limit goes down.
+
+**Room between 108.7 and the stop, worst case, everything added up** (1 mm at the stop is 1.8 degrees, lever 32 mm):
+| What can bring the stop earlier | degrees |
+|---|---:|
+| stop faces on thigh and shin, 0.05 mm each | 0.18 |
+| bar 0.1 mm longer, pocket 0.05 mm shallower | 0.27 |
+| screw holes of the motor and the shin's pins | 0.34 |
+| play in the knee's gear, assumed, not measured | 0.25 |
+| zero set by gauge instead of by the stop, assumed | 0.5 |
+| **all of it** | **1.5** |
+| **with the zero set by touching the stop** (play, reading, give) | **0.45** |
+
+- Of the 1.8 degrees as drawn, 0.3 are left without touching the stop and 1.35 with it. With a target of 108 it would be 0.7 as drawn and less than nothing without touching, so it went to 107.
+- **A pocket dented by 0.1 mm moves the stop 0.2 degrees later.** That costs room at the covers, not here. All late errors together: 0.6 degrees, about 0.6 mm less between the covers.
+
+**A slow touch doesn't dent the bars.** One bar alone gives way from about 87 N.m, both from about 175 (weakest metal of its class). If the zero is 3.5 degrees wrong, the program reaches the stop at about 14 deg/s and presses with 46 to 54 N.m, 83 with the motor's full torque behind it. Setting the zero: 17. **It can dent them** if the motor also pushes at full torque with the robot's weight on that knee (127), or without slowing down at 1 rad/s and more (130 to 290).
 
 ## Deep squat with the new hips: arms first
 Calculated with the covers, nothing measured or programmed.
 
 - **Trunk leans 30 degrees.** In simulation it then takes a push of 4 N.s backward at the bottom, 8 of 8.
+- **It ends at the program's knee limit, 107.** Hip about 95, ankle about 42, hips about 50 mm higher than in the squat to 120 planned before. Simulated with 108: pushed 4 and 6 N.s backward it stays up, 4 of 4 each.
 - **Arms before hips.** The hip starts down only when both arms report they are in place. If one isn't, the squat doesn't start.
 - **Pose for now: arms straight down or up to 30 back, 12 degrees outward.** More than 20 mm to the thighs. Hanging at 3 outward they touch, and about 30 forward they come down to 0 to 15 mm.
 - Arms 90 forward would also clear the thighs, but the rule against raised arms still stands. Once it's lifted: at most 1 minute, counted from when the arms go up. **If the squat stops halfway, come up first, then lower the arms.**
@@ -225,7 +244,7 @@ Calculated with the covers, nothing measured or programmed.
 - **Limit hip-yaw motor temperature in software,** with less torque as it warms and a safe stop at the end. The threshold comes from the bench.
 - **Lower leg torque means more time.** 20 % less gives about 30 minutes on a new pack instead of 23.
 - **Walk only under an overhead support.** The stored squat doesn't work in mid-step; that needs real balancing with a tilt sensor.
-- **Hips, knees and ankles get new end stops at 99, 124 and 45 degrees** for that squat. In the program the knee stops at 108, see [above](#knee-the-programs-limit-with-the-new-covers).
+- **Hips, knees and ankles were to get end stops at 99, 124 and 45 degrees** for that squat. Replaced: the knee's stop starts at 110.5 and the program ends at 107, see [above](#knee-the-programs-limit-with-the-new-covers).
 - **Carrying pose for the arms, with RS02 shoulders:** upper arm hanging, forearm level and straight forward, not inward. J1 then holds about 2.8 N.m instead of 6.3 and stays much cooler (lymb, calculated). Whether the robot can squat from this pose hasn't been simulated.
 - **Never get up on one leg.** It needs about 41 N.m at the knee, and the motor's peak is 36 (calculated, [`power/POWER.md`](power/POWER.md)).
 - **Arm poses to avoid while walking and before a planned sit:** hand low (J1 below 45 degrees) with the elbow bent 30 degrees or more toward the middle of the body. A rising thigh can catch it. Details: [`../arm/build/MINI-POWER.md`](../arm/build/MINI-POWER.md).
