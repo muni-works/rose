@@ -28,7 +28,7 @@ Files are in `arm/`, the left arm's shapes in `lymb_mini_left.loon`. **Right and
 | 4 | `lymb_mini_part4.loon` | 7075-T651 | 1 | 116 g | $250 |
 | 5 | `lymb_mini_part5.loon` | 7075-T651 | 1 | 139 g | $250 |
 | J4's stop ring, **do not make yet** | `lymb_mini_part5.loon` | 7075-T651 | 1, and 1 spare | 12 g | $80 |
-| elbow pieces, same on both arms | `lymb_mini_part5.loon` | 3003-O, 5 mm sheet | 2, and 2 spare | 1.6 g | $15 a pair |
+| elbow pieces, same on both arms | `lymb_mini_part5.loon` | 3003-O, **4 mm sheet planned, drawing still says 5: do not make** | 2, and 2 spare | 1.6 g | $15 a pair |
 | J2's tab, same on both arms | `lymb_mini_j2_tab.loon` | 5083-O, 7 mm sheet | 1, and 2 spare | 14 g | $5 |
 | J2's bearing pin, same on both arms | `lymb_mini_j2_pin.loon` | 42CrMo4, hardened and tempered, 700 MPa yield or better, turned | 1 | 22 g | $40 |
 

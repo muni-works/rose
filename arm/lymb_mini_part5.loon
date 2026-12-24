@@ -1,3 +1,4 @@
+; PIECES: DO NOT MAKE in 5 mm, they jam under the lid and push with up to 139 N.m. 4 mm is planned, see arm/study/layout/SHEET.md. The ring's rim is too weak as well.
 ; lymb mini: RING: DO NOT MAKE until the forearm cover has room over its block and its exported file matches here.
 ; lymb mini: part 5, right arm, with J4's stop ring and the elbow's two bending pieces. From J4's output to the back of J7's motor. DO NOT MAKE, NOT RELEASED: calculated only.
 ;
