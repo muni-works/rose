@@ -1,0 +1,4 @@
+;; Desk base, cap over the latch, printed PA12. DRAWING, do not print. Written by base.mjs. Seen from above only 7 x 15.6 beside the neck's foot. Slope 30 degrees off upright against the button's end.
+[let cap [extrude 0 15.6 0 [sketch 0 -7.8 0  0 0 1  1 0 0 #[[polygon #[0 38.3  0 45.2  -10.2 45.2  -10.2 35.29279  -6.5 33.15659  -3 33.15659  -3 38.3]]]]]]
+[let screw [extrude 0 0 8 [sketch 0 0 -12 1 0 0 0 1 0 #[[polygon #[43 6.03165  42.93185 6.28599  42.8002 6.51401  42.61401 6.7002  42.38599 6.83185  42.13165 6.9  41.86835 6.9  41.61401 6.83185  41.38599 6.7002  41.1998 6.51401  41.06815 6.28599  41 6.03165  41 5.76835  41.06815 5.51401  41.1998 5.28599  41.38599 5.0998  41.61401 4.96815  41.86835 4.9  42.13165 4.9  42.38599 4.96815  42.61401 5.0998  42.8002 5.28599  42.93185 5.51401  43 5.76835]]]]]]
+[pipe cap [difference screw]]
