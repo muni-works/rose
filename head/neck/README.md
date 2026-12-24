@@ -173,7 +173,7 @@
   | top, (-14, -18, 122) | 1.74 | 1.60 |
 - [ ] **Look at the real board, both sides, round its four holes.** Under it the brass ring, 4 across, may only touch bare board or a ground pad, never a track. On top the screw's head, 4.5 across, the same. The 3D file shows no copper. No part is nearer than 3.4 to a hole's middle.
 - [ ] **Computer's power plug:** turn it so that its cable leaves toward the back. The left front rest's strut is right under it.
-- [ ] **After a hard push, and after EVERY fall, on the hoist too, before power goes back on:** look at the board round its four holes and at its edges for cracks and lifted parts, at the four springs and their screws (length still 3.2 ± 0.2), at the cables, and at the tray. A bent tray gets replaced. **Look at both nod stop faces for dents.** Any dent 0.1 deep or more, or a crack: new tray.
+- [ ] **After a hard push, and after EVERY fall, on the hoist too, before power goes back on:** look at the board round its four holes and at its edges for cracks and lifted parts, at the four springs and their screws (length still 3.2 ± 0.2), at the cables, and at the tray. A bent tray gets replaced. **Look at the front half's left screw seat for cracks.** **Look at both nod stop faces for dents.** Any dent 0.1 deep or more, or a crack: new tray.
 - [ ] Weigh the computer. The springs are worked out for 0.176 kg.
 - [ ] Pull on each wire at the waist: none may lift out of its slot or stand above the shell's inner face.
 - [ ] Turn the neck by hand from stop to stop, motor supply off: nothing rubs, no wire pulls on a plug.
