@@ -109,4 +109,5 @@ Calculated with nerv, not measured. The torque limits stay as they are: nobody h
 ## Current, before J4 is powered
 
 - **J4 and everything after it gets no power through the arm's cable from a port or the battery until the thin wire there is protected in hardware.** Coordinator, 2026-12-24. The port lets up to 14 A through for good, far too much for that wire.
+- **J7 and the hand: `limit_torque` (0x700B) at 2.5 N·m, written and read back after every power-up, before either motor is switched on.** Coordinator, 2026-12-24. The motor forgets the value when the power goes. Without it both can draw 7.6 to 9.2 A when stalled, too much for the thin wire.
 - **On top of that the program limits the current in the wires.** Numbers per stretch and for the first power-up: [SHEET.md](SHEET.md#currents-for-the-program).
