@@ -11,7 +11,7 @@ This is the arm for 383 mm wide shoulders (2026-12-24). Strength, limits and wha
 | RS02 (J1, J2, J3) | 6 | $175 | $1,050 | list, OpenELAB. $190 at Amazon |
 | RS00 (J4) | 2 | $152 | $0 | two are here |
 | EL05 (J7) | 2 | $82 | $82 | one is here. "EduLite 05" is the same motor: RobStride's EL05 manual has that name on its cover |
-| bush 20/23 x 7 (J2's far side) | 2 | $5 | $10 | guess |
+| bush 20/23, 10 long, cut to 7 (J2's far side) | 2 | $5 | $10 | guess |
 | screws and pins, below | 1 lot | | $40 | guess |
 | wire and plugs | 1 lot | | $80 | guess. Not settled: J1's and J2's cable has to be laid out again |
 | feeler gauge, 0.3 mm | 1 | | $10 | guess |
@@ -30,7 +30,7 @@ Files are in `arm/`, the left arm's shapes in `lymb_mini_left.loon`. **Right and
 | J4's stop ring | `lymb_mini_part5.loon` | 7075-T651 | 1, and 1 spare | 12 g | $80 |
 | elbow pieces, same on both arms | `lymb_mini_part5.loon` | 3003-O, 5 mm sheet | 2, and 2 spare | 1.6 g | $15 a pair |
 | J2's tab, same on both arms | `lymb_mini_j2_tab.loon` | 5083-O, 7 mm sheet | 1, and 2 spare | 14 g | $5 |
-| bearing pin, M16x1 | **not drawn yet** | steel, turned | 1 | about 44 g | $40 |
+| J2's bearing pin, same on both arms | `lymb_mini_j2_pin.loon` | 42CrMo4, hardened and tempered, 700 MPa yield or better, turned | 1 | 22 g | $40 |
 
 A new tab is also the gauge for the old one. Order text for the two soft sheets: [SHEET.md](../study/layout/SHEET.md#order-text-for-the-two-soft-sheets).
 
@@ -62,6 +62,7 @@ All class 12.9. **Too long is as bad as too short:** most of these holes are bli
 | part 2 to J1's output | M4x20 cap head | 6 |
 | part 2 to J1's output | 4 mm pin | 3 |
 | part 2 to J2's output | M4x12 low head | 6 |
+| J2's bearing pin to part 3's rear plate | its own M16x1, 10 mm hex key | 1 |
 | J2's motor to part 3's front plate | M3x12 countersunk | 7 |
 | J3's motor to the cup | M3x10 countersunk | 6 |
 | plates to the cup's ring | M3x12 countersunk | 4 |

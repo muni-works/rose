@@ -13,7 +13,7 @@
 ;   plates to the cup's posts 4x M3x8, plate 3.4, sink 5.8 at the bottom of the recess. Thread M3 through the post. LONGER SCREWS PRESS INTO J3'S MOTOR
 ;   pins                      4x 3 m6 x 8 (3.002 to 3.008). Post 2.985 to 2.995, pressed. Plate F7 (3.006 to 3.016), slides, so the plate comes off again
 ;   J2 tab                    2x M4x10, sunk 0.7 below flush, thread M4 in the rear plate, 2 pins 4 m6 x 10 pressed into it (3.983 to 3.993)
-;   bearing pin               thread M16x1 in the rear plate (core hole 15.0 drawn), medium thread locker, shoulder against the outer face
+;   bearing pin               arm/lymb_mini_j2_pin.loon. Thread M16x1 6H through the rear plate (core hole 15.0 drawn), chamfer 17.0 wide outside, 16.2 inside, medium thread locker, shoulder against the outer face: flat there up to 20 across, square to the thread within 0.02
 ; FITS      bore 43.6 round J2's output: +0.1/0, only air. Ring bore 40.8: only air. No other fits here
 ; Round holes are drawn many-sided: the diameters written here count.
 ; IMPORT    run with VCAD_LOON_PATH set to the repo root

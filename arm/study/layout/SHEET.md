@@ -3,7 +3,7 @@
 **Do not make any of it.** Drawn and calculated, nothing built, nothing tested. This page: current state first, everything withdrawn or older at the [end](#withdrawn-and-older). Limits for J1 and J2: [LIMITS.md](LIMITS.md).
 
 ## Where it stands (2026-12-24)
-- **The metal parts of both arms are drawn, exported and compared with their drawings, except one:** the turned steel pin that carries J2 on the far side (M16x1, bush 20/23 x 7) only exists as a note in part 3's file. It needs its own drawing before anything is made. 7075, screws, pins, bearings and J1's stop block are steel. One color all over, white or black.
+- **The metal parts of both arms are drawn, exported and compared with their drawings.** 7075, screws, pins, bearings and J1's stop block are steel. One color all over, white or black.
 - **Two soft aluminum pieces bend on purpose** in a hard fall, one at J2 and one at the elbow, and are swapped afterwards.
 - **Normal hard stops (75 N·m at J2 and the elbow, 199 at J1): every milled part and the plate have at least 1.5 to yielding** by calculation, averaged over the worst spot.
 - **The worst simulated falls aren't shown to hold** at J3's output and at J4's housing screws.
@@ -32,9 +32,9 @@ One arm, metal only. Weights from the exported files at 2.81 g/cm³. **Costs are
 | two elbow pieces, 3003-O | 3 g | flat, waterjet | $15 / $4 |
 | **together** | **901 g** | | **about $1,650 / $410** |
 
-Not in it: chest block, screws, pins, bush and bearing pin, motors, hand, covers, cables.
+Not in it: chest block (58 g), J2's bearing pin (22 g, steel), screws, small pins, bush, motors, hand, covers, cables.
 
-Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.loon` to `lymb_mini_part5.loon`, `lymb_mini_j2_tab.loon`, `lymb_mini_left.loon`. Parts to buy, spares and screws: [MINI-PARTS.md](../../build/MINI-PARTS.md).
+Files: `arm/lymb_mini_shoulder.loon` (plate, J1's stop block), `lymb_mini_part2.loon` to `lymb_mini_part5.loon`, `lymb_mini_j2_tab.loon`, `lymb_mini_j2_pin.loon`, `lymb_mini_left.loon`. Parts to buy, spares and screws: [MINI-PARTS.md](../../build/MINI-PARTS.md).
 
 ## Strength
 From the exported files. 7075 counted with 435 MPa yield and 510 breaking, our own cautious figures until there's a certificate. Average over the worst 5 mm³ unless it says otherwise.
@@ -143,7 +143,7 @@ So at the elbow piece's own force the ring is fine. In the worst simulated fall 
 Before the motors come on again, not only after hard falls:
 - **J2's tab** against a new one, 0.3 mm feeler gauge, see [the tab](#j2s-bending-tab). Any crack or dent: swap it.
 - **Used-up check, required after EVERY fall before the motors come on again, not only after hard ones:** power off, push the forearm gently to each end. New, it stops at 6 and 113 degrees. If it goes more than 1.5 degrees further at either end, swap the piece. That's 0.8 mm at the elbow's seam. At 1.5 degrees it has used about 0.7 J. A used-up piece leaves the motor's housing screws below 1 in the worst fall, so nobody should guess whether a fall was hard. **More than about 6 degrees further: the step was hit, swap the ring as well.**
-- **J1, J2, J3, J4 and J7** by hand for play.
+- **J1, J2, J3, J4 and J7** by hand for play. At J2 also look at the paint line on the bearing pin, with the cover off: if it moved, the pin comes out and goes back in with new thread locker.
 - After a hit at the upper end: both covers and J3's motor.
 
 **Swapping the elbow piece** (torque provisional, until the thread in a real RS00 is measured):
@@ -171,6 +171,22 @@ The pins are there so slipping leaves no play. 3 mm hardened pins (m6, 3.002 to 
 
 J3's six output screws: 5 mm of thread in the output by the drawing, use 4.5. Measure one first.
 
+**J2's bearing pin,** `arm/lymb_mini_j2_pin.loon`: 42CrMo4 with 700 MPa yield, turned, 22 g, same part on both arms. Journal 20 h8 in the bush, M16x1 into part 3's rear plate, 8.5 hole through it for J2's cable. Calculated as if J2's whole tab force, T / 27.6 mm, went onto this pin, which is a bit more than it really gets:
+
+| J2's stop | push on the pin | pin, worst 5 mm³, tension added: margin to yield | thread in the 7075 plate, shear: to yield / to breaking | bush |
+|---|---|---|---|---|
+| 75 N·m | 2.7 kN | 216 MPa: 3.2 | 128 MPa: 2.0 / 2.4 | 19 MPa |
+| 91 N·m | 3.3 kN | 244 MPa: 2.9 | 137 MPa: 1.8 / 2.2 | 24 MPa |
+| 140 N·m | 5.1 kN | 330 MPa: 2.1 | 166 MPa: 1.5 / 1.8 | 36 MPa |
+
+- **Pin:** block model of the export at 0.4 and 0.25 mm (241 and 247 MPa at 140), held only at the thread, as if the shoulder didn't help, plus 83 MPa from tightening. The sharpest corner shows 558 MPa at 140 without its radius and still rises with finer blocks, that's why the 0.6 radius in the relief matters.
+- **Thread:** by hand, 3.2 mm of full thread, tension and tilt added up as if the shoulder took none of the tilt. With slippery threads (friction 0.10) tightening pulls harder: 1.5 / 1.8 at 75 and 1.2 / 1.5 at 140. Shear limits for 7075 are 0.58 and 0.6 of 435 and 510.
+- **Shoulder:** at 140 N·m it needs 5.9 kN to stay closed. 25 N·m gives 6.7 to 12.8, depending on friction.
+- **Loosening:** about 22 N·m to undo it dry, the bush's friction brings at most 8. Plus thread locker and a paint line. The cover wouldn't hold a loose pin in.
+- **J1's stop** (199 N·m) pushes about 3.3 kN on it, by hand, so 140 at J2 covers that.
+- **Room, both arms, from the exports:** 1.5 mm to part 2's cheek at every J2 angle, that's the bush. 15.6 to the tab, 3.7 to J2's motor, about 11 to the cover.
+- **Bush:** 20/23 in a 23 H7 bore, the makers ask for an h8 ([SKF composite](https://uk.rs-online.com/web/p/plain-bearings/2372254)) or h9 shaft ([igus G](https://uk.rs-online.com/web/p/plain-bearings/2724734)). The shortest I found is 10 mm, so it's cut to 7.
+
 **Shoulder plate:** M4x20 for all eight, heads flush, 1.85 mm deep. Holes in the uprights at least 16 mm deep. Its nine motor screws are M3x12. Countersinks are never in the drawing, they're in writing in each file.
 
 ## Assembly
@@ -181,7 +197,7 @@ J3's six output screws: 5 mm of thread in the output by the drawing, use 4.5. Me
 4. Front plate onto the cup: four M3 and two pins from the front.
 5. That goes into part 2 from the open side, pushed 2 mm toward the back so part 2's raised centre clears the front plate. This only works while the rear plate is off.
 6. Rear plate slides in between J2's motor and part 2's cheek, four M3 and two pins from the back.
-7. Six M4 through part 2's front cheek into J2's output. Bearing pin from the back. J2's tab onto its two pins, two M4x10 countersunk (12.9), LONGER ONES PRESS INTO J3'S MOTOR. Then J2's cable.
+7. Six M4 through part 2's front cheek into J2's output. Bearing pin from the back, through the bush into the rear plate: 10 mm hex key, medium thread locker, 25 N·m (provisional), paint line across pin and plate. Only then tighten J2's six screws. J2's tab onto its two pins, two M4x10 countersunk (12.9), LONGER ONES PRESS INTO J3'S MOTOR. Then J2's cable.
 8. Part 4 onto J3's output: six M3 (12.9) along the arm. The way is free until J4 is on.
 9. J4 onto part 4: four M3 from the back. The stop's ring onto J4: six M3 from the front. Then the elbow piece, two arcs, each behind its bump on the ring.
 10. J7 onto part 5 on the bench: four M3 from behind. Then part 5 onto J4's output, six M3 from the front. To swap the elbow piece, those six come off again.
