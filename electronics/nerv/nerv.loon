@@ -4524,4 +4524,32 @@
 [EcadPlaceBack "Y1" 47.95 54.85 180.0]
 [EcadPlaceBack "Y4" 58.85 68.20 90.0]
 ;; ---- end placement
+;; ---- art: Cam's silk, strokes from the first board (NERV_SILK_FRONT/BACK), cut into pieces and moved to free places on 90 x 75.
+;; L and R are the robot's own sides. The full-size rulers also keep part numbers off the silk. silk.ts checks all of it
+[EcadArt "SILK_R_LEG" "nerv:SILK_R_LEG" 3.95 64.20 0.0]
+[EcadArt "SILK_L_LEG" "nerv:SILK_L_LEG" 86.05 64.20 0.0]
+[EcadArt "SILK_R_ARM" "nerv:SILK_R_ARM" 30.60 14.60 0.0]
+[EcadArt "SILK_L_ARM" "nerv:SILK_L_ARM" 64.60 14.60 0.0]
+[EcadArt "SILK_USB" "nerv:SILK_USB" 5.00 16.60 0.0]
+[EcadArt "SILK_SWD" "nerv:SILK_SWD" 85.20 51.50 0.0]
+[EcadArt "SILK_STOP" "nerv:SILK_STOP" 81.55 11.85 0.0]
+[EcadArt "SILK_BRAKE" "nerv:SILK_BRAKE" 35.15 71.20 0.0]
+[EcadArt "SILK_PC_48V" "nerv:SILK_PC_48V" 63.50 72.20 0.0]
+[EcadArt "SILK_PLUS_F" "nerv:SILK_PLUS_F" 40.65 71.00 0.0]
+[EcadArt "SILK_48V" "nerv:SILK_48V" 44.25 71.00 0.0]
+[EcadArt "SILK_MINUS_F" "nerv:SILK_MINUS_F" 47.85 71.00 0.0]
+[EcadArt "SILK_FIGURE" "nerv:SILK_FIGURE" 84.30 29.20 0.0]
+[EcadArt "SILK_LOGO_F" "nerv:SILK_LOGO_F" 9.20 24.20 0.0]
+[EcadArt "SILK_SIDES" "nerv:SILK_SIDES" 9.20 29.40 0.0]
+[EcadArt "SILK_HV_F" "nerv:SILK_HV_F" 4.60 41.60 0.0]
+[EcadArt "SILK_LOGO_B" "nerv:SILK_LOGO_B" 29.90 57.60 0.0]
+[EcadArt "SILK_TAG" "nerv:SILK_TAG" 44.25 67.40 0.0]
+[EcadArt "SILK_SMILE" "nerv:SILK_SMILE" 44.25 70.40 0.0]
+[EcadArt "SILK_TITLE" "nerv:SILK_TITLE" 85.40 35.50 0.0]
+[EcadArt "SILK_HV_B" "nerv:SILK_HV_B" 31.50 15.20 0.0]
+[EcadArt "SILK_PLUS_B" "nerv:SILK_PLUS_B" 40.65 54.20 0.0]
+[EcadArt "SILK_MINUS_B" "nerv:SILK_MINUS_B" 44.27 50.60 0.0]
+[EcadArt "SILK_RULER_F" "nerv:SILK_RULER_F" 45.00 37.50 0.0]
+[EcadArt "SILK_RULER_B" "nerv:SILK_RULER_B" 45.00 37.50 0.0]
+;; ---- end art
 

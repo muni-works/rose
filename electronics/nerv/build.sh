@@ -20,6 +20,8 @@ last() { # name, lines to show, command: show the end of the report, stop if the
 
 step "export"
 for f in nerv.vcad nerv.kicad_pcb sch/nerv.kicad_sch; do "$VCAD" export nerv.loon "$OUT/$f" --no-cache | tail -n 1; done
+# vcad only keeps part numbers off the front silk; the ones on the back go to Fab here
+sed -i '/(property "Reference"/,/^\t\t)/s/"\([FB]\)\.SilkS"/"\1.Fab"/' "$OUT/nerv.kicad_pcb"
 
 step "diodes and polarised parts the right way round"
 node "$shared/polarity-check/polarity.ts" "$OUT/nerv.vcad" > "$OUT/polarity.txt" 2>&1 || true   # it also fails for parts it can't judge
@@ -42,6 +44,9 @@ echo "$(wc -l < "$OUT/volts.over") rows over, all known. Not a pass: they are si
 step "one part shorted: pack voltage may not reach the stop button's path"
 last bridges 2 node "$shared/bridge-check/bridge.ts" "$OUT/nerv.vcad" --high VIN_RAW --high VBUS48 --high PC48 --high VIN_BK \
   --high P1_OUT --high P2_OUT --high P3_OUT --high P4_OUT --read nerv.bridges.json
+
+step "silk: Cam's art and the plug names, readable, no part numbers"
+last silk 1 node silk.ts "$OUT/nerv.kicad_pcb"
 
 step "every part named in STATUS.md and in the fault notes is on the board"
 grep -o '(property "Reference" "[^"]*"' "$OUT/nerv.kicad_pcb" | cut -d'"' -f4 | sort -u > "$OUT/refs"

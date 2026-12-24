@@ -12,6 +12,7 @@ docker run --rm -u "$(id -u)" -e HOME=/tmp -v "$out:/w" kicad/kicad:10.0.9 sh -e
   kicad-cli pcb export gerbers --subtract-soldermask -l F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,In5.Cu,In6.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts -o gerbers/ nerv.kicad_pcb
   kicad-cli pcb export drill --drill-origin absolute --excellon-separate-th -o gerbers/ nerv.kicad_pcb
   kicad-cli pcb export pos --format csv --units mm --side both -o pos.csv nerv.kicad_pcb' > "$out/log.txt" 2>&1 || { tail "$out/log.txt"; exit 1; }
+node silk.ts "$out/nerv.kicad_pcb"
 node order.ts "$out/nerv.kicad_pcb" "$out/pos.csv" "$out"
 [ "$(ls "$out/gerbers" | wc -l)" = 18 ] || { echo "FAILED: 18 files expected in gerbers/"; exit 1; }
 rm -f "$out/nerv_gerbers.zip"; (cd "$out/gerbers" && zip -q -X "$out/nerv_gerbers.zip" ./*)
