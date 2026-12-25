@@ -87,7 +87,7 @@ Drawing: `shin.loon`, parts `shin-l` and `shin-r`. It replaces `cnc-shin` of `le
 
 ### Calf cover
 Drawing: `shin_cover.loon`. **Do not print yet.** Front and rear half, left and right mirrored. It ends flat at z -392 for now: the knee part goes on there, in the same pieces.
-- **Shape:** one even curve from calf to ankle, 90 wide and 90 deep at most. Wall 1.8, 1.2 on a short strip beside the lower ankle motor. Along the lower edge 1.4, and 0.8 in the groove that holds the ankle sleeve.
+- **Shape:** one even curve from calf to ankle, 90 wide and 90 deep at most. Wall 1.8, 1.2 on a short strip beside the lower ankle motor. Along the lower edge 1.4, 1.15 in front and on the inner side, and 0.8 in the groove that holds the ankle sleeve. A sleeve up to 1.2 thick fits between cover and shin.
 - **Weight:** 68 g per leg in ASA, without the knee part.
 - **Screws:** four M2.5x8 flat head per leg, all on the inside of the leg, into threads 7 deep in the shin. On the outside a hidden tongue holds the halves together.
 - **Margin of the shin at these threads:** 1.2 by hand, with three times the highest stress of the simulated falls there. They sit where the shin is least stressed.
@@ -131,9 +131,9 @@ Drawing: `foot_cover.loon`. **Do not print yet.** A sneaker, Cam's choice. Rear 
 
 ### Ankle sleeve
 Drawing: `ankle_sleeve.loon`. **Do not make yet.** One soft piece per leg, plain, white. The right one is mirrored.
-- **Material:** silicone, Shore 20A, cast in a printed mould. Ordinary soft filament (85A) is too stiff: held at both edges it would take about 11 N.m at full toes up, silicone about 1.4. The ankle motors peak at 14. Calculated from listed stiffness values.
+- **Material:** open. Either silicone, Shore 20A, cast in a printed mould (as drawn), or a sewn tube of stretch fabric. The calf cover and the shoe hold either one, up to 1.2 thick. Ordinary soft filament (85A) is too stiff: held at both edges it would take about 11 N.m at full toes up, silicone about 1.4. The ankle motors peak at 14. Calculated from listed stiffness values.
 - **Shape:** wall 1.2. Corners fuller than in the picture, for the rod ends and the shin's cheeks.
-- **Weight:** 13 g.
+- **Weight:** 13 g in silicone.
 - **Holds** without screws: a bead at each end, pressed into a groove inside the calf cover's edge and one inside the shoe's collar.
 - **Goes on** like a sock over the finished ankle, before the shoe.
 - **Open:** where it folds when the ankle moves, and whether it rubs on the rods there.

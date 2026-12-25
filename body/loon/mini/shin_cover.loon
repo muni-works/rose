@@ -30,10 +30,12 @@
 [pub let rim [fn [x] [+ -511.5 [* 20.0 [pow [/ [if [> x -14.0] [+ x 14.0] 0.0] 52.0] 1.5]]]]]
 [let trim [ext-y [concat #[#[60.0 -391.99] #[-60.0 -391.99] #[-60.0 -511.5]] [map [fn [k] [let x [+ -14.0 [* 3.0 k]]] #[x [rim x]]] [range 0 25]]] 20.0 140.0]]
 [let full [intersection [body 0.0] trim]]
-; for the soft ankle sleeve (ankle_sleeve.loon): along the lower edge the wall is 1.4, and a groove for the sleeve's bead 2 to 6 above the edge leaves 0.8
+; for the soft ankle sleeve, whatever it's made of, up to 1.2 thick: along the lower edge the wall is 1.4, in front and on the inner side 1.15 (the shin's metal lies 2.4 under the outside there).
+; a groove 2 to 6 above the edge holds the sleeve's thicker end and leaves 0.8 of wall
 [let above [fn [d x0 dx] [map [fn [k] [let x [+ x0 [* dx k]]] #[x [+ [rim x] d]]] [range 0 34]]]]
 [let edge-band [fn [d0 d1] [ext-y [concat [above d0 -48.0 3.0] [above d1 51.0 -3.0]] 20.0 140.0]]]
-[let groove [union [intersection [edge-band -2.0 6.5] [body 1.4]] [intersection [edge-band 2.0 6.0] [body 0.8]]]]
+[let tight [translate 0.0 79.0 -520.0 [rotate 0.0 0.0 -25.0 [bx 13.0 -70.0 0.0 80.0 70.0 60.0]]]]
+[let groove [fold-u #[[intersection [edge-band -2.0 6.5] [body 1.4]] [intersection tight [intersection [edge-band -2.2 6.7] [body 1.15]]] [intersection [edge-band 2.0 6.0] [body 0.8]]]]]
 [let wall [difference groove [difference [body 1.8] full]]]
 
 ; ---- seam at x 10.5, 0.2 wide. Outside of the leg: tongue and slot, straight along x so the halves slide together ----
