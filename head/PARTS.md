@@ -21,7 +21,7 @@ Weights are guesses unless the line says otherwise.
 | Cables, plugs, screws | | about 80 g, guess |
 | Neck's tray and chuk plate, 7075 | 1 + 1 | 32 g and 33 g, from the drawings' volume |
 | Neck's cover, printed PETG or ASA | 1 | 37 g in PETG, from the drawing's volume |
-| Right arm's pin, four sleeves, steel | 1 + 4 | 10 g, from the drawings' volume |
+| Right arm's pin, four sleeves, two pegs, steel | 1 + 4 + 2 | 19 g, from the drawings' volume |
 | Neck's screws, contact ring, wires | | about 40 g, guess |
 
 **Cameras:** which sensor a camera has shows in the first test on the computer: if its IMX219 driver finds it, it is the right one.
@@ -50,3 +50,69 @@ Seen on public pages in December 2026, without shipping. Nothing is ordered.
 | In the robot's chest: step-down board "500 W 15 A", 12 to 95 V in, 1.5 to 90 V out, voltage and current limit adjustable (0.3 to 18 A), set to 16.8 V and 1.5 A. [Seller's page](https://shop.rfid-life.com/products/500w-dc-dc-step-down-constant-voltage-constant-current-adjustable-power-module-dc12-95v-to-1-5-90v-high-power-18a-buck-converter) | 2, one spare | about $8 |
 
 **The step-down board's size isn't published: to be measured when it's here.** Room in the chest 112 x 105 x 38 with plugs and wires. It has no protection against current coming back from the battery and none against more than 95 V.
+
+## Is everything there?
+
+Checked 2026-12-24. Every file was exported fresh and compared with its drawing. **"Off"** is the deepest wrong spot in mm. **Exact STEP** is what a milling shop needs; "no" means the export only gives flat facets. No STEP has been measured.
+Nothing here may be made or printed yet. **Measure** means: only a real part can settle it.
+
+### Drawn parts
+
+| Part | How many | File | Closed, off | Exact STEP | Still missing |
+|---|---:|---|---|---|---|
+| **Head** | | | | | |
+| Shell, front half | 1 | `shell/shell-front.loon` | yes, 0.14 | not needed | |
+| Shell, rear half with the duct's low part | 1 | `shell/shell-rear.loon` | yes, 0.16 | not needed | room for the computer's power plug at the left wall: **measure** the plug |
+| Battery holder, front | 1 | `shell/battery-front.loon` | yes, 0.27 on the glued face | not needed | |
+| Battery holder, rear, with the duct's hood | 1 | `shell/battery-rear.loon` | yes, 0.26 | not needed | |
+| **Neck** | | | | | |
+| Left arm | 1 | `neck/print-arm-left.loon` | yes, 0.001 | not needed | |
+| Right arm with its catch ring | 1 | `neck/print-arm-right.loon` | yes, 0.001 | not needed | |
+| Sleeve in the left arm, steel | 4 | `neck/sleeve.loon` | yes, 0.001 | yes | |
+| Right arm's pin, steel | 1 | `neck/pivot.loon` | yes, 0.001 | yes | |
+| Peg at the back, steel rod 4.76 | 2 | `neck/peg.loon` | yes, 0.011 | not needed | |
+| Tray with the nod stops, 7075 | 1 | `neck/tray.loon` | yes, 0.013 | **no** | STEP. Threads of the nod motor: **measure** |
+| Cover | 1 | `neck/neck-shell.loon` | yes, 0.028 | not needed | |
+| Chuk plate, 7075 | 1 | `neck/plate.loon` | yes, 0.006 | **no** | STEP |
+| Contact ring, circuit board | 1 | `neck/ring/ring.loon` | rule check: 0 errors | not needed | how the maker plates the gold |
+| **Chuk half under the neck,** one on the chest and one in the desk base | 1 each | | | | |
+| Arm half, 7075 | 1 | `neck/chuk/arm-chest-lathe.loon` | yes, 0.023 | **no** | STEP |
+| Latch pin, 17-4PH | 1 | `neck/chuk/latch-pin.loon` | yes, 0.001 | yes | |
+| Button, 17-4PH, chest only | 1 | `neck/chuk/latch-button.loon` | yes, 0.007 | **no** | STEP |
+| Pin holder, printed | 4 | `neck/chuk/pin-holder.loon` | yes, 0.000 | not needed | |
+| Leaf spring, 17-7PH, two heights to pick from | 3 | `../arm/tool/chuk-spring.loon`, `chuk-spring-high.loon` | yes, 0.005 | **no, none at all** | STEP. Which height: **measure** the claws |
+| **Desk base** | | | | | |
+| Disc, steel | 1 | `base/base.loon` | yes, 0.000 | **no** | STEP, coating |
+| Longer button, 17-4PH | 1 | `base/base-button.loon` | yes, 0.002 | **no** | STEP |
+| Cap over the latch, printed | 1 | `base/base-cap.loon` | yes, 0.000 | not needed | |
+| Holder for the power part, printed | 1 | `base/base-holder.loon` | yes, 0.000 | not needed | how far the USB-C socket stands out: **measure** |
+| Key that holds it, printed | 1 | `base/base-key.loon` | yes, 0.000 | not needed | |
+| **Cover for an empty base** | 1 | **not drawn** | | | a shape, nobody has chosen one yet |
+
+Replaced, don't make: `frame/`, `neck/arm-left`, `neck/arm-right`, `neck/middle`.
+
+### Bought parts that aren't in the lists above
+
+| Part | How many | Still missing |
+|---|---:|---|
+| Every screw, nut and washer of the head and the nod joint: [neck/SCREWS.md](neck/SCREWS.md) | | thread depths in the motors: **measure** |
+| M3 x 12 flat head, chuk plate to the turn motor | 4 | the same |
+| M4 x 12, chuk half in the desk base | 6 | on the chest the length depends on its plate |
+| M2.5 x 14, stop screw of the base's cap | 1 | |
+| M2.5 x 4 with a long dog point, stop screw of the latch | 1 per chuk half | **measure** its point |
+| Latch spring, ASRaymond D20470 | 1 per chuk half | |
+| Spring pin, Mill-Max 0908-1 | 8 per chuk half | with a wire: 7 on the chest, 5 in the desk base |
+| Plain bearing 12 x 14 for the right arm, cut to 6.7 long | 1 | no model picked |
+| Spring for the computer's screws, Murphy and Read MCE02001 | 4 | |
+| Brass insert M2.5 for a 4.0 x 3.7 hole | 4 | no model picked |
+| Plug for the neck motors, XT30(2+2)-F as on the arm's motors | 2 | **measure** a real one |
+| Wire AS22759/32, 22 gauge and 26 gauge | 4 and 4 through the neck | lengths outside the coil (428 each there) |
+| Camera cable, 15 to 22 pins | 2 | length, once the way is drawn with the real plugs |
+| Angled plugs: power at most 7 out of its socket, USB at most 9 | 1 + 2 | no model picked, **measure** the sockets |
+| Keyed plug between battery and head, 5 A or more | 1 pair | the battery's maker proposes it |
+| Wires between the two battery halves, about 200 long so the rear half comes off | part of the pack | a place for the slack isn't drawn |
+| Tapes, lacing cord, neutral-cure silicone, thread lock, strap for the adapter, shims | | |
+| Non-slip ring under the base, inside edge at r 88 | 1 | no model picked |
+
+**Waiting for an answer:** what keeps the battery from feeding back out through the head's contacts.
+**Order of putting it together:** [ASSEMBLY.md](ASSEMBLY.md).
