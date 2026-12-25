@@ -1,6 +1,8 @@
 # rose (body / compute) — Folded Sheet-Metal & Fastener Audit
 
 > **Do not make any metal part or buy motor screws from this file: the motor mounts are wrong.** RS02, RS03 and RS04 mounting sides, the RS04 output pattern, and fasteners F1-F12 don't match the RobStride manuals. Details are at the top of the `*_mech.loon` files. With 3.175 mm plate, M4x10 into the RS04 rear holes (6 mm deep) and M5x12 into its output (6.5 mm) would also bottom out.
+>
+> **Partly redrawn (draft, still do not make):** the RS04 mounts at hip yaw and knee, and the RS04 outputs at waist yaw, hip roll, hip pitch, hip yaw and knee (F3, F4, F7-F11). **Still the old, wrong mounts:** `pelvis-chassis` (F1, F2), `torso-spine` (F5), the shoulders (F6), all RS02 joints (F12, F13). The hip-pitch motor's body has no mount at all. The **right** `cnc-hip-arm` and **right** `thigh-lower-c` export as open meshes (25 and 5 open edges), so their STLs are unusable until vcad is fixed. The full-body and leg files now need `VCAD_LOON_PATH=<repo root>:<repo root>/body/loon`.
 
 > **Do not make the torso / chest shell (`cover-chest`): wrong geometry in export.** vcad exports it as an open mesh without an error. Don't slice, quote or order it until vcad is fixed and the re-export passes the checks at the top of `body/loon/torso.loon`.
 
@@ -13,10 +15,10 @@
 | --- | --- | --- | --- |
 | Sheet-metal parts | 31 flat plates (48 pcs, router-cut) | **13 bent parts** (single gauge: `3.175 mm` 5052-H32) + 7 CNC billet/crank parts | **-35 sheet pcs** |
 | Plate-to-plate tab/slot joints | T-slot/bracket clusters | **0** (continuous bent sheet, zero welds) | Eliminated |
-| Folded 5052-H32 mass (measured) | — | **3,174.2 g** (13 parts) | Single stock sheet |
-| CNC 6061-T6 mass (measured) | — | **886.2 g** (hip arms, spider-tabbed neck flange, pocketed ankle yokes, 4× crank arms) | Ankle yoke -45.5% |
+| Folded 5052-H32 mass (measured) | — | **3,121.8 g** (13 parts) | Single stock sheet |
+| CNC 6061-T6 mass (measured) | — | **1,365.1 g** (4 RS04 spacer rings, hip arms, spider-tabbed neck flange, pocketed ankle yokes, 4× crank arms) | Ankle yoke -45.5% |
 | 7075-T6 pushrods + jam collars | — | **146.3 g** (4× Ø8 mm rods + collars) | — |
-| Total structural aluminum | — | **4,206.7 g** (`rho`: 2.68 / 2.70 / 2.81 g/cm³) | Excl. `lymb` & `skul` |
+| Total structural aluminum | — | **4,633.2 g** (`rho`: 2.68 / 2.70 / 2.81 g/cm³) | Excl. `lymb` & `skul` |
 | M6 steel heim joints (8 pcs) | — | **107.4 g** (`rho`: 7.85 g/cm³) | — |
 | `torc` controller fleet (body only) | — | **6× `max` ($1,194) + 2× `pro` ($278) + 1× `mini` ($79) = $1,551** | Confirmed 2026-12-20 map |
 
@@ -35,22 +37,24 @@ Matches `lymb/arm/lymb_v11_folded.loon` verbatim (SendCutSend / OSHCut standard 
 | # | Part (`full_mech.loon`) | Material / Process | Bends | Volume (cm³) | Mass (g) | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `al-pelvis-chassis` | 3.175 mm 5052-H32 | 2× 90° | 121.01 | **324.3** | 88 mm center bridge (`y ∈ [-44,+44]`) clears hip-roll RS04 crowns at `z=+31.0`; dual `torc max` front face |
-| 2 | `al-waist-turret` | 3.175 mm 5052-H32 | 2× 90° | 78.17 | **209.5** | Bolts to waist-yaw RS04 output (`Ø36 BCD`), carries Ø20 gimbal axle |
+| 2 | `al-waist-turret` | 3.175 mm 5052-H32 | 2× 90° | 76.48 | **205.0** | Bolts to waist-yaw RS04 output (9x M5 + 3 pins, turned 15°), carries Ø20 gimbal axle |
 | 3 | `al-torso-spine` | 3.175 mm 5052-H32 | 4× 90° | 238.47 | **639.1** | U-channel spanning both waist-lean RS04 stators; 2× Ø38 cable cutouts; 16 mm upper flanges |
 | 4 | `al-shoulder-bridge` | 3.175 mm 5052-H32 | 2× 90° | 87.13 | **233.5** | L/R 10°-canted J1 RS03 stator cheeks (`J1_STATOR_Y = ±89.0`, `56.6 mm` stack) |
 | 5 | `al-shoulder-xbar` | 3.175 mm 5052-H32 | 1× 90° | 19.63 | **52.6** | Upper spine cross-tie bar under neck chuk |
-| 6 | `al-thigh-up-l/r` | 3.175 mm 5052-H32 | 3× 90° ea | 50.22 / 50.26 | **134.6 / 134.7** | Hip-pitch RS04 output → hip-yaw RS04 stator bulkhead (r58, z −233.9); 14 mm flanges |
-| 7 | `al-thigh-lo-l/r` | 3.175 mm 5052-H32 | 3× 90° ea | 74.25 / 74.25 | **199.0 / 199.0** | Hip-yaw RS04 output → knee RS04 stator cheek; `torc max` standoffs on web |
-| 8 | `al-shin-l/r` | 3.175 mm 5052-H32 | 4× 90° ea | 115.07 / 115.07 | **308.4 / 308.4** | Knee RS04 output → ankle ear; 14 mm flanges; internal RS02 standoffs; `torc max` web |
+| 6 | `al-thigh-up-l/r` | 3.175 mm 5052-H32 | 3× 90° ea | 45.66 / 45.62 | **122.4 / 122.3** | Hip-pitch RS04 output → hip-yaw RS04 spacer ring (z −233.1); 14 mm flanges |
+| 7 | `al-thigh-lo-l/r` | 3.175 mm 5052-H32 | 3× 90° ea | 77.73 / same assumed | **208.3 / 208.3** | Hip-yaw RS04 output → knee RS04 spacer ring; `torc max` standoffs on web |
+| 8 | `al-shin-l/r` | 3.175 mm 5052-H32 | 4× 90° ea | 107.26 / 107.23 | **287.5 / 287.4** | Knee RS04 output → ankle ear; 14 mm flanges; internal RS02 standoffs; `torc max` web |
 | 9 | `al-foot-l/r` | 3.175 mm 5052-H32 | 2× 90° ea | 80.41 / 80.41 | **215.5 / 215.5** | Hat-channel on 11 mm TPU sole pad; folded upright pushrod anchor tabs |
-| 10 | `cnc-hip-arm-l/r` | 10 mm 6061-T6 CNC | 0 | 73.33 / 73.00 | **198.0 / 197.1** | Stays billet inside Option D solid rear wall (`x ≤ -34.5`); aft pocketed web |
+| 10 | `cnc-hip-arm-l/r` | 10 mm 6061-T6 CNC | 0 | 70.85 / same assumed | **191.3 / 191.3** | Stays billet inside Option D solid rear wall (`x ≤ -34.5`); aft pocketed web |
 | 11 | `cnc-neck-flange` | 6.5 mm 6061-T6 CNC | 0 | 11.24 | **30.3** | `skul pro` (`NECK_X = +4.0`), open `Ø68` bore + 4 spider tabs (`±45°/±135°`); `torc mini` flush on `10.5 mm` standoffs (`z = 511.5`) |
 | 12 | `cnc-ankle-yoke-l/r` | 6061-T6 CNC pocketed | 0 | 67.52 / 67.52 | **182.3 / 182.3** | Down from `334.8 g` solid (**-45.5%, -305 g pair**); hollow U-clevis + Ø20 Y / Ø14 X pins + clevis lugs |
 | 13 | `cranks-l/r` (2 ea) | 8 mm 6061-T6 CNC | 0 | 17.81 / 17.81 | **48.1 / 48.1** | Identical 28 mm c-to-c mirror crank arms (`x = +22.0` fore / `-24.0` aft) |
 | 14 | `rods-l/r` (2 ea) | Ø8 mm 7075-T6 shaft | 0 | 26.01 / 26.01 | **73.1 / 73.1** | Center-to-center pushrods + hex jam collars between upper & lower heims |
 | 15 | `heims-l/r` (4 ea) | Steel M6 rod ends | 0 | 6.84 / 6.84 | **53.7 / 53.7** | 8 total across both ankles (`Ø16 × 7 mm` eye, Ø6.35 ball) |
 
-**Subtotal structural Al (items 1–14): `4,206.7 g`** (`3,174.2 g` folded 5052-H32 + `886.2 g` CNC 6061-T6 + `146.3 g` 7075-T6 pushrods).
+| 16 | `cnc-rs04-rings-l/r` (2 ea) | 13.5 mm 6061 CNC | 0 | 90.99 / 90.99 | **245.7 / 245.7** | Spacer rings behind the hip-yaw and knee RS04 (`rs04_mount.loon`). The other five RS04 will need one each, about 123 g apiece |
+
+**Subtotal structural Al (items 1–14 and 16): `4,633.2 g`** (`3,121.8 g` folded 5052-H32 + `1,365.1 g` CNC 6061-T6 + `146.3 g` 7075-T6 pushrods).
 
 ## 4. Actuators & `torc` Controller Allocation
 
@@ -84,15 +88,17 @@ Confirmed `torc` ladder (2026-12-20 CoS directive):
 | --- | --- | --- | --- | --- | --- |
 | F1 | Hip-roll RS04 stators → `pelvis-chassis` | M4×10 SHCS | 20 | 2× 10 @ Ø106 | 2.8 N·m |
 | F2 | Waist-yaw RS04 stator → `pelvis-chassis` deck | M4×10 SHCS | 10 | 10 @ Ø106 | 2.8 N·m |
-| F3 | Waist-yaw RS04 output → `waist-turret` | M5×12 SHCS | 8 | 8 @ Ø36 | 5.5 N·m |
-| F4 | Hip-roll RS04 outputs → `cnc-hip-arm-l/r` | M5×16 SHCS | 16 | 2× 8 @ Ø36 | 5.5 N·m |
+| F3 | Waist-yaw RS04 output → `waist-turret` | M5×10 SHCS + 9×1 washer | 9 | 9 @ Ø36 + 3 pins | 5.5 N·m |
+| F4 | Hip-roll RS04 outputs → `cnc-hip-arm-l/r` | M5×16 SHCS | 18 | 2× (9 @ Ø36 + 3 pins) | 5.5 N·m |
 | F5 | Waist-lean RS04 stators → `torso-spine` | M4×10 SHCS | 20 | 2× 10 @ Ø106 | 2.8 N·m |
 | F6 | J1 RS03 stators → `shoulder-bridge` | M4×10 SHCS | 16 | 2× 8 @ Ø98 | 2.8 N·m |
-| F7 | Hip-pitch RS04 outputs → `thigh-upper-c` | M5×12 SHCS | 16 | 2× 8 @ Ø36 | 5.5 N·m |
-| F8 | Hip-yaw RS04 stators → `thigh-upper-c` | M4×10 SHCS | 20 | 2× 10 @ Ø106 | 2.8 N·m |
-| F9 | Hip-yaw RS04 outputs → `thigh-lower-c` | M5×12 SHCS | 16 | 2× 8 @ Ø36 | 5.5 N·m |
-| F10 | Knee RS04 stators → `thigh-lower-c` | M4×10 SHCS | 20 | 2× 10 @ Ø106 | 2.8 N·m |
-| F11 | Knee RS04 outputs → `shin-c` | M5×12 SHCS | 16 | 2× 8 @ Ø36 | 5.5 N·m |
+| F7 | Hip-pitch RS04 outputs → `thigh-upper-c` | M5×10 SHCS + 9×1 washer | 18 | 2× (9 @ Ø36 + 3 pins) | 5.5 N·m |
+| F8a | Hip-yaw spacer rings → RS04 rear | M4×10 SHCS | 20 | 2× 10 @ Ø106 | 2.8 N·m |
+| F8b | `thigh-upper-c` → hip-yaw spacer rings | M4×10 SHCS | 12 | 2× 6 @ Ø106 | 2.8 N·m |
+| F9 | Hip-yaw RS04 outputs → `thigh-lower-c` | M5×10 SHCS + 9×1 washer | 18 | 2× (9 @ Ø36 + 3 pins) | 5.5 N·m |
+| F10a | Knee spacer rings → RS04 rear | M4×10 SHCS | 20 | 2× 10 @ Ø106 | 2.8 N·m |
+| F10b | `thigh-lower-c` → knee spacer rings | M4×10 SHCS | 18 | 2× 9 @ Ø106 | 2.8 N·m |
+| F11 | Knee RS04 outputs → `shin-c` | M5×10 SHCS + 9×1 washer | 18 | 2× (9 @ Ø36 + 3 pins) | 5.5 N·m |
 | F12 | Calf RS02 stators → `shin-c` standoffs | M4×16 SHCS | 16 | 4× 4 @ Ø52 | 2.8 N·m |
 | F13 | Calf RS02 outputs → crank arms | M4×14 SHCS | 24 | 4× 6 @ Ø24 | 2.8 N·m |
 | F14 | Heim joints (M6 spherical) → cranks & foot tabs | M6×20 SHCS + nylon locknut | 8 + 8 | 4/leg | 8.0 N·m |
@@ -100,7 +106,9 @@ Confirmed `torc` ladder (2026-12-20 CoS directive):
 | F16 | `torc pro` (2×) → `torso-spine` | M2.5×6.8 standoff + M2.5×14 SHCS | 8 + 8 | Ø48 BCD (±28°/±152°, A2.4) | 0.6 N·m |
 | F17 | `torc mini` (1×) → `cnc-neck-flange` | M2.5×10.5 standoff + M2.5×14 SHCS | 4 + 4 | Ø32 BCD (±45°/±135°) | 0.6 N·m |
 
-**Consolidated screw & hardware total:** `276` fasteners + `36` standoffs (`M4×10`: 114, `M4×14/16`: 40, `M5×12/16`: 56, `M6×20` + locknuts: 16, `M3` set: 48, `M2.5` set: 24).
+**Consolidated total (recounted from the rows above):** `309` screws (`M4×10`: 136, `M4×14/16`: 40, `M5×10`: 63, `M5×16`: 18, `M6×20`: 16, `M3`: 24, `M2.5`: 12), `36` standoffs, `63` M5 washers, plus locknuts for F14.
+
+**RS04 ring joints, how much they hold (hand calculation, not tested):** the 9 plate screws at the knee hold about 180 N·m by friction and the 6 at hip yaw about 119 N·m, against the motor's 120 N·m peak. So hip yaw has no margin until it gets dowels or a proven screw-shear path.
 
 ## 6. Kinematic Joint-Range Sweep (`vcad check-joint-range --chain`)
 

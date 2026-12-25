@@ -1,0 +1,59 @@
+; rs04_mount.loon -- how every rear-mounted RS04 on rose full bolts on. Needs VCAD_LOON_PATH = the repo root.
+;
+; The RS04's rear M4 holes sit 13.2 mm in front of the end of its back cover, so a flat plate can't reach them.
+; A 6061 spacer ring goes round the cover:
+;   1. Ring to motor: 10x M4x10, heads sunk in the ring, floor RING_FLOOR under the head.
+;      Thread in the motor 5.5 mm nominal, 5.1 to 5.9 with screw length +-0.29 and floor +-0.1. The hole is 6.0 deep.
+;   2. Plate to ring: M4x10 into threads in the ring, halfway between the motor screws. None at the cable slot.
+; One long M4x22 through plate, ring and motor can't do it: its tolerances add up to +-0.6 mm in a 1.0 mm window.
+;
+; FRAME: as shared/robstride.loon. z = 0 is the motor's front face, +z out of the output, 0 deg = the cable.
+[use shared.robstride [
+  RS04_D RS04_BODY_L RS04_COVER_D RS04_COVER_L RS04_OUT_R RS04_OUT_H RS04_PIN_H
+  RS04_BACK_PTS RS04_OUT_PTS RS04_PIN_PTS ring-pts holes
+]]
+
+[pub let RING_T 13.5]                       ; cover is 13.2 +-0.2: 0.1 to 0.5 mm clear of the plate
+[pub let RING_FLOOR 4.5]                    ; +-0.1
+[pub let RING_R_OUT 59.5]
+[pub let RING_R_IN 47.6]                    ; cover r 47
+[pub let RS04_MOUNT_L [+ RS04_OUT_H RS04_BODY_L RING_T]]   ; 53.0, output face to plate (52.2 was drawn before)
+
+[let cz [fn [r z0 l] [translate 0.0 0.0 z0 [cylinder-n r l 64]]]]
+[let Z_FLANGE [- 0.0 RS04_BODY_L]]          ; -39
+[let Z_PLATE [- Z_FLANGE RING_T]]           ; -52.5
+
+; Plate screw angles: 36, 72 .. 324 deg. 0 deg is left out for the cable.
+[pub let ring-plate-pts [fn [angs] [flatten [map [fn [a] [ring-pts 1 53.0 a 0.0]] angs]]]]
+[pub let RING_ALL #[36.0 72.0 108.0 144.0 180.0 216.0 252.0 288.0 324.0]]
+
+[pub let rs04-can [union [cz [/ RS04_D 2.0] Z_FLANGE RS04_BODY_L]
+  [union [cz RS04_OUT_R 0.0 RS04_OUT_H] [holes RS04_PIN_PTS 6.0 0.0 [+ RS04_OUT_H RS04_PIN_H]]]]]
+[pub let rs04-cover [cz [/ RS04_COVER_D 2.0] [- Z_FLANGE RS04_COVER_L] RS04_COVER_L]]
+
+[pub let rs04-ring [fn [angs]
+  [let body [difference [cz RING_R_IN [- Z_PLATE 1.0] [+ RING_T 2.0]] [cz RING_R_OUT Z_PLATE RING_T]]]
+  [let slot [translate 40.0 -8.5 [- Z_PLATE 1.0] [cube 25.0 17.0 [+ RING_T 2.0]]]]
+  [let cuts [union [holes RS04_BACK_PTS 4.5 [- Z_PLATE 1.0] [+ RING_T 2.0]]
+    [union [holes RS04_BACK_PTS 8.0 [- Z_PLATE 1.0] [- [+ RING_T 1.0] RING_FLOOR]]
+           [holes [ring-plate-pts angs] 3.3 [- Z_PLATE 1.0] 10.0]]]]     ; tapped M4, 9 deep
+  [difference cuts [difference slot body]]]]
+
+; screw heads: in the ring, on the plate (thickness t)
+[pub let rs04-ring-screws [holes RS04_BACK_PTS 7.0 [- [- Z_FLANGE RING_FLOOR] 4.0] 4.0]]
+[pub let rs04-plate-screws [fn [angs t] [holes [ring-plate-pts angs] 7.0 [- Z_PLATE [+ t 4.0]] 4.0]]]
+[pub let rs04-plate-cut [fn [angs t] [holes [ring-plate-pts angs] 4.5 [- Z_PLATE [+ t 1.0]] [+ t 2.0]]]]
+
+; ---- output: 9x M5 and 3 pin holes. t = driven part's thickness under the heads ----
+; 3.175 mm sheet: M5x10 on small washers (ISO 7092, 9 x 1): 5.3 to 6.3 mm of thread. 10 mm arm: M5x16, no washer: 5.6 to 6.4.
+; The motor has 6.5 mm minimum.
+[pub let rs04-out-cut [fn [t] [union [holes RS04_OUT_PTS 5.5 [- RS04_OUT_H 1.0] [+ t 2.0]]
+  [holes RS04_PIN_PTS 6.1 [- RS04_OUT_H 1.0] [+ t 2.0]]]]]
+[pub let rs04-out-screws [fn [t washer]
+  [holes RS04_OUT_PTS 8.5 [+ RS04_OUT_H t] [+ washer 5.0]]]]
+
+; ---- placement: spin about the motor axis first, then point the output along an axis ----
+[pub let out-y [fn [x y z spin sy s] [translate x y z [rotate [* -90.0 sy] 0.0 0.0 [rotate 0.0 0.0 spin s]]]]]
+[pub let out-nx [fn [x y z spin s] [translate x y z [rotate 0.0 -90.0 0.0 [rotate 0.0 0.0 spin s]]]]]
+[pub let out-z [fn [x y z spin s] [translate x y z [rotate 0.0 0.0 spin s]]]]
+[pub let out-nz [fn [x y z spin s] [translate x y z [rotate 180.0 0.0 0.0 [rotate 0.0 0.0 spin s]]]]]
