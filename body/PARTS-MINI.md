@@ -77,7 +77,7 @@
 | Part 2 | `../arm/lymb_mini_part2.loon` | 7075, milled | 2 | 248 |
 | Part 3: front plate, rear plate, cup | `../arm/lymb_mini_part3.loon` | 7075 | 2 + 2 + 2 | 72, 100, 44 |
 | Part 4 | `../arm/lymb_mini_part4.loon` | 7075, milled | 2 | 116 |
-| Part 5 | `../arm/lymb_mini_part5.loon` | 7075, milled | 2 | 139 |
+| Part 5 | `../arm/lymb_mini_part5.loon` | 7075, milled | 2 | 106 |
 | J4's stop ring | same | 7075 | 2, plus 2 spare | 11 |
 | Elbow piece | same | 3003-O, 4 mm | 4, plus 4 spare | 1.2 |
 | J2's arc | `../arm/lymb_mini_j2_arcs.loon` | 3003-O, 3.175 mm | 4, plus 8 spare | 1.3 |
@@ -102,10 +102,10 @@
 
 | What | Material | g | Price |
 |---|---|---:|---|
-| All covers: chest 351, pelvis 68, waist 45, legs 610, shoes 70, arms 554 | ASA | 1,698 | |
+| All covers: chest 351, pelvis 68, waist 45, legs 610, shoes 70, arms 520 | ASA | 1,664 | |
 | Head shell, neck cover, neck arms, battery holders | ASA | about 280 | |
 | Clips, saddles, pin holders. The legs' eight cable clips: 4 g. The two plates over the hip cables: 3 g | ASA | small | |
-| **ASA together, without supports and failed prints** | | **about 1,970** | 3 spools of 1 kg, [$26.99](https://www.matterhackers.com/store/c/asa) each, read 2026-12-25, **out of stock:** $80.97 |
+| **ASA together, without supports and failed prints** | | **about 1,940** | 3 spools of 1 kg, [$26.99](https://www.matterhackers.com/store/c/asa) each, read 2026-12-25, **out of stock:** $80.97 |
 | Two ankle sleeves 12 each, gripper pads | TPU 95A | 26 | 1 spool, [$25.99](https://store.anycubic.com/products/tpu-filament), search 2026-12-25 |
 | Gripper shells and jaws, both grippers | PA12, from a print service | 74 | quote needed |
 

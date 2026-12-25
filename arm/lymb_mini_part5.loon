@@ -1,7 +1,7 @@
 ; RING AND PIECES: DO NOT MAKE, no exact STEP of the ring, nothing tested. Pieces are 4 mm sheet, NEVER 5: that jams under the lid and pushes with up to 139 N.m
 ; lymb mini: part 5, right arm, with J4's stop ring and the elbow's two bending pieces. From J4's output to the back of J7's motor. DO NOT MAKE, NOT RELEASED: calculated only.
 ;
-; FRAME     x along the arm from J2's axis, y along J2's axis (+y = front), z away from the body, elbow straight. J4's axis at x 175, its front face at y 24.15, its output at 25.15. J7's back at x 274.8.
+; FRAME     x along the arm from J2's axis, y along J2's axis (+y = front), z away from the body, elbow straight. J4's axis at x 175, its front face at y 24.15, its output at 25.15. J7's back at x 239.8 (35 mm closer than before 2026-12-25).
 ; METAL     part 5 and ring: 7075-T651, milled, certificate needed. Pieces: 3003-O sheet, 4 mm as bought, 4.2 at most, waterjet or milled, no laser, certificate needed.
 ; WHY MILLED  part 5 is notched deep beside the foot and carries the elbow's stop; in sheet it weighs about 400 g. Two set-ups: from outside (y), from J7's end (x). The ring is turned, then milled from the front.
 ; STOP      in a hard fall part 5's notch squashes one piece against the ring's block, about 8 degrees, then the ring's step holds. Pieces are thrown away after that, see arm/study/layout/SHEET.md.
@@ -28,10 +28,10 @@
 [let at4 [fn [o] [translate 175.0 24.15 0.0 [rotate -90.0 0.0 0.0 [rotate 0.0 0.0 a4 o]]]]]
 
 ; ---- part 5: foot on J4's output, beam, disc behind J7 ----
-[let seen #[#[175.000 18.000] #[173.823 17.961] #[172.651 17.846] #[171.488 17.654] #[170.341 17.387] #[169.214 17.045] #[168.112 16.630] #[167.039 16.144] #[166.000 15.588] #[165.000 14.966] #[164.042 14.280] #[163.132 13.533] #[162.272 12.728] #[161.467 11.868] #[160.720 10.958] #[160.034 10.000] #[159.412 9.000] #[158.856 7.961] #[158.370 6.888] #[157.955 5.786] #[157.613 4.659] #[157.346 3.512] #[157.154 2.349] #[157.039 1.177] #[157.000 0.000] #[157.039 -1.177] #[157.154 -2.349] #[157.346 -3.512] #[157.613 -4.659] #[157.955 -5.786] #[158.370 -6.888] #[158.856 -7.961] #[159.412 -9.000] #[160.034 -10.000] #[160.720 -10.958] #[161.467 -11.868] #[162.272 -12.728] #[163.132 -13.533] #[164.042 -14.280] #[165.000 -14.966] #[166.000 -15.588] #[167.039 -16.144] #[168.112 -16.630] #[169.214 -17.045] #[170.341 -17.387] #[171.488 -17.654] #[172.651 -17.846] #[173.823 -17.961] #[175.000 -18.000] #[176.000 -19.000] #[212.000 -19.000] #[232.000 -17.000] #[250.000 -15.000] #[270.000 -9.500] #[274.750 -9.500] #[274.750 10.500] #[270.000 10.500] #[250.000 17.000] #[232.000 17.000] #[212.000 19.000] #[176.000 19.000]]]                                   ; from outside, x-z
-[let side #[#[150.000 26.650] #[204.300 26.650] #[204.300 25.150] #[206.000 25.150] #[216.000 21.000] #[236.000 10.000] #[274.700 10.000] #[274.700 20.510] #[232.000 23.500] #[204.000 35.250] #[150.000 35.250]]]                                   ; from above, x-y
+[let seen #[#[175.000 18.000] #[173.823 17.961] #[172.651 17.846] #[171.488 17.654] #[170.341 17.387] #[169.214 17.045] #[168.112 16.630] #[167.039 16.144] #[166.000 15.588] #[165.000 14.966] #[164.042 14.280] #[163.132 13.533] #[162.272 12.728] #[161.467 11.868] #[160.720 10.958] #[160.034 10.000] #[159.412 9.000] #[158.856 7.961] #[158.370 6.888] #[157.955 5.786] #[157.613 4.659] #[157.346 3.512] #[157.154 2.349] #[157.039 1.177] #[157.000 0.000] #[157.039 -1.177] #[157.154 -2.349] #[157.346 -3.512] #[157.613 -4.659] #[157.955 -5.786] #[158.370 -6.888] #[158.856 -7.961] #[159.412 -9.000] #[160.034 -10.000] #[160.720 -10.958] #[161.467 -11.868] #[162.272 -12.728] #[163.132 -13.533] #[164.042 -14.280] #[165.000 -14.966] #[166.000 -15.588] #[167.039 -16.144] #[168.112 -16.630] #[169.214 -17.045] #[170.341 -17.387] #[171.488 -17.654] #[172.651 -17.846] #[173.823 -17.961] #[175.000 -18.000] #[176.000 -19.000] #[212.000 -17.900] #[221.000 -15.800] #[230.000 -15.000] #[235.000 -9.500] #[239.750 -9.500] #[239.750 10.500] #[235.000 10.500] #[230.000 17.000] #[221.000 17.000] #[212.000 19.000] #[176.000 19.000]]]                                   ; from outside, x-z
+[let side #[#[150.000 26.650] #[204.300 26.650] #[204.300 25.150] #[206.000 25.150] #[216.000 21.000] #[228.000 10.000] #[239.700 10.000] #[239.700 20.510] #[222.000 26.000] #[214.500 30.840] #[204.000 35.250] #[150.000 35.250]]]                                   ; from above, x-y
 ; the edges step in toward the outside for 2 mm of cover: from y 29, 31.4 and 33.5
-[let t1n #[#[180.000 -26.000] #[190.000 -22.500] #[198.000 -19.200] #[206.000 -18.700] #[215.000 -17.000] #[222.000 -17.000] #[222.000 -40.000] #[180.000 -40.000]]] [let t1p #[#[205.000 40.000] #[205.000 24.000] #[215.000 21.000] #[222.000 18.500] #[222.000 40.000]]]
+[let t1n #[#[180.000 -26.000] #[190.000 -22.500] #[198.000 -19.200] #[206.000 -18.100] #[212.000 -16.300] #[222.000 -15.500] #[222.000 -40.000] #[180.000 -40.000]]] [let t1p #[#[205.000 40.000] #[205.000 24.000] #[215.000 21.000] #[222.000 18.500] #[222.000 40.000]]]
 [let t2n #[#[180.000 -22.000] #[190.000 -18.600] #[198.000 -17.000] #[206.000 -16.600] #[212.000 -14.500] #[212.000 -40.000] #[180.000 -40.000]]] [let t2p #[#[180.000 40.000] #[180.000 24.000] #[190.000 22.700] #[206.000 21.200] #[212.000 19.500] #[212.000 40.000]]]
 [let t3n #[#[172.000 -15.300] #[175.000 -15.300] #[180.000 -14.900] #[190.000 -13.600] #[198.000 -13.800] #[210.000 -13.500] #[210.000 -40.000] #[172.000 -40.000]]] [let t3p #[#[172.000 40.000] #[172.000 17.300] #[175.000 17.300] #[190.000 17.800] #[198.000 17.400] #[206.000 16.800] #[210.000 16.500] #[210.000 40.000]]]
 ; the two notches beside the foot: their faces (45 degrees) press on the bending pieces, 6 mm radius in the corner. Metal stays above y 31.5
@@ -51,12 +51,12 @@
 [let foot5 [both [fn [s] [groove s 25.1 28.0 9 31.0 14.5 27.15 0.3]] [both [fn [s] [groove s 26.3 28.6 7 35.0 15.0 28.75 0.6]] [cut2 n1 n2 14.0 31.5 trimmed]]]]
 ; the round lid over both bending pieces: 1.35 above them at every elbow angle, so they can't lift out
 [let lid [cy 175.0 0.0 24.2 31.5 32.8 96]]
-[let body5 [union lid [union [cx 0.0 0.0 22.0 265.0 274.8 96] foot5]]]
+[let body5 [union lid [union [cx 0.0 0.0 22.0 230.0 239.8 96] foot5]]]
 [let out-holes [ring6 [fn [a] [let x [+ 175.0 [* 13.5 [cos [* RAD [+ 30.0 a]]]]]] [let z [* 13.5 [sin [* RAD [+ 30.0 a]]]]] [union [cy x z 1.7 10.0 50.0 32] [cy x z 3.1 32.15 50.0 32]]]]]
 ; left arm: EL05's back holes and RS00's locating pins aren't symmetric, so the mirrored parts need the mirrored pattern here. Everything else is the same
 [let flip-pts [fn [v] [map [fn [p] #[[nth p 0] [- 0.0 [nth p 1]]]] v]]]
 [let j7-holes [fn [pts d x0 x1] [translate x0 0.0 0.0 [rotate 0.0 90.0 0.0 [rotate 0.0 0.0 a7 [holes pts d 0.0 [- x1 x0]]]]]]]
-[let part5-of [fn [pts] [difference [union out-holes [union [j7-holes pts 3.4 260.0 280.0] [j7-holes pts 6.2 208.0 266.3]]] body5]]]
+[let part5-of [fn [pts] [difference [union out-holes [union [j7-holes pts 3.4 225.0 245.0] [j7-holes pts 6.2 208.0 231.3]]] body5]]]
 [pub let part5 [part5-of EL05_BACK_PTS]]
 [pub let part5-l0 [part5-of [flip-pts EL05_BACK_PTS]]]     ; still in the right arm's frame, mirrored in lymb_mini_left.loon
 

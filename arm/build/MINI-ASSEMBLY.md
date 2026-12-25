@@ -44,10 +44,10 @@ Written for the right arm. "Front" is the robot's front, "outside" is away from 
 | 16 | J4's motor onto part 4 | 4x M3x8 cap head, from the back | open |
 | 17 | Stop ring onto J4, two 3 mm pins. The thread behind the solid block stays empty | 5x M3x6 countersunk | open |
 | 18 | On the bench: J7's motor onto part 5. The key reaches two screws through the channels in the beam | 4x M3x16 cap head | open |
-| 19 | Printed clip onto J7's front, saddle on part 5's beam | 2x M3x6 countersunk for the clip | open |
+| 19 | Printed clip onto J7's front, saddle on the rim of part 5's disc, on the outer side. Left and right saddle are different | 2x M3x6 countersunk for the clip | open |
 | 20 | Two soft elbow pieces into the ring, one at each end, each behind its small bump | | |
 | 21 | Part 5 onto J4, a drop of thread locker each | 6x M3x12 low head | 0.8, then **1.5** |
-| 22 | Crimps and plugs: short branches to J2 and J3, then J4's plug with the chest's wires and the four 290 mm wires to J7. J7's plug also takes the four 540 mm wires to the hand | | |
+| 22 | Crimps and plugs: short branches to J2 and J3, then J4's plug with the chest's wires and the four 300 mm wires to J7. J7's plug also takes the four 540 mm wires to the hand | | |
 | 23 | Ties at the saddle and the clip. Spacer onto J7's pins, three 4 x 8 pins in its other end. Wind the wires round it, 420 mm, tie | | |
 | 24 | Solder the hand's four wires to its pins (skul's part), then the hand's arm half and the spacer onto J7 | 6x M4, cut to 41.4 | open |
 

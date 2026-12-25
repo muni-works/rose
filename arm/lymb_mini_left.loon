@@ -12,6 +12,7 @@
 [use arm.lymb_mini_j2_arcs [lid]]
 [use arm.lymb_mini_part4 [part4]]
 [use arm.lymb_mini_part5 [part5-l0 ring-l0]]
+[use arm.lymb_mini_j7 [saddle]]
 [use arm.lymb_mini_cover_upper [upper-shell upper-lid]]
 [use arm.lymb_mini_cover_elbow [elbow-shell elbow-lid elbow-cap]]
 [use arm.lymb_mini_cover_forearm [fore-shell fore-lid]]
@@ -28,6 +29,7 @@
 [pub let part4-l [mz part4]]
 [pub let part5-l [mz part5-l0]]
 [pub let ring-l [mz ring-l0]]
+[pub let saddle-l [mz saddle]]            ; printed, leads J7's wires. Spacer and clip are the same on both arms
 ; covers, printed
 [pub let upper-shell-l [mz upper-shell]]
 [pub let upper-lid-l [mz upper-lid]]

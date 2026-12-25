@@ -1,6 +1,6 @@
 # lymb mini, 383 mm arm: software limits
 
-Decided by the coordinator, 2026-12-24. Calculated from the drawn metal, covers and the agreed chest. Not measured, not tested. **Replaces all earlier J2 numbers.** -3, -2.5, -172.5, -179 and -189 from older notes don't count any more.
+Decided by the coordinator, 2026-12-24. Calculated from the drawn metal, covers and the agreed chest. Not measured, not tested. **The limits stay as they are with the shorter forearm** (2026-12-25), only the torques changed. **Replaces all earlier J2 numbers.** -3, -2.5, -172.5, -179 and -189 from older notes don't count any more.
 
 **For now no arm goes above 60 degrees, in any direction, on any robot, neither powered nor lifted by hand and let go** (coordinator, 2026-12-24). Parts 4 and 5 don't hold J1's full stop yet ([table](SHEET.md#every-part-against-every-stop)). **60 only holds while the robot hangs upright, less than 10 degrees of lean** ([why](../../../body/STOPS.md#before-the-hoist-sessions)). The larger ranges below are what the drawn metal allows, not what's released.
 
@@ -38,7 +38,7 @@ Not to scale. A number closer to zero than -12.5 is never a valid limit: it lies
 - The program slows J2 down so it enters a slow zone with at most 10 deg/s. **That has to be in before J2 is powered for the first time.**
 - When J2 is in the lower slow zone and another arm joint or the body moves fast, J2 goes out to -15.5 first. Arm swing must not knock on the arc.
 - **The program has to notice a stuck J2.** A program rule: it protects the arcs only while the program runs. Wording agreed with nerv on paper, not written. **Test it without load first, then with a dead weight.** Stuck is when this lasts longer than 0.2 s:
-  1. **Between the slow zones:** the target is moving or has moved within the last second, it's more than 3 degrees from the measured angle, and J2 has moved less than 0.5 degrees towards it, whatever the torque. A torque threshold wouldn't work here: lifting 0.35 kg level leaves only 2.1 of the 8.5 N·m, so it would never trip. The arm's weight is always sent along as torque, so a healthy arm shouldn't lag 3 degrees without moving. If the bench shows that it does when starting up, the 3 degrees get raised. Then J2 **holds where the arm is:** target = measured angle, extra torque = only the calculated weight, not the last measured torque, so it doesn't keep pushing against whatever or whoever is in the way.
+  1. **Between the slow zones:** the target is moving or has moved within the last second, it's more than 3 degrees from the measured angle, and J2 has moved less than 0.5 degrees towards it, whatever the torque. A torque threshold wouldn't work here: lifting 0.35 kg level leaves only 2.7 of the 8.5 N·m, so it would never trip. The arm's weight is always sent along as torque, so a healthy arm shouldn't lag 3 degrees without moving. If the bench shows that it does when starting up, the 3 degrees get raised. Then J2 **holds where the arm is:** target = measured angle, extra torque = only the calculated weight, not the last measured torque, so it doesn't keep pushing against whatever or whoever is in the way.
   2. **Lower slow zone:** torque over 5 N·m. Then J2's torque is **cut.** The hanging arm drops 3 degrees at most. J2 stays off until someone has looked at the arcs.
   3. **Upper slow zone:** torque over 5 N·m. Then J2 **holds** as in 1, with 5 N·m at most. **Never cut there: a raised arm would fall all the way.**
   - **Holding ends** (coordinator, 2026-12-24): after it the arm is lowered slowly or gets a normal Stop, within the time and temperature limits [below](#j2s-torque).
@@ -71,7 +71,7 @@ Check again when the covers or the chest change.
 
 - **Short: 8.5 N·m. Lasting: 6. First tests: 6, with nothing in the hand** (coordinator, 2026-12-24). J2 is one RS02.
 - **Where the 6 comes from:** RobStride's figure for a stalled RS02 on a 260 x 280 mm plate in 25 C air (manual 260713, p. 10, table in [MINI-POWER.md](../../build/MINI-POWER.md#heat-how-long-j1-can-hold-the-arm-out)). Our arm cools worse, so it may be less.
-- **Holding level takes 4.8 N·m empty and 6.4 with 0.35 kg, so level with a load needs a time limit. 1 minute at most above 6 N·m** (coordinator, provisional), then the program lowers the arm by itself. Not measured.
+- **Holding level takes 4.3 N·m empty and 5.8 with 0.35 kg since the forearm is 35 mm shorter** (2026-12-25, was 4.8 and 6.4). That's just under the lasting 6, too close to drop the time limit. **1 minute at most above 6 N·m** (coordinator, provisional), then the program lowers the arm by itself. Not measured.
 - **The motor's own temperature is the real limit,** the same as [J1's rule](../../build/MINI-POWER.md#heat-how-long-j1-can-hold-the-arm-out):
   | J2's own reading | what the program does |
   |---|---|
@@ -86,7 +86,7 @@ Calculated with nerv, not measured. The torque limits stay as they are: nobody h
 
 - **It slows down, it doesn't drop:** the arm stays under power the whole time (coordinator).
 - Joints driven against their load: target speed to zero in a 100 ms ramp.
-- **Joints that are being lowered: 300 ms,** at most 8.3 N·m at J2 with 0.35 kg. From 2.5 rad/s that takes 21 degrees. In the first tests, 6 N·m and an empty hand: lower at 1.5 rad/s at most, 240 ms, 10 degrees.
+- **Joints that are being lowered: 300 ms,** at most 7.5 N·m at J2 with 0.35 kg (8.3 with the longer forearm). From 2.5 rad/s that takes 21 degrees. In the first tests, 6 N·m and an empty hand: lower at 1.5 rad/s at most, 240 ms, 10 degrees.
 - **Those 21 degrees aren't free everywhere,** the forearm can reach the chest inside J1's and J2's limits. So the planner keeps them: 2.5 rad/s only with 21 degrees left to the limit or the body, less in proportion to the square root of what's left.
 
 ## J3
