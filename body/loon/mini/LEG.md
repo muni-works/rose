@@ -49,7 +49,7 @@ Motors per leg: RS06 at hip pitch, hip yaw and knee, two RS00 at the ankle. Hip 
 - **Weight that could still come off, nothing cut now,** guesses per robot: pelvis halves 100 g, chest deck 100, lower thigh round the knee motor 100, shin 80, foot plate 50. The chest deck first: it gets drawn at the thickness it needs.
 - **Weights in the simulation from 24 December:** 27.26 kg in all, with the current arms, head, thicker thighs, hip spacers and the new pelvis. Nothing weighed.
 - **Hip arm:** drawn, see [`PELVIS.md`](PELVIS.md), "New hip arm".
-- **Upper thigh with a solid turn stop, 1 mm grid, new weights:** 1.55 without and 1.89 with the stop force at 400 N.m. Front plate 12 thick, lower plate 11 (8 under the roll motor), 252 g. The falls gave up to 397 at the turn stop. **The block on the lower thigh's ring:** 30 mm long, from 33 to 47 mm out, 10 high, corners rounded with 3, two per leg, about 12 g each, with a way through for the motor screw under it. 1.73 at 400 N.m (0.5 mm grid, pressed evenly over the contact). A block of 16 x 9.5 x 10, enough by hand, only had 1.1 to 1.2. The rare hits near 400 are real leg positions: squatting on one planted foot, leg turned 46 degrees.
+- **Upper thigh with a solid turn stop:** drawn, see "New upper thigh". The falls gave up to 397 at the turn stop. **The block on the lower thigh's ring:** 30 mm long, from 33 to 47 mm out, 10 high, corners rounded with 3, two per leg, about 12 g each, with a way through for the motor screw under it. 1.73 at 400 N.m (0.5 mm grid, pressed evenly over the contact). A block of 16 x 9.5 x 10, enough by hand, only had 1.1 to 1.2. The rare hits near 400 are real leg positions: squatting on one planted foot, leg turned 46 degrees.
 - **Steps instead of spacers:** the RS06's output disc stands 1.5 mm out of its housing. The room to the plate is filled by a step milled on the part itself, no loose rings. The screw heads sit deeper, so the screws stay short and the joint stays at the disc.
 - **Ankle rod: sized for 2.7 kN.** 96 falls on the hoist gave 2.57 at most, 2.52 with the new weights, with the give of crank, rod and foot part and an almost rigid gearbox.
 - **Rod end M5: its thread is too weak on paper,** 1.2 with a friction of 0.10 in the ball. **M6 it is,** 1.75. The calf gets 0.9 mm wider for it.
@@ -63,6 +63,16 @@ Motors per leg: RS06 at hip pitch, hip yaw and knee, two RS00 at the ankle. Hip 
 | free fall | 371 N.m | 15.4 J | 113.8 |
 
 - **The parts are still calculated with the higher loads, 408 and 475 N.m.** The lower value with the strap lowers nothing.
+
+## New upper thigh
+Drawing: `thigh_upper.loon`, parts `thigh-upper-l` and `-r`. It replaces `cnc-thigh-upper` of `leg_mech.loon`. **Do not make yet:** the exact STEP file is missing and nobody has measured a real motor.
+
+- **297 g each** (105.9 cm3), one piece, milled 7075-T651. The two steps to the motors' discs are part of it, about 50 g, no loose rings.
+- **Shape:** front plate 12 thick, lower plate 10, 8 under the roll motor. It stays inside the cover's room.
+- **Margin 1.51** against yielding, calculated on the drawing's own shape, 1 mm grid, simulated hoist falls. With the turn stop pressing at 400 N.m: 1.85. Nose for the sideways bars: 2.3 (0.5 mm grid, worst 5 mm3).
+- **Screws:** 6x M4x16 class 12.9 and three 4 mm pins at each of the two motors. The lower six go in first, the roll motor covers them.
+- **Air:** 1.0 mm to the hip arm from 24 in to 46 out, 0.5 to the lower thigh until the turn stop meets at 45 degrees.
+- **Both exported STL files match the drawing:** nowhere more than 0.1 mm apart.
 
 ## New lower thigh
 Drawing: `thigh_lower.loon`, parts `thigh-l` and `thigh-r`. It replaces `cnc-thigh-lower` of `leg_mech.loon`. **Do not make yet:** the exact STEP file is missing and nobody has measured a real motor.

@@ -16,7 +16,7 @@
 | Neck bracket (1) | 5052 sheet, 6 mm, two folds, radius 10 | fine 2.0 | 166 | drawn |
 | Pelvis halves (2), waist cage (1) | milled 7075 | coarse 2.2 and 1.55, [`PELVIS.md`](PELVIS.md) | 326, 228 | drawn |
 | Hip arm (2) | milled 7075 | fine 1.57, [`PELVIS.md`](PELVIS.md) | 329 | drawn |
-| Upper thigh (2) | milled 7075 | fine 1.55 | about 252 | strength model only |
+| Upper thigh (2) | milled 7075 | fine 1.51, [`LEG.md`](LEG.md) | 297 | drawn |
 | Lower thigh (2) | milled 7075 | fine 1.50, [`LEG.md`](LEG.md) | 523 | drawn |
 | Shin (2) | milled 7075 | coarse, **below 1.5 in 23 of 95 simulated falls,** see [`LEG.md`](LEG.md) | 559 | drawn |
 | Foot (2) | milled 7075 | fine 1.51 | 294 | drawn |
