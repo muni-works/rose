@@ -5,8 +5,8 @@
 ## Parts
 | Part | Made from | Grams | How |
 |---|---|---:|---|
-| Front upright | 7075-T6 plate, 8 mm | 460 | waterjet or routed, not laser. Eight M4 threads for the shoulder plates in its slanted edges, four per side |
-| Rear upright | 7075-T6 plate, 10 mm | 706 | the same |
+| Front upright | 7075-T6 plate, 8 mm | 458 | waterjet or routed, not laser. Eight M4 threads for the shoulder plates in its slanted edges, four per side |
+| Rear upright | 7075-T6 plate, 10 mm | 705 | the same |
 | Deck | 7075-T6 plate, 8 mm | 148 | flat, all holes from above |
 | Four angles | 6061-T6 angle, 22 x 22 x 4, 41 long | 17 each | sawn and drilled |
 | Hub | 7075-T6 bar | 162 | turned, then drilled and its two noses milled |

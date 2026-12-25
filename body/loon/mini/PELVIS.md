@@ -73,6 +73,15 @@ Drawing: `pelvis_halves.loon`, run like the other one. The old plate and bracket
 - **Motor plugs:** a notch 17 wide in the cage's flange, front and back.
 - **Order:** on the bench the outer clamping ring goes onto the hub first, then the bearing, then the inner clamping ring. The hub goes into the cage from above, hub screws, then the outer ring's screws. Turn the hub to reach those under its noses. The deck goes on last.
 
+## Waist cover
+Drawing: `waist_cover.loon`. **Do not print yet.** The oval Cam picked. One ring, it stands still while the chest turns above it.
+
+- **Shape:** 100 wide, 105.8 deep, wall 1.8, lower edge rounded.
+- **Weight:** 45 g in ASA.
+- **No screws:** four catches click into the cage's windows left and right. Press front and rear together to put it on or take it off, while the deck is off.
+- **Margin:** the cage gets no new holes, it stays at 1.50.
+- **Leg cables:** a flat strip in front and one behind, between cage and cover, 0.7 of air outside. For them there's a notch inside the hip cover's top edge and a bevel at the lower edge of both chest uprights. Neither shows.
+
 ## New hip arm
 Drawing: `hip_arm.loon`, parts `hip-arm-l` and `-r`. It replaces `cnc-hip-arm-l/r` of `pelvis_mech.loon`. **Do not make yet:** the exact STEP file is missing and nobody has measured a real motor.
 
