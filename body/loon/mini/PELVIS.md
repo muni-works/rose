@@ -93,6 +93,16 @@ Drawing: `hip_arm.loon`, parts `hip-arm-l` and `-r`. It replaces `cnc-hip-arm-l/
 - **Air over the whole swing, 50 back to 120 forward:** 1.0 mm to the pelvis half, 1.4 to its cover. The nose ends at 31.5 mm from the axis, longer it hits the cover's bottom edge.
 - **Both exported STL files match the drawing:** nowhere more than 0.01 mm apart.
 
+### Hip arm covers
+Drawing: `hip_arm_cover.loon`. **Do not print yet.** Outer and inner piece, left and right mirrored.
+- **Shape:** the approved one, wall 1.8. Beside the roll motor up to 1.4 mm flatter, the upper thigh swings past there. Open underneath, where the thigh's metal passes, and towards the pelvis.
+- **Seam:** straight down the back, in line with the leg top's inner edge.
+- **Weight:** 57 g per leg in ASA.
+- **Screws:** outer piece one M2.5x16 from behind and one M2.5x8 from the front, inner piece one M2.5x8 from the front and two hidden tongues. All flat head, into threads 7 deep in the hip arm. The front ones sit behind the thigh's front cover. The one behind shows, flush.
+- **Margin of the hip arm with these threads:** 1.57, unchanged.
+- **Order:** outer piece from outside, inner piece from between the legs with the leg swung out at least 20 degrees, then the thigh's covers.
+- **Air:** 0.5 to the metal it sits on, 0.2 in one corner, 0.8 to the upper thigh from 24 in to 46 out, 1.0 to the thigh covers, 0.8 to the pelvis cover from 50 back to 120 forward.
+
 ## Why it changed
 - **The old parts had no motor holes,** and held the RS06 from the back, where it has none.
 - **Folded sheet isn't strong enough for the waist bracket.** My first redraw used 3.2 mm folded sheet. The motor's load peels its tabs off: margin 0.25.
@@ -173,7 +183,7 @@ A motor can't be changed without undoing the later steps. The order comes from t
 - **The next line is about the old waist.** Once the new chest and hips are built, the 70 x 86 mm bearing at the waist takes this load instead of the motor's. The rule of one raised arm at a time stays until that bearing is calculated with its data sheet.
 - **The waist motor's own bearing carries the whole upper body,** up to about 165 N.m of tilt when two raised arms fall (scaled, see above). The maker gives no rating; estimate in [`CHEST.md`](CHEST.md).
 
-Not drawn yet: pads for the brake resistors, holes for the covers.
+Not drawn yet: pads for the brake resistors.
 
 ## The exported shapes
 Each exported file is checked on its own before use. Each part's shape was written a second time as a plain inside/outside test, and the STL compared with it on a 0.6 x 0.6 x 0.5 mm grid.
