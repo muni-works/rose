@@ -266,3 +266,4 @@ On paper, nothing drawn for making. Details in `body/chest-plan/NARROW.md` in [#
 | 2026-12-25 | **Mini thigh: fuller at the back above the knee.** The slope there is 44 degrees, up to 9 mm fuller than in the knee picture | Cam | "Lgtm". The lower thigh's rear post needs the room |
 | 2026-12-25 | **Mini knee as drawn:** shallower bow in front, 7 mm groove beside the roll on the inside of the leg | Cam | "beautiful" |
 | 2026-12-25 | **Mini hip: the leg's cable is fully hidden.** A flat strip lies coiled between pelvis and hip arm. The forward/back stops become one bridge over it, with two 4 mm bars each instead of one of 5.5 | Cam | "Fully hidden", chosen over a loop that shows. The outside and the leg's swing stay as they are |
+| 2026-12-25 | **Mini forearm 35 mm shorter.** From the elbow to the hand's face it is now 144 instead of 179. Upper arm, elbow and hand stay | Cam | "Yes, it's much better", from a picture. With the gripper on, the arms looked too long |

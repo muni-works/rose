@@ -27,7 +27,7 @@ Files are in `arm/`, the left arm's shapes in `lymb_mini_left.loon`. **Right and
 | 2 | `lymb_mini_part2.loon` | 7075-T651 | 1 | 248 g | $520 |
 | 3: front plate, rear plate, cup | `lymb_mini_part3.loon` | 7075-T651 | 1 + 1 + 1 | 72 + 100 + 44 g | $490 together |
 | 4 | `lymb_mini_part4.loon` | 7075-T651 | 1 | 116 g | $250 |
-| 5 | `lymb_mini_part5.loon` | 7075-T651 | 1 | 139 g | $250 |
+| 5 | `lymb_mini_part5.loon` | 7075-T651 | 1 | 106 g | $250 |
 | J4's stop ring, **do not make yet** | `lymb_mini_part5.loon` | 7075-T651 | 1, and 1 spare | 11 g | $80 |
 | elbow pieces, same on both arms | `lymb_mini_part5.loon` | 3003-O, 4 mm sheet, **not 5** | 2, and 2 spare | 1.2 g | $15 a pair |
 | J2's arcs, same on both arms | `lymb_mini_j2_arcs.loon` | 3003-O, 1/8 inch sheet (3.175) | 2, and 4 spare | 1.3 g | $8 |
@@ -45,11 +45,11 @@ Ordinary printer, PETG or ASA, 0.4 nozzle. Not in the sum.
 | part | file | per arm | |
 |---|---|---:|---|
 | clip for the hand's wire on J7's front, same on both arms | `lymb_mini_j7.loon` | 1 | solid |
-| saddle for the wire on part 5's beam, same on both arms | `lymb_mini_j7.loon` | 1 | solid |
+| saddle for the wire on the rim of part 5's disc, **left and right differ** | `lymb_mini_j7.loon` | 1 | 1.2 g, solid, standing on its flat end |
 | shoulder cover, front and rear half | `lymb_mini_cover_shoulder.loon` | 2 | 29 + 30 g, standing on the seam, support inside under the round cap. Snap together, no screws. Go on before the upper arm cover |
 | upper arm cover: outer shell and lid | `lymb_mini_cover_upper.loon` | 2 | 40 + 34 g, standing on the elbow end. Support only under the round top. Two screws at the back, two snaps |
 | elbow cover: outer shell, lid and a small cap under J4's round end | `lymb_mini_cover_elbow.loon` | 3 | 32 + 10 + 5 g. One screw at the back, three snaps |
-| forearm cover: outer shell and lid | `lymb_mini_cover_forearm.loon` | 2 | 58 + 39 g, standing on the wrist end, 210 tall. Support only under the round end. One screw at the back, three snaps |
+| forearm cover: outer shell and lid | `lymb_mini_cover_forearm.loon` | 2 | 48 + 32 g, standing on the wrist end, 175 tall. Support only under the round end. One screw at the back, three snaps |
 
 **Covers: do not print yet,** the seams may still change. The left ones are mirror images, in `lymb_mini_left.loon`. The outside is the chosen look, `arm/lymb_mini.loon`.
 
@@ -115,8 +115,8 @@ Lengths are from the drawing plus room to work, the piece in the chest is a gues
 |---|---|---:|
 | 16 AWG silicone, 2.18 thick, red and black: chest to J4 | 2 x 1.6 m, and four 0.1 m branches to J2 and J3 | 7.2 m |
 | 26 AWG silicone, 0.99 thick, two colors: the same way, CAN | 2 x 1.6 m, and four 0.1 m branches | 7.2 m |
-| 20 AWG ETFE, 1.27 thick, 200 C (M22759/44-20): J4 to J7 to the hand | 2 x 0.29 m and 2 x 0.54 m | 3.4 m |
-| 22 AWG ETFE, 1.09 thick (M22759/44-22 or /32-22): the same way, CAN | 2 x 0.29 m and 2 x 0.54 m | 3.4 m |
+| 20 AWG ETFE, 1.27 thick, 200 C (M22759/44-20): J4 to J7 to the hand | 2 x 0.30 m and 2 x 0.54 m | 3.4 m |
+| 22 AWG ETFE, 1.09 thick (M22759/44-22 or /32-22): the same way, CAN | 2 x 0.30 m and 2 x 0.54 m | 3.4 m |
 | plug XT30(2+2)-F: J2, J3, J4, J7 | 4 | 8 |
 | J1's own plug and the plug at the board | on the chest's side | rose |
 | crimp barrels: J2 and J3, power and CAN | 8, size not picked | 16 |
@@ -126,25 +126,25 @@ Lengths are from the drawing plus room to work, the piece in the chest is a gues
 The way and every length: [SHEET.md](../study/layout/SHEET.md#wire-from-j4-to-the-hand). J4 and everything after it gets no power from the port until that's decided in writing.
 
 ## Is everything there?
-Checked 2026-12-24. All 46 different pieces for both arms were exported fresh and compared with their drawings. Every file is closed. "Off" is the deepest wrong spot of right and left together, in mm. An exact STEP is what a milling shop needs, and no STEP has been measured yet.
+Checked 2026-12-24. All 46 different pieces for both arms were exported fresh and compared with their drawings. Every file is closed. Part 5, forearm cover and saddle again on 2026-12-25 with the shorter forearm, 47 pieces now: the saddle has a left and a right one. "Off" is the deepest wrong spot of right and left together, in mm. An exact STEP is what a milling shop needs, and no STEP has been measured yet.
 
 | part | drawn, right and left | off | exact STEP | in this list | still missing |
 |---|---|---:|---|---|---|
-| shoulder plate | yes | 0.002 | yes | yes | rose's final uprights |
+| shoulder plate | yes | 0.002 | yes | yes | |
 | J1's stop block | yes | 0.001 | no | yes | STEP |
 | 2 | yes | 0.011 | no | yes | STEP |
 | 3, front plate | yes | 0.001 | no | yes | STEP |
 | 3, rear plate | yes | 0.001 | no, none at all | yes | STEP |
 | 3, cup | yes | 0.003 | yes | yes | |
 | 4 | yes | 0.001 | no | yes | STEP |
-| 5 | yes | 0.010 | no | yes | STEP |
+| 5 | yes | 0.012 | no | yes | STEP |
 | J4's stop ring | yes | 0.083 | no | yes | STEP. Its channel may only be 0.05 off, so this file isn't good enough |
 | elbow pieces, J2's arcs | yes, same on both arms | 0.001 | yes | yes | |
 | lid of J2's stop | yes | 0.003 | yes | yes | |
 | J2's bearing pin | yes, same on both arms | 0.001 | yes | yes | |
 | J7's spacer | yes, same on both arms | 0.001 | yes | yes | |
-| clip and saddle, printed | yes, same on both arms | 0.004 | not needed | yes | |
-| covers, 9 pieces per arm, 277 g | yes | 0.027 | not needed | yes | wrist: soft or with a step |
+| clip and saddle, printed | yes, clip same on both arms | 0.011 | not needed | yes | |
+| covers, 9 pieces per arm, 260 g | yes | 0.027 | not needed | yes | |
 | motors, bush, screws, pins | | | | yes, screws match the drawings | 4 RS02, 2 RS00 and 1 EL05 to buy |
 | wires and plugs | the way is drawn | | | yes | crimp size, and the mock-up with real wire |
 | assembly order | [MINI-ASSEMBLY.md](MINI-ASSEMBLY.md) | | | | most torques, they need real motors |
