@@ -103,7 +103,7 @@ Code: `ipse` branch `claude/brain-bench`, `crates/ipse-sim/examples/brain_bench.
   share a leg or arm bus, which slows that bus further (9 motors: about 350-420 Hz) and shares its 10 A port.
 - **Port and input current (new with nerv).** Each port is 10 A continuous, 20 A for 200 ms; the input is 30 A continuous
   (`nerv/VALUES.md`). Not yet checked against the full body's legs.
-- **Two packs.** nerv has one pack input. Switching between two packs needs the separate board in `battery/README.md`.
+- **Two packs.** nerv has one pack input. Switching between two packs needs the separate board in [`battery/README.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/battery/README.md).
 
 - Limb-current numbers for max (rana-190) to size the hybrid connector and the spine's copper.
 - Board outline and mounting in each torso (the limb controller's lesson: envelope first).

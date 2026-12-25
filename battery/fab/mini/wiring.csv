@@ -1,4 +1,0 @@
-node,from_group,to_group,face,link,sense
-0,-,[0],A,B- 16 AWG,BMS B0 / B-
-1,[0],[1],B,8 mm strip,BMS B1
-2,[1],-,A,B+ main lead via fuse to connector,BMS B2

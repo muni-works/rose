@@ -28,8 +28,6 @@ otherwise. Muni's overall plan, and where rose sits in it, is at
 | [`mini/head/`](mini/head) | cortex, the head: a detachable module with the compute, battery, cameras, mics and a screen face, which docks on the neck or sits on a desk. Spec in [`SPEC.md`](head/SPEC.md); the "node" redesign, locked at v1.21 for a first print, in [`NODE-BRIEF.md`](head/NODE-BRIEF.md). |
 | [`arm/`](arm) | lymb, a RobStride table arm that is also rose's arm. Current revision v10.8 ([`V10.8.md`](arm/V10.8.md)); v9 is kept bit-identical with a complete fab package. |
 | [`electronics/`](electronics) | The boards: [`nogn/`](electronics/nogn) (the brain), [`brain/`](electronics/brain) (superseded by nogn, kept for reference), [`nerv/`](electronics/nerv) (one per robot: power, stop and the motor buses; this board is for the mini, the full body needs its own power layout, see [`mini/power/POWER.md`](mini/power/POWER.md)), [`limb-controller/`](electronics/limb-controller) (superseded by nerv), and [`brand/`](electronics/brand) (logo footprints for board art). |
-| [`frog/`](frog) | frog, a 12-DoF research quadruped built from rose's limb module, cortex head, nerv and battery: sizing, CAD, renders, BOM and price ([`FROG.md`](frog/FROG.md)). Design study. |
-| [`sizing/`](sizing) | The size ladder ([`family.py`](sizing/family.py)) and the mega actuator sizing ([`MEGA-SIZING.md`](sizing/MEGA-SIZING.md)). |
 
 [`DECISIONS.md`](DECISIONS.md) lists what's been decided, by whom and why. A decision that isn't there doesn't exist.
 
@@ -56,7 +54,6 @@ A few scripts read sibling checkouts under `~/Developer` (for example the Booste
 K1 reference meshes in `body/k1.py`). `*.step` files are in Git LFS.
 
 ```bash
-python3 sizing/family.py                       # the size ladder
 
 cd body
 python3 fab/make.py                            # plates (DXF), shells (STL), glass
@@ -107,7 +104,7 @@ walking spends most of its time on one foot and every landing lands on one.
 This ladder (1200 / 1750 / 2000 mm, 22 DOF everywhere) is the August sizing
 decision. The current body does not match it everywhere: its mini is 100 cm, its
 full knee uses RS04 (120 N·m peak) to match Booster T2's knee class, and the
-latest mega sizing ([`MEGA-SIZING.md`](sizing/MEGA-SIZING.md)) is 1.95 m.
+latest mega sizing ([`MEGA-SIZING.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/sizing/MEGA-SIZING.md)) is 1.95 m.
 
 ### Actuator envelopes
 
@@ -115,7 +112,7 @@ When this table was sized, only four actuators had verified envelopes: X6-60,
 X4-36, X4-10 (vendor STEP + the X-series V4 manual) and rana-100 rev D
 (⌀100 × 44). For the larger ones `family.py` has torque but no dimensions, so
 its packing check fails closed instead of inventing housings, and full's mass is
-an estimate scaled from X6-60 by torque. [`rose_full_layout.py`](sizing/rose_full_layout.py)
+an estimate scaled from X6-60 by torque. [`rose_full_layout.py`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/sizing/rose_full_layout.py)
 has since taken X8 to X15 envelopes from vendor drawings for an 1800 mm layout;
 `family.py` has not been updated to use them. rana-140 and rana-190 have no housing drawings
 in this repo.
@@ -124,7 +121,7 @@ in this repo.
 
 Unitree announced **Superman** on 17 Aug 2026: a claimed 2.0 m standing jump and
 12.66 m/s top speed on 0.85 m legs and 360 N·m joints. Company demo, no independent
-verification. Still, it is the number to design against, so [`family.py`](sizing/family.py)
+verification. Still, it is the number to design against, so [`family.py`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/sizing/family.py)
 puts vendor limits against it rather than picking a target by feel.
 
 **rose mega is speed-limited, not torque-limited.** rana-190 has torque to spare
@@ -169,7 +166,7 @@ work slowly and release fast. A bigger rana is not one of them.
   [`head/CORTEX.md`](head/CORTEX.md)); the bench measurements still to take are
   listed in [`head/MEASURE.md`](head/MEASURE.md).
 - **The rana actuators that mega depends on are not built**
-  ([`sizing/MEGA-SIZING.md`](sizing/MEGA-SIZING.md)). The rana figures above are
+  ([`sizing/MEGA-SIZING.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/sizing/MEGA-SIZING.md)). The rana figures above are
   design values.
 - **The jump model** is planar, knee-dominated and first-order: vendor limits in,
   a number out, no controller search. It ignores the hip and ankle contributions

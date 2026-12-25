@@ -30,7 +30,7 @@ import math
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sizing'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rose_full_layout import cloud   # noqa: E402
 
 G = 9.81

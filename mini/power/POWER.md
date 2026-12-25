@@ -195,4 +195,4 @@ Each ankle motor, 1:1 linkage, walking slowly (scaled):
 ## Scripts
 `load.ts` (ports and pack), `regen.ts` (braking), `ankle.ts` (ankles, mini worst case), `split.ts` (where the walking power goes), `port-times.ts` (how long a leg port stays above a current), `reserve.ts` (walking time, stumble on a weak pack). Each takes the recordings as arguments; they are not in this repo:
 `node --experimental-strip-types load.ts TRACE.booster.tsv...`
-Motor constants: Kt, rated and peak torque from the RobStride manuals; winding resistance from `arm/thermal_v10.py` and `frog/sim/src/sizing.rs`. Every motor is capped at its peak torque in `load.ts`.
+Motor constants: Kt, rated and peak torque from the RobStride manuals; winding resistance from `arm/thermal_v10.py` and [`frog/sim/src/sizing.rs`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/frog/sim/src/sizing.rs). Every motor is capped at its peak torque in `load.ts`.

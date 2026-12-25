@@ -4,7 +4,7 @@
 
 **The files in this folder are broken or unchecked. Don't slice, send or print any of them, including the copies inside `skul-mini.zip` and `skul-pro.zip`.**
 
-Checked 2026-12-22 with `kywy/tools/stlcheck.rs`:
+Checked 2026-12-22 with [`kywy/tools/stlcheck.rs`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/kywy/tools/stlcheck.rs):
 
 | Part | Status | Open edges | Non-manifold | Flipped | Bodies | Volume |
 | --- | --- | --- | --- | --- | --- | --- |

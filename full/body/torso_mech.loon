@@ -130,7 +130,7 @@
   [fold-u #[ring [tab 45.0] [tab 135.0] [tab -45.0] [tab -135.0]]]]]
 
 ; ---- 4. Muni internal payload bays (hart 12S + nerv mainboard + dual torc pro + neck torc mini) ----
-[let hart-battery [bx -28.0 -52.0 268.0 52.0 52.0 382.0]]           ; 80 x 104 x 114 mm (~0.95 L; placeholder, smaller than either 48 V pack in battery/DESIGN.md)
+[let hart-battery [bx -28.0 -52.0 268.0 52.0 52.0 382.0]]           ; 80 x 104 x 114 mm (~0.95 L; placeholder, smaller than either 48 V pack in battery/DESIGN.md, tag mini-look-locked-2026-12-25)
 [let nerv-board   [bx -58.0 -48.0 286.0 -40.0 48.0 386.0]]          ; 96 x 100 x 18 mm compute stack on spine
 ; Dual torc pro (60 mm, A2.4 4x M2.5 @ Ø48 BCD +/-28/+/-152 deg) bolted flat to torso-spine (x=-60.825) on 6.825 mm standoffs
 [let TORSO_TORC_X -54.0]

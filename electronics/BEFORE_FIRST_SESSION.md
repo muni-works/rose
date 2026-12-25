@@ -84,6 +84,3 @@
 | [Head print](../head/print/PRINT.md), full and mini: tub, floor, grilles | being checked | skul | exported again and checked |
 | `head/fab/cortex/print/` | older, shallower head | skul | never, superseded |
 | `head/fab/node/` | not measured | skul | measured |
-| [Old head pack](../battery/fab/skul/DO_NOT_PRINT.md): case, jig, `strips.dxf` | plug doesn't fit | hart | never, superseded |
-| [frog](../frog/FROG.md) plates, all sizes | bolt to the backs of the motors | rose, unless rose objects | mounts redesigned |
-| [kywy](../kywy/fab/README.md): every part | parked by Cam, shapes not checked | **closed** | not to be built while it's parked |

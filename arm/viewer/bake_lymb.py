@@ -726,7 +726,7 @@ def bake(name, out_root, work_root, ar_only=False):
     # The arm's generator, from a copy: importing it must not write into the checkout it is read from.
     src = os.path.join(work_root, 'src', 'arm')
     if not os.path.isdir(src):
-        for d in (ARM, os.path.join(ARM, '..', 'sizing')):     # arm/ imports ../sizing
+        for d in (ARM,):
             dst = os.path.join(work_root, 'src', os.path.basename(d))
             os.makedirs(dst)
             for f in os.listdir(d):
