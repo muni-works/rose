@@ -1,0 +1,30 @@
+; waist_cover.loon -- the waist's cover, one printed ring. Outside is the oval Cam picked on 2026-12-25.
+; DO NOT PRINT YET: calculated only, no real part measured.
+; mm. x forward, y left, z up from the waist's zero, the same frame as pelvis_halves.loon. It stands still, the chest turns above it.
+; OUTSIDE   100 wide, 105.8 deep, z 14.8 to 76.5, wall 1.8. The lower edge is rounded, it stands out a little over the hip cover
+; HOLDS     without screws: four catches sit in the cage's windows left and right, under its top plate and over the M4 heads. Two pads rest on the posts between them.
+;           Press front and rear together to put it on or take it off. With the chest on it can't come off
+; CABLES    a flat strip in front and one behind, 2.3 thick, between cage and cover. Notches for them: pelvis_cover.loon and both uprights in chest_sheet.loon
+; ORDER     strips, this ring from above, then the chest's deck
+[let D2R 0.017453292519943295]
+[let fold-u [fn [v] [fold [nth v 0] [fn [a b] [union a b]] [slice v 1 [len v]]]]]
+[let A 52.9] [let B 50.0] [let N 2.7] [let W 1.8]          ; half depth, half width, exponent, wall
+[let Z0 14.8] [let Z1 76.5]
+; radius of the outside pulled in by d, at angle t (0 = forward, 90 = left)
+[let r-at [fn [d t] [pow [+ [pow [/ [+ [abs [cos [* D2R t]]] 1e-9] [- A d]] N] [pow [/ [+ [abs [sin [* D2R t]]] 1e-9] [- B d]] N]] [/ -1.0 N]]]]
+[let pt [fn [r t] #[[* r [cos [* D2R t]]] [* r [sin [* D2R t]]]]]]
+[let oval [fn [d z] [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [map [fn [k] [pt [r-at d [* 2.0 k]] [* 2.0 k]]] [range 0 180]]]]]]]]
+; edges: 1.4 round below, 0.6 above
+[let low  [map [fn [k] [let q [* D2R [* 15.0 k]]] [oval [* 1.4 [- 1.0 [sin q]]] [+ Z0 [* 1.4 [- 1.0 [cos q]]]]]] [range 0 7]]]
+[let high [map [fn [k] [let q [* D2R [* 22.5 k]]] [oval [* 0.6 [- 1.0 [cos q]]] [- Z1 [* 0.6 [- 1.0 [sin q]]]]]] [range 0 5]]]
+[let ring [difference [extrude 0.0 0.0 80.0 [oval W 5.0]] [loft [concat low high]]]]
+; something on the ring's inside, from radius r into the wall, angle a0 to a1
+[let inside [fn [r a0 a1 z0 z1] [let step [/ [- a1 a0] 8.0]]
+  [extrude 0.0 0.0 [- z1 z0] [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [concat
+    [map [fn [k] [pt r [+ a0 [* step k]]]] [range 0 9]]
+    [map [fn [k] [let t [- a1 [* step k]]] [pt [r-at [- W 0.8] t] t]] [range 0 9]]]]]]]]]]
+[let both [fn [f] [union [f 0.0] [f 180.0]]]]
+[let catches [both [fn [s] [union [inside 46.6 [+ s 69.8] [+ s 81.2] 30.4 56.6] [inside 46.6 [+ s 98.8] [+ s 110.2] 30.4 56.6]]]]]
+[let pads [both [fn [s] [inside 47.7 [+ s 85.0] [+ s 95.0] 34.0 60.0]]]]
+[pub let waist-cover [union pads [union catches ring]]]
+[root waist-cover "asa"]

@@ -79,7 +79,10 @@
 [let mirror-y [fn [o] [mirror 0.0 0.0 0.0 0.0 1.0 0.0 o]]]
 ; the pelvis' round edge comes closest at y 51.5: 0.3 less wall there, so 0.5 mm of air stays
 [let edge-room [intersection [translate 36.0 49.0 -61.0 [cube 20.0 5.0 31.0]] [translate 0.0 49.7 ZC [rotate -90.0 0.0 0.0 [cylinder-n 45.9 3.1 96]]]]]
-[pub let cover-front [union [mirror-y tongue] [union tongue [difference [mirror-y edge-room] [difference edge-room [shell 1.0 280.5]]]]]]
-[pub let cover-rear [difference [mirror-y groove] [difference groove [shell -1.0 259.5]]]]
+; room for the leg cables' strip: a notch in the top edge's inside, one in front on the right, one behind on the left. Under the waist's cover, see waist_cover.loon
+[let notch [extrude 0.0 0.0 11.0 [sketch 0.0 0.0 5.0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [concat #[#[30.0 -15.0]]
+  [map [fn [k] [let t [* D2R [- [* 1.5 k] 39.5]]] #[[* 50.8 [cos t]] [* 50.8 [sin t]]]] [range 0 10]]]]]]]]]
+[pub let cover-front [difference notch [union [mirror-y tongue] [union tongue [difference [mirror-y edge-room] [difference edge-room [shell 1.0 280.5]]]]]]]
+[pub let cover-rear [difference [rotate 0.0 0.0 180.0 notch] [difference [mirror-y groove] [difference groove [shell -1.0 259.5]]]]]
 [root cover-front "asa"]
 [root cover-rear "asa"]

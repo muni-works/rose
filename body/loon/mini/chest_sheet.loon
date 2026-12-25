@@ -44,11 +44,14 @@
   #[46.0 239.3] #[39.25 239.3] #[37.25 241.3] #[37.25 250.0] #[-2.0 250.0] #[-2.0 253.0] #[-24.0 253.0] #[-24.0 250.0] #[-37.25 250.0] #[-37.25 241.3] #[-39.25 239.3] #[-46.0 239.3]]]
 ; chest cover, from below: M3 threads in the lower edge, drill 2.5, 9 deep. Screws M3x10, see chest_cover.loon
 [let cover-holes [fn [x] [both [fn [sy] [cz x [* sy 52.0] 1.25 81.0 [+ Z_BOT 9.0]]]]]]
+; leg cables' strip, from the waist's cover up in front of the plate: 45 degree bevel at the lower edge, x0 to the plate's outer face
+[let cable-bevel [fn [x0 x1 y0 y1] [let h [abs [- x1 x0]]] [ext-y #[#[x0 [- Z_BOT 1.0]] #[x0 Z_BOT] #[x1 [+ Z_BOT h]] #[x1 [- Z_BOT 1.0]]] y0 y1]]]
 ; ---- 1. Front upright, 7075-T6 plate 8 mm, waterjet or routed ----
 ; M3 threads: drill 2.5. The module for the head sits over the angles; fuse bracket and USB clamp 6 mm lower
 [let sheet-upright-front [cut [ext-x upright-pts XF [+ XF T_UP]] #[
   [arm-holes #[#[49.0 27.5] #[49.0 15.0] #[49.0 -34.5] #[48.0 -47.0]]]
   [cover-holes 49.0]
+  [cable-bevel 45.5 54.0 -21.0 -5.0]
   [m5-rows 44.0 54.0]
   [both [fn [sy] [ext-x [rr-pts [- [* sy 36.0] 8.0] [+ [* sy 36.0] 8.0] 79.0 98.0 4.0] 44.0 54.0]]]          ; leg cables, open at the bottom
   [ext-x [rr-pts -37.0 37.0 108.0 152.0 8.0] 44.0 54.0]
@@ -63,6 +66,7 @@
 [let sheet-upright-rear [cut [ext-x upright-pts XB [+ XB T_RE]] #[
   [arm-holes #[#[-47.0 27.5] #[-47.0 11.0] #[-47.0 -36.5] #[-47.0 -47.0]]]
   [cover-holes -46.0]
+  [cable-bevel -44.5 -52.0 5.0 21.0]
   [m5-rows -52.0 -40.0]
   [ext-x [rr-pts -50.0 50.0 110.0 142.0 8.0] -52.0 -40.0]                                                      ; charging socket and air
   [union [cx 54.0 120.0 1.25 -52.0 -40.0] [cx -54.0 120.0 1.25 -52.0 -40.0]]                                   ; bracket of the charging socket: M3 threads
