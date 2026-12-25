@@ -1,0 +1,108 @@
+;; Nod joint for the mini's short neck. DRAWING ONLY, DO NOT MAKE (FLAT_LOCK.md): nominal sizes, no threads, screws, wires or shell.
+;; Origin on the nod axis, 74 above the disc. x to the front, y to the left as skul has it, z up. The neck is under it (flat_lock.loon), its lid ends 25.3 below the axis.
+;; Beside the motor: on +y the slip clutch, on -y bearing and angle sensor. The balance springs stand in front of and behind the motor, inside the shoulder
+[let NOD 0.0]           ; head down, deg. Stops at 20, backward at -19
+[let TIGHT 0.0]         ; 1: lid higher, axis lower, motor and holder thicker, all at worst together, 0.45 mm
+[let LONG 0.0]          ; motor longer or shorter, mm. Maker: +-0.5
+;; springs' angle and length from pin to bar, front then rear, set by nod_joint.mjs for each NOD
+[let FT 1.41]
+[let FL 31.52]
+[let RT -0.87]
+[let RL 31.21]
+[let CUT 0.0]           ; for pictures: 1 cuts along the axis, 2 across it
+;; along the axis: r, from y0 to y1
+[let ycyl [fn [r y0 y1] [translate 0 y0 0 [rotate -90 0 0 [cylinder r [- y1 y0]]]]]]
+[let ytube [fn [r0 r1 y0 y1] [difference [ycyl r0 [- y0 1.0] [+ y1 1.0]] [ycyl r1 y0 y1]]]]
+[let box [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let ypin [fn [r y0 y1 x z] [translate x 0 z [ycyl r y0 y1]]]]
+;; piece of a ring, middle angle and half width in deg (under 90), 0 is the front, counted upwards
+[let half [fn [a y0 y1] [rotate 0 [- 0.0 a] 0 [box -70.0 [- y0 1.0] 0.0 70.0 [+ y1 1.0] 70.0]]]]
+[let ysector [fn [r0 r1 y0 y1 mid h] [intersection [half [- [+ mid h] 180.0] y0 y1] [intersection [half [- mid h] y0 y1] [ytube r0 r1 y0 y1]]]]]
+[let show [fn [s] [if [> CUT 1.5] [difference [box -90.0 0.0 -90.0 90.0 90.0 90.0] s] [if [> CUT 0.5] [difference [box 0.0 -90.0 -90.0 90.0 90.0 90.0] s] s]]]]
+[let nodded [fn [s] [if [> NOD 0.0] [rotate 0 NOD 0 s] [if [< NOD 0.0] [rotate 0 NOD 0 s] s]]]]
+;; ---- stands still with the neck
+;; skul's shoulder, (r/41)^2.5 + (|y|/31)^2.5 = 1, in steps that stay inside it. Wall 2, its edge 2 below the axis
+[let steps [fn [a b c d e f g h] [union [union [ycyl a -8.0 8.0] [ycyl b -12.0 12.0]] [union [union [ycyl c -16.0 16.0] [ycyl d -20.0 20.0]] [union [union [ycyl e -23.0 23.0] [ycyl f -26.0 26.0]] [union [ycyl g -28.0 28.0] [ycyl h -29.5 29.5]]]]]]]
+[let shoulder-out [steps 40.4 39.4 37.6 34.7 31.4 27.0 22.6 17.6]]
+[let shoulder-in [union [union [ycyl 38.4 -6.0 6.0] [ycyl 37.4 -10.0 10.0]] [union [union [ycyl 35.6 -14.0 14.0] [ycyl 32.7 -18.0 18.0]] [union [union [ycyl 29.4 -21.0 21.0] [ycyl 25.2 -24.4 24.4]] [ycyl 20.5 -26.3 26.95]]]]]
+[let shoulder [difference [union [box -60.0 -40.0 -2.0 60.0 40.0 60.0] [union [translate 0 0 -42.0 [cylinder 24.5 14.0]] [union [ycyl 23.2 -26.2 20.0] [union [ycyl 13.9 -31.0 -28.4] [ycyl 12.2 26.0 32.0]]]]] [difference shoulder-in shoulder-out]]]
+[let motor [ycyl [+ 23.0 [* 0.1 TIGHT]] -26.0 [+ 18.0 LONG]]]
+[let output-pins [nodded [translate 0 [+ 0.05 LONG] 0 [union [ypin 2.0 18.0 21.0 9.5 0.0] [union [ypin 2.0 18.0 21.0 -4.75 8.23] [ypin 2.0 18.0 21.0 -4.75 -8.23]]]]]]
+;; holder: shell round the motor, end wall with the axle on the left, two legs down to the neck's lid
+[let leg [fn [x0 x1] [box x0 -18.0 -25.35 x1 14.0 -12.0]]]
+[let axle [difference [ycyl 3.0 -36.0 -32.2] [ycyl 6.0 -34.7 -26.3]]]
+;; windows where the springs pass, so that they have more air
+[let window [fn [mid] [union [ysector 22.0 26.0 3.8 9.2 mid 32.0] [ysector 22.0 26.0 -9.2 -3.8 mid 32.0]]]]
+[let holder [union [difference [union [ycyl 23.2 -26.2 30.0] [union [window 14.0] [window 166.0]]] [union [ycyl [+ 24.2 [* 0.1 TIGHT]] -26.1 17.0] [union [leg -23.8 -14.5] [leg 14.5 23.8]]]] [union [ycyl 20.4 -28.3 -26.25] axle]]]
+[let lid [translate 0 0 [+ -27.7 [* 0.25 TIGHT]] [cylinder 24.4 2.4]]]
+[let magnet [ycyl 2.95 -34.7 -32.25]]
+;; lugs for the stops, one to each side, in front of the axis. They run along the motor's shell, so 80 Nm don't have to go through a thin end wall
+[let LUG 40.0]
+[let lugs [union [union [ysector 23.3 26.5 -33.0 -10.0 LUG 9.5] [ysector 20.8 26.5 -33.0 -26.3 LUG 9.5]] [ysector 23.3 26.5 10.0 33.0 LUG 9.5]]]
+;; seat of the right bearing: a half ring from the holder round the clutch, an end wall and a ring for the bearing. Put on after the clutch. Above the axis only, below it skul's shoulder is in the way
+[let upper [fn [r0 r1 y0 y1] [union [ysector r0 r1 y0 y1 45.0 46.0] [ysector r0 r1 y0 y1 135.0 46.0]]]]
+[let seat [union [ytube 23.25 24.2 16.9 24.2] [union [upper 20.8 24.2 18.6 29.5] [union [upper 9.02 24.2 27.0 29.5] [ytube 9.02 11.8 27.05 31.0]]]]]
+[let bearing-right [ytube 6.0 9.0 27.05 31.05]]                ; 12 x 18 x 4
+;; ---- turns with the head
+[let bearing-left [nodded [ytube 6.0 9.0 -32.9 -28.9]]]
+;; balance: four pull springs, two in front, two behind, hooked straight onto a bar of the head above and a pin of the holder below. No cables
+;; front 0.4 wire, 4.1 outside, rear 0.34 and 4.04, for a head of 0.916 kg (what nods). Bars on r 32, 20.5 deg above level. Springs drawn without their hooks, 3 mm at each end
+[let spring [fn [r y l] [translate 0 y 3.0 [cylinder r [- l 6.0]]]]]
+[let springs [union [translate 29.2 0 -20.3 [rotate 0 FT 0 [union [spring 2.05 6.5 FL] [spring 2.05 -6.5 FL]]]] [translate -29.5 0 -20.0 [rotate 0 RT 0 [union [spring 2.02 6.5 RL] [spring 2.02 -6.5 RL]]]]]]
+[let pins [union [union [ypin 0.8 -9.5 9.5 29.2 -20.3] [ypin 0.8 -9.5 9.5 -29.5 -20.0]] [union [ysector 23.3 35.6 -3.0 3.0 -34.8 2.5] [ysector 23.3 35.6 -3.0 3.0 214.1 2.5]]]]
+[let bars [nodded [union [ypin 1.25 -36.5 36.5 29.97 11.21] [ypin 1.0 -36.5 36.5 -29.97 11.21]]]]
+;; skul's fan with its soft mount, coil and second board, only for the check. Their lower edges are parameters
+[let COIL 14.0]
+[let FRONT 14.0]
+[let fan [nodded [box -20.5 -26.5 29.0 32.5 26.5 39.0]]]
+[let coil [nodded [box -32.0 -26.0 COIL -21.0 26.0 [+ COIL 13.0]]]]
+[let front-board [nodded [box 35.0 -24.0 FRONT 38.0 24.0 44.0]]]
+;; sensor: chip 1 mm from the magnet, board 8 x 20 on two posts of the left arm
+[let sensor [nodded [union [box -2.5 -36.8 -2.5 2.5 -35.7 2.5] [box -10.0 -37.6 -4.0 10.0 -36.8 4.0]]]]
+;; clutch: the disc slides on the motor's pins, housing and pressure plate turn with the head
+[let disc-hole [fn [x z] [ypin 2.1 17.0 23.0 x z]]]
+[let clutch-disc [nodded [difference [union [disc-hole 9.5 0.0] [union [disc-hole -4.75 8.23] [disc-hole -4.75 -8.23]]] [union [ycyl 12.4 18.7 22.4] [ycyl 18.0 20.9 22.4]]]]]
+[let linings [nodded [union [ytube 13.0 18.0 20.2 20.85] [ytube 13.0 18.0 22.45 23.1]]]]
+[let press-ring [nodded [union [ytube 13.0 19.3 23.15 24.05] [ytube 13.0 18.0 24.1 25.2]]]]
+;; rubber in the stops: 2 thick, half of it in a pocket, 1 mm sticks out and touches about 2.3 deg before the steel. Wear part
+[let rub [fn [y0 y1 g] [union [ysector [- 22.3 g] [+ 25.0 g] y0 y1 [+ LUG 29.5] [+ 2.3 [* 0.4 g]]] [ysector [- 22.3 g] [+ 25.0 g] y0 y1 [- LUG 28.5] [+ 2.3 [* 0.4 g]]]]]]
+[let rubber [nodded [union [rub 30.4 32.6 0.0] [rub -32.6 -30.4 0.0]]]]
+[let stop-steel [fn [y0 y1] [union [ysector 20.8 28.0 y0 y1 [+ LUG 38.5] 9.0] [ysector 20.8 28.0 y0 y1 [- LUG 37.5] 9.0]]]]
+[let stop-face [fn [y0 y1] [difference [union [rub 30.2 32.8 0.2] [rub -32.8 -30.2 0.2]] [stop-steel y0 y1]]]]
+;; steel stop faces, fixed to the arms, both sides
+[let stops [nodded [union [stop-face 29.8 33.95] [stop-face -33.75 -29.8]]]]
+;; right arm: housing round the clutch, shaft through the bearing, plate up into the head with two stop faces
+[let above [box -60.0 -60.0 -6.8 60.0 60.0 70.0]]                ; beside the shoulder nothing goes further down, the head's floor is there
+[let bar-plate [fn [y0 y1] [union [box -32.0 y0 8.5 32.0 y1 12.7] [box -9.0 y0 8.5 9.0 y1 14.0]]]]
+;; wide plates from 15 above the axis up, there the head's frame has a solid block outside them (skul). Each side two M4 and two dowel pins of 4, about 49 apart. Screwed from outside, flat inside. At the back it ends 25.5 behind the axis, nogn's parts start behind it
+[let mount [fn [y0 y1] [box -25.5 y0 14.0 28.5 y1 43.0]]]
+[let arm-right [nodded [union [union [mount 34.0 37.0] [bar-plate 34.0 37.0]] [union [union [ytube 13.0 20.2 18.95 20.15] [union [ytube 19.4 20.2 18.95 25.3] [ycyl 20.2 25.25 26.6]]] [union [ycyl 6.0 26.5 35.0] [union [ycyl 9.5 31.3 34.5] [union [box -9.5 34.0 -6.8 9.5 37.0 45.0] [intersection above [ysector 5.0 28.0 34.0 37.0 [+ LUG 4.0] 51.0]]]]]]]]]
+;; left arm: cup on the bearing, cut flat below for the head's floor
+[let arm-left [nodded [union [union [mount -36.7 -33.8] [bar-plate -36.7 -33.8]] [union [difference [box -10.2 -38.0 -4.2 10.2 -36.75 4.2] [difference [box -15.0 -40.0 -14.0 15.0 -33.1 -6.8] [ytube 9.0 12.0 -37.0 -28.8]]] [union [union [ypin 1.8 -36.8 -33.0 8.8 0.0] [ypin 1.8 -36.8 -33.0 -8.8 0.0]] [union [ysector 11.0 28.0 -36.7 -33.8 [+ LUG 4.0] 51.0] [box -9.5 -36.7 11.0 9.5 -33.8 45.0]]]]]]]
+;; what the head's wall leaves: skul's half widths 11 in front of the axis (softer chin), less 1 mm. Only for the check, turns with the head
+[let wall-step [fn [y z0 z1] [union [box -12.0 y z0 12.0 60.0 z1] [box -12.0 -60.0 z0 12.0 [- 0.0 y] z1]]]]
+;; nogn's main board, parts forward to 27 behind the axis (skul), only for the check
+[let main-parts [nodded [union [box -40.0 30.0 13.0 -27.0 38.0 60.0] [box -40.0 -38.0 13.0 -27.0 -30.0 60.0]]]]
+[let head-wall [nodded [union [union [wall-step 43.1 8.5 45.0] [wall-step 40.7 0.0 8.55]] [union [union [wall-step 39.3 -4.15 0.05] [wall-step 37.5 -7.0 -4.1]] [union [wall-step 35.6 -10.0 -6.95] [wall-step 33.4 -12.0 -9.95]]]]]]
+[material "steel" 0.62 0.66 0.70 0.8 0.35]
+[root [show shoulder] "steel"]
+[root [show holder] "steel"]
+[root [show lid] "steel"]
+[root [show motor] "steel"]
+[root [show output-pins] "steel"]
+[root [show magnet] "steel"]
+[root [show lugs] "steel"]
+[root [show seat] "steel"]
+[root [show bearing-right] "steel"]
+[root [show bearing-left] "steel"]
+[root [show springs] "steel"]
+[root [show pins] "steel"]
+[root [show bars] "steel"]
+[root [show sensor] "steel"]
+[root [show clutch-disc] "steel"]
+[root [show linings] "steel"]
+[root [show press-ring] "steel"]
+[root [show stops] "steel"]
+[root [show rubber] "steel"]
+[root [show arm-right] "steel"]
+[root [show arm-left] "steel"]

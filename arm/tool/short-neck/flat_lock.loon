@@ -1,0 +1,141 @@
+;; Flat lock for the mini's short neck, inner parts. DRAWING ONLY, DO NOT MAKE (FLAT_LOCK.md): nominal sizes, no threads, coil winding, wires or tolerances.
+;; z = 0 is the surface people see, of the chest's skin or of the desk disc. Up is +z, x to the side, y to the front. Basis: foot 75 across, neck body 53, disc 22. Outside shapes are skul's, the neck here is only its inside.
+;; In a hard fall everything over the lip leans about the lip's outer upper edge and the far side folds the crush ring.
+[let LEAN 0.0]          ; deg, 15.3 is the limit
+[let FRONT 0.0]         ; 0 leans to the side (+x), 1 to the front, -1 to the back, toward the latch, -0.5 to the back right
+[let TURN 0.0]          ; head's half turned out of the lock, deg. It comes off at 45
+[let LIFT 0.0]          ; head lifted off, mm
+[let PRESS 0.0]         ; latch pressed down, mm. 2.1 is its stop
+[let BOLT 1.0]          ; 1 while the pads are live: the bolt sits under the latch's step. 0 without voltage
+[let SNAP 1.0]          ; 1: flat springs sit in the hub's notches. 0: pushed back while turning
+[let LOOK 0.0]          ; head looking to the side: neck turned against the motor, deg. The stops are at 95
+[let PULL 0.0]          ; neck pulled up against the hub, mm. Bearing and its fit left out of it
+[let RING 0.0]          ; slide ring pushed up along the sleeve, mm
+[let LONG 0.0]          ; turn motor longer or shorter than nominal, mm. Maker: 44 +-0.5, with our parts 0.8 at worst
+[let DESK 0.0]          ; 1 draws the desk disc instead of plate, skin and shoulder motors
+[let CUT 0.0]           ; for pictures: 1 cuts along x, 2 along y, 3 through the latch
+[let tube [fn [r0 r1 z0 z1] [difference [translate 0 0 [- z0 1.0] [cylinder r0 [+ [- z1 z0] 2.0]]] [translate 0 0 z0 [cylinder r1 [- z1 z0]]]]]]
+[let disc [fn [r z0 z1] [translate 0 0 z0 [cylinder r [- z1 z0]]]]]
+[let box [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let half-space [fn [a z0 z1] [rotate 0 0 a [translate -60.0 0 [- z0 1.0] [cube 120.0 60.0 [+ [- z1 z0] 2.0]]]]]]
+;; piece of a ring, middle angle and half width in deg (under 90), 0 is +x, counted to the front
+[let sector [fn [r0 r1 z0 z1 mid half] [intersection [half-space [- [+ mid half] 180.0] z0 z1] [intersection [half-space [- mid half] z0 z1] [tube r0 r1 z0 z1]]]]]
+[let three [fn [r0 r1 z0 z1 mid half] [union [sector r0 r1 z0 z1 mid half] [union [sector r0 r1 z0 z1 [+ mid 120.0] half] [sector r0 r1 z0 z1 [+ mid 240.0] half]]]]]
+[let at-latch [fn [s] s]]                       ; straight back, 270 deg, in line with the desk's USB-C (Cam). Lugs, springs, contacts and switches turned along by 45
+[let show [fn [s] [if [> CUT 2.5] [difference [at-latch [box 0.0 -120.0 -120.0 120.0 120.0 120.0]] s] [if [> CUT 1.5] [difference [box -120.0 -120.0 -120.0 0.0 120.0 120.0] s] [if [> CUT 0.5] [difference [box -120.0 -120.0 -120.0 120.0 0.0 120.0] s] s]]]]]
+[let PX 35.7]  [let PZ -11.5]
+[let leaning [fn [s] [if [> LEAN 0.01] [rotate 0 0 [* 90.0 FRONT] [translate PX 0 PZ [rotate 0 LEAN 0 [translate [- 0.0 PX] 0 [- 0.0 PZ] [rotate 0 0 [* -90.0 FRONT] s]]]]] s]]]
+[let turned [fn [s] [translate 0 0 LIFT [if [> TURN 0.01] [rotate 0 0 TURN s] s]]]]
+;; lugs 40 wide at 236, 356, 116 deg, claws 37 wide over them. The lugs open to the front (+)
+[let LUG 236.0]
+[let SPRING 319.0]        ; middle of the first flat spring, in the gap no lug passes
+;; ---- head's half, stands still inside the neck
+;; floor under the motor, seat of the bearing, long sleeve round the motor, hub with lugs. Window for the plug at the front
+[let hub-round [union [disc 24.4 -8.6 -6.1] [union [tube 23.2 25.0 -8.5 0.0] [union [tube 23.2 24.2 -0.5 37.0] [union [tube 21.4 24.4 -14.8 -8.4] [three 24.2 27.2 -14.8 -11.6 LUG 20.0]]]]]]
+[let hub-cuts [union [box -8.4 20.0 -1.3 8.4 30.0 5.6] [union [at-latch [box -6.3 -26.0 -15.8 6.3 -20.0 -12.7]] [three 23.9 25.0 -14.9 -11.5 SPRING 4.5]]]]
+;; turning stops: two noses on the hub, a block hanging in the neck at the back. The strips for the head's cables lie under them, all round except at the plug
+[let nose [fn [a] [sector 24.6 32.0 3.0 5.8 a 6.0]]]
+;; snap ring in a groove of the sleeve, over the slide ring: if someone lifts by the head, the neck's step pulls on slide ring and snap ring, not on the bearing's fit. Goes in from above before the clutch
+[let hub [turned [union [tube 23.8 24.7 35.1 35.9] [union [nose 162.0] [union [nose 18.0] [difference hub-cuts hub-round]]]]]]
+[let cables [turned [difference [sector 20.0 40.0 -2.0 4.0 90.0 22.0] [tube 25.3 33.6 -1.1 2.7]]]]
+;; slip clutch on the motor's output, which is r 15: disc between two linings, pressed by a wave spring. Lower ring and pressure plate turn with the neck
+[let pin-hole [fn [a] [rotate 0 0 a [translate 9.5 0 38.0 [cylinder 2.1 4.2]]]]]
+[let driver [turned [difference [union [pin-hole 30.0] [union [pin-hole 150.0] [pin-hole 270.0]]] [union [disc 14.5 38.9 43.2] [tube 14.0 21.0 41.2 43.2]]]]]
+[let linings [turned [union [tube 15.6 21.0 40.45 41.15] [tube 15.6 21.0 43.25 43.95]]]]
+[let press-ring [turned [union [tube 15.6 25.2 44.0 45.0] [tube 15.6 21.0 45.05 46.25]]]]
+;; three pins of 4 on the output at r 9.5, 3 long, carry the clutch's disc. It slides on them, so no load goes along the shaft
+[let drive-pin [fn [r a] [rotate 0 0 a [translate 9.5 0 [+ 37.0 LONG] [cylinder r 4.0]]]]]
+[let motor [turned [union [disc 23.0 -6.0 [+ 38.0 LONG]] [union [drive-pin 2.0 30.0] [union [drive-pin 2.0 150.0] [drive-pin 2.0 270.0]]]]]]
+[let plug [turned [box -8.0 23.1 -1.0 8.0 32.3 5.3]]]
+[let bearing [turned [tube 25.0 32.5 -8.4 -1.4]]]             ; 50 x 65 x 7
+[let slide-ring [turned [translate 0 0 RING [tube 24.2 25.2 30.0 35.0]]]]
+;; board under the floor with its pins: r 16 four power nets doubled, r 11.5 signals, r 7 network
+[let pin [fn [r a] [rotate 0 0 [- a 45.0] [translate r 0 -17.7 [cylinder 0.75 7.7]]]]]
+[let pins-out [union [union [union [pin 16.0 0.0] [pin 16.0 14.0]] [union [pin 16.0 71.0] [pin 16.0 85.0]]] [union [union [pin 16.0 142.0] [pin 16.0 156.0]] [union [pin 16.0 213.0] [pin 16.0 227.0]]]]]
+[let pins-in [union [union [union [pin 11.5 0.0] [pin 11.5 62.0]] [union [pin 11.5 124.0] [pin 11.5 186.0]]] [union [pin 7.0 0.0] [union [pin 7.0 72.0] [pin 7.0 144.0]]]]]
+;; r 19.7: the USB-C's two wake-up lines, only used on the desk. The robot's board has no pads there
+[let pins-wake [union [pin 19.7 78.0] [pin 19.7 220.0]]]
+[let head-board [turned [union [disc 21.2 -10.2 -8.7] [union pins-wake [union pins-out pins-in]]]]]
+;; switch A feels the latch's tongue, switch B the post in the last bit of the turn
+;; A is two tiny switches side by side under the head's board, one for hart, one for nerv (size of Alps SPVE, 3.4 x 3.0 x 2.3). Plungers drawn pressed, free they reach 3.8 below the board
+[let tiny [fn [x] [union [box [- x 1.7] -20.5 -12.5 [+ x 1.7] -17.5 -10.25] [translate x -19.0 -12.95 [cylinder 0.6 1.0]]]]]
+[let switch-a [turned [at-latch [union [tiny 2.1] [tiny -2.1]]]]]
+[let switch-b [turned [rotate 0 0 245.0 [box 6.5 -6.5 -16.0 11.5 6.5 -10.3]]]]
+;; ---- the neck's inside, turns round it. Wall round the bearing, room for the plug, body, step under the slide ring, block for the turning stops, lower ring of the clutch, lid
+[let neck [translate 0 0 [+ LIFT PULL] [rotate 0 0 [+ LOOK 0.0001] [union [sector 26.0 32.0 3.0 6.2 270.0 7.0] [union [union [tube 32.5 35.0 -8.0 -1.3] [union [union [tube 34.0 35.0 -1.4 1.5] [tube 34.0 37.5 0.3 2.0]] [tube 34.0 35.6 1.9 6.1]]] [union [union [tube 25.3 35.0 6.0 7.5] [tube 25.3 26.3 7.4 38.5]] [union [union [tube 24.5 25.4 28.3 29.7] [tube 24.9 25.4 35.3 39.0]] [union [tube 15.6 25.4 38.9 40.4] [union [tube 25.3 26.3 38.4 46.5] [disc 26.3 46.3 48.7]]]]]]]]]]
+;; ---- the torso's or disc's half. Claws with the shoulder that rests on the lip, wall, ledge under the lugs. On the robot the tube and the flange under the crush ring
+[let torso-top [union [tube 27.4 35.4 -11.4 -8.6] [union [three 24.6 27.6 -11.4 -8.6 LUG 18.5] [union [tube 27.4 29.8 -17.8 -11.3] [tube 21.6 27.6 -17.8 -15.0]]]]]
+[let torso-round [if [> DESK 0.5] torso-top [union torso-top [union [tube 23.8 25.6 -44.0 -17.0] [union [tube 23.8 27.4 -44.0 -39.5] [tube 25.5 31.9 -44.0 -41.0]]]]]]
+;; the latch's guide: a block behind the shoulder with a T slot, 10 high in use, play 0.15 in all. Hangs over the latch in the lip's gap
+;; its stop: under the inner end, so a latch that tilts still frees the head. On the robot the tube carries it, on the desk a bar under the ledge
+[let guide-slot [union [box -3.08 -37.08 -20.0 3.08 -36.02 5.0] [box -1.58 -38.5 -20.0 1.58 -37.0 5.0]]]
+[let guide [at-latch [difference guide-slot [union [box -6.0 -38.0 -12.9 6.0 -35.5 -1.0] [box -6.0 -36.0 -11.4 6.0 -34.0 -8.6]]]]]
+[let latch-stop [at-latch [box -8.0 -24.8 -19.2 8.0 -23.5 -17.65]]]
+[let torso-half [union guide [union latch-stop [difference [at-latch [box -6.3 -31.0 -18.5 6.3 -20.0 -12.7]] torso-round]]]]
+;; pads on a board under the ledge, with the post for switch B
+[let torso-board [union [disc 23.2 -19.4 -17.8] [rotate 0 0 202.0 [translate 11.6 0 -18.0 [cylinder 1.0 5.5]]]]]
+;; three flat springs 0.7 thick with a nose each. Their pockets aren't drawn
+[let springs [union [three 24.7 25.4 -14.6 -11.8 SPRING 16.0] [if [> SNAP 0.5] [three 24.1 24.8 -14.6 -11.8 SPRING 2.5] [three 24.7 24.8 -14.6 -11.8 SPRING 2.5]]]]
+;; latch: one piece, slides straight down. Tongue in the hub's notch, tab beside the foot, level with the surface. A step at its side for the bolt, nothing under it there, so the bolt doesn't catch when everything leans
+[let latch-finger [box -4.5 -20.1 -15.5 4.5 -17.7 -13.0]]        ; under both switches
+[let latch-rib [union [box -3.0 -37.0 -13.1 3.0 -36.1 -0.8] [box -1.5 -38.6 -13.1 1.5 -36.9 -0.8]]]
+[let latch [at-latch [translate 0 0 [- 0.0 PRESS] [union [union latch-finger latch-rib] [union [union [box -6.0 -41.5 -15.5 2.0 -20.0 -13.0] [box -6.0 -36.0 -15.5 6.0 -20.0 -13.0]] [union [box -6.0 -41.5 -13.1 2.0 -38.5 -7.9] [box -5.6 -41.5 -8.0 5.6 -38.5 0.0]]]]]]]
+;; ---- stands still: lip ring on rose's plate, 12 x M5 at r 47, open for the latch
+[let screw [fn [a] [rotate 0 0 a [translate 47.0 0 -25.5 [cylinder 2.5 10.0]]]]]
+[let head [fn [a] [rotate 0 0 a [translate 47.0 0 -15.5 [cylinder 4.75 2.75]]]]]
+[let hole [fn [a] [rotate 0 0 a [translate 47.0 0 -30.0 [cylinder 2.75 16.0]]]]]
+[let four [fn [f a] [union [union [f a] [f [+ a 29.545]]] [union [f [+ a 59.09]] [f [+ a 88.635]]]]]]
+[let twelve [fn [f] [union [four f 287.5] [union [four f 405.68] [four f 523.86]]]]]
+[let lip-ring [difference [twelve hole] [difference [at-latch [box -8.0 -60.0 -20.0 8.0 -25.0 -10.0]] [union [tube 30.7 35.7 -19.5 -11.5] [tube 35.6 52.0 -19.5 -15.5]]]]]
+[let screws [union [twelve screw] [twelve head]]]
+[let bolt [at-latch [translate [* 5.5 [- 1.0 BOLT]] 0 0 [translate 3.0 -40.0 -9.4 [rotate 0 90 0 [cylinder 1.25 7.0]]]]]]
+[let coil [difference [at-latch [translate 0 -40.0 -9.4 [rotate 0 90 0 [cylinder 1.5 40.0]]]] [at-latch [box 9.0 -47.5 -12.5 23.0 -38.8 -5.3]]]]
+[let plate [difference [twelve hole] [difference [disc 40.0 -31.0 -18.0] [box -60.0 -58.0 -29.5 60.0 58.0 -19.5]]]]
+[let skin [difference [at-latch [box -8.0 -45.5 -5.0 8.0 -30.0 1.0]] [difference [disc 42.0 -5.0 1.0] [box -60.0 -58.0 -4.0 60.0 58.0 0.0]]]]
+[let crush [tube 30.7 31.9 -41.0 -19.5]]
+;; shoulder motors, simple outline from rose: 65 across from x 43, 73 across from x 58
+[let along [fn [r x0 x1] [translate x0 0 -71.5 [rotate 0 90 0 [cylinder r [- x1 x0]]]]]]
+[let shoulder [union [along 32.5 43.0 58.5] [along 36.5 58.0 70.0]]]
+;; desk disc 24 thick, only a base (Cam): no board but the contacts, no bolt, no coil. Carries the shoulder at r 30.7 to 35.7 like the lip. Outer edge is skul's
+;; wires from the contacts straight back to the USB-C, on the floor under the latch. Four screws from below with spacers pull the lower half down onto its shoulder
+[let wires [at-latch [union [box -4.0 -60.0 -21.9 4.0 -10.0 -19.5] [box -4.0 -60.0 -21.9 4.0 -25.0 -18.4]]]]
+[let post [fn [a] [rotate 0 0 a [translate 25.4 0 -24.0 [cylinder 2.0 6.15]]]]]
+[let posts [union [union [post 45.0] [post 135.0]] [union [post 225.0] [post 315.0]]]]
+[let desk-disc [difference [union [union [disc 30.7 -22.0 1.0] [disc 36.2 -11.5 1.0]] [union [union [at-latch [box -8.0 -45.5 -22.0 8.0 -25.0 1.0]] [at-latch [box -6.0 -62.0 -22.0 6.0 -40.0 -16.0]]] [union posts [union [box -3.0 25.0 -25.0 3.0 96.0 -21.9] [at-latch [box -3.0 -96.0 -25.0 3.0 -50.0 -21.9]]]]]] [disc 95.0 -24.0 0.0]]]
+[material "steel" 0.62 0.66 0.70 0.8 0.35]
+[material "gold" 0.86 0.62 0.18 0.5 0.4]
+[material "red" 0.80 0.25 0.20 0.2 0.5]
+[material "blue" 0.25 0.45 0.75 0.3 0.5]
+[material "green" 0.20 0.55 0.35 0.1 0.6]
+[material "orange" 0.95 0.45 0.05 0.1 0.6]
+[material "purple" 0.50 0.25 0.65 0.1 0.6]
+[material "dark" 0.25 0.26 0.28 0.3 0.6]
+[material "pale" 0.80 0.82 0.84 0.3 0.6]
+[root [show [leaning hub]] "blue"]
+[root [show [leaning motor]] "dark"]
+[root [show [leaning plug]] "green"]
+[root [show [leaning bearing]] "steel"]
+[root [show [leaning slide-ring]] "purple"]
+[root [show [leaning head-board]] "green"]
+[root [show [leaning switch-a]] "dark"]
+[root [show [leaning switch-b]] "dark"]
+[root [show [leaning driver]] "red"]
+[root [show [leaning linings]] "orange"]
+[root [show [leaning press-ring]] "purple"]
+[root [show [leaning cables]] "green"]
+[root [show [leaning neck]] "pale"]
+[root [show [leaning torso-half]] "gold"]
+[root [show [leaning torso-board]] "green"]
+[root [show [leaning springs]] "steel"]
+[root [show [leaning latch]] "orange"]
+;; on the desk the disc stands for lip ring, plate, skin and shoulder motors
+[let on-robot [fn [s] [if [> DESK 0.5] desk-disc s]]]
+[root [show [on-robot bolt]] "red"]
+[root [show [on-robot coil]] "dark"]
+[root [show [if [> DESK 0.5] wires plate]] "green"]
+[root [show [if [> DESK 0.5] posts plate]] "steel"]
+[root [show [if [> DESK 0.5] desk-disc plate]] "pale"]
+[root [show [on-robot lip-ring]] "steel"]
+[root [show [on-robot screws]] "dark"]
+[root [show [on-robot skin]] "pale"]
+[root [show [on-robot crush]] "red"]
