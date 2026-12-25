@@ -10,7 +10,6 @@ on the plate edges, J5 / J7 with the flange screw holes square to the table.
 import sys
 import time
 
-import arm
 import robstride as R
 
 
@@ -25,6 +24,7 @@ def main():
                     print(f'id {i}: answers, pos {m.pos:+.3f} rad, {m.temp:.1f} °C, fault 0x{m.fault:02x}')
                     break
         return
+    import arm      # the arm's model: scan works without it
     jm = arm.load_map()
     motors = {j: R.Motor(bus, v['id'], v['model']) for j, v in jm.items()}
     if cmd == 'zero':
