@@ -15,10 +15,9 @@
 [let ext-x [fn [pts x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
 [let ext-z [fn [pts z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten pts]]]]]]]
 [let ext-y [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
-; round holes are 48-sided outlines, extruded. Keep it that way, and keep the 48
-[let ngon [fn [u v r n] [map [fn [k] [let a [* D2R [/ [* 360.0 k] n]]] #[[+ u [* r [cos a]]] [+ v [* r [sin a]]]]] [range 0 n]]]]
-[let cx [fn [y z r x0 x1] [ext-x [ngon y z r 48] x0 x1]]]
-[let cz [fn [x y r z0 z1] [ext-z [ngon x y r 48] z0 z1]]]
+; holes and seats are real cylinders, never many-sided outlines: a shop's software has to see them
+[let cx [fn [y z r x0 x1] [translate x0 y z [rotate 0.0 90.0 0.0 [cylinder-n r [- x1 x0] 48]]]]]
+[let cz [fn [x y r z0 z1] [translate x y z0 [cylinder-n r [- z1 z0] 48]]]]
 [let cut [fn [body tools] [fold body [fn [acc t] [difference t acc]] tools]]]
 [let both [fn [f] [union [f 1.0] [f -1.0]]]]           ; the same on the left and the right
 
@@ -34,7 +33,7 @@
 [let half #[#[61.0 Z_BOT] #[61.0 87.0] #[69.0 100.0] #[74.0 130.0] #[75.0 203.0] #[[y-face 215.0] 215.0] #[[y-face 303.0] 303.0] #[74.0 306.0] #[52.0 314.0] #[43.0 318.0]]]
 [let upright-pts [flatten #[half [map [fn [k] [let p [nth half [- 9 k]]] #[[neg [nth p 0]] [nth p 1]]] [range 0 10]]]]]
 ; edge holes for lymb's plate: M4, drill 3.3, 16 deep. Points are x and the distance from J1 toward the head
-[let arm-holes [fn [pts] [both [fn [sy] [at-j1 sy [fold-u [map [fn [p] [ext-z [ngon [nth p 0] [* [neg sy] [nth p 1]] 1.65 48] [- PL_IN 16.0] 4.0]] pts]]]]]]]
+[let arm-holes [fn [pts] [both [fn [sy] [at-j1 sy [fold-u [map [fn [p] [cz [nth p 0] [* [neg sy] [nth p 1]] 1.65 [- PL_IN 16.0] 4.0]] pts]]]]]]]
 ; screws through both uprights: M4 to the angles, hole 4.5; M5 to the neck bracket, hole 5.5
 [let m5-rows [fn [x0 x1] [both [fn [sy] [fold-u #[
   [cx [* sy 22.0] Z_M4L 2.25 x0 x1] [cx [* sy 52.0] Z_M4L 2.25 x0 x1] [cx [* sy 12.0] Z_M5U 2.75 x0 x1] [cx [* sy 36.0] Z_M5U 2.75 x0 x1]]]]]]]
@@ -84,12 +83,12 @@
   [both [fn [sy] [fold-u [map [fn [p] [cz [nth p 0] [* sy [nth p 1]] 2.25 81.0 91.0]] ANG_PTS]]]]
   [both [fn [sy] [ext-z [rr-pts -18.0 20.0 [- [* sy 51.0] 3.0] [+ [* sy 51.0] 3.0] 2.0] 81.0 91.0]]]]]]       ; straps round the pack, cables
 
-; ---- 3b. Angle, 6061-T6, 22 x 22 x 4, 41 long, four of them. s 1 = front, -1 = rear; drawn at the left side ----
+; ---- 3b. Angle, 6061-T6, 22 x 22 x 4, 41 long: two and two mirrored. s 1 = front, -1 = rear, drawn at the left side. Front left and rear right are alike, so are front right and rear left ----
 [let R_AN 3.0]
 [let angle [fn [s] [let X [fn [u] [if [> s 0.0] [- XF u] [+ XR u]]]] [let P [fn [pts] [map [fn [p] #[[X [nth p 0]] [nth p 1]]] pts]]]
   [cut [ext-y [P [flatten #[#[#[0.0 90.0] #[22.0 90.0] #[22.0 94.0]] [arc [+ 4.0 R_AN] [+ 94.0 R_AN] R_AN 270.0 180.0 8] #[#[4.0 112.0] #[0.0 112.0]]]]] 19.0 60.0] #[
     [cz [X 12.0] 24.0 2.25 89.0 100.0] [cz [X 12.0] 53.0 2.25 89.0 100.0]
-    [ext-x [ngon 22.0 Z_M4L 2.25 48] [- [X 2.0] 6.0] [+ [X 2.0] 6.0]] [ext-x [ngon 52.0 Z_M4L 2.25 48] [- [X 2.0] 6.0] [+ [X 2.0] 6.0]]]]]]
+    [cx 22.0 Z_M4L 2.25 [- [X 2.0] 6.0] [+ [X 2.0] 6.0]] [cx 52.0 Z_M4L 2.25 [- [X 2.0] 6.0] [+ [X 2.0] 6.0]]]]]]
 [let sheet-angle-front [angle 1.0]] [let sheet-angle-rear [angle -1.0]]
 
 ; ---- 3c. Hub, 7075-T6, turned and drilled. It stands on the waist motor's disc at z 61 and carries the bearing's INNER ring, 70 f6, between its shoulder at z 73.6 and the cage's side ----
