@@ -1,0 +1,100 @@
+; !! DO NOT MAKE: draft. Real motors to be measured, exact STEP file missing !!
+;
+; hip_arm.loon -- rose mini, new hip arm: from the hip-pitch motor's output round the corner to the front of the hip-roll motor.
+; Replaces cnc-hip-arm-l/r in pelvis_mech.loon. Run with VCAD_LOON_PATH=<repo root>. mm. x forward, y left, z up from the waist's zero, standing.
+;
+; PARTS  hip-arm-l, hip-arm-r   one each, mirrored. Milled 7075-T651
+; WHY MILLED   it turns a corner between two motors at a right angle, with 12 mm of room in front of the lower one. Folded it needs 8 mm of steel and weighs twice as much
+; MOTORS pitch RS06: output disc against the hub at y 51.5, 6x M4x16 class 12.9 from outside, heads 13 deep, 11.5 of metal under them. NOT longer. Three 4 mm pins, required
+;        roll RS06: front face against the ring at x 19, 8x M3x16 flat head from the front, heads 1.5 deep
+; FORWARD/BACK STOP   the nose beside the hub. It runs between the two blocks of the pelvis half (pelvis_halves.loon), 120 forward and 50 back
+; SIDEWAYS STOP   the slot in the ring. The upper thigh's nose runs in it, a 16 mm soft aluminum bar in the pocket at each end, 11 stick out. 24 in, 46 out
+; MUST   the 11 mm rounding between the shelf and the ring behind the shelf's front. It carries the strength
+[use shared.robstride [RS06_FRONT_PTS RS06_OUT_PTS RS06_PIN_PTS]]
+[let D2R 0.017453292519943295]
+[let ZP -41.0]                            ; hip-pitch axis
+[let Y_O 51.5]                            ; its motor's output disc
+[let YR 78.0] [let ZR -130.0]             ; hip-roll axis
+[let X_F 19.0] [let X_R 31.0]             ; roll motor's front face, ring's front
+[let Y_P 62.0] [let Y_Q 76.0]             ; plate at the pitch motor, 14 thick
+[let R_R 44.7]                            ; ring outside, motor's lugs reach 44
+[let X_S 23.5]                            ; slot's floor
+[let X_W 29.2]                            ; front above the ring
+
+[let neg [fn [v] [- 0.0 v]]]
+[let fold-u [fn [v] [fold [nth v 0] [fn [a b] [union a b]] [slice v 1 [len v]]]]]
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let ext-y [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let ext-z [fn [pts z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten pts]]]]]]]
+[let ext-x [fn [pts x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let arc [fn [cu cv r a0 a1 n]
+  [map [fn [k] [let a [* D2R [+ a0 [* [- a1 a0] [/ [* 1.0 k] n]]]]] #[[+ cu [* r [cos a]]] [+ cv [* r [sin a]]]]] [range 0 [+ n 1]]]]]
+; round the pitch axis, along y. Angles from forward, 90 is up
+[let cy [fn [r y0 y1] [translate 0.0 y0 ZP [rotate -90.0 0.0 0.0 [cylinder-n r [- y1 y0] 96]]]]]
+; round the roll axis, along x
+[let cx [fn [r x0 x1] [translate x0 YR ZR [rotate 0.0 90.0 0.0 [cylinder-n r [- x1 x0] 128]]]]]
+; something drawn along +z at height 0, put on the pitch motor's output or on the roll motor's front face
+[let on-pitch [fn [o] [translate 0.0 Y_O ZP [rotate -90.0 0.0 0.0 o]]]]
+[let on-roll [fn [o] [translate X_F YR ZR [rotate 0.0 90.0 0.0 o]]]]
+[let holes [fn [pts r z0 z1] [fold-u [map [fn [p] [translate [nth p 0] [nth p 1] z0 [cylinder-n r [- z1 z0] 32]]] pts]]]]
+
+; ---- room under the cover above the ring: z, outside. The front is flat, its outer corner round with 6 ----
+[let ROOM #[#[-114.0 121.3] #[-106.0 119.4] #[-98.0 117.2] #[-90.0 114.9] #[-84.0 112.3] #[-78.0 109.0] #[-70.0 104.2] #[-61.0 99.9] #[-55.0 97.0]]]
+[let room [loft [map [fn [t] [let y [nth t 1]] [sketch 0.0 0.0 [nth t 0] 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [flatten #[
+  #[#[-40.0 50.0] #[X_W 50.0]] [arc [- X_W 6.0] [- y 6.0] 6.0 0.0 90.0 10] #[#[-40.0 y]]]]]]]]] ROOM]]]
+
+; ---- plate at the pitch motor, running down into the shelf ----
+[let plate [union [cy 24.0 Y_P Y_Q] [ext-y #[#[-24.0 ZP] #[-18.0 -61.0] #[-9.2 -83.0] #[29.2 -83.0] #[27.0 ZP]] Y_P Y_Q]]]
+; ---- shelf above the roll motor, cut off at a slant behind. 6 mm rounding where the plate stands on it ----
+[let shelf-pts #[#[-22.0 Y_P] #[-22.0 72.0] #[13.5 106.0] #[16.0 112.0] #[40.0 112.0] #[40.0 Y_P]]]
+[let shelf [ext-z shelf-pts -83.0 -61.0]]
+[let foot-round [intersection [ext-z shelf-pts -61.5 -50.0]
+  [ext-x [flatten #[#[#[75.5 -61.5] #[82.0 -61.5]] [arc 82.0 -55.0 6.0 270.0 180.0 10] #[#[75.5 -55.0]]]] -30.0 40.0]]]
+; ---- wall down to the ring, 6 mm further back than the ring ----
+[let wall [bx 13.0 60.0 -112.0 40.0 125.0 -61.0]]
+[let upper [union plate [intersection room [fold-u #[shelf foot-round wall]]]]]
+; ---- the roll motor's room, everything behind x 19: round with 50, the front corner rounded with 11 but free of the motor's lugs ----
+[let motor-way [translate 0.0 YR ZR [rotate 0.0 90.0 0.0 [union [translate 0.0 0.0 -45.0 [cylinder-n 50.0 [- X_F -34.0] 128]]
+  [loft [map [fn [k] [let a [* D2R [* 9.0 k]]] [let r [+ 39.0 [* 11.0 [cos a]]]]
+    [sketch 0.0 0.0 [+ [- X_F 11.0] [* 11.0 [sin a]]] 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [map [fn [j] [let b [* D2R [* 3.0 j]]] #[[* r [cos b]] [* r [sin b]]]] [range 0 120]]]]]]] [range 0 11]]]]]]]
+[let lug-room [on-roll [translate 0.0 0.0 -40.0 [union [cylinder-n 41.8 40.0 128] [holes RS06_FRONT_PTS 4.3 0.0 40.0]]]]]
+
+; ---- the ring, front edge bevelled ----
+[let ring [translate 0.0 YR ZR [rotate 0.0 90.0 0.0 [union [translate 0.0 0.0 X_F [cylinder-n R_R 10.5 128]] [translate 0.0 0.0 29.5 [cone R_R [- R_R 1.5] 1.5]]]]]]
+; between wall and ring, as thick as the ring
+[let bridge [intersection [cx 45.6 X_F X_R] [bx 10.0 60.0 -112.0 40.0 125.0 -87.0]]]
+
+; ---- hub and forward/back nose: standing, its middle is at 235 degrees ----
+[let hub [cy 22.0 Y_O 63.0]]
+[let NOSE_A 235.0]
+[let R_N 31.5]                            ; NOT longer: the pelvis cover's bottom edge is at 33. The bar reaches 31.2
+[let nose-back [ext-y [flatten #[[arc 0.0 ZP 34.0 [- NOSE_A 14.0] [+ NOSE_A 14.0] 8] [arc 0.0 ZP 15.0 [+ NOSE_A 14.0] [- NOSE_A 14.0] 8]]] Y_P Y_Q]]
+[let nose [ext-y [flatten #[[arc 0.0 ZP R_N [- NOSE_A 12.0] [+ NOSE_A 12.0] 8] [arc 0.0 ZP 20.0 [+ NOSE_A 12.0] [- NOSE_A 12.0] 8]]] 56.0 63.0]]
+
+; ---- sideways stop: slot in the ring's front, open to the bore. Angles from straight down, + outward ----
+[let R_BAR 32.5]
+[let S_IN -53.7] [let S_OUT 75.7]         ; the slot's ends. A bar's free end stands 18.7 before that
+[let down [fn [r a] #[[+ YR [* r [sin [* D2R a]]]] [- ZR [* r [cos [* D2R a]]]]]]]
+[let slot [ext-x [concat [map [fn [k] [down 37.0 [+ S_IN [* [- S_OUT S_IN] [/ [* 1.0 k] 40]]]]] [range 0 41]] [map [fn [k] [down 24.0 [- S_OUT [* [- S_OUT S_IN] [/ [* 1.0 k] 12]]]]] [range 0 13]]] X_S 40.0]]
+; pocket for a bar: 5.6 wide, 5 deep, open to the front. s: which way it goes on from the slot
+[let pocket [fn [a s] [let c [down R_BAR a]] [let u [* s [cos [* D2R a]]]] [let v [* s [sin [* D2R a]]]]
+  [let at [fn [d w] #[[+ [nth c 0] [- [* d u] [* w v]]] [+ [nth c 1] [+ [* d v] [* w u]]]]]]
+  [ext-x #[[at -1.0 -2.8] [at 5.0 -2.8] [at 5.0 2.8] [at -1.0 2.8]] 24.7 40.0]]]
+
+; ---- holes ----
+[let pitch-holes [on-pitch [fold-u #[[holes RS06_OUT_PTS 2.2 -1.0 12.0] [holes RS06_OUT_PTS 3.8 11.5 30.0] [holes RS06_PIN_PTS 2.0 -1.0 7.0] [translate 0.0 0.0 -1.0 [cylinder-n 7.0 40.0 48]]]]]]
+[let roll-holes [on-roll [fold-u [map [fn [p] [translate [nth p 0] [nth p 1] 0.0 [fold-u #[[translate 0.0 0.0 -1.0 [cylinder-n 1.7 12.0 32]] [translate 0.0 0.0 8.85 [cone 1.7 3.35 1.65]] [translate 0.0 0.0 10.49 [cylinder-n 3.35 10.0 32]]]]]] RS06_FRONT_PTS]]]]
+
+[let hip-arm-l [pipe upper
+  [difference motor-way]
+  [difference lug-room]
+  [union [fold-u #[bridge ring]]]
+  [difference [cy 40.0 50.0 Y_P]]           ; the stop blocks of the pelvis half pass here
+  [union [fold-u #[hub nose nose-back]]]
+  [difference [cx 26.05 10.0 40.0]]
+  [difference slot]
+  [difference [pocket S_IN -1.0]]
+  [difference [pocket S_OUT 1.0]]
+  [difference pitch-holes]
+  [difference roll-holes]]]
+[let hip-arm-r [mirror 0.0 0.0 0.0 0.0 1.0 0.0 hip-arm-l]]

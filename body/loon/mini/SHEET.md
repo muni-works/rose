@@ -14,15 +14,15 @@
 | Angles at the deck (4) | 6061 angle, sawn | fine 2.4 | 17 | drawn |
 | Waist hub (1) | 7075 bar, turned | fine 1.5 | 147 | drawn, clamping rings open |
 | Neck bracket (1) | 5052 sheet, 6 mm, two folds, radius 10 | fine 2.0 | 166 | drawn |
-| Pelvis side plates (2), waist bracket (1) | 7075 plate | not calculated for the new hips | - | not drawn |
-| Hip arm (2) | milled 7075 | fine 1.56 at 207 N.m, stays outside radius 45 round the roll motor (its lugs reach 44) | 281 | strength model only |
-| Upper thigh (2) | milled 7075, flat plates with angles still to be compared | not final | about 170 | strength model only |
-| Lower thigh (2) | milled 7075 | **below the goal of 1.5: about 1.3 at 408 N.m on the knee stop, about 1.1 at 475** (scaled from a fine run that reached 374), gets redrawn | 426 | strength model only |
-| Shin (2) | milled 7075 | to be calculated again for the knee stop | about 440 | old drawing |
-| Foot lugs (4), ankle crosses (2) | extruded bar, sawn, drilled | to be calculated again for the ankle stop | - | old drawing |
-| Cranks (4), foot plates (2) | flat plate | over 2.5 with the old loads | - | old drawing |
+| Pelvis halves (2), waist cage (1) | milled 7075 | coarse 2.2 and 1.55, [`PELVIS.md`](PELVIS.md) | 326, 228 | drawn |
+| Hip arm (2) | milled 7075 | fine 1.57, [`PELVIS.md`](PELVIS.md) | 329 | drawn |
+| Upper thigh (2) | milled 7075 | fine 1.55 | about 252 | strength model only |
+| Lower thigh (2) | milled 7075 | fine 1.50, [`LEG.md`](LEG.md) | 523 | drawn |
+| Shin (2) | milled 7075 | coarse, **below 1.5 in 23 of 95 simulated falls,** see [`LEG.md`](LEG.md) | 559 | drawn |
+| Foot (2) | milled 7075 | fine 1.51 | 294 | drawn |
+| Cranks (2 + 2), crosses (2), rods (2 + 2) | 7075 | 1.46 and 1.43 the cranks, [`LEG.md`](LEG.md) | 18, 17, 32, 12, 4 | drawn |
 | Handle for the hoist (1) | milled 7075 | 1.56 at 2.4 kN | 75 | [`HANDLE.md`](HANDLE.md). **Nothing hangs from the robot until it is made and tested with weights** |
 
-**Why the hip arm is milled:** it turns a corner between two motors that stand at a right angle, with only 12 mm of room in front of the lower one. Folded from sheet it needs 8 mm of steel, weighs 625 g instead of 281 and stands 10 mm further back.
+**Why the hip arm is milled:** it turns a corner between two motors that stand at a right angle, with only 12 mm of room in front of the lower one. Folded from sheet it needs 8 mm of steel, weighs 625 g instead of 329 and stands 10 mm further back.
 
 **Fatigue is open for every part in the path of the legs.** Nothing here covers it.

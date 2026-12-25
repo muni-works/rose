@@ -62,6 +62,17 @@ Drawing: `pelvis_halves.loon`, run like the other one. The old plate and bracket
 - **Exported files, compared with the drawing:** half 116,026 against 115,887 mm3, deepest spot 0.02 mm at (35.4, 25.1, -19.2). Cage 81,268 against 81,267, deepest spot 0.095 mm at (-37.1, -1.8, 63.6). Both closed. **No exact STEP yet, so do not order.**
 - **Open:** the housing's metal (measuring list, RS06, lines 16 and 17), the exact STEP files, the waist's stop. The waist saw up to 315 N.m in the falls.
 
+## New hip arm
+Drawing: `hip_arm.loon`, parts `hip-arm-l` and `-r`. It replaces `cnc-hip-arm-l/r` of `pelvis_mech.loon`. **Do not make yet:** the exact STEP file is missing and nobody has measured a real motor.
+
+- **329 g each** (117.2 cm3), one piece, milled 7075-T651. The 10.5 mm step to the pitch motor's disc is part of it, no loose ring.
+- **Why milled:** it turns a corner between two motors at a right angle, with 12 mm of room in front of the lower one. Folded it needs 8 mm of steel and weighs about twice as much.
+- **Margin 1.57** against yielding, calculated on the drawing's own shape, 1 mm grid, with the simulated hoist falls. The worst spot is behind the plate, above the roll motor. **The 11 mm rounding there must be made as drawn.**
+- **Stops:** the nose for forward/back has 1.5 where the bar presses, the slot for sideways 2.0 (0.5 mm grid, worst 5 mm3, 172 N.m).
+- **Screws:** pitch motor 6x M4x16 class 12.9 from outside and three 4 mm pins, worst screw about 3.8 kN by hand. Roll motor 8x M3x16 flat head from the front, about 1.2 kN.
+- **Air over the whole swing, 50 back to 120 forward:** 1.0 mm to the pelvis half, 1.4 to its cover. The nose ends at 31.5 mm from the axis, longer it hits the cover's bottom edge.
+- **Both exported STL files match the drawing:** nowhere more than 0.01 mm apart.
+
 ## Why it changed
 - **The old parts had no motor holes,** and held the RS06 from the back, where it has none.
 - **Folded sheet isn't strong enough for the waist bracket.** My first redraw used 3.2 mm folded sheet. The motor's load peels its tabs off: margin 0.25.
