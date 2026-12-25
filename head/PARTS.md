@@ -113,5 +113,5 @@ Replaced, don't make: `frame/`, `neck/arm-left`, `neck/arm-right`, `neck/middle`
 | Tapes, lacing cord, neutral-cure silicone, thread lock, strap for the adapter, shims | | |
 | Non-slip ring under the base, inside edge at r 88 | 1 | no model picked |
 
-**Waiting for an answer:** what keeps the battery from feeding back out through the head's contacts.
+**No diode in the head's charging wire** (Cam, 2026-12-25). So a head that's off still has the battery's 16.8 V on its contact ring while the battery is plugged in inside.
 **Order of putting it together:** [ASSEMBLY.md](ASSEMBLY.md).
