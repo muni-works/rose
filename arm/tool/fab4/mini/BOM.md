@@ -51,7 +51,7 @@ The spine DXF is a flat pattern from an assumed bend (inside radius = T, K 0.45)
 | EduLite front standoffs | Ø7 / Ø3.2 x 7 round spacer, 6061 (bought; or turned) | 4 | 0.00 |
 | top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; motor rotated +37 deg so holes land on 0/90/180/270) | M3x10 button head ISO 7380, 7075-T6 anodized (Al screw, mass) | 3 | 0.22 |
 | top disc shims | shim ring Ø3.2/Ø7, 1.0 + 0.1 / 0.2 (DIN 988), to make 1.14 at assembly | 4 | 0.30 |
-| chuk tool plate -> top disc (tapped), countersunk in the tool plate top. x10, NOT the x8 of the spines | M3x10 flat head ISO 10642, A2-70 | 4 | 0.00 |
+| chuk tool plate -> top disc (tapped), countersunk in the tool plate top. x10, NOT the x8 of the spines. CUT TO 9.0 over all, or it presses on the motor | M3x10 flat head ISO 10642, A2-70 | 4 | 0.00 |
 | hub -> EduLite output (3 of 6x M4 depth 3) | M4x6 low head DIN 7984, 12.9 black oxide | 3 | 1.02 |
 | pinion -> shaft | spring pin ISO 8752 Ø1.5 x 12 + Loctite 648 | 1 | 0.30 |
 | rack end: carrier + blade ear -> rack (tapped axially), countersunk flush in the carrier end | M2.5x16 flat head ISO 10642, 10.9 black oxide | 4 | 0.59 |
