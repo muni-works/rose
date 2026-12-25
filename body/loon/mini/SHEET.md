@@ -9,7 +9,7 @@
 
 | Part (number) | Made from | Margin | Grams each | State |
 |---|---|---|---:|---|
-| Chest uprights, front and rear (1 + 1) | 7075 plate, 8 and 10 mm, flat | fine 2.6 and 2.2, [`CHEST-SHEET.md`](CHEST-SHEET.md) | 465, 706 | drawn |
+| Chest uprights, front and rear (1 + 1) | 7075 plate, 8 and 10 mm, flat | fine 2.6 and 2.2, [`CHEST-SHEET.md`](CHEST-SHEET.md) | 458, 705 | drawn |
 | Chest deck (1) | 7075 plate, 8 mm, flat | fine 9.3 | 148 | drawn |
 | Angles at the deck (4) | 6061 angle, sawn | fine 2.4 | 17 | drawn |
 | Waist hub (1) | 7075 bar, turned | fine 5.5, [`PELVIS.md`](PELVIS.md#waist-joint) | 162 | drawn |

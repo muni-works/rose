@@ -23,7 +23,7 @@
 
 | What | Needed | Here | Still to buy |
 |---|---:|---:|---:|
-| Computer: Orin Nano dev kit, sits in the head | 1 | 1 | 0 |
+| Computer: Orin Nano Super dev kit, sits in the head | 1 | 1 | 0 |
 | Camera, Raspberry Pi v2 | 2 | 2 | 0 |
 | Motor RS00 | 8 | 2 | 6 |
 | Motor EL05 | 4 | 1 | 3 |
@@ -47,7 +47,7 @@
 | Part | File | Made from | Number | g each |
 |---|---|---|---:|---:|
 | **Chest** | | | | |
-| Upright, front and rear | `loon/mini/chest_sheet.loon` | 7075 plate, 8 and 10 mm | 1 + 1 | 465, 706 |
+| Upright, front and rear | `loon/mini/chest_sheet.loon` | 7075 plate, 8 and 10 mm | 1 + 1 | 458, 705 |
 | Deck | same | 7075 plate, 8 mm | 1 | 148 |
 | Angle at the deck | same | 6061 angle, sawn | 4 | 17 |
 | Waist hub | same | 7075, turned | 1 | 162 |
