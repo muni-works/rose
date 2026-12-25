@@ -1,8 +1,8 @@
-; foot_cover.loon -- the foot's cover, printed: a rear and a front piece over the milled foot of ankle.loon. The same pair fits the left and the right foot.
+; foot_cover.loon -- the foot's cover, printed, shaped like a sneaker (Cam's choice of 2026-12-25): a rear and a front piece over the milled foot of ankle.loon. The same pair fits the left and the right foot.
 ; DO NOT PRINT YET: calculated only, no real part measured.
 ; mm. Measured from the ankle's crossing point like foot0 in ankle.loon: x forward, y left, z up. The foot's plate is z -33 to -25, the ground -38.
-; OPEN ON TOP: shin, rods and stop bars dip into it over the ankle's whole range, 41 up, 25 down, 17 to each side. 1.2 mm of air to them, 0.5 to the foot itself. Wall 1.8.
-; GOES ON   last, over the finished ankle, toes pointing down. Rear piece straight from behind. Front piece from above, held 5 ahead of its place, down to the plate, then pushed back 5
+; COLLAR    the soft sleeve (ankle_sleeve.loon) comes out of it. The sleeve's bead presses into a groove 1.9 to 4.9 below the collar's edge
+; GOES ON   last, over the sleeve, toes pointing down. Rear piece straight from behind. Front piece from above, held 5 ahead of its place, down to the plate, then pushed back 5
 ; HOLDS     one M2.5x12 screw for plastic per side, from below through plate and tab into the front piece. Head sunk in the plate. A lip under the plate at the heel and one at the toes
 ; SOLE      rubber from x -32 to 95 only, so the two lips have room. A 7 mm hole in it at each screw
 ; The surface is a formula: (skin x y z) is below 0 inside. It's cut into flat rings, and the rings are joined.
@@ -14,23 +14,38 @@
 ; the larger of two, blended over k
 [let max3 [fn [a b k] [let q [/ [hi2 0.0 [- k [abs [- a b]]]] k]] [+ [hi2 a b] [* [* q [* q q]] [/ k 6.0]]]]]
 
+[let smax max3]
+; straight between the points of a table, level outside it
+[let lin [fn [t v] [fold [nth [nth t 0] 1] [fn [acc i]
+  [let p [nth t i]] [let q [nth t [+ i 1]]]
+  [if [> v [nth p 0]] [+ [nth p 1] [* [- [nth q 1] [nth p 1]] [lo2 1.0 [/ [- v [nth p 0]] [- [nth q 0] [nth p 0]]]]]] acc]] [range 0 [- [len t] 1]]]]]
+
 ; ---- line of the top from heel to toe: x and height ----
-[let TOP #[#[-34.0 -6.0] #[-14.0 -5.0] #[10.0 0.5] #[28.0 1.0] #[46.0 -1.5] #[58.0 -8.0] #[84.0 -19.0] #[104.0 -24.4] #[114.0 -27.0]]]
+[let TOP #[#[-46.0 -1.5] #[-36.0 -1.5] #[-15.0 -3.4] #[2.0 -1.0] #[16.0 3.4] #[28.0 4.8] #[38.0 3.4] #[48.0 -2.0] #[60.0 -5.2] #[74.0 -7.8] #[88.0 -10.2] #[100.0 -12.5] #[110.0 -15.0] #[119.0 -20.0]]]
+[let N_T [len TOP]]
 [let slope [fn [i] [let p [nth TOP i]] [let q [nth TOP [+ i 1]]] [/ [- [nth q 1] [nth p 1]] [- [nth q 0] [nth p 0]]]]]
-[let TAN [map [fn [i] [if [< i 1] 0.0 [if [> i 7] [slope 7] [do [let a [slope [- i 1]]] [let b [slope i]] [if [> [* a b] 0.0] [/ [* 2.0 [* a b]] [+ a b]] 0.0]]]]] [range 0 9]]]
-[let top [fn [x0] [let x [hi2 -34.0 [lo2 114.0 x0]]]
-  [let i [fold 0 [fn [acc k] [if [> x [nth [nth TOP k] 0]] k acc]] [range 0 8]]]
+[let TAN [map [fn [i] [if [< i 1] 0.0 [if [> i [- N_T 2]] [slope [- N_T 2]] [do [let a [slope [- i 1]]] [let b [slope i]] [if [> [* a b] 0.0] [/ [* 2.0 [* a b]] [+ a b]] 0.0]]]]] [range 0 N_T]]]
+[pub let top [fn [x0] [let x [hi2 -46.0 [lo2 119.0 x0]]]
+  [let i [fold 0 [fn [acc k] [if [> x [nth [nth TOP k] 0]] k acc]] [range 0 [- N_T 1]]]]
   [let p [nth TOP i]] [let q [nth TOP [+ i 1]]] [let d [- [nth q 0] [nth p 0]]] [let t [/ [- x [nth p 0]] d]] [let u [- 1.0 t]]
   [+ [+ [* [nth p 1] [* [* u u] [+ 1.0 [* 2.0 t]]]] [* [nth q 1] [* [* t t] [- 3.0 [* 2.0 t]]]]]
      [* d [- [* [nth TAN i] [* t [* u u]]] [* [nth TAN [+ i 1]] [* [* t t] u]]]]]]]
-; ---- the outside without its underside. 62.4 wide on top, 69.6 at the ground, heel flares out 3.8, the toe is a soft arch ----
-[let skin [fn [x y z] [let Y [abs y]] [let fl [ease [/ [- -8.0 z] 26.0]]] [let b [+ 31.2 [* 3.6 fl]]]
-  [let side [if [> x 66.0] [* b [- [pow [+ [pow [/ [- x 66.0] 48.0] 3.0] [pow [/ [+ Y 1e-9] b] 3.0]] [/ 1.0 3.0]] 1.0]] [- Y b]]]
-  [let rear [- [neg x] [+ 38.4 [* 3.8 fl]]]] [let u [+ rear 8.0]] [let v [+ side 8.0]]
-  [let q [if [> u 0.0] [if [> v 0.0] [- [hyp u v] 8.0] [hi2 rear side]] [hi2 rear side]]]
-  [max3 q [- z [top x]] [if [< x 20.0] 5.0 [lo2 8.0 [+ 5.0 [/ [- x 20.0] 8.0]]]]]]]
-; underside 2 above the ground, rising to 7 at the tip
-[let outside [fn [x y z] [max3 [skin x y z] [- [+ -36.0 [* 5.0 [ease [/ [- x 96.0] 18.0]]]] z] 3.0]]]
+
+; ---- the outside without its underside. Half width and length of the heel over the height; round toe to x 118.5 ----
+[let WID #[#[-38.0 34.6] #[-29.0 35.0] #[-20.0 34.9] #[-8.0 33.9] #[0.0 33.4] #[8.0 33.0]]]
+[let HEEL #[#[-38.0 42.0] #[-29.0 44.6] #[-20.0 45.0] #[-9.0 43.2] #[0.0 41.4] #[8.0 40.6]]]
+; the sole stands 1.1 proud below this line. It rises toward the toe, over the plate's edge
+[let sole-line [fn [x] [+ -27.2 [* 3.6 [ease [/ [- x 52.0] 34.0]]]]]]
+[let sup [fn [a b n] [pow [+ [pow [+ a 1e-9] n] [pow [+ b 1e-9] n]] [/ 1.0 n]]]]
+[let side [fn [x Y z] [let w [lin WID z]] [let r [- [lin HEEL z] 8.0]]
+  [if [< x -8.0] [* [- [sup [/ [- -8.0 x] r] [/ Y w] 4.2] 1.0] [lo2 r w]] [if [> x 58.0] [* [- [sup [/ [- x 58.0] 60.5] [/ Y w] 2.45] 1.0] w] [- Y w]]]]]
+[let topped [fn [q x z] [smax q [- z [top x]] [+ 2.6 [* 17.4 [ease [/ [- x 32.0] 36.0]]]]]]]
+; for the inside: the step to the sole is gentler and lower there
+[let skin [fn [x y z] [topped [- [side x [abs y] z] [* 1.1 [- 1.0 [ease [/ [+ [- z [sole-line x]] 2.8] 3.0]]]]] x z]]]
+; with the fine line above the sole, 0.5 deep, and the underside: 2 above the ground, rising toward toe and heel
+[let outside [fn [x y z] [let up [- z [sole-line x]]] [let e [ease [/ [- x 92.0] 26.0]]]
+  [smax [topped [+ [- [side x [abs y] z] [* 1.1 [- 1.0 [ease [/ [+ up 0.5] 0.8]]]]] [* 0.5 [hi2 0.0 [- 1.0 [/ [abs [- up 0.6]] 0.9]]]]] x z]
+    [- [+ -36.0 [+ [* 5.0 [* e [sqrt e]]] [* 1.5 [ease [/ [- -34.0 x] 12.0]]]]] z] 2.5]]]
 [let W 1.8]
 [let deep [fn [x y z] [let f [skin x y z]] [let e 0.05]
   [let gx [- [skin [+ x e] y z] f]] [let gy [- [skin x [+ y e] z] f]] [let gz [- [skin x y [+ z e]] f]]
@@ -38,15 +53,15 @@
 
 ; ---- rings round x 30: directions in degrees from straight forward, left half ----
 [let XC 30.0]
-[let DIRS [concat [concat [map [fn [k] [* 5.0 k]] [range 0 6]] [map [fn [k] [+ 27.5 [* 2.5 k]]] [range 0 20]]] [concat [map [fn [k] [+ 80.0 [* 5.0 k]]] [range 0 11]] [map [fn [k] [+ 132.5 [* 2.5 k]]] [range 0 20]]]]]
+[let DIRS [concat [concat [map [fn [k] [* 2.5 k]] [range 0 11]] [map [fn [k] [+ 27.5 [* 2.5 k]]] [range 0 20]]] [concat [map [fn [k] [+ 80.0 [* 2.5 k]]] [range 0 21]] [map [fn [k] [+ 132.5 [* 2.5 k]]] [range 0 20]]]]]
 [let far [fn [in a n] [let c [cos [* D2R a]]] [let s [sin [* D2R a]]]
   [fold 0.0 [fn [lo k] [let m [+ lo [/ 90.0 [pow 2.0 [+ k 1.0]]]]] [if [in [+ XC [* m c]] [* m s]] m lo]] [range 0 n]]]]
 [let ring [fn [in z n]
   [let left [map [fn [a] [let r [far in a n]] #[[+ XC [* r [cos [* D2R a]]]] [* r [sin [* D2R a]]]]] DIRS]]
-  [let right [map [fn [i] [let p [nth left [- 55 i]]] #[[nth p 0] [neg [nth p 1]]]] [range 0 55]]]
+  [let right [map [fn [i] [let p [nth left [- 70 i]]] #[[nth p 0] [neg [nth p 1]]]] [range 0 70]]]
   [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [concat left right]]]]]]]
-[let ZO #[-35.95 -35.6 -35.1 -34.5 -33.7 -32.8 -31.8 -30.8 -29.8 -28.8 -27.8 -26.8 -25.8 -24.8 -23.6 -22.4 -21.2 -20.0 -18.5 -17.0 -15.5 -14.0 -12.5 -11.0 -9.5 -8.0 -6.6 -5.4 -4.4 -3.5 -2.7 -2.0 -1.4 -0.8 -0.3 0.1]]
-[let ZI #[-40.0 -34.0 -33.0 -32.0 -31.2 -30.4 -29.6 -28.8 -28.0 -27.2 -26.4 -25.4 -24.2 -23.0 -21.8 -20.5 -19.0 -17.5 -16.0 -14.5 -13.0 -11.5 -10.0 -8.5 -7.2 -6.0 -5.0 -4.2 -3.5 -2.9]]
+[let ZO [concat #[-35.95 -35.6 -35.1 -34.4 -33.5 -32.4 -31.2 -30.0] [concat [map [fn [k] [+ -29.2 [* 0.4 k]]] [range 0 18]] #[-21.6 -20.6 -19.2 -17.8 -16.4 -15.0 -13.6 -12.2 -10.8 -9.4 -8.0 -6.6 -5.4 -4.4 -3.5 -2.7 -2.0 -1.4 -0.8 -0.2 0.4 0.9 1.4 1.8 2.2 2.6 2.95 3.3 3.6 3.9 4.15 4.35 4.55]]]]
+[let ZI #[-40.0 -34.0 -33.0 -32.0 -31.0 -30.0 -29.2 -28.5 -27.9 -27.3 -26.7 -26.1 -25.5 -24.9 -24.3 -23.7 -23.1 -22.4 -21.4 -20.0 -18.5 -17.0 -15.5 -14.0 -12.5 -11.0 -9.5 -8.2 -7.0 -5.9 -4.9 -4.0 -3.1 -2.2 -1.4 -0.6 0.1 0.8 1.4 2.0 2.5]]
 [let full [loft [map [fn [z] [ring [fn [x y] [< [outside x y z] 0.0]] z 15]] ZO]]]
 [let hollow [loft [map [fn [z] [ring [fn [x y] [> [deep x y z] W]] z 13]] ZI]]]
 [let arc [fn [cu cv r a0 a1 n]
@@ -54,16 +69,26 @@
 [let ext-z [fn [pts z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten pts]]]]]]]
 [let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
 [let cz [fn [x y r z0 z1] [translate x y z0 [cylinder-n r [- z1 z0] 48]]]]
-; ---- opening on top ----
-[let opening [ext-z [flatten #[[arc 34.0 17.35 12.0 0.0 90.0 12] [arc -31.6 24.85 4.5 90.0 180.0 8] [arc -31.6 -24.85 4.5 180.0 270.0 8] [arc 34.0 -17.35 12.0 270.0 360.0 12]]] -16.0 12.0]]
-[let wall [difference opening [difference hollow full]]]
+
+; ---- collar: the sleeve's outline there (front 38, back 37.1, half width 31, corners full, for the rod ends behind and the slopes in front) and 0.2 of gap. Its edge is rounded 1.4 toward the sleeve ----
+[let collar-r [fn [a more] [let c [cos [* D2R a]]] [let s [abs [sin [* D2R a]]]]
+  [let k [if [> c 0.0] [+ 38.0 more] [+ 37.1 more]]] [let n [if [> c 0.0] 6.0 6.5]] [/ 1.0 [sup [/ [abs c] k] [/ s [+ 31.0 more]] n]]]]
+[let collar-at [fn [z] [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [map [fn [k]
+  [let a [* 5.0 k]] [let r0 [collar-r a 0.2]] [let u [lo2 1.4 [hi2 0.0 [+ 1.4 [- z [top [* r0 [cos [* D2R a]]]]]]]]]
+  [let r [collar-r a [+ 0.2 [- 1.4 [sqrt [- 1.96 [* u u]]]]]]] #[[* r [cos [* D2R a]]] [* r [sin [* D2R a]]]]] [range 0 72]]]]]]]]
+[let opening [loft [map [fn [k] [collar-at [+ -8.05 [* 0.5 k]]]] [range 0 30]]]]
+; the groove for the sleeve's bead, 0.9 deep. In front and behind it opens into the hollow, there the bead sits under the edge
+[let ext-y [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let band [fn [d0 d1] [ext-y [concat [map [fn [k] [let x [+ -46.0 [* 3.0 k]]] #[x [- [top x] d1]]] [range 0 33]] [map [fn [k] [let x [- 50.0 [* 3.0 k]]] #[x [- [top x] d0]]] [range 0 33]]] -40.0 40.0]]]
+[let groove [intersection [band 1.9 4.9] [ext-z [flatten [map [fn [k] [let a [* 5.0 k]] [let q [collar-r a 1.1]] #[[* q [cos [* D2R a]]] [* q [sin [* D2R a]]]]] [range 0 72]]] -9.0 6.0]]]
+[let wall [difference groove [difference opening [difference hollow full]]]]
 ; ---- lips under the plate at heel and toes, 1.5 thick, 0.2 of air ----
 [let lips [intersection full [union [bx -42.0 -13.0 -34.7 -33.0 13.0 -33.2] [bx 97.5 -13.0 -34.7 106.0 13.0 -33.2]]]]
 ; ---- seam at x 9, two pieces 0.2 apart. Tabs of the rear piece lie on the plate, the front piece's blocks on the tabs ----
 [let XS 9.0] [let SX 13.0] [let SY 25.5]
 [let both [fn [f] [union [f 1.0] [mirror 0.0 0.0 0.0 0.0 1.0 0.0 [f 1.0]]]]]
-[let tabs [both [fn [s] [union [bx 1.0 22.4 -24.8 [- XS 0.1] 32.0 -22.8] [bx 1.0 22.4 -24.8 17.0 29.2 -22.8]]]]]
-[let blocks [both [fn [s] [bx [+ XS 0.3] 22.0 -22.6 16.8 32.0 -12.6]]]]
+[let tabs [both [fn [s] [union [bx 1.0 22.4 -24.8 [- XS 0.1] 40.0 -22.8] [bx 1.0 22.4 -24.8 17.0 29.2 -22.8]]]]]
+[let blocks [both [fn [s] [bx [+ XS 0.3] 22.0 -22.6 16.8 40.0 -12.6]]]]
 [let holes [fn [r z0 z1] [both [fn [s] [cz SX SY r z0 z1]]]]]
 [pub let foot-cover-rear [difference [holes 1.45 -26.0 -20.0] [union [intersection full tabs] [intersection [bx -60.0 -50.0 -50.0 [- XS 0.1] 50.0 20.0] [union lips wall]]]]]
 [pub let foot-cover-front [difference [holes 1.05 -23.0 -14.6] [union [intersection full blocks] [intersection [bx [+ XS 0.1] -50.0 -50.0 130.0 50.0 20.0] [union lips wall]]]]]

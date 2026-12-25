@@ -10,6 +10,9 @@
 
 | Date | Decision | Who | Why |
 |---|---|---|---|
+| 2026-12-25 | **Mini feet: sneaker,** round toe, sole line, one color, no laces. Replaces the plain foot cover | Cam | "Sneaker for sure!" |
+| 2026-12-25 | **Mini ankle: a plain soft sleeve** in the robot's color, no folds showing when standing. It comes off without taking the ankle apart | Cam | "Sleeved ankle" |
+| 2026-12-25 | **Mini knee: shape B2,** in the same two pieces as the calf cover | Cam | "Rest are good!" |
 | 2026-12-24 | **Slack of the hoist's strap: more than 50 mm means no session.** Measured with a fixed gauge before each one. The shoulder is sized for 60 in the case of a hand hitting the floor, everything else stays at 100 | coordinator | with 100 a straight hanging arm hits the floor in simulated falls and puts up to 316 N.m on the shoulder, 199 is what it's made for |
 | 2026-12-24 | **OPEN: a straight arm hitting the floor,** to be solved together with free falls before the robot ever leaves the hoist | coordinator | today's metal isn't made for it |
 | 2026-12-24 | **The robot never stands on its legs without the hoist until the metal of the RS06's turning disc is known** | coordinator | four joints per leg hang on its M4 threads: 1.2 to 1.4 if it's 6061-T6 |

@@ -1,0 +1,38 @@
+; ankle_sleeve.loon -- the soft sleeve round the ankle, one piece per leg, cast in white silicone, Shore 20A, in a printed mould. Left leg drawn, the right one mirrored.
+; DO NOT MAKE YET: calculated only, no real part measured.
+; mm. Measured from the ankle's crossing point like foot_cover.loon: x forward, y left, z up. The calf cover's frame is this one moved by y 79, z -534.
+; WALL      1.2, inside the calf's edge 0.75
+; HOLDS     a bead all round at each end, 0.8 high below and 0.55 above, pressed into the groove inside the calf cover's edge and the one inside the shoe's collar
+; GOES ON   like a sock over the finished ankle, before the shoe. Upper bead into the calf cover, then the shoe round the lower one
+[use foot_cover [top]]
+[use shin_cover [OUT rim]]
+[let D2R 0.017453292519943295]
+[let sgn [fn [v] [if [< v 0.0] -1.0 1.0]]]
+[let ease [fn [v] [let u [if [< v 0.0] 0.0 [if [> v 1.0] 1.0 v]]] [* [* u u] [- 3.0 [* 2.0 u]]]]]
+[let edge [fn [x] [+ 534.0 [rim x]]]]                ; the calf cover's lower edge from here
+
+; ---- outside: z, front, back, half width inside the leg, outside, exponent in front, behind. Full corners behind, for the rod ends and the shin's cheeks ----
+[let LOW #[#[-9.0 38.0 37.1 31.0 31.0 6.0 6.5] #[2.0 38.0 37.1 31.0 31.0 6.0 6.5] #[8.0 37.4 36.9 31.3 32.6 4.6 6.5] #[14.0 37.2 36.7 31.6 33.6 3.6 6.0] #[22.0 37.6 36.6 32.4 34.4 3.2 5.0] #[32.0 39.2 36.6 33.6 36.0 3.1 4.4] #[42.0 41.0 36.6 34.6 38.0 3.1 4.4] #[60.0 42.0 36.6 35.0 39.0 3.1 4.4]]]
+[let at-row [fn [t z] [let i [fold 0 [fn [a k] [if [> z [nth [nth t k] 0]] k a]] [range 0 [- [len t] 1]]]] [let p [nth t i]] [let q [nth t [+ i 1]]]
+  [let u [/ [- z [nth p 0]] [- [nth q 0] [nth p 0]]]] [let v [if [< u 0.0] 0.0 [if [> u 1.0] 1.0 u]]] [map [fn [j] [+ [nth p j] [* v [- [nth q j] [nth p j]]]]] [range 0 [len p]]]]]
+[let pt [fn [f k b n m d a] [let c [cos a]] [let s [sin a]] [let e [/ 2.0 [if [> c 0.0] n m]]]
+  #[[* [* [- [if [> c 0.0] f k] d] [sgn c]] [pow [+ [abs c] 1e-9] e]] [* [* [- b d] [sgn s]] [pow [+ [abs s] 1e-9] e]]]]]
+; near the calf cover's edge it runs into that cover's inside. The two beads are part of the outside, round. in: the inside, 1.2 further in, 0.75 at the calf's edge
+[let bump [fn [v lo hi] [let u [/ [- v lo] [- hi lo]]] [if [< u 0.0] 0.0 [if [> u 1.0] 0.0 [ease [* 2.6 [if [< u 0.5] u [- 1.0 u]]]]]]]]
+[let spot [fn [in z a] [let l [at-row LOW z]] [let t [at-row OUT [- z 534.0]]]
+  [let x0 [nth [pt [nth l 1] [nth l 2] 31.0 [nth l 5] [nth l 6] 0.0 a] 0]] [let s [- z [edge x0]]]
+  [let d [if in [- 1.2 [* 0.45 [ease [/ [+ s 4.0] 4.0]]]] [+ [* -0.55 [bump s 2.1 5.9]] [* -0.8 [bump [- [top x0] z] 2.0 4.8]]]]]
+  [let p [pt [nth l 1] [nth l 2] [if [> [sin a] 0.0] [nth l 4] [nth l 3]] [nth l 5] [nth l 6] d a]]
+  [let q [pt [nth t 3] [nth t 4] [nth t 2] [nth t 5] [nth t 5] [+ 1.5 d] a]] [let yq [+ [nth q 1] [- [nth t 1] 79.0]]]
+  [let run [+ 6.0 [* 3.5 [+ 1.0 [cos a]]]]] [let w [ease [/ [+ run s] run]]]
+  #[[+ [nth p 0] [* w [- [nth q 0] [nth p 0]]]] [+ [nth p 1] [* w [- yq [nth p 1]]]]]]]
+[let rings [fn [in z0 dz n] [loft [map [fn [i] [let z [+ z0 [* dz i]]] [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [map [fn [k] [spot in z [* D2R [* 3.75 k]]]] [range 0 96]]]]]]] [range 0 n]]]]]
+[let ext-y [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+; a band between two lines over x
+[let between [fn [lo hi] [ext-y [concat [map [fn [k] [let x [+ -46.0 [* 3.0 k]]] #[x [lo x]]] [range 0 33]] [map [fn [k] [let x [- 50.0 [* 3.0 k]]] #[x [hi x]]] [range 0 33]]] -60.0 60.0]]]
+; the two ends follow the shoe's collar and the calf cover's edge
+[let ends [between [fn [x] [- [top x] 4.9]] [fn [x] [+ [edge x] 6.0]]]]
+; room for the foot's two slopes in front
+[let slopes [ext-y #[#[26.0 -9.0] #[28.0 1.0] #[32.6 3.1] #[45.0 -8.6] #[45.0 -9.0]] -40.0 40.0]]
+[pub let ankle-sleeve [difference slopes [intersection ends [difference [rings true -10.0 1.55 42] [rings false -9.0 0.6 100]]]]]
+[pub let ankle-sleeve-r [mirror 0.0 0.0 0.0 0.0 1.0 0.0 ankle-sleeve]]
