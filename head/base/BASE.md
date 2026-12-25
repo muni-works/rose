@@ -39,7 +39,7 @@ No screws, two printed parts. Sizes of the power part come from the maker's 3D f
 
 - One bought part, the CentyLab PPSTrigger V2.2, set to 16.8 V with its current limit at 1.5 A (its limit goes in steps, the next lower one is 1 A), charges the head's battery. The battery feeds computer and motors. Its pocket is 19 wide, 38 deep, 10 high, closed by the holder above.
 - Contacts as on the chest: ground 90 both and 150 outside, battery's charging plus 270 both. The motors' plus at 150 inside is no longer needed, the motors run from the battery. USB at 330 gets no wire here.
-- **The contacts are live as soon as a charger is in, with no head on too.** So pull the USB-C before the head comes off or goes on, the same rule as on the robot. **An empty base gets a cover,** not drawn yet.
+- **The contacts are live as soon as a charger is in, with no head on too.** So pull the USB-C before the head comes off or goes on, the same rule as on the robot. **An empty base stays unplugged.** There is no cover for it.
 - **No way without a new part to keep it off until a head is on.** The maker's pages show no enable line, pad or switch on the power part for that ([shop page](https://www.tindie.com/products/centylab/ppstrigger-v22-current-limit-usb-pdpps-trigger/)).
 - **An ordinary USB-C charger, never 48 V.** By its maker, with a current limit set, the part gives nothing if the charger has no PPS.
 - **Wrong part on the base** (`../neck/contacts.mjs`, on paper): the robot's head is the same head and simply runs. An arm tool gets nothing at 150, or 16.8 V where it expects 48 if that contact is still wired, its CAN pair meets nothing, so its motor gets no commands and stays off.
@@ -65,7 +65,7 @@ The tipping sum takes the non-slip ring's inner edge at r 88.
 - The key: how hard it goes in, and whether it stays. Plug in and pull out 50 times.
 - **The cap's force and whether it comes back up by itself,** also slowly pressed and dirty. 23 N would be more than the 15 N we want. Smooth slopes, dry.
 - Weigh the real head and push the real base with a scale, in eight directions.
-- **Before anyone uses it:** 250 ml of a drink over the neck's foot and over the latch, with a charger in, with a head on and with the cover on.
+- **Before anyone uses it:** 250 ml of a drink over the neck's foot and over the latch, with a charger in, with a head on.
 - How the steel is coated, white or black. The six M4, the chuk half's seat and the pocket's wall stay free of coating.
 
     sha256 base.stl 6b20216342373e4250df31da4546fabc5f2b76518a9f173cccadae9dd2b56ade
