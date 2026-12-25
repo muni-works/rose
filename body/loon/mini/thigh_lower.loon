@@ -9,6 +9,7 @@
 ; STOPS  two feet for the soft bars of the knee stop on the plate's inner side, 73.5 to 92.5 and -7 to 10 degrees round the knee
 ; TURN   two blocks on the ring, 30 x 15 x 10. Their flat ends meet the upper thigh's edges at 45 degrees of turn each way. One hides a motor screw, so it has a hole above it
 ; COVER  the outside follows the cover's inside with 2.4 to 2.7 mm between the cover's skin and the metal
+; COVER SCREWS   three M2.5 threads on the inside of the leg for thigh_cover.loon, two in the front post, one in the ring. None in the rear post, it's the most stressed spot
 ; MUST   5 mm rounding between the plate and its thick rim beside the knee motor, 12 mm rounding where the posts meet the ring. Both carry the strength
 [use shared.robstride [RS06_FRONT_PTS]]
 [let D2R 0.017453292519943295]
@@ -100,6 +101,9 @@
 [let on-knee [fn [o] [translate 0.0 Y_KF ZK [rotate 90.0 0.0 0.0 o]]]]
 [let turn-holes [fold-u [map [fn [p] [translate [nth p 0] [+ YC [nth p 1]] 0.0 [union [cz 0.0 0.0 1.7 -194.0 -184.0] [union [translate 0.0 0.0 [- Z_TOP 1.6] [cone 1.7 3.35 1.65]] [cz 0.0 0.0 3.35 [- Z_TOP 0.02] -170.0]]]]] RS06_FRONT_PTS]]]
 [let knee-holes [on-knee [fold-u [map [fn [p] [translate [nth p 0] [nth p 1] 0.0 [union [cz 0.0 0.0 1.7 -1.0 9.0] [union [cz 0.0 0.0 3.0 7.5 22.0] [translate 0.0 0.0 5.95 [cone 1.7 3.0 1.6]]]]]] RS06_FRONT_PTS]]]]
+; x, z, y of the cover's skin, tilt, end of the hole under the skin. Same numbers as in thigh_cover.loon
+[let cover-hole [fn [x z y a e] [translate x y z [rotate 0.0 0.0 a [rotate -90.0 0.0 0.0 [cylinder-n 1.025 e 32]]]]]]
+[let cover-holes [fold-u #[[cover-hole -8.3 -189.4 30.45 -4.5 9.2] [cover-hole 26.0 -202.0 34.5 21.0 9.2] [cover-hole 30.0 -240.0 37.6 27.0 9.2]]]]
 [let thigh-l [pipe body-raw
   [difference edge-cut]
   [union [foot 73.5 92.5]]
@@ -108,6 +112,7 @@
   [difference nose-room]
   [difference turn-holes]
   [difference knee-holes]
+  [difference cover-holes]
   [difference [cz 0.0 YC 26.05 -200.0 -180.0]]
   [difference [cy 0.0 ZK 26.05 30.0 70.0]]]]
 [let thigh-r [mirror 0.0 0.0 0.0 0.0 1.0 0.0 thigh-l]]
