@@ -20,15 +20,15 @@ Drawing: `pelvis_halves.loon`, run like the other one. The old plate and bracket
 
 **Do not make. Calculated and simulated only, all on a 2 mm grid unless it says otherwise.** It replaces the rear plate and the waist bracket below. Load: falls on the hoist with 100 mm slack, soft aluminum bars at hip forward/back and sideways, both legs loaded at the same moment, plus the waist's 264 N.m both ways on top.
 
-- **Two parts, three pieces:** `pelvis-half` is made twice, the right one is the same part turned half round. `waist-cage` once. **Weight: 326 g per half, 228 g the cage, 880 g together** (from the exported files).
+- **Two parts, three pieces:** `pelvis-half` is made twice, the right one is the same part turned half round. `waist-cage` once. **Weight: 315 g per half, 263 g the cage, 893 g together** (from the exported files).
 - **Shape:** a ring in front of the hip-pitch motor and a tube round it. Tongues at 225 and 315 degrees join the halves, 2x M4 flat head each. The cage round the waist motor stands on top: ten posts, eight M4x16 class 12.9 (7 mm of thread) and two 4 mm pins with a pull-out thread per half. 4 instead of 5 mm, there's more metal round them.
 - **The motor goes into its half from the robot's middle,** its lugs run in channels. The earlier plan had the joint at the bottom, inside the motor's outline: the motor couldn't have been put in.
 - **Milled from 7075, with a reason:** ring, tube and the foot for the waist are one closed shape round the motor. Folded sheet can't carry the tilt of the hip motor in the room under the cover.
 
 | Case, 264 N.m on top of every fall, pins not counted | Halves | Cage | Worst waist screw | Worst ring screw |
 |---|---:|---:|---:|---:|
-| all screws tight | 2.24 | **1.55** | 3.6 kN | 3.1 kN |
-| worst waist screw loose | 2.2 | 1.45 | 4.6 kN | 3.6 kN |
+| all screws tight | 2.14 | **1.50** | 3.9 kN | 3.2 kN |
+| worst waist screw loose, before the waist joint was redrawn | 2.2 | 1.45 | 4.6 kN | 3.6 kN |
 
   **Falls as they really came,** hardest bars and a heavy head included, calculated with a sharp corner and an 8 mm flange, so a bit low for the cage: halves 2.8, cage 2.3. Worst waist screw loose: 2.6 and 1.8. The waist's stop itself saw up to 315 N.m there.
 - **2 mm grid only.** A 1 mm run wasn't finished.
@@ -41,7 +41,7 @@ Drawing: `pelvis_halves.loon`, run like the other one. The old plate and bracket
   |---|---:|---:|
   | 2.3 kN, highest in the recorded falls as they really came | 2.3 | **1.5** |
   | 2.8 kN, the same with the worst waist screw loose | 1.9 | **1.2** |
-  | 3.1 kN, the strict case with 264 on top | 1.7 | **1.1** |
+  | 3.2 kN, the strict case with 264 on top | 1.7 | **1.1** |
   | 3.6 kN, strict and one waist screw loose | 1.45 | **0.95** |
 
 - **Screws:** M3x10 flat head class 12.9, 1.2 N.m, medium threadlocker, a paint mark on all six. The two lowest holes stay empty on purpose.
@@ -59,8 +59,19 @@ Drawing: `pelvis_halves.loon`, run like the other one. The old plate and bracket
   4. Slide the half out sideways with its motor. Cage, waist motor and the other half stay. **Nobody touches the other leg meanwhile.**
   5. On the bench: six M3, motor out towards the middle. New screws, new threadlocker, paint marks.
 - **Hip cover:** `pelvis_cover.loon`, front and rear shell, printed in ASA, 34 g each. **Do not print yet:** first the real motors get measured. Wall 1.8 mm, about 1.5 in two small spots of the front shell. Two M3x8 flat heads per shell, one on each side, from below into the threads of the pelvis halves; nothing shows from the front or the side. Where the shells meet, tongues hold them at the top. The shape is the approved one, nowhere more than 0.04 mm further out. About 0.5 mm of air to the metal and the motors, except at the screw pads, which sit on it. Both exported files are closed and match the drawing to 0.25 mm.
-- **Exported files, compared with the drawing:** half 116,026 against 115,887 mm3, deepest spot 0.02 mm at (35.4, 25.1, -19.2). Cage 81,268 against 81,267, deepest spot 0.095 mm at (-37.1, -1.8, 63.6). Both closed. **No exact STEP yet, so do not order.**
-- **Open:** the housing's metal (measuring list, RS06, lines 16 and 17), the exact STEP files, the waist's stop. The waist saw up to 315 N.m in the falls.
+- **Exported files, compared with the drawing:** half 112,117 mm3, cage 93,770, outer clamping ring 3,217. All closed, nowhere more than 0.13 mm apart. **No exact STEP yet, so do not order.**
+- **Open:** the housing's metal (measuring list, RS06, lines 16 and 17), the exact STEP files. The waist saw up to 315 N.m in the falls, its stop is worked out for 264.
+
+## Waist joint
+**Do not make yet,** same reasons. Drawings: cage and outer clamping ring in `pelvis_halves.loon`, hub and inner clamping ring in `chest_sheet.loon`.
+
+- **Shape:** the hub stands on the waist motor's disc and carries the bearing's inner ring. The outer ring sits in the cage. Bearing 70 x 86 x 8 crossed roller, z 65.6 to 73.6. The motor sits 2 mm lower than before, its back in a round step in the pelvis halves.
+- **Weight:** hub 162 g, inner clamping ring 10 g, outer 9 g, bearing 108 g.
+- **Margin:** hub 5.5 (1 mm grid), cage 1.50 with plug notches and stop blocks (2 mm grid).
+- **Stop at 45 degrees each way:** two noses on the hub meet two blocks on the cage, metal on metal. By hand 2.2 at 264 N.m.
+- **Screws:** hub to motor 6x M4x14 class 12.9 and three 4 mm pins. Inner ring 10x M3x8, outer ring 12x M2.5x8, all flat head.
+- **Motor plugs:** a notch 17 wide in the cage's flange, front and back.
+- **Order:** on the bench the outer clamping ring goes onto the hub first, then the bearing, then the inner clamping ring. The hub goes into the cage from above, hub screws, then the outer ring's screws. Turn the hub to reach those under its noses. The deck goes on last.
 
 ## New hip arm
 Drawing: `hip_arm.loon`, parts `hip-arm-l` and `-r`. It replaces `cnc-hip-arm-l/r` of `pelvis_mech.loon`. **Do not make yet:** the exact STEP file is missing and nobody has measured a real motor.

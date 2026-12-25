@@ -5,7 +5,8 @@
 ; Run with VCAD_LOON_PATH=<repo root>. mm. x forward, y left, z up from the waist's zero.
 ;
 ; PARTS  pelvis-half   made TWICE. The right one is the same part turned half round about z. Milled 7075-T651
-;        waist-cage    made once. Milled 7075-T651
+;        waist-cage    made once. Milled 7075-T651. Carries the waist bearing's outer ring and the two blocks of the waist's end stop
+;        clamp-outer   made once. 7075, 2 mm. Holds the bearing's outer ring in the cage
 ; WHY MILLED   Ring, tube and foot are one closed shape round the motor. Folded sheet can't carry the hip motor's tilt
 ;        in the room under the cover. Everything thin is the motor's own outline plus 0.6.
 ; LEFT AND RIGHT ARE THE SAME PART. No hole belongs to one side only: ring, foot, pin and tongue holes are all used on both,
@@ -16,6 +17,7 @@
 ;           The two lowest holes stay empty, the cover has no room for metal there.
 ;        2. The halves slide together. At 225 and 315 degrees a tongue of each lies on a tongue of the other: 2x M4x6 flat head each.
 ;        3. The cage stands on both feet: eight M4x16 cap heads (7 mm of thread), four 4 mm pins with a pull-out thread.
+;        4. Waist bearing, hub and clamping rings: PELVIS.md, "Waist joint".
 ; SIDEWAYS FORCE at the hip motor: the ring's bore sits close round the motor's fixed centring ring (52 mm, 1.5 high).
 ;        Bore it after measuring the real motors: their ring + 0.02 to 0.04.
 ; STRENGTH, screws, tightening: PELVIS.md, "New pelvis".
@@ -65,8 +67,9 @@
 
 ; ---- foot for the waist's cage ----
 ; one block with an ear for each pin, all cut to the cover's round shape
-[let foot [intersection [union [cz 53.3 -31.0 3.0 0.0 0.0] [cz 47.6 2.0 17.0 0.0 0.0]]
-  [union [bx -36.0 -29.0 -30.0 36.0 49.0 20.0] [bx -44.0 17.0 7.0 44.0 32.0 20.0]]]]
+; the waist motor's back reaches down to z 15.5, so there's a round step 1.5 deep under it
+[let foot [difference [cz 33.2 14.8 25.0 0.0 0.0] [intersection [union [cz 53.3 -31.0 3.0 0.0 0.0] [cz 47.6 2.0 17.0 0.0 0.0]]
+  [union [bx -36.0 -29.0 -30.0 36.0 49.0 20.0] [bx -44.0 17.0 7.0 44.0 32.0 20.0]]]]]
 [let PAD_A #[47.0 75.0 105.0 133.0]]
 [let PIN_A #[35.5 144.5]]
 [let foot-holes [union [fold-u [map [fn [a] [cz 1.65 4.5 18.0 44.0 a]] PAD_A]] [fold-u [map [fn [a] [cz 2.0 9.0 18.0 43.6 a]] PIN_A]]]]
@@ -126,7 +129,10 @@
   [difference [mx bar-cut]]]]
 [let pelvis-half-right [rotate 0.0 0.0 180.0 pelvis-half]]
 
-; ---- cage round the waist motor: flange 9, ten posts 16 degrees wide, top ring 6. The RS02 comes in from below, front face under the top ring ----
+; ---- cage round the waist motor: flange 9, ten posts 16 degrees wide, top plate 6. The RS02 comes in from below, front face against the top plate at z 57 ----
+; On top sits the waist's bearing, 70 x 86 x 8 crossed roller: its OUTER ring in the cage, its inner ring on the hub (chest_sheet.loon), z 65.6 to 73.6
+[let Z_M 57.0]                            ; the motor's front face
+[let Z_B 65.6]                            ; the bearing's lower face
 [let R_CI 39.9]                           ; motor 39.25
 [let R_CO 47.5]
 [let Z_W 26.0]                            ; flange's top, 9 thick. 6 wasn't enough beside the M4
@@ -140,17 +146,33 @@
 [let R_W 3.0]                              ; rounding where a post meets the flange
 [let corner [fn [a o] [rotate 0.0 0.0 a [translate 30.0 o [+ Z_W R_W] [rotate 0.0 90.0 0.0 [cylinder-n R_W 30.0 48]]]]]]
 ; the window above the rounding, a strip between the two roundings, and a bar along each side
-[let win [fn [w] [union [union [wedge w 0.0 [+ Z_W R_W] 59.0] [wedge w 3.02 Z_W [+ Z_W 4.0]]]
+[let win [fn [w] [union [union [wedge w 0.0 [+ Z_W R_W] Z_M] [wedge w 3.02 Z_W [+ Z_W 4.0]]]
   [union [corner [nth w 0] 3.02] [corner [nth w 1] [- 0.0 3.02]]]]]]
-[let cage-blank [difference [cz R_CI 16.0 59.0 0.0 0.0] [cz R_CO 17.0 65.0 0.0 0.0]]]
+; seat: a step 40.5 to 43.02 under the outer ring, the wall round it as high as the bearing. Inside the step the floor is 6 above the motor's face
+[let cage-blank [pipe [cz R_CO 17.0 [+ Z_B 8.0] 0.0 0.0]
+  [difference [cz R_CI 16.0 Z_M 0.0 0.0]]
+  [difference [cz 40.5 [+ Z_M 6.0] 75.0 0.0 0.0]]
+  [difference [cz 43.02 Z_B 75.0 0.0 0.0]]]]
 [let both [fn [v] [flatten #[v [map [fn [a] [+ a 180.0]] v]]]]]
 [let cage-holes [union [fold-u [map [fn [a] [cz 2.2 16.0 30.0 44.0 a]] [both PAD_A]]] [fold-u [map [fn [a] [cz 2.0 16.0 30.0 43.6 a]] [both PIN_A]]]]]
 ; flat seats for the M4 heads, 7 mm across, cut into the roundings
 [let head-seats [fold-u [map [fn [a] [cz 3.8 Z_W 32.0 44.0 a]] [both PAD_A]]]]
-[let top-screws [translate 0.0 0.0 59.0 [union [holes RS02_FRONT_PTS 3.4 -1.0 8.0]
+[let top-screws [translate 0.0 0.0 Z_M [union [holes RS02_FRONT_PTS 3.4 -1.0 8.0]
   [fold-u [map [fn [p] [translate [nth p 0] [nth p 1] 4.1 [cone 1.3 3.25 1.95]]] RS02_FRONT_PTS]]]]]
-[let waist-cage [pipe cage-blank
-  [difference [cz 21.55 58.0 66.0 0.0 0.0]]
+; threads for the clamping ring, M2.5, 7 deep
+[let CLAMP #[22.0 49.0 76.0 104.0 131.0 158.0]]
+; END STOP of the waist, 45 degrees each way: a block in front and one behind, 24 degrees wide. The hub's two noses meet them, metal on metal
+[let sector-pt [fn [r a] #[[* r [cos [* D2R a]]] [* r [sin [* D2R a]]]]]]
+[let sector [fn [a h r z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0
+  #[[polygon [flatten #[#[0.0 0.0] [sector-pt r [- a h]] [sector-pt r [+ a h]]]]]]]]]]
+[let stop-ring [difference [cz 43.6 70.0 90.0 0.0 0.0] [cz R_CO 73.0 81.3 0.0 0.0]]]
+[let stops [intersection [union [sector 0.0 12.0 60.0 72.0 82.0] [sector 180.0 12.0 60.0 72.0 82.0]] stop-ring]]
+; room for the motor's two plugs, front and back: 17 wide, 2.5 of the flange stays below
+[let plug-ways [union [bx 30.0 -8.5 19.5 60.0 8.5 28.0] [bx -60.0 -8.5 19.5 -30.0 8.5 28.0]]]
+[let waist-cage [pipe [union stops cage-blank]
+  [difference [cz 21.55 56.0 66.0 0.0 0.0]]
+  [difference plug-ways]
+  [difference [fold-u [map [fn [a] [cz 1.05 66.6 75.0 45.3 a]] [both CLAMP]]]]
   [difference [fold-u [map win WIN]]]
   [difference cage-holes]
   [difference head-seats]
@@ -158,3 +180,9 @@
 
 ; ---- the bar in each block: 5.5 mm round, soft aluminum 3003-H14, 16 long. After pushing it in, 11 stick out ----
 [let stop-bar-16 [cylinder-n 2.75 16.0 48]]
+
+; ---- the outer ring's clamping ring, 7075, 2 thick: lies on the cage's wall and holds the bearing's outer ring. 12x M2.5x8 flat head, reached while the deck is off ----
+[let clamp-outer [pipe [cz 47.5 [+ Z_B 8.0] [+ Z_B 10.0] 0.0 0.0]
+  [difference [cz 40.6 73.0 76.0 0.0 0.0]]
+  [difference [difference [cz 42.9 70.0 90.0 0.0 0.0] [union [sector 0.0 12.6 60.0 73.0 76.0] [sector 180.0 12.6 60.0 73.0 76.0]]]]
+  [difference [fold-u [map [fn [a] [union [cz 1.35 73.0 76.0 45.3 a] [translate [* 45.3 [cos [* D2R a]]] [* 45.3 [sin [* D2R a]]] 74.35 [cone 1.35 2.6 1.3]]]] [both CLAMP]]]]]]

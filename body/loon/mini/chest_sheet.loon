@@ -88,10 +88,23 @@
     [ext-x [ngon 22.0 Z_M4L 2.25 48] [- [X 2.0] 6.0] [+ [X 2.0] 6.0]] [ext-x [ngon 52.0 Z_M4L 2.25 48] [- [X 2.0] 6.0] [+ [X 2.0] 6.0]]]]]]
 [let sheet-angle-front [angle 1.0]] [let sheet-angle-rear [angle -1.0]]
 
-; ---- 3c. Hub, turned from 7075-T6. The bearing's outer ring sits in it: true diameter 86 H7, seat face at z 72. How the ring is clamped is open ----
-[let sheet-hub [cut [cz 0.0 0.0 47.0 58.0 82.0] #[
-  [cz 0.0 0.0 43.0 57.0 72.0] [cz 0.0 0.0 32.0 71.0 83.0]
-  [fold-u [map [fn [p] [cz [nth p 0] [nth p 1] 1.65 71.0 83.0]] HUB_PTS]]]]]                                   ; M4 cut into the flange, 10 deep
+; ---- 3c. Hub, 7075-T6, turned and drilled. It stands on the waist motor's disc at z 61 and carries the bearing's INNER ring, 70 f6, between its shoulder at z 73.6 and the cage's side ----
+; motor: 6x M4x14 class 12.9 and three 4 mm pins, from above through the deck's 64 mm hole
+[let Z_HM 61.0] [let Z_HB 73.6]
+[let ring-at [fn [n r a0 f] [fold-u [map [fn [k] [let a [* D2R [+ a0 [/ [* 360.0 k] n]]]] [f [* r [cos a]] [* r [sin a]]]] [range 0 n]]]]]
+; end stop: two noses, 66 degrees wide, left and right. They meet the cage's blocks at 45 degrees of turn
+[let hub-nose [fn [s] [ext-z [arc 0.0 0.0 46.7 [- [* s 90.0] 33.0] [+ [* s 90.0] 33.0] 24] 76.3 81.9]]]
+[let sheet-hub [cut [fold-u #[[cz 0.0 0.0 14.9 Z_HM 67.0] [cz 0.0 0.0 34.98 65.7 [+ Z_HB 0.3]] [cz 0.0 0.0 37.0 Z_HB 74.3] [cz 0.0 0.0 39.8 74.2 76.3] [cz 0.0 0.0 42.8 76.2 Z_DK] [hub-nose 1.0] [hub-nose -1.0]]] #[
+  [cz 0.0 0.0 27.0 73.0 83.0]
+  [ring-at 6 12.0 0.0 [fn [x y] [union [cz x y 2.2 60.0 74.0] [cz x y 3.9 70.5 74.0]]]]
+  [ring-at 3 12.0 30.0 [fn [x y] [cz x y 2.0 60.0 74.0]]]
+  [ring-at 10 31.5 18.0 [fn [x y] [cz x y 1.25 65.0 72.0]]]
+  [fold-u [map [fn [p] [cz [nth p 0] [nth p 1] 1.65 75.0 83.0]] HUB_PTS]]]]]
+
+; ---- the inner ring's clamping ring, 7075, 2 thick, under the hub. 10x M3x8 flat head, fitted on the bench ----
+[let clamp-inner [cut [cz 0.0 0.0 36.9 63.6 65.6] #[
+  [cz 0.0 0.0 27.0 63.0 66.0]
+  [ring-at 10 31.5 18.0 [fn [x y] [union [cz x y 1.7 63.0 66.0] [translate x y 63.55 [cone 3.2 1.6 1.6]]]]]]]]
 
 ; 24 steps per bend, with 12 the flat pattern export refuses it. folded channel: outside x0..x1, down from z; t thick, inside radius ri. up 1 = flanges upward, -1 = downward
 [let channel [fn [x0 x1 z ht t ri up] [let ro [+ ri t]] [let P [fn [pts] [map [fn [p] #[[nth p 0] [+ z [* up [nth p 1]]]]] pts]]]
