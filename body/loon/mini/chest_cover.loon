@@ -1,5 +1,5 @@
-; chest_cover.loon -- outside of the mini's chest cover with the rounder top. Cam said yes to this shape on 2026-12-23, front and back.
-; NOT READY TO PRINT. Drawn solid: no 2.5 mm wall, no arm openings, no fixings yet. The metal below still sticks into it (list at the end).
+; chest_cover.loon -- the mini's chest cover: front half, rear half, battery hatch, strip behind the handle. The outside is the shape Cam said yes to on 2026-12-23.
+; DO NOT PRINT, export being checked. ASA. Weight, screws, room and order of assembly: CHEST-SHEET.md, "Chest cover". chest-cover is only the outside, drawn solid.
 ; mm. x forward, y left, z up from the waist's zero, the same frame as chest_mech.loon.
 ; The surface is a formula: (inside x y z) is below 0 inside the chest. It's cut into flat rings, and the rings are joined.
 ; Shoulder motor's front face: middle at y +-78.5, z 271, axis pointing out and 10 degrees down.
@@ -9,9 +9,6 @@
 ;   Gap to the neck's foot: 1.0 all round. Head at least 40 away. Arms at least 1.55, low on the shoulder, as before.
 ;   Fuller than the old chest only beside the arm openings, at most 1.4 at (-55, 104, 292): the dent there is filled.
 ;   Height of the top at y 0: x 59.9 at z 325, 70.7 at z 305, 76.8 at z 275. At y 60: 45.1, 65.8, 74.6.
-; STILL IN THE WAY, needed 2.5 mm wall plus 1.5 mm air; how much is missing with the parts as drawn on 2026-12-23:
-;   neck plate's corners 14.5, its screw heads 14, front upright 7, rear upright 6, shoulder plate 4.5 in front and 3.2 behind,
-;   stop block 7.1 (2.4 with its corner cut to radius 61), upper brake resistor 0.8.
 ; The exported surface stays within 0.5 of the formula, typically 0.1.
 [let D2R 0.017453292519943295]
 [let neg [fn [v] [- 0.0 v]]]
@@ -94,4 +91,96 @@
 [let hollow-at [fn [y s] [sketch 0.0 y 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten [map [fn [p] #[[- [* s [nth p 0]] 71.0] [+ [* s [nth p 1]] 322.0]]] HOLLOW]]]]]]]
 [let cover-hollow [loft [concat [map [fn [p] [hollow-at [neg [nth p 0]] [nth p 1]]] HOLLOW_Y] [map [fn [k] [let p [nth HOLLOW_Y [- 8 k]]] [hollow-at [nth p 0] [nth p 1]]] [range 0 9]]]]]
 [pub let chest-cover [difference cover-hollow [difference neck-hole [loft [map ring HEIGHTS]]]]]
-chest-cover
+
+; ==== the real part: hollow, wall 2.0 ====
+[let WALL 2.0]
+; about how deep a point lies below the surface
+[let deep [fn [x y z] [let f [inside x y z]] [let e 0.05]
+  [let gx [- [inside [if [> x 0.0] [+ x e] [- x e]] y z] f]] [let gy [- [inside x [+ y e] z] f]] [let gz [- [inside x y [+ z e]] f]]
+  [/ [neg f] [hi2 0.35 [/ [hyp gx [hyp gy gz]] e]]]]]
+[let reach-in [fn [a z] [let c [cos [* D2R a]]] [let s [sin [* D2R a]]]
+  [fold 0.0 [fn [lo k] [let m [+ lo [/ 130.0 [pow 2.0 [+ k 1.0]]]]] [if [> [deep [* m c] [* m s] z] WALL] m lo]] [range 0 14]]]]
+[let ring-in [fn [z]
+  [let left [map [fn [a] [let r [reach-in a z]] #[[* r [cos [* D2R a]]] [* r [sin [* D2R a]]]]] HALF]]
+  [let n [len left]]
+  [let right [map [fn [i] [let p [nth left [- [- n 2] i]]] #[[nth p 0] [neg [nth p 1]]]] [range 0 [- n 2]]]]
+  [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [concat left right]]]]]]]
+[let HEIGHTS_IN #[70.0 79.0 93.38 117.38 141.38 165.38 189.38 197.24 205.1 211.39 216.42 221.45 226.48 231.51 236.54 240.57 252.86 262.69 270.0 278.05 284.34 289.37 293.4 296.62 299.84 303.06 305.64 307.7 309.82 311.47 312.79 314.11 315.76 317.41 319.06 320.38 321.7 326.5 331.53 337.82 344.11 347.3]]
+[let cavity [loft [map ring-in HEIGHTS_IN]]]
+
+; ---- handle: the hollow keeps a wall of 1.8 round it. A slot right behind the bar lets the rear half pass over it; handle-back closes it ----
+[let HOLLOW_OUT #[#[-27.80 -17.80] #[0.24 -17.80] #[3.87 -16.83] #[7.01 -14.07] #[8.30 -10.85] #[8.30 -8.90] #[9.70 -7.85] #[12.62 -5.68] #[19.20 -5.48] #[22.63 -2.46] #[23.80 2.80] #[23.80 9.29] #[22.09 14.41] #[18.12 18.95] #[12.42 21.80] #[-27.80 21.80]]]
+[let shell-of [fn [pts more] [loft [map [fn [k] [let i [if [< k 9] k [- 17 k]]] [let p [nth HOLLOW_Y i]] [let s [nth p 1]] [let y [+ [nth p 0] more]]
+  [sketch 0.0 [if [< k 9] [neg y] y] 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten [map [fn [q] #[[- [* s [nth q 0]] 71.0] [+ [* s [nth q 1]] 322.0]]] pts]]]]]] [range 0 18]]]]]
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let fold-u [fn [v] [fold [nth v 0] [fn [a b] [union a b]] [slice v 1 [len v]]]]]
+[let bar-outline #[#[46.0 328.7] #[48.5 328.1] #[50.3 327.1] #[51.2 326.0] #[51.7 324.9] #[51.7 319.1] #[51.2 318.0] #[50.3 316.8] #[48.5 315.9] #[46.0 315.3]]]
+; y is d narrower and the height d lower and higher, for the slot (0) and the strip in it (0.3)
+[let slot-pts [fn [d] [concat [map [fn [p] #[[- [nth p 0] d] [if [> [nth p 1] 322.0] [- [nth p 1] d] [+ [nth p 1] d]]]] bar-outline] [map [fn [k] [let p [nth bar-outline [- 9 k]]] #[[- d [nth p 0]] [if [> [nth p 1] 322.0] [- [nth p 1] d] [+ [nth p 1] d]]]] [range 0 10]]]]]
+; a notch runs 0.7 under its post, whose underside goes up and back to x xb at z 319. Sideways 0.6
+[let post-room [fn [y0 y1 xb] [extrude 0.0 [+ 1.2 [- y1 y0]] 0.0 [sketch 0.0 [- y0 0.6] 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon #[-57.54 301.05 [- xb 0.54] 318.55 -56.0 318.55 -56.0 301.05]]]]]]]
+[let handle-slot [union [extrude 48.0 0.0 0.0 [sketch -90.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten [slot-pts 0.0]]]]]] [fold-u #[[post-room -48.0 -41.0 -71.64] [post-room -25.0 -18.0 -74.68] [post-room 18.0 25.0 -74.68] [post-room 41.0 48.0 -71.64]]]]]
+
+; ---- shoulder openings: r 47.8 round J1's axis, 1.8 to lymb's shoulder cover (r 46), which turns in it and hides the edge ----
+[let shoulder [translate 0.0 78.5 271.0 [rotate -100.0 0.0 0.0 [translate 0.0 0.0 8.0 [cylinder-n 47.8 40.0 144]]]]]
+[let sides [fn [o] [union o [mirror 0.0 0.0 0.0 0.0 1.0 0.0 o]]]]
+[let shell [difference [sides shoulder] [difference handle-slot [difference cover-hollow 
+  [difference [difference [shell-of HOLLOW_OUT 1.8] cavity] [loft [map ring HEIGHTS]]]]]]]
+
+; ---- places at a set depth below the outside ----
+[let find [fn [in lo0 span] [fold lo0 [fn [lo k] [let m [+ lo [/ span [pow 2.0 [+ k 1.0]]]]] [if [in m] m lo]] [range 0 14]]]]
+[let y-at [fn [x z d] [find [fn [m] [> [deep x m z] d]] 40.0 85.0]]]
+[let z-at [fn [y d] [find [fn [m] [> [deep 0.001 y m] d]] 250.0 102.0]]]
+[let ext-x [fn [pts x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let ext-y [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let rev [fn [v] [let n [len v]] [map [fn [k] [nth v [- [- n 1] k]]] [range 0 n]]]]
+[let arc [fn [cu cv r a0 a1 n] [map [fn [k] [let a [* D2R [+ a0 [* [- a1 a0] [/ [* 1.0 k] n]]]]] #[[+ cu [* r [cos a]]] [+ cv [* r [sin a]]]]] [range 0 [+ n 1]]]]]
+[let rr [fn [u0 u1 v0 v1 r] [flatten #[[arc [- u1 r] [+ v0 r] r -90.0 0.0 8] [arc [- u1 r] [- v1 r] r 0.0 90.0 8] [arc [+ u0 r] [- v1 r] r 90.0 180.0 8] [arc [+ u0 r] [+ v0 r] r 180.0 270.0 8]]]]]
+[let plan [fn [u0 u1 v0 v1 r] [ext-y [rr u0 u1 v0 v1 r] 60.0 130.0]]]
+
+; ---- seam at x 0, 0.2 wide. Tongues of the front half slide straight back into slots of the rear half and snap 0.35 deep, like lymb's covers ----
+; a strip from depth d0 to d1, straight along x. along: heights on the side, or widths on top
+[let strip-side [fn [zs d0 d1 x0 x1] [ext-x [concat [map [fn [z] #[[y-at 0.001 z d0] z]] zs] [rev [map [fn [z] #[[y-at 0.001 z d1] z]] zs]]] x0 x1]]]
+[let strip-top [fn [ys d0 d1 x0 x1] [ext-x [concat [map [fn [y] #[y [z-at y d0]]] ys] [rev [map [fn [y] #[y [z-at y d1]]] ys]]] x0 x1]]]
+[let inner-part [fn [s v o] [map [fn [k] [+ [nth v 0] [+ o [* k [/ [- [- [nth v [- [len v] 1]] [nth v 0]] [* 2.0 o]] 2.0]]]]] [range 0 3]]]]
+[let tongue [fn [s v] [fold-u #[[s v 2.7 4.2 -9.0 8.0] [s v 1.0 4.0 0.4 7.6] [s [inner-part s v 6.0] 3.8 4.75 -7.0 -6.0]]]]]
+[let slot-of [fn [s v] [let w [concat [concat #[[- [nth v 0] 0.01]] [slice v 1 [- [len v] 1]]] #[[+ [nth v [- [len v] 1]] 0.01]]]]
+  [difference [s [inner-part s v 5.0] 4.0 7.0 -7.7 -5.3] [union [s w 4.4 5.9 -12.0 -1.0] [s w 1.0 5.7 -11.7 -9.4]]]]]
+[let SIDE_Z #[#[95.19 100.0 105.0 110.0 115.23] #[145.17 150.0 155.0 160.0 165.29] #[186.13 190.0 194.0 198.0 202.17]]] [let TOP_Y #[49.13 53.0 57.0 61.0 65.0 69.21]]
+[let mir [fn [o] [mirror 0.0 0.0 0.0 0.0 1.0 0.0 o]]]
+[let all-of [fn [f] [union [mir [fold-u [map [fn [v] [f strip-side v]] SIDE_Z]]] [sides [f strip-top TOP_Y]]]]]
+
+; ---- screws at the bottom: M3x10 from below into the uprights' lower edges, at x 49 and -46, y 52 on both sides ----
+[let full [loft [map ring HEIGHTS]]]
+[let foot [fn [x0 x1 xs] [difference [sides [translate xs 52.0 70.0 [cylinder-n 1.7 20.0 32]]] [intersection full [sides [bx x0 45.0 78.0 x1 59.0 81.8]]]]]]
+
+; ---- hatch for the battery, on the robot's left. Hooks behind the rear edge, two M2.5x6 flat head in front into brass inserts ----
+[let XX [map [fn [k] [+ -51.63 [* 5.17 k]]] [range 0 21]]]
+[let ZZ #[78.83 90.37 105.41 120.29 140.57 160.61 180.43 195.27 205.33 210.41 215.29 220.71]]
+[let slab [fn [d0 d1] [loft [map [fn [z] [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [concat [map [fn [x] #[x [y-at [+ x 0.001] z d1]]] XX] [rev [map [fn [x] #[x [y-at [+ x 0.001] z d0]]] XX]]]]]]]] ZZ]]]]
+[let slab-in [slab 2.2 4.2]] [let slab-on [slab 1.0 4.0]]
+[let window [plan -60.0 30.0 88.5 211.0 6.0]]
+[let ledge-plan [difference window [plan -36.0 50.0 79.7 219.5 10.0]]]
+[let screw-at [fn [r0 r1 y0 y1] [fold-u [map [fn [z] [translate 38.0 y0 z [rotate -90.0 0.0 0.0 [cone r0 r1 [- y1 y0]]]]] #[105.0 195.0]]]]]
+[let Y_S #[[y-at 38.0 105.0 0.0] [y-at 38.0 195.0 0.0]]]
+[let at-screws [fn [f] [fold-u [map [fn [k] [translate 38.0 [nth Y_S k] [nth #[105.0 195.0] k] [rotate 90.0 0.0 0.0 f]]] [range 0 2]]]]]     ; its z runs inward from the outside
+[let ledge [difference [at-screws [translate 0.0 0.0 1.0 [cylinder-n 1.75 7.6 32]]] [union [at-screws [translate 0.0 0.0 2.6 [cylinder-n 4.5 6.0 48]]]
+  [union [intersection ledge-plan slab-in] [difference [plan -45.5 45.5 83.5 215.5 10.0] [intersection ledge-plan slab-on]]]]]]
+[let hooks [fold-u [map [fn [z] [union [intersection slab-in [bx -49.0 60.0 [- z 9.0] -40.0 130.0 [+ z 9.0]]] [intersection slab-on [bx -44.3 60.0 [- z 8.6] -40.6 130.0 [+ z 8.6]]]]] #[110.0 190.0]]]]
+[let sink [at-screws [fold-u #[[translate 0.0 0.0 -5.0 [cylinder-n 1.4 12.0 32]] [translate 0.0 0.0 -5.0 [cylinder-n 2.5 5.2 48]] [translate 0.0 0.0 0.2 [cone 2.5 1.35 1.15]]]]]]
+
+[let half [fn [x0 x1 o] [intersection [bx x0 -130.0 60.0 x1 130.0 360.0] o]]]
+[let frame [union ledge [difference [plan -45.0 45.0 84.0 215.0 10.0] shell]]]
+[pub let chest-front [union [foot 43.47 90.0 49.0] [union [all-of tongue] [union [half 0.1 121.0 ledge] [half 0.1 120.0 [difference [plan -45.0 45.0 84.0 215.0 10.0] shell]]]]]]
+[pub let chest-rear [union [foot -90.0 -40.47 -46.0] [union [all-of slot-of] [union [half -121.0 -0.1 ledge] [half -120.0 -0.1 [difference [plan -45.0 45.0 84.0 215.0 10.0] shell]]]]]]
+[pub let chest-hatch [difference sink [union hooks [intersection [plan -44.7 44.7 84.3 214.7 9.7] [half -120.0 120.0 shell]]]]]
+
+; ---- loose strip behind the handle: fills the slot the rear half needs to pass over the bar. No screws: it stands on the rear upright, leans on the neck bracket, and the rear half holds it ----
+[let HOLLOW_A #[#[-27.80 -18.10] #[0.28 -18.10] #[4.02 -17.10] #[7.26 -14.25] #[8.60 -10.91] #[8.60 -9.05] #[9.88 -8.09] #[12.72 -5.98] #[19.32 -5.78] #[22.90 -2.62] #[24.10 2.77] #[24.10 9.34] #[22.36 14.56] #[18.31 19.19] #[12.49 22.10] #[-27.80 22.10]]]
+[let HOLLOW_B #[#[-27.80 -19.70] #[0.49 -19.70] #[4.79 -18.55] #[8.61 -15.20] #[10.20 -11.22] #[10.20 -9.85] #[10.84 -9.37] #[13.27 -7.56] #[19.94 -7.36] #[24.35 -3.48] #[25.70 2.59] #[25.70 9.60] #[23.77 15.37] #[19.30 20.48] #[12.87 23.70] #[-27.80 23.70]]]
+[let HOLLOW_C #[#[-27.80 -18.90] #[0.39 -18.90] #[4.40 -17.83] #[7.93 -14.72] #[9.40 -11.07] #[9.40 -9.45] #[10.36 -8.73] #[13.00 -6.77] #[19.63 -6.57] #[23.63 -3.05] #[24.90 2.68] #[24.90 9.47] #[23.06 14.96] #[18.80 19.84] #[12.68 22.90] #[-27.80 22.90]]]
+[let upright-top [ext-x #[#[-58.0 300.0] #[58.0 300.0] #[58.0 313.0] #[52.2 314.45] #[49.0 315.9] #[49.0 318.4] #[-49.0 318.4] #[-49.0 315.9] #[-52.2 314.45] #[-58.0 313.0]] -60.0 -40.0]]
+[let strip-lip [intersection [bx -55.5 -52.9 314.0 -40.0 52.9 333.0] [difference [shell-of HOLLOW_A 2.1] [shell-of HOLLOW_B 3.7]]]]
+[let strip-pad [intersection [ext-x [slot-pts 0.3] -55.5 -41.7] [difference cover-hollow [shell-of HOLLOW_C 2.9]]]]
+[let strip-ribs [sides [bx -46.6 24.0 317.0 -41.3 27.0 322.0]]]
+[pub let handle-back [difference upright-top [union strip-ribs [union [intersection full strip-pad] [intersection [translate 0.3 0.0 -0.4 cavity] strip-lip]]]]]

@@ -48,6 +48,23 @@ Fine grid, 1 mm blocks. Each value is the average of the 40 mm3 with the most st
 - Neck bracket: M5 through each upright, four in front and four behind, low round heads outside, nuts inside. The four behind also hold the [handle](HANDLE.md) and are 30 long.
 - Shoulder plates: M4 into the uprights' edges. Tighten these before the cover goes on.
 
+## Chest cover
+**DO NOT PRINT, export being checked.** Drawing: [`chest_cover.loon`](chest_cover.loon). ASA, wall 2.0 (measured 1.8 to 2.8). The outside is unchanged.
+
+| Piece | Grams |
+|---|---:|
+| Front half | 164 |
+| Rear half | 151 |
+| Battery hatch, on the robot's left | 26 |
+| Strip behind the handle | 5 |
+
+- **Seam** at x 0. Five tongues on the front half snap into the rear half: three on the right side, one on top of each shoulder.
+- **Screws:** four M3x10 from below into the lower edges of the uprights, at x 49 and -46, y 52 on both sides. Two M2.5x6 flat heads hold the hatch in front, in M2.5 brass inserts. Two hooks hold it behind.
+- **Openings:** shoulders r 47.8 around the arm's own axis, 1.8 to the shoulder cover turning in it, at every angle. Hatch 90 x 131. Neck r 38.5.
+- **Room:** at least 1.8 to the shoulder plates and 0.4 to the handle, which doesn't move against the cover.
+- **Order:** arms, handle, then the strip on the rear upright's top edge. Rear half from behind over the handle, front half from the front, four screws, hatch.
+- The four new threads sit below the uprights' lowest screw row. The uprights' strength wasn't calculated again with them.
+
 ## Neck bracket: folding
 - **Drilled after folding, on the folded part:** the eight 5.5 holes in the flanges. In the drawing, `[neck-bracket true]` is the real part and `[neck-bracket false]` leaves these holes out, only for the flat pattern. `[neck-hole-list]` prints the list for the shop from the same numbers, so the list and the part can't differ.
 - **Ask the shop:** is an inside radius of 10 fine for 6 mm 5052-H32, and does the curved slot stay in shape? It ends 4.5 mm from the front bend, and the six neck screw holes 12 to 25 mm from the bends. What does not stay in shape gets cut after folding too.

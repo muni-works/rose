@@ -1,4 +1,4 @@
-; chest_hatch.loon -- PROPOSAL, waits for a decision. DO NOT MAKE. The battery on a tray that is also the hatch in the robot's left side.
+; chest_hatch.loon -- NOT USED: the hatch is part of chest_cover.loon now. DO NOT MAKE. The battery on a tray that is also the hatch in the robot's left side.
 ; Not in the assembly yet. If it's accepted, both uprights in chest_mech.loon get a 30 high notch in the left edge, down to y 72.5,
 ; with an M5 thread (4.2, 12 deep) at z 150,
 ; and the two straps and their slots in the deck go away. mm, same frame as chest_mech.loon.

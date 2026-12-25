@@ -183,4 +183,4 @@ Only for service; it normally charges through the socket. This is the one case w
 
 **Room under the lifted arm,** from lymb's outer shapes of 23 December, level: with shoulder A 6.7 mm above the battery, so a cable up to about 6 mm thick. With shoulder B it only comes out tilted by 4 degrees and with almost no room for a cable. Straight up A has 9 mm, B is the same as level.
 
-**A battery on a tray that is also the hatch** is proposed in `chest_hatch.loon` and not decided. It adds a bent sheet and a cover piece, and the straps go away.
+**A battery on a tray that is also the hatch** (`chest_hatch.loon`) isn't used. The hatch is a piece of [`chest_cover.loon`](chest_cover.loon).
