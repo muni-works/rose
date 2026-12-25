@@ -51,6 +51,8 @@
 ; floor under the front half's screw, closed
 [let post [fn [s] [intersection [skin-of GROOVE] [bx 8.0 [lo s 32.5 42.0] 30.0 16.3 [hi s 32.5 42.0] HEAD_ROOM]]]]
 [let head-room [fn [s] [bx [- SCREW_X 3.3] [lo s 32.4 39.2] HEAD_ROOM 18.0 [hi s 32.4 39.2] 46.0]]]
+; ways for the neck's printed arms while this half slides on: the right arm's catch ring runs through the floor under the front screw, the left arm's lower corner past the wall
+[let arm-ways #[[bx -7.31 -37.47 37.77 18.03 -31.37 44.07] [bx 1.33 38.13 42.37 18.05 39.87 46.83]]]
 ; post for this half's own screw: seat open downward so water runs out, top against the arm
 [let rear-hole [fn [s r z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch REAR_X [* s REAR_Y] z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [round r 48]]]]]]]
 [let rear-post [fn [s] [intersection [skin-of GROOVE] [rear-hole s 5.0 30.0 POST_Z]]]]
@@ -101,5 +103,5 @@
 ; Two bodies in one file: the duct overlaps the shell inside its wall by about 0.8, the slicer fuses them. Joining them in the export moved walls by up to 0.8
 ; shallow hollow inside, 0.3 at its middle: a hard push from the left brings this place closest to the computer
 [let hollow [extrude 10.99499 -0.31067 0.11692 [sketch -7.79750 -45.94466 124.64154 0.00000 -0.35223 -0.93591 0.03018 0.93549 -0.35207 #[[polygon #[-9.00000 1.83943 -7.58473 1.19401 -6.12358 0.66052 -4.62540 0.24221 -3.09923 -0.05841 -1.55432 -0.23951 0.00000 -0.30000 1.55432 -0.23951 3.09923 -0.05841 4.62540 0.24221 6.12358 0.66052 7.58473 1.19401 9.00000 1.83943 9.00000 6.00000 -9.00000 6.00000]]]]]]
-[root [cut [flatten #[#[way-in hollow] slots air-holes #[[bx [- SEAM_X SPLIT] -80.0 0.0 120.0 80.0 200.0] [head-room 1.0] [head-room -1.0] [rear-hole 1.0 2.95 20.0 SEAT_Z] [rear-hole -1.0 2.95 20.0 SEAT_Z] [rear-hole 1.0 1.7 30.0 60.0] [rear-hole -1.0 1.7 30.0 60.0] [peg-hole 1.0] [peg-hole -1.0] [pack-bar 1.0 1.25 -42.0 -30.0] [pack-bar -1.0 1.25 -42.0 -30.0]]]] whole] "print"]
+[root [cut [flatten #[#[way-in hollow] slots air-holes #[[bx [- SEAM_X SPLIT] -80.0 0.0 120.0 80.0 200.0] [head-room 1.0] [head-room -1.0] [nth arm-ways 0] [nth arm-ways 1] [rear-hole 1.0 2.95 20.0 SEAT_Z] [rear-hole -1.0 2.95 20.0 SEAT_Z] [rear-hole 1.0 1.7 30.0 60.0] [rear-hole -1.0 1.7 30.0 60.0] [peg-hole 1.0] [peg-hole -1.0] [pack-bar 1.0 1.25 -42.0 -30.0] [pack-bar -1.0 1.25 -42.0 -30.0]]]] whole] "print"]
 [root duct-low "print"]

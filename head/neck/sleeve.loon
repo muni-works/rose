@@ -1,0 +1,3 @@
+;; Neck, sleeve in the left arm under each of its four M4 x 8. Steel, turned, four pieces. DRAWING, do not make, nothing tested.
+;; 6 across, 4.3 hole, 5 long. It stands on the motor's disc and carries the screw's head, so the screw doesn't squeeze the plastic. Goes into the 6.06 hole of print-arm-left.
+[difference [translate 0 0 -1 [cylinder 2.15 7]] [cylinder 3 5]]
