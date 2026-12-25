@@ -1,5 +1,5 @@
 ; full_mech.loon -- rose mini, all metal of the body with motors, boards and half of the covers. For pictures and fit, nothing is made from this file.
-; Run with VCAD_LOON_PATH=<repo root>:<repo root>/body/loon/mini
+; Run with VCAD_LOON_PATH=<repo root>:<repo root>/mini/body:<repo root>/body/loon/mini
 ; The covers still have the old leg shapes: they have to be redrawn round the new metal (LEG.md).
 
 [material "al7075"        0.745 0.760 0.780 0.88 0.28]

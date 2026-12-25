@@ -1,0 +1,157 @@
+; !! DO NOT MAKE: redraw waiting for review, one real motor of each type to measure, and the exports cleared !!
+;
+; pelvis_mech.loon -- rose mini pelvis metal: a flat rear plate, a milled bracket for the waist motor, two milled hip arms.
+; Motor holes, sizes and depths come from shared/robstride.loon: run with VCAD_LOON_PATH=<repo root>:<repo root>/mini/body
+;
+; HOW IT WORKS   The RS06 and RS02 only mount by the face their output is on.
+;   - Hip roll:  both RS06 bolt to the FRONT of the rear plate, outputs pointing back through it into the hip arms.
+;   - Waist yaw: the RS02 hangs under the bracket's top, output up. The bracket's two feet bolt to the rear plate.
+;   - Hip pitch: the RS06 bolts to the hip arm's foot, output pointing inward to the thigh frame.
+; PARTS  pelvis-chassis-folded   rear plate, 9.525 mm 7075-T6, flat. Not folded: old names kept for the files that import them
+;        pelvis-yaw-cap-folded   waist bracket, milled 7075-T6 (6061 bends when two raised arms fall). Folded sheet failed here: its tabs peel off (margin 0.25)
+;        cnc-hip-arm-l / -r      hip arm, milled 7075-T651 from 31.75 mm plate, plate thickness along y, rolling direction along z. Left and right differ in their pin holes too, not only mirrored
+; SCREWS M3 flat heads into every motor front: x16 through the plate and the hip arm's foot, x12 through the bracket.
+;        M4x16 cap heads from the hip arm into the hip-roll output. M5x16 cap heads, bracket feet into threads in the plate.
+;        Check lengths on a real motor first.
+; STRENGTH and checks: see mini/body/PELVIS.md. Not drawn yet: pads for the brake resistors, holes for the covers.
+
+[use params [HIP_ROLL_Y HIP_ROLL_Z HIP_PITCH_Y HIP_PITCH_Z WAIST_YAW_Z RS02_HL]]
+[use shared.robstride [holes rs06-body rs02-body
+  RS06_FRONT_PTS RS06_OUT_PTS RS06_PIN_PTS RS02_FRONT_PTS RS02_LOC_PTS]]
+[use mech_helpers [bx qbend-x qbend-z fold-u]]
+
+[let D2R 0.017453292519943295]
+[let neg [fn [v] [- 0.0 v]]]
+
+; ---- Where the motor faces sit ----
+[let T1    9.525]                         ; rear plate, 3/8"
+[let X_HR -19.35]                         ; hip-roll front face = front of the rear plate
+[let X_PB  [- X_HR T1]]                   ; back of the rear plate, -28.875
+[let X_ARM [- X_PB 2.0]]                  ; front of the hip arm: 2 mm clear of the plate
+[let X_ARB [- X_ARM 14.5]]                ; back of the hip arm, -45.375. Keep it there
+[let Y_HP  54.5]                          ; hip-pitch front face, points inward
+[let T_FT  10.5]                          ; hip arm's foot
+[let Z_WY  [+ WAIST_YAW_Z RS02_HL]]       ; waist motor front face, 58.75
+
+; motors placed in the pelvis: takes anything drawn in the motor's own frame (front face z = 0, output +z)
+; hip roll: output to -x, connectors turned 45 deg so that one points down and in, the other up and out
+[let at-hr [fn [sy o] [translate X_HR [* sy HIP_ROLL_Y] HIP_ROLL_Z [rotate 0.0 -90.0 0.0 [rotate 0.0 0.0 [* sy 45.0] o]]]]]
+; hip pitch: output inward (-y on the left)
+[let at-hp [fn [sy o] [translate 0.0 [* sy Y_HP] HIP_PITCH_Z [rotate [* sy 90.0] 0.0 0.0 [rotate 0.0 0.0 45.0 o]]]]]
+[let at-wy [fn [o] [translate 0.0 0.0 Z_WY o]]]
+
+[let act-hr-l [at-hr  1.0 rs06-body]]
+[let act-hr-r [at-hr -1.0 rs06-body]]
+[let act-hp-l [at-hp  1.0 rs06-body]]
+[let act-hp-r [at-hp -1.0 rs06-body]]
+[let act-wy   [at-wy rs02-body]]
+
+; ---- 1. Rear plate, flat. One outline: two motor discs joined by a web, and an ear above each motor for the cap ----
+[let arc-pts [fn [cy cz r a0 a1 n]
+  [map [fn [k] [let a [* D2R [+ a0 [* [- a1 a0] [/ [* 1.0 k] n]]]]] #[[+ cy [* r [cos a]]] [+ cz [* r [sin a]]]]] [range 0 [+ n 1]]]]]
+[let R_HR 47.0]
+[let half-outline [flatten #[
+  #[#[0.0 -60.0] #[13.0 -60.0]]
+  [arc-pts HIP_ROLL_Y HIP_ROLL_Z R_HR -139.0 32.0 36]
+  #[#[87.0 30.0] #[77.5 57.0] #[74.5 60.0] #[39.5 60.0] #[35.5 56.0] #[35.5 24.0] #[26.0 14.0] #[0.0 14.0]]]]]
+[let mirror-pts [map [fn [k] [let p [nth half-outline [- [- [len half-outline] 2] k]]] #[[neg [nth p 0]] [nth p 1]]] [range 0 [- [len half-outline] 2]]]]
+[let plate-outline [flatten #[half-outline mirror-pts]]]
+[let plate-blank [extrude T1 0.0 0.0 [sketch X_PB 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten plate-outline]]]]]]
+
+; M3 flat heads: 3.4 through, 90 deg countersink 6.4 across on the face away from the motor
+[let csk [fn [pts t] [fold-u [map [fn [p]
+  [translate [nth p 0] [nth p 1] [- t 1.5] [cone 1.7 3.25 1.55]]] pts]]]]
+[let rs06-mount [fn [t] [union [translate 0.0 0.0 -1.0 [cylinder-n 26.05 [+ t 2.0] 96]]
+  [union [holes RS06_FRONT_PTS 3.4 -1.0 [+ t 2.0]] [csk RS06_FRONT_PTS t]]]]]
+
+; bracket to plate, 4x M5 each side: 5.5 through the foot, M5 thread in the plate (drawn at its 4.2 drill)
+[let TAB_PTS #[#[54.5 26.0] #[54.5 53.0] #[69.0 26.0] #[69.0 53.0]]]
+[let tab-holes [fn [sy d x0 l] [fold-u [map [fn [p]
+  [translate x0 [* sy [nth p 0]] [nth p 1] [rotate 0.0 90.0 0.0 [cylinder-n [/ d 2.0] l 32]]]] TAB_PTS]]]]
+
+; Weight-saving holes where the stress is low: one in the middle, one between each foot's screws
+[let light-holes [union [translate -40.0 0.0 -1.0 [rotate 0.0 90.0 0.0 [cylinder-n 12.0 30.0 64]]]
+  [union [translate -40.0 61.75 39.5 [rotate 0.0 90.0 0.0 [cylinder-n 7.0 30.0 48]]] [translate -40.0 -61.75 39.5 [rotate 0.0 90.0 0.0 [cylinder-n 7.0 30.0 48]]]]]]
+[let pelvis-chassis-folded [pipe plate-blank
+  [difference light-holes]
+  [difference [at-hr  1.0 [rs06-mount T1]]]
+  [difference [at-hr -1.0 [rs06-mount T1]]]
+  [difference [tab-holes  1.0 4.2 -35.0 20.0]]
+  [difference [tab-holes -1.0 4.2 -35.0 20.0]]]]
+
+; ---- 2. Waist bracket, milled: a top plate, two side walls, a foot on each wall's rear edge ----
+; Every piece ends flat against the next one; none overlap.
+[let T_TOP 6.0]                           ; top
+[let YI   40.3]                           ; inside of the side wall; the RS02 is 39.25
+[let YO   [+ YI 5.0]]                     ; outside of the side wall
+[let X_FT [+ X_HR 10.0]]                  ; front of the foot
+[let X_W  [+ X_FT 3.0]]                   ; end of the 3 mm fillet between foot and wall
+[let XF   40.0]                           ; front edge
+[let mir [fn [sy pts] [map [fn [p] #[[* sy [nth p 0]] [nth p 1]]] pts]]]
+[let mir-y [fn [sy pts] [map [fn [p] #[[nth p 0] [* sy [nth p 1]]]] pts]]]
+[let ext-z [fn [pts z0 l] [extrude 0.0 0.0 l [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten pts]]]]]]]
+; top, with a tongue to the back for the RS02's three rear screws
+[let cap-top [ext-z #[#[-42.0 -31.0] #[X_HR -31.0] #[X_HR [neg YO]] #[XF [neg YO]] #[XF YO] #[X_HR YO] #[X_HR 31.0] #[-42.0 31.0]] Z_WY T_TOP]]
+; foot, fillet and wall in one, seen from above
+[let side-pts [flatten #[
+  #[#[XF YO] #[XF YI] #[X_HR YI] #[X_HR 76.0] #[X_FT 76.0]]
+  [arc-pts X_W [+ YO 3.0] 3.0 180.0 270.0 12]]]]
+[let cap-side [fn [sy] [ext-z [mir-y sy side-pts] 20.0 [- Z_WY 20.0]]]]
+; both walls are cut away below, rising towards the front. The cut starts below the wall on purpose:
+; it must pass right through the edge
+[let cap-wedge [extrude 0.0 120.0 0.0 [sketch 0.0 -60.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+  #[[polygon #[[+ X_W 2.0] 19.0 [+ X_W 2.0] 10.0 [+ XF 5.0] 10.0 [+ XF 5.0] 47.0 XF 44.0]]]]]]
+[let rs02-mount [union [translate 0.0 0.0 -1.0 [cylinder-n 21.55 [+ T_TOP 2.0] 96]]
+  [union [holes RS02_FRONT_PTS 3.4 -1.0 [+ T_TOP 2.0]] [csk RS02_FRONT_PTS T_TOP]]]]
+[let cap-tie [fn [sy] [bx X_HR [if [> sy 0.0] YI [neg YO]] 50.0 XF [if [> sy 0.0] YO [neg YI]] [+ Z_WY T_TOP]]]]
+[let pelvis-yaw-cap-folded [pipe [union [union [union [union cap-top [cap-tie 1.0]] [cap-tie -1.0]] [cap-side 1.0]] [cap-side -1.0]]
+  [difference cap-wedge]
+  [difference [at-wy rs02-mount]]
+  [difference [tab-holes  1.0 5.5 -25.0 20.0]]
+  [difference [tab-holes -1.0 5.5 -25.0 20.0]]]]
+
+; ---- 3. Hip arm, milled: a flat leg behind the rear plate, standing on a foot beside the hip-pitch motor ----
+; The foot is a ring for the motor's 8 screws, with a rib on its top rear quarter. Keep the thigh frame within r 32 there.
+[let Z_LG -79.7]                          ; where leg meets foot: 2.7 outside the rear plate's disc
+[let Y_RB  34.0]                          ; inner face of the rib
+[let Y_FT  [- Y_HP T_FT]]                 ; inner face of the foot, 44.0
+[let Y_LB  62.5]                          ; the leg also runs down 8 mm beside the foot's outer face, above the motor
+[let leg-outline [flatten #[
+  [arc-pts HIP_ROLL_Y HIP_ROLL_Z 23.0 0.0 180.0 24]
+  #[#[25.0 -55.0] #[Y_RB Z_LG] #[Y_HP Z_LG] #[Y_HP -91.0] #[Y_LB -91.0] #[Y_LB Z_LG] #[71.0 -55.0]]]]]
+; 5 mm rounding in the inside corner between the leg's front and the top of foot and rib, from the foot's side to the leg's
+[let corner [flatten #[[arc-pts [+ X_ARM 5.0] [+ Z_LG 5.0] 5.0 270.0 180.0 12] #[#[[- X_ARM 3.0] [+ Z_LG 5.0]] #[[+ X_ARB 3.0] [+ Z_LG 5.0]] #[[+ X_ARB 3.0] Z_LG]]]]]
+; then 5 mm up into the leg: foot and rib must overlap it. Bodies that only touch aren't joined
+[let corner-back [map [fn [k] [nth corner [- 15 k]]] [range 0 16]]]
+[let foot-outline [flatten #[
+  [arc-pts 0.0 HIP_PITCH_Z 46.0 -218.0 90.0 60]
+  #[#[-10.0 Z_LG]] corner #[#[X_ARB Z_LG]]]]]
+[let rib-outline [flatten #[
+  [arc-pts 0.0 HIP_PITCH_Z 46.0 180.0 142.0 12]
+  #[#[X_ARB Z_LG]] corner-back #[#[-10.0 Z_LG]]
+  [arc-pts 0.0 HIP_PITCH_Z 33.0 107.64 180.0 20]]]]
+; a flat shape in x and z, from y0 to y1 on the left; mirrored on the right
+[let ext-y [fn [sy pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 [if [> sy 0.0] y0 [neg y1]] 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let cnc-hip-arm-side [fn [sy]
+  [let leg [extrude [- X_ARM X_ARB] 0.0 0.0 [sketch X_ARB 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten [mir sy leg-outline]]]]]]]
+  [let foot [union [ext-y sy foot-outline Y_FT Y_HP] [ext-y sy rib-outline Y_RB Y_FT]]]
+  [let boss [at-hr sy [translate 0.0 0.0 1.5 [cylinder-n 18.0 [+ [- [- X_HR X_ARM] 1.5] 2.0] 64]]]]
+  [let shanks [at-hr sy [holes RS06_OUT_PTS 4.4 0.0 32.0]]]
+  [let heads [at-hr sy [holes RS06_OUT_PTS 7.6 13.0 21.0]]]        ; 11.5 left under the head: M4x16 goes 4.5 into the motor. NOT deeper: its disc is 4.7 thick
+  [let pins [at-hr sy [holes RS06_PIN_PTS 4.0 0.0 7.5]]]
+  [let pockets [at-hp sy [holes RS06_FRONT_PTS 7.0 T_FT 20.0]]]     ; the motor screws under the rib go in through it
+  [pipe [union [union leg foot] boss]
+    [difference [at-hp sy [rs06-mount T_FT]]]
+    [difference pockets]
+    [difference [union shanks heads]]
+    [difference pins]]]]
+[let cnc-hip-arm-l [cnc-hip-arm-side  1.0]]
+[let cnc-hip-arm-r [cnc-hip-arm-side -1.0]]
+
+; ---- 4. Screw heads, for clearance checks ----
+; M5 heads (8.5 x 5) on the bracket's feet, M4 heads (7 x 4) in the hip arms
+[let tab-heads [fn [sy] [fold-u [map [fn [p]
+  [translate X_FT [* sy [nth p 0]] [nth p 1] [rotate 0.0 90.0 0.0 [cylinder-n 4.25 5.0 24]]]] TAB_PTS]]]]
+[let scr-pelvis [union
+  [union [at-hr 1.0 [holes RS06_OUT_PTS 7.0 13.1 4.0]] [at-hr -1.0 [holes RS06_OUT_PTS 7.0 13.1 4.0]]]
+  [union [tab-heads 1.0] [tab-heads -1.0]]]]

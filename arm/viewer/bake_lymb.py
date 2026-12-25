@@ -47,7 +47,7 @@ VCAD_REPO = os.environ.get('VCAD_REPO')
 ARM = os.environ.get('LYMB_ARM_DIR', ROSE_ARM_DIR)
 TOOL = os.environ.get('LYMB_TOOL_DIR', os.path.join(ROSE_ARM_DIR, 'tool'))
 # gryp D "wrist" (gryp4.py): Cam's pick for the gryp's look, 2026-12-16. The chuk still comes from TOOL.
-GRYP = os.environ.get('LYMB_GRYP_DIR', TOOL)
+GRYP = os.environ.get('LYMB_GRYP_DIR', os.path.join(ROSE_ARM_DIR, '..', 'shared', 'hand'))
 VCAD = os.environ.get('VCAD') or (os.path.join(VCAD_REPO, 'target', 'release', 'vcad') if VCAD_REPO else shutil.which('vcad') or 'vcad')
 PACKER = os.environ.get('BAKE_INSTANCED') or (os.path.join(VCAD_REPO, 'target', 'release', 'examples', 'bake_instanced')
                                               if VCAD_REPO else 'bake_instanced (set BAKE_INSTANCED or VCAD_REPO)')

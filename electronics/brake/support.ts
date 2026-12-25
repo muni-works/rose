@@ -1,5 +1,5 @@
 // First robot, always in its support: what comes back to the 48 V, and what does the voltage do? By hand, nothing measured. node support.ts
-// Motors as in rose's body/power/regen.ts: only the winding burns anything, all other losses left out. Cold winding, 10 % less resistance.
+// Motors as in rose's mini/power/regen.ts: only the winding burns anything, all other losses left out. Cold winding, 10 % less resistance.
 const f = (x: number, d = 0) => x.toFixed(d), G = 9.81, KG = 26.8, L = .19
 const k = { RS00: 1.5 * 1.5 / 1.48 ** 2 * .9, RS02: 1.5 * .55 / 1.22 ** 2 * .9, RS06: 1.5 * .23 / 1.09 ** 2 * .9 }, pk = { RS00: 14, RS02: 17, RS06: 36 }, w0 = { RS00: 33, RS02: 42.9, RS06: 50.3 }
 type M = keyof typeof k

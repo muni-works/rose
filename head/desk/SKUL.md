@@ -42,4 +42,4 @@ Status: design stage, unbuilt. The STLs/3MFs generated on `mew` are **not** prin
 - `skul-mini.zip` — `skul-mini-shell.stl`, `skul-mini-spine.stl`, `skul-mini-backplate.stl`, `skul-mini-occipital-cap.stl`, `skul-mini-shell.3mf`, `skul-mini-plate.3mf`
 - `skul-pro.zip` — `skul-pro-shell.stl`, `skul-pro-spine.stl`, `skul-pro-backplate.stl`, `skul-pro-occipital-cap.stl`, `skul-pro-shell.3mf`
 
-Current Rust CAD generators (still under legacy filenames pending optional rename): `head/desk/skul3_opt03_cad.rs` (`skul mini`) and `head/desk/skul3_full_cad.rs` (`skul pro`).
+Current Rust CAD generators (still under legacy filenames pending optional rename): `head/desk/skul3_opt03_cad.rs` (`skul mini`) and `full/head/skul3_full_cad.rs` (`skul pro`).

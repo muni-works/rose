@@ -1,7 +1,7 @@
 ; OUTDATED, DO NOT MAKE. Older arm for 411 mm shoulders, kept for reference only. The current parts are lymb_mini_shoulder.loon, lymb_mini_part2.loon to lymb_mini_part5.loon, lymb_mini_j2_arcs.loon and lymb_mini_left.loon. Part 2 is left out here on purpose.
 ; lymb_mini_folded -- the lymb mini's folded frame, front-mounted. 5 DOF, 361 mm: 175 upper + 186 forearm.
 ;
-; NOT READY TO MAKE. See build/MINI-READINESS.md. J1 is an RS02 (Cam, 2026-12-22). Its stop is plain metal: lymb_mini_shoulder.loon.
+; NOT READY TO MAKE. See ../mini/arm/build/MINI-READINESS.md. J1 is an RS02 (Cam, 2026-12-22). Its stop is plain metal: lymb_mini_shoulder.loon.
 ; Motor holes, sizes and depths come from shared/robstride.loon: run with VCAD_LOON_PATH set to the repo root.
 ;
 ; MOTORS   J1 RS02   J2 2x RS02, back to back, outputs outward   J3 RS02   J4 RS00   J7 EL05
@@ -51,7 +51,7 @@
 [let cyl-z32 [fn [x y z0 r len] [translate x y z0 [cylinder-n r len 36]]]]
 
 ; ------------------------------------------------------------------ motors ----
-[use arm.lymb_mini_shoulder [cz prism arcp plate chest-block]]
+[use mini.arm.lymb_mini_shoulder [cz prism arcp plate chest-block]]
 [let hj 76.0]       ; where the old part 2 held J2
 [use shared.robstride [holes rs00-body rs02-body el05-body RS02_FRONT_PTS RS02_LOC_PTS RS02_OUT_PTS
                        RS00_BACK_PTS RS00_OUT_PTS EL05_BACK_PTS EL05_OUT_PTS EL05_PIN_PTS]]

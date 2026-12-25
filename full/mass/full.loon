@@ -1,0 +1,36 @@
+; full.loon -- mass budget of rose full, one line per part. NOTHING HERE HAS BEEN WEIGHED.
+; Run: VCAD_LOON_PATH=shared/mass vcad export full/mass/full.loon /tmp/f.stl --no-cache     (prints grams; the shape is a dummy)
+[use sum [report]]
+[let lines #[
+  ; name                                             qty    g      low    high   basis
+  #["RS04 waist x3, hip roll, pitch, yaw, knee"      11.0 1420.0 1392.0 1448.0 "sheet"]
+  #["RS06 ankles, proposed (RS02 is too weak)"        4.0  621.0  609.0  633.0 "sheet"]
+  #["arm past J1, with skin, cables and gripper"      2.0 8200.0 7800.0 9200.0 "estimate"] ; lymb, kit frame, being redesigned; empty gripper
+  #["J1 motor, RS04 (the torso draws an RS03)"         2.0 1420.0 1392.0 1448.0 "sheet"]
+  #["arm mounting foot and arm screws"                2.0  450.0  300.0  700.0 "estimate"] ; lymb
+  #["head with cooling and neck motors"               1.0 2150.0 1700.0 2600.0 "estimate"] ; skul
+  #["neck parts below the head (chuk, pins)"          1.0  250.0  120.0  500.0 "guess"]
+  #["neck bracket, not designed"                      1.0  150.0   80.0  300.0 "guess"]
+  #["pack: two of 432 Wh, not designed"               1.0 4500.0 2200.0 4800.0 "estimate"] ; hart
+  #["folded sheet frame, 13 parts"                    1.0 3122.0 2950.0 3500.0 "model"]    ; with PR #87
+  #["milled parts, with 4 RS04 rings"                 1.0 1365.0 1250.0 1550.0 "model"]    ; with PR #87
+  #["RS04 rings still to draw"                        5.0  123.0   90.0  150.0 "model"]
+  #["hip-pitch motor bracket, not designed"           2.0  250.0  120.0  400.0 "guess"]
+  #["ankle motor plate, not designed"                 2.0  100.0   50.0  200.0 "guess"]
+  #["ankle rods, collars and rod ends"                1.0  307.0  250.0  360.0 "model"]    ; rods at 10 mm
+  #["pack tray and board mounts"                      1.0  300.0  150.0  600.0 "guess"]
+  #["frame screws, standoffs, washers"                1.0  900.0  650.0 1200.0 "guess"]
+  #["shell: pelvis"                                   1.0  544.0  363.0  635.0 "model"]    ; area x 3 mm PA12; low is 2 mm
+  #["shell: waist"                                    1.0  142.0   95.0  166.0 "model"]
+  #["shell: chest"                                    1.0 1250.0  750.0 1600.0 "model"]    ; rough: 1060 by hand, 1470 from an export that may have a bad cut
+  #["shell: one leg and foot"                         2.0 1308.0  872.0 1526.0 "model"]
+  #["shell bosses, inserts, screws, trim rings"       1.0  550.0  300.0  900.0 "guess"]
+  #["sole pad, solid as drawn"                        2.0  344.0  170.0  360.0 "model"]
+  #["power boards, not designed"                      1.0  400.0  200.0  700.0 "guess"]
+  #["brake board and three resistors"                 1.0  300.0  165.0  500.0 "guess"]
+  #["wiring and connectors, without the arms"         1.0  900.0  500.0 1500.0 "guess"]
+  #["stop switch, radio, sensors, fan"                1.0  250.0  120.0  500.0 "guess"]
+  #["torc boards: drawn, but RobStrides have their own drives" 1.0 0.0 0.0 745.0 "guess"]
+]]
+[report lines]
+[root [cube 1.0 1.0 1.0] "none"]

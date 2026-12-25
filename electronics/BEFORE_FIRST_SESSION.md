@@ -14,8 +14,8 @@
 | What | Owner | Closed when |
 |---|---|---|
 | **Stop button on a cable** ([plan](stop-cable/PLAN.md)) | nerv | built, and its bench tests passed |
-| **Overhead support** ([requirements](../body/SUPPORT.md)). Nobody within 1.5 m of the feet while motors are on. **A sitting robot is never left free** until its rests exist (part 4) | rose | built, and its drop test passed |
-| **Battery cut-off outside the robot.** A physical cut that a person reaches and works in a hurry, with the robot powered and maybe moving. Depends on no board ([`BENCH.md`](../body/BENCH.md), section 8) | hart | chosen, built, and pulled under load |
+| **Overhead support** ([requirements](../mini/SUPPORT.md)). Nobody within 1.5 m of the feet while motors are on. **A sitting robot is never left free** until its rests exist (part 4) | rose | built, and its drop test passed |
+| **Battery cut-off outside the robot.** A physical cut that a person reaches and works in a hurry, with the robot powered and maybe moving. Depends on no board ([`BENCH.md`](../mini/BENCH.md), section 8) | hart | chosen, built, and pulled under load |
 | **No real motors on nerv's ports 1-4, 6 and 7** (set by the coordinator, 2026-12-22) | nerv | the port transistors are changed |
 | Reactions to faults ("Which reaction in which case", nerv's `FIRMWARE.md`). Blocks any session with the robot standing | nerv, rose | agreed, and simulated by rose |
 | **`Q1` measured by hand before every session** ([steps](nerv/STATUS.md)). For the first robot in its support this replaces the test at every start, which this board can't do (coordinator, 2026-12-23); the gap that remains: a `Q1` that shorts during a session stays hidden until the next check, and if the brake channel fails too in that time, the bus voltage has no safe limit ([why](BUS_VOLTAGE.md)). **Open again before walking without a rope, and for the next board version** | nerv | both limits read on a known good board at the first power-up; after that a box before every session |
@@ -31,7 +31,7 @@
 | Service functions A and B for "gas latch" | a cell in the head | nerv | programmed. Steps are agreed |
 | How a person clears the lock after real gas | a cell in the head | nerv | decided and written down |
 | Gas text for people. **Draft, not approved, not to be printed on anything** | a cell in the head | hart; only Cam decides whether anyone outside is asked | approved |
-| **Finger protection at the neck.** Its shape is open, a ribbed soft cover is out (Cam). Rule (coordinator, 2026-12-22): until then nobody within reach of the head, in any pose on the robot ([`SIT.md`](../body/sit/SIT.md)) | anybody near the head | skul: shape. hart: test | its test passed ([#221](https://github.com/muni-works/rose/pull/221), `battery/HEAD_LFP.md` 6b) |
+| **Finger protection at the neck.** Its shape is open, a ribbed soft cover is out (Cam). Rule (coordinator, 2026-12-22): until then nobody within reach of the head, in any pose on the robot ([`SIT.md`](../mini/sit/SIT.md)) | anybody near the head | skul: shape. hart: test | its test passed ([#221](https://github.com/muni-works/rose/pull/221), `battery/HEAD_LFP.md` 6b) |
 | Naming the joint when a drive reports "trips unproven" or "position unknown" | torc drives. Not the mini's first sessions | nogn: head. torc firmware: drive | both exist |
 
 ## 3. Boards: do not order
@@ -54,12 +54,12 @@
 
 | Part | Why | Owner | Closed when |
 |---|---|---|---|
-| [Mini frame](../body/MINI-TO-WALKING.md): legs, torso, waist, neck flange | wrong motor mounts, no screw holes | rose | redrawn, a real motor measured, each file measured |
-| [Mini pelvis](../body/loon/mini/PELVIS.md), hip arms, waist bracket | redrawn, not reviewed | rose | review, a real motor of each type, exports cleared |
+| [Mini frame](../mini/TO-WALKING.md): legs, torso, waist, neck flange | wrong motor mounts, no screw holes | rose | redrawn, a real motor measured, each file measured |
+| [Mini pelvis](../mini/body/PELVIS.md), hip arms, waist bracket | redrawn, not reviewed | rose | review, a real motor of each type, exports cleared |
 | Mini: narrow shoulders, frame posts, shoulder plates, neck plate, chest skin (`NARROW.md`, [#192](https://github.com/muni-works/rose/pull/192)) | box sketch and hand sums only | rose; shoulder plates lymb | Cam has decided, drawn, a real motor measured, each file measured |
 | Mini: rests for sitting without power | nothing drawn | rose | drawn, checked for fingers, tested |
 | Mini covers: chest, pelvis, waist, legs | wrong or solid shapes | rose | hollow, exports checked |
-| [Full body](../body/loon/FASTENER_AND_METAL_AUDIT.md): all metal, chest, pelvis and waist covers, **and buying motor screws** | wrong motor mounts, wrong exports | rose | redrawn, exports checked |
+| [Full body](../full/body/FASTENER_AND_METAL_AUDIT.md): all metal, chest, pelvis and waist covers, **and buying motor screws** | wrong motor mounts, wrong exports | rose | redrawn, exports checked |
 | `body/fab/`, `body/vcad/` | the older body | rose | never, superseded |
 | One RS06, RS02 and RS00 to measure | not bought | Cam | Cam decides |
 
@@ -69,12 +69,12 @@
 |---|---|---|---|
 | [`arm/fab-kit/`](../arm/fab-kit/README.md), [`arm/fab-bones/`](../arm/fab-bones/README.md): everything, DXFs too | wrong exports, wrong RS04 mounts. Both `lymb-mini` folders are superseded for good | lymb | every file exported again and measured |
 | `arm/fab-v10/`: `upper-end-plate`, `yoke-B`, every RS04 plate. `arm/fab/`: `fore-end-plate`, `yoke-B` | bolt to screws that aren't mounts | lymb | redesign |
-| [Full arm redesign](../arm/REDESIGN.md) | on hold | Cam | Cam |
-| [Mini arm](../arm/build/MINI-BUILD.md): base hat-channel, turret | wrong holes, sketch only | lymb | redrawn |
+| [Full arm redesign](../full/arm/REDESIGN.md) | on hold | Cam | Cam |
+| [Mini arm](../mini/arm/build/MINI-BUILD.md): base hat-channel, turret | wrong holes, sketch only | lymb | redrawn |
 | Calibration plate `cal_plate.dxf` | foot holes out of date | lymb | `poses.py` run again |
 | [Arm skin](../arm/skin-stl/PARTS.md): `turret-front`, `turret-back`, their `_body` files, the mini kit's `turret` | being checked | lymb | check passed |
 | [`arm/build/ORDER.md`](../arm/build/ORDER.md) | parked | Cam | Cam |
-| [chuk, knub](../arm/tool/README.md) and [`chuk3_base`](../arm/tool/proto/PROTO.md), its STEP too | wrong exports | gryp | each part's fix, then a point-by-point check |
+| [chuk, knub](../shared/hand/README.md) and [`chuk3_base`](../arm/tool/proto/PROTO.md), its STEP too | wrong exports | gryp | each part's fix, then a point-by-point check |
 
 ## 6. Heads, battery case, others: do not print or make
 

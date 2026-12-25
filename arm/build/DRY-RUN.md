@@ -53,7 +53,7 @@ Gate results with the new file, 50 poses each (the limit is 2.0 mm RMS):
 5. **The rig's weights were too light.** 35 N·m at 270 mm needs 13.2 kg, and the purchase list had 10 kg. It now lists 14 kg (+$15).
 
 ## What can't be checked without hardware
-- How a real motor's CAN timeout behaves. The simulator has one, with two assumptions: see [MOTOR-TIMEOUT.md](MOTOR-TIMEOUT.md).
+- How a real motor's CAN timeout behaves. The simulator has one, with two assumptions: see [MOTOR-TIMEOUT.md](../../mini/arm/build/MOTOR-TIMEOUT.md).
 - CAN framing against real firmware.
 - The RobStride adapter vs a candleLight adapter.
 - Sign conventions and zeroing on real motors.

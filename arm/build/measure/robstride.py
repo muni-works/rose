@@ -4,7 +4,7 @@ Constants are from the RS00/RS02/RS04 user manuals in ~/Developer/robstride_asse
 (communication types 1-4, 6, 17, 18). MIT-style operation control only: one frame carries
 position, velocity, kp, kd and feed-forward torque; every command returns a type-2 feedback frame.
 
-Every motor's CAN timeout must be set and read back before it is enabled (../MOTOR-TIMEOUT.md). Use
+Every motor's CAN timeout must be set and read back before it is enabled (../../../mini/arm/build/MOTOR-TIMEOUT.md). Use
 enable_all(); enable() refuses on its own if the timeout isn't right. Once enabled, a motor needs a frame
 at least every TIMEOUT_MS or it goes limp, so never call input() or a long sleep: use ask() and move().
 

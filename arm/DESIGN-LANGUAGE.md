@@ -198,7 +198,7 @@ All colours are linear RGB (the renderer is linear: sRGB 0.416 "read as yellow",
 
 ## 5. Recommendations for rose's legs and torso
 
-**What I read:** `body/k1_design.py` (header, `housing`, `bone`, `block`, `torso_shell`, leg block :273-345, shoulder and torso :485-600, pelvis and neck comments :600-700), `body/k1_structure.py` variant params, `body/vcad_export.py` MATS, `body/README.md`, `body/SHOULDER.md`.
+**What I read:** `body/k1_design.py` (header, `housing`, `bone`, `block`, `torso_shell`, leg block :273-345, shoulder and torso :485-600, pelvis and neck comments :600-700), `body/k1_structure.py` variant params, `body/vcad_export.py` MATS, `mini/README.md`, `body/SHOULDER.md`.
 
 **What I didn't read:** the rest of `k1_structure.py`, `k1_design.py` :360-480 (arm and hand), any renders, `../sizing`.
 
