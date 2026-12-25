@@ -100,7 +100,7 @@
 
 | What | Material | g | Price |
 |---|---|---:|---|
-| All covers: chest 346, pelvis 68, waist 45, legs 610, shoes 70, arms 554 | ASA | 1,693 | |
+| All covers: chest 351, pelvis 68, waist 45, legs 610, shoes 70, arms 554 | ASA | 1,698 | |
 | Head shell, neck cover, neck arms, battery holders | ASA | about 280 | |
 | Clips, saddles, pin holders | ASA | small | |
 | **ASA together, without supports and failed prints** | | **about 1,970** | 3 spools of 1 kg, [$26.99](https://www.matterhackers.com/store/c/asa) each, read 2026-12-25, **out of stock:** $80.97 |
