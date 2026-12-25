@@ -1,0 +1,56 @@
+; shin_cover.loon -- the calf's cover, printed: a front and a rear half over the milled shin of shin.loon. Left leg drawn, the right one mirrored.
+; DO NOT PRINT YET: calculated only, no real part measured.
+; mm. x forward, y left, z up from the waist's zero, standing, like shin.loon.
+; TOP       cut flat at z -392 FOR NOW. The knee part goes on there, in the same two pieces, once its shape is chosen
+; BOTTOM    one calm line round the ankle, higher in front. Below it the metal shows
+; WALL      1.8, and 0.5 of air to the shin's metal: both move together
+; GOES ON   the rear half straight from behind, then the front half straight from the front. On the outside of the leg the rear half's tongue slides into the front half's slot, nothing to see there
+; HOLDS     on the inside of the leg: two M2.5x8 flat head per half, sunk, into the shin (holes in shin.loon)
+[let D2R 0.017453292519943295]
+[let neg [fn [v] [- 0.0 v]]]
+[let sgn [fn [v] [if [< v 0.0] -1.0 1.0]]]
+[let fold-u [fn [v] [fold [nth v 0] [fn [a b] [union a b]] [slice v 1 [len v]]]]]
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let ext-y [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let ext-x [fn [pts x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+
+; ---- outside: z, middle in y, half width, front, rear, exponent ----
+[let OUT #[  #[-516.0 80.027 36.023 40.8 36.091 3.6] #[-512.0 80.2 36.6 41.2 36.4 3.6] #[-508.0 80.398 37.312 41.61 36.726 3.6] #[-504.0 80.61 38.121 42.024 37.064 3.6]
+  #[-500.0 80.811 38.928 42.418 37.417 3.6] #[-496.0 80.989 39.661 42.775 37.787 3.594] #[-492.0 81.178 40.387 43.116 38.175 3.561] #[-488.0 81.335 41.059 43.429 38.58 3.52]
+  #[-484.0 81.4 41.6 43.7 39.0 3.5] #[-478.0 81.379 42.204 44.053 39.7 3.5] #[-470.0 81.3 42.8 44.4 40.6 3.5] #[-462.0 81.061 43.24 44.598 41.339 3.482]
+  #[-454.0 80.619 43.613 44.752 42.026 3.445] #[-446.0 80.089 43.951 44.89 42.626 3.41] #[-440.0 79.7 44.2 45.0 43.0 3.4] #[-432.0 79.108 44.588 45.145 43.463 3.4]
+  #[-425.0 78.557 44.893 45.272 43.79 3.4] #[-419.0 78.2 45.0 45.4 43.9 3.4] #[-412.0 77.932 45.0 45.584 43.869 3.4] #[-406.0 77.752 45.0 45.775 43.824 3.4]
+  #[-400.0 77.6 45.0 46.0 43.8 3.4] #[-396.0 77.505 44.944 46.184 43.8 3.395] #[-392.0 77.413 44.795 46.401 43.8 3.381]]]
+; the same outline, d further in
+[let sec [fn [t d] [sketch 0.0 0.0 [nth t 0] 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten
+  [map [fn [k] [let a [* D2R [* 3.75 k]]] [let c [cos a]] [let s [sin a]] [let e [/ 2.0 [nth t 5]]]
+    #[[* [* [- [if [> c 0.0] [nth t 3] [nth t 4]] d] [sgn c]] [pow [+ [abs c] 1e-9] e]] [+ [nth t 1] [* [* [- [nth t 2] d] [sgn s]] [pow [+ [abs s] 1e-9] e]]]]] [range 0 96]]]]]]]]
+[let body [fn [d] [loft [map [fn [t] [sec t d]] OUT]]]]
+; lower edge: height over x
+[let rim [fn [x] [+ -511.5 [* 20.0 [pow [/ [if [> x -14.0] [+ x 14.0] 0.0] 52.0] 1.5]]]]]
+[let trim [ext-y [concat #[#[60.0 -391.99] #[-60.0 -391.99] #[-60.0 -511.5]] [map [fn [k] [let x [+ -14.0 [* 3.0 k]]] #[x [rim x]]] [range 0 25]]] 20.0 140.0]]
+[let full [intersection [body 0.0] trim]]
+[let wall [difference [body 1.8] full]]
+
+; ---- seam at x 10.5, 0.2 wide. Outside of the leg: tongue and slot, straight along x so the halves slide together ----
+[let XS 10.5]
+; outer side's y at x 18, over the height
+[let side [fn [t] [+ [nth t 1] [* [nth t 2] [pow [- 1.0 [pow [/ 18.0 [nth t 3]] [nth t 5]]] [/ 1.0 [nth t 5]]]]]]]
+; a strip between two depths under that line
+[let strip [fn [d0 d1 x0 x1 z0 z1] [intersection [bx x0 90.0 z0 x1 140.0 z1]
+  [ext-x [concat [map [fn [t] #[[- [side t] d0] [nth t 0]]] OUT] [map [fn [i] [let t [nth OUT [- 22 i]]] #[[- [side t] d1] [nth t 0]]] [range 0 23]]] -5.0 40.0]]]]
+[let tongue [fold-u #[[strip 2.0 3.5 6.5 17.5 -496.0 -396.0] [intersection full [strip -6.0 3.0 6.5 [- XS 0.1] -496.0 -396.0]]]]]
+[let slot [fold-u #[[strip 3.7 5.2 11.5 19.5 -494.0 -398.0] [intersection full [strip -6.0 4.5 17.8 19.5 -494.0 -398.0]]]]]
+; ---- screws, on the inside of the leg: x, z. They sit where the shin is least stressed, don't move them ----
+[let REAR #[#[6.0 -399.0] #[6.0 -491.0]]] [let FRONT #[#[15.0 -399.0] #[15.0 -491.0]]]
+[let inner [fn [x z] [let i [fold 0 [fn [a k] [if [> z [nth [nth OUT k] 0]] k a]] [range 0 22]]] [let p [nth OUT i]] [let q [nth OUT [+ i 1]]] [let u [/ [- z [nth p 0]] [- [nth q 0] [nth p 0]]]]
+  [let y [fn [t] [- [nth t 1] [* [nth t 2] [pow [- 1.0 [pow [/ x [nth t 3]] [nth t 5]]] [/ 1.0 [nth t 5]]]]]]] [+ [* [- 1.0 u] [y p]] [* u [y q]]]]]
+[let on [fn [p s] [translate [nth p 0] [inner [nth p 0] [nth p 1]] [nth p 1] [rotate -90.0 0.0 0.0 s]]]]
+[let pads [fn [v] [difference [body 2.25] [intersection full [fold-u [map [fn [p] [on p [cylinder-n 4.0 6.0 48]]] v]]]]]]
+[let sinks [fn [v] [fold-u [map [fn [p] [on p [fold-u #[[translate 0.0 0.0 -2.0 [cylinder-n 1.4 6.0 32]] [translate 0.0 0.0 -2.0 [cylinder-n 2.5 2.2 48]] [translate 0.0 0.0 0.2 [cone 2.5 1.35 1.15]]]]]] v]]]]
+[pub let shin-cover-rear [difference [sinks REAR] [union [union [intersection [bx -60.0 0.0 -520.0 [- XS 0.1] 150.0 -380.0] wall] tongue] [pads REAR]]]]
+; 0.5 of air round the lower ankle motor's edge. The wall is 1.2 there, on a short strip at the inner front corner
+[let motor-room [translate 12.0 54.1 -458.0 [rotate -90.0 0.0 0.0 [cylinder-n 29.0 53.0 128]]]]
+[pub let shin-cover-front [difference [union [sinks FRONT] motor-room] [union [union [intersection [bx [+ XS 0.1] 0.0 -520.0 60.0 150.0 -380.0] wall] slot] [pads FRONT]]]]
+[pub let shin-cover-rear-r [mirror 0.0 0.0 0.0 0.0 1.0 0.0 shin-cover-rear]]
+[pub let shin-cover-front-r [mirror 0.0 0.0 0.0 0.0 1.0 0.0 shin-cover-front]]
