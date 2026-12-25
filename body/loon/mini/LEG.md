@@ -207,5 +207,4 @@ The order comes from the drawing; nobody has tried it with a tool.
 
 ## Still open
 - **Cables:** the leg's cables have to be guided and held so they can't rub, get pinched or pull on a plug. No clips are drawn yet; that needs the real cables. A short in one of them switches the whole robot off, and then it falls.
-- Cover still to draw: hip arm. The hip arm has no holes for its cover yet.
 - **Old lower thigh `cnc-thigh-lower`: the left one is made by mirroring the measured file of the right one.** The new one doesn't need that.

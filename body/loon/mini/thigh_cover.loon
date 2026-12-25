@@ -116,8 +116,8 @@
 
 ; ---- upper cover ----
 [let XU 9.5]
-; behind the disc only what lies outside r 50.3 round the roll axis, up to z -155 outside and -157 inside the leg: the hip arm's cover turns in there
-[let roll-cut [fold-u #[[cx-roll 50.3 -80.0 34.7] [bx -80.0 [- YR 0.01] -155.0 34.7 160.0 -60.0] [bx -80.0 0.0 -157.0 34.7 YR -60.0]]]]
+; behind the disc only what lies outside r 50.3 round the roll axis, up to z -151 outside and -157 inside the leg: the hip arm's cover turns in there
+[let roll-cut [fold-u #[[cx-roll 50.3 -80.0 34.7] [bx -80.0 [- YR 0.01] -151.0 34.7 160.0 -60.0] [bx -80.0 0.0 -157.0 34.7 YR -60.0]]]]
 [let up-wall [difference [skin 1.8 UP] [skin 0.0 UP]]]
 [pub let UP-REAR #[3.0 -170.3 30.0 0.0]] [pub let UP-FRONT #[18.0 -169.0 31.6 0.0]]
 [let u-tongue [fold-u #[[between UP 2.0 3.5 [bx 3.0 100.0 -173.0 15.0 140.0 -161.0]] [between UP 0.9 3.0 [bx 3.0 100.0 -173.0 [- XU 0.35] 140.0 -161.0]]]]]

@@ -9,6 +9,7 @@
 ;        roll RS06: front face against the ring at x 19, 8x M3x16 flat head from the front, heads 1.5 deep
 ; FORWARD/BACK STOP   the nose beside the hub. It runs between the two blocks of the pelvis half (pelvis_halves.loon), 120 forward and 50 back
 ; SIDEWAYS STOP   the slot in the ring. The upper thigh's nose runs in it, a 16 mm soft aluminum bar in the pocket at each end, 11 stick out. 24 in, 46 out
+; COVER SCREWS   three M2.5 threads for hip_arm_cover.loon, 7 deep: one in the shelf's rear end, two in the ring's front
 ; MUST   the 11 mm rounding between the shelf and the ring behind the shelf's front. It carries the strength
 [use shared.robstride [RS06_FRONT_PTS RS06_OUT_PTS RS06_PIN_PTS]]
 [let D2R 0.017453292519943295]
@@ -85,6 +86,8 @@
 [let pitch-holes [on-pitch [fold-u #[[holes RS06_OUT_PTS 2.2 -1.0 12.0] [holes RS06_OUT_PTS 3.8 11.5 30.0] [holes RS06_PIN_PTS 2.0 -1.0 7.0] [translate 0.0 0.0 -1.0 [cylinder-n 7.0 40.0 48]]]]]]
 [let roll-holes [on-roll [fold-u [map [fn [p] [translate [nth p 0] [nth p 1] 0.0 [fold-u #[[translate 0.0 0.0 -1.0 [cylinder-n 1.7 12.0 32]] [translate 0.0 0.0 8.85 [cone 1.7 3.35 1.65]] [translate 0.0 0.0 10.49 [cylinder-n 3.35 10.0 32]]]]]] RS06_FRONT_PTS]]]]
 
+[let cover-holes [fold-u [map [fn [p] [translate [nth p 0] [nth p 1] [nth p 2] [rotate 0.0 90.0 0.0 [cylinder-n 1.025 8.0 32]]]] #[#[-23.0 68.0 -75.0] #[24.0 96.5 -98.0] #[24.0 52.5 -104.5]]]]]
+
 [let hip-arm-l [pipe upper
   [difference motor-way]
   [difference lug-room]
@@ -96,5 +99,6 @@
   [difference [pocket S_IN -1.0]]
   [difference [pocket S_OUT 1.0]]
   [difference pitch-holes]
-  [difference roll-holes]]]
+  [difference roll-holes]
+  [difference cover-holes]]]
 [let hip-arm-r [mirror 0.0 0.0 0.0 0.0 1.0 0.0 hip-arm-l]]

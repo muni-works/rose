@@ -1,0 +1,92 @@
+; hip_arm_cover.loon -- cover of the hip arm and the hip-roll motor, printed, two pieces. Left leg drawn, the right one mirrored.
+; DO NOT PRINT YET: calculated only, no real part measured.
+; mm. x forward, y left, z up from the waist's zero, standing.
+; OUTSIDE   the approved shape as a formula, cut into flat slices along y that are joined. Wall 1.8, at least 0.5 of air to the metal it sits on
+;           Beside the roll motor up to 1.4 flatter than approved: the upper thigh swings past there
+; SEAM      at y 63.3, in line with the inner edge of the leg's top. The outer piece goes on from outside, then the inner piece from between the legs
+; HELD BY   outer: one M2.5x16 flat head from behind into the shelf, one M2.5x8 flat head from the front into the ring. Inner: one M2.5x8 flat head from the front, two tongues behind the outer piece's rear wall
+;           Both front screws sit behind the thigh's front cover, that one comes off first
+; OPEN      underneath, from 50 degrees inside to 70 outside, where the upper thigh passes; on the inside towards the pelvis; on top of the motor's inner end, under the pelvis cover
+; HOLES     in hip_arm.loon
+[let D2R 0.017453292519943295]
+[let neg [fn [v] [- 0.0 v]]]
+[let hi2 [fn [a b] [if [> a b] a b]]]
+[let hyp [fn [a b] [sqrt [+ [* a a] [* b b]]]]]
+[let fold-u [fn [v] [fold [nth v 0] [fn [a b] [union a b]] [slice v 1 [len v]]]]]
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let ext-x [fn [pts x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+; the larger of two, blended over k; and the smaller
+[let max3 [fn [a b k] [let h [/ [hi2 0.0 [- k [abs [- a b]]]] k]] [+ [hi2 a b] [* [* h [* h h]] [/ k 6.0]]]]]
+[let min3 [fn [a b k] [neg [max3 [neg a] [neg b] k]]]]
+[let YR 78.0] [let ZR -130.0] [let ZP -41.0]    ; hip-roll axis along x, hip-pitch axis along y
+
+; ---- outside ----
+; height, front, rear
+[let HX #[#[-180.0 33.0 36.0] #[-130.0 33.0 36.0] #[-90.0 34.0 36.5] #[-41.0 35.0 35.5] #[10.0 35.0 35.0]]]
+; height, middle in y, half width
+[let HY #[#[-180.0 78.0 45.0] #[-130.0 78.0 45.0] #[-108.0 81.0 42.0] #[-85.0 86.0 31.0] #[-62.0 83.0 21.5] #[-38.0 79.0 16.5] #[-5.0 75.0 12.0]]]
+; smooth through the rows, no overshoot
+[let slope [fn [T c i] [let p [nth T i]] [let q [nth T [+ i 1]]] [/ [- [nth q c] [nth p c]] [- [nth q 0] [nth p 0]]]]]
+[let tan-at [fn [T c i] [let m [- [len T] 2]] [if [< i 1] [slope T c 0] [if [> i m] [slope T c m]
+  [do [let a [slope T c [- i 1]]] [let b [slope T c i]] [if [> [* a b] 0.0] [/ [* 2.0 [* a b]] [+ a b]] 0.0]]]]]]
+[let tans [fn [T] [map [fn [i] #[0.0 [tan-at T 1 i] [tan-at T 2 i]]] [range 0 [len T]]]]]
+[let TX [tans HX]] [let TY [tans HY]]
+[let row-of [fn [T z] [fold 0 [fn [acc i] [if [> z [nth [nth T i] 0]] i acc]] [range 0 [- [len T] 1]]]]]
+[let at [fn [T S c z0] [let e [nth [nth T [- [len T] 1]] 0]] [let z [if [> z0 e] e [if [< z0 -180.0] -180.0 z0]]] [let i [row-of T z]]
+  [let p [nth T i]] [let q [nth T [+ i 1]]] [let d [- [nth q 0] [nth p 0]]] [let t [/ [- z [nth p 0]] d]] [let u [- 1.0 t]]
+  [+ [+ [* [nth p c] [* [* u u] [+ 1.0 [* 2.0 t]]]] [* [nth q c] [* [* t t] [- 3.0 [* 2.0 t]]]]]
+     [* d [- [* [nth [nth S i] c] [* t [* u u]]] [* [nth [nth S [+ i 1]] c] [* [* t t] u]]]]]]]
+; below 0 inside the shape pulled in by d. in: 1.0 for the inner piece, whose edge towards the pelvis is closed
+[let outside [fn [d in x y z]
+  [let r [hyp [- y YR] [- z ZR]]]
+  [let e1 [+ d [if [> x 0.0] [- x [at HX TX 1 z]] [- [neg x] [at HX TX 2 z]]]]]
+  [let e2 [+ d [- [hyp x [hi2 0.0 [- z ZP]]] 35.0]]]
+  [let e3 [+ d [- [if [> in 0.5] [abs [- y [at HY TY 1 z]]] [- y [at HY TY 1 z]]] [at HY TY 2 z]]]]
+  [let up [max3 [max3 [max3 e1 e2 10.0] e3 16.0] [+ d [- [neg z] 150.0]] 24.0]]
+  [let drum [max3 [+ d [- r 47.0]] [max3 [+ d [- x 31.5]] [+ d [- [neg x] 37.0]] 3.0] 9.0]]
+  [min3 up drum [- 8.0 [* 4.0 [hi2 0.0 [- 1.0 [hi2 0.0 [/ [- 40.0 [abs [- y YR]]] 15.0]]]]]]]]]
+
+; ---- one slice at y: 200 points, seen from the same spot in every slice so the surface stays smooth ----
+[let bis [fn [f lo hi] [fold lo [fn [a k] [let m [+ a [/ [- hi lo] [pow 2.0 [+ k 1.0]]]]] [if [< [f m] 0.0] m a]] [range 0 15]]]]
+[let XM -2.0] [let zm -129.7]
+[let slice-at [fn [d y cap]
+  [let g [fn [x z] [hi2 [- z cap] [outside d [if [< cap -50.0] 1.0 0.0] x y z]]]]
+  [sketch 0.0 y 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten [map [fn [k] [let a [* D2R [* 1.8 k]]] [let c [* 35.0 [cos a]]] [let s [* 75.0 [sin a]]]
+    [let t [bis [fn [t] [g [+ XM [* t c]] [+ zm [* t s]]]] 0.0 2.0]] #[[+ XM [* t c]] [+ zm [* t s]]]] [range 0 200]]]]]]]]
+; the inside ends 1.8 before the outside and runs 0.6 past the seam
+[let skin [fn [d YS cap] [let y0 [nth YS 0]] [let y1 [nth YS [- [len YS] 1]]] [let s [if [> y1 y0] 1.0 -1.0]]
+  [loft [map [fn [k] [let y [nth YS k]] [let q [/ [- y y0] [- y1 y0]]]
+    [slice-at d [if [< d 0.01] y [if [< k 1] [- y [* s 0.6]] [- y [* s [* d q]]]]] [- cap d]]] [range 0 [len YS]]]]]]
+[let OUT #[63.4 65.5 68 70.5 73 75.5 78 80.5 83 85 87 88.5 89.75 91 92.25 93.5 94.75 96 97.25 98.5 99.75 101 102.25 103.5 104.75 106 107.25 108.5 109.75 111 112.25 113.5 115 116.5 118 119.3 120.4 121.4 122.2 122.9 123.5 124 124.4 124.7]]
+[let IN #[63.2 62.5 61.6 60.5 59.0 57.0 54.0 51.0 48.0 45.5 43.0 41.0 39.3 37.8 36.5 35.3 34.3 33.4 32.7 32.1 31.7 31.4 31.2]]
+
+; ---- tools ----
+[let cx-roll [fn [r x0 x1] [translate x0 YR ZR [rotate 0.0 90.0 0.0 [cylinder-n r [- x1 x0] 128]]]]]
+; where the upper thigh passes: a sector round the roll axis, degrees from straight down, + outside
+[let down [fn [r a] #[[+ YR [* r [sin [* D2R a]]]] [- ZR [* r [cos [* D2R a]]]]]]]
+[let pass [ext-x [concat [map [fn [k] [down 62.0 [+ -49.5 [* 6.0 k]]]] [range 0 21]] #[[down 20.0 70.5] [down 20.0 -49.5]]] -28.8 50.0]]
+; the arm's bridge above the ring is 0.9 bigger than the ring
+[let bridge-room [intersection [cx-roll 46.2 9.0 51.0] [bx 5.0 70.0 -112.6 55.0 140.0 -70.0]]]
+; ring's front stays free but for the flange with the screw
+[let front-out [difference [bx 31.5 50.0 -102.0 60.0 140.0 -70.0] [union bridge-room [cx-roll 45.2 10.0 50.0]]]]
+[let front-in [difference [difference [cx-roll 30.0 25.0 65.0] [bx 31.5 0.0 -109.5 60.0 70.0 -70.0]] [cx-roll 45.2 10.0 50.0]]]
+; screws. Drawn along +z, 0 is the skin. from behind: +x; from the front: -x
+[let sink [fold-u #[[translate 0.0 0.0 -4.0 [cylinder-n 1.4 24.0 32]] [translate 0.0 0.0 -4.0 [cylinder-n 2.5 4.28 48]] [translate 0.0 0.0 0.2 [cone 2.6 1.35 1.25]]]]]
+[let pad [fn [h] [translate 0.0 0.0 1.0 [cylinder-n 4.0 [- h 1.0] 48]]]]
+[let rearward [fn [p o] [translate [nth p 0] [nth p 1] [nth p 2] [rotate 0.0 90.0 0.0 o]]]]
+[let frontal [fn [p o] [translate [nth p 0] [nth p 1] [nth p 2] [rotate 0.0 -90.0 0.0 o]]]]
+[pub let S-REAR #[-33.4 68.0 -75.0]] [pub let S-OUT #[33.45 96.5 -98.0]] [pub let S-IN #[33.4 52.5 -104.5]]
+
+; ---- the pieces: wall, then its cuts, then pads and tongues, screw holes last ----
+[let wall [fn [YS cap] [difference [skin 1.8 YS cap] [skin 0.0 YS cap]]]]
+[pub let hip-arm-out [difference [union [rearward S-REAR sink] [frontal S-OUT sink]] [fold-u #[
+  [difference pass [difference front-out [wall OUT 20.0]]]
+  [rearward S-REAR [pad 11.1]] [frontal S-OUT [pad 2.1]]]]]]
+[let tongue [fn [z0 z1] [union [bx -36.3 57.0 z0 -33.5 62.9 z1] [bx -35.0 61.0 [+ z0 0.7] -33.6 69.5 [- z1 0.7]]]]]
+[pub let hip-arm-in [difference [frontal S-IN sink] [fold-u #[
+  [difference [bx -28.5 46.0 -98.3 31.7 70.0 -60.0] [difference pass [difference front-in [wall IN -87.0]]]]
+  [frontal S-IN [pad 2.05]] [tongue -120.0 -104.0] [tongue -156.0 -140.0]]]]]
+[let mir [fn [o] [mirror 0.0 0.0 0.0 0.0 1.0 0.0 o]]]
+[pub let hip-arm-out-r [mir hip-arm-out]] [pub let hip-arm-in-r [mir hip-arm-in]]
+[root hip-arm-out "asa"]
+[root hip-arm-in "asa"]
