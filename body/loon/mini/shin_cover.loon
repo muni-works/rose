@@ -2,7 +2,7 @@
 ; DO NOT PRINT YET: calculated only, no real part measured.
 ; mm. x forward, y left, z up from the waist's zero, standing, like shin.loon.
 ; TOP       cut flat at z -392 FOR NOW. The knee part goes on there, in the same two pieces, once its shape is chosen
-; BOTTOM    one calm line round the ankle, higher in front. Below it the metal shows
+; BOTTOM    one calm line round the ankle, higher in front. Below it the soft ankle sleeve comes out
 ; WALL      1.8, and 0.5 of air to the shin's metal: both move together
 ; GOES ON   the rear half straight from behind, then the front half straight from the front. On the outside of the leg the rear half's tongue slides into the front half's slot, nothing to see there
 ; HOLDS     on the inside of the leg: two M2.5x8 flat head per half, sunk, into the shin (holes in shin.loon)
@@ -15,7 +15,7 @@
 [let ext-x [fn [pts x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
 
 ; ---- outside: z, middle in y, half width, front, rear, exponent ----
-[let OUT #[  #[-516.0 80.027 36.023 40.8 36.091 3.6] #[-512.0 80.2 36.6 41.2 36.4 3.6] #[-508.0 80.398 37.312 41.61 36.726 3.6] #[-504.0 80.61 38.121 42.024 37.064 3.6]
+[pub let OUT #[  #[-516.0 80.027 36.023 40.8 36.091 3.6] #[-512.0 80.2 36.6 41.2 36.4 3.6] #[-508.0 80.398 37.312 41.61 36.726 3.6] #[-504.0 80.61 38.121 42.024 37.064 3.6]
   #[-500.0 80.811 38.928 42.418 37.417 3.6] #[-496.0 80.989 39.661 42.775 37.787 3.594] #[-492.0 81.178 40.387 43.116 38.175 3.561] #[-488.0 81.335 41.059 43.429 38.58 3.52]
   #[-484.0 81.4 41.6 43.7 39.0 3.5] #[-478.0 81.379 42.204 44.053 39.7 3.5] #[-470.0 81.3 42.8 44.4 40.6 3.5] #[-462.0 81.061 43.24 44.598 41.339 3.482]
   #[-454.0 80.619 43.613 44.752 42.026 3.445] #[-446.0 80.089 43.951 44.89 42.626 3.41] #[-440.0 79.7 44.2 45.0 43.0 3.4] #[-432.0 79.108 44.588 45.145 43.463 3.4]
@@ -27,10 +27,14 @@
     #[[* [* [- [if [> c 0.0] [nth t 3] [nth t 4]] d] [sgn c]] [pow [+ [abs c] 1e-9] e]] [+ [nth t 1] [* [* [- [nth t 2] d] [sgn s]] [pow [+ [abs s] 1e-9] e]]]]] [range 0 96]]]]]]]]
 [let body [fn [d] [loft [map [fn [t] [sec t d]] OUT]]]]
 ; lower edge: height over x
-[let rim [fn [x] [+ -511.5 [* 20.0 [pow [/ [if [> x -14.0] [+ x 14.0] 0.0] 52.0] 1.5]]]]]
+[pub let rim [fn [x] [+ -511.5 [* 20.0 [pow [/ [if [> x -14.0] [+ x 14.0] 0.0] 52.0] 1.5]]]]]
 [let trim [ext-y [concat #[#[60.0 -391.99] #[-60.0 -391.99] #[-60.0 -511.5]] [map [fn [k] [let x [+ -14.0 [* 3.0 k]]] #[x [rim x]]] [range 0 25]]] 20.0 140.0]]
 [let full [intersection [body 0.0] trim]]
-[let wall [difference [body 1.8] full]]
+; for the soft ankle sleeve (ankle_sleeve.loon): along the lower edge the wall is 1.4, and a groove for the sleeve's bead 2 to 6 above the edge leaves 0.8
+[let above [fn [d x0 dx] [map [fn [k] [let x [+ x0 [* dx k]]] #[x [+ [rim x] d]]] [range 0 34]]]]
+[let edge-band [fn [d0 d1] [ext-y [concat [above d0 -48.0 3.0] [above d1 51.0 -3.0]] 20.0 140.0]]]
+[let groove [union [intersection [edge-band -2.0 6.5] [body 1.4]] [intersection [edge-band 2.0 6.0] [body 0.8]]]]
+[let wall [difference groove [difference [body 1.8] full]]]
 
 ; ---- seam at x 10.5, 0.2 wide. Outside of the leg: tongue and slot, straight along x so the halves slide together ----
 [let XS 10.5]
@@ -39,8 +43,8 @@
 ; a strip between two depths under that line
 [let strip [fn [d0 d1 x0 x1 z0 z1] [intersection [bx x0 90.0 z0 x1 140.0 z1]
   [ext-x [concat [map [fn [t] #[[- [side t] d0] [nth t 0]]] OUT] [map [fn [i] [let t [nth OUT [- 22 i]]] #[[- [side t] d1] [nth t 0]]] [range 0 23]]] -5.0 40.0]]]]
-[let tongue [fold-u #[[strip 2.0 3.5 6.5 17.5 -496.0 -396.0] [intersection full [strip -6.0 3.0 6.5 [- XS 0.1] -496.0 -396.0]]]]]
-[let slot [fold-u #[[strip 3.7 5.2 11.5 19.5 -494.0 -398.0] [intersection full [strip -6.0 4.5 17.8 19.5 -494.0 -398.0]]]]]
+[let tongue [fold-u #[[strip 2.0 3.5 6.5 17.5 -494.0 -396.0] [intersection full [strip -6.0 3.0 6.5 [- XS 0.1] -494.0 -396.0]]]]]
+[let slot [fold-u #[[strip 3.7 5.2 11.5 19.5 -492.0 -398.0] [intersection full [strip -6.0 4.5 17.8 19.5 -492.0 -398.0]]]]]
 ; ---- screws, on the inside of the leg: x, z. They sit where the shin is least stressed, don't move them ----
 [let REAR #[#[6.0 -399.0] #[6.0 -491.0]]] [let FRONT #[#[15.0 -399.0] #[15.0 -491.0]]]
 [let inner [fn [x z] [let i [fold 0 [fn [a k] [if [> z [nth [nth OUT k] 0]] k a]] [range 0 22]]] [let p [nth OUT i]] [let q [nth OUT [+ i 1]]] [let u [/ [- z [nth p 0]] [- [nth q 0] [nth p 0]]]]

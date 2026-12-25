@@ -87,8 +87,8 @@ Drawing: `shin.loon`, parts `shin-l` and `shin-r`. It replaces `cnc-shin` of `le
 
 ### Calf cover
 Drawing: `shin_cover.loon`. **Do not print yet.** Front and rear half, left and right mirrored. It ends flat at z -392 for now: the knee part goes on there, in the same pieces.
-- **Shape:** one even curve from calf to ankle, 90 wide and 90 deep at most. Wall 1.8, 1.2 on a short strip beside the lower ankle motor.
-- **Weight:** 69 g per leg in ASA, without the knee part.
+- **Shape:** one even curve from calf to ankle, 90 wide and 90 deep at most. Wall 1.8, 1.2 on a short strip beside the lower ankle motor. Along the lower edge 1.4, and 0.8 in the groove that holds the ankle sleeve.
+- **Weight:** 68 g per leg in ASA, without the knee part.
 - **Screws:** four M2.5x8 flat head per leg, all on the inside of the leg, into threads 7 deep in the shin. On the outside a hidden tongue holds the halves together.
 - **Margin of the shin at these threads:** 1.2 by hand, with three times the highest stress of the simulated falls there. They sit where the shin is least stressed.
 - **Air:** 1.6 mm to rods and rod ends, 0.5 round the lower motor's edge, which moves with the cover.
@@ -122,12 +122,21 @@ Drawing: `ankle.loon`. It replaces the cranks, rods, cross, foot lugs and foot p
 | Sole | 5 mm rubber, glued, from x -32 to 95, with a 7 mm hole at each cover screw |
 
 ### Foot cover
-Drawing: `foot_cover.loon`. **Do not print yet.** Rear and front piece, the same for both feet.
-- **Shape:** 69.6 wide at the ground, 62.4 on top, 156 long. The heel flares out 3.8, the toe is a soft arch. Wall 1.8.
-- **Weight:** 29 g per foot in ASA.
-- **Screws:** two M2.5x12 for plastic per foot, from below through the milled foot. Their two holes are in `ankle.loon`; the foot's margin stays 1.51.
-- **Air:** at least 1.5 mm to everything that moves, over the ankle's whole range.
+Drawing: `foot_cover.loon`. **Do not print yet.** A sneaker, Cam's choice. Rear and front piece, the same for both feet.
+- **Shape:** 72 wide and 165 long, round toe, sole line all round. The line rises over the edge of the milled plate at the toe, so the wall behind it stays printable. Wall 1.8. The milled foot and the rubber sole are unchanged.
+- **Weight:** 35 g per foot in ASA, 6 more than before.
+- **Screws:** the same two M2.5x12 for plastic per foot, from below through the milled foot. The foot's margin stays 1.51.
+- **Air:** at least 2.1 mm to all metal that moves, over the ankle's whole range.
 - **Goes on last,** toes pointing down: rear piece from behind, front piece from above, 5 ahead of its place, then pushed back.
+
+### Ankle sleeve
+Drawing: `ankle_sleeve.loon`. **Do not make yet.** One soft piece per leg, plain, white. The right one is mirrored.
+- **Material:** silicone, Shore 20A, cast in a printed mould. Ordinary soft filament (85A) is too stiff: held at both edges it would take about 11 N.m at full toes up, silicone about 1.4. The ankle motors peak at 14. Calculated from listed stiffness values.
+- **Shape:** wall 1.2. Corners fuller than in the picture, for the rod ends and the shin's cheeks.
+- **Weight:** 13 g.
+- **Holds** without screws: a bead at each end, pressed into a groove inside the calf cover's edge and one inside the shoe's collar.
+- **Goes on** like a sock over the finished ankle, before the shoe.
+- **Open:** where it folds when the ankle moves, and whether it rubs on the rods there.
 
 ## Strength
 Load: 36 N.m on all three axes at once plus 510 N, the same as for the hip arm. Margin is yield strength divided by stress.
