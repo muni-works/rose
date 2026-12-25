@@ -3,7 +3,7 @@
 **DO NOT MAKE YET.** Worked out from the drawings, never built. Everything to buy or make: [PARTS-MINI.md](../../PARTS-MINI.md). Arms: [their own guide](../../../arm/build/MINI-ASSEMBLY.md). Head and neck: [theirs](../../../head/ASSEMBLY.md). Hands: [gryp mini](../../../arm/tool/fab4/mini/ASSEMBLY.md).
 "Front" is the robot's front, "outside" is away from the middle. Left leg described, the right one mirrored.
 
-**Tested on the drawings:** every metal part slides into its place, and every screw below has room for its head, its length and a key. No real tool, plug or wire was tried.
+**Tested on the drawings:** the metal parts from waist to foot and the chest frame slide into place, and their screws have room for head, length and key. So have the screws of the covers from hip to shoe. Arms, head and the parts inside the chest follow their own guides, they weren't tested again. No real tool, plug or wire was tried.
 
 **No power at any step.** Every screw into a motor goes down to its head by hand first. If it stops early, it's too long. Torque only where it's written, the rest is open.
 
@@ -26,18 +26,17 @@
 | | Step | Screws |
 |---:|---|---|
 | 1 | Bars into the shin: 16 mm in the knee's rear pocket, 14 mm in its front pocket and its nose, two 16 mm under the bridge. Three 2 mm spring pins hold the knee's | |
-| 2 | **Crank 1 through the hole in the shin, from outside, before its motor** | |
-| 3 | Upper ankle motor from outside, plug down and to the rear. Turn crank 1 away from the screws | 3x M3x14, 12.9, from inside |
-| 4 | Crank 1 onto the motor, three 3 mm pins | 6x M3x8 flat head, from inside |
-| 5 | Lower ankle motor from outside, plug to the rear | 4x M3x14, from inside |
-| 6 | Crank 2 from outside, three 3 mm pins | 6x M3x8 flat head, from outside |
-| 7 | Shin with all this onto the knee motor from the inside, three 4 mm pins | 6x M4x16, 12.9, from inside |
-| 8 | Bushings into cheeks and foot. Two 14 mm bars into the foot | |
-| 9 | Cross from below between the cheeks, long pin through. Tilt the cross until its middle set screw is free | M3 set screw |
-| 10 | Foot from below, front and rear pin through its lugs into the cross. Rear set screw with the toes all the way up. Front one with the toes down and the key's short leg, 35 mm of room | 2x M3 set screw |
-| 11 | Rod pins into the foot, glued. Rod ends on, spacer, ring | 3 mm key |
-| 12 | Rods to the cranks, set their length with the foot level | 2x M6, extra low head, the one at crank 2 cut to 11 |
-| 13 | Rubber sole | glue |
+| 2 | **On the bench: crank 1 onto the upper ankle motor,** three 3 mm pins. In the shin, solid metal covers these screws | 6x M3x8 flat head |
+| 3 | This motor into the shin from outside, the crank's arm to the rear, plug down and to the rear | 3x M3x14, 12.9, from inside |
+| 4 | Lower ankle motor from outside, plug to the rear | 4x M3x14, from inside |
+| 5 | Crank 2 from outside, three 3 mm pins | 6x M3x8 flat head, from outside |
+| 6 | Shin with all this onto the knee motor from the inside, three 4 mm pins | 6x M4x16, 12.9, from inside |
+| 7 | Bushings into cheeks and foot. Two 14 mm bars into the foot | |
+| 8 | Cross from below between the cheeks, long pin through. Tilt the cross until its middle set screw is free | M3 set screw |
+| 9 | Foot from below, front and rear pin through its lugs into the cross. Rear set screw with the toes all the way up. Front one with the toes down and the key's short leg, 35 mm of room | 2x M3 set screw |
+| 10 | Rod pins into the foot, glued. Rod ends on, spacer, ring | 3 mm key |
+| 11 | Rods to the cranks, set their length with the foot level | 2x M6, extra low head, the one at crank 2 cut to 11 |
+| 12 | Rubber sole | glue |
 
 ## 3. Pelvis and waist
 | | Step | Screws |
