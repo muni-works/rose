@@ -97,7 +97,7 @@ Drawing: `shin.loon`, parts `shin-l` and `shin-r`. It replaces `cnc-shin` of `le
 
 ### Calf cover
 Drawing: `shin_cover.loon`. **Do not print yet.** Front and rear half, left and right mirrored. It ends flat at z -392 for now: the knee part goes on there, in the same pieces.
-- **Shape:** one even curve from calf to ankle, 90 wide and 90 deep at most. Wall 1.8, 1.2 on a short strip beside the lower ankle motor. Along the lower edge 1.4, 1.15 in front and on the inner side, and 0.8 in the groove that holds the ankle sleeve. A sleeve up to 1.2 thick fits between cover and shin.
+- **Shape:** one even curve from calf to ankle, 90 wide and 90 deep at most. Wall 1.8, 1.2 on a short strip beside the lower ankle motor. Along the lower edge 1.4, 1.15 in front and on the inner side, and 0.8 in the groove that holds the ankle sleeve.
 - **Weight:** 68 g per leg in ASA, without the knee part.
 - **Screws:** four M2.5x8 flat head per leg, all on the inside of the leg, into threads 7 deep in the shin. On the outside a hidden tongue holds the halves together.
 - **Margin of the shin at these threads:** 1.2 by hand, with three times the highest stress of the simulated falls there. They sit where the shin is least stressed.
@@ -141,12 +141,13 @@ Drawing: `foot_cover.loon`. **Do not print yet.** A sneaker, Cam's choice. Rear 
 
 ### Ankle sleeve
 Drawing: `ankle_sleeve.loon`. **Do not make yet.** One soft piece per leg, plain, white. The right one is mirrored.
-- **Material:** open. Either silicone, Shore 20A, cast in a printed mould (as drawn), or a sewn tube of stretch fabric. The calf cover and the shoe hold either one, up to 1.2 thick. Ordinary soft filament (85A) is too stiff: held at both edges it would take about 11 N.m at full toes up, silicone about 1.4. The ankle motors peak at 14. Calculated from listed stiffness values.
-- **Shape:** wall 1.2. Corners fuller than in the picture, for the rod ends and the shin's cheeks.
-- **Weight:** 13 g in silicone.
-- **Holds** without screws: a bead at each end, pressed into a groove inside the calf cover's edge and one inside the shoe's collar.
-- **Goes on** like a sock over the finished ankle, before the shoe.
-- **Open:** where it folds when the ankle moves, and whether it rubs on the rods there.
+- **Material:** ordinary soft filament, printed. Cam's choice: "Just plastic".
+- **Shape:** wall 1.0, 0.75 inside the calf cover's edge. Corners fuller than in the picture, for the rod ends and the shin's cheeks.
+- **Weight:** 12 g.
+- **Holds** without screws, at the calf only: a bead in the groove inside the calf cover's edge. In the shoe it's loose, with 0.9 of air, so it doesn't pull on the ankle.
+- **Range:** 41 up, 25 down, 17 to each side. Standing it touches no metal. Tilted far, it bends and slides on the foot and the collar. Toes up, a small gap may show. Calculated.
+- **Goes on** like a sock over the finished ankle, before the calf cover and the shoe.
+- **Why not a stiff cuff:** toes up, the foot sweeps through its front. Shortened until it clears, about 35 mm would stay open in front.
 
 ## Strength
 Load: 36 N.m on all three axes at once plus 510 N, the same as for the hip arm. Margin is yield strength divided by stress.
