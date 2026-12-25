@@ -1,4 +1,0 @@
-{
-  "D1": { "value": "MBR0530T1G (boost)", "ends": "depends on the circuit: anode EPD_SW, cathode EPD_PREVGH", "by": "loon-sot", "why": "same as D1 in the SSD1680 sheet, rev 0.14, figure 13-1: from the switch node to VGH" },
-  "D2": { "value": "MBR0530T1G (charge pump)", "ends": "depends on the circuit: anode EPD_PREVGL, cathode EPD_C_MID", "by": "loon-sot", "why": "same as D3 in the SSD1680 sheet, rev 0.14, figure 13-1: from VGL to the pump capacitor. VGL is negative" }
-}

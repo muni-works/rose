@@ -178,19 +178,7 @@ Found by searching rose and torc. Private repos list their own. "Checked" means 
 
 | Program | Writes | Checked against Loon? |
 |---|---|---|
-| `arm/fab_bones.py` | arm laser DXFs. It also generates the Loon that vcad turns into STEPs | DXFs match the Loon to 0.02 mm (lymb), but both come from this script |
-| `arm/fab.py` | fork-arm DXFs and cut nests | no |
-| `arm/export_skin_stl.py`, `skin_print.py`, `skin_print_kit.py` | arm skin STLs | no |
 | `shared/hand/fab4.py`, `gryp3.py` | gripper laser DXFs, jaw and reference STLs | no |
-| `body/fab/make.py` | mini body plates (DXF, nested sheets), printed shells (STL). **Superseded by `full/body/`, do not make** | no; the Loon body is a separate design |
-| `body/vcad_export.py` | body STLs, some of them open, and generated Loon. **Superseded by `full/body/`, do not make** | no |
-| `head/desk/skul3_opt03_cad.rs`, `skul3_full_cad.rs` | skul shell, spine, backplate and cap STLs, triangle by triangle; reads only the loft from Loon | no |
-| `head/node_print.py`, `node_3mf.py` | node head STLs and 3MFs | no |
-| `head/print_build.py`, `head/print/make_3mf.py` | cortex print STLs, rebuilt from the Loon's boolean tree in another kernel; plate 3MFs | it follows the Loon tree, but the result isn't compared |
-| deleted generator, not in the repo | hart mini, pro and max pack STLs and strips | no; can't be rebuilt |
-| `hart-route` (`main`, `finish_4l`, `fill_zones`) | hart-bms-lv tracks, vias and pours | pads and nets only |
-| `hart-route` `fab_export` | hart-bms-lv gerbers, drill, BOM, placement | **don't use:** its copper differs from the board file (back pads misplaced, custom pads incomplete, arcs missing). Fab files come from KiCad 10.0.9 |
+| `full/head/skul3_full_cad.rs` | skul shell, spine, backplate and cap STLs, triangle by triangle; reads only the loft from Loon | no |
 | nerv `fill_zones.rs` and routers, in `/tmp` | nerv A2/A3 pours and tracks | no, and not in any repo |
-| limb-controller `astar_fix`, `close_unconnected`, `stitch`, `manual_fixes` and others (Python) | tracks and vias edited on the KiCad board | pads and nets only |
-| brain `finish.py`; kore `art.py` | board finish; finish and silkscreen art | no |
 | torc `hardware/source/torc_a2*.rs` | each revision's board, patched from the one before | no; A26 and A27 have no Loon |

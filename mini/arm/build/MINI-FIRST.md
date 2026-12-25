@@ -40,7 +40,7 @@ Proportions follow the mini humanoid (quad00 mini: shoulder→elbow 187 mm, elbo
   - The J3 move is part of the full v10 work, which is still running.
 
 ## What it proves for Desk
-- **The measurement pipeline end to end:** bring-up, zero jig, the 50-pose teach and `report.py`, hold, sag and drop. The same scripts run unchanged; only `joints.json` and the calibration plate (scaled seats) differ.
+- **The measurement pipeline end to end:** bring-up, zero jig, the 50-pose teach and `report.py`, hold, sag and drop. Those scripts belong to the older arm and are only under the tag `mini-look-locked-2026-12-25`; for the mini they need its own model. Also `joints.json` and the calibration plate (scaled seats) differ.
 - **The first measured sim-to-real gap ε,** per joint and at the tool point.
 - **The tool-point gate at scale:** ≤ 2.0 × 536/772 ≈ **1.4 mm RMS** at 0 kg and at 0.3 kg.
 - **That one model source scales:** mini and full come from the same `rose_fork.py` with a size parameter, the same fab pipeline (DXFs and nests) and the same skin.

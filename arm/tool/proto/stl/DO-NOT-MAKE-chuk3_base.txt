@@ -1,1 +1,0 @@
-chuk3_base: DO NOT MAKE, wrong geometry in export. chuk3_base.stl, ../chuk3_base.gcode.3mf and ../chuk3_round1_kit.3mf were removed for that reason. Do not use older copies. See ../PROTO.md.

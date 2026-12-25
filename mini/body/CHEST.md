@@ -4,7 +4,7 @@
 
 **Do not make.** First measure the real battery pack and one real RS02, review this drawing, and measure every exported file against it. Nothing here has been built or tested; the strength figures are calculated.
 
-Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/mini/body`. It replaces `../../body/loon/mini/torso_mech.loon`: no side rails, posts, crossbars or straps between them.
+Drawing: `chest_mech.loon`. Run it with `VCAD_LOON_PATH=<repo root>:<repo root>/mini/body`. It replaces `body/loon/mini/torso_mech.loon`: no side rails, posts, crossbars or straps between them.
 
 | Part | Made from | Weight |
 |---|---|---:|
@@ -183,4 +183,4 @@ Only for service; it normally charges through the socket. This is the one case w
 
 **Room under the lifted arm,** from lymb's outer shapes of 23 December, level: with shoulder A 6.7 mm above the battery, so a cable up to about 6 mm thick. With shoulder B it only comes out tilted by 4 degrees and with almost no room for a cable. Straight up A has 9 mm, B is the same as level.
 
-**A battery on a tray that is also the hatch** (`../../body/loon/mini/chest_hatch.loon`) isn't used. The hatch is a piece of [`chest_cover.loon`](chest_cover.loon).
+**A battery on a tray that is also the hatch** (`body/loon/mini/chest_hatch.loon`) isn't used. The hatch is a piece of [`chest_cover.loon`](chest_cover.loon).

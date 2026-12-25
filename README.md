@@ -6,16 +6,16 @@ one structure and one electronics stack. The name is the past tense of *rise*.
 **State today: design stage.** This repository is CAD sources, sizing and checking
 scripts, fabrication packages, PCB designs and renders. It records no built robot:
 the fab packages say nothing has been ordered or cut
-([`body/fab/README.md`](body/fab/README.md), [`arm/V10.8.md`](arm/V10.8.md)),
+([`body/fab/README.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/body/fab/README.md), [`arm/V10.8.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/arm/V10.8.md)),
 and every image here is a render
-([`head/renders/release/README.md`](head/renders/release/README.md)).
+([`head/renders/release/README.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/head/renders/release/README.md)).
 Numbers are model outputs or vendor figures, not measurements, unless a file says
 otherwise. Muni's overall plan, and where rose sits in it, is at
 <https://muni.works/research>.
 
 | | |
 |---|---|
-| ![rose mini](body/renders/body-node/mini-34.png) | ![rose full](body/renders/body-node/full-34.png) |
+| ![rose mini](https://github.com/muni-works/rose/raw/mini-look-locked-2026-12-25/body/renders/body-node/mini-34.png) | ![rose full](https://github.com/muni-works/rose/raw/mini-look-locked-2026-12-25/body/renders/body-node/full-34.png) |
 | rose mini with the cortex head (render) | rose full, same design language (render) |
 
 **Before you switch a robot on for a session:** tick [`PRE_SESSION.md`](PRE_SESSION.md). **Before you make or order anything:** the hold list, [`electronics/BEFORE_FIRST_SESSION.md`](electronics/BEFORE_FIRST_SESSION.md).
@@ -24,10 +24,10 @@ otherwise. Muni's overall plan, and where rose sits in it, is at
 
 | path | what it is |
 |---|---|
-| [`body/`](body) | The humanoid, mini and full. The real bodies are the Loon files in [`full/body/`](full/body), folded sheet metal inside printed shells, and they aren't ready to make yet. The older Python body and its fab package in [`body/fab/`](body/fab) (router-cut plate, printed skins) are **superseded: do not make**. |
-| [`mini/head/`](mini/head) | cortex, the head: a detachable module with the compute, battery, cameras, mics and a screen face, which docks on the neck or sits on a desk. Spec in [`SPEC.md`](head/SPEC.md); the "node" redesign, locked at v1.21 for a first print, in [`NODE-BRIEF.md`](head/NODE-BRIEF.md). |
-| [`arm/`](arm) | lymb, a RobStride table arm that is also rose's arm. Current revision v10.8 ([`V10.8.md`](arm/V10.8.md)); v9 is kept bit-identical with a complete fab package. |
-| [`electronics/`](electronics) | The boards: [`nogn/`](electronics/nogn) (the brain), [`brain/`](electronics/brain) (superseded by nogn, kept for reference), [`nerv/`](electronics/nerv) (one per robot: power, stop and the motor buses; this board is for the mini, the full body needs its own power layout, see [`mini/power/POWER.md`](mini/power/POWER.md)), [`limb-controller/`](electronics/limb-controller) (superseded by nerv), and [`brand/`](electronics/brand) (logo footprints for board art). |
+| [`body/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/body) | The humanoid, mini and full. The real bodies are the Loon files in [`full/body/`](full/body), folded sheet metal inside printed shells, and they aren't ready to make yet. The older Python body and its fab package in [`body/fab/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/body/fab) (router-cut plate, printed skins) are **superseded: do not make**. |
+| [`mini/head/`](mini/head) | cortex, the head: a detachable module with the compute, battery, cameras, mics and a screen face, which docks on the neck or sits on a desk. Spec in [`SPEC.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/head/SPEC.md); the "node" redesign, locked at v1.21 for a first print, in [`NODE-BRIEF.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/head/NODE-BRIEF.md). |
+| [`arm/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/arm) | lymb, a RobStride table arm that is also rose's arm. Current revision v10.8 ([`V10.8.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/arm/V10.8.md)); v9 is kept bit-identical with a complete fab package. |
+| [`electronics/`](electronics) | The boards: [`nogn/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/electronics/nogn) (the brain), [`brain/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/electronics/brain) (superseded by nogn, kept for reference), [`nerv/`](electronics/nerv) (one per robot: power, stop and the motor buses; this board is for the mini, the full body needs its own power layout, see [`mini/power/POWER.md`](mini/power/POWER.md)), [`limb-controller/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/electronics/limb-controller) (superseded by nerv), and [`brand/`](electronics/brand) (logo footprints for board art). |
 
 [`DECISIONS.md`](DECISIONS.md) lists what's been decided, by whom and why. A decision that isn't there doesn't exist.
 
@@ -163,8 +163,8 @@ work slowly and release fast. A bigger rana is not one of them.
   are quasi-static, thermal figures come from lumped models. Several interface
   dimensions are marked ASSUMED in their files (RS06 bolt patterns in
   `body/quad.py`, parts of the cortex stack in
-  [`head/CORTEX.md`](head/CORTEX.md)); the bench measurements still to take are
-  listed in [`head/MEASURE.md`](head/MEASURE.md).
+  [`head/CORTEX.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/head/CORTEX.md)); the bench measurements still to take are
+  listed in [`head/MEASURE.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/head/MEASURE.md).
 - **The rana actuators that mega depends on are not built**
   ([`sizing/MEGA-SIZING.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/sizing/MEGA-SIZING.md)). The rana figures above are
   design values.
@@ -180,7 +180,7 @@ work slowly and release fast. A bigger rana is not one of them.
   currently run: the layout it calls into changed when full was re-laid at 1800 mm.
 - **The fab packages are not final.** The mini's printed skins are generated,
   not designed, and its BOM is partly unpriced
-  ([`STATUS.md`](body/fab/mini/STATUS.md)); the arm's order lists are parked
+  ([`STATUS.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/body/fab/mini/STATUS.md)); the arm's order lists are parked
   pending design approval.
 - **Reference robots.** Comparison renders of the Unitree G1 / H2 and Booster K1
   are made from those vendors' published URDFs and meshes (`body/k1.py`).
