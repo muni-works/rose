@@ -39,7 +39,7 @@ Hip pitch to knee 190 mm, knee to ankle 218, ankle to floor 38. Hip pitch axes a
 ## Joint limits, as drawn
 | Joint | From | To | |
 |---|---:|---:|---|
-| Waist turn | -90 | 90 | |
+| Waist turn | -45 | 45 | metal stop there |
 | Hip roll | -24 inward | 48 outward | **not both legs at 24 inward together: they meet in the middle** |
 | Hip pitch | -110 | 50 | |
 | Hip yaw | -45 | 45 | |

@@ -12,9 +12,10 @@
 | Chest uprights, front and rear (1 + 1) | 7075 plate, 8 and 10 mm, flat | fine 2.6 and 2.2, [`CHEST-SHEET.md`](CHEST-SHEET.md) | 465, 706 | drawn |
 | Chest deck (1) | 7075 plate, 8 mm, flat | fine 9.3 | 148 | drawn |
 | Angles at the deck (4) | 6061 angle, sawn | fine 2.4 | 17 | drawn |
-| Waist hub (1) | 7075 bar, turned | fine 1.5 | 147 | drawn, clamping rings open |
+| Waist hub (1) | 7075 bar, turned | fine 5.5, [`PELVIS.md`](PELVIS.md#waist-joint) | 162 | drawn |
+| Clamping rings for the waist bearing (1 + 1) | 7075, 2 mm | not calculated | 10, 9 | drawn |
 | Neck bracket (1) | 5052 sheet, 6 mm, two folds, radius 10 | fine 2.0 | 166 | drawn |
-| Pelvis halves (2), waist cage (1) | milled 7075 | coarse 2.2 and 1.55, [`PELVIS.md`](PELVIS.md) | 326, 228 | drawn |
+| Pelvis halves (2), waist cage (1) | milled 7075 | coarse 2.1 and 1.50, [`PELVIS.md`](PELVIS.md) | 315, 263 | drawn |
 | Hip arm (2) | milled 7075 | fine 1.57, [`PELVIS.md`](PELVIS.md) | 329 | drawn |
 | Upper thigh (2) | milled 7075 | fine 1.51, [`LEG.md`](LEG.md) | 297 | drawn |
 | Lower thigh (2) | milled 7075 | fine 1.50, [`LEG.md`](LEG.md) | 523 | drawn |

@@ -9,7 +9,8 @@
 | Rear upright | 7075-T6 plate, 10 mm | 706 | the same |
 | Deck | 7075-T6 plate, 8 mm | 148 | flat, all holes from above |
 | Four angles | 6061-T6 angle, 22 x 22 x 4, 41 long | 17 each | sawn and drilled |
-| Hub | 7075-T6 bar | 147 | turned |
+| Hub | 7075-T6 bar | 162 | turned, then drilled and its two noses milled |
+| Inner clamping ring | 7075, 2 mm | 10 | turned |
 | Neck bracket | 5052-H32 sheet, 6 mm, inside radius 10 | 166 | cut, two folds, no hardening afterwards. The eight holes in its flanges get drilled after folding. The shop has to confirm the radius and use its own bend value for the flat length |
 
 Together about 1.7 kg.
@@ -26,7 +27,7 @@ Fine grid, 1 mm blocks. Each value is the average of the 40 mm3 with the most st
 | Rear upright | 201 MPa | 2.2 | 2.0 |
 | Deck | 47 MPa | 9.3 | 8.6 |
 | Angles | 98 MPa | 2.4 | 2.6 |
-| Hub | 285 MPa | **1.5** | 1.3 |
+| Hub, new shape | 79 MPa | 5.5 | 5.4 |
 | Neck bracket | 80 MPa | 2.0 | 2.1 |
 
 - **Left out of this table:** the rims of the screw spots. The model holds the parts together there as if glued, which gives false peaks. With them the uprights show 258 and 280 MPa, margins of 1.7 and 1.55.
@@ -36,15 +37,13 @@ Fine grid, 1 mm blocks. Each value is the average of the 40 mm3 with the most st
   - Degrease and dry the threads and the outer faces under the plate. Nothing between the faces, **no paint or coating there**: the joint counts on friction 0.2 between bare dry metal. Thread lock 243 only in the thread and under the head.
   - No pins. New screws after every hard fall that hit J1's stop, after 300 hard stops, or when a paint mark has moved. Clean the thread each time.
   - If a thread wears out: an M4 wire insert would fit, with about 1.4 mm of metal left beside it. Not calculated.
-- **The hub has nothing to spare:** 1.53. A heavier load at the shoulder means calculating it again.
-
-- **With the power board's final window** (2 mm blocks, compared with the old window on the same grid): front upright the same within 1 %, rear upright 3 % more stress, hub 4 % more. So by that the hub is at about 1.48.
+- **With the power board's final window** (2 mm blocks, compared with the old window on the same grid): front upright the same within 1 %, rear upright 3 % more stress.
 - **Load:** 199 N.m at one shoulder in every direction, plus 545 N sideways. The hoist's load on the neck bracket is in [`HANDLE.md`](HANDLE.md).
 - **Screws, class 8.8, worst case:** hub and angles M4, at most 0.96 kN pull and 0.96 kN sideways each. Neck bracket M5, 1.0 kN pull, 1.5 kN sideways and 6.0 N.m of bending, about 2.5 times below its limit. Shoulder plates M4, up to 1.5 kN pull each, 16 mm of thread in the edge.
 
 ## Screws
 - Angles: M4 through, nut on the inside. Two into each upright, two into the deck.
-- Hub: eight M4 from above through the deck, 10 mm of thread in the hub.
+- Hub: eight M4 from above through the deck, 7 mm of thread in the hub. Hub to the waist motor: [`PELVIS.md`](PELVIS.md#waist-joint).
 - Neck bracket: M5 through each upright, four in front and four behind, low round heads outside, nuts inside. The four behind also hold the [handle](HANDLE.md) and are 30 long.
 - Shoulder plates: M4 into the uprights' edges. Tighten these before the cover goes on.
 
@@ -71,7 +70,7 @@ Fine grid, 1 mm blocks. Each value is the average of the 40 mm3 with the most st
 - Flat size 88 x 122.7 mm, folded back up by the export within 0.01 mm of the part. The length is a guess until the shop's own bend value is in; nothing gets cut before.
 
 ## Waist bearing, 70 x 86 x 8 crossed roller
-- The outer ring sits in the hub: bore 86 H7, seat face at z 72. The inner ring sits on the pelvis side: 70 f6 (69.951 to 69.970).
+- The inner ring sits on the hub: 70 f6 (69.951 to 69.970). The outer ring sits in the pelvis cage: bore 86 H7, seat face at z 65.6. Until 24 Dec 2026 it was drawn the other way round, and hub and cage overlapped. Both clamping rings are drawn, see [`PELVIS.md`](PELVIS.md#waist-joint).
 - **Clamping doesn't squeeze the rollers:** each clamping ring lies solid on its own metal and leaves a set gap to the bearing ring. It holds the ring without setting its preload.
 - **The fit waits for the real bearing's data sheet.** No order before that.
 
@@ -90,6 +89,5 @@ Fine grid, 1 mm blocks. Each value is the average of the 40 mm3 with the most st
 ## Open
 - **The neck bracket has no recess, and needs none:** the pad under the neck's part is dropped (agreed with skul, 2026-12-24). Both flat, never mixed with an older neck part that still has the pad.
 - Fatigue, for everything here. Not calculated.
-- The clamping rings for the bearing aren't drawn.
 - Handle for the hoist: drawn, [`HANDLE.md`](HANDLE.md). **Nothing hangs from this frame until it has been made and tested with weights.**
 - A real battery, module and board to check the room. **Measure the plugs on the board's front, wires plugged in, before the cover is drawn:** 15 mm of room, not confirmed for the battery plug (about 9 to 10 expected) and the Molex plugs (no drawing).
