@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "d92976c12623ebc662deb025fce7d5246b67a183766e2112746c2c0508d44d4f",
+  "part": "own solder pads for eight wires, 6 x 20 AWG and 2 x 24 AWG",
+  "drawing": "no maker: compared with the bare wire, 20 AWG 0.81 mm and 24 AWG 0.51 mm solid; pads 5.2 x 1.9 and 5.2 x 1.4 mm; order and printed labels 1 to 8 as J14 in nogn.loon",
+  "date": "2026-12-22",
+  "drawn_by": "nogn worker (Claude agent)",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
+}

@@ -7,6 +7,11 @@
 		(legacy_teardrops no)
 	)
 	(paper "A4")
+	(title_block
+		(title "DO NOT BUILD - DO NOT ORDER - DO NOT EXPORT")
+		(date "2026-12-22")
+		(comment 1 "Retired board. Shorts, vias too close, D17 and D808 backwards. See DO_NOT_BUILD.md")
+	)
 	(layers
 		(0 "F.Cu" signal)
 		(4 "In1.Cu" signal)
@@ -128008,5 +128013,28 @@
 		(layers "F.Cu" "B.Cu")
 		(net 166)
 		(uuid "c0de8100-0000-4000-8000-0000000005a4")
+	)
+	(gr_text "DO NOT BUILD"
+		(at 42.5 28 0)
+		(layer "F.SilkS")
+		(uuid "1d29ffa4-f3ee-4456-b516-1cf5bf30cb04")
+		(effects
+			(font
+				(size 6 6)
+				(thickness 1)
+			)
+		)
+	)
+	(gr_text "DO NOT BUILD"
+		(at 42.5 28 0)
+		(layer "B.SilkS")
+		(uuid "b7259974-7c46-4d5c-940b-5274a2e28fc5")
+		(effects
+			(font
+				(size 6 6)
+				(thickness 1)
+			)
+			(justify mirror)
+		)
 	)
 )

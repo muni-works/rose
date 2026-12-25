@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "5da42831fc02eb31d7915dd4ea820e4f3567ecab9fe296e855a24d494c5f3785",
+  "part": "TI LM74700QDBVRQ1",
+  "drawing": "TI DBV0006A, 4214840/G (08/2024), outline and example board layout, SNOSD17G pages 33 and 34; pin numbers from figure 5-1 and table 5-1. Pads are not TI's example size: ours 1.325 x 0.55 mm, 0.475 to 1.80 mm from the centre; TI's 1.1 x 0.6 mm, 0.75 to 1.85 mm. The leads still land fully on ours: the widest lead (0.50 mm) leaves 0.025 mm of pad on each side, 0.30 mm past the longest lead",
+  "date": "2026-12-22",
+  "drawn_by": "KiCad's SOT-23-6, pads narrowed from 0.60 to 0.55 mm by the nogn worker",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
+}

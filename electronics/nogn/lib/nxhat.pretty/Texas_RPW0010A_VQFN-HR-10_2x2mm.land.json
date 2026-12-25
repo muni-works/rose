@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "74eb8dacef72c39d4b40cc324ae12452cfca69b186c1b161ce3ea10f8280ca9b",
+  "part": "TI TPS259474LRPWR",
+  "drawing": "TI 4225183/A, land pattern, SLVSFC9C page 73",
+  "date": "2026-12-22",
+  "drawn_by": "nogn worker (Claude agent)",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
+}

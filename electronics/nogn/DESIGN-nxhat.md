@@ -5,13 +5,9 @@ skul pack: rose `39e88ff:battery/SKUL-PACK.md`.
 
 ## The two questions
 
-- **VDD_IN.** Not verified against NVIDIA: DS-11105 / DS-10712 / DG-10931 are behind the NVIDIA developer login and
-  were not read. Secondary sources: NVIDIA staff on forum t/380399 says Orin **Nano is 5 V only** and NX is 5–20 V
-  (MODULE_ID tells them apart); the Antmicro open baseboard (rev 1.3.4, `som.kicad_sch`) annotates VDD_IN "5.0V to 20V".
-  **Design takes the conservative case:** a dedicated 5 V / 12 A buck (U5, TPS56C215) feeds VDD_IN for both modules.
-  NX at 5 V draws ~8 A at 40 W, so U5's 12 A part and L2 (XAL6030 1.5 µH) are sized for it.
+- **VDD_IN.** Decided since: Orin NX only, 9 to 12.6 V straight from `VSYS_OR`, see `MODULE_FIT.md`. The 5 V converter `U5` is gone.
 - **DSI.** The 260-pin connector *has* DSI_D0/D1/CLK pins (70, 72, 76, 78, 82, 84 in the Antmicro symbol), but DSI
-  support on Orin NX/Nano is unverified (believed unsupported; the devkit exposes DP only, Jetson Linux r36.4 documents
+  support on the Orin NX is unverified (believed unsupported; the devkit exposes DP only, Jetson Linux r36.4 documents
   DP and HDMI). **Design: DP1 → HDMI type A** (J34), DSI pins left unconnected. A DSI panel then needs an HDMI→DSI
   bridge; the bridge footprint is **not** on this board (TC358870-class is BGA and needs its own pinout source) — it
   is an open item, alternative is an HDMI-input panel.
@@ -25,7 +21,7 @@ XT30 ─ 10 A fuse ─ BAT_P ─ 10 mR ─ BATFET ┘   (BQ77915 low side: 1 mR 
 dock VBUS ≤54 V ─ TVS ─ Schottky ┐                                                                              │
 hat VBAT ≤54 V  ─ TVS ─ Schottky ┴─ VWIDE ─ LM5145 (9–58 → 12 V, ~5 A) ─ V12 ─ LM74700 ────────────────────────┘
 VSYS_OR ─ TPS56C215 → +5V_MOD (VDD_IN)   ─ TPS56C215 → +5V (hub, amps, fan, HDMI, mic)
-        ─ TPS56C215 → +3V3_M2 (NVMe)     +5V ─ TPS629210 → +3V3 ─ AP2112 → +1V8
+        ─ TPS56C215 → +3V3_M2 (NVMe)     +5V ─ TPS629210 → +3V3 ─ TPS7A91 → 2.15 V ─ TPS7A91 → +1V8
 ```
 
 ### LM5145 (SNVSAI4B, 6–75 V operating, kept)
@@ -75,7 +71,7 @@ the BQ25713 CHRG_OK / PROCHOT tell the module when to re-read.
 - On battery the board stays up only while the module holds PWR_HOLD; there is no button by design.
 
 ## Signals
-- Mic mute: SW1 pole A → TPS22918 ON (XVF3800 5 V), no GPIO in the path; pole B → 1 k → GPIO03 (status only).
+- Microphones: always on with +3V3 (`U20`, `R110`). No switch and no hardware mute (Cam, 2026-12-22).
 - E-stop: SN74AUP1T34, nerv 3.3 V → module 1.8 V, one direction only.
 - Hat link: TXS0108E (UART, SPI, sync), GbE MDI0/1 through 100 nF, USB 2 FS via the hub, ID EEPROM owned by nerv.
 - USB2514B: up = module USB1; DN1 XVF3800, DN2 hat, DN3 dock, DN4 disabled. Module USB0 → USB-C (recovery/device).

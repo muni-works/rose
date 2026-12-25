@@ -1,0 +1,138 @@
+;; Battery part of nogn, taken out of nogn.loon on 2026-12-23 (coordinator, audit). NOT on the first board. Kept so it can come back. Not a board by itself: it doesn't build alone.
+;; Before it comes back: BATTERY_BLOCK.md. No head gets a cell before bench row 137 passes.
+;; Joins the board at: V12, VSYS_OR, +3V3, +1V8, L48_OUT, GND, OV_TEST, TEST_HOT2, U36 pins 2 L_HDQ, 7 CHG_OFF, 9 CHG2_ON, 30 L_VBAT, the module's pins 99 PACK_TX, 101 and 211 HDQ_1V8,
+;; and LBAT_OUT at pin 2 of D22 and of D23. R1180 to R1183 on the board go out then.
+
+;; ---- notes, in the order they stood in nogn.loon
+;; Head battery: three LFP cells in the pack, hart's board protects them (HEAD_LFP.md). The charger sits here, fed only from the 12 V rail: V12 -> U48 -> U53 -> D66 -> VBAT.
+;; It only steps down, so no fault in it can put more than the rail on the pack.
+;; Two ways to stop it, neither needs the module: U36 opens U48, and the pack takes its "may charge" line (J14 contact 5) away. On top, U54 opens U48 by itself when VBAT is too high.
+;; U48 TPS26600 (SLVSDG2). Limit with 13.7k: 0.82 to 0.93 A, breaker mode. It would try again after 0.54 s, but R1111 empties CHG_IN sooner, U54 trips and holds: one overload keeps the charger off until U36 releases it (audit). The limit holds the pack under 1.5 A at 7.5 V whatever U53 does (hart's condition): 0.96 A x 12.3 V / 7.9 V = 1.49 A, no losses counted.
+;; Opens at 13.4 to 14.1 V. V12 at its worst, 21.5 V for 3 us: C986 would pull far over 1.8 A, so its fast trip opens in 0.25 us (typical) and U53's PVCC (20 V) stays near 12 V. Not simulated.
+;; R1062 isn't fitted: charging stays off in hardware until hart's pack program has been tested on a real pack.
+;; U53 BQ24172 (SLUSAD2C). VBAT 10.65 V: R1099 over R1100 and R1101 side by side, one of those open gives 6 V at most. 10.72 V at the highest. Measured behind D66, so its drop doesn't count.
+;; Current: 0.7 A with 2.5 V on J14 contact 5, 0.2 A with 0.7 V, off under 0.17 V. Under 7.2 to 7.5 V a tenth of that, off after 30 min; the line off and on starts it anew.
+;; TTC to ground: no "full" of its own, the pack decides. ACP = ACN: no input regulation. TS: fixed divider, the pack measures its cells. STAT and BATDRV open. ACDRV open with CMSRC on the input: not shown in TI's sheet.
+;; D66 keeps the contact's worst case, 21.5 V for 2 us with Q1 shorted, off U53's 20 V pins, and the pack out of the switched-off charger. 0.4 W at 0.7 A at most.
+;; The stop that needs no program (audit): U54 TPS3701 (SBVS240) sees VBAT over 10.81 to 11.05 V, 1 ms filter, and pulls U48's enable low through D68. hart's own limit is 11.07 V.
+;; It stays off: OUTB low also turns Q71 on, which holds U54's input up from CHG2_ON. Only U36 letting go of CHG2_ON releases it, or a new start.
+;; Resistors: two above, two below. One of the upper two shorted, or a lower one open, trips early. A lower one shorted: blind, found by the test below. R1112 or R1113 OPEN: BLIND AND NOT FOUND by it (audit), so it is checked by hand at the first build and every battery service (BENCH.md row 121).
+;; Proof that the charger is off, and the comparator's test, both on U36 pin 10. CHG_OFF is high only with CHG_IN gone (Q72 off under 2.0 to 4.7 V).
+;; High, it also trips U54 through D67. So a start with pin 10 left alone, and the pack's line off, has to fail: that tests U54, D68 and U48 every time. Then U36 lets go of CHG2_ON, holds pin 10 low, switches on, and lets go of pin 10 once CHG_IN is up.
+;; A program that skips this can't charge at all. Without 48 V it reads low, but then L_V48 shows that the charger has no supply.
+;; Wakes an empty pack on the neck: 9 mA at 2.3 V while CHG_IN is up, about 1 mA at 10.65 V. U36 switches U48 on for a moment, once.
+;; Pack leads, soldered (MODULE_FIT.md). Wires lie flat on the back and leave over the x 85 edge, so nothing bends at the joint. GND sits between VBAT, charge and the signals.
+;; If the pack's GND contact opens, the head's ground rises by up to the pack voltage and HDQ becomes the way back. R929 limits that to about 13 mA, D33 carries it.
+;; "Battery swap" to the pack (coordinator, 2026-12-22): UART0_TXD can only pull the line low, through D48 and Q790. High or unpowered it's out of the way. The head hears its own bytes and drops them.
+;; Low at the pack about 0.4 V [C]. A pin stuck low makes the pack's data unreadable: no charging, no walking, never a switch-off (that takes two matching messages with a checksum, hart).
+;;   ;; with 1 k here and 1 k in the pack (hart) a low reaches 0.28 V; with 10 k pull-ups it was 0.73 V, too high for 1.8 V
+;; pack VBAT -> VSYS_OR ideal diode
+;; Start test of Q15 (tools/latch_rules.rs, Start::Pack): TEST_HOT2 high turns U15 off through Q62 and loads VSYS_OR with R995 + R998, 2.8 mA. A good Q15 then drops 0.35 to 0.7 V in its body diode, a shorted one nothing.
+;; EN comes from VSYS_OR, not VBAT: a pack plugged in fills VSYS_OR through the body diode, that turns U15 on. So there is no path from VSYS_OR's 21.5 V to the pack. EN takes 65 V. Q62 stuck on: Q15 stays off, the test sees that too.
+;; Q15 is also tested on every return of 48 V while the head runs from its pack, before Q44 closes (hart, coordinator). TEST_HOT2 can't do that, it would switch the head off. So OV_TEST turns U15 off too: 8 ms, only
+;; with V12 under 6 V, where it can't reach U42's trip point (7.9 V at worst [C]). Q15's diode carries the head meanwhile. Gate about 2.0 V at the lowest LATCH_3V, cold [C].
+;; Q15: a start without the pack's precharge sends up to 202 A through its body diode (multisim, hart). TI allows this one 400 A pulsed; the CSD17578Q5A before it 132 A.
+;; 40 V because VSYS_OR reaches 21.5 V when Q1 or U3 shorts, 28.8 V with the clamp used before, and with the pack out all of it is across Q15. Gate 11.4 nF at most: C790 has to be 114 nF or more.
+;; U27 TPS70933 (SBVS186), 30 V, about 1 uA, from the pack. EN 1M/680k: 5.1 V at 12.6 V, 6.1 V at 15 V (max 6.5 V).
+
+;; ---- parts
+[part "U48" "nxhat:TPS26600PWP" "TPS26600PWPR" "nxhat:Texas_PWP0016A_HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.3x3.3mm"
+  #["1" "V12" "2" "V12" "3" "CHG2_EN" "5" "CHG2_OVLO" "8" "GND" "9" "GND" "17" "GND" "11" "CHG2_ILM" "12" "CHG2_DVDT" "15" "CHG_IN" "16" "CHG_IN"]]
+[r "R1062" "4.7k 1% DNP" "CHG2_ON" "CHG2_EN"]   ;; EN gets 1.9 V at 2.8 V, needs 1.24 V. 4.7k: a U48 shorted from IN to EN puts 2 mA into U36
+[r "R1063" "10k 1%" "CHG2_EN" "GND"]
+[c "C971" "10n 50V" "CHG2_EN" "GND"]
+[r "R1064" "52.3k 0.1%" "V12" "CHG2_OVLO_A"]
+[r "R1065" "52.3k 0.1%" "CHG2_OVLO_A" "CHG2_OVLO"]
+[r "R1066" "10k 0.1%" "CHG2_OVLO" "GND"]
+[r "R1067" "13.7k 1%" "CHG2_ILM" "GND"]
+[c "C972" "100n 16V" "CHG2_DVDT" "GND"]
+[c "C974" "1u 50V" "V12" "GND"]
+[flag "PF19" "CHG_IN"]
+[part "U53" "nxhat:BQ24172" "BQ24172RGYR" "Package_DFN_QFN:Texas_RGY_R-PVQFN-N24_EP2.05x3.1mm"
+  #["1" "CHG_LX" "24" "CHG_LX" "2" "CHG_IN" "3" "CHG_IN" "4" "CHG_AVCC" "5" "CHG_IN" "6" "CHG_IN" "7" "CHG_CMSRC" "10" "CHG_TS" "11" "GND" "12" "CHG_VREF" "13" "CHG_ISET" "14" "CHG_FB"
+    "15" "CHG_OUT" "16" "CHG_SRP" "17" "CHG_VREF" "18" "CHG_OVPSET" "20" "CHG_REGN" "21" "CHG_BST" "22" "GND" "23" "GND" "25" "GND"]]
+[cfp "C986" "10u 35V" C1206 "CHG_IN" "GND"]   ;; at pins 2, 3 and 22, 23
+[part "R1111" "Device:R" "2.2k 1%" "Resistor_SMD:R_0805_2012Metric" #["1" "CHG_IN" "2" "GND"]]   ;; empties CHG_IN, so "off" can be seen. D66 and D32 may leak 1 mA together before 2.2 V stand here and Q72 can turn on (audit). 0.07 W, 0.11 at 15.3 V
+[r "R1097" "10R" "CHG_IN" "CHG_AVCC"]
+[cfp "C987" "1u 50V" C0603 "CHG_AVCC" "GND"]
+[r "R1110" "4.02k 1%" "CHG_IN" "CHG_CMSRC"]
+[c "C988" "1u 10V" "CHG_VREF" "GND"]
+[c "C989" "1u 10V" "CHG_REGN" "GND"]
+[c "C990" "47n 50V" "CHG_BST" "CHG_LX"]
+[part "L7" "Device:L" "XAL4030-682MEC 6.8u" "Inductor_SMD:L_Coilcraft_XAL4030-XXX" #["1" "CHG_LX" "2" "CHG_SRP"]]
+[part "R1098" "Device:R" "40mR 1% 0.25W" "Resistor_SMD:R_1206_3216Metric" #["1" "CHG_SRP" "2" "CHG_OUT"]]
+[cfp "C991" "10u 35V" C1206 "CHG_OUT" "GND"]
+[c "C992" "100n 50V" "CHG_SRP" "CHG_OUT"]
+[c "C993" "100n 50V" "CHG_SRP" "GND"]
+[c "C994" "100n 50V" "CHG_OUT" "GND"]
+[part "D66" "Device:D_Schottky" "STPS3L60U" "Diode_SMD:D_SMB" #["1" "VBAT" "2" "CHG_OUT"]]
+[r "R1099" "76.8k 0.1%" "VBAT" "CHG_FB"]
+[r "R1100" "34.8k 0.1%" "CHG_FB" "GND"]
+[r "R1101" "41.2k 0.1%" "CHG_FB" "GND"]
+[r "R1102" "34.8k 1%" "PACK_CHG" "CHG_ISET"]
+[r "R1103" "10k 1%" "CHG_ISET" "GND"]
+[c "C995" "100n 16V" "CHG_ISET" "GND"]
+[r "R1104" "40.2k 1%" "CHG_IN" "CHG_OVPSET_A"]   ;; off over 14.5 V. Two above, two below: no single one puts more than 2.5 V on a pin that takes 7 V
+[r "R1105" "40.2k 1%" "CHG_OVPSET_A" "CHG_OVPSET"]
+[r "R1106" "20k 1%" "CHG_OVPSET" "GND"]
+[r "R1107" "20k 1%" "CHG_OVPSET" "GND"]
+[r "R1108" "10k 1%" "CHG_VREF" "CHG_TS"]
+[r "R1109" "14.7k 1%" "CHG_TS" "GND"]
+[part "U54" "nxhat:TPS3701" "TPS3701DDCR" "Package_TO_SOT_SMD:TSOT-23-6"
+  #["5" "V12" "2" "GND" "3" "GND" "4" "CHG_OV_SNS" "6" "CHG_STOP_N"]]
+[c "C996" "100n 50V" "V12" "GND"]
+[r "R1112" "261k 0.1%" "VBAT" "CHG_OV_A"]
+[r "R1113" "255k 0.1%" "CHG_OV_A" "CHG_OV_SNS"]
+[r "R1114" "39.2k 0.1%" "CHG_OV_SNS" "GND"]
+[r "R1115" "39.2k 0.1%" "CHG_OV_SNS" "GND"]
+[c "C997" "47n 50V X7R" "CHG_OV_SNS" "GND"]
+[part "D68" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "CHG_STOP_N" "2" "CHG2_EN"]]
+[r "R1117" "100k" "CHG2_ON" "CHG_STOP_N"]
+[part "Q71" "Transistor_FET:BSS84" "BSS84" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_STOP_N" "2" "CHG2_ON" "3" "CHG_LATCH"]]
+[r "R1118" "47k" "CHG_LATCH" "GND"]   ;; takes Q71's leakage
+[part "D67" "Diode:BAV70" "BAV170, low leakage" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_OFF" "2" "CHG_LATCH" "3" "CHG_TRIP"]]
+[r "R1116" "47k" "CHG_TRIP" "CHG_OV_SNS"]
+[part "Q72" "Transistor_FET:BSS138" "FDV301N charger has supply" "Package_TO_SOT_SMD:SOT-23" #["1" "CHG_IN_G" "2" "GND" "3" "CHG_OFF"]]
+[r "R1119" "49.9k 1%" "CHG_IN" "CHG_IN_GA"]   ;; pair: one shorted leaves 6 V on Q72's gate, it takes 8 V
+[r "R1127" "49.9k 1%" "CHG_IN_GA" "CHG_IN_G"]
+[r "R1120" "47k 1%" "CHG_IN_G" "GND"]
+[r "R1121" "15k 1%" "L48_OUT" "CHG_OFF"]   ;; from the latch chip's own 48 V supply, not V12: shorted it can't lift LATCH_3V
+[r "R1122" "56k 1%" "CHG_OFF" "GND"]
+[part "D32" "Device:D_Schottky" "B5819W" D123 #["1" "WAKE_K" "2" "CHG_IN"]]
+[part "R914" "Device:R" "1k 1% 1W" "Resistor_SMD:R_2512_6332Metric" #["1" "WAKE_K" "2" "VBAT"]]
+[part "R1147" "Device:R" "22k 1%" "Resistor_SMD:R_0805_2012Metric" #["1" "VBAT" "2" "GND"]]   ;; hart, 2026-12-22: leakage through a hot Q15 and through the pack's own switches would lift the contact over 0.8 V and wake a sleeping pack. 10 uA now make about 0.15 V. 0.5 mA from a pack that's on, nothing from one that sleeps
+[r "R1073" "10k" "HDQ_3V3" "L_HDQ"]   ;; pack data to PA1, which takes 5 V also without supply (TI). U36 only listens
+[part "J14" "Connector_Generic:Conn_01x08" "pack leads: 1-2 VBAT, 3-4 GND, 5 may charge, 6 GND, 7 gas, 8 data" "nxhat:Wire_Lap_6x20AWG_2x24AWG"
+  #["1" "VBAT" "2" "VBAT" "3" "GND" "4" "GND" "5" "PACK_CHG" "6" "GND" "7" "PACK_GAS" "8" "PACK_HDQ"]]
+[r "R1126" "100k" "PACK_GAS" "GND"]   ;; the pack's gas line (HEAD_LFP.md). Its comparators aren't drawn yet, nothing listens
+[part "Q790" "Transistor_FET:BSS138" "FDV301N HDQ 1.8 <-> 3.3 V" "Package_TO_SOT_SMD:SOT-23" #["1" "+1V8" "2" "HDQ_1V8" "3" "HDQ_3V3"]]
+[r "R796" "33k" "HDQ_3V3" "HDQ_PU"]
+[part "D69" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "HDQ_PU" "2" "+3V3"]]   ;; the pack drives this line high also while our +3V3 is dead, so U36 can read it with only 48 V there (hart). Without D69 that puts 0.1 mA into the dead rail
+[part "R929" "Device:R" "1k 1% 0.25W" "Resistor_SMD:R_1206_3216Metric" #["1" "PACK_HDQ" "2" "HDQ_3V3"]]
+[part "D33" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "HDQ_3V3" "2" "GND"]]
+[r "R797" "33k" "HDQ_1V8" "+1V8"]   ;; agreed with hart: serial 9600 baud 8N1, pack to head only, into UART0_RXD (pin 101). Pin 211 stays an input
+[part "D48" "Device:D_Schottky" "BAT54T1G, SOD-123: pin 1 = cathode" D123 #["1" "PACK_TX" "2" "HDQ_1V8"]]
+[part "D17" "Device:D_Zener" "SMBJ15A one-way: pin 1 = cathode = supply" "Diode_SMD:D_SMB" #["1" "VBAT" "2" "GND"]]
+[part "U15" "Power_Management:LM74700" "LM74700QDBVRQ1 pack->VSYS" "nxhat:SOT-23-6_Pad0.55"
+  #["6" "VBAT" "4" "VSYS_OR" "5" "OR2_G" "3" "U15_EN" "1" "OR2_CAP" "2" "GND"]]
+[r "R995" "2.2k 1%" "VSYS_OR" "U15_EN_A"]   ;; pair: one shorted gives 5.7 mA through Q62, not a short of VSYS_OR (audit)
+[r "R998" "2.2k 1%" "U15_EN_A" "U15_EN"]
+[part "D55" "Diode:BAV70" "BAV70" "Package_TO_SOT_SMD:SOT-23" #["1" "TEST_HOT2" "2" "OV_TEST" "3" "U15_OFF"]]
+[r "R1053" "100k" "U15_OFF" "GND"]
+[part "Q62" "Transistor_FET:BSS138" "DMN62D0U-7, 60 V: sees the 12 V rail" "Package_TO_SOT_SMD:SOT-23" #["1" "U15_OFF" "2" "GND" "3" "U15_EN"]]
+[part "Q15" "Transistor_FET:CSD17578Q5A" "CSD18510Q5B 40V 1 mR" "nxhat:Texas_Q5B_SON-8_5x6mm"
+  #["4" "OR2_G" "1" "VBAT" "2" "VBAT" "3" "VBAT" "5" "VSYS_OR"]]
+[cfp "C790" "220n 25V X7R" C0603 "OR2_CAP" "VBAT"]   ;; TI wants 100 nF real (audit)
+[flag "PF14" "VBAT"]
+[part "D38" "Device:D_Zener" "BZT52C5V1" D123 #["1" "LBAT_OUT" "2" "GND"]]
+[part "R975" "Device:R" "470R 1% 0.25W" "Resistor_SMD:R_1206_3216Metric" #["1" "VBAT" "2" "LBAT_IN"]]
+[part "U27" "nxhat:TPS709" "TPS70933DBVR" "Package_TO_SOT_SMD:SOT-23-5"
+  #["1" "LBAT_IN" "2" "GND" "3" "LBAT_EN" "5" "LBAT_OUT"]]
+[r "R885" "562k 1%" "VBAT" "LBAT_EN_A"]   ;; pair: one shorted gave 12.6 V at EN, it takes 7 V. U27 could then pass 5.9 V to U36 (voltage check)
+[r "R1086" "562k 1%" "LBAT_EN_A" "LBAT_EN"]
+[r "R886" "430k 1%" "LBAT_EN" "GND"]
+[cfp "C888" "1u 50V" C0603 "LBAT_IN" "GND"]
+[cfp "C889" "4.7u 16V X7R" C0805 "LBAT_OUT" "GND"]
+[r "R945" "1M 1%" "VBAT" "L_VBAT"]
+[r "R946" "200k 1%" "L_VBAT" "GND"]
+[c "C918" "10n 50V" "L_VBAT" "GND"]

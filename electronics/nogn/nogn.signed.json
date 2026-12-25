@@ -1,0 +1,50 @@
+{
+ "distances": {
+  "HV48": {
+   "clearance": 0.3,
+   "upTo": 100,
+   "by": "loon-sot",
+   "why": "working rule of 2026-12-22 from IPC-2221C table 6-1, second-hand, not yet compared with the standard; outer layers under solder mask, bare pads by their own rule"
+  },
+  "HVSIG": {
+   "clearance": 0.3,
+   "upTo": 86,
+   "by": "loon-sot",
+   "why": "working rule of 2026-12-22 from IPC-2221C table 6-1, second-hand, not yet compared with the standard; outer layers under solder mask, bare pads by their own rule"
+  }
+ },
+ "less": {
+  "own pads of the slope capacitors, 33 V": {
+   "by": "loon-sot",
+   "why": "C820, C840, C854, C972: slope pin to ground, 33 V at most in one fault, 50 V parts, 0402 pads 0.40 mm apart. 31 to 50 V needs 0.4 mm. Only their own two pads. Same second-hand source, not yet compared with the standard. Void for C840 and C972 if U19 or U48 becomes another chip"
+  },
+  "U3 pads": {
+   "by": "loon-sot",
+   "why": "U3: 0.26 mm between the small pins of its two rows. 14 V at most while U3 works; 54 V only once it is shorted inside, and it is lost then. WB_BST (pin 17) stands at about 61 V beside the empty pads 16 and 15, and 15 is joined to the ground pad inside. 17 to 16 to 15 is 2 x 0.26 = 0.52 mm. Void if pad 16 or 15 gets copper or a net. The 48 V pins (1, 11, 20) and the ground pad are not covered: they keep 0.5 mm. Second-hand source, not yet compared with the standard. The land has kore's record"
+  },
+  "U32 pads": {
+   "by": "loon-sot",
+   "why": "U32: coated, IPC-2221C table 6-1, 0.13 mm up to 100 V, second-hand, not yet compared with the standard, provisional. Pads 0.2 mm apart. V48F to SW_UV and VWIDE to WB_UVLO, 54 V in normal use, 86 V for 10 us. Void if one of the coating conditions isn't met (rose#213, board/ORDER_NOTES.md)"
+  },
+  "Q1 and Q2 pads": {
+   "by": "loon-sot",
+   "why": "Q1, Q2: 0.14 mm. Gate to source, 14 V at most while U3 works. 54 V only once U3 is shorted inside, and the FET is lost then anyway"
+  },
+  "U26 pads": {
+   "by": "loon-sot",
+   "why": "U26: 0.2 mm (was 0.15). 0 V: pads 6 and 7 carry nothing and lie between pads 5 and 8, both on L48_IN. Not for the ground pad 9, which keeps 0.5 mm"
+  },
+  "ideal diode pads": {
+   "by": "loon-sot",
+   "why": "U4, U15, U17, U18: 0.40 mm with pads 0.55 mm wide (own land, SOT-23-6_Pad0.55). Largest difference 43 V, charge pump pin to ground: U17 36 V in normal use, 43 V at the chip's own limit with USB-C at 28 V; the others 27.6 and 36.5 V. 31 to 50 V needs 0.4 mm, second-hand, not yet compared with the standard."
+  },
+  "U24 pads": {
+   "by": "audit, 2026-12-22, read at c0504d77",
+   "why": "U24: 0.25 mm or more between the slope pin's lead and the ground lead beside it, measured under a microscope on the chips that go on the board, before soldering. 22.6 V for good, 31.5 V for 10 ms. Board cleaned, no condensation. Second-hand source, not yet compared with the standard. A chip under 0.25 mm doesn't go on. Drawn 0.26 mm, 0.21 mm at the edge of TI's tolerance (RGE0024M)"
+  },
+  "J60 pads": {
+   "by": "",
+   "why": "J60: 0.2 mm. Largest difference 54 V: CHUK_EN to the ground contacts beside it, 3.4 V in normal use. 54 V if a 48 V wire touches CHUK_EN in the neck. Connector type still open. Not to be signed: CHUK_EN gets an empty contact on each side once the connector is chosen"
+  }
+ }
+}

@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "f587ff67db36422fd883481a45b15cd006c862b1b2ed683a2c130671cef66b6a",
+  "part": "TI LM5145RGYR",
+  "drawing": "TI RGY0020B, 4222860/B (06/2017), outline, example board layout and example stencil, SNVSAI4B pages 64 to 66. Positions, thermal pad 1.7 x 2.7 mm, four 0.2 mm vias and four paste openings 0.75 x 1.21 mm are TI's. Two differences: all pins are 0.24 mm wide, TI's 0.25; corner pads 2, 9, 12 and 19 are 0.57 mm long, TI's 0.6, shortened at the inner end; the leads still land on them. The paste is for a 0.125 mm stencil. This record covers the land only, not which pins get a net",
+  "date": "2026-12-22",
+  "drawn_by": "KiCad's RGY footprint, thermal pad, corner pads and paste changed by the nogn worker",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "49174fb1c5b4332555af4a2bc1d120bb7ad8c99d40d28a23474a472168e38255",
+  "part": "Microchip LAN7801-I/9JX",
+  "drawing": "Microchip C04-2434 rev B, recommended land pattern, DS00002123J page 240. 9 thermal vias where Microchip draws 25, they are optional. Microchip gives no paste layout: the 16 openings (57 % of the ground pad) are ours",
+  "date": "2026-12-22",
+  "drawn_by": "first import, commit 8a9d63d4 (Cam Pedersen with Perplexity); paste openings by the nogn worker",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
+}

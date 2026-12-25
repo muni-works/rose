@@ -1,0 +1,15 @@
+{
+  "footprint_sha256": "2e74fbd4d0cb7080258a86579476e48db00c040b80604bd247070d1c5dafd9fc",
+  "part": "TI CSD17578Q5A",
+  "drawing": "TI Q5A, SLPS526 (March 2015), sections 7.1 to 7.3, pages 8 to 10, pattern M0139-01; pin numbers from the top view on page 1. TI draws the pattern turned by 180 degrees; ours has pin 1 top left as in TI's top view. All of F1 to F11 are inside TI's limits, and all 12 paste openings are at TI's size and place. Drain pins 5 to 8 and the drain pad are one piece of copper in TI's pattern and all carry number 5 here, so the symbol needs only pin 5 for the drain",
+  "date": "2026-12-22",
+  "drawn_by": "nogn worker",
+  "checked_by": "kore worker (Claude Opus 5.6)",
+  "seen_from": "top",
+  "fits": {
+    "position": true,
+    "size": true,
+    "pin_numbers": true,
+    "pin_1_mark": true
+  }
+}
