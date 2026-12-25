@@ -71,9 +71,11 @@
   [ext-z #[#[-61.0 56.0] #[-61.0 80.0] #[-34.0 80.0] #[-24.0 70.0] #[-24.0 56.0]] -270.0 -243.0]]]]
 ; the hip-turn motor's room, with its eight lugs
 [let u-pts [fn [r w] [flatten #[[arc 0.0 YC r 180.0 360.0 48] #[#[w [+ YC 0.01]] #[w 130.0] #[[neg w] 130.0] #[[neg w] [+ YC 0.01]]]]]]]
-[let lug-room [fold-u [map [fn [k] [let a [* D2R [+ 22.5 [* 45.0 k]]]] [cz [* 41.0 [cos a]] [+ YC [* 41.0 [sin a]]] 3.8 -227.5 -192.9]] [range 0 8]]]]
-[let clear-turn [fn [o] [pipe o [difference [ext-z [u-pts 41.8 41.81] -227.5 -193.0]] [difference [ext-z [u-pts 36.5 41.75] -243.5 -227.0]]
+[let lug-room [fold-u [map [fn [k] [let a [* D2R [+ 22.5 [* 45.0 k]]]] [cz [* 41.0 [cos a]] [+ YC [* 41.0 [sin a]]] 3.8 -228.5 -192.9]] [range 0 8]]]]
+[let clear-turn [fn [o] [pipe o [difference [ext-z [u-pts 41.8 41.81] -228.5 -193.0]] [difference [ext-z [u-pts 36.5 41.75] -244.5 -228.0]]
   [difference [cz 0.0 YC 36.4 -260.0 -240.0]] [difference lug-room]]]]
+; the motor goes in from the outside of the leg, 2 lower than its place, then up: its centring ring stands 1.5 high. So rim and slope leave 2.5 free under it
+[let way-in [ext-z [u-pts 36.0 36.0] -244.5 -238.0]]
 ; the shin swings past here
 [let shin-room [difference [cy 0.0 ZK 46.1 30.0 60.0] [ext-y #[#[-8.0 -330.0] #[-8.0 -260.0] #[-24.0 -260.0] #[-37.75 -243.5] #[-61.0 -243.5] #[-61.0 -330.0]] 38.0 52.5]]]
 [let shin-room-2 [difference [cy 0.0 ZK 46.0 30.0 60.0] [bx -61.0 38.0 -294.0 -36.0 57.0 -237.0]]]
@@ -81,8 +83,8 @@
 [let shell-room [union room [cy 0.0 ZK 46.6 45.0 59.55]]]
 [let body-raw [intersection shell-room [fold-u #[ring-raw
   [difference shin-room-2 [clear-turn [fold-u #[posts-raw round-out [round-in 1.0] [round-in -1.0]]]]]
-  gusset
-  [difference shin-room [difference shin-room-2 [union plate rim]]]]]]]
+  [difference way-in gusset]
+  [difference shin-room [difference shin-room-2 [difference way-in [union plate rim]]]]]]]]
 
 ; ---- the two feet for the knee's soft bars, and the room for the shin's nose ----
 [let foot [fn [a0 a1] [ext-y [flatten #[[arc 0.0 ZK 44.0 a0 a1 8] [arc 0.0 ZK 28.5 a1 a0 8]]] 39.5 [+ Y_IN 0.6]]]]
@@ -104,6 +106,8 @@
 ; x, z, y of the cover's skin, tilt, end of the hole under the skin. Same numbers as in thigh_cover.loon
 [let cover-hole [fn [x z y a e] [translate x y z [rotate 0.0 0.0 a [rotate -90.0 0.0 0.0 [cylinder-n 1.025 e 32]]]]]]
 [let cover-holes [fold-u #[[cover-hole -8.3 -189.4 30.45 -4.5 9.2] [cover-hole 26.0 -202.0 34.5 21.0 9.2] [cover-hole 30.0 -240.0 37.6 27.0 9.2]]]]
+; thread M2.5 in the ring, 6 deep, from above, for the clip of the leg's cable (leg_cables.loon)
+[let clip-hole [cz -36.0 69.0 1.025 -191.0 -184.0]]
 ; the front post's lower corner is trimmed for the roll in front of the knee (thigh_cover.loon): r 46.2 round the knee, running out in a curve
 [let roll-trim [extrude 0.0 20.0 0.0 [sketch 0.0 47.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten [concat
   [map [fn [k] [let t [+ 43.0 [* 2.25 k]]] [let r [+ 46.2 [if [< t 56.5] [* 0.085 [* [- 56.5 t] [- 56.5 t]]] 0.0]]] #[[* r [sin [* D2R t]]] [+ ZK [* r [cos [* D2R t]]]]]] [range 0 21]]
@@ -116,6 +120,7 @@
   [union block-l] [union block-r]
   [difference nose-room]
   [difference turn-holes]
+  [difference clip-hole]
   [difference knee-holes]
   [difference cover-holes]
   [difference [cz 0.0 YC 26.05 -200.0 -180.0]]

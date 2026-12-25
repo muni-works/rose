@@ -77,12 +77,13 @@ Drawing: `thigh_upper.loon`, parts `thigh-upper-l` and `-r`. It replaces `cnc-th
 ## New lower thigh
 Drawing: `thigh_lower.loon`, parts `thigh-l` and `thigh-r`. It replaces `cnc-thigh-lower` of `leg_mech.loon`. **Do not make yet:** the exact STEP file is missing and nobody has measured a real motor.
 
-- **520 g each** (184.9 cm3), one piece, milled 7075-T651. It has to be milled: posts, ring and plate are one closed shape in the room between motor and cover.
+- **514 g each** (183.0 cm3), one piece, milled 7075-T651. It has to be milled: posts, ring and plate are one closed shape in the room between motor and cover.
 - **The exported STL files of both sides match the drawing** (24 December 2026): nowhere more than 0.03 mm apart.
-- **Strength, calculated on the drawing's own shape, 1 mm grid, against yielding: 1.50** at the rear post under the ring, **1.64** at the plate round the knee motor. Loads: the simulated falls, and the knee stop at 408 and 475 N.m. The separate model before it had 1.54 and 1.56.
+- **Strength, calculated on the drawing's own shape, 1 mm grid, against yielding: 1.50** at the rear post under the ring, **1.62** at the plate round the knee motor. Loads: the simulated falls, and the knee stop at 408 and 475 N.m. The separate model before it had 1.54 and 1.56.
 - **Two roundings carry this and must be made as drawn:** 5 mm between the plate and its rim, 12 mm where the posts meet the ring.
 - **Screws:** 8x M3x14 flat head per motor, about 6 mm into the motor. The heads at the knee sit 3 mm deep. (M3x10 stood here before, that's too short.)
 - Two feet on the inner side for the knee stop's bars.
+- **The hip-turn motor goes in from the outside of the leg,** 2 mm low, then up. The rim under it is 1 to 1.5 mm lower than before, otherwise its centring ring didn't pass.
 - **Turn stop:** two blocks on the ring, 30 x 15 x 10, from 30 to 45 out, about 8 g each. 45 degrees of turn each way. 1.73 at 400 N.m (0.75 mm grid, block and ring only).
 
 ## New shin
@@ -94,6 +95,15 @@ Drawing: `shin.loon`, parts `shin-l` and `shin-r`. It replaces `cnc-shin` of `le
 - **Screws:** knee 6x M4x16 and three 4 mm pins. Upper ankle motor 3x M3x14 in 12.9, about 1.5 by hand; a fourth one would weaken the neck. Lower ankle motor 4x M3x14, never longer.
 - **On the inside of the leg the metal fills the groove between knee and calf.** The cover goes over it.
 - Air: at least 1.2 mm to the ankle rods, 1 mm to both ankle motors. The metal clears the lower thigh from 0 to 110 degrees, checked every 5 degrees.
+
+### Leg cable, from the hip arm down to the ankle
+Drawing: `leg_cables.loon`, four small clips per leg, right leg mirrored. **Do not print yet.**
+- **Cable:** four wires flat side by side, 6.8 wide, 2.2 thick. Both numbers stand at the top of the file, the clips follow them. The covers' openings don't.
+- **Way:** behind the hip-roll motor, under the hip arm cover's bottom edge, along the lower thigh's ring to its rear outer side, down between the ring and the cover (1.6 mm of air there), past the hip-turn motor, over the knee motor's rear edge, across the middle of the knee, down through a notch in the calf cover's inner ring, behind the upper ankle motor.
+- **Clips:** 2 g of ASA per leg. Three sit on the round rear end of a motor with a 2.5 wide cable tie: hip roll on top, knee 40 degrees forward of the top, upper ankle motor 35 degrees behind the top. The fourth is held on the lower thigh's ring by one M2.5x6 flat head.
+- **Free length between clips:** 102 at the hip, 85 at the knee.
+- **Room, calculated for all of roll and turn and all of the knee:** at least 1.2 mm from cable to parts, bends of 7.7 mm or more. Thickness of a single wire, not the width of all four.
+- **No cable shows from outside** on this stretch.
 
 ### Thigh covers
 Drawing: `thigh_cover.loon`. **Do not print yet.** Upper and lower cover, each a front and a rear half, left and right mirrored. The seam at z -184 is where the leg turns.
@@ -206,5 +216,5 @@ Thread depths are the motor maker's, not measured. Check every screw length on a
 The order comes from the drawing; nobody has tried it with a tool.
 
 ## Still open
-- **Cables:** the leg's cables have to be guided and held so they can't rub, get pinched or pull on a plug. No clips are drawn yet; that needs the real cables. A short in one of them switches the whole robot off, and then it falls.
+- **Cable from the pelvis to the hip arm:** not drawn yet. From the hip arm down to the ankle: "Leg cable". A short in one of the cables switches the whole robot off, and then it falls.
 - **Old lower thigh `cnc-thigh-lower`: the left one is made by mirroring the measured file of the right one.** The new one doesn't need that.
