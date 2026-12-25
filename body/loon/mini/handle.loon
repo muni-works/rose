@@ -31,7 +31,4 @@
   [ext-y #[#[-52.5 301.5] #[-57.0 301.5] #[[- d 4.6] 319.0] #[[- d 4.6] 324.0] #[[+ d 3.0] 326.5] #[[+ d 4.6] 324.0] #[-57.0 314.8] #[-52.5 314.8]] y0 y1]]]
 [let handle [cut [fold bar [fn [acc o] [union acc o]] #[base [post -48.0 -41.0] [post -25.0 -18.0] [post 18.0 25.0] [post 41.0 48.0]]]
   [map [fn [y] [ext-x [ngon y Z_M5U [/ D_HOLE 2.0] 48] -60.0 -49.0]] #[-36.0 -12.0 12.0 36.0]]]]
-; hollow in the chest cover round the bar, so a strap gets behind it. The cover gets its 2.5 mm wall under it. Take it away from chest_cover.loon's shape
-[let cover-hollow [intersection
-  [ext-y #[#[-95.0 306.0] #[-64.5 306.0] #[-64.5 314.0] #[-55.0 319.0] #[-55.0 341.0] #[-95.0 341.0]] -58.0 58.0]
-  [ext-x [rr-pts -58.0 58.0 306.0 341.0 14.0] -95.0 -50.0]]]
+; The hollow round the bar is in chest_cover.loon
