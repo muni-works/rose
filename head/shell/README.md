@@ -123,7 +123,9 @@ Cut at the seam. **On: front half first,** its two screws from below. Then the r
   - Room while bent and sliding: 1.9 to the sound board's own plate, its small parts not counted, 7.7 to the computer.
 - **Lifting, by hand (`../frame/lift.mjs`, PA12 45 MPa):** a pull upward presses lug and frame together, the screws carry nothing. Head and neck: 6 N each side. The whole robot, 28 kg, all on one half: lug 23 MPa, reserve only 1.9, frame's strut 7.5 MPa. The neck is not in this. **So don't lift the robot by the head.** Pulled downward the four nuts and washers carry it.
 
-**Files with the battery's room, measured against their drawings:** all four closed. Front half 59.5 cm3, at most 0.14 off (3 of 4,768 lines over 0.1). Rear half with the duct's low part 104.1, 0.16 (51 of 4,682). Rear holder 13.8, 0.26 (224 of 4,254). Front holder 3.8, 0.27 on the glued face.
+- **Ways for the printed arms (2026-12-24):** checked with the arms that are really used, the rear half's floor ran 3 into the right arm's catch ring while sliding on, and the front half's seam edge 0.7 into the right front rest. Three cuts inside, `arm-ways` in the rear half and `rest-way` in the front half. Now 0.4 or more on the whole way of both halves, except at the rear screw seats, drawn 0.1 apart, and 0.2 at the front half's lugs. The floor over the right front screw is 2.0 or more thick there, still closed. Nothing changed outside. The push figures below are from before.
+
+**Files with the battery's room, measured against their drawings:** all four closed. Front half 59.5 cm3, at most 0.14 off (3 of 4,768 lines over 0.1). Rear half with the duct's low part 103.9, 0.16 (51 of 4,680). Rear holder 13.8, 0.26 (224 of 4,254). Front holder 3.8, 0.27 on the glued face.
 
 **Before the battery: exported files measured, front 58.3 cm3, rear with its duct 114.0 (their overlap counted once), together about 174 g. Both closed.** Against the drawing: front at most 0.1 off (46 of 580,243 points over 0.05). Rear shell at most 0.2 (18 of 925,917 over 0.1, the same places as before), duct at most 0.1, each body measured alone. Files start with eac9c5d000be1e4f (front) and 97eae1012b4b25b0 (rear), sha256:
 
@@ -223,7 +225,7 @@ Head clamped to a bench or on its desk base, **nobody within reach of the head**
 
 - **Cameras (Raspberry Pi Camera Module 2):** four posts each, for **2.0 x 6 plastic screws** in 1.7 holes. Not 2.2 as written before: the camera's own holes are 2.2, those screws would not pass. From the maker's drawing RPI-CAM-V2_1: 25 x 23.86, holes 21 x 12.5 apart, lens 9.46 from the plug's edge, so not in the middle of the board. The plug points up: 2 mm to the shell instead of 0.6. The picture is upside down and the software turns it. The drawing gives no height for the lens; x 40 for its tip is an assumption, measure it on the real camera.
 - **Speaker:** a frame round it behind the mouth, 0.3 of air, a bead of silicone holds and seals it.
-- **USB to CAN adapter, model still open:** a shelf over the speaker with two slots for a strap up to 10 wide. Takes up to 60 x 22 x 13, lying across.
+- **USB to CAN adapter, model still open:** a shelf over the speaker with two slots for a strap up to 10 wide. Takes up to 50 x 22 x 13, lying across, its middle 3 to the robot's right: the printed arms' front posts stand on both sides, 0.6 and 1.0 away.
 
 ## Sound
 

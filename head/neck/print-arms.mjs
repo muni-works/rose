@@ -1,4 +1,4 @@
-// Writes print-arm-left.loon and print-arm-right.loon: the neck's two arms, printed in PA12, each in one piece with the posts for the computer. Head frame: x forward, y the robot's left, z up. Nod axis x -5, z 50.
+// Writes print-arm-left.loon and print-arm-right.loon: the neck's two arms, printed in PETG or ASA, lying on their side, each in one piece with the posts for the computer. Head frame: x forward, y the robot's left, z up. Nod axis x -5, z 50.
 import fs from 'fs'
 const R=Math.PI/180,AX=-5,AZ=50,f=v=>+v.toFixed(5),D=process.argv[2]??'.'
 // posts: places of the computer's four holes, same numbers as ../frame/frame.mjs
@@ -69,7 +69,7 @@ const parts={}
  const[ps,pc]=posts(-1,[0,58],[16,-33,81],[-5,-33.8,72.4],[86,58],[-41,-32.8,53],[[29.53,-46.52,102.75],[.2,-.98,.05]],[[-46.68,-38.08,51.87],[-.17,-.8,-.57],[-42,-33.76,53.91]]);
  c.push(yc(-1,AX,24,31.65,AZ,7.05),yc(-1,AX,31,38,AZ,4.4),...front(-1));const[rs,rc]=rear(-1);s.push(...rs);parts.right=[s,c,ps,[...pc,...rc]]}
 for(const n of['left','right']){const[s,c,ps,pc]=parts[n],pipe=(a,b)=>`[pipe ${a[0]}
-${[...a.slice(1).map(q=>'  [union '+q+']'),...b.map(q=>'  [difference '+q+']')].join('\n')}]`;fs.writeFileSync(`${D}/print-arm-${n}.loon`,`;; Neck's ${n} arm (the robot's own ${n}) with two posts for the computer. PA12, printed in one piece. DRAWING, do not make, nothing tested. Written by print-arms.mjs.
+${[...a.slice(1).map(q=>'  [union '+q+']'),...b.map(q=>'  [difference '+q+']')].join('\n')}]`;fs.writeFileSync(`${D}/print-arm-${n}.loon`,`;; Neck's ${n} arm (the robot's own ${n}) with two posts for the computer. PETG or ASA, 0.4 nozzle, printed in one piece, lying on its side. DRAWING, do not make, nothing tested. Written by print-arms.mjs.
 ;; Posts and body are built apart and joined once: joined one by one, the export bent the posts.
 [let posts ${pipe(ps,[])}]
 [let body ${pipe(s,c)}]

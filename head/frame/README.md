@@ -1,8 +1,8 @@
-# Head frame
+# Head frame (replaced, don't make it)
+
+**The neck's two printed arms took its place on 2026-12-24.** They carry the computer's four posts themselves (`../neck/print-arm-left.loon`, `print-arm-right.loon`), and frame and arms would sit in the same space. Kept for its figures and for the table of places below.
 
 Holds the kit board on its four holes, down to the neck's two arms. Head frame of reference: x forward, y the robot's left, z up.
-
-**PETG or ASA, 0.4 nozzle.** The figures below are for PA12 and stay as they are. Judged, nothing printed: it works along the lines, across the layers there is little left, so lay each half down with its struts as flat as they go.
 
 **Drawing, do not make.** The join to the neck's arms is not done.
 
@@ -38,7 +38,7 @@ Holds the kit board on its four holes, down to the neck's two arms. Head frame o
 | Amplifier, on the front half's left wall | 20 x 4 x 18 | (30, 32, 69) | 1.7 |
 | Two microphones, behind the ear holes | 17 x 3 x 13 | (-20, 46, 108) and (-14, -46, 108) | 0.7 |
 | Battery, two halves and protection board | see `../shell/README.md` | | |
-| USB to CAN adapter, model still open, on a shelf over the speaker | up to 60 x 22 x 13 | (33, 0, 84) | 1.1 |
+| USB to CAN adapter, model still open, on a shelf over the speaker | up to 50 x 22 x 13 | (33, -3, 84.5), 3 to the right | 0.6, to the printed arms |
 
   **To try on the bench:** how well it hears from the top back with the fan running, whether it removes the echo over USB, and that it drives a 4 ohm speaker. Seeed's pages don't say.
 

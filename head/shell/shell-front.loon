@@ -86,8 +86,10 @@
 ; ---- speaker, Same Sky CES-36269-24-L200, 36 x 26 x 9, behind the mouth: a frame round it, 0.3 of air, held with a bead of silicone ----
 [let SPK_X 38.0] [let SPK_Z 63.0]
 [let speaker-frame [difference [bx 30.0 -18.3 [- SPK_Z 13.3] 80.0 18.3 [+ SPK_Z 13.3]] [intersection [skin-of GROOVE] [bx SPK_X -19.9 [- SPK_Z 14.9] 70.0 19.9 [+ SPK_Z 14.9]]]]]
-; ---- shelf over the speaker for the USB to CAN adapter, model still open: up to 60 x 22 x 13 lying across, a strap up to 10 wide through two slots ----
+; ---- shelf over the speaker for the USB to CAN adapter, model still open: up to 50 x 22 x 13 lying across, middle at y -3, a strap up to 10 wide through two slots ----
 [let shelf [difference [union [bx 24.5 -16.0 70.0 27.0 -5.5 90.0] [bx 24.5 5.5 70.0 27.0 16.0 90.0]] [bx 22.0 -19.9 [+ SPK_Z 13.3] 39.0 19.9 [+ SPK_Z 14.9]]]]
 ; shallow hollow inside, 0.5 at its middle: a hard push from behind brings this corner closest to the computer
 [let hollow [extrude 8.81780 -1.70277 -0.58907 [sketch 19.96073 45.51759 122.19636 0.00000 -0.32694 0.94505 -0.20020 -0.92591 -0.32032 #[[polygon #[-9.00000 0.84169 -7.53125 0.44887 -6.04550 0.12625 -4.54611 -0.12543 -3.03645 -0.30561 -1.51994 -0.41388 0.00000 -0.45000 1.51994 -0.41388 3.03645 -0.30561 4.54611 -0.12543 6.04550 0.12625 7.53125 0.44887 9.00000 0.84169 9.00000 6.00000 -9.00000 6.00000]]]]]]
-[root [cut [flatten #[cam-pilots #[hollow]]] [union-all [flatten #[#[front cam-posts speaker-frame shelf rib-less amp-pad tongue [lug 1.0] [lug -1.0]] hooks]]]] "print"]
+; way for the right arm's front rest while this half goes on
+[let rest-way [bx 14.03 -46.83 97.87 22.93 -43.07 106.63]]
+[root [cut [flatten #[cam-pilots #[hollow rest-way]]] [union-all [flatten #[#[front cam-posts speaker-frame shelf rib-less amp-pad tongue [lug 1.0] [lug -1.0]] hooks]]]] "print"]

@@ -1,6 +1,6 @@
 # Head and neck: parts and weight
 
-State 24 December 2026. Nothing is ordered. Nothing is weighed yet. The neck isn't drawn to the end, so its metal is a guess.
+State 24 December 2026. Nothing is ordered. Nothing is weighed yet.
 
 Weights are guesses unless the line says otherwise.
 
@@ -16,10 +16,13 @@ Weights are guesses unless the line says otherwise.
 | Protection board for 4 cells, at most 46 x 20 x 8, with the temperature sensor | 1 | about 15 g, guess |
 | Battery holders, printed PETG or ASA | 2 | 5 g and 18 g in PETG, from the drawings' volume |
 | USB to CAN adapter, model open | 1 | about 20 g, guess |
-| Frame, printed PETG or ASA, two halves | 1 | 9 g in PETG, from the drawing's volume |
+| Neck's arms with the computer's posts, printed PETG or ASA, left and right | 1 pair | 30 g and 21 g in PETG, from the drawings' volume |
 | Shell, printed PETG or ASA, two halves | 1 | about 208 g in PETG, 175 in ASA, from the drawing's volume |
 | Cables, plugs, screws | | about 80 g, guess |
-| Neck metal and the head's half of the chuk | | about 300 g, guess |
+| Neck's tray and chuk plate, 7075 | 1 + 1 | 32 g and 33 g, from the drawings' volume |
+| Neck's cover, printed PETG or ASA | 1 | 37 g in PETG, from the drawing's volume |
+| Right arm's pin, four sleeves, steel | 1 + 4 | 10 g, from the drawings' volume |
+| Neck's screws, contact ring, wires | | about 40 g, guess |
 
 **Cameras:** which sensor a camera has shows in the first test on the computer: if its IMX219 driver finds it, it is the right one.
 
@@ -27,11 +30,11 @@ Weights are guesses unless the line says otherwise.
 - **Source not read:** [change notice 62](https://www.mouser.com/PCN/Raspberry_Pi_RP_010498_PC_2_PCN_62___Raspberry_Pi_Camera_Module_2.pdf) was only seen in a search summary, the file did not open here.
 - Each camera needs a cable from its 15 pins to the computer's 22.
 
-**Head: about 0.75 kg, somewhere from 0.65 to 0.9.**
-**Neck with both motors: about 0.7 kg, somewhere from 0.6 to 0.8.**
-**Together: about 1.45 kg.**
+**Head with the neck's arms: about 0.7 kg, somewhere from 0.6 to 0.85.**
+**Neck with both motors: about 0.55 kg, somewhere from 0.5 to 0.6.** The chuk half that stays on the chest or the base isn't in it, 76 g.
+**Together: about 1.25 kg,** less than the 1.45 written here before: the neck's metal was a guess, and the frame is replaced by the arms.
 
-For anything about safety, falls and tipping keep counting **1.5 kg** until the real parts are weighed. With the battery the top of the range is 1.7, above that figure.
+For anything about safety, falls and tipping keep counting **1.5 kg** until the real parts are weighed. The top of the range is 1.45, under that figure.
 
 ## Power and sound: prices
 
