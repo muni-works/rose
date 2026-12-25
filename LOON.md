@@ -111,7 +111,7 @@ The order package records the result of each check, the sampling spacing, the sh
 - **These are upper bounds, never targets.** Less is always better where it costs nothing.
 - **They are about pain, not injury.** The 40 N come from one study: 109 adults had a finger clamped in a car window until they said stop. On average that was 43 N (spread 20) at the middle joint of the index finger and 37 N (spread 18) at the front joint. [Hohendorff and others, 2011](https://wbldb.lievers.net/10023916.html), J. Biomech. 44(11), 2158. Only the summary was read.
 - **The study clamped a finger that was already in the gap. It says nothing about a moving part that strikes a hand.** A clutch limits the motor, not the moving part, so its speed near people needs a limit of its own.
-- **On paper, the average stays under 20 N until the peak is measured** (coordinator, 2026-12-22, for the 40 N limit). The peak can be about twice the average. For the mini's nod axis, [`head/NOD-PEAK-TEST.md`](head/NOD-PEAK-TEST.md) decides.
+- **On paper, the average stays under 20 N until the peak is measured** (coordinator, 2026-12-22, for the 40 N limit). The peak can be about twice the average. For the mini's nod axis, [`mini/head/NOD-PEAK-TEST.md`](mini/head/NOD-PEAK-TEST.md) decides.
 - **No standard we found gives a number for children.** The study says thinner fingers stand less. The 20 N are our choice, about the average minus the spread. Limits for trained adults at work don't count here.
 - **Pressure counts too.** Every edge that can squeeze has a radius of at least 5 mm or a soft cover. That's a judgement, not from a source.
 
@@ -181,9 +181,9 @@ Found by searching rose and torc. Private repos list their own. "Checked" means 
 | `arm/fab_bones.py` | arm laser DXFs. It also generates the Loon that vcad turns into STEPs | DXFs match the Loon to 0.02 mm (lymb), but both come from this script |
 | `arm/fab.py` | fork-arm DXFs and cut nests | no |
 | `arm/export_skin_stl.py`, `skin_print.py`, `skin_print_kit.py` | arm skin STLs | no |
-| `arm/tool/fab4.py`, `gryp3.py` | gripper laser DXFs, jaw and reference STLs | no |
-| `body/fab/make.py` | mini body plates (DXF, nested sheets), printed shells (STL). **Superseded by `body/loon/`, do not make** | no; the Loon body is a separate design |
-| `body/vcad_export.py` | body STLs, some of them open, and generated Loon. **Superseded by `body/loon/`, do not make** | no |
+| `shared/hand/fab4.py`, `gryp3.py` | gripper laser DXFs, jaw and reference STLs | no |
+| `body/fab/make.py` | mini body plates (DXF, nested sheets), printed shells (STL). **Superseded by `full/body/`, do not make** | no; the Loon body is a separate design |
+| `body/vcad_export.py` | body STLs, some of them open, and generated Loon. **Superseded by `full/body/`, do not make** | no |
 | `head/desk/skul3_opt03_cad.rs`, `skul3_full_cad.rs` | skul shell, spine, backplate and cap STLs, triangle by triangle; reads only the loft from Loon | no |
 | `head/node_print.py`, `node_3mf.py` | node head STLs and 3MFs | no |
 | `head/print_build.py`, `head/print/make_3mf.py` | cortex print STLs, rebuilt from the Loon's boolean tree in another kernel; plate 3MFs | it follows the Loon tree, but the result isn't compared |

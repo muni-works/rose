@@ -5,7 +5,7 @@
 > **DO NOT ORDER OR MAKE ANYTHING IN THIS FOLDER (2026-12-22).** vcad can export a wrong part without any message. Until its fix is merged
 > and every file is exported again and measured, every part is do-not-make, whether or not it is named below.
 
-> **`lymb-mini/` IS SUPERSEDED by the folded frame (Cam, 2026-12-22). DO NOT ORDER.** See `../build/MINI-BUILD.md`. Files kept for reference.
+> **`lymb-mini/` IS SUPERSEDED by the folded frame (Cam, 2026-12-22). DO NOT ORDER.** See `../../mini/arm/build/MINI-BUILD.md`. Files kept for reference.
 
 > **Every lymb and lymb-pro bone that holds an RS04 is wrong too (2026-12-22):** shoulder-bone, j4-body-knuckle, j4-out-knuckle.
 >
@@ -32,7 +32,7 @@
 > - `lymb-mini/elbow-bone`: the export didn't finish in 110 s, so it's unchecked.
 
 > **DO NOT MAKE `lymb-pro/shoulder-bone`, from any file (2026-12-22).** Besides its motor holes (above), it has four more faults:
-> - **Design:** the four Ø4.5 screw holes in the round plate at x 105 to 108.2 sit 26.0 mm from the centre, and the tube behind the plate has its wall from 22.2 to 27.9 mm. The tube covers about three quarters of each hole. The `.loon` has to change; it's on the list in [../REDESIGN.md](../REDESIGN.md).
+> - **Design:** the four Ø4.5 screw holes in the round plate at x 105 to 108.2 sit 26.0 mm from the centre, and the tube behind the plate has its wall from 22.2 to 27.9 mm. The tube covers about three quarters of each hole. The `.loon` has to change; it's on the list in [../../full/arm/REDESIGN.md](../../full/arm/REDESIGN.md).
 > - **Export (vcad main 96ad2432b):** leftover layers of faces lie on each other on the back of that plate (x = 105), outside the tube. There should be one face there. The mesh is closed, so the usual checks don't show it. vcad is looking for the cause.
 > - **Export, same build:** one of those four screw holes is filled solid, near y 18.4, z 113.6. The other three are open. Measured by vcad, and confirmed with a separate check against the `.loon`.
 > - **Export, same build:** dents of up to 0.36 mm near x 68.7.

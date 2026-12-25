@@ -23,7 +23,7 @@ Same loon dialect as muni-master-plan/hardware/gripper/gen_gripper.py (loon2vcad
 import argparse, math
 ap = argparse.ArgumentParser()
 ap.add_argument('--arm', default='rs00', choices=['rs00', 'el05'])
-ap.add_argument('--tool', action='store_true'); ap.add_argument('--gryp', action='store_true', help='gryp D tool-plate features (fab4/gryp/BOM.md)'); ap.add_argument('--knub', type=float, default=0, help='ball tool of this Ø instead of a blank plate'); ap.add_argument('--locked', action='store_true')
+ap.add_argument('--tool', action='store_true'); ap.add_argument('--gryp', action='store_true', help='gryp D tool-plate features (../../full/hand/BOM.md)'); ap.add_argument('--knub', type=float, default=0, help='ball tool of this Ø instead of a blank plate'); ap.add_argument('--locked', action='store_true')
 ap.add_argument('--only', default='', help='comma list of part names to emit (renders)')
 A = ap.parse_args()
 
@@ -154,7 +154,7 @@ if A.tool:
     tcut = [cyl(*polar(R_DP, A_DP[0]), zt - T_TP - 1, D_DP / 2 + 0.01, T_TP + 2),          # round bore
             tang_box(R_DP - 2.0, R_DP + 2.0, D_DP / 2 + 0.01, zt - T_TP - 1, zt + 1, A_DP[1]),  # diamond: radial slot
             tang_box(18.0, 24.0, BLK_HALF, zt - 1.6, zt + 0.1, 180.0)]                   # pad strip pocket
-    if A.gryp:   # gryp D (rose claude/gryp-beauty-618404 fab4/gryp/BOM.md). 180 deg button pocket dropped: 0.4 mm web under the pad pocket
+    if A.gryp:   # gryp D (rose claude/gryp-beauty-618404 ../../full/hand/BOM.md). 180 deg button pocket dropped: 0.4 mm web under the pad pocket
         zb = zt - T_TP
         for a in (20.0, -20.0, 140.0, -140.0):
             x, y = polar(17.5, a)

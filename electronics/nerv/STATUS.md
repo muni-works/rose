@@ -96,11 +96,11 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 - Arming: only after the stop button was seen open and closed once since power-on, `STOP_CLR` high.
 - Start: pre-charge through `R10` with all ports off, then the breaker, then the ports one after the other. Pre-charge is done in time (calculated, 120 ohm + 1 %, 25 uF: nine capacitors at +20 % and the small ones, 6 ms until `Q4` is on, 1.6 mA drawn): at 25 ms the bus is 0.3 V below the battery at 36 V and at 50.4 V. **That counts once `Q4` and `R10` are swapped; as drawn now it can be 1.6 V.** Closing the breaker onto what is left (simulated 2026-12-24, 2 to 8 nH in the loop): 0.2 V gives up to 8 A at the breaker's filter, 1 V 51 A, 1.6 V 82 A for 0.1 us, 3 V 157 A for 0.5 us. Its fast step is 78 A with about 1.2 us of delay, so from about 1.6 V on it might trip, below 1 V it can't. A trip here is the safe side. The pulse lasts 30 ms at least. Checked again on the bench.
 - Messages from the computer end: stop. Watchdog on the program itself.
-- **Only while the robot is held by the hoist** (a standing robot would collapse; the table of all stops is [`body/STOPS.md`](../../body/STOPS.md)): every stop that isn't the button or a fault on an arm's port (switching off, low battery, messages end): lower the arms gently first, up to 180 degrees at 60 degrees/s, about 4 s, then cut the ports. The button cuts at once, in hardware.
+- **Only while the robot is held by the hoist** (a standing robot would collapse; the table of all stops is [`mini/STOPS.md`](../../mini/STOPS.md)): every stop that isn't the button or a fault on an arm's port (switching off, low battery, messages end): lower the arms gently first, up to 180 degrees at 60 degrees/s, about 4 s, then cut the ports. The button cuts at once, in hardware.
 - `BRK_OK` low for 1 s: open the main breaker. **Test this on the bench before any motor is connected.**
 - **Brake self-test: after the breaker has closed, before the first port goes on.** `BRK_OK` high and `BRK_VS` in its range, otherwise the motors stay off. It finds an open `F3`, resistor or wire, not a dead `U22` or `Q8` ([PEAKS.md](PEAKS.md)).
 - **Bus above 51.5 V** (provisional): 0.1 s: the motors feed less power back, a standing leg keeps its torque. 1 s: normal Stop. 20 s in total within 5 minutes: breaker opens. Details in [PEAKS.md](PEAKS.md).
-- **Leg cable gets too warm** (rose's rule, coordinator's yes 2026-12-24, provisional until the strip has passed its bench step at 15 A in the closed cover). For each leg port, RMS current over 60 s: **warning at 12 A, stop at 15 A.** What the robot does then is in the table of all stops, [`body/STOPS.md`](../../body/STOPS.md) (branch `claude/mini-notes-2`, PR #293).
+- **Leg cable gets too warm** (rose's rule, coordinator's yes 2026-12-24, provisional until the strip has passed its bench step at 15 A in the closed cover). For each leg port, RMS current over 60 s: **warning at 12 A, stop at 15 A.** What the robot does then is in the table of all stops, [`mini/STOPS.md`](../../mini/STOPS.md) (branch `claude/mini-notes-2`, PR #293).
   - The port never switches itself off for this. Its hardware limit and the 15 A rule for all motors together stay as they are.
   - **A restart of the board must not wipe the history.** It keeps the value, or starts as if the strip were at the warning level, 12 A.
   - Computer missing or not answering: light and log only. On the first robot the hoist holds it and a person presses the button.
@@ -224,8 +224,8 @@ The list of all parts between pack voltage and logic, 40 today (`nerv.bridges.js
 
   | Port | Motors | Source |
   |---|---|---|
-  | `J11`, `J12`, a leg each | 4 RS06 (hip roll, pitch, yaw, knee), 2 RS00 (ankle) | rose, `body/PARTS-MINI.md` |
-  | `J13`, right arm and neck | 2 RS02 (J1, J2), 2 RS00 (J3, J4), EL05 (J7), EL05 in the hand, 2 RS05 (neck; gets no power from a port for now) | lymb, `arm/build/MINI-PARTS.md`; hand: `arm/tool/fab4/*/BOM.md`; neck: skul |
+  | `J11`, `J12`, a leg each | 4 RS06 (hip roll, pitch, yaw, knee), 2 RS00 (ankle) | rose, `mini/PARTS.md` |
+  | `J13`, right arm and neck | 2 RS02 (J1, J2), 2 RS00 (J3, J4), EL05 (J7), EL05 in the hand, 2 RS05 (neck; gets no power from a port for now) | lymb, `mini/arm/build/MINI-PARTS.md`; hand: `mini/hand/BOM.md`, `full/hand/BOM.md`; neck: skul |
   | `J14`, left arm and waist | the same arm and hand, RS02 (waist) | lymb, rose |
 
   Together 8 RS06, 5 RS02, 8 RS00, 4 EL05, 2 RS05.

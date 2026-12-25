@@ -39,7 +39,7 @@ V = os.environ.get('GRYP_V', '3')      # 3 = last joint (gryp3.py), 4 = wrist (g
 
 
 def make(size, opening, detail):
-    sys.path.insert(0, HERE)
+    sys.path.insert(0, os.path.join(HERE, '..', '..', 'shared', 'hand'))
     if V == '4':
         import gryp4
         return gryp4.Gryp4(size, opening, detail=detail)
@@ -48,7 +48,7 @@ def make(size, opening, detail):
 
 
 def alone(work, name, size, opening, az, el, spp, bare=False):
-    sys.path.insert(0, HERE)
+    sys.path.insert(0, os.path.join(HERE, '..', '..', 'shared', 'hand'))
     import gryp3 as G
     g = make(size, opening, bare)
     fn = os.path.join(work, name + '.loon')
@@ -89,7 +89,7 @@ def on_arm(work, name, size, opening, spp, az=-55.0, el=18.0, wrist=False, cw='b
     sys.path.insert(0, ARM); sys.path.insert(0, os.path.dirname(ARM))
     import render_v10 as R
     import rose_fork as F
-    sys.path.insert(0, HERE)
+    sys.path.insert(0, os.path.join(HERE, '..', '..', 'shared', 'hand'))
     import gryp3 as G
     skip = [['tool', 'sheet'], ['tool', 'nub']] + (['base', 'turret', 'yoke', 'upper', 'cable'] if wrist else [])
     p = 'm' if size == 'mini' else 'l'

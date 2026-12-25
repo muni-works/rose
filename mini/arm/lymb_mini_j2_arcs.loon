@@ -1,0 +1,34 @@
+; lymb mini: J2's stop, right arm. Two soft arcs that get squashed in a hard fall, and the lid that holds them. DO NOT MAKE, NOT RELEASED: calculated only, for the robot on the hoist.
+;
+; FRAME     as in mini/arm/lymb_mini_part3.loon: J2's axis is x 0, z 0. Angles from +x toward +z. The rear plate's outer face is y -28
+; ARC       3003-O, 1/8 inch sheet (3.175), AS BOUGHT, SOFT. NOT 5052, NOT 5083, not hardened. Waterjet or laser, burrs off, edges not rounded. Two per shoulder, the same piece: arc B is arc A turned over. Same on both arms
+;           r 29.7 to 33.5, both +-0.1, close to the outer wall so a light bump doesn't bend it, 70 degrees long +0/-0.2. The small hook at one end only keeps it from sliding, it carries nothing
+; LID       7075-T651, milled from one piece: roof 1.0, 2.0 thick over the inner wall, outer wall 1.7 with its foot 1.0 deep in the rear plate's groove. Left and right are mirror images
+;           the wall's INNER side r 33.7 +-0.05 from J2's axis, its foot outside r 35.40 0/-0.02. The arcs push it outward with up to 2,700 N
+; SCREWS    4x M3x8 countersunk, 12.9 (ISO 10642), flush, medium thread locker. LONGER ONES HIT THE BOTTOM
+; SWAPPING  rear cap off, wire coil lifted aside, four screws, lid off, then push the arcs out with the 2 mm hex key from the pocket behind them (part 3, inner wall at -10 degrees), fingers don't fit. New arcs after a hit that used them up
+; IMPORT    run with VCAD_LOON_PATH set to the repo root
+
+[let RAD 0.017453292519943295]
+[let pol [fn [r a] #[[* r [cos [* RAD a]]] [* r [sin [* RAD a]]]]]]
+[let arc [fn [r a0 a1 n] [map [fn [k] [pol r [+ a0 [/ [* [- a1 a0] k] n]]]] [range 0 [+ n 1]]]]]
+[let segs [fn [v] [map [fn [k] [let a [nth v k]] [let b [nth v [if [= k [- [len v] 1]] 0 [+ k 1]]]] [line [nth a 0] [nth a 1] [nth b 0] [nth b 1]]] [range 0 [len v]]]]]
+[let slab [fn [v y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 [segs v]]]]]
+
+; ---- arcs: a0 the pushed end, a1 the held end with the hook ----
+[let arc-o [fn [a0 a1] [let d [if [> a1 a0] 1.0 [- 0.0 1.0]]] [let h [- a1 [* d 6.4]]] [flatten #[[arc 33.5 a0 a1 35] #[[pol 27.7 a1] [pol 27.7 [- a1 [* d 3.9]]]] [arc 29.7 h a0 32]]]]]
+[pub let arc-a [slab [arc-o -56.6 13.4] -31.65 -28.475]]
+[pub let arc-b [slab [arc-o 33.6 -36.4] -35.8 -32.625]]
+
+; ---- lid: one profile through r and y, swept round in 2 degree steps ----
+[let L0 -55.6] [let L1 32.6]     ; roof. Ends 1 degree before the inner wall, so part 2's stem lands on the wall, not here
+[let W0 -54.5] [let W1 31.5]     ; outer wall. Starts 1.2 mm later: room for the radius at the prong's root
+[let ring [fn [r0 r1 a0 a1] [flatten #[[arc r1 a0 a1 44] [arc r0 a1 a0 44]]]]]
+[let roof [slab [ring 22.8 34.9 L0 L1] -37.3 -36.3]]
+[let thick [slab [ring 22.8 28.3 L0 L1] -36.8 -35.3]]
+; the wall's lead-in: 0.5 off its inner corner at both mouths
+[let wall [slab [flatten #[[arc 35.4 W0 W1 44] #[[pol 34.2 W1]] [arc 33.7 [- W1 0.9] [+ W0 0.9] 44] #[[pol 34.2 W0]]]] -36.4 -27.05]]
+[let cy [fn [r a rr y0 y1] [let p [pol r a]] [translate [nth p 0] y0 [nth p 1] [rotate -90.0 0.0 0.0 [cylinder-n rr [- y1 y0] 32]]]]]
+[let sink [fn [a] [let p [pol 26.0 a]] [translate [nth p 0] -37.5 [nth p 1] [rotate -90.0 0.0 0.0 [cone 3.1 1.7 1.4]]]]]
+[let holes [fold [union [cy 26.0 -50.0 1.7 -40.0 -30.0] [sink -50.0]] [fn [acc a] [union acc [union [cy 26.0 a 1.7 -40.0 -30.0] [sink a]]]] #[-20.0 0.0 26.0]]]
+[pub let lid [difference holes [union [union roof wall] thick]]]

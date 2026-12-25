@@ -1,0 +1,55 @@
+; lymb mini: the spacer between J7's motor and the hand, the printed clip that holds the hand's wire on J7's front, and the printed saddle for it on part 5. DO NOT MAKE, NOT RELEASED: calculated only.
+; Spacer and clip are the same on both arms, the saddle is mirrored. One each per arm.
+;
+; FRAME     J7's axis = z, 0 = the motor's front face, + = towards the hand. In the arm: z 0 at x 283.8, the arm's -y (back) = -y here
+; SPACER    7075-T651, turned, then milled. 35.0 +-0.05 long, both ends flat within 0.02 and parallel within 0.03. 29.6 across, so it stays on J7's turning disc (30) and off the fixed front.
+;           At the hand 32.0 across for the last 2 mm: that's the raised pad of the hand's arm half (mini/head/neck/chuk/arm-el05-lathe.loon). Weight-saving slots, edges rounded 0.5, the wire lies on them
+; PINS      three holes 4.1 across, 3.4 deep, over J7's own raised pins. At the hand three 4 mm dowels, 4 x 8, hardened, ISO 8734: 5 deep, 3.0 stand out (the hand's holes are 3.3 deep). Bore 4.0 H7, floor left under it
+; SCREWS    6x M4 cap head, 12.9, from the hand: 35 + 3.6 of metal in the hand + 2.8 of J7's 3.0 thread = 41.4. No such length is sold: M4x45 cut to 41.4 +0/-0.2, end chamfered. TOO LONG: stands on the bottom and clamps nothing.
+;           Measure the real thread depth on an EL05 first. Each must turn down to its head by hand
+; CLIP      printed, PETG or ASA, flat side on the bed, solid. Two M3x6 countersunk into J7's front, 22.5 degrees to both sides of the back, 4.2 go in (5.0 is all there is), heads flush: the wires pass right over one. The four wires lie flat on its outer wall and get a 2.5 mm cable tie round them and the wall
+; SADDLE    printed standing on its flat end (x 239.6), solid. NOT the same on both arms: the left one is the mirror image, lymb_mini_left.loon. Sits on the rim of part 5's disc on the outer side and
+;           leads the four wires from J4's bend round towards J7's plug. One 2.5 mm cable tie goes round disc, beam, saddle and wires at x 230 to 232.5
+; WIRE      way, lengths and ties: mini/arm/study/layout/cables.loon and SHEET.md, "Wire from J4 to the hand"
+; Round holes are drawn many-sided: the diameters written here count.
+; IMPORT    run with VCAD_LOON_PATH set to the repo root
+
+[use shared.robstride [holes EL05_OUT_PTS EL05_PIN_PTS ring-pts]]
+[material "al7075" 0.675 0.695 0.72 0.92 0.22]
+[material "print" 0.12 0.12 0.13 0.0 0.6]
+[let RAD 0.017453292519943295]
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let cz [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 96]]]]
+[let segs [fn [v] [map [fn [k] [let a [nth v k]] [let b [nth v [if [= k [- [len v] 1]] 0 [+ k 1]]]] [line [nth a 0] [nth a 1] [nth b 0] [nth b 1]]] [range 0 [len v]]]]]
+
+; ---- spacer ----
+[let slots [fold [bx 0.0 0.0 6.0 0.1 0.1 6.1] [fn [o k] [union o [rotate 0.0 0.0 [+ 30.0 [* k 60.0]] [bx 8.0 -2.0 4.6 20.0 2.0 28.8]]]] #[0.0 1.0 2.0 3.0 4.0 5.0]]]
+[let sp-holes [union [holes EL05_OUT_PTS 4.5 -1.0 40.0] [union [holes EL05_PIN_PTS 4.1 -1.0 4.4] [holes EL05_PIN_PTS 4.0 30.0 6.0]]]]
+[pub let spacer [difference sp-holes [difference slots [difference [cz 5.8 -5.0 40.0] [union [cz 14.8 0.0 34.0] [cz 16.0 33.0 35.0]]]]]]
+
+; ---- clip: ring sector on the fixed front (outside r 16.6), with a wall for the wires. Angle a from the back (-y), + towards +x ----
+[let sec [fn [r0 r1 a0 a1 z0 z1]
+  [let at [fn [r k] [let a [* RAD [+ a0 [* [- a1 a0] [/ k 24.0]]]]] #[[* r [sin a]] [- 0.0 [* r [cos a]]]]]]
+  [extrude 0.0 0.0 [- z1 z0] [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0
+  [segs [flatten #[[map [fn [k] [at r1 [* 1.0 k]]] [range 0 25]] [map [fn [k] [at r0 [- 24.0 k]]] [range 0 25]]]]]]]]]
+[let cs [ring-pts 2 20.75 -112.5 45.0]]
+[let csk [fold [holes cs 3.4 -1.0 8.0] [fn [o p] [union o [translate [nth p 0] [nth p 1] 0.3 [cone 1.6 3.3 1.7]]]] cs]]
+[pub let clip [difference [sec 19.8 24.0 37.0 44.0 -1.0 1.9] [union [sec 21.0 22.35 33.0 47.5 0.6 6.8] [difference csk [sec 16.6 22.6 -31.0 48.0 0.0 1.8]]]]]
+; ---- saddle, in the ARM's frame, right arm. It rides on the rim of part 5's disc (r 22, x 230 to 239.8), a foot behind the disc and J7's motor in front keep it from sliding ----
+; the wires' middle line across it: x y z, then the direction across the four wires. The first point is 3 mm of run-in
+[let way #[#[222.44 12.47 24.09 -0.51 -0.78 0.35] #[225.00 11.20 25.00 -0.51 -0.78 0.35] #[226.22 10.61 25.39 -0.49 -0.80 0.34] #[227.50 9.86 25.67 -0.59 -0.75 0.29] #[228.61 8.88 25.74 -0.69 -0.69 0.24] #[229.70 7.72 25.72 -0.72 -0.67 0.20] #[230.88 6.43 25.71 -0.74 -0.65 0.16] #[232.10 4.86 25.70 -0.82 -0.56 0.11] #[233.38 2.86 25.73 -0.86 -0.51 0.06] #[234.60 0.45 25.70 -0.92 -0.39 0.01] #[235.66 -2.53 25.51 -0.96 -0.29 -0.03] #[236.50 -5.80 25.14 -0.98 -0.19 -0.04] #[236.97 -9.18 24.57 -1.00 -0.09 -0.03]]]
+[let cx [fn [r x0 x1] [translate x0 0.0 0.0 [rotate 0.0 90.0 0.0 [cylinder-n r [- x1 x0] 128]]]]]
+; its side outline: x along the arm, h outward along the middle of the saddle, 78 degrees from the front
+[let outline [rotate -12.0 0.0 0.0 [translate 0.0 -20.0 0.0 [extrude 0.0 40.0 0.0 [sketch 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 [segs #[#[224.9 27.2] #[224.9 25.0] #[228.3 18.8] #[239.6 18.8] #[239.6 25.2] #[232.0 26.2]]]]]]]]
+[let wedge [extrude 14.6 0.0 0.0 [sketch 225.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 [segs #[#[8.6 14.9] #[17.0 29.4] #[-3.6 34.0] #[-2.1 19.6]]]]]]
+; the groove: 5.3 wide, floor 0.7 under the wires' middle, open to the outside
+[let sub [fn [a b k] [- [nth a k] [nth b k]]]]
+[let groove-at [fn [p] [let r [sqrt [+ [* [nth p 1] [nth p 1]] [* [nth p 2] [nth p 2]]]]] [let uy [/ [nth p 1] r]] [let uz [/ [nth p 2] r]]
+  [sketch [nth p 0] [nth p 1] [nth p 2] [nth p 3] [nth p 4] [nth p 5] 0.0 uy uz [segs #[#[-2.65 -0.7] #[2.65 -0.7] #[2.65 5.0] #[-2.65 5.0]]]]]]
+[let groove [loft [map groove-at way]]]
+[let tie [difference [cx 26.5 220.0 240.0] [cx 40.0 229.9 232.7]]]          ; the cable tie lies on the wires, not on the lips
+[let seat [union [cx 22.1 229.9 240.0] [cx 19.6 220.0 230.0]]]
+[pub let saddle [difference groove [difference tie [difference seat [intersection wedge outline]]]]]
+[root spacer "al7075"]
+[root [translate 40.0 0.0 0.0 clip] "print"]
+[root [translate -270.0 0.0 0.0 saddle] "print"]

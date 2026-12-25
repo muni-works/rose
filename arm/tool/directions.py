@@ -8,7 +8,7 @@ C "instrument"  : no shell. Black anodized plates grown into closed wings that h
 """
 import math, os, subprocess, sys
 import numpy   # before the path insert: this folder's numbers.py shadows the stdlib module numpy needs
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'shared', 'hand'))
 import gryp3 as G
 from gryp3 import *   # noqa
 from manifold3d import Manifold

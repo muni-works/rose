@@ -24,10 +24,10 @@ otherwise. Muni's overall plan, and where rose sits in it, is at
 
 | path | what it is |
 |---|---|
-| [`body/`](body) | The humanoid, mini and full. The real bodies are the Loon files in [`body/loon/`](body/loon), folded sheet metal inside printed shells, and they aren't ready to make yet. The older Python body and its fab package in [`body/fab/`](body/fab) (router-cut plate, printed skins) are **superseded: do not make**. |
-| [`head/`](head) | cortex, the head: a detachable module with the compute, battery, cameras, mics and a screen face, which docks on the neck or sits on a desk. Spec in [`SPEC.md`](head/SPEC.md); the "node" redesign, locked at v1.21 for a first print, in [`NODE-BRIEF.md`](head/NODE-BRIEF.md). |
+| [`body/`](body) | The humanoid, mini and full. The real bodies are the Loon files in [`full/body/`](full/body), folded sheet metal inside printed shells, and they aren't ready to make yet. The older Python body and its fab package in [`body/fab/`](body/fab) (router-cut plate, printed skins) are **superseded: do not make**. |
+| [`mini/head/`](mini/head) | cortex, the head: a detachable module with the compute, battery, cameras, mics and a screen face, which docks on the neck or sits on a desk. Spec in [`SPEC.md`](head/SPEC.md); the "node" redesign, locked at v1.21 for a first print, in [`NODE-BRIEF.md`](head/NODE-BRIEF.md). |
 | [`arm/`](arm) | lymb, a RobStride table arm that is also rose's arm. Current revision v10.8 ([`V10.8.md`](arm/V10.8.md)); v9 is kept bit-identical with a complete fab package. |
-| [`electronics/`](electronics) | The boards: [`nogn/`](electronics/nogn) (the brain), [`brain/`](electronics/brain) (superseded by nogn, kept for reference), [`nerv/`](electronics/nerv) (one per robot: power, stop and the motor buses; this board is for the mini, the full body needs its own power layout, see [`body/power/POWER.md`](body/power/POWER.md)), [`limb-controller/`](electronics/limb-controller) (superseded by nerv), and [`brand/`](electronics/brand) (logo footprints for board art). |
+| [`electronics/`](electronics) | The boards: [`nogn/`](electronics/nogn) (the brain), [`brain/`](electronics/brain) (superseded by nogn, kept for reference), [`nerv/`](electronics/nerv) (one per robot: power, stop and the motor buses; this board is for the mini, the full body needs its own power layout, see [`mini/power/POWER.md`](mini/power/POWER.md)), [`limb-controller/`](electronics/limb-controller) (superseded by nerv), and [`brand/`](electronics/brand) (logo footprints for board art). |
 | [`frog/`](frog) | frog, a 12-DoF research quadruped built from rose's limb module, cortex head, nerv and battery: sizing, CAD, renders, BOM and price ([`FROG.md`](frog/FROG.md)). Design study. |
 | [`sizing/`](sizing) | The size ladder ([`family.py`](sizing/family.py)) and the mega actuator sizing ([`MEGA-SIZING.md`](sizing/MEGA-SIZING.md)). |
 
@@ -84,7 +84,7 @@ Each height is anchored to something real and rounded to the nearest 50 mm.
 | **rose mega** | 2000 mm | 64.3 kg | rana-190 / -140 / -100 | Jetson AGX Thor | a lumberjack: taller *and* broader |
 
 The mini and full weights are part-by-part budgets of the current designs
-([`body/mass/MASS.md`](body/mass/MASS.md)); nothing has been weighed. The old figures came
+([`mini/mass/MASS.md`](mini/mass/MASS.md)); nothing has been weighed. The old figures came
 from `family.py`, which leaves out shells, screws, wiring, power boards and arm frames. The rest
 of this section still shows its older sizing.
 

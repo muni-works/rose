@@ -8,7 +8,7 @@
 A motor that brakes sends energy back, and nothing takes it: the battery counts as 0 (hart, audit) and nerv's input diode blocks. From 48 V up to the motors' limit of 60 V, nerv's own capacitors take 0.04 J with the limb ports off and 0.14 J with four on (next board, nerv's estimate). One quick arm or one wrong setting brings more than that.
 
 ## How much comes back in the support
-rose simulated it on 2026-12-23 (`body/sit/SIT.md`, `c89251b8`, 16 or more runs each, no motor measured):
+rose simulated it on 2026-12-23 (`mini/sit/SIT.md`, `c89251b8`, 16 or more runs each, no motor measured):
 
 **The rows with a sit are from the old legs.** There's no valid way to sit down for the new ones (coordinator, 2026-12-24), so nothing may count on it. How a session ends now: nerv's `STATUS.md`, "Ending a session".
 

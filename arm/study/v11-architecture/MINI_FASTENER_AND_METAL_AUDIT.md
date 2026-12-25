@@ -1,6 +1,6 @@
 # lymb mini — Folded Sheet-Metal & Fastener Audit
 
-> **Out of date since 2026-12-22.** It describes the frame before the front-mounted redesign, and its RS02 and RS00 screw data is wrong. Use `../../build/MINI-READINESS.md`.
+> **Out of date since 2026-12-22.** It describes the frame before the front-mounted redesign, and its RS02 and RS00 screw data is wrong. Use `../../../mini/arm/build/MINI-READINESS.md`.
 
 **Native Loon models:** `arm/lymb_mini.loon` (sculpted PA12 shell) and `arm/lymb_mini_folded.loon` (folded 5052-H32 C-channel skeleton + screw-level shell mounts).
 

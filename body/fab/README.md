@@ -1,6 +1,6 @@
 # mini v1 fab package
 
-> **SUPERSEDED: do not make anything in `plates/` or `shells/`.** Cam's rule is that Loon is the source for everything we make, so the real rose bodies are [`../loon/mini/`](../loon/mini) (mini) and [`../loon/`](../loon) (full). `make.py` draws an older, different body in Python. The files stay for reference.
+> **SUPERSEDED: do not make anything in `plates/` or `shells/`.** Cam's rule is that Loon is the source for everything we make, so the real rose bodies are [`../../mini/body/`](../../mini/body) (mini) and [`../../full/body/`](../../full/body) (full). `make.py` draws an older, different body in Python. The files stay for reference.
 >
 > **The Loon bodies aren't ready to make either.** Their motor mounts and chest shells carry their own do-not-make notices. Nothing here is a stand-in while those are fixed.
 >
@@ -23,7 +23,7 @@ From the Loon files on 2026-12-22, checked by the rose worker, who also exported
 | A foot contact sensor in the buying list, never designed | Neither body has one |
 | A buying list (`BOM.csv`) | Fastener and motor tables in the two `FASTENER_AND_METAL_AUDIT.md` files, not a buying list |
 
-Three older scripts still refer to these folders: `walk_keys.py` animates `vcad/mini/mini.vcad`, `harness_check.py` assumes `make.py` cuts the cable holes, and `vcad_export.py` writes `body/vcad`. Power (`body/power/`) and the mass budget (`body/mass/`) use neither folder.
+Three older scripts still refer to these folders: `walk_keys.py` animates `vcad/mini/mini.vcad`, `harness_check.py` assumes `make.py` cuts the cable holes, and `vcad_export.py` writes `body/vcad`. Power (`mini/power/`) and the mass budget (`mini/mass/`, `full/mass/`) use neither folder.
 
 Neither body has a way to fasten its shells: no bosses, laps or screws are modelled in this package, and none were found in the Loon.
 

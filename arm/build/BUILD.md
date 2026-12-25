@@ -36,7 +36,7 @@ One arm, one person. Everything a hardware hour needs is here; generated files c
 ### When motors land: build (~2 days) and measure (~1 day)
 
 > **Before any motor is enabled, at every start:** set its CAN timeout and read it back. It is off by default, and the arm falls when it fires.
-> Our scripts do this, but only the simulator has tested them: bench-test one unloaded motor first. See [MOTOR-TIMEOUT.md](MOTOR-TIMEOUT.md).
+> Our scripts do this, but only the simulator has tested them: bench-test one unloaded motor first. See [MOTOR-TIMEOUT.md](../../mini/arm/build/MOTOR-TIMEOUT.md).
 
 8. **Bench each motor alone** (48 V, current-limited supply, e-stop in line): set CAN ids 1,2,4,5,6,7 in RobStride
    Motor Studio, then `python3 measure/bringup.py scan`. **Measure the RS02 back-face and output thread depths now**

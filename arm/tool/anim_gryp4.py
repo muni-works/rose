@@ -10,6 +10,7 @@ sys.path.insert(0, HERE)
 import render_gryp3 as RG
 ARM = RG.ARM
 sys.path.insert(0, ARM); sys.path.insert(0, os.path.dirname(ARM))
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'shared', 'hand'))
 import render_v10 as R
 import rose_fork as F
 import gryp3 as G
