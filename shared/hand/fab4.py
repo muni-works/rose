@@ -21,10 +21,9 @@ import numpy as np   # noqa: before the path insert
 import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(HERE, '..', '..', 'arm', 'rig'))
 import gryp4 as G4
 import gryp3 as G3
-import elbow_rig as ER      # R12 DXF / SVG writers
+import dxf as ER      # R12 DXF / SVG writers
 from manifold3d import CrossSection, JoinType
 
 OUT = {'gryp': os.path.join(HERE, '..', '..', 'full', 'hand'), 'mini': os.path.join(HERE, '..', '..', 'mini', 'hand')}

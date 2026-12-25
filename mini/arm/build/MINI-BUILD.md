@@ -329,5 +329,5 @@ Not done yet. **For the two RS00 it becomes a step in `mini/FRICTION-TEST.md` ,*
 - **At 3 V at most, no bench supply:** two AA cells and 10 kΩ, or a capacitance meter. That the drive stays off at 3 V is my assumption. 10 kΩ instead of the 1 kΩ first planned, because that would be too fast to time by hand.
 - **The figure may be too high for 48 V, hardly too low:** ceramic capacitors lose capacitance as the voltage rises, electrolytic ones hardly. For nerv's transistors that's the safe side. **Where the motor's capacitance would help, don't count on it.**
 
-The scripts in `../../../arm/build/measure/` were written for earlier arms and haven't been checked against this one.
+The scripts in `measure/` were written for earlier arms and haven't been checked against this one.
 The kit-frame build plan this replaces is in git history (last at 8f7bb7f).

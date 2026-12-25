@@ -1,3 +1,0 @@
-; PROPOSED option A: head in a socket, no neck pitch. See head-options.loon.
-[use head-options [robot-a]]
-[robot-a 0.0 0.0]

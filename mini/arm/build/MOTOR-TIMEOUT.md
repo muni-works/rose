@@ -76,15 +76,15 @@ Cutting the power drops the arm as well.
 
 ## Our scripts
 **Bench-test one unloaded motor first.** The scripts set the timeout to 100 ms and have been tested only against the simulator.
-Start with `../../../arm/build/measure/bringup.py scan`, then `../../../arm/build/measure/bearing.py --moment 0` with nothing on the output. It is written for an RS04.
+Start with `measure/bringup.py scan`, then `measure/bearing.py --moment 0` with nothing on the output. It is written for an RS04.
 
-- **`../../../arm/build/measure/robstride.py`:** `enable_all()` stops every motor, sets and reads back every timeout, reads every position, and only then enables. If one motor is wrong or silent, none is enabled. `enable()` alone refuses unless that motor reads back exactly right.
-- **`hold.py`, `teach.py`, `rig_test.py`** keep sending while they wait for Enter. At the end, on Ctrl-C and on an error they hold until someone presses Enter to say the load is supported.
+- **`measure/robstride.py`:** `enable_all()` stops every motor, sets and reads back every timeout, reads every position, and only then enables. If one motor is wrong or silent, none is enabled. `enable()` alone refuses unless that motor reads back exactly right.
+- **`ask()` and `release()` in `robstride.py`** keep sending while they wait for Enter. At the end and on Ctrl-C they hold until someone presses Enter to say the load is supported.
 - **They start from where the arm is** and walk to the test pose at 0.3 rad/s.
 - **A motor that stops driving, faults or goes silent** stops the test with a loud message. At the release prompt the other joints are still held.
 - **`bearing.py`** keeps sending until the output is back at 0, then stops the motor.
 
 If the computer pauses for more than 100 ms, or the script is killed, the arm falls. Keep the rest under it.
 
-Tests, no hardware needed: `cd arm/build/measure && LYMB_SIM=1 uv run --with python-can python sim_bus.py`.
+Tests, no hardware needed: `cd mini/arm/build/measure && LYMB_SIM=1 uv run --with python-can python sim_bus.py`.
 The simulator assumes two things the manuals don't say: only frames to a motor reset its timer, and commands alone don't restart it.

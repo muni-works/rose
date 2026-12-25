@@ -38,7 +38,7 @@ BRK_BUS --+-- F_B --+-- plug 1 --- resistor 6.8 ohm --- plug 2 --+-- Q_B --- GND
 
 ## With hart's battery
 
-**The first robot runs on hart's battery** (Cam, 2026-12-23). The lab supply is only for the bench. **430 W holds. The thresholds are 0.2 to 0.3 V higher than asked for (53.3 and 52.6 V), so that even the lowest switch-off stays above 52.4,** by hand, against hart's figures (`battery/BMS.md`):
+**The first robot runs on hart's battery** (Cam, 2026-12-23). The lab supply is only for the bench. **430 W holds. The thresholds are 0.2 to 0.3 V higher than asked for (53.3 and 52.6 V), so that even the lowest switch-off stays above 52.4,** by hand, against hart's figures ([`battery/BMS.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/battery/BMS.md)):
 
 | | Battery | Room below the lowest switch-off, 52.6 V |
 |---|---|---|

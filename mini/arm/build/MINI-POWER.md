@@ -22,7 +22,7 @@
 
 - The last five rows are upper bounds, for a software fault or a jammed arm. The two "hardest normal" figures aren't the same movement: the new one drives J1 and J2 at their limits at the same time.
 - More detail, waist and neck: [currents for the program](../study/layout/SHEET.md#currents-for-the-program). **Other places on this page that speak of J2's two motors or 10 s averages are still about the older arm.**
-- Kt and peak torque are RobStride's. Winding resistance is from `../../../arm/thermal_v10.py`, ×1.3 for hot windings. Gears and driver at 85% and 14 W for idle electronics are guesses. Same method as rose's `mini/power/POWER.md`.
+- Kt and peak torque are RobStride's. Winding resistance is from `arm/thermal_v10.py`, ×1.3 for hot windings. Gears and driver at 85% and 14 W for idle electronics are guesses. Same method as rose's `mini/power/POWER.md`.
 
 ## Proposed torque limits
 | joint | motor | peak | **limit, each** | needed to hold 0.35 kg level |
@@ -62,7 +62,7 @@ Do this at every start, whatever the bench says about power-off.
 ### Average current
 **The controller also watches the 10 s average current.** It lowers the torque limits before the port would open, because an arm jammed at these limits can still draw too much together with the waist. Reducing torque can let the arm sag, so it should first stop moving and go to a pose that needs little torque.
 
-**Not written yet:** neither `../../../arm/build/measure/robstride.py` nor any controller sets these limits or watches the average.
+**Not written yet:** neither `measure/robstride.py` nor any controller sets these limits or watches the average.
 
 ## Holding limits and the low-torque pose
 For the controller, when the current has to come down or the arm is jammed (coordinator, 2026-12-22):

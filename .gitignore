@@ -1,14 +1,4 @@
 __pycache__/
 *.pyc
 .DS_Store
-electronics/limb-controller/*.kicad_prl
-electronics/limb-controller/route.log
-electronics/limb-controller/.best.*
-electronics/limb-controller/added.txt
-electronics/brain/route.vcad.log
 *.ckpt/
-electronics/brain/ddr_only.kicad_pcb
-electronics/brain/ddr_only.kicad_pro
-electronics/brain/search.csv
-body/out/
-body/.lymb/

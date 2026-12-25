@@ -1,12 +1,14 @@
 # chuk (tool changer) + knub (ball end) + gryp + gryp mini: design for review
 
+**Files named here under `arm/tool/` aren't in main any more.** They're under the tag [`mini-look-locked-2026-12-25`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/arm/tool).
+
 **Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../../electronics/BEFORE_FIRST_SESSION.md).
 
 > **DO NOT MAKE: wrong geometry in export (2026-12-22).** vcad drops or mangles cuts in these files. Don't slice, quote or order from them, or from any export of them:
-> - `../../arm/tool/chuk_el05.loon`, `../../arm/tool/chuk_rs00.loon`, `../../arm/tool/knub_lymb.loon`, `../../arm/tool/knub_mini.loon`, `../../arm/tool/knub_pro.loon`: the shared `chuk_ring` has wrong geometry in export, do not make. Small pieces are gone elsewhere. vcad warns ("the cut was missed") but still reports ok.
-> - `../../arm/tool/proto/chuk3_base.loon`, any STL or STEP of it, and anything sliced from it. vcad gives no warning at all. The stored STL, G-code and round 1 kit had the wrong shape and have been removed; `../../arm/tool/proto/PROTO.md` says what must pass before they come back.
+> - `arm/tool/chuk_el05.loon`, `arm/tool/chuk_rs00.loon`, `arm/tool/knub_lymb.loon`, `arm/tool/knub_mini.loon`, `arm/tool/knub_pro.loon`: the shared `chuk_ring` has wrong geometry in export, do not make. Small pieces are gone elsewhere. vcad warns ("the cut was missed") but still reports ok.
+> - `arm/tool/proto/chuk3_base.loon`, any STL or STEP of it, and anything sliced from it. vcad gives no warning at all. The stored STL, G-code and round 1 kit had the wrong shape and have been removed; `arm/tool/proto/PROTO.md` says what must pass before they come back.
 >
-> - `../../arm/tool/chuk3_el05.loon`, `../../arm/tool/chuk3_rs00.loon`: no warning at all. Both share the same bad `chuk_tool_plate`: about 15 mm³ is missing in total, mostly from the lugs (z -7.7 to -6.35), and the mesh is open. `chuk_adapter` is an open mesh with small slivers left in the leaf-spring reliefs. The leaf springs and `pad_arcs` match the design in shape, but their meshes are open too.
+> - `arm/tool/chuk3_el05.loon`, `arm/tool/chuk3_rs00.loon`: no warning at all. Both share the same bad `chuk_tool_plate`: about 15 mm³ is missing in total, mostly from the lugs (z -7.7 to -6.35), and the mesh is open. `chuk_adapter` is an open mesh with small slivers left in the leaf-spring reliefs. The leaf springs and `pad_arcs` match the design in shape, but their meshes are open too.
 >
 > The design is unchanged. Each part has its own cause and gets its own vcad fix, so a new vcad release alone doesn't clear this. Remove a note only after the fix for that part has landed and a point-by-point check of the new export against the design passes. Volume, open edges and a section view aren't enough.
 
@@ -17,7 +19,7 @@ when no tool is fitted, a round ball like the Booster K1's hands.
 Shop names (Cam, 2026-12-16): this doc's "mini / lymb / pro" are the shop's **lymb mini / lymb pro / lymb max**.
 gryp fits lymb pro and max; gryp mini fits lymb mini.
 
-- `../../arm/tool/gen_chuk.py` and `../../full/hand/gen_gryp.py` emit loon. Both evaluate with `loon2vcad` and render with `vcad-render`
+- `arm/tool/gen_chuk.py` and `../../full/hand/gen_gryp.py` emit loon. Both evaluate with `loon2vcad` and render with `vcad-render`
   (vcad-app @ 1ef2545, built locally).
 - `numbers.py` gives mass, force, payload and cost. Masses marked "geometry" are hand-computed from the drawn parts.
   Every cost is an estimate unless labelled.
@@ -26,12 +28,12 @@ gryp fits lymb pro and max; gryp mini fits lymb mini.
 
 | render | what |
 |---|---|
-| `../../arm/tool/chuk_rs00_locked_iso.png`, `../../arm/tool/chuk_rs00_open_iso.png` | RS00 arm half + tool plate, from below, locked / open |
-| `../../arm/tool/chuk3_rs00_locked_iso.png`, `../../arm/tool/chuk3_arm_face.png` | chuk v3 (lens mount, proposed): tool locked; arm face with claws, leaves, pogo holes, latch |
-| `../../arm/tool/chuk_ring_lugs.png` | chuk ring from below: 3 lugs with lead-in steps, stop tabs, detent grooves |
-| `../../arm/tool/chuk_arm_rs00_face.png`, `../../arm/tool/chuk_arm_el05_face.png` | arm half tool face: bolts, datum pins, 9-pos contact strip at 180° |
-| `../../arm/tool/knub_mini_iso.png` | knub ball Ø64 locked on the mini chuk (lymb/pro balls: `knub_*.loon`, render opt-in `KNUB_RENDER=1`, slow) |
-| `../../arm/tool/gryp_iso_open.png`, `../../arm/tool/gryp_section.png` (y=0), `../../arm/tool/gryp_drive_section.png` (x=0) | gryp at 100 mm open: racks, 20T pinion, hub, spacer, 688ZZ, guide bars |
+| `arm/tool/chuk_rs00_locked_iso.png`, `arm/tool/chuk_rs00_open_iso.png` | RS00 arm half + tool plate, from below, locked / open |
+| `arm/tool/chuk3_rs00_locked_iso.png`, `arm/tool/chuk3_arm_face.png` | chuk v3 (lens mount, proposed): tool locked; arm face with claws, leaves, pogo holes, latch |
+| `arm/tool/chuk_ring_lugs.png` | chuk ring from below: 3 lugs with lead-in steps, stop tabs, detent grooves |
+| `arm/tool/chuk_arm_rs00_face.png`, `arm/tool/chuk_arm_el05_face.png` | arm half tool face: bolts, datum pins, 9-pos contact strip at 180° |
+| `arm/tool/knub_mini_iso.png` | knub ball Ø64 locked on the mini chuk (lymb/pro balls: `knub_*.loon`, render opt-in `KNUB_RENDER=1`, slow) |
+| `arm/tool/gryp_iso_open.png`, `arm/tool/gryp_section.png` (y=0), `arm/tool/gryp_drive_section.png` (x=0) | gryp at 100 mm open: racks, 20T pinion, hub, spacer, 688ZZ, guide bars |
 
 **D27 source:** no D27 decision doc was found in `muni-master-plan` or `rose`.
 The only source is one line in the side-session notes (`nerv-ecosystem.md`): "two datum pins,
@@ -44,7 +46,7 @@ quarter-turn ring, 48 V + CAN-FD contacts, mate-last enable". The rest is my des
 - The arm side has two bolt patterns:
   - lymb and pro: J7 = RS00, 6× M3 on Ø27.
   - mini: J7 = EduLite 05, 6× M4 ▼3 on Ø24, level face (no spigot), its own 3× Ø4 pins on Ø17.7, 3 mm proud.
-  - Same part outline either way: `../../arm/tool/gen_chuk.py --arm rs00|el05`.
+  - Same part outline either way: `arm/tool/gen_chuk.py --arm rs00|el05`.
 
 The radial layout gives every feature its own ring, so nothing shares space with the motor's pins or bolts:
 
@@ -77,7 +79,7 @@ The spec assumed a $15–25 cap. At q10 this adds ~$9–19 per arm, ~0.3–0.6 p
 **Finish (Cam, 2026-12-17):** the chuk ring and adapter are **black anodized**, to match the gryp renders.
 The datum pins stay bare steel, and the tool plate finish isn't decided.
 
-**Bayonet** (v2, 2026-12-18, `../../arm/tool/gen_chuk.py`; modelled, nothing built):
+**Bayonet** (v2, 2026-12-18, `arm/tool/gen_chuk.py`; modelled, nothing built):
 
 v1 was wrong. Its wave spring sat between the adapter shoulder and the ring top, which pushes the ring, and so its lugs,
 away from the arm. It could never clamp a tool. v2 turns the spring round.
@@ -129,7 +131,7 @@ bottom face, out at r 29.2–32. A tool body must stay inside r 29 for the first
 2 mm spacer: Ø52/Ø30 × 2 is what gryp direction D uses. gryp v2 as drawn here breaks this rule (plate_top is 70 × 56).
 The knub ball clears it: it's only about r 12 at that depth.
 
-**gryp D tool plate** (`../../arm/tool/gen_chuk.py --tool --gryp`, same plate for gryp and gryp mini, from ../../full/hand/BOM.md on
+**gryp D tool plate** (`arm/tool/gen_chuk.py --tool --gryp`, same plate for gryp and gryp mini, from ../../full/hand/BOM.md on
 `claude/gryp-beauty-618404`):
 - 4× Ø3.4 holes, 90° countersunk from the top, at r 17.5, at ±20° and ±140°.
 - Ø6.5 × 3 underside pockets at r 19.25, at 0°, 90° and 270°.
@@ -140,7 +142,7 @@ Free bands for a pocket at r 19.25: about 80–118°, 242–280° and −2..+2°
 
 ## 1c. chuk v3: lens mount: **the chuk design (Cam, 2026-12-18: "go v3")**
 
-v2 (§1 and `../../arm/tool/gen_chuk.py`) is superseded. It stays in the repo for reference. The finish carries over: the arm half is black anodized.
+v2 (§1 and `arm/tool/gen_chuk.py`) is superseded. It stays in the repo for reference. The finish carries over: the arm half is black anodized.
 
 **Contact map, line-wide** (2026-12-18, wiring changed 2026-12-24).
 **An arm half or a tool's ring gets four wires only: 90 inside, 150 inside and the pair at 210.** The places marked "no wire" below stay empty,
@@ -162,7 +164,7 @@ from the higher angles.** Until 2026-12-23 the pads were drawn the other way rou
 - **EN switches nothing today.** The arm's cable has four wires: plus, minus and the CAN pair. So 48 V is on the arm's open contacts whenever its port is on. Where this file says the 48 V stays dead until EN closes, don't count on it. Fit or remove a tool only with the pack or bench supply unplugged.
 - `gen_chuk3.py` still draws the pins and pads under their old names. Parts and pads stay as they are, only the wires are left out.
 
-`gen_chuk3.py`; renders `../../arm/tool/chuk3_rs00_locked_iso.png` and `../../arm/tool/chuk3_arm_face.png`. Modelled only. The ring is gone: **the tool turns**,
+`gen_chuk3.py`; renders `arm/tool/chuk3_rs00_locked_iso.png` and `arm/tool/chuk3_arm_face.png`. Modelled only. The ring is gone: **the tool turns**,
 like a camera lens. J7 can make the turn itself (tool in a dock, J7 +45°), so tool changes need no hand. By hand you twist
 the tool, which leaves one fewer motion to learn.
 
@@ -255,7 +257,7 @@ The visible end becomes a plain Ø60 black disc with one button.
 
 **OUTDATED (2026-12-23):** the knub plates (`knub_*.loon`) are the v2 plate and don't fit chuk v3 or the new arm half. Not redrawn.
 
-**It's a tool: it mounts on the chuk like gryp does.** Arm end = chuk, always. `../../arm/tool/gen_chuk.py --tool --locked --knub D`.
+**It's a tool: it mounts on the chuk like gryp does.** Arm end = chuk, always. `arm/tool/gen_chuk.py --tool --locked --knub D`.
 
 - **Body:** one PA12 (MJF) print: the standard Ø52 tool plate with the 3 bayonet lugs and 2 datum bores,
   and a hollow ball of 2 mm wall hanging off it. Two pressed steel bushings in the datum bores.

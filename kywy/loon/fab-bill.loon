@@ -1,2 +1,0 @@
-[use fab [bill]]
-[root-named [bill] "petg-translucent" "bill"]

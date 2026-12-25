@@ -148,7 +148,7 @@ The strap's stretch is measured: 25 to 50 mm under 100 kg, the whole line.
   - **A battery in it only after one more test:** the strap, with the highest force it can put on the head, doesn't press on the cells, and the head stays on. That force isn't known, the simulation doesn't have it.
 
 ### Bow and lugs
-**DO NOT MAKE.** Drawn, calculated, and the exported files of both parts match the drawing (2026-12-23). Nothing built or tested. Drawing: [`support_mech.loon`](../body/loon/mini/support_mech.loon).
+**DO NOT MAKE.** Drawn, calculated, and the exported files of both parts match the drawing (2026-12-23). Nothing built or tested. Drawing: [`support_mech.loon`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/body/loon/mini/support_mech.loon).
 
 | Part | Made from | Weight |
 |---|---|---:|

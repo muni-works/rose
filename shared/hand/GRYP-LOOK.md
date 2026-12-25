@@ -1,12 +1,14 @@
 # gryp look pass: direction D "wrist"
 
+**Files named here under `arm/tool/` aren't in main any more.** They're under the tag [`mini-look-locked-2026-12-25`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/arm/tool).
+
 Status: design only. Nothing built, bought, quoted or cut. Every figure here is modelled or estimated.
 Cam picked the direction on 2026-12-16 ("stop A, D is the play") and LOCKED the details on 2026-12-18 ("lock gryp D details"), on the chuk v3 tool plate. Figures stay est / geometry until a build is measured.
 The v2 files (`../../full/hand/gen_gryp.py`, `../../full/hand/gryp.loon`, `numbers.txt`) are untouched.
 
 Shop names are used here: gryp fits lymb pro and lymb max, gryp mini fits lymb mini.
 
-## What was ugly (v2, `../../arm/tool/gryp_iso_open.png` and the shop's setup still)
+## What was ugly (v2, `arm/tool/gryp_iso_open.png` and the shop's setup still)
 
 - **It's a different product from the arm.** The arm is soft satin black; gryp is a bare silver box of plates bolted to its end.
 - **The mechanism is the outside.** Windows show the racks, pinion and guide bars. A blue camera block hangs under the palm.
@@ -27,7 +29,7 @@ Shop names are used here: gryp fits lymb pro and lymb max, gryp mini fits lymb m
 | C instrument | no shell, black winged plates | sketch only; still a plate box |
 | **D wrist (`gryp4.py`)** | **the motor stands inside the gripper's own wrist, on the tool axis** | **Cam's pick** |
 
-A, B and C are in `../../arm/tool/render/gryp3-directions.jpg`. Cam on A to C: "i like A, with B's integration ... integrating the
+A, B and C are in `arm/tool/render/gryp3-directions.jpg`. Cam on A to C: "i like A, with B's integration ... integrating the
 actuator into the gripper's wrist ... elegant mechanisms with an eye toward manufacturability and aesthetic".
 
 ## D: the design (`gryp4.py`, both sizes from one generator)
@@ -165,10 +167,10 @@ own tolerance, which the sheet doesn't give. Measure them on the motor before th
 | `gryp3.py` | direction A (stopped) and the shared helpers `gryp4.py` imports |
 | `fab4.py`, `full/hand/`, `mini/hand/` | fab package: DXF/SVG, STL, BOM, assembly, DFM, interference |
 | `numbers3.py`, `numbers3.txt` | mass, payload left, cost for A and D |
-| `../../arm/tool/directions.py` | the A, B, C sketches |
-| `../../arm/tool/render_gryp3.py` | hero renders (`GRYP_V=4` for D), 9-minute timeout each |
-| `../../arm/tool/render/gryp4-*.jpg` | D: alone (open, closed, bare), on lymb pro (open, closed, wrist), gryp mini (alone, on lymb mini, wrist) |
-| `../../arm/tool/render/gryp3-*.jpg` | A (three kept) and the A, B, C sheet; `gryp2-before-wrist.jpg` is v2 on the arm, from the shop stills |
+| `arm/tool/directions.py` | the A, B, C sketches |
+| `arm/tool/render_gryp3.py` | hero renders (`GRYP_V=4` for D), 9-minute timeout each |
+| `arm/tool/render/gryp4-*.jpg` | D: alone (open, closed, bare), on lymb pro (open, closed, wrist), gryp mini (alone, on lymb mini, wrist) |
+| `arm/tool/render/gryp3-*.jpg` | A (three kept) and the A, B, C sheet; `gryp2-before-wrist.jpg` is v2 on the arm, from the shop stills |
 
 Renderer: `vcad-render --photoreal` from vcad-fast @ 7b994687d, CPU. The lymb arm comes from the lymb-mini
 worktree's `arm/` (v10.8 skin, kit frame), read only.
@@ -189,7 +191,7 @@ Both still clear lymb pro (0.41 kg) and lymb mini (0.16 kg) payload left by 2x o
 
 - J7 accent ring: amber / muni orange (Cam via the shop session, 2026-12-17; he floated an RGB LED).
 - Chuk ring + adapter: black anodized, matching the renders (Cam, 2026-12-17).
-- Video: `../../arm/tool/render/gryp4-pick-place.mp4`, made by `../../arm/tool/anim_gryp4.py` (pose keyframes by IK, block follows the jaws; not a physics sim).
+- Video: `arm/tool/render/gryp4-pick-place.mp4`, made by `arm/tool/anim_gryp4.py` (pose keyframes by IK, block follows the jaws; not a physics sim).
 
 ## 2026-12-18: on chuk v3 (lens mount, Cam picked v3)
 - The chuk tool plate is now v3's Ø48 plate (`gen_chuk3.py --tool --gryp`, rose `claude/gryp-nub`). On v3 the pogo pins wipe
@@ -205,4 +207,4 @@ Both still clear lymb pro (0.41 kg) and lymb mini (0.16 kg) payload left by 2x o
 - `GRYP_CW=white` (or `LYMB_CW=white`) in `gryp3.py` MATS. It follows lymb V10.8 §5: the shell and jaws go #ECECE9 like the
   links, and the plates, drum and chuk stay black like the joints. The pad accent is unchanged.
 - Process: SLS PA12 natural white, or MJF PA12 dyed white (MJF natural is grey). Seal it: white PA12 marks.
-- Renders: `../../arm/tool/render/gryp4_white.png`, `../../arm/tool/render/mini4_white.png`.
+- Renders: `arm/tool/render/gryp4_white.png`, `arm/tool/render/mini4_white.png`.

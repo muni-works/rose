@@ -2,7 +2,7 @@
 
 **Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../electronics/BEFORE_FIRST_SESSION.md).
 
-> **The real rose bodies are the Loon files in [`../full/body/`](../full/body) (full) and [`body/`](body).** The Python body described below, with its plates and shells in [`../body/fab/`](../body/fab) and its exports in [`../body/vcad/`](../body/vcad), is superseded: don't make it. [`../body/fab/README.md`](../body/fab/README.md) lists what it has that the Loon bodies still lack. [`TO-WALKING.md`](TO-WALKING.md) says what the mini still needs before anything is made.
+> **The real rose bodies are the Loon files in [`../full/body/`](../full/body) (full) and [`body/`](body).** The Python body described below, with its plates and shells in [`body/fab/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/body/fab) and its exports in [`body/vcad/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/body/vcad), is superseded: don't make it. [`body/fab/README.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/body/fab/README.md) lists what it has that the Loon bodies still lack. [`TO-WALKING.md`](TO-WALKING.md) says what the mini still needs before anything is made.
 
 The rose humanoid: mini (100 cm, 22 DoF) and a full-size variant in the same design
 language, on RobStride actuators, with the cortex head from [`head`](head).
@@ -17,33 +17,33 @@ The scripts form one flat Python package: run them from this folder.
 
 | file | what it does |
 |---|---|
-| `../body/k1_design.py` | The look: a rounded housing round each joint, bones lofted between them. |
-| `../body/k1_structure.py` | The structure: plates, actuator mounts and shells, for `mini` and `full`. |
-| `../body/design.py` | Industrial-design rules over the packaging. |
-| `../body/quad.py`, `../body/leg.py`, `../body/body.py` | Actuator data and the leg geometry the humanoid was built from (they began as a quadruped leg). |
-| `../body/k1.py`, `../body/k1_teardown.py` | Booster K1 reference: its URDF and meshes, read from `~/Developer/booster_assets`. |
-| `../body/vcad_export.py` | Exports mini and full to vcad as loon assemblies, in [`../body/vcad/`](../body/vcad). |
+| `body/k1_design.py` | The look: a rounded housing round each joint, bones lofted between them. |
+| `body/k1_structure.py` | The structure: plates, actuator mounts and shells, for `mini` and `full`. |
+| `body/design.py` | Industrial-design rules over the packaging. |
+| `body/quad.py`, `body/leg.py`, `body/body.py` | Actuator data and the leg geometry the humanoid was built from (they began as a quadruped leg). |
+| `body/k1.py`, `body/k1_teardown.py` | Booster K1 reference: its URDF and meshes, read from `~/Developer/booster_assets`. |
+| `body/vcad_export.py` | Exports mini and full to vcad as loon assemblies, in [`body/vcad/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/body/vcad). |
 | [`TO-WALKING.md`](TO-WALKING.md) | **Start here for the mini:** every part that can't be made yet, what it waits for, and in what order. |
 | [`body/ASSEMBLY.md`](body/ASSEMBLY.md) | Putting the whole mini together, in order. Links to the arm's and the head's guides. |
 | [`BENCH.md`](BENCH.md) | What gets measured: motors by calliper, everything else on the finished robot in its support. |
 | [`SUPPORT.md`](SUPPORT.md) | What the overhead support for the mini must hold and do, and the order of the first squats. Do not make. |
 | [`WALKING-SOFTWARE.md`](WALKING-SOFTWARE.md) | Weights, joint limits and motor limits the mini's walking software needs. |
 | [`power/`](power/POWER.md) | Motor current per limb, pack current and braking energy, for mini and full. |
-| `../body/lymb_arms.py`, `../body/lymb_check.py`, `../body/lymb_rom.py` | The full body's arms are two Lymb Pros from [`../arm`](../arm): placement, masses and shoulder / waist loads, and the arm sweep against the body. See [`../body/LYMB.md`](../body/LYMB.md). |
-| `../body/rom_mini.py` | Range-of-motion sweeps: where each joint first collides. |
-| `../body/harness_check.py` | Every cable run clears every part, at rest and across head motion. |
-| `../body/hand_grasp.py`, `../body/duet.py`, `../body/walk_keys.py` | Hand closing on a can, the two-arm bench duet, and a walk animation from a K1 hardware trace. |
+| `body/lymb_arms.py`, `body/lymb_check.py`, `body/lymb_rom.py` | The full body's arms are two Lymb Pros from [`../arm`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/arm): placement, masses and shoulder / waist loads, and the arm sweep against the body. See [`body/LYMB.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/body/LYMB.md). |
+| `body/rom_mini.py` | Range-of-motion sweeps: where each joint first collides. |
+| `body/harness_check.py` | Every cable run clears every part, at rest and across head motion. |
+| `body/hand_grasp.py`, `body/duet.py`, `body/walk_keys.py` | Hand closing on a can, the two-arm bench duet, and a walk animation from a K1 hardware trace. |
 
-[`../body/SHOULDER.md`](../body/SHOULDER.md) is the shoulder design note.
+[`body/SHOULDER.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/body/SHOULDER.md) is the shoulder design note.
 
 ## Outputs
 
-- [`../body/fab/`](../body/fab): the mini v1 fab package (plates, shells, BOM, checks). Generated by
-  `../body/fab/make.py`; see its README before cutting anything.
-- [`../body/vcad/`](../body/vcad): the loon assemblies. Generated by `../body/vcad_export.py`. The committed
+- [`body/fab/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/body/fab): the mini v1 fab package (plates, shells, BOM, checks). Generated by
+  `body/fab/make.py`; see its README before cutting anything.
+- [`body/vcad/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/body/vcad): the loon assemblies. Generated by `body/vcad_export.py`. The committed
   export dates from 2026-10-21 and is older than the sources (2026-10-28):
   re-running it changes the mini's soles and some covers.
-- [`../body/renders/`](../body/renders): `body-node/` is the current pass (2026-10-28); `lineup/` puts
+- [`body/renders/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/body/renders): `body-node/` is the current pass (2026-10-28); `lineup/` puts
   mini, full and mega side by side at scale; `neck/`, `torso-v103/` and `deep-mini/`
   are earlier passes on the neck, torso and a deeper mini.
 
