@@ -48,13 +48,13 @@ Fine grid, 1 mm blocks. Each value is the average of the 40 mm3 with the most st
 - Shoulder plates: M4 into the uprights' edges. Tighten these before the cover goes on.
 
 ## Chest cover
-**DO NOT PRINT, export being checked.** Drawing: [`chest_cover.loon`](chest_cover.loon). ASA, wall 2.0 (measured 1.8 to 2.8). The outside is unchanged.
+**DO NOT PRINT, export being checked.** Drawing: [`chest_cover.loon`](chest_cover.loon). ASA, wall 2.0 (measured 1.8 to 2.8). The outside is the approved one, only the crease at z 92 is rounded, at most 0.33 mm flatter.
 
 | Piece | Grams |
 |---|---:|
-| Front half | 164 |
-| Rear half | 151 |
-| Battery hatch, on the robot's left | 26 |
+| Front half | 166 |
+| Rear half | 153 |
+| Battery hatch, on the robot's left | 27 |
 | Strip behind the handle | 5 |
 
 - **Seam** at x 0. Five tongues on the front half snap into the rear half: three on the right side, one on top of each shoulder.

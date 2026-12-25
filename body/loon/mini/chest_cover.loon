@@ -25,10 +25,10 @@
 [let max2 [fn [a b k] [let h [/ [hi2 0.0 [- k [abs [- a b]]]] k]] [+ [hi2 a b] [/ [* h h k] 4.0]]]]
 [let max3 [fn [a b k] [let h [/ [hi2 0.0 [- k [abs [- a b]]]] k]] [+ [hi2 a b] [/ [* h h h k] 6.0]]]]
 
-; ---- the chest below: half width, half depth in front and behind, by height ----
-[let WIDE  #[#[78.0 75.0] #[92.0 80.0] #[121.0 85.0] #[160.0 88.0] #[195.0 90.0] #[225.0 91.0] #[262.0 93.0]]]
-[let FRONT #[#[78.0 67.5] #[92.0 71.5] #[115.0 74.5] #[150.0 76.0] #[205.0 77.0] #[270.0 77.0]]]
-[let BACK  #[#[78.0 70.0] #[92.0 73.5] #[125.0 74.5] #[270.0 74.5]]]
+; ---- the chest below: half width, half depth in front and behind, by height. The bends at z 92 and 115 to 121 are rounded ----
+[let WIDE  #[#[78.0 75.0] #[86.0 77.857] #[88.0 78.541] #[90.0 79.163] #[92.0 79.723] #[94.0 80.222] #[96.0 80.659] #[98.0 81.034] #[112.0 83.448] #[115.0 83.942] #[118.0 84.387] #[121.0 84.785] #[124.0 85.135] #[127.0 85.438] #[130.0 85.692] #[160.0 88.0] #[195.0 90.0] #[225.0 91.0] #[262.0 93.0]]]
+[let FRONT #[#[78.0 67.5] #[86.0 69.786] #[88.0 70.331] #[90.0 70.825] #[92.0 71.267] #[94.0 71.657] #[96.0 71.996] #[98.0 72.283] #[106.0 73.326] #[109.0 73.695] #[112.0 74.021] #[115.0 74.303] #[118.0 74.541] #[121.0 74.735] #[124.0 74.886] #[150.0 76.0] #[205.0 77.0] #[270.0 77.0]]]
+[let BACK  #[#[78.0 70.0] #[86.0 72.0] #[88.0 72.463] #[90.0 72.854] #[92.0 73.170] #[94.0 73.414] #[96.0 73.585] #[98.0 73.682] #[125.0 74.5] #[270.0 74.5]]]
 ; ---- the top: one roll from the neck over the edge down to full depth ----
 [let T_TOP 343.6]                         ; height in the middle
 [let T_SIDE 18.0]                         ; lower by this much at y 83
@@ -69,7 +69,7 @@
   [body x yy [- z d]]]]
 
 ; ---- rings, closer where the surface bends more; directions in degrees from straight forward, one quarter ----
-[let HEIGHTS #[78.0 93.38 117.38 141.38 165.38 189.38 197.24 205.1 211.39 216.42 221.45 226.48 231.51 236.54 240.57 252.86 262.69 278.05 284.34 289.37 293.4 296.62 299.84 303.06 305.64 307.7 308.76 309.82 311.47 312.79 314.11 315.76 317.41 319.06 320.38 321.7 331.53 337.82 344.11 347.2]]
+[let HEIGHTS #[78.0 82.13 86.17 88.31 90.23 92.27 94.31 96.33 98.29 104.37 110.41 117.38 124.33 131.37 141.38 165.38 189.38 197.24 205.1 211.39 216.42 221.45 226.48 231.51 236.54 240.57 252.86 262.69 278.05 284.34 289.37 293.4 296.62 299.84 303.06 305.64 307.7 308.76 309.82 311.47 312.79 314.11 315.76 317.41 319.06 320.38 321.7 331.53 337.82 344.11 347.2]]
 [let QUARTER [concat #[0 4 8 12 16 20 24 27 30 32 34 36 38] [concat [range 40 70] #[70 72 74 76 78 80 82 84 86 88 90]]]]
 [let reach [fn [a z] [let c [cos [* D2R a]]] [let s [sin [* D2R a]]]
   [fold 0.0 [fn [lo k] [let m [+ lo [/ 130.0 [pow 2.0 [+ k 1.0]]]]] [if [< [inside [* m c] [* m s] z] 0.0] m lo]] [range 0 15]]]] ; halving, leaves 0.004 mm
@@ -152,7 +152,9 @@
 
 ; ---- screws at the bottom: M3x10 from below into the uprights' lower edges, at x 49 and -46, y 52 on both sides ----
 [let full [loft [map ring HEIGHTS]]]
-[let foot [fn [x0 x1 xs] [difference [sides [translate xs 52.0 70.0 [cylinder-n 1.7 20.0 32]]] [intersection full [sides [bx x0 45.0 78.0 x1 59.0 81.8]]]]]]
+; the feet stay 0.3 inside the wall and 0.2 above its lower edge, so no two faces lie on each other
+[let foot-room [scale 0.995 0.995 1.0 [loft [map ring #[78.0 84.5]]]]]
+[let foot [fn [x0 x1 xs] [difference [sides [translate xs 52.0 70.0 [cylinder-n 1.7 20.0 32]]] [intersection foot-room [sides [bx x0 45.0 78.2 x1 59.0 81.8]]]]]]
 
 ; ---- hatch for the battery, on the robot's left. Hooks behind the rear edge, two M2.5x6 flat head in front into brass inserts ----
 [let XX [map [fn [k] [+ -51.63 [* 5.17 k]]] [range 0 21]]]
@@ -160,7 +162,7 @@
 [let slab [fn [d0 d1] [loft [map [fn [z] [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [concat [map [fn [x] #[x [y-at [+ x 0.001] z d1]]] XX] [rev [map [fn [x] #[x [y-at [+ x 0.001] z d0]]] XX]]]]]]]] ZZ]]]]
 [let slab-in [slab 2.2 4.2]] [let slab-on [slab 1.0 4.0]]
 [let window [plan -60.0 30.0 88.5 211.0 6.0]]
-[let ledge-plan [difference window [plan -36.0 50.0 79.7 219.5 10.0]]]
+[let ledge-plan [difference window [plan -36.0 50.0 79.23 219.5 10.0]]]
 [let screw-at [fn [r0 r1 y0 y1] [fold-u [map [fn [z] [translate 38.0 y0 z [rotate -90.0 0.0 0.0 [cone r0 r1 [- y1 y0]]]]] #[105.0 195.0]]]]]
 [let Y_S #[[y-at 38.0 105.0 0.0] [y-at 38.0 195.0 0.0]]]
 [let at-screws [fn [f] [fold-u [map [fn [k] [translate 38.0 [nth Y_S k] [nth #[105.0 195.0] k] [rotate 90.0 0.0 0.0 f]]] [range 0 2]]]]]     ; its z runs inward from the outside
