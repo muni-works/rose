@@ -460,7 +460,7 @@ class Gryp4(G.Gryp):
         s.item('EduLite front standoffs', 'Ø7 / Ø3.2 x 7 round spacer, 6061 (bought; or turned)', 4, 0.0, 'mass in the standoff line')
         s.screw('top disc -> EduLite back face (3 of its 4x M3 depth 8 on Ø38.5, at 0/90/270; motor rotated +37 deg so holes land on 0/90/180/270)', 'M3', 3, s._stock(T + SHIM + 6.5, 'M3', exact_max=T + SHIM + 7.5), head='button', mat=AL)
         s.item('top disc shims', 'shim ring Ø3.2/Ø7, 1.0 + 0.1 / 0.2 (DIN 988), to make %.2f at assembly' % s.shim, 4, 0.3, 'est')
-        s.screw('chuk tool plate -> top disc (tapped), countersunk in the tool plate top. x10, NOT the x8 of the spines', 'M3', 4, 10, head='flat', note='the tool half counts it (numbers.py: pad strip PCB + 4x M3)')
+        s.screw('chuk tool plate -> top disc (tapped), countersunk in the tool plate top. x10, NOT the x8 of the spines' + ('. CUT TO 9.0 over all, or it presses on the motor' if s.size == 'mini' else ''), 'M3', 4, 10, head='flat', note='the tool half counts it (numbers.py: pad strip PCB + 4x M3)')
         s.fast[-1]['g'] = 0.0
         nh = 6 if s.size == 'gryp' else 3      # mini: 3 of the 6 (3.8 N.m cap; the pins carry the torque)
         s.nhub = nh

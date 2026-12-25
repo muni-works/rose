@@ -284,7 +284,8 @@ def assembly(g):
     if g.SLEEVE:
         S.append('Column: slide the sleeve down over the spines (gap pads on the spines\' outer faces) onto the flare, over the shell\'s spigot lip; drop the deck ring on the spine shoulders (tabs in its notches, cable notch at 180 deg).')
     S += ['Top disc: 3 shim stacks (%.2f nominal; shim so the disc lands on the %s without rocking) on the EduLite back face, the disc on top (spine tabs in its rim notches, cable through the notch), 3x M3 button heads at 0 / 90 / 270 deg into the back face.' % (g.shim, 'deck ring' if g.SLEEVE else 'shell lid'),
-          'Chuk tool plate: wire the EduLite lead to the pad strip through the tool-plate hole, then 4x M3 x 10 flat heads down into the tapped disc. The plate is 7 thick: M3 x 8 (the spines\' screws, or an older list) would hold on less than 2 mm of thread. Measure one before fitting: 10 long over all.',
+         ('Chuk tool plate: wire the EduLite lead to the pad strip through the tool-plate hole, then 4x M3 x 10 flat heads **cut to 9.0 over all** down into the tapped disc. Never the full 10: it comes out of the 2 mm disc and presses 0.7 into the motor\'s back, and the plate isn\'t tight. Cut, it ends 0.3 before the motor. No washer instead, the heads are sunk. M3 x 8 would hold on less than 2 mm of thread. Measure each one before fitting.' if g.size == 'mini' else
+          'Chuk tool plate: wire the EduLite lead to the pad strip through the tool-plate hole, then 4x M3 x 10 flat heads down into the tapped disc. The plate is 7 thick: M3 x 8 (the spines\' screws, or an older list) would hold on less than 2 mm of thread. Measure one before fitting: 10 long over all.'),
           'Bench check before firmware: turn by hand 0 to full open, no rub; then the firmware caps (gryp mini peak 3.8 N.m, jaw speed cap, metal <= 60 C).']
     return S
 

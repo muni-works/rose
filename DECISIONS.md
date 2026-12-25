@@ -29,7 +29,7 @@
 | 2026-12-23 | **Simplify: just motors, no clutches, no oil, no extra boards.** No new part, board, test or rule without Cam's yes | Cam | added features caused problems and cost time |
 | 2026-12-23 | **The goal is a full humanoid that walks freely, with its full arm range.** Running it in the support is a step on the way | Cam | |
 | 2026-12-23 | **The battery is a bought 48 V pack with its own BMS.** hart, our own pack and board, stops. nerv charges the pack when the robot is plugged in. The pack isn't picked yet | Cam | less to design |
-| 2026-12-23 | **The computer is an Orin NX on a bought carrier board, for now.** nogn stops. nerv is the only board we make | Cam | less to design |
+| 2026-12-23, corrected 2026-12-25 | **The computer is Cam's own Orin Nano Super dev kit, in the head, nothing else.** No Orin NX. nogn stops. nerv is the only board we make | Cam; corrected by the coordinator | less to design, and it's already here |
 | 2026-12-23 | **nerv goes back to rev A3** ([#45](https://github.com/muni-works/rose/pull/45)): its known faults get fixed, a small brake and a charging input are added | Cam | A3 was already routed |
 | 2026-12-23 | **Neck: one motor turns, one nods, straight on the joints.** Limits are set in the motors. How hard that can press on a finger is still to be shown | Cam | no clutches |
 | 2026-12-23 | **Shoulder: try a plain hidden end stop first,** instead of the coil spring under a wider sleeve | Cam | simpler |
