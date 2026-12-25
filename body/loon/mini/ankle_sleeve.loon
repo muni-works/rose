@@ -1,4 +1,4 @@
-; ankle_sleeve.loon -- the soft sleeve round the ankle, one piece per leg, cast in white silicone, Shore 20A, in a printed mould. Left leg drawn, the right one mirrored.
+; ankle_sleeve.loon -- the soft sleeve round the ankle, one piece per leg. Drawn for white silicone, Shore 20A; stretch fabric is the other choice, still open. Left leg drawn, the right one mirrored.
 ; DO NOT MAKE YET: calculated only, no real part measured.
 ; mm. Measured from the ankle's crossing point like foot_cover.loon: x forward, y left, z up. The calf cover's frame is this one moved by y 79, z -534.
 ; WALL      1.2, inside the calf's edge 0.75
