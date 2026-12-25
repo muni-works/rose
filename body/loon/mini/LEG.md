@@ -85,6 +85,14 @@ Drawing: `shin.loon`, parts `shin-l` and `shin-r`. It replaces `cnc-shin` of `le
 - **On the inside of the leg the metal fills the groove between knee and calf.** The cover goes over it.
 - Air: at least 1.2 mm to the ankle rods, 1 mm to both ankle motors. The metal clears the lower thigh from 0 to 110 degrees, checked every 5 degrees.
 
+### Calf cover
+Drawing: `shin_cover.loon`. **Do not print yet.** Front and rear half, left and right mirrored. It ends flat at z -392 for now: the knee part goes on there, in the same pieces.
+- **Shape:** one even curve from calf to ankle, 90 wide and 90 deep at most. Wall 1.8, 1.2 on a short strip beside the lower ankle motor.
+- **Weight:** 69 g per leg in ASA, without the knee part.
+- **Screws:** four M2.5x8 flat head per leg, all on the inside of the leg, into threads 7 deep in the shin. On the outside a hidden tongue holds the halves together.
+- **Margin of the shin at these threads:** 1.2 by hand, with three times the highest stress of the simulated falls there. They sit where the shin is least stressed.
+- **Air:** 1.6 mm to rods and rod ends, 0.5 round the lower motor's edge, which moves with the cover.
+
 ## New ankle
 Drawing: `ankle.loon`. It replaces the cranks, rods, cross, foot lugs and foot plate of `leg_mech.loon`, and fits `shin.loon`. **Do not make yet:** the exact STEP files are missing and nobody has measured a real motor.
 
