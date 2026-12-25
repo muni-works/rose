@@ -55,11 +55,11 @@
 | Neck bracket | same | 5052 sheet, 6 mm, folded | 1 | 166 |
 | Handle for the hoist | `loon/mini/handle.loon` | 7075, milled | 1 | 75 |
 | **Pelvis** | | | | |
-| Pelvis half | `loon/mini/pelvis_halves.loon` | 7075, milled | 2 | 315 |
+| Pelvis half | `loon/mini/pelvis_halves.loon` | 7075, milled | 2 | 299 |
 | Waist cage | same | 7075, milled | 1 | 263 |
 | Clamping ring, outer | same | 7075, 2 mm | 1 | 9 |
 | **Legs** | | | | |
-| Hip arm, left and right | `loon/mini/hip_arm.loon` | 7075, milled | 1 + 1 | 329 |
+| Hip arm, left and right | `loon/mini/hip_arm.loon` | 7075, milled | 1 + 1 | 325 |
 | Upper thigh, left and right | `loon/mini/thigh_upper.loon` | 7075, milled | 1 + 1 | 297 |
 | Lower thigh, left and right | `loon/mini/thigh_lower.loon` | 7075, milled | 1 + 1 | 514 |
 | Shin, left and right | `loon/mini/shin.loon` | 7075, milled | 1 + 1 | 559 |
@@ -68,7 +68,8 @@
 | Cross | same | 7075 | 2 | 32 |
 | Rod 1 and 2 | same | 7075, 8 mm round | 2 + 2 | 12, 4 |
 | Rod pin | same | 42CrMo4, turned | 4 | 8 |
-| Stop bar, 16 long | `loon/mini/pelvis_halves.loon` | 3003-H14, 5.5 mm round | 14, plus spares | 1.0 |
+| Stop bar, 16 long | `loon/mini/pelvis_halves.loon` | 3003-H14, 5.5 mm round | 10, plus spares | 1.0 |
+| Stop bar at hip forward/back, 16 long | same | 3003-H14, 4 mm round | 8, plus spares | 0.5 |
 | Stop bar, 14 long | `loon/mini/ankle.loon` | same | 8, plus spares | 0.9 |
 | **Arms** | | | | |
 | Shoulder plate | `../arm/lymb_mini_shoulder.loon` | 7075, 6.35 mm | 2 | 149 |
@@ -103,7 +104,7 @@
 |---|---|---:|---|
 | All covers: chest 351, pelvis 68, waist 45, legs 610, shoes 70, arms 554 | ASA | 1,698 | |
 | Head shell, neck cover, neck arms, battery holders | ASA | about 280 | |
-| Clips, saddles, pin holders. The legs' eight cable clips: 4 g | ASA | small | |
+| Clips, saddles, pin holders. The legs' eight cable clips: 4 g. The two plates over the hip cables: 3 g | ASA | small | |
 | **ASA together, without supports and failed prints** | | **about 1,970** | 3 spools of 1 kg, [$26.99](https://www.matterhackers.com/store/c/asa) each, read 2026-12-25, **out of stock:** $80.97 |
 | Two ankle sleeves 12 each, gripper pads | TPU 95A | 26 | 1 spool, [$25.99](https://store.anycubic.com/products/tpu-filament), search 2026-12-25 |
 | Gripper shells and jaws, both grippers | PA12, from a print service | 74 | quote needed |
@@ -139,6 +140,7 @@ Lengths are the drawings'. **Buy none before the thread depths of the real motor
 | M3x8 flat head | cranks 24, waist bearing 10, hip cover 4 | 38 | quote needed |
 | M2.5 flat head, 6 to 16 long | waist bearing 12, covers | about 42 | quote needed |
 | M2.5x6 flat head | cable clip on the lower thigh's ring | 2 | quote needed |
+| M2x5 flat head | plate over the hip cable | 4 | quote needed |
 | M2.5x12 for plastic | shoes | 4 | quote needed |
 | M6x12 extra low head, two cut to 11 | rod ends to cranks | 4 | quote needed |
 | M4 with nut, and M4 into the hub | angles 16, hub 8 | 24 | quote needed |
@@ -181,6 +183,8 @@ Lengths are the drawings'. **Buy none before the thread depths of the real motor
 |---|---:|---|
 | 16 AWG silicone, red and black: legs about 8 m, arms 7.2 m | 2 packs of 25 + 25 ft | [$35.58](https://www.ebay.com/itm/116996101322), search 2026-12-25: $71.16 |
 | 26 AWG silicone, two colors, for CAN: the same way | 2 spools of 50 ft | [$8.80](https://bntechgo.com/bntechgo-26-gauge-silicone-wire-spool-black-50-feet-ultra-flexible-high-temp-200-c-600v-26-awg-silicone-rubber-wire-with-30-strands-of-tinned-copper-wire-stranded-wire-for-model-battery/), some colors $9.34, search 2026-12-25: $17.60 |
+| Hip cables: 16 AWG ETFE, thin-walled, M22759/32-16, red and black | 1.6 m each | quote needed |
+| The same: 26 AWG, M22759/32-26, two colors | 1.6 m each | quote needed |
 | 20 and 22 AWG ETFE, elbow to hand | 3.4 m each | quote needed |
 | 22 and 26 AWG ETFE, neck | 4 + 4 wires | quote needed |
 | Plug XT30(2+2)-F, one per motor | 27 | [100 for $45.99](https://www.ebay.com/itm/285941576739), search 2026-12-25 |

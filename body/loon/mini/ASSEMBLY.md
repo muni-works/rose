@@ -1,4 +1,4 @@
-# Lymb mini: putting the whole robot together
+# Rose mini: putting the whole robot together
 
 **DO NOT MAKE YET.** Worked out from the drawings, never built. Everything to buy or make: [PARTS-MINI.md](../../PARTS-MINI.md). Arms: [their own guide](../../../arm/build/MINI-ASSEMBLY.md). Head and neck: [theirs](../../../head/ASSEMBLY.md). Hands: [gryp mini](../../../arm/tool/fab4/mini/ASSEMBLY.md).
 "Front" is the robot's front, "outside" is away from the middle. Left leg described, the right one mirrored.
@@ -9,7 +9,8 @@
 
 ## Before
 - Give each motor its CAN ID and let it turn once, alone on the bench.
-- Cut the soft aluminum bars, 5.5 mm: 14 of 16 mm, 8 of 14 mm with a coloured band. Never swap them, see [LEG.md](LEG.md).
+- Cut the soft aluminum bars: 5.5 mm round 10 of 16 mm and 8 of 14 mm with a coloured band, 4 mm round 8 of 16 mm. Never swap them, see [LEG.md](LEG.md).
+- Two hip cables: four wires of 0.8 m each, laid flat and tied every 40 mm with thin tape. Mark 130 mm from one end and 494 further on. [PELVIS.md](PELVIS.md), "Hip cable".
 - The crimps come last. Slide the cable clips on while the wires' ends are bare.
 
 ## 1. Thigh, twice
@@ -64,15 +65,18 @@ The robot hangs from the handle or stands in its support. One person holds the l
 
 | | Step | Screws |
 |---:|---|---|
-| 1 | Two 16 mm bars into each pelvis half. The hip arm's face keeps them in | |
-| 2 | Three 4 mm pins, whole leg on from outside | 6x M4x16, 12.9, from outside |
+| 1 | Hip cable: wind the piece between the marks into a coil smaller than 45 mm, lay it into the ring through the bridge's opening and let it spring open | |
+| 2 | Its short end out over the ring and down along the motor to the plug, first mark at the way out. In front on the left, behind on the right. **From there the strip runs down under the motor first** | |
+| 3 | Plate over the coil, slid in from below under the bridge | 2x M2x5 flat head |
+| 4 | Four 4 mm bars into each pelvis half. The hip arm keeps them in | |
+| 5 | Lay the long end into the notch in the hip arm's hub, second mark at the notch. Three 4 mm pins, whole leg on from outside, leg straight down | 6x M4x16, 12.9, from outside |
 
 ## 6. Leg cables
 Clips and way: [LEG.md](LEG.md), "Leg cable".
 
 | | Step |
 |---:|---|
-| 1 | **Pelvis to hip arm: not drawn yet** |
+| 1 | Hip cable over the arm's disc to the rear and down to the roll motor's upper plug. Crimps and plugs at both ends. The leg's cable starts in the same upper plug |
 | 2 | Four clips onto the bare cable. Roll motor's clip on top of its rear end, tie |
 | 3 | Ring clip onto the lower thigh, 1x M2.5x6 flat head from above. Leg straight or turned up to 30 degrees, then the key passes the roll motor |
 | 4 | Knee motor's clip, 40 degrees forward of the top. Leave 85 mm, then the upper ankle motor's clip, 35 degrees behind the top |
@@ -98,6 +102,6 @@ Clips and way: [LEG.md](LEG.md), "Leg cable".
 | 13 | Hands and head go on last, with everything unplugged | |
 
 ## Not settled
-- The cable from pelvis to hip arm.
+- How many swings the hip cable lasts.
 - Every torque that isn't written here.
 - Room for real plugs and crimps.

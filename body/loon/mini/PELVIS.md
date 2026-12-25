@@ -20,14 +20,14 @@ Drawing: `pelvis_halves.loon`, run like the other one. The old plate and bracket
 
 **Do not make. Calculated and simulated only, all on a 2 mm grid unless it says otherwise.** It replaces the rear plate and the waist bracket below. Load: falls on the hoist with 100 mm slack, soft aluminum bars at hip forward/back and sideways, both legs loaded at the same moment, plus the waist's 264 N.m both ways on top.
 
-- **Two parts, three pieces:** `pelvis-half` is made twice, the right one is the same part turned half round. `waist-cage` once. **Weight: 315 g per half, 263 g the cage, 893 g together** (from the exported files).
+- **Two parts, three pieces:** `pelvis-half` is made twice, the right one is the same part turned half round. `waist-cage` once. **Weight: 299 g per half, 263 g the cage, 861 g together** (from the exported files).
 - **Shape:** a ring in front of the hip-pitch motor and a tube round it. Tongues at 225 and 315 degrees join the halves, 2x M4 flat head each. The cage round the waist motor stands on top: ten posts, eight M4x16 class 12.9 (7 mm of thread) and two 4 mm pins with a pull-out thread per half. 4 instead of 5 mm, there's more metal round them.
 - **The motor goes into its half from the robot's middle,** its lugs run in channels. The earlier plan had the joint at the bottom, inside the motor's outline: the motor couldn't have been put in.
 - **Milled from 7075, with a reason:** ring, tube and the foot for the waist are one closed shape round the motor. Folded sheet can't carry the tilt of the hip motor in the room under the cover.
 
 | Case, 264 N.m on top of every fall, pins not counted | Halves | Cage | Worst waist screw | Worst ring screw |
 |---|---:|---:|---:|---:|
-| all screws tight | 2.14 | **1.50** | 3.9 kN | 3.2 kN |
+| all screws tight, halves as now drawn, with the hidden cable (1 mm grid, compared with the old shape) | 1.7 | **1.50** | 3.9 kN | 3.2 kN |
 | worst waist screw loose, before the waist joint was redrawn | 2.2 | 1.45 | 4.6 kN | 3.6 kN |
 
   **Falls as they really came,** hardest bars and a heavy head included, calculated with a sharp corner and an 8 mm flange, so a bit low for the cage: halves 2.8, cage 2.3. Worst waist screw loose: 2.6 and 1.8. The waist's stop itself saw up to 315 N.m there.
@@ -46,20 +46,19 @@ Drawing: `pelvis_halves.loon`, run like the other one. The old plate and bracket
 
 - **Screws:** M3x10 flat head class 12.9, 1.2 N.m, medium threadlocker, a paint mark on all six. The two lowest holes stay empty on purpose.
 - **A loose ring screw found:** screws and threads get checked before the next session. If one came loose in a fall, all of that ring's screws are changed.
-- **Any ring screw missing, or the bar at the forward/back stop missing: no session.** Without that bar the block is at 0.8 and the nose on the hip arm at 1.2 (0.5 mm grid). With it at 1.7 and 1.5.
-- **Forward/back stop:** the bar swells from 5.5 to about 6.6 mm when it's squashed (by hand), in a gap 7 high. The ring gets a groove 1.2 deep under its free part.
+- **Any ring screw missing, or a bar at the forward/back stop missing: no session.**
+- **Forward/back stop:** two bars side by side in each, 4 mm round, 16 long. The pockets are 6.2 and 4.4 deep, so the nose meets both together. They lie open upward, the hip arm keeps them in.
 - **Heat:** the pitch motor sits under a closed cover. By hand 35 to 40 degrees above the room in long walking, a rough guess. **On the list for the first sessions: read the motor's own temperature.**
 - **If the ring's joint opens for a moment in a hard fall:** the ring's bore sits close round the motor's own fixed ring, 52 mm wide and 1.5 high. The hardest sideways force was 3.35 kN, about 54 MPa there (by hand), even if the screws held nothing sideways. Bore it after measuring the real motors: their ring plus 0.02 to 0.04.
-- **Stop blocks:** at the top of the ring, 31 to 61 and 119 to 149 degrees, the hip arm's nose at 235 when standing. Up to 36.5 mm from the motor's axis, so they stay inside the opening of the cover. 1.72 with the hardest load on the bar, 0.72 without it (0.6 mm grid).
-- **Pushing a bar out from behind** needs a 2 mm hole behind it. The bar then presses with 349 instead of 303 MPa at 7.2 kN. By hand the first dent starts at 1.25 times that, the metal round it gives way at 2.3 times.
+- **Stop bridge:** both stops are the ends of one bridge over the cable, 31 to 149 degrees, the hip arm's nose at 235 when standing. It stands on a wall outside the cable, which goes on 20 degrees in front of each stop. 1.5 with the hardest load on the bars (0.6 mm grid, worst 5 mm3).
 - **Changing a hip-pitch motor,** tried on the drawing with the tools as solid shapes (3 mm key with a 20 mm short leg, pin puller 7 mm across, 2.5 mm driver with a 20 mm handle):
-  1. Robot on the hoist, power off, covers off. Hold the leg, take out the six M4 of the hip arm, take the leg away. Pull both plugs.
+  1. Robot on the hoist, power off, covers off. Hold the leg, take out the six M4 of the hip arm, take the leg away. Plate off, 2x M2, push the cable's coil small and take it out. Pull both plugs.
   2. Take out the four M4 on that half of the cage. The key swings 85 degrees at least, 60 are needed. Pull the two pins.
   3. Take out the four M4 of the tongues, from outside.
   4. Slide the half out sideways with its motor. Cage, waist motor and the other half stay. **Nobody touches the other leg meanwhile.**
   5. On the bench: six M3, motor out towards the middle. New screws, new threadlocker, paint marks.
 - **Hip cover:** `pelvis_cover.loon`, front and rear shell, printed in ASA, 34 g each. **Do not print yet:** first the real motors get measured. Wall 1.8 mm, about 1.5 in two small spots of the front shell. Two M3x8 flat heads per shell, one on each side, from below into the threads of the pelvis halves; nothing shows from the front or the side. Where the shells meet, tongues hold them at the top. The shape is the approved one, nowhere more than 0.04 mm further out. About 0.5 mm of air to the metal and the motors, except at the screw pads, which sit on it. Both exported files are closed and match the drawing to 0.25 mm.
-- **Exported files, compared with the drawing:** half 112,117 mm3, cage 93,770, outer clamping ring 3,217. All closed, nowhere more than 0.13 mm apart. **No exact STEP yet, so do not order.**
+- **Exported files, compared with the drawing:** half 106,559 mm3, cage 93,770, outer clamping ring 3,217. All closed, nowhere more than 0.19 mm apart. **No exact STEP yet, so do not order.**
 - **Open:** the housing's metal (measuring list, RS06, lines 16 and 17), the exact STEP files. The waist saw up to 315 N.m in the falls, its stop is worked out for 264.
 
 ## Waist joint
@@ -82,15 +81,25 @@ Drawing: `waist_cover.loon`. **Do not print yet.** The oval Cam picked. One ring
 - **Margin:** the cage gets no new holes, it stays at 1.50.
 - **Leg cables:** a flat strip in front and one behind, between cage and cover, 0.7 of air outside. For them there's a notch inside the hip cover's top edge and a bevel at the lower edge of both chest uprights. Neither shows.
 
+## Hip cable
+Drawing: `pelvis_halves.loon` (ring, bridge, `cable-plate`), `hip_arm.loon` (notch in the hub). Nothing shows from outside.
+
+- **Strip:** four wires side by side, tied flat, 1.8 thick, 4.4 wide. Two 16 AWG for power, thin-walled M22759/32-16 (1.73 mm, 150 C, same gauge as the rest of the leg). Two 26 AWG of the same kind for CAN, on top of each other.
+- **Way:** from the pitch motor's plug, front on the left leg and rear on the right, along the motor, out over the ring, coiled in front of the motor, through the notch in the hip arm's hub, over the bridge, round the arm's disc to the rear, down to the roll motor's upper plug. The leg's own cable starts in that plug.
+- **Coil:** 494 mm between way out and notch, 10 more or less is fine. 2.5 turns at one end of the swing, 3 at the other. From the way out it first runs down under the motor, on both legs.
+- **Calculated for the whole swing and 3 degrees past each end:** the layers always fit between hub and wall, bends 20 mm or more. At the way out 8 mm, in the notch 6, those don't move.
+- **Plate:** 0.6 mm ASA over the coil, 2x M2x5 flat head.
+- **Changing the strip:** covers off, both plugs off, leg off (6x M4), plate off. Push the coil small, take it out through the bridge's opening. New one: [ASSEMBLY.md](ASSEMBLY.md), section 5.
+
 ## New hip arm
 Drawing: `hip_arm.loon`, parts `hip-arm-l` and `-r`. It replaces `cnc-hip-arm-l/r` of `pelvis_mech.loon`. **Do not make yet:** the exact STEP file is missing and nobody has measured a real motor.
 
-- **329 g each** (117.2 cm3), one piece, milled 7075-T651. The 10.5 mm step to the pitch motor's disc is part of it, no loose ring.
+- **325 g each** (115.6 cm3), one piece, milled 7075-T651. The 10.5 mm step to the pitch motor's disc is part of it, no loose ring.
 - **Why milled:** it turns a corner between two motors at a right angle, with 12 mm of room in front of the lower one. Folded it needs 8 mm of steel and weighs about twice as much.
-- **Margin 1.57** against yielding, calculated on the drawing's own shape, 1 mm grid, with the simulated hoist falls. The worst spot is behind the plate, above the roll motor. **The 11 mm rounding there must be made as drawn.**
-- **Stops:** the nose for forward/back has 1.5 where the bar presses, the slot for sideways 2.0 (0.5 mm grid, worst 5 mm3, 172 N.m).
+- **Margin 1.50** against yielding, calculated on the drawing's own shape, 1 mm grid, with the simulated hoist falls. The worst spot is behind the plate, above the roll motor. **The 11 mm rounding there must be made as drawn.**
+- **Stops:** the nose for forward/back has 1.7 where the bars press, the slot for sideways 2.0 (0.5 mm grid, worst 5 mm3, 172 N.m).
 - **Screws:** pitch motor 6x M4x16 class 12.9 from outside and three 4 mm pins, worst screw about 3.8 kN by hand. Roll motor 8x M3x16 flat head from the front, about 1.2 kN.
-- **Air over the whole swing, 50 back to 120 forward:** 1.0 mm to the pelvis half, 1.4 to its cover. The nose ends at 31.5 mm from the axis, longer it hits the cover's bottom edge.
+- **Air over the whole swing, 50 back to 120 forward:** 0.5 mm to the pelvis half's bridge and the cable's plate, 1.4 to the cover. The nose ends at 31.5 mm from the axis, longer it hits the cover's bottom edge.
 - **Both exported STL files match the drawing:** nowhere more than 0.01 mm apart.
 
 ### Hip arm covers
@@ -99,7 +108,7 @@ Drawing: `hip_arm_cover.loon`. **Do not print yet.** Outer and inner piece, left
 - **Seam:** straight down the back, in line with the leg top's inner edge.
 - **Weight:** 57 g per leg in ASA.
 - **Screws:** outer piece one M2.5x16 from behind and one M2.5x8 from the front, inner piece one M2.5x8 from the front and two hidden tongues. All flat head, into threads 7 deep in the hip arm. The front ones sit behind the thigh's front cover. The one behind shows, flush.
-- **Margin of the hip arm with these threads:** 1.57, unchanged.
+- **Margin of the hip arm with these threads:** 1.50.
 - **Order:** outer piece from outside, inner piece from between the legs with the leg swung out at least 20 degrees, then the thigh's covers.
 - **Air:** 0.5 to the metal it sits on, 0.2 in one corner, 0.8 to the upper thigh from 24 in to 46 out, 1.0 to the thigh covers, 0.8 to the pelvis cover from 50 back to 120 forward.
 

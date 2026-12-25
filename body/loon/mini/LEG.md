@@ -43,7 +43,7 @@ Motors per leg: RS06 at hip pitch, hip yaw and knee, two RS00 at the ankle. Hip 
 - **The bridge may reach 20 mm behind the pin only in the middle, 22 mm to each side.** Wider, the inner rod hits it with the toes up.
 - **Foot part with the bars at 20: to be calculated again.**
 - No wire behind the knee between the thigh and calf covers.
-- **Bars, two lengths, 5.5 mm stock, 11 per leg.** Seven of 16: two in the pelvis half, two in the hip arm, the knee's rear pocket, two in the shin's bridge. Four of 14: the knee's front pocket, the pocket in its nose, two in the foot. Never swap them. A 16 at the ankle side starts the stop about 6 degrees early, at 11, and the foot hits it while walking. A 14 at the hip starts it about 4 degrees late. The 14 has a coloured band at its free end. **After fitting, measure: 11 mm sticks out for a 16, 9 for a 14.**
+- **Bars, 5.5 mm stock, two lengths, 9 per leg, and four of 4 mm in the pelvis half, 16 long.** 5.5 mm: five of 16: two in the hip arm, the knee's rear pocket, two in the shin's bridge. Four of 14: the knee's front pocket, the pocket in its nose, two in the foot. Never swap them. A 16 at the ankle side starts the stop about 6 degrees early, at 11, and the foot hits it while walking. The 14 has a coloured band at its free end. **After fitting, measure: 11 mm sticks out for a 16, 9 for a 14. At the pelvis 9.8 at the inner bar, 11.6 at the outer one.**
 - **A squashed bar gets thicker,** by hand 5.5 to about 6.6 mm at 25 % shorter. In the simulated falls they get at most 13 % shorter (knee, 2.3 degrees), so about 6.1 thick. **At least 0.7 mm free all round the free part, at every place,** measured in the exported file. That's enough for the full 6.6.
 - **Stop at hip forward/back, leg turned 45 either way and tilted 24 in to 48 out:** nothing on the thigh comes closer than 27 mm (simulated shapes, not measured).
 - **Weight that could still come off, nothing cut now,** guesses per robot: pelvis halves 100 g, chest deck 100, lower thigh round the knee motor 100, shin 80, foot plate 50. The chest deck first: it gets drawn at the thickness it needs.
@@ -207,5 +207,5 @@ Thread depths are the motor maker's, not measured. Check every screw length on a
 For the whole robot, step by step: [`ASSEMBLY.md`](ASSEMBLY.md).
 
 ## Still open
-- **Cable from the pelvis to the hip arm:** not drawn yet. From the hip arm down to the ankle: "Leg cable". A short in one of the cables switches the whole robot off, and then it falls.
+- **Cables:** pelvis to hip arm is in [PELVIS.md](PELVIS.md), "Hip cable", from there to the ankle in "Leg cable". A short in one of the cables switches the whole robot off, and then it falls.
 - **Old lower thigh `cnc-thigh-lower`: the left one is made by mirroring the measured file of the right one.** The new one doesn't need that.
