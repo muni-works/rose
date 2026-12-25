@@ -1,0 +1,75 @@
+; !! DO NOT MAKE: draft. Real motors to be measured, exact STEP file missing !!
+;
+; thigh_upper.loon -- rose mini, new upper thigh: from the hip-roll motor's output in front down and under that motor to the hip-turn motor's output.
+; Replaces cnc-thigh-upper in leg_mech.loon. Run with VCAD_LOON_PATH=<repo root>. mm. x forward, y left, z up from the waist's zero, standing.
+;
+; PARTS  thigh-upper-l, thigh-upper-r   one each, mirrored. Milled 7075-T651
+; WHY MILLED   an angle with a hub on each leg, 12 and 10 thick. The corner carries the whole load, a folded one would have to be soft metal
+; MOTORS roll RS06: output disc against the front hub at x 20.5. Turn RS06: output disc against the lower hub at z -191.5.
+;        Each 6x M4x16 class 12.9, 11.5 of metal under the heads, NOT longer. Three 4 mm pins each, required
+;        The lower six go in first, from above. The roll motor sits over them afterwards
+; SIDEWAYS STOP   the nose under the front hub runs in the hip arm's slot (hip_arm.loon)
+; TURN STOP   the lower plate's two edges at 50 degrees meet the blocks on the lower thigh's ring (thigh_lower.loon) at 45 degrees of turn. Bevelled 3 below, for the blocks' rounding
+[use shared.robstride [RS06_OUT_PTS RS06_PIN_PTS]]
+[let D2R 0.017453292519943295]
+[let YR 78.0] [let ZR -130.0]             ; hip-roll axis. The turn axis is at x 0, y 78
+[let X_O 20.5] [let Z_O -191.5]           ; the two output discs
+[let X0 33.0] [let X1 45.0]               ; front plate
+[let Z0 -184.0] [let Z1 -174.0]           ; lower plate
+[let W 39.0]                              ; half width at the corner
+
+[let neg [fn [v] [- 0.0 v]]]
+[let fold-u [fn [v] [fold [nth v 0] [fn [a b] [union a b]] [slice v 1 [len v]]]]]
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let ext-y [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let ext-z [fn [pts z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten pts]]]]]]]
+[let ext-x [fn [pts x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let arc [fn [cu cv r a0 a1 n]
+  [map [fn [k] [let a [* D2R [+ a0 [* [- a1 a0] [/ [* 1.0 k] n]]]]] #[[+ cu [* r [cos a]]] [+ cv [* r [sin a]]]]] [range 0 [+ n 1]]]]]
+; round the roll axis, along x, and round the turn axis, along z
+[let cx [fn [r x0 x1] [translate x0 YR ZR [rotate 0.0 90.0 0.0 [cylinder-n r [- x1 x0] 128]]]]]
+[let cz [fn [r z0 z1] [translate 0.0 YR z0 [cylinder-n r [- z1 z0] 128]]]]
+[let holes [fn [pts r z0 z1] [fold-u [map [fn [p] [translate [nth p 0] [nth p 1] z0 [cylinder-n r [- z1 z0] 32]]] pts]]]]
+[let on-roll [fn [o] [translate X_O YR ZR [rotate 0.0 90.0 0.0 o]]]]
+[let on-turn [fn [o] [translate 0.0 YR Z_O o]]]
+[let sy [fn [d] [+ YR d]]]
+
+; ---- room under the cover, seen from above: front 46.5, sides 44, exponent 2.5 ----
+[let sgn [fn [v] [if [< v 0.0] -1.0 1.0]]]
+[let room [ext-z [map [fn [k] [let a [* D2R [* 3.0 k]]] [let c [cos a]] [let s [sin a]]
+  #[[* [* 46.5 [sgn c]] [pow [abs c] 0.8]] [+ YR [* [* 44.0 [sgn s]] [pow [abs s] 0.8]]]]] [range 0 120]] -200.0 -90.0]]
+
+; ---- front plate: round at the motor, wider toward the corner ----
+[let R_F 26.0]
+[let front [union [cx R_F X0 X1] [ext-x #[#[[sy -25.0] [+ ZR 0.7]] #[[sy [neg W]] -174.5] #[[sy [neg W]] Z0] #[[sy W] Z0] #[[sy W] -174.5] #[[sy 25.0] [+ ZR 0.7]]] X0 X1]]]
+; ---- lower plate: round at the motor, wider toward the corner. ----
+[let low [union [cz 28.0 Z0 Z1] [ext-z #[#[-1.0 [sy -26.5]] #[X0 [sy [neg W]]] #[X1 [sy [neg W]]] #[X1 [sy W]] #[X0 [sy W]] #[-1.0 [sy 26.5]]] Z0 Z1]]]
+; ---- two ribs beside the motor's round end ----
+[let ribs [difference [cx 48.0 -20.0 34.0] [intersection [bx -10.0 [sy [neg W]] -174.5 34.0 [sy W] -150.0]
+  [ext-y #[#[-6.0 Z1] #[-6.0 -174.6] #[34.0 -174.6] #[34.0 -142.2]] 30.0 126.0]]]]
+; ---- the roll motor and the hip arm's ring turn past here ----
+[let motor-way [translate 0.0 YR ZR [rotate 0.0 90.0 0.0 [union [translate 0.0 0.0 -40.0 [cylinder-n 46.0 71.51 128]] [translate 0.0 0.0 31.5 [cone 46.0 44.5 1.5]]]]]]
+
+; ---- turn stop: beside the two edges everything ends 0.7 above the blocks ----
+[let polar [fn [r a] #[[* r [cos [* D2R a]]] [+ YR [* r [sin [* D2R a]]]]]]]
+[let side-cut [difference [cz 27.9 -210.0 -160.0] [ext-z #[[polar 0.0 0.0] [polar 100.0 50.0] [polar 100.0 110.0] [polar 100.0 180.0]] -190.0 -174.3]]]
+; the bevel: a strip along the edge at 50 degrees, 3 high and 3 wide
+[let bevel [translate 0.0 YR 0.0 [rotate 0.0 0.0 50.0 [ext-x #[#[1.0 -185.0] #[-4.0 -185.0] #[1.0 -180.0]] 28.5 60.0]]]]
+[let both [fn [o] [union o [translate 0.0 [* 2.0 YR] 0.0 [mirror 0.0 0.0 0.0 0.0 1.0 0.0 o]]]]]
+
+; ---- hubs, and the nose in the hip arm's slot: 11 degrees to each side of straight down ----
+[let hub-roll [cx 24.0 X_O [+ X0 1.0]]]
+[let hub-turn [cz 22.0 Z_O [+ Z0 1.0]]]
+[let nose [ext-x [flatten #[[arc YR ZR 35.9 259.0 281.0 8] [arc YR ZR 20.0 281.0 259.0 8]]] 24.5 [+ X0 1.0]]]
+
+; ---- holes ----
+[let out-holes [fold-u #[[holes RS06_OUT_PTS 2.2 -1.0 12.0] [holes RS06_OUT_PTS 3.8 11.5 40.0] [holes RS06_PIN_PTS 2.0 -1.0 7.0]]]]
+[let thigh-upper-l [pipe [intersection room [fold-u #[front low ribs]]]
+  [difference motor-way]
+  [difference [both side-cut]]
+  [difference [both bevel]]
+  [union [fold-u #[hub-roll nose]]]
+  [union hub-turn]
+  [difference [on-roll [union out-holes [translate 0.0 0.0 -1.0 [cylinder-n 7.0 40.0 48]]]]]
+  [difference [on-turn [union out-holes [translate 0.0 0.0 -1.0 [cylinder-n 7.0 40.0 48]]]]]]]
+[let thigh-upper-r [mirror 0.0 0.0 0.0 0.0 1.0 0.0 thigh-upper-l]]
