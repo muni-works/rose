@@ -1,53 +1,29 @@
-# body
+# rose mini
 
-**Everything on hold, in one list:** [`BEFORE_FIRST_SESSION.md`](../electronics/BEFORE_FIRST_SESSION.md).
+1.09 m, about 27 kg, RobStride motors. **Do not make anything yet:** each file says at its top what it waits for.
 
-> **The real rose bodies are the Loon files in [`../full/body/`](../full/body) (full) and [`body/`](body).** The Python body described below, with its plates and shells in [`body/fab/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/body/fab) and its exports in [`body/vcad/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/body/vcad), is superseded: don't make it. [`body/fab/README.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/body/fab/README.md) lists what it has that the Loon bodies still lack. [`TO-WALKING.md`](TO-WALKING.md) says what the mini still needs before anything is made.
-
-The rose humanoid: mini (100 cm, 22 DoF) and a full-size variant in the same design
-language, on RobStride actuators, with the cortex head from [`head`](head).
-Joint layout follows the Booster K1; structure is router-cut 3.2 mm aluminium
-plates inside printed skins.
-
-**Do not lift the robot by its head.** The neck is made to come apart in a knock, so the body can drop. A lifting point on the torso isn't drawn yet. What happens at the neck is worked out in `arm/tool/neck/NECK-LAYOUT.md` (pull request #70).
-
-## Sources
-
-The scripts form one flat Python package: run them from this folder.
-
-| file | what it does |
+| Start here | |
 |---|---|
-| `body/k1_design.py` | The look: a rounded housing round each joint, bones lofted between them. |
-| `body/k1_structure.py` | The structure: plates, actuator mounts and shells, for `mini` and `full`. |
-| `body/design.py` | Industrial-design rules over the packaging. |
-| `body/quad.py`, `body/leg.py`, `body/body.py` | Actuator data and the leg geometry the humanoid was built from (they began as a quadruped leg). |
-| `body/k1.py`, `body/k1_teardown.py` | Booster K1 reference: its URDF and meshes, read from `~/Developer/booster_assets`. |
-| `body/vcad_export.py` | Exports mini and full to vcad as loon assemblies, in [`body/vcad/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/body/vcad). |
-| [`TO-WALKING.md`](TO-WALKING.md) | **Start here for the mini:** every part that can't be made yet, what it waits for, and in what order. |
-| [`body/ASSEMBLY.md`](body/ASSEMBLY.md) | Putting the whole mini together, in order. Links to the arm's and the head's guides. |
-| [`BENCH.md`](BENCH.md) | What gets measured: motors by calliper, everything else on the finished robot in its support. |
-| [`SUPPORT.md`](SUPPORT.md) | What the overhead support for the mini must hold and do, and the order of the first squats. Do not make. |
-| [`WALKING-SOFTWARE.md`](WALKING-SOFTWARE.md) | Weights, joint limits and motor limits the mini's walking software needs. |
-| [`power/`](power/POWER.md) | Motor current per limb, pack current and braking energy, for mini and full. |
-| `body/lymb_arms.py`, `body/lymb_check.py`, `body/lymb_rom.py` | The full body's arms are two Lymb Pros from [`../arm`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/arm): placement, masses and shoulder / waist loads, and the arm sweep against the body. See [`body/LYMB.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/body/LYMB.md). |
-| `body/rom_mini.py` | Range-of-motion sweeps: where each joint first collides. |
-| `body/harness_check.py` | Every cable run clears every part, at rest and across head motion. |
-| `body/hand_grasp.py`, `body/duet.py`, `body/walk_keys.py` | Hand closing on a can, the two-arm bench duet, and a walk animation from a K1 hardware trace. |
+| [`TO-WALKING.md`](TO-WALKING.md) | What's missing before it walks, and in what order |
+| [`PARTS.md`](PARTS.md) | One parts list for one whole robot |
+| [`body/ASSEMBLY.md`](body/ASSEMBLY.md) | Putting it together. Links to the arm's, head's and hand's guides |
 
-[`body/SHOULDER.md`](https://github.com/muni-works/rose/blob/mini-look-locked-2026-12-25/body/SHOULDER.md) is the shoulder design note.
+| Folder | |
+|---|---|
+| [`body/`](body) | Chest, waist, pelvis, legs, feet and their covers |
+| [`arm/`](arm) | Arm metal and covers. Guides in [`arm/build/`](arm/build), limits and reasons in [`arm/study/layout/`](arm/study/layout) |
+| [`hand/`](hand) | The gripper's cut files, prints and parts list. Its scripts are in [`../shared/hand/`](../shared/hand) |
+| [`head/`](head) | Head shell, frame, neck and the lock under it |
+| [`base/`](base) | Desk base for the head |
+| [`power/`](power), [`mass/`](mass) | Current and heat, weight. Both also have figures for the full size |
+| [`walk/`](walk), [`sit/`](sit) | Simulations of walking, falling, sitting and getting up |
 
-## Outputs
+| Notes | |
+|---|---|
+| [`STOPS.md`](STOPS.md) | What makes the robot stop, and when the motors go off |
+| [`SUPPORT.md`](SUPPORT.md) | The hoist it hangs on, and the order of the first squats |
+| [`BENCH.md`](BENCH.md) | What gets measured. One page per motor in [`../shared/motors/`](../shared/motors) |
+| [`WALKING-SOFTWARE.md`](WALKING-SOFTWARE.md) | Weights, joint limits and motor limits for the walking software |
+| [`KNEE-ZERO.md`](KNEE-ZERO.md), [`FRICTION-TEST.md`](FRICTION-TEST.md) | Setting the knee's zero, and how hard an unpowered motor is to turn |
 
-- [`body/fab/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/body/fab): the mini v1 fab package (plates, shells, BOM, checks). Generated by
-  `body/fab/make.py`; see its README before cutting anything.
-- [`body/vcad/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/body/vcad): the loon assemblies. Generated by `body/vcad_export.py`. The committed
-  export dates from 2026-10-21 and is older than the sources (2026-10-28):
-  re-running it changes the mini's soles and some covers.
-- [`body/renders/`](https://github.com/muni-works/rose/tree/mini-look-locked-2026-12-25/body/renders): `body-node/` is the current pass (2026-10-28); `lineup/` puts
-  mini, full and mega side by side at scale; `neck/`, `torso-v103/` and `deep-mini/`
-  are earlier passes on the neck, torso and a deeper mini.
-
-```bash
-uv run --with numpy --with trimesh --with manifold3d --with scipy --with shapely \
-  --with ezdxf --with matplotlib --with scikit-image python vcad_export.py
-```
+**Do not lift the robot by its head.** The neck is made to come apart in a knock, so the body can drop.
