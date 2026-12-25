@@ -62,6 +62,8 @@
 
 ; ---- tools ----
 [let cx-roll [fn [r x0 x1] [translate x0 YR ZR [rotate 0.0 90.0 0.0 [cylinder-n r [- x1 x0] 128]]]]]
+; the leg's cable hangs behind the roll motor and swings with the leg: the bottom edge's inside is open there, the skin behind it stays (leg_cables.loon)
+[let cable-room [bx -33.0 42.0 -181.0 -28.0 118.0 -152.0]]
 ; where the upper thigh passes: a sector round the roll axis, degrees from straight down, + outside
 [let down [fn [r a] #[[+ YR [* r [sin [* D2R a]]]] [- ZR [* r [cos [* D2R a]]]]]]]
 [let pass [ext-x [concat [map [fn [k] [down 62.0 [+ -49.5 [* 6.0 k]]]] [range 0 21]] #[[down 20.0 70.5] [down 20.0 -49.5]]] -28.8 50.0]]
@@ -80,12 +82,12 @@
 ; ---- the pieces: wall, then its cuts, then pads and tongues, screw holes last ----
 [let wall [fn [YS cap] [difference [skin 1.8 YS cap] [skin 0.0 YS cap]]]]
 [pub let hip-arm-out [difference [union [rearward S-REAR sink] [frontal S-OUT sink]] [fold-u #[
-  [difference pass [difference front-out [wall OUT 20.0]]]
+  [difference cable-room [difference pass [difference front-out [wall OUT 20.0]]]]
   [rearward S-REAR [pad 11.1]] [frontal S-OUT [pad 2.1]]]]]]
-[let tongue [fn [z0 z1] [union [bx -36.3 57.0 z0 -33.5 62.9 z1] [bx -35.0 61.0 [+ z0 0.7] -33.6 69.5 [- z1 0.7]]]]]
+[let tongue [fn [z0 z1 y1] [union [bx -36.3 57.0 z0 -33.5 62.9 z1] [bx -35.0 61.0 [+ z0 0.7] -33.6 y1 [- z1 0.7]]]]]
 [pub let hip-arm-in [difference [frontal S-IN sink] [fold-u #[
-  [difference [bx -28.5 46.0 -98.3 31.7 70.0 -60.0] [difference pass [difference front-in [wall IN -87.0]]]]
-  [frontal S-IN [pad 2.05]] [tongue -120.0 -104.0] [tongue -156.0 -140.0]]]]]
+  [difference [bx -28.5 46.0 -98.3 31.7 70.0 -60.0] [difference cable-room [difference pass [difference front-in [wall IN -87.0]]]]]
+  [frontal S-IN [pad 2.05]] [tongue -120.0 -104.0 69.5] [tongue -138.0 -124.0 67.5]]]]]
 [let mir [fn [o] [mirror 0.0 0.0 0.0 0.0 1.0 0.0 o]]]
 [pub let hip-arm-out-r [mir hip-arm-out]] [pub let hip-arm-in-r [mir hip-arm-in]]
 [root hip-arm-out "asa"]

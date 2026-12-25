@@ -87,8 +87,8 @@
 [let roll-room [fold-u #[[cyk 50.0 Y1 Y2] vee [bx -70.0 Y1 -363.4 -16.0 Y2 -220.0]]]]
 ; behind, on the inner side, the disc's rim gets wider over the shin's metal
 [let rim-wide [difference [cyk 47.8 30.0 60.0] [intersection [ext-y [flatten #[#[#[0.0 ZK]] [map [fn [k] [let a [* D2R [- -114.0 [* 4.0 k]]]] #[[* 60.0 [cos a]] [+ ZK [* 60.0 [sin a]]]]] [range 0 10]]]] 41.4 48.0] [cyk 49.3 41.4 48.0]]]]
-; a ring inside the outer disc, so nobody looks through beside the roll
-[let blind [difference [bx 5.0 112.4 -370.0 21.0 121.0 -260.0] [difference [cyk 39.0 100.0 120.0] [cyk 40.6 109.3 117.0]]]]
+; a ring inside the outer disc, so nobody looks through beside the roll. At the bottom a notch for the leg's cable, 8 wide (leg_cables.loon)
+[let blind [difference [bx -4.0 100.0 -360.0 4.0 115.8 -350.0] [difference [bx 5.0 112.4 -370.0 21.0 121.0 -260.0] [difference [cyk 39.0 100.0 120.0] [cyk 40.6 109.3 117.0]]]]]
 [let wall [union [union rim-wide blind] [difference [union groove roll-room] [difference [whole 1.8] full]]]]
 
 ; ---- seam at x 10.5, 0.2 wide. Outside of the leg: tongue and slot, straight along x so the halves slide together ----

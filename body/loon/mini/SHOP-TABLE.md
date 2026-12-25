@@ -20,7 +20,7 @@
 | **Waist cage,** same | 12x M2.5 from above on a 90.6 circle, drill 2.1, 7 deep | bearing seat 86 H7, its floor square to it. 4x 4 H7 through. Bore for the motor's centring ring 43.1, +0.05/0 |
 | **Hip arm,** `hip_arm.loon` | 3x M2.5 for the cover, drill 2.05, 7 deep | 3x 4 H7, 7 deep. Bore for the motor's centring ring 52.1, +0.05/0 |
 | **Upper thigh,** `thigh_upper.loon` | 2x M2.5 for the cover, drill 2.05, 6 deep | 3x 4 H7, 7 deep, at each of the two hubs |
-| **Lower thigh,** `thigh_lower.loon` | 3x M2.5 for the cover, drill 2.05, 7 deep | two bores for the motors' centring rings 52.1, +0.05/0 |
+| **Lower thigh,** `thigh_lower.loon` | 3x M2.5 for the cover, drill 2.05, 7 deep. 1x M2.5 in the ring from above for the cable's clip, drill 2.05, 6 deep | two bores for the motors' centring rings 52.1, +0.05/0 |
 | **Shin,** `shin.loon` | 6x M2.5 for the cover, drill 2.05, 7 deep, from the inner side | 3x 4 H7, 7 deep, at the knee. Bores in the two cheeks 10 H7, in one line. 3x 2 for spring pins, +0.1/0. Bar pockets: 3x 5.6 at the knee, 2x 5.5 in the bridge, both +0.05/0 |
 | **Foot,** `ankle.loon` | 2x M8 for the rod pins, drill 6.8, from the bottom of the 12.8 bore, 7 deep | two bores 10 H7, front and rear, in one line. Pockets for the side bars 2x 5.6, +0.05/0 |
 | **Crank 1 and 2,** same | 1x M6 through, drill 5.0 | 3x 3 H7 |

@@ -61,7 +61,7 @@
 | **Legs** | | | | |
 | Hip arm, left and right | `loon/mini/hip_arm.loon` | 7075, milled | 1 + 1 | 329 |
 | Upper thigh, left and right | `loon/mini/thigh_upper.loon` | 7075, milled | 1 + 1 | 297 |
-| Lower thigh, left and right | `loon/mini/thigh_lower.loon` | 7075, milled | 1 + 1 | 520 |
+| Lower thigh, left and right | `loon/mini/thigh_lower.loon` | 7075, milled | 1 + 1 | 514 |
 | Shin, left and right | `loon/mini/shin.loon` | 7075, milled | 1 + 1 | 559 |
 | Foot, left and right | `loon/mini/ankle.loon` | 7075, milled | 1 + 1 | 294 |
 | Crank 1 and 2, left and right | same | 7075 | 2 + 2 | 18, 17 |
@@ -103,7 +103,7 @@
 |---|---|---:|---|
 | All covers: chest 351, pelvis 68, waist 45, legs 610, shoes 70, arms 554 | ASA | 1,698 | |
 | Head shell, neck cover, neck arms, battery holders | ASA | about 280 | |
-| Clips, saddles, pin holders | ASA | small | |
+| Clips, saddles, pin holders. The legs' eight cable clips: 4 g | ASA | small | |
 | **ASA together, without supports and failed prints** | | **about 1,970** | 3 spools of 1 kg, [$26.99](https://www.matterhackers.com/store/c/asa) each, read 2026-12-25, **out of stock:** $80.97 |
 | Two ankle sleeves 12 each, gripper pads | TPU 95A | 26 | 1 spool, [$25.99](https://store.anycubic.com/products/tpu-filament), search 2026-12-25 |
 | Gripper shells and jaws, both grippers | PA12, from a print service | 74 | quote needed |
@@ -138,6 +138,7 @@ Lengths are the drawings'. **Buy none before the thread depths of the real motor
 | M3x12 flat head | cage to waist motor. The length isn't in the drawing, it's the arm's for the same motor | 9 | quote needed |
 | M3x8 flat head | cranks 24, waist bearing 10, hip cover 4 | 38 | quote needed |
 | M2.5 flat head, 6 to 16 long | waist bearing 12, covers | about 42 | quote needed |
+| M2.5x6 flat head | cable clip on the lower thigh's ring | 2 | quote needed |
 | M2.5x12 for plastic | shoes | 4 | quote needed |
 | M6x12 extra low head, two cut to 11 | rod ends to cranks | 4 | quote needed |
 | M4 with nut, and M4 into the hub | angles 16, hub 8 | 24 | quote needed |
@@ -186,7 +187,7 @@ Lengths are the drawings'. **Buy none before the thread depths of the real motor
 | Camera cable, 22 to 15 pins, 200 mm | 2 | [$2.70](https://www.adafruit.com/product/5818), read 2026-12-25: $5.40 |
 | Charging socket Weipu SP1312/S2 | 1 | [$3.60](https://www.digikey.com.mx/en/products/detail/weipu-connector/SP1312-S2-C/19092307), search 2026-12-25 |
 | Its plug SP1310/P2, cap, fuse with holder | 1 each | quote needed |
-| XT60 leads, angled plugs for the computer, crimps, sleeves, ties, tape | 1 lot | quote needed |
+| XT60 leads, angled plugs for the computer, crimps, sleeves, ties, tape. Six of the ties 2.5 wide, for the legs' cable clips | 1 lot | quote needed |
 | Rubber sole 5 mm, battery straps, thread lock, glue | 1 lot | quote needed |
 
 ## Not in it

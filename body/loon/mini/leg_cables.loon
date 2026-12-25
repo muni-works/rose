@@ -1,0 +1,42 @@
+; leg_cables.loon -- printed clips for the leg's cable, from the hip-roll motor down to the ankle. Left leg drawn, the right one mirrored.
+; DO NOT PRINT YET: calculated only, no real motor, plug or wire measured.
+; mm. ASA. Every clip but one sits on a motor's round back end and is held by a cable tie 2.5 wide: no new screw holes there.
+; THE CABLE   four wires side by side: two for power, two for signal. The numbers for the real wires:
+[pub let WIRE 2.2]                         ; thickness of a power wire, the thickest one
+[pub let WIDE 6.8]                         ; all four side by side
+; ROUTE, the other parts have the room for it: hip_arm_cover.loon (bottom edge), shin_cover.loon (notch in the inner ring)
+[let D2R 0.017453292519943295]
+[let AIR 0.2]                              ; round the wires
+[let H [+ WIRE AIR]] [let B [+ WIDE AIR]]
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let cz [fn [r z0 z1] [translate 0.0 0.0 z0 [cylinder-n r [- z1 z0] 128]]]]
+; piece of a ring, a degrees to each side of +x
+[let arc [fn [r a0 a1] [map [fn [k] [let a [* D2R [+ a0 [* [- a1 a0] [/ [* 1.0 k] 24]]]]] #[[* r [cos a]] [* r [sin a]]]] [range 0 25]]]]
+[let band [fn [r0 r1 a z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [flatten #[[arc r1 [- 0.0 a] a] [arc r0 a [- 0.0 a]]]]]]]]]]]
+; the same with a rail along each edge, 1 high, so the tie stays in place
+[let tied [fn [r0 r1 a] [union [band r0 r1 a -6.0 0.4] [union [band [- r1 0.6] [+ r1 1.0] [- a 1.0] -0.7 0.45] [band [- r1 0.6] [+ r1 1.0] [- a 1.0] -6.05 -4.9]]]]]
+; ---- both kinds are drawn with the motor's axis along z, its back face at z 0, the body below, the clip toward +x ----
+; pad under the tie: 6 long
+[let pad [fn [r a] [tied [+ r 0.05] [+ r 1.2] a]]]
+; 1. behind the back face: the wires run across the face, d is the middle of the wires from the face
+[let behind [fn [r a d] [difference [bx [- r 20.0] [* -0.5 B] [- d [* 0.5 H]] [+ r 20.0] [* 0.5 B] [+ d [* 0.5 H]]]
+  [union [pad r a] [bx [- r 7.0] [- [* -0.5 B] 1.2] 0.1 [+ r 1.7] [+ [* 0.5 B] 1.2] [+ d [+ [* 0.5 H] 1.0]]]]]]]
+; 2. on the round side: the wires run along the motor, under the tie
+[let along [fn [r a] [let q [+ r 0.05]] [difference [bx [- r 5.0] [* -0.5 B] -30.0 [+ q H] [* 0.5 B] 10.0]
+  [tied q [+ q [+ H 1.2]] a]]]]
+[pub let clip-roll [behind 35.0 14.0 2.15]]     ; hip-roll motor, on top
+[pub let clip-knee [along 35.0 14.0]]           ; knee motor, 40 degrees forward of the top
+[pub let clip-ankle [behind 28.5 17.0 6.1]]     ; upper ankle motor, 35 degrees behind the top
+; 3. on the lower thigh's ring: one M2.5x6 flat head. It holds the wires 1 above the ring, so they swing free of its edge
+[pub let clip-ring [difference [union [translate 0.0 -8.0 -0.5 [cylinder-n 1.4 6.0 32]] [union [translate 0.0 -8.0 1.0 [cone 1.4 2.6 1.25]] [translate 0.0 -8.0 2.24 [cylinder-n 2.6 4.0 48]]]]
+  [difference [bx [* -0.5 B] -3.0 1.0 [* 0.5 B] 20.0 [+ 1.0 H]] [union [bx -4.7 -12.0 0.0 4.7 0.0 2.3] [bx -4.7 -1.0 0.0 4.7 7.0 [+ H 2.2]]]]]]
+; ---- where they sit, in the robot's frame, standing ----
+[pub let at-roll  [fn [o] [translate -30.0 78.0 -130.0 [rotate 0.0 -90.0 0.0 [rotate 0.0 0.0 5.0 o]]]]]
+[pub let at-knee  [fn [o] [translate 0.0 107.5 -316.0 [rotate -90.0 0.0 0.0 [rotate 0.0 0.0 -50.0 o]]]]]
+[pub let at-ankle [fn [o] [translate 4.2 104.5 -396.0 [rotate -90.0 0.0 0.0 [rotate 0.0 0.0 -125.0 o]]]]]
+[pub let at-ring  [fn [o] [translate -36.0 77.0 -185.0 o]]]
+[pub let all #[[at-roll clip-roll] [at-knee clip-knee] [at-ankle clip-ankle] [at-ring clip-ring]]]
+[root clip-roll "asa"]
+[root clip-knee "asa"]
+[root clip-ankle "asa"]
+[root clip-ring "asa"]
