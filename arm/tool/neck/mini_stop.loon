@@ -1,0 +1,37 @@
+;; Mini neck: turn stop with a soft pad and a slipping ring, turn motor EL05. SKETCH, DO NOT MAKE: shows that it fits and moves. neck_mini_stop.mjs moves it and checks for clashes.
+;; Frame as mini_ring.loon, head level: z up, origin on the tilt axis. Angles count from the dog's middle at yaw 0.
+;; The dog on the motor's body turns with the head and has a rubber pad at each end. At 50.5 deg a pad meets a lug on the ring. The pad gives way by about 7 deg, then the ring slips round the post,
+;; by 9 deg at most: two teeth inside the ring then meet the ends of their windows, 66.5 deg. A strip of spring steel with waves, pressed in between post and ring, sets the friction (tolerance ring)
+[let YAW 0.0]
+[let SLIP 0.0]          ; how far the ring has slipped, deg
+[let SQ-A 0.0]          ; pad at + squeezed by, deg
+[let SQ-B 0.0]          ; pad at -
+[let cyl [fn [r z0 z1] [translate 0 0 z0 [cylinder r [- z1 z0]]]]]
+[let ring [fn [r0 r1 z0 z1] [difference [cyl r0 [- z0 1.0] [+ z1 1.0]] [cyl r1 z0 z1]]]]
+[let box [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let half [fn [a] [rotate 0 0 a [translate -60 0 0 [cube 120 60 100]]]]]
+[let sector [fn [a0 a1 s] [intersection [half [- a1 180.0]] [intersection [half a0] s]]]]       ; up to 180 deg
+[let both-ways [fn [s] [union s [rotate 0 0 180.0 s]]]]
+[let Z0 35.75]  [let Z1 37.6]                     ; ring's height
+[let FACE 38.95]                                  ; turn motor's front face
+;; Turn motor EL05 (maker's model): r 23, 44 long, three 4 mm pins on r 8.87, 3 long. Six M4 on r 12, heads 7 across and 2.6 high (ISO 14580), flush with the post, or they touch the coil. How a tool reaches them past the post isn't solved
+[let pins [circular-pattern 0 0 0 0 0 1 3 360 [translate 8.87 0 [- FACE 3.0] [cylinder 2.0 3.5]]]]
+[let yaw-motor [union pins [cyl 23.0 FACE 82.95]]]
+[let screws [circular-pattern 0 0 0 0 0 1 6 360 [rotate 0 0 30.0 [translate 12.0 0 35.4 [cylinder 3.5 2.55]]]]]
+[let pin-holes [circular-pattern 0 0 0 0 0 1 3 360 [translate 8.87 0 35.7 [cylinder 2.1 4.0]]]]
+[let post [pipe [union [cyl 12.0 26.5 35.4] [cyl 16.4 35.4 38.9]]
+  [difference [both-ways [sector -13.2 13.2 [ring 14.5 20.0 35.0 [+ Z1 0.1]]]]]
+  [difference pin-holes]
+  [difference [circular-pattern 0 0 0 0 0 1 6 360 [rotate 0 0 30.0 [translate 12.0 0 34.0 [cylinder 3.6 4.0]]]]]]]
+[let keeper [ring 16.5 18.6 35.4 35.7]]           ; thin washer that keeps the ring up; how it's held isn't drawn
+;; Thin disc between the stop and the coil: catches chips, covers the hub screws and closes the hole in the head's base. Glass fibre 0.2 with a 0.1 film under it, whose hole is 0.1 smaller than the post, so it's a soft lip (drawn just open).
+;; It turns with the head but isn't fixed to it: the post keeps it in the middle. Its edge lies on a ledge of the head with soft foam, and a notch takes it along. Ledge, foam and notch aren't drawn
+[let guard [difference [rotate 0 0 [+ 180.0 YAW] [box 25.7 -5.1 34.0 30.0 0.5 36.0]] [union [ring 12.15 27.0 35.15 35.35] [ring 12.02 27.0 35.05 35.15]]]]      ; notch where the coil's six strips come up, 0.5 of air for the disc's play. Foam closes it
+[let strip [both-ways [sector 14.0 166.0 [ring 16.42 17.08 Z0 Z1]]]]
+[let LUG 117.5]  [let LUG-W 10.0]  [let LUG-TOP 38.2]          ; 0.75 under the motor, or they grind on each other above the coil
+[let lug [fn [a0 a1] [sector a0 a1 [ring 18.0 23.2 Z0 LUG-TOP]]]]
+[let slip-ring [rotate 0 0 SLIP [union [union [ring 17.1 18.9 Z0 Z1] [both-ways [sector -4.0 4.0 [ring 14.6 17.3 Z0 Z1]]]] [union [lug LUG [+ LUG LUG-W]] [lug [- 0.0 [+ LUG LUG-W]] [- 0.0 LUG]]]]]]
+;; Dog: steel, on three of the eight M3 in the motor's front ring. Pads: polyurethane, about 95 Shore A, 6.3 long
+[let dog [rotate 0 0 YAW [sector -50.0 50.0 [ring 19.4 23.4 Z0 38.9]]]]
+[let pad-a [rotate 0 0 YAW [sector 50.05 [- 66.95 SQ-A] [ring 19.4 23.2 Z0 LUG-TOP]]]]
+[let pad-b [rotate 0 0 YAW [sector [- SQ-B 66.95] -50.05 [ring 19.4 23.2 Z0 LUG-TOP]]]]

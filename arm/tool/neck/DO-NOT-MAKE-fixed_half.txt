@@ -1,0 +1,4 @@
+DO NOT MAKE anything from neck_pins.loon. Proposal only.
+- fixed_half: DO NOT MAKE, wrong geometry in export.
+- shroud: DO NOT MAKE, export not cleared.
+Clear this only after the vcad fix for these parts lands AND a point-by-point check of the new export against the design passes.

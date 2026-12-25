@@ -20,7 +20,7 @@ Drop the whole folder; set material, thickness and finish per file name. Qty = 1
 | `mini/laser/plate_bottom_2.032mm_6061.dxf` | 6061-T6, .080" | black anodize | 1 | tap per BOM |
 | `mini/laser/plate_motor_2.032mm_6061.dxf` | 6061-T6, .080" | black anodize | 1 | tap per BOM |
 | `mini/laser/plate_top_2.032mm_6061.dxf` | 6061-T6, .080" | black anodize | 1 | tap, countersink per BOM |
-| `mini/laser/spine_2.032mm_5052.dxf` | 5052-H32, .080" | black anodize | 2 | 1 bend (90°, see DFM.md); foot hole drilled after bending |
+| `mini/laser/spine_2.032mm_5052.dxf` | 5052-H32, .080" | black anodize | 2 | **do not cut yet, bend data unconfirmed**; 1 bend (90° up, see DFM.md); foot hole drilled after bending |
 | `mini/laser/blade_3.175mm_6061.dxf` | 6061-T6, .125" | black anodize | 2 | tap per BOM |
 | `mini/laser/carrier_4.750mm_6061.dxf` | 6061-T6, .190" | black anodize | 2 | countersink, tap per BOM |
 

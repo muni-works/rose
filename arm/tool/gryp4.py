@@ -612,6 +612,8 @@ if __name__ == '__main__':
     ap.add_argument('--size', default='gryp', choices=list(SIZES)); ap.add_argument('--open', type=float, default=None)
     ap.add_argument('--out', default='.'); ap.add_argument('--flip', action='store_true'); ap.add_argument('--bare', action='store_true')
     A = ap.parse_args()
+    if A.size == 'mini':
+        raise SystemExit("gryp4.py stopped: the mini's spine now comes from arm/tool/fab4/mini/ref/spine_formed.loon. This generator would build it without its bend relief and overwrite the do-not-cut notes.")
     g = Gryp4(A.size, A.open)
     os.makedirs(A.out, exist_ok=True)
     src = MATS + g.loon(A.out, prefix='h', tag=A.size + '4', skip=('shell_a', 'shell_b') if A.bare else (), **(FLIP if A.flip else {}))

@@ -1,0 +1,47 @@
+;; Mini neck: the lock's latch and its lever. SKETCH, DO NOT MAKE: shows that it fits and moves, no pads, pins or wires. neck_mini_lock.mjs moves it and checks for clashes.
+;; Frame as neck_pins.loon: back face z = 0, contact face z = -6, the head's side is -z. In the robot it's turned over: torso z = 235.5 - z, angle seen from above = 257.5 - angle here.
+;; Claws and lugs as on the pro (neck_pins.loon). Lock is at 0; the head goes on and comes off at 45.
+;; Not on a lug: the tooth goes into the round wall of the head's half, in the gap between two claws that no lug ever reaches (85 to 120 deg). So the wall is smooth for the whole 45 deg.
+[let TURN 0.0]          ; head's half, deg from lock
+[let LIFT 0.0]          ; head's half lifted off, mm
+[let PRESS 0.0]         ; how far the tooth is pulled out, mm. 2.4 is the lever's own stop
+[let tube [fn [r0 r1 z0 h] [difference [translate 0 0 [- z0 1.0] [cylinder r0 [+ h 2.0]]] [translate 0 0 z0 [cylinder r1 h]]]]]
+[let half-space [fn [a z0 h] [rotate 0 0 a [translate -60 0 [- z0 1.0] [cube 120 60 [+ h 2.0]]]]]]
+[let wedge [fn [r0 r1 z0 h a0 a1] [intersection [half-space [- a1 180.0] z0 h] [intersection [half-space a0 z0 h] [tube r0 r1 z0 h]]]]]
+[let box [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let TOOTH 102.5]  [let PIVOT 78.9]  [let ROD 60.4]
+[let R_P 31.0]                                    ; pivot's radius
+[let at-tooth [fn [s] [rotate 0 0 TOOTH s]]]      ; local x points outwards
+;; ---- chest's half: disc, skirt with claws, and a solid block between two claws that guides the tooth and takes its load
+[let claws [circular-pattern 0 0 0 0 0 1 3 360 [wedge 23.9 27.8 -12.95 3.0 0.0 40.0]]]
+[let guide [intersection [tube 23.9 30.0 -12.95 12.95] [at-tooth [box 20.0 -6.5 -12.95 32.0 6.5 -5.5]]]]
+[let lever-room [union [wedge 28.3 40.0 -11.6 4.4 53.0 110.0] [wedge 28.1 40.0 -11.6 4.4 53.0 67.0]]]          ; r 28.1 is the lever's stop
+[let ROD-LINE 60.4]
+;; Room in the disc for the SEAT switch under the tooth's arm, and for the lever's spring under the rod's arm
+[let switch-room [at-tooth [box 28.0 -10.2 -7.4 40.0 3.4 -0.6]]]
+[let spring-room [rotate 0 0 ROD-LINE [union [translate 19.8 0 -3.2 [rotate 0 90 0 [cylinder 1.65 12.0]]] [box 27.2 -2.2 -7.4 40.0 2.2 -1.4]]]]
+[let tooth-slot [at-tooth [box 20.0 -3.05 -11.3 40.0 3.05 -7.65]]]
+[let ears [wedge 29.0 33.8 -12.95 12.95 73.5 84.5]]
+[let body [difference spring-room [difference [difference ears switch-room] [difference [rotate 0 0 PIVOT [translate R_P 0 -14.0 [cylinder 1.0 9.0]]] [difference tooth-slot [difference lever-room
+  [union [union claws guide] [union ears [difference [translate 0 0 -13.95 [cylinder 27.6 7.95]] [translate 0 0 -12.95 [cylinder 30.0 12.95]]]]]]]]]]]
+;; ---- head's half: round body with the lugs and one notch 2.0 deep. Its lower edge needs a bevel that pushes the tooth aside when the head goes on; not drawn
+[let lugs [circular-pattern 0 0 0 0 0 1 3 360 [wedge 22.8 27.3 -9.2 3.0 0.0 40.0]]]
+[let head-half [translate 0 0 [- 0.0 LIFT] [rotate 0 0 TURN [difference [at-tooth [box 21.2 -3.1 -11.4 30.0 3.1 -7.55]] [union lugs [translate 0 0 -12.95 [cylinder 23.3 6.9]]]]]]]
+;; ---- tooth: steel, 6 wide, 3.5 high, slides straight out. The lever's end sits in a pocket in it
+[let tooth [at-tooth [translate PRESS 0 0 [difference [union [union [box 28.6 -1.6 -8.4 30.7 1.0 -7.0] [box 28.6 -8.0 -10.65 30.7 1.6 -8.25]] [box 27.7 -8.0 -10.65 30.7 -0.4 -8.25]] [box 21.3 -3.0 -11.25 31.6 3.0 -7.7]]]]]
+;; ---- lever: 2.2 high, on a 2 mm pin at r 31. Arms 13 mm to the tooth and 10 mm to the rod, so 2.4 mm at the tooth is 1.9 at the rod
+[let SWING [/ [/ PRESS 12.7] 0.017453292519943295]]
+[let lever-flat [rotate 0 0 PIVOT [translate R_P 0 0 [rotate 0 0 [- 0.0 SWING] [union [translate 0 0 -10.55 [cylinder 2.3 2.2]]
+  [union [rotate 0 0 18.1 [box -1.1 0.0 -10.55 1.1 11.6 -8.35]] [union [rotate 0 0 18.1 [translate 0 12.47 -10.55 [cylinder 0.85 2.2]]]
+    [rotate 0 0 -9.2 [box -0.9 -10.8 -10.55 1.1 0.0 -8.35]]]]]]]]]
+[let pin-down [fn [x y ra z1] [rotate 0 0 PIVOT [translate R_P 0 0 [rotate 0 0 [- 0.0 SWING] [translate x y -8.45 [cylinder ra [+ 8.45 z1]]]]]]]]
+[let lever [union [union [pin-down -3.87 11.85 0.6 -2.8] [pin-down -1.5 -9.89 0.8 -2.0]] [difference [rotate 0 0 PIVOT [translate R_P 0 -14.0 [cylinder 1.0 9.0]]] lever-flat]]]        ; with two pins down: one opens the switch, one sits on the spring
+[let pivot-pin [rotate 0 0 PIVOT [translate R_P 0 -12.9 [cylinder 0.98 7.8]]]]
+;; ---- spring under the rod's arm: 3.0 outside, wire 0.45, 16 turns, presses 10 N at rest and 13 N at the stop
+[let R_CAP [- 30.25 [* 0.79 PRESS]]]
+[let spring [rotate 0 0 ROD-LINE [translate 19.85 0 -3.2 [rotate 0 90 0 [cylinder 1.5 [- R_CAP 19.85]]]]]]
+;; ---- SEAT switch: a springy strip rests on a fixed contact. After 1.0 mm of the tooth's travel the lever's pin pushes it off, by force, not by the strip's own spring
+[let OPEN [if [> PRESS 1.0] [- PRESS 1.0] 0.0]]
+[let leaf [at-tooth [translate 31.22 -6.5 0 [rotate 0 0 [- 0.0 [/ [/ OPEN 6.5] 0.017453292519943295]] [box 0.0 -0.6 -6.4 0.15 9.0 -3.0]]]]]
+[let contact [at-tooth [box 30.2 1.5 -6.4 31.2 2.6 -1.55]]]
+[let switch-base [at-tooth [union [box 28.2 -9.0 -1.5 32.2 3.0 -0.7] [box 29.4 -9.0 -6.6 32.2 -7.2 -1.5]]]]

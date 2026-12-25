@@ -325,6 +325,24 @@ output is a flange, not a shaft, so the pinion needs a hub. And v2's racks were 
   - No electronics in the tool, but no encoder: it's position-blind unless you add a sensor.
   - It's not RobStride and not CAN. Cam's call.
 
+## 3b. When the power goes: the gripper may let go
+
+**Nobody knows whether the EL05 gripper keeps holding without power. Assume it lets go.** Nothing in it locks: rack and pinion can be pushed back, and there's no spring. What's left is friction.
+- **By hand, for the mini (pinion r 8):** the motor's own friction is 0.13 N·m from the manual's no-load current, perhaps only 0.05. That leaves about 4 to 10 N on each finger. With a friction of 0.5 at the fingertips (guess) it carries 1.1 to 3 times the weight of 0.35 kg. **At rest it might just hold, in a jolt of a few g it won't.** Friction in the racks would help, soft parts that relax would hurt; neither is counted.
+- **Test that settles it,** with the real gripper and fingertips, clamped to the bench, not on an arm:
+  1. Grip a soft 0.35 kg block with the force used in work, then cut the 48 V. Ten times warm, ten cold. Does it slip within a minute?
+  2. Same, but pull the block down with a spring scale until it slips. Note the force.
+  3. Drop the clamped gripper with the block by 50 mm onto foam, with an accelerometer on it.
+  - **What step 2 has to reach, without any margin:** 26 N if the arm falls from at most 60° outward, 56 N from any pose. Pull in the direction where the grip is weakest. In step 3 the accelerometer should read at least 8 g, or 16 g. These are lymb's figures, simulated without braking, for 0.35 kg, 24 random falls each. Hitting the body, a table or the floor isn't in them.
+  - **By the estimate above it won't pass:** 4 to 10 N. So this test isn't urgent.
+- **To make it hold for sure** it would need a spring that closes it, a self-locking gear or a brake. None is planned.
+
+**Rule for every test with something in the gripper on an arm** (coordinator, 2026-12-22):
+- **Nobody within 2.5 m of the shoulder,** at any arm height, on the robot and on the bench.
+- The load is tied to the arm with a short cord, and it's soft or unbreakable.
+- With an empty hand, 1.5 m from the robot's feet. Where both apply, the larger distance counts.
+- It ends only when two things are measured: the brake test with the motor that's really used at J2, and whether the gripper holds without power. Details: lymb's `arm/build/MINI-POWER.md`.
+
 ## 4. Is Cam's EduLite 05 the EL05?
 
 From the documents, yes: "EduLite 05" is RobStride's product name and EL05 is its model code.

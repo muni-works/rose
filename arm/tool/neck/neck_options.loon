@@ -1,0 +1,160 @@
+;; neck_options.loon: four neck looks through their motion, for Cam's choice. STUDY, not for fabrication.
+;; Frame: skul's, neck axis moved to x = y = 0. skul z = torso z - 563. Pitch + tips the face down.
+;; Motors: shared/robstride.loon. Skull and collar: head/desk/skul3_full_rose.loon. Inside of the head: skul3_full_cad.rs.
+;; Options 0 and 3 still have block posts. Options 1 and 2 use the parts at the end of this file. neck_options.mjs sets the four values below. Needs VCAD_LOON_PATH = the repo root.
+[use shared.robstride [rs00-body el05-body]]
+[use head.desk.skul3_full_rose [skul-head skul-neck-fairing]]
+[material "a" 0.5 0.5 0.5 0.1 0.5]
+
+[let OPTION 0.0]     ; 0 today, 1 open gap, 2 gap with a bellows, 3 skul's layout with a wider collar
+[let PITCH 0.0]
+[let YAW 0.0]
+[let FOLD 0.6]      ; half the height of a bellows fold. Thin for the sweep, 2.4 in the picture so the cover looks closed
+[let PACK 0.0]       ; 0 = skul's six loose cells, 1 = a closed 72 x 66 x 26 pack above the tilt motor
+
+[let D2R 0.017453292519943295]
+[let S [or [= OPTION 0.0] [= OPTION 3.0]]]      ; skul's motor layout
+[let B [= OPTION 2.0]]
+[let SEAT -62.0]                   ; chuk 17 mm deeper than today: 12 as rose confirmed, 5 more for the thicker claws and rim (asked)
+[let TOP [+ SEAT 16.0]]            ; top of the head plate
+[let AX [if S -12.0 63.0]]         ; tilt axis height
+[let COLLAR [if B 0.0 [if [= OPTION 1.0] 5.0 34.0]]]
+[let cyl [fn [r z0 z1] [translate 0 0 z0 [cylinder r [- z1 z0]]]]]
+[let ring [fn [r0 r1 z0 z1] [difference [cyl r0 [- z0 1.0] [+ z1 1.0]] [cyl r1 z0 z1]]]]
+[let box [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let about-ax [fn [s] [translate 0 0 AX [rotate 0 PITCH 0 [translate 0 0 [- 0.0 AX] s]]]]]
+[let yaw [fn [s] [rotate 0 0 YAW s]]]
+[let head-pose [fn [s] [if S [about-ax [yaw s]] [yaw [about-ax s]]]]]
+[let post-pose [fn [s] [if S [about-ax s] [yaw s]]]]
+
+;; Fixed in the torso
+[let head-plate [union [cyl 23.3 [+ SEAT 6.0] TOP] [cyl 29.5 [- TOP 2.8] TOP]]]
+[let chuk [union [ring 27.6 30.0 [+ SEAT 6.0] [+ SEAT 12.95]] [ring 23.9 27.8 [+ SEAT 9.95] [+ SEAT 12.95]]]]   ; wall and claws, all the way round
+[let pocket [if [= OPTION 3.0] [ring 40.0 42.0 SEAT -27.0] [union [ring 30.0 34.0 SEAT -31.5] [ring 34.4 38.0 -31.5 -27.0]]]]
+[let collar0 [translate -4.0 0 0 skul-neck-fairing]]
+[let collar-narrow [intersection [cyl 60.0 -30.0 COLLAR] [difference [scale 0.944 0.944 1.02 collar0] collar0]]]
+[let flare [difference [translate 0 0 -5.1 [cone 40.0 44.0 19.2]] [translate 0 0 -5.0 [cone 42.0 46.0 19.0]]]]
+[let collar [if [= OPTION 3.0] [union [ring 40.0 42.0 -27.0 -5.0] flare] collar-narrow]]
+
+;; rose's neck, z 510 to 536 in the torso (body/loon/torso.loon, concave-neck-flare; an ellipse at each height, r 39 at the rim).
+;; Option 3 needs a r 40 opening, so its rim grows to r 43 and blends into the same base, with rose's curve.
+[let RIM_R [if [= OPTION 3.0] 43.0 39.0]]
+[let BORE [if [= OPTION 3.0] 40.0 30.0]]
+[let flare-ring [fn [i]
+  [let u [/ [* 1.0 i] 18.0]] [let v [- 1.0 u]] [let f [* v [* v v]]]
+  [let ax [+ RIM_R [* f [- 61.0 RIM_R]]]] [let ay [+ RIM_R [* f [- 67.0 RIM_R]]]]
+  [sketch 0 0 [+ -53.0 [* 26.0 u]] 1 0 0 0 1 0 #[[polygon [flatten [map [fn [k] [let a [* D2R [* 7.5 k]]] #[[* ax [cos a]] [* ay [sin a]]]] [range 0 48]]]]]]]]
+[let torso-neck [difference [if [= OPTION 3.0] [cyl BORE -65.0 -20.0] [union [cyl BORE -65.0 -20.0] [cyl 34.4 -31.5 -20.0]]] [union [loft [map flare-ring [range 0 19]]] [difference [cyl 200.0 -53.0 0.0] [scale 61.0 67.0 1.0 [cyl 1.0 -60.0 -53.0]]]]]]
+
+;; Motors, tilt axis along y
+[let rs00-y [translate 0 -25.5 0 [rotate 90 0 0 rs00-body]]]
+[let tilt-motor [if S [translate 0 0 AX rs00-y] [yaw [translate 0 0 AX rs00-y]]]]
+[let yaw-motor [if S [head-pose [translate 0 0 52.0 [rotate 180 0 0 rs00-body]]] [yaw [translate 0 0 [+ TOP 1.0] [rotate 180 0 0 el05-body]]]]]
+[let low-post [if S [box -11.0 -11.0 TOP 11.0 11.0 [- AX 20.0]] [post-pose [box -11.0 -11.0 -1.0 11.0 11.0 [- AX 20.0]]]]]
+[let high-post [if S [post-pose [cyl 11.0 [+ AX 20.0] 46.0]] [head-pose [union [box -11.0 -33.0 AX 11.0 -27.5 90.0] [box -11.0 27.5 AX 11.0 33.0 90.0]]]]]
+
+;; Skull shell, 3.5 mm wall, cut flat at z 45. Round opening: r 34 is skul's, r 39.5 for the tilt motor in the head
+[let skull0 [translate -4.0 0 0 skul-head]]
+[let above45 [fn [s] [intersection [box -150 -150 45.0 150 150 240.0] s]]]
+;; The tilt-motor opening stops at skul x 40 in front, so an 8 mm bridge of the plate survives (skul asked)
+[let opening [if S [cyl 34.0 40.0 60.0] [intersection [box -60.0 -60.0 30.0 36.0 60.0 70.0] [cyl 39.5 40.0 60.0]]]]
+[let skull-shell [difference [scale 0.95 0.95 0.98 skull0] [above45 skull0]]]
+[let back-plate [difference opening [intersection [box -150 -150 45.0 150 150 48.5] [scale 0.96 0.96 1.0 skull0]]]]
+[let skull [head-pose [union skull-shell back-plate]]]
+[let eyes [head-pose [union [translate 50.0 -32.0 127.6 [rotate 0 90 0 [cylinder 9.0 14.0]]] [translate 50.0 32.0 127.6 [rotate 0 90 0 [cylinder 9.0 14.0]]]]]]
+
+;; Inside of the head, skul's blocks shifted by the 4 mm neck offset
+[let cell-z [fn [x y] [translate x y 66.0 [cylinder 10.5 70.0]]]]
+[let cell-y [fn [x z] [translate x 35.0 z [rotate 90 0 0 [cylinder 10.5 70.0]]]]]
+[let cells [union [union [union [cell-z -30.0 48.0] [cell-z -6.0 48.0]] [union [cell-z -30.0 -48.0] [cell-z -6.0 -48.0]]]
+  [union [union [cell-y -12.0 122.0] [cell-y 12.0 122.0]] [box -16.0 -28.0 138.0 8.0 28.0 145.0]]]]
+[let pack [box -30.0 -33.0 108.0 42.0 33.0 134.0]]
+[let battery [head-pose [if [= PACK 0.0] cells pack]]]
+[let nogn [head-pose [union [box -55.2 -28.0 68.0 -40.0 28.0 153.0] [box -70.0 -22.5 75.5 -55.2 22.5 145.5]]]]
+[let bulkhead [head-pose [box -39.5 -36.0 52.0 -36.0 36.0 150.0]]]
+[let speaker [head-pose [box 50.5 -20.0 54.0 57.0 20.0 94.0]]]
+
+;; Bellows: ten folds between a ring that turns with the head (z 0-2) and the skull's opening. Each fold sits part
+;; way along a smooth curve and part way through the tilt. A shape for looks and space, not a designed part.
+[let sp [sin [* D2R PITCH]]] [let cp [cos [* D2R PITCH]]]
+[let RIM -19.0]                                ; bellows top, from the tilt axis
+[let ex [* RIM sp]] [let ez [+ AX [* RIM cp]]] ; where that point goes
+[let ARM 13.0]
+[let mix [fn [t a b c d] [let u [- 1.0 t]] [+ [+ [* [* u [* u u]] a] [* [* 3.0 [* t [* u u]]] b]] [+ [* [* 3.0 [* u [* t t]]] c] [* [* t [* t t]] d]]]]]
+[let fold1 [fn [i]
+  [let t [/ [* 1.0 i] 9.0]]
+  [let r [+ [+ 37.0 [* 4.0 t]] [nth #[0.0 -2.0 0.0 -2.0 0.0 -2.0 0.0 -2.0 0.0 -2.0] i]]]
+  [translate [mix t 0.0 0.0 [- ex [* ARM sp]] ex] 0 [mix t 2.0 [+ 2.0 [* 0.4 ARM]] [- ez [* ARM cp]] ez]
+    [rotate 0 [* t PITCH] 0 [ring [- r 1.5] r [- 0.0 FOLD] FOLD]]]]]
+; The ring is open on the left, where the wires swing past it
+[let bellows [yaw [union [union [ring 32.6 37.0 0.2 2.0] [difference [rotate 0 0 125.0 [union [rotate 0 0 -20.0 [box 0.0 -40.0 0.0 40.0 40.0 3.0]] [rotate 0 0 20.0 [box 0.0 -40.0 0.0 40.0 40.0 3.0]]]] [ring 25.5 33.0 0.2 2.0]]] [fold [fold1 0] [fn [a i] [union a [fold1 i]]] [range 1 10]]]]]
+
+;; Parts for options 1 and 2. Sizes to check for room, not finished parts: no fits, fillets or screw threads.
+;; Every screw head is countersunk flush, so none is drawn. Turn stage: the EL05's output is bolted to the head plate, its body turns.
+;; Fixed: a skirt from the head plate up to the housing of two 6710 bearings (50 x 62 x 6). A slot on the left back lets the wires up.
+[let WIRE_A 125.0]                  ; where the wires leave the fixed half
+[let slot [rotate 0 0 WIRE_A [box 25.2 -14.0 -50.0 40.0 14.0 -10.0]]]
+; Turn stop: one lug on the housing at 330 deg, two teeth on the tube that meet it at +-57. Rubber pads (2 mm) touch at 57, metal about 4 deg later
+[let block-at [fn [a r0 r1 w z0 z1] [rotate 0 0 a [box r0 [- 0.0 [/ w 2.0]] z0 r1 [/ w 2.0] z1]]]]
+[let yaw-lug [block-at 330.0 27.5 33.0 8.0 -13.2 -8.5]]
+[let yaw-teeth [union [block-at 47.5 24.0 32.5 8.0 -12.4 -8.6] [block-at 252.5 24.0 32.5 8.0 -12.4 -8.6]]]
+[let yaw-pads [yaw [union [rotate 0 0 47.5 [box 27.5 -6.0 -12.4 32.5 -4.0 -8.6]] [rotate 0 0 252.5 [box 27.5 4.0 -12.4 32.5 6.0 -8.6]]]]]
+[let housing [union yaw-lug [difference slot [union [union [ring 27.0 29.5 [- TOP 0.5] -31.0] [union [ring 25.6 29.5 -33.0 -31.0] [ring 27.0 33.0 -31.4 -30.9]]] [ring 31.0 33.0 -31.2 -13.0]]]]]
+[let bearings [union [ring 25.0 31.0 -31.0 -25.0] [ring 25.0 31.0 -19.0 -13.0]]]
+[let PLUG_A 225.0]
+[let tube-solid [yaw [difference [rotate 0 0 PLUG_A [box 10.0 -7.5 -13.0 40.0 7.5 -1.0]] [union [union yaw-teeth [union [ring 23.4 25.0 -33.4 -1.0] [ring 23.4 26.6 -35.4 -33.4]]] [union [cyl 25.0 -1.0 2.0] [difference [translate 0 0 1.9 [cone 20.1 23.1 5.2]] [cyl 25.0 1.5 7.0]]]]]]]  ; bolted to the EL05's back, 4x M3; window for its plug
+[let on-axis [fn [s] [translate 0 0 AX [rotate 90 0 0 s]]]]
+; Brake rim: r 36 from 3 deg below to 83 deg above straight ahead, so the head-side jaw stays on it from -20 to 45
+[let half-y [fn [a s] [intersection [rotate 0 0 a [box -60.0 0.0 -60.0 60.0 60.0 60.0]] s]]]
+[let rim [on-axis [half-y -3.0 [half-y -97.0 [ring 28.0 36.0 25.5 29.5]]]]]
+; Tilt stop: a finger on the right arm, pointing back and up, between two lugs on the post. Rubber pads (1.1 mm) touch at -20 and 45, metal about 3 deg later
+[let lug-at [fn [a] [on-axis [rotate 0 0 a [box 21.0 -3.0 29.0 25.0 3.0 33.3]]]]]
+[let tilt-lugs [union [lug-at 77.5] [lug-at 191.5]]]
+[let tilt-pads [yaw [on-axis [union [rotate 0 0 77.5 [box 21.0 3.0 30.3 25.0 4.1 33.3]] [rotate 0 0 191.5 [box 21.0 -4.1 30.3 25.0 -3.0 33.3]]]]]]
+[let post-solid [yaw [union [union rim tilt-lugs] [union [union [union [difference [cyl 5.5 1.0 8.0] [translate 0 0 2.1 [cone 20.0 22.9 5.0]]] [ring 5.5 22.9 7.0 10.0]] [box -13.0 -29.5 7.2 1.0 0.0 10.0]]   ; a 30 deg cone in the tube's cup, so it can't jam after the 6 radial shear pins at z 4.5 break
+  [union [difference [translate 0 0 AX [rotate 90 0 0 [cyl 18.5 20.0 40.0]]] [union [box -13.0 -29.5 7.2 1.0 -25.5 AX] [translate 0 0 AX [rotate 90 0 0 [cyl 28.5 25.5 29.5]]]]]
+         [union [union [union [box -8.0 19.0 9.0 4.0 22.0 32.0] [box -8.0 19.0 29.0 4.0 27.6 32.0]] [box -13.0 25.6 29.0 1.0 27.6 AX]] [translate 0 0 AX [rotate 90 0 0 [union [cyl 24.0 -27.6 -25.6] [cyl 5.0 -33.5 -27.6]]]]]]]]]]
+;; Tear wire: one enamelled copper wire, 0.15 mm, in series with a SEAT line. Between the shear pins (0, 60, 120 ... deg) it crosses the pin joint
+;; six times: in three loops at 30, 150 and 270 it runs from a groove on the post's flange down through the cone, out through the tube's wall and back 8 deg further.
+;; Fixed with lacquer on both sides of the joint, so any slip tears it. The insulation keeps torn ends open when they touch
+[let TEAR #[26.0 34.0 146.0 154.0 266.0 274.0]]
+[let at-tear [fn [s] [fold [rotate 0 0 [nth TEAR 0] s] [fn [u a] [union u [rotate 0 0 a s]]] TEAR]]]
+[let tear-slant [fn [r] [at-tear [translate 21.4 0 4.5 [rotate 0 -27.8 0 [cylinder r 6.4]]]]]]
+[let tear-out [fn [r x0 x1] [at-tear [translate x0 0 4.5 [rotate 0 90 0 [cylinder r [- x1 x0]]]]]]]
+[let tear-loops [fn [r0 r1 z0 z1] [intersection [union [rotate 0 0 30.0 [box 22.0 -1.8 3.0 27.0 1.8 6.0]] [union [rotate 0 0 150.0 [box 22.0 -1.8 3.0 27.0 1.8 6.0]] [rotate 0 0 270.0 [box 22.0 -1.8 3.0 27.0 1.8 6.0]]]] [ring r0 r1 z0 z1]]]]
+[let tube [difference [yaw [union [tear-out 0.4 20.5 26.0] [tear-loops 24.4 25.5 4.1 4.9]]] tube-solid]]
+[let post [difference [yaw [union [tear-out 0.4 20.9 23.0] [union [tear-slant 0.4] [ring 17.9 18.9 9.3 10.5]]]] post-solid]]
+[let tear-wire [yaw [union [ring 18.32 18.52 9.5 9.7] [union [tear-slant 0.1] [union [tear-out 0.1 21.4 24.8] [tear-loops 24.6 24.8 4.4 4.6]]]]]]
+[let tear-plug [yaw [box 12.0 -3.0 10.05 17.0 3.0 13.0]]]   ; space for its 2-pin plug, on top of the flange
+;; Head: arm on the output (-y), arm with a 6800 bearing (10 x 19 x 5) on the post's stub (+y), feet on the skull's bottom plate
+;; Feet 5 thick, reaching forward to skul's front screw post at x 18, y +-46, so the lift load goes straight into it
+;; 5 mm thick up to y 47, then 2 mm to y 50 (skul's limit is z 50.5 there). The front M4 at skul (22, +-46) comes from below, so the top and underside stay flat
+[let foot [fn [y0 y1 e0 e1] [union [box -14.0 y0 48.5 22.5 y1 53.5] [box -14.0 e0 48.5 22.5 e1 50.5]]]]
+[let arms [head-pose [union
+  [union [on-axis [union [cyl 17.0 26.5 34.5] [rotate 0 0 147.0 [box 0.0 -5.0 30.3 25.0 5.0 33.3]]]] [union [box -11.0 -34.5 48.5 11.0 -30.5 AX] [foot -47.0 -30.5 -50.0 -40.0]]]
+  [union [on-axis [union [intersection [box -30.0 -14.5 -50.0 30.0 30.0 0.0] [cyl 24.0 -36.0 -33.7]] [ring 9.5 11.5 -33.8 -28.0]]] [union [box -11.0 33.7 48.5 11.0 36.0 AX] [foot 33.7 47.0 40.0 50.0]]]]]]
+[let idler [yaw [on-axis [ring 5.0 9.5 -33.2 -28.2]]]]
+;; Two balance springs, and between them the catch spring (r 18-20) that the arm picks up 16 deg down
+[let springs [yaw [on-axis [union [ring 18.0 20.0 -33.5 -28.0] [union [ring 15.0 17.0 -33.5 -27.8] [ring 21.0 23.0 -33.5 -27.8]]]]]]
+;; Space kept for a power-off brake: turns with the head and its jaw squeezes the post's rim, up and forward of the motor
+[let brake [head-pose [difference [on-axis [union [cyl 37.0 25.0 30.0] [cyl 29.5 20.0 30.0]]] [box 17.0 -39.5 82.0 35.0 -21.5 106.0]]]]
+;; Motor plugs, XT30(2+2)-F, 7.5 x 13.2. EL05: may reach r 33 at most, wires included. RS00: 45 deg up, to clear skul's speaker cup, and at most r 40
+[let yaw-plug [yaw [rotate 0 0 PLUG_A [box 23.1 -6.6 -12.4 32.8 6.6 -4.9]]]]
+[let tilt-plug [yaw [translate 0 0 AX [rotate 0 -45.0 0 [box 28.6 15.5 -6.6 40.0 23.0 6.6]]]]]
+; The +y leg stays inside r 23.5 below z 29, because the wires swing past it
+;; Wires to the head: a bundle of 6 mm from the slot (fixed) to a clamp on the post (turns), then round the back of the RS00
+[let wire1 [fn [i] [let t [/ [* 1.0 i] 15.0]]
+  [let a [* D2R [mix t WIRE_A WIRE_A [+ 135.0 YAW] [+ 135.0 YAW]]]]
+  [let c [/ t 0.55]] [let r [- 28.6 [* 2.2 [if [> t 0.55] 1.0 [* c [* c c]]]]]]
+  [translate [* r [cos a]] [* r [sin a]] [mix t -9.5 8.0 18.0 33.0] [cylinder 3.0 5.0]]]]
+[let harness [fold [wire1 0] [fn [a i] [union a [wire1 i]]] [range 1 16]]]
+[let tilt-wires [yaw [on-axis [intersection [box -40.0 -23.0 -20.0 -18.0 28.0 -12.0] [ring 29.0 35.0 -24.0 -12.0]]]]]
+;; Tether: a folded strap through the middle of the pin joint, from the tube's cap (below the pins) to a box on the post (above them).
+;; Its stitching tears at a steady force, then the strap holds. Both ends turn together, so nothing twists.
+[let tether [yaw [union [box -13.0 -9.0 10.1 4.0 9.0 29.0] [cyl 5.0 2.1 10.1]]]]
+;; Contact that cuts 48 V: four Mill-Max 0906 pins in the post's cone press on two gold pads on the tube's cap. Each SEAT line goes
+;; down one pin, across a pad and up the pin on the opposite side, so tipping any way opens both lines. No wires below the joint.
+[let SEAT_PTS #[#[10.0 7.0] #[-7.0 -10.5] #[10.0 -7.0] #[-7.0 10.5]]]
+[let seat-contacts [yaw [fold [cyl 0.1 5.0 5.1] [fn [a p] [union a [translate [nth p 0] [nth p 1] 2.0 [union [cylinder 0.55 1.2] [translate 0 0 1.0 [cylinder 0.8 6.9]]]]]] SEAT_PTS]]]
+;; 100 mm of spare wire: one fold of the 6 mm bundle against the back of the RS00, under a cover that lets go when pulled
+[let wire-slack [yaw [on-axis [half-y 95.0 [half-y 8.0 [ring 29.0 35.5 -11.5 20.0]]]]]]
