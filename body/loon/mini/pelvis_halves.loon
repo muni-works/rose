@@ -148,11 +148,11 @@
 ; the window above the rounding, a strip between the two roundings, and a bar along each side
 [let win [fn [w] [union [union [wedge w 0.0 [+ Z_W R_W] Z_M] [wedge w 3.02 Z_W [+ Z_W 4.0]]]
   [union [corner [nth w 0] 3.02] [corner [nth w 1] [- 0.0 3.02]]]]]]
-; seat: a step 40.5 to 43.02 under the outer ring, the wall round it as high as the bearing. Inside the step the floor is 6 above the motor's face
+; seat: a step 40.5 to 43.01 (86 H7) under the outer ring, the wall round it as high as the bearing. Inside the step the floor is 6 above the motor's face
 [let cage-blank [pipe [cz R_CO 17.0 [+ Z_B 8.0] 0.0 0.0]
   [difference [cz R_CI 16.0 Z_M 0.0 0.0]]
   [difference [cz 40.5 [+ Z_M 6.0] 75.0 0.0 0.0]]
-  [difference [cz 43.02 Z_B 75.0 0.0 0.0]]]]
+  [difference [cz 43.01 Z_B 75.0 0.0 0.0]]]]
 [let both [fn [v] [flatten #[v [map [fn [a] [+ a 180.0]] v]]]]]
 [let cage-holes [union [fold-u [map [fn [a] [cz 2.2 16.0 30.0 44.0 a]] [both PAD_A]]] [fold-u [map [fn [a] [cz 2.0 16.0 30.0 43.6 a]] [both PIN_A]]]]]
 ; flat seats for the M4 heads, 7 mm across, cut into the roundings

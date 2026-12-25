@@ -98,3 +98,7 @@
 [let rod-pin [pipe [fold-u #[[translate 0.0 0.0 -14.5 [cylinder-n 4.0 7.0 48]] [translate 0.0 0.0 -7.7 [cylinder-n 6.0 3.0 64]] [translate 0.0 0.0 -4.8 [cone 6.0 3.9 0.8]] [translate 0.0 0.0 -4.1 [cylinder-n 3.9 1.1 48]] [translate 0.0 0.0 -3.5 [cylinder-n 3.0 9.1 48]]]]
   [difference [translate 0.0 0.0 4.5 [difference [translate 0.0 0.0 -1.0 [cylinder-n 2.85 3.0 48]] [cylinder-n 5.0 0.8 48]]]]
   [difference [translate 0.0 0.0 2.6 [ext-z [arc 0.0 0.0 1.75 0.0 300.0 5] 0.0 5.0]]]]]
+
+; ---- side stop's bar, also for two of the knee's three places: 5.5 mm round, soft aluminum 3003-H14, 14 long. After pushing it in, 9 stick out. Mark its free end with a coloured band ----
+; The 16 mm bar is in pelvis_halves.loon. Never swap them. Which goes where: LEG.md
+[let stop-bar-14 [cylinder-n 2.75 14.0 48]]

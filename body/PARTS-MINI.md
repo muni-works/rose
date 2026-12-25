@@ -42,14 +42,14 @@
 
 ## Made parts: metal
 
-**All of it: quote needed.** Weights from the exported files, each piece.
+**All of it: quote needed.** Weights from the exported files, each piece. Threads and fits of the body's parts: [SHOP-TABLE.md](loon/mini/SHOP-TABLE.md).
 
 | Part | File | Made from | Number | g each |
 |---|---|---|---:|---:|
 | **Chest** | | | | |
 | Upright, front and rear | `loon/mini/chest_sheet.loon` | 7075 plate, 8 and 10 mm | 1 + 1 | 458, 705 |
 | Deck | same | 7075 plate, 8 mm | 1 | 148 |
-| Angle at the deck | same | 6061 angle, sawn | 4 | 17 |
+| Angle at the deck, two and two mirrored | same | 6061 angle, sawn | 2 + 2 | 17 |
 | Waist hub | same | 7075, turned | 1 | 162 |
 | Clamping ring, inner | same | 7075, 2 mm | 1 | 10 |
 | Neck bracket | same | 5052 sheet, 6 mm, folded | 1 | 166 |
@@ -68,7 +68,8 @@
 | Cross | same | 7075 | 2 | 32 |
 | Rod 1 and 2 | same | 7075, 8 mm round | 2 + 2 | 12, 4 |
 | Rod pin | same | 42CrMo4, turned | 4 | 8 |
-| Stop bar, 16 long at the hip, 14 at the ankle | [LEG.md](loon/mini/LEG.md), [PELVIS.md](loon/mini/PELVIS.md) | soft aluminum | 4 + 4, plus spares | |
+| Stop bar, 16 long | `loon/mini/pelvis_halves.loon` | 3003-H14, 5.5 mm round | 14, plus spares | 1.0 |
+| Stop bar, 14 long | `loon/mini/ankle.loon` | same | 8, plus spares | 0.9 |
 | **Arms** | | | | |
 | Shoulder plate | `../arm/lymb_mini_shoulder.loon` | 7075, 6.35 mm | 2 | 149 |
 | J1's stop block | same | 42CrMo4 | 2 | 70 |
