@@ -204,16 +204,7 @@ Load: 36 N.m on all three axes at once plus 510 N, the same as for the hip arm. 
 Thread depths are the motor maker's, not measured. Check every screw length on a real motor first.
 
 ## Order of assembly
-1. Hip-yaw motor into the lower thigh's ring, screws from below.
-2. Knee motor into its ring, screws from the inner side.
-3. Upper thigh onto the hip-yaw output, M4 from above.
-4. Both ankle motors onto the shin, then the cranks. Crank 1 goes in through the hole in the shin.
-5. Shin onto the knee output, M4 from the inner side.
-6. Ankle: cross between the cheeks, long pin, then the lugs with their short pins, then the set screws.
-7. Lugs onto the foot plate, then both rods. Set their length with the foot level.
-8. Upper thigh onto the hip-pitch output, M4 from the inner side.
-
-The order comes from the drawing; nobody has tried it with a tool.
+For the whole robot, step by step: [`ASSEMBLY.md`](ASSEMBLY.md).
 
 ## Still open
 - **Cable from the pelvis to the hip arm:** not drawn yet. From the hip arm down to the ankle: "Leg cable". A short in one of the cables switches the whole robot off, and then it falls.
