@@ -18,7 +18,7 @@
 | Pelvis halves (2), waist cage (1) | milled 7075 | coarse 2.1 and 1.50, [`PELVIS.md`](PELVIS.md) | 315, 263 | drawn |
 | Hip arm (2) | milled 7075 | fine 1.57, [`PELVIS.md`](PELVIS.md) | 329 | drawn |
 | Upper thigh (2) | milled 7075 | fine 1.51, [`LEG.md`](LEG.md) | 297 | drawn |
-| Lower thigh (2) | milled 7075 | fine 1.50, [`LEG.md`](LEG.md) | 523 | drawn |
+| Lower thigh (2) | milled 7075 | fine 1.50, [`LEG.md`](LEG.md) | 520 | drawn |
 | Shin (2) | milled 7075 | coarse, **below 1.5 in 23 of 95 simulated falls,** see [`LEG.md`](LEG.md) | 559 | drawn |
 | Foot (2) | milled 7075 | fine 1.51 | 294 | drawn |
 | Cranks (2 + 2), crosses (2), rods (2 + 2) | 7075 | 1.46 and 1.43 the cranks, [`LEG.md`](LEG.md) | 18, 17, 32, 12, 4 | drawn |

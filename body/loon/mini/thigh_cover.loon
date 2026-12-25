@@ -5,7 +5,7 @@
 ; SEAM      at z -184, 1 wide: the leg turns there
 ; UPPER     the front half is the round disc in front of the hip-roll motor, the rear half the band behind and under it. Goes on: rear half straight from behind, front half straight from the front
 ;           Held by one M2.5x14 flat head per half on the inside of the leg, a tongue on the outside, and two pins of the front half in the recesses over two motor screws
-; LOWER     ends round the knee's drum. Rear half first, then the front half. Front half: two M2.5x8 flat head on the inside of the leg. Rear half: one, and a tongue on each side
+; LOWER     ends round the knee, with the roll between the knee's two discs, r 48.5, in the same two pieces. It stands still with the thigh. Rear half first, then the front half. Front half: two M2.5x8 flat head on the inside of the leg. Rear half: one, and a tongue on each side
 ; HOLES     in thigh_upper.loon and thigh_lower.loon. None in the rear post, that's where the lower thigh is stressed most
 [let D2R 0.017453292519943295]
 [let neg [fn [v] [- 0.0 v]]]
@@ -35,7 +35,7 @@
      [* d [- [* [nth [nth TANS i] c] [* t [* u u]]] [* [nth [nth TANS [+ i 1]] c] [* [* t t] u]]]]]]]
 [let row [fn [z] [let i [row-of z]] [map [fn [c] [if [< c 1] z [at c i z]]] [range 0 6]]]]
 ; below 0 inside the shape pulled in by d. Row r belongs to height z
-; slope behind the knee: 44 degrees. The approved picture has 33.5, but the lower thigh's rear post stands up to 7 mm outside that
+; slope behind the knee: 44 degrees, for the lower thigh's rear post
 [let S-UB [sin [* D2R 44.0]]] [let C-UB [cos [* D2R 44.0]]] [let S80 [sin [* D2R 80.0]]] [let C80 [cos [* D2R 80.0]]]
 [let outside [fn [r d x y z]
   [let b [- [nth r 4] d]] [let a [- [nth r [if [> x 0.0] 1 2]] d]] [let n [nth r 5]] [let dz [- z ZK]]
@@ -83,6 +83,18 @@
   #[[+ 0.0 [* [* [if [> c 0.0] [nth t 3] 10.0] [sgn c]] [pow [+ [abs c] 1e-9] e]]] [+ [nth t 1] [* [* [nth t 2] [sgn v]] [pow [+ [abs v] 1e-9] e]]]]] [range 0 96]]]]]]]
   #[#[-301.5 76.6 35.9 48.5 3.1] #[-290.0 76.65 36.1 46.55 2.9] #[-282.0 76.75 35.5 46.7 2.5] #[-276.0 77.0 35.6 46.9 2.4]]]]]
 [let knee-cut [fold-u #[[cy-knee 49.85 0.0 160.0] [cy-knee 51.35 0.0 43.5] [cy-knee 51.35 109.5 160.0]]]]
+[let knee-cut-rear [fold-u #[[cy-knee 49.85 0.0 160.0] [cy-knee 51.35 0.0 48.8] [cy-knee 51.35 109.5 160.0]]]]
+; the roll: r0 to r1 round the knee, t0 to t1 in degrees from straight up over the front, y0 to y1
+[let roll [fn [r0 r1 t0 t1 y0 y1] [let n [ceil [/ [- t1 t0] 3.0]]] [let p [fn [r k] [let t [* D2R [+ t0 [* [- t1 t0] [/ [* 1.0 k] n]]]]] #[[* r [sin t]] [+ ZK [* r [cos t]]]]]]
+  [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten [concat [map [fn [k] [p r0 k]] [range 0 [+ n 1]]] [map [fn [k] [p r1 [- n k]]] [range 0 [+ n 1]]]]]]]]]]]
+; on the inner side it's narrower where the shin passes: from y 49.5 there. Behind that a gap stays, 7 wide
+; split at the bottom towards the rear, at 198 and 206 degrees: only so the halves go on past the calf's cover. Two ribs in each rest on the motor
+[let ribs [fn [t0 t1] [union [roll 41.5 47.3 t0 t1 70.0 73.0] [roll 41.5 47.3 t0 t1 92.0 95.0]]]]
+[let roll-front [fold-u #[
+  [difference [fold-u #[[roll 40.0 60.0 106.0 215.0 40.0 49.5] [roll 40.0 60.0 198.0 215.0 40.0 60.3] [roll 40.0 47.5 188.0 200.0 40.0 60.2] [roll 40.0 60.0 40.0 57.5 48.3 66.8]]] [roll 46.7 48.5 47.0 206.0 43.8 109.2]] [ribs 170.0 178.0]
+  [intersection [skin 1.1 LOW] [roll 47.3 58.0 54.0 62.5 67.0 93.1]]]]]
+[let roll-rear [fold-u #[[difference [union [roll 40.0 60.0 190.0 206.6 60.0 120.0] [roll 40.0 47.0 280.0 319.5 40.0 60.5] [roll 40.0 60.0 318.7 340.0 40.0 66.9]] [roll 46.7 48.5 198.6 329.0 49.5 109.2]] [ribs 266.0 274.0]
+  [intersection [skin 0.9 LOW] [roll 46.8 54.0 317.5 325.0 67.0 104.0]]]]]
 [let low-wall [difference [skin 1.8 LOW] [skin 0.0 LOW]]]
 ; x, z, y of the skin, tilt
 [pub let LOW-REAR #[-8.3 -189.4 30.45 -4.5]] [pub let LOW-F1 #[26.0 -202.0 34.5 21.0]] [pub let LOW-F2 #[30.0 -240.0 37.6 27.0]]
@@ -93,10 +105,12 @@
 [let low-pads [fn [v] [intersection [skin 0.9 LOW] [fold-u v]]]]
 ; the wall gets its cuts first, then tongues, slots and pads are added, the screw holes come last
 [pub let thigh-low-rear [difference [on LOW-REAR sink] [fold-u #[
-  [difference knee-cut [intersection [bx -70.0 0.0 -300.0 [- XL 0.1] 160.0 -184.0] low-wall]]
+  [difference knee-cut-rear [intersection [bx -70.0 0.0 -300.0 [- XL 0.1] 160.0 -184.0] low-wall]]
+  roll-rear
   [low-pads #[[on LOW-REAR [pad 2.7]]]] [l-tongue 20.0 60.0 ZI0 ZI1 3.1] [l-tongue 100.0 140.0 ZT0 ZT1 3.5]]]]]
 [pub let thigh-low-front [difference [union [on LOW-F1 sink] [on LOW-F2 sink]] [fold-u #[
   [difference [fold-u #[knee-cut apron-cut rim-room]] [intersection [bx [+ XL 0.1] 0.0 -300.0 70.0 160.0 -184.0] low-wall]]
+  roll-front
   [low-pads #[[on LOW-F1 [pad 2.25]] [on LOW-F2 [pad 2.1]]]]
   [l-slot 100.0 140.0 [- ZT0 2.0] [+ ZT1 2.0] 3.7 5.2] [l-slot 20.0 60.0 [- ZI0 1.5] [+ ZI1 1.5] 3.3 4.4]]]]]
 

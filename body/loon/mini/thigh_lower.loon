@@ -104,8 +104,13 @@
 ; x, z, y of the cover's skin, tilt, end of the hole under the skin. Same numbers as in thigh_cover.loon
 [let cover-hole [fn [x z y a e] [translate x y z [rotate 0.0 0.0 a [rotate -90.0 0.0 0.0 [cylinder-n 1.025 e 32]]]]]]
 [let cover-holes [fold-u #[[cover-hole -8.3 -189.4 30.45 -4.5 9.2] [cover-hole 26.0 -202.0 34.5 21.0 9.2] [cover-hole 30.0 -240.0 37.6 27.0 9.2]]]]
+; the front post's lower corner is trimmed for the roll in front of the knee (thigh_cover.loon): r 46.2 round the knee, running out in a curve
+[let roll-trim [extrude 0.0 20.0 0.0 [sketch 0.0 47.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten [concat
+  [map [fn [k] [let t [+ 43.0 [* 2.25 k]]] [let r [+ 46.2 [if [< t 56.5] [* 0.085 [* [- 56.5 t] [- 56.5 t]]] 0.0]]] #[[* r [sin [* D2R t]]] [+ ZK [* r [cos [* D2R t]]]]]] [range 0 21]]
+  #[#[80.0 -316.0] #[80.0 -260.0]]]]]]]]]
 [let thigh-l [pipe body-raw
   [difference edge-cut]
+  [difference roll-trim]
   [union [foot 73.5 92.5]]
   [union [difference [ext-z #[#[33.0 38.0] #[33.0 39.0] #[45.0 47.0] #[46.0 38.0]] -330.0 -300.0] [foot -7.0 10.0]]]   ; its outer corner stays clear of the cover
   [union block-l] [union block-r]
