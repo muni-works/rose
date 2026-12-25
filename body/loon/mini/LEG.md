@@ -48,7 +48,7 @@ Motors per leg: RS06 at hip pitch, hip yaw and knee, two RS00 at the ankle. Hip 
 - **Stop at hip forward/back, leg turned 45 either way and tilted 24 in to 48 out:** nothing on the thigh comes closer than 27 mm (simulated shapes, not measured).
 - **Weight that could still come off, nothing cut now,** guesses per robot: pelvis halves 100 g, chest deck 100, lower thigh round the knee motor 100, shin 80, foot plate 50. The chest deck first: it gets drawn at the thickness it needs.
 - **Weights in the simulation from 24 December:** 27.26 kg in all, with the current arms, head, thicker thighs, hip spacers and the new pelvis. Nothing weighed.
-- **Hip arm, new shape, 1 mm grid, new weights:** 1.52, about 300 g. Inside corner with radius 11, cut free round the roll motor's lugs.
+- **Hip arm:** drawn, see [`PELVIS.md`](PELVIS.md), "New hip arm".
 - **Upper thigh with a solid turn stop, 1 mm grid, new weights:** 1.55 without and 1.89 with the stop force at 400 N.m. Front plate 12 thick, lower plate 11 (8 under the roll motor), 252 g. The falls gave up to 397 at the turn stop. **The block on the lower thigh's ring:** 30 mm long, from 33 to 47 mm out, 10 high, corners rounded with 3, two per leg, about 12 g each, with a way through for the motor screw under it. 1.73 at 400 N.m (0.5 mm grid, pressed evenly over the contact). A block of 16 x 9.5 x 10, enough by hand, only had 1.1 to 1.2. The rare hits near 400 are real leg positions: squatting on one planted foot, leg turned 46 degrees.
 - **Steps instead of spacers:** the RS06's output disc stands 1.5 mm out of its housing. The room to the plate is filled by a step milled on the part itself, no loose rings. The screw heads sit deeper, so the screws stay short and the joint stays at the disc.
 - **Ankle rod: sized for 2.7 kN.** 96 falls on the hoist gave 2.57 at most, 2.52 with the new weights, with the give of crank, rod and foot part and an almost rigid gearbox.
@@ -71,7 +71,7 @@ Drawing: `thigh_lower.loon`, parts `thigh-l` and `thigh-r`. It replaces `cnc-thi
 - **The exported STL files of both sides match the drawing** (24 December 2026): nowhere more than 0.03 mm apart.
 - **Strength, calculated on the drawing's own shape, 1 mm grid, against yielding: 1.50** at the rear post under the ring, **1.66** at the plate round the knee motor. Loads: the simulated falls, and the knee stop at 408 and 475 N.m. The separate model before it had 1.54 and 1.56.
 - **Two roundings carry this and must be made as drawn:** 5 mm between the plate and its rim, 12 mm where the posts meet the ring.
-- **Screws:** 8x M3x10 flat head per motor. The heads at the knee sit 3 mm deep.
+- **Screws:** 8x M3x14 flat head per motor, about 6 mm into the motor. The heads at the knee sit 3 mm deep. (M3x10 stood here before, that's too short.)
 - Two feet on the inner side for the knee stop's bars.
 - **Turn stop:** two blocks on the ring, 30 x 15 x 10, from 30 to 45 out, about 8 g each. 45 degrees of turn each way. 1.73 at 400 N.m (0.75 mm grid, block and ring only).
 

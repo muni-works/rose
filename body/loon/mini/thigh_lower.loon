@@ -4,8 +4,8 @@
 ; Replaces cnc-thigh-lower in leg_mech.loon. Run with VCAD_LOON_PATH=<repo root>. mm. x forward, y left, z up from the waist's zero, standing.
 ;
 ; PARTS  thigh-l, thigh-r   one each, mirrored. Milled 7075-T651: posts, ring and plate are one closed shape between motor and cover
-; MOTORS turn RS06: front face up against the ring at z -193, 8x M3x10 flat head from above. Knee RS06: front face against the plate at y 59.5,
-;        8x M3x10 from the inner side, heads 3 deep
+; MOTORS turn RS06: front face up against the ring at z -193, 8x M3x14 flat head from above. Knee RS06: front face against the plate at y 59.5,
+;        8x M3x14 from the inner side, heads 3 deep
 ; STOPS  two feet for the soft bars of the knee stop on the plate's inner side, 73.5 to 92.5 and -7 to 10 degrees round the knee
 ; TURN   two blocks on the ring, 30 x 15 x 10. Their flat ends meet the upper thigh's edges at 45 degrees of turn each way. One hides a motor screw, so it has a hole above it
 ; COVER  the outside follows the cover's inside with 2.4 to 2.7 mm between the cover's skin and the metal
