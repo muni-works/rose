@@ -1,9 +1,10 @@
-; ankle_sleeve.loon -- the soft sleeve round the ankle, one piece per leg. Drawn for white silicone, Shore 20A; stretch fabric is the other choice, still open. Left leg drawn, the right one mirrored.
-; DO NOT MAKE YET: calculated only, no real part measured.
+; ankle_sleeve.loon -- the sleeve round the ankle, one plain piece per leg, printed in soft filament, white. Left leg drawn, the right one mirrored.
+; DO NOT PRINT YET: calculated only, no real part measured.
 ; mm. Measured from the ankle's crossing point like foot_cover.loon: x forward, y left, z up. The calf cover's frame is this one moved by y 79, z -534.
-; WALL      1.2, inside the calf's edge 0.75
-; HOLDS     a bead all round at each end, 0.8 high below and 0.55 above, pressed into the groove inside the calf cover's edge and the one inside the shoe's collar
-; GOES ON   like a sock over the finished ankle, before the shoe. Upper bead into the calf cover, then the shoe round the lower one
+; WALL      1.0, inside the calf's edge 0.75
+; HOLDS     at the calf only: a bead all round, 0.55 high, in the groove inside the calf cover's edge. The two cover halves close round it
+; LOOSE     in the shoe: it ends 1.2 below the collar in front and 5 behind, with 0.9 of air. Toes up, the front bends inward and slides over the foot's slopes into the shoe
+; GOES ON   like a sock over the finished ankle, before the calf cover and the shoe
 [use foot_cover [top]]
 [use shin_cover [OUT rim]]
 [let D2R 0.017453292519943295]
@@ -17,12 +18,13 @@
   [let u [/ [- z [nth p 0]] [- [nth q 0] [nth p 0]]]] [let v [if [< u 0.0] 0.0 [if [> u 1.0] 1.0 u]]] [map [fn [j] [+ [nth p j] [* v [- [nth q j] [nth p j]]]]] [range 0 [len p]]]]]
 [let pt [fn [f k b n m d a] [let c [cos a]] [let s [sin a]] [let e [/ 2.0 [if [> c 0.0] n m]]]
   #[[* [* [- [if [> c 0.0] f k] d] [sgn c]] [pow [+ [abs c] 1e-9] e]] [* [* [- b d] [sgn s]] [pow [+ [abs s] 1e-9] e]]]]]
-; near the calf cover's edge it runs into that cover's inside. The two beads are part of the outside, round. in: the inside, 1.2 further in, 0.75 at the calf's edge
+[let LOOSE 0.7]                            ; this much inside the shoe's collar line, plus the collar's own 0.2
+; near the calf cover's edge it runs into that cover's inside. The bead is part of the outside, round. in: the inside, 1.0 further in, 0.75 at the calf's edge
 [let bump [fn [v lo hi] [let u [/ [- v lo] [- hi lo]]] [if [< u 0.0] 0.0 [if [> u 1.0] 0.0 [ease [* 2.6 [if [< u 0.5] u [- 1.0 u]]]]]]]]
 [let spot [fn [in z a] [let l [at-row LOW z]] [let t [at-row OUT [- z 534.0]]]
   [let x0 [nth [pt [nth l 1] [nth l 2] 31.0 [nth l 5] [nth l 6] 0.0 a] 0]] [let s [- z [edge x0]]]
-  [let d [if in [- 1.2 [* 0.45 [ease [/ [+ s 4.0] 4.0]]]] [+ [* -0.55 [bump s 2.1 5.9]] [* -0.8 [bump [- [top x0] z] 2.0 4.8]]]]]
-  [let p [pt [nth l 1] [nth l 2] [if [> [sin a] 0.0] [nth l 4] [nth l 3]] [nth l 5] [nth l 6] d a]]
+  [let d [if in [- 1.0 [* 0.25 [ease [/ [+ s 4.0] 4.0]]]] [* -0.55 [bump s 2.1 5.9]]]]
+  [let p [pt [nth l 1] [nth l 2] [if [> [sin a] 0.0] [nth l 4] [nth l 3]] [nth l 5] [nth l 6] [+ LOOSE d] a]]
   [let q [pt [nth t 3] [nth t 4] [nth t 2] [nth t 5] [nth t 5] [+ 1.5 d] a]] [let yq [+ [nth q 1] [- [nth t 1] 79.0]]]
   [let run [+ 6.0 [* 3.5 [+ 1.0 [cos a]]]]] [let w [ease [/ [+ run s] run]]]
   #[[+ [nth p 0] [* w [- [nth q 0] [nth p 0]]]] [+ [nth p 1] [* w [- yq [nth p 1]]]]]]]
@@ -30,9 +32,7 @@
 [let ext-y [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
 ; a band between two lines over x
 [let between [fn [lo hi] [ext-y [concat [map [fn [k] [let x [+ -46.0 [* 3.0 k]]] #[x [lo x]]] [range 0 33]] [map [fn [k] [let x [- 50.0 [* 3.0 k]]] #[x [hi x]]] [range 0 33]]] -60.0 60.0]]]
-; the two ends follow the shoe's collar and the calf cover's edge
-[let ends [between [fn [x] [- [top x] 4.9]] [fn [x] [+ [edge x] 6.0]]]]
-; room for the foot's two slopes in front
-[let slopes [ext-y #[#[26.0 -9.0] #[28.0 1.0] #[32.6 3.1] #[45.0 -8.6] #[45.0 -9.0]] -40.0 40.0]]
-[pub let ankle-sleeve [difference slopes [intersection ends [difference [rings true -10.0 1.55 42] [rings false -9.0 0.6 100]]]]]
+; the two ends follow the shoe's collar and the calf cover's edge. Below: 1.2 under the collar in front, 5 behind
+[let ends [between [fn [x] [- [top x] [- 5.0 [* 3.8 [ease [/ [+ x 10.0] 10.0]]]]]] [fn [x] [+ [edge x] 6.0]]]]
+[pub let ankle-sleeve [intersection ends [difference [rings true -10.0 1.55 42] [rings false -9.0 0.6 100]]]]
 [pub let ankle-sleeve-r [mirror 0.0 0.0 0.0 0.0 1.0 0.0 ankle-sleeve]]
