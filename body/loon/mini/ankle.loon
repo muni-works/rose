@@ -46,10 +46,13 @@
 ; a tool along the axis of a rod pin: local z runs outward from the ball's middle. s -1 = inner rod, 1 = outer rod
 [let on-pin [fn [s lean body] [translate EX [* s EY] EZ [rotate [if [> s 0.0] [- -90.0 lean] [+ 90.0 lean]] 0.0 0.0 body]]]]
 [let pin-hole [union [translate 0.0 0.0 -14.8 [cylinder-n 3.4 10.0 48]] [translate 0.0 0.0 -7.7 [cylinder-n 6.4 12.0 64]]]]
+; for the cover's two screws, M2.5 pan head from below: 2.7 through, head sunk 2.7 (foot_cover.loon)
+[let cover-holes [fold-u [map [fn [y] [union [cz 13.0 y 1.35 -34.0 -20.0] [cz 13.0 y 2.75 -34.0 -30.3]]] #[-25.5 25.5]]]]
 [let foot0 [pipe [fold-u #[plate rear-low rear-top eye slopes pads]]
   [difference [cx 0.0 0.0 5.0 -28.8 -10.0]] [difference [cx 0.0 0.0 3.0 -40.0 -20.0]] [difference [cx 0.0 0.0 5.0 15.0 45.0]]
   [difference pockets]
-  [difference [on-pin -1.0 LEAN1 pin-hole]] [difference [on-pin 1.0 LEAN2 pin-hole]]]]
+  [difference [on-pin -1.0 LEAN1 pin-hole]] [difference [on-pin 1.0 LEAN2 pin-hole]]
+  [difference cover-holes]]]
 [let foot-l [translate 0.0 YA ZA foot0]]
 [let foot-r [mirror 0.0 0.0 0.0 0.0 1.0 0.0 foot-l]]
 

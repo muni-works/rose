@@ -111,7 +111,15 @@ Drawing: `ankle.loon`. It replaces the cranks, rods, cross, foot lugs and foot p
 | Cranks to the motors | 6x M3x8 flat head and three 3 mm pins each |
 | Cross | hardened 8 mm pins: one 36, one 28 (front), one 24 (rear), three M3 set screws |
 | Bushings | igus GFM-0810, flange toward the cross: 2x 10 long in the foot; 2x in the shin's 6 mm cheeks, the shortest one that is 7 or longer |
-| Sole | 5 mm rubber, glued |
+| Sole | 5 mm rubber, glued, from x -32 to 95, with a 7 mm hole at each cover screw |
+
+### Foot cover
+Drawing: `foot_cover.loon`. **Do not print yet.** Rear and front piece, the same for both feet.
+- **Shape:** 69.6 wide at the ground, 62.4 on top, 156 long. The heel flares out 3.8, the toe is a soft arch. Wall 1.8.
+- **Weight:** 29 g per foot in ASA.
+- **Screws:** two M2.5x12 for plastic per foot, from below through the milled foot. Their two holes are in `ankle.loon`; the foot's margin stays 1.51.
+- **Air:** at least 1.5 mm to everything that moves, over the ankle's whole range.
+- **Goes on last,** toes pointing down: rear piece from behind, front piece from above, 5 ahead of its place, then pushed back.
 
 ## Strength
 Load: 36 N.m on all three axes at once plus 510 N, the same as for the hip arm. Margin is yield strength divided by stress.
