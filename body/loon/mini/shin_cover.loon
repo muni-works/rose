@@ -1,11 +1,11 @@
-; shin_cover.loon -- the calf's cover, printed: a front and a rear half over the milled shin of shin.loon. Left leg drawn, the right one mirrored.
+; shin_cover.loon -- the cover of calf and knee, printed: a front and a rear half over the milled shin of shin.loon. Left leg drawn, the right one mirrored.
 ; DO NOT PRINT YET: calculated only, no real part measured.
 ; mm. x forward, y left, z up from the waist's zero, standing, like shin.loon.
-; TOP       cut flat at z -392 FOR NOW. The knee part goes on there, in the same two pieces, once its shape is chosen
+; KNEE      a flat disc on each side, r 49.85 round the knee, they turn with the calf. The roll between them belongs to the thigh: thigh_cover.loon
 ; BOTTOM    one calm line round the ankle, higher in front. Below it the soft ankle sleeve comes out
 ; WALL      1.8, and 0.5 of air to the shin's metal: both move together
 ; GOES ON   the rear half straight from behind, then the front half straight from the front. On the outside of the leg the rear half's tongue slides into the front half's slot, nothing to see there
-; HOLDS     on the inside of the leg: two M2.5x8 flat head per half, sunk, into the shin (holes in shin.loon)
+; HOLDS     on the inside of the leg: three M2.5x8 flat head per half, sunk, into the shin (holes in shin.loon)
 [let D2R 0.017453292519943295]
 [let neg [fn [v] [- 0.0 v]]]
 [let sgn [fn [v] [if [< v 0.0] -1.0 1.0]]]
@@ -18,25 +18,78 @@
 [pub let OUT #[  #[-516.0 80.027 36.023 40.8 36.091 3.6] #[-512.0 80.2 36.6 41.2 36.4 3.6] #[-508.0 80.398 37.312 41.61 36.726 3.6] #[-504.0 80.61 38.121 42.024 37.064 3.6]
   #[-500.0 80.811 38.928 42.418 37.417 3.6] #[-496.0 80.989 39.661 42.775 37.787 3.594] #[-492.0 81.178 40.387 43.116 38.175 3.561] #[-488.0 81.335 41.059 43.429 38.58 3.52]
   #[-484.0 81.4 41.6 43.7 39.0 3.5] #[-478.0 81.379 42.204 44.053 39.7 3.5] #[-470.0 81.3 42.8 44.4 40.6 3.5] #[-462.0 81.061 43.24 44.598 41.339 3.482]
-  #[-454.0 80.619 43.613 44.752 42.026 3.445] #[-446.0 80.089 43.951 44.89 42.626 3.41] #[-440.0 79.7 44.2 45.0 43.0 3.4] #[-432.0 79.108 44.588 45.145 43.463 3.4]
-  #[-425.0 78.557 44.893 45.272 43.79 3.4] #[-419.0 78.2 45.0 45.4 43.9 3.4] #[-412.0 77.932 45.0 45.584 43.869 3.4] #[-406.0 77.752 45.0 45.775 43.824 3.4]
-  #[-400.0 77.6 45.0 46.0 43.8 3.4] #[-396.0 77.505 44.944 46.184 43.8 3.395] #[-392.0 77.413 44.795 46.401 43.8 3.381]]]
+  #[-454.0 80.619 43.613 44.752 42.026 3.445] #[-446.0 80.089 43.951 44.89 42.45 3.41] #[-440.0 79.7 44.2 45.0 42.65 3.4] #[-432.0 79.108 44.588 45.145 42.65 3.4]
+  #[-425.0 78.557 44.893 45.272 42.5 3.4] #[-419.0 78.2 45.0 45.4 42.2 3.4] #[-412.0 77.932 45.0 45.584 41.6 3.4] #[-406.0 77.752 45.0 45.775 40.9 3.4]
+  #[-400.0 77.6 45.0 46.0 39.7 3.4] #[-396.0 77.505 44.944 46.184 38.4 3.395] #[-392.0 77.413 44.795 46.401 36.8 3.381]]]
 ; the same outline, d further in
 [let sec [fn [t d] [sketch 0.0 0.0 [nth t 0] 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten
   [map [fn [k] [let a [* D2R [* 3.75 k]]] [let c [cos a]] [let s [sin a]] [let e [/ 2.0 [nth t 5]]]
     #[[* [* [- [if [> c 0.0] [nth t 3] [nth t 4]] d] [sgn c]] [pow [+ [abs c] 1e-9] e]] [+ [nth t 1] [* [* [- [nth t 2] d] [sgn s]] [pow [+ [abs s] 1e-9] e]]]]] [range 0 96]]]]]]]]
 [let body [fn [d] [loft [map [fn [t] [sec t d]] OUT]]]]
+; ---- knee, from z -425 up: the shape Cam picked, as a formula. (skin d z x y) is below 0 inside the shape pulled in by d ----
+[let ZK -316.0] [let RD 49.85]
+[let hi2 [fn [a b] [if [> a b] a b]]] [let lo2 [fn [a b] [if [< a b] a b]]]
+[let hyp [fn [a b] [sqrt [+ [* a a] [* b b]]]]]
+; the larger and the smaller of two, blended over k
+[let max3 [fn [a b k] [let h [/ [hi2 0.0 [- k [abs [- a b]]]] k]] [+ [hi2 a b] [* [* h [* h h]] [/ k 6.0]]]]]
+[let min3 [fn [a b k] [neg [max3 [neg a] [neg b] k]]]]
+[let ease [fn [t] [let u [hi2 0.0 [lo2 1.0 t]]] [* [* u u] [- 3.0 [* 2.0 u]]]]]
+; height, inner side, outer side, front, exponent, rear
+[let KN #[#[-422.0 33.73 123.34 45.34 3.384 43.46] #[-418.0 33.43 123.18 45.45 3.383 43.59] #[-414.0 33.16 123.01 45.56 3.384 43.70] #[-410.0 32.94 122.82 45.69 3.387 43.78] #[-406.0 32.79 122.62 45.84 3.392 43.85]
+  #[-402.0 32.70 122.40 46.00 3.400 43.90] #[-398.0 32.69 122.17 46.18 3.410 43.93] #[-395.0 32.72 121.98 46.33 3.419 43.94] #[-392.0 32.79 121.79 46.48 3.429 43.94] #[-389.0 32.89 121.59 46.64 3.439 43.93]
+  #[-386.0 33.00 121.39 46.80 3.450 43.92] #[-383.0 33.14 121.18 46.97 3.461 43.90] #[-380.0 33.29 120.97 47.14 3.472 43.88] #[-377.0 33.44 120.76 47.31 3.483 43.86] #[-374.0 33.60 120.54 47.48 3.493 43.83]
+  #[-371.0 33.75 120.33 47.66 3.503 43.81] #[-368.0 33.90 120.12 47.83 3.512 43.79] #[-365.0 34.04 119.91 48.00 3.520 43.76] #[-362.0 34.18 119.70 48.16 3.528 43.75] #[-359.0 34.30 119.51 48.32 3.535 43.73]
+  #[-356.0 34.42 119.32 48.48 3.541 43.71] #[-353.0 34.53 119.14 48.63 3.546 43.70] #[-350.0 34.63 118.97 48.78 3.551 43.69] #[-346.0 34.75 118.76 48.96 3.557 43.67] #[-342.0 34.86 118.58 49.12 3.561 43.66]
+  #[-338.0 34.94 118.43 49.28 3.564 43.65] #[-334.0 35.01 118.31 49.41 3.566 43.65] #[-330.0 35.05 118.21 49.54 3.568 43.64] #[-326.0 35.09 118.14 49.64 3.568 43.64] #[-322.0 35.12 118.09 49.74 3.568 43.64]
+  #[-318.0 35.13 118.05 49.82 3.567 43.64] #[-314.0 35.14 118.02 49.88 3.565 43.65] #[-309.0 35.15 118.00 49.94 3.562 43.65] #[-304.0 35.16 117.98 49.98 3.558 43.66] #[-299.0 35.16 117.97 50.01 3.553 43.67]
+  #[-294.0 35.16 117.96 50.02 3.547 43.69] #[-289.0 35.16 117.96 50.01 3.541 43.70] #[-285.0 35.16 117.96 50.00 3.535 43.72] #[-281.0 35.16 117.97 49.98 3.530 43.73] #[-278.0 35.16 117.97 49.97 3.525 43.74]
+  #[-275.0 35.16 117.97 49.95 3.521 43.75] #[-273.0 35.16 117.98 49.93 3.518 43.76] #[-271.2 35.16 117.98 49.92 3.515 43.76] #[-269.8 35.16 117.98 49.91 3.513 43.77] #[-268.7 35.15 117.99 49.90 3.511 43.77]
+  #[-267.8 35.15 117.99 49.90 3.509 43.78] #[-267.1 35.15 117.99 49.89 3.508 43.78] #[-266.6 35.15 117.99 49.89 3.507 43.78] #[-266.3 35.15 117.99 49.88 3.507 43.78]]]
+[let S26 [sin [* D2R 26.0]]] [let C26 [cos [* D2R 26.0]]]
+[let skin [fn [r x y] [let z [nth r 0]] [let a [nth r 1]] [let b [nth r 2]] [let f [nth r 3]] [let dz [- z ZK]]
+  ; behind, below the disc, a slope 26 degrees from straight down
+  [let sl [- [- [* [neg x] C26] [* [neg dz] S26]] 1.4]]
+  [let neck [max3 [max3 [hi2 [- x f] dz] sl 24.0] [- [neg x] [nth r 5]] 8.0]]
+  [let sil [min3 [- [hyp x dz] RD] neck [+ 0.001 [* 13.0 [ease [/ [- 2.0 x] 30.0]]]]]]
+  [let R [+ 4.0 [* 11.0 [ease [/ [- -350.0 z] 60.0]]]]]
+  [let u [+ sil R]] [let v [+ [hi2 [- a y] [- y b]] R]]
+  [let q1 [if [> [lo2 u v] 0.0] [- [hyp u v] R] [- [hi2 u v] R]]]
+  [let t [ease [/ [+ z 425.0] 65.0]]]
+  [if [> t 0.9999] q1 [do
+    [let n [nth r 4]] [let k [if [> x 0.0] f [nth r 5]]] [let w [* 0.5 [- b a]]]
+    [let q2 [max3 [* [- [pow [+ [pow [/ [+ [abs x] 1e-9] k] n] [pow [/ [+ [abs [- y [* 0.5 [+ a b]]]] 1e-9] w] n]] [/ 1.0 n]] 1.0] [lo2 w [lo2 f k]]] sl 24.0]]
+    [+ q2 [* t [- q1 q2]]]]]]]
+; one slice: half width first, then front and rear at each step across
+[let bis [fn [f hi] [fold 0.0 [fn [a k] [let m [+ a [/ hi [pow 2.0 [+ k 1.0]]]]] [if [< [f m] 0.0] m a]] [range 0 15]]]]
+[let kslice [fn [d r z] [let xm [* 6.0 [ease [/ [- -290.0 z] 30.0]]]] [let yc [* 0.5 [+ [nth r 1] [nth r 2]]]] [let F [fn [x y] [+ d [skin r x y]]]]
+  [let wi [bis [fn [v] [F xm [- yc v]]] 60.0]] [let wo [bis [fn [v] [F xm [+ yc v]]] 60.0]]
+  [let pts [map [fn [k] [let t [* D2R [* 3.75 k]]] [let c [cos t]] [let s [sin t]] [let y [+ yc [* [* [if [< s 0.0] wi wo] [sgn s]] [pow [+ 1e-9 [abs s]] 0.588]]]] [let e [sgn c]]
+    #[[if [< [abs c] 0.001] xm [+ xm [* e [bis [fn [v] [F [+ xm [* e v]] y]] 70.0]]]] y]] [range 0 96]]]
+  [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten pts]]]]]]
+; calf and knee in one piece. Pulled in by d it ends d lower on top
+[let whole [fn [d] [loft [concat [map [fn [t] [sec t d]] [slice OUT 0 17]] [map [fn [r] [let z [nth r 0]]
+  [if [> z ZK] [do [let q [- z [* d [/ [- z ZK] RD]]]] [kslice d #[q [nth r 1] [nth r 2] [nth r 3] [nth r 4] [nth r 5]] q]]
+    [kslice d r z]]] KN]]]]]
+[let cyk [fn [r y0 y1] [translate 0.0 y0 ZK [rotate -90.0 0.0 0.0 [cylinder-n r [- y1 y0] 128]]]]]
 ; lower edge: height over x
 [pub let rim [fn [x] [+ -511.5 [* 20.0 [pow [/ [if [> x -14.0] [+ x 14.0] 0.0] 52.0] 1.5]]]]]
-[let trim [ext-y [concat #[#[60.0 -391.99] #[-60.0 -391.99] #[-60.0 -511.5]] [map [fn [k] [let x [+ -14.0 [* 3.0 k]]] #[x [rim x]]] [range 0 25]]] 20.0 140.0]]
-[let full [intersection [body 0.0] trim]]
+[let trim [ext-y [concat #[#[60.0 -250.0] #[-60.0 -250.0] #[-60.0 -511.5]] [map [fn [k] [let x [+ -14.0 [* 3.0 k]]] #[x [rim x]]] [range 0 25]]] 20.0 140.0]]
+[let full [intersection [whole 0.0] trim]]
 ; for the ankle sleeve: along the lower edge the wall is 1.4, in front and on the inner side 1.15 (the shin's metal lies 2.4 under the outside there).
 ; a groove 2 to 6 above the edge holds the sleeve's thicker end and leaves 0.8 of wall
 [let above [fn [d x0 dx] [map [fn [k] [let x [+ x0 [* dx k]]] #[x [+ [rim x] d]]] [range 0 34]]]]
 [let edge-band [fn [d0 d1] [ext-y [concat [above d0 -48.0 3.0] [above d1 51.0 -3.0]] 20.0 140.0]]]
 [let tight [translate 0.0 79.0 -520.0 [rotate 0.0 0.0 -25.0 [bx 13.0 -70.0 0.0 80.0 70.0 60.0]]]]
 [let groove [fold-u #[[intersection [edge-band -2.0 6.5] [body 1.4]] [intersection tight [intersection [edge-band -2.2 6.7] [body 1.15]]] [intersection [edge-band 2.0 6.0] [body 0.8]]]]]
-[let wall [difference groove [difference [body 1.8] full]]]
+; room for the roll, 1.5 of air round it. In front the calf ends in a shallow bow, where the wall is still 1 thick
+[let Y1 42.3] [let Y2 110.7]
+[let vee [ext-x #[#[Y1 -220.0] #[42.3 -329.0] #[46.0 -329.5] #[50.0 -330.7] #[54.0 -332.4] #[58.0 -334.3] #[62.0 -336.1] #[66.0 -337.4] #[70.0 -338.0] #[83.0 -338.0] #[87.0 -337.4] #[91.0 -336.1] #[95.0 -334.3] #[99.0 -332.4] #[103.0 -330.7] #[107.0 -329.5] #[110.7 -329.0] #[Y2 -220.0]] -10.0 70.0]]
+[let roll-room [fold-u #[[cyk 50.0 Y1 Y2] vee [bx -70.0 Y1 -363.4 -16.0 Y2 -220.0]]]]
+; behind, on the inner side, the disc's rim gets wider over the shin's metal
+[let rim-wide [difference [cyk 47.8 30.0 60.0] [intersection [ext-y [flatten #[#[#[0.0 ZK]] [map [fn [k] [let a [* D2R [- -114.0 [* 4.0 k]]]] #[[* 60.0 [cos a]] [+ ZK [* 60.0 [sin a]]]]] [range 0 10]]]] 41.4 48.0] [cyk 49.3 41.4 48.0]]]]
+; a ring inside the outer disc, so nobody looks through beside the roll
+[let blind [difference [bx 5.0 112.4 -370.0 21.0 121.0 -260.0] [difference [cyk 39.0 100.0 120.0] [cyk 40.6 109.3 117.0]]]]
+[let wall [union [union rim-wide blind] [difference [union groove roll-room] [difference [whole 1.8] full]]]]
 
 ; ---- seam at x 10.5, 0.2 wide. Outside of the leg: tongue and slot, straight along x so the halves slide together ----
 [let XS 10.5]
@@ -47,16 +100,25 @@
   [ext-x [concat [map [fn [t] #[[- [side t] d0] [nth t 0]]] OUT] [map [fn [i] [let t [nth OUT [- 22 i]]] #[[- [side t] d1] [nth t 0]]] [range 0 23]]] -5.0 40.0]]]]
 [let tongue [fold-u #[[strip 2.0 3.5 6.5 17.5 -494.0 -396.0] [intersection full [strip -6.0 3.0 6.5 [- XS 0.1] -494.0 -396.0]]]]]
 [let slot [fold-u #[[strip 3.7 5.2 11.5 19.5 -492.0 -398.0] [intersection full [strip -6.0 4.5 17.8 19.5 -492.0 -398.0]]]]]
+; the same beside the knee, on the outer disc
+[let kbar [fn [d0 d1 x0 x1 z0 z1] [ext-x #[#[[- 119.35 d0] z0] #[[- 118.4 d0] -338.0] #[[- 118.0 d0] -318.0] #[[- 118.0 d0] z1] #[[- 118.0 d1] z1] #[[- 118.0 d1] -318.0] #[[- 118.4 d1] -338.0] #[[- 119.35 d1] z0]] x0 x1]]]
+[let ktongue [union [kbar 2.0 3.5 6.5 17.5 -354.0 -276.0] [kbar 0.9 3.0 6.5 [- XS 0.35] -354.0 -276.0]]]
+[let kslot [union [kbar 3.7 5.2 11.5 19.5 -356.0 -274.0] [kbar 0.9 4.5 17.8 19.5 -356.0 -274.0]]]
 ; ---- screws, on the inside of the leg: x, z. They sit where the shin is least stressed, don't move them ----
 [let REAR #[#[6.0 -399.0] #[6.0 -491.0]]] [let FRONT #[#[15.0 -399.0] #[15.0 -491.0]]]
 [let inner [fn [x z] [let i [fold 0 [fn [a k] [if [> z [nth [nth OUT k] 0]] k a]] [range 0 22]]] [let p [nth OUT i]] [let q [nth OUT [+ i 1]]] [let u [/ [- z [nth p 0]] [- [nth q 0] [nth p 0]]]]
   [let y [fn [t] [- [nth t 1] [* [nth t 2] [pow [- 1.0 [pow [/ x [nth t 3]] [nth t 5]]] [/ 1.0 [nth t 5]]]]]]] [+ [* [- 1.0 u] [y p]] [* u [y q]]]]]
+; beside the knee, into the shin's hub: x and z round the knee
+[let K-REAR #[-18.6 -305.25]] [let K-FRONT #[18.6 -305.25]]
+[let k-on [fn [p s] [translate [nth p 0] 35.15 [nth p 1] [rotate -90.0 0.0 0.0 s]]]]
+[let k-pad [fn [p] [k-on p [translate 0.0 0.0 0.9 [cylinder-n 4.0 1.35 48]]]]]
 [let on [fn [p s] [translate [nth p 0] [inner [nth p 0] [nth p 1]] [nth p 1] [rotate -90.0 0.0 0.0 s]]]]
 [let pads [fn [v] [difference [body 2.25] [intersection full [fold-u [map [fn [p] [on p [cylinder-n 4.0 6.0 48]]] v]]]]]]
-[let sinks [fn [v] [fold-u [map [fn [p] [on p [fold-u #[[translate 0.0 0.0 -2.0 [cylinder-n 1.4 6.0 32]] [translate 0.0 0.0 -2.0 [cylinder-n 2.5 2.2 48]] [translate 0.0 0.0 0.2 [cone 2.5 1.35 1.15]]]]]] v]]]]
-[pub let shin-cover-rear [difference [sinks REAR] [union [union [intersection [bx -60.0 0.0 -520.0 [- XS 0.1] 150.0 -380.0] wall] tongue] [pads REAR]]]]
+[let sink [fold-u #[[translate 0.0 0.0 -2.0 [cylinder-n 1.4 6.0 32]] [translate 0.0 0.0 -2.0 [cylinder-n 2.5 2.2 48]] [translate 0.0 0.0 0.2 [cone 2.5 1.35 1.15]]]]]
+[let sinks [fn [v] [fold-u [map [fn [p] [on p sink]] v]]]]
+[pub let shin-cover-rear [difference [union [k-on K-REAR sink] [sinks REAR]] [fold-u #[[intersection [bx -60.0 0.0 -520.0 [- XS 0.1] 150.0 -250.0] wall] tongue ktongue [pads REAR] [k-pad K-REAR]]]]]
 ; 0.5 of air round the lower ankle motor's edge. The wall is 1.2 there, on a short strip at the inner front corner
 [let motor-room [translate 12.0 54.1 -458.0 [rotate -90.0 0.0 0.0 [cylinder-n 29.0 53.0 128]]]]
-[pub let shin-cover-front [difference [union [sinks FRONT] motor-room] [union [union [intersection [bx [+ XS 0.1] 0.0 -520.0 60.0 150.0 -380.0] wall] slot] [pads FRONT]]]]
+[pub let shin-cover-front [difference [fold-u #[[k-on K-FRONT sink] [sinks FRONT] motor-room]] [fold-u #[[intersection [bx [+ XS 0.1] 0.0 -520.0 60.0 150.0 -250.0] wall] slot kslot [pads FRONT] [k-pad K-FRONT]]]]]
 [pub let shin-cover-rear-r [mirror 0.0 0.0 0.0 0.0 1.0 0.0 shin-cover-rear]]
 [pub let shin-cover-front-r [mirror 0.0 0.0 0.0 0.0 1.0 0.0 shin-cover-front]]

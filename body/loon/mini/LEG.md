@@ -77,9 +77,9 @@ Drawing: `thigh_upper.loon`, parts `thigh-upper-l` and `-r`. It replaces `cnc-th
 ## New lower thigh
 Drawing: `thigh_lower.loon`, parts `thigh-l` and `thigh-r`. It replaces `cnc-thigh-lower` of `leg_mech.loon`. **Do not make yet:** the exact STEP file is missing and nobody has measured a real motor.
 
-- **523 g each** (185.9 cm3), one piece, milled 7075-T651. It has to be milled: posts, ring and plate are one closed shape in the room between motor and cover.
+- **520 g each** (184.9 cm3), one piece, milled 7075-T651. It has to be milled: posts, ring and plate are one closed shape in the room between motor and cover.
 - **The exported STL files of both sides match the drawing** (24 December 2026): nowhere more than 0.03 mm apart.
-- **Strength, calculated on the drawing's own shape, 1 mm grid, against yielding: 1.50** at the rear post under the ring, **1.66** at the plate round the knee motor. Loads: the simulated falls, and the knee stop at 408 and 475 N.m. The separate model before it had 1.54 and 1.56.
+- **Strength, calculated on the drawing's own shape, 1 mm grid, against yielding: 1.50** at the rear post under the ring, **1.64** at the plate round the knee motor. Loads: the simulated falls, and the knee stop at 408 and 475 N.m. The separate model before it had 1.54 and 1.56.
 - **Two roundings carry this and must be made as drawn:** 5 mm between the plate and its rim, 12 mm where the posts meet the ring.
 - **Screws:** 8x M3x14 flat head per motor, about 6 mm into the motor. The heads at the knee sit 3 mm deep. (M3x10 stood here before, that's too short.)
 - Two feet on the inner side for the knee stop's bars.
@@ -97,18 +97,20 @@ Drawing: `shin.loon`, parts `shin-l` and `shin-r`. It replaces `cnc-shin` of `le
 
 ### Thigh covers
 Drawing: `thigh_cover.loon`. **Do not print yet.** Upper and lower cover, each a front and a rear half, left and right mirrored. The seam at z -184 is where the leg turns.
-- **Shape:** wall 1.8, 1.4 on a short strip at the inner front corner. The slope behind the knee is 44 degrees, not 33.5 as in the approved picture: the lower thigh's rear post stands up to 7 mm outside that one. Up to 9 mm fuller low at the back.
-- **Weight:** 88 g per leg in ASA.
+- **Shape:** wall 1.8, 1.4 on a short strip at the inner front corner. The slope behind the knee is 44 degrees. The lower halves carry the roll between the knee's two discs, r 48.5. It stands still with the thigh.
+- **Weight:** 117 g per leg in ASA, the roll included.
 - **Screws:** all on the inside of the leg, M2.5 flat head, into threads in the metal. Upper 2x 14 long, lower 3x 8 long. Hidden tongues on the outside, and two pins on the upper front half.
 - **Margin of the metal with these threads:** upper thigh 1.51, lower thigh 1.50, both unchanged. No thread in the rear post, where the lower thigh is stressed most.
-- **Air:** 0.5 to the metal they sit on, 1.6 to the calf cover with the knee fully bent.
+- **Air:** 0.5 to the metal they sit on, 1.3 to the calf cover with the knee fully bent.
 
-### Calf cover
-Drawing: `shin_cover.loon`. **Do not print yet.** Front and rear half, left and right mirrored. It ends flat at z -392 for now: the knee part goes on there, in the same pieces.
+### Calf and knee cover
+Drawing: `shin_cover.loon`. **Do not print yet.** Front and rear half, left and right mirrored.
+- **Knee:** B2, a flat disc on each side, r 49.85, they turn with the calf. In front the calf ends in a shallower bow than in the picture, the deep one would run out to nothing. On the inside of the leg a 7 mm groove stays beside the roll: metal of thigh and shin passes there.
 - **Shape:** one even curve from calf to ankle, 90 wide and 90 deep at most. Wall 1.8, 1.2 on a short strip beside the lower ankle motor. Along the lower edge 1.4, 1.15 in front and on the inner side, and 0.8 in the groove that holds the ankle sleeve.
-- **Weight:** 68 g per leg in ASA, without the knee part.
-- **Screws:** four M2.5x8 flat head per leg, all on the inside of the leg, into threads 7 deep in the shin. On the outside a hidden tongue holds the halves together.
-- **Margin of the shin at these threads:** 1.2 by hand, with three times the highest stress of the simulated falls there. They sit where the shin is least stressed.
+- **Weight:** 131 g per leg in ASA, the discs included.
+- **Screws:** six M2.5x8 flat head per leg, all on the inside of the leg, into threads 7 deep in the shin. On the outside a hidden tongue holds the halves together.
+- **Margin of the shin at these threads:** 1.2 by hand, with three times the highest stress of the simulated falls there. They sit where the shin is least stressed. The two in the hub weren't calculated.
+- **Order:** calf rear, lower thigh rear, calf front, then lower thigh front with the knee bent 90 degrees or more.
 - **Air:** 1.6 mm to rods and rod ends, 0.5 round the lower motor's edge, which moves with the cover.
 
 ## New ankle
@@ -205,5 +207,5 @@ The order comes from the drawing; nobody has tried it with a tool.
 
 ## Still open
 - **Cables:** the leg's cables have to be guided and held so they can't rub, get pinched or pull on a plug. No clips are drawn yet; that needs the real cables. A short in one of them switches the whole robot off, and then it falls.
-- Covers still to draw: knee and hip arm. The hip arm has no holes for its cover yet.
+- Cover still to draw: hip arm. The hip arm has no holes for its cover yet.
 - **Old lower thigh `cnc-thigh-lower`: the left one is made by mirroring the measured file of the right one.** The new one doesn't need that.
