@@ -95,6 +95,14 @@ Drawing: `shin.loon`, parts `shin-l` and `shin-r`. It replaces `cnc-shin` of `le
 - **On the inside of the leg the metal fills the groove between knee and calf.** The cover goes over it.
 - Air: at least 1.2 mm to the ankle rods, 1 mm to both ankle motors. The metal clears the lower thigh from 0 to 110 degrees, checked every 5 degrees.
 
+### Thigh covers
+Drawing: `thigh_cover.loon`. **Do not print yet.** Upper and lower cover, each a front and a rear half, left and right mirrored. The seam at z -184 is where the leg turns.
+- **Shape:** wall 1.8, 1.4 on a short strip at the inner front corner. The slope behind the knee is 44 degrees, not 33.5 as in the approved picture: the lower thigh's rear post stands up to 7 mm outside that one. Up to 9 mm fuller low at the back.
+- **Weight:** 88 g per leg in ASA.
+- **Screws:** all on the inside of the leg, M2.5 flat head, into threads in the metal. Upper 2x 14 long, lower 3x 8 long. Hidden tongues on the outside, and two pins on the upper front half.
+- **Margin of the metal with these threads:** upper thigh 1.51, lower thigh 1.50, both unchanged. No thread in the rear post, where the lower thigh is stressed most.
+- **Air:** 0.5 to the metal they sit on, 1.6 to the calf cover with the knee fully bent.
+
 ### Calf cover
 Drawing: `shin_cover.loon`. **Do not print yet.** Front and rear half, left and right mirrored. It ends flat at z -392 for now: the knee part goes on there, in the same pieces.
 - **Shape:** one even curve from calf to ankle, 90 wide and 90 deep at most. Wall 1.8, 1.2 on a short strip beside the lower ankle motor. Along the lower edge 1.4, 1.15 in front and on the inner side, and 0.8 in the groove that holds the ankle sleeve.
@@ -197,6 +205,5 @@ The order comes from the drawing; nobody has tried it with a tool.
 
 ## Still open
 - **Cables:** the leg's cables have to be guided and held so they can't rub, get pinched or pull on a plug. No clips are drawn yet; that needs the real cables. A short in one of them switches the whole robot off, and then it falls.
-- **The covers don't fit any more.** The calf gets about 5 mm wider on each side; thigh and rear of the ankle change too. Not needed for the first steps.
-- No holes for covers yet.
+- Covers still to draw: knee and hip arm. The hip arm has no holes for its cover yet.
 - **Old lower thigh `cnc-thigh-lower`: the left one is made by mirroring the measured file of the right one.** The new one doesn't need that.

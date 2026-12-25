@@ -10,6 +10,7 @@
 ;        The lower six go in first, from above. The roll motor sits over them afterwards
 ; SIDEWAYS STOP   the nose under the front hub runs in the hip arm's slot (hip_arm.loon)
 ; TURN STOP   the lower plate's two edges at 50 degrees meet the blocks on the lower thigh's ring (thigh_lower.loon) at 45 degrees of turn. Bevelled 3 below, for the blocks' rounding
+; COVER SCREWS   two M2.5 threads on the inside of the leg for thigh_cover.loon, 6 deep in the plate's side
 [use shared.robstride [RS06_OUT_PTS RS06_PIN_PTS]]
 [let D2R 0.017453292519943295]
 [let YR 78.0] [let ZR -130.0]             ; hip-roll axis. The turn axis is at x 0, y 78
@@ -64,12 +65,14 @@
 
 ; ---- holes ----
 [let out-holes [fold-u #[[holes RS06_OUT_PTS 2.2 -1.0 12.0] [holes RS06_OUT_PTS 3.8 11.5 40.0] [holes RS06_PIN_PTS 2.0 -1.0 7.0]]]]
+[let cover-holes [fold-u [map [fn [p] [translate [nth p 0] 38.0 [nth p 1] [rotate -90.0 0.0 0.0 [cylinder-n 1.025 7.2 32]]]] #[#[3.0 -170.3] #[18.0 -169.0]]]]]
 [let thigh-upper-l [pipe [intersection room [fold-u #[front low ribs]]]
   [difference motor-way]
   [difference [both side-cut]]
   [difference [both bevel]]
   [union [fold-u #[hub-roll nose]]]
   [union hub-turn]
+  [difference cover-holes]
   [difference [on-roll [union out-holes [translate 0.0 0.0 -1.0 [cylinder-n 7.0 40.0 48]]]]]
   [difference [on-turn [union out-holes [translate 0.0 0.0 -1.0 [cylinder-n 7.0 40.0 48]]]]]]]
 [let thigh-upper-r [mirror 0.0 0.0 0.0 0.0 1.0 0.0 thigh-upper-l]]

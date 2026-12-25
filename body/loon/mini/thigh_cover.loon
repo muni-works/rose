@@ -1,0 +1,121 @@
+; thigh_cover.loon -- the thigh's covers, printed: an upper one on thigh_upper.loon and a lower one on thigh_lower.loon, each in a front and a rear half. Left leg drawn, the right one mirrored.
+; DO NOT PRINT YET: calculated only, no real part measured.
+; mm. x forward, y left, z up from the waist's zero, standing.
+; OUTSIDE   the approved shape as a formula, cut into flat slices that are joined. Wall 1.8, at least 0.5 of air to the metal it sits on
+; SEAM      at z -184, 1 wide: the leg turns there
+; UPPER     the front half is the round disc in front of the hip-roll motor, the rear half the band behind and under it. Goes on: rear half straight from behind, front half straight from the front
+;           Held by one M2.5x14 flat head per half on the inside of the leg, a tongue on the outside, and two pins of the front half in the recesses over two motor screws
+; LOWER     ends round the knee's drum. Rear half first, then the front half. Front half: two M2.5x8 flat head on the inside of the leg. Rear half: one, and a tongue on each side
+; HOLES     in thigh_upper.loon and thigh_lower.loon. None in the rear post, that's where the lower thigh is stressed most
+[let D2R 0.017453292519943295]
+[let neg [fn [v] [- 0.0 v]]]
+[let hi2 [fn [a b] [if [> a b] a b]]] [let lo2 [fn [a b] [if [< a b] a b]]]
+[let sgn [fn [v] [if [< v 0.0] -1.0 1.0]]]
+[let hyp [fn [a b] [sqrt [+ [* a a] [* b b]]]]]
+[let fold-u [fn [v] [fold [nth v 0] [fn [a b] [union a b]] [slice v 1 [len v]]]]]
+[let bx [fn [x0 y0 z0 x1 y1 z1] [translate x0 y0 z0 [cube [- x1 x0] [- y1 y0] [- z1 z0]]]]]
+[let ext-x [fn [pts x0 x1] [extrude [- x1 x0] 0.0 0.0 [sketch x0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let ext-y [fn [pts y0 y1] [extrude 0.0 [- y1 y0] 0.0 [sketch 0.0 y0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 #[[polygon [flatten pts]]]]]]]
+[let ext-z [fn [pts z0 z1] [extrude 0.0 0.0 [- z1 z0] [sketch 0.0 0.0 z0 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten pts]]]]]]]
+; the larger of two, blended over k
+[let max3 [fn [a b k] [let h [/ [hi2 0.0 [- k [abs [- a b]]]] k]] [+ [hi2 a b] [* [* h [* h h]] [/ k 6.0]]]]]
+[let YR 78.0] [let ZR -130.0] [let ZK -316.0]   ; hip-roll axis along x, knee axis along y
+
+; ---- outside, the shape Cam approved: height, front, rear, middle in y, half width, exponent ----
+[let ROWS #[#[-372.0 45.0 38.0 76.5 37.5 2.6] #[-316.0 47.5 41.0 76.8 38.5 2.6] #[-285.0 49.0 46.0 77.3 41.0 2.55] #[-250.0 50.5 50.5 78.0 45.3 2.5]
+  #[-215.0 51.0 51.5 78.3 47.5 2.45] #[-180.0 50.5 51.0 78.3 48.2 2.45] #[-130.0 49.5 49.5 78.0 48.5 2.6] #[-80.0 48.5 48.0 78.0 48.0 2.8]]]
+[let slope [fn [c i] [let p [nth ROWS i]] [let q [nth ROWS [+ i 1]]] [/ [- [nth q c] [nth p c]] [- [nth q 0] [nth p 0]]]]]
+[let tan-at [fn [c i] [if [< i 1] [slope c 0] [if [> i 6] [slope c 6]
+  [do [let a [slope c [- i 1]]] [let b [slope c i]] [if [> [* a b] 0.0] [/ [* 2.0 [* a b]] [+ a b]] 0.0]]]]]]
+[let TANS [map [fn [i] [map [fn [c] [if [< c 1] 0.0 [tan-at c i]]] [range 0 6]]] [range 0 8]]]
+[let row-of [fn [z] [fold 0 [fn [acc i] [if [> z [nth [nth ROWS i] 0]] i acc]] [range 0 7]]]]
+[let at [fn [c i z] [let p [nth ROWS i]] [let q [nth ROWS [+ i 1]]] [let d [- [nth q 0] [nth p 0]]]
+  [let t [/ [- z [nth p 0]] d]] [let u [- 1.0 t]]
+  [+ [+ [* [nth p c] [* [* u u] [+ 1.0 [* 2.0 t]]]] [* [nth q c] [* [* t t] [- 3.0 [* 2.0 t]]]]]
+     [* d [- [* [nth [nth TANS i] c] [* t [* u u]]] [* [nth [nth TANS [+ i 1]] c] [* [* t t] u]]]]]]]
+[let row [fn [z] [let i [row-of z]] [map [fn [c] [if [< c 1] z [at c i z]]] [range 0 6]]]]
+; below 0 inside the shape pulled in by d. Row r belongs to height z
+; slope behind the knee: 44 degrees. The approved picture has 33.5, but the lower thigh's rear post stands up to 7 mm outside that
+[let S-UB [sin [* D2R 44.0]]] [let C-UB [cos [* D2R 44.0]]] [let S80 [sin [* D2R 80.0]]] [let C80 [cos [* D2R 80.0]]]
+[let outside [fn [r d x y z]
+  [let b [- [nth r 4] d]] [let a [- [nth r [if [> x 0.0] 1 2]] d]] [let n [nth r 5]] [let dz [- z ZK]]
+  [let s [* [- [pow [+ [pow [/ [+ [abs x] 1e-9] a] n] [pow [/ [+ [abs [- y [nth r 3]]] 1e-9] b] n]] [/ 1.0 n]] 1.0] [lo2 a b]]]
+  ; behind it ends on a slope through the knee's axis, in front at 80 degrees from straight up
+  [let p [+ d [- [neg [* x C-UB]] [* dz S-UB]]]]
+  [let s1 [if [< z -200.0] [max3 [max3 s p 14.0] [if [< x 0.0] p [+ d [- [* x C80] [* dz S80]]]] 16.0] s]]
+  ; above the roll axis a round end
+  [if [> z ZR] [max3 s1 [- [hyp [- y YR] [- z ZR]] [- 48.5 d]] 14.0] s1]]]
+
+; ---- one slice: 96 points. Half width first, then front and rear at each step ----
+[let bis [fn [f lo hi] [fold lo [fn [a k] [let m [+ a [/ [- hi lo] [pow 2.0 [+ k 1.0]]]]] [if [< [f m] 0.0] m a]] [range 0 15]]]]
+[let mid [fn [z] [if [> z -250.0] 0.0 [if [> z -296.0] [* 0.82 [- -250.0 z]] 38.0]]]]
+[let slice-at [fn [d z] [let r [row z]] [let xm [mid z]] [let yc [nth r 3]]
+  [let w [bis [fn [v] [outside r d xm [+ yc v] z]] 0.0 60.0]]
+  [let pts [map [fn [k] [let t [* D2R [* 3.75 k]]] [let c [cos t]] [let s [sin t]] [let y [+ yc [* [* w [sgn s]] [pow [abs s] 0.85]]]]
+    [let e [sgn c]]
+    #[[if [< [abs c] 0.001] xm [+ xm [* e [bis [fn [v] [outside r d [+ xm [* e v]] y z]] 0.0 [if [> e 0.0] 60.0 100.0]]]]] y]] [range 0 96]]]
+  [sketch 0.0 0.0 z 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten pts]]]]]]
+; pulled in by d it ends d lower at the round top, and runs 0.4 past the flat ends so no two faces lie on each other
+[let skin [fn [d zs] [let zn [- [len zs] 1]] [loft [map [fn [k] [let z [nth zs k]]
+  [slice-at d [if [> z -130.5] [- z [* d [/ [+ z 130.5] 47.1]]] [if [< d 0.01] z [if [< k 1] [- z 0.4] [if [< k zn] z [+ z 0.4]]]]]]] [range 0 [len zs]]]]]]
+[let LOW #[-300.4 -296.7 -294.0 -290.0 -286.0 -282.0 -278.0 -274.0 -270.0 -266.0 -262.0 -258.0 -254.0 -250.0 -244.0 -238.0 -232.0 -226.0 -218.0 -210.0 -202.0 -194.0 -184.5]]
+[let UP #[-183.5 -176.0 -168.0 -160.0 -152.0 -144.0 -137.0 -130.0 -122.0 -114.0 -107.0 -101.0 -96.0 -92.0 -89.0 -86.8 -85.2 -84.1 -83.2 -82.6 -82.1]]
+
+; ---- tools ----
+[let cx-roll [fn [r x0 x1] [translate x0 YR ZR [rotate 0.0 90.0 0.0 [cylinder-n r [- x1 x0] 128]]]]]
+[let cy-knee [fn [r y0 y1] [translate 0.0 y0 ZK [rotate -90.0 0.0 0.0 [cylinder-n r [- y1 y0] 128]]]]]
+; what lies between two depths under the outside, inside a box
+[let between [fn [zs d0 d1 b] [difference [skin d1 zs] [intersection b [skin d0 zs]]]]]
+; screw on the inside of the leg at x, z: skin there at y, turned by a degrees so it stands square to the skin
+[let on [fn [p o] [translate [nth p 0] [nth p 2] [nth p 1] [rotate 0.0 0.0 [nth p 3] [rotate -90.0 0.0 0.0 o]]]]]
+[let sink [fold-u #[[translate 0.0 0.0 -4.0 [cylinder-n 1.4 24.0 32]] [translate 0.0 0.0 -4.0 [cylinder-n 2.5 4.28 48]] [translate 0.0 0.0 0.2 [cone 2.6 1.35 1.25]]]]]
+; a pad from just under the skin to the metal, h below it
+[let pad [fn [h] [translate 0.0 0.0 1.0 [cylinder-n 4.0 [- h 1.0] 48]]]]
+
+; ---- lower cover ----
+[let XL 8.0]                              ; seam between the halves, 0.2 wide
+; the front's lower edge follows the drum, 2.4 higher, where 1.2 of wall is left. Otherwise it would run out to nothing
+[let apron-cut [ext-x #[#[37.4 -312.0] #[37.4 -270.9] #[39.0 -272.1] #[42.0 -276.2] #[45.0 -279.9] #[48.0 -283.4] #[51.0 -286.7] #[54.0 -289.6] #[57.0 -292.3] #[60.0 -294.5] #[63.0 -296.1]
+  #[66.0 -297.3] #[69.0 -298.0] #[72.0 -298.3] #[75.0 -298.5] #[78.0 -298.5] #[81.0 -298.4] #[84.0 -298.1] #[87.0 -297.6] #[90.0 -296.6] #[93.0 -295.2] #[96.0 -293.3] #[99.0 -290.9]
+  #[102.0 -288.2] #[105.0 -285.2] #[108.0 -282.0] #[111.0 -278.5] #[114.0 -274.9] #[117.0 -270.9] #[118.4 -269.4] #[118.4 -312.0]] 18.3 70.0]]
+; room for the lower thigh's rim beside the knee motor. The wall is 1.4 there, on a short strip at the inner front corner
+[let rim-room [loft [map [fn [t] [sketch 0.0 0.0 [nth t 0] 1.0 0.0 0.0 0.0 1.0 0.0 #[[polygon [flatten [map [fn [k] [let a [* D2R [* 3.75 k]]] [let c [cos a]] [let v [sin a]] [let e [/ 2.0 [nth t 4]]]
+  #[[+ 0.0 [* [* [if [> c 0.0] [nth t 3] 10.0] [sgn c]] [pow [+ [abs c] 1e-9] e]]] [+ [nth t 1] [* [* [nth t 2] [sgn v]] [pow [+ [abs v] 1e-9] e]]]]] [range 0 96]]]]]]]
+  #[#[-301.5 76.6 35.9 48.5 3.1] #[-290.0 76.65 36.1 46.55 2.9] #[-282.0 76.75 35.5 46.7 2.5] #[-276.0 77.0 35.6 46.9 2.4]]]]]
+[let knee-cut [fold-u #[[cy-knee 49.85 0.0 160.0] [cy-knee 51.35 0.0 43.5] [cy-knee 51.35 109.5 160.0]]]]
+[let low-wall [difference [skin 1.8 LOW] [skin 0.0 LOW]]]
+; x, z, y of the skin, tilt
+[pub let LOW-REAR #[-8.3 -189.4 30.45 -4.5]] [pub let LOW-F1 #[26.0 -202.0 34.5 21.0]] [pub let LOW-F2 #[30.0 -240.0 37.6 27.0]]
+[let ZT0 -248.0] [let ZT1 -197.0]         ; tongue outside the leg
+[let ZI0 -249.0] [let ZI1 -232.0]         ; and inside, under the hip-turn motor's lugs
+[let l-tongue [fn [y0 y1 z0 z1 d1] [fold-u #[[between LOW 2.0 d1 [bx 2.0 y0 z0 11.8 y1 z1]] [between LOW 0.9 [- d1 0.4] [bx 2.0 y0 z0 [- XL 0.35] y1 z1]]]]]]
+[let l-slot [fn [y0 y1 z0 z1 d0 d1] [fold-u #[[between LOW d0 d1 [bx 9.0 y0 z0 14.2 y1 z1]] [between LOW 0.9 [- d1 0.4] [bx 12.6 y0 z0 14.2 y1 z1]]]]]]
+[let low-pads [fn [v] [intersection [skin 0.9 LOW] [fold-u v]]]]
+; the wall gets its cuts first, then tongues, slots and pads are added, the screw holes come last
+[pub let thigh-low-rear [difference [on LOW-REAR sink] [fold-u #[
+  [difference knee-cut [intersection [bx -70.0 0.0 -300.0 [- XL 0.1] 160.0 -184.0] low-wall]]
+  [low-pads #[[on LOW-REAR [pad 2.7]]]] [l-tongue 20.0 60.0 ZI0 ZI1 3.1] [l-tongue 100.0 140.0 ZT0 ZT1 3.5]]]]]
+[pub let thigh-low-front [difference [union [on LOW-F1 sink] [on LOW-F2 sink]] [fold-u #[
+  [difference [fold-u #[knee-cut apron-cut rim-room]] [intersection [bx [+ XL 0.1] 0.0 -300.0 70.0 160.0 -184.0] low-wall]]
+  [low-pads #[[on LOW-F1 [pad 2.25]] [on LOW-F2 [pad 2.1]]]]
+  [l-slot 100.0 140.0 [- ZT0 2.0] [+ ZT1 2.0] 3.7 5.2] [l-slot 20.0 60.0 [- ZI0 1.5] [+ ZI1 1.5] 3.3 4.4]]]]]
+
+; ---- upper cover ----
+[let XU 9.5]
+; behind the disc only what lies outside r 50.3 round the roll axis, up to z -155 outside and -157 inside the leg: the hip arm's cover turns in there
+[let roll-cut [fold-u #[[cx-roll 50.3 -80.0 34.7] [bx -80.0 [- YR 0.01] -155.0 34.7 160.0 -60.0] [bx -80.0 0.0 -157.0 34.7 YR -60.0]]]]
+[let up-wall [difference [skin 1.8 UP] [skin 0.0 UP]]]
+[pub let UP-REAR #[3.0 -170.3 30.0 0.0]] [pub let UP-FRONT #[18.0 -169.0 31.6 0.0]]
+[let u-tongue [fold-u #[[between UP 2.0 3.5 [bx 3.0 100.0 -173.0 15.0 140.0 -161.0]] [between UP 0.9 3.0 [bx 3.0 100.0 -173.0 [- XU 0.35] 140.0 -161.0]]]]]
+[let u-slot [fold-u #[[between UP 3.7 5.2 [bx 10.5 100.0 -174.2 18.0 140.0 -160.0]] [between UP 0.9 4.5 [bx 15.6 100.0 -174.2 18.0 140.0 -160.0]]]]]
+; the pins: 3.7 round in the 3.8 recesses, down to 1.5 above the screw heads
+[let pin [fn [s] [translate 37.5 [+ YR [* s 10.392]] -124.0 [rotate 0.0 90.0 0.0 [cylinder-n 3.7 11.5 48]]]]]
+[let up-in [fn [o] [intersection [skin 0.9 UP] o]]]
+[pub let thigh-up-rear [difference [on UP-REAR sink] [fold-u #[
+  [difference roll-cut [intersection [bx -70.0 0.0 -190.0 [- XU 0.1] 160.0 -100.0] up-wall]] [up-in [on UP-REAR [pad 8.9]]] u-tongue]]]]
+[pub let thigh-up-front [difference [on UP-FRONT sink] [fold-u #[
+  [difference roll-cut [intersection [bx [+ XU 0.1] 0.0 -190.0 70.0 160.0 -60.0] up-wall]] [up-in [on UP-FRONT [pad 7.3]]] [up-in [union [pin 1.0] [pin -1.0]]] u-slot]]]]
+
+[let mir [fn [o] [mirror 0.0 0.0 0.0 0.0 1.0 0.0 o]]]
+[pub let thigh-low-rear-r [mir thigh-low-rear]] [pub let thigh-low-front-r [mir thigh-low-front]]
+[pub let thigh-up-rear-r [mir thigh-up-rear]] [pub let thigh-up-front-r [mir thigh-up-front]]
