@@ -16,7 +16,7 @@
 | **Clamping rings, inner and outer,** same and `pelvis_halves.loon` | none | none |
 | **Neck bracket,** `chest_sheet.loon` | 6x M4 through on a 24 circle, drill 3.3. The eight 5.5 holes in the flanges after folding | none |
 | **Handle,** `handle.loon` | none | none |
-| **Pelvis half,** `pelvis_halves.loon`, two alike | 4x M4 from above on an 88 circle, drill 3.3, 12.5 deep. 2x M4 through in the tongue at 315 degrees, drill 3.3. 2x M3 through from below for the cover, drill 2.5 | 2x 4 H7, 8 deep. Bore for the motor's centring ring 52.04, **final size only after measuring the motors** |
+| **Pelvis half,** `pelvis_halves.loon`, two alike | 4x M4 from above on an 88 circle, drill 3.3, 12.5 deep. 2x M4 through in the tongue at 315 degrees, drill 3.3. 2x M3 through from below for the cover, drill 2.5. 2x M2 in the front, drill 1.6, 5 deep, with a seat for the flat head | 2x 4 H7, 8 deep. Bore for the motor's centring ring 52.04, **final size only after measuring the motors**. Four bar pockets 4.1 wide, round floor, +0.05/0 |
 | **Waist cage,** same | 12x M2.5 from above on a 90.6 circle, drill 2.1, 7 deep | bearing seat 86 H7, its floor square to it. 4x 4 H7 through. Bore for the motor's centring ring 43.1, +0.05/0 |
 | **Hip arm,** `hip_arm.loon` | 3x M2.5 for the cover, drill 2.05, 7 deep | 3x 4 H7, 7 deep. Bore for the motor's centring ring 52.1, +0.05/0 |
 | **Upper thigh,** `thigh_upper.loon` | 2x M2.5 for the cover, drill 2.05, 6 deep | 3x 4 H7, 7 deep, at each of the two hubs |
@@ -27,4 +27,4 @@
 | **Cross,** same | 3x M3 from above into the pin bores, drill 2.5 | two bores 8 H7, square to each other within 0.02 |
 | **Rod 1 and 2,** same | M6 in both ends, drill 5.0, 14 deep, in line with the rod | none |
 | **Rod pin,** same | M8 outside, 7 long, to the collar | shank 6 h6. Groove 0.8 wide, 5.7 across, for a 6x0.7 ring |
-| **Stop bar 16,** `pelvis_halves.loon`, **and 14,** `ankle.loon` | none | length +0/-0.1, ends square, edges broken 0.2 |
+| **Stop bars 16,** 5.5 and 4 mm round, `pelvis_halves.loon`, **and 14,** `ankle.loon` | none | length +0/-0.1, ends square, edges broken 0.2 |

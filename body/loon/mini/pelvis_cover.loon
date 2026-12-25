@@ -33,7 +33,7 @@
 
 ; ---- slices along y. each is one closed line: outside from the bottom to the top edge, then back along the inside. directions seen from (0, -38) ----
 [let ZM -38.0] [let ZC -41.0] [let W 1.8]
-[let R_HIP 38.0]                          ; opening for the hip arm; its stop nose reaches 36.5
+[let R_HIP 38.0]                          ; opening for the hip arm; the pelvis half's wall reaches 37.5
 [let R_WAIST 49.8]                        ; opening for the waist cage, 47.5
 [let LIP 0.8]                             ; least wall left round the hip opening
 [let X_CUT 0.05]                          ; half the gap between the two shells

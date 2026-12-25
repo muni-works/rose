@@ -6,11 +6,12 @@
 ;
 ; PARTS  pelvis-half   made TWICE. The right one is the same part turned half round about z. Milled 7075-T651
 ;        waist-cage    made once. Milled 7075-T651. Carries the waist bearing's outer ring and the two blocks of the waist's end stop
+;        cable-plate   made twice, printed. Over the coiled cable
 ;        clamp-outer   made once. 7075, 2 mm. Holds the bearing's outer ring in the cage
 ; WHY MILLED   Ring, tube and foot are one closed shape round the motor. Folded sheet can't carry the hip motor's tilt
 ;        in the room under the cover. Everything thin is the motor's own outline plus 0.6.
 ; LEFT AND RIGHT ARE THE SAME PART. No hole belongs to one side only: ring, foot, pin and tongue holes are all used on both,
-;        and so are both stop blocks. Clearance holes at 225 degrees, threads at 315, on both pieces. Don't make the second one mirrored.
+;        and so are both stops and the cable's way out: in front on the left, behind on the right. Clearance holes at 225 degrees, threads at 315, on both pieces. Don't make the second one mirrored.
 ;        The two lowest lugs (247.5 and 292.5) get no hole on either.
 ; HOW IT GOES TOGETHER
 ;        1. The RS06 goes into its half from the robot's middle, front face against the ring. Six M3x10 flat heads from outside.
@@ -30,7 +31,6 @@
 [let R_T 45.0]                            ; tube outside
 [let R_C 26.02]                           ; ring's bore: motor's centring ring 26.0, 0/-0.025. Final size after measuring
 [let Y_R 52.5]                            ; ring's outer face at the screws
-[let Y_B 55.0]                            ; and inside r 37.5
 [let G0 0.1]                              ; the halves stay this far from the middle plane
 
 [let fold-u [fn [v] [fold [nth v 0] [fn [a b] [union a b]] [slice v 1 [len v]]]]]
@@ -74,17 +74,35 @@
 [let PIN_A #[35.5 144.5]]
 [let foot-holes [union [fold-u [map [fn [a] [cz 1.65 4.5 18.0 44.0 a]] PAD_A]] [fold-u [map [fn [a] [cz 2.0 9.0 18.0 43.6 a]] PIN_A]]]]
 
-; ---- forward/back stop: two blocks, a soft aluminum bar in each. Nose on the hip arm at 235 when standing ----
-[let F_A 31.2]                            ; angle of the block's face
-[let R_BAR 28.4]
-[let Y_BAR 58.55]
-[let stop-block [sec 23.0 36.5 F_A 61.0 52.7 60.0]]
-; local frame at the face: x outward, z into the block, y stays y
-[let at-face [fn [o] [translate 0.0 0.0 ZM [rotate 0.0 [- 0.0 F_A] 0.0 [translate R_BAR 0.0 0.0 o]]]]]
-; pocket 5.4 deep and open upward, the hip arm's face keeps the bar in. Groove 1 deep in the ring under its free end, open to the bore. 2 mm hole to push it out from behind
-[let bar-cut [at-face [union
-  [translate -2.8 [- Y_BAR 2.8] -0.5 [cube 5.6 8.0 5.9]]
-  [union [translate 0.0 Y_BAR 2.0 [cylinder-n 1.0 30.0 24]] [translate -5.4 54.0 -12.0 [cube 8.7 9.0 11.7]]]]]]
+; ---- the leg's cable: a flat strip coiled in front of the motor, r 22 to 34.9, y 51.5 to 56. Round it a wall, over it a bridge with the forward/back stops ----
+; The hip arm's nose stands at 235 when the leg is straight down
+[let F_A 31.2]                            ; angle of the stop's face, the second one at 180 - F_A
+[let R_W 34.9] [let R_WO 37.35]            ; the wall, inside and outside
+[let Y_C 51.5]                            ; floor under the strip
+[let Y_BR 57.0] [let Y_S1 61.7]           ; the bridge, lower and upper face
+[let Y_SW 61.4]                           ; and outside r 35
+; first everything solid, no two faces in one place. The hip cover's edge comes in to 35.5 at the top, so the wall is thinner there
+[let UP #[11.0 169.0]]                     ; the wall goes on in front of the stops' faces. Without that they have a third of the strength
+[let wall-solid [fold-u #[[cy 37.2 Y_F 55.6 0.0 0.0]
+  [sec 20.0 R_WO [nth UP 0] 57.0 51.0 Y_SW] [sec 20.0 R_WO 123.0 [nth UP 1] 51.0 Y_SW]
+  [sec 20.0 37.28 50.0 130.0 51.0 56.5] [sec 20.0 36.5 52.0 128.0 51.0 57.4] [sec 20.0 34.95 29.0 151.0 56.0 Y_S1]]]]
+; then the strip's room, the arm's hub, and the way of the arm's nose (31.5) up to the stops' faces
+[let front-way [sec 10.0 32.2 [- F_A 32.0] F_A Y_BR 70.0]]
+[let wall-cut [fold-u #[[cy R_W Y_C Y_BR 0.0 0.0] [cy 23.0 56.0 70.0 0.0 0.0] front-way [sec 10.0 32.2 [- 180.0 F_A] [- 212.0 F_A] Y_BR 70.0]]]]
+[let at-face [fn [r o] [translate 0.0 0.0 ZM [rotate 0.0 [- 0.0 F_A] 0.0 [translate r 0.0 0.0 o]]]]]
+; two pockets per stop for 4 mm bars, open upward, the hip arm's face keeps the bars in. Different depths, so that the nose meets both bars of the same length together
+[let Y_BAR 59.6]
+[let one-bar [fn [r d] [at-face r [union [translate -2.05 Y_BAR -0.5 [cube 4.1 6.0 [+ d 0.5]]] [translate 0.0 Y_BAR -0.5 [cylinder-n 2.05 [+ d 0.5] 48]]]]]]
+[let bar-cut [union [one-bar 25.3 6.2] [one-bar 29.9 4.4]]]
+; the strip's way out: through the wall, over the ring, then down between motor and cover to the plug's window. In front on the left half, behind on the right one. The ring stays whole round the screw at 337.5
+[let way-wall [sec 33.0 39.0 330.5 367.0 52.6 62.0]]
+[let way-out [bx 34.0 10.0 -49.5 60.0 62.0 -35.0]]
+; two pads for the thin plate that keeps the strip down, M2
+[let PLATE_A #[219.0 321.0]]
+[let Y_PL 56.2]                           ; under the plate, the strip ends at 56.0
+[let plate-pads [fold-u [map [fn [a] [cy 2.4 50.7 Y_PL 37.2 a]] PLATE_A]]]
+[let head-cone [fn [a] [translate [px 37.2 a] [- Y_PL 0.55] [pz 37.2 a] [rotate -90.0 0.0 0.0 [cone 0.8 2.0 1.2]]]]]
+[let plate-threads [fold-u [map [fn [a] [union [cy 0.8 50.6 57.0 37.2 a] [head-cone a]]] PLATE_A]]]
 [let mx [fn [o] [mirror 0.0 0.0 0.0 1.0 0.0 0.0 o]]]
 
 ; ---- cover: two M3 from below, one holds the front shell, one the rear. The tube only sees 50 MPa here. Screw ends before r 41.6 ----
@@ -98,35 +116,43 @@
 [let lug-pads-up [fold-u [map [fn [a] [cy 6.4 15.0 38.0 41.0 a]] #[22.5 157.5]]]]
 ; everything runs past the middle plane and is cut flat there once
 [let body-raw [union [difference [bx -90.0 -60.0 -120.0 90.0 G0 60.0]
-  [fold-u #[[cy R_T -30.0 Y_R 0.0 0.0] [cy 37.5 40.0 Y_B 0.0 0.0] foot lug-pads lug-pads-up cover-pads]]] join-tabs]]
+  [fold-u #[[cy R_T -30.0 Y_R 0.0 0.0] foot lug-pads lug-pads-up cover-pads]]] join-tabs]]
 [let lug-ways [fold-u [map [fn [a] [cy 3.6 -20.0 Y_F 41.0 a]] LUGS]]]
 ; the motor's plugs come out here; open to the middle
 [let window [fn [s] [if [> s 0.0] [bx 30.0 -20.0 -63.6 60.0 16.0 -19.5] [bx -60.0 -20.0 -63.6 -30.0 16.0 -19.5]]]]
-; the cover is flatter at the bottom edge: the ring is cut off at a slant there
-[let bottom-cut [extrude 120.0 0.0 0.0 [sketch -60.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon #[47.0 -86.1 49.4 -84.6 50.8 -83.0 56.0 -75.5 56.0 -100.0 47.0 -100.0]]]]]]
+; the cover is flatter at the bottom edge: the ring is cut off flat there, in steps
+[let bottom-cut [extrude 120.0 0.0 0.0 [sketch -60.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 #[[polygon #[46.9 -84.7 49.7 -84.7 49.7 -83.05 50.9 -83.05 50.9 -80.6 57.0 -80.6 57.0 -100.0 46.9 -100.0]]]]]]
 [let ring-screws [fold-u [map [fn [a] [union [cy 1.7 49.0 56.0 41.0 a]
   [union [translate [px 41.0 a] [- Y_R 1.9] [pz 41.0 a] [rotate -90.0 0.0 0.0 [cone 1.3 3.25 1.95]]] [cy 3.4 Y_R 56.0 41.0 a]]]] USED]]]
 ; the ring's front edge, bevelled so that the hip cover has air there
 [let edge-cut [difference [translate 0.0 [- Y_R 1.0] ZM [rotate -90.0 0.0 0.0 [cone 45.0 [- 45.0 1.0] 1.0]]] [cy 52.0 [- Y_R 1.0] [- Y_R 0.0] 0.0 0.0]]]
+; the finished ring in front of the motor: wall, bridge, bars' pockets, plate's threads, way out
+[let front [pipe wall-solid
+  [union plate-pads]
+  [difference wall-cut]
+  [difference way-wall]
+  [difference [cy R_C 45.0 53.0 0.0 0.0]]
+  [difference plate-threads]
+  [difference bar-cut]
+  [difference [mx bar-cut]]]]
+; the order of the cuts matters for the export: the flat bottom comes last before the front ring
 [let pelvis-half [pipe body-raw
   [difference edge-cut]
   [difference room-in]
   [difference room-out]
   [difference [cy R_B -20.0 Y_F 0.0 0.0]]
   [difference lug-ways]
-  [difference [cy R_C 45.0 60.0 0.0 0.0]]
   [difference [window 1.0]]
   [difference [window -1.0]]
-  [difference bottom-cut]
+  [difference [cy 36.0 45.0 70.0 0.0 0.0]]
   [difference ring-screws]
   [difference foot-holes]
   [difference lap-screw]
   [difference lap-thread]
   [difference cover-threads]
-  [union stop-block]
-  [union [mx stop-block]]
-  [difference bar-cut]
-  [difference [mx bar-cut]]]]
+  [difference bottom-cut]
+  [union front]
+  [difference way-out]]]
 [let pelvis-half-right [rotate 0.0 0.0 180.0 pelvis-half]]
 
 ; ---- cage round the waist motor: flange 9, ten posts 16 degrees wide, top plate 6. The RS02 comes in from below, front face against the top plate at z 57 ----
@@ -178,7 +204,13 @@
   [difference head-seats]
   [difference top-screws]]]
 
-; ---- the bar in each block: 5.5 mm round, soft aluminum 3003-H14, 16 long. After pushing it in, 11 stick out ----
+; ---- plate over the strip, printed, ASA, 0.6 thick, once per leg. Slides in from below, under the bridge. 2x M2x5 flat head ----
+[let cable-plate [difference [union [cy 22.7 50.0 60.0 0.0 0.0] [fold-u [map [fn [a] [union [cy 1.1 50.0 60.0 37.2 a] [head-cone a]]] PLATE_A]]]
+  [union [cy 34.0 Y_PL 56.8 0.0 0.0] [fold-u [map [fn [a] [sec 30.0 39.2 [- a 3.2] [+ a 3.2] Y_PL 56.8]] PLATE_A]]]]]
+
+; ---- the four bars of the two forward/back stops: 4 mm round, soft aluminum 3003-H14, 16 long. Pushed in, 9.8 stick out at the inner pocket, 11.6 at the outer one ----
+[let stop-bar-4 [cylinder-n 2.0 16.0 48]]
+; ---- the bar of the leg's other stops: 5.5 mm round, soft aluminum 3003-H14, 16 long. After pushing it in, 11 stick out ----
 [let stop-bar-16 [cylinder-n 2.75 16.0 48]]
 
 ; ---- the outer ring's clamping ring, 7075, 2 thick: lies on the cage's wall and holds the bearing's outer ring. 12x M2.5x8 flat head, reached while the deck is off ----

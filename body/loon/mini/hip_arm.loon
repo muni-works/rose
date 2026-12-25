@@ -53,7 +53,9 @@
   [ext-x [flatten #[#[#[75.5 -61.5] #[82.0 -61.5]] [arc 82.0 -55.0 6.0 270.0 180.0 10] #[#[75.5 -55.0]]]] -30.0 40.0]]]
 ; ---- wall down to the ring, 6 mm further back than the ring ----
 [let wall [bx 13.0 60.0 -112.0 40.0 125.0 -61.0]]
-[let upper [union plate [intersection room [fold-u #[shelf foot-round wall]]]]]
+; slanted, so that the wall does not begin with a sharp step beside the plate
+[let ramp [ext-z #[#[4.0 62.5] #[4.0 62.0] #[13.5 60.0] #[13.5 62.5]] -83.0 -61.0]]
+[let upper [union [union plate ramp] [intersection room [fold-u #[shelf foot-round wall]]]]]
 ; ---- the roll motor's room, everything behind x 19: round with 50, the front corner rounded with 11 but free of the motor's lugs ----
 [let motor-way [translate 0.0 YR ZR [rotate 0.0 90.0 0.0 [union [translate 0.0 0.0 -45.0 [cylinder-n 50.0 [- X_F -34.0] 128]]
   [loft [map [fn [k] [let a [* D2R [* 9.0 k]]] [let r [+ 39.0 [* 11.0 [cos a]]]]
@@ -66,11 +68,14 @@
 [let bridge [intersection [cx 45.6 X_F X_R] [bx 10.0 60.0 -112.0 40.0 125.0 -87.0]]]
 
 ; ---- hub and forward/back nose: standing, its middle is at 235 degrees ----
-[let hub [cy 22.0 Y_O 63.0]]
+[let hub [cy 22.0 Y_O 64.0]]
 [let NOSE_A 235.0]
-[let R_N 31.5]                            ; NOT longer: the pelvis cover's bottom edge is at 33. The bar reaches 31.2
-[let nose-back [ext-y [flatten #[[arc 0.0 ZP 34.0 [- NOSE_A 14.0] [+ NOSE_A 14.0] 8] [arc 0.0 ZP 15.0 [+ NOSE_A 14.0] [- NOSE_A 14.0] 8]]] Y_P Y_Q]]
-[let nose [ext-y [flatten #[[arc 0.0 ZP R_N [- NOSE_A 12.0] [+ NOSE_A 12.0] 8] [arc 0.0 ZP 20.0 [+ NOSE_A 12.0] [- NOSE_A 12.0] 8]]] 56.0 63.0]]
+[let R_N 31.5]                            ; NOT longer: the pelvis cover's bottom edge is at 33. The outer bar reaches 31.9
+[let nose-back [ext-y [flatten #[[arc 0.0 ZP 34.0 [- NOSE_A 14.0] [+ NOSE_A 14.0] 8] [arc 0.0 ZP 15.0 [+ NOSE_A 14.0] [- NOSE_A 14.0] 8]]] [- Y_Q 13.8] Y_Q]]
+[let nose [ext-y [flatten #[[arc 0.0 ZP R_N [- NOSE_A 12.0] [+ NOSE_A 12.0] 8] [arc 0.0 ZP 20.0 [+ NOSE_A 12.0] [- NOSE_A 12.0] 8]]] 57.3 64.0]]
+; the leg's cable, a flat strip coiled round the hub, comes off it here and goes over the pelvis half's bridge onto the disc's rim. Wide at the bottom, so the wires bend with 6 mm or more
+[let NOTCH_A 55.0]
+[let notch [translate 0.0 0.0 ZP [rotate 0.0 [- 0.0 NOTCH_A] 0.0 [union [bx 18.5 51.4 -7.0 40.0 72.0 7.0] [bx 18.5 51.4 -11.0 40.0 57.0 11.0]]]]]
 
 ; ---- sideways stop: slot in the ring's front, open to the bore. Angles from straight down, + outward ----
 [let R_BAR 32.5]
@@ -92,12 +97,14 @@
   [difference motor-way]
   [difference lug-room]
   [union [fold-u #[bridge ring]]]
-  [difference [cy 40.0 50.0 Y_P]]           ; the stop blocks of the pelvis half pass here
+  [difference [cy 40.0 50.0 Y_P]]
+  [difference [cy 35.5 50.0 62.2]]          ; the stop bridge of the pelvis half passes here
   [union [fold-u #[hub nose nose-back]]]
   [difference [cx 26.05 10.0 40.0]]
   [difference slot]
   [difference [pocket S_IN -1.0]]
   [difference [pocket S_OUT 1.0]]
+  [difference notch]
   [difference pitch-holes]
   [difference roll-holes]
   [difference cover-holes]]]
