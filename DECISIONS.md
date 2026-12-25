@@ -10,6 +10,10 @@
 
 | Date | Decision | Who | Why |
 |---|---|---|---|
+| 2026-12-25 | **The mini's look is locked:** 1.09 m, tag `mini-look-locked-2026-12-25` | Cam | next comes the full size |
+| 2026-12-25 | **Two sizes, mini and full, both on RobStride motors.** mega, frog, kywy, our own battery, the old size studies, the older arms, bodies and heads, and every board but nerv leave main and stay under that tag. The hold list drops their lines | Cam | less to look after |
+| 2026-12-25 | **The repo is sorted by robot:** `mini/`, `full/`, `shared/`, `electronics/`. What's in `full/` is old and only a starting point | Cam | the full size can start clean |
+| 2026-12-25 | **The gripper for the larger arm stays,** in `full/hand/` | coordinator | its design is locked, and the full robot may use it |
 | 2026-12-25 | **Mini feet: sneaker,** round toe, sole line, one color, no laces. Replaces the plain foot cover | Cam | "Sneaker for sure!" |
 | 2026-12-25 | **Mini ankle sleeve: printed in ordinary soft filament,** held at the calf, loose in the shoe | Cam | "Just plastic" |
 | 2026-12-25 | **Mini ankle: a plain soft sleeve** in the robot's color, no folds showing when standing. It comes off without taking the ankle apart | Cam | "Sleeved ankle" |
@@ -23,7 +27,7 @@
 | 2026-12-24 | **Mini legs: eight soft aluminum bars per robot, four per leg.** Hip forward/back, hip sideways, and two at the ankle, one on each side. 16 mm long at the hip, 14 at the ankle. Replaces the line below | muni | one bar at the ankle only stops the tilt to one side |
 | 2026-12-24 | ~~**Mini legs: six soft aluminum bars per robot, three per leg.** Hip forward/back, hip sideways, ankle side. 16 mm long at the hip, 14 at the ankle~~ Now eight, see above | Cam | they get squashed in a hard fall instead of the frame, and are swapped afterwards |
 | 2026-12-24 | **Mini knee: option 2,** the lighter one, closed all the way round. Has to reach 1.5 with the newest loads on the fine grid first | Cam | |
-| 2026-12-24 | **Mini arm, J2's stop: two soft stacked arcs and one lid in each shoulder, hidden under the rear cap.** Replaces the bending tab. For the robot on the hoist; arms overhead and free falls stay unsolved | Cam | the tab doesn't fit under the cap. Drawn once the prong and the rear plate hold on paper ([sheet](mini/arm/study/layout/SHEET.md#the-two-arcs-that-replace-the-tab)) |
+| 2026-12-24 | **Mini arm, J2's stop: two soft stacked arcs and one lid in each shoulder, hidden under the rear cap.** Replaces the bending tab. For the robot on the hoist; arms overhead and free falls stay unsolved | Cam | the tab doesn't fit under the cap. Drawn once the prong and the rear plate hold on paper ([sheet](mini/arm/study/layout/SHEET.md#j2s-stop-two-soft-arcs)) |
 | 2026-12-24 | **Mini arm: planned without the 4 A fuse.** Nothing with a fuse gets drawn. J4 and everything after it gets no power from the port, only from the current-limited bench supply, until Cam and the coordinator have decided in writing how the thin wire is protected. A slower limit is possible in software, not settled | Cam; rule: Coordinator | Cam isn't sure it's needed ([sums](mini/arm/study/layout/SHEET.md#cable-from-the-chest-to-the-hand)) |
 | 2026-12-24 | **The head has no stop contact. The stop is the button outside the head, on nerv's hardware latch.** Replaces the line of 2026-12-22 about testing the head's stop line before arming | Coordinator | the contact is gone from the head's plan ([contact map](shared/hand/README.md)) |
 | 2026-12-23 | **Simplify: just motors, no clutches, no oil, no extra boards.** No new part, board, test or rule without Cam's yes | Cam | added features caused problems and cost time |
