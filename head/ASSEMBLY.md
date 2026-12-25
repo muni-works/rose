@@ -34,7 +34,7 @@ Now turn and nod by hand from stop to stop: 70 each way, 20 down, 19 back. Nothi
 | 13 | Glue the front battery holder flat under the front half's roof. Slide the front battery half in from behind, protection board under the shelf. The rear battery half hangs on its wires | | |
 | 14 | Front half on from the front. Plug in cameras, amplifier, adapter and nod motor | 2x M3 x 16 low head, from below | open |
 | 15 | Rear half still off: microphones behind the ear holes | | |
-| 16 | Hold the rear half close behind the head. Rear battery half and rear holder go into it together, straight back, the last 1.5 degrees tipped. **That needs about 200 of wire between the battery halves** | 2x M3 x 8 self-cutting, from the front | by feel |
+| 16 | Hold the rear half close behind the head. Rear battery half and rear holder go into it together, straight back, the last 1.5 degrees tipped. **That needs about 200 of wire between the battery halves.** Its slack goes in 2.5 flat turns onto the USB block, left side, [as drawn](shell/battery-wire.svg) | 2x M3 x 8 self-cutting, from the front | by feel |
 | 17 | Power plug, USB and microphone wires. **The battery's plug is the last one** | | |
 | 18 | Rear half on, straight from behind, until both hooks snap. **Don't lift it over,** its floor would meet the arms | 2x M3 x 20 low head, from below | open |
 
@@ -53,4 +53,4 @@ Now turn and nod by hand from stop to stop: 70 each way, 20 down, 19 back. Nothi
 The chuk half on the chest goes the same way, with the short button, seven wires (USB too) and screws to fit its plate.
 
 ## Head on, head off
-**Only with the pack and the charger unplugged.** Head in, 45 degrees round, until the latch clicks. Off: press the latch, turn back, lift. An empty base or neck with a supply plugged in has 16.8 V on open contacts: unplug it or cover it.
+**Only with the pack and the charger unplugged.** Head in, 45 degrees round, until the latch clicks. Off: press the latch, turn back, lift. An empty base or neck with a supply plugged in has 16.8 V on open contacts: unplug it.

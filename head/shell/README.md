@@ -92,6 +92,23 @@ One pack of 4 flat lithium cells in a row, 16.8 V full, in two halves of two cel
 - **What changed in the shell for it, all inside:** the rib is shallower at the crown over 45, the upper left stretch of tongue and slot ends at 65 degrees instead of 88, the next one starts at 115 instead of 108, and the thick edge at the upper left is cut to 3.7 or more. The push figures below are from before that and were not worked out again. **The outside is the same:** 8,472 rays from the middle, compared with the version before, nothing different on the outer face.
 - **Warm, by hand, room 25, 21 W in the head, middle case:** front half 45 with a weak fan and 39 with a strong one, rear half about 30. Worst case 54 at the front, then the sensor stops the charging.
 
+**The wires between the two halves,** about 200 long so the rear half comes off. Their slack lies in 2.5 flat turns on top of the computer's USB block, left side: x -27 to 3, y 25 to 42, z 109 to 125 ([drawing](battery-wire.svg), `battery-wire.mjs`). 213 fit there as a 4.6 thick bundle with bends of 5. Room on the exported files: 0.9 to the protection board, 1.0 or more to the rear half all the way on, over 2.9 to everything else. It lies on the USB block itself and the turns lie against each other. USB cables have to stay below it. **Not tried with a real wire.** The last bit folds while the half closes, so tuck it in by hand before that.
+
+## Camera cables
+
+**Not drawn to the end: that needs the real cable's stiff ends.** Raspberry Pi sells this cable in [200, 300 and 500](https://www.raspberrypi.com/products/camera-cable/), so 200. Cameras as boxes of 25 x 25 x 10, plugs up.
+
+| Place | Room | Fits if |
+|---|---:|---|
+| Computer's right socket, the right camera is straight in front of it | 4.1 along the cable | the stiff end stands out at most 2.0 and the cable bends up with 3 |
+| Computer's left socket | open, it points between the two cameras | |
+| Over the left camera, below the battery | 2.6 | stiff end and bend stay in it |
+| Over the right camera, below the battery | 5.3 | the same |
+
+- **Slack, right cable:** over the computer, below the battery: x 5 to 27, y -33 to -17, about 11 high.
+- **Slack, left cable:** between the two cameras: x 31 to 47, y -9 to 9, z 92 to 114, then up in front of the battery and over to the left camera.
+- Most of the 200 has to be folded there, with tight bends. Not tried.
+
 ## Material
 
 **Ordinary printer, PETG or ASA, 0.4 nozzle,** shell and battery holders. From the drawings' volume, solid: shell 208 g in PETG, 175 in ASA, holders 5 and 18 g in PETG. **The strength figures in this file were worked out for PA12 and stay as they are.** Thin walls are two lines or more, the 0.9 tongue is the weakest spot. Judged, nothing printed.

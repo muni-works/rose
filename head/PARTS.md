@@ -87,7 +87,6 @@ Nothing here may be made or printed yet. **Measure** means: only a real part can
 | Cap over the latch, printed | 1 | `base/base-cap.loon` | yes, 0.000 | not needed | |
 | Holder for the power part, printed | 1 | `base/base-holder.loon` | yes, 0.000 | not needed | how far the USB-C socket stands out: **measure** |
 | Key that holds it, printed | 1 | `base/base-key.loon` | yes, 0.000 | not needed | |
-| **Cover for an empty base** | 1 | **not drawn** | | | a shape, nobody has chosen one yet |
 
 Replaced, don't make: `frame/`, `neck/arm-left`, `neck/arm-right`, `neck/middle`.
 
@@ -107,10 +106,10 @@ Replaced, don't make: `frame/`, `neck/arm-left`, `neck/arm-right`, `neck/middle`
 | Brass insert M2.5 for a 4.0 x 3.7 hole | 4 | no model picked |
 | Plug for the neck motors, XT30(2+2)-F as on the arm's motors | 2 | **measure** a real one |
 | Wire AS22759/32, 22 gauge and 26 gauge | 4 and 4 through the neck | lengths outside the coil (428 each there) |
-| Camera cable, 15 to 22 pins | 2 | length, once the way is drawn with the real plugs |
+| Camera cable, 15 to 22 pins, 200 long, the shortest Raspberry Pi sells | 2 | **measure** its stiff ends, both places are tight: [shell/README.md](shell/README.md#camera-cables) |
 | Angled plugs: power at most 7 out of its socket, USB at most 9 | 1 + 2 | no model picked, **measure** the sockets |
 | Keyed plug between battery and head, 5 A or more | 1 pair | the battery's maker proposes it |
-| Wires between the two battery halves, about 200 long so the rear half comes off | part of the pack | a place for the slack isn't drawn |
+| Wires between the two battery halves, about 200 long so the rear half comes off | part of the pack | their slack's place is drawn: [shell/battery-wire.svg](shell/battery-wire.svg) |
 | Tapes, lacing cord, neutral-cure silicone, thread lock, strap for the adapter, shims | | |
 | Non-slip ring under the base, inside edge at r 88 | 1 | no model picked |
 
