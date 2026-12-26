@@ -37,3 +37,4 @@ pub fn read(f: &str, c: [f64; 3]) -> Vec<T> {
     let mut at: HashMap<[i64; 3], Vec<usize>> = HashMap::new(); for (i, t) in p.iter().enumerate() { for q in t { at.entry(key(*q)).or_default().push(i); } }
     p.iter().enumerate().map(|(i, t)| T { p: *t, c, n: t.map(|q| { let mut s = [0.0; 3]; for &j in &at[&key(q)] { if dot(unit(fl[i]), unit(fl[j])) > 0.82 { for d in 0..3 { s[d] += fl[j][d]; } } } unit(s) }) }).collect()
 }
+pub fn write(f: &str, t: &[T]) { let mut b = vec![0u8; 80]; b.extend((t.len() as u32).to_le_bytes()); for q in t { b.extend([0u8; 12]); for p in q.p { for v in p { b.extend((v as f32).to_le_bytes()); } } b.extend([0u8; 2]); } std::fs::write(f, b).unwrap(); }
